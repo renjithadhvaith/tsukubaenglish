@@ -5,7 +5,7 @@ let clientP: Promise<any> | null = null;
 export function getClient(): Promise<any> {
   if (!clientP) clientP = (async () => {
     const k = Object.keys(found)[0]; if (!k) return null;
-    try { const m: any = await found[k](); return m.supabase || m.default || null; } catch { return null; }
+    try { const m: any = await found[k]!(); return m.supabase || m.default || null; } catch { return null; }
   })();
   return clientP;
 }
@@ -61,9 +61,9 @@ export async function logAnswer(word: string, correct: boolean, extra?: { grade?
 
 /* ---------- statistics helpers ---------- */
 export const mean = (a: number[]) => (a.length ? a.reduce((x, y) => x + y, 0) / a.length : 0);
-export function median(a: number[]) { if (!a.length) return 0; const s = a.slice().sort((x, y) => x - y); const m = Math.floor(s.length / 2); return s.length % 2 ? s[m] : (s[m - 1] + s[m]) / 2; }
+export function median(a: number[]) { if (!a.length) return 0; const s = a.slice().sort((x, y) => x - y); const m = Math.floor(s.length / 2); return s.length % 2 ? s[m]! : (s[m - 1]! + s[m]!) / 2; }
 export function sd(a: number[]) { if (a.length < 2) return 0; const m = mean(a); return Math.sqrt(a.reduce((x, y) => x + (y - m) ** 2, 0) / (a.length - 1)); }
-export function quantile(a: number[], q: number) { if (!a.length) return 0; const s = a.slice().sort((x, y) => x - y); const pos = (s.length - 1) * q; const lo = Math.floor(pos), hi = Math.ceil(pos); return s[lo] + (s[hi] - s[lo]) * (pos - lo); }
+export function quantile(a: number[], q: number) { if (!a.length) return 0; const s = a.slice().sort((x, y) => x - y); const pos = (s.length - 1) * q; const lo = Math.floor(pos), hi = Math.ceil(pos); return s[lo]! + (s[hi]! - s[lo]!) * (pos - lo); }
 export async function fetchAll(c: any, table: string, build: (q: any) => any, max = 20000): Promise<any[]> {
   const out: any[] = []; const page = 1000;
   for (let from = 0; from < max; from += page) {
