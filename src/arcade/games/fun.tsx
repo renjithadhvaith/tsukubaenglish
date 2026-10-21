@@ -1,3 +1,4 @@
+import { requiredAt } from '../lib/arrays';
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { GameCtx } from './types';
 import { Item, isSimpleWord, pickDistinct, rand, shuffle } from '../lib/core';
@@ -151,9 +152,9 @@ export function Karuta({ ctx }: { ctx: GameCtx }) {
   const tap = (p: number, c: Item) => {
     if (!reading || freeze[p] || !left.includes(c)) return;
     if (c === reading) {
-      sfx.good(); const s = score.slice(); s[p]++; setScore(s); setFlash(p === 0 ? 'Player 1 got it!' : 'Player 2 got it!');
+      sfx.good(); const s = score.slice(); s[p] = (s[p] ?? 0) + 1; setScore(s); setFlash(p === 0 ? 'Player 1 got it!' : 'Player 2 got it!');
       const nl = left.filter(x => x !== c); setLeft(nl); setReading(null);
-      setTimeout(() => { setFlash(''); if (!nl.length) { const w = s[0] === s[1] ? 'It’s a tie!' : s[0] > s[1] ? 'Player 1 wins!' : 'Player 2 wins!'; confetti(); ctx.finish(1, 1, { title: w + ` (${s[0]} – ${s[1]})` }); } else readNext(nl); }, 1100);
+      setTimeout(() => { setFlash(''); if (!nl.length) { const w = s[0] === s[1] ? 'It’s a tie!' : (s[0] ?? 0) > (s[1] ?? 0) ? 'Player 1 wins!' : 'Player 2 wins!'; confetti(); ctx.finish(1, 1, { title: w + ` (${s[0]} – ${s[1]})` }); } else readNext(nl); }, 1100);
     } else {
       sfx.bad(); const f = freeze.slice(); f[p] = true; setFreeze(f);
       setTimeout(() => setFreeze(ff => { const g = ff.slice(); g[p] = false; return g; }), 1500);
@@ -163,7 +164,7 @@ export function Karuta({ ctx }: { ctx: GameCtx }) {
     <div className={'u-kside' + (p === 0 && !ctx.tv ? ' flip' : '') + (freeze[p] ? ' frozen' : '')}>
       <div className="u-kscore">Player {p + 1}: {score[p]}{freeze[p] ? ' ❄️' : ''}</div>
       <div className="u-kgrid">
-        {orders[p].map(c => (
+        {requiredAt(orders, p).map(c => (
           <button key={c.w} className={'u-kcard' + (left.includes(c) ? '' : ' gone')} onClick={() => tap(p, c)} aria-label={ctx.choice === 'word' ? c.w : 'Card'}>
             {ctx.choice === 'word' ? <span className="u-w">{c.w}</span> : <Pic p={c.p} />}
           </button>
@@ -252,7 +253,7 @@ export function Beat({ ctx }: { ctx: GameCtx }) {
         setGrid(g => shuffle(g)); posRef.current = -1; setPos(-1); sfx.hat(); return;
       }
       posRef.current = p; setPos(p); sfx.kick(); setTimeout(() => sfx.hat(), 60000 / bpm / 2);
-      if (voice) say(grid[p].w, 1.1);
+      if (voice) say(requiredAt(grid, p).w, 1.1);
     }, 60000 / bpm);
     return () => clearInterval(t);
   }, [running, bpm]); // eslint-disable-line react-hooks/exhaustive-deps
@@ -286,18 +287,18 @@ export function Mystery({ ctx }: { ctx: GameCtx }) {
   const [marks, setMarks] = useState<Record<number, any>>({}); const [solved, setSolved] = useState(false);
   const [spot, setSpot] = useState(false); const [hideChoices, setHideChoices] = useState(ctx.tv); const [auto, setAuto] = useState(!ctx.tv);
   const [xy, setXy] = useState({ x: 50, y: 50 });
-  const it = order[r];
+  const it = requiredAt(order, r);
   const choices = useMemo(() => it ? shuffle(pickDistinct(ctx.pool, 4, it)) : [], [r]); // eslint-disable-line react-hooks/exhaustive-deps
   const tiles = useMemo(() => shuffle(Array.from({ length: 12 }, (_, i) => i)), [r]);
   useEffect(() => { setGone([]); setMarks({}); setSolved(false); }, [r]);
   useEffect(() => {
     if (!auto || solved || spot) return;
-    const t = setInterval(() => setGone(g => (g.length >= 12 ? g : [...g, tiles[g.length]])), ctx.relax ? 2500 : 1500);
+    const t = setInterval(() => setGone(g => (g.length >= 12 ? g : [...g, requiredAt(tiles, g.length)])), ctx.relax ? 2500 : 1500);
     return () => clearInterval(t);
   }, [auto, solved, r, spot, ctx.relax, tiles]);
   const reveal = () => { setSolved(true); setGone(Array.from({ length: 12 }, (_, i) => i)); say(it.w); sfx.win(); };
   const next = () => { if (r + 1 >= ROUNDS) ctx.finish(score, ROUNDS * 12, { title: score + ' mystery points!' }); else setR(r + 1); };
-  useKey(e => { if (e.key === ' ') { e.preventDefault(); solved ? next() : setGone(g => (g.length >= 12 ? g : [...g, tiles[g.length]])); } }, [solved, r, tiles]);
+  useKey(e => { if (e.key === ' ') { e.preventDefault(); solved ? next() : setGone(g => (g.length >= 12 ? g : [...g, requiredAt(tiles, g.length)])); } }, [solved, r, tiles]);
   const pick = (c: Item, i: number) => {
     if (solved) return;
     if (c === it) { const pts = Math.max(1, 12 - gone.length); setScore(s => s + pts); setMarks({ [i]: 'good' }); ctx.record(it.w, true); confetti(50); reveal(); }
@@ -315,7 +316,7 @@ export function Mystery({ ctx }: { ctx: GameCtx }) {
       </div>
       {!solved && !hideChoices && (gone.length >= 3 || spot) && <Options items={choices} mode={ctx.choice} onPick={pick} marks={marks} />}
       <div className="u-row">
-        {!solved ? <><button className="u-btn" onClick={() => setGone(g => (g.length >= 12 ? g : [...g, tiles[g.length]]))}>Remove a tile</button><button className="u-btn u-main" onClick={reveal}>Reveal</button><MicButton word={it.w} enabled={ctx.speech} /></>
+        {!solved ? <><button className="u-btn" onClick={() => setGone(g => (g.length >= 12 ? g : [...g, requiredAt(tiles, g.length)]))}>Remove a tile</button><button className="u-btn u-main" onClick={reveal}>Reveal</button><MicButton word={it.w} enabled={ctx.speech} /></>
           : <button className="u-btn u-main u-big-btn" onClick={next}>Next picture ➜</button>}
       </div>
       <div className="u-row">
@@ -391,7 +392,7 @@ export function Spell({ ctx }: { ctx: GameCtx }) {
   }, [r]); // eslint-disable-line react-hooks/exhaustive-deps
   const [filled, setFilled] = useState(0); const [bounce, setBounce] = useState(-1); const [done, setDone] = useState(false);
   const tiles = useMemo(() => {
-    const letters = blanks.map(i => w[i]);
+    const letters = blanks.map(i => w.charAt(i));
     const extra = level === 3 ? [] : shuffle('abcdefghijklmnoprstuwy'.split('').filter(c => !letters.includes(c))).slice(0, 2);
     return shuffle([...letters, ...extra]).map((c, k) => ({ c, k }));
   }, [blanks]); // eslint-disable-line react-hooks/exhaustive-deps
@@ -400,7 +401,7 @@ export function Spell({ ctx }: { ctx: GameCtx }) {
   if (!it) return null;
   const tap = (t: { c: string; k: number }) => {
     if (done || used.includes(t.k)) return;
-    const need = w[blanks[filled]];
+    const blank = blanks[filled]; if (blank === undefined) return; const need = w.charAt(blank);
     if (t.c.toLowerCase() === need.toLowerCase()) {
       sfx.flip(); setUsed([...used, t.k]); const f = filled + 1; setFilled(f);
       if (f >= blanks.length) { setDone(true); sfx.good(); say(w); if (!miss) setScore(s => s + 1); ctx.record(w, !miss); }
@@ -444,13 +445,13 @@ export function Wheel({ ctx }: { ctx: GameCtx }) {
     if (spinning) return; setRes(null); setSpinning(true); sfx.roll(2.2);
     const k = Math.floor(Math.random() * 8); const target = 360 * 5 + (360 - (k * 45 + 22.5));
     const na = angle - (angle % 360) + target; setAngle(na);
-    setTimeout(() => { setSpinning(false); const it = rand(ctx.pool); setRes({ s: slices[k], it }); sfx.coin(); say(it.w); setSpins(x => x + 1); }, 3200);
+    setTimeout(() => { setSpinning(false); const it = rand(ctx.pool); setRes({ s: requiredAt(slices, k), it }); sfx.coin(); say(it.w); setSpins(x => x + 1); }, 3200);
   };
   useKey(e => { if (e.key === ' ') { e.preventDefault(); spin(); } }, [spinning, angle]);
   const award = (pts: number) => {
     const sc = scores.slice();
-    if (res?.s === 'Steal 1 point') { let bi = -1, best = 0; sc.slice(0, teams).forEach((v, k) => { if (k !== turn && v > best) { best = v; bi = k; } }); if (bi >= 0) { sc[bi]--; sc[turn]++; } }
-    else sc[turn] += res?.s === 'Double points' ? pts * 2 : pts;
+    if (res?.s === 'Steal 1 point') { let bi = -1, best = 0; sc.slice(0, teams).forEach((v, k) => { if (k !== turn && v > best) { best = v; bi = k; } }); if (bi >= 0) { sc[bi] = (sc[bi] ?? 0) - 1; sc[turn] = (sc[turn] ?? 0) + 1; } }
+    else sc[turn] = (sc[turn] ?? 0) + (res?.s === 'Double points' ? pts * 2 : pts);
     setScores(sc); setRes(null); setTurn((turn + 1) % teams); if (pts) sfx.good();
   };
   const sentenceFor = (it: Item) => {
@@ -462,7 +463,7 @@ export function Wheel({ ctx }: { ctx: GameCtx }) {
     <div className="u-wheelgame">
       <div className="u-row"><label className="u-sel">Teams <select value={teams} onChange={e => setTeams(+e.target.value)}>{[2, 3, 4, 5, 6].map(n => <option key={n} value={n}>{n}</option>)}</select></label>
         <button className="u-btn" onClick={() => ctx.finish(1, 1, { title: 'Great spinning! ' + spins + ' spins.' })}>Finish</button></div>
-      <Scoreboard scores={scores.slice(0, teams)} turn={turn} onTap={(i, d) => { const sc = scores.slice(); sc[i] = Math.max(0, sc[i] + d); setScores(sc); }} />
+      <Scoreboard scores={scores.slice(0, teams)} turn={turn} onTap={(i, d) => { const sc = scores.slice(); sc[i] = Math.max(0, (sc[i] ?? 0) + d); setScores(sc); }} />
       <div className="u-wheel-wrap">
         <div className="u-pointer" aria-hidden="true">▼</div>
         <div className="u-wheel" style={{ background: grad, transform: `rotate(${angle}deg)` }}>
@@ -529,7 +530,7 @@ function ShopBudget({ ctx, menu }: { ctx: GameCtx; menu: Item[] }) {
 function ShopPrice({ ctx, menu }: { ctx: GameCtx; menu: Item[] }) {
   const order = useMemo(() => shuffle(menu).slice(0, Math.min(8, menu.length)), [menu]);
   const [r, setR] = useState(0); const [score, setScore] = useState(0); const [marks, setMarks] = useState<Record<number, any>>({}); const [lock, setLock] = useState(false); const [first, setFirst] = useState(true);
-  const it = order[r];
+  const it = requiredAt(order, r);
   const prices = useMemo(() => {
     const p = it.price || 0; const s = new Set<number>([p]);
     while (s.size < 4) { const d = (Math.floor(Math.random() * 20) + 1) * 10 * (Math.random() < 0.5 ? -1 : 1); if (p + d >= 0) s.add(p + d); }

@@ -1,3 +1,4 @@
+import { requiredAt } from '../lib/arrays';
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { GameCtx } from './types';
 import { Item, pickDistinct, shuffle, rand } from '../lib/core';
@@ -23,7 +24,7 @@ export function Flash({ ctx }: { ctx: GameCtx }) {
   const [items, setItems] = useState(() => shuffle(ctx.pool));
   const [i, setI] = useState(0); const [shown, setShown] = useState(false);
   const [auto, setAuto] = useState(false); const [beat, setBeat] = useState(2500); const [jp, setJp] = useState(true);
-  const it = items[i];
+  const it = requiredAt(items, i);
   const reveal = () => { setShown(true); say(it.w); sfx.flip(); };
   const next = () => { if (i === items.length - 1 && !auto) return; setI(x => (x + 1) % items.length); setShown(false); };
   const prev = () => { setI(x => (x - 1 + items.length) % items.length); setShown(false); };
@@ -36,7 +37,7 @@ export function Flash({ ctx }: { ctx: GameCtx }) {
     }, beat);
     return () => clearInterval(t);
   }, [auto, beat, items.length]);
-  useEffect(() => { if (auto && shown) say(items[i].w); }, [shown, auto, i, items]);
+  useEffect(() => { if (auto && shown) say(requiredAt(items, i).w); }, [shown, auto, i, items]);
   useKey(e => {
     if (e.key === ' ') { e.preventDefault(); shown ? next() : reveal(); }
     else if (e.key === 'ArrowRight') next(); else if (e.key === 'ArrowLeft') prev();
@@ -76,13 +77,13 @@ export function Memory({ ctx }: { ctx: GameCtx }) {
   const [moves, setMoves] = useState(0); const [lock, setLock] = useState(false);
   useEffect(() => { setUp([]); setDone(new Set()); setMoves(0); }, [cards]);
   const flip = (idx: number) => {
-    if (lock || up.includes(idx) || done.has(cards[idx].k)) return;
-    sfx.flip(); say(cards[idx].it.w);
+    if (lock || up.includes(idx) || done.has(requiredAt(cards, idx).k)) return;
+    sfx.flip(); say(requiredAt(cards, idx).it.w);
     const u = [...up, idx]; setUp(u);
     if (u.length === 2) {
       const m = moves + 1; setMoves(m);
-      if (cards[u[0]].k === cards[u[1]].k) {
-        const d = new Set(done); d.add(cards[idx].k); setDone(d); setUp([]); sfx.good();
+      if (requiredAt(cards, requiredAt(u, 0)).k === requiredAt(cards, requiredAt(u, 1)).k) {
+        const d = new Set(done); d.add(requiredAt(cards, idx).k); setDone(d); setUp([]); sfx.good();
         if (d.size === cards.length / 2) setTimeout(() => ctx.finish(Math.round(Math.min(1, (2 * pairs) / m) * 10), 10, { title: 'Done in ' + m + ' moves!' }), 700);
       } else { setLock(true); setTimeout(() => { setUp([]); setLock(false); }, 1000); }
     }
@@ -117,7 +118,7 @@ export function Listen({ ctx }: { ctx: GameCtx }) {
   const [showWords, setShowWords] = useState(false);
   const cur = order[r];
   const choices = useMemo(() => cur ? shuffle(pickDistinct(ctx.pool, Math.min(ad.n, ctx.pool.length), cur)) : [], [r]); // eslint-disable-line react-hooks/exhaustive-deps
-  useEffect(() => { if (cur) { const t = setTimeout(() => say(cur.w), 300); return () => clearTimeout(t); } }, [r]); // eslint-disable-line react-hooks/exhaustive-deps
+  useEffect(() => { if (!cur) return undefined; const t = setTimeout(() => say(cur.w), 300); return () => clearTimeout(t); }, [r]); // eslint-disable-line react-hooks/exhaustive-deps
   useKey(e => { if (e.key.toLowerCase() === 'r' && cur) say(cur.w); }, [cur]);
   const pick = (it: Item, i: number) => {
     if (locked) return;
@@ -211,11 +212,11 @@ export function Bingo({ ctx }: { ctx: GameCtx }) {
 export function Sentence({ ctx }: { ctx: GameCtx }) {
   const list = useMemo(() => shuffle(ctx.sents).slice(0, Math.min(5, ctx.sents.length)), [ctx.sents]);
   const [idx, setIdx] = useState(0); const [score, setScore] = useState(0); const [fails, setFails] = useState(0);
-  const s = list[idx];
+  const s = requiredAt(list, idx);
   const make = (str: string) => { const t = str.split(/\s+/).map((w, k) => ({ w, k })); if (t.length < 2) return t; let x = t; let n = 0; do { x = shuffle(t); n++; } while (n < 10 && x.every((y, i) => y.k === i)); return x; };
   const [bank, setBank] = useState(() => make(s)); const [ans, setAns] = useState<{ w: string; k: number }[]>([]);
   const [state, setState] = useState<'' | 'good' | 'bad'>('');
-  useEffect(() => { setBank(make(list[idx])); setAns([]); setState(''); setFails(0); }, [idx]); // eslint-disable-line react-hooks/exhaustive-deps
+  useEffect(() => { setBank(make(requiredAt(list, idx))); setAns([]); setState(''); setFails(0); }, [idx]); // eslint-disable-line react-hooks/exhaustive-deps
   const check = (a: { w: string; k: number }[]) => {
     if (a.map(x => x.w).join(' ') === s) { setState('good'); sfx.good(); say(s); if (!fails) setScore(v => v + 1); }
     else { setState('bad'); sfx.bad(); setFails(f => f + 1); setTimeout(() => setState(''), 500); }
@@ -260,11 +261,11 @@ function QuizPlay({ ctx, teams, rounds }: { ctx: GameCtx; teams: number; rounds:
   const chance = useMemo(() => { const c: Record<number, string> = {}; for (let i = 4; i < rounds - 1; i += 5) c[i] = rand(['Double points!', 'Steal 1 point!', 'Bonus: say a full sentence for +2!']); return c; }, [rounds]);
   const [q, setQ] = useState(0); const [turn, setTurn] = useState(0); const [scores, setScores] = useState(() => new Array(teams).fill(0));
   const [marks, setMarks] = useState<Record<number, any>>({}); const [locked, setLocked] = useState(false); const [showChance, setShowChance] = useState(false);
-  const it = seq[q];
+  const it = requiredAt(seq, q);
   const listen = useMemo(() => Math.random() < 0.5, [q]);
   const choices = useMemo(() => shuffle(pickDistinct(ctx.pool, Math.min(4, ctx.pool.length), it)), [q]); // eslint-disable-line react-hooks/exhaustive-deps
   const golden = q === rounds - 1; const card = chance[q];
-  useEffect(() => { setShowChance(!!card); if (!card && listen) { const t = setTimeout(() => say(it.w), 300); return () => clearTimeout(t); } }, [q]); // eslint-disable-line react-hooks/exhaustive-deps
+  useEffect(() => { setShowChance(!!card); if (!card && listen) { const t = setTimeout(() => say(it.w), 300); return () => clearTimeout(t); } return undefined; }, [q]); // eslint-disable-line react-hooks/exhaustive-deps
   useKey(e => { if (e.key.toLowerCase() === 'r') say(it.w); }, [it]);
   const wordChoices = ctx.choice === 'word' || !listen;
   const pick = (c: Item, i: number) => {
@@ -273,8 +274,8 @@ function QuizPlay({ ctx, teams, rounds }: { ctx: GameCtx; teams: number; rounds:
     if (card === 'Double points!') pts = 2;
     if (c === it) {
       setMarks({ [i]: 'good' }); sfx.good(); say('Correct!');
-      sc[turn] += pts;
-      if (card === 'Steal 1 point!') { let best = -1, bi = -1; sc.forEach((v, k) => { if (k !== turn && v > best) { best = v; bi = k; } }); if (bi >= 0 && sc[bi] > 0) { sc[bi]--; sc[turn]++; } }
+      sc[turn] = (sc[turn] ?? 0) + pts;
+      if (card === 'Steal 1 point!') { let best = -1, bi = -1; sc.forEach((v, k) => { if (k !== turn && v > best) { best = v; bi = k; } }); if (bi >= 0 && (sc[bi] ?? 0) > 0) { sc[bi] = (sc[bi] ?? 0) - 1; sc[turn] = (sc[turn] ?? 0) + 1; } }
     } else {
       const gi = choices.indexOf(it); setMarks({ [i]: 'bad', [gi]: 'good' }); sfx.bad(); say(it.w);
     }
@@ -286,10 +287,10 @@ function QuizPlay({ ctx, teams, rounds }: { ctx: GameCtx; teams: number; rounds:
       } else { setQ(q + 1); setTurn((turn + 1) % teams); setMarks({}); setLocked(false); }
     }, 1500);
   };
-  const bonus = () => { const sc = scores.slice(); sc[turn] += 2; setScores(sc); sfx.coin(); setShowChance(false); if (listen) say(it.w); };
+  const bonus = () => { const sc = scores.slice(); sc[turn] = (sc[turn] ?? 0) + 2; setScores(sc); sfx.coin(); setShowChance(false); if (listen) say(it.w); };
   return (
     <div>
-      <Scoreboard scores={scores} turn={turn} onTap={(i, d) => { const sc = scores.slice(); sc[i] = Math.max(0, sc[i] + d); setScores(sc); }} />
+      <Scoreboard scores={scores} turn={turn} onTap={(i, d) => { const sc = scores.slice(); sc[i] = Math.max(0, (sc[i] ?? 0) + d); setScores(sc); }} />
       {showChance ? (
         <div className="u-chance">
           <div className="u-big">🎴</div><h2>Chance card!</h2><p className="u-q">{card}</p>

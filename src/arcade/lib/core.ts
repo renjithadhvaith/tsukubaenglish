@@ -1,3 +1,4 @@
+import { requiredAt } from './arrays';
 import { DATA } from '../data/units';
 export { DATA };
 
@@ -16,10 +17,10 @@ export const store = {
 
 export function shuffle<T>(a: T[]): T[] {
   const r = a.slice();
-  for (let i = r.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); const t = r[i]; r[i] = r[j]; r[j] = t; }
+  for (let i = r.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); const t = requiredAt(r, i); r[i] = requiredAt(r, j); r[j] = t; }
   return r;
 }
-export const rand = <T,>(a: T[]): T => a[Math.floor(Math.random() * a.length)];
+export const rand = <T,>(a: T[]): T => requiredAt(a, Math.floor(Math.random() * a.length));
 export const today = () => Math.floor((Date.now() - new Date().getTimezoneOffset() * 60000) / 86400000);
 
 export function parseText(text: string): WordSet[] {
@@ -34,7 +35,7 @@ export function parseText(text: string): WordSet[] {
     if (!parts[0]) return;
     if (!cur) { cur = { name: 'Words', items: [] }; sets.push(cur); }
     const price = parts[3] !== undefined && parts[3] !== '' && !isNaN(Number(parts[3])) ? Number(parts[3]) : undefined;
-    cur.items.push({ w: parts[0], p: parts[1] || parts[0], j: parts[2] || '', price, group: cur.name });
+    cur.items.push({ w: parts[0], p: parts[1] || parts[0], j: parts[2] || '', ...(price === undefined ? {} : { price }), group: cur.name });
   });
   return sets.filter(s => s.items.length);
 }
@@ -126,5 +127,5 @@ export function saveStars(key: string, n: number) {
 export function unitStars(gid: string, uid: string): number {
   const m = store.get<Record<string, number>>('stars', {});
   const pre = gid + '/' + uid + '/';
-  return Object.keys(m).filter(k => k.startsWith(pre)).reduce((a, k) => a + m[k], 0);
+  return Object.keys(m).filter(k => k.startsWith(pre)).reduce((a, k) => a + (m[k] ?? 0), 0);
 }

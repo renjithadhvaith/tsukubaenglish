@@ -23,7 +23,7 @@ export function SettingsProvider({ children }: { children: React.ReactNode }) {
   useEffect(() => {
     const root = document.documentElement;
     root.classList.toggle('ua-tv', s.mode === 'tv');
-    if (s.theme) root.dataset.theme = s.theme; else delete root.dataset.theme;
+    if (s.theme) root.dataset['theme'] = s.theme; else delete root.dataset['theme'];
     setSfxVolume(s.sound ? s.volume : 0);
     setSpeechEnabled(s.sound);
   }, [s]);

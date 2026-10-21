@@ -1,4 +1,4 @@
-import { store, today, rand, Item } from './core';
+import { store, today, rand, shuffle, Item } from './core';
 
 export type Rarity = 'common' | 'rare' | 'legendary';
 export const THEMES: { name: string; common: string[]; rare: string[]; legendary: string[] }[] = [
@@ -36,20 +36,20 @@ type Srs = Record<string, { b: number; due: number }>;
 export function srsRecord(gid: string, word: string, correct: boolean) {
   const m = store.get<Srs>('srs.' + gid, {}); const cur = m[word] || { b: 1, due: today() };
   const b = correct ? Math.min(5, cur.b + 1) : 1;
-  m[word] = { b, due: today() + GAP[b] }; store.set('srs.' + gid, m);
+  m[word] = { b, due: today() + (GAP[b] ?? 1) }; store.set('srs.' + gid, m);
 }
 export function srsPick(gid: string, items: Item[], n: number): Item[] {
   const m = store.get<Srs>('srs.' + gid, {}); const t = today();
-  const due = items.filter(i => m[i.w] && m[i.w].due <= t).sort((a, b) => m[a.w].b - m[b.w].b);
+  const due = items.filter(i => (m[i.w]?.due ?? Infinity) <= t).sort((a, b) => (m[a.w]?.b ?? 1) - (m[b.w]?.b ?? 1));
   const fresh = items.filter(i => !m[i.w]);
-  const later = items.filter(i => m[i.w] && m[i.w].due > t);
+  const later = items.filter(i => m[i.w] !== undefined && (m[i.w]?.due ?? 0) > t);
   const out: Item[] = []; const pics = new Set<string>(); const words = new Set<string>();
   for (const list of [due, shuffleCopy(fresh), shuffleCopy(later)]) {
     for (const it of list) { if (out.length >= n) break; if (pics.has(it.p) || words.has(it.w)) continue; pics.add(it.p); words.add(it.w); out.push(it); }
   }
   return out;
 }
-function shuffleCopy<T>(a: T[]) { const r = a.slice(); for (let i = r.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [r[i], r[j]] = [r[j], r[i]]; } return r; }
+function shuffleCopy<T>(a: T[]) { return shuffle(a); }
 
 /* Streak with one automatic freeze per week */
 type Streak = { last: number; count: number; freezeWeek: number };

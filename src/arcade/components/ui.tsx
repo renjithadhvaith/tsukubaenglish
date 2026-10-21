@@ -1,3 +1,4 @@
+import { requiredAt } from '../lib/arrays';
 import React, { useEffect, useRef, useState } from 'react';
 import { Item } from '../lib/core';
 import { sfx } from '../lib/sfx';
@@ -42,7 +43,7 @@ export function Options({ items, mode, showWord, onPick, marks, cols }: {
   items: Item[]; mode: 'pic' | 'word'; showWord?: boolean; onPick: (it: Item, i: number) => void;
   marks: Record<number, 'good' | 'bad' | undefined>; cols?: number;
 }) {
-  useKey(e => { const k = parseInt(e.key, 10); if (k >= 1 && k <= items.length) onPick(items[k - 1], k - 1); }, [items, onPick]);
+  useKey(e => { const k = parseInt(e.key, 10); const item = items[k - 1]; if (k >= 1 && item) onPick(item, k - 1); }, [items, onPick]);
   const c = cols || (items.length <= 4 ? 2 : 3);
   return (
     <div className="u-opts" style={{ gridTemplateColumns: `repeat(${c},1fr)` }}>
@@ -69,7 +70,7 @@ export function confetti(n = 120) {
     c.width = window.innerWidth; c.height = window.innerHeight; document.body.appendChild(c);
     const g = c.getContext('2d'); if (!g) { c.remove(); return; }
     const cols = ['#FFC83D', '#36C27A', '#3FA7FF', '#A58BFF', '#FF5C6C', '#FF9F43'];
-    const ps = Array.from({ length: n }, () => ({ x: c.width / 2 + (Math.random() - 0.5) * 200, y: c.height * 0.35, vx: (Math.random() - 0.5) * 14, vy: -Math.random() * 14 - 4, r: Math.random() * 6 + 4, col: cols[Math.floor(Math.random() * cols.length)], a: Math.random() * 6 }));
+    const ps = Array.from({ length: n }, () => ({ x: c.width / 2 + (Math.random() - 0.5) * 200, y: c.height * 0.35, vx: (Math.random() - 0.5) * 14, vy: -Math.random() * 14 - 4, r: Math.random() * 6 + 4, col: requiredAt(cols, Math.floor(Math.random() * cols.length)), a: Math.random() * 6 }));
     let t = 0;
     const step = () => {
       t++; g.clearRect(0, 0, c.width, c.height);
