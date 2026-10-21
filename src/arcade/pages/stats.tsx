@@ -149,7 +149,7 @@ export function TeacherStats() {
 
       {tab === 'games' && <div className="st-grid2">
         <div className="st-card st-scroll"><h2>By game</h2><table className="st-table"><thead><tr>{gameSort.th('k', 'Game')}{gameSort.th('n', 'Played')}{gameSort.th('mean', 'Mean')}{gameSort.th('median', 'Median')}{gameSort.th('best', 'Best')}</tr></thead><tbody>{gameSort.sorted.map(g => <tr key={g.k}><td>{gameName(g.k)}</td><td>{g.n}</td><td>{r0(g.mean)}%</td><td>{r0(g.median)}%</td><td>{r0(g.best)}%</td></tr>)}</tbody></table></div>
-        <div className="st-card st-scroll"><h2>By unit</h2><table className="st-table"><thead><tr>{unitSort.th('k', 'Unit')}{unitSort.th('n', 'Played')}{unitSort.th('mean', 'Mean')}{unitSort.th('median', 'Median')}{unitSort.th('low', 'Lowest')}</tr></thead><tbody>{unitSort.sorted.map(g => { const [gg, uu] = g.k.split('/'); return <tr key={g.k}><td>{unitName(gg, uu)}</td><td>{g.n}</td><td>{r0(g.mean)}%</td><td>{r0(g.median)}%</td><td>{r0(g.low)}%</td></tr>; })}</tbody></table></div>
+        <div className="st-card st-scroll"><h2>By unit</h2><table className="st-table"><thead><tr>{unitSort.th('k', 'Unit')}{unitSort.th('n', 'Played')}{unitSort.th('mean', 'Mean')}{unitSort.th('median', 'Median')}{unitSort.th('low', 'Lowest')}</tr></thead><tbody>{unitSort.sorted.map(g => { const [gg = '', uu = ''] = g.k.split('/'); return <tr key={g.k}><td>{unitName(gg, uu)}</td><td>{g.n}</td><td>{r0(g.mean)}%</td><td>{r0(g.median)}%</td><td>{r0(g.low)}%</td></tr>; })}</tbody></table></div>
       </div>}
 
       {tab === 'activity' && <>

@@ -14,6 +14,75 @@ export type Database = {
   }
   public: {
     Tables: {
+      answers: {
+        Row: {
+          correct: boolean
+          created_at: string
+          game: string
+          grade: string
+          id: number
+          unit: string
+          user_id: string
+          word: string
+        }
+        Insert: {
+          correct: boolean
+          created_at?: string
+          game?: string
+          grade?: string
+          id?: never
+          unit?: string
+          user_id: string
+          word: string
+        }
+        Update: {
+          correct?: boolean
+          created_at?: string
+          game?: string
+          grade?: string
+          id?: never
+          unit?: string
+          user_id?: string
+          word?: string
+        }
+        Relationships: []
+      }
+      attempts: {
+        Row: {
+          created_at: string
+          game: string
+          grade: string
+          id: number
+          score: number
+          stars: number
+          total: number
+          unit: string
+          user_id: string
+        }
+        Insert: {
+          created_at?: string
+          game?: string
+          grade?: string
+          id?: never
+          score: number
+          stars?: number
+          total: number
+          unit?: string
+          user_id: string
+        }
+        Update: {
+          created_at?: string
+          game?: string
+          grade?: string
+          id?: never
+          score?: number
+          stars?: number
+          total?: number
+          unit?: string
+          user_id?: string
+        }
+        Relationships: []
+      }
       locks: {
         Row: {
           code_hash: string
@@ -55,6 +124,30 @@ export type Database = {
         }
         Update: {
           created_at?: string
+          user_id?: string
+        }
+        Relationships: []
+      }
+      students: {
+        Row: {
+          class_name: string
+          created_at: string
+          grade: number | null
+          nickname: string
+          user_id: string
+        }
+        Insert: {
+          class_name?: string
+          created_at?: string
+          grade?: number | null
+          nickname: string
+          user_id: string
+        }
+        Update: {
+          class_name?: string
+          created_at?: string
+          grade?: number | null
+          nickname?: string
           user_id?: string
         }
         Relationships: []

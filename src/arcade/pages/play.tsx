@@ -12,6 +12,9 @@ import { GameCtx } from '../games/types';
 import { Flash, Memory, Listen, Bingo, Sentence, Quiz } from '../games/classic';
 import { Balloon, Whack, Karuta, Bomb, Beat, Mystery, Sound, Spell, Wheel, Shop } from '../games/fun';
 import { markDailyDone, srsPick, srsRecord, streakDone } from '../lib/rewards';
+import { SENTENCE_GAMES } from '../games/sentences';
+import { GameHelp } from '../games/help';
+import { logAttempt, logAnswer } from '../lib/tracking';
 
 const GAMES: Record<string, React.FC<{ ctx: GameCtx }>> = { flash: Flash, memory: Memory, listen: Listen, bingo: Bingo, sent: Sentence, quiz: Quiz, balloon: Balloon, whack: Whack, karuta: Karuta, bomb: Bomb, beat: Beat, mystery: Mystery, sound: Sound, spell: Spell, wheel: Wheel, shop: Shop };
 
@@ -47,7 +50,7 @@ function TeamBar() {
 
 export function GamePage({ gid, uid, game }: { gid: string; uid: string; game: string }) {
   const { s } = useSettings();
-  const R = resolveUnit(gid, uid); const meta = GAME_META.find(g => g.id === game); const Comp = GAMES[game];
+  const R = resolveUnit(gid, uid); const meta = GAME_META.find(g => g.id === game); const Comp = GAMES[game] ?? SENTENCE_GAMES[game];
   const key = gid + '/' + uid;
   const [setIdx, setSetIdxS] = useState<number>(() => store.get<number>('sel.' + key, -1));
   const [run, setRun] = useState(0); const [res, setRes] = useState<null | { score: number; total: number; title?: string; stars: number }>(null);
@@ -63,8 +66,8 @@ export function GamePage({ gid, uid, game }: { gid: string; uid: string; game: s
     return {
       gid, grade: R.G.grade, pool: poolFrom(R, si), all: poolFrom(R, -1), sents: R.sents,
       choice: R.u.choice === 'word' ? 'word' : 'pic', tv: s.mode === 'tv', relax: s.relax, speech: s.speech && canRecognize(), color: `var(--u-${gid})`,
-      finish: (score, total, o) => { const st = starsFor(score, total); saveStars(key + '/' + game, st); setRes({ score, total, ...(o?.title === undefined ? {} : { title: o.title }), stars: st }); },
-      record: (w, ok) => srsRecord(gid, w, ok),
+      finish: (score, total, o) => { const st = starsFor(score, total); saveStars(key + '/' + game, st); logAttempt({ score, total, stars: st }); setRes({ score, total, ...(o?.title === undefined ? {} : { title: o.title }), stars: st }); },
+      record: (w, ok) => { srsRecord(gid, w, ok); logAnswer(w, ok); },
     };
   }, [gid, uid, si, s.mode, s.relax, s.speech, run]); // eslint-disable-line react-hooks/exhaustive-deps
   if (!R || !meta || !Comp || !ctx) return <p className="u-msg">Game not found.</p>;
@@ -80,6 +83,7 @@ export function GamePage({ gid, uid, game }: { gid: string; uid: string; game: s
         {s.mode === 'tv' && <><WhoAnswers /><button className="u-btn" onClick={() => setHelp(true)} aria-label="Keyboard shortcuts">⌨️ ?</button></>}
       </div>
       {s.mode === 'tv' && game !== 'quiz' && game !== 'wheel' && game !== 'karuta' && <TeamBar />}
+      <GameHelp id={game} />
       <div className="u-stage" style={{ ['--c' as any]: `var(--u-${gid})` }}>
         {problem ? <p className="u-msg">{problem} Choose “All words” above, or add more with Edit words.</p>
           : res ? <Results {...res} onAgain={() => { setRes(null); setRun(r => r + 1); }} onBack={() => go(key)} />
@@ -131,7 +135,7 @@ export function Daily({ gid }: { gid: string }) {
             <Options items={choices} mode={listen ? 'pic' : 'word'} onPick={(c, k) => {
               if (lock) return;
               if (c === cur) {
-                setLock(true); setMarks({ [k]: 'good' }); sfx.good(); srsRecord(gid, cur.w, first); const ns = score + (first ? 1 : 0); setScore(ns);
+                setLock(true); setMarks({ [k]: 'good' }); sfx.good(); srsRecord(gid, cur.w, first); logAnswer(cur.w, first, { grade: gid, unit: 'daily', game: 'daily' }); const ns = score + (first ? 1 : 0); setScore(ns);
                 setTimeout(() => {
                   if (i + 1 >= qs.length) { markDailyDone(); const sk = streakDone(); setRes({ s: ns, st: starsFor(ns, qs.length), streak: sk }); }
                   else { setI(i + 1); setMarks({}); setFirst(true); setLock(false); }
