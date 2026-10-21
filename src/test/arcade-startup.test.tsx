@@ -1,4 +1,4 @@
-import { render, screen, waitFor, cleanup } from '@testing-library/react';
+import { render, screen, waitFor, cleanup, act } from '@testing-library/react';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import Arcade from '@/arcade/Arcade';
 import App from '@/App';
@@ -38,6 +38,6 @@ describe('Arcade startup', () => {
     await screen.findByText('local');
     expect(api?.rows[grade.id]?.version).toBe(7);
     expect(await api?.unlock(grade.id, '0000')).toBe('bad');
-    expect(await api?.unlock(grade.id, '1234')).toBe('ok');
+    await act(async () => { expect(await api?.unlock(grade.id, '1234')).toBe('ok'); });
   });
 });
