@@ -91,6 +91,8 @@ export function Footer() {
   return (
     <footer className="u-foot">
       <button className="u-btn" onClick={() => go('stickers')}>⭐ Sticker Book</button>
+      <button className="u-btn" onClick={() => go('account')}>🎒 Student sign-in</button>
+      <button className="u-btn" onClick={() => go('stats')}>📈 Statistics</button>
       <button className="u-btn" onClick={() => go('teacher')} aria-label="Teacher page">🔑 Teacher</button>
       <span className="u-small">No names or personal data are saved. Progress stays on this device.</span>
     </footer>
