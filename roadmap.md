@@ -1,4 +1,4 @@
-- [ ] Connect the existing Arcade to the homepage and preserve its design.
-- [ ] Resolve reported TypeScript errors without weakening compiler settings.
-- [ ] Make unavailable-client fallback settle into local lock storage.
-- [ ] Run regression tests and verify homepage, navigation, and fallback in Preview.
+- [x] Connect the existing Arcade to the homepage and preserve its design.
+- [x] Resolve reported TypeScript errors without weakening compiler settings.
+- [x] Make unavailable-client fallback settle into local lock storage.
+- [x] Run regression tests and verify homepage, navigation, and fallback in Preview.
