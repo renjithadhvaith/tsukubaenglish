@@ -4,10 +4,27 @@ import { allLockIds, store } from './core';
 /* Lovable Cloud creates src/integrations/supabase/client.ts. If it is missing,
    the app still runs and keeps locks on this device only ("local mode"). */
 const found = import.meta.glob('/src/integrations/supabase/client.ts');
+async function bounded<T>(work: PromiseLike<T>): Promise<T> {
+  let timer: ReturnType<typeof setTimeout> | undefined;
+  try {
+    return await Promise.race([
+      Promise.resolve(work),
+      new Promise<never>((_, reject) => { timer = setTimeout(() => reject(new Error('Cloud connection timed out')), 5000); }),
+    ]);
+  } finally { if (timer !== undefined) clearTimeout(timer); }
+}
 async function loadClient(): Promise<any> {
   const k = Object.keys(found)[0];
   if (!k) return null;
-  try { const m: any = await found[k](); return m.supabase || m.default || null; } catch { return null; }
+  const loader = found[k];
+  if (!loader) return null;
+  try {
+    const m: any = await bounded(loader());
+    const client = m.supabase || m.default || null;
+    // Access the lazy client's API now so missing configuration also enters local mode.
+    if (!client?.auth || typeof client.rpc !== 'function') return null;
+    return client;
+  } catch { return null; }
 }
 
 export type LockRow = { id: string; enabled: boolean; version: number; open_until: string | null; is_default: boolean };
@@ -76,17 +93,17 @@ export function LocksProvider({ children }: { children: React.ReactNode }) {
       return;
     }
     try {
-      const { data, error } = await c.rpc('lock_status');
+      const { data, error }: any = await bounded(c.rpc('lock_status'));
       if (error) throw error;
       const m: Record<string, LockRow> = {};
       (data || []).forEach((r: LockRow) => { m[r.id] = r; });
       setRows(m); store.set('lock.cache', m); setOnline(true);
     } catch { setOnline(false); }
     try {
-      const { data } = await c.auth.getSession();
+      const { data }: any = await bounded(c.auth.getSession());
       const s = data && data.session;
       setSession(!!s); setEmail(s?.user?.email || '');
-      if (s) { const r = await c.rpc('is_owner'); setTeacher(!!r.data); } else setTeacher(false);
+      if (s) { const r: any = await bounded(c.rpc('is_owner')); setTeacher(!!r.data); } else setTeacher(false);
     } catch { /* ignore */ }
     setReady(true);
   }, []);
