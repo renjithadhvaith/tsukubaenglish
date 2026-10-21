@@ -1,5 +1,6 @@
 import { Item, distinctPicCount, isSimpleWord } from '../lib/core';
-export type Tab = 'Warm up' | 'Listen' | 'Speak' | 'Read & Write' | 'Team';
+import { sentenceNeed } from './sentences';
+export type Tab = 'Warm up' | 'Listen' | 'Speak' | 'Read & Write' | 'Sentences' | 'Think!' | 'Team';
 export type Meta = { id: string; name: string; emoji: string; tab: Tab; desc: string; modes: string; isNew?: boolean; need: (pool: Item[], sents: string[], all: Item[]) => string | null };
 const pics = (n: number) => (pool: Item[]) => distinctPicCount(pool) >= n ? null : `This game needs at least ${n} different pictures.`;
 export const GAME_META: Meta[] = [
@@ -16,8 +17,29 @@ export const GAME_META: Meta[] = [
   { id: 'sent', name: 'Sentence Builder', emoji: '🧩', tab: 'Read & Write', desc: 'Tap the words into the right order.', modes: '📱📺', need: (_p, s) => s.length ? null : 'This unit has no sentences yet.' },
   { id: 'spell', name: 'Spell Rescue', emoji: '✏️', tab: 'Read & Write', desc: 'Fill in the missing letters.', modes: '📱', isNew: true, need: p => p.filter(i => isSimpleWord(i.w)).length >= 3 ? null : 'This game needs at least 3 single words (like “apple”).' },
   { id: 'sound', name: 'Sound Detective', emoji: '🕵️', tab: 'Read & Write', desc: 'Find words that start or end with the same sound.', modes: '📱📺', isNew: true, need: p => p.filter(i => isSimpleWord(i.w)).length >= 6 ? null : 'This game needs more single words (like “bus”).' },
+  { id: 'scramble', name: 'Scramble Sprint', emoji: '🌀', tab: 'Sentences', desc: 'Unscramble the sentence before time runs out!', modes: '📱📺', isNew: true, need: (p, s) => sentenceNeed('scramble', p, s) },
+  { id: 'gap', name: 'Missing Word', emoji: '🕳️', tab: 'Sentences', desc: 'One word fell out. Put it back!', modes: '📱📺', isNew: true, need: (p, s) => sentenceNeed('gap', p, s) },
+  { id: 'emoji', name: 'Emoji Decoder', emoji: '🔐', tab: 'Sentences', desc: 'Crack the emoji code. Which sentence is it?', modes: '📱📺', isNew: true, need: (p, s) => sentenceNeed('emoji', p, s) },
+  { id: 'qa', name: 'Question Match', emoji: '💬', tab: 'Sentences', desc: 'Match each question with its answer.', modes: '📱📺', isNew: true, need: (p, s) => sentenceNeed('qa', p, s) },
+  { id: 'slot', name: 'Sentence Slot Machine', emoji: '🎰', tab: 'Sentences', desc: 'Spin silly sentences and say them aloud!', modes: '📺📱', isNew: true, need: (p, s) => sentenceNeed('slot', p, s) },
+  { id: 'odd', name: 'Odd One Out', emoji: '🧐', tab: 'Think!', desc: 'Which one doesn’t belong, and why?', modes: '📱📺', isNew: true, need: (p, s) => sentenceNeed('odd', p, s) },
+  { id: 'riddle', name: 'Who Am I?', emoji: '❓', tab: 'Think!', desc: 'Guess the word from clues. Fewer clues, more points!', modes: '📺📱', isNew: true, need: (p, s) => sentenceNeed('riddle', p, s) },
+  { id: 'secret', name: 'Secret Word', emoji: '🟩', tab: 'Think!', desc: 'Guess the hidden word with color clues.', modes: '📱', isNew: true, need: (p, s) => sentenceNeed('secret', p, s) },
+  { id: 'ladder', name: 'Talk Ladder', emoji: '🪜', tab: 'Sentences', desc: 'Put a small-talk conversation in order, then act it out.', modes: '📱📺', isNew: true, need: (p, s) => sentenceNeed('ladder', p, s) },
+  { id: 'headsup', name: 'Heads Up!', emoji: '🙆', tab: 'Speak', desc: 'Tablet on your head. Friends give English clues!', modes: '📱📺', isNew: true, need: (p, s) => sentenceNeed('headsup', p, s) },
+  { id: 'guesswho', name: 'Guess Who?', emoji: '🕵️‍♀️', tab: 'Think!', desc: 'Ask yes/no questions to find the mystery friend.', modes: '📱📺', isNew: true, need: (p, s) => sentenceNeed('guesswho', p, s) },
+  { id: 'gomoku', name: 'Gomoku Talk', emoji: '⭕', tab: 'Team', desc: 'Say the sentence to win a square. Get 4 in a row!', modes: '📺📱', isNew: true, need: (p, s) => sentenceNeed('gomoku', p, s) },
+  { id: 'auction', name: 'Sentence Auction', emoji: '🔨', tab: 'Team', desc: 'Bid on correct sentences. Watch out for broken ones!', modes: '📺', isNew: true, need: (p, s) => sentenceNeed('auction', p, s) },
+  { id: 'truths', name: 'Two Truths and a Lie', emoji: '🤥', tab: 'Sentences', desc: 'Two true sentences, one lie. Can the class find it?', modes: '📺📱', isNew: true, need: (p, s) => sentenceNeed('truths', p, s) },
+  { id: 'charades', name: 'Gesture Charades', emoji: '🤸', tab: 'Speak', desc: 'Act it out with no words. Friends guess in English!', modes: '📺📱', isNew: true, need: (p, s) => sentenceNeed('charades', p, s) },
+  { id: 'survey', name: 'Survey Reporter', emoji: '📊', tab: 'Speak', desc: 'Ask classmates, count the answers, then report.', modes: '📱📺', isNew: true, need: (p, s) => sentenceNeed('survey', p, s) },
+  { id: 'corners', name: 'Four Corners Bomb', emoji: '💥', tab: 'Team', desc: 'Move to a corner, say its word, and hope the bomb misses!', modes: '📺', isNew: true, need: (p, s) => sentenceNeed('corners', p, s) },
+  { id: 'missing', name: 'What’s Missing?', emoji: '🙈', tab: 'Warm up', desc: 'Remember the cards. Which one disappeared?', modes: '📺📱', isNew: true, need: (p, s) => sentenceNeed('missing', p, s) },
+  { id: 'shuffle', name: 'Shell Shuffle', emoji: '🔀', tab: 'Listen', desc: 'Watch the cards move. Where is the word?', modes: '📺📱', isNew: true, need: (p, s) => sentenceNeed('shuffle', p, s) },
+  { id: 'map', name: 'Map Directions', emoji: '🗺️', tab: 'Speak', desc: 'Go straight, turn left… Where do you arrive?', modes: '📱📺', isNew: true, need: (p, s, a) => sentenceNeed('map', p, s, a) },
+  { id: 'shark', name: 'Sharknado', emoji: '🦈', tab: 'Team', desc: 'Flip cards for points. Beware the shark and the tornado!', modes: '📺', isNew: true, need: (p, s) => sentenceNeed('shark', p, s) },
   { id: 'quiz', name: 'Team Quiz', emoji: '🏆', tab: 'Team', desc: 'Teams take turns. Watch for chance cards!', modes: '📺', need: pics(3) },
   { id: 'wheel', name: 'Lucky Wheel', emoji: '🎡', tab: 'Team', desc: 'Spin for a word and a challenge.', modes: '📺', isNew: true, need: p => p.length ? null : 'No words.' },
   { id: 'shop', name: 'Shop Challenge', emoji: '🛒', tab: 'Team', desc: 'Order a meal within your budget.', modes: '📱📺', isNew: true, need: (_p, _s, all) => all.filter(i => i.price !== undefined).length >= 6 ? null : 'Only for units with prices (Grade 5 Unit 6).' },
 ];
-export const TABS: Tab[] = ['Warm up', 'Listen', 'Speak', 'Read & Write', 'Team'];
+export const TABS: Tab[] = ['Warm up', 'Listen', 'Speak', 'Read & Write', 'Sentences', 'Think!', 'Team'];
