@@ -1,0 +1,187 @@
+import React, { createContext, useCallback, useContext, useEffect, useRef, useState } from 'react';
+import { allLockIds, store } from './core';
+
+/* Lovable Cloud creates src/integrations/supabase/client.ts. If it is missing,
+   the app still runs and keeps locks on this device only ("local mode"). */
+const found = import.meta.glob('/src/integrations/supabase/client.ts');
+async function loadClient(): Promise<any> {
+  const k = Object.keys(found)[0];
+  if (!k) return null;
+  try { const m: any = await found[k](); return m.supabase || m.default || null; } catch { return null; }
+}
+
+export type LockRow = { id: string; enabled: boolean; version: number; open_until: string | null; is_default: boolean };
+type LocalRow = LockRow & { hash: string | null };
+
+async function sha(s: string): Promise<string> {
+  try {
+    const b = await crypto.subtle.digest('SHA-256', new TextEncoder().encode('unit-arcade:' + s));
+    return Array.from(new Uint8Array(b)).map(x => x.toString(16).padStart(2, '0')).join('');
+  } catch { return 'plain:' + s; }
+}
+function localRows(): Record<string, LocalRow> {
+  const m = store.get<Record<string, LocalRow>>('local.locks', {});
+  let changed = false;
+  allLockIds().forEach(id => { if (!m[id]) { m[id] = { id, enabled: true, version: 1, open_until: null, is_default: true, hash: null }; changed = true; } });
+  if (changed) store.set('local.locks', m);
+  return m;
+}
+async function localCheck(row: LocalRow | undefined, code: string) {
+  if (!row) return false;
+  if (row.hash === null) return code === '0000';
+  return row.hash === (await sha(code));
+}
+
+type Upd = { code?: string; enabled?: boolean; openMinutes?: number; relock?: boolean };
+type LocksApi = {
+  ready: boolean; cloud: boolean; online: boolean; teacher: boolean; rows: Record<string, LockRow>;
+  isOpen: (id: string) => boolean;
+  unlock: (id: string, code: string) => Promise<'ok' | 'bad' | 'offline'>;
+  refresh: () => Promise<void>;
+  teacherUpdate: (ids: string[], u: Upd) => Promise<string | null>;
+  auth: {
+    session: boolean; email: string;
+    hasOwner: () => Promise<boolean>;
+    signIn: (e: string, p: string) => Promise<string | null>;
+    signUp: (e: string, p: string) => Promise<string | null>;
+    signOut: () => Promise<void>;
+    localTeacher: (code: string) => Promise<boolean>;
+    setLocalTeacherCode: (code: string) => Promise<void>;
+    endLocalTeacher: () => void;
+  };
+};
+const Ctx = createContext<LocksApi>(null as any);
+export const useLocks = () => useContext(Ctx);
+
+export function LocksProvider({ children }: { children: React.ReactNode }) {
+  const [client, setClient] = useState<any>(undefined);
+  const [rows, setRows] = useState<Record<string, LockRow>>(() => store.get('lock.cache', {}));
+  const [unlocks, setUnlocks] = useState<Record<string, number>>(() => store.get('unlocks', {}));
+  const [ready, setReady] = useState(false);
+  const [online, setOnline] = useState(true);
+  const [teacher, setTeacher] = useState(false);
+  const [session, setSession] = useState(false);
+  const [email, setEmail] = useState('');
+  const [, setTick] = useState(0);
+  const clientRef = useRef<any>(undefined);
+
+  useEffect(() => { loadClient().then(c => { clientRef.current = c; setClient(c); }); }, []);
+
+  const refresh = useCallback(async () => {
+    const c = clientRef.current;
+    if (c === undefined) return;
+    if (c === null) {
+      setRows(localRows()); setOnline(true); setReady(true);
+      setTeacher(sessionStorage.getItem('ua.localTeacher') === '1');
+      return;
+    }
+    try {
+      const { data, error } = await c.rpc('lock_status');
+      if (error) throw error;
+      const m: Record<string, LockRow> = {};
+      (data || []).forEach((r: LockRow) => { m[r.id] = r; });
+      setRows(m); store.set('lock.cache', m); setOnline(true);
+    } catch { setOnline(false); }
+    try {
+      const { data } = await c.auth.getSession();
+      const s = data && data.session;
+      setSession(!!s); setEmail(s?.user?.email || '');
+      if (s) { const r = await c.rpc('is_owner'); setTeacher(!!r.data); } else setTeacher(false);
+    } catch { /* ignore */ }
+    setReady(true);
+  }, []);
+
+  useEffect(() => {
+    if (client === undefined) return;
+    refresh();
+    const t = setInterval(() => { refresh(); setTick(x => x + 1); }, 60000);
+    const h = () => { refresh(); };
+    window.addEventListener('hashchange', h);
+    let sub: any;
+    try { if (client) sub = client.auth.onAuthStateChange(() => { setTimeout(refresh, 0); }); } catch { /* ignore */ }
+    return () => { clearInterval(t); window.removeEventListener('hashchange', h); try { sub?.data?.subscription?.unsubscribe(); } catch { /* ignore */ } };
+  }, [client, refresh]);
+
+  const isOpen = (id: string) => {
+    if (teacher) return true;
+    const r = rows[id];
+    if (!r) return ready;
+    if (!r.enabled) return true;
+    if (r.open_until && new Date(r.open_until).getTime() > Date.now()) return true;
+    return unlocks[id] === r.version;
+  };
+
+  const unlock = async (id: string, code: string): Promise<'ok' | 'bad' | 'offline'> => {
+    const c = clientRef.current;
+    let ok = false; let version = rows[id]?.version ?? 1;
+    if (!c) {
+      const lr = localRows(); ok = await localCheck(lr[id], code); version = lr[id]?.version ?? 1;
+    } else {
+      try {
+        const { data, error } = await c.rpc('verify_code', { lock_id: id, code });
+        if (error) return 'offline';
+        const r = Array.isArray(data) ? data[0] : data;
+        ok = !!(r && r.ok); if (r && r.version) version = r.version;
+      } catch { return 'offline'; }
+    }
+    if (!ok) return 'bad';
+    const u = { ...unlocks, [id]: version }; setUnlocks(u); store.set('unlocks', u);
+    setRows(prev => (prev[id] ? { ...prev, [id]: { ...prev[id], version } } : prev));
+    return 'ok';
+  };
+
+  const teacherUpdate = async (ids: string[], u: Upd): Promise<string | null> => {
+    if (u.code !== undefined && !/^[0-9]{4,6}$/.test(u.code)) return 'The code must be 4 to 6 numbers.';
+    const c = clientRef.current;
+    if (!c) {
+      const m = localRows(); const h = u.code !== undefined ? await sha(u.code) : null;
+      ids.forEach(id => {
+        const r = m[id]; if (!r) return;
+        if (u.code !== undefined) { r.hash = u.code === '0000' ? null : h; r.is_default = u.code === '0000'; r.version += 1; }
+        if (u.enabled !== undefined) r.enabled = u.enabled;
+        if (u.openMinutes !== undefined) r.open_until = new Date(Date.now() + u.openMinutes * 60000).toISOString();
+        if (u.relock) { r.open_until = null; r.version += 1; }
+      });
+      store.set('local.locks', m); await refresh(); return null;
+    }
+    const { error } = await c.rpc('teacher_update', {
+      lock_ids: ids, new_code: u.code ?? null, new_enabled: u.enabled ?? null,
+      open_minutes: u.openMinutes ?? null, relock: !!u.relock,
+    });
+    await refresh();
+    return error ? (error.message || 'Something went wrong.') : null;
+  };
+
+  const auth = {
+    session, email,
+    hasOwner: async () => { const c = clientRef.current; if (!c) return true; try { const r = await c.rpc('has_owner'); return !!r.data; } catch { return true; } },
+    signIn: async (e: string, p: string) => {
+      const c = clientRef.current; if (!c) return 'Cloud is not connected.';
+      const { error } = await c.auth.signInWithPassword({ email: e, password: p });
+      if (error) return error.message;
+      await c.rpc('claim_owner'); await refresh(); return null;
+    },
+    signUp: async (e: string, p: string) => {
+      const c = clientRef.current; if (!c) return 'Cloud is not connected.';
+      const { data, error } = await c.auth.signUp({ email: e, password: p });
+      if (error) return error.message;
+      if (!data.session) return 'Check your email to confirm the account, then sign in.';
+      await c.rpc('claim_owner'); await refresh(); return null;
+    },
+    signOut: async () => { const c = clientRef.current; if (c) await c.auth.signOut(); await refresh(); },
+    localTeacher: async (code: string) => {
+      const saved = store.get<string | null>('local.teacher', null);
+      const ok = saved === null ? code === '0000' : saved === (await sha(code));
+      if (ok) { sessionStorage.setItem('ua.localTeacher', '1'); setTeacher(true); }
+      return ok;
+    },
+    setLocalTeacherCode: async (code: string) => { store.set('local.teacher', await sha(code)); },
+    endLocalTeacher: () => { sessionStorage.removeItem('ua.localTeacher'); setTeacher(false); },
+  };
+
+  return (
+    <Ctx.Provider value={{ ready, cloud: !!client, online, teacher, rows, isOpen, unlock, refresh, teacherUpdate, auth }}>
+      {children}
+    </Ctx.Provider>
+  );
+}
