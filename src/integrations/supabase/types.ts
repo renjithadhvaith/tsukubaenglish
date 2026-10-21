@@ -14,13 +14,86 @@ export type Database = {
   }
   public: {
     Tables: {
-      [_ in never]: never
+      locks: {
+        Row: {
+          code_hash: string
+          enabled: boolean
+          id: string
+          is_default: boolean
+          open_until: string | null
+          updated_at: string
+          version: number
+        }
+        Insert: {
+          code_hash?: string
+          enabled?: boolean
+          id: string
+          is_default?: boolean
+          open_until?: string | null
+          updated_at?: string
+          version?: number
+        }
+        Update: {
+          code_hash?: string
+          enabled?: boolean
+          id?: string
+          is_default?: boolean
+          open_until?: string | null
+          updated_at?: string
+          version?: number
+        }
+        Relationships: []
+      }
+      owners: {
+        Row: {
+          created_at: string
+          user_id: string
+        }
+        Insert: {
+          created_at?: string
+          user_id: string
+        }
+        Update: {
+          created_at?: string
+          user_id?: string
+        }
+        Relationships: []
+      }
     }
     Views: {
       [_ in never]: never
     }
     Functions: {
-      [_ in never]: never
+      claim_owner: { Args: never; Returns: boolean }
+      has_owner: { Args: never; Returns: boolean }
+      is_owner: { Args: never; Returns: boolean }
+      lock_status: {
+        Args: never
+        Returns: {
+          enabled: boolean
+          id: string
+          is_default: boolean
+          open_until: string
+          version: number
+        }[]
+      }
+      teacher_update: {
+        Args: {
+          lock_ids: string[]
+          new_code?: string
+          new_enabled?: boolean
+          open_minutes?: number
+          relock?: boolean
+        }
+        Returns: undefined
+      }
+      verify_code: {
+        Args: { code: string; lock_id: string }
+        Returns: {
+          ok: boolean
+          version: number
+        }[]
+      }
     }
     Enums: {
       [_ in never]: never
