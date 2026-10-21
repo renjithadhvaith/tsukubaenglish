@@ -19,17 +19,19 @@ describe('Arcade startup', () => {
   it('renders all four grade cartridges with an unavailable cloud client', async () => {
     render(<Arcade />);
     expect(DATA).toHaveLength(4);
-    for (const grade of DATA) expect(screen.getByRole('button', { name: new RegExp(`Grade ${grade.grade}`) })).toBeInTheDocument();
+    for (const grade of DATA) expect(screen.getByRole('button', { name: new RegExp(`${grade.book}.*Grade ${grade.grade}`) })).toBeInTheDocument();
     await waitFor(() => expect(localStorage.getItem('unitarcade.local.locks')).not.toBeNull());
   });
 
   it('settles into local mode and unlocks a grade using its existing local code', async () => {
     const grade = DATA[0];
     if (!grade) throw new Error('Missing grade');
+    const hash = crypto.subtle
+      ? Array.from(new Uint8Array(await crypto.subtle.digest('SHA-256', new TextEncoder().encode('unit-arcade:1234')))).map(x => x.toString(16).padStart(2, '0')).join('')
+      : 'plain:1234';
     localStorage.setItem('unitarcade.local.locks', JSON.stringify({ [grade.id]: {
-      id: grade.id, enabled: true, version: 7, open_until: null, is_default: false, hash: 'plain:1234',
+      id: grade.id, enabled: true, version: 7, open_until: null, is_default: false, hash,
     } }));
-    // jsdom has no subtle digest; the existing local hash fallback applies.
     let api: ReturnType<typeof useLocks> | undefined;
     function Probe() { api = useLocks(); return <span>{api.ready ? (api.cloud ? 'cloud' : 'local') : 'waiting'}</span>; }
     render(<LocksProvider><Probe /></LocksProvider>);
