@@ -9,7 +9,7 @@ import { rollSticker, Rarity } from '../lib/rewards';
 import { GAME_META } from '../games/meta';
 
 function lockTitle(id: string) {
-  const [g, u] = id.split('/'); const G = gradeOf(g);
+  const [g = '', u] = id.split('/'); const G = gradeOf(g);
   if (!u) return 'Grade ' + (G ? G.grade : '');
   const R = resolveUnit(g, u); return R ? unitLabel(R.u) + ': ' + R.u.title : id;
 }
@@ -56,7 +56,7 @@ export function Header({ parts }: { parts: string[] }) {
   else if (a === 'stickers') crumbs.push({ label: 'Sticker Book', go: 'stickers' });
   else if (a === 'daily') crumbs.push({ label: 'Daily Challenge', go: 'daily/' + (b || '') });
   else if (a && gradeOf(a)) {
-    crumbs.push({ label: 'Grade ' + gradeOf(a)!.grade, go: a });
+    crumbs.push({ label: 'Grade ' + gradeOf(a)?.grade, go: a });
     if (b) { const R = resolveUnit(a, b); if (R) crumbs.push({ label: unitLabel(R.u), go: a + '/' + b }); }
     if (c) { const m = GAME_META.find(g => g.id === c); if (m) crumbs.push({ label: m.name, go: a + '/' + b + '/' + c }); }
   }

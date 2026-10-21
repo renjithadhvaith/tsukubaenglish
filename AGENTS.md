@@ -8,3 +8,7 @@
 > Commits you push to the connected branch sync back to Lovable and show up in
 > the editor, so keep the branch in a working state.
 <!-- LOVABLE:END -->
+
+- Mount Unit Arcade directly from the index route behind ClientOnly; its existing hash navigation, storage, and randomized games require browser rendering, and App.tsx is not the TanStack entry point.
+- Use requiredAt for game-array entries whose existence is guaranteed by game setup; retain strict compiler checks and explicit guards for optional entries.
+- Fall back to device-local locks only when the cloud client cannot initialize; cloud request failures must not replace existing classroom locks with default local codes.

@@ -36,7 +36,7 @@ function TeamBar() {
   if (!count) return <button className="u-btn" onClick={() => setCount(2)}>👥 Team points</button>;
   return (
     <div className="u-teambar">
-      <Scoreboard scores={scores.slice(0, count)} onTap={(i, d) => { const sc = scores.slice(); sc[i] = Math.max(0, sc[i] + d); setScores(sc); if (d > 0) sfx.coin(); }} />
+      <Scoreboard scores={scores.slice(0, count)} onTap={(i, d) => { const sc = scores.slice(); sc[i] = Math.max(0, (sc[i] ?? 0) + d); setScores(sc); if (d > 0) sfx.coin(); }} />
       <label className="u-sel">Teams <select value={count} onChange={e => setCount(+e.target.value)}>{[2, 3, 4, 5, 6].map(n => <option key={n} value={n}>{n}</option>)}</select></label>
       <button className="u-btn" onClick={() => setScores([0, 0, 0, 0, 0, 0])}>Reset</button>
       <button className="u-btn" onClick={() => setCount(0)}>Hide</button>
@@ -63,7 +63,7 @@ export function GamePage({ gid, uid, game }: { gid: string; uid: string; game: s
     return {
       gid, grade: R.G.grade, pool: poolFrom(R, si), all: poolFrom(R, -1), sents: R.sents,
       choice: R.u.choice === 'word' ? 'word' : 'pic', tv: s.mode === 'tv', relax: s.relax, speech: s.speech && canRecognize(), color: `var(--u-${gid})`,
-      finish: (score, total, o) => { const st = starsFor(score, total); saveStars(key + '/' + game, st); setRes({ score, total, title: o?.title, stars: st }); },
+      finish: (score, total, o) => { const st = starsFor(score, total); saveStars(key + '/' + game, st); setRes({ score, total, ...(o?.title === undefined ? {} : { title: o.title }), stars: st }); },
       record: (w, ok) => srsRecord(gid, w, ok),
     };
   }, [gid, uid, si, s.mode, s.relax, s.speech, run]); // eslint-disable-line react-hooks/exhaustive-deps
@@ -110,11 +110,11 @@ export function Daily({ gid }: { gid: string }) {
   const [res, setRes] = useState<null | { s: number; st: number; streak: number }>(null);
   const cur = qs[i]; const listen = i % 2 === 0;
   const choices = useMemo(() => (cur ? shuffle(pickDistinct(items, 4, cur)) : []), [i, qs]); // eslint-disable-line react-hooks/exhaustive-deps
-  useEffect(() => { if (cur && listen) { const t = setTimeout(() => say(cur.w), 300); return () => clearTimeout(t); } }, [i, qs]); // eslint-disable-line react-hooks/exhaustive-deps
+  useEffect(() => { if (!cur || !listen) return undefined; const t = setTimeout(() => say(cur.w), 300); return () => clearTimeout(t); }, [i, qs]); // eslint-disable-line react-hooks/exhaustive-deps
   if (!G) return <p className="u-msg">Grade not found.</p>;
   return (
     <Gate ids={[gid]}>
-      {!qs.length ? <p className="u-msg">Ask your teacher to open a unit first, then come back for your Daily Challenge.</p>
+      {!cur ? <p className="u-msg">Ask your teacher to open a unit first, then come back for your Daily Challenge.</p>
         : res ? (
           <div>
             <p className="u-center u-streak big">🔥 Streak: {res.streak} {res.streak === 1 ? 'day' : 'days'}</p>
