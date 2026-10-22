@@ -6,6 +6,7 @@ import { GAME_META } from '../games/meta';
 import './stats.css';
 import { MasterSwitch } from './master';
 import { BookletMaker } from './booklet';
+import { StatsGuide } from './statsguide';
 
 const gameName = (id: string) => GAME_META.find(g => g.id === id)?.name || id;
 const unitName = (g: string, u: string) => `Grade ${g.replace('g', '')} ${u === 'mix' ? 'Mix' : u === 'talk' ? 'Talk Tools' : 'Unit ' + u.replace('u', '')}`;
@@ -139,24 +140,29 @@ export function TeacherStats() {
           {S.words.length >= 5 && <li>The top 20% of words ({S.topN}) cause <b>{r0(S.pareto)}%</b> of all mistakes. Re-teach those first for the biggest effect.</li>}
           {S.words.some(w => !isNaN(w.d) && w.d < 0) && <li>⚠️ Some words have a <b>negative discrimination</b>: strong students miss them more than weak students. The picture, the audio or the answer might be confusing (see Words tab).</li>}
         </ul></div>
+        <StatsGuide topic="overview" p={p} words={S.words} />
         <div className="u-row left"><button className="u-btn" onClick={exportAttempts}>⬇️ Export results (CSV)</button><button className="u-btn" onClick={exportWords}>⬇️ Export word analysis (CSV)</button></div>
       </>}
 
+      {tab === 'students' && !selStu && <StatsGuide topic="students" />}
       {tab === 'students' && !selStu && <div className="st-card st-scroll"><table className="st-table"><thead><tr>{stuSort.th('nick', 'Student')}{stuSort.th('cls', 'Class')}{stuSort.th('games', 'Games')}{stuSort.th('mean', 'Mean')}{stuSort.th('median', 'Median')}{stuSort.th('best', 'Best')}{stuSort.th('acc', 'Word accuracy')}{stuSort.th('trend', 'Trend')}{stuSort.th('stars', 'Stars')}{stuSort.th('last', 'Last played')}</tr></thead>
         <tbody>{stuSort.sorted.map(s => <tr key={s.id} onClick={() => setSel(s.id)} className="st-click"><td><b>{s.nick}</b></td><td>{s.cls}</td><td>{s.games}</td><td className={s.mean < 60 ? 'st-low' : ''}>{r0(s.mean)}%</td><td>{r0(s.median)}%</td><td>{r0(s.best)}%</td><td>{s.acc < 0 ? '–' : r0(s.acc) + '%'}</td><td>{s.games >= 6 ? (s.trend >= 0 ? '▲ +' : '▼ ') + r0(s.trend) : '–'}</td><td>{s.stars}</td><td>{s.last ? fmtDate(s.last) : ''}</td></tr>)}</tbody></table>
         <p className="u-small">Tap a student for details. Red mean = below 60%. Trend compares the last 5 games with the first 5.</p></div>}
       {tab === 'students' && selStu && <StudentDetail s={selStu} att={S.att.filter(a => a.user_id === selStu.id)} ans={S.ans.filter(a => a.user_id === selStu.id)} onBack={() => setSel(null)} c={c} onDeleted={() => { setSel(null); load(c); }} />}
 
+      {tab === 'words' && <StatsGuide topic="words" />}
       {tab === 'words' && <div className="st-card st-scroll">
         <p className="u-small">Words with 3+ answers. <b>Error %</b> = how often the word was answered wrong. <b>Discrimination</b> (−1 to +1): how much better strong students do than weak students on this word. Above 0.3 is a good test word; below 0 means something may be confusing.</p>
         <table className="st-table"><thead><tr>{wordSort.th('w', 'Word')}{wordSort.th('n', 'Answers')}{wordSort.th('err', 'Error %')}{wordSort.th('users', 'Students tried')}{wordSort.th('missers', 'Students missed')}{wordSort.th('d', 'Discrimination')}<th>Games</th></tr></thead>
           <tbody>{wordSort.sorted.map(w => <tr key={w.w}><td><b>{w.w}</b>{w.err >= 50 ? ' 🔥' : ''}{!isNaN(w.d) && w.d < 0 ? ' ⚠️' : ''}</td><td>{w.n}</td><td><span className="st-bar"><i style={{ width: w.err + '%' }} /></span>{r0(w.err)}%</td><td>{w.users}</td><td>{w.missers}</td><td>{isNaN(w.d) ? '–' : w.d.toFixed(2)}</td><td className="u-small">{w.games}</td></tr>)}</tbody></table></div>}
 
+      {tab === 'games' && <StatsGuide topic="games" />}
       {tab === 'games' && <div className="st-grid2">
         <div className="st-card st-scroll"><h2>By game</h2><table className="st-table"><thead><tr>{gameSort.th('k', 'Game')}{gameSort.th('n', 'Played')}{gameSort.th('mean', 'Mean')}{gameSort.th('median', 'Median')}{gameSort.th('best', 'Best')}</tr></thead><tbody>{gameSort.sorted.map(g => <tr key={g.k}><td>{gameName(g.k)}</td><td>{g.n}</td><td>{r0(g.mean)}%</td><td>{r0(g.median)}%</td><td>{r0(g.best)}%</td></tr>)}</tbody></table></div>
         <div className="st-card st-scroll"><h2>By unit</h2><table className="st-table"><thead><tr>{unitSort.th('k', 'Unit')}{unitSort.th('n', 'Played')}{unitSort.th('mean', 'Mean')}{unitSort.th('median', 'Median')}{unitSort.th('low', 'Lowest')}</tr></thead><tbody>{unitSort.sorted.map(g => { const [gg, uu] = g.k.split('/'); return <tr key={g.k}><td>{unitName(gg, uu)}</td><td>{g.n}</td><td>{r0(g.mean)}%</td><td>{r0(g.median)}%</td><td>{r0(g.low)}%</td></tr>; })}</tbody></table></div>
       </div>}
 
+      {tab === 'activity' && <StatsGuide topic="activity" />}
       {tab === 'activity' && <>
         <div className="st-card"><h2>Games per day</h2><div className="st-days">{Object.entries(S.dayMap).slice(-45).map(([d, n]) => { const max = Math.max(...Object.values(S.dayMap)); return <div key={d} className="st-hcol"><i style={{ height: (n / max * 100) + '%' }} title={d + ': ' + n} /><span>{d.slice(5)}</span></div>; })}</div></div>
         <div className="st-grid2">

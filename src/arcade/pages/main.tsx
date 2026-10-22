@@ -28,6 +28,8 @@ function CodeToggle({ on, set }: { on: boolean; set: (v: boolean) => void }) {
 }
 
 const gc = (gid: string) => `var(--u-${gid})`;
+/** JHS-only activities are hidden on elementary unit pages. */
+const JHS_ONLY = new Set(['fsw', 'opinion', 'hotseat']);
 
 export function Home() {
   const L = useLocks(); const { s } = useSettings();
@@ -130,7 +132,7 @@ export function UnitPage({ gid, uid }: { gid: string; uid: string }) {
   const si = setIdx >= R.sets.length ? -1 : setIdx;
   const pool = poolFrom(R, si); const all = poolFrom(R, -1);
   const total = R.sets.reduce((a, x) => a + x.items.length, 0);
-  const games = GAME_META.filter(g => g.tab === tab && !(g.id === 'shop' && g.need(pool, R.sents, all)));
+  const games = GAME_META.filter(g => g.tab === tab && !((g.id === 'shop' || JHS_ONLY.has(g.id)) && g.need(pool, R.sents, all)));
   return (
     <Gate ids={[gid, lockIdFor(gid, uid)]}>
       <PreviewBar />

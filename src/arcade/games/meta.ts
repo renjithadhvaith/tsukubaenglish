@@ -2,6 +2,7 @@ import { Item, distinctPicCount, isSimpleWord } from '../lib/core';
 import { sentenceNeed } from './sentences';
 import { soundNeed } from './sounds';
 import { langNeed } from './langacts';
+import { jhsNeed } from './jhsacts';
 export type Tab = 'Warm up' | 'Listen' | 'Sounds' | 'Speak' | 'Read & Write' | 'Sentences' | 'Think!' | 'Team' | 'Activities';
 export type Meta = { id: string; name: string; emoji: string; tab: Tab; desc: string; modes: string; isNew?: boolean; need: (pool: Item[], sents: string[], all: Item[]) => string | null };
 const pics = (n: number) => (pool: Item[]) => distinctPicCount(pool) >= n ? null : `This game needs at least ${n} different pictures.`;
@@ -53,6 +54,29 @@ export const GAME_META: Meta[] = [
   { id: 'quiz', name: 'Team Quiz', emoji: '🏆', tab: 'Team', desc: 'Teams take turns. Watch for chance cards!', modes: '📺', need: pics(3) },
   { id: 'wheel', name: 'Lucky Wheel', emoji: '🎡', tab: 'Team', desc: 'Spin for a word and a challenge.', modes: '📺', isNew: true, need: p => p.length ? null : 'No words.' },
   { id: 'shop', name: 'Shop Challenge', emoji: '🛒', tab: 'Team', desc: 'Order a meal within your budget.', modes: '📱📺', isNew: true, need: (_p, _s, all) => all.filter(i => i.price !== undefined).length >= 6 ? null : 'Only for units with prices (Grade 5 Unit 6).' },
+  { id: 'spyfall', name: 'Spyfall', emoji: '🕵️‍♀️', tab: 'Activities', desc: 'Everyone knows the secret place… except the spy. Ask questions to find them!', modes: '📱📺', isNew: true, need: () => null },
+  { id: 'haunted', name: 'Haunted House', emoji: '🏚️', tab: 'Activities', desc: 'Choose your path with reasons. Ghosts ask you real questions!', modes: '📺', isNew: true, need: () => null },
+  { id: 'mewo', name: 'Where’s Mewo?', emoji: '🐱', tab: 'Activities', desc: 'Hide the cat in, on, under or by something. Ask to find it!', modes: '📺📱', isNew: true, need: () => null },
+  { id: 'dreamfriend', name: 'Dream Friend Dictation', emoji: '🎨', tab: 'Activities', desc: 'Describe a crazy friend. Everyone draws it. Whose is closest?', modes: '📺', isNew: true, need: () => null },
+  { id: 'zoom', name: 'Zoom Detective', emoji: '🔍', tab: 'Activities', desc: 'A super-zoomed picture. Each question zooms out. Guess it early!', modes: '📺', isNew: true, need: () => null },
+  { id: 'sayitlike', name: 'Say It Like…!', emoji: '😮', tab: 'Activities', desc: 'Same words, secret feeling. Can the class guess how you feel?', modes: '📺', isNew: true, need: () => null },
+  { id: 'strike', name: 'Secret Strike', emoji: '⚔️', tab: 'Activities', desc: 'Teams hide a TRUE answer. Ask the right question to strike their hearts!', modes: '📺', isNew: true, need: () => null },
+  { id: 'jsteal', name: 'Janken Steal', emoji: '✊', tab: 'Activities', desc: 'Ask a classmate, report the answer, then janken to steal points!', modes: '📺', isNew: true, need: () => null },
+  { id: 'gacha', name: 'Gacha Talk', emoji: '🎰', tab: 'Activities', desc: 'Pull a capsule: a talk mission. Common, rare… LEGENDARY!', modes: '📺', isNew: true, need: () => null },
+  { id: 'psych', name: 'Psychology Test', emoji: '🔮', tab: 'Activities', desc: 'Predict your partner’s answer, ask, then reveal the (silly) meaning!', modes: '📺', isNew: true, need: () => null },
+  { id: 'hotline', name: 'Advice Hotline', emoji: '☎️', tab: 'Activities', desc: 'Give advice to the caller… who has a SECRET problem!', modes: '📺', isNew: true, need: () => null },
+  { id: 'monster', name: 'Name the Monster', emoji: '👾', tab: 'Activities', desc: 'Invent a name and a sentence. Next time, shout it first!', modes: '📺📱', isNew: true, need: () => null },
+  { id: 'orderup', name: 'Order Up!', emoji: '🍔', tab: 'Activities', desc: 'The order is secret. The waiter builds it by listening!', modes: '📱📺', isNew: true, need: () => null },
+  { id: 'feud', name: 'Class Feud', emoji: '🏆', tab: 'Activities', desc: 'Secret class survey, then guess the top 3 answers!', modes: '📺', isNew: true, need: () => null },
+  { id: 'alibi', name: 'Alibi', emoji: '🕵️', tab: 'Activities', desc: 'Two suspects invent a story. Interrogate them one by one and catch the differences!', modes: '📺', isNew: true, need: () => null },
+  { id: 'escape', name: 'Escape Room', emoji: '🔐', tab: 'Activities', desc: 'Each clue is seen by one student only. Share in English, think, unlock the door!', modes: '📺📱', isNew: true, need: () => null },
+  { id: 'island', name: 'Desert Island', emoji: '🏝️', tab: 'Activities', desc: 'Take only 3 items. Then twist cards: how will your items save you?', modes: '📺', isNew: true, need: () => null },
+  { id: 'twin', name: 'Find Your Twin', emoji: '👯', tab: 'Activities', desc: 'Make a secret A/B code with your choices. Find the classmate with the same code!', modes: '📺', isNew: true, need: () => null },
+  { id: 'fortunately', name: 'Fortunately / Unfortunately', emoji: '🍀', tab: 'Activities', desc: 'Two teams pull a crazy story. Use the word card in your sentence!', modes: '📺', isNew: true, need: () => null },
+  { id: 'fsw', name: 'Find Someone Who', emoji: '🙋', tab: 'Activities', desc: 'JHS mingle: ask the unit question, find classmates, report what you learned.', modes: '📺', isNew: true, need: () => jhsNeed('fsw') },
+  { id: 'opinion', name: 'Opinion Line', emoji: '🗳️', tab: 'Activities', desc: 'JHS: the class decides. Vote, give reasons, vote again.', modes: '📺', isNew: true, need: () => jhsNeed('opinion') },
+  { id: 'hotseat', name: 'Hot Seat', emoji: '🔥', tab: 'Activities', desc: 'JHS: teams ask one classmate questions. Complete the grammar missions!', modes: '📺', isNew: true, need: () => jhsNeed('hotseat') },
+  { id: 'spotdiff', name: 'Spot the Difference Talk', emoji: '🔍', tab: 'Activities', desc: 'A and B see different rooms. Ask “Is there…?” to find 3 differences.', modes: '📱📺', isNew: true, need: () => jhsNeed('spotdiff') },
   { id: 'reveal', name: 'Mystery Reveal', emoji: '🎁', tab: 'Activities', desc: 'Hidden card → ask and guess from all options → react and decide.', modes: '📺', isNew: true, need: p => langNeed('reveal', p, []) },
   { id: 'builder', name: 'Secret Sentence', emoji: '🧩', tab: 'Activities', desc: 'Build a TRUE sentence in secret. Classmates ask to find it.', modes: '📺', isNew: true, need: (p, s) => langNeed('builder', p, s) },
   { id: 'spectrum', name: 'Class Spectrum', emoji: '📏', tab: 'Activities', desc: 'Never ↔ Always: where does the class stand? Then ask “Why?”', modes: '📺', isNew: true, need: p => langNeed('spectrum', p, []) },

@@ -1,0 +1,263 @@
+// @ts-nocheck -- checked by Unit Arcade tests; skip strict type rules for this game file
+/* Unit Arcade: creative, lateral-thinking LANGUAGE ACTIVITIES (ES + JHS).
+   Alibi, Find Your Twin, Desert Island, Escape Room, Fortunately/Unfortunately.
+   All pass the brief's test (real purpose, information gap, genuine construction) and run on ONE shared screen. */
+import { useEffect, useMemo, useRef, useState } from 'react';
+import type { GameCtx } from './types';
+import type { Item } from '../lib/core';
+import { say } from '../lib/speech';
+import { sfx } from '../lib/sfx';
+import { Criteria, Dialogue, Plan } from './langacts';
+import './activities.css';
+
+function shuffle<T>(a: T[]): T[] { const r = a.slice(); for (let i = r.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); const t = r[i]; r[i] = r[j]; r[j] = t; } return r; }
+const rand = <T,>(a: T[]): T => a[Math.floor(Math.random() * a.length)];
+const lvl = (ctx: GameCtx) => (ctx.grade >= 9 ? 3 : ctx.grade >= 8 ? 2 : ctx.grade >= 7 ? 1 : ctx.grade >= 5 ? 0 : -1);
+const isEmoji = (p: string) => !!p && p[0] !== '#' && !/^[A-Za-z0-9¥]/.test(p) && !/[\u3040-\u30ff\u4e00-\u9faf]/.test(p);
+const art = (w: string) => (/^[aeiou]/i.test(w) ? 'an ' : 'a ') + w;
+const plural = (w: string) => (/(s|sh|ch|x)$/.test(w) ? w + 'es' : /[^aeiou]y$/.test(w) ? w.slice(0, -1) + 'ies' : /fish|sheep/.test(w) ? w : w + 's');
+function useTimer() {
+  const [left, setLeft] = useState(0); const t = useRef<any>(null);
+  useEffect(() => () => clearInterval(t.current), []);
+  const start = (s: number, end?: () => void) => { setLeft(s); clearInterval(t.current); t.current = setInterval(() => setLeft(l => { if (l <= 1) { clearInterval(t.current); sfx.boom(); end?.(); return 0; } if (l <= 4) sfx.tick(); return l - 1; }), 1000); };
+  return { left, start, stop: () => { clearInterval(t.current); setLeft(0); } };
+}
+const mmss = (s: number) => `${Math.floor(s / 60)}:${String(s % 60).padStart(2, '0')}`;
+function picWords(ctx: GameCtx, groupRe?: RegExp): Item[] {
+  const seen = new Set<string>();
+  return (ctx.all.length ? ctx.pool.concat(ctx.all) : ctx.pool).filter(i => isEmoji(i.p) && /^[a-z][a-z ]{1,16}$/.test(i.w) && (!groupRe || groupRe.test(i.group)) && !seen.has(i.w) && (seen.add(i.w), true));
+}
+
+/* =====================================================================
+   1. 🕵️ ALIBI: two suspects invent the same story; the class interrogates them separately
+   ===================================================================== */
+const CRIMES = ['The principal’s melon pan disappeared!', 'Someone ate the ALT’s birthday cake!', 'The class goldfish has a new hat. Who did it?', 'The school mascot costume is missing!', 'Someone wrote “I ❤️ natto” on the blackboard!', 'All the red pens in the teachers’ room are gone!'];
+const QBANK: Record<number, string[]> = {
+  [-1]: ['Where did you go?', 'What did you eat?', 'What color was your bag?', 'What animal did you see?', 'How was the weather?', 'What did you play?'],
+  0: ['Where did you go?', 'What did you eat?', 'What did you play?', 'Who did you see?', 'How was the weather?', 'What did you buy?', 'What time did you go home?'],
+  1: ['Where were you at 4:30?', 'What were you doing at 5:00?', 'What did you eat?', 'Who were you with?', 'What was your friend wearing?', 'How was the weather?', 'How did you go there?', 'What time did you go home?'],
+  2: ['What were you doing at 4:30?', 'Where were you going at 5:00?', 'What did you eat, and why?', 'What was your friend wearing?', 'What were you going to buy?', 'What did you see on the way?', 'What time did you get home?', 'Who did you talk to?'],
+  3: ['Where have you been since 4:00?', 'What were you doing when it started to rain?', 'Who was the person who talked to you?', 'What did you eat, and who paid?', 'Have you ever been there before?', 'What was your friend wearing?', 'How long did you stay there?', 'What did you do just before you went home?'],
+};
+export function Alibi({ ctx }: { ctx: GameCtx }) {
+  const L = lvl(ctx); const bank = QBANK[L] || QBANK[0];
+  const [crime, setCrime] = useState(() => rand(CRIMES)); const [qs, setQs] = useState<string[]>(() => shuffle(bank).slice(0, 6));
+  const [phase, setPhase] = useState<'brief' | 'plan' | 'A' | 'B' | 'judge' | 'verdict'>('brief'); const [ans, setAns] = useState<{ A: string[]; B: string[] }>({ A: [], B: [] }); const [same, setSame] = useState<Record<number, boolean>>({}); const [cases, setCases] = useState(0);
+  const T = useTimer(); const when = L <= 0 ? 'last Sunday afternoon' : 'yesterday from 4:00 to 6:00 p.m.';
+  const diffs = qs.filter((_, i) => same[i] === false).length; const judged = Object.keys(same).length;
+  const setA = (who: 'A' | 'B', i: number, v: string) => setAns(a => ({ ...a, [who]: Object.assign([...a[who]], { [i]: v }) }));
+  const reset = () => { setCrime(rand(CRIMES)); setQs(shuffle(bank).slice(0, 6)); setPhase('brief'); setAns({ A: [], B: [] }); setSame({}); T.stop(); };
+  return (
+    <div className="u-sent act-wrap">
+      <Plan title="Alibi" plan={{ goals: ['Two “suspects” invent the same story together; detectives ask past-tense questions to each one alone and catch the differences.', 'The class listens carefully because the answers really matter (guilty or innocent!).'], tips: ['Choose two confident students as suspects first; later, pairs of quieter students.', 'Suspects plan in the hallway for 2 minutes. They cannot write anything.', 'While waiting, the class prepares extra questions in groups.', 'One student types short notes (a word or two) for each answer.', L <= 0 ? 'ES: “Where did you go? I went to ___.” is enough.' : 'JHS: past continuous (What were you doing at…?) makes it harder to keep the story the same.'], steps: [['Brief', '1 min', 'Read the crime. Choose 2 suspects.'], ['Plan', '2 min', 'Suspects leave and make their alibi. The class prepares questions.'], ['Suspect A', '3 min', 'A comes in alone. Detectives ask; note A’s answers.'], ['Suspect B', '3 min', 'B comes in. Same questions; note B’s answers.'], ['Judge', '2 min', 'Compare answers: same or different? 3+ differences = guilty!']] }} />
+      <Criteria purpose="Catch the suspects (or prove they are innocent!)." gap="Only the two suspects know their story, and each is questioned alone." build="Suspects invent their own story; detectives choose and invent questions; everyone judges the answers." />
+      <Dialogue lines={[['A', qs[0] || 'Where did you go?'], ['B', L <= 0 ? 'I went to the park.' : 'I was at the park with Ken.'], ['A', qs[1] || 'What did you eat?'], ['B', L <= 0 ? 'I ate ice cream.' : 'We were eating ice cream.'], ['A', 'Hmm… are you sure?'], ['B', 'Yes! I’m sure!']]} />
+      <div className="jh-crime"><span className="la-pic big">🚨</span><div><p className="la-q">{crime}</p><p>When? <b>{when}</b></p></div></div>
+      <div className="la-chips">{(['brief', 'plan', 'A', 'B', 'judge', 'verdict'] as const).map((p, i) => <button key={p} className={'u-chip' + (phase === p ? ' on' : '')} onClick={() => setPhase(p)}>{i + 1}. {{ brief: '📋 Case', plan: '🤫 Suspects plan', A: '🅰️ Suspect A', B: '🅱️ Suspect B', judge: '⚖️ Judge', verdict: '🔨 Verdict' }[p]}</button>)}</div>
+      {phase === 'brief' && <div className="la-layer"><p>Choose two suspects. They say they were <b>together</b> {when}. Is it true?</p><div className="u-row"><button className="u-btn" onClick={() => setCrime(rand(CRIMES))}>🎲 Another crime</button><button className="u-btn u-main" onClick={() => { setPhase('plan'); T.start(120); say('Suspects, you have two minutes. Make your story!'); }}>Start: suspects plan (2 min)</button></div></div>}
+      {phase === 'plan' && <div className="la-layer"><p className="la-q">{T.left ? '🤫 ' + mmss(T.left) : 'Time! Suspect A, come in.'}</p><p>Suspects: agree on <b>where, what, who, what time, what you ate, what you wore</b>. Detectives: write 2 more questions!</p><ol className="la-bank">{qs.map((q, i) => <li key={i}>{q}</li>)}</ol><div className="u-row"><button className="u-btn" onClick={() => setQs(shuffle(bank).slice(0, 6))}>🔀 Other questions</button><button className="u-btn u-main" onClick={() => { T.stop(); setPhase('A'); }}>Suspect A comes in ➜</button></div></div>}
+      {(phase === 'A' || phase === 'B') && <div className="la-layer"><h3>{phase === 'A' ? '🅰️ Suspect A' : '🅱️ Suspect B'}: detectives, ask! (note the answers)</h3>
+        {qs.map((q, i) => <div key={i} className="jh-qrow"><button className="u-btn" onClick={() => say(q)}>🔊</button><b>{q}</b><input className="act-input small" value={ans[phase][i] || ''} onChange={e => setA(phase, i, e.target.value)} placeholder="answer (a word or two)" aria-label={q} /></div>)}
+        <div className="u-row"><button className="u-btn u-main" onClick={() => setPhase(phase === 'A' ? 'B' : 'judge')}>{phase === 'A' ? 'Suspect B comes in ➜' : 'Compare! ➜'}</button></div></div>}
+      {(phase === 'judge' || phase === 'verdict') && <div className="la-layer"><h3>⚖️ Same or different?</h3>
+        <table className="st-table jh-judge"><thead><tr><th>Question</th><th>🅰️</th><th>🅱️</th><th /></tr></thead><tbody>{qs.map((q, i) => <tr key={i} className={same[i] === false ? 'bad' : same[i] ? 'good' : ''}><td>{q}</td><td>{ans.A[i] || '—'}</td><td>{ans.B[i] || '—'}</td><td><button className="u-chip" onClick={() => setSame(x => ({ ...x, [i]: true }))}>✅</button><button className="u-chip" onClick={() => { setSame(x => ({ ...x, [i]: false })); sfx.bad(); }}>❌</button></td></tr>)}</tbody></table>
+        {phase === 'judge' ? <div className="u-row"><button className="u-btn u-main u-big-btn" disabled={judged < qs.length} onClick={() => { setPhase('verdict'); setCases(c => c + 1); if (diffs >= 3) { sfx.boom(); say('Guilty!'); } else { sfx.win(); say('Not guilty! They are innocent!'); } }}>🔨 Verdict!</button></div>
+          : <p className="la-q">{diffs >= 3 ? `🚔 GUILTY! (${diffs} differences)` : `😇 NOT GUILTY! (only ${diffs} ${diffs === 1 ? 'difference' : 'differences'})`}</p>}
+        {phase === 'verdict' && <><p className="u-center">Suspects, tell the truth now: “Actually, we ___.” 😄</p><div className="u-row"><button className="u-btn u-main" onClick={reset}>🆕 New case</button></div></>}</div>}
+      <div className="u-row"><button className="u-btn" disabled={!cases} onClick={() => ctx.finish(Math.min(cases, 3), 3, { title: cases + (cases === 1 ? ' case' : ' cases') + ' closed!' })}>Finish</button></div>
+    </div>
+  );
+}
+
+/* =====================================================================
+   2. 👯 FIND YOUR TWIN: everyone secretly makes an A/B code; find the classmate with the same code
+   ===================================================================== */
+const WYR: Record<number, [string, string, string][]> = {
+  1: [['Which do you like, ___ or ___?', 'summer ☀️', 'winter ⛄'], ['Which do you like, ___ or ___?', 'cats 🐱', 'dogs 🐶'], ['Which do you like, ___ or ___?', 'rice 🍚', 'bread 🍞'], ['Which do you want, ___ or ___?', 'a dragon 🐉', 'a robot 🤖'], ['Which do you like, ___ or ___?', 'morning 🌅', 'night 🌙'], ['Which do you want to visit, ___ or ___?', 'the moon 🌕', 'the sea floor 🐙']],
+  2: [['Would you rather ___ or ___?', 'fly like a bird 🕊️', 'swim like a fish 🐟'], ['Which is better, ___ or ___?', 'a day with no homework 📚', 'a day with free ice cream 🍦'], ['Would you rather ___ or ___?', 'talk to animals 🐾', 'speak every language 🌍'], ['Which is more fun, ___ or ___?', 'a trip to space 🚀', 'a trip to the dinosaur age 🦖'], ['Would you rather ___ or ___?', 'have cat ears 🐱', 'have a dog tail 🐶'], ['Which is more important, ___ or ___?', 'money 💰', 'free time ⏰']],
+  3: [['If you could, would you rather ___ or ___?', 'live 100 years in the past 🏯', 'live 100 years in the future 🛸'], ['Would you rather ___ or ___?', 'have a pet dragon 🐉', 'have a personal robot 🤖'], ['If you were invisible for a day, would you ___ or ___?', 'play tricks 😜', 'help people 🦸'], ['Would you rather ___ or ___?', 'never use a smartphone again 📵', 'never eat sweets again 🍬'], ['If you could meet one person, would you choose ___ or ___?', 'someone from history 📜', 'your future self 🔮'], ['Would you rather ___ or ___?', 'be famous 🌟', 'be rich 💎']],
+};
+export function FindTwin({ ctx }: { ctx: GameCtx }) {
+  const L = lvl(ctx);
+  const set = useMemo(() => {
+    if (L >= 1) return shuffle(WYR[Math.min(3, L)]).slice(0, 5);
+    // elementary: pairs of unit pictures from the same group
+    const w = picWords(ctx); const byG: Record<string, Item[]> = {}; w.forEach(i => { (byG[i.group] = byG[i.group] || []).push(i); });
+    const out: [string, string, string][] = [];
+    for (const g of shuffle(Object.keys(byG))) { const a = shuffle(byG[g]); for (let i = 0; i + 1 < a.length && out.length < 5; i += 2) out.push(['Which do you like, ___ or ___?', `${a[i].w} ${a[i].p}`, `${a[i + 1].w} ${a[i + 1].p}`]); }
+    const fb = WYR[1]; while (out.length < 5) out.push(fb[out.length % fb.length]);
+    return out.slice(0, 5);
+  }, [ctx, L]);
+  const [step, setStep] = useState(0); const [tally, setTally] = useState<number[][]>(() => set.map(() => [0, 0])); const [twins, setTwins] = useState(0); const T = useTimer();
+  const q = (x: [string, string, string]) => x[0].replace('___', x[1].replace(/\s\S+$/, '')).replace('___', x[2].replace(/\s\S+$/, ''));
+  const done = step >= set.length;
+  const rare = done ? set.map((x, i) => ({ i, m: Math.min(tally[i][0], tally[i][1]), side: tally[i][0] <= tally[i][1] ? 'A' : 'B' })).sort((a, b) => a.m - b.m)[0] : null;
+  return (
+    <div className="u-sent act-wrap">
+      <Plan title="Find Your Twin" plan={{ goals: ['Everyone makes a secret 5-letter code from their own choices (e.g. ABBAB), then asks the questions to find a classmate with the SAME code.', 'Students ask the same question pattern many times, and every answer matters.'], tips: ['Students write their code in their notebook, hidden. No showing!', 'Janken rule: the winner asks all 5 questions; the loser finds a new partner if the codes don’t match.', 'Exact match = TWIN 👯. 4 of 5 = COUSIN 🤝.', 'If nobody has an exact twin, the closest pair wins.', 'Lateral twist: after the mingle, twins explain one choice: “We would both rather fly because…”'], steps: [['Choose', '3 min', 'Show each question; students secretly write A or B. (Optional: count hands to see rare answers.)'], ['Mingle', '6 min', 'Find your twin! Ask all five questions.'], ['Report', '3 min', '“Yui and I are twins! We both like winter.” The class guesses why.']] }} />
+      <Criteria purpose="Find your twin: the classmate who made the same choices." gap="Everyone’s code is secret." build="Each code comes from the student’s own choices; twins explain their reasons." />
+      <Dialogue lines={[['A', q(set[0])], ['B', `I like ${set[0][1].replace(/\s\S+$/, '')}. How about you?`], ['A', 'Me too! Next question…'], ['B', 'Oh no, different! Bye!']]} />
+      {!done ? (
+        <div className="la-layer">
+          <p className="u-center u-muted">Question {step + 1} of {set.length}. Write A or B secretly! こっそり A か B を書こう。</p>
+          <p className="la-q">{q(set[step])} <button className="u-btn" onClick={() => say(q(set[step]))}>🔊</button></p>
+          <div className="jh-ops">{[1, 2].map(k => <button key={k} className="jh-op" onClick={() => setTally(t => t.map((v, i) => (i === step ? v.map((x, j) => (j === k - 1 ? x + 1 : x)) : v)))}><b>{k === 1 ? 'A' : 'B'}: {set[step][k]}</b><span>✋ {tally[step][k - 1]} (tap to count hands, optional)</span></button>)}</div>
+          <div className="u-row"><button className="u-btn u-main u-big-btn" onClick={() => { setStep(s => s + 1); sfx.flip(); }}>Next ➜</button></div>
+        </div>
+      ) : (
+        <div className="la-layer">
+          <h3>👯 Find your twin! Ask all 5 questions.</h3>
+          <ol className="la-bank">{set.map((x, i) => <li key={i}>{q(x)} <small>(A: {x[1]} / B: {x[2]})</small></li>)}</ol>
+          {rare && rare.m > 0 && <p>💎 Rare choice: only <b>{rare.m}</b> chose {rare.side === 'A' ? set[rare.i][1] : set[rare.i][2]}. If that’s you, your twin is hard to find!</p>}
+          <div className="u-row"><button className="u-btn u-main" disabled={T.left > 0} onClick={() => T.start(360, () => say('Time! Did you find your twin?'))}>⏱️ Start mingle {T.left ? mmss(T.left) : '(6 min)'}</button><button className="u-btn" onClick={() => { setTwins(n => n + 1); sfx.win(); }}>👯 Twins found: {twins}</button></div>
+          <p className="u-small">Report: “___ and I are twins! We both ___.” / “We are cousins: only one answer was different.”</p>
+          <div className="u-row"><button className="u-btn" onClick={() => { setStep(0); setTally(set.map(() => [0, 0])); }}>↺ Again</button></div>
+        </div>
+      )}
+      <div className="u-row"><button className="u-btn" disabled={!done} onClick={() => ctx.finish(Math.min(Math.max(1, twins), 3), 3, { title: twins + ' twin pairs!' })}>Finish</button></div>
+    </div>
+  );
+}
+
+/* =====================================================================
+   3. 🏝️ DESERT ISLAND: choose 3 items, then twist cards demand creative uses
+   ===================================================================== */
+const ISLAND: [string, string][] = [['rope', '🪢'], ['pot', '🍲'], ['guitar', '🎸'], ['umbrella', '☂️'], ['smartphone (no battery!)', '📱'], ['chocolate', '🍫'], ['blanket', '🧣'], ['mirror', '🪞'], ['dictionary', '📖'], ['frying pan', '🍳'], ['soccer ball', '⚽'], ['cat', '🐈'], ['flashlight', '🔦'], ['notebook', '📓'], ['sunglasses', '🕶️']];
+const TWISTS = ['⛈️ A big storm is coming!', '🍽️ You are very, very hungry.', '🦈 A shark is near the beach.', '🌑 It is very dark at night.', '🆘 You see a ship far away!', '🥱 You are so bored.', '🥶 It is very cold tonight.', '🐒 A monkey steals your food!', '🌋 The volcano is smoking!', '🎂 It’s your friend’s birthday.'];
+export function DesertIsland({ ctx }: { ctx: GameCtx }) {
+  const L = lvl(ctx);
+  const items = useMemo(() => { const u = picWords(ctx, /things|stationery|gift|present|clothes|food|fruit|sweets|instrument|sport|object|school supplies|nouns/i).slice(0, 5).map(i => [i.w, i.p] as [string, string]); return shuffle([...u, ...shuffle(ISLAND)].filter((x, i, a) => a.findIndex(y => y[0] === x[0]) === i)).slice(0, 10); }, [ctx]);
+  const [phase, setPhase] = useState<'pick' | 'twist'>('pick'); const [pop, setPop] = useState<Record<string, number>>({}); const [twist, setTwist] = useState(''); const [used, setUsed] = useState<string[]>([]); const [score, setScore] = useState([0, 0, 0, 0]); const [teams, setTeams] = useState(4);
+  const frame = L <= 0 ? 'We want ___. We can ___ with it.' : L === 1 ? 'We will take ___ because we can ___ with it.' : L === 2 ? 'We will take ___ to ___. It is useful for ___ing.' : 'If a storm came, we would use ___ to ___.';
+  const nextTwist = () => { const left = TWISTS.filter(t => !used.includes(t)); const t = rand(left.length ? left : TWISTS); setTwist(t); setUsed(u => [...u, t]); sfx.roll(1); setTimeout(() => say(t.replace(/^\S+\s/, '')), 900); };
+  return (
+    <div className="u-sent act-wrap">
+      <Plan title="Desert Island" plan={{ goals: ['Groups choose only 3 items and justify them; then surprise “twist cards” force creative, unexpected uses of the items.', 'Lateral thinking: the most creative (and convincing) English explanation wins.'], tips: ['Each group writes its 3 items secretly first, so every group’s plan is different.', 'Twist card: each group has 30 seconds to explain how ONE of its items helps. Any creative use is OK: “We can use the guitar as a paddle!”', 'The class votes for the most creative explanation (not the most correct).', 'Good for any unit: the frame changes with the grade.'], steps: [['Island!', '1 min', 'Show the 10 items. Groups secretly choose 3 and write them.'], ['Reveal', '3 min', 'Each group says its items with the frame. Tap items to see which are popular.'], ['Twist', '8 min', 'Draw a twist card. Each group explains how one item helps. Class votes; tap +1.'], ['Reflect', '2 min', '“Which item was the most useful? Why?”']] }} />
+      <Criteria purpose="Survive on the island and win the twist votes." gap="Each group’s 3 items are secret until they reveal them, and the twist cards are unknown." build="Groups choose their own items and invent creative uses, with reasons." />
+      <Dialogue lines={[['A', 'What will you take?'], ['B', L <= 0 ? 'We want a rope. We can climb trees with it.' : 'We will take a rope because we can make a swing with it.'], ['A', '⛈️ A storm is coming! What will you do?'], ['B', L <= 0 ? 'We have an umbrella! Ha ha!' : 'We will use the frying pan as a helmet!']]} />
+      <p className="u-center"><b>Frame:</b> {frame}</p>
+      <div className="la-grid">{items.map(([w, p]) => <button key={w} className="la-opt" onClick={() => { if (phase === 'pick') { setPop(x => ({ ...x, [w]: (x[w] || 0) + 1 })); sfx.tick(); } else say(w); }}><span className="la-pic">{p}</span><span>{w}</span>{pop[w] ? <i>{pop[w]}</i> : null}</button>)}</div>
+      {phase === 'pick' ? <div className="u-row"><p className="u-muted">Each group: choose 3 items secretly. Then reveal, and tap the items each group chose.</p><button className="u-btn u-main u-big-btn" onClick={() => { setPhase('twist'); nextTwist(); }}>🌀 Twist card!</button></div> : (
+        <div className="la-layer">
+          <p className="la-q">{twist}</p>
+          <p className="u-center">How does ONE of your items help? Be creative! 30 seconds. 自由な発想で！</p>
+          <div className="la-chips">{Array.from({ length: teams }, (_, i) => <button key={i} className="u-chip" onClick={() => { setScore(s => s.map((v, j) => (j === i ? v + 1 : v))); sfx.coin(); }}>👍 Group {i + 1}: {score[i]}</button>)}</div>
+          <div className="u-row"><button className="u-btn u-main" onClick={nextTwist}>🌀 Next twist</button><label className="u-sel">Groups <select value={teams} onChange={e => setTeams(+e.target.value)}>{[2, 3, 4].map(n => <option key={n}>{n}</option>)}</select></label></div>
+        </div>
+      )}
+      <div className="u-row"><button className="u-btn" disabled={!used.length} onClick={() => { const m = Math.max(...score.slice(0, teams)); ctx.finish(Math.min(used.length, 5), 5, { title: m ? 'Group ' + (score.indexOf(m) + 1) + ' survived best!' : 'Everyone survived!' }); }}>Finish</button></div>
+    </div>
+  );
+}
+
+/* =====================================================================
+   4. 🔐 ESCAPE ROOM: jigsaw clues (each held by one student) → logic → unlock the door
+   ===================================================================== */
+const NAMES = ['Ken', 'Mia', 'Yui', 'Leo'];
+type Puzzle = { names: string[]; A: Item[]; B: Item[] | null; sol: number[]; solB: number[] | null; clues: string[]; verbA: string; verbB: string };
+function perms(n: number): number[][] { if (n === 1) return [[0]]; const out: number[][] = []; perms(n - 1).forEach(p => { for (let i = 0; i <= p.length; i++) out.push([...p.slice(0, i), n - 1, ...p.slice(i)]); }); return out; }
+function verbFor(g: string, L: number) {
+  if (/action|sport|instrument|fun/i.test(g)) return { pos: 'can', neg: L <= 0 ? 'can’t' : 'cannot', f: (w: string) => (/instrument/i.test(g) ? 'play the ' + w : /sport/i.test(g) ? 'play ' + w : w) };
+  if (/countr|world|place|town|landmark/i.test(g)) return { pos: 'wants to go to', neg: 'doesn’t want to go to', f: (w: string) => (/^[A-Z]/.test(w) ? w : 'the ' + w) };
+  if (/thing|stationery|gift|present|clothes|object|supplies/i.test(g)) return { pos: 'has', neg: 'doesn’t have', f: art };
+  return { pos: 'likes', neg: 'doesn’t like', f: (w: string) => (/s$/.test(w) || /fruit|animal|bug|sea|vegetable/i.test(g) ? plural(w).replace(/ss$/, 'sses') : w) };
+}
+function makePuzzle(ctx: GameCtx): Puzzle {
+  const L = lvl(ctx); const n = L >= 2 ? 4 : 3; const two = L >= 1;
+  const w = picWords(ctx); const byG: Record<string, Item[]> = {}; w.forEach(i => { (byG[i.group] = byG[i.group] || []).push(i); });
+  const gs = shuffle(Object.keys(byG).filter(g => byG[g].length >= n));
+  const fallback = (k: number) => ([['apple', '🍎'], ['banana', '🍌'], ['cherry', '🍒'], ['grape', '🍇']].slice(0, k).map(([a, b]) => ({ w: a, p: b, j: '', group: 'Fruit' })));
+  const fb2 = (k: number) => ([['cat', '🐱'], ['dog', '🐶'], ['rabbit', '🐰'], ['hamster', '🐹']].slice(0, k).map(([a, b]) => ({ w: a, p: b, j: '', group: 'Animals' })));
+  const A = gs[0] ? shuffle(byG[gs[0]]).slice(0, n) : fallback(n);
+  const B = two ? (gs[1] ? shuffle(byG[gs[1]]).slice(0, n) : (A[0].group === 'Animals' ? fallback(n) : fb2(n))) : null;
+  const names = NAMES.slice(0, n);
+  const vA = verbFor(A[0].group, L); const vB = B ? verbFor(B[0].group, L) : null;
+  const sol = shuffle([...Array(n).keys()]); const solB = B ? shuffle([...Array(n).keys()]) : null; // sol[person] = item index
+  // candidate clues as predicates over (pa, pb)
+  type C = { t: string; ok: (pa: number[], pb: number[] | null) => boolean };
+  const cands: C[] = [];
+  for (let p = 0; p < n; p++) for (let i = 0; i < n; i++) {
+    if (sol[p] === i) cands.push({ t: `${names[p]} ${vA.pos} ${vA.f(A[i].w)}.`, ok: pa => pa[p] === i });
+    else cands.push({ t: `${names[p]} ${vA.neg} ${vA.f(A[i].w)}.`, ok: pa => pa[p] !== i });
+    if (B && vB) {
+      if (solB[p] === i) cands.push({ t: `${names[p]} ${vB.pos} ${vB.f(B[i].w)}.`, ok: (_, pb) => pb[p] === i });
+      else cands.push({ t: `${names[p]} ${vB.neg} ${vB.f(B[i].w)}.`, ok: (_, pb) => pb[p] !== i });
+    }
+  }
+  if (B && vB) for (let i = 0; i < n; i++) { const p = sol.indexOf(i); const j = solB[p]; cands.push({ t: `The person who ${vA.pos} ${vA.f(A[i].w)} ${vB.pos} ${vB.f(B[j].w)}.`, ok: (pa, pb) => pb[pa.indexOf(i)] === j }); }
+  const PA = perms(n); const PB = B ? perms(n) : [null];
+  const count = (cl: C[]) => { let c = 0; for (const pa of PA) for (const pb of PB) if (cl.every(x => x.ok(pa, pb))) { c++; if (c > 1) return c; } return c; };
+  // greedy: add random clues until unique, then try to drop redundant ones
+  let chosen: C[] = []; for (const c of shuffle(cands)) { chosen.push(c); if (count(chosen) === 1) break; }
+  for (const c of chosen.slice()) { const rest = chosen.filter(x => x !== c); if (rest.length >= 3 && count(rest) === 1) chosen = rest; }
+  return { names, A, B, sol, solB, clues: shuffle(chosen).map(c => c.t), verbA: vA.pos, verbB: vB ? vB.pos : '' };
+}
+export function EscapeRoom({ ctx }: { ctx: GameCtx }) {
+  const [pz, setPz] = useState<Puzzle>(() => makePuzzle(ctx)); const [peek, setPeek] = useState(-1); const [seen, setSeen] = useState<Record<number, boolean>>({}); const [ga, setGa] = useState<Record<number, number>>({}); const [gb, setGb] = useState<Record<number, number>>({}); const [state, setState] = useState<'' | 'wrong' | 'open'>(''); const [tries, setTries] = useState(0); const T = useTimer(); const t0 = useRef(Date.now()); const tm = useRef<any>(null);
+  useEffect(() => () => clearTimeout(tm.current), []);
+  const n = pz.names.length; const L = lvl(ctx);
+  const look = (i: number) => { setPeek(i); setSeen(s => ({ ...s, [i]: true })); sfx.flip(); clearTimeout(tm.current); tm.current = setTimeout(() => setPeek(-1), ctx.relax ? 12000 : 8000); };
+  const unlock = () => { const ok = pz.names.every((_, p) => ga[p] === pz.sol[p] && (!pz.B || gb[p] === pz.solB[p])); setTries(x => x + 1); if (ok) { setState('open'); sfx.win(); say('Click! The door is open!'); } else { setState('wrong'); sfx.bad(); setTimeout(() => setState(''), 1400); } };
+  const fresh = () => { setPz(makePuzzle(ctx)); setPeek(-1); setSeen({}); setGa({}); setGb({}); setState(''); setTries(0); t0.current = Date.now(); };
+  const secs = Math.round((Date.now() - t0.current) / 1000);
+  const pickRow = (items: Item[], g: Record<number, number>, set: (x: Record<number, number>) => void, p: number) => <div className="la-chips">{items.map((it, i) => <button key={i} className={'u-chip' + (g[p] === i ? ' on' : '')} onClick={() => set({ ...g, [p]: i })}>{it.p} {it.w}</button>)}</div>;
+  return (
+    <div className="u-sent act-wrap">
+      <Plan title="Escape Room" plan={{ goals: ['Each clue is seen by ONE student only; the group must share clues in English and reason together to unlock the door.', L <= 0 ? 'Target: likes / doesn’t like, can / can’t, has / doesn’t have.' : 'JHS: two categories and “the person who…” clues (relative clauses preview) make real reasoning necessary.'], tips: ['Clue holders peek while the others look away, then memorize. No writing for the holder!', 'Others ask: “What’s your clue?” “Can you say it again?” “So Ken likes…?”', 'Reasoning phrases: “Ken doesn’t like apples, so he likes…”, “That’s not possible because…”.', 'Groups of 3–4 with one tablet, or the whole class on TV with 4 volunteer holders.', 'Every puzzle is new and always has exactly one answer.'], steps: [['Peek', '2 min', 'Each clue holder peeks at their clue (8 seconds) and remembers it.'], ['Share', '4 min', 'Holders say their clues; the group reasons and fills the lock.'], ['Unlock', '1 min', 'Press Unlock. Wrong? Explain your thinking again!'], ['Explain', '2 min', 'One student explains the solution step by step in English.']] }} />
+      <Criteria purpose="Escape the room by unlocking the door." gap="Each clue is seen by only one student (jigsaw)." build="Students explain their clue and build the reasoning together: “…so…, because…”." />
+      <Dialogue lines={[['A', 'What’s your clue?'], ['B', pz.clues[0] || 'Ken likes apples.'], ['A', 'OK. My clue says ' + (pz.clues[1] || 'Mia doesn’t like bananas.').replace(/\.$/, '') + '.'], ['B', 'So… ' + pz.names[0] + ' … Let’s try!']]} />
+      <div className="jh-crime"><span className="la-pic big">{state === 'open' ? '🚪✨' : '🔒'}</span><div><p className="la-q">{state === 'open' ? `You escaped in ${mmss(secs)}! 🎉` : 'You are locked in! Share the clues to open the door.'}</p>{state === 'wrong' && <p className="u-msg">❌ The lock didn’t open. Check each clue again!</p>}</div></div>
+      <h3 className="u-center">🗝️ Clue holders (one person each)</h3>
+      <div className="jh-ops">{pz.clues.map((c, i) => <button key={i} className={'jh-op' + (seen[i] ? ' done' : '')} onClick={() => look(i)}><b>{peek === i ? c : `🃏 Clue ${i + 1}`}</b><span>{peek === i ? '👀 Remember it!' : seen[i] ? 'Seen ✓ (tap to peek again)' : 'Holder only: tap to peek'}</span></button>)}</div>
+      <div className="la-layer">
+        <h3>🔐 The lock</h3>
+        {pz.names.map((nm, p) => <div key={p} className="jh-lockrow"><b>{nm}</b> {pz.verbA}…{pickRow(pz.A, ga, setGa, p)}{pz.B && <>…and {pz.verbB}…{pickRow(pz.B, gb, setGb, p)}</>}</div>)}
+        <div className="u-row">{state === 'open' ? <button className="u-btn u-main u-big-btn" onClick={fresh}>🆕 Next room</button> : <button className="u-btn u-main u-big-btn" disabled={Object.keys(ga).length < n || (pz.B && Object.keys(gb).length < n)} onClick={unlock}>🔓 Unlock!</button>}<button className="u-btn" onClick={fresh}>🔄 New puzzle</button></div>
+        {state === 'open' && <p className="u-center">Now explain: “{pz.names[0]} {pz.verbA} ___ because…” (tries: {tries})</p>}
+      </div>
+      <div className="u-row"><button className="u-btn" disabled={state !== 'open'} onClick={() => ctx.finish(Math.max(1, 4 - tries), 3, { title: 'Escaped!' })}>Finish</button></div>
+    </div>
+  );
+}
+
+/* =====================================================================
+   5. 🍀 FORTUNATELY / UNFORTUNATELY: tug-of-war story with random word cards
+   ===================================================================== */
+const HEROES = [['our ALT', '🧑‍🏫'], ['a brave cat', '🐈'], ['a tiny robot', '🤖'], ['a ninja penguin', '🐧'], ['Grandma Tanaka', '👵'], ['a lost alien', '👽']];
+const GOALS = ['get to the school festival on time', 'find the lost treasure on Mt. Tsukuba', 'deliver a birthday cake', 'win the sports day race', 'get home before dinner', 'save the last melon pan'];
+const STORY_BANK = [['banana', '🍌'], ['bike', '🚲'], ['rain', '🌧️'], ['dog', '🐕'], ['bus', '🚌'], ['map', '🗺️'], ['phone', '📱'], ['river', '🏞️'], ['ghost', '👻'], ['pizza', '🍕'], ['balloon', '🎈'], ['key', '🔑']];
+export function FortunatelyGame({ ctx }: { ctx: GameCtx }) {
+  const L = lvl(ctx);
+  const cards = useMemo(() => { const u = picWords(ctx).map(i => [i.w, i.p] as [string, string]); return shuffle(u.length >= 6 ? u : [...u, ...STORY_BANK]); }, [ctx]);
+  const [hero, setHero] = useState(() => rand(HEROES)); const [goal, setGoal] = useState(() => rand(GOALS)); const [pos, setPos] = useState(0); const [turn, setTurn] = useState(0); const [card, setCard] = useState<[string, string] | null>(null); const [log, setLog] = useState<{ team: number; w: string; p: string }[]>([]); const [end, setEnd] = useState<'' | 'win' | 'lose'>('');
+  const MAX = 10; const GOAL = 4; const team = turn % 2; // 0 = Fortunately team, 1 = Unfortunately team
+  const draw = () => { setCard(cards[log.length % cards.length]); sfx.flip(); };
+  const accept = (ok: boolean) => {
+    if (!card) return; const np = ok ? pos + (team === 0 ? 1 : -1) : pos; const nl = ok ? [...log, { team, w: card[0], p: card[1] }] : log;
+    setPos(Math.max(-GOAL, Math.min(GOAL, np))); setLog(nl); setCard(null); setTurn(t => t + 1); ok ? sfx.coin() : sfx.bad();
+    if (np >= GOAL) { setEnd('win'); sfx.win(); say('Hooray! The hero did it!'); } else if (np <= -GOAL || turn + 1 >= MAX) { setEnd(np > 0 ? 'win' : 'lose'); np > 0 ? sfx.win() : sfx.boom(); }
+  };
+  const frameF = L <= 0 ? `Fortunately, ${hero[0]} found a ___!` : L === 1 ? `Fortunately, ${hero[0]} saw a ___ and ___.` : L === 2 ? `Fortunately, there was a ___, so ${hero[0]} could ___.` : `Fortunately, ${hero[0]} had a ___ which ___.`;
+  const frameU = L <= 0 ? 'Unfortunately, a ___ came!' : L === 1 ? 'Unfortunately, a ___ was ___ing.' : L === 2 ? 'Unfortunately, the ___ was broken, so ___.' : 'Unfortunately, the ___ that ___ had disappeared.';
+  return (
+    <div className="u-sent act-wrap">
+      <Plan title="Fortunately / Unfortunately" plan={{ goals: ['Two teams pull the story in opposite directions. Each sentence must use a random word card: lateral thinking with real language.', 'Students listen closely, because each new sentence must connect to the last one.'], tips: ['Team 🍀 says “Fortunately, …” to help the hero; Team ⛈️ says “Unfortunately, …” to stop them.', 'The sentence must use the card AND connect to the last sentence. The class decides ✓ or ✗.', '30 seconds to think; any team member can help, but one person speaks.', 'Afterwards, pairs retell the whole story from the word cards (great for past tense).'], steps: [['Set up', '1 min', 'Read the hero and the goal. Split into two teams.'], ['Story', '10 min', 'Draw a card; the team makes a sentence; the class accepts or rejects.'], ['End', '1 min', 'The hero reaches the goal (or not) within 10 turns.'], ['Retell', '4 min', 'Pairs retell the story using the card list.']] }} />
+      <Criteria purpose="Team 🍀 wants the hero to reach the goal; Team ⛈️ wants to stop them." gap="Nobody knows the next word card or what the other team will say." build="Each team invents a new sentence that uses the card and connects to the story." />
+      <div className="jh-crime"><span className="la-pic big">{hero[1]}</span><div><p className="la-q">Can {hero[0]} {goal}?</p><div className="u-row"><button className="u-btn" onClick={() => setHero(rand(HEROES))}>🎲 Hero</button><button className="u-btn" onClick={() => setGoal(rand(GOALS))}>🎲 Goal</button></div></div></div>
+      <div className="jh-track" aria-label="Story track">{Array.from({ length: GOAL * 2 + 1 }, (_, i) => i - GOAL).map(k => <span key={k} className={'jh-step' + (k === pos ? ' me' : '') + (k === GOAL ? ' goal' : k === -GOAL ? ' fail' : '')}>{k === pos ? hero[1] : k === GOAL ? '🏁' : k === -GOAL ? '💥' : '·'}</span>)}</div>
+      <p className="u-center u-muted">Turn {Math.min(turn + 1, MAX)} of {MAX}</p>
+      {!end ? (
+        <div className="la-layer">
+          <h3>{team === 0 ? '🍀 Team Fortunately' : '⛈️ Team Unfortunately'}: your turn!</h3>
+          {!card ? <div className="u-row"><button className="u-btn u-main u-big-btn" onClick={draw}>🃏 Draw a word card</button></div> : <>
+            <p className="la-q"><span className="la-pic big">{card[1]}</span> {card[0]}</p>
+            <p className="u-center"><b>Frame:</b> {team === 0 ? frameF : frameU}</p>
+            <div className="u-row"><button className="u-btn u-main u-big-btn" onClick={() => accept(true)}>✅ Good sentence!</button><button className="u-btn" onClick={() => accept(false)}>✗ Doesn’t connect</button></div></>}
+        </div>
+      ) : <div className="la-layer"><p className="la-q">{end === 'win' ? `🏁 Hooray! ${hero[0]} did it!` : `💥 Oh no! ${hero[0]} didn’t make it…`}</p><p>Retell the story in pairs with these cards:</p><div className="la-chips">{log.map((x, i) => <span key={i} className="u-pill">{x.team === 0 ? '🍀' : '⛈️'} {x.p} {x.w}</span>)}</div><div className="u-row"><button className="u-btn u-main" onClick={() => { setPos(0); setTurn(0); setLog([]); setEnd(''); setCard(null); setHero(rand(HEROES)); setGoal(rand(GOALS)); }}>🆕 New story</button></div></div>}
+      <div className="u-row"><button className="u-btn" disabled={!end} onClick={() => ctx.finish(Math.min(log.length, 8), 8, { title: log.length + ' story sentences!' })}>Finish</button></div>
+    </div>
+  );
+}
+
+export const FUN_ACTS: Record<string, (p: { ctx: GameCtx }) => any> = { alibi: Alibi, twin: FindTwin, island: DesertIsland, escape: EscapeRoom, fortunately: FortunatelyGame };

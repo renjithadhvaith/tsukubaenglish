@@ -10,6 +10,10 @@ import { say } from '../lib/speech';
 import { sfx } from '../lib/sfx';
 import './activities.css';
 import { LANG_ACTS } from './langacts';
+import { JHS_ACTS } from './jhsacts';
+import { FUN_ACTS } from './funacts';
+import { ALT_ACTS } from './altacts';
+import { TOP_ACTS } from './topacts';
 
 const uniq = (a: string[]) => Array.from(new Set(a));
 const clean = (s: string) => s.replace(/___\([^)]*\)/g, '___');
@@ -229,4 +233,4 @@ export function RecordReplay({ ctx }: { ctx: GameCtx }) {
   );
 }
 
-export const ACTIVITY_GAMES: Record<string, (p: { ctx: GameCtx }) => any> = { survey2: SurveyReport, recrev: RecordReplay, ...LANG_ACTS };
+export const ACTIVITY_GAMES: Record<string, (p: { ctx: GameCtx }) => any> = { survey2: SurveyReport, recrev: RecordReplay, ...LANG_ACTS, ...JHS_ACTS, ...FUN_ACTS, ...ALT_ACTS, ...TOP_ACTS };

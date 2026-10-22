@@ -87,7 +87,7 @@ export function Criteria({ purpose, gap, build }: { purpose: string; gap: string
     </div>
   );
 }
-function Plan({ plan, title }: { plan: Plan; title: string }) {
+export function Plan({ plan, title }: { plan: Plan; title: string }) {
   const L = useLocks(); const [open, setOpen] = useState(false);
   if (!L.teacher) return null;
   return (
