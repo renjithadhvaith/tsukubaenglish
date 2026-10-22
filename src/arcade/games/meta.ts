@@ -1,6 +1,8 @@
 import { Item, distinctPicCount, isSimpleWord } from '../lib/core';
 import { sentenceNeed } from './sentences';
-export type Tab = 'Warm up' | 'Listen' | 'Speak' | 'Read & Write' | 'Sentences' | 'Think!' | 'Team';
+import { soundNeed } from './sounds';
+import { langNeed } from './langacts';
+export type Tab = 'Warm up' | 'Listen' | 'Sounds' | 'Speak' | 'Read & Write' | 'Sentences' | 'Think!' | 'Team' | 'Activities';
 export type Meta = { id: string; name: string; emoji: string; tab: Tab; desc: string; modes: string; isNew?: boolean; need: (pool: Item[], sents: string[], all: Item[]) => string | null };
 const pics = (n: number) => (pool: Item[]) => distinctPicCount(pool) >= n ? null : `This game needs at least ${n} different pictures.`;
 export const GAME_META: Meta[] = [
@@ -42,8 +44,22 @@ export const GAME_META: Meta[] = [
   { id: 'sushi', name: 'Sushi Train', emoji: '🍣', tab: 'Sentences', desc: 'Catch the sentence pieces in order as they ride by.', modes: '📱📺', isNew: true, need: (p, s) => sentenceNeed('sushi', p, s) },
   { id: 'fortune', name: 'Fortune Teller', emoji: '🎋', tab: 'Sentences', desc: 'Draw an omikuji and read your future: “You will…”', modes: '📺📱', isNew: true, need: (p, s) => sentenceNeed('fortune', p, s) },
   { id: 'battleship', name: 'Sentence Battleship', emoji: '🚢', tab: 'Team', desc: 'Say the row + column sentence to fire. Sink the ships!', modes: '📺📱', isNew: true, need: (p, s) => sentenceNeed('battleship', p, s) },
+  { id: 'vgarden', name: 'Vowel Garden', emoji: '🌸', tab: 'Sounds', desc: 'Hear a word. Which flower has the same vowel sound?', modes: '📱📺', isNew: true, need: p => soundNeed('vgarden', p) },
+  { id: 'pairs', name: 'Ship or Sheep?', emoji: '🐑', tab: 'Sounds', desc: 'Two words, one sound different. Which one do you hear?', modes: '📱📺', isNew: true, need: p => soundNeed('pairs', p) },
+  { id: 'mouth', name: 'Mouth Detective', emoji: '👄', tab: 'Sounds', desc: 'How does your mouth make the first sound? Buzz or no buzz?', modes: '📱📺', isNew: true, need: p => soundNeed('mouth', p) },
+  { id: 'stress', name: 'Stress Hop', emoji: '🦘', tab: 'Sounds', desc: 'Tap the STRONG beat, where the kangaroo jumps.', modes: '📱📺', isNew: true, need: p => soundNeed('stress', p) },
+  { id: 'beats', name: 'Clap the Beats', emoji: '👏', tab: 'Sounds', desc: 'Tap the drum once for each beat. No extra katakana vowels!', modes: '📺📱', isNew: true, need: p => soundNeed('beats', p) },
+  { id: 'soundlab', name: 'Sound Lab', emoji: '🔬', tab: 'Sounds', desc: 'Open The Sound Garden, The Sound Forge and StressScope.', modes: '📺📱', isNew: true, need: () => null },
   { id: 'quiz', name: 'Team Quiz', emoji: '🏆', tab: 'Team', desc: 'Teams take turns. Watch for chance cards!', modes: '📺', need: pics(3) },
   { id: 'wheel', name: 'Lucky Wheel', emoji: '🎡', tab: 'Team', desc: 'Spin for a word and a challenge.', modes: '📺', isNew: true, need: p => p.length ? null : 'No words.' },
   { id: 'shop', name: 'Shop Challenge', emoji: '🛒', tab: 'Team', desc: 'Order a meal within your budget.', modes: '📱📺', isNew: true, need: (_p, _s, all) => all.filter(i => i.price !== undefined).length >= 6 ? null : 'Only for units with prices (Grade 5 Unit 6).' },
+  { id: 'reveal', name: 'Mystery Reveal', emoji: '🎁', tab: 'Activities', desc: 'Hidden card → ask and guess from all options → react and decide.', modes: '📺', isNew: true, need: p => langNeed('reveal', p, []) },
+  { id: 'builder', name: 'Secret Sentence', emoji: '🧩', tab: 'Activities', desc: 'Build a TRUE sentence in secret. Classmates ask to find it.', modes: '📺', isNew: true, need: (p, s) => langNeed('builder', p, s) },
+  { id: 'spectrum', name: 'Class Spectrum', emoji: '📏', tab: 'Activities', desc: 'Never ↔ Always: where does the class stand? Then ask “Why?”', modes: '📺', isNew: true, need: p => langNeed('spectrum', p, []) },
+  { id: 'speedtalk', name: 'Speed Talk', emoji: '⏱️', tab: 'Activities', desc: 'Big question + timer + “Switch partners!” Janken rule inside.', modes: '📺', isNew: true, need: () => null },
+  { id: 'flashcount', name: 'Flash Count', emoji: '⚡', tab: 'Activities', desc: 'Flash, hide, “How many?” Then decide: enough for the party?', modes: '📺', isNew: true, need: p => langNeed('flashcount', p, []) },
+  { id: 'secretnum', name: 'Secret Number', emoji: '🔢', tab: 'Activities', desc: 'Higher or lower? Then: why is that number special to you?', modes: '📺', isNew: true, need: () => null },
+  { id: 'survey2', name: 'Survey → Chart → Report', emoji: '📊', tab: 'Activities', desc: 'Integrated skills: ask classmates, tally, read the chart, write a report.', modes: '📱📺', isNew: true, need: () => null },
+  { id: 'recrev', name: 'Record → Replay → Revise', emoji: '🎙️', tab: 'Activities', desc: 'ICT: record a 30-second speech, listen back, check, improve.', modes: '📱', isNew: true, need: () => null },
 ];
-export const TABS: Tab[] = ['Warm up', 'Listen', 'Speak', 'Read & Write', 'Sentences', 'Think!', 'Team'];
+export const TABS: Tab[] = ['Warm up', 'Listen', 'Sounds', 'Speak', 'Read & Write', 'Sentences', 'Think!', 'Team', 'Activities'];

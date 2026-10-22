@@ -5,6 +5,7 @@ import { getClient, fetchAll, mean, median, sd, quantile } from '../lib/tracking
 import { GAME_META } from '../games/meta';
 import './stats.css';
 import { MasterSwitch } from './master';
+import { BookletMaker } from './booklet';
 
 const gameName = (id: string) => GAME_META.find(g => g.id === id)?.name || id;
 const unitName = (g: string, u: string) => `Grade ${g.replace('g', '')} ${u === 'mix' ? 'Mix' : u === 'talk' ? 'Talk Tools' : 'Unit ' + u.replace('u', '')}`;
@@ -104,6 +105,7 @@ export function TeacherStats() {
     <section className="st-page">
       <h1 className="u-h1">📈 Class statistics</h1>
       <MasterSwitch />
+      <BookletMaker />
       <div className="st-filters">
         <label className="u-sel">Period <select value={days} onChange={e => setDays(+e.target.value)}><option value={7}>Last 7 days</option><option value={30}>Last 30 days</option><option value={90}>Last 90 days</option><option value={0}>All time</option></select></label>
         <label className="u-sel">Grade <select value={fGrade} onChange={e => { setFGrade(e.target.value); setFUnit(''); }}><option value="">All</option>{['g3', 'g4', 'g5', 'g6'].map(g => <option key={g} value={g}>Grade {g[1]}</option>)}</select></label>

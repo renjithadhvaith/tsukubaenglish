@@ -655,7 +655,7 @@ export const KEY_SENTENCES: Record<string, string[]> = {
   "Have you ever ___?",
   "Have you ever been to an anime event?",
   "Yes, I have.",
-  "No., I have not.",
+  "No, I have not.",
   "What makes you happy?",
   "___ makes me ___.",
   "Anime songs make me happy.",

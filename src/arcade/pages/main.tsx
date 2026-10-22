@@ -8,6 +8,24 @@ import { Pic } from '../components/ui';
 import { say } from '../lib/speech';
 import { dailyDoneToday, streakNow, isNewGame } from '../lib/rewards';
 import { GAME_META, TABS } from '../games/meta';
+import { setStudentPreview, useStudentPreview, visibleTo } from '../lib/view';
+import { BookletCard } from './booklet';
+
+/** Yellow bar shown to the teacher while previewing the student view. */
+export function PreviewBar() {
+  const L = useLocks(); const pv = useStudentPreview();
+  if (!L.teacher) return null;
+  if (!pv) return null;
+  return (
+    <div className="ua-preview-bar" role="status">
+      <span>👀 Student preview: you see only what students see (open grades and units).</span>
+      <button className="u-btn" onClick={() => setStudentPreview(false)}>✕ Exit preview</button>
+    </div>
+  );
+}
+function CodeToggle({ on, set }: { on: boolean; set: (v: boolean) => void }) {
+  return <button className="u-btn" onClick={() => set(!on)}>{on ? '🙈 Hide locked ones' : '🔑 I have a code'}</button>;
+}
 
 const gc = (gid: string) => `var(--u-${gid})`;
 
@@ -18,8 +36,13 @@ export function Home() {
   const streak = streakNow(); const done = dailyDoneToday();
   const lastG = store.get<string>('lastGrade', '');
   const openGrades = DATA.filter((G: any) => L.isOpen(G.id));
+  const pv = useStudentPreview(); const [showAll, setShowAll] = useState(false);
+  const shown = DATA.filter((G: any) => showAll || visibleTo(L, G.id, pv));
   return (
     <div>
+      <PreviewBar />
+      {L.teacher && !pv && <div className="u-row left"><button className="u-btn" onClick={() => setStudentPreview(true)}>👀 Preview as student</button></div>}
+      <BookletCard />
       <h1 className="u-h1">Pick your grade</h1>
       <p className="u-lead">Every unit has 16 games built from that unit’s words and sentences. Choose a book, then a unit, then play.</p>
       <div className="u-today">
@@ -42,8 +65,9 @@ export function Home() {
           </button>
         )}
       </div>
+      {L.ready && !shown.length && <p className="u-msg">Nothing is open right now. Your teacher will open your grade in class. 先生が開けるまで待ってね。</p>}
       <div className="u-carts">
-        {DATA.map((G: any) => {
+        {shown.map((G: any) => {
           const words = G.units.reduce((n: number, u: any) => (u.review ? n : n + unitContent(G.id, u).sets.reduce((a, x) => a + x.items.length, 0)), 0);
           const em = G.units.filter((u: any) => !u.review && u.n !== 'Talk').slice(0, 4).map((u: any) => u.emoji).join('');
           const open = L.isOpen(G.id);
@@ -58,19 +82,25 @@ export function Home() {
           );
         })}
       </div>
+      {(!L.teacher || pv) && <div className="u-row">{<CodeToggle on={showAll} set={setShowAll} />}</div>}
       <p className="u-note">Pictures are emoji, so a few words use the closest match. Teachers can fix any word with Edit words on a unit page.</p>
+      <p className="ua-copy">© 2026 Renji Resources (Renjith). All rights reserved. Games, texts and designs may not be copied or reused without permission.</p>
     </div>
   );
 }
 
 export function GradePage({ gid }: { gid: string }) {
   const G: any = gradeOf(gid); const L = useLocks();
+  const pv = useStudentPreview(); const [showAll, setShowAll] = useState(false);
+  const units = unitsOf(gid).filter(u => showAll || visibleTo(L, lockIdFor(gid, u.id), pv));
   return (
     <Gate ids={[gid]}>
+      <PreviewBar />
       <div className="u-pagehead"><h1>Grade {G.grade}</h1><span className="u-pill" style={{ ['--c' as any]: gc(gid) }}>{G.book}</span></div>
       <p className="u-goal">Choose a unit.</p>
+      {!units.length && <p className="u-msg">No units are open yet. Your teacher will open one in class.</p>}
       <div className="u-tiles">
-        {unitsOf(gid).map(u => {
+        {units.map(u => {
           const n = u.review || u.id === 'mix' ? 0 : unitContent(gid, u).sets.reduce((a, x) => a + x.items.length, 0);
           const st = unitStars(gid, u.id); const open = L.isOpen(lockIdFor(gid, u.id));
           return (
@@ -83,6 +113,7 @@ export function GradePage({ gid }: { gid: string }) {
           );
         })}
       </div>
+      {(!L.teacher || pv) && <div className="u-row left u-gap"><CodeToggle on={showAll} set={setShowAll} /></div>}
     </Gate>
   );
 }
@@ -102,6 +133,7 @@ export function UnitPage({ gid, uid }: { gid: string; uid: string }) {
   const games = GAME_META.filter(g => g.tab === tab && !(g.id === 'shop' && g.need(pool, R.sents, all)));
   return (
     <Gate ids={[gid, lockIdFor(gid, uid)]}>
+      <PreviewBar />
       <div className="u-pagehead"><h1>{R.u.title}</h1><span className="u-pill" style={{ ['--c' as any]: gc(gid) }}>{R.G.book}{R.mix ? '' : ', ' + unitLabel(R.u)}</span></div>
       <p className="u-goal">{R.u.goal}</p>
       {R.sets.length > 1 && (
