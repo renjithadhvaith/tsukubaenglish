@@ -1107,7 +1107,7 @@ export function ShellShuffle({ ctx }: { ctx: GameCtx }) {
 
 /* ===== 21. Map Directions (Go straight, turn left/right; find the place) ===== */
 const DEFAULT_TOWN: Item[] = ([['park', '🌳'], ['school', '🏫'], ['station', '🚉'], ['hospital', '🏥'], ['library', '📚'], ['zoo', '🦁'], ['post office', '🏤'], ['supermarket', '🛒'], ['bookstore', '📖'], ['restaurant', '🍴'], ['museum', '🏛️'], ['bank', '🏦']] as [string, string][]).map(([w, p]) => ({ w, p, j: '', group: 'Town' }));
-const DIRS = [[-1, 0], [0, 1], [1, 0], [0, -1]]; // up, right, down, left (row, col)
+const DIRS: [number, number][] = [[-1, 0], [0, 1], [1, 0], [0, -1]]; // up, right, down, left (row, col)
 const NUMW = ['zero', 'one', 'two', 'three', 'four'];
 export function MapGame({ ctx }: { ctx: GameCtx }) {
   const G = 5;
