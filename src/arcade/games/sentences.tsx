@@ -1106,14 +1106,14 @@ export function ShellShuffle({ ctx }: { ctx: GameCtx }) {
 }
 
 /* ===== 21. Map Directions (Go straight, turn left/right; find the place) ===== */
-const DEFAULT_TOWN: Item[] = [['park', '🌳'], ['school', '🏫'], ['station', '🚉'], ['hospital', '🏥'], ['library', '📚'], ['zoo', '🦁'], ['post office', '🏤'], ['supermarket', '🛒'], ['bookstore', '📖'], ['restaurant', '🍴'], ['museum', '🏛️'], ['bank', '🏦']].map(([w, p]) => ({ w, p, j: '', group: 'Town' }));
+const DEFAULT_TOWN: Item[] = ([['park', '🌳'], ['school', '🏫'], ['station', '🚉'], ['hospital', '🏥'], ['library', '📚'], ['zoo', '🦁'], ['post office', '🏤'], ['supermarket', '🛒'], ['bookstore', '📖'], ['restaurant', '🍴'], ['museum', '🏛️'], ['bank', '🏦']] as [string, string][]).map(([w, p]) => ({ w, p, j: '', group: 'Town' }));
 const DIRS = [[-1, 0], [0, 1], [1, 0], [0, -1]]; // up, right, down, left (row, col)
 const NUMW = ['zero', 'one', 'two', 'three', 'four'];
 export function MapGame({ ctx }: { ctx: GameCtx }) {
   const G = 5;
   const places = useMemo(() => { const t = ctx.all.filter(i => /town|places/i.test(i.group) && isEmojiPic(i.p) && i.w !== 'house'); const out: Item[] = []; const pics = new Set<string>(); for (const it of shuffle(t.length >= 6 ? t : DEFAULT_TOWN)) { if (out.length >= 10) break; if (!pics.has(it.p)) { pics.add(it.p); out.push(it); } } return out; }, [ctx]);
   const [round, setRound] = useState(0); const [mode, setMode] = useState<'listen' | 'guide'>('listen');
-  const layout = useMemo(() => { const cells = shuffle(Array.from({ length: G * G }, (_, i) => i).filter(i => i !== (G - 1) * G + 2)); const m: Record<number, Item> = {}; places.forEach((p, k) => { m[cells[k]] = p; }); return m; }, [places, round]);
+  const layout = useMemo(() => { const cells = shuffle(Array.from({ length: G * G }, (_, i) => i).filter(i => i !== (G - 1) * G + 2)); const m: Record<number, Item> = {}; places.forEach((p, k) => { m[cells[k]!] = p; }); return m; }, [places, round]);
   const start = { r: G - 1, c: 2, d: 0 };
   const route = useMemo(() => {
     for (let tries = 0; tries < 60; tries++) {
@@ -1122,7 +1122,7 @@ export function MapGame({ ctx }: { ctx: GameCtx }) {
       let ok = true;
       for (let L = 0; L <= legs; L++) {
         if (L > 0) { const turn = Math.random() < 0.5 ? 'left' : 'right'; d = (d + (turn === 'right' ? 1 : 3)) % 4; steps.push(`Turn ${turn}.`); }
-        const n = 1 + Math.floor(Math.random() * 2); const nr = r + DIRS[d][0] * n, nc = c + DIRS[d][1] * n;
+        const n = 1 + Math.floor(Math.random() * 2); const nr = r + DIRS[d]![0] * n, nc = c + DIRS[d]![1] * n;
         if (nr < 0 || nc < 0 || nr >= G || nc >= G) { ok = false; break; }
         r = nr; c = nc; steps.push(`Go straight for ${NUMW[n]} block${n > 1 ? 's' : ''}.`);
       }
@@ -1134,17 +1134,17 @@ export function MapGame({ ctx }: { ctx: GameCtx }) {
   const [me, setMe] = useState(start); const [result, setResult] = useState<'' | 'good' | 'bad'>(''); const [score, setScore] = useState(0); const [guideTarget, setGuideTarget] = useState<number>(-1); const [moves, setMoves] = useState(0);
   useEffect(() => { setMe(start); setResult(''); setMoves(0); const keys = Object.keys(layout).map(Number); setGuideTarget(rand(keys)); }, [layout]); // eslint-disable-line react-hooks/exhaustive-deps
   const speak = () => route && route.steps.forEach((s2, k) => setTimeout(() => say(s2, 0.85), k * 2300));
-  useEffect(() => { if (mode === 'listen' && route) { const t = setTimeout(speak, 500); return () => clearTimeout(t); } }, [route, mode]); // eslint-disable-line react-hooks/exhaustive-deps
+  useEffect(() => { if (mode === 'listen' && route) { const t = setTimeout(speak, 500); return () => clearTimeout(t); } return undefined; }, [route, mode]); // eslint-disable-line react-hooks/exhaustive-deps
   const ROUNDS = 5;
   const next = (ok: boolean) => { const ns = score + (ok ? 1 : 0); setScore(ns); setTimeout(() => { if (round + 1 >= ROUNDS) ctx.finish(ns, ROUNDS, { title: 'Great directions!' }); else setRound(round + 1); }, 1400); };
   const tapCell = (i: number) => {
     if (mode !== 'listen' || !route || result) return;
-    const ok = i === route.target; setResult(ok ? 'good' : 'bad'); ctx.record(layout[route.target].w, ok); if (ok) { sfx.win(); burst(); say('Yes! It’s the ' + layout[i].w + '.'); } else { sfx.bad(); say('No. It’s the ' + layout[route.target].w + '.'); } next(ok);
+    const ok = i === route.target; setResult(ok ? 'good' : 'bad'); ctx.record(layout[route.target]!.w, ok); if (ok) { sfx.win(); burst(); say('Yes! It’s the ' + layout[i]!.w + '.'); } else { sfx.bad(); say('No. It’s the ' + layout[route.target]!.w + '.'); } next(ok);
   };
   const move = (a: 'go' | 'left' | 'right') => {
     if (result) return; setMoves(m => m + 1);
-    if (a === 'go') { const nr = me.r + DIRS[me.d][0], nc = me.c + DIRS[me.d][1]; if (nr < 0 || nc < 0 || nr >= G || nc >= G) { sfx.bad(); return; } setMe({ ...me, r: nr, c: nc }); say('Go straight.'); sfx.tick();
-      if (nr * G + nc === guideTarget) { setResult('good'); sfx.win(); burst(); say('You can see the ' + layout[guideTarget].w + '!'); next(true); } }
+    if (a === 'go') { const nr = me.r + DIRS[me.d]![0], nc = me.c + DIRS[me.d]![1]; if (nr < 0 || nc < 0 || nr >= G || nc >= G) { sfx.bad(); return; } setMe({ ...me, r: nr, c: nc }); say('Go straight.'); sfx.tick();
+      if (nr * G + nc === guideTarget) { setResult('good'); sfx.win(); burst(); say('You can see the ' + layout[guideTarget]!.w + '!'); next(true); } }
     else { setMe({ ...me, d: (me.d + (a === 'right' ? 1 : 3)) % 4 }); say(a === 'right' ? 'Turn right.' : 'Turn left.'); sfx.flip(); }
   };
   if (!route) return <p className="u-msg">Could not make a map. Try again.</p>;
