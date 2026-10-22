@@ -9,8 +9,8 @@ import { sfx } from '../lib/sfx';
 import './sentences.css';
 
 /* ---------- small helpers ---------- */
-function shuffle<T>(a: T[]): T[] { const r = a.slice(); for (let i = r.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); const t = r[i]; r[i] = r[j]; r[j] = t; } return r; }
-const rand = <T,>(a: T[]): T => a[Math.floor(Math.random() * a.length)];
+function shuffle<T>(a: T[]): T[] { const r = a.slice(); for (let i = r.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); const t = r[i]!; r[i] = r[j]!; r[j] = t; } return r; }
+const rand = <T,>(a: T[]): T => a[Math.floor(Math.random() * a.length)]!;
 const clean = (s: string) => s.replace(/___\([^)]*\)/g, '___');
 function routeParts(): string[] {
   try { return window.location.hash.replace(/^#\/?/, '').split('/').filter(Boolean).map(decodeURIComponent); } catch { return []; }
@@ -21,8 +21,8 @@ function unitKeys(gid: string): { sents: string[]; pairs: [string, string][] } {
   if (!uid) return { sents: [], pairs: [] };
   if (isMixUnit(gid, uid)) {
     const sents: string[] = []; const pairs: [string, string][] = [];
-    Object.keys(KEY_SENTENCES).filter(k => k.startsWith(gid + '/')).forEach(k => sents.push(...KEY_SENTENCES[k]));
-    Object.keys(KEY_PAIRS).filter(k => k.startsWith(gid + '/')).forEach(k => pairs.push(...KEY_PAIRS[k]));
+    Object.keys(KEY_SENTENCES).filter(k => k.startsWith(gid + '/')).forEach(k => sents.push(...KEY_SENTENCES[k]!));
+    Object.keys(KEY_PAIRS).filter(k => k.startsWith(gid + '/')).forEach(k => pairs.push(...KEY_PAIRS[k]!));
     return { sents, pairs };
   }
   return { sents: KEY_SENTENCES[gid + '/' + uid] || [], pairs: KEY_PAIRS[gid + '/' + uid] || [] };
@@ -36,7 +36,7 @@ function frames(ctx: GameCtx): string[] { return uniq(unitKeys(ctx.gid).sents.fi
 function qaPairs(ctx: GameCtx): [string, string][] {
   const out: [string, string][] = [...unitKeys(ctx.gid).pairs];
   const s = ctx.sents;
-  for (let i = 0; i < s.length - 1; i++) if (s[i].endsWith('?') && !s[i + 1].endsWith('?')) out.push([s[i], s[i + 1]]);
+  for (let i = 0; i < s.length - 1; i++) if (s[i]!.endsWith('?') && !s[i + 1]!.endsWith('?')) out.push([s[i]!, s[i + 1]!]);
   const seen = new Set<string>();
   return out.filter(([q, a]) => { const k = q + '|' + a; if (seen.has(k)) return false; seen.add(k); return true; });
 }
@@ -61,7 +61,7 @@ function burst() {
     if (window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
     const box = document.createElement('div'); box.className = 'sg-burst';
     const em = ['⭐', '✨', '🎉', '💫', '🌟'];
-    for (let i = 0; i < 18; i++) { const s = document.createElement('span'); s.textContent = em[i % em.length]; s.style.setProperty('--dx', (Math.random() * 2 - 1) * 260 + 'px'); s.style.setProperty('--dy', -(Math.random() * 260 + 60) + 'px'); box.appendChild(s); }
+    for (let i = 0; i < 18; i++) { const s = document.createElement('span'); s.textContent = em[i % em.length]!; s.style.setProperty('--dx', (Math.random() * 2 - 1) * 260 + 'px'); s.style.setProperty('--dy', -(Math.random() * 260 + 60) + 'px'); box.appendChild(s); }
     document.body.appendChild(box); setTimeout(() => box.remove(), 1200);
   } catch { /* ignore */ }
 }
@@ -110,7 +110,7 @@ export function Scramble({ ctx }: { ctx: GameCtx }) {
   const [hard, setHard] = useState(false); const [chunks, setChunks] = useState(ctx.grade <= 4); const [started, setStarted] = useState(false);
   const [idx, setIdx] = useState(0); const [solved, setSolved] = useState(0); const [combo, setCombo] = useState(0); const [left, setLeft] = useState(60);
   const goal = Math.min(6, list.length);
-  const s = list[idx % list.length];
+  const s = list[idx % list.length]!;
   const build = () => {
     const words = s.split(/\s+/); const parts: string[] = [];
     if (chunks && words.length >= 4) { for (let i = 0; i < words.length; i += 2) parts.push(words.slice(i, i + 2).join(' ')); } else parts.push(...words);
@@ -211,10 +211,10 @@ function emojiRounds(ctx: GameCtx): ERound[] {
     if (!hit) continue;
     const re = new RegExp('\\b(' + escapeRe(hit.w) + '(?:s|es)?)\\b', 'i');
     const m = s.match(re); if (!m || m.index === undefined) continue;
-    const before = s.slice(0, m.index), after = s.slice(m.index + m[1].length);
+    const before = s.slice(0, m.index), after = s.slice(m.index + m[1]!.length);
     const swaps = shuffle(ctx.pool.filter(x => x.w.toLowerCase() !== hit.w.toLowerCase() && x.p !== hit.p && (x.group === hit.group || Math.random() < 0.3))).slice(0, 2);
     if (swaps.length < 2) continue;
-    const plural = m[1].length > hit.w.length ? m[1].slice(hit.w.length) : '';
+    const plural = m[1]!.length > hit.w.length ? m[1]!.slice(hit.w.length) : '';
     const opts = shuffle([s, ...swaps.map(x => before + x.w + plural + after)]);
     out.push({ emojiParts: [before, { p: hit.p }, after], answer: s, opts });
   }
@@ -259,7 +259,7 @@ export function QA({ ctx }: { ctx: GameCtx }) {
   const tapA = (ai: number) => {
     if (selQ === null || matched.includes(ai)) return;
     if (ai === selQ) {
-      sfx.good(); say(clean(board[selQ][0]).replace(/___/g, 'blank') + ' ' + clean(board[ai][1]).replace(/___/g, 'blank'), 0.95);
+      sfx.good(); say(clean(board[selQ]![0]).replace(/___/g, 'blank') + ' ' + clean(board[ai]![1]).replace(/___/g, 'blank'), 0.95);
       const m = [...matched, ai]; setMatched(m); setSelQ(null);
       if (m.length === board.length) {
         burst(); const t = total + board.length; setTotal(t);
@@ -275,7 +275,7 @@ export function QA({ ctx }: { ctx: GameCtx }) {
           <button key={i} className={'sg-q' + (selQ === i ? ' sel' : '') + (matched.includes(i) ? ' done' : '')} onClick={() => { if (!matched.includes(i)) { setSelQ(i); say(clean(q).replace(/___/g, 'blank')); } }}>💬 {blankify(q)}</button>
         ))}</div>
         <div className="sg-col">{answers.map(ai => (
-          <button key={ai} className={'sg-a' + (matched.includes(ai) ? ' done' : '') + (wrong === ai ? ' u-shake bad' : '')} onClick={() => tapA(ai)}>🗨️ {blankify(board[ai][1])}</button>
+          <button key={ai} className={'sg-a' + (matched.includes(ai) ? ' done' : '') + (wrong === ai ? ' u-shake bad' : '')} onClick={() => tapA(ai)}>🗨️ {blankify(board[ai]![1])}</button>
         ))}</div>
       </div>
       <p className="u-center u-muted">Then practise: ask a friend the question and answer it together!</p>
@@ -312,11 +312,11 @@ export function Slot({ ctx }: { ctx: GameCtx }) {
     if (spinning) return; setSpinning(true); sfx.roll(1.1); let n = 0;
     const t = setInterval(() => {
       n++;
-      setVals(v => v.map((x, i) => (hold[i] && x !== '?' ? x : rand(reelSource(parts[i].hint, parts[i].text, ctx)))));
+      setVals(v => v.map((x, i) => (hold[i] && x !== '?' ? x : rand(reelSource(parts[i]!.hint, parts[i]!.text, ctx)))));
       if (n > 11) { clearInterval(t); setSpinning(false); sfx.coin(); setSpins(s => s + 1); }
     }, 90);
   };
-  useEffect(() => { if (!spinning && spins > 0) { const t = setTimeout(() => say(sentence), 150); return () => clearTimeout(t); } }, [spinning]); // eslint-disable-line react-hooks/exhaustive-deps
+  useEffect(() => { if (!spinning && spins > 0) { const t = setTimeout(() => say(sentence), 150); return () => clearTimeout(t); } return undefined; }, [spinning]); // eslint-disable-line react-hooks/exhaustive-deps
   useKeys(e => { if (e.key === ' ') { e.preventDefault(); spin(); } }, [spinning, hold, fi]);
   if (!f) return <p className="u-msg">This unit has no fill-in sentences yet.</p>;
   return (
@@ -354,14 +354,14 @@ function oddRounds(pool: Item[]): ORound[] {
   const by: Record<string, Item[]> = {};
   pool.forEach(i => { (by[i.group] = by[i.group] || []).push(i); });
   const groups = Object.keys(by);
-  const big = groups.filter(g => new Set(by[g].map(x => x.p)).size >= 3);
+  const big = groups.filter(g => new Set(by[g]!.map(x => x.p)).size >= 3);
   if (groups.length < 2 || !big.length) return [];
   const out: ORound[] = [];
   for (let k = 0; k < 24 && out.length < 8; k++) {
     const g = rand(big); const others = groups.filter(x => x !== g); const og = rand(others);
     const three: Item[] = []; const pics = new Set<string>();
-    for (const it of shuffle(by[g])) { if (three.length >= 3) break; if (!pics.has(it.p)) { pics.add(it.p); three.push(it); } }
-    const odd = shuffle(by[og]).find(x => !pics.has(x.p) && !three.some(t => t.w.toLowerCase() === x.w.toLowerCase()));
+    for (const it of shuffle(by[g]!)) { if (three.length >= 3) break; if (!pics.has(it.p)) { pics.add(it.p); three.push(it); } }
+    const odd = shuffle(by[og]!).find(x => !pics.has(x.p) && !three.some(t => t.w.toLowerCase() === x.w.toLowerCase()));
     if (three.length < 3 || !odd) continue;
     out.push({ items: shuffle([...three, odd]), odd, group: g });
   }
@@ -373,7 +373,7 @@ export function Odd({ ctx }: { ctx: GameCtx }) {
   const cur = rounds[r];
   if (!cur) return <p className="u-msg">Odd One Out needs two or more word groups. Choose “All words”.</p>;
   const pick = (k: number) => {
-    if (why) return; const it = cur.items[k]; say(it.w);
+    if (why) return; const it = cur.items[k]!; say(it.w);
     if (it === cur.odd) { setMarks({ [k]: 'good' }); setWhy(true); sfx.good(); ctx.record(cur.odd.w, first); if (first) setScore(s => s + 1); }
     else { setFirst(false); setMarks({ ...marks, [k]: 'bad' }); sfx.bad(); }
   };
@@ -437,8 +437,8 @@ export function Riddle({ ctx }: { ctx: GameCtx }) {
 function secretWords(pool: Item[]): Item[] { return pool.filter(i => /^[A-Za-z]{3,6}$/.test(i.w)); }
 function score(guess: string, target: string): ('ok' | 'near' | 'no')[] {
   const res: ('ok' | 'near' | 'no')[] = Array(guess.length).fill('no'); const left: Record<string, number> = {};
-  for (let i = 0; i < target.length; i++) { if (guess[i] === target[i]) res[i] = 'ok'; else left[target[i]] = (left[target[i]] || 0) + 1; }
-  for (let i = 0; i < guess.length; i++) if (res[i] !== 'ok' && left[guess[i]]) { res[i] = 'near'; left[guess[i]]--; }
+  for (let i = 0; i < target.length; i++) { if (guess[i] === target[i]) res[i] = 'ok'; else left[target[i]!] = (left[target[i]!] || 0) + 1; }
+  for (let i = 0; i < guess.length; i++) if (res[i] !== 'ok' && left[guess[i]!]) { res[i] = 'near'; left[guess[i]!]!--; }
   return res;
 }
 export function Secret({ ctx }: { ctx: GameCtx }) {
@@ -447,8 +447,8 @@ export function Secret({ ctx }: { ctx: GameCtx }) {
   const [rows, setRows] = useState<string[]>([]); const [cur, setCur] = useState(''); const [shake, setShake] = useState(false); const [over, setOver] = useState<'' | 'win' | 'lose'>('');
   const showPic = rows.length >= 3 || over !== '';
   const known: Record<string, 'ok' | 'near' | 'no'> = {};
-  const rank = { no: 0, near: 1, ok: 2 };
-  rows.forEach(g => score(g, t).forEach((s, i) => { const c = g[i]; if (!known[c] || rank[s] > rank[known[c]]) known[c] = s; }));
+  const rank: Record<'no' | 'near' | 'ok', number> = { no: 0, near: 1, ok: 2 };
+  rows.forEach(g => score(g, t).forEach((s, i) => { const c = g[i]!; if (!known[c] || rank[s] > rank[known[c]!]) known[c] = s; }));
   const submit = () => {
     if (over) return;
     if (cur.length !== L) { setShake(true); sfx.bad(); setTimeout(() => setShake(false), 400); return; }
@@ -461,14 +461,14 @@ export function Secret({ ctx }: { ctx: GameCtx }) {
     if (k === 'enter') submit(); else if (k === 'del') setCur(c => c.slice(0, -1)); else if (cur.length < L) setCur(c => c + k);
   };
   useKeys(e => { const k = e.key.toLowerCase(); if (k === 'enter') press('enter'); else if (k === 'backspace') press('del'); else if (/^[a-z]$/.test(k)) press(k); }, [cur, rows, over]);
-  const grid = Array.from({ length: 6 }, (_, r) => r < rows.length ? rows[r] : r === rows.length ? cur : '');
+  const grid = Array.from({ length: 6 }, (_, r) => r < rows.length ? rows[r]! : r === rows.length ? cur : '');
   return (
     <div className="sg-secret">
       <p className="u-center u-muted">Guess the secret {L}-letter word from this unit! 🟩 right place, 🟨 in the word, ⬜ not in the word.</p>
       <div className="sg-hintpic">{showPic ? <><Pic p={target.p} /><span className="u-small">Picture hint!</span></> : <span className="u-small">Picture hint after 3 guesses…</span>}</div>
       <div className={'sg-grid' + (shake ? ' u-shake' : '')} style={{ gridTemplateColumns: `repeat(${L},1fr)` }}>
         {grid.map((g, r) => Array.from({ length: L }, (_, i) => {
-          const done = r < rows.length; const s = done ? score(rows[r], t)[i] : '';
+          const done = r < rows.length; const s = done ? score(rows[r]!, t)[i] : '';
           return <span key={r + '-' + i} className={'sg-cell ' + s} aria-label={done ? `${g[i]} ${s === 'ok' ? 'right place' : s === 'near' ? 'in the word' : 'not in the word'}` : undefined}>{g[i] || ''}{s === 'ok' ? <i>✓</i> : s === 'near' ? <i>•</i> : null}</span>;
         }))}
       </div>
@@ -502,7 +502,7 @@ const NO_THE = new Set(['Big Ben', 'Machu Picchu', 'Niagara Falls', 'Mt. Fuji'])
 const pluralLast = (w: string) => { if (IRREG[w]) return IRREG[w]; const t = w.split(' '); const last = t.pop()!; return [...t, UNCOUNT.has(last) ? last : plural2(last)].join(' '); };
 const plural2 = (w: string) => (/o$/.test(w) && !/(radio|piano|photo)$/.test(w) ? w + 'es' : plural(w));
 const an = (w: string) => (/^[aeiou]/i.test(w) ? 'an ' : 'a ') + w;
-const cap = (x: string) => x[0].toUpperCase() + x.slice(1);
+const cap = (x: string) => x[0]!.toUpperCase() + x.slice(1);
 const PAST_OBJ: Record<string, string> = { went: 'went to the park', ate: 'ate curry', saw: 'saw a movie', had: 'had lunch', made: 'made a cake', enjoyed: 'enjoyed the festival', played: 'played soccer', watched: 'watched TV' };
 const GOOD_VERBS = new Set(['swim', 'run', 'dance', 'jump', 'sing', 'cook', 'fly', 'walk', 'ski', 'skate', 'draw']);
 const DO_SPORTS = new Set(['judo', 'kendo', 'sumo', 'gymnastics', 'track and field', 'karate']);
@@ -573,12 +573,12 @@ export function Gomoku({ ctx }: { ctx: GameCtx }) {
   const [ask, setAsk] = useState<{ i: number; s: string } | null>(null); const [winner, setWinner] = useState<number | null>(null);
   const line = (b: (number | null)[], t: number) => {
     const at = (r: number, c: number) => r >= 0 && c >= 0 && r < N && c < N && b[r * N + c] === t;
-    for (let r = 0; r < N; r++) for (let c = 0; c < N; c++) for (const [dr, dc] of [[0, 1], [1, 0], [1, 1], [1, -1]]) {
+    for (let r = 0; r < N; r++) for (let c = 0; c < N; c++) for (const [dr, dc] of [[0, 1], [1, 0], [1, 1], [1, -1]] as const) {
       let k = 0; while (k < 4 && at(r + dr * k, c + dc * k)) k++; if (k === 4) return true;
     }
     return false;
   };
-  const open = (i: number) => { if (own[i] !== null || winner !== null) return; const s = statementFor(cells[i], ctx.gid); setAsk({ i, s }); sfx.flip(); };
+  const open = (i: number) => { if (own[i] !== null || winner !== null) return; const s = statementFor(cells[i]!, ctx.gid); setAsk({ i, s }); sfx.flip(); };
   const said = (ok: boolean) => {
     if (!ask) return;
     if (ok) {
@@ -601,7 +601,7 @@ export function Gomoku({ ctx }: { ctx: GameCtx }) {
       {ask && (
         <div className="u-veil" onClick={e => { if (e.target === e.currentTarget) setAsk(null); }}>
           <div className="u-dlg sg-say">
-            <div className="u-big"><Pic p={cells[ask.i].p} /></div>
+            <div className="u-big"><Pic p={cells[ask.i]!.p} /></div>
             <p className="sg-sentence">{ask.s}</p>
             <div className="u-row"><button className="u-btn" onClick={() => say(ask.s)}>🔊 Listen</button></div>
             <div className="u-row"><button className="u-btn u-main u-big-btn" onClick={() => said(true)}>✓ We said it!</button><button className="u-btn" onClick={() => said(false)}>✗ Not yet</button></div>
@@ -617,7 +617,7 @@ export function HeadsUp({ ctx }: { ctx: GameCtx }) {
   const deck = useMemo(() => shuffle(ctx.pool), [ctx]);
   const [started, setStarted] = useState(false); const [i, setI] = useState(0); const [got, setGot] = useState<string[]>([]); const [left, setLeft] = useState(60); const [flashC, setFlashC] = useState('');
   const goal = Math.min(12, deck.length);
-  const it = deck[i % deck.length];
+  const it = deck[i % deck.length]!;
   const endRef = useRef(() => { }); endRef.current = () => ctx.finish(Math.min(got.length, goal), goal, { title: got.length + ' words guessed!' });
   useEffect(() => {
     if (!started || ctx.relax) return;
@@ -655,7 +655,7 @@ function breakSentence(s: string): string | null {
   for (const how of tries) {
     const x = t.slice();
     if (how === 'drop') { const k = x.findIndex((w, i) => i > 0 && SMALL.includes(w.toLowerCase())); if (k < 0) continue; x.splice(k, 1); }
-    else { const i = 1 + Math.floor(Math.random() * (x.length - 2)); if (i + 1 >= x.length) continue; const a = x[i], b = x[i + 1]; if (/[.?!,]$/.test(b)) { x[i] = b.replace(/[.?!,]$/, ''); x[i + 1] = a + b.slice(-1); } else { x[i] = b; x[i + 1] = a; } }
+    else { const i = 1 + Math.floor(Math.random() * (x.length - 2)); if (i + 1 >= x.length) continue; const a = x[i]!, b = x[i + 1]!; if (/[.?!,]$/.test(b)) { x[i] = b.replace(/[.?!,]$/, ''); x[i + 1] = a + b.slice(-1); } else { x[i] = b; x[i + 1] = a; } }
     const out = x.join(' '); if (out !== s) return out;
   }
   return null;
@@ -673,10 +673,10 @@ export function Auction({ ctx }: { ctx: GameCtx }) {
   );
   const cur = lots[lot];
   if (!cur) return <p className="u-msg">This unit needs more sentences.</p>;
-  const setBid = (t: number, d: number) => setBids(b => b.map((x, k) => (k === t ? Math.max(0, Math.min(money[t], x + d)) : x)));
+  const setBid = (t: number, d: number) => setBids(b => b.map((x, k) => (k === t ? Math.max(0, Math.min(money[t] ?? 0, x + d)) : x)));
   const sold = () => {
     const max = Math.max(...bids.slice(0, teams)); if (max <= 0) { setReveal({ win: -1, ok: cur.ok }); return; }
-    const win = bids.indexOf(max); const m = money.slice(); m[win] += cur.ok ? max : -max; setMoney(m);
+    const win = bids.indexOf(max); const m = money.slice(); m[win] = (m[win] ?? 0) + (cur.ok ? max : -max); setMoney(m);
     setReveal({ win, ok: cur.ok }); if (cur.ok) sfx.coin(); else sfx.bad(); say(cur.fix);
   };
   const next = () => {
@@ -746,15 +746,15 @@ export function GuessWho({ ctx }: { ctx: GameCtx }) {
   const { qs, people, secret } = setup;
   const ask = (k: number) => {
     if (over || asked[k] !== undefined) return;
-    const yes = people[secret].has.includes(k); setAsked({ ...asked, [k]: yes });
-    const ans = yes ? qs[k].yes : qs[k].no; setLast(qs[k].q + ' → ' + ans); say(qs[k].q); setTimeout(() => say(ans), 1500); sfx.flip();
+    const yes = people[secret]!.has.includes(k); setAsked({ ...asked, [k]: yes });
+    const qk = qs[k]!; const ans = yes ? qk.yes : qk.no; setLast(qk.q + ' → ' + ans); say(qk.q); setTimeout(() => say(ans), 1500); sfx.flip();
   };
   const tapPerson = (i: number) => {
     if (over) return;
     if (!guessMode) { setDown(d => (d.includes(i) ? d.filter(x => x !== i) : [...d, i])); sfx.flip(); return; }
     const n = Object.keys(asked).length;
-    if (i === secret) { setOver(true); sfx.win(); burst(); say('Yes! I’m ' + people[i].name + '!'); setTimeout(() => ctx.finish(Math.max(1, 6 - n), 5, { title: 'You found ' + people[i].name + ' with ' + n + ' questions!' }), 1700); }
-    else { sfx.bad(); say('No, I’m not ' + people[i].name + '.'); setDown(d => [...d, i]); setGuessMode(false); }
+    if (i === secret) { setOver(true); sfx.win(); burst(); say('Yes! I’m ' + people[i]!.name + '!'); setTimeout(() => ctx.finish(Math.max(1, 6 - n), 5, { title: 'You found ' + people[i]!.name + ' with ' + n + ' questions!' }), 1700); }
+    else { sfx.bad(); say('No, I’m not ' + people[i]!.name + '.'); setDown(d => [...d, i]); setGuessMode(false); }
   };
   return (
     <div>
@@ -763,7 +763,7 @@ export function GuessWho({ ctx }: { ctx: GameCtx }) {
         {people.map((p, i) => (
           <button key={i} className={'sg-person' + (down.includes(i) ? ' down' : '') + (guessMode ? ' guessing' : '') + (over && i === secret ? ' found' : '')} onClick={() => tapPerson(i)} aria-label={p.name}>
             <span className="sg-face">{p.face}</span><b>{p.name}</b>
-            <span className="sg-likes">{p.has.map(k => <span key={k}><Pic p={qs[k].it.p} /></span>)}</span>
+            <span className="sg-likes">{p.has.map(k => <span key={k}><Pic p={qs[k]!.it.p} /></span>)}</span>
           </button>
         ))}
       </div>
@@ -803,7 +803,7 @@ export function TalkLadder({ ctx }: { ctx: GameCtx }) {
   const done = placed.length === lines.length;
   const tap = (i: number) => {
     if (done || placed.includes(i)) return;
-    if (i === placed.length) { const np = [...placed, i]; setPlaced(np); sfx.good(); say(lines[i].t, 0.95); if (np.length === lines.length) { burst(); if (!misses) setScore(s => s + 1); } }
+    if (i === placed.length) { const np = [...placed, i]; setPlaced(np); sfx.good(); say(lines[i]!.t, 0.95); if (np.length === lines.length) { burst(); if (!misses) setScore(s => s + 1); } }
     else { setShake(i); sfx.bad(); setMisses(m => m + 1); setTimeout(() => setShake(-1), 400); }
   };
   const next = () => { if (ti + 1 >= talks.length) ctx.finish(score, talks.length, { title: 'Great conversations!' }); else { setTi(ti + 1); setPlaced([]); setMisses(0); } };
@@ -811,12 +811,12 @@ export function TalkLadder({ ctx }: { ctx: GameCtx }) {
     <div className="u-sent">
       <p className="u-center u-muted">Build the conversation! Tap the lines in the right order. ({ti + 1} / {talks.length})</p>
       <div className="sg-chat">
-        {placed.map(i => <div key={i} className={'sg-bubble ' + lines[i].who}><b>{lines[i].who}</b> {lines[i].t}</div>)}
+        {placed.map(i => <div key={i} className={'sg-bubble ' + lines[i]!.who}><b>{lines[i]!.who}</b> {lines[i]!.t}</div>)}
         {!done && <div className="sg-bubble ghost">…</div>}
       </div>
       {!done ? (
         <div className="sg-col">{order.filter(i => !placed.includes(i)).map(i => (
-          <button key={i} className={'sg-a' + (shake === i ? ' u-shake bad' : '')} onClick={() => tap(i)}><b>{lines[i].who}:</b> {lines[i].t}</button>
+          <button key={i} className={'sg-a' + (shake === i ? ' u-shake bad' : '')} onClick={() => tap(i)}><b>{lines[i]!.who}:</b> {lines[i]!.t}</button>
         ))}</div>
       ) : (
         <div className="u-center"><p className="u-q">Now read it with a partner: one is A, one is B! 🗣️</p>
@@ -877,7 +877,7 @@ function guessQuestion(it: Item): string {
 export function Charades({ ctx }: { ctx: GameCtx }) {
   const deck = useMemo(() => { const pref = ctx.pool.filter(i => /job|animal|zoo|sea|bugs|personality|feelings|instrument|sport|action|daily|routine|fun and play/i.test(i.group)); return shuffle(pref.length >= 6 ? pref : ctx.pool); }, [ctx]);
   const [i, setI] = useState(0); const [peek, setPeek] = useState(false); const [shown, setShown] = useState(false); const [done, setDone] = useState(0);
-  const it = deck[i % deck.length];
+  const it = deck[i % deck.length]!;
   const doPeek = () => { setPeek(true); sfx.flip(); setTimeout(() => setPeek(false), 2500); };
   const next = (ok: boolean) => { if (ok) { setDone(d => d + 1); sfx.good(); burst(); } setI(x => x + 1); setShown(false); setPeek(false); };
   return (
@@ -905,27 +905,27 @@ function reportFor(q: string, n: number): string {
   const v = (base: string, third: string) => (n === 1 ? third : base);
   let m;
   if ((m = q.match(/^Can you (.+)\?$/))) return `${who} can ${m[1]}.`;
-  if ((m = q.match(/^Are you (.+)\?$/))) return `${who} ${v('are', 'is')} ${n === 1 ? m[1] : m[1].replace(/^an? /, '') + (/^an? /.test(m[1]) ? 's' : '')}.`;
-  if ((m = q.match(/^Do you usually (.+)\?$/))) return `${who} usually ${n === 1 ? m[1].replace(/^(\w+)/, (x: string) => x === 'have' ? 'has' : x === 'go' ? 'goes' : x === 'do' ? 'does' : x + 's') : m[1]}.`;
-  if ((m = q.match(/^Did you (.+)\?$/))) return `${who} ${m[1].replace(/^enjoy/, 'enjoyed')}.`;
-  if ((m = q.match(/^Do you (want to|have|like|do) (.+)\?$/))) { const verb = m[1]; const third = verb === 'want to' ? 'wants to' : verb === 'have' ? 'has' : verb === 'do' ? 'does' : 'likes'; return `${who} ${v(verb, third)} ${m[2].replace(/\byour\b/g, 'their')}.`; }
+  if ((m = q.match(/^Are you (.+)\?$/))) return `${who} ${v('are', 'is')} ${n === 1 ? m[1]! : m[1]!.replace(/^an? /, '') + (/^an? /.test(m[1]!) ? 's' : '')}.`;
+  if ((m = q.match(/^Do you usually (.+)\?$/))) return `${who} usually ${n === 1 ? m[1]!.replace(/^(\w+)/, (x: string) => x === 'have' ? 'has' : x === 'go' ? 'goes' : x === 'do' ? 'does' : x + 's') : m[1]}.`;
+  if ((m = q.match(/^Did you (.+)\?$/))) return `${who} ${m[1]!.replace(/^enjoy/, 'enjoyed')}.`;
+  if ((m = q.match(/^Do you (want to|have|like|do) (.+)\?$/))) { const verb = m[1]!; const third = verb === 'want to' ? 'wants to' : verb === 'have' ? 'has' : verb === 'do' ? 'does' : 'likes'; return `${who} ${v(verb, third)} ${m[2]!.replace(/\byour\b/g, 'their')}.`; }
   return `${who}: yes!`;
 }
 export function Survey({ ctx }: { ctx: GameCtx }) {
   const qs = useMemo(() => { const out: string[] = []; for (const it of shuffle(ctx.pool)) { if (out.length >= 3) break; const q = questionFor(it); if (q && !/in your town/.test(q.q) && !out.includes(q.q)) out.push(q.q); } return out; }, [ctx]);
   const [yes, setYes] = useState<number[]>([0, 0, 0]); const [no, setNo] = useState<number[]>([0, 0, 0]); const [report, setReport] = useState(false);
   if (qs.length < 2) return <p className="u-msg">This unit needs more words you can ask about. Choose “All words”.</p>;
-  const bump = (arr: number[], set: (x: number[]) => void, k: number, d: number) => { const a = arr.slice(); a[k] = Math.max(0, Math.min(40, a[k] + d)); set(a); if (d > 0) sfx.tick(); };
+  const bump = (arr: number[], set: (x: number[]) => void, k: number, d: number) => { const a = arr.slice(); a[k] = Math.max(0, Math.min(40, (a[k] ?? 0) + d)); set(a); if (d > 0) sfx.tick(); };
   if (report) return (
     <div className="u-sent">
       <h2 className="u-center sg-title">📊 Our class survey</h2>
-      {qs.map((q, k) => { const total = yes[k] + no[k] || 1; return (
+      {qs.map((q, k) => { const total = (yes[k] ?? 0) + (no[k] ?? 0) || 1; return (
         <div key={k} className="sg-rep">
           <p className="u-muted">{q}</p>
-          <div className="sg-barrow"><span>Yes</span><i style={{ width: (yes[k] / total * 100) + '%' }} className="y" /><b>{yes[k]}</b></div>
-          <div className="sg-barrow"><span>No</span><i style={{ width: (no[k] / total * 100) + '%' }} className="n" /><b>{no[k]}</b></div>
-          <p className="sg-sentence sg-small">{reportFor(q, yes[k])}</p>
-          <button className="u-btn" onClick={() => say(reportFor(q, yes[k]))}>🔊 Read the report</button>
+          <div className="sg-barrow"><span>Yes</span><i style={{ width: ((yes[k] ?? 0) / total * 100) + '%' }} className="y" /><b>{yes[k]}</b></div>
+          <div className="sg-barrow"><span>No</span><i style={{ width: ((no[k] ?? 0) / total * 100) + '%' }} className="n" /><b>{no[k]}</b></div>
+          <p className="sg-sentence sg-small">{reportFor(q, yes[k] ?? 0)}</p>
+          <button className="u-btn" onClick={() => say(reportFor(q, yes[k] ?? 0))}>🔊 Read the report</button>
         </div>); })}
       <p className="u-center u-q">Now stand up and report to the class! 🎤</p>
       <div className="u-row"><button className="u-btn" onClick={() => setReport(false)}>Back to counting</button><button className="u-btn u-main u-big-btn" onClick={() => ctx.finish(1, 1, { title: 'Great reporting!' })}>Finish</button></div>
@@ -978,7 +978,7 @@ export function TwoTruths({ ctx }: { ctx: GameCtx }) {
         </div>
       ))}</div>
       <div className="u-row">
-        {phase === 'show' ? <><button className="u-btn" onClick={() => pick.forEach((c, k) => setTimeout(() => say(c), k * 2200))}>🔊 Read them</button><button className="u-btn u-main u-big-btn" onClick={() => { setPhase('reveal'); sfx.win(); burst(); say(pick[lie]); }}>Reveal the lie!</button></>
+        {phase === 'show' ? <><button className="u-btn" onClick={() => pick.forEach((c, k) => setTimeout(() => say(c), k * 2200))}>🔊 Read them</button><button className="u-btn u-main u-big-btn" onClick={() => { setPhase('reveal'); sfx.win(); burst(); say(pick[lie] ?? ''); }}>Reveal the lie!</button></>
           : <><button className="u-btn u-main u-big-btn" onClick={() => { setRounds(n => n + 1); setPick([]); setLie(-1); setCands(uniq(make()).slice(0, 6)); setPhase('build'); }}>Next player ➜</button><button className="u-btn" onClick={() => ctx.finish(1, 1, { title: (rounds + 1) + ' players played!' })}>Finish</button></>}
       </div>
     </div>
@@ -993,7 +993,7 @@ export function Sharknado({ ctx }: { ctx: GameCtx }) {
     const items: Item[] = []; const pics = new Set<string>(); for (const it of shuffle(ctx.pool)) { if (items.length >= 12) break; if (!pics.has(it.p)) { pics.add(it.p); items.push(it); } }
     while (items.length < 12) items.push(rand(ctx.pool));
     const fx = shuffle(['shark', 'shark', 'tornado', ...Array(9).fill('points')]) as SCard['fx'][];
-    return items.map((it, i) => ({ it, fx: fx[i], pts: (1 + Math.floor(Math.random() * 5)) * 10, open: false }));
+    return items.map((it, i) => ({ it, fx: fx[i]!, pts: (1 + Math.floor(Math.random() * 5)) * 10, open: false }));
   }, [ctx]);
   const [cards, setCards] = useState<SCard[]>(deck); const [scores, setScores] = useState([0, 0, 0, 0]); const [turn, setTurn] = useState(0); const [ask, setAsk] = useState<number | null>(null); const [fx, setFx] = useState<string>('');
   if (!teams) return (
@@ -1001,10 +1001,10 @@ export function Sharknado({ ctx }: { ctx: GameCtx }) {
       <div className="u-row">{[2, 3, 4].map(n => <button key={n} className="u-btn u-main u-big-btn" onClick={() => setTeams(n)}>{n} teams</button>)}</div></div>
   );
   const flip = (ok: boolean) => {
-    if (ask === null) return; const card = cards[ask]; const sc = scores.slice();
+    if (ask === null) return; const card = cards[ask]!; const sc = scores.slice();
     if (!ok) { sfx.bad(); setAsk(null); setTurn(t => (t + 1) % teams); return; }
     const nc = cards.map((x, i) => (i === ask ? { ...x, open: true } : x)); setCards(nc);
-    if (card.fx === 'points') { sc[turn] += card.pts; sfx.coin(); setFx(`+${card.pts}!`); }
+    if (card.fx === 'points') { sc[turn] = (sc[turn] ?? 0) + card.pts; sfx.coin(); setFx(`+${card.pts}!`); }
     else if (card.fx === 'shark') { sc[turn] = 0; sfx.boom(); setFx('🦈 CHOMP! ' + TEAM_NM[turn] + ' loses all points!'); }
     else { const vals = shuffle(sc.slice(0, teams)); vals.forEach((v, i) => { sc[i] = v; }); sfx.whoosh(); setFx('🌪️ TORNADO! Points are mixed up!'); }
     setScores(sc); setAsk(null);
@@ -1025,8 +1025,8 @@ export function Sharknado({ ctx }: { ctx: GameCtx }) {
       ))}</div>
       {ask !== null && (
         <div className="u-veil" onClick={e => { if (e.target === e.currentTarget) setAsk(null); }}>
-          <div className="u-dlg sg-say"><div className="u-big"><Pic p={cards[ask].it.p} /></div><p className="sg-sentence">{TEAM_NM[turn]} team, say: <b>{cards[ask].it.w}</b></p>
-            <div className="u-row"><button className="u-btn" onClick={() => say(cards[ask].it.w)}>🔊</button><button className="u-btn u-main u-big-btn" onClick={() => flip(true)}>✓ Said it, flip!</button><button className="u-btn" onClick={() => flip(false)}>✗ Not yet</button></div></div>
+          <div className="u-dlg sg-say"><div className="u-big"><Pic p={cards[ask]!.it.p} /></div><p className="sg-sentence">{TEAM_NM[turn]} team, say: <b>{cards[ask]!.it.w}</b></p>
+            <div className="u-row"><button className="u-btn" onClick={() => say(cards[ask]!.it.w)}>🔊</button><button className="u-btn u-main u-big-btn" onClick={() => flip(true)}>✓ Said it, flip!</button><button className="u-btn" onClick={() => flip(false)}>✗ Not yet</button></div></div>
         </div>
       )}
     </div>
@@ -1040,11 +1040,11 @@ export function Missing({ ctx }: { ctx: GameCtx }) {
   const set = useMemo(() => { const out: Item[] = []; const pics = new Set<string>(); for (const it of shuffle(ctx.pool)) { if (out.length >= Math.min(n, 8)) break; if (!pics.has(it.p)) { pics.add(it.p); out.push(it); } } return out; }, [r, n, ctx]); // eslint-disable-line react-hooks/exhaustive-deps
   const gone = useMemo(() => Math.floor(Math.random() * set.length), [set]);
   const rest = useMemo(() => shuffle(set.filter((_, i) => i !== gone)), [set, gone]);
-  const opts = useMemo(() => shuffle([set[gone], ...shuffle(ctx.pool.filter(x => x.p !== set[gone]?.p && !rest.some(y => y.p === x.p))).slice(0, 2), ...shuffle(rest).slice(0, 1)]).filter(Boolean), [set, gone, rest, ctx]);
+  const opts = useMemo(() => shuffle([set[gone], ...shuffle(ctx.pool.filter(x => x.p !== set[gone]?.p && !rest.some(y => y.p === x.p))).slice(0, 2), ...shuffle(rest).slice(0, 1)]).filter((x): x is Item => !!x), [set, gone, rest, ctx]);
   useEffect(() => { setPhase('look'); setMarks({}); setFirst(true); }, [r]);
   const hide = () => { setPhase('dark'); sfx.whoosh(); setTimeout(() => setPhase('guess'), 1600); };
   const pick = (k: number) => {
-    if (phase !== 'guess') return; const it = opts[k];
+    if (phase !== 'guess') return; const it = opts[k]!;
     if (it === set[gone]) { setMarks({ [k]: 'good' }); sfx.good(); say(it.w); ctx.record(it.w, first); if (first) setScore(s => s + 1); setPhase('done'); burst(); }
     else { setFirst(false); setMarks({ ...marks, [k]: 'bad' }); sfx.bad(); }
   };
@@ -1078,12 +1078,12 @@ export function ShellShuffle({ ctx }: { ctx: GameCtx }) {
     const swaps = speed === 'easy' ? 5 : speed === 'fast' ? 9 : 14; const ms = speed === 'easy' ? 650 : speed === 'fast' ? 380 : 220; let k = 0;
     const t = setInterval(() => {
       setPos(p => { const a = Math.floor(Math.random() * p.length); let b = Math.floor(Math.random() * p.length); if (a === b) b = (b + 1) % p.length; const q = p.slice(); const ia = q.indexOf(a), ib = q.indexOf(b); q[ia] = b; q[ib] = a; return q; });
-      sfx.tick(); k++; if (k >= swaps) { clearInterval(t); setTimeout(() => { setPhase('guess'); say('Where is the ' + cards[target].w + '?'); }, ms); }
+      sfx.tick(); k++; if (k >= swaps) { clearInterval(t); setTimeout(() => { setPhase('guess'); say('Where is the ' + cards[target]!.w + '?'); }, ms); }
     }, ms);
   };
   const tap = (i: number) => {
     if (phase !== 'guess') return; setReveal(i); setPhase('done');
-    const ok = i === target; ctx.record(cards[target].w, ok); if (ok) { setScore(s => s + 1); sfx.win(); burst(); } else sfx.bad(); say(cards[i].w);
+    const ok = i === target; ctx.record(cards[target]!.w, ok); if (ok) { setScore(s => s + 1); sfx.win(); burst(); } else sfx.bad(); say(cards[i]!.w);
   };
   const next = () => { if (r + 1 >= ROUNDS) ctx.finish(score, ROUNDS); else setR(r + 1); };
   const ms = speed === 'easy' ? 600 : speed === 'fast' ? 340 : 200;
@@ -1106,14 +1106,14 @@ export function ShellShuffle({ ctx }: { ctx: GameCtx }) {
 }
 
 /* ===== 21. Map Directions (Go straight, turn left/right; find the place) ===== */
-const DEFAULT_TOWN: Item[] = [['park', '🌳'], ['school', '🏫'], ['station', '🚉'], ['hospital', '🏥'], ['library', '📚'], ['zoo', '🦁'], ['post office', '🏤'], ['supermarket', '🛒'], ['bookstore', '📖'], ['restaurant', '🍴'], ['museum', '🏛️'], ['bank', '🏦']].map(([w, p]) => ({ w, p, j: '', group: 'Town' }));
-const DIRS = [[-1, 0], [0, 1], [1, 0], [0, -1]]; // up, right, down, left (row, col)
+const DEFAULT_TOWN: Item[] = ([['park', '🌳'], ['school', '🏫'], ['station', '🚉'], ['hospital', '🏥'], ['library', '📚'], ['zoo', '🦁'], ['post office', '🏤'], ['supermarket', '🛒'], ['bookstore', '📖'], ['restaurant', '🍴'], ['museum', '🏛️'], ['bank', '🏦']] as [string, string][]).map(([w, p]) => ({ w, p, j: '', group: 'Town' }));
+const DIRS: [number, number][] = [[-1, 0], [0, 1], [1, 0], [0, -1]]; // up, right, down, left (row, col)
 const NUMW = ['zero', 'one', 'two', 'three', 'four'];
 export function MapGame({ ctx }: { ctx: GameCtx }) {
   const G = 5;
   const places = useMemo(() => { const t = ctx.all.filter(i => /town|places/i.test(i.group) && isEmojiPic(i.p) && i.w !== 'house'); const out: Item[] = []; const pics = new Set<string>(); for (const it of shuffle(t.length >= 6 ? t : DEFAULT_TOWN)) { if (out.length >= 10) break; if (!pics.has(it.p)) { pics.add(it.p); out.push(it); } } return out; }, [ctx]);
   const [round, setRound] = useState(0); const [mode, setMode] = useState<'listen' | 'guide'>('listen');
-  const layout = useMemo(() => { const cells = shuffle(Array.from({ length: G * G }, (_, i) => i).filter(i => i !== (G - 1) * G + 2)); const m: Record<number, Item> = {}; places.forEach((p, k) => { m[cells[k]] = p; }); return m; }, [places, round]);
+  const layout = useMemo(() => { const cells = shuffle(Array.from({ length: G * G }, (_, i) => i).filter(i => i !== (G - 1) * G + 2)); const m: Record<number, Item> = {}; places.forEach((p, k) => { m[cells[k]!] = p; }); return m; }, [places, round]);
   const start = { r: G - 1, c: 2, d: 0 };
   const route = useMemo(() => {
     for (let tries = 0; tries < 60; tries++) {
@@ -1122,7 +1122,7 @@ export function MapGame({ ctx }: { ctx: GameCtx }) {
       let ok = true;
       for (let L = 0; L <= legs; L++) {
         if (L > 0) { const turn = Math.random() < 0.5 ? 'left' : 'right'; d = (d + (turn === 'right' ? 1 : 3)) % 4; steps.push(`Turn ${turn}.`); }
-        const n = 1 + Math.floor(Math.random() * 2); const nr = r + DIRS[d][0] * n, nc = c + DIRS[d][1] * n;
+        const n = 1 + Math.floor(Math.random() * 2); const nr = r + DIRS[d]![0] * n, nc = c + DIRS[d]![1] * n;
         if (nr < 0 || nc < 0 || nr >= G || nc >= G) { ok = false; break; }
         r = nr; c = nc; steps.push(`Go straight for ${NUMW[n]} block${n > 1 ? 's' : ''}.`);
       }
@@ -1134,17 +1134,17 @@ export function MapGame({ ctx }: { ctx: GameCtx }) {
   const [me, setMe] = useState(start); const [result, setResult] = useState<'' | 'good' | 'bad'>(''); const [score, setScore] = useState(0); const [guideTarget, setGuideTarget] = useState<number>(-1); const [moves, setMoves] = useState(0);
   useEffect(() => { setMe(start); setResult(''); setMoves(0); const keys = Object.keys(layout).map(Number); setGuideTarget(rand(keys)); }, [layout]); // eslint-disable-line react-hooks/exhaustive-deps
   const speak = () => route && route.steps.forEach((s2, k) => setTimeout(() => say(s2, 0.85), k * 2300));
-  useEffect(() => { if (mode === 'listen' && route) { const t = setTimeout(speak, 500); return () => clearTimeout(t); } }, [route, mode]); // eslint-disable-line react-hooks/exhaustive-deps
+  useEffect(() => { if (mode === 'listen' && route) { const t = setTimeout(speak, 500); return () => clearTimeout(t); } return undefined; }, [route, mode]); // eslint-disable-line react-hooks/exhaustive-deps
   const ROUNDS = 5;
   const next = (ok: boolean) => { const ns = score + (ok ? 1 : 0); setScore(ns); setTimeout(() => { if (round + 1 >= ROUNDS) ctx.finish(ns, ROUNDS, { title: 'Great directions!' }); else setRound(round + 1); }, 1400); };
   const tapCell = (i: number) => {
     if (mode !== 'listen' || !route || result) return;
-    const ok = i === route.target; setResult(ok ? 'good' : 'bad'); ctx.record(layout[route.target].w, ok); if (ok) { sfx.win(); burst(); say('Yes! It’s the ' + layout[i].w + '.'); } else { sfx.bad(); say('No. It’s the ' + layout[route.target].w + '.'); } next(ok);
+    const ok = i === route.target; setResult(ok ? 'good' : 'bad'); ctx.record(layout[route.target]!.w, ok); if (ok) { sfx.win(); burst(); say('Yes! It’s the ' + layout[i]!.w + '.'); } else { sfx.bad(); say('No. It’s the ' + layout[route.target]!.w + '.'); } next(ok);
   };
   const move = (a: 'go' | 'left' | 'right') => {
     if (result) return; setMoves(m => m + 1);
-    if (a === 'go') { const nr = me.r + DIRS[me.d][0], nc = me.c + DIRS[me.d][1]; if (nr < 0 || nc < 0 || nr >= G || nc >= G) { sfx.bad(); return; } setMe({ ...me, r: nr, c: nc }); say('Go straight.'); sfx.tick();
-      if (nr * G + nc === guideTarget) { setResult('good'); sfx.win(); burst(); say('You can see the ' + layout[guideTarget].w + '!'); next(true); } }
+    if (a === 'go') { const nr = me.r + DIRS[me.d]![0], nc = me.c + DIRS[me.d]![1]; if (nr < 0 || nc < 0 || nr >= G || nc >= G) { sfx.bad(); return; } setMe({ ...me, r: nr, c: nc }); say('Go straight.'); sfx.tick();
+      if (nr * G + nc === guideTarget) { setResult('good'); sfx.win(); burst(); say('You can see the ' + layout[guideTarget]!.w + '!'); next(true); } }
     else { setMe({ ...me, d: (me.d + (a === 'right' ? 1 : 3)) % 4 }); say(a === 'right' ? 'Turn right.' : 'Turn left.'); sfx.flip(); }
   };
   if (!route) return <p className="u-msg">Could not make a map. Try again.</p>;
