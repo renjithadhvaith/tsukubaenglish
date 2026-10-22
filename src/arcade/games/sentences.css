@@ -161,3 +161,36 @@
 .sg-mcell .u-pic{ font-size:clamp(1.4rem,6vw,2.4rem); } .sg-mcell small{ font-size:.62rem; font-weight:800; line-height:1; text-align:center; }
 .sg-mcell.goal{ box-shadow:0 0 0 4px #FF5C6C; } .sg-mcell.hit{ background:#C9F7DA!important; box-shadow:0 0 0 4px #36C27A; }
 .sg-me{ font-size:clamp(1.4rem,6vw,2.2rem); position:relative; } .sg-me i{ position:absolute; right:-.9rem; top:-.5rem; font-size:.9rem; font-style:normal; }
+/* ---------- JHS (New Horizon 1–3 = g7, g8, g9) ---------- */
+:root{ --u-g7:#FF8A65; --u-g8:#2EC4B6; --u-g9:#F78FB3; }
+/* In JHS units the "picture" is the Japanese meaning: show it as readable text */
+html.ua-jhs .u-pic:not(.u-txt){ font-family:var(--u-body)!important; font-weight:800; white-space:normal; line-height:1.15; font-size:clamp(.95rem,3.3vw,1.45rem)!important; text-align:center; overflow-wrap:anywhere; }
+html.ua-jhs .u-big .u-pic:not(.u-txt), html.ua-jhs .u-fc .u-pic:not(.u-txt), html.ua-jhs .u-mys-pic .u-pic:not(.u-txt),
+html.ua-jhs .sg-hcard .u-pic:not(.u-txt), html.ua-jhs .sg-hintpic .u-pic:not(.u-txt), html.ua-jhs .u-caller .u-pic:not(.u-txt){ font-size:clamp(1.8rem,6.5vw,3.4rem)!important; }
+html.ua-jhs .u-opt .u-pic:not(.u-txt){ font-size:clamp(1.15rem,4.2vw,1.9rem)!important; }
+html.ua-jhs .u-pv .u-pic:not(.u-txt){ font-size:.85rem!important; }
+html.ua-jhs .u-bal .u-pic:not(.u-txt), html.ua-jhs .u-mole-card .u-pic:not(.u-txt){ font-size:clamp(.8rem,2.6vw,1.05rem)!important; }
+html.ua-jhs .u-bal{ width:clamp(5.6rem,17vw,7.4rem); }
+html.ua-jhs .sg-codepic .u-pic:not(.u-txt){ font-size:1em!important; color:#C2272D; animation:none; }
+
+/* ---------- Phone layout fixes (header + buttons) ---------- */
+.u-crumb, .u-cur, .u-sep{ white-space:nowrap; }
+.u-crumbs{ min-width:0; }
+.u-btn, .u-chip, .u-k{ display:inline-flex; align-items:center; justify-content:center; gap:.35rem; line-height:1.2; text-align:center; }
+.u-start .u-big-btn{ min-height:3.2rem; }
+@media (max-width: 760px){
+  .u-top{ display:grid; grid-template-columns:auto 1fr; grid-template-areas:"brand tools" "crumbs crumbs"; align-items:center; gap:.5rem .6rem; }
+  .u-brand{ grid-area:brand; font-size:1.2rem; }
+  .u-tools{ grid-area:tools; justify-self:end; margin-left:0; gap:.4rem; }
+  .u-icon{ width:2.5rem; height:2.5rem; font-size:1.1rem; }
+  .u-crumbs{ grid-area:crumbs; flex-wrap:nowrap; overflow-x:auto; -webkit-overflow-scrolling:touch; scrollbar-width:none; padding-bottom:.15rem; }
+  .u-crumbs::-webkit-scrollbar{ display:none; }
+  .u-crumb, .u-cur{ padding:.25rem .35rem; font-size:.95rem; }
+  .u-gamebar{ gap:.5rem; }
+  .u-gtitle{ font-size:1.6rem; }
+  .u-foot{ gap:.5rem; }
+}
+@media (max-width: 380px){
+  .u-brand{ font-size:1.05rem; padding:.3rem .7rem; }
+  .u-icon{ width:2.3rem; height:2.3rem; }
+}

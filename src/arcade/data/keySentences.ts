@@ -453,6 +453,270 @@ export const KEY_SENTENCES: Record<string, string[]> = {
   "What’s your dream?",
   "I’m going to ___.",
   "Are you going to ___?"
+ ],
+ "g7/u0": [
+  "Good morning.",
+  "Nice to meet you.",
+  "I am ___.",
+  "I like ___.",
+  "Do you like ___?",
+  "Yes, I do.",
+  "No, I don’t."
+ ],
+ "g7/u1": [
+  "I am ___.",
+  "I like ___.",
+  "Do you like ___?",
+  "Yes, I do.",
+  "No, I do not.",
+  "I do not ___.",
+  "Are you ___?",
+  "Yes, I am.",
+  "No, I am not.",
+  "I am not ___."
+ ],
+ "g7/u2": [
+  "This is ___.",
+  "She is ___.",
+  "She is not ___.",
+  "Is he/she ___?",
+  "Yes, he/she is.",
+  "No, he/she is not.",
+  "I can ___.",
+  "I cannot ___.",
+  "Can you ___?",
+  "Yes, I can.",
+  "No, I cannot.",
+  "That is ___.",
+  "Is this ___?",
+  "Yes, it is.",
+  "No, it is not."
+ ],
+ "g7/u3": [
+  "What is ___?",
+  "It is ___.",
+  "Who is your favorite ___?",
+  "My favorite ___ is ___.",
+  "How do you come to school?",
+  "I ___ to school.",
+  "When do you ___?",
+  "I ___ on ___.",
+  "Where is ___?",
+  "Where do you ___?",
+  "We ___ in ___."
+ ],
+ "g7/u4": [
+  "How many ___ do you have?",
+  "I have ___ ___.",
+  "What time is it?",
+  "It is ___ o’clock.",
+  "What sports do you play?",
+  "I play ___ and ___.",
+  "Come to ___.",
+  "Be ___.",
+  "Don’t ___."
+ ],
+ "g7/u5": [
+  "I live in ___.",
+  "___ lives in ___.",
+  "Does ___ live near ___?",
+  "Yes, he/she does.",
+  "No, he/she does not.",
+  "___ speaks ___.",
+  "___ does not speak ___."
+ ],
+ "g7/u6": [
+  "Do you know him/her?",
+  "Whose ___ is this?",
+  "It is mine/yours/his/hers.",
+  "Which do you ___, A or B?"
+ ],
+ "g7/u7": [
+  "I ___ every day.",
+  "I am ___ ing now.",
+  "Are you ___ ing ___?",
+  "Yes, I am.",
+  "No, I am not.",
+  "What are ___ doing?",
+  "They are ___ ing.",
+  "How ___!",
+  "What a ___!"
+ ],
+ "g7/u8": [
+  "She wants to ___.",
+  "She tries to ___.",
+  "What do you want to ___?",
+  "I want to ___.",
+  "The children are ___.",
+  "The children look ___."
+ ],
+ "g7/u9": [
+  "I stay in ___ every ___.",
+  "I stayed in ___ last ___.",
+  "I go to ___ every ___.",
+  "I went to ___ during ___.",
+  "I ate ___.",
+  "Did you eat ___?",
+  "Yes, I did.",
+  "No, I did not.",
+  "I bought ___.",
+  "I did not buy ___."
+ ],
+ "g7/u10": [
+  "Were you ___?",
+  "Yes, I was.",
+  "No, I was not.",
+  "I am ___ ing now.",
+  "I was ___ ing then.",
+  "There is/are ___ near ___.",
+  "Is there.",
+  "Are there ___?",
+  "Yes, there is/are.",
+  "No, there is/are not."
+ ],
+ "g8/u0": [
+  "I went to ___.",
+  "I ___ ed."
+ ],
+ "g8/u1": [
+  "I am going to ___.",
+  "I will ___.",
+  "I am going to visit Singapore tomorrow.",
+  "Are you going to visit Singapore tomorrow?",
+  "Yes, I am.",
+  "I am not.",
+  "I will make a reservation.",
+  "I’m going to visit ___.",
+  "I am not..",
+  "I will show you some pictures.",
+  "People call this area Little India."
+ ],
+ "g8/u2": [
+  "When I go to ___, I ___.",
+  "When I go to a ramen restaurant, I order tonkotsu ramen.",
+  "If you have time, you can come.",
+  "I think that ___ because ___.",
+  "I like Sapporo ramen because the soup is thick.",
+  "I think(that)food travels around the world."
+ ],
+ "g8/u3": [
+  "I use computer to study English.",
+  "I am happy to hear that..",
+  "It explains the cause of the feeling.).",
+  "She has a lot of work to do.",
+  "It is important to look at the children’s faces."
+ ],
+ "g8/u4": [
+  "You have to speak English.",
+  "You do not have to speak perfect English.",
+  "You must save water.",
+  "We must not take long showers.",
+  "You must ___.",
+  "You don’t have to ___.",
+  "They enjoy reading books.",
+  "Talking with him was fun.",
+  "___ is fun.",
+  "I enjoy ___ ing."
+ ],
+ "g8/u5": [
+  "I know how to ___.",
+  "Tell me where to ___.",
+  "I know how to use these products.",
+  "I can show you how to use these products.",
+  "I am sure that these ideas help many people."
+ ],
+ "g8/u6": [
+  "___ is more ___ than ___.",
+  "___ is the most ___.",
+  "___ is the best ___.",
+  "A volleyball is smaller than a basketball.",
+  "A volleyball is the smallest of the three.",
+  "This sport is more interesting than that one.",
+  "This sport is the most interesting sport of all.",
+  "Many of our classmates like other sports better than basketball.",
+  "Seven of them like tennis the best.",
+  "Soccer is as popular as tennis."
+ ],
+ "g8/u7": [
+  "This place is selected as a World Heritage site.",
+  "It is called the Cape Floral Region.",
+  "Is it called the Cape Floral Region?",
+  "Yes it is.",
+  "No, it is not.",
+  "The Taj Mahal is loved by many people.",
+  "Fuji will be enjoyed by people forever.",
+  "___ will be enjoyed by ___."
+ ],
+ "g9/u1": [
+  "I have ___.",
+  "I have never ___.",
+  "I have watched Japanese anime twice.",
+  "Eddy has never watched Japanese anime.",
+  "Have you ever ___?",
+  "Have you ever been to an anime event?",
+  "Yes, I have.",
+  "No., I have not.",
+  "What makes you happy?",
+  "___ makes me ___.",
+  "Anime songs make me happy.",
+  "What did the story show you?",
+  "What did you learn from the story?"
+ ],
+ "g9/u2": [
+  "I have just finished my homework.",
+  "Have you finished your homework yet?",
+  "Yes, I have.",
+  "I have already finished it.",
+  "I have lived here for ___.",
+  "Since ___.",
+  "I have lived in Japan for five years.",
+  "How long have you lived in Japan?",
+  "For five years.",
+  "I have been ___ ing since ___.",
+  "I have been reading a book since 4 p. m."
+ ],
+ "g9/u3": [
+  "It is important for us to understand this problem.",
+  "It is important for us to ___.",
+  "I want everyone to know about this problem.",
+  "People helped sea otters live safely.",
+  "Let us tell you about sea otters."
+ ],
+ "g9/u4": [
+  "I know where the local shelter is.",
+  "Do you know where the local shelter is?",
+  "I was wondering if you knew where the local shelter is.",
+  "Tell me what you have done.",
+  "Who is this woman in the picture?",
+  "The woman smiling in a kimono is Taylor.",
+  "Do you know any good movies?",
+  "Can you recommend a movie?",
+  "There is a movie called Live Your Dream."
+ ],
+ "g9/u5": [
+  "Where did you find this picture?",
+  "What is this?",
+  "This is a picture I found on the internet.",
+  "Who is Gandhi?",
+  "Who is a person that has influenced many people?",
+  "Gandhi is a man who has influenced a lot of people.",
+  "What kind of movie is this?",
+  "What is this movie like?",
+  "This is a movie that(which)makes people happy.",
+  "This is a picture that(which) I found on the internet.",
+  "___ who/that/which ___."
+ ],
+ "g9/u6": [
+  "What do you wish you could do?",
+  "What is your wish?",
+  "I wish I could go to school.",
+  "I wish I had pens and notebooks.",
+  "What would you do if you were me?",
+  "What should I do?",
+  "If I were you, I would ask my friends for help.",
+  "What would you do if you had a school backpack?",
+  "If I had a school backpack, I would donate it.",
+  "Many things that we see every day come from overseas."
  ]
 };
 
@@ -879,6 +1143,194 @@ export const KEY_PAIRS: Record<string, [string, string][]> = {
   [
    "Are you going to ___?",
    "I’m going to ___."
+  ]
+ ],
+ "g7/u0": [
+  [
+   "Do you like ___?",
+   "Yes, I do."
+  ]
+ ],
+ "g7/u1": [
+  [
+   "Do you like ___?",
+   "Yes, I do."
+  ],
+  [
+   "Are you ___?",
+   "Yes, I am."
+  ]
+ ],
+ "g7/u2": [
+  [
+   "Is he/she ___?",
+   "Yes, he/she is."
+  ],
+  [
+   "Can you ___?",
+   "Yes, I can."
+  ],
+  [
+   "Is this ___?",
+   "Yes, it is."
+  ]
+ ],
+ "g7/u3": [
+  [
+   "What is ___?",
+   "It is ___."
+  ],
+  [
+   "Who is your favorite ___?",
+   "My favorite ___ is ___."
+  ],
+  [
+   "How do you come to school?",
+   "I ___ to school."
+  ],
+  [
+   "When do you ___?",
+   "I ___ on ___."
+  ],
+  [
+   "Where is ___?",
+   "It is ___."
+  ],
+  [
+   "Where do you ___?",
+   "We ___ in ___."
+  ]
+ ],
+ "g7/u4": [
+  [
+   "How many ___ do you have?",
+   "I have ___ ___."
+  ],
+  [
+   "What time is it?",
+   "It is ___ o’clock."
+  ],
+  [
+   "What sports do you play?",
+   "I play ___ and ___."
+  ]
+ ],
+ "g7/u5": [
+  [
+   "Does ___ live near ___?",
+   "Yes, he/she does."
+  ]
+ ],
+ "g7/u6": [
+  [
+   "Whose ___ is this?",
+   "It is mine/yours/his/hers."
+  ]
+ ],
+ "g7/u7": [
+  [
+   "Are you ___ ing ___?",
+   "Yes, I am."
+  ],
+  [
+   "What are ___ doing?",
+   "They are ___ ing."
+  ]
+ ],
+ "g7/u8": [
+  [
+   "What do you want to ___?",
+   "I want to ___."
+  ]
+ ],
+ "g7/u9": [
+  [
+   "Did you eat ___?",
+   "Yes, I did."
+  ]
+ ],
+ "g7/u10": [
+  [
+   "Were you ___?",
+   "Yes, I was."
+  ],
+  [
+   "Are there ___?",
+   "Yes, there is/are."
+  ]
+ ],
+ "g8/u1": [
+  [
+   "Are you going to visit Singapore tomorrow?",
+   "Yes, I am."
+  ]
+ ],
+ "g8/u7": [
+  [
+   "Is it called the Cape Floral Region?",
+   "Yes it is."
+  ]
+ ],
+ "g9/u1": [
+  [
+   "Have you ever been to an anime event?",
+   "Yes, I have."
+  ],
+  [
+   "What makes you happy?",
+   "___ makes me ___."
+  ]
+ ],
+ "g9/u2": [
+  [
+   "Have you finished your homework yet?",
+   "Yes, I have."
+  ],
+  [
+   "How long have you lived in Japan?",
+   "For five years."
+  ]
+ ],
+ "g9/u4": [
+  [
+   "Do you know where the local shelter is?",
+   "I was wondering if you knew where the local shelter is."
+  ],
+  [
+   "Who is this woman in the picture?",
+   "The woman smiling in a kimono is Taylor."
+  ],
+  [
+   "Can you recommend a movie?",
+   "There is a movie called Live Your Dream."
+  ]
+ ],
+ "g9/u5": [
+  [
+   "What is this?",
+   "This is a picture I found on the internet."
+  ],
+  [
+   "Who is a person that has influenced many people?",
+   "Gandhi is a man who has influenced a lot of people."
+  ],
+  [
+   "What is this movie like?",
+   "This is a movie that(which)makes people happy."
+  ]
+ ],
+ "g9/u6": [
+  [
+   "What is your wish?",
+   "I wish I could go to school."
+  ],
+  [
+   "What should I do?",
+   "If I were you, I would ask my friends for help."
+  ],
+  [
+   "What would you do if you had a school backpack?",
+   "If I had a school backpack, I would donate it."
   ]
  ]
 };
