@@ -27,3 +27,10 @@
 .st-wchip{ border:2px solid var(--u-line); border-radius:999px; padding:.15rem .7rem; background:#FFE0E4; color:#16203F; font-weight:800; }
 .st-wchip em{ font-style:normal; font-weight:600; font-size:.8rem; color:#56628A; }
 .st-wchip.ok{ background:#C9F7DA; }
+
+.st-master{ border-color:var(--u-line); background:#FFF8E6; color:#16203F; }
+.st-master input{ width:9rem; }
+.st-mgrid{ display:grid; gap:.4rem; margin-top:.6rem; }
+.st-mrow{ display:grid; grid-template-columns:7.5rem 1fr auto; gap:.5rem; align-items:center; border-top:2px dashed #E8DCC0; padding-top:.4rem; }
+.st-mbtns{ display:flex; gap:.3rem; }
+.st-mbtns .u-btn{ min-height:2.4rem; padding:.2rem .6rem; }

@@ -89,7 +89,7 @@ const blankify = (s: string) => clean(s).split(/(___)/).map((part, i) => part ==
 /* ---------- need checks (used on the unit page) ---------- */
 export function sentenceNeed(id: string, pool: Item[], sents: string[], all?: Item[]): string | null {
   const fake = { gid: routeParts()[0] || '', sents, pool } as unknown as GameCtx;
-  if (isJHS(fake.gid) && ['guesswho', 'survey', 'charades', 'truths', 'map'].includes(id)) return 'This game is for elementary units (Grades 3–6). For JHS try Gomoku Talk, Scramble Sprint or Sentence Auction!';
+  if (isJHS(fake.gid) && ['guesswho', 'charades', 'map'].includes(id)) return 'This game is for elementary units (Grades 3–6). For JHS try Gomoku Talk, Scramble Sprint or Sentence Auction!';
   if (id === 'scramble') return completeSentences(fake).filter(s => s.split(/\s+/).length >= 3).length >= 2 ? null : 'This unit needs more sentences.';
   if (id === 'gap') return completeSentences(fake).length >= 2 ? null : 'This unit needs more sentences.';
   if (id === 'emoji') return emojiRounds(fake).length >= 2 ? null : 'Not enough sentences with picture words here.';
@@ -102,10 +102,16 @@ export function sentenceNeed(id: string, pool: Item[], sents: string[], all?: It
   if (id === 'auction') return completeSentences(fake).filter(s => s.split(/\s+/).length >= 3).length >= 4 ? null : 'This unit needs more sentences.';
   if (id === 'guesswho') return guessSetup(pool) ? null : 'Guess Who needs words you can ask about. Choose “All words”.';
   if (id === 'corners' || id === 'charades') return new Set(pool.map(p => p.p)).size >= 4 ? null : 'This game needs at least 4 different pictures.';
+  if (id === 'survey' && isJHS(fake.gid)) return jhsQuestions(fake).length >= 2 ? null : 'This unit needs more questions in its key sentences.';
+  if (id === 'truths' && isJHS(fake.gid)) return jhsStatements(fake).length >= 3 ? null : 'This unit needs more “I …” key sentences.';
   if (id === 'survey') { let n = 0; const seen = new Set<string>(); for (const it of pool) { const q = questionFor(it); if (q && !/in your town/.test(q.q) && !seen.has(q.q)) { seen.add(q.q); n++; } if (n >= 2) return null; } return 'This unit needs more words you can ask about. Choose “All words”.'; }
   if (id === 'truths') return pool.map(it => statementFor(it, routeParts()[0] || '')).filter(x => /^I(’m| )/.test(x)).length >= 3 ? null : 'This unit needs more “I …” sentences. Choose “All words”.';
   if (id === 'shark' || id === 'missing' || id === 'shuffle') return new Set(pool.map(p => p.p)).size >= 5 ? null : 'This game needs at least 5 different pictures.';
   if (id === 'map') return (all || pool).filter(i => /town|places/i.test(i.group)).length >= 6 ? null : 'Map Directions is for town units (Grade 4 Unit 8, Grade 5 Unit 5, Grade 6 Units 3–4).';
+  if (id === 'pintail') return null;
+  if (id === 'battleship') return battleAxes(fake) ? null : 'Sentence Battleship needs fill-in sentences (with ___) in this unit.';
+  if (id === 'sushi') return completeSentences(fake).filter(x => x.split(/\s+/).length >= 3 && x.split(/\s+/).length <= 10).length >= 1 ? null : 'This unit needs more sentences.';
+  if (id === 'fortune') return fortunesFor(fake).length >= 3 ? null : 'Fortune Teller needs future sentences (will / going to) or jobs. Try JHS 2 Unit 1 or Grade 6 Unit 8!';
   if (id === 'ladder') return qaPairs(fake).filter(([q]) => !/\(name\)/.test(q)).length >= 1 ? null : 'This unit needs more questions and answers.';
   return null;
 }
@@ -910,6 +916,15 @@ export function Charades({ ctx }: { ctx: GameCtx }) {
   );
 }
 
+/* JHS: questions and “I …” sentences come straight from the unit’s key sentences */
+function jhsQuestions(ctx: GameCtx): string[] {
+  const done = completeSentences(ctx).filter(x => x.endsWith('?') && x.split(/\s+/).length >= 3);
+  return uniq(done).filter(x => !/\b(he|she)\/(she|he)\b/i.test(x));
+}
+function jhsStatements(ctx: GameCtx): string[] {
+  const done = completeSentences(ctx).filter(x => /^I(’m| )/.test(x) && !x.endsWith('?'));
+  return uniq(done).filter(x => x.length < 70);
+}
 /* ===== 16. Survey Reporter (ask classmates, count, then report with numbers) ===== */
 const NUM_W = ['zero', 'one', 'two', 'three', 'four', 'five', 'six', 'seven', 'eight', 'nine', 'ten', 'eleven', 'twelve', 'thirteen', 'fourteen', 'fifteen', 'sixteen', 'seventeen', 'eighteen', 'nineteen', 'twenty', 'twenty-one', 'twenty-two', 'twenty-three', 'twenty-four', 'twenty-five', 'twenty-six', 'twenty-seven', 'twenty-eight', 'twenty-nine', 'thirty', 'thirty-one', 'thirty-two', 'thirty-three', 'thirty-four', 'thirty-five', 'thirty-six', 'thirty-seven', 'thirty-eight', 'thirty-nine', 'forty'];
 function reportFor(q: string, n: number): string {
@@ -921,10 +936,10 @@ function reportFor(q: string, n: number): string {
   if ((m = q.match(/^Do you usually (.+)\?$/))) return `${who} usually ${n === 1 ? m[1].replace(/^(\w+)/, (x: string) => x === 'have' ? 'has' : x === 'go' ? 'goes' : x === 'do' ? 'does' : x + 's') : m[1]}.`;
   if ((m = q.match(/^Did you (.+)\?$/))) return `${who} ${m[1].replace(/^enjoy/, 'enjoyed')}.`;
   if ((m = q.match(/^Do you (want to|have|like|do) (.+)\?$/))) { const verb = m[1]; const third = verb === 'want to' ? 'wants to' : verb === 'have' ? 'has' : verb === 'do' ? 'does' : 'likes'; return `${who} ${v(verb, third)} ${m[2].replace(/\byour\b/g, 'their')}.`; }
-  return `${who}: yes!`;
+  return `${who} said “Yes” to: ${q}`;
 }
 export function Survey({ ctx }: { ctx: GameCtx }) {
-  const qs = useMemo(() => { const out: string[] = []; for (const it of shuffle(ctx.pool)) { if (out.length >= 3) break; const q = questionFor(it); if (q && !/in your town/.test(q.q) && !out.includes(q.q)) out.push(q.q); } return out; }, [ctx]);
+  const qs = useMemo(() => { if (isJHS(ctx.gid)) return shuffle(jhsQuestions(ctx)).slice(0, 3); const out: string[] = []; for (const it of shuffle(ctx.pool)) { if (out.length >= 3) break; const q = questionFor(it); if (q && !/in your town/.test(q.q) && !out.includes(q.q)) out.push(q.q); } return out; }, [ctx]);
   const [yes, setYes] = useState<number[]>([0, 0, 0]); const [no, setNo] = useState<number[]>([0, 0, 0]); const [report, setReport] = useState(false);
   if (qs.length < 2) return <p className="u-msg">This unit needs more words you can ask about. Choose “All words”.</p>;
   const bump = (arr: number[], set: (x: number[]) => void, k: number, d: number) => { const a = arr.slice(); a[k] = Math.max(0, Math.min(40, a[k] + d)); set(a); if (d > 0) sfx.tick(); };
@@ -963,7 +978,7 @@ export function Survey({ ctx }: { ctx: GameCtx }) {
 
 /* ===== 17. Two Truths and a Lie (personal sentences; class finds the lie) ===== */
 export function TwoTruths({ ctx }: { ctx: GameCtx }) {
-  const make = () => shuffle(ctx.pool).map(it => statementFor(it, ctx.gid)).filter(x => /^I(’m| )/.test(x) && x.length < 60);
+  const make = () => isJHS(ctx.gid) ? shuffle(jhsStatements(ctx)) : shuffle(ctx.pool).map(it => statementFor(it, ctx.gid)).filter(x => /^I(’m| )/.test(x) && x.length < 60);
   const [cands, setCands] = useState<string[]>(() => uniq(make()).slice(0, 6));
   const [pick, setPick] = useState<string[]>([]); const [lie, setLie] = useState(-1); const [phase, setPhase] = useState<'build' | 'show' | 'reveal'>('build'); const [votes, setVotes] = useState([0, 0, 0]); const [rounds, setRounds] = useState(0);
   const toggle = (c: string) => { setPick(p => (p.includes(c) ? p.filter(x => x !== c) : p.length < 3 ? [...p, c] : p)); sfx.flip(); };
@@ -1183,9 +1198,223 @@ export function MapGame({ ctx }: { ctx: GameCtx }) {
   );
 }
 
+/* ===== 22. Pin the Tail on the Black Cat (directions; the mover can’t see the screen) ===== */
+export function PinTail({ ctx }: { ctx: GameCtx }) {
+  const G = 7; const START = { r: G - 1, c: 3 };
+  const [teams, setTeams] = useState(0); const [turn, setTurn] = useState(0); const [scores, setScores] = useState([0, 0, 0, 0]); const [round, setRound] = useState(0);
+  const [phase, setPhase] = useState<'ready' | 'spin' | 'move' | 'pinned'>('ready'); const [me, setMe] = useState({ r: START.r, c: START.c, d: 0 }); const [bumps, setBumps] = useState(0); const [last, setLast] = useState('');
+  const [peek, setPeek] = useState(false);
+  const target = useMemo(() => { const opts: { r: number; c: number }[] = []; for (let r = 0; r < 3; r++) for (let c = 0; c < G; c++) opts.push({ r, c }); return rand(opts); }, [round]); // eslint-disable-line react-hooks/exhaustive-deps
+  const pumpkins = useMemo(() => { const out = new Set<number>(); while (out.size < 5) { const r = 1 + Math.floor(Math.random() * (G - 2)), c = Math.floor(Math.random() * G); const i = r * G + c; if (i !== target.r * G + target.c && i !== START.r * G + START.c) out.add(i); } return out; }, [round, target]); // eslint-disable-line react-hooks/exhaustive-deps
+  const ROUNDS_PER_TEAM = 2; const total = teams * ROUNDS_PER_TEAM;
+  const spin = () => { setPhase('spin'); sfx.roll(1.4); setTimeout(() => { const d = Math.floor(Math.random() * 4); setMe({ r: START.r, c: START.c, d }); setPhase('move'); say('Ready! Go!'); }, 1500); };
+  const cmd = (a: 'go' | 'left' | 'right' | 'pin') => {
+    if (phase !== 'move') return;
+    if (a === 'pin') { setPhase('pinned'); return pinIt(); }
+    if (a === 'go') {
+      const nr = me.r + DIRS[me.d]![0], nc = me.c + DIRS[me.d]![1];
+      if (nr < 0 || nc < 0 || nr >= G || nc >= G) { sfx.bad(); setLast('Bump! That’s the wall.'); say('Oops!'); return; }
+      if (pumpkins.has(nr * G + nc)) { sfx.boing(); setBumps(b => b + 1); setLast('🎃 Bump! You hit a pumpkin. Try another way!'); say('Oops! A pumpkin!'); return; }
+      setMe({ ...me, r: nr, c: nc }); sfx.tick(); setLast('Go straight.'); say('Go straight.', 1);
+    } else { setMe({ ...me, d: (me.d + (a === 'right' ? 1 : 3)) % 4 }); sfx.flip(); setLast(a === 'right' ? 'Turn right.' : 'Turn left.'); say(a === 'right' ? 'Turn right.' : 'Turn left.', 1); }
+  };
+  const pinIt = () => {
+    const dist = Math.abs(me.r - target.r) + Math.abs(me.c - target.c);
+    const pts = Math.max(0, (dist === 0 ? 3 : dist === 1 ? 2 : dist === 2 ? 1 : 0) - (bumps >= 3 ? 1 : 0));
+    const sc = scores.slice(); sc[turn] = (sc[turn] ?? 0) + pts; setScores(sc);
+    if (pts >= 2) { sfx.win(); burst(); } else sfx.good();
+    say(dist === 0 ? 'Perfect! Right on the tail spot!' : dist === 1 ? 'So close!' : 'Nice try!');
+    setLast(dist === 0 ? `🎯 Perfect! +${pts}` : `${dist} step${dist > 1 ? 's' : ''} away: +${pts}`);
+  };
+  const next = () => {
+    const n = round + 1;
+    if (n >= total) { const best = Math.max(...scores.slice(0, teams)); const w = TEAM_NM.slice(0, teams).filter((_, k) => scores[k] === best); ctx.finish(1, 1, { title: (w.length > 1 ? 'Tie: ' + w.join(' & ') : w[0] + ' team wins') + ' with ' + best + ' points!' }); return; }
+    setRound(n); setTurn(t => (t + 1) % teams); setPhase('ready'); setMe({ r: START.r, c: START.c, d: 0 }); setBumps(0); setLast(''); setPeek(false);
+  };
+  useKeys(e => { const k = e.key; if (k === 'ArrowUp') cmd('go'); else if (k === 'ArrowLeft') cmd('left'); else if (k === 'ArrowRight') cmd('right'); else if (k === 'Enter') cmd('pin'); }, [phase, me, bumps]);
+  if (!teams) return (
+    <div className="u-start"><div className="u-big">🐈‍⬛</div>
+      <p>The black cat lost its tail! One student is the <b>mover</b>: they turn their back to the screen (or close their eyes). Teammates shout directions in English. The mover repeats each one loudly, and a helper taps the button.</p>
+      <p className="u-muted">Go straight · Turn left · Turn right · Stop! · Pin it!</p>
+      <div className="u-row">{[2, 3, 4].map(n => <button key={n} className="u-btn u-main u-big-btn" onClick={() => setTeams(n)}>{n} teams</button>)}</div></div>
+  );
+  const arrow = ['⬆️', '➡️', '⬇️', '⬅️'][me.d];
+  const blind = phase === 'move' && !peek;
+  return (
+    <div>
+      <div className="sg-bids">{Array.from({ length: teams }, (_, t) => <div key={t} className={'sg-bid' + (t === turn ? ' sg-on' : '')} style={{ borderColor: TEAM_COL[t] }}><b style={{ color: TEAM_COL[t] }}>{TEAM_NM[t]}</b><span className="sg-bidv">{scores[t]}</span></div>)}</div>
+      <p className="u-center u-q">{phase === 'ready' ? `${TEAM_NM[turn]} team: choose your mover!` : phase === 'spin' ? '🌀 Spin around 3 times…' : phase === 'move' ? `${TEAM_NM[turn]} team: guide the tail to the cat!` : last}</p>
+      <div className={'sg-cat' + (blind ? ' blind' : '')} style={{ gridTemplateColumns: `repeat(${G},1fr)` }}>
+        {Array.from({ length: G * G }, (_, i) => {
+          const r = Math.floor(i / G), c = i % G; const here = me.r === r && me.c === c && phase !== 'ready';
+          const isT = target.r === r && target.c === c; const showCat = r === target.r - 1 + (target.r === 0 ? 1 : 0) && c === target.c && !isT;
+          return <div key={i} className={'sg-ccell' + (isT ? ' tgt' : '') + (pumpkins.has(i) ? ' pk' : '')}>
+            {here ? <span className="sg-tail">〰️<i>{arrow}</i></span> : isT ? <span className="sg-spot">❌</span> : pumpkins.has(i) ? '🎃' : showCat ? '🐈‍⬛' : null}
+          </div>;
+        })}
+      </div>
+      {last && phase === 'move' && <p className="u-center sg-last">{last}</p>}
+      <div className="u-row">
+        {phase === 'ready' && <button className="u-btn u-main u-big-btn" onClick={spin}>🌀 Spin the mover!</button>}
+        {phase === 'move' && <>
+          <button className="u-btn u-big-btn" onClick={() => cmd('left')}>↩️ Turn left</button>
+          <button className="u-btn u-main u-big-btn" onClick={() => cmd('go')}>⬆️ Go straight</button>
+          <button className="u-btn u-big-btn" onClick={() => cmd('right')}>↪️ Turn right</button>
+          <button className="u-btn u-big-btn sg-pin" onClick={() => cmd('pin')}>📌 Stop! Pin it!</button>
+        </>}
+        {phase === 'pinned' && <button className="u-btn u-main u-big-btn" onClick={next}>Next mover ➜</button>}
+      </div>
+      {phase === 'move' && <div className="u-row"><label className="u-sel"><input type="checkbox" checked={peek} onChange={e => setPeek(e.target.checked)} /> Show the board (practice mode)</label><span className="u-small">Arrow keys + Enter also work.</span></div>}
+      <p className="u-center u-small">The board hides while the mover moves, so only teammates watching the arrow on the tail know the way. Score: on the ❌ = 3, one step away = 2, two steps = 1. Three pumpkin bumps = −1.</p>
+    </div>
+  );
+}
+
+/* ===== 23. Sentence Battleship (say the sentence to fire) ===== */
+function battleAxes(ctx: GameCtx): { rows: string[]; cols: string[] } | null {
+  const fs = frames(ctx).filter(f => (f.match(/___/g) || []).length === 1 && !/\(name\)/.test(f) && f.length < 60);
+  const verbish = (f: string) => /(\bto|will|can|can’t|let’s|don’t|didn’t|did you|does|do you|^I|^You|^We|^They) ___/i.test(f.replace(/___\([^)]*\)/g, '___'));
+  const vRows = fs.filter(verbish), nRows = fs.filter(f => !verbish(f));
+  const useVerb = vRows.length >= nRows.length;
+  const rows = shuffle(useVerb ? vRows : nRows).slice(0, 4);
+  if (rows.length < 2) return null;
+  const ok = (w: string) => w.length < 18 && !/[?.!]/.test(w);
+  let src: string[];
+  if (isJHS(ctx.gid)) src = ctx.pool.filter(p => (useVerb ? p.group === 'Verbs' : p.group === 'Nouns')).map(p => p.w);
+  else src = ctx.pool.filter(p => (useVerb ? /action/i.test(p.group) : !/action|past|daily|how often|direction|position|feelings|personality|talk|greeting|time of day|o’clock|size|taste|how was|weather/i.test(p.group))).map(p => p.w);
+  const cols = shuffle(uniq(src.filter(ok))).slice(0, 4);
+  if (cols.length < 3) return null;
+  return { rows, cols };
+}
+export function Battleship({ ctx }: { ctx: GameCtx }) {
+  const axes = useMemo(() => battleAxes(ctx), [ctx]);
+  const [teams] = useState(2); const [turn, setTurn] = useState(0); const [scores, setScores] = useState([0, 0]);
+  const R = axes ? axes.rows.length : 0, C = axes ? axes.cols.length : 0;
+  const ships = useMemo(() => { const out = new Set<number>(); while (R && out.size < Math.min(5, Math.floor(R * C / 3))) out.add(Math.floor(Math.random() * R * C)); return out; }, [R, C]);
+  const [shot, setShot] = useState<Record<number, 'hit' | 'miss'>>({}); const [ask, setAsk] = useState<number | null>(null);
+  if (!axes) return <p className="u-msg">This unit needs more fill-in sentences (with ___).</p>;
+  const sentenceAt = (i: number) => axes.rows[Math.floor(i / C)]!.replace(/___(\([^)]*\))?/, axes.cols[i % C]!).replace(/\ba ([aeiou])/gi, 'an $1');
+  const fire = (ok: boolean) => {
+    if (ask === null) return;
+    if (!ok) { sfx.bad(); setAsk(null); setTurn(t => (t + 1) % teams); return; }
+    const hit = ships.has(ask); const ns = { ...shot, [ask]: hit ? 'hit' as const : 'miss' as const }; setShot(ns); setAsk(null);
+    const sc = scores.slice(); if (hit) { sc[turn] = (sc[turn] ?? 0) + 1; sfx.boom(); burst(); say('Hit!'); } else { sfx.whoosh(); say('Miss!'); }
+    setScores(sc);
+    const hitsLeft = Array.from(ships).filter(x => ns[x] !== 'hit').length;
+    if (!hitsLeft) { const best = Math.max(...sc); const w = TEAM_NM.slice(0, teams).filter((_, k) => sc[k] === best); setTimeout(() => ctx.finish(1, 1, { title: (w.length > 1 ? 'Tie!' : w[0] + ' team sank the most ships!') }), 1300); return; }
+    if (!hit) setTurn(t => (t + 1) % teams);
+  };
+  return (
+    <div>
+      <div className="sg-bids">{[0, 1].map(t => <div key={t} className={'sg-bid' + (t === turn ? ' sg-on' : '')} style={{ borderColor: TEAM_COL[t] }}><b style={{ color: TEAM_COL[t] }}>{TEAM_NM[t]}</b><span className="sg-bidv">{scores[t]} 🚢</span></div>)}</div>
+      <p className="u-center u-muted">Pick a square. Say the full sentence (row + column) to fire! A hit = shoot again. {ships.size} ships are hiding.</p>
+      <div className="sg-bscroll">
+        <table className="sg-bship">
+          <thead><tr><th></th>{axes.cols.map((c, k) => <th key={k}>{c}</th>)}</tr></thead>
+          <tbody>{axes.rows.map((r, ri) => <tr key={ri}><th>{blankify(r)}</th>{axes.cols.map((_, ci) => { const i = ri * C + ci; const st = shot[i]; return <td key={ci}><button className={'sg-bcell ' + (st || '')} onClick={() => !st && setAsk(i)} aria-label={st ? st : sentenceAt(i)}>{st === 'hit' ? '💥' : st === 'miss' ? '🌊' : '·'}</button></td>; })}</tr>)}</tbody>
+        </table>
+      </div>
+      {ask !== null && (
+        <div className="u-veil" onClick={e => { if (e.target === e.currentTarget) setAsk(null); }}>
+          <div className="u-dlg sg-say"><p className="u-muted">{TEAM_NM[turn]} team, say it!</p><p className="sg-sentence">{sentenceAt(ask)}</p>
+            <div className="u-row"><button className="u-btn" onClick={() => say(sentenceAt(ask))}>🔊 Listen</button><button className="u-btn u-main u-big-btn" onClick={() => fire(true)}>🎯 We said it, fire!</button><button className="u-btn" onClick={() => fire(false)}>✗ Not yet</button></div>
+            <p className="u-small">Silly sentences are OK. Is it true for you? Say “Yes, it’s true!” or “No way!”</p></div>
+        </div>
+      )}
+    </div>
+  );
+}
+
+/* ===== 24. Sushi Train (catch the sentence pieces in order) ===== */
+type Plate = { id: number; w: string; k: number; x: number; decoy: boolean };
+export function Sushi({ ctx }: { ctx: GameCtx }) {
+  const list = useMemo(() => shuffle(completeSentences(ctx).filter(s => s.split(/\s+/).length >= 3 && s.split(/\s+/).length <= 10)).slice(0, 6), [ctx]);
+  const [started, setStarted] = useState(false); const [si, setSi] = useState(0); const [got, setGot] = useState<string[]>([]); const [plates, setPlates] = useState<Plate[]>([]); const [score, setScore] = useState(0); const [miss, setMiss] = useState(0); const [flash, setFlash] = useState('');
+  const s = list[si] || ''; const toks = s.split(/\s+/);
+  const idRef = useRef(0); const nextK = useRef(0); nextK.current = got.length;
+  const toksRef = useRef(toks); toksRef.current = toks;
+  useEffect(() => {
+    if (!started || !s) return;
+    const decoys = ctx.pool.map(p => p.w).filter(w => !/\s/.test(w) && !toks.map(t => wordCore(t).toLowerCase()).includes(w.toLowerCase()));
+    const spawn = setInterval(() => {
+      setPlates(ps => {
+        const need = nextK.current; const t = toksRef.current;
+        if (need >= t.length) return ps;
+        const onBelt = ps.some(p => p.k === need && !p.decoy);
+        let pl: Plate;
+        if (!onBelt && Math.random() < 0.7) pl = { id: idRef.current++, w: t[need]!, k: need, x: -12, decoy: false };
+        else if (Math.random() < 0.5 && decoys.length) pl = { id: idRef.current++, w: rand(decoys), k: -1, x: -12, decoy: true };
+        else { const k = need + Math.floor(Math.random() * (t.length - need)); pl = { id: idRef.current++, w: t[k]!, k, x: -12, decoy: false }; }
+        return [...ps, pl];
+      });
+    }, ctx.relax ? 1700 : 1150);
+    let raf = 0; const step = () => { setPlates(ps => ps.map(p => ({ ...p, x: p.x + (ctx.relax ? 0.16 : 0.24) })).filter(p => p.x < 108)); raf = requestAnimationFrame(step); };
+    raf = requestAnimationFrame(step);
+    return () => { clearInterval(spawn); cancelAnimationFrame(raf); };
+  }, [started, si]); // eslint-disable-line react-hooks/exhaustive-deps
+  const tap = (p: Plate) => {
+    if (p.decoy || p.w !== toks[got.length]) { sfx.bad(); setMiss(m => m + 1); setFlash('✗'); setTimeout(() => setFlash(''), 300); setPlates(ps => ps.filter(x => x.id !== p.id)); return; }
+    sfx.pop(); const g = [...got, p.w]; setGot(g); setPlates(ps => ps.filter(x => x.id !== p.id));
+    if (g.length === toks.length) {
+      sfx.win(); say(s); burst(); setScore(sc => sc + 1);
+      setTimeout(() => { if (si + 1 >= list.length) ctx.finish(score + 1, list.length, { title: 'Itadakimasu! ' + (score + 1) + ' sentences!' }); else { setSi(si + 1); setGot([]); setPlates([]); } }, 1500);
+    }
+  };
+  if (list.length < 1) return <p className="u-msg">This unit needs more sentences.</p>;
+  if (!started) return <div className="u-start"><div className="u-big">🍣</div><p>Sentence pieces ride the sushi train! Tap them <b>in order</b> to build the sentence. Watch out for tricky extra plates!</p><button className="u-btn u-main u-big-btn" onClick={() => setStarted(true)}>Start the train</button></div>;
+  return (
+    <div className="u-sent">
+      <div className="u-stats"><span>🍣 {score} / {list.length}</span><span>Misses: {miss}</span><button className="u-btn" onClick={() => say(s)}>🔊 Hint</button></div>
+      <div className={'u-slot' + (flash ? ' bad' : '')}>{got.map((w, i) => <span key={i} className="u-tok in">{w}</span>)}<span className="sg-next">{got.length < toks.length ? '…' : ''}</span></div>
+      <div className="sg-belt">
+        {plates.map(p => <button key={p.id} className={'sg-plate' + (p.decoy ? ' decoy' : '')} style={{ left: p.x + '%' }} onClick={() => tap(p)}><span>{p.w}</span></button>)}
+      </div>
+      <p className="u-center u-small">Next piece: word {Math.min(got.length + 1, toks.length)} of {toks.length}</p>
+    </div>
+  );
+}
+
+/* ===== 25. Fortune Teller (future sentences: will / be going to) ===== */
+const LUCK = ['大吉 Great luck!', '中吉 Good luck!', '小吉 A little luck', '吉 Luck', '末吉 Luck later'];
+function toYou(x: string) { return x.replace(/^I am\b/, 'You are').replace(/^I’m\b/, 'You’re').replace(/^I\b/, 'You').replace(/\bmy\b/g, 'your'); }
+function fortunesFor(ctx: GameCtx): string[] {
+  const out: string[] = [];
+  completeSentences(ctx).filter(x => /^I(’m| )/.test(x) && /\b(will|going to)\b/i.test(x) && !x.endsWith('?')).forEach(x => out.push(toYou(x)));
+  ctx.pool.filter(p => /job/i.test(p.group)).forEach(p => out.push(`In the future, you will be ${an(p.w)}.`));
+  const when = ['tomorrow', 'next week', 'this weekend', 'next year', 'soon'];
+  if (isJHS(ctx.gid)) {
+    ctx.pool.filter(p => p.group === 'Adjectives' && /^[a-z]{3,14}$/.test(p.w)).slice(0, 14).forEach(p => out.push(`You will be ${p.w} ${rand(when)}.`, `You are going to be ${p.w} ${rand(when)}.`));
+    ctx.pool.filter(p => p.group === 'Nouns' && /^[a-z]{3,14}$/.test(p.w)).slice(0, 10).forEach(p => out.push(`Your lucky word ${rand(['today', 'this week'])} is “${p.w}”. Use it three times!`));
+  } else {
+    ctx.pool.filter(p => /things|stationery|presents|gifts|objects|clothes|animals/i.test(p.group) && /^[a-z][a-z ]{2,16}$/.test(p.w) && !/s$/.test(p.w)).slice(0, 10).forEach(p => out.push(`Your lucky item ${rand(['today', 'this week'])} is ${an(p.w)}.`, `You will find ${an(p.w)} ${rand(when)}!`));
+    ctx.pool.filter(p => /feelings|personality|how was/i.test(p.group) && /^[a-z]{3,14}$/.test(p.w)).slice(0, 8).forEach(p => out.push(`You will be ${p.w} ${rand(when)}.`));
+  }
+  return uniq(out);
+}
+export function Fortune({ ctx }: { ctx: GameCtx }) {
+  const all = useMemo(() => fortunesFor(ctx), [ctx]);
+  const [cur, setCur] = useState<{ luck: string; f: string } | null>(null); const [shaking, setShaking] = useState(false); const [n, setN] = useState(0);
+  if (all.length < 3) return <p className="u-msg">Fortune Teller needs future sentences (will / going to) or jobs. Try JHS 2 Unit 1 or Grade 6 Unit 8!</p>;
+  const draw = () => {
+    if (shaking) return; setShaking(true); setCur(null); sfx.roll(1.3);
+    setTimeout(() => { const c = { luck: rand(LUCK), f: rand(all) }; setCur(c); setShaking(false); setN(x => x + 1); sfx.coin(); if (c.luck.startsWith('大吉')) burst(); say(c.f); }, 1400);
+  };
+  return (
+    <div className="u-sent">
+      <p className="u-center u-muted">Shake the omikuji box and read your fortune aloud! Your partner reacts: “Really? That’s nice!” / “Oh no!”</p>
+      <div className="u-center"><button className={'sg-omikuji' + (shaking ? ' shake' : '')} onClick={draw} aria-label="Draw a fortune">🎋<span>おみくじ</span></button></div>
+      {cur && <div className="sg-fortune"><b>{cur.luck}</b><p className="sg-sentence">{cur.f}</p>
+        <div className="u-row"><button className="u-btn" onClick={() => say(cur.f)}>🔊 Read it</button><button className="u-btn" onClick={() => say('Really? That’s nice!')}>😄 “Really? That’s nice!”</button><button className="u-btn" onClick={() => say('Oh no!')}>😱 “Oh no!”</button></div>
+        <p className="u-small">Challenge: change it to a question. “Will I …?” / “Am I going to …?”</p></div>}
+      <div className="u-row"><button className="u-btn u-main u-big-btn" onClick={draw} disabled={shaking}>🎋 Draw a fortune</button><button className="u-btn" disabled={n < 1} onClick={() => ctx.finish(Math.min(n, 8), 8, { title: n + ' fortunes read!' })}>Finish</button></div>
+    </div>
+  );
+}
+
 export const SENTENCE_GAMES: Record<string, (p: { ctx: GameCtx }) => any> = {
   scramble: Scramble, gap: Gap, emoji: Emoji, qa: QA, slot: Slot, odd: Odd, riddle: Riddle, secret: Secret,
   gomoku: Gomoku, headsup: HeadsUp, auction: Auction, guesswho: GuessWho, ladder: TalkLadder,
   corners: Corners, charades: Charades, survey: Survey, truths: TwoTruths,
   shark: Sharknado, missing: Missing, shuffle: ShellShuffle, map: MapGame,
+  pintail: PinTail, battleship: Battleship, sushi: Sushi, fortune: Fortune,
 };

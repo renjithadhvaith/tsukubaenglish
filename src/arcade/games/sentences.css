@@ -198,3 +198,28 @@ html.ua-jhs .sg-codepic .u-pic:not(.u-txt){ font-size:1em!important; color:#C227
 /* Fix: highlighted buttons share the class name "u-main" with the page area; undo the page padding on buttons */
 button.u-main, .u-btn.u-main{ padding:.45rem 1rem; margin:0; max-width:none; }
 button.u-main.u-big-btn, .u-btn.u-main.u-big-btn{ padding:.7rem 1.6rem; }
+
+/* ---------- Pin the Tail, Battleship, Sushi Train, Fortune Teller ---------- */
+.sg-cat{ display:grid; gap:.25rem; max-width:560px; margin:.6rem auto; background:#2B2540; border:4px solid var(--u-line); border-radius:20px; padding:.4rem; transition:filter .3s; }
+.sg-ccell{ aspect-ratio:1; background:#3D3560; border-radius:8px; display:grid; place-items:center; font-size:clamp(1.3rem,5.5vw,2.2rem); color:#fff; }
+.sg-ccell.tgt{ background:#5A4F8A; box-shadow:inset 0 0 0 3px #FFD84D; }
+.sg-cat.blind .sg-ccell{ background:#111!important; box-shadow:none!important; }
+.sg-cat.blind .sg-ccell > *:not(.sg-tail){ visibility:hidden; }
+.sg-tail{ position:relative; font-size:1.2em; } .sg-tail i{ position:absolute; right:-.8rem; top:-.6rem; font-size:.55em; font-style:normal; }
+.sg-spot{ font-size:.9em; }
+.sg-pin{ background:#FFD84D!important; }
+.sg-bscroll{ overflow-x:auto; max-width:100%; }
+.sg-bship{ border-collapse:separate; border-spacing:.3rem; margin:.6rem auto; }
+.sg-bship th{ font-family:var(--u-display); font-weight:600; font-size:clamp(.8rem,2.8vw,1.1rem); padding:.2rem .3rem; text-align:center; }
+.sg-bship tbody th{ text-align:right; max-width:14rem; }
+.sg-bcell{ width:clamp(3rem,12vw,4.6rem); height:clamp(3rem,12vw,4.6rem); background:#BDE4FF!important; border:3px solid var(--u-line)!important; border-radius:12px; font-size:1.6rem; box-shadow:0 4px 0 var(--u-shade); color:#16203F; }
+.sg-bcell.hit{ background:#FFB4A2!important; } .sg-bcell.miss{ background:#E8F6FF!important; box-shadow:none; }
+.sg-belt{ position:relative; height:7.5rem; margin:1rem 0; background:repeating-linear-gradient(90deg,#C9A27E 0 22px,#B88D68 22px 44px); border:4px solid var(--u-line); border-radius:20px; overflow:hidden; }
+.sg-plate{ position:absolute; top:50%; transform:translate(-50%,-50%); min-width:5.5rem; height:5.5rem; padding:0 .6rem; border-radius:50%; background:#fff!important; border:4px solid #C2272D!important; box-shadow:0 4px 0 rgba(0,0,0,.25); display:grid; place-items:center; font-family:var(--u-display); font-weight:700; font-size:clamp(.95rem,3.4vw,1.25rem); color:#16203F; }
+.sg-plate.decoy{ border-color:#2F7BEA!important; }
+.sg-next{ color:var(--u-muted); }
+.sg-omikuji{ font-size:4.5rem; background:#FFF1E0!important; border:4px solid #C2272D!important; border-radius:22px; padding:.6rem 1.4rem; box-shadow:0 6px 0 var(--u-shade); display:inline-flex; flex-direction:column; align-items:center; }
+.sg-omikuji span{ font-size:1.1rem; font-weight:800; color:#C2272D; }
+.sg-omikuji.shake{ animation:u-shake .15s infinite; }
+.sg-fortune{ background:#FFFDF6; color:#16203F; border:4px solid #C2272D; border-radius:18px; padding:1rem; margin:1rem auto; max-width:640px; text-align:center; box-shadow:0 6px 0 var(--u-shade); animation:u-popin .4s; }
+.sg-fortune b{ font-family:var(--u-display); font-size:1.6rem; color:#C2272D; }
