@@ -9,8 +9,8 @@ import { sfx } from '../lib/sfx';
 import './sentences.css';
 
 /* ---------- small helpers ---------- */
-function shuffle<T>(a: T[]): T[] { const r = a.slice(); for (let i = r.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); const t = r[i]; r[i] = r[j]; r[j] = t; } return r; }
-const rand = <T,>(a: T[]): T => a[Math.floor(Math.random() * a.length)];
+function shuffle<T>(a: T[]): T[] { const r = a.slice(); for (let i = r.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); const t = r[i]!; r[i] = r[j]!; r[j] = t; } return r; }
+const rand = <T,>(a: T[]): T => a[Math.floor(Math.random() * a.length)]!;
 const clean = (s: string) => s.replace(/___\([^)]*\)/g, '___');
 function routeParts(): string[] {
   try { return window.location.hash.replace(/^#\/?/, '').split('/').filter(Boolean).map(decodeURIComponent); } catch { return []; }
@@ -21,8 +21,8 @@ function unitKeys(gid: string): { sents: string[]; pairs: [string, string][] } {
   if (!uid) return { sents: [], pairs: [] };
   if (isMixUnit(gid, uid)) {
     const sents: string[] = []; const pairs: [string, string][] = [];
-    Object.keys(KEY_SENTENCES).filter(k => k.startsWith(gid + '/')).forEach(k => sents.push(...KEY_SENTENCES[k]));
-    Object.keys(KEY_PAIRS).filter(k => k.startsWith(gid + '/')).forEach(k => pairs.push(...KEY_PAIRS[k]));
+    Object.keys(KEY_SENTENCES).filter(k => k.startsWith(gid + '/')).forEach(k => sents.push(...KEY_SENTENCES[k]!));
+    Object.keys(KEY_PAIRS).filter(k => k.startsWith(gid + '/')).forEach(k => pairs.push(...KEY_PAIRS[k]!));
     return { sents, pairs };
   }
   return { sents: KEY_SENTENCES[gid + '/' + uid] || [], pairs: KEY_PAIRS[gid + '/' + uid] || [] };
@@ -36,7 +36,7 @@ function frames(ctx: GameCtx): string[] { return uniq(unitKeys(ctx.gid).sents.fi
 function qaPairs(ctx: GameCtx): [string, string][] {
   const out: [string, string][] = [...unitKeys(ctx.gid).pairs];
   const s = ctx.sents;
-  for (let i = 0; i < s.length - 1; i++) if (s[i].endsWith('?') && !s[i + 1].endsWith('?')) out.push([s[i], s[i + 1]]);
+  for (let i = 0; i < s.length - 1; i++) if (s[i]!.endsWith('?') && !s[i + 1]!.endsWith('?')) out.push([s[i]!, s[i + 1]!]);
   const seen = new Set<string>();
   return out.filter(([q, a]) => { const k = q + '|' + a; if (seen.has(k)) return false; seen.add(k); return true; });
 }
@@ -61,7 +61,7 @@ function burst() {
     if (window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
     const box = document.createElement('div'); box.className = 'sg-burst';
     const em = ['⭐', '✨', '🎉', '💫', '🌟'];
-    for (let i = 0; i < 18; i++) { const s = document.createElement('span'); s.textContent = em[i % em.length]; s.style.setProperty('--dx', (Math.random() * 2 - 1) * 260 + 'px'); s.style.setProperty('--dy', -(Math.random() * 260 + 60) + 'px'); box.appendChild(s); }
+    for (let i = 0; i < 18; i++) { const s = document.createElement('span'); s.textContent = em[i % em.length]!; s.style.setProperty('--dx', (Math.random() * 2 - 1) * 260 + 'px'); s.style.setProperty('--dy', -(Math.random() * 260 + 60) + 'px'); box.appendChild(s); }
     document.body.appendChild(box); setTimeout(() => box.remove(), 1200);
   } catch { /* ignore */ }
 }
@@ -110,7 +110,7 @@ export function Scramble({ ctx }: { ctx: GameCtx }) {
   const [hard, setHard] = useState(false); const [chunks, setChunks] = useState(ctx.grade <= 4); const [started, setStarted] = useState(false);
   const [idx, setIdx] = useState(0); const [solved, setSolved] = useState(0); const [combo, setCombo] = useState(0); const [left, setLeft] = useState(60);
   const goal = Math.min(6, list.length);
-  const s = list[idx % list.length];
+  const s = list[idx % list.length]!;
   const build = () => {
     const words = s.split(/\s+/); const parts: string[] = [];
     if (chunks && words.length >= 4) { for (let i = 0; i < words.length; i += 2) parts.push(words.slice(i, i + 2).join(' ')); } else parts.push(...words);
@@ -211,10 +211,10 @@ function emojiRounds(ctx: GameCtx): ERound[] {
     if (!hit) continue;
     const re = new RegExp('\\b(' + escapeRe(hit.w) + '(?:s|es)?)\\b', 'i');
     const m = s.match(re); if (!m || m.index === undefined) continue;
-    const before = s.slice(0, m.index), after = s.slice(m.index + m[1].length);
+    const before = s.slice(0, m.index), after = s.slice(m.index + m[1]!.length);
     const swaps = shuffle(ctx.pool.filter(x => x.w.toLowerCase() !== hit.w.toLowerCase() && x.p !== hit.p && (x.group === hit.group || Math.random() < 0.3))).slice(0, 2);
     if (swaps.length < 2) continue;
-    const plural = m[1].length > hit.w.length ? m[1].slice(hit.w.length) : '';
+    const plural = m[1]!.length > hit.w.length ? m[1]!.slice(hit.w.length) : '';
     const opts = shuffle([s, ...swaps.map(x => before + x.w + plural + after)]);
     out.push({ emojiParts: [before, { p: hit.p }, after], answer: s, opts });
   }
@@ -259,7 +259,7 @@ export function QA({ ctx }: { ctx: GameCtx }) {
   const tapA = (ai: number) => {
     if (selQ === null || matched.includes(ai)) return;
     if (ai === selQ) {
-      sfx.good(); say(clean(board[selQ][0]).replace(/___/g, 'blank') + ' ' + clean(board[ai][1]).replace(/___/g, 'blank'), 0.95);
+      sfx.good(); say(clean(board[selQ]![0]).replace(/___/g, 'blank') + ' ' + clean(board[ai]![1]).replace(/___/g, 'blank'), 0.95);
       const m = [...matched, ai]; setMatched(m); setSelQ(null);
       if (m.length === board.length) {
         burst(); const t = total + board.length; setTotal(t);
@@ -275,7 +275,7 @@ export function QA({ ctx }: { ctx: GameCtx }) {
           <button key={i} className={'sg-q' + (selQ === i ? ' sel' : '') + (matched.includes(i) ? ' done' : '')} onClick={() => { if (!matched.includes(i)) { setSelQ(i); say(clean(q).replace(/___/g, 'blank')); } }}>💬 {blankify(q)}</button>
         ))}</div>
         <div className="sg-col">{answers.map(ai => (
-          <button key={ai} className={'sg-a' + (matched.includes(ai) ? ' done' : '') + (wrong === ai ? ' u-shake bad' : '')} onClick={() => tapA(ai)}>🗨️ {blankify(board[ai][1])}</button>
+          <button key={ai} className={'sg-a' + (matched.includes(ai) ? ' done' : '') + (wrong === ai ? ' u-shake bad' : '')} onClick={() => tapA(ai)}>🗨️ {blankify(board[ai]![1])}</button>
         ))}</div>
       </div>
       <p className="u-center u-muted">Then practise: ask a friend the question and answer it together!</p>
@@ -312,11 +312,11 @@ export function Slot({ ctx }: { ctx: GameCtx }) {
     if (spinning) return; setSpinning(true); sfx.roll(1.1); let n = 0;
     const t = setInterval(() => {
       n++;
-      setVals(v => v.map((x, i) => (hold[i] && x !== '?' ? x : rand(reelSource(parts[i].hint, parts[i].text, ctx)))));
+      setVals(v => v.map((x, i) => (hold[i] && x !== '?' ? x : rand(reelSource(parts[i]!.hint, parts[i]!.text, ctx)))));
       if (n > 11) { clearInterval(t); setSpinning(false); sfx.coin(); setSpins(s => s + 1); }
     }, 90);
   };
-  useEffect(() => { if (!spinning && spins > 0) { const t = setTimeout(() => say(sentence), 150); return () => clearTimeout(t); } }, [spinning]); // eslint-disable-line react-hooks/exhaustive-deps
+  useEffect(() => { if (!spinning && spins > 0) { const t = setTimeout(() => say(sentence), 150); return () => clearTimeout(t); } return undefined; }, [spinning]); // eslint-disable-line react-hooks/exhaustive-deps
   useKeys(e => { if (e.key === ' ') { e.preventDefault(); spin(); } }, [spinning, hold, fi]);
   if (!f) return <p className="u-msg">This unit has no fill-in sentences yet.</p>;
   return (
@@ -354,14 +354,14 @@ function oddRounds(pool: Item[]): ORound[] {
   const by: Record<string, Item[]> = {};
   pool.forEach(i => { (by[i.group] = by[i.group] || []).push(i); });
   const groups = Object.keys(by);
-  const big = groups.filter(g => new Set(by[g].map(x => x.p)).size >= 3);
+  const big = groups.filter(g => new Set(by[g]!.map(x => x.p)).size >= 3);
   if (groups.length < 2 || !big.length) return [];
   const out: ORound[] = [];
   for (let k = 0; k < 24 && out.length < 8; k++) {
     const g = rand(big); const others = groups.filter(x => x !== g); const og = rand(others);
     const three: Item[] = []; const pics = new Set<string>();
-    for (const it of shuffle(by[g])) { if (three.length >= 3) break; if (!pics.has(it.p)) { pics.add(it.p); three.push(it); } }
-    const odd = shuffle(by[og]).find(x => !pics.has(x.p) && !three.some(t => t.w.toLowerCase() === x.w.toLowerCase()));
+    for (const it of shuffle(by[g]!)) { if (three.length >= 3) break; if (!pics.has(it.p)) { pics.add(it.p); three.push(it); } }
+    const odd = shuffle(by[og]!).find(x => !pics.has(x.p) && !three.some(t => t.w.toLowerCase() === x.w.toLowerCase()));
     if (three.length < 3 || !odd) continue;
     out.push({ items: shuffle([...three, odd]), odd, group: g });
   }
@@ -373,7 +373,7 @@ export function Odd({ ctx }: { ctx: GameCtx }) {
   const cur = rounds[r];
   if (!cur) return <p className="u-msg">Odd One Out needs two or more word groups. Choose “All words”.</p>;
   const pick = (k: number) => {
-    if (why) return; const it = cur.items[k]; say(it.w);
+    if (why) return; const it = cur.items[k]!; say(it.w);
     if (it === cur.odd) { setMarks({ [k]: 'good' }); setWhy(true); sfx.good(); ctx.record(cur.odd.w, first); if (first) setScore(s => s + 1); }
     else { setFirst(false); setMarks({ ...marks, [k]: 'bad' }); sfx.bad(); }
   };
@@ -437,8 +437,8 @@ export function Riddle({ ctx }: { ctx: GameCtx }) {
 function secretWords(pool: Item[]): Item[] { return pool.filter(i => /^[A-Za-z]{3,6}$/.test(i.w)); }
 function score(guess: string, target: string): ('ok' | 'near' | 'no')[] {
   const res: ('ok' | 'near' | 'no')[] = Array(guess.length).fill('no'); const left: Record<string, number> = {};
-  for (let i = 0; i < target.length; i++) { if (guess[i] === target[i]) res[i] = 'ok'; else left[target[i]] = (left[target[i]] || 0) + 1; }
-  for (let i = 0; i < guess.length; i++) if (res[i] !== 'ok' && left[guess[i]]) { res[i] = 'near'; left[guess[i]]--; }
+  for (let i = 0; i < target.length; i++) { if (guess[i] === target[i]) res[i] = 'ok'; else left[target[i]!] = (left[target[i]!] || 0) + 1; }
+  for (let i = 0; i < guess.length; i++) if (res[i] !== 'ok' && left[guess[i]!]) { res[i] = 'near'; left[guess[i]!]!--; }
   return res;
 }
 export function Secret({ ctx }: { ctx: GameCtx }) {
@@ -447,7 +447,7 @@ export function Secret({ ctx }: { ctx: GameCtx }) {
   const [rows, setRows] = useState<string[]>([]); const [cur, setCur] = useState(''); const [shake, setShake] = useState(false); const [over, setOver] = useState<'' | 'win' | 'lose'>('');
   const showPic = rows.length >= 3 || over !== '';
   const known: Record<string, 'ok' | 'near' | 'no'> = {};
-  const rank = { no: 0, near: 1, ok: 2 };
+  const rank: Record<'no' | 'near' | 'ok', number> = { no: 0, near: 1, ok: 2 };
   rows.forEach(g => score(g, t).forEach((s, i) => { const c = g[i]; if (!known[c] || rank[s] > rank[known[c]]) known[c] = s; }));
   const submit = () => {
     if (over) return;
