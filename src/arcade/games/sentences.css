@@ -194,3 +194,7 @@ html.ua-jhs .sg-codepic .u-pic:not(.u-txt){ font-size:1em!important; color:#C227
   .u-brand{ font-size:1.05rem; padding:.3rem .7rem; }
   .u-icon{ width:2.3rem; height:2.3rem; }
 }
+
+/* Fix: highlighted buttons share the class name "u-main" with the page area; undo the page padding on buttons */
+button.u-main, .u-btn.u-main{ padding:.45rem 1rem; margin:0; max-width:none; }
+button.u-main.u-big-btn, .u-btn.u-main.u-big-btn{ padding:.7rem 1.6rem; }
