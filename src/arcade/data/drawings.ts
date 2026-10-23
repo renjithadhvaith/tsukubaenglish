@@ -591,3 +591,7 @@ const NORM: Record<string, string> = {};
 Object.keys(DRAWINGS).forEach(k2 => { const v = DRAWINGS[k2]; if (v) NORM[drawKey(k2)] = v; });
 export function drawingFor(emoji: string): string | null { return NORM[drawKey(emoji)] || null; }
 export const DRAWING_COUNT = Object.keys(DRAWINGS).length;
+
+/* helpers for other drawing sets (data/drawings-jhs.ts) */
+export const ink = { art, f, w, o, k, col, x, c, e, r, p, g, star, rays, heart, tube, rot, txt, limb, person, clock, face };
+export const COLORS = { INK, Y, SKIN, WHITE, RED, BLUE, GREEN, PINK };

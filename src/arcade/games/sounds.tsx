@@ -11,6 +11,7 @@ import { sfx } from '../lib/sfx';
 import './sentences.css';
 import './sounds.css';
 import { MouthMotion } from './mouthmotion';
+import { StressChart } from './stresschart';
 
 export const TOOL_LINKS = {
   garden: { name: 'The Sound Garden', emoji: '🌸', url: 'https://renjithadhvaith.github.io/the-sound-garden/', desc: 'A talking vowel chart. Tap a flower to hear each vowel.' },
@@ -395,6 +396,7 @@ export function StressHop({ ctx }: { ctx: GameCtx }) {
         <span className="u-small">Japanese gives every beat the same size. English doesn’t! <span lang="ja">英語は強弱がはっきり。</span></span>
         <div className="u-row"><ToolLink k="scope" /></div></div>}
       {done && <MouthMotion key={cur.it.w} mode="word" phones={f.phones} vowels={f.vowels} chunks={f.chunks} word={cur.it.w} title="🎬 Slow motion: the whole word" />}
+      {done && <StressChart key={'sc' + cur.it.w} word={cur.it.w} chunks={f.chunks} vowels={f.vowels} />}
       {done && <NextBtn last={r + 1 >= order.length} onClick={next} />}
     </div>
   );
@@ -478,6 +480,7 @@ function SlowMoPicker({ ctx }: { ctx: GameCtx }) {
       <h3 className="u-center">🎬 Mouth in slow motion <span lang="ja" className="u-small">口の動きをスローで見よう</span></h3>
       <div className="la-chips">{words.map((y, i) => <button key={y.it.w} className={'u-chip' + (i === w ? ' on' : '')} onClick={() => setW(i)}>{y.it.w}</button>)}</div>
       {x && <MouthMotion key={x.it.w} mode="word" phones={x.f.phones} vowels={x.f.vowels} chunks={x.f.chunks} word={x.it.w} />}
+      {x && <StressChart key={'sc' + x.it.w} word={x.it.w} chunks={x.f.chunks} vowels={x.f.vowels} />}
     </div>
   );
 }

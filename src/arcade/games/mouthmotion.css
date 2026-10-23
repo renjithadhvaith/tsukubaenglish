@@ -27,3 +27,10 @@
 .mm-cap{ text-align:center; margin:.45rem 0; min-height:2.6em; }
 .mm-ctl{ display:flex; flex-wrap:wrap; gap:.5rem; align-items:center; justify-content:center; }
 .mm-speed{ display:inline-flex; gap:.3rem; }
+
+.mm-paused{ text-align:center; font-weight:800; background:#CFE8FF; color:#0C447C; border-radius:12px; padding:.3rem .6rem; margin:.4rem auto 0; max-width:620px; }
+
+.mm-tip{ animation:mm-tip .7s ease-in-out infinite alternate; transform-box:fill-box; transform-origin:center; } @keyframes mm-tip{ to{ transform:scale(1.35); } }
+.mm-boom rect{ animation:mm-boom .9s ease-out forwards; transform-box:fill-box; transform-origin:center; }
+@keyframes mm-boom{ 0%{ transform:rotate(var(--a)) translateY(0); opacity:1; } 100%{ transform:rotate(var(--a)) translateY(-26px) rotate(180deg); opacity:0; } }
+.mm-touch{ font-size:10px; font-weight:800; fill:#FF5C6C; animation:mm-fade 1s forwards; } @keyframes mm-fade{ 0%{ opacity:1; } 80%{ opacity:1; } 100%{ opacity:0; } }

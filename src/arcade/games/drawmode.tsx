@@ -5,6 +5,22 @@
 import { useState } from 'react';
 import { store } from '../lib/core';
 import { DRAWINGS, drawingFor, DRAWING_COUNT } from '../data/drawings';
+import { jhsDrawing, JHS_NEW_COUNT } from '../data/drawings-jhs';
+import { DATA, unitContent } from '../lib/core';
+
+/* text pictures (JHS Japanese meanings, elementary MON / 1 …): drawing shown above the text */
+let textMap: Record<string, string> | null = null;
+export let TEXT_DRAWN = 0;
+function buildTextMap() {
+  const m: Record<string, string> = {}; const es: Record<string, string> = {};
+  const isEmo = (p: string) => !!p && p[0] !== '#' && !/^[A-Za-z0-9¥]/.test(p) && !/[\u3040-\u30ff\u4e00-\u9faf]/.test(p);
+  const items: any[] = [];
+  try { DATA.forEach((G: any) => G.units.forEach((u: any) => { try { unitContent(G.id, u).sets.forEach((st: any) => st.items.forEach((it: any) => items.push({ ...it, g: G.grade }))); } catch { /* ignore */ } })); } catch { /* ignore */ }
+  items.forEach(it => { if (it.g <= 6 && isEmo(it.p) && drawingFor(it.p)) es[it.w.toLowerCase()] = it.p; });
+  items.forEach(it => { if (isEmo(it.p) || !it.p || it.p[0] === '#') return; if (m[it.p]) return; const d = jhsDrawing(it.w, es); if (d) m[it.p] = d; });
+  TEXT_DRAWN = Object.keys(m).length; return m;
+}
+const textDrawing = (t: string) => { if (!textMap) textMap = buildTextMap(); return textMap[(t || '').trim()] || null; };
 
 export type PicMode = 'draw' | 'emoji';
 const SEL = '.u-pic, .la-pic, .la-fl, .snd-twin-pic';
@@ -17,6 +33,12 @@ const uriCache: Record<string, string> = {};
 const uri = (svg: string) => (uriCache[svg] = uriCache[svg] || 'url("data:image/svg+xml,' + encodeURIComponent(svg) + '")');
 function apply(el: HTMLElement) {
   const t = el.textContent || '';
+  if (el.classList.contains('u-txt') || el.classList.contains('txt')) {
+    const svg = mode === 'draw' ? textDrawing(t) : null;
+    if (svg) { if (el.getAttribute('data-ua-pic') !== t) { el.classList.add('ua-drawn-txt'); el.style.setProperty('--ua-img', uri(svg)); el.setAttribute('data-ua-pic', t); } }
+    else if (el.classList.contains('ua-drawn-txt')) { el.classList.remove('ua-drawn-txt'); el.style.removeProperty('--ua-img'); el.removeAttribute('data-ua-pic'); }
+    return;
+  }
   const svg = mode === 'draw' && !el.classList.contains('u-txt') ? drawingFor(t) : null;
   if (svg) { if (el.getAttribute('data-ua-pic') !== t || !el.classList.contains('ua-drawn')) { el.classList.add('ua-drawn'); el.style.backgroundImage = uri(svg); el.setAttribute('data-ua-pic', t); } }
   else if (el.classList.contains('ua-drawn')) { el.classList.remove('ua-drawn'); el.style.backgroundImage = ''; el.removeAttribute('data-ua-pic'); }
@@ -30,6 +52,7 @@ export const getPicMode = () => mode;
   mode = readMode();
   const st = document.createElement('style');
   st.textContent = '.ua-drawn{display:inline-block!important;width:1.2em;height:1em;background-position:center;background-size:contain;background-repeat:no-repeat;text-indent:200%;overflow:hidden;white-space:nowrap;vertical-align:middle;line-height:1}'
+    + '.ua-drawn-txt::before{content:"";display:block;width:2.6em;height:2.1em;margin:0 auto .15em;background:var(--ua-img) center/contain no-repeat}'
     + '.ua-gal{display:grid;grid-template-columns:repeat(auto-fill,minmax(5.2rem,1fr));gap:.4rem;margin-top:.6rem}.ua-gal div{background:var(--u-card,#fff);border:2px solid var(--u-line,#1d1b2e);border-radius:12px;padding:.3rem;text-align:center;font-size:.75rem}.ua-gal img{width:100%;height:auto;display:block}';
   document.head.appendChild(st);
   let raf = 0;
@@ -48,7 +71,7 @@ export function PicToggle() {
         <b>🎨 Pictures:</b>
         <button className={'u-chip' + (m === 'emoji' ? ' on' : '')} aria-pressed={m === 'emoji'} onClick={() => { setPicMode('emoji'); setM('emoji'); }}>😀 Emoji</button>
         <button className={'u-chip' + (m === 'draw' ? ' on' : '')} aria-pressed={m === 'draw'} onClick={() => { setPicMode('draw'); setM('draw'); }}>✏️ Drawings</button>
-        <button className="u-btn" onClick={() => setGal(g => !g)}>{gal ? '✕ Close' : `👀 See all ${DRAWING_COUNT} drawings`}</button>
+        <button className="u-btn" onClick={() => setGal(g => !g)}>{gal ? '✕ Close' : `👀 See all ${DRAWING_COUNT + JHS_NEW_COUNT} drawings`}</button>
       </div>
       <p className="u-small">Words without a drawing yet keep their emoji. This changes this device; to set a tablet, open this link on it once: <code>{link(m)}</code></p>
       {gal && <div className="ua-gal">{Object.entries(DRAWINGS).map(([emo, svg]) => <div key={emo}><img alt="" src={'data:image/svg+xml,' + encodeURIComponent(svg)} /><span>{emo}</span></div>)}</div>}

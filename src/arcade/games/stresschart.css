@@ -1,0 +1,14 @@
+/* Stress analysis chart */
+.sc{ max-width:820px; margin:.7rem auto 0; text-align:left; }
+.sc-viz{ width:100%; height:auto; background:var(--mm-bg,#FFF7F0); border:2px solid var(--u-line); border-radius:14px; margin:.5rem 0; }
+.sc{ --mm-bg:#FFF7F0; } @media (prefers-color-scheme: dark){ :root:not([data-theme="light"]) .sc{ --mm-bg:#2A3366; } } :root[data-theme="dark"] .sc{ --mm-bg:#2A3366; }
+.sc-lab{ font-size:9px; fill:var(--u-muted); font-weight:700; }
+.sc-syl{ font-size:12px; font-weight:800; fill:var(--u-ink); } .sc-syl.strong{ font-size:15px; fill:#FF5C6C; }
+.sc-scroll{ overflow-x:auto; }
+.sc-table{ width:100%; border-collapse:collapse; font-size:.95rem; }
+.sc-table th,.sc-table td{ border:2px solid var(--u-line); padding:.35rem .5rem; vertical-align:top; }
+.sc-table th{ background:var(--u-soft); } .sc-table th small,.sc-table td small{ color:var(--u-muted); font-weight:600; }
+.sc-table tr.strong td{ background:#FFE08A; color:#3a2a00; } .sc-table tr.strong td small{ color:#5a4400; }
+.sc-ipa{ font-family:"Charis SIL","Doulos SIL",system-ui,sans-serif; color:inherit; opacity:.8; }
+.sc-tip{ background:#E2F6EA; color:#06280F; border-radius:12px; padding:.5rem .7rem; }
+.sc-help{ background:var(--u-soft); border-radius:12px; padding:.5rem .8rem; margin-top:.5rem; } .sc-help p{ margin:.4rem 0; }

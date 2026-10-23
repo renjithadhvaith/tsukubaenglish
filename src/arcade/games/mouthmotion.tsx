@@ -110,7 +110,7 @@ const ease = (t: number) => (t < 0.5 ? 2 * t * t : 1 - Math.pow(-2 * t + 2, 2) /
 
 export function MouthMotion({ mode, phones, vowels, word, chunks, title }: { mode: 'sound' | 'word'; phones: string[]; vowels?: { v: string; s: number }[]; word: string; chunks?: string[] | null; title?: string }) {
   const [speed, setSpeed] = useState(0.5); const [voice, setVoice] = useState(true); const [cur, setCur] = useState(-1); const [playing, setPlaying] = useState(false);
-  const refs = useRef<Record<string, any>>({}); const pose = useRef<Pose>(poseOf('ə')); const raf = useRef(0);
+  const refs = useRef<Record<string, any>>({}); const pausedRef = useRef(false); const [paused, setPaused] = useState(false); const [guides, setGuides] = useState(true); const [autoP, setAutoP] = useState(false); const [boom, setBoom] = useState<{ x: number; y: number; n: number } | null>(null); const pose = useRef<Pose>(poseOf('ə')); const raf = useRef(0);
   const steps: Step[] = useMemo(() => {
     if (mode === 'sound') { const k = phones[0]; const base = DIPH[k] ? DIPH[k][0] : k; return [{ k: base, d: 1300, syl: 0, stress: false, idx: 0 }]; }
     return buildSteps(phones, (vowels || []).map(v => v.s));
@@ -147,25 +147,35 @@ export function MouthMotion({ mode, phones, vowels, word, chunks, title }: { mod
     const out = fairyT(info, Math.min(1, Math.max(0, u))) > 0.9;
     const b = R0('bub'); if (b) { b.setAttribute('opacity', out ? '1' : '0'); b.setAttribute('transform', `translate(${Math.max(26, x + 8)} ${Math.max(32, y)})`); }
   }
-  function run() {
-    cancelAnimationFrame(raf.current); const slow = 1 / speed; setPlaying(true);
-    const seq: { p: Pose; d: number; i: number; info: Info; hold?: boolean; say?: string }[] = [{ p: poseOf('ə'), d: 280, i: -1, info: S['ə'] }];
-    if (mode === 'sound') { const s = steps[0]; seq.push({ p: poseOf(s.k), d: 1400, i: 0, info: S[s.k], hold: true, say: SAYS[s.k] || s.k }, { p: Object.assign({}, D, R), d: 450, i: -1, info: S['ə'] }); }
-    else { steps.forEach((s, i) => { const p = poseOf(s.k); if (s.stress) p.j += 2.5; seq.push({ p, d: s.d, i, info: S[s.k] || S['ə'], say: SAYS[s.k] || s.k }); }); seq.push({ p: Object.assign({}, D, R), d: 420, i: -1, info: S['ə'] }); }
-    if (voice) say(mode === 'sound' ? word : word, speed >= 1 ? 0.8 : speed >= 0.5 ? 0.5 : 0.3);
-    let i = 0; let t0 = performance.now(); let from = pose.current; setCur(seq[0].i);
+  const CONTACT = (k: string, info: Info) => (info.manner === 'stop' || info.manner === 'nasal' || info.manner === 'affr') || ['f', 'v', 'θ', 'ð', 'l'].includes(k);
+  function run(opts: { step: 'none' | 'phone' | 'syll'; guides: boolean } = { step: 'none', guides: true }) {
+    cancelAnimationFrame(raf.current); const slow = 1 / speed; setPlaying(true); setGuides(opts.guides); setAutoP(false);
+    const seq: { p: Pose; d: number; i: number; info: Info; hold?: boolean; say?: string; k?: string }[] = [{ p: poseOf('ə'), d: 280, i: -1, info: S['ə'] }];
+    if (mode === 'sound') { const s = steps[0]; seq.push({ p: poseOf(s.k), d: 1400, i: 0, info: S[s.k], hold: true, say: SAYS[s.k] || s.k, k: s.k }, { p: Object.assign({}, D, R), d: 450, i: -1, info: S['ə'] }); }
+    else { steps.forEach((s, i) => { const p = poseOf(s.k); if (s.stress) p.j += 2.5; seq.push({ p, d: s.d, i, info: S[s.k] || S['ə'], say: SAYS[s.k] || s.k, k: s.k }); }); seq.push({ p: Object.assign({}, D, R), d: 420, i: -1, info: S['ə'] }); }
+    if (voice && opts.step === 'none') say(word, speed >= 1 ? 0.8 : speed >= 0.5 ? 0.5 : 0.3);
+    let i = 0; let t0 = performance.now(); let from = pose.current; setCur(seq[0].i); let pauseStart = 0; pausedRef.current = false; setPaused(false); let waited = -1; let boomed = -1;
     const tick = (now: number) => {
+      if (pausedRef.current) { if (!pauseStart) pauseStart = now; raf.current = requestAnimationFrame(tick); return; }
+      if (pauseStart) { t0 += now - pauseStart; pauseStart = 0; }
       const st = seq[i]; const d = st.d * slow; const t = Math.min(1, (now - t0) / d);
       pose.current = lerp(from, st.p, ease(Math.min(1, t / 0.45))); draw(pose.current);
-      if (st.i >= 0) { if (R0('bubt') && R0('bubt').textContent !== st.say) R0('bubt').textContent = st.say || ''; fairy(st.info, st.p, t); } else { R0('fairy')?.setAttribute('transform', 'translate(226 236)'); R0('bub')?.setAttribute('opacity', '0'); }
-      if (t >= 1) { i++; from = pose.current; t0 = now; if (i >= seq.length) { setPlaying(false); setCur(-1); return; } setCur(seq[i].i); }
+      if (st.i >= 0 && opts.guides) { if (R0('bubt') && R0('bubt').textContent !== st.say) R0('bubt').textContent = st.say || ''; fairy(st.info, st.p, t); } else { R0('fairy')?.setAttribute('transform', 'translate(-40 -40)'); R0('bub')?.setAttribute('opacity', '0'); }
+      if (st.i >= 0 && t >= 0.45 && boomed !== i && st.k && CONTACT(st.k, st.info)) { boomed = i; const pl = PLACE[st.info.place] || PLACE.vowel; setBoom({ x: pl[0], y: pl[1], n: Date.now() }); }
+      if (t >= 1) {
+        if (st.i >= 0 && opts.step !== 'none' && waited !== i) {
+          const nx = seq[i + 1]; const endSyl = !nx || nx.i < 0 || (steps[nx.i] && steps[st.i] && steps[nx.i].syl !== steps[st.i].syl);
+          if (opts.step === 'phone' || endSyl) { waited = i; pausedRef.current = true; setPaused(true); setAutoP(true); pauseStart = now; raf.current = requestAnimationFrame(tick); return; }
+        }
+        i++; from = pose.current; t0 = now; setBoom(null); if (i >= seq.length) { setPlaying(false); setCur(-1); setAutoP(false); if (opts.step !== 'none' && voice) say(word, 0.8); return; } setCur(seq[i].i);
+      }
       raf.current = requestAnimationFrame(tick);
     };
     raf.current = requestAnimationFrame(tick);
   }
   useEffect(() => { draw(pose.current); R0('fairy')?.setAttribute('transform', 'translate(226 236)'); return () => cancelAnimationFrame(raf.current); }, []); // eslint-disable-line react-hooks/exhaustive-deps
   const place = finfo.place; const [ppx, ppy] = PLACE[place] || PLACE.vowel;
-  const showPaint = mode === 'sound' ? cur === 0 : cur >= 0;
+  const showPaint = guides && (mode === 'sound' ? cur === 0 : cur >= 0);
   const set = (k: string) => (el: any) => { refs.current[k] = el; };
   const sylList = chunks && chunks.length ? chunks : [];
   const strongSyl = (vowels || []).findIndex(v => v.s === 1);
@@ -195,7 +205,8 @@ export function MouthMotion({ mode, phones, vowels, word, chunks, title }: { mod
           <path ref={set('ll')} fill="#E85A6B" stroke="#8A2233" strokeWidth="1.2" />
           <ellipse cx="226" cy="236" rx="22" ry="10" fill="#F7C1C1" opacity="0.7" />
           {showPaint && <path key={place + cur} d={PAINT[place]} className="mm-paint" fill="none" stroke="#FFD84D" strokeWidth="6" strokeLinecap="round" strokeLinejoin="round" />}
-          {showPaint && <g className="mm-painter" transform={`translate(${Math.min(200, ppx + 14)} ${Math.min(150, ppy + 10)}) scale(0.32)`}><path d="M30 0 Q40 -6 50 0 L70 60 Q72 74 60 74 L20 74 Q8 74 10 60 Z" fill="#1E5BE6" stroke="#123C9C" strokeWidth="3" /><circle cx="32" cy="26" r="4" fill="#151522" /><circle cx="48" cy="26" r="4" fill="#151522" /><path d="M34 36 Q40 42 46 36" stroke="#151522" strokeWidth="3" fill="none" /><path d="M10 40 L-14 -10" stroke="#8B5A2B" strokeWidth="5" /><path d="M-14 -10 L-22 -22" stroke="#FFD84D" strokeWidth="9" strokeLinecap="round" /></g>}
+          {showPaint && <g><path d={`M206 26 L${ppx} ${ppy}`} stroke="#8B5A2B" strokeWidth="3" strokeLinecap="round" /><circle cx={ppx} cy={ppy} r="4.5" fill="#FF5C6C" stroke="#fff" strokeWidth="1.5" className="mm-tip" /><g className="mm-painter" transform="translate(200 2) scale(0.36)"><path d="M30 0 Q40 -6 50 0 L70 60 Q72 74 60 74 L20 74 Q8 74 10 60 Z" fill="#1E5BE6" stroke="#123C9C" strokeWidth="3" /><circle cx="32" cy="26" r="4" fill="#151522" /><circle cx="48" cy="26" r="4" fill="#151522" /><path d="M34 36 Q40 42 46 36" stroke="#151522" strokeWidth="3" fill="none" /></g></g>}
+          {boom && <g key={boom.n} className="mm-boom" transform={`translate(${boom.x} ${boom.y})`}>{[0, 1, 2, 3, 4, 5, 6, 7, 8, 9].map(q => <rect key={q} x="-2" y="-2" width="4" height="6" rx="1" fill={['#FF5C6C', '#FFD84D', '#36C27A', '#3FA7FF', '#A57BFF'][q % 5]} style={{ ['--a' as any]: q * 36 + 'deg' }} />)}<text x="0" y="-12" textAnchor="middle" className="mm-touch">touch!</text></g>}
           <g ref={set('bz')} className="mm-buzz"><path d="M214 200 l6 -4 l6 4 l6 -4 M214 210 l6 -4 l6 4 l6 -4" fill="none" stroke="#BA7517" strokeWidth="2.5" /></g>
           <g ref={set('fairy')}><g className="mm-panda"><ellipse cx="0" cy="6" rx="6" ry="5" fill="#fff" stroke="#2B2B33" strokeWidth="1.2" /><circle cx="-5" cy="-6" r="2.6" fill="#2B2B33" /><circle cx="5" cy="-6" r="2.6" fill="#2B2B33" /><circle cx="0" cy="-1" r="6.5" fill="#fff" stroke="#2B2B33" strokeWidth="1.2" /><ellipse cx="-2.5" cy="-1.5" rx="1.8" ry="2.2" fill="#2B2B33" /><ellipse cx="2.5" cy="-1.5" rx="1.8" ry="2.2" fill="#2B2B33" /><circle cx="-2.2" cy="-2" r="0.7" fill="#fff" /><circle cx="2.8" cy="-2" r="0.7" fill="#fff" /><ellipse cx="0" cy="2" rx="1.2" ry="0.8" fill="#2B2B33" /><circle cx="-4" cy="11" r="1.8" fill="#2B2B33" /><circle cx="4" cy="11" r="1.8" fill="#2B2B33" /></g></g>
           <g ref={set('bub')} opacity="0"><rect x="-22" y="-30" width="44" height="18" rx="8" fill="#fff" stroke="#2B2B33" strokeWidth="1.4" /><path d="M-4 -12 L0 -6 L4 -12 Z" fill="#fff" stroke="#2B2B33" strokeWidth="1.2" /><text ref={set('bubt')} x="0" y="-17" textAnchor="middle" className="mm-bubt">p!</text></g>
@@ -215,17 +226,21 @@ export function MouthMotion({ mode, phones, vowels, word, chunks, title }: { mod
           <ellipse ref={set('fto')} cx="60" cy="80" rx="6" ry="3.5" fill="#E8818C" stroke="#993556" strokeWidth="1" />
         </svg>
       </div>
-      {showPaint && <div className="mm-say"><span className="mm-sayicon" aria-hidden="true">🖌️</span><div><b>{PAINT_SAY[place] ? PAINT_SAY[place][0] : ''}</b> {MANNER_SAY[finfo.manner]}<br /><span lang="ja" className="u-small">{PAINT_SAY[place] ? PAINT_SAY[place][1] : ''}</span></div></div>}
+      {showPaint && <div className="mm-say"><span className="mm-sayicon" aria-hidden="true">👉</span><div><b>{PAINT_SAY[place] ? PAINT_SAY[place][0] : ''}</b> {MANNER_SAY[finfo.manner]}<br /><span lang="ja" className="u-small">{PAINT_SAY[place] ? PAINT_SAY[place][1] : ''}</span></div></div>}
       {mode === 'word' && <div className="mm-syl">{(sylList.length ? sylList : [word]).map((s, i) => <span key={i} className={(i === strongSyl ? 'st ' : '') + (cur >= 0 && steps[cur] && steps[cur].syl === i ? 'cur' : '')}>{i === strongSyl ? s.toUpperCase() : s}</span>)}</div>}
       {mode === 'word' && <div className="mm-ph">{steps.map((s, i) => <span key={i} className={i === cur ? 'cur' : ''}>{s.k}</span>)}</div>}
+      {paused && <p className="mm-paused">{autoP ? '⏸ Stopped here: read the notes and look at the mouth. Then press ⏭ Next.' : '⏸ Paused: look where the tongue and lips are.'} <span lang="ja">止めて、舌とくちびるの位置を見よう。</span></p>}
       <p className="mm-cap"><b>/{focus ? focus.k : ''}/</b> {finfo.en} <span lang="ja">{finfo.ja}</span>{finfo.manner === 'nasal' ? ' 👃' : ''}{(finfo.pose.v || finfo.manner === 'vowel') ? ' 🔔 voice ON (throat shakes)' : ' 🤫 voice OFF (just air)'}</p>
       <div className="mm-ctl">
-        <button className="u-btn u-main" onClick={run} disabled={playing}>▶ {mode === 'sound' ? 'Show the sound' : 'Show the word'}</button>
+        {!playing ? (mode === 'sound'
+          ? <button className="u-btn u-main" onClick={() => run({ step: 'none', guides: true })}>▶ Show the sound</button>
+          : <><button className="u-btn u-main" onClick={() => run({ step: 'phone', guides: true })}>👣 Sound by sound</button><button className="u-btn u-main" onClick={() => run({ step: 'syll', guides: true })}>🧩 Part by part</button><button className="u-btn" onClick={() => run({ step: 'none', guides: false })}>▶ Whole word</button></>)
+          : <button className="u-btn u-main" onClick={() => { pausedRef.current = !pausedRef.current; setPaused(pausedRef.current); if (!pausedRef.current) setAutoP(false); try { if (pausedRef.current) window.speechSynthesis?.pause(); else window.speechSynthesis?.resume(); } catch { /* ignore */ } }}>{paused ? (autoP ? '⏭ Next' : '▶ Resume') : '⏸ Pause'}</button>}
         <span className="mm-speed" role="group" aria-label="Speed">{[1, 0.5, 0.25].map(s => <button key={s} className={'u-chip' + (speed === s ? ' on' : '')} onClick={() => setSpeed(s)}>{s}x</button>)}</span>
         <label className="u-sel"><input type="checkbox" checked={voice} onChange={e => setVoice(e.target.checked)} /> 🔊 voice</label>
         <button className="u-btn" onClick={() => say(word, 0.9)}>🔊 Normal speed</button>
       </div>
-      <p className="u-small">🐼 Pan-chan the panda rides the air from the lungs and shouts the sound as it pops out. 🖌️ The mini mascot paints the part that matters. Voice and drawing are close, not exact.</p>
+      <p className="u-small">👣 Sound by sound / 🧩 Part by part stop automatically so you can read. ▶ Whole word plays smoothly without helpers. 🐼 Pan-chan rides the air and shouts the sound. 👉 The mascot points at the part that matters. 🎊 = something touches.</p>
     </div>
   );
 }
