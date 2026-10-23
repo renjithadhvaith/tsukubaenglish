@@ -91,7 +91,20 @@ function buildSteps(phones: string[], vowelsStress: number[]): Step[] {
   return out;
 }
 
-const BLUE = '#1E5BE6', BLUE_D = '#123C9C', CHEEK = '#F4A09A';
+const SKIN = '#FFE3D3', SKIN_D = '#D99A84', HAIR = '#6B4430', CHEEK = '#FF9DB0', CAV = '#8E3B55';
+const SAYS: Record<string, string> = { p: 'p!', b: 'b!', m: 'mmm', f: 'fff', v: 'vvv', 'θ': 'th', 'ð': 'th', t: 't!', d: 'd!', n: 'nnn', s: 'sss', z: 'zzz', l: 'lll', r: 'rrr', 'ʃ': 'shh', 'ʒ': 'zh', 'tʃ': 'ch!', 'dʒ': 'j!', k: 'k!', g: 'g!', 'ŋ': 'ng', w: 'w!', j: 'y!', h: 'hhh', 'iː': 'eee', i: 'ee', 'ɪ': 'i', e: 'e', 'æ': 'a!', 'ʌ': 'uh', 'ə': 'uh', 'ɑː': 'ahh', 'ɔː': 'aw', 'ʊ': 'oo', 'uː': 'ooo', 'ɜː': 'er' };
+const PAINT_SAY: Record<string, [string, string]> = {
+  lips: ['I’m painting the LIPS! They press together like a sandwich 🥪.', 'くちびるをぬってるよ！サンドイッチみたいにくっつけてね。'],
+  lipteeth: ['TOP TEETH + BOTTOM LIP! Bite your lip gently, like a bunny 🐰.', '上の歯と下くちびる！ウサギみたいにそっとかんでね。'],
+  teeth: ['The TEETH! Your tongue peeks out like a shy turtle 🐢.', '歯だよ！舌がカメみたいにちょっと顔を出すよ。'],
+  ridge: ['This bumpy spot is the RIDGE (歯ぐき). Touch it with your tongue tip!', 'でこぼこの所が歯ぐき。舌先でさわってみて！'],
+  post: ['Just BEHIND the ridge. For r, the tongue floats like a balloon 🎈 — no touching!', '歯ぐきのうしろ。rは舌が風船みたいにうくよ！'],
+  palate: ['The ROOF of your mouth (上あご). The middle of the tongue lifts up.', '上あごだよ。舌の真ん中を上げてね。'],
+  velum: ['The SOFT roof at the back. The back of your tongue pushes up here.', 'おくのやわらかい上あご。舌のおくでおし上げて！'],
+  glottis: ['Down in the THROAT! Just breathe out, like fogging a window: haa.', 'のどの中！窓をくもらせるように、ハー。'],
+  vowel: ['No touching! The JAW and LIPS make the shape. Let your voice flow 🎶.', 'どこもつけないよ！あごとくちびるで形を作って、声を流そう。'],
+};
+const MANNER_SAY: Record<string, string> = { stop: 'Hold the air… then POP! 💥', nasal: 'The soft palate drops: air goes out of the NOSE 👃.', fric: 'Squeeze the air through a tiny gap: hiss! 💨', affr: 'Stop the air, then let it hiss out: ch!', approx: 'Glide smoothly, no pop.', vowel: 'Open and let the voice ring.' };
 const lerp = (a: Pose, b: Pose, t: number): Pose => { const o: any = {}; for (const k in D) o[k] = a[k] + (b[k] - a[k]) * t; return o; };
 const ease = (t: number) => (t < 0.5 ? 2 * t * t : 1 - Math.pow(-2 * t + 2, 2) / 2);
 
@@ -131,18 +144,20 @@ export function MouthMotion({ mode, phones, vowels, word, chunks, title }: { mod
   function fairy(info: Info, p: Pose, u: number) {
     const [x, y] = along(airPath(info, p), fairyT(info, Math.min(1, Math.max(0, u))));
     R0('fairy')?.setAttribute('transform', `translate(${x} ${y})`);
+    const out = fairyT(info, Math.min(1, Math.max(0, u))) > 0.9;
+    const b = R0('bub'); if (b) { b.setAttribute('opacity', out ? '1' : '0'); b.setAttribute('transform', `translate(${Math.max(26, x + 8)} ${Math.max(32, y)})`); }
   }
   function run() {
     cancelAnimationFrame(raf.current); const slow = 1 / speed; setPlaying(true);
-    const seq: { p: Pose; d: number; i: number; info: Info; hold?: boolean }[] = [{ p: poseOf('ə'), d: 280, i: -1, info: S['ə'] }];
-    if (mode === 'sound') { const s = steps[0]; seq.push({ p: poseOf(s.k), d: 1400, i: 0, info: S[s.k], hold: true }, { p: Object.assign({}, D, R), d: 450, i: -1, info: S['ə'] }); }
-    else { steps.forEach((s, i) => { const p = poseOf(s.k); if (s.stress) p.j += 2.5; seq.push({ p, d: s.d, i, info: S[s.k] || S['ə'] }); }); seq.push({ p: Object.assign({}, D, R), d: 420, i: -1, info: S['ə'] }); }
+    const seq: { p: Pose; d: number; i: number; info: Info; hold?: boolean; say?: string }[] = [{ p: poseOf('ə'), d: 280, i: -1, info: S['ə'] }];
+    if (mode === 'sound') { const s = steps[0]; seq.push({ p: poseOf(s.k), d: 1400, i: 0, info: S[s.k], hold: true, say: SAYS[s.k] || s.k }, { p: Object.assign({}, D, R), d: 450, i: -1, info: S['ə'] }); }
+    else { steps.forEach((s, i) => { const p = poseOf(s.k); if (s.stress) p.j += 2.5; seq.push({ p, d: s.d, i, info: S[s.k] || S['ə'], say: SAYS[s.k] || s.k }); }); seq.push({ p: Object.assign({}, D, R), d: 420, i: -1, info: S['ə'] }); }
     if (voice) say(mode === 'sound' ? word : word, speed >= 1 ? 0.8 : speed >= 0.5 ? 0.5 : 0.3);
     let i = 0; let t0 = performance.now(); let from = pose.current; setCur(seq[0].i);
     const tick = (now: number) => {
       const st = seq[i]; const d = st.d * slow; const t = Math.min(1, (now - t0) / d);
       pose.current = lerp(from, st.p, ease(Math.min(1, t / 0.45))); draw(pose.current);
-      if (st.i >= 0) fairy(st.info, st.p, t); else R0('fairy')?.setAttribute('transform', 'translate(226 236)');
+      if (st.i >= 0) { if (R0('bubt') && R0('bubt').textContent !== st.say) R0('bubt').textContent = st.say || ''; fairy(st.info, st.p, t); } else { R0('fairy')?.setAttribute('transform', 'translate(226 236)'); R0('bub')?.setAttribute('opacity', '0'); }
       if (t >= 1) { i++; from = pose.current; t0 = now; if (i >= seq.length) { setPlaying(false); setCur(-1); return; } setCur(seq[i].i); }
       raf.current = requestAnimationFrame(tick);
     };
@@ -156,36 +171,43 @@ export function MouthMotion({ mode, phones, vowels, word, chunks, title }: { mod
   const strongSyl = (vowels || []).findIndex(v => v.s === 1);
   return (
     <div className="mm">
-      {title && <h3 className="mm-title">{title}</h3>}
+      <h3 className="mm-title">👧 Momo’s Mouth{title ? ' · ' + title.replace(/^🎬\s*/, '') : ''}</h3>
       <div className="mm-views">
-        <svg viewBox="0 0 260 240" className="mm-side" role="img" aria-label="Side view inside the mouth">
-          <path d="M150 4 C90 2 62 22 58 48 L54 66 L30 84 Q24 90 32 93 L42 95 Q34 100 34 106 L250 106 L250 4 Z" fill={BLUE} stroke={BLUE_D} strokeWidth="2" />
-          <ellipse cx="118" cy="36" rx="13" ry="15" fill="#151522" /><circle cx="113" cy="30" r="4" fill="#fff" /><path d="M104 14 Q118 6 132 14" stroke="#151522" strokeWidth="4" fill="none" strokeLinecap="round" />
-          <circle cx="98" cy="62" r="9" fill={CHEEK} opacity="0.9" />
-          <path d="M62 84 Q110 64 178 72 L200 88 L200 98 Q150 80 96 88 Q70 92 62 92 Z" fill="#B9C8F5" />
-          <g ref={set('jaw')}><path d="M36 116 Q34 128 44 136 Q60 158 110 166 Q170 176 214 150 L250 150 L250 112 L36 112 Z" fill={BLUE} stroke={BLUE_D} strokeWidth="2" /><path d="M58 118 L196 134" stroke="#C98F86" strokeWidth="2" fill="none" /></g>
-          <path d="M200 96 L208 226 L250 226 L250 96 Z" fill={BLUE} />
-          <path ref={set('cav')} fill="#6E2A3A" />
+        <svg viewBox="0 -10 260 250" className="mm-side" role="img" aria-label="Side view inside the mouth">
+          <path d="M232 236 L232 120 Q246 70 226 40 Q196 2 140 4 Q90 6 66 34 Q56 48 54 60 Q48 68 40 74 Q34 80 40 86 Q44 90 40 94 Q36 98 38 104 L250 104 L250 236 Z" fill={SKIN} stroke={SKIN_D} strokeWidth="2" />
+          <path d="M60 40 Q76 4 140 4 Q204 4 230 40 Q240 58 236 80 Q222 58 196 50 Q160 34 120 30 Q86 28 60 40 Z" fill={HAIR} />
+          <path d="M142 6 Q136 -6 148 -8 Q150 2 142 6 Z" fill="#7FC97F" stroke="#4E9A4E" strokeWidth="1" />
+          <path d="M192 60 Q206 60 206 74 Q206 88 192 88 Q198 74 192 60 Z" fill={SKIN} stroke={SKIN_D} strokeWidth="2" />
+          <ellipse cx="112" cy="50" rx="10" ry="13" fill="#3A2A2A" /><circle cx="108" cy="45" r="4" fill="#fff" /><circle cx="114" cy="56" r="1.8" fill="#fff" />
+          <path d="M100 38 Q96 32 92 34 M104 36 Q102 30 98 30" stroke="#3A2A2A" strokeWidth="2" strokeLinecap="round" fill="none" />
+          <ellipse cx="96" cy="72" rx="10" ry="6" fill={CHEEK} opacity="0.85" />
+          <path d="M62 84 Q110 64 178 72 L200 88 L200 98 Q150 80 96 88 Q70 92 62 92 Z" fill="#F7C9BB" />
+          <g ref={set('jaw')}><path d="M36 116 Q34 128 44 136 Q60 158 110 166 Q170 176 214 150 L250 150 L250 112 L36 112 Z" fill={SKIN} stroke={SKIN_D} strokeWidth="2" /><path d="M58 118 L196 134" stroke="#C98F86" strokeWidth="2" fill="none" /></g>
+          <path d="M200 96 L208 226 L250 226 L250 96 Z" fill={SKIN} />
+          <path ref={set('cav')} fill={CAV} />
           <g ref={set('lt')}><polygon points="49,118 57,118 56,106 50,107" fill="#fff" stroke="#5F5E5A" strokeWidth="1.2" /></g>
           <path d="M58 96 Q70 88 84 88 Q112 72 150 74 Q170 76 182 84" fill="none" stroke="#3B2A40" strokeWidth="2.5" />
           <path ref={set('vel')} fill="none" stroke="#C26A6A" strokeWidth="7" strokeLinecap="round" />
-          <path d="M202 96 L206 224" stroke={BLUE_D} strokeWidth="2" fill="none" />
+          <path d="M202 96 L206 224" stroke={SKIN_D} strokeWidth="2" fill="none" />
           <polygon points="48,97 56,97 55,113 50,112" fill="#fff" stroke="#5F5E5A" strokeWidth="1.2" />
           <path ref={set('tg')} fill="#E8818C" stroke="#993556" strokeWidth="1.5" />
           <path ref={set('ul')} fill="#E85A6B" stroke="#8A2233" strokeWidth="1.2" />
           <path ref={set('ll')} fill="#E85A6B" stroke="#8A2233" strokeWidth="1.2" />
           <ellipse cx="226" cy="236" rx="22" ry="10" fill="#F7C1C1" opacity="0.7" />
           {showPaint && <path key={place + cur} d={PAINT[place]} className="mm-paint" fill="none" stroke="#FFD84D" strokeWidth="6" strokeLinecap="round" strokeLinejoin="round" />}
-          {showPaint && <g className="mm-painter" transform={`translate(${Math.min(200, ppx + 14)} ${Math.min(150, ppy + 10)}) scale(0.32)`}><path d="M30 0 Q40 -6 50 0 L70 60 Q72 74 60 74 L20 74 Q8 74 10 60 Z" fill={BLUE} stroke={BLUE_D} strokeWidth="3" /><circle cx="32" cy="26" r="4" fill="#151522" /><circle cx="48" cy="26" r="4" fill="#151522" /><path d="M34 36 Q40 42 46 36" stroke="#151522" strokeWidth="3" fill="none" /><path d="M10 40 L-14 -10" stroke="#8B5A2B" strokeWidth="5" /><path d="M-14 -10 L-22 -22" stroke="#FFD84D" strokeWidth="9" strokeLinecap="round" /></g>}
+          {showPaint && <g className="mm-painter" transform={`translate(${Math.min(200, ppx + 14)} ${Math.min(150, ppy + 10)}) scale(0.32)`}><path d="M30 0 Q40 -6 50 0 L70 60 Q72 74 60 74 L20 74 Q8 74 10 60 Z" fill="#1E5BE6" stroke="#123C9C" strokeWidth="3" /><circle cx="32" cy="26" r="4" fill="#151522" /><circle cx="48" cy="26" r="4" fill="#151522" /><path d="M34 36 Q40 42 46 36" stroke="#151522" strokeWidth="3" fill="none" /><path d="M10 40 L-14 -10" stroke="#8B5A2B" strokeWidth="5" /><path d="M-14 -10 L-22 -22" stroke="#FFD84D" strokeWidth="9" strokeLinecap="round" /></g>}
           <g ref={set('bz')} className="mm-buzz"><path d="M214 200 l6 -4 l6 4 l6 -4 M214 210 l6 -4 l6 4 l6 -4" fill="none" stroke="#BA7517" strokeWidth="2.5" /></g>
-          <g ref={set('fairy')}><circle r="5" fill="#FFF6B0" stroke="#E0A800" strokeWidth="1.5" /><ellipse cx="-5" cy="-5" rx="5" ry="3" fill="#CFE8FF" stroke="#7CC4FF" /><ellipse cx="5" cy="-5" rx="5" ry="3" fill="#CFE8FF" stroke="#7CC4FF" /><circle cx="-1.5" cy="-1" r="0.9" fill="#151522" /><circle cx="1.5" cy="-1" r="0.9" fill="#151522" /></g>
+          <g ref={set('fairy')}><g className="mm-panda"><ellipse cx="0" cy="6" rx="6" ry="5" fill="#fff" stroke="#2B2B33" strokeWidth="1.2" /><circle cx="-5" cy="-6" r="2.6" fill="#2B2B33" /><circle cx="5" cy="-6" r="2.6" fill="#2B2B33" /><circle cx="0" cy="-1" r="6.5" fill="#fff" stroke="#2B2B33" strokeWidth="1.2" /><ellipse cx="-2.5" cy="-1.5" rx="1.8" ry="2.2" fill="#2B2B33" /><ellipse cx="2.5" cy="-1.5" rx="1.8" ry="2.2" fill="#2B2B33" /><circle cx="-2.2" cy="-2" r="0.7" fill="#fff" /><circle cx="2.8" cy="-2" r="0.7" fill="#fff" /><ellipse cx="0" cy="2" rx="1.2" ry="0.8" fill="#2B2B33" /><circle cx="-4" cy="11" r="1.8" fill="#2B2B33" /><circle cx="4" cy="11" r="1.8" fill="#2B2B33" /></g></g>
+          <g ref={set('bub')} opacity="0"><rect x="-22" y="-30" width="44" height="18" rx="8" fill="#fff" stroke="#2B2B33" strokeWidth="1.4" /><path d="M-4 -12 L0 -6 L4 -12 Z" fill="#fff" stroke="#2B2B33" strokeWidth="1.2" /><text ref={set('bubt')} x="0" y="-17" textAnchor="middle" className="mm-bubt">p!</text></g>
           <text x="60" y="85" className="mm-lbl w">ridge</text><text x="124" y="70" className="mm-lbl w">roof</text><text x="168" y="64" className="mm-lbl w">nose air</text><text x="160" y="236" className="mm-lbl">lungs ▶</text>
         </svg>
-        <svg viewBox="0 0 120 110" className="mm-front" role="img" aria-label="Front view of the lips">
-          <path d="M14 108 L26 22 Q30 6 44 10 Q60 16 76 10 Q90 6 94 22 L106 108 Z" fill={BLUE} stroke={BLUE_D} strokeWidth="2" />
-          <path d="M32 36 Q40 30 48 36 M72 36 Q80 30 88 36" stroke="#151522" strokeWidth="3" fill="none" strokeLinecap="round" />
-          <ellipse cx="40" cy="48" rx="6" ry="7" fill="#151522" /><ellipse cx="80" cy="48" rx="6" ry="7" fill="#151522" /><circle cx="38" cy="45" r="2" fill="#fff" /><circle cx="78" cy="45" r="2" fill="#fff" />
-          <circle cx="28" cy="66" r="6" fill={CHEEK} /><circle cx="92" cy="66" r="6" fill={CHEEK} /><path d="M57 54 Q60 64 63 54" fill="#2E6BF0" stroke={BLUE_D} strokeWidth="1.5" />
+        <svg viewBox="0 -4 120 114" className="mm-front" role="img" aria-label="Front view of the lips">
+          <circle cx="14" cy="62" r="8" fill={SKIN} stroke={SKIN_D} strokeWidth="1.5" /><circle cx="106" cy="62" r="8" fill={SKIN} stroke={SKIN_D} strokeWidth="1.5" />
+          <circle cx="60" cy="58" r="47" fill={SKIN} stroke={SKIN_D} strokeWidth="2" />
+          <path d="M14 52 Q14 10 60 10 Q106 10 106 52 Q96 30 76 26 Q72 38 58 34 Q48 40 40 30 Q22 34 14 52 Z" fill={HAIR} />
+          <path d="M60 11 Q54 0 64 -2 Q66 6 60 11 Z" fill="#7FC97F" stroke="#4E9A4E" strokeWidth="1" />
+          <ellipse cx="40" cy="54" rx="7" ry="9" fill="#3A2A2A" /><ellipse cx="80" cy="54" rx="7" ry="9" fill="#3A2A2A" /><circle cx="37" cy="50" r="2.6" fill="#fff" /><circle cx="77" cy="50" r="2.6" fill="#fff" /><circle cx="42" cy="58" r="1.2" fill="#fff" /><circle cx="82" cy="58" r="1.2" fill="#fff" />
+          <ellipse cx="28" cy="72" rx="8" ry="5" fill={CHEEK} opacity="0.85" /><ellipse cx="92" cy="72" rx="8" ry="5" fill={CHEEK} opacity="0.85" /><path d="M58 66 Q60 69 62 66" fill="none" stroke={SKIN_D} strokeWidth="1.8" strokeLinecap="round" />
           <path ref={set('fl')} fill="#E85A6B" stroke="#8A2233" strokeWidth="1.5" />
           <path ref={set('fm')} fill="#5A1E2B" />
           <rect ref={set('ft')} height="5" rx="1.5" fill="#fff" />
@@ -193,16 +215,17 @@ export function MouthMotion({ mode, phones, vowels, word, chunks, title }: { mod
           <ellipse ref={set('fto')} cx="60" cy="80" rx="6" ry="3.5" fill="#E8818C" stroke="#993556" strokeWidth="1" />
         </svg>
       </div>
+      {showPaint && <div className="mm-say"><span className="mm-sayicon" aria-hidden="true">🖌️</span><div><b>{PAINT_SAY[place] ? PAINT_SAY[place][0] : ''}</b> {MANNER_SAY[finfo.manner]}<br /><span lang="ja" className="u-small">{PAINT_SAY[place] ? PAINT_SAY[place][1] : ''}</span></div></div>}
       {mode === 'word' && <div className="mm-syl">{(sylList.length ? sylList : [word]).map((s, i) => <span key={i} className={(i === strongSyl ? 'st ' : '') + (cur >= 0 && steps[cur] && steps[cur].syl === i ? 'cur' : '')}>{i === strongSyl ? s.toUpperCase() : s}</span>)}</div>}
       {mode === 'word' && <div className="mm-ph">{steps.map((s, i) => <span key={i} className={i === cur ? 'cur' : ''}>{s.k}</span>)}</div>}
-      <p className="mm-cap"><b>/{focus ? focus.k : ''}/</b> {finfo.en} <span lang="ja">{finfo.ja}</span>{finfo.manner === 'nasal' ? ' 👃' : ''}{(finfo.pose.v || finfo.manner === 'vowel') ? ' 🐝 buzz' : ' 🤫 no buzz'}</p>
+      <p className="mm-cap"><b>/{focus ? focus.k : ''}/</b> {finfo.en} <span lang="ja">{finfo.ja}</span>{finfo.manner === 'nasal' ? ' 👃' : ''}{(finfo.pose.v || finfo.manner === 'vowel') ? ' 🔔 voice ON (throat shakes)' : ' 🤫 voice OFF (just air)'}</p>
       <div className="mm-ctl">
         <button className="u-btn u-main" onClick={run} disabled={playing}>▶ {mode === 'sound' ? 'Show the sound' : 'Show the word'}</button>
         <span className="mm-speed" role="group" aria-label="Speed">{[1, 0.5, 0.25].map(s => <button key={s} className={'u-chip' + (speed === s ? ' on' : '')} onClick={() => setSpeed(s)}>{s}x</button>)}</span>
         <label className="u-sel"><input type="checkbox" checked={voice} onChange={e => setVoice(e.target.checked)} /> 🔊 voice</label>
         <button className="u-btn" onClick={() => say(word, 0.9)}>🔊 Normal speed</button>
       </div>
-      <p className="u-small">✨ The air fairy shows where the air goes. 🖌️ Mini mascot paints the part that matters. The speech and the drawing are close, not exact.</p>
+      <p className="u-small">🐼 Pan-chan the panda rides the air from the lungs and shouts the sound as it pops out. 🖌️ The mini mascot paints the part that matters. Voice and drawing are close, not exact.</p>
     </div>
   );
 }
