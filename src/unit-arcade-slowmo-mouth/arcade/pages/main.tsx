@@ -1,0 +1,198 @@
+import { useMemo, useState } from 'react';
+import { DATA, allItemsEverywhere, gradeOf, lockIdFor, parseText, resolveUnit, store, today, unitContent, unitLabel, unitsOf, unitStars, poolFrom, bestStars } from '../lib/core';
+import { useLocks } from '../lib/locks';
+import { useSettings } from '../lib/settings';
+import { go } from '../lib/router';
+import { Gate } from '../components/shell';
+import { Pic } from '../components/ui';
+import { say } from '../lib/speech';
+import { dailyDoneToday, streakNow, isNewGame } from '../lib/rewards';
+import { GAME_META, TABS } from '../games/meta';
+import { setStudentPreview, useStudentPreview, visibleTo } from '../lib/view';
+import { BookletCard } from './booklet';
+import { PicToggle } from '../games/drawmode';
+import { FocusPanel, FocusDock } from '../games/focus';
+
+/** Yellow bar shown to the teacher while previewing the student view. */
+export function PreviewBar() {
+  const L = useLocks(); const pv = useStudentPreview();
+  if (!L.teacher) return null;
+  if (!pv) return null;
+  return (
+    <div className="ua-preview-bar" role="status">
+      <span>👀 Student preview: you see only what students see (open grades and units).</span>
+      <button className="u-btn" onClick={() => setStudentPreview(false)}>✕ Exit preview</button>
+    </div>
+  );
+}
+function CodeToggle({ on, set }: { on: boolean; set: (v: boolean) => void }) {
+  return <button className="u-btn" onClick={() => set(!on)}>{on ? '🙈 Hide locked ones' : '🔑 I have a code'}</button>;
+}
+
+const gc = (gid: string) => `var(--u-${gid})`;
+/** JHS-only activities are hidden on elementary unit pages. */
+const JHS_ONLY = new Set(['fsw', 'opinion', 'hotseat']);
+
+export function Home() {
+  const L = useLocks(); const { s } = useSettings();
+  const all = useMemo(() => allItemsEverywhere(), []);
+  const wod = all.length ? all[(today() * 7919) % all.length] : null;
+  const streak = streakNow(); const done = dailyDoneToday();
+  const lastG = store.get<string>('lastGrade', '');
+  const openGrades = DATA.filter((G: any) => L.isOpen(G.id));
+  const pv = useStudentPreview(); const [showAll, setShowAll] = useState(false);
+  const shown = DATA.filter((G: any) => showAll || visibleTo(L, G.id, pv));
+  return (
+    <div>
+      <PreviewBar />
+      {L.teacher && !pv && <div className="u-row left"><button className="u-btn" onClick={() => setStudentPreview(true)}>👀 Preview as student</button></div>}
+      {L.teacher && !pv && <PicToggle />}
+      {L.teacher && !pv && <FocusPanel />}
+      <BookletCard />
+      <h1 className="u-h1">Pick your grade</h1>
+      <p className="u-lead">Every unit has dozens of games and language activities built from that unit’s words and sentences. Choose a book, then a unit, then play.</p>
+      <div className="u-today">
+        {s.mode === 'tablet' && (
+          <div className="u-card u-daily">
+            <div className="u-flame" aria-hidden="true">🔥</div>
+            <div><h2>Daily Challenge</h2><p>{done ? 'Done for today! Come back tomorrow.' : '8 quick questions. Keep your streak going!'}</p><p className="u-streak">Streak: {streak} {streak === 1 ? 'day' : 'days'}</p></div>
+            {!done && (
+              <div className="u-row left">
+                {(openGrades.length ? openGrades : DATA).map((G: any) => (
+                  <button key={G.id} className={'u-btn' + (lastG === G.id ? ' u-main' : '')} style={{ ['--c' as any]: gc(G.id) }} onClick={() => go('daily/' + G.id)}>Grade {G.grade}</button>
+                ))}
+              </div>
+            )}
+          </div>
+        )}
+        {wod && (
+          <button className="u-card u-wod" onClick={() => say(wod.w)} aria-label={'Word of the day: ' + wod.w + '. Tap to hear it.'}>
+            <span className="u-small">Word of the Day</span><Pic p={wod.p} /><b>{wod.w}</b><span className="u-small">Tap to hear it 🔊</span>
+          </button>
+        )}
+      </div>
+      {L.ready && !shown.length && <p className="u-msg">Nothing is open right now. Your teacher will open your grade in class. 先生が開けるまで待ってね。</p>}
+      <div className="u-carts">
+        {shown.map((G: any) => {
+          const words = G.units.reduce((n: number, u: any) => (u.review ? n : n + unitContent(G.id, u).sets.reduce((a, x) => a + x.items.length, 0)), 0);
+          const em = G.units.filter((u: any) => !u.review && u.n !== 'Talk').slice(0, 4).map((u: any) => u.emoji).join('');
+          const open = L.isOpen(G.id);
+          return (
+            <button key={G.id} className="u-cart" style={{ ['--c' as any]: gc(G.id) }} onClick={() => go(G.id)}>
+              <span className="u-cart-book">{G.book}</span>
+              <span className="u-cart-num">{G.grade}</span>
+              <span className="u-cart-grade">Grade {G.grade} {open ? '' : '🔒'}</span>
+              <span className="u-cart-em" aria-hidden="true">{em}</span>
+              <span className="u-cart-meta">{G.units.filter((u: any) => !u.review).length} units, {words} words</span>
+            </button>
+          );
+        })}
+      </div>
+      {(!L.teacher || pv) && <div className="u-row">{<CodeToggle on={showAll} set={setShowAll} />}</div>}
+      <p className="u-note">Pictures are emoji, so a few words use the closest match. Teachers can fix any word with Edit words on a unit page.</p>
+      <p className="ua-copy">© 2026 Renji Resources (Renjith). All rights reserved. Games, texts and designs may not be copied or reused without permission.</p>
+    </div>
+  );
+}
+
+export function GradePage({ gid }: { gid: string }) {
+  const G: any = gradeOf(gid); const L = useLocks();
+  const pv = useStudentPreview(); const [showAll, setShowAll] = useState(false);
+  const units = unitsOf(gid).filter(u => showAll || visibleTo(L, lockIdFor(gid, u.id), pv));
+  return (
+    <Gate ids={[gid]}>
+      <PreviewBar />
+      <FocusDock />
+      <div className="u-pagehead"><h1>Grade {G.grade}</h1><span className="u-pill" style={{ ['--c' as any]: gc(gid) }}>{G.book}</span></div>
+      <p className="u-goal">Choose a unit.</p>
+      {!units.length && <p className="u-msg">No units are open yet. Your teacher will open one in class.</p>}
+      <div className="u-tiles">
+        {units.map(u => {
+          const n = u.review || u.id === 'mix' ? 0 : unitContent(gid, u).sets.reduce((a, x) => a + x.items.length, 0);
+          const st = unitStars(gid, u.id); const open = L.isOpen(lockIdFor(gid, u.id));
+          return (
+            <button key={u.id} className="u-tile" style={{ ['--c' as any]: gc(gid) }} onClick={() => go(gid + '/' + u.id)}>
+              <span className="u-badge">{u.n === 'Talk' ? '💬' : u.review || u.id === 'mix' ? '★' : u.n}</span>
+              <span className="u-t-emoji" aria-hidden="true">{open ? u.emoji : '🔒'}</span>
+              <span className="u-t-title">{u.title}</span>
+              <span className="u-t-sub">{u.review || u.id === 'mix' ? 'All units mixed' : n + ' words'}{st ? ', ⭐ ' + st : ''}</span>
+            </button>
+          );
+        })}
+      </div>
+      {(!L.teacher || pv) && <div className="u-row left u-gap"><CodeToggle on={showAll} set={setShowAll} /></div>}
+    </Gate>
+  );
+}
+
+export function UnitPage({ gid, uid }: { gid: string; uid: string }) {
+  const [, force] = useState(0);
+  const R = resolveUnit(gid, uid);
+  const key = gid + '/' + uid;
+  const [setIdx, setSetIdxS] = useState<number>(() => store.get<number>('sel.' + key, -1));
+  const [tab, setTab] = useState<string>(() => store.get<string>('tab', 'Warm up'));
+  const [edit, setEdit] = useState(false);
+  if (!R) return <p className="u-msg">Unit not found.</p>;
+  const setSetIdx = (n: number) => { setSetIdxS(n); store.set('sel.' + key, n); };
+  const si = setIdx >= R.sets.length ? -1 : setIdx;
+  const pool = poolFrom(R, si); const all = poolFrom(R, -1);
+  const total = R.sets.reduce((a, x) => a + x.items.length, 0);
+  const games = GAME_META.filter(g => g.tab === tab && !((g.id === 'shop' || JHS_ONLY.has(g.id)) && g.need(pool, R.sents, all)));
+  return (
+    <Gate ids={[gid, lockIdFor(gid, uid)]}>
+      <PreviewBar />
+      <FocusDock />
+      <div className="u-pagehead"><h1>{R.u.title}</h1><span className="u-pill" style={{ ['--c' as any]: gc(gid) }}>{R.G.book}{R.mix ? '' : ', ' + unitLabel(R.u)}</span></div>
+      <p className="u-goal">{R.u.goal}</p>
+      {R.sets.length > 1 && (
+        <div className="u-chips" role="group" aria-label="Word groups">
+          <button className={'u-chip' + (si < 0 ? ' on' : '')} style={{ ['--c' as any]: gc(gid) }} onClick={() => setSetIdx(-1)}>All ({total})</button>
+          {R.sets.map((x, i) => <button key={i} className={'u-chip' + (si === i ? ' on' : '')} style={{ ['--c' as any]: gc(gid) }} onClick={() => setSetIdx(i)}>{x.name} ({x.items.length})</button>)}
+        </div>
+      )}
+      <div className="u-preview">
+        {pool.slice(0, 18).map((it, i) => <button key={i} className="u-pv" onClick={() => say(it.w)}><Pic p={it.p} />{it.w}</button>)}
+        {pool.length > 18 && <span className="u-pv">+{pool.length - 18} more</span>}
+      </div>
+      <div className="u-tabs" role="tablist">
+        {TABS.map(t => <button key={t} role="tab" aria-selected={tab === t} className={'u-tab' + (tab === t ? ' on' : '')} style={{ ['--c' as any]: gc(gid) }} onClick={() => { setTab(t); store.set('tab', t); }}>{t}</button>)}
+      </div>
+      <div className="u-games">
+        {games.map(g => {
+          const st = bestStars(key + '/' + g.id); const fresh = g.isNew && isNewGame(g.id);
+          return (
+            <button key={g.id} className="u-game" style={{ ['--c' as any]: gc(gid) }} onClick={() => go(key + '/' + g.id)}>
+              {fresh && <span className="u-new">NEW</span>}
+              <span className="u-ge" aria-hidden="true">{g.emoji}</span>
+              <h3>{g.name}</h3><p>{g.desc}</p>
+              <span className="u-gmeta"><span className="u-pill">{g.modes}</span><span className="u-gstars" aria-label={st + ' stars'}>{'★'.repeat(st)}<i>{'★'.repeat(3 - st)}</i></span></span>
+            </button>
+          );
+        })}
+      </div>
+      {!R.mix && <div className="u-row left u-gap"><button className="u-btn" onClick={() => setEdit(true)}>✎ Edit words</button>{R.edited && <span className="u-pill">Edited</span>}</div>}
+      {edit && <Editor gid={gid} uid={uid} text={R.text} sents={R.sents} onClose={() => { setEdit(false); force(x => x + 1); }} />}
+    </Gate>
+  );
+}
+
+function Editor({ gid, uid, text, sents, onClose }: { gid: string; uid: string; text: string; sents: string[]; onClose: () => void }) {
+  const [t, setT] = useState(text); const [s, setS] = useState(sents.join('\n')); const [err, setErr] = useState('');
+  const key = 'edit.' + gid + '.' + uid;
+  return (
+    <div className="u-veil" onClick={e => { if (e.target === e.currentTarget) onClose(); }}>
+      <div className="u-dlg" role="dialog" aria-modal="true" aria-label="Edit words">
+        <h2>Edit words</h2>
+        <p>One word per line: <b>word | picture | Japanese | price</b> (price is optional). Start a group with <b># Group name</b>. You can paste rows from Excel (columns in the same order). Edits stay on this device.</p>
+        <label htmlFor="ew">Words</label><textarea id="ew" value={t} onChange={e => setT(e.target.value)} spellCheck={false} />
+        <label htmlFor="es">Sentences (one per line)</label><textarea id="es" className="short" value={s} onChange={e => setS(e.target.value)} spellCheck={false} />
+        {err && <p className="u-msg">{err}</p>}
+        <div className="u-row left">
+          <button className="u-btn u-main" onClick={() => { if (!parseText(t).length) { setErr('Please keep at least one word.'); return; } store.set(key, { text: t, sents: s.split(/\r?\n/).map(x => x.trim()).filter(Boolean) }); onClose(); }}>Save</button>
+          <button className="u-btn" onClick={onClose}>Cancel</button>
+          <button className="u-btn" onClick={() => { store.del(key); onClose(); }}>Reset to original</button>
+        </div>
+      </div>
+    </div>
+  );
+}
