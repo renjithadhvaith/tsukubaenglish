@@ -10,6 +10,7 @@ import { dailyDoneToday, streakNow, isNewGame } from '../lib/rewards';
 import { GAME_META, TABS } from '../games/meta';
 import { setStudentPreview, useStudentPreview, visibleTo } from '../lib/view';
 import { BookletCard } from './booklet';
+import { PicToggle } from '../games/drawmode';
 
 /** Yellow bar shown to the teacher while previewing the student view. */
 export function PreviewBar() {
@@ -44,9 +45,10 @@ export function Home() {
     <div>
       <PreviewBar />
       {L.teacher && !pv && <div className="u-row left"><button className="u-btn" onClick={() => setStudentPreview(true)}>👀 Preview as student</button></div>}
+      {L.teacher && !pv && <PicToggle />}
       <BookletCard />
       <h1 className="u-h1">Pick your grade</h1>
-      <p className="u-lead">Every unit has 16 games built from that unit’s words and sentences. Choose a book, then a unit, then play.</p>
+      <p className="u-lead">Every unit has dozens of games and language activities built from that unit’s words and sentences. Choose a book, then a unit, then play.</p>
       <div className="u-today">
         {s.mode === 'tablet' && (
           <div className="u-card u-daily">

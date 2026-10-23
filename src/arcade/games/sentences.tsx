@@ -10,6 +10,7 @@ import { sfx } from '../lib/sfx';
 import './sentences.css';
 import { SOUND_GAMES } from './sounds';
 import { ACTIVITY_GAMES } from './activities';
+import './drawmode';
 
 /* ---------- small helpers ---------- */
 function shuffle<T>(a: T[]): T[] { const r = a.slice(); for (let i = r.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); const t = r[i]; r[i] = r[j]; r[j] = t; } return r; }
