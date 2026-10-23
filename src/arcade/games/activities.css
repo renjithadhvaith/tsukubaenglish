@@ -128,3 +128,12 @@
 .zd-pic{ font-size:9rem; line-height:1; transition:transform .6s ease, filter .6s; }
 .hh-scene{ display:flex; flex-direction:column; align-items:center; gap:.4rem; text-align:center; background:#1d1b2e; color:#F3EFFF; border:4px solid #3c3560; border-radius:24px; padding:1rem 1.2rem; margin:.4rem 0 .8rem; box-shadow:0 7px 0 #0c0a16; font-size:clamp(1.1rem,3.6vw,1.45rem); font-family:var(--u-display); }
 .hh-scene p{ margin:.3rem 0; } .hh-ghost{ background:#EFE8FF; color:#2a1440; }
+/* Dark-mode text fix: buttons, selects and inputs always use the theme ink */
+:where(.ua) :where(button, select, input, textarea){ color:var(--u-ink); }
+.ua-preview-bar .u-btn{ background:#fff!important; color:#16203F!important; }
+/* Focus sounds */
+.ua-focus .u-row{ margin:.2rem 0; } .ua-focus input[type=range]{ width:10rem; vertical-align:middle; }
+.ua-focus-dock{ display:flex; flex-wrap:wrap; gap:.5rem; align-items:center; justify-content:flex-end; margin:0 0 .6rem; font-weight:800; font-size:.95rem; }
+.ua-focus-dock select{ font:inherit; }
+/* Dark-mode: light-coloured cards keep dark text */
+.jh-rc.diff,.jh-step.goal,.jh-step.fail,.sg-reel,.sg-heads.ok .sg-hcard,.sg-heads.pass .sg-hcard,.sg-person.found,.sg-yes,.sg-no,.sg-tt.lie,.sg-tt.truth,.sg-scard.shark,.sg-scard.tornado,.sg-mcard.q,.sg-mcell.place,.sg-mcell.hit,.sg-pin,.sg-bcell.hit,.sg-bcell.miss,.sg-omikuji,.u-banner,.la-best,.u-pill.on,.jh-turn{ color:#16203F!important; }

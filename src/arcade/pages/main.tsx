@@ -11,6 +11,7 @@ import { GAME_META, TABS } from '../games/meta';
 import { setStudentPreview, useStudentPreview, visibleTo } from '../lib/view';
 import { BookletCard } from './booklet';
 import { PicToggle } from '../games/drawmode';
+import { FocusPanel, FocusDock } from '../games/focus';
 
 /** Yellow bar shown to the teacher while previewing the student view. */
 export function PreviewBar() {
@@ -46,6 +47,7 @@ export function Home() {
       <PreviewBar />
       {L.teacher && !pv && <div className="u-row left"><button className="u-btn" onClick={() => setStudentPreview(true)}>👀 Preview as student</button></div>}
       {L.teacher && !pv && <PicToggle />}
+      {L.teacher && !pv && <FocusPanel />}
       <BookletCard />
       <h1 className="u-h1">Pick your grade</h1>
       <p className="u-lead">Every unit has dozens of games and language activities built from that unit’s words and sentences. Choose a book, then a unit, then play.</p>
@@ -100,6 +102,7 @@ export function GradePage({ gid }: { gid: string }) {
   return (
     <Gate ids={[gid]}>
       <PreviewBar />
+      <FocusDock />
       <div className="u-pagehead"><h1>Grade {G.grade}</h1><span className="u-pill" style={{ ['--c' as any]: gc(gid) }}>{G.book}</span></div>
       <p className="u-goal">Choose a unit.</p>
       {!units.length && <p className="u-msg">No units are open yet. Your teacher will open one in class.</p>}
@@ -138,6 +141,7 @@ export function UnitPage({ gid, uid }: { gid: string; uid: string }) {
   return (
     <Gate ids={[gid, lockIdFor(gid, uid)]}>
       <PreviewBar />
+      <FocusDock />
       <div className="u-pagehead"><h1>{R.u.title}</h1><span className="u-pill" style={{ ['--c' as any]: gc(gid) }}>{R.G.book}{R.mix ? '' : ', ' + unitLabel(R.u)}</span></div>
       <p className="u-goal">{R.u.goal}</p>
       {R.sets.length > 1 && (
