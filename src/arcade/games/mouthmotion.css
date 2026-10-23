@@ -17,8 +17,6 @@
 @keyframes mm-bz{ from{ transform:translateX(-1.5px); } to{ transform:translateX(1.5px); } }
 .mm-paint{ stroke-dasharray:160; stroke-dashoffset:160; animation:mm-paint .8s ease-out forwards; opacity:.9; }
 @keyframes mm-paint{ to{ stroke-dashoffset:0; } }
-.mm-painter{ animation:mm-bob .5s ease-in-out infinite alternate; }
-@keyframes mm-bob{ to{ transform:translateY(-2px); } }
 .mm-syl{ display:flex; gap:.35rem; justify-content:center; flex-wrap:wrap; margin:.5rem 0 .2rem; }
 .mm-syl span{ border:2px solid var(--u-line); border-radius:10px; padding:.1rem .6rem; font-family:var(--u-display); font-size:1.2rem; }
 .mm-syl span.st{ font-size:1.5rem; } .mm-syl span.cur{ background:#FFE08A; color:#3a2a00; }

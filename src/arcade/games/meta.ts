@@ -4,7 +4,7 @@ import { soundNeed } from './sounds';
 import { langNeed } from './langacts';
 import { jhsNeed } from './jhsacts';
 import { typeNeed } from './typegames';
-export type Tab = 'Warm up' | 'Listen' | 'Sounds' | 'Speak' | 'Read & Write' | 'Sentences' | 'Think!' | 'Team' | 'Activities';
+export type Tab = 'Warm up' | 'Listen' | 'Sounds' | 'Speak' | 'Read & Write' | 'Sentences' | 'Think!' | 'Team' | 'Activities' | 'Fun';
 export type Meta = { id: string; name: string; emoji: string; tab: Tab; desc: string; modes: string; isNew?: boolean; need: (pool: Item[], sents: string[], all: Item[]) => string | null };
 const pics = (n: number) => (pool: Item[]) => distinctPicCount(pool) >= n ? null : `This game needs at least ${n} different pictures.`;
 export const GAME_META: Meta[] = [
@@ -55,6 +55,9 @@ export const GAME_META: Meta[] = [
   { id: 'quiz', name: 'Team Quiz', emoji: '🏆', tab: 'Team', desc: 'Teams take turns. Watch for chance cards!', modes: '📺', need: pics(3) },
   { id: 'wheel', name: 'Lucky Wheel', emoji: '🎡', tab: 'Team', desc: 'Spin for a word and a challenge.', modes: '📺', isNew: true, need: p => p.length ? null : 'No words.' },
   { id: 'shop', name: 'Shop Challenge', emoji: '🛒', tab: 'Team', desc: 'Order a meal within your budget.', modes: '📱📺', isNew: true, need: (_p, _s, all) => all.filter(i => i.price !== undefined).length >= 6 ? null : 'Only for units with prices (Grade 5 Unit 6).' },
+  { id: 'catapult', name: 'Catapult Critters', emoji: '🐦', tab: 'Fun', desc: 'Answer a question, then fling birds at the block towers!', modes: '📱', isNew: true, need: () => null },
+  { id: 'slicer', name: 'Word Slicer', emoji: '🍉', tab: 'Fun', desc: 'Swipe the fruit with the right answer. Avoid the 💣!', modes: '📱', isNew: true, need: () => null },
+  { id: 'checkmate', name: 'Checkmate Quest', emoji: '♟️', tab: 'Fun', desc: 'Answer to unlock each mate-in-one chess puzzle.', modes: '📱📺', isNew: true, need: () => null },
   { id: 'gapglimpse', name: 'Gap Glimpse', emoji: '🕳️', tab: 'Read & Write', desc: 'A word slides past a tiny gap. Catch a glimpse, then type it!', modes: '📱', isNew: true, need: p => typeNeed(p) },
   { id: 'blinktype', name: 'Blink & Type', emoji: '⚡', tab: 'Read & Write', desc: 'The word flashes or floats away. Remember it and type it!', modes: '📱', isNew: true, need: p => typeNeed(p) },
   { id: 'halfhalf', name: 'Half & Half', emoji: '🧩', tab: 'Read & Write', desc: 'Match the two halves of each sentence. 1 or 2 players!', modes: '📱📺', isNew: true, need: () => null },
@@ -90,4 +93,4 @@ export const GAME_META: Meta[] = [
   { id: 'survey2', name: 'Survey → Chart → Report', emoji: '📊', tab: 'Activities', desc: 'Integrated skills: ask classmates, tally, read the chart, write a report.', modes: '📱📺', isNew: true, need: () => null },
   { id: 'recrev', name: 'Record → Replay → Revise', emoji: '🎙️', tab: 'Activities', desc: 'ICT: record a 30-second speech, listen back, check, improve.', modes: '📱', isNew: true, need: () => null },
 ];
-export const TABS: Tab[] = ['Warm up', 'Listen', 'Sounds', 'Speak', 'Read & Write', 'Sentences', 'Think!', 'Team', 'Activities'];
+export const TABS: Tab[] = ['Warm up', 'Listen', 'Sounds', 'Speak', 'Read & Write', 'Sentences', 'Think!', 'Team', 'Activities', 'Fun'];

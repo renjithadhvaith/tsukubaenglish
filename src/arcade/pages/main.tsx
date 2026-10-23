@@ -12,6 +12,7 @@ import { setStudentPreview, useStudentPreview, visibleTo } from '../lib/view';
 import { BookletCard } from './booklet';
 import { PicToggle } from '../games/drawmode';
 import { FocusPanel, FocusDock } from '../games/focus';
+import { FunZone } from '../games/funzone';
 
 /** Yellow bar shown to the teacher while previewing the student view. */
 export function PreviewBar() {
@@ -49,6 +50,7 @@ export function Home() {
       {L.teacher && !pv && <PicToggle />}
       {L.teacher && !pv && <FocusPanel />}
       <BookletCard />
+      <FunZone />
       <h1 className="u-h1">Pick your grade</h1>
       <p className="u-lead">Every unit has dozens of games and language activities built from that unit’s words and sentences. Choose a book, then a unit, then play.</p>
       <div className="u-today">
