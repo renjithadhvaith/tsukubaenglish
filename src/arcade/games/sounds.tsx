@@ -10,6 +10,7 @@ import { say, stopSpeech } from '../lib/speech';
 import { sfx } from '../lib/sfx';
 import './sentences.css';
 import './sounds.css';
+import { MouthMotion } from './mouthmotion';
 
 export const TOOL_LINKS = {
   garden: { name: 'The Sound Garden', emoji: '🌸', url: 'https://renjithadhvaith.github.io/the-sound-garden/', desc: 'A talking vowel chart. Tap a flower to hear each vowel.' },
@@ -349,6 +350,7 @@ export function MouthDetective({ ctx }: { ctx: GameCtx }) {
           {cat.tip && <p className="sd-tip">💡 {cat.tip}</p>}
           <ToolLink k="forge" /></div>
       </div>}
+      {done && <MouthMotion key={cur.it.w} mode="sound" phones={[cur.f.first]} word={cur.it.w} title="🎬 Slow motion: the first sound" />}
       {done && <NextBtn last={r + 1 >= order.length} onClick={next} />}
     </div>
   );
@@ -392,6 +394,7 @@ export function StressHop({ ctx }: { ctx: GameCtx }) {
         <div className="u-row"><button className="u-btn" onClick={() => say(cur.it.w, 0.7)}>✅ Natural</button><button className="u-btn" onClick={() => speakSeq(ch, 0.9)}>🤖 Flat robot</button></div>
         <span className="u-small">Japanese gives every beat the same size. English doesn’t! <span lang="ja">英語は強弱がはっきり。</span></span>
         <div className="u-row"><ToolLink k="scope" /></div></div>}
+      {done && <MouthMotion key={cur.it.w} mode="word" phones={f.phones} vowels={f.vowels} chunks={f.chunks} word={cur.it.w} title="🎬 Slow motion: the whole word" />}
       {done && <NextBtn last={r + 1 >= order.length} onClick={next} />}
     </div>
   );
@@ -460,7 +463,21 @@ export function SoundLab({ ctx }: { ctx: GameCtx }) {
           </div>); })}
       </div>
       {open && <div ref={ref} className="sd-frame"><iframe title={TOOL_LINKS[open].name} src={TOOL_LINKS[open].url} allow="autoplay; microphone" loading="lazy" /><p className="u-small">If it stays blank, use “New tab ↗”.</p></div>}
+      <SlowMoPicker ctx={ctx} />
       {!ctx.tv && <p className="u-small u-center">Tip: on the TV, open one here and use it full screen with the class.</p>}
+    </div>
+  );
+}
+function SlowMoPicker({ ctx }: { ctx: GameCtx }) {
+  const words = useMemo(() => withInfo(ctx.pool, f => f.phones.length > 0).slice(0, 40), [ctx]);
+  const [w, setW] = useState<number>(-1);
+  if (!words.length) return null;
+  const x = words[w];
+  return (
+    <div className="sd-slowmo">
+      <h3 className="u-center">🎬 Mouth in slow motion <span lang="ja" className="u-small">口の動きをスローで見よう</span></h3>
+      <div className="la-chips">{words.map((y, i) => <button key={y.it.w} className={'u-chip' + (i === w ? ' on' : '')} onClick={() => setW(i)}>{y.it.w}</button>)}</div>
+      {x && <MouthMotion key={x.it.w} mode="word" phones={x.f.phones} vowels={x.f.vowels} chunks={x.f.chunks} word={x.it.w} />}
     </div>
   );
 }
