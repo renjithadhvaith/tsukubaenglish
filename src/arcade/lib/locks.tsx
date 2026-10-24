@@ -174,7 +174,7 @@ export function LocksProvider({ children }: { children: React.ReactNode }) {
   };
 
   const teacherUpdate = async (ids: string[], u: Upd): Promise<string | null> => {
-    if (u.code !== undefined && !/^[0-9]{4,6}$/.test(u.code)) return 'The code must be 4 to 6 numbers.';
+    if (u.code !== undefined && !/^[0-9]{6}$/.test(u.code)) return 'The code must be 6 numbers.';
     const c = clientRef.current;
     if (!c) {
       const m = localRows(); const h = u.code !== undefined ? await sha(u.code) : null;

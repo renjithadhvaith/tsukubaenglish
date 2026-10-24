@@ -111,7 +111,7 @@ export function Keypad({ value, onChange, onOk, shake }: { value: string; onChan
   return (
     <div className={'u-keypad' + (shake ? ' u-shake' : '')}>
       <div className="u-dots" aria-label={value.length + ' numbers entered'}>
-        {Array.from({ length: Math.max(4, value.length) }, (_, i) => <span key={i} className={i < value.length ? 'on' : ''} />)}
+        {Array.from({ length: Math.max(6, value.length) }, (_, i) => <span key={i} className={i < value.length ? 'on' : ''} />)}
       </div>
       <div className="u-keys">
         {['1', '2', '3', '4', '5', '6', '7', '8', '9', '⌫', '0', 'OK'].map(k => (

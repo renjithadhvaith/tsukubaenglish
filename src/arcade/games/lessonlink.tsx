@@ -81,7 +81,7 @@ export function LessonLink() {
     if (r !== 'missing') { setMsg('Could not unlock: ' + r); setBusy(false); return; }
     // before SQL 0003: set the same password again → lock version changes → device lockouts reset
     let code = saved[g]?.pw;
-    if (!code) { code = (typeof window !== 'undefined' ? window.prompt('Type the password for ' + (LBL[g] || g) + ' (4 to 6 numbers). Students will type this to get in.') : '') || ''; if (!/^[0-9]{4,6}$/.test(code)) { setMsg('Not changed: the password must be 4 to 6 numbers.'); setBusy(false); return; } }
+    if (!code) { code = (typeof window !== 'undefined' ? window.prompt('Type the password for ' + (LBL[g] || g) + ' (6 numbers). Students will type this to get in.') : '') || ''; if (!/^[0-9]{6}$/.test(code)) { setMsg('Not changed: the password must be 6 numbers.'); setBusy(false); return; } }
     const err = await L.teacherUpdate([g], { code, enabled: true });
     if (!err && !saved[g]) { const s2 = { ...saved }; s2[g] = { pw: code, uid: '', until: 0 }; save(s2); }
     setMsg(err ? 'Could not unlock: ' + err : '🔓 Blocked devices for ' + (LBL[g] || g) + ' are unlocked. Password: ' + code + ' (students type it again).');

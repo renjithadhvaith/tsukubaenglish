@@ -44,8 +44,8 @@ function Row({ id, label, sub }: { id: string; label: string; sub?: boolean }) {
     <div className={'u-lrow' + (sub ? ' sub' : '')}>
       <span className="u-lname">{label}{r.is_default ? <em className="u-warn-tag">code 0000</em> : null}</span>
       <label className="u-switch"><input type="checkbox" checked={r.enabled} onChange={e => act({ enabled: e.target.checked }, e.target.checked ? 'Locked' : 'Open for everyone')} disabled={busy} /> {r.enabled ? '🔒 Locked' : '🔓 Open'}</label>
-      <span className="u-lcode"><input inputMode="numeric" pattern="[0-9]*" maxLength={6} placeholder="New code" value={code} onChange={e => setCode(e.target.value.replace(/\D/g, ''))} aria-label={'New code for ' + label} />
-        <button className="u-btn" disabled={busy || code.length < 4} onClick={() => { act({ code }, 'Code changed'); setCode(''); }}>Set</button></span>
+      <span className="u-lcode"><input inputMode="numeric" pattern="[0-9]*" maxLength={6} placeholder="6 numbers" value={code} onChange={e => setCode(e.target.value.replace(/\D/g, ''))} aria-label={'New code for ' + label} />
+        <button className="u-btn" disabled={busy || code.length !== 6} onClick={() => { act({ code }, 'Code changed'); setCode(''); }}>Set</button></span>
       <select aria-label="Open for this lesson" value="" onChange={e => { if (e.target.value) act({ openMinutes: +e.target.value }, 'Open for ' + e.target.value + ' minutes'); }} disabled={busy}>
         <option value="">Open for lesson…</option>{[15, 30, 45, 90].map(m => <option key={m} value={m}>{m} minutes</option>)}
       </select>
@@ -67,8 +67,8 @@ function GradeBlock({ gid }: { gid: string }) {
       <div className="u-row left">
         <button className="u-btn" onClick={() => bulk({ enabled: true }, 'All units locked')}>Lock all units</button>
         <button className="u-btn" onClick={() => bulk({ openMinutes: 45 }, 'All units open for 45 minutes')}>Open all units for 45 min</button>
-        <span className="u-lcode"><input inputMode="numeric" maxLength={6} placeholder="Code for all units" value={code} onChange={e => setCode(e.target.value.replace(/\D/g, ''))} />
-          <button className="u-btn" disabled={code.length < 4} onClick={() => { bulk({ code }, 'Same code set for all units'); setCode(''); }}>Set for all</button></span>
+        <span className="u-lcode"><input inputMode="numeric" maxLength={6} placeholder="6 numbers for all units" value={code} onChange={e => setCode(e.target.value.replace(/\D/g, ''))} />
+          <button className="u-btn" disabled={code.length !== 6} onClick={() => { bulk({ code }, 'Same code set for all units'); setCode(''); }}>Set for all</button></span>
         <button className="u-btn" onClick={() => setOpen(o => !o)}>{open ? 'Hide units' : 'Show units'}</button>
         <span className="u-small">{msg}</span>
       </div>
@@ -129,7 +129,7 @@ export function Teacher() {
         <label className="u-sel"><input type="checkbox" checked={s.relax} onChange={e => update({ relax: e.target.checked })} /> Relax mode (no timers)</label>
         <label className="u-sel">Volume <input type="range" min={0} max={1} step={0.1} value={s.volume} onChange={e => update({ volume: +e.target.value })} /></label>
         <label className="u-sel">Class size for “Who answers?” <input type="number" min={2} max={45} value={s.classSize} onChange={e => update({ classSize: +e.target.value || 30 })} /></label>
-        {!L.cloud && <div className="u-row left"><input inputMode="numeric" maxLength={6} placeholder="New teacher code" value={newPin} onChange={e => setNewPin(e.target.value.replace(/\D/g, ''))} /><button className="u-btn" disabled={newPin.length < 4} onClick={async () => { await L.auth.setLocalTeacherCode(newPin); setNewPin(''); sfx.good(); }}>Change teacher code</button></div>}
+        {!L.cloud && <div className="u-row left"><input inputMode="numeric" maxLength={6} placeholder="New teacher code (6 numbers)" value={newPin} onChange={e => setNewPin(e.target.value.replace(/\D/g, ''))} /><button className="u-btn" disabled={newPin.length !== 6} onClick={async () => { await L.auth.setLocalTeacherCode(newPin); setNewPin(''); sfx.good(); }}>Change teacher code</button></div>}
         <div className="u-row left">{L.cloud ? <button className="u-btn" onClick={() => L.auth.signOut()}>Sign out</button> : <button className="u-btn" onClick={() => L.auth.endLocalTeacher()}>Leave teacher mode</button>}</div>
       </section>
     </div>

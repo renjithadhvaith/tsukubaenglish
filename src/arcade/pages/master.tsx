@@ -25,6 +25,7 @@ export function MasterSwitch() {
   const idsFor = (g?: string) => rows.filter(r => !g || r.id === g || r.id.startsWith(g + '/')).map(r => r.id);
   const run = async (lockIds: string[], u: Upd, ok: string) => {
     if (!lockIds.length) { setMsg('No locks found for this grade yet.'); return; }
+    if (u.new_code !== undefined && !/^[0-9]{6}$/.test(u.new_code)) { setMsg('The code must be 6 numbers.'); return; }
     setBusy(true); setMsg('');
     const { error } = await c.rpc('teacher_update', {
       lock_ids: lockIds, new_code: u.new_code ?? null, new_enabled: u.new_enabled ?? null,
@@ -46,8 +47,8 @@ export function MasterSwitch() {
         <button className="u-btn" disabled={busy} onClick={() => void openAll()}>🔓 Open everything</button>
       </div>
       <div className="u-row left">
-        <input inputMode="numeric" maxLength={6} placeholder="One code for all" value={code} onChange={e => setCode(e.target.value.replace(/\D/g, ''))} aria-label="One code for every grade and unit" />
-        <button className="u-btn" disabled={busy || code.length < 4} onClick={() => { void run(idsFor(), { new_code: code }, 'The same code is now set for every grade and unit.'); setCode(''); }}>Set for everything</button>
+        <input inputMode="numeric" maxLength={6} placeholder="6-number code" value={code} onChange={e => setCode(e.target.value.replace(/\D/g, ''))} aria-label="One code for every grade and unit" />
+        <button className="u-btn" disabled={busy || code.length !== 6} onClick={() => { void run(idsFor(), { new_code: code }, 'The same code is now set for every grade and unit.'); setCode(''); }}>Set for everything</button>
       </div>
       <div className="st-mgrid">
         {GRADES.map(g => {
