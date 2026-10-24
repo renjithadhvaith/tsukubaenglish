@@ -78,6 +78,7 @@ export function Gate({ ids, children }: { ids: string[]; children: React.ReactNo
 
 export function Header({ parts }: { parts: string[] }) {
   const { s, update } = useSettings();
+  useEffect(() => { try { document.title = 'Renjith’s Learning Hub'; } catch { /* ignore */ } }, [parts.join('/')]); // eslint-disable-line react-hooks/exhaustive-deps
   const crumbs: { label: string; go: string }[] = [{ label: 'Home', go: '' }];
   const [a, b, c] = parts;
   if (a === 'teacher') crumbs.push({ label: 'Teacher', go: 'teacher' });
@@ -94,7 +95,10 @@ export function Header({ parts }: { parts: string[] }) {
   };
   return (
     <header className="u-top">
-      <button className="u-brand" onClick={() => go('')}>Unit Arcade</button>
+      <button className="u-brand ua-brand" onClick={() => go('')} aria-label="Renjith's Learning Hub: Empowering Minds, One Lesson at a Time. Home">
+        <span className="ua-bname"><span className="ua-bwho">Renjith’s </span>Learning Hub</span>
+        <span className="ua-btag">Empowering Minds, One Lesson at a Time</span>
+      </button>
       <nav className="u-crumbs" aria-label="Where you are">
         {crumbs.map((cr, i) => (
           <React.Fragment key={i}>

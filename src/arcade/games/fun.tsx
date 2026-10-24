@@ -490,7 +490,7 @@ export function Shop({ ctx }: { ctx: GameCtx }) {
   const menu = useMemo(() => ctx.all.filter(i => i.price !== undefined), [ctx.all]);
   const [mode, setMode] = useState<'' | 'budget' | 'price'>('');
   if (!mode) return (
-    <div className="u-start"><div className="u-big">🛒</div><p>Welcome to the Unit Arcade Restaurant!</p>
+    <div className="u-start"><div className="u-big">🛒</div><p>Welcome to the Learning Hub Restaurant!</p>
       <div className="u-row"><button className="u-btn u-main u-big-btn" onClick={() => setMode('budget')}>Budget Lunch</button><button className="u-btn u-big-btn" onClick={() => setMode('price')}>How much is it?</button></div></div>
   );
   return mode === 'budget' ? <ShopBudget ctx={ctx} menu={menu} /> : <ShopPrice ctx={ctx} menu={menu} />;

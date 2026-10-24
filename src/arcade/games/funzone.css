@@ -63,3 +63,6 @@ html.ua-tv .fz-c4{ width:min(70vw,62vh,46rem); }
 .fz-beach{ position:absolute; right:.3rem; top:50%; transform:translateY(-50%); font-size:2rem; opacity:.8; pointer-events:none; }
 html.ua-tv .fz-pond{ width:min(92vw,70rem); } html.ua-tv .fz-shell{ font-size:1.5rem; } html.ua-tv .fz-lane{ height:5.5rem; }
 @media (prefers-reduced-motion:reduce){ .fz-reels.spin .fz-reel,.fz-reels.jack{ animation:none; } }
+
+.fz-coin{ display:inline-block; width:1.05em; height:1.05em; vertical-align:-.15em; border-radius:50%; background:radial-gradient(circle at 35% 30%,#FFF3BF 0 18%,#FCC419 40%,#E67700 100%); box-shadow:inset 0 0 0 .1em #B35900, 0 1px 0 rgba(0,0,0,.25); position:relative; }
+.fz-coin::after{ content:""; position:absolute; inset:28%; border-radius:50%; border:.08em solid rgba(179,89,0,.6); }

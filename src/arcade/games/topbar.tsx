@@ -24,6 +24,8 @@ function applyLang() { const r = root(); if (r) r.classList.toggle('ua-en-only',
   }, true);
   const st = document.createElement('style');
   st.textContent = 'html.ua-en-only [lang="ja"]{display:none!important}'
+    + '.ua-brand{display:inline-flex;flex-direction:column;align-items:flex-start;line-height:1.05;text-align:left;max-width:100%}.ua-bname{white-space:nowrap}.ua-btag{font-family:var(--u-body);font-weight:700;font-size:.68rem;opacity:.85;letter-spacing:.2px;white-space:nowrap;margin-top:.12rem}'
+    + '@media (max-width:899px){.ua-btag{display:none}}@media (max-width:519px){.ua-bwho{display:none}.ua-brand{font-size:1.2rem!important}}'
     + 'html.ua-laptop .u-tools button[title="My Tablet mode"]{font-size:0!important}'
     + 'html.ua-laptop .u-tools button[title="My Tablet mode"]::after{content:"💻";font-size:1.5rem;line-height:1}'
     + 'html.ua-laptop{font-size:112.5%}html.ua-laptop .mm{max-width:1000px}'
@@ -36,6 +38,18 @@ function applyLang() { const r = root(); if (r) r.classList.toggle('ua-en-only',
     + '.u-wod{min-width:0;overflow:hidden}.u-wod .u-pic.u-txt{font-size:clamp(1rem,3.2vw,1.6rem)!important;white-space:normal;overflow-wrap:anywhere;max-width:100%;line-height:1.25}.u-wod b{overflow-wrap:anywhere}';
   let pend = 0; new MutationObserver(() => { if (pend) return; pend = 1; setTimeout(() => { pend = 0; markStats(); }, 80); }).observe(document.body || document.documentElement, { childList: true, subtree: true });
   document.head.appendChild(st);
+  /* Newer emoji (🪙 🪑 🪢 …) are missing on Windows 10, which shows ☒ boxes. Load Google's Noto Color Emoji
+     as a fallback: iPhone/Mac keep Apple emoji, Windows keeps Segoe for the emoji it has, and only the
+     missing ones come from Noto (Google sends just the small pieces that are needed). */
+  if (!document.getElementById('ua-emoji-font')) {
+    const ln = document.createElement('link'); ln.id = 'ua-emoji-font'; ln.rel = 'stylesheet';
+    ln.href = 'https://fonts.googleapis.com/css2?family=Noto+Color+Emoji&display=swap'; document.head.appendChild(ln);
+    const ef = document.createElement('style'); ef.id = 'ua-emoji-vars';
+    ef.textContent = ':root:root{--u-emoji:"Apple Color Emoji","Segoe UI Emoji","Noto Color Emoji",sans-serif;'
+      + '--u-body:Nunito,"Hiragino Maru Gothic ProN","Yu Gothic",Meiryo,system-ui,"Apple Color Emoji","Segoe UI Emoji","Noto Color Emoji",sans-serif;'
+      + '--u-display:Fredoka,"Trebuchet MS","Hiragino Maru Gothic ProN","Yu Gothic",Meiryo,"Apple Color Emoji","Segoe UI Emoji","Noto Color Emoji",sans-serif}';
+    document.head.appendChild(ef);
+  }
 })();
 
 /** hide the footer Statistics button unless a teacher is signed in (CSS below) */

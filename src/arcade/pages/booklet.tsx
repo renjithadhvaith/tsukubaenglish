@@ -112,7 +112,7 @@ export function BookletMaker() {
         <p className="u-small">A new date makes a fresh set of codes (new accounts), e.g. for a new school year. The same phrase + date always gives the same codes.</p>
         <div className="u-row left"><button className="u-btn u-main" disabled={secret.trim().length < 6} onClick={make}>Make codes</button>{rows.length > 0 && <><button className="u-btn" onClick={() => window.print()}>🖨️ Print cards</button><button className="u-btn" onClick={csv}>⬇️ CSV</button></>}</div>
         {secret.trim().length < 6 && <p className="u-small">The secret phrase needs at least 6 characters.</p>}
-        {rows.length > 0 && <div className="bk-print">{rows.map(r => <div key={r.n} className="bk-slip"><span>{gradeLabel(g)} · Class {cl} · No.{r.n}</span><b>{r.code}</b><small>Unit Arcade · {date}</small></div>)}</div>}
+        {rows.length > 0 && <div className="bk-print">{rows.map(r => <div key={r.n} className="bk-slip"><span>{gradeLabel(g)} · Class {cl} · No.{r.n}</span><b>{r.code}</b><small>Renjith’s Learning Hub · {date}</small></div>)}</div>}
       </>}
     </div>
   );

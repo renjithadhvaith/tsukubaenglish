@@ -498,16 +498,16 @@ function Reels({ hooks, grade }: { hooks: Hooks; grade: number }) {
   };
   return (
     <div className="fz-game">
-      <div className="fz-hud"><span>🪙 {coins}</span><span>Spins left {spins}</span><span>Best 🪙 {best}</span></div>
+      <div className="fz-hud"><span><i className="fz-coin" aria-hidden="true" /> {coins} coins</span><span>Spins left {spins}</span><span>Best <i className="fz-coin" aria-hidden="true" /> {best}</span></div>
       <div className="u-row"><button className={'u-chip' + (mode === 'words' ? ' on' : '')} onClick={() => setMode('words')} disabled={spinning}>📚 Words</button><button className={'u-chip' + (mode === 'numbers' ? ' on' : '')} onClick={() => setMode('numbers')} disabled={spinning}>🔢 Number words</button></div>
       <div className={'fz-reels' + (spinning ? ' spin' : '') + (win && win.mult >= 3 ? ' jack' : '')} aria-live="polite" aria-label={'Reels: ' + reel.join(' ')}>
         {reel.map((x, i) => <span key={i} className="fz-reel">{x}</span>)}
       </div>
       <div className="u-row">
-        <span className="u-sel">Bet {[1, 2, 3].map(b => <button key={b} className={'u-chip' + (bet === b ? ' on' : '')} disabled={spinning || !!q || b > coins} onClick={() => setBet(b)}>🪙{b}</button>)}</span>
+        <span className="u-sel">Bet {[1, 2, 3].map(b => <button key={b} className={'u-chip' + (bet === b ? ' on' : '')} disabled={spinning || !!q || b > coins} onClick={() => setBet(b)}><i className="fz-coin" aria-hidden="true" /> {b}</button>)}</span>
         <button className="u-btn u-main fz-spin" disabled={spinning || !!q || over} onClick={spin}>🎰 SPIN</button>
       </div>
-      <p className="fz-msg">{over ? (coins <= 0 ? '😮 Out of coins!' : '🏁 No spins left!') + ' You finished with 🪙 ' + coins + '.' : msg}</p>
+      <p className="fz-msg">{over ? (coins <= 0 ? '😮 Out of coins!' : '🏁 No spins left!') + ' You finished with ' + coins + ' coins.' : msg}</p>
       <p className="u-center u-small">💎×10 · ⭐×6 · 🔔×5 · 🍇×4 · 🍋🍒×3 · two the same ×2. Wrong answer = lose your bet. <span lang="ja">正解でコインゲット！</span></p>
       <div className="u-row"><button className="u-btn" onClick={() => hooks.done(coins * 10, stats.c, stats.a)}>🏁 Finish</button></div>
       {q && win && <Gate q={q} title={reel.join(' ') + '  ' + win.text + ' Answer to collect!'} ja="正解するとコインがもらえるよ！" onDone={done} />}
@@ -551,7 +551,7 @@ function Turtles({ hooks }: { hooks: Hooks }) {
   };
   return (
     <div className="fz-game">
-      <div className="fz-hud"><span>Round {round}</span><span>⭐ {score}</span><span>{'❤️'.repeat(Math.max(0, lives))}{'🤍'.repeat(Math.max(0, 3 - lives))}</span>{streak > 1 && <span>🔥 {streak}</span>}</div>
+      <div className="fz-hud"><span>Round {round}</span><span>⭐ {score}</span><span>{'❤️'.repeat(Math.max(0, lives))}{'🖤'.repeat(Math.max(0, 3 - lives))}</span>{streak > 1 && <span>🔥 {streak}</span>}</div>
       {q && !over && <div className="fz-tq">{q.pic && <span className="u-pic fz-tpic">{q.pic}</span>}<b>{q.prompt}</b>{q.speak && <button className="u-btn" onClick={() => say(q.speak!)} aria-label="Hear it again">🔊</button>}</div>}
       <div className="fz-pond" role="group" aria-label="Turtles">
         {q && q.options.map((o, i) => (
@@ -599,7 +599,7 @@ export function FunZone() {
   const hooks: Hooks = { ask: () => bank.next(), record: (w, ok) => { try { void logAnswer(w, ok, { grade: gid, unit: 'fun', game: game || '' }); } catch { /* ignore */ } }, done: (score, c, a) => { const tot = Math.max(1, a); const stars = c / tot >= 0.9 ? 3 : c / tot >= 0.7 ? 2 : c ? 1 : 0; try { void logAttempt({ score: c, total: tot, stars, grade: gid, unit: 'fun', game: game || '' }); } catch { /* ignore */ } const nm = (store.get<string>('fun.name', '') || '').trim(); if (nm) saveBest(game, gid, nm, score); setResult({ score, c, a, saved: !!nm }); } };
   if (L.ready && !grades.length) return <div className="fz-card"><div><b>🎮 Fun Zone</b><p className="u-small">Opens when your teacher opens a grade. <span lang="ja">先生が学年を開けると遊べるよ。</span></p></div></div>;
   if (!open) return (
-    <div className="fz-card"><div><b>🎮 Fun Zone</b> <span className="u-small">no code needed</span><p className="u-small">🐦 Catapult Critters · 🍉 Word Slicer · ♟️ Checkmate Quest · 🌊 Wave Rider · 🛩️ Sky Four · 🎰 Lucky Reels · 🐢 Turtle Dash: answer English questions to reach the next level! <span lang="ja">英語の問題に答えて次のレベルへ！</span></p></div><button className="u-btn u-main" onClick={() => setOpen(true)}>Play ▶</button></div>
+    <div className="fz-card"><div><b>🎮 Fun Zone</b> <span className="u-small">no code needed</span><p className="u-small">{Object.keys(FUN_GAMES).length} arcade games. Answer English questions to play! <span lang="ja">英語に答えてゲームで遊ぼう！</span></p></div><button className="u-btn u-main" onClick={() => setOpen(true)}>Play ▶</button></div>
   );
   const G = game ? FUN_GAMES[game] : null; const top = game ? bestOf(game, gid) : [];
   return (
