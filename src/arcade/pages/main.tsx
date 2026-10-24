@@ -14,6 +14,7 @@ import { PicToggle } from '../games/drawmode';
 import { FocusPanel, FocusDock } from '../games/focus';
 import { FunZone } from '../games/funzone';
 import { LangToggle } from '../games/topbar';
+import { LessonLink } from '../games/lessonlink';
 
 /** Yellow bar shown to the teacher while previewing the student view. */
 export function PreviewBar() {
@@ -50,6 +51,7 @@ export function Home() {
       {L.teacher && !pv && <div className="u-row left"><button className="u-btn" onClick={() => setStudentPreview(true)}>👀 Preview as student</button></div>}
       {L.teacher && !pv && <PicToggle />}
       {L.teacher && !pv && <FocusPanel />}
+      {L.teacher && !pv && <LessonLink />}
       <div className="ua-langbar"><LangToggle /></div>
       <BookletCard />
       <FunZone />
