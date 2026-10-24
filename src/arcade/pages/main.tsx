@@ -73,7 +73,7 @@ export function Home() {
         )}
         {wod && (
           <button className="u-card u-wod" onClick={() => say(wod.w)} aria-label={'Word of the day: ' + wod.w + '. Tap to hear it.'}>
-            <span className="u-small">Word of the Day</span><Pic p={wod.p} /><b>{wod.w}</b><span className="u-small">Tap to hear it 🔊</span>
+            <span className="u-small">Word of the Day</span><Pic p={wod.p} className={/[\u3040-\u30ff\u3400-\u9fff\uff00-\uffef]/.test(wod.p) || wod.p.length > 6 ? 'ua-wod-ja' : ''} /><b>{wod.w}</b><span className="u-small">Tap to hear it 🔊</span>
           </button>
         )}
       </div>

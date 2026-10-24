@@ -29,6 +29,10 @@ function applyLang() { const r = root(); if (r) r.classList.toggle('ua-en-only',
     + 'html.ua-laptop{font-size:112.5%}html.ua-laptop .mm{max-width:1000px}'
     + '.ua-langbar{display:flex;justify-content:flex-end;margin:0 0 .4rem}'
     + 'html:not(.ua-teacher) [data-ua-stats]{display:none!important}'
+    + '.u-today>*{min-width:0}.u-wod{min-width:0;max-width:100%;overflow:hidden}.u-wod .u-pic.ua-wod-ja{font-family:var(--u-body)!important;font-weight:800;font-size:clamp(1.15rem,5vw,1.8rem)!important;white-space:normal!important;overflow-wrap:anywhere;word-break:normal;line-break:strict;max-width:100%;line-height:1.3;text-align:center}'
+    + 'html.ua-tv .u-wod .u-pic.ua-wod-ja{font-size:2.2rem!important}'
+    + '.ua-pw{width:5.5rem;font:inherit;font-size:1.1rem;letter-spacing:.15em;text-align:center;border:3px solid var(--u-line);border-radius:10px;padding:.25rem .4rem;background:var(--u-card);color:var(--u-ink)}.ua-pwshow{letter-spacing:.12em;font-size:1.4em}'
+    + '.ua-active{margin-top:.8rem;padding:.6rem .8rem;border:3px dashed var(--u-line);border-radius:14px}.ua-activerow{margin-top:.4rem;justify-content:space-between}.ua-kill{background:#FFE3E3!important;color:#8A1C1C!important}'
     + '.u-wod{min-width:0;overflow:hidden}.u-wod .u-pic.u-txt{font-size:clamp(1rem,3.2vw,1.6rem)!important;white-space:normal;overflow-wrap:anywhere;max-width:100%;line-height:1.25}.u-wod b{overflow-wrap:anywhere}';
   let pend = 0; new MutationObserver(() => { if (pend) return; pend = 1; setTimeout(() => { pend = 0; markStats(); }, 80); }).observe(document.body || document.documentElement, { childList: true, subtree: true });
   document.head.appendChild(st);
