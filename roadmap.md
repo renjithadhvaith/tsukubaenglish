@@ -2,3 +2,5 @@
 - [x] Resolve reported TypeScript errors without weakening compiler settings.
 - [x] Make unavailable-client fallback settle into local lock storage.
 - [x] Run regression tests and verify homepage, navigation, and fallback in Preview.
+- [ ] Wire student accounts: migration, play.tsx tracking, account/stats routes, footer buttons.
+- [ ] Fix strict-type errors in new sentences/tracking/stats files; confirm build passes and unblock publish.
