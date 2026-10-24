@@ -1,5 +1,6 @@
 /* "How to play" panel for every game: kid-friendly rules (English + easy Japanese),
    TV and tablet tips, teacher strategies, and why the activity works. Edit freely. */
+import { LangToggle } from './topbar';
 import { useState } from 'react';
 import './sentences.css';
 
@@ -99,7 +100,7 @@ export function GameHelp({ id }: { id: string }) {
       <button className="sg-helpbtn" onClick={() => setOpen(o => !o)} aria-expanded={open}>{open ? '✕ Close help' : '❓ How to play / 先生へのヒント'}</button>
       {open && (
         <div className="sg-helpbox">
-          <div><h3>How to play</h3><p>{h.how}</p><p lang="ja">{h.ja}</p></div>
+          <div><h3>How to play</h3><p>{h.how}</p><p lang="ja">{h.ja}</p><LangToggle /></div>
           <div><h3>Teacher tips</h3><ul>{h.tips.map((t, i) => <li key={i}>{t}</li>)}</ul></div>
           <div><h3>📺 On the TV</h3><p>{h.tv}</p></div>
           <div><h3>📱 On tablets</h3><p>{h.tab}</p></div>

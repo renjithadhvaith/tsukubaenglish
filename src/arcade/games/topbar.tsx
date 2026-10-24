@@ -1,38 +1,38 @@
 // @ts-nocheck -- checked by Unit Arcade tests; skip strict type rules for this file
-/* Extra buttons in the top bar (added without touching Lovable's header):
-   💻 Laptop mode (sits between 📱 tablet and 📺 TV) and あ / A (Japanese help ON / English only). */
+/* Screen mode: ONE button cycles 📱 Tablet → 💻 Laptop → 📺 TV → 📱 …
+   We reuse Lovable's own mode button (no new elements in its header, so nothing is wiped on page load):
+   a click listener decides the next step, and CSS swaps the icon to 💻 in laptop mode.
+   Also: LangToggle (あ / A) for Japanese help on/off. */
+import { useEffect, useState } from 'react';
 import { store } from '../lib/core';
 
-const root = () => document.documentElement;
-function applyLang() { root().classList.toggle('ua-en-only', store.get<string>('lang', 'both') === 'en'); }
-function applyLaptop(on: boolean) { root().classList.toggle('ua-laptop', on); store.set('laptop', on); }
-function modeBtn(tools: Element): HTMLButtonElement | null { return Array.from(tools.querySelectorAll('button')).find(b => !b.classList.contains('ua-tb') && /TV mode|tablet mode/i.test(b.getAttribute('aria-label') || '')) as any || null; }
-function mk(tools: Element) {
-  if (tools.querySelector('.ua-tb')) return;
-  const lap = document.createElement('button'); lap.className = 'u-icon ua-tb ua-tb-lap'; lap.type = 'button'; lap.textContent = '💻';
-  const lang = document.createElement('button'); lang.className = 'u-icon ua-tb ua-tb-lang'; lang.type = 'button';
-  const sync = () => {
-    const on = root().classList.contains('ua-laptop'); lap.classList.toggle('on', on); lap.setAttribute('aria-pressed', String(on)); lap.title = on ? 'Laptop mode (on)' : 'Laptop mode'; lap.setAttribute('aria-label', on ? 'Laptop mode is on. Tap to turn off' : 'Laptop mode');
-    const en = store.get<string>('lang', 'both') === 'en'; lang.textContent = en ? 'A' : 'あ'; lang.classList.toggle('on', !en); lang.title = en ? 'English only (tap for Japanese help)' : '日本語の説明 ON (tap for English only)'; lang.setAttribute('aria-label', lang.title);
-  };
-  lap.onclick = () => { const on = !root().classList.contains('ua-laptop'); if (on && root().classList.contains('ua-tv')) { const mb = modeBtn(tools); if (mb) mb.click(); } applyLaptop(on); sync(); };
-  lang.onclick = () => { store.set('lang', store.get<string>('lang', 'both') === 'en' ? 'both' : 'en'); applyLang(); sync(); };
-  tools.insertBefore(lang, tools.firstChild); tools.insertBefore(lap, tools.firstChild); sync();
-}
+const root = () => (typeof document !== 'undefined' ? document.documentElement : null);
+const isModeBtn = (el: any) => !!el && el.matches && el.matches('.u-tools button') && /TV mode|tablet mode/i.test(el.getAttribute('aria-label') || '');
+function setLaptop(on: boolean) { const r = root(); if (!r) return; r.classList.toggle('ua-laptop', on); store.set('laptop', on); }
+function applyLang() { const r = root(); if (r) r.classList.toggle('ua-en-only', store.get<string>('lang', 'both') === 'en'); }
 (function start() {
-  if (typeof document === 'undefined' || typeof MutationObserver === 'undefined') return;
-  applyLang(); if (store.get<boolean>('laptop', false)) applyLaptop(true);
+  if (typeof document === 'undefined') return;
+  applyLang(); if (store.get<boolean>('laptop', false)) setLaptop(true);
+  window.addEventListener('click', e => {
+    const b = (e.target as any)?.closest?.('button'); if (!isModeBtn(b)) return;
+    const r = root(); const tv = r.classList.contains('ua-tv'); const lap = r.classList.contains('ua-laptop');
+    if (!tv && !lap) { e.preventDefault(); e.stopImmediatePropagation(); e.stopPropagation(); setLaptop(true); return; } // 📱 → 💻 (stay in tablet layout)
+    if (!tv && lap) { setLaptop(false); return; } // 💻 → 📺 (Lovable switches to TV)
+    // 📺 → 📱 : Lovable switches back to tablet
+  }, true);
   const st = document.createElement('style');
   st.textContent = 'html.ua-en-only [lang="ja"]{display:none!important}'
-    + 'html.ua-laptop{font-size:112.5%}html.ua-laptop .fz-board{width:min(70vh,44rem)}html.ua-laptop .mm{max-width:1000px}html.ua-laptop .mm-views{grid-template-columns:minmax(0,2fr) minmax(0,1fr)}';
+    + 'html.ua-laptop .u-tools button[title="My Tablet mode"]{font-size:0!important}'
+    + 'html.ua-laptop .u-tools button[title="My Tablet mode"]::after{content:"💻";font-size:1.5rem;line-height:1}'
+    + 'html.ua-laptop{font-size:112.5%}html.ua-laptop .mm{max-width:1000px}'
+    + '.ua-langbar{display:flex;justify-content:flex-end;margin:0 0 .4rem}';
   document.head.appendChild(st);
-  const check = () => {
-    const t = document.querySelector('.u-tools'); if (t) mk(t);
-    if (root().classList.contains('ua-tv') && root().classList.contains('ua-laptop')) { applyLaptop(false); const b = document.querySelector('.ua-tb-lap'); if (b) { b.classList.remove('on'); b.setAttribute('aria-pressed', 'false'); } }
-  };
-  let pend = 0; const kick = () => { if (pend) return; pend = 1; setTimeout(() => { pend = 0; check(); }, 50); };
-  new MutationObserver(kick).observe(document.body || document.documentElement, { childList: true, subtree: true });
-  new MutationObserver(check).observe(document.documentElement, { attributes: true, attributeFilter: ['class'] });
-  check();
 })();
-export {};
+
+/** あ / A button: Japanese help on, or English only. */
+export function LangToggle() {
+  const [en, setEn] = useState(() => store.get<string>('lang', 'both') === 'en');
+  useEffect(() => { applyLang(); }, [en]);
+  return <button className="u-btn ua-lang" aria-pressed={!en} title={en ? 'English only' : '日本語の説明 ON'} onClick={() => { const n = !en; store.set('lang', n ? 'en' : 'both'); setEn(n); applyLang(); }}>{en ? 'A English only' : 'あ 日本語 ON'}</button>;
+}
+export const SCREEN_HELP = 'Screen button (top right): 📱 tablet → 💻 laptop → 📺 TV';
