@@ -6,6 +6,8 @@ import { THEMES, getBook, buySticker, rarityOf } from '../lib/rewards';
 import { sfx } from '../lib/sfx';
 import { confetti, Keypad } from '../components/ui';
 import { canRecognize } from '../lib/speech';
+import { MasterSwitch } from './master';
+import { SectionControl } from './sections';
 
 export function Stickers() {
   const [b, setB] = useState(getBook());
@@ -43,7 +45,7 @@ function Row({ id, label, sub }: { id: string; label: string; sub?: boolean }) {
   return (
     <div className={'u-lrow' + (sub ? ' sub' : '')}>
       <span className="u-lname">{label}{r.is_default ? <em className="u-warn-tag">code 0000</em> : null}</span>
-      <label className="u-switch"><input type="checkbox" checked={r.enabled} onChange={e => act({ enabled: e.target.checked }, e.target.checked ? 'Locked' : 'Open for everyone')} disabled={busy} /> {r.enabled ? '🔒 Locked' : '🔓 Open'}</label>
+      <label className="u-switch"><input type="checkbox" checked={r.enabled} onChange={e => act({ enabled: e.target.checked }, e.target.checked ? 'Locked' : 'Open for everyone')} disabled={busy} /> {!r.enabled ? '🔓 Open' : openUntil ? '⏱ Open now' : '🔒 Locked'}</label>
       <span className="u-lcode"><input inputMode="numeric" pattern="[0-9]*" maxLength={6} placeholder="6 numbers" value={code} onChange={e => setCode(e.target.value.replace(/\D/g, ''))} aria-label={'New code for ' + label} />
         <button className="u-btn" disabled={busy || code.length !== 6} onClick={() => { act({ code }, 'Code changed'); setCode(''); }}>Set</button></span>
       <select aria-label="Open for this lesson" value="" onChange={e => { if (e.target.value) act({ openMinutes: +e.target.value }, 'Open for ' + e.target.value + ' minutes'); }} disabled={busy}>
@@ -121,6 +123,8 @@ export function Teacher() {
       {!L.online && <p className="u-msg">Offline. Changes will not save until the connection is back.</p>}
       {anyDefault && <p className="u-banner">⚠️ Some locks still use the starting code 0000. Set your own codes below.</p>}
       <p className="u-lead">On this device you are the teacher, so everything is open here. Students need the code, or press “Open for lesson”.</p>
+      <MasterSwitch />
+      <SectionControl />
       {DATA.map((G: any) => <GradeBlock key={G.id} gid={G.id} />)}
       <section className="u-card u-gap">
         <h2>This device</h2>

@@ -5,6 +5,7 @@ import { getClient, fetchAll, mean, median, sd, quantile } from '../lib/tracking
 import { GAME_META } from '../games/meta';
 import './stats.css';
 import { MasterSwitch } from './master';
+import { SectionControl } from './sections';
 import { BookletMaker } from './booklet';
 import { StatsGuide } from './statsguide';
 
@@ -106,6 +107,7 @@ export function TeacherStats() {
     <section className="st-page">
       <h1 className="u-h1">📈 Class statistics</h1>
       <MasterSwitch />
+      <SectionControl />
       <BookletMaker />
       <div className="st-filters">
         <label className="u-sel">Period <select value={days} onChange={e => setDays(+e.target.value)}><option value={7}>Last 7 days</option><option value={30}>Last 30 days</option><option value={90}>Last 90 days</option><option value={0}>All time</option></select></label>

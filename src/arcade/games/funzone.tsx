@@ -9,6 +9,7 @@ import { DATA, unitContent, store } from '../lib/core';
 import { KEY_SENTENCES } from '../data/keySentences';
 import { logAttempt, logAnswer } from '../lib/tracking';
 import { useLocks } from '../lib/locks';
+import { sectionOpenForClass } from '../lib/sections';
 import { say } from '../lib/speech';
 import { sfx } from '../lib/sfx';
 import './funzone.css';
@@ -431,15 +432,156 @@ function SkyFour({ hooks }: { hooks: Hooks }) {
   );
 }
 
+
+/* =====================================================================
+   🔢 English number words (for Lucky Reels' Numbers mode)
+   ===================================================================== */
+const ONES = ['zero', 'one', 'two', 'three', 'four', 'five', 'six', 'seven', 'eight', 'nine', 'ten', 'eleven', 'twelve', 'thirteen', 'fourteen', 'fifteen', 'sixteen', 'seventeen', 'eighteen', 'nineteen'];
+const TENS = ['', '', 'twenty', 'thirty', 'forty', 'fifty', 'sixty', 'seventy', 'eighty', 'ninety'];
+export function numWord(n: number): string {
+  if (n < 20) return ONES[n];
+  if (n < 100) return TENS[Math.floor(n / 10)] + (n % 10 ? '-' + ONES[n % 10] : '');
+  if (n < 1000) return ONES[Math.floor(n / 100)] + ' hundred' + (n % 100 ? ' ' + numWord(n % 100) : '');
+  return String(n);
+}
+const ORD: Record<number, string> = { 1: 'first', 2: 'second', 3: 'third', 4: 'fourth', 5: 'fifth', 6: 'sixth', 7: 'seventh', 8: 'eighth', 9: 'ninth', 10: 'tenth', 11: 'eleventh', 12: 'twelfth', 13: 'thirteenth', 20: 'twentieth', 21: 'twenty-first', 22: 'twenty-second', 23: 'twenty-third', 30: 'thirtieth', 31: 'thirty-first' };
+const rint = (a: number, b: number) => a + Math.floor(Math.random() * (b - a + 1));
+function near(n: number, max: number): number[] { const s = new Set<number>([n]); let g = 0; while (s.size < 4 && g++ < 50) { const d = rint(1, 3) * (Math.random() < .5 ? -1 : 1) * (n > 20 && Math.random() < .5 ? 10 : 1); const v = n + d; if (v >= 0 && v <= max) s.add(v); } let k = 0; while (s.size < 4) s.add(k++); return [...s]; }
+export function numberQ(grade: number): Q {
+  const kind = grade <= 4 ? rint(0, 1) : grade <= 6 ? rint(0, 3) : rint(1, 4);
+  const max = grade <= 3 ? 20 : grade <= 4 ? 30 : grade <= 6 ? 100 : 999;
+  const mk = (prompt: string, n: number, m: number, speak?: string): Q => { const opts = near(n, m).map(numWord); return { prompt, options: shuffle(opts), answer: numWord(n), word: numWord(n), speak: speak ?? numWord(n) }; };
+  if (kind === 0) { const n = rint(0, max); return mk('How do you say ' + n + ' in English?', n, max); }
+  if (kind === 1) { const a = rint(1, Math.min(50, max / 2)), b = rint(1, Math.min(49, max / 2)); return mk(a + ' + ' + b + ' = ?', a + b, max, numWord(a) + ' plus ' + numWord(b) + ' is ' + numWord(a + b)); }
+  if (kind === 2) { const a = rint(10, Math.min(99, max)), b = rint(1, a); return mk(a + ' − ' + b + ' = ?', a - b, max, numWord(a) + ' minus ' + numWord(b) + ' is ' + numWord(a - b)); }
+  if (kind === 3) { const a = rint(2, 9), b = rint(2, 9); return mk(a + ' × ' + b + ' = ?', a * b, 100, numWord(a) + ' times ' + numWord(b) + ' is ' + numWord(a * b)); }
+  const ks = Object.keys(ORD).map(Number); const n = ks[rint(0, ks.length - 1)]; const others = shuffle(ks.filter(x => x !== n)).slice(0, 3);
+  return { prompt: 'Which word means ' + n + (n % 10 === 1 && n !== 11 ? 'st' : n % 10 === 2 && n !== 12 ? 'nd' : n % 10 === 3 && n !== 13 ? 'rd' : 'th') + '?', options: shuffle([n, ...others].map(x => ORD[x])), answer: ORD[n], word: ORD[n], speak: ORD[n] };
+}
+
+/* =====================================================================
+   🎰 Lucky Reels — bet, spin, then answer to collect your win.
+   ===================================================================== */
+const SYM = ['🍒', '🍋', '🔔', '⭐', '🍇', '💎'];
+const PAY: Record<string, number> = { '💎': 10, '⭐': 6, '🔔': 5, '🍇': 4, '🍋': 3, '🍒': 3 };
+function Reels({ hooks, grade }: { hooks: Hooks; grade: number }) {
+  const [mode, setMode] = useState<'words' | 'numbers'>('words');
+  const [coins, setCoins] = useState(20); const [spins, setSpins] = useState(10); const [bet, setBet] = useState(1);
+  const [reel, setReel] = useState(['⭐', '🍒', '🔔']); const [spinning, setSpinning] = useState(false);
+  const [q, setQ] = useState<Q | null>(null); const [win, setWin] = useState<{ mult: number; text: string } | null>(null);
+  const [msg, setMsg] = useState('Choose your bet and press SPIN!'); const [stats, setStats] = useState({ c: 0, a: 0 }); const [best, setBest] = useState(20);
+  const alive = useRef(true); useEffect(() => () => { alive.current = false; }, []);
+  const over = spins <= 0 || coins <= 0;
+  const spin = () => {
+    if (spinning || q || over) return; const b = Math.min(bet, coins); setBet(b);
+    setSpinning(true); setMsg('🎰 Spinning…'); sfx.tick(); let k = 0;
+    const final = [0, 1, 2].map(() => (Math.random() < .3 ? SYM[rint(0, 5)] : SYM[rint(0, 3)]));
+    if (Math.random() < .25) final[2] = final[1] = final[0];
+    const t = setInterval(() => {
+      if (!alive.current) { clearInterval(t); return; }
+      k++; setReel(r => r.map((x, i) => (k > 8 + i * 4 ? final[i] : SYM[rint(0, 5)])));
+      if (k > 16) { clearInterval(t); setReel(final); setSpinning(false);
+        const [a, b2, c] = final; const mult = a === b2 && b2 === c ? PAY[a] : (a === b2 || b2 === c || a === c) ? 2 : 1;
+        setWin({ mult, text: mult >= 3 ? 'JACKPOT! ×' + mult : mult === 2 ? 'Two the same! ×2' : '×1' });
+        setMsg(mult >= 3 ? '🎉 Three ' + a + '! Answer to win ' + (b * mult) + ' coins!' : 'Answer to win ' + (b * mult) + ' coins!');
+        if (mult >= 3) sfx.win();
+        const nq = mode === 'numbers' ? numberQ(grade) : hooks.ask(); setQ(nq || numberQ(grade));
+      }
+    }, 75);
+  };
+  const done = (ok: boolean) => {
+    if (!q || !win) return; hooks.record(q.word, ok); setStats(st => ({ c: st.c + (ok ? 1 : 0), a: st.a + 1 }));
+    const gain = ok ? bet * win.mult : -bet; const nc = Math.max(0, coins + gain);
+    setCoins(nc); setBest(b => Math.max(b, nc)); setSpins(s => s - 1);
+    setMsg(ok ? '✅ +' + gain + ' coins!' : '❌ The answer was “' + q.answer + '”. −' + bet + ' coins.');
+    setQ(null); setWin(null);
+  };
+  return (
+    <div className="fz-game">
+      <div className="fz-hud"><span>🪙 {coins}</span><span>Spins left {spins}</span><span>Best 🪙 {best}</span></div>
+      <div className="u-row"><button className={'u-chip' + (mode === 'words' ? ' on' : '')} onClick={() => setMode('words')} disabled={spinning}>📚 Words</button><button className={'u-chip' + (mode === 'numbers' ? ' on' : '')} onClick={() => setMode('numbers')} disabled={spinning}>🔢 Number words</button></div>
+      <div className={'fz-reels' + (spinning ? ' spin' : '') + (win && win.mult >= 3 ? ' jack' : '')} aria-live="polite" aria-label={'Reels: ' + reel.join(' ')}>
+        {reel.map((x, i) => <span key={i} className="fz-reel">{x}</span>)}
+      </div>
+      <div className="u-row">
+        <span className="u-sel">Bet {[1, 2, 3].map(b => <button key={b} className={'u-chip' + (bet === b ? ' on' : '')} disabled={spinning || !!q || b > coins} onClick={() => setBet(b)}>🪙{b}</button>)}</span>
+        <button className="u-btn u-main fz-spin" disabled={spinning || !!q || over} onClick={spin}>🎰 SPIN</button>
+      </div>
+      <p className="fz-msg">{over ? (coins <= 0 ? '😮 Out of coins!' : '🏁 No spins left!') + ' You finished with 🪙 ' + coins + '.' : msg}</p>
+      <p className="u-center u-small">💎×10 · ⭐×6 · 🔔×5 · 🍇×4 · 🍋🍒×3 · two the same ×2. Wrong answer = lose your bet. <span lang="ja">正解でコインゲット！</span></p>
+      <div className="u-row"><button className="u-btn" onClick={() => hooks.done(coins * 10, stats.c, stats.a)}>🏁 Finish</button></div>
+      {q && win && <Gate q={q} title={reel.join(' ') + '  ' + win.text + ' Answer to collect!'} ja="正解するとコインがもらえるよ！" onDone={done} />}
+    </div>
+  );
+}
+
+/* =====================================================================
+   🐢 Turtle Dash — tap the turtle carrying the right answer before it reaches the beach.
+   ===================================================================== */
+function Turtles({ hooks }: { hooks: Hooks }) {
+  const [q, setQ] = useState<Q | null>(() => hooks.ask());
+  const [pos, setPos] = useState<number[]>([0, 0, 0, 0]); const [spd, setSpd] = useState<number[]>([1, 1, 1, 1]);
+  const [lives, setLives] = useState(3); const [score, setScore] = useState(0); const [round, setRound] = useState(1); const [streak, setStreak] = useState(0);
+  const [pick, setPick] = useState<string | null>(null); const [msg, setMsg] = useState(''); const [stats, setStats] = useState({ c: 0, a: 0 });
+  const raf = useRef(0); const last = useRef(0); const posRef = useRef(pos); posRef.current = pos;
+  const over = lives <= 0;
+  const base = 4 + round * 0.6; // % of the lane per second
+  const start = (nq: Q | null) => { setQ(nq); setPick(null); setPos([0, 0, 0, 0]); setSpd([0, 1, 2, 3].map(() => 0.7 + Math.random() * 0.6)); if (nq?.speak) setTimeout(() => say(nq.speak!), 200); };
+  useEffect(() => { start(q); }, []); // eslint-disable-line react-hooks/exhaustive-deps
+  useEffect(() => {
+    if (!q || pick || over) return;
+    last.current = 0;
+    const step = (t: number) => {
+      if (!last.current) last.current = t; const dt = Math.min(0.05, (t - last.current) / 1000); last.current = t;
+      const np = posRef.current.map((x, i) => Math.min(100, x + base * spd[i] * dt));
+      setPos(np);
+      const ai = q.options.indexOf(q.answer);
+      if (np[ai] >= 100) { miss('🏖️ The “' + q.answer + '” turtle reached the beach!'); return; }
+      raf.current = requestAnimationFrame(step);
+    };
+    raf.current = requestAnimationFrame(step);
+    return () => cancelAnimationFrame(raf.current);
+  }, [q, pick, over, spd]); // eslint-disable-line react-hooks/exhaustive-deps
+  const next = () => { setRound(r => r + 1); start(hooks.ask()); };
+  const miss = (m: string) => { if (!q) return; setPick('__miss'); hooks.record(q.word, false); setStats(s => ({ c: s.c, a: s.a + 1 })); setLives(l => l - 1); setStreak(0); sfx.bad(); setMsg(m); setTimeout(() => { if (lives - 1 > 0) next(); }, 1600); };
+  const tap = (o: string, i: number) => {
+    if (!q || pick || over) return; cancelAnimationFrame(raf.current); setPick(o);
+    if (o === q.answer) { const pts = 50 + Math.round((100 - pos[i]) * 1.5) + streak * 10; setScore(s => s + pts); setStreak(k => k + 1); hooks.record(q.word, true); setStats(s => ({ c: s.c + 1, a: s.a + 1 })); sfx.good(); setMsg('🐢 Yes! +' + pts); setTimeout(next, 900); }
+    else { miss('❌ That turtle has “' + o + '”. The answer was “' + q.answer + '”.'); }
+  };
+  return (
+    <div className="fz-game">
+      <div className="fz-hud"><span>Round {round}</span><span>⭐ {score}</span><span>{'❤️'.repeat(Math.max(0, lives))}{'🤍'.repeat(Math.max(0, 3 - lives))}</span>{streak > 1 && <span>🔥 {streak}</span>}</div>
+      {q && !over && <div className="fz-tq">{q.pic && <span className="u-pic fz-tpic">{q.pic}</span>}<b>{q.prompt}</b>{q.speak && <button className="u-btn" onClick={() => say(q.speak!)} aria-label="Hear it again">🔊</button>}</div>}
+      <div className="fz-pond" role="group" aria-label="Turtles">
+        {q && q.options.map((o, i) => (
+          <div key={i} className="fz-lane">
+            <button className={'fz-turtle' + (pick ? (o === q.answer ? ' good' : o === pick ? ' bad' : '') : '')} style={{ left: 'calc(' + pos[i] + '% * 0.82)' }} onClick={() => tap(o, i)} disabled={!!pick || over}>
+              <span className="fz-shell">{o}</span><span className="fz-tbody" aria-hidden="true">🐢</span>
+            </button>
+          </div>
+        ))}
+        <div className="fz-beach" aria-hidden="true">🏖️</div>
+      </div>
+      {msg && <p className="fz-msg">{msg}</p>}
+      {over && <p className="fz-msg">🏁 Game over! ⭐ {score}</p>}
+      <p className="u-center u-small">Tap the turtle with the right answer before it reaches the beach! <span lang="ja">正しい答えのカメを、浜に着く前にタップ！</span></p>
+      <div className="u-row">{over && <button className="u-btn u-main" onClick={() => { setLives(3); setScore(0); setRound(1); setStreak(0); setMsg(''); start(hooks.ask()); }}>▶ Play again</button>}<button className="u-btn" onClick={() => hooks.done(score, stats.c, stats.a)}>🏁 Finish</button></div>
+    </div>
+  );
+}
+
 export const FUN_GAMES: Record<string, { name: string; emoji: string; desc: string; C: (p: { hooks: Hooks }) => any }> = {
   catapult: { name: 'Catapult Critters', emoji: '🐦', desc: 'Answer, then fling birds at the block towers!', C: Catapult },
   slicer: { name: 'Word Slicer', emoji: '🍉', desc: 'Swipe the fruit with the right answer. Avoid 💣!', C: Slicer },
   checkmate: { name: 'Checkmate Quest', emoji: '♟️', desc: 'Answer to unlock each mate-in-one chess puzzle.', C: Chess },
   wave: { name: 'Wave Rider', emoji: '🌊', desc: 'Hold to rise, let go to fall. Fly through the right answer!', C: Wave },
   skyfour: { name: 'Sky Four', emoji: '🛩️', desc: 'Answer to drop a checker. Four in a row wins!', C: SkyFour },
+  reels: { name: 'Lucky Reels', emoji: '🎰', desc: 'Bet, spin, then answer to collect your coins!', C: Reels },
+  turtles: { name: 'Turtle Dash', emoji: '🐢', desc: 'Tap the turtle with the right answer before it reaches the beach!', C: Turtles },
 };
 
-const FUN_JA: Record<string, string> = { catapult: '問題に答えて、鳥を飛ばしてブロックをたおそう！', slicer: '正しい答えのフルーツを切ろう。ばくだんはダメ！', checkmate: '問題に答えると、1手詰めのチェスパズルが開くよ。', wave: 'おすと上、はなすと下。正しい答えの門を通ろう！', skyfour: '正解するとコマを落とせる。4つ並べたら勝ち！' };
+const FUN_JA: Record<string, string> = { catapult: '問題に答えて、鳥を飛ばしてブロックをたおそう！', slicer: '正しい答えのフルーツを切ろう。ばくだんはダメ！', checkmate: '問題に答えると、1手詰めのチェスパズルが開くよ。', wave: 'おすと上、はなすと下。正しい答えの門を通ろう！', skyfour: '正解するとコマを落とせる。4つ並べたら勝ち！', reels: 'スピンして、正解でコインゲット！', turtles: '正しい答えのカメを浜に着く前にタップ！' };
 /* ---------- leaderboard (this device) ---------- */
 type Best = { name: string; score: number; date: string };
 const bestKey = (g: string, gid: string) => `fun.best.${g}.${gid}`;
@@ -451,13 +593,13 @@ export function FunZone() {
   const L = useLocks(); const [open, setOpen] = useState(false); const [game, setGame] = useState<string | null>(null);
   const [name, setName] = useState(() => store.get<string>('fun.name', '')); const [gid, setGid] = useState(() => store.get<string>('fun.grade', 'g5'));
   const [result, setResult] = useState<{ score: number; c: number; a: number; saved?: boolean } | null>(null); const [, bump] = useState(0); const [runKey, setRunKey] = useState(0);
-  const grades = GRADES.filter(([g]) => L.teacher || L.isOpen(g));
+  const grades = GRADES.filter(([g]) => L.teacher || (L.isOpen(g) && sectionOpenForClass(L, g, 'Fun')));
   useEffect(() => { if (grades.length && !grades.some(x => x[0] === gid)) setGid(grades[0][0]); }, [grades.length]); // eslint-disable-line react-hooks/exhaustive-deps
   const bank = useMemo(() => makeBank(gradeItems(gid), gradeSents(gid), /^g[789]$/.test(gid)), [gid]);
   const hooks: Hooks = { ask: () => bank.next(), record: (w, ok) => { try { void logAnswer(w, ok, { grade: gid, unit: 'fun', game: game || '' }); } catch { /* ignore */ } }, done: (score, c, a) => { const tot = Math.max(1, a); const stars = c / tot >= 0.9 ? 3 : c / tot >= 0.7 ? 2 : c ? 1 : 0; try { void logAttempt({ score: c, total: tot, stars, grade: gid, unit: 'fun', game: game || '' }); } catch { /* ignore */ } const nm = (store.get<string>('fun.name', '') || '').trim(); if (nm) saveBest(game, gid, nm, score); setResult({ score, c, a, saved: !!nm }); } };
   if (L.ready && !grades.length) return <div className="fz-card"><div><b>🎮 Fun Zone</b><p className="u-small">Opens when your teacher opens a grade. <span lang="ja">先生が学年を開けると遊べるよ。</span></p></div></div>;
   if (!open) return (
-    <div className="fz-card"><div><b>🎮 Fun Zone</b> <span className="u-small">no code needed</span><p className="u-small">🐦 Catapult Critters · 🍉 Word Slicer · ♟️ Checkmate Quest · 🌊 Wave Rider · 🛩️ Sky Four: answer English questions to reach the next level! <span lang="ja">英語の問題に答えて次のレベルへ！</span></p></div><button className="u-btn u-main" onClick={() => setOpen(true)}>Play ▶</button></div>
+    <div className="fz-card"><div><b>🎮 Fun Zone</b> <span className="u-small">no code needed</span><p className="u-small">🐦 Catapult Critters · 🍉 Word Slicer · ♟️ Checkmate Quest · 🌊 Wave Rider · 🛩️ Sky Four · 🎰 Lucky Reels · 🐢 Turtle Dash: answer English questions to reach the next level! <span lang="ja">英語の問題に答えて次のレベルへ！</span></p></div><button className="u-btn u-main" onClick={() => setOpen(true)}>Play ▶</button></div>
   );
   const G = game ? FUN_GAMES[game] : null; const top = game ? bestOf(game, gid) : [];
   return (
@@ -469,7 +611,7 @@ export function FunZone() {
         <label className="u-sel">Grade <select value={gid} onChange={e => { setGid(e.target.value); store.set('fun.grade', e.target.value); setResult(null); }}>{grades.map(([g, l]) => <option key={g} value={g}>{l}</option>)}</select></label>
       </div>
       {!G && <div className="fz-list">{Object.entries(FUN_GAMES).map(([id, x]) => <button key={id} className="fz-pick" onClick={() => { setGame(id); setResult(null); setRunKey(k => k + 1); }}><span className="fz-emo">{x.emoji}</span><b>{x.name}</b><span className="u-small">{x.desc}</span><span className="u-small" lang="ja">{FUN_JA[id]}</span><span className="u-small">🏆 best: {bestOf(id, gid)[0] ? `${bestOf(id, gid)[0].score} (${bestOf(id, gid)[0].name})` : '—'}</span></button>)}</div>}
-      {G && !result && (bank.ok ? <G.C key={runKey} hooks={hooks} /> : <p className="u-msg">Not enough words for this grade yet.</p>)}
+      {G && !result && (bank.ok ? <G.C key={runKey} hooks={hooks} grade={+gid.slice(1)} /> : <p className="u-msg">Not enough words for this grade yet.</p>)}
       {G && result && <div className="fz-res"><p className="act-report">🎉 {G.name}: {result.score} points</p><p>Questions: {result.c} / {result.a} correct. <span lang="ja">（正解数）</span></p>{!result.saved && <p className="u-small">✍️ No name, so this score was not saved to Best scores. <span lang="ja">名前がないのでベストスコアには残りません。</span></p>}<div className="u-row"><button className="u-btn u-main" onClick={() => { setResult(null); setRunKey(k => k + 1); }}>🔄 Play again</button></div></div>}
       {G && <div className="fz-top"><h3>🏆 Best scores · {G.name} · {(GRADES.find(x => x[0] === gid) || [])[1]}</h3>{top.length ? <ol>{top.map((t, i) => <li key={i}><b>{t.name}</b> {t.score} <span className="u-small">{t.date}</span></li>)}</ol> : <p className="u-small">No scores yet. Be the first!</p>}<p className="u-small">Scores are kept on this device. Signed-in students’ results also go to the teacher’s statistics. <span lang="ja">スコアはこの端末に保存されます。</span></p>{L.teacher && <div className="u-row left"><button className="u-btn" onClick={() => { if (window.confirm('Delete the best scores for this game and grade?')) { store.set(`fun.best.${game}.${gid}`, []); bump(x => x + 1); } }}>🗑️ Clear these scores</button><button className="u-btn" onClick={() => { if (window.confirm('Delete ALL Fun Zone best scores on this device?')) { Object.keys(FUN_GAMES).forEach(g2 => GRADES.forEach(([g3]) => store.set(`fun.best.${g2}.${g3}`, []))); bump(x => x + 1); } }}>🗑️ Clear all Fun Zone scores</button></div>}</div>}
     </div>
@@ -488,4 +630,6 @@ export const FUN_UNIT_GAMES: Record<string, (p: { ctx: GameCtx }) => any> = {
   checkmate: ({ ctx }) => { const h = useMemo(() => unitHooks(ctx, 'checkmate'), [ctx]); return <Chess hooks={h} />; },
   wave: ({ ctx }) => { const h = useMemo(() => unitHooks(ctx, 'wave'), [ctx]); return <Wave hooks={h} />; },
   skyfour: ({ ctx }) => { const h = useMemo(() => unitHooks(ctx, 'skyfour'), [ctx]); return <SkyFour hooks={h} />; },
+  reels: ({ ctx }) => { const h = useMemo(() => unitHooks(ctx, 'reels'), [ctx]); return <Reels hooks={h} grade={ctx.grade} />; },
+  turtles: ({ ctx }) => { const h = useMemo(() => unitHooks(ctx, 'turtles'), [ctx]); return <Turtles hooks={h} />; },
 };

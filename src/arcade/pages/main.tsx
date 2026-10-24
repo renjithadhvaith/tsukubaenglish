@@ -8,6 +8,8 @@ import { Pic } from '../components/ui';
 import { say } from '../lib/speech';
 import { dailyDoneToday, streakNow, isNewGame } from '../lib/rewards';
 import { GAME_META, TABS } from '../games/meta';
+import type { Tab } from '../games/meta';
+import { sectionVisible, sectionTimer } from '../lib/sections';
 import { setStudentPreview, useStudentPreview, visibleTo } from '../lib/view';
 import { BookletCard } from './booklet';
 import { PicToggle } from '../games/drawmode';
@@ -137,8 +139,12 @@ export function UnitPage({ gid, uid }: { gid: string; uid: string }) {
   const R = resolveUnit(gid, uid);
   const key = gid + '/' + uid;
   const [setIdx, setSetIdxS] = useState<number>(() => store.get<number>('sel.' + key, -1));
-  const [tab, setTab] = useState<string>(() => store.get<string>('tab', 'Warm up'));
+  const [tabPick, setTab] = useState<string>(() => store.get<string>('tab', 'Warm up'));
   const [edit, setEdit] = useState(false);
+  const L = useLocks(); const pv = useStudentPreview();
+  const openTabs = TABS.filter(t => sectionVisible(L, gid, t, pv));
+  const tab: string = openTabs.includes(tabPick as Tab) ? tabPick : (openTabs[0] ?? tabPick);
+  const tmr = openTabs.reduce((m, t) => Math.max(m, sectionTimer(L, gid, t)), 0);
   if (!R) return <p className="u-msg">Unit not found.</p>;
   const setSetIdx = (n: number) => { setSetIdxS(n); store.set('sel.' + key, n); };
   const si = setIdx >= R.sets.length ? -1 : setIdx;
@@ -163,10 +169,11 @@ export function UnitPage({ gid, uid }: { gid: string; uid: string }) {
         {pool.length > 18 && <span className="u-pv">+{pool.length - 18} more</span>}
       </div>
       <div className="u-tabs" role="tablist">
-        {TABS.map(t => <button key={t} role="tab" aria-selected={tab === t} className={'u-tab' + (tab === t ? ' on' : '')} style={{ ['--c' as any]: gc(gid) }} onClick={() => { setTab(t); store.set('tab', t); }}>{t}</button>)}
+        {openTabs.map(t => <button key={t} role="tab" aria-selected={tab === t} className={'u-tab' + (tab === t ? ' on' : '')} style={{ ['--c' as any]: gc(gid) }} onClick={() => { setTab(t); store.set('tab', t); }}>{t}</button>)}
       </div>
+      {openTabs.length < TABS.length && <p className="u-small ua-secnote">{openTabs.length ? '🧩 Only these sections are open now' + (tmr ? ' (until ' + new Date(tmr).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }) + ')' : '') + '.' : '🚧 No sections are open right now. Wait for your teacher.'} <span lang="ja">{openTabs.length ? '今はこの活動だけ。' : '先生を待ってね。'}</span></p>}
       <div className="u-games">
-        {games.map(g => {
+        {openTabs.length > 0 && games.map(g => {
           const st = bestStars(key + '/' + g.id); const fresh = g.isNew && isNewGame(g.id);
           return (
             <button key={g.id} className="u-game" style={{ ['--c' as any]: gc(gid) }} onClick={() => go(key + '/' + g.id)}>

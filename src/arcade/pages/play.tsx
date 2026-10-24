@@ -4,6 +4,7 @@ import { useSettings } from '../lib/settings';
 import { useLocks } from '../lib/locks';
 import { go } from '../lib/router';
 import { Gate, Results } from '../components/shell';
+import { SectionGate } from './sections';
 import { Options, Pic, Progress, Scoreboard, useKey } from '../components/ui';
 import { say, stopSpeech, canRecognize } from '../lib/speech';
 import { sfx } from '../lib/sfx';
@@ -73,7 +74,7 @@ export function GamePage({ gid, uid, game }: { gid: string; uid: string; game: s
   if (!R || !meta || !Comp || !ctx) return <p className="u-msg">Game not found.</p>;
   const problem = meta.need(ctx.pool, ctx.sents, ctx.all);
   return (
-    <Gate ids={[gid, lockIdFor(gid, uid)]}>
+    <Gate ids={[gid, lockIdFor(gid, uid)]}><SectionGate gid={gid} tab={meta.tab} back={key}>
       <div className="u-gamebar" style={{ ['--c' as any]: `var(--u-${gid})` }}>
         <div className="u-gtitle">{meta.emoji} {meta.name}</div>
         {R.sets.length > 1 && game !== 'shop' && (
@@ -96,7 +97,7 @@ export function GamePage({ gid, uid, game }: { gid: string; uid: string; game: s
             <button className="u-btn u-main" onClick={() => setHelp(false)}>OK</button></div>
         </div>
       )}
-    </Gate>
+    </SectionGate></Gate>
   );
 }
 
