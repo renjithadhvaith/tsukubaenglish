@@ -58,6 +58,7 @@ export const GAME_META: Meta[] = [
   { id: 'catapult', name: 'Catapult Critters', emoji: '🐦', tab: 'Fun', desc: 'Answer a question, then fling birds at the block towers!', modes: '📱', isNew: true, need: () => null },
   { id: 'slicer', name: 'Word Slicer', emoji: '🍉', tab: 'Fun', desc: 'Swipe the fruit with the right answer. Avoid the 💣!', modes: '📱', isNew: true, need: () => null },
   { id: 'checkmate', name: 'Checkmate Quest', emoji: '♟️', tab: 'Fun', desc: 'Answer to unlock each mate-in-one chess puzzle.', modes: '📱📺', isNew: true, need: () => null },
+  { id: 'skyfour', name: 'Sky Four', emoji: '🛩️', tab: 'Fun', desc: 'Answer to drop a checker. Four in a row wins!', modes: '📱📺', isNew: true, need: () => null },
   { id: 'wave', name: 'Wave Rider', emoji: '🌊', tab: 'Fun', desc: 'Hold to rise, let go to fall. Fly through the right answer!', modes: '📱', isNew: true, need: () => null },
   { id: 'gapglimpse', name: 'Gap Glimpse', emoji: '🕳️', tab: 'Read & Write', desc: 'A word slides past a tiny gap. Catch a glimpse, then type it!', modes: '📱', isNew: true, need: p => typeNeed(p) },
   { id: 'blinktype', name: 'Blink & Type', emoji: '⚡', tab: 'Read & Write', desc: 'The word flashes or floats away. Remember it and type it!', modes: '📱', isNew: true, need: p => typeNeed(p) },

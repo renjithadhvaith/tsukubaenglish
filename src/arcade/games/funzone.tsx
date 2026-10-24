@@ -323,14 +323,123 @@ function Wave({ hooks }: { hooks: Hooks }) {
   );
 }
 
+
+/* =====================================================================
+   🛩️ Sky Four (four in a row) — answer to earn your drop.
+   You = 🔴, plane = 🟡. Right answer → choose a column and drop.
+   Wrong answer → the plane takes your turn. Plane gets smarter each round.
+   Friend mode: two players take turns answering.
+   ===================================================================== */
+const C4W = 7, C4H = 6;
+type Cell = 0 | 1 | 2;
+const c4new = (): Cell[][] => Array.from({ length: C4W }, () => [] as Cell[]); // columns, bottom first
+const c4at = (b: Cell[][], c: number, r: number): Cell => (b[c] && b[c][r]) || 0;
+function c4line(b: Cell[][], p: Cell): number[][] | null {
+  const D = [[1, 0], [0, 1], [1, 1], [1, -1]];
+  for (let c = 0; c < C4W; c++) for (let r = 0; r < C4H; r++) {
+    if (c4at(b, c, r) !== p) continue;
+    for (const [dc, dr] of D) { const L = [[c, r]]; for (let k = 1; k < 4; k++) { if (c4at(b, c + dc * k, r + dr * k) === p) L.push([c + dc * k, r + dr * k]); else break; } if (L.length === 4) return L; }
+  }
+  return null;
+}
+const c4full = (b: Cell[][]) => b.every(col => col.length >= C4H);
+const c4drop = (b: Cell[][], c: number, p: Cell): Cell[][] | null => (b[c].length >= C4H ? null : b.map((col, i) => (i === c ? [...col, p] : col)));
+function c4score(b: Cell[][], me: Cell): number { // simple window heuristic
+  const op: Cell = me === 1 ? 2 : 1; let s = 0;
+  for (let r = 0; r < C4H; r++) if (c4at(b, 3, r) === me) s += 3;
+  const D = [[1, 0], [0, 1], [1, 1], [1, -1]];
+  for (let c = 0; c < C4W; c++) for (let r = 0; r < C4H; r++) for (const [dc, dr] of D) {
+    const ce = c + dc * 3, re = r + dr * 3; if (ce < 0 || ce >= C4W || re < 0 || re >= C4H) continue;
+    let m = 0, o = 0; for (let k = 0; k < 4; k++) { const v = c4at(b, c + dc * k, r + dr * k); if (v === me) m++; else if (v === op) o++; }
+    if (o === 0) s += m === 3 ? 6 : m === 2 ? 2 : 0; if (m === 0) s -= o === 3 ? 8 : o === 2 ? 2 : 0;
+  }
+  return s;
+}
+const ORDER = [3, 2, 4, 1, 5, 0, 6];
+function c4mini(b: Cell[][], depth: number, turn: Cell, me: Cell, a: number, z: number): number {
+  const op: Cell = me === 1 ? 2 : 1;
+  if (c4line(b, me)) return 10000 + depth; if (c4line(b, op)) return -10000 - depth;
+  if (c4full(b)) return 0; if (depth === 0) return c4score(b, me);
+  if (turn === me) { let v = -1e9; for (const c of ORDER) { const nb = c4drop(b, c, turn); if (!nb) continue; v = Math.max(v, c4mini(nb, depth - 1, op, me, a, z)); a = Math.max(a, v); if (a >= z) break; } return v; }
+  let v = 1e9; for (const c of ORDER) { const nb = c4drop(b, c, turn); if (!nb) continue; v = Math.min(v, c4mini(nb, depth - 1, me, me, a, z)); z = Math.min(z, v); if (a >= z) break; } return v;
+}
+export function c4cpu(b: Cell[][], me: Cell, level: number): number {
+  const op: Cell = me === 1 ? 2 : 1; const free = ORDER.filter(c => b[c].length < C4H); if (!free.length) return -1;
+  for (const c of free) if (c4line(c4drop(b, c, me)!, me)) return c; // win now
+  if (level >= 1 || Math.random() < 0.5) for (const c of free) if (c4line(c4drop(b, c, op)!, op)) return c; // block
+  if (level <= 0) return free[Math.floor(Math.random() * free.length)];
+  if (level === 1 && Math.random() < 0.4) return free[Math.floor(Math.random() * free.length)];
+  const depth = level >= 3 ? 5 : level === 2 ? 3 : 2; let best = free[0], bv = -1e12;
+  for (const c of free) { const v = c4mini(c4drop(b, c, me)!, depth, op, me, -1e9, 1e9) + Math.random(); if (v > bv) { bv = v; best = c; } }
+  return best;
+}
+function SkyFour({ hooks }: { hooks: Hooks }) {
+  const [friend, setFriend] = useState(false); const [round, setRound] = useState(0);
+  const [b, setB] = useState<Cell[][]>(c4new); const [turn, setTurn] = useState<Cell>(1);
+  const [q, setQ] = useState<Q | null>(() => hooks.ask()); const [canDrop, setCanDrop] = useState(false);
+  const [msg, setMsg] = useState(''); const [win, setWin] = useState<number[][] | null>(null); const [over, setOver] = useState(false);
+  const [score, setScore] = useState(0); const [stats, setStats] = useState({ c: 0, a: 0 }); const [wins, setWins] = useState([0, 0, 0]); const [last, setLast] = useState<string>('');
+  const gidRef = useRef(0);
+  useEffect(() => () => { gidRef.current = -1; }, []);
+  const NAME = (p: Cell) => (friend ? (p === 1 ? '🔴 Player 1' : '🟡 Player 2') : p === 1 ? '🔴 You' : '🟡 Plane');
+  const end = (nb: Cell[][], p: Cell) => {
+    const L = c4line(nb, p);
+    if (L) { setWin(L); setOver(true); setWins(w => { const n = w.slice(); n[p]++; return n; }); if (!friend && p === 1) { setScore(x => x + 300 + round * 100); sfx.win(); say('Four in a row!'); setMsg('🎉 Four in a row! You win! +' + (300 + round * 100)); } else if (friend) { sfx.win(); setMsg('🎉 ' + NAME(p) + ' wins!'); } else { sfx.bad(); setMsg('🛩️ The plane got four in a row. Try again!'); } return true; }
+    if (c4full(nb)) { setOver(true); if (!friend) setScore(x => x + 100); setMsg('🤝 Draw! The sky is full.' + (friend ? '' : ' +100')); return true; }
+    return false;
+  };
+  const cpuMove = (cur: Cell[][]) => {
+    setMsg('🛩️ The plane is flying…'); const my = gidRef.current;
+    setTimeout(() => {
+      if (gidRef.current !== my) return;
+      const c = c4cpu(cur, 2, Math.min(3, round)); if (c < 0) return; const nb = c4drop(cur, c, 2)!; setB(nb); setLast(c + ':' + (nb[c].length - 1)); sfx.tick();
+      if (end(nb, 2)) return; setTurn(1); setMsg(''); setQ(hooks.ask());
+    }, 750);
+  };
+  const gateDone = (ok: boolean) => {
+    hooks.record(q.word, ok); setStats(st => ({ c: st.c + (ok ? 1 : 0), a: st.a + 1 }));
+    setQ(null);
+    if (ok) { if (!friend) setScore(x => x + 20); setCanDrop(true); setMsg(NAME(turn) + ': tap a column to drop! ⬇️'); return; }
+    if (friend) { const nt: Cell = turn === 1 ? 2 : 1; setMsg('❌ Turn lost! ' + NAME(nt) + ' next.'); setTurn(nt); setTimeout(() => setQ(hooks.ask()), 700); }
+    else { setTurn(2); cpuMove(b); }
+  };
+  const drop = (c: number) => {
+    if (!canDrop || over) return; const nb = c4drop(b, c, turn); if (!nb) { sfx.bad(); return; }
+    setCanDrop(false); setB(nb); setLast(c + ':' + (nb[c].length - 1)); sfx.tick();
+    if (end(nb, turn)) return;
+    if (friend) { const nt: Cell = turn === 1 ? 2 : 1; setTurn(nt); setMsg(''); setQ(hooks.ask()); }
+    else { setTurn(2); cpuMove(nb); }
+  };
+  const again = (nf?: boolean) => { gidRef.current++; const switching = nf !== undefined; if (switching) { setFriend(nf); setWins([0, 0, 0]); setRound(0); } else setRound(r => r + 1); setB(c4new()); setWin(null); setOver(false); setCanDrop(false); setLast(''); setTurn(1); setMsg(''); setQ(hooks.ask()); };
+  const isWin = (c: number, r: number) => !!win && win.some(([x, y]) => x === c && y === r);
+  return (
+    <div className="fz-game">
+      <div className="fz-hud"><span>Round {round + 1}</span>{!friend && <span>⭐ {score}</span>}<span>{friend ? `🔴 ${wins[1]} : ${wins[2]} 🟡` : `Wins ${wins[1]} · Plane ${wins[2]}`}</span><span>{over ? '' : 'Turn: ' + NAME(turn)}</span></div>
+      <div className="u-row"><button className={'u-chip' + (!friend ? ' on' : '')} onClick={() => { if (friend) again(false); }}>🛩️ vs Plane</button><button className={'u-chip' + (friend ? ' on' : '')} onClick={() => { if (!friend) again(true); }}>👫 vs Friend</button></div>
+      <p className="u-center u-small">Answer right to drop a checker. Get <b>four in a row</b> (across, up, or slanted) to win! Wrong answer = lose your turn. <span lang="ja"><br />正解するとコマを落とせるよ。たて・よこ・ななめに4つ並べたら勝ち！まちがえると相手の番。</span></p>
+      <div className={'fz-c4' + (canDrop ? ' go' : '')} role="grid" aria-label="Four in a row board">
+        {Array.from({ length: C4W }, (_, c) => (
+          <button key={c} className="fz-c4col" onClick={() => drop(c)} disabled={!canDrop || b[c].length >= C4H} aria-label={'Column ' + (c + 1)}>
+            {Array.from({ length: C4H }, (_, ri) => C4H - 1 - ri).map(r => { const v = c4at(b, c, r); return <span key={r} className={'fz-c4cell' + (v ? ' p' + v : '') + (last === c + ':' + r ? ' drop' : '') + (isWin(c, r) ? ' win' : '')} />; })}
+          </button>
+        ))}
+      </div>
+      {msg && <p className="fz-msg">{msg}</p>}
+      <div className="u-row">{over && <button className="u-btn u-main" onClick={() => again()}>▶ Next round{!friend && round < 3 ? ' (smarter plane!)' : ''}</button>}<button className="u-btn" onClick={() => hooks.done(score, stats.c, stats.a)}>🏁 Finish</button></div>
+      {q && !over && <Gate q={q} title={(friend ? NAME(turn) + ': ' : '') + '🛩️ Answer to earn your drop!'} ja="正解するとコマを落とせるよ！" onDone={gateDone} />}
+    </div>
+  );
+}
+
 export const FUN_GAMES: Record<string, { name: string; emoji: string; desc: string; C: (p: { hooks: Hooks }) => any }> = {
   catapult: { name: 'Catapult Critters', emoji: '🐦', desc: 'Answer, then fling birds at the block towers!', C: Catapult },
   slicer: { name: 'Word Slicer', emoji: '🍉', desc: 'Swipe the fruit with the right answer. Avoid 💣!', C: Slicer },
   checkmate: { name: 'Checkmate Quest', emoji: '♟️', desc: 'Answer to unlock each mate-in-one chess puzzle.', C: Chess },
   wave: { name: 'Wave Rider', emoji: '🌊', desc: 'Hold to rise, let go to fall. Fly through the right answer!', C: Wave },
+  skyfour: { name: 'Sky Four', emoji: '🛩️', desc: 'Answer to drop a checker. Four in a row wins!', C: SkyFour },
 };
 
-const FUN_JA: Record<string, string> = { catapult: '問題に答えて、鳥を飛ばしてブロックをたおそう！', slicer: '正しい答えのフルーツを切ろう。ばくだんはダメ！', checkmate: '問題に答えると、1手詰めのチェスパズルが開くよ。', wave: 'おすと上、はなすと下。正しい答えの門を通ろう！' };
+const FUN_JA: Record<string, string> = { catapult: '問題に答えて、鳥を飛ばしてブロックをたおそう！', slicer: '正しい答えのフルーツを切ろう。ばくだんはダメ！', checkmate: '問題に答えると、1手詰めのチェスパズルが開くよ。', wave: 'おすと上、はなすと下。正しい答えの門を通ろう！', skyfour: '正解するとコマを落とせる。4つ並べたら勝ち！' };
 /* ---------- leaderboard (this device) ---------- */
 type Best = { name: string; score: number; date: string };
 const bestKey = (g: string, gid: string) => `fun.best.${g}.${gid}`;
@@ -348,7 +457,7 @@ export function FunZone() {
   const hooks: Hooks = { ask: () => bank.next(), record: (w, ok) => { try { void logAnswer(w, ok, { grade: gid, unit: 'fun', game: game || '' }); } catch { /* ignore */ } }, done: (score, c, a) => { const tot = Math.max(1, a); const stars = c / tot >= 0.9 ? 3 : c / tot >= 0.7 ? 2 : c ? 1 : 0; try { void logAttempt({ score: c, total: tot, stars, grade: gid, unit: 'fun', game: game || '' }); } catch { /* ignore */ } const nm = (store.get<string>('fun.name', '') || '').trim(); if (nm) saveBest(game, gid, nm, score); setResult({ score, c, a, saved: !!nm }); } };
   if (L.ready && !grades.length) return <div className="fz-card"><div><b>🎮 Fun Zone</b><p className="u-small">Opens when your teacher opens a grade. <span lang="ja">先生が学年を開けると遊べるよ。</span></p></div></div>;
   if (!open) return (
-    <div className="fz-card"><div><b>🎮 Fun Zone</b> <span className="u-small">no code needed</span><p className="u-small">🐦 Catapult Critters · 🍉 Word Slicer · ♟️ Checkmate Quest · 🌊 Wave Rider: answer English questions to reach the next level! <span lang="ja">英語の問題に答えて次のレベルへ！</span></p></div><button className="u-btn u-main" onClick={() => setOpen(true)}>Play ▶</button></div>
+    <div className="fz-card"><div><b>🎮 Fun Zone</b> <span className="u-small">no code needed</span><p className="u-small">🐦 Catapult Critters · 🍉 Word Slicer · ♟️ Checkmate Quest · 🌊 Wave Rider · 🛩️ Sky Four: answer English questions to reach the next level! <span lang="ja">英語の問題に答えて次のレベルへ！</span></p></div><button className="u-btn u-main" onClick={() => setOpen(true)}>Play ▶</button></div>
   );
   const G = game ? FUN_GAMES[game] : null; const top = game ? bestOf(game, gid) : [];
   return (
@@ -378,4 +487,5 @@ export const FUN_UNIT_GAMES: Record<string, (p: { ctx: GameCtx }) => any> = {
   slicer: ({ ctx }) => { const h = useMemo(() => unitHooks(ctx, 'slicer'), [ctx]); return <Slicer hooks={h} />; },
   checkmate: ({ ctx }) => { const h = useMemo(() => unitHooks(ctx, 'checkmate'), [ctx]); return <Chess hooks={h} />; },
   wave: ({ ctx }) => { const h = useMemo(() => unitHooks(ctx, 'wave'), [ctx]); return <Wave hooks={h} />; },
+  skyfour: ({ ctx }) => { const h = useMemo(() => unitHooks(ctx, 'skyfour'), [ctx]); return <SkyFour hooks={h} />; },
 };

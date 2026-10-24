@@ -1,5 +1,5 @@
 import React, { useEffect, useState } from 'react';
-import { gradeOf, resolveUnit, unitLabel } from '../lib/core';
+import { gradeOf, resolveUnit, unitLabel, store } from '../lib/core';
 import { useLocks } from '../lib/locks';
 import { useSettings } from '../lib/settings';
 import { go } from '../lib/router';
@@ -14,26 +14,47 @@ function lockTitle(id: string) {
   const R = resolveUnit(g, u); return R ? unitLabel(R.u) + ': ' + R.u.title : id;
 }
 
+/* Wrong-password lockout (this device): 5 wrong → 30 minutes, then 5 more wrong → 24 hours.
+   Cleared by the right code, by the teacher changing/re-setting the code (lock version changes),
+   or by the teacher signing in on this device. */
+type LO = { fails: number; stage: number; until: number; v: number };
+const LO_KEY = 'lockout';
+const loAll = (): Record<string, LO> => store.get<Record<string, LO>>(LO_KEY, {});
+const loSave = (id: string, x: LO | null) => { const m = loAll(); if (x) m[id] = x; else delete m[id]; store.set(LO_KEY, m); };
+const fmtLeft = (ms: number) => { const m = Math.ceil(ms / 60000); return m >= 60 ? Math.floor(m / 60) + ' h ' + (m % 60) + ' min' : m + ' min'; };
+
 export function LockScreen({ id }: { id: string }) {
   const L = useLocks();
-  const [code, setCode] = useState(''); const [shake, setShake] = useState(false);
-  const [tries, setTries] = useState(0); const [wait, setWait] = useState(0); const [msg, setMsg] = useState('');
-  useEffect(() => { if (wait <= 0) return; const t = setTimeout(() => setWait(w => w - 1), 1000); return () => clearTimeout(t); }, [wait]);
+  const ver = L.rows[id]?.version ?? 1;
+  const [code, setCode] = useState(''); const [shake, setShake] = useState(false); const [msg, setMsg] = useState('');
+  const [lo, setLo] = useState<LO>(() => { const x = loAll()[id]; return x && x.v === ver ? x : { fails: 0, stage: 0, until: 0, v: ver }; });
+  const [now, setNow] = useState(() => Date.now());
+  useEffect(() => { const x = loAll()[id]; if (x && x.v !== ver) { loSave(id, null); setLo({ fails: 0, stage: 0, until: 0, v: ver }); } }, [id, ver]);
+  useEffect(() => { if (lo.until <= now) return; const t = setInterval(() => setNow(Date.now()), 15000); return () => clearInterval(t); }, [lo.until, now]);
+  const blocked = lo.until > now;
   const ok = async () => {
-    if (wait > 0 || !code) return;
+    if (blocked || !code) return;
     const r = await L.unlock(id, code);
-    if (r === 'ok') { sfx.win(); confetti(60); return; }
+    if (r === 'ok') { loSave(id, null); sfx.win(); confetti(60); return; }
     if (r === 'offline') { setMsg('Offline: ask your teacher.'); return; }
     sfx.bad(); setShake(true); setTimeout(() => setShake(false), 450); setCode('');
-    const n = tries + 1; setTries(n); if (n >= 5) { setTries(0); setWait(30); }
+    const fails = lo.fails + 1; let nx: LO = { ...lo, fails, v: ver };
+    if (fails >= 5) { const t = Date.now(); nx = { fails: 0, stage: lo.stage + 1, until: t + (lo.stage === 0 ? 30 * 60000 : 24 * 3600000), v: ver }; setNow(t); }
+    setLo(nx); loSave(id, nx);
   };
+  const left = 5 - lo.fails;
   return (
     <section className="u-lock">
-      <div className="u-lock-ic" aria-hidden="true">🔒</div>
+      <div className="u-lock-ic" aria-hidden="true">{blocked ? '⛔' : '🔒'}</div>
       <h1>{lockTitle(id)}</h1>
-      <p className="u-lead">Ask your teacher for the code.<br /><span lang="ja">先生にコードを聞いてね。</span></p>
-      {wait > 0 ? <p className="u-wait">Please wait {wait} seconds.<br /><span lang="ja">{wait}秒まってね。</span></p>
-        : <Keypad value={code} onChange={setCode} onOk={ok} shake={shake} />}
+      {blocked ? <>
+        <p className="u-wait">Too many wrong codes. Locked for {fmtLeft(lo.until - now)}.<br /><span lang="ja">まちがいが多すぎます。あと{fmtLeft(lo.until - now).replace(' h ', '時間').replace(' min', '分')}まってね。</span></p>
+        <p className="u-small">Ask your teacher to unlock this device. <span lang="ja">先生に言ってね。</span> <button className="u-btn" onClick={() => go('teacher')}>🔑 Teacher</button></p>
+      </> : <>
+        <p className="u-lead">Ask your teacher for the code.<br /><span lang="ja">先生にコードを聞いてね。</span></p>
+        <Keypad value={code} onChange={setCode} onOk={ok} shake={shake} />
+        {lo.fails > 0 && <p className="u-msg">❌ Wrong code. {left} {left === 1 ? 'try' : 'tries'} left{lo.stage === 0 ? ' before a 30-minute lock' : ' before a 24-hour lock'}. <span lang="ja">あと{left}回まちがえるとロック。</span></p>}
+      </>}
       {msg && <p className="u-msg">{msg}</p>}
       {!L.online && <p className="u-msg">Offline: ask your teacher.</p>}
     </section>

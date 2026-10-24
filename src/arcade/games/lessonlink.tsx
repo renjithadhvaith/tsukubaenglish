@@ -22,6 +22,8 @@ export function LessonLink() {
   const [busy, setBusy] = useState(false); const [open, setOpen] = useState(false); const [msg, setMsg] = useState('');
   const [, tick] = useState(0);
   useEffect(() => { const t = setInterval(() => tick(n => n + 1), 30000); return () => clearInterval(t); }, []);
+  useEffect(() => { if (L.teacher) store.set('lockout', {}); }, [L.teacher]); // teacher signed in on this device → clear its wrong-code lockouts
+  const [ug, setUg] = useState('g5');
   if (!L.teacher) return null;
   const units = unitsOf(gid) || [];
   const saved: Saved = store.get<Saved>('lessonlinks', {});
@@ -66,6 +68,17 @@ export function LessonLink() {
     setBusy(false);
   };
 
+  /** Unlock blocked devices: set the same password again → lock version changes → every device's lockout for that grade is cleared.
+      (Students who already typed the password need to type it once more.) */
+  const unblock = async (g: string) => {
+    let code = saved[g]?.pw;
+    if (!code) { code = (typeof window !== 'undefined' ? window.prompt('Type the password for ' + (LBL[g] || g) + ' (4 to 6 numbers). Students will type this to get in.') : '') || ''; if (!/^[0-9]{4,6}$/.test(code)) { setMsg('Not changed: the password must be 4 to 6 numbers.'); return; } }
+    setBusy(true); const err = await L.teacherUpdate([g], { code, enabled: true });
+    if (!err && saved[g]) { /* keep saved */ } else if (!err) { const s2 = { ...saved }; s2[g] = { pw: code, uid: '', until: 0 }; save(s2); }
+    setMsg(err ? 'Could not unlock: ' + err : '🔓 Blocked devices for ' + (LBL[g] || g) + ' are unlocked. Password: ' + code + ' (students type it again).');
+    setBusy(false);
+  };
+
   return (
     <div className="st-card ua-lesson">
       <button className="sg-helpbtn" onClick={() => setOpen(o => !o)} aria-expanded={open}>{open ? '✕ Close' : '🔗 Class link that expires (open for a few hours)'}{!open && active.length ? ' · 🟢 ' + active.length + ' open' : ''}</button>
@@ -87,10 +100,12 @@ export function LessonLink() {
           {active.map(a => (
             <div key={a.gid} className="u-row left ua-activerow">
               <span>🟢 {LBL[a.gid] || a.gid} until {fmt(a.until)}{a.pw ? ' · 🔑 ' + a.pw : ''}</span>
-              <button className="u-btn ua-kill" disabled={busy} onClick={() => close(a.gid)}>⛔ Close now</button>
+              <span className="u-row left" style={{ marginTop: 0 }}><button className="u-btn" disabled={busy} onClick={() => unblock(a.gid)}>🔓 Unlock blocked devices</button><button className="u-btn ua-kill" disabled={busy} onClick={() => close(a.gid)}>⛔ Close now</button></span>
             </div>
           ))}
         </div>}
+        <div className="u-row left"><b>🔓 Students locked out?</b> <label className="u-sel"><select value={ug} onChange={e => setUg(e.target.value)}>{DATA.map((G: any) => <option key={G.id} value={G.id}>{LBL[G.id] || G.id}</option>)}</select></label><button className="u-btn" disabled={busy} onClick={() => unblock(ug)}>Unlock blocked devices</button></div>
+        <p className="u-small">5 wrong passwords lock that device for 30 minutes; 5 more wrong lock it for 24 hours. “Unlock blocked devices” frees every device for that grade at once (students who were already in type the password once more). You can also sign in as teacher on the student’s device.</p>
         <p className="u-small">With a password, students open the link and type the password once on the 🔒 keypad (passwords are numbers, because the keypad only has numbers). Don't put it in the link: say it or write it on the board. The units close by themselves when the time is up (server clock). ⛔ Close now locks it at once and changes the password, so everyone is locked out, even students who already typed it.</p>
       </>}
     </div>
