@@ -130,6 +130,19 @@ export function Teacher() {
       <SectionControl />
       <BookletMaker />
       <h2 className="u-gap">🔐 Detailed locks and codes (one by one)</h2>
+      <details className="st-card ua-detinfo" open>
+        <summary><b>ℹ️ What is this part for? When should I use it?</b></summary>
+        <p>The master switch opens and closes things. This part is for the <b>codes</b> and for fine control of <b>one grade or one unit</b>:</p>
+        <ul>
+          <li><b>Set your own codes</b> (start of the year, or when a code has leaked): type 6 numbers next to a grade or unit and press <b>Set</b>, or use <b>Set for all</b> for all units of a grade. Anything marked <i>code 0000</i> still has the starting code. Change it!</li>
+          <li><b>Different codes for different classes:</b> for example Grade 5 uses one code and Grade 6 another, so a student who knows one code cannot open the other grade.</li>
+          <li><b>Let students open a unit themselves</b> (lunch break, self-study, review days): tell them that unit’s code. They type it once on the 🔒 keypad, and nothing else opens.</li>
+          <li><b>☑ Locked tick box:</b> untick it to leave a grade or unit open for everyone with no time limit (for example the Grade Mix review all term). Tick it again to lock.</li>
+          <li><b>Open for lesson…</b> opens just this one item for 15–90 minutes. Remember: a unit also needs its grade open (the master switch’s ▾ Units does both for you).</li>
+          <li><b>Lock again now</b> closes it at once <i>on every tablet</i>, even ones where a student already typed the code. Use it when a lesson ends or if a code got out.</li>
+        </ul>
+        <p className="u-small">Everyday tip: for normal lessons use the 🔗 Class link or the master switch. Come here when you want to manage codes.</p>
+      </details>
       {DATA.map((G: any) => <GradeBlock key={G.id} gid={G.id} />)}
       <section className="u-card u-gap">
         <h2>This device</h2>

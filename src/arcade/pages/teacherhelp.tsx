@@ -17,7 +17,7 @@ export function HowToOpen() {
           <li><b>🧩 Sections</b> (optional): choose which tabs students see, e.g. only <b>Fun</b> for 30 minutes.</li>
           <li><b>To stop:</b> press <b>🔒 Lock</b> (master switch), or <b>⛔ Close now</b> in the class link panel.</li>
         </ol>
-        <p className="u-small">🔒 Lock = closed now · ⏱ 45 min = open for 45 minutes, then closes · 🔓 Open = open until you lock it. The detailed list at the bottom (codes for each unit) does the same things, one unit at a time.</p>
+        <p className="u-small">🔒 Lock = closed now · ⏱ 45 min = open for 45 minutes, then closes · 🔓 Open = open until you lock it. The <b>Detailed locks and codes</b> list at the bottom is for setting your own codes (per grade or unit) and letting students open a unit themselves with a code. Its info box explains when to use it.</p>
       </div>}
       <LastProblem />
     </section>
