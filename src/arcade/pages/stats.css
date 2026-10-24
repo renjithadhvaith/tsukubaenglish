@@ -34,3 +34,15 @@
 .st-mrow{ display:grid; grid-template-columns:7.5rem 1fr auto; gap:.5rem; align-items:center; border-top:2px dashed #E8DCC0; padding-top:.4rem; }
 .st-mbtns{ display:flex; gap:.3rem; }
 .st-mbtns .u-btn{ min-height:2.4rem; padding:.2rem .6rem; }
+
+.st-mkey{ margin:.5rem 0 0; line-height:1.5; }
+.st-mblock{ border-top:2px dashed #E8DCC0; padding-top:.4rem; }
+.st-mblock > .st-mrow{ border-top:0; padding-top:0; }
+.st-mbtns{ display:flex; flex-wrap:wrap; gap:.35rem; justify-content:flex-end; }
+.st-mbtns .u-btn{ white-space:nowrap; padding:.3rem .65rem; font-size:.92rem; color:var(--u-ink); }
+.st-master .st-mbtns .u-btn{ color:#16203F; }
+.st-ulist{ margin:.4rem 0 .3rem 1rem; padding-left:.7rem; border-left:4px solid #E8DCC0; display:grid; gap:.3rem; }
+.st-urow{ grid-template-columns:minmax(8rem,1.4fr) minmax(6rem,.8fr) auto; border-top:1px dotted #E8DCC0; padding-top:.3rem; }
+.st-urow:first-child{ border-top:0; }
+.st-uname{ font-weight:800; font-size:.95rem; }
+@media (max-width:760px){ .st-mrow,.st-urow{ grid-template-columns:1fr; } .st-mbtns{ justify-content:flex-start; } }

@@ -25,6 +25,7 @@ function applyLang() { const r = root(); if (r) r.classList.toggle('ua-en-only',
   const st = document.createElement('style');
   st.textContent = 'html.ua-en-only [lang="ja"]{display:none!important}'
     + '.ua-brand{display:inline-flex;flex-direction:column;align-items:flex-start;line-height:1.05;text-align:left;max-width:100%}.ua-bname{white-space:nowrap}.ua-btag{font-family:var(--u-body);font-weight:700;font-size:.68rem;opacity:.85;letter-spacing:.2px;white-space:nowrap;margin-top:.12rem}'
+    + '.ua-howto-body ol{margin:.4rem 0 .4rem 1.6rem;padding:0;list-style:decimal;font-weight:600}.ua-howto-body li{margin:.3rem 0;padding-left:.2rem}.ua-howto-body li::marker{font-weight:800}.ua-howto-body p{margin:.4rem 0}.ua-problem{margin-top:.7rem;padding:.6rem .8rem;border:3px dashed #E03131;border-radius:12px}.ua-problem pre{white-space:pre-wrap;font-size:.8rem;max-height:9rem;overflow:auto;margin:.3rem 0}'
     + '@media (max-width:899px){.ua-btag{display:none}}@media (max-width:519px){.ua-bwho{display:none}.ua-brand{font-size:1.2rem!important}}'
     + 'html.ua-laptop .u-tools button[title="My Tablet mode"]{font-size:0!important}'
     + 'html.ua-laptop .u-tools button[title="My Tablet mode"]::after{content:"💻";font-size:1.5rem;line-height:1}'
@@ -41,6 +42,15 @@ function applyLang() { const r = root(); if (r) r.classList.toggle('ua-en-only',
   /* Newer emoji (🪙 🪑 🪢 …) are missing on Windows 10, which shows ☒ boxes. Load Google's Noto Color Emoji
      as a fallback: iPhone/Mac keep Apple emoji, Windows keeps Segoe for the emoji it has, and only the
      missing ones come from Noto (Google sends just the small pieces that are needed). */
+  /* Remember the last error (shown on the Teacher page), and reload once if the site was just
+     published and this tab still runs the old version (its old code files are gone). */
+  const keep = (msg, where) => { try { store.set('lastProblem', { msg: String(msg || 'Unknown error').slice(0, 400), where: String(where || '').slice(0, 600), hash: location.hash || '#/', t: Date.now() }); } catch { /* ignore */ } };
+  const stale = (m) => /Failed to fetch dynamically imported module|Importing a module script failed|error loading dynamically imported module|ChunkLoadError|Loading chunk .* failed/i.test(String(m || ''));
+  const reloadOnce = () => { try { const t = +(sessionStorage.getItem('ua.reloaded') || 0); if (Date.now() - t > 60000) { sessionStorage.setItem('ua.reloaded', String(Date.now())); location.reload(); } } catch { /* ignore */ } };
+  window.addEventListener('error', e => { keep(e.message, (e.error && e.error.stack) || (e.filename + ':' + e.lineno)); if (stale(e.message)) reloadOnce(); });
+  window.addEventListener('unhandledrejection', e => { const r = e.reason; const m = (r && r.message) || r; if (stale(m)) { keep(m, 'old version after publishing; reloaded'); reloadOnce(); } });
+  const ce = console.error.bind(console);
+  console.error = (...a) => { try { const er = a.find(x => x instanceof Error); if (er) { keep(er.message, (er.stack || '').split('\n').slice(0, 4).join('\n')); if (stale(er.message)) reloadOnce(); } } catch { /* ignore */ } ce(...a); };
   if (!document.getElementById('ua-emoji-font')) {
     const ln = document.createElement('link'); ln.id = 'ua-emoji-font'; ln.rel = 'stylesheet';
     ln.href = 'https://fonts.googleapis.com/css2?family=Noto+Color+Emoji&display=swap'; document.head.appendChild(ln);

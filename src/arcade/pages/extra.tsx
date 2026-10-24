@@ -8,6 +8,8 @@ import { confetti, Keypad } from '../components/ui';
 import { canRecognize } from '../lib/speech';
 import { MasterSwitch } from './master';
 import { SectionControl } from './sections';
+import { HowToOpen } from './teacherhelp';
+import { BookletMaker } from './booklet';
 
 export function Stickers() {
   const [b, setB] = useState(getBook());
@@ -123,8 +125,11 @@ export function Teacher() {
       {!L.online && <p className="u-msg">Offline. Changes will not save until the connection is back.</p>}
       {anyDefault && <p className="u-banner">⚠️ Some locks still use the starting code 0000. Set your own codes below.</p>}
       <p className="u-lead">On this device you are the teacher, so everything is open here. Students need the code, or press “Open for lesson”.</p>
+      <HowToOpen />
       <MasterSwitch />
       <SectionControl />
+      <BookletMaker />
+      <h2 className="u-gap">🔐 Detailed locks and codes (one by one)</h2>
       {DATA.map((G: any) => <GradeBlock key={G.id} gid={G.id} />)}
       <section className="u-card u-gap">
         <h2>This device</h2>
