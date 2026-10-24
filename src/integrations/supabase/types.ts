@@ -83,6 +83,54 @@ export type Database = {
         }
         Relationships: []
       }
+      lock_flood: {
+        Row: {
+          fails: number
+          lock_id: string
+          wait_until: string | null
+          window_start: string
+        }
+        Insert: {
+          fails?: number
+          lock_id: string
+          wait_until?: string | null
+          window_start?: string
+        }
+        Update: {
+          fails?: number
+          lock_id?: string
+          wait_until?: string | null
+          window_start?: string
+        }
+        Relationships: []
+      }
+      lock_tries: {
+        Row: {
+          device: string
+          fails: number
+          lock_id: string
+          stage: number
+          updated_at: string
+          wait_until: string | null
+        }
+        Insert: {
+          device: string
+          fails?: number
+          lock_id: string
+          stage?: number
+          updated_at?: string
+          wait_until?: string | null
+        }
+        Update: {
+          device?: string
+          fails?: number
+          lock_id?: string
+          stage?: number
+          updated_at?: string
+          wait_until?: string | null
+        }
+        Relationships: []
+      }
       locks: {
         Row: {
           code_hash: string
@@ -170,6 +218,7 @@ export type Database = {
           version: number
         }[]
       }
+      teacher_clear_tries: { Args: { lock_ids: string[] }; Returns: undefined }
       teacher_update: {
         Args: {
           lock_ids: string[]
@@ -185,6 +234,15 @@ export type Database = {
         Returns: {
           ok: boolean
           version: number
+        }[]
+      }
+      verify_try: {
+        Args: { code: string; device: string; lock_id: string }
+        Returns: {
+          ok: boolean
+          tries_left: number
+          version: number
+          wait_until: string
         }[]
       }
     }
