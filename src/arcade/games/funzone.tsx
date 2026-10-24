@@ -103,7 +103,7 @@ function Catapult({ hooks }: { hooks: Hooks }) {
       wd.mons.forEach(m => { if (!m.alive) return; const sup = wd.blocks[m.on]; if (!sup || !sup.alive) { const below = wd.blocks.filter(bl => bl.alive && Math.abs(bl.x + 11 - m.x) < 14 && bl.y > m.y).sort((a, c) => a.y - c.y)[0]; const floor = below ? below.y - 10 : 204; m.vy += 620 * dt; m.y += m.vy * dt; if (m.y >= floor) { if (m.vy > 160) { m.alive = false; gained += 100; sfx.coin(); } m.y = floor; m.vy = 0; m.on = below ? wd.blocks.indexOf(below) : -1; } changed = true; } });
       if (changed) setWorld({ ...wd });
       force(x => x + 1);
-      if (b.y > 206 || b.x > 420 || b.x < -20) { b.fly = false; const sc = scoreRef.current + gained; setScore(sc); force(x => x + 1); setTimeout(() => endLevel(sc), 300); return; }
+      if (b.y > 206 || b.x > 420 || b.x < -20) { b.fly = false; const sc = scoreRef.current + gained; setScore(sc); setTimeout(() => { bird.current = { x: 70, y: 170, vx: 0, vy: 0, fly: false }; force(x => x + 1); endLevel(sc); }, 350); return; }
       raf.current = requestAnimationFrame(step);
     };
     raf.current = requestAnimationFrame(step);
@@ -124,7 +124,7 @@ function Catapult({ hooks }: { hooks: Hooks }) {
         {aim.map(([x, y], i) => <circle key={i} cx={x} cy={y} r="2" fill="#fff" opacity={0.9 - i * 0.1} />)}
         {world.blocks.filter(bl => bl.alive).map((bl, i) => <rect key={i} x={bl.x} y={bl.y} width={bl.w} height={bl.h} rx="3" fill="#E8B67A" stroke="#8B5A2B" strokeWidth="2" />)}
         {world.mons.filter(m => m.alive).map((m, i) => <g key={i} transform={`translate(${m.x} ${m.y})`}><circle r="10" fill="#8BC34A" stroke="#2F6B2F" strokeWidth="2" /><circle cx="-3.5" cy="-2" r="2.2" fill="#fff" /><circle cx="3.5" cy="-2" r="2.2" fill="#fff" /><circle cx="-3.5" cy="-2" r="1" fill="#111" /><circle cx="3.5" cy="-2" r="1" fill="#111" /><path d="M-4 4 Q0 6 4 4" stroke="#2F6B2F" strokeWidth="1.5" fill="none" /></g>)}
-        <g transform={`translate(${b.x} ${b.y})`}><circle r="9" fill="#FF5C6C" stroke="#8A2233" strokeWidth="2" /><circle cx="3" cy="-2" r="2.4" fill="#fff" /><circle cx="3.6" cy="-2" r="1.1" fill="#111" /><path d="M8 0 L13 2 L8 4 Z" fill="#FFC83D" /><path d="M-6 -8 L-2 -12 L0 -7" fill="#8A2233" /></g>
+        {(shots > 0 || b.fly) && <g transform={`translate(${b.x} ${b.y})`}><circle r="9" fill="#FF5C6C" stroke="#8A2233" strokeWidth="2" /><circle cx="3" cy="-2" r="2.4" fill="#fff" /><circle cx="3.6" cy="-2" r="1.1" fill="#111" /><path d="M8 0 L13 2 L8 4 Z" fill="#FFC83D" /><path d="M-6 -8 L-2 -12 L0 -7" fill="#8A2233" /></g>}
         {!q && !msg && !b.fly && shots > 0 && <text x="70" y="140" textAnchor="middle" className="fz-hint">drag back ↙ and let go!</text>}
       </svg>
       {msg && <p className="fz-msg">{msg}</p>}

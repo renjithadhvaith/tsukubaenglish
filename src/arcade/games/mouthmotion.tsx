@@ -45,6 +45,20 @@ Object.assign(S, {
   'ɔː': V(8, 170, 112, 72, 126, 0.6, 0, 'Round lips, open: aw.', 'くちびるを丸くしてオー'), 'ʊ': V(4, 165, 96, 72, 120, 0.6, 0, 'Short, lips a little round: oo.', '短く、少し丸いウ'),
   'uː': V(3, 172, 90, 74, 120, 1, 0, 'Lips round and forward: long oo.', 'くちびるを前につき出してウー'), 'ɜː': V(4, 150, 100, 86, 97, 0.5, 0, 'Tongue bunched up, half open: er.', '舌を丸めてアー'),
 });
+const VD: Record<string, [string, string, string, string, string]> = {
+  'iː': ['Spread (soft smile)', 'Close (almost shut)', 'High · Front', 'beat, see', '横に引く／ほぼ閉じる／舌は前で高く'],
+  i: ['Spread (soft smile)', 'Close (almost shut)', 'High · Front', 'happy, me', '横に引く／ほぼ閉じる／舌は前で高く'],
+  'ɪ': ['Slightly spread, relaxed', 'Close-mid', 'High · Front (relaxed)', 'sit, big', '少し横に、力をぬく／少し開く／舌は前'],
+  e: ['Slightly spread', 'Mid (half open)', 'Mid · Front', 'bed, bet', '少し横に／半分開く／舌は前'],
+  'æ': ['Spread wide', 'Open (jaw drops)', 'Low · Front', 'cat, bat', '横に大きく／あごを下げる／舌は前で低く'],
+  'ʌ': ['Relaxed / neutral', 'Mid-open', 'Mid · Central', 'cup, bud', '力をぬく／半分以上開く／舌は真ん中'],
+  'ə': ['Relaxed / neutral', 'Mid (half open)', 'Mid · Central', 'about, better', '力をぬく／半分開く／舌は真ん中'],
+  'ɑː': ['Relaxed, open', 'Open (jaw drops wide)', 'Low · Back', 'father, car', '大きく開ける／あごを下げる／舌は後ろで低く'],
+  'ɔː': ['Rounded (circle)', 'Mid-open', 'Mid-low · Back', 'bought, ball', '丸くする／半分以上開く／舌は後ろ'],
+  'ʊ': ['A little rounded', 'Close-mid', 'High · Back (relaxed)', 'book, put', '少し丸く／少し開く／舌は後ろ'],
+  'uː': ['Rounded, pushed forward (pout)', 'Close (almost shut)', 'High · Back', 'boot, blue', 'つき出して丸く／ほぼ閉じる／舌は後ろで高く'],
+  'ɜː': ['Neutral, a little rounded', 'Mid', 'Mid · Central (bunched)', 'bird, her', 'ほぼ自然／半分開く／舌は真ん中で丸める'],
+};
 const DIPH: Record<string, [string, string]> = { 'aɪ': ['ɑː', 'ɪ'], 'aʊ': ['ɑː', 'ʊ'], 'oʊ': ['ɔː', 'ʊ'], 'ɔɪ': ['ɔː', 'ɪ'], 'eɪ': ['e', 'ɪ'] };
 const IPA_LABEL: Record<string, string> = {};
 const poseOf = (k: string): Pose => Object.assign({}, D, R, (S[k] || S['ə']).pose);
@@ -148,13 +162,15 @@ export function MouthMotion({ mode, phones, vowels, word, chunks, title }: { mod
     const b = R0('bub'); if (b) { b.setAttribute('opacity', out ? '1' : '0'); b.setAttribute('transform', `translate(${Math.max(26, x + 8)} ${Math.max(32, y)})`); }
   }
   const CONTACT = (k: string, info: Info) => (info.manner === 'stop' || info.manner === 'nasal' || info.manner === 'affr') || ['f', 'v', 'θ', 'ð', 'l'].includes(k);
-  function run(opts: { step: 'none' | 'phone' | 'syll'; guides: boolean } = { step: 'none', guides: true }) {
+  const lastOpts = useRef<{ step: 'none' | 'phone' | 'syll'; guides: boolean }>({ step: 'phone', guides: true });
+  function run(opts: { step: 'none' | 'phone' | 'syll'; guides: boolean } = { step: 'none', guides: true }, startAt = 0) {
+    lastOpts.current = opts;
     cancelAnimationFrame(raf.current); const slow = 1 / speed; setPlaying(true); setGuides(opts.guides); setAutoP(false);
     const seq: { p: Pose; d: number; i: number; info: Info; hold?: boolean; say?: string; k?: string }[] = [{ p: poseOf('ə'), d: 280, i: -1, info: S['ə'] }];
     if (mode === 'sound') { const s = steps[0]; seq.push({ p: poseOf(s.k), d: 1400, i: 0, info: S[s.k], hold: true, say: SAYS[s.k] || s.k, k: s.k }, { p: Object.assign({}, D, R), d: 450, i: -1, info: S['ə'] }); }
     else { steps.forEach((s, i) => { const p = poseOf(s.k); if (s.stress) p.j += 2.5; seq.push({ p, d: s.d, i, info: S[s.k] || S['ə'], say: SAYS[s.k] || s.k, k: s.k }); }); seq.push({ p: Object.assign({}, D, R), d: 420, i: -1, info: S['ə'] }); }
-    if (voice && opts.step === 'none') say(word, speed >= 1 ? 0.8 : speed >= 0.5 ? 0.5 : 0.3);
-    let i = 0; let t0 = performance.now(); let from = pose.current; setCur(seq[0].i); let pauseStart = 0; pausedRef.current = false; setPaused(false); let waited = -1; let boomed = -1;
+    if (voice && opts.step === 'none' && startAt === 0) say(word, speed >= 1 ? 0.8 : speed >= 0.5 ? 0.5 : 0.3);
+    let i = startAt > 0 && mode === 'word' ? Math.min(seq.length - 2, startAt + 1) : 0; let t0 = performance.now(); let from = pose.current; setCur(seq[i].i); let pauseStart = 0; pausedRef.current = false; setPaused(false); let waited = -1; let boomed = -1;
     const tick = (now: number) => {
       if (pausedRef.current) { if (!pauseStart) pauseStart = now; raf.current = requestAnimationFrame(tick); return; }
       if (pauseStart) { t0 += now - pauseStart; pauseStart = 0; }
@@ -174,6 +190,11 @@ export function MouthMotion({ mode, phones, vowels, word, chunks, title }: { mod
     raf.current = requestAnimationFrame(tick);
   }
   useEffect(() => { draw(pose.current); R0('fairy')?.setAttribute('transform', 'translate(226 236)'); return () => cancelAnimationFrame(raf.current); }, []); // eslint-disable-line react-hooks/exhaustive-deps
+  const firstOfSyl = (sy: number) => Math.max(0, steps.findIndex(x => x.syl === sy));
+  const jumpPh = (i: number) => { cancelAnimationFrame(raf.current); const o = lastOpts.current.step === 'none' ? { step: 'phone' as const, guides: true } : lastOpts.current; run(o.step === 'syll' ? { step: 'phone', guides: true } : o, i); };
+  const jumpSyl = (sy: number) => { cancelAnimationFrame(raf.current); run({ step: 'syll', guides: true }, firstOfSyl(sy)); };
+  const back = () => { const c0 = Math.max(0, cur); if (lastOpts.current.step === 'syll') { const sy = steps[c0] ? steps[c0].syl : 0; jumpSyl(Math.max(0, sy - 1)); } else jumpPh(Math.max(0, c0 - 1)); };
+  const toFirst = () => { cancelAnimationFrame(raf.current); run(lastOpts.current.step === 'none' ? { step: 'phone', guides: true } : lastOpts.current, 0); };
   const place = finfo.place; const [ppx, ppy] = PLACE[place] || PLACE.vowel;
   const showPaint = guides && (mode === 'sound' ? cur === 0 : cur >= 0);
   const set = (k: string) => (el: any) => { refs.current[k] = el; };
@@ -227,15 +248,18 @@ export function MouthMotion({ mode, phones, vowels, word, chunks, title }: { mod
         </svg>
       </div>
       {showPaint && <div className="mm-say"><span className="mm-sayicon" aria-hidden="true">👉</span><div><b>{PAINT_SAY[place] ? PAINT_SAY[place][0] : ''}</b> {MANNER_SAY[finfo.manner]}<br /><span lang="ja" className="u-small">{PAINT_SAY[place] ? PAINT_SAY[place][1] : ''}</span></div></div>}
-      {mode === 'word' && <div className="mm-syl">{(sylList.length ? sylList : [word]).map((s, i) => <span key={i} className={(i === strongSyl ? 'st ' : '') + (cur >= 0 && steps[cur] && steps[cur].syl === i ? 'cur' : '')}>{i === strongSyl ? s.toUpperCase() : s}</span>)}</div>}
-      {mode === 'word' && <div className="mm-ph">{steps.map((s, i) => <span key={i} className={i === cur ? 'cur' : ''}>{s.k}</span>)}</div>}
+      {mode === 'word' && <div className="mm-syl">{(sylList.length ? sylList : [word]).map((s, i) => <span key={i} role="button" tabIndex={0} title="Tap to show this part" onClick={() => jumpSyl(i)} className={(i === strongSyl ? 'st ' : '') + (cur >= 0 && steps[cur] && steps[cur].syl === i ? 'cur' : '')}>{i === strongSyl ? s.toUpperCase() : s}</span>)}</div>}
+      {mode === 'word' && <div className="mm-ph">{steps.map((s, i) => <span key={i} role="button" tabIndex={0} title="Tap to show this sound" className={i === cur ? 'cur' : ''} onClick={() => jumpPh(i)}>{s.k}</span>)}</div>}
+      {mode === 'word' && <p className="u-small u-center">👆 Tap a part or a sound to jump to it.</p>}
       {paused && <p className="mm-paused">{autoP ? '⏸ Stopped here: read the notes and look at the mouth. Then press ⏭ Next.' : '⏸ Paused: look where the tongue and lips are.'} <span lang="ja">止めて、舌とくちびるの位置を見よう。</span></p>}
+      {finfo.manner === 'vowel' && focus && VD[focus.k] && <div className="mm-vd"><span>👄 <b>Lips:</b> {VD[focus.k][0]}</span><span>⬇️ <b>Jaw:</b> {VD[focus.k][1]}</span><span>👅 <b>Tongue:</b> {VD[focus.k][2]}</span><span>🔤 like <b>{VD[focus.k][3]}</b></span><span lang="ja" className="u-small">{VD[focus.k][4]}</span></div>}
       <p className="mm-cap"><b>/{focus ? focus.k : ''}/</b> {finfo.en} <span lang="ja">{finfo.ja}</span>{finfo.manner === 'nasal' ? ' 👃' : ''}{(finfo.pose.v || finfo.manner === 'vowel') ? ' 🔔 voice ON (throat shakes)' : ' 🤫 voice OFF (just air)'}</p>
       <div className="mm-ctl">
         {!playing ? (mode === 'sound'
           ? <button className="u-btn u-main" onClick={() => run({ step: 'none', guides: true })}>▶ Show the sound</button>
           : <><button className="u-btn u-main" onClick={() => run({ step: 'phone', guides: true })}>👣 Sound by sound</button><button className="u-btn u-main" onClick={() => run({ step: 'syll', guides: true })}>🧩 Part by part</button><button className="u-btn" onClick={() => run({ step: 'none', guides: false })}>▶ Whole word</button></>)
           : <button className="u-btn u-main" onClick={() => { pausedRef.current = !pausedRef.current; setPaused(pausedRef.current); if (!pausedRef.current) setAutoP(false); try { if (pausedRef.current) window.speechSynthesis?.pause(); else window.speechSynthesis?.resume(); } catch { /* ignore */ } }}>{paused ? (autoP ? '⏭ Next' : '▶ Resume') : '⏸ Pause'}</button>}
+        {mode === 'word' && playing && <><button className="u-btn" onClick={back} title="Back one">⏮ Back</button><button className="u-btn" onClick={toFirst} title="Back to the first sound">⏪ First</button></>}
         <span className="mm-speed" role="group" aria-label="Speed">{[1, 0.5, 0.25].map(s => <button key={s} className={'u-chip' + (speed === s ? ' on' : '')} onClick={() => setSpeed(s)}>{s}x</button>)}</span>
         <label className="u-sel"><input type="checkbox" checked={voice} onChange={e => setVoice(e.target.checked)} /> 🔊 voice</label>
         <button className="u-btn" onClick={() => say(word, 0.9)}>🔊 Normal speed</button>

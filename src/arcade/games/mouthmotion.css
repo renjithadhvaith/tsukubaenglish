@@ -32,3 +32,7 @@
 .mm-boom rect{ animation:mm-boom .9s ease-out forwards; transform-box:fill-box; transform-origin:center; }
 @keyframes mm-boom{ 0%{ transform:rotate(var(--a)) translateY(0); opacity:1; } 100%{ transform:rotate(var(--a)) translateY(-26px) rotate(180deg); opacity:0; } }
 .mm-touch{ font-size:10px; font-weight:800; fill:#FF5C6C; animation:mm-fade 1s forwards; } @keyframes mm-fade{ 0%{ opacity:1; } 80%{ opacity:1; } 100%{ opacity:0; } }
+
+.mm-syl span,.mm-ph span{ cursor:pointer; } .mm-syl span:hover,.mm-ph span:hover{ outline:2px dashed var(--u-line); }
+.mm-vd{ display:flex; flex-wrap:wrap; gap:.35rem .8rem; justify-content:center; background:#E6F4FF; color:#0C447C; border-radius:12px; padding:.4rem .7rem; margin:.4rem auto 0; max-width:720px; }
+.mm-vd .u-small{ width:100%; text-align:center; color:#0C447C; }

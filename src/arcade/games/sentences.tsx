@@ -11,6 +11,7 @@ import './sentences.css';
 import { SOUND_GAMES } from './sounds';
 import { ACTIVITY_GAMES } from './activities';
 import './drawmode';
+import './topbar';
 import { TYPE_GAMES } from './typegames';
 import { FUN_UNIT_GAMES } from './funzone';
 
