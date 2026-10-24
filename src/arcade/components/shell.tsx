@@ -1,6 +1,6 @@
 import React, { useEffect, useState } from 'react';
 import { gradeOf, resolveUnit, unitLabel, store } from '../lib/core';
-import { useLocks } from '../lib/locks';
+import { useLocks, lastTry } from '../lib/locks';
 import { useSettings } from '../lib/settings';
 import { go } from '../lib/router';
 import { Keypad, confetti } from './ui';
@@ -17,7 +17,7 @@ function lockTitle(id: string) {
 /* Wrong-password lockout (this device): 5 wrong → 30 minutes, then 5 more wrong → 24 hours.
    Cleared by the right code, by the teacher changing/re-setting the code (lock version changes),
    or by the teacher signing in on this device. */
-type LO = { fails: number; stage: number; until: number; v: number };
+type LO = { fails: number; stage: number; until: number; v: number; srv?: boolean };
 const LO_KEY = 'lockout';
 const loAll = (): Record<string, LO> => store.get<Record<string, LO>>(LO_KEY, {});
 const loSave = (id: string, x: LO | null) => { const m = loAll(); if (x) m[id] = x; else delete m[id]; store.set(LO_KEY, m); };
@@ -38,8 +38,14 @@ export function LockScreen({ id }: { id: string }) {
     if (r === 'ok') { loSave(id, null); sfx.win(); confetti(60); return; }
     if (r === 'offline') { setMsg('Offline: ask your teacher.'); return; }
     sfx.bad(); setShake(true); setTimeout(() => setShake(false), 450); setCode('');
-    const fails = lo.fails + 1; let nx: LO = { ...lo, fails, v: ver };
-    if (fails >= 5) { const t = Date.now(); nx = { fails: 0, stage: lo.stage + 1, until: t + (lo.stage === 0 ? 30 * 60000 : 24 * 3600000), v: ver }; setNow(t); }
+    let nx: LO;
+    if (lastTry.server) { // the server counts the tries (cannot be reset by clearing the browser)
+      const t = Date.now(); setNow(t);
+      nx = lastTry.waitUntil > t ? { fails: 0, stage: lo.stage + 1, until: lastTry.waitUntil, v: ver, srv: true } : { ...lo, fails: Math.max(0, 5 - Math.max(0, lastTry.left)), v: ver, srv: true };
+    } else {
+      const fails = lo.fails + 1; nx = { ...lo, fails, v: ver };
+      if (fails >= 5) { const t = Date.now(); nx = { fails: 0, stage: lo.stage + 1, until: t + (lo.stage === 0 ? 30 * 60000 : 24 * 3600000), v: ver }; setNow(t); }
+    }
     setLo(nx); loSave(id, nx);
   };
   const left = 5 - lo.fails;
@@ -50,6 +56,7 @@ export function LockScreen({ id }: { id: string }) {
       {blocked ? <>
         <p className="u-wait">Too many wrong codes. Locked for {fmtLeft(lo.until - now)}.<br /><span lang="ja">まちがいが多すぎます。あと{fmtLeft(lo.until - now).replace(' h ', '時間').replace(' min', '分')}まってね。</span></p>
         <p className="u-small">Ask your teacher to unlock this device. <span lang="ja">先生に言ってね。</span> <button className="u-btn" onClick={() => go('teacher')}>🔑 Teacher</button></p>
+        {lo.srv && <p className="u-small"><button className="u-btn" onClick={() => { const x = { ...lo, until: 0, fails: 0 }; setLo(x); loSave(id, null); }}>🔄 My teacher unlocked it</button> <span lang="ja">先生がロックを外したら押してね。</span></p>}
       </> : <>
         <p className="u-lead">Ask your teacher for the code.<br /><span lang="ja">先生にコードを聞いてね。</span></p>
         <Keypad value={code} onChange={setCode} onOk={ok} shake={shake} />

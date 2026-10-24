@@ -27,6 +27,21 @@ async function loadClient(): Promise<any> {
   } catch { return null; }
 }
 
+/** Result of the last code check (read by the lock screen). server=true when the server counted the try. */
+export const lastTry = { server: false, waitUntil: 0, left: -1 };
+const isMissingFn = (e: any) => !!e && (e.code === 'PGRST202' || e.code === '42883' || /could not find the function|does not exist/i.test(e.message || ''));
+function deviceId(): string {
+  let d = store.get<string>('device.id', '');
+  if (!d || d.length < 8) { d = 'd' + Math.random().toString(36).slice(2, 12) + Date.now().toString(36); store.set('device.id', d); }
+  return d;
+}
+let sharedClient: any = null;
+/** Teacher: clear the server's wrong-code counters for these locks (and their units). 'missing' = SQL 0003 not run yet. */
+export async function teacherClearTries(ids: string[]): Promise<'ok' | 'missing' | string> {
+  const c = sharedClient; if (!c) return 'missing';
+  try { const { error } = await c.rpc('teacher_clear_tries', { lock_ids: ids }); if (!error) return 'ok'; return isMissingFn(error) ? 'missing' : (error.message || 'error'); } catch { return 'offline'; }
+}
+
 export type LockRow = { id: string; enabled: boolean; version: number; open_until: string | null; is_default: boolean };
 type LocalRow = LockRow & { hash: string | null };
 
@@ -82,7 +97,7 @@ export function LocksProvider({ children }: { children: React.ReactNode }) {
   const [, setTick] = useState(0);
   const clientRef = useRef<any>(undefined);
 
-  useEffect(() => { loadClient().then(c => { clientRef.current = c; setClient(c); }); }, []);
+  useEffect(() => { loadClient().then(c => { clientRef.current = c; sharedClient = c; setClient(c); }); }, []);
 
   const refresh = useCallback(async () => {
     const c = clientRef.current;
@@ -131,14 +146,25 @@ export function LocksProvider({ children }: { children: React.ReactNode }) {
   const unlock = async (id: string, code: string): Promise<'ok' | 'bad' | 'offline'> => {
     const c = clientRef.current;
     let ok = false; let version = rows[id]?.version ?? 1;
+    lastTry.server = false; lastTry.waitUntil = 0; lastTry.left = -1;
     if (!c) {
       const lr = localRows(); ok = await localCheck(lr[id], code); version = lr[id]?.version ?? 1;
     } else {
       try {
-        const { data, error } = await c.rpc('verify_code', { lock_id: id, code });
-        if (error) return 'offline';
-        const r = Array.isArray(data) ? data[0] : data;
-        ok = !!(r && r.ok); if (r && r.version) version = r.version;
+        // Server-side try limit (migration 0003). Falls back to the old check until that SQL has run.
+        const t: any = await c.rpc('verify_try', { lock_id: id, code, device: deviceId() });
+        if (t.error && !isMissingFn(t.error)) return 'offline';
+        if (!t.error) {
+          const r = Array.isArray(t.data) ? t.data[0] : t.data;
+          ok = !!(r && r.ok); if (r && r.version) version = r.version;
+          lastTry.server = true; lastTry.left = r && typeof r.tries_left === 'number' ? r.tries_left : -1;
+          lastTry.waitUntil = r && r.wait_until ? new Date(r.wait_until).getTime() : 0;
+        } else {
+          const { data, error } = await c.rpc('verify_code', { lock_id: id, code });
+          if (error) return 'offline';
+          const r = Array.isArray(data) ? data[0] : data;
+          ok = !!(r && r.ok); if (r && r.version) version = r.version;
+        }
       } catch { return 'offline'; }
     }
     if (!ok) return 'bad';
