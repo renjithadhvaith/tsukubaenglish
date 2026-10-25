@@ -11,17 +11,31 @@ vi.mock('@/integrations/supabase/client', () => ({
 
 afterEach(() => { cleanup(); localStorage.clear(); sessionStorage.clear(); });
 
+const LOCAL_KEY = 'unitarcade.local.locks';
+
 describe('Arcade startup', () => {
   it('keeps App wired to the default Arcade export', () => {
     expect(App().type).toBe(Arcade);
   });
 
-  it('renders all seven grade cartridges with an unavailable cloud client', async () => {
+  it('covers seven grades and shows only the locally opened one when the cloud client is unavailable', async () => {
+    expect(DATA.map(g => g.id)).toEqual(['g3', 'g4', 'g5', 'g6', 'g7', 'g8', 'g9']);
+    const opened = DATA[1];
+    if (!opened) throw new Error('Missing grade');
+    const until = new Date(Date.now() + 30 * 60000).toISOString();
+    localStorage.setItem(LOCAL_KEY, JSON.stringify({ [opened.id]: {
+      id: opened.id, enabled: true, version: 7, open_until: until, is_default: false, hash: null,
+    } }));
     render(<Arcade />);
-    expect(DATA).toHaveLength(7);
-    const esc = (s: string) => s.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
-    for (const grade of DATA) expect(screen.getByRole('button', { name: new RegExp(`${esc(grade.book)}.*Grade ${grade.grade}`) })).toBeInTheDocument();
-    await waitFor(() => expect(localStorage.getItem('unitarcade.local.locks')).not.toBeNull());
+    await waitFor(() => expect(document.querySelectorAll('button.u-cart')).toHaveLength(1));
+    const cart = document.querySelector('button.u-cart');
+    expect(cart?.textContent).toContain(opened.book);
+    expect(cart?.textContent).toContain(`Grade ${opened.grade}`);
+    expect(document.body.textContent).not.toContain('Nothing is open right now');
+    await waitFor(() => {
+      const stored = JSON.parse(localStorage.getItem(LOCAL_KEY) || '{}') as Record<string, unknown>;
+      expect(Object.keys(stored)).toEqual(expect.arrayContaining(DATA.map(g => g.id)));
+    });
   });
 
   it('settles into local mode and unlocks a grade using its existing local code', async () => {
