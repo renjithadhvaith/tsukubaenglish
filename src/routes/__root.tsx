@@ -78,10 +78,10 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
     meta: [
       { charSet: "utf-8" },
       { name: "viewport", content: "width=device-width, initial-scale=1" },
-      { title: "Unit Arcade" },
+      { title: "Renjith’s Learning Hub" },
       { name: "description", content: "English learning games for Japanese classrooms." },
       { name: "author", content: "Lovable" },
-      { property: "og:title", content: "Unit Arcade" },
+      { property: "og:title", content: "Renjith’s Learning Hub" },
       { property: "og:description", content: "English learning games for Japanese classrooms." },
       { property: "og:type", content: "website" },
       { name: "twitter:card", content: "summary_large_image" },
