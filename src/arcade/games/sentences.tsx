@@ -14,6 +14,8 @@ import './drawmode';
 import './topbar';
 import { startTown } from './townskin';
 startTown();
+import { startAppMode } from './appmode';
+startAppMode();
 import { TYPE_GAMES } from './typegames';
 import { FUN_UNIT_GAMES } from './funzone';
 import { CLASSIC_GAMES } from './classics';

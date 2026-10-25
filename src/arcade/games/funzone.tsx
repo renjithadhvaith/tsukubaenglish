@@ -723,6 +723,8 @@ function SwapSquad({ hooks }: { hooks: Hooks }) {
     <div className="fz-game fz-swap">
       <div className="fz-hud"><span>Level {lvl + 1}/{SW_LEVELS.length}</span><span>⭐ {score}</span><span>👣 {moves}</span><span>💥 {deaths}</span></div>
       <p className="u-center"><b>{L.name}</b> · {L.tip} <span lang="ja" className="u-small"><br />{L.ja}</span></p>
+      <div className="fz-swplay">
+        <div className="fz-swmain">
       <div className="fz-swboard" style={{ gridTemplateColumns: `repeat(${W}, 1fr)`, gridTemplateRows: `repeat(${st.grid.length}, 1fr)`, aspectRatio: `${W} / ${st.grid.length}` }}
         onTouchStart={e => { const t = e.touches[0]; touch.current = [t.clientX, t.clientY]; }}
         onTouchEnd={e => { const s0 = touch.current; touch.current = null; if (!s0) return; const t = e.changedTouches[0]; const dx = t.clientX - s0[0], dy = t.clientY - s0[1]; if (Math.max(Math.abs(dx), Math.abs(dy)) < 24) return; act(Math.abs(dx) > Math.abs(dy) ? (dx > 0 ? 'R' : 'L') : (dy > 0 ? 'D' : 'U')); }}
@@ -735,6 +737,8 @@ function SwapSquad({ hooks }: { hooks: Hooks }) {
           </button>); })}
       </div>
       {msg && <p className="fz-msg">{msg}</p>}
+        </div>
+        <div className="fz-swside">
       <div className="fz-swpad">
         <span /><button className="u-btn" onClick={() => act('U')} aria-label="Up">⬆️</button><span />
         <button className="u-btn" onClick={() => act('L')} aria-label="Left">⬅️</button><button className="u-btn" onClick={() => act('wait')} aria-label="Wait one step">⏳</button><button className="u-btn" onClick={() => act('R')} aria-label="Right">➡️</button>
@@ -745,6 +749,8 @@ function SwapSquad({ hooks }: { hooks: Hooks }) {
         <button className="u-btn" onClick={() => reset()}>↺ Reset</button>
         {(deaths >= 3 || oops >= 3) && !finished && <button className="u-btn" onClick={() => { setOops(0); if (lvl + 1 < SW_LEVELS.length) { setLvl(lvl + 1); setQ(hooks.ask()); } }}>⏭ Skip level</button>}
         <button className="u-btn" onClick={() => hooks.done(score, stats.c, stats.a)}>🏁 Finish</button>
+      </div>
+        </div>
       </div>
       <div className="fz-swhelp u-small">
         <p>Move: arrows, WASD or swipe · 🔄 Swap: Space, or tap a friend · ⏳ Wait one step: X · Reset: R</p>
@@ -820,13 +826,25 @@ export function ffShadowStep(g: boolean[][], s: { p: FfPt; last: FfPt }, me: FfP
   else { const fwd = nb.filter(([a, b]) => !(a === s.last[0] && b === s.last[1])); next = (fwd.length ? fwd : nb)[Math.floor(rnd() * (fwd.length ? fwd.length : nb.length))]; }
   s.last = s.p; s.p = next; void me;
 }
+/** tile size so the whole maze AND its buttons fit on the screen (no scrolling to reach the controls) */
+function ffFit(box: HTMLElement, W: number, H: number): number {
+  const play = box.parentElement as HTMLElement | null; const side = play ? play.querySelector('.fz-ffside') as HTMLElement | null : null;
+  const pcs = play ? getComputedStyle(play) : null; const row = !!pcs && pcs.display === 'flex' && pcs.flexDirection === 'row';
+  const zone = box.closest('.fz-zone') as HTMLElement | null; const fixed = !!zone && getComputedStyle(zone).position === 'fixed';
+  const top = box.getBoundingClientRect().top + (fixed && zone ? zone.scrollTop : window.scrollY);
+  const availW = row && play ? play.clientWidth - (side ? side.offsetWidth : 0) - 24 : box.clientWidth;
+  const availH = window.innerHeight - top - (row ? 18 : (side ? side.offsetHeight : 0) + 22);
+  const t = Math.floor(Math.min((availW - 10) / W, (Math.max(availH, 200) - 10) / H, 56));
+  return Math.max(10, t);
+}
 function FireflyMaze({ hooks }: { hooks: Hooks }) {
   const [lvl, setLvl] = useState(0); const [L, setL] = useState<FfLevel>(() => ffLevel(0));
   const [q, setQ] = useState<Q | null>(() => hooks.ask()); const [hearts, setHearts] = useState(3); const [helm, setHelm] = useState(0);
   const [score, setScore] = useState(0); const [msg, setMsg] = useState(''); const [over, setOver] = useState(false); const [stats, setStats] = useState({ c: 0, a: 0 });
   const cv = useRef<HTMLCanvasElement | null>(null); const wrap = useRef<HTMLDivElement | null>(null);
   const S = useRef({ me: [1, 1] as FfPt, draw: [1, 1] as [number, number], L: L, helm: 0, hearts: 3, busy: true, hurt: 0, t0: Date.now(), won: false });
-  const touch = useRef<FfPt | null>(null);
+  const touch = useRef<FfPt | null>(null); const fitT = useRef(0); const fitN = useRef(0);
+  useEffect(() => { const f = () => { fitT.current = 0; }; window.addEventListener('resize', f); document.addEventListener('fullscreenchange', f); return () => { window.removeEventListener('resize', f); document.removeEventListener('fullscreenchange', f); }; }, []);
   useEffect(() => { S.current.L = L; S.current.me = [L.start[0], L.start[1]]; S.current.draw = [L.start[0], L.start[1]]; S.current.won = false; S.current.t0 = Date.now(); }, [L]);
   useEffect(() => { S.current.busy = !!q || over; }, [q, over]);
   const say2 = (m: string) => { setMsg(m); };
@@ -862,7 +880,7 @@ function FireflyMaze({ hooks }: { hooks: Hooks }) {
       if (!alive) return; raf = requestAnimationFrame(draw);
       if (ts - last < 32) return; last = ts; // ~30 frames a second is plenty and saves battery
       const c = cv.current, box = wrap.current; if (!c || !box) return; const s = S.current; const g = s.L.g; const H = g.length, W = g[0].length;
-      const cssW = Math.min(box.clientWidth, 680); const t = Math.floor(cssW / W); const cw = t * W, ch = t * H; const dpr = Math.min(window.devicePixelRatio || 1, 2);
+      if (!fitT.current || ++fitN.current % 15 === 0) fitT.current = ffFit(box, W, H); const t = fitT.current; const cw = t * W, ch = t * H; const dpr = Math.min(window.devicePixelRatio || 1, 2);
       if (c.width !== cw * dpr || c.height !== ch * dpr) { c.width = cw * dpr; c.height = ch * dpr; c.style.width = cw + 'px'; c.style.height = ch + 'px'; }
       const x = c.getContext('2d'); if (!x) return; x.setTransform(dpr, 0, 0, dpr, 0, 0);
       /* the maze itself never changes during a level: draw it once into a hidden canvas */
@@ -911,20 +929,24 @@ function FireflyMaze({ hooks }: { hooks: Hooks }) {
   return (
     <div className="fz-game fz-firefly">
       <div className="fz-hud"><span>Maze {lvl + 1}</span><span>⭐ {score}</span><span>{'❤️'.repeat(Math.max(0, hearts))}{'🖤'.repeat(Math.max(0, 3 - hearts))}</span><span>🪖 {helm}</span></div>
-      <p className="u-center">Find the glowing <b>🚪 way out</b>. Shadows 👻 take a heart, unless you wear a 🪖 helmet. <span lang="ja" className="u-small"><br />光る🚪をさがそう。かげにさわるとハートがへる（🪖があれば大丈夫）。</span></p>
-      <div className="fz-ffwrap" ref={wrap}
-        onTouchStart={e => { const t = e.touches[0]; touch.current = [t.clientX, t.clientY]; }}
-        onTouchEnd={e => { const s0 = touch.current; touch.current = null; if (!s0) return; const t = e.changedTouches[0]; const dx = t.clientX - s0[0], dy = t.clientY - s0[1]; if (Math.max(Math.abs(dx), Math.abs(dy)) < 22) return; if (Math.abs(dx) > Math.abs(dy)) move(dx > 0 ? 1 : -1, 0); else move(0, dy > 0 ? 1 : -1); }}>
-        <canvas ref={cv} className="fz-ffcanvas" aria-label="Dark maze" />
-      </div>
-      {msg && <p className="fz-msg">{msg}</p>}
-      {over ? <div className="u-row"><button className="u-btn u-main" onClick={restart}>🔁 Play again</button><button className="u-btn" onClick={() => hooks.done(score, stats.c, stats.a)}>🏁 Finish</button></div> : <>
-        <div className="fz-swpad">
-          <span /><button className="u-btn" onClick={() => move(0, -1)} aria-label="Up">⬆️</button><span />
-          <button className="u-btn" onClick={() => move(-1, 0)} aria-label="Left">⬅️</button><span /><button className="u-btn" onClick={() => move(1, 0)} aria-label="Right">➡️</button>
-          <span /><button className="u-btn" onClick={() => move(0, 1)} aria-label="Down">⬇️</button><span />
+      <p className="u-center fz-ffhint">Find the glowing <b>🚪 way out</b>. Shadows 👻 take a heart, unless you wear a 🪖 helmet. <span lang="ja" className="u-small"><br />光る🚪をさがそう。かげにさわるとハートがへる（🪖があれば大丈夫）。</span></p>
+      <div className="fz-ffplay">
+        <div className="fz-ffwrap" ref={wrap}
+          onTouchStart={e => { const t = e.touches[0]; touch.current = [t.clientX, t.clientY]; }}
+          onTouchEnd={e => { const s0 = touch.current; touch.current = null; if (!s0) return; const t = e.changedTouches[0]; const dx = t.clientX - s0[0], dy = t.clientY - s0[1]; if (Math.max(Math.abs(dx), Math.abs(dy)) < 22) return; if (Math.abs(dx) > Math.abs(dy)) move(dx > 0 ? 1 : -1, 0); else move(0, dy > 0 ? 1 : -1); }}>
+          <canvas ref={cv} className="fz-ffcanvas" aria-label="Dark maze" />
+          {msg && <p className="fz-msg fz-ffmsg" aria-live="polite">{msg}</p>}
         </div>
-        <div className="u-row"><button className="u-btn" onClick={() => hooks.done(score, stats.c, stats.a)}>🏁 Finish</button></div></>}
+        <div className="fz-ffside">
+          {over ? <div className="u-row"><button className="u-btn u-main" onClick={restart}>🔁 Play again</button><button className="u-btn" onClick={() => hooks.done(score, stats.c, stats.a)}>🏁 Finish</button></div> : <>
+            <div className="fz-swpad">
+              <span /><button className="u-btn" onClick={() => move(0, -1)} aria-label="Up">⬆️</button><span />
+              <button className="u-btn" onClick={() => move(-1, 0)} aria-label="Left">⬅️</button><span /><button className="u-btn" onClick={() => move(1, 0)} aria-label="Right">➡️</button>
+              <span /><button className="u-btn" onClick={() => move(0, 1)} aria-label="Down">⬇️</button><span />
+            </div>
+            <div className="u-row"><button className="u-btn" onClick={() => hooks.done(score, stats.c, stats.a)}>🏁 Finish</button></div></>}
+        </div>
+      </div>
       <p className="u-small fz-swcredit">Move: arrows, WASD, swipe or the buttons · 矢印・スワイプで動く<br />Inspired by <i>Lost Beneath The Surface</i> (Ludum Dare 29, gamedolphin).</p>
       {q && !over && <Gate q={q} title={`✨ Answer to light up maze ${lvl + 1}!`} ja={`問題に答えるとめいろ${lvl + 1}が光るよ！`} onDone={gateDone} />}
     </div>
@@ -966,7 +988,7 @@ export function FunZone() {
   );
   const G = game ? FUN_GAMES[game] : null; const top = game ? bestOf(game, gid) : [];
   return (
-    <div className="fz-zone">
+    <div className="fz-zone" data-fz={game || ''}>
       <div className="u-row left"><button className="u-btn" onClick={() => { if (game) { setGame(null); setResult(null); } else setOpen(false); }}>← {game ? 'Fun Zone' : 'Close'}</button><b>🎮 Fun Zone</b></div>
       <div className="fz-who">
         <label className="u-sel">Name <input value={name} maxLength={16} placeholder="your name" onChange={e => { setName(e.target.value); store.set('fun.name', e.target.value); }} /></label>

@@ -14,7 +14,7 @@ function shuffle<T>(a: T[]): T[] { const r = a.slice(); for (let i = r.length - 
 const rand = <T,>(a: T[]): T => a[Math.floor(Math.random() * a.length)];
 const lvl = (ctx: GameCtx) => (ctx.grade >= 9 ? 3 : ctx.grade >= 8 ? 2 : ctx.grade >= 7 ? 1 : ctx.grade >= 5 ? 0 : -1);
 const isEmoji = (p: string) => !!p && p[0] !== '#' && !/^[A-Za-z0-9¥]/.test(p) && !/[\u3040-\u30ff\u4e00-\u9faf]/.test(p);
-const art = (w: string) => (/^[aeiou]/i.test(w) ? 'an ' : 'a ') + w;
+const art = (w: string) => (/^[aeiou]/i.test(w) && !/^(uni|use|usu|eu|one)/i.test(w) ? 'an ' : 'a ') + w;
 const plural = (w: string) => (/(s|sh|ch|x)$/.test(w) ? w + 'es' : /[^aeiou]y$/.test(w) ? w.slice(0, -1) + 'ies' : /fish|sheep/.test(w) ? w : w + 's');
 function useTimer() {
   const [left, setLeft] = useState(0); const t = useRef<any>(null);
@@ -82,7 +82,7 @@ export function FindTwin({ ctx }: { ctx: GameCtx }) {
   const set = useMemo(() => {
     if (L >= 1) return shuffle(WYR[Math.min(3, L)]).slice(0, 5);
     // elementary: pairs of unit pictures from the same group
-    const w = picWords(ctx); const byG: Record<string, Item[]> = {}; w.forEach(i => { (byG[i.group] = byG[i.group] || []).push(i); });
+    const w = picWords(ctx); const byG: Record<string, Item[]> = {}; w.forEach(i => { const v = verbFor(i.group, L); if (!v || (v.ok && !v.ok(i.w))) return; (byG[i.group] = byG[i.group] || []).push(i); });
     const out: [string, string, string][] = [];
     for (const g of shuffle(Object.keys(byG))) { const a = shuffle(byG[g]); for (let i = 0; i + 1 < a.length && out.length < 5; i += 2) out.push(['Which do you like, ___ or ___?', `${a[i].w} ${a[i].p}`, `${a[i + 1].w} ${a[i + 1].p}`]); }
     const fb = WYR[1]; while (out.length < 5) out.push(fb[out.length % fb.length]);
@@ -156,22 +156,31 @@ export function DesertIsland({ ctx }: { ctx: GameCtx }) {
 const NAMES = ['Ken', 'Mia', 'Yui', 'Leo'];
 type Puzzle = { names: string[]; A: Item[]; B: Item[] | null; sol: number[]; solB: number[] | null; clues: string[]; verbA: string; verbB: string };
 function perms(n: number): number[][] { if (n === 1) return [[0]]; const out: number[][] = []; perms(n - 1).forEach(p => { for (let i = 0; i <= p.length; i++) out.push([...p.slice(0, i), n - 1, ...p.slice(i)]); }); return out; }
-function verbFor(g: string, L: number) {
-  if (/action|sport|instrument|fun/i.test(g)) return { pos: 'can', neg: L <= 0 ? 'can’t' : 'cannot', f: (w: string) => (/instrument/i.test(g) ? 'play the ' + w : /sport/i.test(g) ? 'play ' + w : w) };
+const GO_ING = /^(shopping|swimming|camping|fishing|skiing|skating|hiking|cycling|jogging|bowling)$/;
+const NO_A = /^(glue|tape|paper|chalk|money|water|homework|clay|paint)$/;
+const COUNT_FOOD = /^(donut|doughnut|cookie|egg|sandwich|hamburger|hot dog|pancake|cupcake|onion|carrot|tomato|potato|cucumber|pepper|banana|apple|orange|lemon|peach|cherry|grape|strawberry|melon|pineapple|kiwi fruit)$/;
+type Verb = { pos: string; neg: string; f: (w: string) => string; ok?: (w: string) => boolean };
+function verbFor(g: string, L: number): Verb | null {
+  if (/action|sport|instrument|fun/i.test(g)) return { pos: 'can', neg: L <= 0 ? 'can’t' : 'cannot', f: (w: string) => (/instrument/i.test(g) ? 'play the ' + w : GO_ING.test(w) ? 'go ' + w : /sport/i.test(g) ? 'play ' + w : w), ok: (w: string) => !/ing$/.test(w) || GO_ING.test(w) || /instrument/i.test(g) };
   if (/countr|world|place|town|landmark/i.test(g)) return { pos: 'wants to go to', neg: 'doesn’t want to go to', f: (w: string) => (/^[A-Z]/.test(w) ? w : 'the ' + w) };
-  if (/thing|stationery|gift|present|clothes|object|supplies/i.test(g)) return { pos: 'has', neg: 'doesn’t have', f: art };
-  return { pos: 'likes', neg: 'doesn’t like', f: (w: string) => (/s$/.test(w) || /fruit|animal|bug|sea|vegetable/i.test(g) ? plural(w).replace(/ss$/, 'sses') : w) };
+  if (/thing|stationery|gift|present|clothes|object|supplies/i.test(g)) return { pos: 'has', neg: 'doesn’t have', f: (w: string) => (NO_A.test(w) || /s$/.test(w) ? w : art(w)) };
+  if (/feeling|personality/i.test(g)) return { pos: 'is', neg: 'isn’t', f: (w: string) => w };
+  if (/^jobs?$/i.test(g)) return { pos: 'wants to be', neg: 'doesn’t want to be', f: art };
+  /* "likes" only for things you can like; other groups (adjectives, verbs, numbers, greetings, events…) make no sense in these clues */
+  if (!/fruit|animal|bug|vegetable|food|dessert|drink|sweet|color|colour|subject|season|game|vehicle|ingredient|days|months/i.test(g)) return null;
+  const many = /fruit|animal|bug|vegetable|vehicle/i.test(g);
+  return { pos: 'likes', neg: 'doesn’t like', f: (w: string) => (/s$/.test(w) ? w : many || COUNT_FOOD.test(w) ? plural(w) : w) };
 }
 function makePuzzle(ctx: GameCtx): Puzzle {
   const L = lvl(ctx); const n = L >= 2 ? 4 : 3; const two = L >= 1;
-  const w = picWords(ctx); const byG: Record<string, Item[]> = {}; w.forEach(i => { (byG[i.group] = byG[i.group] || []).push(i); });
+  const w = picWords(ctx); const byG: Record<string, Item[]> = {}; w.forEach(i => { const v = verbFor(i.group, L); if (!v || (v.ok && !v.ok(i.w))) return; (byG[i.group] = byG[i.group] || []).push(i); });
   const gs = shuffle(Object.keys(byG).filter(g => byG[g].length >= n));
   const fallback = (k: number) => ([['apple', '🍎'], ['banana', '🍌'], ['cherry', '🍒'], ['grape', '🍇']].slice(0, k).map(([a, b]) => ({ w: a, p: b, j: '', group: 'Fruit' })));
   const fb2 = (k: number) => ([['cat', '🐱'], ['dog', '🐶'], ['rabbit', '🐰'], ['hamster', '🐹']].slice(0, k).map(([a, b]) => ({ w: a, p: b, j: '', group: 'Animals' })));
   const A = gs[0] ? shuffle(byG[gs[0]]).slice(0, n) : fallback(n);
   const B = two ? (gs[1] ? shuffle(byG[gs[1]]).slice(0, n) : (A[0].group === 'Animals' ? fallback(n) : fb2(n))) : null;
   const names = NAMES.slice(0, n);
-  const vA = verbFor(A[0].group, L); const vB = B ? verbFor(B[0].group, L) : null;
+  const vA = verbFor(A[0].group, L)!; const vB = B ? verbFor(B[0].group, L) : null;
   const sol = shuffle([...Array(n).keys()]); const solB = B ? shuffle([...Array(n).keys()]) : null; // sol[person] = item index
   // candidate clues as predicates over (pa, pb)
   type C = { t: string; ok: (pa: number[], pb: number[] | null) => boolean };
