@@ -8,6 +8,8 @@
 import { useEffect, useState } from 'react';
 import { DATA, unitsOf, lockIdFor, store } from '../lib/core';
 import { useLocks, teacherClearTries } from '../lib/locks';
+import { TABS } from './meta';
+import { tabLockId, hasSectionLocks } from '../lib/sections';
 
 const LBL: Record<string, string> = { g3: 'Grade 3', g4: 'Grade 4', g5: 'Grade 5', g6: 'Grade 6', g7: '中1', g8: '中2', g9: '中3' };
 /** too easy to guess: all the same (111111), straight runs (123456, 654321), or repeated pairs/triples (121212, 123123) */
@@ -21,12 +23,16 @@ export function LessonLink() {
   const L = useLocks();
   const [gid, setGid] = useState('g5'); const [uid, setUid] = useState(''); const [hours, setHours] = useState(2);
   const [usePw, setUsePw] = useState(true); const [pw, setPw] = useState(rnd);
-  const [out, setOut] = useState<{ link: string; until: string; pw?: string; note?: string } | null>(null);
+  const [out, setOut] = useState<{ link: string; until: string; pw?: string; secs?: string; note?: string } | null>(null);
   const [busy, setBusy] = useState(false); const [open, setOpen] = useState(false); const [msg, setMsg] = useState('');
   const [, tick] = useState(0);
   useEffect(() => { const t = setInterval(() => tick(n => n + 1), 30000); return () => clearInterval(t); }, []);
   useEffect(() => { if (L.teacher) store.set('lockout', {}); }, [L.teacher]); // teacher signed in on this device → clear its wrong-code lockouts
   const [ug, setUg] = useState('g5');
+  const [secs, setSecs] = useState<string[]>(() => store.get<string[]>('lessonlink.secs', TABS.slice()));
+  const allSecs = TABS.every(t => secs.includes(t));
+  const toggleSec = (t: string) => { const n = secs.includes(t) ? secs.filter(x => x !== t) : TABS.filter(x => x === t || secs.includes(x)); setSecs(n); store.set('lessonlink.secs', n); };
+  const setAllSecs = (on: boolean) => { const n = on ? TABS.slice() : []; setSecs(n); store.set('lessonlink.secs', n); };
   if (!L.teacher) return null;
   const units = unitsOf(gid) || [];
   const saved: Saved = store.get<Saved>('lessonlinks', {});
@@ -43,6 +49,7 @@ export function LessonLink() {
   const make = async () => {
     if (usePw && !/^[0-9]{6}$/.test(pw)) { setMsg('The class password must be 6 numbers.'); return; }
     if (usePw && weak(pw)) { setMsg('That password is too easy to guess (like 111111 or 123456). Try another, or use the one made for you.'); return; }
+    if (!secs.length) { setMsg('Choose at least one section (tab) for the students.'); return; }
     setBusy(true); setMsg('');
     const unitIds = uid ? [lockIdFor(gid, uid)] : units.map((u: any) => lockIdFor(gid, u.id));
     let err: string | null = null;
@@ -50,12 +57,22 @@ export function LessonLink() {
       err = await L.teacherUpdate([gid], { enabled: true, relock: true, code: pw }); // grade: locked, new password
       if (!err) err = await L.teacherUpdate(unitIds, { openMinutes: hours * 60 }); // units: open until the time
     } else err = await L.teacherUpdate([gid, ...unitIds], { openMinutes: hours * 60 });
+    /* sections (tabs): only the chosen ones open, for the same time; the others stay closed */
+    const secReady = hasSectionLocks(L, gid); let secNote = '';
+    if (!err && secReady) {
+      if (allSecs) err = await L.teacherUpdate(TABS.map(t => tabLockId(gid, t)), { enabled: false, relock: true });
+      else {
+        const off = TABS.filter(t => !secs.includes(t)).map(t => tabLockId(gid, t));
+        if (off.length) err = await L.teacherUpdate(off, { enabled: true, relock: true });
+        if (!err) err = await L.teacherUpdate(secs.map(t => tabLockId(gid, t as any)), { enabled: true, openMinutes: hours * 60 });
+      }
+    } else if (!secReady && !allSecs) secNote = 'Section locks are not in the database yet (SQL 0004), so all sections are open.';
     const base = (typeof window !== 'undefined' ? window.location.origin + window.location.pathname : '');
     const link = base + '#/' + gid + (uid ? '/' + uid : '');
     const untilT = Date.now() + hours * 3600000;
     const noRows = !L.rows[gid];
     if (!err) { const s = { ...saved }; if (usePw) s[gid] = { pw, uid, until: untilT }; else delete s[gid]; save(s); }
-    setOut({ link, until: fmt(untilT), pw: usePw ? pw : undefined, note: err ? 'Could not open: ' + err : noRows ? 'This grade has no locks yet (JHS before the SQL is run), so it cannot expire or use a password.' : undefined });
+    setOut({ link, until: fmt(untilT), pw: usePw ? pw : undefined, secs: allSecs ? '' : secs.join(', '), note: err ? 'Could not open: ' + err : noRows ? 'This grade has no locks yet (JHS before the SQL is run), so it cannot expire or use a password.' : secNote || undefined });
     try { await navigator.clipboard?.writeText(link); } catch { /* ignore */ }
     setPw(rnd()); setBusy(false);
   };
@@ -97,13 +114,21 @@ export function LessonLink() {
           <label className="u-sel">Unit <select value={uid} onChange={e => setUid(e.target.value)}><option value="">Whole grade</option>{units.map((u: any) => <option key={u.id} value={u.id}>{u.title}</option>)}</select></label>
           <label className="u-sel">Open for <select value={hours} onChange={e => setHours(+e.target.value)}>{[1, 2, 3, 4, 6, 8, 24].map(h => <option key={h} value={h}>{h} hour{h > 1 ? 's' : ''}</option>)}</select></label>
         </div>
+        <div className="ua-llsecs" role="group" aria-label="Sections students can see" style={{ margin: '.9rem 0 .4rem', padding: '.6rem .8rem', border: '3px dashed var(--u-line)', borderRadius: 14 }}>
+          <b>🧩 Sections students see</b> <span className="u-small" lang="ja">（生徒に見せるタブ）</span>
+          <div className="ua-llchips" style={{ display: 'flex', flexWrap: 'wrap', gap: '.4rem', marginTop: '.5rem' }}>
+            <button className={'u-chip' + (allSecs ? ' on' : '')} aria-pressed={allSecs} onClick={() => setAllSecs(!allSecs)}>{allSecs ? '✅ All' : 'All'}</button>
+            {TABS.map(t => <button key={t} className={'u-chip' + (secs.includes(t) ? ' on' : '')} aria-pressed={secs.includes(t)} onClick={() => toggleSec(t)}>{secs.includes(t) ? '✓ ' : ''}{t}</button>)}
+          </div>
+          <p className="u-small">Tap to choose. Only the chosen tabs open, for the same time as the link; the other tabs stay closed (students see “closed right now”). The Fun Zone on the Home page follows the <b>Fun</b> tab.</p>
+        </div>
         <div className="u-row left">
           <label className="u-sel"><input type="checkbox" checked={usePw} onChange={e => setUsePw(e.target.checked)} /> Class password</label>
           {usePw && <label className="u-sel">🔑 <input className="ua-pw" inputMode="numeric" maxLength={6} value={pw} onChange={e => setPw(e.target.value.replace(/\D/g, '').slice(0, 6))} aria-label="Class password (6 numbers)" /></label>}
           <button className="u-btn u-main" disabled={busy} onClick={make}>🔓 Open & copy link</button>
         </div>
         {msg && <p className="u-small">{msg}</p>}
-        {out && <p className="act-report">✅ Open until <b>{out.until}</b>.{out.pw && <> Password: <b className="ua-pwshow">{show(out.pw)}</b> (write it on the board).</>} Link copied: <code>{out.link}</code>{out.note && <><br /><span className="u-small">⚠️ {out.note}</span></>}</p>}
+        {out && <p className="act-report">✅ Open until <b>{out.until}</b>.{out.pw && <> Password: <b className="ua-pwshow">{show(out.pw)}</b> (write it on the board).</>}{out.secs ? <> Sections: <b>{out.secs}</b>.</> : <> All sections.</>} Link copied: <code>{out.link}</code>{out.note && <><br /><span className="u-small">⚠️ {out.note}</span></>}</p>}
         {active.length > 0 && <div className="ua-active">
           <b>Open right now</b>
           {active.map(a => (

@@ -190,11 +190,15 @@ export function Gap({ ctx }: { ctx: GameCtx }) {
       if (!cand.length) return null;
       const pref = cand.filter(x => poolWords.includes(x.c.toLowerCase()));
       const pick = rand(pref.length ? pref : cand);
-      const src = pref.length ? ctx.pool.map(p => p.w).filter(w => !/\s/.test(w)) : allContent;
+      /* a hint makes exactly one option right: the word's picture / meaning, or its first letter */
+      const item = pref.length ? ctx.pool.find(p => p.w.toLowerCase() === pick.c.toLowerCase()) : undefined;
+      const first = pick.c[0].toLowerCase();
+      const src = pref.length ? ctx.pool.filter(p => !/\s/.test(p.w) && (!item || p.p !== item.p)).map(p => p.w) : allContent.filter(w => w[0].toLowerCase() !== first);
       const wrong = shuffle(uniq(src.filter(w => w.toLowerCase() !== pick.c.toLowerCase()))).slice(0, 3);
       if (wrong.length < 2) return null;
-      return { s, toks, i: pick.i, word: pick.c, opts: shuffle([pick.c, ...wrong]) };
-    }).filter(Boolean) as { s: string; toks: string[]; i: number; word: string; opts: string[] }[];
+      const hint = item ? (isEmojiPic(item.p) ? item.p : (item.j || item.p || '')) : '';
+      return { s, toks, i: pick.i, word: pick.c, opts: shuffle([pick.c, ...wrong]), hint, first: item && hint ? '' : pick.c[0] };
+    }).filter(Boolean) as { s: string; toks: string[]; i: number; word: string; opts: string[]; hint: string; first: string }[];
   }, [ctx]);
   const [r, setR] = useState(0); const [score, setScore] = useState(0); const [marks, setMarks] = useState<Record<number, any>>({}); const [first, setFirst] = useState(true); const [done, setDone] = useState(false);
   const cur = rounds[r];
@@ -212,9 +216,11 @@ export function Gap({ ctx }: { ctx: GameCtx }) {
       <p className="u-cnt u-center">Sentence {r + 1} of {rounds.length}</p>
       <p className="sg-sentence" aria-live="polite">
         {cur.toks.map((t, i) => i === cur.i
-          ? <span key={i} className={'sg-hole' + (done ? ' filled' : '')}>{done ? t : t.replace(cur.word, '\u00a0'.repeat(Math.max(4, cur.word.length)))}</span>
+          ? <span key={i} className={'sg-hole' + (done ? ' filled' : '')}>{done ? t : t.replace(cur.word, (cur.first || '') + '\u00a0'.repeat(Math.max(4, cur.word.length)))}</span>
           : <span key={i}>{t} </span>)}
       </p>
+      {cur.hint && <p className="u-center sg-gaphint" aria-label="Hint"><Pic p={cur.hint} /></p>}
+      {!cur.hint && cur.first && <p className="u-center u-small">Hint: it starts with “{cur.first}”. <span lang="ja">（ヒント：最初の文字）</span></p>}
       <Choices opts={cur.opts} onPick={pick} marks={marks} cols={2} render={o => <span className="sg-word">{o}</span>} />
       <div className="u-row"><button className="u-btn" onClick={() => say(cur.s)}>🔊 Hear the sentence</button></div>
     </div>

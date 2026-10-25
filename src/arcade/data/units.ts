@@ -50,7 +50,7 @@ hot|🥵|あつい
 cold|🥶|さむい
 scared|😱|こわい
 surprised|😲|おどろいた`,
-sents:["How are you?", "I’m happy.", "I’m sleepy.", "I’m fine, thank you.", "Are you hungry?", "I’m fine."]},
+sents:["How are you?", "I’m happy.", "I’m sleepy.", "I’m fine, thank you.", "Are you hungry?", "Yes, I am."]},
 {id:"u3",n:3,title:"How many?",emoji:"🔢",goal:"Count from 1 to 20 and ask about quantity.",
 text:`# 1 to 10
 one|1|いち
@@ -725,7 +725,7 @@ cold|🥶|寒い
 warm|🌤️|暖かい
 hot|🥵|暑い
 humid|💦|湿気の多い`,
-sents:["Can you play the recorder?", "No, I can’t.", "I can’t play the recorder.", "I can play the piano.", "I can sing well.", "Whales can swim fast.", "I’m fine.", "It’s a sunny day."]},
+sents:["Can you play the recorder?", "No, I can’t.", "I can’t play the recorder.", "I can play the piano.", "I can sing well.", "Whales can swim fast.", "Can you swim?", "Yes, I can."]},
 {id:"u4",n:4,title:"Who is this?",emoji:"👪",goal:"Introduce people close to you.",
 text:`# Family
 grandfather|👴|おじいさん
@@ -895,7 +895,7 @@ turn|🔄|向きを変える、曲がる
 see|👀|見る、見える
 look|👁️|見る、目を向ける
 drink|🥤|飲む`,
-sents:["Where is the post office?", "Go straight for two blocks.", "Turn right.", "You can see it on your left.", "What do you have in your town?", "We have a nice park.", "It’s by the chair."]},
+sents:["Where is the post office?", "Go straight for two blocks.", "Turn right.", "You can see it on your left.", "What do you have in your town?", "We have a nice park.", "We can play soccer there."]},
 {id:"u6",n:6,title:"At a restaurant.",emoji:"🍽️",goal:"Order politely and ask about prices.",
 text:`# Food
 rice|🍚|ご飯、米|130
@@ -988,7 +988,7 @@ seventy|70|
 eighty|80|
 ninety|90|
 one hundred|100|`,
-sents:["What would you like?", "I’d like a beef bowl and orange juice.", "How much is it?", "One set is 980 yen.", "I’d like rice.", "I’d like coffee.", "I’d like cake.", "It’s sour."]},
+sents:["What would you like?", "I’d like a beef bowl and orange juice.", "How much is it?", "One set is 980 yen.", "I’d like rice.", "I’d like coffee.", "I’d like cake.", "It’s delicious."]},
 {id:"u7",n:7,title:"Welcome to Japan!",emoji:"🏯",goal:"Introduce wonderful places in Japan.",
 text:`# Seasons
 spring|🌷|春
@@ -1076,7 +1076,7 @@ Tsukuba|🚀|つくば
 # Action words
 eat|🍴|食べる
 buy|🛒|買う`,
-sents:["Where do you want to go in Japan?", "I want to go to Hirosaki in spring.", "Why do you want to go to Hirosaki?", "I want to see the Cherry Blossom Festival.", "It’s beautiful.", "I like spring.", "I like white.", "I like circles."]},
+sents:["Where do you want to go in Japan?", "I want to go to Hirosaki in spring.", "Why do you want to go to Hirosaki?", "I want to see the Cherry Blossom Festival.", "It’s beautiful.", "I like spring.", "Hirosaki is famous for its castle."]},
 {id:"u8",n:8,title:"Who is your hero?",emoji:"🦸",goal:"Introduce a person you look up to.",
 text:`# Jobs
 artist|🎨|芸術家
@@ -1159,7 +1159,7 @@ jump rope|🪢|縄とび
 tag|🏃‍♀️|おにごっこ
 hide-and-seek|🙈|かくれんぼ
 rock-paper-scissors|✊|じゃんけん`,
-sents:["Who is your hero?", "My hero is my mother.", "She is a smart researcher.", "She is good at cooking.", "She is very kind.", "This is my head.", "Do you like camping?"]},
+sents:["Who is your hero?", "My hero is my mother.", "She is a smart researcher.", "She is good at cooking.", "She is very kind.", "She can cook well."]},
 ]},
 {id:"g6",grade:6,book:"New Horizon 6",units:[
 {id:"u0",n:0,title:"Alphabet Review",emoji:"🔤",choice:'word',goal:"Recognize and write the alphabet without common errors.",
@@ -1501,7 +1501,7 @@ international|🌐|国際的な
 fun|😄|楽しいこと
 # Action words
 enjoy|😄|楽しむ`,
-sents:["I went to the stadium.", "I enjoyed watching a rugby game.", "I ate fried chicken.", "It was great.", "I ate a hamburger.", "It’s a sunny day."]},
+sents:["I went to the stadium.", "I enjoyed watching a rugby game.", "I ate fried chicken.", "It was great.", "I ate a hamburger.", "It was fun."]},
 {id:"u4",n:4,title:"Let’s see the world.",emoji:"🌍",goal:"Introduce a country you want to visit.",
 text:`# World
 Asia|🌏|アジア
@@ -1612,7 +1612,7 @@ fun|😄|楽しいこと
 # Action words
 visit|🧳|訪問する
 ride|🚲|乗る`,
-sents:["I want to go to America.", "You can eat big hamburgers in America.", "You can see the Golden Gate Bridge.", "You can visit the Computer History Museum in California.", "It’s bitter.", "It’s beautiful."]},
+sents:["I want to go to America.", "You can eat big hamburgers in America.", "You can see the Golden Gate Bridge.", "You can visit the Computer History Museum in California.", "America is a big country.", "It’s beautiful."]},
 {id:"u5",n:5,title:"Where is it from?",emoji:"📦",goal:"Think about our links with the world and present them.",
 text:`# Fruit and vegetables
 apple|🍎|リンゴ
@@ -1702,7 +1702,7 @@ west|W|西
 # Action words
 come|👈|来る
 get|🏆|手に入れる`,
-sents:["This is my sweater.", "It’s from New Zealand.", "Where is New Zealand?", "New Zealand is in Oceania.", "New Zealand is a beautiful country.", "An apple, please.", "Beef, please.", "This is my T-shirt."]},
+sents:["This is my sweater.", "It’s from New Zealand.", "Where is New Zealand?", "New Zealand is in Oceania.", "New Zealand is a beautiful country.", "This beef is from Australia.", "This is my T-shirt.", "It’s from Vietnam."]},
 {id:"u6",n:6,title:"Save the animals.",emoji:"🐯",goal:"Present what we can do for living things.",
 text:`# Animals
 bear|🐻|クマ
@@ -1838,7 +1838,7 @@ hide-and-seek|🙈|かくれんぼ
 rock-paper-scissors|✊|じゃんけん
 # Action words
 study|📚|勉強する`,
-sents:["What’s your best memory?", "My best memory is our school trip.", "We went to Kyoto.", "We saw many temples.", "It was fantastic.", "Our field trip was interesting.", "Let’s eat breakfast."]},
+sents:["What’s your best memory?", "My best memory is our school trip.", "We went to Kyoto.", "We saw many temples.", "It was fantastic.", "Our field trip was interesting."]},
 {id:"u8",n:8,title:"My Future, My Dream",emoji:"🚀",goal:"Talk about junior high school life and your future dream.",
 text:`# Clubs
 baseball team|⚾|野球部
@@ -2074,7 +2074,7 @@ Excuse me.|すみません。失礼ですが。|
 Here you are.|はい、どうぞ。|
 Thank you.|ありがとう。|
 You’re welcome.|どういたしまして。|`,
-sents:["Yes, he/she is.", "No, he/she is not.", "Yes, I can.", "No, I cannot.", "Yes, it is.", "No, it is not."]},
+sents:["Yes, she is.", "No, she is not.", "Yes, I can.", "No, I cannot.", "Yes, it is.", "No, it is not."]},
 {id:"u3",n:3,title:"Our School",emoji:"🏫",goal:"Grammar: Wh-question ’what’ with be-verb: What is ___? —It is ___. Wh-question ’who’ with be-verb: Who is your favorite ___? —My favorite ___ is ___. Wh-question ’how’ with general verb: How do you come to school? —I ___ to schoo",
 text:`# Nouns
 symbol|シンボル、象徴|
@@ -2248,7 +2248,7 @@ sometimes|ときどき|
 enjoy ...ing|…して楽しむ|
 fried egg|目玉焼き|
 on top of|上に|`,
-sents:["Yes, he/she does.", "No, he/she does not."]},
+sents:["Yes, he does.", "No, he does not."]},
 {id:"u6",n:6,title:"A Rakugo Performer from the UK",emoji:"🎭",goal:"Grammar: Object pronouns: Do you know him/her? Possessive pronouns: Whose ___ is this? —It is mine/yours/his/hers. Choice question: Which do you ___, A or B? —I ___ A.",
 text:`# Nouns
 show|ショー|
@@ -2292,7 +2292,7 @@ Thanks.|ありがとう。|
 be careful with|あつかいに気をつける|
 How old ...?|何歳で|
 well|①ええと、そうですね|`,
-sents:["Do you know him/her?", "It is mine/yours/his/hers."]},
+sents:["Do you know her?", "It is mine."]},
 {id:"u7",n:7,title:"An Online Tour of the UK",emoji:"💻",goal:"Grammar: Present simple (habit): Subject + verb. (e.g., I ___ every day) Present continuous (now): Subject + am/is/are + verb-ing. Present continuous (Yes/No Question): Are you ___ing ___? —Yes, I am. / No, I am not. Present cont",
 text:`# Nouns
 tomorrow|明日（は）|
@@ -2514,7 +2514,7 @@ bring back|思い出させる|
 on one’s way (to)|（…へ行く）途中で|
 there is［are］|ある|
 set up|建てる|`,
-sents:["Yes, I was.", "No, I was not.", "Is there.", "Yes, there is/are.", "No, there is/are not."]},
+sents:["Yes, I was.", "No, I was not.", "Is there a park near your house?", "Yes, there is.", "No, there is not."]},
 ]},
 {id:"g8",grade:8,book:"New Horizon 2 (中2)",units:[
 {id:"u0",n:0,title:"My Spring Vacation",emoji:"🌸",goal:"Words and key sentences for this unit.",
@@ -2573,7 +2573,7 @@ first|第1に、最初に|
 See you.|またね。|
 be going to|…するつもりだ|
 for example|例えば|`,
-sents:["I am going to visit Singapore tomorrow.", "Are you going to visit Singapore tomorrow?", "Yes, I am.", "I am not.", "I will make a reservation.", "I am not..", "I will show you some pictures.", "People call this area Little India."]},
+sents:["I am going to visit Singapore tomorrow.", "Are you going to visit Singapore tomorrow?", "Yes, I am.", "No, I am not.", "I will make a reservation.", "I will show you some pictures.", "People call this area Little India."]},
 {id:"u2",n:2,title:"What is local food?",emoji:"🍜",goal:"Grammar: When (conjunction); First Conditional; Why and Because; Declarative Content Clause",
 text:`# Nouns
 topping|トッピング|
@@ -2621,7 +2621,7 @@ be interested in|興味がある|
 come from|…出身である|
 Here is [are] ....|これが…です。ここに…があります。…をどうぞ。|
 name ... after ～|～にちなんで（人など）を…と名づける|`,
-sents:["When I go to a ramen restaurant, I order tonkotsu ramen.", "If you have time, you can come.", "I like Sapporo ramen because the soup is thick.", "I think(that)food travels around the world."]},
+sents:["When I go to a ramen restaurant, I order tonkotsu ramen.", "If you have time, you can come.", "I like Sapporo ramen because the soup is thick.", "I think that food travels around the world."]},
 {id:"u3",n:3,title:"What kind of job are you interested in?",emoji:"💼",goal:"Grammar: Infinitive (Adverbial); Infinitive (Adjectival); Expletive \"It\" with an Infinitive Phrase (also known as the Dummy Subject or Preparatory \"It\")",
 text:`# Nouns
 career|職業|
@@ -2683,7 +2683,7 @@ Thank you［Thanks］for ....|ありがとう。|
 again and again|何度も何度も|
 from now on|これからは、今後は|
 Sincerely (yours),|（手紙の結びで）敬具|`,
-sents:["I use computer to study English.", "I am happy to hear that..", "It explains the cause of the feeling.).", "She has a lot of work to do.", "It is important to look at the children’s faces."]},
+sents:["I use a computer to study English.", "I am happy to hear that.", "She has a lot of work to do.", "It is important to look at the children’s faces."]},
 {id:"u4",n:4,title:"What is important in a homestay?",emoji:"🏠",goal:"Grammar: Have to; Must; Gerunds(as an object); Gerunds(as a subject)",
 text:`# Nouns
 homestay|ホームステイ|
@@ -2897,7 +2897,7 @@ from far away|遠くから|
 because of|ために|
 more and more|ますます（多くの）|
 a ... amount of ～|量の～|`,
-sents:["This place is selected as a World Heritage site.", "It is called the Cape Floral Region.", "Is it called the Cape Floral Region?", "Yes it is.", "No, it is not.", "The Taj Mahal is loved by many people.", "Fuji will be enjoyed by people forever."]},
+sents:["This place is selected as a World Heritage site.", "It is called the Cape Floral Region.", "Is it called the Cape Floral Region?", "Yes, it is.", "No, it is not.", "The Taj Mahal is loved by many people.", "Mt. Fuji will be enjoyed by people forever."]},
 ]},
 {id:"g9",grade:9,book:"New Horizon 3 (中3)",units:[
 {id:"u1",n:1,title:"What is special about Japanese pop culture?",emoji:"📺",goal:"Grammar: Present Perfect(exp).Positive-Subject + have/has + Past Participle.....+Adverbs of Frequency/Repetition Negative-Subject + have/has + never/not + Past Participle; Have/Has + Subject + Past Participle (V3) + ... ?(Yes/No ",
@@ -2947,7 +2947,7 @@ have been to|行ったことがある|
 in addition|そのうえ、さらに|
 It is said that ....|あると言われている。|
 take advantage of|利用する|`,
-sents:["I have watched Japanese anime twice.", "Eddy has never watched Japanese anime.", "Have you ever been to an anime event?", "Yes, I have.", "No., I have not.", "What makes you happy?", "Anime songs make me happy.", "What did the story show you?", "What did you learn from the story?"]},
+sents:["I have watched Japanese anime twice.", "Eddy has never watched Japanese anime.", "Have you ever been to an anime event?", "Yes, I have.", "No, I have not.", "What makes you happy?", "Anime songs make me happy.", "What did the story show you?", "What did you learn from the story?"]},
 {id:"u2",n:2,title:"How do you choose your clothes?",emoji:"👕",goal:"Grammar: Present Perfect(Recent Past Actions)Have/Has + Subject + Past Participle (V3) + ... + yet? (Expectation); How long + have/has + subject + past participle?Subject + have/has + past participle + for + [period of time]Subje",
 text:`# Nouns
 essay|随筆、評論|
@@ -3005,7 +3005,7 @@ How long ...?|どれくらい長く|
 avoid ...ing|…することを避ける|
 vegan leather|ヴィーガンレザー（非動物性の材料で作られた素材）|
 what to|何を…すべきか|`,
-sents:["I have just finished my homework.", "Have you finished your homework yet?", "Yes, I have.", "I have already finished it.", "I have lived in Japan for five years.", "How long have you lived in Japan?", "For five years.", "I have been reading a book since 4 p. m."]},
+sents:["I have just finished my homework.", "Have you finished your homework yet?", "Yes, I have.", "I have already finished it.", "I have lived in Japan for five years.", "How long have you lived in Japan?", "For five years.", "I have been reading a book since four o’clock."]},
 {id:"u3",n:3,title:"How can we save animals?",emoji:"🦦",goal:"Grammar: Infinitive (It is + adjective + for + person + to verb); Infinitive (want + object + infinitive); Causative verbs(help + object + verb); Causative verb(let + object + verb)",
 text:`# Nouns
 danger|危険（性）|
@@ -3181,7 +3181,7 @@ even if|たとえ…だとしても|
 in those days|そのころは、当時は|
 thousands of|何千もの、多くの|
 way to|…する方法|`,
-sents:["Where did you find this picture?", "What is this?", "This is a picture I found on the internet.", "Who is Gandhi?", "Who is a person that has influenced many people?", "Gandhi is a man who has influenced a lot of people.", "What kind of movie is this?", "What is this movie like?", "This is a movie that(which)makes people happy.", "This is a picture that(which) I found on the internet."]},
+sents:["Where did you find this picture?", "What is this?", "This is a picture I found on the internet.", "Who is Gandhi?", "Who is a person that has influenced many people?", "Gandhi is a man who has influenced a lot of people.", "What kind of movie is this?", "What is this movie like?", "This is a movie that makes people happy.", "This is a picture that I found on the internet."]},
 {id:"u6",n:6,title:"What does it mean to be a global citizen?",emoji:"🌏",goal:"Grammar: wish + past form; If + past, would + verb; noun + embedded clause + main statement",
 text:`# Nouns
 backpack|バックパック|

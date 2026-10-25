@@ -34,8 +34,18 @@ export function makeBank(items: Item[], sents: string[], jhs: boolean) {
     if (words.length < 4) return null;
     const r = Math.random();
     if (sents.length && r < 0.25) {
-      const s = rand(sents); const toks = s.split(' '); const cand = toks.map((t, i) => ({ t: t.replace(/[.,!?]/g, ''), i })).filter(x => x.t.length > 2 && /^[A-Za-z’']+$/.test(x.t));
-      if (cand.length) { const pick = rand(cand); const wrong = shuffle(words.map(w => w.w).filter(w => w.toLowerCase() !== pick.t.toLowerCase() && !w.includes(' '))).slice(0, 3); if (wrong.length === 3) { const blank = toks.map((t, i) => (i === pick.i ? t.replace(pick.t, '____') : t)).join(' '); return { prompt: blank, options: shuffle([pick.t, ...wrong]), answer: pick.t, word: pick.t, speak: s }; } }
+      /* Fill-the-gap: only a unit WORD is blanked, and its picture / meaning is shown, so exactly one option fits. */
+      const s = rand(sents); const toks = s.split(' ');
+      const hits = toks.map((t, i) => { const core = t.replace(/[.,!?]/g, ''); const it = words.find(w => !w.w.includes(' ') && (core.toLowerCase() === w.w.toLowerCase() || core.toLowerCase() === w.w.toLowerCase() + 's')); return it ? { i, core, it } : null; }).filter(Boolean) as { i: number; core: string; it: Item }[];
+      if (hits.length) {
+        const h = rand(hits); const plural = h.core.length > h.it.w.length ? 's' : '';
+        const wrong = shuffle(words.filter(w => !w.w.includes(' ') && w.w.toLowerCase() !== h.it.w.toLowerCase() && w.p !== h.it.p).map(w => w.w + plural)).filter(w => w.toLowerCase() !== h.core.toLowerCase()).slice(0, 3);
+        if (wrong.length === 3) {
+          const blank = toks.map((t, i) => (i === h.i ? t.replace(h.core, '____') : t)).join(' ');
+          const pic = isEmoji(h.it.p) ? h.it.p : undefined; const meaning = jhs ? h.it.p : (h.it.j || h.it.p);
+          return { prompt: pic ? blank : `${blank}  (${meaning})`, pic, options: shuffle([h.core, ...wrong]), answer: h.core, word: h.it.w, speak: s };
+        }
+      }
     }
     const it = rand(words); const others = shuffle(words.filter(w => w.w !== it.w && w.p !== it.p));
     const meaning = jhs ? it.p : (it.j || it.p);
@@ -617,6 +627,133 @@ function LilyLeap({ hooks }: { hooks: Hooks }) {
   );
 }
 
+/* =====================================================================
+   🔄 Swap Squad — a tile puzzle inspired by “Swap” (2013 GitHub Game Jam, Noah Moroze & Michael Yang).
+   Our own code and levels. Move one friend at a time; 🔄 Swap to control another friend.
+   Friends you don't control keep doing their own thing: 🔵 runs right, 🟠 bounces, 🟢 copies your moves.
+   One move = one step for everybody (turn-based, so it works with taps). Answer a question to unlock each level.
+   ===================================================================== */
+type SwKind = 'S' | 'R' | 'K' | 'Q' | 'F';
+type SwLevel = { name: string; tip: string; ja: string; rows: string[] };
+/* # wall · . floor · G goal · L lava · 1/2 button → opens door x/y · o glass wall (stops only the friend you control)
+   S stays · R runs right · K bounces (starts right) · Q bounces (starts left) · F copies you. You start as the first friend (reading order).
+   Every level was checked by a solver (shortest solution in the comment). */
+export const SW_LEVELS: SwLevel[] = [
+  { name: 'Walk to the star', tip: 'Move to the ⭐.', ja: '⭐まで動こう。', rows: ['#########', '#S.....G#', '#.......#', '#########'] }, // 6
+  { name: 'Careful!', tip: 'Red is lava. Don’t touch it!', ja: '赤はマグマ。さわらないで！', rows: ['#########', '#G......#', '#LLLLL..#', '#.......#', '#S......#', '#########'] }, // 13
+  { name: 'Swap!', tip: 'Stuck? Tap 🔄 Swap to control a friend.', ja: '動けない？🔄でなかまに交代！', rows: ['#########', '#S#....G#', '###.....#', '#.......#', '#S......#', '#########'] }, // 10
+  { name: 'Runner', tip: 'The blue friend runs right by itself.', ja: '青いなかまは自分で右へ走るよ。', rows: ['##########', '#S#.....G#', '###.LLLL.#', '#R.......#', '##########'] }, // 10
+  { name: 'Button and door', tip: 'Stand on a button to open its door.', ja: 'ボタンに乗るとドアが開くよ。', rows: ['##########', '#S..#...G#', '#...x....#', '####.....#', '#1S#.....#', '##########'] }, // 12
+  { name: 'Copy cat', tip: 'The green friend copies your moves. Use the walls!', ja: '緑のなかまはまねをするよ。かべを使おう！', rows: ['###########', '#S.......G#', '#.........#', '#.#########', '#F.....L..#', '###########'] }, // 9
+  { name: 'Glass wall', tip: 'Light-blue walls stop only the one you control.', ja: '水色のかべは、操作しているなかまだけ止める。', rows: ['##########', '#S..o...G#', '#...o....#', '#R..o....#', '##########'] }, // 10
+  { name: 'Bouncer', tip: 'Orange friends bounce off walls. Wait for the right time!', ja: 'オレンジのなかまはかべではね返る。タイミング！', rows: ['###########', '#S..x....G#', '####x######', '#K.....1..#', '###########'] }, // 12
+  { name: 'Team work', tip: 'One friend holds the door, the other goes through.', ja: 'ひとりがドアを開けて、もうひとりが通ろう。', rows: ['###########', '#S.....#.G#', '#......y..#', '#2.....#..#', '#S.....#..#', '###########'] }, // 13
+  { name: 'Lava run', tip: 'Runner, glass wall and lava… think first!', ja: '走るなかま・ガラスのかべ・マグマ…よく考えて！', rows: ['###########', '#S#..L...G#', '###..L....#', '#R..o..LL.#', '#.........#', '###########'] }, // 11
+  { name: 'Copy and press', tip: 'Make the copy cat press the button.', ja: 'まねっこにボタンをおさせよう。', rows: ['###########', '#S....#..G#', '#.....x...#', '#.....#...#', '#F...1#...#', '###########'] }, // 10
+  { name: 'Grand finale', tip: 'Use everything you learned!', ja: '今まで学んだことを全部使おう！', rows: ['############', '#S#.......G#', '###....##y##', '#R...o.....#', '#LLLL.LLLL.#', '#2.....F...#', '############'] }, // 12
+];
+const SW_DIR: Record<string, [number, number]> = { U: [0, -1], D: [0, 1], L: [-1, 0], R: [1, 0] };
+const SW_SW: Record<string, string> = { '1': 'x', '2': 'y', '3': 'z' };
+type SwState = { grid: string[]; kinds: SwKind[]; pos: [number, number][]; dir: number[]; act: number };
+export function swLoad(l: SwLevel): SwState {
+  const kinds: SwKind[] = []; const pos: [number, number][] = []; const dir: number[] = [];
+  const grid = l.rows.map((r, y) => r.split('').map((c, x) => { if ('SRKQF'.includes(c)) { kinds.push(c as SwKind); pos.push([x, y]); dir.push(c === 'K' ? 1 : c === 'Q' ? -1 : 0); return '.'; } return c; }).join(''));
+  return { grid, kinds, pos, dir, act: 0 };
+}
+function swOpen(s: SwState, P: [number, number][]): Set<string> {
+  const o = new Set<string>(); P.forEach(([x, y]) => { const c = s.grid[y][x]; if (SW_SW[c]) o.add(SW_SW[c]); if ('xyz'.includes(c)) o.add(c); }); return o;
+}
+function swFree(s: SwState, P: [number, number][], x: number, y: number, active: boolean): boolean {
+  if (y < 0 || y >= s.grid.length || x < 0 || x >= s.grid[y].length) return false;
+  const c = s.grid[y][x];
+  if (c === '#') return false; if ('xyz'.includes(c) && !swOpen(s, P).has(c)) return false; if (c === 'o' && active) return false;
+  return !P.some(([px, py]) => px === x && py === y);
+}
+/** one step for everybody. d = U/D/L/R or '' (wait). Returns the new state and what happened. */
+export function swStep(s: SwState, d: string): { s: SwState; dead: boolean; won: boolean } {
+  const P = s.pos.map(p => [p[0], p[1]] as [number, number]); const Dr = s.dir.slice(); const a = s.act;
+  if (d) { const [dx, dy] = SW_DIR[d]; const [x, y] = P[a]; if (swFree(s, P, x + dx, y + dy, true)) P[a] = [x + dx, y + dy]; }
+  s.kinds.forEach((k, i) => {
+    if (i === a) return; const [x, y] = P[i];
+    if (k === 'F' && d) { const [dx, dy] = SW_DIR[d]; if (swFree(s, P, x + dx, y + dy, false)) P[i] = [x + dx, y + dy]; }
+    else if (k === 'R') { if (swFree(s, P, x + 1, y, false)) P[i] = [x + 1, y]; }
+    else if (k === 'K' || k === 'Q') { if (swFree(s, P, x + Dr[i], y, false)) P[i] = [x + Dr[i], y]; else Dr[i] = -Dr[i]; }
+  });
+  const ns = { ...s, pos: P, dir: Dr };
+  const dead = P.some(([x, y]) => s.grid[y][x] === 'L');
+  const won = !dead && s.grid[P[a][1]][P[a][0]] === 'G';
+  return { s: ns, dead, won };
+}
+const SW_LOOK: Record<SwKind, { c: string; ic: string; n: string }> = {
+  S: { c: '#FF8FB1', ic: '', n: 'stays' }, R: { c: '#4DABF7', ic: '→', n: 'runs right' }, K: { c: '#FFA94D', ic: '↔', n: 'bounces' }, Q: { c: '#FFA94D', ic: '↔', n: 'bounces' }, F: { c: '#51CF66', ic: '⧉', n: 'copies you' },
+};
+function SwapSquad({ hooks }: { hooks: Hooks }) {
+  const [lvl, setLvl] = useState(() => Math.min(store.get<number>('swap.level', 0), SW_LEVELS.length - 1));
+  const [st, setSt] = useState<SwState>(() => swLoad(SW_LEVELS[lvl]));
+  const [q, setQ] = useState<Q | null>(() => hooks.ask()); const [moves, setMoves] = useState(0); const [oops, setOops] = useState(0); const [deaths, setDeaths] = useState(0);
+  const [score, setScore] = useState(0); const [msg, setMsg] = useState(''); const [won, setWon] = useState(false); const [dead, setDead] = useState(false); const [stats, setStats] = useState({ c: 0, a: 0 });
+  const L = SW_LEVELS[lvl]; const touch = useRef<[number, number] | null>(null);
+  const reset = (n = lvl) => { setSt(swLoad(SW_LEVELS[n])); setMoves(0); setWon(false); setDead(false); setMsg(''); };
+  useEffect(() => { reset(lvl); store.set('swap.level', lvl); }, [lvl]); // eslint-disable-line react-hooks/exhaustive-deps
+  const busy = !!q || won || dead || lvl >= SW_LEVELS.length;
+  const act = (d: string) => {
+    if (busy) return;
+    if (d === 'swap') { if (st.kinds.length < 2) return; setSt({ ...st, act: (st.act + 1) % st.kinds.length }); sfx.flip(); return; }
+    const r = swStep(st, d === 'wait' ? '' : d); setSt(r.s); setMoves(m => m + 1);
+    if (r.dead) { setDead(true); setDeaths(x => x + 1); setOops(x => x + 1); sfx.bad(); setMsg('🔥 Oops! A friend touched the lava.'); setTimeout(() => reset(), 1100); return; }
+    sfx.tick();
+    if (r.won) {
+      const pts = Math.max(50, 300 - moves * 8 - oops * 20); setScore(x => x + pts); setWon(true); sfx.win(); say('Great job!'); setMsg(`⭐ Level ${lvl + 1} clear! +${pts}`);
+      setTimeout(() => { setOops(0); if (lvl + 1 >= SW_LEVELS.length) { setMsg('🏆 You finished every level!'); store.set('swap.level', 0); } else { setLvl(lvl + 1); setQ(hooks.ask()); } }, 1500);
+    }
+  };
+  useEffect(() => {
+    const f = (e: KeyboardEvent) => {
+      const t = e.target as HTMLElement; if (t && /INPUT|TEXTAREA|SELECT/.test(t.tagName)) return;
+      const k = e.key.toLowerCase(); const m: Record<string, string> = { arrowup: 'U', w: 'U', arrowdown: 'D', s: 'D', arrowleft: 'L', a: 'L', arrowright: 'R', d: 'R', ' ': 'swap', x: 'wait', '.': 'wait' };
+      if (k === 'r') { reset(); return; } if (m[k]) { e.preventDefault(); act(m[k]); }
+    };
+    window.addEventListener('keydown', f); return () => window.removeEventListener('keydown', f);
+  });
+  const gateDone = (ok: boolean) => { hooks.record(q.word, ok); setStats(s => ({ c: s.c + (ok ? 1 : 0), a: s.a + 1 })); if (ok) setQ(null); else setQ(hooks.ask()); };
+  const W = st.grid[0].length; const open = swOpen(st, st.pos);
+  const cell = (x: number, y: number) => { const c = st.grid[y][x]; if (c === '#') return 'w'; if (c === 'L') return 'l'; if (c === 'G') return 'g'; if (c === 'o') return 'o'; if (SW_SW[c]) return 'b b' + c; if ('xyz'.includes(c)) return 'door d' + c + (open.has(c) ? ' open' : ''); return 'f'; };
+  const finished = lvl + 1 >= SW_LEVELS.length && won;
+  return (
+    <div className="fz-game fz-swap">
+      <div className="fz-hud"><span>Level {lvl + 1}/{SW_LEVELS.length}</span><span>⭐ {score}</span><span>👣 {moves}</span><span>💥 {deaths}</span></div>
+      <p className="u-center"><b>{L.name}</b> · {L.tip} <span lang="ja" className="u-small"><br />{L.ja}</span></p>
+      <div className="fz-swboard" style={{ gridTemplateColumns: `repeat(${W}, 1fr)`, aspectRatio: `${W} / ${st.grid.length}` }}
+        onTouchStart={e => { const t = e.touches[0]; touch.current = [t.clientX, t.clientY]; }}
+        onTouchEnd={e => { const s0 = touch.current; touch.current = null; if (!s0) return; const t = e.changedTouches[0]; const dx = t.clientX - s0[0], dy = t.clientY - s0[1]; if (Math.max(Math.abs(dx), Math.abs(dy)) < 24) return; act(Math.abs(dx) > Math.abs(dy) ? (dx > 0 ? 'R' : 'L') : (dy > 0 ? 'D' : 'U')); }}
+        role="grid" aria-label="Puzzle board">
+        {st.grid.map((row, y) => row.split('').map((_, x) => <div key={x + ',' + y} className={'fz-swc ' + cell(x, y)}>{st.grid[y][x] === 'G' ? '⭐' : SW_SW[st.grid[y][x]] ? '●' : ''}</div>))}
+        {st.pos.map(([x, y], i) => { const k = st.kinds[i]; const lk = SW_LOOK[k]; return (
+          <button key={'p' + i} className={'fz-swp' + (i === st.act ? ' me' : '')} style={{ left: (x / W * 100) + '%', top: (y / st.grid.length * 100) + '%', width: (100 / W) + '%', height: (100 / st.grid.length) + '%', '--c': lk.c } as any}
+            onClick={() => { if (!busy && i !== st.act) { setSt({ ...st, act: i }); sfx.flip(); } }} aria-label={(i === st.act ? 'You: ' : 'Friend: ') + lk.n}>
+            <span className="fz-swbody"><i className="e1" /><i className="e2" />{lk.ic && <b>{lk.ic}</b>}</span>{i === st.act && <span className="fz-swme">👑</span>}
+          </button>); })}
+      </div>
+      {msg && <p className="fz-msg">{msg}</p>}
+      <div className="fz-swpad">
+        <span /><button className="u-btn" onClick={() => act('U')} aria-label="Up">⬆️</button><span />
+        <button className="u-btn" onClick={() => act('L')} aria-label="Left">⬅️</button><button className="u-btn" onClick={() => act('wait')} aria-label="Wait one step">⏳</button><button className="u-btn" onClick={() => act('R')} aria-label="Right">➡️</button>
+        <span /><button className="u-btn" onClick={() => act('D')} aria-label="Down">⬇️</button><span />
+      </div>
+      <div className="u-row">
+        <button className="u-btn u-main" disabled={busy || st.kinds.length < 2} onClick={() => act('swap')}>🔄 Swap</button>
+        <button className="u-btn" onClick={() => reset()}>↺ Reset</button>
+        {(deaths >= 3 || oops >= 3) && !finished && <button className="u-btn" onClick={() => { setOops(0); if (lvl + 1 < SW_LEVELS.length) { setLvl(lvl + 1); setQ(hooks.ask()); } }}>⏭ Skip level</button>}
+        <button className="u-btn" onClick={() => hooks.done(score, stats.c, stats.a)}>🏁 Finish</button>
+      </div>
+      <p className="u-small u-center">Arrows / WASD or swipe to move · Space = 🔄 Swap · ⏳ = wait one step · R = reset. You can also tap a friend to control it. <span lang="ja"><br />矢印かスワイプで動く・🔄で交代・⏳で1歩まつ。</span></p>
+      <p className="u-small u-center fz-swlegend"><span style={{ color: '#FF8FB1' }}>●</span> stays · <span style={{ color: '#4DABF7' }}>●</span> runs right · <span style={{ color: '#FFA94D' }}>●</span> bounces · <span style={{ color: '#51CF66' }}>●</span> copies you · 🟦 glass wall · 🟥 lava</p>
+      <p className="u-small u-center">Inspired by <i>Swap</i> by Noah Moroze &amp; Michael Yang (2013).</p>
+      {q && <Gate q={q} title={`🔄 Answer to unlock level ${lvl + 1}!`} ja={`問題に答えるとレベル${lvl + 1}が開くよ！`} onDone={gateDone} />}
+    </div>
+  );
+}
+
 export const FUN_GAMES: Record<string, { name: string; emoji: string; desc: string; C: (p: { hooks: Hooks }) => any }> = {
   catapult: { name: 'Catapult Critters', emoji: '🐦', desc: 'Answer, then fling birds at the block towers!', C: Catapult },
   slicer: { name: 'Word Slicer', emoji: '🍉', desc: 'Swipe the fruit with the right answer. Avoid 💣!', C: Slicer },
@@ -626,9 +763,10 @@ export const FUN_GAMES: Record<string, { name: string; emoji: string; desc: stri
   reels: { name: 'Lucky Reels', emoji: '🎰', desc: 'Bet, spin, then answer to collect your coins!', C: Reels },
   turtles: { name: 'Turtle Dash', emoji: '🐢', desc: 'Tap the turtle with the right answer before it reaches the beach!', C: Turtles },
   lily: { name: 'Lily Leap', emoji: '🐸', desc: 'Hop on the lily pad with the right answer. Cross the river!', C: LilyLeap },
+  swapsquad: { name: 'Swap Squad', emoji: '🔄', desc: 'Puzzle! Swap between friends to reach the star. Answer to unlock each level.', C: SwapSquad },
 };
 
-const FUN_JA: Record<string, string> = { catapult: '問題に答えて、鳥を飛ばしてブロックをたおそう！', slicer: '正しい答えのフルーツを切ろう。ばくだんはダメ！', checkmate: '問題に答えると、1手詰めのチェスパズルが開くよ。', wave: 'おすと上、はなすと下。正しい答えの門を通ろう！', skyfour: '正解するとコマを落とせる。4つ並べたら勝ち！', reels: 'スピンして、正解でコインゲット！', turtles: '正しい答えのカメを浜に着く前にタップ！', lily: '正しい答えのハスの葉にジャンプして川をわたろう！' };
+const FUN_JA: Record<string, string> = { catapult: '問題に答えて、鳥を飛ばしてブロックをたおそう！', slicer: '正しい答えのフルーツを切ろう。ばくだんはダメ！', checkmate: '問題に答えると、1手詰めのチェスパズルが開くよ。', wave: 'おすと上、はなすと下。正しい答えの門を通ろう！', skyfour: '正解するとコマを落とせる。4つ並べたら勝ち！', reels: 'スピンして、正解でコインゲット！', turtles: '正しい答えのカメを浜に着く前にタップ！', lily: '正しい答えのハスの葉にジャンプして川をわたろう！', swapsquad: 'なかまを交代しながら⭐をめざすパズル。答えるとレベルが開くよ！' };
 /* ---------- leaderboard (this device) ---------- */
 type Best = { name: string; score: number; date: string };
 const bestKey = (g: string, gid: string) => `fun.best.${g}.${gid}`;
@@ -680,4 +818,5 @@ export const FUN_UNIT_GAMES: Record<string, (p: { ctx: GameCtx }) => any> = {
   reels: ({ ctx }) => { const h = useMemo(() => unitHooks(ctx, 'reels'), [ctx]); return <Reels hooks={h} grade={ctx.grade} />; },
   turtles: ({ ctx }) => { const h = useMemo(() => unitHooks(ctx, 'turtles'), [ctx]); return <Turtles hooks={h} />; },
   lily: ({ ctx }) => { const h = useMemo(() => unitHooks(ctx, 'lily'), [ctx]); return <LilyLeap hooks={h} />; },
+  swapsquad: ({ ctx }) => { const h = useMemo(() => unitHooks(ctx, 'swapsquad'), [ctx]); return <SwapSquad hooks={h} />; },
 };

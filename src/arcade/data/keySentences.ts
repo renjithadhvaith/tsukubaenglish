@@ -47,7 +47,8 @@ export const KEY_SENTENCES: Record<string, string[]> = {
  ],
  "g4/u8": [
   "Go straight.",
-  "Turn left/right."
+  "Turn left.",
+  "Turn right."
  ],
  "g4/u9": [
   "I ___ at ___."
@@ -74,7 +75,7 @@ export const KEY_SENTENCES: Record<string, string[]> = {
   "___(name), What subject do you like?",
   "Oh, you like ___.",
   "My name is ___ ___.",
-  "So, my initials are _ _.",
+  "So, my initials are ___ ___.",
   "What are your initials?",
   "Well, my name is ___ ___."
  ],
@@ -100,8 +101,7 @@ export const KEY_SENTENCES: Record<string, string[]> = {
   "I want to go, too.",
   "What do you want?",
   "Well, I want a new ___.",
-  "I want a ___(specific color, shape etc.",
-  ")one.",
+  "I want a ___(color) one.",
   "Sounds nice.",
   "Your birthday is in spring.",
   "I like cherry blossoms.",
@@ -170,7 +170,7 @@ export const KEY_SENTENCES: Record<string, string[]> = {
   "Who is this?",
   "This is ___.",
   "Who is ___(noun)?",
-  "He/She is ___(relation to the speaker, profession etc.",
+  "He/She is ___(relation or job).",
   "He/She is ___(adjective).",
   "He/She can ___(verb) ___(noun) ___(adverb).",
   "He/She can ___ ___, too.",
@@ -194,7 +194,8 @@ export const KEY_SENTENCES: Record<string, string[]> = {
   "Where is the ___?",
   "Pardon?",
   "Go straight for ___ block/blocks.",
-  "Turn right/left.",
+  "Turn right.",
+  "Turn left.",
   "You can see it on your left.",
   "Let’s talk about ___ today.",
   "Oh, sounds nice.",
@@ -241,7 +242,7 @@ export const KEY_SENTENCES: Record<string, string[]> = {
   "What drink do you like?",
   "I like ___.",
   "It is ___(adjective).",
-  "Let’s talk about ___, today.",
+  "Let’s talk about ___ today.",
   "Oh, sounds nice.",
   "This is the menu from the restaurant.",
   "I’m a chef.",
@@ -257,7 +258,7 @@ export const KEY_SENTENCES: Record<string, string[]> = {
   "What food do you like?",
   "It is ___(English name of the food) from ___(country of origin).",
   "Oh, ___(English name of the food).",
-  "Is it ___( tastes adjectives)?",
+  "Is it ___(taste)?",
   "It is mild.",
   "You can eat boiled chicken on rice.",
   "It sounds delicious.",
@@ -289,7 +290,7 @@ export const KEY_SENTENCES: Record<string, string[]> = {
   "We have many circles in the classroom.",
   "Can you find circles in the classroom?",
   "I like ___, too.",
-  "Let us talk about ___, today.",
+  "Let’s talk about ___ today.",
   "What do you want to do in Okinawa?",
   "I want to see the ___.",
   "What do you like about ___?",
@@ -299,15 +300,15 @@ export const KEY_SENTENCES: Record<string, string[]> = {
  ],
  "g5/u8": [
   "My hero is ___.",
-  "Why is he/she your hero?",
+  "Why is she your hero?",
   "He/She is a ___(adjective) ___(profession).",
   "He/She is good at ___.",
   "He/She is ___(adjective).",
   "Look at this picture.",
   "I have a question, ___(name).",
   "Can he/she ___(verb) ___(noun) ___(adverb)?",
-  "Yes, he/she can.",
-  "No, he/she cannot.",
+  "Yes, she can.",
+  "No, she cannot.",
   "He/She can ___(verb) ___(noun) ___(adverb).",
   "Are you ___(adjective)?",
   "Yes, I am.",
@@ -331,7 +332,7 @@ export const KEY_SENTENCES: Record<string, string[]> = {
   "I watch ___.",
   "I am good at playing ___(noun).",
   "What character do you like?",
-  "Today let’s talk about the characters in the textbook.",
+  "Today, let’s talk about the characters in the textbook.",
   "I like ___.",
   "Why do you like ___(noun-name)?"
  ],
@@ -382,7 +383,7 @@ export const KEY_SENTENCES: Record<string, string[]> = {
   "I played ___.",
   "What did you play?",
   "How was your weekend?",
-  "It was great/fun/nice.",
+  "It was great.",
   "What do you do on weekends?",
   "I ___.",
   "Last weekend, I ___.",
@@ -435,7 +436,7 @@ export const KEY_SENTENCES: Record<string, string[]> = {
   "What did you do?",
   "I remember ___.",
   "Do you remember ___?",
-  "It was exciting/fun/amazing.",
+  "It was exciting.",
   "How did it feel?",
   "The best moment was when ___."
  ],
@@ -480,8 +481,8 @@ export const KEY_SENTENCES: Record<string, string[]> = {
   "She is ___.",
   "She is not ___.",
   "Is he/she ___?",
-  "Yes, he/she is.",
-  "No, he/she is not.",
+  "Yes, she is.",
+  "No, she is not.",
   "I can ___.",
   "I cannot ___.",
   "Can you ___?",
@@ -520,15 +521,15 @@ export const KEY_SENTENCES: Record<string, string[]> = {
   "I live in ___.",
   "___ lives in ___.",
   "Does ___ live near ___?",
-  "Yes, he/she does.",
-  "No, he/she does not.",
+  "Yes, he does.",
+  "No, he does not.",
   "___ speaks ___.",
   "___ does not speak ___."
  ],
  "g7/u6": [
-  "Do you know him/her?",
+  "Do you know her?",
   "Whose ___ is this?",
-  "It is mine/yours/his/hers.",
+  "It is mine.",
   "Which do you ___, A or B?"
  ],
  "g7/u7": [
@@ -569,10 +570,10 @@ export const KEY_SENTENCES: Record<string, string[]> = {
   "I am ___ ing now.",
   "I was ___ ing then.",
   "There is/are ___ near ___.",
-  "Is there.",
+  "Is there a park near your house?",
   "Are there ___?",
-  "Yes, there is/are.",
-  "No, there is/are not."
+  "Yes, there is.",
+  "No, there is not."
  ],
  "g8/u0": [
   "I went to ___.",
@@ -584,10 +585,9 @@ export const KEY_SENTENCES: Record<string, string[]> = {
   "I am going to visit Singapore tomorrow.",
   "Are you going to visit Singapore tomorrow?",
   "Yes, I am.",
-  "I am not.",
+  "No, I am not.",
   "I will make a reservation.",
   "I’m going to visit ___.",
-  "I am not..",
   "I will show you some pictures.",
   "People call this area Little India."
  ],
@@ -597,12 +597,11 @@ export const KEY_SENTENCES: Record<string, string[]> = {
   "If you have time, you can come.",
   "I think that ___ because ___.",
   "I like Sapporo ramen because the soup is thick.",
-  "I think(that)food travels around the world."
+  "I think that food travels around the world."
  ],
  "g8/u3": [
-  "I use computer to study English.",
-  "I am happy to hear that..",
-  "It explains the cause of the feeling.).",
+  "I use a computer to study English.",
+  "I am happy to hear that.",
   "She has a lot of work to do.",
   "It is important to look at the children’s faces."
  ],
@@ -641,10 +640,10 @@ export const KEY_SENTENCES: Record<string, string[]> = {
   "This place is selected as a World Heritage site.",
   "It is called the Cape Floral Region.",
   "Is it called the Cape Floral Region?",
-  "Yes it is.",
+  "Yes, it is.",
   "No, it is not.",
   "The Taj Mahal is loved by many people.",
-  "Fuji will be enjoyed by people forever.",
+  "Mt. Fuji will be enjoyed by people forever.",
   "___ will be enjoyed by ___."
  ],
  "g9/u1": [
@@ -673,7 +672,7 @@ export const KEY_SENTENCES: Record<string, string[]> = {
   "How long have you lived in Japan?",
   "For five years.",
   "I have been ___ ing since ___.",
-  "I have been reading a book since 4 p. m."
+  "I have been reading a book since four o’clock."
  ],
  "g9/u3": [
   "It is important for us to understand this problem.",
@@ -702,8 +701,8 @@ export const KEY_SENTENCES: Record<string, string[]> = {
   "Gandhi is a man who has influenced a lot of people.",
   "What kind of movie is this?",
   "What is this movie like?",
-  "This is a movie that(which)makes people happy.",
-  "This is a picture that(which) I found on the internet.",
+  "This is a movie that makes people happy.",
+  "This is a picture that I found on the internet.",
   "___ who/that/which ___."
  ],
  "g9/u6": [
@@ -720,35 +719,106 @@ export const KEY_SENTENCES: Record<string, string[]> = {
  ]
 };
 
+/* Question → answer pairs (checked by hand 2026-10-25: every answer really answers its question). */
 export const KEY_PAIRS: Record<string, [string, string][]> = {
  "g3/u2": [
   [
    "How are you?",
    "I’m ___."
+  ],
+  [
+   "How are you?",
+   "I’m happy."
+  ],
+  [
+   "Are you hungry?",
+   "Yes, I am."
+  ]
+ ],
+ "g3/u5": [
+  [
+   "Do you like pizza?",
+   "Yes, I do."
+  ],
+  [
+   "What do you like?",
+   "I like soccer."
   ]
  ],
  "g3/u7": [
   [
    "What’s this?",
    "It’s a ___."
+  ],
+  [
+   "What shape is it?",
+   "It’s a red circle."
   ]
  ],
  "g3/u8": [
   [
    "What’s this?",
    "It’s a ___."
+  ],
+  [
+   "Is it a book?",
+   "Yes, it is."
   ]
  ],
  "g3/u9": [
   [
    "Who are you?",
    "I’m a ___."
+  ],
+  [
+   "Are you a dog?",
+   "No, I’m not."
+  ]
+ ],
+ "g4/u1": [
+  [
+   "Where are you from?",
+   "I’m from ___."
+  ]
+ ],
+ "g4/u2": [
+  [
+   "How’s the weather?",
+   "It’s sunny."
+  ],
+  [
+   "Let’s play cards.",
+   "OK, let’s play."
+  ]
+ ],
+ "g4/u3": [
+  [
+   "What day is it?",
+   "It’s Friday."
+  ]
+ ],
+ "g4/u4": [
+  [
+   "What time is it?",
+   "It’s eight o’clock."
+  ]
+ ],
+ "g4/u5": [
+  [
+   "Do you have a pen?",
+   "Yes, I do."
   ]
  ],
  "g4/u7": [
   [
    "What do you want?",
    "I want a ___."
+  ]
+ ],
+ "g4/u8": [
+  [
+   "Where is the station?",
+   "It’s next to the park."
   ]
  ],
  "g5/u1": [
@@ -762,23 +832,11 @@ export const KEY_PAIRS: Record<string, [string, string][]> = {
   ],
   [
    "Do you like ___?",
-   "I like ___, too."
-  ],
-  [
-   "How are you, ___(name)?",
-   "That’s good."
-  ],
-  [
-   "How about you, ___(name)?",
-   "My name is ___(name)."
-  ],
-  [
-   "___(name), What subject do you like?",
-   "I like ___."
+   "Yes, I do."
   ],
   [
    "What are your initials?",
-   "Well, my name is ___ ___."
+   "My initials are ___ ___."
   ]
  ],
  "g5/u2": [
@@ -795,36 +853,26 @@ export const KEY_PAIRS: Record<string, [string, string][]> = {
    "It’s a/an ___."
   ],
   [
-   "What do you want?",
-   "Well, I want a new ___."
-  ],
-  [
-   "Why?",
-   "It’s ___."
-  ],
-  [
-   "___(name), do you like Christmas?",
-   "Of course."
-  ],
-  [
-   "Well, when is Christmas Day?",
-   "It’s ___."
-  ],
-  [
    "So, what do you want for Christmas?",
    "I want a ___(adjective) ___(noun)."
   ],
   [
-   "Well, what event do you like?",
-   "I like the ___."
+   "When is Christmas Day?",
+   "It’s December 25th."
+  ]
+ ],
+ "g5/u3": [
+  [
+   "Can you ___?",
+   "Yes, I can."
   ],
   [
-   "The ___?",
-   "Yes, we have the festival at school."
+   "Can you play dodgeball?",
+   "No, I can’t."
   ],
   [
-   "When is the star festival?",
-   "It’s ___ in our town."
+   "Can you play the recorder?",
+   "No, I can’t."
   ]
  ],
  "g5/u4": [
@@ -833,12 +881,8 @@ export const KEY_PAIRS: Record<string, [string, string][]> = {
    "This is ___."
   ],
   [
-   "Who is ___(noun)?",
-   "He/She is ___(relation to the speaker, profession etc."
-  ],
-  [
-   "What’s this?",
-   "Please tell me."
+   "Who is ___(name)?",
+   "He/She is ___(relation or job)."
   ],
   [
    "Do you like ___?",
@@ -851,7 +895,7 @@ export const KEY_PAIRS: Record<string, [string, string][]> = {
    "We have a ___(adjective) ___(noun)."
   ],
   [
-   "Pardon?",
+   "Where is the ___?",
    "Go straight for ___ block/blocks."
   ],
   [
@@ -859,50 +903,26 @@ export const KEY_PAIRS: Record<string, [string, string][]> = {
    "I like ___."
   ],
   [
-   "Where is the ___?",
-   "Here."
-  ],
-  [
-   "Where is it?",
-   "We can see a ___ and a ___ at this zoo."
-  ],
-  [
-   "What do you have on ___ s?",
-   "I have ___, ___, and ___ on ___."
+   "What day is it today?",
+   "It’s ___."
   ]
  ],
  "g5/u6": [
   [
    "What would you like?",
-   "___(food) is very ___ in ___(prefecture)."
-  ],
-  [
-   "How much is it?",
-   "Let me see."
-  ],
-  [
-   "What drink do you like?",
-   "I like ___."
-  ],
-  [
-   "How about a ___?",
-   "Wow, that looks delicious."
+   "I’d like ___."
   ],
   [
    "How much is it?",
    "It’s ___ hundred and ___ yen."
   ],
   [
+   "What drink do you like?",
+   "I like ___."
+  ],
+  [
    "How about a ___(drink)?",
    "Sounds good."
-  ],
-  [
-   "What food do you like?",
-   "It is ___(English name of the food) from ___(country of origin)."
-  ],
-  [
-   "Is it ___( tastes adjectives)?",
-   "It is mild."
   ]
  ],
  "g5/u7": [
@@ -915,7 +935,7 @@ export const KEY_PAIRS: Record<string, [string, string][]> = {
    "I want to see ___."
   ],
   [
-   "___(name), what season do you like?",
+   "What season do you like?",
    "I like ___."
   ],
   [
@@ -923,25 +943,17 @@ export const KEY_PAIRS: Record<string, [string, string][]> = {
    "I want to ___."
   ],
   [
-   "It is a circle, right?",
-   "We have many circles in the classroom."
-  ],
-  [
-   "Can you find circles in the classroom?",
-   "I want to go to ___."
-  ],
-  [
    "What do you want to do in Okinawa?",
-   "I want to go to ___."
-  ],
-  [
-   "What do you like about ___?",
-   "I like ___."
+   "I want to see the ___."
   ]
  ],
  "g5/u8": [
   [
-   "Why is he/she your hero?",
+   "Who is your hero?",
+   "My hero is ___."
+  ],
+  [
+   "Why is she your hero?",
    "He/She is a ___(adjective) ___(profession)."
   ],
   [
@@ -953,20 +965,8 @@ export const KEY_PAIRS: Record<string, [string, string][]> = {
    "Yes, I am."
   ],
   [
-   "A hero?",
-   "I have a hero."
-  ],
-  [
-   "Who is your hero?",
-   "Oh, you have a nice friend."
-  ],
-  [
-   "Are you good at playing ___(noun-sports/Instrument)?",
+   "Are you good at playing ___(sport/instrument)?",
    "No, I’m not."
-  ],
-  [
-   "What character do you like?",
-   "Today let’s talk about the characters in the textbook."
   ]
  ],
  "g6/u1": [
@@ -1010,7 +1010,7 @@ export const KEY_PAIRS: Record<string, [string, string][]> = {
   ],
   [
    "Do you usually ___?",
-   "I usually/sometimes ___."
+   "Yes, I do."
   ],
   [
    "What time is it in New York?",
@@ -1018,7 +1018,7 @@ export const KEY_PAIRS: Record<string, [string, string][]> = {
   ],
   [
    "When do you usually ___?",
-   "I always/usually/sometimes ___ at ___."
+   "I usually ___ at ___."
   ],
   [
    "What do you help with?",
@@ -1040,11 +1040,7 @@ export const KEY_PAIRS: Record<string, [string, string][]> = {
   ],
   [
    "How was your weekend?",
-   "It was great/fun/nice."
-  ],
-  [
-   "What do you do on weekends?",
-   "I ___."
+   "It was ___(adj)."
   ],
   [
    "What did you do last weekend?",
@@ -1059,6 +1055,10 @@ export const KEY_PAIRS: Record<string, [string, string][]> = {
   [
    "What is ___ famous for?",
    "___ is famous for ___."
+  ],
+  [
+   "Where do you want to go?",
+   "I want to go to ___."
   ]
  ],
  "g6/u5": [
@@ -1069,10 +1069,6 @@ export const KEY_PAIRS: Record<string, [string, string][]> = {
   [
    "Where is it from?",
    "It’s from ___."
-  ],
-  [
-   "Where does ___ come from?",
-   "This ___ is from ___."
   ],
   [
    "What are these?",
@@ -1093,16 +1089,8 @@ export const KEY_PAIRS: Record<string, [string, string][]> = {
    "The ___ lives in ___."
   ],
   [
-   "Why must we protect them?",
-   "We must protect ___."
-  ],
-  [
    "What can we do to help animals?",
-   "We should not ___ animals."
-  ],
-  [
-   "How can we save endangered animals?",
-   "Many ___ are endangered."
+   "We can ___."
   ]
  ],
  "g6/u7": [
@@ -1116,11 +1104,11 @@ export const KEY_PAIRS: Record<string, [string, string][]> = {
   ],
   [
    "Do you remember ___?",
-   "I remember ___."
+   "Yes, I do."
   ],
   [
    "How did it feel?",
-   "It was exciting/fun/amazing."
+   "It was ___(adj)."
   ]
  ],
  "g6/u8": [
@@ -1142,7 +1130,7 @@ export const KEY_PAIRS: Record<string, [string, string][]> = {
   ],
   [
    "Are you going to ___?",
-   "I’m going to ___."
+   "Yes, I am."
   ]
  ],
  "g7/u0": [
@@ -1224,17 +1212,21 @@ export const KEY_PAIRS: Record<string, [string, string][]> = {
  "g7/u6": [
   [
    "Whose ___ is this?",
-   "It is mine/yours/his/hers."
+   "It is mine."
+  ],
+  [
+   "Which do you like, tea or coffee?",
+   "I like tea."
   ]
  ],
  "g7/u7": [
   [
-   "Are you ___ ing ___?",
+   "Are you ___ing ___?",
    "Yes, I am."
   ],
   [
-   "What are ___ doing?",
-   "They are ___ ing."
+   "What are they doing?",
+   "They are ___ing."
   ]
  ],
  "g7/u8": [
@@ -1255,8 +1247,12 @@ export const KEY_PAIRS: Record<string, [string, string][]> = {
    "Yes, I was."
   ],
   [
+   "Is there a park near your house?",
+   "Yes, there is."
+  ],
+  [
    "Are there ___?",
-   "Yes, there is/are."
+   "Yes, there are."
   ]
  ],
  "g8/u1": [
@@ -1268,7 +1264,7 @@ export const KEY_PAIRS: Record<string, [string, string][]> = {
  "g8/u7": [
   [
    "Is it called the Cape Floral Region?",
-   "Yes it is."
+   "Yes, it is."
   ]
  ],
  "g9/u1": [
@@ -1294,7 +1290,7 @@ export const KEY_PAIRS: Record<string, [string, string][]> = {
  "g9/u4": [
   [
    "Do you know where the local shelter is?",
-   "I was wondering if you knew where the local shelter is."
+   "Yes, it is next to the station."
   ],
   [
    "Who is this woman in the picture?",
@@ -1307,7 +1303,7 @@ export const KEY_PAIRS: Record<string, [string, string][]> = {
  ],
  "g9/u5": [
   [
-   "What is this?",
+   "Where did you find this picture?",
    "This is a picture I found on the internet."
   ],
   [
@@ -1316,7 +1312,7 @@ export const KEY_PAIRS: Record<string, [string, string][]> = {
   ],
   [
    "What is this movie like?",
-   "This is a movie that(which)makes people happy."
+   "This is a movie that makes people happy."
   ]
  ],
  "g9/u6": [
