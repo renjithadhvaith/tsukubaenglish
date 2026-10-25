@@ -1,4 +1,4 @@
-import { render, screen } from '@testing-library/react';
+import { render, screen, waitFor } from '@testing-library/react';
 import { describe, expect, it, vi } from 'vitest';
 import Arcade from '@/arcade/Arcade';
 
@@ -7,12 +7,16 @@ vi.mock('@/integrations/supabase/client', () => ({
 }));
 
 describe('probe', () => {
-  it('prints cartridge state', () => {
+  it('waits then prints cartridge state', async () => {
     render(<Arcade />);
-    const carts = document.querySelectorAll('button.u-cart');
-    console.log('CARTS=' + carts.length);
-    const names = screen.getAllByRole('button').map(b => (b.getAttribute('aria-label') || b.textContent || '').replace(/\s+/g, ' ').trim());
-    console.log('NAMES=' + JSON.stringify(names, null, 1));
+    let n = -1;
+    try {
+      await waitFor(() => { n = document.querySelectorAll('button.u-cart').length; if (!n) throw new Error('none yet'); }, { timeout: 3000 });
+    } catch { /* fall through */ }
+    console.log('CARTS_AFTER_WAIT=' + n);
+    const msg = document.querySelector('.u-msg')?.textContent || '(no u-msg)';
+    console.log('MSG=' + msg);
+    console.log('LOCAL=' + String(localStorage.getItem('unitarcade.local.locks')).slice(0, 160));
     expect(true).toBe(true);
   });
 });
