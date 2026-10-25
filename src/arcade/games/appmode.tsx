@@ -11,6 +11,7 @@
    Our own elements live directly in <body>; nothing is added to Lovable's header or footer. */
 import { store } from '../lib/core';
 import { FUN_GAMES } from './funzone';
+import { refreshCustom } from '../lib/quizbank';
 
 const R = () => document.documentElement;
 const hash = () => location.hash || '';
@@ -218,6 +219,7 @@ export function startAppMode() {
   window.addEventListener('beforeinstallprompt', (e: any) => { e.preventDefault(); offer = e; chip(); });
   window.addEventListener('appinstalled', () => { offer = null; chip(); sa(); });
   themeColor(); setInterval(themeColor, 1500);
+  setTimeout(() => { void refreshCustom(); }, 1500); // teacher-added quiz questions, ready before the first game
   window.addEventListener('click', () => setTimeout(themeColor, 120), true);
   soon();
 }

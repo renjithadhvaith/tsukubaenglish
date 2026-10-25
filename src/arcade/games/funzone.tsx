@@ -7,6 +7,8 @@ import { useEffect, useMemo, useRef, useState } from 'react';
 import type { GameCtx } from './types';
 import { DATA, unitContent, store } from '../lib/core';
 import { KEY_SENTENCES } from '../data/keySentences';
+import { esQuizFor, type EsQ } from '../data/esQuiz';
+import { refreshCustom, customVersion, onCustomChange } from '../lib/quizbank';
 import { logAttempt, logAnswer } from '../lib/tracking';
 import { useLocks } from '../lib/locks';
 import { sectionOpenForClass } from '../lib/sections';
@@ -20,7 +22,7 @@ const isEmoji = (p: string) => !!p && p[0] !== '#' && !/^[A-Za-z0-9¥]/.test(p) 
 export const GRADES = [['g3', 'Grade 3'], ['g4', 'Grade 4'], ['g5', 'Grade 5'], ['g6', 'Grade 6'], ['g7', '中1'], ['g8', '中2'], ['g9', '中3']];
 
 /* ---------- question bank ---------- */
-type Q = { prompt: string; pic?: string; options: string[]; answer: string; word: string; speak?: string };
+type Q = { prompt: string; pic?: string; options: string[]; answer: string; word: string; speak?: string; ja?: string; after?: string };
 type Item = { w: string; p: string; j: string; group?: string };
 function gradeItems(gid: string): Item[] {
   const G: any = DATA.find((g: any) => g.id === gid); if (!G) return [];
@@ -28,9 +30,18 @@ function gradeItems(gid: string): Item[] {
   const seen = new Set<string>(); return out.filter(i => /^[A-Za-z]/.test(i.w) && i.w.length <= 24 && !seen.has(i.w.toLowerCase()) && (seen.add(i.w.toLowerCase()), true));
 }
 function gradeSents(gid: string): string[] { return Object.keys(KEY_SENTENCES).filter(k => k.startsWith(gid + '/')).flatMap(k => KEY_SENTENCES[k]).filter(s => !s.includes('___') && s.split(' ').length >= 3 && s.split(' ').length <= 9); }
-export function makeBank(items: Item[], sents: string[], jhs: boolean) {
+export function makeBank(items: Item[], sents: string[], jhs: boolean, extra: EsQ[] = []) {
   const words = items.filter(i => i.w.split(' ').length <= 3);
-  const next = (): Q | null => {
+  /* hand-written ES quiz questions (data/esQuiz.ts): each one is used once before any repeats */
+  let deck: EsQ[] = [];
+  const quiz = (short: boolean): Q | null => {
+    const ok = (x: EsQ) => !short || [x.a, ...x.x].every(o => o.length <= 14);
+    if (!deck.some(ok)) deck = shuffle(extra);
+    const i = deck.findIndex(ok); if (i < 0) return null; const x = deck.splice(i, 1)[0];
+    return { prompt: x.q, ja: x.ja, pic: x.pic, options: shuffle([x.a, ...x.x.slice(0, 3)]), answer: x.a, word: x.a, speak: x.q, after: x.a };
+  };
+  const next = (short = false): Q | null => {
+    if (extra.length && (words.length < 4 || Math.random() < 0.35)) { const q = quiz(short); if (q) return q; }
     if (words.length < 4) return null;
     const r = Math.random();
     if (sents.length && r < 0.25) {
@@ -56,24 +67,24 @@ export function makeBank(items: Item[], sents: string[], jhs: boolean) {
     if (opts.length < 4 || !mean(it)) return { prompt: 'What is this?', pic: it.p, options: shuffle([it.w, ...others.slice(0, 3).map(o => o.w)]), answer: it.w, word: it.w, speak: it.w };
     return { prompt: `What does “${it.w}” mean?`, options: opts, answer: mean(it), word: it.w, speak: it.w };
   };
-  return { next, ok: words.length >= 4 };
+  return { next, ok: words.length >= 4 || extra.length >= 4 };
 }
 
 /* ---------- quiz gate ---------- */
 function Gate({ q, onDone, title, ja }: { q: Q; onDone: (ok: boolean) => void; title: string; ja?: string }) {
   const [pick, setPick] = useState<string | null>(null);
   useEffect(() => { setPick(null); }, [q]);
-  const choose = (o: string) => { if (pick) return; setPick(o); const ok = o === q.answer; ok ? sfx.good() : sfx.bad(); if (q.speak) say(q.speak); setTimeout(() => onDone(ok), ok ? 700 : 1500); };
+  const choose = (o: string) => { if (pick) return; setPick(o); const ok = o === q.answer; ok ? sfx.good() : sfx.bad(); if (q.after || q.speak) say(q.after || q.speak!); setTimeout(() => onDone(ok), ok ? 700 : 1500); };
   return (
     <div className="fz-gate" role="dialog" aria-label="Question">
       <p className="fz-gtitle">{title}{ja && <span lang="ja" className="u-small"><br />{ja}</span>}</p>
       {q.pic && <div className="fz-gpic"><span className="u-pic">{q.pic}</span></div>}
-      <p className="fz-gq">{q.prompt}</p>
+      <p className="fz-gq">{q.prompt}</p>{q.ja && <p className="u-small fz-gja" lang="ja">{q.ja}</p>}
       <div className="fz-gopts">{q.options.map(o => <button key={o} className={'fz-gopt' + (pick ? (o === q.answer ? ' good' : o === pick ? ' bad' : '') : '')} onClick={() => choose(o)}>{o}</button>)}</div>
     </div>
   );
 }
-type Hooks = { ask: () => Q | null; record: (w: string, ok: boolean) => void; done: (score: number, correct: number, asked: number) => void };
+type Hooks = { ask: (short?: boolean) => Q | null; record: (w: string, ok: boolean) => void; done: (score: number, correct: number, asked: number) => void };
 
 /* =====================================================================
    🐦 Catapult Critters
@@ -166,7 +177,7 @@ function Catapult({ hooks }: { hooks: Hooks }) {
 type Fruit = { id: number; x: number; y: number; vx: number; vy: number; label: string; good: boolean; bomb?: boolean; cut: boolean; emo: string; r: number; t: number };
 const FRUITS = ['🍉', '🍊', '🍎', '🍋', '🍇', '🍑', '🍍', '🥝'];
 function Slicer({ hooks }: { hooks: Hooks }) {
-  const [q, setQ] = useState<Q | null>(() => hooks.ask()); const [lives, setLives] = useState(3); const [score, setScore] = useState(0); const [level, setLevel] = useState(1); const [combo, setCombo] = useState(0);
+  const [q, setQ] = useState<Q | null>(() => hooks.ask(true)); const [lives, setLives] = useState(3); const [score, setScore] = useState(0); const [level, setLevel] = useState(1); const [combo, setCombo] = useState(0);
   const fr = useRef<Fruit[]>([]); const raf = useRef(0); const [, force] = useState(0); const trail = useRef<{ x: number; y: number; t: number }[]>([]); const svg = useRef<SVGSVGElement>(null);
   const st = useRef({ c: 0, a: 0, right: 0, over: false, waveDone: false }); const lv = useRef(1); lv.current = level;
   const launch = (qq: Q) => {
@@ -192,15 +203,15 @@ function Slicer({ hooks }: { hooks: Hooks }) {
   }, [q]); // eslint-disable-line react-hooks/exhaustive-deps
   const end = () => { st.current.over = true; sfx.boom(); setTimeout(() => hooks.done(scoreRef.current, st.current.c, st.current.a), 1000); };
   const scoreRef = useRef(0); scoreRef.current = score;
-  const loseLife = (why: string) => { setCombo(0); hooks.record(curQ.current?.word || '', false); st.current.a++; setLives(l => { const n = l - 1; if (n <= 0) end(); else setTimeout(() => { const nq = hooks.ask(); curQ.current = nq; launch(nq); }, 700); return n; }); if (why === 'bomb') sfx.boom(); else sfx.bad(); };
+  const loseLife = (why: string) => { setCombo(0); hooks.record(curQ.current?.word || '', false); st.current.a++; setLives(l => { const n = l - 1; if (n <= 0) end(); else setTimeout(() => { const nq = hooks.ask(true); curQ.current = nq; launch(nq); }, 700); return n; }); if (why === 'bomb') sfx.boom(); else sfx.bad(); };
   const curQ = useRef<Q | null>(q);
-  const startWave = () => { const nq = hooks.ask(); curQ.current = nq; setQ(null); launch(nq); };
+  const startWave = () => { const nq = hooks.ask(true); curQ.current = nq; setQ(null); launch(nq); };
   const pt = (e: any) => { const s = svg.current; if (!s || !s.getScreenCTM) return null; const m = s.getScreenCTM(); if (!m) return null; const P = s.createSVGPoint(); P.x = e.clientX; P.y = e.clientY; const r = P.matrixTransform(m.inverse()); return { x: r.x, y: r.y }; };
   const slash = (e: any) => {
     if (q || st.current.over || (e.buttons === 0 && e.pointerType === 'mouse')) return; const p = pt(e); if (!p) return; trail.current.push({ ...p, t: performance.now() });
     fr.current.forEach(f => { if (f.cut || f.t > 0 || Math.hypot(f.x - p.x, f.y - p.y) > f.r + 4) return; f.cut = true;
       if (f.bomb) { loseLife('bomb'); return; }
-      if (f.good) { st.current.waveDone = true; st.current.c++; st.current.a++; st.current.right++; hooks.record(curQ.current?.word || '', true); sfx.good(); say(curQ.current?.speak || f.label); setCombo(c => c + 1); setScore(s => s + 100 + combo * 20); if (st.current.right % 5 === 0) setLevel(l => l + 1); setTimeout(() => { if (!st.current.over) { const nq = hooks.ask(); curQ.current = nq; launch(nq); } }, 900); }
+      if (f.good) { st.current.waveDone = true; st.current.c++; st.current.a++; st.current.right++; hooks.record(curQ.current?.word || '', true); sfx.good(); say(curQ.current?.after || curQ.current?.speak || f.label); setCombo(c => c + 1); setScore(s => s + 100 + combo * 20); if (st.current.right % 5 === 0) setLevel(l => l + 1); setTimeout(() => { if (!st.current.over) { const nq = hooks.ask(true); curQ.current = nq; launch(nq); } }, 900); }
       else if (!st.current.waveDone) { st.current.waveDone = true; loseLife('wrong'); }
     });
   };
@@ -208,7 +219,7 @@ function Slicer({ hooks }: { hooks: Hooks }) {
   return (
     <div className="fz-game">
       <div className="fz-hud"><span>Level {level}</span><span>⭐ {score}</span><span>{'❤️'.repeat(Math.max(0, lives))}</span>{combo > 1 && <span>🔥 combo ×{combo}</span>}</div>
-      {!q && cq && <div className="fz-slq">{cq.pic && <span className="u-pic">{cq.pic}</span>} <b>{cq.prompt}</b> <span className="u-small">Slice the right answer! 💣 = no!</span> <span lang="ja" className="u-small">正しい答えを切ろう！</span></div>}
+      {!q && cq && <div className="fz-slq">{cq.pic && <span className="u-pic">{cq.pic}</span>} <b>{cq.prompt}</b>{cq.ja && <span className="u-small fz-qja" lang="ja"> {cq.ja}</span>} <span className="u-small">Slice the right answer! 💣 = no!</span> <span lang="ja" className="u-small">正しい答えを切ろう！</span></div>}
       <svg ref={svg} viewBox="0 0 400 260" className="fz-stage sl" onPointerMove={slash} onPointerDown={slash} style={{ touchAction: 'none' }}>
         <rect x="0" y="0" width="400" height="260" fill="#3B2A40" />
         {fr.current.map(f => f.t > 0 ? null : f.cut ? (
@@ -292,12 +303,12 @@ function Wave({ hooks }: { hooks: Hooks }) {
         s.cam += s.speed * dt; s.dist += s.speed * dt; s.y += (s.hold ? -1 : 1) * s.speed * dt; if (s.inv > 0) s.inv -= dt;
         const wx = s.cam + 80; s.trail.push([wx, s.y]); if (s.trail.length > 60) s.trail.shift();
         if (s.inv <= 0 && (s.y < ceil(wx) + 4 || s.y > floor(wx) - 4)) crash('💥 Wall! 壁にぶつかった！');
-        if (!s.gate && s.dist > 260) { const q = hooks.ask(); if (q) { const gx = s.cam + 440; const top = ceil(gx) + 6, bot = floor(gx) - 6; const n = Math.min(3, q.options.length); const opts = shuffle(q.options).slice(0, n); if (!opts.includes(q.answer)) opts[0] = q.answer; const sh = shuffle(opts); const h = (bot - top) / n; s.gate = { wx: gx, q, done: false, lanes: sh.map((o, i) => ({ y0: top + i * h + 4, y1: top + (i + 1) * h - 4, label: o, good: o === q.answer })) }; setQq(q); } }
+        if (!s.gate && s.dist > 260) { const q = hooks.ask(true); if (q) { const gx = s.cam + 440; const top = ceil(gx) + 6, bot = floor(gx) - 6; const n = Math.min(3, q.options.length); const opts = shuffle(q.options).slice(0, n); if (!opts.includes(q.answer)) opts[0] = q.answer; const sh = shuffle(opts); const h = (bot - top) / n; s.gate = { wx: gx, q, done: false, lanes: sh.map((o, i) => ({ y0: top + i * h + 4, y1: top + (i + 1) * h - 4, label: o, good: o === q.answer })) }; setQq(q); } }
         if (s.spikes.length < 3 && Math.random() < dt * 0.5) { const gx = s.cam + 430 + Math.random() * 80; if (!s.gate || Math.abs(gx - s.gate.wx) > 90) s.spikes.push({ wx: gx, top: Math.random() < 0.5 }); }
         s.spikes = s.spikes.filter(p => p.wx > s.cam - 40);
         s.spikes.forEach(p => { if (s.inv > 0) return; if (Math.abs(p.wx - wx) < 10) { const tip = p.top ? ceil(p.wx) + 26 : floor(p.wx) - 26; if ((p.top && s.y < tip) || (!p.top && s.y > tip)) crash('🔺 Spike! トゲにぶつかった！'); } });
         const g = s.gate; if (g && !g.done && wx >= g.wx) { g.done = true; const lane = g.lanes.find((l: any) => s.y >= l.y0 && s.y <= l.y1); s.a++;
-          if (lane && lane.good) { s.c++; hooks.record(g.q.word, true); sfx.good(); say(g.q.speak || g.q.answer); setFlash('✅ ' + g.q.answer + '!'); s.speed = Math.min(220, s.speed + 8); setScore(Math.round(s.dist / 10) + s.c * 200); }
+          if (lane && lane.good) { s.c++; hooks.record(g.q.word, true); sfx.good(); say(g.q.after || g.q.speak || g.q.answer); setFlash('✅ ' + g.q.answer + '!'); s.speed = Math.min(220, s.speed + 8); setScore(Math.round(s.dist / 10) + s.c * 200); }
           else { hooks.record(g.q.word, false); crash('❌ Wrong way! ちがう道！'); } }
         if (g && g.done && s.cam > g.wx + 60) { s.gate = null; setQq(null); s.dist = Math.max(s.dist, 0); }
         if (Math.floor(s.dist) % 50 < 3) setScore(Math.round(s.dist / 10) + s.c * 200);
@@ -317,7 +328,7 @@ function Wave({ hooks }: { hooks: Hooks }) {
   return (
     <div className="fz-game">
       <div className="fz-hud"><span>⭐ {score}</span><span>{'❤️'.repeat(Math.max(0, lives))}</span><span>🚀 speed {Math.round(s.speed)}</span></div>
-      <div className="fz-slq">{qq ? <>{qq.pic && <span className="u-pic">{qq.pic}</span>} <b>{qq.prompt}</b> <span className="u-small">→ fly through the right gate!</span> <span lang="ja" className="u-small">正しい答えの門へ！</span></> : <span className="u-small">Get ready… 次の問題を待とう</span>}</div>
+      <div className="fz-slq">{qq ? <>{qq.pic && <span className="u-pic">{qq.pic}</span>} <b>{qq.prompt}</b>{qq.ja && <span className="u-small fz-qja" lang="ja"> {qq.ja}</span>} <span className="u-small">→ fly through the right gate!</span> <span lang="ja" className="u-small">正しい答えの門へ！</span></> : <span className="u-small">Get ready… 次の問題を待とう</span>}</div>
       <svg viewBox="0 0 400 240" className="fz-stage wave" style={{ touchAction: 'none' }} onPointerDown={e => { S.current.hold = true; (e.target as any).setPointerCapture?.(e.pointerId); }} onPointerUp={() => { S.current.hold = false; }} onPointerCancel={() => { S.current.hold = false; }}>
         <rect x="0" y="0" width="400" height="240" fill="#120C2E" />
         {[...Array(18)].map((_, i) => <circle key={i} cx={((i * 73 - s.cam * 0.3) % 420 + 420) % 420} cy={(i * 47) % 240} r="1.2" fill="#fff" opacity="0.6" />)}
@@ -529,7 +540,7 @@ function Reels({ hooks, grade }: { hooks: Hooks; grade: number }) {
    🐢 Turtle Dash — tap the turtle carrying the right answer before it reaches the beach.
    ===================================================================== */
 function Turtles({ hooks }: { hooks: Hooks }) {
-  const [q, setQ] = useState<Q | null>(() => hooks.ask());
+  const [q, setQ] = useState<Q | null>(() => hooks.ask(true));
   const [pos, setPos] = useState<number[]>([0, 0, 0, 0]); const [spd, setSpd] = useState<number[]>([1, 1, 1, 1]);
   const [lives, setLives] = useState(3); const [score, setScore] = useState(0); const [round, setRound] = useState(1); const [streak, setStreak] = useState(0);
   const [pick, setPick] = useState<string | null>(null); const [msg, setMsg] = useState(''); const [stats, setStats] = useState({ c: 0, a: 0 });
@@ -552,7 +563,7 @@ function Turtles({ hooks }: { hooks: Hooks }) {
     raf.current = requestAnimationFrame(step);
     return () => cancelAnimationFrame(raf.current);
   }, [q, pick, over, spd]); // eslint-disable-line react-hooks/exhaustive-deps
-  const next = () => { setRound(r => r + 1); start(hooks.ask()); };
+  const next = () => { setRound(r => r + 1); start(hooks.ask(true)); };
   const miss = (m: string) => { if (!q) return; setPick('__miss'); hooks.record(q.word, false); setStats(s => ({ c: s.c, a: s.a + 1 })); setLives(l => l - 1); setStreak(0); sfx.bad(); setMsg(m); setTimeout(() => { if (lives - 1 > 0) next(); }, 1600); };
   const tap = (o: string, i: number) => {
     if (!q || pick || over) return; cancelAnimationFrame(raf.current); setPick(o);
@@ -562,7 +573,7 @@ function Turtles({ hooks }: { hooks: Hooks }) {
   return (
     <div className="fz-game">
       <div className="fz-hud"><span>Round {round}</span><span>⭐ {score}</span><span>{'❤️'.repeat(Math.max(0, lives))}{'🖤'.repeat(Math.max(0, 3 - lives))}</span>{streak > 1 && <span>🔥 {streak}</span>}</div>
-      {q && !over && <div className="fz-tq">{q.pic && <span className="u-pic fz-tpic">{q.pic}</span>}<b>{q.prompt}</b>{q.speak && <button className="u-btn" onClick={() => say(q.speak!)} aria-label="Hear it again">🔊</button>}</div>}
+      {q && !over && <div className="fz-tq">{q.pic && <span className="u-pic fz-tpic">{q.pic}</span>}<b>{q.prompt}</b>{q.ja && <span className="u-small fz-qja" lang="ja"> {q.ja}</span>}{q.speak && <button className="u-btn" onClick={() => say(q.speak!)} aria-label="Hear it again">🔊</button>}</div>}
       <div className="fz-pond" role="group" aria-label="Turtles">
         {q && q.options.map((o, i) => (
           <div key={i} className="fz-lane">
@@ -576,7 +587,7 @@ function Turtles({ hooks }: { hooks: Hooks }) {
       {msg && <p className="fz-msg">{msg}</p>}
       {over && <p className="fz-msg">🏁 Game over! ⭐ {score}</p>}
       <p className="u-center u-small">Tap the turtle with the right answer before it reaches the beach! <span lang="ja">正しい答えのカメを、浜に着く前にタップ！</span></p>
-      <div className="u-row">{over && <button className="u-btn u-main" onClick={() => { setLives(3); setScore(0); setRound(1); setStreak(0); setMsg(''); start(hooks.ask()); }}>▶ Play again</button>}<button className="u-btn" onClick={() => hooks.done(score, stats.c, stats.a)}>🏁 Finish</button></div>
+      <div className="u-row">{over && <button className="u-btn u-main" onClick={() => { setLives(3); setScore(0); setRound(1); setStreak(0); setMsg(''); start(hooks.ask(true)); }}>▶ Play again</button>}<button className="u-btn" onClick={() => hooks.done(score, stats.c, stats.a)}>🏁 Finish</button></div>
     </div>
   );
 }
@@ -587,13 +598,13 @@ function Turtles({ hooks }: { hooks: Hooks }) {
    ===================================================================== */
 const HOPS = 12;
 function LilyLeap({ hooks }: { hooks: Hooks }) {
-  const [q, setQ] = useState<Q | null>(() => hooks.ask()); const [hop, setHop] = useState(0); const [lives, setLives] = useState(3);
+  const [q, setQ] = useState<Q | null>(() => hooks.ask(true)); const [hop, setHop] = useState(0); const [lives, setLives] = useState(3);
   const [score, setScore] = useState(0); const [streak, setStreak] = useState(0); const [pick, setPick] = useState<number | null>(null); const [jump, setJump] = useState(false);
   const [msg, setMsg] = useState(''); const [stats, setStats] = useState({ c: 0, a: 0 }); const [t0, setT0] = useState(() => Date.now()); const [, tick] = useState(0);
   const over = lives <= 0 || hop >= HOPS; const limit = Math.max(6, 14 - hop * 0.6) * 1000;
   useEffect(() => { if (q?.speak) setTimeout(() => say(q.speak!), 250); setT0(Date.now()); }, [q]);
   useEffect(() => { if (over || pick !== null || !q) return; const t = setInterval(() => { tick(n => n + 1); if (Date.now() - t0 > limit) { clearInterval(t); fail(-1); } }, 200); return () => clearInterval(t); }, [q, pick, over, t0]); // eslint-disable-line react-hooks/exhaustive-deps
-  const nextQ = () => { setPick(null); setJump(false); setQ(hooks.ask()); };
+  const nextQ = () => { setPick(null); setJump(false); setQ(hooks.ask(true)); };
   const fail = (i: number) => { if (!q) return; setPick(i); hooks.record(q.word, false); setStats(s => ({ c: s.c, a: s.a + 1 })); setLives(l => l - 1); setStreak(0); sfx.bad(); setMsg(i < 0 ? '⏰ The pads sank! It was “' + q.answer + '”.' : '💦 Splash! It was “' + q.answer + '”.'); setTimeout(() => { if (lives - 1 > 0) nextQ(); }, 1500); };
   const tap = (o: string, i: number) => {
     if (!q || pick !== null || over) return;
@@ -607,7 +618,7 @@ function LilyLeap({ hooks }: { hooks: Hooks }) {
     <div className="fz-game">
       <div className="fz-hud"><span>Hop {Math.min(hop + 1, HOPS)}/{HOPS}</span><span>⭐ {score}</span><span>{'❤️'.repeat(Math.max(0, lives))}{'🖤'.repeat(Math.max(0, 3 - lives))}</span>{streak > 1 && <span>🔥 {streak}</span>}</div>
       <div className="fz-lprog" aria-hidden="true"><span style={{ width: (hop / HOPS * 100) + '%' }} /><b style={{ left: (hop / HOPS * 100) + '%' }}>🐸</b><i>🏝️</i></div>
-      {q && !over && <div className="fz-tq">{q.pic && <span className="u-pic fz-tpic">{q.pic}</span>}<b>{q.prompt}</b>{q.speak && <button className="u-btn" onClick={() => say(q.speak!)} aria-label="Hear it again">🔊</button>}</div>}
+      {q && !over && <div className="fz-tq">{q.pic && <span className="u-pic fz-tpic">{q.pic}</span>}<b>{q.prompt}</b>{q.ja && <span className="u-small fz-qja" lang="ja"> {q.ja}</span>}{q.speak && <button className="u-btn" onClick={() => say(q.speak!)} aria-label="Hear it again">🔊</button>}</div>}
       <div className="fz-river">
         <div className={'fz-frog' + (jump ? ' jump' : '')} aria-hidden="true">🐸</div>
         <div className="fz-pads">
@@ -978,10 +989,12 @@ export function FunZone() {
   const L = useLocks(); const [open, setOpen] = useState(false); const [game, setGame] = useState<string | null>(null);
   const [name, setName] = useState(() => store.get<string>('fun.name', '')); const [gid, setGid] = useState(() => store.get<string>('fun.grade', 'g5'));
   const [result, setResult] = useState<{ score: number; c: number; a: number; saved?: boolean } | null>(null); const [, bump] = useState(0); const [runKey, setRunKey] = useState(0);
+  const [qv, setQv] = useState(customVersion());
+  useEffect(() => { const off = onCustomChange(() => setQv(customVersion())); void refreshCustom(); return off; }, []);
   const grades = GRADES.filter(([g]) => L.teacher || (L.isOpen(g) && sectionOpenForClass(L, g, 'Fun')));
   useEffect(() => { if (grades.length && !grades.some(x => x[0] === gid)) setGid(grades[0][0]); }, [grades.length]); // eslint-disable-line react-hooks/exhaustive-deps
-  const bank = useMemo(() => makeBank(gradeItems(gid), gradeSents(gid), /^g[789]$/.test(gid)), [gid]);
-  const hooks: Hooks = { ask: () => bank.next(), record: (w, ok) => { try { void logAnswer(w, ok, { grade: gid, unit: 'fun', game: game || '' }); } catch { /* ignore */ } }, done: (score, c, a) => { const tot = Math.max(1, a); const stars = c / tot >= 0.9 ? 3 : c / tot >= 0.7 ? 2 : c ? 1 : 0; try { void logAttempt({ score: c, total: tot, stars, grade: gid, unit: 'fun', game: game || '' }); } catch { /* ignore */ } const nm = (store.get<string>('fun.name', '') || '').trim(); if (nm) saveBest(game, gid, nm, score); setResult({ score, c, a, saved: !!nm }); } };
+  const bank = useMemo(() => makeBank(gradeItems(gid), gradeSents(gid), /^g[789]$/.test(gid), esQuizFor(gid)), [gid, qv]);
+  const hooks: Hooks = { ask: (short?: boolean) => bank.next(!!short), record: (w, ok) => { try { void logAnswer(w, ok, { grade: gid, unit: 'fun', game: game || '' }); } catch { /* ignore */ } }, done: (score, c, a) => { const tot = Math.max(1, a); const stars = c / tot >= 0.9 ? 3 : c / tot >= 0.7 ? 2 : c ? 1 : 0; try { void logAttempt({ score: c, total: tot, stars, grade: gid, unit: 'fun', game: game || '' }); } catch { /* ignore */ } const nm = (store.get<string>('fun.name', '') || '').trim(); if (nm) saveBest(game, gid, nm, score); setResult({ score, c, a, saved: !!nm }); } };
   if (L.ready && !grades.length) return <div className="fz-card"><div><b>🎮 Fun Zone</b><p className="u-small">Opens when your teacher opens a grade. <span lang="ja">先生が学年を開けると遊べるよ。</span></p></div></div>;
   if (!open) return (
     <div className="fz-card"><div><b>🎮 Fun Zone</b> <span className="u-small">no code needed</span><p className="u-small">{Object.keys(FUN_GAMES).length} arcade games. Answer English questions to play! <span lang="ja">英語に答えてゲームで遊ぼう！</span></p></div><button className="u-btn u-main" onClick={() => setOpen(true)}>Play ▶</button></div>
@@ -1005,9 +1018,11 @@ export function FunZone() {
 
 /* inside a unit (🎮 Fun tab): questions from the unit's words */
 function unitHooks(ctx: GameCtx, id: string): Hooks {
-  const bank = makeBank(ctx.pool.length >= 4 ? ctx.pool : ctx.all, ctx.sents.filter(s => !s.includes('___')), ctx.grade >= 7);
+  void refreshCustom();
+  const uid = typeof location !== 'undefined' ? (location.hash.replace(/^#\/?/, '').split('/')[1] || '') : '';
+  const bank = makeBank(ctx.pool.length >= 4 ? ctx.pool : ctx.all, ctx.sents.filter(s => !s.includes('___')), ctx.grade >= 7, esQuizFor(ctx.gid, uid));
   let c = 0, a = 0;
-  return { ask: () => bank.next(), record: (w, ok) => { a++; if (ok) c++; ctx.record(w, ok); }, done: (score, cc, aa) => ctx.finish(cc || c, Math.max(1, aa || a), { title: `${FUN_GAMES[id].name}: ${score} points` }) };
+  return { ask: (short?: boolean) => bank.next(!!short), record: (w, ok) => { a++; if (ok) c++; ctx.record(w, ok); }, done: (score, cc, aa) => ctx.finish(cc || c, Math.max(1, aa || a), { title: `${FUN_GAMES[id].name}: ${score} points` }) };
 }
 export const FUN_UNIT_GAMES: Record<string, (p: { ctx: GameCtx }) => any> = {
   catapult: ({ ctx }) => { const h = useMemo(() => unitHooks(ctx, 'catapult'), [ctx]); return <Catapult hooks={h} />; },
