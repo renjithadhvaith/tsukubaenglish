@@ -5,7 +5,7 @@ let clientP: Promise<any> | null = null;
 export function getClient(): Promise<any> {
   if (!clientP) clientP = (async () => {
     const k = Object.keys(found)[0]; if (!k) return null;
-    try { const m: any = await found[k]!(); return m.supabase || m.default || null; } catch { return null; }
+    try { const m: any = await found[k]!(); return m.supabase || null; } catch { return null; }
   })();
   return clientP;
 }
