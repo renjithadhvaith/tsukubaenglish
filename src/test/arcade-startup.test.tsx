@@ -5,9 +5,9 @@ import App from '@/App';
 import { LocksProvider, useLocks } from '@/arcade/lib/locks';
 import { DATA } from '@/arcade/lib/core';
 
-vi.mock('@/integrations/supabase/client', () => ({
-  supabase: new Proxy({}, { get() { throw new Error('Cloud configuration unavailable'); } }),
-}));
+vi.mock('@/integrations/supabase/client', () => {
+  throw new Error('Cloud configuration unavailable');
+});
 
 afterEach(() => { cleanup(); localStorage.clear(); sessionStorage.clear(); });
 
