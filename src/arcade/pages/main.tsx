@@ -16,7 +16,6 @@ import { PicToggle } from '../games/drawmode';
 import { FocusPanel, FocusDock } from '../games/focus';
 import { FunZone } from '../games/funzone';
 import { LangToggle } from '../games/topbar';
-import { SkinButton } from '../games/townskin';
 import { LessonLink } from '../games/lessonlink';
 
 /** Yellow bar shown to the teacher while previewing the student view. */
@@ -56,7 +55,7 @@ export function Home() {
       {L.teacher && !pv && <PicToggle />}
       {L.teacher && !pv && <FocusPanel />}
       {L.teacher && !pv && <LessonLink />}
-      <div className="ua-langbar"><SkinButton /><LangToggle /></div>
+      <div className="ua-langbar"><LangToggle /></div>
       <BookletCard />
       <FunZone />
       <h1 className="u-h1">Pick your grade</h1>
@@ -112,7 +111,7 @@ export function GradePage({ gid }: { gid: string }) {
   return (
     <Gate ids={[gid]}>
       <PreviewBar />
-      <div className="ua-langbar"><SkinButton /><LangToggle /></div>
+      <div className="ua-langbar"><LangToggle /></div>
       <FocusDock />
       <div className="u-pagehead"><h1>Grade {G.grade}</h1><span className="u-pill" style={{ ['--c' as any]: gc(gid) }}>{G.book}</span></div>
       <p className="u-goal">Choose a unit.</p>
@@ -156,7 +155,7 @@ export function UnitPage({ gid, uid }: { gid: string; uid: string }) {
   return (
     <Gate ids={[gid, lockIdFor(gid, uid)]}>
       <PreviewBar />
-      <div className="ua-langbar"><SkinButton /><LangToggle /></div>
+      <div className="ua-langbar"><LangToggle /></div>
       <FocusDock />
       <div className="u-pagehead"><h1>{R.u.title}</h1><span className="u-pill" style={{ ['--c' as any]: gc(gid) }}>{R.G.book}{R.mix ? '' : ', ' + unitLabel(R.u)}</span></div>
       <p className="u-goal">{R.u.goal}</p>
