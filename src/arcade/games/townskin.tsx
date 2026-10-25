@@ -284,31 +284,30 @@ function css() {
   const st = document.createElement('style'); st.id = 'ua-town-css';
   const TB = 'button[aria-label="Switch light or dark"]';
   st.textContent = 'html.ua-town-dark:root{--u-paper:#0C1330;--u-card:#18224B;--u-ink:#EEF2FF;--u-muted:#9BA8D6;--u-line:#02050F;--u-shade:#02050F;--u-soft:#222E63;--u-good:#3DDC8E;--u-bad:#FF6B7B;color-scheme:dark}'
-    + 'html.ua-town{background:var(--ua-sky)!important;background-attachment:fixed!important}html.ua-town body,html.ua-town .ua{background:transparent!important}'
+    + 'html.ua-town{background:transparent!important}html.ua-town body,html.ua-town .ua{background:transparent!important}'
     + `html.ua-town ${TB}{font-size:0!important}html.ua-town ${TB}::after{content:var(--ua-ico);font-size:1.5rem;line-height:1;font-family:var(--u-emoji)}`
-    + '#ua-town-bg{position:fixed;inset:0;z-index:-1;pointer-events:none;overflow:hidden}#ua-town-bg svg{position:absolute;left:0;width:100%}'
+    + '#ua-town-bg{position:fixed;inset:0;z-index:-1;pointer-events:none;overflow:hidden;background:var(--ua-sky);transform:translateZ(0);contain:strict}#ua-town-bg svg{position:absolute;left:0;width:100%}'
     + '#ua-town-bg .ua-tsky{top:0;height:70%}#ua-town-bg .ua-thouses{bottom:0;height:34vh;min-height:150px}'
     + '#ua-street{position:fixed;left:0;right:0;bottom:0;height:112px;z-index:40;pointer-events:none;overflow:visible;contain:layout}'
     + '#ua-street .ua-road{position:absolute;left:0;right:0;bottom:0;height:22px;border-top:3px solid #1d1b2e;background:var(--ua-road)}'
     + '#ua-street .ua-road::after{content:"";position:absolute;left:0;right:0;top:9px;height:3px;background:repeating-linear-gradient(90deg,#fff 0 26px,transparent 26px 52px);opacity:.8}'
     + 'html.ua-town-jhs #ua-street .ua-road{border-top-color:#7DF9FF;box-shadow:0 -2px 12px rgba(125,249,255,.5)}html.ua-town-jhs .ua-bub{background:#0B0221;color:#fff;border-color:#7DF9FF;box-shadow:0 0 12px #7DF9FF}html.ua-town-jhs .ua-bub .ua-ono{color:#FFE45E}html.ua-town-jhs #ua-plane .ua-banner{background:#0B0221;color:#7DF9FF;border-color:#7DF9FF;box-shadow:0 0 10px #7DF9FF}'
-    + 'html.ua-town-jhs .ua-sc .ua-bod svg,html.ua-town-jhs .ua-walk .ua-bod svg{filter:drop-shadow(0 0 6px rgba(125,249,255,.55))}'
     + 'html.ua-town-street body{padding-bottom:116px!important}html.ua-town:not(.ua-town-street) #ua-street,html.ua-town:not(.ua-town-street) .ua-side,html.ua-town:not(.ua-town-street) #ua-plane{display:none}'
-    + '.ua-walk{position:absolute;left:0;bottom:14px;width:70px;height:70px;pointer-events:auto;cursor:pointer;animation:ua-go var(--d) linear var(--dl) infinite;will-change:transform;-webkit-tap-highlight-color:transparent;touch-action:manipulation;user-select:none}'
-    + '.ua-walk.ua-back{animation-name:ua-goback}.ua-walk.ua-fly{bottom:56px;width:52px;height:52px}'
-    + '.ua-walk .ua-bod,.ua-sc .ua-bod{width:100%;height:100%;animation:ua-hop .55s ease-in-out infinite alternate}.ua-walk.ua-roll .ua-bod{animation:ua-rum .25s ease-in-out infinite alternate}.ua-walk.ua-fly .ua-bod{animation:ua-flap 1.4s ease-in-out infinite alternate}'
+    + '.ua-walk{position:absolute;left:0;bottom:14px;width:70px;height:70px;pointer-events:auto;cursor:pointer;will-change:transform;-webkit-tap-highlight-color:transparent;touch-action:manipulation;user-select:none}'
+    + '.ua-walk.ua-fly{bottom:56px;width:52px;height:52px}.ua-walk{transform:translateX(var(--x))}'
+    + '.ua-walk .ua-bod,.ua-sc .ua-bod{width:100%;height:100%}'
     + '.ua-bod svg{width:100%;height:100%;display:block}.ua-walk.ua-back .ua-bod svg{transform:scaleX(-1)}.ua-emo{font-size:52px;line-height:70px;text-align:center;font-family:var(--u-emoji)}'
     + '.ua-walk.ua-top,.ua-sc.ua-top{z-index:30}.ua-side:has(.ua-top){z-index:41}.ua-bub{z-index:31}'
     + '.ua-pop .ua-bod{animation:ua-pop .5s ease-out!important}.ua-out .ua-bod{animation:ua-out .28s ease-in forwards!important}.ua-in .ua-bod{animation:ua-in .45s cubic-bezier(.3,1.6,.5,1)!important}'
     + '.ua-bub{position:absolute;bottom:100%;left:50%;transform:translateX(-50%);display:flex;flex-direction:column;align-items:center;background:#fff;color:#1d1b2e;border:3px solid #1d1b2e;border-radius:14px;padding:.15rem .6rem;font:800 1.1rem var(--u-display);white-space:nowrap;box-shadow:0 3px 0 #1d1b2e;animation:ua-bub 1.8s ease-out forwards;pointer-events:none;z-index:5;line-height:1.15}'
     + '.ua-bub .ua-ono{color:#E8590C;font-size:.85em}.ua-walk.ua-fly .ua-bub{bottom:auto;top:100%}'
     + '.ua-side{position:fixed;z-index:39;pointer-events:none}.ua-sc{position:absolute;pointer-events:auto;cursor:pointer;-webkit-tap-highlight-color:transparent;touch-action:manipulation;user-select:none}'
-    + '.ua-sc.ua-patrol{animation:ua-patrol var(--d) ease-in-out var(--dl) infinite alternate}.ua-sc .ua-bod{animation-duration:var(--hb)}'
+    + '.ua-sc.ua-patrol{will-change:transform}'
     + '.ua-side.ua-right .ua-bub{left:auto;right:0;transform:none;animation-name:ua-bub2}.ua-side.ua-left .ua-bub{left:0;transform:none;animation-name:ua-bub2}'
-    + '#ua-plane{position:fixed;top:4px;left:0;z-index:45;display:flex;align-items:center;gap:0;pointer-events:none;animation:ua-plane 26s linear infinite;will-change:transform}'
+    + '#ua-plane{position:fixed;top:4px;left:0;z-index:45;display:flex;align-items:center;gap:0;pointer-events:none;will-change:transform;transform:translateX(100vw)}'
     + '#ua-plane>*{pointer-events:auto;cursor:pointer}#ua-plane svg{width:62px;height:40px;flex:none}'
     + '#ua-plane .ua-rope{width:22px;height:2px;background:#1d1b2e;pointer-events:none}'
-    + '#ua-plane .ua-banner{background:#FFF9DB;color:#1d1b2e;border:3px solid #1d1b2e;border-radius:6px 14px 14px 6px;padding:.1rem .7rem;font:800 1.05rem var(--u-display);white-space:nowrap;box-shadow:0 3px 0 rgba(0,0,0,.25);animation:ua-wave 1.2s ease-in-out infinite alternate}'
+    + '#ua-plane .ua-banner{background:#FFF9DB;color:#1d1b2e;border:3px solid #1d1b2e;border-radius:6px 14px 14px 6px;padding:.1rem .7rem;font:800 1.05rem var(--u-display);white-space:nowrap;box-shadow:0 3px 0 rgba(0,0,0,.25)}'
     + '#ua-plane.ua-pop .ua-banner{animation:ua-pop .5s ease-out}'
     + '.ua-clockbox{position:absolute;z-index:38;display:flex;align-items:center;gap:.7rem;pointer-events:none}.ua-clockbox>*{pointer-events:auto;cursor:pointer}'
     + '.ua-clock svg{width:64px;height:78px;display:block}.ua-board{background:#111;border:3px solid #1d1b2e;border-radius:10px;padding:.25rem .65rem;box-shadow:0 4px 0 #1d1b2e;text-align:center;font-family:"Courier New",ui-monospace,monospace;font-weight:900;color:#FFB300;text-shadow:0 0 6px #FF8F00;line-height:1.15;letter-spacing:.08em}'
@@ -349,6 +348,8 @@ function makeWalker(w: Walker, i: number, n: number) {
 }
 
 /* ---------- side gaps ---------- */
+/** older / smaller devices get fewer moving characters */
+const lowEnd = () => { try { const n: any = navigator; return (n.hardwareConcurrency && n.hardwareConcurrency <= 4) || (n.deviceMemory && n.deviceMemory <= 4) || window.innerWidth < 700; } catch { return false; } };
 let lastSig = '';
 function contentBox(): [number, number] | null {
   const m = document.querySelector('main.u-main') as HTMLElement | null; if (!m) return null;
@@ -371,15 +372,16 @@ function sides() {
     zone.className = 'ua-side ' + cls; zone.style.top = top + 'px'; zone.style.height = span + 'px';
     zone.style.width = gap + 'px'; zone.style[right ? 'right' : 'left'] = '0px';
     const cols = Math.max(1, Math.floor(gap / (size + 14))); const rows = Math.max(1, Math.floor(span / (size + 22)));
-    let k = 0;
+    let k = 0; const cap = lowEnd() ? 4 : 8; // per side: enough to fill the gap without slowing the page
     for (let c = 0; c < cols; c++) for (let r = 0; r < rows; r++) {
+      if (k >= cap) break;
       const [emo, word] = rnd(pool());
       const el = document.createElement('div'); el.className = 'ua-sc';
       const x = (gap - cols * size) / (cols + 1) * (c + 1) + c * size;
       const y = r * (span / rows) + ((c % 2) * (span / rows) / 2) % (span - size);
       el.style.cssText = `left:${Math.round(x)}px;top:${Math.round(Math.min(y, span - size))}px;width:${size}px;height:${size}px;--hb:${(0.5 + Math.random() * 0.5).toFixed(2)}s`;
-      if (k % 3 === 1 && rows > 1) { el.classList.add('ua-patrol'); const py = (r === rows - 1 ? -1 : 1) * Math.round(span / rows * 0.8);
-        el.style.setProperty('--py', py + 'px'); el.style.setProperty('--d', (3 + Math.random() * 3).toFixed(1) + 's'); el.style.setProperty('--dl', (-Math.random() * 4).toFixed(1) + 's'); }
+      if (k % 3 === 1 && rows > 1 && !lowEnd()) { el.classList.add('ua-patrol'); const py = (r === rows - 1 ? -1 : 1) * Math.round(span / rows * 0.8);
+        patrol(el, py, 3000 + Math.random() * 3000); }
       el.setAttribute('role', 'button'); el.setAttribute('aria-label', word); el.dataset['word'] = word;
       const bod = document.createElement('div'); fill(bod, emo); el.appendChild(bod);
       el.addEventListener('click', ev => { ev.stopPropagation(); tapChar(el, true); });
@@ -444,8 +446,7 @@ function makePlane() {
   const tap = (e: Event) => { e.stopPropagation(); say(ban.textContent || '', 0.85); try { sfx.whoosh(); } catch { /* */ } popEl(pl);
     setTimeout(() => { ban.textContent = sentence(); }, 1800 + (ban.textContent || '').length * 60); };
   pl.querySelector('.ua-pbody')!.addEventListener('click', tap); ban.addEventListener('click', tap);
-  pl.addEventListener('animationiteration', e => { if (e.target === pl) ban.textContent = sentence(); });
-  document.body.appendChild(pl);
+  document.body.appendChild(pl); flyPlane();
 }
 
 
@@ -541,6 +542,36 @@ function music() {
   if (ctx.state === 'suspended') ctx.resume().catch(() => {});
 }
 
+
+/* ---------- motion: Web Animations with exact pixel values (the browser hands these to the graphics chip,
+   so they cost almost nothing; CSS keyframes with 100vw / variables were redrawn every frame on the main thread) ---------- */
+const still = () => { try { return !!(window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches); } catch { return false; } };
+const loop = (el: Element, k: Keyframe[], o: KeyframeAnimationOptions, at = 0) => { try { const a = el.animate(k, { iterations: Infinity, ...o }); if (at) a.currentTime = at; return a; } catch { return null; } };
+let animW = 0;
+function animWalkers() {
+  const st = document.getElementById('ua-street'); if (!st) return; const W = window.innerWidth; animW = W;
+  st.querySelectorAll('.ua-walk').forEach((el: any, i) => {
+    el.getAnimations?.().forEach((a: Animation) => a.cancel()); if (still()) return;
+    const d = (parseFloat(el.style.getPropertyValue('--d')) || 20) * 1000; const back = el.classList.contains('ua-back');
+    const A = 'translateX(-90px)', B = `translateX(${W + 20}px)`;
+    loop(el, back ? [{ transform: B }, { transform: A }] : [{ transform: A }, { transform: B }], { duration: d }, (i * 7919) % d);
+    if (el.classList.contains('ua-fly')) loop(el, [{ translate: '0 0' }, { translate: '0 -20px' }], { duration: 1400, direction: 'alternate', easing: 'ease-in-out' });
+    else if (el.classList.contains('ua-roll')) loop(el, [{ translate: '0 0' }, { translate: '0 -2px' }], { duration: 250, direction: 'alternate' });
+    else loop(el, [{ rotate: '-4deg' }, { rotate: '4deg' }], { duration: 550, direction: 'alternate', easing: 'ease-in-out' });
+  });
+}
+function patrol(el: HTMLElement, py: number, d: number) { if (!still()) loop(el, [{ transform: 'translateY(0)' }, { transform: `translateY(${py}px)` }], { duration: d, direction: 'alternate', easing: 'ease-in-out' }, Math.random() * d); }
+let planeAnim: Animation | null = null;
+function flyPlane() {
+  const pl = document.getElementById('ua-plane'); if (!pl) return;
+  try { planeAnim?.cancel(); } catch { /* ignore */ }
+  const W = window.innerWidth; const w = pl.offsetWidth || 400;
+  try {
+    planeAnim = pl.animate([{ transform: `translateX(${W}px)` }, { transform: `translateX(${-w - 10}px)` }], { duration: still() ? 60000 : 26000, easing: 'linear' });
+    planeAnim.onfinish = () => { const ban = pl.querySelector('.ua-banner'); if (ban) ban.textContent = sentence(); if (document.getElementById('ua-plane') === pl) flyPlane(); };
+  } catch { /* old browser: plane stays still */ }
+}
+
 function clear() { ['ua-town-bg', 'ua-street', 'ua-plane', 'ua-clockbox'].forEach(id => document.getElementById(id)?.remove()); document.querySelectorAll('.ua-side').forEach(e => e.remove()); lastSig = ''; }
 function render() {
   if (typeof document === 'undefined' || !document.body) return;
@@ -555,12 +586,13 @@ function render() {
     + `<svg class="ua-thouses" viewBox="0 0 1000 230" preserveAspectRatio="xMidYMax slice">${skin.skyline || `<rect x="-10" y="195" width="1020" height="40" fill="${skin.ground}" stroke="${INK}" stroke-width="3"/>${town(TC[0], TC[1], TC[2], TC[3])}`}</svg>`;
   const st = document.createElement('div'); st.id = 'ua-street';
   st.innerHTML = '<div class="ua-road"></div>';
-  skin.walkers.forEach((w, i) => st.appendChild(makeWalker(w, i, skin.walkers.length)));
+  const ws = lowEnd() ? skin.walkers.filter((_, i) => i % 3 !== 2) : skin.walkers;
+  ws.forEach((w, i) => st.appendChild(makeWalker(w, i, ws.length)));
   document.body.appendChild(bg); document.body.appendChild(st);
-  makePlane(); makeClock(); route(); music();
+  animWalkers(); makePlane(); makeClock(); route(); music();
 }
 function route() { const r = document.documentElement; r.classList.toggle('ua-town-street', r.classList.contains('ua-town') && !isGameRoute()); lastSig = ''; layout(); music(); }
-function layout() { if (getSkin().id === 'plain') return; try { sides(); placeClock(); } catch { /* ignore */ } }
+function layout() { if (getSkin().id === 'plain') return; try { sides(); placeClock(); if (window.innerWidth !== animW) { animWalkers(); flyPlane(); } } catch { /* ignore */ } }
 function ensure() { music(); if (getSkin().id !== 'plain' && (!document.getElementById('ua-street') || !document.getElementById('ua-town-bg') || !document.getElementById('ua-clockbox'))) render(); else layout(); }
 function toast(t: string) { document.querySelectorAll('.ua-toast').forEach(e => e.remove()); const d = document.createElement('div'); d.className = 'ua-toast'; d.textContent = t; document.body.appendChild(d); setTimeout(() => d.remove(), 1800); }
 
@@ -585,7 +617,7 @@ let started = false;
 /** called from games/sentences.tsx (package.json has sideEffects:false, so a bare import would be dropped) */
 export function startTown() {
   if (started || typeof window === 'undefined' || typeof document === 'undefined') return; started = true;
-  const go = () => setTimeout(() => { render(); setInterval(ensure, 1500); setInterval(tick, 1000); }, 400);
+  const go = () => setTimeout(() => { render(); setInterval(ensure, 4000); setInterval(tick, 1000); }, 400);
   if (document.readyState === 'complete') go(); else window.addEventListener('load', go);
   window.addEventListener('click', themeClick, true);
   window.addEventListener('hashchange', () => setTimeout(route, 60));
