@@ -8,6 +8,7 @@ import { confetti, Keypad } from '../components/ui';
 import { canRecognize } from '../lib/speech';
 import { MasterSwitch } from './master';
 import { SectionControl } from './sections';
+import { QuizEditor } from './quizedit';
 import { HowToOpen } from './teacherhelp';
 import { BookletMaker } from './booklet';
 
@@ -129,6 +130,7 @@ export function Teacher() {
       <MasterSwitch />
       <SectionControl />
       <BookletMaker />
+      <QuizEditor />
       <h2 className="u-gap">🔐 Detailed locks and codes (one by one)</h2>
       <details className="st-card ua-detinfo" open>
         <summary><b>ℹ️ What is this part for? When should I use it?</b></summary>
