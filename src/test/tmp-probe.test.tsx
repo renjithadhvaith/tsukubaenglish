@@ -1,4 +1,5 @@
 import { render, screen, waitFor } from '@testing-library/react';
+import userEvent from '@testing-library/user-event';
 import { describe, expect, it, vi } from 'vitest';
 import Arcade from '@/arcade/Arcade';
 
@@ -7,16 +8,15 @@ vi.mock('@/integrations/supabase/client', () => ({
 }));
 
 describe('probe', () => {
-  it('waits then prints cartridge state', async () => {
+  it('drives the code dialog', async () => {
+    const user = userEvent.setup();
     render(<Arcade />);
-    let n = -1;
-    try {
-      await waitFor(() => { n = document.querySelectorAll('button.u-cart').length; if (!n) throw new Error('none yet'); }, { timeout: 3000 });
-    } catch { /* fall through */ }
-    console.log('CARTS_AFTER_WAIT=' + n);
-    const msg = document.querySelector('.u-msg')?.textContent || '(no u-msg)';
-    console.log('MSG=' + msg);
-    console.log('LOCAL=' + String(localStorage.getItem('unitarcade.local.locks')).slice(0, 160));
+    await waitFor(() => expect(localStorage.getItem('unitarcade.local.locks')).not.toBeNull());
+    await user.click(screen.getByRole('button', { name: /I have a code/ }));
+    const inputs = Array.from(document.querySelectorAll('input')).map(i => `${i.type}|${i.placeholder || ''}|${i.getAttribute('aria-label') || ''}`);
+    console.log('INPUTS=' + JSON.stringify(inputs));
+    const btns = screen.getAllByRole('button').map(b => (b.getAttribute('aria-label') || b.textContent || '').replace(/\s+/g, ' ').trim());
+    console.log('BTNS=' + JSON.stringify(btns));
     expect(true).toBe(true);
   });
 });
