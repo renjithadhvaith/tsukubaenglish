@@ -176,6 +176,45 @@ export type Database = {
         }
         Relationships: []
       }
+      quiz_questions: {
+        Row: {
+          answer: string
+          created_at: string
+          grade: string
+          id: string
+          ja: string
+          kind: string
+          pic: string
+          question: string
+          unit: string
+          wrong: string[]
+        }
+        Insert: {
+          answer?: string
+          created_at?: string
+          grade: string
+          id?: string
+          ja?: string
+          kind?: string
+          pic?: string
+          question: string
+          unit?: string
+          wrong?: string[]
+        }
+        Update: {
+          answer?: string
+          created_at?: string
+          grade?: string
+          id?: string
+          ja?: string
+          kind?: string
+          pic?: string
+          question?: string
+          unit?: string
+          wrong?: string[]
+        }
+        Relationships: []
+      }
       students: {
         Row: {
           class_name: string
