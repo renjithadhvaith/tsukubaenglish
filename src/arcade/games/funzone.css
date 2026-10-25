@@ -116,3 +116,23 @@ html.ua-tv .fz-pad{ min-height:5.5rem; font-size:1.5rem; }
 .fz-swpad{ display:grid; grid-template-columns:repeat(3, 4rem); gap:.35rem; justify-content:center; margin:.4rem auto; }
 .fz-swpad .u-btn{ min-width:0; padding:.45rem 0; font-size:1.5rem; color:var(--u-ink); }
 .fz-swlegend span{ font-size:1.2em; }
+
+/* Even text spacing inside every game (unit games sit in .u-stage, Home Fun Zone in .fz-zone).
+   :where() keeps these weak, so a game's own spacing still wins; they only replace the page reset (p{margin:0}). */
+:where(.u-stage, .fz-zone) p{ margin-block:.6rem; line-height:1.5; }
+:where(.u-stage, .fz-zone) .u-small{ line-height:1.55; }
+:where(.u-stage, .fz-zone) .u-row{ row-gap:.6rem; }
+:where(.u-stage, .fz-zone) [lang="ja"]{ line-height:1.6; }
+
+/* Swap Squad help + legend */
+.fz-swhelp{ max-width:40rem; margin:.9rem auto .3rem; text-align:center; display:grid; gap:.45rem; }
+.fz-swhelp p{ margin:0!important; line-height:1.7; }
+.fz-swlegend{ display:flex; flex-wrap:wrap; justify-content:center; gap:.45rem .7rem; margin:.7rem auto; padding:0; list-style:none; }
+.fz-swlegend li{ display:inline-flex; align-items:center; gap:.35rem; padding:.2rem .65rem; border:2px solid var(--u-line); border-radius:999px; background:var(--u-card); color:var(--u-ink); font-weight:700; font-size:.85rem; }
+.fz-swlegend i{ width:.9rem; height:.9rem; border-radius:50%; border:2px solid #1d1b2e; display:inline-block; }
+.fz-swlegend i.sq{ border-radius:3px; }
+.fz-swcredit{ margin-top:.8rem!important; text-align:center; }
+/* start screens (shared by many games): options and Start each on their own line, evenly spaced */
+.u-start > label.u-sel{ display:flex; width:fit-content; margin:.55rem auto; }
+.u-start > .u-btn{ display:flex; width:fit-content; margin:1rem auto 0; }
+:where(.u-start) > :where(p){ margin-block:.7rem; line-height:1.5; }

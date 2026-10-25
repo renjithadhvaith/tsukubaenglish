@@ -687,14 +687,6 @@ export function swStep(s: SwState, d: string): { s: SwState; dead: boolean; won:
 const SW_LOOK: Record<SwKind, { c: string; ic: string; n: string }> = {
   S: { c: '#FF8FB1', ic: '', n: 'stays' }, R: { c: '#4DABF7', ic: '→', n: 'runs right' }, K: { c: '#FFA94D', ic: '↔', n: 'bounces' }, Q: { c: '#FFA94D', ic: '↔', n: 'bounces' }, F: { c: '#51CF66', ic: '⧉', n: 'copies you' },
 };
-/* small badge pictures (scale with the board; text symbols overlapped the eyes on some screens) */
-const SWB = (d: string) => `<svg viewBox="0 0 20 20" aria-hidden="true"><path d="${d}" fill="none" stroke="#1d1b2e" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg>`;
-const SW_BADGE: Record<string, string> = {
-  R: SWB('M4 10 H15 M11 6 L15 10 L11 14'),
-  K: SWB('M3 10 H17 M6.5 6.5 L3 10 L6.5 13.5 M13.5 6.5 L17 10 L13.5 13.5'),
-  Q: SWB('M3 10 H17 M6.5 6.5 L3 10 L6.5 13.5 M13.5 6.5 L17 10 L13.5 13.5'),
-  F: SWB('M4 7 H11 V14 H4 Z M8 4 H16 V11'),
-};
 function SwapSquad({ hooks }: { hooks: Hooks }) {
   const [lvl, setLvl] = useState(() => Math.min(store.get<number>('swap.level', 0), SW_LEVELS.length - 1));
   const [st, setSt] = useState<SwState>(() => swLoad(SW_LEVELS[lvl]));
@@ -739,7 +731,7 @@ function SwapSquad({ hooks }: { hooks: Hooks }) {
         {st.pos.map(([x, y], i) => { const k = st.kinds[i]; const lk = SW_LOOK[k]; return (
           <button key={'p' + i} className={'fz-swp' + (i === st.act ? ' me' : '')} style={{ left: (x / W * 100) + '%', top: (y / st.grid.length * 100) + '%', width: (100 / W) + '%', height: (100 / st.grid.length) + '%', '--c': lk.c } as any}
             onClick={() => { if (!busy && i !== st.act) { setSt({ ...st, act: i }); sfx.flip(); } }} aria-label={(i === st.act ? 'You: ' : 'Friend: ') + lk.n}>
-            <span className="fz-swbody"><i className="e1" /><i className="e2" /><u className="fz-swsmile" />{SW_BADGE[k] && <span className="fz-swbadge" dangerouslySetInnerHTML={{ __html: SW_BADGE[k] }} />}</span>{i === st.act && <span className="fz-swme">👑</span>}
+            <span className="fz-swbody"><i className="e1" /><i className="e2" /><u className="fz-swsmile" /></span>{i === st.act && <span className="fz-swme">👑</span>}
           </button>); })}
       </div>
       {msg && <p className="fz-msg">{msg}</p>}
@@ -754,9 +746,20 @@ function SwapSquad({ hooks }: { hooks: Hooks }) {
         {(deaths >= 3 || oops >= 3) && !finished && <button className="u-btn" onClick={() => { setOops(0); if (lvl + 1 < SW_LEVELS.length) { setLvl(lvl + 1); setQ(hooks.ask()); } }}>⏭ Skip level</button>}
         <button className="u-btn" onClick={() => hooks.done(score, stats.c, stats.a)}>🏁 Finish</button>
       </div>
-      <p className="u-small u-center">Arrows / WASD or swipe to move · Space = 🔄 Swap · ⏳ = wait one step · R = reset. You can also tap a friend to control it. <span lang="ja"><br />矢印かスワイプで動く・🔄で交代・⏳で1歩まつ。</span></p>
-      <p className="u-small u-center fz-swlegend"><span style={{ color: '#FF8FB1' }}>●</span> stays · <span style={{ color: '#4DABF7' }}>●</span> runs right · <span style={{ color: '#FFA94D' }}>●</span> bounces · <span style={{ color: '#51CF66' }}>●</span> copies you · 🟦 glass wall · 🟥 lava</p>
-      <p className="u-small u-center">Inspired by <i>Swap</i> by Noah Moroze &amp; Michael Yang (2013).</p>
+      <div className="fz-swhelp u-small">
+        <p>Move: arrows, WASD or swipe · 🔄 Swap: Space, or tap a friend · ⏳ Wait one step: X · Reset: R</p>
+        <p lang="ja">矢印かスワイプで動く・🔄で交代・⏳で1歩まつ</p>
+      </div>
+      <ul className="fz-swlegend" aria-label="What the colours mean">
+        <li><i style={{ background: '#FF8FB1' }} />stays</li>
+        <li><i style={{ background: '#4DABF7' }} />runs right</li>
+        <li><i style={{ background: '#FFA94D' }} />bounces</li>
+        <li><i style={{ background: '#51CF66' }} />copies you</li>
+        <li><i className="sq" style={{ background: '#D0EBFF', borderColor: '#74C0FC' }} />glass wall</li>
+        <li><i className="sq" style={{ background: '#FF6B6B' }} />lava</li>
+        <li><i className="sq" style={{ background: '#FFD43B' }} />button &amp; door</li>
+      </ul>
+      <p className="u-small fz-swcredit">Inspired by <i>Swap</i> by Noah Moroze &amp; Michael Yang (2013).</p>
       {q && <Gate q={q} title={`🔄 Answer to unlock level ${lvl + 1}!`} ja={`問題に答えるとレベル${lvl + 1}が開くよ！`} onDone={gateDone} />}
     </div>
   );
