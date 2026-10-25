@@ -39,3 +39,18 @@ html.ua-jhs .cl-sp b{ font-size:1.3rem; }
 .cl-t b{ font-size:clamp(.62rem,2.7vw,.95rem); overflow-wrap:anywhere; } .cl-t small{ font-family:var(--u-display); font-size:clamp(.9rem,4vw,1.35rem); font-weight:700; }
 .cl-t.v2{ background:#EEE4DA; } .cl-t.v4{ background:#EDE0C8; } .cl-t.v8{ background:#F2B179; } .cl-t.v16{ background:#F59563; } .cl-t.v32{ background:#F67C5F; color:#fff; } .cl-t.v64{ background:#F65E3B; color:#fff; }
 .cl-t.v128{ background:#EDCF72; } .cl-t.v256{ background:#EDCC61; } .cl-t.v512{ background:#EDC850; } .cl-t.v1024{ background:#EDC53F; } .cl-t.v2048,.cl-t.v4096{ background:#EDC22E; box-shadow:0 0 14px 3px #ffd43b; }
+
+.cl-town{ display:grid; grid-template-columns:repeat(5,minmax(0,1fr)); grid-template-rows:repeat(5,minmax(0,1fr)); gap:4px; width:min(94vw,56vh,30rem); aspect-ratio:1; padding:6px; background:#ADB5BD; border:4px solid var(--u-line); border-radius:16px; }
+.cl-tc{ position:relative; display:flex; flex-direction:column; align-items:center; justify-content:center; padding:.1rem!important; border:0!important; border-radius:8px; background:#DEE2E6!important; color:var(--u-ink)!important; min-width:0; overflow:hidden; }
+.cl-tc:disabled{ opacity:1!important; cursor:default; }
+.cl-tc.wall{ background:#FFE8CC!important; font-size:clamp(1.2rem,6vw,1.9rem); }
+.cl-tc.spot{ background:#fff!important; box-shadow:inset 0 0 0 3px #4DABF7; cursor:pointer; }
+.cl-tc.spot:not(:disabled):hover{ box-shadow:inset 0 0 0 4px #1971C2; }
+.cl-tc.spot .u-pic{ font-size:clamp(1.3rem,6vw,2rem); } .cl-tc small{ font-size:clamp(.55rem,2.2vw,.75rem); font-weight:800; line-height:1.05; text-align:center; max-width:100%; overflow:hidden; }
+.cl-tc.gate{ background:#B2F2BB!important; font-size:clamp(1.4rem,7vw,2.2rem); }
+.cl-tc.good{ box-shadow:inset 0 0 0 4px #2F9E44; background:#D3F9D8!important; }
+.cl-mon{ position:absolute; inset:0; display:grid; place-items:center; font-size:clamp(1.5rem,7vw,2.3rem); background:rgba(255,255,255,.55); transition:all .2s; }
+.cl-mon i{ position:absolute; top:2px; font-style:normal; font-size:.75rem; color:#E03131; transition:transform .2s; transform-origin:50% 230%; }
+.cl-keep{ position:absolute; inset:0; display:grid; place-items:center; font-size:clamp(1.4rem,6.5vw,2.1rem); background:rgba(255,227,227,.75); }
+.cl-cards{ display:flex; gap:.5rem; flex-wrap:wrap; justify-content:center; } .cl-cards .u-btn{ font-size:1.1rem; padding:.55rem 1rem; color:var(--u-ink); }
+.cl-dirs{ margin:.2rem auto; padding-left:1.6rem; list-style:decimal; font-weight:700; }

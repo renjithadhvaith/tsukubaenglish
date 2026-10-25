@@ -571,6 +571,52 @@ function Turtles({ hooks }: { hooks: Hooks }) {
   );
 }
 
+
+/* =====================================================================
+   🐸 Lily Leap — hop on the lily pad with the right answer. 12 hops to the far bank.
+   ===================================================================== */
+const HOPS = 12;
+function LilyLeap({ hooks }: { hooks: Hooks }) {
+  const [q, setQ] = useState<Q | null>(() => hooks.ask()); const [hop, setHop] = useState(0); const [lives, setLives] = useState(3);
+  const [score, setScore] = useState(0); const [streak, setStreak] = useState(0); const [pick, setPick] = useState<number | null>(null); const [jump, setJump] = useState(false);
+  const [msg, setMsg] = useState(''); const [stats, setStats] = useState({ c: 0, a: 0 }); const [t0, setT0] = useState(() => Date.now()); const [, tick] = useState(0);
+  const over = lives <= 0 || hop >= HOPS; const limit = Math.max(6, 14 - hop * 0.6) * 1000;
+  useEffect(() => { if (q?.speak) setTimeout(() => say(q.speak!), 250); setT0(Date.now()); }, [q]);
+  useEffect(() => { if (over || pick !== null || !q) return; const t = setInterval(() => { tick(n => n + 1); if (Date.now() - t0 > limit) { clearInterval(t); fail(-1); } }, 200); return () => clearInterval(t); }, [q, pick, over, t0]); // eslint-disable-line react-hooks/exhaustive-deps
+  const nextQ = () => { setPick(null); setJump(false); setQ(hooks.ask()); };
+  const fail = (i: number) => { if (!q) return; setPick(i); hooks.record(q.word, false); setStats(s => ({ c: s.c, a: s.a + 1 })); setLives(l => l - 1); setStreak(0); sfx.bad(); setMsg(i < 0 ? '⏰ The pads sank! It was “' + q.answer + '”.' : '💦 Splash! It was “' + q.answer + '”.'); setTimeout(() => { if (lives - 1 > 0) nextQ(); }, 1500); };
+  const tap = (o: string, i: number) => {
+    if (!q || pick !== null || over) return;
+    if (o !== q.answer) { fail(i); return; }
+    setPick(i); setJump(true); const left = Math.max(0, limit - (Date.now() - t0)); const pts = 40 + Math.round(left / 100) + streak * 10;
+    setScore(s => s + pts); setStreak(k => k + 1); hooks.record(q.word, true); setStats(s => ({ c: s.c + 1, a: s.a + 1 })); sfx.good(); setMsg('🐸 Hop! +' + pts);
+    setTimeout(() => { const h = hop + 1; setHop(h); if (h >= HOPS) { sfx.win(); setMsg('🏝️ You crossed the river! +200'); setScore(s => s + 200); } else nextQ(); }, 650);
+  };
+  const frac = q && pick === null && !over ? Math.max(0, 1 - (Date.now() - t0) / limit) : 0;
+  return (
+    <div className="fz-game">
+      <div className="fz-hud"><span>Hop {Math.min(hop + 1, HOPS)}/{HOPS}</span><span>⭐ {score}</span><span>{'❤️'.repeat(Math.max(0, lives))}{'🖤'.repeat(Math.max(0, 3 - lives))}</span>{streak > 1 && <span>🔥 {streak}</span>}</div>
+      <div className="fz-lprog" aria-hidden="true"><span style={{ width: (hop / HOPS * 100) + '%' }} /><b style={{ left: (hop / HOPS * 100) + '%' }}>🐸</b><i>🏝️</i></div>
+      {q && !over && <div className="fz-tq">{q.pic && <span className="u-pic fz-tpic">{q.pic}</span>}<b>{q.prompt}</b>{q.speak && <button className="u-btn" onClick={() => say(q.speak!)} aria-label="Hear it again">🔊</button>}</div>}
+      <div className="fz-river">
+        <div className={'fz-frog' + (jump ? ' jump' : '')} aria-hidden="true">🐸</div>
+        <div className="fz-pads">
+          {q && !over && q.options.map((o, i) => (
+            <button key={i} className={'fz-pad' + (pick === i ? (o === q.answer ? ' good' : ' sink') : pick !== null && o === q.answer ? ' show' : '')} disabled={pick !== null} onClick={() => tap(o, i)}>
+              <span>{o}</span>
+            </button>
+          ))}
+        </div>
+        <div className="fz-ltimer" aria-hidden="true"><span style={{ width: (frac * 100) + '%' }} /></div>
+      </div>
+      {msg && <p className="fz-msg">{msg}</p>}
+      {over && <p className="fz-msg">{hop >= HOPS ? '🏆 Safe on the island!' : '🏁 Game over!'} ⭐ {score}</p>}
+      <p className="u-center u-small">Tap the lily pad with the right answer before the pads sink! <span lang="ja">しずむ前に、正しい答えのハスの葉にジャンプ！</span></p>
+      <div className="u-row">{over && <button className="u-btn u-main" onClick={() => { setLives(3); setScore(0); setHop(0); setStreak(0); setMsg(''); nextQ(); }}>▶ Play again</button>}<button className="u-btn" onClick={() => hooks.done(score, stats.c, stats.a)}>🏁 Finish</button></div>
+    </div>
+  );
+}
+
 export const FUN_GAMES: Record<string, { name: string; emoji: string; desc: string; C: (p: { hooks: Hooks }) => any }> = {
   catapult: { name: 'Catapult Critters', emoji: '🐦', desc: 'Answer, then fling birds at the block towers!', C: Catapult },
   slicer: { name: 'Word Slicer', emoji: '🍉', desc: 'Swipe the fruit with the right answer. Avoid 💣!', C: Slicer },
@@ -579,9 +625,10 @@ export const FUN_GAMES: Record<string, { name: string; emoji: string; desc: stri
   skyfour: { name: 'Sky Four', emoji: '🛩️', desc: 'Answer to drop a checker. Four in a row wins!', C: SkyFour },
   reels: { name: 'Lucky Reels', emoji: '🎰', desc: 'Bet, spin, then answer to collect your coins!', C: Reels },
   turtles: { name: 'Turtle Dash', emoji: '🐢', desc: 'Tap the turtle with the right answer before it reaches the beach!', C: Turtles },
+  lily: { name: 'Lily Leap', emoji: '🐸', desc: 'Hop on the lily pad with the right answer. Cross the river!', C: LilyLeap },
 };
 
-const FUN_JA: Record<string, string> = { catapult: '問題に答えて、鳥を飛ばしてブロックをたおそう！', slicer: '正しい答えのフルーツを切ろう。ばくだんはダメ！', checkmate: '問題に答えると、1手詰めのチェスパズルが開くよ。', wave: 'おすと上、はなすと下。正しい答えの門を通ろう！', skyfour: '正解するとコマを落とせる。4つ並べたら勝ち！', reels: 'スピンして、正解でコインゲット！', turtles: '正しい答えのカメを浜に着く前にタップ！' };
+const FUN_JA: Record<string, string> = { catapult: '問題に答えて、鳥を飛ばしてブロックをたおそう！', slicer: '正しい答えのフルーツを切ろう。ばくだんはダメ！', checkmate: '問題に答えると、1手詰めのチェスパズルが開くよ。', wave: 'おすと上、はなすと下。正しい答えの門を通ろう！', skyfour: '正解するとコマを落とせる。4つ並べたら勝ち！', reels: 'スピンして、正解でコインゲット！', turtles: '正しい答えのカメを浜に着く前にタップ！', lily: '正しい答えのハスの葉にジャンプして川をわたろう！' };
 /* ---------- leaderboard (this device) ---------- */
 type Best = { name: string; score: number; date: string };
 const bestKey = (g: string, gid: string) => `fun.best.${g}.${gid}`;
@@ -632,4 +679,5 @@ export const FUN_UNIT_GAMES: Record<string, (p: { ctx: GameCtx }) => any> = {
   skyfour: ({ ctx }) => { const h = useMemo(() => unitHooks(ctx, 'skyfour'), [ctx]); return <SkyFour hooks={h} />; },
   reels: ({ ctx }) => { const h = useMemo(() => unitHooks(ctx, 'reels'), [ctx]); return <Reels hooks={h} grade={ctx.grade} />; },
   turtles: ({ ctx }) => { const h = useMemo(() => unitHooks(ctx, 'turtles'), [ctx]); return <Turtles hooks={h} />; },
+  lily: ({ ctx }) => { const h = useMemo(() => unitHooks(ctx, 'lily'), [ctx]); return <LilyLeap hooks={h} />; },
 };
