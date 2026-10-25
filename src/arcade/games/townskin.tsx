@@ -520,7 +520,7 @@ function stopMusic() {
 function music() {
   if (typeof window === 'undefined') return;
   const skin = getSkin(); const vol = soundVol();
-  const want = !!skin.jhs && !!SONGS[skin.id] && isHome() && !document.hidden && vol > 0;
+  const want = !!skin.jhs && !!SONGS[skin.id] && isHome() && !gameOpen() && !document.hidden && vol > 0;
   if (!want) { stopMusic(); return; }
   if (M && M.id === skin.id) { if (M.ctx.state === 'suspended') M.ctx.resume().catch(() => {}); M.out.gain.setTargetAtTime(0.5 * vol, M.ctx.currentTime, 0.3); return; }
   stopMusic();
@@ -555,7 +555,7 @@ function animWalkers() {
     const d = (parseFloat(el.style.getPropertyValue('--d')) || 20) * 1000; const back = el.classList.contains('ua-back');
     const A = 'translateX(-90px)', B = `translateX(${W + 20}px)`;
     loop(el, back ? [{ transform: B }, { transform: A }] : [{ transform: A }, { transform: B }], { duration: d }, (i * 7919) % d);
-    if (el.classList.contains('ua-fly')) loop(el, [{ translate: '0 0' }, { translate: '0 -20px' }], { duration: 1400, direction: 'alternate', easing: 'ease-in-out' });
+    if (el.classList.contains('ua-fly')) loop(el, [{ translate: '0 0' }, { translate: '0 -10px' }], { duration: 1400, direction: 'alternate', easing: 'ease-in-out' });
     else if (el.classList.contains('ua-roll')) loop(el, [{ translate: '0 0' }, { translate: '0 -2px' }], { duration: 250, direction: 'alternate' });
     else loop(el, [{ rotate: '-4deg' }, { rotate: '4deg' }], { duration: 550, direction: 'alternate', easing: 'ease-in-out' });
   });
@@ -591,9 +591,17 @@ function render() {
   document.body.appendChild(bg); document.body.appendChild(st);
   animWalkers(); makePlane(); makeClock(); route(); music();
 }
-function route() { const r = document.documentElement; r.classList.toggle('ua-town-street', r.classList.contains('ua-town') && !isGameRoute()); lastSig = ''; layout(); music(); }
+/** a game is on screen: a game page, or the Fun Zone opened on the Home page */
+const gameOpen = () => isGameRoute() || !!document.querySelector('.fz-zone, .fz-game');
+let lastRoute = '';
+function route() {
+  const r = document.documentElement; const on = r.classList.contains('ua-town') && !gameOpen();
+  r.classList.toggle('ua-town-street', on);
+  const key = (location.hash || '') + '|' + on; if (key !== lastRoute) { lastRoute = key; lastSig = ''; }
+  layout(); music();
+}
 function layout() { if (getSkin().id === 'plain') return; try { sides(); placeClock(); if (window.innerWidth !== animW) { animWalkers(); flyPlane(); } } catch { /* ignore */ } }
-function ensure() { music(); if (getSkin().id !== 'plain' && (!document.getElementById('ua-street') || !document.getElementById('ua-town-bg') || !document.getElementById('ua-clockbox'))) render(); else layout(); }
+function ensure() { route(); music(); if (getSkin().id !== 'plain' && (!document.getElementById('ua-street') || !document.getElementById('ua-town-bg') || !document.getElementById('ua-clockbox'))) render(); else layout(); }
 function toast(t: string) { document.querySelectorAll('.ua-toast').forEach(e => e.remove()); const d = document.createElement('div'); d.className = 'ua-toast'; d.textContent = t; document.body.appendChild(d); setTimeout(() => d.remove(), 1800); }
 
 export function setSkin(id: string) { store.set('townSkin', id); render(); }
@@ -625,6 +633,8 @@ export function startTown() {
   document.addEventListener('visibilitychange', () => { ['ua-street', 'ua-plane'].forEach(id => document.getElementById(id)?.classList.toggle('ua-paused', document.hidden)); music(); });
   /* browsers only allow sound after a tap: try again on every tap (cheap when already playing) */
   window.addEventListener('pointerdown', () => setTimeout(music, 30), true);
+  /* opening / closing the Fun Zone happens with a tap, not a page change: check again right after each tap */
+  window.addEventListener('click', () => setTimeout(route, 60), true);
 }
 startTown();
 

@@ -687,6 +687,14 @@ export function swStep(s: SwState, d: string): { s: SwState; dead: boolean; won:
 const SW_LOOK: Record<SwKind, { c: string; ic: string; n: string }> = {
   S: { c: '#FF8FB1', ic: '', n: 'stays' }, R: { c: '#4DABF7', ic: '→', n: 'runs right' }, K: { c: '#FFA94D', ic: '↔', n: 'bounces' }, Q: { c: '#FFA94D', ic: '↔', n: 'bounces' }, F: { c: '#51CF66', ic: '⧉', n: 'copies you' },
 };
+/* small badge pictures (scale with the board; text symbols overlapped the eyes on some screens) */
+const SWB = (d: string) => `<svg viewBox="0 0 20 20" aria-hidden="true"><path d="${d}" fill="none" stroke="#1d1b2e" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg>`;
+const SW_BADGE: Record<string, string> = {
+  R: SWB('M4 10 H15 M11 6 L15 10 L11 14'),
+  K: SWB('M3 10 H17 M6.5 6.5 L3 10 L6.5 13.5 M13.5 6.5 L17 10 L13.5 13.5'),
+  Q: SWB('M3 10 H17 M6.5 6.5 L3 10 L6.5 13.5 M13.5 6.5 L17 10 L13.5 13.5'),
+  F: SWB('M4 7 H11 V14 H4 Z M8 4 H16 V11'),
+};
 function SwapSquad({ hooks }: { hooks: Hooks }) {
   const [lvl, setLvl] = useState(() => Math.min(store.get<number>('swap.level', 0), SW_LEVELS.length - 1));
   const [st, setSt] = useState<SwState>(() => swLoad(SW_LEVELS[lvl]));
@@ -723,7 +731,7 @@ function SwapSquad({ hooks }: { hooks: Hooks }) {
     <div className="fz-game fz-swap">
       <div className="fz-hud"><span>Level {lvl + 1}/{SW_LEVELS.length}</span><span>⭐ {score}</span><span>👣 {moves}</span><span>💥 {deaths}</span></div>
       <p className="u-center"><b>{L.name}</b> · {L.tip} <span lang="ja" className="u-small"><br />{L.ja}</span></p>
-      <div className="fz-swboard" style={{ gridTemplateColumns: `repeat(${W}, 1fr)`, aspectRatio: `${W} / ${st.grid.length}` }}
+      <div className="fz-swboard" style={{ gridTemplateColumns: `repeat(${W}, 1fr)`, gridTemplateRows: `repeat(${st.grid.length}, 1fr)`, aspectRatio: `${W} / ${st.grid.length}` }}
         onTouchStart={e => { const t = e.touches[0]; touch.current = [t.clientX, t.clientY]; }}
         onTouchEnd={e => { const s0 = touch.current; touch.current = null; if (!s0) return; const t = e.changedTouches[0]; const dx = t.clientX - s0[0], dy = t.clientY - s0[1]; if (Math.max(Math.abs(dx), Math.abs(dy)) < 24) return; act(Math.abs(dx) > Math.abs(dy) ? (dx > 0 ? 'R' : 'L') : (dy > 0 ? 'D' : 'U')); }}
         role="grid" aria-label="Puzzle board">
@@ -731,7 +739,7 @@ function SwapSquad({ hooks }: { hooks: Hooks }) {
         {st.pos.map(([x, y], i) => { const k = st.kinds[i]; const lk = SW_LOOK[k]; return (
           <button key={'p' + i} className={'fz-swp' + (i === st.act ? ' me' : '')} style={{ left: (x / W * 100) + '%', top: (y / st.grid.length * 100) + '%', width: (100 / W) + '%', height: (100 / st.grid.length) + '%', '--c': lk.c } as any}
             onClick={() => { if (!busy && i !== st.act) { setSt({ ...st, act: i }); sfx.flip(); } }} aria-label={(i === st.act ? 'You: ' : 'Friend: ') + lk.n}>
-            <span className="fz-swbody"><i className="e1" /><i className="e2" />{lk.ic && <b>{lk.ic}</b>}</span>{i === st.act && <span className="fz-swme">👑</span>}
+            <span className="fz-swbody"><i className="e1" /><i className="e2" /><u className="fz-swsmile" />{SW_BADGE[k] && <span className="fz-swbadge" dangerouslySetInnerHTML={{ __html: SW_BADGE[k] }} />}</span>{i === st.act && <span className="fz-swme">👑</span>}
           </button>); })}
       </div>
       {msg && <p className="fz-msg">{msg}</p>}
