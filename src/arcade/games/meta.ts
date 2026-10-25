@@ -32,6 +32,7 @@ export const GAME_META: Meta[] = [
   { id: 'ladder', name: 'Talk Ladder', emoji: '🪜', tab: 'Sentences', desc: 'Put a small-talk conversation in order, then act it out.', modes: '📱📺', isNew: true, need: (p, s) => sentenceNeed('ladder', p, s) },
   { id: 'headsup', name: 'Heads Up!', emoji: '🙆', tab: 'Speak', desc: 'Tablet on your head. Friends give English clues!', modes: '📱📺', isNew: true, need: (p, s) => sentenceNeed('headsup', p, s) },
   { id: 'guesswho', name: 'Guess Who?', emoji: '🕵️‍♀️', tab: 'Think!', desc: 'Ask yes/no questions to find the mystery friend.', modes: '📱📺', isNew: true, need: (p, s) => sentenceNeed('guesswho', p, s) },
+  { id: 'livequiz', name: 'Live Quiz', emoji: '🏆', tab: 'Team', desc: 'The TV asks, every tablet answers. Fast right answers win! Live leaderboard.', modes: '📺', isNew: true, need: () => null },
   { id: 'gomoku', name: 'Gomoku Talk', emoji: '⭕', tab: 'Team', desc: 'Say the sentence to win a square. Get 4 in a row!', modes: '📺📱', isNew: true, need: (p, s) => sentenceNeed('gomoku', p, s) },
   { id: 'auction', name: 'Sentence Auction', emoji: '🔨', tab: 'Team', desc: 'Bid on correct sentences. Watch out for broken ones!', modes: '📺', isNew: true, need: (p, s) => sentenceNeed('auction', p, s) },
   { id: 'truths', name: 'Two Truths and a Lie', emoji: '🤥', tab: 'Sentences', desc: 'Two true sentences, one lie. Can the class find it?', modes: '📺📱', isNew: true, need: (p, s) => sentenceNeed('truths', p, s) },
