@@ -68,6 +68,7 @@ export const GAME_META: Meta[] = [
   { id: 'turtles', name: 'Turtle Dash', emoji: '🐢', tab: 'Fun', desc: 'Tap the turtle with the right answer before it reaches the beach!', modes: '📱📺', isNew: true, need: () => null },
   { id: 'lily', name: 'Lily Leap', emoji: '🐸', tab: 'Fun', desc: 'Hop on the lily pad with the right answer. Cross the river!', modes: '📱📺', isNew: true, need: () => null },
   { id: 'swapsquad', name: 'Swap Squad', emoji: '🔄', tab: 'Fun', desc: 'Puzzle! Swap between friends to reach the star.', modes: '📱💻📺', isNew: true, need: () => null },
+  { id: 'firefly', name: 'Firefly Maze', emoji: '✨', tab: 'Fun', desc: 'Lost in the dark! Find the way out of the maze.', modes: '📱💻📺', isNew: true, need: () => null },
   { id: 'wave', name: 'Wave Rider', emoji: '🌊', tab: 'Fun', desc: 'Hold to rise, let go to fall. Fly through the right answer!', modes: '📱', isNew: true, need: () => null },
   { id: 'gapglimpse', name: 'Gap Glimpse', emoji: '🕳️', tab: 'Read & Write', desc: 'A word slides past a tiny gap. Catch a glimpse, then type it!', modes: '📱', isNew: true, need: p => typeNeed(p) },
   { id: 'blinktype', name: 'Blink & Type', emoji: '⚡', tab: 'Read & Write', desc: 'The word flashes or floats away. Remember it and type it!', modes: '📱', isNew: true, need: p => typeNeed(p) },

@@ -765,6 +765,172 @@ function SwapSquad({ hooks }: { hooks: Hooks }) {
   );
 }
 
+/* =====================================================================
+   ✨ Firefly Maze — inspired by “Lost Beneath The Surface” (Ludum Dare 29, gamedolphin).
+   Our own code and drawings (the original is GPL, so nothing is copied).
+   You are a firefly lost in the dark. Only a small circle around you is lit. Shadows wander the maze:
+   touching one costs a heart, unless you wear a 🪖 helmet (it breaks and the shadow runs away).
+   Find the glowing exit. Every maze is new and a little bigger. Answer a question to unlock each maze.
+   ===================================================================== */
+type FfPt = [number, number];
+/** perfect maze (every floor tile reachable, exactly one path between two tiles). cw×ch cells → (2cw+1)×(2ch+1) tiles, true = wall */
+export function ffMaze(cw: number, ch: number, rnd: () => number = Math.random): boolean[][] {
+  const W = cw * 2 + 1, H = ch * 2 + 1; const g: boolean[][] = Array.from({ length: H }, () => Array(W).fill(true));
+  const seen = Array.from({ length: ch }, () => Array(cw).fill(false)); const st: FfPt[] = [[0, 0]]; seen[0][0] = true; g[1][1] = false;
+  while (st.length) {
+    const [x, y] = st[st.length - 1];
+    const nb = ([[1, 0], [-1, 0], [0, 1], [0, -1]] as FfPt[]).map(([dx, dy]) => [x + dx, y + dy] as FfPt).filter(([a, b]) => a >= 0 && b >= 0 && a < cw && b < ch && !seen[b][a]);
+    if (!nb.length) { st.pop(); continue; }
+    const [nx, ny] = nb[Math.floor(rnd() * nb.length)]; seen[ny][nx] = true;
+    g[y * 2 + 1 + (ny - y)][x * 2 + 1 + (nx - x)] = false; g[ny * 2 + 1][nx * 2 + 1] = false; st.push([nx, ny]);
+  }
+  /* a few extra openings so shadows can be dodged (loops), never on the outer wall */
+  const extra = Math.floor(cw * ch / 8);
+  for (let k = 0, tries = 0; k < extra && tries < 500; tries++) {
+    const x = 1 + Math.floor(rnd() * (W - 2)), y = 1 + Math.floor(rnd() * (H - 2));
+    if (!g[y][x]) continue;
+    if ((x % 2 === 0 && y % 2 === 1 && !g[y][x - 1] && !g[y][x + 1]) || (x % 2 === 1 && y % 2 === 0 && !g[y - 1][x] && !g[y + 1][x])) { g[y][x] = false; k++; }
+  }
+  return g;
+}
+/** BFS distances from p over floor tiles */
+export function ffDist(g: boolean[][], p: FfPt): number[][] {
+  const H = g.length, W = g[0].length; const d = Array.from({ length: H }, () => Array(W).fill(-1)); const q: FfPt[] = [p]; d[p[1]][p[0]] = 0;
+  for (let i = 0; i < q.length; i++) { const [x, y] = q[i]; for (const [dx, dy] of [[1, 0], [-1, 0], [0, 1], [0, -1]]) { const a = x + dx, b = y + dy; if (!g[b][a] && d[b][a] < 0) { d[b][a] = d[y][x] + 1; q.push([a, b]); } } }
+  return d;
+}
+type FfLevel = { g: boolean[][]; start: FfPt; exit: FfPt; helmets: FfPt[]; shadows: { p: FfPt; last: FfPt }[] };
+export function ffLevel(n: number, rnd: () => number = Math.random): FfLevel {
+  const cw = Math.min(5 + n, 13), ch = Math.min(4 + n, 11); const g = ffMaze(cw, ch, rnd);
+  const start: FfPt = [1, 1], exit: FfPt = [cw * 2 - 1, ch * 2 - 1]; const d = ffDist(g, start);
+  const floor: FfPt[] = []; g.forEach((r, y) => r.forEach((w, x) => { if (!w && !(x === 1 && y === 1) && !(x === exit[0] && y === exit[1])) floor.push([x, y]); }));
+  const pick = (ok: (p: FfPt) => boolean) => { const c = floor.filter(ok); return c.length ? c.splice(Math.floor(rnd() * c.length), 1)[0] : null; };
+  const used = new Set<string>(); const key = (p: FfPt) => p[0] + ',' + p[1];
+  const helmets: FfPt[] = []; for (let i = 0; i < 1 + Math.floor(n / 2); i++) { const p = pick(q => !used.has(key(q)) && d[q[1]][q[0]] >= 3); if (p) { helmets.push(p); used.add(key(p)); } }
+  const shadows: { p: FfPt; last: FfPt }[] = []; for (let i = 0; i < Math.min(1 + n, 7); i++) { const p = pick(q => !used.has(key(q)) && d[q[1]][q[0]] >= 7); if (p) { shadows.push({ p, last: p }); used.add(key(p)); } }
+  return { g, start, exit, helmets, shadows };
+}
+/** one shadow step: wander (never straight back unless stuck); chase when close */
+export function ffShadowStep(g: boolean[][], s: { p: FfPt; last: FfPt }, me: FfPt, distMe: number[][], rnd: () => number = Math.random) {
+  const [x, y] = s.p; const nb = ([[1, 0], [-1, 0], [0, 1], [0, -1]] as FfPt[]).map(([dx, dy]) => [x + dx, y + dy] as FfPt).filter(([a, b]) => !g[b][a]);
+  if (!nb.length) return;
+  const close = distMe[y][x] >= 0 && distMe[y][x] <= 4;
+  let next: FfPt;
+  if (close && rnd() < 0.55) next = nb.reduce((a, b) => (distMe[b[1]][b[0]] < distMe[a[1]][a[0]] ? b : a));
+  else { const fwd = nb.filter(([a, b]) => !(a === s.last[0] && b === s.last[1])); next = (fwd.length ? fwd : nb)[Math.floor(rnd() * (fwd.length ? fwd.length : nb.length))]; }
+  s.last = s.p; s.p = next; void me;
+}
+function FireflyMaze({ hooks }: { hooks: Hooks }) {
+  const [lvl, setLvl] = useState(0); const [L, setL] = useState<FfLevel>(() => ffLevel(0));
+  const [q, setQ] = useState<Q | null>(() => hooks.ask()); const [hearts, setHearts] = useState(3); const [helm, setHelm] = useState(0);
+  const [score, setScore] = useState(0); const [msg, setMsg] = useState(''); const [over, setOver] = useState(false); const [stats, setStats] = useState({ c: 0, a: 0 });
+  const cv = useRef<HTMLCanvasElement | null>(null); const wrap = useRef<HTMLDivElement | null>(null);
+  const S = useRef({ me: [1, 1] as FfPt, draw: [1, 1] as [number, number], L: L, helm: 0, hearts: 3, busy: true, hurt: 0, t0: Date.now(), won: false });
+  const touch = useRef<FfPt | null>(null);
+  useEffect(() => { S.current.L = L; S.current.me = [L.start[0], L.start[1]]; S.current.draw = [L.start[0], L.start[1]]; S.current.won = false; S.current.t0 = Date.now(); }, [L]);
+  useEffect(() => { S.current.busy = !!q || over; }, [q, over]);
+  const say2 = (m: string) => { setMsg(m); };
+  const hit = (si: number) => {
+    const s = S.current; const sh = s.L.shadows[si];
+    if (s.helm > 0) {
+      s.helm--; setHelm(s.helm); sfx.flip(); say2('🪖 Your helmet saved you! The shadow ran away.');
+      const d = ffDist(s.L.g, s.me); const far: FfPt[] = []; d.forEach((r, y) => r.forEach((v, x) => { if (v >= 8) far.push([x, y]); }));
+      if (far.length) { const f = far[Math.floor(Math.random() * far.length)]; sh.p = f; sh.last = f; }
+    } else {
+      s.hearts--; setHearts(s.hearts); s.hurt = Date.now(); sfx.bad(); s.me = [s.L.start[0], s.L.start[1]]; s.draw = [s.L.start[0], s.L.start[1]];
+      if (s.hearts <= 0) { setOver(true); say2('💤 Out of hearts! Great try.'); } else say2('👻 A shadow caught you! Back to the start.');
+    }
+  };
+  const check = () => { const s = S.current; s.L.shadows.forEach((sh, i) => { if (sh.p[0] === s.me[0] && sh.p[1] === s.me[1]) hit(i); }); };
+  const move = (dx: number, dy: number) => {
+    const s = S.current; if (s.busy || s.won) return; const nx = s.me[0] + dx, ny = s.me[1] + dy; if (s.L.g[ny][nx]) return;
+    s.me = [nx, ny]; sfx.tick();
+    const hi = s.L.helmets.findIndex(h => h[0] === nx && h[1] === ny); if (hi >= 0) { s.L.helmets.splice(hi, 1); s.helm++; setHelm(s.helm); sfx.coin(); say2('🪖 You found a helmet!'); }
+    check();
+    if (nx === s.L.exit[0] && ny === s.L.exit[1] && !s.won) {
+      s.won = true; const secs = Math.round((Date.now() - s.t0) / 1000); const pts = 150 + lvl * 50 + Math.max(0, 120 - secs * 2);
+      setScore(x => x + pts); sfx.win(); say('You found the way out!'); say2(`🌟 Way out! +${pts}`);
+      setTimeout(() => { setLvl(n => n + 1); setL(ffLevel(lvl + 1)); setMsg(''); setQ(hooks.ask()); }, 1400);
+    }
+  };
+  /* shadows move on a timer; drawing runs every frame (canvas = cheap) */
+  useEffect(() => {
+    let raf = 0; let alive = true;
+    const tick = setInterval(() => { const s = S.current; if (s.busy || s.won || document.hidden) return; const d = ffDist(s.L.g, s.me); s.L.shadows.forEach(sh => ffShadowStep(s.L.g, sh, s.me, d)); check(); }, Math.max(330, 620 - lvl * 35));
+    let last = 0; let mz: HTMLCanvasElement | null = null; let mzKey = '';
+    const draw = (ts: number) => {
+      if (!alive) return; raf = requestAnimationFrame(draw);
+      if (ts - last < 32) return; last = ts; // ~30 frames a second is plenty and saves battery
+      const c = cv.current, box = wrap.current; if (!c || !box) return; const s = S.current; const g = s.L.g; const H = g.length, W = g[0].length;
+      const cssW = Math.min(box.clientWidth, 680); const t = Math.floor(cssW / W); const cw = t * W, ch = t * H; const dpr = Math.min(window.devicePixelRatio || 1, 2);
+      if (c.width !== cw * dpr || c.height !== ch * dpr) { c.width = cw * dpr; c.height = ch * dpr; c.style.width = cw + 'px'; c.style.height = ch + 'px'; }
+      const x = c.getContext('2d'); if (!x) return; x.setTransform(dpr, 0, 0, dpr, 0, 0);
+      /* the maze itself never changes during a level: draw it once into a hidden canvas */
+      const key = cw + 'x' + ch + ':' + dpr + ':' + lvl + ':' + W;
+      if (!mz || mzKey !== key) {
+        mz = document.createElement('canvas'); mz.width = cw * dpr; mz.height = ch * dpr; mzKey = key; const m = mz.getContext('2d')!; m.setTransform(dpr, 0, 0, dpr, 0, 0);
+        m.fillStyle = '#5C56A0'; m.fillRect(0, 0, cw, ch);
+        for (let yy = 0; yy < H; yy++) for (let xx = 0; xx < W; xx++) if (g[yy][xx]) { m.fillStyle = '#1E1B3B'; m.fillRect(xx * t, yy * t, t, t); m.fillStyle = '#3A3470'; m.fillRect(xx * t, yy * t, t, Math.max(2, t * 0.16)); }
+      }
+      s.draw[0] += (s.me[0] - s.draw[0]) * 0.5; s.draw[1] += (s.me[1] - s.draw[1]) * 0.5;
+      const now = Date.now(); const px = (s.draw[0] + 0.5) * t, py = (s.draw[1] + 0.5) * t;
+      x.drawImage(mz, 0, 0, cw, ch);
+      const ex = (s.L.exit[0] + 0.5) * t, ey = (s.L.exit[1] + 0.5) * t;
+      x.fillStyle = '#FFE066'; x.beginPath(); x.arc(ex, ey, t * 0.36, 0, 7); x.fill(); x.fillStyle = '#1B1A33'; x.font = `${Math.floor(t * 0.55)}px sans-serif`; x.textAlign = 'center'; x.textBaseline = 'middle'; x.fillText('🚪', ex, ey + 1);
+      s.L.helmets.forEach(([hx, hy]) => { x.font = `${Math.floor(t * 0.7)}px sans-serif`; x.fillText('🪖', (hx + 0.5) * t, (hy + 0.5) * t + 1); });
+      s.L.shadows.forEach(sh => { const sx = (sh.p[0] + 0.5) * t, sy = (sh.p[1] + 0.5) * t; const wob = Math.sin(now / 180 + sh.p[0]) * t * 0.04;
+        x.fillStyle = '#0B0A18'; x.beginPath(); x.arc(sx, sy - t * 0.05 + wob, t * 0.38, Math.PI, 0); x.lineTo(sx + t * 0.38, sy + t * 0.34); for (let k = 0; k < 4; k++) x.lineTo(sx + t * (0.38 - 0.19 * (k + 0.5)), sy + t * (k % 2 ? 0.34 : 0.22)); x.lineTo(sx - t * 0.38, sy + t * 0.34); x.closePath(); x.fill(); });
+      /* darkness with a hole of light around the firefly */
+      const R = t * (2.7 + 0.25 * Math.sin(now / 400));
+      const grd = x.createRadialGradient(px, py, R * 0.45, px, py, R); grd.addColorStop(0, 'rgba(6,5,16,0)'); grd.addColorStop(1, 'rgba(6,5,16,0.97)');
+      x.fillStyle = grd; x.fillRect(px - R, py - R, R * 2, R * 2);
+      x.save(); x.beginPath(); x.rect(0, 0, cw, ch); x.moveTo(px + R, py); x.arc(px, py, R, 0, Math.PI * 2, true); x.closePath(); x.fillStyle = 'rgba(6,5,16,0.97)'; x.fill('evenodd'); x.restore();
+      /* things that glow through the dark: exit beacon, shadow eyes */
+      const pulse = 0.45 + 0.35 * Math.sin(now / 300); const eg = x.createRadialGradient(ex, ey, 0, ex, ey, t * 1.3); eg.addColorStop(0, `rgba(255,224,102,${pulse})`); eg.addColorStop(1, 'rgba(255,224,102,0)'); x.fillStyle = eg; x.fillRect(ex - t * 1.3, ey - t * 1.3, t * 2.6, t * 2.6);
+      s.L.shadows.forEach(sh => { const sx = (sh.p[0] + 0.5) * t, sy = (sh.p[1] + 0.5) * t; x.fillStyle = 'rgba(255,90,120,0.9)'; [-1, 1].forEach(k => { x.beginPath(); x.arc(sx + k * t * 0.13, sy - t * 0.08, t * 0.065, 0, 7); x.fill(); }); });
+      /* the firefly */
+      const hurt = now - s.hurt < 600; const glow = x.createRadialGradient(px, py, 0, px, py, t * 0.9); glow.addColorStop(0, hurt ? 'rgba(255,120,120,.9)' : 'rgba(255,245,160,.95)'); glow.addColorStop(1, 'rgba(255,245,160,0)');
+      x.fillStyle = glow; x.fillRect(px - t, py - t, t * 2, t * 2);
+      const flap = Math.sin(now / 60) * 0.25; x.fillStyle = 'rgba(220,240,255,.85)';
+      x.beginPath(); x.ellipse(px - t * 0.14, py - t * 0.12, t * 0.13, t * 0.2, -0.6 - flap, 0, 7); x.fill(); x.beginPath(); x.ellipse(px + t * 0.14, py - t * 0.12, t * 0.13, t * 0.2, 0.6 + flap, 0, 7); x.fill();
+      x.fillStyle = '#5C4033'; x.beginPath(); x.ellipse(px, py - t * 0.02, t * 0.1, t * 0.15, 0, 0, 7); x.fill();
+      x.fillStyle = '#FFF176'; x.beginPath(); x.arc(px, py + t * 0.14, t * 0.12, 0, 7); x.fill();
+      if (s.helm > 0) { x.font = `${Math.floor(t * 0.38)}px sans-serif`; x.fillText('🪖', px, py - t * 0.3); }
+    };
+    raf = requestAnimationFrame(draw);
+    return () => { alive = false; cancelAnimationFrame(raf); clearInterval(tick); };
+  }, [lvl]); // eslint-disable-line react-hooks/exhaustive-deps
+  useEffect(() => {
+    const f = (e: KeyboardEvent) => { const t = e.target as HTMLElement; if (t && /INPUT|TEXTAREA|SELECT/.test(t.tagName)) return;
+      const m: Record<string, FfPt> = { arrowup: [0, -1], w: [0, -1], arrowdown: [0, 1], s: [0, 1], arrowleft: [-1, 0], a: [-1, 0], arrowright: [1, 0], d: [1, 0] };
+      const k = m[e.key.toLowerCase()]; if (k) { e.preventDefault(); move(k[0], k[1]); } };
+    window.addEventListener('keydown', f); return () => window.removeEventListener('keydown', f);
+  });
+  const gateDone = (ok: boolean) => { hooks.record(q!.word, ok); setStats(s => ({ c: s.c + (ok ? 1 : 0), a: s.a + 1 })); if (ok) { setQ(null); S.current.t0 = Date.now(); } else setQ(hooks.ask()); };
+  const restart = () => { S.current.hearts = 3; S.current.helm = 0; setHearts(3); setHelm(0); setOver(false); setMsg(''); setLvl(0); setL(ffLevel(0)); setScore(0); setQ(hooks.ask()); };
+  return (
+    <div className="fz-game fz-firefly">
+      <div className="fz-hud"><span>Maze {lvl + 1}</span><span>⭐ {score}</span><span>{'❤️'.repeat(Math.max(0, hearts))}{'🖤'.repeat(Math.max(0, 3 - hearts))}</span><span>🪖 {helm}</span></div>
+      <p className="u-center">Find the glowing <b>🚪 way out</b>. Shadows 👻 take a heart, unless you wear a 🪖 helmet. <span lang="ja" className="u-small"><br />光る🚪をさがそう。かげにさわるとハートがへる（🪖があれば大丈夫）。</span></p>
+      <div className="fz-ffwrap" ref={wrap}
+        onTouchStart={e => { const t = e.touches[0]; touch.current = [t.clientX, t.clientY]; }}
+        onTouchEnd={e => { const s0 = touch.current; touch.current = null; if (!s0) return; const t = e.changedTouches[0]; const dx = t.clientX - s0[0], dy = t.clientY - s0[1]; if (Math.max(Math.abs(dx), Math.abs(dy)) < 22) return; if (Math.abs(dx) > Math.abs(dy)) move(dx > 0 ? 1 : -1, 0); else move(0, dy > 0 ? 1 : -1); }}>
+        <canvas ref={cv} className="fz-ffcanvas" aria-label="Dark maze" />
+      </div>
+      {msg && <p className="fz-msg">{msg}</p>}
+      {over ? <div className="u-row"><button className="u-btn u-main" onClick={restart}>🔁 Play again</button><button className="u-btn" onClick={() => hooks.done(score, stats.c, stats.a)}>🏁 Finish</button></div> : <>
+        <div className="fz-swpad">
+          <span /><button className="u-btn" onClick={() => move(0, -1)} aria-label="Up">⬆️</button><span />
+          <button className="u-btn" onClick={() => move(-1, 0)} aria-label="Left">⬅️</button><span /><button className="u-btn" onClick={() => move(1, 0)} aria-label="Right">➡️</button>
+          <span /><button className="u-btn" onClick={() => move(0, 1)} aria-label="Down">⬇️</button><span />
+        </div>
+        <div className="u-row"><button className="u-btn" onClick={() => hooks.done(score, stats.c, stats.a)}>🏁 Finish</button></div></>}
+      <p className="u-small fz-swcredit">Move: arrows, WASD, swipe or the buttons · 矢印・スワイプで動く<br />Inspired by <i>Lost Beneath The Surface</i> (Ludum Dare 29, gamedolphin).</p>
+      {q && !over && <Gate q={q} title={`✨ Answer to light up maze ${lvl + 1}!`} ja={`問題に答えるとめいろ${lvl + 1}が光るよ！`} onDone={gateDone} />}
+    </div>
+  );
+}
+
 export const FUN_GAMES: Record<string, { name: string; emoji: string; desc: string; C: (p: { hooks: Hooks }) => any }> = {
   catapult: { name: 'Catapult Critters', emoji: '🐦', desc: 'Answer, then fling birds at the block towers!', C: Catapult },
   slicer: { name: 'Word Slicer', emoji: '🍉', desc: 'Swipe the fruit with the right answer. Avoid 💣!', C: Slicer },
@@ -775,9 +941,10 @@ export const FUN_GAMES: Record<string, { name: string; emoji: string; desc: stri
   turtles: { name: 'Turtle Dash', emoji: '🐢', desc: 'Tap the turtle with the right answer before it reaches the beach!', C: Turtles },
   lily: { name: 'Lily Leap', emoji: '🐸', desc: 'Hop on the lily pad with the right answer. Cross the river!', C: LilyLeap },
   swapsquad: { name: 'Swap Squad', emoji: '🔄', desc: 'Puzzle! Swap between friends to reach the star. Answer to unlock each level.', C: SwapSquad },
+  firefly: { name: 'Firefly Maze', emoji: '✨', desc: 'Lost in the dark! Find the way out. Helmets keep you safe from shadows.', C: FireflyMaze },
 };
 
-const FUN_JA: Record<string, string> = { catapult: '問題に答えて、鳥を飛ばしてブロックをたおそう！', slicer: '正しい答えのフルーツを切ろう。ばくだんはダメ！', checkmate: '問題に答えると、1手詰めのチェスパズルが開くよ。', wave: 'おすと上、はなすと下。正しい答えの門を通ろう！', skyfour: '正解するとコマを落とせる。4つ並べたら勝ち！', reels: 'スピンして、正解でコインゲット！', turtles: '正しい答えのカメを浜に着く前にタップ！', lily: '正しい答えのハスの葉にジャンプして川をわたろう！', swapsquad: 'なかまを交代しながら⭐をめざすパズル。答えるとレベルが開くよ！' };
+const FUN_JA: Record<string, string> = { catapult: '問題に答えて、鳥を飛ばしてブロックをたおそう！', slicer: '正しい答えのフルーツを切ろう。ばくだんはダメ！', checkmate: '問題に答えると、1手詰めのチェスパズルが開くよ。', wave: 'おすと上、はなすと下。正しい答えの門を通ろう！', skyfour: '正解するとコマを落とせる。4つ並べたら勝ち！', reels: 'スピンして、正解でコインゲット！', turtles: '正しい答えのカメを浜に着く前にタップ！', lily: '正しい答えのハスの葉にジャンプして川をわたろう！', swapsquad: 'なかまを交代しながら⭐をめざすパズル。答えるとレベルが開くよ！', firefly: '暗いめいろの中のホタル。光る出口をさがそう。🪖でかげから身を守れるよ！' };
 /* ---------- leaderboard (this device) ---------- */
 type Best = { name: string; score: number; date: string };
 const bestKey = (g: string, gid: string) => `fun.best.${g}.${gid}`;
@@ -830,4 +997,5 @@ export const FUN_UNIT_GAMES: Record<string, (p: { ctx: GameCtx }) => any> = {
   turtles: ({ ctx }) => { const h = useMemo(() => unitHooks(ctx, 'turtles'), [ctx]); return <Turtles hooks={h} />; },
   lily: ({ ctx }) => { const h = useMemo(() => unitHooks(ctx, 'lily'), [ctx]); return <LilyLeap hooks={h} />; },
   swapsquad: ({ ctx }) => { const h = useMemo(() => unitHooks(ctx, 'swapsquad'), [ctx]); return <SwapSquad hooks={h} />; },
+  firefly: ({ ctx }) => { const h = useMemo(() => unitHooks(ctx, 'firefly'), [ctx]); return <FireflyMaze hooks={h} />; },
 };
