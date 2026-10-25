@@ -13,7 +13,6 @@ import { drawingFor } from '../data/drawings';
 import { say } from '../lib/speech';
 import { sfx } from '../lib/sfx';
 import { DATA } from '../data/units';
-import { KEY_SENTENCES } from '../data/keySentences';
 
 type Walker = [emoji: string, word: string, kind?: 'fly' | 'roll'];
 type Skin = { id: string; icon: string; name: string; ja: string; sky: string; ground: string; road: string; scene: string; walkers: Walker[]; jhs?: boolean; skyline?: string };
@@ -175,8 +174,7 @@ const onoFor = (w: string) => { for (const [re, o] of ONO) if (re.test(w)) retur
 function bubble(host: HTMLElement, word: string, ono: string) {
   host.querySelectorAll('.ua-bub').forEach(b => b.remove());
   const b = document.createElement('div'); b.className = 'ua-bub'; b.innerHTML = '';
-  const a = document.createElement('b'); a.textContent = word; const o = document.createElement('span'); o.className = 'ua-ono'; o.textContent = ono;
-  b.appendChild(a); b.appendChild(o); host.appendChild(b);
+  b.textContent = word; host.appendChild(b);
   setTimeout(() => b.remove(), 1800);
 }
 function fill(bod: HTMLElement, emo: string) {
@@ -188,7 +186,7 @@ function tapChar(el: HTMLElement, swap = true) {
   if (el.dataset['busy']) return; el.dataset['busy'] = '1';
   const word = el.dataset['word'] || ''; const ono = onoFor(word);
   say(word + '! ' + ono, 0.85); try { sfx.boing(); } catch { /* ignore */ }
-  el.classList.remove('ua-pop'); void el.offsetWidth; el.classList.add('ua-pop');
+  el.classList.remove('ua-pop'); void el.offsetWidth; el.classList.add('ua-pop', 'ua-top'); setTimeout(() => el.classList.remove('ua-top'), 1900);
   bubble(el, word, ono);
   setTimeout(() => {
     if (!swap) { el.classList.remove('ua-pop'); delete el.dataset['busy']; return; }
@@ -203,21 +201,82 @@ function tapChar(el: HTMLElement, swap = true) {
   }, 1500);
 }
 
-/* ---------- key sentences for the airplane ---------- */
+/* ✈️ Banner sentences: complete, checked model sentences for each unit, built from the
+   "Key Sentence" column of the October 2026 resource sheet (blanks filled by hand, never at random). */
+const BANNER: Record<string, string[]> = {
+  'g3/u1': ["Hello, I'm Ken.", "I'm from Japan.", "Hello, I'm Emma. I'm from Canada."],
+  'g3/u2': ['How are you?', "I'm happy.", "I'm hungry.", "I'm fine, thank you."],
+  'g3/u3': ['How many apples?', 'Five apples.', 'How many cats? Three cats.'],
+  'g3/u4': ['I like blue.', 'I like red and yellow.', 'Do you like green? Yes, I do.'],
+  'g3/u5': ['I like bananas.', 'Do you like soccer?', 'What do you like? I like cats.'],
+  'g3/u6': ['A, B, C, D, E, F, G!', 'What letter is this? It\u2019s M.'],
+  'g3/u7': ['This is for you.', 'Thank you!', 'I like stars.'],
+  'g3/u8': ['What\u2019s this?', 'It\u2019s a cat.', 'It\u2019s a fish!'],
+  'g3/u9': ['Who are you?', "I'm a dog.", "I'm a cat. Meow!"],
+  'g4/u1': ['Hello!', "I'm from Japan.", 'Hello from Australia!'],
+  'g4/u2': ['Let\u2019s play cards.', 'How is the weather? It\u2019s sunny.', 'Let\u2019s play tag.'],
+  'g4/u3': ['I like Mondays.', 'I have P.E. on Tuesdays.', 'What day is it? It\u2019s Friday.'],
+  'g4/u4': ['What time is it?', 'It\u2019s 8 o\u2019clock.', 'It\u2019s breakfast time.'],
+  'g4/u5': ['Do you have a pen?', 'Yes, I do.', "No, I don't."],
+  'g4/u6': ['a, b, c, d, e, f, g!', 'I see a small b.'],
+  'g4/u7': ['What do you want?', 'I want a tomato, please.', 'Here you are.'],
+  'g4/u8': ['Go straight.', 'Turn left.', 'This is my favorite place.'],
+  'g4/u9': ['I get up at 6.', 'This is my day.', 'I go to school at 8.'],
+  'g5/u1': ["I'm Brian. Nice to meet you.", 'How do you spell your name?', 'What subject do you like?', 'I like music.'],
+  'g5/u2': ['When is your birthday?', 'My birthday is May 5th.', 'What do you want for your birthday?', 'I want a new bike.'],
+  'g5/u3': ['Can you play dodgeball?', 'Yes, I can.', 'I can swim fast.', "I can't cook well."],
+  'g5/u4': ['Who is this?', 'This is my sister.', 'She is kind.', 'He can play the guitar well.'],
+  'g5/u5': ['What do you have in your town?', 'We have a big park.', 'Where is the zoo?', 'Go straight for two blocks.'],
+  'g5/u6': ['What would you like?', "I'd like curry and rice.", 'How much is it?', 'It\u2019s 700 yen.'],
+  'g5/u7': ['Welcome to Japan!', 'Where do you want to go?', 'I want to go to Kyoto.', 'It\u2019s famous for its temples.'],
+  'g5/u8': ['Who is your hero?', 'My hero is my father.', 'He is good at cooking.', 'She is a great teacher.'],
+  'g6/u0': ['A, B, C\u2026 X, Y, Z!', 'Can you write the alphabet?'],
+  'g6/u1': ["Hello, I'm Aiko.", 'What are you good at?', "I'm good at drawing.", 'What do you want to do?'],
+  'g6/u2': ['What time do you get up?', 'I get up at 6:30.', 'I usually go to bed at 10.', 'I sometimes walk my dog.'],
+  'g6/u3': ['How was your weekend?', 'It was great!', 'I went to the beach.', 'I ate ice cream.'],
+  'g6/u4': ['Where is Italy?', 'Italy is in Europe.', 'Italy is famous for pizza.', 'I want to go to Italy.'],
+  'g6/u5': ['Where is it from?', 'It\u2019s from China.', 'These are bananas.', 'This T-shirt is from Vietnam.'],
+  'g6/u6': ['Where do pandas live?', 'Pandas live in forests.', 'We must protect animals.', 'Many animals are endangered.'],
+  'g6/u7': ['What\u2019s your best memory?', 'My best memory is the school trip.', 'I went to Nikko.', 'It was exciting.'],
+  'g6/u8': ['What do you want to be?', 'I want to be a doctor.', 'My dream is to travel the world.', 'I will study hard.'],
+  'g6/u9': ['Thank you, everyone!', 'I enjoyed English class.', 'See you in junior high school!'],
+  'g7/u0': ['Hello. Nice to meet you.', 'Good morning!', 'I like music.', 'Do you like dogs? Yes, I do.'],
+  'g7/u1': ['I am Kota.', 'I like baseball.', 'Do you like tennis? No, I do not.', 'Are you from Tokyo? Yes, I am.'],
+  'g7/u2': ['This is Ms. Brown.', 'She is our new teacher.', 'I can play the piano.', 'Can you swim? Yes, I can.'],
+  'g7/u3': ['Who is your favorite singer?', 'How do you come to school?', 'I walk to school.', 'Where is the gym? It is near the library.'],
+  'g7/u4': ['How many pets do you have?', 'I have two dogs.', 'What time is it? It is ten o\u2019clock.', 'Don\u2019t run in the hallway.'],
+  'g7/u5': ['I live in Tsukuba.', 'My brother lives in Hawaii.', 'Does he live near the sea? Yes, he does.', 'He speaks English.'],
+  'g7/u6': ['Do you know her?', 'Whose bag is this?', 'It is mine.', 'Which do you like, tea or coffee?'],
+  'g7/u7': ['I play soccer every day.', 'I am reading a book now.', 'What are they doing? They are dancing.', 'What a beautiful castle!'],
+  'g7/u8': ['She wants to help people.', 'What do you want to do?', 'I want to clean the river.', 'The children look happy.'],
+  'g7/u9': ['I went to Hokkaido during winter vacation.', 'I ate ramen.', 'Did you eat soba? Yes, I did.', 'I bought a souvenir.'],
+  'g7/u10': ['Were you busy yesterday? Yes, I was.', 'I was studying then.', 'There is a park near my house.', 'Are there any shops? Yes, there are.'],
+  'g8/u0': ['I went to Kyoto.', 'I visited a famous temple.', 'I enjoyed my spring vacation.'],
+  'g8/u1': ['I am going to visit Singapore tomorrow.', 'Are you going to visit Singapore? Yes, I am.', 'I will make a reservation.'],
+  'g8/u2': ['When I go to a ramen restaurant, I order tonkotsu ramen.', 'I think local food is special.', 'If you come to Ibaraki, try natto.'],
+  'g8/u3': ['I use a computer to study English.', 'I want to be a nurse.', 'I am interested in science.'],
+  'g8/u4': ['You have to speak English.', 'You do not have to speak perfect English.', 'You must not be late for dinner.'],
+  'g8/u5': ['I know how to use this machine.', 'Tell me where to go.', 'This design is easy to use.'],
+  'g8/u6': ['Mt. Fuji is higher than Mt. Tsukuba.', 'This book is more interesting than that one.', 'Soccer is the most popular sport in my class.'],
+  'g8/u7': ['This place is selected as a World Heritage site.', 'This temple was built a long time ago.', 'Many people visit Himeji Castle.'],
+  'g9/u1': ['I have watched Japanese anime twice.', 'Eddy has never watched Japanese anime.', 'Have you ever read manga?'],
+  'g9/u2': ['I have just finished my homework.', 'Have you finished your homework yet?', 'Yes, I have. I have already finished it.'],
+  'g9/u3': ['It is important for us to understand this problem.', 'We should protect wild animals.', 'It is hard for animals to find food.'],
+  'g9/u4': ['I know where the local shelter is.', 'Do you know where the local shelter is?', 'We should help each other in a disaster.'],
+  'g9/u5': ['Where did you find this picture?', 'This is a picture I found on the internet.', 'A good leader listens to others.'],
+  'g9/u6': ['I wish I could go to school.', 'I wish I had pens and notebooks.', 'What does it mean to be a global citizen?'],
+};
+let lastBanner = '';
 function sentence(): string {
   const m = (location.hash || '').match(/^#\/(g\d)\/(u\d+)/);
-  let key = m ? m[1] + '/' + m[2] : '';
-  if (!KEY_SENTENCES[key]) { const ks = Object.keys(KEY_SENTENCES); const j = ks.filter(k => /^g[789]\//.test(k)); key = rnd(getSkin().jhs && j.length ? j : ks); }
-  const list = KEY_SENTENCES[key] || ['Hello!'];
-  const [g, u] = key.split('/');
-  const U = DATA.find(G => G.id === g)?.units.find(x => x.id === u);
-  const words = (U?.text || '').split('\n').filter(l => l && l[0] !== '#').map(l => l.split('|')[0].trim()).filter(Boolean);
-  const ok = (t: string) => t.length <= 60 && !/\.\.\.|…|\bA or B\b|\/|[()]|\?,|___/.test(t);
-  const make = (t: string) => t.replace(/___(\([^)]*\))?/g, () => (words.length ? rnd(words) : '___')).replace(/\s+/g, ' ').trim();
-  const good = list.map(make).filter(ok);
-  if (good.length) return rnd(good);
-  for (let k = 0; k < 30; k++) { const t = rnd(rnd(Object.values(KEY_SENTENCES)) || []) || ''; if (ok(t)) return t; }
-  return 'Hello! How are you?';
+  let list = m ? BANNER[m[1] + '/' + m[2]] : undefined;
+  if (!list) {
+    const g = (location.hash || '').match(/^#\/(g\d)/)?.[1];
+    const keys = Object.keys(BANNER).filter(k => g ? k.startsWith(g + '/') : (getSkin().jhs ? /^g[789]\//.test(k) : /^g[3-6]\//.test(k)));
+    list = keys.flatMap(k => BANNER[k]);
+  }
+  let t = rnd(list); for (let k = 0; k < 5 && t === lastBanner && list.length > 1; k++) t = rnd(list);
+  lastBanner = t; return t;
 }
 
 function css() {
@@ -229,7 +288,7 @@ function css() {
     + `html.ua-town ${TB}{font-size:0!important}html.ua-town ${TB}::after{content:var(--ua-ico);font-size:1.5rem;line-height:1;font-family:var(--u-emoji)}`
     + '#ua-town-bg{position:fixed;inset:0;z-index:-1;pointer-events:none;overflow:hidden}#ua-town-bg svg{position:absolute;left:0;width:100%}'
     + '#ua-town-bg .ua-tsky{top:0;height:70%}#ua-town-bg .ua-thouses{bottom:0;height:34vh;min-height:150px}'
-    + '#ua-street{position:fixed;left:0;right:0;bottom:0;height:112px;z-index:40;pointer-events:none;overflow:hidden}'
+    + '#ua-street{position:fixed;left:0;right:0;bottom:0;height:112px;z-index:40;pointer-events:none;overflow:visible;contain:layout}'
     + '#ua-street .ua-road{position:absolute;left:0;right:0;bottom:0;height:22px;border-top:3px solid #1d1b2e;background:var(--ua-road)}'
     + '#ua-street .ua-road::after{content:"";position:absolute;left:0;right:0;top:9px;height:3px;background:repeating-linear-gradient(90deg,#fff 0 26px,transparent 26px 52px);opacity:.8}'
     + 'html.ua-town-jhs #ua-street .ua-road{border-top-color:#7DF9FF;box-shadow:0 -2px 12px rgba(125,249,255,.5)}html.ua-town-jhs .ua-bub{background:#0B0221;color:#fff;border-color:#7DF9FF;box-shadow:0 0 12px #7DF9FF}html.ua-town-jhs .ua-bub .ua-ono{color:#FFE45E}html.ua-town-jhs #ua-plane .ua-banner{background:#0B0221;color:#7DF9FF;border-color:#7DF9FF;box-shadow:0 0 10px #7DF9FF}'
@@ -239,6 +298,7 @@ function css() {
     + '.ua-walk.ua-back{animation-name:ua-goback}.ua-walk.ua-fly{bottom:56px;width:52px;height:52px}'
     + '.ua-walk .ua-bod,.ua-sc .ua-bod{width:100%;height:100%;animation:ua-hop .55s ease-in-out infinite alternate}.ua-walk.ua-roll .ua-bod{animation:ua-rum .25s ease-in-out infinite alternate}.ua-walk.ua-fly .ua-bod{animation:ua-flap 1.4s ease-in-out infinite alternate}'
     + '.ua-bod svg{width:100%;height:100%;display:block}.ua-walk.ua-back .ua-bod svg{transform:scaleX(-1)}.ua-emo{font-size:52px;line-height:70px;text-align:center;font-family:var(--u-emoji)}'
+    + '.ua-walk.ua-top,.ua-sc.ua-top{z-index:30}.ua-side:has(.ua-top){z-index:41}.ua-bub{z-index:31}'
     + '.ua-pop .ua-bod{animation:ua-pop .5s ease-out!important}.ua-out .ua-bod{animation:ua-out .28s ease-in forwards!important}.ua-in .ua-bod{animation:ua-in .45s cubic-bezier(.3,1.6,.5,1)!important}'
     + '.ua-bub{position:absolute;bottom:100%;left:50%;transform:translateX(-50%);display:flex;flex-direction:column;align-items:center;background:#fff;color:#1d1b2e;border:3px solid #1d1b2e;border-radius:14px;padding:.15rem .6rem;font:800 1.1rem var(--u-display);white-space:nowrap;box-shadow:0 3px 0 #1d1b2e;animation:ua-bub 1.8s ease-out forwards;pointer-events:none;z-index:5;line-height:1.15}'
     + '.ua-bub .ua-ono{color:#E8590C;font-size:.85em}.ua-walk.ua-fly .ua-bub{bottom:auto;top:100%}'
