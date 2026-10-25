@@ -16,10 +16,11 @@ describe('Arcade startup', () => {
     expect(App().type).toBe(Arcade);
   });
 
-  it('renders all four grade cartridges with an unavailable cloud client', async () => {
+  it('renders all seven grade cartridges with an unavailable cloud client', async () => {
     render(<Arcade />);
-    expect(DATA).toHaveLength(4);
-    for (const grade of DATA) expect(screen.getByRole('button', { name: new RegExp(`${grade.book}.*Grade ${grade.grade}`) })).toBeInTheDocument();
+    expect(DATA).toHaveLength(7);
+    const esc = (s: string) => s.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+    for (const grade of DATA) expect(screen.getByRole('button', { name: new RegExp(`${esc(grade.book)}.*Grade ${grade.grade}`) })).toBeInTheDocument();
     await waitFor(() => expect(localStorage.getItem('unitarcade.local.locks')).not.toBeNull());
   });
 
