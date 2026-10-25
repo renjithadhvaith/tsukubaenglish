@@ -16,7 +16,7 @@ import { DATA } from '../data/units';
 import { KEY_SENTENCES } from '../data/keySentences';
 
 type Walker = [emoji: string, word: string, kind?: 'fly' | 'roll'];
-type Skin = { id: string; icon: string; name: string; ja: string; sky: string; ground: string; road: string; scene: string; walkers: Walker[] };
+type Skin = { id: string; icon: string; name: string; ja: string; sky: string; ground: string; road: string; scene: string; walkers: Walker[]; jhs?: boolean; skyline?: string };
 
 /* little scenery helpers (simple ink style to match the drawings) */
 const INK = '#1d1b2e';
@@ -38,6 +38,65 @@ const stars = () => { let s = ''; for (let i = 0; i < 26; i++) s += `<circle cx=
 const flakes = () => { let s = ''; for (let i = 0; i < 30; i++) s += `<circle cx="${(i * 97) % 1000}" cy="${(i * 71) % 520 + 10}" r="${i % 2 ? 3 : 5}" fill="#fff" stroke="#9EC9E8" stroke-width="1"/>`; return s; };
 const petals = () => { let s = ''; for (let i = 0; i < 22; i++) s += `<ellipse cx="${(i * 113) % 1000}" cy="${(i * 67) % 480 + 20}" rx="6" ry="3.5" fill="#FFB7CF" transform="rotate(${i * 37} ${(i * 113) % 1000} ${(i * 67) % 480 + 20})"/>`; return s; };
 
+
+/* ---------- JHS worlds (dark cards, own skyline, home-page music) ---------- */
+const rng = (seed: number) => () => { seed = (seed * 16807) % 2147483647; return seed / 2147483647; };
+const starfield = (n: number, cols: string[], seed = 7, h = 500) => { const R = rng(seed); let s = ''; for (let i = 0; i < n; i++) { const r = R(); s += `<circle cx="${Math.round(R() * 1000)}" cy="${Math.round(R() * h)}" r="${(r * 2.2 + 0.6).toFixed(1)}" fill="${cols[i % cols.length]}" opacity="${(0.5 + R() * 0.5).toFixed(2)}"/>`; } return s; };
+const glow = (id: string, c: string) => `<radialGradient id="${id}"><stop offset="0" stop-color="${c}" stop-opacity=".9"/><stop offset="1" stop-color="${c}" stop-opacity="0"/></radialGradient>`;
+const NEON_SCENE = `<defs><linearGradient id="nsun" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#FFE45E"/><stop offset=".5" stop-color="#FF6EC7"/><stop offset="1" stop-color="#7B2FF7"/></linearGradient>${glow('nglow', '#FF2E88')}</defs>`
+  + starfield(60, ['#fff', '#7DF9FF', '#FF9DE2'], 3, 300)
+  + `<circle cx="500" cy="300" r="170" fill="url(#nglow)"/><circle cx="500" cy="300" r="110" fill="url(#nsun)"/>`
+  + [0, 1, 2, 3, 4, 5].map(i => `<rect x="380" y="${300 + i * 16}" width="240" height="${3 + i}" fill="#2B0A4F"/>`).join('')
+  + `<path d="M40 120 l30 -8 l-10 22 l40 -6" stroke="#7DF9FF" stroke-width="3" fill="none" opacity=".8"/><ellipse cx="820" cy="110" rx="60" ry="14" fill="none" stroke="#FF2E88" stroke-width="3"/><circle cx="820" cy="110" r="28" fill="#3A0CA3" stroke="#7DF9FF" stroke-width="3"/>`;
+const NEON_SKY = (() => { let s = '<rect x="0" y="195" width="1000" height="40" fill="#14002E"/>'; const R = rng(11);
+  for (let x = 0; x < 1000;) { const w = 40 + Math.round(R() * 60), h = 60 + Math.round(R() * 130), c = R() > .5 ? '#7DF9FF' : '#FF2E88';
+    s += `<rect x="${x}" y="${200 - h}" width="${w}" height="${h}" fill="#12052E" stroke="${c}" stroke-width="2.5"/>`;
+    for (let yy = 200 - h + 10; yy < 190; yy += 16) for (let xx = x + 7; xx < x + w - 8; xx += 13) if (R() > .45) s += `<rect x="${xx}" y="${yy}" width="6" height="7" fill="${R() > .5 ? '#FFE45E' : c}" opacity=".85"/>`;
+    if (R() > .7) s += `<line x1="${x + w / 2}" y1="${200 - h}" x2="${x + w / 2}" y2="${180 - h}" stroke="${c}" stroke-width="2"/><circle cx="${x + w / 2}" cy="${178 - h}" r="3" fill="#FF2E88"/>`;
+    x += w + 6; }
+  for (let i = 0; i < 9; i++) s += `<line x1="${i * 125}" y1="200" x2="${500 + (i * 125 - 500) * 2}" y2="235" stroke="#FF2E88" stroke-width="1.5" opacity=".7"/>`;
+  return s; })();
+const DEEP_SCENE = `<defs><radialGradient id="disk" cx=".5" cy=".5" r=".5"><stop offset=".55" stop-color="#FFF3B0" stop-opacity="0"/><stop offset=".62" stop-color="#FFD166"/><stop offset=".8" stop-color="#F77F00"/><stop offset="1" stop-color="#D62828" stop-opacity="0"/></radialGradient>${glow('dglow', '#F77F00')}${glow('neb', '#5E60CE')}${glow('neb2', '#C77DFF')}</defs>`
+  + `<ellipse cx="220" cy="160" rx="260" ry="120" fill="url(#neb)" opacity=".55"/><ellipse cx="760" cy="380" rx="240" ry="110" fill="url(#neb2)" opacity=".4"/>` + starfield(140, ['#fff', '#CDE7FF', '#FFE8C2'], 5, 520)
+  + `<circle cx="680" cy="190" r="150" fill="url(#dglow)" opacity=".45"/><ellipse cx="680" cy="190" rx="170" ry="42" fill="url(#disk)" transform="rotate(-12 680 190)"/>`
+  + `<circle cx="680" cy="190" r="56" fill="#000" stroke="#FFD166" stroke-width="2.5"/><path d="M560 200 Q680 150 800 180" stroke="#FFE8C2" stroke-width="5" fill="none" opacity=".75" transform="rotate(-12 680 190)"/>`
+  + `<circle cx="140" cy="380" r="34" fill="#4361EE" stroke="#CDE7FF" stroke-width="2"/><ellipse cx="140" cy="380" rx="58" ry="11" fill="none" stroke="#CDE7FF" stroke-width="3" transform="rotate(-18 140 380)"/>`;
+const DEEP_SKY = (() => { let s = ''; const R = rng(21);
+  s += `<path d="M-10 235 L-10 190 ${Array.from({ length: 21 }, (_, i) => `Q${i * 50 + 25} ${170 + R() * 30} ${i * 50 + 50} ${185 + R() * 20}`).join(' ')} L1010 235 Z" fill="#23232F" stroke="#5E60CE" stroke-width="2"/>`;
+  for (let i = 0; i < 16; i++) { const x = R() * 1000, y = 185 + R() * 30, r = 4 + R() * 12; s += `<circle cx="${x.toFixed(0)}" cy="${y.toFixed(0)}" r="${r.toFixed(0)}" fill="#34344A" stroke="#1d1b2e" stroke-width="1.5"/>`; }
+  s += `<g stroke="#CDE7FF" stroke-width="2.5" fill="#2E2E44"><rect x="760" y="140" width="70" height="45" rx="10"/><path d="M795 140 L795 110 M780 110 L810 110"/><circle cx="795" cy="104" r="6" fill="#FF6B6B"/><rect x="772" y="152" width="14" height="10" fill="#7DF9FF"/><rect x="804" y="152" width="14" height="10" fill="#7DF9FF"/></g>`;
+  return s; })();
+const ALIEN_SCENE = `<defs>${glow('ag1', '#00F5D4')}${glow('ag2', '#F72585')}${glow('ag3', '#B8F2E6')}</defs>` + starfield(70, ['#B8F2E6', '#fff'], 9, 300)
+  + `<circle cx="180" cy="110" r="120" fill="url(#ag3)" opacity=".35"/><circle cx="180" cy="110" r="44" fill="#9EF01A" stroke="#1d1b2e" stroke-width="3" opacity=".9"/><circle cx="260" cy="70" r="16" fill="#F72585" stroke="#1d1b2e" stroke-width="2"/>`
+  + (() => { let s = ''; const R = rng(4); for (let i = 0; i < 40; i++) { const x = R() * 1000, y = 120 + R() * 380, r = 2 + R() * 6; s += `<circle cx="${x.toFixed(0)}" cy="${y.toFixed(0)}" r="${(r * 3).toFixed(0)}" fill="url(#${R() > .5 ? 'ag1' : 'ag2'})"/><circle cx="${x.toFixed(0)}" cy="${y.toFixed(0)}" r="${r.toFixed(1)}" fill="${R() > .5 ? '#00F5D4' : '#FF8FD8'}"/>`; } return s; })();
+const ALIEN_SKY = (() => { let s = '<rect x="-10" y="195" width="1020" height="40" fill="#05302C" stroke="#00F5D4" stroke-width="2"/>'; const R = rng(31);
+  for (let i = 0; i < 14; i++) { const x = 20 + i * 72 + R() * 20, h = 50 + R() * 110, c = ['#00F5D4', '#F72585', '#9EF01A', '#4CC9F0'][i % 4];
+    if (i % 3 === 0) s += `<path d="M${x} 200 Q${x - 25} ${200 - h / 2} ${x + 5} ${200 - h} Q${x + 30} ${200 - h / 2} ${x + 8} 200 Z" fill="#0B4F4A" stroke="${c}" stroke-width="2.5"/>${[0.3, .55, .8].map(k => `<circle cx="${x + 3}" cy="${200 - h * k}" r="4" fill="${c}"/>`).join('')}`;
+    else s += `<rect x="${x - 4}" y="${200 - h * 0.6}" width="8" height="${h * 0.6}" fill="#0E6B63" stroke="#1d1b2e" stroke-width="2"/><ellipse cx="${x}" cy="${200 - h * 0.6}" rx="${22 + R() * 14}" ry="${14 + R() * 6}" fill="${c}" stroke="#1d1b2e" stroke-width="2.5" opacity=".9"/><ellipse cx="${x}" cy="${200 - h * 0.6}" rx="40" ry="26" fill="${c}" opacity=".18"/>`; }
+  return s; })();
+const swirl = (cx: number, cy: number, r: number, c: string) => [1, .72, .46].map((k, i) => `<path d="M${cx - r * k} ${cy} A${r * k} ${r * k * 0.8} 0 1 1 ${cx + r * k * 0.6} ${cy + r * k * 0.5}" fill="none" stroke="${i % 2 ? '#F6E27F' : c}" stroke-width="${7 - i * 2}" stroke-linecap="round"/>`).join('');
+const STARRY_SCENE = `<defs>${glow('sg', '#F6E27F')}</defs>`
+  + swirl(420, 210, 120, '#8EC5FF') + swirl(620, 170, 80, '#CDE7FF')
+  + `<path d="M0 300 C150 250 300 340 450 290 S750 250 1000 300" fill="none" stroke="#8EC5FF" stroke-width="8" stroke-linecap="round" opacity=".7"/><path d="M0 330 C200 290 350 360 520 320 S820 280 1000 330" fill="none" stroke="#F6E27F" stroke-width="4" stroke-linecap="round" opacity=".6"/>`
+  + [[120, 100, 18], [260, 70, 12], [790, 90, 14], [900, 200, 12], [180, 230, 10], [700, 330, 10]].map(([x, y, r]) => `<circle cx="${x}" cy="${y}" r="${r * 3}" fill="url(#sg)"/>${[1.9, 1.4].map(k => `<circle cx="${x}" cy="${y}" r="${r * k}" fill="none" stroke="#F6E27F" stroke-width="3" opacity=".8"/>`).join('')}<circle cx="${x}" cy="${y}" r="${r * 0.8}" fill="#FFF6C8"/>`).join('')
+  + `<circle cx="900" cy="80" r="70" fill="url(#sg)"/><circle cx="900" cy="80" r="40" fill="#F6C84C" stroke="#E8A317" stroke-width="5"/><circle cx="918" cy="70" r="34" fill="#1E3F8A"/>`;
+const STARRY_SKY = (() => { let s = '<rect x="-10" y="195" width="1020" height="40" fill="#1B3B2A"/>'; const R = rng(41);
+  for (let i = 0; i < 16; i++) { const x = 160 + i * 52, h = 22 + R() * 26; s += `<g stroke="#0B1D51" stroke-width="2.5"><rect x="${x}" y="${200 - h}" width="40" height="${h}" fill="${['#3E5C8A', '#4F6D9A', '#2E4A72'][i % 3]}"/><polygon points="${x - 4},${200 - h} ${x + 20},${185 - h} ${x + 44},${200 - h}" fill="#22355E"/>${R() > .4 ? `<rect x="${x + 14}" y="${206 - h}" width="10" height="9" fill="#F6E27F"/>` : ''}</g>`; }
+  s += `<g stroke="#0B1D51" stroke-width="2.5"><rect x="560" y="120" width="34" height="80" fill="#2E4A72"/><polygon points="560,120 577,40 594,120" fill="#22355E"/><rect x="571" y="140" width="12" height="16" fill="#F6E27F"/></g>`;
+  s += `<path d="M70 205 C40 150 95 120 60 70 C90 40 70 10 85 -30 C110 20 100 50 120 80 C100 120 140 150 110 205 Z" fill="#101A12" stroke="#2F5D3A" stroke-width="4"/><path d="M80 190 C70 150 100 120 85 60" stroke="#3E7A4C" stroke-width="3" fill="none"/>`;
+  return s; })();
+const DESERT_SCENE = `<defs>${glow('dg1', '#FFD166')}${glow('dg2', '#FF7B00')}</defs>`
+  + `<circle cx="760" cy="140" r="150" fill="url(#dg1)" opacity=".6"/><circle cx="760" cy="140" r="58" fill="#FFE29A" stroke="#1d1b2e" stroke-width="3"/><circle cx="880" cy="220" r="80" fill="url(#dg2)" opacity=".6"/><circle cx="880" cy="220" r="28" fill="#FF9F1C" stroke="#1d1b2e" stroke-width="3"/>`
+  + `<circle cx="220" cy="130" r="70" fill="#C97B4A" stroke="#1d1b2e" stroke-width="3" opacity=".65"/><ellipse cx="220" cy="130" rx="120" ry="18" fill="none" stroke="#F4D35E" stroke-width="4" opacity=".7" transform="rotate(-15 220 130)"/>`
+  + (() => { let s = ''; const R = rng(8); for (let i = 0; i < 30; i++) s += `<line x1="${(R() * 1000).toFixed(0)}" y1="${(250 + R() * 250).toFixed(0)}" x2="${(R() * 1000).toFixed(0)}" y2="${(250 + R() * 250).toFixed(0)}" stroke="#FFE8C2" stroke-width="1" opacity=".18"/>`; return s; })();
+const DESERT_SKY = (() => { let s = ''; const R = rng(51);
+  s += `<path d="M-10 235 L-10 180 Q120 150 260 182 T560 176 T860 170 T1010 180 L1010 235 Z" fill="#C46A2A" stroke="#1d1b2e" stroke-width="3"/>`;
+  [[90, 90, 30], [300, 130, 26], [470, 70, 22], [640, 110, 34], [850, 80, 28]].forEach(([x, h, w], i) => {
+    s += `<g stroke="#1d1b2e" stroke-width="2.5" fill="#4A2512"><path d="M${x} 190 L${x} ${190 - h} L${x + w * 0.4} ${180 - h} L${x + w * 0.7} ${195 - h} L${x + w} ${185 - h} L${x + w} 190 Z"/>${[0.3, 0.55].map(k => `<rect x="${x + w * 0.3}" y="${190 - h * (1 - k)}" width="${w * 0.35}" height="8" fill="${i % 2 ? '#FF7B00' : '#2A1408'}"/>`).join('')}</g>`; });
+  s += `<g stroke="#1d1b2e" stroke-width="2.5"><path d="M380 190 A50 50 0 0 1 480 190 Z" fill="#7A3E1D"/><path d="M420 150 L432 140 L446 152" stroke="#FFD166" fill="none"/><path d="M700 190 A36 36 0 0 1 772 190 Z" fill="#7A3E1D"/></g>`;
+  for (let i = 0; i < 8; i++) s += `<line x1="${R() * 1000}" y1="${200 + R() * 25}" x2="${R() * 1000}" y2="${200 + R() * 25}" stroke="#F4D35E" stroke-width="1.5" opacity=".35"/>`;
+  return s; })();
+
 export const SKINS: Skin[] = [
   { id: 'plain', icon: '⬜', name: 'Plain', ja: 'ふつう', sky: '', ground: '', road: '', scene: '', walkers: [] },
   { id: 'sunny', icon: '🌞', name: 'Sunny Town', ja: 'はれの町', sky: 'linear-gradient(#8FD3FF,#D9F2FF 70%)', ground: '#8BD46E', road: '#6B6F80',
@@ -55,6 +114,16 @@ export const SKINS: Skin[] = [
   { id: 'beach', icon: '🏖️', name: 'Beach Town', ja: 'うみの町', sky: 'linear-gradient(#7FD8F0,#E8FBFF 70%)', ground: '#F4DFA0', road: '#3FA9D6',
     scene: `<circle cx="820" cy="90" r="44" fill="#FFB347" stroke="${INK}" stroke-width="3"/>${cloud(250, 80, '#fff')}`,
     walkers: [['🦀', 'crab'], ['🐢', 'turtle'], ['🐬', 'dolphin'], ['🐳', 'whale'], ['🐙', 'octopus'], ['🍉', 'watermelon', 'roll'], ['🍦', 'ice cream'], ['🕊️', 'bird', 'fly'], ['☀️', 'sun', 'fly']] },
+  { id: 'neon', icon: '🌆', name: 'Neon Galaxy', ja: 'ネオン銀河', jhs: true, sky: 'linear-gradient(#0B0221,#2B0A4F 55%,#5A189A)', ground: '#14002E', road: '#1A0036', scene: NEON_SCENE, skyline: NEON_SKY,
+    walkers: [['🏎️', 'race car', 'roll'], ['🎸', 'guitar'], ['🎮', 'video game'], ['📱', 'smartphone'], ['🎤', 'microphone'], ['💻', 'computer'], ['🚀', 'rocket', 'fly'], ['✨', 'sparkle', 'fly'], ['🎶', 'music', 'fly']] },
+  { id: 'deep', icon: '🕳️', name: 'Deep Space', ja: '深宇宙とブラックホール', jhs: true, sky: 'linear-gradient(#000004,#070726 60%,#14143D)', ground: '#23232F', road: '#15151F', scene: DEEP_SCENE, skyline: DEEP_SKY,
+    walkers: [['🧑‍🚀', 'astronaut'], ['🚀', 'rocket', 'fly'], ['🌍', 'Earth', 'fly'], ['🌕', 'full moon', 'fly'], ['🌑', 'new moon', 'fly'], ['⭐', 'star', 'fly'], ['💎', 'diamond', 'roll'], ['🔮', 'crystal ball', 'roll'], ['🛫', 'airplane', 'fly']] },
+  { id: 'alien', icon: '🪼', name: 'Alien Glow', ja: '光る異星', jhs: true, sky: 'linear-gradient(#001014,#00303A 60%,#04695F)', ground: '#05302C', road: '#04221F', scene: ALIEN_SCENE, skyline: ALIEN_SKY,
+    walkers: [['🐙', 'octopus'], ['🍄', 'mushroom'], ['🐌', 'snail'], ['🪲', 'beetle'], ['🦋', 'butterfly', 'fly'], ['🐠', 'tropical fish', 'fly'], ['🐟', 'fish', 'fly'], ['🦈', 'shark', 'fly'], ['🐬', 'dolphin', 'fly']] },
+  { id: 'starry', icon: '🌌', name: 'Starry Night', ja: '星月夜', jhs: true, sky: 'linear-gradient(#0B1D51,#1E3F8A 60%,#2C5BA8)', ground: '#1B3B2A', road: '#152B22', scene: STARRY_SCENE, skyline: STARRY_SKY,
+    walkers: [['🎻', 'violin'], ['🎹', 'piano'], ['🎨', 'art'], ['🖌️', 'paintbrush'], ['🌻', 'sunflower'], ['🐱', 'cat'], ['🕊️', 'dove', 'fly'], ['🌙', 'moon', 'fly'], ['⭐', 'star', 'fly']] },
+  { id: 'desert', icon: '🏜️', name: 'Desert Planet', ja: '砂の惑星', jhs: true, sky: 'linear-gradient(#2A1206,#9C3D10 55%,#F4A259)', ground: '#C46A2A', road: '#5C2E12', scene: DESERT_SCENE, skyline: DESERT_SKY,
+    walkers: [['🐪', 'camel'], ['🐍', 'snake'], ['🧳', 'suitcase', 'roll'], ['🏎️', 'buggy', 'roll'], ['🧑‍🚀', 'explorer'], ['🦅', 'eagle', 'fly'], ['🛫', 'airship', 'fly'], ['🔥', 'fire'], ['💎', 'crystal', 'roll']] },
 ];
 const TOWN_COLORS: Record<string, [string[], string[], string, string]> = {
   sunny: [['#FFF3BF', '#FFD8A8', '#D0EBFF'], ['#E03131', '#1971C2', '#2F9E44'], '#A5D8FF', '#51CF66'],
@@ -64,7 +133,7 @@ const TOWN_COLORS: Record<string, [string[], string[], string, string]> = {
   beach: [['#FFF9DB', '#E3FAFC', '#FFF0F6'], ['#1098AD', '#F76707', '#0CA678'], '#C5F6FA', '#40C057'],
 };
 
-const ORDER = ['sunny', 'night', 'snow', 'sakura', 'beach'];
+const ORDER = ['sunny', 'night', 'snow', 'sakura', 'beach', 'neon', 'deep', 'alien', 'starry', 'desert'];
 const getSkin = () => { const id = store.get<string>('townSkin', 'plain'); return SKINS.find(s => s.id === id) || SKINS[0]; };
 const isGameRoute = () => /^#\/(g\d|daily)\/[^/]+\/[^/]+/.test(location.hash || '') || /^#\/daily\/[^/]+\/./.test(location.hash || '');
 /* faces, hands, arrows and signs don't make good town characters */
@@ -138,7 +207,7 @@ function tapChar(el: HTMLElement, swap = true) {
 function sentence(): string {
   const m = (location.hash || '').match(/^#\/(g\d)\/(u\d+)/);
   let key = m ? m[1] + '/' + m[2] : '';
-  if (!KEY_SENTENCES[key]) key = rnd(Object.keys(KEY_SENTENCES));
+  if (!KEY_SENTENCES[key]) { const ks = Object.keys(KEY_SENTENCES); const j = ks.filter(k => /^g[789]\//.test(k)); key = rnd(getSkin().jhs && j.length ? j : ks); }
   const list = KEY_SENTENCES[key] || ['Hello!'];
   const [g, u] = key.split('/');
   const U = DATA.find(G => G.id === g)?.units.find(x => x.id === u);
@@ -163,6 +232,8 @@ function css() {
     + '#ua-street{position:fixed;left:0;right:0;bottom:0;height:112px;z-index:40;pointer-events:none;overflow:hidden}'
     + '#ua-street .ua-road{position:absolute;left:0;right:0;bottom:0;height:22px;border-top:3px solid #1d1b2e;background:var(--ua-road)}'
     + '#ua-street .ua-road::after{content:"";position:absolute;left:0;right:0;top:9px;height:3px;background:repeating-linear-gradient(90deg,#fff 0 26px,transparent 26px 52px);opacity:.8}'
+    + 'html.ua-town-jhs #ua-street .ua-road{border-top-color:#7DF9FF;box-shadow:0 -2px 12px rgba(125,249,255,.5)}html.ua-town-jhs .ua-bub{background:#0B0221;color:#fff;border-color:#7DF9FF;box-shadow:0 0 12px #7DF9FF}html.ua-town-jhs .ua-bub .ua-ono{color:#FFE45E}html.ua-town-jhs #ua-plane .ua-banner{background:#0B0221;color:#7DF9FF;border-color:#7DF9FF;box-shadow:0 0 10px #7DF9FF}'
+    + 'html.ua-town-jhs .ua-sc .ua-bod svg,html.ua-town-jhs .ua-walk .ua-bod svg{filter:drop-shadow(0 0 6px rgba(125,249,255,.55))}'
     + 'html.ua-town-street body{padding-bottom:116px!important}html.ua-town:not(.ua-town-street) #ua-street,html.ua-town:not(.ua-town-street) .ua-side,html.ua-town:not(.ua-town-street) #ua-plane{display:none}'
     + '.ua-walk{position:absolute;left:0;bottom:14px;width:70px;height:70px;pointer-events:auto;cursor:pointer;animation:ua-go var(--d) linear var(--dl) infinite;will-change:transform;-webkit-tap-highlight-color:transparent;touch-action:manipulation;user-select:none}'
     + '.ua-walk.ua-back{animation-name:ua-goback}.ua-walk.ua-fly{bottom:56px;width:52px;height:52px}'
@@ -317,27 +388,120 @@ function makePlane() {
   document.body.appendChild(pl);
 }
 
+
+/* ---------- 🎵 JHS world music: made live with Web Audio (no files), only on the home page ---------- */
+const isHome = () => { const h = location.hash || ''; return h === '' || h === '#' || h === '#/'; };
+function soundVol(): number {
+  try { if (document.querySelector('.u-tools button[aria-label="Sound off"]')) return 0; const st = store.get<any>('settings', {}); if (st && st.sound === false) return 0; return typeof st?.volume === 'number' ? st.volume : 0.7; } catch { return 0.7; }
+}
+const mtof = (m: number) => 440 * Math.pow(2, (m - 69) / 12);
+type Song = { bpm: number; steps: number; play: (step: number, bar: number, t: number, sd: number) => void; drone?: [number, OscillatorType, number, number][] };
+let M: { ctx: AudioContext; out: GainNode; delay: DelayNode; fb: GainNode; id: string; timer: any; next: number; step: number; drones: OscillatorNode[] } | null = null;
+function vox(f: number, t: number, dur: number, type: OscillatorType = 'triangle', g = 0.2, cut = 2000, atk = 0.01, wet = 0.3) {
+  if (!M) return; const a = M.ctx;
+  const o = a.createOscillator(), gn = a.createGain(), lp = a.createBiquadFilter();
+  o.type = type; o.frequency.setValueAtTime(f, t); lp.type = 'lowpass'; lp.frequency.value = cut;
+  gn.gain.setValueAtTime(0.0001, t); gn.gain.linearRampToValueAtTime(g, t + atk); gn.gain.exponentialRampToValueAtTime(0.0001, t + dur);
+  o.connect(lp); lp.connect(gn); gn.connect(M.out);
+  if (wet > 0) { const w = a.createGain(); w.gain.value = wet; gn.connect(w); w.connect(M.delay); }
+  o.start(t); o.stop(t + dur + 0.05);
+}
+function hit(t: number, g = 0.15, hp = 200, dur = 0.12) {
+  if (!M) return; const a = M.ctx; const buf = a.createBuffer(1, Math.floor(a.sampleRate * dur), a.sampleRate);
+  const d = buf.getChannelData(0); for (let i = 0; i < d.length; i++) d[i] = (Math.random() * 2 - 1) * (1 - i / d.length);
+  const sr = a.createBufferSource(); sr.buffer = buf; const f = a.createBiquadFilter(); f.type = 'bandpass'; f.frequency.value = hp; const gn = a.createGain(); gn.gain.value = g;
+  sr.connect(f); f.connect(gn); gn.connect(M.out); sr.start(t);
+}
+const chordAt = (ch: number[][], bar: number) => ch[bar % ch.length];
+const SONGS: Record<string, Song> = {
+  /* synthwave: bass 8ths + arpeggio 16ths, Am F C G */
+  neon: { bpm: 96, steps: 16, play(st, bar, t, sd) {
+    const C = chordAt([[57, 60, 64], [53, 57, 60], [48, 52, 55], [55, 59, 62]], bar);
+    if (st % 2 === 0) vox(mtof(C[0] - 24), t, sd * 1.8, 'sawtooth', 0.16, 500, 0.005, 0);
+    const arp = [0, 1, 2, 1, 2, 0, 1, 2]; vox(mtof(C[arp[st % 8]] + 12), t, sd * 0.9, 'square', 0.05, 1600, 0.005, 0.35);
+    if (st === 0) C.forEach(n => vox(mtof(n), t, sd * 16, 'sawtooth', 0.025, 900, 0.6, 0.2));
+    if (st % 4 === 0) hit(t, 0.12, 120, 0.15); if (st % 8 === 4) hit(t, 0.08, 2500, 0.1);
+  } },
+  /* deep space: low drone + slow shimmering pings */
+  deep: { bpm: 54, steps: 8, drone: [[41.2, 'sine', 0.09, 0], [61.7, 'sine', 0.05, 0], [82.4, 'triangle', 0.02, 0]], play(st, bar, t, sd) {
+    const L = [64, 66, 68, 71, 73, 76, 78, 83];
+    if (st === 0 || (st === 5 && bar % 2)) vox(mtof(L[(bar * 3 + st) % L.length]), t, sd * 10, 'sine', 0.06, 4000, 0.3, 0.6);
+    if (st === 0 && bar % 4 === 0) vox(mtof(40), t, sd * 16, 'sine', 0.08, 300, 2, 0.2);
+  } },
+  /* alien: random pentatonic plucks with echo, soft heartbeat */
+  alien: { bpm: 84, steps: 16, drone: [[65.4, 'sine', 0.04, 0]], play(st, bar, t, sd) {
+    const P = [72, 74, 77, 79, 81, 84, 86, 89];
+    if (Math.random() < 0.32) vox(mtof(P[Math.floor(Math.random() * P.length)]), t, 0.45, 'triangle', 0.07, 3000, 0.003, 0.55);
+    if (st === 0 || st === 3) vox(mtof(36), t, 0.4, 'sine', 0.14, 400, 0.01, 0);
+    if (st % 4 === 2 && Math.random() < 0.4) vox(mtof(96 + Math.floor(Math.random() * 5)), t, 0.2, 'sine', 0.02, 6000, 0.002, 0.7);
+  } },
+  /* starry night: gentle waltz in E-flat (3/4 = 6 eighths) */
+  starry: { bpm: 138, steps: 6, play(st, bar, t, sd) {
+    const ch = chordAt([[51, 55, 58], [56, 60, 63], [58, 62, 65], [51, 55, 58], [48, 51, 55], [56, 60, 63], [58, 62, 65], [51, 55, 58]], bar);
+    if (st === 0) vox(mtof(ch[0] - 12), t, sd * 5, 'triangle', 0.16, 1200, 0.01, 0.15);
+    if (st === 2 || st === 4) ch.forEach(n => vox(mtof(n), t, sd * 1.8, 'triangle', 0.045, 1800, 0.01, 0.2));
+    const mel = [[70, 0, 67, 0, 65, 67], [68, 0, 72, 0, 70, 68], [70, 0, 74, 0, 72, 70], [67, 0, 0, 0, 63, 65], [67, 0, 63, 0, 60, 63], [68, 0, 67, 0, 65, 63], [65, 0, 70, 0, 68, 65], [63, 0, 0, 0, 0, 0]][bar % 8];
+    if (mel[st]) vox(mtof(mel[st] + 12), t, sd * (mel[st + 1] === 0 ? 2.6 : 1.2), 'sine', 0.08, 3000, 0.02, 0.35);
+  } },
+  /* desert planet: Hijaz drone + frame drum */
+  desert: { bpm: 76, steps: 8, drone: [[73.4, 'sawtooth', 0.05, 0], [110, 'sawtooth', 0.025, 0]], play(st, bar, t, sd) {
+    const H = [62, 63, 66, 67, 69, 70, 72, 74];
+    if ([0, 3, 6].includes(st)) hit(t, st === 0 ? 0.22 : 0.12, st === 0 ? 90 : 300, 0.18);
+    if (st === 0 && bar % 2 === 0 || st === 4 && Math.random() < 0.6) { const n = H[(bar * 5 + st) % H.length]; vox(mtof(n), t, sd * 3, 'sawtooth', 0.04, 1400, 0.05, 0.45); }
+    if (st === 7 && bar % 4 === 3) vox(mtof(74), t, sd * 6, 'triangle', 0.05, 2000, 0.1, 0.6);
+  } },
+};
+function stopMusic() {
+  if (!M) return; const m = M; M = null; clearInterval(m.timer);
+  try { m.out.gain.setTargetAtTime(0, m.ctx.currentTime, 0.25); } catch { /* ignore */ }
+  setTimeout(() => { try { m.drones.forEach(o => o.stop()); m.ctx.close(); } catch { /* ignore */ } }, 900);
+}
+function music() {
+  if (typeof window === 'undefined') return;
+  const skin = getSkin(); const vol = soundVol();
+  const want = !!skin.jhs && !!SONGS[skin.id] && isHome() && !document.hidden && vol > 0;
+  if (!want) { stopMusic(); return; }
+  if (M && M.id === skin.id) { if (M.ctx.state === 'suspended') M.ctx.resume().catch(() => {}); M.out.gain.setTargetAtTime(0.5 * vol, M.ctx.currentTime, 0.3); return; }
+  stopMusic();
+  let ctx: AudioContext; try { const C: any = (window as any).AudioContext || (window as any).webkitAudioContext; if (!C) return; ctx = new C(); } catch { return; }
+  const out = ctx.createGain(); out.gain.value = 0; out.connect(ctx.destination); out.gain.setTargetAtTime(0.5 * vol, ctx.currentTime, 0.8);
+  const delay = ctx.createDelay(1); delay.delayTime.value = 0.36; const fb = ctx.createGain(); fb.gain.value = 0.38; const dl = ctx.createBiquadFilter(); dl.type = 'lowpass'; dl.frequency.value = 2500;
+  delay.connect(dl); dl.connect(fb); fb.connect(delay); dl.connect(out);
+  const song = SONGS[skin.id];
+  M = { ctx, out, delay, fb, id: skin.id, timer: 0, next: ctx.currentTime + 0.1, step: 0, drones: [] };
+  (song.drone || []).forEach(([f, type, g]) => { const o = ctx.createOscillator(), gn = ctx.createGain(), lp = ctx.createBiquadFilter(); o.type = type; o.frequency.value = f; lp.type = 'lowpass'; lp.frequency.value = 500; gn.gain.value = g;
+    const lfo = ctx.createOscillator(), lg = ctx.createGain(); lfo.frequency.value = 0.07 + Math.random() * 0.05; lg.gain.value = g * 0.6; lfo.connect(lg); lg.connect(gn.gain); lfo.start();
+    o.connect(lp); lp.connect(gn); gn.connect(out); o.start(); M!.drones.push(o, lfo); });
+  const sd = 60 / song.bpm / (song.steps === 6 ? 2 : song.steps === 8 ? 2 : 4);
+  M.timer = setInterval(() => {
+    if (!M) return; if (M.ctx.state === 'suspended') return;
+    while (M.next < M.ctx.currentTime + 0.25) { const st = M.step % song.steps, bar = Math.floor(M.step / song.steps); try { song.play(st, bar, M.next, sd); } catch { /* ignore */ } M.next += sd; M.step++; }
+    if (M.next < M.ctx.currentTime) M.next = M.ctx.currentTime + 0.05;
+  }, 90);
+  if (ctx.state === 'suspended') ctx.resume().catch(() => {});
+}
+
 function clear() { ['ua-town-bg', 'ua-street', 'ua-plane', 'ua-clockbox'].forEach(id => document.getElementById(id)?.remove()); document.querySelectorAll('.ua-side').forEach(e => e.remove()); lastSig = ''; }
 function render() {
   if (typeof document === 'undefined' || !document.body) return;
   css(); clear();
   const skin = getSkin(); const r = document.documentElement;
-  if (skin.id === 'plain') { r.classList.remove('ua-town', 'ua-town-street', 'ua-town-dark'); ['--ua-sky', '--ua-road', '--ua-ico'].forEach(v => r.style.removeProperty(v)); return; }
-  r.classList.add('ua-town'); r.classList.toggle('ua-town-dark', skin.id === 'night');
+  if (skin.id === 'plain') { r.classList.remove('ua-town', 'ua-town-street', 'ua-town-dark', 'ua-town-jhs'); music(); ['--ua-sky', '--ua-road', '--ua-ico'].forEach(v => r.style.removeProperty(v)); return; }
+  r.classList.add('ua-town'); r.classList.toggle('ua-town-dark', skin.id === 'night' || !!skin.jhs); r.classList.toggle('ua-town-jhs', !!skin.jhs);
   r.style.setProperty('--ua-sky', skin.sky); r.style.setProperty('--ua-road', skin.road); r.style.setProperty('--ua-ico', `"${skin.icon}"`);
-  const [wall, roof, win, top] = TOWN_COLORS[skin.id];
+  const TC = TOWN_COLORS[skin.id];
   const bg = document.createElement('div'); bg.id = 'ua-town-bg'; bg.setAttribute('aria-hidden', 'true');
   bg.innerHTML = `<svg class="ua-tsky" viewBox="0 0 1000 520" preserveAspectRatio="xMidYMin slice">${skin.scene}</svg>`
-    + `<svg class="ua-thouses" viewBox="0 0 1000 230" preserveAspectRatio="xMidYMax slice"><rect x="-10" y="195" width="1020" height="40" fill="${skin.ground}" stroke="${INK}" stroke-width="3"/>${town(wall, roof, win, top)}</svg>`;
+    + `<svg class="ua-thouses" viewBox="0 0 1000 230" preserveAspectRatio="xMidYMax slice">${skin.skyline || `<rect x="-10" y="195" width="1020" height="40" fill="${skin.ground}" stroke="${INK}" stroke-width="3"/>${town(TC[0], TC[1], TC[2], TC[3])}`}</svg>`;
   const st = document.createElement('div'); st.id = 'ua-street';
   st.innerHTML = '<div class="ua-road"></div>';
   skin.walkers.forEach((w, i) => st.appendChild(makeWalker(w, i, skin.walkers.length)));
   document.body.appendChild(bg); document.body.appendChild(st);
-  makePlane(); makeClock(); route();
+  makePlane(); makeClock(); route(); music();
 }
-function route() { const r = document.documentElement; r.classList.toggle('ua-town-street', r.classList.contains('ua-town') && !isGameRoute()); lastSig = ''; layout(); }
+function route() { const r = document.documentElement; r.classList.toggle('ua-town-street', r.classList.contains('ua-town') && !isGameRoute()); lastSig = ''; layout(); music(); }
 function layout() { if (getSkin().id === 'plain') return; try { sides(); placeClock(); } catch { /* ignore */ } }
-function ensure() { if (getSkin().id !== 'plain' && (!document.getElementById('ua-street') || !document.getElementById('ua-town-bg') || !document.getElementById('ua-clockbox'))) render(); else layout(); }
+function ensure() { music(); if (getSkin().id !== 'plain' && (!document.getElementById('ua-street') || !document.getElementById('ua-town-bg') || !document.getElementById('ua-clockbox'))) render(); else layout(); }
 function toast(t: string) { document.querySelectorAll('.ua-toast').forEach(e => e.remove()); const d = document.createElement('div'); d.className = 'ua-toast'; d.textContent = t; document.body.appendChild(d); setTimeout(() => d.remove(), 1800); }
 
 export function setSkin(id: string) { store.set('townSkin', id); render(); }
@@ -357,15 +521,20 @@ function themeClick(e: any) {
   else { setSkin('plain'); toast(isDark() ? '🌑 Dark' : '☀️ Light'); }
 }
 
-(function start() {
-  if (typeof window === 'undefined' || typeof document === 'undefined') return;
+let started = false;
+/** called from games/sentences.tsx (package.json has sideEffects:false, so a bare import would be dropped) */
+export function startTown() {
+  if (started || typeof window === 'undefined' || typeof document === 'undefined') return; started = true;
   const go = () => setTimeout(() => { render(); setInterval(ensure, 1500); setInterval(tick, 1000); }, 400);
   if (document.readyState === 'complete') go(); else window.addEventListener('load', go);
   window.addEventListener('click', themeClick, true);
   window.addEventListener('hashchange', () => setTimeout(route, 60));
   let rz = 0; window.addEventListener('resize', () => { clearTimeout(rz); rz = setTimeout(layout, 150) as any; });
-  document.addEventListener('visibilitychange', () => ['ua-street', 'ua-plane'].forEach(id => document.getElementById(id)?.classList.toggle('ua-paused', document.hidden)));
-})();
+  document.addEventListener('visibilitychange', () => { ['ua-street', 'ua-plane'].forEach(id => document.getElementById(id)?.classList.toggle('ua-paused', document.hidden)); music(); });
+  /* browsers only allow sound after a tap: try again on every tap (cheap when already playing) */
+  window.addEventListener('pointerdown', () => setTimeout(music, 30), true);
+}
+startTown();
 
 /** kept so an older pages/main.tsx still builds; the picker now lives in the 🌓 button */
 export function SkinButton() { return null; }
