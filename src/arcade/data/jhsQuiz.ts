@@ -150,7 +150,7 @@ u7|English ___ spoken in many countries.|英語は多くの国で話されてい
 u7|The Taj Mahal is loved ___ many people.|タージ・マハルは多くの人に愛されています。|by|of;to;for
 u7|This bird is ___ “toki” in Japanese.|この鳥は日本語で「トキ」と呼ばれています。|called|call;calling;calls
 u7|“Is this cake made by your mother?” (Yes) You answer …|「このケーキはお母さんが作ったの？」（はい）|Yes, it is.|Yes, she is.;Yes, it does.;Yes, she made.
-u7|Hamlet was ___ by Shakespeare.|『ハムレット』はシェイクスピアによって書かれました。|written|wrote;write;writing
+u7|This letter was ___ by Ken.|この手紙はケンによって書かれました。|written|wrote;write;writing
 u7|These cars are ___ in Japan.|これらの車は日本で作られています。|made|make;making;makes
 u7|“Where is a lot of coffee grown?” Which is right?|「コーヒーがたくさん育てられているのはどこ？」の正しい答えは？|It is grown in Brazil.|It grows Brazil.;It is grow in Brazil.;Brazil is grown.
 u0|We ___ a great time in Okinawa last spring.|この前の春、沖縄でとても楽しく過ごしました。|had|have;has;having
@@ -188,7 +188,7 @@ u6|She is the ___ student in our class.|彼女はクラスで一番背が高い�
 u6|This is the most ___ movie of all.|これは全部の中で一番わくわくする映画です。|exciting|excited;excite;excitedly
 u6|Tokyo is ___ than Tsukuba.|東京はつくばより大きいです。|bigger|big;biggest;more big
 u6|My bag is as ___ as yours.|私のかばんはあなたのと同じくらい大きいです。|big|bigger;biggest;more big
-u6|Which is the biggest planet?|一番大きい惑星は？|Jupiter|Mars;Earth;Venus
+u6|This is the ___ day of my life!|今日は人生で最高の日です！|best|good;better;most good
 u7|This song ___ by many young people.|この歌は多くの若者に愛されています。|is loved|loves;is love;loved
 u7|Is English ___ in Australia?|オーストラリアでは英語が話されていますか。|spoken|speak;speaking;spoke
 u7|The window was broken ___ Ken.|窓はケンによって割られました。|by|of;from;for
