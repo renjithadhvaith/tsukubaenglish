@@ -4,7 +4,8 @@
 import { useEffect, useMemo, useState } from 'react';
 import { DATA } from '../lib/core';
 import { builtinQuiz, allEsQuiz, quizKey } from '../data/esQuiz';
-import { customVersion as rowsVersion, refreshCustom, customRows, addCustom, updateCustom, deleteCustom, checkQ, onCustomChange, lastStatus } from '../lib/quizbank';
+import { levelHints } from '../lib/level';
+import { normQ, lastAdded, customVersion as rowsVersion, refreshCustom, customRows, addCustom, updateCustom, deleteCustom, checkQ, onCustomChange, lastStatus } from '../lib/quizbank';
 
 const GR = [['g3', 'Grade 3'], ['g4', 'Grade 4'], ['g5', 'Grade 5'], ['g6', 'Grade 6'], ['g7', '中1'], ['g8', '中2'], ['g9', '中3']];
 type Draft = { q: string; ja: string; a: string; w1: string; w2: string; w3: string; pic: string };
@@ -23,20 +24,73 @@ function parseLine(raw: string) {
   return { q: p[0] || '', ja: p[1] || '', a: p[2] || '', x: (p[3] || '').split(';').map(s => s.trim()).filter(Boolean), pic: p[4] || '' };
 }
 
+
+/* When an AI chat (or copying) loses the line breaks, many questions arrive on ONE line:
+   "q | ja | right | w1; w2; w3 NEXT QUESTION | ja | right | w1; w2; w3 …". Split them again:
+   the next question starts after the 3rd wrong answer (after its full stop, or at the next capital letter). */
+const EMOJI_START = /^(\p{Extended_Pictographic}(?:\uFE0F|\u200D\p{Extended_Pictographic}|\p{Emoji_Modifier})*)\s*/u;
+function splitLastWrong(last: string): [string, string] {
+  const t = last.trim(); const re = /\s+(?=[A-Z“"‘'(])/g; let m: RegExpExecArray | null;
+  while ((m = re.exec(t))) {
+    const before = t.slice(0, m.index);
+    if (/,$/.test(before)) continue; // "No, I can’t." — the capital after a comma is part of the answer
+    return [before, t.slice(m.index + m[0].length)];
+  }
+  return [t, ''];
+}
+function parseMerged(line: string) {
+  const tk = line.split('|').map(x => x.trim()); const out: any[] = [];
+  let i = 0; let q = tk[0]; // q = the question that starts at token i
+  while (i + 3 < tk.length) {
+    const ja = tk[i + 1]; const a = tk[i + 2]; const parts = tk[i + 3].split(';').map(x => x.trim());
+    const [w3, rest] = splitLastWrong(parts.pop() || ''); const x = [...parts, w3].filter(Boolean);
+    let pic = ''; let next = rest; let at = i + 3; // token where the next question begins
+    if (!rest && i + 4 < tk.length) {
+      const e = tk[i + 4].match(EMOJI_START);
+      if (e) { pic = e[1]; next = tk[i + 4].slice(e[0].length); } else next = tk[i + 4];
+      at = i + 4;
+    }
+    out.push({ q, ja, a, x, pic, joined: true });
+    if (!next) break; i = at; q = next;
+  }
+  return out;
+}
+/** the whole box → questions (one per line, or several joined on one line) */
+function parseAll(text: string) {
+  const res: any[] = [];
+  text.split('\n').forEach(raw => {
+    const bars = (raw.match(/\|/g) || []).length;
+    if (bars > 5 && !raw.includes('\t')) parseMerged(raw.replace(/^\s*(?:\d+[.)]|[-*•])\s+/, '')).forEach(p => res.push(p));
+    else { const p = parseLine(raw); if (p) res.push(p); }
+  });
+  return res;
+}
+
 const EXAMPLE = `You use it on a rainy day. | 雨の日に使うものは？ | umbrella | ruler; pencil; cup
 This animal says “moo”. | 「モー」と鳴く動物は？ | cow | cat; dog; pig
 What shape is this? | この形は？ | star | heart; circle; square | ⭐
 He ___ English every day. | 彼は毎日英語を勉強します。 | studies | study; studying; studys`;
 
 /** a ready prompt for any AI chat (ChatGPT, Claude, Gemini…), filled in for this grade and unit */
-function aiPrompt(gLabel: string, book: string, es: boolean, unit: any, n: number): string {
+const LEVEL_RULE: Record<string, string> = {
+  g3: 'Level: 3rd grade elementary (Let’s Try 1), age 8–9. They know very few English words. Make most questions “What is this?” / “What color is this?” with an emoji, or “「けしゴム」 in English?”. Questions: 8 words or fewer. Answers: one word or a short greeting from this unit.',
+  g4: 'Level: 4th grade elementary (Let’s Try 2), age 9–10. Very easy English. Many questions can be “What is this?” with an emoji, or “「パン屋」 in English?”. Questions: 9 words or fewer. Answers: words or short phrases from this unit.',
+  g5: 'Level: 5th grade elementary (New Horizon 5), age 10–11. Easy English: short sentences in the present tense, “I can…”, “I want…”, “Where is…?”. Questions: 11 words or fewer.',
+  g6: 'Level: 6th grade elementary (New Horizon 6), age 11–12. Easy English, present and simple past (went, ate, saw). Questions: 12 words or fewer.',
+  g7: 'Level: 1st year junior high (New Horizon 1). Simple or medium: only grammar taught up to this unit (be, do/does, can, present continuous, simple past, was/were). Questions: 13 words or fewer.',
+  g8: 'Level: 2nd year junior high (New Horizon 2). Simple or medium: grammar up to this unit (future, when/if/because, to-infinitive, -ing, have to/must, comparison, passive). Questions: 15 words or fewer.',
+  g9: 'Level: 3rd year junior high (New Horizon 3). Simple or medium: grammar up to this unit (present perfect, It is … for … to …, indirect questions, relative pronouns, I wish / If I were). Questions: 17 words or fewer.',
+};
+function aiPrompt(gLabel: string, book: string, es: boolean, unit: any, n: number, gid = ''): string {
   const words = unit ? String(unit.text || '').split('\n').filter(l => l.includes('|')).map(l => l.split('|')[0].trim()).filter(Boolean).slice(0, 60) : [];
   return [
     `Write ${n} English quiz questions for Japanese ${es ? 'elementary' : 'junior high'} school students: ${book && book.includes(gLabel) ? book : gLabel + (book ? ' (' + book + ')' : '')}` + (unit ? `, ${typeof unit.n === 'number' ? 'Unit ' + unit.n : unit.title}: “${unit.title}”.` : ', any unit of the year.'),
     unit && unit.goal ? `Unit goal: ${unit.goal}` : '',
+    LEVEL_RULE[gid] || '',
+    'Keep every question simple or medium for Japanese children of this age. No difficult or rare words, no tricky grammar from later units.',
     words.length ? `Use mostly these words from the unit: ${words.join(', ')}.` : '',
     '',
-    'Answer with ONLY the question lines: no numbers, no headings, no explanations, no blank lines. One question per line in exactly this format:',
+    'Answer with ONLY the question lines, all inside ONE code block (so the line breaks are kept): no numbers, no headings, no explanations, no blank lines. One question per line in exactly this format:',
     'question | Japanese help | right answer | wrong 1; wrong 2; wrong 3 | emoji (optional)',
     '',
     'Rules (very important):',
@@ -54,7 +108,7 @@ function aiPrompt(gLabel: string, book: string, es: boolean, unit: any, n: numbe
 }
 
 export function QuizEditor() {
-  const [g, setG] = useState('g5'); const [u, setU] = useState(''); const [tab, setTab] = useState<'one' | 'many' | 'see'>('one');
+  const [g, setG] = useState('g5'); const [u, setU] = useState(''); const [tab, setTab] = useState<'one' | 'many' | 'see' | 'count'>('one');
   const [d, setD] = useState<Draft>(EMPTY); const [editId, setEditId] = useState<string | null>(null);
   const [paste, setPaste] = useState(''); const [msg, setMsg] = useState(''); const [busy, setBusy] = useState(false);
   const [aiN, setAiN] = useState(20);
@@ -65,16 +119,19 @@ export function QuizEditor() {
   const unitName = (id: string) => { if (!id) return 'Whole grade'; const x = units.find(y => y.id === id); return x ? (typeof x.n === 'number' ? 'Unit ' + x.n + ': ' : '') + x.title : id; };
 
   const gLabel = GR.find(x => x[0] === g)?.[1] || g; const G = DATA.find(x => x.id === g);
-  const prompt = aiPrompt(gLabel, G?.book || '', /^g[3-6]$/.test(g), u ? units.find(x => x.id === u) : null, aiN);
+  const prompt = aiPrompt(gLabel, G?.book || '', /^g[3-6]$/.test(g), u ? units.find(x => x.id === u) : null, aiN, g);
   const copyPrompt = async () => { try { await navigator.clipboard.writeText(prompt); setMsg('📋 Prompt copied. Paste it into your AI chat, then paste the answer below.'); } catch { setMsg('Could not copy: select the text in the box and copy it.'); } };
   const draftQ = { q: d.q.trim(), a: d.a.trim(), x: [d.w1, d.w2, d.w3].map(s => s.trim()).filter(Boolean), pic: d.pic.trim() };
-  const draftErr = checkQ(draftQ);
+  const draftDup = !editId && !!draftQ.q && allEsQuiz().some(x => x.g === g && normQ(x.q) + '|' + (x.pic || '') === normQ(draftQ.q) + '|' + draftQ.pic);
+  const draftErr = checkQ(draftQ).concat(draftDup ? ['This question is already in the games.'] : []);
+  const draftTips = draftErr.length ? [] : levelHints(draftQ, g);
   const pasted = useMemo(() => {
-    const have = new Set(allEsQuiz().filter(x => x.g === g).map(x => x.q.trim().toLowerCase())); const seen = new Set<string>();
-    return paste.split('\n').map(parseLine).filter(Boolean).map(p => {
-      const k = p.q.trim().toLowerCase(); const err = checkQ(p);
+    const have = new Set(allEsQuiz().filter(x => x.g === g).map(x => normQ(x.q) + '|' + (x.pic || ''))); const seen = new Set<string>();
+    return parseAll(paste).map(p => {
+      const k = normQ(p.q) + '|' + (p.pic || ''); const err = checkQ(p);
+      if (p.joined) { const wc = (t: string) => t.split(/\s+/).length; const longest = Math.max(wc(p.a), ...p.x.slice(0, -1).map(wc)); if (wc(p.x[p.x.length - 1] || '') > longest + 2 || /___/.test(p.x.join(' '))) err.push('Check this line: the line breaks were lost, so it may be cut in the wrong place.'); }
       if (k && have.has(k)) err.push('Already in the games.'); else if (k && seen.has(k)) err.push('Same question twice in the box.');
-      seen.add(k); return { ...p, err };
+      seen.add(k); return { ...p, err, tips: err.length ? [] : levelHints(p, g) };
     });
   }, [paste, g, rowsVersion()]);
   const good = pasted.filter(p => !p.err.length);
@@ -85,13 +142,14 @@ export function QuizEditor() {
   const saveOne = async () => {
     if (draftErr.length || busy) return; setBusy(true);
     const r = editId ? await updateCustom(editId, row({ ...draftQ, ja: d.ja })) : await addCustom([row({ ...draftQ, ja: d.ja })]);
-    setBusy(false); say(r, editId ? '✅ Question changed.' : '✅ Saved! Every tablet gets it next time a game opens.');
+    setBusy(false); say(r, editId ? '✅ Question changed.' : lastAdded() ? '✅ Saved! Every tablet gets it next time a game opens.' : 'This question was already saved, so nothing changed.');
     if (!r) { setD(EMPTY); setEditId(null); }
   };
   const saveMany = async () => {
     if (!good.length || busy) return; setBusy(true);
     const r = await addCustom(good.map(row)); setBusy(false);
-    say(r, `✅ Added ${good.length} question${good.length > 1 ? 's' : ''}.` + (pasted.length > good.length ? ` ${pasted.length - good.length} line(s) with ⚠️ were skipped: fix them and add again.` : ''));
+    const n = lastAdded(); const rep = good.length - n; const bad = pasted.length - good.length;
+    say(r, `✅ Added ${n} question${n === 1 ? '' : 's'}.` + (rep > 0 ? ` ${rep} ${rep === 1 ? 'was' : 'were'} already saved, so ${rep === 1 ? 'it was' : 'they were'} skipped.` : '') + (bad > 0 ? ` ${bad} line(s) with ⚠️ were not added: fix them and add again.` : ''));
     if (!r) setPaste(pasted.filter(p => p.err.length).map(p => [p.q, p.ja, p.a, p.x.join('; '), p.pic].join(' | ')).join('\n'));
   };
 
@@ -116,7 +174,7 @@ export function QuizEditor() {
       <style>{CSS}</style>
       <h2>🧠 Quiz questions (Fun Zone)</h2>
       <p className="u-small">Questions for the Fun Zone games, ES and JHS. Add your own here: they are saved in Lovable Cloud, so <b>every tablet gets them</b>. Built-in questions can be hidden.</p>
-      {st === 'missing' && <div className="u-banner qe-warn"><b>⚠️ One database step is needed first.</b> In Lovable, send this one prompt (database only): <i>“Run the SQL in drizzle/migrations/0005_quiz_questions.sql on the database. Do not change any code.”</i> Then reload this page.</div>}
+      {st === 'missing' && <div className="u-banner qe-warn"><b>⚠️ One database step is needed first.</b> In Lovable, send this one prompt (database only): <i>“Run the SQL in drizzle/migrations/0005_quiz_questions.sql and then drizzle/migrations/0006_quiz_no_repeats.sql on the database. Do not change any code.”</i> Then reload this page.</div>}
       {(st === 'offline' || st === 'nocloud') && <p className="u-msg">Offline or not connected: questions cannot be saved right now.</p>}
 
       <div className="qe-pick">
@@ -128,6 +186,7 @@ export function QuizEditor() {
       <div className="u-row left qe-tabs" role="tablist">
         <button role="tab" aria-selected={tab === 'one'} className={'u-btn' + (tab === 'one' ? ' u-main' : '')} onClick={() => { setTab('one'); setMsg(''); }}>➕ Add one</button>
         <button role="tab" aria-selected={tab === 'many'} className={'u-btn' + (tab === 'many' ? ' u-main' : '')} onClick={() => { setTab('many'); setMsg(''); }}>📋 Add many</button>
+        <button role="tab" aria-selected={tab === 'count'} className={'u-btn' + (tab === 'count' ? ' u-main' : '')} onClick={() => { setTab('count'); setMsg(''); }}>📊 Count</button>
         <button role="tab" aria-selected={tab === 'see'} className={'u-btn' + (tab === 'see' ? ' u-main' : '')} onClick={() => { setTab('see'); setMsg(''); }}>📚 See questions</button>
       </div>
       {msg && <p className="u-msg qe-msg" aria-live="polite">{msg}</p>}
@@ -143,6 +202,7 @@ export function QuizEditor() {
             <label>❌ Wrong 3 <input value={d.w3} onChange={set('w3')} placeholder="cup" maxLength={120} /></label>
           </div>
           <label className="qe-pic">Picture (optional, one emoji) <input value={d.pic} onChange={set('pic')} placeholder="☔" maxLength={32} /></label>
+          <p className="u-small">🎯 Keep it simple or medium: short sentences and words from this grade’s units (the app shows 💡 when a word may be new for the grade). 💡 hints don’t stop saving; you decide.</p>
           <p className="u-small">💡 Only ONE option may be right. Wrong answers must be clearly wrong (not “also OK”). The picture must not show the answer, unless the question is “What is this?”.</p>
           {(d.q || d.a) && (
             <div className="qe-preview" aria-label="Preview">
@@ -151,6 +211,7 @@ export function QuizEditor() {
               <p className="qe-pq">{draftQ.q || '…'}</p>{d.ja && <p className="u-small" lang="ja">{d.ja}</p>}
               <div className="qe-popts">{[draftQ.a, ...draftQ.x].filter(Boolean).map((o, i) => <span key={i} className={i === 0 ? 'ok' : ''}>{i === 0 ? '✅ ' : ''}{o}</span>)}</div>
               {draftErr.length > 0 && <ul className="qe-errs">{draftErr.map(e => <li key={e}>⚠️ {e}</li>)}</ul>}
+              {draftTips.length > 0 && <ul className="qe-tips">{draftTips.map(e => <li key={e}>💡 {e}</li>)}</ul>}
             </div>
           )}
           <div className="u-row left">
@@ -172,7 +233,7 @@ export function QuizEditor() {
             <ol className="u-small">
               <li>Choose the grade and unit above, and how many questions.</li>
               <li>Press <b>📋 Copy AI prompt</b> and paste it into any AI chat.</li>
-              <li>Copy the AI’s answer and paste it in the big box below. Every line is checked: only ✅ lines are added.</li>
+              <li>Copy the AI’s answer (the <b>Copy</b> button on its code box keeps the line breaks) and paste it in the big box below. Every line is checked: only ✅ lines are added.</li>
               <li><b>Read them before adding.</b> AI can make mistakes: check that only one option is right.</li>
             </ol>
             <div className="u-row left"><label className="qe-n">How many <select value={aiN} onChange={e => setAiN(+e.target.value)}>{[10, 20, 30, 50].map(n => <option key={n} value={n}>{n}</option>)}</select></label>
@@ -185,16 +246,17 @@ export function QuizEditor() {
           {pasted.length > 0 && (
             <div className="qe-table" role="region" aria-label="Pasted questions" tabIndex={0}>
               <table><thead><tr><th></th><th>Question</th><th>✅ Right</th><th>❌ Wrong</th><th></th></tr></thead>
-                <tbody>{pasted.map((p, i) => <tr key={i} className={p.err.length ? 'bad' : ''}><td>{p.err.length ? '⚠️' : '✅'}</td><td>{p.pic} {p.q}{p.ja && <div className="u-small" lang="ja">{p.ja}</div>}</td><td>{p.a}</td><td>{p.x.join(' · ')}</td><td className="u-small">{p.err.join(' ')}</td></tr>)}</tbody></table>
+                <tbody>{pasted.map((p, i) => <tr key={i} className={p.err.length ? 'bad' : ''}><td>{p.err.length ? '⚠️' : '✅'}</td><td>{p.pic} {p.q}{p.ja && <div className="u-small" lang="ja">{p.ja}</div>}</td><td>{p.a}</td><td>{p.x.join(' · ')}</td><td className="u-small">{p.err.join(' ')}{p.tips && p.tips.length > 0 && <span className="qe-tip">💡 {p.tips.join(' ')}</span>}</td></tr>)}</tbody></table>
             </div>
           )}
           <div className="u-row left">
-            <button className="u-btn u-main" disabled={!good.length || busy} onClick={saveMany}>{busy ? 'Saving…' : `💾 Add ${good.length || ''} question${good.length === 1 ? '' : 's'}`}</button>
+            <button className="u-btn u-main qe-addmany" disabled={!good.length || busy} onClick={saveMany}>{busy ? 'Saving…' : good.length ? `💾 Add ${good.length} question${good.length === 1 ? '' : 's'}` : pasted.length ? 'Nothing new to add' : '💾 Add questions'}</button>
             {paste && <button className="u-btn" onClick={() => setPaste('')}>✕ Clear</button>}
           </div>
         </div>
       )}
 
+      {tab === 'count' && <CountTable rows={rows} onPick={(gg, uu) => { setG(gg); setTimeout(() => setU(uu), 0); setTab('many'); setMsg('➕ Adding to ' + (GR.find(x => x[0] === gg)?.[1] || gg) + ' · ' + (uu ? 'this unit' : 'whole grade') + '.'); }} />}
       {tab === 'see' && (
         <div className="qe-see">
           <div className="u-row left"><label className="qe-find">🔎 <input value={find} onChange={e => setFind(e.target.value)} placeholder="Search" /></label><button className="u-btn" onClick={copyMine}>📋 Copy my questions</button></div>
@@ -213,6 +275,37 @@ export function QuizEditor() {
   );
 }
 
+/** 📊 how many questions each unit has (built-in that are not hidden + yours), so the teacher can fill the gaps */
+function CountTable({ rows, onPick }: { rows: any[]; onPick: (g: string, u: string) => void }) {
+  const [gSel, setGSel] = useState('all');
+  const all = allEsQuiz(); const hiddenN = rows.filter(r => r.kind === 'hide').length;
+  const grades = GR.filter(([id]) => gSel === 'all' || id === gSel);
+  const count = (g: string, u: string, mine: boolean) => all.filter(x => x.g === g && (x.u || '') === u && !!x.id === mine).length;
+  const cls = (n: number) => (n < 5 ? 'low' : n < 10 ? 'mid' : 'ok');
+  return (
+    <div className="qe-count">
+      <p className="u-small">Questions in the Fun Zone and Live Quiz for each unit. <span className="qe-k low">under 5</span> <span className="qe-k mid">5–9</span> <span className="qe-k ok">10+</span> · Tap a unit to add questions to it.{hiddenN ? ` (${hiddenN} built-in hidden by you are not counted.)` : ''}</p>
+      <div className="u-row left qe-grades">{[['all', 'All grades'], ...GR].map(([id, name]) => <button key={id} className={'u-btn qe-chip' + (gSel === id ? ' on' : '')} onClick={() => setGSel(id)}>{name}</button>)}</div>
+      {grades.map(([gid, gname]) => {
+        const G = DATA.find(x => x.id === gid); const us = (G?.units || []) as any[];
+        const list = us.map(u => ({ id: u.id, name: (typeof u.n === 'number' ? 'Unit ' + u.n + ': ' : '') + u.title, b: count(gid, u.id, false), m: count(gid, u.id, true) }));
+        const wide = { b: count(gid, '', false), m: count(gid, '', true) };
+        const tb = list.reduce((s, x) => s + x.b, 0) + wide.b; const tm = list.reduce((s, x) => s + x.m, 0) + wide.m;
+        return (
+          <div key={gid} className="qe-table" role="region" aria-label={gname + ' question count'} tabIndex={0}>
+            <table><thead><tr><th>{gname}</th><th>📦 Built-in</th><th>✍️ Yours</th><th>Total</th></tr></thead>
+              <tbody>
+                {list.map(x => <tr key={x.id} className="qe-crow" onClick={() => onPick(gid, x.id)}><td>{x.name}</td><td>{x.b}</td><td>{x.m || ''}</td><td><span className={'qe-k ' + cls(x.b + x.m)}>{x.b + x.m}</span></td></tr>)}
+                {(wide.b + wide.m) > 0 && <tr className="qe-crow" onClick={() => onPick(gid, '')}><td><i>Whole grade (all units)</i></td><td>{wide.b || ''}</td><td>{wide.m || ''}</td><td>{wide.b + wide.m}</td></tr>}
+                <tr className="qe-ctot"><td><b>Total</b></td><td><b>{tb}</b></td><td><b>{tm}</b></td><td><b>{tb + tm}</b></td></tr>
+              </tbody></table>
+          </div>
+        );
+      })}
+    </div>
+  );
+}
+
 const CSS = `
 .qe .qe-grades{ gap:.35rem; } .qe .qe-chip{ padding:.35rem .7rem; color:var(--u-ink); } .qe .qe-chip.on{ background:var(--u-g3)!important; color:#16203F; }
 .qe label{ display:block; font-weight:800; margin:.45rem 0; color:var(--u-ink); }
@@ -227,6 +320,7 @@ const CSS = `
 .qe .qe-popts span{ border:2px solid var(--u-line); border-radius:10px; padding:.25rem .6rem; font-weight:800; background:var(--u-soft); }
 .qe .qe-popts span.ok{ border-color:#2E9E5B; }
 .qe .qe-errs{ text-align:left; color:#B3261E; font-weight:800; margin:.4rem 0 0; }
+.qe .qe-tips{ text-align:left; color:#8A5A00; font-weight:800; margin:.3rem 0 0; } .qe .qe-tip{ display:block; color:#8A5A00; }
 .qe .qe-table{ overflow-x:auto; margin:.5rem 0; } .qe table{ border-collapse:collapse; width:100%; font-size:.92rem; }
 .qe th, .qe td{ border-bottom:2px solid var(--u-soft); padding:.3rem .4rem; text-align:left; vertical-align:top; }
 .qe tr.bad td{ background:rgba(255,80,80,.10); }
@@ -236,6 +330,10 @@ const CSS = `
 .qe .qe-find{ flex:1; display:flex; align-items:center; gap:.4rem; margin:0; } .qe .qe-find input{ margin:0; }
 .qe .qe-warn{ margin:.5rem 0; } .qe code{ font-size:.85rem; word-break:break-word; }
 .qe h3{ margin:.8rem 0 .2rem; }
+.qe .qe-count .qe-table{ margin:.6rem 0 1rem; } .qe .qe-count td:not(:first-child), .qe .qe-count th:not(:first-child){ text-align:center; width:5.5rem; }
+.qe .qe-crow{ cursor:pointer; } .qe .qe-crow:hover td{ background:var(--u-soft); } .qe .qe-ctot td{ border-top:3px solid var(--u-line); }
+.qe .qe-k{ display:inline-block; min-width:2rem; padding:.05rem .45rem; border-radius:99px; font-weight:800; text-align:center; }
+.qe .qe-k.low{ background:#FFD6D6; color:#8A1C1C; } .qe .qe-k.mid{ background:#FFF0B8; color:#6B4A00; } .qe .qe-k.ok{ background:#D4F5DD; color:#14532D; }
 .qe .qe-ai{ border:3px solid var(--u-line); border-radius:14px; padding:.5rem .8rem; margin:.5rem 0; background:var(--u-soft); }
 .qe .qe-ai summary{ cursor:pointer; } .qe .qe-ai .u-row{ align-items:flex-end; gap:.5rem; }
 .qe .qe-n{ margin:0; } .qe .qe-n select{ width:auto; }
