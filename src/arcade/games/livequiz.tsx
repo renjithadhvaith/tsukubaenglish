@@ -3,7 +3,10 @@
    6-digit room number. Uses Lovable Cloud realtime *broadcast* channels (no database table): the TV keeps
    all scores in memory and sends the state; tablets send "join" and "answer". If the TV page is closed the game ends.
    Message budget: the TV sends at most ~1 state per second (+ a heartbeat every 2.5 s), so a class of 40 stays far
-   below the realtime limits. Our own idea and code (the format is a common classroom quiz style). */
+   below the realtime limits. Our own idea and code (the format is a common classroom quiz style).
+   v2: the teacher chooses / swaps the questions before opening the room (with 💡 level hints); bonus games after a
+   right answer (🎁 treasure boxes, 🎡 lucky spin: the TV draws the prize, so tablets cannot cheat); 🚀 rocket-race
+   leaderboard; 💡 Japanese hint on the tablet for −100 points (sent only to the player who asks). */
 import { useEffect, useMemo, useRef, useState } from 'react';
 import type { GameCtx } from './types';
 import { getClient } from '../lib/tracking';
@@ -15,9 +18,10 @@ import { confetti } from '../components/ui';
 import { makeBank } from './funzone';
 import { esQuizFor } from '../data/esQuiz';
 import { refreshCustom } from '../lib/quizbank';
+import { levelHints } from '../lib/level';
 
 const SHAPES = ['▲', '◆', '●', '■']; const COLORS = ['#E5484D', '#1F6FEB', '#D4A017', '#2E9E5B'];
-type LQ = { p: string; ja?: string; pic?: string; o: string[]; a: number };
+type LQ = { p: string; ja?: string; pic?: string; o: string[]; a: number; tips?: string[] };
 const ch = (pin: string) => 'lq-' + pin;
 const now = () => Date.now();
 const clean = (s: string) => String(s || '').replace(/[<>]/g, '').replace(/\s+/g, ' ').trim().slice(0, 14);
@@ -25,7 +29,7 @@ const clean = (s: string) => String(s || '').replace(/[<>]/g, '').replace(/\s+/g
 async function openChannel(pin: string, on: (ev: string, p: any) => void): Promise<{ send: (ev: string, p: any) => void; close: () => void } | string> {
   const c = await getClient(); if (!c || !c.channel) return 'Lovable Cloud is not connected, so a live quiz cannot start on this device.';
   const chan = c.channel(ch(pin), { config: { broadcast: { self: false, ack: false } } });
-  ['state', 'join', 'answer', 'leave'].forEach(ev => chan.on('broadcast', { event: ev }, (m: any) => on(ev, m?.payload)));
+  ['state', 'join', 'answer', 'leave', 'hint', 'hintans', 'bonus'].forEach(ev => chan.on('broadcast', { event: ev }, (m: any) => on(ev, m?.payload)));
   const ok = await new Promise<string | null>(res => {
     const t = setTimeout(() => res('The live connection did not answer (timed out).'), 9000);
     chan.subscribe((st: string) => { if (st === 'SUBSCRIBED') { clearTimeout(t); res(null); } else if (st === 'CHANNEL_ERROR' || st === 'TIMED_OUT' || st === 'CLOSED') { clearTimeout(t); res('The live connection was refused (' + st + ').'); } });
@@ -35,38 +39,75 @@ async function openChannel(pin: string, on: (ev: string, p: any) => void): Promi
 }
 
 /* ======================================================= TV / host ======================================================= */
-function pickQuestions(ctx: GameCtx, n: number): LQ[] {
+function pickQuestions(ctx: GameCtx, n: number, avoid: Set<string> = new Set()): LQ[] {
   const uid = typeof location !== 'undefined' ? (location.hash.replace(/^#\/?/, '').split('/')[1] || '') : '';
   const jhs = ctx.grade >= 7;
   const curated = makeBank([], [], jhs, esQuizFor(ctx.gid, uid));
   const words = makeBank(ctx.pool.length >= 4 ? ctx.pool : ctx.all, ctx.sents.filter(s => !s.includes('___')), jhs);
-  const out: LQ[] = []; const seen = new Set<string>();
-  for (let tries = 0; out.length < n && tries < n * 12; tries++) {
+  const out: LQ[] = []; const seen = new Set<string>(avoid);
+  for (let tries = 0; out.length < n && tries < n * 14; tries++) {
     const useCur = curated.ok && (out.length % 5 !== 2 || !words.ok); // mostly hand-written questions, some word questions
     const q = (useCur ? curated.next() : words.next()) || words.next() || curated.next(); if (!q) break;
-    const k = q.prompt + '|' + q.answer + '|' + (q.pic || ''); if (seen.has(k) || q.options.length < 2) continue; seen.add(k);
+    const k = qKey(q.prompt, q.answer, q.pic); if (seen.has(k) || q.options.length < 2) continue; seen.add(k);
     const o = q.options.slice(0, 4); if (!o.includes(q.answer)) continue;
-    out.push({ p: q.prompt, ja: q.ja, pic: q.pic, o, a: o.indexOf(q.answer) });
+    const a = o.indexOf(q.answer);
+    out.push({ p: q.prompt, ja: q.ja, pic: q.pic, o, a, tips: levelHints({ q: q.prompt, a: q.answer, x: o.filter((_, i) => i !== a) }, ctx.gid) });
   }
   return out;
 }
+const qKey = (p: string, a: string, pic?: string) => p + '|' + a + '|' + (pic || '');
+const lqKey = (q: LQ) => qKey(q.p, q.o[q.a], q.pic);
 
-type P = { id: string; name: string; score: number; streak: number; last?: [boolean, number] };
+/* bonus prizes: the TV draws them (weights add up to 100) */
+const PRIZES: [string, number, number][] = [['+100', 100, 34], ['+200', 200, 28], ['+300', 300, 20], ['+500', 500, 10], ['×2', 0, 8]];
+function drawPrize(lastPts: number): [string, number] {
+  let r = Math.random() * 100;
+  for (const [label, pts, w] of PRIZES) { if ((r -= w) < 0) return [label, label === '×2' ? Math.max(100, lastPts) : pts]; }
+  return ['+100', 100];
+}
+const HINT_COST = 100;
+
+type P = { id: string; name: string; score: number; streak: number; last?: [boolean, number, boolean] };
 export function LiveHost({ ctx }: { ctx: GameCtx }) {
   const L = useLocks();
   const [phase, setPhase] = useState<'setup' | 'lobby' | 'question' | 'reveal' | 'final'>('setup');
   const [n, setN] = useState(() => store.get<number>('lq.n', 10)); const [secs, setSecs] = useState(() => store.get<number>('lq.secs', 20));
+  const [bonus, setBonus] = useState<'off' | 'boxes' | 'spin'>(() => store.get('lq.bonus', 'boxes'));
+  const [board, setBoard] = useState<'top' | 'race'>(() => store.get('lq.board', 'race'));
+  const [jaTv, setJaTv] = useState<boolean>(() => store.get('lq.jatv', false));
   const [pin, setPin] = useState(''); const [err, setErr] = useState(''); const [, force] = useState(0); const rerender = () => force(x => x + 1);
-  const S = useRef({ players: new Map<string, P>(), kicked: new Set<string>(), qs: [] as LQ[], qi: 0, endsAt: 0, answers: new Map<string, { c: number; t: number }>(), phase: 'setup', dist: [0, 0, 0, 0], secs: 20 });
+  /* 📝 the question list the teacher checks before opening the room */
+  const [chosen, setChosen] = useState<LQ[]>([]); const spare = useRef<LQ[]>([]);
+  const fresh = (count: number) => { const qs = pickQuestions(ctx, count + 30); setChosen(qs.slice(0, count)); spare.current = qs.slice(count); };
+  useEffect(() => { void refreshCustom().then(() => fresh(n)); }, []); // eslint-disable-line react-hooks/exhaustive-deps
+  const resize = (count: number) => {
+    setN(count);
+    setChosen(c => { if (c.length > count) { spare.current = c.slice(count).concat(spare.current); return c.slice(0, count); }
+      const add = spare.current.splice(0, count - c.length); return c.concat(add); });
+  };
+  const nextSpare = (have: LQ[]): LQ | null => {
+    const used = new Set(have.map(lqKey));
+    let i = spare.current.findIndex(q => !used.has(lqKey(q)));
+    if (i < 0) { spare.current = pickQuestions(ctx, 30, used); i = spare.current.findIndex(q => !used.has(lqKey(q))); }
+    return i < 0 ? null : spare.current.splice(i, 1)[0];
+  };
+  const swap = (i: number) => setChosen(c => { const q = nextSpare(c); if (!q) return c; const out = c.slice(); out[i] = q; return out; });
+  const drop = (i: number) => setChosen(c => c.filter((_, j) => j !== i));
+  const addOne = () => setChosen(c => { const q = nextSpare(c); return q ? c.concat(q) : c; });
+
+  const S = useRef({ players: new Map<string, P>(), kicked: new Set<string>(), qs: [] as LQ[], qi: 0, endsAt: 0, answers: new Map<string, { c: number; t: number }>(), phase: 'setup', dist: [0, 0, 0, 0], secs: 20,
+    hints: new Set<string>(), bon: new Map<string, [string, number, number]>(), bonusMode: 'boxes', jaTv: false });
   const link = useRef<any>(null); const lastPush = useRef(0); const pend = useRef(0);
 
+  const ranked = () => [...S.current.players.values()].sort((a, b) => b.score - a.score);
+  const rankOf = (list: P[], p: P) => 1 + list.filter(o => o.score > p.score).length; // ties share a rank
   const state = () => {
-    const s = S.current; const q = s.qs[s.qi]; const ranked = [...s.players.values()].sort((a, b) => b.score - a.score);
-    const rank = new Map(ranked.map(p => [p.id, 1 + ranked.filter(o => o.score > p.score).length])); // ties share a rank
-    const base: any = { v: 1, phase: s.phase, qi: s.qi, total: s.qs.length, ids: [...s.players.keys()], kicked: [...s.kicked], top: ranked.slice(0, 5).map(p => [p.name, p.score]) };
-    if (s.phase === 'question' && q) { base.q = { p: q.p, ja: q.ja, pic: q.pic, o: q.o }; base.left = Math.max(0, s.endsAt - now()); base.ans = [...s.answers.keys()]; }
-    if (s.phase === 'reveal' && q) { base.q = { p: q.p, ja: q.ja, pic: q.pic, o: q.o }; base.a = q.a; base.dist = s.dist; }
-    if (s.phase === 'reveal' || s.phase === 'final') { base.res = {}; s.players.forEach(p => { base.res[p.id] = [p.last ? p.last[0] : false, p.last ? p.last[1] : 0, p.score, rank.get(p.id)]; }); }
+    const s = S.current; const q = s.qs[s.qi]; const r = ranked();
+    const base: any = { v: 2, phase: s.phase, qi: s.qi, total: s.qs.length, ids: [...s.players.keys()], kicked: [...s.kicked], top: r.slice(0, 5).map(p => [p.name, p.score]), bonus: s.bonusMode };
+    if ((s.phase === 'question' || s.phase === 'reveal') && q) base.q = { p: q.p, pic: q.pic, o: q.o, j: !!q.ja };
+    if (s.phase === 'question' && q) { base.left = Math.max(0, s.endsAt - now()); base.ans = [...s.answers.keys()]; }
+    if (s.phase === 'reveal' && q) { base.a = q.a; base.dist = s.dist; base.bon = Object.fromEntries(s.bon); }
+    if (s.phase === 'reveal' || s.phase === 'final') { base.res = {}; s.players.forEach(p => { base.res[p.id] = [p.last ? p.last[0] : false, p.last ? p.last[1] : 0, p.score, rankOf(r, p), p.last ? p.last[2] : false]; }); }
     return base;
   };
   /* at most one state message per second; urgent ones (phase changes) go at once */
@@ -88,34 +129,43 @@ export function LiveHost({ ctx }: { ctx: GameCtx }) {
       const c = Number(p.c); if (!(c >= 0 && c < (s.qs[s.qi]?.o.length || 0))) return;
       s.answers.set(p.id, { c, t: Math.max(0, s.endsAt - now()) }); rerender(); push();
       if (s.answers.size >= s.players.size) setTimeout(reveal, 600);
+    } else if (ev === 'hint') {
+      const q = s.qs[s.qi]; if (s.phase !== 'question' || p.qi !== s.qi || !s.players.has(p.id) || !q || !q.ja) return;
+      s.hints.add(p.id); link.current?.send('hintans', { to: p.id, qi: s.qi, ja: q.ja });
+    } else if (ev === 'bonus') {
+      const pl = s.players.get(p.id);
+      if (s.phase !== 'reveal' || p.qi !== s.qi || !pl || !pl.last || !pl.last[0] || s.bonusMode === 'off') return;
+      if (!s.bon.has(p.id)) { const [label, pts] = drawPrize(pl.last[1]); pl.score += pts; s.bon.set(p.id, [label, pts, Number(p.pick) || 0]); rerender(); }
+      push();
     } else if (ev === 'leave') { if (s.phase === 'lobby') { s.players.delete(p.id); rerender(); push(); } }
   };
 
   const open = async () => {
-    setErr(''); store.set('lq.n', n); store.set('lq.secs', secs); void refreshCustom();
-    const qs = pickQuestions(ctx, n); if (qs.length < 3) { setErr('Not enough questions in this unit for a live quiz. Try another unit.'); return; }
+    setErr(''); store.set('lq.n', chosen.length); store.set('lq.secs', secs); store.set('lq.bonus', bonus); store.set('lq.board', board); store.set('lq.jatv', jaTv);
+    if (chosen.length < 3) { setErr('Choose at least 3 questions.'); return; }
     const p = String(100000 + Math.floor(Math.random() * 900000));
     const r = await openChannel(p, onMsg); if (typeof r === 'string') { setErr(r + ' If this keeps happening, Realtime may be switched off in Lovable Cloud.'); return; }
-    link.current = r; const s = S.current; s.players.clear(); s.kicked.clear(); s.qs = qs; s.qi = 0; s.phase = 'lobby'; s.secs = secs;
+    link.current = r; const s = S.current; s.players.clear(); s.kicked.clear(); s.qs = chosen.slice(); s.qi = 0; s.phase = 'lobby'; s.secs = secs; s.bonusMode = bonus; s.jaTv = jaTv;
     setPin(p); setPhase('lobby'); push(true);
   };
   const ask = (i: number) => {
-    const s = S.current; s.qi = i; s.answers.clear(); s.dist = [0, 0, 0, 0]; s.endsAt = now() + s.secs * 1000; s.phase = 'question';
+    const s = S.current; s.qi = i; s.answers.clear(); s.hints.clear(); s.bon.clear(); s.dist = [0, 0, 0, 0]; s.endsAt = now() + s.secs * 1000; s.phase = 'question';
     setPhase('question'); push(true); const q = s.qs[i]; if (q && ctx.speech !== false) setTimeout(() => say(q.p.replace(/_{2,}/g, 'blank')), 400);
   };
   const reveal = () => {
     const s = S.current; if (s.phase !== 'question') return; const q = s.qs[s.qi];
     s.players.forEach(p => {
-      const a = s.answers.get(p.id); const ok = !!a && a.c === q.a;
+      const a = s.answers.get(p.id); const ok = !!a && a.c === q.a; const hint = s.hints.has(p.id);
       if (a) s.dist[a.c] = (s.dist[a.c] || 0) + 1;
-      if (ok) { p.streak++; const pts = Math.round(500 + 500 * (a!.t / (s.secs * 1000))) + Math.min(p.streak - 1, 3) * 100; p.score += pts; p.last = [true, pts]; }
-      else { p.streak = 0; p.last = [false, 0]; }
+      if (ok) { p.streak++; const pts = Math.round(500 + 500 * (a!.t / (s.secs * 1000))) + Math.min(p.streak - 1, 3) * 100; p.score += pts; p.last = [true, pts, hint]; }
+      else { p.streak = 0; p.last = [false, 0, hint]; }
+      if (hint) p.score = Math.max(0, p.score - HINT_COST);
     });
     s.phase = 'reveal'; setPhase('reveal'); push(true); sfx.good(); say(q.o[q.a]);
   };
   const next = () => { const s = S.current; if (s.qi + 1 < s.qs.length) ask(s.qi + 1); else { s.phase = 'final'; setPhase('final'); push(true); sfx.win(); confetti(160); } };
-  const close = () => { link.current?.send('state', { v: 1, phase: 'closed', ids: [] }); setTimeout(() => { link.current?.close(); link.current = null; }, 300); S.current.phase = 'setup'; setPhase('setup'); setPin(''); };
-  const again = () => { const s = S.current; const qs = pickQuestions(ctx, n); if (qs.length < 3) return; s.qs = qs; s.qi = 0; s.players.forEach(p => { p.score = 0; p.streak = 0; p.last = undefined; }); s.phase = 'lobby'; setPhase('lobby'); push(true); };
+  const close = () => { link.current?.send('state', { v: 2, phase: 'closed', ids: [] }); setTimeout(() => { link.current?.close(); link.current = null; }, 300); S.current.phase = 'setup'; setPhase('setup'); setPin(''); fresh(chosen.length || n); };
+  const again = () => { const s = S.current; const qs = pickQuestions(ctx, s.qs.length, new Set(s.qs.map(lqKey))); if (qs.length < 3) return; s.qs = qs; s.qi = 0; s.players.forEach(p => { p.score = 0; p.streak = 0; p.last = undefined; }); s.phase = 'lobby'; setPhase('lobby'); push(true); };
   const kick = (id: string) => { const s = S.current; s.players.delete(id); s.kicked.add(id); rerender(); push(true); };
 
   /* heartbeat (late joiners, lost messages) + timer */
@@ -124,25 +174,58 @@ export function LiveHost({ ctx }: { ctx: GameCtx }) {
     const tm = setInterval(() => { const s = S.current; if (s.phase === 'question') { rerender(); if (now() >= s.endsAt) reveal(); } }, 250);
     return () => { clearInterval(hb); clearInterval(tm); };
   }, []); // eslint-disable-line react-hooks/exhaustive-deps
-  useEffect(() => () => { try { link.current?.send('state', { v: 1, phase: 'closed', ids: [] }); link.current?.close(); } catch { /* ignore */ } }, []);
+  useEffect(() => () => { try { link.current?.send('state', { v: 2, phase: 'closed', ids: [] }); link.current?.close(); } catch { /* ignore */ } }, []);
 
   if (!L.teacher) return (
     <div className="lq lq-card u-center"><h2>🏆 Live Quiz</h2><p>Only the teacher can start a live quiz on the TV.</p><p><b>To join:</b> go to <b>Home → 🏆 Join live quiz</b> and type the number on the TV.</p><p lang="ja" className="u-small">参加するには：ホーム → 🏆 Join live quiz で、テレビの番号を入れよう。</p></div>
   );
-  const s = S.current; const q = s.qs[s.qi]; const players = [...s.players.values()]; const ranked = players.slice().sort((a, b) => b.score - a.score);
+  const s = S.current; const q = s.qs[s.qi]; const players = [...s.players.values()]; const rk = ranked();
   const site = typeof location !== 'undefined' ? location.host : 'tsukubaenglish.lovable.app';
+  const tough = chosen.filter(x => x.tips && x.tips.length).length;
+
+  const Board = () => board === 'race' ? (
+    <div className="lq-race" aria-label="Rocket race">
+      <h3>🚀 Rocket race</h3>
+      {rk.slice(0, 8).map((p, i) => { const max = Math.max(1, rk[0]?.score || 1); const bx = s.bon.get(p.id); return (
+        <div key={p.id} className="lq-lane"><span className="lq-lname"><em>{rankOf(rk, p)}.</em> {p.name}</span>
+          <span className="lq-track"><span className="lq-rocket" style={{ left: Math.round(78 * p.score / max) + '%' }}>🚀{bx ? <b className="lq-bx">{bx[0]}</b> : null}</span></span>
+          <span className="lq-lscore">{p.score}</span></div>); })}
+    </div>
+  ) : (
+    <div className="lq-board"><h3>🏅 Top 5</h3><ol>{rk.slice(0, 5).map(p => { const bx = s.bon.get(p.id); return <li key={p.id}><b><em>{rankOf(rk, p)}.</em> {p.name}</b><span>{p.score}{p.last && p.last[0] ? <i> +{p.last[1]}</i> : null}{bx ? <i className="lq-bxi"> 🎁{bx[0]}</i> : null}</span></li>; })}</ol></div>
+  );
 
   return (
     <div className="lq lq-host">
       <style>{CSS}</style>
       {phase === 'setup' && (
-        <div className="lq-card u-center">
-          <h2>🏆 Live Quiz</h2>
-          <p>The TV shows the questions. Every tablet answers. Fast right answers get more points!</p>
-          <p lang="ja" className="u-small">テレビに問題が出て、みんなはタブレットで答えます。はやく正解すると点数が高い！</p>
-          <div className="u-row"><label>Questions <select value={n} onChange={e => setN(+e.target.value)}>{[5, 10, 15, 20].map(x => <option key={x} value={x}>{x}</option>)}</select></label>
-            <label>Seconds <select value={secs} onChange={e => setSecs(+e.target.value)}>{[10, 15, 20, 30, 45].map(x => <option key={x} value={x}>{x}</option>)}</select></label></div>
-          <button className="u-btn u-main lq-big" onClick={open}>📡 Open the room</button>
+        <div className="lq-card">
+          <h2 className="u-center">🏆 Live Quiz</h2>
+          <p className="u-center">The TV shows the questions. Every tablet answers. Fast right answers get more points!</p>
+          <p lang="ja" className="u-small u-center">テレビに問題が出て、みんなはタブレットで答えます。はやく正解すると点数が高い！</p>
+          <div className="u-row lq-opts1">
+            <label>Questions <select value={n} onChange={e => resize(+e.target.value)}>{[5, 10, 15, 20].map(x => <option key={x} value={x}>{x}</option>)}</select></label>
+            <label>Seconds <select value={secs} onChange={e => setSecs(+e.target.value)}>{[10, 15, 20, 30, 45].map(x => <option key={x} value={x}>{x}</option>)}</select></label>
+            <label>🎮 Bonus game <select value={bonus} onChange={e => setBonus(e.target.value as any)}><option value="boxes">🎁 Treasure boxes</option><option value="spin">🎡 Lucky spin</option><option value="off">Off</option></select></label>
+            <label>Scores <select value={board} onChange={e => setBoard(e.target.value as any)}><option value="race">🚀 Rocket race</option><option value="top">🏅 Top 5</option></select></label>
+          </div>
+          <p className="u-small u-center">🎮 After a right answer, the tablet gets a bonus game (+100 to +500, or ×2). 💡 Players can see the Japanese on their tablet for −{HINT_COST} points.
+            <label className="lq-check"><input type="checkbox" checked={jaTv} onChange={e => setJaTv(e.target.checked)} /> Also show the Japanese on the TV (free for everyone)</label></p>
+          <div className="lq-pick">
+            <div className="lq-pickhead"><b>📝 Questions ({chosen.length})</b>{tough > 0 && <span className="lq-toughn">💡 {tough} may be hard</span>}
+              <span className="lq-pickbtns"><button className="u-btn" onClick={addOne}>➕ Add one</button><button className="u-btn" onClick={() => fresh(n)}>🔀 New set</button></span></div>
+            <p className="u-small">Check them before you open the room. ✕ removes a question, 🔄 swaps it for another. 💡 = a word or sentence that may be hard for this grade.</p>
+            <ol className="lq-qlist">{chosen.map((x, i) => (
+              <li key={lqKey(x) + i} className={x.tips && x.tips.length ? 'tough' : ''}>
+                <span className="lq-qn">{i + 1}</span>
+                <div className="lq-qbody"><b>{x.pic} {x.p}</b>{x.ja && <span className="u-small" lang="ja"> · {x.ja}</span>}
+                  <div className="u-small">✅ {x.o[x.a]} · ❌ {x.o.filter((_, j) => j !== x.a).join(' · ')}</div>
+                  {x.tips && x.tips.length > 0 && <div className="lq-tip">💡 {x.tips.join(' ')}</div>}</div>
+                <span className="lq-qact"><button className="u-btn" onClick={() => swap(i)} aria-label={'Swap question ' + (i + 1)} title="Swap for another question">🔄</button><button className="u-btn" onClick={() => drop(i)} aria-label={'Remove question ' + (i + 1)} title="Remove">✕</button></span>
+              </li>))}</ol>
+            {!chosen.length && <p className="u-msg">Getting questions…</p>}
+          </div>
+          <div className="u-center"><button className="u-btn u-main lq-big" disabled={chosen.length < 3} onClick={open}>📡 Open the room ({chosen.length} questions)</button></div>
           {err && <p className="u-msg">⚠️ {err}</p>}
         </div>
       )}
@@ -160,31 +243,32 @@ export function LiveHost({ ctx }: { ctx: GameCtx }) {
         <div className="lq-play">
           <div className="lq-top"><b>Question {s.qi + 1} / {s.qs.length}</b>
             {phase === 'question' ? <span className="lq-timer">⏱️ {Math.ceil(Math.max(0, s.endsAt - now()) / 1000)}</span> : <span>✅ Answer</span>}
-            <span>👥 {phase === 'question' ? s.answers.size + ' / ' + players.length + ' answered' : players.length + ' players'}</span><span className="lq-pinsm">Room {pin}</span></div>
+            <span>👥 {phase === 'question' ? s.answers.size + ' / ' + players.length + ' answered' : players.length + ' players'}</span>
+            {phase === 'question' && s.hints.size > 0 && <span>💡 {s.hints.size} hint{s.hints.size > 1 ? 's' : ''}</span>}
+            {phase === 'reveal' && s.bonusMode !== 'off' && <span>🎮 {s.bon.size} bonus{s.bon.size === 1 ? '' : 'es'}</span>}
+            <span className="lq-pinsm">Room {pin}</span></div>
           {phase === 'question' && <div className="lq-bar"><i style={{ width: (100 * Math.max(0, s.endsAt - now()) / (s.secs * 1000)) + '%' }} /></div>}
           {q.pic && <div className="lq-pic">{q.pic}</div>}
-          <h2 className="lq-q">{q.p}</h2>{q.ja && <p className="lq-ja" lang="ja">{q.ja}</p>}
+          <h2 className="lq-q">{q.p}</h2>{q.ja && (s.jaTv || phase === 'reveal') && <p className="lq-ja" lang="ja">{q.ja}</p>}
           <div className="lq-opts">{q.o.map((o, i) => (
             <div key={i} className={'lq-opt' + (phase === 'reveal' ? (i === q.a ? ' ok' : ' dim') : '')} style={{ background: COLORS[i] }}>
               <span className="lq-shape">{SHAPES[i]}</span><span className="lq-otext">{o}</span>{phase === 'reveal' && <span className="lq-n">{i === q.a ? '✅ ' : ''}{s.dist[i] || 0}</span>}
             </div>))}</div>
           {phase === 'question' ? <div className="u-row"><button className="u-btn" onClick={reveal}>⏭ Show the answer now</button></div> : (
-            <div className="lq-board"><h3>🏅 Top 5</h3><ol>{ranked.slice(0, 5).map(p => <li key={p.id}><b><em>{1 + ranked.filter(o => o.score > p.score).length}.</em> {p.name}</b><span>{p.score}{p.last && p.last[0] ? <i> +{p.last[1]}</i> : null}</span></li>)}</ol>
-              <div className="u-row"><button className="u-btn u-main lq-big" onClick={next}>{s.qi + 1 < s.qs.length ? '▶ Next question' : '🏆 Show the winners'}</button></div></div>)}
+            <><Board /><div className="u-row"><button className="u-btn u-main lq-big" onClick={next}>{s.qi + 1 < s.qs.length ? '▶ Next question' : '🏆 Show the winners'}</button></div></>)}
         </div>
       )}
       {phase === 'final' && (
         <div className="lq-card u-center">
           <h2>🏆 Winners!</h2>
-          <div className="lq-podium">{[1, 0, 2].map(i => ranked[i] ? <div key={i} className={'lq-step s' + (i + 1)}><b>{ranked[i].name}</b><span>{ranked[i].score}</span><div>{['🥇', '🥈', '🥉'][i]}</div></div> : <div key={i} className="lq-step empty" />)}</div>
-          <ol className="lq-all">{ranked.slice(3).map(p => <li key={p.id}>{1 + ranked.filter(o => o.score > p.score).length}. {p.name} · {p.score}</li>)}</ol>
-          <div className="u-row"><button className="u-btn u-main" onClick={again}>🔁 Play again (same players)</button><button className="u-btn" onClick={close}>✕ Close room</button></div>
+          <div className="lq-podium">{[1, 0, 2].map(i => rk[i] ? <div key={i} className={'lq-step s' + (i + 1)}><b>{rk[i].name}</b><span>{rk[i].score}</span><div>{['🥇', '🥈', '🥉'][i]}</div></div> : <div key={i} className="lq-step empty" />)}</div>
+          <ol className="lq-all">{rk.slice(3).map(p => <li key={p.id}>{rankOf(rk, p)}. {p.name} · {p.score}</li>)}</ol>
+          <div className="u-row"><button className="u-btn u-main" onClick={again}>🔁 Play again (same players, new questions)</button><button className="u-btn" onClick={close}>✕ Close room</button></div>
         </div>
       )}
     </div>
   );
 }
-
 /* ======================================================= tablet / player ======================================================= */
 /** one id per browser tab (kept through a reload), so two tabs or a shared tablet count as different players */
 function myId() {
@@ -207,9 +291,12 @@ function LivePlayer({ onClose }: { onClose: () => void }) {
   const [pin, setPin] = useState(''); const [name, setName] = useState(() => store.get<string>('lq.name', ''));
   const [st, setSt] = useState<any>(null); const [status, setStatus] = useState<'form' | 'connecting' | 'in' | 'notfound' | 'error' | 'kicked' | 'closed'>('form');
   const [err, setErr] = useState(''); const [mine, setMine] = useState<{ qi: number; c: number } | null>(null); const [, tick] = useState(0);
+  const [hint, setHint] = useState<{ qi: number; ja: string | null } | null>(null); const [pick, setPick] = useState<{ qi: number; i: number } | null>(null);
+  const shownPrize = useRef('');
   const link = useRef<any>(null); const id = useMemo(myId, []); const got = useRef(0); const gotAt = useRef(0); const joinTimer = useRef(0); const lastPhase = useRef('');
 
   const onMsg = (ev: string, p: any) => {
+    if (ev === 'hintans' && p && p.to === id) { setHint(h => (h && h.qi === p.qi ? { qi: p.qi, ja: String(p.ja || '') } : h)); return; }
     if (ev !== 'state' || !p) return;
     got.current = now(); gotAt.current = now();
     if (p.phase === 'closed') { setStatus('closed'); return; }
@@ -221,6 +308,8 @@ function LivePlayer({ onClose }: { onClose: () => void }) {
       if (p.phase === 'final') { const r = p.res?.[id]; if (r && r[2] > 0 && r[3] <= 3) confetti(120); }
       lastPhase.current = key;
     }
+    const mineBon = p.phase === 'reveal' && p.bon ? p.bon[id] : null;
+    if (mineBon && shownPrize.current !== p.qi + ':' + mineBon[0]) { shownPrize.current = p.qi + ':' + mineBon[0]; setTimeout(() => { sfx.good(); if (mineBon[1] >= 300) confetti(90); }, p.bonus === 'spin' ? 2600 : 500); }
     setSt(p);
   };
   const join = async () => {
@@ -243,6 +332,16 @@ function LivePlayer({ onClose }: { onClose: () => void }) {
     setTimeout(() => { if (link.current && !(stRef.current?.ans || []).includes(id) && stRef.current?.phase === 'question') link.current.send('answer', { id, qi: st.qi, c }); }, 2500);
   };
   const stRef = useRef(st); stRef.current = st;
+  const askHint = () => {
+    if (!st || st.phase !== 'question' || (hint && hint.qi === st.qi)) return; const qi = st.qi;
+    setHint({ qi, ja: null }); link.current?.send('hint', { id, qi });
+    setTimeout(() => { if (link.current && stRef.current?.qi === qi) setHint(h => { if (h && h.qi === qi && h.ja === null) link.current.send('hint', { id, qi }); return h; }); }, 2500);
+  };
+  const choose = (i: number) => {
+    if (!st || st.phase !== 'reveal' || (pick && pick.qi === st.qi)) return; const qi = st.qi;
+    setPick({ qi, i }); link.current?.send('bonus', { id, qi, pick: i });
+    setTimeout(() => { if (link.current && stRef.current?.phase === 'reveal' && stRef.current?.qi === qi && !(stRef.current?.bon || {})[id]) link.current.send('bonus', { id, qi, pick: i }); }, 2500);
+  };
   const leave = () => { try { link.current?.send('leave', { id }); link.current?.close(); } catch { /* ignore */ } link.current = null; clearInterval(joinTimer.current); onClose(); };
   useEffect(() => { const t = setInterval(() => tick(x => x + 1), 250); return () => { clearInterval(t); clearInterval(joinTimer.current); try { link.current?.close(); } catch { /* ignore */ } }; }, []);
   useEffect(() => { document.documentElement.classList.add('lq-open'); return () => document.documentElement.classList.remove('lq-open'); }, []);
@@ -275,16 +374,51 @@ function LivePlayer({ onClose }: { onClose: () => void }) {
               : <div className="lq-ans">
                   <p className="lq-anstop"><b>Question {p.qi + 1} / {p.total}</b><span>⏱️ {Math.ceil(left / 1000)}</span></p>
                   <p className="lq-mini">{p.q.p}</p>
+                  {p.q.j && (hint && hint.qi === p.qi
+                    ? <p className="lq-hintja" lang="ja">💡 {hint.ja === null ? '…' : hint.ja} <span className="u-small">(−100)</span></p>
+                    : <button className="u-btn lq-hintbtn" onClick={askHint}>💡 Japanese hint <span className="u-small">(−100 points)</span></button>)}
                   <div className="lq-btns">{p.q.o.map((o: string, i: number) => <button key={i} className="lq-abtn" style={{ background: COLORS[i] }} onClick={() => answer(i)} disabled={left <= 0}><span className="lq-shape">{SHAPES[i]}</span><span>{o}</span></button>)}</div>
                 </div>)}
             {p.phase === 'reveal' && <div className={'lq-card u-center lq-res ' + (res && res[0] ? 'good' : 'bad')}><div className="lq-bigemoji">{res && res[0] ? '🎉' : mine?.qi === p.qi ? '😅' : '⏰'}</div>
               <h2>{res && res[0] ? 'Correct! +' + res[1] : mine?.qi === p.qi ? 'Not this time' : 'Time’s up!'}</h2>
-              <p>Answer: <b>{p.q?.o[p.a]}</b></p>{res && <p className="lq-rank">⭐ {res[2]} points · #{res[3]}</p>}</div>}
+              <p>Answer: <b>{p.q?.o[p.a]}</b></p>{res && res[4] && <p className="u-small">💡 Hint used: −100</p>}
+              {res && res[0] && p.bonus && p.bonus !== 'off' && <BonusGame mode={p.bonus} prize={p.bon ? p.bon[id] : null} picked={pick && pick.qi === p.qi ? pick.i : -1} onPick={choose} />}
+              {res && <p className="lq-rank">⭐ {res[2]} points · #{res[3]}</p>}</div>}
             {p.phase === 'final' && <div className="lq-card u-center"><div className="lq-bigemoji">{res && res[2] > 0 && res[3] <= 3 ? ['🥇', '🥈', '🥉'][res[3] - 1] : '🏁'}</div><h2>{res ? 'You are #' + res[3] + '!' : 'Finished!'}</h2>{res && <p className="lq-rank">⭐ {res[2]} points</p>}<p>Great job! <span lang="ja">よくがんばったね！</span></p></div>}
           </>
         )}
         {status === 'in' && !p && <div className="lq-card u-center"><div className="lq-spin">📡</div><p>Joined. Waiting for the TV…</p></div>}
       </div>
+    </div>
+  );
+}
+
+
+const WHEEL = ['+100', '+200', '+300', '+500', '×2'];
+/** 🎁 / 🎡 bonus after a right answer. The TV draws the prize; this only shows it. */
+function BonusGame({ mode, prize, picked, onPick }: { mode: string; prize: [string, number, number] | null; picked: number; onPick: (i: number) => void }) {
+  const [show, setShow] = useState(false);
+  useEffect(() => { if (!prize) { setShow(false); return; } const t = setTimeout(() => setShow(true), mode === 'spin' ? 2500 : 450); return () => clearTimeout(t); }, [prize ? prize[0] : '', mode]);
+  if (mode === 'spin') {
+    const seg = prize ? Math.max(0, WHEEL.indexOf(prize[0])) : 0; const turn = prize ? 1800 + (360 - (seg * 72 + 36)) : 0;
+    return (
+      <div className="lq-bonus">
+        <p className="lq-btitle">🎡 Bonus spin!</p>
+        <div className="lq-wheelwrap"><span className="lq-pointer">▼</span>
+          <div className={'lq-wheel' + (picked >= 0 && !prize ? ' spinning' : '')} style={prize ? { transform: 'rotate(' + turn + 'deg)' } : undefined}>
+            {WHEEL.map((w, i) => <span key={w} style={{ transform: 'rotate(' + (i * 72 + 36) + 'deg) translateY(calc(var(--r) * -0.62))' }}>{w}</span>)}</div></div>
+        {picked < 0 ? <button className="u-btn u-main lq-big" onClick={() => onPick(0)}>🎡 Spin!</button>
+          : show && prize ? <p className="lq-prize">{prize[0] === '×2' ? '×2! +' + prize[1] : prize[0] + '!'}</p> : <p className="lq-btitle">…</p>}
+      </div>
+    );
+  }
+  return (
+    <div className="lq-bonus">
+      <p className="lq-btitle">{picked < 0 ? '🎁 Pick a treasure box!' : show && prize ? '🎉 You got it!' : '…'}</p>
+      <div className="lq-boxes">{[0, 1, 2].map(i => (
+        <button key={i} className={'lq-box' + (picked === i ? (show && prize ? ' open' : ' shake') : picked >= 0 ? ' dim' : '')} disabled={picked >= 0} onClick={() => onPick(i)} aria-label={'Box ' + (i + 1)}>
+          {picked === i && show && prize ? <b>{prize[0] === '×2' ? '×2 +' + prize[1] : prize[0]}</b> : '🎁'}
+        </button>))}</div>
     </div>
   );
 }
@@ -341,6 +475,36 @@ html.lq-open body{ overflow:hidden; }
 .lq-over .lq-abtn{ all:unset; box-sizing:border-box; cursor:pointer; color:#fff; border-radius:18px; display:flex; flex-direction:column; align-items:center; justify-content:center; gap:.3rem; padding:.6rem; font-weight:800; font-size:clamp(1.35rem,6vw,2.2rem); line-height:1.2; word-break:break-word; text-align:center; border:4px solid rgba(0,0,0,.25); box-shadow:0 6px 0 rgba(0,0,0,.25); -webkit-tap-highlight-color:transparent; }
 .lq-over .lq-abtn:active{ transform:translateY(3px); box-shadow:0 3px 0 rgba(0,0,0,.25); } .lq-over .lq-abtn .lq-shape{ font-size:2.4rem; }
 .lq-over .lq-abtn:disabled{ opacity:.5; }
+.lq .lq-opts1{ flex-wrap:wrap; justify-content:center; } .lq .lq-check{ display:flex; justify-content:center; font-weight:700; margin-top:.3rem; } .lq .lq-check input{ width:auto; margin:0 .4rem 0 0; }
+.lq .lq-pick{ border:3px solid var(--u-line); border-radius:16px; padding:.6rem .8rem; margin:.6rem 0; background:var(--u-soft); }
+.lq .lq-pickhead{ display:flex; flex-wrap:wrap; gap:.5rem; align-items:center; } .lq .lq-pickbtns{ margin-left:auto; display:flex; gap:.4rem; } .lq .lq-pickbtns .u-btn{ color:var(--u-ink); }
+.lq .lq-toughn{ background:#FFF0B8; color:#6B4A00; border-radius:99px; padding:.1rem .6rem; font-weight:800; }
+.lq .lq-qlist{ list-style:none; padding:0; margin:.4rem 0 0; max-height:min(52vh,560px); overflow:auto; }
+.lq .lq-qlist li{ display:flex; gap:.6rem; align-items:flex-start; padding:.45rem .2rem; border-bottom:2px solid var(--u-card); }
+.lq .lq-qlist li.tough{ background:rgba(255,200,61,.18); } .lq .lq-qn{ font-weight:800; min-width:1.6rem; text-align:right; opacity:.7; }
+.lq .lq-qbody{ flex:1; min-width:0; } .lq .lq-tip{ color:#8A5A00; font-weight:800; font-size:.85rem; }
+.lq .lq-qact{ display:flex; gap:.3rem; flex:none; } .lq .lq-qact .u-btn{ padding:.25rem .55rem; color:var(--u-ink); }
+.lq .lq-race{ max-width:760px; margin:.6rem auto; } .lq .lq-race h3{ text-align:center; margin:.2rem 0; }
+.lq .lq-lane{ display:flex; align-items:center; gap:.6rem; margin:.25rem 0; }
+.lq .lq-lname{ width:9rem; text-align:right; font-weight:800; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; } .lq .lq-lname em{ font-style:normal; opacity:.6; }
+.lq .lq-track{ flex:1; position:relative; height:2.2rem; background:repeating-linear-gradient(90deg,var(--u-soft) 0 18px,transparent 18px 24px); border:2px solid var(--u-line); border-radius:99px; }
+.lq .lq-rocket{ position:absolute; top:50%; transform:translateY(-50%); font-size:1.6rem; transition:left 1.2s cubic-bezier(.2,.8,.2,1); white-space:nowrap; }
+.lq .lq-bx{ font-size:.8rem; background:#FFC83D; color:#16203F; border-radius:99px; padding:0 .35rem; margin-left:.2rem; vertical-align:middle; animation:lq-pop .3s; }
+.lq .lq-lscore{ width:4rem; font-weight:800; } .lq .lq-bxi{ color:#B7791F!important; }
+.lq-over .lq-hintbtn{ align-self:center; color:var(--u-ink); font-size:1rem!important; }
+.lq-over .lq-hintja{ text-align:center; font-weight:800; font-size:1.2rem; margin:0; background:#FFF0B8; color:#16203F; border-radius:12px; padding:.3rem .6rem; }
+.lq-over .lq-bonus{ margin:.6rem 0; } .lq-over .lq-btitle{ font-weight:800; font-size:1.3rem; }
+.lq-over .lq-boxes{ display:flex; gap:.7rem; justify-content:center; }
+.lq-over .lq-box{ all:unset; box-sizing:border-box; cursor:pointer; width:min(28vw,120px); height:min(28vw,120px); font-size:3.2rem; display:grid; place-items:center; border-radius:18px; background:#FFE9A8; border:4px solid var(--u-line); box-shadow:0 5px 0 var(--u-shade); -webkit-tap-highlight-color:transparent; }
+.lq-over .lq-box.dim{ opacity:.35; } .lq-over .lq-box.shake{ animation:lq-shake .35s infinite; } .lq-over .lq-box.open{ background:#D4F5DD; animation:lq-pop .4s; } .lq-over .lq-box b{ font-size:1.6rem; }
+@keyframes lq-shake{ 0%,100%{ transform:rotate(0) } 25%{ transform:rotate(-8deg) } 75%{ transform:rotate(8deg) } }
+.lq-over .lq-wheelwrap{ position:relative; width:min(62vw,240px); height:min(62vw,240px); margin:.4rem auto; --r:min(31vw,120px); }
+.lq-over .lq-pointer{ position:absolute; top:-.9rem; left:50%; transform:translateX(-50%); font-size:1.6rem; z-index:2; color:var(--u-ink); }
+.lq-over .lq-wheel{ width:100%; height:100%; border-radius:50%; border:5px solid var(--u-line); position:relative; transition:transform 2.4s cubic-bezier(.15,.9,.2,1);
+  background:conic-gradient(#E5484D 0 72deg,#1F6FEB 72deg 144deg,#D4A017 144deg 216deg,#2E9E5B 216deg 288deg,#8E4EC6 288deg 360deg); }
+.lq-over .lq-wheel.spinning{ animation:lq-spin .6s linear infinite; transition:none; } @keyframes lq-spin{ to{ transform:rotate(360deg) } }
+.lq-over .lq-wheel span{ position:absolute; left:50%; top:50%; width:3.4rem; margin:-.7rem 0 0 -1.7rem; text-align:center; color:#fff; font-weight:800; font-size:1.05rem; transform-origin:50% 50%; text-shadow:0 1px 2px rgba(0,0,0,.5); }
+.lq-over .lq-prize{ font-family:var(--u-display); font-size:2.2rem; margin:.2rem 0; animation:lq-pop .4s; }
 .lq-over .lq-res.good{ border-color:#2E9E5B; } .lq-over .lq-res.bad{ border-color:#E5484D; }
 .lq-over .lq-rank{ font-size:1.5rem; font-weight:800; }
 .lq-over .lq-card h2{ font-size:clamp(1.6rem,7vw,2.4rem); margin:.3rem 0; } .lq-over .lq-card p{ font-size:1.15rem; }
