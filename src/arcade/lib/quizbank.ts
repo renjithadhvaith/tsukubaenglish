@@ -15,11 +15,7 @@ function apply(list: QRow[]) {
   rows = list;
   const qs: EsQ[] = []; const hide: string[] = [];
   list.forEach(r => {
-    if (r.kind === 'hide') {
-      const k: { g: string; u: string; q: string; pic?: string } = { g: r.grade, u: r.unit, q: r.question };
-      if (r.pic) k.pic = r.pic;
-      hide.push(quizKey(k)); return;
-    }
+    if (r.kind === 'hide') { hide.push(quizKey({ g: r.grade, u: r.unit, q: r.question, pic: r.pic || undefined })); return; }
     const x = (r.wrong || []).filter(Boolean);
     if (!r.question || !r.answer || x.length < 2) return;
     const q: EsQ = { g: r.grade, u: r.unit || '', q: r.question, ja: r.ja || '', a: r.answer, x, id: r.id };
@@ -59,12 +55,26 @@ export function refreshCustom(force = false): Promise<Status> {
   return inflight;
 }
 
-/** add questions; returns null when saved, or a message for the teacher */
+/** same question? (capitals, extra spaces and curly quotes don't count; the database uses the same rule) */
+export const normQ = (q: string) => String(q || '').replace(/[’‘]/g, "'").replace(/[“”]/g, '"').trim().replace(/\s+/g, ' ').toLowerCase();
+let added = 0; /** how many rows the last addCustom really added (repeats are skipped by the database) */
+export const lastAdded = () => added;
+/** add questions; returns null when saved, or a message for the teacher. The same question is never saved twice. */
 export async function addCustom(list: Omit<QRow, 'id'>[]): Promise<string | null> {
   const c = await getClient(); if (!c) return 'Lovable Cloud is not connected.';
-  for (let i = 0; i < list.length; i += 200) {
-    const { error } = await c.from('quiz_questions').insert(list.slice(i, i + 200));
+  added = 0;
+  // never send the same question twice, and skip the ones already saved
+  const have = new Set(rows.map(r => r.kind + '|' + r.grade + '|' + r.unit + '|' + normQ(r.question) + '|' + (r.pic || '')));
+  const send = list.filter(r => { const k = r.kind + '|' + r.grade + '|' + r.unit + '|' + normQ(r.question) + '|' + (r.pic || ''); if (have.has(k)) return false; have.add(k); return true; });
+  for (let i = 0; i < send.length; i += 200) {
+    const part = send.slice(i, i + 200);
+    let { data, error } = await c.from('quiz_questions').upsert(part, { onConflict: 'qkey', ignoreDuplicates: true }).select('id');
+    // before migration 0006 there is no qkey rule yet: add normally (the app's own repeat check above still applies)
+    if (error && (error.code === '42P10' || error.code === '42703' || /qkey|on conflict|unique or exclusion/i.test(error.message || ''))) {
+      ({ data, error } = await c.from('quiz_questions').insert(part).select('id'));
+    }
     if (error) return missing(error) ? 'MISSING' : (error.message || 'Could not save.');
+    added += Array.isArray(data) ? data.length : part.length;
   }
   await refreshCustom(true); return null;
 }
