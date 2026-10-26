@@ -15,6 +15,7 @@ import { sectionOpenForClass } from '../lib/sections';
 import { say } from '../lib/speech';
 import { sfx } from '../lib/sfx';
 import './funzone.css';
+import { PaintSplat, SnowballFort } from './funzone2';
 
 function shuffle<T>(a: T[]): T[] { const r = a.slice(); for (let i = r.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); const t = r[i]; r[i] = r[j]; r[j] = t; } return r; }
 const rand = <T,>(a: T[]): T => a[Math.floor(Math.random() * a.length)];
@@ -22,7 +23,7 @@ const isEmoji = (p: string) => !!p && p[0] !== '#' && !/^[A-Za-z0-9¥]/.test(p) 
 export const GRADES = [['g3', 'Grade 3'], ['g4', 'Grade 4'], ['g5', 'Grade 5'], ['g6', 'Grade 6'], ['g7', '中1'], ['g8', '中2'], ['g9', '中3']];
 
 /* ---------- question bank ---------- */
-type Q = { prompt: string; pic?: string; options: string[]; answer: string; word: string; speak?: string; ja?: string; after?: string };
+export type Q = { prompt: string; pic?: string; options: string[]; answer: string; word: string; speak?: string; ja?: string; after?: string };
 type Item = { w: string; p: string; j: string; group?: string };
 function gradeItems(gid: string): Item[] {
   const G: any = DATA.find((g: any) => g.id === gid); if (!G) return [];
@@ -71,7 +72,7 @@ export function makeBank(items: Item[], sents: string[], jhs: boolean, extra: Es
 }
 
 /* ---------- quiz gate ---------- */
-function Gate({ q, onDone, title, ja }: { q: Q; onDone: (ok: boolean) => void; title: string; ja?: string }) {
+export function Gate({ q, onDone, title, ja }: { q: Q; onDone: (ok: boolean) => void; title: string; ja?: string }) {
   const [pick, setPick] = useState<string | null>(null);
   useEffect(() => { setPick(null); }, [q]);
   const choose = (o: string) => { if (pick) return; setPick(o); const ok = o === q.answer; ok ? sfx.good() : sfx.bad(); if (q.after || q.speak) say(q.after || q.speak!); setTimeout(() => onDone(ok), ok ? 700 : 1500); };
@@ -84,7 +85,7 @@ function Gate({ q, onDone, title, ja }: { q: Q; onDone: (ok: boolean) => void; t
     </div>
   );
 }
-type Hooks = { ask: (short?: boolean) => Q | null; record: (w: string, ok: boolean) => void; done: (score: number, correct: number, asked: number) => void };
+export type Hooks = { ask: (short?: boolean) => Q | null; record: (w: string, ok: boolean) => void; done: (score: number, correct: number, asked: number) => void };
 
 /* =====================================================================
    🐦 Catapult Critters
@@ -975,9 +976,11 @@ export const FUN_GAMES: Record<string, { name: string; emoji: string; desc: stri
   lily: { name: 'Lily Leap', emoji: '🐸', desc: 'Hop on the lily pad with the right answer. Cross the river!', C: LilyLeap },
   swapsquad: { name: 'Swap Squad', emoji: '🔄', desc: 'Puzzle! Swap between friends to reach the star. Answer to unlock each level.', C: SwapSquad },
   firefly: { name: 'Firefly Maze', emoji: '✨', desc: 'Lost in the dark! Find the way out. Helmets keep you safe from shadows.', C: FireflyMaze },
+  paint: { name: 'Paint Splat', emoji: '🎨', desc: 'Paint the board pink before the robots do! ❓ = paint bombs.', C: PaintSplat },
+  snowfort: { name: 'Snowball Fort', emoji: '❄️', desc: 'Tap the snowmen fast. Don’t hit the penguin! Answer to make snowballs.', C: SnowballFort },
 };
 
-const FUN_JA: Record<string, string> = { catapult: '問題に答えて、鳥を飛ばしてブロックをたおそう！', slicer: '正しい答えのフルーツを切ろう。ばくだんはダメ！', checkmate: '問題に答えると、1手詰めのチェスパズルが開くよ。', wave: 'おすと上、はなすと下。正しい答えの門を通ろう！', skyfour: '正解するとコマを落とせる。4つ並べたら勝ち！', reels: 'スピンして、正解でコインゲット！', turtles: '正しい答えのカメを浜に着く前にタップ！', lily: '正しい答えのハスの葉にジャンプして川をわたろう！', swapsquad: 'なかまを交代しながら⭐をめざすパズル。答えるとレベルが開くよ！', firefly: '暗いめいろの中のホタル。光る出口をさがそう。🪖でかげから身を守れるよ！' };
+const FUN_JA: Record<string, string> = { catapult: '問題に答えて、鳥を飛ばしてブロックをたおそう！', slicer: '正しい答えのフルーツを切ろう。ばくだんはダメ！', checkmate: '問題に答えると、1手詰めのチェスパズルが開くよ。', wave: 'おすと上、はなすと下。正しい答えの門を通ろう！', skyfour: '正解するとコマを落とせる。4つ並べたら勝ち！', reels: 'スピンして、正解でコインゲット！', turtles: '正しい答えのカメを浜に着く前にタップ！', lily: '正しい答えのハスの葉にジャンプして川をわたろう！', swapsquad: 'なかまを交代しながら⭐をめざすパズル。答えるとレベルが開くよ！', firefly: '暗いめいろの中のホタル。光る出口をさがそう。🪖でかげから身を守れるよ！', paint: 'ロボットより先にボードをピンクにぬろう！❓に正解するとペイントばくだん！', snowfort: '雪だるまをすばやくタップ！ペンギンには当てないで。問題に答えると雪玉がふえるよ。' };
 /* ---------- leaderboard (this device) ---------- */
 type Best = { name: string; score: number; date: string };
 const bestKey = (g: string, gid: string) => `fun.best.${g}.${gid}`;
@@ -1035,4 +1038,6 @@ export const FUN_UNIT_GAMES: Record<string, (p: { ctx: GameCtx }) => any> = {
   lily: ({ ctx }) => { const h = useMemo(() => unitHooks(ctx, 'lily'), [ctx]); return <LilyLeap hooks={h} />; },
   swapsquad: ({ ctx }) => { const h = useMemo(() => unitHooks(ctx, 'swapsquad'), [ctx]); return <SwapSquad hooks={h} />; },
   firefly: ({ ctx }) => { const h = useMemo(() => unitHooks(ctx, 'firefly'), [ctx]); return <FireflyMaze hooks={h} />; },
+  paint: ({ ctx }) => { const h = useMemo(() => unitHooks(ctx, 'paint'), [ctx]); return <PaintSplat hooks={h} />; },
+  snowfort: ({ ctx }) => { const h = useMemo(() => unitHooks(ctx, 'snowfort'), [ctx]); return <SnowballFort hooks={h} />; },
 };
