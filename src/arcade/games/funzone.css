@@ -160,3 +160,9 @@ html.ua-play .fz-firefly .fz-ffhint{ font-size:.95rem; }
   .fz-swside{ flex:none; display:flex; flex-direction:column; align-items:center; }
   .fz-swside .u-row{ flex-direction:column; }
 }
+/* 🧑‍🏫 teacher card above a Fun Zone game (teacher only) */
+.fz-teach{ border:2px dashed var(--u-line); border-radius:12px; padding:.3rem .55rem; margin:.3rem auto; max-width:1100px; background:var(--u-card); color:var(--u-ink); text-align:left; }
+.fz-teach .fz-teachrow{ display:flex; flex-wrap:wrap; gap:.35rem .8rem; align-items:center; }
+.fz-teach .u-btn{ padding:.15rem .6rem; font-size:.85rem; color:var(--u-ink); }
+.fz-teach select{ font:inherit; }
+.fz-teach .fz-teachbox{ margin-top:.35rem; } .fz-teach .fz-teachbox p{ margin:.25rem 0!important; } .fz-teach ul{ margin:.2rem 0 .2rem 1.1rem; padding:0; }

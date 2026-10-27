@@ -5,7 +5,7 @@
    and best scores (name + grade) are kept on the device. Also playable inside each unit (🎮 Fun tab). */
 import { useEffect, useMemo, useRef, useState } from 'react';
 import type { GameCtx } from './types';
-import { DATA, unitContent, store } from '../lib/core';
+import { DATA, unitContent, store, unitsOf, unitLabel, lockIdFor } from '../lib/core';
 import { KEY_SENTENCES } from '../data/keySentences';
 import { esQuizFor, type EsQ } from '../data/esQuiz';
 import { refreshCustom, customVersion, onCustomChange } from '../lib/quizbank';
@@ -17,6 +17,8 @@ import { sfx } from '../lib/sfx';
 import './funzone.css';
 import { PaintSplat, SnowballFort } from './funzone2';
 import { BlockQuest } from './funzone4';
+import { HELP } from './help';
+import { isDemo, useDemo, DemoButton, DemoRibbon } from '../lib/demo';
 
 function shuffle<T>(a: T[]): T[] { const r = a.slice(); for (let i = r.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); const t = r[i]; r[i] = r[j]; r[j] = t; } return r; }
 const rand = <T,>(a: T[]): T => a[Math.floor(Math.random() * a.length)];
@@ -32,10 +34,30 @@ function gradeItems(gid: string): Item[] {
   const seen = new Set<string>(); return out.filter(i => /^[A-Za-z]/.test(i.w) && i.w.length <= 24 && !seen.has(i.w.toLowerCase()) && (seen.add(i.w.toLowerCase()), true));
 }
 function gradeSents(gid: string): string[] { return Object.keys(KEY_SENTENCES).filter(k => k.startsWith(gid + '/')).flatMap(k => KEY_SENTENCES[k]).filter(s => !s.includes('___') && s.split(' ').length >= 3 && s.split(' ').length <= 9); }
+/** one unit's words and sentences (for "This unit" in the Fun Zone) */
+export function unitItemsFor(gid: string, uid: string): Item[] {
+  const u = unitsOf(gid).find((x: any) => x.id === uid); if (!u || u.id === 'mix' || u.review) return gradeItems(gid);
+  const out: Item[] = []; try { unitContent(gid, u).sets.forEach((st: any) => st.items.forEach((it: any) => out.push({ ...it, group: st.name }))); } catch { /* ignore */ }
+  const seen = new Set<string>(); return out.filter(i => /^[A-Za-z]/.test(i.w) && i.w.length <= 24 && !seen.has(i.w.toLowerCase()) && (seen.add(i.w.toLowerCase()), true));
+}
+function unitSentsFor(gid: string, uid: string): string[] {
+  const u = unitsOf(gid).find((x: any) => x.id === uid); if (!u || u.id === 'mix' || u.review) return gradeSents(gid);
+  let a: string[] = []; try { a = (unitContent(gid, u).sents || []).slice(); } catch { /* ignore */ }
+  return a.concat(KEY_SENTENCES[gid + '/' + uid] || []).filter(x => !x.includes('___') && x.split(' ').length >= 3 && x.split(' ').length <= 9);
+}
+/** how many questions a game can ask: hand-written quiz questions + word questions (each word once before repeats) */
+export function fzCounts(gid: string, uid: string) {
+  const w = (l: Item[]) => l.filter(i => i.w.split(' ').length <= 3).length;
+  const one = uid && uid !== 'mix' ? { quiz: esQuizFor(gid, uid).length, words: w(unitItemsFor(gid, uid)) } : null;
+  return { unit: one, grade: { quiz: esQuizFor(gid).length, words: w(gradeItems(gid)) } };
+}
 export function makeBank(items: Item[], sents: string[], jhs: boolean, extra: EsQ[] = []) {
   const words = items.filter(i => i.w.split(' ').length <= 3);
   /* hand-written ES quiz questions (data/esQuiz.ts): each one is used once before any repeats */
   let deck: EsQ[] = [];
+  /* words too: each word is used once before any repeats */
+  let wdeck: Item[] = [];
+  const nextWord = (): Item => { if (!wdeck.length) wdeck = shuffle(words); return wdeck.pop()!; };
   const quiz = (short: boolean): Q | null => {
     const ok = (x: EsQ) => !short || [x.a, ...x.x].every(o => o.length <= 14);
     if (!deck.some(ok)) deck = shuffle(extra);
@@ -60,7 +82,7 @@ export function makeBank(items: Item[], sents: string[], jhs: boolean, extra: Es
         }
       }
     }
-    const it = rand(words); const others = shuffle(words.filter(w => w.w !== it.w && w.p !== it.p));
+    const it = nextWord(); const others = shuffle(words.filter(w => w.w !== it.w && w.p !== it.p));
     const meaning = jhs ? it.p : (it.j || it.p);
     if (r < 0.62) { // picture / meaning → English
       return { prompt: isEmoji(it.p) ? 'What is this?' : `“${meaning}” in English?`, pic: isEmoji(it.p) ? it.p : undefined, options: shuffle([it.w, ...others.slice(0, 3).map(o => o.w)]), answer: it.w, word: it.w, speak: it.w };
@@ -989,6 +1011,55 @@ const bestKey = (g: string, gid: string) => `fun.best.${g}.${gid}`;
 export function bestOf(g: string, gid: string): Best[] { return store.get<Best[]>(bestKey(g, gid), []); }
 function saveBest(g: string, gid: string, name: string, score: number) { const l = bestOf(g, gid).concat([{ name: name || 'Player', score, date: new Date().toISOString().slice(0, 10) }]).sort((a, b) => b.score - a.score).slice(0, 10); store.set(bestKey(g, gid), l); return l; }
 
+
+/* 🧑‍🏫 teacher card facts: levels / round length and how many questions each game asks */
+export const FZ_INFO: Record<string, [string, string]> = {
+  catapult: ['Levels keep coming (a new tower each time). 3 🐦 per level.', '1 question before each level'],
+  slicer: ['Endless, a little faster each level. 3 ❤️.', '1 question per fruit wave'],
+  checkmate: ['7 chess puzzles (checkmate in one move).', '1 question opens each puzzle'],
+  wave: ['Endless flight, faster over time. 3 ❤️.', 'a question gate every few seconds'],
+  skyfour: ['Rounds against the plane (smarter for 3 rounds) or a friend.', '1 question for each drop'],
+  reels: ['10 spins.', '1 question per spin (10 questions)'],
+  turtles: ['Rounds until the 3 ❤️ are gone.', '1 question per round'],
+  lily: ['12 hops across the river. 3 ❤️.', '1 question per hop (12+ questions)'],
+  swapsquad: ['12 puzzle levels.', '1 question opens each level'],
+  firefly: ['Mazes keep coming, each one bigger. 3 ❤️.', '1 question per maze'],
+  paint: ['1 round = 60 seconds.', 'a ❓ every few seconds (about 6–10 questions)'],
+  snowfort: ['1 round = 60 seconds. 3 ❤️.', '1 question each time the snowballs run out'],
+  blockquest: ['1 round = 90 seconds. A new world after each goal (⭐ / 💎 / 🌉).', '2 ❓ chests in each world'],
+};
+/** the small teacher card above a Fun Zone game (students never see it, and it hides in 🧪 Demo) */
+export function FzTeacher({ id, gid, uid, scope, setScope, units }: { id: string; gid: string; uid: string; scope: string; setScope: (v: string) => void; units?: { id: string; label: string }[] }) {
+  const L = useLocks(); const demo = useDemo(); const [open, setOpen] = useState(false);
+  const [more, setMore] = useState(() => typeof window === 'undefined' || window.innerWidth >= 700); // phones: one short line first
+  if (!L.teacher || demo) return null;
+  const h = HELP[id]; const inf = FZ_INFO[id] || ['', '']; const cnt = fzCounts(gid, scope === 'grade' ? '' : scope === 'unit' ? uid : scope);
+  const gname = 'Whole ' + ((GRADES.find(x => x[0] === gid) || [])[1] || gid) + (gid === 'g3' || gid === 'g7' ? '' : ' (with easier grades)');
+  const n = (c: { quiz: number; words: number }) => `${c.quiz + c.words} (${c.quiz} quiz + ${c.words} word)`;
+  return (
+    <div className="u-small fz-teach">
+      {!more && <div className="fz-teachrow"><b>🧑‍🏫 Teacher</b><span>🧠 {(cnt.unit || cnt.grade).quiz + (cnt.unit || cnt.grade).words} questions</span><button className="u-btn" onClick={() => setMore(true)}>▾ More</button><DemoButton teacher={L.teacher} /></div>}
+      {more && <div className="fz-teachrow">
+        <b>🧑‍🏫 Teacher</b>
+        <span>🔢 {inf[0]}</span>
+        <span>🧠 {cnt.unit ? <>This unit: <b>{n(cnt.unit)}</b> · </> : null}{gname}: <b>{n(cnt.grade)}</b></span>
+        <label className="u-sel">Questions from <select value={scope} onChange={e => setScope(e.target.value)}>
+          {units ? <><option value="grade">Whole grade</option>{units.map(u => <option key={u.id} value={u.id}>{u.label}</option>)}</>
+            : <><option value="unit">This unit</option><option value="grade">Whole grade</option></>}
+        </select></label>
+        <button className="u-btn" onClick={() => setOpen(o => !o)} aria-expanded={open}>{open ? '✕ Close' : '❓ How to play'}</button>
+        <DemoButton teacher={L.teacher} />
+      </div>}
+      {more && open && <div className="fz-teachbox">
+        {h && <p><b>How to play:</b> {h.how}</p>}{h && <p lang="ja">{h.ja}</p>}
+        <p><b>Levels / time:</b> {inf[0]} <b>Questions:</b> {inf[1]}. Each question is used once before any repeats; when they run out they are shuffled and used again. <span lang="ja">問題がなくなったら、もう一度シャッフルして出ます。</span></p>
+        {h && <p><b>📺 TV:</b> {h.tv}</p>}{h && h.tips && <ul>{h.tips.map((t, i) => <li key={i}>{t}</li>)}</ul>}
+        <p>🧪 <b>Demo</b> = play it the way students see it. Nothing is saved (no scores, no statistics).</p>
+      </div>}
+    </div>
+  );
+}
+
 /** Home-page Fun Zone: open for everyone. */
 export function FunZone() {
   const L = useLocks(); const [open, setOpen] = useState(false); const [game, setGame] = useState<string | null>(null);
@@ -997,9 +1068,17 @@ export function FunZone() {
   const [qv, setQv] = useState(customVersion());
   useEffect(() => { const off = onCustomChange(() => setQv(customVersion())); void refreshCustom(); return off; }, []);
   const grades = GRADES.filter(([g]) => L.teacher || (L.isOpen(g) && sectionOpenForClass(L, g, 'Fun')));
+  const demo = useDemo();
+  /* 🧠 questions from the whole grade or one unit (students only see open units) */
+  const fzUnits = unitsOf(gid).filter((u: any) => u.id !== 'mix' && !u.review && (L.teacher || L.isOpen(lockIdFor(gid, u.id)))).map((u: any) => ({ id: u.id, label: unitLabel(u) + (u.title ? ': ' + u.title : '') }));
+  const [scope, setScopeS] = useState<string>(() => store.get<string>('fun.scope.' + gid, 'grade'));
+  useEffect(() => { setScopeS(store.get<string>('fun.scope.' + gid, 'grade')); }, [gid]);
+  const sc = scope !== 'grade' && fzUnits.some(u => u.id === scope) ? scope : 'grade';
+  const setScope = (v: string) => { setScopeS(v); store.set('fun.scope.' + gid, v); setResult(null); setRunKey(k => k + 1); };
   useEffect(() => { if (grades.length && !grades.some(x => x[0] === gid)) setGid(grades[0][0]); }, [grades.length]); // eslint-disable-line react-hooks/exhaustive-deps
-  const bank = useMemo(() => makeBank(gradeItems(gid), gradeSents(gid), /^g[789]$/.test(gid), esQuizFor(gid)), [gid, qv]);
-  const hooks: Hooks = { ask: (short?: boolean) => bank.next(!!short), record: (w, ok) => { try { void logAnswer(w, ok, { grade: gid, unit: 'fun', game: game || '' }); } catch { /* ignore */ } }, done: (score, c, a) => { const tot = Math.max(1, a); const stars = c / tot >= 0.9 ? 3 : c / tot >= 0.7 ? 2 : c ? 1 : 0; try { void logAttempt({ score: c, total: tot, stars, grade: gid, unit: 'fun', game: game || '' }); } catch { /* ignore */ } const nm = (store.get<string>('fun.name', '') || '').trim(); if (nm) saveBest(game, gid, nm, score); setResult({ score, c, a, saved: !!nm }); } };
+  const bank = useMemo(() => sc === 'grade' ? makeBank(gradeItems(gid), gradeSents(gid), /^g[789]$/.test(gid), esQuizFor(gid))
+    : makeBank(unitItemsFor(gid, sc), unitSentsFor(gid, sc), /^g[789]$/.test(gid), esQuizFor(gid, sc)), [gid, qv, sc]);
+  const hooks: Hooks = { ask: (short?: boolean) => bank.next(!!short), record: (w, ok) => { if (isDemo()) return; try { void logAnswer(w, ok, { grade: gid, unit: 'fun', game: game || '' }); } catch { /* ignore */ } }, done: (score, c, a) => { const tot = Math.max(1, a); if (isDemo()) { setResult({ score, c, a, saved: false }); return; } const stars = c / tot >= 0.9 ? 3 : c / tot >= 0.7 ? 2 : c ? 1 : 0; try { void logAttempt({ score: c, total: tot, stars, grade: gid, unit: 'fun', game: game || '' }); } catch { /* ignore */ } const nm = (store.get<string>('fun.name', '') || '').trim(); if (nm) saveBest(game, gid, nm, score); setResult({ score, c, a, saved: !!nm }); } };
   if (L.ready && !grades.length) return <div className="fz-card"><div><b>🎮 Fun Zone</b><p className="u-small">Opens when your teacher opens a grade. <span lang="ja">先生が学年を開けると遊べるよ。</span></p></div></div>;
   if (!open) return (
     <div className="fz-card"><div><b>🎮 Fun Zone</b> <span className="u-small">no code needed</span><p className="u-small">{Object.keys(FUN_GAMES).length} arcade games. Answer English questions to play! <span lang="ja">英語に答えてゲームで遊ぼう！</span></p></div><button className="u-btn u-main" onClick={() => setOpen(true)}>Play ▶</button></div>
@@ -1012,35 +1091,38 @@ export function FunZone() {
         <label className="u-sel">Name <input value={name} maxLength={16} placeholder="your name" onChange={e => { setName(e.target.value); store.set('fun.name', e.target.value); }} /></label>
         {!name.trim() && <span className="u-small">✍️ Write your name to save your best score. <span lang="ja">名前を書くとベストスコアが残るよ。</span></span>}
         <label className="u-sel">Grade <select value={gid} onChange={e => { setGid(e.target.value); store.set('fun.grade', e.target.value); setResult(null); }}>{grades.map(([g, l]) => <option key={g} value={g}>{l}</option>)}</select></label>
+        {!G && fzUnits.length > 0 && <label className="u-sel">Questions <select value={sc} onChange={e => setScope(e.target.value)}><option value="grade">Whole grade</option>{fzUnits.map(u => <option key={u.id} value={u.id}>{u.label}</option>)}</select></label>}
       </div>
+      {G && <FzTeacher id={game!} gid={gid} uid="" scope={sc} setScope={setScope} units={fzUnits} />}
+      <DemoRibbon />
       {!G && <div className="fz-list">{Object.entries(FUN_GAMES).map(([id, x]) => <button key={id} className="fz-pick" onClick={() => { setGame(id); setResult(null); setRunKey(k => k + 1); }}><span className="fz-emo">{x.emoji}</span><b>{x.name}</b><span className="u-small">{x.desc}</span><span className="u-small" lang="ja">{FUN_JA[id]}</span><span className="u-small">🏆 best: {bestOf(id, gid)[0] ? `${bestOf(id, gid)[0].score} (${bestOf(id, gid)[0].name})` : '—'}</span></button>)}</div>}
       {G && !result && (bank.ok ? <G.C key={runKey} hooks={hooks} grade={+gid.slice(1)} /> : <p className="u-msg">Not enough words for this grade yet.</p>)}
-      {G && result && <div className="fz-res"><p className="act-report">🎉 {G.name}: {result.score} points</p><p>Questions: {result.c} / {result.a} correct. <span lang="ja">（正解数）</span></p>{!result.saved && <p className="u-small">✍️ No name, so this score was not saved to Best scores. <span lang="ja">名前がないのでベストスコアには残りません。</span></p>}<div className="u-row"><button className="u-btn u-main" onClick={() => { setResult(null); setRunKey(k => k + 1); }}>🔄 Play again</button></div></div>}
+      {G && result && <div className="fz-res"><p className="act-report">🎉 {G.name}: {result.score} points</p><p>Questions: {result.c} / {result.a} correct. <span lang="ja">（正解数）</span></p>{demo && <p className="u-small">🧪 Demo: this score was not saved.</p>}{!result.saved && !demo && <p className="u-small">✍️ No name, so this score was not saved to Best scores. <span lang="ja">名前がないのでベストスコアには残りません。</span></p>}<div className="u-row"><button className="u-btn u-main" onClick={() => { setResult(null); setRunKey(k => k + 1); }}>🔄 Play again</button></div></div>}
       {G && <div className="fz-top"><h3>🏆 Best scores · {G.name} · {(GRADES.find(x => x[0] === gid) || [])[1]}</h3>{top.length ? <ol>{top.map((t, i) => <li key={i}><b>{t.name}</b> {t.score} <span className="u-small">{t.date}</span></li>)}</ol> : <p className="u-small">No scores yet. Be the first!</p>}<p className="u-small">Scores are kept on this device. Signed-in students’ results also go to the teacher’s statistics. <span lang="ja">スコアはこの端末に保存されます。</span></p>{L.teacher && <div className="u-row left"><button className="u-btn" onClick={() => { if (window.confirm('Delete the best scores for this game and grade?')) { store.set(`fun.best.${game}.${gid}`, []); bump(x => x + 1); } }}>🗑️ Clear these scores</button><button className="u-btn" onClick={() => { if (window.confirm('Delete ALL Fun Zone best scores on this device?')) { Object.keys(FUN_GAMES).forEach(g2 => GRADES.forEach(([g3]) => store.set(`fun.best.${g2}.${g3}`, []))); bump(x => x + 1); } }}>🗑️ Clear all Fun Zone scores</button></div>}</div>}
     </div>
   );
 }
 
-/* inside a unit (🎮 Fun tab): questions from the unit's words */
-function unitHooks(ctx: GameCtx, id: string): Hooks {
+/* inside a unit (🎮 Fun tab): questions from the unit's words (or the whole grade, if the teacher chooses) */
+function unitHooks(ctx: GameCtx, id: string, whole = false): Hooks {
   void refreshCustom();
   const uid = typeof location !== 'undefined' ? (location.hash.replace(/^#\/?/, '').split('/')[1] || '') : '';
-  const bank = makeBank(ctx.pool.length >= 4 ? ctx.pool : ctx.all, ctx.sents.filter(s => !s.includes('___')), ctx.grade >= 7, esQuizFor(ctx.gid, uid));
+  const bank = whole ? makeBank(gradeItems(ctx.gid), gradeSents(ctx.gid), ctx.grade >= 7, esQuizFor(ctx.gid))
+    : makeBank(ctx.pool.length >= 4 ? ctx.pool : ctx.all, ctx.sents.filter(s => !s.includes('___')), ctx.grade >= 7, esQuizFor(ctx.gid, uid));
   let c = 0, a = 0;
   return { ask: (short?: boolean) => bank.next(!!short), record: (w, ok) => { a++; if (ok) c++; ctx.record(w, ok); }, done: (score, cc, aa) => ctx.finish(cc || c, Math.max(1, aa || a), { title: `${FUN_GAMES[id].name}: ${score} points` }) };
 }
+function UnitFun({ ctx, id, C, grade }: { ctx: GameCtx; id: string; C: (p: any) => any; grade?: boolean }) {
+  const [scope, setScopeS] = useState<string>(() => store.get<string>('fun.uscope', 'unit'));
+  const setScope = (v: string) => { setScopeS(v); store.set('fun.uscope', v); };
+  const h = useMemo(() => unitHooks(ctx, id, scope === 'grade'), [ctx, scope]); // eslint-disable-line react-hooks/exhaustive-deps
+  const uid = typeof location !== 'undefined' ? (location.hash.replace(/^#\/?/, '').split('/')[1] || '') : '';
+  return <><FzTeacher id={id} gid={ctx.gid} uid={uid} scope={scope} setScope={setScope} /><C key={scope} hooks={h} {...(grade ? { grade: ctx.grade } : {})} /></>;
+}
+const uf = (id: string, C: (p: any) => any, grade?: boolean) => ({ ctx }: { ctx: GameCtx }) => <UnitFun ctx={ctx} id={id} C={C} grade={grade} />;
 export const FUN_UNIT_GAMES: Record<string, (p: { ctx: GameCtx }) => any> = {
-  catapult: ({ ctx }) => { const h = useMemo(() => unitHooks(ctx, 'catapult'), [ctx]); return <Catapult hooks={h} />; },
-  slicer: ({ ctx }) => { const h = useMemo(() => unitHooks(ctx, 'slicer'), [ctx]); return <Slicer hooks={h} />; },
-  checkmate: ({ ctx }) => { const h = useMemo(() => unitHooks(ctx, 'checkmate'), [ctx]); return <Chess hooks={h} />; },
-  wave: ({ ctx }) => { const h = useMemo(() => unitHooks(ctx, 'wave'), [ctx]); return <Wave hooks={h} />; },
-  skyfour: ({ ctx }) => { const h = useMemo(() => unitHooks(ctx, 'skyfour'), [ctx]); return <SkyFour hooks={h} />; },
-  reels: ({ ctx }) => { const h = useMemo(() => unitHooks(ctx, 'reels'), [ctx]); return <Reels hooks={h} grade={ctx.grade} />; },
-  turtles: ({ ctx }) => { const h = useMemo(() => unitHooks(ctx, 'turtles'), [ctx]); return <Turtles hooks={h} />; },
-  lily: ({ ctx }) => { const h = useMemo(() => unitHooks(ctx, 'lily'), [ctx]); return <LilyLeap hooks={h} />; },
-  swapsquad: ({ ctx }) => { const h = useMemo(() => unitHooks(ctx, 'swapsquad'), [ctx]); return <SwapSquad hooks={h} />; },
-  firefly: ({ ctx }) => { const h = useMemo(() => unitHooks(ctx, 'firefly'), [ctx]); return <FireflyMaze hooks={h} />; },
-  paint: ({ ctx }) => { const h = useMemo(() => unitHooks(ctx, 'paint'), [ctx]); return <PaintSplat hooks={h} />; },
-  snowfort: ({ ctx }) => { const h = useMemo(() => unitHooks(ctx, 'snowfort'), [ctx]); return <SnowballFort hooks={h} />; },
-  blockquest: ({ ctx }) => { const h = useMemo(() => unitHooks(ctx, 'blockquest'), [ctx]); return <BlockQuest hooks={h} />; },
+  catapult: uf('catapult', Catapult), slicer: uf('slicer', Slicer), checkmate: uf('checkmate', Chess), wave: uf('wave', Wave),
+  skyfour: uf('skyfour', SkyFour), reels: uf('reels', Reels, true), turtles: uf('turtles', Turtles), lily: uf('lily', LilyLeap),
+  swapsquad: uf('swapsquad', SwapSquad), firefly: uf('firefly', FireflyMaze), paint: uf('paint', PaintSplat), snowfort: uf('snowfort', SnowballFort),
+  blockquest: uf('blockquest', BlockQuest),
 };

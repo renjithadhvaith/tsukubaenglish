@@ -26,7 +26,16 @@ const ch = (pin: string) => 'lq-' + pin;
 const now = () => Date.now();
 const clean = (s: string) => String(s || '').replace(/[<>]/g, '').replace(/\s+/g, ' ').trim().slice(0, 14);
 
+/* 🧪 demo rooms run on this screen only: a tiny in-page message bus with the same send/close shape as a channel */
+const LOCAL = new Map<string, Set<(ev: string, p: any) => void>>();
+function localChannel(pin: string, on: (ev: string, p: any) => void) {
+  const set = LOCAL.get(pin) || new Set(); LOCAL.set(pin, set); set.add(on);
+  return { send: (ev: string, p: any) => { const copy = JSON.parse(JSON.stringify(p ?? null)); setTimeout(() => (LOCAL.get(pin) || new Set()).forEach(f => { if (f !== on) { try { f(ev, copy); } catch { /* ignore */ } } }), 30); },
+    close: () => { set.delete(on); if (!set.size) LOCAL.delete(pin); } };
+}
+const DEMO_PINS = new Set<string>();
 async function openChannel(pin: string, on: (ev: string, p: any) => void): Promise<{ send: (ev: string, p: any) => void; close: () => void } | string> {
+  if (DEMO_PINS.has(pin)) return localChannel(pin, on);
   const c = await getClient(); if (!c || !c.channel) return 'Lovable Cloud is not connected, so a live quiz cannot start on this device.';
   const chan = c.channel(ch(pin), { config: { broadcast: { self: false, ack: false } } });
   ['state', 'join', 'answer', 'leave', 'hint', 'hintans', 'bonus', 'pw', 'target', 'guess'].forEach(ev => chan.on('broadcast', { event: ev }, (m: any) => on(ev, m?.payload)));
@@ -127,6 +136,7 @@ export function LiveHost({ ctx }: { ctx: GameCtx }) {
     mode: 'classic' as Mode, kind: false, pw: new Map<string, string>(), hackOpt: new Map<string, { victim: string; real: string }>(), feed: [] as { t: number; txt: string; a: string; v: string }[],
     tower: [] as number[], lava: 0, lives: 3, melt: '' });
   const link = useRef<any>(null); const lastPush = useRef(0); const pend = useRef(0);
+  const [demo, setDemoRoom] = useState(false); const bots = useRef<{ close: () => void }[]>([]);
 
   const ranked = () => [...S.current.players.values()].sort((a, b) => b.score - a.score);
   const rankOf = (list: P[], p: P) => 1 + list.filter(o => o.score > p.score).length; // ties share a rank
@@ -223,6 +233,40 @@ export function LiveHost({ ctx }: { ctx: GameCtx }) {
     s.mode = mode; s.kind = kind; s.pw.clear(); s.feed = []; s.tower = [8, 8, 8]; s.lava = 0; s.lives = 3; s.melt = '';
     setPin(p); setPhase('lobby'); push(true);
   };
+  /* 🧪 Try it first: the same room, but only on this screen, with 3 robot players and a student tablet beside the TV */
+  const stopBots = () => { bots.current.forEach(b => b.close()); bots.current = []; };
+  const startBots = (p: string) => {
+    stopBots();
+    [['bot1', '🤖 Robo'], ['bot2', '🤖 Beep'], ['bot3', '🤖 Zippy']].forEach(([id, name], k) => {
+      let joined = false; let lastQ = -1; let lastBon = -1; let pwSent = false; const timers: any[] = [];
+      const ch = localChannel(p, (ev, st) => {
+        if (ev !== 'state' || !st) return;
+        if (st.phase === 'closed') return;
+        const inRoom = Array.isArray(st.ids) && st.ids.includes(id);
+        if (!inRoom && st.phase === 'lobby' && !joined) { joined = true; timers.push(setTimeout(() => ch.send('join', { id, name }), 600 + k * 700)); }
+        if (st.mode === 'hack' && inRoom && !pwSent) { pwSent = true; ch.send('pw', { id, pw: PW_WORDS[(k * 4) % PW_WORDS.length] }); }
+        if (st.phase === 'question' && inRoom && st.qi !== lastQ) {
+          lastQ = st.qi; const qq = S.current.qs[st.qi]; if (!qq) return;
+          const right = Math.random() < 0.7; const wrong = qq.o.map((_, j) => j).filter(j => j !== qq.a);
+          const c = right ? qq.a : wrong[Math.floor(Math.random() * wrong.length)];
+          const wait = 1500 + Math.random() * Math.min(8000, S.current.secs * 600);
+          timers.push(setTimeout(() => ch.send('answer', { id, qi: st.qi, c }), wait));
+        }
+        if (st.phase === 'reveal' && inRoom && st.qi !== lastBon && st.mode !== 'hack') { lastBon = st.qi; timers.push(setTimeout(() => ch.send('bonus', { id, qi: st.qi, pick: Math.floor(Math.random() * 3) }), 1200 + k * 500)); }
+      });
+      bots.current.push({ close: () => { timers.forEach(clearTimeout); ch.close(); } });
+    });
+  };
+  const openDemo = async () => {
+    setErr(''); if (chosen.length < 3) { setErr('Choose at least 3 questions.'); return; }
+    let p = ''; do { p = String(100000 + Math.floor(Math.random() * 900000)); } while (DEMO_PINS.has(p)); DEMO_PINS.add(p);
+    const r = localChannel(p, onMsg);
+    link.current = r; const s = S.current; s.players.clear(); s.kicked.clear(); s.qs = chosen.slice(); s.qi = 0; s.phase = 'lobby'; s.secs = secs; s.bonusMode = bonus; s.jaTv = jaTv;
+    s.mode = mode; s.kind = kind; s.pw.clear(); s.feed = []; s.tower = [8, 8, 8]; s.lava = 0; s.lives = 3; s.melt = '';
+    setDemoRoom(true); setPin(p); setPhase('lobby'); startBots(p); push(true);
+  };
+  /** end the demo and open the real room with the same questions and settings */
+  const realRoom = () => { link.current?.send('state', { v: 2, phase: 'closed', ids: [] }); const old = link.current; setTimeout(() => old?.close(), 300); link.current = null; stopBots(); DEMO_PINS.delete(pin); setDemoRoom(false); setPin(''); void open(); };
   const ask = (i: number) => {
     const s = S.current; s.qi = i; s.answers.clear(); s.hints.clear(); s.bon.clear(); s.hackOpt.clear(); s.dist = [0, 0, 0, 0]; s.endsAt = now() + s.secs * 1000; s.phase = 'question';
     setPhase('question'); push(true); const q = s.qs[i]; if (q && ctx.speech !== false) setTimeout(() => say(q.p.replace(/_{2,}/g, 'blank')), 400);
@@ -251,7 +295,7 @@ export function LiveHost({ ctx }: { ctx: GameCtx }) {
     if (!lost && s.qi + 1 < s.qs.length) ask(s.qi + 1);
     else { s.phase = 'final'; setPhase('final'); push(true); if (s.mode === 'lava' && lost) sfx.bad(); else { sfx.win(); confetti(160); } }
   };
-  const close = () => { link.current?.send('state', { v: 2, phase: 'closed', ids: [] }); setTimeout(() => { link.current?.close(); link.current = null; }, 300); S.current.phase = 'setup'; setPhase('setup'); setPin(''); fresh(chosen.length || n); };
+  const close = () => { link.current?.send('state', { v: 2, phase: 'closed', ids: [] }); const old = link.current; setTimeout(() => { old?.close(); if (link.current === old) link.current = null; }, 300); stopBots(); if (demo) { DEMO_PINS.delete(pin); setDemoRoom(false); } S.current.phase = 'setup'; setPhase('setup'); setPin(''); fresh(chosen.length || n); };
   const again = () => { const s = S.current; const qs = pickQuestions(ctx, s.qs.length, new Set(s.qs.map(lqKey))); if (qs.length < 3) return; s.qs = qs; s.qi = 0; s.players.forEach(p => { p.score = 0; p.streak = 0; p.last = undefined; }); s.feed = []; s.tower = [8, 8, 8]; s.lava = 0; s.lives = 3; s.melt = ''; s.phase = 'lobby'; setPhase('lobby'); push(true); };
   const kick = (id: string) => { const s = S.current; s.players.delete(id); s.kicked.add(id); rerender(); push(true); };
 
@@ -261,7 +305,7 @@ export function LiveHost({ ctx }: { ctx: GameCtx }) {
     const tm = setInterval(() => { const s = S.current; if (s.phase === 'question') { rerender(); if (now() >= s.endsAt) reveal(); } }, 250);
     return () => { clearInterval(hb); clearInterval(tm); };
   }, []); // eslint-disable-line react-hooks/exhaustive-deps
-  useEffect(() => () => { try { link.current?.send('state', { v: 2, phase: 'closed', ids: [] }); link.current?.close(); } catch { /* ignore */ } }, []);
+  useEffect(() => () => { try { link.current?.send('state', { v: 2, phase: 'closed', ids: [] }); link.current?.close(); } catch { /* ignore */ } bots.current.forEach(b => b.close()); }, []);
 
   if (!L.teacher) return (
     <div className="lq lq-card u-center"><h2>🏆 Live Quiz</h2><p>Only the teacher can start a live quiz on the TV.</p><p><b>To join:</b> go to <b>Home → 🏆 Join live quiz</b> and type the number on the TV.</p><p lang="ja" className="u-small">参加するには：ホーム → 🏆 Join live quiz で、テレビの番号を入れよう。</p></div>
@@ -299,8 +343,10 @@ export function LiveHost({ ctx }: { ctx: GameCtx }) {
   );
 
   return (
-    <div className="lq lq-host">
+    <div className={'lq lq-host' + (demo ? ' lq-hostdemo' : '')}>
       <style>{CSS}</style>
+      {demo && <div className="lq-demobar">🧪 <b>Demo</b> · nothing is saved · <button className="u-btn" onClick={realRoom}>📡 Open the real room</button><button className="u-btn" onClick={close}>✕ End demo</button></div>}
+      <div className="lq-hostmain">
       {phase === 'setup' && (
         <div className="lq-card">
           <h2 className="u-center">🏆 Live Quiz</h2>
@@ -331,14 +377,16 @@ export function LiveHost({ ctx }: { ctx: GameCtx }) {
               </li>))}</ol>
             {!chosen.length && <p className="u-msg">Getting questions…</p>}
           </div>
-          <div className="u-center"><button className="u-btn u-main lq-big" disabled={chosen.length < 3} onClick={open}>📡 Open the room ({chosen.length} questions)</button></div>
+          <div className="u-row"><button className="u-btn lq-big lq-demob" disabled={chosen.length < 3} onClick={openDemo}>🧪 Try it first (demo)</button><button className="u-btn u-main lq-big" disabled={chosen.length < 3} onClick={open}>📡 Open the room ({chosen.length} questions)</button></div>
+          <p className="u-small u-center">🧪 Demo = the whole quiz on this screen with 3 🤖 robot players and a 📱 student tablet beside the TV. No link or number for students yet. <span lang="ja">デモ：ロボット3人と生徒の画面で、先に試せます。</span></p>
           {err && <p className="u-msg">⚠️ {err}</p>}
         </div>
       )}
       {phase === 'lobby' && (
         <div className="lq-card u-center">
           <p className="lq-modename">{MODES.find(m => m[0] === mode)?.[1]}</p>
-          <p className="lq-join">On your tablet: <b>{site}</b> → <b>🏆 Join live quiz</b></p>
+          {demo ? <p className="lq-demonote">🧪 <b>Demo room</b>: only the 🤖 robots and the 📱 tablet beside the TV can join. Students cannot join this number. <button className="u-btn u-main" onClick={realRoom}>📡 Open the real room</button></p>
+            : <p className="lq-join">On your tablet: <b>{site}</b> → <b>🏆 Join live quiz</b></p>}
           <p lang="ja" className="u-small">タブレットで {site} を開いて「🏆 Join live quiz」をタップ</p>
           <div className="lq-pin" aria-label={'Room number ' + pin.split('').join(' ')}>{pin.slice(0, 3)} {pin.slice(3)}</div>
           <p className="lq-count">👥 {players.length} joined</p>
@@ -375,6 +423,8 @@ export function LiveHost({ ctx }: { ctx: GameCtx }) {
           <div className="u-row"><button className="u-btn u-main" onClick={again}>🔁 Play again (same players, new questions)</button><button className="u-btn" onClick={close}>✕ Close room</button></div>
         </div>
       )}
+      </div>
+      {demo && pin && phase !== 'setup' && <div className="lq-demotab"><p className="u-small u-center">📱 What a student sees <span lang="ja">生徒の画面</span></p><LivePlayer key={pin} onClose={() => { /* stays open in the demo */ }} embed presetPin={pin} presetName="Teacher" /></div>}
     </div>
   );
 }
@@ -396,8 +446,8 @@ export function LiveJoin() {
   );
 }
 
-function LivePlayer({ onClose }: { onClose: () => void }) {
-  const [pin, setPin] = useState(''); const [name, setName] = useState(() => store.get<string>('lq.name', ''));
+function LivePlayer({ onClose, embed, presetPin, presetName }: { onClose: () => void; embed?: boolean; presetPin?: string; presetName?: string }) {
+  const [pin, setPin] = useState(presetPin || ''); const [name, setName] = useState(() => presetName || store.get<string>('lq.name', ''));
   const [st, setSt] = useState<any>(null); const [status, setStatus] = useState<'form' | 'connecting' | 'in' | 'notfound' | 'error' | 'kicked' | 'closed'>('form');
   const [err, setErr] = useState(''); const [mine, setMine] = useState<{ qi: number; c: number } | null>(null); const [, tick] = useState(0);
   const [hint, setHint] = useState<{ qi: number; ja: string | null } | null>(null); const [pick, setPick] = useState<{ qi: number; i: number } | null>(null);
@@ -426,7 +476,7 @@ function LivePlayer({ onClose }: { onClose: () => void }) {
   const join = async () => {
     const pn = pin.replace(/\D/g, ''); const nm = clean(name);
     if (pn.length !== 6) { setErr('The room number has 6 numbers.'); return; } if (!nm) { setErr('Type your name.'); return; }
-    setErr(''); store.set('lq.name', nm); setStatus('connecting');
+    setErr(''); if (!embed) store.set('lq.name', nm); setStatus('connecting');
     const r = await openChannel(pn, onMsg); if (typeof r === 'string') { setStatus('error'); setErr(r); return; }
     link.current = r; got.current = 0; const started = now();
     const send = () => r.send('join', { id, name: nm });
@@ -460,13 +510,14 @@ function LivePlayer({ onClose }: { onClose: () => void }) {
   };
   const leave = () => { try { link.current?.send('leave', { id }); link.current?.close(); } catch { /* ignore */ } link.current = null; clearInterval(joinTimer.current); onClose(); };
   useEffect(() => { const t = setInterval(() => tick(x => x + 1), 250); return () => { clearInterval(t); clearInterval(joinTimer.current); try { link.current?.close(); } catch { /* ignore */ } }; }, []);
-  useEffect(() => { document.documentElement.classList.add('lq-open'); return () => document.documentElement.classList.remove('lq-open'); }, []);
+  useEffect(() => { if (embed) return undefined; document.documentElement.classList.add('lq-open'); return () => document.documentElement.classList.remove('lq-open'); }, []);
+  useEffect(() => { if (!presetPin) return undefined; const t = setTimeout(() => { void join(); }, 400); return () => clearTimeout(t); }, []); // eslint-disable-line react-hooks/exhaustive-deps
 
   const p = st; const res = p?.res?.[id]; const quiet = got.current && now() - got.current > 9000;
   const left = p && p.phase === 'question' ? Math.max(0, (p.left || 0) - (now() - gotAt.current)) : 0;
   const answered = p && mine && mine.qi === p.qi;
   return (
-    <div className="lq lq-over" role="dialog" aria-modal="true" aria-label="Live quiz">
+    <div className={'lq lq-over' + (embed ? ' lq-embed' : '')} role={embed ? 'region' : 'dialog'} aria-modal={embed ? undefined : true} aria-label="Live quiz">
       <div className="lq-overtop"><b>🏆 Live Quiz</b>{status === 'in' && <span>{clean(name)}</span>}<button className="u-btn" onClick={leave}>✕ Exit</button></div>
       <div className="lq-overbody">
         {(status === 'form' || status === 'notfound' || status === 'error' || status === 'kicked' || status === 'closed') && (
@@ -587,6 +638,17 @@ function BonusGame({ mode, prize, picked, onPick }: { mode: string; prize: [stri
 }
 
 const CSS = `
+.lq-hostdemo{ display:grid; grid-template-columns:minmax(0,1fr); gap:.8rem; }
+@media (min-width:1000px){ .lq-hostdemo{ grid-template-columns:minmax(0,1fr) 380px; align-items:start; } .lq-hostdemo .lq-demobar{ grid-column:1 / -1; } }
+.lq-demobar{ display:flex; flex-wrap:wrap; gap:.5rem; align-items:center; justify-content:center; background:#7C3AED; color:#fff; border-radius:14px; padding:.35rem .7rem; }
+.lq-demobar .u-btn, .lq-demonote .u-btn{ color:var(--u-ink); }
+.lq-demob{ background:#EDE4FF!important; color:#3B1A86!important; }
+.lq-demonote{ background:#EDE4FF; color:#3B1A86; border-radius:12px; padding:.5rem .8rem; }
+.lq-demotab{ position:sticky; top:.5rem; }
+.lq-over.lq-embed{ position:relative; inset:auto; z-index:auto; height:min(78vh,640px); border:6px solid #16203F; border-radius:26px; overflow:hidden; max-width:380px; margin:0 auto; }
+.lq-over.lq-embed .lq-overbody{ overflow:auto; min-height:0; flex:1; justify-content:flex-start; }
+.lq-over.lq-embed .lq-abtn{ font-size:1.05rem!important; min-height:0!important; padding:.6rem .4rem!important; }
+.lq-over.lq-embed .lq-overtop .u-btn{ display:none; }
 .lq-joinbar{ margin:.6rem 0; }
 .lq-joinbtn{ width:100%; font-size:1.15rem!important; padding:.8rem 1rem!important; background:linear-gradient(90deg,#FFC83D,#FF8A3D)!important; color:#16203F!important; }
 .lq-joinbtn .u-small{ margin-left:.4rem; opacity:.85; }

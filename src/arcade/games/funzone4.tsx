@@ -270,5 +270,6 @@ const CSS = `
 .fz-block .bq-side .fz-swpad{ margin:.2rem auto; } .fz-block .bq-side .u-btn{ touch-action:none; -webkit-user-select:none; user-select:none; color:var(--u-ink); }
 .fz-block .bq-act{ min-width:6.5rem; font-size:1.1rem; padding:.55rem .8rem; }
 .fz-block .bq-act.build{ background:#E7C07A!important; border-color:#B8904C!important; color:#16203F!important; }
+@media (max-width:520px){ .fz-block .bq-over{ font-size:.82rem; gap:.1rem; padding:.3rem; } .fz-block .bq-big{ font-size:1.35rem!important; margin:0!important; } .fz-block .bq-over .u-btn{ padding:.35rem .9rem; } }
 @media (min-width:700px) and (min-aspect-ratio:5/4){ .fz-block .bq-play{ flex-direction:row; justify-content:center; gap:1.2rem; } .fz-block .bq-wrap{ width:auto; flex:0 1 auto; } }
 `;
