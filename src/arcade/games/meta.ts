@@ -76,6 +76,7 @@ export const GAME_META: Meta[] = [
   { id: 'swapsquad', name: 'Swap Squad', emoji: '🔄', tab: 'Fun', desc: 'Puzzle! Swap between friends to reach the star.', modes: '📱💻📺', isNew: true, need: () => null },
   { id: 'paint', name: 'Paint Splat', emoji: '🎨', tab: 'Fun', desc: 'Paint the board before the robots! Answer ❓ for paint bombs.', modes: '📱💻📺', isNew: true, need: () => null },
   { id: 'snowfort', name: 'Snowball Fort', emoji: '❄️', tab: 'Fun', desc: 'Tap the snowmen, not the penguin! Answer to make snowballs.', modes: '📱💻', isNew: true, need: () => null },
+  { id: 'blockquest', name: 'Block Quest', emoji: '🧱', tab: 'Fun', desc: 'Dig, build and climb to the star or find the gems! Answer ❓ for a super pickaxe.', modes: '📱💻📺', isNew: true, need: () => null },
   { id: 'firefly', name: 'Firefly Maze', emoji: '✨', tab: 'Fun', desc: 'Lost in the dark! Find the way out of the maze.', modes: '📱💻📺', isNew: true, need: () => null },
   { id: 'wave', name: 'Wave Rider', emoji: '🌊', tab: 'Fun', desc: 'Hold to rise, let go to fall. Fly through the right answer!', modes: '📱', isNew: true, need: () => null },
   { id: 'gapglimpse', name: 'Gap Glimpse', emoji: '🕳️', tab: 'Read & Write', desc: 'A word slides past a tiny gap. Catch a glimpse, then type it!', modes: '📱', isNew: true, need: p => typeNeed(p) },

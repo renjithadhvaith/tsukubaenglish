@@ -16,6 +16,7 @@ import { say } from '../lib/speech';
 import { sfx } from '../lib/sfx';
 import './funzone.css';
 import { PaintSplat, SnowballFort } from './funzone2';
+import { BlockQuest } from './funzone4';
 
 function shuffle<T>(a: T[]): T[] { const r = a.slice(); for (let i = r.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); const t = r[i]; r[i] = r[j]; r[j] = t; } return r; }
 const rand = <T,>(a: T[]): T => a[Math.floor(Math.random() * a.length)];
@@ -978,9 +979,10 @@ export const FUN_GAMES: Record<string, { name: string; emoji: string; desc: stri
   firefly: { name: 'Firefly Maze', emoji: '✨', desc: 'Lost in the dark! Find the way out. Helmets keep you safe from shadows.', C: FireflyMaze },
   paint: { name: 'Paint Splat', emoji: '🎨', desc: 'Paint the board pink before the robots do! ❓ = paint bombs.', C: PaintSplat },
   snowfort: { name: 'Snowball Fort', emoji: '❄️', desc: 'Tap the snowmen fast. Don’t hit the penguin! Answer to make snowballs.', C: SnowballFort },
+  blockquest: { name: 'Block Quest', emoji: '🧱', desc: 'Dig, build and climb! Reach the star or find the gems.', C: BlockQuest },
 };
 
-const FUN_JA: Record<string, string> = { catapult: '問題に答えて、鳥を飛ばしてブロックをたおそう！', slicer: '正しい答えのフルーツを切ろう。ばくだんはダメ！', checkmate: '問題に答えると、1手詰めのチェスパズルが開くよ。', wave: 'おすと上、はなすと下。正しい答えの門を通ろう！', skyfour: '正解するとコマを落とせる。4つ並べたら勝ち！', reels: 'スピンして、正解でコインゲット！', turtles: '正しい答えのカメを浜に着く前にタップ！', lily: '正しい答えのハスの葉にジャンプして川をわたろう！', swapsquad: 'なかまを交代しながら⭐をめざすパズル。答えるとレベルが開くよ！', firefly: '暗いめいろの中のホタル。光る出口をさがそう。🪖でかげから身を守れるよ！', paint: 'ロボットより先にボードをピンクにぬろう！❓に正解するとペイントばくだん！', snowfort: '雪だるまをすばやくタップ！ペンギンには当てないで。問題に答えると雪玉がふえるよ。' };
+const FUN_JA: Record<string, string> = { catapult: '問題に答えて、鳥を飛ばしてブロックをたおそう！', slicer: '正しい答えのフルーツを切ろう。ばくだんはダメ！', checkmate: '問題に答えると、1手詰めのチェスパズルが開くよ。', wave: 'おすと上、はなすと下。正しい答えの門を通ろう！', skyfour: '正解するとコマを落とせる。4つ並べたら勝ち！', reels: 'スピンして、正解でコインゲット！', turtles: '正しい答えのカメを浜に着く前にタップ！', lily: '正しい答えのハスの葉にジャンプして川をわたろう！', swapsquad: 'なかまを交代しながら⭐をめざすパズル。答えるとレベルが開くよ！', firefly: '暗いめいろの中のホタル。光る出口をさがそう。🪖でかげから身を守れるよ！', paint: 'ロボットより先にボードをピンクにぬろう！❓に正解するとペイントばくだん！', snowfort: '雪だるまをすばやくタップ！ペンギンには当てないで。問題に答えると雪玉がふえるよ。', blockquest: 'ほって、つんで、のぼろう！ほしにとどくか、宝石を3つ見つけよう。❓でスーパーつるはし！' };
 /* ---------- leaderboard (this device) ---------- */
 type Best = { name: string; score: number; date: string };
 const bestKey = (g: string, gid: string) => `fun.best.${g}.${gid}`;
@@ -1040,4 +1042,5 @@ export const FUN_UNIT_GAMES: Record<string, (p: { ctx: GameCtx }) => any> = {
   firefly: ({ ctx }) => { const h = useMemo(() => unitHooks(ctx, 'firefly'), [ctx]); return <FireflyMaze hooks={h} />; },
   paint: ({ ctx }) => { const h = useMemo(() => unitHooks(ctx, 'paint'), [ctx]); return <PaintSplat hooks={h} />; },
   snowfort: ({ ctx }) => { const h = useMemo(() => unitHooks(ctx, 'snowfort'), [ctx]); return <SnowballFort hooks={h} />; },
+  blockquest: ({ ctx }) => { const h = useMemo(() => unitHooks(ctx, 'blockquest'), [ctx]); return <BlockQuest hooks={h} />; },
 };
