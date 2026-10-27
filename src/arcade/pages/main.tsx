@@ -43,7 +43,9 @@ const HIDE_IF_UNUSED = new Set(['monkey']); // shown only in units it fits
 export function Home() {
   const L = useLocks(); const { s } = useSettings();
   const all = useMemo(() => allItemsEverywhere(), []);
-  const wod = all.length ? all[(today() * 7919) % all.length] : null;
+  /* Word of the Day: real words only (no single letters from the alphabet units) */
+  const wodList = useMemo(() => all.filter(i => !/alphabet|letter|abc/i.test(String((i as any).group || '')) && (i.w || '').replace(/[^A-Za-z]/g, '').length >= 2 && !/^([a-z])\s*\1$/i.test((i.w || '').trim())), [all]);
+  const wod = wodList.length ? wodList[(today() * 7919) % wodList.length] : (all.length ? all[(today() * 7919) % all.length] : null);
   const streak = streakNow(); const done = dailyDoneToday();
   const lastG = store.get<string>('lastGrade', '');
   const openGrades = DATA.filter((G: any) => L.isOpen(G.id));
