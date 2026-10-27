@@ -218,6 +218,78 @@ export type Database = {
         }
         Relationships: []
       }
+      share_links: {
+        Row: {
+          closed: boolean
+          code_hash: string
+          created_at: string
+          flood_fails: number
+          flood_start: string
+          flood_until: string | null
+          game: string
+          grade: string
+          id: string
+          open_until: string
+          title: string
+          unit: string
+        }
+        Insert: {
+          closed?: boolean
+          code_hash: string
+          created_at?: string
+          flood_fails?: number
+          flood_start?: string
+          flood_until?: string | null
+          game: string
+          grade: string
+          id: string
+          open_until: string
+          title?: string
+          unit: string
+        }
+        Update: {
+          closed?: boolean
+          code_hash?: string
+          created_at?: string
+          flood_fails?: number
+          flood_start?: string
+          flood_until?: string | null
+          game?: string
+          grade?: string
+          id?: string
+          open_until?: string
+          title?: string
+          unit?: string
+        }
+        Relationships: []
+      }
+      share_tries: {
+        Row: {
+          device: string
+          fails: number
+          link_id: string
+          stage: number
+          updated_at: string
+          wait_until: string | null
+        }
+        Insert: {
+          device: string
+          fails?: number
+          link_id: string
+          stage?: number
+          updated_at?: string
+          wait_until?: string | null
+        }
+        Update: {
+          device?: string
+          fails?: number
+          link_id?: string
+          stage?: number
+          updated_at?: string
+          wait_until?: string | null
+        }
+        Relationships: []
+      }
       students: {
         Row: {
           class_name: string
@@ -258,6 +330,51 @@ export type Database = {
           is_default: boolean
           open_until: string
           version: number
+        }[]
+      }
+      share_close: { Args: { p_id: string }; Returns: boolean }
+      share_create: {
+        Args: {
+          p_code: string
+          p_game: string
+          p_grade: string
+          p_minutes: number
+          p_title: string
+          p_unit: string
+        }
+        Returns: string
+      }
+      share_list: {
+        Args: never
+        Returns: {
+          closed: boolean
+          created_at: string
+          game: string
+          grade: string
+          id: string
+          open_until: string
+          title: string
+          unit: string
+        }[]
+      }
+      share_open: {
+        Args: { p_code: string; p_device: string; p_id: string }
+        Returns: {
+          game: string
+          grade: string
+          open_until: string
+          status: string
+          title: string
+          tries_left: number
+          unit: string
+          wait_until: string
+        }[]
+      }
+      share_status: {
+        Args: { p_id: string }
+        Returns: {
+          open_until: string
+          status: string
         }[]
       }
       teacher_clear_tries: { Args: { lock_ids: string[] }; Returns: undefined }
