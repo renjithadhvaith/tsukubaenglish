@@ -11,13 +11,14 @@ import { useLocks } from '../lib/locks';
 import { sfx } from '../lib/sfx';
 import '../games/activities.css';
 import './booklet.css';
+import { codesAllowed } from '../lib/share';
 
 const DOMAIN = 'booklet.unit-arcade.app';
 const ABC = 'ACDEFGHJKMNPQRTUVWXY3479';
 export type SignStyle = 'both' | 'booklet' | 'email';
 /** Sign-in style for this device. A link with ?signin=booklet (or email / both) sets it on any tablet. */
 export function signStyle(): SignStyle {
-  try { const q = new URLSearchParams(window.location.search).get('signin'); if (q === 'booklet' || q === 'email' || q === 'both') store.set('signinStyle', q); } catch { /* ignore */ }
+  try { const q = new URLSearchParams(window.location.search).get('signin'); if (q === 'study' || q === 'booklet') store.set('signinStyle', 'booklet'); else if (q === 'email' || q === 'both') store.set('signinStyle', q); } catch { /* ignore */ }
   return store.get<SignStyle>('signinStyle', 'both');
 }
 async function keyFor(secret: string, g: number, c: number, n: number, date: string): Promise<string> {
@@ -52,6 +53,7 @@ export function BookletCard() {
   const load = async (cl: any) => { try { const { data } = await cl.auth.getSession(); const s = data?.session || null; setSess(s); if (s && isBookletEmail(s.user.email)) { const p = await cl.from('students').select('nickname,class_name').eq('user_id', s.user.id).maybeSingle(); setWho(p.data ? `${p.data.class_name} ${p.data.nickname}` : ''); } } catch { /* ignore */ } };
   useEffect(() => { void getClient().then(cl => { setC(cl); if (cl) void load(cl); }); }, []);
   if (style === 'email' || L.teacher || !c) return null;
+  if (!sess && !codesAllowed()) return null; // only on devices that opened a teacher link (study-code link, class link, share link)
   if (sess && !isBookletEmail(sess.user.email)) return null; // signed in with email: nothing to show
   if (sess) return (
     <div className="bk-card on"><span>🎒 <b>{who || 'Signed in'}</b>: your scores are saved. <span lang="ja">記録されています。</span></span>
@@ -73,7 +75,7 @@ export function BookletCard() {
   };
   return (
     <div className="bk-card">
-      <label className="bk-label">🎒 My booklet code <span lang="ja">（ブックレットのコード）</span>
+      <label className="bk-label">🎒 My study code <span lang="ja">（学習コード）</span>
         <input className="bk-input" value={code} onChange={e => setCode(e.target.value.toUpperCase())} placeholder="5115-K7MP" maxLength={10} autoCapitalize="characters" autoComplete="off" spellCheck={false} onKeyDown={e => { if (e.key === 'Enter') void go(); }} /></label>
       <button className="u-btn u-main" disabled={busy || code.length < 8} onClick={go}>{busy ? '…' : 'Start'}</button>
       {msg && <p className="u-msg">{msg}</p>}
@@ -90,16 +92,16 @@ export function BookletMaker() {
   const make = async () => { store.set('booklet.secret', secret); const out = []; for (let n = Math.max(1, from); n <= Math.min(99, to); n++) out.push({ n, code: fmt(g, cl, n, await keyFor(secret, g, cl, n, date)) }); setRows(out); sfx.coin(); };
   const csv = () => {
     const body = 'grade,class,number,date,code\n' + rows.map(r => `${g},${cl},${r.n},${date},${r.code}`).join('\n');
-    const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob(['\ufeff' + body], { type: 'text/csv' })); a.download = `booklet-codes-${g}-${cl}-${date}.csv`; a.click();
+    const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob(['\ufeff' + body], { type: 'text/csv' })); a.download = `study-codes-${g}-${cl}-${date}.csv`; a.click();
   };
-  const link = (s: SignStyle) => { try { return window.location.origin + window.location.pathname + '?signin=' + s; } catch { return '?signin=' + s; } };
+  const link = (s: SignStyle) => { const q = s === 'booklet' ? 'study' : s; try { return window.location.origin + window.location.pathname + '?signin=' + q; } catch { return '?signin=' + q; } };
   return (
     <div className="st-card bk-maker">
-      <button className="sg-helpbtn" onClick={() => setOpen(o => !o)} aria-expanded={open}>{open ? '✕ Close' : '🎒 Booklet codes: students sign in without email'}</button>
+      <button className="sg-helpbtn" onClick={() => setOpen(o => !o)} aria-expanded={open}>{open ? '✕ Close' : '🎒 Study codes: students sign in without email'}</button>
       {open && <>
         <p className="u-small">Each student gets one code (e.g. <b>5115-K7MP</b> = Grade 5, Class 1, No.15). Scores and answers are saved like email accounts and appear here as “5-1 No.15”. No real email address is used or stored.</p>
         <h3>1. Student sign-in on tablets</h3>
-        <div className="la-chips">{(['both', 'booklet', 'email'] as SignStyle[]).map(s => <button key={s} className={'u-chip' + (style === s ? ' on' : '')} onClick={() => { store.set('signinStyle', s); setStyle(s); }}>{s === 'both' ? 'Booklet + email' : s === 'booklet' ? 'Booklet code only' : 'Email only'}</button>)}</div>
+        <div className="la-chips">{(['both', 'booklet', 'email'] as SignStyle[]).map(s => <button key={s} className={'u-chip' + (style === s ? ' on' : '')} onClick={() => { store.set('signinStyle', s); setStyle(s); }}>{s === 'both' ? 'Study code + email' : s === 'booklet' ? 'Study code only' : 'Email only'}</button>)}</div>
         <p className="u-small">This changes this device. To set every tablet, open this link once on each one (or turn it into a QR code): <code>{link(style)}</code></p>
         <h3>2. Make codes</h3>
         <label>Secret phrase (only you know it; keep it the same to reprint the same codes) <input type="password" value={secret} onChange={e => setSecret(e.target.value)} placeholder="e.g. a long phrase only you know" /></label>

@@ -12,6 +12,7 @@ import type { Tab } from '../games/meta';
 import { sectionVisible, sectionTimer } from '../lib/sections';
 import { setStudentPreview, useStudentPreview, visibleTo } from '../lib/view';
 import { BookletCard } from './booklet';
+import { ShareList, ShareBack, codesAllowed } from '../lib/share';
 import { PicToggle } from '../games/drawmode';
 import { FocusPanel, FocusDock } from '../games/focus';
 import { FunZone } from '../games/funzone';
@@ -58,6 +59,8 @@ export function Home() {
       {L.teacher && !pv && <PicToggle />}
       {L.teacher && !pv && <FocusPanel />}
       {L.teacher && !pv && <LessonLink />}
+      {L.teacher && !pv && <ShareList />}
+      <ShareBack />
       <div className="ua-langbar"><LangToggle /></div>
       <BookletCard />
       <LiveJoin />
@@ -101,7 +104,7 @@ export function Home() {
           );
         })}
       </div>
-      {(!L.teacher || pv) && <div className="u-row">{<CodeToggle on={showAll} set={setShowAll} />}</div>}
+      {(pv || (!L.teacher && codesAllowed())) && <div className="u-row">{<CodeToggle on={showAll} set={setShowAll} />}</div>}
       <p className="u-note">Pictures are emoji, so a few words use the closest match. Teachers can fix any word with Edit words on a unit page.</p>
       <p className="ua-copy">© 2026 Renji Resources (Renjith). All rights reserved. Games, texts and designs may not be copied or reused without permission.</p>
     </div>
@@ -134,7 +137,7 @@ export function GradePage({ gid }: { gid: string }) {
           );
         })}
       </div>
-      {(!L.teacher || pv) && <div className="u-row left u-gap"><CodeToggle on={showAll} set={setShowAll} /></div>}
+      {(pv || (!L.teacher && codesAllowed())) && <div className="u-row left u-gap"><CodeToggle on={showAll} set={setShowAll} /></div>}
     </Gate>
   );
 }

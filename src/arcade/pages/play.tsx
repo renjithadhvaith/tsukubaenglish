@@ -17,6 +17,7 @@ import { SENTENCE_GAMES } from '../games/sentences';
 import { GameHelp } from '../games/help';
 import { logAttempt, logAnswer } from '../lib/tracking';
 import { isDemo, DemoButton, DemoRibbon } from '../lib/demo';
+import { ShareGate, ShareButton, activeShare } from '../lib/share';
 
 const GAMES: Record<string, React.FC<{ ctx: GameCtx }>> = { flash: Flash, memory: Memory, listen: Listen, bingo: Bingo, sent: Sentence, quiz: Quiz, balloon: Balloon, whack: Whack, karuta: Karuta, bomb: Bomb, beat: Beat, mystery: Mystery, sound: Sound, spell: Spell, wheel: Wheel, shop: Shop };
 
@@ -74,8 +75,7 @@ export function GamePage({ gid, uid, game }: { gid: string; uid: string; game: s
   }, [gid, uid, si, s.mode, s.relax, s.speech, run]); // eslint-disable-line react-hooks/exhaustive-deps
   if (!R || !meta || !Comp || !ctx) return <p className="u-msg">Game not found.</p>;
   const problem = meta.need(ctx.pool, ctx.sents, ctx.all);
-  return (
-    <Gate ids={[gid, lockIdFor(gid, uid)]}><SectionGate gid={gid} tab={meta.tab} back={key}>
+  const inner = (<>
       <div className="u-gamebar" style={{ ['--c' as any]: `var(--u-${gid})` }}>
         <div className="u-gtitle">{meta.emoji} {meta.name}</div>
         {R.sets.length > 1 && game !== 'shop' && (
@@ -83,13 +83,14 @@ export function GamePage({ gid, uid, game }: { gid: string; uid: string; game: s
             <option value={-1}>All words</option>{R.sets.map((x, i) => <option key={i} value={i}>{x.name}</option>)}</select></label>
         )}
         <DemoButton teacher={L.teacher} />
+        {game !== 'livequiz' && <ShareButton gid={gid} uid={uid} game={game} title={meta.emoji + ' ' + meta.name} />}
         {s.mode === 'tv' && <><WhoAnswers /><button className="u-btn" onClick={() => setHelp(true)} aria-label="Keyboard shortcuts">⌨️ ?</button></>}
       </div>
       {s.mode === 'tv' && game !== 'quiz' && game !== 'wheel' && game !== 'karuta' && <TeamBar />}
       <GameHelp id={game} />
       <div className="u-stage" style={{ ['--c' as any]: `var(--u-${gid})` }}>
         {problem ? <p className="u-msg">{problem} Choose “All words” above, or add more with Edit words.</p>
-          : res ? <Results {...res} onAgain={() => { setRes(null); setRun(r => r + 1); }} onBack={() => go(key)} />
+          : res ? <Results {...res} onAgain={() => { setRes(null); setRun(r => r + 1); }} onBack={() => (activeShare() ? (setRes(null), setRun(r => r + 1)) : go(key))} />
             : <Comp key={run} ctx={ctx} />}
       </div>
       <DemoRibbon />
@@ -100,8 +101,9 @@ export function GamePage({ gid, uid, game }: { gid: string; uid: string; game: s
             <button className="u-btn u-main" onClick={() => setHelp(false)}>OK</button></div>
         </div>
       )}
-    </SectionGate></Gate>
-  );
+  </>);
+  /* 🔗 a student with a share link for exactly this game skips the locks; everyone else gets the normal page */
+  return <ShareGate gid={gid} uid={uid} game={game} normal={<Gate ids={[gid, lockIdFor(gid, uid)]}><SectionGate gid={gid} tab={meta.tab} back={key}>{inner}</SectionGate></Gate>}>{inner}</ShareGate>;
 }
 
 /* Daily Challenge */
