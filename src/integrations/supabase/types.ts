@@ -185,6 +185,7 @@ export type Database = {
           ja: string
           kind: string
           pic: string
+          qkey: string | null
           question: string
           unit: string
           wrong: string[]
@@ -197,6 +198,7 @@ export type Database = {
           ja?: string
           kind?: string
           pic?: string
+          qkey?: string | null
           question: string
           unit?: string
           wrong?: string[]
@@ -209,6 +211,7 @@ export type Database = {
           ja?: string
           kind?: string
           pic?: string
+          qkey?: string | null
           question?: string
           unit?: string
           wrong?: string[]
