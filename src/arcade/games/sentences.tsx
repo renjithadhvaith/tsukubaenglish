@@ -20,6 +20,7 @@ import { TYPE_GAMES } from './typegames';
 import { FUN_UNIT_GAMES } from './funzone';
 import { CLASSIC_GAMES } from './classics';
 import { LiveHost } from './livequiz';
+import { LetterTrace, BubbleLetters, PictureLetters, LetterShowdown } from './abc';
 
 /* ---------- small helpers ---------- */
 function shuffle<T>(a: T[]): T[] { const r = a.slice(); for (let i = r.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); const t = r[i]; r[i] = r[j]; r[j] = t; } return r; }
@@ -1441,4 +1442,5 @@ export const SENTENCE_GAMES: Record<string, (p: { ctx: GameCtx }) => any> = {
   ...FUN_UNIT_GAMES,
   ...CLASSIC_GAMES,
   livequiz: LiveHost,
+  trace: LetterTrace, bubbles: BubbleLetters, picletters: PictureLetters, showdown: LetterShowdown,
 };

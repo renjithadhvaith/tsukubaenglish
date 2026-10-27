@@ -1,4 +1,5 @@
 import { Item, distinctPicCount, isSimpleWord } from '../lib/core';
+import { abcNeed } from './abc';
 import { sentenceNeed } from './sentences';
 import { soundNeed } from './sounds';
 import { langNeed } from './langacts';
@@ -32,6 +33,10 @@ export const GAME_META: Meta[] = [
   { id: 'ladder', name: 'Talk Ladder', emoji: '🪜', tab: 'Sentences', desc: 'Put a small-talk conversation in order, then act it out.', modes: '📱📺', isNew: true, need: (p, s) => sentenceNeed('ladder', p, s) },
   { id: 'headsup', name: 'Heads Up!', emoji: '🙆', tab: 'Speak', desc: 'Tablet on your head. Friends give English clues!', modes: '📱📺', isNew: true, need: (p, s) => sentenceNeed('headsup', p, s) },
   { id: 'guesswho', name: 'Guess Who?', emoji: '🕵️‍♀️', tab: 'Think!', desc: 'Ask yes/no questions to find the mystery friend.', modes: '📱📺', isNew: true, need: (p, s) => sentenceNeed('guesswho', p, s) },
+  { id: 'trace', name: 'Letter Trace', emoji: '✍️', tab: 'Read & Write', desc: 'Trace the letter on 4-line paper, then copy it on your own. Get 3 stars!', modes: '📱📺', isNew: true, need: abcNeed },
+  { id: 'bubbles', name: 'Bubble Letters', emoji: '🫧', tab: 'Listen', desc: 'Listen and pop the letter. Then spell words, bubble by bubble!', modes: '📱📺', isNew: true, need: abcNeed },
+  { id: 'picletters', name: 'Picture Letters', emoji: '🖼️', tab: 'Read & Write', desc: 'A blurry picture gets clear. Find its first letter, then build the word.', modes: '📱📺', isNew: true, need: abcNeed },
+  { id: 'showdown', name: 'Letter Showdown', emoji: '👥', tab: 'Team', desc: 'Red team vs Blue team on one screen. Listen and race to tap the letter!', modes: '📺📱', isNew: true, need: abcNeed },
   { id: 'livequiz', name: 'Live Quiz', emoji: '🏆', tab: 'Team', desc: 'The TV asks, every tablet answers. Fast right answers win! Live leaderboard.', modes: '📺', isNew: true, need: () => null },
   { id: 'gomoku', name: 'Gomoku Talk', emoji: '⭕', tab: 'Team', desc: 'Say the sentence to win a square. Get 4 in a row!', modes: '📺📱', isNew: true, need: (p, s) => sentenceNeed('gomoku', p, s) },
   { id: 'auction', name: 'Sentence Auction', emoji: '🔨', tab: 'Team', desc: 'Bid on correct sentences. Watch out for broken ones!', modes: '📺', isNew: true, need: (p, s) => sentenceNeed('auction', p, s) },
