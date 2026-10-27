@@ -15,7 +15,7 @@ function apply(list: QRow[]) {
   rows = list;
   const qs: EsQ[] = []; const hide: string[] = [];
   list.forEach(r => {
-    if (r.kind === 'hide') { hide.push(quizKey({ g: r.grade, u: r.unit, q: r.question, pic: r.pic || undefined })); return; }
+    if (r.kind === 'hide') { hide.push(quizKey({ g: r.grade, u: r.unit, q: r.question, ...(r.pic ? { pic: r.pic } : {}) })); return; }
     const x = (r.wrong || []).filter(Boolean);
     if (!r.question || !r.answer || x.length < 2) return;
     const q: EsQ = { g: r.grade, u: r.unit || '', q: r.question, ja: r.ja || '', a: r.answer, x, id: r.id };
