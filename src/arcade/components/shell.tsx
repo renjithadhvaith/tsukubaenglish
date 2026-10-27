@@ -6,6 +6,7 @@ import { go } from '../lib/router';
 import { Keypad, confetti } from './ui';
 import { sfx } from '../lib/sfx';
 import { rollSticker, Rarity } from '../lib/rewards';
+import { ShareBack } from '../lib/share';
 import { GAME_META } from '../games/meta';
 
 function lockTitle(id: string) {
@@ -72,7 +73,7 @@ export function Gate({ ids, children }: { ids: string[]; children: React.ReactNo
   const L = useLocks();
   if (!L.ready) return <p className="u-msg">Loading…</p>;
   const closed = ids.find(id => !L.isOpen(id));
-  if (closed) return <LockScreen id={closed} />;
+  if (closed) return <><ShareBack /><LockScreen id={closed} /></>;
   return <>{children}</>;
 }
 
