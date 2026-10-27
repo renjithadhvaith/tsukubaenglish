@@ -19,6 +19,7 @@ import { PaintSplat, SnowballFort } from './funzone2';
 import { BlockQuest } from './funzone4';
 import { HELP } from './help';
 import { isDemo, useDemo, DemoButton, DemoRibbon } from '../lib/demo';
+import { ShareButton } from '../lib/share';
 
 function shuffle<T>(a: T[]): T[] { const r = a.slice(); for (let i = r.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); const t = r[i]; r[i] = r[j]; r[j] = t; } return r; }
 const rand = <T,>(a: T[]): T => a[Math.floor(Math.random() * a.length)];
@@ -1035,10 +1036,12 @@ export function FzTeacher({ id, gid, uid, scope, setScope, units }: { id: string
   if (!L.teacher || demo) return null;
   const h = HELP[id]; const inf = FZ_INFO[id] || ['', '']; const cnt = fzCounts(gid, scope === 'grade' ? '' : scope === 'unit' ? uid : scope);
   const gname = 'Whole ' + ((GRADES.find(x => x[0] === gid) || [])[1] || gid) + (gid === 'g3' || gid === 'g7' ? '' : ' (with easier grades)');
+  const shareUid = scope === 'grade' ? 'mix' : scope === 'unit' ? uid : scope; // whole grade = the Grade Mix page
+  const share = <ShareButton gid={gid} uid={shareUid || 'mix'} game={id} title={(FUN_GAMES[id] ? FUN_GAMES[id].emoji + ' ' + FUN_GAMES[id].name : id)} />;
   const n = (c: { quiz: number; words: number }) => `${c.quiz + c.words} (${c.quiz} quiz + ${c.words} word)`;
   return (
     <div className="u-small fz-teach">
-      {!more && <div className="fz-teachrow"><b>🧑‍🏫 Teacher</b><span>🧠 {(cnt.unit || cnt.grade).quiz + (cnt.unit || cnt.grade).words} questions</span><button className="u-btn" onClick={() => setMore(true)}>▾ More</button><DemoButton teacher={L.teacher} /></div>}
+      {!more && <div className="fz-teachrow"><b>🧑‍🏫 Teacher</b><span>🧠 {(cnt.unit || cnt.grade).quiz + (cnt.unit || cnt.grade).words} questions</span><button className="u-btn" onClick={() => setMore(true)}>▾ More</button><DemoButton teacher={L.teacher} />{share}</div>}
       {more && <div className="fz-teachrow">
         <b>🧑‍🏫 Teacher</b>
         <span>🔢 {inf[0]}</span>
@@ -1048,13 +1051,14 @@ export function FzTeacher({ id, gid, uid, scope, setScope, units }: { id: string
             : <><option value="unit">This unit</option><option value="grade">Whole grade</option></>}
         </select></label>
         <button className="u-btn" onClick={() => setOpen(o => !o)} aria-expanded={open}>{open ? '✕ Close' : '❓ How to play'}</button>
-        <DemoButton teacher={L.teacher} />
+        <DemoButton teacher={L.teacher} />{share}
       </div>}
       {more && open && <div className="fz-teachbox">
         {h && <p><b>How to play:</b> {h.how}</p>}{h && <p lang="ja">{h.ja}</p>}
         <p><b>Levels / time:</b> {inf[0]} <b>Questions:</b> {inf[1]}. Each question is used once before any repeats; when they run out they are shuffled and used again. <span lang="ja">問題がなくなったら、もう一度シャッフルして出ます。</span></p>
         {h && <p><b>📺 TV:</b> {h.tv}</p>}{h && h.tips && <ul>{h.tips.map((t, i) => <li key={i}>{t}</li>)}</ul>}
         <p>🧪 <b>Demo</b> = play it the way students see it. Nothing is saved (no scores, no statistics).</p>
+        <p>🔗 <b>Share</b> = a link + password for <b>only this game</b>, for the time you choose. ⛔ Close now stops it at once.</p>
       </div>}
     </div>
   );

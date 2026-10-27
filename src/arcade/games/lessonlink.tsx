@@ -68,7 +68,7 @@ export function LessonLink() {
       }
     } else if (!secReady && !allSecs) secNote = 'Section locks are not in the database yet (SQL 0004), so all sections are open.';
     const base = (typeof window !== 'undefined' ? window.location.origin + window.location.pathname : '');
-    const link = base + '#/' + gid + (uid ? '/' + uid : '');
+    const link = base + '?k=1#/' + gid + (uid ? '/' + uid : ''); // ?k=1: this device may show the 🔑 code button
     const untilT = Date.now() + hours * 3600000;
     const noRows = !L.rows[gid];
     if (!err) { const s = { ...saved }; if (usePw) s[gid] = { pw, uid, until: untilT }; else delete s[gid]; save(s); }
