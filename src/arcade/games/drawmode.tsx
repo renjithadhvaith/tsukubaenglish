@@ -6,7 +6,7 @@ import { useState } from 'react';
 import { store } from '../lib/core';
 import { DRAWINGS, drawingFor, DRAWING_COUNT } from '../data/drawings';
 import { jhsDrawing, JHS_NEW_COUNT } from '../data/drawings-jhs';
-import { f3dFor, F3D_COUNT } from '../data/fluent3d';
+import { f3dFor, F3D_COUNT, f3dAnim, F3D_ANIM_COUNT } from '../data/fluent3d';
 import { getLook, setLook, type Look } from '../lib/look';
 import { DATA, unitContent } from '../lib/core';
 
@@ -46,7 +46,7 @@ function apply(el: HTMLElement) {
   if (icon && !f3) { if (el.classList.contains('ua-drawn')) { el.classList.remove('ua-drawn', 'ua-3d', 'ua-3d2'); el.style.backgroundImage = ''; el.removeAttribute('data-ua-pic'); } return; }
   if (f3) {
     const bg = f3.map(u => 'url("' + u + '")').join(',');
-    if (el.getAttribute('data-ua-pic') !== t || !el.classList.contains('ua-3d')) { el.classList.add('ua-drawn', 'ua-3d'); el.classList.toggle('ua-3d2', f3.length > 1); el.style.backgroundImage = bg; el.setAttribute('data-ua-pic', t); }
+    if (el.getAttribute('data-ua-pic') !== t || !el.classList.contains('ua-3d')) { delete el.dataset.uaAnim; el.classList.add('ua-drawn', 'ua-3d'); el.classList.toggle('ua-3d2', f3.length > 1); el.style.backgroundImage = bg; el.setAttribute('data-ua-pic', t); }
     return;
   }
   if (el.classList.contains('ua-3d')) { el.classList.remove('ua-3d', 'ua-3d2'); el.removeAttribute('data-ua-pic'); }
@@ -54,13 +54,52 @@ function apply(el: HTMLElement) {
   if (svg) { if (el.getAttribute('data-ua-pic') !== t || !el.classList.contains('ua-drawn')) { el.classList.add('ua-drawn'); el.style.backgroundImage = uri(svg); el.setAttribute('data-ua-pic', t); } }
   else if (el.classList.contains('ua-drawn')) { el.classList.remove('ua-drawn'); el.style.backgroundImage = ''; el.removeAttribute('data-ua-pic'); }
 }
-export function rescan() { try { document.querySelectorAll(SEL).forEach(x => apply(x as HTMLElement)); } catch { /* ignore */ } }
+export function rescan() { try { document.querySelectorAll(SEL).forEach(x => apply(x as HTMLElement)); bigSoon(); } catch { /* ignore */ } }
+
+/* 🎞️ moving pictures (3D mode): a tapped / hovered picture moves for 4 s; with "on", the one biggest picture on the
+   screen (a flashcard, a big card) keeps moving. Moving files load only then, so 30 tablets don't download them all. */
+export type AnimMode = 'on' | 'tap' | 'off';
+let anim: AnimMode = 'on';
+export const getAnimMode = () => anim;
+export function setAnimMode(v: AnimMode) { anim = v; store.set('anim', v); if (v === 'off') document.querySelectorAll('[data-ua-anim]').forEach(e => stop(e as HTMLElement)); else bigOne(); }
+function play(el: HTMLElement, ms: number) {
+  if (anim === 'off' || mode !== '3d' || el.classList.contains('ua-3d2')) return;
+  const u = f3dAnim(el.getAttribute('data-ua-pic') || ''); if (!u) return;
+  if (el.dataset.uaAnim !== '1') { el.dataset.uaStatic = el.style.backgroundImage; el.style.backgroundImage = 'url("' + u + '")'; el.dataset.uaAnim = '1'; }
+  clearTimeout((el as any).__uaT); if (ms) (el as any).__uaT = setTimeout(() => { if (el !== big) stop(el); }, ms);
+}
+function stop(el: HTMLElement) { clearTimeout((el as any).__uaT); if (el.dataset.uaAnim === '1') { el.style.backgroundImage = el.dataset.uaStatic || el.style.backgroundImage; delete el.dataset.uaAnim; } }
+let big: HTMLElement | null = null; let bigT = 0 as any, bigAt = 0;
+/** at most every 400 ms (it measures the page; games change the page many times a second) */
+function bigSoon() { if (bigT) return; const wait = Math.max(0, 400 - (Date.now() - bigAt)); bigT = setTimeout(() => { bigT = 0; bigAt = Date.now(); bigOne(); }, wait); }
+function bigOne() {
+  if (anim !== 'on' || mode !== '3d') { if (big) { stop(big); big = null; } return; }
+  // ≥ 64 px wide = a big picture (card icons only move when touched)
+  let best: HTMLElement | null = null, bw = 63; const vh = window.innerHeight, vw = window.innerWidth;
+  document.querySelectorAll('.ua-3d:not(.ua-3d2):not(.u-ge):not(.u-t-emoji)').forEach(n => { const el = n as HTMLElement; const r = el.getBoundingClientRect();
+    if (r.width > bw && r.bottom > 0 && r.top < vh && r.right > 0 && r.left < vw && f3dAnim(el.getAttribute('data-ua-pic') || '')) { best = el; bw = r.width; } });
+  if (best !== big) { if (big) stop(big); big = best; }
+  if (big && big.dataset.uaAnim !== '1') play(big, 0);
+}
+function onPoint(e: PointerEvent) {
+  if (anim === 'off' || mode !== '3d') return; if (e.type === 'pointerover' && e.pointerType !== 'mouse') return;
+  const t = e.target as HTMLElement | null; if (!t || !t.closest) return;
+  const card = t.closest('.u-game, .u-tile') as HTMLElement | null;
+  const el = (t.closest('.ua-3d') as HTMLElement | null) || (card ? card.querySelector('.ua-3d') as HTMLElement | null : null);
+  if (el) play(el, 4000);
+}
 export function setPicMode(m: PicMode) { mode = m; store.set('pics', m); rescan(); }
 export const getPicMode = () => mode;
 
 (function start() {
   if (typeof document === 'undefined' || typeof MutationObserver === 'undefined') return;
   mode = readMode();
+  const reduce = (() => { try { return window.matchMedia('(prefers-reduced-motion: reduce)').matches; } catch { return false; } })();
+  try { const q = new URLSearchParams(window.location.search).get('anim'); if (q === 'on' || q === 'tap' || q === 'off') store.set('anim', q); } catch { /* ignore */ }
+  anim = store.get<AnimMode>('anim', reduce ? 'off' : 'on');
+  document.addEventListener('pointerover', onPoint as any, { passive: true }); document.addEventListener('pointerdown', onPoint as any, { passive: true });
+  let st2 = 0; const later = () => { clearTimeout(st2); st2 = setTimeout(bigSoon, 250) as any; };
+  window.addEventListener('scroll', later, { passive: true, capture: true }); window.addEventListener('resize', later);
   const st = document.createElement('style');
   st.textContent = '.ua-drawn{display:inline-block!important;width:1.2em;height:1em;background-position:center;background-size:contain;background-repeat:no-repeat;text-indent:200%;overflow:hidden;white-space:nowrap;vertical-align:middle;line-height:1}'
     + '.ua-3d{width:1.15em;height:1.15em;filter:drop-shadow(0 .05em .05em rgba(22,32,63,.18))}.ua-3d2{width:2.1em;background-size:50% auto;background-position:left center,right center}'
@@ -75,7 +114,7 @@ export const getPicMode = () => mode;
 
 /** Teacher control (Home page): choose emoji or drawings; see all drawings. */
 export function PicToggle() {
-  const [m, setM] = useState<PicMode>(mode); const [gal, setGal] = useState(false); const [lk, setLk] = useState<Look>(getLook());
+  const [m, setM] = useState<PicMode>(mode); const [gal, setGal] = useState(false); const [lk, setLk] = useState<Look>(getLook()); const [an, setAn] = useState<AnimMode>(anim);
   const link = (x: PicMode) => { try { return window.location.origin + window.location.pathname + '?pics=' + x; } catch { return '?pics=' + x; } };
   return (
     <div className="st-card ua-pics">
@@ -87,9 +126,11 @@ export function PicToggle() {
         <b style={{ marginLeft: '.6rem' }}>Look:</b>
         <button className={'u-chip' + (lk === 'bubbly' ? ' on' : '')} aria-pressed={lk === 'bubbly'} onClick={() => { setLook('bubbly'); setLk('bubbly'); }}>🫧 Bubbly</button>
         <button className={'u-chip' + (lk === 'classic' ? ' on' : '')} aria-pressed={lk === 'classic'} onClick={() => { setLook('classic'); setLk('classic'); }}>🖍️ Classic</button>
+        {m === '3d' && <><b style={{ marginLeft: '.6rem' }}>Moving:</b>
+          {([['on', '🎞️ On'], ['tap', '👆 Tap only'], ['off', '⏸️ Off']] as [AnimMode, string][]).map(([v, l]) => <button key={v} className={'u-chip' + (an === v ? ' on' : '')} aria-pressed={an === v} onClick={() => { setAnimMode(v); setAn(v); }}>{l}</button>)}</>}
         <button className="u-btn" onClick={() => setGal(g => !g)}>{gal ? '✕ Close' : `👀 See all ${DRAWING_COUNT + JHS_NEW_COUNT} drawings`}</button>
       </div>
-      <p className="u-small" style={{ marginTop: ".9rem", lineHeight: 1.5 }}>Build 2026-10-25 · Screen button (top right): 📱 tablet → 💻 laptop → 📺 TV. Words without a drawing yet keep their emoji. 🧊 3D: {F3D_COUNT} pictures from <a href="https://github.com/microsoft/fluentui-emoji" target="_blank" rel="noreferrer">Microsoft Fluent Emoji</a> (MIT licence, © Microsoft); the rest use the drawings. This changes this device; to set a tablet, open this link on it once: <code>{link(m)}</code></p>
+      <p className="u-small" style={{ marginTop: ".9rem", lineHeight: 1.5 }}>Build 2026-10-25 · Screen button (top right): 📱 tablet → 💻 laptop → 📺 TV. Words without a drawing yet keep their emoji. 🧊 3D: {F3D_COUNT} pictures from <a href="https://github.com/microsoft/fluentui-emoji" target="_blank" rel="noreferrer">Microsoft Fluent Emoji</a> (MIT licence, © Microsoft); the rest use the drawings. 🎞️ {F3D_ANIM_COUNT} of them can move (Fluent Emoji Animated, MIT): tap or point at a picture; with “On”, the biggest picture on the screen keeps moving. Use “Tap only” or “Off” on slow Wi-Fi. This changes this device; to set a tablet, open this link on it once: <code>{link(m)}</code></p>
       {gal && <div className="ua-gal">{Object.entries(DRAWINGS).map(([emo, svg]) => <div key={emo}><img alt="" src={'data:image/svg+xml,' + encodeURIComponent(svg)} /><span>{emo}</span></div>)}</div>}
     </div>
   );
