@@ -201,11 +201,35 @@ function Catapult({ hooks }: { hooks: Hooks }) {
    ===================================================================== */
 type Fruit = { id: number; x: number; y: number; vx: number; vy: number; label: string; good: boolean; bomb?: boolean; cut: boolean; emo: string; r: number; t: number };
 const FRUITS = ['🍉', '🍊', '🍎', '🍋', '🍇', '🍑', '🍍', '🥝'];
+/** ⏸️ fast games: the question shows big in the middle for 5 seconds before play starts (tap “I’m ready” to start sooner) */
+function QPreview({ q, opts, onGo, secs = 5 }: { q: Q; opts?: string[]; onGo: () => void; secs?: number }) {
+  const [n, setN] = useState(secs); const done = useRef(false);
+  const go = () => { if (done.current) return; done.current = true; onGo(); };
+  useEffect(() => { if (q.speak) setTimeout(() => say(q.speak!), 200); const t = setInterval(() => setN(x => { if (x <= 1) { clearInterval(t); setTimeout(go, 0); return 0; } sfx.tick(); return x - 1; }), 1000); return () => clearInterval(t); }, []); // eslint-disable-line react-hooks/exhaustive-deps
+  return (
+    <div className="fz-qprev" role="dialog" aria-live="polite" onPointerDown={e => e.stopPropagation()}>
+      <div className="fz-qpbox">
+        {q.pic && <div className="u-pic fz-qppic">{q.pic}</div>}
+        <p className="fz-qpq">{q.prompt}{q.speak && <button className="u-btn" onClick={() => say(q.speak!)} aria-label="Hear it again">🔊</button>}</p>
+        {q.ja && <p className="u-small" lang="ja">{q.ja}</p>}
+        {opts && <div className="fz-qpopts">{opts.map((o, i) => <span key={i}>{o}</span>)}</div>}
+        <div className="fz-qpbar"><span style={{ width: (n / secs * 100) + '%' }} /></div>
+        <button className="u-btn u-main" onClick={go}>▶ I’m ready! ({n}) <span lang="ja">じゅんびOK</span></button>
+      </div>
+    </div>
+  );
+}
+
 function Slicer({ hooks }: { hooks: Hooks }) {
   const [q, setQ] = useState<Q | null>(() => hooks.ask(true)); const [lives, setLives] = useState(3); const [score, setScore] = useState(0); const [level, setLevel] = useState(1); const [combo, setCombo] = useState(0);
   const fr = useRef<Fruit[]>([]); const raf = useRef(0); const [, force] = useState(0); const trail = useRef<{ x: number; y: number; t: number }[]>([]); const svg = useRef<SVGSVGElement>(null);
   const st = useRef({ c: 0, a: 0, right: 0, over: false, waveDone: false }); const lv = useRef(1); lv.current = level;
-  const launch = (qq: Q) => {
+  const [prev, setPrev] = useState<Q | null>(null); const prevR = useRef<Q | null>(null);
+  /* every wave: show the question big for 5 s first, then the fruits fly */
+  const waveNo = useRef(0);
+  const launch = (qq: Q) => { curQ.current = qq; prevR.current = qq; fr.current = []; waveNo.current++; setPrev(qq); };
+  const goWave = () => { const qq = prevR.current; prevR.current = null; setPrev(null); if (qq) fire(qq); };
+  const fire = (qq: Q) => {
     st.current.waveDone = false; const speed = 1 + (lv.current - 1) * 0.12; const opts = qq.options.slice();
     const list: Fruit[] = opts.map((o, i) => ({ id: Math.random(), x: 60 + i * 90 + Math.random() * 20, y: 270, vx: (Math.random() - 0.5) * 40, vy: -(330 + Math.random() * 50) * speed, label: o, good: o === qq.answer, cut: false, emo: rand(FRUITS), r: 22, t: i * 0.35 }));
     if (lv.current >= 2 && Math.random() < 0.6) list.push({ id: Math.random(), x: 200, y: 270, vx: 30, vy: -360 * speed, label: '', good: false, bomb: true, cut: false, emo: '💣', r: 18, t: 0.6 });
@@ -215,7 +239,7 @@ function Slicer({ hooks }: { hooks: Hooks }) {
     let last = performance.now();
     const loop = (now: number) => {
       const dt = Math.min(0.033, (now - last) / 1000); last = now;
-      if (!q && !st.current.over) {
+      if (!q && !st.current.over && !prevR.current) {
         fr.current.forEach(f => { if (f.t > 0) { f.t -= dt; return; } f.vy += 300 * dt; f.x += f.vx * dt; f.y += f.vy * dt; });
         const target = fr.current.find(f => f.good);
         if (target && !target.cut && target.y > 280 && target.vy > 0 && !st.current.waveDone) { st.current.waveDone = true; loseLife('missed'); }
@@ -233,7 +257,7 @@ function Slicer({ hooks }: { hooks: Hooks }) {
   const startWave = () => { const nq = hooks.ask(true); curQ.current = nq; setQ(null); launch(nq); };
   const pt = (e: any) => { const s = svg.current; if (!s || !s.getScreenCTM) return null; const m = s.getScreenCTM(); if (!m) return null; const P = s.createSVGPoint(); P.x = e.clientX; P.y = e.clientY; const r = P.matrixTransform(m.inverse()); return { x: r.x, y: r.y }; };
   const slash = (e: any) => {
-    if (q || st.current.over || (e.buttons === 0 && e.pointerType === 'mouse')) return; const p = pt(e); if (!p) return; trail.current.push({ ...p, t: performance.now() });
+    if (q || prevR.current || st.current.over || (e.buttons === 0 && e.pointerType === 'mouse')) return; const p = pt(e); if (!p) return; trail.current.push({ ...p, t: performance.now() });
     fr.current.forEach(f => { if (f.cut || f.t > 0 || Math.hypot(f.x - p.x, f.y - p.y) > f.r + 4) return; f.cut = true;
       if (f.bomb) { loseLife('bomb'); return; }
       if (f.good) { st.current.waveDone = true; st.current.c++; st.current.a++; st.current.right++; hooks.record(curQ.current?.word || '', true); sfx.good(); say(curQ.current?.after || curQ.current?.speak || f.label); setCombo(c => c + 1); setScore(s => s + 100 + combo * 20); if (st.current.right % 5 === 0) setLevel(l => l + 1); setTimeout(() => { if (!st.current.over) { const nq = hooks.ask(true); curQ.current = nq; launch(nq); } }, 900); }
@@ -244,7 +268,8 @@ function Slicer({ hooks }: { hooks: Hooks }) {
   return (
     <div className="fz-game">
       <div className="fz-hud"><span>Level {level}</span><span>⭐ {score}</span><span>{'❤️'.repeat(Math.max(0, lives))}</span>{combo > 1 && <span>🔥 combo ×{combo}</span>}</div>
-      {!q && cq && <div className="fz-slq">{cq.pic && <span className="u-pic">{cq.pic}</span>} <b>{cq.prompt}</b>{cq.ja && <span className="u-small fz-qja" lang="ja"> {cq.ja}</span>} <span className="u-small">Slice the right answer! 💣 = no!</span> <span lang="ja" className="u-small">正しい答えを切ろう！</span></div>}
+      {!q && !prev && cq && <div className="fz-slq">{cq.pic && <span className="u-pic">{cq.pic}</span>} <b>{cq.prompt}</b>{cq.ja && <span className="u-small fz-qja" lang="ja"> {cq.ja}</span>} <span className="u-small">Slice the right answer! 💣 = no!</span> <span lang="ja" className="u-small">正しい答えを切ろう！</span></div>}
+      <div className="fz-pwrap">
       <svg ref={svg} viewBox="0 0 400 260" className="fz-stage sl" onPointerMove={slash} onPointerDown={slash} style={{ touchAction: 'none' }}>
         <rect x="0" y="0" width="400" height="260" fill="#3B2A40" />
         {fr.current.map(f => f.t > 0 ? null : f.cut ? (
@@ -254,6 +279,8 @@ function Slicer({ hooks }: { hooks: Hooks }) {
         ))}
         {trail.current.length > 1 && <polyline points={trail.current.map(p => `${p.x},${p.y}`).join(' ')} fill="none" stroke="#fff" strokeWidth="4" strokeLinecap="round" opacity="0.8" />}
       </svg>
+      {prev && <QPreview key={waveNo.current} q={prev} opts={prev.options} onGo={goWave} />}
+      </div>
       {q && <div className="fz-gate"><p className="fz-gtitle">🍉 Word Slicer</p><p>A question appears at the top. Fruits fly up with answers. <b>Swipe the fruit with the right answer!</b> Don’t touch 💣.</p><p className="u-small" lang="ja">正しい答えのフルーツをスワイプして切ろう！ばくだんはダメ！</p><button className="u-btn u-main u-big-btn" onClick={startWave}>Start</button></div>}
     </div>
   );
@@ -306,7 +333,8 @@ function Chess({ hooks }: { hooks: Hooks }) {
    ===================================================================== */
 function Wave({ hooks }: { hooks: Hooks }) {
   const [started, setStarted] = useState(false); const [lives, setLives] = useState(3); const [score, setScore] = useState(0); const [qq, setQq] = useState<Q | null>(null); const [flash, setFlash] = useState('');
-  const S = useRef({ cam: 0, y: 120, hold: false, speed: 110, trail: [] as number[][], gate: null as any, spikes: [] as any[], inv: 0, dist: 0, c: 0, a: 0, over: false, lives: 3 });
+  const [prev, setPrev] = useState<{ q: Q; opts: string[] } | null>(null);
+  const S = useRef({ pause: false, cam: 0, y: 120, hold: false, speed: 110, trail: [] as number[][], gate: null as any, spikes: [] as any[], inv: 0, dist: 0, c: 0, a: 0, over: false, lives: 3 });
   const raf = useRef(0); const [, force] = useState(0);
   const ceil = (wx: number) => 34 + 14 * Math.sin(wx / 95) + 8 * Math.sin(wx / 37);
   const floor = (wx: number) => 206 - 14 * Math.sin(wx / 83 + 1) - 8 * Math.sin(wx / 41);
@@ -324,11 +352,11 @@ function Wave({ hooks }: { hooks: Hooks }) {
     let last = performance.now();
     const loop = (now: number) => {
       const dt = Math.min(0.033, (now - last) / 1000); last = now; const s = S.current;
-      if (!s.over) {
+      if (!s.over && !s.pause) {
         s.cam += s.speed * dt; s.dist += s.speed * dt; s.y += (s.hold ? -1 : 1) * s.speed * dt; if (s.inv > 0) s.inv -= dt;
         const wx = s.cam + 80; s.trail.push([wx, s.y]); if (s.trail.length > 60) s.trail.shift();
         if (s.inv <= 0 && (s.y < ceil(wx) + 4 || s.y > floor(wx) - 4)) crash('💥 Wall! 壁にぶつかった！');
-        if (!s.gate && s.dist > 260) { const q = hooks.ask(true); if (q) { const gx = s.cam + 440; const top = ceil(gx) + 6, bot = floor(gx) - 6; const n = Math.min(3, q.options.length); const opts = shuffle(q.options).slice(0, n); if (!opts.includes(q.answer)) opts[0] = q.answer; const sh = shuffle(opts); const h = (bot - top) / n; s.gate = { wx: gx, q, done: false, lanes: sh.map((o, i) => ({ y0: top + i * h + 4, y1: top + (i + 1) * h - 4, label: o, good: o === q.answer })) }; setQq(q); } }
+        if (!s.gate && s.dist > 260) { const q = hooks.ask(true); if (q) { const gx = s.cam + 440; const top = ceil(gx) + 6, bot = floor(gx) - 6; const n = Math.min(3, q.options.length); const opts = shuffle(q.options).slice(0, n); if (!opts.includes(q.answer)) opts[0] = q.answer; const sh = shuffle(opts); const h = (bot - top) / n; s.gate = { wx: gx, q, done: false, lanes: sh.map((o, i) => ({ y0: top + i * h + 4, y1: top + (i + 1) * h - 4, label: o, good: o === q.answer })) }; setQq(q); s.pause = true; s.hold = false; setPrev({ q, opts: sh.slice() }); } } // ⏸️ 5 s to read first
         if (s.spikes.length < 3 && Math.random() < dt * 0.5) { const gx = s.cam + 430 + Math.random() * 80; if (!s.gate || Math.abs(gx - s.gate.wx) > 90) s.spikes.push({ wx: gx, top: Math.random() < 0.5 }); }
         s.spikes = s.spikes.filter(p => p.wx > s.cam - 40);
         s.spikes.forEach(p => { if (s.inv > 0) return; if (Math.abs(p.wx - wx) < 10) { const tip = p.top ? ceil(p.wx) + 26 : floor(p.wx) - 26; if ((p.top && s.y < tip) || (!p.top && s.y > tip)) crash('🔺 Spike! トゲにぶつかった！'); } });
@@ -353,8 +381,10 @@ function Wave({ hooks }: { hooks: Hooks }) {
   return (
     <div className="fz-game">
       <div className="fz-hud"><span>⭐ {score}</span><span>{'❤️'.repeat(Math.max(0, lives))}</span><span>🚀 speed {Math.round(s.speed)}</span></div>
-      <div className="fz-slq">{qq ? <>{qq.pic && <span className="u-pic">{qq.pic}</span>} <b>{qq.prompt}</b>{qq.ja && <span className="u-small fz-qja" lang="ja"> {qq.ja}</span>} <span className="u-small">→ fly through the right gate!</span> <span lang="ja" className="u-small">正しい答えの門へ！</span></> : <span className="u-small">Get ready… 次の問題を待とう</span>}</div>
+      <div className="fz-slq">{qq && !prev ? <>{qq.pic && <span className="u-pic">{qq.pic}</span>} <b>{qq.prompt}</b>{qq.ja && <span className="u-small fz-qja" lang="ja"> {qq.ja}</span>} <span className="u-small">→ fly through the right gate!</span> <span lang="ja" className="u-small">正しい答えの門へ！</span></> : <span className="u-small">Get ready… 次の問題を待とう</span>}</div>
+      <div className="fz-pwrap">
       <svg viewBox="0 0 400 240" className="fz-stage wave" style={{ touchAction: 'none' }} onPointerDown={e => { S.current.hold = true; (e.target as any).setPointerCapture?.(e.pointerId); }} onPointerUp={() => { S.current.hold = false; }} onPointerCancel={() => { S.current.hold = false; }}>
+        <defs><clipPath id="fz-wvclip"><rect x="0" y="0" width="400" height="240" /></clipPath></defs><g clipPath="url(#fz-wvclip)">
         <rect x="0" y="0" width="400" height="240" fill="#120C2E" />
         {[...Array(18)].map((_, i) => <circle key={i} cx={((i * 73 - s.cam * 0.3) % 420 + 420) % 420} cy={(i * 47) % 240} r="1.2" fill="#fff" opacity="0.6" />)}
         <polygon points={`-10,0 ${cp} 410,0`} fill="#6A3DE8" stroke="#B79CFF" strokeWidth="2" />
@@ -363,7 +393,10 @@ function Wave({ hooks }: { hooks: Hooks }) {
         {g && <g>{(() => { const x = X(g.wx); const parts: any[] = []; let prev = ceil(g.wx); g.lanes.forEach((l: any, i: number) => { parts.push(<rect key={'w' + i} x={x - 4} y={prev} width="8" height={Math.max(0, l.y0 - prev)} fill="#FFD84D" />); parts.push(<g key={'l' + i}><rect x={x - 4} y={l.y0} width="8" height={l.y1 - l.y0} fill={g.done ? (l.good ? '#36C27A' : '#FF5C6C') : 'rgba(255,255,255,0.12)'} /><text x={x + 10} y={(l.y0 + l.y1) / 2 + 4} className="fz-wlab">{l.label}</text></g>); prev = l.y1; }); parts.push(<rect key="wb" x={x - 4} y={prev} width="8" height={Math.max(0, floor(g.wx) - prev)} fill="#FFD84D" />); return parts; })()}</g>}
         <polyline points={s.trail.map(([wx, y]) => `${X(wx)},${y}`).join(' ')} fill="none" stroke="#5CF2FF" strokeWidth="3" opacity="0.8" />
         <g transform={`translate(80 ${s.y}) rotate(${s.hold ? -45 : 45})`} opacity={s.inv > 0 ? 0.5 : 1}><polygon points="10,0 -7,-7 -3,0 -7,7" fill="#5CF2FF" stroke="#fff" strokeWidth="1.5" /></g>
+        </g>
       </svg>
+      {prev && <QPreview key={prev.q.prompt + prev.opts.join()} q={prev.q} opts={prev.opts} onGo={() => { S.current.pause = false; S.current.hold = false; setPrev(null); }} />}
+      </div>
       {flash && <p className="fz-msg">{flash}</p>}
       <p className="fz-tip">👆 Hold = up · let go = down · Space key works too <span lang="ja">おす＝上・はなす＝下</span></p>
     </div>
@@ -623,41 +656,72 @@ function Turtles({ hooks }: { hooks: Hooks }) {
    ===================================================================== */
 const HOPS = 12;
 function LilyLeap({ hooks }: { hooks: Hooks }) {
+  /* 🐸 the frog sits on its pad at the bottom. Right answer → it leaps in an arc onto that pad (ribbit!), the river moves on.
+     Wrong answer → it jumps, the pad sinks, splash! (then it climbs back). Rain falls the whole time; 🌧️ adds a soft rain sound. */
   const [q, setQ] = useState<Q | null>(() => hooks.ask(true)); const [hop, setHop] = useState(0); const [lives, setLives] = useState(3);
-  const [score, setScore] = useState(0); const [streak, setStreak] = useState(0); const [pick, setPick] = useState<number | null>(null); const [jump, setJump] = useState(false);
+  const [score, setScore] = useState(0); const [streak, setStreak] = useState(0); const [pick, setPick] = useState<number | null>(null);
   const [msg, setMsg] = useState(''); const [stats, setStats] = useState({ c: 0, a: 0 }); const [t0, setT0] = useState(() => Date.now()); const [, tick] = useState(0);
+  const [moving, setMoving] = useState(false); const [splashAt, setSplashAt] = useState<{ x: number; y: number; k: number } | null>(null); const [qn, setQn] = useState(0);
+  const [rainOn, setRainOn] = useState(() => store.get<boolean>('lily.rain', false));
+  const river = useRef<HTMLDivElement | null>(null); const frog = useRef<HTMLDivElement | null>(null); const pads = useRef<(HTMLButtonElement | null)[]>([]);
+  const busy = useRef(false); const reduce = typeof window !== 'undefined' && window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const low = typeof navigator !== 'undefined' && (navigator.hardwareConcurrency || 8) <= 4;
+  const drops = useMemo(() => Array.from({ length: reduce ? 0 : low ? 14 : 34 }, (_, k) => ({ l: Math.random() * 100, d: Math.random() * 1.2, s: 0.55 + Math.random() * 0.5, h: 10 + Math.random() * 14 })), []); // eslint-disable-line react-hooks/exhaustive-deps
+  const rips = useMemo(() => Array.from({ length: reduce ? 0 : 6 }, () => ({ l: 5 + Math.random() * 90, t: 10 + Math.random() * 80, d: Math.random() * 3 })), []); // eslint-disable-line react-hooks/exhaustive-deps
   const over = lives <= 0 || hop >= HOPS; const limit = Math.max(6, 14 - hop * 0.6) * 1000;
   useEffect(() => { if (q?.speak) setTimeout(() => say(q.speak!), 250); setT0(Date.now()); }, [q]);
   useEffect(() => { if (over || pick !== null || !q) return; const t = setInterval(() => { tick(n => n + 1); if (Date.now() - t0 > limit) { clearInterval(t); fail(-1); } }, 200); return () => clearInterval(t); }, [q, pick, over, t0]); // eslint-disable-line react-hooks/exhaustive-deps
-  const nextQ = () => { setPick(null); setJump(false); setQ(hooks.ask(true)); };
-  const fail = (i: number) => { if (!q) return; setPick(i); hooks.record(q.word, false); setStats(s => ({ c: s.c, a: s.a + 1 })); setLives(l => l - 1); setStreak(0); sfx.bad(); setMsg(i < 0 ? '⏰ The pads sank! It was “' + q.answer + '”.' : '💦 Splash! It was “' + q.answer + '”.'); setTimeout(() => { if (lives - 1 > 0) nextQ(); }, 1500); };
+  useEffect(() => { sfx.croak(); }, []);
+  useEffect(() => { if (!rainOn) return undefined; const stop = sfx.rain(); return stop; }, [rainOn]);
+  /** where pad i is, measured from the frog's centre */
+  const delta = (i: number) => { const f = frog.current, p = pads.current[i]; if (!f || !p) return { dx: 0, dy: -120 }; const a = f.getBoundingClientRect(), b = p.getBoundingClientRect(); return { dx: (b.left + b.width / 2) - (a.left + a.width / 2), dy: (b.top + b.height * 0.35) - (a.top + a.height / 2) }; };
+  const leap = (i: number, dur = 620) => {
+    const f = frog.current; if (!f || reduce || !f.animate) return;
+    const { dx, dy } = delta(i); const peak = Math.min(-60, dy * 0.5 - 70);
+    f.animate([{ transform: 'translate(0,0) scale(1) rotate(0deg)' }, { transform: `translate(${dx * 0.5}px,${peak}px) scale(1.45) rotate(${dx > 0 ? 12 : -12}deg)`, offset: 0.5 }, { transform: `translate(${dx}px,${dy}px) scale(1.05) rotate(0deg)` }], { duration: dur, easing: 'cubic-bezier(.3,.7,.4,1)', fill: 'forwards' });
+  };
+  const splash = (i: number) => { const r = river.current, p = i >= 0 ? pads.current[i] : frog.current; if (!r || !p) return; const a = r.getBoundingClientRect(), b = p.getBoundingClientRect(); setSplashAt({ x: b.left + b.width / 2 - a.left, y: b.top + b.height / 2 - a.top, k: Date.now() }); };
+  const reset = () => { const f = frog.current; if (f && f.getAnimations) f.getAnimations().forEach(an => an.cancel()); };
+  const nextQ = () => { reset(); setPick(null); setMoving(false); busy.current = false; setQ(hooks.ask(true)); setQn(n => n + 1); };
+  const fail = (i: number) => {
+    if (!q || busy.current) return; busy.current = true; setPick(i); hooks.record(q.word, false); setStats(s => ({ c: s.c, a: s.a + 1 })); setStreak(0);
+    setMsg(i < 0 ? '⏰ The pads sank! It was “' + q.answer + '”.' : '💦 Splash! It was “' + q.answer + '”.');
+    if (i >= 0) leap(i, 480); else sfx.bad();
+    setTimeout(() => { sfx.splash(); splash(i); const f = frog.current; if (f && f.animate && !reduce) { const { dx, dy } = i >= 0 ? delta(i) : { dx: 0, dy: 0 }; f.animate([{ transform: `translate(${dx}px,${dy}px) scale(1)`, opacity: 1 }, { transform: `translate(${dx}px,${dy + 40}px) scale(.5)`, opacity: 0 }], { duration: 380, fill: 'forwards' }); } }, i >= 0 ? 470 : 0);
+    setLives(l => { const n = l - 1; setTimeout(() => { if (n > 0) nextQ(); else busy.current = false; }, 1600); return n; });
+  };
   const tap = (o: string, i: number) => {
-    if (!q || pick !== null || over) return;
+    if (!q || pick !== null || over || busy.current) return;
     if (o !== q.answer) { fail(i); return; }
-    setPick(i); setJump(true); const left = Math.max(0, limit - (Date.now() - t0)); const pts = 40 + Math.round(left / 100) + streak * 10;
-    setScore(s => s + pts); setStreak(k => k + 1); hooks.record(q.word, true); setStats(s => ({ c: s.c + 1, a: s.a + 1 })); sfx.good(); setMsg('🐸 Hop! +' + pts);
-    setTimeout(() => { const h = hop + 1; setHop(h); if (h >= HOPS) { sfx.win(); setMsg('🏝️ You crossed the river! +200'); setScore(s => s + 200); } else nextQ(); }, 650);
+    busy.current = true; setPick(i); const left = Math.max(0, limit - (Date.now() - t0)); const pts = 40 + Math.round(left / 100) + streak * 10;
+    setScore(s => s + pts); setStreak(k => k + 1); hooks.record(q.word, true); setStats(s => ({ c: s.c + 1, a: s.a + 1 })); sfx.croak(); setMsg('🐸 Ribbit! +' + pts);
+    leap(i);
+    setTimeout(() => { sfx.good(); splash(i); setMoving(true); }, 600); // landed: the river moves on
+    setTimeout(() => { const h = hop + 1; setHop(h); if (h >= HOPS) { sfx.win(); sfx.croak(); setMsg('🏝️ You crossed the river! +200'); setScore(s => s + 200); busy.current = false; } else nextQ(); }, 1150);
   };
   const frac = q && pick === null && !over ? Math.max(0, 1 - (Date.now() - t0) / limit) : 0;
   return (
     <div className="fz-game">
-      <div className="fz-hud"><span>Hop {Math.min(hop + 1, HOPS)}/{HOPS}</span><span>⭐ {score}</span><span>{'❤️'.repeat(Math.max(0, lives))}{'🖤'.repeat(Math.max(0, 3 - lives))}</span>{streak > 1 && <span>🔥 {streak}</span>}</div>
+      <div className="fz-hud"><span>Hop {Math.min(hop + 1, HOPS)}/{HOPS}</span><span>⭐ {score}</span><span>{'❤️'.repeat(Math.max(0, lives))}{'🖤'.repeat(Math.max(0, 3 - lives))}</span>{streak > 1 && <span>🔥 {streak}</span>}<button className="u-btn fz-rainbtn" onClick={() => { const v = !rainOn; setRainOn(v); store.set('lily.rain', v); }} aria-pressed={rainOn} title="Rain sound">{rainOn ? '🌧️ on' : '🌧️ off'}</button></div>
       <div className="fz-lprog" aria-hidden="true"><span style={{ width: (hop / HOPS * 100) + '%' }} /><b style={{ left: (hop / HOPS * 100) + '%' }}>🐸</b><i>🏝️</i></div>
       {q && !over && <div className="fz-tq">{q.pic && <span className="u-pic fz-tpic">{q.pic}</span>}<b>{q.prompt}</b>{q.ja && <span className="u-small fz-qja" lang="ja"> {q.ja}</span>}{q.speak && <button className="u-btn" onClick={() => say(q.speak!)} aria-label="Hear it again">🔊</button>}</div>}
-      <div className="fz-river">
-        <div className={'fz-frog' + (jump ? ' jump' : '')} aria-hidden="true">🐸</div>
-        <div className="fz-pads">
+      <div className="fz-river ll" ref={river}>
+        <div className="ll-rain" aria-hidden="true">{drops.map((d, k) => <i key={k} style={{ left: d.l + '%', animationDelay: d.d + 's', animationDuration: d.s + 's', height: d.h + 'px' }} />)}</div>
+        <div className="ll-rips" aria-hidden="true">{rips.map((r, k) => <b key={k} style={{ left: r.l + '%', top: r.t + '%', animationDelay: r.d + 's' }} />)}</div>
+        {splashAt && <div key={splashAt.k} className="ll-splash" style={{ left: splashAt.x, top: splashAt.y }} aria-hidden="true"><b /><b /><i>💧</i></div>}
+        <div key={qn} className={'fz-pads ll-pads' + (moving ? ' move' : '')}>
           {q && !over && q.options.map((o, i) => (
-            <button key={i} className={'fz-pad' + (pick === i ? (o === q.answer ? ' good' : ' sink') : pick !== null && o === q.answer ? ' show' : '')} disabled={pick !== null} onClick={() => tap(o, i)}>
+            <button key={i} ref={el => { pads.current[i] = el; }} className={'fz-pad' + (pick === i ? (o === q.answer ? ' good' : ' sink') : pick !== null && o === q.answer ? ' show' : '') + (pick === -1 ? ' sink' : '')} disabled={pick !== null} onClick={() => tap(o, i)}>
               <span>{o}</span>
             </button>
           ))}
         </div>
+        <div className={'ll-home' + (moving ? ' move' : '')}><div className="ll-homepad" aria-hidden="true" /><div className="fz-frog ll-frog" ref={frog} aria-hidden="true">🐸</div></div>
         <div className="fz-ltimer" aria-hidden="true"><span style={{ width: (frac * 100) + '%' }} /></div>
       </div>
       {msg && <p className="fz-msg">{msg}</p>}
       {over && <p className="fz-msg">{hop >= HOPS ? '🏆 Safe on the island!' : '🏁 Game over!'} ⭐ {score}</p>}
-      <p className="u-center u-small">Tap the lily pad with the right answer before the pads sink! <span lang="ja">しずむ前に、正しい答えのハスの葉にジャンプ！</span></p>
+      <p className="u-center u-small">Tap the lily pad with the right answer, and the frog jumps! <span lang="ja">正しい答えのハスの葉をタップすると、カエルがジャンプ！</span></p>
       <div className="u-row">{over && <button className="u-btn u-main" onClick={() => { setLives(3); setScore(0); setHop(0); setStreak(0); setMsg(''); nextQ(); }}>▶ Play again</button>}<button className="u-btn" onClick={() => hooks.done(score, stats.c, stats.a)}>🏁 Finish</button></div>
     </div>
   );
