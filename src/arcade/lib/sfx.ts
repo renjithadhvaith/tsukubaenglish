@@ -38,6 +38,19 @@ export const sfx = {
   hat() { noise(0.04, 0.15, 0, 7000); },
   flip() { tone(600, 0.05, 'triangle', 0.12, 0, 900); },
   coin() { tone(988, 0.08, 'square', 0.12); tone(1319, 0.2, 'square', 0.12, 0.08); },
+  /* 🐸 Lily Leap: a frog "ribbit" (two short croaks), a splash, and a soft rain loop */
+  croak() { for (let r = 0; r < 2; r++) for (let k = 0; k < 6; k++) tone(k % 2 ? 190 : 150, 0.03, 'sawtooth', 0.14, r * 0.24 + k * 0.032, 110); },
+  splash() { noise(0.4, 0.35, 0, 350); tone(420, 0.18, 'sine', 0.14, 0, 110); },
+  rain(): () => void { // returns stop()
+    const a = ac(); if (!a || vol <= 0) return () => {};
+    try {
+      const buf = a.createBuffer(1, a.sampleRate * 2, a.sampleRate); const d = buf.getChannelData(0); for (let i = 0; i < d.length; i++) d[i] = Math.random() * 2 - 1;
+      const src = a.createBufferSource(); src.buffer = buf; src.loop = true;
+      const f = a.createBiquadFilter(); f.type = 'lowpass'; f.frequency.value = 1400;
+      const g = a.createGain(); g.gain.value = 0.05 * vol; src.connect(f); f.connect(g); g.connect(a.destination); src.start();
+      return () => { try { g.gain.setTargetAtTime(0.0001, a.currentTime, 0.15); setTimeout(() => { try { src.stop(); } catch { /* ignore */ } }, 400); } catch { /* ignore */ } };
+    } catch { return () => {}; }
+  },
   roll(sec = 1.2) { const n = Math.floor(sec / 0.06); for (let i = 0; i < n; i++) noise(0.04, 0.12 + i / n * 0.2, i * 0.06, 300); },
   whoosh() { noise(0.3, 0.2, 0, 2000); },
   boing() { tone(300, 0.3, 'sine', 0.25, 0, 900); },
