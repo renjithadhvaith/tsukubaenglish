@@ -1,6 +1,7 @@
 /* Master switch: lock or open every grade (3–9) at once. Teacher only (uses teacher_update). */
 import { useEffect, useState } from 'react';
 import { getClient } from '../lib/tracking';
+import { FoldH2 } from '../lib/fold';
 import { unitsOf, lockIdFor, unitLabel } from '../lib/core';
 
 type Row = { id: string; enabled: boolean; version: number; open_until: string | null; is_default: boolean };
@@ -42,7 +43,7 @@ export function MasterSwitch() {
 
   return (
     <section className="st-card st-master">
-      <h2>🔐 Master switch: grades and units</h2>
+      <FoldH2 id="master">🔐 Master switch: grades and units</FoldH2>
       <div className="u-row left">
         <button className="u-btn" disabled={busy} onClick={() => void lockAll()}>🔒 Lock everything</button>
         <button className="u-btn" disabled={busy} onClick={() => void lesson()}>⏱ Open everything for 45 min</button>

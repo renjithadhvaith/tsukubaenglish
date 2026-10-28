@@ -1,11 +1,12 @@
 // @ts-nocheck -- checked by Unit Arcade tests; skip strict type rules for this file
 /* Teacher panel: "How to open a lesson" + last problem report (helps find errors like "This page didn't load"). */
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { store } from '../lib/core';
 
 export function HowToOpen() {
   const [open, setOpen] = useState(() => store.get('howto.open', true));
   const toggle = () => { setOpen(!open); store.set('howto.open', !open); };
+  useEffect(() => { const f = (e: any) => { setOpen(!!e.detail); store.set('howto.open', !!e.detail); }; window.addEventListener('ua-fold-all', f); return () => window.removeEventListener('ua-fold-all', f); }, []); // ▴ Fold all / ▾ Open all (lib/fold.tsx)
   return (
     <section className="st-card ua-howto">
       <button className="sg-helpbtn" onClick={toggle} aria-expanded={open}>{open ? '▴' : '▾'} 🧭 How to open a lesson (read me first)</button>

@@ -11,6 +11,7 @@ import { SectionControl } from './sections';
 import { QuizEditor } from './quizedit';
 import { HowToOpen } from './teacherhelp';
 import { BookletMaker } from './booklet';
+import { FoldH2, FoldAll } from '../lib/fold';
 
 export function Stickers() {
   const [b, setB] = useState(getBook());
@@ -67,7 +68,7 @@ function GradeBlock({ gid }: { gid: string }) {
   const bulk = async (u: any, m: string) => { const e = await L.teacherUpdate(unitIds, u); setMsg(e || m); setTimeout(() => setMsg(''), 3000); };
   return (
     <section className="u-gblock" style={{ ['--c' as any]: `var(--u-${gid})` }}>
-      <h2>Grade {G.grade} <span className="u-pill">{G.book}</span></h2>
+      <FoldH2 id={'grade.' + gid}>Grade {G.grade} <span className="u-pill">{G.book}</span></FoldH2>
       <Row id={gid} label={'Grade ' + G.grade + ' (whole book)'} />
       <div className="u-row left">
         <button className="u-btn" onClick={() => bulk({ enabled: true }, 'All units locked')}>Lock all units</button>
@@ -126,6 +127,7 @@ export function Teacher() {
       {!L.online && <p className="u-msg">Offline. Changes will not save until the connection is back.</p>}
       {anyDefault && <p className="u-banner">⚠️ Some locks still use the starting code 0000. Set your own codes below.</p>}
       <p className="u-lead">On this device you are the teacher, so everything is open here. Students need the code, or press “Open for lesson”.</p>
+      <FoldAll />
       <HowToOpen />
       <MasterSwitch />
       <SectionControl />
@@ -147,7 +149,7 @@ export function Teacher() {
       </details>
       {DATA.map((G: any) => <GradeBlock key={G.id} gid={G.id} />)}
       <section className="u-card u-gap">
-        <h2>This device</h2>
+        <FoldH2 id="device">This device</FoldH2>
         <label className="u-sel"><input type="checkbox" checked={s.speech} onChange={e => update({ speech: e.target.checked })} disabled={!canRecognize()} /> Speech recognition (🎤 Say it!) {canRecognize() ? '' : '(not supported in this browser)'}</label>
         <p className="u-small">Chrome sends speech audio to Google for recognition. Check your school’s rules before turning this on.</p>
         <label className="u-sel"><input type="checkbox" checked={s.relax} onChange={e => update({ relax: e.target.checked })} /> Relax mode (no timers)</label>

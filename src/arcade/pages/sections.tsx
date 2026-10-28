@@ -3,6 +3,7 @@
    SectionGate: students who open a game in a closed section see "This section is closed". */
 import { useEffect, useState } from 'react';
 import { DATA } from '../lib/core';
+import { FoldH2 } from '../lib/fold';
 import { useLocks } from '../lib/locks';
 import { go } from '../lib/router';
 import { TABS } from '../games/meta';
@@ -67,7 +68,7 @@ export function SectionControl() {
 
   return (
     <section className="st-card ua-sec">
-      <h2>🧩 Sections (tabs) for a grade</h2>
+      <FoldH2 id="sections">🧩 Sections (tabs) for a grade</FoldH2>
       <p className="u-small">Open only some tabs, e.g. <b>Fun</b> for 30 minutes, so the class works on one thing at a time. This works together with the grade and unit locks (the grade and unit must be open too).</p>
       {!ready && <p className="u-banner">⚠️ Section locks are not in the database yet. Run the SQL 0004 prompt once, then this works.</p>}
       <div className="u-row left">

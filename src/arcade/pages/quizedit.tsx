@@ -3,6 +3,7 @@
    Google Sheets), see / edit / delete, and hide built-in questions. Saved in Lovable Cloud (lib/quizbank.ts). */
 import { useEffect, useMemo, useState } from 'react';
 import { DATA } from '../lib/core';
+import { FoldH2 } from '../lib/fold';
 import { builtinQuiz, allEsQuiz, quizKey } from '../data/esQuiz';
 import { levelHints } from '../lib/level';
 import { normQ, lastAdded, customVersion as rowsVersion, refreshCustom, customRows, addCustom, updateCustom, deleteCustom, checkQ, onCustomChange, lastStatus } from '../lib/quizbank';
@@ -172,7 +173,7 @@ export function QuizEditor() {
   return (
     <section className="st-card qe">
       <style>{CSS}</style>
-      <h2>🧠 Quiz questions (Fun Zone)</h2>
+      <FoldH2 id="quiz">🧠 Quiz questions (Fun Zone)</FoldH2>
       <p className="u-small">Questions for the Fun Zone games, ES and JHS. Add your own here: they are saved in Lovable Cloud, so <b>every tablet gets them</b>. Built-in questions can be hidden.</p>
       {st === 'missing' && <div className="u-banner qe-warn"><b>⚠️ One database step is needed first.</b> In Lovable, send this one prompt (database only): <i>“Run the SQL in drizzle/migrations/0005_quiz_questions.sql and then drizzle/migrations/0006_quiz_no_repeats.sql on the database. Do not change any code.”</i> Then reload this page.</div>}
       {(st === 'offline' || st === 'nocloud') && <p className="u-msg">Offline or not connected: questions cannot be saved right now.</p>}
