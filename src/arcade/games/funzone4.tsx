@@ -7,15 +7,17 @@
    v2 (2026-10-28): 🎓 Learn to play (8 guided steps in a practice world), 💡 hints that say which button to press and why
    (always on in 🧪 Demo; the button glows), a button guide on the start screen, 🎵 music (3 themes, made live with Web Audio,
    faster in the last 15 s), 🟨 sand that falls, 🌳 trees that fall apart when the trunk is cut (Timber! + 🍎 apples),
-   ✨ gold ore, confetti for every goal. Engine: bqengine.ts (pure, tested in Node with bots on 900 worlds per goal). */
+   ✨ gold ore, confetti for every goal.
+   Stage 2: ⏱️ round length 90 s – 20 min (start screen, remembered), 🏠 house goal (dotted outline), 🌙 night worlds with 🟢 slimes,
+   💧 water (swim with ⬆️), 🔥 lava in some gem worlds. Engine: bqengine.ts (pure, tested in Node with bots on 900 worlds per goal). */
 import { useEffect, useRef, useState } from 'react';
 import { Gate, type Hooks, type Q } from './funzone';
 import { sfx } from '../lib/sfx';
 import { say } from '../lib/speech';
 import { store } from '../lib/core';
 import { useDemo } from '../lib/demo';
-import { BW, BH, BQ_TIME, SUPER_MS, AIR, GRASS, DIRT, STONE, WOOD, LEAF, GEM, BLOCK, ROCK, SAND, GOLD,
-  bqNew, bqTutorial, bqAct, bqFall, bqSand, bqTree, bqItems, bqDone, bqHint, bqWayTo, solid, BQ_TXT, type BQ, type Hint } from './bqengine';
+import { BW, BH, BQ_TIME, SUPER_MS, AIR, GRASS, DIRT, STONE, WOOD, LEAF, GEM, BLOCK, ROCK, SAND, GOLD, WATER, LAVA,
+  bqLava, bqSlimes, houseLeft, bqNew, bqTutorial, bqAct, bqFall, bqSand, bqTree, bqItems, bqDone, bqHint, bqWayTo, solid, BQ_TXT, type BQ, type Hint } from './bqengine';
 export { bqNew, bqAct, bqFall, bqDone, BQ_TXT } from './bqengine';
 
 /* ---------- 🎓 Learn to play: 8 steps in the practice world (bqTutorial) ---------- */
@@ -107,10 +109,12 @@ export function bqMusic(id: string, opt: { fast?: boolean; duck?: boolean } = {}
 }
 
 /* ---------- drawing (our own pixel art) ---------- */
-const COL: Record<number, [string, string]> = { 1: ['#6CC24A', '#8B5A2B'], 2: ['#9A6A3A', '#7D522A'], 3: ['#9CA3AF', '#7C8391'], 4: ['#A0703F', '#7A522A'], 5: ['#3FA34D', '#2E7D3A'], 6: ['#9CA3AF', '#7C8391'], 7: ['#E7C07A', '#B8904C'], 8: ['#4B4F5C', '#33363F'], 9: ['#F3E3A1', '#D9C27A'], 10: ['#9CA3AF', '#7C8391'] };
+const COL: Record<number, [string, string]> = { 1: ['#6CC24A', '#8B5A2B'], 2: ['#9A6A3A', '#7D522A'], 3: ['#9CA3AF', '#7C8391'], 4: ['#A0703F', '#7A522A'], 5: ['#3FA34D', '#2E7D3A'], 6: ['#9CA3AF', '#7C8391'], 7: ['#E7C07A', '#B8904C'], 8: ['#4B4F5C', '#33363F'], 9: ['#F3E3A1', '#D9C27A'], 10: ['#9CA3AF', '#7C8391'], 11: ['rgba(59,130,246,.55)', 'rgba(191,219,254,.8)'], 12: ['#F2600C', '#FFC23D'] };
 function tileArt(x: CanvasRenderingContext2D, v: number, px: number, py: number, t: number) {
   const [a, b] = COL[v]; x.fillStyle = v === GRASS ? b : a; x.fillRect(px, py, t, t);
   const u = t / 8;
+  if (v === WATER) { x.fillStyle = b; x.fillRect(px + u, py + u * 2, u * 2, u * 0.6); x.fillRect(px + u * 5, py + u * 5, u * 2, u * 0.6); return; }
+  if (v === LAVA) { x.fillStyle = b; [[1, 1, 3], [5, 3, 2], [2, 5, 3], [6, 6, 1]].forEach(([i, j, w]) => x.fillRect(px + i * u, py + j * u, w * u, u)); x.fillStyle = '#B91C1C'; x.fillRect(px, py + u * 7, t, u); return; }
   if (v === GRASS) { x.fillStyle = a; x.fillRect(px, py, t, u * 3); x.fillRect(px + u, py + u * 3, u, u); x.fillRect(px + u * 5, py + u * 3, u, u); x.fillStyle = '#7D522A'; x.fillRect(px + u * 3, py + u * 5, u, u); }
   else if (v === DIRT) { x.fillStyle = b; [[1, 1], [5, 2], [2, 5], [6, 6]].forEach(([i, j]) => x.fillRect(px + i * u, py + j * u, u, u)); }
   else if (v === SAND) { x.fillStyle = b; [[1, 2], [4, 1], [6, 4], [2, 6], [5, 6], [3, 4]].forEach(([i, j]) => x.fillRect(px + i * u, py + j * u, u * 0.8, u * 0.8)); }
@@ -153,6 +157,11 @@ function fitTile(box: HTMLElement): number {
   return Math.max(16, Math.min(54, Math.floor(Math.min(availW / BW, availH / BH))));
 }
 
+/* ⏱️ round length choices (seconds) */
+export const BQ_TIMES = [90, 180, 300, 600, 1200];
+const tLabel = (sec: number) => sec < 120 ? sec + ' s' : sec / 60 + ' min';
+const clock = (ms: number) => { const t = Math.max(0, Math.ceil(ms / 1000)); return t < 60 ? String(t) : Math.floor(t / 60) + ':' + String(t % 60).padStart(2, '0'); };
+const nightNext = (level: number) => level >= 3 && Math.random() < 0.35; // 🌙 some worlds after the first three
 /* the button guide on the start screen: what each button does, and when to use it */
 const GUIDE: [string, string, string, string][] = [
   ['⬅️ ➡️', 'Walk', 'You step up 1 block by yourself. Walk into a wall to dig it.', 'あるく。1だんは自分でのぼれる。かべに向かうとほれる。'],
@@ -162,6 +171,9 @@ const GUIDE: [string, string, string, string][] = [
   ['⛏️', 'Dig', 'Dig the block in front of you.', '前のブロックをほる。'],
   ['❓', 'Chest', 'Walk into it and answer. Right = ⛏️ super pickaxe (20 s) + 4 blocks.', 'さわって答えよう。正解でスーパーつるはし＋ブロック4こ。'],
   ['🟨 🌳', 'Watch out', 'Sand falls! Cut a tree trunk and the tree falls apart (Timber!). ✨ Gold = +30, 🍎 = +1 block.', '砂はおちる！木のみきをほると木がくずれる。✨金は+30、🍎はブロック+1。'],
+  ['🏠', 'House goal', 'Put a block on every dotted spot. Bottom row first, then up. Don’t walk into your house (that digs it): climb over it.', '点線の所に全部ブロックをおこう。下から上へ。家に向かってあるくとこわれるので、上をこえよう。'],
+  ['🌙 🟢', 'Night', 'Slimes hop around. Walk into a slime to bonk it (+20). If a slime bumps you, it takes 2 blocks.', 'スライムがはねるよ。向かってあるくとやっつけられる（+20）。ぶつかられるとブロック−2。'],
+  ['💧 🔥', 'Water, lava', 'Water: you sink slowly, ⬆️ swims up. Lava: too hot! Back to the start. Cover lava with 🧱.', '水：ゆっくりしずむ、⬆️ でおよぐ。マグマ：あつい！スタートにもどる。🧱 でふさげるよ。'],
 ];
 
 export function BlockQuest({ hooks }: { hooks: Hooks }) {
@@ -171,14 +183,16 @@ export function BlockQuest({ hooks }: { hooks: Hooks }) {
   const demo = useDemo();
   const [hintsOn, setHintsOn] = useState<boolean>(() => store.get('bq.hints', true));
   const [song, setSong] = useState<string>(() => store.get('bq.music', 'off'));
-  const G = useRef({ left: BQ_TIME * 1000, last: 0, running: false, score: 0, done: 0, queue: [] as string[], fallAt: 0, actAt: 0, walkAt: 0, treeAt: 0, treeVer: -1,
+  const [secs, setSecs] = useState<number>(() => { const v = store.get('bq.time', BQ_TIME); return BQ_TIMES.includes(v) ? v : BQ_TIME; });
+  const pickTime = (v: number) => { setSecs(v); store.set('bq.time', v); };
+  const G = useRef({ left: BQ_TIME * 1000, last: 0, running: false, score: 0, done: 0, queue: [] as string[], fallAt: 0, actAt: 0, walkAt: 0, treeAt: 0, treeVer: -1, slimeAt: 0, hurtAt: 0,
     fx: [] as { x: number; y: number; t: number; c: string }[], cf: [] as { x: number; y: number; vx: number; vy: number; c: string; t: number }[], holdT: 0 as any, step: 0, said: -1 });
   const PH = useRef(phase); PH.current = phase; const HR = useRef(true); HR.current = hintsOn || demo;
   const touch = useRef<[number, number, number] | null>(null);
   const low = typeof navigator !== 'undefined' && (navigator.hardwareConcurrency || 8) <= 4;
   useEffect(() => { if (!msg) return; const t = setTimeout(() => setMsg(''), 2400); return () => clearTimeout(t); }, [msg]);
   const goalMsg = (s: BQ) => setMsg(BQ_TXT[s.goal][0]);
-  const reset = () => { G.current = { ...G.current, left: BQ_TIME * 1000, last: 0, running: true, score: 0, done: 0, queue: [], fx: [], cf: [], step: 0, said: -1, treeVer: -1 }; setStats({ c: 0, a: 0 }); };
+  const reset = () => { G.current = { ...G.current, left: secs * 1000, last: 0, running: true, score: 0, done: 0, queue: [], fx: [], cf: [], step: 0, said: -1, treeVer: -1 }; setStats({ c: 0, a: 0 }); };
   const start = () => { const s = bqNew(0); S.current = s; reset(); setPhase('play'); goalMsg(s); say(BQ_TXT[s.goal][0].replace(/^\S+ /, '')); sfx.flip(); };
   const learn = () => { S.current = bqTutorial(); reset(); setPhase('tut'); sfx.flip(); };
   const finish = () => { const g = G.current; g.running = false; setPhase('over'); g.score > 0 ? sfx.win() : sfx.good(); };
@@ -213,7 +227,12 @@ export function BlockQuest({ hooks }: { hooks: Hooks }) {
         const dt = g.last ? Math.min(100, now - g.last) : 0; g.last = now; if (!tut) g.left -= dt;
         if (now - g.fallAt > 90) {
           g.fallAt = now; bqFall(s); bqSand(s);
+          if (bqLava(s)) { sfx.bad(); setMsg('🔥 Too hot! Back to the start (−2 blocks).'); g.queue = []; }
           for (const it of bqItems(s)) { s.inv = Math.min(99, s.inv + 1); g.score += 20; sfx.coin(); setMsg('🍎 Apple! +1 block, +20'); }
+        }
+        if (s.slimes && s.slimes.length && now - g.slimeAt > 600) {
+          g.slimeAt = now; const was = s.inv; const cool = now - g.hurtAt <= 1200;
+          if (bqSlimes(s) === 'hurt') { if (cool) s.inv = was; else { g.hurtAt = now; sfx.bad(); setMsg('🟢 A slime bumped you! −2 blocks. Walk into slimes to bonk them!'); } }
         }
         if (now - g.treeAt > 160 && g.treeVer !== s.ver) {
           g.treeAt = now; const r = bqTree(s);
@@ -226,6 +245,8 @@ export function BlockQuest({ hooks }: { hooks: Hooks }) {
           if (r === 'dig' || r === 'gem' || r === 'hit' || r === 'gold' || r === 'log') { (r === 'gem' || r === 'gold' ? sfx.coin : r === 'hit' ? sfx.tick : sfx.pop)(); if (!low) { const fx = a === 'D' ? s.x : a === 'U' ? s.x : s.x + s.face; g.fx.push({ x: fx, y: a === 'D' ? s.y + 1 : a === 'U' ? s.y - 1 : s.y, t: now, c: r === 'gem' ? '#3EE0D0' : r === 'gold' ? '#FFC93C' : '#9A6A3A' }); } }
           if (r === 'gem') { g.score += 50; setMsg(`💎 ${s.gems} / ${s.need}`); }
           if (r === 'gold') { g.score += 30; setMsg('✨ Gold! +30'); }
+          if (r === 'bonk') { g.score += 20; sfx.boing(); setMsg('🟢 Bonk! +20'); }
+          if (r === 'swim') sfx.flip();
           if (r === 'build') sfx.roll(0.3); if (r === 'nobag') setMsg('🎒 No blocks! Dig ⛏️ to get more.'); if (r === 'rock') setMsg('That rock is too hard!');
         }
         const ci = s.chests.findIndex(c => c[0] === s.x && c[1] === s.y);
@@ -236,8 +257,8 @@ export function BlockQuest({ hooks }: { hooks: Hooks }) {
           if (st && st.ok(s)) { g.step++; sfx.good(); if (g.step >= TUT.length) { party(); sfx.win(); say('Great job! You can play now!'); g.running = false; setPhase('tutdone'); } }
           const nst = TUT[g.step]; if (nst && g.said !== g.step) { g.said = g.step; say(plain(nst.hint(s).en)); }
         } else if (bqDone(s)) {
-          g.done++; g.score += 300 + Math.ceil(g.left / 1000) * 2; sfx.win(); say('Great job!'); party();
-          s = bqNew(s.level + 1); s.superTil = S.current.superTil; S.current = s; g.queue = []; goalMsg(s);
+          g.done++; g.score += 300 + Math.ceil(Math.min(g.left, 90000) / 1000) * 2; sfx.win(); say(s.goal === 'house' ? 'What a nice house!' : 'Great job!'); party();
+          const nl = s.level + 1; s = bqNew(nl, undefined, nightNext(nl)); s.superTil = S.current.superTil; S.current = s; g.queue = []; goalMsg(s);
         }
         if (!tut && g.left <= 0) { g.left = 0; finish(); }
         if (ts - hudAt > 250) { hudAt = ts; force(z => z + 1); }
@@ -248,12 +269,16 @@ export function BlockQuest({ hooks }: { hooks: Hooks }) {
       const cw = t * BW, ch = t * BH; const dpr = Math.min(window.devicePixelRatio || 1, 2);
       if (c.width !== cw * dpr || c.height !== ch * dpr) { c.width = cw * dpr; c.height = ch * dpr; c.style.width = cw + 'px'; c.style.height = ch + 'px'; }
       (c as any).__bq = s; (c as any).__bqg = g; // lets the kit's browser test read the world
+      if (!(c as any).__bqSet) (c as any).__bqSet = (lv: number, goal: string, night: boolean) => { const n = bqNew(lv, goal, night); S.current = n; }; // test hook: jump to a world
       // static world is drawn once into a hidden canvas, again only when it changes
       if (!bg || bgVer !== s.ver || bgT !== t || bg.width !== cw * dpr) {
         bg = bg || document.createElement('canvas'); bg.width = cw * dpr; bg.height = ch * dpr; bgVer = s.ver; bgT = t;
         const b = bg.getContext('2d')!; b.setTransform(dpr, 0, 0, dpr, 0, 0);
-        const sky = b.createLinearGradient(0, 0, 0, ch); sky.addColorStop(0, '#8FD3FF'); sky.addColorStop(1, '#D9F1FF'); b.fillStyle = sky; b.fillRect(0, 0, cw, ch);
-        b.fillStyle = 'rgba(255,255,255,.85)'; [[2, 1], [9, 0.6]].forEach(([i, j]) => { b.fillRect(i * t, j * t, t * 2.2, t * 0.5); b.fillRect(i * t + t * 0.4, j * t - t * 0.3, t * 1.2, t * 0.4); });
+        const sky = b.createLinearGradient(0, 0, 0, ch); sky.addColorStop(0, s.night ? '#0B1640' : '#8FD3FF'); sky.addColorStop(1, s.night ? '#33427E' : '#D9F1FF'); b.fillStyle = sky; b.fillRect(0, 0, cw, ch);
+        if (s.night) { b.fillStyle = '#FFF7D6'; [[1, .5], [3.4, 1.4], [5.2, .3], [7.8, 1.1], [10.5, .6], [12.3, 1.6], [14.6, .4], [9, 2.2], [2.2, 2.6]].forEach(([i, j]) => b.fillRect(i * t, j * t, Math.max(2, t * .09), Math.max(2, t * .09)));
+          b.fillStyle = '#FFF1B0'; b.beginPath(); b.arc(13 * t, 1.2 * t, t * .55, 0, 7); b.fill(); b.fillStyle = '#0B1640'; b.beginPath(); b.arc(13.25 * t, 1.05 * t, t * .5, 0, 7); b.fill(); }
+        else { b.fillStyle = 'rgba(255,255,255,.85)'; [[2, 1], [9, 0.6]].forEach(([i, j]) => { b.fillRect(i * t, j * t, t * 2.2, t * 0.5); b.fillRect(i * t + t * 0.4, j * t - t * 0.3, t * 1.2, t * 0.4); }); }
+        if (s.house) houseLeft(s).forEach(([hx, hy]) => { b.save(); b.strokeStyle = s.night ? '#FFE58A' : '#7A522A'; b.lineWidth = Math.max(2, t / 12); b.setLineDash([t / 6, t / 8]); b.strokeRect(hx * t + 3, hy * t + 3, t - 6, t - 6); b.restore(); });
         for (let yy = 0; yy < BH; yy++) for (let xx = 0; xx < BW; xx++) { const v = s.t[yy][xx]; if (v) tileArt(b, v, xx * t, yy * t, t); }
       }
       const x = c.getContext('2d'); if (!x) return; x.setTransform(1, 0, 0, 1, 0, 0); x.drawImage(bg, 0, 0); x.setTransform(dpr, 0, 0, dpr, 0, 0);
@@ -266,6 +291,11 @@ export function BlockQuest({ hooks }: { hooks: Hooks }) {
       g.fx.forEach(p => { const k = (now - p.t) / 450; x.fillStyle = p.c; for (let i = 0; i < 5; i++) { const ang = i * 1.3; x.fillRect((p.x + .5) * t + Math.cos(ang) * t * .6 * k, (p.y + .5) * t + Math.sin(ang) * t * .5 * k + k * k * t * .4, t * .14, t * .14); } });
       g.cf = g.cf.filter(p => now - p.t < 1100);
       g.cf.forEach(p => { const k = (now - p.t) / 1000; x.fillStyle = p.c; x.fillRect((p.x + p.vx * k) * t, (p.y + p.vy * k + 7 * k * k) * t, t * .18, t * .12); });
+      if (s.slimes) s.slimes.forEach(m => { const hop = Math.abs(Math.sin(now / 160 + m.x)) * t * .12, px = m.x * t, py = m.y * t;
+        x.fillStyle = '#4ADE80'; x.fillRect(px + t * .14, py + t * .38 - hop, t * .72, t * .58); x.fillStyle = '#16A34A'; x.fillRect(px + t * .14, py + t * .82 - hop, t * .72, t * .14);
+        x.fillStyle = '#fff'; x.fillRect(px + t * .28, py + t * .5 - hop, t * .14, t * .14); x.fillRect(px + t * .58, py + t * .5 - hop, t * .14, t * .14); x.fillStyle = '#16203F'; x.fillRect(px + t * .31 + m.d * t * .03, py + t * .53 - hop, t * .07, t * .08); x.fillRect(px + t * .61 + m.d * t * .03, py + t * .53 - hop, t * .07, t * .08); });
+      if (s.night) { const hx = (s.x + .5) * t, hy = (s.y + .5) * t; const dk = x.createRadialGradient(hx, hy, t * 1.6, hx, hy, t * 6.5); dk.addColorStop(0, 'rgba(6,10,36,0)'); dk.addColorStop(1, 'rgba(6,10,36,.62)'); x.fillStyle = dk; x.fillRect(0, 0, cw, ch);
+        if (s.slimes) s.slimes.forEach(m => { x.fillStyle = 'rgba(74,222,128,.9)'; x.fillRect(m.x * t + t * .28, m.y * t + t * .5, t * .14, t * .14); x.fillRect(m.x * t + t * .58, m.y * t + t * .5, t * .14, t * .14); }); } // glowing eyes in the dark
       drawHero(x, (s.x + .5) * t, (s.y + .5) * t, t, s.face, now, now < s.superTil, now - g.walkAt < 200);
       // 💡 the yellow arrow shows where to go / what to use
       const ph2 = PH.current; const hon = ph2 === 'tut' || (ph2 === 'play' && HR.current);
@@ -276,7 +306,7 @@ export function BlockQuest({ hooks }: { hooks: Hooks }) {
   }, []); // eslint-disable-line react-hooks/exhaustive-deps
 
   const s = S.current; const g = G.current; const sup = Date.now() < s.superTil; const tut = phase === 'tut';
-  const goal = tut ? `🎓 ${Math.min(g.step + 1, TUT.length)}/${TUT.length}` : s.goal === 'gems' ? `💎 ${s.gems}/${s.need}` : s.goal === 'star' ? '⭐ Climb!' : '🌉 Cross!';
+  const goal = tut ? `🎓 ${Math.min(g.step + 1, TUT.length)}/${TUT.length}` : s.goal === 'gems' ? `💎 ${s.gems}/${s.need}` : s.goal === 'house' ? `🏠 ${(s.house || []).length - houseLeft(s).length}/${(s.house || []).length}` : s.goal === 'star' ? '⭐ Climb!' : '🌉 Cross!';
   const showHint = tut || (phase === 'play' && (hintsOn || demo));
   const hint: Hint | null = showHint && !q ? (tut ? (TUT[g.step] ? TUT[g.step].hint(s) : null) : bqHint(s)) : null;
   const glow = (k: string) => (hint && hint.k === k ? ' bq-glow' : '');
@@ -289,7 +319,7 @@ export function BlockQuest({ hooks }: { hooks: Hooks }) {
   return (
     <div className="fz-game fz-block">
       <style>{CSS}</style>
-      <div className="fz-hud">{!tut && <span>⏱️ {Math.ceil(g.left / 1000)}</span>}<span>🎯 {goal}</span><span>🎒 {s.inv}</span>{!tut && <span>🏁 {g.done}</span>}{!tut && <span>⭐ {g.score}</span>}{sup && <span>⛏️✨</span>}
+      <div className="fz-hud">{!tut && <span>⏱️ {clock(g.left)}</span>}{s.night && !tut && <span title="Night">🌙</span>}<span>🎯 {goal}</span><span>🎒 {s.inv}</span>{!tut && <span>🏁 {g.done}</span>}{!tut && <span>⭐ {g.score}</span>}{sup && <span>⛏️✨</span>}
         {(phase === 'play' || tut) && <span className="bq-chips">{!tut && <button className="u-btn bq-chip" aria-pressed={hintsOn || demo} disabled={demo} onClick={toggleHints} title={demo ? 'Hints are always on in the demo' : 'Show what to press'}>💡 {hintsOn || demo ? 'Hints on' : 'Hints off'}</button>}
           <button className="u-btn bq-chip" onClick={nextSong} aria-label="Music">{song === 'off' ? '🔇 Music off' : SONGS[song].label}</button></span>}</div>
       {hint && hint.en ? <p className={'bq-hint' + (tut ? ' tut' : '')} aria-live="polite"><b>{tut ? '🎓' : '💡'}</b> {hint.en} <span lang="ja">{hint.ja}</span></p>
@@ -303,7 +333,8 @@ export function BlockQuest({ hooks }: { hooks: Hooks }) {
           <canvas ref={cv} className="bq-canvas" aria-label="Block world" />
           {msg && (phase === 'play' || tut) && <p className="fz-msg bq-msg" aria-live="polite">{msg}</p>}
           {phase === 'start' && <div className="bq-over"><p className="bq-big">🧱 Block Quest</p>
-            <p>Goals: ⭐ climb to the star · 💎 find 3 gems · 🌉 cross the gap</p>
+            <p>Goals: ⭐ climb to the star · 💎 find 3 gems · 🌉 cross the gap · 🏠 build a house</p>
+            <label className="bq-time">⏱️ Round <select value={secs} onChange={e => pickTime(+e.target.value)} aria-label="Round length">{BQ_TIMES.map(v => <option key={v} value={v}>{tLabel(v)}</option>)}</select></label>
             <p lang="ja" className="u-small">ほって、つんで、ゴールをめざそう！</p>
             {demo && <p className="bq-demonote">🧪 Demo: try <b>🎓 Learn to play</b> first. It shows every button, step by step. 💡 Hints stay on in the demo.</p>}
             <div className="u-row">{demo ? <><button className="u-btn u-main" onClick={learn}>🎓 Learn to play</button><button className="u-btn" onClick={start}>▶ Start</button></>
@@ -318,7 +349,8 @@ export function BlockQuest({ hooks }: { hooks: Hooks }) {
           {phase === 'over' && <div className="bq-over">
             <p className="bq-big">{g.done ? '🏆 Great building!' : '⏱️ Time’s up!'}</p>
             <p>🏁 Goals done: <b>{g.done}</b> · 💎 gems: <b>{s.gems}</b></p>
-            <p><b>⭐ {g.score}</b> points</p>
+            <p><b>⭐ {g.score}</b> points <span className="u-small">({tLabel(secs)})</span></p>
+            <label className="bq-time">⏱️ Next round <select value={secs} onChange={e => pickTime(+e.target.value)} aria-label="Round length">{BQ_TIMES.map(v => <option key={v} value={v}>{tLabel(v)}</option>)}</select></label>
             <div className="u-row"><button className="u-btn u-main" onClick={start}>🔁 Play again</button><button className="u-btn" onClick={() => hooks.done(g.score, stats.c, stats.a)}>🏁 Finish</button></div>
           </div>}
         </div>
@@ -330,7 +362,7 @@ export function BlockQuest({ hooks }: { hooks: Hooks }) {
           </div>
           <div className="u-row"><button className={'u-btn bq-act' + glow('Dig')} {...hold('Dig')}>⛏️ Dig<small>in front</small></button><button className={'u-btn bq-act build' + glow('B')} {...hold('B')}>🧱 Build<small>in front</small></button></div>
           <div className="u-row bq-tools">
-            {!tut && <button className="u-btn" onClick={() => { const n = bqNew(S.current.level, S.current.goal); n.superTil = S.current.superTil; n.inv = Math.max(3, S.current.inv); S.current = n; goalMsg(n); }}>🔄 New world</button>}
+            {!tut && <button className="u-btn" onClick={() => { const n = bqNew(S.current.level, S.current.goal, !!S.current.night); n.superTil = S.current.superTil; n.inv = Math.max(n.goal === 'house' ? 8 : 3, S.current.inv); S.current = n; goalMsg(n); }}>🔄 New world</button>}
             {tut ? <button className="u-btn" onClick={() => { G.current.running = false; setPhase('start'); }}>✕ Stop practice</button> : <button className="u-btn" onClick={finish}>🏁 Finish</button>}
           </div>
         </div>}
@@ -357,6 +389,8 @@ const CSS = `
 .fz-block .bq-msg{ position:absolute; left:50%; top:.5rem; transform:translateX(-50%); margin:0!important; width:max-content; max-width:88%; padding:.2rem .6rem; border-radius:10px; background:rgba(255,255,255,.93); color:#16203F; border:2px solid #16203F; pointer-events:none; font-size:.9rem; }
 .fz-block .bq-over{ position:absolute; inset:4px; display:flex; flex-direction:column; align-items:center; justify-content:center; gap:.25rem; background:rgba(255,255,255,.92); border-radius:12px; text-align:center; padding:.6rem; color:#16203F; overflow:auto; }
 .fz-block .bq-over p{ margin:.12rem 0!important; }
+.fz-block .bq-time{ font-weight:700; font-size:.9rem; display:inline-flex; gap:.35rem; align-items:center; }
+.fz-block .bq-time select{ font:inherit; padding:.1rem .35rem; border:2px solid #16203F; border-radius:8px; background:#fff; color:#16203F; }
 .fz-block .bq-demonote{ background:#EFE6FF; border:2px solid #7C3AED; border-radius:10px; padding:.2rem .5rem; font-size:.85rem; }
 .fz-block .bq-big{ font-family:var(--u-display); font-size:clamp(1.6rem,5vw,2.4rem); margin:.2rem 0!important; }
 .fz-block .bq-side{ display:flex; flex-direction:column; align-items:center; gap:.3rem; }

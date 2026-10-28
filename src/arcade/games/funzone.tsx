@@ -1091,7 +1091,7 @@ export const FZ_INFO: Record<string, [string, string]> = {
   firefly: ['Mazes keep coming, each one bigger. 3 ❤️.', '1 question per maze'],
   paint: ['1 round = 60 seconds.', 'a ❓ every few seconds (about 6–10 questions)'],
   snowfort: ['1 round = 60 seconds. 3 ❤️.', '1 question each time the snowballs run out'],
-  blockquest: ['1 round = 90 seconds. A new world after each goal (⭐ / 💎 / 🌉).', '2 ❓ chests in each world', '🎓 Learn to play = 8 guided steps (about 1 minute), no timer'],
+  blockquest: ['1 round = 90 s (choose 3, 5, 10 or 20 min on the start screen). A new world after each goal (⭐ / 💎 / 🌉 / 🏠).', '2 ❓ chests in each world', '🎓 Learn to play = 8 guided steps (about 1 minute), no timer'],
 };
 /** the small teacher card above a Fun Zone game (students never see it, and it hides in 🧪 Demo) */
 export function FzTeacher({ id, gid, uid, scope, setScope, units }: { id: string; gid: string; uid: string; scope: string; setScope: (v: string) => void; units?: { id: string; label: string }[] }) {
