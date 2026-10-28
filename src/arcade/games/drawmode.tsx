@@ -6,7 +6,7 @@ import { useState } from 'react';
 import { store } from '../lib/core';
 import { DRAWINGS, drawingFor, DRAWING_COUNT } from '../data/drawings';
 import { jhsDrawing, JHS_NEW_COUNT } from '../data/drawings-jhs';
-import { f3dFor, F3D_COUNT, f3dAnim, F3D_ANIM_COUNT } from '../data/fluent3d';
+import { f3dFor, F3D_COUNT, f3dAnim, F3D_ANIM_COUNT, f3dMotion } from '../data/fluent3d';
 import { getLook, setLook, type Look } from '../lib/look';
 import { DATA, unitContent } from '../lib/core';
 
@@ -46,7 +46,7 @@ function apply(el: HTMLElement) {
   if (icon && !f3) { if (el.classList.contains('ua-drawn')) { el.classList.remove('ua-drawn', 'ua-3d', 'ua-3d2'); el.style.backgroundImage = ''; el.removeAttribute('data-ua-pic'); } return; }
   if (f3) {
     const bg = f3.map(u => 'url("' + u + '")').join(',');
-    if (el.getAttribute('data-ua-pic') !== t || !el.classList.contains('ua-3d')) { delete el.dataset.uaAnim; el.classList.add('ua-drawn', 'ua-3d'); el.classList.toggle('ua-3d2', f3.length > 1); el.style.backgroundImage = bg; el.setAttribute('data-ua-pic', t); }
+    if (el.getAttribute('data-ua-pic') !== t || !el.classList.contains('ua-3d')) { if (el.dataset.uaMv) { el.classList.remove('ua-mv', 'ua-mv-' + el.dataset.uaMv); delete el.dataset.uaMv; } delete el.dataset.uaAnim; el.classList.add('ua-drawn', 'ua-3d'); el.classList.toggle('ua-3d2', f3.length > 1); el.style.backgroundImage = bg; el.setAttribute('data-ua-pic', t); }
     return;
   }
   if (el.classList.contains('ua-3d')) { el.classList.remove('ua-3d', 'ua-3d2'); el.removeAttribute('data-ua-pic'); }
@@ -59,16 +59,42 @@ export function rescan() { try { document.querySelectorAll(SEL).forEach(x => app
 /* 🎞️ moving pictures (3D mode): a tapped / hovered picture moves for 4 s; with "on", the one biggest picture on the
    screen (a flashcard, a big card) keeps moving. Moving files load only then, so 30 tablets don't download them all. */
 export type AnimMode = 'on' | 'tap' | 'off';
+/* 🎬 CSS motions for pictures without a moving file. Only transform (cheap for old tablets); bottom-centre pivot. */
+const MOTION_CSS = '.ua-mv{transform-origin:50% 90%;animation-duration:1.1s;animation-iteration-count:infinite;animation-timing-function:ease-in-out;will-change:transform}'
+  + '.ua-mv-hop{animation-name:uaHop}@keyframes uaHop{0%,100%{transform:translateY(0) scale(1,1)}10%{transform:translateY(0) scale(1.1,.9)}40%{transform:translateY(-22%) scale(.95,1.06)}70%{transform:translateY(0) scale(1.06,.94)}}'
+  + '.ua-mv-jump{animation-name:uaJump}@keyframes uaJump{0%,100%{transform:translateY(0)}35%{transform:translateY(-18%) rotate(-4deg)}55%{transform:translateY(0) rotate(3deg)}70%{transform:translateY(-6%)}}'
+  + '.ua-mv-bounce{animation-name:uaBounce}@keyframes uaBounce{0%,100%{transform:translateY(0) scale(1)}30%{transform:translateY(-14%) scale(1.05)}60%{transform:translateY(0) scale(.97,1.03)}}'
+  + '.ua-mv-sway{animation-name:uaSway;animation-duration:1.8s}@keyframes uaSway{0%,100%{transform:rotate(-7deg)}50%{transform:rotate(7deg)}}'
+  + '.ua-mv-wobble{animation-name:uaWob}@keyframes uaWob{0%,100%{transform:scale(1,1)}25%{transform:scale(1.1,.9)}50%{transform:scale(.92,1.08)}75%{transform:scale(1.04,.96)}}'
+  + '.ua-mv-drive{animation-name:uaDrive;animation-duration:1.4s}@keyframes uaDrive{0%,100%{transform:translateX(-10%) rotate(0)}25%{transform:translateX(0) translateY(-3%) rotate(-2deg)}50%{transform:translateX(10%)}75%{transform:translateX(0) translateY(-3%) rotate(2deg)}}'
+  + '.ua-mv-fly{animation-name:uaFly;animation-duration:2s}@keyframes uaFly{0%,100%{transform:translate(-8%,4%) rotate(-6deg)}50%{transform:translate(8%,-10%) rotate(6deg)}}'
+  + '.ua-mv-float{animation-name:uaFloat;animation-duration:2.2s;transform-origin:50% 50%}@keyframes uaFloat{0%,100%{transform:translateY(4%) rotate(-3deg)}50%{transform:translateY(-10%) rotate(3deg)}}'
+  + '.ua-mv-spin{animation-name:uaSpin;animation-duration:1.6s;animation-timing-function:linear;transform-origin:50% 50%}@keyframes uaSpin{to{transform:rotate(360deg)}}'
+  + '.ua-mv-ring{animation-name:uaRing;animation-duration:.9s;transform-origin:50% 20%}@keyframes uaRing{0%,60%,100%{transform:rotate(0)}10%,30%,50%{transform:rotate(14deg)}20%,40%{transform:rotate(-14deg)}}'
+  + '.ua-mv-music{animation-name:uaMusic}@keyframes uaMusic{0%,100%{transform:rotate(-8deg) translateY(0)}50%{transform:rotate(8deg) translateY(-8%)}}'
+  + '.ua-mv-breathe{animation-name:uaBreathe;animation-duration:1.6s}@keyframes uaBreathe{0%,100%{transform:scale(1)}50%{transform:scale(1.07,1.1)}}'
+  + '.ua-mv-wiggle{animation-name:uaWiggle}@keyframes uaWiggle{0%,100%{transform:rotate(0)}20%{transform:rotate(-10deg)}40%{transform:rotate(8deg)}60%{transform:rotate(-5deg)}80%{transform:rotate(3deg)}}'
+  + '.ua-mv-pulse{animation-name:uaPulse;transform-origin:50% 50%}@keyframes uaPulse{0%,100%{transform:scale(1)}50%{transform:scale(1.15)}}'
+  + '.ua-mv-wave{animation-name:uaSway}'
+  + '@media (prefers-reduced-motion:reduce){.ua-mv{animation:none!important}}';
 let anim: AnimMode = 'on';
 export const getAnimMode = () => anim;
-export function setAnimMode(v: AnimMode) { anim = v; store.set('anim', v); if (v === 'off') document.querySelectorAll('[data-ua-anim]').forEach(e => stop(e as HTMLElement)); else bigOne(); }
+export function setAnimMode(v: AnimMode) { anim = v; store.set('anim', v); if (v === 'off') document.querySelectorAll('[data-ua-anim],[data-ua-mv]').forEach(e => stop(e as HTMLElement)); else bigOne(); }
 function play(el: HTMLElement, ms: number) {
-  if (anim === 'off' || mode !== '3d' || el.classList.contains('ua-3d2')) return;
-  const u = f3dAnim(el.getAttribute('data-ua-pic') || ''); if (!u) return;
+  if (anim === 'off' || mode !== '3d') return;
+  const pic = el.getAttribute('data-ua-pic') || '';
+  const u = el.classList.contains('ua-3d2') ? null : f3dAnim(pic);
+  if (!u) { // 🎬 no moving file: a CSS motion that suits the picture
+    const mv = f3dMotion(pic) || (el.classList.contains('ua-3d2') ? 'bounce' : ''); if (!mv) return;
+    if (el.dataset.uaMv !== mv) { if (el.dataset.uaMv) el.classList.remove('ua-mv-' + el.dataset.uaMv); el.classList.add('ua-mv', 'ua-mv-' + mv); el.dataset.uaMv = mv; }
+    clearTimeout((el as any).__uaT); if (ms) (el as any).__uaT = setTimeout(() => { if (el !== big) stop(el); }, ms);
+    return;
+  }
   if (el.dataset.uaAnim !== '1') { el.dataset.uaStatic = el.style.backgroundImage; el.style.backgroundImage = 'url("' + u + '")'; el.dataset.uaAnim = '1'; }
   clearTimeout((el as any).__uaT); if (ms) (el as any).__uaT = setTimeout(() => { if (el !== big) stop(el); }, ms);
 }
-function stop(el: HTMLElement) { clearTimeout((el as any).__uaT); if (el.dataset.uaAnim === '1') { el.style.backgroundImage = el.dataset.uaStatic || el.style.backgroundImage; delete el.dataset.uaAnim; } }
+function stop(el: HTMLElement) { clearTimeout((el as any).__uaT);
+  if (el.dataset.uaMv) { el.classList.remove('ua-mv', 'ua-mv-' + el.dataset.uaMv); delete el.dataset.uaMv; } if (el.dataset.uaAnim === '1') { el.style.backgroundImage = el.dataset.uaStatic || el.style.backgroundImage; delete el.dataset.uaAnim; } }
 let big: HTMLElement | null = null; let bigT = 0 as any, bigAt = 0;
 /** at most every 400 ms (it measures the page; games change the page many times a second) */
 function bigSoon() { if (bigT) return; const wait = Math.max(0, 400 - (Date.now() - bigAt)); bigT = setTimeout(() => { bigT = 0; bigAt = Date.now(); bigOne(); }, wait); }
@@ -77,9 +103,9 @@ function bigOne() {
   // ≥ 64 px wide = a big picture (card icons only move when touched)
   let best: HTMLElement | null = null, bw = 63; const vh = window.innerHeight, vw = window.innerWidth;
   document.querySelectorAll('.ua-3d:not(.ua-3d2):not(.u-ge):not(.u-t-emoji)').forEach(n => { const el = n as HTMLElement; const r = el.getBoundingClientRect();
-    if (r.width > bw && r.bottom > 0 && r.top < vh && r.right > 0 && r.left < vw && f3dAnim(el.getAttribute('data-ua-pic') || '')) { best = el; bw = r.width; } });
+    if (r.width > bw && r.bottom > 0 && r.top < vh && r.right > 0 && r.left < vw) { best = el; bw = r.width; } });
   if (best !== big) { if (big) stop(big); big = best; }
-  if (big && big.dataset.uaAnim !== '1') play(big, 0);
+  if (big && big.dataset.uaAnim !== '1' && !big.dataset.uaMv) play(big, 0);
 }
 function onPoint(e: PointerEvent) {
   if (anim === 'off' || mode !== '3d') return; if (e.type === 'pointerover' && e.pointerType !== 'mouse') return;
@@ -102,6 +128,7 @@ export const getPicMode = () => mode;
   window.addEventListener('scroll', later, { passive: true, capture: true }); window.addEventListener('resize', later);
   const st = document.createElement('style');
   st.textContent = '.ua-drawn{display:inline-block!important;width:1.2em;height:1em;background-position:center;background-size:contain;background-repeat:no-repeat;text-indent:200%;overflow:hidden;white-space:nowrap;vertical-align:middle;line-height:1}'
+    + MOTION_CSS
     + '.ua-3d{width:1.15em;height:1.15em;filter:drop-shadow(0 .05em .05em rgba(22,32,63,.18))}.ua-3d2{width:2.1em;background-size:50% auto;background-position:left center,right center}'
     + '.ua-drawn-txt::before{content:"";display:block;width:2.6em;height:2.1em;margin:0 auto .15em;background:var(--ua-img) center/contain no-repeat}'
     + '.ua-gal{display:grid;grid-template-columns:repeat(auto-fill,minmax(5.2rem,1fr));gap:.4rem;margin-top:.6rem}.ua-gal div{background:var(--u-card,#fff);border:2px solid var(--u-line,#1d1b2e);border-radius:12px;padding:.3rem;text-align:center;font-size:.75rem}.ua-gal img{width:100%;height:auto;display:block}';
@@ -130,7 +157,7 @@ export function PicToggle() {
           {([['on', '🎞️ On'], ['tap', '👆 Tap only'], ['off', '⏸️ Off']] as [AnimMode, string][]).map(([v, l]) => <button key={v} className={'u-chip' + (an === v ? ' on' : '')} aria-pressed={an === v} onClick={() => { setAnimMode(v); setAn(v); }}>{l}</button>)}</>}
         <button className="u-btn" onClick={() => setGal(g => !g)}>{gal ? '✕ Close' : `👀 See all ${DRAWING_COUNT + JHS_NEW_COUNT} drawings`}</button>
       </div>
-      <p className="u-small" style={{ marginTop: ".9rem", lineHeight: 1.5 }}>Build 2026-10-25 · Screen button (top right): 📱 tablet → 💻 laptop → 📺 TV. Words without a drawing yet keep their emoji. 🧊 3D: {F3D_COUNT} pictures from <a href="https://github.com/microsoft/fluentui-emoji" target="_blank" rel="noreferrer">Microsoft Fluent Emoji</a> (MIT licence, © Microsoft); the rest use the drawings. 🎞️ {F3D_ANIM_COUNT} of them can move (Fluent Emoji Animated, MIT): tap or point at a picture; with “On”, the biggest picture on the screen keeps moving. Use “Tap only” or “Off” on slow Wi-Fi. This changes this device; to set a tablet, open this link on it once: <code>{link(m)}</code></p>
+      <p className="u-small" style={{ marginTop: ".9rem", lineHeight: 1.5 }}>Build 2026-10-25 · Screen button (top right): 📱 tablet → 💻 laptop → 📺 TV. Words without a drawing yet keep their emoji. 🧊 3D: {F3D_COUNT} pictures from <a href="https://github.com/microsoft/fluentui-emoji" target="_blank" rel="noreferrer">Microsoft Fluent Emoji</a> (MIT licence, © Microsoft); the rest use the drawings. 🎞️ {F3D_ANIM_COUNT} of them have Microsoft’s own movement (Fluent Emoji Animated, MIT) and the other {F3D_COUNT - F3D_ANIM_COUNT} get a motion that suits them (animals hop, plants sway, food wobbles…): tap or point at a picture; with “On”, the biggest picture on the screen keeps moving. Use “Tap only” or “Off” on slow Wi-Fi. This changes this device; to set a tablet, open this link on it once: <code>{link(m)}</code></p>
       {gal && <div className="ua-gal">{Object.entries(DRAWINGS).map(([emo, svg]) => <div key={emo}><img alt="" src={'data:image/svg+xml,' + encodeURIComponent(svg)} /><span>{emo}</span></div>)}</div>}
     </div>
   );

@@ -20,7 +20,7 @@ export type Slime = { x: number; y: number; d: number };
 export const fluid = (v: number) => v === WATER || v === LAVA;
 export type P = [number, number];
 export type BqItem = { x: number; y: number; k: string };
-export type BQ = { t: number[][]; hp: number[][]; x: number; y: number; face: number; inv: number; gems: number; need: number;
+export type BQ = { air?: number; t: number[][]; hp: number[][]; x: number; y: number; face: number; inv: number; gems: number; need: number;
   goal: string; star: P | null; chests: P[]; level: number; superTil: number; ver: number; items: BqItem[]; opened: number;
   house?: P[]; night?: boolean; slimes?: Slime[]; sink?: boolean };
 
@@ -133,9 +133,23 @@ export function bqFall(s: BQ): boolean {
 /** 🔥 lava: back to the start with 2 blocks less. true = it happened */
 export function bqLava(s: BQ): boolean {
   if (s.y < 0 || s.y >= BH || s.t[s.y][s.x] !== LAVA) return false;
+  home(s); return true;
+}
+/** back to the start column with 2 blocks less (lava, or out of air) */
+function home(s: BQ) {
   let y = 0; while (y < BH - 1 && !solid(s, 1, y + 1)) y++;
   while (y > 0 && solid(s, 1, y)) y--;
-  s.x = 1; s.y = y; s.face = 1; s.inv = Math.max(0, s.inv - 2); return true;
+  s.x = 1; s.y = y; s.face = 1; s.inv = Math.max(0, s.inv - 2); s.air = AIR_MAX;
+}
+/** 🫧 air under water (like real block games): one bubble less per call (the game calls it every 0.7 s, 10 bubbles ≈ 7 s).
+    Head out of the water = full air again. No air left = back to the start, −2 blocks. Returns 'low' (3 or less), 'drown' or ''. */
+export const AIR_MAX = 10;
+export const underWater = (s: BQ) => s.y >= 0 && s.y < BH && s.t[s.y][s.x] === WATER;
+export function bqAir(s: BQ): string {
+  if (!underWater(s)) { s.air = AIR_MAX; return ''; }
+  s.air = (s.air ?? AIR_MAX) - 1;
+  if (s.air <= 0) { home(s); return 'drown'; }
+  return s.air <= 3 ? 'low' : '';
 }
 /** 🟢 slimes hop one tile: towards you when near, else wander. Returns 'hurt' when one bumps into you. */
 export function bqSlimes(s: BQ): string {
@@ -240,6 +254,10 @@ export function bqWayTo(s: BQ, tx: number): Hint {
 /** a hint, but never "build" with an empty bag (then it says how to get blocks) */
 export function bqHint(s: BQ): Hint {
   let h = hintRaw(s);
+  if (underWater(s)) { // 💧 under water: air first
+    if ((s.air ?? AIR_MAX) <= 4) return { k: 'U', en: '🫧 Your air is running out! Press ⬆️ to swim up to the top and breathe.', ja: '🫧 いきがつづかない！⬆️ で上までおよいで、いきをすおう。' };
+    h = { ...h, en: '💧 Under water: watch your 🫧 air! ' + h.en, ja: '💧 水の中：🫧 いきに気をつけて！' + h.ja };
+  }
   if (s.inv <= 0 && (h.k === 'B' || (h.k === 'U' && !solid(s, s.x, s.y - 1)))) h = gather(s);
   // 🏠 a hint may never break a house block: try the other buttons instead
   if (s.house && h.k && breaksHouse(s, h.k)) {

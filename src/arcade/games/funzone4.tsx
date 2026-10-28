@@ -17,7 +17,7 @@ import { say } from '../lib/speech';
 import { store } from '../lib/core';
 import { useDemo } from '../lib/demo';
 import { BW, BH, BQ_TIME, SUPER_MS, AIR, GRASS, DIRT, STONE, WOOD, LEAF, GEM, BLOCK, ROCK, SAND, GOLD, WATER, LAVA,
-  bqLava, bqSlimes, houseLeft, bqNew, bqTutorial, bqAct, bqFall, bqSand, bqTree, bqItems, bqDone, bqHint, bqWayTo, solid, BQ_TXT, type BQ, type Hint } from './bqengine';
+  bqLava, bqSlimes, bqAir, underWater, AIR_MAX, houseLeft, bqNew, bqTutorial, bqAct, bqFall, bqSand, bqTree, bqItems, bqDone, bqHint, bqWayTo, solid, BQ_TXT, type BQ, type Hint } from './bqengine';
 export { bqNew, bqAct, bqFall, bqDone, BQ_TXT } from './bqengine';
 
 /* ---------- 🎓 Learn to play: 8 steps in the practice world (bqTutorial) ---------- */
@@ -173,7 +173,7 @@ const GUIDE: [string, string, string, string][] = [
   ['🟨 🌳', 'Watch out', 'Sand falls! Cut a tree trunk and the tree falls apart (Timber!). ✨ Gold = +30, 🍎 = +1 block.', '砂はおちる！木のみきをほると木がくずれる。✨金は+30、🍎はブロック+1。'],
   ['🏠', 'House goal', 'Put a block on every dotted spot. Bottom row first, then up. Don’t walk into your house (that digs it): climb over it.', '点線の所に全部ブロックをおこう。下から上へ。家に向かってあるくとこわれるので、上をこえよう。'],
   ['🌙 🟢', 'Night', 'Slimes hop around. Walk into a slime to bonk it (+20). If a slime bumps you, it takes 2 blocks.', 'スライムがはねるよ。向かってあるくとやっつけられる（+20）。ぶつかられるとブロック−2。'],
-  ['💧 🔥', 'Water, lava', 'Water: you sink slowly, ⬆️ swims up. Lava: too hot! Back to the start. Cover lava with 🧱.', '水：ゆっくりしずむ、⬆️ でおよぐ。マグマ：あつい！スタートにもどる。🧱 でふさげるよ。'],
+  ['💧 🔥', 'Water, lava', 'Water: you sink slowly, ⬆️ swims up. You can walk on the bottom, but watch your 🫧 air (about 7 s): no air = back to the start. Better: 🧱 build a bridge over it! Lava: too hot! Back to the start. Cover lava with 🧱.', '水：ゆっくりしずむ、⬆️ でおよぐ。そこをあるけるけど 🫧 いきは7びょうくらい。なくなるとスタートにもどる。🧱 ではしを作ろう！マグマ：あつい！スタートにもどる。🧱 でふさげるよ。'],
 ];
 
 export function BlockQuest({ hooks }: { hooks: Hooks }) {
@@ -229,6 +229,11 @@ export function BlockQuest({ hooks }: { hooks: Hooks }) {
           g.fallAt = now; bqFall(s); bqSand(s);
           if (bqLava(s)) { sfx.bad(); setMsg('🔥 Too hot! Back to the start (−2 blocks).'); g.queue = []; }
           for (const it of bqItems(s)) { s.inv = Math.min(99, s.inv + 1); g.score += 20; sfx.coin(); setMsg('🍎 Apple! +1 block, +20'); }
+        }
+        if (now - (g.airAt || 0) > 700) { g.airAt = now; // 🫧 air under water
+          const a = bqAir(s);
+          if (a === 'drown') { sfx.bad(); setMsg('😵 Out of air! Back to the start (−2 blocks).'); g.queue = []; }
+          else if (a === 'low') { sfx.tick(); setMsg('🫧 Air is low! ⬆️ Swim up!'); }
         }
         if (s.slimes && s.slimes.length && now - g.slimeAt > 600) {
           g.slimeAt = now; const was = s.inv; const cool = now - g.hurtAt <= 1200;
@@ -297,6 +302,8 @@ export function BlockQuest({ hooks }: { hooks: Hooks }) {
       if (s.night) { const hx = (s.x + .5) * t, hy = (s.y + .5) * t; const dk = x.createRadialGradient(hx, hy, t * 1.6, hx, hy, t * 6.5); dk.addColorStop(0, 'rgba(6,10,36,0)'); dk.addColorStop(1, 'rgba(6,10,36,.62)'); x.fillStyle = dk; x.fillRect(0, 0, cw, ch);
         if (s.slimes) s.slimes.forEach(m => { x.fillStyle = 'rgba(74,222,128,.9)'; x.fillRect(m.x * t + t * .28, m.y * t + t * .5, t * .14, t * .14); x.fillRect(m.x * t + t * .58, m.y * t + t * .5, t * .14, t * .14); }); } // glowing eyes in the dark
       drawHero(x, (s.x + .5) * t, (s.y + .5) * t, t, s.face, now, now < s.superTil, now - g.walkAt < 200);
+      if (underWater(s)) { x.strokeStyle = 'rgba(255,255,255,.9)'; x.lineWidth = Math.max(1.5, t / 18); // 🫧 bubbles rising from the hero
+        for (let i = 0; i < 3; i++) { const k = ((now / 900) + i / 3) % 1; x.beginPath(); x.arc((s.x + .5 + s.face * .25 + Math.sin(k * 6 + i) * .08) * t, (s.y + .1 - k * .9) * t, t * (.06 + .03 * i), 0, 7); x.stroke(); } }
       // 💡 the yellow arrow shows where to go / what to use
       const ph2 = PH.current; const hon = ph2 === 'tut' || (ph2 === 'play' && HR.current);
       if (hon && !document.querySelector('.fz-block .fz-gate')) { const h = ph2 === 'tut' ? (TUT[g.step] ? TUT[g.step].hint(s) : null) : bqHint(s); if (h && h.at) drawArrow(x, h.at[0], h.at[1], t, now); }
@@ -319,7 +326,7 @@ export function BlockQuest({ hooks }: { hooks: Hooks }) {
   return (
     <div className="fz-game fz-block">
       <style>{CSS}</style>
-      <div className="fz-hud">{!tut && <span>⏱️ {clock(g.left)}</span>}{s.night && !tut && <span title="Night">🌙</span>}<span>🎯 {goal}</span><span>🎒 {s.inv}</span>{!tut && <span>🏁 {g.done}</span>}{!tut && <span>⭐ {g.score}</span>}{sup && <span>⛏️✨</span>}
+      <div className="fz-hud">{!tut && <span>⏱️ {clock(g.left)}</span>}{s.night && !tut && <span title="Night">🌙</span>}<span>🎯 {goal}</span><span>🎒 {s.inv}</span>{!tut && <span>🏁 {g.done}</span>}{!tut && <span>⭐ {g.score}</span>}{sup && <span>⛏️✨</span>}{underWater(s) && <span className="bq-air" title="Air" aria-label={'Air ' + (s.air ?? AIR_MAX)}>{'🫧'.repeat(Math.max(0, Math.ceil((s.air ?? AIR_MAX) / 2)))}</span>}
         {(phase === 'play' || tut) && <span className="bq-chips">{!tut && <button className="u-btn bq-chip" aria-pressed={hintsOn || demo} disabled={demo} onClick={toggleHints} title={demo ? 'Hints are always on in the demo' : 'Show what to press'}>💡 {hintsOn || demo ? 'Hints on' : 'Hints off'}</button>}
           <button className="u-btn bq-chip" onClick={nextSong} aria-label="Music">{song === 'off' ? '🔇 Music off' : SONGS[song].label}</button></span>}</div>
       {hint && hint.en ? <p className={'bq-hint' + (tut ? ' tut' : '')} aria-live="polite"><b>{tut ? '🎓' : '💡'}</b> {hint.en} <span lang="ja">{hint.ja}</span></p>
