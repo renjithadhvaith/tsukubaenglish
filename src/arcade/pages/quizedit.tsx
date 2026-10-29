@@ -8,10 +8,12 @@ import { builtinQuiz, allEsQuiz, quizKey } from '../data/esQuiz';
 import { levelHints } from '../lib/level';
 import { normQ, lastAdded, customVersion as rowsVersion, refreshCustom, customRows, addCustom, updateCustom, deleteCustom, checkQ, onCustomChange, lastStatus, saveToGitHub, ghState, onGh, isPreviewSite } from '../lib/quizbank';
 import { TEACHER_QUIZ } from '../data/teacherQuiz';
+import { pickPic, emojiForWord, searchEmoji } from '../data/wordEmoji';
 
 const GR = [['g3', 'Grade 3'], ['g4', 'Grade 4'], ['g5', 'Grade 5'], ['g6', 'Grade 6'], ['g7', '中1'], ['g8', '中2'], ['g9', '中3']];
 type Draft = { q: string; ja: string; a: string; w1: string; w2: string; w3: string; pic: string };
 const EMPTY: Draft = { q: '', ja: '', a: '', w1: '', w2: '', w3: '', pic: '' };
+/* picAuto: true when the current pic was filled by pickPic (so we can refresh it when the answer changes) */
 
 /** one pasted line → question. Tab-separated (from a spreadsheet) or the | ; format. */
 function parseLine(raw: string) {
@@ -111,13 +113,26 @@ function aiPrompt(gLabel: string, book: string, es: boolean, unit: any, n: numbe
 
 export function QuizEditor() {
   const [g, setG] = useState('g5'); const [u, setU] = useState(''); const [tab, setTab] = useState<'one' | 'many' | 'see' | 'count'>('one');
-  const [d, setD] = useState<Draft>(EMPTY); const [editId, setEditId] = useState<string | null>(null);
+  const [d, setD] = useState<Draft>(EMPTY);
+  const [picOpen, setPicOpen] = useState(false);
+  const [picAuto, setPicAuto] = useState(false);
+  const [picQ, setPicQ] = useState(''); const [editId, setEditId] = useState<string | null>(null);
   const [paste, setPaste] = useState(''); const [msg, setMsg] = useState(''); const [busy, setBusy] = useState(false);
   const [aiN, setAiN] = useState(20);
   const [find, setFind] = useState(''); const [, bump] = useState(0); const [st, setSt] = useState(lastStatus());
   useEffect(() => { const off = onCustomChange(() => bump(n => n + 1)); refreshCustom(true).then(setSt); return off; }, []);
   const units = (DATA.find(x => x.id === g)?.units || []) as any[];
   useEffect(() => { setU(''); }, [g]);
+  /* auto picture: fill empty pic (or refresh if still auto) from answer then question words */
+  useEffect(() => {
+    if (editId) return; // editing an existing question: do not overwrite their pic
+    const a = d.a.trim(), q = d.q.trim();
+    if (!a && !q) return;
+    if (d.pic && !picAuto) return; // teacher chose a picture
+    const e = pickPic(a, q);
+    if (e !== d.pic) { setD(prev => ({ ...prev, pic: e })); setPicAuto(!!e); }
+  }, [d.a, d.q]); // eslint-disable-line react-hooks/exhaustive-deps
+
   const unitName = (id: string) => { if (!id) return 'Whole grade'; const x = units.find(y => y.id === id); return x ? (typeof x.n === 'number' ? 'Unit ' + x.n + ': ' : '') + x.title : id; };
 
   const gLabel = GR.find(x => x[0] === g)?.[1] || g; const G = DATA.find(x => x.id === g);
@@ -139,7 +154,7 @@ export function QuizEditor() {
   const good = pasted.filter(p => !p.err.length);
 
   const say = (m: string | null, ok: string) => { setMsg(m === 'MISSING' ? '⚠️ The database step is not done yet (see the box above), so nothing was saved.' : m ? '⚠️ ' + m : ok); };
-  const row = (p: { q: string; ja?: string; a: string; x: string[]; pic?: string }) => ({ kind: 'q', grade: g, unit: u, question: p.q.trim(), ja: (p.ja || '').trim(), answer: p.a.trim(), wrong: p.x.map(s => s.trim()).filter(Boolean).slice(0, 3), pic: (p.pic || '').trim() });
+  const row = (p: { q: string; ja?: string; a: string; x: string[]; pic?: string }) => ({ kind: 'q', grade: g, unit: u, question: p.q.trim(), ja: (p.ja || '').trim(), answer: p.a.trim(), wrong: p.x.map(s => s.trim()).filter(Boolean).slice(0, 3), pic: ((p.pic || '').trim() || pickPic(p.a, p.q)) });
 
   const saveOne = async () => {
     if (draftErr.length || busy) return; setBusy(true);
@@ -204,7 +219,26 @@ export function QuizEditor() {
             <label>❌ Wrong 2 <input value={d.w2} onChange={set('w2')} placeholder="pencil" maxLength={120} /></label>
             <label>❌ Wrong 3 <input value={d.w3} onChange={set('w3')} placeholder="cup" maxLength={120} /></label>
           </div>
-          <label className="qe-pic">Picture (optional, one emoji) <input value={d.pic} onChange={set('pic')} placeholder="☔" maxLength={32} /></label>
+          <div className="qe-picbox">
+            <div className="qe-picrow">
+              <span className="qe-piclabel">Picture {d.pic ? <span className="qe-pice">{d.pic}</span> : <span className="u-small">(none yet)</span>}</span>
+              <button type="button" className="u-btn" onClick={() => { setPicOpen(o => !o); setPicQ(''); }}>{picOpen ? '✕ Close' : '🖼️ Change picture'}</button>
+              {d.pic && <button type="button" className="u-btn" onClick={() => { setD({ ...d, pic: '' }); setPicAuto(false); }}>Clear</button>}
+            </div>
+            {picOpen && (
+              <div className="qe-picker" role="dialog" aria-label="Choose a picture">
+                <input className="qe-psearch" value={picQ} onChange={e => setPicQ(e.target.value)} placeholder="Search (apple, rain, happy…)" autoFocus />
+                <div className="qe-pgrid">
+                  {(() => { const q = picQ.trim(); const w = q ? emojiForWord(q) : null; const l = searchEmoji(q); return (w && !l.includes(w) ? [w, ...l] : l).slice(0, 120); })().map(e => (
+                    <button key={e} type="button" className={'qe-pbtn' + (d.pic === e ? ' on' : '')} onClick={() => { setD({ ...d, pic: e }); setPicAuto(false); setPicOpen(false); }}>{e}</button>
+                  ))}
+                </div>
+                <p className="u-small">Or type any emoji in the box below.</p>
+                <input value={d.pic} onChange={e => { setD({ ...d, pic: e.target.value }); setPicAuto(false); }} placeholder="☔ or any emoji" maxLength={32} />
+              </div>
+            )}
+            {!picOpen && !d.pic && (d.a || d.q) && <p className="u-small">Auto-picks from the answer word when it knows one (umbrella → ☂️). Abstract words stay empty.</p>}
+          </div>
           <p className="u-small">🎯 Keep it simple or medium: short sentences and words from this grade’s units (the app shows 💡 when a word may be new for the grade). 💡 hints don’t stop saving; you decide.</p>
           <p className="u-small">💡 Only ONE option may be right. Wrong answers must be clearly wrong (not “also OK”). The picture must not show the answer, unless the question is “What is this?”.</p>
           {(d.q || d.a) && (
@@ -219,7 +253,7 @@ export function QuizEditor() {
           )}
           <div className="u-row left">
             <button className="u-btn u-main" disabled={!!draftErr.length || busy} onClick={saveOne}>{busy ? 'Saving…' : editId ? '💾 Save changes' : '💾 Save question'}</button>
-            {(editId || d.q) && <button className="u-btn" onClick={() => { setD(EMPTY); setEditId(null); setMsg(''); }}>✕ Clear</button>}
+            {(editId || d.q) && <button className="u-btn" onClick={() => { setD(EMPTY); setEditId(null); setPicAuto(false); setPicOpen(false); setMsg(''); }}>✕ Clear</button>}
           </div>
         </div>
       )}
@@ -318,6 +352,16 @@ const CSS = `
 .qe .qe-ok input{ border-color:#2E9E5B; } .qe .qe-pic input{ max-width:9rem; }
 .qe .qe-tabs{ margin:.7rem 0 .3rem; gap:.4rem; } .qe .qe-tabs .u-btn{ color:var(--u-ink); }
 .qe .qe-preview{ border:3px dashed var(--u-line); border-radius:14px; padding:.6rem .8rem; margin:.6rem 0; text-align:center; }
+
+.qe .qe-picbox{ margin:.45rem 0; }
+.qe .qe-picrow{ display:flex; flex-wrap:wrap; align-items:center; gap:.4rem; }
+.qe .qe-piclabel{ font-weight:800; color:var(--u-ink); }
+.qe .qe-pice{ font-size:1.8rem; margin-left:.3rem; }
+.qe .qe-picker{ border:3px solid var(--u-line); border-radius:14px; padding:.6rem; margin-top:.4rem; background:var(--u-card); }
+.qe .qe-psearch{ width:100%; box-sizing:border-box; margin-bottom:.4rem; padding:.45rem .6rem; border:3px solid var(--u-line); border-radius:10px; font:inherit; }
+.qe .qe-pgrid{ display:grid; grid-template-columns:repeat(auto-fill, minmax(2.4rem, 1fr)); gap:.25rem; max-height:11rem; overflow:auto; }
+.qe .qe-pbtn{ font-size:1.5rem; padding:.2rem; border:2px solid transparent; border-radius:8px; background:transparent; cursor:pointer; line-height:1.2; }
+.qe .qe-pbtn:hover, .qe .qe-pbtn.on{ border-color:var(--u-line); background:var(--u-soft); }
 .qe .qe-ppic{ font-size:2.2rem; } .qe .qe-pq{ font-family:var(--u-display); font-size:1.3rem; margin:.2rem 0; }
 .qe .qe-popts{ display:flex; flex-wrap:wrap; gap:.4rem; justify-content:center; margin-top:.4rem; }
 .qe .qe-popts span{ border:2px solid var(--u-line); border-radius:10px; padding:.25rem .6rem; font-weight:800; background:var(--u-soft); }
