@@ -11,11 +11,19 @@ function pickVoice() {
 if (typeof window !== 'undefined' && 'speechSynthesis' in window) {
   window.speechSynthesis.onvoiceschanged = pickVoice; pickVoice();
 }
+/** blanks (___) must not be read out as "underscore underscore underscore": they become a short pause (a comma) */
+export function speakable(text: string): string {
+  return String(text == null ? '' : text).replace(/[_＿]+/g, '§')
+    .replace(/\s*§\s*(?=[.?!,;:]|$)/g, '') /* blank before a full stop or at the end: nothing */
+    .replace(/(^|[.?!]\s*)§\s*/g, '$1') /* blank at the start or after a sentence: nothing */
+    .replace(/\s*§\s*/g, ', ') /* blank in the middle: a short pause */
+    .replace(/\s{2,}/g, ' ').trim();
+}
 export function say(text: string, rate = 0.85) {
   if (!enabled || typeof window === 'undefined' || !('speechSynthesis' in window)) return;
   try {
     window.speechSynthesis.cancel();
-    const u = new SpeechSynthesisUtterance(text);
+    const u = new SpeechSynthesisUtterance(speakable(text));
     u.lang = 'en-US'; u.rate = rate; if (voice) u.voice = voice;
     window.speechSynthesis.speak(u);
   } catch { /* ignore */ }
