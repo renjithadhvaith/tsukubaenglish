@@ -6,7 +6,7 @@ import { DATA } from '../lib/core';
 import { FoldH2 } from '../lib/fold';
 import { builtinQuiz, allEsQuiz, quizKey } from '../data/esQuiz';
 import { levelHints } from '../lib/level';
-import { normQ, lastAdded, customVersion as rowsVersion, refreshCustom, customRows, addCustom, updateCustom, deleteCustom, checkQ, onCustomChange, lastStatus, saveToGitHub, ghState, onGh, isPreviewSite } from '../lib/quizbank';
+import { normQ, lastAdded, customVersion as rowsVersion, refreshCustom, customRows, addCustom, updateCustom, setPics, lastPicSkipped, deleteCustom, checkQ, onCustomChange, lastStatus, saveToGitHub, ghState, onGh, isPreviewSite } from '../lib/quizbank';
 import { TEACHER_QUIZ } from '../data/teacherQuiz';
 import { pickPic, emojiForWord, searchEmoji } from '../data/wordEmoji';
 
@@ -185,6 +185,15 @@ export function QuizEditor() {
   const unhide = async (x: any) => { const k = quizKey(x); const ids = hides.filter(r => quizKey({ g: r.grade, u: r.unit, q: r.question, pic: r.pic || undefined }) === k).map(r => r.id); setBusy(true); const r = await deleteCustom(ids); setBusy(false); say(r, '👁️ It is back in the games.'); };
   const del = async (id: string) => { if (!confirm('Delete this question?')) return; setBusy(true); const r = await deleteCustom([id]); setBusy(false); say(r, '🗑️ Deleted.'); };
   const edit = (r: any) => { setPicOff(false); setPicAuto(false); setEditId(r.id); setG(r.grade); setTimeout(() => setU(r.unit || ''), 0); setD({ q: r.question, ja: r.ja || '', a: r.answer, w1: r.wrong[0] || '', w2: r.wrong[1] || '', w3: r.wrong[2] || '', pic: r.pic || '' }); setTab('one'); setTimeout(() => setMsg('✏️ Editing. Change it and press Save.'), 0); };
+  /* 🖼️ saved questions of this grade that have no picture, and the picture the answer word would give */
+  const noPic = rows.filter(r => r.kind === 'q' && r.grade === g && !(r.pic || '').trim()).map(r => ({ id: r.id, pic: pickPic(r.answer, r.question) })).filter(x => x.pic);
+  const fillPics = async () => {
+    if (!noPic.length || busy) return;
+    if (!confirm('Add a picture to ' + noPic.length + ' questions in ' + (GR.find(x => x[0] === g)?.[1] || g) + '?\n\nThe picture comes from the right answer word (He / She / We stay empty). You can change or clear any picture afterwards.')) return;
+    setBusy(true); const r = await setPics(noPic); setBusy(false);
+    const sk = lastPicSkipped();
+    say(r, '✅ Added pictures to ' + (noPic.length - sk) + ' questions.' + (sk ? ' ' + sk + ' skipped (the same question with that picture already exists).' : ''));
+  };
   const copyMine = async () => { const t = rows.filter(r => r.kind === 'q' && r.grade === g).map(r => [r.unit, r.question, r.ja, r.answer, r.wrong.join(';'), r.pic].join('|')).join('\n'); try { await navigator.clipboard.writeText(t); setMsg('📋 Copied ' + t.split('\n').filter(Boolean).length + ' questions (backup text).'); } catch { setMsg('Could not copy on this device.'); } };
 
   const set = (k: keyof Draft) => (e: any) => setD({ ...d, [k]: e.target.value });
@@ -298,7 +307,7 @@ export function QuizEditor() {
       {tab === 'count' && <CountTable rows={rows} onPick={(gg, uu) => { setG(gg); setTimeout(() => setU(uu), 0); setTab('many'); setMsg('➕ Adding to ' + (GR.find(x => x[0] === gg)?.[1] || gg) + ' · ' + (uu ? 'this unit' : 'whole grade') + '.'); }} />}
       {tab === 'see' && (
         <div className="qe-see">
-          <div className="u-row left"><label className="qe-find">🔎 <input value={find} onChange={e => setFind(e.target.value)} placeholder="Search" /></label><button className="u-btn" onClick={copyMine}>📋 Copy my questions</button></div>
+          <div className="u-row left"><label className="qe-find">🔎 <input value={find} onChange={e => setFind(e.target.value)} placeholder="Search" /></label><button className="u-btn" onClick={copyMine}>📋 Copy my questions</button>{noPic.length > 0 && <button className="u-btn u-main" disabled={busy} onClick={fillPics}>{busy ? 'Saving…' : '🖼️ Fill missing pictures (' + noPic.length + ')'}</button>}</div>
           <h3>✍️ Added by you ({mine.length})</h3>
           {!mine.length && <p className="u-small">None yet for {unitName(u)}.</p>}
           <ul className="qe-list">{mine.filter(r => fit(r.question + ' ' + r.answer)).map(r => (
