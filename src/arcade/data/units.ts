@@ -15,18 +15,18 @@ export const DATA: Grade[] = [
 {id:"g3",grade:3,book:"Let’s Try 1",units:[
 {id:"u1",n:1,title:"Hello!",emoji:"👋",goal:"Say hello and introduce your name and country.",
 text:`# Countries
-Japan|🗻|日本
-America|🗽|アメリカ
-Canada|🍁|カナダ
-Australia|🦘|オーストラリア
-China|🐼|中国
-India|🐘|インド
-Brazil|⚽|ブラジル
-France|🥐|フランス
-Italy|🍕|イタリア
-Egypt|🐪|エジプト
-Kenya|🦁|ケニア
-Korea|🥢|韓国
+Japan|🇯🇵🗻|日本
+America|🇺🇸🗽|アメリカ
+Canada|🇨🇦🍁|カナダ
+Australia|🇦🇺🦘|オーストラリア
+China|🇨🇳🐼|中国
+India|🇮🇳🐘|インド
+Brazil|🇧🇷⚽|ブラジル
+France|🇫🇷🥐|フランス
+Italy|🇮🇹🍕|イタリア
+Egypt|🇪🇬🐪|エジプト
+Kenya|🇰🇪🦁|ケニア
+Korea|🇰🇷🥢|韓国
 # Greetings
 Hello|👋|こんにちは
 Hi|🙋|やあ
@@ -45,7 +45,7 @@ thirsty|🥤|のどがかわいた
 tired|😩|つかれた
 sick|🤒|びょうき
 fine|👍|元気
-great|🌟|さいこう
+great|😁|さいこう
 hot|🥵|あつい
 cold|🥶|さむい
 scared|😱|こわい
@@ -213,18 +213,18 @@ sents:["Who are you?", "I’m a lion.", "I’m a panda.", "I’m a monkey.", "Ar
 {id:"g4",grade:4,book:"Let’s Try 2",units:[
 {id:"u1",n:1,title:"Hello, world!",emoji:"🌍",goal:"Greet people and say where you are from.",
 text:`# Countries
-Japan|🗻|日本
-America|🗽|アメリカ
-Canada|🍁|カナダ
-Australia|🦘|オーストラリア
-China|🐼|中国
-India|🐘|インド
-Brazil|⚽|ブラジル
-France|🥐|フランス
-Italy|🍕|イタリア
-Egypt|🐪|エジプト
-Germany|🍺|ドイツ
-Spain|💃|スペイン
+Japan|🇯🇵🗻|日本
+America|🇺🇸🗽|アメリカ
+Canada|🇨🇦🍁|カナダ
+Australia|🇦🇺🦘|オーストラリア
+China|🇨🇳🐼|中国
+India|🇮🇳🐘|インド
+Brazil|🇧🇷⚽|ブラジル
+France|🇫🇷🥐|フランス
+Italy|🇮🇹🍕|イタリア
+Egypt|🇪🇬🐪|エジプト
+Germany|🇩🇪🥨|ドイツ
+Spain|🇪🇸💃|スペイン
 # Greetings
 Hello|👋|こんにちは
 Hi|🙋|やあ
@@ -456,7 +456,7 @@ How about you?|👉|あなたはどうですか。
 Sorry? / Pardon?|👂|もう一度言ってください。
 Cool.|😎|いいね。
 Good job.|👏|よくできたね。
-Great.|🌟|すごいね。
+Great.|😁|すごいね。
 That’s nice.|😊|それはいいね。
 Oh, I see.|💡|なるほど。
 That’s right.|✅|そのとおりです。
@@ -685,14 +685,14 @@ fly|🕊️|飛ぶ
 sing|🎤|歌う
 cook|🍳|料理をする
 # Instruments
-recorder|🎶|リコーダー
+recorder|🪈|リコーダー
 harmonica|🎼|ハーモニカ
 triangle|🔺|トライアングル
 piano|🎹|ピアノ
 guitar|🎸|ギター
 violin|🎻|バイオリン
 drum|🥁|太鼓
-xylophone|🌈|木琴
+xylophone|🎵🌈|木琴
 keyboard harmonica|🎹🎵|鍵盤ハーモニカ
 # Sea animals
 whale|🐳|クジラ
@@ -702,11 +702,11 @@ sea turtle|🐢|ウミガメ
 fish|🐟|魚
 shark|🦈|サメ
 crab|🦀|カニ
-jellyfish|🎐|クラゲ
+jellyfish|🪼|クラゲ
 # Feelings
 fine|🙂|元気な
 good|👍|良い
-great|🌟|すばらしい
+great|😁|すばらしい
 happy|😊|楽しい、幸せな
 sad|😢|悲しい
 nervous|😰|緊張して
@@ -789,14 +789,14 @@ flight attendant|🛫|客室乗務員
 baseball player|⚾|野球選手
 mountaineer|🧗|登山家
 # Instruments
-recorder|🎶|リコーダー
+recorder|🪈|リコーダー
 harmonica|🎼|ハーモニカ
 triangle|🔺|トライアングル
 piano|🎹|ピアノ
 guitar|🎸|ギター
 violin|🎻|バイオリン
 drum|🥁|太鼓
-xylophone|🌈|木琴
+xylophone|🎵🌈|木琴
 keyboard harmonica|🎹🎵|鍵盤ハーモニカ`,
 sents:["Who is this?", "This is my friend, Jessica.", "She can play tennis very well.", "She is a good tennis player.", "Who is Carlos?", "He is my father.", "He is a soccer player.", "He is strong.", "He can kick well."]},
 {id:"u5",n:5,title:"Let’s go to the zoo.",emoji:"🗺️",goal:"Ask where places are and give directions.",
@@ -848,7 +848,7 @@ on|🔝|上に
 under|⤵️|下に
 # How was it?
 good|👍|良い
-great|🌟|すばらしい、すごい
+great|😁|すばらしい、すごい
 bad|👎|悪い
 nice|😊|すてきな、親切な
 amazing|😲|おどろくほどすばらしい
@@ -1046,7 +1046,7 @@ elementary school|🏫|小学校
 junior high school|🏢|中学校
 # How was it?
 good|👍|良い
-great|🌟|すばらしい、すごい
+great|😁|すばらしい、すごい
 bad|👎|悪い
 nice|😊|すてきな、親切な
 amazing|😲|おどろくほどすばらしい
@@ -1202,7 +1202,7 @@ How about you?|👉|あなたはどうですか。
 Sorry? / Pardon?|👂|もう一度言ってください。
 Cool.|😎|いいね。
 Good job.|👏|よくできたね。
-Great.|🌟|すごいね。
+Great.|😁|すごいね。
 That’s nice.|😊|それはいいね。
 Oh, I see.|💡|なるほど。
 That’s right.|✅|そのとおりです。
@@ -1482,7 +1482,7 @@ popcorn|🍿|ポップコーン|190
 potato chips|🥔|ポテトチップス|120
 # How was it?
 good|👍|良い
-great|🌟|すばらしい、すごい
+great|😁|すばらしい、すごい
 bad|👎|悪い
 nice|😊|すてきな、親切な
 amazing|😲|おどろくほどすばらしい
@@ -1508,23 +1508,23 @@ Asia|🌏|アジア
 Africa|🌍|アフリカ
 Europe|🏰|ヨーロッパ
 Oceania|🦘|オセアニア
-North America|🗽|北アメリカ
+North America|🇺🇸🗽|北アメリカ
 South America|🦙|南アメリカ
-Japan|🗾|日本
-America|🦅|アメリカ
-China|🐼|中国
-the U.K.|💂|イギリス
-France|🥖|フランス
-Egypt|🐪|エジプト
-Brazil|⚽|ブラジル
-Australia|🐨|オーストラリア
+Japan|🇯🇵🗾|日本
+America|🇺🇸🦅|アメリカ
+China|🇨🇳🐼|中国
+the U.K.|🇬🇧💂|イギリス
+France|🇫🇷🥖|フランス
+Egypt|🇪🇬🐪|エジプト
+Brazil|🇧🇷⚽|ブラジル
+Australia|🇦🇺🐨|オーストラリア
 north|N|北
 south|S|南
 east|E|東
 west|W|西
 # Landmarks (extra)
 Statue of Liberty|🗽|自由の女神
-Eiffel Tower|🗼|エッフェル塔
+Eiffel Tower|🇫🇷🗼|エッフェル塔
 Great Wall|🧱|万里の長城
 Pyramids|🔺|ピラミッド
 Taj Mahal|🕌|タージ・マハル
@@ -1592,7 +1592,7 @@ cold|🧊|冷たい
 hot|🔥|熱い
 # How was it?
 good|👍|良い
-great|🌟|すばらしい、すごい
+great|😁|すばらしい、すごい
 bad|👎|悪い
 nice|😊|すてきな、親切な
 amazing|😲|おどろくほどすばらしい
@@ -1685,16 +1685,16 @@ Asia|🌏|アジア
 Africa|🌍|アフリカ
 Europe|🏰|ヨーロッパ
 Oceania|🦘|オセアニア
-North America|🗽|北アメリカ
+North America|🇺🇸🗽|北アメリカ
 South America|🦙|南アメリカ
-Japan|🗾|日本
-America|🦅|アメリカ
-China|🐼|中国
-the U.K.|💂|イギリス
-France|🥖|フランス
-Egypt|🐪|エジプト
-Brazil|⚽|ブラジル
-Australia|🐨|オーストラリア
+Japan|🇯🇵🗾|日本
+America|🇺🇸🦅|アメリカ
+China|🇨🇳🐼|中国
+the U.K.|🇬🇧💂|イギリス
+France|🇫🇷🥖|フランス
+Egypt|🇪🇬🐪|エジプト
+Brazil|🇧🇷⚽|ブラジル
+Australia|🇦🇺🐨|オーストラリア
 north|N|北
 south|S|南
 east|E|東
@@ -1744,7 +1744,7 @@ sea turtle|🐢|ウミガメ
 fish|🐟|魚
 shark|🦈|サメ
 crab|🦀|カニ
-jellyfish|🎐|クラゲ
+jellyfish|🪼|クラゲ
 # Bugs
 ant|🐜|アリ
 beetle|🪲|カブトムシ
@@ -1796,7 +1796,7 @@ played|play|した、演奏した
 watched|watch|見た
 # How was it?
 good|👍|良い
-great|🌟|すばらしい、すごい
+great|😁|すばらしい、すごい
 bad|👎|悪い
 nice|😊|すてきな、親切な
 amazing|😲|おどろくほどすばらしい
