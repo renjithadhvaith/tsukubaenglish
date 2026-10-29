@@ -702,18 +702,20 @@ export function Auction({ ctx }: { ctx: GameCtx }) {
     const all = completeSentences(ctx).filter(s => s.split(/\s+/).length >= 3);
     return shuffle(all).slice(0, 8).map((s, k) => { const broken = k % 2 === 1 ? breakSentence(s) : null; return { show: broken || s, fix: s, ok: !broken }; }).sort(() => Math.random() - 0.5);
   }, [ctx]);
-  const [lot, setLot] = useState(0); const [money, setMoney] = useState([1000, 1000, 1000, 1000]); const [bids, setBids] = useState([0, 0, 0, 0]); const [reveal, setReveal] = useState<null | { win: number; ok: boolean }>(null);
+  const [lot, setLot] = useState(0); const [money, setMoney] = useState([1000, 1000, 1000, 1000]); const [bids, setBids] = useState([0, 0, 0, 0]); const [reveal, setReveal] = useState<null | { delta: number[]; ok: boolean }>(null); /* delta[t] = points team t won or lost on this sentence */
   if (!teams) return (
-    <div className="u-start"><div className="u-big">🔨</div><p>Each team has 1000 points. Bid on sentences you think are <b>correct</b>. Buy a broken one and you lose your bid!</p>
+    <div className="u-start"><div className="u-big">🔨</div><p>Each team has 1000 points. <b>Every team</b> can bid on every sentence. Bid on sentences you think are <b>correct</b>: a correct one earns your bid, a broken one loses your bid. No bid = no risk!</p>
       <div className="u-row">{[2, 3, 4].map(n => <button key={n} className="u-btn u-main u-big-btn" onClick={() => setTeams(n)}>{n} teams</button>)}</div></div>
   );
   const cur = lots[lot];
   if (!cur) return <p className="u-msg">This unit needs more sentences.</p>;
   const setBid = (t: number, d: number) => setBids(b => b.map((x, k) => (k === t ? Math.max(0, Math.min(money[t], x + d)) : x)));
   const sold = () => {
-    const max = Math.max(...bids.slice(0, teams)); if (max <= 0) { setReveal({ win: -1, ok: cur.ok }); return; }
-    const win = bids.indexOf(max); const m = money.slice(); m[win] += cur.ok ? max : -max; setMoney(m);
-    setReveal({ win, ok: cur.ok }); if (cur.ok) sfx.coin(); else sfx.bad(); say(cur.fix);
+    /* every team that bid plays: a correct sentence pays each bidding team its own bid, a broken one costs each its own bid (no single "winner") */
+    const delta = bids.map((b, t) => (t < teams && b > 0 ? (cur.ok ? b : -b) : 0));
+    if (delta.every(d => d === 0)) { setReveal({ delta, ok: cur.ok }); return; }
+    setMoney(money.map((m, t) => Math.max(0, m + delta[t])));
+    setReveal({ delta, ok: cur.ok }); if (cur.ok) sfx.coin(); else sfx.bad(); say(cur.fix);
   };
   const next = () => {
     if (lot + 1 >= lots.length) { const best = Math.max(...money.slice(0, teams)); const w = TEAM_NM.slice(0, teams).filter((_, k) => money[k] === best); burst(); ctx.finish(1, 1, { title: (w.length > 1 ? 'Tie: ' + w.join(' & ') : w[0] + ' team wins') + ' with ' + best + ' points!' }); return; }
@@ -724,7 +726,7 @@ export function Auction({ ctx }: { ctx: GameCtx }) {
       <p className="u-center u-muted">Sentence {lot + 1} of {lots.length}. Is it correct English?</p>
       <p className={'sg-sentence sg-lot' + (reveal ? (cur.ok ? ' good' : ' bad') : '')}>{cur.show}</p>
       {reveal && <div className="sg-why">{cur.ok ? <p>✅ Correct sentence!</p> : <p>❌ Broken! The right way: <b>{cur.fix}</b></p>}
-        <p>{reveal.win < 0 ? 'Nobody bid.' : TEAM_NM[reveal.win] + ' team ' + (cur.ok ? 'earns' : 'loses') + ' ' + bids[reveal.win] + ' points.'}</p>
+        {reveal.delta.every(d => d === 0) ? <p>Nobody bid.</p> : reveal.delta.map((d, t) => d !== 0 && <p key={t} style={{ color: TEAM_COL[t] }}><b>{TEAM_NM[t]} team {d > 0 ? 'earns' : 'loses'} {Math.abs(d)} points.</b></p>)}
         <button className="u-btn u-main u-big-btn" onClick={next}>Next sentence ➜</button></div>}
       <div className="sg-bids">
         {Array.from({ length: teams }, (_, t) => (
