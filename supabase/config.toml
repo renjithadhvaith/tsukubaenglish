@@ -1,1 +1,4 @@
 project_id = "vxiqfwhquaxddenzpwtt"
+
+[functions.quiz-to-github]
+verify_jwt = false
