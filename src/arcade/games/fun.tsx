@@ -440,9 +440,9 @@ export function Wheel({ ctx }: { ctx: GameCtx }) {
   const colors = ['#FF5C6C', '#3FA7FF', '#36C27A', '#FFC83D', '#A58BFF', '#FF9F43', '#2EC4B6', '#F78FB3'];
   const [teams, setTeams] = useState(2); const [scores, setScores] = useState([0, 0, 0, 0, 0, 0]); const [turn, setTurn] = useState(0);
   const [angle, setAngle] = useState(0); const [spinning, setSpinning] = useState(false); const [res, setRes] = useState<{ s: string; it: Item } | null>(null);
-  const [spins, setSpins] = useState(0);
+  const [spins, setSpins] = useState(0); const [clue, setClue] = useState(false);
   const spin = () => {
-    if (spinning) return; setRes(null); setSpinning(true); sfx.roll(2.2);
+    if (spinning) return; setRes(null); setClue(false); setSpinning(true); sfx.roll(2.2);
     const k = Math.floor(Math.random() * 8); const target = 360 * 5 + (360 - (k * 45 + 22.5));
     const na = angle - (angle % 360) + target; setAngle(na);
     setTimeout(() => { setSpinning(false); const it = rand(ctx.pool); setRes({ s: requiredAt(slices, k), it }); sfx.coin(); say(it.w); setSpins(x => x + 1); }, 3200);
@@ -452,12 +452,14 @@ export function Wheel({ ctx }: { ctx: GameCtx }) {
     const sc = scores.slice();
     if (res?.s === 'Steal 1 point') { let bi = -1, best = 0; sc.slice(0, teams).forEach((v, k) => { if (k !== turn && v > best) { best = v; bi = k; } }); if (bi >= 0) { sc[bi] = (sc[bi] ?? 0) - 1; sc[turn] = (sc[turn] ?? 0) + 1; } }
     else sc[turn] = (sc[turn] ?? 0) + (res?.s === 'Double points' ? pts * 2 : pts);
-    setScores(sc); setRes(null); setTurn((turn + 1) % teams); if (pts) sfx.good();
+    setScores(sc); setRes(null); setClue(false); setTurn((turn + 1) % teams); if (pts) sfx.good();
   };
   const sentenceFor = (it: Item) => {
     const s = ctx.sents.find(x => x.toLowerCase().includes(it.w.toLowerCase()));
     return s ? s.replace(new RegExp(it.w.replace(/[.*+?^${}()|[\]\\]/g, '\\$&'), 'i'), '___') : 'Make your own sentence with “' + it.w + '”.';
   };
+  /* 💡 clue: the English for this turn (the whole model sentence when the slice is "Make a sentence", else the word / phrase) */
+  const englishFor = (it: Item, s: string) => { if (s === 'Make a sentence') { const f = ctx.sents.find(x => x.toLowerCase().includes(it.w.toLowerCase())); if (f) return f; } return it.w; };
   const grad = 'conic-gradient(' + colors.map((c, i) => `${c} ${i * 45}deg ${(i + 1) * 45}deg`).join(',') + ')';
   return (
     <div className="u-wheelgame">
@@ -478,7 +480,10 @@ export function Wheel({ ctx }: { ctx: GameCtx }) {
           {res.s !== 'Teacher’s turn!' && <div className="u-big"><Pic p={res.it.p} /></div>}
           {res.s === 'Make a sentence' && <p className="u-q">{sentenceFor(res.it)}</p>}
           {res.s === 'Teacher’s turn!' && <p className="u-q">The teacher says a word. Everyone answers!</p>}
-          <div className="u-row"><button className="u-btn u-main" onClick={() => award(1)}>Done! +1</button><button className="u-btn" onClick={() => award(0)}>No point</button><button className="u-btn" onClick={() => say(res.it.w)}>🔊</button></div>
+          {res.s !== 'Teacher’s turn!' && (clue
+            ? <p className="u-q">👀 <b>{englishFor(res.it, res.s)}</b></p>
+            : <div className="u-row"><button className="u-btn" onClick={() => setClue(true)}>💡 Clue: show the English</button></div>)}
+          <div className="u-row"><button className="u-btn u-main" onClick={() => award(1)}>Done! +1</button><button className="u-btn" onClick={() => award(0)}>No point</button><button className="u-btn" onClick={() => say(clue ? englishFor(res.it, res.s) : res.it.w)}>🔊</button></div>
         </div>
       )}
     </div>
