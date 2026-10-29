@@ -2,5 +2,6 @@
 - [x] Resolve reported TypeScript errors without weakening compiler settings.
 - [x] Make unavailable-client fallback settle into local lock storage.
 - [x] Run regression tests and verify homepage, navigation, and fallback in Preview.
-- [ ] Wire student accounts: migration, play.tsx tracking, account/stats routes, footer buttons.
-- [ ] Fix strict-type errors in new sentences/tracking/stats files; confirm build passes and unblock publish.
+- [x] Wire student accounts: migration, play.tsx tracking, account/stats routes, footer buttons.
+- [x] Fix strict-type errors in new sentences/tracking/stats files; confirm build passes and unblock publish.
+- [ ] quiz-to-github: code sits at supabase/index.ts, so the deployer can't see it and creating supabase/functions/quiz-to-github/ is blocked here. Needs the file pushed to that path by the user, or the logic rebuilt as a server route. GITHUB_TOKEN is saved.
