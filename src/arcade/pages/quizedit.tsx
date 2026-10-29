@@ -6,7 +6,8 @@ import { DATA } from '../lib/core';
 import { FoldH2 } from '../lib/fold';
 import { builtinQuiz, allEsQuiz, quizKey } from '../data/esQuiz';
 import { levelHints } from '../lib/level';
-import { normQ, lastAdded, customVersion as rowsVersion, refreshCustom, customRows, addCustom, updateCustom, deleteCustom, checkQ, onCustomChange, lastStatus } from '../lib/quizbank';
+import { normQ, lastAdded, customVersion as rowsVersion, refreshCustom, customRows, addCustom, updateCustom, deleteCustom, checkQ, onCustomChange, lastStatus, saveToGitHub, ghState, onGh, isPreviewSite } from '../lib/quizbank';
+import { TEACHER_QUIZ } from '../data/teacherQuiz';
 
 const GR = [['g3', 'Grade 3'], ['g4', 'Grade 4'], ['g5', 'Grade 5'], ['g6', 'Grade 6'], ['g7', '中1'], ['g8', '中2'], ['g9', '中3']];
 type Draft = { q: string; ja: string; a: string; w1: string; w2: string; w3: string; pic: string };
@@ -174,7 +175,8 @@ export function QuizEditor() {
     <section className="st-card qe">
       <style>{CSS}</style>
       <FoldH2 id="quiz">🧠 Quiz questions (Fun Zone)</FoldH2>
-      <p className="u-small">Questions for the Fun Zone games, ES and JHS. Add your own here: they are saved in Lovable Cloud, so <b>every tablet gets them</b>. Built-in questions can be hidden.</p>
+      <p className="u-small">Questions for the Fun Zone games, ES and JHS. Add your own here: they are saved in Lovable Cloud, so <b>every tablet gets them</b>, and copied into GitHub (📦 below). Built-in questions can be hidden.</p>
+      <GhBox />
       {st === 'missing' && <div className="u-banner qe-warn"><b>⚠️ One database step is needed first.</b> In Lovable, send this one prompt (database only): <i>“Run the SQL in drizzle/migrations/0005_quiz_questions.sql and then drizzle/migrations/0006_quiz_no_repeats.sql on the database. Do not change any code.”</i> Then reload this page.</div>}
       {(st === 'offline' || st === 'nocloud') && <p className="u-msg">Offline or not connected: questions cannot be saved right now.</p>}
 
@@ -322,6 +324,7 @@ const CSS = `
 .qe .qe-popts span.ok{ border-color:#2E9E5B; }
 .qe .qe-errs{ text-align:left; color:#B3261E; font-weight:800; margin:.4rem 0 0; }
 .qe .qe-tips{ text-align:left; color:#8A5A00; font-weight:800; margin:.3rem 0 0; } .qe .qe-tip{ display:block; color:#8A5A00; }
+.qe .qe-gh{ display:flex; flex-direction:column; gap:.35rem; margin:.4rem 0 .6rem; font-size:.92rem; } .qe .qe-gh .u-btn{ font-size:.9rem; padding:.3rem .8rem; }
 .qe .qe-table{ overflow-x:auto; margin:.5rem 0; } .qe table{ border-collapse:collapse; width:100%; font-size:.92rem; }
 .qe th, .qe td{ border-bottom:2px solid var(--u-soft); padding:.3rem .4rem; text-align:left; vertical-align:top; }
 .qe tr.bad td{ background:rgba(255,80,80,.10); }
@@ -340,3 +343,25 @@ const CSS = `
 .qe .qe-n{ margin:0; } .qe .qe-n select{ width:auto; }
 .qe .qe-prompt{ font-size:.8rem; margin-top:.5rem; }
 `;
+
+/* 📦 GitHub copy of the teacher questions (lib/quizbank.ts → Lovable Cloud function quiz-to-github → data/teacherQuiz.ts) */
+function GhBox() {
+  const [, force] = useState(0); useEffect(() => onGh(() => force(n => n + 1)), []);
+  const g = ghState(); const pv = isPreviewSite(); const inFile = Array.isArray(TEACHER_QUIZ) ? TEACHER_QUIZ.length : 0;
+  const when = g.at ? new Date(g.at).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }) : '';
+  const txt = g.s === 'saving' ? '⏳ Copying to GitHub…'
+    : g.s === 'ok' ? `✅ Copied to GitHub at ${when} (${g.count} rows).` : g.s === 'unchanged' ? `✅ GitHub copy is up to date (${g.count} rows).`
+    : g.s === 'no-token' ? '⚠️ One setup step is missing: the secret GITHUB_TOKEN (see the steps from Claude).'
+    : g.s === 'guard' ? `🛟 Not copied: ${g.msg} Press “Save anyway” only if you really deleted that many.`
+    : g.s === 'error' ? '⚠️ ' + (g.msg || 'Could not copy.')
+    : pv ? `🧪 Preview: this uses Lovable’s empty test database, so it shows the ${inFile} questions from the GitHub file and does not copy anything.`
+    : `New and changed questions are copied to GitHub automatically, 4 seconds after you save. The code now has ${inFile}.`;
+  return (
+    <div className="u-banner qe-gh"><span>📦 <b>GitHub copy</b>: {txt} {g.link ? <a href={g.link} target="_blank" rel="noreferrer">See the change</a> : null}</span>
+      <span className="u-row left">
+        {!pv && <button className="u-btn" disabled={g.s === 'saving'} onClick={() => saveToGitHub()}>📦 Save to GitHub now</button>}
+        {g.s === 'guard' && <button className="u-btn" onClick={() => saveToGitHub(true)}>Save anyway</button>}
+      </span>
+    </div>
+  );
+}

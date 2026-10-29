@@ -1,5 +1,5 @@
 import React, { useEffect, useMemo, useState } from 'react';
-import { Item, gradeOf, lockIdFor, poolFrom, resolveUnit, saveStars, starsFor, store, unitsOf, unitContent, pickDistinct, shuffle } from '../lib/core';
+import { Item, gradeOf, lockIdFor, poolFrom, resolveUnit, saveStars, starsFor, store, unitsOf, unitContent, pickDistinct, shuffle, picWord, whatQ } from '../lib/core';
 import { useSettings } from '../lib/settings';
 import { useLocks } from '../lib/locks';
 import { go } from '../lib/router';
@@ -112,7 +112,7 @@ export function Daily({ gid }: { gid: string }) {
   const items = useMemo<Item[]>(() => {
     if (!G) return [];
     const out: Item[] = [];
-    unitsOf(gid).forEach(u => { if (u.review || u.id === 'mix') return; if (!L.isOpen(lockIdFor(gid, u.id))) return; unitContent(gid, u).sets.forEach(x => out.push(...x.items)); });
+    unitsOf(gid).forEach(u => { if (u.review || u.id === 'mix') return; if (!L.isOpen(lockIdFor(gid, u.id))) return; unitContent(gid, u).sets.forEach(x => out.push(...x.items.map(picWord))); }); // 🔤 S ☀️ → "sun"
     return out;
   }, [gid, L.rows]); // eslint-disable-line react-hooks/exhaustive-deps
   const qs = useMemo(() => srsPick(gid, items, 8), [items, gid]);
@@ -136,7 +136,7 @@ export function Daily({ gid }: { gid: string }) {
             <Progress v={i / qs.length} />
             <div className="u-qbox">
               {listen ? <button className="u-sayb" onClick={() => say(cur.w)} aria-label="Hear it again">🔊</button> : <div className="u-big"><Pic p={cur.p} /></div>}
-              <p className="u-q">{listen ? 'Listen and choose.' : 'What is it?'}</p>
+              <p className="u-q">{listen ? 'Listen and choose.' : whatQ(cur)}</p>
             </div>
             <Options items={choices} mode={listen ? 'pic' : 'word'} onPick={(c, k) => {
               if (lock) return;
