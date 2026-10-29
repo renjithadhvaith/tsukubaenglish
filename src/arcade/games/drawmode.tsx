@@ -6,7 +6,7 @@ import { useState } from 'react';
 import { store } from '../lib/core';
 import { DRAWINGS, drawingFor, DRAWING_COUNT } from '../data/drawings';
 import { jhsDrawing, JHS_NEW_COUNT } from '../data/drawings-jhs';
-import { f3dFor, F3D_COUNT, f3dAnim, F3D_ANIM_COUNT, f3dMotion } from '../data/fluent3d';
+import { f3dFor, F3D_COUNT, f3dAnim, F3D_ANIM_COUNT, f3dMotion, hasFlag, DRAW_FIRST } from '../data/fluent3d';
 import { getLook, setLook, type Look } from '../lib/look';
 import { DATA, unitContent } from '../lib/core';
 
@@ -42,7 +42,8 @@ function apply(el: HTMLElement) {
     return;
   }
   const icon = el.classList.contains('u-ge') || el.classList.contains('u-t-emoji');
-  const f3 = mode === '3d' ? f3dFor(t) : null;
+  // 3D mode: 3D picture (flags too); drawings mode: flags as flags (they have no drawings); stand-ins keep their hand drawing
+  const f3 = DRAW_FIRST.has(t.replace(/\uFE0F/g, '')) ? null : (mode === '3d' || (mode === 'draw' && hasFlag(t))) ? f3dFor(t) : null;
   if (icon && !f3) { if (el.classList.contains('ua-drawn')) { el.classList.remove('ua-drawn', 'ua-3d', 'ua-3d2'); el.style.backgroundImage = ''; el.removeAttribute('data-ua-pic'); } return; }
   if (f3) {
     const bg = f3.map(u => 'url("' + u + '")').join(',');

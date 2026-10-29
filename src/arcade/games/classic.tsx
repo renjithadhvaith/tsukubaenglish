@@ -1,7 +1,7 @@
 import { requiredAt } from '../lib/arrays';
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { GameCtx } from './types';
-import { Item, pickDistinct, shuffle, rand } from '../lib/core';
+import { Item, pickDistinct, shuffle, rand, whatQ } from '../lib/core';
 import { Options, Pic, Progress, Scoreboard, TEAM_NAMES, confetti, useAdaptive, useKey } from '../components/ui';
 import { say, recognize } from '../lib/speech';
 import { sfx } from '../lib/sfx';
@@ -302,7 +302,7 @@ function QuizPlay({ ctx, teams, rounds }: { ctx: GameCtx; teams: number; rounds:
           <div className="u-qbox">
             {golden && <p className="u-gold">⭐ Golden question: 3 points! ⭐</p>}
             {listen ? <><button className="u-sayb" onClick={() => say(it.w)} aria-label="Hear it again">🔊</button><div className="u-q">{TEAM_NAMES[turn]} team, listen!</div></>
-              : <><div className="u-big"><Pic p={it.p} /></div><div className="u-q">{TEAM_NAMES[turn]} team, what is it?</div></>}
+              : <><div className="u-big"><Pic p={it.p} /></div><div className="u-q">{TEAM_NAMES[turn]} team, {whatQ(it).replace('What', 'what')}</div></>}
             <p className="u-cnt">Question {q + 1} of {rounds}</p>
           </div>
           <Options items={choices} mode={wordChoices ? 'word' : 'pic'} onPick={pick} marks={marks} />
