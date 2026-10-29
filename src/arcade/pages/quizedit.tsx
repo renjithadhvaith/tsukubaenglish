@@ -116,6 +116,7 @@ export function QuizEditor() {
   const [d, setD] = useState<Draft>(EMPTY);
   const [picOpen, setPicOpen] = useState(false);
   const [picAuto, setPicAuto] = useState(false);
+  const [picOff, setPicOff] = useState(false); // teacher pressed Clear on the picture: keep it empty (no auto-pick, also when saving)
   const [picQ, setPicQ] = useState(''); const [editId, setEditId] = useState<string | null>(null);
   const [paste, setPaste] = useState(''); const [msg, setMsg] = useState(''); const [busy, setBusy] = useState(false);
   const [aiN, setAiN] = useState(20);
@@ -123,15 +124,16 @@ export function QuizEditor() {
   useEffect(() => { const off = onCustomChange(() => bump(n => n + 1)); refreshCustom(true).then(setSt); return off; }, []);
   const units = (DATA.find(x => x.id === g)?.units || []) as any[];
   useEffect(() => { setU(''); }, [g]);
-  /* auto picture: fill empty pic (or refresh if still auto) from answer then question words */
+  /* auto picture: fill empty pic (or refresh if still auto) from answer then question words.
+     Also when editing a saved question: an empty picture is filled, a picture it already has is never touched. */
   useEffect(() => {
-    if (editId) return; // editing an existing question: do not overwrite their pic
     const a = d.a.trim(), q = d.q.trim();
     if (!a && !q) return;
-    if (d.pic && !picAuto) return; // teacher chose a picture
+    if (picOff) return; // teacher cleared the picture on purpose
+    if (d.pic && !picAuto) return; // teacher chose a picture, or the saved question already has one
     const e = pickPic(a, q);
     if (e !== d.pic) { setD(prev => ({ ...prev, pic: e })); setPicAuto(!!e); }
-  }, [d.a, d.q]); // eslint-disable-line react-hooks/exhaustive-deps
+  }, [d.a, d.q, editId]); // eslint-disable-line react-hooks/exhaustive-deps
 
   const unitName = (id: string) => { if (!id) return 'Whole grade'; const x = units.find(y => y.id === id); return x ? (typeof x.n === 'number' ? 'Unit ' + x.n + ': ' : '') + x.title : id; };
 
@@ -154,13 +156,13 @@ export function QuizEditor() {
   const good = pasted.filter(p => !p.err.length);
 
   const say = (m: string | null, ok: string) => { setMsg(m === 'MISSING' ? '⚠️ The database step is not done yet (see the box above), so nothing was saved.' : m ? '⚠️ ' + m : ok); };
-  const row = (p: { q: string; ja?: string; a: string; x: string[]; pic?: string }) => ({ kind: 'q', grade: g, unit: u, question: p.q.trim(), ja: (p.ja || '').trim(), answer: p.a.trim(), wrong: p.x.map(s => s.trim()).filter(Boolean).slice(0, 3), pic: ((p.pic || '').trim() || pickPic(p.a, p.q)) });
+  const row = (p: { q: string; ja?: string; a: string; x: string[]; pic?: string }, noAuto = false) => ({ kind: 'q', grade: g, unit: u, question: p.q.trim(), ja: (p.ja || '').trim(), answer: p.a.trim(), wrong: p.x.map(s => s.trim()).filter(Boolean).slice(0, 3), pic: ((p.pic || '').trim() || (noAuto ? '' : pickPic(p.a, p.q))) });
 
   const saveOne = async () => {
     if (draftErr.length || busy) return; setBusy(true);
-    const r = editId ? await updateCustom(editId, row({ ...draftQ, ja: d.ja })) : await addCustom([row({ ...draftQ, ja: d.ja })]);
+    const r = editId ? await updateCustom(editId, row({ ...draftQ, ja: d.ja }, picOff)) : await addCustom([row({ ...draftQ, ja: d.ja }, picOff)]);
     setBusy(false); say(r, editId ? '✅ Question changed.' : lastAdded() ? '✅ Saved! Every tablet gets it next time a game opens.' : 'This question was already saved, so nothing changed.');
-    if (!r) { setD(EMPTY); setEditId(null); }
+    if (!r) { setD(EMPTY); setEditId(null); setPicOff(false); setPicAuto(false); }
   };
   const saveMany = async () => {
     if (!good.length || busy) return; setBusy(true);
@@ -182,7 +184,7 @@ export function QuizEditor() {
   const hide = async (x: any) => { setBusy(true); const r = await addCustom([{ kind: 'hide', grade: x.g, unit: x.u, question: x.q, ja: '', answer: '', wrong: [], pic: x.pic || '' }]); setBusy(false); say(r, '🙈 Hidden. It will not be asked any more.'); };
   const unhide = async (x: any) => { const k = quizKey(x); const ids = hides.filter(r => quizKey({ g: r.grade, u: r.unit, q: r.question, pic: r.pic || undefined }) === k).map(r => r.id); setBusy(true); const r = await deleteCustom(ids); setBusy(false); say(r, '👁️ It is back in the games.'); };
   const del = async (id: string) => { if (!confirm('Delete this question?')) return; setBusy(true); const r = await deleteCustom([id]); setBusy(false); say(r, '🗑️ Deleted.'); };
-  const edit = (r: any) => { setEditId(r.id); setG(r.grade); setTimeout(() => setU(r.unit || ''), 0); setD({ q: r.question, ja: r.ja || '', a: r.answer, w1: r.wrong[0] || '', w2: r.wrong[1] || '', w3: r.wrong[2] || '', pic: r.pic || '' }); setTab('one'); setTimeout(() => setMsg('✏️ Editing. Change it and press Save.'), 0); };
+  const edit = (r: any) => { setPicOff(false); setPicAuto(false); setEditId(r.id); setG(r.grade); setTimeout(() => setU(r.unit || ''), 0); setD({ q: r.question, ja: r.ja || '', a: r.answer, w1: r.wrong[0] || '', w2: r.wrong[1] || '', w3: r.wrong[2] || '', pic: r.pic || '' }); setTab('one'); setTimeout(() => setMsg('✏️ Editing. Change it and press Save.'), 0); };
   const copyMine = async () => { const t = rows.filter(r => r.kind === 'q' && r.grade === g).map(r => [r.unit, r.question, r.ja, r.answer, r.wrong.join(';'), r.pic].join('|')).join('\n'); try { await navigator.clipboard.writeText(t); setMsg('📋 Copied ' + t.split('\n').filter(Boolean).length + ' questions (backup text).'); } catch { setMsg('Could not copy on this device.'); } };
 
   const set = (k: keyof Draft) => (e: any) => setD({ ...d, [k]: e.target.value });
@@ -223,21 +225,21 @@ export function QuizEditor() {
             <div className="qe-picrow">
               <span className="qe-piclabel">Picture {d.pic ? <span className="qe-pice">{d.pic}</span> : <span className="u-small">(none yet)</span>}</span>
               <button type="button" className="u-btn" onClick={() => { setPicOpen(o => !o); setPicQ(''); }}>{picOpen ? '✕ Close' : '🖼️ Change picture'}</button>
-              {d.pic && <button type="button" className="u-btn" onClick={() => { setD({ ...d, pic: '' }); setPicAuto(false); }}>Clear</button>}
+              {d.pic && <button type="button" className="u-btn" onClick={() => { setD({ ...d, pic: '' }); setPicAuto(false); setPicOff(true); }}>Clear</button>}
             </div>
             {picOpen && (
               <div className="qe-picker" role="dialog" aria-label="Choose a picture">
                 <input className="qe-psearch" value={picQ} onChange={e => setPicQ(e.target.value)} placeholder="Search (apple, rain, happy…)" autoFocus />
                 <div className="qe-pgrid">
                   {(() => { const q = picQ.trim(); const w = q ? emojiForWord(q) : null; const l = searchEmoji(q); return (w && !l.includes(w) ? [w, ...l] : l).slice(0, 120); })().map(e => (
-                    <button key={e} type="button" className={'qe-pbtn' + (d.pic === e ? ' on' : '')} onClick={() => { setD({ ...d, pic: e }); setPicAuto(false); setPicOpen(false); }}>{e}</button>
+                    <button key={e} type="button" className={'qe-pbtn' + (d.pic === e ? ' on' : '')} onClick={() => { setD({ ...d, pic: e }); setPicAuto(false); setPicOff(false); setPicOpen(false); }}>{e}</button>
                   ))}
                 </div>
                 <p className="u-small">Or type any emoji in the box below.</p>
-                <input value={d.pic} onChange={e => { setD({ ...d, pic: e.target.value }); setPicAuto(false); }} placeholder="☔ or any emoji" maxLength={32} />
+                <input value={d.pic} onChange={e => { setD({ ...d, pic: e.target.value }); setPicAuto(false); setPicOff(false); }} placeholder="☔ or any emoji" maxLength={32} />
               </div>
             )}
-            {!picOpen && !d.pic && (d.a || d.q) && <p className="u-small">Auto-picks from the answer word when it knows one (umbrella → ☂️). Abstract words stay empty.</p>}
+            {!picOpen && !d.pic && (d.a || d.q) && (picOff ? <p className="u-small">No picture (you cleared it). Press 🖼️ Change picture to choose one.</p> : <p className="u-small">Auto-picks from the answer word when it knows one (umbrella → ☂️). Abstract words stay empty.</p>)}
           </div>
           <p className="u-small">🎯 Keep it simple or medium: short sentences and words from this grade’s units (the app shows 💡 when a word may be new for the grade). 💡 hints don’t stop saving; you decide.</p>
           <p className="u-small">💡 Only ONE option may be right. Wrong answers must be clearly wrong (not “also OK”). The picture must not show the answer, unless the question is “What is this?”.</p>
@@ -253,7 +255,7 @@ export function QuizEditor() {
           )}
           <div className="u-row left">
             <button className="u-btn u-main" disabled={!!draftErr.length || busy} onClick={saveOne}>{busy ? 'Saving…' : editId ? '💾 Save changes' : '💾 Save question'}</button>
-            {(editId || d.q) && <button className="u-btn" onClick={() => { setD(EMPTY); setEditId(null); setPicAuto(false); setPicOpen(false); setMsg(''); }}>✕ Clear</button>}
+            {(editId || d.q) && <button className="u-btn" onClick={() => { setD(EMPTY); setEditId(null); setPicAuto(false); setPicOff(false); setPicOpen(false); setMsg(''); }}>✕ Clear</button>}
           </div>
         </div>
       )}
