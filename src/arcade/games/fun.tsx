@@ -467,7 +467,8 @@ export function Wheel({ ctx }: { ctx: GameCtx }) {
       <div className="u-wheel-wrap">
         <div className="u-pointer" aria-hidden="true">▼</div>
         <div className="u-wheel" style={{ background: grad, transform: `rotate(${angle}deg)` }}>
-          {slices.map((s, i) => <span key={i} className="u-slice" style={{ transform: `rotate(${i * 45 + 22.5}deg) translateY(-38%)` }}>{s}</span>)}
+          {/* each word sits in a full-size layer turned to its slice; the word is placed near the rim (percent of the wheel, so it fits any size) */}
+          {slices.map((s, i) => <div key={i} aria-hidden="true" style={{ position: 'absolute', inset: 0, pointerEvents: 'none', transform: `rotate(${i * 45 + 22.5}deg)` }}><span className="u-slice" style={{ top: '8%', width: '30%', marginLeft: '-15%', transform: 'none', fontSize: 'clamp(.6rem, 2.7vw, .85rem)', textShadow: '0 1px 0 rgba(255,255,255,.55)' }}>{s}</span></div>)}
         </div>
         <button className="u-spin" onClick={spin} disabled={spinning}>{spinning ? '…' : 'SPIN'}</button>
       </div>
