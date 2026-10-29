@@ -2450,16 +2450,13 @@ export function emojiForWord(word: string): string | null {
   for (const x of forms(w)) if (MAP[x]) return MAP[x];
   return null;
 }
-/** a picture from the answer first (whole answer, then its words from the end), then the question words. '' if none. */
-export function pickPic(answer: string, question: string): string {
-  const tryW = (s: string) => {
-    const e = emojiForWord(s); if (e) return e;
-    const parts = norm(s).split(' ');
-    for (let i = parts.length - 1; i >= 0; i--) { const e2 = emojiForWord(parts[i]); if (e2) return e2; }
-    return null;
-  };
-  const a = tryW(answer || ''); if (a) return a;
-  for (const t of norm((question || '').replace(/_+/g, ' ')).split(' ')) { const e = emojiForWord(t); if (e) return e; }
+/** a picture from the ANSWER word only (whole answer, then its words from the end); short answers only (1–3 words).
+    Question words are not used: they gave wrong pictures (We + "mother" → 👩). '' if none (He / She / We stay empty). */
+export function pickPic(answer: string, _question?: string): string {
+  const a = norm(answer || ''); if (!a || a.split(' ').length > 3) return '';
+  const e = emojiForWord(a); if (e) return e;
+  const parts = a.split(' ');
+  for (let i = parts.length - 1; i >= 0; i--) { const e2 = emojiForWord(parts[i]); if (e2) return e2; }
   return '';
 }
 /** 🔍 picker search: pictures whose word starts with (or contains) the search text, best matches first */
