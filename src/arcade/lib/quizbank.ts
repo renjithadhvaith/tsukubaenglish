@@ -115,6 +115,18 @@ export async function updateCustom(id: string, patch: Partial<QRow>): Promise<st
   if (error) return missing(error) ? 'MISSING' : (error.message || 'Could not save.');
   await refreshCustom(true); syncSoon(); return null;
 }
+/** 🖼️ give many saved questions a picture in one go (one refresh + one GitHub copy at the end).
+    A row that would become a copy of another saved question (same words + picture) is skipped, see lastPicSkipped(). */
+let picSkipped = 0; export const lastPicSkipped = () => picSkipped;
+export async function setPics(list: { id: string; pic: string }[]): Promise<string | null> {
+  const c = await getClient(); if (!c) return 'Lovable Cloud is not connected.';
+  picSkipped = 0;
+  for (const x of list) {
+    const { error } = await c.from('quiz_questions').update({ pic: x.pic }).eq('id', x.id);
+    if (error) { if ((error as any).code === '23505') { picSkipped++; continue; } return missing(error) ? 'MISSING' : (error.message || 'Could not save.'); }
+  }
+  await refreshCustom(true); syncSoon(); return null;
+}
 export async function deleteCustom(ids: string[]): Promise<string | null> {
   const c = await getClient(); if (!c) return 'Lovable Cloud is not connected.';
   for (const id of ids) {
