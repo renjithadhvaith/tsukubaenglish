@@ -90,11 +90,26 @@ export function poolFrom(R: Resolved, setIdx: number): Item[] {
   return dedupeWords(src);
 }
 /** Pick up to n items with all-different pictures. `include` (if given) is always first in the result list before shuffling. */
+/* kinds of items, so a question and its wrong answers match: 🎨 colours (picture "#9AA0A6"), 🔤 letters (S | ☀️ | sun), words */
+export const isColorItem = (it?: Item | null) => !!it && typeof it.p === 'string' && it.p.startsWith('#');
+export const isLetterItem = (it?: Item | null) => !!it && /^[A-Za-z]$/.test(it.w || '') && /^[A-Za-z][A-Za-z \-]+$/.test(it.j || '');
+export const itemKind = (it?: Item | null) => (isColorItem(it) ? 'color' : isLetterItem(it) ? 'letter' : 'word');
+/** the question under a picture: "What color is it?" for colours, else "What is it?" */
+export const whatQ = (it?: Item | null) => (isColorItem(it) ? 'What color is it?' : 'What is it?');
+const PW = new WeakMap<Item, Item>();
+/** an alphabet item (S | ☀️ | sun) as its picture word ("sun"), for picture → word questions; other items unchanged */
+export function picWord(it: Item): Item {
+  if (!isLetterItem(it)) return it;
+  let v = PW.get(it); if (!v) { v = { ...it, w: it.j, j: '' }; PW.set(it, v); } return v;
+}
 export function pickDistinct(items: Item[], n: number, include?: Item): Item[] {
   const out: Item[] = []; const pics = new Set<string>();
   if (include) { out.push(include); pics.add(include.p); }
-  for (const it of shuffle(items)) {
+  const k = include ? itemKind(include) : '';
+  const pool = shuffle(items); // same kind first (colours with colours, letters with letters), then anything
+  for (const pass of [0, 1]) for (const it of pool) {
     if (out.length >= n) break;
+    if (pass === 0 && k && itemKind(it) !== k) continue;
     if (it === include || pics.has(it.p) || (include && it.w.toLowerCase() === include.w.toLowerCase())) continue;
     pics.add(it.p); out.push(it);
   }

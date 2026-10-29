@@ -1,9 +1,13 @@
 /* 🧠 Teacher-added quiz questions (🔑 Teacher → 🧠 Quiz questions).
    Kept in Lovable Cloud (table quiz_questions, migration 0005) so every tablet gets them; a copy is cached
-   on the device so the games work offline. Rows of kind 'hide' hide one built-in question. */
+   on the device so the games work offline. Rows of kind 'hide' hide one built-in question.
+   📦 GitHub copy: after each change the app (published site only) calls the Lovable Cloud function quiz-to-github,
+   which rewrites data/teacherQuiz.ts in GitHub. When the database has no rows (Lovable preview = empty test
+   database, or a fresh copy of the code) the app uses that file instead, so the questions are always there. */
 import { getClient } from './tracking';
 import { store } from './core';
 import { setCustomQuiz, quizKey, type EsQ } from '../data/esQuiz';
+import { TEACHER_QUIZ } from '../data/teacherQuiz';
 
 export type QRow = { id: string; kind: 'q' | 'hide'; grade: string; unit: string; question: string; ja: string; answer: string; wrong: string[]; pic: string };
 const KEY = 'quiz.custom';
@@ -12,6 +16,7 @@ let loaded = false; let version = 0;
 const listeners = new Set<() => void>();
 
 function apply(list: QRow[]) {
+  if (!list.length && Array.isArray(TEACHER_QUIZ) && TEACHER_QUIZ.length) list = TEACHER_QUIZ as QRow[]; // 📦 the GitHub copy
   rows = list;
   const qs: EsQ[] = []; const hide: string[] = [];
   list.forEach(r => {
@@ -26,7 +31,7 @@ function apply(list: QRow[]) {
   listeners.forEach(f => { try { f(); } catch { /* ignore */ } });
 }
 function fromCache() { if (loaded) return; loaded = true; try { const c = store.get<QRow[]>(KEY, []); if (Array.isArray(c) && c.length) apply(c); } catch { /* ignore */ } }
-if (typeof window !== 'undefined') fromCache();
+if (typeof window !== 'undefined') { fromCache(); if (!loaded || !rows.length) apply([]); }
 
 export const customVersion = () => version;
 export const customRows = () => rows;
@@ -55,6 +60,32 @@ export function refreshCustom(force = false): Promise<Status> {
   return inflight;
 }
 
+/* 📦 GitHub copy (see the top of this file) */
+export type GhState = { s: 'idle' | 'saving' | 'ok' | 'unchanged' | 'no-token' | 'preview' | 'error' | 'guard'; at?: number; msg?: string; count?: number; link?: string };
+let gh: GhState = { s: 'idle' }; const ghL = new Set<() => void>();
+export const ghState = () => gh; export function onGh(f: () => void) { ghL.add(f); return () => { ghL.delete(f); }; }
+const setGh = (v: GhState) => { gh = v; ghL.forEach(f => { try { f(); } catch { /* ignore */ } }); };
+/** the Lovable preview uses a separate, empty test database: never sync from there */
+export const isPreviewSite = () => { try { const h = location.hostname; return /lovableproject\.com$|^id-preview--|^preview--|localhost|127\.0\.0\.1/.test(h); } catch { return true; } };
+let ghT: any = 0;
+/** copy all teacher questions into GitHub now (force = allow the copy to get much smaller) */
+export async function saveToGitHub(force = false): Promise<GhState> {
+  if (isPreviewSite() && !force) { setGh({ s: 'preview' }); return gh; }
+  const c: any = await getClient(); if (!c || !c.functions) { setGh({ s: 'error', msg: 'Lovable Cloud is not connected.' }); return gh; }
+  setGh({ s: 'saving' });
+  try {
+    const { data, error } = await c.functions.invoke('quiz-to-github', { body: { force } });
+    if (error) { setGh({ s: 'error', msg: /not found|404|failed to send/i.test(String(error.message || '')) ? 'The function quiz-to-github is not set up yet.' : String(error.message || error) }); return gh; }
+    if (data?.ok) setGh({ s: data.unchanged ? 'unchanged' : 'ok', at: Date.now(), count: data.count, link: data.commit || '' });
+    else if (data?.reason === 'no-token') setGh({ s: 'no-token' });
+    else if (data?.reason === 'shrink-guard') setGh({ s: 'guard', msg: `GitHub has ${data.before} rows, the database only ${data.now}.` });
+    else setGh({ s: 'error', msg: String(data?.reason || 'unknown') + (data?.detail ? ': ' + data.detail : '') });
+  } catch (e: any) { setGh({ s: 'error', msg: String(e?.message || e) }); }
+  return gh;
+}
+/** after a change: wait 4 s (more changes may follow), then copy once */
+function syncSoon() { if (isPreviewSite()) return; clearTimeout(ghT); ghT = setTimeout(() => { saveToGitHub(); }, 4000); }
+
 /** same question? (capitals, extra spaces and curly quotes don't count; the database uses the same rule) */
 export const normQ = (q: string) => String(q || '').replace(/[’‘]/g, "'").replace(/[“”]/g, '"').trim().replace(/\s+/g, ' ').toLowerCase();
 let added = 0; /** how many rows the last addCustom really added (repeats are skipped by the database) */
@@ -76,13 +107,13 @@ export async function addCustom(list: Omit<QRow, 'id'>[]): Promise<string | null
     if (error) return missing(error) ? 'MISSING' : (error.message || 'Could not save.');
     added += Array.isArray(data) ? data.length : part.length;
   }
-  await refreshCustom(true); return null;
+  await refreshCustom(true); if (added) syncSoon(); return null;
 }
 export async function updateCustom(id: string, patch: Partial<QRow>): Promise<string | null> {
   const c = await getClient(); if (!c) return 'Lovable Cloud is not connected.';
   const { error } = await c.from('quiz_questions').update(patch).eq('id', id);
   if (error) return missing(error) ? 'MISSING' : (error.message || 'Could not save.');
-  await refreshCustom(true); return null;
+  await refreshCustom(true); syncSoon(); return null;
 }
 export async function deleteCustom(ids: string[]): Promise<string | null> {
   const c = await getClient(); if (!c) return 'Lovable Cloud is not connected.';
@@ -90,7 +121,7 @@ export async function deleteCustom(ids: string[]): Promise<string | null> {
     const { error } = await c.from('quiz_questions').delete().eq('id', id);
     if (error) return missing(error) ? 'MISSING' : (error.message || 'Could not delete.');
   }
-  await refreshCustom(true); return null;
+  await refreshCustom(true); syncSoon(); return null;
 }
 
 /** blunder checks for one question (empty list = fine) */
