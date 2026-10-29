@@ -22,7 +22,7 @@ g3: `
 u1|Where is Mt. Fuji?|富士山はどの国にある？|Japan|Kenya;Brazil;Italy
 u1|Where are pandas from?|パンダはどの国から来た？|China|Canada;Egypt;France|🐼
 u1|Where are kangaroos from?|カンガルーはどの国から来た？|Australia|India;Korea;Italy|🦘
-u1|Where is pizza from?|ピザはどの国から来た？|Italy|Kenya;Canada;Egypt|🍕
+u1|Where is pizza from?|ピザはどの国から来た？|Italy|Kenya;Canada;Egypt|🇮🇹🍕
 u1|Where are the pyramids?|ピラミッドはどの国にある？|Egypt|America;Japan;Brazil
 u1|Where is the Eiffel Tower?|エッフェル塔はどの国にある？|France|Kenya;China;Australia
 u1|A 🍁 is on the flag of …?|カエデの葉🍁が国旗にある国は？|Canada|China;Australia;India

@@ -12,7 +12,7 @@ function parts(s: string): string[] {
   try { const Seg = (Intl as any).Segmenter; if (Seg) return Array.from(new Seg(undefined, { granularity: 'grapheme' }).segment(s), (x: any) => x.segment); } catch { /* ignore */ }
   return [s];
 }
-/* 🏳️ national flags: flag-icons (https://github.com/lipis/flag-icons, MIT), 4:3 SVG at public/f3d/flags/<iso>.svg.
+/* 🏳️ national flags: flag-icons (https://github.com/lipis/flag-icons, MIT), 4:3 SVG at public/f3d/<iso>.svg.
    Countries show their flag + one clue picture, e.g. Italy = 🇮🇹🍕 (Microsoft's set has no flags). */
 const FLAGS = new Set<string>(['us', 'au', 'br', 'ca', 'cn', 'eg', 'fr', 'de', 'in', 'it', 'jp', 'ke', 'kr', 'es', 'gb']);
 function flagIso(p: string): string | null {
@@ -21,7 +21,7 @@ function flagIso(p: string): string | null {
   const iso = String.fromCharCode(a - 0x1F1E6 + 97, b - 0x1F1E6 + 97); return FLAGS.has(iso) ? iso : null;
 }
 export const hasFlag = (e: string) => parts((e || '').trim()).some(p => !!flagIso(p));
-function one(p: string): string | null { const iso = flagIso(p); if (iso) return F3D_BASE + 'flags/' + iso + '.svg'; const pc = code(p); return HAVE.has(pc) ? F3D_BASE + pc + '.webp' : null; }
+function one(p: string): string | null { const iso = flagIso(p); if (iso) return F3D_BASE + iso + '.svg'; const pc = code(p); return HAVE.has(pc) ? F3D_BASE + pc + '.webp' : null; }
 /** picture files for an emoji (1, or 2 for pairs like 👴👵 or 🇮🇹🍕), or null if one is missing */
 export function f3dFor(emoji: string): string[] | null {
   const e = (emoji || '').trim(); if (!e) return null;
