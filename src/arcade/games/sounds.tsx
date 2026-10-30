@@ -78,12 +78,14 @@ function useKeys(handler: (e: KeyboardEvent) => void, deps: any[]) {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, deps);
 }
-function Word({ it, big = false, hideWord = false }: { it: Item; big?: boolean; hideWord?: boolean }) {
+function Word({ it, big = false, hideWord = false, loud = null }: { it: Item; big?: boolean; hideWord?: boolean; loud?: { chunks: string[]; strong: number } | null }) {
   const emoji = isEmojiPic(it.p);
   return (
     <div className={'sd-word' + (big ? ' big' : '')}>
       {emoji && <span className="sd-pic" aria-hidden="true">{it.p}</span>}
-      {!hideWord && <span className="sd-w">{it.w}</span>}
+      {!hideWord && (loud
+        ? <span className="sd-w">{loud.chunks.map((c, k) => <span key={k}>{k > 0 && <span className="sd-dot" aria-hidden="true">·</span>}{k === loud.strong ? <mark className="sd-loud">{c}</mark> : c}</span>)}</span>
+        : <span className="sd-w">{it.w}</span>)}
       {!emoji && it.p && it.p[0] !== '#' && <span className="sd-ja" lang="ja">{it.p}</span>}
     </div>
   );
@@ -134,8 +136,10 @@ export function VowelGarden({ ctx }: { ctx: GameCtx }) {
   const cur = order[r];
   const opts = useMemo(() => {
     if (!cur) return [];
-    const right = cur.f.sv; const near = shuffle((NEAR[right] || []).filter(v => VOWELS[v]));
-    const rest = shuffle(Object.keys(VOWELS).filter(v => v !== right && !near.includes(v)));
+    /* a word with 2+ vowel sounds (ruler = /uː/ + /ə/): the answer is the LOUD (stressed) one, and no flower may show another vowel of the same word */
+    const right = cur.f.sv; const inWord = new Set(cur.f.vowels.map(x => x.v)); const fine = (v: string) => v !== right && !inWord.has(v);
+    const near = shuffle((NEAR[right] || []).filter(v => VOWELS[v] && fine(v)));
+    const rest = shuffle(Object.keys(VOWELS).filter(v => fine(v) && !near.includes(v)));
     return shuffle([right, ...[...near.slice(0, 2), ...rest].slice(0, 3)]);
   }, [cur]);
   useEffect(() => { if (cur) { const t = setTimeout(() => say(cur.it.w, 0.8), 350); return () => clearTimeout(t); } return undefined; }, [cur]);
@@ -148,11 +152,13 @@ export function VowelGarden({ ctx }: { ctx: GameCtx }) {
   const next = () => { if (r + 1 >= order.length) ctx.finish(score, order.length); else { setR(r + 1); setMarks({}); setDone(false); setFirst(true); } };
   if (!cur) return <p className="u-msg">This unit needs more single words with clear vowels.</p>;
   const V = VOWELS[cur.f.sv];
+  const multi = cur.f.n > 1; const loudChunk = multi && cur.f.chunks ? cur.f.chunks[cur.f.strong] : ''; const seen = showWord || done;
   return (
     <div className="sd-wrap">
       <Head r={r} rounds={order.length} score={score}><label className="u-sel"><input type="checkbox" checked={showWord} onChange={e => setShowWord(e.target.checked)} /> Show word</label></Head>
-      <div className="sd-stage"><Word it={cur.it} big hideWord={!showWord && !done} /><div className="u-row"><button className="u-btn" onClick={() => say(cur.it.w, 0.8)}>🔊 Again</button><button className="u-btn" onClick={() => say(cur.it.w, 0.5)}>🐢 Slow</button></div></div>
+      <div className="sd-stage"><Word it={cur.it} big hideWord={!showWord && !done} loud={multi && cur.f.chunks ? { chunks: cur.f.chunks, strong: cur.f.strong } : null} /><div className="u-row"><button className="u-btn" onClick={() => say(cur.it.w, 0.8)}>🔊 Again</button><button className="u-btn" onClick={() => say(cur.it.w, 0.5)}>🐢 Slow</button></div></div>
       <p className="u-center u-q">Which flower has the same vowel sound? <span lang="ja" className="sd-jaq">同じ母音（ぼいん）の花はどれ？</span></p>
+      {multi && <p className="u-center u-small sd-loudnote">👂 This word has {cur.f.n} vowel sounds. Choose the <b>LOUD</b> one{loudChunk && seen ? <> (the loud part: <mark className="sd-loud">{loudChunk}</mark>)</> : null}. <span lang="ja">いちばん強く読む母音を選んでね。</span></p>}
       <div className="sd-garden">
         {opts.map((v, i) => (
           <button key={v} className={'sd-bloom ' + (marks[i] || '')} onClick={() => pick(i)} aria-label={'Same vowel as ' + VOWELS[v].key}>
@@ -163,7 +169,7 @@ export function VowelGarden({ ctx }: { ctx: GameCtx }) {
           </button>
         ))}
       </div>
-      {done && <div className="sd-explain"><b>{cur.it.w}</b> and <b>{V.key}</b> {V.pic} share the <b>/{cur.f.sv}/</b> sound. {V.tip}<br /><span lang="ja">{V.ja}</span><div className="u-row"><button className="u-btn" onClick={() => speakSeq([cur.it.w, V.key, cur.it.w], 0.75)}>🔊 Say both</button><ToolLink k="garden" /></div></div>}
+      {done && <div className="sd-explain">{multi && loudChunk ? <>The loud part of <b>{cur.it.w}</b> (<b>{loudChunk}</b>) and <b>{V.key}</b> {V.pic} share the <b>/{cur.f.sv}/</b> sound.</> : <><b>{cur.it.w}</b> and <b>{V.key}</b> {V.pic} share the <b>/{cur.f.sv}/</b> sound.</>} {V.tip}<br /><span lang="ja">{V.ja}</span><div className="u-row"><button className="u-btn" onClick={() => speakSeq([cur.it.w, V.key, cur.it.w], 0.75)}>🔊 Say both</button><ToolLink k="garden" /></div></div>}
       {done && <NextBtn last={r + 1 >= order.length} onClick={next} />}
     </div>
   );

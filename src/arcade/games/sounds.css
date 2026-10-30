@@ -26,7 +26,7 @@
 .sd-bloom:hover .sd-flower{ transform:scale(1.1) rotate(10deg); }
 .sd-bloom.good{ outline:5px solid var(--u-good); }
 .sd-bloom.good .sd-petals{ transform-origin:22px 22px; animation:sd-sway 1.6s ease-in-out infinite; }
-.sd-bloom.bad{ opacity:.45; animation:u-shake .35s; }
+.sd-bloom.bad{ animation:u-shake .35s; border-color:var(--u-bad)!important; } .sd-bloom.bad .sd-flower{ opacity:.35; }
 .sd-key{ font-family:var(--u-display); font-size:1.15rem; font-weight:600; }
 .sd-key span{ font-family:var(--u-emoji); }
 .sd-ipa{ font-family:ui-monospace,Menlo,monospace; font-size:.95rem; color:#e7ac5f; }
@@ -113,3 +113,13 @@
 @media (prefers-reduced-motion: reduce){
   .sd-wrap *,.sd-wrap *::before{ animation:none!important; transition:none!important; }
 }
+
+/* Vowel Garden: light text on the dark flower cards (the global button colour was winning and made the words almost invisible) */
+.sd-garden .sd-bloom, .sd-garden .sd-bloom .sd-key{ color:#FFF3DC!important; }
+.sd-garden .sd-bloom .sd-key{ font-size:1.25rem; text-shadow:0 1px 2px rgba(0,0,0,.5); }
+.sd-garden .sd-bloom .sd-ipa{ color:#FFC46B!important; font-size:1.05rem; }
+.sd-garden .sd-bloom .sg-n{ color:#E8DFCB!important; }
+/* words with 2+ vowel sounds: the loud syllable is highlighted */
+.sd-loud{ background:#FFE08A; color:#16203F; border-radius:8px; padding:0 .2em; }
+.sd-dot{ opacity:.45; margin:0 .08em; }
+.sd-loudnote{ margin:.2rem 0 .6rem; }
