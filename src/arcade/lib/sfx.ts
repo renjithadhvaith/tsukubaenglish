@@ -54,4 +54,6 @@ export const sfx = {
   roll(sec = 1.2) { const n = Math.floor(sec / 0.06); for (let i = 0; i < n; i++) noise(0.04, 0.12 + i / n * 0.2, i * 0.06, 300); },
   whoosh() { noise(0.3, 0.2, 0, 2000); },
   boing() { tone(300, 0.3, 'sine', 0.25, 0, 900); },
+  /* 🐈‍⬛ Pin the Tail: a short "me-ow" (rises, then falls) */
+  meow() { tone(600, 0.14, 'sawtooth', 0.07, 0, 950); tone(950, 0.32, 'sawtooth', 0.07, 0.12, 520); tone(1200, 0.14, 'triangle', 0.12, 0, 1900); tone(1900, 0.32, 'triangle', 0.1, 0.12, 1000); },
 };
