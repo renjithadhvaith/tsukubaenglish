@@ -9,6 +9,11 @@ import { useEffect, useMemo, useRef, useState } from 'react';
 import { Pic } from '../components/ui';
 import { say } from '../lib/speech';
 import { sfx } from '../lib/sfx';
+import { store } from '../lib/core';
+import { useLocks } from '../lib/locks';
+import { refreshCustom } from '../lib/quizbank';
+import { esQuizFor } from '../data/esQuiz';
+import { makeBank, Gate } from './funzone';
 import './classics.css';
 
 const rnd = (n) => Math.floor(Math.random() * n);
@@ -241,31 +246,70 @@ function move(g, d) {
 }
 const addTile = (g) => { const e = []; g.forEach((r, y) => r.forEach((v, x) => { if (!v) e.push([y, x]); })); if (!e.length) return g; const [y, x] = e[rnd(e.length)]; const n = g.map(r => r.slice()); n[y][x] = Math.random() < .9 ? 2 : 4; return n; };
 const stuck = (g) => ['l', 'r', 'u', 'd'].every(d => !move(g, d).moved);
+/* 🔢 Number 2048 + unit questions: after some joins a question from the unit (same bank as the Fun Zone games) pops up.
+   Modes: third = every 3rd move that joins tiles (default) · every = every joining move · big = every new biggest tile · off.
+   The join always stays; a right answer = +20 bonus ⭐, a wrong one never takes anything away. Only the teacher sees the mode chips. */
+const N2Q_MODES = [['third', '❓ Every 3rd join'], ['big', '🆕 New biggest tile'], ['every', '❓ Every join'], ['off', '🚫 No questions']];
 function Number2048({ ctx }) {
   const goal = ctx.grade <= 4 ? 128 : ctx.grade <= 6 ? 256 : 2048;
+  const L = useLocks();
   const [g, setG] = useState(() => addTile(addTile([[0, 0, 0, 0], [0, 0, 0, 0], [0, 0, 0, 0], [0, 0, 0, 0]])));
   const [score, setScore] = useState(0); const [digits, setDigits] = useState(true); const [msg, setMsg] = useState('Swipe or use the arrows. Join the same numbers!'); const [over, setOver] = useState(false); const [last, setLast] = useState(0);
+  const [mode, setModeS] = useState(() => { const m = store.get('n2048.q', 'third'); return N2Q_MODES.some(x => x[0] === m) ? m : 'third'; });
+  const setMode = (m) => { setModeS(m); store.set('n2048.q', m); modeR.current = m; };
+  const [q, setQ] = useState(null); const [joins, setJoins] = useState(0);
   const board = useRef(null); const gr = useRef(g); gr.current = g; const ov = useRef(false); ov.current = over;
+  const modeR = useRef(mode); modeR.current = mode;
+  const asking = useRef(false); const alive = useRef(true); const joinN = useRef(0); const bigMade = useRef(2);
+  useEffect(() => { alive.current = true; return () => { alive.current = false; }; }, []);
+  const bank = useMemo(() => {
+    void refreshCustom();
+    const uid = typeof location !== 'undefined' ? (location.hash.replace(/^#\/?/, '').split('/')[1] || '') : '';
+    try { return makeBank(ctx.pool.length >= 4 ? ctx.pool : ctx.all, ctx.sents.filter(x => !x.includes('___')), ctx.grade >= 7, esQuizFor(ctx.gid, uid)); } catch { return null; }
+  }, []); // eslint-disable-line react-hooks/exhaustive-deps
   const maxT = Math.max(...g.flat());
+  const openQ = () => {
+    const nq = bank && bank.ok ? bank.next(false) : null;
+    if (!nq) { asking.current = false; return; }
+    setQ(nq); if (nq.speak) say(nq.speak);
+  };
+  const answered = (ok) => {
+    ctx.record(q.word, ok);
+    if (ok) { setScore(s => s + 20); setMsg('⭐ Correct! +20 bonus'); } else setMsg('The answer was “' + q.answer + '”. Keep going!');
+    setQ(null); asking.current = false;
+  };
   const go = (d) => {
-    if (ov.current) return; const r = move(gr.current, d); if (!r.moved) return;
+    if (ov.current || asking.current) return; const r = move(gr.current, d); if (!r.moved) return;
     const ng = addTile(r.g); setG(ng); setScore(s => s + r.gain);
-    if (r.made.length) { const top = Math.max(...r.made); setLast(top); say(words(top), 1); sfx.tick(); }
     const mx = Math.max(...ng.flat());
+    const finished = mx >= goal || stuck(ng);
+    let top = 0;
+    if (r.made.length) { top = Math.max(...r.made); setLast(top); say(words(top), 1); sfx.tick(); }
     if (mx >= goal) { setOver(true); sfx.win(); setMsg('🏆 You made ' + words(goal) + '!'); setTimeout(() => ctx.finish(1, 1, { title: '🔢 Number 2048: ' + words(goal) + '!' }), 1600); }
-    else if (stuck(ng)) { setOver(true); sfx.bad(); setMsg('No more moves. Your biggest: ' + words(mx) + '.'); setTimeout(() => ctx.finish(Math.round(Math.log2(mx)), Math.round(Math.log2(goal)), { title: '🔢 Number 2048: ' + words(mx) }), 2000); }
+    else if (finished) { setOver(true); sfx.bad(); setMsg('No more moves. Your biggest: ' + words(mx) + '.'); setTimeout(() => ctx.finish(Math.round(Math.log2(mx)), Math.round(Math.log2(goal)), { title: '🔢 Number 2048: ' + words(mx) }), 2000); }
+    if (top) {
+      joinN.current += 1; setJoins(joinN.current);
+      const m = modeR.current; const newBig = top > bigMade.current; if (newBig) bigMade.current = top;
+      const want = m === 'every' || (m === 'third' && joinN.current % 3 === 0) || (m === 'big' && newBig);
+      if (want && !finished && bank && bank.ok) { asking.current = true; setTimeout(() => { if (alive.current) openQ(); else asking.current = false; }, 700); }
+    }
   };
   useDirs(go, board, []);
+  const left = 3 - (joins % 3);
   return (
     <div className="cl-wrap">
-      <div className="cl-hud"><span>⭐ {score}</span><span>Biggest: {maxT}</span><span>Goal: {goal}</span></div>
+      <div className="cl-hud"><span>⭐ {score}</span><span>Biggest: {maxT}</span><span>Goal: {goal}</span>{mode === 'third' && bank && bank.ok && <span>❓ in {left} join{left > 1 ? 's' : ''}</span>}</div>
       <div className="u-row"><button className={'u-chip' + (digits ? ' on' : '')} onClick={() => setDigits(true)}>🔢 Words + numbers</button><button className={'u-chip' + (!digits ? ' on' : '')} onClick={() => setDigits(false)}>🔤 Words only</button></div>
-      <div ref={board} className="cl-2048" role="grid" aria-label="Number board">
-        {g.flat().map((v, i) => <span key={i} className={'cl-t' + (v ? ' v' + Math.min(v, 4096) : '')}>{v ? <><b>{words(v)}</b>{digits && <small>{v}</small>}</> : ''}</span>)}
+      {L.teacher && bank && bank.ok && <div className="u-row u-small cl-qmode"><b>🧑‍🏫 Questions:</b>{N2Q_MODES.map(([k, t]) => <button key={k} className={'u-chip' + (mode === k ? ' on' : '')} onClick={() => setMode(k)}>{t}</button>)}</div>}
+      <div className={'cl-gwrap' + (q ? ' asking' : '')}>
+        <div ref={board} className="cl-2048" role="grid" aria-label="Number board">
+          {g.flat().map((v, i) => <span key={i} className={'cl-t' + (v ? ' v' + Math.min(v, 4096) : '')}>{v ? <><b>{words(v)}</b>{digits && <small>{v}</small>}</> : ''}</span>)}
+        </div>
+        {q && <Gate q={q} title="❓ Join question!" ja="正解するとボーナス⭐＋20" onDone={answered} />}
       </div>
       <p className="cl-msg">{last ? '“' + words(last) + '”  ' : ''}{msg}</p>
       <Pad onDir={go} />
-      <p className="u-small u-center">Two of the same join into one: two + two = four! Read the number words. <span lang="ja">同じ数をくっつけよう。英語の数の読み方を覚えよう！</span></p>
+      <p className="u-small u-center">Two of the same join into one: two + two = four! Read the number words. <span lang="ja">同じ数をくっつけよう。英語の数の読み方を覚えよう！</span>{mode !== 'off' && bank && bank.ok ? <> {mode === 'third' ? 'Every 3rd join' : mode === 'every' ? 'Every join' : 'Every new biggest tile'}: a question about your unit! <span lang="ja">問題に答えるとボーナス！</span></> : null}</p>
     </div>
   );
 }

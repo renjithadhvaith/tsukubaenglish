@@ -54,3 +54,9 @@ html.ua-jhs .cl-sp b{ font-size:1.3rem; }
 .cl-keep{ position:absolute; inset:0; display:grid; place-items:center; font-size:clamp(1.4rem,6.5vw,2.1rem); background:rgba(255,227,227,.75); }
 .cl-cards{ display:flex; gap:.5rem; flex-wrap:wrap; justify-content:center; } .cl-cards .u-btn{ font-size:1.1rem; padding:.55rem 1rem; color:var(--u-ink); }
 .cl-dirs{ margin:.2rem auto; padding-left:1.6rem; list-style:decimal; font-weight:700; }
+
+/* 🔢 Number 2048: unit question over the board + teacher mode chips */
+.cl-gwrap{ position:relative; }
+.cl-gwrap > .fz-gate{ inset:.2rem .3rem auto .3rem; max-width:560px; margin:0 auto; }
+.cl-gwrap.asking .cl-2048{ opacity:.25; pointer-events:none; }
+.cl-qmode{ align-items:center; gap:.3rem; }
