@@ -6,6 +6,7 @@ import type { GameCtx } from './types';
 import type { Item } from '../lib/core';
 import { KEY_SENTENCES, KEY_PAIRS } from '../data/keySentences';
 import { say } from '../lib/speech';
+import { f3dFor } from '../data/fluent3d';
 import { sfx } from '../lib/sfx';
 import './sentences.css';
 import { SOUND_GAMES } from './sounds';
@@ -1220,6 +1221,11 @@ export function MapGame({ ctx }: { ctx: GameCtx }) {
 }
 
 /* ===== 22. Pin the Tail on the Black Cat (directions; the mover can’t see the screen) ===== */
+/* the black cat emoji is a joined emoji that many PCs draw as "cat + black square", so use our own picture of it */
+function BlackCat({ cls }: { cls: string }) {
+  const src = f3dFor('🐈‍⬛')?.[0];
+  return src ? <img className={cls} src={src} alt="black cat" draggable={false} /> : <span className={cls}>🐈‍⬛</span>;
+}
 export function PinTail({ ctx }: { ctx: GameCtx }) {
   const G = 7; const START = { r: G - 1, c: 3 };
   const [teams, setTeams] = useState(0); const [turn, setTurn] = useState(0); const [scores, setScores] = useState([0, 0, 0, 0]); const [round, setRound] = useState(0);
@@ -1254,7 +1260,7 @@ export function PinTail({ ctx }: { ctx: GameCtx }) {
   };
   useKeys(e => { const k = e.key; if (k === 'ArrowUp') cmd('go'); else if (k === 'ArrowLeft') cmd('left'); else if (k === 'ArrowRight') cmd('right'); else if (k === 'Enter') cmd('pin'); }, [phase, me, bumps]);
   if (!teams) return (
-    <div className="u-start"><div className="u-big">🐈‍⬛</div>
+    <div className="u-start"><div className="u-big"><BlackCat cls="sg-catbig" /></div>
       <p>The black cat lost its tail! One student is the <b>mover</b>: they turn their back to the screen (or close their eyes). Teammates shout directions in English. The mover repeats each one loudly, and a helper taps the button.</p>
       <p className="u-muted">Go straight · Turn left · Turn right · Stop! · Pin it!</p>
       <div className="u-row">{[2, 3, 4].map(n => <button key={n} className="u-btn u-main u-big-btn" onClick={() => setTeams(n)}>{n} teams</button>)}</div></div>
@@ -1268,9 +1274,13 @@ export function PinTail({ ctx }: { ctx: GameCtx }) {
       <div className={'sg-cat' + (blind ? ' blind' : '')} style={{ gridTemplateColumns: `repeat(${G},1fr)` }}>
         {Array.from({ length: G * G }, (_, i) => {
           const r = Math.floor(i / G), c = i % G; const here = me.r === r && me.c === c && phase !== 'ready';
-          const isT = target.r === r && target.c === c; const showCat = r === target.r - 1 + (target.r === 0 ? 1 : 0) && c === target.c && !isT;
+          const isT = target.r === r && target.c === c;
+          /* the black cat sits IN the target cell, and the ❌ (where the tail goes) is on the cat */
           return <div key={i} className={'sg-ccell' + (isT ? ' tgt' : '') + (pumpkins.has(i) ? ' pk' : '')}>
-            {here ? <span className="sg-tail">〰️<i>{arrow}</i></span> : isT ? <span className="sg-spot">❌</span> : pumpkins.has(i) ? '🎃' : showCat ? '🐈‍⬛' : null}
+            {isT && <BlackCat cls="sg-catimg" />}
+            {isT && <span className="sg-spot">❌</span>}
+            {here && <span className="sg-tail">〰️<i>{arrow}</i></span>}
+            {!here && !isT && pumpkins.has(i) ? '🎃' : null}
           </div>;
         })}
       </div>
