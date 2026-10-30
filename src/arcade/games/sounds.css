@@ -123,3 +123,29 @@
 .sd-loud{ background:#FFE08A; color:#16203F; border-radius:8px; padding:0 .2em; }
 .sd-dot{ opacity:.45; margin:0 .08em; }
 .sd-loudnote{ margin:.2rem 0 .6rem; }
+
+/* v13: Mochi Map, Tongue Shapes, Pop Hiss or Hum (from The Sound Garden / The Sound Forge updates) */
+.sd-mapbox{ position:relative; width:min(100%,34rem); margin:1.2rem auto 1.4rem; padding:0 1.6rem; }
+.sd-map{ display:block; width:100%; aspect-ratio:1.12/1; height:auto; touch-action:none; cursor:crosshair; user-select:none; -webkit-user-select:none; }
+.sd-bed{ fill:#20180e; stroke:#4a3c28; stroke-width:.6; }
+.sd-grid{ stroke:#3a2f1f; stroke-width:.4; stroke-dasharray:1.5 2; }
+.sd-jph{ font-size:6px; fill:#c9bea9; opacity:.55; text-anchor:middle; dominant-baseline:middle; pointer-events:none; }
+.sd-mk{ font-size:4.2px; fill:#f4ecdc; text-anchor:middle; pointer-events:none; font-weight:700; }
+.sd-mk.on{ font-size:5.4px; fill:#ffd36b; }
+.sd-missring{ stroke:#ef5350; stroke-width:.8; }
+.sd-mochi{ font-size:9px; text-anchor:middle; pointer-events:none; font-family:var(--u-emoji); }
+.sd-mochi.good{ animation:sd-hop .5s ease-out; } .sd-mochi.bad{ animation:u-shake .35s; }
+@keyframes sd-hop{ 40%{ transform:translateY(-3px) } }
+.sd-ax{ position:absolute; font-size:.75rem; color:var(--u-muted); font-weight:700; text-align:center; line-height:1.15; pointer-events:none; }
+.sd-ax.top{ top:-1.2rem; left:0; right:0; } .sd-ax.bot{ bottom:-1.3rem; left:0; right:0; }
+.sd-ax.lft{ left:0; top:45%; } .sd-ax.rgt{ right:0; top:45%; }
+.sd-tngs{ display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:.7rem; }
+@media (max-width:560px){ .sd-tngs{ grid-template-columns:minmax(0,1fr); max-width:18rem; margin:0 auto; width:100%; } }
+.sd-tng{ width:100%; max-width:15rem; height:auto; border-radius:14px; background:#120c06; }
+.sd-tng-roof{ fill:none; stroke:#8d8371; stroke-width:4; stroke-linecap:round; }
+.sd-tng-body{ fill:#d67289; opacity:.9; }
+.sd-tng-line{ fill:none; stroke:#ffd0db; stroke-width:3; stroke-linecap:round; }
+.sd-tng-lip{ fill:#c88a72; }
+.sd-airs{ display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:.7rem; }
+@media (max-width:560px){ .sd-airs{ grid-template-columns:minmax(0,1fr); } }
+.sd-air .sd-w{ font-size:1.4rem!important; } .sd-air .sd-mja{ text-align:center; }

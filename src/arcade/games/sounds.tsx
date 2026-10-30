@@ -1,5 +1,5 @@
 // @ts-nocheck -- checked by Unit Arcade tests; skip strict type rules for this game file
-/* Unit Arcade: 🔊 Sounds tab. Pronunciation games built on Renjith's three tools:
+/* Unit Arcade: 🔊 Sounds tab (+ v13: Mochi Map, Tongue Shapes, Pop Hiss or Hum). Pronunciation games built on Renjith's three tools:
    The Sound Garden (vowels), The Sound Forge (consonants) and StressScope (word stress).
    Uses only the GameCtx passed in, speech and sound, plus data/phonics.ts. */
 import { useEffect, useMemo, useRef, useState } from 'react';
@@ -14,8 +14,8 @@ import { MouthMotion } from './mouthmotion';
 import { StressChart } from './stresschart';
 
 export const TOOL_LINKS = {
-  garden: { name: 'The Sound Garden', emoji: '🌸', url: 'https://renjithadhvaith.github.io/the-sound-garden/', desc: 'A talking vowel chart. Tap a flower to hear each vowel.' },
-  forge: { name: 'The Sound Forge', emoji: '🔥', url: 'https://renjithadhvaith.github.io/the-sound-forge/', desc: 'How your mouth makes every consonant.' },
+  garden: { name: 'The Sound Garden', emoji: '🌸', url: 'https://renjithadhvaith.github.io/the-sound-garden/', desc: 'A talking vowel chart, Tongue Studio, Breezy’s voice tunnel, the Rooms (why size changes the note) and Kuu’s cave games.' },
+  forge: { name: 'The Sound Forge', emoji: '🔥', url: 'https://renjithadhvaith.github.io/the-sound-forge/', desc: 'How your mouth makes every consonant: who touches whom, how long, and where the air goes. With Zoom and the Read the Mouth game.' },
   scope: { name: 'StressScope', emoji: '📈', url: 'https://renjithadhvaith.github.io/stressscope/', desc: 'Watch the voice move: word stress and rhythm.' },
 };
 
@@ -169,7 +169,7 @@ export function VowelGarden({ ctx }: { ctx: GameCtx }) {
           </button>
         ))}
       </div>
-      {done && <div className="sd-explain">{multi && loudChunk ? <>The loud part of <b>{cur.it.w}</b> (<b>{loudChunk}</b>) and <b>{V.key}</b> {V.pic} share the <b>/{cur.f.sv}/</b> sound.</> : <><b>{cur.it.w}</b> and <b>{V.key}</b> {V.pic} share the <b>/{cur.f.sv}/</b> sound.</>} {V.tip}<br /><span lang="ja">{V.ja}</span><div className="u-row"><button className="u-btn" onClick={() => speakSeq([cur.it.w, V.key, cur.it.w], 0.75)}>🔊 Say both</button><ToolLink k="garden" /></div></div>}
+      {done && <div className="sd-explain">{multi && loudChunk ? <>The loud part of <b>{cur.it.w}</b> (<b>{loudChunk}</b>) and <b>{V.key}</b> {V.pic} share the <b>/{cur.f.sv}/</b> sound.</> : <><b>{cur.it.w}</b> and <b>{V.key}</b> {V.pic} share the <b>/{cur.f.sv}/</b> sound.</>} {V.tip}<br /><span lang="ja">{V.ja}</span>{VMAP[cur.f.sv] && <p className="sd-tip">👅 {VMAP[cur.f.sv].focus}</p>}<div className="u-row"><button className="u-btn" onClick={() => speakSeq([cur.it.w, V.key, cur.it.w], 0.75)}>🔊 Say both</button><ToolLink k="garden" /></div></div>}
       {done && <NextBtn last={r + 1 >= order.length} onClick={next} />}
     </div>
   );
@@ -355,6 +355,7 @@ export function MouthDetective({ ctx }: { ctx: GameCtx }) {
         <div><b>{cur.it.w}</b> starts with <b>/{ARPA[cur.f.first] || cur.f.first}/</b>: {cat.emoji} {cat.label}{cat.voiced ? (voiced ? ', with buzz 🐝' : ', no buzz 🤫') : ''}. <span lang="ja">{cat.ja}</span>
           {trick && <p className="sd-trick">🕵️ Spelling trick! Here “{letterPart}” makes the /{ARPA[cur.f.first] || cur.f.first}/ sound.</p>}
           {cat.tip && <p className="sd-tip">💡 {cat.tip}</p>}
+          {FORGE_TIPS[ARPA[cur.f.first] || cur.f.first] && <p className="sd-tip">👉 <b>Try it:</b> {FORGE_TIPS[ARPA[cur.f.first] || cur.f.first].t}</p>}
           <ToolLink k="forge" /></div>
       </div>}
       {done && <MouthMotion key={cur.it.w} mode="sound" phones={[cur.f.first]} word={cur.it.w} title="🎬 Slow motion: the first sound" />}
@@ -491,6 +492,224 @@ function SlowMoPicker({ ctx }: { ctx: GameCtx }) {
   );
 }
 
+/* =====================================================================
+   7. 🍡 Mochi Map · 8. 👅 Tongue Shapes · 9. 💨 Pop, Hiss or Hum?
+   Built on the 2026-10 updates of the two sites: The Sound Garden (Tongue Studio,
+   Breezy’s voice tunnel, the Rooms, Kuu’s Mochi Forge) and The Sound Forge
+   (articulation cards: who touches whom, how long, where the air goes).
+   ===================================================================== */
+/* x = front→back, y = high→low (same places as the blooms on The Sound Garden chart);
+   pts/jaw/round/spread = the side-view tongue from its Tongue Studio (tip, blade, front, dorsum, root). */
+type VShape = { x: number; y: number; pts: number[][]; jaw: number; round: number; spread: number; focus: string; habit: string; fix: string };
+export const VMAP: Record<string, VShape> = {
+  'iː': { x: 12, y: 10, pts: [[100, 186], [135, 150], [180, 118], [235, 128], [284, 205]], jaw: .2, round: 0, spread: 1, focus: 'Keep the tip low; lift the front of the tongue high and forward.', habit: 'Lifting the tip', fix: 'Rest the tip behind the lower teeth and raise the front of the tongue instead.' },
+  'ɪ': { x: 26, y: 24, pts: [[100, 188], [135, 156], [180, 128], [235, 136], [288, 206]], jaw: .28, round: 0, spread: .6, focus: 'Relax and keep it short: just below “ee”, lips only lightly spread.', habit: 'Drifting up to a tense “ee”', fix: 'Let the front of the tongue sink a touch and relax the lips; keep it short.' },
+  'e': { x: 24, y: 54, pts: [[100, 188], [135, 160], [180, 135], [235, 145], [292, 208]], jaw: .4, round: 0, spread: .6, focus: 'A little lower than “ee”; let the jaw open slightly.', habit: 'Pointing the tip up', fix: 'Keep the tip down and raise only the front of the tongue, a little.' },
+  'æ': { x: 30, y: 80, pts: [[100, 196], [135, 184], [180, 172], [238, 186], [308, 218]], jaw: .85, round: 0, spread: .8, focus: 'Drop the jaw and keep the tongue forward and low. Not あ (too far back), not え (too high).', habit: 'Sliding back to “ah”', fix: 'Keep the tongue forward and spread the lips; do not pull back.' },
+  'ʌ': { x: 56, y: 66, pts: [[100, 194], [135, 186], [180, 176], [238, 174], [304, 216]], jaw: .6, round: 0, spread: .3, focus: 'Short and relaxed: jaw half open, tongue low in the middle, not far back.', habit: 'Too far back, too wide and long', fix: 'Keep it short and in the middle: open the jaw less.' },
+  'ɑː': { x: 72, y: 86, pts: [[100, 200], [135, 200], [180, 205], [240, 210], [318, 225]], jaw: 1, round: 0, spread: .2, focus: 'Let the whole tongue sink; open the jaw. Long, low and back.', habit: 'Pulling the tip back', fix: 'Open the jaw and let the whole tongue sink; leave the tip where it is.' },
+  'ɔː': { x: 81, y: 54, pts: [[100, 197], [135, 190], [182, 180], [252, 150], [312, 215]], jaw: .7, round: .6, spread: 0, focus: 'Open the jaw more than for “oh”, round the lips, and hold it long.', habit: 'Not rounding enough (オ)', fix: 'Open the jaw and round the lips; keep it long.' },
+  'ʊ': { x: 70, y: 26, pts: [[100, 194], [135, 188], [180, 170], [252, 122], [300, 200]], jaw: .3, round: .55, spread: 0, focus: 'Short and relaxed: back of the tongue up, lips only lightly round.', habit: 'Tensing into a long “oo”', fix: 'Relax the lips and let the back of the tongue drop a little; keep it short.' },
+  'uː': { x: 84, y: 12, pts: [[100, 195], [135, 190], [180, 172], [255, 112], [302, 198]], jaw: .2, round: 1, spread: 0, focus: 'Lift the BACK of the tongue and push the lips forward. Do not curl the tip.', habit: 'Curling the tip', fix: 'Keep the tip low and flat; raise the back of the tongue and push the lips forward.' },
+  'ɜː': { x: 44, y: 42, pts: [[100, 190], [135, 176], [180, 156], [240, 152], [298, 208]], jaw: .4, round: 0, spread: .2, focus: 'Tongue in the middle, jaw half open, lips relaxed. In US “bird” the tongue bunches a little.', habit: 'Opening to a full “ah” (アー)', fix: 'Stay half open with the tongue in the middle, not low and back.' },
+};
+const JP_HINTS: [string, number, number][] = [['い', 17, 14], ['え', 27, 50], ['あ', 52, 76], ['お', 78, 48], ['う', 70, 17]];
+const mapOk = (f: Info) => vowelOk(f) && !!VMAP[f.sv];
+function LoudNote({ f, seen }: { f: Info; seen: boolean }) {
+  if (f.n < 2) return null;
+  const c = f.chunks ? f.chunks[f.strong] : '';
+  return <p className="u-center u-small sd-loudnote">👂 This word has {f.n} vowel sounds. Use the <b>LOUD</b> one{c && seen ? <> (<mark className="sd-loud">{c}</mark>)</> : null}. <span lang="ja">いちばん強く読む母音で答えよう。</span></p>;
+}
+function useRounds<T>(items: T[], n = 8) { return useMemo(() => shuffle(items).slice(0, n), [items]); } // eslint-disable-line react-hooks/exhaustive-deps
+
+/* ---------- 7. 🍡 Mochi Map: drop the mochi where your tongue goes ---------- */
+export function MochiMap({ ctx }: { ctx: GameCtx }) {
+  const items = useMemo(() => withInfo(ctx.pool, mapOk), [ctx]);
+  const order = useRounds(items);
+  const [r, setR] = useState(0); const [score, setScore] = useState(0); const [first, setFirst] = useState(true);
+  const [pos, setPos] = useState<{ x: number; y: number } | null>(null); const [res, setRes] = useState<null | 'good' | 'bad'>(null); const [miss, setMiss] = useState('');
+  const svg = useRef<SVGSVGElement | null>(null); const drag = useRef(false);
+  const cur = order[r];
+  useEffect(() => { if (cur) { const t = setTimeout(() => say(cur.it.w, 0.8), 350); return () => clearTimeout(t); } return undefined; }, [cur]);
+  if (!cur) return <p className="u-msg">This unit needs more single words with clear vowels.</p>;
+  const right = cur.f.sv; const T = VMAP[right];
+  const at = (e: any) => { const b = svg.current?.getBoundingClientRect(); if (!b || !b.width) return null; return { x: Math.max(4, Math.min(96, (e.clientX - b.left) / b.width * 100)), y: Math.max(3, Math.min(87, (e.clientY - b.top) / b.height * 90)) }; };
+  const nearest = (p: { x: number; y: number }) => { let best = '', d = 1e9; for (const k of Object.keys(VMAP)) { const v = VMAP[k]; const dd = (v.x - p.x) ** 2 + (v.y * 0.9 - p.y) ** 2; if (dd < d) { d = dd; best = k; } } return best; };
+  const drop = (p: { x: number; y: number }) => {
+    const near = nearest(p); const dist = Math.hypot(T.x - p.x, T.y * 0.9 - p.y);
+    if (near === right || dist < 12) { setRes('good'); sfx.good(); burst(); ctx.record(cur.it.w, first); if (first) setScore(s => s + 1); speakSeq([cur.it.w, VOWELS[right].key], 0.8); }
+    else { setRes('bad'); setFirst(false); setMiss(near); sfx.bad(); say(VOWELS[near].key, 0.8); }
+  };
+  const down = (e: any) => { if (res === 'good') return; drag.current = true; try { (e.target as Element).setPointerCapture?.(e.pointerId); } catch { /* ignore */ } const p = at(e); if (p) { setPos(p); setRes(null); } };
+  const move = (e: any) => { if (!drag.current || res === 'good') return; const p = at(e); if (p) setPos(p); };
+  const up = (e: any) => { if (!drag.current) return; drag.current = false; const p = at(e) || pos; if (p) { setPos(p); drop(p); } };
+  const next = () => { if (r + 1 >= order.length) ctx.finish(score, order.length); else { setR(r + 1); setPos(null); setRes(null); setFirst(true); setMiss(''); } };
+  const solved = res === 'good'; const V = VOWELS[right];
+  return (
+    <div className="sd-wrap">
+      <Head r={r} rounds={order.length} score={score} />
+      <div className="sd-stage"><Word it={cur.it} big loud={cur.f.n > 1 && cur.f.chunks && solved ? { chunks: cur.f.chunks, strong: cur.f.strong } : null} /><div className="u-row"><button className="u-btn" onClick={() => say(cur.it.w, 0.8)}>🔊 Again</button><button className="u-btn" onClick={() => say(cur.it.w, 0.5)}>🐢 Slow</button></div></div>
+      <p className="u-center u-q">Where does your tongue go? Drop the mochi 🍡 on the map. <span lang="ja" className="sd-jaq">舌はどこ？ おもちを地図に置こう。</span></p>
+      <LoudNote f={cur.f} seen={solved} />
+      <div className="sd-mapbox">
+        <span className="sd-ax top">⬆ high tongue · mouth closed <span lang="ja">口を閉じる</span></span>
+        <span className="sd-ax bot">⬇ low tongue · jaw open <span lang="ja">口を大きく</span></span>
+        <span className="sd-ax lft">front<br /><span lang="ja">前</span></span><span className="sd-ax rgt">back<br /><span lang="ja">おく</span></span>
+        <svg ref={svg} className="sd-map" viewBox="0 0 100 90" preserveAspectRatio="none" onPointerDown={down} onPointerMove={move} onPointerUp={up} onPointerCancel={() => { drag.current = false; }} role="img" aria-label="Vowel map. Tap or drag to drop the mochi.">
+          <polygon points="8,5 92,5 74,84 26,84" className="sd-bed" />
+          <line x1="50" y1="5" x2="50" y2="84" className="sd-grid" /><line x1="17" y1="44" x2="83" y2="44" className="sd-grid" />
+          {!solved && JP_HINTS.map(([k, x, y]) => <text key={k} x={x} y={y} className="sd-jph" lang="ja">{k}</text>)}
+          {solved && Object.keys(VMAP).map(k => <g key={k} opacity={k === right ? 1 : 0.45}><circle cx={VMAP[k].x} cy={VMAP[k].y * 0.9} r={k === right ? 5 : 3} fill={VOWELS[k].color} /><text x={VMAP[k].x} y={VMAP[k].y * 0.9 + (k === right ? 10 : 7)} className={'sd-mk' + (k === right ? ' on' : '')}>{VOWELS[k].key}</text></g>)}
+          {res === 'bad' && miss && <g><circle cx={VMAP[miss].x} cy={VMAP[miss].y * 0.9} r="3" fill="none" className="sd-missring" /><text x={VMAP[miss].x} y={VMAP[miss].y * 0.9 - 5} className="sd-mk">{VOWELS[miss].pic} {VOWELS[miss].key}</text></g>}
+          {pos && <text x={pos.x} y={pos.y + 3} className={'sd-mochi' + (res ? ' ' + res : '')}>🍡</text>}
+        </svg>
+      </div>
+      {res === 'bad' && <p className="u-center sd-no">That spot sounds like <b>{VOWELS[miss].pic} {VOWELS[miss].key}</b>. Listen again and move the mochi! <span lang="ja">もう一回！</span></p>}
+      {solved && <div className="sd-explain"><b>{cur.it.w}</b> and <b>{V.key}</b> {V.pic} share <b>/{right}/</b>. {T.focus} <br /><span lang="ja">{V.ja}</span>
+        <p className="sd-tip">⚠️ Watch out: <b>{T.habit}</b>. ✅ {T.fix}</p>
+        <div className="u-row"><button className="u-btn" onClick={() => speakSeq([cur.it.w, V.key, cur.it.w], 0.75)}>🔊 Say both</button><ToolLink k="garden" /></div></div>}
+      {solved && <NextBtn last={r + 1 >= order.length} onClick={next} />}
+    </div>
+  );
+}
+
+/* ---------- 8. 👅 Tongue Shapes: which side view makes this vowel? ---------- */
+function curve(p: number[][]) { let d = `M${p[0][0]} ${p[0][1]}`; for (let i = 1; i < p.length; i++) { const a = p[i - 1], b = p[i]; const mx = (a[0] + b[0]) / 2, my = (a[1] + b[1]) / 2; d += i === 1 ? ` L${mx} ${my}` : ` Q${a[0]} ${a[1]} ${mx} ${my}`; } const l = p[p.length - 1]; return d + ` L${l[0]} ${l[1]}`; }
+export function TongueSVG({ v, small = false }: { v: VShape; small?: boolean }) {
+  const lipX = 78 - v.round * 18; const lipGap = 6 + v.jaw * 30; const lipT = 7 - v.spread * 3 + v.round * 2;
+  const jawY = 175 + v.jaw * 40; const pts = v.pts.map(([x, y]) => [x, y + v.jaw * 18]);
+  const top = curve(pts); const tongue = top + ` L330 ${jawY + 60} L100 ${jawY + 60} Z`;
+  return (
+    <svg viewBox="40 60 320 230" className={'sd-tng' + (small ? ' small' : '')} role="img" aria-label="Side view of the mouth and tongue">
+      <path d="M92 150 C130 98 230 86 300 112 C322 122 334 150 334 190 L334 290" className="sd-tng-roof" />
+      <path d={`M92 ${jawY} L100 ${jawY + 8} L100 ${jawY + 60}`} className="sd-tng-roof" />
+      <path d={tongue} className="sd-tng-body" />
+      <path d={top} className="sd-tng-line" />
+      <ellipse cx={lipX} cy={150 - lipGap / 2 - lipT / 2} rx={11 - v.spread * 2 + v.round * 3} ry={lipT} className="sd-tng-lip" />
+      <ellipse cx={lipX} cy={150 + lipGap / 2 + lipT / 2 + v.jaw * 10} rx={11 - v.spread * 2 + v.round * 3} ry={lipT} className="sd-tng-lip" />
+      {!small && <g className="sd-lbl"><text x="56" y="120">lips</text><text x="190" y="84">roof</text><text x="300" y="276">throat</text></g>}
+    </svg>
+  );
+}
+export function TongueShapes({ ctx }: { ctx: GameCtx }) {
+  const items = useMemo(() => withInfo(ctx.pool, mapOk), [ctx]);
+  const order = useRounds(items);
+  const [r, setR] = useState(0); const [score, setScore] = useState(0); const [marks, setMarks] = useState<Record<number, string>>({}); const [done, setDone] = useState(false); const [first, setFirst] = useState(true);
+  const cur = order[r];
+  const opts = useMemo(() => {
+    if (!cur) return [];
+    const right = cur.f.sv; const R = VMAP[right]; const inWord = new Set(cur.f.vowels.map(x => x.v));
+    const far = shuffle(Object.keys(VMAP).filter(k => k !== right && !inWord.has(k) && Math.hypot(VMAP[k].x - R.x, VMAP[k].y - R.y) > 26));
+    const picks: string[] = []; for (const k of far) { if (picks.every(p => Math.hypot(VMAP[p].x - VMAP[k].x, VMAP[p].y - VMAP[k].y) > 22)) picks.push(k); if (picks.length >= 2) break; }
+    return shuffle([right, ...picks]);
+  }, [cur]);
+  useEffect(() => { if (cur) { const t = setTimeout(() => say(cur.it.w, 0.8), 350); return () => clearTimeout(t); } return undefined; }, [cur]);
+  useKeys(e => { const k = parseInt(e.key, 10); if (k >= 1 && k <= opts.length) pick(k - 1); }, [opts, done, marks]);
+  function pick(i: number) {
+    if (done || !cur) return; const v = opts[i];
+    if (v === cur.f.sv) { setMarks({ ...marks, [i]: 'good' }); sfx.good(); burst(); ctx.record(cur.it.w, first); if (first) setScore(s => s + 1); setDone(true); speakSeq([cur.it.w, VOWELS[v].key], 0.8); }
+    else { setFirst(false); setMarks({ ...marks, [i]: 'bad' }); sfx.bad(); say(VOWELS[v].key, 0.8); }
+  }
+  const next = () => { if (r + 1 >= order.length) ctx.finish(score, order.length); else { setR(r + 1); setMarks({}); setDone(false); setFirst(true); } };
+  if (!cur) return <p className="u-msg">This unit needs more single words with clear vowels.</p>;
+  const T = VMAP[cur.f.sv]; const V = VOWELS[cur.f.sv];
+  return (
+    <div className="sd-wrap">
+      <Head r={r} rounds={order.length} score={score} />
+      <div className="sd-stage"><Word it={cur.it} big /><div className="u-row"><button className="u-btn" onClick={() => say(cur.it.w, 0.8)}>🔊 Again</button><button className="u-btn" onClick={() => say(cur.it.w, 0.5)}>🐢 Slow</button></div></div>
+      <p className="u-center u-q">Which mouth makes this vowel? Look at the tongue and the lips. <span lang="ja" className="sd-jaq">この母音の口はどれ？ 舌とくちびるを見よう。</span></p>
+      <LoudNote f={cur.f} seen={done} />
+      <div className="sd-tngs">
+        {opts.map((v, i) => (
+          <button key={v} className={'sd-mcard ' + (marks[i] || '')} onClick={() => pick(i)} aria-label={'Mouth ' + (i + 1)}>
+            <span className="sg-n" aria-hidden="true">{i + 1}</span>
+            <TongueSVG v={VMAP[v]} small />
+            {(done || marks[i]) && <span className="sd-mlab"><span aria-hidden="true">{VOWELS[v].pic}</span> {VOWELS[v].key} /{v}/</span>}
+          </button>
+        ))}
+      </div>
+      {done && <div className="sd-explain sd-explain-mouth"><TongueSVG v={T} />
+        <div><b>{cur.it.w}</b> uses <b>/{cur.f.sv}/</b>, like <b>{V.key}</b> {V.pic}. {T.focus}<br /><span lang="ja">{V.ja}</span>
+          <p className="sd-tip">⚠️ Common habit: <b>{T.habit}</b>. ✅ {T.fix}</p>
+          <p className="u-small">The <b>whole</b> tongue moves, not only the tip! <span lang="ja">舌先だけでなく、舌全体が動くよ。</span></p>
+          <ToolLink k="garden" /></div></div>}
+      {done && <NextBtn last={r + 1 >= order.length} onClick={next} />}
+    </div>
+  );
+}
+
+/* ---------- 9. 💨 Pop, Hiss or Hum? (where the air goes, from The Sound Forge) ---------- */
+export const FORGE_TIPS: Record<string, { t: string; jp: string }> = {
+  "p": { t: "Press your lips together. Hold one beat… now let go with a tiny puff!", jp: "Japanese ぱ is softer. In English add a puff: a tissue in front of your lips should flutter." },
+  "b": { t: "Lips together and hum from the start. Hold one beat… now pop!", jp: "Keep the buzz on right from the start, with no big puff." },
+  "t": { t: "Press your tongue tip on the bumpy ridge. Hold one beat… now let go with a tiny pop!", jp: "Japanese た touches the teeth. For English t, move back to the bumpy ridge and add a puff." },
+  "d": { t: "Tongue tip on the ridge, buzz on. Hold one beat… release!", jp: "Japanese だ touches the teeth. Move the tip back to the bumpy ridge." },
+  "k": { t: "Lift the back of your tongue up to the soft roof. Hold one beat… pop, with a puff!", jp: "English k has a stronger puff than Japanese か." },
+  "g": { t: "Back of tongue up, buzz on. Hold one beat… pop!", jp: "Same place as か, with the buzz on." },
+  "m": { t: "Close your lips and hum. Keep going as long as you like. The air leaves through your nose!", jp: "Like ん before ま: lips closed, air through the nose." },
+  "n": { t: "Tongue tip on the ridge and hum. Pinch your nose… the hum stops!", jp: "Keep the tongue tip on the bumpy ridge the whole time." },
+  "ŋ": { t: "Back of tongue up to the soft roof, then hum through your nose, like the end of “sing”.", jp: "Say it at the end of a word. Stop without adding a “g”." },
+  "f": { t: "Rest your top teeth lightly on your bottom lip. Blow: ffff… as long as you like.", jp: "ふ uses both lips. For English f, top teeth touch the bottom lip." },
+  "v": { t: "Same teeth-on-lip, now buzz: vvvv. Your lip should tickle!", jp: "Not both lips like ぶ. Teeth on lip, buzz on." },
+  "θ": { t: "Poke your tongue tip out a little so it brushes your teeth. Blow softly: thhh… hold it!", jp: "Japanese has no θ. It is not さ! Show a little tongue." },
+  "ð": { t: "Same tongue-peek, now add the hum: thhh with a buzz.", jp: "Not ざ or だ. Tongue peeks out, buzz on." },
+  "s": { t: "Teeth almost closed, tongue blade near the ridge. Leave a hair-wide gap and blow: sssss like a snake.", jp: "Like す. Before “ee”, keep it s: “see” is not し “shee”." },
+  "z": { t: "Same snake hiss, now buzz: zzzz like a bee. Hold it!", jp: "Keep it a smooth buzz, not a pop." },
+  "ʃ": { t: "Pull your tongue back a little and round your lips. Leave a hair-wide gap and blow: shhhhh, like hushing a baby.", jp: "Close to し, but round the lips a little more." },
+  "ʒ": { t: "The shhh shape with a hum on: the middle sound of “vision”. Hold it!", jp: "Like ジ without the first pop: smooth and buzzing." },
+  "tʃ": { t: "Press your tongue blade just behind the ridge. Hold a blink… now slide into shhh: tsh!", jp: "Close to チ. Round your lips a little more and make the hiss clear." },
+  "dʒ": { t: "Same as ch, but hum from the very start: j-j-jump!", jp: "Close to ジ. Start with the tongue touching, buzz on, then release." },
+  "h": { t: "Open your mouth and breathe out like fogging a mirror: hhh. Nothing in your mouth touches.", jp: "Like は. Keep lips and tongue relaxed. It is only a breath." },
+  "l": { t: "Touch your tongue tip on the ridge and keep it there. Hum: the air flows around the sides.", jp: "Japanese ら is a quick tap. For English l, the tip stays on the ridge." },
+  "r": { t: "Pull your tongue back (or curl the tip up) and touch nothing. Round your lips a little and hum: rrr.", jp: "Not ら! Nothing touches. Lips a bit round." },
+  "w": { t: "Round your lips into a tiny tunnel, then glide them open into the vowel: w-wet.", jp: "Round your lips more than for わ." },
+  "j": { t: "Tongue front near the hard roof but not touching. Glide straight into the vowel: yes.", jp: "Like や. Keep the tongue front close to the roof." },
+};
+const AIR: Record<string, 'pop' | 'hiss' | 'hum'> = { p: 'pop', b: 'pop', t: 'pop', d: 'pop', k: 'pop', g: 'pop', f: 'hiss', v: 'hiss', 'θ': 'hiss', 'ð': 'hiss', s: 'hiss', z: 'hiss', 'ʃ': 'hiss', 'ʒ': 'hiss', h: 'hiss', m: 'hum', n: 'hum', 'ŋ': 'hum' };
+const AIR_OPTS = [
+  { id: 'pop', emoji: '💥', label: 'Pop!', sub: 'Air stops, then bursts out. Very short.', ja: '息を止めて、ポン！（短い）' },
+  { id: 'hiss', emoji: '🌬️', label: 'Long air', sub: 'Air squeezes out. You can hold it: ffff, ssss.', ja: '息がずっと出る（のばせる）' },
+  { id: 'hum', emoji: '👃', label: 'Nose hum', sub: 'Air goes out through your nose: mmm.', ja: '鼻から「ん〜」' },
+];
+const airOf = (ph: string) => AIR[ARPA[ph] || ph];
+const airOk = (f: Info) => !!airOf(f.first);
+export function PopHissHum({ ctx }: { ctx: GameCtx }) {
+  const items = useMemo(() => withInfo(ctx.pool, airOk), [ctx]);
+  const order = useMemo(() => { const by: Record<string, any[]> = {}; shuffle(items).forEach(x => { const a = airOf(x.f.first); (by[a] = by[a] || []).push(x); }); const keys = shuffle(Object.keys(by)); const out: any[] = []; let k = 0, guard = 0; while (out.length < Math.min(8, items.length) && guard++ < 99) { const arr = by[keys[k % keys.length]]; if (arr.length) out.push(arr.shift()); k++; } return out; }, [items]);
+  const [r, setR] = useState(0); const [score, setScore] = useState(0); const [marks, setMarks] = useState<Record<number, string>>({}); const [done, setDone] = useState(false); const [first, setFirst] = useState(true);
+  const cur = order[r];
+  useEffect(() => { if (cur) { const t = setTimeout(() => say(cur.it.w, 0.8), 350); return () => clearTimeout(t); } return undefined; }, [cur]);
+  useKeys(e => { const k = parseInt(e.key, 10); if (k >= 1 && k <= 3) pick(k - 1); }, [cur, done, marks]);
+  function pick(i: number) {
+    if (done || !cur) return;
+    if (AIR_OPTS[i].id === airOf(cur.f.first)) { setMarks({ ...marks, [i]: 'good' }); if (AIR_OPTS[i].id === 'pop') sfx.pop(); else sfx.good(); burst(); ctx.record(cur.it.w, first); if (first) setScore(s => s + 1); setDone(true); say(cur.it.w, 0.7); }
+    else { setFirst(false); setMarks({ ...marks, [i]: 'bad' }); sfx.bad(); }
+  }
+  const next = () => { if (r + 1 >= order.length) ctx.finish(score, order.length); else { setR(r + 1); setMarks({}); setDone(false); setFirst(true); } };
+  if (!cur) return <p className="u-msg">This unit needs more single words that start with a consonant (like “dog”).</p>;
+  const ph = ARPA[cur.f.first] || cur.f.first; const tip = FORGE_TIPS[ph]; const kind = airOf(cur.f.first); const cat = catOf(cur.f.first);
+  return (
+    <div className="sd-wrap">
+      <Head r={r} rounds={order.length} score={score} />
+      <div className="sd-stage"><Word it={cur.it} big /><div className="u-row"><button className="u-btn" onClick={() => say(cur.it.w, 0.8)}>🔊 Again</button><button className="u-btn" onClick={() => say(cur.it.w, 0.5)}>🐢 Slow</button></div></div>
+      <p className="u-center u-q">Say the FIRST sound. What does the air do? <span lang="ja" className="sd-jaq">さいしょの音を言ってみて。息はどうなる？</span></p>
+      <p className="u-center u-small">🧪 Test: can you make the first sound long? Pinch your nose: does it stop? <span lang="ja">のばせる？ 鼻をつまむと止まる？</span></p>
+      <div className="sd-airs">
+        {AIR_OPTS.map((o, i) => <button key={o.id} className={'sd-paircard sd-air ' + (marks[i] || '')} onClick={() => pick(i)}><span className="sg-n" aria-hidden="true">{i + 1}</span><span className="sd-pic" aria-hidden="true">{o.emoji}</span><span className="sd-w">{o.label}</span><span className="sd-mja">{o.sub}</span><span className="sd-mja" lang="ja">{o.ja}</span></button>)}
+      </div>
+      {done && <div className="sd-explain sd-explain-mouth">
+        {cat && <MouthSVG cat={cat} voiced={cat.voiced ? samePh(cat.voiced, cur.f.first) : true} />}
+        <div><b>{cur.it.w}</b> starts with <b>/{ph}/</b>: {kind === 'pop' ? '💥 the air is trapped, then pops out. It is too short to hold.' : kind === 'hiss' ? '🌬️ the air squeezes through a small gap. You can hold it as long as you like.' : '👃 the lips or the tongue block the mouth, so the air goes out through your nose. Pinch your nose and the hum stops!'}
+          {tip && <p className="sd-tip">👉 <b>Try it:</b> {tip.t}</p>}
+          {tip && <p className="sd-tip">🇯🇵 {tip.jp}</p>}
+          {['p', 't', 'k'].includes(ph) && <p className="u-small">🧻 Puff test: hold a tissue in front of your lips. For “{ph}” it should flutter! <span lang="ja">ティッシュがゆれるかな？</span></p>}
+          <ToolLink k="forge" /></div>
+      </div>}
+      {done && <NextBtn last={r + 1 >= order.length} onClick={next} />}
+    </div>
+  );
+}
+
 /* ---------- need checks ---------- */
 export function soundNeed(id: string, pool: Item[]): string | null {
   const jhs = isJHS(gidNow());
@@ -498,9 +717,11 @@ export function soundNeed(id: string, pool: Item[]): string | null {
   if (id === 'pairs') return null;
   if (id === 'mouth') { const it = withInfo(pool, mouthOk); return it.length >= 4 && new Set(it.map(x => catOf(x.f.first).id)).size >= 2 ? null : 'This game needs more single words that start with a consonant (like “dog”).'; }
   if (id === 'stress') return withInfo(pool, stressOk).length >= 3 ? null : 'This game needs at least 3 words with 2 or more beats (like “ba-NA-na”).' + (jhs ? '' : ' Try Grade Mix!');
+  if (id === 'mochi' || id === 'tongue') { const it = withInfo(pool, mapOk); return it.length >= 4 && new Set(it.map(x => x.f.sv)).size >= 2 ? null : 'This game needs at least 4 single words (like “cat” or “moon”).'; }
+  if (id === 'air') { const it = withInfo(pool, airOk); return it.length >= 4 && new Set(it.map(x => airOf(x.f.first))).size >= 2 ? null : 'This game needs more single words that start with a consonant (like “dog” or “sun”).'; }
   if (id === 'beats') return withInfo(pool, beatOk).length >= 4 ? null : 'This game needs at least 4 single words.';
   return null;
 }
 export const SOUND_GAMES: Record<string, (p: { ctx: GameCtx }) => any> = {
-  vgarden: VowelGarden, pairs: ShipSheep, mouth: MouthDetective, stress: StressHop, beats: ClapBeats, soundlab: SoundLab,
+  vgarden: VowelGarden, pairs: ShipSheep, mouth: MouthDetective, stress: StressHop, beats: ClapBeats, mochi: MochiMap, tongue: TongueShapes, air: PopHissHum, soundlab: SoundLab,
 };
