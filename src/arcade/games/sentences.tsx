@@ -6,7 +6,6 @@ import type { GameCtx } from './types';
 import type { Item } from '../lib/core';
 import { KEY_SENTENCES, KEY_PAIRS } from '../data/keySentences';
 import { say } from '../lib/speech';
-import { f3dFor } from '../data/fluent3d';
 import { sfx } from '../lib/sfx';
 import './sentences.css';
 import { SOUND_GAMES } from './sounds';
@@ -1221,19 +1220,56 @@ export function MapGame({ ctx }: { ctx: GameCtx }) {
 }
 
 /* ===== 22. Pin the Tail on the Black Cat (directions; the mover can’t see the screen) ===== */
-/* the black cat emoji is a joined emoji that many PCs draw as "cat + black square", so use our own picture of it */
-function BlackCat({ cls }: { cls: string }) {
-  const src = f3dFor('🐈‍⬛')?.[0];
-  return src ? <img className={cls} src={src} alt="black cat" draggable={false} /> : <span className={cls}>🐈‍⬛</span>;
+/* Our own black cat, drawn in SVG: it has NO tail (the tail is a separate drawing that flies in and sticks on).
+   The 3D picture of the cat had a tail built in, and the joined emoji shows as "cat + black square" on many PCs. */
+const CAT_INK = '#1F1B33', CAT_EDGE = '#6A61A8';
+function BlackCat({ cls, mood = 'plain' }: { cls: string; mood?: 'plain' | 'sad' | 'happy' }) {
+  return (
+    <svg className={cls + ' sg-cat-' + mood} viewBox="0 0 100 100" role="img" aria-label="black cat without a tail" draggable={false}>
+      <g stroke={CAT_EDGE} strokeWidth="2" strokeLinejoin="round" fill={CAT_INK}>
+        <ellipse cx="48" cy="74" rx="24" ry="22" />
+        <circle cx="72" cy="80" r="4.5" />{/* the little stump where the tail goes */}
+        <polygon points="30,32 30,8 46,21" /><polygon points="66,32 66,8 50,21" />
+        <ellipse cx="48" cy="38" rx="20" ry="18" />
+        <ellipse cx="38" cy="93" rx="8" ry="5" /><ellipse cx="58" cy="93" rx="8" ry="5" />
+      </g>
+      <polygon points="33,26 33,15 41,22" fill="#7C5A8E" /><polygon points="63,26 63,15 55,22" fill="#7C5A8E" />
+      {mood === 'happy'
+        ? <g fill="none" stroke="#FFD84D" strokeWidth="3" strokeLinecap="round"><path d="M35 40 Q40 33 45 40" /><path d="M51 40 Q56 33 61 40" /></g>
+        : <g><ellipse cx="40" cy="39" rx="4.5" ry="5" fill="#FFD84D" /><ellipse cx="56" cy="39" rx="4.5" ry="5" fill="#FFD84D" />
+          <ellipse cx="40" cy="39.5" rx="1.8" ry="4" fill="#111" /><ellipse cx="56" cy="39.5" rx="1.8" ry="4" fill="#111" /></g>}
+      {mood === 'sad' && <g fill="none" stroke="#B9B2F0" strokeWidth="2" strokeLinecap="round"><path d="M34 30 L45 33" /><path d="M62 30 L51 33" /></g>}
+      {mood === 'sad' && <ellipse className="sg-tear" cx="35" cy="47" rx="2.2" ry="3.2" fill="#6FC3FF" />}
+      <path d="M46 46 L50 46 L48 49 Z" fill="#FF8FB1" />
+      {mood === 'happy' ? <path d="M43 49 Q48 58 53 49 Z" fill="#E0506A" stroke="#E0506A" strokeWidth="1.5" strokeLinejoin="round" />
+        : mood === 'sad' ? <path d="M44 53 Q48 49 52 53" fill="none" stroke="#B9B2F0" strokeWidth="2" strokeLinecap="round" />
+        : <path d="M44 50 Q48 54 52 50" fill="none" stroke="#B9B2F0" strokeWidth="2" strokeLinecap="round" />}
+      <g stroke="#B9B2F0" strokeWidth="1.2" strokeLinecap="round"><path d="M30 47 L17 44" /><path d="M30 51 L17 53" /><path d="M66 47 L79 44" /><path d="M66 51 L79 53" /></g>
+    </svg>
+  );
+}
+/* the tail: same 100×100 frame as the cat, so when it sits at (0,0) it joins the stump exactly */
+function CatTail({ cls, style }: { cls: string; style?: any }) {
+  const d = 'M72 80 C92 84 98 62 86 48 C82 43 85 36 90 37';
+  return (
+    <svg className={cls} viewBox="0 0 100 100" style={style} aria-hidden="true">
+      <path d={d} fill="none" stroke={CAT_EDGE} strokeWidth="11" strokeLinecap="round" />
+      <path d={d} fill="none" stroke={CAT_INK} strokeWidth="7.5" strokeLinecap="round" />
+    </svg>
+  );
 }
 export function PinTail({ ctx }: { ctx: GameCtx }) {
   const G = 7; const START = { r: G - 1, c: 3 };
   const [teams, setTeams] = useState(0); const [turn, setTurn] = useState(0); const [scores, setScores] = useState([0, 0, 0, 0]); const [round, setRound] = useState(0);
   const [phase, setPhase] = useState<'ready' | 'spin' | 'move' | 'pinned'>('ready'); const [me, setMe] = useState({ r: START.r, c: START.c, d: 0 }); const [bumps, setBumps] = useState(0); const [last, setLast] = useState('');
   const [peek, setPeek] = useState(false);
+  const timers = useRef<any[]>([]); const later = (fn: () => void, ms: number) => { timers.current.push(setTimeout(fn, ms)); };
+  useEffect(() => () => { timers.current.forEach(clearTimeout); }, []);
   const target = useMemo(() => { const opts: { r: number; c: number }[] = []; for (let r = 0; r < 3; r++) for (let c = 0; c < G; c++) opts.push({ r, c }); return rand(opts); }, [round]); // eslint-disable-line react-hooks/exhaustive-deps
   const pumpkins = useMemo(() => { const out = new Set<number>(); while (out.size < 5) { const r = 1 + Math.floor(Math.random() * (G - 2)), c = Math.floor(Math.random() * G); const i = r * G + c; if (i !== target.r * G + target.c && i !== START.r * G + START.c) out.add(i); } return out; }, [round, target]); // eslint-disable-line react-hooks/exhaustive-deps
   const ROUNDS_PER_TEAM = 2; const total = teams * ROUNDS_PER_TEAM;
+  /* every new round the cat tells the class what happened */
+  useEffect(() => { if (teams && phase === 'ready') { const t = setTimeout(() => say('I lost my tail.'), 400); return () => clearTimeout(t); } }, [teams, round, phase]); // eslint-disable-line react-hooks/exhaustive-deps
   const spin = () => { setPhase('spin'); sfx.roll(1.4); setTimeout(() => { const d = Math.floor(Math.random() * 4); setMe({ r: START.r, c: START.c, d }); setPhase('move'); say('Ready! Go!'); }, 1500); };
   const cmd = (a: 'go' | 'left' | 'right' | 'pin') => {
     if (phase !== 'move') return;
@@ -1249,18 +1285,22 @@ export function PinTail({ ctx }: { ctx: GameCtx }) {
     const dist = Math.abs(me.r - target.r) + Math.abs(me.c - target.c);
     const pts = Math.max(0, (dist === 0 ? 3 : dist === 1 ? 2 : dist === 2 ? 1 : 0) - (bumps >= 3 ? 1 : 0));
     const sc = scores.slice(); sc[turn] = (sc[turn] ?? 0) + pts; setScores(sc);
+    /* the tail glides to the cat (right away if you pinned the ❌), sticks on, and the cat meows */
+    const stuck = dist === 0 ? 450 : 1050;
     if (pts >= 2) { sfx.win(); burst(); } else sfx.good();
-    say(dist === 0 ? 'Perfect! Right on the tail spot!' : dist === 1 ? 'So close!' : 'Nice try!');
+    later(() => sfx.meow(), stuck);
+    later(() => say('I am happy.'), stuck + 450);
     setLast(dist === 0 ? `🎯 Perfect! +${pts}` : `${dist} step${dist > 1 ? 's' : ''} away: +${pts}`);
   };
   const next = () => {
+    timers.current.forEach(clearTimeout); timers.current = [];
     const n = round + 1;
     if (n >= total) { const best = Math.max(...scores.slice(0, teams)); const w = TEAM_NM.slice(0, teams).filter((_, k) => scores[k] === best); ctx.finish(1, 1, { title: (w.length > 1 ? 'Tie: ' + w.join(' & ') : w[0] + ' team wins') + ' with ' + best + ' points!' }); return; }
     setRound(n); setTurn(t => (t + 1) % teams); setPhase('ready'); setMe({ r: START.r, c: START.c, d: 0 }); setBumps(0); setLast(''); setPeek(false);
   };
   useKeys(e => { const k = e.key; if (k === 'ArrowUp') cmd('go'); else if (k === 'ArrowLeft') cmd('left'); else if (k === 'ArrowRight') cmd('right'); else if (k === 'Enter') cmd('pin'); }, [phase, me, bumps]);
   if (!teams) return (
-    <div className="u-start"><div className="u-big"><BlackCat cls="sg-catbig" /></div>
+    <div className="u-start"><div className="u-big"><BlackCat cls="sg-catbig" mood="sad" /></div>
       <p>The black cat lost its tail! One student is the <b>mover</b>: they turn their back to the screen (or close their eyes). Teammates shout directions in English. The mover repeats each one loudly, and a helper taps the button.</p>
       <p className="u-muted">Go straight · Turn left · Turn right · Stop! · Pin it!</p>
       <div className="u-row">{[2, 3, 4].map(n => <button key={n} className="u-btn u-main u-big-btn" onClick={() => setTeams(n)}>{n} teams</button>)}</div></div>
@@ -1271,15 +1311,19 @@ export function PinTail({ ctx }: { ctx: GameCtx }) {
     <div>
       <div className="sg-bids">{Array.from({ length: teams }, (_, t) => <div key={t} className={'sg-bid' + (t === turn ? ' sg-on' : '')} style={{ borderColor: TEAM_COL[t] }}><b style={{ color: TEAM_COL[t] }}>{TEAM_NM[t]}</b><span className="sg-bidv">{scores[t]}</span></div>)}</div>
       <p className="u-center u-q">{phase === 'ready' ? `${TEAM_NM[turn]} team: choose your mover!` : phase === 'spin' ? '🌀 Spin around 3 times…' : phase === 'move' ? `${TEAM_NM[turn]} team: guide the tail to the cat!` : last}</p>
-      <div className={'sg-cat' + (blind ? ' blind' : '')} style={{ gridTemplateColumns: `repeat(${G},1fr)` }}>
+      <div className={'sg-cat' + (blind ? ' blind' : '')} style={{ gridTemplateColumns: `repeat(${G},minmax(0,1fr))` }}>
         {Array.from({ length: G * G }, (_, i) => {
           const r = Math.floor(i / G), c = i % G; const here = me.r === r && me.c === c && phase !== 'ready';
           const isT = target.r === r && target.c === c;
-          /* the black cat sits IN the target cell, and the ❌ (where the tail goes) is on the cat */
+          /* the tailless black cat sits IN the target cell; the ❌ is on its stump, where the tail goes */
+          const pinned = phase === 'pinned'; const dx = me.c - target.c, dy = me.r - target.r;
           return <div key={i} className={'sg-ccell' + (isT ? ' tgt' : '') + (pumpkins.has(i) ? ' pk' : '')}>
-            {isT && <BlackCat cls="sg-catimg" />}
-            {isT && <span className="sg-spot">❌</span>}
-            {here && <span className="sg-tail">〰️<i>{arrow}</i></span>}
+            {isT && <BlackCat key={pinned ? 'happy' : 'sad' + round} cls="sg-catimg" mood={pinned ? 'happy' : 'sad'} />}
+            {isT && !pinned && <span className="sg-spot">❌</span>}
+            {isT && pinned && <CatTail key={'tail' + round} cls={'sg-catimg sg-tailfly' + (dx === 0 && dy === 0 ? ' near' : '')} style={{ '--dx': dx, '--dy': dy }} />}
+            {isT && pinned && <span className="sg-spark" style={{ animationDelay: (dx === 0 && dy === 0 ? 0.45 : 1.05) + 's' }}>✨</span>}
+            {isT && (phase === 'ready' || phase === 'spin' || pinned) && <span key={'b' + phase + round} className={'sg-cbub ' + (target.c <= 1 ? 'l' : target.c >= G - 2 ? 'r' : 'c') + (target.r === 0 ? ' dn' : ' up') + (pinned ? ' glad' : '')} style={pinned ? { animationDelay: (dx === 0 && dy === 0 ? 0.45 : 1.05) + 's' } : undefined}>{pinned ? 'Meow! I am happy.' : 'I lost my tail.'}</span>}
+            {here && !pinned && <span className="sg-tail">〰️<i>{arrow}</i></span>}
             {!here && !isT && pumpkins.has(i) ? '🎃' : null}
           </div>;
         })}
