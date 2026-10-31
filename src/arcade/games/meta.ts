@@ -6,6 +6,7 @@ import { slipNeed } from './slipmaster';
 import { langNeed } from './langacts';
 import { jhsNeed } from './jhsacts';
 import { typeNeed } from './typegames';
+import { readAlongLines } from './readalong';
 export type Tab = 'Warm up' | 'Listen' | 'Sounds' | 'Speak' | 'Read & Write' | 'Sentences' | 'Think!' | 'Team' | 'Activities' | 'Fun';
 export type Meta = { id: string; name: string; emoji: string; tab: Tab; desc: string; modes: string; isNew?: boolean; need: (pool: Item[], sents: string[], all: Item[]) => string | null };
 const pics = (n: number) => (pool: Item[]) => distinctPicCount(pool) >= n ? null : `This game needs at least ${n} different pictures.`;
@@ -13,6 +14,7 @@ export const GAME_META: Meta[] = [
   { id: 'flash', name: 'Flashcards', emoji: '🃏', tab: 'Warm up', desc: 'Tap to flip, or let Beat mode run for a class drill.', modes: '📱📺', need: p => p.length ? null : 'No words.' },
   { id: 'beat', name: 'Beat Chant', emoji: '🥁', tab: 'Warm up', desc: 'Say each word on the beat. It gets faster!', modes: '📺📱', isNew: true, need: pics(4) },
   { id: 'listen', name: 'Listen & Pick', emoji: '👂', tab: 'Listen', desc: 'Hear a word, then tap the right answer.', modes: '📱📺', need: pics(3) },
+  { id: 'readalong', name: 'Read Along', emoji: '🎤', tab: 'Listen', desc: 'Karaoke reading: words light up, the ball bounces on the strong beats. Then read it yourself!', modes: '📱📺', isNew: true, need: (_p, s, _a) => readAlongLines('', s).length ? null : 'This unit has no complete sentences to read yet.' },
   { id: 'balloon', name: 'Balloon Pop', emoji: '🎈', tab: 'Listen', desc: 'Pop the balloon you hear before it flies away.', modes: '📱📺', isNew: true, need: pics(4) },
   { id: 'whack', name: 'Whack-a-Word', emoji: '🔨', tab: 'Listen', desc: 'Moles pop up. Whack the one you hear!', modes: '📱📺', isNew: true, need: pics(4) },
   { id: 'karuta', name: 'Karuta Duel', emoji: '🎴', tab: 'Listen', desc: 'Two players. Be first to touch the card!', modes: '📱📺', isNew: true, need: pics(4) },
