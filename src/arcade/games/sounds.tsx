@@ -1,5 +1,5 @@
 // @ts-nocheck -- checked by Unit Arcade tests; skip strict type rules for this game file
-/* Unit Arcade: 🔊 Sounds tab (+ v13: Mochi Map, Tongue Shapes, Pop Hiss or Hum). Pronunciation games built on Renjith's three tools:
+/* Unit Arcade: 🔊 Sounds tab (+ v13: Mochi Map, Tongue Shapes, Pop Hiss or Hum; v14: Sound Ninja, Puff Balloons, Bottle Band, big zoomable vowel panels, Ship-or-Sheep animations). Pronunciation games built on Renjith's three tools:
    The Sound Garden (vowels), The Sound Forge (consonants) and StressScope (word stress).
    Uses only the GameCtx passed in, speech and sound, plus data/phonics.ts. */
 import { useEffect, useMemo, useRef, useState } from 'react';
@@ -12,10 +12,13 @@ import './sentences.css';
 import './sounds.css';
 import { MouthMotion } from './mouthmotion';
 import { StressChart } from './stresschart';
+import { Zoomable, VMAP, MAP_VB, spotXY, VowelMapSVG, TongueSVG, VowelPanel, VowelCompare, BreezeLanes, laneFor, Bottle, ROOM, ROOM_INFO, blow, shapeOf, GLIDE, MorphTongue, REST } from './soundviz';
 
 export const TOOL_LINKS = {
   garden: { name: 'The Sound Garden', emoji: '🌸', url: 'https://renjithadhvaith.github.io/the-sound-garden/', desc: 'A talking vowel chart, Tongue Studio, Breezy’s voice tunnel, the Rooms (why size changes the note) and Kuu’s cave games.' },
   forge: { name: 'The Sound Forge', emoji: '🔥', url: 'https://renjithadhvaith.github.io/the-sound-forge/', desc: 'How your mouth makes every consonant: who touches whom, how long, and where the air goes. With Zoom and the Read the Mouth game.' },
+  arcade: { name: 'Forge Mic Arcade', emoji: '🎤', url: 'https://renjithadhvaith.github.io/the-sound-forge/arcade.html', desc: 'Aspiration Cannon and Frequency Ninja: games you play with your voice (microphone).' },
+  zones: { name: 'Forge Battle Zones', emoji: '⚔️', url: 'https://renjithadhvaith.github.io/the-sound-forge/zones.html', desc: 'Snake vs. Giant, Tuesday Trap, Lip Busters, Twin Dragons, Rolling River.' },
   scope: { name: 'StressScope', emoji: '📈', url: 'https://renjithadhvaith.github.io/stressscope/', desc: 'Watch the voice move: word stress and rhythm.' },
 };
 
@@ -123,7 +126,7 @@ export const VOWELS: Record<string, { key: string; pic: string; color: string; t
   'ɔɪ': { key: 'boy', pic: '👦', color: '#74a3d9', tip: 'A slide: お → い.', ja: '「お」から「い」へすべる。' },
 };
 const NEAR: Record<string, string[]> = { 'iː': ['ɪ', 'eɪ'], 'ɪ': ['iː', 'e'], 'e': ['æ', 'eɪ', 'ɪ'], 'æ': ['ʌ', 'e', 'ɑː'], 'ʌ': ['æ', 'ɑː'], 'ɑː': ['ʌ', 'æ', 'ɜː'], 'ɔː': ['oʊ', 'ɑː'], 'ʊ': ['uː'], 'uː': ['ʊ'], 'ɜː': ['ɑː', 'ʌ'], 'eɪ': ['e', 'aɪ'], 'aɪ': ['eɪ', 'ɔɪ'], 'oʊ': ['ɔː', 'aʊ'], 'aʊ': ['oʊ', 'aɪ'], 'ɔɪ': ['aɪ', 'oʊ'] };
-function vowelOk(f: Info) { return f.strong >= 0 && !!VOWELS[f.sv] && (f.svNext !== 'R' || ['ɑː', 'ɔː', 'ɜː'].includes(f.sv)) && f.n <= 4; }
+function vowelOk(f: Info) { return f.strong >= 0 && !!VOWELS[f.sv] && ((f.svNext !== 'R' && f.svNext !== 'r') || ['ɑː', 'ɔː', 'ɜː'].includes(f.sv)) && f.n <= 4; }
 function Flower({ color, size = 64 }: { color: string; size?: number }) {
   const petals = Array.from({ length: 6 }, (_, i) => <ellipse key={i} cx="22" cy="8.5" rx="5.4" ry="9.2" fill={color} transform={`rotate(${i * 60} 22 22)`} />);
   return <svg className="sd-flower" width={size} height={size} viewBox="0 0 44 44" aria-hidden="true"><g className="sd-petals" opacity="0.95">{petals}</g><circle cx="22" cy="22" r="8.2" fill="#1a120a" /><circle cx="22" cy="22" r="8.2" fill={color} opacity="0.3" /></svg>;
@@ -170,6 +173,7 @@ export function VowelGarden({ ctx }: { ctx: GameCtx }) {
         ))}
       </div>
       {done && <div className="sd-explain">{multi && loudChunk ? <>The loud part of <b>{cur.it.w}</b> (<b>{loudChunk}</b>) and <b>{V.key}</b> {V.pic} share the <b>/{cur.f.sv}/</b> sound.</> : <><b>{cur.it.w}</b> and <b>{V.key}</b> {V.pic} share the <b>/{cur.f.sv}/</b> sound.</>} {V.tip}<br /><span lang="ja">{V.ja}</span>{VMAP[cur.f.sv] && <p className="sd-tip">👅 {VMAP[cur.f.sv].focus}</p>}<div className="u-row"><button className="u-btn" onClick={() => speakSeq([cur.it.w, V.key, cur.it.w], 0.75)}>🔊 Say both</button><ToolLink k="garden" /></div></div>}
+      {done && <VowelPanel v={cur.f.sv} V={VOWELS} word={cur.it.w} />}
       {done && <NextBtn last={r + 1 >= order.length} onClick={next} />}
     </div>
   );
@@ -240,14 +244,49 @@ export function ShipSheep({ ctx }: { ctx: GameCtx }) {
         {cards.map((c, i) => (
           <button key={i} className={'sd-paircard' + (pickd === i ? (i === target ? ' good' : ' bad') : '') + (solved && i !== target ? ' dim' : '')} onClick={() => tap(i)}>
             <span className="sg-n" aria-hidden="true">{i + 1}</span>
-            <span className="sd-pic" aria-hidden="true">{c.p || '🔤'}</span><span className="sd-w">{c.w}</span>
+            <span className={'sd-pic' + (c.p ? '' : ' sd-nopic')} aria-hidden="true">{c.p || '👂'}</span><span className="sd-w">{c.w}</span>
           </button>
         ))}
       </div>
       <div className="u-row"><button className="u-btn" onClick={() => play(0.8)}>🔊 Again</button><button className="u-btn" onClick={() => play(0.5)}>🐢 Slow</button>{solved && <button className="u-btn" onClick={() => speakSeq([cards[0].w, cards[1].w, cards[0].w, cards[1].w], 0.7)}>🔁 Hear both</button>}</div>
       {solved && <div className="sd-explain">{PAIR_TIPS[cur.lab] || 'Only one sound is different. Can you hear it?'}<br /><b>Your turn:</b> say both words to a partner. Can they tell which one you said? <span lang="ja">ペアに言ってみよう！</span><div className="u-row"><ToolLink k={/^[a-z] \/ |^(s|z) \/ th/.test(cur.lab) ? 'forge' : 'garden'} /></div></div>}
+      {solved && <PairCompare a={cards[0].w} b={cards[1].w} />}
       {solved && <NextBtn last={r + 1 >= rounds.length} onClick={next} />}
     </div>
+  );
+}
+
+/* After Ship or Sheep: find the one sound that differs and show it (tongue morph for vowels, breeze lanes for consonants). */
+const CONS_STORY: Record<string, string> = {
+  'b|v': 'B is a lip door that slams: POP! V is a bite: top teeth on the bottom lip, and buzzing air squeezes out. (B は口をとじてポン、V は歯をくちびるに)',
+  'f|p': 'P is a lip door that slams, then pops. F: top teeth rest on the bottom lip and the air streams out. (P はポン、F は歯をくちびるに)',
+  's|θ': 'S is a snake: the air hisses through a tiny gap behind the teeth. TH is a shy peek: the tongue tip shows between the teeth and the air slides by softly. (TH は舌を歯の間に)',
+  's|ʃ': 'Snake vs. Giant: the snake hisses through a pin-hole (s, smile). The hushing giant uses a wider gap and round lips (sh). (SH は口を丸く「シーッ」)',
+  'l|r': 'L is a stone in the river: the tongue tip touches, and the air flows around the sides. R is a floating leaf: nothing touches. (L は舌がつく、R はつかない)',
+  'f|h': 'F: the teeth on your lip squeeze the air. H: nothing squeezes, it is just a breath from the throat. (ふ ではなく F は歯を使う)',
+  'f|v': 'F and V use the same teeth-on-lip. F has no buzz, V buzzes. (のどに手を当ててみよう)',
+  'z|ð': 'Z: a bee buzz through a tiny gap. TH: tongue peeks between the teeth, with buzz.',
+};
+function diffPhones(a: string, b: string): [string, string] | null {
+  const A = info(a), B = info(b); if (!A || !B) return null;
+  for (let i = 0; i < Math.max(A.phones.length, B.phones.length); i++) if (A.phones[i] !== B.phones[i]) return [A.phones[i] || '', B.phones[i] || ''];
+  return null;
+}
+function PairCompare({ a, b }: { a: string; b: string }) {
+  const d = diffPhones(a, b); if (!d) return null;
+  const [pa, pb] = d.map(x => ARPA[x] || x);
+  if ((VOWELS[pa] || GLIDE[pa]) && (VOWELS[pb] || GLIDE[pb])) return <VowelCompare a={pa} b={pb} wa={a} wb={b} V={VOWELS} />;
+  const la = laneFor(pa, a), lb = laneFor(pb, b); if (!la || !lb) return null;
+  const ca = catOf(pa), cb = catOf(pb); const story = CONS_STORY[[pa, pb].sort().join('|')];
+  return (
+    <Zoomable title={`${a} / ${b}`}>
+      <div className="sd-vpanel">
+        <div className="sd-vhead"><span className="sd-vsym">/{pa}/ ↔ /{pb}/</span><span>Watch the air! <span lang="ja">息の流れを見よう！</span></span></div>
+        <BreezeLanes lanes={[la, lb]} />
+        {ca && cb && <div className="sd-cmouths">{[[ca, pa, a], [cb, pb, b]].map(([c, p, w]: any) => <div key={w} className="sd-cmouth"><MouthSVG cat={c} voiced={c.voiced ? samePh(c.voiced, p) : true} /><span><b>{w}</b> /{p}/: {c.emoji} {c.label}</span></div>)}</div>}
+        {story && <p className="sd-vtext">{story}</p>}
+      </div>
+    </Zoomable>
   );
 }
 
@@ -498,22 +537,7 @@ function SlowMoPicker({ ctx }: { ctx: GameCtx }) {
    Breezy’s voice tunnel, the Rooms, Kuu’s Mochi Forge) and The Sound Forge
    (articulation cards: who touches whom, how long, where the air goes).
    ===================================================================== */
-/* x = front→back, y = high→low (same places as the blooms on The Sound Garden chart);
-   pts/jaw/round/spread = the side-view tongue from its Tongue Studio (tip, blade, front, dorsum, root). */
-type VShape = { x: number; y: number; pts: number[][]; jaw: number; round: number; spread: number; focus: string; habit: string; fix: string };
-export const VMAP: Record<string, VShape> = {
-  'iː': { x: 12, y: 10, pts: [[100, 186], [135, 150], [180, 118], [235, 128], [284, 205]], jaw: .2, round: 0, spread: 1, focus: 'Keep the tip low; lift the front of the tongue high and forward.', habit: 'Lifting the tip', fix: 'Rest the tip behind the lower teeth and raise the front of the tongue instead.' },
-  'ɪ': { x: 26, y: 24, pts: [[100, 188], [135, 156], [180, 128], [235, 136], [288, 206]], jaw: .28, round: 0, spread: .6, focus: 'Relax and keep it short: just below “ee”, lips only lightly spread.', habit: 'Drifting up to a tense “ee”', fix: 'Let the front of the tongue sink a touch and relax the lips; keep it short.' },
-  'e': { x: 24, y: 54, pts: [[100, 188], [135, 160], [180, 135], [235, 145], [292, 208]], jaw: .4, round: 0, spread: .6, focus: 'A little lower than “ee”; let the jaw open slightly.', habit: 'Pointing the tip up', fix: 'Keep the tip down and raise only the front of the tongue, a little.' },
-  'æ': { x: 30, y: 80, pts: [[100, 196], [135, 184], [180, 172], [238, 186], [308, 218]], jaw: .85, round: 0, spread: .8, focus: 'Drop the jaw and keep the tongue forward and low. Not あ (too far back), not え (too high).', habit: 'Sliding back to “ah”', fix: 'Keep the tongue forward and spread the lips; do not pull back.' },
-  'ʌ': { x: 56, y: 66, pts: [[100, 194], [135, 186], [180, 176], [238, 174], [304, 216]], jaw: .6, round: 0, spread: .3, focus: 'Short and relaxed: jaw half open, tongue low in the middle, not far back.', habit: 'Too far back, too wide and long', fix: 'Keep it short and in the middle: open the jaw less.' },
-  'ɑː': { x: 72, y: 86, pts: [[100, 200], [135, 200], [180, 205], [240, 210], [318, 225]], jaw: 1, round: 0, spread: .2, focus: 'Let the whole tongue sink; open the jaw. Long, low and back.', habit: 'Pulling the tip back', fix: 'Open the jaw and let the whole tongue sink; leave the tip where it is.' },
-  'ɔː': { x: 81, y: 54, pts: [[100, 197], [135, 190], [182, 180], [252, 150], [312, 215]], jaw: .7, round: .6, spread: 0, focus: 'Open the jaw more than for “oh”, round the lips, and hold it long.', habit: 'Not rounding enough (オ)', fix: 'Open the jaw and round the lips; keep it long.' },
-  'ʊ': { x: 70, y: 26, pts: [[100, 194], [135, 188], [180, 170], [252, 122], [300, 200]], jaw: .3, round: .55, spread: 0, focus: 'Short and relaxed: back of the tongue up, lips only lightly round.', habit: 'Tensing into a long “oo”', fix: 'Relax the lips and let the back of the tongue drop a little; keep it short.' },
-  'uː': { x: 84, y: 12, pts: [[100, 195], [135, 190], [180, 172], [255, 112], [302, 198]], jaw: .2, round: 1, spread: 0, focus: 'Lift the BACK of the tongue and push the lips forward. Do not curl the tip.', habit: 'Curling the tip', fix: 'Keep the tip low and flat; raise the back of the tongue and push the lips forward.' },
-  'ɜː': { x: 44, y: 42, pts: [[100, 190], [135, 176], [180, 156], [240, 152], [298, 208]], jaw: .4, round: 0, spread: .2, focus: 'Tongue in the middle, jaw half open, lips relaxed. In US “bird” the tongue bunches a little.', habit: 'Opening to a full “ah” (アー)', fix: 'Stay half open with the tongue in the middle, not low and back.' },
-};
-const JP_HINTS: [string, number, number][] = [['い', 17, 14], ['え', 27, 50], ['あ', 52, 76], ['お', 78, 48], ['う', 70, 17]];
+const MAPK = Object.keys(VMAP);
 const mapOk = (f: Info) => vowelOk(f) && !!VMAP[f.sv];
 function LoudNote({ f, seen }: { f: Info; seen: boolean }) {
   if (f.n < 2) return null;
@@ -521,76 +545,57 @@ function LoudNote({ f, seen }: { f: Info; seen: boolean }) {
   return <p className="u-center u-small sd-loudnote">👂 This word has {f.n} vowel sounds. Use the <b>LOUD</b> one{c && seen ? <> (<mark className="sd-loud">{c}</mark>)</> : null}. <span lang="ja">いちばん強く読む母音で答えよう。</span></p>;
 }
 function useRounds<T>(items: T[], n = 8) { return useMemo(() => shuffle(items).slice(0, n), [items]); } // eslint-disable-line react-hooks/exhaustive-deps
+const vowelNames = () => { const o: Record<string, string> = {}; MAPK.forEach(k => { o[k] = VOWELS[k].key; }); return o; };
 
-/* ---------- 7. 🍡 Mochi Map: drop the mochi where your tongue goes ---------- */
+/* ---------- 7. 🍡 Mochi Map: drop the mochi on the coloured spot where your tongue goes ---------- */
 export function MochiMap({ ctx }: { ctx: GameCtx }) {
   const items = useMemo(() => withInfo(ctx.pool, mapOk), [ctx]);
   const order = useRounds(items);
   const [r, setR] = useState(0); const [score, setScore] = useState(0); const [first, setFirst] = useState(true);
-  const [pos, setPos] = useState<{ x: number; y: number } | null>(null); const [res, setRes] = useState<null | 'good' | 'bad'>(null); const [miss, setMiss] = useState('');
+  const [pos, setPos] = useState<{ x: number; y: number } | null>(null); const [hot, setHot] = useState(''); const [res, setRes] = useState<null | 'good' | 'bad'>(null); const [tried, setTried] = useState<string[]>([]);
   const svg = useRef<SVGSVGElement | null>(null); const drag = useRef(false);
+  const names = useMemo(vowelNames, []);
   const cur = order[r];
   useEffect(() => { if (cur) { const t = setTimeout(() => say(cur.it.w, 0.8), 350); return () => clearTimeout(t); } return undefined; }, [cur]);
   if (!cur) return <p className="u-msg">This unit needs more single words with clear vowels.</p>;
-  const right = cur.f.sv; const T = VMAP[right];
-  const at = (e: any) => { const b = svg.current?.getBoundingClientRect(); if (!b || !b.width) return null; return { x: Math.max(4, Math.min(96, (e.clientX - b.left) / b.width * 100)), y: Math.max(3, Math.min(87, (e.clientY - b.top) / b.height * 90)) }; };
-  const nearest = (p: { x: number; y: number }) => { let best = '', d = 1e9; for (const k of Object.keys(VMAP)) { const v = VMAP[k]; const dd = (v.x - p.x) ** 2 + (v.y * 0.9 - p.y) ** 2; if (dd < d) { d = dd; best = k; } } return best; };
-  const drop = (p: { x: number; y: number }) => {
-    const near = nearest(p); const dist = Math.hypot(T.x - p.x, T.y * 0.9 - p.y);
-    if (near === right || dist < 12) { setRes('good'); sfx.good(); burst(); ctx.record(cur.it.w, first); if (first) setScore(s => s + 1); speakSeq([cur.it.w, VOWELS[right].key], 0.8); }
-    else { setRes('bad'); setFirst(false); setMiss(near); sfx.bad(); say(VOWELS[near].key, 0.8); }
+  const right = cur.f.sv; const solved = res === 'good';
+  const at = (e: any) => { const b = svg.current?.getBoundingClientRect(); if (!b || !b.width) return null; return { x: MAP_VB.x + (e.clientX - b.left) / b.width * MAP_VB.w, y: MAP_VB.y + (e.clientY - b.top) / b.height * MAP_VB.h }; };
+  const nearest = (p: { x: number; y: number }) => { let best = MAPK[0], d = 1e9; for (const k of MAPK) { const [x, y] = spotXY(k); const dd = (x - p.x) ** 2 + (y - p.y) ** 2; if (dd < d) { d = dd; best = k; } } return best; };
+  const judge = (k: string) => {
+    const [x, y] = spotXY(k); setPos({ x, y }); setHot('');
+    if (k === right) { setRes('good'); sfx.good(); burst(); ctx.record(cur.it.w, first); if (first) setScore(s => s + 1); speakSeq([cur.it.w, VOWELS[right].key], 0.8); }
+    else { setRes('bad'); setFirst(false); setTried(t => t.includes(k) ? t : [...t, k]); sfx.bad(); say(VOWELS[k].key, 0.8); }
   };
-  const down = (e: any) => { if (res === 'good') return; drag.current = true; try { (e.target as Element).setPointerCapture?.(e.pointerId); } catch { /* ignore */ } const p = at(e); if (p) { setPos(p); setRes(null); } };
-  const move = (e: any) => { if (!drag.current || res === 'good') return; const p = at(e); if (p) setPos(p); };
-  const up = (e: any) => { if (!drag.current) return; drag.current = false; const p = at(e) || pos; if (p) { setPos(p); drop(p); } };
-  const next = () => { if (r + 1 >= order.length) ctx.finish(score, order.length); else { setR(r + 1); setPos(null); setRes(null); setFirst(true); setMiss(''); } };
-  const solved = res === 'good'; const V = VOWELS[right];
+  const down = (e: any) => { if (solved) return; drag.current = true; try { svg.current?.setPointerCapture?.(e.pointerId); } catch { /* ignore */ } const p = at(e); if (p) { setPos(p); setHot(nearest(p)); setRes(null); } };
+  const move = (e: any) => { if (!drag.current || solved) return; const p = at(e); if (p) { setPos(p); setHot(nearest(p)); } };
+  const up = (e: any) => { if (!drag.current) return; drag.current = false; const p = at(e) || pos; if (p) judge(nearest(p)); };
+  const next = () => { if (r + 1 >= order.length) ctx.finish(score, order.length); else { setR(r + 1); setPos(null); setRes(null); setFirst(true); setTried([]); setHot(''); } };
+  const miss = res === 'bad' ? tried[tried.length - 1] : '';
   return (
     <div className="sd-wrap">
       <Head r={r} rounds={order.length} score={score} />
       <div className="sd-stage"><Word it={cur.it} big loud={cur.f.n > 1 && cur.f.chunks && solved ? { chunks: cur.f.chunks, strong: cur.f.strong } : null} /><div className="u-row"><button className="u-btn" onClick={() => say(cur.it.w, 0.8)}>🔊 Again</button><button className="u-btn" onClick={() => say(cur.it.w, 0.5)}>🐢 Slow</button></div></div>
-      <p className="u-center u-q">Where does your tongue go? Drop the mochi 🍡 on the map. <span lang="ja" className="sd-jaq">舌はどこ？ おもちを地図に置こう。</span></p>
+      <p className="u-center u-q">Where does your tongue go? Drop the mochi 🍡 on a coloured spot. <span lang="ja" className="sd-jaq">舌はどこ？ 色の点におもちを置こう。</span></p>
       <LoudNote f={cur.f} seen={solved} />
       <div className="sd-mapbox">
         <span className="sd-ax top">⬆ high tongue · mouth closed <span lang="ja">口を閉じる</span></span>
         <span className="sd-ax bot">⬇ low tongue · jaw open <span lang="ja">口を大きく</span></span>
         <span className="sd-ax lft">front<br /><span lang="ja">前</span></span><span className="sd-ax rgt">back<br /><span lang="ja">おく</span></span>
-        <svg ref={svg} className="sd-map" viewBox="0 0 100 90" preserveAspectRatio="none" onPointerDown={down} onPointerMove={move} onPointerUp={up} onPointerCancel={() => { drag.current = false; }} role="img" aria-label="Vowel map. Tap or drag to drop the mochi.">
-          <polygon points="8,5 92,5 74,84 26,84" className="sd-bed" />
-          <line x1="50" y1="5" x2="50" y2="84" className="sd-grid" /><line x1="17" y1="44" x2="83" y2="44" className="sd-grid" />
-          {!solved && JP_HINTS.map(([k, x, y]) => <text key={k} x={x} y={y} className="sd-jph" lang="ja">{k}</text>)}
-          {solved && Object.keys(VMAP).map(k => <g key={k} opacity={k === right ? 1 : 0.45}><circle cx={VMAP[k].x} cy={VMAP[k].y * 0.9} r={k === right ? 5 : 3} fill={VOWELS[k].color} /><text x={VMAP[k].x} y={VMAP[k].y * 0.9 + (k === right ? 10 : 7)} className={'sd-mk' + (k === right ? ' on' : '')}>{VOWELS[k].key}</text></g>)}
-          {res === 'bad' && miss && <g><circle cx={VMAP[miss].x} cy={VMAP[miss].y * 0.9} r="3" fill="none" className="sd-missring" /><text x={VMAP[miss].x} y={VMAP[miss].y * 0.9 - 5} className="sd-mk">{VOWELS[miss].pic} {VOWELS[miss].key}</text></g>}
-          {pos && <text x={pos.x} y={pos.y + 3} className={'sd-mochi' + (res ? ' ' + res : '')}>🍡</text>}
-        </svg>
+        <VowelMapSVG svgRef={svg} spots={MAPK} names={names} labels={solved ? true : tried} hi={solved ? [right] : []} hot={hot} jp={!solved}
+          handlers={{ onPointerDown: down, onPointerMove: move, onPointerUp: up, onPointerCancel: () => { drag.current = false; setHot(''); } }}>
+          {miss && <circle cx={spotXY(miss)[0]} cy={spotXY(miss)[1]} r="6.5" fill="none" className="sd-missring" />}
+          {pos && <text x={pos.x} y={pos.y + 3.2} className={'sd-mochi' + (res ? ' ' + res : '')}>🍡</text>}
+        </VowelMapSVG>
       </div>
-      {res === 'bad' && <p className="u-center sd-no">That spot sounds like <b>{VOWELS[miss].pic} {VOWELS[miss].key}</b>. Listen again and move the mochi! <span lang="ja">もう一回！</span></p>}
-      {solved && <div className="sd-explain"><b>{cur.it.w}</b> and <b>{V.key}</b> {V.pic} share <b>/{right}/</b>. {T.focus} <br /><span lang="ja">{V.ja}</span>
-        <p className="sd-tip">⚠️ Watch out: <b>{T.habit}</b>. ✅ {T.fix}</p>
-        <div className="u-row"><button className="u-btn" onClick={() => speakSeq([cur.it.w, V.key, cur.it.w], 0.75)}>🔊 Say both</button><ToolLink k="garden" /></div></div>}
+      {res === 'bad' && <p className="u-center sd-no">That spot is <b>{VOWELS[miss].pic} {VOWELS[miss].key}</b>. Listen again and try another spot! <span lang="ja">ほかの点をためそう！</span></p>}
+      {solved && <div className="sd-explain"><b>{cur.it.w}</b> and <b>{VOWELS[right].key}</b> {VOWELS[right].pic} share <b>/{right}/</b>. <span lang="ja">{VOWELS[right].ja}</span><div className="u-row"><button className="u-btn" onClick={() => speakSeq([cur.it.w, VOWELS[right].key, cur.it.w], 0.75)}>🔊 Say both</button><ToolLink k="garden" /></div></div>}
+      {solved && <VowelPanel v={right} V={VOWELS} word={cur.it.w} />}
       {solved && <NextBtn last={r + 1 >= order.length} onClick={next} />}
     </div>
   );
 }
 
 /* ---------- 8. 👅 Tongue Shapes: which side view makes this vowel? ---------- */
-function curve(p: number[][]) { let d = `M${p[0][0]} ${p[0][1]}`; for (let i = 1; i < p.length; i++) { const a = p[i - 1], b = p[i]; const mx = (a[0] + b[0]) / 2, my = (a[1] + b[1]) / 2; d += i === 1 ? ` L${mx} ${my}` : ` Q${a[0]} ${a[1]} ${mx} ${my}`; } const l = p[p.length - 1]; return d + ` L${l[0]} ${l[1]}`; }
-export function TongueSVG({ v, small = false }: { v: VShape; small?: boolean }) {
-  const lipX = 78 - v.round * 18; const lipGap = 6 + v.jaw * 30; const lipT = 7 - v.spread * 3 + v.round * 2;
-  const jawY = 175 + v.jaw * 40; const pts = v.pts.map(([x, y]) => [x, y + v.jaw * 18]);
-  const top = curve(pts); const tongue = top + ` L330 ${jawY + 60} L100 ${jawY + 60} Z`;
-  return (
-    <svg viewBox="40 60 320 230" className={'sd-tng' + (small ? ' small' : '')} role="img" aria-label="Side view of the mouth and tongue">
-      <path d="M92 150 C130 98 230 86 300 112 C322 122 334 150 334 190 L334 290" className="sd-tng-roof" />
-      <path d={`M92 ${jawY} L100 ${jawY + 8} L100 ${jawY + 60}`} className="sd-tng-roof" />
-      <path d={tongue} className="sd-tng-body" />
-      <path d={top} className="sd-tng-line" />
-      <ellipse cx={lipX} cy={150 - lipGap / 2 - lipT / 2} rx={11 - v.spread * 2 + v.round * 3} ry={lipT} className="sd-tng-lip" />
-      <ellipse cx={lipX} cy={150 + lipGap / 2 + lipT / 2 + v.jaw * 10} rx={11 - v.spread * 2 + v.round * 3} ry={lipT} className="sd-tng-lip" />
-      {!small && <g className="sd-lbl"><text x="56" y="120">lips</text><text x="190" y="84">roof</text><text x="300" y="276">throat</text></g>}
-    </svg>
-  );
-}
 export function TongueShapes({ ctx }: { ctx: GameCtx }) {
   const items = useMemo(() => withInfo(ctx.pool, mapOk), [ctx]);
   const order = useRounds(items);
@@ -599,7 +604,7 @@ export function TongueShapes({ ctx }: { ctx: GameCtx }) {
   const opts = useMemo(() => {
     if (!cur) return [];
     const right = cur.f.sv; const R = VMAP[right]; const inWord = new Set(cur.f.vowels.map(x => x.v));
-    const far = shuffle(Object.keys(VMAP).filter(k => k !== right && !inWord.has(k) && Math.hypot(VMAP[k].x - R.x, VMAP[k].y - R.y) > 26));
+    const far = shuffle(MAPK.filter(k => k !== right && !inWord.has(k) && Math.hypot(VMAP[k].x - R.x, VMAP[k].y - R.y) > 26));
     const picks: string[] = []; for (const k of far) { if (picks.every(p => Math.hypot(VMAP[p].x - VMAP[k].x, VMAP[p].y - VMAP[k].y) > 22)) picks.push(k); if (picks.length >= 2) break; }
     return shuffle([right, ...picks]);
   }, [cur]);
@@ -612,7 +617,6 @@ export function TongueShapes({ ctx }: { ctx: GameCtx }) {
   }
   const next = () => { if (r + 1 >= order.length) ctx.finish(score, order.length); else { setR(r + 1); setMarks({}); setDone(false); setFirst(true); } };
   if (!cur) return <p className="u-msg">This unit needs more single words with clear vowels.</p>;
-  const T = VMAP[cur.f.sv]; const V = VOWELS[cur.f.sv];
   return (
     <div className="sd-wrap">
       <Head r={r} rounds={order.length} score={score} />
@@ -628,16 +632,12 @@ export function TongueShapes({ ctx }: { ctx: GameCtx }) {
           </button>
         ))}
       </div>
-      {done && <div className="sd-explain sd-explain-mouth"><TongueSVG v={T} />
-        <div><b>{cur.it.w}</b> uses <b>/{cur.f.sv}/</b>, like <b>{V.key}</b> {V.pic}. {T.focus}<br /><span lang="ja">{V.ja}</span>
-          <p className="sd-tip">⚠️ Common habit: <b>{T.habit}</b>. ✅ {T.fix}</p>
-          <p className="u-small">The <b>whole</b> tongue moves, not only the tip! <span lang="ja">舌先だけでなく、舌全体が動くよ。</span></p>
-          <ToolLink k="garden" /></div></div>}
+      {done && <VowelPanel v={cur.f.sv} V={VOWELS} word={cur.it.w} />}
+      {done && <p className="u-center"><ToolLink k="garden" /></p>}
       {done && <NextBtn last={r + 1 >= order.length} onClick={next} />}
     </div>
   );
 }
-
 /* ---------- 9. 💨 Pop, Hiss or Hum? (where the air goes, from The Sound Forge) ---------- */
 export const FORGE_TIPS: Record<string, { t: string; jp: string }> = {
   "p": { t: "Press your lips together. Hold one beat… now let go with a tiny puff!", jp: "Japanese ぱ is softer. In English add a puff: a tissue in front of your lips should flutter." },
@@ -700,6 +700,7 @@ export function PopHissHum({ ctx }: { ctx: GameCtx }) {
       {done && <div className="sd-explain sd-explain-mouth">
         {cat && <MouthSVG cat={cat} voiced={cat.voiced ? samePh(cat.voiced, cur.f.first) : true} />}
         <div><b>{cur.it.w}</b> starts with <b>/{ph}/</b>: {kind === 'pop' ? '💥 the air is trapped, then pops out. It is too short to hold.' : kind === 'hiss' ? '🌬️ the air squeezes through a small gap. You can hold it as long as you like.' : '👃 the lips or the tongue block the mouth, so the air goes out through your nose. Pinch your nose and the hum stops!'}
+          {laneFor(ph, cur.it.w) && <BreezeLanes lanes={[laneFor(ph, cur.it.w)]} />}
           {tip && <p className="sd-tip">👉 <b>Try it:</b> {tip.t}</p>}
           {tip && <p className="sd-tip">🇯🇵 {tip.jp}</p>}
           {['p', 't', 'k'].includes(ph) && <p className="u-small">🧻 Puff test: hold a tissue in front of your lips. For “{ph}” it should flutter! <span lang="ja">ティッシュがゆれるかな？</span></p>}
@@ -709,6 +710,228 @@ export function PopHissHum({ ctx }: { ctx: GameCtx }) {
     </div>
   );
 }
+
+/* =====================================================================
+   10. 🥷 Sound Ninja · 11. 🎈 Puff Balloons · 12. 🍶 Bottle Band
+   Our own tap versions (no microphone) of The Sound Forge arcade (Frequency Ninja,
+   Aspiration Cannon) and The Sound Garden Rooms (the water-bottle band).
+   ===================================================================== */
+type Card = { it: Item; first: string; sv?: string; unit: boolean };
+type BankW = [string, string, string];
+/** unit words first (their first sound passes `test`), then words from a small bank; one per word */
+function mixCards(ctx: GameCtx, test: (ph: string) => boolean, bank: BankW[]): Card[] {
+  const unit: Card[] = shuffle(withInfo(ctx.pool, f => test(ARPA[f.first] || f.first)).map(x => ({ it: x.it, first: ARPA[x.f.first] || x.f.first, unit: true })));
+  const used = new Set(unit.map(c => c.it.w.toLowerCase()));
+  const extra: Card[] = shuffle(bank.filter(([w, , f]) => test(f) && !used.has(w)).map(([w, p, f]) => ({ it: { w, p } as any, first: f, unit: false })));
+  return [...unit, ...extra];
+}
+/** n cards, taking turns between the groups (unit words come first inside each group) */
+function balance<T>(cards: T[], key: (c: T) => string, n: number): T[] {
+  const by: Record<string, T[]> = {}; cards.forEach(c => { (by[key(c)] = by[key(c)] || []).push(c); });
+  const keys = Object.keys(by); const out: T[] = []; let k = Math.floor(Math.random() * Math.max(1, keys.length)), guard = 0;
+  while (out.length < n && guard++ < 400 && keys.some(x => by[x].length)) { const g = by[keys[k % keys.length]]; if (g.length) out.push(g.shift() as T); k++; }
+  return shuffle(out);
+}
+const recordIf = (ctx: GameCtx, c: Card, ok: boolean) => { if (c.unit) ctx.record(c.it.w, ok); };
+const unZoom = (el: HTMLElement | null) => { if (!el) return 1; const r = el.getBoundingClientRect(); return r.width ? el.offsetWidth / r.width : 1; };
+
+/* ---------- 10. 🥷 Sound Ninja: shuriken for a HISS (no buzz), hammer for a BUZZ ---------- */
+const VOICE: Record<string, boolean> = { p: false, b: true, t: false, d: true, k: false, g: true, f: false, v: true, 'θ': false, 'ð': true, s: false, z: true, 'ʃ': false, 'ʒ': true, 'tʃ': false, 'dʒ': true, h: false };
+const NINJA_BANK: BankW[] = [['sun', '☀️', 's'], ['zoo', '🦓', 'z'], ['fish', '🐟', 'f'], ['van', '🚐', 'v'], ['pen', '🖊️', 'p'], ['bed', '🛏️', 'b'], ['ten', '🔟', 't'], ['dog', '🐶', 'd'], ['cat', '🐱', 'k'], ['goat', '🐐', 'g'], ['ship', '🚢', 'ʃ'], ['think', '🤔', 'θ'], ['this', '👇', 'ð'], ['chair', '🪑', 'tʃ'], ['jump', '🦘', 'dʒ'], ['hat', '👒', 'h'], ['sea', '🌊', 's'], ['vest', '🦺', 'v'], ['kite', '🪁', 'k'], ['girl', '👧', 'g']];
+function Shuriken() { return <svg viewBox="0 0 48 48" aria-hidden="true"><path d="M24 2 29 19 46 24 29 29 24 46 19 29 2 24 19 19Z" fill="#cfd8e3" stroke="#1b2333" strokeWidth="1.5" strokeLinejoin="round" /><circle cx="24" cy="24" r="5" fill="#1b2333" /></svg>; }
+function Hammer() { return <svg viewBox="0 0 48 48" aria-hidden="true"><rect x="21" y="14" width="6" height="32" rx="2" fill="#a0693a" stroke="#1b2333" strokeWidth="1.5" /><rect x="6" y="4" width="36" height="16" rx="4" fill="#ffb347" stroke="#1b2333" strokeWidth="1.5" /></svg>; }
+function Oni({ hurt }: { hurt: boolean }) {
+  return (
+    <svg viewBox="0 0 100 110" className="sd-onisvg" aria-hidden="true">
+      <path d="M22 30 L14 4 L36 22Z M78 30 L86 4 L64 22Z" fill="#f2e6c9" stroke="#3a1010" strokeWidth="2" />
+      <ellipse cx="50" cy="58" rx="40" ry="44" fill="#e0483a" stroke="#3a1010" strokeWidth="3" />
+      <path d="M22 26 Q50 6 78 26 Q60 20 50 22 Q40 20 22 26Z" fill="#2b1741" />
+      {hurt ? <g stroke="#3a1010" strokeWidth="4" strokeLinecap="round"><path d="M28 46 l12 10 M40 46 l-12 10 M60 46 l12 10 M72 46 l-12 10" /></g>
+        : <g><path d="M26 44 L44 50" stroke="#3a1010" strokeWidth="4" strokeLinecap="round" /><path d="M74 44 L56 50" stroke="#3a1010" strokeWidth="4" strokeLinecap="round" /><circle cx="36" cy="56" r="6" fill="#fff" /><circle cx="64" cy="56" r="6" fill="#fff" /><circle cx="37" cy="57" r="3" fill="#111" /><circle cx="63" cy="57" r="3" fill="#111" /></g>}
+      <path d="M30 78 Q50 90 70 78 L70 84 Q50 98 30 84Z" fill="#3a1010" /><path d="M36 80 l4 8 l4 -7 M64 80 l-4 8 l-4 -7" fill="#fff" />
+    </svg>
+  );
+}
+export function SoundNinja({ ctx }: { ctx: GameCtx }) {
+  const ROUNDS = 10; const walk = ctx.relax ? 0 : ctx.tv ? 10 : 8;
+  const cards = useMemo(() => balance(mixCards(ctx, ph => ph in VOICE, NINJA_BANK), c => VOICE[c.first] ? 'v' : 'u', ROUNDS), [ctx]);
+  const [r, setR] = useState(0); const [score, setScore] = useState(0); const [streak, setStreak] = useState(0); const [best, setBest] = useState(0);
+  const [phase, setPhase] = useState<'aim' | 'fly' | 'hit' | 'miss' | 'late'>('aim'); const [weapon, setWeapon] = useState<'shuriken' | 'hammer'>('shuriken'); const [tx, setTx] = useState(300);
+  const ph = useRef('aim'); const timers = useRef<any[]>([]); const stage = useRef<HTMLDivElement | null>(null); const oni = useRef<HTMLDivElement | null>(null); const hand = useRef<HTMLDivElement | null>(null);
+  const cur = cards[r];
+  const clear = () => { timers.current.forEach(clearTimeout); timers.current = []; };
+  const later = (f: () => void, ms: number) => { timers.current.push(setTimeout(f, ms)); };
+  const setP = (p: any) => { ph.current = p; setPhase(p); };
+  useEffect(() => () => clear(), []);
+  useEffect(() => {
+    if (!cur) return undefined; clear(); setP('aim');
+    later(() => say(cur.it.w, 0.8), 350);
+    if (walk) later(() => { if (ph.current === 'aim') { setP('late'); setStreak(0); sfx.bad(); recordIf(ctx, cur, false); } }, walk * 1000 + 400);
+    return undefined;
+  }, [r]); // eslint-disable-line react-hooks/exhaustive-deps
+  const next = () => { clear(); if (r + 1 >= cards.length) ctx.finish(score, cards.length); else setR(r + 1); };
+  function hurl(kind: 'shuriken' | 'hammer') {
+    if (!cur || ph.current !== 'aim') return; clear();
+    const s = stage.current, o = oni.current, h = hand.current;
+    if (s && o && h) { const z = unZoom(s); const a = o.getBoundingClientRect(), b = h.getBoundingClientRect(); setTx(((a.left + a.width / 2) - (b.left + b.width / 2)) * z); }
+    setWeapon(kind); setP('fly'); sfx.whoosh();
+    const ok = (kind === 'hammer') === !!VOICE[cur.first];
+    later(() => {
+      recordIf(ctx, cur, ok);
+      if (ok) { setP('hit'); if (kind === 'hammer') sfx.kick(); else sfx.pop(); sfx.good(); burst(); setScore(x => x + 1); setStreak(x => { const n = x + 1; setBest(b => Math.max(b, n)); return n; }); later(next, 1700); }
+      else { setP('miss'); setStreak(0); sfx.bad(); }
+    }, 480);
+  }
+  useKeys(e => { if (e.key === '1' || e.key === 'ArrowLeft') hurl('shuriken'); else if (e.key === '2' || e.key === 'ArrowRight') hurl('hammer'); else if ((e.key === 'Enter' || e.key === ' ') && (phase === 'miss' || phase === 'late')) { e.preventDefault(); next(); } }, [cur, phase]);
+  if (!cur) return <p className="u-msg">No words here.</p>;
+  const voiced = !!VOICE[cur.first]; const answered = phase === 'hit' || phase === 'miss' || phase === 'late';
+  return (
+    <div className="sd-wrap">
+      <Head r={r} rounds={cards.length} score={score}><span>🔥 {streak}</span>{best > 1 && <span>🏆 {best}</span>}</Head>
+      <div className="sd-dojo" ref={stage}>
+        <div className="sd-ncard"><Word it={cur.it} /></div>
+        <div className="sd-ninja" ref={hand} aria-hidden="true">🥷</div>
+        <div key={'o' + r} ref={oni} className={'sd-oni' + (walk ? ' walk' : '') + (phase !== 'aim' ? ' stop' : '')} style={{ animationDuration: walk + 's' }}><div className={'sd-oni-in' + (phase === 'hit' ? ' hit' : '') + (phase === 'late' ? ' won' : '')}><Oni hurt={phase === 'hit'} /></div></div>
+        {(phase === 'fly' || phase === 'miss' || phase === 'hit') && <span key={'p' + r} className={'sd-proj ' + weapon + (phase === 'miss' ? ' bounce' : '') + (phase === 'hit' ? ' gone' : '')} style={{ ['--tx' as any]: tx + 'px' }}>{weapon === 'hammer' ? <Hammer /> : <Shuriken />}</span>}
+        {walk > 0 && phase === 'aim' && <div className="sd-ntimer" style={{ animationDuration: walk + 's' }} key={'t' + r} />}
+      </div>
+      <p className="u-center u-q">Say the FIRST sound with a hand on your throat ✋. Hiss or buzz? <span lang="ja" className="sd-jaq">のどに手を当てて最初の音を言おう。ふるえる？</span></p>
+      <div className="sd-weapons">
+        <button className={'sd-paircard sd-weapon' + (answered && !voiced ? ' good' : '')} onClick={() => hurl('shuriken')} disabled={phase !== 'aim'}><span className="sg-n" aria-hidden="true">1</span><Shuriken /><span className="sd-w">Shuriken</span><span className="sd-mja">🤫 HISS · no buzz</span><span className="sd-mja" lang="ja">ふるえない</span></button>
+        <button className={'sd-paircard sd-weapon' + (answered && voiced ? ' good' : '')} onClick={() => hurl('hammer')} disabled={phase !== 'aim'}><span className="sg-n" aria-hidden="true">2</span><Hammer /><span className="sd-w">Hammer</span><span className="sd-mja">🐝 BUZZ · throat shakes</span><span className="sd-mja" lang="ja">ふるえる</span></button>
+      </div>
+      <div className="u-row"><button className="u-btn" onClick={() => say(cur.it.w, 0.8)}>🔊 Again</button><button className="u-btn" onClick={() => say(cur.it.w, 0.5)}>🐢 Slow</button></div>
+      {answered && <div className="sd-explain">{phase === 'hit' ? '🎯 Direct hit! ' : phase === 'late' ? '⏰ The oni got too close! ' : '🛡️ Clang! '}<b>{cur.it.w}</b> starts with <b>/{cur.first}/</b>: {voiced ? '🐝 a BUZZ, so the hammer wins.' : '🤫 no buzz, so the shuriken wins.'} {FORGE_TIPS[cur.first] ? FORGE_TIPS[cur.first].t : ''}
+        {laneFor(cur.first, cur.it.w) && <BreezeLanes lanes={[laneFor(cur.first, cur.it.w)]} />}
+      </div>}
+      {(phase === 'miss' || phase === 'late') && <NextBtn last={r + 1 >= cards.length} onClick={next} />}
+    </div>
+  );
+}
+
+/* ---------- 11. 🎈 Puff Balloons: p, t, k puff out air; b, d, g do not ---------- */
+const PUFF: Record<string, boolean> = { p: true, t: true, k: true, b: false, d: false, g: false };
+const PUFF_BANK: BankW[] = [['pen', '🖊️', 'p'], ['pig', '🐷', 'p'], ['pie', '🥧', 'p'], ['panda', '🐼', 'p'], ['tea', '🍵', 't'], ['ten', '🔟', 't'], ['tiger', '🐯', 't'], ['tomato', '🍅', 't'], ['key', '🔑', 'k'], ['kite', '🪁', 'k'], ['cat', '🐱', 'k'], ['cake', '🎂', 'k'], ['bed', '🛏️', 'b'], ['bag', '👜', 'b'], ['bus', '🚌', 'b'], ['bear', '🐻', 'b'], ['dog', '🐶', 'd'], ['duck', '🦆', 'd'], ['door', '🚪', 'd'], ['doll', '🪆', 'd'], ['girl', '👧', 'g'], ['goat', '🐐', 'g'], ['game', '🎮', 'g'], ['gift', '🎁', 'g']];
+const BAL_COL = ['#ff6b6b', '#4dabf7', '#ffd43b', '#69db7c', '#da77f2', '#ffa94d', '#38d9a9', '#f783ac'];
+type Bal = { id: number; c: Card; x: number; col: string; st: 'up' | 'pop' | 'fizz' };
+export function PuffBalloons({ ctx }: { ctx: GameCtx }) {
+  const TOTAL = 14; const rise = ctx.relax ? 11 : 8; const gap = ctx.relax ? 2000 : 1500;
+  const deck = useMemo(() => balance(mixCards(ctx, ph => ph in PUFF, PUFF_BANK), c => PUFF[c.first] ? 'p' : 'n', TOTAL), [ctx]);
+  const [started, setStarted] = useState(false); const [bals, setBals] = useState<Bal[]>([]); const [over, setOver] = useState(false);
+  const [score, setScore] = useState(0); const [wrong, setWrong] = useState(0); const [puffs, setPuffs] = useState(0); const [msg, setMsg] = useState('');
+  const spawned = useRef(0); const timers = useRef<any[]>([]);
+  useEffect(() => () => timers.current.forEach(clearTimeout), []);
+  useEffect(() => {
+    if (!started) return undefined;
+    const add = () => {
+      if (spawned.current >= deck.length) return;
+      const c = deck[spawned.current]; const id = spawned.current++;
+      setBals(b => [...b, { id, c, x: 6 + Math.random() * 70, col: BAL_COL[id % BAL_COL.length], st: 'up' }]); if (PUFF[c.first]) setPuffs(n => n + 1);
+      timers.current.push(setTimeout(add, gap));
+    };
+    add(); return undefined;
+  }, [started]); // eslint-disable-line react-hooks/exhaustive-deps
+  useEffect(() => { if (started && spawned.current >= deck.length && bals.length === 0) setOver(true); }, [bals, started, deck.length]);
+  const remove = (id: number) => setBals(b => b.filter(x => x.id !== id));
+  const tap = (b: Bal) => {
+    if (b.st !== 'up') return; say(b.c.it.w, 0.9); recordIf(ctx, b.c, !!PUFF[b.c.first]);
+    if (PUFF[b.c.first]) { sfx.pop(); setScore(s => s + 1); setMsg(`💨 “${b.c.it.w}” starts with /${b.c.first}/: a puff of air!`); setBals(x => x.map(y => y.id === b.id ? { ...y, st: 'pop' } : y)); timers.current.push(setTimeout(() => remove(b.id), 520)); }
+    else { sfx.bad(); setWrong(s => s + 1); setMsg(`🤫 “${b.c.it.w}” starts with /${b.c.first}/: no puff. Leave it!`); setBals(x => x.map(y => y.id === b.id ? { ...y, st: 'fizz' } : y)); }
+  };
+  if (!deck.length) return <p className="u-msg">No words here.</p>;
+  if (!started) return (
+    <div className="sd-wrap sd-puffstart">
+      <p className="u-center u-q">Pop only the <b>PUFF</b> balloons! <span lang="ja" className="sd-jaq">「息がポッと出る」ふうせんだけ割ろう！</span></p>
+      <div className="sd-pufflist"><div className="sd-puffgo">💨 <b>p · t · k</b><br />pen, ten, cat<br /><span>A puff of air: POP them!</span></div><div className="sd-puffno">🤫 <b>b · d · g</b><br />bed, dog, girl<br /><span>No puff: leave them.</span></div></div>
+      <p className="u-center u-small">🧻 Hold a tissue in front of your lips and say “pen”, then “Ben”. It flutters only for the puff! <span lang="ja">ティッシュがゆれるのは p t k だけ。</span></p>
+      <div className="u-row"><button className="u-btn u-main u-big-btn" onClick={() => { sfx.good(); setStarted(true); }}>🎈 Start</button></div>
+    </div>
+  );
+  if (over) {
+    const pts = Math.max(0, score - wrong);
+    return (
+      <div className="sd-wrap"><div className="sd-explain u-center">
+        <p className="u-q">🎈 You popped <b>{score}</b> of <b>{puffs}</b> puff balloons{wrong ? <> and tapped <b>{wrong}</b> no-puff balloon{wrong > 1 ? 's' : ''}</> : null}.</p>
+        <p>In English, <b>p, t, k</b> at the start of a word come with a little puff of air. <b>b, d, g</b> don’t. That puff helps people hear “pie” and not “buy”. <span lang="ja">英語の p t k は息が強く出るよ。</span></p>
+        <div className="u-row"><button className="u-btn u-main u-big-btn" onClick={() => ctx.finish(pts, Math.max(1, puffs))}>See my score ➜</button></div>
+      </div></div>
+    );
+  }
+  return (
+    <div className="sd-wrap">
+      <div className="u-stats"><span>💨 {score} / {puffs}</span><span>🤫 {wrong}</span><span>🎈 {Math.max(0, deck.length - spawned.current)} left</span></div>
+      <div className="sd-sky">
+        {bals.map(b => (
+          <div key={b.id} className="sd-bal" style={{ left: b.x + '%', animationDuration: rise + 's' }} onAnimationEnd={e => { if (e.target === e.currentTarget) remove(b.id); }}>
+            <button className={'sd-bal-in ' + b.st} onClick={() => tap(b)} aria-label={b.c.it.w}>
+              <svg viewBox="0 0 92 116" aria-hidden="true"><ellipse cx="46" cy="44" rx="40" ry="42" fill={b.col} stroke="#1b2333" strokeWidth="2" /><ellipse cx="32" cy="28" rx="9" ry="14" fill="#fff" opacity=".35" /><path d="M42 86h8l-4 8Z" fill={b.col} /><path d="M46 94q-8 10 0 20" fill="none" stroke="#1b2333" strokeWidth="2" /></svg>
+              <span className="sd-bal-w">{isEmojiPic(b.c.it.p) && <i>{b.c.it.p}</i>}{b.c.it.w}</span>
+              {b.st === 'pop' && <span className="sd-bal-boom">💥<small>puff!</small></span>}
+              {b.st === 'fizz' && <span className="sd-bal-fizz">🤫 /{b.c.first}/</span>}
+            </button>
+          </div>
+        ))}
+        <div className="sd-cannon" aria-hidden="true">💨</div>
+      </div>
+      <p className="u-center sd-pmsg" aria-live="polite">{msg || 'Tap a balloon to say it. Pop only p, t, k words! 💨'}</p>
+    </div>
+  );
+}
+
+/* ---------- 12. 🍶 Bottle Band: which bottle sings like your mouth's front room? ---------- */
+const BAND: Record<string, 'high' | 'mid' | 'low'> = { 'iː': 'high', 'ɪ': 'high', 'e': 'high', 'ɜː': 'mid', 'ʌ': 'mid', 'uː': 'low', 'ʊ': 'low', 'ɔː': 'low' };
+const BAND_BANK: [string, string][] = [['sheep', '🐑'], ['tree', '🌳'], ['fish', '🐟'], ['pig', '🐷'], ['bed', '🛏️'], ['egg', '🥚'], ['bird', '🐦'], ['girl', '👧'], ['cup', '🥤'], ['sun', '☀️'], ['moon', '🌙'], ['blue', '🔵'], ['book', '📖'], ['foot', '🦶'], ['ball', '⚽'], ['fork', '🍴']];
+const BOTTLES: ('high' | 'mid' | 'low')[] = ['high', 'mid', 'low'];
+export function BottleBand({ ctx }: { ctx: GameCtx }) {
+  const cards = useMemo(() => {
+    const ok = (f: Info) => vowelOk(f) && !!BAND[f.sv];
+    const unit = shuffle(withInfo(ctx.pool, ok)).map(x => ({ it: x.it, f: x.f, unit: true }));
+    const used = new Set(unit.map(c => c.f.key));
+    const extra = shuffle(BAND_BANK.filter(([w]) => !used.has(w)).map(([w, p]) => ({ it: { w, p } as any, f: info(w), unit: false })).filter(c => c.f && ok(c.f)));
+    return balance([...unit, ...extra], c => BAND[c.f.sv], 8);
+  }, [ctx]);
+  const [r, setR] = useState(0); const [score, setScore] = useState(0); const [marks, setMarks] = useState<Record<number, string>>({}); const [done, setDone] = useState(false); const [first, setFirst] = useState(true); const [on, setOn] = useState(-1); const [k, setK] = useState(0);
+  const timers = useRef<any[]>([]);
+  useEffect(() => () => timers.current.forEach(clearTimeout), []);
+  const cur = cards[r];
+  useEffect(() => { if (cur) { const t = setTimeout(() => say(cur.it.w, 0.8), 350); return () => clearTimeout(t); } return undefined; }, [cur]);
+  const ring = (i: number) => { blow(ROOM_INFO[BOTTLES[i]].hz); setOn(i); timers.current.push(setTimeout(() => setOn(o => o === i ? -1 : o), 1000)); };
+  const playAll = () => { BOTTLES.forEach((_, i) => timers.current.push(setTimeout(() => ring(i), i * 1100))); };
+  function pick(i: number) {
+    if (done || !cur) return; ring(i);
+    if (BOTTLES[i] === BAND[cur.f.sv]) { setMarks({ ...marks, [i]: 'good' }); timers.current.push(setTimeout(() => { sfx.good(); burst(); }, 500)); if (cur.unit) ctx.record(cur.it.w, first); if (first) setScore(s => s + 1); setDone(true); setK(x => x + 1); }
+    else { setFirst(false); setMarks({ ...marks, [i]: 'bad' }); timers.current.push(setTimeout(() => sfx.bad(), 450)); }
+  }
+  useKeys(e => { const n = parseInt(e.key, 10); if (n >= 1 && n <= 3) pick(n - 1); }, [cur, done, marks]);
+  const next = () => { if (r + 1 >= cards.length) ctx.finish(score, cards.length); else { setR(r + 1); setMarks({}); setDone(false); setFirst(true); } };
+  if (!cur) return <p className="u-msg">No words here.</p>;
+  const v = cur.f.sv; const I = ROOM_INFO[BAND[v]];
+  return (
+    <div className="sd-wrap">
+      <Head r={r} rounds={cards.length} score={score} />
+      <div className="sd-stage"><Word it={cur.it} big /><div className="u-row"><button className="u-btn" onClick={() => say(cur.it.w, 0.8)}>🔊 Again</button><button className="u-btn" onClick={() => say(cur.it.w, 0.5)}>🐢 Slow</button><button className="u-btn" onClick={playAll}>🎵 Hear the bottles</button></div></div>
+      <p className="u-center u-q">Say it slowly. Which bottle sings like the FRONT room of your mouth? <span lang="ja" className="sd-jaq">口の「前のへや」と同じ音のびんはどれ？</span></p>
+      <LoudNote f={cur.f} seen={done} />
+      <div className="sd-band">
+        {BOTTLES.map((b, i) => { const B = ROOM_INFO[b]; return (
+          <button key={b} className={'sd-paircard sd-bandbtn ' + (marks[i] || '')} onClick={() => pick(i)}>
+            <span className="sg-n" aria-hidden="true">{i + 1}</span>
+            <Bottle fill={B.fill} on={on === i} label={B.name} />
+            <span className="sd-w">{B.who} {B.name}</span>
+            <span className="sd-mja">{b === 'high' ? 'Tongue up front: tiny room' : b === 'mid' ? 'Tongue in the middle' : 'Tongue back, round lips: big room'}</span>
+          </button>); })}
+      </div>
+      {done && <div className="sd-explain sd-explain-mouth">
+        <MorphTongueRooms v={v} k={k} />
+        <div><b>{cur.it.w}</b> /{v}/ → {I.who} <b>{I.name}</b>. {I.why} <span lang="ja">{I.ja}</span>
+          <p className="sd-tip">🍶 Blow across a bottle: lots of water = small air room = high note. Your tongue is the water! <span lang="ja">舌がびんの水の役。</span></p>
+          <p className="u-small">Green = front room · blue = back room. <ToolLink k="garden" /></p></div>
+      </div>}
+      {done && <NextBtn last={r + 1 >= cards.length} onClick={next} />}
+    </div>
+  );
+}
+function MorphTongueRooms({ v, k }: { v: string; k: number }) { const s = shapeOf(v); return s ? <MorphTongue from={REST} to={s} k={k} rooms /> : null; }
 
 /* ---------- need checks ---------- */
 export function soundNeed(id: string, pool: Item[]): string | null {
@@ -723,5 +946,5 @@ export function soundNeed(id: string, pool: Item[]): string | null {
   return null;
 }
 export const SOUND_GAMES: Record<string, (p: { ctx: GameCtx }) => any> = {
-  vgarden: VowelGarden, pairs: ShipSheep, mouth: MouthDetective, stress: StressHop, beats: ClapBeats, mochi: MochiMap, tongue: TongueShapes, air: PopHissHum, soundlab: SoundLab,
+  vgarden: VowelGarden, pairs: ShipSheep, mouth: MouthDetective, stress: StressHop, beats: ClapBeats, mochi: MochiMap, tongue: TongueShapes, air: PopHissHum, ninja: SoundNinja, puff: PuffBalloons, bottles: BottleBand, soundlab: SoundLab,
 };
