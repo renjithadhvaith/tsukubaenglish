@@ -55,5 +55,7 @@ export const sfx = {
   whoosh() { noise(0.3, 0.2, 0, 2000); },
   boing() { tone(300, 0.3, 'sine', 0.25, 0, 900); },
   /* 🐈‍⬛ Pin the Tail: a short "me-ow" (rises, then falls) */
+  /** blow across a bottle (Bottle Band): a breathy hiss plus a soft whistle note */
+  bottle(f = 330) { noise(0.4, 0.05, 0, 1800); tone(f, 0.9, 'sine', 0.28); tone(f * 2, 0.5, 'sine', 0.04); },
   meow() { tone(600, 0.14, 'sawtooth', 0.07, 0, 950); tone(950, 0.32, 'sawtooth', 0.07, 0.12, 520); tone(1200, 0.14, 'triangle', 0.12, 0, 1900); tone(1900, 0.32, 'triangle', 0.1, 0.12, 1000); },
 };
