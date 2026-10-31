@@ -1,5 +1,5 @@
 // @ts-nocheck -- checked by Learning Hub tests; skip strict type rules for this game file
-/* Learning Hub · 🕵️ Slip Master (JHS 1–3). Our in-app version of Renjith's Slip Master proofreading arcade
+/* Learning Hub · 🕵️ Slip Master (ES 5–6 and JHS 1–3). v18: 📘 This unit (UNIT_SLIPS tagged u:'g7/u5' + UNIT_TOPICS), 📝/🎯 test traps. Our in-app version of Renjith's Slip Master proofreading arcade
    (renjithadhvaith.github.io/slip-master) plus "Smart Slips": real mistakes clever students made, from his English folder.
    Modes: 🎯 Mixed (all topics up to this grade) · 💡 Smart Slips · 🔥 Tough Zone (hard + your misses) · ⭐ My Stars.
    Stars and misses are saved on this device (store 'slip.stars', 'slip.missed'). */
@@ -8,19 +8,29 @@ import type { GameCtx } from './types';
 import { store } from '../lib/core';
 import { say } from '../lib/speech';
 import { sfx } from '../lib/sfx';
-import { SLIPS, SMART_SLIPS, TOPIC_JA } from '../data/slips';
+import { SLIPS, SMART_SLIPS, UNIT_SLIPS, TOPIC_JA } from '../data/slips';
 import './slipmaster.css';
 
-const ALL = [...SMART_SLIPS, ...SLIPS];
+const ALL = [...UNIT_SLIPS, ...SMART_SLIPS, ...SLIPS];
 const BYID: Record<string, any> = {}; ALL.forEach(q => { BYID[q.id] = q; });
 function shuffle<T>(a: T[]): T[] { const r = a.slice(); for (let i = r.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); const t = r[i]; r[i] = r[j]; r[j] = t; } return r; }
+const unitNow = () => { try { return (window.location.hash.replace(/^#\/?/, '').split('/')[1]) || ''; } catch { return ''; } };
 const gidNow = () => { try { return (window.location.hash.replace(/^#\/?/, '').split('/')[0]) || ''; } catch { return ''; } };
 const getList = (k: string): string[] => { const v = store.get<string[]>(k, []); return Array.isArray(v) ? v : []; };
 const PUNCT = /^[.,!?;:—]+$/;
 const fixedSentence = (q: any) => { const t = q.t.slice(); if (q.k === 'fix') t[q.e] = q.a === '(remove)' ? '' : q.a; return t.filter((x: string) => x).join(' ').replace(/ ([.,!?;:])/g, '$1'); };
 const plainSentence = (q: any) => q.t.join(' ').replace(/ ([.,!?;:])/g, '$1');
-type Mode = 'mix' | 'smart' | 'tough' | 'stars' | 'missed';
+type Mode = 'unit' | 'mix' | 'smart' | 'tough' | 'stars' | 'missed';
+/* older topics that belong to a unit's grammar (unit questions also carry u: 'g7/u5') */
+const UNIT_TOPICS: Record<string, string[]> = {
+  'g5/u1': ['I like + plural', 'I like + food'], 'g5/u2': ['Dates', 'A birthday'], 'g5/u3': ['Can + verb', 'Play / do'], 'g5/u6': ['Bread'], 'g5/u7': ['Want to + verb'], 'g5/u8': ['Smart / slim', 'Be + verb'],
+  'g6/u1': ['My treasure', 'My favorite', 'Be + verb'], 'g6/u2': ['Days', 'Meals'], 'g6/u3': ['Enjoy + -ing', 'Last summer', 'Go + -ing'], 'g6/u4': ['Want to + verb'], 'g6/u5': ['It is from'], 'g6/u6': ['Sea', 'The Arctic', 'Fish', 'Plastic', 'Kinds (generic)'], 'g6/u7': ['Last summer', 'Enjoy + -ing', 'Plurals'], 'g6/u8': ['Want to + verb'],
+  'g7/u0': ['Be + verb', 'Questions'], 'g7/u1': ['Be + verb', 'Questions'], 'g7/u2': ['Can + verb'], 'g7/u3': ['On foot', 'By bus', 'Articles'], 'g7/u4': ['Plurals', 'Much vs many', 'A pair of', 'Fish', 'Dozen'], 'g7/u6': ['Reflexive pronouns'], 'g7/u7': ['Now / -ing', 'Stative verbs'], 'g7/u8': ['Want to + verb', 'Verb + infinitive'], 'g7/u9': ['Did + verb', 'Last / next', 'Last summer'],
+  'g8/u0': ['Did + verb', 'Last / next', 'Last summer'], 'g8/u2': ['Because / because of'], 'g8/u3': ['It is ~ for ~ to', 'Superlatives', 'Verb + infinitive', 'Would like'], 'g8/u4': ['Verb + gerund', 'Get used to', 'Enjoy + -ing'], 'g8/u6': ['Comparatives', 'Superlatives'],
+  'g9/u2': ['Recently', 'While'], 'g9/u3': ['Want + person + to', 'It is ~ for ~ to', 'Together / with'], 'g9/u4': ['Indirect questions'], 'g9/u5': ['Who vs which', 'Who vs whom', "Whose vs who's"], 'g9/u6': ['If I were', 'I wish'],
+};
 const MODES: { id: Mode; emoji: string; name: string; ja: string; desc: string }[] = [
+  { id: 'unit', emoji: '📘', name: 'This unit', ja: 'この単元', desc: 'Questions for this unit’s grammar.' },
   { id: 'mix', emoji: '🎯', name: 'Mixed', ja: 'ミックス', desc: 'All topics up to your grade.' },
   { id: 'smart', emoji: '💡', name: 'Smart Slips', ja: 'かしこいまちがい', desc: 'Real mistakes clever students made.' },
   { id: 'tough', emoji: '🔥', name: 'Tough Zone', ja: 'むずかしい問題', desc: 'Only hard ones + your past misses.' },
@@ -28,16 +38,17 @@ const MODES: { id: Mode; emoji: string; name: string; ja: string; desc: string }
 ];
 
 function poolFor(mode: Mode, grade: number, topic: string): any[] {
-  const g = grade >= 7 && grade <= 9 ? grade : 9; const stars = getList('slip.stars'); const missed = getList('slip.missed');
-  let base = mode === 'stars' ? ALL.filter(q => stars.includes(q.id)) : mode === 'missed' ? ALL.filter(q => missed.includes(q.id)) : ALL.filter(q => q.g <= g);
-  if (topic !== 'all') base = base.filter(q => q.tp === topic);
+  const g = grade >= 5 && grade <= 9 ? grade : 9; const stars = getList('slip.stars'); const missed = getList('slip.missed');
+  const uk = 'g' + g + '/' + unitNow(); const ut = UNIT_TOPICS[uk] || [];
+  let base = mode === 'unit' ? ALL.filter(q => q.u === uk || (!q.u && q.g <= g && ut.includes(q.tp))) : mode === 'stars' ? ALL.filter(q => stars.includes(q.id)) : mode === 'missed' ? ALL.filter(q => missed.includes(q.id)) : ALL.filter(q => q.g <= g);
+  if (topic !== 'all' && mode !== 'unit') base = base.filter(q => q.tp === topic);
   if (mode === 'smart') base = base.filter(q => q.sm);
   if (mode === 'tough') base = base.filter(q => q.d >= 3 || missed.includes(q.id));
   return base;
 }
 function deckFrom(pool: any[], n: number, mode: Mode): any[] {
   const fix = shuffle(pool.filter(q => q.k === 'fix')); const judge = shuffle(pool.filter(q => q.k === 'judge'));
-  const nj = mode === 'stars' || mode === 'missed' ? judge.length : Math.min(judge.length, Math.round(n * 0.25));
+  const nj = mode === 'stars' || mode === 'missed' || mode === 'unit' ? judge.length : Math.min(judge.length, Math.round(n * 0.25));
   const out = [...judge.slice(0, nj), ...fix.slice(0, n - Math.min(nj, n))];
   if (out.length < n) out.push(...judge.slice(nj, nj + n - out.length));
   /* in Mixed, make sure a few Smart Slips show up */
@@ -46,7 +57,7 @@ function deckFrom(pool: any[], n: number, mode: Mode): any[] {
 }
 
 export function SlipMaster({ ctx }: { ctx: GameCtx }) {
-  const grade = ctx.grade >= 7 && ctx.grade <= 9 ? ctx.grade : 9;
+  const grade = ctx.grade >= 5 && ctx.grade <= 9 ? ctx.grade : 9; const es = grade <= 6;
   const N = 10; const LIVES = 3; const TIME = ctx.relax ? 0 : ctx.tv ? 40 : 30;
   const [screen, setScreen] = useState<'menu' | 'play' | 'over'>('menu');
   const [mode, setMode] = useState<Mode>('mix'); const [topic, setTopic] = useState('all');
@@ -129,18 +140,18 @@ export function SlipMaster({ ctx }: { ctx: GameCtx }) {
     return (
       <div className="sm-wrap">
         <div className="sm-hero"><span className="sm-glass" aria-hidden="true">🕵️</span><div><h2>Slip Master</h2><p>Find the slip, fix it, keep your 3 hearts! <span lang="ja">まちがいを見つけて直そう！</span></p>{best > 0 && <p className="sm-best">🏆 Best: {best}</p>}</div></div>
-        <div className="sm-modes">
+        <div className={'sm-modes' + (counts.unit ? ' with-unit' : '')}>
           {MODES.map(m => (
             <button key={m.id} className={'sm-mode ' + m.id} onClick={() => start(m.id)} disabled={!counts[m.id]}>
               <span className="sm-memo" aria-hidden="true">{m.emoji}</span><b>{m.name}</b><span lang="ja" className="sm-mja">{m.ja}</span><span className="sm-mdesc">{m.desc}</span>
-              <span className="sm-count">{counts[m.id] ? counts[m.id] + ' questions' : m.id === 'stars' ? 'Tap ☆ on a question to save it' : 'none yet'}</span>
+              <span className="sm-count">{counts[m.id] ? counts[m.id] + ' questions' : m.id === 'stars' ? 'Tap ☆ on a question to save it' : m.id === 'unit' ? 'Try Mixed for this unit' : 'none yet'}</span>
             </button>))}
         </div>
         <div className="u-row sm-tools">
           <label className="u-sel">Topic <select value={topic} onChange={e => setTopic(e.target.value)}><option value="all">All topics</option>{topics.map(t => <option key={t} value={t}>{t}{TOPIC_JA[t] ? ' · ' + TOPIC_JA[t] : ''}</option>)}</select></label>
           {missedN > 0 && <button className="u-btn" onClick={() => start('missed')}>🔁 Replay my {missedN} misses</button>}
         </div>
-        <p className="u-small u-center">Grade {grade} plays everything up to NH{grade - 6}. {TIME ? `${TIME} seconds per question.` : 'Relax mode: no timer.'} <span lang="ja">「No slip」ボタン＝まちがいなし。</span></p>
+        <p className="u-small u-center">{es ? `Grade ${grade}: elementary questions (NH5–6).` : `Grade ${grade} plays everything up to NH${grade - 6}.`} {TIME ? `${TIME} seconds per question.` : 'Relax mode: no timer.'} <span lang="ja">「No slip」ボタン＝まちがいなし。</span></p>
       </div>
     );
   }
@@ -174,11 +185,12 @@ export function SlipMaster({ ctx }: { ctx: GameCtx }) {
       <div className={'sm-card' + (q.sm ? ' smart' : '')}>
         <div className="sm-cardtop"><span className="sm-topic">{q.tp}{TOPIC_JA[q.tp] ? <small lang="ja"> {TOPIC_JA[q.tp]}</small> : null}</span><span className="sm-diff" aria-label={'Difficulty ' + q.d}>{'●'.repeat(q.d)}{'○'.repeat(3 - q.d)}</span>
           <button className={'sm-star' + (starred ? ' on' : '')} onClick={() => toggleStar(q.id)} aria-label={starred ? 'Unstar' : 'Star this question'} title="Star it to play later">{starred ? '★' : '☆'}</button></div>
-        {q.sm && <p className="sm-smartlab">💡 A smart student wrote: <span lang="ja">かしこい生徒の文</span></p>}
+        {q.sm && !q.u && <p className="sm-smartlab">💡 A smart student wrote: <span lang="ja">かしこい生徒の文</span></p>}
+        {q.tr && <p className="sm-smartlab trap">📝 Test-style question <span lang="ja">テストによく出る</span></p>}
         <p className="sm-sent">
           {q.t.map((w: string, i: number) => {
             const slip = showSlip && i === q.e; const fixedNow = phase === 'done' && slip;
-            return <button key={i} className={'sm-w' + (PUNCT.test(w) ? ' p' : '') + (slip ? (ok ? ' fixed' : ' slip') : '') + (tapBad === i ? ' bad' : '')} onClick={() => tapWord(i)} disabled={phase !== 'find'}>
+            return <button key={i} className={'sm-w' + (PUNCT.test(w) ? ' p' : '') + (slip ? (ok ? ' sm-fixw' : ' slip') : '') + (tapBad === i ? ' bad' : '')} onClick={() => tapWord(i)} disabled={phase !== 'find'}>
               {fixedNow && ok ? (q.a === '(remove)' ? <s>{w}</s> : <><s>{w}</s> <b>{q.a}</b></>) : w}</button>;
           })}
         </p>
@@ -188,12 +200,13 @@ export function SlipMaster({ ctx }: { ctx: GameCtx }) {
         {msg && phase !== 'done' && <p className="sm-msg">{msg}</p>}
       </div>
       {phase === 'done' && <div className={'sm-explain' + (ok ? ' ok' : ' no')}>
-        <p className="sm-verdict">{ok ? (clean ? '✅ Slip spotted!' : '👍 Fixed (no bonus)') : '❌ ' + (msg || 'Not this time.')}</p>
+        <p className="sm-verdict">{ok ? (q.k === 'judge' ? '✅ Right, no slip here!' : clean ? '✅ Slip spotted!' : '👍 Fixed (no bonus)') : '❌ ' + (msg || 'Not this time.')}</p>
         <p className="sm-fixed">“{fixedSentence(q)}” <button className="u-btn sm-hear" onClick={() => say(fixedSentence(q), 0.8)}>🔊</button></p>
         {q.k === 'judge' && <p>✔️ This sentence was correct. {q.n}</p>}
         {q.k === 'fix' && q.x && <ul className="sm-why">{q.x.map((l: string, i: number) => <li key={i}>{l}</li>)}</ul>}
         {q.k === 'fix' && q.n && !q.sm && <p className="sm-note">📌 {q.n}</p>}
-        {q.sm && <p className="sm-smart">💡 <b>Why it was smart:</b> {q.sm}</p>}
+        {q.sm && <p className="sm-smart">💡 <b>{q.u ? 'Why it’s a smart mistake:' : 'Why it was smart:'}</b> {q.sm}</p>}
+        {q.tr && <p className="sm-smart trap">🎯 <b>Test trap:</b> {q.tr}</p>}
         {q.ja && <p lang="ja" className="sm-ja">{q.ja}</p>}
         {q.src && <p className="sm-src">📁 From Renjith’s English folder: {q.src}</p>}
         <div className="u-row"><button className={'u-btn sm-starbtn' + (starred ? ' on' : '')} onClick={() => toggleStar(q.id)}>{starred ? '★ Starred' : '☆ Star it'}</button><button className="u-btn u-main u-big-btn" onClick={next}>{lives <= 0 ? 'Game over ➜' : qi + 1 >= deck.length ? 'See my score ➜' : 'Next ➜'}</button></div>
@@ -203,6 +216,6 @@ export function SlipMaster({ ctx }: { ctx: GameCtx }) {
 }
 
 export function slipNeed(): string | null {
-  return /^g[789]$/.test(gidNow()) ? null : 'Slip Master is for junior high (Grades 7–9). 中学生向けです。';
+  return /^g[5-9]$/.test(gidNow()) ? null : 'Slip Master is for Grades 5–9. 5年生から中学3年生向けです。';
 }
 export const SLIP_GAMES: Record<string, (p: { ctx: GameCtx }) => any> = { slips: SlipMaster };
