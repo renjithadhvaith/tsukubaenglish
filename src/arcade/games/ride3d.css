@@ -1,0 +1,34 @@
+/* 🚲 Tsukuba 3D Ride */
+.rd-start p { max-width: 36em; margin-inline: auto; }
+.rd-modes { display: grid; grid-template-columns: repeat(auto-fit, minmax(190px, 1fr)); gap: 10px; max-width: 46em; margin: 10px auto; }
+.rd-mode { display: flex; flex-direction: column; gap: 4px; padding: 12px; border-radius: 16px; border: 3px solid var(--u-line); background: var(--u-card); color: var(--u-ink); font: inherit; cursor: pointer; text-align: left; }
+.rd-mode span { font-size: .85em; opacity: .8; }
+.rd-mode.on { border-color: #ff8a1f; background: color-mix(in srgb, #ff8a1f 14%, var(--u-card)); }
+.rd-opts { justify-content: center; gap: 8px; flex-wrap: wrap; }
+.rd-chip { border: 2px solid var(--u-line); background: var(--u-card); color: var(--u-ink); border-radius: 999px; padding: 5px 12px; font: inherit; cursor: pointer; }
+.rd-chip.on { border-color: #ff8a1f; font-weight: 700; }
+.rd-credit { opacity: .7; }
+.rd-wrap { display: flex; flex-direction: column; gap: 8px; align-items: stretch; color: var(--u-ink); }
+.rd-top { display: flex; justify-content: space-between; align-items: center; gap: 8px; flex-wrap: wrap; }
+.rd-goal { font-weight: 800; font-size: 1.25em; padding: 4px 14px; border-radius: 999px; background: var(--u-card); box-shadow: 0 3px 10px var(--u-shade, rgba(0,0,0,.12)); }
+.rd-stage { position: relative; width: 100%; height: min(58vh, 72vw); min-height: 240px; border-radius: 18px; overflow: hidden; background: #9fd8ff; box-shadow: 0 6px 20px var(--u-shade, rgba(0,0,0,.15)); }
+.rd-tv .rd-stage { height: min(64vh, 60vw); }
+.rd-host, .rd-canvas { position: absolute; inset: 0; width: 100% !important; height: 100% !important; display: block; touch-action: manipulation; }
+.rd-over { position: absolute; inset: 0; display: grid; place-items: center; text-align: center; background: rgba(255,255,255,.75); color: #222; font-weight: 700; padding: 16px; }
+.rd-mini { position: absolute; right: 8px; bottom: 8px; width: 110px; height: 110px; border-radius: 12px; border: 3px solid rgba(255,255,255,.9); box-shadow: 0 2px 8px rgba(0,0,0,.25); }
+.rd-cams { position: absolute; left: 8px; top: 8px; }
+.rd-cams .rd-chip { background: rgba(255,255,255,.88); color: #222; }
+.rd-done { position: absolute; left: 50%; top: 14%; transform: translateX(-50%); display: flex; flex-direction: column; align-items: center; gap: 4px; padding: 10px 20px; border-radius: 18px; background: rgba(255,255,255,.92); color: #222; font-size: clamp(20px, 4vw, 34px); animation: rd-pop .45s ease-out; }
+@keyframes rd-pop { 0% { transform: translateX(-50%) scale(.6); opacity: 0; } 100% { transform: translateX(-50%) scale(1); opacity: 1; } }
+.rd-msg { text-align: center; font-weight: 700; min-height: 1.4em; }
+.rd-pad { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; }
+.rd-side { grid-template-columns: 1fr 1fr; }
+.rd-b { display: flex; flex-direction: column; align-items: center; gap: 2px; font-size: clamp(22px, 4.6vw, 34px); padding: 10px 4px; color: var(--u-ink); }
+.rd-b span { font-size: 13px; font-weight: 700; }
+.rd-side .rd-b { font-size: clamp(18px, 3.6vw, 26px); }
+.rd-go { background: color-mix(in srgb, #3fae49 18%, var(--u-card)); }
+.rd-stop { background: color-mix(in srgb, #e53935 16%, var(--u-card)); }
+.rd-tools { justify-content: center; flex-wrap: wrap; gap: 6px; }
+@media (max-width: 520px) { .rd-mini { width: 86px; height: 86px; } .rd-b span { font-size: 11px; } }
+@media (prefers-reduced-motion: reduce) { .rd-done { animation: none; } }
+.rd-next { display: flex; justify-content: center; }

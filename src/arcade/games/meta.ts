@@ -50,6 +50,7 @@ export const GAME_META: Meta[] = [
   { id: 'corners', name: 'Four Corners Bomb', emoji: '💥', tab: 'Team', desc: 'Move to a corner, say its word, and hope the bomb misses!', modes: '📺', isNew: true, need: (p, s) => sentenceNeed('corners', p, s) },
   { id: 'missing', name: 'What’s Missing?', emoji: '🙈', tab: 'Warm up', desc: 'Remember the cards. Which one disappeared?', modes: '📺📱', isNew: true, need: (p, s) => sentenceNeed('missing', p, s) },
   { id: 'shuffle', name: 'Shell Shuffle', emoji: '🔀', tab: 'Listen', desc: 'Watch the cards move. Where is the word?', modes: '📺📱', isNew: true, need: (p, s) => sentenceNeed('shuffle', p, s) },
+  { id: 'ride3d', name: 'Tsukuba 3D Ride', emoji: '🚲', tab: 'Listen', desc: 'Ride a bike through a 3D Tsukuba town. Listen to the way, or tell a friend the way!', modes: '📺📱', isNew: true, need: (p, s, a) => sentenceNeed('map', p, s, a) },
   { id: 'map', name: 'Map Directions', emoji: '🗺️', tab: 'Speak', desc: 'Go straight, turn left… Where do you arrive?', modes: '📱📺', isNew: true, need: (p, s, a) => sentenceNeed('map', p, s, a) },
   { id: 'shark', name: 'Sharknado', emoji: '🦈', tab: 'Team', desc: 'Flip cards for points. Beware the shark and the tornado!', modes: '📺', isNew: true, need: (p, s) => sentenceNeed('shark', p, s) },
   { id: 'pintail', name: 'Pin the Tail', emoji: '🐈‍⬛', tab: 'Speak', desc: 'Guide the blindfolded mover with directions. Pin the cat’s tail!', modes: '📺', isNew: true, need: (p, s) => sentenceNeed('pintail', p, s) },
