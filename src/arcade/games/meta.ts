@@ -2,6 +2,7 @@ import { Item, distinctPicCount, isSimpleWord } from '../lib/core';
 import { abcNeed } from './abc';
 import { sentenceNeed } from './sentences';
 import { soundNeed } from './sounds';
+import { slipNeed } from './slipmaster';
 import { langNeed } from './langacts';
 import { jhsNeed } from './jhsacts';
 import { typeNeed } from './typegames';
@@ -21,6 +22,7 @@ export const GAME_META: Meta[] = [
   { id: 'memory', name: 'Memory Match', emoji: '🧠', tab: 'Read & Write', desc: 'Match each picture with its word.', modes: '📱📺', need: pics(3) },
   { id: 'sent', name: 'Sentence Builder', emoji: '🧩', tab: 'Read & Write', desc: 'Tap the words into the right order.', modes: '📱📺', need: (_p, s) => s.length ? null : 'This unit has no sentences yet.' },
   { id: 'spell', name: 'Spell Rescue', emoji: '✏️', tab: 'Read & Write', desc: 'Fill in the missing letters.', modes: '📱', isNew: true, need: p => p.filter(i => isSimpleWord(i.w)).length >= 3 ? null : 'This game needs at least 3 single words (like “apple”).' },
+  { id: 'slips', name: 'Slip Master', emoji: '🕵️', tab: 'Read & Write', desc: 'Find the slip and fix it! Smart Slips, Tough Zone and ⭐ stars.', modes: '📱📺', isNew: true, need: () => slipNeed() },
   { id: 'sound', name: 'Sound Detective', emoji: '🕵️', tab: 'Read & Write', desc: 'Find words that start or end with the same sound.', modes: '📱📺', isNew: true, need: p => p.filter(i => isSimpleWord(i.w)).length >= 6 ? null : 'This game needs more single words (like “bus”).' },
   { id: 'scramble', name: 'Scramble Sprint', emoji: '🌀', tab: 'Sentences', desc: 'Unscramble the sentence before time runs out!', modes: '📱📺', isNew: true, need: (p, s) => sentenceNeed('scramble', p, s) },
   { id: 'gap', name: 'Missing Word', emoji: '🕳️', tab: 'Sentences', desc: 'One word fell out. Put it back!', modes: '📱📺', isNew: true, need: (p, s) => sentenceNeed('gap', p, s) },
@@ -63,6 +65,10 @@ export const GAME_META: Meta[] = [
   { id: 'ninja', name: 'Sound Ninja', emoji: '🥷', tab: 'Sounds', desc: 'Throw the shuriken for a hiss, the hammer for a buzz, before the oni gets you!', modes: '📱📺', isNew: true, need: () => null },
   { id: 'puff', name: 'Puff Balloons', emoji: '🎈', tab: 'Sounds', desc: 'Pop only the balloons that start with a puff of air: p, t, k.', modes: '📱📺', isNew: true, need: () => null },
   { id: 'bottles', name: 'Bottle Band', emoji: '🍶', tab: 'Sounds', desc: 'Your tongue is the water! Which bottle sings like this vowel?', modes: '📱📺', isNew: true, need: () => null },
+  { id: 'ghost', name: 'Ghost Vowels', emoji: '👻', tab: 'Sounds', desc: 'Spelling lies! Find the parts that turn into a lazy “uh”.', modes: '📱📺', isNew: true, need: p => soundNeed('ghost', p) },
+  { id: 'robot', name: 'Robot or Real?', emoji: '🤖', tab: 'Sounds', desc: 'Two voices say a word. Which one is real English?', modes: '📱📺', isNew: true, need: p => soundNeed('robot', p) },
+  { id: 'shift', name: 'Stress Shift', emoji: '🔀', tab: 'Sounds', desc: 'Add an ending and the strong beat jumps! Noun or verb?', modes: '📱📺', isNew: true, need: () => null },
+  { id: 'heartbeat', name: 'Beat Catcher', emoji: '💓', tab: 'Sounds', desc: 'Tap the words that carry the heartbeat of the sentence.', modes: '📱📺', isNew: true, need: () => null },
   { id: 'soundlab', name: 'Sound Lab', emoji: '🔬', tab: 'Sounds', desc: 'Open The Sound Garden, The Sound Forge (with its mic arcade and battle zones) and StressScope.', modes: '📺📱', isNew: true, need: () => null },
   { id: 'quiz', name: 'Team Quiz', emoji: '🏆', tab: 'Team', desc: 'Teams take turns. Watch for chance cards!', modes: '📺', need: pics(3) },
   { id: 'wheel', name: 'Lucky Wheel', emoji: '🎡', tab: 'Team', desc: 'Spin for a word and a challenge.', modes: '📺', isNew: true, need: p => p.length ? null : 'No words.' },

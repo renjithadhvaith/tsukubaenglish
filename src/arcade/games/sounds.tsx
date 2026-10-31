@@ -1,5 +1,5 @@
 // @ts-nocheck -- checked by Unit Arcade tests; skip strict type rules for this game file
-/* Unit Arcade: 🔊 Sounds tab (+ v13: Mochi Map, Tongue Shapes, Pop Hiss or Hum; v14: Sound Ninja, Puff Balloons, Bottle Band, big zoomable vowel panels, Ship-or-Sheep animations). Pronunciation games built on Renjith's three tools:
+/* Unit Arcade: 🔊 Sounds tab (+ v13: Mochi Map, Tongue Shapes, Pop Hiss or Hum; v14: Sound Ninja, Puff Balloons, Bottle Band, big zoomable vowel panels, Ship-or-Sheep animations; v15: Ghost Vowels, Robot or Real?, Stress Shift, Beat Catcher from StressScope). Pronunciation games built on Renjith's three tools:
    The Sound Garden (vowels), The Sound Forge (consonants) and StressScope (word stress).
    Uses only the GameCtx passed in, speech and sound, plus data/phonics.ts. */
 import { useEffect, useMemo, useRef, useState } from 'react';
@@ -19,7 +19,7 @@ export const TOOL_LINKS = {
   forge: { name: 'The Sound Forge', emoji: '🔥', url: 'https://renjithadhvaith.github.io/the-sound-forge/', desc: 'How your mouth makes every consonant: who touches whom, how long, and where the air goes. With Zoom and the Read the Mouth game.' },
   arcade: { name: 'Forge Mic Arcade', emoji: '🎤', url: 'https://renjithadhvaith.github.io/the-sound-forge/arcade.html', desc: 'Aspiration Cannon and Frequency Ninja: games you play with your voice (microphone).' },
   zones: { name: 'Forge Battle Zones', emoji: '⚔️', url: 'https://renjithadhvaith.github.io/the-sound-forge/zones.html', desc: 'Snake vs. Giant, Tuesday Trap, Lip Busters, Twin Dragons, Rolling River.' },
-  scope: { name: 'StressScope', emoji: '📈', url: 'https://renjithadhvaith.github.io/stressscope/', desc: 'Watch the voice move: word stress and rhythm.' },
+  scope: { name: 'StressScope', emoji: '📈', url: 'https://renjithadhvaith.github.io/stressscope/', desc: 'Watch the voice move: the Conductor, vocal folds, Program the voice, the Taffy Puller and the Heartbeat Tapper.' },
 };
 
 /* ---------- helpers ---------- */
@@ -933,6 +933,256 @@ export function BottleBand({ ctx }: { ctx: GameCtx }) {
 }
 function MorphTongueRooms({ v, k }: { v: string; k: number }) { const s = shapeOf(v); return s ? <MorphTongue from={REST} to={s} k={k} rooms /> : null; }
 
+/* =====================================================================
+   13. 👻 Ghost Vowels · 14. 🤖 Robot or Real? · 15. 🔀 Stress Shift · 16. 💓 Beat Catcher
+   From StressScope (stress = pitch + LENGTH + vowel reduction; loudness changes little;
+   suffixes move the stress; English rhythm leans on the stressed words).
+   ===================================================================== */
+const WEAKV = ['ə', 'i', 'u', 'ʊ'];
+function ghostOk(f: Info) { return !!f.chunks && f.n >= 2 && f.n <= 4 && f.vowels.some(v => v.v === 'ə' && v.s === 0) && f.vowels.every(v => v.s > 0 || WEAKV.includes(v.v)); }
+const vowelLetter = (c: string) => ((c.match(/[aeiouy]+/i) || [''])[0]);
+
+/* ---------- 13. 👻 Ghost Vowels: which syllables turn into a lazy “uh”? ---------- */
+export function GhostVowels({ ctx }: { ctx: GameCtx }) {
+  const items = useMemo(() => withInfo(ctx.pool, ghostOk), [ctx]);
+  const order = useMemo(() => shuffle(items).slice(0, 8), [items]);
+  const [r, setR] = useState(0); const [score, setScore] = useState(0); const [sel, setSel] = useState<number[]>([]); const [res, setRes] = useState<null | boolean>(null); const [first, setFirst] = useState(true);
+  const cur = order[r];
+  useEffect(() => { if (cur) { const t = setTimeout(() => say(cur.it.w, 0.75), 350); return () => clearTimeout(t); } return undefined; }, [cur]);
+  if (!cur) return <p className="u-msg">This unit needs words with a lazy “uh” sound (like “banana” or “computer”).</p>;
+  const f = cur.f; const ch = f.chunks as string[]; const ghosts = f.vowels.map((v, i) => v.v === 'ə' && v.s === 0 ? i : -1).filter(i => i >= 0);
+  const toggle = (i: number) => { if (res === true) return; setRes(null); setSel(s => s.includes(i) ? s.filter(x => x !== i) : [...s, i]); sfx.tick ? sfx.tick() : null; };
+  const check = () => {
+    const ok = sel.length === ghosts.length && ghosts.every(i => sel.includes(i)); setRes(ok); ctx.record(cur.it.w, ok && first);
+    if (ok) { sfx.good(); burst(); if (first) setScore(s => s + 1); } else { setFirst(false); sfx.bad(); }
+  };
+  const next = () => { if (r + 1 >= order.length) ctx.finish(score, order.length); else { setR(r + 1); setSel([]); setRes(null); setFirst(true); } };
+  const lettersLie = ghosts.map(i => vowelLetter(ch[i])).filter(Boolean);
+  return (
+    <div className="sd-wrap">
+      <Head r={r} rounds={order.length} score={score} />
+      <div className="sd-stage"><Word it={cur.it} big /><div className="u-row"><button className="u-btn" onClick={() => say(cur.it.w, 0.75)}>🔊 Again</button><button className="u-btn" onClick={() => say(cur.it.w, 0.45)}>🐢 Slow</button></div></div>
+      <p className="u-center u-q">Which parts turn into a lazy ghost “uh”? Tap all of them. <span lang="ja" className="sd-jaq">弱くなって「ア」でも「ウ」でもない“ə”になる所をぜんぶタップ</span></p>
+      <div className={'sd-syls' + (res === true ? ' done' : '')}>
+        {ch.map((c, i) => {
+          const isG = ghosts.includes(i); const on = sel.includes(i);
+          const cls = res === null ? (on ? ' ghost-on' : '') : res === true ? (isG ? ' ghost-ok' : i === f.strong ? ' strong' : ' weak') : (on && !isG ? ' bad' : on && isG ? ' ghost-on' : '');
+          return <button key={i} className={'sd-syl' + cls} onClick={() => toggle(i)} aria-pressed={on}><span className="sg-n" aria-hidden="true">{i + 1}</span>{(on || (res === true && isG)) && <span className="sd-ghost" aria-hidden="true">👻</span>}{c}</button>;
+        })}
+      </div>
+      {res !== true && <div className="u-row"><button className="u-btn" onClick={() => setSel([])} disabled={!sel.length}>↺ Clear</button><button className="u-btn u-main u-big-btn" onClick={check}>Check ✓</button></div>}
+      {res === false && <p className="u-center sd-no">Not yet! {sel.length < ghosts.length ? 'There are more ghosts.' : 'Some of those are not ghosts.'} Listen for the shortest, quietest parts. <span lang="ja">もう一回！</span></p>}
+      {res === true && <div className="sd-explain">
+        <b>{ch.map((c, i) => i === f.strong ? c.toUpperCase() : ghosts.includes(i) ? '(' + c + ')' : c).join('·')}</b>: {ghosts.length} ghost{ghosts.length > 1 ? 's' : ''} 👻 = the lazy “uh” sound /ə/ (schwa).
+        {lettersLie.length > 0 && <p className="sd-tip">🔤 <b>Spelling lies!</b> Here the letter{lettersLie.length > 1 ? 's' : ''} “{Array.from(new Set(lettersLie)).join('”, “')}” {lettersLie.length > 1 ? 'say' : 'says'} just “uh”. Don’t read it like katakana. <span lang="ja">つづりにだまされないで！</span></p>}
+        <p className="u-small">Schwa is the most common vowel in English. The strong part gets a full, long vowel; the ghosts get tiny and quick. <span lang="ja">強い所は長く、弱い所は短く“ə”。</span></p>
+        <div className="u-row"><button className="u-btn" onClick={() => say(cur.it.w, 0.7)}>✅ Natural</button><button className="u-btn" onClick={() => speakSeq(ch, 0.9)}>🤖 Every vowel full</button><ToolLink k="scope" /></div>
+      </div>}
+      {res === true && <StressChart key={'gc' + cur.it.w} word={cur.it.w} chunks={f.chunks} vowels={f.vowels} />}
+      {res === true && <NextBtn last={r + 1 >= order.length} onClick={next} />}
+    </div>
+  );
+}
+
+/* ---------- 14. 🤖 Robot or Real? (perception training: natural vs flat, even beats) ---------- */
+export function RobotReal({ ctx }: { ctx: GameCtx }) {
+  const items = useMemo(() => withInfo(ctx.pool, stressOk), [ctx]);
+  const order = useMemo(() => shuffle(items).slice(0, 8), [items]);
+  const [r, setR] = useState(0); const [score, setScore] = useState(0); const [pickd, setPickd] = useState<number | null>(null); const [first, setFirst] = useState(true); const [playing, setPlaying] = useState(-1);
+  const real = useMemo(() => Math.random() < 0.5 ? 0 : 1, [r]); // eslint-disable-line react-hooks/exhaustive-deps
+  const timers = useRef<any[]>([]);
+  useEffect(() => () => timers.current.forEach(clearTimeout), []);
+  const cur = order[r];
+  const playOne = (i: number) => { if (!cur) return; setPlaying(i); if (i === real) say(cur.it.w, 0.75); else speakSeq(cur.f.chunks as string[], 0.95); timers.current.push(setTimeout(() => setPlaying(p => p === i ? -1 : p), 1600)); };
+  const playBoth = () => { timers.current.forEach(clearTimeout); playOne(0); timers.current.push(setTimeout(() => playOne(1), 2200)); };
+  useEffect(() => { if (cur) { const t = setTimeout(playBoth, 450); return () => clearTimeout(t); } return undefined; }, [r]); // eslint-disable-line react-hooks/exhaustive-deps
+  useKeys(e => { if (e.key === '1' || e.key === 'ArrowLeft') pick(0); if (e.key === '2' || e.key === 'ArrowRight') pick(1); }, [r, pickd]);
+  if (!cur) return <p className="u-msg">This unit needs words with 2 or more beats.</p>;
+  function pick(i: number) {
+    if (pickd === real) return; setPickd(i); const ok = i === real; ctx.record(cur.it.w, ok && first);
+    if (ok) { sfx.good(); burst(); if (first) setScore(s => s + 1); } else { setFirst(false); sfx.bad(); }
+  }
+  const solved = pickd === real; const f = cur.f;
+  const next = () => { if (r + 1 >= order.length) ctx.finish(score, order.length); else { setR(r + 1); setPickd(null); setFirst(true); } };
+  return (
+    <div className="sd-wrap">
+      <Head r={r} rounds={order.length} score={score} />
+      <div className="sd-stage"><Word it={cur.it} /></div>
+      <p className="u-center u-q">Two voices say the word. Which one sounds like real English? <span lang="ja" className="sd-jaq">本物の英語はどっち？</span></p>
+      <div className="sd-pair">
+        {[0, 1].map(i => (
+          <button key={i} className={'sd-paircard sd-voice' + (pickd === i ? (i === real ? ' good' : ' bad') : '') + (playing === i ? ' playing' : '')} onClick={() => pick(i)}>
+            <span className="sg-n" aria-hidden="true">{i + 1}</span><span className="sd-pic" aria-hidden="true">{solved ? (i === real ? '🗣️' : '🤖') : i ? '🅱️' : '🅰️'}</span>
+            <span className="sd-w">{solved ? (i === real ? 'Real' : 'Robot') : 'Voice ' + (i ? 'B' : 'A')}</span>
+            <span className="sd-wave" aria-hidden="true">{(f.chunks as string[]).map((c, k) => <i key={k} style={{ height: solved ? (i === real ? (k === f.strong ? 2.4 : 1) : 1.5) + 'rem' : '1.2rem' }} />)}</span>
+          </button>))}
+      </div>
+      <div className="u-row"><button className="u-btn" onClick={playBoth}>🔁 Play A then B</button><button className="u-btn" onClick={() => playOne(0)}>🅰️</button><button className="u-btn" onClick={() => playOne(1)}>🅱️</button></div>
+      {solved && <div className="sd-explain">The robot gives every beat the <b>same size</b>: {(f.chunks as string[]).join(' – ')}. Real English makes <b>{(f.chunks as string[])[f.strong].toUpperCase()}</b> longer and higher, and squeezes the rest.
+        <p className="u-small">🔬 Research: for Japanese learners, listening for <b>length</b> and <b>lazy vowels</b> (not only high pitch) is what makes stress easier to hear. Short listening practice with your own unit words helps most. <span lang="ja">「長さ」と「弱い母音」を聞こう。</span></p>
+        <div className="u-row"><button className="u-btn" onClick={() => say(cur.it.w, 0.7)}>🗣️ Real</button><button className="u-btn" onClick={() => speakSeq(f.chunks as string[], 0.95)}>🤖 Robot</button><ToolLink k="scope" /></div></div>}
+      {solved && <StressChart key={'rr' + cur.it.w} word={cur.it.w} chunks={f.chunks} vowels={f.vowels} />}
+      {solved && <NextBtn last={r + 1 >= order.length} onClick={next} />}
+    </div>
+  );
+}
+
+/* ---------- 15. 🔀 Stress Shift: suffixes move the beat; noun/verb pairs ---------- */
+type Fam = { b: string[]; bs: number; d: string[]; ds: number; rule: 'pre' | 'self' | 'neutral' | 'graph' };
+const FAMS: Fam[] = [
+  { b: ['Ja', 'pan'], bs: 1, d: ['Jap', 'a', 'nese'], ds: 2, rule: 'self' }, { b: ['Chi', 'na'], bs: 0, d: ['Chi', 'nese'], ds: 1, rule: 'self' },
+  { b: ['en', 'gine'], bs: 0, d: ['en', 'gi', 'neer'], ds: 2, rule: 'self' }, { b: ['em', 'ploy'], bs: 1, d: ['em', 'ploy', 'ee'], ds: 2, rule: 'self' },
+  { b: ['mu', 'sic'], bs: 0, d: ['mu', 'si', 'cian'], ds: 1, rule: 'pre' }, { b: ['his', 'to', 'ry'], bs: 0, d: ['his', 'tor', 'i', 'cal'], ds: 1, rule: 'pre' },
+  { b: ['sci', 'ence'], bs: 0, d: ['sci', 'en', 'tif', 'ic'], ds: 2, rule: 'pre' }, { b: ['e', 'lec', 'tric'], bs: 1, d: ['e', 'lec', 'tric', 'i', 'ty'], ds: 2, rule: 'pre' },
+  { b: ['en', 'er', 'gy'], bs: 0, d: ['en', 'er', 'get', 'ic'], ds: 2, rule: 'pre' }, { b: ['ac', 'tive'], bs: 0, d: ['ac', 'tiv', 'i', 'ty'], ds: 1, rule: 'pre' },
+  { b: ['com', 'mu', 'ni', 'cate'], bs: 1, d: ['com', 'mu', 'ni', 'ca', 'tion'], ds: 3, rule: 'pre' }, { b: ['ed', 'u', 'cate'], bs: 0, d: ['ed', 'u', 'ca', 'tion'], ds: 2, rule: 'pre' },
+  { b: ['cel', 'e', 'brate'], bs: 0, d: ['cel', 'e', 'bra', 'tion'], ds: 2, rule: 'pre' }, { b: ['in', 'vite'], bs: 1, d: ['in', 'vi', 'ta', 'tion'], ds: 2, rule: 'pre' },
+  { b: ['in', 'form'], bs: 1, d: ['in', 'for', 'ma', 'tion'], ds: 2, rule: 'pre' }, { b: ['i', 'mag', 'ine'], bs: 1, d: ['i', 'mag', 'i', 'na', 'tion'], ds: 3, rule: 'pre' },
+  { b: ['e', 'con', 'o', 'my'], bs: 1, d: ['ec', 'o', 'nom', 'ic'], ds: 2, rule: 'pre' },
+  { b: ['pub', 'lic'], bs: 0, d: ['pub', 'lic', 'i', 'ty'], ds: 1, rule: 'pre' }, { b: ['per', 'son'], bs: 0, d: ['per', 'son', 'al', 'i', 'ty'], ds: 2, rule: 'pre' },
+  { b: ['pol', 'i', 'tics'], bs: 0, d: ['po', 'lit', 'i', 'cal'], ds: 1, rule: 'pre' }, { b: ['fam', 'i', 'ly'], bs: 0, d: ['fa', 'mil', 'iar'], ds: 1, rule: 'pre' },
+  { b: ['pho', 'to', 'graph'], bs: 0, d: ['pho', 'tog', 'ra', 'pher'], ds: 1, rule: 'graph' }, { b: ['pho', 'to', 'graph'], bs: 0, d: ['pho', 'tog', 'ra', 'phy'], ds: 1, rule: 'graph' },
+  { b: ['beau', 'ty'], bs: 0, d: ['beau', 'ti', 'ful'], ds: 0, rule: 'neutral' }, { b: ['hap', 'py'], bs: 0, d: ['hap', 'pi', 'ness'], ds: 0, rule: 'neutral' },
+  { b: ['en', 'joy'], bs: 1, d: ['en', 'joy', 'ment'], ds: 1, rule: 'neutral' }, { b: ['com', 'pute'], bs: 1, d: ['com', 'pu', 'ter'], ds: 1, rule: 'neutral' },
+  { b: ['dan', 'ger'], bs: 0, d: ['dan', 'ger', 'ous'], ds: 0, rule: 'neutral' }, { b: ['care'], bs: 0, d: ['care', 'ful', 'ly'], ds: 0, rule: 'neutral' },
+];
+const RULES: Record<string, { en: string; ja: string }> = {
+  pre: { en: 'Endings like -tion, -ic, -ical, -ity, -ian, -iar: the beat lands RIGHT BEFORE the ending.', ja: '-tion / -ic / -ity などの直前が強くなる。' },
+  self: { en: 'Endings like -ese, -ee, -eer: the ending takes the beat itself.', ja: '-ese / -ee / -eer はその部分が強い。' },
+  graph: { en: 'Endings like -grapher, -graphy (and -logy): the beat jumps to the syllable before -graph.', ja: '-grapher / -graphy は -graph の前が強い。' },
+  neutral: { en: 'Endings like -ful, -ness, -ment, -er, -ous, -ly: the beat stays where it was.', ja: '-ful / -ness / -ment などは強さが動かない。' },
+};
+type NV = { syl: string[]; n: string; v: string; ja: string };
+const NVS: NV[] = [
+  { syl: ['re', 'cord'], n: 'She broke the world ___.', v: "Let's ___ a song.", ja: '記録（名詞）／録音する（動詞）' },
+  { syl: ['pre', 'sent'], n: 'Thank you for the birthday ___.', v: 'I will ___ my idea to the class.', ja: 'プレゼント（名詞）／発表する（動詞）' },
+  { syl: ['ob', 'ject'], n: 'What is that strange ___?', v: 'I ___ to this plan.', ja: '物（名詞）／反対する（動詞）' },
+  { syl: ['pro', 'ject'], n: 'Our class ___ is about recycling.', v: 'They ___ the movie onto the wall.', ja: '計画（名詞）／映す（動詞）' },
+  { syl: ['in', 'crease'], n: 'There was a big ___ in tourists.', v: 'Prices ___ every year.', ja: '増加（名詞）／増える（動詞）' },
+  { syl: ['ex', 'port'], n: 'Cars are a big Japanese ___.', v: 'Japan ___s cars to many countries.', ja: '輸出品（名詞）／輸出する（動詞）' },
+  { syl: ['im', 'port'], n: 'Bananas are an ___ from the Philippines.', v: 'Japan ___s a lot of wheat.', ja: '輸入品（名詞）／輸入する（動詞）' },
+  { syl: ['per', 'mit'], n: 'You need a ___ to fish here.', v: 'Our school does not ___ phones in class.', ja: '許可証（名詞）／許す（動詞）' },
+];
+type ShiftQ = { kind: 'fam'; f: Fam } | { kind: 'nv'; nv: NV; verb: boolean };
+export function StressShift({ ctx }: { ctx: GameCtx }) {
+  const [mode, setMode] = useState<'fam' | 'nv'>('fam');
+  const known = useMemo(() => new Set(ctx.all.map(i => i.w.toLowerCase())), [ctx]);
+  const order: ShiftQ[] = useMemo(() => {
+    if (mode === 'nv') return shuffle(NVS).slice(0, 8).map(nv => ({ kind: 'nv', nv, verb: Math.random() < 0.5 }));
+    const inUnit = (f: Fam) => known.has(f.d.join('').toLowerCase()) || known.has(f.b.join('').toLowerCase());
+    const a = shuffle(FAMS.filter(inUnit)); const b = shuffle(FAMS.filter(f => !inUnit(f)));
+    const shifts = [...a, ...b].filter(f => f.rule !== 'neutral').slice(0, 6); const neutral = shuffle(FAMS.filter(f => f.rule === 'neutral')).slice(0, 2);
+    return shuffle([...shifts, ...neutral]).map(f => ({ kind: 'fam', f }));
+  }, [mode, known]);
+  const [r, setR] = useState(0); const [score, setScore] = useState(0); const [marks, setMarks] = useState<Record<number, string>>({}); const [done, setDone] = useState(false); const [first, setFirst] = useState(true);
+  useEffect(() => { setR(0); setScore(0); setMarks({}); setDone(false); setFirst(true); }, [mode]);
+  const cur = order[r];
+  const word = cur ? (cur.kind === 'fam' ? cur.f.d : cur.nv.syl) : []; const strong = cur ? (cur.kind === 'fam' ? cur.f.ds : cur.verb ? 1 : 0) : 0;
+  const spoken = cur ? (cur.kind === 'fam' ? cur.f.d.join('') : cur.nv.syl.join('')) : '';
+  useEffect(() => { if (cur && cur.kind === 'fam') { const t = setTimeout(() => say(cur.f.b.join(''), 0.75), 350); return () => clearTimeout(t); } return undefined; }, [r, mode]); // eslint-disable-line react-hooks/exhaustive-deps
+  useKeys(e => { const k = parseInt(e.key, 10); if (k >= 1 && k <= word.length) pick(k - 1); }, [r, done, marks, mode]);
+  function pick(i: number) {
+    if (done || !cur) return;
+    if (i === strong) { setMarks({ ...marks, [i]: 'good' }); sfx.boing(); burst(); if (first) setScore(s => s + 1); setDone(true); if (cur.kind === 'fam') speakSeq([cur.f.b.join(''), spoken], 0.75); else say(cur.verb ? cur.nv.v.replace('___', spoken) : cur.nv.n.replace('___', spoken), 0.8); }
+    else { setFirst(false); setMarks({ ...marks, [i]: 'bad' }); sfx.bad(); }
+  }
+  const next = () => { if (r + 1 >= order.length) ctx.finish(score, order.length); else { setR(r + 1); setMarks({}); setDone(false); setFirst(true); } };
+  const modeBar = <div className="u-row sd-modes"><button className={'u-btn' + (mode === 'fam' ? ' u-main' : '')} onClick={() => setMode('fam')}>🔀 Word families</button><button className={'u-btn' + (mode === 'nv' ? ' u-main' : '')} onClick={() => setMode('nv')}>📝 Noun or verb?</button></div>;
+  if (!cur) return <div>{modeBar}<p className="u-msg">No words here.</p></div>;
+  const big = (syl: string[], s: number) => syl.map((c, i) => i === s ? c.toUpperCase() : c).join('·');
+  return (
+    <div className="sd-wrap">
+      {modeBar}
+      <Head r={r} rounds={order.length} score={score} />
+      {cur.kind === 'fam' ? <>
+        <div className="sd-shift"><span className="sd-base"><button className="u-btn" onClick={() => say(cur.f.b.join(''), 0.7)}>🔊</button> {cur.f.b.map((c, i) => <span key={i} className={i === cur.f.bs ? 'big' : ''}>{c}</span>)}</span><span className="sd-arrow" aria-hidden="true">➜</span><span className="sd-new">{cur.f.d.join('')}</span></div>
+        <p className="u-center u-q">A new ending! Where does the strong beat go now? <span lang="ja" className="sd-jaq">語尾がついたら、強い所はどこ？</span></p>
+      </> : <>
+        <p className="sd-nvsent">{(cur.verb ? cur.nv.v : cur.nv.n).split('___').map((p, i, a) => <span key={i}>{p}{i < a.length - 1 && <b className="sd-blankw">{spoken}</b>}</span>)}</p>
+        <p className="u-center u-q">Is “{spoken}” a noun or a verb here? Tap its strong beat. <span lang="ja" className="sd-jaq">名詞？動詞？ 強い所をタップ</span></p>
+      </>}
+      <div className={'sd-syls' + (done ? ' done' : '')}>
+        {word.map((c, i) => <button key={i} className={'sd-syl ' + (marks[i] || '') + (done ? (i === strong ? ' strong' : ' weak') : '')} onClick={() => pick(i)}>{done && i === strong && <span className="sd-roo" aria-hidden="true">🦘</span>}<span className="sg-n" aria-hidden="true">{i + 1}</span>{c}</button>)}
+      </div>
+      {!done && cur.kind === 'fam' && <div className="u-row"><button className="u-btn" onClick={() => say(spoken, 0.75)}>🔊 Hear the new word</button></div>}
+      {!done && cur.kind === 'nv' && <div className="u-row"><button className="u-btn" onClick={() => say((cur.verb ? cur.nv.v : cur.nv.n).replace('___', spoken), 0.8)}>🔊 Hear the sentence</button></div>}
+      {done && <div className="sd-explain">{cur.kind === 'fam' ? <>
+        <b>{big(cur.f.b, cur.f.bs)}</b> ➜ <b>{big(cur.f.d, cur.f.ds)}</b>{cur.f.rule === 'neutral' ? ' (the beat stayed!)' : ' (the beat moved!)'}<br />📏 {RULES[cur.f.rule].en} <span lang="ja">{RULES[cur.f.rule].ja}</span>
+        <div className="u-row"><button className="u-btn" onClick={() => speakSeq([cur.f.b.join(''), spoken], 0.7)}>🔊 Both words</button><ToolLink k="scope" /></div>
+      </> : <>
+        <b>{big(cur.nv.syl, strong)}</b> is a <b>{cur.verb ? 'verb' : 'noun'}</b> here. 📏 Two-syllable pairs: NOUN = strong at the front, VERB = strong at the back. <span lang="ja">名詞は前、動詞は後ろが強い。{cur.nv.ja}</span>
+        <div className="u-row"><button className="u-btn" onClick={() => say(cur.nv.n.replace('___', cur.nv.syl.join('')), 0.8)}>🔊 Noun: {big(cur.nv.syl, 0)}</button><button className="u-btn" onClick={() => say(cur.nv.v.replace('___', cur.nv.syl.join('')), 0.8)}>🔊 Verb: {big(cur.nv.syl, 1)}</button></div>
+      </>}</div>}
+      {done && <NextBtn last={r + 1 >= order.length} onClick={next} />}
+    </div>
+  );
+}
+
+/* ---------- 16. 💓 Beat Catcher: tap the words that carry the beat ---------- */
+const FUNC = new Set('a an the to of in on at for from with by about as and but or so if than i you he she it we they me him her us them my your his its our their is am are was were be been being do does did have has had can could will would shall should may might must to'.split(' '));
+const FLEX = new Set('this that these those there here some any all very much many too also just not up out off'.split(' '));
+const AUX = new Set('is am are was were do does did have has had can could will would should'.split(' '));
+const PREP = new Set('to of in on at for from with by about'.split(' '));
+const BEAT_FALLBACK = ['The cat sat on the mat.', 'I want to go to the park.', 'She likes to read a book.', 'Tell me what you want to do.', 'We went to the zoo by bus.', 'Can you play the piano?'];
+type Tok = { w: string; s: 0 | 1 | 2 }; // 0 weak · 1 strong · 2 either
+function beatToks(sent: string): Tok[] {
+  const words = sent.replace(/[“”"]/g, '').split(/\s+/).filter(Boolean);
+  return words.map((raw, i) => {
+    const w = raw.toLowerCase().replace(/[^a-z']/g, ''); const last = i === words.length - 1;
+    if (/n't$/.test(w)) return { w: raw, s: 1 };
+    if (FLEX.has(w)) return { w: raw, s: 2 };
+    if (last && (AUX.has(w) || PREP.has(w))) return { w: raw, s: 1 };
+    if (FUNC.has(w) || /^(i'm|you're|he's|she's|it's|we're|they're|i'll|let's)$/.test(w)) return { w: raw, s: 0 };
+    return { w: raw, s: 1 };
+  });
+}
+export function BeatCatcher({ ctx }: { ctx: GameCtx }) {
+  const sents = useMemo(() => { const s = (ctx.sents || []).filter(x => !x.includes('___')).map(x => x.trim()).filter(x => { const n = x.split(/\s+/).length; return n >= 4 && n <= 10 && /^[A-Za-z'’.,!?\s-]+$/.test(x); }); const base = s.length >= 3 ? s : s.concat(BEAT_FALLBACK); return shuffle(Array.from(new Set(base))).slice(0, 6); }, [ctx]);
+  const [r, setR] = useState(0); const [score, setScore] = useState(0); const [sel, setSel] = useState<number[]>([]); const [res, setRes] = useState<null | boolean>(null); const [first, setFirst] = useState(true); const [beat, setBeat] = useState(-1);
+  const timers = useRef<any[]>([]);
+  useEffect(() => () => timers.current.forEach(clearTimeout), []);
+  const sent = sents[r]; const toks = useMemo(() => sent ? beatToks(sent) : [], [sent]);
+  useEffect(() => { if (sent) { const t = setTimeout(() => say(sent, 0.8), 400); return () => clearTimeout(t); } return undefined; }, [sent]);
+  if (!sent) return <p className="u-msg">No sentences here.</p>;
+  const must = toks.map((t, i) => t.s === 1 ? i : -1).filter(i => i >= 0);
+  const toggle = (i: number) => { if (res === true) return; setRes(null); setSel(s => s.includes(i) ? s.filter(x => x !== i) : [...s, i]); };
+  const check = () => {
+    const ok = must.every(i => sel.includes(i)) && sel.every(i => toks[i].s !== 0); setRes(ok);
+    if (ok) { sfx.good(); burst(); if (first) setScore(s => s + 1); timers.current.push(setTimeout(playBeat, 600)); } else { setFirst(false); sfx.bad(); }
+  };
+  function playBeat() {
+    timers.current.forEach(clearTimeout); timers.current = [];
+    const strong = toks.map((t, i) => t.s === 1 || (t.s === 2 && sel.includes(i)) ? i : -1).filter(i => i >= 0); const BEAT = 650; let t = 0;
+    const firstS = strong[0] ?? 0; const pre = firstS; t = pre ? 0 : 0;
+    const times: number[] = new Array(toks.length).fill(0);
+    for (let i = 0; i < firstS; i++) times[i] = (i + 1) * BEAT / (firstS + 1) - BEAT / 2;
+    strong.forEach((si, n) => { times[si] = n * BEAT; const nx = strong[n + 1] ?? toks.length; const cnt = nx - si - 1; for (let a = 1; a <= cnt; a++) times[si + a] = n * BEAT + a * BEAT / (cnt + 1); });
+    const off = Math.min(...times); toks.forEach((tk, i) => { const at = times[i] - off + 200; timers.current.push(setTimeout(() => { setBeat(i); if (strong.includes(i)) sfx.kick(); else (sfx as any).hat ? (sfx as any).hat() : sfx.tick(); }, at)); });
+    timers.current.push(setTimeout(() => setBeat(-1), Math.max(...times) - off + 700)); timers.current.push(setTimeout(() => say(sent, 0.85), Math.max(...times) - off + 900));
+  }
+  const next = () => { timers.current.forEach(clearTimeout); setBeat(-1); if (r + 1 >= sents.length) ctx.finish(score, sents.length); else { setR(r + 1); setSel([]); setRes(null); setFirst(true); } };
+  const nStrong = must.length + toks.filter((t, i) => t.s === 2 && sel.includes(i)).length;
+  return (
+    <div className="sd-wrap">
+      <Head r={r} rounds={sents.length} score={score} />
+      <p className="u-center u-q">Which words carry the heartbeat 💓? Tap the STRONG words. <span lang="ja" className="sd-jaq">強く言う単語（ビート）をタップ</span></p>
+      <div className="sd-beatline">
+        {toks.map((t, i) => {
+          const on = sel.includes(i); const showS = res === true ? (t.s === 1 || (t.s === 2 && on)) : on;
+          const cls = res === false ? (on && t.s === 0 ? ' bad' : !on && t.s === 1 ? ' miss' : on ? ' on' : '') : showS ? ' on' : res === true ? ' small' : '';
+          return <button key={i} className={'sd-bw' + cls + (beat === i ? ' beat' : '')} onClick={() => toggle(i)} aria-pressed={on}>{showS && <span className="sd-heart" aria-hidden="true">💓</span>}{t.w}</button>;
+        })}
+      </div>
+      {res !== true && <div className="u-row"><button className="u-btn" onClick={() => say(sent, 0.8)}>🔊 Again</button><button className="u-btn" onClick={() => say(sent, 0.55)}>🐢 Slow</button><button className="u-btn u-main u-big-btn" onClick={check} disabled={!sel.length}>Check ✓</button></div>}
+      {res === false && <p className="u-center sd-no">Almost! Orange = a strong word you missed. Red = a small word (it gets squeezed). <span lang="ja">もう一回！</span></p>}
+      {res === true && <div className="sd-explain"><b>{nStrong}</b> beats in <b>{toks.length}</b> words. The <b>content words</b> (things, actions, describing words, question words, “not”) carry the beat. Small words (a, the, to, is, I, you…) get squeezed in between, quick and quiet.
+        <p className="u-small">Japanese gives every mora the same time; English leans on the strong words. That’s why “the CAT sat on the MAT” has only a few beats. <span lang="ja">英語は強い単語にビート、小さい単語はつめて短く。</span></p>
+        <div className="u-row"><button className="u-btn" onClick={playBeat}>💓 Play the heartbeat</button><button className="u-btn" onClick={() => speakSeq(toks.map(t => t.w), 0.95)}>🤖 Robot: every word the same</button><ToolLink k="scope" /></div></div>}
+      {res === true && <NextBtn last={r + 1 >= sents.length} onClick={next} />}
+    </div>
+  );
+}
+
 /* ---------- need checks ---------- */
 export function soundNeed(id: string, pool: Item[]): string | null {
   const jhs = isJHS(gidNow());
@@ -942,9 +1192,11 @@ export function soundNeed(id: string, pool: Item[]): string | null {
   if (id === 'stress') return withInfo(pool, stressOk).length >= 3 ? null : 'This game needs at least 3 words with 2 or more beats (like “ba-NA-na”).' + (jhs ? '' : ' Try Grade Mix!');
   if (id === 'mochi' || id === 'tongue') { const it = withInfo(pool, mapOk); return it.length >= 4 && new Set(it.map(x => x.f.sv)).size >= 2 ? null : 'This game needs at least 4 single words (like “cat” or “moon”).'; }
   if (id === 'air') { const it = withInfo(pool, airOk); return it.length >= 4 && new Set(it.map(x => airOf(x.f.first))).size >= 2 ? null : 'This game needs more single words that start with a consonant (like “dog” or “sun”).'; }
+  if (id === 'ghost') return withInfo(pool, ghostOk).length >= 3 ? null : 'This game needs at least 3 words with a lazy “uh” sound (like “banana”).';
+  if (id === 'robot') return withInfo(pool, stressOk).length >= 3 ? null : 'This game needs at least 3 words with 2 or more beats.';
   if (id === 'beats') return withInfo(pool, beatOk).length >= 4 ? null : 'This game needs at least 4 single words.';
   return null;
 }
 export const SOUND_GAMES: Record<string, (p: { ctx: GameCtx }) => any> = {
-  vgarden: VowelGarden, pairs: ShipSheep, mouth: MouthDetective, stress: StressHop, beats: ClapBeats, mochi: MochiMap, tongue: TongueShapes, air: PopHissHum, ninja: SoundNinja, puff: PuffBalloons, bottles: BottleBand, soundlab: SoundLab,
+  vgarden: VowelGarden, pairs: ShipSheep, mouth: MouthDetective, stress: StressHop, beats: ClapBeats, mochi: MochiMap, tongue: TongueShapes, air: PopHissHum, ninja: SoundNinja, puff: PuffBalloons, bottles: BottleBand, ghost: GhostVowels, robot: RobotReal, shift: StressShift, heartbeat: BeatCatcher, soundlab: SoundLab,
 };

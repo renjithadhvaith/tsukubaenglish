@@ -292,3 +292,30 @@
 @media (prefers-reduced-motion:reduce){ .sd-bz-dot, .sd-bz-door, .sd-bz-boom, .sd-hump, .sd-bal-in svg{ animation:none!important; } .sd-bz-dot{ opacity:.9; } }
 .sd-vpanel .sd-bed{ fill:#3a2c1c; stroke:#8a7350; stroke-width:.8; } .sd-vpanel .sd-grid{ stroke:#6b5636; }
 .sd-lane{ max-height:6.5rem; }
+
+/* ===== v15: StressScope games (Ghost Vowels, Robot or Real?, Stress Shift, Beat Catcher) ===== */
+.sd-syl.ghost-on{ background:#e5dbff!important; border-color:#7048e8!important; color:#2b1a66!important; }
+.sd-syl.ghost-ok{ background:#e5dbff!important; border-color:#7048e8!important; color:#2b1a66!important; transform:scale(.88); opacity:.85; }
+.sd-ghost{ position:absolute; top:-1.2rem; left:50%; transform:translateX(-50%); font-family:var(--u-emoji); font-size:1.3rem; animation:sd-float 1.6s ease-in-out infinite; }
+@keyframes sd-float{ 50%{ transform:translate(-50%,-4px) } }
+.sd-voice.playing{ outline:5px solid #4dabf7; }
+.sd-wave{ display:flex; align-items:flex-end; gap:.3rem; height:2.6rem; margin-top:.3rem; }
+.sd-wave i{ display:block; width:.9rem; border-radius:6px; background:currentColor; opacity:.55; transition:height .4s; }
+.sd-shift{ display:flex; flex-wrap:wrap; align-items:center; justify-content:center; gap:.6rem 1rem; font-family:var(--u-display); font-size:1.6rem; }
+.sd-base{ display:flex; align-items:center; gap:.2rem; background:var(--u-card); border:3px solid var(--u-line); border-radius:16px; padding:.3rem .7rem; }
+.sd-base span{ opacity:.6; } .sd-base span.big{ opacity:1; font-size:2.1rem; font-weight:900; color:#e8590c; text-transform:uppercase; }
+.sd-base span + span::before{ content:'·'; opacity:.5; margin:0 .1rem; }
+.sd-arrow{ font-size:2rem; color:#7048e8; animation:sd-nudge 1.2s ease-in-out infinite; }
+@keyframes sd-nudge{ 50%{ transform:translateX(6px) } }
+.sd-new{ font-weight:900; background:#fff3bf; border:3px solid var(--u-line); border-radius:16px; padding:.3rem .8rem; color:#14171f; }
+.sd-nvsent{ text-align:center; font-family:var(--u-display); font-size:1.5rem; margin:.4rem 0; }
+.sd-blankw{ background:#fff3bf; color:#14171f; border-radius:10px; padding:0 .4rem; border:2px dashed #e8590c; }
+.sd-beatline{ display:flex; flex-wrap:wrap; justify-content:center; gap:.9rem .45rem; padding-top:1rem; }
+.sd-bw{ position:relative; font-family:var(--u-display); font-size:1.5rem; font-weight:700; padding:.35rem .6rem; border-radius:14px; border:3px solid var(--u-line)!important; background:var(--u-card)!important; box-shadow:0 4px 0 var(--u-shade); transition:transform .15s, font-size .2s; }
+.sd-bw.on{ background:#ffe8cc!important; border-color:#e8590c!important; color:#7a2e00!important; font-size:1.75rem; }
+.sd-bw.small{ font-size:1.05rem; opacity:.7; padding:.2rem .4rem; }
+.sd-bw.bad{ background:var(--u-bad)!important; color:#fff!important; animation:u-shake .35s; }
+.sd-bw.miss{ border-color:#f08c00!important; border-style:dashed!important; }
+.sd-bw.beat{ transform:scale(1.25); box-shadow:0 0 0 6px #ffc9c9; }
+.sd-heart{ position:absolute; top:-1.1rem; left:50%; transform:translateX(-50%); font-family:var(--u-emoji); font-size:1.1rem; }
+@media (max-width:560px){ .sd-bw{ font-size:1.2rem; } .sd-bw.on{ font-size:1.35rem; } .sd-shift{ font-size:1.2rem; } .sd-base span.big{ font-size:1.6rem; } }

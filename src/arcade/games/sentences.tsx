@@ -9,6 +9,7 @@ import { say } from '../lib/speech';
 import { sfx } from '../lib/sfx';
 import './sentences.css';
 import { SOUND_GAMES } from './sounds';
+import { SLIP_GAMES } from './slipmaster';
 import { ACTIVITY_GAMES } from './activities';
 import './drawmode';
 import './topbar';
@@ -1493,6 +1494,7 @@ export const SENTENCE_GAMES: Record<string, (p: { ctx: GameCtx }) => any> = {
   shark: Sharknado, missing: Missing, shuffle: ShellShuffle, map: MapGame,
   pintail: PinTail, battleship: Battleship, sushi: Sushi, fortune: Fortune,
   ...SOUND_GAMES,
+  ...SLIP_GAMES,
   ...ACTIVITY_GAMES,
   ...TYPE_GAMES,
   ...FUN_UNIT_GAMES,
