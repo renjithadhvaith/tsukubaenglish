@@ -1,3 +1,4 @@
+import { vpPlay, vpStop } from './voicepack';
 let enabled = true;
 let voice: SpeechSynthesisVoice | null = null;
 export function setSpeechEnabled(v: boolean) { enabled = v; if (!v) stopSpeech(); }
@@ -19,16 +20,46 @@ export function speakable(text: string): string {
     .replace(/\s*§\s*/g, ', ') /* blank in the middle: a short pause */
     .replace(/\s{2,}/g, ' ').trim();
 }
-export function say(text: string, rate = 0.85) {
-  if (!enabled || typeof window === 'undefined' || !('speechSynthesis' in window)) return;
+export type LineHandlers = { onWord?: (i: number) => void; onEnd?: () => void };
+/** The tablet's own voice. With handlers it also reports each word (for Read Along). */
+function tts(text: string, rate: number, h?: LineHandlers) {
+  if (typeof window === 'undefined' || !('speechSynthesis' in window)) { if (h && h.onEnd) h.onEnd(); return; }
   try {
     window.speechSynthesis.cancel();
-    const u = new SpeechSynthesisUtterance(speakable(text));
+    const sp = speakable(text);
+    const u = new SpeechSynthesisUtterance(sp);
     u.lang = 'en-US'; u.rate = rate; if (voice) u.voice = voice;
+    if (h) {
+      const starts: number[] = []; const re = /\S+/g; let m: RegExpExecArray | null;
+      while ((m = re.exec(sp))) starts.push(m.index);
+      let timers: number[] = []; let heard = false; let last = -1;
+      const word = (i: number) => { if (i !== last && i >= 0 && h.onWord) { last = i; h.onWord(i); } };
+      u.onstart = () => {
+        /* estimate first; real word events (if this voice sends them) take over */
+        const per = 60000 / (150 * Math.max(0.3, rate));
+        starts.forEach((_s, i) => { timers.push(window.setTimeout(() => { if (!heard) word(i); }, i * per)); });
+      };
+      u.onboundary = (e: SpeechSynthesisEvent) => {
+        if (e.name && e.name !== 'word') return;
+        heard = true; timers.forEach(t => clearTimeout(t)); timers = [];
+        let i = 0; while (i + 1 < starts.length && (starts[i + 1] ?? 0) <= e.charIndex) i++;
+        word(i);
+      };
+      const done = () => { timers.forEach(t => clearTimeout(t)); timers = []; if (h.onEnd) h.onEnd(); };
+      u.onend = done; u.onerror = done;
+    }
     window.speechSynthesis.speak(u);
-  } catch { /* ignore */ }
+  } catch { if (h && h.onEnd) h.onEnd(); }
 }
-export function stopSpeech() { try { window.speechSynthesis.cancel(); } catch { /* ignore */ } }
+/** Speak a line: the natural voice pack if it has this line, otherwise the tablet voice. */
+export function speakLine(text: string, rate = 0.85, h?: LineHandlers) {
+  if (!enabled || typeof window === 'undefined') { if (h && h.onEnd) h.onEnd(); return; }
+  stopSpeech();
+  const handlers = { onFail: () => tts(text, rate, h), ...(h && h.onWord ? { onWord: h.onWord } : {}), ...(h && h.onEnd ? { onEnd: h.onEnd } : {}) };
+  if (!vpPlay(text, rate, handlers)) tts(text, rate, h);
+}
+export function say(text: string, rate = 0.85) { speakLine(text, rate); }
+export function stopSpeech() { vpStop(); try { window.speechSynthesis.cancel(); } catch { /* ignore */ } }
 
 export function canRecognize(): boolean {
   const w: any = typeof window !== 'undefined' ? window : {};
