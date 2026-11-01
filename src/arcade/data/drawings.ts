@@ -346,6 +346,8 @@ export const DRAWINGS: Record<string, string> = {
   '👜': art(o(p('M40 40 Q40 12 60 12 Q80 12 80 40')), f('#FF7EB6', p('M18 40 L102 40 L94 90 L26 90 Z')), f(Y, r(52, 52, 16, 10, 3)), o(p('M24 54 L96 54'))),
   '🧤': art(f('#B8693A', p('M30 92 L26 50 Q16 44 18 34 Q22 24 32 30 L36 34 L36 18 Q36 10 44 10 Q52 10 52 18 L52 14 Q52 6 60 6 Q68 6 68 14 L68 18 Q68 10 76 10 Q84 10 84 18 L84 24 Q84 16 92 18 Q100 20 98 30 L92 80 Q90 92 80 92 Z')), o(p('M52 18 L54 50 M68 18 L68 50 M84 24 L82 52'), p('M36 34 Q46 54 40 70')), f('#8B4A1E', r(28, 80, 54, 12, 4))),
   '👟': art(f(WHITE, p('M8 60 L30 32 L50 30 Q60 44 80 48 L104 52 Q114 56 112 68 L8 68 Z')), f(BLUE, p('M30 32 L50 30 Q60 44 80 48 L74 58 L40 58 Z')), f(INK, r(6, 68, 108, 8, 3)), k(r(16, 76, 8, 8, 2), r(36, 76, 8, 8, 2), r(66, 76, 8, 8, 2), r(92, 76, 8, 8, 2)), o(p('M44 38 L56 36 M48 44 L62 42'))),
+  /* comic book: ONE book whose cover is a comic panel (burst + speech bubble + laughing hero), not a book next to an explosion */
+  '📕💥': art(f(RED, r(28, 8, 66, 86, 4)), f(WHITE, r(28, 86, 66, 7, 2)), f('#8FD3FF', r(40, 15, 47, 66, 3)), f(Y, star(73, 29, 12, 6.5, 10)), f(WHITE, e(52, 27, 9, 6.5)), f(WHITE, g('47,31 44,38 53,32')), f(Y, c(63, 60, 13)), f(RED, p('M55 62 Q63 73 71 62 Z')), o(p('M36 8 L36 86'), p('M55 54 L59 56.5 L55 59 M71 54 L67 56.5 L71 59'))),
   '💥': art(f(Y, star(60, 50, 46, 24, 12)), f(RED, star(60, 50, 28, 16, 10)), x(txt(60, 58, 20, WHITE, 'POW'))),
   '📙': art(f('#FF9F43', r(28, 10, 64, 82, 4)), f(WHITE, r(28, 82, 64, 8, 2)), f(WHITE, r(42, 26, 40, 20, 3)), o(p('M36 10 L36 82')), x(txt(62, 42, 13, INK, 'ABC'))),
   '💎': art(f('#7CC4FF', g('30,34 46,16 74,16 90,34 60,88')), o(p('M30 34 L90 34 M46 16 L54 34 L60 88 M74 16 L66 34 L60 88 M54 34 L60 16 L66 34')), w('#CFF0FF', g('34,34 46,20 50,34'))),
@@ -586,6 +588,10 @@ export const DRAWINGS: Record<string, string> = {
 };
 
 /** Normalise an emoji (drop variation selectors) for lookup. */
+/* 🎨 Picture Clarity keys (see data/fluent3d.ts): the same hand drawings as before, plus a real stapler and marker */
+([['🧽✏️', '🧽'], ['🧴📄', '🧴'], ['📝🪑', '📝'], ['🪰🌿', '🪰'], ['🔢➗', '🔢']] as const).forEach(([k2, from]) => { const d = DRAWINGS[from]; if (d) DRAWINGS[k2] = d; });
+DRAWINGS['📎📄'] = art(f('#5B6170', r(12, 72, 96, 12, 6)), f('#C9CFD8', r(20, 58, 80, 14, 3)), f(RED, p('M14 60 Q14 40 34 40 L94 40 Q106 40 106 52 L106 60 Z')), f('#5B6170', c(98, 68, 8)), o(p('M28 48 L90 48')));
+DRAWINGS['🖊️🌈'] = art(col(BLUE, 7, p('M8 90 Q26 78 44 88 T80 86')), f(WHITE, rot(-32, 60, 50, r(26, 40, 58, 20, 6))), f(BLUE, rot(-32, 60, 50, r(42, 40, 20, 20, 2))), f(BLUE, rot(-32, 60, 50, r(18, 41, 12, 18, 5))), f('#C9CFD8', rot(-32, 60, 50, g('84,42 96,45 96,55 84,58'))), f(BLUE, rot(-32, 60, 50, g('96,46 105,48 105,52 96,54'))));
 export const drawKey = (s: string) => (s || '').replace(/\uFE0F/g, '').trim();
 const NORM: Record<string, string> = {};
 Object.keys(DRAWINGS).forEach(k2 => { const v = DRAWINGS[k2]; if (v) NORM[drawKey(k2)] = v; });

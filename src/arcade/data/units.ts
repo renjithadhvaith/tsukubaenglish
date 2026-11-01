@@ -306,16 +306,16 @@ sents:["What time is it?", "It’s eight o’clock.", "It’s three o’clock.",
 text:`# School supplies
 pen|🖊️|ペン
 pencil|✏️|えんぴつ
-eraser|🧽|けしゴム
+eraser|🧽✏️|けしゴム
 ruler|📏|じょうぎ
 scissors|✂️|はさみ
-glue|🧴|のり
+glue|🧴📄|のり
 notebook|📓|ノート
 crayons|🖍️|クレヨン
 pencil case|👝|ふでばこ
 paper clip|📎|クリップ
 textbook|📘|きょうかしょ
-calculator|🔢|けいさんき
+calculator|🔢➗|けいさんき
 book|📖|本
 bag|🎒|かばん`,
 sents:["Do you have a pen?", "Yes, I do.", "No, I don’t.", "I have a ruler.", "Here you are.", "Thank you."]},
@@ -623,15 +623,15 @@ Christmas|🎄|クリスマス
 New Year’s Eve|🔔|大みそか
 # Stationery
 crayon|🖍️|クレヨン
-marker|🖌️|マーカー
+marker|🖊️🌈|マーカー
 pen|🖊️|ペン
 pencil|✏️|えんぴつ
 pencil case|👝|筆箱
-eraser|🧽|消しゴム
+eraser|🧽✏️|消しゴム
 ruler|📏|定規
-glue|🧴|のり
+glue|🧴📄|のり
 scissors|✂️|はさみ
-stapler|📎|ホッチキス
+stapler|📎📄|ホッチキス
 notebook|📓|ノート
 pencil sharpener|✏️🌀|えんぴつけずり
 # My things
@@ -644,7 +644,7 @@ umbrella|☂️|かさ
 glass|🥛|コップ
 mug|☕|マグカップ
 textbook|📘|教科書
-comic book|💥|マンガ本
+comic book|📕💥|マンガ本
 dictionary|📙|辞書
 present|🎁|プレゼント
 treasure|💎|宝物
@@ -655,7 +655,7 @@ TV|📺|テレビ
 computer|💻|コンピューター
 smartphone|📱|スマートフォン
 tablet|📲|タブレット
-desk|📝|机
+desk|📝🪑|机
 chair|🪑|いす
 bed|🛏️|ベッド
 # Size and speed
@@ -1232,7 +1232,7 @@ umbrella|☂️|かさ
 glass|🥛|コップ
 mug|☕|マグカップ
 textbook|📘|教科書
-comic book|💥|マンガ本
+comic book|📕💥|マンガ本
 dictionary|📙|辞書
 present|🎁|プレゼント
 treasure|💎|宝物
@@ -1243,7 +1243,7 @@ TV|📺|テレビ
 computer|💻|コンピューター
 smartphone|📱|スマートフォン
 tablet|📲|タブレット
-desk|📝|机
+desk|📝🪑|机
 chair|🪑|いす
 bed|🛏️|ベッド
 # Sports
@@ -1669,15 +1669,15 @@ socks|🧦|靴下
 shoes|👟|靴
 # Stationery
 crayon|🖍️|クレヨン
-marker|🖌️|マーカー
+marker|🖊️🌈|マーカー
 pen|🖊️|ペン
 pencil|✏️|えんぴつ
 pencil case|👝|筆箱
-eraser|🧽|消しゴム
+eraser|🧽✏️|消しゴム
 ruler|📏|定規
-glue|🧴|のり
+glue|🧴📄|のり
 scissors|✂️|はさみ
-stapler|📎|ホッチキス
+stapler|📎📄|ホッチキス
 notebook|📓|ノート
 pencil sharpener|✏️🌀|えんぴつけずり
 # World
@@ -1750,7 +1750,7 @@ ant|🐜|アリ
 beetle|🪲|カブトムシ
 stag beetle|🪲✂️|クワガタムシ
 butterfly|🦋|チョウ
-dragonfly|🪰|トンボ
+dragonfly|🪰🌿|トンボ
 grasshopper|🦗|バッタ
 mantis|🦗🙏|カマキリ
 spider|🕷️|クモ
