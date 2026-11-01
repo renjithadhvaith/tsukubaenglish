@@ -241,7 +241,8 @@ function makeScene(T: any, host: HTMLElement, town: Record<number, Place>, opts:
     buildOne(pl, g); g.scale.setScalar(BS); scene.add(g); groups[cell] = g;
     if (pl.kind !== 'house' && pl.kind !== 'tower') {
       const sm = new T.SpriteMaterial({ map: signTex(pl, opts.words || !pl.target), depthTest: true }); const sp = new T.Sprite(sm);
-      sp.scale.set(6.4, 2.4, 1); sp.position.set(wx(cx + 0.5), (pl.kind === 'rocket' ? 13.5 : pl.kind === 'castle' ? 12.3 : pl.kind === 'church' ? 13.5 : 10.5) * BS + 1, wz(cy + 0.5));
+      sp.scale.set(5.6, 2.1, 1); /* signs sit just above the roofs, so the bike camera doesn't cut them off at the top */
+      sp.position.set(wx(cx + 0.5), (pl.kind === 'rocket' ? 13 : pl.kind === 'castle' ? 11.5 : pl.kind === 'church' ? 12.5 : pl.kind === 'tower' ? 9 : 7.5) * BS + 0.8, wz(cy + 0.5));
       scene.add(sp); signs[cell] = sp; sprites.push(sm);
     }
   });
@@ -267,7 +268,7 @@ function makeScene(T: any, host: HTMLElement, town: Record<number, Place>, opts:
   const camTarget = () => {
     const fx = -Math.sin(heading.ry), fz = -Math.cos(heading.ry); /* forward of a model facing -Z */
     if (camMode === 'bird') return { px: 0, py: 68, pz: 40, lx: 0, ly: 0, lz: -3 }; /* the whole town, north at the top (like the mini map) */
-    return { px: heading.x - fx * 8, py: 7.5, pz: heading.z - fz * 8, lx: heading.x + fx * 10, ly: 1, lz: heading.z + fz * 10 };
+    return { px: heading.x - fx * 8, py: 7.5, pz: heading.z - fz * 8, lx: heading.x + fx * 10, ly: 2.2, lz: heading.z + fz * 10 };
   };
   const look = { x: 0, y: 0, z: 0 };
   const snapCam = () => { const c = camTarget(); cam.position.set(c.px, c.py, c.pz); look.x = c.lx; look.y = c.ly; look.z = c.lz; cam.lookAt(look.x, look.y, look.z); };
@@ -362,6 +363,7 @@ export function Ride3D({ ctx }: { ctx: GameCtx }) {
   const [started, setStarted] = useState(false);
   const [err, setErr] = useState('');
   const [loading, setLoading] = useState(false);
+  const [sceneId, setSceneId] = useState(0); /* +1 every time a town is built: starts the round (even when three.js is already loaded) */
   const ROUNDS = ctx.tv ? 4 : 5;
   const [round, setRound] = useState(0);
   const [seed, setSeed] = useState(() => Math.floor(Math.random() * 1e9));
@@ -407,8 +409,9 @@ export function Ride3D({ ctx }: { ctx: GameCtx }) {
   useEffect(() => {
     if (!started) return; let off = false; setLoading(true); setErr('');
     loadThree().then(T => {
-      if (off || !host.current) return;
-      try { sc.current && sc.current.dispose(); sc.current = makeScene(T, host.current, town, { night, words, low: lowEnd() }); (window as any).__ride = sc.current; } catch (e) { setErr('3D could not start on this device (WebGL).'); }
+      if (off) return;
+      if (!host.current) { setLoading(false); return; }
+      try { sc.current && sc.current.dispose(); sc.current = makeScene(T, host.current, town, { night, words, low: lowEnd() }); (window as any).__ride = sc.current; setSceneId(n => n + 1); } catch (e) { setErr('3D could not start on this device (WebGL).'); }
       setLoading(false);
     }).catch(() => { if (!off) { setLoading(false); setErr('The 3D part could not load. Check the internet and try again.'); } });
     return () => { off = true; };
@@ -438,7 +441,7 @@ export function Ride3D({ ctx }: { ctx: GameCtx }) {
     if (mode === 'do') { setBusy(true); queue(['Let’s go to the ' + pl.w + '.', r.cmds[0].say], () => { if (alive.current) setBusy(false); }); setMsg('👂 Listen and press the button!'); }
     else { setBusy(true); setMsg('👂 Listen to the way…'); queue(['Let’s go to the ' + pl.w + '.', ...r.lines], () => { if (alive.current) { setBusy(false); setMsg('🚲 Now ride! Then 🛑 Stop.'); } }); }
   };
-  useEffect(() => { if (started && !loading && !err && sc.current) newRound(); }, [round, loading, mode]); // eslint-disable-line react-hooks/exhaustive-deps
+  useEffect(() => { if (started && sceneId && !err && sc.current) newRound(); }, [round, sceneId, mode]); // eslint-disable-line react-hooks/exhaustive-deps
 
   const award = (n: number) => {
     setStars(n); setScore(s => s + n); setPhase('done'); sfx.win(); setMsg(n === 3 ? '🎉 You made it!' : '🙂 You made it!');
