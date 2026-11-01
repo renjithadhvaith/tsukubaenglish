@@ -7,6 +7,8 @@ import { langNeed } from './langacts';
 import { jhsNeed } from './jhsacts';
 import { typeNeed } from './typegames';
 import { readAlongLines } from './readalong';
+import { gmClipsFor } from './grammarmagic';
+import { rallyQuestions } from './quizrally3d';
 export type Tab = 'Warm up' | 'Listen' | 'Sounds' | 'Speak' | 'Read & Write' | 'Sentences' | 'Think!' | 'Team' | 'Activities' | 'Fun';
 export type Meta = { id: string; name: string; emoji: string; tab: Tab; desc: string; modes: string; isNew?: boolean; need: (pool: Item[], sents: string[], all: Item[]) => string | null };
 const pics = (n: number) => (pool: Item[]) => distinctPicCount(pool) >= n ? null : `This game needs at least ${n} different pictures.`;
@@ -50,6 +52,8 @@ export const GAME_META: Meta[] = [
   { id: 'corners', name: 'Four Corners Bomb', emoji: '💥', tab: 'Team', desc: 'Move to a corner, say its word, and hope the bomb misses!', modes: '📺', isNew: true, need: (p, s) => sentenceNeed('corners', p, s) },
   { id: 'missing', name: 'What’s Missing?', emoji: '🙈', tab: 'Warm up', desc: 'Remember the cards. Which one disappeared?', modes: '📺📱', isNew: true, need: (p, s) => sentenceNeed('missing', p, s) },
   { id: 'shuffle', name: 'Shell Shuffle', emoji: '🔀', tab: 'Listen', desc: 'Watch the cards move. Where is the word?', modes: '📺📱', isNew: true, need: (p, s) => sentenceNeed('shuffle', p, s) },
+  { id: 'quizrally', name: 'Tsukuba Quiz Rally', emoji: '🚀', tab: 'Fun', desc: 'Ride the 3D town: every road has an answer. Take the right road, and launch the rocket!', modes: '📺📱', isNew: true, need: (p, _s, a) => (rallyQuestions({ gid: (location.hash.replace(/^#\/?/, '').split('/')[0] || ''), pool: p, all: a }, 8).length >= 3 ? null : 'This unit needs at least 3 quiz questions or picture words.') },
+  { id: 'grammarmagic', name: 'Grammar Magic', emoji: '🧮', tab: 'Sentences', desc: 'Watch the words move (“is” jumps to the front!), then do the magic yourself.', modes: '📺📱', isNew: true, need: () => (gmClipsFor('').grade.length ? null : 'Grammar Magic is for junior high units (NH1–NH3).') },
   { id: 'ride3d', name: 'Tsukuba 3D Ride', emoji: '🚲', tab: 'Listen', desc: 'Ride a bike through a 3D Tsukuba town. Listen to the way, or tell a friend the way!', modes: '📺📱', isNew: true, need: (p, s, a) => sentenceNeed('map', p, s, a) },
   { id: 'map', name: 'Map Directions', emoji: '🗺️', tab: 'Speak', desc: 'Go straight, turn left… Where do you arrive?', modes: '📱📺', isNew: true, need: (p, s, a) => sentenceNeed('map', p, s, a) },
   { id: 'shark', name: 'Sharknado', emoji: '🦈', tab: 'Team', desc: 'Flip cards for points. Beware the shark and the tornado!', modes: '📺', isNew: true, need: (p, s) => sentenceNeed('shark', p, s) },

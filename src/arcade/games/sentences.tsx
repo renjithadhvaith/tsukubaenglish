@@ -26,6 +26,8 @@ import { LiveHost } from './livequiz';
 import { LetterTrace, BubbleLetters, PictureLetters, LetterShowdown } from './abc';
 import { READALONG_GAMES } from './readalong';
 import { RIDE_GAMES } from './ride3d';
+import { GM_GAMES } from './grammarmagic';
+import { RALLY_GAMES } from './quizrally3d';
 
 /* ---------- small helpers ---------- */
 function shuffle<T>(a: T[]): T[] { const r = a.slice(); for (let i = r.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); const t = r[i]; r[i] = r[j]; r[j] = t; } return r; }
@@ -1507,4 +1509,6 @@ export const SENTENCE_GAMES: Record<string, (p: { ctx: GameCtx }) => any> = {
   trace: LetterTrace, bubbles: BubbleLetters, picletters: PictureLetters, showdown: LetterShowdown,
   ...READALONG_GAMES,
   ...RIDE_GAMES,
+  ...GM_GAMES,
+  ...RALLY_GAMES,
 };

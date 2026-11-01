@@ -17,6 +17,7 @@ const ORD = ['', 'first', 'second', 'third', 'fourth'];
 export type Pos = { x: number; y: number; d: number };
 export type Act = 'S' | 'L' | 'R';
 export const START: Pos = { x: 2, y: 0, d: 0 };
+export { DX, DY };
 export function rideStep(p: Pos, a: Act): Pos | null {
   if (a === 'L') return { x: p.x, y: p.y, d: (p.d + 3) % 4 };
   if (a === 'R') return { x: p.x, y: p.y, d: (p.d + 1) % 4 };
@@ -120,7 +121,7 @@ export const placeLines = (w: string) => ['Let’s go to the ' + w + '.', 'This 
 /* ================= three.js scene ================= */
 const THREE_URLS = ['https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.min.js', 'https://unpkg.com/three@0.170.0/build/three.module.min.js'];
 let threeP: Promise<any> | null = null;
-function loadThree(): Promise<any> {
+export function loadThree(): Promise<any> {
   if (!threeP) threeP = (async () => {
     for (const u of THREE_URLS) { try { const url = u; return await import(/* @vite-ignore */ url); } catch { /* try the next CDN */ } }
     threeP = null; throw new Error('3D library did not load');
@@ -133,12 +134,12 @@ const ROAD = 3.6;
 const wx = (x: number) => (x - N / 2) * B;
 const wz = (y: number) => -(y - N / 2) * B;
 const yaw = (d: number) => -d * Math.PI / 2;
-function lowEnd(): boolean {
+export function lowEnd(): boolean {
   try { const n: any = navigator; return (n.hardwareConcurrency || 8) <= 4 || (n.deviceMemory || 8) <= 3 || matchMedia('(prefers-reduced-motion: reduce)').matches; } catch { return false; }
 }
 function hash(s: string) { let h = 0; for (let i = 0; i < s.length; i++) h = (h * 31 + s.charCodeAt(i)) | 0; return Math.abs(h); }
 
-function makeScene(T: any, host: HTMLElement, town: Record<number, Place>, opts: { night: boolean; words: boolean; low: boolean }) {
+export function makeScene(T: any, host: HTMLElement, town: Record<number, Place>, opts: { night: boolean; words: boolean; low: boolean; noSigns?: boolean }) {
   const renderer = new T.WebGLRenderer({ antialias: !opts.low, powerPreference: 'low-power', preserveDrawingBuffer: false });
   renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, opts.low ? 1 : 1.5));
   renderer.outputColorSpace = T.SRGBColorSpace;
@@ -149,6 +150,7 @@ function makeScene(T: any, host: HTMLElement, town: Record<number, Place>, opts:
   const cam = new T.PerspectiveCamera(55, 1, 0.5, 400);
   const hemi = new T.HemisphereLight(opts.night ? 0x8899cc : 0xffffff, opts.night ? 0x223344 : 0x88aa66, opts.night ? 0.95 : 1.15); scene.add(hemi);
   const sun = new T.DirectionalLight(opts.night ? 0x99aaff : 0xffffff, opts.night ? 0.35 : 1.3); sun.position.set(30, 60, 20); scene.add(sun);
+  let rocketG: any = null; /* the Space Center rocket (🚀 launch) */
   const mats = new Map<string, any>();
   const mat = (c: number, emissive = 0) => { const k = c + ':' + emissive; if (!mats.has(k)) mats.set(k, new T.MeshLambertMaterial({ color: c, emissive: emissive || 0x000000 })); return mats.get(k); };
   const geos: any[] = [];
@@ -218,7 +220,7 @@ function makeScene(T: any, host: HTMLElement, town: Record<number, Place>, opts:
       case 'zoo': for (let q = -3; q <= 3; q += 1) { box(0.2, 1.4, 0.2, 0x8a5a2b, q, 0, 3, g); box(0.2, 1.4, 0.2, 0x8a5a2b, q, 0, -3, g); } tree(-2, 0, 1, g); tree(2.2, -0.6, 1.2, g); cyl(0.5, 0.6, 2.5, 0xe8b14a, 0.6, 0, 1, g, 8); ball(0.6, 0xe8b14a, 0.6, 3.1, 1, g); break;
       case 'fun': { const w = add(new T.TorusGeometry(3.2, 0.25, 6, 24), mat(0xff6fb1), 0, 5, 0, g); w.rotation.y = Math.PI / 2; for (const q of [-1, 1]) cyl(0.2, 0.2, 5, 0xbbbbbb, 0, 0, q, g, 6); box(4, 0.4, 1.5, 0x4bc0ff, 2.5, 0, 2.5, g); break; }
       case 'pool': box(7, 0.4, 5, 0xdddddd, 0, 0, 0, g); box(6, 0.42, 4, 0x47b8ff, 0, 0.02, 0, g); box(2, 3, 1.2, c, -2.5, 0, -2.8, g); break;
-      case 'rocket': cyl(0.9, 0.9, 9, 0xffffff, 0, 0, 0, g, 14); cone(0.9, 2.6, 0xffffff, 0, 9, 0, g, 14, 0); for (const q of [0, 1, 2, 3]) add(new T.BoxGeometry(0.15, 2.2, 1.6), mat(0x2f6fb5), Math.cos(q * Math.PI / 2) * 1.2, 1.1, Math.sin(q * Math.PI / 2) * 1.2, g, q * Math.PI / 2); box(1.9, 0.5, 1.9, 0xff7a1a, 0, 6.5, 0, g); box(5, 0.4, 5, 0xbbbbbb, 0, 0, 0, g); break;
+      case 'rocket': cyl(0.9, 0.9, 9, 0xffffff, 0, 0, 0, g, 14); cone(0.9, 2.6, 0xffffff, 0, 9, 0, g, 14, 0); for (const q of [0, 1, 2, 3]) add(new T.BoxGeometry(0.15, 2.2, 1.6), mat(0x2f6fb5), Math.cos(q * Math.PI / 2) * 1.2, 1.1, Math.sin(q * Math.PI / 2) * 1.2, g, q * Math.PI / 2); box(1.9, 0.5, 1.9, 0xff7a1a, 0, 6.5, 0, g); g.userData.pad = box(5, 0.4, 5, 0xbbbbbb, 0, 0, 0, g); break;
       case 'dome': cyl(3.6, 3.6, 2, 0xd9d9e8, 0, 0, 0, g, 20); add(new T.SphereGeometry(3.4, 18, 10, 0, Math.PI * 2, 0, Math.PI / 2), mat(0xb9c4dd), 0, 2, 0, g); break;
       case 'house': box(4.2, 3, 4, c, -1, 0, -1, g); cone(3.4, 2, 0xb5533c, -1, 3, -1, g); tree(2.4, 2.2, 0.7, g); break;
       case 'tower': box(4.5, 9, 4.5, c, 0, 0, 0, g); windows(g, 4.5, 9, 4.5, 4); break;
@@ -238,8 +240,8 @@ function makeScene(T: any, host: HTMLElement, town: Record<number, Place>, opts:
   Object.keys(town).forEach(k => {
     const cell = +k; const pl = town[cell]; const cx = cell % N, cy = Math.floor(cell / N);
     const g = new T.Group(); g.position.set(wx(cx + 0.5), 0, wz(cy + 0.5)); g.rotation.y = (hash(pl.w + cell) % 4) * Math.PI / 2 * (pl.kind === 'rocket' || pl.kind === 'house' || pl.kind === 'tower' || pl.kind === 'park' ? 1 : 0);
-    buildOne(pl, g); g.scale.setScalar(BS); scene.add(g); groups[cell] = g;
-    if (pl.kind !== 'house' && pl.kind !== 'tower') {
+    buildOne(pl, g); g.scale.setScalar(BS); scene.add(g); groups[cell] = g; if (pl.kind === 'rocket') rocketG = g;
+    if (pl.kind !== 'house' && pl.kind !== 'tower' && !opts.noSigns) {
       const sm = new T.SpriteMaterial({ map: signTex(pl, opts.words || !pl.target), depthTest: true }); const sp = new T.Sprite(sm);
       sp.scale.set(5.6, 2.1, 1); /* signs sit just above the roofs, so the bike camera doesn't cut them off at the top */
       sp.position.set(wx(cx + 0.5), (pl.kind === 'rocket' ? 13 : pl.kind === 'castle' ? 11.5 : pl.kind === 'church' ? 12.5 : pl.kind === 'tower' ? 9 : 7.5) * BS + 0.8, wz(cy + 0.5));
@@ -262,12 +264,14 @@ function makeScene(T: any, host: HTMLElement, town: Record<number, Place>, opts:
 
   /* animation: render only while something moves */
   const tweens: { t0: number; dur: number; fn: (k: number) => void; res: () => void }[] = [];
-  let parts: any = null; let raf = 0; let alive = true; let camMode: 'chase' | 'bird' = 'chase'; let shake = 0;
+  let parts: any = null; let raf = 0; let alive = true; let camMode: 'chase' | 'bird' | 'rocket' = 'chase'; let shake = 0;
+  let flame: any = null; const choiceSprites: any[] = [];
   const heading = { x: wx(START.x), z: wz(START.y), ry: yaw(START.d) };
   const placeBike = () => { bike.position.set(heading.x, 0, heading.z); bike.rotation.y = heading.ry; };
   const camTarget = () => {
     const fx = -Math.sin(heading.ry), fz = -Math.cos(heading.ry); /* forward of a model facing -Z */
     if (camMode === 'bird') return { px: 0, py: 68, pz: 40, lx: 0, ly: 0, lz: -3 }; /* the whole town, north at the top (like the mini map) */
+    if (camMode === 'rocket' && rocketG) { const p = rocketG.position; return { px: p.x + 22, py: 9 + p.y * 0.55, pz: p.z + 26, lx: p.x, ly: 6 + p.y, lz: p.z }; }
     return { px: heading.x - fx * 8, py: 7.5, pz: heading.z - fz * 8, lx: heading.x + fx * 10, ly: 2.2, lz: heading.z + fz * 10 };
   };
   const look = { x: 0, y: 0, z: 0 };
@@ -289,7 +293,11 @@ function makeScene(T: any, host: HTMLElement, town: Record<number, Place>, opts:
       pos.needsUpdate = true; if (p.life <= 0) { scene.remove(p.pts); p.geo.dispose(); p.mat.dispose(); parts = null; } }
     render();
     const camMoving = Math.abs(c.px - cam.position.x) + Math.abs(c.pz - cam.position.z) + Math.abs(c.py - cam.position.y) > 0.05;
-    if (tweens.length || parts || camMoving || shake || star.visible) raf = requestAnimationFrame(frame);
+    if (flame) { const fp = flame.geo.attributes.position; const base = rocketG ? rocketG.position : { x: 0, y: 0, z: 0 };
+      for (let i = 0; i < flame.n; i++) { flame.life[i] -= 1 / 60; if (flame.life[i] <= 0) { flame.life[i] = 0.4 + Math.random() * 0.6; fp.array[i * 3] = base.x + (Math.random() - 0.5) * 1.2; fp.array[i * 3 + 1] = base.y + 0.3; fp.array[i * 3 + 2] = base.z + (Math.random() - 0.5) * 1.2; flame.v[i * 3] = (Math.random() - 0.5) * 3; flame.v[i * 3 + 1] = -6 - Math.random() * 8; flame.v[i * 3 + 2] = (Math.random() - 0.5) * 3; }
+        fp.array[i * 3] += flame.v[i * 3] / 60; fp.array[i * 3 + 1] = Math.max(0.2, fp.array[i * 3 + 1] + flame.v[i * 3 + 1] / 60); fp.array[i * 3 + 2] += flame.v[i * 3 + 2] / 60; }
+      fp.needsUpdate = true; }
+    if (tweens.length || parts || camMoving || shake || star.visible || flame) raf = requestAnimationFrame(frame);
   };
   const kick = () => { if (!raf && alive) raf = requestAnimationFrame(frame); };
   const tween = (dur: number, fn: (k: number) => void) => new Promise<void>(res => { tweens.push({ t0: performance.now(), dur: opts.low ? dur * 0.85 : dur, fn, res }); kick(); });
@@ -313,14 +321,57 @@ function makeScene(T: any, host: HTMLElement, town: Record<number, Place>, opts:
       const palette = [[1, 0.36, 0.54], [1, 0.83, 0.2], [0.3, 0.8, 1], [0.5, 1, 0.5], [0.66, 0.5, 1]];
       for (let i = 0; i < n; i++) { pos[i * 3] = cx; pos[i * 3 + 1] = 9; pos[i * 3 + 2] = cz; const a = Math.random() * Math.PI * 2, s = 4 + Math.random() * 8; v[i * 3] = Math.cos(a) * s; v[i * 3 + 1] = 8 + Math.random() * 10; v[i * 3 + 2] = Math.sin(a) * s; const c = palette[i % 5]; col.set(c, i * 3); }
       geo.setAttribute('position', new T.BufferAttribute(pos, 3)); geo.setAttribute('color', new T.BufferAttribute(col, 3));
-      const m = new T.PointsMaterial({ size: 0.7, vertexColors: true }); const pts = new T.Points(geo, m); scene.add(pts);
+      const m = new T.PointsMaterial({ size: 0.7, vertexColors: true }); const pts = new T.Points(geo, m); pts.frustumCulled = false; scene.add(pts);
       if (parts) { scene.remove(parts.pts); parts.geo.dispose(); parts.mat.dispose(); }
       parts = { pts, geo, mat: m, v, n, life: 1.8 };
       const sp = signs[cell]; if (sp) { const s0 = sp.scale.x; void tween(700, k => { const s = 1 + Math.sin(k * Math.PI) * 0.35; sp.scale.set(s0 * s, s0 * s * 0.375, 1); }); }
       kick();
     },
     showStar(cell: number | null) { star.visible = cell != null; if (cell != null) star.position.set(wx(cell % N + 0.5), 12, wz(Math.floor(cell / N) + 0.5)); kick(); },
-    setCam(m: 'chase' | 'bird') { camMode = m; kick(); },
+    setCam(m: 'chase' | 'bird' | 'rocket') { camMode = m; kick(); },
+    /** answer signs over the roads leaving a corner: opts = [{ d: absolute direction 0–3, label }] */
+    choices(p: Pos, opts: { d: number; label: string }[]) {
+      api.clearChoices();
+      const cols = ['#3fa9f5', '#ff8a1f', '#a77bff'];
+      opts.forEach((o, i) => {
+        const cv = document.createElement('canvas'); cv.width = 512; cv.height = 200; const x = cv.getContext('2d')!;
+        x.fillStyle = '#ffffff'; x.strokeStyle = cols[i % 3]; x.lineWidth = 14;
+        const r = 36; x.beginPath(); x.moveTo(r, 8); x.arcTo(504, 8, 504, 192, r); x.arcTo(504, 192, 8, 192, r); x.arcTo(8, 192, 8, 8, r); x.arcTo(8, 8, 504, 8, r); x.closePath(); x.fill(); x.stroke();
+        x.fillStyle = '#16203f'; x.textAlign = 'center'; x.textBaseline = 'middle';
+        let fs = 78; x.font = 'bold ' + fs + 'px "Nunito","Fredoka",sans-serif'; while (x.measureText(o.label).width > 460 && fs > 30) { fs -= 4; x.font = 'bold ' + fs + 'px "Nunito","Fredoka",sans-serif'; }
+        x.fillText(o.label, 256, 104, 470);
+        const tex = new T.CanvasTexture(cv); tex.colorSpace = T.SRGBColorSpace;
+        const sp = new T.Sprite(new T.SpriteMaterial({ map: tex, depthTest: false })); sp.renderOrder = 10;
+        sp.scale.set(7.2, 2.8, 1); sp.position.set(wx(p.x + 0.42 * DX[o.d]), 3.6, wz(p.y + 0.42 * DY[o.d]));
+        scene.add(sp); choiceSprites.push({ sp, d: o.d, cv, tex });
+      });
+      kick();
+    },
+    /** mark one road's sign: right (green) or wrong (red, fades) */
+    markChoice(d: number, ok: boolean) {
+      const c = choiceSprites.find(q => q.d === d); if (!c) return;
+      const x = c.cv.getContext('2d'); x.fillStyle = ok ? 'rgba(46,204,113,.55)' : 'rgba(229,57,53,.55)'; x.fillRect(0, 0, 512, 200);
+      x.fillStyle = '#fff'; x.font = 'bold 120px sans-serif'; x.textAlign = 'center'; x.textBaseline = 'middle'; x.fillText(ok ? '✓' : '✗', 256, 104);
+      c.tex.needsUpdate = true; if (!ok) c.sp.material.opacity = 0.6; kick();
+    },
+    clearChoices() { choiceSprites.splice(0).forEach(c => { scene.remove(c.sp); c.tex.dispose(); c.sp.material.dispose(); }); kick(); },
+    /** 🚀 the Space Center rocket lifts off */
+    async launch() {
+      if (!rocketG) return;
+      camMode = 'rocket';
+      const n = opts.low ? 120 : 260; const geo = new T.BufferGeometry(); const pos = new Float32Array(n * 3); const col = new Float32Array(n * 3);
+      for (let i = 0; i < n; i++) { pos[i * 3 + 1] = -100; const k = Math.random(); col.set(k < 0.5 ? [1, 0.55, 0.1] : k < 0.8 ? [1, 0.85, 0.2] : [0.9, 0.9, 0.9], i * 3); }
+      geo.setAttribute('position', new T.BufferAttribute(pos, 3)); geo.setAttribute('color', new T.BufferAttribute(col, 3));
+      const m = new T.PointsMaterial({ size: 2.4, vertexColors: true, transparent: true, opacity: 0.95, depthWrite: false }); const pts = new T.Points(geo, m); pts.frustumCulled = false; /* particles move every frame: never skip drawing them */ scene.add(pts);
+      flame = { geo, mat: m, pts, n, v: new Float32Array(n * 3), life: new Float32Array(n).map(() => Math.random() * 0.5) };
+      const pad = rocketG.userData.pad; /* the launch pad stays on the ground */
+      if (pad) { const wp = new T.Vector3(); pad.getWorldPosition(wp); rocketG.remove(pad); pad.position.copy(wp); pad.scale.setScalar(BS); scene.add(pad); }
+      shake = 0.35; kick();
+      await tween(900, () => { shake = Math.max(shake, 0.2); });
+      const y0 = rocketG.position.y;
+      await tween(3200, k => { rocketG.position.y = y0 + Math.pow(k, 2.2) * 70; rocketG.rotation.y += 0.01; });
+      scene.remove(pts); geo.dispose(); m.dispose(); flame = null; kick();
+    },
     resize,
     debug: () => ({ x: heading.x, z: heading.z, ry: heading.ry, cam: camMode, calls: renderer.info.render.calls, tris: renderer.info.render.triangles }),
     dispose() {

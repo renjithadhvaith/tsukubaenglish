@@ -1,0 +1,36 @@
+/* 🧮 Grammar Magic */
+.gm-wrap { display: flex; flex-direction: column; gap: 10px; color: var(--u-ink); }
+.gm-head { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; font-size: 1.15em; }
+.gm-head .gm-say { margin-left: auto; }
+.gm-cards { display: grid; grid-template-columns: repeat(auto-fill, minmax(210px, 1fr)); gap: 10px; max-width: 52em; margin: 10px auto; }
+.gm-card { display: flex; flex-direction: column; gap: 4px; padding: 12px 14px; border-radius: 16px; border: 3px solid var(--u-line); background: var(--u-card); color: var(--u-ink); font: inherit; text-align: left; cursor: pointer; box-shadow: 0 4px 0 var(--u-shade); }
+.gm-card span { font-size: .85em; opacity: .75; }
+.gm-card.mine { border-color: #ff8a1f; background: color-mix(in srgb, #ffd84d 22%, var(--u-card)); }
+.gm-key { display: inline-block; padding: 1px 8px; border-radius: 8px; border: 2px solid #16203f; color: #16203f; font-weight: 700; margin: 0 2px; }
+.gm-key.y { background: #FFD84D; } .gm-key.p { background: #FF9EC0; } .gm-key.g { background: #9BE7B0; }
+.gm-screen { position: relative; width: 100%; aspect-ratio: 16 / 9; max-height: 62vh; border-radius: 18px; overflow: hidden; background: #FFF8E7; box-shadow: 0 6px 20px var(--u-shade, rgba(0,0,0,.15)); margin: 0 auto; }
+.gm-screen video { width: 100%; height: 100%; object-fit: contain; display: block; background: #FFF8E7; cursor: pointer; }
+.gm-big { position: absolute; inset: 0; margin: auto; width: 110px; height: 110px; border-radius: 50%; border: 4px solid #16203f; background: #FFD84D; font-size: 48px; cursor: pointer; box-shadow: 0 6px 0 #16203f; }
+.gm-missing { position: absolute; inset: 0; display: grid; place-items: center; text-align: center; padding: 18px; color: #16203f; font-weight: 700; }
+.gm-line { text-align: center; font-weight: 800; font-size: clamp(18px, 3vw, 28px); min-height: 1.4em; }
+.gm-ctl { justify-content: center; flex-wrap: wrap; gap: 8px; }
+.gm-on { box-shadow: 0 0 0 3px #ffb000 inset; }
+.gm-rule { display: flex; flex-direction: column; align-items: center; gap: 2px; padding: 8px 12px; border-radius: 14px; background: var(--u-soft); text-align: center; }
+.gm-prac { display: flex; flex-direction: column; align-items: center; gap: 12px; }
+.gm-ask { font-size: clamp(20px, 3.4vw, 30px); font-weight: 800; color: #d6336c; }
+.gm-from { font-size: clamp(18px, 3vw, 26px); }
+.gm-say { border: 2px solid var(--u-line); background: var(--u-card); color: var(--u-ink); border-radius: 999px; padding: 3px 10px; font: inherit; cursor: pointer; }
+.gm-ans { display: flex; flex-wrap: wrap; justify-content: center; gap: 8px; min-height: 64px; padding: 10px; border-radius: 16px; background: var(--u-card); border: 3px dashed var(--u-line); max-width: 100%; }
+.gm-slot { min-width: 64px; height: 50px; padding: 0 12px; display: inline-flex; align-items: center; justify-content: center; border-radius: 12px; border: 2px solid transparent; border-bottom: 3px solid var(--u-line); font-weight: 800; font-size: clamp(20px, 3.2vw, 30px); }
+.gm-slot.p { min-width: 26px; }
+.gm-slot.full { border: 2px solid #16203f; background: #9BE7B0; color: #16203f; animation: gm-in .3s ease-out; }
+.gm-slot.next { border-bottom-color: #ff8a1f; background: color-mix(in srgb, #ffd84d 25%, transparent); }
+@keyframes gm-in { 0% { transform: scale(.6); } 70% { transform: scale(1.12); } 100% { transform: none; } }
+.gm-pool { display: flex; flex-wrap: wrap; justify-content: center; gap: 10px; }
+.gm-tile { min-width: 64px; height: 54px; padding: 0 14px; border-radius: 14px; border: 3px solid #16203f; background: #fff; color: #16203f; font: inherit; font-weight: 800; font-size: clamp(20px, 3.2vw, 30px); cursor: pointer; box-shadow: 0 4px 0 #16203f; }
+.gm-tile.p { min-width: 44px; }
+.gm-tile.used { opacity: .18; box-shadow: none; }
+.gm-ghost { position: fixed; z-index: 2147483000; pointer-events: none; margin: 0; background: #FFD84D; }
+.gm-msg { font-weight: 700; text-align: center; min-height: 1.4em; }
+.gm-tv .gm-tile, .gm-tv .gm-slot { font-size: clamp(26px, 3.6vw, 40px); height: 64px; }
+@media (prefers-reduced-motion: reduce) { .gm-slot.full { animation: none; } }
