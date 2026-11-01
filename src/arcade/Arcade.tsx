@@ -10,6 +10,7 @@ import { GamePage, Daily } from './pages/play';
 import { Stickers, Teacher } from './pages/extra';
 import { Account } from './pages/account';
 import { TeacherStats } from './pages/stats';
+import { TrophyReveal } from './components/trophy';
 
 function Shell() {
   const parts = useRoute(); const [a, b, c] = parts; const path = parts.join('/');
@@ -28,6 +29,7 @@ function Shell() {
       <Header parts={parts} />
       <main className="u-main" key={path}>{page}</main>
       <Footer />
+      <TrophyReveal />
     </div>
   );
 }
