@@ -96,6 +96,8 @@ if (typeof window !== 'undefined') {
   const unlock = () => { const c = getAC(); if (c && c.state !== 'running') c.resume().catch(() => { /* needs a tap */ }); };
   window.addEventListener('pointerdown', unlock, true);
   window.addEventListener('keydown', unlock, true);
+  /* back from another app: the audio was suspended (iPad: "interrupted"); stop any half line and try to wake it */
+  document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible') { if (ac && ac.state !== 'running') ac.resume().catch(() => { /* the next tap wakes it */ }); } else vpStop(); });
   /* load the small index a moment after start, so the first word is already natural */
   window.setTimeout(() => { chain().forEach(v => { void loadVoiceIndex(v.id); }); }, 1200);
 }
@@ -254,10 +256,11 @@ function begin(buf: AudioBuffer, L: Line, text: string, rate: number, my: number
     if (c.state === 'running') go();
     else c.resume().then(go).catch(() => { if (my === tok && h.onFail) h.onFail(); });
   };
-  /* 🐢 slow: an <audio> copy of the clip that keeps the pitch (Web Audio would make it deep) */
-  if (rate < 0.7) {
+  /* 🐢 slow / 🐇 fast: an <audio> copy of the clip that keeps the pitch (Web Audio would make it deep or squeaky) */
+  const want = rate / 0.85;
+  if (want < 0.88 || want > 1.1) {
     try {
-      const pr = Math.max(0.6, Math.min(0.9, rate / 0.85));
+      const pr = Math.max(0.6, Math.min(1.3, want));
       const url = URL.createObjectURL(wavBlob(buf, off, dur));
       const a = new Audio(url);
       const pa = a as HTMLAudioElement & { preservesPitch?: boolean; webkitPreservesPitch?: boolean; mozPreservesPitch?: boolean };

@@ -4,7 +4,7 @@ export function setSfxVolume(v: number) { vol = v; }
 function ac(): AudioContext | null {
   try {
     if (!ctx) { const C: any = (window as any).AudioContext || (window as any).webkitAudioContext; if (!C) return null; ctx = new C(); }
-    if (ctx && ctx.state === 'suspended') ctx.resume();
+    if (ctx && ctx.state !== 'running') ctx.resume().catch(() => { /* needs a tap */ }); /* iPad after an app switch: "interrupted" */
     return ctx;
   } catch { return null; }
 }

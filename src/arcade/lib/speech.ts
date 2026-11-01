@@ -1,5 +1,7 @@
 import { vpPlay, vpStop } from './voicepack';
 let enabled = true;
+let rateScale = 1; /* 🎛️ teacher knob: 0.8 slow · 1 normal · 1.15 fast */
+export function setRateScale(v: number) { rateScale = Math.max(0.6, Math.min(1.4, v || 1)); }
 let voice: SpeechSynthesisVoice | null = null;
 export function setSpeechEnabled(v: boolean) { enabled = v; if (!v) stopSpeech(); }
 function pickVoice() {
@@ -11,7 +13,20 @@ function pickVoice() {
 }
 if (typeof window !== 'undefined' && 'speechSynthesis' in window) {
   window.speechSynthesis.onvoiceschanged = pickVoice; pickVoice();
+  /* Coming back from another app or tab: the browser leaves its speech engine paused or stuck, and on some
+     tablets the old voice object stops working. Wake the engine and pick the voice again. */
+  const wake = () => { try { const ss = window.speechSynthesis; ss.cancel(); ss.resume(); pickVoice(); } catch { /* ignore */ } };
+  document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible') wake(); else stopSpeech(); });
+  window.addEventListener('pageshow', wake);
+  window.addEventListener('focus', () => { try { if (window.speechSynthesis.paused) window.speechSynthesis.resume(); } catch { /* ignore */ } });
 }
+/** is the chosen voice still one the browser offers? (after an app switch it can be a dead object) */
+function voiceAlive(): boolean {
+  if (!voice) return true;
+  try { const vs = window.speechSynthesis.getVoices(); return !vs.length || vs.some(v => v === voice || (v.name === voice!.name && v.lang === voice!.lang && v.voiceURI === voice!.voiceURI)); } catch { return false; }
+}
+/* keep the utterance alive: some browsers garbage-collect it and then never send "end" */
+let live: SpeechSynthesisUtterance | null = null;
 /** blanks (___) must not be read out as "underscore underscore underscore": they become a short pause (a comma) */
 export function speakable(text: string): string {
   return String(text == null ? '' : text).replace(/[_＿]+/g, '§')
@@ -22,44 +37,59 @@ export function speakable(text: string): string {
 }
 export type LineHandlers = { onWord?: (i: number) => void; onEnd?: () => void };
 /** The tablet's own voice. With handlers it also reports each word (for Read Along). */
-function tts(text: string, rate: number, h?: LineHandlers) {
+function tts(text: string, rate: number, h?: LineHandlers, retry = true) {
   if (typeof window === 'undefined' || !('speechSynthesis' in window)) { if (h && h.onEnd) h.onEnd(); return; }
   try {
-    window.speechSynthesis.cancel();
+    const ss = window.speechSynthesis;
+    const stuck = ss.speaking || ss.pending;
+    ss.cancel();
+    if (ss.paused) ss.resume();
+    if (!voiceAlive()) { voice = null; pickVoice(); }
     const sp = speakable(text);
     const u = new SpeechSynthesisUtterance(sp);
     u.lang = 'en-US'; u.rate = rate; if (voice) u.voice = voice;
-    if (h) {
-      const starts: number[] = []; const re = /\S+/g; let m: RegExpExecArray | null;
-      while ((m = re.exec(sp))) starts.push(m.index);
-      let timers: number[] = []; let heard = false; let last = -1;
-      const word = (i: number) => { if (i !== last && i >= 0 && h.onWord) { last = i; h.onWord(i); } };
-      u.onstart = () => {
-        /* estimate first; real word events (if this voice sends them) take over */
-        const per = 60000 / (150 * Math.max(0.3, rate));
-        starts.forEach((_s, i) => { timers.push(window.setTimeout(() => { if (!heard) word(i); }, i * per)); });
-      };
-      u.onboundary = (e: SpeechSynthesisEvent) => {
-        if (e.name && e.name !== 'word') return;
-        heard = true; timers.forEach(t => clearTimeout(t)); timers = [];
-        let i = 0; while (i + 1 < starts.length && (starts[i + 1] ?? 0) <= e.charIndex) i++;
-        word(i);
-      };
-      const done = () => { timers.forEach(t => clearTimeout(t)); timers = []; if (h.onEnd) h.onEnd(); };
-      u.onend = done; u.onerror = done;
-    }
-    window.speechSynthesis.speak(u);
+    let started = false; let finished = false;
+    const starts: number[] = []; const re = /\S+/g; let m: RegExpExecArray | null;
+    while ((m = re.exec(sp))) starts.push(m.index);
+    let timers: number[] = []; let heard = false; let last = -1;
+    const word = (i: number) => { if (h && i !== last && i >= 0 && h.onWord) { last = i; h.onWord(i); } };
+    u.onstart = () => {
+      started = true;
+      if (!h || !h.onWord) return;
+      /* estimate first; real word events (if this voice sends them) take over */
+      const per = 60000 / (150 * Math.max(0.3, rate));
+      starts.forEach((_s, i) => { timers.push(window.setTimeout(() => { if (!heard) word(i); }, i * per)); });
+    };
+    u.onboundary = (e: SpeechSynthesisEvent) => {
+      if (e.name && e.name !== 'word') return;
+      heard = true; timers.forEach(t => clearTimeout(t)); timers = [];
+      let i = 0; while (i + 1 < starts.length && (starts[i + 1] ?? 0) <= e.charIndex) i++;
+      word(i);
+    };
+    const done = () => { if (finished) return; finished = true; if (live === u) live = null; timers.forEach(t => clearTimeout(t)); timers = []; if (h && h.onEnd) h.onEnd(); };
+    u.onend = done; u.onerror = done;
+    live = u;
+    const go = () => { try { if (live === u) ss.speak(u); } catch { done(); } };
+    /* right after cancel() a stuck engine can drop the next line: give it a moment */
+    if (stuck) window.setTimeout(go, 80); else go();
+    /* watchdog: nothing started? wake the engine and try once more with a fresh voice */
+    window.setTimeout(() => {
+      if (started || finished || live !== u) return;
+      if (retry) { live = null; try { ss.cancel(); ss.resume(); } catch { /* ignore */ } voice = null; pickVoice(); tts(text, rate, h, false); }
+      else done();
+    }, 1800);
   } catch { if (h && h.onEnd) h.onEnd(); }
 }
 /** Speak a line: the natural voice pack if it has this line, otherwise the tablet voice. */
-export function speakLine(text: string, rate = 0.85, h?: LineHandlers) {
+export function speakLine(text: string, rate0 = 0.85, h?: LineHandlers) {
   if (!enabled || typeof window === 'undefined') { if (h && h.onEnd) h.onEnd(); return; }
+  const rate = rate0 * rateScale;
   stopSpeech();
   const handlers = { onFail: () => tts(text, rate, h), ...(h && h.onWord ? { onWord: h.onWord } : {}), ...(h && h.onEnd ? { onEnd: h.onEnd } : {}) };
   if (!vpPlay(text, rate, handlers)) tts(text, rate, h);
 }
 export function say(text: string, rate = 0.85) { speakLine(text, rate); }
-export function stopSpeech() { vpStop(); try { window.speechSynthesis.cancel(); } catch { /* ignore */ } }
+export function stopSpeech() { vpStop(); live = null; try { window.speechSynthesis.cancel(); } catch { /* ignore */ } }
 
 export function canRecognize(): boolean {
   const w: any = typeof window !== 'undefined' ? window : {};
