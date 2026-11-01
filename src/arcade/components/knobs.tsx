@@ -9,6 +9,7 @@ import { useSettings } from '../lib/settings';
 import { applyKnobs, juiceOn } from '../lib/juice';
 import { speakLine } from '../lib/speech';
 import { sfx } from '../lib/sfx';
+import { getVoiceMode, setVoiceMode, voiceStatus, loadAllVoices, onVoiceChange, type VoiceMode } from '../lib/voicepack';
 import './knobs.css';
 
 type Opt<T> = [T, string];
@@ -26,6 +27,7 @@ export function KnobsButton({ teacher }: { teacher: boolean }) {
   const [open, setOpen] = useState(false);
   const [, tick] = useState(0);
   const box = useRef<HTMLDivElement>(null);
+  useEffect(() => { if (!open) return; const off = onVoiceChange(() => tick(t => t + 1)); void loadAllVoices().then(() => tick(t => t + 1)); return off; }, [open]);
   useEffect(() => {
     if (!open) return;
     const close = (e: PointerEvent) => { if (box.current && !box.current.contains(e.target as Node)) setOpen(false); };
@@ -46,6 +48,17 @@ export function KnobsButton({ teacher }: { teacher: boolean }) {
         <div className="kn-pop" role="dialog" aria-label="Teacher knobs">
           <Row icon="🔤" label="Size" ja="大きさ" value={scale} onPick={v => { set('playScale', v); window.dispatchEvent(new Event('ua-refit')); }}
             opts={[[0.9, 'S'], [1, 'M'], [1.15, 'L'], [1.3, 'XL']]} />
+          {(() => { const am = voiceStatus('natural'); const me = voiceStatus('me'); const mode = getVoiceMode();
+            const opts: Opt<VoiceMode>[] = [['natural', '🎙️ American'], ...(me.state === 'ok' || mode === 'me' ? [['me', '🧑‍🏫 ' + (me.name || 'My voice')] as Opt<VoiceMode>] : []), ['tablet', '🤖 Tablet']];
+            return <>
+              <Row icon="🎙️" label="Voice" ja="声" value={mode} onPick={v => { setVoiceMode(v); tick(t => t + 1); setTimeout(() => speakLine('Hello, everyone! Let’s enjoy English.'), 250); }} opts={opts} />
+              <div className="kn-note">
+                {am.state === 'ok' ? '✅ American: ' + am.lines.toLocaleString() + ' lines' : am.state === 'loading' || am.state === 'idle' ? '… checking the American voice' : '⚠️ American voice not found at /voice/index.json'}
+                {' · '}
+                {me.state === 'ok' ? '✅ ' + (me.name || 'My voice') + ': ' + me.lines.toLocaleString() + (me.lines === 1 ? ' line' : ' lines') : me.state === 'loading' || me.state === 'idle' ? '… checking your voice' : '⚠️ Your voice not found at /voice-me/index.json'}
+                <br /><small>Saved on this device only: set it on each tablet and on the TV.</small>
+              </div>
+            </>; })()}
           <Row icon="🗣️" label="Voice speed" ja="声の速さ" value={rate} onPick={v => { set('voiceRate', v); speakLine(v < 1 ? 'Slow and clear.' : v > 1 ? 'A little faster.' : 'Normal speed.'); }}
             opts={[[0.8, '🐢 Slow'], [1, 'Normal'], [1.15, '🐇 Fast']]} />
           <Row icon="🔔" label="Game sounds" ja="効果音" value={vol === 0 ? 0 : vol < 0.5 ? 0.35 : 0.7}

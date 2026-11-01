@@ -10,5 +10,6 @@
 .kn-o { border: 2px solid var(--u-line); background: var(--u-card); color: var(--u-ink); border-radius: 999px; padding: 6px 13px; font: inherit; font-weight: 700; cursor: pointer; min-height: 38px; }
 .kn-o.on { background: #ffd84d; color: #3a2a00; border-color: #c98a00; }
 .kn-o:focus-visible { outline: 3px solid #3B82F6; outline-offset: 2px; }
+.kn-note { font-size: 12px; line-height: 1.4; margin-top: -4px; opacity: .85; }
 .kn-foot { display: flex; justify-content: space-between; align-items: center; gap: 8px; font-size: 12px; opacity: .85; }
 @media (max-width: 600px) { .kn-pop { position: fixed; left: 4vw; right: 4vw; top: auto; bottom: 12px; width: auto; } }
