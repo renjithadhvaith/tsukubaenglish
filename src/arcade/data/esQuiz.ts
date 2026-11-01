@@ -13,6 +13,7 @@
    - Never use | or ; inside a question or answer. */
 
 import { JHS_RAW } from './jhsQuiz';
+import { EXTRA_RAW } from './quizExtra';
 
 export type EsQ = { g: string; u: string; q: string; ja: string; a: string; x: string[]; pic?: string; id?: string };
 
@@ -340,7 +341,7 @@ export function builtinQuiz(): EsQ[] {
   if (cache) return cache;
   const out: EsQ[] = [];
   const add = (raw: Record<string, string>) => Object.keys(raw).forEach(g => { out.push(...parseQuizLines(g, raw[g] || '')); });
-  add(RAW); add(JHS_RAW);
+  add(RAW); add(JHS_RAW); add(EXTRA_RAW);
   cache = out; return out;
 }
 /* questions the teacher added in the app (lib/quizbank.ts fills these) */
