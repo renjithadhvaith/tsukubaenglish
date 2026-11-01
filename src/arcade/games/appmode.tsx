@@ -62,7 +62,8 @@ function fit() {
     const el = fitTarget();
     if (fitEl && fitEl !== el) unfit();
     if (!el || !R().classList.contains('ua-play')) { unfit(); return; }
-    if (!fitAllowed() || !store.get<boolean>('playFit', true) || el.querySelector('.fz-firefly')) { el.style.zoom = ''; fitEl = el; fitZ = 1; return; }
+    const S = store.get<number>('playScale', 1) || 1; /* 🎛️ Knobs size */
+    if (!fitAllowed() || !store.get<boolean>('playFit', true) || el.querySelector('.fz-firefly')) { const zs = Math.abs(S - 1) < 0.01 ? '' : String(S); if (el.style.zoom !== zs) el.style.zoom = zs; fitEl = el; fitZ = 1; return; }
     const key = hash() + '|' + (document.querySelector('.fz-zone')?.getAttribute('data-fz') || '') + '|' + R().classList.contains('ua-play-tools') + '|' + window.innerWidth + 'x' + window.innerHeight;
     const cur = parseFloat(el.style.zoom) || 1; const r = el.getBoundingClientRect();
     const zone = el.closest('.fz-zone') as HTMLElement | null; const inZone = !!zone && getComputedStyle(zone).position === 'fixed';
@@ -73,14 +74,15 @@ function fit() {
     let bottom = 0;
     Array.from(inner.children).forEach(k => { if (k.matches(NOTES)) return; const pos = getComputedStyle(k).position; if (pos === 'absolute' || pos === 'fixed') return; bottom = Math.max(bottom, k.getBoundingClientRect().bottom); });
     if (!bottom) bottom = r.bottom;
-    const natural = (Math.min(r.bottom, bottom + 6) - r.top) / cur; if (natural < 50) return;
+    const natural = (Math.min(r.bottom, bottom + 6) - r.top) / cur; if (natural < 50) return; /* cur includes the size knob, so this is the 100% height */
     /* shrink down to 66% if that makes the whole game fit; if even that is not enough (long teacher
        activities), keep TV text bigger (78%) and let the page scroll */
     const need = Math.min(1, (window.innerHeight - top - 10) / natural);
     const want = need >= 0.66 ? need : (R().classList.contains('ua-tv') ? 0.78 : 0.66);
     const z = key !== fitKey || want - fitZ >= 0.1 ? want : Math.min(fitZ, want); fitKey = key; // small changes: only shrink (no jumping); big changes (a question box closed): grow back
     const zz = Math.floor(z * 50) / 50; fitEl = el;
-    if (Math.abs(zz - cur) >= 0.02 || (zz >= 1 && el.style.zoom)) { el.style.zoom = zz >= 1 ? '' : String(zz); }
+    const fin = Math.round(Math.min(1, zz) * S * 100) / 100; /* Fit first, then the teacher's size on top (bigger may scroll: the teacher asked for it) */
+    if (Math.abs(fin - cur) >= 0.02 || (Math.abs(fin - 1) < 0.01 && el.style.zoom)) { el.style.zoom = Math.abs(fin - 1) < 0.01 ? '' : String(fin); }
     fitZ = zz >= 1 ? 1 : zz;
   } catch { /* ignore */ }
 }
@@ -112,8 +114,11 @@ function makeBar() {
   });
   document.body.appendChild(bar); return bar;
 }
+/* the page leaves exactly the bar's real height (+8 px) free at the top: big Bubbly/TV buttons make the bar taller */
+let pbh = 0;
+function barSpace(b: HTMLElement) { try { const h = Math.ceil(b.getBoundingClientRect().height); if (h > 20 && Math.abs(h - pbh) > 1) { pbh = h; R().style.setProperty('--ua-pbh', (h + 8) + 'px'); } } catch { /* ignore */ } }
 function paint() {
-  const b = makeBar(); const t = b.querySelector('.ua-pb-title'); const tt = title(); if (t && t.textContent !== tt) t.textContent = tt;
+  const b = makeBar(); barSpace(b); const t = b.querySelector('.ua-pb-title'); const tt = title(); if (t && t.textContent !== tt) t.textContent = tt;
   const f = b.querySelector('[data-a="full"]'); if (f) { f.style.display = fsOK() ? '' : 'none'; f.classList.toggle('on', !!fsEl()); f.setAttribute('aria-label', fsEl() ? 'Leave full screen' : 'Full screen'); }
   const ft = b.querySelector('[data-a="fit"]'); if (ft) { ft.style.display = fitAllowed() ? '' : 'none'; const on = store.get<boolean>('playFit', true); ft.classList.toggle('on', on); const sp = ft.querySelector('span'); const tx = on ? (fitZ < 0.995 ? Math.round(fitZ * 100) + '%' : 'Fit') : '100%'; if (sp && sp.textContent !== tx) sp.textContent = tx; }
   const tl = b.querySelector('[data-a="tools"]'); if (tl) { tl.style.display = fzOpen() ? 'none' : ''; tl.classList.toggle('on', R().classList.contains('ua-play-tools')); }
@@ -168,7 +173,7 @@ function chip() {
 const CSS = ''
   /* ---- the game screen ---- */
   + 'html.ua-play .u-top,html.ua-play .u-foot,html.ua-play .ua-clockbox,html.ua-play #ua-clockbox{display:none!important}'
-  + 'html.ua-play .ua>.u-main{padding-top:calc(3.6rem + env(safe-area-inset-top,0px))!important;padding-bottom:1rem}'
+  + 'html.ua-play .ua>.u-main{padding-top:var(--ua-pbh,calc(3.6rem + env(safe-area-inset-top,0px)))!important;padding-bottom:1rem}'
   + 'html.ua-play:not(.ua-play-tools) .u-gamebar,html.ua-play:not(.ua-play-tools) .u-gamebar+.u-btn,html.ua-play:not(.ua-play-tools) .u-stage~.sg-help,html.ua-play:not(.ua-play-tools) .u-gamebar~.sg-help{display:none!important}'
   + 'html.ua-play .u-gamebar{margin:.2rem 0 .5rem}html.ua-play .u-gtitle{font-size:1.3rem}html.ua-play .u-teambar{margin:0 0 .4rem}'
   + 'html.ua-play .u-h1{font-size:clamp(1.4rem,4vw,2rem);margin-top:0}'
@@ -181,7 +186,7 @@ const CSS = ''
   + '#ua-playbar .ua-pb-exit{background:#FFE3E3;color:#8A1C1C}'
   + '#ua-playbar .ua-pb-title{flex:1;min-width:0;text-align:center;font-family:var(--u-display);font-size:1.2rem;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}'
   + '@media (max-width:480px){#ua-playbar .ua-pb-exit span{display:none}#ua-playbar .ua-pb-title{font-size:1rem}#ua-playbar button{min-width:2.4rem;height:2.4rem;padding:0 .5rem}}'
-  + 'html.ua-tv #ua-playbar button{height:3rem;min-width:3rem}html.ua-tv .ua>.u-main{padding-top:4.4rem!important}'
+  + 'html.ua-tv #ua-playbar button{height:3rem;min-width:3rem}html.ua-tv .ua>.u-main{padding-top:var(--ua-pbh,4.4rem)!important}'
   /* Fun Zone game: the card becomes the whole screen */
   + 'html.ua-play-fz body{overflow:hidden}'
   + 'html.ua-play-fz .fz-zone{position:fixed;inset:0;z-index:30;margin:0;border:0;border-radius:0;box-shadow:none;overflow:auto;-webkit-overflow-scrolling:touch;overscroll-behavior:contain;padding:calc(3.8rem + env(safe-area-inset-top,0px)) max(.8rem,env(safe-area-inset-right,0px)) calc(1.5rem + env(safe-area-inset-bottom,0px)) max(.8rem,env(safe-area-inset-left,0px));background:var(--u-paper)}'
@@ -209,6 +214,7 @@ export function startAppMode() {
   sa();
   let pend = 0; const soon = () => { if (pend) return; pend = setTimeout(() => { pend = 0; check(); chip(); }, 80) as any; };
   window.addEventListener('hashchange', soon);
+  window.addEventListener('ua-refit', () => { fitKey = ''; fit(); paint2(); }); /* 🎛️ Knobs size changed */
   /* the Fun Zone opens and closes with taps, not page changes */
   new MutationObserver(soon).observe(document.body, { childList: true, subtree: true });
   ['fullscreenchange', 'webkitfullscreenchange'].forEach(n => document.addEventListener(n, () => {

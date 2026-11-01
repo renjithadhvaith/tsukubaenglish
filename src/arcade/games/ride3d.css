@@ -8,8 +8,9 @@
 .rd-chip { border: 2px solid var(--u-line); background: var(--u-card); color: var(--u-ink); border-radius: 999px; padding: 5px 12px; font: inherit; cursor: pointer; }
 .rd-chip.on { border-color: #ff8a1f; font-weight: 700; }
 .rd-credit { opacity: .7; }
-.rd-wrap { display: flex; flex-direction: column; gap: 8px; align-items: stretch; color: var(--u-ink); }
-.rd-top { display: flex; justify-content: space-between; align-items: center; gap: 8px; flex-wrap: wrap; }
+.rd-wrap { display: flex; flex-direction: column; gap: 8px; align-items: stretch; color: var(--u-ink); padding-top: 10px; position: relative; z-index: 1; }
+.rd-top { display: flex; justify-content: space-between; align-items: center; gap: 8px; flex-wrap: wrap; position: relative; z-index: 2; padding: 4px 2px; }
+.rd-top > span:first-child { background: color-mix(in srgb, var(--u-card) 85%, transparent); border-radius: 999px; padding: 2px 10px; }
 .rd-goal { font-weight: 800; font-size: 1.25em; padding: 4px 14px; border-radius: 999px; background: var(--u-card); box-shadow: 0 3px 10px var(--u-shade, rgba(0,0,0,.12)); }
 .rd-stage { position: relative; width: 100%; height: min(58vh, 72vw); min-height: 240px; border-radius: 18px; overflow: hidden; background: #9fd8ff; box-shadow: 0 6px 20px var(--u-shade, rgba(0,0,0,.15)); }
 .rd-tv .rd-stage { height: min(64vh, 60vw); }

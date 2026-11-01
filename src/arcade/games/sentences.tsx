@@ -17,6 +17,8 @@ import { startTown } from './townskin';
 startTown();
 import { startAppMode } from './appmode';
 startAppMode();
+import { startJuice } from '../lib/juice';
+startJuice(); /* ✨ Juice Pack + 🎛️ knob settings (guarded: does nothing on the server) */
 import { TYPE_GAMES } from './typegames';
 import { FUN_UNIT_GAMES } from './funzone';
 import { CLASSIC_GAMES } from './classics';
