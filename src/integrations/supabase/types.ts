@@ -83,6 +83,33 @@ export type Database = {
         }
         Relationships: []
       }
+      fun_scores: {
+        Row: {
+          created_at: string
+          game: string
+          grade: string
+          id: number
+          points: number
+          user_id: string
+        }
+        Insert: {
+          created_at?: string
+          game: string
+          grade: string
+          id?: never
+          points: number
+          user_id?: string
+        }
+        Update: {
+          created_at?: string
+          game?: string
+          grade?: string
+          id?: never
+          points?: number
+          user_id?: string
+        }
+        Relationships: []
+      }
       lock_flood: {
         Row: {
           fails: number
@@ -314,12 +341,67 @@ export type Database = {
         }
         Relationships: []
       }
+      trophy_stickers: {
+        Row: {
+          created_at: string
+          game: string
+          grade: string
+          id: number
+          place: number
+          points: number
+          user_id: string
+          week: string
+        }
+        Insert: {
+          created_at?: string
+          game: string
+          grade: string
+          id?: never
+          place: number
+          points: number
+          user_id: string
+          week: string
+        }
+        Update: {
+          created_at?: string
+          game?: string
+          grade?: string
+          id?: never
+          place?: number
+          points?: number
+          user_id?: string
+          week?: string
+        }
+        Relationships: []
+      }
     }
     Views: {
       [_ in never]: never
     }
     Functions: {
       claim_owner: { Args: never; Returns: boolean }
+      claim_trophy: {
+        Args: {
+          p_game: string
+          p_grade: string
+          p_since: string
+          p_week: string
+        }
+        Returns: {
+          is_new: boolean
+          place: number
+          points: number
+        }[]
+      }
+      fun_top3: {
+        Args: { p_game: string; p_grade: string; p_since: string }
+        Returns: {
+          is_me: boolean
+          nickname: string
+          place: number
+          points: number
+        }[]
+      }
       has_owner: { Args: never; Returns: boolean }
       is_owner: { Args: never; Returns: boolean }
       lock_status: {
