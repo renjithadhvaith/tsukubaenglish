@@ -81,7 +81,7 @@ export function QuizRally({ ctx }: { ctx: GameCtx }) {
       setTried(true); sfx.bad(); sc.current.markChoice(o.d, false); setOpts(a => a.map((x, j) => (j === i ? { ...x, out: true } : x)));
       setMsg('Not that road! 🚧 Try another.'); await sc.current.bump(); if (alive.current) setBusy(false); return;
     }
-    sfx.good(); sc.current.markChoice(o.d, true); if (!tried) { scoreRef.current += 1; setScore(scoreRef.current); }
+    sfx.good(); sc.current.markChoice(o.d, true); try { sc.current.cheer(pos.current, o.d); if (!tried) setTimeout(() => sc.current && sc.current.cheer(pos.current, o.d), 260); } catch { /* old engine */ } if (!tried) { scoreRef.current += 1; setScore(scoreRef.current); }
     setMsg(tried ? '🙂 That’s it: ' + o.label : '🌟 Right! ' + o.label); speakLine(o.label);
     const p = pos.current; const rel = REL[o.rel][0];
     let q: Pos = p; if (rel !== 'S') { q = rideStep(p, rel)!; await sc.current.turn(q, rel === 'R' ? 1 : -1); }
@@ -94,7 +94,8 @@ export function QuizRally({ ctx }: { ctx: GameCtx }) {
   const finale = async () => {
     setPhase('launch'); setMsg('🚀 3… 2… 1… Lift off!'); setOpts([]); speakLine('Three, two, one. Lift off!');
     await new Promise(r => setTimeout(r, 900));
-    sfx.whoosh && sfx.whoosh(); await sc.current.launch(); sfx.win();
+    sfx.whoosh && sfx.whoosh(); await sc.current.launch(); sfx.win(); try { sc.current.setCam('bird'); sc.current.fireworks(scoreRef.current === questions.length ? 8 : 5); } catch { /* ignore */ }
+    await new Promise(r => setTimeout(r, 2200));
     if (!alive.current) return; setPhase('done');
     const sc0 = scoreRef.current; setTimeout(() => alive.current && ctx.finish(sc0, questions.length, { title: sc0 === questions.length ? 'Rocket hero!' : 'Lift off!' }), 900);
   };

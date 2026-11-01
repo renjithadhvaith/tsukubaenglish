@@ -159,6 +159,16 @@ export function makeScene(T: any, host: HTMLElement, town: Record<number, Place>
   const cyl = (r1: number, r2: number, h: number, c: number, x: number, y: number, z: number, parent?: any, seg = 12) => add(new T.CylinderGeometry(r1, r2, h, seg), mat(c), x, y + h / 2, z, parent);
   const cone = (r: number, h: number, c: number, x: number, y: number, z: number, parent?: any, seg = 4, ry = Math.PI / 4) => add(new T.ConeGeometry(r, h, seg), mat(c), x, y + h / 2, z, parent, ry);
   const ball = (r: number, c: number, x: number, y: number, z: number, parent?: any, em = 0) => add(new T.SphereGeometry(r, 12, 8), mat(c, em), x, y, z, parent);
+  /* ✨ glow kit (our own, no extra library): one soft round texture used for halos, light pools, stars, sparks and flames.
+     Additive sprites look like bloom but cost almost nothing, so old tablets stay smooth. */
+  const glowTex = (() => { const c = document.createElement('canvas'); c.width = c.height = 64; const x = c.getContext('2d')!;
+    const g = x.createRadialGradient(32, 32, 0, 32, 32, 32); g.addColorStop(0, 'rgba(255,255,255,1)'); g.addColorStop(0.22, 'rgba(255,255,255,0.8)'); g.addColorStop(0.55, 'rgba(255,255,255,0.22)'); g.addColorStop(1, 'rgba(255,255,255,0)');
+    x.fillStyle = g; x.fillRect(0, 0, 64, 64); const t = new T.CanvasTexture(c); t.colorSpace = T.SRGBColorSpace; return t; })();
+  const halo = (color: number, size: number, x: number, y: number, z: number, op = 0.85, parent: any = scene) => {
+    const sp = new T.Sprite(new T.SpriteMaterial({ map: glowTex, color, transparent: true, opacity: op, blending: T.AdditiveBlending, depthWrite: false, fog: false }));
+    sp.scale.set(size, size, 1); sp.position.set(x, y, z); parent.add(sp); return sp; };
+  /* sparks glow (additive) at night; by day they are drawn normally so they still show on the bright sky */
+  const sparkMat = (size: number, glow = opts.night) => new T.PointsMaterial({ size: glow ? size : size * 1.25, map: glowTex, vertexColors: true, transparent: true, depthWrite: false, blending: glow ? T.AdditiveBlending : T.NormalBlending });
   const tree = (x: number, z: number, s = 1, parent?: any) => { cyl(0.25 * s, 0.3 * s, 1.4 * s, 0x8a5a2b, x, 0, z, parent, 6); cone(1.3 * s, 2.8 * s, 0x3f9e4d, x, 1.2 * s, z, parent, 7, 0); };
   /* ground + roads */
   const size = N * B + 70;
@@ -186,13 +196,28 @@ export function makeScene(T: any, host: HTMLElement, town: Record<number, Place>
   /* trees around the town */
   const nT = opts.low ? 10 : 24;
   for (let k = 0; k < nT; k++) { const a = (k / nT) * Math.PI * 2; tree(Math.cos(a) * (N * B / 2 + 12 + (k % 3) * 4), Math.sin(a) * (N * B / 2 + 12 + (k % 2) * 5), 1 + (k % 3) * 0.25); }
+  /* ☁️ day: a few soft clouds and a sun glow (static: drawn only when the camera moves) */
+  if (!opts.night) {
+    const cg = new T.SphereGeometry(1, 12, 9); geos.push(cg); const cm = new T.MeshLambertMaterial({ color: 0xffffff, emissive: 0x8a9bb0, fog: false });
+    const nc = opts.low ? 3 : 7;
+    for (let k = 0; k < nc; k++) { const a = (k / nc) * Math.PI * 2 + 0.4, R = 62 + (k % 3) * 16; const cl = new T.Group(); cl.position.set(Math.cos(a) * R, 24 + (k % 4) * 4, Math.sin(a) * R);
+      [[0, 0, 0, 6], [5.5, -1, 1, 4.5], [-5.5, -1.2, -0.5, 4.2], [2, 2.5, 0, 4], [-2.5, 1.8, 1, 3.6]].forEach(([x, y, z, r]) => { const s = new T.Mesh(cg, cm); s.position.set(x, y, z); s.scale.set(r * 1.3, r, r); cl.add(s); });
+      cl.scale.setScalar(1 + (k % 2) * 0.4); scene.add(cl); }
+    halo(0xfff2b0, 46, 60, 95, -170, 0.75);
+  }
   /* night: street lamps + stars */
   if (opts.night) {
-    for (let i = 0; i <= N; i++) for (let j = 0; j <= N; j++) if ((i + j) % 2 === 0) { cyl(0.12, 0.12, 4, 0x777777, wx(i) + 2.4, 0, wz(j) + 2.4, scene, 6); ball(0.45, 0xffe9a8, wx(i) + 2.4, 4.2, wz(j) + 2.4, scene, 0xffd36a); }
+    const poolG = new T.PlaneGeometry(9, 9); geos.push(poolG);
+    const poolM = new T.MeshBasicMaterial({ map: glowTex, color: 0xffb84a, transparent: true, opacity: opts.low ? 0.4 : 0.55, blending: T.AdditiveBlending, depthWrite: false });
+    for (let i = 0; i <= N; i++) for (let j = 0; j <= N; j++) if ((i + j) % 2 === 0) { cyl(0.12, 0.12, 4, 0x777777, wx(i) + 2.4, 0, wz(j) + 2.4, scene, 6); ball(0.45, 0xffe9a8, wx(i) + 2.4, 4.2, wz(j) + 2.4, scene, 0xffd36a);
+      halo(0xffd27a, 3.4, wx(i) + 2.4, 4.2, wz(j) + 2.4, 0.9); const pool = new T.Mesh(poolG, poolM); pool.rotation.x = -Math.PI / 2; pool.position.set(wx(i) + 2.4, 0.09, wz(j) + 2.4); scene.add(pool); }
+    const moon = new T.Mesh(new T.SphereGeometry(5, 20, 14), new T.MeshBasicMaterial({ color: 0xfff4d6, fog: false })); moon.position.set(-70, 78, -150); scene.add(moon); geos.push(moon.geometry);
+    halo(0xfff0c0, 34, -70, 78, -150, 0.7);
     const sg = new T.BufferGeometry(); const pts: number[] = [];
     for (let k = 0; k < 400; k++) { const a = Math.random() * Math.PI * 2, e = 0.15 + Math.random() * 1.2; pts.push(Math.cos(a) * 180 * Math.cos(e), 30 + Math.sin(e) * 140, Math.sin(a) * 180 * Math.cos(e)); }
     sg.setAttribute('position', new T.Float32BufferAttribute(pts, 3)); geos.push(sg);
-    scene.add(new T.Points(sg, new T.PointsMaterial({ color: 0xffffff, size: 0.9, fog: false })));
+    const sc0: number[] = []; for (let k = 0; k < 400; k++) { const t = Math.random(); sc0.push(t < 0.15 ? 1 : 0.85, t < 0.15 ? 0.85 : 0.9, 1); } sg.setAttribute('color', new T.Float32BufferAttribute(sc0, 3));
+    const stM = sparkMat(2.4, true); stM.fog = false; stM.sizeAttenuation = true; scene.add(new T.Points(sg, stM));
   }
   /* buildings */
   const signs: Record<number, any> = {}; const groups: Record<number, any> = {};
@@ -264,7 +289,7 @@ export function makeScene(T: any, host: HTMLElement, town: Record<number, Place>
 
   /* animation: render only while something moves */
   const tweens: { t0: number; dur: number; fn: (k: number) => void; res: () => void }[] = [];
-  let parts: any = null; let raf = 0; let alive = true; let camMode: 'chase' | 'bird' | 'rocket' = 'chase'; let shake = 0;
+  let bursts: any[] = []; let shells: any[] = []; let flameGlow: any = null; let raf = 0; let alive = true; let camMode: 'chase' | 'bird' | 'rocket' = 'chase'; let shake = 0;
   let flame: any = null; const choiceSprites: any[] = [];
   const heading = { x: wx(START.x), z: wz(START.y), ry: yaw(START.d) };
   const placeBike = () => { bike.position.set(heading.x, 0, heading.z); bike.rotation.y = heading.ry; };
@@ -288,20 +313,41 @@ export function makeScene(T: any, host: HTMLElement, town: Record<number, Place>
     if (shake > 0) { cam.position.x += (Math.random() - 0.5) * shake; shake *= 0.85; if (shake < 0.02) shake = 0; }
     cam.lookAt(look.x, look.y, look.z);
     if (star.visible) { star.rotation.y = now / 600; star.position.y = 12 + Math.sin(now / 300) * 0.5; }
-    if (parts) { const p = parts; const pos = p.geo.attributes.position; const dt = 1 / 60; p.life -= dt;
-      for (let i = 0; i < p.n; i++) { p.v[i * 3 + 1] -= 18 * dt; pos.array[i * 3] += p.v[i * 3] * dt; pos.array[i * 3 + 1] += p.v[i * 3 + 1] * dt; pos.array[i * 3 + 2] += p.v[i * 3 + 2] * dt; }
-      pos.needsUpdate = true; if (p.life <= 0) { scene.remove(p.pts); p.geo.dispose(); p.mat.dispose(); parts = null; } }
+    for (let b = bursts.length - 1; b >= 0; b--) { const p = bursts[b]; const pos = p.geo.attributes.position; const dt = 1 / 60; p.life -= dt;
+      for (let i = 0; i < p.n; i++) { p.v[i * 3] *= 0.985; p.v[i * 3 + 2] *= 0.985; p.v[i * 3 + 1] = p.v[i * 3 + 1] * 0.985 - p.g * dt; pos.array[i * 3] += p.v[i * 3] * dt; pos.array[i * 3 + 1] += p.v[i * 3 + 1] * dt; pos.array[i * 3 + 2] += p.v[i * 3 + 2] * dt; }
+      p.mat.opacity = Math.max(0, Math.min(1, p.life / 0.9)); p.mat.size = p.size * (0.6 + 0.4 * Math.min(1, p.life / p.life0 * 1.5)) * (p.life > 0.25 || Math.random() < 0.6 ? 1 : 0.3); /* twinkle at the end */
+      pos.needsUpdate = true; if (p.life <= 0) { scene.remove(p.pts); p.geo.dispose(); p.mat.dispose(); bursts.splice(b, 1); } }
+    for (let s = shells.length - 1; s >= 0; s--) { const sh = shells[s]; const k = Math.min(1, (now - sh.t0) / sh.dur); sh.sp.position.y = sh.y0 + (sh.y1 - sh.y0) * (1 - Math.pow(1 - k, 2)); sh.sp.material.opacity = 0.9 * (1 - k * 0.3);
+      if (k >= 1) { scene.remove(sh.sp); sh.sp.material.dispose(); shells.splice(s, 1); burst(sh.x, sh.y1, sh.z, sh.n, sh.pal, sh.speed); } }
+    if (flameGlow && rocketG) { flameGlow.position.set(rocketG.position.x, rocketG.position.y + 0.4, rocketG.position.z); flameGlow.scale.setScalar(9 + Math.random() * 3); }
     render();
     const camMoving = Math.abs(c.px - cam.position.x) + Math.abs(c.pz - cam.position.z) + Math.abs(c.py - cam.position.y) > 0.05;
     if (flame) { const fp = flame.geo.attributes.position; const base = rocketG ? rocketG.position : { x: 0, y: 0, z: 0 };
       for (let i = 0; i < flame.n; i++) { flame.life[i] -= 1 / 60; if (flame.life[i] <= 0) { flame.life[i] = 0.4 + Math.random() * 0.6; fp.array[i * 3] = base.x + (Math.random() - 0.5) * 1.2; fp.array[i * 3 + 1] = base.y + 0.3; fp.array[i * 3 + 2] = base.z + (Math.random() - 0.5) * 1.2; flame.v[i * 3] = (Math.random() - 0.5) * 3; flame.v[i * 3 + 1] = -6 - Math.random() * 8; flame.v[i * 3 + 2] = (Math.random() - 0.5) * 3; }
         fp.array[i * 3] += flame.v[i * 3] / 60; fp.array[i * 3 + 1] = Math.max(0.2, fp.array[i * 3 + 1] + flame.v[i * 3 + 1] / 60); fp.array[i * 3 + 2] += flame.v[i * 3 + 2] / 60; }
       fp.needsUpdate = true; }
-    if (tweens.length || parts || camMoving || shake || star.visible || flame) raf = requestAnimationFrame(frame);
+    if (tweens.length || bursts.length || shells.length || camMoving || shake || star.visible || flame) raf = requestAnimationFrame(frame);
   };
   const kick = () => { if (!raf && alive) raf = requestAnimationFrame(frame); };
   const tween = (dur: number, fn: (k: number) => void) => new Promise<void>(res => { tweens.push({ t0: performance.now(), dur: opts.low ? dur * 0.85 : dur, fn, res }); kick(); });
   const ease = (k: number) => (k < 0.5 ? 2 * k * k : 1 - Math.pow(-2 * k + 2, 2) / 2);
+  const PALETTES = [[[1, 0.36, 0.54], [1, 0.75, 0.85]], [[1, 0.83, 0.2], [1, 0.55, 0.15]], [[0.3, 0.8, 1], [0.7, 0.95, 1]], [[0.5, 1, 0.5], [0.95, 1, 0.6]], [[0.75, 0.5, 1], [1, 0.6, 0.9]], [[1, 1, 1], [1, 0.85, 0.3]]];
+  /** one firework burst: a sphere of glowing sparks (+ an inner ring of a second colour) that slows, falls and fades */
+  function burst(x: number, y: number, z: number, n = 160, pal?: number[][], speed = 11, sizeK = 1) {
+    n = Math.round(n * (opts.low ? 0.5 : 1)); if (bursts.length > 6) { const o = bursts.shift(); scene.remove(o.pts); o.geo.dispose(); o.mat.dispose(); }
+    const P = pal || PALETTES[Math.floor(Math.random() * PALETTES.length)];
+    const geo = new T.BufferGeometry(); const pos = new Float32Array(n * 3); const col = new Float32Array(n * 3); const v = new Float32Array(n * 3);
+    for (let i = 0; i < n; i++) { pos[i * 3] = x; pos[i * 3 + 1] = y; pos[i * 3 + 2] = z; const inner = i % 3 === 0;
+      const u = Math.random() * 2 - 1, th = Math.random() * Math.PI * 2, r = Math.sqrt(1 - u * u), s = speed * (inner ? 0.55 : 0.85 + Math.random() * 0.3);
+      v[i * 3] = r * Math.cos(th) * s; v[i * 3 + 1] = u * s + 2; v[i * 3 + 2] = r * Math.sin(th) * s; col.set(inner ? P[1] : P[0], i * 3); }
+    geo.setAttribute('position', new T.BufferAttribute(pos, 3)); geo.setAttribute('color', new T.BufferAttribute(col, 3));
+    const size = (2.3 + speed * 0.08) * sizeK; const m = sparkMat(size); const pts = new T.Points(geo, m); pts.frustumCulled = false; scene.add(pts);
+    bursts.push({ pts, geo, mat: m, v, n, life: 1.9, life0: 1.9, g: 6, size: m.size }); kick();
+  }
+  /** a glowing shell rises, then bursts */
+  function shell(x: number, z: number, y0: number, y1: number, n = 160, speed = 11, pal?: number[][]) {
+    const sp = halo(0xfff1c4, 1.8, x, y0, z, 0.9); shells.push({ sp, x, z, y0, y1, t0: performance.now(), dur: 650 + Math.random() * 250, n, speed, pal }); kick();
+  }
   const api = {
     reset(p: Pos) { heading.x = wx(p.x); heading.z = wz(p.y); heading.ry = yaw(p.d); placeBike(); snapCam(); render(); },
     async move(from: Pos, to: Pos) {
@@ -316,17 +362,15 @@ export function makeScene(T: any, host: HTMLElement, town: Record<number, Place>
     async bump() { const x0 = heading.x, z0 = heading.z; const fx = -Math.sin(heading.ry), fz = -Math.cos(heading.ry); shake = 0.5;
       await tween(500, k => { const s = Math.sin(k * Math.PI) * 1.4; heading.x = x0 + fx * s; heading.z = z0 + fz * s; }); heading.x = x0; heading.z = z0; },
     celebrate(cell: number) {
-      const cx = wx(cell % N + 0.5), cz = wz(Math.floor(cell / N) + 0.5); const n = opts.low ? 90 : 220;
-      const geo = new T.BufferGeometry(); const pos = new Float32Array(n * 3); const col = new Float32Array(n * 3); const v = new Float32Array(n * 3);
-      const palette = [[1, 0.36, 0.54], [1, 0.83, 0.2], [0.3, 0.8, 1], [0.5, 1, 0.5], [0.66, 0.5, 1]];
-      for (let i = 0; i < n; i++) { pos[i * 3] = cx; pos[i * 3 + 1] = 9; pos[i * 3 + 2] = cz; const a = Math.random() * Math.PI * 2, s = 4 + Math.random() * 8; v[i * 3] = Math.cos(a) * s; v[i * 3 + 1] = 8 + Math.random() * 10; v[i * 3 + 2] = Math.sin(a) * s; const c = palette[i % 5]; col.set(c, i * 3); }
-      geo.setAttribute('position', new T.BufferAttribute(pos, 3)); geo.setAttribute('color', new T.BufferAttribute(col, 3));
-      const m = new T.PointsMaterial({ size: 0.7, vertexColors: true }); const pts = new T.Points(geo, m); pts.frustumCulled = false; scene.add(pts);
-      if (parts) { scene.remove(parts.pts); parts.geo.dispose(); parts.mat.dispose(); }
-      parts = { pts, geo, mat: m, v, n, life: 1.8 };
+      const cx = wx(cell % N + 0.5), cz = wz(Math.floor(cell / N) + 0.5);
+      shell(cx, cz, 2, 15, 200, 10); setTimeout(() => alive && shell(cx - 4, cz + 2, 2, 12, 120, 8), 280); setTimeout(() => alive && shell(cx + 4, cz - 2, 2, 13, 120, 8), 520);
       const sp = signs[cell]; if (sp) { const s0 = sp.scale.x; void tween(700, k => { const s = 1 + Math.sin(k * Math.PI) * 0.35; sp.scale.set(s0 * s, s0 * s * 0.375, 1); }); }
       kick();
     },
+    /** small sparkle burst at a road corner (Quiz Rally: right answer) */
+    cheer(p: Pos, d?: number) { const x = d == null ? wx(p.x) : wx(p.x + 0.42 * DX[d]), z = d == null ? wz(p.y) : wz(p.y + 0.42 * DY[d]); burst(x, 4.2, z, 70, undefined, 4.5, 0.4); },
+    /** a sky full of fireworks over the town (finale) */
+    fireworks(count = 5) { for (let k = 0; k < count; k++) setTimeout(() => { if (!alive) return; const a = Math.random() * Math.PI * 2, r = 6 + Math.random() * 18; shell(Math.cos(a) * r, Math.sin(a) * r - 6, 0, 22 + Math.random() * 12, 220, 12 + Math.random() * 4); }, k * 380); },
     showStar(cell: number | null) { star.visible = cell != null; if (cell != null) star.position.set(wx(cell % N + 0.5), 12, wz(Math.floor(cell / N) + 0.5)); kick(); },
     setCam(m: 'chase' | 'bird' | 'rocket') { camMode = m; kick(); },
     /** answer signs over the roads leaving a corner: opts = [{ d: absolute direction 0–3, label }] */
@@ -362,20 +406,23 @@ export function makeScene(T: any, host: HTMLElement, town: Record<number, Place>
       const n = opts.low ? 120 : 260; const geo = new T.BufferGeometry(); const pos = new Float32Array(n * 3); const col = new Float32Array(n * 3);
       for (let i = 0; i < n; i++) { pos[i * 3 + 1] = -100; const k = Math.random(); col.set(k < 0.5 ? [1, 0.55, 0.1] : k < 0.8 ? [1, 0.85, 0.2] : [0.9, 0.9, 0.9], i * 3); }
       geo.setAttribute('position', new T.BufferAttribute(pos, 3)); geo.setAttribute('color', new T.BufferAttribute(col, 3));
-      const m = new T.PointsMaterial({ size: 2.4, vertexColors: true, transparent: true, opacity: 0.95, depthWrite: false }); const pts = new T.Points(geo, m); pts.frustumCulled = false; /* particles move every frame: never skip drawing them */ scene.add(pts);
+      const m = sparkMat(3.2, true); const pts = new T.Points(geo, m); flameGlow = halo(0xff9a3c, 10, rocketG.position.x, rocketG.position.y, rocketG.position.z, 0.95); pts.frustumCulled = false; /* particles move every frame: never skip drawing them */ scene.add(pts);
       flame = { geo, mat: m, pts, n, v: new Float32Array(n * 3), life: new Float32Array(n).map(() => Math.random() * 0.5) };
       const pad = rocketG.userData.pad; /* the launch pad stays on the ground */
       if (pad) { const wp = new T.Vector3(); pad.getWorldPosition(wp); rocketG.remove(pad); pad.position.copy(wp); pad.scale.setScalar(BS); scene.add(pad); }
       shake = 0.35; kick();
       await tween(900, () => { shake = Math.max(shake, 0.2); });
       const y0 = rocketG.position.y;
-      await tween(3200, k => { rocketG.position.y = y0 + Math.pow(k, 2.2) * 70; rocketG.rotation.y += 0.01; });
-      scene.remove(pts); geo.dispose(); m.dispose(); flame = null; kick();
+      let fired = 0;
+      await tween(3200, k => { rocketG.position.y = y0 + Math.pow(k, 2.2) * 70; rocketG.rotation.y += 0.01;
+        if (k > 0.55 + fired * 0.12 && fired < 4) { fired++; const p = rocketG.position, a = Math.random() * Math.PI * 2; burst(p.x + Math.cos(a) * 14, p.y + 4 + Math.random() * 8, p.z + Math.sin(a) * 14, 240, undefined, 14); } });
+      scene.remove(pts); geo.dispose(); m.dispose(); flame = null; if (flameGlow) { scene.remove(flameGlow); flameGlow.material.dispose(); flameGlow = null; } kick();
     },
     resize,
     debug: () => ({ x: heading.x, z: heading.z, ry: heading.ry, cam: camMode, calls: renderer.info.render.calls, tris: renderer.info.render.triangles }),
     dispose() {
       alive = false; if (raf) cancelAnimationFrame(raf);
+      bursts.forEach(p => { p.geo.dispose(); p.mat.dispose(); }); bursts = []; shells = []; glowTex.dispose();
       geos.forEach(g => g.dispose()); mats.forEach(m => m.dispose()); sprites.forEach(s => { if (s.map) s.map.dispose(); s.dispose(); });
       scene.traverse((o: any) => { if (o.material && o.material.dispose && !mats.has(o.material)) o.material.dispose(); });
       renderer.dispose(); try { renderer.forceContextLoss(); } catch { /* ignore */ }
