@@ -25,6 +25,8 @@ async function who(): Promise<{ id: string; owner: boolean } | null> {
   meAt = Date.now(); return me;
 }
 export function forgetWho() { me = undefined; }
+/** who is signed in (null = guest); owner = the teacher account */
+export const whoAmI = () => who();
 
 let timer: any = null;
 function flushSoon() { if (timer) return; timer = setTimeout(() => { timer = null; flush(); }, 1500); }
