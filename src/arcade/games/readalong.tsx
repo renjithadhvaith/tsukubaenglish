@@ -119,7 +119,8 @@ export function VoiceCard() {
       <div className="ra-voice-st">{mode === 'tablet' ? 'The tablet’s own voice reads.'
         : mode === 'me' ? (me.state === 'ok' ? '✅ ' + meName + ' · ' + me.lines.toLocaleString() + (me.lines === 1 ? ' line' : ' lines') + ' (others: American voice)' : me.state === 'none' ? 'No teacher voice on the site yet: the American voice reads.' : 'Loading the teacher voice…')
         : st.state === 'ok' ? '✅ Natural voice ready · ' + st.lines.toLocaleString() + ' lines' + (st.made ? ' · made ' + st.made : '')
-        : st.state === 'none' ? 'No natural voice on the site yet: the tablet voice reads.' : 'Loading the natural voice…'}</div>
+        : st.state === 'none' ? 'No natural voice on the site yet: the tablet voice reads.' : 'Loading the natural voice…'}
+        {L.teacher && me.state === 'none' && <div>⚠️ Your voice not found at /voice-me/index.json (check that index.json is directly inside public/voice-me).</div>}</div>
       {L.teacher && st.state === 'ok' && mode !== 'tablet' && <div className="ra-voice-t">
         🧑‍🏫 Lines with no natural voice yet: <b>{missing.length}</b>
         {missing.length > 0 && <><button className="ra-chip" onClick={copy}>📋 Copy for the voice notebook</button>
