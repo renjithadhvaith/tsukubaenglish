@@ -19,6 +19,8 @@ import { useDemo } from '../lib/demo';
 import { BW, BH, BQ_TIME, SUPER_MS, AIR, GRASS, DIRT, STONE, WOOD, LEAF, GEM, BLOCK, ROCK, SAND, GOLD, WATER, LAVA,
   bqLava, bqSlimes, bqAir, underWater, AIR_MAX, houseLeft, bqNew, bqTutorial, bqAct, bqFall, bqSand, bqTree, bqItems, bqDone, bqHint, bqWayTo, solid, BQ_TXT, type BQ, type Hint } from './bqengine';
 export { bqNew, bqAct, bqFall, bqDone, BQ_TXT } from './bqengine';
+import { drawSky, drawTerrain, drawAtmos, drawFluids, drawGlints, drawChest, drawStar, drawApple as drawApple3, drawSlime, drawMiner, drawParts, drawNight, fireflies, burstChunks, dust, floatText, confetti, type Part } from './bqart';
+const REDUCED = typeof window !== 'undefined' && !!window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 
 /* ---------- 🎓 Learn to play: 8 steps in the practice world (bqTutorial) ---------- */
 type Step = { ok: (s: BQ) => boolean; hint: (s: BQ) => Hint };
@@ -108,38 +110,7 @@ export function bqMusic(id: string, opt: { fast?: boolean; duck?: boolean } = {}
   MU = m; if (ctx.state === 'suspended') ctx.resume().catch(() => {});
 }
 
-/* ---------- drawing (our own pixel art) ---------- */
-const COL: Record<number, [string, string]> = { 1: ['#6CC24A', '#8B5A2B'], 2: ['#9A6A3A', '#7D522A'], 3: ['#9CA3AF', '#7C8391'], 4: ['#A0703F', '#7A522A'], 5: ['#3FA34D', '#2E7D3A'], 6: ['#9CA3AF', '#7C8391'], 7: ['#E7C07A', '#B8904C'], 8: ['#4B4F5C', '#33363F'], 9: ['#F3E3A1', '#D9C27A'], 10: ['#9CA3AF', '#7C8391'], 11: ['rgba(59,130,246,.55)', 'rgba(191,219,254,.8)'], 12: ['#F2600C', '#FFC23D'] };
-function tileArt(x: CanvasRenderingContext2D, v: number, px: number, py: number, t: number) {
-  const [a, b] = COL[v]; x.fillStyle = v === GRASS ? b : a; x.fillRect(px, py, t, t);
-  const u = t / 8;
-  if (v === WATER) { x.fillStyle = b; x.fillRect(px + u, py + u * 2, u * 2, u * 0.6); x.fillRect(px + u * 5, py + u * 5, u * 2, u * 0.6); return; }
-  if (v === LAVA) { x.fillStyle = b; [[1, 1, 3], [5, 3, 2], [2, 5, 3], [6, 6, 1]].forEach(([i, j, w]) => x.fillRect(px + i * u, py + j * u, w * u, u)); x.fillStyle = '#B91C1C'; x.fillRect(px, py + u * 7, t, u); return; }
-  if (v === GRASS) { x.fillStyle = a; x.fillRect(px, py, t, u * 3); x.fillRect(px + u, py + u * 3, u, u); x.fillRect(px + u * 5, py + u * 3, u, u); x.fillStyle = '#7D522A'; x.fillRect(px + u * 3, py + u * 5, u, u); }
-  else if (v === DIRT) { x.fillStyle = b; [[1, 1], [5, 2], [2, 5], [6, 6]].forEach(([i, j]) => x.fillRect(px + i * u, py + j * u, u, u)); }
-  else if (v === SAND) { x.fillStyle = b; [[1, 2], [4, 1], [6, 4], [2, 6], [5, 6], [3, 4]].forEach(([i, j]) => x.fillRect(px + i * u, py + j * u, u * 0.8, u * 0.8)); }
-  else if (v === STONE || v === GEM || v === ROCK || v === GOLD) { x.fillStyle = b; [[0, 3, 4], [4, 6, 4], [5, 1, 3]].forEach(([i, j, w]) => x.fillRect(px + i * u, py + j * u, w * u, u));
-    if (v === GEM || v === GOLD) { x.fillStyle = v === GEM ? '#3EE0D0' : '#FFC93C'; [[2, 2], [5, 4], [2, 5], [3, 3]].forEach(([i, j]) => x.fillRect(px + i * u, py + j * u, u * 1.4, u * 1.4)); x.fillStyle = '#fff'; x.fillRect(px + 2 * u, py + 2 * u, u * 0.6, u * 0.6); } }
-  else if (v === WOOD) { x.fillStyle = b; x.fillRect(px + u * 2, py, u, t); x.fillRect(px + u * 5, py, u, t); }
-  else if (v === LEAF) { x.fillStyle = b; [[1, 1], [4, 2], [6, 5], [2, 5]].forEach(([i, j]) => x.fillRect(px + i * u, py + j * u, u * 1.5, u * 1.5)); }
-  else if (v === BLOCK) { x.fillStyle = b; x.fillRect(px, py + u * 3.5, t, u); x.fillRect(px + u * 3.5, py, u, u * 3.5); x.fillRect(px + u * 1.5, py + u * 4.5, u, u * 3.5); x.fillRect(px + u * 5.5, py + u * 4.5, u, u * 3.5); }
-  x.strokeStyle = 'rgba(0,0,0,.18)'; x.lineWidth = 1; x.strokeRect(px + .5, py + .5, t - 1, t - 1);
-}
-function drawHero(x: CanvasRenderingContext2D, cx: number, cy: number, t: number, face: number, now: number, sup: boolean, walking: boolean) {
-  const u = t / 10; const bob = walking ? Math.abs(Math.sin(now / 80)) * u : 0; const top = cy - t / 2 - bob;
-  x.fillStyle = '#2B6CB0'; x.fillRect(cx - u * 2.5, top + u * 6.5, u * 2, u * 3.5); x.fillRect(cx + u * 0.5, top + u * 6.5, u * 2, u * 3.5); // legs
-  x.fillStyle = '#F2994A'; x.fillRect(cx - u * 3, top + u * 4, u * 6, u * 3); // shirt
-  x.fillStyle = '#F6D2A8'; x.fillRect(cx - u * 2.5, top + u * 0.8, u * 5, u * 3.4); // face
-  x.fillStyle = '#FFD23F'; x.fillRect(cx - u * 3, top, u * 6, u * 1.4); x.fillRect(cx + face * u * 2, top + u * 0.2, u * 1.6 * face, u * 0.8); // yellow hard hat
-  x.fillStyle = '#16203F'; x.fillRect(cx + face * u * 0.8 - u * 0.5, top + u * 2, u, u); x.fillRect(cx + face * u * 2 - u * 0.4, top + u * 2, u * 0.8, u); // eyes
-  const hx = cx + face * u * 3.4, hy = top + u * 4.4; x.fillStyle = '#8B5A2B'; x.fillRect(hx - u * 0.4, hy - u * 2, u * 0.8, u * 3.6); // pickaxe
-  x.fillStyle = sup ? '#3EE0D0' : '#B8BFC9'; x.fillRect(hx - u * 2, hy - u * 2.6, u * 4, u * 1);
-  if (sup) { x.font = `${Math.floor(t * 0.4)}px sans-serif`; x.textAlign = 'center'; x.fillText('✨', cx, top - u); }
-}
-function drawApple(x: CanvasRenderingContext2D, px: number, py: number, t: number) {
-  const u = t / 8; x.fillStyle = '#E5484D'; x.fillRect(px + u * 2, py + u * 3, u * 4, u * 4); x.fillRect(px + u * 1.5, py + u * 3.8, u * 5, u * 2.4);
-  x.fillStyle = '#fff'; x.fillRect(px + u * 2.6, py + u * 3.6, u * 0.8, u * 0.8); x.fillStyle = '#7A522A'; x.fillRect(px + u * 3.7, py + u * 1.8, u * 0.7, u * 1.4); x.fillStyle = '#3FA34D'; x.fillRect(px + u * 4.3, py + u * 1.8, u * 1.5, u * 0.8);
-}
+/* ---------- drawing: see bqart.ts (v3 clay art) ---------- */
 function drawArrow(x: CanvasRenderingContext2D, tx: number, ty: number, t: number, now: number) { // a bouncing yellow arrow over the tile to use
   const cx = (tx + 0.5) * t, by = ty * t - t * 0.1 - Math.abs(Math.sin(now / 220)) * t * 0.3;
   x.fillStyle = '#FFD23F'; x.strokeStyle = '#16203F'; x.lineWidth = Math.max(2, t / 14);
@@ -180,19 +151,21 @@ export function BlockQuest({ hooks }: { hooks: Hooks }) {
   const S = useRef<BQ>(bqNew(0)); const cv = useRef<HTMLCanvasElement | null>(null); const wrap = useRef<HTMLDivElement | null>(null);
   const [phase, setPhase] = useState<'start' | 'play' | 'tut' | 'tutdone' | 'over'>('start'); const [q, setQ] = useState<Q | null>(null);
   const [, force] = useState(0); const [stats, setStats] = useState({ c: 0, a: 0 }); const [msg, setMsg] = useState('');
+  const [banner, setBanner] = useState<{ k: number; t: string } | null>(null); /* 🎉 big goal banner */
+  useEffect(() => { if (!banner) return; const h = setTimeout(() => setBanner(null), 1700); return () => clearTimeout(h); }, [banner]);
   const demo = useDemo();
   const [hintsOn, setHintsOn] = useState<boolean>(() => store.get('bq.hints', true));
   const [song, setSong] = useState<string>(() => store.get('bq.music', 'off'));
   const [secs, setSecs] = useState<number>(() => { const v = store.get('bq.time', BQ_TIME); return BQ_TIMES.includes(v) ? v : BQ_TIME; });
   const pickTime = (v: number) => { setSecs(v); store.set('bq.time', v); };
   const G = useRef({ left: BQ_TIME * 1000, last: 0, running: false, score: 0, done: 0, queue: [] as string[], fallAt: 0, actAt: 0, walkAt: 0, treeAt: 0, treeVer: -1, slimeAt: 0, hurtAt: 0,
-    fx: [] as { x: number; y: number; t: number; c: string }[], cf: [] as { x: number; y: number; vx: number; vy: number; c: string; t: number }[], holdT: 0 as any, step: 0, said: -1 });
+    P: [] as Part[], pops: [] as { x: number; y: number; t: number }[], rx: null as number | null, ry: 0, fallingY: null as number | null, squashAt: 0, swingAt: 0, shakeAt: 0, holdT: 0 as any, step: 0, said: -1 });
   const PH = useRef(phase); PH.current = phase; const HR = useRef(true); HR.current = hintsOn || demo;
   const touch = useRef<[number, number, number] | null>(null);
   const low = typeof navigator !== 'undefined' && (navigator.hardwareConcurrency || 8) <= 4;
   useEffect(() => { if (!msg) return; const t = setTimeout(() => setMsg(''), 2400); return () => clearTimeout(t); }, [msg]);
   const goalMsg = (s: BQ) => setMsg(BQ_TXT[s.goal][0]);
-  const reset = () => { G.current = { ...G.current, left: secs * 1000, last: 0, running: true, score: 0, done: 0, queue: [], fx: [], cf: [], step: 0, said: -1, treeVer: -1 }; setStats({ c: 0, a: 0 }); };
+  const reset = () => { G.current = { ...G.current, left: secs * 1000, last: 0, running: true, score: 0, done: 0, queue: [], P: [], pops: [], rx: null, step: 0, said: -1, treeVer: -1 }; setStats({ c: 0, a: 0 }); };
   const start = () => { const s = bqNew(0); S.current = s; reset(); setPhase('play'); goalMsg(s); say(BQ_TXT[s.goal][0].replace(/^\S+ /, '')); sfx.flip(); };
   const learn = () => { S.current = bqTutorial(); reset(); setPhase('tut'); sfx.flip(); };
   const finish = () => { const g = G.current; g.running = false; setPhase('over'); g.score > 0 ? sfx.win() : sfx.good(); };
@@ -219,7 +192,7 @@ export function BlockQuest({ hooks }: { hooks: Hooks }) {
   }, [phase, q]);
   /* game loop: actions every 110 ms, falling every 90 ms, trees every 160 ms, drawing ~30 fps */
   useEffect(() => {
-    let raf = 0; let alive = true; let lastDraw = 0; let hudAt = 0; let fitT = 0; let fitN = 0; let bg: HTMLCanvasElement | null = null; let bgVer = -1; let bgT = 0;
+    let raf = 0; let alive = true; let lastDraw = 0; let hudAt = 0; let fitT = 0; let fitN = 0; let bg: HTMLCanvasElement | null = null; let bgVer = -1; let bgT = 0; let sky: HTMLCanvasElement | null = null; let skyKey = '';
     const loop = (ts: number) => {
       if (!alive) return; raf = requestAnimationFrame(loop);
       const g = G.current; const now = Date.now(); let s = S.current; const ph = PH.current; const tut = ph === 'tut';
@@ -227,8 +200,8 @@ export function BlockQuest({ hooks }: { hooks: Hooks }) {
         const dt = g.last ? Math.min(100, now - g.last) : 0; g.last = now; if (!tut) g.left -= dt;
         if (now - g.fallAt > 90) {
           g.fallAt = now; bqFall(s); bqSand(s);
-          if (bqLava(s)) { sfx.bad(); setMsg('🔥 Too hot! Back to the start (−2 blocks).'); g.queue = []; }
-          for (const it of bqItems(s)) { s.inv = Math.min(99, s.inv + 1); g.score += 20; sfx.coin(); setMsg('🍎 Apple! +1 block, +20'); }
+          if (bqLava(s)) { g.shakeAt = now; sfx.bad(); setMsg('🔥 Too hot! Back to the start (−2 blocks).'); g.queue = []; }
+          for (const it of bqItems(s)) { s.inv = Math.min(99, s.inv + 1); g.score += 20; sfx.coin(); floatText(g.P, '+20', it.x ?? s.x, (it.y ?? s.y) - 0.4, now, '#FF8FA0'); setMsg('🍎 Apple! +1 block, +20'); }
         }
         if (now - (g.airAt || 0) > 700) { g.airAt = now; // 🫧 air under water
           const a = bqAir(s);
@@ -242,27 +215,32 @@ export function BlockQuest({ hooks }: { hooks: Hooks }) {
         if (now - g.treeAt > 160 && g.treeVer !== s.ver) {
           g.treeAt = now; const r = bqTree(s);
           if (!r) g.treeVer = s.ver;
-          else { if (!low) g.fx.push({ x: r.x, y: r.y, t: now, c: r.k === 'log' ? '#A0703F' : '#3FA34D' }); if (r.k === 'log') { sfx.pop(); setMsg('🌳 Timber! The log goes in your 🎒 bag.'); } }
+          else { burstChunks(g.P, r.k === 'log' ? WOOD : LEAF, r.x, r.y, now, low); if (r.k === 'log') { sfx.pop(); setMsg('🌳 Timber! The log goes in your 🎒 bag.'); } }
         }
         if (g.queue.length && now - g.actAt > 110) {
-          g.actAt = now; const a = g.queue.shift()!; const r = bqAct(s, a, now);
+          g.actAt = now; const a = g.queue.shift()!;
+          /* remember the blocks around the hero, so we can see what was dug (chunks fly) or built (it pops in) */
+          const near = [[s.x, s.y], [s.x - 1, s.y], [s.x + 1, s.y], [s.x, s.y + 1], [s.x, s.y - 1], [s.x - 1, s.y - 1], [s.x + 1, s.y - 1]].map(([qx, qy]) => [qx, qy, qx >= 0 && qx < BW && qy >= 0 && qy < BH ? s.t[qy][qx] : -1]);
+          const r = bqAct(s, a, now);
+          near.forEach(([qx, qy, v0]) => { if (v0 < 0) return; const v1 = s.t[qy][qx]; if (v0 && v0 !== WATER && v0 !== LAVA && !v1) burstChunks(g.P, v0, qx, qy, now, low); else if (!v0 && v1 === BLOCK) g.pops.push({ x: qx, y: qy, t: now }); });
           if (r === 'walk' || r === 'step') g.walkAt = now;
-          if (r === 'dig' || r === 'gem' || r === 'hit' || r === 'gold' || r === 'log') { (r === 'gem' || r === 'gold' ? sfx.coin : r === 'hit' ? sfx.tick : sfx.pop)(); if (!low) { const fx = a === 'D' ? s.x : a === 'U' ? s.x : s.x + s.face; g.fx.push({ x: fx, y: a === 'D' ? s.y + 1 : a === 'U' ? s.y - 1 : s.y, t: now, c: r === 'gem' ? '#3EE0D0' : r === 'gold' ? '#FFC93C' : '#9A6A3A' }); } }
-          if (r === 'gem') { g.score += 50; setMsg(`💎 ${s.gems} / ${s.need}`); }
-          if (r === 'gold') { g.score += 30; setMsg('✨ Gold! +30'); }
-          if (r === 'bonk') { g.score += 20; sfx.boing(); setMsg('🟢 Bonk! +20'); }
+          if (r === 'dig' || r === 'gem' || r === 'hit' || r === 'gold' || r === 'log') { (r === 'gem' || r === 'gold' ? sfx.coin : r === 'hit' ? sfx.tick : sfx.pop)(); g.swingAt = now; if (r !== 'hit') g.shakeAt = now; }
+          if (r === 'gem') { g.score += 50; floatText(g.P, '+50', s.x, s.y - 0.5, now, '#5CF2DF'); setMsg(`💎 ${s.gems} / ${s.need}`); }
+          if (r === 'gold') { g.score += 30; floatText(g.P, '+30', s.x, s.y - 0.5, now, '#FFD34D'); setMsg('✨ Gold! +30'); }
+          if (r === 'bonk') { g.score += 20; floatText(g.P, '+20', s.x + s.face, s.y - 0.4, now, '#7CF29B'); sfx.boing(); setMsg('🟢 Bonk! +20'); }
           if (r === 'swim') sfx.flip();
           if (r === 'build') sfx.roll(0.3); if (r === 'nobag') setMsg('🎒 No blocks! Dig ⛏️ to get more.'); if (r === 'rock') setMsg('That rock is too hard!');
         }
         const ci = s.chests.findIndex(c => c[0] === s.x && c[1] === s.y);
         if (ci >= 0) { s.chests.splice(ci, 1); s.opened++; s.ver++; sfx.coin(); const nq = hooks.ask(); if (nq) { g.running = false; g.queue = []; setQ(nq); } else { s.inv += 2; } }
-        const party = () => { if (low) return; const cols = ['#FFD23F', '#E5484D', '#3EE0D0', '#7C3AED', '#6CC24A', '#F2994A']; for (let i = 0; i < 36; i++) g.cf.push({ x: s.x + 0.5, y: s.y, vx: (Math.random() - 0.5) * 9, vy: -4 - Math.random() * 6, c: cols[i % cols.length], t: now }); };
+        const party = () => { confetti(g.P, s.x + 0.5, s.y, now, low ? 24 : 60); };
         if (tut) {
           const st = TUT[g.step];
           if (st && st.ok(s)) { g.step++; sfx.good(); if (g.step >= TUT.length) { party(); sfx.win(); say('Great job! You can play now!'); g.running = false; setPhase('tutdone'); } }
           const nst = TUT[g.step]; if (nst && g.said !== g.step) { g.said = g.step; say(plain(nst.hint(s).en)); }
         } else if (bqDone(s)) {
-          g.done++; g.score += 300 + Math.ceil(Math.min(g.left, 90000) / 1000) * 2; sfx.win(); say(s.goal === 'house' ? 'What a nice house!' : 'Great job!'); party();
+          g.done++; const bonus = 300 + Math.ceil(Math.min(g.left, 90000) / 1000) * 2; g.score += bonus; sfx.win(); say(s.goal === 'house' ? 'What a nice house!' : 'Great job!'); party(); floatText(g.P, '+' + bonus, s.x, s.y - 0.8, now);
+          setBanner({ k: now, t: s.goal === 'house' ? '🏠 What a house!' : s.goal === 'gems' ? '💎 Gems found!' : s.goal === 'star' ? '⭐ You made it!' : '🌉 Crossed!' });
           const nl = s.level + 1; s = bqNew(nl, undefined, nightNext(nl)); s.superTil = S.current.superTil; S.current = s; g.queue = []; goalMsg(s);
         }
         if (!tut && g.left <= 0) { g.left = 0; finish(); }
@@ -275,35 +253,41 @@ export function BlockQuest({ hooks }: { hooks: Hooks }) {
       if (c.width !== cw * dpr || c.height !== ch * dpr) { c.width = cw * dpr; c.height = ch * dpr; c.style.width = cw + 'px'; c.style.height = ch + 'px'; }
       (c as any).__bq = s; (c as any).__bqg = g; // lets the kit's browser test read the world
       if (!(c as any).__bqSet) (c as any).__bqSet = (lv: number, goal: string, night: boolean) => { const n = bqNew(lv, goal, night); S.current = n; }; // test hook: jump to a world
-      // static world is drawn once into a hidden canvas, again only when it changes
+      // 🎨 v3 art (bqart.ts): sky + hills (cached), clouds or stars (live), clay terrain (cached, redrawn when a block changes), then live things
+      const skyId = (s.night ? 'n' : 'd') + t + ':' + cw + ':' + dpr;
+      if (!sky || skyKey !== skyId) { sky = sky || document.createElement('canvas'); sky.width = cw * dpr; sky.height = ch * dpr; const k = sky.getContext('2d')!; k.setTransform(dpr, 0, 0, dpr, 0, 0); drawSky(k, s, t, cw, ch); skyKey = skyId; }
       if (!bg || bgVer !== s.ver || bgT !== t || bg.width !== cw * dpr) {
         bg = bg || document.createElement('canvas'); bg.width = cw * dpr; bg.height = ch * dpr; bgVer = s.ver; bgT = t;
-        const b = bg.getContext('2d')!; b.setTransform(dpr, 0, 0, dpr, 0, 0);
-        const sky = b.createLinearGradient(0, 0, 0, ch); sky.addColorStop(0, s.night ? '#0B1640' : '#8FD3FF'); sky.addColorStop(1, s.night ? '#33427E' : '#D9F1FF'); b.fillStyle = sky; b.fillRect(0, 0, cw, ch);
-        if (s.night) { b.fillStyle = '#FFF7D6'; [[1, .5], [3.4, 1.4], [5.2, .3], [7.8, 1.1], [10.5, .6], [12.3, 1.6], [14.6, .4], [9, 2.2], [2.2, 2.6]].forEach(([i, j]) => b.fillRect(i * t, j * t, Math.max(2, t * .09), Math.max(2, t * .09)));
-          b.fillStyle = '#FFF1B0'; b.beginPath(); b.arc(13 * t, 1.2 * t, t * .55, 0, 7); b.fill(); b.fillStyle = '#0B1640'; b.beginPath(); b.arc(13.25 * t, 1.05 * t, t * .5, 0, 7); b.fill(); }
-        else { b.fillStyle = 'rgba(255,255,255,.85)'; [[2, 1], [9, 0.6]].forEach(([i, j]) => { b.fillRect(i * t, j * t, t * 2.2, t * 0.5); b.fillRect(i * t + t * 0.4, j * t - t * 0.3, t * 1.2, t * 0.4); }); }
-        if (s.house) houseLeft(s).forEach(([hx, hy]) => { b.save(); b.strokeStyle = s.night ? '#FFE58A' : '#7A522A'; b.lineWidth = Math.max(2, t / 12); b.setLineDash([t / 6, t / 8]); b.strokeRect(hx * t + 3, hy * t + 3, t - 6, t - 6); b.restore(); });
-        for (let yy = 0; yy < BH; yy++) for (let xx = 0; xx < BW; xx++) { const v = s.t[yy][xx]; if (v) tileArt(b, v, xx * t, yy * t, t); }
+        const b = bg.getContext('2d')!; b.setTransform(dpr, 0, 0, dpr, 0, 0); b.clearRect(0, 0, cw, ch);
+        if (s.house) houseLeft(s).forEach(([hx, hy]) => { b.save(); b.strokeStyle = s.night ? '#FFE58A' : '#7A522A'; b.lineWidth = Math.max(2, t / 12); b.setLineDash([t / 6, t / 8]); b.strokeRect(hx * t + 3, hy * t + 3, t - 6, t - 6); b.fillStyle = s.night ? 'rgba(255,229,138,.12)' : 'rgba(255,255,255,.28)'; b.fillRect(hx * t + 3, hy * t + 3, t - 6, t - 6); b.restore(); });
+        drawTerrain(b, s, t);
       }
-      const x = c.getContext('2d'); if (!x) return; x.setTransform(1, 0, 0, 1, 0, 0); x.drawImage(bg, 0, 0); x.setTransform(dpr, 0, 0, dpr, 0, 0);
+      const x = c.getContext('2d'); if (!x) return;
+      const shk = !REDUCED && now - g.shakeAt < 150 ? t * 0.07 : 0; const ox = shk ? (Math.random() - .5) * shk : 0, oy = shk ? (Math.random() - .5) * shk : 0;
+      x.setTransform(1, 0, 0, 1, 0, 0); x.drawImage(sky, 0, 0); x.setTransform(dpr, 0, 0, dpr, 0, 0);
+      drawAtmos(x, s, t, cw, ch, now, low);
+      x.translate(ox, oy); x.drawImage(bg, 0, 0, cw, ch);
+      drawFluids(x, s, t, now); if (!low) drawGlints(x, s, t, now);
+      g.pops = g.pops.filter(p => now - p.t < 260); g.pops.forEach(p => { const k = (now - p.t) / 260; const e = t * 0.14 * (1 - k); x.fillStyle = `rgba(255,255,255,${0.75 * (1 - k)})`; x.fillRect(p.x * t - e, p.y * t - e, t + e * 2, t + e * 2); });
       for (let yy = 0; yy < BH; yy++) for (let xx = 0; xx < BW; xx++) if (s.hp[yy][xx] > 0) { x.strokeStyle = '#16203F'; x.lineWidth = 2; x.beginPath(); x.moveTo(xx * t + t * .2, yy * t + t * .3); x.lineTo(xx * t + t * .5, yy * t + t * .55); x.lineTo(xx * t + t * .8, yy * t + t * .4); if (s.hp[yy][xx] > 1) { x.moveTo(xx * t + t * .5, yy * t + t * .55); x.lineTo(xx * t + t * .45, yy * t + t * .85); } x.stroke(); }
-      const bob = Math.sin(now / 240) * t * 0.06;
-      s.chests.forEach(([cx, cy]) => { const px = cx * t, py = cy * t + bob; x.fillStyle = '#B8742E'; x.fillRect(px + t * .12, py + t * .3, t * .76, t * .6); x.fillStyle = '#8B5A2B'; x.fillRect(px + t * .12, py + t * .3, t * .76, t * .14); x.fillStyle = '#FFD23F'; x.fillRect(px + t * .42, py + t * .4, t * .16, t * .2); x.fillStyle = '#16203F'; x.font = `bold ${Math.floor(t * .42)}px sans-serif`; x.textAlign = 'center'; x.textBaseline = 'middle'; x.fillText('?', px + t / 2, py + t * .1); });
-      s.items.forEach(it => drawApple(x, it.x * t, it.y * t + bob, t));
-      if (s.star) { const [sx, sy] = s.star; x.font = `${Math.floor(t * 0.8)}px sans-serif`; x.textAlign = 'center'; x.textBaseline = 'middle'; x.fillText('⭐', (sx + .5) * t, (sy + .5) * t + bob); }
-      g.fx = g.fx.filter(p => now - p.t < 450);
-      g.fx.forEach(p => { const k = (now - p.t) / 450; x.fillStyle = p.c; for (let i = 0; i < 5; i++) { const ang = i * 1.3; x.fillRect((p.x + .5) * t + Math.cos(ang) * t * .6 * k, (p.y + .5) * t + Math.sin(ang) * t * .5 * k + k * k * t * .4, t * .14, t * .14); } });
-      g.cf = g.cf.filter(p => now - p.t < 1100);
-      g.cf.forEach(p => { const k = (now - p.t) / 1000; x.fillStyle = p.c; x.fillRect((p.x + p.vx * k) * t, (p.y + p.vy * k + 7 * k * k) * t, t * .18, t * .12); });
-      if (s.slimes) s.slimes.forEach(m => { const hop = Math.abs(Math.sin(now / 160 + m.x)) * t * .12, px = m.x * t, py = m.y * t;
-        x.fillStyle = '#4ADE80'; x.fillRect(px + t * .14, py + t * .38 - hop, t * .72, t * .58); x.fillStyle = '#16A34A'; x.fillRect(px + t * .14, py + t * .82 - hop, t * .72, t * .14);
-        x.fillStyle = '#fff'; x.fillRect(px + t * .28, py + t * .5 - hop, t * .14, t * .14); x.fillRect(px + t * .58, py + t * .5 - hop, t * .14, t * .14); x.fillStyle = '#16203F'; x.fillRect(px + t * .31 + m.d * t * .03, py + t * .53 - hop, t * .07, t * .08); x.fillRect(px + t * .61 + m.d * t * .03, py + t * .53 - hop, t * .07, t * .08); });
-      if (s.night) { const hx = (s.x + .5) * t, hy = (s.y + .5) * t; const dk = x.createRadialGradient(hx, hy, t * 1.6, hx, hy, t * 6.5); dk.addColorStop(0, 'rgba(6,10,36,0)'); dk.addColorStop(1, 'rgba(6,10,36,.62)'); x.fillStyle = dk; x.fillRect(0, 0, cw, ch);
-        if (s.slimes) s.slimes.forEach(m => { x.fillStyle = 'rgba(74,222,128,.9)'; x.fillRect(m.x * t + t * .28, m.y * t + t * .5, t * .14, t * .14); x.fillRect(m.x * t + t * .58, m.y * t + t * .5, t * .14, t * .14); }); } // glowing eyes in the dark
-      drawHero(x, (s.x + .5) * t, (s.y + .5) * t, t, s.face, now, now < s.superTil, now - g.walkAt < 200);
+      s.chests.forEach(([cx, cy]) => drawChest(x, cx, cy, t, now));
+      s.items.forEach(it => drawApple3(x, it.x, it.y, t, now));
+      if (s.star) drawStar(x, s.star[0], s.star[1], t, now);
+      if (s.slimes) s.slimes.forEach(m => drawSlime(x, m, t, now));
+      /* the hero glides from tile to tile, squashes when it lands, swings the pickaxe when it digs */
+      if (g.rx == null || Math.abs(g.rx - s.x) > 2.5 || Math.abs(g.ry - s.y) > 2.5) { g.rx = s.x; g.ry = s.y; }
+      g.rx += (s.x - g.rx) * 0.4; g.ry += (s.y - g.ry) * 0.4; if (Math.abs(s.x - g.rx) < 0.02) g.rx = s.x; if (Math.abs(s.y - g.ry) < 0.02) g.ry = s.y;
+      const grounded = solid(s, s.x, s.y + 1);
+      if (grounded && g.fallingY != null && s.y > g.fallingY) { g.squashAt = now; dust(g.P, s.x, s.y, now); }
+      g.fallingY = grounded ? null : (g.fallingY == null ? s.y : Math.min(g.fallingY, s.y));
+      const sq = !REDUCED && now - g.squashAt < 220 ? Math.sin(((now - g.squashAt) / 220) * Math.PI) : 0;
+      const sw = now - g.swingAt < 200 ? Math.sin(((now - g.swingAt) / 200) * Math.PI) : 0;
+      drawMiner(x, (g.rx + .5) * t, (g.ry + .5) * t, t, { face: s.face, now, sup: now < s.superTil, walk: now - g.walkAt < 200 || Math.abs(g.rx - s.x) > 0.05, swing: sw, squash: sq, night: !!s.night, swim: underWater(s), grounded });
       if (underWater(s)) { x.strokeStyle = 'rgba(255,255,255,.9)'; x.lineWidth = Math.max(1.5, t / 18); // 🫧 bubbles rising from the hero
-        for (let i = 0; i < 3; i++) { const k = ((now / 900) + i / 3) % 1; x.beginPath(); x.arc((s.x + .5 + s.face * .25 + Math.sin(k * 6 + i) * .08) * t, (s.y + .1 - k * .9) * t, t * (.06 + .03 * i), 0, 7); x.stroke(); } }
+        for (let i = 0; i < 3; i++) { const k = ((now / 900) + i / 3) % 1; x.beginPath(); x.arc((g.rx + .5 + s.face * .25 + Math.sin(k * 6 + i) * .08) * t, (g.ry + .1 - k * .9) * t, t * (.06 + .03 * i), 0, 7); x.stroke(); } }
+      if (s.night) { drawNight(x, s, t, cw, ch, dpr, (g.rx + .5) * t + ox, (g.ry + .4) * t + oy, now); if (!low) fireflies(x, t, cw, now);
+        if (s.slimes) s.slimes.forEach(m => { x.fillStyle = 'rgba(124,242,155,.95)'; x.beginPath(); x.arc((m.x + .33) * t, (m.y + .62) * t, t * .06, 0, 7); x.arc((m.x + .67) * t, (m.y + .62) * t, t * .06, 0, 7); x.fill(); }); }
+      drawParts(x, g.P, t, now);
       // 💡 the yellow arrow shows where to go / what to use
       const ph2 = PH.current; const hon = ph2 === 'tut' || (ph2 === 'play' && HR.current);
       if (hon && !document.querySelector('.fz-block .fz-gate')) { const h = ph2 === 'tut' ? (TUT[g.step] ? TUT[g.step].hint(s) : null) : bqHint(s); if (h && h.at) drawArrow(x, h.at[0], h.at[1], t, now); }
@@ -326,7 +310,7 @@ export function BlockQuest({ hooks }: { hooks: Hooks }) {
   return (
     <div className="fz-game fz-block">
       <style>{CSS}</style>
-      <div className="fz-hud">{!tut && <span>⏱️ {clock(g.left)}</span>}{s.night && !tut && <span title="Night">🌙</span>}<span>🎯 {goal}</span><span>🎒 {s.inv}</span>{!tut && <span>🏁 {g.done}</span>}{!tut && <span>⭐ {g.score}</span>}{sup && <span>⛏️✨</span>}{underWater(s) && <span className="bq-air" title="Air" aria-label={'Air ' + (s.air ?? AIR_MAX)}>{'🫧'.repeat(Math.max(0, Math.ceil((s.air ?? AIR_MAX) / 2)))}</span>}
+      <div className="fz-hud">{!tut && <span>⏱️ {clock(g.left)}</span>}{s.night && !tut && <span title="Night">🌙</span>}<span>🎯 {goal}</span><span className="bq-pop" key={'inv' + s.inv}>🎒 {s.inv}</span>{!tut && <span>🏁 {g.done}</span>}{!tut && <span className="bq-pop bq-gold" key={'sc' + g.score}>⭐ {g.score}</span>}{sup && <span>⛏️✨</span>}{underWater(s) && <span className="bq-air" title="Air" aria-label={'Air ' + (s.air ?? AIR_MAX)}>{'🫧'.repeat(Math.max(0, Math.ceil((s.air ?? AIR_MAX) / 2)))}</span>}
         {(phase === 'play' || tut) && <span className="bq-chips">{!tut && <button className="u-btn bq-chip" aria-pressed={hintsOn || demo} disabled={demo} onClick={toggleHints} title={demo ? 'Hints are always on in the demo' : 'Show what to press'}>💡 {hintsOn || demo ? 'Hints on' : 'Hints off'}</button>}
           <button className="u-btn bq-chip" onClick={nextSong} aria-label="Music">{song === 'off' ? '🔇 Music off' : SONGS[song].label}</button></span>}</div>
       {hint && hint.en ? <p className={'bq-hint' + (tut ? ' tut' : '')} aria-live="polite"><b>{tut ? '🎓' : '💡'}</b> {hint.en} <span lang="ja">{hint.ja}</span></p>
@@ -338,8 +322,9 @@ export function BlockQuest({ hooks }: { hooks: Hooks }) {
             if (Math.max(Math.abs(dx), Math.abs(dy)) < 18) { act('B'); return; }
             act(Math.abs(dx) > Math.abs(dy) ? (dx > 0 ? 'R' : 'L') : (dy > 0 ? 'D' : 'U')); }}>
           <canvas ref={cv} className="bq-canvas" aria-label="Block world" />
+          {banner && <div className="bq-banner" key={banner.k} aria-live="polite"><span>{banner.t}</span></div>}
           {msg && (phase === 'play' || tut) && <p className="fz-msg bq-msg" aria-live="polite">{msg}</p>}
-          {phase === 'start' && <div className="bq-over"><p className="bq-big">🧱 Block Quest</p>
+          {phase === 'start' && <div className="bq-over bq-start"><p className="bq-logo" aria-label="Block Quest">{Array.from('Block Quest').map((ch, i) => ch === ' ' ? <i key={i} className="bq-gap" /> : <span key={i} style={{ ['--i' as any]: i }}>{ch}</span>)}</p>
             <p>Goals: ⭐ climb to the star · 💎 find 3 gems · 🌉 cross the gap · 🏠 build a house</p>
             <label className="bq-time">⏱️ Round <select value={secs} onChange={e => pickTime(+e.target.value)} aria-label="Round length">{BQ_TIMES.map(v => <option key={v} value={v}>{tLabel(v)}</option>)}</select></label>
             <p lang="ja" className="u-small">ほって、つんで、ゴールをめざそう！</p>
@@ -421,4 +406,40 @@ const CSS = `
 .fz-block .bq-gfoot{ margin:.3rem 0 0!important; text-align:center; font-weight:500; }
 @media (max-width:520px){ .fz-block .bq-over{ font-size:.82rem; gap:.1rem; padding:.3rem; } .fz-block .bq-big{ font-size:1.35rem!important; margin:0!important; } .fz-block .bq-over .u-btn{ padding:.35rem .9rem; } .fz-block .bq-hint{ font-size:.82rem; padding:.25rem .5rem; } .fz-block .bq-demonote{ font-size:.75rem; } }
 @media (min-width:700px) and (min-aspect-ratio:5/4){ .fz-block .bq-play{ flex-direction:row; justify-content:center; gap:1.2rem; } .fz-block .bq-wrap{ width:auto; flex:0 1 auto; } .fz-block .bq-side .fz-swpad{ grid-template-columns:repeat(3,3.6rem); } .fz-block .bq-pad .u-btn{ font-size:1.3rem; padding:.3rem 0; } .fz-block .bq-side small{ font-size:.56rem; } .fz-block .bq-act{ padding:.3rem .7rem; } }
+
+/* ===== v3 look (2026-11): clay blocks + springy motion (transitions.dev tokens) ===== */
+.fz-block{ --bq-ink:#1F2547; --bq-fast:250ms; --bq-emph:500ms; --bq-smooth:cubic-bezier(.22,1,.36,1); --bq-bounce:cubic-bezier(.34,1.36,.64,1); --bq-gold:#FFC93C; }
+.fz-block .bq-canvas{ border:5px solid var(--bq-ink); border-radius:22px; box-shadow:0 8px 0 rgba(31,37,71,.85), 0 18px 34px -12px rgba(31,37,71,.55); background:#BDE6FF; }
+.fz-block .fz-hud{ gap:.4rem; flex-wrap:wrap; justify-content:center; }
+.fz-block .fz-hud > span:not(.bq-chips){ display:inline-flex; align-items:center; gap:.25rem; padding:.18rem .7rem; border-radius:999px; background:#fff; color:var(--bq-ink); font-weight:800;
+  border:3px solid var(--bq-ink); box-shadow:0 3px 0 var(--bq-ink), inset 0 -3px 0 rgba(31,37,71,.08); font-variant-numeric:tabular-nums; }
+.fz-block .fz-hud > span.bq-gold{ background:linear-gradient(#FFF1B8,#FFD45E); }
+.fz-block .bq-pop{ animation:bqPop var(--bq-emph) var(--bq-bounce); }
+@keyframes bqPop{ 0%{ transform:scale(.82); } 55%{ transform:scale(1.12); } 100%{ transform:scale(1); } }
+.fz-block .bq-msg{ border:3px solid var(--bq-ink)!important; border-radius:14px!important; box-shadow:0 4px 0 var(--bq-ink); font-weight:800; animation:bqToast var(--bq-fast) var(--bq-smooth); }
+@keyframes bqToast{ from{ opacity:0; transform:translate(-50%,-8px); filter:blur(2px); } to{ opacity:1; transform:translate(-50%,0); filter:blur(0); } }
+.fz-block .bq-banner{ position:absolute; inset:0; display:grid; place-items:center; pointer-events:none; z-index:3; }
+.fz-block .bq-banner span{ font:900 clamp(1.8rem,6vw,3.4rem)/1 var(--u-display,"Fredoka",system-ui); color:#fff; padding:.35em .7em; border-radius:22px;
+  background:linear-gradient(#FFB938,#FF7A1A); border:5px solid var(--bq-ink); box-shadow:0 7px 0 var(--bq-ink); -webkit-text-stroke:2px var(--bq-ink); paint-order:stroke fill;
+  animation:bqBanner 1.7s var(--bq-bounce) both; }
+@keyframes bqBanner{ 0%{ transform:scale(.3) rotate(-8deg); opacity:0; } 18%{ transform:scale(1.08) rotate(2deg); opacity:1; } 28%{ transform:scale(1) rotate(0); } 82%{ transform:scale(1); opacity:1; } 100%{ transform:scale(.9) translateY(-14px); opacity:0; } }
+.fz-block .bq-over{ background:linear-gradient(160deg,rgba(255,255,255,.86),rgba(234,246,255,.86)); -webkit-backdrop-filter:blur(6px); backdrop-filter:blur(6px); border-radius:18px; }
+.fz-block .bq-over .u-btn{ border-radius:16px; transition:transform 200ms var(--bq-bounce), box-shadow 200ms var(--bq-smooth); }
+.fz-block .bq-logo{ display:flex; gap:.18rem; justify-content:center; flex-wrap:wrap; margin:.1rem 0 .4rem!important; }
+.fz-block .bq-logo span{ --c1:#8EE36B; --c2:#43A84D; display:grid; place-items:center; width:clamp(1.9rem,6vw,2.9rem); aspect-ratio:1; border-radius:10px;
+  font:900 clamp(1.2rem,4vw,1.9rem)/1 var(--u-display,"Fredoka",system-ui); color:#fff; -webkit-text-stroke:1.5px var(--bq-ink); paint-order:stroke fill;
+  background:linear-gradient(var(--c1) 0 38%, #B98552 38% 100%); border:3px solid var(--bq-ink); box-shadow:0 4px 0 var(--bq-ink), inset 0 3px 0 rgba(255,255,255,.4);
+  animation:bqDrop var(--bq-emph) var(--bq-bounce) both; animation-delay:calc(var(--i) * 40ms); }
+.fz-block .bq-logo span:nth-child(3n+2){ background:linear-gradient(#CDD3DE,#949CAF); }
+.fz-block .bq-logo span:nth-child(4n+3){ background:linear-gradient(#FFE27A,#F6B73C); }
+.fz-block .bq-logo .bq-gap{ width:.5rem; }
+@keyframes bqDrop{ 0%{ transform:translateY(-60px) rotate(-10deg); opacity:0; } 70%{ opacity:1; } 100%{ transform:translateY(0) rotate(0); opacity:1; } }
+.fz-block .bq-side .u-btn{ border-radius:18px; border-width:3px; box-shadow:0 5px 0 var(--bq-ink); transition:transform 120ms var(--bq-smooth), box-shadow 120ms var(--bq-smooth); }
+.fz-block .bq-side .u-btn:active{ transform:translateY(4px) scale(.97); box-shadow:0 1px 0 var(--bq-ink); }
+.fz-block .bq-pad .u-btn{ background:linear-gradient(#FFFFFF,#E9F1FF)!important; }
+.fz-block .bq-act{ background:linear-gradient(#DDE3EE,#B4BBCA)!important; }
+.fz-block .bq-act.build{ background:linear-gradient(#FFE2B0,#F2B868)!important; border-color:var(--bq-ink)!important; }
+.fz-block .bq-hint{ border-radius:16px!important; box-shadow:0 4px 0 var(--bq-ink); animation:bqIn var(--bq-fast) var(--bq-smooth); }
+@keyframes bqIn{ from{ opacity:0; transform:translateY(-8px); filter:blur(2px); } to{ opacity:1; transform:none; filter:blur(0); } }
+@media (prefers-reduced-motion:reduce){ .fz-block .bq-pop, .fz-block .bq-msg, .fz-block .bq-banner span, .fz-block .bq-logo span, .fz-block .bq-hint{ animation:none!important; } }
 `;
