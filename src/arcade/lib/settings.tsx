@@ -29,4 +29,12 @@ export function SettingsProvider({ children }: { children: React.ReactNode }) {
   }, [s]);
   return <Ctx.Provider value={{ s, update }}>{children}</Ctx.Provider>;
 }
-export const useSettings = () => useContext(Ctx);
+// Fallback when no provider is found (e.g. a hot reload swapped this module): read saved settings, save updates.
+function fallback(): { s: Settings; update: (p: Partial<Settings>) => void } {
+  const s: Settings = {
+    sound: true, volume: 0.7, mode: autoMode(), relax: false, speech: false, classSize: 30, theme: '',
+    ...store.get<Partial<Settings>>('settings', {}),
+  };
+  return { s, update: (p) => store.set('settings', { ...s, ...p }) };
+}
+export const useSettings = () => useContext(Ctx) ?? fallback();

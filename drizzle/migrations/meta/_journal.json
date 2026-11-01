@@ -50,6 +50,13 @@
       "when": 1793143847243,
       "tag": "0006_0007_share_links",
       "breakpoints": true
+    },
+    {
+      "idx": 7,
+      "version": "7",
+      "when": 1793570106443,
+      "tag": "0007_trophy_stickers",
+      "breakpoints": true
     }
   ]
 }
