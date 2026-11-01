@@ -202,3 +202,18 @@ html.ua-play .fz-firefly .fz-ffhint{ font-size:.95rem; }
 @media (prefers-reduced-motion:reduce){ .ll-pads, .ll-pads.move{ animation:none; transition:none; } }
 
 .ll-pads .fz-pad:disabled{ opacity:1!important; } .ll-pads .fz-pad.sink:disabled{ opacity:.25!important; }
+
+/* 🐦 Catapult Critters v2 (2026-11) */
+.cp-game .cp-wrap{ position:relative; }
+.cp-game .cp-svg{ border:5px solid #1F2547!important; border-radius:22px!important; box-shadow:0 8px 0 rgba(31,37,71,.85), 0 20px 36px -14px rgba(31,37,71,.55); background:#BFE6FF; }
+.cp-game .cp-sunrays{ animation:cpSpin 24s linear infinite; transform-box:view-box; }
+@keyframes cpSpin{ to{ transform:rotate(360deg); } }
+.cp-game .cp-cloud{ animation:cpDrift 38s linear infinite; } .cp-game .cpc2{ animation-duration:52s; animation-delay:-20s; } .cp-game .cpc3{ animation-duration:44s; animation-delay:-8s; }
+@keyframes cpDrift{ from{ transform:translateX(-80px); } to{ transform:translateX(420px); } }
+.cp-game .cp-stars{ position:absolute; inset:0; display:flex; align-items:center; justify-content:center; gap:.4rem; pointer-events:none; }
+.cp-game .cp-stars span{ font-size:clamp(2.6rem,10vw,4.6rem); color:#CBD2E0; -webkit-text-stroke:3px #1F2547; animation:cpStar 600ms cubic-bezier(.34,1.36,.64,1) both; }
+.cp-game .cp-stars span.on{ color:#FFD34D; }
+.cp-game .cp-stars span:nth-child(2){ transform:translateY(-14px); }
+@keyframes cpStar{ 0%{ transform:scale(0) rotate(-90deg); opacity:0; } 100%{ opacity:1; } }
+.cp-game .cp-pop{ animation:cpPop 500ms cubic-bezier(.34,1.36,.64,1); } @keyframes cpPop{ 50%{ transform:scale(1.15); } }
+@media (prefers-reduced-motion:reduce){ .cp-game .cp-sunrays, .cp-game .cp-cloud, .cp-game .cp-stars span, .cp-game .cp-pop{ animation:none!important; } }

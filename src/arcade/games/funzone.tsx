@@ -17,6 +17,7 @@ import { sfx } from '../lib/sfx';
 import './funzone.css';
 import { PaintSplat, SnowballFort } from './funzone2';
 import { BlockQuest } from './funzone4';
+import { Chess3D } from './chess3d';
 import { HELP } from './help';
 import { isDemo, useDemo, DemoButton, DemoRibbon } from '../lib/demo';
 import { ShareButton } from '../lib/share';
@@ -127,7 +128,7 @@ function layout(level: number): { blocks: Block[]; mons: Mon[] } {
   return { blocks, mons };
 }
 /** gravity: anything without support falls onto the ground or the block below */
-function settle(wd: { blocks: Block[]; mons: Mon[] }, dt: number, onPop: () => void): boolean {
+function settle(wd: { blocks: Block[]; mons: Mon[] }, dt: number, onPop: (m?: Mon) => void): boolean {
   let ch = false;
   const tops = (x: number, half: number, belowY: number, skip?: Block) => wd.blocks.filter(b => b.alive && b !== skip && Math.abs(b.x + b.w / 2 - x) < half && b.y >= belowY - 0.5).reduce((m, b) => Math.min(m, b.y), GROUND);
   wd.blocks.filter(b => b.alive).sort((a, b) => b.y - a.y).forEach(b => {
@@ -136,60 +137,115 @@ function settle(wd: { blocks: Block[]; mons: Mon[] }, dt: number, onPop: () => v
   });
   wd.mons.filter(m => m.alive).forEach(m => {
     const floor = tops(m.x, 16, m.y + 10) - 10;
-    if (m.y < floor - 0.5) { m.vy += 620 * dt; m.y = Math.min(floor, m.y + m.vy * dt); ch = true; if (m.y >= floor) { if (m.vy > 240) { m.alive = false; onPop(); } m.vy = 0; } }
+    if (m.y < floor - 0.5) { m.vy += 620 * dt; m.y = Math.min(floor, m.y + m.vy * dt); ch = true; if (m.y >= floor) { if (m.vy > 240) { m.alive = false; onPop(m); } m.vy = 0; } }
   });
   return ch;
 }
 function Catapult({ hooks }: { hooks: Hooks }) {
+  /* v2 (2026-11): parallax sky, a real slingshot band, wooden + ice blocks that break into tumbling pieces (they flip in 3D),
+     critters that watch the bird and get scared, POOF bursts, combos (Double! Triple!), screen shake and a star rating per level. */
   const [level, setLevel] = useState(1); const [q, setQ] = useState<Q | null>(() => hooks.ask()); const statsR = useRef({ c: 0, a: 0 });
-  const [score, setScore] = useState(0); const [shots, setShots] = useState(3); const [world, setWorld] = useState(() => layout(1)); const [msg, setMsg] = useState('');
+  const [score, setScore] = useState(0); const [shots, setShots] = useState(3); const [world, setWorld] = useState(() => layout(1)); const [msg, setMsg] = useState(''); const [stars, setStars] = useState(0);
   const svg = useRef<SVGSVGElement>(null); const bird = useRef({ x: 70, y: 170, vx: 0, vy: 0, fly: false }); const drag = useRef<{ x: number; y: number } | null>(null); const raf = useRef(0); const [, force] = useState(0);
   const W = useRef(world); W.current = world; const shotsRef = useRef(3); const scoreRef = useRef(0); scoreRef.current = score; const levelRef = useRef(1); levelRef.current = level; const busy = useRef(false);
-  const pop = () => { setScore(s => s + 100); sfx.coin(); };
+  const FX = useRef({ deb: [] as any[], poofs: [] as any[], txt: [] as any[], puff: [] as any[], shakeAt: 0, combo: 0, puffAt: 0 });
+  const addText = (x: number, y: number, s: string, c = '#FFD34D', big = false) => FX.current.txt.push({ x, y, s, c, big, t: performance.now() });
+  const pop = (m?: any) => {
+    const f = FX.current; f.combo += 1; const bonus = f.combo >= 2 ? 50 * (f.combo - 1) : 0; setScore(s => s + 100 + bonus); sfx.coin();
+    if (m) { f.poofs.push({ x: m.x, y: m.y, t: performance.now() }); addText(m.x, m.y - 14, '+' + (100 + bonus)); }
+    if (f.combo === 2) addText(200, 70, 'Double!', '#FF8FB1', true); else if (f.combo === 3) addText(200, 70, 'Triple!', '#7CF29B', true); else if (f.combo >= 4) addText(200, 70, 'Super combo!', '#5CC8FF', true);
+    f.shakeAt = performance.now();
+  };
   const endLevel = () => {
     busy.current = false; const left = W.current.mons.filter(m => m.alive).length;
-    if (left === 0) { const bonus = shotsRef.current * 50; setScore(s => s + bonus); setMsg(`🎉 Level ${levelRef.current} clear! +${bonus} bonus`); sfx.win(); setTimeout(() => { const nl = levelRef.current + 1; setLevel(nl); setWorld(layout(nl)); setShots(3); shotsRef.current = 3; setMsg(''); setQ(hooks.ask()); }, 1400); }
-    else if (shotsRef.current <= 0) { setMsg('Out of birds! 鳥がなくなった！'); sfx.boom(); setTimeout(() => hooks.done(scoreRef.current, statsR.current.c, statsR.current.a), 1200); }
+    if (left === 0) { const bonus = shotsRef.current * 50; const st = 1 + Math.min(2, shotsRef.current); setStars(st); setScore(s => s + bonus); setMsg(`🎉 Level ${levelRef.current} clear! +${bonus} bonus`); sfx.win(); say(st === 3 ? 'Amazing!' : 'Great!');
+      setTimeout(() => { const nl = levelRef.current + 1; setLevel(nl); setWorld(layout(nl)); setShots(3); shotsRef.current = 3; setMsg(''); setStars(0); setQ(hooks.ask()); }, 1900); }
+    else if (shotsRef.current <= 0) { setMsg('Out of birds! 鳥がなくなった！'); sfx.boom(); setTimeout(() => hooks.done(scoreRef.current, statsR.current.c, statsR.current.a), 1400); }
   };
   useEffect(() => {
     let last = performance.now();
     const loop = (now: number) => {
-      const dt = Math.min(0.033, (now - last) / 1000); last = now; const wd = W.current; const b = bird.current; let ch = false;
+      const dt = Math.min(0.033, (now - last) / 1000); last = now; const wd = W.current; const b = bird.current; let ch = false; const f = FX.current;
       if (b.fly) {
         b.vy += 620 * dt; b.x += b.vx * dt; b.y += b.vy * dt;
-        wd.blocks.forEach(bl => { if (bl.alive && b.x > bl.x - 7 && b.x < bl.x + bl.w + 7 && b.y > bl.y - 7 && b.y < bl.y + bl.h + 7) { bl.alive = false; b.vx *= 0.55; b.vy *= 0.6; ch = true; setScore(s => s + 20); sfx.pop(); } });
-        wd.mons.forEach(m => { if (m.alive && Math.hypot(b.x - m.x, b.y - m.y) < 18) { m.alive = false; ch = true; pop(); } });
-        if (b.y > GROUND - 8 || b.x > 420 || b.x < -20) { b.fly = false; setTimeout(() => { bird.current = { x: 70, y: 170, vx: 0, vy: 0, fly: false }; force(x => x + 1); }, 350); setTimeout(endLevel, 1100); }
-        force(x => (x + 1) % 1e6);
+        if (now - f.puffAt > 45) { f.puffAt = now; f.puff.push({ x: b.x, y: b.y, t: now }); }
+        wd.blocks.forEach((bl, k) => { if (bl.alive && b.x > bl.x - 7 && b.x < bl.x + bl.w + 7 && b.y > bl.y - 7 && b.y < bl.y + bl.h + 7) { bl.alive = false; b.vx *= 0.55; b.vy *= 0.6; ch = true; setScore(s => s + 20); sfx.pop(); f.shakeAt = now;
+          for (let i = 0; i < 4; i++) f.deb.push({ x: bl.x + 11 + (i % 2 ? 5 : -5), y: bl.y + 11 + (i < 2 ? -5 : 5), vx: b.vx * 0.3 + (Math.random() - 0.3) * 160, vy: -120 - Math.random() * 160, r: Math.random() * 90, vr: (Math.random() - 0.5) * 900, fl: 4 + Math.random() * 10, ice: (k + levelRef.current) % 4 === 3, t: now }); } });
+        wd.mons.forEach(m => { if (m.alive && Math.hypot(b.x - m.x, b.y - m.y) < 18) { m.alive = false; ch = true; pop(m); } });
+        if (b.y > GROUND - 8 || b.x > 420 || b.x < -20) { b.fly = false; f.puff.push({ x: b.x, y: Math.min(b.y, GROUND - 6), t: now, big: true }); setTimeout(() => { bird.current = { x: 70, y: 170, vx: 0, vy: 0, fly: false }; force(x => x + 1); }, 350); setTimeout(endLevel, 1200); }
       }
       if (settle(wd, dt, pop)) ch = true;
+      f.deb = f.deb.filter(d => now - d.t < 1500); f.poofs = f.poofs.filter(p => now - p.t < 600); f.txt = f.txt.filter(p => now - p.t < 1000); f.puff = f.puff.filter(p => now - p.t < 700);
+      f.deb.forEach(d => { d.vy += 620 * dt; d.x += d.vx * dt; d.y += d.vy * dt; d.r += d.vr * dt; if (d.y > GROUND - 4) { d.y = GROUND - 4; d.vy *= -0.35; d.vx *= 0.6; d.vr *= 0.5; } });
       if (ch) setWorld({ ...wd });
+      if (b.fly || f.deb.length || f.poofs.length || f.txt.length || f.puff.length || now - f.shakeAt < 260) force(x => (x + 1) % 1e6);
       raf.current = requestAnimationFrame(loop);
     };
     raf.current = requestAnimationFrame(loop); return () => cancelAnimationFrame(raf.current);
   }, []); // eslint-disable-line react-hooks/exhaustive-deps
   const pt = (e: any) => { const s = svg.current; if (!s || !s.getScreenCTM) return { x: 0, y: 0 }; const m = s.getScreenCTM(); if (!m) return { x: 0, y: 0 }; const P = s.createSVGPoint(); P.x = e.clientX; P.y = e.clientY; const r = P.matrixTransform(m.inverse()); return { x: r.x, y: r.y }; };
   const alive = world.mons.filter(m => m.alive).length;
-  const fire = (vx: number, vy: number) => { bird.current = { x: bird.current.x, y: bird.current.y, vx, vy, fly: true }; busy.current = true; shotsRef.current -= 1; setShots(shotsRef.current); sfx.whoosh(); };
+  const fire = (vx: number, vy: number) => { bird.current = { x: bird.current.x, y: bird.current.y, vx, vy, fly: true }; busy.current = true; FX.current.combo = 0; shotsRef.current -= 1; setShots(shotsRef.current); sfx.whoosh(); };
   const down = (e: any) => { if (q || bird.current.fly || busy.current || shotsRef.current <= 0 || msg) return; const p = pt(e); if (Math.hypot(p.x - 70, p.y - 170) < 40) { drag.current = p; (e.target as any).setPointerCapture?.(e.pointerId); } };
   const move = (e: any) => { if (!drag.current) return; const p = pt(e); const dx = Math.max(-60, Math.min(0, p.x - 70)), dy = Math.max(-50, Math.min(50, p.y - 170)); bird.current = { ...bird.current, x: 70 + dx, y: 170 + dy }; force(x => x + 1); };
   const up = () => { if (!drag.current) return; drag.current = null; const b = bird.current; const dx = 70 - b.x, dy = 170 - b.y; if (Math.hypot(dx, dy) < 8) { bird.current = { ...b, x: 70, y: 170 }; force(x => x + 1); return; } fire(dx * 9.5, dy * 9.5); };
-  const b = bird.current; const aim = drag.current ? Array.from({ length: 8 }, (_, i) => { const t = (i + 1) * 0.08; const vx = (70 - b.x) * 9.5, vy = (170 - b.y) * 9.5; return [b.x + vx * t, b.y + vy * t + 310 * t * t]; }) : [];
+  const b = bird.current; const now = performance.now(); const f = FX.current;
+  const aim = drag.current ? Array.from({ length: 10 }, (_, i) => { const t = (i + 1) * 0.07; const vx = (70 - b.x) * 9.5, vy = (170 - b.y) * 9.5; return [b.x + vx * t, b.y + vy * t + 310 * t * t]; }) : [];
   const gateDone = (ok: boolean) => { hooks.record(q.word, ok); statsR.current = { c: statsR.current.c + (ok ? 1 : 0), a: statsR.current.a + 1 }; if (ok) setQ(null); else setQ(hooks.ask()); };
+  const shake = now - f.shakeAt < 260 ? (Math.random() - 0.5) * 5 * (1 - (now - f.shakeAt) / 260) : 0;
+  const ang = b.fly ? Math.atan2(b.vy, b.vx) * 180 / Math.PI : drag.current ? Math.atan2(170 - b.y, 70 - b.x) * 180 / Math.PI : 0;
+  const stretch = drag.current ? 1 + Math.min(0.35, Math.hypot(70 - b.x, 170 - b.y) / 160) : b.fly ? 1 + Math.min(0.25, Math.hypot(b.vx, b.vy) / 2400) : 1;
+  const blink = (now % 2800) < 110;
   return (
-    <div className="fz-game">
-      <div className="fz-hud"><span>Level {level}</span><span>⭐ {score}</span><span>🐦 × {shots}</span><span>👾 left: {alive}</span></div>
-      <svg ref={svg} viewBox="0 0 400 240" className="fz-stage cat" onPointerDown={down} onPointerMove={move} onPointerUp={up} onPointerLeave={up} style={{ touchAction: 'none' }}>
-        <rect x="0" y="0" width="400" height="240" fill="#BDE6FF" /><circle cx="340" cy="40" r="18" fill="#FFE58A" />
-        <path d={`M0 ${GROUND} L400 ${GROUND} L400 240 L0 240 Z`} fill="#7FC97F" />
-        <path d="M66 214 L66 182 L58 160 M66 182 L76 160" stroke="#8B5A2B" strokeWidth="6" strokeLinecap="round" fill="none" />
-        {drag.current && <path d={`M58 162 L${b.x} ${b.y} L76 162`} stroke="#5A3E2B" strokeWidth="3" fill="none" />}
-        {aim.map(([x, y], i) => <circle key={i} cx={x} cy={y} r="2" fill="#fff" opacity={0.9 - i * 0.1} />)}
-        {world.blocks.filter(bl => bl.alive).map((bl, i) => <rect key={i} x={bl.x} y={bl.y} width={bl.w} height={bl.h} rx="3" fill="#E8B67A" stroke="#8B5A2B" strokeWidth="2" />)}
-        {world.mons.filter(m => m.alive).map((m, i) => <g key={i} transform={`translate(${m.x} ${m.y})`}><circle r="10" fill="#8BC34A" stroke="#2F6B2F" strokeWidth="2" /><circle cx="-3.5" cy="-2" r="2.2" fill="#fff" /><circle cx="3.5" cy="-2" r="2.2" fill="#fff" /><circle cx="-3.5" cy="-2" r="1" fill="#111" /><circle cx="3.5" cy="-2" r="1" fill="#111" /><path d="M-4 4 Q0 6 4 4" stroke="#2F6B2F" strokeWidth="1.5" fill="none" /></g>)}
-        {(shots > 0 || b.fly) && <g transform={`translate(${b.x} ${b.y})`}><circle r="9" fill="#FF5C6C" stroke="#8A2233" strokeWidth="2" /><circle cx="3" cy="-2" r="2.4" fill="#fff" /><circle cx="3.6" cy="-2" r="1.1" fill="#111" /><path d="M8 0 L13 2 L8 4 Z" fill="#FFC83D" /><path d="M-6 -8 L-2 -12 L0 -7" fill="#8A2233" /></g>}
+    <div className="fz-game cp-game">
+      <div className="fz-hud"><span>Level {level}</span><span key={'s' + score} className="cp-pop">⭐ {score}</span><span>🐦 × {shots}</span><span>👾 left: {alive}</span></div>
+      <div className="cp-wrap">
+      <svg ref={svg} viewBox="0 0 400 240" className="fz-stage cat cp-svg" onPointerDown={down} onPointerMove={move} onPointerUp={up} onPointerLeave={up} style={{ touchAction: 'none' }}>
+        <defs>
+          <linearGradient id="cpSky" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stopColor="#5DB8FF" /><stop offset=".6" stopColor="#BFE6FF" /><stop offset="1" stopColor="#FFF0CF" /></linearGradient>
+          <radialGradient id="cpSun"><stop offset="0" stopColor="#FFF6B8" /><stop offset=".55" stopColor="#FFE27A" /><stop offset="1" stopColor="#FFE27A" stopOpacity="0" /></radialGradient>
+          <linearGradient id="cpWood" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stopColor="#F6C67E" /><stop offset="1" stopColor="#D5964F" /></linearGradient>
+          <linearGradient id="cpIce" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stopColor="#E9FBFF" /><stop offset="1" stopColor="#8FD8F5" /></linearGradient>
+          <radialGradient id="cpMon" cx=".35" cy=".3" r=".8"><stop offset="0" stopColor="#B8F27C" /><stop offset="1" stopColor="#5CAE2E" /></radialGradient>
+          <radialGradient id="cpBird" cx=".35" cy=".3" r=".8"><stop offset="0" stopColor="#FF9AA6" /><stop offset="1" stopColor="#E23B55" /></radialGradient>
+        </defs>
+        <g transform={`translate(${shake} ${shake * 0.6})`}>
+        <rect x="-10" y="-10" width="420" height="260" fill="url(#cpSky)" />
+        <g className="cp-sunrays" style={{ transformOrigin: '340px 40px' }}>{Array.from({ length: 12 }, (_, i) => <path key={i} d="M340 40 L346 -8 L334 -8 Z" fill="#FFF3B0" opacity=".45" transform={`rotate(${i * 30} 340 40)`} />)}</g>
+        <circle cx="340" cy="40" r="34" fill="url(#cpSun)" /><circle cx="340" cy="40" r="17" fill="#FFE27A" />
+        {[[0, 30, 1, 'cpc1'], [140, 58, 0.75, 'cpc2'], [260, 22, 0.9, 'cpc3']].map(([x, y, s, c]: any) => <g key={c} className={'cp-cloud ' + c}><g transform={`translate(${x} ${y}) scale(${s})`}><ellipse cx="0" cy="8" rx="30" ry="9" fill="#fff" /><circle cx="-12" cy="2" r="11" fill="#fff" /><circle cx="6" cy="-2" r="14" fill="#fff" /><circle cx="20" cy="4" r="9" fill="#fff" /></g></g>)}
+        <path d="M-10 190 Q60 140 130 175 T280 165 T420 172 L420 240 L-10 240Z" fill="#A7DDB0" opacity=".8" />
+        <path d="M-10 205 Q80 172 170 196 T330 190 T420 198 L420 240 L-10 240Z" fill="#7DCB7F" />
+        <rect x="-10" y={GROUND} width="420" height="40" fill="#5DB65E" /><rect x="-10" y={GROUND} width="420" height="5" fill="#8EE36B" />
+        <rect x="-10" y={GROUND + 12} width="420" height="30" fill="#9B6A3F" /><rect x="-10" y={GROUND + 12} width="420" height="3" fill="#7A4E2C" />
+        {[24, 110, 150, 205, 300, 360, 388].map((x, i) => <g key={i} transform={`translate(${x} ${GROUND})`}><path d="M0 0 L2 -6 L4 0 M3 0 L6 -8 L8 0" stroke="#3E9F48" strokeWidth="1.6" fill="none" />{i % 2 === 0 && <circle cx="10" cy="-5" r="2.2" fill={i % 4 ? '#FF8FB1' : '#FFE27A'} />}</g>)}
+        {/* slingshot: back band, bird, front band */}
+        <path d="M66 214 L66 186 L57 160 M66 186 L78 160" stroke="#7A4E2C" strokeWidth="8" strokeLinecap="round" fill="none" />
+        <path d="M66 214 L66 186 L57 160 M66 186 L78 160" stroke="#B98048" strokeWidth="4" strokeLinecap="round" fill="none" />
+        {(drag.current || (!b.fly && shots > 0)) && <path d={`M78 162 L${b.x + 4} ${b.y}`} stroke="#5A2E1A" strokeWidth="3.5" strokeLinecap="round" />}
+        {aim.map(([x, y], i) => <circle key={i} cx={x} cy={y} r={2.6 - i * 0.18} fill="#fff" stroke="#1F2547" strokeWidth=".6" opacity={1 - i * 0.08} />)}
+        {f.puff.map((p, i) => { const k = (now - p.t) / 700; return <circle key={'p' + i} cx={p.x} cy={p.y} r={(p.big ? 8 : 3) + k * (p.big ? 14 : 5)} fill="#fff" opacity={0.75 * (1 - k)} />; })}
+        {world.blocks.filter(bl => bl.alive).map((bl, i) => { const ice = (i + level) % 4 === 3; return <g key={i}><rect x={bl.x} y={bl.y} width={bl.w} height={bl.h} rx="3" fill={ice ? 'url(#cpIce)' : 'url(#cpWood)'} stroke="#1F2547" strokeWidth="1.6" opacity={ice ? 0.92 : 1} />
+          {ice ? <path d={`M${bl.x + 4} ${bl.y + 6} L${bl.x + 11} ${bl.y + 12} M${bl.x + 13} ${bl.y + 4} L${bl.x + 17} ${bl.y + 8}`} stroke="#fff" strokeWidth="1.4" opacity=".9" />
+            : <><path d={`M${bl.x + 2} ${bl.y + 11} H${bl.x + 20}`} stroke="#B9803F" strokeWidth="1.2" /><circle cx={bl.x + 4} cy={bl.y + 4} r=".9" fill="#7A4E2C" /><circle cx={bl.x + 18} cy={bl.y + 18} r=".9" fill="#7A4E2C" /></>}</g>; })}
+        {f.deb.map((d, i) => { const k = (now - d.t) / 1000; const fl = Math.cos(k * d.fl); return <rect key={'d' + i} x="-5" y="-5" width="10" height="10" rx="2" fill={d.ice ? '#BDEBFA' : (fl > 0 ? '#F2BC72' : '#C9874A')} stroke="#1F2547" strokeWidth="1.2" opacity={Math.min(1, 1.5 - k)} transform={`translate(${d.x} ${d.y}) rotate(${d.r}) scale(${Math.max(0.12, Math.abs(fl))} 1)`} />; })}
+        {world.mons.filter(m => m.alive).map((m, i) => { const dx = Math.max(-1.4, Math.min(1.4, (b.x - m.x) / 40)), dy = Math.max(-1.2, Math.min(1.2, (b.y - m.y) / 40)); const near = b.fly && Math.hypot(b.x - m.x, b.y - m.y) < 110; const wob = Math.sin(now / 300 + i) * 0.6;
+          return <g key={i} transform={`translate(${m.x} ${m.y + wob})`}><ellipse cx="0" cy="10" rx="9" ry="2" fill="#1F2547" opacity=".2" />
+            <path d="M-11 6 Q-12 -11 0 -11 Q12 -11 11 6 Q0 10 -11 6Z" fill="url(#cpMon)" stroke="#1F2547" strokeWidth="1.6" /><path d="M-5 -10 L-7 -15 L-2 -11 M5 -10 L7 -15 L2 -11" fill="#5CAE2E" stroke="#1F2547" strokeWidth="1.2" />
+            {blink ? <path d="M-6 -2 h4 M2 -2 h4" stroke="#1F2547" strokeWidth="1.4" /> : <><circle cx="-4" cy="-2" r={near ? 3.4 : 2.8} fill="#fff" stroke="#1F2547" strokeWidth=".8" /><circle cx="4" cy="-2" r={near ? 3.4 : 2.8} fill="#fff" stroke="#1F2547" strokeWidth=".8" /><circle cx={-4 + dx} cy={-2 + dy} r="1.3" fill="#1F2547" /><circle cx={4 + dx} cy={-2 + dy} r="1.3" fill="#1F2547" /></>}
+            {near ? <><ellipse cx="0" cy="4" rx="2" ry="2.6" fill="#1F2547" /><path d="M9 -8 q2 3 0 4 q-2 -1 0 -4z" fill="#7FD4FF" /></> : <path d="M-3 3 Q0 5.5 3 3" stroke="#1F2547" strokeWidth="1.3" fill="none" />}</g>; })}
+        {f.poofs.map((p, i) => { const k = (now - p.t) / 600; return <g key={'f' + i} transform={`translate(${p.x} ${p.y}) scale(${0.4 + k * 1.2})`} opacity={1 - k}><path d="M0 -14 L4 -5 L14 -4 L6 2 L9 12 L0 6 L-9 12 L-6 2 L-14 -4 L-4 -5Z" fill="#FFE27A" stroke="#1F2547" strokeWidth="1.4" />{[0, 72, 144, 216, 288].map(a => <circle key={a} cx={Math.cos(a * Math.PI / 180) * 20} cy={Math.sin(a * Math.PI / 180) * 20} r="3.5" fill="#fff" />)}</g>; })}
+        {(shots > 0 || b.fly) && <g transform={`translate(${b.x} ${b.y}) rotate(${ang}) scale(${stretch} ${1 / stretch})`}>
+          <ellipse cx="-1" cy="1" rx="10" ry="9" fill="url(#cpBird)" stroke="#8A2233" strokeWidth="1.8" /><path d="M-8 -6 L-12 -12 L-5 -8 L-6 -14 L-1 -8" fill="#E23B55" stroke="#8A2233" strokeWidth="1" />
+          <ellipse cx="-2" cy="4" rx="5" ry="3.5" fill="#FFD6DB" /><circle cx="4" cy="-2" r="3" fill="#fff" stroke="#1F2547" strokeWidth=".7" /><circle cx="5" cy="-2" r="1.4" fill="#1F2547" />
+          <path d="M1 -6 L7 -4" stroke="#1F2547" strokeWidth="1.4" strokeLinecap="round" /><path d="M8 0 L15 2 L8 5 Z" fill="#FFC83D" stroke="#B9801C" strokeWidth=".8" /></g>}
+        {(drag.current || (!b.fly && shots > 0)) && <path d={`M57 162 L${b.x - 6} ${b.y + 2}`} stroke="#7A3B22" strokeWidth="3.5" strokeLinecap="round" />}
+        {f.txt.map((p, i) => { const k = (now - p.t) / 1000; const sc = k < 0.15 ? 0.5 + k / 0.15 * 0.7 : 1.2 - Math.min(0.2, k); return <text key={'t' + i} x={p.x} y={p.y - k * 26} textAnchor="middle" fontSize={p.big ? 26 : 13} fontWeight="900" fill={p.c} stroke="#1F2547" strokeWidth={p.big ? 4 : 3} paintOrder="stroke" opacity={Math.min(1, (1 - k) * 2)} transform={`scale(${sc})`} style={{ transformOrigin: `${p.x}px ${p.y}px`, transformBox: 'view-box' }} fontFamily="Fredoka, Nunito, system-ui, sans-serif">{p.s}</text>; })}
+        </g>
       </svg>
-      {!q && !msg && shots > 0 && <p className="fz-tip">👆 Drag the bird back ↙ and let go! <span lang="ja">鳥を後ろに引っぱって、はなそう！白い点は飛ぶ道。</span></p>}
+      {stars > 0 && <div className="cp-stars" aria-label={stars + ' stars'}>{[1, 2, 3].map(k => <span key={k} className={k <= stars ? 'on' : ''} style={{ animationDelay: (k * 160) + 'ms' }}>★</span>)}</div>}
+      </div>
+      {!q && !msg && shots > 0 && <p className="fz-tip">👆 Drag the bird back ↙ and let go! Hit 2 critters with one bird for a combo! <span lang="ja">鳥を後ろに引っぱって、はなそう！1羽で2ひき当てるとコンボ！</span></p>}
       {msg && <p className="fz-msg">{msg}</p>}
       {q && <Gate q={q} title={`🐦 Answer to start level ${level}!`} ja={`問題に答えてレベル${level}スタート！`} onDone={gateDone} />}
     </div>
@@ -289,7 +345,7 @@ function Slicer({ hooks }: { hooks: Hooks }) {
 /* =====================================================================
    ♟️ Checkmate Quest (mate in one)
    ===================================================================== */
-const PZ: { name: string; pos: Record<string, string>; sol: string[]; hint: string }[] = [
+export const PZ: { name: string; pos: Record<string, string>; sol: string[]; hint: string }[] = [
   { name: 'Back-rank mate', pos: { g1: 'K', a1: 'R', f2: 'P', g2: 'P', h2: 'P', g8: 'k', f7: 'p', g7: 'p', h7: 'p' }, sol: ['a1a8'], hint: 'The black king is trapped behind its own pawns.' },
   { name: 'Smothered knight', pos: { a1: 'K', g5: 'N', h8: 'k', g8: 'r', g7: 'p', h7: 'p' }, sol: ['g5f7'], hint: 'A knight can jump to check the king.' },
   { name: 'Queen and king', pos: { g6: 'K', a1: 'Q', h8: 'k' }, sol: ['a1a8', 'a1g7'], hint: 'Your king guards the squares next to the black king.' },
@@ -298,7 +354,7 @@ const PZ: { name: string; pos: Record<string, string>; sol: string[]; hint: stri
   { name: 'Four-move trap', pos: { e1: 'K', c4: 'B', h5: 'Q', e8: 'k', d8: 'q', f8: 'b', g8: 'n', f7: 'p', d7: 'p', e5: 'p', g7: 'p', h7: 'p' }, sol: ['h5f7'], hint: 'Attack the weak f7 pawn with two pieces.' },
 ];
 const GLY: Record<string, string> = { K: '♔', Q: '♕', R: '♖', B: '♗', N: '♘', P: '♙', k: '♚', q: '♛', r: '♜', b: '♝', n: '♞', p: '♟' };
-function Chess({ hooks }: { hooks: Hooks }) {
+export function ChessFlat({ hooks }: { hooks: Hooks }) {
   const [lvl, setLvl] = useState(0); const [q, setQ] = useState<Q | null>(() => hooks.ask()); const [sel, setSel] = useState<string | null>(null); const [msg, setMsg] = useState(''); const [score, setScore] = useState(0); const [tries, setTries] = useState(0); const [stats, setStats] = useState({ c: 0, a: 0 }); const [pos, setPos] = useState(PZ[0].pos);
   const P = PZ[lvl % PZ.length];
   useEffect(() => { setPos(P.pos); setSel(null); setTries(0); setMsg(''); }, [lvl]); // eslint-disable-line react-hooks/exhaustive-deps
@@ -1056,7 +1112,7 @@ function FireflyMaze({ hooks }: { hooks: Hooks }) {
 export const FUN_GAMES: Record<string, { name: string; emoji: string; desc: string; C: (p: { hooks: Hooks }) => any }> = {
   catapult: { name: 'Catapult Critters', emoji: '🐦', desc: 'Answer, then fling birds at the block towers!', C: Catapult },
   slicer: { name: 'Word Slicer', emoji: '🍉', desc: 'Swipe the fruit with the right answer. Avoid 💣!', C: Slicer },
-  checkmate: { name: 'Checkmate Quest', emoji: '♟️', desc: 'Answer to unlock each mate-in-one chess puzzle.', C: Chess },
+  checkmate: { name: 'Checkmate Quest', emoji: '♟️', desc: 'A 3D chess board! Answer to unlock each mate-in-one puzzle. Drag to turn the board.', C: Chess3D },
   wave: { name: 'Wave Rider', emoji: '🌊', desc: 'Hold to rise, let go to fall. Fly through the right answer!', C: Wave },
   skyfour: { name: 'Sky Four', emoji: '🛩️', desc: 'Answer to drop a checker. Four in a row wins!', C: SkyFour },
   reels: { name: 'Lucky Reels', emoji: '🎰', desc: 'Bet, spin, then answer to collect your coins!', C: Reels },
@@ -1189,7 +1245,7 @@ function UnitFun({ ctx, id, C, grade }: { ctx: GameCtx; id: string; C: (p: any) 
 }
 const uf = (id: string, C: (p: any) => any, grade?: boolean) => ({ ctx }: { ctx: GameCtx }) => <UnitFun ctx={ctx} id={id} C={C} grade={grade} />;
 export const FUN_UNIT_GAMES: Record<string, (p: { ctx: GameCtx }) => any> = {
-  catapult: uf('catapult', Catapult), slicer: uf('slicer', Slicer), checkmate: uf('checkmate', Chess), wave: uf('wave', Wave),
+  catapult: uf('catapult', Catapult), slicer: uf('slicer', Slicer), checkmate: uf('checkmate', Chess3D), wave: uf('wave', Wave),
   skyfour: uf('skyfour', SkyFour), reels: uf('reels', Reels, true), turtles: uf('turtles', Turtles), lily: uf('lily', LilyLeap),
   swapsquad: uf('swapsquad', SwapSquad), firefly: uf('firefly', FireflyMaze), paint: uf('paint', PaintSplat), snowfort: uf('snowfort', SnowballFort),
   blockquest: uf('blockquest', BlockQuest),

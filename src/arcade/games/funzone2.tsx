@@ -16,13 +16,13 @@ const KEYS: Record<string, string> = { ArrowUp: 'up', ArrowDown: 'down', ArrowLe
 /* ============================================ 🎨 Paint Splat ============================================ */
 const PW = 15, PH = 11, ROUND = 60;
 const TEAM = [
-  { name: 'You', color: '#FF4F8B', tint: '#FFC2D7', face: '😀' },
-  { name: 'Blue bot', color: '#2F8FEA', tint: '#BFDDFB', face: '🤖' },
-  { name: 'Green bot', color: '#22A85A', tint: '#BDEBCF', face: '🤖' },
-  { name: 'Orange bot', color: '#F08C1A', tint: '#FDD9AE', face: '🤖' },
+  { name: 'You', color: '#FF4F8B', tint: '#FFC2D7', face: '😀', paint: '#FF74A8', dark: '#D93A73' },
+  { name: 'Blue bot', color: '#2F8FEA', tint: '#BFDDFB', face: '🤖', paint: '#55AEF7', dark: '#2370C2' },
+  { name: 'Green bot', color: '#22A85A', tint: '#BDEBCF', face: '🤖', paint: '#45CC7C', dark: '#1C8A4A' },
+  { name: 'Orange bot', color: '#F08C1A', tint: '#FDD9AE', face: '🤖', paint: '#FFAA45', dark: '#D97A10' },
 ];
 type PS = { g: number[][]; rock: boolean[][]; pos: [number, number][]; dir: [number, number][]; want: [number, number]; q: [number, number] | null; qAt: number;
-  left: number; boostTil: number; acc: number[]; last: number; running: boolean; over: boolean; splats: { x: number; y: number; t: number; c: number }[] };
+  left: number; boostTil: number; acc: number[]; last: number; running: boolean; over: boolean; splats: { x: number; y: number; t: number; c: number }[]; stamps: number[][]; id: number };
 
 /** a fresh board: 4 starting corners, a few rocks (never next to a start) */
 export function psBoard(): PS {
@@ -37,7 +37,7 @@ export function psBoard(): PS {
   }
   starts.forEach(([x, y], i) => { g[y][x] = i; });
   return { g, rock, pos: starts.map(p => [p[0], p[1]] as [number, number]), dir: [[1, 0], [-1, 0], [1, 0], [-1, 0]], want: [1, 0], q: null, qAt: 0,
-    left: ROUND * 1000, boostTil: 0, acc: [0, 0, 0, 0], last: 0, running: false, over: false, splats: [] };
+    left: ROUND * 1000, boostTil: 0, acc: [0, 0, 0, 0], last: 0, running: false, over: false, splats: [], stamps: starts.map(([x, y], i) => [x, y, i, 1]), id: Math.random() };
 }
 const free = (s: PS, x: number, y: number) => x >= 0 && y >= 0 && x < PW && y < PH && !s.rock[y][x];
 /** robot brain: go where there is the most paint that is not yours (a little random, never straight back) */
@@ -59,6 +59,14 @@ function psSpawnQ(s: PS) {
   s.q = spots.length ? spots[Math.floor(Math.random() * spots.length)] : null;
 }
 
+/** one blob of paint: a big round splat + little drops around it, so the board looks really painted */
+function splatAt(L: CanvasRenderingContext2D, x: number, y: number, ti: number, big: number, t: number) {
+  const cx = (x + .5) * t, cy = (y + .5) * t; const tm = TEAM[ti]; const rnd = (k: number) => { const v = Math.sin((x * 12.9898 + y * 78.233 + k * 37.719 + ti * 3.1) * 43758.5453); return v - Math.floor(v); };
+  L.fillStyle = tm.paint; L.beginPath(); L.arc(cx, cy, t * (big === 2 ? 1.05 : .66), 0, 7); L.fill();
+  const n = big === 2 ? 14 : 5; for (let k = 0; k < n; k++) { const a = rnd(k) * Math.PI * 2, r = t * (big === 2 ? 0.9 + rnd(k + 9) * 1.6 : 0.4 + rnd(k + 9) * 0.5), d = t * (big === 2 ? 0.1 + rnd(k + 4) * 0.22 : 0.07 + rnd(k + 4) * 0.16);
+    L.beginPath(); L.arc(cx + Math.cos(a) * r, cy + Math.sin(a) * r, d, 0, 7); L.fill(); }
+  L.fillStyle = 'rgba(255,255,255,.22)'; L.beginPath(); L.ellipse(cx - t * .18, cy - t * .2, t * .16, t * .08, -.5, 0, 7); L.fill();
+}
 /** tile size so the board AND its buttons fit on the screen (buttons beside the board on wide screens) */
 function psFit(box: HTMLElement): number {
   const play = box.parentElement as HTMLElement | null; const side = play ? play.querySelector('.ps-side') as HTMLElement | null : null;
@@ -76,7 +84,9 @@ export function PaintSplat({ hooks }: { hooks: Hooks }) {
   const touch = useRef<[number, number] | null>(null); const scoreRef = useRef(0);
   useEffect(() => { if (!msg) return; const t = setTimeout(() => setMsg(''), 2200); return () => clearTimeout(t); }, [msg]);
   const setWant = (d: string) => { const v = DIRS[d]; if (v) S.current.want = v; };
-  const start = () => { const s = psBoard(); s.running = true; s.qAt = Date.now() + 2500; S.current = s; setPhase('play'); setMsg(''); setStats({ c: 0, a: 0 }); sfx.flip(); };
+  const [cd, setCd] = useState(0); /* 3-2-1-SPLAT! */
+  const start = () => { const s = psBoard(); s.running = false; S.current = s; setPhase('play'); setMsg(''); setStats({ c: 0, a: 0 });
+    [3, 2, 1, 0].forEach((n, k) => setTimeout(() => { if (S.current !== s) return; setCd(n === 0 ? -1 : n); n ? sfx.tick() : sfx.boom ? sfx.boom() : sfx.flip(); if (!n) { s.running = true; s.last = 0; s.qAt = Date.now() + 2500; say('Splat!'); setTimeout(() => setCd(0), 700); } }, k * 650)); };
   const finish = () => {
     const s = S.current; s.running = false; s.over = true; const c = psCount(s); const rank = 1 + c.slice(1).filter(v => v > c[0]).length;
     const pts = c[0] * 10 + (rank === 1 ? 300 : rank === 2 ? 100 : 0); scoreRef.current = pts;
@@ -86,7 +96,7 @@ export function PaintSplat({ hooks }: { hooks: Hooks }) {
     const s = S.current; hooks.record(q!.word, ok); setStats(t => ({ c: t.c + (ok ? 1 : 0), a: t.a + 1 })); setQ(null);
     if (ok) { // 💣 paint bomb around you + ⚡ speed
       const [px, py] = s.pos[0];
-      for (let y = py - 2; y <= py + 2; y++) for (let x = px - 2; x <= px + 2; x++) if (Math.abs(x - px) + Math.abs(y - py) <= 2 && free(s, x, y)) s.g[y][x] = 0;
+      for (let y = py - 2; y <= py + 2; y++) for (let x = px - 2; x <= px + 2; x++) if (Math.abs(x - px) + Math.abs(y - py) <= 2 && free(s, x, y)) { s.g[y][x] = 0; s.stamps.push([x, y, 0, x === px && y === py ? 2 : 1]); }
       s.splats.push({ x: px, y: py, t: Date.now(), c: 0 }); s.boostTil = Date.now() + 5000; setMsg('💣 Paint bomb! ⚡ Speed for 5 seconds!'); sfx.win();
     } else setMsg('Not this time. Find the next ❓!');
     s.qAt = Date.now() + 2500; s.last = 0; s.running = true;
@@ -95,7 +105,7 @@ export function PaintSplat({ hooks }: { hooks: Hooks }) {
   useEffect(() => { const f = (e: KeyboardEvent) => { const d = KEYS[e.key]; if (d && phase === 'play') { e.preventDefault(); setWant(d); } }; window.addEventListener('keydown', f); return () => window.removeEventListener('keydown', f); }, [phase]);
   /* game loop: steps on timers, drawing at ~30 fps */
   useEffect(() => {
-    let raf = 0; let alive = true; let lastDraw = 0; let hudAt = 0; let fitT = 0; let fitN = 0;
+    let raf = 0; let alive = true; let lastDraw = 0; let hudAt = 0; let fitT = 0; let fitN = 0; let layer: HTMLCanvasElement | null = null; let layerKey = ''; const rp: number[][] = [];
     const loop = (ts: number) => {
       if (!alive) return; raf = requestAnimationFrame(loop);
       const s = S.current; const now = Date.now();
@@ -109,7 +119,7 @@ export function PaintSplat({ hooks }: { hooks: Hooks }) {
             if (i === 0) { const [wx, wy] = s.want; const [x, y] = s.pos[0]; if (free(s, x + wx, y + wy)) s.dir[0] = [wx, wy]; }
             else s.dir[i] = psBotDir(s, i);
             const [x, y] = s.pos[i]; const [dx, dy] = s.dir[i]; const nx = x + dx, ny = y + dy;
-            if (free(s, nx, ny)) { s.pos[i] = [nx, ny]; s.g[ny][nx] = i; }
+            if (free(s, nx, ny)) { s.pos[i] = [nx, ny]; if (s.g[ny][nx] !== i) s.stamps.push([nx, ny, i, 0]); s.g[ny][nx] = i; }
             if (i === 0 && s.q && s.pos[0][0] === s.q[0] && s.pos[0][1] === s.q[1]) { s.q = null; s.running = false; sfx.coin(); const nq = hooks.ask(); if (nq) setQ(nq); else { s.running = true; s.qAt = now + 2500; } break; }
           }
         }
@@ -124,21 +134,38 @@ export function PaintSplat({ hooks }: { hooks: Hooks }) {
       if (c.width !== cw * dpr || c.height !== ch * dpr) { c.width = cw * dpr; c.height = ch * dpr; c.style.width = cw + 'px'; c.style.height = ch + 'px'; }
       (c as any).__ps = s; // lets the kit's browser test read the board
       const x = c.getContext('2d'); if (!x) return; x.setTransform(dpr, 0, 0, dpr, 0, 0);
-      x.fillStyle = '#F4F1EA'; x.fillRect(0, 0, cw, ch);
-      for (let yy = 0; yy < PH; yy++) for (let xx = 0; xx < PW; xx++) {
-        if (s.rock[yy][xx]) { x.fillStyle = '#8D8A99'; x.beginPath(); x.roundRect ? x.roundRect(xx * t + 2, yy * t + 2, t - 4, t - 4, t * 0.3) : x.rect(xx * t + 2, yy * t + 2, t - 4, t - 4); x.fill(); x.fillStyle = '#A9A6B5'; x.fillRect(xx * t + t * 0.25, yy * t + t * 0.2, t * 0.3, t * 0.14); continue; }
-        const v = s.g[yy][xx]; if (v >= 0) { x.fillStyle = TEAM[v].tint; x.fillRect(xx * t, yy * t, t, t); }
-        x.strokeStyle = 'rgba(0,0,0,.05)'; x.strokeRect(xx * t + .5, yy * t + .5, t - 1, t - 1);
-      }
-      s.splats = s.splats.filter(p => now - p.t < 700);
-      s.splats.forEach(p => { const k = (now - p.t) / 700; x.fillStyle = `rgba(255,79,139,${0.5 * (1 - k)})`; x.beginPath(); x.arc((p.x + .5) * t, (p.y + .5) * t, t * (1 + 2.2 * k), 0, 7); x.fill(); });
-      if (s.q) { const bob = Math.sin(now / 220) * t * 0.08; x.fillStyle = '#FFD23F'; x.beginPath(); x.arc((s.q[0] + .5) * t, (s.q[1] + .5) * t + bob, t * 0.4, 0, 7); x.fill(); x.lineWidth = 3; x.strokeStyle = '#16203F'; x.stroke(); x.fillStyle = '#16203F'; x.font = `bold ${Math.floor(t * 0.55)}px sans-serif`; x.textAlign = 'center'; x.textBaseline = 'middle'; x.fillText('?', (s.q[0] + .5) * t, (s.q[1] + .53) * t + bob); }
+      /* 🎨 v2: cream floor tiles → a paint layer (real splats that pile up) → rocks, ❓, rollers, splashes */
+      if (!layer || layerKey !== s.id + ':' + cw + ':' + dpr) { layer = layer || document.createElement('canvas'); layer.width = cw * dpr; layer.height = ch * dpr; layerKey = s.id + ':' + cw + ':' + dpr;
+        const L = layer.getContext('2d')!; L.setTransform(dpr, 0, 0, dpr, 0, 0); L.clearRect(0, 0, cw, ch); s.stamps = []; for (let yy = 0; yy < PH; yy++) for (let xx = 0; xx < PW; xx++) if (s.g[yy][xx] >= 0) splatAt(L, xx, yy, s.g[yy][xx], 0, t); }
+      if (s.stamps.length) { const L = layer.getContext('2d')!; L.setTransform(dpr, 0, 0, dpr, 0, 0); s.stamps.splice(0).forEach(([sx, sy, ti, big]) => splatAt(L, sx, sy, ti, big, t)); }
+      for (let yy = 0; yy < PH; yy++) for (let xx = 0; xx < PW; xx++) { x.fillStyle = (xx + yy) % 2 ? '#F7F2E7' : '#EFE8D8'; x.fillRect(xx * t, yy * t, t, t); }
+      x.save(); x.setTransform(1, 0, 0, 1, 0, 0); x.drawImage(layer, 0, 0); x.restore();
+      x.strokeStyle = 'rgba(31,37,71,.06)'; x.lineWidth = 1; for (let k = 1; k < PW; k++) { x.beginPath(); x.moveTo(k * t + .5, 0); x.lineTo(k * t + .5, ch); x.stroke(); } for (let k = 1; k < PH; k++) { x.beginPath(); x.moveTo(0, k * t + .5); x.lineTo(cw, k * t + .5); x.stroke(); }
+      for (let yy = 0; yy < PH; yy++) for (let xx = 0; xx < PW; xx++) if (s.rock[yy][xx]) { const cx = (xx + .5) * t, cy = (yy + .55) * t;
+        x.fillStyle = 'rgba(31,37,71,.25)'; x.beginPath(); x.ellipse(cx + t * .06, cy + t * .3, t * .4, t * .14, 0, 0, 7); x.fill();
+        const rg = x.createRadialGradient(cx - t * .12, cy - t * .18, t * .05, cx, cy, t * .48); rg.addColorStop(0, '#C9C6D6'); rg.addColorStop(1, '#6E6A80'); x.fillStyle = rg;
+        x.beginPath(); x.moveTo(cx - t * .42, cy + t * .22); x.quadraticCurveTo(cx - t * .45, cy - t * .3, cx - t * .05, cy - t * .38); x.quadraticCurveTo(cx + t * .42, cy - t * .36, cx + t * .42, cy + t * .1); x.quadraticCurveTo(cx + t * .3, cy + t * .3, cx - t * .42, cy + t * .22); x.fill();
+        x.lineWidth = Math.max(1.5, t / 18); x.strokeStyle = '#1F2547'; x.stroke(); x.fillStyle = 'rgba(255,255,255,.5)'; x.beginPath(); x.ellipse(cx - t * .14, cy - t * .2, t * .1, t * .05, -.4, 0, 7); x.fill(); }
+      s.splats = s.splats.filter(p => now - p.t < 900);
+      s.splats.forEach(p => { const k = (now - p.t) / 900; const cx = (p.x + .5) * t, cy = (p.y + .5) * t; x.strokeStyle = `rgba(255,116,168,${1 - k})`; x.lineWidth = t * .18 * (1 - k); x.beginPath(); x.arc(cx, cy, t * (0.6 + 2.8 * k), 0, 7); x.stroke();
+        for (let d = 0; d < 10; d++) { const a = d * 0.63 + p.t % 7, r = t * (0.5 + 3.2 * k * (0.7 + (d % 3) * 0.2)); x.fillStyle = TEAM[p.c].paint; x.globalAlpha = 1 - k; x.beginPath(); x.arc(cx + Math.cos(a) * r, cy + Math.sin(a) * r - Math.sin(k * Math.PI) * t * .8, t * .14 * (1 - k * .5), 0, 7); x.fill(); x.globalAlpha = 1; } });
+      if (s.q) { const bob = Math.sin(now / 220) * t * 0.1; const cx = (s.q[0] + .5) * t, cy = (s.q[1] + .45) * t + bob; const gl = x.createRadialGradient(cx, cy, t * .1, cx, cy, t * .9); gl.addColorStop(0, 'rgba(255,214,80,.55)'); gl.addColorStop(1, 'rgba(255,214,80,0)'); x.fillStyle = gl; x.fillRect(cx - t, cy - t, t * 2, t * 2);
+        const w = Math.abs(Math.cos(now / 400)); x.save(); x.translate(cx, cy); x.scale(Math.max(.15, w), 1); const cg = x.createLinearGradient(0, -t * .4, 0, t * .4); cg.addColorStop(0, '#FFF27A'); cg.addColorStop(1, '#FFB21A'); x.fillStyle = cg; x.beginPath(); x.arc(0, 0, t * .38, 0, 7); x.fill(); x.lineWidth = Math.max(2, t / 14); x.strokeStyle = '#1F2547'; x.stroke();
+        if (w > .35) { x.fillStyle = '#1F2547'; x.font = `900 ${Math.floor(t * .45)}px system-ui,sans-serif`; x.textAlign = 'center'; x.textBaseline = 'middle'; x.fillText('?', 0, t * .03); } x.restore(); }
       for (let i = 3; i >= 0; i--) {
-        const [px, py] = s.pos[i]; const cx = (px + .5) * t, cy = (py + .5) * t; const sq = 1 + Math.sin(now / 120 + i) * 0.05;
-        x.fillStyle = TEAM[i].color; x.beginPath(); x.ellipse(cx, cy + t * 0.04, t * 0.42 * sq, t * 0.38 / sq, 0, 0, 7); x.fill(); x.lineWidth = 2.5; x.strokeStyle = '#16203F'; x.stroke();
-        const [dx, dy] = s.dir[i]; x.fillStyle = '#fff'; [-1, 1].forEach(k => { x.beginPath(); x.arc(cx + k * t * 0.13 + dx * t * 0.06, cy - t * 0.06 + dy * t * 0.05, t * 0.1, 0, 7); x.fill(); });
-        x.fillStyle = '#16203F'; [-1, 1].forEach(k => { x.beginPath(); x.arc(cx + k * t * 0.13 + dx * t * 0.1, cy - t * 0.06 + dy * t * 0.08, t * 0.05, 0, 7); x.fill(); });
-        if (i === 0) { x.fillStyle = '#16203F'; x.font = `bold ${Math.floor(t * 0.3)}px sans-serif`; x.textAlign = 'center'; x.fillText('YOU', cx, cy - t * 0.62); if (now < s.boostTil) { x.font = `${Math.floor(t * 0.4)}px sans-serif`; x.fillText('⚡', cx + t * 0.45, cy - t * 0.4); } }
+        const [px, py] = s.pos[i]; const R = rp[i] || (rp[i] = [px, py]); R[0] += (px - R[0]) * .45; R[1] += (py - R[1]) * .45; if (Math.abs(px - R[0]) > 2 || Math.abs(py - R[1]) > 2) { R[0] = px; R[1] = py; }
+        const cx = (R[0] + .5) * t, cy = (R[1] + .5) * t; const [dx, dy] = s.dir[i]; const roll = (R[0] + R[1]) * Math.PI * .9; const tm = TEAM[i];
+        x.fillStyle = 'rgba(31,37,71,.22)'; x.beginPath(); x.ellipse(cx, cy + t * .36, t * .36, t * .1, 0, 0, 7); x.fill();
+        const bg = x.createRadialGradient(cx - t * .14, cy - t * .18, t * .04, cx, cy, t * .46); bg.addColorStop(0, tm.paint); bg.addColorStop(.7, tm.color); bg.addColorStop(1, tm.dark); x.fillStyle = bg;
+        x.beginPath(); x.arc(cx, cy, t * .42, 0, 7); x.fill();
+        x.save(); x.beginPath(); x.arc(cx, cy, t * .42, 0, 7); x.clip(); x.fillStyle = 'rgba(255,255,255,.28)'; const off = Math.sin(roll) * t * .42; if (dx) { x.fillRect(cx + off - t * .07, cy - t * .5, t * .14, t); } else { x.fillRect(cx - t * .5, cy + off - t * .07, t, t * .14); } x.restore();
+        x.lineWidth = Math.max(2, t / 15); x.strokeStyle = '#1F2547'; x.beginPath(); x.arc(cx, cy, t * .42, 0, 7); x.stroke();
+        x.fillStyle = 'rgba(255,255,255,.75)'; x.beginPath(); x.ellipse(cx - t * .16, cy - t * .2, t * .1, t * .06, -.6, 0, 7); x.fill();
+        x.fillStyle = '#fff'; [-1, 1].forEach(k => { x.beginPath(); x.arc(cx + k * t * .13 + dx * t * .08, cy - t * .04 + dy * t * .06, t * .1, 0, 7); x.fill(); });
+        x.fillStyle = '#1F2547'; [-1, 1].forEach(k => { x.beginPath(); x.arc(cx + k * t * .13 + dx * t * .12, cy - t * .04 + dy * t * .1, t * .05, 0, 7); x.fill(); });
+        if (i > 0) { x.strokeStyle = '#1F2547'; x.lineWidth = Math.max(1.5, t / 22); x.beginPath(); x.moveTo(cx, cy - t * .42); x.lineTo(cx, cy - t * .6); x.stroke(); x.fillStyle = tm.paint; x.beginPath(); x.arc(cx, cy - t * .63, t * .07, 0, 7); x.fill(); x.stroke(); }
+        if (i === 0) { const lbl = 'YOU'; x.font = `900 ${Math.floor(t * .3)}px system-ui,sans-serif`; x.textAlign = 'center'; x.lineWidth = Math.max(3, t / 9); x.strokeStyle = '#fff'; x.strokeText(lbl, cx, cy - t * .58); x.fillStyle = '#1F2547'; x.fillText(lbl, cx, cy - t * .58);
+          if (now < s.boostTil) { for (let k = 0; k < 3; k++) { const a = now / 120 + k * 2.1; x.fillStyle = '#FFE27A'; x.beginPath(); x.arc(cx + Math.cos(a) * t * .55, cy + Math.sin(a) * t * .55, t * .07, 0, 7); x.fill(); } } }
       }
     };
     raf = requestAnimationFrame(loop);
@@ -150,18 +177,21 @@ export function PaintSplat({ hooks }: { hooks: Hooks }) {
   return (
     <div className="fz-game fz-paint">
       <style>{CSS}</style>
-      <div className="fz-hud"><span>⏱️ {Math.ceil(s.left / 1000)}</span>{TEAM.map((tm, i) => <span key={i} style={{ color: tm.color }}>{i === 0 ? '😀' : '🤖'} {Math.round(100 * cnt[i] / total)}%</span>)}</div>
+      <div className="fz-hud"><span className={phase === 'play' && s.left < 10500 ? 'ps-urgent' : ''}>⏱️ {Math.ceil(s.left / 1000)}</span>{TEAM.map((tm, i) => <span key={i} style={{ color: tm.color }}>{i === 0 ? '😀' : '🤖'} {Math.round(100 * cnt[i] / total)}%</span>)}</div>
       <div className="ps-bar" aria-hidden="true">{order.map(i => <i key={i} style={{ width: (100 * cnt[i] / total) + '%', background: TEAM[i].color }} />)}</div>
       <p className="u-center u-small ps-help">Paint the board <b style={{ color: TEAM[0].color }}>pink</b>! Roll over a <b>❓</b> to answer: right = 💣 paint bomb + ⚡ speed. <span lang="ja">ピンクでぬろう！❓で問題に正解すると💣と⚡！</span></p>
       <div className="ps-play">
         <div className="ps-wrap" ref={wrap}
           onTouchStart={e => { const t = e.touches[0]; touch.current = [t.clientX, t.clientY]; }}
           onTouchEnd={e => { const s0 = touch.current; touch.current = null; if (!s0) return; const t = e.changedTouches[0]; const dx = t.clientX - s0[0], dy = t.clientY - s0[1]; if (Math.max(Math.abs(dx), Math.abs(dy)) < 18) return; setWant(Math.abs(dx) > Math.abs(dy) ? (dx > 0 ? 'right' : 'left') : (dy > 0 ? 'down' : 'up')); }}>
-          <canvas ref={cv} className="ps-canvas" aria-label="Paint board" />
+          <canvas ref={cv} className={'ps-canvas' + (phase === 'over' ? ' ps-judge' : phase === 'play' ? ' ps-tilt' : '')} aria-label="Paint board" />
+          {cd !== 0 && phase === 'play' && <div className="ps-cd" key={cd}><span>{cd > 0 ? cd : 'SPLAT!'}</span></div>}
           {msg && phase === 'play' && <p className="fz-msg ps-msg" aria-live="polite">{msg}</p>}
           {phase === 'start' && <div className="ps-over"><p className="ps-big">🎨 Paint Splat</p><p>Swipe, use the arrows or the buttons to roll. You keep rolling until you turn!</p><p lang="ja" className="u-small">スワイプか矢印で動こう。曲がるまで転がり続けるよ！</p><button className="u-btn u-main" onClick={start}>▶ Start</button></div>}
           {phase === 'over' && <div className="ps-over">
             <p className="ps-big">{order[0] === 0 ? '🏆 You win!' : '🎨 Time’s up!'}</p>
+            <div className="ps-podium" aria-label="Results">{[order[1], order[0], order[2]].map((i, k) => i == null ? null : <div key={i} className={'ps-pod p' + (k === 1 ? 1 : k === 0 ? 2 : 3)} style={{ ['--c' as any]: TEAM[i].color, ['--d' as any]: TEAM[i].dark, animationDelay: (k === 1 ? 900 : k === 0 ? 500 : 200) + 'ms' }}>
+              <span className="ps-ball" style={{ background: `radial-gradient(circle at 35% 30%, ${TEAM[i].paint}, ${TEAM[i].dark})` }}>{i === 0 ? '😀' : '🤖'}</span><b>{Math.round(100 * cnt[i] / total)}%</b><i>{k === 1 ? 1 : k === 0 ? 2 : 3}</i></div>)}</div>
             <ol className="ps-rank">{order.map((i, k) => <li key={i} style={{ color: TEAM[i].color }}><b>{k + 1}. {TEAM[i].name}</b> {Math.round(100 * cnt[i] / total)}%</li>)}</ol>
             <p><b>⭐ {scoreRef.current}</b> points</p>
             <div className="u-row"><button className="u-btn u-main" onClick={start}>🔁 Play again</button><button className="u-btn" onClick={() => hooks.done(scoreRef.current, stats.c, stats.a)}>🏁 Finish</button></div>
@@ -289,4 +319,29 @@ const CSS = `
 .fz-fort .sf-fx.good{ color:#14532D; } @keyframes sf-rise{ to{ top:-10%; opacity:0; } }
 .fz-fort .sf-num{ position:absolute; top:6%; left:8%; font-weight:800; font-size:.8rem; opacity:.45; color:#16203F; }
 .fz-fort.sf-hurt .sf-fort{ animation:sf-shake .35s; box-shadow:0 0 0 6px rgba(229,72,77,.5); } @keyframes sf-shake{ 25%{ transform:translateX(-6px); } 75%{ transform:translateX(6px); } }
+
+/* ===== Paint Splat v2 (2026-11): tilted 3D board, countdown, judge spin, podium ===== */
+.fz-paint .ps-wrap{ perspective:1100px; }
+.fz-paint .ps-canvas{ border:5px solid #1F2547; border-radius:20px; box-shadow:0 8px 0 rgba(31,37,71,.85), 0 22px 40px -14px rgba(31,37,71,.6); transition:transform 600ms cubic-bezier(.22,1,.36,1); transform-origin:50% 60%; }
+.fz-paint .ps-canvas.ps-tilt{ transform:rotateX(18deg) translateY(-6px); }
+.fz-paint .ps-canvas.ps-judge{ animation:psJudge 1.5s cubic-bezier(.22,1,.36,1) both; }
+@keyframes psJudge{ 0%{ transform:rotateX(18deg); } 45%{ transform:rotateX(55deg) rotateZ(180deg) scale(.82); } 100%{ transform:rotateX(0) rotateZ(360deg) scale(1); } }
+.fz-paint .ps-cd{ position:absolute; inset:0; display:grid; place-items:center; pointer-events:none; z-index:3; }
+.fz-paint .ps-cd span{ font:900 clamp(3rem,13vw,7rem)/1 var(--u-display,"Fredoka",system-ui); color:#FF74A8; -webkit-text-stroke:4px #1F2547; paint-order:stroke fill; text-shadow:0 8px 0 #1F2547; animation:psCd 650ms cubic-bezier(.34,1.36,.64,1) both; }
+@keyframes psCd{ 0%{ transform:scale(.2) rotate(-15deg); opacity:0; } 60%{ transform:scale(1.12) rotate(3deg); opacity:1; } 100%{ transform:scale(1) rotate(0); opacity:1; } }
+.fz-paint .ps-urgent{ display:inline-block; color:#E5484D!important; animation:psBeat 1s ease-in-out infinite; }
+@keyframes psBeat{ 50%{ transform:scale(1.15); } }
+.fz-paint .ps-over{ background:linear-gradient(160deg,rgba(255,255,255,.88),rgba(255,236,246,.88)); -webkit-backdrop-filter:blur(5px); backdrop-filter:blur(5px); border-radius:16px; animation:psFade 600ms 900ms both; }
+@keyframes psFade{ from{ opacity:0; } to{ opacity:1; } }
+.fz-paint .ps-podium{ display:flex; align-items:flex-end; justify-content:center; gap:.4rem; margin:1.6rem 0 .3rem; }
+.fz-paint .ps-pod{ position:relative; width:clamp(4.2rem,14vw,6rem); display:flex; flex-direction:column; align-items:center; justify-content:flex-end; gap:.15rem; padding-bottom:.4rem; border-radius:14px 14px 6px 6px;
+  background:linear-gradient(var(--c), var(--d)); border:3px solid #1F2547; box-shadow:0 5px 0 #1F2547; color:#fff; transform-origin:50% 100%; animation:psRise 700ms cubic-bezier(.34,1.36,.64,1) both; }
+.fz-paint .ps-pod.p1{ height:7.2rem; } .fz-paint .ps-pod.p2{ height:5.4rem; } .fz-paint .ps-pod.p3{ height:4.2rem; }
+.fz-paint .ps-pod b{ font-size:1.05rem; text-shadow:0 2px 0 rgba(0,0,0,.3); } .fz-paint .ps-pod i{ font-style:normal; font-weight:900; font-size:1.5rem; text-shadow:0 2px 0 rgba(0,0,0,.3); }
+.fz-paint .ps-ball{ position:absolute; top:-2.7rem; width:2.4rem; height:2.4rem; border-radius:50%; display:grid; place-items:center; font-size:1.15rem; border:3px solid #1F2547; animation:psHop 1s ease-in-out infinite; }
+.fz-paint .ps-pod.p1 .ps-ball::after{ content:"👑"; position:absolute; top:-1.1rem; font-size:1rem; }
+@keyframes psRise{ from{ transform:scaleY(0); } to{ transform:scaleY(1); } }
+@keyframes psHop{ 50%{ transform:translateY(-6px); } }
+.fz-paint .ps-rank{ font-size:.95rem!important; }
+@media (prefers-reduced-motion:reduce){ .fz-paint .ps-canvas.ps-judge, .fz-paint .ps-cd span, .fz-paint .ps-urgent, .fz-paint .ps-pod, .fz-paint .ps-ball{ animation:none!important; } .fz-paint .ps-canvas.ps-tilt{ transform:none; } }
 `;
