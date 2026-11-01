@@ -1,4 +1,5 @@
 import { useEffect, useMemo, useState } from 'react';
+import { TrophyShelf } from '../components/trophy';
 import { DATA, lockIdFor, resolveUnit, unitLabel, unitsOf } from '../lib/core';
 import { useLocks } from '../lib/locks';
 import { useSettings } from '../lib/settings';
@@ -19,6 +20,7 @@ export function Stickers() {
   return (
     <div>
       <h1 className="u-h1">⭐ Sticker Book</h1>
+      <TrophyShelf />
       <p className="u-lead">You have {count} of 60 stickers and {b.coins} ⭐ coins. Finish games to open mystery eggs. Spend 10 coins to choose any sticker you don’t have.</p>
       {THEMES.map(t => (
         <section key={t.name} className="u-sbook">
