@@ -18,6 +18,7 @@ import { GameHelp } from '../games/help';
 import { logAttempt, logAnswer } from '../lib/tracking';
 import { isDemo, DemoButton, DemoRibbon } from '../lib/demo';
 import { ShareGate, ShareButton, activeShare } from '../lib/share';
+import { KnobsButton } from '../components/knobs';
 
 const GAMES: Record<string, React.FC<{ ctx: GameCtx }>> = { flash: Flash, memory: Memory, listen: Listen, bingo: Bingo, sent: Sentence, quiz: Quiz, balloon: Balloon, whack: Whack, karuta: Karuta, bomb: Bomb, beat: Beat, mystery: Mystery, sound: Sound, spell: Spell, wheel: Wheel, shop: Shop };
 
@@ -83,6 +84,7 @@ export function GamePage({ gid, uid, game }: { gid: string; uid: string; game: s
             <option value={-1}>All words</option>{R.sets.map((x, i) => <option key={i} value={i}>{x.name}</option>)}</select></label>
         )}
         <DemoButton teacher={L.teacher} />
+        <KnobsButton teacher={L.teacher} />
         {game !== 'livequiz' && <ShareButton gid={gid} uid={uid} game={game} title={meta.emoji + ' ' + meta.name} />}
         {s.mode === 'tv' && <><WhoAnswers /><button className="u-btn" onClick={() => setHelp(true)} aria-label="Keyboard shortcuts">⌨️ ?</button></>}
       </div>
