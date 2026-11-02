@@ -8,7 +8,7 @@ import { sfx } from '../lib/sfx';
 import { rollSticker, Rarity } from '../lib/rewards';
 import { ShareBack } from '../lib/share';
 import { GAME_META } from '../games/meta';
-import { BuildInfo } from '../games/drawmode';
+import { PicToggle } from '../games/drawmode';
 import { useStudentPreview } from '../lib/view';
 
 function lockTitle(id: string) {
@@ -131,8 +131,8 @@ export function Footer() {
       <button className="u-btn" onClick={() => go('stats')}>📈 Statistics</button>
       <button className="u-btn" onClick={() => go('teacher')} aria-label="Teacher page">🔑 Teacher</button>
       <span className="u-small">No names or personal data are saved. Progress stays on this device.</span>
-      {/* 🛠️ teacher-only build info lives down here, out of the way of the games (v27/v28); the picture controls are at the top of Home */}
-      {L.teacher && !pv && <BuildInfo />}
+      {/* 🖼️ teacher-only device settings + build info live down here, out of the way of the games (v27) */}
+      {L.teacher && !pv && <PicToggle />}
     </footer>
   );
 }
