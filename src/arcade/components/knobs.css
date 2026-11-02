@@ -13,3 +13,5 @@
 .kn-note { font-size: 12px; line-height: 1.4; margin-top: -4px; opacity: .85; }
 .kn-foot { display: flex; justify-content: space-between; align-items: center; gap: 8px; font-size: 12px; opacity: .85; }
 @media (max-width: 600px) { .kn-pop { position: fixed; left: 4vw; right: 4vw; top: auto; bottom: 12px; width: auto; } }
+/* v31: in the Fun Zone teacher row the button sits on the left: open the panel to the right */
+@media (min-width: 601px) { .fz-teach .kn-pop { right: auto; left: 0; } }
