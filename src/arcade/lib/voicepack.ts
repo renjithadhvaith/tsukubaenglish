@@ -37,7 +37,11 @@ function emit() { subs.forEach(f => { try { f(); } catch { /* ignore */ } }); }
 export function onVoiceChange(f: () => void): () => void { subs.add(f); return () => { subs.delete(f); }; }
 
 export function getVoiceMode(): VoiceMode {
-  if (!modeRead) { modeRead = true; const m = sget<string>('voice.mode', 'natural'); mode = m === 'tablet' || m === 'me' ? m : 'natural'; }
+  if (!modeRead) {
+    modeRead = true;
+    /* v28: open the app once with ?voice=me (Mr. Renjith), ?voice=american or ?voice=tablet to set this device without signing in as teacher */
+    try { const q = (new URLSearchParams(window.location.search).get('voice') || '').toLowerCase(); const map: Record<string, VoiceMode> = { me: 'me', american: 'natural', natural: 'natural', tablet: 'tablet' }; if (map[q]) sset('voice.mode', map[q]); } catch { /* ignore */ }
+    const m = sget<string>('voice.mode', 'natural'); mode = m === 'tablet' || m === 'me' ? m : 'natural'; }
   return mode;
 }
 if (typeof window !== 'undefined') setTimeout(() => { try { chain().forEach(v => { if (v.state === 'idle') void loadVoiceIndex(v.id); }); } catch { /* ignore */ } }, 0);
@@ -67,6 +71,12 @@ export function loadVoiceIndex(id: PackId = 'natural'): Promise<Index | null> {
     })
     .catch(() => { v.state = 'none'; emit(); return null; });
   return v.p;
+}
+/** v28: how the two voices compare (needs both lists loaded): sizes, and how many lines only one of them has */
+export function voiceGap(): { american: number; me: number; diff: number; onlyAmerican: number; onlyMe: number } | null {
+  const a = V.natural.idx, m = V.me.idx; if (!a || !m) return null;
+  const ak = Object.keys(a.lines), mk = Object.keys(m.lines);
+  return { american: ak.length, me: mk.length, diff: ak.length - mk.length, onlyAmerican: ak.filter(k => !(k in m.lines)).length, onlyMe: mk.filter(k => !(k in a.lines)).length };
 }
 /** both voice indexes (for the voice card) */
 export function loadAllVoices(): Promise<unknown> { return Promise.all([loadVoiceIndex('natural'), loadVoiceIndex('me')]); }
