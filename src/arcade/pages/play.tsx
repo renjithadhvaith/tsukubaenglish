@@ -20,6 +20,7 @@ import { logAttempt, logAnswer } from '../lib/tracking';
 import { isDemo, DemoButton, DemoRibbon } from '../lib/demo';
 import { ShareGate, ShareButton, activeShare } from '../lib/share';
 import { KnobsButton } from '../components/knobs';
+import { vpWarm } from '../lib/voicepack';
 
 const GAMES: Record<string, React.FC<{ ctx: GameCtx }>> = { flash: Flash, memory: Memory, listen: Listen, bingo: Bingo, sent: Sentence, quiz: Quiz, balloon: Balloon, whack: Whack, karuta: Karuta, bomb: Bomb, beat: Beat, mystery: Mystery, sound: Sound, spell: Spell, wheel: Wheel, shop: Shop };
 
@@ -75,6 +76,8 @@ export function GamePage({ gid, uid, game }: { gid: string; uid: string; game: s
       record: (w, ok) => { if (isDemo()) return; srsRecord(gid, w, ok); logAnswer(w, ok); },
     };
   }, [gid, uid, si, s.mode, s.relax, s.speech, run]); // eslint-disable-line react-hooks/exhaustive-deps
+  /* v30: download this unit's voice packs while the game starts, so the first lines are American, not the tablet voice */
+  useEffect(() => { if (ctx) { const t = setTimeout(() => vpWarm([...ctx.pool.map(p => p.w), ...(ctx.sents || []).slice(0, 40).map((x: any) => (typeof x === 'string' ? x : (x && (x.en || x.s)) || ''))]), 300); return () => clearTimeout(t); } return undefined; }, [ctx]);
   if (!R || !meta || !Comp || !ctx) return <p className="u-msg">Game not found.</p>;
   const problem = meta.need(ctx.pool, ctx.sents, ctx.all);
   const inner = (<>
