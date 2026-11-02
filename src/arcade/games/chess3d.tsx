@@ -7,7 +7,7 @@
    a knight hops, and on checkmate the black king wobbles and topples while gold confetti bursts.
    If 3D cannot start (old browser), the flat board is used instead (ChessFlat from funzone.tsx). */
 import { useEffect, useRef, useState } from 'react';
-import { Gate, PZ, ChessFlat, type Hooks, type Q } from './funzone';
+import { Gate, usePuzzleDeck, ChessFlat, type Hooks, type Q } from './funzone';
 import { loadThree, lowEnd } from './ride3d';
 import { sfx } from '../lib/sfx';
 import { say } from '../lib/speech';
@@ -76,7 +76,7 @@ export function Chess3D({ hooks }: { hooks: Hooks }) {
   const [sel, setSel] = useState<string | null>(null); const [msg, setMsg] = useState(''); const [score, setScore] = useState(0); const [tries, setTries] = useState(0);
   const [stats, setStats] = useState({ c: 0, a: 0 }); const [view, setView] = useState('front'); const [auto, setAuto] = useState(false); const [win, setWin] = useState(0);
   const host = useRef<HTMLDivElement>(null); const E = useRef<any>(null); const pos = useRef<Record<string, string>>({});
-  const P = PZ[lvl % PZ.length];
+  const pick = usePuzzleDeck(); const P = pick(lvl);
   /* start three.js once */
   useEffect(() => {
     let alive = true;

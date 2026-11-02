@@ -5,6 +5,7 @@
 import { useEffect, useState } from 'react';
 import { store } from '../lib/core';
 import { useLocks } from '../lib/locks';
+import { MiniBox } from './drawmode';
 
 export type FocusId = 'off' | 'rain' | 'chimes' | 'ocean' | 'forest' | 'stream' | 'piano';
 export const FOCUS: { id: FocusId; label: string; ja: string }[] = [
@@ -66,14 +67,14 @@ export function FocusPanel() {
   const L = useLocks(); const id = useFocus(); const [v, setV] = useState(vol);
   if (!L.teacher) return null;
   return (
-    <div className="st-card ua-focus">
-      <div className="u-row left"><b>🎧 Focus sounds:</b>
+    <MiniBox id="focusOpen" cls="ua-focus" title={<>🎧 Focus sounds <span className="u-small">{id === 'off' ? '(off)' : '(playing: ' + (FOCUS.find(x => x.id === id)?.label || id) + ')'}</span></>}>
+      <div className="u-row left" style={{ marginTop: '.6rem' }}><b>🎧 Focus sounds:</b>
         <button className={'u-chip' + (id === 'off' ? ' on' : '')} aria-pressed={id === 'off'} onClick={() => stopFocus()}>🔇 Off</button>
         {FOCUS.map(x => <button key={x.id} className={'u-chip' + (id === x.id ? ' on' : '')} aria-pressed={id === x.id} onClick={() => playFocus(x.id)}>{x.label}</button>)}
       </div>
       <div className="u-row left"><label className="u-sel">🔉 Volume <input type="range" min={0} max={1} step={0.05} value={v} onChange={e => { const n = +e.target.value; setV(n); setFocusVolume(n); }} /></label>
         <span className="u-small">Only you (the teacher) can choose. It plays on this device, keeps playing in games, and is made live (no music files).</span></div>
-    </div>
+    </MiniBox>
   );
 }
 /** Small teacher control on grade and unit pages. */
