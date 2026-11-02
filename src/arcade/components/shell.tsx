@@ -10,6 +10,7 @@ import { ShareBack } from '../lib/share';
 import { GAME_META } from '../games/meta';
 import { BuildInfo } from '../games/drawmode';
 import { useStudentPreview } from '../lib/view';
+import { TsunagiCheer } from './tsunagi'; /* v34: 🐻 Tsunagi cheers on the results screen */
 
 function lockTitle(id: string) {
   const [g = '', u] = id.split('/'); const G = gradeOf(g);
@@ -151,6 +152,7 @@ export function Results({ score, total, stars, title, onAgain, onBack, guarantee
   };
   return (
     <div className="u-results" role="dialog" aria-label="Results">
+      <TsunagiCheer stars={stars} />
       <h2>{title || (stars === 3 ? 'Perfect!' : stars === 2 ? 'Great job!' : stars === 1 ? 'Good try!' : 'Keep going!')}</h2>
       <div className="u-stars" aria-label={stars + ' stars out of 3'}>{[0, 1, 2].map(i => <span key={i} className={i < stars ? 'on' : ''}>★</span>)}</div>
       {total > 0 && <p className="u-score">{score} / {total}</p>}

@@ -10,7 +10,7 @@
 import { useEffect, useId, useState } from 'react';
 import { confetti } from './ui';
 import { sfx } from '../lib/sfx';
-import { say } from '../lib/speech';
+import { Tsunagi, tsuSay } from './tsunagi'; /* v34: 🐻 Tsunagi presents the sticker */
 import { fetchTop3, myTrophies, PLACE_NAME, funGameLabels, type Top, type Trophy } from '../lib/trophies';
 
 const INK = '#1F2547';
@@ -117,13 +117,14 @@ const STICKER_CSS = `
 /* ---------- 🎉 the reveal: a sticker peels in when you reach this week's top 3 ---------- */
 export function TrophyReveal() {
   const [t, setT] = useState<any>(null);
-  useEffect(() => { const f = (e: any) => { setT(e.detail); sfx.win(); confetti(160); setTimeout(() => say(`You won the ${PLACE_NAME[e.detail.place].toLowerCase()} sticker!`), 500); }; window.addEventListener('ua-trophy', f); return () => window.removeEventListener('ua-trophy', f); }, []);
+  useEffect(() => { const f = (e: any) => { setT(e.detail); sfx.win(); confetti(160); setTimeout(() => tsuSay(`You won the ${PLACE_NAME[e.detail.place].toLowerCase()} sticker!`), 500); }; window.addEventListener('ua-trophy', f); return () => window.removeEventListener('ua-trophy', f); }, []);
   if (!t) return null;
   return (
     <div className="tr-reveal" role="dialog" aria-label="You won a trophy sticker" onClick={() => setT(null)}>
       <div className="tr-card" onClick={e => e.stopPropagation()}>
         <p className="tr-kicker">This week · {t.name}</p>
         <div className="tr-peel"><TrophySticker place={t.place} emoji={t.emoji} size={210} /></div>
+        <Tsunagi pose="hero" size={92} mood="cheer" bubble={`You won the ${PLACE_NAME[t.place].toLowerCase()} sticker!`} className="tr-tsu" />
         <h2 className="tr-title">{t.place === 1 ? '🥇 You are No. 1!' : t.place === 2 ? '🥈 You are No. 2!' : '🥉 You are No. 3!'}</h2>
         <p className="tr-sub">{t.points} points · Top 3 in your grade this week. <span lang="ja">今週の学年トップ3！ステッカーをゲット！</span></p>
         <p className="u-small">Saved to your 🎒 account. See it in ⭐ Sticker Book on any tablet.</p>

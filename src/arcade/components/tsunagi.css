@@ -1,0 +1,43 @@
+/* 🐻 Tsunagi — motion values from our transitions tokens: 250 ms open, 500 ms emphasis, bounce curve for cheers */
+.tsu{ display:flex; align-items:center; gap:.5rem; justify-content:center; }
+.tsu-left{ flex-direction:row-reverse; }
+.tsu-top{ flex-direction:column-reverse; }
+.tsu-fig{ position:relative; flex:none; padding:0!important; margin:0; border:0!important; background:none!important; box-shadow:none!important; cursor:pointer; perspective:600px; -webkit-tap-highlight-color:transparent; }
+.tsu-fig:focus-visible{ outline:3px solid var(--u-gold,#f5b400); outline-offset:4px; border-radius:20px; }
+.tsu-body{ position:absolute; inset:0; display:block; transform-origin:50% 100%; will-change:transform; animation:tsuBob 2.4s ease-in-out infinite; }
+.tsu-body img{ position:absolute; left:0; top:0; width:100%; height:100%; display:block; user-select:none; -webkit-user-select:none; pointer-events:none; }
+.tsu-body .tsu-mouth{ transform-origin:50% 12%; }
+.tsu-shadow{ position:absolute; left:16%; right:16%; bottom:-4%; height:9%; border-radius:50%; background:radial-gradient(closest-side, rgba(20,24,60,.32), rgba(20,24,60,0)); animation:tsuShadow 2.4s ease-in-out infinite; }
+/* moods */
+.tsu-talk .tsu-body{ animation:tsuTalk .5s ease-in-out infinite; }
+.tsu-cheer .tsu-body{ animation:tsuJump .6s cubic-bezier(.34,1.56,.64,1) 2; }
+.tsu-cheer .tsu-shadow{ animation:tsuShadowJ .6s cubic-bezier(.34,1.56,.64,1) 2; }
+.tsu-spin .tsu-body{ animation:tsuSpin .9s cubic-bezier(.34,1.36,.64,1) 1, tsuBob 2.4s .9s ease-in-out infinite; }
+.tsu-oops .tsu-body{ animation:tsuShake .45s ease-in-out 2; }
+.tsu-think .tsu-body{ animation:tsuThink 1.6s ease-in-out infinite; }
+.tsu-grab .tsu-body{ animation:tsuGrab .35s cubic-bezier(.22,1,.36,1) both; }
+@keyframes tsuBob{ 0%,100%{ transform:translateY(0) scale(1,1) rotateY(-6deg); } 45%{ transform:translateY(-4%) scale(.98,1.03) rotateY(6deg); } 55%{ transform:translateY(-4%) scale(.98,1.03) rotateY(6deg); } 90%{ transform:translateY(0) scale(1.04,.96) rotateY(-4deg); } }
+@keyframes tsuShadow{ 0%,100%,90%{ transform:scale(1); opacity:1; } 50%{ transform:scale(.88); opacity:.75; } }
+@keyframes tsuTalk{ 0%,100%{ transform:scale(1,1) rotate(0); } 25%{ transform:scale(1.02,.98) rotate(-1.5deg); } 75%{ transform:scale(.98,1.02) rotate(1.5deg); } }
+@keyframes tsuJump{ 0%{ transform:translateY(0) scale(1.08,.9); } 40%{ transform:translateY(-22%) scale(.94,1.08); } 75%{ transform:translateY(0) scale(1.1,.88); } 100%{ transform:translateY(0) scale(1,1); } }
+@keyframes tsuShadowJ{ 40%{ transform:scale(.6); opacity:.45; } }
+@keyframes tsuSpin{ 0%{ transform:rotateY(0) scale(1); } 50%{ transform:rotateY(180deg) translateY(-10%) scale(1.06); } 100%{ transform:rotateY(360deg) scale(1); } }
+@keyframes tsuShake{ 0%,100%{ transform:translateX(0) rotate(0); } 25%{ transform:translateX(-5%) rotate(-5deg); } 75%{ transform:translateX(5%) rotate(5deg); } }
+@keyframes tsuThink{ 0%,100%{ transform:rotate(-4deg) rotateY(-10deg); } 50%{ transform:rotate(4deg) rotateY(10deg); } }
+@keyframes tsuGrab{ 0%{ transform:scale(1); } 50%{ transform:translateY(6%) scale(1.12,.86); } 100%{ transform:translateY(-3%) scale(.96,1.05) rotate(-4deg); } }
+/* speech bubble (HTML, so the text is always sharp) */
+.tsu-bubble{ position:relative; max-width:min(320px, 62vw); padding:.55rem .8rem; border-radius:18px; background:var(--u-card,#fff); color:var(--u-ink,#1F2547); border:3px solid var(--u-line,#1F2547); box-shadow:0 4px 0 var(--u-line,#1F2547); font:800 clamp(.95rem, 2.6vw, 1.15rem)/1.25 var(--u-display, "Fredoka", system-ui); animation:tsuPop 250ms cubic-bezier(.34,1.56,.64,1) both; text-align:left!important; text-justify:none; word-spacing:normal; }
+.tsu-bubble [lang=ja]{ display:block; margin-top:.15rem; font-weight:600; font-size:.8em; opacity:.8; }
+.tsu-right .tsu-bubble::before, .tsu-left .tsu-bubble::before{ content:""; position:absolute; top:50%; width:14px; height:14px; background:inherit; border:inherit; border-width:0 0 3px 3px; transform:translateY(-50%) rotate(45deg); }
+.tsu-right .tsu-bubble::before{ left:-9px; }
+.tsu-left .tsu-bubble::before{ right:-9px; transform:translateY(-50%) rotate(-135deg); }
+.tsu-top .tsu-bubble::before{ content:""; position:absolute; left:50%; bottom:-9px; width:14px; height:14px; background:inherit; border:inherit; border-width:0 3px 3px 0; transform:translateX(-50%) rotate(45deg); }
+@keyframes tsuPop{ from{ transform:scale(.6); opacity:0; } }
+/* Home greeting */
+.tsu-hello{ margin:.4rem auto 1rem; padding:.7rem .6rem .6rem; max-width:640px; border-radius:24px; background:linear-gradient(160deg, color-mix(in srgb, var(--u-card,#fff) 88%, #2f6bff), var(--u-card,#fff)); border:3px solid var(--u-line,#1F2547); box-shadow:0 6px 0 var(--u-line,#1F2547); }
+.tsu-hello-row{ display:flex; gap:.4rem; flex-wrap:wrap; justify-content:center; margin-top:.5rem; }
+.tsu-story{ margin:.5rem .3rem 0; font-size:.95rem; line-height:1.4; text-align:left; }
+.tsu-story p{ margin:.35rem 0!important; } .tsu-story [lang=ja]{ display:block; font-size:.85em; opacity:.8; }
+.tsu-cheer{ margin:.2rem auto .4rem; }
+@media (max-width:430px){ .tsu-hello .tsu{ flex-direction:column-reverse; } .tsu-hello .tsu-bubble::before{ left:50%; top:auto; bottom:-9px; transform:translateX(-50%) rotate(-45deg); } .tsu-bubble{ max-width:88vw; } }
+@media (prefers-reduced-motion:reduce){ .tsu-body, .tsu-shadow, .tsu-bubble{ animation:none!important; } }
