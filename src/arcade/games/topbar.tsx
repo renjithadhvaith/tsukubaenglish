@@ -7,6 +7,7 @@ import { useEffect, useState } from 'react';
 import { store } from '../lib/core';
 import { useLocks } from '../lib/locks';
 import { useStudentPreview } from '../lib/view';
+import { fullText } from './drawmode';
 
 const root = () => (typeof document !== 'undefined' ? document.documentElement : null);
 const isModeBtn = (el: any) => !!el && el.matches && el.matches('.u-tools button') && /TV mode|tablet mode/i.test(el.getAttribute('aria-label') || '');
@@ -71,7 +72,7 @@ function applyLang() { const r = root(); if (r) r.classList.toggle('ua-en-only',
 })();
 
 /** hide the footer Statistics button unless a teacher is signed in (CSS below) */
-function markStats(root: ParentNode = document) { try { const bs: Element[] = Array.from(root.querySelectorAll('button')); if ((root as Element).tagName === 'BUTTON') bs.push(root as Element); bs.forEach(b => { if (/📈\s*Statistics/.test(b.textContent || '') && !b.closest('.st-card')) b.setAttribute('data-ua-stats', '1'); }); } catch { /* ignore */ } }
+function markStats(root: ParentNode = document) { try { const bs: Element[] = Array.from(root.querySelectorAll('button')); if ((root as Element).tagName === 'BUTTON') bs.push(root as Element); bs.forEach(b => { if (/📈\s*Statistics/.test(fullText(b)) && !b.closest('.st-card')) b.setAttribute('data-ua-stats', '1'); }); } catch { /* ignore */ } }
 /** あ / A button: Japanese help on, or English only. */
 export function LangToggle() {
   const L = useLocks(); const pv = useStudentPreview();

@@ -12,6 +12,7 @@
 import { store } from '../lib/core';
 import { FUN_GAMES } from './funzone';
 import { refreshCustom } from '../lib/quizbank';
+import { fullText } from './drawmode';
 
 const R = () => document.documentElement;
 const hash = () => location.hash || '';
@@ -30,12 +31,12 @@ function fsOff() { try { if (!fsEl()) return; selfExit = true; const p = documen
 function title(): string {
   if (fzOpen()) { const id = document.querySelector('.fz-zone')?.getAttribute('data-fz') || ''; const g = FUN_GAMES[id]; return g ? g.emoji + ' ' + g.name : '🎮 Fun Zone'; }
   if (daily()) return '🔥 Daily Challenge';
-  return (document.querySelector('.u-gtitle')?.textContent || '').trim() || '🎮 Game';
+  return fullText(document.querySelector('.u-gtitle')).trim() || '🎮 Game';
 }
 function exitGame(home: boolean) {
   fsOff();
   if (fzOpen()) {
-    const back = () => Array.from(document.querySelectorAll('.fz-zone > .u-row button')).find(b => /^←/.test((b.textContent || '').trim()));
+    const back = () => Array.from(document.querySelectorAll('.fz-zone > .u-row button')).find(b => /^←/.test(fullText(b).trim()));
     back()?.click(); // game → Fun Zone list
     if (home) setTimeout(() => { back()?.click(); window.scrollTo(0, 0); }, 60); // list → closed
     return;
@@ -118,7 +119,7 @@ function makeBar() {
 let pbh = 0;
 function barSpace(b: HTMLElement) { try { const h = Math.ceil(b.getBoundingClientRect().height); if (h > 20 && Math.abs(h - pbh) > 1) { pbh = h; R().style.setProperty('--ua-pbh', (h + 8) + 'px'); } } catch { /* ignore */ } }
 function paint() {
-  const b = makeBar(); barSpace(b); const t = b.querySelector('.ua-pb-title'); const tt = title(); if (t && t.textContent !== tt) t.textContent = tt;
+  const b = makeBar(); barSpace(b); const t = b.querySelector('.ua-pb-title'); const tt = title(); if (t && fullText(t) !== tt) t.textContent = tt;
   const f = b.querySelector('[data-a="full"]'); if (f) { f.style.display = fsOK() ? '' : 'none'; f.classList.toggle('on', !!fsEl()); f.setAttribute('aria-label', fsEl() ? 'Leave full screen' : 'Full screen'); }
   const ft = b.querySelector('[data-a="fit"]'); if (ft) { ft.style.display = fitAllowed() ? '' : 'none'; const on = store.get<boolean>('playFit', true); ft.classList.toggle('on', on); const sp = ft.querySelector('span'); const tx = on ? (fitZ < 0.995 ? Math.round(fitZ * 100) + '%' : 'Fit') : '100%'; if (sp && sp.textContent !== tx) sp.textContent = tx; }
   const tl = b.querySelector('[data-a="tools"]'); if (tl) { tl.style.display = fzOpen() ? 'none' : ''; tl.classList.toggle('on', R().classList.contains('ua-play-tools')); }

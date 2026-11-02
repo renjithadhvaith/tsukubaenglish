@@ -1239,24 +1239,26 @@ function saveBest(g: string, gid: string, name: string, score: number) { const l
 export const FZ_INFO: Record<string, [string, string]> = {
   catapult: ['Levels keep coming (a new tower each time). 3 🐦 per level.', '1 question before each level'],
   slicer: ['Endless, a little faster each level. 3 ❤️.', '1 question per fruit wave'],
-  checkmate: ['7 chess puzzles (checkmate in one move).', '1 question opens each puzzle'],
+  checkmate: ['{PZ} chess puzzles (checkmate in one move). Each game shows all {PZ} before any comes back.', '1 question opens each puzzle'],
   wave: ['Endless flight, faster over time. 3 ❤️.', 'a question gate every few seconds'],
   skyfour: ['Rounds against the plane (smarter for 3 rounds) or a friend.', '1 question for each drop'],
   reels: ['10 spins.', '1 question per spin (10 questions)'],
   turtles: ['Rounds until the 3 ❤️ are gone.', '1 question per round'],
-  lily: ['12 hops across the river. 3 ❤️.', '1 question per hop (12+ questions)'],
-  swapsquad: ['12 puzzle levels.', '1 question opens each level'],
+  lily: ['{HOPS} hops across the river. 3 ❤️.', '1 question per hop ({HOPS}+ questions)'],
+  swapsquad: ['{SW} puzzle levels.', '1 question opens each level'],
   firefly: ['Mazes keep coming, each one bigger. 3 ❤️.', '1 question per maze'],
   paint: ['1 round = 60 seconds.', 'a ❓ every few seconds (about 6–10 questions)'],
   snowfort: ['1 round = 60 seconds. 3 ❤️.', '1 question each time the snowballs run out'],
   blockquest: ['1 round = 90 s (choose 3, 5, 10 or 20 min on the start screen). A new world after each goal (⭐ / 💎 / 🌉 / 🏠).', '2 ❓ chests in each world', '🎓 Learn to play = 8 guided steps (about 1 minute), no timer'],
 };
+/** {PZ} / {SW} / {HOPS} → the real numbers (read when the card is drawn, never while modules load) */
+function fzNums(t: string): string { return String(t).replace(/\{PZ\}/g, String(PZ.length)).replace(/\{SW\}/g, String(SW_LEVELS.length)).replace(/\{HOPS\}/g, String(HOPS)); }
 /** the small teacher card above a Fun Zone game (students never see it, and it hides in 🧪 Demo) */
 export function FzTeacher({ id, gid, uid, scope, setScope, units }: { id: string; gid: string; uid: string; scope: string; setScope: (v: string) => void; units?: { id: string; label: string }[] }) {
   const L = useLocks(); const demo = useDemo(); const [open, setOpen] = useState(false);
   const [more, setMore] = useState(() => typeof window === 'undefined' || window.innerWidth >= 700); // phones: one short line first
   if (!L.teacher || demo) return null;
-  const h = HELP[id]; const inf = FZ_INFO[id] || ['', '']; const cnt = fzCounts(gid, scope === 'grade' ? '' : scope === 'unit' ? uid : scope);
+  const h = HELP[id]; const inf = (FZ_INFO[id] || ['', '']).map(fzNums); /* v33: counts come from the games themselves */ const cnt = fzCounts(gid, scope === 'grade' ? '' : scope === 'unit' ? uid : scope);
   const gname = 'Whole ' + ((GRADES.find(x => x[0] === gid) || [])[1] || gid) + (gid === 'g3' || gid === 'g7' ? '' : ' (with easier grades)');
   const shareUid = scope === 'grade' ? 'mix' : scope === 'unit' ? uid : scope; // whole grade = the Grade Mix page
   const share = <ShareButton gid={gid} uid={shareUid || 'mix'} game={id} title={(FUN_GAMES[id] ? FUN_GAMES[id].emoji + ' ' + FUN_GAMES[id].name : id)} />;

@@ -73,6 +73,75 @@ function rescanPart() {
   } catch { /* ignore */ }
 }
 
+/* 🧊 3D everywhere (v33): in 3D mode, emoji inside ordinary text (buttons, titles, cards, notes) become little Fluent 3D
+   pictures too. React keeps its own text node: we only shorten it and put our pieces just before it (marked as ours).
+   When React changes or removes that text, the pieces are rebuilt or swept away. Teacher switch: 🖼️ Pictures & look. */
+export const getAll3d = () => store.get<boolean>('pics3dAll', true);
+export function setAll3d(v: boolean) { store.set('pics3dAll', v); if (!v) e3dUndo(); else e3dScan(document.body); }
+const E3D_SKIP = 'script,style,textarea,input,select,option,code,pre,svg,canvas,title,noscript,[contenteditable],[data-no3d],#ua-juice,.ua-drawn,.ua-gal,' + SEL;
+const owners = new Set<Text>();
+const isEmo = (g: string) => /\p{Extended_Pictographic}|[\u{1F1E6}-\u{1F1FF}]/u.test(g) && !/^[0-9#*©®™]$/.test(g);
+let segr: any = null;
+function graphemes(t: string): string[] {
+  try { if (!segr) segr = new (Intl as any).Segmenter(undefined, { granularity: 'grapheme' }); return Array.from(segr.segment(t), (x: any) => x.segment); } catch { return Array.from(t); }
+}
+function e3dRestore(tn: Text) {
+  const own: Node[] = (tn as any).__uaOwn || [];
+  own.forEach(n => { try { n.parentNode && n.parentNode.removeChild(n); } catch { /* ignore */ } });
+  if ((tn as any).__uaOrig != null && tn.nodeValue === (tn as any).__uaSet) tn.nodeValue = (tn as any).__uaOrig;
+  delete (tn as any).__uaOwn; delete (tn as any).__uaOrig; delete (tn as any).__uaSet; owners.delete(tn);
+}
+function e3dUndo() { Array.from(owners).forEach(e3dRestore); }
+/** remove pieces whose text node React has removed or moved */
+function e3dSweep() {
+  owners.forEach(tn => {
+    const own: Node[] = (tn as any).__uaOwn || [];
+    const last = own[own.length - 1];
+    if (!tn.isConnected) { own.forEach(n => { try { n.parentNode && n.parentNode.removeChild(n); } catch { /* ignore */ } }); owners.delete(tn); return; }
+    if (!last || last.nextSibling !== tn || own.some(n => n.parentNode !== tn.parentNode)) { /* React put something in between: move our pieces back in front of the text */
+      const par = tn.parentNode; if (par) own.forEach(n => { try { par.insertBefore(n, tn); } catch { /* ignore */ } }); }
+  });
+}
+function e3dText(tn: Text) {
+  const v = tn.nodeValue || '';
+  if ((tn as any).__uaSet != null) { if (v === (tn as any).__uaSet) return; /* React wrote a new text: rebuild */
+    ((tn as any).__uaOwn || []).forEach((n: Node) => { try { n.parentNode && n.parentNode.removeChild(n); } catch { /* ignore */ } }); delete (tn as any).__uaOwn; delete (tn as any).__uaSet; delete (tn as any).__uaOrig; owners.delete(tn); }
+  if (!/[\u2190-\u2BFF\u{1F000}-\u{1FAFF}\u{1F1E6}-\u{1F1FF}]/u.test(v)) return;
+  const par = tn.parentElement; if (!par || par.closest(E3D_SKIP)) return;
+  const gs = graphemes(v); let any = false; const parts: (string | { e: string; u: string })[] = []; let buf = '';
+  for (const g of gs) {
+    const u = isEmo(g) && !DRAW_FIRST.has(g.replace(/\uFE0F/g, '')) ? f3dFor(g) : null;
+    if (u && u.length === 1) { if (buf) parts.push(buf); buf = ''; parts.push({ e: g, u: u[0] }); any = true; } else buf += g;
+  }
+  if (!any) return;
+  if (buf) parts.push(buf);
+  const own: Node[] = [];
+  parts.forEach(x => {
+    if (typeof x === 'string') { const tx = document.createTextNode(x); (tx as any).__uaMine = 1; own.push(tx); }
+    else { const im = document.createElement('img'); im.className = 'ua-e3d'; im.src = x.u; im.alt = x.e; im.draggable = false; im.decoding = 'async'; im.setAttribute('aria-label', x.e); own.push(im); }
+  });
+  /* the last text piece stays in React's own node; everything before it is ours */
+  let tail = '';
+  if (own.length && own[own.length - 1].nodeType === 3) tail = (own.pop() as Text).nodeValue || '';
+  own.forEach(n => par.insertBefore(n, tn));
+  (tn as any).__uaOrig = v; (tn as any).__uaSet = tail; (tn as any).__uaOwn = own; tn.nodeValue = tail; owners.add(tn);
+}
+export function e3dScan(root: Node) {
+  if (mode !== '3d' || !getAll3d() || !root) return;
+  try {
+    if (root.nodeType === 3) { e3dText(root as Text); return; }
+    const w = document.createTreeWalker(root, NodeFilter.SHOW_TEXT); const list: Text[] = []; let n: Node | null;
+    while ((n = w.nextNode())) list.push(n as Text);
+    list.forEach(e3dText);
+  } catch { /* ignore */ }
+}
+/** the text of an element with the 3D pictures read back as emoji (for code that reads button labels) */
+export function fullText(el: Node | null): string {
+  if (!el) return ''; let s = '';
+  el.childNodes.forEach((n: any) => { s += n.nodeType === 3 ? (n.nodeValue || '') : n.tagName === 'IMG' && n.classList.contains('ua-e3d') ? n.alt : fullText(n); });
+  return s;
+}
+
 /* 🎞️ moving pictures (3D mode): a tapped / hovered picture moves for 4 s; with "on", the one biggest picture on the
    screen (a flashcard, a big card) keeps moving. Moving files load only then, so 30 tablets don't download them all. */
 export type AnimMode = 'on' | 'tap' | 'off';
@@ -131,7 +200,7 @@ function onPoint(e: PointerEvent) {
   const el = (t.closest('.ua-3d') as HTMLElement | null) || (card ? card.querySelector('.ua-3d') as HTMLElement | null : null);
   if (el) play(el, 4000);
 }
-export function setPicMode(m: PicMode) { mode = m; store.set('pics', m); rescan(); }
+export function setPicMode(m: PicMode) { mode = m; store.set('pics', m); rescan(); if (m === '3d') e3dScan(document.body); else e3dUndo(); }
 export const getPicMode = () => mode;
 
 (function start() {
@@ -146,23 +215,32 @@ export const getPicMode = () => mode;
   const st = document.createElement('style');
   st.textContent = '.ua-drawn{display:inline-block!important;width:1.2em;height:1em;background-position:center;background-size:contain;background-repeat:no-repeat;text-indent:200%;overflow:hidden;white-space:nowrap;vertical-align:middle;line-height:1}'
     + MOTION_CSS
+    + '.ua-e3d{display:inline-block;width:1.2em;height:1.2em;vertical-align:-.22em;object-fit:contain;pointer-events:none;margin:0 .03em;filter:drop-shadow(0 .04em .04em rgba(22,32,63,.16))}'
     + '.ua-3d{width:1.15em;height:1.15em;filter:drop-shadow(0 .05em .05em rgba(22,32,63,.18))}.ua-3d2{width:2.1em;background-size:50% auto;background-position:left center,right center}'
     + '.ua-drawn-txt::before{content:"";display:block;width:2.6em;height:2.1em;margin:0 auto .15em;background:var(--ua-img) center/contain no-repeat}'
     + '.ua-gal{display:grid;grid-template-columns:repeat(auto-fill,minmax(5.2rem,1fr));gap:.4rem;margin-top:.6rem}.ua-gal div{background:var(--u-card,#fff);border:2px solid var(--u-line,#1d1b2e);border-radius:12px;padding:.3rem;text-align:center;font-size:.75rem}.ua-gal img{width:100%;height:auto;display:block}';
   document.head.appendChild(st);
   let raf = 0;
   const kick = () => { if (raf) return; raf = (window.requestAnimationFrame || ((f: any) => setTimeout(f, 16)))(() => { raf = 0; rescanPart(); }); };
+  let sweep = false; const tdirty = new Set<Node>(); let raf2 = 0;
+  const kick2 = () => { if (raf2) return; raf2 = (window.requestAnimationFrame || ((f: any) => setTimeout(f, 16)))(() => { raf2 = 0;
+    if (sweep) { sweep = false; e3dSweep(); } const ns = Array.from(tdirty); tdirty.clear(); ns.forEach(n => { if (n.isConnected) e3dScan(n); }); }); };
   new MutationObserver(ms => {
-    let add = false;
+    let add = false; let t3 = false;
     for (const m of ms) {
+      if (m.removedNodes.length) { sweep = true; t3 = true; }
       const t = (m.type === 'characterData' ? m.target.parentElement : m.target) as Element | null;
-      if (!t || (t.closest && t.closest(OURS))) continue;
+      if (!t) continue;
+      if (m.type === 'characterData') { const tn = m.target as Text; if ((tn as any).__uaSet !== tn.nodeValue) { tdirty.add(tn); t3 = true; } }
+      else m.addedNodes.forEach(n => { if (!(n as any).__uaMine && !(n.nodeType === 1 && (n as Element).classList.contains('ua-e3d'))) { tdirty.add(n); t3 = true; } });
+      if (t.closest && t.closest(OURS)) continue;
       if (m.type === 'characterData') { dirty.add(t); add = true; continue; }
       if (m.addedNodes.length) { dirty.add(t); add = true; }
     }
     if (add) kick();
+    if (t3 && mode === '3d' && getAll3d()) kick2();
   }).observe(document.documentElement, { childList: true, subtree: true, characterData: true });
-  rescan();
+  rescan(); setTimeout(() => e3dScan(document.body), 0);
 })();
 
 /** A <details> box whose open / closed choice is remembered on this device (key = store key, default open). */
@@ -180,6 +258,7 @@ export function MiniBox({ id, title, children, cls = '' }: { id: string; title: 
 /** Teacher control (Home page): choose emoji or drawings; see all drawings. */
 /** Teacher control (top of the Home page, v32): pictures (emoji / drawings / 3D), look, moving pictures, all drawings. */
 export function PicToggle() {
+  const [a3, setA3] = useState<boolean>(getAll3d());
   const [m, setM] = useState<PicMode>(mode); const [gal, setGal] = useState(false); const [lk, setLk] = useState<Look>(getLook()); const [an, setAn] = useState<AnimMode>(anim);
   const link = (x: PicMode) => { try { return window.location.origin + window.location.pathname + '?pics=' + x; } catch { return '?pics=' + x; } };
   return (
@@ -194,6 +273,9 @@ export function PicToggle() {
         <button className={'u-chip' + (lk === 'classic' ? ' on' : '')} aria-pressed={lk === 'classic'} onClick={() => { setLook('classic'); setLk('classic'); }}>🖍️ Classic</button>
         {m === '3d' && <><b style={{ marginLeft: '.6rem' }}>Moving:</b>
           {([['on', '🎞️ On'], ['tap', '👆 Tap only'], ['off', '⏸️ Off']] as [AnimMode, string][]).map(([v, l]) => <button key={v} className={'u-chip' + (an === v ? ' on' : '')} aria-pressed={an === v} onClick={() => { setAnimMode(v); setAn(v); }}>{l}</button>)}</>}
+        {m === '3d' && <><b style={{ marginLeft: '.6rem' }}>3D everywhere:</b>
+          <button className={'u-chip' + (a3 ? ' on' : '')} aria-pressed={a3} onClick={() => { setAll3d(true); setA3(true); }}>🧊 On</button>
+          <button className={'u-chip' + (!a3 ? ' on' : '')} aria-pressed={!a3} onClick={() => { setAll3d(false); setA3(false); }}>Off</button></>}
         <button className="u-btn" onClick={() => setGal(g => !g)}>{gal ? '✕ Close' : `👀 See all ${DRAWING_COUNT + JHS_NEW_COUNT} drawings`}</button>
       </div>
       <p className="u-small" style={{ marginTop: '.5rem' }}>To set a student tablet, open this link on it once: <code>{link(m)}</code></p>
