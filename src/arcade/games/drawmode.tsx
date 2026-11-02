@@ -25,7 +25,7 @@ function buildTextMap() {
 const textDrawing = (t: string) => { if (!textMap) textMap = buildTextMap(); return textMap[(t || '').trim()] || null; };
 
 export type PicMode = 'draw' | 'emoji' | '3d';
-const SEL = '.u-pic, .la-pic, .la-fl, .snd-twin-pic, .u-ge, .u-t-emoji, .qr-pic'; // .u-ge / .u-t-emoji = game and unit card icons (3D mode only); .qr-pic = Quiz Rally question picture
+const SEL = '.u-pic, .la-pic, .la-fl, .snd-twin-pic, .u-ge, .u-t-emoji, .qr-pic, .fz-emo'; // .fz-emo = Fun Zone game icons (v32, 3D mode only) // .u-ge / .u-t-emoji = game and unit card icons (3D mode only); .qr-pic = Quiz Rally question picture
 function readMode(): PicMode {
   try { const q = new URLSearchParams(window.location.search).get('pics'); if (q === 'emoji' || q === 'draw' || q === '3d') store.set('pics', q); } catch { /* ignore */ }
   return store.get<PicMode>('pics', '3d'); // 🧊 3D is the default from 2026-10-28
@@ -41,7 +41,7 @@ function apply(el: HTMLElement) {
     else if (el.classList.contains('ua-drawn-txt')) { el.classList.remove('ua-drawn-txt'); el.style.removeProperty('--ua-img'); el.removeAttribute('data-ua-pic'); }
     return;
   }
-  const icon = el.classList.contains('u-ge') || el.classList.contains('u-t-emoji');
+  const icon = el.classList.contains('u-ge') || el.classList.contains('u-t-emoji') || el.classList.contains('fz-emo');
   // 3D mode: 3D picture (flags too); drawings mode: flags as flags (they have no drawings); stand-ins keep their hand drawing
   const f3 = DRAW_FIRST.has(t.replace(/\uFE0F/g, '')) ? null : (mode === '3d' || (mode === 'draw' && hasFlag(t)) || (mode === 'emoji' && OWN_PIC.has(t.trim()))) ? f3dFor(t) : null;
   if (icon && !f3) { if (el.classList.contains('ua-drawn')) { el.classList.remove('ua-drawn', 'ua-3d', 'ua-3d2'); el.style.backgroundImage = ''; el.removeAttribute('data-ua-pic'); } return; }
@@ -119,7 +119,7 @@ function bigOne() {
   if (anim !== 'on' || mode !== '3d') { if (big) { stop(big); big = null; } return; }
   // ≥ 64 px wide = a big picture (card icons only move when touched)
   let best: HTMLElement | null = null, bw = 63; const vh = window.innerHeight, vw = window.innerWidth;
-  document.querySelectorAll('.ua-3d:not(.ua-3d2):not(.u-ge):not(.u-t-emoji)').forEach(n => { const el = n as HTMLElement; const r = el.getBoundingClientRect();
+  document.querySelectorAll('.ua-3d:not(.ua-3d2):not(.u-ge):not(.u-t-emoji):not(.fz-emo)').forEach(n => { const el = n as HTMLElement; const r = el.getBoundingClientRect();
     if (r.width > bw && r.bottom > 0 && r.top < vh && r.right > 0 && r.left < vw) { best = el; bw = r.width; } });
   if (best !== big) { if (big) stop(big); big = best; }
   if (big && big.dataset.uaAnim !== '1' && !big.dataset.uaMv) play(big, 0);
@@ -127,7 +127,7 @@ function bigOne() {
 function onPoint(e: PointerEvent) {
   if (anim === 'off' || mode !== '3d') return; if (e.type === 'pointerover' && e.pointerType !== 'mouse') return;
   const t = e.target as HTMLElement | null; if (!t || !t.closest) return;
-  const card = t.closest('.u-game, .u-tile') as HTMLElement | null;
+  const card = t.closest('.u-game, .u-tile, .fz-pick') as HTMLElement | null;
   const el = (t.closest('.ua-3d') as HTMLElement | null) || (card ? card.querySelector('.ua-3d') as HTMLElement | null : null);
   if (el) play(el, 4000);
 }
@@ -178,12 +178,12 @@ export function MiniBox({ id, title, children, cls = '' }: { id: string; title: 
 }
 
 /** Teacher control (Home page): choose emoji or drawings; see all drawings. */
+/** Teacher control (top of the Home page, v32): pictures (emoji / drawings / 3D), look, moving pictures, all drawings. */
 export function PicToggle() {
   const [m, setM] = useState<PicMode>(mode); const [gal, setGal] = useState(false); const [lk, setLk] = useState<Look>(getLook()); const [an, setAn] = useState<AnimMode>(anim);
   const link = (x: PicMode) => { try { return window.location.origin + window.location.pathname + '?pics=' + x; } catch { return '?pics=' + x; } };
   return (
-    <details className="st-card ua-pics" style={{ flexBasis: '100%', width: '100%' }}>
-      <summary style={{ cursor: 'pointer', fontWeight: 800 }}>🖼️ Pictures, look &amp; build info <span className="u-small">(teacher · this device)</span></summary>
+    <MiniBox id="picbar" cls="ua-picbar" title={<>🖼️ Pictures &amp; look <span className="u-small">(teacher · this device)</span></>}>
       <div className="u-row left" style={{ marginTop: '.6rem' }}>
         <b>🎨 Pictures:</b>
         <button className={'u-chip' + (m === 'emoji' ? ' on' : '')} aria-pressed={m === 'emoji'} onClick={() => { setPicMode('emoji'); setM('emoji'); }}>😀 Emoji</button>
@@ -196,8 +196,18 @@ export function PicToggle() {
           {([['on', '🎞️ On'], ['tap', '👆 Tap only'], ['off', '⏸️ Off']] as [AnimMode, string][]).map(([v, l]) => <button key={v} className={'u-chip' + (an === v ? ' on' : '')} aria-pressed={an === v} onClick={() => { setAnimMode(v); setAn(v); }}>{l}</button>)}</>}
         <button className="u-btn" onClick={() => setGal(g => !g)}>{gal ? '✕ Close' : `👀 See all ${DRAWING_COUNT + JHS_NEW_COUNT} drawings`}</button>
       </div>
-      <p className="u-small" style={{ marginTop: ".9rem", lineHeight: 1.5 }}>Build 2026-11-02 (v27) · Screen button (top right): 📱 tablet → 💻 laptop → 📺 TV. Words without a drawing yet keep their emoji. 🧊 3D: {F3D_COUNT} pictures from <a href="https://github.com/microsoft/fluentui-emoji" target="_blank" rel="noreferrer">Microsoft Fluent Emoji</a> (MIT licence, © Microsoft); the rest use the drawings. 🎞️ {F3D_ANIM_COUNT} of them have Microsoft’s own movement (Fluent Emoji Animated, MIT) and the other {F3D_COUNT - F3D_ANIM_COUNT} get a motion that suits them (animals hop, plants sway, food wobbles…): tap or point at a picture; with “On”, the biggest picture on the screen keeps moving. Use “Tap only” or “Off” on slow Wi-Fi. This changes this device; to set a tablet, open this link on it once: <code>{link(m)}</code></p>
+      <p className="u-small" style={{ marginTop: '.5rem' }}>To set a student tablet, open this link on it once: <code>{link(m)}</code></p>
       {gal && <div className="ua-gal">{Object.entries(DRAWINGS).map(([emo, svg]) => <div key={emo}><img alt="" src={'data:image/svg+xml,' + encodeURIComponent(svg)} /><span>{emo}</span></div>)}</div>}
+    </MiniBox>
+  );
+}
+/** Build info (bottom of every page, v32): closed until you open it. */
+export function BuildInfo() {
+  const m = mode; const link = (x: PicMode) => { try { return window.location.origin + window.location.pathname + '?pics=' + x; } catch { return '?pics=' + x; } };
+  return (
+    <details className="st-card ua-pics ua-buildinfo" style={{ flexBasis: '100%', width: '100%' }}>
+      <summary style={{ cursor: 'pointer', fontWeight: 800 }}>ℹ️ Build info <span className="u-small">(teacher)</span></summary>
+      <p className="u-small" style={{ marginTop: ".9rem", lineHeight: 1.5 }}>Build 2026-11-02 (v32) · Screen button (top right): 📱 tablet → 💻 laptop → 📺 TV. Words without a drawing yet keep their emoji. 🧊 3D: {F3D_COUNT} pictures from <a href="https://github.com/microsoft/fluentui-emoji" target="_blank" rel="noreferrer">Microsoft Fluent Emoji</a> (MIT licence, © Microsoft); the rest use the drawings. 🎞️ {F3D_ANIM_COUNT} of them have Microsoft’s own movement (Fluent Emoji Animated, MIT) and the other {F3D_COUNT - F3D_ANIM_COUNT} get a motion that suits them (animals hop, plants sway, food wobbles…): tap or point at a picture; with “On”, the biggest picture on the screen keeps moving. Use “Tap only” or “Off” on slow Wi-Fi. This changes this device; to set a tablet, open this link on it once: <code>{link(m)}</code></p>
     </details>
   );
 }
