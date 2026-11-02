@@ -15,6 +15,7 @@ import { BookletCard } from './booklet';
 import { ShareList, ShareBack, codesAllowed } from '../lib/share';
 import { FocusPanel, FocusDock } from '../games/focus';
 import { FunZone } from '../games/funzone';
+import { PicToggle } from '../games/drawmode';
 import { LangToggle } from '../games/topbar';
 import { LessonLink } from '../games/lessonlink';
 import { LiveJoin } from '../games/livequiz';
@@ -55,6 +56,7 @@ export function Home() {
     <div>
       <PreviewBar />
       {L.teacher && !pv && <div className="u-row left"><button className="u-btn" onClick={() => setStudentPreview(true)}>👀 Preview as student</button></div>}
+      {L.teacher && !pv && <PicToggle />}
       {L.teacher && !pv && <FocusPanel />}
       {L.teacher && !pv && <LessonLink />}
       {L.teacher && !pv && <ShareList />}
