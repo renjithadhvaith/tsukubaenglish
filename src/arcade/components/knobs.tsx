@@ -9,7 +9,7 @@ import { useSettings } from '../lib/settings';
 import { applyKnobs, juiceOn } from '../lib/juice';
 import { speakLine } from '../lib/speech';
 import { sfx } from '../lib/sfx';
-import { getVoiceMode, setVoiceMode, voiceStatus, loadAllVoices, onVoiceChange, type VoiceMode } from '../lib/voicepack';
+import { getVoiceMode, setVoiceMode, voiceStatus, loadAllVoices, onVoiceChange, vpSampleLine, type VoiceMode } from '../lib/voicepack';
 import './knobs.css';
 
 type Opt<T> = [T, string];
@@ -51,10 +51,10 @@ export function KnobsButton({ teacher }: { teacher: boolean }) {
           {(() => { const am = voiceStatus('natural'); const mode = getVoiceMode();
             const opts: Opt<VoiceMode>[] = [['natural', '🎙️ American'], ['tablet', '🤖 Tablet']];
             return <>
-              <Row icon="🎙️" label="Voice" ja="声" value={mode} onPick={v => { setVoiceMode(v); tick(t => t + 1); setTimeout(() => speakLine('Hello, everyone! Let’s enjoy English.'), 250); }} opts={opts} />
+              <Row icon="🎙️" label="Voice" ja="声" value={mode} onPick={v => { setVoiceMode(v); tick(t => t + 1); setTimeout(() => speakLine(vpSampleLine() || 'Hello, everyone! Let’s enjoy English.'), 250); }} opts={opts} />
               <div className="kn-note">
-                {am.state === 'ok' ? '✅ American: ' + am.lines.toLocaleString() + ' lines' : am.state === 'loading' || am.state === 'idle' ? '… checking the American voice' : '⚠️ American voice not found at /voice/index.json'}
-                <br /><small>Saved on this device only: set it on each tablet and on the TV.</small>
+                {am.state === 'ok' ? (am.lines < 1500 ? '⚠️ American: only ' + am.lines.toLocaleString() + ' lines. The voice list looks cut short: on GitHub run Actions → “Voice list repair”.' : '✅ American: ' + am.lines.toLocaleString() + ' lines' + (am.made ? ' (' + am.made + ')' : '')) : am.state === 'loading' || am.state === 'idle' ? '… checking the American voice' : '⚠️ American voice not found at /voice/index.json'}
+                <br /><small>Tap a voice to hear a test line. A line the American voice doesn’t have yet is read by the tablet voice. Saved on this device only: set it on each tablet and on the TV.</small>
               </div>
             </>; })()}
           <Row icon="🗣️" label="Voice speed" ja="声の速さ" value={rate} onPick={v => { set('voiceRate', v); speakLine(v < 1 ? 'Slow and clear.' : v > 1 ? 'A little faster.' : 'Normal speed.'); }}
