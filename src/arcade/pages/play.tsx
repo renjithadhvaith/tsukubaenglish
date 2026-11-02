@@ -14,6 +14,7 @@ import { Flash, Memory, Listen, Bingo, Sentence, Quiz } from '../games/classic';
 import { Balloon, Whack, Karuta, Bomb, Beat, Mystery, Sound, Spell, Wheel, Shop } from '../games/fun';
 import { markDailyDone, srsPick, srsRecord, streakDone } from '../lib/rewards';
 import { SENTENCE_GAMES } from '../games/sentences';
+import { FUN_UNIT_GAMES } from '../games/funzone'; /* looked up at render time: safe even with the funzone ↔ meta ↔ sentences import loop */
 import { GameHelp } from '../games/help';
 import { logAttempt, logAnswer } from '../lib/tracking';
 import { isDemo, DemoButton, DemoRibbon } from '../lib/demo';
@@ -54,7 +55,7 @@ function TeamBar() {
 
 export function GamePage({ gid, uid, game }: { gid: string; uid: string; game: string }) {
   const { s } = useSettings(); const L = useLocks();
-  const R = resolveUnit(gid, uid); const meta = GAME_META.find(g => g.id === game); const Comp = GAMES[game] ?? SENTENCE_GAMES[game];
+  const R = resolveUnit(gid, uid); const meta = GAME_META.find(g => g.id === game); const Comp = GAMES[game] ?? SENTENCE_GAMES[game] ?? (FUN_UNIT_GAMES || {})[game];
   const key = gid + '/' + uid;
   const [setIdx, setSetIdxS] = useState<number>(() => store.get<number>('sel.' + key, -1));
   const [run, setRun] = useState(0); const [res, setRes] = useState<null | { score: number; total: number; title?: string; stars: number }>(null);
