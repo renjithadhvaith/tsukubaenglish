@@ -104,6 +104,29 @@ if (typeof window !== 'undefined') {
   window.setTimeout(() => { chain().forEach(v => { void loadVoiceIndex(v.id); }); }, 1200);
 }
 
+/* v27: audio files (packs) that failed to download, so the teacher can see "the file is missing" instead of just hearing the American voice */
+const badPacks = new Set<string>();
+export function voiceBadPacks(id: PackId = 'me'): string[] { return Array.from(badPacks).filter(x => x.startsWith(id + ':')).map(x => x.slice(id.length + 1)); }
+/** Ask the server for every audio file named in the voice list (one tiny request each) and report the ones that are not there. */
+export async function checkVoiceFiles(id: PackId = 'me'): Promise<{ total: number; missing: string[]; error?: string }> {
+  const x = await loadVoiceIndex(id);
+  if (!x) return { total: 0, missing: [], error: 'The voice list (index.json) was not found.' };
+  const v = V[id]; const missing: string[] = []; let k = 0;
+  const one = async () => {
+    while (k < x.packs.length) {
+      const name = x.packs[k++]; if (!name) continue;
+      try {
+        let r = await fetch(v.base + name, { method: 'HEAD', cache: 'no-cache' });
+        if (r.status === 405 || r.status === 501) r = await fetch(v.base + name, { headers: { Range: 'bytes=0-0' }, cache: 'no-cache' });
+        if (!r.ok) missing.push(name); else badPacks.delete(id + ':' + name);
+      } catch { missing.push(name); }
+    }
+  };
+  await Promise.all([one(), one(), one(), one(), one(), one()]);
+  missing.forEach(n => badPacks.add(id + ':' + n)); emit();
+  return { total: x.packs.length, missing: missing.sort() };
+}
+
 function touch(v: VState, i: number) { const k = v.order.indexOf(i); if (k >= 0) v.order.splice(k, 1); v.order.push(i); }
 function loadPack(v: VState, i: number): Promise<AudioBuffer | null> {
   const have = v.bufs.get(i); if (have) { touch(v, i); return Promise.resolve(have); }
@@ -121,7 +144,7 @@ function loadPack(v: VState, i: number): Promise<AudioBuffer | null> {
       while (v.order.length > MAX_PACKS) { const old = v.order.shift(); if (old != null) v.bufs.delete(old); }
       return buf;
     })
-    .catch(() => null)
+    .catch(() => { badPacks.add(v.id + ':' + name); return null; })
     .finally(() => { v.pending.delete(i); });
   v.pending.set(i, p);
   return p;
@@ -191,11 +214,11 @@ export function voiceMeMisses(): Record<string, string> { if (!missMe) missMe = 
 export function clearVoiceMeMisses() { missMe = {}; sset(MISS_ME, {}); emit(); }
 /** a small note when the American voice reads instead of the teacher's own voice (at most every 25 s) */
 let noteAt = 0;
-function fallbackNote() {
+function fallbackNote(why: 'line' | 'file' = 'line') {
   if (typeof document === 'undefined' || Date.now() - noteAt < 25000) return; noteAt = Date.now();
   const nm = (V.me.idx && V.me.idx.name) || 'my voice';
   const d = document.createElement('div'); d.setAttribute('role', 'status');
-  d.textContent = '🎙️ American voice: this line is not in ' + nm + ' yet';
+  d.textContent = why === 'file' ? '🎙️ American voice: ' + nm + '’s audio file could not be loaded (Knobs → Check audio files)' : '🎙️ American voice: this sentence is not recorded in ' + nm + ' yet';
   d.style.cssText = 'position:fixed;left:50%;bottom:16px;transform:translateX(-50%);z-index:2000;max-width:92vw;padding:.45rem .8rem;border-radius:14px;background:#1F2547;color:#fff;font:700 14px/1.3 system-ui,sans-serif;box-shadow:0 6px 18px rgba(0,0,0,.3);opacity:0;transition:opacity .25s';
   document.body.appendChild(d); requestAnimationFrame(() => { d.style.opacity = '1'; });
   setTimeout(() => { d.style.opacity = '0'; setTimeout(() => d.remove(), 300); }, 3200);
@@ -261,7 +284,7 @@ function vpPlayNow(text: string, rate: number, h: VHandlers): boolean {
       if (buf && Date.now() - t0 <= (g.v.id === 'me' ? WAIT_ME_MS : WAIT_MS)) { begin(buf, g.L, text, rate, my, h); return; }
       /* teacher pack failed: try the American pack before the tablet voice */
       const L2 = g.v.id === 'me' ? lineIn(V.natural, text) : null;
-      if (L2 && Date.now() - t0 <= WAIT_ME_MS) { fallbackNote(); tryVoice({ v: V.natural, L: L2 }); }
+      if (L2 && Date.now() - t0 <= WAIT_ME_MS) { fallbackNote('file'); tryVoice({ v: V.natural, L: L2 }); }
       else if (h.onFail) h.onFail();
     });
   };
