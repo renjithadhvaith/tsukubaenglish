@@ -1,0 +1,41 @@
+# 🎙️ Keep the American voice list complete.
+# Runs by itself after every upload into public/voice (or a voice file dropped in a wrong folder),
+# and by hand: Actions → "Voice list repair" → Run workflow.
+# It merges every version of public/voice/index.json in the history, so a notebook upload that lists
+# only the NEW lines can never hide the older ones again. Details: scripts/voice-merge.mjs
+name: Voice list repair
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths:
+      - 'public/voice/**'
+      - 'public/index.json'
+      - 'public/*.mp3'
+      - '*.mp3'
+      - '*.webp'
+permissions:
+  contents: write
+concurrency:
+  group: voice-merge
+  cancel-in-progress: false
+jobs:
+  merge:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+      - name: Merge the voice lists
+        run: node scripts/voice-merge.mjs
+      - name: Save the result
+        run: |
+          git config user.name "voice-list-bot"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add -A public/voice public/f3d 2>/dev/null || true
+          if git diff --cached --quiet; then echo "Nothing to change."; exit 0; fi
+          git commit -m "🎙️ Voice list repair: merge all voice lines"
+          git push
