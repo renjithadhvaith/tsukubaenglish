@@ -9,7 +9,7 @@ import { PHON } from '../data/phonics';
 import { allEsQuiz } from '../data/esQuiz';
 import { speakLine, stopSpeech, canRecognize } from '../lib/speech';
 import {
-  vpWords, vpPrefetch, estimateWords, getVoiceMode, setVoiceMode, voiceStatus, onVoiceChange, voiceMeMisses, clearVoiceMeMisses,
+  vpWords, vpPrefetch, estimateWords, getVoiceMode, setVoiceMode, voiceStatus, onVoiceChange,
   loadAllVoices, voiceMisses, clearVoiceMisses, vpKnows, vkey,
 } from '../lib/voicepack';
 import { useLocks } from '../lib/locks';
@@ -91,8 +91,7 @@ function checkWords(target: string, alts: string[]): boolean[] {
 export function VoiceCard() {
   const L = useLocks(); const [, setT] = useState(0); const [copied, setCopied] = useState('');
   useEffect(() => { const off = onVoiceChange(() => setT(t => t + 1)); void loadAllVoices().then(() => setT(t => t + 1)); return off; }, []);
-  const st = voiceStatus('natural'); const me = voiceStatus('me'); const mode = getVoiceMode();
-  const meName = me.name || 'My voice';
+  const st = voiceStatus('natural'); const mode = getVoiceMode();
   const missing = useMemo(() => {
     if (!L.teacher || st.state !== 'ok') return [] as [string, string][];
     const m = new Map<string, string>(Object.entries(voiceMisses()));
@@ -113,20 +112,13 @@ export function VoiceCard() {
     <div className="ra-voice u-small">
       <div className="ra-voice-row"><b>🎙️ Voice</b>
         <button className={'ra-chip' + (mode === 'natural' ? ' on' : '')} onClick={() => setVoiceMode('natural')}>🎙️ American</button>
-        {(me.state === 'ok' || mode === 'me') && <button className={'ra-chip' + (mode === 'me' ? ' on' : '')} onClick={() => setVoiceMode('me')}>🧑‍🏫 {meName}</button>}
         <button className={'ra-chip' + (mode === 'tablet' ? ' on' : '')} onClick={() => setVoiceMode('tablet')}>🤖 Tablet</button>
       </div>
       <div className="ra-voice-st">{mode === 'tablet' ? 'The tablet’s own voice reads.'
-        : mode === 'me' ? (me.state === 'ok' ? '✅ ' + meName + ' · ' + me.lines.toLocaleString() + (me.lines === 1 ? ' line' : ' lines') + ' (others: American voice)' : me.state === 'none' ? 'No teacher voice on the site yet: the American voice reads.' : 'Loading the teacher voice…')
         : st.state === 'ok' ? '✅ Natural voice ready · ' + st.lines.toLocaleString() + ' lines' + (st.made ? ' · made ' + st.made : '')
         : st.state === 'none' ? 'No natural voice on the site yet: the tablet voice reads.' : 'Loading the natural voice…'}</div>
-      {L.teacher && mode === 'me' && (() => { const mm = Object.entries(voiceMeMisses()); return <div className="ra-voice-t">
-        🧑‍🏫 Lines the American voice read because they are not in {meName} yet: <b>{mm.length}</b>
-        {mm.length > 0 && <><button className="ra-chip" onClick={async () => { try { await navigator.clipboard.writeText(mm.map(([k, t]) => k + '\t' + t.replace(/\t/g, ' ')).join('\n')); setCopied('✅ Copied ' + mm.length + ' lines for the my-voice notebook (ONLY_NEW_LINES).'); } catch { setCopied('Copy failed.'); } }}>📋 Copy for the my-voice notebook</button>
-          <button className="ra-chip" onClick={() => { clearVoiceMeMisses(); setCopied(''); }}>🧹 Clear list</button></>}
-      </div>; })()}
       {L.teacher && st.state === 'ok' && mode !== 'tablet' && <div className="ra-voice-t">
-        🧑‍🏫 Lines with no natural voice yet: <b>{missing.length}</b>
+        🎙️ Lines with no natural voice yet: <b>{missing.length}</b>
         {missing.length > 0 && <><button className="ra-chip" onClick={copy}>📋 Copy for the voice notebook</button>
           <button className="ra-chip" onClick={() => { clearVoiceMisses(); setCopied(''); }}>🧹 Clear list</button></>}
         {copied && <div>{copied}</div>}

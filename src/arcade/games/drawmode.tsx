@@ -2,7 +2,7 @@
 /* Picture style: emoji or hand-inked drawings (data/drawings.ts).
    Works without touching Lovable's files: it watches the page and swaps any picture
    whose emoji has a drawing. React keeps the emoji text; we only hide it and paint the drawing. */
-import React, { useEffect, useState } from 'react';
+import { useState } from 'react';
 import { store } from '../lib/core';
 import { DRAWINGS, drawingFor, DRAWING_COUNT } from '../data/drawings';
 import { jhsDrawing, JHS_NEW_COUNT } from '../data/drawings-jhs';
@@ -115,7 +115,7 @@ function onPoint(e: PointerEvent) {
   const el = (t.closest('.ua-3d') as HTMLElement | null) || (card ? card.querySelector('.ua-3d') as HTMLElement | null : null);
   if (el) play(el, 4000);
 }
-export function setPicMode(m: PicMode) { mode = m; store.set('pics', m); rescan(); try { window.dispatchEvent(new Event('ua-pics')); } catch { /* ignore */ } }
+export function setPicMode(m: PicMode) { mode = m; store.set('pics', m); rescan(); }
 export const getPicMode = () => mode;
 
 (function start() {
@@ -140,23 +140,13 @@ export const getPicMode = () => mode;
   kick();
 })();
 
-/** A <details> box whose open / closed choice is remembered on this device (key = store key, default open). */
-export function MiniBox({ id, title, children, cls = '' }: { id: string; title: React.ReactNode; children: React.ReactNode; cls?: string }) {
-  const [open, setOpen] = useState<boolean>(() => store.get<boolean>('ui.' + id, true));
-  return (
-    <details className={'st-card ua-pics ' + cls} open={open} style={{ flexBasis: '100%', width: '100%' }}
-      onToggle={e => { const o = (e.currentTarget as HTMLDetailsElement).open; if (o !== open) { setOpen(o); store.set('ui.' + id, o); } }}>
-      <summary style={{ cursor: 'pointer', fontWeight: 800 }}>{title}</summary>
-      {children}
-    </details>
-  );
-}
-
-/** Teacher control at the TOP of the Home page (v28): pictures, look, moving pictures, drawings gallery. Can be minimized. */
-export function PicControls() {
+/** Teacher control (Home page): choose emoji or drawings; see all drawings. */
+export function PicToggle() {
   const [m, setM] = useState<PicMode>(mode); const [gal, setGal] = useState(false); const [lk, setLk] = useState<Look>(getLook()); const [an, setAn] = useState<AnimMode>(anim);
+  const link = (x: PicMode) => { try { return window.location.origin + window.location.pathname + '?pics=' + x; } catch { return '?pics=' + x; } };
   return (
-    <MiniBox id="picsOpen" title={<>🖼️ Pictures &amp; look <span className="u-small">(teacher · this device)</span></>}>
+    <details className="st-card ua-pics" style={{ flexBasis: '100%', width: '100%' }}>
+      <summary style={{ cursor: 'pointer', fontWeight: 800 }}>🖼️ Pictures, look &amp; build info <span className="u-small">(teacher · this device)</span></summary>
       <div className="u-row left" style={{ marginTop: '.6rem' }}>
         <b>🎨 Pictures:</b>
         <button className={'u-chip' + (m === 'emoji' ? ' on' : '')} aria-pressed={m === 'emoji'} onClick={() => { setPicMode('emoji'); setM('emoji'); }}>😀 Emoji</button>
@@ -169,20 +159,8 @@ export function PicControls() {
           {([['on', '🎞️ On'], ['tap', '👆 Tap only'], ['off', '⏸️ Off']] as [AnimMode, string][]).map(([v, l]) => <button key={v} className={'u-chip' + (an === v ? ' on' : '')} aria-pressed={an === v} onClick={() => { setAnimMode(v); setAn(v); }}>{l}</button>)}</>}
         <button className="u-btn" onClick={() => setGal(g => !g)}>{gal ? '✕ Close' : `👀 See all ${DRAWING_COUNT + JHS_NEW_COUNT} drawings`}</button>
       </div>
+      <p className="u-small" style={{ marginTop: ".9rem", lineHeight: 1.5 }}>Build 2026-11-02 (v27) · Screen button (top right): 📱 tablet → 💻 laptop → 📺 TV. Words without a drawing yet keep their emoji. 🧊 3D: {F3D_COUNT} pictures from <a href="https://github.com/microsoft/fluentui-emoji" target="_blank" rel="noreferrer">Microsoft Fluent Emoji</a> (MIT licence, © Microsoft); the rest use the drawings. 🎞️ {F3D_ANIM_COUNT} of them have Microsoft’s own movement (Fluent Emoji Animated, MIT) and the other {F3D_COUNT - F3D_ANIM_COUNT} get a motion that suits them (animals hop, plants sway, food wobbles…): tap or point at a picture; with “On”, the biggest picture on the screen keeps moving. Use “Tap only” or “Off” on slow Wi-Fi. This changes this device; to set a tablet, open this link on it once: <code>{link(m)}</code></p>
       {gal && <div className="ua-gal">{Object.entries(DRAWINGS).map(([emo, svg]) => <div key={emo}><img alt="" src={'data:image/svg+xml,' + encodeURIComponent(svg)} /><span>{emo}</span></div>)}</div>}
-    </MiniBox>
-  );
-}
-
-/** Build info (teacher only) in the page footer: collapsed by default, out of the way of the games. */
-export function BuildInfo() {
-  const [m, setM] = useState<PicMode>(mode);
-  useEffect(() => { const f = () => setM(mode); window.addEventListener('ua-pics', f); return () => window.removeEventListener('ua-pics', f); }, []);
-  const link = (x: PicMode) => { try { return window.location.origin + window.location.pathname + '?pics=' + x; } catch { return '?pics=' + x; } };
-  return (
-    <details className="st-card ua-pics" style={{ flexBasis: '100%', width: '100%' }}>
-      <summary style={{ cursor: 'pointer', fontWeight: 800 }}>🛠️ Build info <span className="u-small">(teacher · this device)</span></summary>
-      <p className="u-small" style={{ marginTop: ".9rem", lineHeight: 1.5 }}>Build 2026-11-02 (v28) · Screen button (top right): 📱 tablet → 💻 laptop → 📺 TV. Words without a drawing yet keep their emoji. 🧊 3D: {F3D_COUNT} pictures from <a href="https://github.com/microsoft/fluentui-emoji" target="_blank" rel="noreferrer">Microsoft Fluent Emoji</a> (MIT licence, © Microsoft); the rest use the drawings. 🎞️ {F3D_ANIM_COUNT} of them have Microsoft’s own movement (Fluent Emoji Animated, MIT) and the other {F3D_COUNT - F3D_ANIM_COUNT} get a motion that suits them (animals hop, plants sway, food wobbles…): tap or point at a picture; with “On”, the biggest picture on the screen keeps moving. Use “Tap only” or “Off” on slow Wi-Fi. This changes this device; to set a tablet, open this link on it once: <code>{link(m)}</code></p>
     </details>
   );
 }

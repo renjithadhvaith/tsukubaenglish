@@ -356,58 +356,18 @@ function Slicer({ hooks }: { hooks: Hooks }) {
 /* =====================================================================
    ♟️ Checkmate Quest (mate in one)
    ===================================================================== */
-export type Puzzle = { name: string; pos: Record<string, string>; sol: string[]; hint: string; id?: number };
-/* 22 mate-in-one puzzles (v28). Every one was checked by a chess-rules program: white to move, black not in check, and the
-   `sol` list holds EVERY move that mates (no promotions). Hints never name a square, because the board may be mirrored. */
-export const PZ: Puzzle[] = [
+export const PZ: { name: string; pos: Record<string, string>; sol: string[]; hint: string }[] = [
   { name: 'Back-rank mate', pos: { g1: 'K', a1: 'R', f2: 'P', g2: 'P', h2: 'P', g8: 'k', f7: 'p', g7: 'p', h7: 'p' }, sol: ['a1a8'], hint: 'The black king is trapped behind its own pawns.' },
   { name: 'Smothered knight', pos: { a1: 'K', g5: 'N', h8: 'k', g8: 'r', g7: 'p', h7: 'p' }, sol: ['g5f7'], hint: 'A knight can jump to check the king.' },
-  { name: 'Queen and king', pos: { g6: 'K', b1: 'Q', h8: 'k' }, sol: ['b1b8'], hint: 'Your king guards the squares next to the black king.' },
+  { name: 'Queen and king', pos: { g6: 'K', a1: 'Q', h8: 'k' }, sol: ['a1a8', 'a1g7'], hint: 'Your king guards the squares next to the black king.' },
   { name: 'Rook roller', pos: { e1: 'K', h7: 'R', g1: 'R', a8: 'k' }, sol: ['g1g8'], hint: 'One rook already guards row 7.' },
-  { name: 'Queen kiss', pos: { e6: 'K', h4: 'Q', e8: 'k' }, sol: ['h4e7', 'h4h8'], hint: 'Put the queen right next to the king, protected by your king.' },
-  { name: 'Four-move trap', pos: { e1: 'K', c4: 'B', h5: 'Q', e8: 'k', d8: 'q', f8: 'b', g8: 'n', f7: 'p', d7: 'p', e5: 'p', g7: 'p', h7: 'p' }, sol: ['h5f7'], hint: 'Attack the weak pawn in front of the black king with two pieces.' },
-  { name: 'Ladder mate', pos: { a7: 'R', b1: 'R', h8: 'k', e1: 'K' }, sol: ['b1b8'], hint: 'Two rooks work as a team. One rook already controls row 7.' },
-  { name: 'King and rook', pos: { e6: 'K', a1: 'R', e8: 'k' }, sol: ['a1a8'], hint: 'Your king stands in front of the black king. Check from the back row.' },
-  { name: 'Back-rank queen', pos: { h2: 'K', d1: 'Q', g8: 'k', f7: 'p', g7: 'p', h7: 'p' }, sol: ['d1d8'], hint: 'The black pawns trap their own king. Check along the back row.' },
-  { name: 'Corner smother', pos: { e1: 'K', d5: 'N', a8: 'k', b8: 'r', a7: 'p', b7: 'p' }, sol: ['d5c7'], hint: 'The king is boxed in by its own pieces. A knight check cannot be stopped.' },
-  { name: 'Knight and rook', pos: { e7: 'N', a4: 'R', h7: 'k', g7: 'p', c1: 'K' }, sol: ['a4h4'], hint: 'The knight takes away two squares. Use the rook to check along the file.' },
-  { name: 'Queen and bishop', pos: { g1: 'K', b2: 'B', d4: 'Q', g8: 'k', g7: 'p', f7: 'p', h7: 'p', a8: 'r' }, sol: ['d4g7'], hint: 'The bishop protects the queen from far away.' },
-  { name: 'Queen and knight', pos: { g5: 'N', h5: 'Q', g8: 'k', f8: 'r', f7: 'p', g7: 'p', h7: 'p', c1: 'K' }, sol: ['h5h7'], hint: 'Take a pawn next to the king. The knight protects your queen.' },
-  { name: 'Double check', pos: { g1: 'K', e1: 'R', e4: 'N', e8: 'k', d8: 'q', f8: 'b', d7: 'p', f7: 'p' }, sol: ['e4d6', 'e4f6'], hint: 'Move the knight: it checks the king and opens the rook’s line at the same time.' },
-  { name: 'Queen at the side', pos: { f6: 'K', e7: 'Q', g8: 'k' }, sol: ['e7g7'], hint: 'Put the queen next to the king where your king protects her.' },
-  { name: 'Back-row queen', pos: { b6: 'K', h5: 'Q', c8: 'k' }, sol: ['h5e8'], hint: 'Check on the back row. Your king covers the other squares.' },
-  { name: 'Rook and king', pos: { h6: 'K', e3: 'R', h8: 'k' }, sol: ['e3e8'], hint: 'Your king takes away the squares in front. The rook checks from the side.' },
-  { name: 'Corner rook', pos: { f2: 'K', e5: 'R', h1: 'k' }, sol: ['e5h5'], hint: 'Trap the king in the corner. Check along the edge.' },
-  { name: 'Two rooks', pos: { g8: 'K', d2: 'R', e5: 'R', a1: 'k' }, sol: ['e5e1'], hint: 'One rook guards row 2. The other rook checks on row 1.' },
-  { name: 'Rook team', pos: { d1: 'K', b3: 'R', g6: 'R', h8: 'k' }, sol: ['b3h3'], hint: 'One rook guards a file. The other rook checks from the side.' },
-  { name: 'Corner queen', pos: { f1: 'K', d4: 'Q', h2: 'k' }, sol: ['d4h4'], hint: 'Your king covers the corner. Check along the edge with your queen.' },
-  { name: 'Arabian mate', pos: { f6: 'N', a7: 'R', h8: 'k', e1: 'K', b5: 'p' }, sol: ['a7h7'], hint: 'The knight protects the rook and covers an escape square.' },
+  { name: 'Queen kiss', pos: { e6: 'K', h4: 'Q', e8: 'k' }, sol: ['h4e7'], hint: 'Put the queen right next to the king, protected by your king.' },
+  { name: 'Four-move trap', pos: { e1: 'K', c4: 'B', h5: 'Q', e8: 'k', d8: 'q', f8: 'b', g8: 'n', f7: 'p', d7: 'p', e5: 'p', g7: 'p', h7: 'p' }, sol: ['h5f7'], hint: 'Attack the weak f7 pawn with two pieces.' },
 ];
-const FL = 'abcdefgh';
-const mirSq = (s: string) => FL[7 - FL.indexOf(s[0])] + s[1];
-/** the same puzzle flipped left ↔ right (still a mate) */
-export function mirrorPuzzle(p: Puzzle): Puzzle {
-  const pos: Record<string, string> = {}; Object.keys(p.pos).forEach(k => { pos[mirSq(k)] = p.pos[k]; });
-  return { ...p, pos, sol: p.sol.map(m => mirSq(m.slice(0, 2)) + mirSq(m.slice(2, 4))) };
-}
-/** v28: puzzles come in a random order (every puzzle once before any repeats, never the same one twice in a row),
-    and each one is flipped left ↔ right half of the time, so it looks new. Returns a function: puzzle number → puzzle. */
-export function usePuzzleDeck() {
-  const deck = useRef<Puzzle[]>([]);
-  return (lvl: number): Puzzle => {
-    const L = deck.current;
-    while (L.length <= lvl) {
-      const idx = shuffle(PZ.map((_, i) => i)); const last = L.length ? L[L.length - 1].id : -1;
-      if (idx.length > 1 && idx[0] === last) { const t = idx[0]; idx[0] = idx[1]; idx[1] = t; }
-      idx.forEach(i => L.push({ ...(Math.random() < 0.5 ? mirrorPuzzle(PZ[i]) : PZ[i]), id: i }));
-    }
-    return L[lvl];
-  };
-}
 const GLY: Record<string, string> = { K: '♔', Q: '♕', R: '♖', B: '♗', N: '♘', P: '♙', k: '♚', q: '♛', r: '♜', b: '♝', n: '♞', p: '♟' };
 export function ChessFlat({ hooks }: { hooks: Hooks }) {
-  const [lvl, setLvl] = useState(0); const [q, setQ] = useState<Q | null>(() => hooks.ask()); const [sel, setSel] = useState<string | null>(null); const [msg, setMsg] = useState(''); const [score, setScore] = useState(0); const [tries, setTries] = useState(0); const [stats, setStats] = useState({ c: 0, a: 0 });
-  const pick = usePuzzleDeck(); const P = pick(lvl); const [pos, setPos] = useState(P.pos);
+  const [lvl, setLvl] = useState(0); const [q, setQ] = useState<Q | null>(() => hooks.ask()); const [sel, setSel] = useState<string | null>(null); const [msg, setMsg] = useState(''); const [score, setScore] = useState(0); const [tries, setTries] = useState(0); const [stats, setStats] = useState({ c: 0, a: 0 }); const [pos, setPos] = useState(PZ[0].pos);
+  const P = PZ[lvl % PZ.length];
   useEffect(() => { setPos(P.pos); setSel(null); setTries(0); setMsg(''); }, [lvl]); // eslint-disable-line react-hooks/exhaustive-deps
   const files = 'abcdefgh'; const sq = (f: number, r: number) => files[f] + (r + 1);
   const tap = (s: string) => {
