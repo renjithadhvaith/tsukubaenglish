@@ -1,7 +1,7 @@
 /* 🎙️ Natural voice pack (Kokoro-82M, Apache-2.0, made in Google Colab by the Learning Hub voice notebook).
-   Two voices: public/voice/ = 🎙️ American (Kokoro af_heart), public/voice-me/ = 🧑‍🏫 the teacher's own voice
-   (Kokoro American speech converted to the teacher's voice with CosyVoice). Each folder: index.json + <pack>.mp3.
-   A line missing from the teacher pack is read by the American pack, then by the tablet voice.
+   One voice: public/voice/ = 🎙️ American (Kokoro af_heart): index.json + <pack>.mp3. (The 🧑‍🏫 "Mr. Renjith" voice pack was
+   removed in v28: it needed a second set of files and often fell back to American anyway.)
+   A line missing from the pack is read by the tablet voice.
    index.json: { v, voice, made, packs: [file names], lines: { key: [pack, startMs, durMs, words?] } }
    words = flat triples [start, end, stress] in ms from the clip start (stress = -1 when the word is weak).
    If the pack is missing, the line is unknown, or anything fails, lib/speech.ts falls back to the tablet voice. */
@@ -9,8 +9,8 @@
 export type VWord = { s: number; e: number; st: number };
 type Line = [number, number, number, number[]?];
 type Index = { v: number; voice: string; name?: string; made?: string; packs: string[]; lines: Record<string, Line> };
-export type VoiceMode = 'natural' | 'me' | 'tablet';
-type PackId = 'natural' | 'me';
+export type VoiceMode = 'natural' | 'tablet';
+type PackId = 'natural';
 export type VHandlers = { onWord?: (i: number) => void; onEnd?: () => void; onFail?: () => void };
 
 const PREFIX = 'unitarcade.';
@@ -19,17 +19,16 @@ function sget<T>(k: string, d: T): T {
 }
 function sset(k: string, v: unknown) { try { localStorage.setItem(PREFIX + k, JSON.stringify(v)); } catch { /* storage unavailable */ } }
 
-const BASES: Record<PackId, string> = { natural: '/voice/', me: '/voice-me/' };
+const BASES: Record<PackId, string> = { natural: '/voice/' };
 const PRE = 80; /* ms of the silent gap played before a clip (covers mp3 decoder delay) */
 const POST = 120;
 const MAX_PACKS = 4; /* decoded packs kept in memory (per voice; each ≈ 7 MB) */
-const WAIT_MS = 2500; /* a pack slower than this: the next voice speaks this time */
-const WAIT_ME_MS = 9000; /* the teacher's own voice was chosen on purpose: wait longer for it (big packs on 4G) */
+const WAIT_MS = 2500; /* a pack slower than this: the tablet voice speaks this time */
 
 type VState = { id: PackId; base: string; idx: Index | null; state: 'idle' | 'loading' | 'ok' | 'none'; p: Promise<Index | null> | null;
   bufs: Map<number, AudioBuffer>; order: number[]; pending: Map<number, Promise<AudioBuffer | null>> };
 const mk = (id: PackId): VState => ({ id, base: BASES[id], idx: null, state: 'idle', p: null, bufs: new Map(), order: [], pending: new Map() });
-const V: Record<PackId, VState> = { natural: mk('natural'), me: mk('me') };
+const V: Record<PackId, VState> = { natural: mk('natural') };
 let mode: VoiceMode = 'natural';
 let modeRead = false;
 const subs = new Set<() => void>();
@@ -37,17 +36,13 @@ function emit() { subs.forEach(f => { try { f(); } catch { /* ignore */ } }); }
 export function onVoiceChange(f: () => void): () => void { subs.add(f); return () => { subs.delete(f); }; }
 
 export function getVoiceMode(): VoiceMode {
-  if (!modeRead) {
-    modeRead = true;
-    /* v28: open the app once with ?voice=me (Mr. Renjith), ?voice=american or ?voice=tablet to set this device without signing in as teacher */
-    try { const q = (new URLSearchParams(window.location.search).get('voice') || '').toLowerCase(); const map: Record<string, VoiceMode> = { me: 'me', american: 'natural', natural: 'natural', tablet: 'tablet' }; if (map[q]) sset('voice.mode', map[q]); } catch { /* ignore */ }
-    const m = sget<string>('voice.mode', 'natural'); mode = m === 'tablet' || m === 'me' ? m : 'natural'; }
+  if (!modeRead) { modeRead = true; const m = sget<string>('voice.mode', 'natural'); mode = m === 'tablet' ? m : 'natural'; } /* an old saved 'me' choice becomes American */
   return mode;
 }
 if (typeof window !== 'undefined') setTimeout(() => { try { chain().forEach(v => { if (v.state === 'idle') void loadVoiceIndex(v.id); }); } catch { /* ignore */ } }, 0);
-export function setVoiceMode(m: VoiceMode) { mode = m; modeRead = true; sset('voice.mode', m); emit(); if (m === 'me') void loadVoiceIndex('me'); }
+export function setVoiceMode(m: VoiceMode) { mode = m; modeRead = true; sset('voice.mode', m); emit(); }
 /** voices to try, best first */
-function chain(): VState[] { const m = getVoiceMode(); return m === 'tablet' ? [] : m === 'me' ? [V.me, V.natural] : [V.natural]; }
+function chain(): VState[] { return getVoiceMode() === 'tablet' ? [] : [V.natural]; }
 
 /** The lookup key for a spoken line. Same rule in the line extractor, so keep it in one place. */
 export function vkey(text: string): string {
@@ -72,14 +67,8 @@ export function loadVoiceIndex(id: PackId = 'natural'): Promise<Index | null> {
     .catch(() => { v.state = 'none'; emit(); return null; });
   return v.p;
 }
-/** v28: how the two voices compare (needs both lists loaded): sizes, and how many lines only one of them has */
-export function voiceGap(): { american: number; me: number; diff: number; onlyAmerican: number; onlyMe: number } | null {
-  const a = V.natural.idx, m = V.me.idx; if (!a || !m) return null;
-  const ak = Object.keys(a.lines), mk = Object.keys(m.lines);
-  return { american: ak.length, me: mk.length, diff: ak.length - mk.length, onlyAmerican: ak.filter(k => !(k in m.lines)).length, onlyMe: mk.filter(k => !(k in a.lines)).length };
-}
-/** both voice indexes (for the voice card) */
-export function loadAllVoices(): Promise<unknown> { return Promise.all([loadVoiceIndex('natural'), loadVoiceIndex('me')]); }
+/** the voice index (for the voice card) */
+export function loadAllVoices(): Promise<unknown> { return loadVoiceIndex('natural'); }
 
 export function voiceStatus(id: PackId = 'natural'): { state: 'idle' | 'loading' | 'ok' | 'none'; lines: number; voice: string; name: string; made: string } {
   const x = V[id].idx;
@@ -114,29 +103,6 @@ if (typeof window !== 'undefined') {
   window.setTimeout(() => { chain().forEach(v => { void loadVoiceIndex(v.id); }); }, 1200);
 }
 
-/* v27: audio files (packs) that failed to download, so the teacher can see "the file is missing" instead of just hearing the American voice */
-const badPacks = new Set<string>();
-export function voiceBadPacks(id: PackId = 'me'): string[] { return Array.from(badPacks).filter(x => x.startsWith(id + ':')).map(x => x.slice(id.length + 1)); }
-/** Ask the server for every audio file named in the voice list (one tiny request each) and report the ones that are not there. */
-export async function checkVoiceFiles(id: PackId = 'me'): Promise<{ total: number; missing: string[]; error?: string }> {
-  const x = await loadVoiceIndex(id);
-  if (!x) return { total: 0, missing: [], error: 'The voice list (index.json) was not found.' };
-  const v = V[id]; const missing: string[] = []; let k = 0;
-  const one = async () => {
-    while (k < x.packs.length) {
-      const name = x.packs[k++]; if (!name) continue;
-      try {
-        let r = await fetch(v.base + name, { method: 'HEAD', cache: 'no-cache' });
-        if (r.status === 405 || r.status === 501) r = await fetch(v.base + name, { headers: { Range: 'bytes=0-0' }, cache: 'no-cache' });
-        if (!r.ok) missing.push(name); else badPacks.delete(id + ':' + name);
-      } catch { missing.push(name); }
-    }
-  };
-  await Promise.all([one(), one(), one(), one(), one(), one()]);
-  missing.forEach(n => badPacks.add(id + ':' + n)); emit();
-  return { total: x.packs.length, missing: missing.sort() };
-}
-
 function touch(v: VState, i: number) { const k = v.order.indexOf(i); if (k >= 0) v.order.splice(k, 1); v.order.push(i); }
 function loadPack(v: VState, i: number): Promise<AudioBuffer | null> {
   const have = v.bufs.get(i); if (have) { touch(v, i); return Promise.resolve(have); }
@@ -154,7 +120,7 @@ function loadPack(v: VState, i: number): Promise<AudioBuffer | null> {
       while (v.order.length > MAX_PACKS) { const old = v.order.shift(); if (old != null) v.bufs.delete(old); }
       return buf;
     })
-    .catch(() => { badPacks.add(v.id + ':' + name); return null; })
+    .catch(() => null)
     .finally(() => { v.pending.delete(i); });
   v.pending.set(i, p);
   return p;
@@ -211,28 +177,6 @@ function logMiss(k: string, text: string) {
   if (miss[k] != null || Object.keys(miss).length >= 600) return;
   miss[k] = text; sset(MISS, miss);
 }
-/* lines the teacher's own voice does not have yet (read by the American voice instead) */
-const MISS_ME = 'voice.miss.me';
-let missMe: Record<string, string> | null = null;
-function logMeMiss(k: string, text: string) {
-  if (!/[a-z]/.test(k) || text.length > 220 || /[\u3040-\u30ff\u3400-\u9fff]/.test(text)) return;
-  if (!missMe) missMe = sget<Record<string, string>>(MISS_ME, {});
-  if (missMe[k] != null || Object.keys(missMe).length >= 1500) return;
-  missMe[k] = text; sset(MISS_ME, missMe); emit();
-}
-export function voiceMeMisses(): Record<string, string> { if (!missMe) missMe = sget<Record<string, string>>(MISS_ME, {}); return missMe; }
-export function clearVoiceMeMisses() { missMe = {}; sset(MISS_ME, {}); emit(); }
-/** a small note when the American voice reads instead of the teacher's own voice (at most every 25 s) */
-let noteAt = 0;
-function fallbackNote(why: 'line' | 'file' = 'line') {
-  if (typeof document === 'undefined' || Date.now() - noteAt < 25000) return; noteAt = Date.now();
-  const nm = (V.me.idx && V.me.idx.name) || 'my voice';
-  const d = document.createElement('div'); d.setAttribute('role', 'status');
-  d.textContent = why === 'file' ? '🎙️ American voice: ' + nm + '’s audio file could not be loaded (Knobs → Check audio files)' : '🎙️ American voice: this sentence is not recorded in ' + nm + ' yet';
-  d.style.cssText = 'position:fixed;left:50%;bottom:16px;transform:translateX(-50%);z-index:2000;max-width:92vw;padding:.45rem .8rem;border-radius:14px;background:#1F2547;color:#fff;font:700 14px/1.3 system-ui,sans-serif;box-shadow:0 6px 18px rgba(0,0,0,.3);opacity:0;transition:opacity .25s';
-  document.body.appendChild(d); requestAnimationFrame(() => { d.style.opacity = '1'; });
-  setTimeout(() => { d.style.opacity = '0'; setTimeout(() => d.remove(), 300); }, 3200);
-}
 export function voiceMisses(): Record<string, string> { if (!miss) miss = sget<Record<string, string>>(MISS, {}); return miss; }
 export function clearVoiceMisses() { miss = {}; sset(MISS, {}); emit(); }
 /** Keys the pack already has (to check lists like teacher quiz questions). */
@@ -271,31 +215,20 @@ export function vpPlay(text: string, rate: number, h: VHandlers = {}): boolean {
   const vs = chain(); if (!vs.length) return false;
   if (vs.some(v => v.state === 'idle')) vs.forEach(v => { void loadVoiceIndex(v.id); });
   const k = vkey(text); if (!k) return false;
-  /* 🧑‍🏫 the teacher's voice was chosen but its list is still loading: wait for it (before, the American voice
-     read these lines at once — "I chose my voice but the American voice played", Nov 2026) */
-  if (getVoiceMode() === 'me' && V.me.state === 'loading' && V.me.p) {
-    const my0 = ++tok; const t00 = Date.now();
-    void V.me.p.then(() => { if (my0 !== tok) return; if (Date.now() - t00 > WAIT_ME_MS || !vpPlayNow(text, rate, h)) { if (h.onFail) h.onFail(); } });
-    return true;
-  }
   return vpPlayNow(text, rate, h);
 }
 function vpPlayNow(text: string, rate: number, h: VHandlers): boolean {
   const k = vkey(text); if (!k) return false;
   const got = pick(text);
   if (!got) { if (V.natural.state === 'ok') logMiss(k, String(text)); return false; }
-  if (getVoiceMode() === 'me' && got.v.id !== 'me') { logMeMiss(k, String(text)); fallbackNote(); }
   vpStop();
   const my = ++tok; const t0 = Date.now();
   playbackSession();
   const tryVoice = (g: { v: VState; L: Line }) => {
     void loadPack(g.v, g.L[0]).then(buf => {
       if (my !== tok) return;
-      if (buf && Date.now() - t0 <= (g.v.id === 'me' ? WAIT_ME_MS : WAIT_MS)) { begin(buf, g.L, text, rate, my, h); return; }
-      /* teacher pack failed: try the American pack before the tablet voice */
-      const L2 = g.v.id === 'me' ? lineIn(V.natural, text) : null;
-      if (L2 && Date.now() - t0 <= WAIT_ME_MS) { fallbackNote('file'); tryVoice({ v: V.natural, L: L2 }); }
-      else if (h.onFail) h.onFail();
+      if (buf && Date.now() - t0 <= WAIT_MS) { begin(buf, g.L, text, rate, my, h); return; }
+      if (h.onFail) h.onFail(); /* pack failed or too slow: the tablet voice speaks */
     });
   };
   tryVoice(got);
