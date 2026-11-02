@@ -1,0 +1,42 @@
+/* 🔑 Keyword Grab — clay cards, big tap pads (UI UX Pro Max "casual puzzle game": soft press, reward gold) */
+.kg{ display:flex; flex-direction:column; align-items:center; gap:.6rem; max-width:900px; margin:0 auto; }
+.kg-setup .kg-row{ display:flex; flex-wrap:wrap; gap:.4rem; align-items:center; justify-content:center; }
+.kg-setup .kg-row > b{ min-width:4.5rem; text-align:right; }
+.kg-rules{ text-align:center; font-weight:700; } .kg-rules [lang=ja], .kg-mhelp [lang=ja]{ display:block; opacity:.8; }
+.kg-mhelp{ max-width:520px; text-align:center; margin:0!important; }
+.kg-top{ display:flex; gap:.6rem; align-items:center; justify-content:space-between; width:100%; }
+.kg-solo-score{ font:900 1.4rem var(--u-display); }
+.kg-keys{ display:flex; gap:.6rem; flex-wrap:wrap; justify-content:center; }
+.kg-key{ display:flex; flex-direction:column; align-items:center; gap:.1rem; padding:.4rem 1rem .5rem; border-radius:20px; background:linear-gradient(170deg,#FFF6C8,#FFD95A); color:#1F2547; border:3px solid #1F2547; box-shadow:0 5px 0 #1F2547; animation:kgPop 500ms cubic-bezier(.34,1.56,.64,1) both; }
+.kg-key b{ font:900 clamp(1.4rem,5vw,2.4rem)/1.1 var(--u-display); }
+.kg-key .u-pic, .kg-key img, .kg-key svg{ max-height:3.4rem; }
+.kg-klabel{ font-weight:900; font-size:.75rem; letter-spacing:.08em; }
+.kg-nogo{ background:linear-gradient(170deg,#FFE1E1,#FF9C9C); }
+.kg-stage{ display:flex; align-items:center; justify-content:center; gap:1rem; flex-wrap:wrap; }
+.kg-side{ display:flex; flex-direction:column; align-items:center; gap:.5rem; min-width:9rem; }
+.kg-beat{ min-height:3.2rem; font:900 clamp(1.6rem,6vw,2.8rem)/1.1 var(--u-display); text-align:center; }
+.kg-b-c1, .kg-b-c2{ animation:kgClap 300ms cubic-bezier(.34,1.56,.64,1) both; }
+.kg-b-repeat{ animation:kgPop 250ms ease-out both; }
+.kg-card{ display:flex; flex-direction:column; align-items:center; gap:.15rem; padding:.4rem .9rem; border-radius:18px; background:var(--u-card); border:3px solid var(--u-line); box-shadow:0 4px 0 var(--u-shade); max-width:min(520px,90vw); text-align:center; animation:kgPop 250ms ease-out both; }
+.kg-card b{ font:800 clamp(1.1rem,4vw,1.8rem)/1.2 var(--u-display); }
+.kg-card .u-pic, .kg-card img, .kg-card svg{ max-height:3rem; }
+.kg-hit{ background:linear-gradient(170deg,#FFF6C8,#FFD95A); color:#1F2547; }
+.kg-msg{ font:900 clamp(1.1rem,4vw,1.6rem)/1.2 var(--u-display); text-align:center; padding:.3rem .8rem; border-radius:14px; background:var(--u-soft); }
+.kg-pad{ width:100%; border:4px solid var(--u-line)!important; border-radius:28px; background:linear-gradient(170deg,#FFFFFF,#E9F0FF)!important; color:#1F2547; box-shadow:0 7px 0 var(--u-line); display:flex; align-items:center; justify-content:center; gap:1rem; font:900 1.3rem var(--u-display); touch-action:manipulation; user-select:none; -webkit-user-select:none; transition:transform 120ms, box-shadow 120ms; }
+.kg-pad:active{ transform:translateY(5px); box-shadow:0 2px 0 var(--u-line); }
+.kg-eraser{ font-size:clamp(2.6rem,10vw,4.4rem); line-height:1; }
+.kg-solo{ max-width:520px; min-height:7.5rem; }
+.kg-win{ background:linear-gradient(170deg,#FFF6C8,#FFD95A)!important; animation:kgPop 500ms cubic-bezier(.34,1.56,.64,1) both; }
+.kg-frozen{ filter:grayscale(.7) brightness(.9); }
+.kg-m-duel{ min-height:calc(100dvh - 120px); justify-content:space-between; }
+.kg-m-duel .kg-pad{ flex:1 1 0; min-height:22vh; }
+.kg-flip{ transform:rotate(180deg); } .kg-flip:active{ transform:rotate(180deg) translateY(5px); }
+.kg-pscore{ font-size:1.1rem; } .kg-pscore b{ font-size:1.6rem; }
+.kg-mid{ display:flex; align-items:center; gap:.6rem; justify-content:center; flex-wrap:wrap; }
+.kg-midinfo{ display:flex; flex-direction:column; align-items:center; gap:.3rem; }
+.kg-m-duel .kg-key b{ font-size:1.5rem; } .kg-m-duel .kg-beat{ min-height:2.4rem; font-size:2rem; }
+.kg-judge{ width:100%; text-align:center; } .kg-judge [lang=ja]{ display:block; opacity:.8; }
+.kg-judge .u-team{ min-width:6.5rem; font-size:1.1rem; padding:.5rem 1rem; }
+@keyframes kgPop{ from{ transform:scale(.6); opacity:0; } }
+@keyframes kgClap{ 0%{ transform:scale(.6) rotate(-10deg); } 60%{ transform:scale(1.25) rotate(6deg); } 100%{ transform:scale(1); } }
+@media (prefers-reduced-motion:reduce){ .kg *{ animation:none!important; } }
