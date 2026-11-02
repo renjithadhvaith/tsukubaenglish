@@ -14,8 +14,6 @@ import { setStudentPreview, useStudentPreview, visibleTo } from '../lib/view';
 import { BookletCard } from './booklet';
 import { ShareList, ShareBack, codesAllowed } from '../lib/share';
 import { FocusPanel, FocusDock } from '../games/focus';
-import { PicControls } from '../games/drawmode';
-import { VoicePicker } from '../components/voicepicker';
 import { FunZone } from '../games/funzone';
 import { LangToggle } from '../games/topbar';
 import { LessonLink } from '../games/lessonlink';
@@ -58,8 +56,6 @@ export function Home() {
       <PreviewBar />
       {L.teacher && !pv && <div className="u-row left"><button className="u-btn" onClick={() => setStudentPreview(true)}>👀 Preview as student</button></div>}
       {L.teacher && !pv && <FocusPanel />}
-      {L.teacher && !pv && <VoicePicker />}
-      {L.teacher && !pv && <PicControls />}
       {L.teacher && !pv && <LessonLink />}
       {L.teacher && !pv && <ShareList />}
       <ShareBack />
