@@ -38,7 +38,13 @@ function emit() { subs.forEach(f => { try { f(); } catch { /* ignore */ } }); }
 export function onVoiceChange(f: () => void): () => void { subs.add(f); return () => { subs.delete(f); }; }
 
 export function getVoiceMode(): VoiceMode {
-  if (!modeRead) { modeRead = true; const m = sget<string>('voice.mode', 'natural'); mode = m === 'tablet' ? m : 'natural'; } /* an old saved 'me' choice becomes American */
+  if (!modeRead) {
+    modeRead = true;
+    /* v31: 🎙️ American is the default on every device. A 🤖 Tablet choice saved before v31 is reset once
+       (many tablets and the TV still had it from the days when the American voice was missing). */
+    if (!sget<boolean>('voice.v31', false)) { sset('voice.v31', true); sset('voice.mode', 'natural'); }
+    const m = sget<string>('voice.mode', 'natural'); mode = m === 'tablet' ? m : 'natural'; /* an old saved 'me' choice becomes American */
+  }
   return mode;
 }
 if (typeof window !== 'undefined') setTimeout(() => { try { chain().forEach(v => { if (v.state === 'idle') void loadVoiceIndex(v.id); }); } catch { /* ignore */ } }, 0);
@@ -166,8 +172,20 @@ function lineIn(v: VState, text: string): Line | null {
 /** the voice (and line) that will read this text now */
 function pick(text: string): { v: VState; L: Line } | null {
   for (const v of chain()) { const L = lineIn(v, text); if (L) return { v, L }; }
+  /* v31: a cheer the pack doesn't have yet ("Great job!", "Well done!") → a cheer it does have, still in the American voice */
+  const alts = CHEER[vkey(text)];
+  if (alts) for (const v of chain()) for (const a of alts) { const L = lineIn(v, a); if (L) return { v, L }; }
   return null;
 }
+const CHEERS = ['good job', 'great', 'amazing', 'perfect', 'fantastic', 'wonderful', 'nice', 'wow', 'cool', 'good'];
+const CHEER: Record<string, string[]> = {};
+['great job', 'well done', 'nice job', 'excellent', 'awesome', 'super', 'very good', 'you did it', 'you win', 'nice work', 'good work',
+  'great job you can play now', 'you found the way out', 'four in a row', 'checkmate', 'splat', 'what a nice house', 'yay', 'hooray',
+  'great', 'amazing', 'perfect', 'fantastic', 'wonderful', 'good job', 'nice', 'cool', 'wow', 'good']
+  .forEach(k => { CHEER[k] = CHEERS.filter(c => c !== k); });
+/** cheers used by the games that the voice notebook should make next time (shown in the 🎤 Read Along teacher list) */
+export const CHEER_LINES = ['Great job!', 'Well done!', 'Nice job!', 'Excellent!', 'Awesome!', 'Super!', 'You did it!', 'You win!', 'Checkmate!',
+  'Four in a row!', 'You found the way out!', 'Great job! You can play now!', 'What a nice house!', 'Splat!', 'Double!', 'Triple!', 'Super combo!'];
 /** Word timings of a line (ms from the clip start), or an even estimate when the pack has none. */
 export function vpWords(text: string): VWord[] | null {
   const got = pick(text); if (!got) return null;
