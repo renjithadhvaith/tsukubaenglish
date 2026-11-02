@@ -11,7 +11,7 @@ import { useEffect, useId, useState } from 'react';
 import { confetti } from './ui';
 import { sfx } from '../lib/sfx';
 import { say } from '../lib/speech';
-import { fetchTop3, myTrophies, PLACE_NAME, type Top, type Trophy } from '../lib/trophies';
+import { fetchTop3, myTrophies, PLACE_NAME, funGameLabels, type Top, type Trophy } from '../lib/trophies';
 
 const INK = '#1F2547';
 const CUT: Record<number, any> = {
@@ -170,7 +170,7 @@ export function WeekTop3({ game, grade, refresh = 0 }: { game: string; grade: st
 /* ---------- ⭐ Sticker Book shelf ---------- */
 export function TrophyShelf() {
   const [list, setList] = useState<Trophy[] | null | undefined>(undefined); const [names, setNames] = useState<Record<string, { name: string; emoji: string }>>({});
-  useEffect(() => { myTrophies().then(setList); import('../games/funzone').then(m => setNames(m.FUN_GAMES || {})).catch(() => {}); }, []);
+  useEffect(() => { myTrophies().then(setList); setNames(funGameLabels()); }, []);
   if (list === undefined) return null;
   const n = (g: string) => names[g] || { name: g, emoji: '🎮' };
   return (
