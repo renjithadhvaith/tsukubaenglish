@@ -4,4 +4,5 @@
 - [x] Run regression tests and verify homepage, navigation, and fallback in Preview.
 - [x] Wire student accounts: migration, play.tsx tracking, account/stats routes, footer buttons.
 - [x] Fix strict-type errors in new sentences/tracking/stats files; confirm build passes and unblock publish.
-- [ ] quiz-to-github: code sits at supabase/index.ts, so the deployer can't see it and creating supabase/functions/quiz-to-github/ is blocked here. Needs the file pushed to that path by the user, or the logic rebuilt as a server route. GITHUB_TOKEN is saved.
+- [x] quiz-to-github: file pushed to supabase/functions/quiz-to-github/index.ts, deployed as written, GITHUB_TOKEN saved; teacher sign-in read 878 questions and the repo copy matched (unchanged).
+- [x] Fix build break: restore the missing MiniBox export in src/arcade/games/drawmode.tsx (imported by focus.tsx and voicepicker.tsx); build OK, tests pass, remember-open panels verified in Preview.
