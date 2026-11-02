@@ -18,7 +18,7 @@ import './funzone.css';
 import { PaintSplat, SnowballFort } from './funzone2';
 import { BlockQuest } from './funzone4';
 import { Chess3D } from './chess3d';
-import { submitFunScore } from '../lib/trophies';
+import { submitFunScore, registerFunGames } from '../lib/trophies';
 import { WeekTop3 } from '../components/trophy';
 import { HELP } from './help';
 import { isDemo, useDemo, DemoButton, DemoRibbon } from '../lib/demo';
@@ -198,6 +198,8 @@ function Catapult({ hooks }: { hooks: Hooks }) {
   const ang = b.fly ? Math.atan2(b.vy, b.vx) * 180 / Math.PI : drag.current ? Math.atan2(170 - b.y, 70 - b.x) * 180 / Math.PI : 0;
   const stretch = drag.current ? 1 + Math.min(0.35, Math.hypot(70 - b.x, 170 - b.y) / 160) : b.fly ? 1 + Math.min(0.25, Math.hypot(b.vx, b.vy) / 2400) : 1;
   const blink = (now % 2800) < 110;
+  /* the rubber band: only while the bird sits in the slingshot or is being pulled (never after it is shot or has landed) */
+  const inSling = !!drag.current || (!b.fly && shots > 0 && Math.hypot(b.x - 70, b.y - 170) < 4);
   return (
     <div className="fz-game cp-game">
       <div className="fz-hud"><span>Level {level}</span><span key={'s' + score} className="cp-pop">⭐ {score}</span><span>🐦 × {shots}</span><span>👾 left: {alive}</span></div>
@@ -224,7 +226,7 @@ function Catapult({ hooks }: { hooks: Hooks }) {
         {/* slingshot: back band, bird, front band */}
         <path d="M66 214 L66 186 L57 160 M66 186 L78 160" stroke="#7A4E2C" strokeWidth="8" strokeLinecap="round" fill="none" />
         <path d="M66 214 L66 186 L57 160 M66 186 L78 160" stroke="#B98048" strokeWidth="4" strokeLinecap="round" fill="none" />
-        {(drag.current || (!b.fly && shots > 0)) && <path d={`M78 162 L${b.x + 4} ${b.y}`} stroke="#5A2E1A" strokeWidth="3.5" strokeLinecap="round" />}
+        {inSling && <path d={`M78 162 L${b.x + 4} ${b.y}`} stroke="#5A2E1A" strokeWidth="3.5" strokeLinecap="round" />}
         {aim.map(([x, y], i) => <circle key={i} cx={x} cy={y} r={2.6 - i * 0.18} fill="#fff" stroke="#1F2547" strokeWidth=".6" opacity={1 - i * 0.08} />)}
         {f.puff.map((p, i) => { const k = (now - p.t) / 700; return <circle key={'p' + i} cx={p.x} cy={p.y} r={(p.big ? 8 : 3) + k * (p.big ? 14 : 5)} fill="#fff" opacity={0.75 * (1 - k)} />; })}
         {world.blocks.filter(bl => bl.alive).map((bl, i) => { const ice = (i + level) % 4 === 3; return <g key={i}><rect x={bl.x} y={bl.y} width={bl.w} height={bl.h} rx="3" fill={ice ? 'url(#cpIce)' : 'url(#cpWood)'} stroke="#1F2547" strokeWidth="1.6" opacity={ice ? 0.92 : 1} />
@@ -237,11 +239,12 @@ function Catapult({ hooks }: { hooks: Hooks }) {
             {blink ? <path d="M-6 -2 h4 M2 -2 h4" stroke="#1F2547" strokeWidth="1.4" /> : <><circle cx="-4" cy="-2" r={near ? 3.4 : 2.8} fill="#fff" stroke="#1F2547" strokeWidth=".8" /><circle cx="4" cy="-2" r={near ? 3.4 : 2.8} fill="#fff" stroke="#1F2547" strokeWidth=".8" /><circle cx={-4 + dx} cy={-2 + dy} r="1.3" fill="#1F2547" /><circle cx={4 + dx} cy={-2 + dy} r="1.3" fill="#1F2547" /></>}
             {near ? <><ellipse cx="0" cy="4" rx="2" ry="2.6" fill="#1F2547" /><path d="M9 -8 q2 3 0 4 q-2 -1 0 -4z" fill="#7FD4FF" /></> : <path d="M-3 3 Q0 5.5 3 3" stroke="#1F2547" strokeWidth="1.3" fill="none" />}</g>; })}
         {f.poofs.map((p, i) => { const k = (now - p.t) / 600; return <g key={'f' + i} transform={`translate(${p.x} ${p.y}) scale(${0.4 + k * 1.2})`} opacity={1 - k}><path d="M0 -14 L4 -5 L14 -4 L6 2 L9 12 L0 6 L-9 12 L-6 2 L-14 -4 L-4 -5Z" fill="#FFE27A" stroke="#1F2547" strokeWidth="1.4" />{[0, 72, 144, 216, 288].map(a => <circle key={a} cx={Math.cos(a * Math.PI / 180) * 20} cy={Math.sin(a * Math.PI / 180) * 20} r="3.5" fill="#fff" />)}</g>; })}
+        {!inSling && !b.fly && <path d="M57 162 Q67 172 78 162" stroke="#7A3B22" strokeWidth="3" fill="none" strokeLinecap="round" />}
         {(shots > 0 || b.fly) && <g transform={`translate(${b.x} ${b.y}) rotate(${ang}) scale(${stretch} ${1 / stretch})`}>
           <ellipse cx="-1" cy="1" rx="10" ry="9" fill="url(#cpBird)" stroke="#8A2233" strokeWidth="1.8" /><path d="M-8 -6 L-12 -12 L-5 -8 L-6 -14 L-1 -8" fill="#E23B55" stroke="#8A2233" strokeWidth="1" />
           <ellipse cx="-2" cy="4" rx="5" ry="3.5" fill="#FFD6DB" /><circle cx="4" cy="-2" r="3" fill="#fff" stroke="#1F2547" strokeWidth=".7" /><circle cx="5" cy="-2" r="1.4" fill="#1F2547" />
           <path d="M1 -6 L7 -4" stroke="#1F2547" strokeWidth="1.4" strokeLinecap="round" /><path d="M8 0 L15 2 L8 5 Z" fill="#FFC83D" stroke="#B9801C" strokeWidth=".8" /></g>}
-        {(drag.current || (!b.fly && shots > 0)) && <path d={`M57 162 L${b.x - 6} ${b.y + 2}`} stroke="#7A3B22" strokeWidth="3.5" strokeLinecap="round" />}
+        {inSling && <path d={`M57 162 L${b.x - 6} ${b.y + 2}`} stroke="#7A3B22" strokeWidth="3.5" strokeLinecap="round" />}
         {f.txt.map((p, i) => { const k = (now - p.t) / 1000; const sc = k < 0.15 ? 0.5 + k / 0.15 * 0.7 : 1.2 - Math.min(0.2, k); return <text key={'t' + i} x={p.x} y={p.y - k * 26} textAnchor="middle" fontSize={p.big ? 26 : 13} fontWeight="900" fill={p.c} stroke="#1F2547" strokeWidth={p.big ? 4 : 3} paintOrder="stroke" opacity={Math.min(1, (1 - k) * 2)} transform={`scale(${sc})`} style={{ transformOrigin: `${p.x}px ${p.y}px`, transformBox: 'view-box' }} fontFamily="Fredoka, Nunito, system-ui, sans-serif">{p.s}</text>; })}
         </g>
       </svg>
@@ -1127,6 +1130,7 @@ export const FUN_GAMES: Record<string, { name: string; emoji: string; desc: stri
   blockquest: { name: 'Block Quest', emoji: '🧱', desc: 'Dig, build and climb! Reach the star or find the gems.', C: BlockQuest },
 };
 
+registerFunGames(FUN_GAMES);
 const FUN_JA: Record<string, string> = { catapult: '問題に答えて、鳥を飛ばしてブロックをたおそう！', slicer: '正しい答えのフルーツを切ろう。ばくだんはダメ！', checkmate: '問題に答えると、1手詰めのチェスパズルが開くよ。', wave: 'おすと上、はなすと下。正しい答えの門を通ろう！', skyfour: '正解するとコマを落とせる。4つ並べたら勝ち！', reels: 'スピンして、正解でコインゲット！', turtles: '正しい答えのカメを浜に着く前にタップ！', lily: '正しい答えのハスの葉にジャンプして川をわたろう！', swapsquad: 'なかまを交代しながら⭐をめざすパズル。答えるとレベルが開くよ！', firefly: '暗いめいろの中のホタル。光る出口をさがそう。🪖でかげから身を守れるよ！', paint: 'ロボットより先にボードをピンクにぬろう！❓に正解するとペイントばくだん！', snowfort: '雪だるまをすばやくタップ！ペンギンには当てないで。問題に答えると雪玉がふえるよ。', blockquest: 'ほって、つんで、のぼろう！ほしにとどくか、宝石を3つ見つけよう。❓でスーパーつるはし！' };
 /* ---------- leaderboard (this device) ---------- */
 type Best = { name: string; score: number; date: string };

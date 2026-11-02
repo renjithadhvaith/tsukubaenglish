@@ -9,7 +9,7 @@ import { PHON } from '../data/phonics';
 import { allEsQuiz } from '../data/esQuiz';
 import { speakLine, stopSpeech, canRecognize } from '../lib/speech';
 import {
-  vpWords, vpPrefetch, estimateWords, getVoiceMode, setVoiceMode, voiceStatus, onVoiceChange,
+  vpWords, vpPrefetch, estimateWords, getVoiceMode, setVoiceMode, voiceStatus, onVoiceChange, voiceMeMisses, clearVoiceMeMisses,
   loadAllVoices, voiceMisses, clearVoiceMisses, vpKnows, vkey,
 } from '../lib/voicepack';
 import { useLocks } from '../lib/locks';
@@ -119,8 +119,12 @@ export function VoiceCard() {
       <div className="ra-voice-st">{mode === 'tablet' ? 'The tablet’s own voice reads.'
         : mode === 'me' ? (me.state === 'ok' ? '✅ ' + meName + ' · ' + me.lines.toLocaleString() + (me.lines === 1 ? ' line' : ' lines') + ' (others: American voice)' : me.state === 'none' ? 'No teacher voice on the site yet: the American voice reads.' : 'Loading the teacher voice…')
         : st.state === 'ok' ? '✅ Natural voice ready · ' + st.lines.toLocaleString() + ' lines' + (st.made ? ' · made ' + st.made : '')
-        : st.state === 'none' ? 'No natural voice on the site yet: the tablet voice reads.' : 'Loading the natural voice…'}
-        {L.teacher && me.state === 'none' && <div>⚠️ Your voice not found at /voice-me/index.json (check that index.json is directly inside public/voice-me).</div>}</div>
+        : st.state === 'none' ? 'No natural voice on the site yet: the tablet voice reads.' : 'Loading the natural voice…'}</div>
+      {L.teacher && mode === 'me' && (() => { const mm = Object.entries(voiceMeMisses()); return <div className="ra-voice-t">
+        🧑‍🏫 Lines the American voice read because they are not in {meName} yet: <b>{mm.length}</b>
+        {mm.length > 0 && <><button className="ra-chip" onClick={async () => { try { await navigator.clipboard.writeText(mm.map(([k, t]) => k + '\t' + t.replace(/\t/g, ' ')).join('\n')); setCopied('✅ Copied ' + mm.length + ' lines for the my-voice notebook (ONLY_NEW_LINES).'); } catch { setCopied('Copy failed.'); } }}>📋 Copy for the my-voice notebook</button>
+          <button className="ra-chip" onClick={() => { clearVoiceMeMisses(); setCopied(''); }}>🧹 Clear list</button></>}
+      </div>; })()}
       {L.teacher && st.state === 'ok' && mode !== 'tablet' && <div className="ra-voice-t">
         🧑‍🏫 Lines with no natural voice yet: <b>{missing.length}</b>
         {missing.length > 0 && <><button className="ra-chip" onClick={copy}>📋 Copy for the voice notebook</button>

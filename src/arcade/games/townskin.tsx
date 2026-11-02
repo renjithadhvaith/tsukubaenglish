@@ -304,6 +304,7 @@ function css() {
     + '.ua-side{position:fixed;z-index:39;pointer-events:none}.ua-sc{position:absolute;pointer-events:auto;cursor:pointer;-webkit-tap-highlight-color:transparent;touch-action:manipulation;user-select:none}'
     + '.ua-sc.ua-patrol{will-change:transform}'
     + '.ua-side.ua-right .ua-bub{left:auto;right:0;transform:none;animation-name:ua-bub2}.ua-side.ua-left .ua-bub{left:0;transform:none;animation-name:ua-bub2}'
+    + '@media (max-width:699px){#ua-plane{display:none!important}}' /* phones: no room for the airplane (it crossed the buttons) */
     + '#ua-plane{position:fixed;top:4px;left:0;z-index:45;display:flex;align-items:center;gap:0;pointer-events:none;will-change:transform;transform:translateX(100vw)}'
     + '#ua-plane>*{pointer-events:auto;cursor:pointer}#ua-plane svg{width:62px;height:40px;flex:none}'
     + '#ua-plane .ua-rope{width:22px;height:2px;background:#1d1b2e;pointer-events:none}'
@@ -562,10 +563,25 @@ function animWalkers() {
 }
 function patrol(el: HTMLElement, py: number, d: number) { if (!still()) loop(el, [{ transform: 'translateY(0)' }, { transform: `translateY(${py}px)` }], { duration: d, direction: 'alternate', easing: 'ease-in-out' }, Math.random() * d); }
 let planeAnim: Animation | null = null;
+/** keep the airplane just below the header (the header grows to 2 rows on phones, and again when the fonts arrive) */
+function planeTop(pl: HTMLElement | null = document.getElementById('ua-plane')) {
+  if (!pl) return; const hb = document.querySelector('.u-top') as HTMLElement | null;
+  const top = hb ? Math.max(4, Math.round(hb.getBoundingClientRect().bottom + 6)) : 4;
+  pl.style.top = (top < window.innerHeight * 0.45 ? top : 4) + 'px';
+}
+let hdrRO: ResizeObserver | null = null; let hdrEl: Element | null = null;
+/** watch the header: when it changes size, move the airplane and the town clock out of its way (no restart) */
+function watchHeader() {
+  const hb = document.querySelector('.u-top'); if (!hb || hb === hdrEl || typeof ResizeObserver === 'undefined') return;
+  try { hdrRO?.disconnect(); } catch { /* ignore */ } hdrEl = hb;
+  hdrRO = new ResizeObserver(() => { try { planeTop(); placeClock(); } catch { /* ignore */ } }); hdrRO.observe(hb);
+}
 function flyPlane() {
   const pl = document.getElementById('ua-plane'); if (!pl) return;
   try { planeAnim?.cancel(); } catch { /* ignore */ }
   const W = window.innerWidth; const w = pl.offsetWidth || 400;
+  /* fly BELOW the header so the airplane never covers the logo, "Home / Grade" or the buttons */
+  planeTop(pl);
   try {
     planeAnim = pl.animate([{ transform: `translateX(${W}px)` }, { transform: `translateX(${-w - 10}px)` }], { duration: still() ? 60000 : 26000, easing: 'linear' });
     planeAnim.onfinish = () => { const ban = pl.querySelector('.ua-banner'); if (ban) ban.textContent = sentence(); if (document.getElementById('ua-plane') === pl) flyPlane(); };
@@ -600,7 +616,7 @@ function route() {
   const key = (location.hash || '') + '|' + on; if (key !== lastRoute) { lastRoute = key; lastSig = ''; }
   layout(); music();
 }
-function layout() { if (getSkin().id === 'plain') return; try { sides(); placeClock(); if (window.innerWidth !== animW) { animWalkers(); flyPlane(); } } catch { /* ignore */ } }
+function layout() { if (getSkin().id === 'plain') return; try { watchHeader(); planeTop(); sides(); placeClock(); if (window.innerWidth !== animW) { animWalkers(); flyPlane(); } } catch { /* ignore */ } }
 function ensure() { route(); music(); if (getSkin().id !== 'plain' && (!document.getElementById('ua-street') || !document.getElementById('ua-town-bg') || !document.getElementById('ua-clockbox'))) render(); else layout(); }
 function toast(t: string) { document.querySelectorAll('.ua-toast').forEach(e => e.remove()); const d = document.createElement('div'); d.className = 'ua-toast'; d.textContent = t; document.body.appendChild(d); setTimeout(() => d.remove(), 1800); }
 
@@ -630,6 +646,7 @@ export function startTown() {
   window.addEventListener('click', themeClick, true);
   window.addEventListener('hashchange', () => setTimeout(route, 60));
   let rz = 0; window.addEventListener('resize', () => { clearTimeout(rz); rz = setTimeout(layout, 150) as any; });
+  try { (document as any).fonts?.ready?.then(() => layout()); } catch { /* ignore */ } setTimeout(layout, 1200); setTimeout(layout, 3500);
   document.addEventListener('visibilitychange', () => { ['ua-street', 'ua-plane'].forEach(id => document.getElementById(id)?.classList.toggle('ua-paused', document.hidden)); music(); });
   /* browsers only allow sound after a tap: try again on every tap (cheap when already playing) */
   window.addEventListener('pointerdown', () => setTimeout(music, 30), true);
