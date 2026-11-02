@@ -140,6 +140,18 @@ export const getPicMode = () => mode;
   kick();
 })();
 
+/** A <details> box whose open / closed choice is remembered on this device (key = store key, default open). */
+export function MiniBox({ id, title, children, cls = '' }: { id: string; title: any; children: any; cls?: string }) {
+  const [open, setOpen] = useState<boolean>(() => store.get<boolean>('ui.' + id, true));
+  return (
+    <details className={'st-card ua-pics ' + cls} open={open} style={{ flexBasis: '100%', width: '100%' }}
+      onToggle={e => { const o = (e.currentTarget as HTMLDetailsElement).open; if (o !== open) { setOpen(o); store.set('ui.' + id, o); } }}>
+      <summary style={{ cursor: 'pointer', fontWeight: 800 }}>{title}</summary>
+      {children}
+    </details>
+  );
+}
+
 /** Teacher control (Home page): choose emoji or drawings; see all drawings. */
 export function PicToggle() {
   const [m, setM] = useState<PicMode>(mode); const [gal, setGal] = useState(false); const [lk, setLk] = useState<Look>(getLook()); const [an, setAn] = useState<AnimMode>(anim);
