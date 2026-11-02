@@ -42,3 +42,8 @@ export async function myTrophies(): Promise<Trophy[] | null> {
     const r = await c.from('trophy_stickers').select('game,grade,week,place,points,created_at').eq('user_id', u.id).order('created_at', { ascending: false }).limit(200);
     return r.error ? [] : (r.data || []); } catch { return null; }
 }
+
+/* Fun Zone game names + emoji, registered by games/funzone.tsx (no import back to it: avoids an import loop) */
+let LABELS: Record<string, { name: string; emoji: string }> = {};
+export function registerFunGames(m: Record<string, { name: string; emoji: string }>) { LABELS = m; }
+export const funGameLabels = () => LABELS;

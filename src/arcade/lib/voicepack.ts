@@ -24,6 +24,7 @@ const PRE = 80; /* ms of the silent gap played before a clip (covers mp3 decoder
 const POST = 120;
 const MAX_PACKS = 4; /* decoded packs kept in memory (per voice; each ≈ 7 MB) */
 const WAIT_MS = 2500; /* a pack slower than this: the next voice speaks this time */
+const WAIT_ME_MS = 9000; /* the teacher's own voice was chosen on purpose: wait longer for it (big packs on 4G) */
 
 type VState = { id: PackId; base: string; idx: Index | null; state: 'idle' | 'loading' | 'ok' | 'none'; p: Promise<Index | null> | null;
   bufs: Map<number, AudioBuffer>; order: number[]; pending: Map<number, Promise<AudioBuffer | null>> };
@@ -39,6 +40,7 @@ export function getVoiceMode(): VoiceMode {
   if (!modeRead) { modeRead = true; const m = sget<string>('voice.mode', 'natural'); mode = m === 'tablet' || m === 'me' ? m : 'natural'; }
   return mode;
 }
+if (typeof window !== 'undefined') setTimeout(() => { try { chain().forEach(v => { if (v.state === 'idle') void loadVoiceIndex(v.id); }); } catch { /* ignore */ } }, 0);
 export function setVoiceMode(m: VoiceMode) { mode = m; modeRead = true; sset('voice.mode', m); emit(); if (m === 'me') void loadVoiceIndex('me'); }
 /** voices to try, best first */
 function chain(): VState[] { const m = getVoiceMode(); return m === 'tablet' ? [] : m === 'me' ? [V.me, V.natural] : [V.natural]; }
@@ -176,6 +178,28 @@ function logMiss(k: string, text: string) {
   if (miss[k] != null || Object.keys(miss).length >= 600) return;
   miss[k] = text; sset(MISS, miss);
 }
+/* lines the teacher's own voice does not have yet (read by the American voice instead) */
+const MISS_ME = 'voice.miss.me';
+let missMe: Record<string, string> | null = null;
+function logMeMiss(k: string, text: string) {
+  if (!/[a-z]/.test(k) || text.length > 220 || /[\u3040-\u30ff\u3400-\u9fff]/.test(text)) return;
+  if (!missMe) missMe = sget<Record<string, string>>(MISS_ME, {});
+  if (missMe[k] != null || Object.keys(missMe).length >= 1500) return;
+  missMe[k] = text; sset(MISS_ME, missMe); emit();
+}
+export function voiceMeMisses(): Record<string, string> { if (!missMe) missMe = sget<Record<string, string>>(MISS_ME, {}); return missMe; }
+export function clearVoiceMeMisses() { missMe = {}; sset(MISS_ME, {}); emit(); }
+/** a small note when the American voice reads instead of the teacher's own voice (at most every 25 s) */
+let noteAt = 0;
+function fallbackNote() {
+  if (typeof document === 'undefined' || Date.now() - noteAt < 25000) return; noteAt = Date.now();
+  const nm = (V.me.idx && V.me.idx.name) || 'my voice';
+  const d = document.createElement('div'); d.setAttribute('role', 'status');
+  d.textContent = '🎙️ American voice: this line is not in ' + nm + ' yet';
+  d.style.cssText = 'position:fixed;left:50%;bottom:16px;transform:translateX(-50%);z-index:2000;max-width:92vw;padding:.45rem .8rem;border-radius:14px;background:#1F2547;color:#fff;font:700 14px/1.3 system-ui,sans-serif;box-shadow:0 6px 18px rgba(0,0,0,.3);opacity:0;transition:opacity .25s';
+  document.body.appendChild(d); requestAnimationFrame(() => { d.style.opacity = '1'; });
+  setTimeout(() => { d.style.opacity = '0'; setTimeout(() => d.remove(), 300); }, 3200);
+}
 export function voiceMisses(): Record<string, string> { if (!miss) miss = sget<Record<string, string>>(MISS, {}); return miss; }
 export function clearVoiceMisses() { miss = {}; sset(MISS, {}); emit(); }
 /** Keys the pack already has (to check lists like teacher quiz questions). */
@@ -214,18 +238,30 @@ export function vpPlay(text: string, rate: number, h: VHandlers = {}): boolean {
   const vs = chain(); if (!vs.length) return false;
   if (vs.some(v => v.state === 'idle')) vs.forEach(v => { void loadVoiceIndex(v.id); });
   const k = vkey(text); if (!k) return false;
+  /* 🧑‍🏫 the teacher's voice was chosen but its list is still loading: wait for it (before, the American voice
+     read these lines at once — "I chose my voice but the American voice played", Nov 2026) */
+  if (getVoiceMode() === 'me' && V.me.state === 'loading' && V.me.p) {
+    const my0 = ++tok; const t00 = Date.now();
+    void V.me.p.then(() => { if (my0 !== tok) return; if (Date.now() - t00 > WAIT_ME_MS || !vpPlayNow(text, rate, h)) { if (h.onFail) h.onFail(); } });
+    return true;
+  }
+  return vpPlayNow(text, rate, h);
+}
+function vpPlayNow(text: string, rate: number, h: VHandlers): boolean {
+  const k = vkey(text); if (!k) return false;
   const got = pick(text);
   if (!got) { if (V.natural.state === 'ok') logMiss(k, String(text)); return false; }
+  if (getVoiceMode() === 'me' && got.v.id !== 'me') { logMeMiss(k, String(text)); fallbackNote(); }
   vpStop();
   const my = ++tok; const t0 = Date.now();
   playbackSession();
   const tryVoice = (g: { v: VState; L: Line }) => {
     void loadPack(g.v, g.L[0]).then(buf => {
       if (my !== tok) return;
-      if (buf && Date.now() - t0 <= WAIT_MS) { begin(buf, g.L, text, rate, my, h); return; }
+      if (buf && Date.now() - t0 <= (g.v.id === 'me' ? WAIT_ME_MS : WAIT_MS)) { begin(buf, g.L, text, rate, my, h); return; }
       /* teacher pack failed: try the American pack before the tablet voice */
       const L2 = g.v.id === 'me' ? lineIn(V.natural, text) : null;
-      if (L2 && Date.now() - t0 <= WAIT_MS) tryVoice({ v: V.natural, L: L2 });
+      if (L2 && Date.now() - t0 <= WAIT_ME_MS) { fallbackNote(); tryVoice({ v: V.natural, L: L2 }); }
       else if (h.onFail) h.onFail();
     });
   };
