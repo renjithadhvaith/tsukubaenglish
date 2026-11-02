@@ -19,6 +19,7 @@ import { PicToggle } from '../games/drawmode';
 import { LangToggle } from '../games/topbar';
 import { LessonLink } from '../games/lessonlink';
 import { LiveJoin } from '../games/livequiz';
+import { TsunagiHello } from '../components/tsunagi'; /* v34: 🐻 Tsunagi greets on Home */
 
 /** Yellow bar shown to the teacher while previewing the student view. */
 export function PreviewBar() {
@@ -64,6 +65,7 @@ export function Home() {
       <div className="ua-langbar"><LangToggle /></div>
       <BookletCard />
       <LiveJoin />
+      <TsunagiHello teacher={L.teacher && !pv} />
       <FunZone />
       <h1 className="u-h1">Pick your grade</h1>
       <p className="u-lead">Every unit has dozens of games and language activities built from that unit’s words and sentences. Choose a book, then a unit, then play.</p>
