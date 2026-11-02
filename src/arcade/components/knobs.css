@@ -15,3 +15,10 @@
 @media (max-width: 600px) { .kn-pop { position: fixed; left: 4vw; right: 4vw; top: auto; bottom: 12px; width: auto; } }
 /* v31: in the Fun Zone teacher row the button sits on the left: open the panel to the right */
 @media (min-width: 601px) { .fz-teach .kn-pop { right: auto; left: 0; } }
+
+/* v33: 🔊 voice tester */
+.kn-vt { margin: .45rem 0 .3rem; display: grid; gap: .3rem; }
+.kn-vtrow { display: flex; flex-wrap: wrap; gap: .3rem; align-items: center; }
+.kn-vtrow input { flex: 1 1 10rem; min-width: 0; font: inherit; font-size: .9rem; padding: .3rem .5rem; border: 2px solid var(--u-line, #1d1b2e); border-radius: 10px; background: var(--u-card, #fff); color: var(--u-ink, #16203F); }
+.kn-vtq { font-size: .78rem !important; padding: .2rem .5rem !important; }
+.kn-vtres { font-size: .8rem; font-weight: 700; }

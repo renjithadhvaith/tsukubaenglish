@@ -9,7 +9,7 @@ import { useSettings } from '../lib/settings';
 import { applyKnobs, juiceOn } from '../lib/juice';
 import { speakLine } from '../lib/speech';
 import { sfx } from '../lib/sfx';
-import { getVoiceMode, setVoiceMode, voiceStatus, loadAllVoices, onVoiceChange, vpSampleLine, type VoiceMode } from '../lib/voicepack';
+import { getVoiceMode, setVoiceMode, voiceStatus, loadAllVoices, onVoiceChange, vpSampleLine, vpKnows, type VoiceMode } from '../lib/voicepack';
 import './knobs.css';
 
 type Opt<T> = [T, string];
@@ -22,6 +22,22 @@ function Row<T>({ icon, label, ja, opts, value, onPick }: { icon: string; label:
   );
 }
 const near = (a: number, b: number) => Math.abs(a - b) < 0.01;
+/** 🔊 Voice tester (v33): type any line and hear it; shows whether the American voice has it. */
+const TRY = ['Great job!', 'Checkmate!', 'You win!', 'Time’s up!', 'Switch partners!', 'Nice try!'];
+function VoiceTest() {
+  const [t, setT] = useState(''); const [k, setK] = useState(0);
+  const line = t.trim();
+  const has = line ? vpKnows(line) : false;
+  const hear = (x: string) => { setT(x); setK(n => n + 1); speakLine(x); };
+  return (
+    <div className="kn-vt">
+      <div className="kn-vtrow"><input value={t} onChange={e => setT(e.target.value)} onKeyDown={e => { if (e.key === 'Enter' && line) hear(line); }} placeholder="Type a line to test…" aria-label="Line to test" />
+        <button className="kn-o" disabled={!line} onClick={() => hear(line)}>▶ Hear</button></div>
+      {line && <div className="kn-vtres" key={k}>{has ? '🎙️ American voice has this line' : getVoiceMode() === 'tablet' ? '🤖 Tablet voice is chosen' : '🤖 Not in the American voice yet: the tablet reads it (a cheer may be swapped for a similar one)'}</div>}
+      <div className="kn-vtrow">{TRY.map(x => <button key={x} className="kn-o kn-vtq" onClick={() => hear(x)}>{x}</button>)}</div>
+    </div>
+  );
+}
 export function KnobsButton({ teacher }: { teacher: boolean }) {
   const { s, update } = useSettings();
   const [open, setOpen] = useState(false);
@@ -54,7 +70,8 @@ export function KnobsButton({ teacher }: { teacher: boolean }) {
               <Row icon="🎙️" label="Voice" ja="声" value={mode} onPick={v => { setVoiceMode(v); tick(t => t + 1); setTimeout(() => speakLine(vpSampleLine() || 'Hello, everyone! Let’s enjoy English.'), 250); }} opts={opts} />
               <div className="kn-note">
                 {am.state === 'ok' ? (am.lines < 1500 ? '⚠️ American: only ' + am.lines.toLocaleString() + ' lines. The voice list looks cut short: on GitHub run Actions → “Voice list repair”.' : '✅ American: ' + am.lines.toLocaleString() + ' lines' + (am.made ? ' (' + am.made + ')' : '')) : am.state === 'loading' || am.state === 'idle' ? '… checking the American voice' : '⚠️ American voice not found at /voice/index.json'}
-                <br /><small>Tap a voice to hear a test line. A line the American voice doesn’t have yet is read by the tablet voice. Saved on this device only: set it on each tablet and on the TV.</small>
+                <VoiceTest />
+                <small>Tap a voice to hear a test line. A line the American voice doesn’t have yet is read by the tablet voice. Saved on this device only: set it on each tablet and on the TV.</small>
               </div>
             </>; })()}
           <Row icon="🗣️" label="Voice speed" ja="声の速さ" value={rate} onPick={v => { set('voiceRate', v); speakLine(v < 1 ? 'Slow and clear.' : v > 1 ? 'A little faster.' : 'Normal speed.'); }}
