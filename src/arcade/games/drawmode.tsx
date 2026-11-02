@@ -56,6 +56,22 @@ function apply(el: HTMLElement) {
   else if (el.classList.contains('ua-drawn')) { el.classList.remove('ua-drawn'); el.style.backgroundImage = ''; el.removeAttribute('data-ua-pic'); }
 }
 export function rescan() { try { document.querySelectorAll(SEL).forEach(x => apply(x as HTMLElement)); bigSoon(); } catch { /* ignore */ } }
+/* v30 speed: after the first full scan, only the parts of the page that changed are checked (a tap used to
+   re-check every picture on the page, many times a second). Our own effects layers are ignored. */
+const OURS = '#ua-juice, #ua-playbar, #ua-install';
+const dirty = new Set<Element>();
+function rescanPart() {
+  try {
+    const seen: Element[] = [];
+    dirty.forEach(n => { if (n.isConnected) seen.push(n); }); dirty.clear();
+    let any = false;
+    for (const n of seen) {
+      const own = n.closest ? n.closest(SEL) : null; if (own) { apply(own as HTMLElement); any = true; }
+      if (n.querySelectorAll) n.querySelectorAll(SEL).forEach(x => { apply(x as HTMLElement); any = true; });
+    }
+    if (any) bigSoon();
+  } catch { /* ignore */ }
+}
 
 /* 🎞️ moving pictures (3D mode): a tapped / hovered picture moves for 4 s; with "on", the one biggest picture on the
    screen (a flashcard, a big card) keeps moving. Moving files load only then, so 30 tablets don't download them all. */
@@ -135,9 +151,18 @@ export const getPicMode = () => mode;
     + '.ua-gal{display:grid;grid-template-columns:repeat(auto-fill,minmax(5.2rem,1fr));gap:.4rem;margin-top:.6rem}.ua-gal div{background:var(--u-card,#fff);border:2px solid var(--u-line,#1d1b2e);border-radius:12px;padding:.3rem;text-align:center;font-size:.75rem}.ua-gal img{width:100%;height:auto;display:block}';
   document.head.appendChild(st);
   let raf = 0;
-  const kick = () => { if (raf) return; raf = (window.requestAnimationFrame || ((f: any) => setTimeout(f, 16)))(() => { raf = 0; rescan(); }); };
-  new MutationObserver(kick).observe(document.documentElement, { childList: true, subtree: true, characterData: true });
-  kick();
+  const kick = () => { if (raf) return; raf = (window.requestAnimationFrame || ((f: any) => setTimeout(f, 16)))(() => { raf = 0; rescanPart(); }); };
+  new MutationObserver(ms => {
+    let add = false;
+    for (const m of ms) {
+      const t = (m.type === 'characterData' ? m.target.parentElement : m.target) as Element | null;
+      if (!t || (t.closest && t.closest(OURS))) continue;
+      if (m.type === 'characterData') { dirty.add(t); add = true; continue; }
+      if (m.addedNodes.length) { dirty.add(t); add = true; }
+    }
+    if (add) kick();
+  }).observe(document.documentElement, { childList: true, subtree: true, characterData: true });
+  rescan();
 })();
 
 /** A <details> box whose open / closed choice is remembered on this device (key = store key, default open). */

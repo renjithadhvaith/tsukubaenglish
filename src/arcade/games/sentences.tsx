@@ -6,6 +6,7 @@ import type { GameCtx } from './types';
 import type { Item } from '../lib/core';
 import { KEY_SENTENCES, KEY_PAIRS } from '../data/keySentences';
 import { say } from '../lib/speech';
+import { vpWarm, vpPrefetch } from '../lib/voicepack';
 import { sfx } from '../lib/sfx';
 import './sentences.css';
 import { SOUND_GAMES } from './sounds';
@@ -214,6 +215,7 @@ export function Gap({ ctx }: { ctx: GameCtx }) {
     }).filter(Boolean) as { s: string; toks: string[]; i: number; word: string; opts: string[]; hint: string; first: string }[];
   }, [ctx]);
   const [r, setR] = useState(0); const [score, setScore] = useState(0); const [marks, setMarks] = useState<Record<number, any>>({}); const [first, setFirst] = useState(true); const [done, setDone] = useState(false);
+  useEffect(() => { if (r === 0 && rounds[0]) vpPrefetch([rounds[0].s]); vpWarm(rounds.slice(r, r + 3).map(x => x.s)); }, [r, rounds]); /* v30: voice ready before the sentence is read */
   const cur = rounds[r];
   if (!cur) return <p className="u-msg">Not enough sentences here. Try another unit or “All words”.</p>;
   const pick = (k: number) => {

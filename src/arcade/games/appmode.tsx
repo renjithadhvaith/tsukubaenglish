@@ -216,7 +216,8 @@ export function startAppMode() {
   window.addEventListener('hashchange', soon);
   window.addEventListener('ua-refit', () => { fitKey = ''; fit(); paint2(); }); /* 🎛️ Knobs size changed */
   /* the Fun Zone opens and closes with taps, not page changes */
-  new MutationObserver(soon).observe(document.body, { childList: true, subtree: true });
+  /* v30 speed: sparkles and the game bar itself don't count as page changes */
+  new MutationObserver(ms => { for (const m of ms) { const t = m.target as Element; if (t.closest && !t.closest('#ua-juice, #ua-playbar, #ua-install')) { soon(); return; } } }).observe(document.body, { childList: true, subtree: true });
   ['fullscreenchange', 'webkitfullscreenchange'].forEach(n => document.addEventListener(n, () => {
     if (!fsEl() && !selfExit && R().classList.contains('ua-play')) store.set('playFull', false); // Esc = "no full screen, please"
     selfExit = false; paint(); fitKey = ''; setTimeout(() => fitSoon(true), 250);
@@ -224,7 +225,7 @@ export function startAppMode() {
   let rz = 0; window.addEventListener('resize', () => { clearTimeout(rz); rz = setTimeout(() => { fitKey = ''; fitSoon(true); }, 200) as any; });
   window.addEventListener('beforeinstallprompt', (e: any) => { e.preventDefault(); offer = e; chip(); });
   window.addEventListener('appinstalled', () => { offer = null; chip(); sa(); });
-  themeColor(); setInterval(themeColor, 1500);
+  themeColor(); window.addEventListener('hashchange', () => setTimeout(themeColor, 120)); /* v30: no more check every 1.5 s */
   setTimeout(() => { void refreshCustom(); }, 1500); // teacher-added quiz questions, ready before the first game
   window.addEventListener('click', () => setTimeout(themeColor, 120), true);
   soon();

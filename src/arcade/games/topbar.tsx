@@ -39,7 +39,13 @@ function applyLang() { const r = root(); if (r) r.classList.toggle('ua-en-only',
     + '.ua-pw{width:8rem;font:inherit;font-size:1.1rem;letter-spacing:.15em;text-align:center;border:3px solid var(--u-line);border-radius:10px;padding:.25rem .4rem;background:var(--u-card);color:var(--u-ink)}.ua-pwshow{letter-spacing:.12em;font-size:1.4em}'
     + '.ua-active{margin-top:.8rem;padding:.6rem .8rem;border:3px dashed var(--u-line);border-radius:14px}.ua-activerow{margin-top:.4rem;justify-content:space-between}.ua-kill{background:#FFE3E3!important;color:#8A1C1C!important}'
     + '.u-wod{min-width:0;overflow:hidden}.u-wod .u-pic.u-txt{font-size:clamp(1rem,3.2vw,1.6rem)!important;white-space:normal;overflow-wrap:anywhere;max-width:100%;line-height:1.25}.u-wod b{overflow-wrap:anywhere}';
-  let pend = 0; new MutationObserver(() => { if (pend) return; pend = 1; setTimeout(() => { pend = 0; markStats(); }, 80); }).observe(document.body || document.documentElement, { childList: true, subtree: true });
+  /* v30 speed: only new parts of the page are checked, and our effects layers (sparkles, game bar) are ignored */
+  let pend = 0; const fresh = new Set<Element>();
+  new MutationObserver(ms => {
+    for (const m of ms) { const t = m.target as Element; if (!m.addedNodes.length || !t.closest || t.closest('#ua-juice, #ua-playbar, #ua-install')) continue; fresh.add(t); }
+    if (pend || !fresh.size) return; pend = 1;
+    setTimeout(() => { pend = 0; const ns = Array.from(fresh); fresh.clear(); ns.forEach(n => { if (n.isConnected) markStats(n); }); }, 120);
+  }).observe(document.body || document.documentElement, { childList: true, subtree: true });
   document.head.appendChild(st);
   /* Newer emoji (🪙 🪑 🪢 …) are missing on Windows 10, which shows ☒ boxes. Load Google's Noto Color Emoji
      as a fallback: iPhone/Mac keep Apple emoji, Windows keeps Segoe for the emoji it has, and only the
@@ -65,7 +71,7 @@ function applyLang() { const r = root(); if (r) r.classList.toggle('ua-en-only',
 })();
 
 /** hide the footer Statistics button unless a teacher is signed in (CSS below) */
-function markStats() { try { document.querySelectorAll('button').forEach(b => { if (/📈\s*Statistics/.test(b.textContent || '') && !b.closest('.st-card')) b.setAttribute('data-ua-stats', '1'); }); } catch { /* ignore */ } }
+function markStats(root: ParentNode = document) { try { const bs: Element[] = Array.from(root.querySelectorAll('button')); if ((root as Element).tagName === 'BUTTON') bs.push(root as Element); bs.forEach(b => { if (/📈\s*Statistics/.test(b.textContent || '') && !b.closest('.st-card')) b.setAttribute('data-ua-stats', '1'); }); } catch { /* ignore */ } }
 /** あ / A button: Japanese help on, or English only. */
 export function LangToggle() {
   const L = useLocks(); const pv = useStudentPreview();
