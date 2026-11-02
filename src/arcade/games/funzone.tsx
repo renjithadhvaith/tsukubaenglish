@@ -12,7 +12,7 @@ import { refreshCustom, customVersion, onCustomChange } from '../lib/quizbank';
 import { logAttempt, logAnswer } from '../lib/tracking';
 import { useLocks } from '../lib/locks';
 import { sectionOpenForClass } from '../lib/sections';
-import { say } from '../lib/speech';
+import { say, speakLine } from '../lib/speech';
 import { sfx } from '../lib/sfx';
 import './funzone.css';
 import { PaintSplat, SnowballFort } from './funzone2';
@@ -160,8 +160,14 @@ function Catapult({ hooks }: { hooks: Hooks }) {
   };
   const endLevel = () => {
     busy.current = false; const left = W.current.mons.filter(m => m.alive).length;
-    if (left === 0) { const bonus = shotsRef.current * 50; const st = 1 + Math.min(2, shotsRef.current); setStars(st); setScore(s => s + bonus); setMsg(`🎉 Level ${levelRef.current} clear! +${bonus} bonus`); sfx.win(); say(st === 3 ? 'Amazing!' : 'Great!');
-      setTimeout(() => { const nl = levelRef.current + 1; setLevel(nl); setWorld(layout(nl)); setShots(3); shotsRef.current = 3; setMsg(''); setStars(0); setQ(hooks.ask()); }, 1900); }
+    if (left === 0) { const bonus = shotsRef.current * 50; const st = 1 + Math.min(2, shotsRef.current); setStars(st); setScore(s => s + bonus); setMsg(`🎉 Level ${levelRef.current} clear! +${bonus} bonus`); sfx.win();
+      /* v27: the next level's question appears only AFTER the praise has been heard ("Amazing!" used to play while the new
+         question was already on screen, so it sounded like the voice was reading the question). */
+      const t0 = performance.now(); let moved = false;
+      const nextLevel = () => { const nl = levelRef.current + 1; setLevel(nl); setWorld(layout(nl)); setShots(3); shotsRef.current = 3; setMsg(''); setStars(0); setQ(hooks.ask()); };
+      const go = () => { if (moved) return; moved = true; setTimeout(nextLevel, 350); };
+      speakLine(st === 3 ? 'Amazing!' : 'Great!', 0.85, { onEnd: () => { setTimeout(go, Math.max(0, 1400 - (performance.now() - t0))); } });
+      setTimeout(go, 4500); /* safety: if the voice never reports "end", carry on anyway */ }
     else if (shotsRef.current <= 0) { setMsg('Out of birds! 鳥がなくなった！'); sfx.boom(); setTimeout(() => hooks.done(scoreRef.current, statsR.current.c, statsR.current.a), 1400); }
   };
   useEffect(() => {

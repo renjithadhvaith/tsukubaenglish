@@ -173,12 +173,16 @@ function engine(T: any, host: HTMLElement) {
   /* confetti */
   const confG = keep(new T.PlaneGeometry(0.12, 0.07)); let conf: any[] = [];
   /* camera: Blender-style orbit around the board */
-  const orb = { th: 0, ph: 0.95, rad: 11.5, tth: 0, tph: 0.95, trad: 11.5 }; let autoRot = false;
+  const orb = { th: 0, ph: 0.95, rad: 11.5, tth: 0, tph: 0.95, trad: 11.5, fit: 11.5 }; let autoRot = false;
+  /* v27: how far back the camera must stand so ALL 8 columns are visible. On a tall, narrow phone screen (Pixel) the board is
+     width-limited, so the distance depends on the screen shape. Every camera move below keeps at least this distance. */
+  const fitRad = (ph: number) => { const t = Math.tan(cam.fov * Math.PI / 360) * Math.max(0.3, cam.aspect); return Math.max(11.5, Math.min(34, 4.5 / t + 4 * Math.sin(Math.min(ph, 1.3)))); };
   const VIEWS: Record<string, number[]> = { front: [0, 0.95, 11.5], top: [0, 0.02, 12.5], side: [Math.PI / 2.2, 1.05, 11.5] };
   const tweens: any[] = []; const tween = (dur: number, fn: (k: number) => void) => new Promise<void>(res => tweens.push({ t0: performance.now(), dur, fn, res }));
   const ease = (k: number) => 1 - Math.pow(1 - k, 3); const back = (k: number) => { const c = 1.6; return 1 + (c + 1) * Math.pow(k - 1, 3) + c * Math.pow(k - 1, 2); };
   let selPiece: any = null; let alive = true; let raf = 0; const api: any = {};
-  const resize = () => { const w = host.clientWidth || 600, h = host.clientHeight || 420; renderer.setSize(w, h, false); cam.aspect = w / h; cam.updateProjectionMatrix(); if (w / h < 0.9) orb.trad = Math.max(orb.trad, 16); };
+  let firstFit = false;
+  const resize = () => { const w = host.clientWidth || 600, h = host.clientHeight || 420; renderer.setSize(w, h, false); cam.aspect = w / h; cam.updateProjectionMatrix(); const was = orb.fit; orb.fit = fitRad(0.95); if (orb.trad < orb.fit || Math.abs(orb.trad - was) < 0.05) orb.trad = orb.fit; if (!firstFit) { firstFit = true; orb.rad = orb.trad; } };
   const ro = typeof ResizeObserver !== 'undefined' ? new ResizeObserver(resize) : null; if (ro) ro.observe(host); else window.addEventListener('resize', resize);
   const frame = (now: number) => {
     raf = requestAnimationFrame(frame); if (!alive || document.hidden) return;
@@ -206,10 +210,10 @@ function engine(T: any, host: HTMLElement) {
   el.addEventListener('pointerdown', (e: any) => { el.setPointerCapture?.(e.pointerId); pts.set(e.pointerId, { x: e.clientX, y: e.clientY }); if (pts.size === 1) { downAt = { x: e.clientX, y: e.clientY }; moved = 0; } else if (pts.size === 2) { const [a, b] = [...pts.values()]; pinch0 = Math.hypot(a.x - b.x, a.y - b.y); } });
   el.addEventListener('pointermove', (e: any) => { const p = pts.get(e.pointerId); if (!p) return; const dx = e.clientX - p.x, dy = e.clientY - p.y; p.x = e.clientX; p.y = e.clientY;
     if (pts.size === 1) { moved += Math.abs(dx) + Math.abs(dy); if (moved > 6) { orb.tth -= dx * 0.009; orb.tph = Math.max(0.02, Math.min(1.42, orb.tph - dy * 0.007)); autoRot = false; } }
-    else if (pts.size === 2) { const [a, b] = [...pts.values()]; const d = Math.hypot(a.x - b.x, a.y - b.y); if (pinch0) orb.trad = Math.max(7, Math.min(22, orb.trad * pinch0 / d)); pinch0 = d; moved = 99; } });
+    else if (pts.size === 2) { const [a, b] = [...pts.values()]; const d = Math.hypot(a.x - b.x, a.y - b.y); if (pinch0) orb.trad = Math.max(7, Math.min(Math.max(22, orb.fit + 6), orb.trad * pinch0 / d)); pinch0 = d; moved = 99; } });
   const up = (e: any) => { const had = pts.has(e.pointerId); pts.delete(e.pointerId); if (had && pts.size === 0 && moved <= 6 && downAt) { const s = pick(e.clientX, e.clientY); if (s && api.onTap) api.onTap(s); } if (pts.size === 0) downAt = null; };
   el.addEventListener('pointerup', up); el.addEventListener('pointercancel', (e: any) => { pts.delete(e.pointerId); });
-  el.addEventListener('wheel', (e: any) => { e.preventDefault(); orb.trad = Math.max(7, Math.min(22, orb.trad * (e.deltaY > 0 ? 1.08 : 0.92))); }, { passive: false });
+  el.addEventListener('wheel', (e: any) => { e.preventDefault(); orb.trad = Math.max(7, Math.min(Math.max(22, orb.fit + 6), orb.trad * (e.deltaY > 0 ? 1.08 : 0.92))); }, { passive: false });
 
   Object.assign(api, {
     setPuzzle(pos: Record<string, string>, drop = true) {
@@ -218,8 +222,8 @@ function engine(T: any, host: HTMLElement) {
         if (drop) { const t0 = i * 90; tween(700 + t0, k => { const kk = Math.max(0, (k * (700 + t0) - t0) / 700); g.position.y = (6 + i * 0.4) * (1 - back(Math.min(1, kk))) ; }); } });
       if (drop) api.intro();
     },
-    intro() { const th0 = orb.tth; const end = Math.round(th0 / (Math.PI * 2)) * Math.PI * 2 + Math.PI * 2; orb.tph = 0.95; orb.trad = Math.max(11.5, Math.min(orb.trad, 13)); autoRot = false; tween(2400, k => { orb.tth = th0 + (end - th0) * ease(k); orb.th = orb.tth; }); },
-    view(v: string) { const [th, ph, rad] = VIEWS[v] || VIEWS.front; const base = Math.round(orb.tth / (Math.PI * 2)) * Math.PI * 2; orb.tth = base + th; orb.tph = ph; orb.trad = rad; autoRot = false; },
+    intro() { const th0 = orb.tth; const end = Math.round(th0 / (Math.PI * 2)) * Math.PI * 2 + Math.PI * 2; orb.tph = 0.95; orb.trad = Math.max(orb.fit, Math.min(orb.trad, orb.fit + 1.5)); autoRot = false; tween(2400, k => { orb.tth = th0 + (end - th0) * ease(k); orb.th = orb.tth; }); },
+    view(v: string) { const [th, ph, rad] = VIEWS[v] || VIEWS.front; const base = Math.round(orb.tth / (Math.PI * 2)) * Math.PI * 2; orb.tth = base + th; orb.tph = ph; orb.trad = Math.max(rad, orb.fit); autoRot = false; },
     setAuto(a: boolean) { autoRot = a; },
     select(s: string | null, targets: string[]) {
       if (selPiece) { const p = selPiece; tween(220, k => { p.position.y = p.position.y * (1 - k); }); p.rotation.y = 0; }
@@ -239,7 +243,7 @@ function engine(T: any, host: HTMLElement) {
     },
     topple(kSq: string) {
       const g = pieces[kSq]; if (!g) return; const { x, z } = sqXZ(kSq);
-      orb.trad = 10; orb.tph = 0.85;
+      orb.trad = Math.max(10, orb.fit - 1); orb.tph = 0.85;
       tween(500, k => { g.rotation.z = Math.sin(k * Math.PI * 4) * 0.18 * (1 - k); }).then(() => tween(650, k => { const e = k * k; g.rotation.z = e * 1.5; g.position.x = x + e * 0.45; g.position.y = Math.sin(e * 1.5) * 0.18; }).then(() => { sfx.boom && sfx.boom(); burst(x, z); }));
     },
     dispose() { alive = false; cancelAnimationFrame(raf); if (ro) ro.disconnect(); else window.removeEventListener('resize', resize);
@@ -258,7 +262,7 @@ function engine(T: any, host: HTMLElement) {
 
 const CSS = `
 .c3-game .c3-name{ margin:.2rem 0!important; }
-.c3-game .c3-stage{ position:relative; width:min(100%, 900px); height:clamp(320px, 62vh, 640px); margin:.3rem auto; border-radius:24px; overflow:hidden;
+.c3-game .c3-stage{ position:relative; width:min(100%, 900px); height:clamp(300px, min(62vh, 112vw), 640px); margin:.3rem auto; border-radius:24px; overflow:hidden;
   background:radial-gradient(120% 90% at 50% 0%, #5E8FD6 0%, #2B3F7A 55%, #1A2350 100%); border:4px solid var(--u-line); box-shadow:0 7px 0 var(--u-shade), inset 0 0 60px rgba(0,0,0,.35); }
 .c3-game .c3-canvas{ display:block; width:100%; height:100%; cursor:grab; }
 .c3-game .c3-canvas:active{ cursor:grabbing; }
