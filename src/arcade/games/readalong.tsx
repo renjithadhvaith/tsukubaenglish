@@ -10,7 +10,7 @@ import { allEsQuiz } from '../data/esQuiz';
 import { speakLine, stopSpeech, canRecognize } from '../lib/speech';
 import {
   vpWords, vpPrefetch, estimateWords, getVoiceMode, setVoiceMode, voiceStatus, onVoiceChange,
-  loadAllVoices, voiceMisses, clearVoiceMisses, vpKnows, vkey,
+  loadAllVoices, voiceMisses, clearVoiceMisses, vpKnows, vkey, CHEER_LINES,
 } from '../lib/voicepack';
 import { useLocks } from '../lib/locks';
 import { sfx } from '../lib/sfx';
@@ -101,6 +101,7 @@ export function VoiceCard() {
         if (k && !NOT_READABLE.test(s) && /[A-Za-z]/.test(s) && !vpKnows(s)) m.set(k, s);
       }));
     } catch { /* quiz not loaded */ }
+    CHEER_LINES.forEach(t => { const k = vkey(t); if (k && !vpKnows(t)) m.set(k, t); }); /* v31: game cheers (Fun Zone) */
     return Array.from(m.entries()).filter(([k, t]) => !vpKnows(t) && k);
   }, [L.teacher, st.state, st.lines, copied]);
   const copy = async () => {

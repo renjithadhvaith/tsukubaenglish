@@ -23,6 +23,7 @@ import { WeekTop3 } from '../components/trophy';
 import { HELP } from './help';
 import { isDemo, useDemo, DemoButton, DemoRibbon } from '../lib/demo';
 import { ShareButton } from '../lib/share';
+import { KnobsButton } from '../components/knobs'; /* v31: 🎛️ voice and other knobs in the Fun Zone too (teacher) */
 
 function shuffle<T>(a: T[]): T[] { const r = a.slice(); for (let i = r.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); const t = r[i]; r[i] = r[j]; r[j] = t; } return r; }
 const rand = <T,>(a: T[]): T => a[Math.floor(Math.random() * a.length)];
@@ -1262,7 +1263,7 @@ export function FzTeacher({ id, gid, uid, scope, setScope, units }: { id: string
   const n = (c: { quiz: number; words: number }) => `${c.quiz + c.words} (${c.quiz} quiz + ${c.words} word)`;
   return (
     <div className="u-small fz-teach">
-      {!more && <div className="fz-teachrow"><b>🧑‍🏫 Teacher</b><span>🧠 {(cnt.unit || cnt.grade).quiz + (cnt.unit || cnt.grade).words} questions</span><button className="u-btn" onClick={() => setMore(true)}>▾ More</button><DemoButton teacher={L.teacher} />{share}</div>}
+      {!more && <div className="fz-teachrow"><b>🧑‍🏫 Teacher</b><span>🧠 {(cnt.unit || cnt.grade).quiz + (cnt.unit || cnt.grade).words} questions</span><button className="u-btn" onClick={() => setMore(true)}>▾ More</button><DemoButton teacher={L.teacher} />{units && <KnobsButton teacher={L.teacher} />}{share}</div>}
       {more && <div className="fz-teachrow">
         <b>🧑‍🏫 Teacher</b>
         <span>🔢 {inf[0]}</span>
@@ -1272,7 +1273,7 @@ export function FzTeacher({ id, gid, uid, scope, setScope, units }: { id: string
             : <><option value="unit">This unit</option><option value="grade">Whole grade</option></>}
         </select></label>
         <button className="u-btn" onClick={() => setOpen(o => !o)} aria-expanded={open}>{open ? '✕ Close' : '❓ How to play'}</button>
-        <DemoButton teacher={L.teacher} />{share}
+        <DemoButton teacher={L.teacher} />{units && <KnobsButton teacher={L.teacher} />}{share}
       </div>}
       {more && open && <div className="fz-teachbox">
         {h && <p><b>How to play:</b> {h.how}</p>}{h && <p lang="ja">{h.ja}</p>}
