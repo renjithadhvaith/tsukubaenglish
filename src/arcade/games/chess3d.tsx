@@ -7,7 +7,7 @@
    a knight hops, and on checkmate the black king wobbles and topples while gold confetti bursts.
    If 3D cannot start (old browser), the flat board is used instead (ChessFlat from funzone.tsx). */
 import { useEffect, useRef, useState } from 'react';
-import { Gate, PZ, ChessFlat, type Hooks, type Q } from './funzone';
+import { Gate, usePuzzleDeck, ChessFlat, type Hooks, type Q } from './funzone';
 import { loadThree, lowEnd } from './ride3d';
 import { sfx } from '../lib/sfx';
 import { say } from '../lib/speech';
@@ -76,7 +76,7 @@ export function Chess3D({ hooks }: { hooks: Hooks }) {
   const [sel, setSel] = useState<string | null>(null); const [msg, setMsg] = useState(''); const [score, setScore] = useState(0); const [tries, setTries] = useState(0);
   const [stats, setStats] = useState({ c: 0, a: 0 }); const [view, setView] = useState('front'); const [auto, setAuto] = useState(false); const [win, setWin] = useState(0);
   const host = useRef<HTMLDivElement>(null); const E = useRef<any>(null); const pos = useRef<Record<string, string>>({});
-  const P = PZ[lvl % PZ.length];
+  const pick = usePuzzleDeck(); const P = pick(lvl);
   /* start three.js once */
   useEffect(() => {
     let alive = true;
@@ -218,8 +218,10 @@ function engine(T: any, host: HTMLElement) {
   Object.assign(api, {
     setPuzzle(pos: Record<string, string>, drop = true) {
       Object.values(pieces).forEach((g: any) => scene.remove(g)); pieces = {}; selPiece = null; selMark.visible = false; marks.clear();
-      Object.keys(pos).forEach((s, i) => { const code = pos[s]; const g = buildPiece(T, G, cache, code, isW(code) ? whiteM : blackM, isW(code) ? eyeW : eyeB); const { x, z } = sqXZ(s); g.position.set(x, drop ? 6 + i * 0.4 : 0, z); g.userData.sq = s; scene.add(g); pieces[s] = g;
-        if (drop) { const t0 = i * 90; tween(700 + t0, k => { const kk = Math.max(0, (k * (700 + t0) - t0) / 700); g.position.y = (6 + i * 0.4) * (1 - back(Math.min(1, kk))) ; }); } });
+      /* v29: puzzles with many pieces (full armies, 32) must not drop in for 3 s from the sky: the stagger and the height shrink when there are more than ~10 pieces */
+      const nP = Object.keys(pos).length; const stepMs = Math.min(90, 1100 / Math.max(1, nP)); const stepH = Math.min(0.4, 4 / Math.max(1, nP));
+      Object.keys(pos).forEach((s, i) => { const code = pos[s]; const g = buildPiece(T, G, cache, code, isW(code) ? whiteM : blackM, isW(code) ? eyeW : eyeB); const { x, z } = sqXZ(s); g.position.set(x, drop ? 6 + i * stepH : 0, z); g.userData.sq = s; scene.add(g); pieces[s] = g;
+        if (drop) { const t0 = i * stepMs; tween(700 + t0, k => { const kk = Math.max(0, (k * (700 + t0) - t0) / 700); g.position.y = (6 + i * stepH) * (1 - back(Math.min(1, kk))) ; }); } });
       if (drop) api.intro();
     },
     intro() { const th0 = orb.tth; const end = Math.round(th0 / (Math.PI * 2)) * Math.PI * 2 + Math.PI * 2; orb.tph = 0.95; orb.trad = Math.max(orb.fit, Math.min(orb.trad, orb.fit + 1.5)); autoRot = false; tween(2400, k => { orb.tth = th0 + (end - th0) * ease(k); orb.th = orb.tth; }); },

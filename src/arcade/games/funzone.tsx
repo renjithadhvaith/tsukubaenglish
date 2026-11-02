@@ -356,18 +356,107 @@ function Slicer({ hooks }: { hooks: Hooks }) {
 /* =====================================================================
    ♟️ Checkmate Quest (mate in one)
    ===================================================================== */
-export const PZ: { name: string; pos: Record<string, string>; sol: string[]; hint: string }[] = [
+export type Puzzle = { name: string; pos: Record<string, string>; sol: string[]; hint: string; id?: number };
+/* 70 mate-in-one puzzles (v28: 22, v29: +48 — classic mates such as Boden, Opera, Pillsbury, Dovetail, Fool’s and Légal’s, plus pin, pawn, knight, bishop and capture mates).
+   Every one was checked by a chess-rules program: white to move, black not in check, and the `sol` list holds EVERY move that mates
+   (no promotions; no white pawn on row 7). The mirrored version of each was checked too. Hints never name a square, because the board may be mirrored. */
+export const PZ: Puzzle[] = [
   { name: 'Back-rank mate', pos: { g1: 'K', a1: 'R', f2: 'P', g2: 'P', h2: 'P', g8: 'k', f7: 'p', g7: 'p', h7: 'p' }, sol: ['a1a8'], hint: 'The black king is trapped behind its own pawns.' },
   { name: 'Smothered knight', pos: { a1: 'K', g5: 'N', h8: 'k', g8: 'r', g7: 'p', h7: 'p' }, sol: ['g5f7'], hint: 'A knight can jump to check the king.' },
-  { name: 'Queen and king', pos: { g6: 'K', a1: 'Q', h8: 'k' }, sol: ['a1a8', 'a1g7'], hint: 'Your king guards the squares next to the black king.' },
+  { name: 'Queen and king', pos: { g6: 'K', b1: 'Q', h8: 'k' }, sol: ['b1b8'], hint: 'Your king guards the squares next to the black king.' },
   { name: 'Rook roller', pos: { e1: 'K', h7: 'R', g1: 'R', a8: 'k' }, sol: ['g1g8'], hint: 'One rook already guards row 7.' },
-  { name: 'Queen kiss', pos: { e6: 'K', h4: 'Q', e8: 'k' }, sol: ['h4e7'], hint: 'Put the queen right next to the king, protected by your king.' },
-  { name: 'Four-move trap', pos: { e1: 'K', c4: 'B', h5: 'Q', e8: 'k', d8: 'q', f8: 'b', g8: 'n', f7: 'p', d7: 'p', e5: 'p', g7: 'p', h7: 'p' }, sol: ['h5f7'], hint: 'Attack the weak f7 pawn with two pieces.' },
+  { name: 'Queen kiss', pos: { e6: 'K', h4: 'Q', e8: 'k' }, sol: ['h4e7', 'h4h8'], hint: 'Put the queen right next to the king, protected by your king.' },
+  { name: 'Four-move trap', pos: { e1: 'K', c4: 'B', h5: 'Q', e8: 'k', d8: 'q', f8: 'b', g8: 'n', f7: 'p', d7: 'p', e5: 'p', g7: 'p', h7: 'p' }, sol: ['h5f7'], hint: 'Attack the weak pawn in front of the black king with two pieces.' },
+  { name: 'Ladder mate', pos: { a7: 'R', b1: 'R', h8: 'k', e1: 'K' }, sol: ['b1b8'], hint: 'Two rooks work as a team. One rook already controls row 7.' },
+  { name: 'King and rook', pos: { e6: 'K', a1: 'R', e8: 'k' }, sol: ['a1a8'], hint: 'Your king stands in front of the black king. Check from the back row.' },
+  { name: 'Back-rank queen', pos: { h2: 'K', d1: 'Q', g8: 'k', f7: 'p', g7: 'p', h7: 'p' }, sol: ['d1d8'], hint: 'The black pawns trap their own king. Check along the back row.' },
+  { name: 'Corner smother', pos: { e1: 'K', d5: 'N', a8: 'k', b8: 'r', a7: 'p', b7: 'p' }, sol: ['d5c7'], hint: 'The king is boxed in by its own pieces. A knight check cannot be stopped.' },
+  { name: 'Knight and rook', pos: { e7: 'N', a4: 'R', h7: 'k', g7: 'p', c1: 'K' }, sol: ['a4h4'], hint: 'The knight takes away two squares. Use the rook to check along the file.' },
+  { name: 'Queen and bishop', pos: { g1: 'K', b2: 'B', d4: 'Q', g8: 'k', g7: 'p', f7: 'p', h7: 'p', a8: 'r' }, sol: ['d4g7'], hint: 'The bishop protects the queen from far away.' },
+  { name: 'Queen and knight', pos: { g5: 'N', h5: 'Q', g8: 'k', f8: 'r', f7: 'p', g7: 'p', h7: 'p', c1: 'K' }, sol: ['h5h7'], hint: 'Take a pawn next to the king. The knight protects your queen.' },
+  { name: 'Double check', pos: { g1: 'K', e1: 'R', e4: 'N', e8: 'k', d8: 'q', f8: 'b', d7: 'p', f7: 'p' }, sol: ['e4d6', 'e4f6'], hint: 'Move the knight: it checks the king and opens the rook’s line at the same time.' },
+  { name: 'Queen at the side', pos: { f6: 'K', e7: 'Q', g8: 'k' }, sol: ['e7g7'], hint: 'Put the queen next to the king where your king protects her.' },
+  { name: 'Back-row queen', pos: { b6: 'K', h5: 'Q', c8: 'k' }, sol: ['h5e8'], hint: 'Check on the back row. Your king covers the other squares.' },
+  { name: 'Rook and king', pos: { h6: 'K', e3: 'R', h8: 'k' }, sol: ['e3e8'], hint: 'Your king takes away the squares in front. The rook checks from the side.' },
+  { name: 'Corner rook', pos: { f2: 'K', e5: 'R', h1: 'k' }, sol: ['e5h5'], hint: 'Trap the king in the corner. Check along the edge.' },
+  { name: 'Two rooks', pos: { g8: 'K', d2: 'R', e5: 'R', a1: 'k' }, sol: ['e5e1'], hint: 'One rook guards row 2. The other rook checks on row 1.' },
+  { name: 'Rook team', pos: { d1: 'K', b3: 'R', g6: 'R', h8: 'k' }, sol: ['b3h3'], hint: 'One rook guards a file. The other rook checks from the side.' },
+  { name: 'Corner queen', pos: { f1: 'K', d4: 'Q', h2: 'k' }, sol: ['d4h4'], hint: 'Your king covers the corner. Check along the edge with your queen.' },
+  { name: 'Arabian mate', pos: { f6: 'N', a7: 'R', h8: 'k', e1: 'K', b5: 'p' }, sol: ['a7h7'], hint: 'The knight protects the rook and covers an escape square.' },
+  { name: 'Queenside back rank', pos: { h2: 'K', e1: 'R', c8: 'k', b7: 'p', c7: 'p', d7: 'p' }, sol: ['e1e8'], hint: 'The king hides behind its own pawns. Check along the back row.' },
+  { name: 'Capture and mate', pos: { h2: 'K', d1: 'Q', d8: 'r', g8: 'k', f7: 'p', g7: 'p', h7: 'p' }, sol: ['d1d8'], hint: 'Take the black rook. The queen then checks along the back row.' },
+  { name: 'Two queens', pos: { a7: 'Q', h1: 'Q', a2: 'K', e8: 'k' }, sol: ['h1a8', 'h1h8'], hint: 'One queen guards row 7. The other queen gives check on the back row.' },
+  { name: 'Rooks on both sides', pos: { a2: 'Q', g1: 'K', e8: 'k', d8: 'r', f8: 'r' }, sol: ['a2e6'], hint: 'The black rooks block the king on both sides. Check from the front with your queen.' },
+  { name: 'Crowded king', pos: { d5: 'N', a1: 'K', g8: 'k', f8: 'r', h8: 'b', f7: 'p', g7: 'p', h7: 'p' }, sol: ['d5e7'], hint: 'The king has no free squares. A knight can still jump in and give check.' },
+  { name: 'Two bishops', pos: { f4: 'B', f1: 'B', g1: 'K', c8: 'k', d8: 'r', d7: 'p', a7: 'p' }, sol: ['f1a6'], hint: 'One bishop takes away the escape squares. The other gives check from far away.' },
+  { name: 'Pawn power', pos: { d6: 'P', e5: 'N', g5: 'B', a1: 'K', e8: 'k', d8: 'n', f8: 'b', f7: 'p' }, sol: ['d6d7'], hint: 'A pawn can give check too! Push it where a friend protects it.' },
+  { name: 'Bishop behind the queen', pos: { b1: 'B', h5: 'Q', g1: 'K', g8: 'k', f8: 'r', f7: 'p', g7: 'p', h7: 'p' }, sol: ['h5h7'], hint: 'Capture a pawn next to the king. Your bishop protects the queen from far away.' },
+  { name: 'Fool’s mate', pos: { e1: 'K', d1: 'Q', a1: 'R', h1: 'R', c1: 'B', f1: 'B', b1: 'N', g1: 'N', a2: 'P', b2: 'P', c2: 'P', d4: 'P', e4: 'P', f2: 'P', g2: 'P', h2: 'P', e8: 'k', d8: 'q', a8: 'r', h8: 'r', c8: 'b', f8: 'b', b8: 'n', g8: 'n', a7: 'p', b7: 'p', c7: 'p', d7: 'p', e7: 'p', f6: 'p', g5: 'p', h7: 'p' }, sol: ['d1h5'], hint: 'Black moved two pawns and left a diagonal open to the king. Use your queen!' },
+  { name: 'Légal’s mate', pos: { e1: 'K', a1: 'R', h1: 'R', c1: 'B', f7: 'B', c3: 'N', e5: 'N', a2: 'P', b2: 'P', c2: 'P', d2: 'P', e4: 'P', f2: 'P', g2: 'P', h2: 'P', e7: 'k', d8: 'q', a8: 'r', h8: 'r', d1: 'b', f8: 'b', b8: 'n', g8: 'n', a7: 'p', b7: 'p', c7: 'p', d6: 'p', g6: 'p', h7: 'p' }, sol: ['c3d5'], hint: 'You gave your queen away, but two knights and a bishop trap the king.' },
+  { name: 'Opera mate', pos: { d1: 'R', g5: 'B', a2: 'K', e8: 'k', b8: 'n', c8: 'b', f7: 'p', g7: 'p', h8: 'r' }, sol: ['d1d8'], hint: 'Your bishop protects your rook from far away. The rook checks along the back row.' },
+  { name: 'Pillsbury’s mate', pos: { d1: 'R', b2: 'B', a1: 'K', g8: 'k', f8: 'r', f7: 'p', h7: 'p' }, sol: ['d1g1'], hint: 'Your bishop controls the long diagonal. Move your rook to check along the file.' },
+  { name: 'Bishop and rook', pos: { g8: 'k', h7: 'p', g7: 'b', h8: 'r', e1: 'K', e2: 'B', f6: 'R' }, sol: ['e2c4'], hint: 'Your rook watches the file next to the king. A bishop check from far away finishes it.' },
+  { name: 'Long diagonal', pos: { h8: 'k', g8: 'b', h7: 'p', h1: 'K', e3: 'B' }, sol: ['e3d4'], hint: 'The king is boxed in by its own pieces. Check along the long diagonal with your bishop.' },
+  { name: 'Bishop takes bishop', pos: { h8: 'k', g8: 'n', h7: 'p', g7: 'b', h5: 'K', d4: 'B', b7: 'R' }, sol: ['d4g7'], hint: 'Take the bishop in front of the king. Your rook protects your bishop from far away.' },
+  { name: 'Knight jump', pos: { c8: 'k', b7: 'p', b8: 'n', f2: 'K', c4: 'N', g8: 'R', d8: 'B' }, sol: ['c4b6'], hint: 'Your bishop and rook watch the squares next to the king. A knight jump gives the check.' },
+  { name: 'Rook guards row 7', pos: { b8: 'k', b7: 'p', a7: 'p', d2: 'K', b3: 'Q', d7: 'R' }, sol: ['b3b7', 'b3g8'], hint: 'Your rook guards row 7, so the king cannot escape. Find a queen check that cannot be stopped.' },
+  { name: 'Take the bishop', pos: { g8: 'k', f7: 'b', h8: 'b', g1: 'K', c4: 'Q', e8: 'B' }, sol: ['c4f7'], hint: 'Take the black bishop next to the king. Your other bishop protects your queen.' },
+  { name: 'Take the rook', pos: { e8: 'k', f8: 'r', d7: 'r', a3: 'K', g8: 'Q', h6: 'B' }, sol: ['g8f8'], hint: 'Take a rook next to the king. Your bishop protects your queen from far away.' },
+  { name: 'Pinned defender', pos: { h8: 'k', g7: 'p', h7: 'b', a3: 'K', a5: 'R', h4: 'R' }, sol: ['a5a8'], hint: 'The black bishop could block, but your other rook pins it. Then check along the back row.' },
+  { name: 'Rook on the edge', pos: { a8: 'k', b8: 'r', b7: 'n', h2: 'K', e6: 'R' }, sol: ['e6a6'], hint: 'The king is boxed in by its own pieces. Check along the edge.' },
+  { name: 'Rook takes rook', pos: { h8: 'k', g8: 'r', h7: 'p', c3: 'K', a8: 'R', b8: 'R' }, sol: ['b8g8'], hint: 'Take the rook next to the king. Your other rook protects it from far away.' },
+  { name: 'Rooks in a row', pos: { h8: 'k', h7: 'p', g8: 'r', b1: 'K', h3: 'R', h6: 'R' }, sol: ['h6h7'], hint: 'Take the pawn next to the king. Your other rook protects the first rook.' },
+  { name: 'Take the pawn', pos: { f8: 'k', g8: 'b', e7: 'p', h5: 'K', e6: 'Q', a3: 'B' }, sol: ['e6e7'], hint: 'Take the pawn next to the king. Your bishop protects your queen from far away.' },
+  { name: 'Bishop and knight', pos: { h8: 'k', g8: 'r', g7: 'n', a4: 'K', e5: 'N', c2: 'B' }, sol: ['e5f7'], hint: 'Your bishop covers the last escape square. A knight check finishes it.' },
+  { name: 'Two knights', pos: { h7: 'k', h6: 'p', h8: 'r', g7: 'r', h2: 'K', g4: 'N', e7: 'N' }, sol: ['g4f6'], hint: 'One knight covers the escape squares. The other knight gives check.' },
+  { name: 'Pawn push', pos: { h8: 'k', h7: 'n', h3: 'K', g6: 'P', e7: 'N', g1: 'Q' }, sol: ['g6g7'], hint: 'A pawn push can be checkmate! Your queen protects the pawn and your knight covers a square.' },
+  { name: 'Discovered check', pos: { h8: 'k', f4: 'K', f6: 'P', b2: 'B', f5: 'Q' }, sol: ['f6f7'], hint: 'When your pawn moves, your bishop gives check from far away. The pawn covers a square too.' },
+  { name: 'Rook and rook', pos: { c8: 'k', b8: 'r', c7: 'p', g4: 'K', c3: 'R', d7: 'R' }, sol: ['c3c7'], hint: 'One rook already stands next to the king. The other rook takes the pawn and gives check.' },
+  { name: 'Back row with a bishop', pos: { g8: 'k', f7: 'p', h7: 'p', b1: 'K', e5: 'Q', f6: 'B' }, sol: ['e5b8', 'e5e8'], hint: 'Your bishop covers the escape squares on one side. Check along the back row with your queen.' },
+  { name: 'Rook behind the queen', pos: { e8: 'k', d7: 'b', e7: 'n', h2: 'K', g7: 'Q', e4: 'R' }, sol: ['g7e7', 'g7g8'], hint: 'Take the knight next to the king. Your rook protects your queen from far away.' },
+  { name: 'Knight covers the escape', pos: { d8: 'k', c7: 'p', e7: 'r', d1: 'K', a7: 'Q', b6: 'N' }, sol: ['a7a8', 'a7b8'], hint: 'Your knight takes away the squares in front of the king. Check along the back row with your queen.' },
+  { name: 'Corner bishop', pos: { a8: 'k', a7: 'p', b8: 'b', d4: 'K', d7: 'B' }, sol: ['d7c6'], hint: 'The king is stuck in the corner behind its own pieces. A bishop can check along the diagonal.' },
+  { name: 'Knight helps the bishop', pos: { f8: 'k', f7: 'p', e7: 'p', c3: 'K', d2: 'B', f6: 'N' }, sol: ['d2h6'], hint: 'Your knight covers the escape squares. A bishop check from far away finishes it.' },
+  { name: 'Pawn and knight', pos: { h8: 'k', h7: 'p', g8: 'n', b1: 'K', g6: 'P', e8: 'N' }, sol: ['g6g7'], hint: 'A pawn push gives check! Your knight protects the pawn.' },
+  { name: 'Pawn takes pawn', pos: { a8: 'k', b8: 'b', b7: 'p', a7: 'p', f1: 'K', a6: 'P', h7: 'R' }, sol: ['a6b7'], hint: 'A pawn can capture and give check! Your rook protects it from far away.' },
+  { name: 'Pinned knight', pos: { h8: 'k', g8: 'n', h7: 'b', b2: 'K', c7: 'B', c8: 'Q' }, sol: ['c7e5'], hint: 'Your queen pins a black piece, so it cannot block. A bishop check finishes it.' },
+  { name: 'Bishop takes knight', pos: { h8: 'k', g7: 'n', g8: 'b', h7: 'p', g1: 'K', f6: 'B', g6: 'R' }, sol: ['f6g7'], hint: 'Take the knight in front of the king. Your rook protects your bishop.' },
+  { name: 'Rook on the next file', pos: { f8: 'k', f7: 'p', e7: 'p', a2: 'K', h2: 'R', g4: 'R' }, sol: ['h2h8'], hint: 'One rook guards the file next to the king. The other rook checks on the back row.' },
+  { name: 'Bishop pin', pos: { a8: 'k', a7: 'p', b7: 'n', h1: 'K', d2: 'Q', e4: 'B' }, sol: ['d2d8'], hint: 'The black knight could capture your queen, but your bishop pins it.' },
+  { name: 'Rook and knight team', pos: { f8: 'k', f7: 'p', e7: 'r', h4: 'K', g7: 'R', f6: 'N' }, sol: ['g7g8'], hint: 'Put your rook next to the king. Your knight protects it.' },
+  { name: 'Bishop protects the rook', pos: { b8: 'k', a8: 'n', c8: 'n', a4: 'K', e7: 'R', d5: 'B' }, sol: ['e7b7'], hint: 'Put your rook next to the king. Your bishop protects it from far away.' },
+  { name: 'Rook down the file', pos: { h7: 'k', g7: 'r', g6: 'p', c3: 'K', d1: 'R', e6: 'B' }, sol: ['d1h1'], hint: 'Your bishop covers one escape square. Check down the file with your rook.' },
+  { name: 'Take the knight', pos: { a7: 'k', b7: 'n', a3: 'K', e7: 'Q', c5: 'N' }, sol: ['e7b7'], hint: 'Take the knight next to the king. Your other knight protects your queen.' },
+  { name: 'Rook takes pawn', pos: { a8: 'k', b8: 'r', a7: 'p', e4: 'K', a5: 'R', d4: 'B' }, sol: ['a5a7'], hint: 'Take the pawn next to the king. Your bishop protects your rook.' },
+  { name: 'Queen on the long diagonal', pos: { a8: 'k', a7: 'b', f1: 'K', g7: 'Q', e5: 'B' }, sol: ['g7g2'], hint: 'Your bishop covers one escape square. The queen checks from far away along the long diagonal.' },
+  { name: 'The bishop wakes up', pos: { h7: 'k', h8: 'r', e4: 'K', f4: 'Q', c1: 'B' }, sol: ['f4f7'], hint: 'When your queen moves, your bishop covers an escape square behind her.' },
+  { name: 'Dovetail mate', pos: { e3: 'Q', g6: 'N', a1: 'K', d8: 'k', c8: 'r', e8: 'b' }, sol: ['e3e7'], hint: 'Put the queen diagonally next to the king. Your knight protects her.' },
 ];
+const FL = 'abcdefgh';
+const mirSq = (s: string) => FL[7 - FL.indexOf(s[0])] + s[1];
+/** the same puzzle flipped left ↔ right (still a mate) */
+export function mirrorPuzzle(p: Puzzle): Puzzle {
+  const pos: Record<string, string> = {}; Object.keys(p.pos).forEach(k => { pos[mirSq(k)] = p.pos[k]; });
+  return { ...p, pos, sol: p.sol.map(m => mirSq(m.slice(0, 2)) + mirSq(m.slice(2, 4))) };
+}
+/** v28: puzzles come in a random order (every puzzle once before any repeats, never the same one twice in a row),
+    and each one is flipped left ↔ right half of the time, so it looks new. Returns a function: puzzle number → puzzle. */
+export function usePuzzleDeck() {
+  const deck = useRef<Puzzle[]>([]);
+  return (lvl: number): Puzzle => {
+    const L = deck.current;
+    while (L.length <= lvl) {
+      const idx = shuffle(PZ.map((_, i) => i)); const last = L.length ? L[L.length - 1].id : -1;
+      if (idx.length > 1 && idx[0] === last) { const t = idx[0]; idx[0] = idx[1]; idx[1] = t; }
+      idx.forEach(i => L.push({ ...(Math.random() < 0.5 ? mirrorPuzzle(PZ[i]) : PZ[i]), id: i }));
+    }
+    return L[lvl];
+  };
+}
 const GLY: Record<string, string> = { K: '♔', Q: '♕', R: '♖', B: '♗', N: '♘', P: '♙', k: '♚', q: '♛', r: '♜', b: '♝', n: '♞', p: '♟' };
 export function ChessFlat({ hooks }: { hooks: Hooks }) {
-  const [lvl, setLvl] = useState(0); const [q, setQ] = useState<Q | null>(() => hooks.ask()); const [sel, setSel] = useState<string | null>(null); const [msg, setMsg] = useState(''); const [score, setScore] = useState(0); const [tries, setTries] = useState(0); const [stats, setStats] = useState({ c: 0, a: 0 }); const [pos, setPos] = useState(PZ[0].pos);
-  const P = PZ[lvl % PZ.length];
+  const [lvl, setLvl] = useState(0); const [q, setQ] = useState<Q | null>(() => hooks.ask()); const [sel, setSel] = useState<string | null>(null); const [msg, setMsg] = useState(''); const [score, setScore] = useState(0); const [tries, setTries] = useState(0); const [stats, setStats] = useState({ c: 0, a: 0 });
+  const pick = usePuzzleDeck(); const P = pick(lvl); const [pos, setPos] = useState(P.pos);
   useEffect(() => { setPos(P.pos); setSel(null); setTries(0); setMsg(''); }, [lvl]); // eslint-disable-line react-hooks/exhaustive-deps
   const files = 'abcdefgh'; const sq = (f: number, r: number) => files[f] + (r + 1);
   const tap = (s: string) => {
