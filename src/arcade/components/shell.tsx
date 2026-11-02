@@ -8,6 +8,8 @@ import { sfx } from '../lib/sfx';
 import { rollSticker, Rarity } from '../lib/rewards';
 import { ShareBack } from '../lib/share';
 import { GAME_META } from '../games/meta';
+import { PicToggle } from '../games/drawmode';
+import { useStudentPreview } from '../lib/view';
 
 function lockTitle(id: string) {
   const [g = '', u] = id.split('/'); const G = gradeOf(g);
@@ -121,6 +123,7 @@ export function Header({ parts }: { parts: string[] }) {
 }
 
 export function Footer() {
+  const L = useLocks(); const pv = useStudentPreview();
   return (
     <footer className="u-foot">
       <button className="u-btn" onClick={() => go('stickers')}>⭐ Sticker Book</button>
@@ -128,6 +131,8 @@ export function Footer() {
       <button className="u-btn" onClick={() => go('stats')}>📈 Statistics</button>
       <button className="u-btn" onClick={() => go('teacher')} aria-label="Teacher page">🔑 Teacher</button>
       <span className="u-small">No names or personal data are saved. Progress stays on this device.</span>
+      {/* 🖼️ teacher-only device settings + build info live down here, out of the way of the games (v27) */}
+      {L.teacher && !pv && <PicToggle />}
     </footer>
   );
 }
