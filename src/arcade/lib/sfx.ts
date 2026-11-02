@@ -1,8 +1,10 @@
+import { sharedAudio } from './voicepack';
 let ctx: AudioContext | null = null;
 let vol = 0.7;
 export function setSfxVolume(v: number) { vol = v; }
 function ac(): AudioContext | null {
   try {
+    if (!ctx) ctx = sharedAudio(); /* v30: the same audio engine as the American voice (two engines made old tablets stutter) */
     if (!ctx) { const C: any = (window as any).AudioContext || (window as any).webkitAudioContext; if (!C) return null; ctx = new C(); }
     if (ctx && ctx.state !== 'running') ctx.resume().catch(() => { /* needs a tap */ }); /* iPad after an app switch: "interrupted" */
     return ctx;

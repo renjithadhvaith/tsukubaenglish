@@ -23,11 +23,13 @@ const BASES: Record<PackId, string> = { natural: '/voice/' };
 const PRE = 80; /* ms of the silent gap played before a clip (covers mp3 decoder delay) */
 const POST = 120;
 const MAX_PACKS = 4; /* decoded packs kept in memory (per voice; each ≈ 7 MB) */
+const MAX_RAW = 24; /* v30: downloaded (still compressed) packs kept too (each ≈ 0.5 MB), so a pack is downloaded once, not again and again */
 const WAIT_MS = 2500; /* a pack slower than this: the tablet voice speaks this time */
 
 type VState = { id: PackId; base: string; idx: Index | null; state: 'idle' | 'loading' | 'ok' | 'none'; p: Promise<Index | null> | null;
-  bufs: Map<number, AudioBuffer>; order: number[]; pending: Map<number, Promise<AudioBuffer | null>> };
-const mk = (id: PackId): VState => ({ id, base: BASES[id], idx: null, state: 'idle', p: null, bufs: new Map(), order: [], pending: new Map() });
+  bufs: Map<number, AudioBuffer>; order: number[]; pending: Map<number, Promise<AudioBuffer | null>>;
+  raw: Map<number, Promise<ArrayBuffer | null>> };
+const mk = (id: PackId): VState => ({ id, base: BASES[id], idx: null, state: 'idle', p: null, bufs: new Map(), order: [], pending: new Map(), raw: new Map() });
 const V: Record<PackId, VState> = { natural: mk('natural') };
 let mode: VoiceMode = 'natural';
 let modeRead = false;
@@ -77,6 +79,8 @@ export function voiceStatus(id: PackId = 'natural'): { state: 'idle' | 'loading'
 
 /* ---------- audio ---------- */
 let ac: AudioContext | null = null;
+/** the one AudioContext of the app (the game sounds in lib/sfx.ts use it too: one audio engine instead of two) */
+export function sharedAudio(): AudioContext | null { return typeof window === 'undefined' ? null : getAC(); }
 function getAC(): AudioContext | null {
   if (ac) return ac;
   try {
@@ -107,10 +111,11 @@ function touch(v: VState, i: number) { const k = v.order.indexOf(i); if (k >= 0)
 function loadPack(v: VState, i: number): Promise<AudioBuffer | null> {
   const have = v.bufs.get(i); if (have) { touch(v, i); return Promise.resolve(have); }
   const wait = v.pending.get(i); if (wait) return wait;
-  const c = getAC(); const name = v.idx ? v.idx.packs[i] : undefined;
-  if (!c || !name) return Promise.resolve(null);
-  const p = fetch(v.base + name)
-    .then(r => { if (!r.ok) throw new Error('pack ' + r.status); return r.arrayBuffer(); })
+  const c = getAC();
+  if (!c) return Promise.resolve(null);
+  const bytes = fetchRaw(v, i); if (!bytes) return Promise.resolve(null);
+  const p = bytes
+    .then(ab => { if (!ab) throw new Error('pack'); return ab.slice(0); }) /* decoding empties the buffer: decode a copy, keep the download */
     .then(ab => new Promise<AudioBuffer>((res, rej) => {
       const r = c.decodeAudioData(ab, res, rej) as unknown as Promise<AudioBuffer> | undefined;
       if (r && typeof r.then === 'function') r.then(res, rej);
@@ -124,6 +129,33 @@ function loadPack(v: VState, i: number): Promise<AudioBuffer | null> {
     .finally(() => { v.pending.delete(i); });
   v.pending.set(i, p);
   return p;
+}
+
+/** download a pack (once; kept compressed in memory) */
+function fetchRaw(v: VState, i: number): Promise<ArrayBuffer | null> | null {
+  const name = v.idx ? v.idx.packs[i] : undefined; if (!name) return null;
+  const have = v.raw.get(i);
+  if (have) { v.raw.delete(i); v.raw.set(i, have); return have; } /* newest last */
+  const p = fetch(v.base + name).then(r => (r.ok ? r.arrayBuffer() : null)).catch(() => null);
+  p.then(ab => { if (!ab && v.raw.get(i) === p) v.raw.delete(i); }); /* failed: try again next time */
+  v.raw.set(i, p);
+  while (v.raw.size > MAX_RAW) { const old = v.raw.keys().next().value; if (old == null) break; v.raw.delete(old); }
+  return p;
+}
+/** Download (not decode) the packs for these lines now, so the voice is ready when the line comes. Cheap: call it per round. */
+export function vpWarm(texts: string[]) {
+  if (typeof window === 'undefined') return;
+  const vs = chain(); if (!vs.length) return;
+  void Promise.all(vs.map(v => loadVoiceIndex(v.id))).then(() => {
+    texts.forEach(t => { const g = pick(t); if (g) void fetchRaw(g.v, g.L[0]); });
+  });
+}
+/** A line the American voice really has (for the 🎛️ Knobs test button). */
+export function vpSampleLine(): string | null {
+  const x = V.natural.idx; if (!x) return null;
+  const want = ['hello everyone', "let's enjoy english", 'nice to meet you', 'how are you', 'good morning'];
+  for (const w of want) { const k = Object.keys(x.lines).find(q => q.startsWith(w)); if (k) return k; }
+  return Object.keys(x.lines).find(k => k.split(' ').length >= 4 && !k.startsWith('letter:')) || null;
 }
 
 function lineIn(v: VState, text: string): Line | null {
