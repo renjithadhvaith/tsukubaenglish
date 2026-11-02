@@ -1,7 +1,7 @@
 /* 🐻 Tsunagi (ツナギ), the Learning Hub mascot (v34, 2026-11).
    A cobalt-blue character: Mount Tsukuba twin-peak head, hidden A-L-T (A = body, L = nose, T = the pillar on her badge),
    three figures on the pillar = student, JTE and ALT, nine world scripts on the globe. She speaks with the 🎙️ American voice.
-   Pictures: public/tsunagi/<pose>.webp (mouth painted over) + <pose>-m.webp (the mouth on its own), cut from Renjith's art.
+   Pictures: public/tsunagi/<pose>.webp (mouth painted over) + <pose>-m.webp (the mouth on its own), from Renjith's own transparent cut-outs (v34d).
    - Mouth flap: tsuSay() speaks a line (voice pack, else tablet voice) and tells every <Tsunagi listen> about each word.
    - Colour: follows the 🌓 town skin (only her blue body is recoloured; eyes, cheeks and badge never change).
    - Motion: CSS only (bob + squash, a little 3D sway, jump/spin for cheers, shake for oops). Stops for "reduce motion".
@@ -15,13 +15,13 @@ export type TsuPose = 'hero' | 'teacher' | 'tote' | 'lanyard' | 'plan' | 'globe'
 export type TsuMood = 'idle' | 'talk' | 'cheer' | 'oops' | 'think' | 'grab' | 'spin';
 /** size of each picture (px) and the mouth box in % (left, top, width, height) */
 export const TSU_POSES: Record<TsuPose, { w: number; h: number; m: [number, number, number, number] }> = {
-  hero: { w: 570, h: 560, m: [44.04, 38.75, 12.63, 7.32] },
-  teacher: { w: 428, h: 433, m: [42.52, 42.03, 14.02, 8.55] },
-  tote: { w: 451, h: 438, m: [47.01, 41.78, 13.75, 8.45] },
-  lanyard: { w: 414, h: 436, m: [47.34, 41.06, 14.49, 8.49] },
-  plan: { w: 411, h: 416, m: [47.45, 42.31, 14.36, 8.65] },
-  globe: { w: 436, h: 421, m: [49.08, 42.28, 13.76, 8.55] },
-  chalk: { w: 449, h: 422, m: [45.66, 42.18, 13.36, 8.53] },
+  hero: { w: 573, h: 560, m: [43.98, 38.75, 12.74, 7.5] },
+  teacher: { w: 428, h: 431, m: [42.29, 42.0, 14.25, 8.58] },
+  tote: { w: 442, h: 427, m: [47.29, 41.69, 13.57, 8.43] },
+  lanyard: { w: 404, h: 425, m: [47.28, 41.18, 14.6, 8.47] },
+  plan: { w: 410, h: 415, m: [47.32, 42.41, 14.39, 8.67] },
+  globe: { w: 505, h: 420, m: [42.18, 42.38, 11.88, 8.33] },
+  chalk: { w: 448, h: 421, m: [45.76, 42.28, 13.39, 8.55] },
 };
 const BASE = '/tsunagi/';
 
@@ -146,7 +146,8 @@ export function Tsunagi({ pose = 'hero', size = 160, mood = 'idle', bubble, ja, 
   }, [listen]);
   if (off && !always) return null;
   const w = Math.round(size * P.w / P.h);
-  const md = talking && mood === 'idle' ? 'talk' : mood;
+  const md = mood; /* talking only moves the mouth: switching the body animation mid-bob made her jump unevenly */
+  void talking;
   return (
     <div className={'tsu tsu-' + side + ' ' + className} style={{ ['--tsu-h' as string]: size + 'px' }}>
       <button type="button" className={'tsu-fig tsu-' + md} style={{ width: w, height: size }} onClick={onTap} aria-label="Tsunagi" tabIndex={onTap ? 0 : -1}>
@@ -178,7 +179,7 @@ export function TsunagiHello({ teacher = false }: { teacher?: boolean }) {
   const pose = DAY_POSES[day % DAY_POSES.length] || 'hero';
   const line = HELLO[k % HELLO.length] || HELLO[0]!;
   if (off) return teacher ? <div className="u-row left"><button className="u-btn" onClick={() => setTsuOff(false)}>🐻 Show Tsunagi</button></div> : null;
-  const tap = () => { const n = k + 1; setK(n); const L = HELLO[n % HELLO.length] || HELLO[0]!; setMood('cheer'); setTimeout(() => setMood('idle'), 700); tsuSay(L[0]); };
+  const tap = () => { const n = k + 1; setK(n); const L = HELLO[n % HELLO.length] || HELLO[0]!; setMood('cheer'); setTimeout(() => setMood('idle'), 540); tsuSay(L[0]); };
   return (
     <div className="tsu-hello">
       <Tsunagi pose={pose} size={150} mood={mood} bubble={line[0]} ja={line[1]} onTap={tap} />
@@ -210,7 +211,7 @@ export function TsunagiCheer({ stars = 2, line }: { stars?: number; line?: strin
     const t = setTimeout(() => { if (!document.querySelector('.tr-reveal')) tsuSay(text); }, 900); const t2 = setTimeout(() => setMood(s >= 3 ? 'spin' : 'idle'), 1300);
     return () => { clearTimeout(t); clearTimeout(t2); };
   }, []); // eslint-disable-line react-hooks/exhaustive-deps
-  return <Tsunagi pose={pose} size={104} mood={mood} bubble={text} ja={line ? undefined : CHEER_JA[s]} className="tsu-cheer" onTap={() => { setMood('cheer'); setTimeout(() => setMood('idle'), 700); tsuSay(text); }} />;
+  return <Tsunagi pose={pose} size={104} mood={mood} bubble={text} ja={line ? undefined : CHEER_JA[s]} className="tsu-cheer" onTap={() => { setMood('cheer'); setTimeout(() => setMood('idle'), 540); tsuSay(text); }} />;
 }
 
 /** lines Tsunagi says (for the voice notebook) */
