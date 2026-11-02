@@ -355,3 +355,11 @@ html.ua-tv .u-key{ display:block; }
 html.ua-tv .u-stage{ max-width:1500px; }
 html.ua-tv .u-opt{ min-height:7.5rem; }
 @media (prefers-reduced-motion: reduce){ .ua *{ animation:none!important; transition:none!important; } }
+
+/* 📱 phones and small tablets: logo + buttons on top, "Home / Grade / Unit" on its own full row (never squeezed to one letter) */
+@media (max-width: 900px){
+  .u-top .u-crumbs{ order:3!important; flex:1 1 100%!important; width:100%; min-width:0; }
+  .u-top .u-tools{ flex-wrap:wrap; justify-content:flex-end; }
+}
+/* iPhone Safari breaks flex lines differently from Chrome: keep "Home / Grade / Unit" readable even when it shares a row */
+.u-top .u-crumbs .u-crumb, .u-top .u-crumbs .u-cur{ white-space:nowrap; }
