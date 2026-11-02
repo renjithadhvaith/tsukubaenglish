@@ -1,6 +1,8 @@
 /* 🐻 Tsunagi — motion values from our transitions tokens: 250 ms open, 500 ms emphasis, bounce curve for cheers */
 .tsu{ display:flex; align-items:center; gap:.5rem; justify-content:center; }
 .tsu-hello .tsu-bubble{ width:min(320px, 62vw); min-height:5.4rem; box-sizing:border-box; } /* fixed size: changing lines never pushes Tsunagi sideways */
+/* laptops / TV (side by side): a wider box with a fixed height, text from the top, so a new line never makes the box grow or the text jump */
+@media (min-width:431px){ .tsu-hello .tsu-bubble{ width:min(440px, 60vw); max-width:none; height:7.6rem; min-height:0; overflow:hidden; display:flex; flex-direction:column; justify-content:flex-start; } }
 .tsu-left{ flex-direction:row-reverse; }
 .tsu-top{ flex-direction:column-reverse; }
 .tsu-fig{ position:relative; flex:none; padding:0!important; margin:0; border:0!important; background:none!important; box-shadow:none!important; cursor:pointer; perspective:600px; -webkit-tap-highlight-color:transparent; }
