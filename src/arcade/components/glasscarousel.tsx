@@ -95,6 +95,8 @@ export function GlassCarousel({ items, id, start = 0, label }: { items: GcItem[]
   const [dims, setDims] = useState<Dims>({ cw: 220, ch: 300, sp: 190, stageH: 356 });
   const [idx, setIdx] = useState(0);
   const [open, setOpen] = useState(false);
+  const [flat, setFlat] = useState(false); // after the flip: the open card is drawn flat (phones can't scroll inside a card turned in 3D)
+  useEffect(() => { if (!open) { setFlat(false); return undefined; } const t = setTimeout(() => setFlat(true), 640); return () => clearTimeout(t); }, [open]);
   const [fancy, setFancy] = useState(false);  // SVG lens on/off (Chromium, not low-end)
   const [lens, setLens] = useState({ id: '', url: '', w: 0, h: 0 });
   const rm = useRef(false);
@@ -175,7 +177,7 @@ export function GlassCarousel({ items, id, start = 0, label }: { items: GcItem[]
   /* pointer: drag / flick; a tap with no movement = select or open */
   const onDown = (e: React.PointerEvent) => {
     if (e.button !== 0 && e.pointerType === 'mouse') return;
-    if ((e.target as HTMLElement).closest('.gc-go,.gc-back-scroll button')) return;
+    if ((e.target as HTMLElement).closest('.gc-go,.gc-flat .gc-back-scroll')) return;
     const S = sim.current;
     S.drag = { x: e.clientX, y: e.clientY, p0: S.pos, t: performance.now(), moved: false, lastX: e.clientX, lastT: performance.now(), v: 0, dirLock: '' };
   };
@@ -266,7 +268,7 @@ export function GlassCarousel({ items, id, start = 0, label }: { items: GcItem[]
       <div className="gc-stage" onPointerDown={onDown} onPointerMove={onMove} onPointerUp={onUp} onPointerCancel={() => { const S = sim.current; S.drag = null; S.target = clamp(Math.round(S.pos), 0, n - 1); kick(); }}>
         <div className="gc-floor" aria-hidden="true" />
         {items.map((it, i) => (
-          <div key={it.key} className={'gc-card' + (i === idx ? ' gc-cur' : '') + (i === idx && open ? ' gc-open' : '')} data-gci={i}
+          <div key={it.key} className={'gc-card' + (i === idx ? ' gc-cur' : '') + (i === idx && open ? ' gc-open' : '') + (i === idx && open && flat ? ' gc-flat' : '')} data-gci={i}
             ref={el => { cards.current[i] = el; }} style={{ ['--c' as any]: it.color }}
             role="button" tabIndex={i === idx ? 0 : -1} aria-label={it.label + (i === idx ? (open ? ', open. ' : '. Tap to open.') : '')} aria-current={i === idx ? 'true' : undefined}
             onKeyDown={e => { if (e.key === 'Enter' && i === idx && open) it.go(); }}>
