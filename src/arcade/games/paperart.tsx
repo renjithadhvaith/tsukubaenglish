@@ -533,7 +533,7 @@ export function Animal(pp: AnimalP) {
       <g className={boil ? 'pc-boil' : undefined} style={{ animationDelay: (-(seed % 5) * 0.11) + 's' }}>
         <ellipse cx={0} cy={1} rx={23} ry={3.6} fill="#3a2410" opacity={0.14} />
         {tail()}
-        {kind === 'camel' && <><P d={blob(-12, bodyTop - 3, 11, 19, sd + 52, 0.05)} c={K.fur2} sh /><P d={blob(12, bodyTop - 5, 11, 19, sd + 53, 0.05)} c={K.fur2} sh /></>}
+        {kind === 'camel' && <P d={smooth([[6, bodyTop + 30], [9, bodyTop + 8], [14, bodyTop - 8], [20, bodyTop - 17], [25, bodyTop - 5], [30, bodyTop - 15], [36, bodyTop - 12], [40, bodyTop + 2], [38, bodyTop + 30]])} c={K.fur2} sh />}
         <P d={rr(-10, hipY + 2, 8.5, legH, 3, sd + 3)} c={K.leg} sh /><P d={rr(1.5, hipY + 2, 8.5, legH, 3, sd + 4)} c={K.leg} sh />
         <P d={blob(-6.5, -2, 8.6, 4.4, sd + 5)} c={K.foot} /><P d={blob(6.8, -2, 8.6, 4.4, sd + 6)} c={K.foot} />
         <Arm sx={11} sy={bodyTop + 6} ang={armR} len={34} col={AN[kind].arm} skin={K.paw} anim={animR} sd={sd + 7} />
@@ -730,6 +730,153 @@ function PilotCap({ seed = 1000 }: { seed?: number }) {
 }
 function Helmet({ seed = 1010 }: { seed?: number }) {
   return <g><circle cx={0} cy={-1} r={24} fill="#CDE9FF" fillOpacity={0.34} stroke="#fff" strokeWidth={4} /><path d="M-14 -14q8 -9 18 -6" fill="none" stroke="#fff" strokeWidth={2.4} strokeLinecap="round" opacity={0.9} /><P d={rr(-18, 17, 36, 7, 3, seed)} c="#DDE3EC" /></g>;
+}
+
+/* ---------- funny paper aliens (v39): Zib (green, one eye), Pip (purple, three eyes), Blorp (orange, eyes on stalks) ---------- */
+export type AlienKind = 'zib' | 'pip' | 'blorp';
+const AL: Record<AlienKind, { body: string; body2: string; belly: string; boot: string }> = {
+  zib: { body: '#7CCB5E', body2: '#5DAE45', belly: '#C3EBA8', boot: '#5A5F6E' },
+  pip: { body: '#A884D8', body2: '#8A66BE', belly: '#DCCDF3', boot: '#3E6FB0' },
+  blorp: { body: '#F29A7A', body2: '#D97B5C', belly: '#FFD9C9', boot: '#2E3F73' },
+};
+type AlienP = { x: number; y: number; h?: number; kind: AlienKind; flip?: boolean; armL?: number; armR?: number; animL?: string; animR?: string; mouth?: 'smile' | 'open' | 'o' | 'flat' | 'sad'; look?: number; boil?: boolean; seed?: number; holdL?: ReactNode; holdR?: ReactNode; hat?: ReactNode; spicy?: boolean; bow?: string };
+export function Alien(pp: AlienP) {
+  const { x, y, h = 130, kind, flip = false, armL = 12, armR = -12, animL, animR, mouth = 'smile', look = 0, boil = true, seed = 3, spicy = false, bow } = pp;
+  const K = AL[kind]; const body = spicy ? '#E5483B' : K.body; const s = h / 125; const sd = seed * 37;
+  const legH = 30, hipY = -legH - 2, bodyTop = hipY - 34, headY = bodyTop - 22;
+  const dark = '#231915';
+  const m0 = headY + (kind === 'zib' ? 11 : kind === 'pip' ? 10 : 8);
+  const mouthN = mouth === 'smile' ? L(`M-6 ${m0}Q0 ${m0 + 5} 6 ${m0}`, '#6B2E26', 1.8)
+    : mouth === 'flat' ? L(`M-4 ${m0 + 1.5}L4 ${m0 + 1.5}`, '#6B2E26', 1.8)
+    : mouth === 'sad' ? L(`M-4.5 ${m0 + 3}Q0 ${m0} 4.5 ${m0 + 3}`, '#6B2E26', 1.8)
+    : mouth === 'open' ? <path d={`M-7 ${m0 - 1}Q0 ${m0 + 11} 7 ${m0 - 1}Z`} fill="#7A2C2A" />
+    : <ellipse cx={0} cy={m0 + 2} rx={3} ry={3.8} fill="#7A2C2A" />;
+  const eye = (ex: number, ey: number, r: number, k: number) => <g key={k}><circle cx={ex} cy={ey} r={r} fill="#fff" stroke={K.body2} strokeWidth={1.2} /><circle cx={ex + r * 0.12} cy={ey + r * 0.1} r={r * 0.48} fill={dark} /><circle cx={ex - r * 0.12} cy={ey - r * 0.22} r={r * 0.16} fill="#fff" /></g>;
+  return (
+    <g transform={`translate(${x} ${y}) scale(${flip ? -s : s} ${s})`}>
+      <g className={boil ? 'pc-boil' : undefined} style={{ animationDelay: (-(seed % 5) * 0.11) + 's' }}>
+        <ellipse cx={0} cy={1} rx={22} ry={3.6} fill="#3a2410" opacity={0.14} />
+        <P d={rr(-10, hipY + 2, 8.5, legH, 3, sd + 3)} c={K.body2} sh /><P d={rr(1.5, hipY + 2, 8.5, legH, 3, sd + 4)} c={K.body2} sh />
+        <P d={blob(-6.5, -3, 9, 5.4, sd + 5)} c={K.boot} /><P d={blob(6.8, -3, 9, 5.4, sd + 6)} c={K.boot} />
+        <Arm sx={12} sy={bodyTop + 7} ang={armR} len={32} col={body} skin={K.body2} anim={animR} sd={sd + 7} />
+        <P d={rr(-16, bodyTop, 32, hipY - bodyTop + 4, 13, sd + 10)} c={body} sh />
+        <P d={blob(0, (bodyTop + hipY) / 2 + 4, 10, 12, sd + 11)} c={K.belly} />
+        <P d={rr(-16, hipY - 6, 32, 5, 2, sd + 12)} c={C.yellow} />
+        {bow && <><P d={cut([[0, bodyTop + 1], [-9, bodyTop - 4], [-9, bodyTop + 6]], sd + 13, 0.3)} c={bow} /><P d={cut([[0, bodyTop + 1], [9, bodyTop - 4], [9, bodyTop + 6]], sd + 14, 0.3)} c={bow} /><circle cx={0} cy={bodyTop + 1} r={2.4} fill={bow} /></>}
+        <g transform={`rotate(${look} 0 ${headY + 12})`}>
+          {kind === 'zib' && <g className="pc-sway">{L(`M-7 ${headY - 16}L-13 ${headY - 36}M7 ${headY - 16}L13 ${headY - 36}`, K.body2, 2.6)}<P d={blob(-13, headY - 38, 4.4, 4.4, sd + 20)} c={C.yellow} sh /><P d={blob(13, headY - 38, 4.4, 4.4, sd + 21)} c={C.pink2} sh /></g>}
+          {kind === 'pip' && <><P d={cut([[-17, headY - 10], [-15, headY - 28], [-7, headY - 16]], sd + 20, 0.3)} c={C.pink} sh /><P d={cut([[17, headY - 10], [15, headY - 28], [7, headY - 16]], sd + 21, 0.3)} c={C.pink} sh /></>}
+          {kind === 'blorp' && <g className="pc-sway">{L(`M-7 ${headY - 12}Q-10 ${headY - 24} -12 ${headY - 32}M7 ${headY - 12}Q10 ${headY - 24} 12 ${headY - 32}`, body, 3.4)}</g>}
+          <P d={blob(0, headY, kind === 'pip' ? 21 : 22, kind === 'blorp' ? 17 : 19, sd + 22, 0.05)} c={body} sh />
+          {kind === 'pip' && <><circle cx={-12} cy={headY + 7} r={2.6} fill={K.belly} opacity={0.8} /><circle cx={13} cy={headY - 9} r={2} fill={K.belly} opacity={0.8} /><circle cx={14} cy={headY + 8} r={1.6} fill={K.belly} opacity={0.8} /></>}
+          <g className="pc-blink" style={{ animationDelay: (-(seed % 7) * 0.7) + 's' }}>
+            {kind === 'zib' && eye(0, headY - 2, 9, 0)}
+            {kind === 'pip' && [eye(-8, headY - 1, 4.8, 0), eye(8, headY - 1, 4.8, 1), eye(0, headY - 10, 4.2, 2)]}
+            {kind === 'blorp' && <g className="pc-sway">{[eye(-12, headY - 34, 6, 0), eye(12, headY - 34, 6, 1)]}</g>}
+          </g>
+          {kind !== 'zib' && <><circle cx={-13} cy={headY + 6} r={3} fill={C.pink2} opacity={0.6} /><circle cx={13} cy={headY + 6} r={3} fill={C.pink2} opacity={0.6} /></>}
+          {mouthN}
+          {spicy && <g className="pc-smoke"><P d={blob(-12, headY - 26, 6, 5, sd + 30)} c="#fff" op={0.9} /><P d={blob(12, headY - 30, 7, 6, sd + 31)} c="#fff" op={0.8} /><P d={blob(0, headY - 40, 5, 4, sd + 32)} c="#fff" op={0.7} /></g>}
+          {pp.hat && <g transform={`translate(0 ${headY})`}>{pp.hat}</g>}
+        </g>
+        <Arm sx={-12} sy={bodyTop + 7} ang={armL} len={32} col={body} skin={K.body2} anim={animL} sd={sd + 26} />
+        {pp.holdL}{pp.holdR}
+      </g>
+    </g>
+  );
+}
+
+/* ---------- props for comics 8–9 (v39: the alien comics) ---------- */
+function UFO({ x, y, s = 1, beam = false, seed = 1700 }: { x: number; y: number; s?: number; beam?: boolean; seed?: number }) {
+  return (<g transform={`translate(${x} ${y}) scale(${s})`}>
+    {beam && <path d="M-30 8L-90 170H90L30 8Z" fill="#FFF6A0" opacity={0.3} />}
+    <P d={cut([[-26, -6], [-22, -26], [-10, -36], [10, -36], [22, -26], [26, -6]], seed, 0.4)} c="#BFE9F5" sh />
+    <path d="M-12 -28q6 -5 14 -4" stroke="#fff" strokeWidth={2.4} fill="none" strokeLinecap="round" />
+    <P d={blob(0, 0, 64, 14, seed + 1, 0.02, 18)} c="#B9C3D3" sh /><P d={blob(0, 6, 40, 7, seed + 2, 0.02, 14)} c="#8A97AA" />
+    {[-46, -23, 0, 23, 46].map((lx, i) => <g key={i} className={i % 2 ? 'pc-twinkle' : 'pc-twinkle2'}><circle cx={lx} cy={1} r={3.6} fill={[C.yellow, C.pink2, C.green, C.sky2, C.yellow][i]} /></g>)}
+  </g>);
+}
+function FireStation({ x, y, s = 1, seed = 1710 }: { x: number; y: number; s?: number; seed?: number }) {
+  return (<g transform={`translate(${x} ${y}) scale(${s})`}>
+    <P d={rr(36, -128, 30, 128, 2, seed)} c="#C9473D" sh /><P d={rr(32, -134, 38, 8, 2, seed + 1)} c="#9E2F27" />
+    <P d={rr(-74, -96, 120, 96, 3, seed + 2)} c={C.red} sh /><P d={rr(-78, -102, 128, 10, 2, seed + 3)} c={C.red2} />
+    <P d={rr(-64, -60, 92, 60, 2, seed + 4)} c="#D8DDE5" />{[0, 1, 2, 3, 4].map(i => <path key={i} d={`M-64 ${-50 + i * 11}h92`} stroke="#AEB6C4" strokeWidth={1.6} />)}
+    <P d={rr(-56, -24, 70, 24, 4, seed + 5)} c={C.red} sh /><path d="M-52 -20h56M-52 -14h56" stroke="#F4E4C9" strokeWidth={1.6} /><circle cx={-42} cy={0} r={6} fill={C.dark} /><circle cx={4} cy={0} r={6} fill={C.dark} />
+    <Txt x={-14} y={-72} s={10} t="FIRE STATION" c="#fff" />
+  </g>);
+}
+function ZooGate({ x, y, s = 1, seed = 1720 }: { x: number; y: number; s?: number; seed?: number }) {
+  return (<g transform={`translate(${x} ${y}) scale(${s})`}>
+    <P d={rr(-70, -100, 18, 100, 3, seed)} c={C.wood} sh /><P d={rr(52, -100, 18, 100, 3, seed + 1)} c={C.wood} sh />
+    <P d={rr(-80, -124, 160, 32, 8, seed + 2)} c={C.green} sh /><Txt x={0} y={-101} s={18} t="ZOO" c="#fff" />
+    <P d={blob(-62, -128, 10, 8, seed + 3)} c={C.yellow} /><P d={blob(62, -128, 10, 8, seed + 4)} c={C.grey} />
+  </g>);
+}
+function Elephant({ x, y, s = 1, flip = false, seed = 1730 }: { x: number; y: number; s?: number; flip?: boolean; seed?: number }) {
+  const g = '#A9B0BB';
+  return (<g transform={`translate(${x} ${y}) scale(${flip ? -s : s} ${s})`}>
+    {[-30, -12, 10, 26].map((lx, i) => <P key={i} d={rr(lx, -30, 12, 30, 3, seed + i)} c={i % 2 ? '#8A919D' : g} sh />)}
+    <P d={blob(0, -46, 44, 28, seed + 5, 0.04)} c={g} sh />
+    <g className="pc-sway"><path d="M46 -48C66 -40 62 -14 70 -8" fill="none" stroke={g} strokeWidth={10} strokeLinecap="round" /></g>
+    <P d={blob(44, -58, 20, 18, seed + 6)} c={g} sh /><P d={blob(32, -58, 13, 17, seed + 7)} c="#C3C8D0" />
+    <circle cx={52} cy={-62} r={2.4} fill="#231915" /><path d="M52 -46q8 4 12 0" stroke="#fff" strokeWidth={3} fill="none" strokeLinecap="round" />
+  </g>);
+}
+function Giraffe({ x, y, s = 1, flip = false, seed = 1740 }: { x: number; y: number; s?: number; flip?: boolean; seed?: number }) {
+  const yel = '#F2C35C', sp = '#B9772F';
+  return (<g transform={`translate(${x} ${y}) scale(${flip ? -s : s} ${s})`}>
+    {[-24, -10, 10, 22].map((lx, i) => <P key={i} d={rr(lx, -46, 7, 46, 2, seed + i)} c={yel} sh />)}
+    <P d={blob(0, -54, 32, 18, seed + 5, 0.04)} c={yel} sh />
+    <g transform="rotate(-14 22 -60)"><P d={rr(16, -140, 13, 90, 5, seed + 6)} c={yel} sh /></g>
+    <P d={blob(42, -142, 15, 10, seed + 7)} c={yel} sh /><P d={rr(34, -160, 3, 12, 1, seed + 8)} c={sp} /><P d={rr(42, -162, 3, 12, 1, seed + 9)} c={sp} />
+    <circle cx={44} cy={-146} r={2.2} fill="#231915" />
+    {[[-14, -58], [4, -50], [16, -62], [-4, -64], [26, -92], [30, -118]].map(([a, b], i) => <P key={i} d={blob(a, b, 5, 4, seed + 10 + i, 0.15)} c={sp} />)}
+  </g>);
+}
+function PaperMap({ x, y, s = 1, seed = 1750 }: { x: number; y: number; s?: number; seed?: number }) {
+  return (<g transform={`translate(${x} ${y}) scale(${s})`}>
+    <P d={rr(-22, -16, 44, 32, 2, seed)} c="#FFFDF6" sh /><path d="M-7 -16v32M7 -16v32" stroke="#E2D6BE" strokeWidth={1} />
+    <path d="M-18 4H18M-2 -12V12" stroke={C.grey} strokeWidth={2.4} /><circle cx={-12} cy={4} r={2.6} fill={C.blue} /><Star x={12} y={-8} r={5} seed={seed + 1} />
+  </g>);
+}
+function Signpost({ x, y, s = 1, t = 'ZOO', seed = 1760 }: { x: number; y: number; s?: number; t?: string; seed?: number }) {
+  return <g transform={`translate(${x} ${y}) scale(${s})`}><P d={rr(-3, -90, 6, 92, 2, seed)} c={C.wood2} sh /><P d={cut([[-6, -86], [44, -86], [56, -76], [44, -66], [-6, -66]], seed + 1, 0.4)} c={C.green} sh /><Txt x={20} y={-72} s={10} t={t} c="#fff" /></g>;
+}
+function Parfait({ x, y, s = 1, seed = 1770 }: { x: number; y: number; s?: number; seed?: number }) {
+  return (<g transform={`translate(${x} ${y}) scale(${s})`}>
+    <P d={rr(-6, -6, 12, 6, 2, seed)} c="#DDEFF7" /><P d={blob(0, 0, 18, 4, seed + 1)} c="#DDEFF7" />
+    <P d={cut([[-24, -70], [24, -70], [10, -6], [-10, -6]], seed + 2, 0.4)} c="#EAF6FB" sh />
+    <P d={cut([[-21, -60], [21, -60], [17, -42], [-17, -42]], seed + 3, 0.3)} c={C.pink2} /><P d={cut([[-17, -42], [17, -42], [13, -24], [-13, -24]], seed + 4, 0.3)} c="#FFF3D6" /><P d={cut([[-13, -24], [13, -24], [10, -8], [-10, -8]], seed + 5, 0.3)} c="#8A5A3B" />
+    <P d={blob(0, -78, 26, 14, seed + 6, 0.12)} c="#fff" sh /><P d={blob(0, -94, 16, 12, seed + 7, 0.12)} c="#fff" sh />
+    <P d={blob(0, -108, 7, 7, seed + 8)} c={C.red} sh /><path d="M0 -114q4 -8 9 -9" stroke={C.green2} strokeWidth={1.6} fill="none" />
+    <g className="pc-twinkle"><Star x={-18} y={-104} r={7} seed={seed + 9} /></g><P d={rr(14, -122, 4, 40, 2, seed + 10)} c={C.orange} />
+  </g>);
+}
+function CurryPlate({ x, y, s = 1, seed = 1780 }: { x: number; y: number; s?: number; seed?: number }) {
+  return <g transform={`translate(${x} ${y}) scale(${s})`}><P d={blob(0, 0, 30, 9, seed, 0.03, 16)} c="#fff" sh /><P d={blob(-8, -4, 14, 6, seed + 1)} c="#FFFDF6" /><P d={blob(9, -3, 15, 6, seed + 2)} c="#B9772F" /><P d={blob(12, -6, 3, 2, seed + 3)} c={C.orange} /><P d={blob(5, -5, 2.6, 2, seed + 4)} c={C.green} /></g>;
+}
+function Steam({ x, y, s = 1, seed = 1790 }: { x: number; y: number; s?: number; seed?: number }) {
+  return <g transform={`translate(${x} ${y}) scale(${s})`}><g className="pc-smoke"><P d={blob(-6, -10, 6, 5, seed)} c="#fff" op={0.9} /><P d={blob(5, -22, 7, 6, seed + 1)} c="#fff" op={0.8} /><P d={blob(-3, -34, 5, 4, seed + 2)} c="#fff" op={0.7} /></g></g>;
+}
+function Pot({ x, y, s = 1, seed = 1800 }: { x: number; y: number; s?: number; seed?: number }) {
+  return <g transform={`translate(${x} ${y}) scale(${s})`}><P d={rr(-26, -30, 52, 30, 6, seed)} c="#5A5F6E" sh /><P d={blob(0, -30, 26, 5, seed + 1)} c="#B9772F" /><P d={rr(-34, -26, 9, 5, 2, seed + 2)} c={C.dark} /><P d={rr(25, -26, 9, 5, 2, seed + 3)} c={C.dark} /><Steam x={0} y={-34} s={1} seed={seed + 4} /></g>;
+}
+function MenuBoard({ x, y, s = 1, seed = 1810 }: { x: number; y: number; s?: number; seed?: number }) {
+  const items: [string, string][] = [['CURRY', '490'], ['PARFAIT', '320'], ['PIZZA', '500'], ['JUICE', '200']];
+  return (<g transform={`translate(${x} ${y}) scale(${s})`}><P d={rr(-48, -40, 96, 80, 4, seed)} c={C.wood} sh /><P d={rr(-42, -34, 84, 68, 2, seed + 1)} c={C.board} />
+    <Txt x={0} y={-20} s={9} t="MENU" c={C.yellow} />{items.map(([a, b], i) => <g key={i}><Txt x={-36} y={-6 + i * 11} s={7} t={a} c="#F4F1E6" anchor="start" w={500} /><Txt x={36} y={-6 + i * 11} s={7} t={b} c="#F4F1E6" anchor="end" w={500} /></g>)}</g>);
+}
+function Bill({ x, y, s = 1, rot = 0, seed = 1820 }: { x: number; y: number; s?: number; rot?: number; seed?: number }) {
+  return <g transform={`translate(${x} ${y}) rotate(${rot}) scale(${s})`}><P d={rr(-18, -9, 36, 18, 2, seed)} c="#D8E8C9" sh /><circle cx={-8} cy={0} r={5} fill="#B5CFA0" /><Txt x={7} y={3} s={7} t="1000" c="#4E7A3A" /></g>;
+}
+function Coin({ x, y, r = 5, seed = 1830 }: { x: number; y: number; r?: number; seed?: number }) {
+  return <><P d={blob(x, y, r, r, seed, 0.02)} c="#E2C15A" sh /><circle cx={x} cy={y} r={r * 0.55} fill="none" stroke="#B9962F" strokeWidth={1} /></>;
+}
+function WaterGlass({ x, y, s = 1, seed = 1840 }: { x: number; y: number; s?: number; seed?: number }) {
+  return <g transform={`translate(${x} ${y}) scale(${s})`}><P d={cut([[-10, -28], [10, -28], [8, 0], [-8, 0]], seed, 0.3)} c="#E7F5FB" sh /><P d={cut([[-9, -18], [9, -18], [8, 0], [-8, 0]], seed + 1, 0.3)} c={C.sky} /></g>;
+}
+function Register({ x, y, s = 1, seed = 1850 }: { x: number; y: number; s?: number; seed?: number }) {
+  return <g transform={`translate(${x} ${y}) scale(${s})`}><P d={rr(-28, -26, 56, 26, 4, seed)} c="#5A5F6E" sh /><P d={rr(-18, -44, 36, 18, 3, seed + 1)} c={C.dark} /><Txt x={0} y={-31} s={9} t="980" c={C.green} />{[0, 1, 2].map(i => <P key={i} d={rr(-20 + i * 14, -20, 10, 6, 2, seed + 2 + i)} c="#C9CED9" />)}</g>;
 }
 
 /* ---------- the scenes of comic 1 ---------- */
@@ -1334,7 +1481,7 @@ const SCENES: Record<string, Scene[]> = {
       { z: -1, node: <><rect x={-40} y={-40} width={680} height={380} fill="#FDE6B8" /><Sun x={534} y={74} r={30} seed={1270} /><Cloud x={420} y={60} s={0.8} seed={1271} cls="pc-drift" /><Cloud x={110} y={118} s={0.6} seed={1272} cls="pc-drift2" /></> },
       { z: -0.75, node: <><P d={band(-40, 640, 194, 9, 2, 340, 1273)} c="#B8DDA0" />{[40, 120, 220, 410, 520, 580].map((px, i) => <Pine key={i} x={px} y={236} s={1.1 + (i % 3) * 0.14} c="#4E9E60" c2="#6DBE7C" seed={1274 + i * 4} cls={i % 2 ? 'pc-sway' : undefined} />)}</> },
       { z: -0.5, node: <><P d={band(-40, 640, 240, 4, 3, 340, 1280)} c={C.grass} />{[60, 150, 280, 390, 560].map((fx, i) => <Flower key={i} x={fx} y={262 + (i % 2) * 8} s={1.1} c={[C.pink2, C.yellow, C.sky2, C.pink2, C.orange][i]} seed={1281 + i} />)}</> },
-      peek(218, 244),
+      peek(206, 256),
       { z: 0, node: <>
         <Animal x={70} y={294} h={148} kind="panda" armL={-30} armR={14} mouth="smile" seed={33} holdL={<EcoBag x={4} y={-34} s={1} seed={1286} />} />
         <Animal x={190} y={296} h={172} kind="camel" scarf="#D9443B" armL={-40} armR={20} mouth="smile" seed={34} holdL={<TrashBag x={2} y={-30} s={1.1} seed={1287} />} />
@@ -1386,9 +1533,9 @@ const SCENES: Record<string, Scene[]> = {
       { z: -0.45, node: <><P d={band(-40, 340, 236, 4, 2, 340, 1344)} c={C.grass} /><Mat x={42} y={262} w={216} seed={1345} /></> },
       peek(248, 256),
       { z: 0, node: <>
-        <Animal x={78} y={300} h={124} kind="rabbit" armL={-100} armR={20} mouth="o" look={-6} seed={44} holdL={<Bento x={-6} y={-90} s={1.2} empty seed={1346} />} />
+        <Animal x={78} y={300} h={124} kind="rabbit" armL={-40} armR={40} mouth="o" look={-6} seed={44} holdL={<Bento x={2} y={-38} s={1.05} empty seed={1346} />} />
         <Animal x={222} y={304} h={166} kind="panda" armL={14} armR={-14} mouth="smile" seed={45} />
-        <Burst x={150} y={150} r={20} c="#FFF2A8" t="?" ts={16} tc={C.red2} seed={1347} />
+        <Burst x={128} y={176} r={20} c="#FFF2A8" t="?" ts={16} tc={C.red2} seed={1347} />
       </> },
       { z: 0.9, node: <><Bento x={140} y={324} s={1.3} c="#4E8FC9" empty seed={1348} /><Bento x={196} y={326} s={1.3} c="#6DBE7C" empty seed={1349} /><Bento x={252} y={322} s={1.3} empty seed={1350} /><P d={blob(20, 326, 40, 22, 1351, 0.1)} c={C.leaf} sh /></> },
     ] },
@@ -1518,6 +1665,169 @@ const SCENES: Record<string, Scene[]> = {
         <Note x={344} y={120} s={1.2} c={C.yellow} seed={1591} /><Note x={256} y={96} s={1} c={C.pink2} seed={1592} />
       </> },
       { z: 0.9, node: <><P d={blob(20, 328, 62, 22, 1593, 0.08)} c="#4B3C76" sh /><P d={blob(380, 332, 56, 20, 1594, 0.08)} c="#4B3C76" sh /></> },
+    ] },
+  ],
+  /* ===== Comic 8 · NH5 Unit 5 "The Aliens Go to the Zoo" ===== */
+  'alien-zoo': [
+    /* 1 · a UFO comes to a park in Tsukuba */
+    { ...WIDE, layers: [
+      { z: -1, node: <><rect x={-40} y={-40} width={680} height={380} fill="#CFE9F7" /><Cloud x={90} y={84} s={0.8} seed={2000} cls="pc-drift" /><Cloud x={520} y={110} s={0.6} seed={2001} cls="pc-drift2" /></> },
+      { z: -0.8, node: <><Tsukuba x0={20} x1={200} y={214} h={70} c={C.tsukuba2} seed={2002} /><P d={band(-40, 640, 208, 6, 2, 340, 2003)} c="#B8DDA0" /></> },
+      { z: -0.55, node: <><P d={band(-40, 640, 240, 4, 3, 340, 2004)} c={C.grass} /><Tree x={70} y={252} s={1} seed={2005} cls="pc-sway" />{[150, 470].map((fx, i) => <Flower key={i} x={fx} y={268} s={1.1} c={[C.pink2, C.yellow][i]} seed={2006 + i} />)}</> },
+      { z: -0.35, node: <UFO x={340} y={118} s={1.25} beam seed={2008} /> },
+      peek(248, 286),
+      { z: 0, node: <>
+        <Alien x={256} y={292} h={130} kind="zib" armL={160} animL="pc-wave" armR={-20} mouth="open" seed={71} />
+        <g className="pc-pop"><Alien x={342} y={276} h={116} kind="blorp" armL={60} armR={-60} mouth="smile" seed={72} /></g>
+        <Alien x={428} y={292} h={124} kind="pip" flip armL={160} animL="pc-cheer" armR={-160} animR="pc-cheer2" mouth="open" seed={73} />
+        <Person x={548} y={292} h={160} who="sora" flip armL={-150} armR={10} mouth="o" seed={74} />
+      </> },
+      { z: 0.9, node: <><Tree x={596} y={312} s={1.3} seed={2009} /><P d={blob(20, 322, 64, 24, 2010, 0.1)} c={C.leaf} sh /><P d={blob(330, 326, 50, 18, 2011, 0.1)} c={C.green2} sh /></> },
+    ] },
+    /* 2 · "Where is the zoo?" Mei reads the map */
+    { ...SQ, layers: [
+      { z: -1, node: <><rect x={-40} y={-40} width={380} height={380} fill="#CFE9F7" /><Cloud x={210} y={56} s={0.6} seed={2020} cls="pc-drift" /></> },
+      { z: -0.7, node: <><House x={-20} y={208} w={90} h={66} seed={2021} /><House x={210} y={208} w={100} h={70} c="#F0D9B5" seed={2022} /><P d={cut([[110, 206], [190, 206], [300, 340], [0, 340]], 2023, 0.8)} c="#CFC4B4" /><path d="M150 214V340" stroke="#fff" strokeWidth={4} strokeDasharray="12 10" opacity={0.8} /></> },
+      { z: -0.45, node: <><P d={band(-40, 120, 236, 3, 2, 340, 2024)} c={C.grass} /><P d={band(190, 340, 236, 3, 2, 340, 2025)} c={C.grass} /></> },
+      peek(158, 250),
+      { z: 0, node: <>
+        <Alien x={70} y={300} h={140} kind="zib" armL={-40} armR={20} mouth="o" look={-6} seed={75} />
+        <Person x={206} y={304} h={186} who="mei" flip armL={-40} armR={-150} animR="pc-point" mouth="open" seed={76} holdL={<PaperMap x={10} y={-50} s={1.1} seed={2026} />} />
+      </> },
+      { z: 0.9, node: <><P d={blob(16, 324, 50, 22, 2027, 0.1)} c={C.leaf} sh /><P d={blob(296, 324, 46, 22, 2028, 0.1)} c={C.green2} sh /></> },
+    ] },
+    /* 3 · Blorp turns left: the fire station! */
+    { ...SQ, layers: [
+      { z: -1, node: <><rect x={-40} y={-40} width={380} height={380} fill="#D9ECF6" /><Cloud x={70} y={50} s={0.6} seed={2030} cls="pc-drift2" /></> },
+      { z: -0.6, node: <><P d={rr(-40, 236, 380, 120, 0, 2031)} c="#CFC4B4" /><FireStation x={140} y={240} s={1.15} seed={2032} /></> },
+      peek(74, 286),
+      { z: 0, node: <>
+        <Alien x={76} y={300} h={124} kind="blorp" armL={95} armR={-30} mouth="open" look={-10} seed={77} />
+        <Alien x={208} y={302} h={130} kind="pip" flip armL={-150} armR={20} mouth="o" seed={78} />
+        <Burst x={252} y={150} r={20} c="#fff" t="!" ts={18} seed={2033} />
+      </> },
+      { z: 0.9, node: <><P d={rr(250, 230, 12, 100, 3, 2034)} c={C.red} sh /><P d={blob(256, 226, 12, 8, 2035)} c={C.red2} /><P d={blob(14, 326, 44, 20, 2036, 0.1)} c={C.leaf} sh /></> },
+    ] },
+    /* 4 · "Pardon?" Sora: turn right at the corner */
+    { ...SQ, layers: [
+      { z: -1, node: <><rect x={-40} y={-40} width={380} height={380} fill="#CFE9F7" /><Cloud x={230} y={60} s={0.6} seed={2040} cls="pc-drift" /></> },
+      { z: -0.7, node: <><House x={176} y={210} w={110} h={72} c="#EBC9A6" seed={2041} /><P d={rr(-40, 228, 380, 120, 0, 2042)} c="#CFC4B4" /><P d={rr(-40, 226, 160, 10, 2, 2043)} c="#E6DFD3" /></> },
+      { z: -0.45, node: <Signpost x={136} y={262} s={1.1} t="ZOO" seed={2044} /> },
+      peek(272, 286),
+      { z: 0, node: <>
+        <Alien x={66} y={300} h={140} kind="zib" armL={-40} armR={20} mouth="flat" look={-8} seed={79} />
+        <Person x={208} y={304} h={186} who="sora" armL={-20} armR={-100} animR="pc-point" mouth="open" seed={80} />
+      </> },
+      { z: 0.9, node: <><P d={rr(250, 238, 70, 90, 6, 2045)} c="#9AA3B5" sh /><Txt x={285} y={262} s={8} t="BUS" c="#fff" /><P d={blob(20, 326, 46, 20, 2046, 0.1)} c={C.leaf} sh /></> },
+    ] },
+    /* 5 · inside the zoo: "What do you have in your town?" */
+    { ...SQ, layers: [
+      { z: -1, node: <><rect x={-40} y={-40} width={380} height={380} fill="#CFE9F7" /><Sun x={250} y={58} r={20} seed={2050} /></> },
+      { z: -0.7, node: <><P d={band(-40, 340, 214, 6, 2, 340, 2051)} c="#B8DDA0" /><Giraffe x={124} y={232} s={0.95} seed={2052} /><Elephant x={250} y={236} s={0.6} flip seed={2053} /></> },
+      { z: -0.45, node: <P d={band(-40, 340, 244, 3, 2, 340, 2054)} c={C.grass} /> },
+      peek(170, 244),
+      { z: 0, node: <>
+        <Person x={70} y={304} h={180} who="mei" armL={-30} armR={14} mouth="open" seed={81} />
+        <Alien x={214} y={300} h={140} kind="zib" flip armL={-90} armR={20} mouth="smile" seed={82}
+          holdL={<g transform="translate(26 -64) rotate(6)"><P d={rr(-22, -16, 44, 32, 3, 2055)} c="#fff" sh /><P d={rr(-18, -12, 36, 24, 2, 2056)} c="#F7B6D2" /><P d={band(-18, 18, 2, 2, 3, 12, 2057)} c="#E87FB0" /><P d={blob(0, -2, 4, 4, 2058)} c="#7CCB5E" /></g>} />
+      </> },
+      { z: 0.9, node: <><P d={rr(-30, 268, 360, 12, 3, 2059)} c={C.wood} sh /><P d={blob(150, 330, 70, 22, 2060, 0.1)} c={C.leaf} sh /></> },
+    ] },
+    /* 6 · the zoo: "Three new animals!" "We are aliens!" */
+    { ...WIDE, layers: [
+      { z: -1, node: <><rect x={-40} y={-40} width={680} height={380} fill="#CFE9F7" /><Cloud x={260} y={96} s={0.8} seed={2070} cls="pc-drift" /><Sun x={570} y={110} r={22} seed={2071} /></> },
+      { z: -0.7, node: <><P d={band(-40, 640, 210, 6, 2, 340, 2072)} c="#B8DDA0" /><ZooGate x={86} y={246} s={0.8} seed={2073} /><Pine x={560} y={236} s={1.1} c="#4E9E60" c2="#6DBE7C" seed={2074} /></> },
+      { z: -0.5, node: <P d={band(-40, 640, 240, 3, 3, 340, 2075)} c={C.grass} /> },
+      peek(560, 286),
+      { z: 0, node: <>
+        <Person x={60} y={296} h={170} who="sora" armL={-20} armR={-100} animR="pc-point" mouth="open" seed={83} />
+        <Person x={136} y={296} h={164} who="mei" armL={160} animL="pc-wave" armR={14} mouth="smile" seed={84} />
+        <Alien x={246} y={290} h={128} kind="zib" armL={160} armR={-160} mouth="open" seed={85} />
+        <Alien x={322} y={290} h={118} kind="pip" armL={-40} armR={40} mouth="flat" seed={86} />
+        <Alien x={390} y={290} h={112} kind="blorp" armL={60} armR={-60} mouth="o" seed={87} />
+        <Animal x={500} y={292} h={150} kind="panda" flip armL={160} animL="pc-wave" armR={-20} mouth="open" seed={88} />
+      </> },
+      { z: 0.9, node: <>
+        {[190, 312, 434, 556].map((px, i) => <P key={i} d={rr(px, 220, 8, 110, 2, 2076 + i)} c={C.wood2} sh />)}
+        <P d={rr(186, 238, 420, 9, 3, 2081)} c={C.wood} sh /><P d={rr(186, 266, 420, 9, 3, 2082)} c={C.wood} sh />
+        <g transform="translate(316 258)"><P d={rr(-46, -15, 92, 28, 3, 2083)} c="#FFFDF6" sh /><Txt x={0} y={4} s={11} t="NEW ANIMALS?" c={C.red2} /></g>
+      </> },
+    ] },
+  ],
+
+  /* ===== Comic 9 · NH5 Unit 6 "Restaurant Zog" ===== */
+  'alien-restaurant': [
+    /* 1 · the UFO restaurant */
+    { ...WIDE, layers: [
+      { z: -1, node: <><rect x={-40} y={-40} width={680} height={380} fill="#F9D9A0" /><Tsukuba x0={430} x1={620} y={210} h={70} c={C.tsukuba2} seed={2100} /><Cloud x={100} y={110} s={0.7} seed={2101} cls="pc-drift" /></> },
+      { z: -0.6, node: <><P d={rr(-40, 228, 680, 120, 0, 2102)} c="#D9D2C6" />
+        <P d={rr(150, 150, 8, 80, 2, 2103)} c="#8A97AA" /><P d={rr(330, 150, 8, 80, 2, 2104)} c="#8A97AA" /><UFO x={244} y={150} s={1.9} seed={2105} />
+        <P d={rr(214, 160, 46, 70, 6, 2106)} c="#5A5F6E" /><P d={rr(220, 166, 34, 58, 4, 2107)} c={C.yellow} op={0.6} />
+        <g transform="translate(244 118)"><P d={rr(-62, -12, 124, 22, 4, 2108)} c="#FFFDF6" sh /><Txt x={0} y={4} s={11} t="RESTAURANT ZOG" c={C.red2} /></g></> },
+      peek(62, 286),
+      { z: 0, node: <>
+        <Alien x={252} y={290} h={132} kind="zib" armL={160} animL="pc-wave" armR={-20} mouth="open" bow={C.red} seed={89} />
+        <Person x={452} y={294} h={170} who="mei" flip armL={160} animL="pc-cheer" armR={-14} mouth="open" seed={90} />
+        <Person x={536} y={294} h={176} who="sora" flip armL={-20} armR={14} mouth="smile" seed={91} />
+      </> },
+      { z: 0.9, node: <><Plant x={46} y={314} s={1.3} seed={2109} /><Plant x={604} y={316} s={1.2} seed={2110} /></> },
+    ] },
+    /* 2 · "What would you like?" */
+    { ...SQ, layers: [
+      { z: -1, node: <>{room(300, 300, '#E8E0F4', 2120)}<MenuBoard x={124} y={100} s={0.9} seed={2121} /></> },
+      peek(62, 232),
+      { z: 0, node: <>
+        <Alien x={72} y={302} h={146} kind="zib" armL={-40} armR={30} mouth="open" bow={C.red} seed={92} holdL={<g transform="translate(8 -48)"><P d={rr(-10, -13, 20, 26, 2, 2122)} c="#FFFDF6" sh /><path d="M-6 -6h12M-6 0h12M-6 6h8" stroke={C.grey} strokeWidth={1.4} /></g>} />
+        <Person x={214} y={330} h={190} who="sora" flip armL={-40} armR={10} mouth="open" seed={93} />
+      </> },
+      { z: 0.9, node: <><Table x={120} y={244} w={220} seed={2123} /><WaterGlass x={150} y={244} s={1} seed={2124} /></> },
+    ] },
+    /* 3 · the kitchen: very spicy! */
+    { ...SQ, layers: [
+      { z: -1, node: <><rect x={-40} y={-40} width={380} height={380} fill="#FBE9CF" />{[0, 1, 2, 3].map(i => <path key={i} d={`M-40 ${i * 80 + 20}H340`} stroke="#F1D8B1" strokeWidth={3} />)}</> },
+      { z: -0.5, node: <><P d={rr(90, 196, 120, 130, 4, 2130)} c="#8A7F78" sh /><P d={rr(84, 190, 132, 12, 3, 2131)} c={C.dark} /><Pot x={150} y={190} s={1.2} seed={2132} /></> },
+      peek(56, 256),
+      { z: 0, node: <>
+        <Alien x={70} y={302} h={140} kind="pip" armL={-80} armR={30} mouth="open" seed={94} hat={<ChefHat seed={2133} />} holdL={<P d={rr(18, -110, 4, 48, 2, 2134)} c={C.wood2} />} />
+        <Alien x={226} y={302} h={132} kind="blorp" spicy flip armL={160} animL="pc-cheer" armR={-160} animR="pc-cheer2" mouth="open" seed={95} />
+        <Burst x={262} y={150} r={18} c={C.orange} t="HOT!" ts={8} tc="#fff" seed={2135} />
+      </> },
+      { z: 0.9, node: <><P d={rr(-30, 268, 360, 70, 3, 2136)} c={C.wood} sh /><P d={rr(-34, 262, 368, 10, 3, 2137)} c={C.wood3} /><CurryPlate x={226} y={268} s={1.1} seed={2138} /></> },
+    ] },
+    /* 4 · Mei's giant parfait */
+    { ...SQ, layers: [
+      { z: -1, node: <>{room(300, 300, '#E8E0F4', 2140)}</> },
+      peek(248, 232),
+      { z: 0, node: <>
+        <Person x={70} y={334} h={190} who="mei" armL={160} animL="pc-cheer" armR={-14} mouth="o" seed={96} />
+        <Alien x={240} y={302} h={140} kind="zib" flip armL={-60} armR={20} mouth="open" bow={C.red} seed={97} />
+      </> },
+      { z: 0.6, node: <Parfait x={160} y={248} s={1.25} seed={2141} /> },
+      { z: 0.9, node: <><Table x={-20} y={248} w={340} seed={2142} /></> },
+    ] },
+    /* 5 · paying: 980 yen, change 20 yen */
+    { ...SQ, layers: [
+      { z: -1, node: <>{room(300, 300, '#E8E0F4', 2150)}<g transform="translate(220 70)"><P d={rr(-40, -22, 80, 44, 3, 2151)} c="#FFFDF6" sh /><Txt x={0} y={-4} s={9} t="THANK YOU!" c={C.red2} /><Txt x={0} y={10} s={7} t="RESTAURANT ZOG" c={C.navy} /></g></> },
+      peek(62, 238),
+      { z: 0, node: <>
+        <Person x={76} y={304} h={186} who="sora" armL={-80} armR={14} mouth="open" seed={98} holdL={<Bill x={26} y={-62} s={1.1} rot={-8} seed={2152} />} />
+        <Alien x={226} y={300} h={136} kind="zib" flip armL={-70} armR={20} mouth="smile" bow={C.red} seed={99} holdL={<><Coin x={34} y={-60} r={5} seed={2153} /><Coin x={42} y={-56} r={5} seed={2154} /></>} />
+      </> },
+      { z: 0.6, node: <Register x={162} y={252} s={1.1} seed={2155} /> },
+      { z: 0.9, node: <><P d={rr(-30, 252, 360, 80, 3, 2156)} c={C.wood} sh /><P d={rr(-34, 246, 368, 10, 3, 2157)} c={C.wood3} /></> },
+    ] },
+    /* 6 · everyone eats; Blorp needs water */
+    { ...WIDE, layers: [
+      { z: -1, node: <>{room(600, 300, '#E8E0F4', 2160)}<MenuBoard x={520} y={96} s={0.9} seed={2161} /><Window x={300} y={70} w={100} h={70} seed={2162}><rect x={300} y={70} width={100} height={70} fill="#CDEBF8" /><Tsukuba x0={290} x1={410} y={146} h={44} seed={2163} /></Window></> },
+      peek(56, 238),
+      { z: 0, node: <>
+        <Person x={70} y={324} h={180} who="mei" armL={-60} armR={10} mouth="open" seed={100} holdL={<P d={rr(20, -78, 4, 24, 2, 2164)} c={C.grey} />} />
+        <Person x={160} y={326} h={176} who="sora" armL={-30} armR={14} mouth="smile" seed={101} />
+        <Alien x={256} y={300} h={130} kind="blorp" spicy armL={160} armR={-30} mouth="open" seed={102} holdL={<WaterGlass x={-24} y={-112} s={1.1} seed={2165} />} />
+        <Alien x={426} y={294} h={134} kind="zib" armL={160} animL="pc-wave" armR={-20} mouth="open" bow={C.red} seed={103} />
+        <Alien x={526} y={294} h={130} kind="pip" flip armL={160} animL="pc-wave" armR={-20} mouth="smile" seed={104} hat={<ChefHat seed={2166} />} />
+      </> },
+      { z: 0.9, node: <><Table x={-20} y={250} w={300} seed={2167} /><Parfait x={110} y={252} s={0.7} seed={2168} /><CurryPlate x={196} y={254} s={1} seed={2169} /></> },
     ] },
   ],
 };

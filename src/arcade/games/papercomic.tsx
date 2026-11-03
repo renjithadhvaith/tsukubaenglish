@@ -20,7 +20,7 @@ import './papercomic.css';
 
 /* SVG arrows (◀ ▶ characters would become 3D pictures in 🧊 3D-everywhere) */
 const Chev = ({ d }: { d: 'l' | 'r' }) => <svg viewBox="0 0 24 24" width="24" height="24" aria-hidden="true"><path d={d === 'l' ? 'M15 5 8 12l7 7' : 'M9 5l7 7-7 7'} fill="none" stroke="currentColor" strokeWidth="3.2" strokeLinecap="round" strokeLinejoin="round" /></svg>;
-const WHO: Record<string, string> = { mei: 'Mei', sora: 'Sora', lina: 'Lina', mom: 'Lina’s mom', tora: 'Tora', pan: 'Pan', kiki: 'Kiki', momo: 'Momo', cam: 'Cam', fox: 'Mr. Fox', nar: '' };
+const WHO: Record<string, string> = { mei: 'Mei', sora: 'Sora', lina: 'Lina', mom: 'Lina’s mom', tora: 'Tora', pan: 'Pan', kiki: 'Kiki', momo: 'Momo', cam: 'Cam', fox: 'Mr. Fox', zib: 'Zib', pip: 'Pip', blorp: 'Blorp', nar: '' };
 const clamp = (v: number, a: number, b: number) => Math.max(a, Math.min(b, v));
 const shuffle = <T,>(a: T[]): T[] => { const b = a.slice(); for (let i = b.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [b[i], b[j]] = [b[j], b[i]]; } return b; };
 function reduced() { try { return matchMedia('(prefers-reduced-motion: reduce)').matches; } catch { return false; } }
