@@ -20,7 +20,7 @@ import './papercomic.css';
 
 /* SVG arrows (◀ ▶ characters would become 3D pictures in 🧊 3D-everywhere) */
 const Chev = ({ d }: { d: 'l' | 'r' }) => <svg viewBox="0 0 24 24" width="24" height="24" aria-hidden="true"><path d={d === 'l' ? 'M15 5 8 12l7 7' : 'M9 5l7 7-7 7'} fill="none" stroke="currentColor" strokeWidth="3.2" strokeLinecap="round" strokeLinejoin="round" /></svg>;
-const WHO: Record<string, string> = { mei: 'Mei', sora: 'Sora', lina: 'Lina', nar: '' };
+const WHO: Record<string, string> = { mei: 'Mei', sora: 'Sora', lina: 'Lina', mom: 'Lina’s mom', nar: '' };
 const clamp = (v: number, a: number, b: number) => Math.max(a, Math.min(b, v));
 const shuffle = <T,>(a: T[]): T[] => { const b = a.slice(); for (let i = b.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [b[i], b[j]] = [b[j], b[i]]; } return b; };
 function reduced() { try { return matchMedia('(prefers-reduced-motion: reduce)').matches; } catch { return false; } }
@@ -28,7 +28,7 @@ function lowEnd() { try { const n: any = navigator; return (n.hardwareConcurrenc
 function finePointer() { try { return matchMedia('(hover: hover) and (pointer: fine)').matches; } catch { return false; } }
 function routeIds() { const p = (typeof location === 'undefined' ? '' : location.hash).replace(/^#\/?/, '').split('/'); return { gid: p[0] || '', uid: p[1] || '' }; }
 /** for GAME_META.need: is there a comic for this unit? */
-export function comicNeed(): string | null { const r = routeIds(); return comicsFor(r.gid, r.uid).length ? null : 'Paper comics so far: Grade 9 Unit 6 (more coming).'; }
+export function comicNeed(): string | null { const r = routeIds(); return comicsFor(r.gid, r.uid).length ? null : 'No Paper Peek Comic is available in this unit yet.'; }
 
 /* one paper-grain texture for every panel (made once in a canvas) */
 let grainUrl = '';

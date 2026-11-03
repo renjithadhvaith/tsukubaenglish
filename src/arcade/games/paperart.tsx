@@ -79,12 +79,13 @@ export const C = {
 };
 
 /* ---------- a paper doll (full body). Feet at (x, y), about h tall. ---------- */
-type Who = 'mei' | 'sora' | 'lina' | 'kid1' | 'kid2';
+type Who = 'mei' | 'sora' | 'lina' | 'mom' | 'kid1' | 'kid2';
 type PersonP = { x: number; y: number; h?: number; who: Who; flip?: boolean; armL?: number; armR?: number; animL?: string; animR?: string; mouth?: 'smile' | 'open' | 'o' | 'flat' | 'sad'; look?: number; boil?: boolean; sit?: boolean; seed?: number; holdR?: ReactNode; holdL?: ReactNode };
 const LOOKS: Record<Who, { skin: string; hair: string; top: string; top2: string; bottom: string; legs: string; shoe: string; style: 'bob' | 'short' | 'braids' | 'pony' | 'curly'; dress?: boolean; collar?: boolean; hood?: boolean }> = {
   mei: { skin: C.skinM, hair: C.hair, top: C.navy, top2: C.white, bottom: C.navy2, legs: C.skinM, shoe: '#5B3A29', style: 'bob', collar: true },
   sora: { skin: C.skinS, hair: C.hairL, top: C.green, top2: C.green2, bottom: '#56627E', legs: '#56627E', shoe: '#E9E4DA', style: 'short', hood: true },
   lina: { skin: C.skinL, hair: '#1E1612', top: C.yellow, top2: C.orange, bottom: C.yellow, legs: C.skinL, shoe: '#8A4B2A', style: 'braids', dress: true },
+  mom: { skin: C.skinL, hair: '#1E1612', top: '#8E6BB8', top2: '#6E4F99', bottom: '#8E6BB8', legs: C.skinL, shoe: '#5B3A29', style: 'pony', dress: true },
   kid1: { skin: '#C58B63', hair: '#1E1612', top: '#E8857A', top2: '#C8665C', bottom: '#5C6B8A', legs: '#5C6B8A', shoe: '#6B4A33', style: 'short' },
   kid2: { skin: '#A86F4C', hair: '#1E1612', top: '#7FB6E0', top2: '#5E97C5', bottom: '#7FB6E0', legs: '#A86F4C', shoe: '#6B4A33', style: 'pony', dress: true },
 };
@@ -260,6 +261,208 @@ function Plant({ x, y, s = 1, seed = 4 }: { x: number; y: number; s?: number; se
 }
 const Txt = ({ x, y, s, c = '#1E2A4A', w = 700, t, anchor = 'middle' }: { x: number; y: number; s: number; c?: string; w?: number; t: string; anchor?: string }) =>
   <text x={x} y={y} fontSize={s} fill={c} fontWeight={w} textAnchor={anchor} fontFamily="Fredoka, Nunito, 'Hiragino Maru Gothic ProN', sans-serif">{t}</text>;
+
+/* ---------- props for comics 2–4 (v37: cat tour, perfect guest, sea otter) ---------- */
+const CAT = { fur: '#E9A35E', fur2: '#C97B3C', belly: '#FBE3C4' };
+/** a ginger paper cat: pose sit (on a step), run (with a fish in its mouth), peek (head + paws over an edge) */
+function Cat({ x, y, s = 1, pose = 'sit', flip = false, fish = false, crown = false, seed = 300 }: { x: number; y: number; s?: number; pose?: 'sit' | 'run' | 'peek'; flip?: boolean; fish?: boolean; crown?: boolean; seed?: number }) {
+  const face = (hx: number, hy: number) => (<g>
+    <P d={cut([[hx - 15, hy - 6], [hx - 12, hy - 22], [hx - 3, hy - 11]], seed + 1, 0.4)} c={CAT.fur} sh />
+    <P d={cut([[hx + 15, hy - 6], [hx + 12, hy - 22], [hx + 3, hy - 11]], seed + 2, 0.4)} c={CAT.fur} sh />
+    <P d={cut([[hx - 12, hy - 9], [hx - 11, hy - 17], [hx - 6, hy - 11]], seed + 3, 0.2)} c={C.pink2} />
+    <P d={cut([[hx + 12, hy - 9], [hx + 11, hy - 17], [hx + 6, hy - 11]], seed + 4, 0.2)} c={C.pink2} />
+    <P d={blob(hx, hy, 17, 14.5, seed + 5, 0.04)} c={CAT.fur} sh />
+    <P d={blob(hx, hy + 5, 8, 6, seed + 6, 0.06)} c={CAT.belly} />
+    <path d={`M${hx - 4} ${hy - 13}l1 5M${hx} ${hy - 14}v5M${hx + 4} ${hy - 13}l-1 5`} stroke={CAT.fur2} strokeWidth={1.6} strokeLinecap="round" />
+    <g className="pc-blink" style={{ animationDelay: '-1.3s' }}><ellipse cx={hx - 6} cy={hy - 1} rx={2} ry={2.6} fill="#231915" /><ellipse cx={hx + 6} cy={hy - 1} rx={2} ry={2.6} fill="#231915" /></g>
+    <path d={`M${hx - 1.8} ${hy + 3}h3.6l-1.8 2.2z`} fill="#D9706B" />
+    {L(`M${hx - 3} ${hy + 7}q1.5 1.6 3 0q1.5 1.6 3 0`, '#6B2E26', 1.1)}
+    {L(`M${hx - 9} ${hy + 4}l-10 -2M${hx - 9} ${hy + 6}l-10 2M${hx + 9} ${hy + 4}l10 -2M${hx + 9} ${hy + 6}l10 2`, '#7A4A2A', 0.8)}
+    {crown && <P d={cut([[hx - 9, hy - 14], [hx - 10, hy - 26], [hx - 5, hy - 20], [hx, hy - 28], [hx + 5, hy - 20], [hx + 10, hy - 26], [hx + 9, hy - 14]], seed + 7, 0.3)} c={C.yellow} sh />}
+  </g>);
+  return (<g transform={`translate(${x} ${y}) scale(${flip ? -s : s} ${s})`}>
+    {pose === 'sit' && <>
+      <g className="pc-sway"><path d="M14 -6C34 -6 36 -26 26 -36" fill="none" stroke={CAT.fur} strokeWidth={7} strokeLinecap="round" /><path d="M14 -6C34 -6 36 -26 26 -36" fill="none" stroke={CAT.fur2} strokeWidth={7} strokeLinecap="round" strokeDasharray="4 7" /></g>
+      <P d={blob(0, -22, 19, 23, seed + 8, 0.05)} c={CAT.fur} sh />
+      <P d={blob(0, -18, 9, 15, seed + 9, 0.06)} c={CAT.belly} />
+      <path d="M-15 -30l6 2M-16 -22l6 1M15 -30l-6 2M16 -22l-6 1" stroke={CAT.fur2} strokeWidth={2} strokeLinecap="round" />
+      <P d={blob(-7, -2, 6, 4, seed + 10)} c={CAT.belly} /><P d={blob(7, -2, 6, 4, seed + 11)} c={CAT.belly} />
+      {face(0, -52)}
+      {fish && <FishToy x={0} y={-2} s={0.7} rot={-8} />}
+    </>}
+    {pose === 'run' && <>
+      <path d="M-26 -20C-42 -22 -46 -38 -38 -46" fill="none" stroke={CAT.fur} strokeWidth={7} strokeLinecap="round" />
+      <P d={rr(-24, -10, 7, 14, 3, seed + 12)} c={CAT.fur2} /><P d={rr(14, -10, 7, 14, 3, seed + 13)} c={CAT.fur2} />
+      <g transform="rotate(-25 -16 -6)"><P d={rr(-18, -8, 7, 16, 3, seed + 14)} c={CAT.fur} /></g><g transform="rotate(30 22 -6)"><P d={rr(20, -8, 7, 16, 3, seed + 15)} c={CAT.fur} /></g>
+      <P d={blob(0, -20, 28, 13, seed + 16, 0.05)} c={CAT.fur} sh />
+      <path d="M-10 -31l3 8M0 -33l1 8M10 -31l-2 8" stroke={CAT.fur2} strokeWidth={2.2} strokeLinecap="round" />
+      {face(28, -30)}
+      {fish && <FishToy x={38} y={-20} s={0.75} rot={-15} />}
+      {L('M-50 -14h-14M-48 -26h-18M-46 -4h-10', '#FFFFFF', 2.4)}
+    </>}
+    {pose === 'peek' && <>{face(0, 0)}<P d={blob(-11, 14, 6, 4.5, seed + 17)} c={CAT.fur} sh /><P d={blob(11, 14, 6, 4.5, seed + 18)} c={CAT.fur} sh /></>}
+  </g>);
+}
+/** a blue fish key ring (the souvenir) */
+function FishToy({ x, y, s = 1, rot = 0, seed = 330 }: { x: number; y: number; s?: number; rot?: number; seed?: number }) {
+  return (<g transform={`translate(${x} ${y}) rotate(${rot}) scale(${s})`}>
+    <P d={cut([[10, 0], [20, -8], [19, 8]], seed, 0.3)} c={C.sea2} sh />
+    <P d={blob(0, 0, 13, 8, seed + 1, 0.04)} c="#6FB7E8" sh />
+    <circle cx={-6} cy={-1.5} r={1.8} fill="#1E2A4A" /><path d="M2 -6q3 6 0 12" fill="none" stroke="#fff" strokeWidth={1.2} opacity={0.8} />
+    <circle cx={-13} cy={-7} r={2.4} fill="none" stroke={C.yellow} strokeWidth={1.4} />
+  </g>);
+}
+/** a phone held up for the online tour */
+function Phone({ x, y, s = 1, rot = 0, seed = 340 }: { x: number; y: number; s?: number; rot?: number; seed?: number }) {
+  return <g transform={`translate(${x} ${y}) rotate(${rot}) scale(${s})`}><P d={rr(-7, -12, 14, 24, 3, seed)} c={C.dark} sh /><P d={rr(-5.5, -9.5, 11, 18, 1.5, seed + 1)} c="#BFE3F5" /><circle cx={0} cy={-3} r={2.6} fill={C.yellow} /></g>;
+}
+/** a market stall: striped paper awning, posts, counter */
+function Stall({ x, y, w, h = 120, c = C.red, seed = 350, children }: { x: number; y: number; w: number; h?: number; c?: string; seed?: number; children?: ReactNode }) {
+  const n = Math.max(3, Math.round(w / 26)); const sw = w / n;
+  return (<g>
+    <P d={rr(x + 4, y - h, 7, h, 2, seed)} c={C.wood2} sh /><P d={rr(x + w - 11, y - h, 7, h, 2, seed + 1)} c={C.wood2} sh />
+    {Array.from({ length: n }, (_, i) => <P key={i} d={cut([[x + i * sw, y - h - 26], [x + (i + 1) * sw, y - h - 26], [x + (i + 1) * sw, y - h], [x + (i + 0.5) * sw, y - h + 9], [x + i * sw, y - h]], seed + 2 + i, 0.4, 10)} c={i % 2 ? C.paper : c} sh={i === 0} />)}
+    {children}
+    <P d={rr(x - 4, y - 44, w + 8, 44, 3, seed + 20)} c={C.wood3} sh />
+    <P d={rr(x - 6, y - 48, w + 12, 8, 2, seed + 21)} c={C.wood} />
+  </g>);
+}
+/** a woven basket */
+function Basket({ x, y, s = 1, seed = 370, children }: { x: number; y: number; s?: number; seed?: number; children?: ReactNode }) {
+  return (<g transform={`translate(${x} ${y}) scale(${s})`}>
+    {children}
+    <P d={cut([[-30, -26], [30, -26], [24, 4], [-24, 4]], seed, 0.6)} c="#C8975E" sh o={0.25} />
+    {[-18, -6, 6, 18].map((px, i) => <path key={i} d={`M${px} -24L${px * 0.82} 2`} stroke="#9C6B3A" strokeWidth={1.4} opacity={0.7} />)}
+    <path d="M-28 -14H28M-26 -4H26" stroke="#9C6B3A" strokeWidth={1.4} opacity={0.7} />
+    <P d={rr(-33, -30, 66, 7, 3, seed + 1)} c="#D9AE78" />
+  </g>);
+}
+/** a made-up old palace (no real country): domes, columns, a big gate */
+function Palace({ x0, x1, y, h, seed = 380 }: { x0: number; x1: number; y: number; h: number; seed?: number }) {
+  const w = x1 - x0, cx = (x0 + x1) / 2;
+  return (<g>
+    <P d={rr(x0 + w * 0.02, y - h * 0.86, w * 0.12, h * 0.86, 2, seed)} c="#EAD9BC" sh /><P d={blob(x0 + w * 0.08, y - h * 0.88, w * 0.07, h * 0.1, seed + 1, 0.05)} c="#7FB0A8" sh />
+    <P d={rr(x1 - w * 0.14, y - h * 0.86, w * 0.12, h * 0.86, 2, seed + 2)} c="#EAD9BC" sh /><P d={blob(x1 - w * 0.08, y - h * 0.88, w * 0.07, h * 0.1, seed + 3, 0.05)} c="#7FB0A8" sh />
+    <P d={blob(cx, y - h * 0.78, w * 0.16, h * 0.2, seed + 4, 0.03, 16)} c="#E2B85C" sh />
+    <P d={rr(cx - 2, y - h * 1.04, 4, h * 0.1, 1, seed + 5)} c="#C99A3A" />
+    <P d={rr(x0 + w * 0.1, y - h * 0.62, w * 0.8, h * 0.62, 3, seed + 6)} c="#F3E6CC" sh />
+    <P d={rr(x0 + w * 0.08, y - h * 0.66, w * 0.84, h * 0.07, 2, seed + 7)} c="#D8C29C" />
+    {Array.from({ length: 8 }, (_, i) => i === 3 || i === 4 ? null : <P key={i} d={rr(x0 + w * (0.15 + i * 0.1), y - h * 0.56, w * 0.035, h * 0.56, 1, seed + 8 + i)} c="#FFF8E9" />)}
+    <P d={cut([[cx - w * 0.09, y], [cx - w * 0.09, y - h * 0.32], [cx - w * 0.05, y - h * 0.44], [cx, y - h * 0.47], [cx + w * 0.05, y - h * 0.44], [cx + w * 0.09, y - h * 0.32], [cx + w * 0.09, y]], seed + 20, 0.6)} c="#8A5A3B" />
+    <path d={`M${cx} ${y - h * 0.46}V${y}`} stroke="#6E4630" strokeWidth={1.4} />
+  </g>);
+}
+/** a big suitcase with stickers */
+function Suitcase({ x, y, s = 1, seed = 400 }: { x: number; y: number; s?: number; seed?: number }) {
+  return (<g transform={`translate(${x} ${y}) scale(${s})`}>
+    <path d="M-12 -70V-84H12V-70" fill="none" stroke={C.dark} strokeWidth={4} strokeLinecap="round" />
+    <P d={rr(-30, -72, 60, 72, 8, seed)} c="#4FA9A0" sh o={0.22} />
+    <path d="M-14 -68V-4M14 -68V-4" stroke="#3B8A82" strokeWidth={2.4} />
+    <P d={blob(-16, -46, 9, 9, seed + 1)} c={C.yellow} /><Txt x={-16} y={-43} s={6} t="★" c={C.red} />
+    <g transform="translate(13 -24) rotate(8)"><P d={rr(-14, -7, 28, 14, 2, seed + 2)} c={C.paper} /><Txt x={0} y={3} s={5.5} t="TSUKUBA" c={C.tsukuba} /></g>
+    <circle cx={-20} cy={3} r={4} fill={C.dark} /><circle cx={20} cy={3} r={4} fill={C.dark} />
+  </g>);
+}
+/** Mei's thick book of homestay rules */
+function RuleBook({ x, y, s = 1, rot = 0, seed = 410 }: { x: number; y: number; s?: number; rot?: number; seed?: number }) {
+  return (<g transform={`translate(${x} ${y}) rotate(${rot}) scale(${s})`}>
+    <P d={rr(-16, -20, 34, 42, 2, seed)} c="#FFF8E9" sh />
+    {[-14, -10, -6, -2, 2, 6, 10, 14].map(py => <path key={py} d={`M15 ${py}h2`} stroke="#C9B88F" strokeWidth={1} />)}
+    <P d={rr(-18, -22, 32, 42, 3, seed + 1)} c={C.red} />
+    <Txt x={-2} y={-6} s={9} t="100" c="#fff" /><Txt x={-2} y={5} s={6} t="RULES" c="#FFE2B8" />
+  </g>);
+}
+function Shoes({ x, y, s = 1, c = '#5B3A29', seed = 420 }: { x: number; y: number; s?: number; c?: string; seed?: number }) {
+  return <g transform={`translate(${x} ${y}) scale(${s})`}><P d={blob(-8, 0, 9, 4.6, seed)} c={c} sh /><P d={blob(9, 1, 9, 4.6, seed + 1)} c={c} sh /><path d="M-13 -2h7M4 -1h7" stroke="#fff" strokeOpacity={0.5} strokeWidth={1.2} /></g>;
+}
+/** kitchen timer: 3:00 */
+function Timer({ x, y, s = 1, seed = 430 }: { x: number; y: number; s?: number; seed?: number }) {
+  return (<g transform={`translate(${x} ${y}) scale(${s})`}>
+    <P d={blob(0, 0, 15, 15, seed, 0.02, 16)} c={C.orange} sh /><P d={blob(0, 1, 11, 10, seed + 1, 0.02, 16)} c="#fff" />
+    <Txt x={0} y={4} s={8} t="3:00" c={C.red2} /><P d={rr(-4, -19, 8, 6, 2, seed + 2)} c={C.red} />
+  </g>);
+}
+/** a table with its front edge (draw it in front of the people) */
+function Table({ x, y, w, seed = 440, c = C.wood }: { x: number; y: number; w: number; seed?: number; c?: string }) {
+  return <><P d={rr(x, y, w, 120, 4, seed)} c={c} sh /><P d={rr(x - 4, y - 6, w + 8, 12, 3, seed + 1)} c={C.wood3} /></>;
+}
+/** a plate; food = 0 (clean), 1 (a little), 2 (a big mountain) */
+function Plate({ x, y, s = 1, food = 0, seed = 450 }: { x: number; y: number; s?: number; food?: 0 | 1 | 2; seed?: number }) {
+  return (<g transform={`translate(${x} ${y}) scale(${s})`}>
+    <P d={blob(0, 0, 30, 9, seed, 0.03, 16)} c="#FFFFFF" sh /><ellipse cx={0} cy={-1} rx={19} ry={5} fill="#E8EEF5" />
+    {food === 1 && <><P d={blob(-6, -3, 7, 3.5, seed + 1)} c={C.yellow} /><P d={blob(5, -4, 4, 3.6, seed + 2)} c="#A0522D" /></>}
+    {food === 2 && <g className="pc-pop">
+      <P d={blob(0, -14, 26, 18, seed + 3, 0.1)} c={C.yellow} sh />
+      <path d="M-16 -16q8 -8 16 0q8 8 16 0M-14 -8q10 -6 20 0M-8 -24q6 -4 12 0" fill="none" stroke="#E0AE3E" strokeWidth={1.5} />
+      <P d={blob(-10, -28, 6, 5.5, seed + 4)} c="#A0522D" /><P d={blob(6, -30, 6, 5.5, seed + 5)} c="#A0522D" /><P d={blob(-1, -38, 5.5, 5, seed + 6)} c="#A0522D" />
+      <P d={blob(14, -18, 5, 4, seed + 7)} c={C.leaf2} />
+    </g>}
+  </g>);
+}
+function Sofa({ x, y, w, c = '#C97B7B', seed = 460 }: { x: number; y: number; w: number; c?: string; seed?: number }) {
+  return (<g>
+    <P d={rr(x, y - 70, w, 50, 10, seed)} c={c} sh />
+    <P d={rr(x - 10, y - 40, w + 20, 34, 8, seed + 1)} c="#B86767" sh />
+    <P d={rr(x - 16, y - 54, 22, 50, 8, seed + 2)} c={c} sh /><P d={rr(x + w - 6, y - 54, 22, 50, 8, seed + 3)} c={c} sh />
+    <P d={blob(x + w * 0.25, y - 56, 16, 12, seed + 4)} c={C.yellow} /><P d={blob(x + w * 0.75, y - 56, 16, 12, seed + 5)} c={C.sky2} />
+  </g>);
+}
+/** a tablet with an article on it (children are drawn inside its screen) */
+function Tablet({ x, y, w, h, rot = 0, seed = 470, children }: { x: number; y: number; w: number; h: number; rot?: number; seed?: number; children?: ReactNode }) {
+  return (<g transform={`translate(${x} ${y}) rotate(${rot})`}>
+    <P d={rr(-w / 2, -h / 2, w, h, 10, seed)} c={C.dark} sh o={0.3} />
+    <P d={rr(-w / 2 + 7, -h / 2 + 7, w - 14, h - 14, 4, seed + 1)} c="#FFFDF6" />
+    {children}
+  </g>);
+}
+/** a bookshelf full of paper books */
+function Shelf({ x, y, w, h, seed = 480 }: { x: number; y: number; w: number; h: number; seed?: number }) {
+  const rows = Math.max(2, Math.round(h / 52)); const rh = h / rows; const cols = [C.pink2, C.sky2, C.yellow, C.green, C.orange, C.blue, C.tsukuba2, C.red];
+  const r = rng(seed); const books: ReactNode[] = [];
+  for (let i = 0; i < rows; i++) { let bx = x + 8; let k = 0; while (bx < x + w - 14) { const bw = 7 + r() * 7; const bh = rh * (0.55 + r() * 0.3); books.push(<P key={i + '-' + k} d={rr(bx, y + (i + 1) * rh - 4 - bh, bw, bh, 1, seed + i * 40 + k)} c={cols[(i * 3 + k) % cols.length]} />); bx += bw + 1.5; k++; } }
+  return <g><P d={rr(x, y, w, h, 3, seed + 900)} c={C.wood} sh /><P d={rr(x + 5, y + 5, w - 10, h - 10, 2, seed + 901)} c="#7A4A2A" />{books}{Array.from({ length: rows - 1 }, (_, i) => <path key={i} d={`M${x + 5} ${y + (i + 1) * rh}H${x + w - 5}`} stroke={C.wood3} strokeWidth={3} />)}</g>;
+}
+const OT = { fur: '#8B6A55', fur2: '#6E5242', face: '#E8D4BC' };
+/** a soft sea-otter toy (Sora's) */
+function Plush({ x, y, s = 1, seed = 500 }: { x: number; y: number; s?: number; seed?: number }) {
+  return (<g transform={`translate(${x} ${y}) scale(${s})`}>
+    <P d={blob(0, 8, 14, 16, seed, 0.06)} c={OT.fur} sh /><P d={blob(0, 10, 8, 10, seed + 1)} c={OT.face} />
+    <P d={blob(0, -12, 13, 11, seed + 2, 0.04)} c={OT.fur} sh /><P d={blob(0, -9, 9, 7, seed + 3)} c={OT.face} />
+    <circle cx={-4.5} cy={-13} r={1.7} fill="#231915" /><circle cx={4.5} cy={-13} r={1.7} fill="#231915" /><ellipse cx={0} cy={-8.5} rx={2.6} ry={1.8} fill="#231915" />
+    <P d={blob(-11, -20, 3.6, 3.2, seed + 4)} c={OT.fur2} /><P d={blob(11, -20, 3.6, 3.2, seed + 5)} c={OT.fur2} />
+  </g>);
+}
+/** a real sea otter floating on its back, holding a shell; one paw waves */
+function Otter({ x, y, s = 1, seed = 510 }: { x: number; y: number; s?: number; seed?: number }) {
+  return (<g transform={`translate(${x} ${y}) scale(${s})`}>
+    <P d={blob(34, 2, 12, 6, seed, 0.1)} c={OT.fur2} sh />
+    <P d={blob(0, 0, 38, 15, seed + 1, 0.05)} c={OT.fur} sh />
+    <P d={blob(-4, -4, 22, 9, seed + 2, 0.06)} c="#A2826B" />
+    <P d={blob(-38, -10, 15, 13, seed + 3, 0.04)} c={OT.fur} sh /><P d={blob(-40, -8, 11, 8, seed + 4)} c={OT.face} />
+    <circle cx={-45} cy={-12} r={1.8} fill="#231915" /><circle cx={-35} cy={-13} r={1.8} fill="#231915" /><ellipse cx={-40} cy={-7} rx={2.6} ry={1.8} fill="#231915" />
+    {L('M-46 -5l-8 -1M-46 -3l-8 2M-34 -5l7 -2M-34 -3l7 1', '#5A4436', 0.7)}
+    <P d={cut([[-10, -16], [2, -22], [10, -14], [0, -10]], seed + 5, 0.3)} c="#F2D7C9" sh />
+    <P d={blob(-8, -14, 4, 3.4, seed + 6)} c={OT.fur2} /><P d={blob(8, -15, 4, 3.4, seed + 7)} c={OT.fur2} />
+    <g transform="translate(-20 -12)"><g className="pc-wave"><P d={rr(-3, -22, 6, 22, 3, seed + 8)} c={OT.fur} /><P d={blob(0, -23, 4.4, 4, seed + 9)} c={OT.fur2} /></g></g>
+  </g>);
+}
+/** a paper poster with a few lines of text */
+function Poster({ x, y, w, h, rot = 0, c = C.paper, seed = 520, children }: { x: number; y: number; w: number; h: number; rot?: number; c?: string; seed?: number; children?: ReactNode }) {
+  return <g transform={`translate(${x} ${y}) rotate(${rot})`}><P d={rr(-w / 2, -h / 2, w, h, 3, seed)} c={c} sh /><circle cx={-w / 2 + 7} cy={-h / 2 + 7} r={2.6} fill={C.red} /><circle cx={w / 2 - 7} cy={-h / 2 + 7} r={2.6} fill={C.blue} />{children}</g>;
+}
+function PaintCup({ x, y, c = C.blue, seed = 530 }: { x: number; y: number; c?: string; seed?: number }) {
+  return <g transform={`translate(${x} ${y})`}><P d={cut([[-11, -18], [11, -18], [9, 0], [-9, 0]], seed, 0.5)} c="#FFFFFF" sh /><P d={blob(0, -17, 10, 3, seed + 1)} c={c} /><P d={rr(3, -40, 4, 26, 2, seed + 2)} c={C.wood3} /><P d={blob(5, -42, 3, 4, seed + 3)} c={c} /></g>;
+}
+function TrashBag({ x, y, s = 1, c = '#9BC48A', seed = 540 }: { x: number; y: number; s?: number; c?: string; seed?: number }) {
+  return <g transform={`translate(${x} ${y}) scale(${s})`}><P d={blob(0, -14, 15, 15, seed, 0.12)} c={c} sh /><P d={cut([[-4, -28], [4, -28], [7, -36], [-7, -36]], seed + 1, 0.3)} c={c} /><path d="M-6 -27h12" stroke="#5E8A4E" strokeWidth={2} /></g>;
+}
+function Rock({ x, y, rx, ry, c = '#9A9187', seed = 550 }: { x: number; y: number; rx: number; ry: number; c?: string; seed?: number }) {
+  return <><P d={blob(x, y, rx, ry, seed, 0.12, 10)} c={c} sh /><P d={blob(x - rx * 0.25, y - ry * 0.35, rx * 0.45, ry * 0.3, seed + 1, 0.1)} c="#B4ACA2" /></>;
+}
+/** a lying-down doll (Sora "sleeping like a sea otter"): the doll is turned on its back */
+function Lying({ x, y, ...p }: { x: number; y: number } & Omit<PersonP, 'x' | 'y'>) {
+  return <g transform={`translate(${x} ${y}) rotate(-90)`}><Person x={0} y={0} {...p} /></g>;
+}
 
 /* ---------- the scenes of comic 1 ---------- */
 export type Layer = { z: number; node: ReactNode; peek?: boolean };
@@ -474,6 +677,320 @@ const SCENES: Record<string, Scene[]> = {
         <g transform="translate(398 206)"><P d={rr(-13, -28, 26, 42, 2, 214)} c={C.orange} sh /><P d={cut([[-13, -28], [13, -28], [6, -38], [-6, -38]], 215, 0.3)} c="#FFE2B8" /><P d={blob(0, -10, 8, 8, 216)} c={C.yellow} /><Txt x={0} y={8} s={6} t="BRAZIL" c="#7A3A10" /></g>
       </> },
       { z: 0.9, node: <Globe x={300} y={190} r={26} seed={217} cls="pc-spin" /> },
+    ] },
+  ],
+  /* ===== Comic 2 · NH1 Unit 7 "The Cat Takes the Tour!" ===== */
+  'cat-tour': [
+    /* 1 · Mei's classroom in Tsukuba watches Lina's online tour on the TV */
+    { ...WIDE, layers: [
+      { z: -1, node: <>{room(600, 300, '#F2E6D0', 600)}
+        <g transform="translate(560 150)"><P d={rr(-26, -20, 52, 40, 3, 601)} c={C.paper} sh /><P d={rr(-22, -8, 44, 24, 2, 602)} c={C.sky} /><Txt x={0} y={-9} s={9} t="MON" c={C.blue} /><Txt x={0} y={12} s={15} t="12" /></g>
+      </> },
+      { z: -0.55, node: <>
+        <P d={rr(-20, 250, 640, 80, 0, 603)} c={C.wood3} />
+        {[0, 1, 2, 3, 4, 5].map(i => <path key={i} d={`M${-20 + i * 120} 254L${10 + i * 120} 300`} stroke={C.wood} strokeWidth={1.4} opacity={0.6} />)}
+        <P d={rr(268, 200, 10, 52, 2, 604)} c={C.dark} /><P d={rr(322, 200, 10, 52, 2, 605)} c={C.dark} /><P d={rr(240, 244, 120, 8, 3, 606)} c={C.dark} />
+        <P d={rr(178, 64, 244, 150, 10, 607)} c={C.dark} sh o={0.3} />
+        <svg x={190} y={76} width={220} height={126} viewBox="190 76 220 126" overflow="hidden">
+          <rect x={190} y={76} width={220} height={126} fill="#FCEBD0" />
+          <Cloud x={232} y={100} s={0.5} seed={608} cls="pc-drift" />
+          <Stall x={300} y={214} w={120} h={70} seed={609} />
+          <Basket x={390} y={168} s={0.55} seed={610}><g className="pc-sway"><path d="M8 -26C16 -38 10 -48 2 -50" fill="none" stroke={CAT.fur} strokeWidth={6} strokeLinecap="round" /></g></Basket>
+          <Person x={262} y={226} h={110} who="lina" armL={160} animL="pc-wave" armR={-20} mouth="open" boil={false} seed={611} />
+        </svg>
+        <circle cx={300} cy={208} r={2.4} fill={C.red} />
+      </> },
+      peek(170, 256),
+      { z: 0, node: <>
+        <Person x={84} y={290} h={172} who="sora" armL={-20} armR={-100} animR="pc-point" mouth="smile" look={6} seed={612} />
+        <Person x={500} y={290} h={170} who="mei" flip armL={160} animL="pc-wave" armR={14} mouth="open" seed={613} />
+      </> },
+      { z: 0.9, node: <>
+        <P d={rr(-30, 258, 200, 70, 4, 614)} c={C.wood} sh /><P d={rr(-34, 252, 208, 10, 3, 615)} c={C.wood3} />
+        <P d={rr(430, 258, 200, 70, 4, 616)} c={C.wood} sh /><P d={rr(426, 252, 208, 10, 3, 617)} c={C.wood3} />
+        <Pencil x={120} y={246} rot={84} seed={618} /><Book x={470} y={244} w={24} h={14} c={C.green} rot={-6} seed={619} />
+      </> },
+    ] },
+    /* 2 · "I come to this market every day. People are buying souvenirs now." */
+    { ...SQ, layers: [
+      { z: -1, node: <><rect x={-40} y={-40} width={380} height={380} fill="#FCEBD0" /><g transform="translate(60 60)"><g className="pc-spin-slow"><P d={blob(0, 0, 18, 18, 620, 0.03, 16)} c={C.yellow} sh /></g></g><Cloud x={210} y={60} s={0.6} seed={621} cls="pc-drift" /></> },
+      { z: -0.7, node: <><House x={-30} y={210} w={80} h={70} c="#EBC9A6" seed={622} /><House x={60} y={205} w={70} h={56} c="#F2DAB8" seed={623} /><P d={band(-40, 340, 205, 2, 2, 340, 624)} c={C.sand} /></> },
+      { z: -0.55, node: <Stall x={150} y={262} w={150} h={120} c={C.blue} seed={625}>
+        {[172, 204, 236, 268].map((fx, i) => <g key={i}><path d={`M${fx} 116v14`} stroke="#9C6B3A" strokeWidth={1} /><g transform={`translate(${fx} 136)`}><g className={i % 2 ? 'pc-sway' : undefined}><FishToy x={0} y={0} s={0.6} rot={90} seed={626 + i} /></g></g></g>)}
+      </Stall> },
+      { z: -0.3, node: <>
+        <Person x={196} y={262} h={120} who="kid1" armL={-60} armR={20} mouth="smile" seed={630} holdL={<FishToy x={12} y={-52} s={0.8} seed={631} />} />
+        <Person x={262} y={264} h={116} who="kid2" flip armL={-120} armR={-20} mouth="open" seed={632} holdL={<FishToy x={16} y={-88} s={0.8} seed={633} />} />
+      </> },
+      peek(236, 274),
+      { z: 0, node: <Person x={88} y={306} h={192} who="lina" armL={160} armR={-100} animR="pc-point" mouth="open" seed={634}
+        holdL={<Phone x={-24} y={-110} s={1} rot={-10} />} /> },
+      { z: 0.9, node: <Basket x={262} y={306} s={1.15} seed={635}><FishToy x={-12} y={-30} s={0.9} rot={-20} seed={636} /><FishToy x={10} y={-32} s={0.9} rot={15} seed={637} /></Basket> },
+    ] },
+    /* 3 · A cat appears behind Lina. "Are you looking at the cat?" */
+    { ...SQ, layers: [
+      { z: -1, node: <><rect x={-40} y={-40} width={380} height={380} fill="#FCEBD0" /><Cloud x={80} y={52} s={0.55} seed={640} cls="pc-drift2" /></> },
+      { z: -0.55, node: <Stall x={140} y={262} w={160} h={128} c={C.red} seed={641}>
+        {[160, 196, 232, 268].map((fx, i) => <g key={i}><path d={`M${fx} 104v14`} stroke="#9C6B3A" strokeWidth={1} /><FishToy x={fx} y={126} s={0.6} rot={90} seed={642 + i} /></g>)}
+      </Stall> },
+      { z: -0.3, node: <Basket x={238} y={216} s={1} seed={646}><g className="pc-pop"><Cat x={0} y={-36} s={1.05} pose="peek" seed={647} /></g></Basket> },
+      peek(38, 280),
+      { z: 0, node: <Person x={116} y={306} h={186} who="lina" armL={-130} armR={20} mouth="open" look={-4} seed={648}
+        holdL={<Phone x={18} y={-96} s={1} rot={8} />} /> },
+      { z: 0.9, node: <><P d={blob(16, 300, 40, 30, 649, 0.12)} c={C.leaf} sh /><P d={blob(-6, 284, 22, 18, 650)} c={C.leaf2} /><P d={blob(296, 304, 30, 26, 651, 0.12)} c={C.green2} sh /></> },
+    ] },
+    /* 4 · The cat runs off with a souvenir */
+    { ...SQ, layers: [
+      { z: -1, node: <><rect x={-40} y={-40} width={380} height={380} fill="#FCEBD0" /><Cloud x={230} y={56} s={0.55} seed={660} cls="pc-drift" /></> },
+      { z: -0.55, node: <Stall x={150} y={262} w={150} h={124} c={C.red} seed={661}>
+        {[170, 206, 270].map((fx, i) => <g key={i}><path d={`M${fx} 112v14`} stroke="#9C6B3A" strokeWidth={1} /><FishToy x={fx} y={132} s={0.6} rot={90} seed={662 + i} /></g>)}
+      </Stall> },
+      { z: -0.1, node: <><g transform="translate(206 176)"><g className="pc-pop"><Cat x={0} y={0} s={1.25} pose="run" fish seed={665} /></g></g>
+        <g className="pc-twinkle"><FishToy x={168} y={124} s={0.7} rot={-40} seed={666} /></g><g className="pc-twinkle2"><FishToy x={278} y={150} s={0.7} rot={30} seed={667} /></g></> },
+      peek(266, 280),
+      { z: 0, node: <Person x={82} y={306} h={180} who="lina" armL={160} armR={-160} mouth="o" seed={668} holdL={<Phone x={-24} y={-108} s={1} rot={-14} />} /> },
+      { z: 0.9, node: <Basket x={262} y={308} s={1.1} seed={669}><FishToy x={0} y={-30} s={0.9} rot={10} seed={670} /></Basket> },
+    ] },
+    /* 5 · "What are you doing now?" "I'm running to the old palace!" */
+    { ...SQ, layers: [
+      { z: -1, node: <><rect x={-40} y={-40} width={380} height={380} fill="#D9ECF6" /><Cloud x={240} y={48} s={0.6} seed={680} cls="pc-drift" /></> },
+      { z: -0.7, node: <Palace x0={-10} x1={310} y={222} h={150} seed={681} /> },
+      { z: -0.45, node: <><P d={rr(-40, 218, 380, 120, 0, 682)} c="#D8CFC2" />{[0, 1, 2, 3, 4, 5, 6].map(i => <P key={i} d={rr(-20 + i * 52, 236 + (i % 2) * 14, 40, 10, 3, 683 + i)} c="#C7BCAD" />)}</> },
+      peek(266, 250),
+      { z: 0, node: <>
+        <Person x={102} y={300} h={180} who="lina" armL={60} armR={-60} mouth="open" look={8} seed={690} holdL={<Phone x={-40} y={-50} s={1} rot={40} />} />
+        {L('M30 200h-24M34 222h-30M28 244h-20', '#FFFFFF', 3)}
+        <g transform="translate(232 290)"><g className="pc-pop"><Cat x={0} y={0} s={1} pose="run" fish seed={691} /></g></g>
+      </> },
+      { z: 0.9, node: <><P d={rr(282, 150, 8, 160, 2, 692)} c={C.dark} sh /><P d={blob(286, 146, 14, 12, 693)} c="#FFF2A8" sh /><P d={blob(300, 300, 30, 28, 694, 0.12)} c={C.leaf} sh /></> },
+    ] },
+    /* 6 · At the palace: the cat is the famous tour guide */
+    { ...WIDE, layers: [
+      { z: -1, node: <><rect x={-40} y={-40} width={680} height={380} fill="#D9ECF6" /><Cloud x={120} y={60} s={0.9} seed={700} cls="pc-drift" /><Cloud x={500} y={50} s={0.7} seed={701} cls="pc-drift2" /></> },
+      { z: -0.7, node: <Palace x0={70} x1={530} y={228} h={176} seed={702} /> },
+      { z: -0.5, node: <><P d={rr(-40, 224, 680, 120, 0, 703)} c="#D8CFC2" /><P d={rr(150, 214, 300, 14, 3, 704)} c="#E8DCC6" sh /><P d={rr(120, 226, 360, 14, 3, 705)} c="#E2D4BB" sh /></> },
+      { z: -0.2, node: <><P d={rr(300, 168, 64, 60, 3, 706)} c="#EFE3CB" sh /><P d={rr(294, 162, 76, 10, 3, 707)} c="#D8C29C" />
+        <Cat x={332} y={164} s={1.1} pose="sit" crown fish seed={708} />
+        <g className="pc-twinkle"><Star x={290} y={110} r={6} seed={709} /></g><g className="pc-twinkle2"><Star x={378} y={96} r={5} seed={710} /></g></> },
+      peek(566, 274),
+      { z: 0, node: <>
+        <Person x={122} y={292} h={176} who="lina" armL={160} armR={-30} mouth="open" look={6} seed={711} holdL={<Phone x={-24} y={-110} s={1} rot={-10} />} />
+        <Person x={462} y={292} h={150} who="kid1" flip armL={160} armR={10} mouth="o" seed={712} holdL={<Phone x={-24} y={-110} s={1.1} rot={-6} />} />
+        <Person x={528} y={294} h={144} who="kid2" flip armL={150} armR={-20} mouth="smile" seed={713} holdL={<Phone x={-22} y={-108} s={1.1} rot={-10} />} />
+      </> },
+      { z: 0.95, node: <><g transform="translate(36 300)"><P d={cut([[-34, -34], [34, -34], [26, 10], [-26, 10]], 714, 0.6)} c={C.orange} sh /><P d={blob(-12, -44, 12, 12, 715)} c={C.pink2} /><P d={blob(10, -46, 13, 12, 716)} c={C.yellow} /><P d={blob(0, -56, 10, 10, 717)} c={C.red} /></g>
+        <g transform="translate(590 302)"><P d={cut([[-38, -34], [38, -34], [30, 10], [-30, 10]], 718, 0.6)} c={C.orange} sh /><P d={blob(-14, -44, 13, 12, 719)} c={C.pink2} /><P d={blob(10, -46, 13, 12, 720)} c={C.yellow} /><P d={blob(-2, -56, 11, 10, 721)} c={C.red} /></g></> },
+    ] },
+  ],
+
+  /* ===== Comic 3 · NH2 Unit 4 "Mei, the Perfect Guest?" ===== */
+  'perfect-guest': [
+    /* 1 · Mei arrives with a big suitcase and a book of 100 rules */
+    { ...WIDE, layers: [
+      { z: -1, node: <><rect x={-40} y={-40} width={680} height={380} fill="#CFE9F7" /><Cloud x={110} y={70} s={0.9} seed={800} cls="pc-drift" /><Cloud x={300} y={40} s={0.6} seed={801} cls="pc-drift2" /></> },
+      { z: -0.7, node: <><P d={band(-40, 640, 200, 8, 1.5, 340, 802)} c={C.grass} /><Tree x={40} y={210} s={1.1} seed={803} cls="pc-sway" /></> },
+      { z: -0.55, node: <>
+        <P d={cut([[330, 92], [490, 26], [650, 92]], 804, 1)} c="#C97858" sh />
+        <P d={rr(345, 90, 290, 172, 3, 805)} c="#F3DDBF" sh />
+        <P d={rr(372, 120, 56, 46, 3, 806)} c={C.sky2} /><path d="M400 120v46M372 143h56" stroke="#F3DDBF" strokeWidth={3} />
+        <P d={rr(560, 120, 56, 46, 3, 807)} c={C.sky2} /><path d="M588 120v46M560 143h56" stroke="#F3DDBF" strokeWidth={3} />
+        <P d={rr(470, 160, 76, 102, 3, 808)} c="#5B3A29" /><P d={rr(462, 154, 92, 10, 2, 809)} c="#C99D6B" />
+        <P d={rr(440, 258, 140, 12, 2, 810)} c="#CFC4B4" sh />
+        <P d={rr(-40, 262, 680, 80, 0, 811)} c="#D8CFC2" />
+      </> },
+      peek(50, 268),
+      { z: 0, node: <>
+        <Person x={275} y={288} h={176} who="mei" armL={-40} armR={40} mouth="open" seed={812} holdL={<RuleBook x={4} y={-56} s={0.95} seed={813} />} />
+        <Person x={472} y={266} h={164} who="lina" flip armL={160} animL="pc-wave" armR={14} mouth="open" seed={814} />
+        <Person x={530} y={264} h={194} who="mom" flip armL={-30} armR={20} mouth="smile" seed={815} />
+      </> },
+      { z: 0.3, node: <Suitcase x={192} y={292} s={1.15} seed={816} /> },
+      { z: 0.95, node: <><P d={blob(30, 300, 56, 38, 817, 0.12)} c={C.leaf} sh /><P d={blob(6, 278, 24, 18, 818)} c={C.leaf2} /><P d={blob(54, 276, 7, 7, 819)} c={C.pink2} /><P d={blob(20, 266, 6, 6, 820)} c={C.yellow} /></> },
+    ] },
+    /* 2 · "You don't have to take off your shoes here." */
+    { ...SQ, layers: [
+      { z: -1, node: <>{room(300, 300, '#F4E4C9', 830)}
+        <g transform="translate(150 70)"><P d={rr(-30, -22, 60, 44, 3, 831)} c={C.wood} sh /><P d={rr(-24, -16, 48, 32, 2, 832)} c="#CDEBF8" /><Tsukuba x0={-24} x1={24} y={16} h={16} seed={833} /></g>
+        {[40, 260].map((hx, i) => <P key={i} d={blob(hx, 70, 5, 5, 834 + i)} c={C.wood2} />)}
+      </> },
+      { z: -0.55, node: <><P d={rr(-20, 244, 340, 80, 0, 836)} c={C.wood3} />{[0, 1, 2, 3].map(i => <path key={i} d={`M${-20 + i * 100} 248L${10 + i * 100} 300`} stroke={C.wood} strokeWidth={1.4} opacity={0.6} />)}</> },
+      peek(260, 274),
+      { z: 0, node: <>
+        <Person x={66} y={300} h={180} who="mei" armL={-40} armR={40} mouth="o" seed={837} holdL={<Shoes x={4} y={-50} s={1} />} />
+        <Person x={198} y={302} h={200} who="mom" flip armL={120} armR={10} mouth="smile" seed={838} />
+      </> },
+      { z: 0.9, node: <><P d={rr(20, 290, 150, 26, 4, 839)} c="#C96E5B" sh /><Txt x={95} y={308} s={11} t="WELCOME" c="#FFE2B8" /></> },
+      { z: 0.95, node: <g transform="translate(276 304)"><P d={rr(-20, -46, 6, 44, 2, 840)} c={C.blue} /><P d={rr(6, -52, 6, 50, 2, 841)} c={C.red} /><P d={cut([[-24, -30], [24, -30], [20, 4], [-20, 4]], 842, 0.6)} c={C.navy} sh /></g> },
+    ] },
+    /* 3 · "We must save water." "Three minutes!" */
+    { ...SQ, layers: [
+      { z: -1, node: <><rect x={-40} y={-40} width={380} height={380} fill="#CFE6EE" />
+        {Array.from({ length: 8 }, (_, i) => <path key={'h' + i} d={`M-40 ${i * 40}H340`} stroke="#FFFFFF" strokeOpacity={0.6} strokeWidth={2} />)}
+        {Array.from({ length: 9 }, (_, i) => <path key={'v' + i} d={`M${i * 40} -40V340`} stroke="#FFFFFF" strokeOpacity={0.6} strokeWidth={2} />)}
+      </> },
+      { z: -0.55, node: <>
+        <P d={rr(134, -40, 8, 150, 2, 850)} c={C.grey} /><P d={cut([[124, 108], [152, 108], [146, 120], [130, 120]], 851, 0.4)} c={C.grey} sh />
+        <g className="pc-twinkle">{[[130, 140], [146, 160], [136, 186], [152, 206]].map(([dx, dy], i) => <P key={i} d={blob(dx, dy, 3, 5, 852 + i)} c={C.sea} />)}</g>
+        <g className="pc-twinkle2">{[[140, 132], [128, 170], [150, 182], [134, 214]].map(([dx, dy], i) => <P key={i} d={blob(dx, dy, 3, 5, 860 + i)} c={C.sea2} />)}</g>
+        <P d={rr(-20, 246, 340, 80, 0, 870)} c="#E8EEF5" />
+      </> },
+      peek(230, 244),
+      { z: 0, node: <>
+        <Person x={70} y={300} h={180} who="mei" armL={160} armR={30} mouth="open" seed={871} holdL={<Timer x={-24} y={-110} s={1.1} />} />
+        <g transform="translate(70 300) scale(1.44)"><P d={cut([[2, -80], [14, -80], [16, -46], [6, -44]], 872, 0.5)} c={C.pink2} /></g>
+        <Person x={206} y={304} h={196} who="mom" flip armL={165} animL="pc-point" armR={10} mouth="smile" seed={873} />
+      </> },
+      { z: 0.9, node: <><P d={rr(170, 258, 170, 70, 18, 874)} c="#FFFFFF" sh o={0.22} /><P d={rr(176, 252, 158, 12, 6, 875)} c="#E8EEF5" />
+        <g transform="translate(212 252)"><g className="pc-bob"><P d={blob(0, -6, 10, 8, 876)} c={C.yellow} sh /><P d={blob(7, -15, 7, 6, 877)} c={C.yellow} /><P d={cut([[13, -15], [19, -13], [13, -11]], 878, 0.2)} c={C.orange} /><circle cx={8} cy={-17} r={1.2} fill="#231915" /></g></g></> },
+    ] },
+    /* 4 · Rule 52: finish everything! → "Your plate is clean! Have some more!" */
+    { ...SQ, layers: [
+      { z: -1, node: <>{room(300, 300, '#F7E3C8', 880)}
+        <Window x={196} y={46} w={80} h={66} seed={881}><rect x={196} y={46} width={80} height={66} fill="#FBD3A8" /><P d={blob(236, 100, 14, 14, 882)} c={C.orange} /></Window>
+      </> },
+      { z: 0, node: <>
+        <Person x={84} y={330} h={200} who="mei" armL={-60} armR={30} mouth="flat" look={-4} seed={883} holdL={<Pencil x={22} y={-60} len={26} rot={-20} c={C.grey} seed={884} />} />
+        <g className="pc-twinkle"><P d={blob(124, 168, 4, 6, 885)} c={C.sea} /></g><g className="pc-twinkle2"><P d={blob(44, 160, 3.4, 5, 886)} c={C.sea} /></g>
+        <Person x={222} y={318} h={200} who="mom" flip armL={-78} armR={20} mouth="open" seed={887} holdL={<Plate x={44} y={-56} s={0.8} food={2} seed={888} />} />
+      </> },
+      peek(278, 214),
+      { z: 0.9, node: <><Table x={-20} y={236} w={340} seed={889} /><Plate x={92} y={240} s={1} food={0} seed={890} />
+        <g transform="translate(286 238)"><P d={cut([[-12, -38], [12, -38], [14, 0], [-14, 0]], 891, 0.5)} c="#DCEFF7" sh /><P d={cut([[-12, -24], [12, -24], [13, 0], [-13, 0]], 892, 0.5)} c={C.sky2} /></g></> },
+    ] },
+    /* 5 · Lina's advice: "You don't have to finish it. Leave a little." */
+    { ...SQ, layers: [
+      { z: -1, node: <>{room(300, 300, '#F7E3C8', 900)}
+        <Window x={20} y={150} w={60} h={50} seed={901}><rect x={20} y={150} width={60} height={50} fill="#FBD3A8" /></Window>
+      </> },
+      { z: 0, node: <>
+        <Person x={80} y={330} h={200} who="mei" armL={-40} armR={30} mouth="o" seed={902} />
+        <g transform="translate(130 128)"><g className="pc-twinkle"><P d={blob(0, 0, 10, 11, 903)} c="#FFF2A8" sh /><P d={rr(-4, 9, 8, 6, 2, 904)} c={C.grey} /><path d="M-15 -8l-5-3M15 -8l5-3M0 -15v-6" stroke={C.yellow} strokeWidth={2.2} strokeLinecap="round" /></g></g>
+        <Person x={206} y={328} h={196} who="lina" flip armL={20} armR={-110} animR="pc-point" mouth="open" look={-6} seed={905} />
+      </> },
+      peek(26, 214),
+      { z: 0.9, node: <><Table x={-20} y={236} w={340} seed={906} /><Plate x={92} y={240} s={1} food={1} seed={907} />
+        <g transform="translate(18 238)"><P d={cut([[-12, -38], [12, -38], [14, 0], [-14, 0]], 908, 0.5)} c="#DCEFF7" sh /><P d={cut([[-12, -24], [12, -24], [13, 0], [-13, 0]], 909, 0.5)} c={C.sky2} /></g></> },
+    ] },
+    /* 6 · Talking with the host family is fun */
+    { ...WIDE, layers: [
+      { z: -1, node: <>{room(600, 300, '#E9DCEF', 920)}
+        <Window x={250} y={92} w={100} h={64} seed={921}><rect x={250} y={92} width={100} height={64} fill="#33406F" /><P d={blob(330, 112, 9, 9, 922)} c="#FFF2A8" /><Star x={270} y={108} r={4} seed={923} cls="pc-twinkle" /><Star x={296} y={130} r={3} seed={924} cls="pc-twinkle2" /></Window>
+        <g transform="translate(36 260)"><P d={rr(-3, -150, 6, 150, 2, 925)} c={C.dark} /><P d={cut([[-22, -150], [22, -150], [14, -184], [-14, -184]], 926, 0.5)} c="#FFE9A8" sh /></g>
+      </> },
+      { z: -0.55, node: <><P d={rr(-20, 250, 640, 80, 0, 927)} c={C.wood3} /><Sofa x={380} y={262} w={190} seed={928} /></> },
+      peek(278, 244),
+      { z: 0, node: <>
+        <Person x={150} y={290} h={168} who="lina" armL={160} animL="pc-cheer" armR={-160} animR="pc-cheer2" mouth="open" seed={929} />
+        <Person x={300} y={292} h={176} who="mei" armL={-40} armR={40} mouth="open" look={-4} seed={930} />
+        <Person x={500} y={290} h={190} who="mom" flip armL={-40} armR={20} mouth="smile" look={4} seed={931} />
+      </> },
+      { z: 0.3, node: <RuleBook x={396} y={286} s={0.9} rot={70} seed={932} /> },
+      { z: 0.9, node: <><P d={rr(170, 266, 260, 60, 4, 933)} c={C.wood} sh /><P d={rr(164, 260, 272, 10, 3, 934)} c={C.wood3} />
+        <g transform="translate(236 258)"><P d={rr(-30, -6, 60, 6, 1, 935)} c={C.paper} sh /><P d={rr(-24, -10, 14, 6, 1, 936)} c={C.red} /><P d={rr(4, -10, 14, 6, 1, 937)} c={C.blue} /></g>
+        <g transform="translate(360 258)"><P d={cut([[-8, -14], [8, -14], [6, 0], [-6, 0]], 938, 0.3)} c="#FFFFFF" sh /><P d={cut([[16, -14], [32, -14], [30, 0], [18, 0]], 939, 0.3)} c={C.pink} sh /></g></> },
+    ] },
+  ],
+
+  /* ===== Comic 4 · NH3 Unit 3 "Operation: Sea Otter" ===== */
+  'sea-otter': [
+    /* 1 · The library: "Sea otters are in danger!" */
+    { ...WIDE, layers: [
+      { z: -1, node: <>{room(600, 300, '#E7EEF5', 1000)}
+        <Window x={300} y={80} w={110} h={80} seed={1001}><rect x={300} y={80} width={110} height={80} fill="#CDEBF8" /><Tsukuba x0={290} x1={420} y={166} h={56} seed={1002} /></Window>
+      </> },
+      { z: -0.55, node: <><P d={rr(-20, 250, 640, 80, 0, 1003)} c="#C9B7A0" /><Shelf x={-14} y={60} w={160} h={194} seed={1004} /><Shelf x={480} y={60} w={150} h={194} seed={1005} /></> },
+      peek(218, 250),
+      { z: 0, node: <>
+        <Person x={238} y={292} h={176} who="mei" armL={-40} armR={40} mouth="open" seed={1006}
+          holdL={<Tablet x={4} y={-54} w={36} h={26} seed={1007}><P d={blob(-4, 0, 6, 4, 1008)} c={OT.fur} /><path d="M5 -3h6M5 1h6M5 5h4" stroke={C.grey} strokeWidth={1} /></Tablet>} />
+        <Person x={456} y={294} h={180} who="sora" flip armL={-50} armR={50} mouth="o" seed={1009} holdL={<Plush x={6} y={-40} s={0.9} seed={1010} />} />
+      </> },
+      { z: 0.9, node: <><P d={rr(120, 262, 360, 70, 4, 1011)} c={C.wood} sh /><P d={rr(114, 256, 372, 10, 3, 1012)} c={C.wood3} />
+        <Book x={150} y={244} w={34} h={10} c={C.red} seed={1013} /><Book x={152} y={234} w={30} h={10} c={C.sky2} seed={1014} /><Book x={148} y={224} w={32} h={10} c={C.yellow} seed={1015} /></> },
+    ] },
+    /* 2 · The article: population went down */
+    { ...SQ, layers: [
+      { z: -1, node: <>{room(300, 300, '#E7EEF5', 1020)}<Shelf x={-20} y={30} w={110} h={150} seed={1021} /></> },
+      { z: 0.3, node: <Tablet x={168} y={168} w={236} h={160} rot={-3} seed={1022}>
+        <Txt x={0} y={-52} s={12} t="SEA OTTERS IN DANGER" c={C.red2} />
+        <P d={rr(-100, -40, 92, 64, 3, 1023)} c="#BFE3F5" /><Otter x={-50} y={-2} s={0.62} seed={1024} />
+        {[44, 36, 27, 18, 9].map((bh, i) => <P key={i} d={rr(8 + i * 18, 22 - bh * 1.3, 12, bh * 1.3, 1, 1025 + i)} c={C.orange} />)}
+        <path d="M10 -32L94 6" stroke={C.red} strokeWidth={2.6} strokeLinecap="round" /><path d="M94 6l-10 -1M94 6l-3 -9" stroke={C.red} strokeWidth={2.6} strokeLinecap="round" />
+        <Txt x={54} y={34} s={7} t="POPULATION" c={C.navy} />
+        <path d="M-100 34h90M-100 42h70" stroke={C.grey} strokeWidth={2} />
+      </Tablet> },
+      peek(272, 286),
+      { z: 0.5, node: <Person x={44} y={346} h={166} who="sora" armL={-50} armR={50} mouth="sad" look={6} seed={1031} holdL={<Plush x={6} y={-40} s={0.9} seed={1032} />} /> },
+      { z: 0.95, node: <g transform="translate(282 306)"><P d={cut([[-18, -28], [18, -28], [15, 14], [-15, 14]], 1033, 0.6)} c={C.sky2} sh o={0.25} /><Pencil x={-7} y={-36} rot={-8} seed={1034} /><Pencil x={4} y={-38} rot={6} c={C.pink2} seed={1035} /><Pencil x={12} y={-32} rot={14} c={C.green} seed={1036} /></g> },
+    ] },
+    /* 3 · "I want everyone to know about this!" "Then let's make a poster!" */
+    { ...SQ, layers: [
+      { z: -1, node: <>{room(300, 300, '#E7EEF5', 1040)}</> },
+      { z: -0.55, node: <><P d={rr(-20, 250, 340, 80, 0, 1041)} c="#C9B7A0" /><Shelf x={166} y={40} w={150} h={210} seed={1042} /></> },
+      peek(62, 244),
+      { z: 0, node: <>
+        <Person x={104} y={305} h={190} who="sora" armL={160} armR={-30} mouth="open" look={-6} seed={1043} holdL={<Plush x={-24} y={-118} s={0.95} seed={1044} />} />
+        <Person x={236} y={305} h={180} who="mei" flip armL={165} animL="pc-point" armR={10} mouth="smile" seed={1045} />
+        <g transform="translate(268 128)"><g className="pc-twinkle"><P d={blob(0, 0, 9, 10, 1046)} c="#FFF2A8" sh /><P d={rr(-4, 8, 8, 5, 2, 1047)} c={C.grey} /></g></g>
+      </> },
+      { z: 0.9, node: <><P d={rr(-30, 262, 140, 70, 4, 1048)} c={C.wood} sh /><P d={rr(-34, 256, 148, 10, 3, 1049)} c={C.wood3} /><Book x={70} y={244} w={34} h={10} c={C.green} seed={1050} /><Book x={74} y={234} w={30} h={10} c={C.pink2} seed={1051} /></> },
+    ] },
+    /* 4 · Friends help them make a poster; Sora sleeps like a sea otter */
+    { ...SQ, layers: [
+      { z: -1, node: <>{room(300, 300, '#F3E7D3', 1060)}
+        <g transform="translate(150 64)"><P d={rr(-90, -26, 180, 52, 3, 1061)} c={C.board} sh /><Txt x={0} y={6} s={13} t="Sea Otter Day!" c="#F4F1E6" w={500} /></g>
+      </> },
+      { z: -0.55, node: <><P d={rr(-20, 246, 340, 80, 0, 1062)} c={C.wood3} />
+        <P d={rr(84, 196, 6, 54, 2, 1063)} c={C.dark} /><P d={rr(232, 196, 6, 54, 2, 1064)} c={C.dark} /><P d={rr(60, 186, 200, 14, 3, 1065)} c={C.wood} sh /></> },
+      { z: -0.3, node: <Lying x={248} y={180} h={150} who="sora" armL={-60} armR={60} mouth="smile" seed={1066} boil={false} holdL={<Plush x={4} y={-50} s={0.9} seed={1067} />} /> },
+      peek(266, 262),
+      { z: 0, node: <>
+        <Person x={50} y={300} h={146} who="kid1" armL={-70} armR={20} mouth="smile" seed={1068} holdL={<P d={rr(8, -66, 4, 26, 2, 1069)} c={C.wood3} />} />
+        <Person x={252} y={300} h={142} who="kid2" flip armL={-70} armR={20} mouth="open" seed={1070} holdL={<P d={rr(8, -66, 4, 26, 2, 1071)} c={C.wood3} />} />
+      </> },
+      { z: 0.5, node: <Poster x={150} y={270} w={210} h={64} seed={1072} c="#FFFDF6">
+        <Txt x={18} y={-8} s={11} t="SAVE ENDANGERED" c={C.red2} /><Txt x={18} y={8} s={11} t="ANIMALS" c={C.red2} />
+        <Plush x={-78} y={4} s={0.8} seed={1073} /><P d={blob(60, 22, 20, 5, 1074)} c={C.sea} />
+      </Poster> },
+      { z: 0.95, node: <><PaintCup x={286} y={304} c={C.blue} seed={1075} /><PaintCup x={14} y={306} c={C.red} seed={1076} /></> },
+    ] },
+    /* 5 · The school festival: "It is easy for us to take action." */
+    { ...SQ, layers: [
+      { z: -1, node: <>{room(300, 300, '#FDF0D5', 1080)}
+        <path d="M-40 52Q150 92 340 52" fill="none" stroke="#9C6B3A" strokeWidth={1.4} />
+        {Array.from({ length: 9 }, (_, i) => { const bx = -10 + i * 38; const by = 52 + Math.sin((i / 8) * Math.PI) * 20; return <P key={i} d={cut([[bx - 10, by - 2], [bx + 10, by], [bx, by + 18]], 1081 + i, 0.3)} c={[C.red, C.yellow, C.sky2, C.green, C.pink2][i % 5]} />; })}
+      </> },
+      { z: -0.55, node: <><P d={rr(-20, 248, 340, 80, 0, 1090)} c="#D8CFC2" />
+        <Poster x={150} y={168} w={150} h={104} seed={1091} c="#FFFDF6">
+          <Txt x={0} y={-30} s={10} t="SAVE THE SEA OTTERS!" c={C.red2} />
+          <Otter x={-26} y={4} s={0.5} seed={1092} />
+          <Txt x={24} y={0} s={7} t="BEACH CLEAN-UP" c={C.navy} /><Txt x={24} y={12} s={7} t="SUNDAY 9:00" c={C.navy} />
+          <P d={band(-70, 70, 34, 2, 3, 48, 1093)} c={C.sea} />
+        </Poster></> },
+      peek(26, 274),
+      { z: 0, node: <>
+        <Person x={70} y={305} h={182} who="sora" armL={-100} armR={20} mouth="flat" look={6} seed={1094} />
+        <Person x={236} y={305} h={178} who="mei" flip armL={160} animL="pc-cheer" armR={-160} animR="pc-cheer2" mouth="open" seed={1095} />
+      </> },
+      { z: 0.95, node: <><P d={blob(4, 302, 34, 30, 1096, 0.12)} c={C.leaf} sh /><P d={blob(24, 284, 16, 14, 1097)} c={C.leaf2} /><Plant x={292} y={306} s={1} seed={1098} /></> },
+    ] },
+    /* 6 · Beach clean-up: the sea otter says thank you */
+    { ...WIDE, layers: [
+      { z: -1, node: <><rect x={-40} y={-40} width={680} height={380} fill="#CFEAF6" /><Cloud x={120} y={110} s={0.8} seed={1100} cls="pc-drift" /><Cloud x={380} y={120} s={0.6} seed={1101} cls="pc-drift2" />
+        <g transform="translate(200 108)"><g className="pc-flap"><path d="M-10 0Q-5 -7 0 0Q5 -7 10 0" fill="none" stroke="#fff" strokeWidth={3} strokeLinecap="round" /></g></g></> },
+      { z: -0.75, node: <P d={band(-40, 640, 150, 3, 4, 340, 1102)} c={C.sea2} /> },
+      { z: -0.45, node: <g transform="translate(540 178)"><g className="pc-bob"><Otter x={0} y={0} s={1.2} seed={1103} /></g></g> },
+      { z: -0.35, node: <g className="pc-waves"><P d={band(-60, 660, 190, 4, 7, 340, 1104, 1)} c={C.sea} /></g> },
+      { z: -0.2, node: <><P d={band(-60, 660, 218, 4, 3, 340, 1105)} c={C.sand} /><P d={band(-60, 660, 214, 2, 9, 222, 1106, 2)} c={C.foam} op={0.9} /></> },
+      { z: -0.12, node: <><Person x={96} y={258} h={118} who="kid1" armL={20} armR={-20} mouth="smile" seed={1107} holdL={<TrashBag x={-22} y={-26} s={0.8} seed={1108} />} />
+        <Person x={150} y={262} h={112} who="kid2" flip armL={40} armR={-10} mouth="open" seed={1109} /></> },
+      peek(38, 274),
+      { z: 0, node: <>
+        <Person x={262} y={292} h={170} who="mei" armL={20} armR={40} mouth="smile" seed={1110} holdL={<TrashBag x={-24} y={-30} s={1} seed={1111} />} />
+        <Person x={440} y={294} h={172} who="sora" armL={-20} armR={-110} animR="pc-point" mouth="open" seed={1112} />
+      </> },
+      { z: 0.95, node: <><Rock x={44} y={298} rx={50} ry={30} seed={1113} /><Rock x={92} y={306} rx={26} ry={16} c="#8B8278" seed={1114} />
+        <g transform="translate(590 300)"><P d={cut([[-18, -30], [18, -30], [14, 4], [-14, 4]], 1115, 0.5)} c={C.red} sh /><path d="M-16 -30Q0 -52 16 -30" fill="none" stroke={C.dark} strokeWidth={2} /></g></> },
     ] },
   ],
 };
