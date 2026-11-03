@@ -464,6 +464,274 @@ function Lying({ x, y, ...p }: { x: number; y: number } & Omit<PersonP, 'x' | 'y
   return <g transform={`translate(${x} ${y}) rotate(-90)`}><Person x={0} y={0} {...p} /></g>;
 }
 
+/* ---------- paper animals (v38): Tora (tiger), Pan (panda), Kiki (koala), Momo (rabbit), Cam (camel), Mr. Fox ---------- */
+export type Kind = 'tiger' | 'panda' | 'koala' | 'rabbit' | 'camel' | 'fox';
+const AN: Record<Kind, { fur: string; fur2: string; belly: string; arm: string; paw: string; leg: string; foot: string }> = {
+  tiger: { fur: '#F2A23C', fur2: '#4A2A12', belly: '#FFF0D2', arm: '#F2A23C', paw: '#FFE6B8', leg: '#F2A23C', foot: '#FFE6B8' },
+  panda: { fur: '#FBF8F2', fur2: '#26211F', belly: '#FFFFFF', arm: '#2B2623', paw: '#2B2623', leg: '#2B2623', foot: '#2B2623' },
+  koala: { fur: '#A9B0BB', fur2: '#8A919D', belly: '#E4E7EC', arm: '#A9B0BB', paw: '#8A919D', leg: '#A9B0BB', foot: '#8A919D' },
+  rabbit: { fur: '#F3EEF2', fur2: '#F4A6B0', belly: '#FFFFFF', arm: '#F3EEF2', paw: '#F9D0D6', leg: '#F3EEF2', foot: '#F9D0D6' },
+  camel: { fur: '#D9AA5F', fur2: '#B98640', belly: '#F0D9A8', arm: '#D9AA5F', paw: '#B98640', leg: '#D9AA5F', foot: '#B98640' },
+  fox: { fur: '#E9763A', fur2: '#2B2623', belly: '#FFF3E6', arm: '#E9763A', paw: '#2B2623', leg: '#2B2623', foot: '#2B2623' },
+};
+type AnimalP = { x: number; y: number; h?: number; kind: Kind; flip?: boolean; armL?: number; armR?: number; animL?: string; animR?: string; mouth?: 'smile' | 'open' | 'o' | 'flat' | 'sad'; look?: number; boil?: boolean; seed?: number; holdL?: ReactNode; holdR?: ReactNode; glasses?: boolean; hat?: ReactNode; sleep?: boolean; scarf?: string };
+export function Animal(pp: AnimalP) {
+  const { x, y, h = 140, kind, flip = false, armL = 12, armR = -12, animL, animR, mouth = 'smile', look = 0, boil = true, seed = 3, glasses = false, sleep = false, scarf } = pp;
+  const K = AN[kind]; const s = h / 125; const sd = seed * 31;
+  const legH = 34, hipY = -legH - 2, bodyTop = hipY - 36, headY = bodyTop - 18;
+  const eyeY = headY + ({ tiger: -1, panda: 0, koala: -3, rabbit: 0, camel: -4, fox: -1 } as Record<Kind, number>)[kind];
+  const m0 = headY + ({ tiger: 11, panda: 11, koala: 15, rabbit: 10, camel: 18, fox: 16 } as Record<Kind, number>)[kind];
+  const [hrx, hry] = ({ tiger: [19, 17], panda: [19.5, 16.5], koala: [18.5, 16.5], rabbit: [15.5, 17], camel: [13.5, 20.5], fox: [18.5, 15.5] } as Record<Kind, number[]>)[kind];
+  const dark = '#231915';
+  const ears = () => {
+    if (kind === 'tiger') return <><P d={blob(-14, headY - 14, 7.5, 7.5, sd + 30)} c={K.fur} sh /><P d={blob(14, headY - 14, 7.5, 7.5, sd + 31)} c={K.fur} sh /><P d={blob(-14, headY - 13, 3.8, 3.8, sd + 32)} c={K.belly} /><P d={blob(14, headY - 13, 3.8, 3.8, sd + 33)} c={K.belly} /></>;
+    if (kind === 'panda') return <><P d={blob(-15, headY - 14, 8, 8, sd + 30)} c={K.fur2} sh /><P d={blob(15, headY - 14, 8, 8, sd + 31)} c={K.fur2} sh /></>;
+    if (kind === 'koala') return <><P d={blob(-19, headY - 9, 11.5, 11.5, sd + 30, 0.08)} c={K.fur} sh /><P d={blob(19, headY - 9, 11.5, 11.5, sd + 31, 0.08)} c={K.fur} sh /><P d={blob(-19, headY - 9, 6.5, 6.5, sd + 32, 0.1)} c={K.belly} /><P d={blob(19, headY - 9, 6.5, 6.5, sd + 33, 0.1)} c={K.belly} /></>;
+    if (kind === 'rabbit') return <><g transform={`rotate(-10 -7 ${headY - 8})`}><P d={blob(-7, headY - 28, 5.6, 19, sd + 30)} c={K.fur} sh /><P d={blob(-7, headY - 27, 2.8, 14, sd + 32)} c={K.fur2} /></g><g transform={`rotate(10 7 ${headY - 8})`}><P d={blob(7, headY - 28, 5.6, 19, sd + 31)} c={K.fur} sh /><P d={blob(7, headY - 27, 2.8, 14, sd + 33)} c={K.fur2} /></g></>;
+    if (kind === 'camel') return <><P d={blob(-15, headY - 8, 4.5, 6.5, sd + 30)} c={K.fur} sh /><P d={blob(15, headY - 8, 4.5, 6.5, sd + 31)} c={K.fur} sh /></>;
+    return <><P d={cut([[-17, headY - 2], [-13, headY - 29], [-3, headY - 12]], sd + 30, 0.4)} c={K.fur} sh /><P d={cut([[17, headY - 2], [13, headY - 29], [3, headY - 12]], sd + 31, 0.4)} c={K.fur} sh /><P d={cut([[-14, headY - 8], [-12, headY - 22], [-6, headY - 12]], sd + 32, 0.2)} c={K.fur2} /><P d={cut([[14, headY - 8], [12, headY - 22], [6, headY - 12]], sd + 33, 0.2)} c={K.fur2} /></>;
+  };
+  const face = () => {
+    const bl = <><circle cx={-11} cy={headY + 6} r={2.8} fill={C.pink2} opacity={0.7} /><circle cx={11} cy={headY + 6} r={2.8} fill={C.pink2} opacity={0.7} /></>;
+    const eyes = sleep
+      ? <>{L(`M-8.5 ${eyeY + 1}q3 3.4 6 0M2.5 ${eyeY + 1}q3 3.4 6 0`, dark, 1.6)}</>
+      : kind === 'panda'
+        ? <g className="pc-blink"><ellipse cx={-7} cy={eyeY} rx={2.3} ry={2.8} fill="#fff" /><ellipse cx={7} cy={eyeY} rx={2.3} ry={2.8} fill="#fff" /><circle cx={-7} cy={eyeY + 0.4} r={1.3} fill={dark} /><circle cx={7} cy={eyeY + 0.4} r={1.3} fill={dark} /></g>
+        : <g className="pc-blink" style={{ animationDelay: (-(seed % 7) * 0.7) + 's' }}><ellipse cx={-6.4} cy={eyeY} rx={1.9} ry={kind === 'koala' ? 1.7 : 2.4} fill={dark} /><ellipse cx={6.4} cy={eyeY} rx={1.9} ry={kind === 'koala' ? 1.7 : 2.4} fill={dark} /></g>;
+    const gl = glasses ? <g fill="#FFFFFF" fillOpacity={0.35} stroke="#3A2A22" strokeWidth={1.5}><circle cx={-6.4} cy={eyeY} r={5.4} /><circle cx={6.4} cy={eyeY} r={5.4} /><path d={`M-1 ${eyeY}h2`} fill="none" /></g> : null;
+    let upper: ReactNode = null;
+    if (kind === 'tiger') upper = <>
+      <path d={`M-3.4 ${headY - 15}l1 6M0 ${headY - 16}v7M3.4 ${headY - 15}l-1 6M-19 ${headY + 1}l6 1.4M-19 ${headY + 6}l6 -.6M19 ${headY + 1}l-6 1.4M19 ${headY + 6}l-6 -.6`} stroke={K.fur2} strokeWidth={2.3} strokeLinecap="round" fill="none" />
+      <P d={blob(0, m0 - 3, 10, 7, sd + 40)} c={K.belly} />{bl}
+      <P d={cut([[-3.2, m0 - 8], [3.2, m0 - 8], [0, m0 - 4.5]], sd + 41, 0.2)} c="#E56F7A" /></>;
+    if (kind === 'panda') upper = <>
+      <g transform={`rotate(24 -7 ${eyeY})`}><P d={blob(-7, eyeY, 5.4, 7.4, sd + 40)} c={K.fur2} /></g><g transform={`rotate(-24 7 ${eyeY})`}><P d={blob(7, eyeY, 5.4, 7.4, sd + 41)} c={K.fur2} /></g>
+      <P d={blob(0, m0 - 3, 9, 7, sd + 42)} c="#FFFFFF" /><P d={blob(0, m0 - 6, 3.6, 2.6, sd + 43)} c={K.fur2} /></>;
+    if (kind === 'koala') upper = <><P d={blob(0, headY + 6, 5.4, 7.6, sd + 40)} c="#3B3F4A" sh /><circle cx={-1.6} cy={headY + 3} r={1.3} fill="#fff" opacity={0.5} />{bl}</>;
+    if (kind === 'rabbit') upper = <>{bl}<P d={cut([[-2.8, m0 - 6.4], [2.8, m0 - 6.4], [0, m0 - 3.6]], sd + 40, 0.15)} c="#F08A9A" />{L(`M0 ${m0 - 3.4}v2.4`, '#B96F7B', 1)}</>;
+    if (kind === 'camel') upper = <><P d={blob(0, headY + 11, 11, 10.5, sd + 40)} c={K.belly} /><circle cx={-3.2} cy={headY + 9} r={1.1} fill="#7A5A30" /><circle cx={3.2} cy={headY + 9} r={1.1} fill="#7A5A30" />{L(`M-9.4 ${eyeY - 3.8}l-1.8 -2.2M-6.4 ${eyeY - 4.6}v-2.8M-3.4 ${eyeY - 3.8}l1.6 -2.2M9.4 ${eyeY - 3.8}l1.8 -2.2M6.4 ${eyeY - 4.6}v-2.8M3.4 ${eyeY - 3.8}l-1.6 -2.2`, dark, 1.1)}</>;
+    if (kind === 'fox') upper = <>
+      <P d={blob(-11.5, headY + 8, 8, 6, sd + 40)} c="#fff" /><P d={blob(11.5, headY + 8, 8, 6, sd + 41)} c="#fff" />
+      <P d={cut([[-11, headY + 2], [11, headY + 2], [2, headY + 17], [-2, headY + 17]], sd + 42, 0.3)} c="#fff" /><P d={blob(0, headY + 16.4, 3, 2.3, sd + 43)} c={K.fur2} /></>;
+    const mouthN = mouth === 'smile' ? L(`M-3.6 ${m0}Q0 ${m0 + 3.5} 3.6 ${m0}`, '#6B2E26', 1.5)
+      : mouth === 'flat' ? L(`M-3 ${m0 + 1.5}L3 ${m0 + 1.5}`, '#6B2E26', 1.5)
+      : mouth === 'sad' ? L(`M-3.4 ${m0 + 2.6}Q0 ${m0} 3.4 ${m0 + 2.6}`, '#6B2E26', 1.5)
+      : mouth === 'open' ? <path d={`M-4 ${m0 - 0.5}Q0 ${m0 + 7.5} 4 ${m0 - 0.5}Z`} fill="#7A2C2A" />
+      : <ellipse cx={0} cy={m0 + 1.6} rx={2.2} ry={2.8} fill="#7A2C2A" />;
+    const teeth = kind === 'rabbit' && (mouth === 'smile' || mouth === 'flat') ? <P d={rr(-2.2, m0 + 1, 4.4, 4, 1, sd + 44, 0.2)} c="#fff" /> : null;
+    return <>{upper}{eyes}{gl}{teeth}{mouthN}</>;
+  };
+  const tail = () => {
+    if (kind === 'tiger') return <g className="pc-sway"><path d={`M12 ${hipY + 3}C38 ${hipY + 6} 42 ${hipY - 18} 31 ${hipY - 30}`} fill="none" stroke={K.fur} strokeWidth={8} strokeLinecap="round" /><path d={`M12 ${hipY + 3}C38 ${hipY + 6} 42 ${hipY - 18} 31 ${hipY - 30}`} fill="none" stroke={K.fur2} strokeWidth={8} strokeLinecap="round" strokeDasharray="3 9" /></g>;
+    if (kind === 'rabbit') return <P d={blob(17, hipY + 5, 6.5, 6.5, sd + 50)} c="#fff" sh />;
+    if (kind === 'fox') return <g transform={`translate(24 ${hipY - 2}) rotate(30)`}><g className="pc-sway"><P d={blob(0, -13, 10.5, 21, sd + 50, 0.06)} c={K.fur} sh /><P d={blob(0, -28, 7.6, 9, sd + 51)} c="#fff" /></g></g>;
+    if (kind === 'camel') return <path d={`M12 ${hipY + 2}q16 4 12 -12`} fill="none" stroke={K.fur2} strokeWidth={3} strokeLinecap="round" />;
+    return null;
+  };
+  return (
+    <g transform={`translate(${x} ${y}) scale(${flip ? -s : s} ${s})`}>
+      <g className={boil ? 'pc-boil' : undefined} style={{ animationDelay: (-(seed % 5) * 0.11) + 's' }}>
+        <ellipse cx={0} cy={1} rx={23} ry={3.6} fill="#3a2410" opacity={0.14} />
+        {tail()}
+        {kind === 'camel' && <><P d={blob(-12, bodyTop - 3, 11, 19, sd + 52, 0.05)} c={K.fur2} sh /><P d={blob(12, bodyTop - 5, 11, 19, sd + 53, 0.05)} c={K.fur2} sh /></>}
+        <P d={rr(-10, hipY + 2, 8.5, legH, 3, sd + 3)} c={K.leg} sh /><P d={rr(1.5, hipY + 2, 8.5, legH, 3, sd + 4)} c={K.leg} sh />
+        <P d={blob(-6.5, -2, 8.6, 4.4, sd + 5)} c={K.foot} /><P d={blob(6.8, -2, 8.6, 4.4, sd + 6)} c={K.foot} />
+        <Arm sx={11} sy={bodyTop + 6} ang={armR} len={34} col={AN[kind].arm} skin={K.paw} anim={animR} sd={sd + 7} />
+        <P d={rr(-15, bodyTop, 30, hipY - bodyTop + 3, 9, sd + 10)} c={K.fur} sh />
+        {kind === 'panda' && <P d={rr(-15, bodyTop, 30, 11, 6, sd + 12)} c={K.fur2} />}
+        <P d={blob(0, (bodyTop + hipY) / 2 + 3, kind === 'fox' ? 8 : 9.5, 14, sd + 11)} c={K.belly} />
+        {kind === 'tiger' && <path d={`M-15 ${bodyTop + 10}l7 3M-15 ${bodyTop + 19}l7 2M15 ${bodyTop + 10}l-7 3M15 ${bodyTop + 19}l-7 2M-15 ${bodyTop + 28}l6 1M15 ${bodyTop + 28}l-6 1`} stroke={K.fur2} strokeWidth={2.6} strokeLinecap="round" fill="none" />}
+        {scarf && <P d={rr(-10, bodyTop - 4, 20, 8, 3.5, sd + 13)} c={scarf} sh />}
+        <g transform={`rotate(${look} 0 ${headY + 10})`}>
+          {ears()}
+          <P d={blob(0, headY, hrx, hry, sd + 22, 0.03)} c={K.fur} sh />
+          {face()}
+          {pp.hat && <g transform={`translate(0 ${headY})`}>{pp.hat}</g>}
+        </g>
+        <Arm sx={-11} sy={bodyTop + 6} ang={armL} len={34} col={AN[kind].arm} skin={K.paw} anim={animL} sd={sd + 26} />
+        {pp.holdL}{pp.holdR}
+      </g>
+    </g>
+  );
+}
+
+/* ---------- props for comics 5–7 (v38: the animal comics) ---------- */
+function starsBg(w: number, h: number, seed: number, n = 10) {
+  const r = rng(seed);
+  return Array.from({ length: n }, (_, i) => <Star key={i} x={8 + r() * (w - 16)} y={8 + r() * h * 0.5} r={3 + r() * 3} seed={seed + i} cls={i % 2 ? 'pc-twinkle' : 'pc-twinkle2'} />);
+}
+function Burst({ x, y, r = 30, c = C.yellow, t, ts = 12, tc = C.red2, seed = 1, cls = 'pc-pop' }: { x: number; y: number; r?: number; c?: string; t?: string; ts?: number; tc?: string; seed?: number; cls?: string }) {
+  const p: Pt[] = []; for (let i = 0; i < 16; i++) { const a = (i / 16) * Math.PI * 2; const k = i % 2 ? 0.62 : 1; p.push([Math.cos(a) * r * k, Math.sin(a) * r * k * 0.8]); }
+  return <g transform={`translate(${x} ${y})`}><g className={cls}><P d={cut(p, seed, 0.6, 30)} c={c} sh />{t && <Txt x={0} y={ts * 0.35} s={ts} t={t} c={tc} />}</g></g>;
+}
+function Pine({ x, y, s = 1, c = '#2F6B52', c2 = '#3C8062', seed = 700, cls }: { x: number; y: number; s?: number; c?: string; c2?: string; seed?: number; cls?: string }) {
+  return (<g transform={`translate(${x} ${y}) scale(${s})`}><g className={cls}>
+    <P d={rr(-4, -10, 8, 12, 1, seed)} c={C.wood2} />
+    <P d={cut([[-23, -8], [23, -8], [0, -48]], seed + 1, 0.7)} c={c} sh />
+    <P d={cut([[-18, -34], [18, -34], [0, -70]], seed + 2, 0.7)} c={c2} sh />
+    <P d={cut([[-13, -58], [13, -58], [0, -94]], seed + 3, 0.6)} c={c} sh />
+  </g></g>);
+}
+function Sun({ x, y, r = 28, seed = 710 }: { x: number; y: number; r?: number; seed?: number }) {
+  return <g transform={`translate(${x} ${y})`}><g className="pc-spin-slow">
+    {Array.from({ length: 10 }, (_, i) => <g key={i} transform={`rotate(${i * 36})`}><P d={cut([[-4, -r - 6], [4, -r - 6], [0, -r - 20]], seed + i, 0.3)} c={C.orange} /></g>)}
+    <P d={blob(0, 0, r, r, seed + 20, 0.03, 16)} c={C.yellow} sh />
+  </g></g>;
+}
+function Moon({ x, y, r = 26, seed = 720 }: { x: number; y: number; r?: number; seed?: number }) {
+  return (<g transform={`translate(${x} ${y})`}><g className="pc-glow"><circle r={r * 1.5} fill="#FFF6C9" opacity={0.2} /></g>
+    <P d={blob(0, 0, r, r, seed, 0.02, 16)} c="#FFF3C4" sh />
+    <P d={blob(-r * 0.3, -r * 0.2, r * 0.2, r * 0.18, seed + 1)} c="#F1E2A3" /><P d={blob(r * 0.3, r * 0.25, r * 0.25, r * 0.2, seed + 2)} c="#F1E2A3" /><P d={blob(r * 0.1, -r * 0.5, r * 0.1, r * 0.09, seed + 3)} c="#F1E2A3" />
+  </g>);
+}
+function Cactus({ x, y, s = 1, seed = 730 }: { x: number; y: number; s?: number; seed?: number }) {
+  return (<g transform={`translate(${x} ${y}) scale(${s})`}>
+    <P d={rr(-7, -58, 14, 58, 6, seed)} c={C.leaf} sh />
+    <P d={rr(-24, -42, 8, 24, 4, seed + 1)} c={C.leaf} /><P d={rr(-24, -26, 18, 8, 4, seed + 2)} c={C.leaf} />
+    <P d={rr(16, -48, 8, 26, 4, seed + 3)} c={C.leaf} /><P d={rr(6, -28, 18, 8, 4, seed + 4)} c={C.leaf} />
+    <P d={blob(0, -60, 5, 4, seed + 5)} c={C.pink2} /><path d="M0 -52v48M-20 -38v12M20 -44v14" stroke="#3F7A3A" strokeWidth={1.2} opacity={0.6} />
+  </g>);
+}
+function Stump({ x, y, s = 1, seed = 740 }: { x: number; y: number; s?: number; seed?: number }) {
+  return (<g transform={`translate(${x} ${y}) scale(${s})`}>
+    <P d={cut([[-17, 0], [17, 0], [13, -22], [-13, -22]], seed, 0.8)} c={C.wood2} sh />
+    <P d={blob(0, -22, 14, 5, seed + 1)} c={C.wood3} /><path d="M-7 -22q7 -4 14 0M-3 -22q3 -2 6 0" fill="none" stroke={C.wood} strokeWidth={1.2} />
+  </g>);
+}
+function Log({ x, y, w, seed = 750 }: { x: number; y: number; w: number; seed?: number }) {
+  return (<g><P d={rr(x, y - 22, w, 22, 9, seed)} c={C.wood2} sh /><path d={`M${x + 12} ${y - 15}h${w - 40}M${x + 24} ${y - 8}h${w - 60}`} stroke={C.wood} strokeWidth={1.4} opacity={0.7} /><P d={blob(x + w - 2, y - 11, 8, 11, seed + 1)} c={C.wood3} /></g>);
+}
+function Lantern({ x, y, s = 1, seed = 760 }: { x: number; y: number; s?: number; seed?: number }) {
+  return (<g transform={`translate(${x} ${y}) scale(${s})`}><g className="pc-glow"><circle cy={-12} r={26} fill="#FFF2A8" opacity={0.28} /></g>
+    <P d={rr(-9, -26, 18, 5, 2, seed)} c={C.dark} /><P d={rr(-10, -22, 20, 24, 5, seed + 1)} c="#E8A33C" sh /><P d={rr(-6, -18, 12, 16, 3, seed + 2)} c="#FFF2A8" /><P d={rr(-9, 2, 18, 4, 2, seed + 3)} c={C.dark} /></g>);
+}
+function Firefly({ x, y, r = 3, cls = 'pc-twinkle' }: { x: number; y: number; r?: number; cls?: string }) {
+  return <g className={cls}><circle cx={x} cy={y} r={r * 3} fill="#FFF6A0" opacity={0.28} /><circle cx={x} cy={y} r={r} fill="#FFE45A" /></g>;
+}
+function Bottle({ x, y, s = 1, rot = 0, seed = 770 }: { x: number; y: number; s?: number; rot?: number; seed?: number }) {
+  return (<g transform={`translate(${x} ${y}) rotate(${rot}) scale(${s})`}>
+    <P d={rr(-8, -34, 16, 40, 6, seed)} c="#CFEAF7" sh o={0.2} /><P d={rr(-3.5, -42, 7, 10, 2, seed + 1)} c="#CFEAF7" /><P d={rr(-4.6, -46, 9.2, 5, 2, seed + 2)} c={C.blue} />
+    <P d={rr(-8, -20, 16, 10, 1, seed + 3)} c={C.green} /><path d="M-4.5 -30v8" stroke="#fff" strokeWidth={1.8} opacity={0.85} />
+  </g>);
+}
+function PlasticBag({ x, y, s = 1, rot = 0, seed = 780 }: { x: number; y: number; s?: number; rot?: number; seed?: number }) {
+  return (<g transform={`translate(${x} ${y}) rotate(${rot}) scale(${s})`}>
+    <path d="M-8 -26q0 -14 -3 -17M8 -26q0 -14 3 -17" stroke="#C9D3DD" strokeWidth={2.4} fill="none" strokeLinecap="round" />
+    <P d={cut([[-14, -26], [14, -26], [19, 0], [-19, 0]], seed, 0.8)} c="#F2F6FA" sh o={0.2} /><path d="M-12 -12q12 7 24 0" stroke="#D3DCE5" strokeWidth={1.4} fill="none" />
+  </g>);
+}
+function NoSign({ x, y, s = 1, seed = 790 }: { x: number; y: number; s?: number; seed?: number }) {
+  return (<g transform={`translate(${x} ${y}) scale(${s})`}>
+    <P d={rr(-1.8, -14, 3.6, 58, 1, seed)} c={C.wood2} />
+    <g transform="translate(0 -14)"><P d={blob(0, 0, 21, 21, seed + 1, 0.02, 16)} c="#fff" sh /><PlasticBag x={0} y={11} s={0.7} seed={seed + 2} />
+      <circle r={17.5} fill="none" stroke={C.red} strokeWidth={4} /><path d="M-12.4 -12.4L12.4 12.4" stroke={C.red} strokeWidth={4} /></g>
+  </g>);
+}
+function EcoBag({ x, y, s = 1, seed = 800 }: { x: number; y: number; s?: number; seed?: number }) {
+  return (<g transform={`translate(${x} ${y}) scale(${s})`}>
+    <path d="M-10 -26q0 -18 10 -18q10 0 10 18" fill="none" stroke={C.green2} strokeWidth={3} strokeLinecap="round" />
+    <P d={rr(-17, -28, 34, 34, 4, seed)} c={C.leaf2} sh /><P d={blob(0, -12, 8, 8, seed + 1)} c="#fff" /><path d="M0 -6q-6 -4 -2 -12q6 2 2 12" fill={C.green2} />
+  </g>);
+}
+function Bin({ x, y, s = 1, c = '#4E9E60', label = 'RECYCLE', seed = 810 }: { x: number; y: number; s?: number; c?: string; label?: string; seed?: number }) {
+  return (<g transform={`translate(${x} ${y}) scale(${s})`}>
+    <P d={cut([[-25, -54], [25, -54], [21, 0], [-21, 0]], seed, 0.6)} c={c} sh o={0.25} /><P d={rr(-28, -62, 56, 10, 3, seed + 1)} c={C.green2} />
+    <Txt x={0} y={-26} s={8} t={label} c="#fff" /><path d="M-13 -46v36M13 -46v36" stroke="#000" strokeOpacity={0.12} strokeWidth={1.5} />
+  </g>);
+}
+function Board4R({ x, y, s = 1, seed = 820 }: { x: number; y: number; s?: number; seed?: number }) {
+  const cards: [string, string, number, number][] = [['REFUSE', C.red, -34, -92], ['REDUCE', C.orange, 34, -92], ['REUSE', C.green, -34, -64], ['RECYCLE', C.sea, 34, -64]];
+  return (<g transform={`translate(${x} ${y}) scale(${s})`}>
+    <P d={cut([[-52, -30], [-46, -30], [-60, 6], [-66, 6]], seed, 0.4)} c={C.wood2} /><P d={cut([[52, -30], [46, -30], [60, 6], [66, 6]], seed + 1, 0.4)} c={C.wood2} />
+    <P d={rr(-68, -124, 136, 98, 4, seed + 2)} c="#FFFDF6" sh /><Txt x={0} y={-110} s={10} t="THE 4Rs" c={C.navy} />
+    {cards.map(([t, c, cx, cy], i) => <g key={i}><P d={rr(cx - 29, cy - 11, 58, 24, 3, seed + 3 + i)} c={c} /><Txt x={cx} y={cy + 4} s={8.4} t={t} c="#fff" /></g>)}
+  </g>);
+}
+function EndSign({ x, y, s = 1, seed = 830 }: { x: number; y: number; s?: number; seed?: number }) {
+  return (<g transform={`translate(${x} ${y}) scale(${s})`}>
+    <P d={rr(-4, -52, 8, 56, 2, seed)} c={C.wood2} sh /><P d={rr(-46, -92, 92, 46, 5, seed + 1)} c="#FFF8E9" sh />
+    <P d={cut([[-11, -88], [11, -88], [0, -65]], seed + 2, 0.3)} c={C.yellow} /><Txt x={0} y={-71} s={9} t="!" c={C.red2} />
+    <Txt x={0} y={-53} s={9.4} t="ENDANGERED" c={C.red2} />
+  </g>);
+}
+function Flower({ x, y, s = 1, c = C.pink2, seed = 840 }: { x: number; y: number; s?: number; c?: string; seed?: number }) {
+  return (<g transform={`translate(${x} ${y}) scale(${s})`}><path d="M0 0V-16" stroke={C.green2} strokeWidth={2} /><P d={blob(0, -19, 6.5, 6.5, seed)} c={c} /><circle cy={-19} r={2.6} fill={C.yellow} /></g>);
+}
+function Butterfly({ x, y, s = 1, c = C.orange, cls = 'pc-flap', seed = 850 }: { x: number; y: number; s?: number; c?: string; cls?: string; seed?: number }) {
+  return (<g transform={`translate(${x} ${y}) scale(${s})`}><g className={cls}><P d={blob(-7, -3, 7, 6, seed)} c={c} /><P d={blob(7, -3, 7, 6, seed + 1)} c={c} /><P d={blob(-5, 5, 4.4, 4, seed + 2)} c={C.yellow} /><P d={blob(5, 5, 4.4, 4, seed + 3)} c={C.yellow} /></g><path d="M0 -6V8" stroke={C.dark} strokeWidth={1.8} strokeLinecap="round" /></g>);
+}
+/* --- comic 6 (field trip) --- */
+function Bus({ x, y, s = 1, seed = 860 }: { x: number; y: number; s?: number; seed?: number }) {
+  return (<g transform={`translate(${x} ${y}) scale(${s})`}>
+    <P d={rr(-122, -104, 244, 84, 14, seed)} c="#F6C84C" sh o={0.22} /><P d={rr(-122, -40, 244, 8, 2, seed + 1)} c={C.red} />
+    {[0, 1, 2, 3].map(i => <P key={i} d={rr(-110 + i * 38, -92, 31, 30, 4, seed + 2 + i)} c={C.sky2} />)}
+    <P d={rr(44, -94, 34, 62, 4, seed + 8)} c={C.sky} /><path d="M61 -94v62" stroke="#E8B53A" strokeWidth={2} />
+    <P d={rr(84, -92, 30, 30, 4, seed + 9)} c={C.sky2} /><Txt x={-44} y={-24} s={10} t="FIELD TRIP" c={C.navy} />
+    <P d={rr(110, -36, 16, 8, 2, seed + 10)} c="#C9C9C9" /><P d={blob(116, -50, 5, 6, seed + 11)} c="#FFF2A8" />
+    {[-72, 70].map((wx, i) => <g key={i}><circle cx={wx} cy={-18} r={17} fill={C.dark} /><circle cx={wx} cy={-18} r={7} fill="#CFCFCF" /></g>)}
+  </g>);
+}
+function Binoculars({ x, y, s = 1, seed = 870 }: { x: number; y: number; s?: number; seed?: number }) {
+  return <g transform={`translate(${x} ${y}) scale(${s})`}><P d={rr(-13, -9, 11, 18, 4, seed)} c={C.dark} sh /><P d={rr(2, -9, 11, 18, 4, seed + 1)} c={C.dark} sh /><P d={rr(-4, -3, 8, 6, 2, seed + 2)} c={C.grey} /><P d={blob(-7.5, 9, 6, 2.6, seed + 3)} c={C.blue} /><P d={blob(7.5, 9, 6, 2.6, seed + 4)} c={C.blue} /></g>;
+}
+function Bento({ x, y, s = 1, c = '#E8554E', empty = false, seed = 880 }: { x: number; y: number; s?: number; c?: string; empty?: boolean; seed?: number }) {
+  return (<g transform={`translate(${x} ${y}) scale(${s})`}>
+    <P d={rr(-24, -18, 48, 18, 4, seed)} c={c} sh /><P d={rr(-20, -22, 40, 8, 3, seed + 1)} c={empty ? '#F6E7D0' : '#FFF8E9'} />
+    {!empty && <><P d={blob(-9, -22, 8, 4, seed + 2)} c="#fff" /><P d={blob(7, -22, 6, 3.6, seed + 3)} c={C.yellow} /><P d={blob(16, -23, 3.4, 3, seed + 4)} c={C.red} /></>}
+  </g>);
+}
+function Camera({ x, y, s = 1, seed = 890 }: { x: number; y: number; s?: number; seed?: number }) {
+  return <g transform={`translate(${x} ${y}) scale(${s})`}><P d={rr(-18, -13, 36, 25, 5, seed)} c={C.dark} sh /><P d={rr(8, -18, 9, 6, 2, seed + 1)} c={C.yellow} /><circle r={9} fill="#6A7488" /><circle r={5.6} fill="#BFE3F5" /><circle cx={-2} cy={-2} r={1.6} fill="#fff" /></g>;
+}
+function Flag({ x, y, s = 1, seed = 900 }: { x: number; y: number; s?: number; seed?: number }) {
+  return <g transform={`translate(${x} ${y}) scale(${s})`}><P d={rr(-1.6, -48, 3.2, 62, 1, seed)} c={C.wood2} /><g className="pc-sway"><P d={cut([[1.5, -48], [34, -40], [1.5, -30]], seed + 1, 0.4)} c={C.red} sh /></g></g>;
+}
+function Mat({ x, y, w, seed = 910 }: { x: number; y: number; w: number; seed?: number }) {
+  const cols = Math.floor(w / 24);
+  return (<g><P d={cut([[x + 14, y], [x + w - 14, y], [x + w + 24, y + 48], [x - 24, y + 48]], seed, 0.8)} c="#F5D9D5" sh />
+    {Array.from({ length: cols }, (_, i) => i % 2 ? null : <path key={i} d={`M${x + 14 + i * ((w - 28) / cols)} ${y}h${(w - 28) / cols}l${(48 * (w - 28) / cols) * 0 + 8} 48h${-((w - 28) / cols)}z`} fill="#E8554E" opacity={0.55} />)}</g>);
+}
+function SchoolBldg({ x, y, s = 1, seed = 920 }: { x: number; y: number; s?: number; seed?: number }) {
+  return (<g transform={`translate(${x} ${y}) scale(${s})`}>
+    <P d={rr(-34, -30, 68, 30, 2, seed)} c="#F3E9D6" sh /><P d={rr(-38, -34, 76, 6, 2, seed + 1)} c="#C97858" /><P d={rr(-6, -22, 12, 22, 1, seed + 2)} c="#8A5A3B" />
+    {[-24, -14, 10, 20].map((wx, i) => <P key={i} d={rr(wx - 3, -24, 7, 8, 1, seed + 3 + i)} c={C.sky2} />)}<P d={blob(0, -44, 6, 6, seed + 8, 0.02)} c="#fff" /><path d="M0 -44V-40M0 -44h3" stroke={C.dark} strokeWidth={1} />
+  </g>);
+}
+/* --- comic 7 (dream day) --- */
+function Rocket({ x, y, s = 1, flame = false, seed = 930 }: { x: number; y: number; s?: number; flame?: boolean; seed?: number }) {
+  return (<g transform={`translate(${x} ${y}) scale(${s})`}>
+    {flame && <g className="pc-pop"><P d={blob(0, 14, 11, 22, seed, 0.1)} c={C.orange} /><P d={blob(0, 10, 6, 14, seed + 1, 0.1)} c={C.yellow} /></g>}
+    <P d={cut([[-20, -30], [-40, 0], [-18, 0]], seed + 2, 0.5)} c={C.red} sh /><P d={cut([[20, -30], [40, 0], [18, 0]], seed + 3, 0.5)} c={C.red} sh />
+    <P d={rr(-20, -118, 40, 118, 18, seed + 4)} c="#C8975E" sh /><P d={cut([[-18, -102], [18, -102], [0, -148]], seed + 5, 0.6)} c="#DDE3EC" sh />
+    <circle cy={-76} r={13} fill="#EEF4F9" stroke="#8A97AA" strokeWidth={3} /><circle cy={-76} r={9} fill="#7FB6E0" /><circle cx={-3} cy={-79} r={2.4} fill="#fff" opacity={0.8} />
+    <path d="M-20 -40H20M-20 -30H20" stroke="#A97C46" strokeWidth={2} /><Txt x={0} y={-46} s={8} t="MOON" c="#fff" />
+  </g>);
+}
+function Mic({ x, y, s = 1, seed = 940 }: { x: number; y: number; s?: number; seed?: number }) {
+  return <g transform={`translate(${x} ${y}) scale(${s})`}><P d={rr(-1.8, -58, 3.6, 60, 1, seed)} c={C.grey} /><P d={blob(0, 2, 12, 3.6, seed + 1)} c={C.dark} /><P d={blob(0, -66, 7.6, 10, seed + 2)} c="#5A5F6E" sh /><P d={blob(0, -70, 6, 6.4, seed + 3)} c="#C9CED9" /></g>;
+}
+function Note({ x, y, s = 1, c = C.blue, cls = 'pc-pop', seed = 950 }: { x: number; y: number; s?: number; c?: string; cls?: string; seed?: number }) {
+  return <g transform={`translate(${x} ${y}) scale(${s})`}><g className={cls}><P d={blob(0, 0, 7.4, 5.4, seed, 0.05)} c={c} sh /><P d={rr(5, -26, 3, 27, 1, seed + 1)} c={c} /><P d={cut([[8, -26], [18, -19], [8, -15]], seed + 2, 0.3)} c={c} /></g></g>;
+}
+function Loaf({ x, y, s = 1, seed = 960 }: { x: number; y: number; s?: number; seed?: number }) {
+  return <g transform={`translate(${x} ${y}) scale(${s})`}><P d={blob(0, 0, 17, 9, seed, 0.05)} c="#A6CF7E" sh /><path d="M-8 -5l4 5M0 -7l4 6M8 -5l4 5" stroke="#6E9A4C" strokeWidth={1.6} strokeLinecap="round" /></g>;
+}
+function Tray({ x, y, s = 1, seed = 970, children }: { x: number; y: number; s?: number; seed?: number; children?: ReactNode }) {
+  return <g transform={`translate(${x} ${y}) scale(${s})`}>{children}<P d={rr(-30, -3, 60, 7, 3, seed)} c="#C9CED9" sh /><P d={rr(-35, -4, 8, 4, 2, seed + 1)} c={C.grey} /><P d={rr(27, -4, 8, 4, 2, seed + 2)} c={C.grey} /></g>;
+}
+function Desk({ x, y, w, seed = 980 }: { x: number; y: number; w: number; seed?: number }) {
+  return <><P d={rr(x, y, w, 90, 3, seed)} c={C.wood3} sh /><P d={rr(x - 5, y - 7, w + 10, 12, 3, seed + 1)} c={C.wood} /></>;
+}
+function ChefHat({ seed = 990 }: { seed?: number }) {
+  return <g><P d={rr(-11, -29, 22, 13, 2, seed)} c="#fff" sh /><P d={blob(-8, -32, 7.6, 6.6, seed + 1)} c="#fff" sh /><P d={blob(0, -36, 8.6, 7.6, seed + 2)} c="#fff" sh /><P d={blob(8, -32, 7.6, 6.6, seed + 3)} c="#fff" sh /></g>;
+}
+function PilotCap({ seed = 1000 }: { seed?: number }) {
+  return <g><P d={blob(0, -15, 19.5, 10.5, seed)} c={C.navy} sh /><P d={rr(-17, -13, 34, 6, 2, seed + 1)} c="#1B2850" /><P d={rr(-9, -10, 18, 4, 2, seed + 2)} c="#10193A" /><P d={blob(0, -20, 5.6, 4.6, seed + 3)} c={C.yellow} /></g>;
+}
+function Helmet({ seed = 1010 }: { seed?: number }) {
+  return <g><circle cx={0} cy={-1} r={24} fill="#CDE9FF" fillOpacity={0.34} stroke="#fff" strokeWidth={4} /><path d="M-14 -14q8 -9 18 -6" fill="none" stroke="#fff" strokeWidth={2.4} strokeLinecap="round" opacity={0.9} /><P d={rr(-18, 17, 36, 7, 3, seed)} c="#DDE3EC" /></g>;
+}
+
 /* ---------- the scenes of comic 1 ---------- */
 export type Layer = { z: number; node: ReactNode; peek?: boolean };
 export type Scene = { w: number; h: number; layers: Layer[] };
@@ -991,6 +1259,265 @@ const SCENES: Record<string, Scene[]> = {
       </> },
       { z: 0.95, node: <><Rock x={44} y={298} rx={50} ry={30} seed={1113} /><Rock x={92} y={306} rx={26} ry={16} c="#8B8278" seed={1114} />
         <g transform="translate(590 300)"><P d={cut([[-18, -30], [18, -30], [14, 4], [-14, 4]], 1115, 0.5)} c={C.red} sh /><path d="M-16 -30Q0 -52 16 -30" fill="none" stroke={C.dark} strokeWidth={2} /></g></> },
+    ] },
+  ],
+  /* ===== Comic 5 · NH6 Unit 6 "The Great Animal Meeting" ===== */
+  'animal-meeting': [
+    /* 1 · night meeting; Tora's ROAR makes Momo jump */
+    { ...WIDE, layers: [
+      { z: -1, node: <><rect x={-40} y={-40} width={680} height={380} fill="#2A3A6B" />{starsBg(600, 300, 1200, 14)}<Moon x={520} y={72} r={30} seed={1201} /><P d={band(-40, 640, 196, 9, 2, 340, 1202)} c="#2F5B6B" /></> },
+      { z: -0.7, node: <>{[30, 100, 170, 240, 360, 430, 500, 570].map((px, i) => <Pine key={i} x={px} y={240 + (i % 2) * 6} s={1.15 + (i % 3) * 0.12} c="#2A5E4B" c2="#34705A" seed={1210 + i * 4} cls={i % 2 ? 'pc-sway' : undefined} />)}</> },
+      { z: -0.5, node: <><P d={band(-40, 640, 238, 4, 3, 340, 1203)} c="#3E7A52" /><Lantern x={36} y={290} s={1} seed={1204} /><Lantern x={566} y={292} s={1} seed={1205} />
+        <Firefly x={150} y={150} /><Firefly x={260} y={110} cls="pc-twinkle2" /><Firefly x={410} y={190} /><Firefly x={540} y={140} cls="pc-twinkle2" /></> },
+      peek(326, 262),
+      { z: 0, node: <>
+        <Animal x={78} y={292} h={150} kind="panda" armL={-20} armR={15} mouth="smile" seed={21} />
+        <Animal x={190} y={294} h={176} kind="camel" scarf="#D9443B" armL={-24} armR={20} mouth="smile" seed={22} />
+        <g className="pc-pop"><Animal x={330} y={284} h={140} kind="rabbit" look={-8} armL={150} armR={-150} mouth="o" seed={23} /></g>
+        <Animal x={492} y={294} h={190} kind="tiger" flip armL={150} animL="pc-cheer" armR={-30} mouth="open" seed={24} />
+        <Burst x={408} y={156} r={34} t="ROAR!" ts={13} seed={1206} />
+      </> },
+      { z: 0.9, node: <><Log x={-14} y={316} w={190} seed={1207} /><Log x={430} y={318} w={190} seed={1208} /><P d={blob(300, 322, 50, 22, 1209, 0.1)} c={C.leaf} sh /></> },
+    ] },
+    /* 2 · desert camel (left) and forest panda (right) */
+    { ...SQ, layers: [
+      { z: -1, node: <><rect x={-40} y={-40} width={380} height={380} fill="#F9D9A0" />
+        <path d={cut([[150, -40], [340, -40], [340, 340], [124, 340]], 1220, 1.6, 22)} fill="#BFE3A8" stroke={EDGE} strokeWidth={1.4} />
+        <Sun x={58} y={66} r={22} seed={1221} /><Cloud x={242} y={58} s={0.7} seed={1222} cls="pc-drift" /></> },
+      { z: -0.7, node: <><P d={band(-40, 128, 200, 6, 1.5, 340, 1223)} c={C.sand} /><Pine x={196} y={238} s={1.2} c="#4E9E60" c2="#6DBE7C" seed={1224} /><Pine x={266} y={246} s={1.4} c="#4E9E60" c2="#6DBE7C" seed={1225} /></> },
+      { z: -0.45, node: <><Cactus x={34} y={250} s={1.15} seed={1226} /><P d={band(-40, 132, 254, 4, 2, 340, 1227)} c={C.tan} /></> },
+      peek(194, 256),
+      { z: 0, node: <>
+        <Animal x={80} y={304} h={190} kind="camel" scarf="#D9443B" armL={-30} armR={-100} animR="pc-point" mouth="open" seed={25} />
+        <Animal x={226} y={304} h={174} kind="panda" armL={20} armR={-20} mouth="smile" seed={26} />
+      </> },
+      { z: 0.9, node: <><P d={blob(22, 318, 62, 26, 1228, 0.1)} c={C.sand} sh /><P d={blob(298, 316, 46, 26, 1229, 0.1)} c={C.leaf} sh /></> },
+    ] },
+    /* 3 · forest loss: stumps everywhere */
+    { ...SQ, layers: [
+      { z: -1, node: <><rect x={-40} y={-40} width={380} height={380} fill="#DFE8D2" /><Cloud x={220} y={60} s={0.7} seed={1230} cls="pc-drift2" /></> },
+      { z: -0.7, node: <><P d={band(-40, 340, 190, 7, 2, 340, 1231)} c="#C3D1A6" /><Pine x={262} y={214} s={0.9} c="#7FA58E" c2="#97BAA5" seed={1232} /><Pine x={36} y={216} s={0.8} c="#7FA58E" c2="#97BAA5" seed={1233} /></> },
+      { z: -0.45, node: <><P d={band(-40, 340, 246, 4, 2, 340, 1234)} c="#B7C79A" /><Stump x={150} y={252} s={1.1} seed={1235} /><Stump x={206} y={262} s={1.3} seed={1236} /><Stump x={262} y={252} s={1.05} seed={1237} /><Log x={96} y={274} w={90} seed={1238} /></> },
+      peek(98, 286),
+      { z: 0, node: <>
+        <Animal x={86} y={304} h={190} kind="tiger" armL={14} armR={-105} animR="pc-point" mouth="sad" look={-5} seed={27} />
+        <Animal x={226} y={306} h={160} kind="panda" flip armL={10} armR={-10} mouth="sad" seed={28} />
+      </> },
+      { z: 0.9, node: <><Stump x={30} y={322} s={1.6} seed={1239} /><Stump x={292} y={324} s={1.4} seed={1240} /><Plant x={168} y={324} s={0.55} seed={1241} /></> },
+    ] },
+    /* 4 · many tigers are endangered: Tora is sad, Momo asks why */
+    { ...SQ, layers: [
+      { z: -1, node: <><rect x={-40} y={-40} width={380} height={380} fill="#4C4A7D" />{starsBg(300, 300, 1250, 9)}<Moon x={248} y={62} r={24} seed={1251} /></> },
+      { z: -0.7, node: <><P d={band(-40, 340, 196, 8, 2, 340, 1252)} c="#3D5E6E" /><Pine x={30} y={226} s={1.2} c="#2A5E4B" c2="#34705A" seed={1253} /><Pine x={286} y={230} s={1.3} c="#2A5E4B" c2="#34705A" seed={1254} /></> },
+      { z: -0.4, node: <><P d={band(-40, 340, 250, 4, 2, 340, 1255)} c="#3E7A52" /><EndSign x={170} y={270} s={1} seed={1256} /></> },
+      peek(80, 286),
+      { z: 0, node: <>
+        <Animal x={70} y={306} h={186} kind="tiger" armL={14} armR={-14} mouth="sad" look={-6} seed={29} />
+        <Animal x={236} y={306} h={122} kind="rabbit" flip armL={-45} armR={20} mouth="o" seed={30} />
+      </> },
+      { z: 0.9, node: <><P d={blob(150, 326, 70, 24, 1257, 0.1)} c={C.leaf} sh /><P d={blob(300, 320, 40, 22, 1258, 0.1)} c={C.green2} sh /></> },
+    ] },
+    /* 5 · we can start from the 4Rs */
+    { ...SQ, layers: [
+      { z: -1, node: <><rect x={-40} y={-40} width={380} height={380} fill="#CDEBF8" /><Cloud x={80} y={52} s={0.6} seed={1260} cls="pc-drift" /><Cloud x={240} y={72} s={0.5} seed={1261} cls="pc-drift2" /></> },
+      { z: -0.7, node: <><P d={band(-40, 340, 200, 7, 2, 340, 1262)} c="#B8DDA0" /><Pine x={286} y={226} s={1.1} c="#4E9E60" c2="#6DBE7C" seed={1263} /></> },
+      { z: -0.4, node: <><P d={band(-40, 340, 250, 4, 2, 340, 1264)} c={C.grass} /><Board4R x={146} y={284} s={0.86} seed={1265} /></> },
+      peek(50, 286),
+      { z: 0, node: <>
+        <Animal x={56} y={304} h={186} kind="camel" scarf="#D9443B" armL={-24} armR={-100} animR="pc-point" mouth="open" seed={31} />
+        <Animal x={232} y={306} h={152} kind="panda" armL={14} armR={-45} mouth="open" seed={32} holdR={<NoSign x={36} y={-48} s={0.9} seed={1266} />} />
+      </> },
+      { z: 0.9, node: <><PlasticBag x={248} y={326} s={1.1} rot={-8} seed={1267} /><Bottle x={22} y={330} s={1} rot={72} seed={1268} /><P d={blob(150, 330, 60, 20, 1269, 0.1)} c={C.leaf} sh /></> },
+    ] },
+    /* 6 · next morning: clean forest, Tora reuses a bottle as a hat */
+    { ...WIDE, layers: [
+      { z: -1, node: <><rect x={-40} y={-40} width={680} height={380} fill="#FDE6B8" /><Sun x={534} y={74} r={30} seed={1270} /><Cloud x={420} y={60} s={0.8} seed={1271} cls="pc-drift" /><Cloud x={110} y={118} s={0.6} seed={1272} cls="pc-drift2" /></> },
+      { z: -0.75, node: <><P d={band(-40, 640, 194, 9, 2, 340, 1273)} c="#B8DDA0" />{[40, 120, 220, 410, 520, 580].map((px, i) => <Pine key={i} x={px} y={236} s={1.1 + (i % 3) * 0.14} c="#4E9E60" c2="#6DBE7C" seed={1274 + i * 4} cls={i % 2 ? 'pc-sway' : undefined} />)}</> },
+      { z: -0.5, node: <><P d={band(-40, 640, 240, 4, 3, 340, 1280)} c={C.grass} />{[60, 150, 280, 390, 560].map((fx, i) => <Flower key={i} x={fx} y={262 + (i % 2) * 8} s={1.1} c={[C.pink2, C.yellow, C.sky2, C.pink2, C.orange][i]} seed={1281 + i} />)}</> },
+      peek(218, 244),
+      { z: 0, node: <>
+        <Animal x={70} y={294} h={148} kind="panda" armL={-30} armR={14} mouth="smile" seed={33} holdL={<EcoBag x={4} y={-34} s={1} seed={1286} />} />
+        <Animal x={190} y={296} h={172} kind="camel" scarf="#D9443B" armL={-40} armR={20} mouth="smile" seed={34} holdL={<TrashBag x={2} y={-30} s={1.1} seed={1287} />} />
+        <Animal x={330} y={296} h={186} kind="tiger" armL={165} animL="pc-wave" armR={-20} mouth="open" seed={35} hat={<Bottle x={0} y={-14} s={0.62} seed={1288} />} />
+        <Animal x={462} y={292} h={128} kind="rabbit" flip armL={160} animL="pc-cheer" armR={-20} mouth="open" seed={36} />
+      </> },
+      { z: 0.5, node: <Bin x={548} y={306} s={1.25} seed={1289} /> },
+      { z: 0.3, node: <><Butterfly x={220} y={150} s={1.1} seed={1290} /><Butterfly x={402} y={118} s={0.9} c={C.sky2} cls="pc-flap2" seed={1291} /></> },
+      { z: 0.9, node: <><P d={blob(20, 324, 60, 24, 1292, 0.1)} c={C.leaf} sh /><P d={blob(600, 322, 50, 24, 1293, 0.1)} c={C.green2} sh /></> },
+    ] },
+  ],
+
+  /* ===== Comic 6 · NH6 Unit 7 "Kiki's Best Memory" ===== */
+  'kiki-memory': [
+    /* 1 · field trip morning: the bus, Mr. Fox with a flag, sleepy Kiki */
+    { ...WIDE, layers: [
+      { z: -1, node: <><rect x={-40} y={-40} width={680} height={380} fill="#CFE9F7" /><Sun x={70} y={76} r={26} seed={1300} /><Cloud x={300} y={60} s={0.8} seed={1301} cls="pc-drift" /><Cloud x={500} y={104} s={0.6} seed={1302} cls="pc-drift2" /></> },
+      { z: -0.8, node: <><Tsukuba x0={160} x1={420} y={212} h={96} c={C.tsukuba2} seed={1303} /><P d={band(-40, 640, 204, 7, 2, 340, 1304)} c="#B8DDA0" /></> },
+      { z: -0.5, node: <><P d={band(-40, 640, 244, 3, 2, 340, 1305)} c="#CFC4B4" /><P d={rr(-40, 262, 680, 90, 0, 1306)} c="#D9D2C6" /><path d="M0 284H600" stroke="#fff" strokeWidth={4} strokeDasharray="22 16" opacity={0.7} /></> },
+      { z: -0.2, node: <Bus x={452} y={262} s={1.25} seed={1307} /> },
+      peek(68, 250),
+      { z: 0, node: <>
+        <Animal x={84} y={296} h={146} kind="panda" armL={-30} armR={14} mouth="smile" seed={37} holdL={<Bento x={4} y={-34} s={1} seed={1308} />} />
+        <Animal x={176} y={296} h={176} kind="tiger" armL={-10} armR={12} mouth="smile" seed={38} />
+        <Animal x={262} y={296} h={184} kind="fox" glasses scarf="#D9443B" armL={150} animL="pc-wave" armR={-14} mouth="open" seed={39} holdL={<Flag x={-28} y={-101} s={1.2} seed={1309} />} />
+        <Animal x={372} y={296} h={122} kind="rabbit" flip armL={-30} armR={20} mouth="smile" seed={40} />
+        <Animal x={486} y={298} h={150} kind="koala" sleep look={10} armL={-20} armR={12} mouth="flat" seed={41} />
+        <g className="pc-pop"><Txt x={520} y={150} s={16} t="Z" c="#fff" /><Txt x={536} y={134} s={12} t="z" c="#fff" /></g>
+      </> },
+      { z: 0.9, node: <><P d={blob(24, 324, 64, 24, 1310, 0.1)} c={C.leaf} sh /><P d={blob(590, 324, 54, 24, 1311, 0.1)} c={C.green2} sh /></> },
+    ] },
+    /* 2 · on the mountain: we saw our school! */
+    { ...SQ, layers: [
+      { z: -1, node: <><rect x={-40} y={-40} width={380} height={380} fill="#BFE3F5" /><Cloud x={70} y={50} s={0.7} seed={1320} cls="pc-drift" /><Cloud x={240} y={84} s={0.5} seed={1321} cls="pc-drift2" /></> },
+      { z: -0.8, node: <><P d={band(-40, 340, 170, 8, 2, 340, 1322)} c="#A9CF93" /><P d={band(-40, 340, 196, 6, 3, 340, 1323)} c="#8CC66D" />
+        <SchoolBldg x={226} y={198} s={0.9} seed={1324} /><House x={60} y={198} w={26} h={18} seed={1325} /><House x={96} y={202} w={22} h={15} c="#F0D9B5" seed={1326} /><House x={154} y={200} w={24} h={16} seed={1327} /></> },
+      { z: -0.45, node: <><Rock x={150} y={284} rx={170} ry={46} c="#B8A58F" seed={1328} /></> },
+      peek(38, 280),
+      { z: 0, node: <>
+        <Animal x={94} y={290} h={192} kind="tiger" armL={110} armR={-110} mouth="open" seed={42} />
+        <Animal x={226} y={292} h={116} kind="rabbit" flip armL={-60} armR={20} mouth="open" seed={43} holdL={<Binoculars x={14} y={-60} s={1.1} seed={1329} />} />
+      </> },
+      { z: 0.9, node: <><Rock x={288} y={322} rx={46} ry={26} seed={1330} /><Flag x={20} y={326} s={1.2} seed={1331} /></> },
+    ] },
+    /* 3 · Pan ate Momo's lunch */
+    { ...SQ, layers: [
+      { z: -1, node: <><rect x={-40} y={-40} width={380} height={380} fill="#CFE9F7" /><Cloud x={220} y={56} s={0.7} seed={1340} cls="pc-drift" /></> },
+      { z: -0.75, node: <><P d={band(-40, 340, 176, 8, 2, 340, 1341)} c="#A9CF93" /><Pine x={36} y={210} s={0.9} c="#4E9E60" c2="#6DBE7C" seed={1342} /><Pine x={274} y={214} s={1} c="#4E9E60" c2="#6DBE7C" seed={1343} /></> },
+      { z: -0.45, node: <><P d={band(-40, 340, 236, 4, 2, 340, 1344)} c={C.grass} /><Mat x={42} y={262} w={216} seed={1345} /></> },
+      peek(248, 256),
+      { z: 0, node: <>
+        <Animal x={78} y={300} h={124} kind="rabbit" armL={-100} armR={20} mouth="o" look={-6} seed={44} holdL={<Bento x={-6} y={-90} s={1.2} empty seed={1346} />} />
+        <Animal x={222} y={304} h={166} kind="panda" armL={14} armR={-14} mouth="smile" seed={45} />
+        <Burst x={150} y={150} r={20} c="#FFF2A8" t="?" ts={16} tc={C.red2} seed={1347} />
+      </> },
+      { z: 0.9, node: <><Bento x={140} y={324} s={1.3} c="#4E8FC9" empty seed={1348} /><Bento x={196} y={326} s={1.3} c="#6DBE7C" empty seed={1349} /><Bento x={252} y={322} s={1.3} empty seed={1350} /><P d={blob(20, 326, 40, 22, 1351, 0.1)} c={C.leaf} sh /></> },
+    ] },
+    /* 4 · Kiki sleeps on a warm rock; Tora tries to wake her */
+    { ...SQ, layers: [
+      { z: -1, node: <><rect x={-40} y={-40} width={380} height={380} fill="#BFE3F5" /><Sun x={240} y={64} r={30} seed={1360} /><Cloud x={80} y={60} s={0.6} seed={1361} cls="pc-drift" /></> },
+      { z: -0.75, node: <><P d={band(-40, 340, 184, 8, 2, 340, 1362)} c="#A9CF93" /></> },
+      { z: -0.5, node: <><P d={band(-40, 340, 236, 4, 2, 340, 1363)} c={C.grass} />{[40, 106, 280].map((fx, i) => <Flower key={i} x={fx} y={262} s={1.2} c={[C.pink2, C.yellow, C.sky2][i]} seed={1364 + i} />)}<Rock x={150} y={286} rx={106} ry={44} c="#CDAF8F" seed={1367} /></> },
+      peek(104, 262),
+      { z: 0, node: <>
+        <g transform="translate(250 238) rotate(-90)"><Animal x={0} y={0} h={170} kind="koala" sleep armL={-30} armR={14} mouth="smile" boil={false} seed={46} /></g>
+        <g className="pc-pop"><Txt x={92} y={150} s={20} t="Z" c="#fff" /><Txt x={112} y={126} s={15} t="z" c="#fff" /><Txt x={126} y={106} s={11} t="z" c="#fff" /></g>
+        <Animal x={252} y={306} h={136} kind="tiger" flip armL={160} armR={-110} animR="pc-point" mouth="open" seed={47} />
+      </> },
+      { z: 0.4, node: <Butterfly x={60} y={170} s={1.1} c={C.sky2} seed={1368} /> },
+      { z: 0.9, node: <><P d={blob(24, 326, 56, 22, 1369, 0.1)} c={C.leaf} sh /><Rock x={166} y={334} rx={40} ry={18} seed={1370} /></> },
+    ] },
+    /* 5 · on the bus home: What's your best memory? */
+    { ...SQ, layers: [
+      { z: -1, node: <>{room(300, 300, '#F6E3C4', 1380)}<Window x={190} y={44} w={92} h={70} seed={1381}><rect x={190} y={44} width={92} height={70} fill="#F8B77A" /><Tsukuba x0={178} x1={296} y={120} h={44} c="#7F6AA8" seed={1382} /></Window></> },
+      { z: -0.5, node: <><P d={rr(-20, 252, 340, 80, 0, 1383)} c="#8A6E58" /><P d={rr(-20, 246, 340, 10, 2, 1384)} c="#B5967A" /></> },
+      peek(50, 232),
+      { z: 0, node: <>
+        <Animal x={70} y={306} h={190} kind="fox" glasses scarf="#D9443B" armL={-40} armR={50} mouth="open" seed={48} holdL={<Camera x={8} y={-60} s={0.9} seed={1385} />} />
+        <Animal x={216} y={286} h={170} kind="tiger" flip armL={20} armR={-20} mouth="smile" seed={49} />
+        <Animal x={274} y={300} h={96} kind="koala" sleep flip armL={-20} armR={14} mouth="flat" seed={50} />
+      </> },
+      { z: 0.9, node: <><P d={rr(150, 240, 150, 100, 12, 1386)} c="#D2643F" sh /><P d={rr(160, 250, 130, 14, 6, 1387)} c="#E58A5E" /><g className="pc-pop"><Txt x={278} y={206} s={14} t="Z" c="#fff" /></g></> },
+    ] },
+    /* 6 · back at school: a group photo, Kiki's best memory */
+    { ...WIDE, layers: [
+      { z: -1, node: <><rect x={-40} y={-40} width={680} height={380} fill="#F9C58A" /><Sun x={520} y={96} r={34} seed={1390} /><Cloud x={300} y={66} s={0.9} seed={1391} cls="pc-drift" /></> },
+      { z: -0.75, node: <><SchoolBldg x={150} y={236} s={2.4} seed={1392} /><P d={band(-40, 640, 238, 4, 3, 340, 1393)} c="#B8DDA0" /></> },
+      { z: -0.4, node: <><P d={band(-40, 640, 250, 3, 3, 340, 1394)} c={C.grass} /><P d={rr(-20, 270, 640, 70, 0, 1395)} c="#D9D2C6" /></> },
+      peek(578, 268),
+      { z: 0, node: <>
+        <Animal x={56} y={298} h={180} kind="tiger" armL={150} animL="pc-cheer" armR={-14} mouth="open" seed={51} />
+        <Animal x={150} y={298} h={150} kind="koala" look={6} armL={-30} armR={14} mouth="o" seed={52} />
+        <Animal x={250} y={298} h={166} kind="panda" armL={-20} armR={20} mouth="smile" seed={53} />
+        <Animal x={340} y={298} h={178} kind="fox" glasses scarf="#D9443B" armL={-20} armR={20} mouth="smile" seed={54} />
+        <Animal x={434} y={298} h={128} kind="rabbit" flip armL={160} animL="pc-cheer" armR={-14} mouth="open" seed={55} />
+      </> },
+      { z: 0.35, node: <><g transform="translate(546 214)"><P d={rr(-40, -34, 80, 92, 3, 1396)} c="#FFFDF6" sh /><P d={rr(-33, -27, 66, 62, 2, 1397)} c={C.sky2} /><Tsukuba x0={-33} x1={33} y={32} h={36} seed={1398} /><P d={blob(-14, -14, 8, 8, 1399)} c={C.yellow} /></g>
+        <Burst x={500} y={168} r={14} c="#fff" cls="pc-twinkle" seed={1400} /></> },
+      { z: 0.9, node: <><P d={blob(20, 326, 60, 24, 1401, 0.1)} c={C.leaf} sh /><P d={blob(596, 322, 46, 24, 1402, 0.1)} c={C.green2} sh /></> },
+    ] },
+  ],
+
+  /* ===== Comic 7 · NH6 Unit 8 "Dream Day in the Forest" ===== */
+  'dream-day': [
+    /* 1 · Dream Day: Momo wants to be an astronaut */
+    { ...WIDE, layers: [
+      { z: -1, node: <>{room(600, 300, '#E3F0D8', 1500)}
+        <g transform="translate(300 112)"><P d={rr(-150, -17, 300, 34, 4, 1501)} c="#FFFDF6" sh /><Txt x={0} y={9} s={22} t="DREAM DAY" c={C.red2} /></g>
+        <Window x={20} y={92} w={86} h={66} seed={1502}><rect x={20} y={92} width={86} height={66} fill="#CDEBF8" /><Tsukuba x0={10} x1={116} y={164} h={42} seed={1503} /></Window></> },
+      { z: -0.55, node: <><P d={rr(-20, 252, 640, 80, 0, 1504)} c={C.wood3} />{[0, 1, 2, 3, 4, 5].map(i => <path key={i} d={`M${-20 + i * 120} 256L${10 + i * 120} 300`} stroke={C.wood} strokeWidth={1.4} opacity={0.6} />)}</> },
+      { z: -0.25, node: <Rocket x={560} y={274} s={1.0} seed={1505} /> },
+      peek(290, 244),
+      { z: 0, node: <>
+        <Animal x={248} y={292} h={178} kind="fox" glasses scarf="#D9443B" armL={-20} armR={-100} animR="pc-point" mouth="open" seed={56} />
+        <Animal x={474} y={294} h={134} kind="rabbit" flip armL={160} animL="pc-cheer" armR={-20} mouth="open" seed={57} hat={<Helmet seed={1506} />} />
+      </> },
+      { z: 0.9, node: <><Desk x={14} y={248} w={120} seed={1507} /><Desk x={346} y={262} w={110} seed={1508} /><g transform="translate(60 246)"><Pencil x={0} y={0} rot={84} seed={1509} /></g></> },
+      { z: 0.4, node: <><Animal x={70} y={262} h={150} kind="tiger" armL={-20} armR={20} mouth="smile" seed={58} /><Animal x={176} y={262} h={140} kind="panda" armL={-20} armR={20} mouth="smile" seed={59} /></> },
+    ] },
+    /* 2 · Tora sings (ROAR), Momo covers her ears */
+    { ...SQ, layers: [
+      { z: -1, node: <><rect x={-40} y={-40} width={380} height={380} fill="#5A3A5E" /><path d={cut([[-40, -40], [110, -40], [30, 340], [-40, 340]], 1510, 1.4, 20)} fill="#C0394B" stroke={EDGE} strokeWidth={1.4} /><path d={cut([[340, -40], [200, -40], [270, 340], [340, 340]], 1511, 1.4, 20)} fill="#C0394B" stroke={EDGE} strokeWidth={1.4} />
+        <path d="M100 -20L40 340H260L200 -20Z" fill="#FFF2A8" opacity={0.18} /></> },
+      { z: -0.55, node: <><P d={rr(-20, 252, 340, 90, 0, 1512)} c={C.wood} /><Mic x={150} y={268} s={1.1} seed={1513} /></> },
+      peek(98, 286),
+      { z: 0, node: <>
+        <Animal x={106} y={300} h={196} kind="tiger" armL={165} armR={-60} mouth="open" seed={60} />
+        <Animal x={236} y={304} h={124} kind="rabbit" flip armL={165} armR={-165} mouth="o" look={6} seed={61} />
+        <Note x={172} y={140} s={1.3} c={C.blue} seed={1514} /><Note x={206} y={114} s={1.1} c={C.pink2} seed={1515} /><Note x={78} y={110} s={1.2} c={C.yellow} seed={1516} />
+      </> },
+      { z: 0.9, node: <><P d={blob(20, 328, 64, 24, 1517, 0.08)} c="#7A2C3A" sh /><P d={blob(298, 330, 50, 24, 1518, 0.08)} c="#7A2C3A" sh /></> },
+    ] },
+    /* 3 · Pan the baker: bamboo bread */
+    { ...SQ, layers: [
+      { z: -1, node: <><rect x={-40} y={-40} width={380} height={380} fill="#FBE9CF" />{[0, 1, 2, 3].map(i => <path key={i} d={`M-40 ${i * 80 + 20}H340`} stroke="#F1D8B1" strokeWidth={3} />)}</> },
+      { z: -0.6, node: <><Shelf x={190} y={36} w={110} h={104} seed={1520} />
+        <g transform="translate(250 262)"><P d={rr(-44, -96, 88, 96, 8, 1521)} c="#8A7F78" sh /><P d={rr(-32, -80, 64, 48, 5, 1522)} c="#FFB347" /><g className="pc-glow"><P d={rr(-26, -74, 52, 36, 4, 1523)} c="#FFE38A" /></g><Loaf x={0} y={-52} s={0.9} seed={1524} /></g></> },
+      peek(74, 214),
+      { z: 0, node: <>
+        <Animal x={118} y={304} h={196} kind="panda" armL={-40} armR={40} mouth="open" seed={62} hat={<ChefHat seed={1525} />} holdL={<Tray x={4} y={-58} s={1.1} seed={1526}><Loaf x={-12} y={-8} s={0.8} seed={1527} /><Loaf x={12} y={-8} s={0.8} seed={1528} /></Tray>} />
+      </> },
+      { z: 0.9, node: <><P d={rr(-20, 262, 340, 90, 3, 1529)} c={C.wood} sh /><P d={rr(-24, 256, 348, 12, 3, 1530)} c={C.wood3} /><g transform="translate(250 256)"><P d={cut([[-18, -26], [18, -26], [15, 0], [-15, 0]], 1531, 0.6)} c="#fff" sh /><Txt x={0} y={-8} s={7} t="FLOUR" c={C.navy} /></g><g transform="translate(60 254) rotate(-5)"><P d={rr(-30, -5, 60, 9, 4, 1532)} c={C.wood3} sh /></g></> },
+    ] },
+    /* 4 · Kiki is asleep in her pilot cap */
+    { ...SQ, layers: [
+      { z: -1, node: <>{room(300, 300, '#E3F0D8', 1540)}
+        <g transform="translate(222 82)"><P d={rr(-44, -32, 88, 64, 3, 1541)} c="#FFFDF6" sh /><P d={rr(-38, -26, 76, 52, 2, 1542)} c={C.sky} /><Cloud x={-12} y={-8} s={0.5} seed={1543} cls="pc-drift" /><g transform="translate(10 6) rotate(-16)"><P d={cut([[-18, 0], [16, -6], [-6, 8]], 1544, 0.3)} c="#fff" sh /><P d={cut([[-6, 8], [16, -6], [-2, 1]], 1545, 0.3)} c="#E9EEF8" /></g></g></> },
+      { z: -0.55, node: <P d={rr(-20, 252, 340, 80, 0, 1546)} c={C.wood3} /> },
+      peek(56, 280),
+      { z: 0, node: <>
+        <Animal x={66} y={304} h={190} kind="fox" glasses scarf="#D9443B" armL={-20} armR={-100} animR="pc-point" mouth="open" seed={63} />
+        <Animal x={222} y={300} h={168} kind="koala" flip sleep look={-8} armL={-20} armR={20} mouth="smile" seed={64} hat={<PilotCap seed={1547} />} />
+        <g className="pc-pop"><Txt x={262} y={150} s={18} t="Z" c="#fff" /><Txt x={278} y={130} s={13} t="z" c="#fff" /></g>
+      </> },
+      { z: 0.9, node: <><Desk x={146} y={252} w={140} seed={1548} /><g transform="translate(206 248) rotate(-8)"><P d={cut([[-16, 0], [14, -6], [-5, 7]], 1549, 0.3)} c="#fff" sh /></g><Pencil x={160} y={244} rot={86} seed={1550} /></> },
+    ] },
+    /* 5 · Kiki's dream: she flies a cardboard plane */
+    { ...SQ, layers: [
+      { z: -1, node: <><rect x={-40} y={-40} width={380} height={380} fill="#BFE3F5" /><Cloud x={70} y={70} s={0.9} seed={1560} cls="pc-drift" /><Cloud x={240} y={106} s={0.7} seed={1561} cls="pc-drift2" /><Sun x={250} y={52} r={22} seed={1562} /></> },
+      { z: -0.6, node: <><P d={band(-40, 340, 216, 8, 2, 340, 1563)} c="#B8DDA0" /></> },
+      peek(242, 280),
+      { z: 0, node: <>
+        <Animal x={92} y={290} h={170} kind="koala" armL={96} armR={-96} mouth="open" seed={65} hat={<PilotCap seed={1564} />} />
+        <Animal x={236} y={306} h={176} kind="fox" glasses scarf="#D9443B" flip armL={-30} armR={-20} mouth="open" seed={66} />
+      </> },
+      { z: 0.6, node: <><g transform="translate(92 262)"><P d={rr(-40, -4, 80, 58, 4, 1565)} c="#C8975E" sh /><path d="M-40 18H40" stroke="#A97C46" strokeWidth={2} /><Txt x={0} y={36} s={10} t="KIKI AIR" c="#fff" /></g>
+        <g transform="translate(92 214)"><g className="pc-spin"><P d={blob(0, 0, 4, 30, 1566)} c="#8A97AA" sh /></g></g></> },
+      { z: 0.95, node: <><P d={blob(20, 332, 60, 24, 1567, 0.1)} c={C.leaf} sh /><P d={blob(296, 330, 50, 24, 1568, 0.1)} c={C.green2} sh /></> },
+    ] },
+    /* 6 · everyone together: moon, rocket, microphone, bread, plane */
+    { ...WIDE, layers: [
+      { z: -1, node: <><rect x={-40} y={-40} width={680} height={380} fill="#2A3A6B" />{starsBg(600, 300, 1580, 16)}<Moon x={500} y={118} r={58} seed={1581} /></> },
+      { z: -0.55, node: <><P d={rr(-20, 252, 640, 80, 0, 1582)} c="#5B4B86" /><path d="M-20 252H620" stroke="#8A7BB8" strokeWidth={4} /></> },
+      { z: -0.3, node: <Rocket x={184} y={278} s={1.1} flame seed={1583} /> },
+      peek(560, 256),
+      { z: 0, node: <>
+        <Animal x={92} y={296} h={140} kind="rabbit" armL={165} armR={-20} mouth="open" seed={67} hat={<Helmet seed={1584} />} />
+        <Animal x={302} y={296} h={186} kind="tiger" armL={-50} armR={20} mouth="open" seed={68} holdL={<Mic x={14} y={-70} s={0.7} seed={1585} />} />
+        <Animal x={438} y={298} h={160} kind="koala" armL={96} armR={-96} mouth="open" seed={69} hat={<PilotCap seed={1586} />} />
+        <Animal x={548} y={298} h={158} kind="panda" armL={-40} armR={40} mouth="smile" seed={70} hat={<ChefHat seed={1587} />} holdL={<Tray x={4} y={-56} s={1} seed={1588}><Loaf x={-10} y={-8} s={0.8} seed={1589} /><Loaf x={12} y={-8} s={0.8} seed={1590} /></Tray>} />
+        <Note x={344} y={120} s={1.2} c={C.yellow} seed={1591} /><Note x={256} y={96} s={1} c={C.pink2} seed={1592} />
+      </> },
+      { z: 0.9, node: <><P d={blob(20, 328, 62, 22, 1593, 0.08)} c="#4B3C76" sh /><P d={blob(380, 332, 56, 20, 1594, 0.08)} c="#4B3C76" sh /></> },
     ] },
   ],
 };
