@@ -211,7 +211,7 @@ export function TsunagiCheer({ stars = 2, line }: { stars?: number; line?: strin
     const t = setTimeout(() => { if (!document.querySelector('.tr-reveal')) tsuSay(text); }, 900); const t2 = setTimeout(() => setMood(s >= 3 ? 'spin' : 'idle'), 1300);
     return () => { clearTimeout(t); clearTimeout(t2); };
   }, []); // eslint-disable-line react-hooks/exhaustive-deps
-  return <Tsunagi pose={pose} size={104} mood={mood} bubble={text} ja={line ? undefined : CHEER_JA[s]} className="tsu-cheer" onTap={() => { setMood('cheer'); setTimeout(() => setMood('idle'), 540); tsuSay(text); }} />;
+  return <Tsunagi pose={pose} size={104} mood={mood} bubble={text} ja={line ? undefined : CHEER_JA[s]} className="tsu-cheerbox" onTap={() => { setMood('cheer'); setTimeout(() => setMood('idle'), 540); tsuSay(text); }} />;
 }
 
 /** lines Tsunagi says (for the voice notebook) */
