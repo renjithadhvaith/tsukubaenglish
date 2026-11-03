@@ -8,6 +8,7 @@
    Then: 🔊 Read to me (words light up), あ Japanese, 💬 bubbles on/off, ⚫ B&W, 🎯 recenter → quiz (5) → your turn (speaking frames).
    Score = quiz right + peek stars found. */
 import { useEffect, useMemo, useRef, useState } from 'react';
+import { createPortal } from 'react-dom';
 import type { GameCtx } from './types';
 import { speakLine, stopSpeech, say } from '../lib/speech';
 import { vpWarm } from '../lib/voicepack';
@@ -17,6 +18,8 @@ import type { Comic, ComicLine } from '../data/comics';
 import { scenesFor } from './paperart';
 import './papercomic.css';
 
+/* SVG arrows (◀ ▶ characters would become 3D pictures in 🧊 3D-everywhere) */
+const Chev = ({ d }: { d: 'l' | 'r' }) => <svg viewBox="0 0 24 24" width="24" height="24" aria-hidden="true"><path d={d === 'l' ? 'M15 5 8 12l7 7' : 'M9 5l7 7-7 7'} fill="none" stroke="currentColor" strokeWidth="3.2" strokeLinecap="round" strokeLinejoin="round" /></svg>;
 const WHO: Record<string, string> = { mei: 'Mei', sora: 'Sora', lina: 'Lina', nar: '' };
 const clamp = (v: number, a: number, b: number) => Math.max(a, Math.min(b, v));
 const shuffle = <T,>(a: T[]): T[] => { const b = a.slice(); for (let i = b.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [b[i], b[j]] = [b[j], b[i]]; } return b; };
@@ -67,15 +70,19 @@ export function PaperComic({ ctx }: { ctx: GameCtx }) {
   const [found, setFound] = useState<string[]>([]);
   const [tag, setTag] = useState<string>('');            // panel id showing its peek word
   const [hot, setHot] = useState<{ p: number; l: number; w: number } | null>(null);
-  const [reading, setReading] = useState(false);
+  const [rd, setRd] = useState<'off' | 'play' | 'pause'>('off');   // 🔊 read-aloud state
+  const [readerI, setReaderI] = useState<number | null>(null);       // ⛶ full-screen reader: which panel
+  const [hint, setHint] = useState(true); const [flash, setFlash] = useState('');
+  const readerRef = useRef<HTMLDivElement>(null); const readerPanel = useRef<HTMLDivElement>(null);
+  const tapR = useRef({ x: 0, y: 0, t: 0, last: 0, timer: 0 as any, down: false });
   const [phase, setPhase] = useState<'read' | 'quiz' | 'talk'>('read');
   const [msg, setMsg] = useState('');
   const root = useRef<HTMLDivElement>(null);
   const panelsEl = useRef<(HTMLDivElement | null)[]>([]);
-  const T = useRef({ gx: 0, gy: 0, cx: 0, cy: 0, last: 0, live: new Set<number>(), drag: null as null | { i: number; x: number; y: number; ox: number; oy: number }, own: {} as Record<number, { x: number; y: number; t: number }>, base: null as null | [number, number], raf: 0, mode: 'drag' as Mode, sens: 22, low: false, stopRead: false });
+  const T = useRef({ gx: 0, gy: 0, cx: 0, cy: 0, last: 0, live: new Set<number>(), drag: null as null | { i: number; x: number; y: number; ox: number; oy: number }, own: {} as Record<number, { x: number; y: number; t: number }>, base: null as null | [number, number], raf: 0, mode: 'drag' as Mode, sens: 22, low: false, stopRead: false, tok: 0, cur: { pi: 0, li: 0 }, reader: null as null | number, quiz: 0, lastInput: 0, t0: 0 });
   T.current.mode = mode; T.current.sens = sens;
 
-  useEffect(() => { setMode(finePointer() ? 'pointer' : 'drag'); T.current.low = lowEnd() || reduced(); if (comic) vpWarm(comicLines(comic)); return () => { T.current.stopRead = true; stopSpeech(); }; }, [comic]);
+  useEffect(() => { setMode(finePointer() ? 'pointer' : 'drag'); T.current.low = lowEnd() || reduced(); if (comic) vpWarm(comicLines(comic)); return () => { T.current.tok++; stopSpeech(); }; }, [comic]);
   useEffect(() => { store.set('pc.ja', ja); }, [ja]);
   useEffect(() => { store.set('pc.sens', sens); }, [sens]);
 
@@ -99,9 +106,12 @@ export function PaperComic({ ctx }: { ctx: GameCtx }) {
       let gx = S.gx, gy = S.gy;
       const idle = performance.now() - (S.lastInput || 0) > 3500;
       if (S.mode === 'off') { gx = 0; gy = 0; }
+      else if (S.reader !== null && idle && S.mode !== 'tilt' && !reduced()) { const k = t / 1000; gx = Math.sin(k * 0.55) * 0.9; gy = Math.sin(k * 0.4) * 0.2; } // reader: a slow look-around, so the ⭐ peeks out now and then
       else if (idle && !S.low && S.mode !== 'tilt' && t - (S.t0 || (S.t0 = t)) < 9000) { const k = t / 1000; gx = Math.sin(k * 0.9) * 0.42; gy = Math.sin(k * 0.6) * 0.15; } // gentle "look around" hint
       const a = 1 - Math.pow(0.0009, dt);
       S.cx += (gx - S.cx) * a; S.cy += (gy - S.cy) * a;
+      const rp = readerPanel.current;
+      if (S.reader !== null && rp) { rp.style.setProperty('--tx', S.cx.toFixed(3)); rp.style.setProperty('--ty', S.cy.toFixed(3)); }
       S.live.forEach(i => {
         const el = panelsEl.current[i]; if (!el) return;
         let x = S.cx, y = S.cy; const own = S.own[i];
@@ -183,15 +193,71 @@ export function PaperComic({ ctx }: { ctx: GameCtx }) {
     try { speakLine(text, 0.85, { onWord: w => setHot({ p: pi, l: li, w }), onEnd: end }); } catch { end(); }
     setTimeout(end, 1500 + text.length * 110); // watchdog
   });
-  const readAll = async () => {
-    if (reading) { T.current.stopRead = true; stopSpeech(); setReading(false); setHot(null); return; }
-    T.current.stopRead = false; setReading(true); setBubbles(true);
-    for (let pi = 0; pi < comic.panels.length; pi++) {
-      const el = panelsEl.current[pi]; if (el) el.scrollIntoView({ behavior: reduced() ? 'auto' : 'smooth', block: 'center' });
-      await new Promise(r => setTimeout(r, 500));
-      for (let li = 0; li < comic.panels[pi].lines.length; li++) { if (T.current.stopRead) { setReading(false); return; } await speakOne(pi, li); await new Promise(r => setTimeout(r, 380)); }
+  const wait = (ms: number) => new Promise(r => setTimeout(r, ms));
+  /* read from panel pi, line li to the end; a newer play/pause/stop cancels it (token) */
+  const play = async (pi0: number, li0: number) => {
+    const S = T.current; const tok = ++S.tok; stopSpeech(); setRd('play'); setBubbles(true);
+    for (let pi = pi0; pi < comic.panels.length; pi++) {
+      if (S.reader !== null) { if (S.reader !== pi) { S.reader = pi; setReaderI(pi); await wait(500); } }
+      else { const el = panelsEl.current[pi]; if (el && pi !== pi0) el.scrollIntoView({ behavior: reduced() ? 'auto' : 'smooth', block: 'center' }); await wait(pi === pi0 ? 150 : 500); }
+      for (let li = pi === pi0 ? li0 : 0; li < comic.panels[pi].lines.length; li++) {
+        if (tok !== S.tok) return;
+        S.cur = { pi, li };
+        await speakOne(pi, li);
+        if (tok !== S.tok) return;
+        await wait(380);
+      }
     }
-    setReading(false);
+    if (tok === S.tok) { setRd('off'); S.cur = { pi: 0, li: 0 }; }
+  };
+  const pause = () => { T.current.tok++; stopSpeech(); setHot(null); setRd('pause'); };
+  const resume = () => { const c = T.current.cur; play(c.pi, c.li); };
+  const stopAll = () => { T.current.tok++; stopSpeech(); setHot(null); setRd('off'); T.current.cur = { pi: 0, li: 0 }; };
+  const toggle = () => { if (rd === 'play') { pause(); setFlash('⏸️'); } else { if (rd === 'pause') resume(); else play(T.current.reader ?? 0, 0); setFlash('▶️'); } setTimeout(() => setFlash(''), 650); };
+  const tapLine = (pi: number, li: number) => { T.current.tok++; stopSpeech(); setRd(r => (r === 'off' ? 'off' : 'pause')); T.current.cur = { pi, li }; speakOne(pi, li); };
+
+  /* ⛶ full-screen reader: one big panel; tap middle = pause/play, tap sides or swipe = ◀ ▶, double-tap = exit */
+  const openReader = (pi: number) => {
+    T.current.reader = pi; setReaderI(pi); setHint(true); setTimeout(() => setHint(false), 4500);
+    setTimeout(() => { const el: any = readerRef.current; try { if (el && el.requestFullscreen && !document.fullscreenElement) el.requestFullscreen().catch(() => {}); } catch { /* not allowed: still a full-window reader */ } }, 0);
+    play(pi, 0);
+  };
+  const closeReader = () => {
+    const at = T.current.reader; T.current.reader = null; setReaderI(null); stopAll();
+    try { if (document.fullscreenElement) document.exitFullscreen().catch(() => {}); } catch { /* */ }
+    if (at !== null) setTimeout(() => { const el = panelsEl.current[at]; if (el) el.scrollIntoView({ block: 'center' }); }, 60);
+  };
+  const goPanel = (i: number) => {
+    if (!comic) return; const n = clamp(i, 0, comic.panels.length - 1); if (n === T.current.reader) return;
+    const wasPlaying = rd === 'play'; T.current.tok++; stopSpeech(); setHot(null);
+    T.current.reader = n; setReaderI(n); T.current.cur = { pi: n, li: 0 };
+    if (wasPlaying) setTimeout(() => play(n, 0), 350); else setRd(r => (r === 'off' ? 'off' : 'pause'));
+  };
+  useEffect(() => {
+    if (readerI === null) return undefined;
+    const h = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') { e.preventDefault(); closeReader(); }
+      else if (e.key === 'ArrowRight') goPanel((T.current.reader ?? 0) + 1);
+      else if (e.key === 'ArrowLeft') goPanel((T.current.reader ?? 0) - 1);
+      else if (e.key === ' ' || e.key === 'Enter') { e.preventDefault(); toggle(); }
+    };
+    window.addEventListener('keydown', h);
+    return () => window.removeEventListener('keydown', h);
+  }); // re-bound every render (uses the latest state)
+  const rDown = (e: React.PointerEvent) => { const R = tapR.current; R.x = e.clientX; R.y = e.clientY; R.t = performance.now(); R.down = true; };
+  const rUp = (e: React.PointerEvent) => {
+    const R = tapR.current; if (!R.down) return; R.down = false;
+    const tgt = e.target as Element;
+    if (tgt.closest && tgt.closest('.pc-hud,.pc-bub,.pc-tag,button')) return;
+    const dx = e.clientX - R.x, dy = e.clientY - R.y;
+    if (Math.abs(dx) > 50 && Math.abs(dx) > Math.abs(dy) * 1.2) { goPanel((T.current.reader ?? 0) + (dx < 0 ? 1 : -1)); return; }
+    if (Math.hypot(dx, dy) > 14) return;
+    const star = tgt.closest && tgt.closest('[data-peek]');
+    if (star && T.current.reader !== null) { collect(comic.panels[T.current.reader].id); return; }
+    const now = performance.now();
+    if (now - R.last < 320) { clearTimeout(R.timer); R.last = 0; closeReader(); return; }   // double-tap = exit
+    R.last = now; const x = e.clientX / (window.innerWidth || 1);
+    R.timer = setTimeout(() => { if (x < 0.22) goPanel((T.current.reader ?? 0) - 1); else if (x > 0.78) goPanel((T.current.reader ?? 0) + 1); else toggle(); setHint(false); }, 330);
   };
 
   if (!comic || !scenes.length) return <p className="u-msg">{comicNeed() || 'No comic for this unit yet.'}</p>;
@@ -200,10 +266,43 @@ export function PaperComic({ ctx }: { ctx: GameCtx }) {
   if (phase === 'talk') return <ComicTalk comic={comic} ja={ja} onDone={() => { ctx.finish((T.current.quiz || 0) + found.length, comic.quiz.length + comic.panels.length, { title: '📖 ' + comic.title }); }} />;
 
   const g = grain();
+  /* one panel (the page grid and the reader use the same drawing) */
+  const panel = (pi: number, inReader: boolean) => {
+    const p = comic.panels[pi]; const sc = scenes[pi]; if (!sc) return null;
+    const kp = (26 / sc.w) * 100, kpy = (16 / sc.h) * 100;
+    const isFound = found.includes(p.id);
+    return (
+      <div key={(inReader ? 'r' : '') + p.id} className={'pc-panel pc-' + p.size + (inReader ? ' pc-live pc-rpanel' : '')} data-i={pi}
+        ref={inReader ? readerPanel : (el => { panelsEl.current[pi] = el; })}
+        style={{ ['--kp' as any]: kp, ['--kpy' as any]: kpy, ['--ar' as any]: `${sc.w} / ${sc.h}`, ['--arn' as any]: sc.w / sc.h }}>
+        {!inReader && <span className="pc-no" aria-hidden="true">{pi + 1}</span>}
+        {!inReader && <button type="button" className="pc-open" onClick={() => openReader(pi)} aria-label={'Open panel ' + (pi + 1) + ' full screen'}><svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5" fill="none" stroke="currentColor" strokeWidth="2.6" strokeLinecap="round" strokeLinejoin="round" /></svg></button>}
+        <div className="pc-stage" {...(inReader ? {} : { onPointerDown: down(pi), onPointerMove: move(pi), onPointerUp: up(pi, p.id), onPointerCancel: () => { T.current.drag = null; } })}>
+          <div className="pc-tilt">
+            {sc.layers.map((L, li) => (
+              <div key={li} className={'pc-layer' + (L.peek ? ' pc-peeklayer' + (isFound ? ' pc-found' : '') : '') + (L.z <= -1 ? ' pc-back' : '')} style={{ ['--z' as any]: L.z, zIndex: li }}>
+                <svg viewBox={`0 0 ${sc.w} ${sc.h}`} preserveAspectRatio="xMidYMid slice" aria-hidden="true" focusable="false">{L.z > -1 && !L.peek && !T.current.low && <g className="pc-shcopy" aria-hidden="true">{L.node}</g>}{L.node}</svg>
+              </div>
+            ))}
+            <div className="pc-grain" aria-hidden="true" />
+            {bubbles && <div className="pc-bubs" style={{ zIndex: 50 }}>
+              {p.lines.map((l, li) => <Bubble key={li} l={l} ja={ja} on={!!hot && hot.p === pi && hot.l === li} word={hot && hot.p === pi && hot.l === li ? hot.w : -1} speak={() => tapLine(pi, li)} />)}
+            </div>}
+            {tag === p.id && <button type="button" className="pc-tag" style={{ zIndex: 60 }} onClick={() => say(p.peek.en)}><span>⭐ Peek word</span><b>{p.peek.en}</b><i lang="ja">{p.peek.ja}</i></button>}
+          </div>
+        </div>
+        {!bubbles && !inReader && <p className="pc-cap">{p.lines.map(l => (WHO[l.who] ? WHO[l.who] + ': ' : '') + l.en).join('  ')}</p>}
+      </div>
+    );
+  };
+  const nP = comic.panels.length;
+  const ri = readerI ?? 0;
+  const wideOnPortrait = readerI !== null && comic.panels[ri].size === 'wide' && typeof window !== 'undefined' && window.innerHeight > window.innerWidth * 1.15;
   return (
     <div className={'pc' + (bw ? ' pc-bw' : '') + (T.current.low ? ' pc-low' : '')} ref={root} style={{ ['--pc-grain' as any]: g ? `url(${g})` : 'none' }}>
       <header className="pc-head">
         <div className="pc-title"><span className="pc-kicker">📖 Paper Peek Comic · Unit 6</span><h2>{comic.title}</h2>{ja && <p lang="ja">{comic.titleJa}</p>}</div>
+        <button type="button" className="pc-bigread" onClick={() => openReader(0)}>⛶ Full-screen reader <small>tap the middle to pause · double-tap to exit</small></button>
         <div className="pc-bar" role="toolbar" aria-label="Comic tools">
           <div className="pc-seg" role="radiogroup" aria-label="How to look around">
             <button type="button" aria-pressed={mode === 'tilt'} className={mode === 'tilt' ? 'on' : ''} onClick={askTilt}>📱 Tilt</button>
@@ -211,51 +310,49 @@ export function PaperComic({ ctx }: { ctx: GameCtx }) {
             <button type="button" aria-pressed={mode === 'drag'} className={mode === 'drag' ? 'on' : ''} onClick={() => setMode('drag')}>✋ Drag</button>
             <button type="button" aria-pressed={mode === 'off'} className={mode === 'off' ? 'on' : ''} onClick={() => setMode('off')}>⏸️ Still</button>
           </div>
-          <button type="button" className={'pc-tb' + (reading ? ' on' : '')} onClick={readAll}>{reading ? '⏹️ Stop' : '🔊 Read to me'}</button>
+          {rd === 'off' && <button type="button" className="pc-tb" onClick={() => play(0, 0)}>🔊 Read to me</button>}
+          {rd === 'play' && <button type="button" className="pc-tb on" onClick={pause}>⏸️ Pause</button>}
+          {rd === 'pause' && <button type="button" className="pc-tb on" onClick={resume}>▶️ Resume</button>}
+          {rd !== 'off' && <button type="button" className="pc-tb" onClick={stopAll}>⏹️ Stop</button>}
           <button type="button" className={'pc-tb' + (bubbles ? ' on' : '')} onClick={() => setBubbles(b => !b)} aria-pressed={bubbles}>💬 Bubbles</button>
           <button type="button" className={'pc-tb' + (ja ? ' on' : '')} onClick={() => setJa(v => !v)} aria-pressed={ja}>あ 日本語</button>
           <button type="button" className={'pc-tb' + (bw ? ' on' : '')} onClick={() => setBw(v => !v)} aria-pressed={bw}>⚫ B&amp;W</button>
           <button type="button" className="pc-tb" onClick={recenter}>🎯 Recenter</button>
           {mode === 'tilt' && <label className="pc-sens">Sensitivity <input type="range" min={10} max={45} step={1} value={sens} onChange={e => setSens(+e.target.value)} /> ±{sens}°</label>}
-          <span className="pc-count" aria-live="polite">⭐ {found.length}/{comic.panels.length}</span>
+          <span className="pc-count" aria-live="polite">⭐ {found.length}/{nP}</span>
         </div>
         <p className="pc-help">{mode === 'tilt' ? 'Tilt to look around.' : mode === 'pointer' ? 'Move the mouse to look around, or drag a panel.' : mode === 'drag' ? 'Drag a panel to look around it.' : 'Pictures are still.'} A gold ⭐ hides in every panel: peek behind things and tap it! Tap a bubble to hear it. <span lang="ja">ななめから見ると、かくれた⭐が見つかるよ。</span></p>
         {msg && <p className="pc-msg" role="status">{msg}</p>}
       </header>
       {/* shadow between paper layers = a dark copy of the layer, nudged down (no blur filters: those redraw every frame and were 30× slower) */}
       <div className="pc-page">
-        {comic.panels.map((p, pi) => {
-          const sc = scenes[pi]; if (!sc) return null;
-          const kp = (26 / sc.w) * 100, kpy = (16 / sc.h) * 100;
-          const isFound = found.includes(p.id);
-          return (
-            <div key={p.id} className={'pc-panel pc-' + p.size} data-i={pi} ref={el => { panelsEl.current[pi] = el; }}
-              style={{ ['--kp' as any]: kp, ['--kpy' as any]: kpy, ['--ar' as any]: `${sc.w} / ${sc.h}` }}>
-              <span className="pc-no" aria-hidden="true">{pi + 1}</span>
-              <div className="pc-stage" onPointerDown={down(pi)} onPointerMove={move(pi)} onPointerUp={up(pi, p.id)} onPointerCancel={() => { T.current.drag = null; }}>
-                <div className="pc-tilt">
-                  {sc.layers.map((L, li) => (
-                    <div key={li} className={'pc-layer' + (L.peek ? ' pc-peeklayer' + (isFound ? ' pc-found' : '') : '') + (L.z <= -1 ? ' pc-back' : '')} style={{ ['--z' as any]: L.z, zIndex: li }}>
-                      <svg viewBox={`0 0 ${sc.w} ${sc.h}`} preserveAspectRatio="xMidYMid slice" aria-hidden="true" focusable="false">{L.z > -1 && !L.peek && !T.current.low && <g className="pc-shcopy" aria-hidden="true">{L.node}</g>}{L.node}</svg>
-                    </div>
-                  ))}
-                  <div className="pc-grain" aria-hidden="true" />
-                  {bubbles && <div className="pc-bubs" style={{ zIndex: 50 }}>
-                    {p.lines.map((l, li) => <Bubble key={li} l={l} ja={ja} on={!!hot && hot.p === pi && hot.l === li} word={hot && hot.p === pi && hot.l === li ? hot.w : -1} speak={() => { stopSpeech(); T.current.stopRead = true; setReading(false); speakOne(pi, li); }} />)}
-                  </div>}
-                  {tag === p.id && <button type="button" className="pc-tag" style={{ zIndex: 60 }} onClick={() => say(p.peek.en)}><span>⭐ Peek word</span><b>{p.peek.en}</b><i lang="ja">{p.peek.ja}</i></button>}
-                </div>
-              </div>
-              {!bubbles && <p className="pc-cap">{p.lines.map(l => (WHO[l.who] ? WHO[l.who] + ': ' : '') + l.en).join('  ')}</p>}
-            </div>
-          );
-        })}
+        {comic.panels.map((_p, pi) => panel(pi, false))}
       </div>
       <div className="pc-end">
-        <p>{found.length < comic.panels.length ? `You found ${found.length} of ${comic.panels.length} peek stars. Look again, or go on!` : 'You found every peek star! 🌟'}</p>
-        <button type="button" className="u-btn u-main u-big-btn" onClick={() => { T.current.stopRead = true; stopSpeech(); setPhase('quiz'); try { window.scrollTo({ top: 0 }); } catch { /* */ } }}>✅ I finished reading → Quiz</button>
+        <p>{found.length < nP ? `You found ${found.length} of ${nP} peek stars. Look again, or go on!` : 'You found every peek star! 🌟'}</p>
+        <button type="button" className="u-btn u-main u-big-btn" onClick={() => { stopAll(); setPhase('quiz'); try { window.scrollTo({ top: 0 }); } catch { /* */ } }}>✅ I finished reading → Quiz</button>
       </div>
       <p className="u-small pc-credit">Story and paper art: Renji Resources (our own). “Tilt to Peek” idea: monoradio102.</p>
+      {readerI !== null && typeof document !== 'undefined' && createPortal(
+        /* in a portal on <body>: above the game bar, and not shrunk by 🔎 Fit's zoom */
+        <div className={'pc pc-reader' + (bw ? ' pc-bw' : '') + (T.current.low ? ' pc-low' : '')} ref={readerRef} style={{ ['--pc-grain' as any]: g ? `url(${g})` : 'none' }} role="dialog" aria-modal="true" aria-label={'Comic reader, panel ' + (ri + 1) + ' of ' + nP}
+          onPointerDown={rDown} onPointerUp={rUp} onPointerCancel={() => { tapR.current.down = false; }}>
+          <div className="pc-hud pc-hud-top">
+            <button type="button" className="pc-hb" onClick={closeReader} aria-label="Exit full screen">✕</button>
+            <span className="pc-hpos">{ri + 1} / {nP}</span>
+            <span className="pc-count">⭐ {found.length}/{nP}</span>
+          </div>
+          <div className="pc-rwrap">{panel(ri, true)}</div>
+          {wideOnPortrait && <p className="pc-rot">🔄 Turn your phone sideways for a bigger picture. 横にすると大きくなるよ。</p>}
+          <div className="pc-hud pc-hud-bot">
+            <button type="button" className="pc-hb" onClick={() => goPanel(ri - 1)} disabled={ri <= 0} aria-label="Previous panel"><Chev d="l" /></button>
+            <button type="button" className="pc-hb pc-hplay" onClick={toggle} aria-label={rd === 'play' ? 'Pause' : 'Play'}>{rd === 'play' ? '⏸️' : '▶️'}</button>
+            {ri < nP - 1 ? <button type="button" className="pc-hb" onClick={() => goPanel(ri + 1)} aria-label="Next panel"><Chev d="r" /></button>
+              : <button type="button" className="pc-hb pc-hquiz" onClick={() => { closeReader(); setPhase('quiz'); }}>✅ Quiz</button>}
+          </div>
+          {(hint || rd === 'pause') && <p className="pc-rhint">{rd === 'pause' ? '⏸️ Paused. Tap the middle to go on.' : 'Tap the middle: pause / play · Tap the sides or swipe: next / back · Double-tap: exit'} <span lang="ja">{rd === 'pause' ? 'まん中をタップで再開' : 'まん中タップで一時停止・左右でページ・2回タップで終了'}</span></p>}
+          {flash && <div className="pc-flash" aria-hidden="true">{flash}</div>}
+        </div>, document.body)}
     </div>
   );
 }
