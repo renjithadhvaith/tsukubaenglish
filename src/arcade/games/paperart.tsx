@@ -881,6 +881,56 @@ function Register({ x, y, s = 1, seed = 1850 }: { x: number; y: number; s?: numb
 /* ---------- the scenes of comic 1 ---------- */
 export type Layer = { z: number; node: ReactNode; peek?: boolean };
 export type Scene = { w: number; h: number; layers: Layer[] };
+
+/* ---------- props for comic 10 (v40: Zib's Family Cards) ---------- */
+function BlorpEyes({ x, y, s = 1, seed = 2200 }: { x: number; y: number; s?: number; seed?: number }) {
+  const eye = (ex: number, k: number) => <g key={k}><circle cx={ex} cy={-17} r={5.4} fill="#fff" stroke="#D97B5C" strokeWidth={1.2} /><circle cx={ex - 1.4} cy={-16.5} r={2.6} fill="#231915" /><circle cx={ex - 2} cy={-18} r={0.9} fill="#fff" /></g>;
+  return (<g transform={`translate(${x} ${y}) scale(${s})`}>
+    {L('M-6 0Q-8 -8 -9 -14M6 0Q8 -8 9 -14', '#F29A7A', 3.2)}
+    <g className="pc-sway" style={{ animationDelay: (-(seed % 5) * 0.2) + 's' }}>{[eye(-9, 0), eye(9, 1)]}</g>
+  </g>);
+}
+function FamCard({ x, y, w, h, rot = 0, mat = '#BFE3F5', label, eyes = true, seed = 2220, children }: { x: number; y: number; w: number; h: number; rot?: number; mat?: string; label?: string; eyes?: boolean; seed?: number; children?: ReactNode }) {
+  const mw = w - 12, mh = h - 28, my = -h / 2 + 6;
+  return (<g transform={`translate(${x} ${y}) rotate(${rot})`}>
+    <P d={rr(-w / 2, -h / 2, w, h, 4, seed)} c="#FFFDF6" sh />
+    <P d={rr(-mw / 2, my, mw, mh, 3, seed + 1)} c={mat} />
+    <g transform={`translate(0 ${my + mh / 2})`}>{children}</g>
+    {eyes && <BlorpEyes x={mw / 2 - 13 * Math.min(1, w / 90)} y={my + mh} s={Math.min(1, w / 90)} seed={seed + 2} />}
+    {label && <Txt x={0} y={h / 2 - 8} s={9} t={label} c={C.navy} />}
+  </g>);
+}
+function Easel({ x, y, w, h, floor = 296, seed = 2260, children }: { x: number; y: number; w: number; h: number; floor?: number; seed?: number; children?: ReactNode }) {
+  const yt = y + h / 2 - 14, fl = floor - yt, xl = x - w * 0.28, xr = x + w * 0.28;
+  return (<g>
+    <P d={cut([[xl, yt], [xl + 6, yt], [xl - 4, yt + fl], [xl - 10, yt + fl]], seed, 0.5)} c={C.wood2} />
+    <P d={cut([[xr - 6, yt], [xr, yt], [xr + 10, yt + fl], [xr + 4, yt + fl]], seed + 1, 0.5)} c={C.wood2} />
+    <P d={rr(x - w / 2 - 4, y + h / 2 - 12, w + 8, 8, 2, seed + 2)} c={C.wood} sh />
+    {children}
+  </g>);
+}
+function GrandpaFace({ seed = 2270 }: { seed?: number }) {
+  const eyes = [0, 1, 2, 3, 4, 5, 6].map(i => { const ex = (i - 3) * 8.6, ey = -10 - (3 - Math.abs(i - 3)) * 2.6; return <g key={i}><circle cx={ex} cy={ey} r={3.9} fill="#fff" stroke="#5DAE45" strokeWidth={1} /><circle cx={ex} cy={ey + 0.5} r={1.9} fill="#231915" /></g>; });
+  return (<g>
+    <P d={rr(-22, 24, 44, 22, 8, seed)} c="#34496E" sh />
+    {L('M-9 -24L-13 -36M9 -24L13 -36', '#5DAE45', 2.2)}<circle cx={-13} cy={-37} r={3} fill="#fff" /><circle cx={13} cy={-37} r={3} fill="#fff" />
+    <P d={blob(0, 2, 31, 28, seed + 1, 0.05)} c="#7CCB5E" sh />
+    <g className="pc-blink">{eyes}</g>
+    <P d={blob(-9, 13, 10, 4.6, seed + 2)} c="#fff" /><P d={blob(9, 13, 10, 4.6, seed + 3)} c="#fff" />
+    {L('M-7 19Q0 25 7 19', '#6B2E26', 1.8)}
+    <P d={cut([[0, 27], [-10, 22], [-10, 33]], seed + 4, 0.3)} c={C.red} /><P d={cut([[0, 27], [10, 22], [10, 33]], seed + 5, 0.3)} c={C.red} /><circle cx={0} cy={27} r={2.6} fill={C.red2} />
+    <g transform="translate(-30 10) rotate(-20)"><Mic x={0} y={0} s={0.5} seed={seed + 6} /></g>
+  </g>);
+}
+function parkBg(w: number, sky: string, seed: number, mtn: [number, number], cloudX = 0.2): Layer[] {
+  return [
+    { z: -1, node: <><rect x={-40} y={-40} width={w + 80} height={380} fill={sky} /><Cloud x={w * cloudX} y={64} s={0.7} seed={seed} cls="pc-drift" /></> },
+    { z: -0.8, node: <><Tsukuba x0={mtn[0]} x1={mtn[1]} y={214} h={72} c={C.tsukuba2} seed={seed + 1} /><P d={band(-40, w + 40, 206, 6, 2, 340, seed + 2)} c="#B8DDA0" /></> },
+    { z: -0.55, node: <><P d={band(-40, w + 40, 238, 4, 3, 340, seed + 3)} c={C.grass} />{[0.3, 0.62].map((fx, i) => <Flower key={i} x={w * fx} y={272 + i * 6} s={1} c={[C.pink2, C.yellow][i]} seed={seed + 4 + i} />)}</> },
+  ];
+}
+const bushFg = (w: number, seed: number): Layer => ({ z: 0.9, node: <><P d={blob(18, 324, 62, 24, seed, 0.1)} c={C.leaf} sh /><P d={blob(w - 26, 328, 54, 20, seed + 1, 0.1)} c={C.green2} sh /></> });
+
 const WIDE = { w: 600, h: 300 }; const SQ = { w: 300, h: 300 };
 const peek = (x: number, y: number, z = -0.6): Layer => ({ z, peek: true, node: <PeekStar x={x} y={y} /> });
 
@@ -1827,6 +1877,80 @@ const SCENES: Record<string, Scene[]> = {
         <Alien x={526} y={294} h={130} kind="pip" flip armL={160} animL="pc-wave" armR={-20} mouth="smile" seed={104} hat={<ChefHat seed={2166} />} />
       </> },
       { z: 0.9, node: <><Table x={-20} y={250} w={300} seed={2167} /><Parfait x={110} y={252} s={0.7} seed={2168} /><CurryPlate x={196} y={254} s={1} seed={2169} /></> },
+    ] },
+  ],
+
+  /* ===== Comic 10 · NH5 Unit 4 "Zib's Family Cards" (Blorp is shy: his eyes peek out of every card) ===== */
+  'alien-family': [
+    /* 1 · Zib shows a card */
+    { ...WIDE, layers: [
+      ...parkBg(600, '#CFE9F7', 2300, [330, 590]),
+      { z: -0.35, node: <UFO x={104} y={158} s={1.1} seed={2305} /> },
+      peek(170, 208),
+      { z: 0, node: <>
+        <Alien x={236} y={292} h={134} kind="zib" armL={120} armR={-20} mouth="open" seed={111} holdL={<g transform="translate(-48 -106) rotate(-10)"><FamCard x={0} y={0} w={46} h={60} seed={2306}><P d={blob(0, 2, 14, 13, 2307)} c="#7CCB5E" /><circle cx={0} cy={0} r={6} fill="#fff" /><circle cx={1} cy={0.5} r={3} fill="#231915" /></FamCard></g>} />
+        <Person x={470} y={294} h={170} who="mei" flip armL={160} animL="pc-cheer" armR={-14} mouth="open" seed={112} />
+        <Person x={550} y={294} h={176} who="sora" flip armL={-20} armR={14} mouth="smile" seed={113} />
+      </> },
+      bushFg(600, 2308),
+    ] },
+    /* 2 · mother, the pilot */
+    { ...SQ, layers: [
+      ...parkBg(300, '#CFE9F7', 2310, [150, 320]),
+      peek(56, 280),
+      { z: 0, node: <>
+        <Alien x={58} y={296} h={146} kind="zib" armR={-100} mouth="open" seed={114} />
+        <Person x={252} y={300} h={172} who="sora" flip armL={160} animL="pc-cheer" armR={-14} mouth="open" seed={115} />
+      </> },
+      { z: 0.3, node: <Easel x={156} y={192} w={88} h={112} seed={2320}><FamCard x={156} y={192} w={88} h={112} label="MOTHER" mat="#BFE3F5" seed={2321}><Alien x={-9} y={38} h={72} kind="zib" hat={<PilotCap seed={2322} />} bow={C.pink2} armL={160} armR={-160} mouth="smile" boil={false} seed={116} /></FamCard></Easel> },
+      bushFg(300, 2312),
+    ] },
+    /* 3 · grandfather, the comedian (7 eyes) */
+    { ...SQ, layers: [
+      ...parkBg(300, '#F9E3B4', 2330, [10, 170], 0.7),
+      peek(260, 286),
+      { z: 0, node: <>
+        <Alien x={58} y={296} h={146} kind="zib" armR={-100} mouth="open" seed={117} />
+        <Person x={252} y={300} h={172} who="sora" flip armL={-60} armR={-10} mouth="open" look={8} seed={118} />
+      </> },
+      { z: 0.3, node: <Easel x={156} y={192} w={88} h={112} seed={2340}><FamCard x={156} y={192} w={88} h={112} label="GRANDFATHER" mat="#E8D7F5" seed={2341}><GrandpaFace seed={2342} /></FamCard></Easel> },
+      bushFg(300, 2332),
+    ] },
+    /* 4 · sister Pip, the cook */
+    { ...SQ, layers: [
+      ...parkBg(300, '#D9EEC9', 2350, [160, 330]),
+      peek(44, 286),
+      { z: 0, node: <>
+        <Person x={50} y={304} h={178} who="mei" armL={-40} armR={14} mouth="open" seed={119} />
+        <Alien x={252} y={296} h={146} kind="zib" flip armR={-100} mouth="open" seed={120} />
+      </> },
+      { z: 0.3, node: <Easel x={150} y={192} w={88} h={112} seed={2360}><FamCard x={150} y={192} w={88} h={112} label="SISTER" mat="#FFE9B8" seed={2361}><Alien x={-9} y={38} h={72} kind="pip" hat={<ChefHat seed={2362} />} armL={160} armR={-60} mouth="open" boil={false} seed={121} holdR={<P d={rr(-30, -62, 4, 26, 2, 2363)} c={C.wood2} />} /></FamCard></Easel> },
+      bushFg(300, 2352),
+    ] },
+    /* 5 · Blorp is shy: he hides behind his own card */
+    { ...SQ, layers: [
+      ...parkBg(300, '#FBD9D0', 2370, [10, 180], 0.75),
+      peek(128, 286),
+      { z: 0, node: <>
+        <Person x={52} y={304} h={178} who="sora" armL={-30} armR={14} mouth="open" seed={122} />
+        <Alien x={252} y={296} h={146} kind="zib" flip armR={-100} mouth="smile" seed={123} />
+      </> },
+      { z: 0.05, node: <Alien x={156} y={296} h={118} kind="blorp" armL={-60} armR={60} mouth="smile" seed={124} /> },
+      { z: 0.3, node: <Easel x={156} y={236} w={84} h={100} seed={2380}><FamCard x={156} y={236} w={84} h={100} label="FRIEND" mat="#FFDCC9" eyes={false} seed={2381}><Alien x={0} y={32} h={62} kind="blorp" look={-14} armL={-70} armR={70} mouth="smile" boil={false} seed={125} /></FamCard></Easel> },
+      bushFg(300, 2372),
+    ] },
+    /* 6 · a new card of Mei (and Blorp's eyes again) */
+    { ...WIDE, layers: [
+      ...parkBg(600, '#CFE9F7', 2390, [330, 560]),
+      peek(44, 262),
+      { z: 0, node: <>
+        <Alien x={64} y={296} h={140} kind="zib" armR={-100} mouth="open" seed={126} />
+        <Person x={338} y={300} h={174} who="sora" flip armL={-20} armR={14} mouth="open" seed={127} />
+        <Person x={420} y={302} h={168} who="mei" flip armL={160} animL="pc-cheer" armR={-14} mouth="smile" seed={128} />
+        <Alien x={512} y={298} h={124} kind="blorp" armL={-70} armR={70} mouth="smile" seed={129} />
+      </> },
+      { z: 0.3, node: <Easel x={204} y={176} w={110} h={140} seed={2400}><FamCard x={204} y={176} w={110} h={140} label="FRIEND" mat="#D8F0D0" seed={2401}><Person x={0} y={56} h={104} who="mei" armL={60} armR={-60} mouth="open" boil={false} seed={130} /></FamCard></Easel> },
+      { z: 0.9, node: <><P d={blob(18, 324, 62, 24, 2392, 0.1)} c={C.leaf} sh /><P d={blob(512, 300, 64, 36, 2393, 0.1)} c={C.green2} sh /><P d={blob(566, 326, 40, 22, 2394, 0.1)} c={C.leaf} sh /></> },
     ] },
   ],
 };
