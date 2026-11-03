@@ -421,6 +421,51 @@ export const COMICS: Comic[] = [
       { frame: 'This ___ is ___.', ja: 'この〜は〜です。（味）', ex: 'This cake is sweet.' },
     ],
   },
+  {
+    id: 'alien-family', gid: 'g5', units: ['u4'],
+    title: 'Zib’s Family Cards', titleJa: 'ジブの家族カード',
+    blurb: 'Zib shows cards of his funny family from Planet Zog. Who is who?',
+    panels: [
+      { id: 'a1', size: 'wide', peek: { en: 'family', ja: '家族' }, lines: [
+        { who: 'nar', en: 'Zib shows cards of his family.', ja: 'ジブが家族のカードを見せる。', x: 2.5, y: 4, w: 28, tail: 'n' },
+        { who: 'zib', en: 'Look at this card!', ja: 'このカードを見て！', x: 36, y: 4, w: 25, tail: 'b' },
+        { who: 'mei', en: 'Wow! Who is this?', ja: 'わあ！これはだれ？', x: 66, y: 4, w: 25, tail: 'b' },
+      ] },
+      { id: 'a2', size: 'sq', peek: { en: 'pilot', ja: 'パイロット' }, lines: [
+        { who: 'zib', en: 'This is my mother. She is a pilot.', ja: 'ぼくのお母さんだよ。パイロットなんだ。', x: 4, y: 4, w: 46, tail: 'b' },
+        { who: 'sora', en: 'She is brave. She can fly well!', ja: '勇敢だね。じょうずに飛べるんだ！', x: 48, y: 22, w: 43, tail: 'b' },
+      ] },
+      { id: 'a3', size: 'sq', peek: { en: 'comedian', ja: 'お笑い芸人' }, lines: [
+        { who: 'zib', en: 'This is my grandfather. He is a comedian.', ja: 'ぼくのおじいさんだよ。お笑い芸人なんだ。', x: 4, y: 4, w: 50, tail: 'b' },
+        { who: 'sora', en: 'He is funny. He can sing, too!', ja: 'おもしろい！歌も歌えるんだね！', x: 50, y: 24, w: 41, tail: 'b' },
+      ] },
+      { id: 'a4', size: 'sq', peek: { en: 'sister', ja: 'お姉さん、妹' }, lines: [
+        { who: 'mei', en: 'Who is this?', ja: 'これはだれ？', x: 4, y: 4, w: 30, tail: 'b' },
+        { who: 'zib', en: 'This is my sister, Pip. She is a cook.', ja: 'ぼくの妹のピップだよ。料理人なんだ。', x: 40, y: 18, w: 51, tail: 'b' },
+      ] },
+      { id: 'a5', size: 'sq', peek: { en: 'shy', ja: '内気な' }, lines: [
+        { who: 'sora', en: 'Who is Blorp?', ja: 'ブロープってだれ？', x: 4, y: 4, w: 36, tail: 'b' },
+        { who: 'zib', en: 'He is my friend. He is very shy.', ja: 'ぼくの友だちだよ。とても内気なんだ。', x: 44, y: 20, w: 47, tail: 'b' },
+      ] },
+      { id: 'a6', size: 'wide', peek: { en: 'friends', ja: '友達' }, lines: [
+        { who: 'zib', en: 'Who is this?', ja: 'これはだれ？', x: 2.5, y: 4, w: 22, tail: 'b' },
+        { who: 'sora', en: 'This is Mei. She is kind. She can run fast, too!', ja: 'メイだよ。親切で、走るのも速いんだ！', x: 28, y: 4, w: 36, tail: 'b' },
+        { who: 'blorp', en: 'I am shy!', ja: 'ぼく、はずかしがりや！', x: 70, y: 4, w: 21, tail: 'b' },
+      ] },
+    ],
+    quiz: [
+      { q: 'What is Zib’s mother?', ja: 'ジブのお母さんの仕事は？', right: 'A pilot.', wrong: ['A cook.', 'A farmer.', 'A doctor.'] },
+      { q: 'Who is funny?', ja: 'おもしろいのはだれ？', right: 'Zib’s grandfather.', wrong: ['Zib’s mother.', 'Pip.', 'Mei.'] },
+      { q: '“___ is this?” — “This is my sister.”', ja: '「これはだれ？」「ぼくの妹だよ。」', right: 'Who', wrong: ['What', 'Where', 'When'] },
+      { q: '“Blorp is my friend. ___ is shy.”', ja: '「ブロープは友だち。（彼は）内気だよ。」', right: 'He', wrong: ['She', 'You', 'I'] },
+      { q: 'What can Pip do well?', ja: 'ピップは何がじょうずにできる？', right: 'She can cook well.', wrong: ['She can fly well.', 'She can sing well.', 'She can swim well.'] },
+    ],
+    talk: [
+      { frame: 'Who is this? — This is my ___.', ja: 'これはだれ？—わたしの〜です。', ex: 'This is my grandmother.' },
+      { frame: 'He / She is ___. (job, kind, shy…)', ja: '彼／彼女は〜です。（仕事・せいかく）', ex: 'She is a kind teacher.' },
+      { frame: 'He / She can ___ well.', ja: '彼／彼女は〜をじょうずにできます。', ex: 'He can play the piano well.' },
+    ],
+  },
 ];
 
 export function comicsFor(gid: string, uid: string): Comic[] {
