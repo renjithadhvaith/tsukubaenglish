@@ -533,7 +533,6 @@ export function Animal(pp: AnimalP) {
       <g className={boil ? 'pc-boil' : undefined} style={{ animationDelay: (-(seed % 5) * 0.11) + 's' }}>
         <ellipse cx={0} cy={1} rx={23} ry={3.6} fill="#3a2410" opacity={0.14} />
         {tail()}
-        {kind === 'camel' && <P d={smooth([[6, bodyTop + 30], [9, bodyTop + 8], [14, bodyTop - 8], [20, bodyTop - 17], [25, bodyTop - 5], [30, bodyTop - 15], [36, bodyTop - 12], [40, bodyTop + 2], [38, bodyTop + 30]])} c={K.fur2} sh />}
         <P d={rr(-10, hipY + 2, 8.5, legH, 3, sd + 3)} c={K.leg} sh /><P d={rr(1.5, hipY + 2, 8.5, legH, 3, sd + 4)} c={K.leg} sh />
         <P d={blob(-6.5, -2, 8.6, 4.4, sd + 5)} c={K.foot} /><P d={blob(6.8, -2, 8.6, 4.4, sd + 6)} c={K.foot} />
         <Arm sx={11} sy={bodyTop + 6} ang={armR} len={34} col={AN[kind].arm} skin={K.paw} anim={animR} sd={sd + 7} />
