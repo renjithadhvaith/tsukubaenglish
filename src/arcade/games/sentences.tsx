@@ -32,6 +32,7 @@ import { GM_GAMES } from './grammarmagic';
 import { RALLY_GAMES } from './quizrally3d';
 import { LW_GAMES } from './livingwords';
 import { KG_GAMES } from './keygrab';
+import { PC_GAMES } from './papercomic'; /* v36: 📖 Paper Peek Comics */
 
 /* ---------- small helpers ---------- */
 function shuffle<T>(a: T[]): T[] { const r = a.slice(); for (let i = r.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); const t = r[i]; r[i] = r[j]; r[j] = t; } return r; }
@@ -1517,4 +1518,5 @@ export const SENTENCE_GAMES: Record<string, (p: { ctx: GameCtx }) => any> = {
   ...RALLY_GAMES,
   ...LW_GAMES,
   ...KG_GAMES,
+  ...PC_GAMES,
 };

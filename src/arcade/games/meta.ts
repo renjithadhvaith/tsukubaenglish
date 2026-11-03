@@ -10,6 +10,7 @@ import { readAlongLines } from './readalong';
 import { gmClipsFor } from './grammarmagic';
 import { rallyQuestions } from './quizrally3d';
 import { lwNeed } from './livingwords';
+import { comicNeed } from './papercomic';
 export type Tab = 'Warm up' | 'Listen' | 'Sounds' | 'Speak' | 'Read & Write' | 'Sentences' | 'Think!' | 'Team' | 'Activities' | 'Fun';
 export type Meta = { id: string; name: string; emoji: string; tab: Tab; desc: string; modes: string; isNew?: boolean; need: (pool: Item[], sents: string[], all: Item[]) => string | null };
 const pics = (n: number) => (pool: Item[]) => distinctPicCount(pool) >= n ? null : `This game needs at least ${n} different pictures.`;
@@ -26,6 +27,7 @@ export const GAME_META: Meta[] = [
   { id: 'bingo', name: 'Bingo', emoji: '🎯', tab: 'Listen', desc: 'Call words aloud and mark the card.', modes: '📺📱', need: pics(4) },
   { id: 'bomb', name: 'Bomb Pass', emoji: '💣', tab: 'Speak', desc: 'Say the word and pass it on before it goes POP!', modes: '📺📱', isNew: true, need: p => p.length ? null : 'No words.' },
   { id: 'mystery', name: 'Mystery Picture', emoji: '🔍', tab: 'Speak', desc: 'Guess the picture before all the tiles are gone.', modes: '📺📱', isNew: true, need: pics(4) },
+  { id: 'papercomic', name: 'Paper Peek Comic', emoji: '📖', tab: 'Read & Write', desc: 'A paper cut-out comic you can look around: tilt or drag, peek behind things to find ⭐ words, then a quiz.', modes: '📱📺', isNew: true, need: () => comicNeed() },
   { id: 'memory', name: 'Memory Match', emoji: '🧠', tab: 'Read & Write', desc: 'Match each picture with its word.', modes: '📱📺', need: pics(3) },
   { id: 'sent', name: 'Sentence Builder', emoji: '🧩', tab: 'Read & Write', desc: 'Tap the words into the right order.', modes: '📱📺', need: (_p, s) => s.length ? null : 'This unit has no sentences yet.' },
   { id: 'spell', name: 'Spell Rescue', emoji: '✏️', tab: 'Read & Write', desc: 'Fill in the missing letters.', modes: '📱', isNew: true, need: p => p.filter(i => isSimpleWord(i.w)).length >= 3 ? null : 'This game needs at least 3 single words (like “apple”).' },

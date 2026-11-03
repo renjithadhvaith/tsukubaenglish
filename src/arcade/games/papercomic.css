@@ -1,0 +1,142 @@
+/* 📖 Paper Peek Comics (v36): white page, paper panels, layered parallax, stop-motion (steps) */
+.pc{ --pc-ink:#1E2A4A; max-width:1100px; margin:0 auto; color:var(--pc-ink); }
+.pc-head{ background:#fff; border-radius:22px; padding:.9rem 1rem .7rem; box-shadow:0 2px 0 rgba(30,42,74,.08), 0 10px 26px rgba(30,42,74,.08); margin-bottom:1rem; }
+.pc-kicker{ display:block; font-size:.8rem; font-weight:800; color:#8A6235; letter-spacing:.02em; margin:0 0 .15rem; }
+.pc-title h2{ margin:0; font-family:var(--u-display); font-size:clamp(1.4rem, 4vw, 2.1rem); line-height:1.1; color:#B23129; text-shadow:2px 2px 0 #F6C84C; }
+.pc-title p{ margin:.2rem 0 0; font-size:.9rem; color:#56628A; }
+.pc-bar{ display:flex; flex-wrap:wrap; gap:.4rem; align-items:center; margin-top:.65rem; }
+.pc-seg{ display:inline-flex; padding:3px; border-radius:99px; background:#F1EADB; gap:2px; }
+.pc-seg button, .pc-tb{ border:0!important; border-radius:99px; padding:.42rem .75rem; font-weight:800; font-size:.86rem; cursor:pointer; background:transparent!important; color:var(--pc-ink)!important; white-space:nowrap; }
+.pc-tb{ background:#F6F1E6!important; box-shadow:inset 0 0 0 1.5px #E5D8BE; }
+.pc-seg button.on, .pc-tb.on{ background:#fff!important; box-shadow:0 2px 6px rgba(30,42,74,.18), inset 0 0 0 1.5px #E0A54A; }
+.pc-sens{ font-size:.8rem; font-weight:800; display:inline-flex; gap:.35rem; align-items:center; }
+.pc-count{ margin-left:auto; font-family:var(--u-display); font-weight:700; font-size:1.15rem; background:#FFF3C4; border-radius:99px; padding:.25rem .8rem; box-shadow:inset 0 0 0 2px #F6C84C; }
+.pc-help{ margin:.55rem 0 0!important; font-size:.84rem; color:#56628A; }
+.pc-help span{ margin-left:.3rem; }
+.pc-msg{ margin:.4rem 0 0!important; font-size:.85rem; background:#EAF6FF; border-radius:10px; padding:.35rem .6rem; }
+
+/* the page: clean white, panels in a manga grid */
+.pc-page{ background:#fff; border-radius:18px; padding:clamp(.5rem, 2vw, 1.1rem); display:grid; grid-template-columns:1fr 1fr; gap:clamp(.5rem, 1.6vw, 1rem); box-shadow:0 10px 30px rgba(30,42,74,.1); }
+.pc-wide{ grid-column:1 / -1; }
+@media (max-width:640px){ .pc-page{ grid-template-columns:1fr; } }
+.pc-panel{ position:relative; --tx:0; --ty:0; }
+.pc-no{ position:absolute; z-index:70; left:-4px; top:-6px; width:1.6rem; height:1.6rem; border-radius:50%; display:grid; place-items:center; font:700 .8rem var(--u-display); color:#fff; background:#B23129; box-shadow:0 2px 0 #7a1f19; pointer-events:none; }
+.pc-stage{ position:relative; aspect-ratio:var(--ar); border-radius:6px; overflow:hidden; background:#FBF6EC; touch-action:pan-y; cursor:grab; user-select:none; -webkit-user-select:none;
+  box-shadow:0 0 0 5px #fff, 0 0 0 6.5px #E9DFCB, 0 8px 18px rgba(60,40,20,.22); }
+.pc-stage:active{ cursor:grabbing; }
+.pc-tilt{ position:absolute; inset:0; }
+.pc-layer{ position:absolute; inset:0; will-change:transform; pointer-events:none;
+  transform:translate3d(calc(var(--tx) * var(--z) * var(--kp) * -1%), calc(var(--ty) * var(--z) * var(--kpy) * -1%), 0);
+  }
+.pc-shcopy{ opacity:.2; transform:translate(2px,4px); pointer-events:none!important; }
+.pc-shcopy *{ fill:#46280f!important; stroke:none!important; pointer-events:none!important; }
+.pc-shcopy text{ display:none; }
+.pc-layer svg{ position:absolute; inset:0; width:100%; height:100%; overflow:visible; pointer-events:none; }
+.pc-layer svg *{ pointer-events:visiblePainted; }
+.pc-grain{ position:absolute; inset:0; pointer-events:none; z-index:40; background-image:var(--pc-grain); background-size:160px; }
+.pc-bw .pc-page{ filter:grayscale(1) contrast(1.05); }
+
+/* peek star */
+.pc-peek{ cursor:pointer; }
+.pc-live .pc-peek-halo{ animation:pc-halo 1.6s steps(4) infinite; transform-box:fill-box; transform-origin:center; }
+@keyframes pc-halo{ 50%{ transform:scale(1.25); opacity:.4; } }
+.pc-found .pc-peek{ animation:pc-got .9s cubic-bezier(.34,1.56,.64,1) forwards; transform-box:fill-box; transform-origin:center; pointer-events:none; }
+@keyframes pc-got{ 40%{ transform:scale(1.6); } 100%{ transform:scale(.6); opacity:.35; } }
+.pc-tag{ position:absolute; left:50%; top:50%; transform:translate(-50%,-50%) rotate(-3deg); border:0!important; cursor:pointer; padding:.6rem 1rem .55rem; border-radius:6px;
+  background:#FFF3C4!important; color:#1E2A4A!important; box-shadow:0 0 0 3px #fff, 0 8px 20px rgba(60,40,20,.35); display:flex; flex-direction:column; align-items:center; animation:pc-tagin .5s cubic-bezier(.34,1.56,.64,1); }
+.pc-tag span{ font-size:.72rem; font-weight:800; color:#8A6235; }
+.pc-tag b{ font-family:var(--u-display); font-size:clamp(1.3rem, 4vw, 1.9rem); line-height:1.1; }
+.pc-tag i{ font-style:normal; font-size:.8rem; }
+@keyframes pc-tagin{ from{ transform:translate(-50%,-50%) scale(.3) rotate(-20deg); opacity:0; } }
+
+/* bubbles: paper speech balloons on top, a little parallax of their own */
+.pc-bubs{ position:absolute; inset:0; pointer-events:none; transform:translate3d(calc(var(--tx) * .45 * var(--kp) * -1%), calc(var(--ty) * .45 * var(--kpy) * -1%), 0); }
+.pc-bub{ position:absolute; pointer-events:auto; text-align:left; border:0!important; cursor:pointer; padding:.38em .6em .42em; border-radius:16px; background:#fff!important; color:#1E2A4A!important;
+  font:700 clamp(.66rem, 1.55vw, .98rem)/1.25 var(--u-body); box-shadow:0 0 0 2px #1E2A4A, 3px 4px 0 rgba(30,42,74,.18); display:flex; flex-direction:column; gap:.1em; }
+.pc-wide .pc-bub{ font-size:clamp(.66rem, 1.6vw, 1.02rem); }
+@media (max-width:640px){ .pc-bub, .pc-wide .pc-bub{ font-size:clamp(.66rem, 2.7vw, .9rem); } }
+.pc-bub::after{ content:""; position:absolute; width:12px; height:12px; background:#fff; box-shadow:2px 2px 0 0 #1E2A4A; }
+.pc-tail-b::after{ left:24%; bottom:-6px; transform:rotate(45deg); }
+.pc-tail-l::after{ left:-6px; top:40%; transform:rotate(135deg); }
+.pc-tail-r::after{ right:-6px; top:40%; transform:rotate(-45deg); }
+.pc-tail-n::after{ display:none; }
+.pc-nar{ background:#FFF3C4!important; border-radius:3px; box-shadow:0 0 0 2px #8A6235, 3px 4px 0 rgba(60,40,20,.18); font-style:italic; }
+.pc-letter{ background:repeating-linear-gradient(#FFFDF6 0 1.2em, #E3EBF7 1.2em calc(1.2em + 1px))!important; border-radius:2px; transform:rotate(-1.5deg); box-shadow:0 0 0 1.5px #C9B88F, 4px 6px 12px rgba(60,40,20,.25); font-family:var(--u-display); font-weight:500; }
+.pc-who{ font-size:.72em; font-weight:800; color:#B23129; line-height:1; }
+.pc-sora .pc-who{ color:#2E7D47; } .pc-lina .pc-who{ color:#B56A12; }
+.pc-w{ border-radius:4px; transition:background .12s; }
+.pc-hot{ background:#FFD84D; box-shadow:0 0 0 2px #FFD84D; }
+.pc-on{ box-shadow:0 0 0 3px #E0A54A, 3px 4px 0 rgba(30,42,74,.18); }
+.pc-ja{ font-size:.82em; font-weight:700; color:#56628A; font-style:normal; }
+.pc-cap{ margin:.4rem 0 0!important; font-size:.85rem; }
+
+.pc-end{ text-align:center; margin:1.2rem 0 .4rem; }
+.pc-end p{ font-weight:800; margin:0 0 .6rem!important; }
+.pc-credit{ text-align:center; color:#8A93AE; }
+
+/* quiz + talk */
+.pc-quiz, .pc-talkpage{ max-width:640px; }
+.pc-qcard, .pc-talk{ background:#fff; border-radius:18px; padding:1rem 1.1rem; box-shadow:0 0 0 2px #EADFC8, 0 10px 24px rgba(30,42,74,.1); margin:.6rem 0; }
+.pc-qcard h3{ font-family:var(--u-display); font-size:1.35rem; margin:0 0 .4rem; }
+.pc-opts{ display:grid; grid-template-columns:1fr 1fr; gap:.5rem; margin:.6rem 0; }
+@media (max-width:480px){ .pc-opts{ grid-template-columns:1fr; } }
+.pc-opt{ border:0!important; border-radius:14px; padding:.75rem .8rem; font-weight:800; font-size:1.05rem; cursor:pointer; background:#F6F1E6!important; color:#1E2A4A!important; box-shadow:inset 0 0 0 2px #E5D8BE, 0 4px 0 #E5D8BE; }
+.pc-opt.ok{ background:#D9F5E4!important; box-shadow:inset 0 0 0 2px #1FA463, 0 4px 0 #1FA463; }
+.pc-opt.no{ background:#FFE1E4!important; box-shadow:inset 0 0 0 2px #E5384B, 0 4px 0 #E5384B; }
+.pc-fb{ font-weight:800; margin:.2rem 0 .5rem!important; }
+.pc-talk{ display:flex; flex-direction:column; gap:.35rem; }
+.pc-talk b{ font-family:var(--u-display); font-size:1.25rem; }
+.pc-talk span{ color:#56628A; font-size:.9rem; }
+.pc-talk .u-btn{ align-self:flex-start; }
+
+/* ---------- stop-motion (steps = 8–12 fps feel); only panels on screen move ---------- */
+/* fill-box only on the animated groups (they never carry a transform attribute); on other groups it would move the scale/rotate origin */
+.pc-boil, .pc-blink, .pc-sway, .pc-spin, .pc-twinkle, .pc-twinkle2, .pc-flap, .pc-flap2, .pc-flutter, .pc-bob, .pc-pop, .pc-lift, .pc-glow, .pc-peek, .pc-peek-halo, .pc-drift, .pc-drift2, .pc-smoke, .pc-waves, .pc-waves2, .pc-fly{ transform-box:fill-box; }
+.pc-live .pc-boil{ animation:pc-boil .5s steps(1) infinite; transform-origin:50% 100%; }
+@keyframes pc-boil{ 0%{ transform:translate(0,0) rotate(0); } 33%{ transform:translate(.4px,-.5px) rotate(.5deg); } 66%{ transform:translate(-.4px,.2px) rotate(-.4deg); } }
+.pc-live .pc-blink{ animation:pc-blink 4.2s steps(1) infinite; transform-origin:50% 50%; }
+@keyframes pc-blink{ 0%,93%,100%{ transform:scaleY(1); } 95%{ transform:scaleY(.12); } }
+.pc-live .pc-wave{ animation:pc-wave .9s steps(1) infinite; transform-box:view-box; transform-origin:0 0; }
+@keyframes pc-wave{ 0%{ transform:rotate(-14deg); } 25%{ transform:rotate(6deg); } 50%{ transform:rotate(16deg); } 75%{ transform:rotate(2deg); } }
+.pc-live .pc-point{ animation:pc-point 1.2s steps(1) infinite; transform-box:view-box; transform-origin:0 0; }
+@keyframes pc-point{ 0%,100%{ transform:rotate(0); } 50%{ transform:rotate(-7deg); } }
+.pc-live .pc-cheer{ animation:pc-cheer .7s steps(1) infinite; transform-box:view-box; transform-origin:0 0; }
+.pc-live .pc-cheer2{ animation:pc-cheer .7s steps(1) infinite reverse; transform-box:view-box; transform-origin:0 0; }
+@keyframes pc-cheer{ 0%{ transform:rotate(-8deg); } 50%{ transform:rotate(8deg); } }
+.pc-live .pc-lift{ animation:pc-lift 1s steps(1) infinite; }
+@keyframes pc-lift{ 0%,100%{ transform:translateY(0); } 50%{ transform:translateY(-3px); } }
+.pc-live .pc-bob{ animation:pc-bob 1.4s steps(1) infinite; transform-origin:50% 100%; }
+@keyframes pc-bob{ 0%,100%{ transform:translateY(0) rotate(0); } 25%{ transform:translateY(-3px) rotate(-1.5deg); } 50%{ transform:translateY(-1px) rotate(0); } 75%{ transform:translateY(2px) rotate(1.5deg); } }
+.pc-live .pc-waves{ animation:pc-waves 1.6s steps(1) infinite; }
+.pc-live .pc-waves2{ animation:pc-waves 1.2s steps(1) infinite reverse; }
+@keyframes pc-waves{ 0%{ transform:translate(0,0); } 33%{ transform:translate(-8px,1px); } 66%{ transform:translate(6px,-1px); } }
+.pc-live .pc-flap, .pc-live .pc-flap2{ animation:pc-flap .5s steps(1) infinite; transform-origin:50% 50%; }
+.pc-live .pc-flap2{ animation-delay:-.25s; }
+@keyframes pc-flap{ 50%{ transform:scaleY(-.7) translateY(-3px); } }
+.pc-live .pc-drift{ animation:pc-drift 6s steps(6) infinite alternate; }
+.pc-live .pc-drift2{ animation:pc-drift 7s steps(7) infinite alternate-reverse; }
+@keyframes pc-drift{ to{ transform:translateX(16px); } }
+.pc-live .pc-sway{ animation:pc-sway 2.4s steps(1) infinite; transform-origin:50% 100%; }
+@keyframes pc-sway{ 0%{ transform:rotate(0); } 33%{ transform:rotate(1.8deg); } 66%{ transform:rotate(-1.4deg); } }
+.pc-live .pc-spin{ animation:pc-spin 2.4s steps(8) infinite; transform-origin:50% 50%; }
+@keyframes pc-spin{ 0%{ transform:scaleX(1); } 50%{ transform:scaleX(-1); } 100%{ transform:scaleX(1); } }
+.pc-live .pc-spin-slow{ animation:pc-sun 8s steps(8) infinite; transform-box:view-box; transform-origin:0 0; }
+@keyframes pc-sun{ to{ transform:rotate(45deg); } }
+.pc-live .pc-twinkle{ animation:pc-tw 1s steps(2) infinite; transform-origin:50% 50%; }
+.pc-live .pc-twinkle2{ animation:pc-tw 1.3s steps(2) infinite reverse; transform-origin:50% 50%; }
+@keyframes pc-tw{ 50%{ transform:scale(.7) rotate(15deg); opacity:.7; } }
+.pc-live .pc-pop{ animation:pc-pop 1.1s steps(1) infinite; }
+@keyframes pc-pop{ 0%,100%{ transform:translateY(0); } 33%{ transform:translateY(-6px); } 66%{ transform:translateY(-2px); } }
+.pc-live .pc-flutter{ animation:pc-flutter 1.6s steps(1) infinite; transform-origin:50% 50%; }
+@keyframes pc-flutter{ 0%,100%{ transform:translateY(0) rotate(0); } 50%{ transform:translateY(-3px) rotate(3deg); } }
+.pc-live .pc-tick{ animation:pc-tick 12s steps(12) infinite; transform-box:view-box; transform-origin:0 0; }
+@keyframes pc-tick{ to{ transform:rotate(360deg); } }
+.pc-live .pc-smoke{ animation:pc-smoke 1.2s steps(1) infinite; }
+@keyframes pc-smoke{ 0%{ transform:translate(0,0); opacity:1; } 50%{ transform:translate(4px,-4px); opacity:.6; } }
+.pc-live .pc-fly{ animation:pc-fly 4s steps(16) infinite; }
+@keyframes pc-fly{ 0%{ transform:translate(0,0) rotate(-20deg); } 25%{ transform:translate(80px,-52px) rotate(-8deg); } 50%{ transform:translate(150px,-66px) rotate(0); } 75%{ transform:translate(230px,-50px) rotate(10deg); } 100%{ transform:translate(300px,0) rotate(24deg); } }
+.pc-live .pc-glow{ animation:pc-tw 2s steps(2) infinite; }
+
+/* slow tablets / reduce motion: only blinking and the star */
+.pc-low .pc-boil, .pc-low .pc-drift, .pc-low .pc-drift2, .pc-low .pc-sway, .pc-low .pc-smoke, .pc-low .pc-waves2{ animation:none!important; }
+@media (prefers-reduced-motion:reduce){ .pc-panel *{ animation:none!important; } }
