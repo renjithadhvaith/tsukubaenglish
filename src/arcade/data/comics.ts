@@ -3,7 +3,7 @@
    each quiz question has exactly one right option, wrong options are clearly wrong.
    Comic 1: NH3 Unit 6 "What does it mean to be a global citizen?" — I wish …, If I were you, I would …,
    noun + that-clause, + review of the present perfect (Unit 2) and want + to (Unit 3). Our own story. */
-export type ComicLine = { who: 'mei' | 'sora' | 'lina' | 'mom' | 'nar'; en: string; ja: string; x: number; y: number; w?: number; tail?: 'l' | 'r' | 'b' | 'n'; letter?: boolean };
+export type ComicLine = { who: 'mei' | 'sora' | 'lina' | 'mom' | 'tora' | 'pan' | 'kiki' | 'momo' | 'cam' | 'fox' | 'nar'; en: string; ja: string; x: number; y: number; w?: number; tail?: 'l' | 'r' | 'b' | 'n'; letter?: boolean };
 export type ComicPanel = { id: string; size: 'wide' | 'sq'; lines: ComicLine[]; peek: { en: string; ja: string } };
 export type ComicQ = { q: string; ja: string; right: string; wrong: string[] };
 export type Comic = { id: string; gid: string; units: string[]; title: string; titleJa: string; blurb: string; panels: ComicPanel[]; quiz: ComicQ[]; talk: { frame: string; ja: string; ex: string }[] };
@@ -195,6 +195,140 @@ export const COMICS: Comic[] = [
       { frame: 'It is important for us to ___.', ja: 'わたしたちが〜することは大切です。', ex: 'It is important for us to save water.' },
       { frame: 'I want everyone to ___.', ja: 'みんなに〜してほしいです。', ex: 'I want everyone to know about sea otters.' },
       { frame: 'Let me tell you about ___.', ja: '〜について話させてください。', ex: 'Let me tell you about cheetahs.' },
+    ],
+  },
+  {
+    id: 'animal-meeting', gid: 'g6', units: ['u6'],
+    title: 'The Great Animal Meeting', titleJa: 'どうぶつ大かいぎ',
+    blurb: 'Tora the tiger has a big problem. The animals meet in the forest at night.',
+    panels: [
+      { id: 'a1', size: 'wide', peek: { en: 'forest', ja: '森' }, lines: [
+        { who: 'nar', en: 'Night in the forest. The animals have a meeting.', ja: '夜の森。どうぶつたちが大かいぎをひらく。', x: 2.5, y: 4, w: 30, tail: 'n' },
+        { who: 'momo', en: 'Welcome, everyone! Where do you live?', ja: 'みなさん、ようこそ！どこにすんでいますか？', x: 38, y: 4, w: 30, tail: 'b' },
+        { who: 'tora', en: 'ROAR! I live in the forest!', ja: 'ガオー！ぼくは森にすんでいるよ！', x: 70, y: 6, w: 21, tail: 'b' },
+      ] },
+      { id: 'a2', size: 'sq', peek: { en: 'desert', ja: '砂漠' }, lines: [
+        { who: 'cam', en: 'Camels live in deserts.', ja: 'ラクダは砂漠にすんでいます。', x: 4, y: 4, w: 44, tail: 'b' },
+        { who: 'pan', en: 'Pandas live in forests.', ja: 'パンダは森にすんでいます。', x: 52, y: 22, w: 39, tail: 'b' },
+      ] },
+      { id: 'a3', size: 'sq', peek: { en: 'forest loss', ja: '森がなくなること' }, lines: [
+        { who: 'tora', en: 'Tigers live in forests, too. But look!', ja: 'トラも森にすんでいるよ。でも見て！', x: 4, y: 4, w: 54, tail: 'b' },
+        { who: 'pan', en: 'Forest loss is a big problem.', ja: '森がなくなることは大きな問題だよ。', x: 44, y: 24, w: 47, tail: 'b' },
+      ] },
+      { id: 'a4', size: 'sq', peek: { en: 'endangered', ja: '絶滅の危機にある' }, lines: [
+        { who: 'tora', en: 'Hunting is a big problem, too. Many tigers are endangered.', ja: 'かりも大きな問題だ。たくさんのトラがあぶない。', x: 4, y: 3, w: 64, tail: 'b' },
+        { who: 'momo', en: 'Why must we protect them?', ja: 'どうしてまもらないといけないの？', x: 50, y: 31, w: 41, tail: 'b' },
+      ] },
+      { id: 'a5', size: 'sq', peek: { en: 'plastic', ja: 'プラスチック' }, lines: [
+        { who: 'cam', en: 'We can start from the 4Rs!', ja: '4Rからはじめよう！', x: 4, y: 4, w: 44, tail: 'b' },
+        { who: 'pan', en: 'I refuse plastic bags!', ja: 'ぼくはプラスチックのふくろをことわる！', x: 52, y: 24, w: 39, tail: 'b' },
+      ] },
+      { id: 'a6', size: 'wide', peek: { en: 'recycle', ja: '再利用する' }, lines: [
+        { who: 'nar', en: 'The next morning, the animals clean the forest.', ja: '次の朝、どうぶつたちは森をそうじする。', x: 2.5, y: 4, w: 31, tail: 'n' },
+        { who: 'tora', en: 'Look! I reuse this bottle!', ja: '見て！このボトルを再利用しているよ！', x: 38, y: 4, w: 25, tail: 'b' },
+        { who: 'momo', en: 'Let’s recycle it. Save the animals!', ja: 'リサイクルしよう。どうぶつを守ろう！', x: 66, y: 4, w: 25, tail: 'b' },
+      ] },
+    ],
+    quiz: [
+      { q: 'Where do camels live?', ja: 'ラクダはどこにすんでいる？', right: 'In deserts.', wrong: ['In the sea.', 'In rivers.', 'In forests.'] },
+      { q: 'Pandas ___ in forests.', ja: 'パンダは森にすんでいる。', right: 'live', wrong: ['lives', 'living', 'is live'] },
+      { q: 'What is a big problem for tigers?', ja: 'トラにとって大きな問題は何？', right: 'Forest loss and hunting.', wrong: ['Too much rain.', 'Too much food.', 'Too many books.'] },
+      { q: 'We can start ___ the 4Rs.', ja: '4Rからはじめよう。', right: 'from', wrong: ['of', 'with at', 'in on'] },
+      { q: 'What does Tora use as a hat?', ja: 'トラは何をぼうしにしている？', right: 'A plastic bottle.', wrong: ['A banana.', 'A shoe.', 'A book.'] },
+    ],
+    talk: [
+      { frame: '___ live in ___.', ja: '〜は〜にすんでいます。', ex: 'Camels live in deserts.' },
+      { frame: '___ is a big problem. We must protect ___.', ja: '〜は大きな問題です。〜をまもらなければ。', ex: 'Hunting is a big problem. We must protect tigers.' },
+      { frame: 'I ___ to help animals.', ja: 'どうぶつを助けるために〜します。', ex: 'I refuse plastic bags to help animals.' },
+    ],
+  },
+  {
+    id: 'kiki-memory', gid: 'g6', units: ['u7'],
+    title: 'Kiki’s Best Memory', titleJa: 'キキのいちばんの思い出',
+    blurb: 'The animals go on a field trip to Mount Tsukuba. Kiki the koala is very sleepy.',
+    panels: [
+      { id: 'k1', size: 'wide', peek: { en: 'field trip', ja: '遠足' }, lines: [
+        { who: 'nar', en: 'Today is the field trip!', ja: '今日は遠足だ！', x: 2.5, y: 4, w: 22, tail: 'n' },
+        { who: 'fox', en: 'Let’s go to Mount Tsukuba!', ja: '筑波山に行きましょう！', x: 30, y: 4, w: 30, tail: 'b' },
+        { who: 'kiki', en: 'I’m so sleepy.', ja: 'とってもねむいよ。', x: 66, y: 28, w: 25, tail: 'b' },
+      ] },
+      { id: 'k2', size: 'sq', peek: { en: 'mountain', ja: '山' }, lines: [
+        { who: 'tora', en: 'We went up the mountain. We saw our school!', ja: '山にのぼったよ。ぼくたちの学校が見えた！', x: 4, y: 3, w: 62, tail: 'b' },
+        { who: 'momo', en: 'It was fantastic!', ja: 'すばらしかった！', x: 56, y: 33, w: 35, tail: 'b' },
+      ] },
+      { id: 'k3', size: 'sq', peek: { en: 'lunch', ja: '昼食' }, lines: [
+        { who: 'momo', en: 'Pan, you ate my lunch!', ja: 'パン、ぼくのお昼ごはんを食べたね！', x: 4, y: 4, w: 54, tail: 'b' },
+        { who: 'pan', en: 'Sorry! I was hungry.', ja: 'ごめん！おなかがすいていたんだ。', x: 46, y: 28, w: 45, tail: 'b' },
+      ] },
+      { id: 'k4', size: 'sq', peek: { en: 'rock', ja: '岩' }, lines: [
+        { who: 'nar', en: 'Kiki sleeps on a warm rock.', ja: 'キキはあたたかい岩の上でねている。', x: 4, y: 3, w: 56, tail: 'n' },
+        { who: 'tora', en: 'Kiki, wake up! We saw a big bird!', ja: 'キキ、起きて！大きな鳥を見たよ！', x: 44, y: 24, w: 47, tail: 'b' },
+      ] },
+      { id: 'k5', size: 'sq', peek: { en: 'memory', ja: '思い出' }, lines: [
+        { who: 'fox', en: 'What’s your best memory?', ja: 'いちばんの思い出は何ですか？', x: 4, y: 4, w: 48, tail: 'b' },
+        { who: 'tora', en: 'My best memory is the view.', ja: 'ぼくの思い出は、あのけしき。', x: 46, y: 25, w: 45, tail: 'b' },
+      ] },
+      { id: 'k6', size: 'wide', peek: { en: 'best moment', ja: 'いちばんのしゅんかん' }, lines: [
+        { who: 'kiki', en: 'My best memory is sleeping on the rock. It was fantastic!', ja: '私の思い出は、岩の上でねたこと。すばらしかった！', x: 2.5, y: 4, w: 42, tail: 'b' },
+        { who: 'momo', en: 'Kiki, you were sleeping all day!', ja: 'キキ、一日中ねていたね！', x: 52, y: 4, w: 37, tail: 'b' },
+      ] },
+    ],
+    quiz: [
+      { q: 'Where did the animals go?', ja: 'どうぶつたちはどこへ行った？', right: 'To Mount Tsukuba.', wrong: ['To the sea.', 'To Kyoto.', 'To a museum.'] },
+      { q: 'Pan ___ Momo’s lunch.', ja: 'パンはモモのお昼ごはんを食べた。', right: 'ate', wrong: ['eat', 'eats', 'eating'] },
+      { q: 'What did Tora see from the mountain?', ja: 'トラは山から何を見た？', right: 'Their school.', wrong: ['A castle.', 'A whale.', 'A pyramid.'] },
+      { q: 'What is Kiki’s best memory?', ja: 'キキのいちばんの思い出は？', right: 'Sleeping on the rock.', wrong: ['Playing tag.', 'Swimming in the sea.', 'Drawing a picture.'] },
+      { q: 'The trip ___ fantastic.', ja: '旅行はすばらしかった。', right: 'was', wrong: ['is', 'am', 'be'] },
+    ],
+    talk: [
+      { frame: 'My best memory is ___.', ja: '私のいちばんの思い出は〜です。', ex: 'My best memory is our school trip.' },
+      { frame: 'We went to ___. We saw ___.', ja: '〜に行きました。〜を見ました。', ex: 'We went to Kyoto. We saw many temples.' },
+      { frame: 'It was ___.', ja: 'それは〜でした。', ex: 'It was fantastic.' },
+    ],
+  },
+  {
+    id: 'dream-day', gid: 'g6', units: ['u8'],
+    title: 'Dream Day in the Forest', titleJa: '森の夢の日',
+    blurb: 'The animals tell Mr. Fox their dreams. Kiki wants to be a pilot!',
+    panels: [
+      { id: 'd1', size: 'wide', peek: { en: 'astronaut', ja: '宇宙飛行士' }, lines: [
+        { who: 'nar', en: 'Dream Day at the animal school.', ja: '動物学校の「夢の日」。', x: 2.5, y: 4, w: 24, tail: 'n' },
+        { who: 'fox', en: 'What do you want to be?', ja: '何になりたいですか？', x: 32, y: 4, w: 26, tail: 'b' },
+        { who: 'momo', en: 'I want to be an astronaut!', ja: '宇宙飛行士になりたい！', x: 66, y: 4, w: 25, tail: 'b' },
+      ] },
+      { id: 'd2', size: 'sq', peek: { en: 'singer', ja: '歌手' }, lines: [
+        { who: 'tora', en: 'I want to be a singer. La la… ROAR!', ja: '歌手になりたい。ラララ…ガオー！', x: 4, y: 3, w: 56, tail: 'b' },
+        { who: 'momo', en: 'Ouch! My ears!', ja: 'いたい！ぼくの耳！', x: 58, y: 30, w: 33, tail: 'b' },
+      ] },
+      { id: 'd3', size: 'sq', peek: { en: 'baker', ja: 'パン職人' }, lines: [
+        { who: 'pan', en: 'I want to be a baker.', ja: 'パン屋さんになりたい。', x: 4, y: 4, w: 45, tail: 'b' },
+        { who: 'pan', en: 'I will make bamboo bread!', ja: 'たけのパンを作るよ！', x: 50, y: 24, w: 41, tail: 'b' },
+      ] },
+      { id: 'd4', size: 'sq', peek: { en: 'pilot', ja: 'パイロット' }, lines: [
+        { who: 'fox', en: 'Kiki, what do you want to be?', ja: 'キキ、何になりたいですか？', x: 4, y: 3, w: 50, tail: 'b' },
+        { who: 'kiki', en: 'I want to be a pilot… zzz', ja: 'パイロットになりたい…ぐう', x: 46, y: 28, w: 45, tail: 'b' },
+      ] },
+      { id: 'd5', size: 'sq', peek: { en: 'dream', ja: '夢' }, lines: [
+        { who: 'kiki', en: 'My dream is to fly in the sky!', ja: '私の夢は空をとぶこと！', x: 4, y: 4, w: 52, tail: 'b' },
+        { who: 'fox', en: 'Are you going to study hard?', ja: 'いっしょうけんめい勉強しますか？', x: 46, y: 30, w: 45, tail: 'b' },
+      ] },
+      { id: 'd6', size: 'wide', peek: { en: 'future', ja: '未来' }, lines: [
+        { who: 'momo', en: 'I will go to the moon in the future!', ja: '将来、月に行くよ！', x: 2.5, y: 4, w: 31, tail: 'b' },
+        { who: 'tora', en: 'I will sing on the moon!', ja: '月で歌うよ！', x: 38, y: 4, w: 25, tail: 'b' },
+        { who: 'kiki', en: 'I will fly you there. Yes, I am going to study!', ja: '私が連れていくよ。勉強するよ！', x: 66, y: 4, w: 25, tail: 'b' },
+      ] },
+    ],
+    quiz: [
+      { q: 'What does Momo want to be?', ja: 'モモは何になりたい？', right: 'An astronaut.', wrong: ['A baker.', 'A singer.', 'A doctor.'] },
+      { q: 'Tora wants to be a ___.', ja: 'トラは歌手になりたい。', right: 'singer', wrong: ['baker', 'pilot', 'doctor'] },
+      { q: 'Pan will make ___.', ja: 'パンは何を作る？', right: 'bamboo bread', wrong: ['pizza', 'ice cream', 'curry'] },
+      { q: 'My dream ___ to fly in the sky.', ja: '私の夢は空をとぶこと。', right: 'is', wrong: ['are', 'am', 'be'] },
+      { q: '“Are you going to study hard?” “Yes, ___.”', ja: '「いっしょうけんめい勉強しますか？」「はい。」', right: 'I am', wrong: ['I do', 'it is', 'you are'] },
+    ],
+    talk: [
+      { frame: 'I want to be a ___.', ja: '私は〜になりたいです。', ex: 'I want to be a vet.' },
+      { frame: 'My dream is to ___.', ja: '私の夢は〜することです。', ex: 'My dream is to play soccer in Brazil.' },
+      { frame: 'I will ___ in the future.', ja: '将来、〜します。', ex: 'I will study English in the future.' },
     ],
   },
 ];
