@@ -20,6 +20,8 @@ import { LangToggle } from '../games/topbar';
 import { LessonLink } from '../games/lessonlink';
 import { LiveJoin } from '../games/livequiz';
 import { TsunagiHello } from '../components/tsunagi'; /* v34: 🐻 Tsunagi greets on Home */
+import { GlassCarousel, ViewSwitch, usePickView } from '../components/glasscarousel'; /* v36: 🎠 glass carousel (default) / 🔲 grid */
+import type { GcItem } from '../components/glasscarousel';
 
 /** Yellow bar shown to the teacher while previewing the student view. */
 export function PreviewBar() {
@@ -40,7 +42,7 @@ function CodeToggle({ on, set }: { on: boolean; set: (v: boolean) => void }) {
 const gc = (gid: string) => `var(--u-${gid})`;
 /** JHS-only activities are hidden on elementary unit pages. */
 const JHS_ONLY = new Set(['fsw', 'opinion', 'hotseat']);
-const HIDE_IF_UNUSED = new Set(['monkey', 'trace', 'bubbles', 'picletters', 'showdown']); // shown only in units it fits
+const HIDE_IF_UNUSED = new Set(['monkey', 'trace', 'bubbles', 'picletters', 'showdown', 'papercomic']); // shown only in units it fits
 
 export function Home() {
   const L = useLocks(); const { s } = useSettings();
@@ -53,6 +55,30 @@ export function Home() {
   const openGrades = DATA.filter((G: any) => L.isOpen(G.id));
   const pv = useStudentPreview(); const [showAll, setShowAll] = useState(false);
   const shown = DATA.filter((G: any) => showAll || visibleTo(L, G.id, pv));
+  const [view, setView] = usePickView();
+  const gradeInfo = (G: any) => {
+    const words = G.units.reduce((n: number, u: any) => (u.review ? n : n + unitContent(G.id, u).sets.reduce((a, x) => a + x.items.length, 0)), 0);
+    const em = G.units.filter((u: any) => !u.review && u.n !== 'Talk').slice(0, 4).map((u: any) => u.emoji).join('');
+    return { words, em, units: G.units.filter((u: any) => !u.review).length, open: L.isOpen(G.id) };
+  };
+  const gradeCards: GcItem[] = shown.map((G: any) => {
+    const I = gradeInfo(G);
+    return {
+      key: G.id, label: 'Grade ' + G.grade + (I.open ? '' : ' 🔒'), sub: G.book + ' · ' + I.units + ' units, ' + I.words + ' words', color: gc(G.id),
+      glow: G.units.find((u: any) => !u.review && u.n !== 'Talk')?.emoji, go: () => go(G.id), goLabel: 'Open Grade ' + G.grade,
+      front: (<>
+        <span className="gc-book">{G.book}</span>{!I.open && <span className="gc-lock" aria-hidden="true">🔒</span>}
+        <span className="gc-num">{G.grade}</span>
+        <span className="gc-title">Grade {G.grade}</span>
+        <span className="gc-em" aria-hidden="true">{I.em}</span>
+        <span className="gc-meta">{I.units} units · {I.words} words</span>
+      </>),
+      back: (<>
+        <h3>Grade {G.grade} · {G.book}</h3>
+        <ul className="gc-ulist">{G.units.filter((u: any) => !u.review).map((u: any) => <li key={u.id}><b>{u.n === 'Talk' ? '💬' : u.n}</b><span aria-hidden="true">{u.emoji}</span>{u.title}</li>)}</ul>
+      </>),
+    };
+  });
   return (
     <div>
       <PreviewBar />
@@ -90,7 +116,9 @@ export function Home() {
         )}
       </div>
       {L.ready && !shown.length && <p className="u-msg">Nothing is open right now. Your teacher will open your grade in class. 先生が開けるまで待ってね。</p>}
-      <div className="u-carts">
+      {shown.length > 0 && <div className="gc-viewrow"><ViewSwitch view={view} set={setView} /></div>}
+      {view === 'carousel' && shown.length > 0 && <GlassCarousel id="home" items={gradeCards} start={Math.max(0, shown.findIndex((G: any) => G.id === lastG))} label="Pick your grade" />}
+      {view === 'grid' && <div className="u-carts">
         {shown.map((G: any) => {
           const words = G.units.reduce((n: number, u: any) => (u.review ? n : n + unitContent(G.id, u).sets.reduce((a, x) => a + x.items.length, 0)), 0);
           const em = G.units.filter((u: any) => !u.review && u.n !== 'Talk').slice(0, 4).map((u: any) => u.emoji).join('');
@@ -105,7 +133,7 @@ export function Home() {
             </button>
           );
         })}
-      </div>
+      </div>}
       {(pv || (!L.teacher && codesAllowed())) && <div className="u-row">{<CodeToggle on={showAll} set={setShowAll} />}</div>}
       <p className="u-note">Pictures are emoji, so a few words use the closest match. Teachers can fix any word with Edit words on a unit page.</p>
       <p className="ua-copy">© 2026 Renji Resources (Renjith). All rights reserved. Games, texts and designs may not be copied or reused without permission.</p>
@@ -117,6 +145,29 @@ export function GradePage({ gid }: { gid: string }) {
   const G: any = gradeOf(gid); const L = useLocks();
   const pv = useStudentPreview(); const [showAll, setShowAll] = useState(false);
   const units = unitsOf(gid).filter(u => showAll || visibleTo(L, lockIdFor(gid, u.id), pv));
+  const [view, setView] = usePickView();
+  const unitCards: GcItem[] = units.map(u => {
+    const mix = !!(u.review || u.id === 'mix');
+    const sets = mix ? [] : unitContent(gid, u).sets; const n = sets.reduce((a, x) => a + x.items.length, 0);
+    const st = unitStars(gid, u.id); const open = L.isOpen(lockIdFor(gid, u.id));
+    const badge = u.n === 'Talk' ? '💬' : mix ? '★' : u.n;
+    const goal = String(u.goal || '').replace(/^Grammar:\s*/, '');
+    return {
+      key: u.id, label: (u.n === 'Talk' ? 'Talk Tools' : mix ? 'Mix' : 'Unit ' + u.n) + ': ' + u.title + (open ? '' : ' 🔒'), sub: (mix ? 'All units mixed' : n + ' words') + (st ? ' · ⭐ ' + st : ''),
+      color: gc(gid), glow: open ? u.emoji : '🔒', go: () => go(gid + '/' + u.id), goLabel: 'Play this unit',
+      front: (<>
+        <span className="gc-ubadge">{badge}</span>
+        <span className="gc-uemoji" aria-hidden="true">{open ? u.emoji : '🔒'}</span>
+        <span className="gc-utitle">{u.title}</span>
+        <span className="gc-usub">{mix ? 'All units mixed' : n + ' words'}{st ? ' · ⭐ ' + st : ''}</span>
+      </>),
+      back: (<>
+        <h3>{u.n === 'Talk' ? '💬 ' : mix ? '★ ' : 'Unit ' + u.n + ' · '}{u.title}</h3>
+        {goal && <p>{goal.length > 110 ? goal.slice(0, 107) + '…' : goal}</p>}
+        <div className="gc-chips">{sets.flatMap(x => x.items).slice(0, 14).map((it, i) => <span key={i}><Pic p={it.p} />{it.w}</span>)}</div>
+      </>),
+    };
+  });
   return (
     <Gate ids={[gid]}>
       <PreviewBar />
@@ -125,7 +176,9 @@ export function GradePage({ gid }: { gid: string }) {
       <div className="u-pagehead"><h1>Grade {G.grade}</h1><span className="u-pill" style={{ ['--c' as any]: gc(gid) }}>{G.book}</span></div>
       <p className="u-goal">Choose a unit.</p>
       {!units.length && <p className="u-msg">No units are open yet. Your teacher will open one in class.</p>}
-      <div className="u-tiles">
+      {units.length > 0 && <div className="gc-viewrow"><ViewSwitch view={view} set={setView} /></div>}
+      {view === 'carousel' && units.length > 0 && <GlassCarousel id={'g.' + gid} items={unitCards} label={'Grade ' + G.grade + ' units'} />}
+      {view === 'grid' && <div className="u-tiles">
         {units.map(u => {
           const n = u.review || u.id === 'mix' ? 0 : unitContent(gid, u).sets.reduce((a, x) => a + x.items.length, 0);
           const st = unitStars(gid, u.id); const open = L.isOpen(lockIdFor(gid, u.id));
@@ -138,7 +191,7 @@ export function GradePage({ gid }: { gid: string }) {
             </button>
           );
         })}
-      </div>
+      </div>}
       {(pv || (!L.teacher && codesAllowed())) && <div className="u-row left u-gap"><CodeToggle on={showAll} set={setShowAll} /></div>}
     </Gate>
   );
