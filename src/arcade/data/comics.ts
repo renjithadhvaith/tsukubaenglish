@@ -3,7 +3,7 @@
    each quiz question has exactly one right option, wrong options are clearly wrong.
    Comic 1: NH3 Unit 6 "What does it mean to be a global citizen?" — I wish …, If I were you, I would …,
    noun + that-clause, + review of the present perfect (Unit 2) and want + to (Unit 3). Our own story. */
-export type ComicLine = { who: 'mei' | 'sora' | 'lina' | 'mom' | 'tora' | 'pan' | 'kiki' | 'momo' | 'cam' | 'fox' | 'nar'; en: string; ja: string; x: number; y: number; w?: number; tail?: 'l' | 'r' | 'b' | 'n'; letter?: boolean };
+export type ComicLine = { who: 'mei' | 'sora' | 'lina' | 'mom' | 'tora' | 'pan' | 'kiki' | 'momo' | 'cam' | 'fox' | 'zib' | 'pip' | 'blorp' | 'nar'; en: string; ja: string; x: number; y: number; w?: number; tail?: 'l' | 'r' | 'b' | 'n'; letter?: boolean };
 export type ComicPanel = { id: string; size: 'wide' | 'sq'; lines: ComicLine[]; peek: { en: string; ja: string } };
 export type ComicQ = { q: string; ja: string; right: string; wrong: string[] };
 export type Comic = { id: string; gid: string; units: string[]; title: string; titleJa: string; blurb: string; panels: ComicPanel[]; quiz: ComicQ[]; talk: { frame: string; ja: string; ex: string }[] };
@@ -329,6 +329,96 @@ export const COMICS: Comic[] = [
       { frame: 'I want to be a ___.', ja: '私は〜になりたいです。', ex: 'I want to be a vet.' },
       { frame: 'My dream is to ___.', ja: '私の夢は〜することです。', ex: 'My dream is to play soccer in Brazil.' },
       { frame: 'I will ___ in the future.', ja: '将来、〜します。', ex: 'I will study English in the future.' },
+    ],
+  },
+  {
+    id: 'alien-zoo', gid: 'g5', units: ['u5'],
+    title: 'The Aliens Go to the Zoo', titleJa: 'うちゅう人、動物園へ行く',
+    blurb: 'Three funny aliens come to Tsukuba. They want to go to the zoo!',
+    panels: [
+      { id: 'z1', size: 'wide', peek: { en: 'park', ja: '公園' }, lines: [
+        { who: 'nar', en: 'A UFO comes to a park in Tsukuba.', ja: 'つくばの公園にUFOがやってきた！', x: 2.5, y: 4, w: 28, tail: 'n' },
+        { who: 'zib', en: 'Hello! We are from Planet Zog.', ja: 'こんにちは！ぼくたちはゾグ星から来たよ。', x: 36, y: 4, w: 27, tail: 'b' },
+        { who: 'pip', en: 'We want to go to the zoo!', ja: '動物園に行きたい！', x: 66, y: 4, w: 25, tail: 'b' },
+      ] },
+      { id: 'z2', size: 'sq', peek: { en: 'block', ja: '区画' }, lines: [
+        { who: 'zib', en: 'Where is the zoo?', ja: '動物園はどこ？', x: 4, y: 4, w: 40, tail: 'b' },
+        { who: 'mei', en: 'Go straight for two blocks. Turn right.', ja: '2ブロックまっすぐ行って。右に曲がってね。', x: 46, y: 18, w: 45, tail: 'b' },
+      ] },
+      { id: 'z3', size: 'sq', peek: { en: 'fire station', ja: '消防署' }, lines: [
+        { who: 'blorp', en: 'Turn… left!', ja: '左に…曲がる！', x: 4, y: 4, w: 34, tail: 'b' },
+        { who: 'pip', en: 'Oh no! This is the fire station!', ja: 'あらら！ここは消防署だ！', x: 44, y: 4, w: 47, tail: 'b' },
+      ] },
+      { id: 'z4', size: 'sq', peek: { en: 'corner', ja: '角' }, lines: [
+        { who: 'zib', en: 'Pardon? Where is the zoo?', ja: 'すみません、動物園はどこ？', x: 4, y: 4, w: 46, tail: 'b' },
+        { who: 'sora', en: 'Turn right at the corner. You can see it on your left.', ja: '角を右に曲がって。左に見えるよ。', x: 40, y: 24, w: 51, tail: 'b' },
+      ] },
+      { id: 'z5', size: 'sq', peek: { en: 'town', ja: '町' }, lines: [
+        { who: 'mei', en: 'What do you have in your town, Zib?', ja: 'ジブの町には何があるの？', x: 4, y: 4, w: 48, tail: 'b' },
+        { who: 'zib', en: 'We have a pink sea. We can swim there!', ja: 'ピンクの海があるよ。そこで泳げるんだ！', x: 44, y: 26, w: 47, tail: 'b' },
+      ] },
+      { id: 'z6', size: 'wide', peek: { en: 'zoo', ja: '動物園' }, lines: [
+        { who: 'sora', en: 'Look! Three new animals!', ja: '見て！新しい動物が3びき！', x: 2.5, y: 4, w: 26, tail: 'b' },
+        { who: 'zib', en: 'We are not animals! We are aliens!', ja: 'ぼくたちは動物じゃない！うちゅう人だよ！', x: 33, y: 4, w: 30, tail: 'b' },
+        { who: 'pan', en: 'Welcome to the zoo!', ja: '動物園へようこそ！', x: 68, y: 4, w: 23, tail: 'b' },
+      ] },
+    ],
+    quiz: [
+      { q: 'Where do the aliens want to go?', ja: 'うちゅう人はどこに行きたい？', right: 'To the zoo.', wrong: ['To the moon.', 'To school.', 'To a bookstore.'] },
+      { q: 'Go straight ___ two blocks.', ja: '2ブロックまっすぐ行って。', right: 'for', wrong: ['in', 'at', 'on'] },
+      { q: 'Blorp turns left. What do they see?', ja: 'ブロープが左に曲がると何が見える？', right: 'The fire station.', wrong: ['A castle.', 'The sea.', 'A temple.'] },
+      { q: 'You can see it ___ your left.', ja: '左に見えるよ。', right: 'on', wrong: ['in', 'at', 'to'] },
+      { q: 'What do they have on Planet Zog?', ja: 'ゾグ星には何がある？', right: 'A pink sea.', wrong: ['A big zoo.', 'A fire station.', 'A blue cake.'] },
+    ],
+    talk: [
+      { frame: 'Where is the ___?', ja: '〜はどこですか？', ex: 'Where is the post office?' },
+      { frame: 'Go straight for ___ blocks. Turn ___.', ja: '〜ブロックまっすぐ行って、〜に曲がって。', ex: 'Go straight for two blocks. Turn right.' },
+      { frame: 'We have a ___ in my town. We can ___ there.', ja: '私の町には〜があります。そこで〜できます。', ex: 'We have a nice park in my town. We can play soccer there.' },
+    ],
+  },
+  {
+    id: 'alien-restaurant', gid: 'g5', units: ['u6'],
+    title: 'Restaurant Zog', titleJa: 'レストラン・ゾグ',
+    blurb: 'The aliens open a restaurant in Tsukuba. Mei and Sora are hungry!',
+    panels: [
+      { id: 'r1', size: 'wide', peek: { en: 'restaurant', ja: 'レストラン' }, lines: [
+        { who: 'nar', en: 'The aliens open a UFO restaurant.', ja: 'うちゅう人がUFOレストランを開いた。', x: 2.5, y: 4, w: 27, tail: 'n' },
+        { who: 'zib', en: 'Welcome to Restaurant Zog!', ja: 'レストラン・ゾグへようこそ！', x: 34, y: 4, w: 27, tail: 'b' },
+        { who: 'mei', en: 'Wow! A UFO restaurant!', ja: 'わあ！UFOのレストランだ！', x: 66, y: 4, w: 25, tail: 'b' },
+      ] },
+      { id: 'r2', size: 'sq', peek: { en: 'curry and rice', ja: 'カレーライス' }, lines: [
+        { who: 'zib', en: 'What would you like?', ja: '何になさいますか？', x: 4, y: 4, w: 42, tail: 'b' },
+        { who: 'sora', en: 'I’d like curry and rice, please.', ja: 'カレーライスをください。', x: 48, y: 20, w: 43, tail: 'b' },
+      ] },
+      { id: 'r3', size: 'sq', peek: { en: 'spicy', ja: 'からい' }, lines: [
+        { who: 'pip', en: 'One curry and rice!', ja: 'カレーライス、ひとつ！', x: 4, y: 4, w: 42, tail: 'b' },
+        { who: 'blorp', en: 'Hot! It’s very spicy!', ja: 'あつい！とってもからい！', x: 50, y: 22, w: 41, tail: 'b' },
+      ] },
+      { id: 'r4', size: 'sq', peek: { en: 'parfait', ja: 'パフェ' }, lines: [
+        { who: 'mei', en: 'I’d like a parfait, please.', ja: 'パフェをください。', x: 4, y: 4, w: 44, tail: 'b' },
+        { who: 'zib', en: 'Here you are. A big Zog parfait!', ja: 'どうぞ。ゾグの大きいパフェだよ！', x: 50, y: 4, w: 41, tail: 'b' },
+      ] },
+      { id: 'r5', size: 'sq', peek: { en: 'change', ja: 'おつり' }, lines: [
+        { who: 'sora', en: 'How much is it?', ja: 'いくらですか？', x: 4, y: 4, w: 38, tail: 'b' },
+        { who: 'zib', en: 'It’s 980 yen. Your change is 20 yen.', ja: '980円です。おつりは20円です。', x: 44, y: 20, w: 47, tail: 'b' },
+      ] },
+      { id: 'r6', size: 'wide', peek: { en: 'delicious', ja: 'とてもおいしい' }, lines: [
+        { who: 'mei', en: 'The parfait is sweet. It’s delicious!', ja: 'パフェはあまくて、とってもおいしい！', x: 2.5, y: 4, w: 29, tail: 'b' },
+        { who: 'blorp', en: 'Water, please!', ja: 'お水ください！', x: 36, y: 4, w: 20, tail: 'b' },
+        { who: 'zib', en: 'Thank you for coming. Please come again!', ja: 'ご来店ありがとう。また来てね！', x: 61, y: 4, w: 30, tail: 'b' },
+      ] },
+    ],
+    quiz: [
+      { q: 'What would Sora like?', ja: 'ソラは何がほしい？', right: 'Curry and rice.', wrong: ['A parfait.', 'Fried chicken.', 'Soba.'] },
+      { q: '“What ___ you like?”', ja: '「何になさいますか？」', right: 'would', wrong: ['are', 'is', 'am'] },
+      { q: 'How is the curry?', ja: 'カレーはどんな味？', right: 'It’s very spicy.', wrong: ['It’s sweet.', 'It’s cold.', 'It’s sour.'] },
+      { q: 'How much is it?', ja: 'いくら？', right: '980 yen.', wrong: ['100 yen.', '500 yen.', '5000 yen.'] },
+      { q: 'What does Blorp want at the end?', ja: '最後にブロープがほしいものは？', right: 'Water.', wrong: ['Curry.', 'Cake.', 'Coffee.'] },
+    ],
+    talk: [
+      { frame: 'What would you like? — I’d like ___.', ja: '何にしますか？—〜をください。', ex: 'I’d like a hamburger and orange juice.' },
+      { frame: 'How much is it? — It’s ___ yen.', ja: 'いくらですか？—〜円です。', ex: 'It’s 500 yen.' },
+      { frame: 'This ___ is ___.', ja: 'この〜は〜です。（味）', ex: 'This cake is sweet.' },
     ],
   },
 ];
