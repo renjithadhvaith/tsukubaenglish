@@ -2083,7 +2083,7 @@ const SCENES: Record<string, Scene[]> = {
         <Alien x={168} y={294} h={118} kind="pip" armL={160} animL="pc-cheer" armR={-14} mouth="smile" seed={225} />
         <Person x={300} y={298} h={170} who="mei" flip armL={160} animL="pc-cheer" armR={-14} mouth="open" seed={226} />
         <Person x={376} y={300} h={176} who="sora" flip armL={-20} armR={14} mouth="smile" seed={227} />
-        <Alien x={492} y={296} h={118} kind="blorp" flip armL={150} armR={-20} mouth="open" seed={228} holdL={<g transform="translate(-14 -112)"><Parfait x={0} y={0} s={0.42} seed={2667} /></g>} />
+        <Alien x={492} y={296} h={118} kind="blorp" flip armL={100} armR={-20} mouth="open" seed={228} holdL={<g transform="translate(-44 -62)"><Parfait x={0} y={0} s={0.42} seed={2667} /></g>} />
       </> },
       bushFg(600, 2668),
     ] },
