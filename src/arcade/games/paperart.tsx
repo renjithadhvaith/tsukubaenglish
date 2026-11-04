@@ -826,7 +826,7 @@ function Giraffe({ x, y, s = 1, flip = false, seed = 1740 }: { x: number; y: num
   return (<g transform={`translate(${x} ${y}) scale(${flip ? -s : s} ${s})`}>
     {[-24, -10, 10, 22].map((lx, i) => <P key={i} d={rr(lx, -46, 7, 46, 2, seed + i)} c={yel} sh />)}
     <P d={blob(0, -54, 32, 18, seed + 5, 0.04)} c={yel} sh />
-    <g transform="rotate(-14 22 -60)"><P d={rr(16, -140, 13, 90, 5, seed + 6)} c={yel} sh /></g>
+    <g transform="rotate(14 22 -60)"><P d={rr(16, -140, 13, 90, 5, seed + 6)} c={yel} sh /></g>
     <P d={blob(42, -142, 15, 10, seed + 7)} c={yel} sh /><P d={rr(34, -160, 3, 12, 1, seed + 8)} c={sp} /><P d={rr(42, -162, 3, 12, 1, seed + 9)} c={sp} />
     <circle cx={44} cy={-146} r={2.2} fill="#231915" />
     {[[-14, -58], [4, -50], [16, -62], [-4, -64], [26, -92], [30, -118]].map(([a, b], i) => <P key={i} d={blob(a, b, 5, 4, seed + 10 + i, 0.15)} c={sp} />)}
@@ -930,6 +930,56 @@ function parkBg(w: number, sky: string, seed: number, mtn: [number, number], clo
   ];
 }
 const bushFg = (w: number, seed: number): Layer => ({ z: 0.9, node: <><P d={blob(18, 324, 62, 24, seed, 0.1)} c={C.leaf} sh /><P d={blob(w - 26, 328, 54, 20, seed + 1, 0.1)} c={C.green2} sh /></> });
+
+
+/* ---------- props for comic 11 (v41: Welcome to Japan, Zib!) ---------- */
+/** the giant Ushiku Buddha (about 262 tall at s=1; feet at (x,y)) */
+function UshikuBuddha({ x, y, s = 1, seed = 2500 }: { x: number; y: number; s?: number; seed?: number }) {
+  const bronze = '#86B7A0', dk = '#5F9580';
+  const petals = [-44, -26, -8, 10, 28, 46].map((px, i) => <P key={i} d={cut([[px - 11, -6], [px, -26], [px + 11, -6]], seed + i, 0.4)} c={i % 2 ? '#FBD3DC' : '#F8B9C7'} sh />);
+  const curls = [-14, -7, 0, 7, 14].map((cx, i) => <circle key={i} cx={cx} cy={-246 - (i === 2 ? 3 : 0)} r={3.2} fill={dk} />);
+  return (<g transform={`translate(${x} ${y}) scale(${s})`}>
+    <P d={blob(0, -2, 62, 10, seed + 10, 0.04)} c="#CDBB9A" sh />
+    {petals}
+    <P d={cut([[-36, -16], [36, -16], [28, -120], [18, -204], [-18, -204], [-28, -120]], seed + 20, 0.5)} c={bronze} sh />
+    {L('M-14 -22L-10 -120M0 -22L0 -130M14 -22L10 -120', dk, 2)}
+    <P d={blob(-30, -92, 9, 14, seed + 21, 0.1)} c={bronze} sh /><P d={blob(31, -150, 8, 14, seed + 22, 0.1)} c={bronze} sh />
+    <P d={rr(-12, -214, 24, 14, 5, seed + 23)} c={bronze} />
+    <P d={blob(0, -232, 22, 24, seed + 24, 0.05)} c={bronze} sh />
+    <P d={blob(0, -255, 11, 8, seed + 25, 0.1)} c={bronze} sh />
+    {curls}
+    <P d={rr(-28, -234, 6, 24, 3, seed + 26)} c={bronze} /><P d={rr(22, -234, 6, 24, 3, seed + 27)} c={bronze} />
+    {L('M-12 -236Q-7 -233 -3 -236M3 -236Q7 -233 12 -236', '#2F4A3F', 1.8)}
+    <circle cx={0} cy={-244} r={1.6} fill="#E9C46A" />
+    {L('M-5 -222Q0 -218 5 -222', '#2F4A3F', 1.6)}
+  </g>);
+}
+/** an H-II style rocket for JAXA (base at (x,y), about 210 tall at s=1) */
+function JaxaRocket({ x, y, s = 1, seed = 2520 }: { x: number; y: number; s?: number; seed?: number }) {
+  return (<g transform={`translate(${x} ${y}) scale(${s})`}>
+    <P d={cut([[-26, -50], [-52, 0], [-22, 0]], seed, 0.5)} c={C.red} sh /><P d={cut([[26, -50], [52, 0], [22, 0]], seed + 1, 0.5)} c={C.red} sh />
+    <P d={rr(-34, -150, 14, 150, 6, seed + 2)} c="#F4F7FA" sh /><P d={rr(20, -150, 14, 150, 6, seed + 3)} c="#F4F7FA" sh />
+    <P d={rr(-20, -200, 40, 200, 14, seed + 4)} c="#FFFFFF" sh />
+    <P d={cut([[-18, -184], [18, -184], [0, -226]], seed + 5, 0.6)} c={C.red} sh />
+    <rect x={-20} y={-60} width={40} height={10} fill={C.red} /><rect x={-20} y={-130} width={40} height={6} fill={C.blue} />
+    <circle cy={-100} r={9} fill="#EEF4F9" stroke="#8A97AA" strokeWidth={2.6} /><circle cy={-100} r={5.6} fill="#7FB6E0" />
+    <Txt x={0} y={-72} s={9} t="JAXA" c={C.blue} />
+  </g>);
+}
+function JapanFlag({ x, y, s = 1, seed = 2540 }: { x: number; y: number; s?: number; seed?: number }) {
+  return (<g transform={`translate(${x} ${y}) scale(${s})`}>
+    <P d={rr(-2, -92, 4, 92, 1.5, seed)} c={C.wood2} />
+    <g className="pc-sway"><P d={rr(2, -92, 52, 34, 2, seed + 1)} c="#FFFFFF" sh /><circle cx={28} cy={-75} r={9} fill={C.red} /></g>
+  </g>);
+}
+/** a little sweets stall: awning + counter (counter drawn in front, z > characters) */
+function StallAwning({ x, y, w, seed = 2550 }: { x: number; y: number; w: number; seed?: number }) {
+  const n = 6, sw = w / n;
+  return (<g>
+    <P d={rr(x + 4, y, 5, 130, 1.5, seed)} c={C.wood2} /><P d={rr(x + w - 9, y, 5, 130, 1.5, seed + 1)} c={C.wood2} />
+    {Array.from({ length: n }, (_, i) => <P key={i} d={cut([[x + i * sw, y - 8], [x + (i + 1) * sw, y - 8], [x + (i + 1) * sw - 3, y + 24], [x + i * sw + 3, y + 24]], seed + 2 + i, 0.4)} c={i % 2 ? '#FFFFFF' : C.red} sh />)}
+  </g>);
+}
 
 const WIDE = { w: 600, h: 300 }; const SQ = { w: 300, h: 300 };
 const peek = (x: number, y: number, z = -0.6): Layer => ({ z, peek: true, node: <PeekStar x={x} y={y} /> });
@@ -1772,7 +1822,7 @@ const SCENES: Record<string, Scene[]> = {
     /* 5 · inside the zoo: "What do you have in your town?" */
     { ...SQ, layers: [
       { z: -1, node: <><rect x={-40} y={-40} width={380} height={380} fill="#CFE9F7" /><Sun x={250} y={58} r={20} seed={2050} /></> },
-      { z: -0.7, node: <><P d={band(-40, 340, 214, 6, 2, 340, 2051)} c="#B8DDA0" /><Giraffe x={124} y={232} s={0.95} seed={2052} /><Elephant x={250} y={236} s={0.6} flip seed={2053} /></> },
+      { z: -0.7, node: <><P d={band(-40, 340, 214, 6, 2, 340, 2051)} c="#B8DDA0" /><Giraffe x={128} y={233} s={0.66} seed={2052} /><Elephant x={250} y={236} s={0.6} flip seed={2053} /></> },
       { z: -0.45, node: <P d={band(-40, 340, 244, 3, 2, 340, 2054)} c={C.grass} /> },
       peek(170, 244),
       { z: 0, node: <>
@@ -1951,6 +2001,91 @@ const SCENES: Record<string, Scene[]> = {
       </> },
       { z: 0.3, node: <Easel x={204} y={176} w={110} h={140} seed={2400}><FamCard x={204} y={176} w={110} h={140} label="FRIEND" mat="#D8F0D0" seed={2401}><Person x={0} y={56} h={104} who="mei" armL={60} armR={-60} mouth="open" boil={false} seed={130} /></FamCard></Easel> },
       { z: 0.9, node: <><P d={blob(18, 324, 62, 24, 2392, 0.1)} c={C.leaf} sh /><P d={blob(512, 300, 64, 36, 2393, 0.1)} c={C.green2} sh /><P d={blob(566, 326, 40, 22, 2394, 0.1)} c={C.leaf} sh /></> },
+    ] },
+  ],
+
+  /* ===== Comic 11 · NH5 Unit 7 "Welcome to Japan, Zib!" (Mount Tsukuba, Ushiku Buddha, JAXA) ===== */
+  'alien-japan': [
+    /* 1 · welcome */
+    { ...WIDE, layers: [
+      ...parkBg(600, '#CFE9F7', 2600, [330, 590]),
+      { z: -0.35, node: <UFO x={92} y={150} s={1.1} beam seed={2605} /> },
+      peek(188, 256),
+      { z: 0, node: <>
+        <Alien x={200} y={294} h={132} kind="zib" armL={160} animL="pc-cheer" armR={-14} mouth="open" seed={211} />
+        <Alien x={268} y={294} h={118} kind="pip" armL={-30} armR={30} mouth="smile" seed={212} />
+        <Alien x={332} y={294} h={110} kind="blorp" armL={-30} armR={30} mouth="smile" seed={213} />
+        <JapanFlag x={410} y={282} s={1.15} seed={2606} />
+        <Person x={470} y={296} h={170} who="mei" flip armL={160} animL="pc-cheer" armR={-14} mouth="open" seed={214} />
+        <Person x={548} y={296} h={176} who="sora" flip armL={-20} armR={14} mouth="open" seed={215} />
+      </> },
+      bushFg(600, 2607),
+    ] },
+    /* 2 · Mount Tsukuba */
+    { ...SQ, layers: [
+      { z: -1, node: <><rect x={-40} y={-40} width={380} height={380} fill="#CFE9F7" /><Cloud x={250} y={60} s={0.7} seed={2610} cls="pc-drift" /></> },
+      { z: -0.8, node: <>
+        <Tsukuba x0={-10} x1={300} y={252} h={112} c={C.tsukuba} seed={2611} />
+        {L('M148 248L125 150', '#6A6A7A', 1.6)}
+        <g transform="translate(137 198)"><P d={rr(-11, 2, 22, 14, 3, 2612)} c={C.red} sh /><rect x={-7} y={6} width={6} height={5} fill="#FFF6D0" /><rect x={2} y={6} width={6} height={5} fill="#FFF6D0" />{L('M0 -2V2', '#6A6A7A', 1.5)}</g>
+        <P d={band(-40, 340, 236, 5, 3, 340, 2613)} c="#B8DDA0" />
+      </> },
+      { z: -0.55, node: <><P d={band(-40, 340, 252, 4, 3, 340, 2614)} c={C.grass} /><Flower x={150} y={282} s={1} c={C.pink2} seed={2615} /></> },
+      peek(86, 256),
+      { z: 0, node: <>
+        <Person x={64} y={300} h={176} who="mei" armL={-30} armR={14} mouth="open" seed={216} />
+        <Alien x={236} y={298} h={146} kind="zib" flip armR={-100} mouth="open" seed={217} />
+      </> },
+      bushFg(300, 2616),
+    ] },
+    /* 3 · Ushiku Buddha */
+    { ...SQ, layers: [
+      ...parkBg(300, '#DDEEF7', 2620, [-60, 120]),
+      { z: -0.3, node: <UshikuBuddha x={228} y={300} s={0.8} seed={2625} /> },
+      peek(122, 286),
+      { z: 0, node: <>
+        <Person x={50} y={300} h={166} who="sora" armL={160} animL="pc-cheer" armR={-14} mouth="open" seed={218} />
+        <Alien x={118} y={298} h={112} kind="pip" armL={-30} armR={30} mouth="open" seed={219} />
+      </> },
+      bushFg(300, 2626),
+    ] },
+    /* 4 · JAXA */
+    { ...SQ, layers: [
+      ...parkBg(300, '#CFE9F7', 2630, [10, 160], 0.75),
+      { z: -0.5, node: <><P d={rr(-10, 190, 150, 70, 3, 2635)} c="#F4F1EA" sh /><P d={rr(10, 168, 110, 24, 3, 2636)} c="#E4E8EF" sh /><rect x={24} y={206} width={22} height={18} fill="#BFE3F5" /><rect x={58} y={206} width={22} height={18} fill="#BFE3F5" /><rect x={92} y={206} width={22} height={18} fill="#BFE3F5" /></> },
+      peek(122, 286),
+      { z: 0, node: <>
+        <Person x={52} y={300} h={166} who="sora" armL={-30} armR={14} mouth="open" seed={220} />
+        <Alien x={118} y={298} h={112} kind="pip" armL={160} animL="pc-cheer" armR={-160} mouth="open" seed={221} />
+        <JaxaRocket x={232} y={298} s={0.92} seed={2637} />
+      </> },
+      bushFg(300, 2638),
+    ] },
+    /* 5 · Blorp at the sweets stall */
+    { ...SQ, layers: [
+      ...parkBg(300, '#FBE3CF', 2640, [10, 180], 0.8),
+      peek(128, 286),
+      { z: 0, node: <>
+        <Person x={54} y={304} h={176} who="mei" armL={-30} armR={14} mouth="open" seed={222} />
+        <Alien x={206} y={296} h={112} kind="blorp" armL={-60} armR={60} mouth="open" seed={223} />
+      </> },
+      { z: 0.1, node: <StallAwning x={112} y={150} w={188} seed={2645} /> },
+      { z: 0.4, node: <><P d={rr(112, 248, 188, 60, 4, 2650)} c={C.wood} sh /><P d={rr(108, 242, 196, 12, 3, 2651)} c={C.wood3} /><Parfait x={262} y={244} s={0.58} seed={2652} /><Parfait x={140} y={244} s={0.5} seed={2653} /></> },
+      bushFg(300, 2641),
+    ] },
+    /* 6 · goodbye */
+    { ...WIDE, layers: [
+      ...parkBg(600, '#CFE9F7', 2660, [330, 590], 0.5),
+      { z: -0.35, node: <UFO x={150} y={150} s={1.2} beam seed={2665} /> },
+      peek(92, 286),
+      { z: 0, node: <>
+        <Alien x={100} y={294} h={132} kind="zib" armL={160} animL="pc-cheer" armR={-14} mouth="open" seed={224} />
+        <Alien x={168} y={294} h={118} kind="pip" armL={160} animL="pc-cheer" armR={-14} mouth="smile" seed={225} />
+        <Person x={300} y={298} h={170} who="mei" flip armL={160} animL="pc-cheer" armR={-14} mouth="open" seed={226} />
+        <Person x={376} y={300} h={176} who="sora" flip armL={-20} armR={14} mouth="smile" seed={227} />
+        <Alien x={492} y={296} h={118} kind="blorp" flip armL={150} armR={-20} mouth="open" seed={228} holdL={<g transform="translate(-14 -112)"><Parfait x={0} y={0} s={0.42} seed={2667} /></g>} />
+      </> },
+      bushFg(600, 2668),
     ] },
   ],
 };
