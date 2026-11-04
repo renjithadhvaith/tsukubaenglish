@@ -388,7 +388,8 @@ export const COMICS: Comic[] = [
       ] },
       { id: 'r2', size: 'sq', peek: { en: 'curry and rice', ja: 'カレーライス' }, lines: [
         { who: 'zib', en: 'What would you like?', ja: '何になさいますか？', x: 4, y: 4, w: 42, tail: 'b' },
-        { who: 'sora', en: 'I’d like curry and rice, please.', ja: 'カレーライスをください。', x: 48, y: 20, w: 43, tail: 'b' },
+        { who: 'sora', en: 'I’d like curry and rice, please.', ja: 'カレーライスをください。', x: 51, y: 4, w: 40, tail: 'b' },
+        { who: 'blorp', en: 'Me too.', ja: 'ぼくも！', x: 66, y: 34, w: 25, tail: 'b' },
       ] },
       { id: 'r3', size: 'sq', peek: { en: 'spicy', ja: 'からい' }, lines: [
         { who: 'pip', en: 'One curry and rice!', ja: 'カレーライス、ひとつ！', x: 4, y: 4, w: 42, tail: 'b' },
@@ -509,6 +510,51 @@ export const COMICS: Comic[] = [
       { frame: 'Where do you want to go in Japan? — I want to go to ___.', ja: '日本ではどこへ行きたい？—〜へ行きたいです。', ex: 'I want to go to Nara.' },
       { frame: 'Why do you want to go to ___? — I want to see ___.', ja: 'どうして〜へ行きたいの？—〜が見たいからです。', ex: 'I want to see the castle.' },
       { frame: 'It is famous for ___. / It is very ___.', ja: '〜で有名です。／とても〜です。', ex: 'Kyoto is famous for its temples.' },
+    ],
+  },
+  {
+    id: 'alien-hero', gid: 'g5', units: ['u8'],
+    title: 'Who Is Your Hero?', titleJa: 'あなたのヒーローはだれ？',
+    blurb: 'Zib, Pip and Blorp tell Mei and Sora about their heroes. Who is shy Blorp’s hero?',
+    panels: [
+      { id: 'h1', size: 'wide', peek: { en: 'hero', ja: 'ヒーロー' }, lines: [
+        { who: 'nar', en: 'Mei’s class talks about heroes.', ja: 'メイのクラスでヒーローの話をする。', x: 2.5, y: 4, w: 28, tail: 'n' },
+        { who: 'mei', en: 'Who is your hero, Zib?', ja: 'ジブのヒーローはだれ？', x: 36, y: 4, w: 25, tail: 'b' },
+        { who: 'zib', en: 'My hero is my mother!', ja: 'ぼくのヒーローはお母さん！', x: 66, y: 4, w: 25, tail: 'b' },
+      ] },
+      { id: 'h2', size: 'sq', peek: { en: 'pilot', ja: 'パイロット' }, lines: [
+        { who: 'mei', en: 'Why is she your hero?', ja: 'どうして彼女がヒーローなの？', x: 4, y: 4, w: 46, tail: 'b' },
+        { who: 'zib', en: 'She is a brave pilot. She is good at flying UFOs.', ja: '勇敢なパイロットだよ。UFOを飛ばすのが上手なんだ。', x: 38, y: 26, w: 54, tail: 'b' },
+      ] },
+      { id: 'h3', size: 'sq', peek: { en: 'comedian', ja: 'お笑い芸人' }, lines: [
+        { who: 'sora', en: 'Who is your hero, Pip?', ja: 'ピップのヒーローはだれ？', x: 4, y: 4, w: 44, tail: 'b' },
+        { who: 'pip', en: 'My hero is my grandfather. He is a funny comedian.', ja: 'ぼくのヒーローはおじいさん。おもしろいお笑い芸人だよ。', x: 40, y: 24, w: 52, tail: 'b' },
+      ] },
+      { id: 'h4', size: 'sq', peek: { en: 'eye', ja: '目' }, lines: [
+        { who: 'sora', en: 'Can he see me?', ja: '彼はぼくが見えるの？', x: 4, y: 4, w: 38, tail: 'b' },
+        { who: 'pip', en: 'Yes, he can. He has seven eyes!', ja: 'うん、見えるよ。目が7つあるんだ！', x: 44, y: 20, w: 47, tail: 'b' },
+      ] },
+      { id: 'h5', size: 'sq', peek: { en: 'shy', ja: '内気な' }, lines: [
+        { who: 'zib', en: 'Blorp, who is your hero?', ja: 'ブロープのヒーローはだれ？', x: 4, y: 4, w: 46, tail: 'b' },
+        { who: 'blorp', en: 'My hero is… Pip!', ja: 'ぼくのヒーローは…ピップ！', x: 50, y: 24, w: 41, tail: 'b' },
+      ] },
+      { id: 'h6', size: 'wide', peek: { en: 'cook', ja: '料理人' }, lines: [
+        { who: 'mei', en: 'Why is he your hero, Blorp?', ja: 'どうして彼がヒーローなの、ブロープ？', x: 2.5, y: 4, w: 28, tail: 'b' },
+        { who: 'blorp', en: 'He is a kind cook. He is good at cooking!', ja: '親切な料理人だから。料理がとくいなんだ！', x: 35, y: 4, w: 30, tail: 'b' },
+        { who: 'pip', en: 'Thank you! You are my hero, too!', ja: 'ありがとう！きみもぼくのヒーローだよ！', x: 69, y: 4, w: 22, tail: 'b' },
+      ] },
+    ],
+    quiz: [
+      { q: 'Who is Zib’s hero?', ja: 'ジブのヒーローはだれ？', right: 'His mother.', wrong: ['His teacher.', 'Mei.', 'Pip.'] },
+      { q: 'What is Zib’s mother good at?', ja: 'ジブのお母さんは何がとくい？', right: 'Flying UFOs.', wrong: ['Singing.', 'Swimming.', 'Cooking.'] },
+      { q: '“Can he see me?” — “Yes, he ___.”', ja: '「彼は私が見えるの？」「うん、見えるよ。」', right: 'can', wrong: ['is', 'do', 'am'] },
+      { q: 'Pip is good at ___.', ja: 'ピップは料理がとくい。', right: 'cooking', wrong: ['cook', 'cooks', 'cooked'] },
+      { q: 'Who is Blorp’s hero?', ja: 'ブロープのヒーローはだれ？', right: 'Pip.', wrong: ['Zib.', 'Sora.', 'Mei.'] },
+    ],
+    talk: [
+      { frame: 'Who is your hero? — My hero is ___.', ja: 'あなたのヒーローはだれ？—私のヒーローは〜です。', ex: 'My hero is my mother.' },
+      { frame: 'Why is he/she your hero? — He/She is a ___ ___.', ja: 'どうして彼／彼女がヒーローなの？—〜な〜だからです。', ex: 'She is a kind teacher.' },
+      { frame: 'He/She is good at ___. He/She can ___ well.', ja: '彼／彼女は〜がとくいです。〜が上手にできます。', ex: 'He is good at cooking. He can cook curry well.' },
     ],
   },
 ];
