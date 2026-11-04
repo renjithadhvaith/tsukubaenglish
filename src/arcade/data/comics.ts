@@ -3,7 +3,7 @@
    each quiz question has exactly one right option, wrong options are clearly wrong.
    Comic 1: NH3 Unit 6 "What does it mean to be a global citizen?" — I wish …, If I were you, I would …,
    noun + that-clause, + review of the present perfect (Unit 2) and want + to (Unit 3). Our own story. */
-export type ComicLine = { who: 'mei' | 'sora' | 'lina' | 'mom' | 'tora' | 'pan' | 'kiki' | 'momo' | 'cam' | 'fox' | 'zib' | 'pip' | 'blorp' | 'nar'; en: string; ja: string; x: number; y: number; w?: number; tail?: 'l' | 'r' | 'b' | 'n'; letter?: boolean };
+export type ComicLine = { who: 'mei' | 'sora' | 'lina' | 'mom' | 'mmom' | 'tora' | 'pan' | 'kiki' | 'momo' | 'cam' | 'fox' | 'zib' | 'pip' | 'blorp' | 'nar'; en: string; ja: string; x: number; y: number; w?: number; tail?: 'l' | 'r' | 'b' | 'n'; letter?: boolean };
 export type ComicPanel = { id: string; size: 'wide' | 'sq'; lines: ComicLine[]; peek: { en: string; ja: string } };
 export type ComicQ = { q: string; ja: string; right: string; wrong: string[] };
 export type Comic = { id: string; gid: string; units: string[]; title: string; titleJa: string; blurb: string; panels: ComicPanel[]; quiz: ComicQ[]; talk: { frame: string; ja: string; ex: string }[] };
@@ -781,6 +781,168 @@ export const COMICS: Comic[] = [
       { frame: 'I went to ___.', ja: '〜に行きました。', ex: 'I went to the aquarium.' },
       { frame: 'I ate ___. I played ___.', ja: '〜を食べました。〜をして遊びました。', ex: 'I ate shaved ice. I played tag.' },
       { frame: 'How was your weekend? It was ___.', ja: '週末はどうでしたか？〜でした。', ex: 'It was great.' },
+    ],
+  },
+  {
+    id: 'rain-tour', gid: 'g7', units: ['u7'],
+    title: 'It Is Raining on Our Tour', titleJa: 'ツアーの日に、雨がふっている',
+    blurb: 'Mei and Sora show their town online. But look — it is raining!',
+    panels: [
+      { id: 'p1', size: 'wide', peek: { en: 'online', ja: 'オンラインで' }, lines: [
+        { who: 'nar', en: 'Saturday in the computer room.', ja: '土曜日、コンピュータ室で。', x: 2.5, y: 4, w: 32, tail: 'n' },
+        { who: 'mei', en: 'We talk online every Saturday.', ja: 'わたしたちは毎週土曜日、オンラインで話すの。', x: 36, y: 5, w: 30, tail: 'b' },
+        { who: 'sora', en: 'Look! It is raining now!', ja: '見て！今、雨がふっているよ！', x: 65, y: 8, w: 26, tail: 'b' },
+      ] },
+      { id: 'p2', size: 'sq', peek: { en: 'funny', ja: 'おかしい、おもしろい' }, lines: [
+        { who: 'sora', en: 'Are you taking a photo?', ja: '写真をとっているの？', x: 4, y: 4, w: 52, tail: 'b' },
+        { who: 'mei', en: 'Yes, I am. The rain looks funny!', ja: 'うん、とってる。雨、おかしく見えるね！', x: 35, y: 28, w: 56, tail: 'b' },
+      ] },
+      { id: 'p3', size: 'sq', peek: { en: 'mom', ja: 'おかあさん' }, lines: [
+        { who: 'lina', en: 'What is your mom doing?', ja: 'おかあさんは何をしているの？', x: 4, y: 4, w: 54, tail: 'b' },
+        { who: 'mei', en: 'She is cooking. She cooks every evening.', ja: '今、料理しているよ。毎晩料理をするの。', x: 23, y: 62, w: 68, tail: 'n' },
+      ] },
+      { id: 'p4', size: 'wide', peek: { en: 'market', ja: '市場' }, lines: [
+        { who: 'nar', en: 'People buy food at the market every morning.', ja: '人々は毎朝、市場で食べ物を買います。', x: 2.5, y: 4, w: 42, tail: 'n' },
+        { who: 'sora', en: 'Today they are running in the rain!', ja: '今日は雨の中を走っているよ！', x: 53, y: 6, w: 38, tail: 'b' },
+      ] },
+      { id: 'p5', size: 'sq', peek: { en: 'souvenir', ja: 'おみやげ' }, lines: [
+        { who: 'mei', en: 'This shop has many souvenirs.', ja: 'この店にはおみやげがたくさんあるよ。', x: 4, y: 4, w: 56, tail: 'b' },
+        { who: 'sora', en: 'It is closed today.', ja: '今日は閉まっているよ。', x: 47, y: 27, w: 44, tail: 'b' },
+      ] },
+      { id: 'p6', size: 'sq', peek: { en: 'exciting', ja: 'わくわくする' }, lines: [
+        { who: 'mei', en: 'We are showing our mountain.', ja: 'わたしたちの山を見せているよ。', x: 4, y: 4, w: 52, tail: 'b' },
+        { who: 'lina', en: 'It looks exciting!', ja: 'わくわくするね！', x: 43, y: 30, w: 48, tail: 'b' },
+      ] },
+      { id: 'p7', size: 'wide', peek: { en: 'plan', ja: '計画' }, lines: [
+        { who: 'mei', en: 'Our plan for tomorrow is a sunny tour!', ja: '明日の計画は、晴れた日のツアーだよ！', x: 3, y: 5, w: 40, tail: 'b' },
+        { who: 'sora', en: 'I look forward to it!', ja: '楽しみだなあ！', x: 59, y: 6, w: 32, tail: 'b' },
+      ] },
+      { id: 'p8', size: 'wide', peek: { en: 'tomorrow', ja: '明日' }, lines: [
+        { who: 'nar', en: 'The rain is stopping.', ja: '雨がやんでいく。', x: 2.5, y: 4, w: 28, tail: 'n' },
+        { who: 'mei', en: 'Welcome to our town!', ja: 'わたしたちの町へようこそ！', x: 34, y: 6, w: 30, tail: 'b' },
+        { who: 'sora', en: 'See you online tomorrow!', ja: '明日、オンラインで会おう！', x: 61, y: 58, w: 30, tail: 'n' },
+      ] },
+    ],
+    quiz: [
+      { q: 'When do Mei and Sora talk online?', ja: 'メイとソラはいつオンラインで話す？', right: 'Every Saturday.', wrong: ['Only when it rains.', 'Every morning.', 'On Monday night.'] },
+      { q: '___ it raining now?', ja: '今、雨はふっていますか。', right: 'Is', wrong: ['Does', 'Are', 'Did'] },
+      { q: 'What is Mom doing?', ja: 'おかあさんは何をしていますか。', right: 'She is cooking.', wrong: ['She is sleeping.', 'She is running.', 'She cooks every morning.'] },
+      { q: 'Are you taking a photo? — Yes, ___.', ja: '写真をとっていますか。— はい、…', right: 'I am.', wrong: ['I do.', 'I can.', 'I was.'] },
+      { q: 'People ___ food at the market every morning.', ja: '人々は毎朝、市場で食べ物を…。', right: 'buy', wrong: ['are buying', 'buying', 'bought'] },
+    ],
+    talk: [
+      { frame: 'What are you doing right now? — I am ___.', ja: '今、何をしていますか。', ex: 'I am reading a comic.' },
+      { frame: 'What do you do every Saturday? — I ___.', ja: '毎週土曜日は何をしますか。', ex: 'I play soccer every Saturday.' },
+      { frame: 'Are you looking forward to tomorrow?', ja: '明日が楽しみですか。', ex: 'Yes, I am. I look forward to it.' },
+    ],
+  },
+  {
+    id: 'shoes-off', gid: 'g8', units: ['u4'],
+    title: 'Shoes by the Door', titleJa: '玄関のくつ',
+    blurb: 'Lina is a guest in Mei’s home. So many house rules!',
+    panels: [
+      { id: 'p1', size: 'wide', peek: { en: 'take off', ja: '（くつを）ぬぐ' }, lines: [
+        { who: 'nar', en: 'Lina is a guest at Mei’s house.', ja: 'リナはメイの家のお客さんです。', x: 2.5, y: 4, w: 34, tail: 'n' },
+        { who: 'mmom', en: 'Welcome! Please take off your shoes.', ja: 'いらっしゃい！くつをぬいでね。', x: 37, y: 5, w: 31, tail: 'b' },
+        { who: 'lina', en: 'I have to remember that.', ja: '覚えておかなくちゃ。', x: 70, y: 5, w: 21, tail: 'b' },
+      ] },
+      { id: 'p2', size: 'sq', peek: { en: 'rule', ja: '規則' }, lines: [
+        { who: 'mei', en: 'These are our house rules.', ja: 'これがうちのルールだよ。', x: 4, y: 4, w: 52, tail: 'b' },
+        { who: 'lina', en: 'I must read every rule.', ja: '全部読まなくちゃ。', x: 35, y: 66, w: 56, tail: 'n' },
+      ] },
+      { id: 'p3', size: 'sq', peek: { en: 'feel like ...ing', ja: '〜したい気がする' }, lines: [
+        { who: 'lina', en: 'I feel like touching the cat.', ja: 'ねこにさわりたい気分！', x: 4, y: 4, w: 58, tail: 'b' },
+        { who: 'mei', en: 'Sure! You don’t have to ask her.', ja: 'どうぞ！ねこにことわらなくていいよ。', x: 31, y: 30, w: 60, tail: 'b' },
+      ] },
+      { id: 'p4', size: 'wide', peek: { en: 'plate', ja: '皿' }, lines: [
+        { who: 'mmom', en: 'Helping in the kitchen is fun.', ja: '台所を手伝うのは楽しいよ。', x: 3, y: 4, w: 34, tail: 'b' },
+        { who: 'mei', en: 'We have to wash every plate.', ja: 'お皿は全部洗わなくちゃ。', x: 40, y: 6, w: 30, tail: 'b' },
+        { who: 'lina', en: 'I will do it carefully.', ja: '気をつけてやるね。', x: 66, y: 58, w: 25, tail: 'n' },
+      ] },
+      { id: 'p5', size: 'sq', peek: { en: 'shower', ja: 'シャワー' }, lines: [
+        { who: 'mei', en: 'You have to take a shower before nine.', ja: '9時までにシャワーをあびてね。', x: 4, y: 4, w: 70, tail: 'b' },
+        { who: 'lina', en: 'I must not be late.', ja: '遅れてはいけないんだ。', x: 40, y: 26, w: 50, tail: 'b' },
+      ] },
+      { id: 'p6', size: 'sq', peek: { en: 'each other', ja: 'おたがい' }, lines: [
+        { who: 'lina', en: 'Do I have to speak all day?', ja: '一日じゅう話さなくちゃだめ？', x: 4, y: 4, w: 56, tail: 'b' },
+        { who: 'mei', en: 'No. Talking to each other is enough.', ja: 'ううん。おたがいに話せばじゅうぶんだよ。', x: 19, y: 24, w: 72, tail: 'b' },
+      ] },
+      { id: 'p7', size: 'wide', peek: { en: 'homestay', ja: 'ホームステイ' }, lines: [
+        { who: 'mmom', en: 'We go to bed at ten.', ja: '10時に寝るよ。', x: 3, y: 5, w: 28, tail: 'b' },
+        { who: 'lina', en: 'I kept smiling all evening.', ja: '夕方からずっと笑っていたよ。', x: 34, y: 6, w: 32, tail: 'b' },
+        { who: 'mei', en: 'In the end, a homestay feels like home.', ja: '結局、ホームステイは自分の家みたい。', x: 57, y: 27, w: 34, tail: 'b' },
+      ] },
+      { id: 'p8', size: 'wide', peek: { en: 'host', ja: 'ホスト、受け入れる人' }, lines: [
+        { who: 'lina', letter: true, en: 'Dear host family, thank you. I have to go home today, but I want to come again. Your rules were kind. — Lina', ja: 'ホストファミリーへ　ありがとう。今日は家に帰らなくちゃいけないけど、また来たいです。ルールはやさしかったです。リナより', x: 3, y: 6, w: 40, tail: 'n' },
+        { who: 'mei', en: 'We will miss you, Lina!', ja: 'リナがいなくなると、さみしくなるよ！', x: 59, y: 8, w: 32, tail: 'b' },
+      ] },
+    ],
+    quiz: [
+      { q: 'What does Lina have to do at the door?', ja: 'リナは玄関で何をしなくてはいけない？', right: 'Take off her shoes.', wrong: ['Thank the cat.', 'Wash the window.', 'Go to bed.'] },
+      { q: 'I ___ read every rule.', ja: '全部のルールを読まなければならない。', right: 'must', wrong: ['am', 'are', 'to'] },
+      { q: 'Does Lina have to ask the cat?', ja: 'リナはねこにことわる必要がある？', right: 'No. She doesn’t have to.', wrong: ['Yes. It is a house rule.', 'Yes. Every guest must.', 'Yes. Mom said so.'] },
+      { q: '___ every plate is our job.', ja: '皿を全部洗うことが仕事です。', right: 'Washing', wrong: ['Wash', 'Washed', 'To washing'] },
+      { q: 'Lina has to take a shower ___ nine.', ja: 'リナは9時＿＿シャワーをあびなくてはいけない。', right: 'before', wrong: ['under', 'with', 'of'] },
+    ],
+    talk: [
+      { frame: 'At home, I have to ___.', ja: '家では、〜しなくてはいけない。', ex: 'At home, I have to wash the plates.' },
+      { frame: 'I must not ___ at school.', ja: '学校では〜してはいけない。', ex: 'I must not run at school.' },
+      { frame: '___ing with my family is fun.', ja: '家族と〜するのは楽しい。', ex: 'Cooking with my family is fun.' },
+    ],
+  },
+  {
+    id: 'lost-shoe', gid: 'g9', units: ['u1', 'u2', 'u3', 'u4', 'u5', 'u6'],
+    title: 'The Shoe with No Name', titleJa: '名前のない上ばき',
+    blurb: 'Mei has lost a shoe. Only a red star shows which one.',
+    panels: [
+      { id: 'p1', size: 'wide', peek: { en: 'never', ja: '一度も〜ない' }, lines: [
+        { who: 'nar', en: 'After lunch, at school in Tsukuba.', ja: '昼ごはんのあと、つくばの学校で。', x: 2.5, y: 4, w: 36, tail: 'n' },
+        { who: 'mei', en: 'I have lost my shoe! Have you seen it?', ja: '上ばきをなくしちゃった！見なかった？', x: 36, y: 5, w: 30, tail: 'b' },
+        { who: 'sora', en: 'No. I have never seen a shoe run away!', ja: 'ううん。くつが走って行くのは見たことがないよ！', x: 66, y: 5, w: 25, tail: 'b' },
+      ] },
+      { id: 'p2', size: 'sq', peek: { en: 'yet', ja: 'まだ' }, lines: [
+        { who: 'sora', en: 'Have you found it yet?', ja: 'もう見つかった？', x: 4, y: 4, w: 52, tail: 'b' },
+        { who: 'mei', en: 'Not yet. I have looked for it since lunch.', ja: 'まだだよ。昼からずっとさがしているの。', x: 27, y: 22, w: 64, tail: 'b' },
+      ] },
+      { id: 'p3', size: 'sq', peek: { en: 'important', ja: '大切な' }, lines: [
+        { who: 'sora', en: 'It is important to write your name.', ja: '名前を書くことは大事だよ。', x: 4, y: 4, w: 62, tail: 'b' },
+        { who: 'mei', en: 'I wish it had my name on it.', ja: '名前が書いてあればいいのに。', x: 25, y: 64, w: 66, tail: 'n' },
+      ] },
+      { id: 'p4', size: 'wide', peek: { en: 'lost', ja: 'なくした' }, lines: [
+        { who: 'nar', en: 'The gym keeps every lost thing.', ja: '体育館は、なくし物を全部あずかっている。', x: 2.5, y: 4, w: 36, tail: 'n' },
+        { who: 'lina', en: 'Are you the girl who lost a shoe?', ja: 'くつをなくした子はあなた？', x: 40, y: 6, w: 36, tail: 'b' },
+        { who: 'mei', en: 'Yes! Do you know where it is?', ja: 'うん！どこにあるか知ってる？', x: 61, y: 60, w: 30, tail: 'n' },
+      ] },
+      { id: 'p5', size: 'sq', peek: { en: 'wish', ja: '〜だといいのに' }, lines: [
+        { who: 'sora', en: 'If I were you, I would open this box.', ja: 'ぼくが君なら、この箱を開けるよ。', x: 4, y: 4, w: 64, tail: 'b' },
+        { who: 'mei', en: 'I wish I knew the right one.', ja: 'どれが正しい箱かわかるといいのに。', x: 23, y: 22, w: 68, tail: 'b' },
+      ] },
+      { id: 'p6', size: 'sq', peek: { en: 'since', ja: '〜以来' }, lines: [
+        { who: 'mei', en: 'A shoe that has a red star, like mine!', ja: '赤い星のくつ！わたしのとおなじ！', x: 4, y: 4, w: 64, tail: 'b' },
+        { who: 'lina', en: 'This shoe has been here since Monday.', ja: 'このくつは月曜日からここにあるよ。', x: 29, y: 25, w: 62, tail: 'b' },
+      ] },
+      { id: 'p7', size: 'wide', peek: { en: 'leader', ja: 'リーダー' }, lines: [
+        { who: 'mei', en: 'Now I am writing my name.', ja: '今、名前を書いているよ。', x: 3, y: 5, w: 32, tail: 'b' },
+        { who: 'lina', en: 'If I were you, I would write it big.', ja: 'わたしがあなたなら、大きく書くよ。', x: 38, y: 6, w: 36, tail: 'b' },
+        { who: 'sora', en: 'Lina is a leader who helps others!', ja: 'リナは、人を助けるリーダーだね！', x: 53, y: 28, w: 38, tail: 'b' },
+      ] },
+      { id: 'p8', size: 'wide', peek: { en: 'never', ja: '一度も〜ない' }, lines: [
+        { who: 'mei', en: 'I have never lost a shoe before.', ja: 'くつをなくしたのは、はじめてだよ。', x: 3, y: 5, w: 40, tail: 'b' },
+        { who: 'lina', en: 'Now your name is on it!', ja: 'これで名前が書いてあるね！', x: 48, y: 6, w: 34, tail: 'b' },
+        { who: 'sora', en: 'I want everyone to write a name on their shoes!', ja: 'みんなに、くつに名前を書いてほしいな！', x: 62, y: 32, w: 29, tail: 'b' },
+      ] },
+    ],
+    quiz: [
+      { q: 'Mei wishes her shoe ___ her name.', ja: 'メイはくつに名前があればいいのにと思っている。', right: 'had', wrong: ['has', 'have', 'having'] },
+      { q: 'Have you found it ___?', ja: 'もう見つかりましたか。', right: 'yet', wrong: ['ever', 'ago', 'yesterday'] },
+      { q: 'Do you know where ___?', ja: 'それがどこにあるか知っていますか。', right: 'it is', wrong: ['is it', 'it are', 'are it'] },
+      { q: 'Are you the girl ___ lost a shoe?', ja: 'くつをなくした子はあなたですか。', right: 'who', wrong: ['what', 'when', 'where'] },
+      { q: 'If I ___ you, I would open this box.', ja: 'ぼくが君なら、この箱を開ける。', right: 'were', wrong: ['am', 'is', 'be'] },
+    ],
+    talk: [
+      { frame: 'Have you ever lost something at school?', ja: '学校で何かをなくしたことはありますか。', ex: 'I have lost a pencil.' },
+      { frame: 'It is important to ___.', ja: '〜することは大事です。', ex: 'It is important to write your name.' },
+      { frame: 'If you found a lost shoe, what would you do?', ja: 'なくしたくつを見つけたら、何をしますか。', ex: 'I would take it to the gym.' },
     ],
   },
 ];
