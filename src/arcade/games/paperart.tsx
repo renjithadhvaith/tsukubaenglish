@@ -1006,6 +1006,33 @@ function schoolBg(w: number, h: number, wall: string, seed: number, win?: [numbe
     {win && <Window x={win[0]} y={win[1]} w={70} h={52} seed={seed + 2}><rect x={win[0]} y={win[1]} width={70} height={52} fill="#CDEBF8" /><Tsukuba x0={win[0] - 10} x1={win[0] + 80} y={win[1] + 56} h={34} seed={seed + 3} /></Window>}</>;
 }
 
+/* ---------- props for comic 15 (v44): the gym of "Can Blorp Play Dodgeball?" ---------- */
+function DBall({ x, y, r = 14, seed = 2800, cls }: { x: number; y: number; r?: number; seed?: number; cls?: string }) {
+  return <g transform={`translate(${x} ${y})`}><g className={cls}><P d={blob(0, 0, r, r, seed, 0.03)} c="#E8523F" sh />
+    <path d={`M${-r * 0.92} ${-r * 0.1}Q0 ${-r * 0.7} ${r * 0.92} ${-r * 0.1}`} stroke="#FFFBF2" strokeWidth={Math.max(1.6, r * 0.14)} fill="none" strokeLinecap="round" />
+    <path d={`M${-r * 0.55} ${-r * 0.6}Q${-r * 0.3} ${-r * 0.85} ${-r * 0.05} ${-r * 0.8}`} stroke="#fff" strokeWidth={Math.max(1.4, r * 0.12)} fill="none" strokeLinecap="round" opacity={0.7} /></g></g>;
+}
+function Whoosh({ x, y, len = 26, rot = 0 }: { x: number; y: number; len?: number; rot?: number }) {
+  return <g transform={`translate(${x} ${y}) rotate(${rot})`}><path d={`M0 -6h${-len}M${-4} 0h${-len * 0.8}M0 6h${-len * 0.9}`} stroke="#FFFBF2" strokeWidth={2.6} strokeLinecap="round" opacity={0.9} /></g>;
+}
+function Hoop({ x, y, s = 1, seed = 2810 }: { x: number; y: number; s?: number; seed?: number }) {
+  return (<g transform={`translate(${x} ${y}) scale(${s})`}>
+    <P d={rr(-28, -38, 56, 38, 3, seed)} c="#FFFDF6" sh /><P d={rr(-11, -22, 22, 15, 2, seed + 1)} c={C.red2} op={0.75} />
+    <path d="M-14 8L-9 28M-5 9L-3 29M5 9L3 29M14 8L9 28" stroke="#fff" strokeWidth={1.6} /><P d={blob(0, 5, 16, 4.5, seed + 2)} c={C.orange} />
+  </g>);
+}
+function gymBg(w: number, h: number, seed: number, win?: [number, number]) {
+  const boards = []; for (let x = -30; x < w + 40; x += 38) boards.push(<path key={x} d={`M${x} 214V${h + 40}`} stroke="#D9AE6E" strokeWidth={2.2} />);
+  return <><rect x={-40} y={-40} width={w + 80} height={h + 80} fill="#E4EEF8" />
+    <P d={rr(-40, 150, w + 80, 26, 0, seed)} c="#CFE0F0" />
+    <P d={rr(-40, 206, w + 80, h + 90, 0, seed + 1)} c="#EBCB92" />{boards}
+    <P d={rr(-40, 250, w + 80, 5, 0, seed + 2)} c="#FFFBF2" op={0.85} />
+    {win && <Window x={win[0]} y={win[1]} w={90} h={56} seed={seed + 3}><rect x={win[0]} y={win[1]} width={90} height={56} fill="#CDEBF8" /><Tsukuba x0={win[0] - 10} x1={win[0] + 100} y={win[1] + 60} h={34} seed={seed + 4} /></Window>}</>;
+}
+function ballPile(x: number, y: number, seed: number) {
+  return <><DBall x={x} y={y} r={15} seed={seed} /><DBall x={x + 28} y={y + 4} r={14} seed={seed + 1} /><DBall x={x + 13} y={y - 20} r={13} seed={seed + 2} /></>;
+}
+
 const SCENES: Record<string, Scene[]> = {
   backpack: [
     /* 1 · Mei's room, Saturday morning: "I have had this backpack for nine years." */
@@ -2184,6 +2211,84 @@ const SCENES: Record<string, Scene[]> = {
         <Alien x={506} y={294} h={132} kind="zib" flip armL={160} animL="pc-cheer" armR={-160} animR="pc-cheer2" mouth="open" bow={C.red} seed={149} />
       </> },
       { z: 0.9, node: <><Plant x={34} y={316} s={1.3} seed={2766} /><Plant x={580} y={318} s={1.2} seed={2767} /></> },
+    ] },
+  ],
+
+  /* ===== Comic 15 · NH5 Unit 3 "Can Blorp Play Dodgeball?" (Zib can't catch, Pip can't run, Blorp sees every ball) ===== */
+  'alien-dodgeball': [
+    /* 1 · arriving in the gym */
+    { ...WIDE, layers: [
+      { z: -1, node: gymBg(600, 300, 2800, [300, 84]) },
+      peek(14, 268),
+      { z: 0, node: <>
+        <Person x={104} y={298} h={170} who="mei" armL={-20} armR={14} mouth="smile" seed={150} />
+        <Person x={228} y={300} h={176} who="sora" armL={-40} armR={14} mouth="open" seed={151} holdL={<DBall x={2} y={-42} r={13} seed={2820} />} />
+        <Alien x={414} y={296} h={130} kind="zib" flip armL={160} animL="pc-cheer" armR={-14} mouth="open" bow={C.red} seed={152} />
+        <Alien x={494} y={296} h={118} kind="pip" flip armL={-20} armR={20} mouth="smile" seed={153} />
+        <Alien x={564} y={296} h={112} kind="blorp" flip armL={-20} armR={20} mouth="smile" seed={154} />
+      </> },
+      { z: 0.9, node: ballPile(-4, 292, 2830) },
+    ] },
+    /* 2 · Zib can't catch: BONK */
+    { ...SQ, layers: [
+      { z: -1, node: <>{gymBg(300, 300, 2840)}<Hoop x={120} y={132} s={0.95} seed={2845} /></> },
+      peek(254, 268),
+      { z: 0, node: <>
+        <Person x={58} y={300} h={172} who="mei" armL={-80} armR={14} mouth="open" seed={155} />
+        <Alien x={226} y={298} h={134} kind="zib" flip armL={-20} armR={20} mouth="o" look={10} bow={C.red} seed={156} />
+        <DBall x={196} y={176} r={13} seed={2846} /><Burst x={176} y={156} r={17} c={C.yellow} t="BONK!" ts={7} seed={2847} />
+      </> },
+      { z: 0.9, node: ballPile(236, 292, 2848) },
+    ] },
+    /* 3 · Pip catches well, can't run */
+    { ...SQ, layers: [
+      { z: -1, node: <>{gymBg(300, 300, 2850)}<Poster x={146} y={176} w={64} h={38} c="#FFFDF6" seed={2855}><Txt x={0} y={5} s={13} t="PE" c={C.navy} /></Poster></> },
+      peek(50, 256),
+      { z: 0, node: <>
+        <Person x={56} y={302} h={176} who="sora" armL={-30} armR={14} mouth="open" seed={157} />
+        <Alien x={226} y={300} h={142} kind="pip" flip armL={-70} armR={70} mouth="open" seed={158} holdL={<DBall x={0} y={-48} r={12} seed={2856} />} />
+      </> },
+      { z: 0.9, node: ballPile(-6, 294, 2858) },
+    ] },
+    /* 4 · Blorp can't play */
+    { ...SQ, layers: [
+      { z: -1, node: <>{gymBg(300, 300, 2860)}<Hoop x={54} y={116} s={1} seed={2865} /></> },
+      peek(254, 274),
+      { z: 0, node: <>
+        <Person x={58} y={302} h={174} who="mei" armL={-60} armR={14} mouth="open" seed={159} />
+        <Alien x={228} y={298} h={120} kind="blorp" flip armL={14} armR={-14} mouth="sad" seed={160} />
+        <DBall x={150} y={288} r={12} seed={2866} />
+      </> },
+      { z: 0.9, node: ballPile(236, 296, 2868) },
+    ] },
+    /* 5 · balls everywhere: Blorp sees them all */
+    { ...SQ, layers: [
+      { z: -1, node: <>{gymBg(300, 300, 2870)}</> },
+      peek(254, 262),
+      { z: 0, node: <>
+        <Alien x={40} y={300} h={124} kind="zib" armL={14} armR={-14} mouth="o" bow={C.red} seed={161} />
+        <Alien x={264} y={298} h={118} kind="pip" flip armL={14} armR={-14} mouth="o" seed={162} />
+        <Alien x={150} y={300} h={126} kind="blorp" look={-8} armL={160} animL="pc-cheer" armR={-160} animR="pc-cheer2" mouth="open" seed={163} />
+        <Whoosh x={96} y={196} len={22} rot={-10} /><DBall x={104} y={196} r={13} seed={2871} />
+        <Whoosh x={238} y={152} len={22} rot={8} /><DBall x={214} y={152} r={13} seed={2872} />
+        <DBall x={72} y={262} r={12} seed={2873} />
+      </> },
+      { z: 0.9, node: ballPile(-2, 296, 2874) },
+    ] },
+    /* 6 · Blorp is a star */
+    { ...WIDE, layers: [
+      { z: -1, node: gymBg(600, 300, 2880, [250, 84]) },
+      peek(566, 268),
+      { z: 0, node: <>
+        <Person x={72} y={298} h={176} who="sora" armL={160} animL="pc-cheer" armR={-14} mouth="open" seed={164} />
+        <Person x={150} y={300} h={170} who="mei" armL={-20} armR={14} mouth="smile" seed={165} />
+        <Alien x={304} y={298} h={126} kind="blorp" armL={160} animL="pc-cheer" armR={-160} animR="pc-cheer2" mouth="open" seed={166} />
+        <Heart x={268} y={156} s={0.9} cls="pc-twinkle" /><Heart x={340} y={162} s={0.7} cls="pc-twinkle2" c="#F7A1B6" />
+        <Alien x={430} y={296} h={118} kind="pip" flip armL={160} animL="pc-cheer" armR={-14} mouth="open" seed={167} />
+        <Alien x={512} y={296} h={130} kind="zib" flip armL={-60} armR={14} mouth="open" bow={C.red} seed={168} holdL={<DBall x={2} y={-44} r={12} seed={2886} />} />
+        <DBall x={378} y={288} r={13} seed={2887} />
+      </> },
+      { z: 0.9, node: <>{ballPile(556, 292, 2888)}</> },
     ] },
   ],
 };
