@@ -602,6 +602,97 @@ export const COMICS: Comic[] = [
       { frame: 'I can’t ___. But I can ___.', ja: '〜はできません。でも〜はできます。', ex: 'I can’t run fast. But I can catch well.' },
     ],
   },
+  {
+    id: 'alien-peru', gid: 'g6', units: ['u4'],
+    title: 'Zib Goes to Peru and Bolivia', titleJa: 'ジブのペルーとボリビアの旅',
+    blurb: 'Zib, Pip and Blorp fly their UFO to Peru and Bolivia. What is it famous for? Where is it?',
+    panels: [
+      { id: 'w1', size: 'wide', peek: { en: 'South America', ja: '南アメリカ' }, lines: [
+        { who: 'nar', en: 'The UFO flies over South America.', ja: 'UFOが南アメリカの上を飛ぶ。', x: 2.5, y: 4, w: 30, tail: 'n' },
+        { who: 'pip', en: 'Where are we, Zib?', ja: 'ジブ、ここはどこ？', x: 38, y: 4, w: 22, tail: 'b' },
+        { who: 'zib', en: 'We are in South America. Let’s go to Peru!', ja: '南アメリカだよ。ペルーへ行こう！', x: 62, y: 4, w: 28, tail: 'b' },
+      ] },
+      { id: 'w2', size: 'sq', peek: { en: 'famous', ja: '有名な' }, lines: [
+        { who: 'zib', en: 'This is Machu Picchu. It is in Peru.', ja: 'これはマチュピチュ。ペルーにあるよ。', x: 4, y: 4, w: 52, tail: 'b' },
+        { who: 'pip', en: 'It is famous for the old stone city. It’s amazing!', ja: '古い石の町で有名なんだ。すごい！', x: 4, y: 30, w: 56, tail: 'b' },
+      ] },
+      { id: 'w3', size: 'sq', peek: { en: 'amazing', ja: 'おどろくほどすばらしい' }, lines: [
+        { who: 'blorp', en: 'What is this animal?', ja: 'この動物は何？', x: 4, y: 4, w: 40, tail: 'b' },
+        { who: 'zib', en: 'This is a llama. Hey! That is not food!', ja: 'リャマだよ。こら！それは食べ物じゃない！', x: 40, y: 27, w: 54, tail: 'b' },
+      ] },
+      { id: 'w4', size: 'wide', peek: { en: 'visit', ja: '訪問する' }, lines: [
+        { who: 'nar', en: 'Next, they fly to Bolivia.', ja: '次に、ボリビアへ飛ぶ。', x: 2.5, y: 4, w: 26, tail: 'n' },
+        { who: 'pip', en: 'Where is Bolivia?', ja: 'ボリビアはどこ？', x: 33, y: 4, w: 22, tail: 'b' },
+        { who: 'zib', en: 'Bolivia is next to Peru. Let’s visit Bolivia!', ja: 'ボリビアはペルーのとなり。行ってみよう！', x: 59, y: 4, w: 31, tail: 'b' },
+      ] },
+      { id: 'w5', size: 'sq', peek: { en: 'beautiful', ja: '美しい' }, lines: [
+        { who: 'zib', en: 'This is Uyuni. It is famous for the sky in the water.', ja: 'ここはウユニ。水に空がうつることで有名だよ。', x: 4, y: 4, w: 56, tail: 'b' },
+        { who: 'blorp', en: 'Look! Another Blorp! It’s beautiful!', ja: '見て！もう1人のブロープ！きれい！', x: 40, y: 30, w: 53, tail: 'b' },
+      ] },
+      { id: 'w6', size: 'wide', peek: { en: 'wonderful', ja: 'すばらしい' }, lines: [
+        { who: 'pip', en: 'We have been to Peru and Bolivia!', ja: 'ペルーとボリビアに行ったよ！', x: 2.5, y: 4, w: 30, tail: 'b' },
+        { who: 'zib', en: 'South America is wonderful. Let’s go home!', ja: '南アメリカはすばらしい。帰ろう！', x: 36, y: 4, w: 31, tail: 'b' },
+        { who: 'blorp', en: 'Zib, the llama is in our UFO!', ja: 'ジブ、リャマがUFOに乗ってるよ！', x: 70, y: 4, w: 21, tail: 'b' },
+      ] },
+    ],
+    quiz: [
+      { q: '“Peru is ___ South America.”', ja: '「ペルーは南アメリカにある。」', right: 'in', wrong: ['from', 'at', 'to'] },
+      { q: 'What is Machu Picchu famous for?', ja: 'マチュピチュは何で有名？', right: 'The old stone city.', wrong: ['The big hamburgers.', 'The spicy curry.', 'The cold sea.'] },
+      { q: 'Zib: “This is a ___. It lives in Peru.”', ja: '「これは〜だよ。ペルーにいるよ。」', right: 'llama', wrong: ['shark', 'penguin', 'sea turtle'] },
+      { q: 'Where is Bolivia?', ja: 'ボリビアはどこ？', right: 'Next to Peru.', wrong: ['In Africa.', 'In Japan.', 'In Europe.'] },
+      { q: 'Pip: “I have ___ to Peru and Bolivia.”', ja: '「ペルーとボリビアに行ったことがある。」', right: 'been', wrong: ['be', 'was', 'go'] },
+    ],
+    talk: [
+      { frame: '___ is in ___. — Where is ___?', ja: '〜は…にあります。—〜はどこですか？', ex: 'Brazil is in South America.' },
+      { frame: '___ is famous for ___.', ja: '〜は…で有名です。', ex: 'Egypt is famous for the Pyramids.' },
+      { frame: 'I have been to ___. / Let’s go to ___.', ja: '〜に行ったことがあります。／〜へ行こう。', ex: 'I have been to Kyoto. Let’s go to Peru!' },
+    ],
+  },
+  {
+    id: 'alien-kerala', gid: 'g6', units: ['u5'],
+    title: 'The Houseboat from Kerala', titleJa: 'ケララのハウスボート',
+    blurb: 'Mei shows a houseboat and snake boats made of wood, from Kerala, India. Where is it from?',
+    panels: [
+      { id: 'k1', size: 'wide', peek: { en: 'Asia', ja: 'アジア' }, lines: [
+        { who: 'zib', en: 'What is this, Mei?', ja: 'メイ、これは何？', x: 2.5, y: 4, w: 22, tail: 'b' },
+        { who: 'mei', en: 'This is a houseboat. It’s from India.', ja: 'これはハウスボート。インドのだよ。', x: 30, y: 4, w: 32, tail: 'b' },
+        { who: 'sora', en: 'India is in Asia.', ja: 'インドはアジアにあるよ。', x: 68, y: 4, w: 22, tail: 'b' },
+      ] },
+      { id: 'k2', size: 'sq', peek: { en: 'south', ja: '南' }, lines: [
+        { who: 'pip', en: 'Where is it from?', ja: 'それはどこのもの？', x: 4, y: 4, w: 38, tail: 'b' },
+        { who: 'mei', en: 'It comes from Kerala. Kerala is in south India.', ja: 'ケララのだよ。ケララは南インドにあるよ。', x: 40, y: 28, w: 54, tail: 'b' },
+      ] },
+      { id: 'k3', size: 'sq', peek: { en: 'snake', ja: 'ヘビ' }, lines: [
+        { who: 'blorp', en: 'What are these? Snakes?!', ja: 'これは何？ヘビ！？', x: 4, y: 4, w: 46, tail: 'b' },
+        { who: 'mei', en: 'These are snake boats. They are small wood boats.', ja: 'へびボートだよ。木の小さなボート。', x: 40, y: 28, w: 54, tail: 'b' },
+      ] },
+      { id: 'k4', size: 'sq', peek: { en: 'hat', ja: 'ぼうし' }, lines: [
+        { who: 'pip', en: 'Where is your hat from, Zib?', ja: 'ジブ、そのぼうしはどこの？', x: 4, y: 4, w: 50, tail: 'b' },
+        { who: 'zib', en: 'This hat comes from Peru. A llama ate it!', ja: 'ペルーのだよ。リャマが食べたんだ！', x: 40, y: 28, w: 54, tail: 'b' },
+      ] },
+      { id: 'k5', size: 'sq', peek: { en: 'present', ja: 'プレゼント' }, lines: [
+        { who: 'blorp', en: 'This boat is cool. Where does it come from?', ja: 'このボート、かっこいい。どこから来たの？', x: 4, y: 4, w: 56, tail: 'b' },
+        { who: 'mei', en: 'It comes from Kerala. It’s a present for you!', ja: 'ケララからだよ。あなたへのプレゼント！', x: 38, y: 30, w: 56, tail: 'b' },
+      ] },
+      { id: 'k6', size: 'wide', peek: { en: 'come', ja: '来る' }, lines: [
+        { who: 'mei', en: 'Where is your UFO from, Zib?', ja: 'ジブ、そのUFOはどこから？', x: 2.5, y: 4, w: 30, tail: 'b' },
+        { who: 'zib', en: 'It is from Planet Zog!', ja: 'ゾグ星からだよ！', x: 38, y: 4, w: 24, tail: 'b' },
+        { who: 'blorp', en: 'These boats are from Kerala. We love them!', ja: 'このボートはケララのもの。大好き！', x: 66, y: 4, w: 25, tail: 'b' },
+      ] },
+    ],
+    quiz: [
+      { q: '“___ is a houseboat. It’s from India.”', ja: '「これはハウスボート。インドのものだよ。」', right: 'This', wrong: ['These', 'They', 'We'] },
+      { q: 'Where is India?', ja: 'インドはどこ？', right: 'India is in Asia.', wrong: ['India is in Europe.', 'India is in Africa.', 'India is in Oceania.'] },
+      { q: '“What are these?” — “___ are snake boats.”', ja: '「これらは何？」—「これらはへびボートだよ。」', right: 'These', wrong: ['This', 'It', 'Where'] },
+      { q: 'Where does Zib’s hat come from?', ja: 'ジブのぼうしはどこから来た？', right: 'Peru', wrong: ['Kerala', 'Japan', 'Egypt'] },
+      { q: 'Where is the UFO from?', ja: 'UFOはどこから来た？', right: 'Planet Zog', wrong: ['Kerala', 'Peru', 'Tsukuba'] },
+    ],
+    talk: [
+      { frame: 'This is ___. — What is this? It’s from ___.', ja: 'これは〜です。—これは何？〜からです。', ex: 'This is my bag. It’s from Japan.' },
+      { frame: 'Where is this ___ from? — It comes from ___.', ja: 'この〜はどこのものですか？—〜から来ました。', ex: 'Where is this hat from? It comes from Peru.' },
+      { frame: 'These are ___. — What are these?', ja: 'これらは〜です。—これらは何？', ex: 'These are snake boats.' },
+    ],
+  },
 ];
 
 export function comicsFor(gid: string, uid: string): Comic[] {
