@@ -20,7 +20,7 @@ import './papercomic.css';
 
 /* SVG arrows (◀ ▶ characters would become 3D pictures in 🧊 3D-everywhere) */
 const Chev = ({ d }: { d: 'l' | 'r' }) => <svg viewBox="0 0 24 24" width="24" height="24" aria-hidden="true"><path d={d === 'l' ? 'M15 5 8 12l7 7' : 'M9 5l7 7-7 7'} fill="none" stroke="currentColor" strokeWidth="3.2" strokeLinecap="round" strokeLinejoin="round" /></svg>;
-const WHO: Record<string, string> = { mei: 'Mei', sora: 'Sora', lina: 'Lina', mom: 'Lina’s mom', tora: 'Tora', pan: 'Pan', kiki: 'Kiki', momo: 'Momo', cam: 'Cam', fox: 'Mr. Fox', zib: 'Zib', pip: 'Pip', blorp: 'Blorp', nar: '' };
+const WHO: Record<string, string> = { mei: 'Mei', sora: 'Sora', lina: 'Lina', mom: 'Lina’s mom', mmom: 'Mei’s mom', tora: 'Tora', pan: 'Pan', kiki: 'Kiki', momo: 'Momo', cam: 'Cam', fox: 'Mr. Fox', zib: 'Zib', pip: 'Pip', blorp: 'Blorp', nar: '' };
 const clamp = (v: number, a: number, b: number) => Math.max(a, Math.min(b, v));
 const shuffle = <T,>(a: T[]): T[] => { const b = a.slice(); for (let i = b.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [b[i], b[j]] = [b[j], b[i]]; } return b; };
 function reduced() { try { return matchMedia('(prefers-reduced-motion: reduce)').matches; } catch { return false; } }
@@ -29,6 +29,24 @@ function finePointer() { try { return matchMedia('(hover: hover) and (pointer: f
 function routeIds() { const p = (typeof location === 'undefined' ? '' : location.hash).replace(/^#\/?/, '').split('/'); return { gid: p[0] || '', uid: p[1] || '' }; }
 /** for GAME_META.need: is there a comic for this unit? */
 export function comicNeed(): string | null { const r = routeIds(); return comicsFor(r.gid, r.uid).length ? null : 'No Paper Peek Comic is available in this unit yet.'; }
+/** which comic to show when a unit has more than one: the saved pick, else the one made for exactly this unit, else the first */
+function chooseComic(list: Comic[], uid: string, which: string): Comic | undefined {
+  if (!list.length) return undefined;
+  const saved = which ? list.find(c => c.id === which) : undefined;
+  if (saved) return saved;
+  if (uid && uid !== 'mix') {
+    const mine = list.filter(c => c.units.includes(uid)).sort((a, b) => a.units.length - b.units.length);
+    if (mine[0]) return mine[0];
+  }
+  return list[0];
+}
+export function comicLabel(c: Comic): string {
+  const g = /^g\d$/.test(c.gid) ? `Grade ${c.gid.slice(1)}` : c.gid;
+  const units = c.units.filter(u => /^u\d+$/.test(u));
+  if (units.length === 1) return `${g} · Unit ${units[0].slice(1)}`;
+  if (units.length > 1) return `${g} · Units ${units[0].slice(1)}–${units[units.length - 1].slice(1)} review`;
+  return g;
+}
 
 /* one paper-grain texture for every panel (made once in a canvas) */
 let grainUrl = '';
@@ -60,7 +78,10 @@ function Bubble({ l, on, ja, word, speak }: { l: ComicLine; on: boolean; ja: boo
 
 export function PaperComic({ ctx }: { ctx: GameCtx }) {
   const { gid, uid } = routeIds();
-  const comic: Comic | undefined = useMemo(() => comicsFor(gid || ctx.gid, uid)[0], [gid, uid, ctx.gid]);
+  const list = useMemo(() => comicsFor(gid || ctx.gid, uid), [gid, uid, ctx.gid]);
+  const pickKey = `pc.which.${gid || ctx.gid}.${uid}`;
+  const [which, setWhich] = useState(() => store.get(pickKey, ''));
+  const comic: Comic | undefined = useMemo(() => chooseComic(list, uid, which), [list, uid, which]);
   const scenes = useMemo(() => (comic ? scenesFor(comic.id) : []), [comic]);
   const [mode, setMode] = useState<Mode>('drag');
   const [bubbles, setBubbles] = useState(true);
@@ -82,7 +103,11 @@ export function PaperComic({ ctx }: { ctx: GameCtx }) {
   const T = useRef({ gx: 0, gy: 0, cx: 0, cy: 0, last: 0, live: new Set<number>(), drag: null as null | { i: number; x: number; y: number; ox: number; oy: number }, own: {} as Record<number, { x: number; y: number; t: number }>, base: null as null | [number, number], raf: 0, mode: 'drag' as Mode, sens: 22, low: false, stopRead: false, tok: 0, cur: { pi: 0, li: 0 }, reader: null as null | number, quiz: 0, lastInput: 0, t0: 0 });
   T.current.mode = mode; T.current.sens = sens;
 
-  useEffect(() => { setMode(finePointer() ? 'pointer' : 'drag'); T.current.low = lowEnd() || reduced(); if (comic) vpWarm(comicLines(comic)); return () => { T.current.tok++; stopSpeech(); }; }, [comic]);
+  useEffect(() => {
+    setFound([]); setTag(''); setPhase('read'); setRd('off'); setReaderI(null); setHot(null); T.current.reader = null;
+    setMode(finePointer() ? 'pointer' : 'drag'); T.current.low = lowEnd() || reduced(); if (comic) vpWarm(comicLines(comic));
+    return () => { T.current.tok++; stopSpeech(); };
+  }, [comic]);
   useEffect(() => { store.set('pc.ja', ja); }, [ja]);
   useEffect(() => { store.set('pc.sens', sens); }, [sens]);
 
@@ -301,7 +326,10 @@ export function PaperComic({ ctx }: { ctx: GameCtx }) {
   return (
     <div className={'pc' + (bw ? ' pc-bw' : '') + (T.current.low ? ' pc-low' : '')} ref={root} style={{ ['--pc-grain' as any]: g ? `url(${g})` : 'none' }}>
       <header className="pc-head">
-        <div className="pc-title"><span className="pc-kicker">📖 Paper Peek Comic · Unit 6</span><h2>{comic.title}</h2>{ja && <p lang="ja">{comic.titleJa}</p>}</div>
+        <div className="pc-title"><span className="pc-kicker">📖 Paper Peek · {comicLabel(comic)}</span><h2>{comic.title}</h2>{ja && <p lang="ja">{comic.titleJa}</p>}</div>
+        {list.length > 1 && <div className="pc-pick" role="tablist" aria-label="Choose a comic">
+          {list.map(c => <button key={c.id} type="button" role="tab" aria-selected={c.id === comic.id} className={c.id === comic.id ? 'on' : ''} onClick={() => { store.set(pickKey, c.id); setWhich(c.id); }}>{c.title}</button>)}
+        </div>}
         <button type="button" className="pc-bigread" onClick={() => openReader(0)}>⛶ Full-screen reader <small>tap the middle to pause · double-tap to exit</small></button>
         <div className="pc-bar" role="toolbar" aria-label="Comic tools">
           <div className="pc-seg" role="radiogroup" aria-label="How to look around">
