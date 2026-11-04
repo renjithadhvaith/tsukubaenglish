@@ -775,7 +775,7 @@ export function Alien(pp: AlienP) {
           </g>
           {kind !== 'zib' && <><circle cx={-13} cy={headY + 6} r={3} fill={C.pink2} opacity={0.6} /><circle cx={13} cy={headY + 6} r={3} fill={C.pink2} opacity={0.6} /></>}
           {mouthN}
-          {spicy && <g className="pc-smoke"><P d={blob(-12, headY - 26, 6, 5, sd + 30)} c="#fff" op={0.9} /><P d={blob(12, headY - 30, 7, 6, sd + 31)} c="#fff" op={0.8} /><P d={blob(0, headY - 40, 5, 4, sd + 32)} c="#fff" op={0.7} /></g>}
+          {spicy && <g className="pc-smoke"><P d={blob(-14, headY - 48, 6, 5, sd + 30)} c="#fff" op={0.9} /><P d={blob(14, headY - 52, 7, 6, sd + 31)} c="#fff" op={0.8} /><P d={blob(0, headY - 62, 5, 4, sd + 32)} c="#fff" op={0.7} /></g>}
           {pp.hat && <g transform={`translate(0 ${headY})`}>{pp.hat}</g>}
         </g>
         <Arm sx={-12} sy={bodyTop + 7} ang={armL} len={32} col={body} skin={K.body2} anim={animL} sd={sd + 26} />
@@ -987,6 +987,23 @@ const peek = (x: number, y: number, z = -0.6): Layer => ({ z, peek: true, node: 
 function room(w: number, h: number, wall: string, seed: number) {
   const stripes = []; for (let x = 16; x < w; x += 46) stripes.push(<P key={x} d={rr(x, -4, 18, h + 8, 0, seed + x, 0.5)} c="#FFFFFF" op={0.22} />);
   return <><rect x={-40} y={-40} width={w + 80} height={h + 80} fill={wall} />{stripes}</>;
+}
+
+/* ---------- props for comic 14 (v43): the classroom of "Who Is Your Hero?" ---------- */
+function WhiteBoard({ x, y, w, h, t, t2, seed = 2700 }: { x: number; y: number; w: number; h: number; t: string; t2?: string; seed?: number }) {
+  return (<g transform={`translate(${x} ${y})`}>
+    <P d={rr(-w / 2 - 5, -h / 2 - 5, w + 10, h + 10, 4, seed)} c="#B9C3D3" sh />
+    <P d={rr(-w / 2, -h / 2, w, h, 3, seed + 1)} c="#FFFDF6" />
+    <Txt x={0} y={t2 ? -3 : 5} s={t2 ? 15 : 17} t={t} c={C.navy} />
+    {t2 && <Txt x={0} y={17} s={10} t={t2} c={C.red2} />}
+  </g>);
+}
+function Heart({ x, y, s = 1, c = '#F27C9B', cls }: { x: number; y: number; s?: number; c?: string; cls?: string }) {
+  return <g transform={`translate(${x} ${y}) scale(${s})`}><g className={cls}><path d="M0 8C-14 -2 -8 -14 0 -6C8 -14 14 -2 0 8Z" fill={c} stroke="#FFFBF2" strokeWidth={1.6} /></g></g>;
+}
+function schoolBg(w: number, h: number, wall: string, seed: number, win?: [number, number]) {
+  return <>{room(w, h, wall, seed)}<P d={rr(-40, h - 40, w + 80, 90, 0, seed + 1)} c="#E9D3A8" />
+    {win && <Window x={win[0]} y={win[1]} w={70} h={52} seed={seed + 2}><rect x={win[0]} y={win[1]} width={70} height={52} fill="#CDEBF8" /><Tsukuba x0={win[0] - 10} x1={win[0] + 80} y={win[1] + 56} h={34} seed={seed + 3} /></Window>}</>;
 }
 
 const SCENES: Record<string, Scene[]> = {
@@ -1866,6 +1883,7 @@ const SCENES: Record<string, Scene[]> = {
       peek(62, 286),
       { z: 0, node: <>
         <Alien x={252} y={290} h={132} kind="zib" armL={160} animL="pc-wave" armR={-20} mouth="open" bow={C.red} seed={89} />
+        <Alien x={346} y={294} h={122} kind="blorp" armL={160} animL="pc-wave" armR={-20} mouth="smile" seed={105} />
         <Person x={452} y={294} h={170} who="mei" flip armL={160} animL="pc-cheer" armR={-14} mouth="open" seed={90} />
         <Person x={536} y={294} h={176} who="sora" flip armL={-20} armR={14} mouth="smile" seed={91} />
       </> },
@@ -1877,7 +1895,8 @@ const SCENES: Record<string, Scene[]> = {
       peek(62, 232),
       { z: 0, node: <>
         <Alien x={72} y={302} h={146} kind="zib" armL={-40} armR={30} mouth="open" bow={C.red} seed={92} holdL={<g transform="translate(8 -48)"><P d={rr(-10, -13, 20, 26, 2, 2122)} c="#FFFDF6" sh /><path d="M-6 -6h12M-6 0h12M-6 6h8" stroke={C.grey} strokeWidth={1.4} /></g>} />
-        <Person x={214} y={330} h={190} who="sora" flip armL={-40} armR={10} mouth="open" seed={93} />
+        <Person x={176} y={330} h={190} who="sora" flip armL={-40} armR={10} mouth="open" seed={93} />
+        <Alien x={254} y={304} h={128} kind="blorp" armL={-30} armR={20} mouth="open" seed={106} />
       </> },
       { z: 0.9, node: <><Table x={120} y={244} w={220} seed={2123} /><WaterGlass x={150} y={244} s={1} seed={2124} /></> },
     ] },
@@ -1922,7 +1941,7 @@ const SCENES: Record<string, Scene[]> = {
       { z: 0, node: <>
         <Person x={70} y={324} h={180} who="mei" armL={-60} armR={10} mouth="open" seed={100} holdL={<P d={rr(20, -78, 4, 24, 2, 2164)} c={C.grey} />} />
         <Person x={160} y={326} h={176} who="sora" armL={-30} armR={14} mouth="smile" seed={101} />
-        <Alien x={256} y={300} h={130} kind="blorp" spicy armL={160} armR={-30} mouth="open" seed={102} holdL={<WaterGlass x={-24} y={-112} s={1.1} seed={2165} />} />
+        <Alien x={256} y={300} h={130} kind="blorp" spicy armL={130} armR={-30} mouth="open" seed={102} holdL={<><WaterGlass x={-35.3} y={-67} s={1.1} seed={2165} /><P d={blob(-35.3, -78.5, 5.4, 5, 2170)} c="#D97B5C" /><P d={blob(-30.5, -82, 2.8, 2.4, 2171)} c="#D97B5C" /><P d={blob(-30.5, -75, 2.8, 2.4, 2172)} c="#D97B5C" /></>} />
         <Alien x={426} y={294} h={134} kind="zib" armL={160} animL="pc-wave" armR={-20} mouth="open" bow={C.red} seed={103} />
         <Alien x={526} y={294} h={130} kind="pip" flip armL={160} animL="pc-wave" armR={-20} mouth="smile" seed={104} hat={<ChefHat seed={2166} />} />
       </> },
@@ -2086,6 +2105,85 @@ const SCENES: Record<string, Scene[]> = {
         <Alien x={492} y={296} h={118} kind="blorp" flip armL={100} armR={-20} mouth="open" seed={228} holdL={<g transform="translate(-44 -62)"><Parfait x={0} y={0} s={0.42} seed={2667} /></g>} />
       </> },
       bushFg(600, 2668),
+    ] },
+  ],
+
+  /* ===== Comic 14 · NH5 Unit 8 "Who Is Your Hero?" (family cards come back; shy Blorp's hero is Pip) ===== */
+  'alien-hero': [
+    /* 1 · class talk */
+    { ...WIDE, layers: [
+      { z: -1, node: <>{room(600, 300, '#F9E8C8', 2700)}<P d={rr(-40, 262, 680, 100, 0, 2701)} c="#E9D3A8" />
+        <WhiteBoard x={300} y={122} w={190} h={74} t="MY HERO" t2="Who is your hero?" seed={2702} />
+        <Window x={36} y={78} w={96} h={68} seed={2703}><rect x={36} y={78} width={96} height={68} fill="#CDEBF8" /><Tsukuba x0={26} x1={146} y={150} h={40} seed={2704} /></Window></> },
+      peek(320, 256),
+      { z: 0, node: <>
+        <Person x={76} y={296} h={176} who="sora" armL={-20} armR={14} mouth="smile" seed={130} />
+        <Person x={238} y={294} h={170} who="mei" armL={-60} armR={14} mouth="open" seed={131} />
+        <Alien x={330} y={292} h={118} kind="pip" hat={<ChefHat seed={2705} />} armL={-20} armR={20} mouth="smile" seed={132} />
+        <Alien x={432} y={292} h={130} kind="zib" flip armL={160} animL="pc-wave" armR={-20} mouth="open" bow={C.red} seed={133} />
+        <Alien x={536} y={292} h={116} kind="blorp" flip armL={-20} armR={20} mouth="smile" seed={134} />
+      </> },
+      { z: 0.9, node: <><Desk x={-14} y={252} w={130} seed={2706} /><Desk x={474} y={256} w={150} seed={2707} /></> },
+    ] },
+    /* 2 · mother, the pilot */
+    { ...SQ, layers: [
+      { z: -1, node: schoolBg(300, 300, '#F6E7C8', 2710, [214, 96]) },
+      peek(272, 262),
+      { z: 0, node: <>
+        <Alien x={58} y={298} h={146} kind="zib" armR={-100} mouth="open" bow={C.red} seed={135} />
+        <Person x={254} y={304} h={160} who="mei" flip armL={-40} armR={14} mouth="smile" seed={136} />
+      </> },
+      { z: 0.3, node: <Easel x={156} y={214} w={88} h={112} floor={300} seed={2720}><FamCard x={156} y={214} w={88} h={112} label="MOTHER" mat="#BFE3F5" seed={2721}><Alien x={-9} y={38} h={72} kind="zib" hat={<PilotCap seed={2722} />} bow={C.pink2} armL={160} armR={-160} mouth="smile" boil={false} seed={137} /></FamCard></Easel> },
+      { z: 0.9, node: <Desk x={-20} y={284} w={340} seed={2723} /> },
+    ] },
+    /* 3 · Pip's grandfather, the comedian */
+    { ...SQ, layers: [
+      { z: -1, node: <>{schoolBg(300, 300, '#F3E3F7', 2730)}<Poster x={150} y={196} w={92} h={104} c="#FFFDF6" seed={2735}><g transform="translate(0 8) scale(0.62)"><GrandpaFace seed={2736} /></g></Poster></> },
+      peek(254, 268),
+      { z: 0, node: <>
+        <Person x={62} y={304} h={178} who="sora" armL={-40} armR={14} mouth="open" seed={138} />
+        <Alien x={238} y={300} h={130} kind="pip" flip hat={<ChefHat seed={2737} />} armL={12} armR={-100} mouth="open" seed={139} />
+      </> },
+      { z: 0.9, node: <Desk x={-20} y={288} w={340} seed={2738} /> },
+    ] },
+    /* 4 · "Can he see me?" seven eyes */
+    { ...SQ, layers: [
+      { z: -1, node: schoolBg(300, 300, '#FBE4D8', 2740, [214, 100]) },
+      peek(44, 274),
+      { z: 0, node: <>
+        <Person x={54} y={304} h={178} who="sora" armL={-40} armR={14} mouth="o" look={-8} seed={140} />
+        <Alien x={256} y={300} h={130} kind="pip" flip hat={<ChefHat seed={2741} />} armL={160} animL="pc-wave" armR={-20} mouth="open" seed={141} />
+      </> },
+      { z: 0.3, node: <Easel x={156} y={214} w={88} h={112} floor={300} seed={2745}><FamCard x={156} y={214} w={88} h={112} label="GRANDFATHER" mat="#E8D7F5" seed={2746}><GrandpaFace seed={2747} /></FamCard></Easel> },
+      { z: 0.9, node: <Desk x={-20} y={288} w={340} seed={2748} /> },
+    ] },
+    /* 5 · shy Blorp hides behind his desk */
+    { ...SQ, layers: [
+      { z: -1, node: schoolBg(300, 300, '#DDF0DD', 2750, [214, 70]) },
+      peek(260, 268),
+      { z: 0, node: <>
+        <Alien x={50} y={296} h={146} kind="zib" armR={-100} mouth="open" bow={C.red} seed={142} />
+        <Alien x={156} y={300} h={124} kind="blorp" look={-6} armL={-70} armR={70} mouth="smile" seed={143} />
+        <Alien x={256} y={296} h={126} kind="pip" flip hat={<ChefHat seed={2751} />} armL={-20} armR={20} mouth="o" seed={144} />
+        <Heart x={188} y={150} s={0.9} cls="pc-twinkle" /><Heart x={130} y={140} s={0.7} cls="pc-twinkle2" c="#F7A1B6" />
+      </> },
+      { z: 0.9, node: <Desk x={92} y={242} w={128} seed={2752} /> },
+    ] },
+    /* 6 · why? a kind cook */
+    { ...WIDE, layers: [
+      { z: -1, node: <>{room(600, 300, '#F9E8C8', 2760)}<P d={rr(-40, 262, 680, 100, 0, 2761)} c="#E9D3A8" />
+        <WhiteBoard x={330} y={132} w={180} h={64} t="HEROES!" seed={2762} />
+        <Window x={36} y={84} w={90} h={64} seed={2763}><rect x={36} y={84} width={90} height={64} fill="#CDEBF8" /><Tsukuba x0={26} x1={140} y={152} h={38} seed={2764} /></Window></> },
+      peek(38, 274),
+      { z: 0, node: <>
+        <Person x={76} y={296} h={176} who="mei" armL={-60} armR={14} mouth="open" seed={145} />
+        <Person x={148} y={298} h={172} who="sora" armL={-20} armR={14} mouth="smile" seed={146} />
+        <Alien x={254} y={294} h={120} kind="blorp" armL={-60} armR={20} mouth="open" seed={147} />
+        <Heart x={238} y={150} s={0.9} cls="pc-twinkle" /><Heart x={274} y={160} s={0.65} cls="pc-twinkle2" c="#F7A1B6" />
+        <Alien x={400} y={294} h={124} kind="pip" flip hat={<ChefHat seed={2765} />} armL={160} animL="pc-cheer" armR={-14} mouth="open" seed={148} />
+        <Alien x={506} y={294} h={132} kind="zib" flip armL={160} animL="pc-cheer" armR={-160} animR="pc-cheer2" mouth="open" bow={C.red} seed={149} />
+      </> },
+      { z: 0.9, node: <><Plant x={34} y={316} s={1.3} seed={2766} /><Plant x={580} y={318} s={1.2} seed={2767} /></> },
     ] },
   ],
 };
