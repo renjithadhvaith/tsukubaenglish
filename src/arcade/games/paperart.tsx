@@ -1088,6 +1088,13 @@ function LlamaHead({ x, y, s = 1, flip = false, chew = false, antenna = false, w
     {antenna && <g className="pc-sway">{L('M15 8L30 -2', '#5DAE45', 2.6)}<circle cx={31} cy={-3} r={4} fill={C.yellow} stroke="#FFFBF2" strokeWidth={1} /></g>}
   </g>);
 }
+/** llama neck for a head that peeks over something (drawn behind LlamaHead, same x/y/s/flip; it runs down and back, the thing in front hides its foot) */
+function LlamaNeck({ x, y, s = 1, flip = false, seed = 3100 }: { x: number; y: number; s?: number; flip?: boolean; seed?: number }) {
+  return (<g transform={`translate(${x} ${y}) scale(${flip ? -s : s} ${s})`}>
+    <P d={cut([[-24, 64], [-2, 64], [10, 6], [-12, 0]], seed + 40, 0.6)} c={LL.fur} sh />
+    <P d={blob(-4, 22, 5, 9, seed + 41, 0.1)} c={LL.fur2} op={0.45} />
+  </g>);
+}
 /** a paper llama (faces right, about 150 tall at s=1; feet at (x,y)) */
 function Llama({ x, y, s = 1, flip = false, chew = false, antenna = false, blanket = true, seed = 3110 }: { x: number; y: number; s?: number; flip?: boolean; chew?: boolean; antenna?: boolean; blanket?: boolean; seed?: number }) {
   return (<g transform={`translate(${x} ${y}) scale(${flip ? -s : s} ${s})`}>
@@ -2601,6 +2608,7 @@ const SCENES: Record<string, Scene[]> = {
       ...parkBg(600, '#F9E3C0', 3030, [330, 590]),
       { z: -0.4, node: <UFO x={70} y={206} s={0.8} seed={3031} /> },
       { z: -0.35, node: <SAMap x={300} y={148} s={0.78} seed={3032} /> },
+      { z: 0.48, node: <LlamaNeck x={566} y={238} s={1} flip seed={3033} /> },
       { z: 0.5, node: <LlamaHead x={566} y={238} s={1} flip wide seed={3033} /> },
       peek(464, 268),
       { z: 0, node: <>
