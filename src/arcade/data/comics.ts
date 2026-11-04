@@ -466,6 +466,51 @@ export const COMICS: Comic[] = [
       { frame: 'He / She can ___ well.', ja: '彼／彼女は〜をじょうずにできます。', ex: 'He can play the piano well.' },
     ],
   },
+  {
+    id: 'alien-japan', gid: 'g5', units: ['u7'],
+    title: 'Welcome to Japan, Zib!', titleJa: 'ようこそ日本へ、ジブ！',
+    blurb: 'Zib, Pip and Blorp visit Mount Tsukuba, Ushiku Buddha and JAXA. Where do you want to go?',
+    panels: [
+      { id: 'j1', size: 'wide', peek: { en: 'Japan', ja: '日本' }, lines: [
+        { who: 'nar', en: 'Zib, Pip and Blorp visit Tsukuba.', ja: 'ジブたちがつくばにやって来た。', x: 2.5, y: 4, w: 28, tail: 'n' },
+        { who: 'mei', en: 'Welcome to Japan!', ja: 'ようこそ日本へ！', x: 36, y: 4, w: 22, tail: 'b' },
+        { who: 'sora', en: 'Where do you want to go in Japan?', ja: '日本ではどこへ行きたい？', x: 62, y: 4, w: 30, tail: 'b' },
+      ] },
+      { id: 'j2', size: 'sq', peek: { en: 'beautiful', ja: '美しい' }, lines: [
+        { who: 'mei', en: 'Why do you want to go to Mount Tsukuba?', ja: 'どうして筑波山に行きたいの？', x: 4, y: 4, w: 48, tail: 'b' },
+        { who: 'zib', en: 'I want to see the view. It is very beautiful!', ja: '景色が見たいんだ。とても美しいよ！', x: 40, y: 27, w: 53, tail: 'b' },
+      ] },
+      { id: 'j3', size: 'sq', peek: { en: 'famous', ja: '有名な' }, lines: [
+        { who: 'sora', en: 'This is Ushiku Buddha. It is very big!', ja: 'これは牛久大仏。とても大きいよ！', x: 4, y: 4, w: 48, tail: 'b' },
+        { who: 'pip', en: 'It is famous! I want to take a picture here.', ja: '有名なんだね！ここで写真をとりたい。', x: 4, y: 30, w: 50, tail: 'b' },
+      ] },
+      { id: 'j4', size: 'sq', peek: { en: 'cool', ja: 'かっこいい' }, lines: [
+        { who: 'sora', en: 'This is JAXA. It is famous for rockets.', ja: 'ここはJAXA。ロケットで有名だよ。', x: 4, y: 4, w: 50, tail: 'b' },
+        { who: 'pip', en: 'I want to see a rocket. It is very cool!', ja: 'ロケットが見たい。とてもかっこいい！', x: 4, y: 30, w: 50, tail: 'b' },
+      ] },
+      { id: 'j5', size: 'sq', peek: { en: 'buy', ja: '買う' }, lines: [
+        { who: 'mei', en: 'What do you want to do, Blorp?', ja: 'ブロープは何をしたい？', x: 4, y: 4, w: 44, tail: 'b' },
+        { who: 'blorp', en: 'I want to eat ice cream. And I want to buy a hat, too.', ja: 'アイスを食べたい。それに、ぼうしも買いたい。', x: 36, y: 25, w: 56, tail: 'b' },
+      ] },
+      { id: 'j6', size: 'wide', peek: { en: 'wonderful', ja: 'すばらしい' }, lines: [
+        { who: 'zib', en: 'Japan is wonderful. Thank you, Mei!', ja: '日本はすばらしい。ありがとう、メイ！', x: 2.5, y: 4, w: 32, tail: 'b' },
+        { who: 'mei', en: 'Welcome to Japan any time!', ja: 'いつでも日本へようこそ！', x: 40, y: 4, w: 24, tail: 'b' },
+        { who: 'blorp', en: 'One more ice cream, please!', ja: 'もう1つアイスをください！', x: 68, y: 4, w: 25, tail: 'b' },
+      ] },
+    ],
+    quiz: [
+      { q: '“___ do you want to go in Japan?”', ja: '「日本ではどこへ行きたい？」', right: 'Where', wrong: ['Who', 'What', 'Which'] },
+      { q: 'Zib: “I want to go to Mount Tsukuba. I want to ___ the view.”', ja: '「筑波山に行きたい。景色を見たい。」', right: 'see', wrong: ['eat', 'buy', 'swim'] },
+      { q: 'What is Ushiku Buddha like?', ja: '牛久大仏はどんな大仏？', right: 'It is very big.', wrong: ['It is very small.', 'It is very cold.', 'It is very shy.'] },
+      { q: 'Pip wants to see a ___ at JAXA.', ja: 'ピップはJAXAで何を見たい？', right: 'rocket', wrong: ['castle', 'zoo', 'shrine'] },
+      { q: 'Blorp: “I want to eat ice cream. And I want to buy a hat, ___.”', ja: '「アイスを食べたい。ぼうしも買いたい。」', right: 'too', wrong: ['two', 'to', 'how'] },
+    ],
+    talk: [
+      { frame: 'Where do you want to go in Japan? — I want to go to ___.', ja: '日本ではどこへ行きたい？—〜へ行きたいです。', ex: 'I want to go to Nara.' },
+      { frame: 'Why do you want to go to ___? — I want to see ___.', ja: 'どうして〜へ行きたいの？—〜が見たいからです。', ex: 'I want to see the castle.' },
+      { frame: 'It is famous for ___. / It is very ___.', ja: '〜で有名です。／とても〜です。', ex: 'Kyoto is famous for its temples.' },
+    ],
+  },
 ];
 
 export function comicsFor(gid: string, uid: string): Comic[] {
