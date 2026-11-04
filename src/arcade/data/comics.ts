@@ -557,6 +557,51 @@ export const COMICS: Comic[] = [
       { frame: 'He/She is good at ___. He/She can ___ well.', ja: '彼／彼女は〜がとくいです。〜が上手にできます。', ex: 'He is good at cooking. He can cook curry well.' },
     ],
   },
+  {
+    id: 'alien-dodgeball', gid: 'g5', units: ['u3'],
+    title: 'Can Blorp Play Dodgeball?', titleJa: 'ブロープはドッジボールができる？',
+    blurb: 'Zib, Pip and Blorp visit the gym. Zib can’t catch and Pip can’t run fast. Can Blorp play?',
+    panels: [
+      { id: 'd1', size: 'wide', peek: { en: 'play', ja: '（スポーツを）する' }, lines: [
+        { who: 'nar', en: 'Zib, Pip and Blorp visit the gym.', ja: 'ジブたちが体育館にやってきた。', x: 2.5, y: 4, w: 28, tail: 'n' },
+        { who: 'sora', en: 'Can you play dodgeball?', ja: 'ドッジボールはできる？', x: 35, y: 4, w: 26, tail: 'b' },
+        { who: 'zib', en: 'Yes, I can! I can run very fast.', ja: 'うん、できるよ！とても速く走れるんだ。', x: 64, y: 4, w: 27, tail: 'b' },
+      ] },
+      { id: 'd2', size: 'sq', peek: { en: 'catch', ja: 'とる、つかまえる' }, lines: [
+        { who: 'mei', en: 'Can you catch the ball, Zib?', ja: 'ジブ、ボールをとれる？', x: 4, y: 4, w: 46, tail: 'b' },
+        { who: 'zib', en: 'No, I can’t. Oh no!', ja: 'ううん、とれない。あーあ！', x: 50, y: 24, w: 41, tail: 'b' },
+      ] },
+      { id: 'd3', size: 'sq', peek: { en: 'run', ja: '走る' }, lines: [
+        { who: 'sora', en: 'Can you run fast, Pip?', ja: 'ピップ、速く走れる？', x: 4, y: 4, w: 44, tail: 'b' },
+        { who: 'pip', en: 'No, I can’t. But I can catch well!', ja: 'ううん、走れない。でも、じょうずにとれるよ！', x: 40, y: 24, w: 52, tail: 'b' },
+      ] },
+      { id: 'd4', size: 'sq', peek: { en: 'jump', ja: '跳ぶ' }, lines: [
+        { who: 'mei', en: 'Blorp, can you play dodgeball?', ja: 'ブロープ、ドッジボールはできる？', x: 4, y: 4, w: 50, tail: 'b' },
+        { who: 'blorp', en: 'No, I can’t. I can’t run. I can’t jump.', ja: 'ううん、できない。走れないし、跳べない。', x: 40, y: 28, w: 52, tail: 'b' },
+      ] },
+      { id: 'd5', size: 'sq', peek: { en: 'see', ja: '見る、見える' }, lines: [
+        { who: 'zib', en: 'Wow! Blorp can see all the balls!', ja: 'わあ！ブロープは全部のボールが見えてる！', x: 4, y: 4, w: 54, tail: 'b' },
+        { who: 'blorp', en: 'That’s OK. I can play!', ja: 'だいじょうぶ。ぼく、できるよ！', x: 44, y: 28, w: 47, tail: 'b' },
+      ] },
+      { id: 'd6', size: 'wide', peek: { en: 'happy', ja: '楽しい、幸せな' }, lines: [
+        { who: 'sora', en: 'You can play dodgeball very well, Blorp!', ja: 'ブロープ、ドッジボールがとてもじょうずだね！', x: 2.5, y: 4, w: 31, tail: 'b' },
+        { who: 'blorp', en: 'Thank you! I can’t run, but I can see!', ja: 'ありがとう！走れないけど、見えるんだ！', x: 38, y: 4, w: 27, tail: 'b' },
+        { who: 'zib', en: 'Can we play one more game?', ja: 'もう1しあいできる？', x: 69, y: 4, w: 22, tail: 'b' },
+      ] },
+    ],
+    quiz: [
+      { q: 'Can Zib catch the ball?', ja: 'ジブはボールをとれる？', right: 'No, he can’t.', wrong: ['Yes, he can.', 'Yes, he is.', 'No, he isn’t.'] },
+      { q: 'Pip: “I can ___ well.”', ja: 'ピップ：「じょうずに〜できるよ。」', right: 'catch', wrong: ['fly', 'sing', 'cook'] },
+      { q: '“Can you play dodgeball?” — “No, I ___.”', ja: '「ドッジボールはできる？」「ううん、できない。」', right: 'can’t', wrong: ['am not', 'don’t', 'isn’t'] },
+      { q: 'Blorp can’t run, but he can ___ the balls.', ja: 'ブロープは走れないけど、ボールが〜。', right: 'see', wrong: ['eat', 'sing', 'cook'] },
+      { q: 'Zib can run very ___.', ja: 'ジブはとても〜走れる。', right: 'fast', wrong: ['slow', 'sad', 'cold'] },
+    ],
+    talk: [
+      { frame: 'Can you ___? — Yes, I can. / No, I can’t.', ja: '〜できますか？—はい、できます。／いいえ、できません。', ex: 'Can you play the piano? Yes, I can.' },
+      { frame: 'I can ___ well. / I can’t ___.', ja: '私は上手に〜できます。／〜できません。', ex: 'I can swim well. I can’t play the recorder.' },
+      { frame: 'I can’t ___. But I can ___.', ja: '〜はできません。でも〜はできます。', ex: 'I can’t run fast. But I can catch well.' },
+    ],
+  },
 ];
 
 export function comicsFor(gid: string, uid: string): Comic[] {
