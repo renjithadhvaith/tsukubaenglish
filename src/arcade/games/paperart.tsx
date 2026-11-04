@@ -1033,6 +1033,110 @@ function ballPile(x: number, y: number, seed: number) {
   return <><DBall x={x} y={y} r={15} seed={seed} /><DBall x={x + 28} y={y + 4} r={14} seed={seed + 1} /><DBall x={x + 13} y={y - 20} r={13} seed={seed + 2} /></>;
 }
 
+/* ---------- props for comics 16–17 (v45): Peru, Bolivia and Kerala for ES Grade 6 Units 4–5 ---------- */
+const LL = { fur: '#F1E2C4', fur2: '#D9C3A0', face: '#F6EBD6', hoof: '#8A6A4A' };
+/** llama head (faces right; chew = open mouth; antenna = a green antenna with a yellow ball in its mouth) */
+function LlamaHead({ x, y, s = 1, flip = false, chew = false, antenna = false, wide = false, seed = 3100 }: { x: number; y: number; s?: number; flip?: boolean; chew?: boolean; antenna?: boolean; wide?: boolean; seed?: number }) {
+  return (<g transform={`translate(${x} ${y}) scale(${flip ? -s : s} ${s})`}>
+    <P d={blob(-6, -17, 3.4, 9, seed + 1, 0.04)} c={LL.fur2} sh /><P d={blob(5, -17, 3.4, 9, seed + 2, 0.04)} c={LL.fur2} sh />
+    <P d={blob(-6, -17, 1.4, 6, seed + 5, 0.03)} c={C.pink} /><P d={blob(5, -17, 1.4, 6, seed + 6, 0.03)} c={C.pink} />
+    <P d={blob(0, -9, 10, 6, seed + 7, 0.08)} c={LL.fur} />
+    <P d={blob(2, 0, 14, 11, seed + 3)} c={LL.fur} sh />
+    <P d={blob(14, 4, 8.5, 6.5, seed + 4)} c={LL.face} />
+    {wide ? <><circle cx={5} cy={-2} r={4.2} fill="#fff" stroke={LL.fur2} strokeWidth={1} /><circle cx={6} cy={-2} r={1.9} fill="#231915" /></>
+      : <><circle cx={5} cy={-2} r={2.4} fill="#231915" /><circle cx={4.4} cy={-2.8} r={0.8} fill="#fff" /></>}
+    <circle cx={20} cy={2} r={0.9} fill="#7A5A44" />
+    {chew ? <ellipse cx={15} cy={8} rx={4.4} ry={2.6} fill="#7A2C2A" /> : L('M11 8Q16 10 21 6', '#7A5A44', 1.4)}
+    {antenna && <g className="pc-sway">{L('M15 8L30 -2', '#5DAE45', 2.6)}<circle cx={31} cy={-3} r={4} fill={C.yellow} stroke="#FFFBF2" strokeWidth={1} /></g>}
+  </g>);
+}
+/** a paper llama (faces right, about 150 tall at s=1; feet at (x,y)) */
+function Llama({ x, y, s = 1, flip = false, chew = false, antenna = false, blanket = true, seed = 3110 }: { x: number; y: number; s?: number; flip?: boolean; chew?: boolean; antenna?: boolean; blanket?: boolean; seed?: number }) {
+  return (<g transform={`translate(${x} ${y}) scale(${flip ? -s : s} ${s})`}>
+    <ellipse cx={0} cy={1} rx={34} ry={4} fill="#3a2410" opacity={0.14} />
+    {[-26, -14, 10, 22].map((lx, i) => <g key={i}><P d={rr(lx - 3.5, -48, 7, 46, 3, seed + i)} c={LL.fur2} sh /><P d={blob(lx, -2, 5.2, 3, seed + 9 + i)} c={LL.hoof} /></g>)}
+    <P d={blob(-36, -68, 6.5, 5, seed + 20)} c={LL.fur} />
+    <P d={cut([[16, -72], [30, -72], [40, -118], [26, -122]], seed + 21, 0.6)} c={LL.fur} sh />
+    <P d={blob(24, -88, 10, 8, seed + 22, 0.12)} c={LL.fur} /><P d={blob(30, -104, 9, 7, seed + 23, 0.12)} c={LL.fur} />
+    <P d={blob(0, -58, 35, 23, seed + 24, 0.1, 14)} c={LL.fur} sh />
+    {blanket && <g><P d={rr(-18, -80, 36, 17, 3, seed + 25)} c={C.red} /><P d={rr(-18, -74, 36, 3.2, 1, seed + 26)} c={C.yellow} /><P d={rr(-18, -69, 36, 2.6, 1, seed + 27)} c={C.blue} /><circle cx={-18} cy={-62} r={1.8} fill={C.yellow} /><circle cx={-10} cy={-62} r={1.8} fill={C.yellow} /><circle cx={-2} cy={-62} r={1.8} fill={C.yellow} /><circle cx={6} cy={-62} r={1.8} fill={C.yellow} /><circle cx={14} cy={-62} r={1.8} fill={C.yellow} /></g>}
+    <LlamaHead x={36} y={-126} s={1} chew={chew} antenna={antenna} seed={seed + 30} />
+  </g>);
+}
+/** Machu Picchu: green peak, side mountains and stone terraces (about 150 tall, 300 wide at s=1; base centre at (x,y)) */
+function MachuPicchu({ x, y, s = 1, seed = 3300 }: { x: number; y: number; s?: number; seed?: number }) {
+  const hut = (hx: number, hy: number, w: number, k: number) => <g key={k}><P d={rr(hx, hy - 12, w, 12, 1, seed + 40 + k, 0.4)} c="#CFC6B4" sh /><P d={cut([[hx - 2, hy - 12], [hx + w / 2, hy - 22], [hx + w + 2, hy - 12]], seed + 50 + k, 0.3)} c="#D9B77E" /></g>;
+  return (<g transform={`translate(${x} ${y}) scale(${s})`}>
+    <P d={cut([[-170, 0], [-120, -78], [-80, -50], [-50, 0]], seed, 0.8)} c="#8FB57A" sh />
+    <P d={cut([[60, 0], [110, -90], [150, -60], [190, 0]], seed + 1, 0.8)} c="#7FA86C" sh />
+    <P d={cut([[-34, 0], [-12, -118], [2, -152], [16, -120], [46, 0]], seed + 2, 0.8)} c="#4E8A4A" sh />
+    <P d={cut([[2, -152], [16, -120], [26, -60], [8, -92]], seed + 3, 0.6)} c="#6FAA5F" />
+    <g className="pc-drift"><P d={blob(-6, -138, 26, 8, seed + 4)} c="#FFFFFF" op={0.85} /></g>
+    <P d={cut([[-120, 0], [-100, -22], [100, -22], [130, 0]], seed + 5, 0.9)} c="#9CCB7A" />
+    <P d={cut([[-140, 0], [-118, -10], [118, -10], [150, 0]], seed + 6, 0.9)} c="#8CC66D" />
+    {[[-70, -22, 20], [-30, -22, 24], [14, -22, 18], [52, -22, 22]].map(([hx, hy, w], i) => hut(hx, hy, w, i))}
+    {[[-90, -10, 36], [-12, -10, 30], [60, -10, 34]].map(([hx, hy, w], i) => <P key={i} d={rr(hx, hy - 6, w, 6, 1, seed + 60 + i, 0.4)} c="#CFC6B4" />)}
+  </g>);
+}
+/** a poster map on legs: South America with Peru (red) and Bolivia (yellow) */
+function SAMap({ x, y, s = 1, seed = 3400 }: { x: number; y: number; s?: number; seed?: number }) {
+  const poly = (pts: [number, number][]) => cut(pts.map(([a, b]) => [a - 50, b - 62] as [number, number]), seed + 3, 0.5, 10);
+  return (<g transform={`translate(${x} ${y}) scale(${s})`}>
+    {L('M-34 70L-44 150M34 70L44 150', C.wood2, 4)}
+    <P d={rr(-66, -84, 132, 160, 5, seed)} c={C.wood} sh /><P d={rr(-60, -78, 120, 148, 3, seed + 1)} c="#CDE9F6" />
+    <P d={poly([[28, 8], [45, 0], [62, 6], [82, 16], [98, 32], [98, 46], [86, 60], [70, 78], [58, 96], [48, 118], [40, 130], [34, 112], [32, 90], [26, 70], [14, 52], [12, 36], [8, 24], [18, 14]])} c="#9CCB7A" />
+    <P d={poly([[10, 30], [24, 24], [42, 34], [46, 44], [34, 56], [28, 60], [12, 44]])} c={C.red} />
+    <P d={poly([[46, 44], [60, 48], [62, 62], [52, 74], [40, 72], [34, 58]])} c={C.yellow} />
+    <Txt x={-27} y={-14} s={7} t="PERU" c="#fff" /><Txt x={4} y={22} s={6.5} t="BOLIVIA" c={C.navy} />
+  </g>);
+}
+/** poster map of India with a red pin on Kerala (south-west coast) */
+function IndiaMap({ x, y, s = 1, seed = 3500 }: { x: number; y: number; s?: number; seed?: number }) {
+  const poly = (pts: [number, number][]) => cut(pts.map(([a, b]) => [a - 40, b - 56] as [number, number]), seed + 3, 0.5, 10);
+  return (<g transform={`translate(${x} ${y}) scale(${s})`}>
+    <P d={rr(-52, -72, 104, 138, 5, seed)} c={C.paper} sh /><P d={rr(-47, -67, 94, 128, 3, seed + 1)} c="#CDE9F6" />
+    <P d={poly([[20, 0], [42, 6], [60, 4], [74, 16], [66, 28], [80, 38], [70, 54], [58, 66], [52, 92], [44, 110], [36, 92], [28, 70], [14, 52], [18, 38], [6, 28], [14, 14]])} c="#F2C46B" />
+    <g className="pc-pop"><circle cx={-6} cy={34} r={5} fill={C.red} stroke="#fff" strokeWidth={1.4} /></g>
+    <Txt x={-2} y={-52} s={9} t="INDIA" c={C.navy} /><Txt x={-14} y={52} s={6.5} t="KERALA" c={C.red2} />
+  </g>);
+}
+/** miniature wooden Kerala houseboat with an arched thatch roof (about 90 wide; base centre at (x,y)) */
+function Houseboat({ x, y, s = 1, rot = 0, seed = 3600 }: { x: number; y: number; s?: number; rot?: number; seed?: number }) {
+  return (<g transform={`translate(${x} ${y}) rotate(${rot}) scale(${s})`}>
+    <ellipse cx={0} cy={1} rx={46} ry={3} fill="#3a2410" opacity={0.16} />
+    <P d={cut([[-48, -20], [-42, -2], [42, -2], [48, -20]], seed, 0.5)} c={C.wood2} sh />
+    <P d={rr(-44, -22, 88, 4, 1, seed + 1, 0.3)} c={C.yellow} />
+    <P d={rr(-32, -36, 64, 15, 2, seed + 2, 0.4)} c={C.wood3} />
+    {[-22, -8, 6, 20].map((wx, i) => <rect key={i} x={wx} y={-33} width={8} height={8} rx={1.5} fill="#FFF6D0" stroke={C.wood2} strokeWidth={1} />)}
+    <P d="M-38 -36Q0 -68 38 -36Z" c="#E0C07A" sh />
+    {[-24, -12, 0, 12, 24].map((rx, i) => <path key={i} d={`M${rx} -38Q${rx * 0.9} -52 ${rx * 0.7} -58`} stroke="#B89348" strokeWidth={1.3} fill="none" opacity={0.8} />)}
+  </g>);
+}
+/** miniature carved snake boat: long hull, raised snake-head prow, little rowers (about 150 long; centre of the hull at (x,y)) */
+function SnakeBoat({ x, y, s = 1, rot = 0, flip = false, seed = 3700 }: { x: number; y: number; s?: number; rot?: number; flip?: boolean; seed?: number }) {
+  return (<g transform={`translate(${x} ${y}) rotate(${rot}) scale(${flip ? -s : s} ${s})`}>
+    <ellipse cx={0} cy={2} rx={66} ry={3} fill="#3a2410" opacity={0.16} />
+    <P d={cut([[-70, -30], [-78, -14], [-60, 0], [60, 0], [70, -10], [66, -24], [88, -52]], seed, 0.5)} c={C.wood2} sh />
+    <P d={cut([[-62, -10], [-60, 0], [60, 0], [64, -10]], seed + 1, 0.4)} c={C.red} />
+    <P d={rr(-60, -9, 120, 3, 1, seed + 2, 0.3)} c={C.yellow} />
+    <P d={cut([[62, -12], [72, -26], [82, -46], [92, -50], [96, -42], [86, -26], [74, -4]], seed + 3, 0.4)} c={C.red} sh />
+    <P d={blob(92, -50, 8, 6, seed + 4)} c={C.yellow} sh /><circle cx={94} cy={-52} r={1.4} fill="#231915" />
+    {[-52, -38, -24, -10, 4, 18, 32, 46].map((rx, i) => <g key={i}>{L(`M${rx} -12L${rx - 8} 8`, C.wood3, 1.6)}<P d={rr(rx - 3, -20, 6, 9, 2, seed + 10 + i, 0.3)} c={i % 2 ? C.white : C.yellow} /><circle cx={rx} cy={-23} r={3.2} fill={C.skinS} /></g>)}
+  </g>);
+}
+/** Peruvian wool hat (chullo) for Zib: drawn on the head (hat node, origin = head centre); his antennas poke out of the top */
+function Chullo({ seed = 3200 }: { seed?: number }) {
+  return (<g>
+    <P d={rr(-25, -14, 9, 26, 3, seed)} c="#E8554E" sh /><P d={rr(16, -14, 9, 26, 3, seed + 1)} c="#E8554E" sh />
+    <rect x={-25} y={-4} width={9} height={3} fill={C.yellow} /><rect x={16} y={-4} width={9} height={3} fill={C.yellow} /><rect x={-25} y={3} width={9} height={3} fill={C.blue} /><rect x={16} y={3} width={9} height={3} fill={C.blue} />
+    <circle cx={-21} cy={15} r={2.6} fill={C.yellow} /><circle cx={21} cy={15} r={2.6} fill={C.yellow} />
+    <P d={blob(0, -19, 22, 8.5, seed + 2, 0.03)} c="#E8554E" sh />
+    <P d={rr(-21, -17, 42, 5, 1, seed + 3, 0.3)} c={C.yellow} />{L('M-20 -14L-15 -17L-10 -14L-5 -17L0 -14L5 -17L10 -14L15 -17L20 -14', C.blue, 1.5)}
+    {L('M-7 -22L-13 -36M7 -22L13 -36', '#5DAE45', 2.6)}<P d={blob(-13, -38, 4.4, 4.4, seed + 4)} c={C.yellow} sh /><P d={blob(13, -38, 4.4, 4.4, seed + 5)} c={C.pink2} sh />
+    <P d={blob(0, -29, 5, 5, seed + 6)} c={C.blue} sh />
+  </g>);
+}
+
 const SCENES: Record<string, Scene[]> = {
   backpack: [
     /* 1 · Mei's room, Saturday morning: "I have had this backpack for nine years." */
@@ -2289,6 +2393,171 @@ const SCENES: Record<string, Scene[]> = {
         <DBall x={378} y={288} r={13} seed={2887} />
       </> },
       { z: 0.9, node: <>{ballPile(556, 292, 2888)}</> },
+    ] },
+  ],
+  'alien-peru': [
+    /* 1 · inside the UFO, over South America */
+    { ...WIDE, layers: [
+      { z: -1, node: <>{room(600, 300, '#4A5A82', 3000)}<P d={rr(-40, 262, 680, 100, 0, 3001)} c="#33415F" /></> },
+      { z: -0.8, node: <Window x={150} y={34} w={320} h={142} seed={3002}>
+        <rect x={150} y={34} width={320} height={142} fill="#BFE3F5" />
+        <Tsukuba x0={140} x1={480} y={176} h={74} c="#9A97CF" seed={3003} />
+        <g className="pc-drift"><Cloud x={220} y={70} s={0.8} seed={3004} /></g><g className="pc-drift2"><Cloud x={400} y={92} s={0.6} seed={3005} /></g>
+        <P d={band(140, 480, 160, 5, 3, 200, 3006)} c="#7DB868" /></Window> },
+      { z: -0.55, node: <SAMap x={70} y={160} s={0.62} seed={3007} /> },
+      peek(548, 250),
+      { z: 0, node: <>
+        <Alien x={290} y={298} h={118} kind="pip" armL={-30} armR={30} mouth="open" seed={301} />
+        <Alien x={462} y={298} h={132} kind="zib" flip armR={-100} mouth="open" bow={C.red} seed={302} />
+        <Alien x={556} y={298} h={108} kind="blorp" flip armL={160} animL="pc-cheer" armR={-14} mouth="open" seed={303} />
+      </> },
+      { z: 0.9, node: <><P d={rr(-30, 272, 400, 50, 8, 3008)} c="#3B4A70" sh />{[20, 60, 100, 140].map((lx, i) => <g key={i} className={i % 2 ? 'pc-twinkle' : 'pc-twinkle2'}><circle cx={lx} cy={288} r={4.5} fill={[C.yellow, C.pink2, C.green, C.sky2][i]} /></g>)}</> },
+    ] },
+    /* 2 · Machu Picchu */
+    { ...SQ, layers: [
+      { z: -1, node: <><rect x={-40} y={-40} width={380} height={380} fill="#CFE9F7" /><Cloud x={80} y={70} s={0.7} seed={3010} cls="pc-drift" /></> },
+      { z: -0.8, node: <MachuPicchu x={198} y={262} s={0.78} seed={3011} /> },
+      { z: -0.55, node: <P d={band(-40, 340, 252, 4, 3, 340, 3012)} c={C.grass} /> },
+      peek(140, 262),
+      { z: 0, node: <>
+        <Alien x={52} y={298} h={138} kind="zib" armL={-30} armR={30} mouth="open" seed={304} />
+        <Alien x={128} y={298} h={110} kind="pip" armL={160} animL="pc-cheer" armR={-14} mouth="open" seed={305} />
+      </> },
+      bushFg(300, 3013),
+    ] },
+    /* 3 · the llama chews Zib's antenna */
+    { ...SQ, layers: [
+      ...parkBg(300, '#DDEEF7', 3020, [-60, 140]),
+      peek(200, 286),
+      { z: 0, node: <>
+        <Alien x={44} y={298} h={106} kind="blorp" armL={-30} armR={30} mouth="o" seed={306} />
+        <Alien x={196} y={298} h={126} kind="zib" mouth="o" armL={-60} armR={60} seed={307} />
+        <Llama x={126} y={298} s={1} chew seed={3021} />
+        <Burst x={262} y={214} r={26} t="CHOMP!" ts={10} seed={3022} />
+      </> },
+      bushFg(300, 3023),
+    ] },
+    /* 4 · Bolivia is next to Peru */
+    { ...WIDE, layers: [
+      ...parkBg(600, '#F9E3C0', 3030, [330, 590]),
+      { z: -0.4, node: <UFO x={70} y={206} s={0.8} seed={3031} /> },
+      { z: -0.35, node: <SAMap x={300} y={148} s={0.78} seed={3032} /> },
+      { z: 0.5, node: <LlamaHead x={566} y={238} s={1} flip wide seed={3033} /> },
+      peek(464, 268),
+      { z: 0, node: <>
+        <Alien x={226} y={296} h={112} kind="pip" armL={-30} armR={30} mouth="open" seed={308} />
+        <Alien x={382} y={296} h={130} kind="zib" flip armR={-100} mouth="open" bow={C.red} seed={309} />
+        <Alien x={470} y={296} h={106} kind="blorp" armL={160} animL="pc-cheer" armR={-14} mouth="open" seed={310} />
+      </> },
+      { z: 0.9, node: <><Rock x={566} y={296} rx={52} ry={38} seed={3034} /><P d={blob(-6, 322, 70, 26, 3035, 0.1)} c={C.leaf} sh /></> },
+    ] },
+    /* 5 · Uyuni: the sky in the water */
+    { ...SQ, layers: [
+      { z: -1, node: <><rect x={-40} y={-40} width={380} height={196} fill="#BFE3F5" /><g className="pc-drift"><Cloud x={60} y={64} s={0.6} seed={3040} /></g>
+        <rect x={-40} y={156} width={380} height={200} fill="#B6DDF1" />
+        <g transform="translate(0 312) scale(1 -1)" opacity={0.5}><Cloud x={60} y={64} s={0.6} seed={3040} /></g></> },
+      { z: -0.8, node: <>
+        <Tsukuba x0={-30} x1={330} y={156} h={34} c="#9A97CF" seed={3041} />
+        <g transform="translate(0 312) scale(1 -1)" opacity={0.4}><Tsukuba x0={-30} x1={330} y={156} h={34} c="#9A97CF" seed={3041} /></g>
+        <rect x={-40} y={155} width={380} height={2} fill="#fff" opacity={0.9} /></> },
+      { z: -0.55, node: <g className="pc-waves">{[[60, 246, 44], [180, 262, 56], [250, 238, 36], [110, 282, 50]].map(([wx, wy, ww], i) => <path key={i} d={`M${wx - ww / 2} ${wy}Q${wx} ${wy - 3} ${wx + ww / 2} ${wy}`} stroke="#fff" strokeWidth={1.6} fill="none" opacity={0.8} />)}</g> },
+      peek(230, 256),
+      { z: 0, node: <>
+        <g transform="translate(0 444) scale(1 -1)" opacity={0.5}>
+          <Alien x={74} y={222} h={84} kind="zib" mouth="open" bow={C.red} armL={-30} armR={30} seed={311} />
+          <Alien x={142} y={222} h={74} kind="pip" mouth="smile" armL={-30} armR={30} seed={312} />
+          <Alien x={222} y={222} h={80} kind="blorp" mouth="open" armL={160} armR={-14} seed={313} />
+        </g>
+        <Alien x={74} y={222} h={84} kind="zib" mouth="open" bow={C.red} armL={-30} armR={30} seed={311} />
+        <Alien x={142} y={222} h={74} kind="pip" mouth="smile" armL={-30} armR={30} seed={312} />
+        <Alien x={222} y={222} h={80} kind="blorp" mouth="open" armL={160} animL="pc-wave" armR={-14} seed={313} />
+      </> },
+      { z: 0.9, node: <><P d={blob(20, 318, 60, 22, 3042, 0.12)} c="#FFFFFF" sh /><P d={blob(292, 322, 56, 20, 3043, 0.12)} c="#F2FAFF" sh /></> },
+    ] },
+    /* 6 · home: the llama is in the UFO */
+    { ...WIDE, layers: [
+      ...parkBg(600, '#F9D9B0', 3050, [10, 250], 0.55),
+      { z: -0.3, node: <UFO x={512} y={168} s={1.3} seed={3051} /> },
+      { z: -0.25, node: <LlamaHead x={512} y={134} s={0.62} wide antenna chew seed={3052} /> },
+      peek(236, 256),
+      { z: 0, node: <>
+        <Alien x={76} y={296} h={118} kind="pip" armL={160} animL="pc-cheer" armR={-14} mouth="open" seed={314} />
+        <Alien x={222} y={296} h={132} kind="zib" mouth="smile" bow={C.red} armL={-30} armR={30} seed={315} />
+        <Alien x={448} y={296} h={112} kind="blorp" armR={-130} armL={-14} mouth="o" seed={316} />
+      </> },
+      bushFg(600, 3053),
+    ] },
+  ],
+  'alien-kerala': [
+    /* 1 · the houseboat */
+    { ...WIDE, layers: [
+      { z: -1, node: schoolBg(600, 300, '#F6E7C8', 3100, [470, 88]) },
+      peek(512, 244),
+      { z: 0, node: <>
+        <Alien x={80} y={294} h={130} kind="zib" mouth="open" bow={C.red} armL={-30} armR={30} seed={321} />
+        <Alien x={156} y={294} h={110} kind="pip" mouth="smile" armL={-20} armR={20} seed={322} />
+        <Person x={310} y={292} h={170} who="mei" armL={-20} armR={14} mouth="open" seed={323} />
+        <Person x={500} y={296} h={172} who="sora" flip armR={-14} armL={-20} mouth="smile" seed={324} />
+      </> },
+      { z: 0.9, node: <Desk x={218} y={256} w={190} seed={3101} /> },
+      { z: 0.95, node: <Houseboat x={312} y={250} s={1.1} seed={3102} /> },
+    ] },
+    /* 2 · Kerala is in south India */
+    { ...SQ, layers: [
+      { z: -1, node: schoolBg(300, 300, '#F6E7C8', 3110, [214, 40]) },
+      { z: -0.55, node: <IndiaMap x={146} y={216} s={0.9} seed={3111} /> },
+      peek(44, 250),
+      { z: 0, node: <>
+        <Alien x={50} y={298} h={118} kind="pip" mouth="open" armL={-30} armR={30} seed={325} />
+        <Person x={246} y={304} h={158} who="mei" flip armR={-100} armL={-20} mouth="open" seed={326} />
+      </> },
+      { z: 0.9, node: <Desk x={-20} y={286} w={340} seed={3112} /> },
+    ] },
+    /* 3 · snake boats! */
+    { ...SQ, layers: [
+      { z: -1, node: schoolBg(300, 300, '#F6E7C8', 3120, [214, 40]) },
+      peek(152, 244),
+      { z: 0, node: <>
+        <Alien x={56} y={296} h={124} kind="blorp" armL={160} animL="pc-cheer" armR={-160} animR="pc-cheer2" mouth="o" seed={327} />
+        <Person x={246} y={304} h={160} who="mei" flip armR={-100} armL={-20} mouth="smile" seed={328} />
+      </> },
+      { z: 0.9, node: <Desk x={-20} y={264} w={340} seed={3121} /> },
+      { z: 0.95, node: <><SnakeBoat x={170} y={258} s={0.62} seed={3122} /><SnakeBoat x={170} y={284} s={0.5} rot={0} seed={3123} /></> },
+    ] },
+    /* 4 · the Peru hat */
+    { ...SQ, layers: [
+      { z: -1, node: schoolBg(300, 300, '#F6E7C8', 3130, [30, 36]) },
+      { z: -0.55, node: <><Shelf x={96} y={178} w={104} h={6} seed={3131} /><Houseboat x={150} y={176} s={0.5} seed={3132} /></> },
+      peek(236, 262),
+      { z: 0, node: <>
+        <Alien x={58} y={298} h={116} kind="pip" mouth="open" armL={-30} armR={30} seed={329} />
+        <Alien x={224} y={298} h={134} kind="zib" hat={<Chullo seed={3133} />} mouth="open" armL={-30} armR={30} seed={330} />
+      </> },
+      { z: 0.9, node: <P d={blob(150, 330, 90, 26, 3134, 0.1)} c={C.leaf} sh /> },
+    ] },
+    /* 5 · a present for Blorp */
+    { ...SQ, layers: [
+      { z: -1, node: schoolBg(300, 300, '#F6E7C8', 3140, [214, 40]) },
+      peek(92, 244),
+      { z: 0, node: <>
+        <Alien x={70} y={298} h={122} kind="blorp" armL={-40} armR={14} mouth="open" seed={331} holdL={<SnakeBoat x={4} y={-46} s={0.3} seed={3141} />} />
+        <Person x={238} y={304} h={162} who="mei" flip armR={-100} armL={-20} mouth="smile" seed={332} />
+        <Heart x={142} y={196} s={0.9} cls="pc-twinkle" /><Heart x={176} y={206} s={0.65} cls="pc-twinkle2" c="#F7A1B6" />
+      </> },
+      { z: 0.9, node: <Desk x={-20} y={288} w={340} seed={3142} /> },
+    ] },
+    /* 6 · goodbye, UFO */
+    { ...WIDE, layers: [
+      ...parkBg(600, '#CFE9F7', 3150, [330, 590]),
+      { z: -0.35, node: <UFO x={380} y={134} s={1.0} beam seed={3151} /> },
+      peek(464, 262),
+      { z: 0, node: <>
+        <Person x={90} y={296} h={172} who="mei" armL={160} animL="pc-wave" armR={-14} mouth="open" seed={333} />
+        <Alien x={290} y={296} h={130} kind="zib" mouth="open" bow={C.red} hat={<Chullo seed={3152} />} armL={-40} armR={14} seed={334} holdL={<Houseboat x={2} y={-38} s={0.38} seed={3153} />} />
+        <Alien x={370} y={296} h={112} kind="pip" mouth="smile" armL={-40} armR={14} seed={335} holdL={<SnakeBoat x={2} y={-44} s={0.3} seed={3154} />} />
+        <Alien x={452} y={296} h={112} kind="blorp" mouth="open" armL={130} animL="pc-cheer" armR={-14} seed={336} holdL={<SnakeBoat x={-42} y={-86} s={0.3} rot={-30} seed={3155} />} />
+      </> },
+      bushFg(600, 3156),
     ] },
   ],
 };
