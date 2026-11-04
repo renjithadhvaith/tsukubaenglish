@@ -79,14 +79,13 @@ export const C = {
 };
 
 /* ---------- a paper doll (full body). Feet at (x, y), about h tall. ---------- */
-type Who = 'mei' | 'sora' | 'lina' | 'mom' | 'mmom' | 'kid1' | 'kid2';
+type Who = 'mei' | 'sora' | 'lina' | 'mom' | 'kid1' | 'kid2';
 type PersonP = { x: number; y: number; h?: number; who: Who; flip?: boolean; armL?: number; armR?: number; animL?: string; animR?: string; mouth?: 'smile' | 'open' | 'o' | 'flat' | 'sad'; look?: number; boil?: boolean; sit?: boolean; seed?: number; holdR?: ReactNode; holdL?: ReactNode };
-const LOOKS: Record<Who, { skin: string; hair: string; top: string; top2: string; bottom: string; legs: string; shoe: string; style: 'bob' | 'short' | 'braids' | 'pony' | 'curly'; dress?: boolean; collar?: boolean; hood?: boolean; apron?: boolean }> = {
+const LOOKS: Record<Who, { skin: string; hair: string; top: string; top2: string; bottom: string; legs: string; shoe: string; style: 'bob' | 'short' | 'braids' | 'pony' | 'curly'; dress?: boolean; collar?: boolean; hood?: boolean }> = {
   mei: { skin: C.skinM, hair: C.hair, top: C.navy, top2: C.white, bottom: C.navy2, legs: C.skinM, shoe: '#5B3A29', style: 'bob', collar: true },
   sora: { skin: C.skinS, hair: C.hairL, top: C.green, top2: C.green2, bottom: '#56627E', legs: '#56627E', shoe: '#E9E4DA', style: 'short', hood: true },
   lina: { skin: C.skinL, hair: '#1E1612', top: C.yellow, top2: C.orange, bottom: C.yellow, legs: C.skinL, shoe: '#8A4B2A', style: 'braids', dress: true },
   mom: { skin: C.skinL, hair: '#1E1612', top: '#8E6BB8', top2: '#6E4F99', bottom: '#8E6BB8', legs: C.skinL, shoe: '#5B3A29', style: 'pony', dress: true },
-  mmom: { skin: C.skinM, hair: '#6B3038', top: '#F6E7D4', top2: '#E07A8A', bottom: '#C96B78', legs: C.skinM, shoe: '#5B3A29', style: 'pony', dress: true, apron: true },
   kid1: { skin: '#C58B63', hair: '#1E1612', top: '#E8857A', top2: '#C8665C', bottom: '#5C6B8A', legs: '#5C6B8A', shoe: '#6B4A33', style: 'short' },
   kid2: { skin: '#A86F4C', hair: '#1E1612', top: '#7FB6E0', top2: '#5E97C5', bottom: '#7FB6E0', legs: '#A86F4C', shoe: '#6B4A33', style: 'pony', dress: true },
 };
@@ -139,7 +138,6 @@ export function Person(pp: PersonP) {
           <P d={rr(-9, hipY - 15, 18, 8, 3, sd + 14)} c={K.top2} />
           <path d={`M-3 ${bodyTop + 5}l-1 8M3 ${bodyTop + 5}l1 8`} stroke={C.white} strokeWidth={1.2} strokeLinecap="round" />
         </>}
-        {K.apron && <P d={cut([[-12, bodyTop + 10], [12, bodyTop + 10], [14, hipY + 4], [0, hipY + 8], [-14, hipY + 4]], sd + 40, 0.45)} c={K.top2} />}
         {/* neck + head */}
         <P d={rr(-3.5, bodyTop - 5, 7, 7, 2, sd + 15)} c={K.skin} />
         {(K.style === 'bob') && <P d={cut([[-17, headY - 6], [17, headY - 6], [18, headY + 14], [-18, headY + 14]], sd + 16, 0.7)} c={K.hair} sh />}
@@ -881,42 +879,6 @@ function Register({ x, y, s = 1, seed = 1850 }: { x: number; y: number; s?: numb
 }
 
 /* ---------- the scenes of comic 1 ---------- */
-function Umbrella({ x, y, s = 1, c = C.red, seed = 1 }: { x: number; y: number; s?: number; c?: string; seed?: number }) {
-  return (<g transform={`translate(${x} ${y}) scale(${s})`}>
-    <P d={cut([[0, -2], [-40, 12], [-18, 6], [0, 8], [18, 6], [40, 12]], seed, 0.7)} c={c} sh />
-    <path d="M0 6V40" stroke={C.navy} strokeWidth={2.2} strokeLinecap="round" />
-    <P d={blob(0, 42, 4.2, 3.2, seed + 1)} c={c} />
-  </g>);
-}
-function Laptop({ x, y, s = 1, seed = 1, children }: { x: number; y: number; s?: number; seed?: number; children?: ReactNode }) {
-  return (<g transform={`translate(${x} ${y}) scale(${s})`}>
-    <P d={cut([[-48, 10], [48, 10], [40, 20], [-40, 20]], seed, 0.45)} c="#C5CDD6" sh />
-    <P d={rr(-42, -34, 84, 46, 4, seed + 1)} c={C.dark} sh />
-    <P d={rr(-37, -29, 74, 36, 2, seed + 2)} c="#EAF6FF" />
-    {children}
-  </g>);
-}
-function ShoeProp({ x, y, s = 1, c = '#F7F1E6', rot = 0, seed = 1, star = false }: { x: number; y: number; s?: number; c?: string; rot?: number; seed?: number; star?: boolean }) {
-  return (<g transform={`translate(${x} ${y}) rotate(${rot}) scale(${s})`}>
-    <P d={cut([[-20, -4], [8, -8], [24, -1], [22, 8], [-18, 9]], seed, 0.55)} c={c} sh />
-    <P d={cut([[-16, -4], [-4, -16], [8, -13], [6, -4]], seed + 1, 0.4)} c={c} />
-    {star && <Star x={2} y={-2} r={5} seed={seed + 3} />}
-    <P d={rr(-8, 2, 10, 3, 1, seed + 2)} c={C.navy} />
-  </g>);
-}
-function Fridge({ x, y, seed = 1 }: { x: number; y: number; seed?: number }) {
-  return (<g>
-    <P d={rr(x, y, 78, 132, 6, seed)} c="#E7F2F4" sh />
-    <path d={`M${x + 8} ${y + 86}H${x + 70}`} stroke="#C5D5D8" strokeWidth={3} />
-    <P d={rr(x + 66, y + 36, 5, 18, 1, seed + 1)} c={C.grey} />
-    <P d={rr(x + 66, y + 100, 5, 14, 1, seed + 2)} c={C.grey} />
-  </g>);
-}
-function Rain({ seed = 1, x = 0, y = 0 }: { seed?: number; x?: number; y?: number }) {
-  const drops = [[24, 8], [70, 28], [120, 6], [180, 34], [240, 14], [310, 30], [380, 8], [450, 26], [520, 12], [90, 58], [200, 64], [360, 60], [500, 52]];
-  return <g>{drops.map(([dx, dy], i) => <path key={i} d={`M${x + dx} ${y + dy}l-5 16`} stroke="#7FA9C9" strokeWidth={2.1} strokeLinecap="round" opacity={0.75} />)}<P d={blob(x, y, 0.1, 0.1, seed)} c="#7FA9C9" op={0} /></g>;
-}
-
 export type Layer = { z: number; node: ReactNode; peek?: boolean };
 export type Scene = { w: number; h: number; layers: Layer[] };
 
@@ -1173,6 +1135,127 @@ function Chullo({ seed = 3200 }: { seed?: number }) {
     {L('M-7 -22L-13 -36M7 -22L13 -36', '#5DAE45', 2.6)}<P d={blob(-13, -38, 4.4, 4.4, seed + 4)} c={C.yellow} sh /><P d={blob(13, -38, 4.4, 4.4, seed + 5)} c={C.pink2} sh />
     <P d={blob(0, -29, 5, 5, seed + 6)} c={C.blue} sh />
   </g>);
+}
+
+/* ---------- props for comics 18–19 (v46): Kiki's Daily Schedule + Pan's Big Weekend (ES Grade 6 Units 2–3) ---------- */
+/** wall clock; h = hour (1–12), m = minutes (0–59). Shows the time of the story (6:00, 10:00 …). */
+function WallClock({ x, y, r = 22, h = 6, m = 0, seed = 5000 }: { x: number; y: number; r?: number; h?: number; m?: number; seed?: number }) {
+  const ha = (h % 12) * 30 + m * 0.5, ma = m * 6;
+  return (<g transform={`translate(${x} ${y})`}>
+    <P d={blob(0, 0, r + 4, r + 4, seed, 0.02, 18)} c={C.red} sh />
+    <P d={blob(0, 0, r, r, seed + 1, 0.015, 18)} c="#FFFDF6" />
+    {Array.from({ length: 12 }, (_, i) => { const a = (i * 30 * Math.PI) / 180; return <line key={i} x1={Math.sin(a) * (r - 3)} y1={-Math.cos(a) * (r - 3)} x2={Math.sin(a) * (r - 6.5)} y2={-Math.cos(a) * (r - 6.5)} stroke={C.navy} strokeWidth={1.6} strokeLinecap="round" />; })}
+    <g transform={`rotate(${ha})`}><rect x={-1.7} y={-r * 0.5} width={3.4} height={r * 0.5 + 2} rx={1.4} fill={C.navy} /></g>
+    <g transform={`rotate(${ma})`}><rect x={-1.2} y={-r * 0.78} width={2.4} height={r * 0.78 + 2} rx={1.1} fill={C.red2} /></g>
+    <circle r={2.6} fill={C.navy} />
+  </g>);
+}
+/** alarm clock (two bells), shows 6:00; (x,y) = the feet */
+function AlarmClock({ x, y, s = 1, seed = 5010 }: { x: number; y: number; s?: number; seed?: number }) {
+  return (<g transform={`translate(${x} ${y}) scale(${s})`}>
+    <P d={blob(-15, -50, 9, 7, seed, 0.05)} c={C.yellow} sh /><P d={blob(15, -50, 9, 7, seed + 1, 0.05)} c={C.yellow} sh />
+    <P d={cut([[-16, -4], [-24, 4], [-15, 3]], seed + 2, 0.3)} c={C.dark} /><P d={cut([[16, -4], [24, 4], [15, 3]], seed + 3, 0.3)} c={C.dark} />
+    <WallClock x={0} y={-26} r={21} h={6} m={0} seed={seed + 4} />
+  </g>);
+}
+function Pillow({ x, y, w = 70, seed = 5020 }: { x: number; y: number; w?: number; seed?: number }) {
+  return <g><P d={rr(x - w / 2, y - 14, w, 28, 12, seed)} c="#FFFDF6" sh /><P d={rr(x - w / 2 + 6, y - 8, w - 12, 5, 3, seed + 1, 0.4)} c="#E8EEF5" /></g>;
+}
+function Blanket({ x, y, w, h, c = '#7FB7E6', seed = 5030 }: { x: number; y: number; w: number; h: number; c?: string; seed?: number }) {
+  return (<g><P d={rr(x, y, w, h, 10, seed)} c={c} sh /><P d={rr(x, y, w, 12, 8, seed + 1)} c="#FFFDF6" />
+    {[0.3, 0.55, 0.8].map((t, i) => <path key={i} d={`M${x + 8} ${y + 12 + t * (h - 16)}H${x + w - 8}`} stroke="#fff" strokeOpacity={0.5} strokeWidth={3} strokeDasharray="10 8" />)}</g>);
+}
+function Bedframe({ x, y, w, h, seed = 5040 }: { x: number; y: number; w: number; h: number; seed?: number }) {
+  return <P d={rr(x, y, w, h, 8, seed)} c={C.wood2} sh />;
+}
+/** a thought/dream cloud; children are drawn inside around (0,0) (cloud is about 100 wide, 80 tall) */
+function DreamCloud({ x, y, s = 1, seed = 5050, children }: { x: number; y: number; s?: number; seed?: number; children?: ReactNode }) {
+  return (<g transform={`translate(${x} ${y}) scale(${s})`}>
+    <P d={blob(0, 0, 44, 36, seed, 0.07, 14)} c="#FFFFFF" sh />
+    <P d={blob(-34, -4, 20, 18, seed + 1)} c="#FFFFFF" /><P d={blob(32, -6, 22, 20, seed + 2)} c="#FFFFFF" /><P d={blob(0, -26, 24, 16, seed + 3)} c="#FFFFFF" />
+    {children}
+    <P d={blob(-6, 50, 8, 6.5, seed + 4)} c="#FFFFFF" sh /><P d={blob(-2, 64, 5, 4.2, seed + 5)} c="#FFFFFF" sh />
+  </g>);
+}
+function MiniFish({ x, y, s = 1, c = C.orange, flip = false, seed = 5100 }: { x: number; y: number; s?: number; c?: string; flip?: boolean; seed?: number }) {
+  return <g transform={`translate(${x} ${y}) scale(${flip ? -s : s} ${s})`}><g className="pc-bob"><P d={blob(0, 0, 11, 6.5, seed, 0.05)} c={c} sh /><P d={cut([[9, 0], [18, -6], [18, 6]], seed + 1, 0.3)} c={c} /><circle cx={-5} cy={-1.5} r={1.5} fill={C.dark} /></g></g>;
+}
+function Jelly({ x, y, s = 1, seed = 5110 }: { x: number; y: number; s?: number; seed?: number }) {
+  return (<g transform={`translate(${x} ${y}) scale(${s})`}><g className="pc-bob">
+    {[-8, -3, 3, 8].map((tx, i) => <path key={i} d={`M${tx} 4q-4 8 0 14t0 12`} fill="none" stroke="#F2B6D9" strokeWidth={2} strokeLinecap="round" />)}
+    <P d={blob(0, 0, 15, 11, seed, 0.06)} c="#F7C6E3" sh /><P d={blob(-4, -3, 6, 3, seed + 1)} c="#FDE6F2" />
+  </g></g>);
+}
+/** a big paper shark, mouth open at the LEFT (flip = mouth at the right); about 170 wide at s=1 */
+function Shark({ x, y, s = 1, flip = false, seed = 5120 }: { x: number; y: number; s?: number; flip?: boolean; seed?: number }) {
+  return (<g transform={`translate(${x} ${y}) scale(${flip ? -s : s} ${s})`}><g className="pc-bob">
+    <P d={cut([[60, 0], [96, -28], [88, 0], [98, 26]], seed, 0.5)} c="#6F8AA3" sh />
+    <P d={cut([[-6, -22], [10, -50], [26, -20]], seed + 1, 0.5)} c="#6F8AA3" sh />
+    <P d={blob(0, 0, 72, 26, seed + 2, 0.04, 16)} c="#7F9BB4" sh />
+    <P d={blob(-4, 12, 60, 13, seed + 3, 0.04, 14)} c="#E9F0F6" />
+    <P d={cut([[-14, 14], [10, 14], [-2, 34]], seed + 4, 0.4)} c="#6F8AA3" />
+    <P d={cut([[-72, 4], [-34, 8], [-50, 24]], seed + 5, 0.4)} c="#8A2F3E" />
+    {[-66, -56, -46].map((tx, i) => <P key={i} d={cut([[tx, 4.5], [tx + 5, 5.5], [tx + 2.5, 12]], seed + 6 + i, 0.1)} c="#FFFFFF" />)}
+    <circle cx={-46} cy={-8} r={3.4} fill="#fff" /><circle cx={-46.5} cy={-8} r={1.8} fill={C.dark} />
+    <path d="M-20 -4q4 6 0 12M-12 -4q4 6 0 12" stroke="#5E7890" strokeWidth={1.4} fill="none" />
+  </g></g>);
+}
+/** the glass wall of a tank (water, waves, sand, seaweed, bubbles); fish go in as children */
+function Aquarium({ x, y, w, h, seed = 5200, children }: { x: number; y: number; w: number; h: number; seed?: number; children?: ReactNode }) {
+  return (<g>
+    <P d={rr(x - 9, y - 9, w + 18, h + 18, 9, seed)} c={C.navy2} sh />
+    <P d={rr(x, y, w, h, 5, seed + 1)} c="#6CC1E6" />
+    <P d={band(x, x + w, y + h * 0.18, 4, 2, y + h, seed + 2)} c="#58B0DB" />
+    <P d={band(x, x + w, y + h * 0.5, 5, 3, y + h, seed + 3, 1)} c="#469FCF" />
+    <P d={band(x, x + w, y + h - 16, 3, 3, y + h, seed + 4)} c={C.sand} />
+    {[0.12, 0.3, 0.86].map((t, i) => <path key={i} d={`M${x + w * t} ${y + h - 14}q-8 -16 0 -30t0 -26`} fill="none" stroke={C.leaf2} strokeWidth={4} strokeLinecap="round" />)}
+    {[[0.2, 0.34, 3], [0.24, 0.4, 2], [0.72, 0.3, 3], [0.78, 0.22, 2]].map(([tx, ty, r], i) => <circle key={i} cx={x + w * tx} cy={y + h * ty} r={r} fill="none" stroke="#fff" strokeOpacity={0.8} strokeWidth={1.2} />)}
+    {children}
+  </g>);
+}
+function ShavedIce({ x, y, s = 1, seed = 5300 }: { x: number; y: number; s?: number; seed?: number }) {
+  return (<g transform={`translate(${x} ${y}) scale(${s})`}>
+    <P d={cut([[-13, -24], [13, -24], [9, 0], [-9, 0]], seed, 0.4)} c="#EAF3FA" sh /><P d={rr(-9, -16, 18, 4, 1, seed + 1, 0.3)} c={C.sea} />
+    <P d={blob(0, -30, 17, 13, seed + 2, 0.1)} c="#FFFFFF" sh />
+    <P d={blob(-5, -33, 11, 8, seed + 3, 0.1)} c="#F29B9B" /><P d={blob(7, -31, 8, 6, seed + 4, 0.1)} c="#8CCBEE" /><P d={blob(0, -39, 5, 4, seed + 5)} c={C.yellow} />
+    <P d={rr(9, -54, 3, 24, 1.5, seed + 6, 0.3)} c={C.red} />
+  </g>);
+}
+function CreamPuff({ x, y, s = 1, seed = 5320 }: { x: number; y: number; s?: number; seed?: number }) {
+  return (<g transform={`translate(${x} ${y}) scale(${s})`}>
+    <P d={blob(0, -9, 13, 10, seed, 0.1)} c="#E3B066" sh /><P d={blob(0, -14, 9, 4, seed + 1, 0.1)} c="#FFFDF6" />
+    <circle cx={-5} cy={-7} r={1.1} fill="#C98E45" /><circle cx={4} cy={-5} r={1.1} fill="#C98E45" />
+  </g>);
+}
+/** ten cream puffs in a pyramid (4-3-2-1), base line at y */
+function PuffPile({ x, y, s = 1, seed = 5340 }: { x: number; y: number; s?: number; seed?: number }) {
+  const pts: [number, number][] = [[-36, 0], [-12, 0], [12, 0], [36, 0], [-24, -17], [0, -17], [24, -17], [-12, -34], [12, -34], [0, -51]];
+  return <g transform={`translate(${x} ${y}) scale(${s})`}>{pts.map(([px, py], i) => <CreamPuff key={i} x={px} y={py} s={1.1} seed={seed + i * 3} />)}</g>;
+}
+function Burger({ x, y, s = 1, seed = 5360 }: { x: number; y: number; s?: number; seed?: number }) {
+  return (<g transform={`translate(${x} ${y}) scale(${s})`}>
+    <P d={rr(-18, -8, 36, 8, 4, seed)} c="#E3B066" sh /><P d={rr(-19, -14, 38, 6, 3, seed + 1)} c="#8A5A3B" /><P d={rr(-20, -18, 40, 5, 2.5, seed + 2, 0.5)} c="#7DB868" /><P d={rr(-17, -21, 34, 4, 2, seed + 3, 0.4)} c={C.red} />
+    <P d={blob(0, -30, 20, 12, seed + 4, 0.06)} c="#E3B066" sh />{[-8, 0, 8].map((sx, i) => <ellipse key={i} cx={sx} cy={-33 + (i % 2) * 3} rx={1.5} ry={0.9} fill="#FFF3D6" />)}
+  </g>);
+}
+function Drumstick({ x, y, s = 1, rot = 0, seed = 5380 }: { x: number; y: number; s?: number; rot?: number; seed?: number }) {
+  return (<g transform={`translate(${x} ${y}) rotate(${rot}) scale(${s})`}>
+    <P d={rr(6, -4, 18, 7, 3, seed, 0.3)} c="#FFFDF6" sh /><P d={blob(24, -1, 4, 5, seed + 1)} c="#FFFDF6" /><P d={blob(-4, 0, 15, 11, seed + 2, 0.1)} c="#C9833D" sh /><P d={blob(-6, -3, 8, 5, seed + 3, 0.1)} c="#DFA05A" />
+  </g>);
+}
+function Goal({ x, y, s = 1, seed = 5400 }: { x: number; y: number; s?: number; seed?: number }) {
+  return (<g transform={`translate(${x} ${y}) scale(${s})`}>
+    {Array.from({ length: 6 }, (_, i) => <path key={'v' + i} d={`M${-40 + i * 16} -64V0`} stroke="#E8EEF5" strokeWidth={1} />)}
+    {Array.from({ length: 5 }, (_, i) => <path key={'h' + i} d={`M-40 ${-12 - i * 12}H40`} stroke="#E8EEF5" strokeWidth={1} />)}
+    <P d={rr(-44, -68, 6, 70, 2, seed, 0.3)} c="#FFFFFF" sh /><P d={rr(38, -68, 6, 70, 2, seed + 1, 0.3)} c="#FFFFFF" sh /><P d={rr(-44, -70, 88, 6, 2, seed + 2, 0.3)} c="#FFFFFF" sh />
+  </g>);
+}
+function Soccer({ x, y, r = 12, seed = 5420, cls }: { x: number; y: number; r?: number; seed?: number; cls?: string }) {
+  return (<g transform={`translate(${x} ${y})`}><g className={cls}>
+    <P d={blob(0, 0, r, r, seed, 0.02, 14)} c="#FFFFFF" sh />
+    <P d={cut([[-r * 0.3, -r * 0.1], [0, -r * 0.45], [r * 0.3, -r * 0.1], [r * 0.18, r * 0.3], [-r * 0.18, r * 0.3]], seed + 1, 0.1)} c={C.dark} />
+    <P d={blob(-r * 0.7, r * 0.45, r * 0.2, r * 0.17, seed + 2)} c={C.dark} /><P d={blob(r * 0.7, r * 0.42, r * 0.2, r * 0.17, seed + 3)} c={C.dark} /><P d={blob(0, -r * 0.88, r * 0.2, r * 0.12, seed + 4)} c={C.dark} />
+  </g></g>);
 }
 
 const SCENES: Record<string, Scene[]> = {
@@ -2598,413 +2681,171 @@ const SCENES: Record<string, Scene[]> = {
       bushFg(600, 3156),
     ] },
   ],
-
-  /* Grade 7 Unit 7 — present continuous. "It Is Raining on Our Tour" */
-  'rain-tour': [
+  /* ===== comic 18 (v46): Kiki's Daily Schedule (ES Grade 6 Unit 2) ===== */
+  'kiki-schedule': [
+    /* 1 · Monday morning: Mr. Fox's class, Kiki sleeps at her desk */
     { ...WIDE, layers: [
-      { z: -1, node: <>{room(600, 300, '#E7F3FA', 10)}
-        <Window x={400} y={36} w={160} h={120} seed={11}>
-          <rect x={400} y={36} width={160} height={120} fill="#B7D4E4" />
-          <Rain seed={12} x={408} y={42} />
-          <Tsukuba x0={390} x1={570} y={150} h={62} />
-        </Window>
-        <g transform="translate(70 70)"><P d={rr(-28, -22, 56, 44, 3, 13)} c={C.paper} sh /><Txt x={0} y={-6} s={8} t="SAT" c={C.red} /><Txt x={0} y={12} s={14} t="Online" /></g>
-      </> },
-      { z: -0.5, node: <>
-        <P d={rr(-30, 236, 660, 90, 0, 14)} c={C.wood3} />
-        <P d={rr(40, 168, 250, 16, 3, 15)} c={C.wood} sh />
-        <P d={rr(70, 184, 12, 70, 2, 16)} c={C.wood2} /><P d={rr(250, 184, 12, 70, 2, 17)} c={C.wood2} />
-      </> },
-      peek(554, 280),
+      { z: -1, node: <>{schoolBg(600, 300, '#F9E8C8', 6000, [26, 66])}
+        <WhiteBoard x={332} y={100} w={168} h={56} t="DAILY SCHEDULE" t2="Monday" seed={6004} />
+        <WallClock x={560} y={52} r={22} h={8} m={30} seed={6005} /></> },
+      peek(284, 262),
       { z: 0, node: <>
-        <Person x={108} y={286} h={168} who="mei" armL={-36} armR={16} mouth="open" seed={1} />
-        <Person x={360} y={288} h={164} who="sora" flip armL={158} animL="pc-wave" armR={12} mouth="open" seed={2} />
-        <Laptop x={230} y={178} s={0.62} seed={18}>
-          <P d={blob(0, -12, 10, 8, 19)} c={C.sea} /><Txt x={0} y={2} s={7} t="LIVE" c={C.red} />
-        </Laptop>
+        <Animal x={44} y={296} h={118} kind="rabbit" armL={-20} armR={14} mouth="smile" seed={201} />
+        <Animal x={186} y={296} h={184} kind="fox" glasses scarf="#D9443B" armL={14} armR={-100} animR="pc-point" mouth="open" seed={202} />
+        <Animal x={290} y={296} h={170} kind="tiger" armL={-20} armR={14} mouth="smile" seed={203} />
+        <Animal x={376} y={296} h={146} kind="panda" armL={-20} armR={14} mouth="smile" seed={204} />
+        <Animal x={500} y={300} h={150} kind="koala" sleep look={22} armL={-20} armR={12} mouth="flat" seed={205} />
+        <g className="pc-pop"><Txt x={546} y={150} s={16} t="Z" c="#6A67B5" /><Txt x={562} y={134} s={12} t="z" c="#6A67B5" /></g>
       </> },
-      { z: 0.95, node: <Plant x={560} y={308} s={1.35} seed={20} /> },
+      { z: 0.9, node: <Desk x={436} y={240} w={150} seed={6006} /> },
     ] },
+    /* 2 · sunrise: Tora stretches (six), Pan yawns (seven), alarm clock on a stump */
     { ...SQ, layers: [
-      { z: -1, node: <>
-        <rect x={-40} y={-40} width={380} height={380} fill="#C5DFF0" />
-        <Rain seed={21} />
-        <Tsukuba x0={-20} x1={340} y={210} h={90} seed={22} />
-        <Cloud x={70} y={48} s={0.7} seed={23} cls="pc-drift" />
-      </> },
-      peek(50, 166),
+      ...parkBg(300, '#FFE9C4', 6020, [90, 270]),
+      { z: -0.95, node: <Sun x={240} y={172} r={22} seed={6024} /> },
+      peek(152, 262),
       { z: 0, node: <>
-        <Person x={118} y={300} h={186} who="mei" armL={-130} armR={20} mouth="open" look={6} seed={3}
-          holdL={<g transform="translate(-8 -108)"><P d={rr(-10, -8, 22, 16, 3, 24)} c={C.dark} sh /><P d={blob(2, -1, 5, 5, 25)} c={C.sky} /></g>} />
-        <Person x={230} y={304} h={176} who="sora" flip armL={40} armR={-20} mouth="smile" seed={4} />
+        <Animal x={72} y={298} h={176} kind="tiger" armL={160} armR={-160} mouth="open" seed={210} />
+        <Animal x={232} y={298} h={128} kind="panda" armL={-30} armR={14} mouth="o" look={6} seed={211} />
       </> },
-      { z: 1, node: <>
-        <P d={cut([[-30, -10], [78, -10], [86, 340], [-40, 340]], 26, 1)} c="#F4EFE4" sh o={0.2} />
-        <P d={rr(-8, 40, 18, 70, 2, 27)} c={C.wood3} />
-      </> },
+      { z: 0.3, node: <><Stump x={150} y={300} s={1.2} seed={6025} /><AlarmClock x={150} y={272} s={0.85} seed={6026} /></> },
+      bushFg(300, 6027),
     ] },
+    /* 3 · ten o'clock: Pan eats lunch at his desk */
     { ...SQ, layers: [
-      { z: -1, node: room(300, 300, C.cream, 30) },
-      { z: -0.35, node: <>
-        <Laptop x={150} y={168} s={1.35} seed={31}>
-          <rect x={-34} y={-28} width={68} height={34} fill="#F6E7D4" />
-          <Person x={-8} y={4} h={28} who="mmom" armL={-20} armR={30} mouth="smile" boil={false} seed={5} />
-          <P d={blob(16, -6, 6, 5, 32)} c={C.orange} />
-          <Txt x={0} y={-22} s={6} t="MOM" c={C.red} />
-        </Laptop>
+      { z: -1, node: <>{schoolBg(300, 300, '#F9E8C8', 6040, [196, 50])}<WallClock x={104} y={112} r={24} h={10} m={0} seed={6045} /></> },
+      peek(56, 262),
+      { z: 0, node: <>
+        <Animal x={64} y={298} h={118} kind="rabbit" armL={-20} armR={-160} animR="pc-point" mouth="o" seed={220} />
+        <Animal x={228} y={300} h={150} kind="panda" armL={-40} armR={40} mouth="smile" seed={221} />
       </> },
-      peek(260, 280),
-      { z: 0.15, node: <>
-        <Person x={78} y={300} h={170} who="mei" armL={-20} armR={24} mouth="open" look={8} seed={6} />
-        <Person x={200} y={302} h={150} who="sora" flip armL={20} mouth="o" seed={7} />
-      </> },
-      { z: 0.95, node: <g transform="translate(268 292)"><P d={cut([[-22, -16], [22, -16], [16, 18], [-16, 18]], 33, 0.6)} c={C.navy} sh /><P d={blob(0, -4, 10, 12, 34)} c={C.sky2} /></g> },
+      { z: 0.9, node: <Desk x={150} y={252} w={190} seed={6047} /> },
+      { z: 0.95, node: <Bento x={218} y={248} s={1.7} seed={6048} /> },
     ] },
+    /* 4 · Cam: homework at five, dishes at six */
+    { ...SQ, layers: [
+      { z: -1, node: <>{schoolBg(300, 300, '#F9E8C8', 6060, [214, 22])}</> },
+      peek(104, 250),
+      { z: 0, node: <>
+        <Animal x={62} y={298} h={176} kind="fox" glasses scarf="#D9443B" armL={14} armR={-100} animR="pc-point" mouth="open" seed={230} />
+        <Animal x={238} y={298} h={162} kind="camel" scarf="#D9443B" armL={-20} armR={14} mouth="smile" seed={231} />
+      </> },
+      { z: 0.9, node: <Desk x={150} y={266} w={190} seed={6061} /> },
+      { z: 0.95, node: <><Plate x={196} y={262} s={0.8} seed={6062} /><Plate x={196} y={256} s={0.8} seed={6063} /><Plate x={196} y={250} s={0.8} seed={6064} /><Book x={262} y={252} w={34} h={14} c={C.blue} seed={6065} /></> },
+    ] },
+    /* 5 · Kiki goes to bed in the morning */
+    { ...SQ, layers: [
+      { z: -1, node: <>{room(300, 300, '#DCEBF7', 6080)}<P d={rr(-40, 256, 380, 90, 0, 6081)} c="#D9B98C" />
+        <Window x={186} y={22} w={74} h={62} seed={6082}><rect x={186} y={22} width={74} height={62} fill="#CFEAFB" /><Sun x={236} y={44} r={14} seed={6083} /><Tsukuba x0={176} x1={270} y={90} h={30} seed={6084} /></Window>
+        <WallClock x={112} y={98} r={20} h={8} m={0} seed={6085} /></> },
+      peek(38, 250),
+      { z: -0.1, node: <><Bedframe x={160} y={160} w={136} h={110} seed={6082} /><Pillow x={232} y={216} w={66} seed={6086} /></> },
+      { z: 0, node: <>
+        <Animal x={62} y={298} h={176} kind="fox" glasses scarf="#D9443B" armL={14} armR={-100} animR="pc-point" mouth="open" seed={240} />
+        <Animal x={232} y={300} h={118} kind="koala" sleep look={-8} armL={-20} armR={12} mouth="smile" seed={241} />
+        <g className="pc-pop"><Txt x={270} y={180} s={15} t="Z" c="#6A67B5" /><Txt x={284} y={164} s={11} t="z" c="#6A67B5" /></g>
+      </> },
+      { z: 0.4, node: <Blanket x={152} y={238} w={150} h={64} seed={6087} /> },
+      { z: 0.9, node: <Bedframe x={146} y={268} w={160} h={44} seed={6088} /> },
+    ] },
+    /* 6 · 8 p.m.: night, Kiki wakes up ("Good morning!") */
     { ...WIDE, layers: [
-      { z: -1, node: <><rect x={-40} y={-40} width={680} height={200} fill="#C5DCEA" /><Rain seed={40} /><Cloud x={80} y={40} s={0.8} seed={41} cls="pc-drift" /><Cloud x={360} y={28} s={0.55} seed={42} cls="pc-drift2" /></> },
-      { z: -0.72, node: <><Tsukuba x0={20} x1={220} y={150} h={70} seed={43} /><P d={band(-40, 660, 150, 6, 3, 200, 44)} c={C.olive} /></> },
-      { z: -0.4, node: <>
-        <House x={250} y={188} w={70} h={52} seed={45} /><House x={340} y={184} w={54} h={44} c="#F0D9B5" seed={46} />
-        <P d={rr(430, 120, 130, 70, 3, 47)} c="#E8C9A0" sh /><P d={cut([[430, 120], [560, 120], [548, 108], [442, 108]], 48, 0.5)} c={C.red2} />
-        <Txt x={495} y={150} s={11} t="MARKET" c={C.navy} />
-        <P d={band(-40, 660, 196, 3, 2, 340, 49)} c="#D9C2A0" />
-      </> },
-      peek(488, 238),
-      { z: 0.05, node: <>
-        <g transform="translate(155 188)"><Umbrella x={0} y={0} s={0.8} seed={50} /></g>
-        <g transform="translate(78 168)"><Umbrella x={0} y={0} s={0.5} c={C.yellow} seed={51} /></g>
-        <Person x={155} y={292} h={150} who="mei" armL={150} animL="pc-cheer" mouth="open" seed={8} />
-        <Person x={250} y={294} h={146} who="sora" flip armL={16} mouth="o" seed={9} />
-        <Person x={78} y={268} h={100} who="kid1" armL={150} animL="pc-cheer" mouth="open" seed={10} />
-        <g transform="translate(372 150)"><Umbrella x={0} y={0} s={0.55} c={C.blue} seed={53} /></g>
-        <Person x={372} y={268} h={98} who="kid2" flip armL={-30} mouth="open" seed={13} />
-        <g transform="translate(560 156)"><Umbrella x={0} y={0} s={0.5} c={C.pink2} seed={54} /></g>
-        <Person x={560} y={270} h={94} who="kid1" armL={-30} mouth="open" seed={14} />
-      </> },
-      { z: 1, node: <g transform="translate(500 300)"><P d={cut([[-46, -70], [50, -70], [58, 8], [-54, 8]], 52, 1)} c="#C8975E" sh /><Txt x={0} y={-28} s={9} t="BOX" c="#8A6235" /></g> },
-    ] },
-    { ...SQ, layers: [
-      { z: -1, node: <>{room(300, 300, '#F6E7C8', 60)}
-        <P d={rr(36, 36, 150, 110, 4, 61)} c={C.sky2} sh />
-        <Randoseru x={78} y={90} s={0.42} seed={62} />
-        <Book x={130} y={78} c={C.green} rot={-8} seed={63} />
-        <P d={rr(150, 70, 22, 28, 2, 64)} c={C.green} sh />
-      </> },
-      { z: -0.45, node: <P d={rr(40, 150, 150, 130, 3, 65)} c="#8A5A3B" sh /> },
-      peek(158, 238),
+      { z: -1, node: <><rect x={-40} y={-40} width={680} height={380} fill="#1F2A4D" />{starsBg(600, 300, 6100, 16)}<Moon x={534} y={62} r={26} seed={6101} /></> },
+      { z: -0.8, node: <><Tsukuba x0={140} x1={420} y={214} h={90} c="#3A4A7A" seed={6102} /><P d={band(-40, 640, 206, 7, 2, 340, 6103)} c="#2E5B4E" /></> },
+      { z: -0.55, node: <><P d={band(-40, 640, 244, 4, 3, 340, 6104)} c="#3F7A5C" /><Pine x={34} y={250} s={1.1} seed={6105} /><Pine x={572} y={254} s={1.2} seed={6106} /></> },
+      peek(434, 238),
+      { z: 0.3, node: <><Firefly x={120} y={170} r={3} /><Firefly x={340} y={200} r={2.6} cls="pc-twinkle2" /><Firefly x={430} y={160} r={3} /><Firefly x={200} y={232} r={2.4} cls="pc-twinkle2" /></> },
       { z: 0, node: <>
-        <Person x={70} y={300} h={168} who="mei" armL={-30} mouth="flat" look={6} seed={11} />
-        <Person x={230} y={302} h={164} who="sora" flip armL={150} animL="pc-point" mouth="open" seed={12} />
+        <Animal x={64} y={298} h={116} kind="rabbit" armL={-40} armR={14} mouth="smile" seed={250} holdL={<Lantern x={2} y={-40} s={0.9} seed={6110} />} />
+        <Animal x={150} y={298} h={140} kind="panda" armL={-20} armR={14} mouth="o" seed={251} />
+        <Animal x={282} y={298} h={160} kind="koala" armL={160} armR={-160} mouth="open" seed={252} />
+        <Animal x={480} y={298} h={158} kind="tiger" flip armL={150} animL="pc-wave" armR={-14} mouth="open" seed={253} holdR={<Lantern x={-2} y={-40} s={0.9} seed={6111} />} />
       </> },
-      { z: 0.95, node: <g transform="translate(168 230) rotate(-6)"><P d={rr(-46, -28, 92, 40, 3, 66)} c={C.red} sh /><Txt x={0} y={-2} s={12} t="CLOSED" c="#fff" /></g> },
-    ] },
-    { ...SQ, layers: [
-      { z: -1, node: room(300, 300, '#E7F3FA', 70) },
-      { z: -0.4, node: <Laptop x={210} y={200} s={0.9} seed={71}><Person x={0} y={2} h={26} who="lina" armL={150} armR={-150} mouth="open" boil={false} seed={13} /></Laptop> },
-      peek(176, 244),
-      { z: 0, node: <>
-        <Person x={96} y={300} h={176} who="mei" armL={-40} armR={20} mouth="open" seed={14} />
-        <Person x={250} y={304} h={160} who="sora" flip armL={20} mouth="smile" seed={15} />
-      </> },
-      { z: 0.85, node: <g transform="translate(150 228)"><P d={cut([[-8, 20], [70, 8], [78, 28], [2, 40]], 74, 0.7)} c={C.paper} sh /><Tsukuba x0={4} x1={64} y={30} h={22} seed={75} /></g> },
-    ] },
-    { ...WIDE, layers: [
-      { z: -1, node: <>{room(600, 300, C.cream, 80)}
-        <Window x={430} y={40} w={130} h={90} seed={81}><rect x={430} y={40} width={130} height={90} fill="#FBD3A8" /><g transform="translate(500 78)"><g className="pc-spin-slow"><P d={blob(0, 0, 12, 12, 82, 0.03, 14)} c={C.orange} /></g></g></Window>
-      </> },
-      { z: -0.45, node: <g transform="translate(250 150)">
-        <P d={rr(-120, -70, 240, 150, 6, 83)} c={C.paper} sh />
-        <P d={rr(-108, -58, 216, 126, 4, 84)} c="#FFF6D8" />
-        <g transform="translate(-40 -10)"><g className="pc-spin-slow"><P d={blob(0, 0, 16, 16, 85, 0.03, 14)} c={C.yellow} /></g></g>
-        <Tsukuba x0={20} x1={100} y={40} h={36} seed={86} />
-        <Txt x={0} y={-40} s={16} t="TOMORROW" c={C.red} />
-        <Txt x={10} y={58} s={11} t="sunny tour" c={C.navy} />
-      </g> },
-      peek(392, 286),
-      { z: 0, node: <>
-        <Person x={130} y={292} h={160} who="mei" armL={155} animL="pc-point" mouth="smile" seed={16} />
-        <Person x={470} y={294} h={156} who="sora" flip armL={150} animL="pc-cheer" mouth="open" seed={17} />
-      </> },
-      { z: 1, node: <g transform="translate(430 300)"><P d={rr(-70, -36, 140, 40, 4, 87)} c={C.wood} sh /><Pencil x={-30} y={-48} rot={-20} seed={88} /><Pencil x={10} y={-52} rot={8} c={C.pink2} seed={89} /><Book x={40} y={-46} c={C.blue} rot={12} seed={90} /></g> },
-    ] },
-    { ...WIDE, layers: [
-      { z: -1, node: <>
-        <rect x={-40} y={-40} width={680} height={380} fill="#D7EEF8" />
-        <g transform="translate(520 64)"><g className="pc-spin-slow"><P d={blob(0, 0, 22, 22, 91, 0.03, 14)} c={C.yellow} sh /></g></g>
-        <path d="M80 90 Q 200 20, 320 90 Q 440 150, 560 70" fill="none" stroke="#F29B9B" strokeWidth={10} strokeLinecap="round" opacity={0.85} />
-        <path d="M80 104 Q 200 36, 320 104 Q 440 162, 560 84" fill="none" stroke="#F6C84C" strokeWidth={8} strokeLinecap="round" opacity={0.9} />
-        <Cloud x={120} y={50} s={0.6} seed={92} cls="pc-drift" />
-      </> },
-      { z: -0.7, node: <><Tsukuba x0={300} x1={560} y={190} h={80} seed={93} /><P d={band(-40, 660, 186, 5, 3, 230, 94)} c={C.grass} /></> },
-      peek(74, 250),
-      { z: 0, node: <>
-        <Person x={180} y={292} h={160} who="mei" armL={160} animL="pc-wave" mouth="open" seed={18} />
-        <Person x={300} y={294} h={156} who="sora" armL={158} animL="pc-wave" mouth="open" seed={19} />
-        <Laptop x={430} y={210} s={0.7} seed={95}><Txt x={0} y={-8} s={8} t="Hi!" c={C.blue} /></Laptop>
-      </> },
-      { z: 0.95, node: <><P d={blob(70, 268, 36, 28, 96, 0.12)} c={C.leaf} sh /><P d={blob(48, 252, 16, 14, 97)} c={C.leaf2} /></> },
+      { z: 0.9, node: <Log x={206} y={314} w={150} seed={6112} /> },
     ] },
   ],
-
-  /* Grade 8 Unit 4 — have to / must. "Shoes by the Door" */
-  'shoes-off': [
+  /* ===== comic 19 (v46): Pan's Big Weekend (ES Grade 6 Unit 3) ===== */
+  'pan-weekend': [
+    /* 1 · Monday: "How was your weekend?" */
     { ...WIDE, layers: [
-      { z: -1, node: <>
-        <rect x={-40} y={-40} width={360} height={380} fill="#E7D3B4" />
-        <rect x={300} y={-40} width={380} height={380} fill="#F6EFE2" />
-        <P d={rr(250, 40, 16, 230, 2, 300)} c={C.wood2} sh />
-        <Window x={430} y={36} w={120} h={80} seed={301}><rect x={430} y={36} width={120} height={80} fill="#CDEBF8" /><Tsukuba x0={420} x1={560} y={112} h={48} /></Window>
-      </> },
-      { z: -0.5, node: <>
-        <P d={rr(-20, 230, 340, 90, 0, 302)} c="#CDB892" />
-        <P d={rr(300, 236, 340, 90, 0, 303)} c={C.wood3} />
-        <P d={rr(40, 70, 150, 90, 4, 304)} c="#E8C9A0" sh />
-      </> },
-      peek(116, 250),
+      { z: -1, node: <>{schoolBg(600, 300, '#F9E8C8', 6200, [270, 20])}<P d={rr(384, 84, 128, 24, 4, 6205)} c={C.yellow} sh /><Txt x={448} y={101} s={13} t="MY WEEKEND" c={C.navy} /></> },
+      peek(290, 250),
       { z: 0, node: <>
-        <Person x={400} y={286} h={162} who="mmom" armL={-40} armR={20} mouth="open" seed={20} />
-        <Person x={250} y={300} h={156} who="mei" armL={150} animL="pc-wave" mouth="smile" seed={21} />
-        <Person x={520} y={292} h={150} who="lina" flip armL={-30} mouth="o" look={-4} seed={22} />
+        <Animal x={86} y={296} h={184} kind="fox" glasses scarf="#D9443B" armL={14} armR={-14} mouth="open" seed={260} />
+        <Animal x={250} y={296} h={152} kind="tiger" armL={110} armR={-110} mouth="open" seed={261} />
+        <Animal x={352} y={298} h={118} kind="rabbit" armL={-20} armR={14} mouth="smile" seed={262} />
+        <Animal x={440} y={296} h={146} kind="panda" armL={-40} armR={40} mouth="smile" seed={263} />
+        <Animal x={546} y={300} h={140} kind="koala" sleep look={20} armL={-20} armR={12} mouth="flat" seed={264} />
       </> },
-      { z: 0.95, node: <g transform="translate(120 250)">
-        <ShoeProp x={-20} y={0} rot={-20} seed={305} s={1.1} />
-        <ShoeProp x={16} y={6} rot={12} c={C.red} seed={306} s={1.05} />
-        <ShoeProp x={46} y={-2} rot={-8} c={C.navy} seed={307} />
-      </g> },
+      { z: 0.9, node: <><Desk x={486} y={246} w={130} seed={6206} /><Desk x={-16} y={260} w={70} seed={6207} /></> },
     ] },
+    /* 2 · the aquarium: a big shark */
     { ...SQ, layers: [
-      { z: -1, node: room(300, 300, '#F3E6D4', 310) },
-      { z: -0.4, node: <>
-        <Fridge x={150} y={40} seed={311} />
-        {[[8, 16, 'Shoes'], [8, 40, 'Plates'], [8, 64, '9:00']].map(([x, y, t], i) => <g key={i} transform={`translate(${168 + Number(x)} ${58 + Number(y)}) rotate(${i - 1})`}><P d={rr(-16, -8, 36, 16, 2, 312 + i)} c={i === 1 ? C.yellow : C.paper} sh /><Txt x={2} y={3} s={6} t={String(t)} /></g>)}
-      </> },
-      peek(68, 226),
+      { z: -1, node: <><rect x={-40} y={-40} width={380} height={380} fill="#27375E" />
+        <Aquarium x={8} y={36} w={284} h={206} seed={6220}><Jelly x={150} y={84} s={1.1} seed={6221} /><MiniFish x={58} y={206} s={0.9} c={C.orange} seed={6222} /><MiniFish x={262} y={214} s={0.8} c={C.yellow} flip seed={6223} /></Aquarium></> },
+      { z: -0.5, node: <><P d={rr(-40, 244, 380, 100, 0, 6224)} c="#3A4260" /></> },
+      { z: -0.3, node: <Shark x={150} y={170} s={1.0} seed={6225} /> },
+      peek(248, 256),
       { z: 0, node: <>
-        <Person x={78} y={300} h={176} who="mei" armL={155} animL="pc-point" mouth="open" seed={23} />
-        <Person x={230} y={304} h={170} who="lina" flip armL={-40} mouth="o" look={8} seed={24} />
+        <Animal x={56} y={298} h={168} kind="tiger" armL={14} armR={-100} animR="pc-point" mouth="o" seed={270} />
+        <Animal x={252} y={300} h={104} kind="rabbit" flip armL={150} armR={-150} mouth="open" seed={271} />
       </> },
-      { z: 0.95, node: <g transform="translate(78 268)"><P d={rr(-40, -18, 90, 28, 3, 316)} c={C.wood} sh /><P d={blob(8, -8, 10, 8, 317)} c={C.orange} /></g> },
+      { z: 0.9, node: <><P d={rr(-10, 262, 320, 7, 2, 6226)} c="#C9CED9" sh />{[10, 80, 150, 220, 290].map(px => <P key={px} d={rr(px - 3, 262, 6, 38, 2, 6227 + px)} c="#B3BAC8" />)}</> },
     ] },
+    /* 3 · the park: shaved ice and tag */
     { ...SQ, layers: [
-      { z: -1, node: <>{room(300, 300, '#F7E3D4', 320)}
-        <P d={rr(150, 150, 130, 50, 8, 321)} c="#E7B89A" sh /><P d={rr(166, 138, 100, 22, 6, 322)} c="#F2C7AE" />
-      </> },
-      { z: -0.2, node: <Cat x={214} y={158} s={1.45} seed={323} /> },
-      peek(50, 280),
+      ...parkBg(300, '#CFE9F7', 6240, [100, 270]),
+      { z: -0.95, node: <Sun x={254} y={60} r={22} seed={6244} /> },
+      { z: -0.45, node: <Tree x={150} y={252} s={0.6} seed={6245} /> },
+      peek(224, 274),
       { z: 0, node: <>
-        <Person x={100} y={300} h={176} who="lina" armL={-70} armR={10} mouth="smile" look={12} seed={25} />
-        <Person x={250} y={302} h={168} who="mei" flip armL={158} animL="pc-wave" mouth="open" seed={26} />
+        <Animal x={70} y={298} h={158} kind="camel" scarf="#D9443B" armL={-40} armR={14} mouth="open" seed={280} holdL={<ShavedIce x={2} y={-38} s={1.1} seed={6246} />} />
+        <Animal x={238} y={300} h={108} kind="rabbit" flip armL={150} armR={-150} mouth="open" seed={281} />
+        <Whoosh x={290} y={262} len={26} rot={0} />
       </> },
-      { z: 1, node: <g transform="translate(40 290)"><P d={cut([[-28, -50], [36, -50], [40, 12], [-32, 12]], 324, 0.8)} c={C.wood3} sh /><P d={blob(4, -16, 16, 10, 325)} c={C.green2} /></g> },
+      bushFg(300, 6247),
     ] },
+    /* 4 · Pan's feast: chicken, a hamburger and ten cream puffs */
+    { ...SQ, layers: [
+      { z: -1, node: <>{room(300, 300, '#FBE6D0', 6260)}<P d={rr(-40, 258, 380, 90, 0, 6261)} c="#D9B98C" /></> },
+      peek(20, 262),
+      { z: 0, node: <>
+        <Animal x={64} y={300} h={160} kind="tiger" armL={110} armR={-110} mouth="o" seed={290} />
+        <Animal x={226} y={300} h={150} kind="panda" armL={-40} armR={40} mouth="smile" seed={291} />
+      </> },
+      { z: 0.9, node: <Table x={-10} y={246} w={320} seed={6262} /> },
+      { z: 0.95, node: <>
+        <Plate x={60} y={250} s={1.1} seed={6263} /><Burger x={60} y={248} s={0.95} seed={6264} />
+        <Plate x={150} y={250} s={1.7} seed={6265} /><PuffPile x={150} y={246} s={0.9} seed={6266} />
+        <Plate x={250} y={250} s={1.1} seed={6267} /><Drumstick x={238} y={240} s={0.95} rot={-20} seed={6268} /><Drumstick x={260} y={242} s={0.95} rot={12} seed={6269} />
+      </> },
+    ] },
+    /* 5 · Kiki's bed: a dream parfait */
+    { ...SQ, layers: [
+      { z: -1, node: <>{room(300, 300, '#DCEBF7', 6280)}<P d={rr(-40, 256, 380, 90, 0, 6281)} c="#D9B98C" /></> },
+      peek(56, 262),
+      { z: -0.1, node: <><Bedframe x={160} y={160} w={136} h={110} seed={6282} /><Pillow x={232} y={216} w={66} seed={6283} /></> },
+      { z: 0, node: <>
+        <Animal x={232} y={300} h={118} kind="koala" sleep look={-8} armL={-20} armR={12} mouth="smile" seed={300} />
+        <Animal x={62} y={298} h={124} kind="panda" armL={-40} armR={40} mouth="o" seed={301} />
+      </> },
+      { z: 0.1, node: <DreamCloud x={236} y={104} s={1} seed={6284}><Parfait x={0} y={30} s={0.5} seed={6285} /></DreamCloud> },
+      { z: 0.4, node: <Blanket x={152} y={238} w={150} h={64} seed={6286} /> },
+      { z: 0.9, node: <Bedframe x={146} y={268} w={160} h={44} seed={6287} /> },
+    ] },
+    /* 6 · the schoolyard: "I played with my food" + soccer next weekend */
     { ...WIDE, layers: [
-      { z: -1, node: room(600, 300, '#F8EBD4', 330) },
-      { z: -0.45, node: <>
-        <P d={rr(40, 90, 250, 18, 3, 331)} c={C.wood} sh />
-        <P d={rr(70, 108, 14, 80, 2, 332)} c={C.wood2} /><P d={rr(250, 108, 14, 80, 2, 333)} c={C.wood2} />
-        <P d={rr(300, 40, 90, 70, 4, 334)} c="#D7EEF8" sh />
-        <P d={band(300, 390, 70, 3, 2, 110, 335)} c={C.sea2} />
-      </> },
-      peek(476, 208),
+      ...parkBg(600, '#CFE9F7', 6300, [330, 590]),
+      { z: -0.4, node: <Goal x={548} y={262} s={1.1} seed={6304} /> },
+      peek(230, 286),
       { z: 0, node: <>
-        <Person x={120} y={286} h={160} who="mmom" armL={-50} mouth="smile" seed={27} />
-        <Person x={230} y={292} h={156} who="mei" armL={20} mouth="open" seed={28} />
-        <Person x={340} y={294} h={154} who="lina" flip armL={-80} mouth="smile" seed={29}
-          holdL={<g transform="translate(8 -70)"><P d={blob(0, 0, 14, 6, 336)} c={C.white} sh /></g>} />
+        <Animal x={80} y={296} h={184} kind="fox" glasses scarf="#D9443B" armL={14} armR={-100} animR="pc-point" mouth="open" seed={310} />
+        <g transform="translate(232 290) rotate(-90)"><Animal x={0} y={0} h={110} kind="koala" sleep armL={-20} armR={12} mouth="smile" seed={311} /></g>
+        <Animal x={290} y={298} h={146} kind="panda" armL={-30} armR={30} mouth="smile" seed={312} hat={<PuffPile x={0} y={-14} s={0.5} seed={6305} />} />
+        <Animal x={392} y={298} h={116} kind="rabbit" flip armL={150} armR={-150} mouth="open" seed={313} />
+        <Animal x={470} y={298} h={172} kind="tiger" flip armL={-40} armR={14} mouth="open" seed={314} holdL={<Soccer x={2} y={-42} r={13} seed={6306} />} />
       </> },
-      { z: 0.55, node: <>
-        <P d={rr(80, 198, 28, 8, 2, 337)} c={C.white} sh /><P d={rr(120, 192, 28, 8, 2, 338)} c="#F7C9C4" sh /><P d={rr(160, 202, 28, 8, 2, 339)} c={C.sky2} sh />
-      </> },
-      { z: 1, node: <g transform="translate(490 230)"><P d={blob(0, 0, 36, 28, 340, 0.08)} c={C.orange} sh /><P d={blob(0, -8, 18, 14, 341)} c={C.yellow} /><Txt x={0} y={8} s={8} t="POT" c="#7A3A10" /></g> },
-    ] },
-    { ...SQ, layers: [
-      { z: -1, node: <>
-        <rect x={-40} y={-40} width={380} height={380} fill="#D5E7EA" />
-        {Array.from({ length: 20 }, (_, i) => <P key={i} d={rr((i % 5) * 62 - 10, Math.floor(i / 5) * 78 - 10, 58, 72, 4, 350 + i)} c="#E7F4F6" op={0.7} />)}
-      </> },
-      { z: -0.4, node: <>
-        <P d={rr(150, 40, 120, 200, 6, 370)} c="#BFD8DE" sh />
-        <P d={rr(162, 54, 96, 150, 4, 371)} c="#E8F6FA" />
-        <path d="M210 54 V204" stroke="#fff" strokeWidth={4} />
-      </> },
-      peek(62, 280),
-      { z: 0, node: <>
-        <Person x={90} y={300} h={172} who="mei" armL={150} animL="pc-point" mouth="open" seed={30} />
-        <Person x={250} y={304} h={160} who="lina" flip armL={-20} mouth="o" seed={31}
-          holdL={<g transform="translate(28 -48)"><P d={rr(-16, -10, 32, 22, 3, 372)} c={C.yellow} sh /></g>} />
-      </> },
-      { z: 1, node: <g transform="translate(64 268)"><P d={cut([[-30, -36], [34, -36], [30, 20], [-34, 20]], 373, 0.8)} c="#E7C9A0" sh /><P d={blob(0, -8, 12, 10, 374)} c={C.white} /></g> },
-    ] },
-    { ...SQ, layers: [
-      { z: -1, node: room(300, 300, '#F7EFE4', 380) },
-      { z: -0.5, node: <P d={rr(20, 200, 260, 40, 8, 381)} c="#E7B89A" sh /> },
-      peek(140, 226),
-      { z: 0, node: <>
-        <Person x={70} y={292} h={168} who="lina" armL={-24} mouth="flat" look={-4} seed={32} />
-        <Person x={160} y={294} h={170} who="mei" armL={18} mouth="smile" seed={33} />
-        <Person x={250} y={296} h={156} who="sora" flip armL={16} mouth="open" seed={34} />
-      </> },
-      { z: 0.95, node: <g transform="translate(150 268)">
-        <P d={rr(-70, -16, 140, 22, 4, 382)} c={C.wood} sh />
-        <P d={blob(-30, -22, 10, 8, 383)} c={C.white} sh /><P d={blob(10, -24, 10, 8, 384)} c="#F7C9C4" sh /><P d={blob(40, -20, 9, 7, 385)} c={C.sky2} />
-      </g> },
-    ] },
-    { ...WIDE, layers: [
-      { z: -1, node: <>
-        <rect x={-40} y={-40} width={680} height={380} fill="#2C3A66" />
-        {[[60, 40], [140, 70], [220, 36], [500, 48], [80, 110]].map(([x, y], i) => <Star key={i} x={x} y={y} r={3 + (i % 2)} seed={390 + i} cls={i % 2 ? 'pc-twinkle' : 'pc-twinkle2'} />)}
-        <Window x={400} y={36} w={140} h={90} seed={395}><rect x={400} y={36} width={140} height={90} fill="#1C2748" /><P d={blob(470, 70, 10, 10, 396)} c="#F6E7B2" /></Window>
-      </> },
-      { z: -0.5, node: <>
-        <P d={rr(60, 168, 280, 90, 8, 397)} c={C.navy} sh /><P d={rr(70, 150, 260, 28, 6, 398)} c="#EFE6D4" />
-        <P d={rr(-20, 240, 660, 80, 0, 399)} c="#6B4A33" />
-      </> },
-      peek(500, 232),
-      { z: 0, node: <>
-        <Person x={150} y={286} h={150} who="mmom" armL={-16} mouth="smile" seed={35} />
-        <Person x={270} y={292} h={146} who="mei" mouth="smile" seed={36} />
-        <Person x={390} y={294} h={142} who="lina" flip mouth="open" seed={37} />
-      </> },
-      { z: 1, node: <g transform="translate(520 270)"><P d={rr(-36, -50, 80, 70, 4, 400)} c={C.wood} sh /><P d={rr(-28, -40, 64, 16, 2, 401)} c={C.paper} /><Txt x={4} y={-28} s={8} t="10:00" /></g> },
-    ] },
-    { ...WIDE, layers: [
-      { z: -1, node: <>
-        <rect x={-40} y={-40} width={680} height={380} fill="#F6EFE2" />
-        <Window x={40} y={36} w={140} h={90} seed={410}><rect x={40} y={36} width={140} height={90} fill="#FBD3A8" /><Tsukuba x0={30} x1={190} y={120} h={50} /></Window>
-        <P d={rr(-20, 230, 660, 100, 0, 411)} c={C.wood3} />
-      </> },
-      peek(512, 274),
-      { z: 0, node: <>
-        <Person x={200} y={286} h={158} who="lina" armL={-30} mouth="smile" seed={38} />
-        <Person x={340} y={288} h={156} who="mei" flip armL={150} animL="pc-wave" mouth="open" seed={39} />
-      </> },
-      { z: 0.95, node: <g transform="translate(480 260)">
-        <ShoeProp x={-30} y={10} rot={-16} seed={413} />
-        <ShoeProp x={8} y={4} rot={10} c="#F2C7AE" seed={414} />
-        <ShoeProp x={42} y={12} rot={-6} c={C.white} seed={415} star />
-      </g> },
-    ] },
-  ],
-
-  /* Grade 9 review — present perfect, wish, relatives. "The Shoe with No Name" */
-  'lost-shoe': [
-    { ...WIDE, layers: [
-      { z: -1, node: <>{room(600, 300, '#F3EBD8', 500)}
-        <Window x={420} y={30} w={140} h={90} seed={501}><rect x={420} y={30} width={140} height={90} fill="#CDEBF8" /><Tsukuba x0={410} x1={570} y={116} h={52} /></Window>
-        <Txt x={80} y={48} s={13} t="SHOES" c={C.navy} />
-      </> },
-      { z: -0.5, node: <>
-        <P d={rr(30, 70, 280, 150, 4, 502)} c="#E8C9A0" sh />
-        {[0, 1, 2, 3].map(i => <g key={i}><P d={rr(44 + (i % 4) * 64, 86, 52, 36, 3, 503 + i)} c={C.wood3} /><ShoeProp x={70 + i * 64} y={108} s={0.55} rot={-8 + i * 4} seed={510 + i} c={i === 2 ? '#F7C9C4' : C.white} /></g>)}
-        <P d={rr(44 + 64, 128, 52, 36, 3, 514)} c={C.wood3} />
-        <P d={rr(-20, 240, 660, 80, 0, 515)} c="#D9C7A4" />
-      </> },
-      peek(200, 214),
-      { z: 0, node: <>
-        <Person x={360} y={290} h={164} who="mei" armL={-40} mouth="sad" look={-8} seed={40} />
-        <Person x={490} y={292} h={160} who="sora" flip armL={150} animL="pc-point" mouth="o" seed={41} />
-      </> },
-      { z: 1, node: <g transform="translate(188 250)"><P d={cut([[-28, -70], [30, -78], [40, 20], [-36, 24]], 516, 0.9)} c={C.wood2} sh /><Txt x={0} y={-20} s={8} t="?" c={C.red} /></g> },
-    ] },
-    { ...SQ, layers: [
-      { z: -1, node: room(300, 300, '#E7E2D4', 520) },
-      { z: -0.35, node: <P d={rr(-10, 108, 320, 16, 3, 521)} c={C.wood} sh /> },
-      peek(188, 250),
-      { z: 0, node: <>
-        <Person x={90} y={300} h={150} who="mei" armL={40} armR={-10} mouth="flat" look={14} seed={42} />
-        <Person x={210} y={302} h={154} who="sora" flip armL={50} mouth="open" look={10} seed={43} />
-      </> },
-      { z: 0.9, node: <g transform="translate(150 300)"><P d={cut([[-110, -36], [110, -36], [120, 10], [-120, 10]], 522, 0.8)} c="#C9A27A" sh /><P d={rr(-90, -30, 180, 10, 2, 523)} c={C.wood3} /></g> },
-    ] },
-    { ...SQ, layers: [
-      { z: -1, node: room(300, 300, '#EAF3DE', 530) },
-      { z: -0.45, node: <g transform="translate(210 120)"><P d={rr(-50, -40, 100, 70, 3, 531)} c={C.board} sh /><path d="M-36 -22h60M-36 -8h40M-36 6h50" stroke="#fff" strokeWidth={2} opacity={0.75} /><Txt x={0} y={-28} s={8} t="NAME" c="#D9F5E4" /></g> },
-      peek(38, 238),
-      { z: 0, node: <>
-        <Person x={100} y={300} h={176} who="sora" armL={155} animL="pc-point" mouth="open" seed={44} />
-        <Person x={220} y={302} h={172} who="mei" flip armL={-90} mouth="sad" seed={45}
-          holdL={<ShoeProp x={18} y={-70} s={0.7} rot={20} seed={532} star />} />
-      </> },
-      { z: 1, node: <g transform="translate(40 280)"><P d={rr(-28, -24, 56, 30, 3, 533)} c={C.wood} sh /><Book x={0} y={-36} c={C.red} seed={534} /></g> },
-    ] },
-    { ...WIDE, layers: [
-      { z: -1, node: <>
-        <rect x={-40} y={-40} width={680} height={380} fill="#E7F0E4" />
-        <P d={rr(40, 30, 160, 40, 4, 540)} c={C.paper} sh /><Txt x={120} y={56} s={14} t="GYM" c={C.navy} />
-        {[0, 1, 2, 3, 4].map(i => <path key={i} d={`M-20 ${180 + i * 16}H640`} stroke="#fff" strokeWidth={2} opacity={0.45} />)}
-      </> },
-      { z: -0.4, node: <>
-        <g transform="translate(180 200)"><P d={cut([[-40, -30], [40, -30], [48, 20], [-48, 20]], 541, 0.7)} c="#C8975E" sh /><Txt x={0} y={-4} s={8} t="LOST" c="#8A6235" /></g>
-        <g transform="translate(300 190)"><P d={cut([[-36, -24], [36, -24], [42, 18], [-42, 18]], 542, 0.7)} c="#D9AE78" sh /></g>
-        <Person x={80} y={230} h={70} who="kid2" sit mouth="smile" seed={46} />
-      </> },
-      peek(536, 256),
-      { z: 0.05, node: <>
-        <Person x={360} y={286} h={156} who="lina" armL={150} animL="pc-wave" mouth="open" seed={47} />
-        <Person x={460} y={290} h={152} who="mei" flip armL={-20} mouth="open" seed={48} />
-        <Person x={230} y={292} h={150} who="sora" armL={16} mouth="smile" seed={49} />
-      </> },
-      { z: 1, node: <g transform="translate(555 286)"><P d={cut([[-50, -64], [46, -64], [54, 16], [-58, 16]], 543, 1)} c="#C8975E" sh /><Txt x={0} y={-20} s={10} t="BOX" c="#fff" /></g> },
-    ] },
-    { ...SQ, layers: [
-      { z: -1, node: <rect x={-40} y={-40} width={380} height={380} fill="#F6E7C8" /> },
-      { z: -0.35, node: <>
-        <Book x={70} y={150} c={C.blue} rot={-20} seed={550} /><Book x={120} y={140} c={C.green} rot={12} seed={551} />
-        <Pencil x={180} y={150} rot={30} seed={552} /><Umbrella x={230} y={120} s={0.4} c={C.yellow} seed={553} />
-        <P d={rr(90, 170, 40, 28, 2, 554)} c={C.pink} sh />
-      </> },
-      peek(176, 214),
-      { z: 0, node: <>
-        <Person x={70} y={300} h={160} who="sora" armL={155} animL="pc-point" mouth="open" seed={50} />
-        <Person x={230} y={304} h={164} who="mei" flip armL={-30} mouth="flat" seed={51} />
-      </> },
-      { z: 0.95, node: <g transform="translate(150 250)"><P d={cut([[-70, -20], [70, -28], [78, 30], [-78, 36]], 555, 0.9)} c="#B98B57" sh /><P d={cut([[-60, -20], [50, -46], [62, -18]], 556, 0.6)} c="#D9AE78" /></g> },
-    ] },
-    { ...SQ, layers: [
-      { z: -1, node: <>{room(300, 300, C.cream, 560)}
-        <P d={rr(180, 50, 90, 140, 4, 561)} c="#8A5A3B" sh /><P d={rr(196, 66, 28, 36, 2, 562)} c={C.sky} />
-      </> },
-      peek(44, 232),
-      { z: 0, node: <>
-        <Person x={120} y={300} h={180} who="mei" armL={-20} mouth="open" look={6} seed={52} />
-        <Person x={230} y={304} h={172} who="lina" flip armL={-120} mouth="smile" seed={53}
-          holdL={<ShoeProp x={20} y={-78} s={0.85} rot={-16} seed={563} star />} />
-      </> },
-      { z: 1, node: <P d={cut([[-20, 40], [70, 20], [78, 340], [-30, 340]], 564, 1)} c={C.wood2} sh /> },
-    ] },
-    { ...WIDE, layers: [
-      { z: -1, node: <>{room(600, 300, '#F7F1E4', 570)}
-        <Window x={400} y={36} w={150} h={100} seed={571}><rect x={400} y={36} width={150} height={100} fill="#CDEBF8" /><Tsukuba x0={390} x1={560} y={130} h={58} /></Window>
-        <P d={rr(40, 50, 120, 70, 4, 572)} c={C.board} sh /><Txt x={100} y={80} s={11} t="Write it!" c="#D9F5E4" /><path d="M58 96h70" stroke="#fff" strokeWidth={2} opacity={0.6} />
-      </> },
-      { z: -0.45, node: <P d={rr(80, 180, 200, 16, 3, 573)} c={C.wood} sh /> },
-      peek(542, 256),
-      { z: 0, node: <>
-        <Person x={160} y={292} h={160} who="mei" armL={-110} mouth="smile" look={8} seed={54}
-          holdL={<g transform="translate(6 -78)"><ShoeProp x={0} y={8} s={0.7} seed={574} /><Pencil x={18} y={-16} len={20} rot={40} seed={575} /></g>} />
-        <Person x={300} y={294} h={156} who="lina" armL={20} mouth="open" seed={55} />
-        <Person x={430} y={296} h={152} who="sora" flip armL={150} animL="pc-cheer" mouth="open" seed={56} />
-      </> },
-      { z: 1, node: <Plant x={560} y={308} s={1.2} seed={576} /> },
-    ] },
-    { ...WIDE, layers: [
-      { z: -1, node: <>{room(600, 300, C.cream, 580)}
-        <g transform="translate(300 90)"><P d={rr(-70, -36, 140, 70, 4, 581)} c={C.paper} sh /><Txt x={0} y={-8} s={12} t="NAMED" c={C.red} /><Txt x={0} y={14} s={9} t="every shoe" c={C.navy} /></g>
-        <Window x={40} y={36} w={110} h={70} seed={582}><rect x={40} y={36} width={110} height={70} fill="#FBD3A8" /><Tsukuba x0={30} x1={160} y={100} h={40} /></Window>
-      </> },
-      { z: -0.4, node: <P d={rr(-20, 220, 660, 100, 0, 583)} c={C.wood3} /> },
-      peek(302, 250),
-      { z: 0, node: <>
-        <Person x={140} y={286} h={158} who="mei" armL={160} animL="pc-wave" mouth="open" seed={57} />
-        <Person x={250} y={288} h={156} who="lina" armL={-16} mouth="smile" seed={58} />
-        <Person x={450} y={290} h={154} who="sora" flip armL={158} animL="pc-wave" mouth="open" seed={59} />
-      </> },
-      { z: 0.95, node: <g transform="translate(300 268)">
-        <P d={rr(-90, -8, 180, 18, 3, 584)} c={C.wood} sh />
-        <ShoeProp x={-50} y={-8} s={0.7} rot={-12} seed={585} />
-        <ShoeProp x={0} y={-12} s={0.75} seed={586} star />
-        <ShoeProp x={52} y={-6} s={0.7} rot={10} c="#F2C7AE" seed={587} />
-      </g> },
+      bushFg(600, 6307),
     ] },
   ],
 };
