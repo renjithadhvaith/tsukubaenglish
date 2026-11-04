@@ -10,7 +10,7 @@
    - Built with plain DOM appended to <body> after the page loads (never touches Lovable's header/footer). */
 import { store } from '../lib/core';
 import { drawingFor } from '../data/drawings';
-import { say } from '../lib/speech';
+import { say, speakLine } from '../lib/speech';
 import { sfx } from '../lib/sfx';
 import { DATA } from '../data/units';
 
@@ -181,11 +181,18 @@ function fill(bod: HTMLElement, emo: string) {
   const svg = drawingFor(emo);
   bod.className = 'ua-bod'; if (svg) bod.innerHTML = svg; else { bod.className += ' ua-emo'; bod.textContent = emo; }
 }
+/** v48: the word and the sound word are two separate lines. Both are in the American voice pack (voice-lines-v48-town.tsv);
+    the old single line "dog! Woof woof!" was never in the pack, so the robotic tablet voice read it. */
+let tapTok = 0;
+function sayTwo(word: string, ono: string) {
+  const my = ++tapTok;
+  speakLine(word, 0.85, { onEnd: () => { if (my === tapTok) speakLine(ono, 0.85); } });
+}
 /** tap: say the word + sound word, bubble, then a different character pops in */
 function tapChar(el: HTMLElement, swap = true) {
   if (el.dataset['busy']) return; el.dataset['busy'] = '1';
   const word = el.dataset['word'] || ''; const ono = onoFor(word);
-  say(word + '! ' + ono, 0.85); try { sfx.boing(); } catch { /* ignore */ }
+  sayTwo(word, ono); try { sfx.boing(); } catch { /* ignore */ }
   el.classList.remove('ua-pop'); void el.offsetWidth; el.classList.add('ua-pop', 'ua-top'); setTimeout(() => el.classList.remove('ua-top'), 1900);
   bubble(el, word, ono);
   setTimeout(() => {
