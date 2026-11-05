@@ -1102,7 +1102,7 @@ export const COMICS: Comic[] = [
         { who: 'lina', en: 'Bread is not a site, Sora.', ja: 'ソラ、パンは場所じゃないよ。', x: 56, y: 30, w: 36, tail: 'b' },
       ] },
       { id: 'w4', size: 'wide', peek: { en: 'trail', ja: '山道' }, lines: [
-        { who: 'mei', en: 'Mt. Tsukuba is loved by many people.', ja: '筑波山は多くの人に愛されているね。', x: 3, y: 5, w: 28, tail: 'b' },
+        { who: 'mei', en: 'Mt. Fuji is loved by many people.', ja: '富士山は多くの人に愛されているね。', x: 3, y: 5, w: 28, tail: 'b' },
         { who: 'sora', en: 'Look! A large amount of trash is left on the trail.', ja: '見て！山道に大量のごみが残されてる。', x: 35, y: 5, w: 31, tail: 'b' },
         { who: 'lina', en: 'More and more tourists come here.', ja: 'ここにはますます多くの観光客が来るね。', x: 68, y: 22, w: 23, tail: 'b' },
       ] },
@@ -1111,8 +1111,8 @@ export const COMICS: Comic[] = [
         { who: 'lina', en: 'The trail will be cleaned by us!', ja: '山道はわたしたちがきれいにするよ！', x: 40, y: 28, w: 54, tail: 'b' },
       ] },
       { id: 'w6', size: 'wide', peek: { en: 'sunrise', ja: '日の出' }, lines: [
-        { who: 'mei', en: 'Mt. Tsukuba will be enjoyed by people forever.', ja: '筑波山は、これからもずっと人々に楽しまれるね。', x: 3, y: 5, w: 31, tail: 'b' },
-        { who: 'lina', en: 'Let’s protect our hometown!', ja: 'わたしたちの町を守ろう！', x: 36, y: 6, w: 22, tail: 'b' },
+        { who: 'mei', en: 'Mt. Fuji will be enjoyed by people forever.', ja: '富士山は、これからもずっと人々に楽しまれるね。', x: 3, y: 5, w: 31, tail: 'b' },
+        { who: 'lina', en: 'Let’s protect it!', ja: 'ずっと守っていこうよ！', x: 36, y: 6, w: 22, tail: 'b' },
         { who: 'sora', en: 'My melon bread will be eaten by me now!', ja: 'ぼくのメロンパンは、今ぼくが食べるよ！', x: 60, y: 14, w: 31, tail: 'b' },
       ] },
     ],
@@ -1121,7 +1121,7 @@ export const COMICS: Comic[] = [
       { q: 'Is it called the Taj Mahal?', ja: '「それはタージ・マハルと呼ばれているの？」', right: 'Yes, it is.', wrong: ['Yes, it does.', 'Yes, I am.', 'No, it has.'] },
       { q: 'What is called Sora Special?', ja: '「ソラ・スペシャル」と呼ばれているのは何？', right: 'His melon bread.', wrong: ['The mountain.', 'The trail.', 'The Taj Mahal.'] },
       { q: 'A large amount of trash ___ on the trail.', ja: '山道に大量のごみが残されている。', right: 'is left', wrong: ['leaves', 'leaving', 'to leave'] },
-      { q: 'Mt. Tsukuba will ___ by people forever.', ja: '筑波山は人々にずっと楽しまれるだろう。', right: 'be enjoyed', wrong: ['enjoy', 'enjoyed', 'enjoys'] },
+      { q: 'Mt. Fuji will ___ by people forever.', ja: '富士山は人々にずっと楽しまれるだろう。', right: 'be enjoyed', wrong: ['enjoy', 'enjoyed', 'enjoys'] },
     ],
     talk: [
       { frame: 'It is called ___.', ja: 'それは〜と呼ばれています。', ex: 'It is called the Taj Mahal.' },
