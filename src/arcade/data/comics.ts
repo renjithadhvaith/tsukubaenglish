@@ -1129,6 +1129,98 @@ export const COMICS: Comic[] = [
       { frame: '___ will be enjoyed by people forever.', ja: '〜はこれからもずっと人々に楽しまれるでしょう。', ex: 'Our park will be enjoyed by children forever.' },
     ],
   },
+  {
+    id: 'phonics-hello', gid: 'g7', units: ['u0'],
+    title: 'Nice to Meet You, Lina!', titleJa: 'はじめまして、リナ！',
+    blurb: 'It is the first day of junior high. Mei and Sora meet Lina. Then they play a sound game.',
+    panels: [
+      { id: 'ph1', size: 'wide', peek: { en: 'morning', ja: '朝、午前' }, lines: [
+        { who: 'mei', en: 'Good morning! I am Mei.', ja: 'おはよう！わたしはメイです。', x: 3, y: 4, w: 29, tail: 'b' },
+        { who: 'sora', en: 'Good morning! I am Sora.', ja: 'おはよう！ぼくはソラです。', x: 35, y: 4, w: 29, tail: 'b' },
+        { who: 'lina', en: 'Hello! I am Lina. Nice to meet you!', ja: 'こんにちは！わたしはリナです。はじめまして！', x: 66, y: 4, w: 25, tail: 'b' },
+      ] },
+      { id: 'ph2', size: 'sq', peek: { en: 'tennis', ja: 'テニス' }, lines: [
+        { who: 'mei', en: 'Do you like tennis?', ja: 'テニスは好きですか？', x: 4, y: 3, w: 48, tail: 'b' },
+        { who: 'lina', en: 'Yes, I do! I like tennis.', ja: 'はい、好きです！テニスが好きです。', x: 44, y: 32, w: 50, tail: 'b' },
+      ] },
+      { id: 'ph3', size: 'sq', peek: { en: 'like', ja: '好きである' }, lines: [
+        { who: 'sora', en: 'Do you like tomatoes?', ja: 'トマトは好きですか？', x: 4, y: 3, w: 50, tail: 'b' },
+        { who: 'lina', en: 'No, I don’t. I like cake.', ja: 'いいえ、好きではありません。ケーキが好きです。', x: 44, y: 32, w: 50, tail: 'b' },
+      ] },
+      { id: 'ph4', size: 'sq', peek: { en: 'cat', ja: 'ネコ' }, lines: [
+        { who: 'mei', en: 'A sound game! Cuh… a… tuh…', ja: '音のゲームだよ！クッ…ア…トゥ…', x: 4, y: 3, w: 56, tail: 'b' },
+        { who: 'lina', en: 'Cat!', ja: 'キャット！', x: 66, y: 38, w: 26, tail: 'b' },
+      ] },
+      { id: 'ph5', size: 'sq', peek: { en: 'name', ja: '名前' }, lines: [
+        { who: 'mei', en: 'Mmm… Mei!', ja: 'ンー…メイ！', x: 4, y: 4, w: 27, tail: 'b' },
+        { who: 'sora', en: 'Sss… Sora!', ja: 'スー…ソラ！', x: 35, y: 4, w: 27, tail: 'b' },
+        { who: 'lina', en: 'Lll… Lina!', ja: 'ルー…リナ！', x: 66, y: 4, w: 25, tail: 'b' },
+      ] },
+      { id: 'ph6', size: 'wide', peek: { en: 'hello', ja: 'こんにちは' }, lines: [
+        { who: 'lina', en: 'Oh no! My cat!', ja: 'あっ！わたしのネコ！', x: 3, y: 4, w: 26, tail: 'b' },
+        { who: 'sora', en: 'A cat! Do you like cats, Mei?', ja: 'ネコだ！メイ、ネコは好き？', x: 34, y: 4, w: 31, tail: 'b' },
+        { who: 'mei', en: 'Yes, I do! Hello, cat!', ja: 'うん、好きだよ！こんにちは、ネコさん！', x: 68, y: 4, w: 23, tail: 'b' },
+      ] },
+    ],
+    quiz: [
+      { q: 'In the morning, Mei says “Good ___!”', ja: '朝、メイは「Good ___！」と言う。', right: 'morning', wrong: ['night', 'bye', 'thanks'] },
+      { q: 'I ___ Lina.', ja: '「わたしはリナです。」', right: 'am', wrong: ['is', 'are', 'be'] },
+      { q: 'Do you like tennis? — Yes, I ___.', ja: '「テニスは好き？」「はい、好きです。」', right: 'do', wrong: ['am', 'is', 'are'] },
+      { q: 'C, A, T makes the word ___.', ja: 'C・A・Tをつなげると、何という言葉？', right: 'cat', wrong: ['dog', 'bag', 'pen'] },
+      { q: 'Mmm… Mei! Mei starts with ___.', ja: '「ンー…メイ！」メイは何の文字で始まる？', right: 'M', wrong: ['S', 'L', 'C'] },
+    ],
+    talk: [
+      { frame: 'Good morning! I am ___.', ja: 'おはよう！わたしは〜です。', ex: 'Good morning! I am Ken.' },
+      { frame: 'Do you like ___? Yes, I do. / No, I don’t.', ja: '〜は好きですか？　はい、好きです。／いいえ、好きではありません。', ex: 'Do you like soccer? Yes, I do.' },
+      { frame: 'Nice to meet you. I like ___.', ja: 'はじめまして。わたしは〜が好きです。', ex: 'Nice to meet you. I like music.' },
+    ],
+  },
+  {
+    id: 'alphabet-b', gid: 'g6', units: ['u0'],
+    title: 'Where Is B?', titleJa: 'Bはどこ？',
+    blurb: 'Mr. Fox writes the alphabet on the board. Where is B?',
+    panels: [
+      { id: 'ab1', size: 'wide', peek: { en: 'alphabet', ja: 'アルファベット' }, lines: [
+        { who: 'fox', en: 'Let’s say the alphabet!', ja: 'アルファベットを言ってみましょう！', x: 3, y: 4, w: 27, tail: 'b' },
+        { who: 'tora', en: 'A, C, D, E…', ja: 'エー、シー、ディー、イー…', x: 36, y: 4, w: 24, tail: 'b' },
+        { who: 'momo', en: 'Wait! Where is B?', ja: 'あれ？Bはどこ？', x: 65, y: 4, w: 26, tail: 'b' },
+      ] },
+      { id: 'ab2', size: 'sq', peek: { en: 'small', ja: '小さい' }, lines: [
+        { who: 'momo', en: 'This is a big A.', ja: 'これは大文字のAです。', x: 4, y: 3, w: 46, tail: 'b' },
+        { who: 'cam', en: 'This is a small a.', ja: 'これは小文字のaです。', x: 50, y: 32, w: 44, tail: 'b' },
+      ] },
+      { id: 'ab3', size: 'sq', peek: { en: 'letter', ja: '文字' }, lines: [
+        { who: 'fox', en: 'Say the letter B.', ja: 'Bの文字を言ってください。', x: 4, y: 3, w: 48, tail: 'b' },
+        { who: 'pan', en: 'Sorry! B was my lunch.', ja: 'ごめん！Bはぼくのお昼ごはんだったんだ。', x: 46, y: 34, w: 48, tail: 'b' },
+      ] },
+      { id: 'ab4', size: 'sq', peek: { en: 'write', ja: '書く' }, lines: [
+        { who: 'fox', en: 'Write the letter B.', ja: 'Bの文字を書いてください。', x: 4, y: 3, w: 48, tail: 'b' },
+        { who: 'pan', en: 'Big B, small b. I can write B!', ja: '大きいB、小さいb。Bが書けるよ！', x: 40, y: 34, w: 54, tail: 'b' },
+      ] },
+      { id: 'ab5', size: 'sq', peek: { en: 'mistake', ja: 'まちがい' }, lines: [
+        { who: 'fox', en: 'Write the letter C.', ja: 'Cの文字を書いてください。', x: 4, y: 3, w: 46, tail: 'b' },
+        { who: 'cam', en: 'Here you are!', ja: 'はい、どうぞ！', x: 33, y: 34, w: 28, tail: 'b' },
+        { who: 'momo', en: 'Oh no! A mistake!', ja: 'あっ！まちがいだ！', x: 62, y: 34, w: 34, tail: 'b' },
+      ] },
+      { id: 'ab6', size: 'wide', peek: { en: 'Z', ja: 'ゼット（最後の文字）' }, lines: [
+        { who: 'tora', en: 'I can write the alphabet!', ja: 'アルファベットが書けるよ！', x: 3, y: 4, w: 28, tail: 'b' },
+        { who: 'kiki', en: 'Zzz… Z…', ja: 'ぐー…ゼット…', x: 36, y: 46, w: 20, tail: 'b' },
+        { who: 'fox', en: 'Good job! ABC without mistakes!', ja: 'よくできました！まちがいなしのABC！', x: 64, y: 4, w: 27, tail: 'b' },
+      ] },
+    ],
+    quiz: [
+      { q: 'Which letter is not on the board?', ja: 'ボードにない文字は？', right: 'B', wrong: ['A', 'C', 'D'] },
+      { q: 'Who ate the letter B?', ja: 'Bを食べたのはだれ？', right: 'Pan', wrong: ['Tora', 'Cam', 'Kiki'] },
+      { q: 'This is a big A. This is a small ___.', ja: '「これは大文字のA。これは小文字の___。」', right: 'a', wrong: ['b', 'd', 'e'] },
+      { q: 'Whose C was a mistake?', ja: 'まちがえたCはだれの？', right: 'Cam’s', wrong: ['Pan’s', 'Tora’s', 'Momo’s'] },
+      { q: 'Which letter is the last one in the alphabet?', ja: 'アルファベットの最後の文字は？', right: 'Z', wrong: ['A', 'M', 'Y'] },
+    ],
+    talk: [
+      { frame: 'This is a big ___. This is a small ___.', ja: 'これは大文字の〜。これは小文字の〜。', ex: 'This is a big D. This is a small d.' },
+      { frame: 'Say the letter ___.', ja: '〜の文字を言ってください。', ex: 'Say the letter K.' },
+      { frame: 'Write the letter ___.', ja: '〜の文字を書いてください。', ex: 'Write the letter R.' },
+    ],
+  },
 ];
 
 export function comicsFor(gid: string, uid: string): Comic[] {
