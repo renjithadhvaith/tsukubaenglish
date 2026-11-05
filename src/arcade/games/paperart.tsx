@@ -1303,6 +1303,96 @@ function Soccer({ x, y, r = 12, seed = 5420, cls }: { x: number; y: number; r?: 
   </g></g>);
 }
 
+/* ---------- props for comics 22–23 (v48: G5 Unit 1 "Hello from Planet Zog!" and Unit 2 "Zib's Birthday Present") ---------- */
+function Sakura({ x, y, s = 1, seed = 6000 }: { x: number; y: number; s?: number; seed?: number }) {
+  return (<g transform={`translate(${x} ${y}) scale(${s})`}>
+    <P d={cut([[-7, 0], [7, 0], [4, -52], [-4, -52]], seed, 0.8)} c={C.wood2} sh />
+    <P d={blob(0, -72, 42, 30, seed + 1, 0.08)} c="#F6B9C9" sh />
+    <P d={blob(-24, -58, 20, 15, seed + 2)} c="#F9CFDA" /><P d={blob(22, -84, 20, 15, seed + 3)} c="#F9CFDA" /><P d={blob(6, -92, 15, 10, seed + 4)} c="#F29BB4" /><P d={blob(-10, -70, 12, 9, seed + 5)} c="#F29BB4" />
+  </g>);
+}
+function Petals({ w = 600, h = 300, n = 12, seed = 6010 }: { w?: number; h?: number; n?: number; seed?: number }) {
+  const r = rng(seed); const out = [];
+  for (let i = 0; i < n; i++) { const px = 20 + r() * (w - 40), py = 30 + r() * (h - 60); out.push(<g key={i} className={i % 2 ? 'pc-drift' : 'pc-drift2'}><P d={blob(px, py, 3.6, 2.3, seed + i + 1)} c={i % 3 ? '#F9CFDA' : '#F29BB4'} /></g>); }
+  return <g>{out}</g>;
+}
+function Calendar({ x, y, w = 104, h = 96, month = 'JUNE', mark = 19, seed = 6030 }: { x: number; y: number; w?: number; h?: number; month?: string; mark?: number; seed?: number }) {
+  const cw = (w - 10) / 7, ch = (h - 30) / 5; const cx = (d: number) => -w / 2 + 5 + ((d + 1) % 7) * cw + cw / 2; const cy = (d: number) => -h / 2 + 24 + Math.floor((d + 1) / 7) * ch + ch / 2 + 2;
+  const cells = []; for (let d = 1; d <= 30; d++) cells.push(<Txt key={d} x={cx(d)} y={cy(d) + 2.6} s={7.4} w={600} t={String(d)} c={d === mark ? C.red2 : C.navy} />);
+  return (<g transform={`translate(${x} ${y})`}>
+    <P d={rr(-w / 2, -h / 2, w, h, 4, seed)} c="#FFFDF6" sh />
+    <P d={rr(-w / 2, -h / 2, w, 20, 4, seed + 1)} c={C.red} />
+    <Txt x={0} y={-h / 2 + 15} s={13} t={month} c="#fff" />
+    {cells}
+    <g className="pc-twinkle"><ellipse cx={cx(mark)} cy={cy(mark)} rx={cw * 0.56} ry={ch * 0.52} fill="none" stroke={C.red} strokeWidth={1.8} /></g>
+  </g>);
+}
+function Balloon({ x, y, c = C.red, seed = 6040 }: { x: number; y: number; c?: string; seed?: number }) {
+  return (<g transform={`translate(${x} ${y})`}><g className="pc-bob">
+    <path d="M0 18Q-5 38 2 58" stroke={C.grey} strokeWidth={1.2} fill="none" />
+    <P d={blob(0, 0, 14, 17, seed, 0.05)} c={c} sh /><P d={cut([[0, 16], [-3.4, 22], [3.4, 22]], seed + 1, 0.2)} c={c} />
+    <path d="M-7 -8q2 -6 7 -7" stroke="#fff" strokeOpacity={0.7} strokeWidth={2} strokeLinecap="round" fill="none" />
+  </g></g>);
+}
+function Pizza({ x, y, s = 1, seed = 6050 }: { x: number; y: number; s?: number; seed?: number }) {
+  return (<g transform={`translate(${x} ${y}) scale(${s})`}>
+    <P d={blob(0, 0, 34, 10, seed, 0.03, 16)} c="#FFFFFF" sh />
+    <P d={blob(0, -3, 30, 8.5, seed + 1, 0.04, 16)} c="#E2B26A" /><P d={blob(0, -3.5, 25, 6.8, seed + 2, 0.04, 16)} c={C.yellow} />
+    {[[-14, -4], [-4, -6.5], [9, -4.5], [17, -3], [0, -1.5]].map(([px, py], i) => <P key={i} d={blob(px, py, 4.4, 2.4, seed + 3 + i)} c={C.red} />)}
+    <P d={blob(-9, -2, 2.6, 1.6, seed + 9)} c={C.leaf2} /><P d={blob(8, -1, 2.4, 1.5, seed + 10)} c={C.leaf2} />
+  </g>);
+}
+function PresentCard({ x, y, w, h, rot = 0, seed = 6060, children }: { x: number; y: number; w: number; h: number; rot?: number; seed?: number; children?: ReactNode }) {
+  return (<g transform={`translate(${x} ${y}) rotate(${rot})`}>
+    <P d={rr(-w / 2, -h / 2, w, h, 3, seed)} c="#FFFDF6" sh />
+    <P d={rr(-w / 2 + 3, -h / 2 + 3, w - 6, h - 6, 2, seed + 1)} c="#FFF0B8" />
+    <g>{children}</g>
+    <P d={cut([[w / 2 - 4, -h / 2 + 4], [w / 2 + 5, -h / 2 - 3], [w / 2 + 6, -h / 2 + 7]], seed + 2, 0.2)} c={C.pink2} />
+    <P d={cut([[w / 2 - 4, -h / 2 + 4], [w / 2 - 12, -h / 2 - 4], [w / 2 - 14, -h / 2 + 6]], seed + 3, 0.2)} c={C.pink2} />
+    <circle cx={w / 2 - 4} cy={-h / 2 + 4} r={3.2} fill={C.red2} />
+  </g>);
+}
+function PencilCase({ x, y, s = 1, seed = 6070 }: { x: number; y: number; s?: number; seed?: number }) {
+  return (<g transform={`translate(${x} ${y}) scale(${s})`}>
+    <Pencil x={-9} y={-20} len={28} rot={-12} c={C.yellow} seed={seed} /><Pencil x={5} y={-22} len={28} rot={9} c={C.green} seed={seed + 3} />
+    <P d={rr(-26, -12, 52, 24, 9, seed + 6)} c={C.blue} sh />
+    <path d="M-19 -1H19" stroke="#fff" strokeOpacity={0.75} strokeWidth={1.6} strokeDasharray="3 2.5" />
+    <circle cx={21} cy={-1} r={2.6} fill={C.yellow} />
+  </g>);
+}
+function UfoSticker({ x, y, r = 22, rot = 0, seed = 6080 }: { x: number; y: number; r?: number; rot?: number; seed?: number }) {
+  return (<g transform={`translate(${x} ${y}) rotate(${rot})`}>
+    <P d={blob(0, 0, r, r, seed, 0.03, 16)} c="#FFFFFF" sh /><P d={blob(0, 0, r - 3, r - 3, seed + 1, 0.03, 16)} c={C.navy} />
+    <circle cx={-r * 0.5} cy={-r * 0.45} r={1.5} fill={C.yellow} /><circle cx={r * 0.55} cy={-r * 0.35} r={1.2} fill="#fff" /><circle cx={r * 0.3} cy={r * 0.55} r={1.2} fill={C.yellow} />
+    <UFO x={0} y={r * 0.05} s={(r * 0.78) / 64} seed={seed + 2} />
+  </g>);
+}
+function NameBoard({ x, y, w, h, t, s = 28, seed = 6090 }: { x: number; y: number; w: number; h: number; t: string; s?: number; seed?: number }) {
+  return (<g transform={`translate(${x} ${y})`}>
+    <P d={rr(-w / 2 - 5, -h / 2 - 5, w + 10, h + 10, 4, seed)} c="#B9C3D3" sh />
+    <P d={rr(-w / 2, -h / 2, w, h, 3, seed + 1)} c="#FFFDF6" />
+    <Txt x={0} y={s * 0.36} s={s} t={t} c={C.navy} />
+  </g>);
+}
+function SubjectPoster({ x, y, kind, seed = 6100 }: { x: number; y: number; kind: 'science' | 'math'; seed?: number }) {
+  return (<Poster x={x} y={y} w={58} h={74} c="#FFFDF6" seed={seed}>
+    {kind === 'science' ? <>
+      <P d={cut([[-6, -12], [6, -12], [6, -2], [15, 18], [-15, 18], [-6, -2]], seed + 1, 0.3)} c="#EAF6FB" sh />
+      <P d={cut([[-11, 8], [11, 8], [15, 18], [-15, 18]], seed + 2, 0.3)} c={C.green} />
+      <circle cx={-3} cy={12} r={1.8} fill="#fff" /><circle cx={4} cy={14} r={1.4} fill="#fff" />
+      <Txt x={0} y={-22} s={9.5} t="SCIENCE" c={C.navy} />
+    </> : <>
+      <Txt x={0} y={4} s={17} t="1+2" c={C.red2} /><Txt x={0} y={22} s={15} t="=3" c={C.blue} />
+      <Txt x={0} y={-22} s={11} t="MATH" c={C.navy} />
+    </>}
+  </Poster>);
+}
+function Confetti({ w = 600, h = 300, n = 16, seed = 6110 }: { w?: number; h?: number; n?: number; seed?: number }) {
+  const r = rng(seed); const cols = [C.red, C.yellow, C.sky2, C.green, C.pink2, C.orange]; const out = [];
+  for (let i = 0; i < n; i++) { const px = 16 + r() * (w - 32), py = 20 + r() * (h - 80); out.push(<g key={i} className={i % 2 ? 'pc-twinkle' : 'pc-twinkle2'}><P d={rr(px, py, 7, 4, 1, seed + i)} c={cols[i % 6]} /></g>); }
+  return <g>{out}</g>;
+}
+
 const SCENES: Record<string, Scene[]> = {
   backpack: [
     /* 1 · Mei's room, Saturday morning: "I have had this backpack for nine years." */
@@ -3301,6 +3391,157 @@ const SCENES: Record<string, Scene[]> = {
         <ShoeProp x={0} y={-12} s={0.75} seed={586} star />
         <ShoeProp x={52} y={-6} s={0.7} rot={10} c="#F2C7AE" seed={587} />
       </g> },
+    ] },
+  ],
+  /* ---------- comic 22 (v48): G5 U1 "Hello from Planet Zog!" ---------- */
+  'alien-hello': [
+    /* 1 · the UFO lands at the school gate (spring) */
+    { ...WIDE, layers: [
+      { z: -1, node: <><rect x={-40} y={-40} width={680} height={380} fill={C.sky} /><Cloud x={130} y={70} s={0.8} seed={6101} cls="pc-drift" /><Cloud x={470} y={56} s={0.6} seed={6102} cls="pc-drift2" /></> },
+      { z: -0.8, node: <><Tsukuba x0={330} x1={600} y={214} h={72} c={C.tsukuba2} seed={6103} /><P d={band(-40, 640, 206, 6, 2, 340, 6104)} c="#B8DDA0" /><SchoolBldg x={140} y={208} s={1.45} seed={6105} /></> },
+      { z: -0.55, node: <><P d={band(-40, 640, 238, 4, 3, 340, 6106)} c={C.grass} /><Sakura x={212} y={262} s={1.15} seed={6110} /><Sakura x={560} y={260} s={1.05} seed={6120} /></> },
+      { z: -0.3, node: <UFO x={372} y={206} s={0.95} seed={6130} /> },
+      peek(554, 286),
+      { z: 0, node: <>
+        <Person x={64} y={296} h={172} who="sora" armL={-20} armR={14} mouth="smile" seed={310} />
+        <Person x={270} y={298} h={176} who="mei" armL={160} animL="pc-wave" armR={14} mouth="open" seed={311} />
+        <Alien x={438} y={294} h={132} kind="zib" flip armL={160} animL="pc-wave" armR={-20} mouth="open" seed={312} />
+        <Alien x={508} y={296} h={118} kind="pip" flip armL={-20} armR={20} mouth="smile" seed={313} />
+        <Alien x={566} y={296} h={112} kind="blorp" flip look={6} armL={-20} armR={20} mouth="flat" seed={314} />
+      </> },
+      { z: 0.4, node: <Petals w={600} h={300} n={14} seed={6140} /> },
+      { z: 0.9, node: <><P d={blob(24, 314, 70, 36, 6150, 0.1)} c={C.leaf} sh /><P d={blob(584, 316, 62, 36, 6151, 0.1)} c={C.green2} sh /></> },
+    ] },
+    /* 2 · How do you spell your name? Z-I-B */
+    { ...SQ, layers: [
+      { z: -1, node: <>{schoolBg(300, 300, '#F9E8C8', 6200)}<NameBoard x={150} y={168} w={150} h={64} t="Z-I-B" s={30} seed={6205} /></> },
+      peek(104, 274),
+      { z: 0, node: <>
+        <Person x={62} y={304} h={176} who="mei" armL={-20} armR={-100} mouth="open" seed={315} />
+        <Alien x={240} y={300} h={130} kind="zib" flip armL={12} armR={-100} mouth="open" seed={316} />
+      </> },
+      { z: 0.9, node: <Desk x={96} y={266} w={108} seed={6206} /> },
+    ] },
+    /* 3 · Pip and shy Blorp: a long name */
+    { ...SQ, layers: [
+      { z: -1, node: <>{schoolBg(300, 300, '#F3E3F7', 6210)}<NameBoard x={150} y={170} w={226} h={66} t="B-L-O-R-P" s={30} seed={6215} /></> },
+      peek(170, 256),
+      { z: 0, node: <>
+        <Alien x={58} y={298} h={134} kind="pip" armL={12} armR={-100} mouth="smile" seed={317} />
+        <Alien x={238} y={300} h={122} kind="blorp" flip look={-6} armL={-70} armR={70} mouth="flat" seed={318} />
+      </> },
+      { z: 0.9, node: <Desk x={170} y={252} w={130} seed={6216} /> },
+    ] },
+    /* 4 · What subject do you like? science, math */
+    { ...SQ, layers: [
+      { z: -1, node: <>{schoolBg(300, 300, '#DDF0DD', 6220)}<SubjectPoster x={118} y={194} kind="science" seed={6225} /><SubjectPoster x={184} y={200} kind="math" seed={6230} /></> },
+      peek(104, 274),
+      { z: 0, node: <>
+        <Person x={50} y={304} h={176} who="mei" armL={-20} armR={14} mouth="open" seed={319} />
+        <Alien x={250} y={300} h={132} kind="zib" flip armL={160} animL="pc-wave" armR={-20} mouth="open" seed={320} />
+      </> },
+      { z: 0.9, node: <Desk x={96} y={268} w={108} seed={6235} /> },
+    ] },
+    /* 5 · lunch: no curry (spicy), but pizza! */
+    { ...SQ, layers: [
+      { z: -1, node: schoolBg(300, 300, '#FBE4D8', 6240, [118, 40]) },
+      peek(116, 220),
+      { z: 0, node: <>
+        <Person x={58} y={300} h={176} who="sora" armL={-20} armR={-100} mouth="open" seed={321} />
+        <Alien x={240} y={296} h={124} kind="blorp" flip armL={-20} armR={20} mouth="open" seed={322} />
+      </> },
+      { z: 0.9, node: <><Table x={62} y={252} w={176} seed={6245} />
+        <CurryPlate x={112} y={262} s={1.1} seed={6250} /><Steam x={112} y={240} s={1} seed={6255} />
+        <Pizza x={192} y={264} s={1.1} seed={6260} /></> },
+    ] },
+    /* 6 · under the cherry blossoms: I like friends! */
+    { ...WIDE, layers: [
+      ...parkBg(600, '#CDEBF8', 6300, [380, 590]),
+      { z: -0.45, node: <><Sakura x={46} y={268} s={1.3} seed={6310} /><Sakura x={574} y={268} s={1.45} seed={6320} /></> },
+      peek(572, 274),
+      { z: 0, node: <>
+        <Person x={92} y={296} h={172} who="sora" armL={-20} armR={14} mouth="smile" seed={323} />
+        <Person x={196} y={298} h={174} who="mei" armL={-20} armR={14} mouth="smile" seed={324} />
+        <Alien x={300} y={294} h={134} kind="zib" armL={160} armR={-160} animL="pc-wave" mouth="open" seed={325} />
+        <Alien x={392} y={296} h={118} kind="pip" flip armL={-20} armR={20} mouth="smile" seed={326} />
+        <Alien x={482} y={296} h={118} kind="blorp" flip look={-6} armL={-70} armR={70} mouth="smile" seed={327} />
+      </> },
+      { z: 0.4, node: <Petals w={600} h={300} n={14} seed={6330} /> },
+      { z: 0.9, node: <><P d={blob(482, 316, 50, 36, 6340, 0.1)} c={C.leaf} sh /><P d={blob(440, 322, 28, 22, 6341, 0.1)} c={C.green2} /><P d={rr(-30, 248, 104, 70, 16, 6342, 1.4)} c={C.green2} sh /><P d={rr(560, 248, 100, 70, 16, 6343, 1.4)} c={C.leaf} sh /><P d={blob(24, 250, 40, 13, 6344)} c={C.leaf2} /><P d={blob(604, 250, 44, 13, 6345)} c={C.leaf2} /></> },
+    ] },
+  ],
+
+  /* ---------- comic 23 (v48): G5 U2 "Zib's Birthday Present" ---------- */
+  'alien-birthday': [
+    /* 1 · When is your birthday? June 19th (today!) */
+    { ...WIDE, layers: [
+      { z: -1, node: <>{schoolBg(600, 300, '#F9E8C8', 6400, [470, 96])}<Calendar x={300} y={118} w={112} h={92} month="JUNE" mark={19} seed={6405} /></> },
+      peek(560, 268),
+      { z: 0, node: <>
+        <Person x={96} y={298} h={176} who="mei" armL={-20} armR={14} mouth="open" seed={330} />
+        <Alien x={300} y={296} h={130} kind="zib" armL={12} armR={-100} mouth="open" seed={331} />
+        <Person x={500} y={298} h={172} who="sora" flip armL={160} animL="pc-wave" armR={-100} mouth="open" seed={332} />
+      </> },
+      { z: 0.9, node: <><Desk x={-24} y={266} w={130} seed={6406} /><Desk x={556} y={266} w={90} seed={6407} /></> },
+    ] },
+    /* 2 · What do you want? a new UFO */
+    { ...SQ, layers: [
+      { z: -1, node: schoolBg(300, 300, '#F3E3F7', 6410) },
+      peek(98, 268),
+      { z: -0.2, node: <DreamCloud x={162} y={176} s={0.9} seed={6415}><UFO x={0} y={4} s={0.5} seed={6416} /></DreamCloud> },
+      { z: 0, node: <>
+        <Person x={58} y={304} h={176} who="sora" armL={-20} armR={14} mouth="open" seed={333} />
+        <Alien x={244} y={300} h={130} kind="zib" flip armL={160} armR={-160} animL="pc-wave" mouth="open" seed={334} />
+      </> },
+      { z: 0.9, node: <Desk x={-10} y={262} w={118} seed={6417} /> },
+    ] },
+    /* 3 · Mei's present card: a pencil case */
+    { ...SQ, layers: [
+      { z: -1, node: schoolBg(300, 300, '#DDF0DD', 6420, [214, 78]) },
+      peek(182, 268),
+      { z: 0, node: <>
+        <Person x={58} y={304} h={176} who="mei" armL={-20} armR={-100} mouth="smile" seed={335}
+          holdR={<g transform="translate(52 -80) rotate(-6)"><PresentCard x={0} y={0} w={44} h={34} seed={6425}><PencilCase x={0} y={4} s={0.6} seed={6426} /></PresentCard></g>} />
+        <Alien x={240} y={300} h={130} kind="zib" flip look={-8} armL={160} animL="pc-wave" armR={-20} mouth="open" seed={336} />
+      </> },
+      { z: 0.9, node: <Desk x={104} y={262} w={86} seed={6430} /> },
+    ] },
+    /* 4 · Pip's card: a big UFO (a picture!) */
+    { ...SQ, layers: [
+      { z: -1, node: schoolBg(300, 300, '#FBE4D8', 6440) },
+      peek(122, 274),
+      { z: 0, node: <>
+        <Alien x={56} y={298} h={134} kind="pip" armL={12} armR={-100} mouth="open" seed={337}
+          holdR={<g transform="translate(56 -68) rotate(-5)"><PresentCard x={0} y={0} w={62} h={46} seed={6445}><UFO x={0} y={5} s={0.42} seed={6446} /></PresentCard></g>} />
+        <Alien x={240} y={300} h={132} kind="zib" flip look={-6} armL={12} armR={-20} mouth="o" seed={338} />
+      </> },
+      { z: 0.9, node: <Desk x={112} y={268} w={80} seed={6450} /> },
+    ] },
+    /* 5 · Blorp (shy) gives a UFO sticker */
+    { ...SQ, layers: [
+      { z: -1, node: schoolBg(300, 300, '#F6E7C8', 6460, [214, 72]) },
+      peek(110, 262),
+      { z: 0, node: <>
+        <Alien x={62} y={298} h={124} kind="blorp" look={4} armL={12} armR={-100} mouth="smile" seed={339}
+          holdR={<g transform="translate(54 -66)"><UfoSticker x={0} y={0} r={17} rot={-8} seed={6465} /></g>} />
+        <Alien x={240} y={300} h={132} kind="zib" flip armL={160} armR={-160} animL="pc-wave" mouth="open" seed={340} />
+      </> },
+      { z: 0.9, node: <Desk x={-6} y={262} w={118} seed={6470} /> },
+    ] },
+    /* 6 · Now it's my turn: a UFO ticket for Mei */
+    { ...WIDE, layers: [
+      { z: -1, node: <>{schoolBg(600, 300, '#FBE4D8', 6480)}<NameBoard x={300} y={104} w={214} h={38} t="HAPPY BIRTHDAY!" s={20} seed={6485} /><Confetti w={600} h={300} n={18} seed={6486} /></> },
+      { z: -0.3, node: <><Balloon x={36} y={116} c={C.red} seed={6490} /><Balloon x={60} y={96} c={C.sky2} seed={6491} /><Balloon x={548} y={104} c={C.yellow} seed={6492} /><Balloon x={574} y={124} c={C.green} seed={6493} /></> },
+      peek(554, 274),
+      { z: 0, node: <>
+        <Alien x={104} y={296} h={132} kind="zib" armL={12} armR={-100} mouth="open" seed={341}
+          holdR={<g transform="translate(56 -68) rotate(-5)"><PresentCard x={0} y={0} w={58} h={42} seed={6495}><UFO x={0} y={-2} s={0.34} seed={6496} /><Txt x={0} y={14} s={8} t="TICKET" c={C.red2} /></PresentCard></g>} />
+        <Alien x={236} y={298} h={110} kind="pip" armL={160} armR={-160} animL="pc-wave" mouth="smile" seed={342} />
+        <Person x={318} y={300} h={174} who="mei" flip armL={-20} armR={14} mouth="open" seed={343} />
+        <Alien x={408} y={298} h={110} kind="blorp" flip look={6} armL={-20} armR={20} mouth="smile" seed={344} />
+        <Person x={500} y={300} h={172} who="sora" flip armL={-20} armR={160} animR="pc-wave" mouth="open" seed={345} />
+      </> },
+      { z: 0.9, node: <><Desk x={-24} y={272} w={72} seed={6497} /><Desk x={552} y={272} w={90} seed={6498} /></> },
     ] },
   ],
 };
