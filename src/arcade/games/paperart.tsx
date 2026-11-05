@@ -1742,6 +1742,104 @@ function sgBg(w: number, seed: number, sky = '#CFEAF8'): Layer[] {
   ];
 }
 
+/* ---------- props for comic 30 (v56): Design for Everyone (G8 U5) ---------- */
+/** a wheelchair seen from the front. part "back" = backrest + push handles (draw BEHIND the doll), part "front" = legs, footrest, seat, wheels (draw in FRONT). Floor line at (x, y); the seated doll (Person sit) goes at y − 46 */
+function Wheelchair({ x, y, s = 1, part = 'front', legs = '#56627E', shoe = '#E9E4DA', seed = 11100 }: { x: number; y: number; s?: number; part?: 'back' | 'front'; legs?: string; shoe?: string; seed?: number }) {
+  return (<g transform={`translate(${x} ${y}) scale(${s})`}>
+    {part === 'back' && <>
+      <P d={rr(-24, -96, 48, 52, 7, seed)} c="#3E4A63" sh />
+      <P d={rr(-31, -103, 11, 8, 3, seed + 1)} c={C.dark} /><P d={rr(20, -103, 11, 8, 3, seed + 2)} c={C.dark} />
+    </>}
+    {part === 'front' && <>
+      <P d={rr(-18, -42, 11, 36, 4, seed + 3)} c={legs} sh /><P d={rr(7, -42, 11, 36, 4, seed + 4)} c={legs} sh />
+      <P d={rr(-24, -9, 48, 6, 2, seed + 5)} c={C.grey} />
+      <P d={blob(-11, -6, 8.5, 4.4, seed + 6)} c={shoe} /><P d={blob(11, -6, 8.5, 4.4, seed + 7)} c={shoe} />
+      <P d={rr(-28, -48, 56, 9, 4, seed + 8)} c="#4A5A7A" sh />
+      {[-36, 36].map((cx, i) => <g key={i}>
+        <P d={blob(cx, -25, 10, 25, seed + 10 + i, 0.02)} c="#2F3442" sh />
+        <P d={blob(cx, -25, 5.5, 19, seed + 12 + i, 0.02)} c={C.grey} />
+        <path d={`M${cx} -42V-8`} stroke="#2F3442" strokeWidth={1.2} />
+        <P d={blob(cx, -25, 3, 3, seed + 14 + i)} c={C.dark} />
+      </g>)}
+      <P d={blob(-21, -3, 5, 5, seed + 16)} c={C.dark} /><P d={blob(21, -3, 5, 5, seed + 17)} c={C.dark} />
+    </>}
+  </g>);
+}
+/** a ramp seen from the side: a solid wedge from (x0, y0) on the floor up to (x1, y1); grip marks on top, yellow hand rail */
+function Ramp({ x0, y0, x1, y1, seed = 11200 }: { x0: number; y0: number; x1: number; y1: number; seed?: number }) {
+  const dx = x1 - x0, dy = y1 - y0;
+  return (<g>
+    <P d={cut([[x0, y0], [x1, y1], [x1, 340], [x0, 340]], seed, 0.8, 18)} c="#C2AC88" sh />
+    <P d={cut([[x0, y0], [x1, y1], [x1, y1 + 7], [x0, y0 + 7]], seed + 1, 0.5, 18)} c="#B7A27F" />
+    {[1, 2, 3, 4, 5, 6, 7, 8].map(i => { const t = i / 9; return <path key={i} d={`M${x0 + dx * t} ${y0 + dy * t + 12}v8`} stroke="#B7A27F" strokeWidth={2} strokeLinecap="round" />; })}
+    {[0.1, 0.28, 0.46, 0.64, 0.82, 0.96].map((t, i) => <P key={i} d={rr(x0 + dx * t - 1.8, y0 + dy * t - 44, 3.6, 44, 1, seed + 3 + i, 0.2)} c={C.yellow} />)}
+    <path d={`M${x0 + dx * 0.1} ${y0 + dy * 0.1 - 44}L${x0 + dx * 0.96} ${y0 + dy * 0.96 - 44}`} stroke={C.yellow} strokeWidth={4} strokeLinecap="round" />
+  </g>);
+}
+/** steps going up to the right (n steps, each sw wide and sh high); floor line at (x, y) */
+function Stairs({ x, y, n = 3, sw = 32, sh = 22, seed = 11250 }: { x: number; y: number; n?: number; sw?: number; sh?: number; seed?: number }) {
+  return (<g>
+    {Array.from({ length: n }, (_, i) => <g key={i}>
+      <P d={rr(x + i * sw, y - (i + 1) * sh, 360, (i + 1) * sh + 60, 2, seed + i * 3)} c="#BCA783" sh />
+      <P d={rr(x + i * sw, y - (i + 1) * sh, 360, 6, 2, seed + i * 3 + 1)} c="#E9DCC0" />
+    </g>)}
+  </g>);
+}
+/** an automatic sliding door with a sensor and a sign; open = 0 (shut) .. 1 (wide open); (x, y) = centre of the floor line */
+function AutoDoor({ x, y, w = 100, h = 134, open = 0.4, seed = 11300 }: { x: number; y: number; w?: number; h?: number; open?: number; seed?: number }) {
+  const gw = (w / 2) * (1 - open);
+  return (<g>
+    <P d={rr(x - w / 2 - 6, y - h - 8, w + 12, h + 8, 3, seed)} c="#5A6478" sh />
+    <rect x={x - w / 2} y={y - h} width={w} height={h} fill="#FFF3D6" />
+    <P d={rr(x - w / 2, y - h, gw, h, 1, seed + 1, 0.3)} c="#CDEBF8" />
+    <P d={rr(x + w / 2 - gw, y - h, gw, h, 1, seed + 2, 0.3)} c="#CDEBF8" />
+    {gw > 14 && <><path d={`M${x - w / 2 + 6} ${y - h + 16}l10 -0M${x - w / 2 + 6} ${y - h + 28}l6 0`} stroke="#fff" strokeWidth={3} strokeLinecap="round" opacity={0.7} /><path d={`M${x + w / 2 - gw + 6} ${y - h + 16}l10 0M${x + w / 2 - gw + 6} ${y - h + 28}l6 0`} stroke="#fff" strokeWidth={3} strokeLinecap="round" opacity={0.7} /></>}
+    <P d={rr(x - 36, y - h - 26, 72, 15, 3, seed + 3)} c={C.white} sh />
+    <Txt x={x} y={y - h - 15} s={9} t="AUTOMATIC" c={C.navy} />
+    <P d={rr(x - 9, y - h - 8, 18, 6, 2, seed + 4)} c={C.dark} /><circle cx={x} cy={y - h - 5} r={1.8} fill={C.red} />
+  </g>);
+}
+/** a wall sign with a picture: kind toilet | exit; centre (x, y), about 60 wide at s=1 */
+function PictoSign({ x, y, s = 1, kind = 'toilet', seed = 11400 }: { x: number; y: number; s?: number; kind?: 'toilet' | 'exit'; seed?: number }) {
+  const col = kind === 'exit' ? '#3E9E60' : C.blue;
+  return (<g transform={`translate(${x} ${y}) scale(${s})`}>
+    <path d="M-18 -30L-14 -48M18 -30L14 -48" stroke={C.grey} strokeWidth={1.6} />
+    <P d={rr(-30, -30, 60, 60, 6, seed)} c={col} sh />
+    {kind === 'toilet' && <g fill="#fff">
+      <circle cx={-12} cy={-16} r={4.6} /><rect x={-18} y={-10} width={12} height={15} rx={3} /><rect x={-17} y={4} width={4.5} height={12} rx={1.5} /><rect x={-10.5} y={4} width={4.5} height={12} rx={1.5} />
+      <circle cx={12} cy={-16} r={4.6} /><path d="M12 -10L20 9L4 9Z" /><rect x={7.5} y={9} width={3.5} height={8} rx={1.5} /><rect x={13} y={9} width={3.5} height={8} rx={1.5} />
+      <path d="M0 -22V22" stroke="#fff" strokeWidth={1.2} opacity={0.8} fill="none" />
+    </g>}
+    {kind === 'exit' && <g fill="#fff" stroke="#fff" strokeLinecap="round" strokeLinejoin="round">
+      <circle cx={-2} cy={-17} r={4.6} stroke="none" />
+      <path d="M-2 -10L2 3M-1 -8L-12 -3M0 -8L11 -13M2 3L-7 16M2 3L12 10L13 18" strokeWidth={3.6} fill="none" />
+    </g>}
+  </g>);
+}
+/** a pair of scissors standing on its handles (about 82 tall at s=1; floor line at (x, y)); flip mirrors it (left-handed) */
+function Scissors({ x, y, s = 1, flip = false, rot = 0, seed = 11500 }: { x: number; y: number; s?: number; flip?: boolean; rot?: number; seed?: number }) {
+  return (<g transform={`translate(${x} ${y}) rotate(${rot}) scale(${flip ? -s : s} ${s})`}>
+    <P d={cut([[-9, -18], [-5, -18], [8, -76], [4.5, -76]], seed, 0.3, 10)} c="#C9D0DC" sh />
+    <P d={cut([[9, -18], [5, -18], [-8, -76], [-4.5, -76]], seed + 1, 0.3, 10)} c="#AEB8C8" />
+    <circle cx={0} cy={-34} r={2} fill={C.dark} />
+    <path d={blob(-9, -9, 7, 9, seed + 2)} fill="none" stroke={C.orange} strokeWidth={4} />
+    <path d={blob(9, -9, 7, 9, seed + 3)} fill="none" stroke={C.blue} strokeWidth={4} />
+  </g>);
+}
+/** a shampoo bottle with ridges on the left side (so you can find it by touch); base centre (x, y) */
+function ShampooBottle({ x, y, s = 1, seed = 11600 }: { x: number; y: number; s?: number; seed?: number }) {
+  return (<g transform={`translate(${x} ${y}) scale(${s})`}>
+    <P d={rr(-9, -36, 18, 42, 6, seed)} c="#D9C9F0" sh o={0.2} />
+    <P d={rr(-4, -44, 8, 10, 2, seed + 1)} c="#BBA6E0" /><P d={rr(-5.5, -48, 11, 5, 2, seed + 2)} c="#8F77C4" />
+    <P d={rr(-9, -20, 18, 12, 1, seed + 3)} c="#FFFDF6" /><Txt x={0} y={-11} s={9} t="S" c="#6E4F99" />
+    {[-34, -31, -28, -25, -22].map((yy, i) => <path key={i} d={`M-9 ${yy}h5`} stroke="#8F77C4" strokeWidth={1.7} strokeLinecap="round" />)}
+  </g>);
+}
+/** bright exhibition hall: wall + floor */
+function fairBg(w: number, h: number, seed: number, wall = '#E6F1F5') {
+  return <>{room(w, h, wall, seed)}<P d={rr(-40, h - 44, w + 80, 100, 0, seed + 1)} c="#DCCDB1" /></>;
+}
+
 const SCENES: Record<string, Scene[]> = {
   backpack: [
     /* 1 · Mei's room, Saturday morning: "I have had this backpack for nine years." */
@@ -4516,6 +4614,108 @@ const SCENES: Record<string, Scene[]> = {
         <Person x={446} y={302} h={162} who="sora" flip armL={150} animL="pc-cheer" armR={14} mouth="open" seed={10713} />
       </> },
       { z: 0.9, node: <Desk x={520} y={250} w={100} seed={10720} /> },
+    ] },
+  ],
+  'design-fair': [
+    /* 1 · the Universal Design Fair at City Hall */
+    { ...WIDE, layers: [
+      { z: -1, node: <>{fairBg(600, 300, 11000)}
+        <Poster x={346} y={170} w={116} h={56} c="#FFFDF6" seed={11001}><Txt x={0} y={-6} s={14} t="DESIGN FAIR" c={C.blue} /><Txt x={0} y={14} s={10} t="for everyone" c={C.red2} /></Poster></> },
+      peek(586, 268),
+      { z: 0, node: <>
+        <Person x={70} y={302} h={158} who="lina" armL={-20} armR={14} mouth="smile" seed={11010} />
+        <Person x={150} y={300} h={162} who="sora" armL={150} animL="pc-wave" armR={-14} mouth="open" seed={11011} />
+        <Person x={244} y={300} h={154} who="mei" armL={-20} armR={14} mouth="smile" seed={11012} />
+        <Person x={451} y={304} h={166} who="mom" flip armL={-100} armR={14} mouth="open" seed={11013} holdR={nameTag(11014)} />
+      </> },
+      { z: 0.9, node: <><Desk x={510} y={250} w={100} seed={11020} /><Bottle x={536} y={246} s={1.1} seed={11021} /><ShampooBottle x={568} y={246} s={1.15} seed={11022} /></> },
+    ] },
+    /* 2 · the bottle with ridges */
+    { ...SQ, layers: [
+      { z: -1, node: <>{fairBg(300, 300, 11100)}</> },
+      peek(272, 274),
+      { z: 0, node: <>
+        <Person x={46} y={306} h={166} who="sora" armL={-20} armR={-100} mouth="o" look={-4} seed={11110} />
+        <Person x={196} y={304} h={168} who="mom" flip armL={-100} armR={14} mouth="open" seed={11111} holdR={nameTag(11112)} />
+      </> },
+      { z: 0.9, node: <><Desk x={-30} y={266} w={360} seed={11120} /><Bottle x={104} y={262} s={1.6} seed={11121} /><ShampooBottle x={142} y={262} s={1.7} seed={11122} /></> },
+    ] },
+    /* 3 · Sora in a wheelchair meets the stairs */
+    { ...SQ, layers: [
+      { z: -1, node: <>{fairBg(300, 300, 11200)}
+        <Poster x={244} y={150} w={80} h={36} c="#FFFDF6" seed={11201}><Txt x={0} y={-2} s={10} t="CITY HALL" c={C.blue} /><Txt x={0} y={11} s={9} t="2F" c={C.red2} /></Poster></> },
+      peek(286, 264),
+      { z: -0.2, node: <Stairs x={186} y={304} n={3} sw={36} sh={26} seed={11210} /> },
+      { z: -0.05, node: <Wheelchair x={58} y={302} part="back" seed={11220} /> },
+      { z: 0, node: <>
+        <Person x={58} y={256} h={150} who="sora" sit armL={20} armR={-20} mouth="sad" seed={11221} />
+        <Person x={150} y={306} h={160} who="mei" armL={-20} armR={-100} mouth="o" seed={11222} />
+      </> },
+      { z: 0.4, node: <Wheelchair x={58} y={302} part="front" seed={11220} /> },
+    ] },
+    /* 4 · the ramp */
+    { ...WIDE, layers: [
+      { z: -1, node: <>{fairBg(600, 300, 11300)}
+        <Poster x={540} y={150} w={96} h={40} c="#FFFDF6" seed={11301}><Txt x={0} y={5} s={13} t="CITY HALL" c={C.blue} /></Poster></> },
+      peek(570, 284),
+      { z: -0.3, node: <><Ramp x0={150} y0={300} x1={490} y1={248} seed={11310} /><P d={rr(488, 248, 140, 110, 0, 11311)} c="#C2AC88" /></> },
+      { z: -0.05, node: <g transform="rotate(-8.7 260 283)"><Wheelchair x={260} y={283} part="back" seed={11320} /></g> },
+      { z: 0, node: <>
+        <Person x={62} y={304} h={166} who="mom" armL={-20} armR={-100} mouth="open" seed={11321} holdR={nameTag(11322)} />
+        <g transform="rotate(-8.7 260 283)"><Person x={260} y={237} h={150} who="sora" sit armL={150} animL="pc-cheer" armR={-120} animR="pc-cheer2" mouth="open" seed={11323} /></g>
+        <Person x={460} y={253} h={150} who="mei" armL={-20} armR={14} mouth="smile" seed={11324} />
+      </> },
+      { z: 0.4, node: <g transform="rotate(-8.7 260 283)"><Wheelchair x={260} y={283} part="front" seed={11320} /></g> },
+      { z: 0.9, node: <Plant x={570} y={312} s={1.5} seed={11330} /> },
+    ] },
+    /* 5 · the picture signs */
+    { ...WIDE, layers: [
+      { z: -1, node: <>{fairBg(600, 300, 11400)}
+        <PictoSign x={150} y={196} s={1.4} kind="exit" seed={11401} />
+        <PictoSign x={366} y={196} s={1.5} kind="toilet" seed={11402} /></> },
+      peek(586, 268),
+      { z: 0, node: <>
+        <Person x={56} y={302} h={160} who="sora" armL={-20} armR={14} mouth="o" look={-4} seed={11410} />
+        <Person x={235} y={304} h={158} who="lina" armL={-20} armR={-100} mouth="open" seed={11411} />
+        <Person x={451} y={304} h={166} who="mom" flip armL={-20} armR={14} mouth="smile" seed={11412} holdR={nameTag(11413)} />
+      </> },
+      { z: 0.9, node: <Desk x={520} y={250} w={100} seed={11420} /> },
+    ] },
+    /* 6 · scissors for left-handed and right-handed people */
+    { ...SQ, layers: [
+      { z: -1, node: <>{fairBg(300, 300, 11500)}</> },
+      peek(272, 276),
+      { z: 0, node: <>
+        <Person x={46} y={306} h={166} who="mom" armL={-20} armR={-100} mouth="open" seed={11510} holdR={nameTag(11511)} />
+        <Person x={200} y={304} h={160} who="mei" flip armL={150} animL="pc-cheer" armR={14} mouth="smile" seed={11512} />
+      </> },
+      { z: 0.9, node: <><Desk x={-30} y={266} w={360} seed={11520} />
+        <Scissors x={104} y={262} s={1.1} seed={11521} /><Scissors x={146} y={262} s={1.1} flip seed={11522} />
+        <Txt x={104} y={292} s={14} t="R" c={C.navy} /><Txt x={146} y={292} s={14} t="L" c={C.navy} /></> },
+    ] },
+    /* 7 · the automatic door (Sora pulls, but it opens by itself) */
+    { ...SQ, layers: [
+      { z: -1, node: <>{fairBg(300, 300, 11600)}</> },
+      peek(272, 274),
+      { z: -0.4, node: <AutoDoor x={146} y={264} w={100} h={134} open={0.45} seed={11610} /> },
+      { z: 0, node: <>
+        <Person x={40} y={306} h={160} who="sora" armL={-100} armR={-100} mouth="o" look={-6} seed={11620} />
+        <Person x={238} y={304} h={156} who="lina" flip armL={-20} armR={-100} mouth="smile" seed={11621} />
+      </> },
+      { z: 0.9, node: <Plant x={272} y={310} s={1.5} seed={11630} /> },
+    ] },
+    /* 8 · design for everyone */
+    { ...WIDE, layers: [
+      { z: -1, node: <>{fairBg(600, 300, 11700)}
+        <Poster x={178} y={186} w={100} h={52} c="#FFFDF6" seed={11701}><Txt x={0} y={-4} s={14} t="DESIGN" c={C.blue} /><Txt x={0} y={14} s={14} t="FOR ALL" c={C.red2} /></Poster></> },
+      peek(22, 272),
+      { z: -0.4, node: <AutoDoor x={528} y={264} w={96} h={134} open={0.5} seed={11710} /> },
+      { z: 0, node: <>
+        <Person x={62} y={304} h={160} who="lina" armL={-20} armR={14} mouth="open" seed={11720} />
+        <Person x={265} y={304} h={156} who="mei" armL={-20} armR={14} mouth="smile" seed={11721} />
+        <Person x={446} y={300} h={164} who="sora" armL={150} animL="pc-cheer" armR={-120} animR="pc-cheer2" mouth="open" seed={11722} />
+      </> },
+      { z: 0.9, node: <Desk x={-20} y={252} w={110} seed={11730} /> },
     ] },
   ],
 
