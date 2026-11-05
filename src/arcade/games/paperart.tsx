@@ -1595,6 +1595,57 @@ function ramenBg(w: number, h: number, seed: number, wall = '#F8EBD4') {
 /** Mom's chef hat, for a Person's holdR (local coordinates, sits on the head) */
 const chefCap = (seed: number) => <g transform="translate(0 -90) scale(1.08)"><ChefHat seed={seed} /></g>;
 
+/* ---------- props for comic 28 (v54): the nursery school of "A Day at the Nursery School" ---------- */
+/** name tag on a string: for a Person's holdR / holdL (doll coordinates, hangs on the chest) */
+const nameTag = (seed: number, c = '#FFE27A') => <g transform="translate(0 -62)"><path d="M-7 -16L0 -3L7 -16" fill="none" stroke="#6B4A33" strokeWidth={1.4} /><P d={rr(-10, -3, 20, 13, 2, seed, 0.4)} c={c} sh /><path d="M-6 2.5H6M-6 6.5H3" stroke="#5C4630" strokeWidth={1.3} strokeLinecap="round" /></g>;
+/** a tiny paper caterpillar (head on the left) */
+function Caterpillar({ x, y, s = 1, n = 5, flip = false, seed = 9000 }: { x: number; y: number; s?: number; n?: number; flip?: boolean; seed?: number }) {
+  return (<g transform={`translate(${x} ${y}) scale(${flip ? -s : s} ${s})`}>
+    {Array.from({ length: n }, (_, i) => <P key={i} d={blob(8 + i * 11, -Math.sin(i * 1.2) * 3, 7.5, 7.5, seed + i, 0.05, 10)} c={i % 2 ? C.green : C.leaf2} sh />)}
+    <P d={blob(-3, -3, 9.5, 9.5, seed + 20, 0.04, 12)} c={C.green2} sh />
+    <circle cx={-6.5} cy={-5} r={1.5} fill="#2B2320" /><circle cx={0} cy={-5} r={1.5} fill="#2B2320" /><path d="M-6.5 0Q-3 3.5 0.5 0" fill="none" stroke="#2B2320" strokeWidth={1.2} strokeLinecap="round" />
+    <path d="M-6 -11L-9 -17M-1 -11L1 -17" stroke="#2B2320" strokeWidth={1.1} strokeLinecap="round" />
+  </g>);
+}
+/** the picture book: open = two pages (caterpillar + pear/plum, and lines of text); closed = green cover */
+function PicBook({ x, y, s = 1, rot = 0, open = true, seed = 9100 }: { x: number; y: number; s?: number; rot?: number; open?: boolean; seed?: number }) {
+  return (<g transform={`translate(${x} ${y}) rotate(${rot}) scale(${s})`}>
+    {open ? <>
+      <P d={rr(-33, -22, 33, 44, 3, seed, 0.5)} c="#FFFDF6" sh /><P d={rr(0, -22, 33, 44, 3, seed + 1, 0.5)} c="#FFFDF6" />
+      <path d="M0 -22V22" stroke="#D8CBB0" strokeWidth={1.4} />
+      <Caterpillar x={-27} y={4} s={0.58} n={4} seed={seed + 10} />
+      <P d={blob(-14, -10, 5.5, 6.5, seed + 30, 0.05, 9)} c="#C9D86A" /><P d={blob(-24, -11, 4.5, 4.5, seed + 31, 0.05, 9)} c="#8E5FA8" />
+      <path d="M7 -12H27M7 -6H25M7 0H27M7 6H22M7 12H26" stroke="#9AA3B5" strokeWidth={1.7} strokeLinecap="round" />
+    </> : <>
+      <P d={rr(-19, -26, 38, 52, 3, seed + 2, 0.5)} c={C.sky2} sh /><P d={rr(-19, -26, 5, 52, 2, seed + 3, 0.4)} c={C.blue} />
+      <Caterpillar x={-8} y={4} s={0.62} n={3} seed={seed + 10} />
+      <path d="M-8 -17H14M-8 -11H10" stroke="#fff" strokeWidth={2.4} strokeLinecap="round" />
+    </>}
+  </g>);
+}
+/** a round nursery rug */
+function Rug({ x, y, w, h = 44, seed = 9200 }: { x: number; y: number; w: number; h?: number; seed?: number }) {
+  return (<g><P d={blob(x, y, w / 2, h / 2, seed, 0.03, 20)} c="#F29B9B" sh /><P d={blob(x, y, w / 2 - 9, h / 2 - 6, seed + 1, 0.03, 20)} c="#FBD9A8" /><P d={blob(x, y, w / 2 - 22, h / 2 - 12, seed + 2, 0.03, 18)} c="#8FD0E6" /></g>);
+}
+/** three alphabet blocks */
+function ToyBlocks({ x, y, s = 1, seed = 9300 }: { x: number; y: number; s?: number; seed?: number }) {
+  return (<g transform={`translate(${x} ${y}) scale(${s})`}>
+    <P d={rr(-22, -18, 18, 18, 2, seed, 0.5)} c={C.red} sh /><Txt x={-13} y={-5} s={12} t="A" c="#fff" />
+    <P d={rr(-2, -18, 18, 18, 2, seed + 1, 0.5)} c={C.blue} sh /><Txt x={7} y={-5} s={12} t="B" c="#fff" />
+    <P d={rr(-12, -36, 18, 18, 2, seed + 2, 0.5)} c={C.yellow} sh /><Txt x={-3} y={-23} s={12} t="C" c={C.navy} />
+  </g>);
+}
+/** paper bunting between two points */
+function Garland({ x, y, w, seed = 9400 }: { x: number; y: number; w: number; seed?: number }) {
+  const n = Math.max(3, Math.floor(w / 24)); const cols = [C.red, C.yellow, C.sky2, C.green, C.pink2, C.orange];
+  return (<g><path d={`M${x} ${y}Q${x + w / 2} ${y + 18} ${x + w} ${y}`} fill="none" stroke="#8A6A4A" strokeWidth={1.6} />
+    {Array.from({ length: n }, (_, i) => { const t = (i + 0.5) / n; const px = x + w * t; const py = y + 2 * t * (1 - t) * 18; return <P key={i} d={cut([[px - 8, py], [px + 8, py], [px, py + 17]], seed + i, 0.4)} c={cols[i % cols.length]} sh />; })}</g>);
+}
+/** warm nursery classroom: wall + floor */
+function nurseryBg(w: number, h: number, seed: number, wall = '#FFF1CF') {
+  return <>{room(w, h, wall, seed)}<P d={rr(-40, h - 44, w + 80, 100, 0, seed + 1)} c="#EBCB92" /></>;
+}
+
 const SCENES: Record<string, Scene[]> = {
   backpack: [
     /* 1 · Mei's room, Saturday morning: "I have had this backpack for nine years." */
@@ -4155,6 +4206,126 @@ const SCENES: Record<string, Scene[]> = {
         <Desk x={-20} y={250} w={650} seed={8820} />
         <BowlStack x={420} y={248} s={1.1} n={6} seed={8821} />
       </> },
+    ] },
+  ],
+  /* Grade 8 Unit 3 — to-infinitive (adverbial / adjectival), It is … to …. "A Day at the Nursery School" */
+  'nursery-day': [
+    /* 1 · arriving at the nursery school */
+    { ...WIDE, layers: [
+      { z: -1, node: <>{nurseryBg(600, 300, 9000)}
+        <Poster x={338} y={128} w={92} h={52} c="#FFFDF6" seed={9001}><Txt x={0} y={-4} s={13} t="NURSERY" c={C.red2} /><Txt x={0} y={14} s={13} t="SCHOOL" c={C.blue} /></Poster>
+        <Garland x={360} y={96} w={130} seed={9002} /></> },
+      peek(586, 266),
+      { z: 0, node: <>
+        <Person x={70} y={302} h={158} who="lina" armL={-20} armR={14} mouth="smile" seed={9010} />
+        <Person x={150} y={300} h={162} who="sora" armL={150} animL="pc-wave" armR={-14} mouth="open" seed={9011} />
+        <Person x={238} y={300} h={154} who="mei" armL={-20} armR={14} mouth="smile" seed={9012} />
+        <Person x={450} y={304} h={166} who="mom" flip armL={150} animL="pc-wave" armR={-20} mouth="open" seed={9013} holdR={nameTag(9014)} />
+        <Person x={540} y={298} h={100} who="kid2" flip armL={150} animL="pc-wave" armR={14} mouth="open" seed={9015} />
+      </> },
+      { z: 0.9, node: <>
+        <Desk x={510} y={250} w={100} seed={9020} /><ToyBlocks x={590} y={248} s={1} seed={9021} />
+        <ToyBlocks x={338} y={304} s={0.9} seed={9022} />
+      </> },
+    ] },
+    /* 2 · name tags */
+    { ...SQ, layers: [
+      { z: -1, node: <>{nurseryBg(300, 300, 9100)}
+        <Poster x={150} y={176} w={64} h={66} c="#FFFDF6" seed={9101}><Caterpillar x={-26} y={8} s={0.8} n={4} seed={9102} /><Txt x={0} y={-18} s={10} t="HELLO" c={C.blue} /></Poster></> },
+      peek(270, 268),
+      { z: 0, node: <>
+        <Person x={76} y={306} h={168} who="mom" armL={-100} armR={14} mouth="open" seed={9110} holdR={nameTag(9111)} />
+        <Person x={222} y={304} h={158} who="lina" flip armL={-20} armR={14} mouth="smile" seed={9112} holdR={nameTag(9113, '#9ED6F2')} />
+      </> },
+      { z: 0.9, node: <><Desk x={-30} y={260} w={360} seed={9120} />
+        {[[40, 256, '#FFE27A', 9121], [92, 258, '#9ED6F2', 9122], [236, 256, '#F7A8A8', 9123]].map(([a, b, c, sd]) => <P key={sd as number} d={rr((a as number) - 12, (b as number) - 5, 24, 14, 2, sd as number, 0.4)} c={c as string} sh />)}</> },
+    ] },
+    /* 3 · why picture books */
+    { ...SQ, layers: [
+      { z: -1, node: <>{nurseryBg(300, 300, 9200)}
+        <Shelf x={104} y={118} w={96} h={104} seed={9201} /></> },
+      peek(36, 268),
+      { z: 0, node: <>
+        <Person x={64} y={304} h={160} who="mei" armL={-20} armR={14} mouth="o" look={-4} seed={9210} />
+        <Person x={228} y={306} h={168} who="mom" flip armL={-20} armR={14} mouth="open" seed={9211} holdR={nameTag(9212)} holdL={<g transform="translate(-22 -48)"><PicBook x={0} y={0} s={0.9} open={false} seed={9213} /></g>} />
+      </> },
+      { z: 0.9, node: <><Desk x={-30} y={266} w={360} seed={9220} /><ToyBlocks x={150} y={264} s={0.9} seed={9221} /></> },
+    ] },
+    /* 4 · "I have a story to read" */
+    { ...WIDE, layers: [
+      { z: -1, node: <>{nurseryBg(600, 300, 9300)}
+        <Shelf x={236} y={106} w={104} h={104} seed={9301} />
+        <Poster x={380} y={140} w={70} h={64} c="#FFFDF6" seed={9302}><Caterpillar x={-28} y={10} s={0.85} n={4} seed={9303} /><Txt x={0} y={-16} s={9} t="STORY" c={C.blue} /></Poster></> },
+      { z: -0.3, node: <Rug x={300} y={292} w={230} h={48} seed={9310} /> },
+      peek(586, 266),
+      { z: 0, node: <>
+        <Person x={90} y={302} h={164} who="sora" armL={-20} armR={-100} mouth="open" seed={9320} holdR={<g transform="translate(26 -66)"><PicBook x={0} y={0} s={1.15} rot={-6} seed={9321} /></g>} />
+        <Person x={232} y={298} h={104} who="kid1" flip sit armL={150} animL="pc-cheer" mouth="open" seed={9322} />
+        <Person x={300} y={300} h={100} who="kid2" flip sit armL={-30} mouth="smile" seed={9323} />
+        <Person x={368} y={298} h={104} who="kid1" flip sit armL={-30} mouth="open" seed={9324} />
+        <Person x={440} y={304} h={158} who="mei" flip armL={-20} armR={14} mouth="smile" seed={9325} />
+        <Person x={536} y={304} h={166} who="lina" flip armL={-20} armR={150} animR="pc-wave" mouth="smile" seed={9326} />
+      </> },
+      { z: 0.9, node: <><Desk x={540} y={256} w={90} seed={9330} /><ToyBlocks x={578} y={254} s={0.9} seed={9331} /></> },
+    ] },
+    /* 5 · too fast */
+    { ...WIDE, layers: [
+      { z: -1, node: <>{nurseryBg(600, 300, 9400)}
+        <Shelf x={84} y={112} w={90} h={104} seed={9401} /></> },
+      { z: -0.3, node: <Rug x={510} y={292} w={190} h={46} seed={9410} /> },
+      peek(30, 268),
+      { z: 0, node: <>
+        <Person x={52} y={304} h={158} who="mei" armL={-100} armR={14} mouth="o" seed={9420} />
+        <Person x={238} y={302} h={164} who="sora" flip armL={-20} armR={-110} mouth="open" look={-8} seed={9421} holdR={<g transform="translate(24 -70)"><PicBook x={0} y={0} s={1.2} rot={4} seed={9422} /></g>} />
+        <Person x={454} y={304} h={166} who="lina" flip armL={-100} armR={14} mouth="o" seed={9423} />
+        <Person x={496} y={298} h={100} who="kid2" flip sit armL={-30} mouth="o" look={6} seed={9424} />
+        <Person x={566} y={298} h={98} who="kid1" flip sit armL={-30} mouth="o" look={-6} seed={9425} />
+      </> },
+      { z: 0.4, node: <><Whoosh x={178} y={176} len={34} rot={0} /><Whoosh x={176} y={196} len={28} rot={0} />
+        <Txt x={500} y={196} s={20} t="?" c={C.red2} /><Txt x={560} y={206} s={16} t="?" c={C.blue} /></> },
+      { z: 0.9, node: <><Desk x={-30} y={262} w={90} seed={9430} /></> },
+    ] },
+    /* 6 · slowly, clapping */
+    { ...SQ, layers: [
+      { z: -1, node: <>{nurseryBg(300, 300, 9500)}
+        <Window x={116} y={110} w={64} h={52} seed={9501}><rect x={116} y={110} width={64} height={52} fill="#CDEBF8" /><Sun x={150} y={128} r={11} seed={9502} /></Window></> },
+      { z: -0.3, node: <Rug x={206} y={290} w={190} h={46} seed={9510} /> },
+      peek(288, 270),
+      { z: 0, node: <>
+        <Person x={70} y={304} h={166} who="sora" armL={-20} armR={-100} mouth="smile" seed={9520} holdR={<g transform="translate(26 -66)"><PicBook x={0} y={0} s={1.1} rot={-4} seed={9521} /></g>} />
+        <Person x={156} y={296} h={106} who="kid1" flip sit armL={150} animL="pc-cheer" mouth="open" seed={9522} />
+        <Person x={206} y={298} h={102} who="kid2" flip sit armL={150} animL="pc-cheer2" mouth="open" seed={9523} />
+        <Person x={254} y={296} h={106} who="kid1" flip sit armL={150} animL="pc-cheer" mouth="smile" seed={9524} />
+      </> },
+      { z: 0.5, node: <><Heart x={188} y={190} s={1} cls="pc-twinkle" /><Heart x={250} y={196} s={0.8} cls="pc-twinkle2" c="#F7A1B6" /><Heart x={120} y={176} s={0.7} cls="pc-twinkle" /></> },
+      { z: 0.9, node: <ToyBlocks x={290} y={306} s={1.2} seed={9530} /> },
+    ] },
+    /* 7 · thank you card */
+    { ...SQ, layers: [
+      { z: -1, node: <>{nurseryBg(300, 300, 9600)}
+        <Poster x={146} y={216} w={72} h={64} c="#FFFDF6" rot={-3} seed={9601}><Txt x={0} y={-18} s={9} t="THANK YOU" c={C.red2} /><Heart x={-16} y={-3} s={0.9} /><Caterpillar x={-6} y={18} s={0.6} n={3} seed={9602} /><P d={blob(16, 2, 9, 9, 9603)} c={C.yellow} /></Poster></> },
+      peek(270, 270),
+      { z: 0, node: <>
+        <Person x={64} y={306} h={168} who="mom" armL={-20} armR={14} mouth="smile" seed={9610} holdR={nameTag(9611)} />
+        <Person x={228} y={304} h={160} who="sora" flip armL={150} animL="pc-cheer" armR={-14} mouth="open" seed={9612} />
+      </> },
+      { z: 0.9, node: <><Desk x={-30} y={262} w={360} seed={9620} /><ToyBlocks x={150} y={260} s={0.9} seed={9621} /></> },
+    ] },
+    /* 8 · what kind of job? */
+    { ...WIDE, layers: [
+      { z: -1, node: <>{nurseryBg(600, 300, 9700, '#FFEBC4')}
+        <Window x={196} y={110} w={64} h={52} seed={9701}><rect x={196} y={110} width={64} height={52} fill="#FBD9A8" /><Sun x={230} y={140} r={12} seed={9702} /></Window>
+        <Garland x={300} y={100} w={160} seed={9703} /></> },
+      peek(586, 266),
+      { z: 0, node: <>
+        <Person x={66} y={304} h={160} who="lina" armL={-20} armR={14} mouth="open" seed={9710} />
+        <Person x={160} y={302} h={168} who="mom" armL={-20} armR={150} animR="pc-wave" mouth="smile" seed={9711} holdR={nameTag(9712)} />
+        <Person x={266} y={302} h={162} who="sora" armL={150} animL="pc-cheer" armR={-14} mouth="open" seed={9713} />
+        <Person x={440} y={302} h={156} who="mei" flip armL={-20} armR={14} mouth="smile" seed={9714} />
+        <Person x={522} y={298} h={100} who="kid1" flip armL={150} animL="pc-wave" armR={14} mouth="open" seed={9715} />
+        <Person x={578} y={300} h={98} who="kid2" flip armL={150} animL="pc-wave" armR={14} mouth="open" seed={9716} />
+      </> },
+      { z: 0.9, node: <><Desk x={350} y={252} w={60} seed={9720} /><ToyBlocks x={380} y={250} s={0.9} seed={9721} /></> },
     ] },
   ],
 
