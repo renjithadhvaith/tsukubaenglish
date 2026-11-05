@@ -1646,6 +1646,102 @@ function nurseryBg(w: number, h: number, seed: number, wall = '#FFF1CF') {
   return <>{room(w, h, wall, seed)}<P d={rr(-40, h - 44, w + 80, 100, 0, seed + 1)} c="#EBCB92" /></>;
 }
 
+/* ---------- props for comic 29 (v55): Lina's Holiday in Singapore (G8 U1) ---------- */
+/** a paper passenger plane, side view, nose to the right (about 130 wide at s=1; centre at (x, y)) */
+function Plane({ x, y, s = 1, flip = false, seed = 10900 }: { x: number; y: number; s?: number; flip?: boolean; seed?: number }) {
+  return (<g transform={`translate(${x} ${y}) scale(${flip ? -s : s} ${s})`}>
+    <P d={cut([[-48, -6], [-70, -42], [-50, -42], [-16, -6]], seed, 0.5)} c={C.blue} sh />
+    <P d={cut([[-6, 8], [-42, 36], [-20, 36], [28, 8]], seed + 1, 0.5)} c="#C9D3E3" sh />
+    <P d={blob(0, 0, 64, 15, seed + 2, 0.03, 16)} c="#FFFFFF" sh />
+    <P d={blob(50, 3, 16, 10, seed + 3, 0.04)} c="#DDE7F2" />
+    <path d="M-52 5H56" stroke={C.red} strokeWidth={2.4} strokeLinecap="round" />
+    {[-30, -16, -2, 12, 26].map((wx, i) => <circle key={i} cx={wx} cy={-3} r={3} fill={C.sky2} stroke="#8A97AA" strokeWidth={1} />)}
+  </g>);
+}
+/** the Merlion statue (about 150 tall at s=1; base centre at (x, y)); the water jet goes to the right */
+function Merlion({ x, y, s = 1, seed = 10910 }: { x: number; y: number; s?: number; seed?: number }) {
+  return (<g transform={`translate(${x} ${y}) scale(${s})`}>
+    <P d={rr(-40, -12, 80, 12, 3, seed)} c="#B8B2A6" sh />
+    <P d={cut([[-18, -20], [-30, -40], [-6, -28], [0, -46], [8, -28], [32, -40], [20, -20]], seed + 1, 0.5)} c="#DDE5EB" sh />
+    <P d={blob(0, -62, 22, 40, seed + 2, 0.04, 14)} c="#EEF3F6" sh />
+    {[[-8, -44], [6, -44], [-14, -58], [0, -58], [14, -58], [-8, -72], [6, -72]].map(([a, b], i) => <path key={i} d={`M${a - 4} ${b}q4 6 8 0`} fill="none" stroke="#B9C6D2" strokeWidth={1.6} strokeLinecap="round" />)}
+    {Array.from({ length: 10 }, (_, i) => { const a = (i / 10) * Math.PI * 2; return <P key={i} d={blob(Math.cos(a) * 25, -118 + Math.sin(a) * 23, 9, 9, seed + 10 + i, 0.05)} c="#DDE5EB" />; })}
+    <P d={blob(0, -118, 21, 20, seed + 3, 0.03, 14)} c="#F6F8FA" sh />
+    <circle cx={-8} cy={-124} r={2.8} fill={C.dark} /><circle cx={8} cy={-124} r={2.8} fill={C.dark} />
+    <P d={blob(0, -117, 4.5, 3.4, seed + 4)} c={C.dark} />
+    <P d={blob(0, -108, 8, 5, seed + 5)} c={C.red2} />
+    <path d="M6 -108Q30 -122 40 -96" fill="none" stroke={C.sea} strokeWidth={4.5} strokeLinecap="round" opacity={0.9} />
+    {[[44, -86], [38, -80], [47, -76]].map(([a, b], i) => <circle key={i} cx={a} cy={b} r={2.6} fill={C.sea} />)}
+  </g>);
+}
+/** a mosque with a golden dome and two minarets (about 130 tall at s=1; base centre at (x, y)) */
+function Mosque({ x, y, s = 1, seed = 10950 }: { x: number; y: number; s?: number; seed?: number }) {
+  return (<g transform={`translate(${x} ${y}) scale(${s})`}>
+    {[-66, 54].map((mx, i) => <g key={i}>
+      <P d={rr(mx, -104, 12, 104, 2, seed + i)} c="#FFF8E9" sh />
+      <P d={blob(mx + 6, -108, 9, 10, seed + 3 + i, 0.04)} c="#E2B85C" />
+      <P d={rr(mx + 3, -80, 6, 12, 2, seed + 6 + i)} c="#8A97AA" /><P d={rr(mx + 3, -50, 6, 12, 2, seed + 8 + i)} c="#8A97AA" />
+    </g>)}
+    <P d={rr(-1.5, -112, 3, 20, 1, seed + 10)} c="#C99A3A" />
+    <P d={blob(0, -62, 32, 32, seed + 11, 0.03, 16)} c="#E2B85C" sh />
+    <P d={rr(-52, -44, 104, 44, 3, seed + 12)} c="#F3E6CC" sh />
+    <P d={rr(-56, -48, 112, 8, 2, seed + 13)} c="#D8C29C" />
+    <P d={cut([[-11, 0], [-11, -22], [-6, -32], [0, -35], [6, -32], [11, -22], [11, 0]], seed + 14, 0.5)} c="#5E7FA8" />
+    {[-36, 36].map((wx, i) => <P key={i} d={cut([[wx - 6, -8], [wx - 6, -24], [wx, -31], [wx + 6, -24], [wx + 6, -8]], seed + 16 + i, 0.5)} c="#8FB5D6" />)}
+  </g>);
+}
+/** a row of colourful narrow shophouses (Little India): x0..x1 at the ground y, about h tall */
+function Shophouses({ x0, x1, y, h, seed = 10970 }: { x0: number; x1: number; y: number; h: number; seed?: number }) {
+  const cols = ['#F2A6A0', '#9ED6F2', '#F6D66A', '#9CCF9A', '#E8A2D2', '#F7B97A'];
+  const n = 6, w = (x1 - x0) / n;
+  return (<g>
+    {Array.from({ length: n }, (_, i) => {
+      const hh = h * (0.82 + ((i * 37) % 5) * 0.045), bx = x0 + i * w;
+      return (<g key={i}>
+        <P d={rr(bx, y - hh, w - 2, hh, 2, seed + i * 7)} c={cols[i % cols.length]} sh />
+        <P d={rr(bx - 2, y - hh - 6, w + 2, 8, 2, seed + i * 7 + 1)} c={C.paper} />
+        {[0, 1].map(r => <P key={r} d={rr(bx + w * 0.22, y - hh + 16 + r * 36, w * 0.5, 22, 2, seed + i * 7 + 2 + r)} c={C.sky2} />)}
+        <P d={rr(bx + w * 0.3, y - 34, w * 0.34, 34, 2, seed + i * 7 + 5)} c={C.wood2} />
+      </g>);
+    })}
+  </g>);
+}
+/** a painted wall picture (mural): centre (x, y), w × h */
+function Mural({ x, y, w, h, seed = 10990 }: { x: number; y: number; w: number; h: number; seed?: number }) {
+  return (<g transform={`translate(${x} ${y})`}>
+    <P d={rr(-w / 2 - 4, -h / 2 - 4, w + 8, h + 8, 4, seed)} c={C.wood2} sh />
+    <P d={rr(-w / 2, -h / 2, w, h, 3, seed + 1)} c="#FFE9B8" />
+    <P d={blob(w * 0.22, -h * 0.18, h * 0.2, h * 0.2, seed + 2, 0.03, 14)} c={C.orange} />
+    <P d={band(-w / 2 + 3, w / 2 - 3, h * 0.16, 4, 2, h / 2 - 3, seed + 3)} c={C.green} />
+    <P d={band(-w / 2 + 3, w / 2 - 3, h * 0.3, 3, 3, h / 2 - 3, seed + 4)} c={C.sea} />
+    {[-0.3, -0.08].map((fx, i) => <g key={i}><P d={blob(w * fx, -h * 0.02, 7, 7, seed + 5 + i, 0.08)} c={[C.pink2, C.red][i]} /><circle cx={w * fx} cy={-h * 0.02} r={2.4} fill={C.yellow} /></g>)}
+  </g>);
+}
+/** a palm tree (about 150 tall at s=1; base at (x, y)) */
+function Palm({ x, y, s = 1, seed = 10995 }: { x: number; y: number; s?: number; seed?: number }) {
+  return (<g transform={`translate(${x} ${y}) scale(${s})`}>
+    <P d={cut([[-5, 0], [5, 0], [9, -80], [14, -128], [8, -128], [0, -80]], seed, 0.5)} c="#B98A55" sh />
+    {[-70, -35, 0, 35, 70].map((a, i) => <g key={i} transform={`translate(11 -128) rotate(${a})`}><P d={blob(0, -22, 9, 26, seed + 1 + i, 0.05)} c={i % 2 ? C.leaf2 : C.leaf} sh /></g>)}
+    <P d={blob(9, -124, 5, 5, seed + 9)} c="#8A5A3B" />
+  </g>);
+}
+/** airport hall: wall + floor + a big window with a plane outside */
+function airportBg(w: number, h: number, seed: number) {
+  return <>{room(w, h, '#DCE8F2', seed)}<P d={rr(-40, h - 40, w + 80, 90, 0, seed + 1)} c="#C9CFD9" />
+    <Window x={w * 0.3} y={92} w={Math.min(150, w * 0.5)} h={78} seed={seed + 2}>
+      <rect x={w * 0.3} y={92} width={Math.min(150, w * 0.5)} height={78} fill="#CDEBF8" />
+      <Cloud x={w * 0.3 + 30} y={112} s={0.5} seed={seed + 3} /><P d={rr(w * 0.3 - 4, 156, 170, 20, 0, seed + 4)} c="#9AA3B5" />
+      <Plane x={w * 0.3 + 78} y={138} s={0.42} seed={seed + 5} />
+    </Window></>;
+}
+/** Singapore street: sky, sun, soft ground (returns layers) */
+function sgBg(w: number, seed: number, sky = '#CFEAF8'): Layer[] {
+  return [
+    { z: -1, node: <><rect x={-40} y={-40} width={w + 80} height={380} fill={sky} /><Cloud x={w * 0.78} y={58} s={0.7} seed={seed} cls="pc-drift" /><Cloud x={w * 0.14} y={74} s={0.55} seed={seed + 1} cls="pc-drift" /></> },
+    { z: -0.55, node: <><P d={band(-40, w + 40, 250, 4, 3, 340, seed + 2)} c="#E6D2B0" /><P d={band(-40, w + 40, 276, 3, 2, 340, seed + 3)} c="#D9BE92" /></> },
+  ];
+}
+
 const SCENES: Record<string, Scene[]> = {
   backpack: [
     /* 1 · Mei's room, Saturday morning: "I have had this backpack for nine years." */
@@ -4326,6 +4422,100 @@ const SCENES: Record<string, Scene[]> = {
         <Person x={578} y={300} h={98} who="kid2" flip armL={150} animL="pc-wave" armR={14} mouth="open" seed={9716} />
       </> },
       { z: 0.9, node: <><Desk x={350} y={252} w={60} seed={9720} /><ToyBlocks x={380} y={250} s={0.9} seed={9721} /></> },
+    ] },
+  ],
+  'singapore-trip': [
+    /* 1 · the day before the holiday */
+    { ...WIDE, layers: [
+      { z: -1, node: <>{schoolBg(600, 300, '#F6E6C8', 10000, [430, 96])}
+        <Poster x={338} y={186} w={74} h={56} c="#FFFDF6" seed={10005}><Plane x={0} y={-8} s={0.4} seed={10006} /><Txt x={0} y={18} s={8} t="SINGAPORE" c={C.blue} /></Poster></> },
+      peek(586, 266),
+      { z: 0, node: <>
+        <Person x={96} y={302} h={158} who="sora" armL={-20} armR={14} mouth="smile" seed={10010} />
+        <Person x={244} y={300} h={156} who="mei" armL={-20} armR={-100} mouth="open" seed={10011} />
+        <Suitcase x={398} y={302} s={0.9} seed={10012} />
+        <Person x={454} y={304} h={164} who="lina" flip armL={150} animL="pc-cheer" armR={14} mouth="open" seed={10013} />
+      </> },
+      { z: 0.9, node: <Desk x={510} y={250} w={100} seed={10020} /> },
+    ] },
+    /* 2 · bus or flight? */
+    { ...SQ, layers: [
+      { z: -1, node: <>{schoolBg(300, 300, '#F6E6C8', 10100)}
+        <Poster x={150} y={186} w={62} h={48} c="#FFFDF6" seed={10105}><Plane x={0} y={0} s={0.34} seed={10106} /></Poster></> },
+      peek(20, 268),
+      { z: 0, node: <>
+        <Person x={76} y={306} h={166} who="sora" armL={-20} armR={-100} mouth="o" look={-4} seed={10110} />
+        <Person x={222} y={304} h={160} who="lina" flip armL={-20} armR={14} mouth="smile" seed={10111} />
+      </> },
+      { z: 0.9, node: <Desk x={-30} y={262} w={360} seed={10120} /> },
+    ] },
+    /* 3 · at the airport */
+    { ...SQ, layers: [
+      { z: -1, node: <>{airportBg(300, 300, 10200)}</> },
+      peek(20, 268),
+      { z: 0, node: <>
+        <Person x={72} y={304} h={168} who="mom" armL={-100} armR={14} mouth="open" seed={10210} />
+        <Person x={222} y={304} h={158} who="lina" flip armL={-20} armR={-20} mouth="smile" seed={10211} holdR={<g transform="translate(22 -62)"><Phone x={0} y={0} s={1.5} rot={-10} seed={10212} /></g>} />
+      </> },
+      { z: 0.9, node: <><Desk x={-30} y={266} w={360} seed={10220} /><Suitcase x={140} y={308} s={0.9} seed={10221} /><Suitcase x={272} y={310} s={0.75} seed={10222} /></> },
+    ] },
+    /* 4 · the Merlion */
+    { ...WIDE, layers: [
+      ...sgBg(600, 10300),
+      { z: -0.4, node: <><Palm x={70} y={296} s={1.05} seed={10310} /><Palm x={566} y={292} s={0.9} seed={10311} /></> },
+      { z: -0.3, node: <Merlion x={328} y={292} s={1.2} seed={10320} /> },
+      peek(500, 280),
+      { z: 0, node: <>
+        <Person x={215} y={302} h={160} who="lina" armL={-20} armR={-100} mouth="open" seed={10330} />
+        <Person x={440} y={304} h={168} who="mom" flip armL={-20} armR={-100} mouth="smile" seed={10331} />
+      </> },
+      { z: 0.9, node: <><P d={blob(500, 296, 56, 32, 10390, 0.1)} c={C.leaf} sh /><P d={blob(556, 304, 40, 24, 10391, 0.1)} c={C.green2} sh /></> },
+    ] },
+    /* 5 · Little India */
+    { ...WIDE, layers: [
+      ...sgBg(600, 10400, '#D8EEF8'),
+      { z: -0.9, node: <Shophouses x0={-10} x1={610} y={254} h={170} seed={10410} /> },
+      { z: -0.4, node: <Mural x={346} y={192} w={112} h={72} seed={10420} /> },
+      peek(566, 278),
+      { z: 0, node: <>
+        <Person x={241} y={302} h={168} who="mom" armL={-20} armR={-100} mouth="open" seed={10430} />
+        <Person x={451} y={304} h={160} who="lina" flip armL={-20} armR={-100} mouth="o" seed={10431} />
+      </> },
+      { z: 0.9, node: <><P d={rr(528, 266, 72, 36, 4, 10440)} c={C.wood2} sh /><Flower x={546} y={266} s={1.1} c={C.pink2} seed={10441} /><Flower x={570} y={266} s={1.2} c={C.yellow} seed={10442} /><Flower x={592} y={266} s={1} c={C.orange} seed={10443} /></> },
+    ] },
+    /* 6 · the golden dome */
+    { ...SQ, layers: [
+      ...sgBg(300, 10500),
+      peek(128, 248),
+      { z: -0.4, node: <Mosque x={158} y={262} s={1.05} seed={10510} /> },
+      { z: 0, node: <>
+        <Person x={66} y={306} h={160} who="lina" armL={-20} armR={-100} mouth="open" seed={10520} holdL={<g transform="translate(-20 -54)"><Camera x={0} y={0} s={1.2} seed={10521} /></g>} />
+        <Person x={246} y={304} h={168} who="mom" flip armL={-20} armR={-100} mouth="smile" seed={10522} />
+      </> },
+      { z: 0.9, node: <><P d={blob(150, 310, 150, 40, 10590, 0.06)} c={C.leaf2} sh /></> },
+    ] },
+    /* 7 · many languages */
+    { ...SQ, layers: [
+      ...sgBg(300, 10600, '#D8EEF8'),
+      peek(150, 242),
+      { z: -0.4, node: <Stall x={96} y={262} w={110} h={112} c={C.red} seed={10610}><Poster x={150} y={196} w={44} h={26} c="#FFFDF6" seed={10612}><Txt x={0} y={6} s={15} t="$3" c={C.red2} /></Poster></Stall> },
+      { z: 0, node: <>
+        <Person x={50} y={306} h={160} who="lina" armL={-20} armR={-100} mouth="open" seed={10620} />
+        <Person x={252} y={304} h={168} who="mom" flip armL={-20} armR={-100} mouth="smile" seed={10621} />
+      </> },
+      { z: 0.9, node: <><Coin x={120} y={252} r={6} seed={10630} /><Coin x={134} y={254} r={6} seed={10631} /></> },
+    ] },
+    /* 8 · after the holiday */
+    { ...WIDE, layers: [
+      { z: -1, node: <>{schoolBg(600, 300, '#F6E6C8', 10700, [436, 96])}
+        <Poster x={352} y={190} w={64} h={50} c="#FFFDF6" rot={-2} seed={10705}><Merlion x={0} y={20} s={0.28} seed={10706} /></Poster></> },
+      peek(586, 266),
+      { z: 0, node: <>
+        <Person x={64} y={302} h={156} who="mei" armL={-20} armR={14} mouth="open" seed={10710} />
+        <Person x={256} y={304} h={164} who="lina" armL={-20} armR={-100} mouth="smile" seed={10711} holdL={<g transform="translate(-22 -54)"><Camera x={0} y={0} s={1.2} seed={10712} /></g>} />
+        <Person x={446} y={302} h={162} who="sora" flip armL={150} animL="pc-cheer" armR={14} mouth="open" seed={10713} />
+      </> },
+      { z: 0.9, node: <Desk x={520} y={250} w={100} seed={10720} /> },
     ] },
   ],
 
