@@ -1440,6 +1440,61 @@ export const COMICS: Comic[] = [
       { frame: 'I am sure that ___.', ja: 'きっと〜だと思います。', ex: 'I am sure that this design is useful.' },
     ],
   },
+  {
+    id: 'sora-presentation', gid: 'g8', units: ['u6'],
+    title: 'Sora’s Big Presentation', titleJa: 'ソラの大発表',
+    blurb: 'Sora talks about a sports survey in class. Mei and Lina give him feedback. Can he make it better?',
+    panels: [
+      { id: 'p1', size: 'wide', peek: { en: 'survey', ja: 'アンケート、調査' }, lines: [
+        { who: 'nar', en: 'Presentation day! Sora goes first.', ja: '発表の日！最初はソラ。', x: 3, y: 4, w: 27, tail: 'n' },
+        { who: 'mei', en: 'Good luck, Sora!', ja: 'がんばってね、ソラ！', x: 32, y: 5, w: 28, tail: 'b' },
+        { who: 'sora', en: 'Today my topic is a sports survey.', ja: '今日のテーマは、スポーツのアンケートだよ。', x: 63, y: 5, w: 35, tail: 'b' },
+      ] },
+      { id: 'p2', size: 'sq', peek: { en: 'trivia', ja: 'トリビア、豆知識' }, lines: [
+        { who: 'sora', en: 'Trivia quiz! A volleyball is smaller than a basketball.', ja: 'トリビアクイズ！バレーボールはバスケットボールより小さいよ。', x: 2, y: 2, w: 46, tail: 'b' },
+        { who: 'mei', en: 'Yes! A volleyball is the smallest of the three.', ja: 'そうだね！3つの中で、バレーボールがいちばん小さいよ。', x: 50, y: 2, w: 47, tail: 'b' },
+      ] },
+      { id: 'p3', size: 'sq', peek: { en: 'slide', ja: 'スライド' }, lines: [
+        { who: 'sora', en: 'This sport is more interesting than that one.', ja: 'このスポーツは、あのスポーツよりおもしろいよ。', x: 2, y: 2, w: 46, tail: 'b' },
+        { who: 'lina', en: 'Sora, please look at us! Eye contact is important.', ja: 'ソラ、こっちを見て！アイコンタクトは大事だよ。', x: 50, y: 2, w: 47, tail: 'b' },
+      ] },
+      { id: 'p4', size: 'wide', peek: { en: 'feedback', ja: 'フィードバック、感想や助言' }, lines: [
+        { who: 'lina', en: 'Your slide is smaller than my hand!', ja: 'あなたのスライドは、わたしの手より小さいよ！', x: 3, y: 5, w: 31, tail: 'b' },
+        { who: 'mei', en: 'Make it big. A graph is more useful than many words.', ja: '大きくしてね。たくさんの言葉より、グラフのほうが役に立つよ。', x: 36, y: 5, w: 33, tail: 'b' },
+        { who: 'sora', en: 'OK! I will make it better.', ja: 'わかった！もっとよくするよ。', x: 72, y: 6, w: 26, tail: 'b' },
+      ] },
+      { id: 'p5', size: 'wide', peek: { en: 'graph', ja: 'グラフ' }, lines: [
+        { who: 'nar', en: 'Second try!', ja: '2回目！', x: 3, y: 4, w: 20, tail: 'n' },
+        { who: 'sora', en: 'Many of our classmates like other sports better than basketball.', ja: 'クラスのたくさんの人が、バスケットボールよりほかのスポーツのほうが好きなんだ。', x: 26, y: 5, w: 42, tail: 'b' },
+        { who: 'lina', en: 'The graph is big and clear!', ja: 'グラフが大きくて、わかりやすい！', x: 71, y: 6, w: 27, tail: 'b' },
+      ] },
+      { id: 'p6', size: 'sq', peek: { en: 'percent', ja: 'パーセント' }, lines: [
+        { who: 'sora', en: 'Seven of them like tennis the best.', ja: 'そのうちの7人が、テニスがいちばん好きなんだ。', x: 2, y: 2, w: 46, tail: 'b' },
+        { who: 'mei', en: 'And soccer is as popular as tennis!', ja: 'それに、サッカーはテニスと同じくらい人気だね！', x: 50, y: 2, w: 47, tail: 'b' },
+      ] },
+      { id: 'p7', size: 'sq', peek: { en: 'conclusion', ja: '結論' }, lines: [
+        { who: 'sora', en: 'This sport is the most interesting of all!', ja: 'このスポーツが、すべての中でいちばんおもしろい！', x: 2, y: 2, w: 46, tail: 'b' },
+        { who: 'mei', en: 'Curling? There is no curling in your graph!', ja: 'カーリング？グラフにカーリングはないよ！', x: 50, y: 2, w: 47, tail: 'b' },
+      ] },
+      { id: 'p8', size: 'wide', peek: { en: 'delivery', ja: '話し方、伝え方' }, lines: [
+        { who: 'lina', en: 'Your delivery is better now!', ja: '話し方がよくなったね！', x: 3, y: 5, w: 31, tail: 'b' },
+        { who: 'mei', en: 'Next time, use the data in your conclusion.', ja: '次は、結論にデータを使ってね。', x: 36, y: 5, w: 33, tail: 'b' },
+        { who: 'sora', en: 'OK! I did my best!', ja: 'わかった！全力でがんばったよ！', x: 72, y: 6, w: 26, tail: 'b' },
+      ] },
+    ],
+    quiz: [
+      { q: 'What did Sora change in his second try?', ja: 'ソラは2回目で何を変えた？', right: 'He used a big graph.', wrong: ['He used a smaller slide.', 'He ran away.', 'He turned his back to us.'] },
+      { q: 'A volleyball is the ___ of the three.', ja: '「3つの中でバレーボールがいちばん小さいです。」', right: 'smallest', wrong: ['smaller', 'small', 'most small'] },
+      { q: 'This sport is ___ interesting than that one.', ja: '「このスポーツはあのスポーツよりおもしろいです。」', right: 'more', wrong: ['most', 'much', 'many'] },
+      { q: 'Many of our classmates like other sports ___ than basketball.', ja: '「クラスの多くの人が、バスケットボールよりほかのスポーツが好きです。」', right: 'better', wrong: ['good', 'best', 'more good'] },
+      { q: 'Soccer is as popular ___ tennis.', ja: '「サッカーはテニスと同じくらい人気です。」', right: 'as', wrong: ['than', 'more', 'most'] },
+    ],
+    talk: [
+      { frame: '___ is more interesting than ___.', ja: '〜は〜よりおもしろいです。', ex: 'This book is more interesting than that one.' },
+      { frame: 'I like ___ better than ___.', ja: '〜より〜のほうが好きです。', ex: 'I like tennis better than basketball.' },
+      { frame: '___ is as popular as ___.', ja: '〜は〜と同じくらい人気です。', ex: 'Soccer is as popular as tennis.' },
+    ],
+  },
 ];
 
 export function comicsFor(gid: string, uid: string): Comic[] {
