@@ -1540,6 +1540,61 @@ export const COMICS: Comic[] = [
       { frame: 'By the way, ___?', ja: 'ところで、〜？', ex: 'By the way, do you want to come with us?' },
     ],
   },
+  {
+    id: 'alien-club-day', gid: 'g7', units: ['u1'],
+    title: 'Club Day for the Aliens!', titleJa: '宇宙人たちのクラブ見学！',
+    blurb: 'Zib, Pip and Blorp are new at junior high. On Club Day they say who they are, what they like and which club to join.',
+    panels: [
+      { id: 'p1', size: 'wide', peek: { en: 'club', ja: 'クラブ、部活' }, lines: [
+        { who: 'nar', en: 'Club Day at school. Three new students are here.', ja: 'クラブ見学の日。学校に3人の新しい生徒が来た。', x: 3, y: 4, w: 27, tail: 'n' },
+        { who: 'sora', en: 'Hello! I am Sora. Are you a new student?', ja: 'こんにちは！ぼくはソラ。きみは新しい生徒？', x: 32, y: 5, w: 29, tail: 'b' },
+        { who: 'zib', en: 'Yes, I am! Hello, everyone! Call me Zi.', ja: 'うん、そうだよ！みなさん、こんにちは！ぼくのことはジーって呼んで。', x: 63, y: 5, w: 34, tail: 'b' },
+      ] },
+      { id: 'p2', size: 'sq', peek: { en: 'Japanese', ja: '日本の、日本人' }, lines: [
+        { who: 'lina', en: 'Are you Japanese, Pip?', ja: 'ピップは日本人？', x: 2, y: 2, w: 46, tail: 'b' },
+        { who: 'pip', en: 'No, I am not. I am from Planet Zog!', ja: 'ううん、ちがうよ。ぼくはゾグ星から来たんだ！', x: 50, y: 2, w: 47, tail: 'b' },
+      ] },
+      { id: 'p3', size: 'sq', peek: { en: 'rugby', ja: 'ラグビー' }, lines: [
+        { who: 'sora', en: 'Do you like rugby, Blorp?', ja: 'ブロープ、ラグビーは好き？', x: 2, y: 2, w: 46, tail: 'b' },
+        { who: 'blorp', en: 'Yes, I do! I am a big fan of rugby!', ja: 'うん、好きだよ！ラグビーの大ファンなんだ！', x: 50, y: 2, w: 47, tail: 'b' },
+      ] },
+      { id: 'p4', size: 'wide', peek: { en: 'anime', ja: 'アニメ' }, lines: [
+        { who: 'zib', en: 'Do you like anime, Pip?', ja: 'ピップ、アニメは好き？', x: 3, y: 5, w: 27, tail: 'b' },
+        { who: 'pip', en: 'No, I do not. I like comics. How about you, Mei?', ja: 'ううん、好きじゃないよ。まんがが好き。メイは？', x: 33, y: 5, w: 38, tail: 'b' },
+        { who: 'mei', en: 'I love anime! I like comics, too.', ja: 'わたしはアニメが大好き！まんがも好きだよ。', x: 73, y: 5, w: 25, tail: 'b' },
+      ] },
+      { id: 'p5', size: 'wide', peek: { en: 'draw', ja: '（絵を）かく' }, lines: [
+        { who: 'mei', en: 'Do you want to join the art club, Zib?', ja: 'ジブ、美術部に入りたい？', x: 3, y: 5, w: 30, tail: 'b' },
+        { who: 'zib', en: 'Yes, I do! I want to draw UFOs!', ja: 'うん！UFOの絵をかきたいな！', x: 36, y: 5, w: 30, tail: 'b' },
+        { who: 'lina', en: 'Great! Welcome to the art club.', ja: 'いいね！美術部へようこそ。', x: 70, y: 5, w: 28, tail: 'b' },
+      ] },
+      { id: 'p6', size: 'sq', peek: { en: 'number', ja: '番号、数' }, lines: [
+        { who: 'sora', en: 'Are you number one, Blorp?', ja: 'ブロープ、きみは1番？', x: 2, y: 2, w: 46, tail: 'b' },
+        { who: 'blorp', en: 'No, I am not. I am number one hundred!', ja: 'ううん、ちがうよ。ぼくは100番だよ！', x: 50, y: 2, w: 47, tail: 'b' },
+      ] },
+      { id: 'p7', size: 'sq', peek: { en: 'swimming', ja: '水泳' }, lines: [
+        { who: 'lina', en: 'Do you like swimming, Zib?', ja: 'ジブ、水泳は好き？', x: 2, y: 2, w: 46, tail: 'b' },
+        { who: 'zib', en: 'No, I do not. I am not a fish!', ja: 'ううん、好きじゃないよ。ぼくは魚じゃないもん！', x: 50, y: 2, w: 47, tail: 'b' },
+      ] },
+      { id: 'p8', size: 'wide', peek: { en: 'friend', ja: '友だち' }, lines: [
+        { who: 'nar', en: 'Club Day is over.', ja: 'クラブ見学が終わった。', x: 3, y: 4, w: 24, tail: 'n' },
+        { who: 'mei', en: 'We are friends now. Are you happy?', ja: 'わたしたちはもう友だちだね。うれしい？', x: 29, y: 5, w: 36, tail: 'b' },
+        { who: 'zib', en: 'Yes, I am! Hello, everyone!', ja: 'うん、うれしいよ！みなさん、こんにちは！', x: 68, y: 5, w: 29, tail: 'b' },
+      ] },
+    ],
+    quiz: [
+      { q: 'Which club does Zib want to join?', ja: 'ジブはどの部に入りたい？', right: 'The art club.', wrong: ['The rugby club.', 'The swimming club.', 'The anime club.'] },
+      { q: '“Are you a new student, Zib?” — “Yes, I ___.”', ja: '「きみは新しい生徒？」「うん、そうだよ。」', right: 'am', wrong: ['do', 'is', 'are'] },
+      { q: '“Are you number one, Blorp?” — “No, I ___ not.”', ja: '「きみは1番？」「ううん、ちがうよ。」', right: 'am', wrong: ['are', 'is', 'be'] },
+      { q: '“Do you like rugby, Blorp?” — “Yes, I ___.”', ja: '「ラグビーは好き？」「うん、好きだよ。」', right: 'do', wrong: ['am', 'are', 'is'] },
+      { q: '“Do you like anime, Pip?” — “No, I do ___. I like comics.”', ja: '「アニメは好き？」「ううん、好きじゃない。まんがが好き。」', right: 'not', wrong: ['no', 'am', 'are'] },
+    ],
+    talk: [
+      { frame: 'Are you ___? — Yes, I am. / No, I am not.', ja: '〜ですか。—はい、そうです。／いいえ、ちがいます。', ex: 'Are you a fan of rugby? No, I am not.' },
+      { frame: 'Do you like ___? — Yes, I do. / No, I do not.', ja: '〜は好きですか。—はい、好きです。／いいえ、好きではありません。', ex: 'Do you like anime? Yes, I do.' },
+      { frame: 'Call me ___. How about you?', ja: '〜と呼んでください。あなたは？', ex: 'Call me Sora. How about you?' },
+    ],
+  },
 ];
 
 export function comicsFor(gid: string, uid: string): Comic[] {
