@@ -1221,6 +1221,61 @@ export const COMICS: Comic[] = [
       { frame: 'Write the letter ___.', ja: '〜の文字を書いてください。', ex: 'Write the letter R.' },
     ],
   },
+  {
+    id: 'moms-ramen', gid: 'g8', units: ['u2'],
+    title: 'Mom’s Ramen Shop', titleJa: 'ママのラーメン屋さん',
+    blurb: 'Mei’s mom opens a ramen shop at home. Lina learns how food travels.',
+    panels: [
+      { id: 'p1', size: 'wide', peek: { en: 'order', ja: '注文する' }, lines: [
+        { who: 'nar', en: 'Sunday lunch. Mom’s Ramen Shop is open today!', ja: '日曜日のお昼。きょうは「ママのラーメン屋さん」開店です！', x: 2.5, y: 4, w: 30, tail: 'n' },
+        { who: 'mmom', en: 'Welcome! What would you like?', ja: 'いらっしゃい！何にしますか？', x: 35, y: 5, w: 26, tail: 'b' },
+        { who: 'sora', en: 'When I go to a ramen restaurant, I order tonkotsu ramen.', ja: 'ラーメン屋さんに行くときは、とんこつラーメンを注文するよ。', x: 63, y: 6, w: 34, tail: 'b' },
+      ] },
+      { id: 'p2', size: 'sq', peek: { en: 'thick', ja: '濃い、どろっとした' }, lines: [
+        { who: 'mei', en: 'I like Sapporo ramen because the soup is thick.', ja: 'スープが濃いから、わたしは札幌ラーメンが好き。', x: 2, y: 2, w: 47, tail: 'b' },
+        { who: 'lina', en: 'Why is the soup thick?', ja: 'どうしてスープが濃いの？', x: 52, y: 12, w: 44, tail: 'b' },
+      ] },
+      { id: 'p3', size: 'sq', peek: { en: 'climate', ja: '気候' }, lines: [
+        { who: 'mei', en: 'Because it is cold in Sapporo.', ja: '札幌は寒いからだよ。', x: 2, y: 2, w: 44, tail: 'b' },
+        { who: 'mmom', en: 'Local food reflects the climate.', ja: '地元の食べ物は、気候を反映しているのよ。', x: 50, y: 2, w: 47, tail: 'b' },
+      ] },
+      { id: 'p4', size: 'wide', peek: { en: 'topping', ja: 'トッピング' }, lines: [
+        { who: 'mmom', en: 'Here is your ramen! Choose your toppings.', ja: 'はい、ラーメンです！トッピングを選んでね。', x: 3, y: 5, w: 30, tail: 'b' },
+        { who: 'sora', en: 'If I add butter, it will be Sapporo ramen!', ja: 'バターを入れたら、札幌ラーメンになるね！', x: 36, y: 5, w: 29, tail: 'b' },
+        { who: 'lina', en: 'I will add an egg.', ja: 'わたしは卵を入れるね。', x: 70, y: 8, w: 24, tail: 'b' },
+      ] },
+      { id: 'p5', size: 'sq', peek: { en: 'soy sauce', ja: 'しょうゆ' }, lines: [
+        { who: 'sora', en: 'I will add a lot of soy sauce!', ja: 'しょうゆをたくさん入れるぞ！', x: 2, y: 2, w: 46, tail: 'b' },
+        { who: 'mei', en: 'If you add too much, you will forget the flavor!', ja: '入れすぎたら、味がわからなくなるよ！', x: 50, y: 2, w: 47, tail: 'b' },
+      ] },
+      { id: 'p6', size: 'sq', peek: { en: 'sauce', ja: 'ソース' }, lines: [
+        { who: 'lina', en: 'What is this red spaghetti?', ja: 'この赤いスパゲッティは何？', x: 2, y: 2, w: 40, tail: 'b' },
+        { who: 'mmom', en: 'A chef in Japan created it. He named it after Naples.', ja: '日本のシェフがつくったの。ナポリにちなんで名づけたのよ。', x: 44, y: 2, w: 53, tail: 'b' },
+      ] },
+      { id: 'p7', size: 'wide', peek: { en: 'various', ja: 'いろいろな' }, lines: [
+        { who: 'lina', en: 'I think that food travels around the world.', ja: '食べ物は世界じゅうを旅するんだと思う。', x: 3, y: 5, w: 31, tail: 'b' },
+        { who: 'mei', en: 'Yes! Ramen came from China, and now we have various kinds.', ja: 'うん！ラーメンは中国から来て、今はいろいろな種類があるよ。', x: 37, y: 5, w: 33, tail: 'b' },
+        { who: 'sora', en: 'Sapporo, Tokyo, Hakata… I want to eat them all!', ja: '札幌、東京、博多…ぜんぶ食べたい！', x: 72, y: 24, w: 25, tail: 'b' },
+      ] },
+      { id: 'p8', size: 'wide', peek: { en: 'sometime', ja: 'いつか' }, lines: [
+        { who: 'lina', en: 'Sometime, I would love to visit Sapporo.', ja: 'いつか、札幌に行ってみたいな。', x: 3, y: 5, w: 30, tail: 'b' },
+        { who: 'mei', en: 'If you have time, you can come with us!', ja: '時間があれば、いっしょに来られるよ！', x: 36, y: 5, w: 30, tail: 'b' },
+        { who: 'sora', en: 'One more bowl, please!', ja: 'おかわり、お願い！', x: 70, y: 8, w: 25, tail: 'b' },
+      ] },
+    ],
+    quiz: [
+      { q: 'What does Sora order at a ramen restaurant?', ja: 'ソラはラーメン屋さんで何を注文する？', right: 'Tonkotsu ramen.', wrong: ['Curry rice.', 'Ice cream.', 'Fried fish.'] },
+      { q: 'Why does Mei like Sapporo ramen?', ja: 'メイはなぜ札幌ラーメンが好き？', right: 'Because the soup is thick.', wrong: ['Because it has no soup.', 'Because it is from Italy.', 'Because it is cold.'] },
+      { q: 'If I add butter, it ___ Sapporo ramen.', ja: '「バターを入れたら、札幌ラーメンになる。」', right: 'will be', wrong: ['was', 'be', 'were'] },
+      { q: '___ I go to a ramen restaurant, I order tonkotsu ramen.', ja: '「ラーメン屋さんに行くときは、とんこつラーメンを注文する。」', right: 'When', wrong: ['Because', 'But', 'Or'] },
+      { q: 'What does Lina think?', ja: 'リナは何だと思っている？', right: 'Food travels around the world.', wrong: ['Ramen is only in Sapporo.', 'Soy sauce is bad for soup.', 'Spaghetti is not food.'] },
+    ],
+    talk: [
+      { frame: 'When I go to ___, I ___.', ja: '〜に行くときは、〜します。', ex: 'When I go to a ramen restaurant, I order miso ramen.' },
+      { frame: 'If you have time, you can ___.', ja: '時間があれば、〜できますよ。', ex: 'If you have time, you can come to my house.' },
+      { frame: 'I like ___ because ___.', ja: '〜が好きです。なぜなら〜だからです。', ex: 'I like ramen because the soup is hot.' },
+    ],
+  },
 ];
 
 export function comicsFor(gid: string, uid: string): Comic[] {
