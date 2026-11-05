@@ -143,3 +143,20 @@
 .gc-card:not(.gc-open) .gc-front{ animation:gc-back-in .35s cubic-bezier(.34,1.56,.64,1); }
 @keyframes gc-back-in{ from{ transform:scale(.97); } }
 @media (prefers-reduced-motion:reduce){ .gc-card:not(.gc-open) .gc-front{ animation:none; } }
+
+/* ---------- v50 light look (iPad / iPhone / slow tablets; ?lite=1 or ?lite=0 in the address) ----------
+   iPad Safari repainted every card on every frame of a move (soft-light blend on the sheen, backdrop blur on the pills and the lens,
+   blurred colour blobs that also faded while moving, a drop-shadow filter and an endless float animation on each card).
+   Same look, but nothing here depends on what moves behind it. */
+.gc-lite .gc-sheen{ display:none; }
+.gc-lite .gc-veil{ opacity:0; }
+.gc-lite .gc-card:not(.gc-cur) .gc-veil{ opacity:.22; }
+.gc-lite .gc-book{ backdrop-filter:none; -webkit-backdrop-filter:none; background:rgba(255,255,255,.72); }
+.gc-lite .gc-lens-lite{ backdrop-filter:none; -webkit-backdrop-filter:none; }
+.gc-lite .gc-amb i{ filter:none; transition:none; background:radial-gradient(closest-side, var(--gc-c), transparent); }
+.gc-lite .gc-amb i:nth-child(2){ background:radial-gradient(closest-side, color-mix(in srgb, var(--gc-c) 60%, #fff), transparent); }
+.gc-lite .gc-amb i:nth-child(3){ background:radial-gradient(closest-side, color-mix(in srgb, var(--gc-c) 55%, #9b7bff), transparent); }
+.gc-lite .gc-floor{ filter:none; transition:none; }
+.gc-lite .gc-card:not(.gc-cur) .gc-glow{ display:none; }   /* only the middle card keeps its blurred picture */
+.gc-lite .gc-uemoji{ filter:none; }
+.gc-lite .gc-cur .gc-uemoji{ animation:none; }

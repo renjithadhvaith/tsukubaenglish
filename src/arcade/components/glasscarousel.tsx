@@ -5,7 +5,10 @@
    (no React re-render per frame), and on Chromium an SVG displacement lens (backdrop-filter: url(#…)) with a
    red/green/blue split at the rim. Other browsers and low-end tablets get the same carousel with a frosted rim.
    Controls: drag / flick, mouse wheel or trackpad, ◀ ▶, arrow keys (also a TV remote), Enter = open, Esc = close.
-   View switch 🎠 Carousel / 🔲 Grid is stored in store 'pickView' (default carousel). */
+   View switch 🎠 Carousel / 🔲 Grid is stored in store 'pickView' (default carousel).
+   v50 LIGHT LOOK (iPad jitter fix): iPad/iPhone Safari and slow tablets get class gc-lite: no mix-blend-mode sheen, no backdrop-filter on the moving cards
+   or the lens, no live blur on the colour blobs (those were repainted on every frame while a card moved), and the per-frame --gc-d/--gc-veil writes are
+   skipped. ?lite=1 / ?lite=0 in the address forces it (testing). */
 import { useEffect, useLayoutEffect, useRef, useState } from 'react';
 import type { ReactNode } from 'react';
 import { store } from '../lib/core';
@@ -47,6 +50,9 @@ const clamp = (v: number, a: number, b: number) => Math.max(a, Math.min(b, v));
 const Chev = ({ dir }: { dir: 'l' | 'r' }) => <svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true" focusable="false"><path d={dir === 'l' ? 'M15 5 8 12l7 7' : 'M9 5l7 7-7 7'} fill="none" stroke="currentColor" strokeWidth="3.2" strokeLinecap="round" strokeLinejoin="round" /></svg>;
 const Play = () => <svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true" focusable="false"><path d="M8 5.5v13a1 1 0 0 0 1.5.86l10.5-6.5a1 1 0 0 0 0-1.72L9.5 4.64A1 1 0 0 0 8 5.5z" fill="currentColor" /></svg>;
 function reducedMotion(): boolean { try { return window.matchMedia('(prefers-reduced-motion: reduce)').matches; } catch { return false; } }
+function appleTouch(): boolean { try { const n: any = navigator; return /iPad|iPhone|iPod/.test(String(n.userAgent || '')) || (n.platform === 'MacIntel' && (n.maxTouchPoints || 0) > 1); } catch { return false; } }
+/** v50: light look on Apple touch devices and slow tablets; ?lite=1 / ?lite=0 in the address wins */
+function liteLook(): boolean { try { const q = new URLSearchParams(location.search).get('lite'); if (q === '1') return true; if (q === '0') return false; } catch { /* ignore */ } return appleTouch() || lowEnd(); }
 function lowEnd(): boolean { try { const n: any = navigator; return (n.hardwareConcurrency || 8) <= 4 || (n.deviceMemory || 8) <= 3; } catch { return false; } }
 /* backdrop-filter: url(#svg) only renders in Chromium (Chrome, Edge, Chromebooks); Safari/iPad and Firefox get the lite lens */
 function isChromium(): boolean { try { const n: any = navigator; const ua = String(n.userAgent || ''); if (/iPhone|iPad|CriOS|FxiOS/.test(ua)) return false; return !!(n.userAgentData && n.userAgentData.brands && n.userAgentData.brands.some((b: any) => /Chromium|Google Chrome|Microsoft Edge/.test(b.brand))) || /Chrome\//.test(ua); } catch { return false; } }
@@ -98,6 +104,8 @@ export function GlassCarousel({ items, id, start = 0, label }: { items: GcItem[]
   const [flat, setFlat] = useState(false); // after the flip: the open card is drawn flat (phones can't scroll inside a card turned in 3D)
   useEffect(() => { if (!open) { setFlat(false); return undefined; } const t = setTimeout(() => setFlat(true), 640); return () => clearTimeout(t); }, [open]);
   const [fancy, setFancy] = useState(false);  // SVG lens on/off (Chromium, not low-end)
+  const [lite, setLite] = useState(false);     // v50 light look (iPad / slow tablets)
+  const idxRef = useRef(0);                    // the card the caption shows (so a frame in the middle of a move does not call setState again)
   const [lens, setLens] = useState({ id: '', url: '', w: 0, h: 0 });
   const rm = useRef(false);
 
@@ -106,8 +114,8 @@ export function GlassCarousel({ items, id, start = 0, label }: { items: GcItem[]
     rm.current = reducedMotion();
     const saved = items.findIndex(it => it.key === store.get<string>('gc.k.' + id, ''));  // remembered by card key (lists differ for students)
     const s0 = clamp(saved >= 0 ? saved : start, 0, Math.max(0, n - 1));
-    const S = sim.current; S.pos = s0; S.target = s0; S.vel = 0; setIdx(s0);
-    setFancy(isChromium() && !lowEnd() && !rm.current);
+    const S = sim.current; S.pos = s0; S.target = s0; S.vel = 0; idxRef.current = s0; setIdx(s0);
+    setFancy(isChromium() && !lowEnd() && !rm.current); setLite(liteLook());
   }, [id]); // eslint-disable-line react-hooks/exhaustive-deps
 
   /* size from the container width */
@@ -135,8 +143,8 @@ export function GlassCarousel({ items, id, start = 0, label }: { items: GcItem[]
     for (let i = 0; i < n; i++) {
       const el = cards.current[i]; if (!el) continue;
       const d = i - S.pos; const ad = Math.abs(d);
-      if (ad > 3.6) { el.style.visibility = 'hidden'; continue; }
-      el.style.visibility = '';
+      const me = el as HTMLElement & { __gc?: string };
+      if (ad > (lite ? 2.6 : 3.6)) { if (me.__gc !== 'h') { el.style.visibility = 'hidden'; me.__gc = 'h'; } continue; }
       const x = Math.sign(d) * (ad < 1 ? ad * sp : sp + (ad - 1) * sp * 0.62);
       const ry = -clamp(d, -2.2, 2.2) * 32;
       const z = -Math.min(ad, 3) * 150;
@@ -144,16 +152,21 @@ export function GlassCarousel({ items, id, start = 0, label }: { items: GcItem[]
       const skew = clamp(-v * 1.6, -11, 11) * (1 - Math.min(ad, 1) * 0.4);   // liquid lean while moving
       const stretch = 1 + Math.min(Math.abs(v) * 0.012, 0.07);
       el.style.transform = `translate3d(${x.toFixed(1)}px,0,${z.toFixed(1)}px) rotateY(${ry.toFixed(2)}deg) skewX(${skew.toFixed(2)}deg) scale(${(sc * stretch).toFixed(4)},${(sc / Math.sqrt(stretch)).toFixed(4)})`;
-      el.style.zIndex = String(100 - Math.round(ad * 10));
-      el.style.opacity = ad > 2.4 ? String(clamp(1 - (ad - 2.4) * 0.85, 0, 1)) : '1';
-      el.style.setProperty('--gc-d', clamp(d, -2, 2).toFixed(3));
-      el.style.setProperty('--gc-veil', Math.min(ad, 1.4).toFixed(3));
+      /* v50: write the rarely-changing style values only when they change (every write restyles the card); light look: fewer cards alive (fade out earlier) */
+      const zi = String(100 - Math.round(ad * 10)); const op = lite ? (ad > 1.9 ? String(clamp(1 - (ad - 1.9) * 1.4, 0, 1)) : '1') : (ad > 2.4 ? String(clamp(1 - (ad - 2.4) * 0.85, 0, 1)) : '1'); const sig = zi + '|' + op;
+      if (me.__gc !== sig) { el.style.visibility = ''; el.style.zIndex = zi; el.style.opacity = op; me.__gc = sig; }
+      if (!lite) {   // light look: the sheen and the veil are fixed by CSS, nothing is repainted per frame
+        el.style.setProperty('--gc-d', clamp(d, -2, 2).toFixed(3));
+        el.style.setProperty('--gc-veil', Math.min(ad, 1.4).toFixed(3));
+      }
     }
   };
 
   const settleIdx = () => {
     const S = sim.current; const i = clamp(Math.round(S.pos), 0, n - 1);
-    setIdx(prev => { if (prev !== i) { const it = items[i]; if (it) store.set('gc.k.' + id, it.key); setOpen(false); } return i; });
+    if (i === idxRef.current) return;
+    idxRef.current = i; const it = items[i]; if (it) store.set('gc.k.' + id, it.key);
+    setOpen(false); setIdx(i);
   };
 
   const loop = (t: number) => {
@@ -246,7 +259,7 @@ export function GlassCarousel({ items, id, start = 0, label }: { items: GcItem[]
   const cur = items[clamp(idx, 0, n - 1)] as GcItem;
   const lensOn = fancy && !!lens.url;
   return (
-    <div className={'gc' + (open ? ' gc-isopen' : '') + (lensOn ? ' gc-fancy' : '')} ref={wrap}
+    <div className={'gc' + (open ? ' gc-isopen' : '') + (lensOn ? ' gc-fancy' : '') + (lite ? ' gc-lite' : '')} ref={wrap}
       style={{ ['--gc-cw' as any]: dims.cw + 'px', ['--gc-ch' as any]: dims.ch + 'px', ['--gc-stage' as any]: dims.stageH + 'px', ['--gc-c' as any]: cur.color }}
       role="region" aria-roledescription="carousel" aria-label={label}>
       {lensOn && (
