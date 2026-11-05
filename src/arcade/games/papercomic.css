@@ -192,3 +192,11 @@
   background:rgba(30,42,74,.55); pointer-events:none; animation:pc-flash .65s ease-out forwards; }
 @keyframes pc-flash{ from{ transform:scale(.6); opacity:0; } 30%{ transform:scale(1); opacity:1; } to{ transform:scale(1.25); opacity:0; } }
 @media (prefers-reduced-motion:reduce){ .pc-flash, .pc-rhint{ animation:none; } }
+
+/* ---------- v50 light mode (iPad / iPhone / slow tablets; 🪶 Light button; ?lite=1 or ?lite=0 in the address) ----------
+   One picture per panel instead of 6–8 GPU layers (iPad Safari closed the tab: too much graphics memory). Layers are moved with SVG transforms (papercomic.tsx). */
+.pc-flatsvg{ position:absolute; inset:0; width:100%; height:100%; overflow:visible; pointer-events:none; }
+.pc-flatsvg *{ pointer-events:visiblePainted; }
+.pc-ghost{ position:absolute; inset:0; }
+/* the page grid keeps only blinking, the star and the clock hands; the single reader panel keeps the rest (minus the .pc-low list above) */
+.pc-lite .pc-panel:not(.pc-rpanel) :is(.pc-boil,.pc-wave,.pc-point,.pc-cheer,.pc-cheer2,.pc-lift,.pc-bob,.pc-waves,.pc-waves2,.pc-flap,.pc-flap2,.pc-drift,.pc-drift2,.pc-sway,.pc-spin,.pc-spin-slow,.pc-twinkle,.pc-twinkle2,.pc-pop,.pc-flutter,.pc-smoke,.pc-fly,.pc-glow){ animation:none!important; }

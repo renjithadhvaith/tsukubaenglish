@@ -6,7 +6,11 @@
    behind something in every panel: tap it to collect a unit word.
    Tilt: 📱 phone/tablet sensor (iPad asks permission on the button), 🖱️ mouse on a computer, ✋ drag a panel (turns only that one).
    Then: 🔊 Read to me (words light up), あ Japanese, 💬 bubbles on/off, ⚫ B&W, 🎯 recenter → quiz (5) → your turn (speaking frames).
-   Score = quiz right + peek stars found. */
+   Score = quiz right + peek stars found.
+   v50 LIGHT MODE (iPad crash fix): a panel is 6–8 paper layers; in the full look every layer is its own GPU surface (≈ 220 MB on an iPad,
+   +60 MB for the reader, and the page behind the reader kept all of it), and iPad Safari closed the tab. Light mode (default on iPad/iPhone/slow
+   tablets, 🪶 button, ?lite=1 / ?lite=0 in the address) draws each panel as ONE picture whose layers are moved with SVG transforms, draws only the
+   panels near the screen, frees the page while the full-screen reader is open and skips the native full-screen call on Apple devices. */
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
 import type { GameCtx } from './types';
@@ -25,6 +29,32 @@ const clamp = (v: number, a: number, b: number) => Math.max(a, Math.min(b, v));
 const shuffle = <T,>(a: T[]): T[] => { const b = a.slice(); for (let i = b.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [b[i], b[j]] = [b[j], b[i]]; } return b; };
 function reduced() { try { return matchMedia('(prefers-reduced-motion: reduce)').matches; } catch { return false; } }
 function lowEnd() { try { const n: any = navigator; return (n.hardwareConcurrency || 8) <= 4 || (n.deviceMemory || 8) <= 3; } catch { return false; } }
+function appleTouch() { try { const n: any = navigator; return /iPad|iPhone|iPod/.test(String(n.userAgent || '')) || (n.platform === 'MacIntel' && (n.maxTouchPoints || 0) > 1); } catch { return false; } }
+/** v50: light mode default. Address ?lite=1 / ?lite=0 wins (testing), then the 🪶 choice saved on this device, else iPad/iPhone/slow tablets */
+function liteDefault(): boolean {
+  try { const q = new URLSearchParams(location.search).get('lite'); if (q === '1') return true; if (q === '0') return false; } catch { /* ignore */ }
+  const s = store.get<string>('pc.lite', ''); if (s === '1') return true; if (s === '0') return false;
+  return appleTouch() || lowEnd();
+}
+/** v50 crash note: the reader writes 'pc.run' while it is open and removes it when it closes normally. If it is still there at the next start, the page
+    was killed while reading (iPad: out of memory). Then light mode is switched on for good and the child is told. Read once, then removed. */
+function takeCrash(): string {
+  try {
+    const r = store.get<any>('pc.run', null); store.del('pc.run');
+    if (!r || !r.t || Date.now() - r.t > 6 * 3600 * 1000) return '';
+    store.set('pc.lite', '1');
+    return 'The app closed last time while you were reading panel ' + ((+r.p || 0) + 1) + '. Light mode is on now. 前回、読んでいる途中でアプリが止まりました。軽いモードにしました。';
+  } catch { return ''; }
+}
+/** light mode: a layer's shift in picture units (same maths as the CSS percentages of the full look: 26 units sideways, 16 up/down per unit of depth) */
+const layerShift = (z: number, x: number, y: number) => `translate(${(-x * z * 26).toFixed(2)} ${(-y * z * 16).toFixed(2)})`;
+/** light mode: move the paper layers of one panel with SVG transforms; the speech bubbles keep their own small shift */
+function moveLite(el: HTMLElement, x: number, y: number) {
+  const qx = Math.round(x * 100) / 100, qy = Math.round(y * 100) / 100; const key = qx + ',' + qy;
+  if (el.dataset.lt === key) return; el.dataset.lt = key;
+  el.querySelectorAll('.pc-lyr').forEach(g => { const z = +((g as SVGElement).dataset.z || 0); (g as SVGElement).setAttribute('transform', layerShift(z, qx, qy)); });
+  const b = el.querySelector('.pc-bubs') as HTMLElement | null; if (b) { b.style.setProperty('--tx', String(qx)); b.style.setProperty('--ty', String(qy)); }
+}
 function finePointer() { try { return matchMedia('(hover: hover) and (pointer: fine)').matches; } catch { return false; } }
 function routeIds() { const p = (typeof location === 'undefined' ? '' : location.hash).replace(/^#\/?/, '').split('/'); return { gid: p[0] || '', uid: p[1] || '' }; }
 /** for GAME_META.need: is there a comic for this unit? */
@@ -93,34 +123,52 @@ export function PaperComic({ ctx }: { ctx: GameCtx }) {
   const [hot, setHot] = useState<{ p: number; l: number; w: number } | null>(null);
   const [rd, setRd] = useState<'off' | 'play' | 'pause'>('off');   // 🔊 read-aloud state
   const [readerI, setReaderI] = useState<number | null>(null);       // ⛶ full-screen reader: which panel
+  const crash = useRef<string | null>(null); if (crash.current === null) crash.current = takeCrash();
+  const [lite, setLite] = useState<boolean>(() => liteDefault());     // v50 🪶 light mode (one picture per panel)
+  const [near, setNear] = useState<Set<number>>(() => new Set([0, 1, 2, 3])); // light mode: panels close enough to the screen to be drawn
   const [hint, setHint] = useState(true); const [flash, setFlash] = useState('');
   const readerRef = useRef<HTMLDivElement>(null); const readerPanel = useRef<HTMLDivElement>(null);
   const tapR = useRef({ x: 0, y: 0, t: 0, last: 0, timer: 0 as any, down: false });
   const [phase, setPhase] = useState<'read' | 'quiz' | 'talk'>('read');
-  const [msg, setMsg] = useState('');
+  const [msg, setMsg] = useState(() => crash.current || '');
   const root = useRef<HTMLDivElement>(null);
   const panelsEl = useRef<(HTMLDivElement | null)[]>([]);
-  const T = useRef({ gx: 0, gy: 0, cx: 0, cy: 0, last: 0, live: new Set<number>(), drag: null as null | { i: number; x: number; y: number; ox: number; oy: number }, own: {} as Record<number, { x: number; y: number; t: number }>, base: null as null | [number, number], raf: 0, mode: 'drag' as Mode, sens: 22, low: false, stopRead: false, tok: 0, cur: { pi: 0, li: 0 }, reader: null as null | number, quiz: 0, lastInput: 0, t0: 0 });
-  T.current.mode = mode; T.current.sens = sens;
+  const T = useRef({ gx: 0, gy: 0, cx: 0, cy: 0, last: 0, live: new Set<number>(), drag: null as null | { i: number; x: number; y: number; ox: number; oy: number }, own: {} as Record<number, { x: number; y: number; t: number }>, base: null as null | [number, number], raf: 0, mode: 'drag' as Mode, sens: 22, low: false, lite: false, pv: {} as Record<string, [number, number]>, lastApply: 0, stopRead: false, tok: 0, cur: { pi: 0, li: 0 }, reader: null as null | number, quiz: 0, lastInput: 0, t0: 0 });
+  T.current.mode = mode; T.current.sens = sens; T.current.lite = lite;
+  T.current.low = lite || lowEnd() || reduced();   // v50: light mode also drops the shadow copies and the busiest stop-motion loops
 
   useEffect(() => {
     setFound([]); setTag(''); setPhase('read'); setRd('off'); setReaderI(null); setHot(null); T.current.reader = null;
-    setMode(finePointer() ? 'pointer' : 'drag'); T.current.low = lowEnd() || reduced(); if (comic) vpWarm(comicLines(comic));
+    setMode(finePointer() ? 'pointer' : 'drag'); setNear(new Set([0, 1, 2, 3])); T.current.pv = {}; if (comic) vpWarm(comicLines(comic));
     return () => { T.current.tok++; stopSpeech(); };
   }, [comic]);
   useEffect(() => { store.set('pc.ja', ja); }, [ja]);
+  /* v50: breadcrumb for a page that gets killed while the reader is open (see takeCrash) */
+  useEffect(() => { if (readerI !== null && comic) store.set('pc.run', { c: comic.id, p: readerI, t: Date.now() }); else store.del('pc.run'); }, [readerI, comic]);
+  useEffect(() => { const h = () => store.del('pc.run'); window.addEventListener('pagehide', h); return () => { window.removeEventListener('pagehide', h); store.del('pc.run'); }; }, []);
   useEffect(() => { store.set('pc.sens', sens); }, [sens]);
 
   /* which panels are on screen: only those animate and move */
   useEffect(() => {
     if (phase !== 'read') return undefined;
-    let io: IntersectionObserver | null = null;
+    let io: IntersectionObserver | null = null; let io2: IntersectionObserver | null = null;
     try {
       io = new IntersectionObserver(es => es.forEach(e => { const i = +(e.target as HTMLElement).dataset.i; if (e.isIntersecting) { T.current.live.add(i); e.target.classList.add('pc-live'); } else { T.current.live.delete(i); e.target.classList.remove('pc-live'); } }), { rootMargin: '80px' });
       panelsEl.current.forEach(el => el && io.observe(el));
     } catch { panelsEl.current.forEach((el, i) => { if (el) { el.classList.add('pc-live'); T.current.live.add(i); } }); }
-    return () => { if (io) io.disconnect(); };
-  }, [phase, scenes.length]);
+    /* v50 light mode: only panels within about half a screen are drawn; the others are empty paper of the same size (saves memory on iPad) */
+    if (lite) {
+      try {
+        io2 = new IntersectionObserver(es => setNear(prev => {
+          const nx = new Set(prev); let ch = false;
+          es.forEach(e => { const i = +(e.target as HTMLElement).dataset.i; if (e.isIntersecting) { if (!nx.has(i)) { nx.add(i); ch = true; } } else if (nx.delete(i)) ch = true; });
+          return ch ? nx : prev;
+        }), { rootMargin: '60% 0px 60% 0px' });
+        panelsEl.current.forEach(el => el && io2.observe(el));
+      } catch { setNear(new Set(scenes.map((_s, i) => i))); }
+    }
+    return () => { if (io) io.disconnect(); if (io2) io2.disconnect(); };
+  }, [phase, scenes.length, lite]);
 
   /* the motion loop: smooth the tilt, write --tx/--ty on each live panel */
   useEffect(() => {
@@ -135,12 +183,15 @@ export function PaperComic({ ctx }: { ctx: GameCtx }) {
       else if (idle && !S.low && S.mode !== 'tilt' && t - (S.t0 || (S.t0 = t)) < 9000) { const k = t / 1000; gx = Math.sin(k * 0.9) * 0.42; gy = Math.sin(k * 0.6) * 0.15; } // gentle "look around" hint
       const a = 1 - Math.pow(0.0009, dt);
       S.cx += (gx - S.cx) * a; S.cy += (gy - S.cy) * a;
+      /* light mode repaints a whole picture per move: at most 30 times a second (10 while it only looks around by itself, like stop-motion) */
+      const lt = S.lite; const apply = !lt || t - S.lastApply >= (idle ? 100 : 33); if (lt && apply) S.lastApply = t;
       const rp = readerPanel.current;
-      if (S.reader !== null && rp) { rp.style.setProperty('--tx', S.cx.toFixed(3)); rp.style.setProperty('--ty', S.cy.toFixed(3)); }
+      if (S.reader !== null && rp) { S.pv.r = [S.cx, S.cy]; if (lt) { if (apply) moveLite(rp, S.cx, S.cy); } else { rp.style.setProperty('--tx', S.cx.toFixed(3)); rp.style.setProperty('--ty', S.cy.toFixed(3)); } }
       S.live.forEach(i => {
         const el = panelsEl.current[i]; if (!el) return;
         let x = S.cx, y = S.cy; const own = S.own[i];
         if (own) { const age = performance.now() - own.t; const w = S.drag && S.drag.i === i ? 1 : clamp(1 - (age - 4000) / 1200, 0, 1); x = x * (1 - w) + own.x * w; y = y * (1 - w) + own.y * w; if (w <= 0) delete S.own[i]; }
+        if (lt) { S.pv[i] = [x, y]; if (apply) moveLite(el, x, y); return; }
         const px = +(el.dataset.tx || 9), py = +(el.dataset.ty || 9);
         if (Math.abs(px - x) > 0.002 || Math.abs(py - y) > 0.002) { el.dataset.tx = x.toFixed(3); el.dataset.ty = y.toFixed(3); el.style.setProperty('--tx', x.toFixed(3)); el.style.setProperty('--ty', y.toFixed(3)); }
       });
@@ -181,6 +232,7 @@ export function PaperComic({ ctx }: { ctx: GameCtx }) {
     } catch { setMsg('Tilt is not available here. Drag a panel instead.'); }
   };
   const recenter = () => { const S = T.current; S.base = null; S.gx = 0; S.gy = 0; S.own = {}; };
+  const toggleLite = () => { const n = !lite; store.set('pc.lite', n ? '1' : '0'); panelsEl.current.forEach(el => { if (el) { delete el.dataset.lt; el.dataset.tx = ''; } }); setLite(n); };
 
   /* ✋ drag one panel; tap = peek star or nothing */
   const down = (i: number) => (e: React.PointerEvent) => {
@@ -244,7 +296,7 @@ export function PaperComic({ ctx }: { ctx: GameCtx }) {
   /* ⛶ full-screen reader: one big panel; tap middle = pause/play, tap sides or swipe = ◀ ▶, double-tap = exit */
   const openReader = (pi: number) => {
     T.current.reader = pi; setReaderI(pi); setHint(true); setTimeout(() => setHint(false), 4500);
-    setTimeout(() => { const el: any = readerRef.current; try { if (el && el.requestFullscreen && !document.fullscreenElement) el.requestFullscreen().catch(() => {}); } catch { /* not allowed: still a full-window reader */ } }, 0);
+    setTimeout(() => { const el: any = readerRef.current; try { if (el && el.requestFullscreen && !document.fullscreenElement && !appleTouch()) el.requestFullscreen().catch(() => {}); }  /* v50: not on iPad/iPhone (a second full-size surface; the reader already fills the window) */ catch { /* not allowed: still a full-window reader */ } }, 0);
     play(pi, 0);
   };
   const closeReader = () => {
@@ -296,6 +348,7 @@ export function PaperComic({ ctx }: { ctx: GameCtx }) {
     const p = comic.panels[pi]; const sc = scenes[pi]; if (!sc) return null;
     const kp = (26 / sc.w) * 100, kpy = (16 / sc.h) * 100;
     const isFound = found.includes(p.id);
+    const heavy = inReader || !lite || (readerI === null && near.has(pi));   // light mode: far panels and the page behind the reader are empty paper
     return (
       <div key={(inReader ? 'r' : '') + p.id} className={'pc-panel pc-' + p.size + (inReader ? ' pc-live pc-rpanel' : '')} data-i={pi}
         ref={inReader ? readerPanel : (el => { panelsEl.current[pi] = el; })}
@@ -303,18 +356,25 @@ export function PaperComic({ ctx }: { ctx: GameCtx }) {
         {!inReader && <span className="pc-no" aria-hidden="true">{pi + 1}</span>}
         {!inReader && <button type="button" className="pc-open" onClick={() => openReader(pi)} aria-label={'Open panel ' + (pi + 1) + ' full screen'}><svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5" fill="none" stroke="currentColor" strokeWidth="2.6" strokeLinecap="round" strokeLinejoin="round" /></svg></button>}
         <div className="pc-stage" {...(inReader ? {} : { onPointerDown: down(pi), onPointerMove: move(pi), onPointerUp: up(pi, p.id), onPointerCancel: () => { T.current.drag = null; } })}>
-          <div className="pc-tilt">
-            {sc.layers.map((L, li) => (
-              <div key={li} className={'pc-layer' + (L.peek ? ' pc-peeklayer' + (isFound ? ' pc-found' : '') : '') + (L.z <= -1 ? ' pc-back' : '')} style={{ ['--z' as any]: L.z, zIndex: li }}>
-                <svg viewBox={`0 0 ${sc.w} ${sc.h}`} preserveAspectRatio="xMidYMid slice" aria-hidden="true" focusable="false">{L.z > -1 && !L.peek && !T.current.low && <g className="pc-shcopy" aria-hidden="true">{L.node}</g>}{L.node}</svg>
-              </div>
-            ))}
+          {!heavy ? <div className="pc-ghost" aria-hidden="true" /> : <div className="pc-tilt">
+            {lite
+              ? <svg className="pc-flatsvg" viewBox={`0 0 ${sc.w} ${sc.h}`} preserveAspectRatio="xMidYMid slice" aria-hidden="true" focusable="false">
+                {sc.layers.map((L, li) => (
+                  <g key={li} className={'pc-lyr' + (L.peek ? ' pc-peeklayer' + (isFound ? ' pc-found' : '') : '')} data-z={L.z}
+                    ref={(el: SVGGElement | null) => { if (el) { const v = T.current.pv[inReader ? 'r' : pi] || [0, 0]; const sh = layerShift(L.z, v[0], v[1]); if (el.getAttribute('transform') !== sh) el.setAttribute('transform', sh); } }}>{L.node}</g>
+                ))}
+              </svg>
+              : sc.layers.map((L, li) => (
+                <div key={li} className={'pc-layer' + (L.peek ? ' pc-peeklayer' + (isFound ? ' pc-found' : '') : '') + (L.z <= -1 ? ' pc-back' : '')} style={{ ['--z' as any]: L.z, zIndex: li }}>
+                  <svg viewBox={`0 0 ${sc.w} ${sc.h}`} preserveAspectRatio="xMidYMid slice" aria-hidden="true" focusable="false">{L.z > -1 && !L.peek && !T.current.low && <g className="pc-shcopy" aria-hidden="true">{L.node}</g>}{L.node}</svg>
+                </div>
+              ))}
             <div className="pc-grain" aria-hidden="true" />
             {bubbles && <div className="pc-bubs" style={{ zIndex: 50 }}>
               {p.lines.map((l, li) => <Bubble key={li} l={l} ja={ja} on={!!hot && hot.p === pi && hot.l === li} word={hot && hot.p === pi && hot.l === li ? hot.w : -1} speak={() => tapLine(pi, li)} />)}
             </div>}
             {tag === p.id && <button type="button" className="pc-tag" style={{ zIndex: 60 }} onClick={() => say(p.peek.en)}><span>⭐ Peek word</span><b>{p.peek.en}</b><i lang="ja">{p.peek.ja}</i></button>}
-          </div>
+          </div>}
         </div>
         {!bubbles && !inReader && <p className="pc-cap">{p.lines.map(l => (WHO[l.who] ? WHO[l.who] + ': ' : '') + l.en).join('  ')}</p>}
       </div>
@@ -324,7 +384,7 @@ export function PaperComic({ ctx }: { ctx: GameCtx }) {
   const ri = readerI ?? 0;
   const wideOnPortrait = readerI !== null && comic.panels[ri].size === 'wide' && typeof window !== 'undefined' && window.innerHeight > window.innerWidth * 1.15;
   return (
-    <div className={'pc' + (bw ? ' pc-bw' : '') + (T.current.low ? ' pc-low' : '')} ref={root} style={{ ['--pc-grain' as any]: g ? `url(${g})` : 'none' }}>
+    <div className={'pc' + (bw ? ' pc-bw' : '') + (T.current.low ? ' pc-low' : '') + (lite ? ' pc-lite' : '')} ref={root} style={{ ['--pc-grain' as any]: g ? `url(${g})` : 'none' }}>
       <header className="pc-head">
         <div className="pc-title"><span className="pc-kicker">📖 Paper Peek · {comicLabel(comic)}</span><h2>{comic.title}</h2>{ja && <p lang="ja">{comic.titleJa}</p>}</div>
         {list.length > 1 && <div className="pc-pick" role="tablist" aria-label="Choose a comic">
@@ -346,6 +406,7 @@ export function PaperComic({ ctx }: { ctx: GameCtx }) {
           <button type="button" className={'pc-tb' + (ja ? ' on' : '')} onClick={() => setJa(v => !v)} aria-pressed={ja}>あ 日本語</button>
           <button type="button" className={'pc-tb' + (bw ? ' on' : '')} onClick={() => setBw(v => !v)} aria-pressed={bw}>⚫ B&amp;W</button>
           <button type="button" className="pc-tb" onClick={recenter}>🎯 Recenter</button>
+          <button type="button" className={'pc-tb' + (lite ? ' on' : '')} onClick={toggleLite} aria-pressed={lite} title="Light pictures for iPads and slow tablets. 軽いモード">🪶 Light</button>
           {mode === 'tilt' && <label className="pc-sens">Sensitivity <input type="range" min={10} max={45} step={1} value={sens} onChange={e => setSens(+e.target.value)} /> ±{sens}°</label>}
           <span className="pc-count" aria-live="polite">⭐ {found.length}/{nP}</span>
         </div>
@@ -363,7 +424,7 @@ export function PaperComic({ ctx }: { ctx: GameCtx }) {
       <p className="u-small pc-credit">Story and paper art: Renji Resources (our own). “Tilt to Peek” idea: monoradio102.</p>
       {readerI !== null && typeof document !== 'undefined' && createPortal(
         /* in a portal on <body>: above the game bar, and not shrunk by 🔎 Fit's zoom */
-        <div className={'pc pc-reader' + (bw ? ' pc-bw' : '') + (T.current.low ? ' pc-low' : '')} ref={readerRef} style={{ ['--pc-grain' as any]: g ? `url(${g})` : 'none' }} role="dialog" aria-modal="true" aria-label={'Comic reader, panel ' + (ri + 1) + ' of ' + nP}
+        <div className={'pc pc-reader' + (bw ? ' pc-bw' : '') + (T.current.low ? ' pc-low' : '') + (lite ? ' pc-lite' : '')} ref={readerRef} style={{ ['--pc-grain' as any]: g ? `url(${g})` : 'none' }} role="dialog" aria-modal="true" aria-label={'Comic reader, panel ' + (ri + 1) + ' of ' + nP}
           onPointerDown={rDown} onPointerUp={rUp} onPointerCancel={() => { tapR.current.down = false; }}>
           <div className="pc-hud pc-hud-top">
             <button type="button" className="pc-hb" onClick={closeReader} aria-label="Exit full screen">✕</button>
