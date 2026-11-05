@@ -79,14 +79,15 @@ export const C = {
 };
 
 /* ---------- a paper doll (full body). Feet at (x, y), about h tall. ---------- */
-type Who = 'mei' | 'sora' | 'lina' | 'mom' | 'mmom' | 'kid1' | 'kid2';
+type Who = 'mei' | 'sora' | 'lina' | 'mom' | 'mmom' | 'kid1' | 'kid2' | 'renji';
 type PersonP = { x: number; y: number; h?: number; who: Who; flip?: boolean; armL?: number; armR?: number; animL?: string; animR?: string; mouth?: 'smile' | 'open' | 'o' | 'flat' | 'sad'; look?: number; boil?: boolean; sit?: boolean; seed?: number; holdR?: ReactNode; holdL?: ReactNode };
-const LOOKS: Record<Who, { skin: string; hair: string; top: string; top2: string; bottom: string; legs: string; shoe: string; style: 'bob' | 'short' | 'braids' | 'pony' | 'curly'; dress?: boolean; collar?: boolean; hood?: boolean; apron?: boolean }> = {
+const LOOKS: Record<Who, { skin: string; hair: string; top: string; top2: string; bottom: string; legs: string; shoe: string; style: 'bob' | 'short' | 'braids' | 'pony' | 'curly'; dress?: boolean; collar?: boolean; hood?: boolean; apron?: boolean; tie?: boolean }> = {
   mei: { skin: C.skinM, hair: C.hair, top: C.navy, top2: C.white, bottom: C.navy2, legs: C.skinM, shoe: '#5B3A29', style: 'bob', collar: true },
   sora: { skin: C.skinS, hair: C.hairL, top: C.green, top2: C.green2, bottom: '#56627E', legs: '#56627E', shoe: '#E9E4DA', style: 'short', hood: true },
   lina: { skin: C.skinL, hair: '#1E1612', top: C.yellow, top2: C.orange, bottom: C.yellow, legs: C.skinL, shoe: '#8A4B2A', style: 'braids', dress: true },
   mom: { skin: C.skinL, hair: '#1E1612', top: '#8E6BB8', top2: '#6E4F99', bottom: '#8E6BB8', legs: C.skinL, shoe: '#5B3A29', style: 'pony', dress: true },
   mmom: { skin: C.skinM, hair: '#6B3038', top: '#F6E7D4', top2: '#E07A8A', bottom: '#C96B78', legs: C.skinM, shoe: '#5B3A29', style: 'pony', dress: true, apron: true },
+  renji: { skin: '#A8693F', hair: '#17110E', top: '#4F86B5', top2: '#B23129', bottom: '#3B4258', legs: '#3B4258', shoe: '#2B2320', style: 'short', tie: true },
   kid1: { skin: '#C58B63', hair: '#1E1612', top: '#E8857A', top2: '#C8665C', bottom: '#5C6B8A', legs: '#5C6B8A', shoe: '#6B4A33', style: 'short' },
   kid2: { skin: '#A86F4C', hair: '#1E1612', top: '#7FB6E0', top2: '#5E97C5', bottom: '#7FB6E0', legs: '#A86F4C', shoe: '#6B4A33', style: 'pony', dress: true },
 };
@@ -138,6 +139,10 @@ export function Person(pp: PersonP) {
           <P d={blob(0, bodyTop + 2, 13, 5, sd + 13)} c={K.top2} />
           <P d={rr(-9, hipY - 15, 18, 8, 3, sd + 14)} c={K.top2} />
           <path d={`M-3 ${bodyTop + 5}l-1 8M3 ${bodyTop + 5}l1 8`} stroke={C.white} strokeWidth={1.2} strokeLinecap="round" />
+        </>}
+        {K.tie && <>
+          <P d={cut([[-9, bodyTop + 1], [9, bodyTop + 1], [3, bodyTop + 8], [0, bodyTop + 5], [-3, bodyTop + 8]], sd + 41, 0.4)} c={C.white} />
+          <P d={cut([[-2.4, bodyTop + 6], [2.4, bodyTop + 6], [3.4, bodyTop + 14], [0, bodyTop + 27], [-3.4, bodyTop + 14]], sd + 42, 0.3)} c={K.top2} />
         </>}
         {K.apron && <P d={cut([[-12, bodyTop + 10], [12, bodyTop + 10], [14, hipY + 4], [0, hipY + 8], [-14, hipY + 4]], sd + 40, 0.45)} c={K.top2} />}
         {/* neck + head */}
@@ -1956,6 +1961,84 @@ function swimRing() {
     <ellipse rx={27} ry={10} fill="none" stroke="#F0584E" strokeWidth={9} />
     <ellipse rx={27} ry={10} fill="none" stroke="#FFFFFF" strokeWidth={9} strokeDasharray="20 22" />
     <ellipse rx={31} ry={14} fill="none" stroke={EDGE} strokeOpacity={0.35} strokeWidth={1} />
+  </g>);
+}
+
+/* ---------- props for new-teacher-renji (v60): sushi, cricket, a blocky game, table tennis ---------- */
+/** a wooden tray of sushi: two nigiri and two maki (base centre (x, y) on a table) */
+function SushiPlate({ x, y, s = 1, seed = 14500 }: { x: number; y: number; s?: number; seed?: number }) {
+  const nigiri = (cx: number, fish: string, sd: number, stripes = false) => (<g transform={`translate(${cx} 0)`}>
+    <P d={blob(0, -11, 9, 5.2, sd, 0.04)} c="#FFFDF6" sh />
+    <P d={blob(0, -15.5, 10, 4.2, sd + 1, 0.04)} c={fish} />
+    {stripes && <path d="M-6 -16.5q2 -2 4 0M-1 -16.5q2 -2 4 0M4 -16.5q1.5 -1.6 3 0" fill="none" stroke="#FFE3D6" strokeWidth={1} strokeLinecap="round" />}
+  </g>);
+  const maki = (cx: number, sd: number) => (<g transform={`translate(${cx} 0)`}>
+    <P d={blob(0, -9, 6.6, 7.2, sd, 0.04)} c="#2F4A3A" sh />
+    <P d={blob(0, -9, 4.6, 5.2, sd + 1, 0.04)} c="#FFFDF6" />
+    <circle cx={0} cy={-9} r={1.8} fill={C.orange} /><circle cx={1.6} cy={-8} r={1} fill={C.green2} />
+  </g>);
+  return (<g transform={`translate(${x} ${y}) scale(${s})`}>
+    <P d={rr(-36, -7, 72, 8, 3, seed)} c={C.wood2} sh />
+    <P d={rr(-33, -9, 66, 4, 2, seed + 1)} c={C.wood3} />
+    {nigiri(-22, '#F28B6B', seed + 2, true)}{nigiri(-3, C.yellow, seed + 4)}{maki(15, seed + 6)}{maki(28, seed + 8)}
+    <path d="M-30 -20L-12 -6" stroke="#8A5A2B" strokeWidth={1.4} strokeLinecap="round" /><path d="M-27 -21L-9 -7" stroke="#8A5A2B" strokeWidth={1.4} strokeLinecap="round" />
+  </g>);
+}
+/** a cricket bat (pivot at the bottom of the blade; about 70 tall at s=1) */
+function CricketBat({ x, y, s = 1, rot = 0, seed = 14510 }: { x: number; y: number; s?: number; rot?: number; seed?: number }) {
+  return (<g transform={`translate(${x} ${y}) rotate(${rot}) scale(${s})`}>
+    <P d={rr(-2.6, -72, 5.2, 28, 2, seed)} c="#7A4B2A" />
+    <P d={rr(-2.8, -64, 5.6, 6, 2, seed + 1)} c={C.red} />
+    <P d={rr(-8.5, -46, 17, 46, 3, seed + 2)} c={C.wood3} sh />
+    <path d="M0 -44V-2" stroke="#C98B55" strokeWidth={1.2} /><path d="M-8 -12H8" stroke="#C98B55" strokeWidth={1} />
+  </g>);
+}
+/** three cricket stumps with two bails (base centre (x, y); about 34 tall at s=1) */
+function Stumps({ x, y, s = 1, seed = 14520 }: { x: number; y: number; s?: number; seed?: number }) {
+  return (<g transform={`translate(${x} ${y}) scale(${s})`}>
+    {[-7, 0, 7].map((px, i) => <P key={i} d={rr(px - 1.7, -34, 3.4, 34, 1.4, seed + i)} c={C.wood3} sh />)}
+    <P d={rr(-8, -37, 7, 2.6, 1, seed + 5)} c={C.sand} /><P d={rr(1, -37, 7, 2.6, 1, seed + 6)} c={C.sand} />
+  </g>);
+}
+/** a red cricket ball: centre (x, y) */
+function CricketBall({ x, y, r = 8, seed = 14530 }: { x: number; y: number; r?: number; seed?: number }) {
+  return (<g transform={`translate(${x} ${y})`}>
+    <P d={blob(0, 0, r, r, seed, 0.03)} c="#C93A32" sh />
+    <path d={`M${-r * 0.7} ${-r * 0.6}Q${r * 0.2} 0 ${-r * 0.7} ${r * 0.6}`} fill="none" stroke="#FFFBF2" strokeWidth={Math.max(1, r * 0.12)} strokeDasharray="2 2" />
+  </g>);
+}
+/** a blocky game chicken (pixel bird): base centre (x, y); about 46 tall at s=1 */
+function PixelChicken({ x, y, s = 1, seed = 14540 }: { x: number; y: number; s?: number; seed?: number }) {
+  const R = (a: number, b: number, w: number, h: number, c: string, k: number) => <P d={cut([[a, b], [a + w, b], [a + w, b + h], [a, b + h]], seed + k, 0.25, 40)} c={c} />;
+  return (<g transform={`translate(${x} ${y}) scale(${s})`}>
+    {R(-8, -8, 4, 8, '#F29A4A', 1)}{R(4, -8, 4, 8, '#F29A4A', 2)}
+    {R(-13, -30, 26, 24, '#FFFDF6', 3)}
+    {R(-17, -28, 5, 14, '#E4E8EE', 4)}{R(12, -28, 5, 14, '#E4E8EE', 5)}
+    {R(-8, -44, 16, 15, '#FFFDF6', 6)}
+    {R(-3, -36, 6, 4, '#F29A4A', 7)}{R(-1.5, -32, 3, 5, '#D9443B', 8)}
+    <rect x={-6} y={-40} width={3} height={3} fill="#231915" /><rect x={3} y={-40} width={3} height={3} fill="#231915" />
+  </g>);
+}
+/** a blocky grass-and-dirt cube: base centre (x, y); about 48 tall at s=1 */
+function GrassBlock({ x, y, s = 1, seed = 14550 }: { x: number; y: number; s?: number; seed?: number }) {
+  return (<g transform={`translate(${x} ${y}) scale(${s})`}>
+    <P d={cut([[-26, -36], [0, -24], [0, 0], [-26, -12]], seed, 0.4)} c="#8A5A3A" sh />
+    <P d={cut([[0, -24], [26, -36], [26, -12], [0, 0]], seed + 1, 0.4)} c="#6F4528" sh />
+    <P d={cut([[-26, -36], [0, -24], [0, -17], [-26, -29]], seed + 2, 0.3)} c={C.green2} />
+    <P d={cut([[0, -24], [26, -36], [26, -29], [0, -17]], seed + 3, 0.3)} c={C.leaf} />
+    <P d={cut([[0, -48], [26, -36], [0, -24], [-26, -36]], seed + 4, 0.4)} c={C.grass} />
+  </g>);
+}
+/** a table tennis table seen from the side: top-left of the far edge at (x, y), w wide, about 76 tall */
+function PingTable({ x, y, w, seed = 14560 }: { x: number; y: number; w: number; seed?: number }) {
+  const cx = x + w / 2;
+  return (<g>
+    <P d={rr(x + 14, y + 52, 8, 26, 2, seed)} c={C.grey} sh /><P d={rr(x + w - 22, y + 52, 8, 26, 2, seed + 1)} c={C.grey} sh />
+    <P d={cut([[x + 16, y], [x + w - 16, y], [x + w, y + 26], [x, y + 26]], seed + 2, 0.5)} c={C.sea2} sh />
+    <path d={`M${x + 22} ${y + 13}H${x + w - 22}M${cx} ${y + 2}V${y + 25}`} stroke="#FFFDF6" strokeWidth={1.4} opacity={0.85} />
+    <P d={rr(x + 2, y + 26, w - 4, 26, 3, seed + 3)} c={C.sea3} sh />
+    <P d={rr(cx - 1.6, y - 16, 3.2, 20, 1.2, seed + 4)} c="#FFFDF6" />
+    <path d={`M${cx - 8} ${y - 12}h16M${cx - 8} ${y - 6}h16M${cx - 8} ${y}h16`} stroke="#FFFDF6" strokeWidth={0.8} opacity={0.7} />
   </g>);
 }
 
@@ -5114,6 +5197,102 @@ const SCENES: Record<string, Scene[]> = {
       </> },
       { z: 0.4, node: <Petals w={600} h={300} n={14} seed={14740} /> },
       { z: 0.9, node: <><P d={blob(482, 316, 50, 36, 14750, 0.1)} c={C.leaf} sh /><P d={blob(440, 322, 28, 22, 14751, 0.1)} c={C.green2} /><P d={rr(-30, 248, 104, 70, 16, 14752, 1.4)} c={C.green2} sh /><P d={rr(560, 248, 100, 70, 16, 14753, 1.4)} c={C.leaf} sh /><P d={blob(24, 250, 40, 13, 14754)} c={C.leaf2} /><P d={blob(604, 250, 44, 13, 14755)} c={C.leaf2} /></> },
+    ] },
+  ],
+  'new-teacher-renji': [
+    /* 1 · a new teacher is coming */
+    { ...WIDE, layers: [
+      { z: -1, node: <>{schoolBg(600, 300, '#EFE7D2', 14000)}
+        <Poster x={330} y={190} w={92} h={58} c="#FFFDF6" seed={14001}><Txt x={0} y={-4} s={15} t="NEW" c={C.blue} /><Txt x={0} y={14} s={11} t="TEACHER" c={C.red2} /></Poster></> },
+      peek(586, 268),
+      { z: 0, node: <>
+        <Person x={80} y={302} h={158} who="lina" armL={150} animL="pc-wave" armR={14} mouth="smile" seed={14010} />
+        <Person x={232} y={300} h={156} who="sora" armL={-20} armR={14} mouth="o" look={-4} seed={14011} />
+        <Person x={428} y={300} h={154} who="mei" armL={-20} armR={-100} mouth="open" seed={14012} />
+      </> },
+      { z: 0.9, node: <Desk x={516} y={250} w={100} seed={14020} /> },
+    ] },
+    /* 2 · Mr. Renji says hello; Is she Lina? Yes, she is. */
+    { ...SQ, layers: [
+      { z: -1, node: <>{schoolBg(300, 300, '#EFE7D2', 14100)}</> },
+      peek(272, 280),
+      { z: 0, node: <>
+        <Person x={40} y={306} h={172} who="renji" armL={-100} armR={14} mouth="open" seed={14110} holdR={nameTag(14111)} />
+        <Person x={122} y={306} h={150} who="lina" armL={150} animL="pc-wave" armR={14} mouth="smile" seed={14112} />
+        <Person x={204} y={304} h={154} who="mei" armL={-20} armR={14} mouth="open" seed={14113} />
+      </> },
+      { z: 0.9, node: <Desk x={-30} y={266} w={360} seed={14120} /> },
+    ] },
+    /* 3 · Excuse me. Is she Lina? (it is Mei!) */
+    { ...SQ, layers: [
+      { z: -1, node: <>{schoolBg(300, 300, '#EFE7D2', 14200)}</> },
+      peek(272, 280),
+      { z: 0, node: <>
+        <Person x={40} y={306} h={168} who="renji" armL={-100} armR={14} mouth="o" seed={14210} holdR={nameTag(14211)} />
+        <Person x={126} y={306} h={148} who="mei" armL={-20} armR={14} mouth="flat" seed={14212} />
+        <Person x={214} y={304} h={154} who="sora" armL={-20} armR={150} animR="pc-wave" mouth="open" seed={14213} />
+      </> },
+      { z: 0.9, node: <Desk x={-30} y={266} w={360} seed={14220} /> },
+    ] },
+    /* 4 · Kerala is in India, not China */
+    { ...WIDE, layers: [
+      { z: -1, node: <>{schoolBg(600, 300, '#EFE7D2', 14300)}<IndiaMap x={349} y={190} s={1} seed={14301} /></> },
+      peek(586, 268),
+      { z: 0, node: <>
+        <Person x={100} y={302} h={154} who="mei" armL={-20} armR={14} mouth="smile" seed={14310} />
+        <Person x={247} y={302} h={156} who="lina" armL={-100} armR={14} mouth="o" look={-4} seed={14311} />
+        <Person x={451} y={304} h={172} who="renji" flip armL={-100} armR={14} mouth="open" seed={14312} holdR={nameTag(14313)} />
+      </> },
+      { z: 0.9, node: <Desk x={516} y={250} w={100} seed={14320} /> },
+    ] },
+    /* 5 · cricket: a team sport */
+    { ...WIDE, layers: [
+      { z: -1, node: <>{schoolBg(600, 300, '#EFE7D2', 14400)}<Stumps x={348} y={300} s={1.7} seed={14401} /></> },
+      peek(586, 268),
+      { z: 0, node: <>
+        <Person x={105} y={302} h={154} who="mei" armL={150} animL="pc-cheer" armR={14} mouth="smile" seed={14410} />
+        <Person x={247} y={302} h={156} who="sora" armL={-20} armR={-100} mouth="open" seed={14411} />
+        <CricketBat x={402} y={300} s={1.15} rot={12} seed={14412} />
+        <Person x={451} y={304} h={172} who="renji" armL={150} animL="pc-cheer" armR={14} mouth="open" seed={14413} holdR={nameTag(14414)} />
+      </> },
+      { z: 0.9, node: <><Desk x={516} y={250} w={100} seed={14420} /><CricketBall x={556} y={235} r={8} seed={14421} /></> },
+    ] },
+    /* 6 · Can you make sushi? No, I cannot. */
+    { ...SQ, layers: [
+      { z: -1, node: <>{schoolBg(300, 300, '#EFE7D2', 14500)}</> },
+      peek(272, 280),
+      { z: 0, node: <>
+        <Person x={40} y={306} h={156} who="lina" armL={-20} armR={-100} mouth="open" seed={14510} />
+        <Person x={206} y={304} h={172} who="renji" armL={-20} armR={14} mouth="smile" look={-6} seed={14511} holdR={nameTag(14512)} />
+      </> },
+      { z: 0.9, node: <><Desk x={-30} y={266} w={360} seed={14520} /><SushiPlate x={125} y={260} s={1.3} seed={14521} /></> },
+    ] },
+    /* 7 · Is it a bird? It is in Minecraft. */
+    { ...SQ, layers: [
+      { z: -1, node: <>{schoolBg(300, 300, '#EFE7D2', 14600)}
+        <SlideScreen x={125} y={206} w={92} h={70} seed={14601}>
+          <P d={rr(-42, -36, 84, 50, 2, 14602)} c={C.sky} /><P d={rr(-42, 12, 84, 22, 2, 14603)} c={C.grass} />
+          <Txt x={0} y={-25} s={7} t="MINECRAFT" c={C.navy} />
+          <GrassBlock x={-17} y={20} s={0.5} seed={14604} /><PixelChicken x={19} y={22} s={0.68} seed={14605} />
+        </SlideScreen></> },
+      peek(272, 280),
+      { z: 0, node: <>
+        <Person x={40} y={306} h={156} who="sora" armL={-20} armR={-100} mouth="o" seed={14610} />
+        <Person x={206} y={304} h={172} who="renji" flip armL={-100} armR={14} mouth="open" seed={14611} holdR={nameTag(14612)} />
+      </> },
+      { z: 0.9, node: <Desk x={-30} y={266} w={360} seed={14620} /> },
+    ] },
+    /* 8 · Here you are! Thank you! Table tennis */
+    { ...WIDE, layers: [
+      { z: -1, node: <>{schoolBg(600, 300, '#EFE7D2', 14700)}</> },
+      peek(520, 254),
+      { z: 0, node: <>
+        <Person x={76} y={302} h={154} who="mei" armL={-100} armR={14} mouth="smile" seed={14710} holdL={<Racket x={46} y={-78} s={1} rot={90} c={C.red2} seed={14711} />} />
+        <Person x={372} y={302} h={156} who="lina" armL={150} animL="pc-cheer" armR={14} mouth="open" seed={14712} />
+        <Person x={240} y={304} h={172} who="renji" armL={-20} armR={100} mouth="open" seed={14713} holdR={nameTag(14714)} />
+        <Person x={469} y={300} h={156} who="sora" armL={-20} armR={150} animR="pc-cheer" mouth="open" seed={14715} />
+      </> },
+      { z: 0.9, node: <><PingTable x={330} y={222} w={230} seed={14720} /><circle cx={400} cy={217} r={4} fill="#FFFDF6" stroke="#D9C9A8" strokeWidth={0.8} /></> },
     ] },
   ],
 
