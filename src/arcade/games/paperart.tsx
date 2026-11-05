@@ -1418,10 +1418,17 @@ function MelonBread({ x, y, s = 1, bite = false, seed = 7050 }: { x: number; y: 
     {bite && <><P d={blob(14, -22, 8, 7, seed + 1, 0.05)} c="#FBEBC4" /><P d={blob(11, -18, 4.4, 3.6, seed + 2)} c="#FFF6DC" /></>}
   </g>);
 }
+function Fuji({ x0, x1, y, h, seed = 7060 }: { x0: number; x1: number; y: number; h: number; seed?: number }) {
+  const w = x1 - x0, ax = x0 + w * 0.5, ty = y - h;
+  return (<g>
+    <P d={cut([[x0, y], [x0 + w * 0.2, y - h * 0.3], [ax - w * 0.08, ty + 4], [ax + w * 0.08, ty + 4], [x0 + w * 0.8, y - h * 0.3], [x1, y]], seed, 0.8, 12)} c="#7E8FC4" />
+    <P d={cut([[ax - w * 0.1, ty + h * 0.2], [ax - w * 0.08, ty + 4], [ax + w * 0.08, ty + 4], [ax + w * 0.1, ty + h * 0.2], [ax + w * 0.05, ty + h * 0.15], [ax + w * 0.02, ty + h * 0.27], [ax - w * 0.03, ty + h * 0.16], [ax - w * 0.06, ty + h * 0.26]], seed + 1, 0.5, 6)} c="#FFFDF6" />
+  </g>);
+}
 function trailBg(w: number, seed: number): Layer[] {
   return [
     { z: -1, node: <><rect x={-40} y={-40} width={w + 80} height={380} fill="#CFE9F7" /><Cloud x={w * 0.8} y={56} s={0.7} seed={seed} cls="pc-drift" /></> },
-    { z: -0.8, node: <><Tsukuba x0={w * 0.16} x1={w * 1.02} y={232} h={132} c={C.tsukuba2} seed={seed + 1} /><P d={band(-40, w + 40, 224, 6, 2, 340, seed + 2)} c="#B8DDA0" /></> },
+    { z: -0.8, node: <><Fuji x0={w * 0.12} x1={w * 1.04} y={232} h={150} seed={seed + 1} /><P d={band(-40, w + 40, 224, 6, 2, 340, seed + 2)} c="#B8DDA0" /></> },
     { z: -0.55, node: <><P d={band(-40, w + 40, 246, 5, 3, 340, seed + 3)} c={C.leaf2} /><P d={band(-40, w + 40, 268, 4, 2, 340, seed + 4)} c={C.tan} />
       <Pine x={w * 0.07} y={262} s={0.95} seed={seed + 5} /><Pine x={w * 0.93} y={258} s={0.8} seed={seed + 6} /></> },
   ];
