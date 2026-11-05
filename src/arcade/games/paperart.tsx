@@ -1840,6 +1840,63 @@ function fairBg(w: number, h: number, seed: number, wall = '#E6F1F5') {
   return <>{room(w, h, wall, seed)}<P d={rr(-40, h - 44, w + 80, 100, 0, seed + 1)} c="#DCCDB1" /></>;
 }
 
+/* ---------- props for comic 31 (v57): G8 U6 "Sora’s Big Presentation" ---------- */
+/** a pull-down projector screen: centre (x, y), w × h; children (the slide) are drawn around (0,0) in screen coordinates */
+function SlideScreen({ x, y, w, h, seed = 12900, children }: { x: number; y: number; w: number; h: number; seed?: number; children?: ReactNode }) {
+  return (<g transform={`translate(${x} ${y})`}>
+    <P d={rr(-w / 2 - 6, -h / 2 - 13, w + 12, 9, 3, seed)} c={C.grey} sh />
+    <P d={rr(-w / 2, -h / 2 - 5, w, h + 5, 2, seed + 1)} c="#FFFDF6" sh />
+    {children}
+  </g>);
+}
+/** a bar graph for a slide (screen coordinates around (0,0)); bars = [{ t: label, v: value, c: colour, top?: text above the bar }] */
+function SurveyGraph({ w, h, bars, max = 8, title, seed = 12910 }: { w: number; h: number; bars: { t: string; v: number; c: string; top?: string }[]; max?: number; title?: string; seed?: number }) {
+  const n = bars.length; const slot = (w - 12) / n; const bw = slot * 0.62;
+  const base = h / 2 - 13; const top = -h / 2 + (title ? 24 : 14); const bh = base - top;
+  return (<g>
+    {title && <Txt x={0} y={-h / 2 + 12} s={Math.min(12, h * 0.12)} t={title} c={C.navy} />}
+    <path d={`M${-w / 2 + 5} ${base}H${w / 2 - 5}`} stroke={C.navy} strokeWidth={1.6} strokeLinecap="round" />
+    {bars.map((b, i) => {
+      const cx = -w / 2 + 6 + slot * (i + 0.5); const bhh = Math.max(4, bh * b.v / max);
+      return (<g key={i}>
+        <P d={rr(cx - bw / 2, base - bhh, bw, bhh, 1.5, seed + i, 0.3)} c={b.c} />
+        <Txt x={cx} y={base - bhh - 3} s={Math.min(11, slot * 0.3)} t={b.top ?? String(b.v)} c={C.navy2} />
+        <Txt x={cx} y={base + 9} s={Math.min(8, slot * 0.22)} w={600} t={b.t} c={C.navy2} />
+      </g>);
+    })}
+  </g>);
+}
+/** a basketball (centre (x, y), radius r) */
+function BasketBall({ x, y, r = 21, seed = 12920 }: { x: number; y: number; r?: number; seed?: number }) {
+  return (<g transform={`translate(${x} ${y})`}>
+    <P d={blob(0, 0, r, r, seed, 0.02)} c="#E98A3C" sh />
+    <path d={`M${-r * 0.97} 0H${r * 0.97}M0 ${-r * 0.97}V${r * 0.97}`} stroke={C.dark} strokeWidth={1.6} opacity={0.8} />
+    <path d={`M${-r * 0.68} ${-r * 0.68}Q${-r * 0.2} 0 ${-r * 0.68} ${r * 0.68}M${r * 0.68} ${-r * 0.68}Q${r * 0.2} 0 ${r * 0.68} ${r * 0.68}`} stroke={C.dark} strokeWidth={1.6} fill="none" opacity={0.8} />
+  </g>);
+}
+/** a volleyball (centre (x, y), radius r): white with blue and yellow panels */
+function VolleyBall({ x, y, r = 16, seed = 12930 }: { x: number; y: number; r?: number; seed?: number }) {
+  return (<g transform={`translate(${x} ${y})`}>
+    <P d={blob(0, 0, r, r, seed, 0.02)} c="#FFFFFF" sh />
+    <path d={`M${-r * 0.78} ${-r * 0.3}Q0 ${-r * 0.85} ${r * 0.78} ${-r * 0.3}`} stroke="#4E8FD0" strokeWidth={r * 0.26} fill="none" strokeLinecap="round" />
+    <path d={`M${-r * 0.72} ${r * 0.42}Q0 ${-r * 0.05} ${r * 0.72} ${r * 0.42}`} stroke="#F6C84C" strokeWidth={r * 0.26} fill="none" strokeLinecap="round" />
+    <path d={`M${-r * 0.3} ${r * 0.9}Q${-r * 0.1} ${r * 0.4} ${r * 0.35} ${r * 0.1}`} stroke="#4E8FD0" strokeWidth={r * 0.2} fill="none" strokeLinecap="round" opacity={0.85} />
+  </g>);
+}
+/** tiny unreadable lines of text on a slide (screen coordinates): n lines from (x0, y0), each len long */
+function TinyText({ x0, y0, len = 60, n = 6, seed = 12940 }: { x0: number; y0: number; len?: number; n?: number; seed?: number }) {
+  return (<g>{Array.from({ length: n }, (_, i) => <path key={i} d={`M${x0} ${y0 + i * 5.5}h${len - ((seed + i * 7) % 5) * 6}`} stroke={C.grey} strokeWidth={1.5} strokeLinecap="round" />)}</g>);
+}
+/** a curling stone (base centre (x, y), about 30 tall at s=1) */
+function CurlingStone({ x, y, s = 1, seed = 12950 }: { x: number; y: number; s?: number; seed?: number }) {
+  return (<g transform={`translate(${x} ${y}) scale(${s})`}>
+    <P d={blob(0, -10, 24, 10.5, seed, 0.03)} c="#8C93A3" sh />
+    <P d={blob(0, -19, 22, 9, seed + 1, 0.03)} c="#B7BDCA" />
+    <P d={rr(-6, -34, 12, 8, 2, seed + 2)} c={C.red2} />
+    <P d={rr(-13, -28, 26, 5, 2, seed + 3)} c={C.red} />
+  </g>);
+}
+
 const SCENES: Record<string, Scene[]> = {
   backpack: [
     /* 1 · Mei's room, Saturday morning: "I have had this backpack for nine years." */
@@ -4716,6 +4773,107 @@ const SCENES: Record<string, Scene[]> = {
         <Person x={446} y={300} h={164} who="sora" armL={150} animL="pc-cheer" armR={-120} animR="pc-cheer2" mouth="open" seed={11722} />
       </> },
       { z: 0.9, node: <Desk x={-20} y={252} w={110} seed={11730} /> },
+    ] },
+  ],
+  'sora-presentation': [
+    /* 1 · presentation day */
+    { ...WIDE, layers: [
+      { z: -1, node: <>{schoolBg(600, 300, '#EFE7D2', 12000)}
+        <SlideScreen x={332} y={192} w={118} h={74} seed={12001}><Txt x={0} y={-5} s={13} t="SPORTS" c={C.blue} /><Txt x={0} y={14} s={13} t="SURVEY" c={C.red2} /></SlideScreen></> },
+      peek(586, 268),
+      { z: 0, node: <>
+        <Person x={70} y={302} h={158} who="lina" armL={-20} armR={14} mouth="smile" seed={12010} />
+        <Person x={232} y={300} h={154} who="mei" armL={150} animL="pc-wave" armR={14} mouth="smile" seed={12011} />
+        <Person x={440} y={300} h={162} who="sora" armL={-20} armR={14} mouth="open" seed={12012} />
+      </> },
+      { z: 0.9, node: <Desk x={516} y={250} w={100} seed={12020} /> },
+    ] },
+    /* 2 · trivia quiz: three balls */
+    { ...SQ, layers: [
+      { z: -1, node: <>{schoolBg(300, 300, '#EFE7D2', 12100)}</> },
+      peek(272, 274),
+      { z: 0, node: <>
+        <Person x={40} y={306} h={166} who="sora" armL={-20} armR={-100} mouth="open" seed={12110} />
+        <Person x={208} y={304} h={168} who="mei" armL={-20} armR={14} mouth="smile" seed={12111} />
+      </> },
+      { z: 0.9, node: <><Desk x={-30} y={266} w={360} seed={12120} />
+        <VolleyBall x={84} y={243} r={16} seed={12121} /><Soccer x={120} y={241} r={18} seed={12122} /><BasketBall x={158} y={238} r={21} seed={12123} /></> },
+    ] },
+    /* 3 · the first try: tiny slide, Sora looks at the screen */
+    { ...SQ, layers: [
+      { z: -1, node: <>{schoolBg(300, 300, '#EFE7D2', 12200)}
+        <SlideScreen x={125} y={206} w={84} h={62} seed={12201}><Txt x={0} y={-17} s={8} t="SPORTS" c={C.blue} /><TinyText x0={-32} y0={-8} len={64} n={7} seed={12202} /></SlideScreen></> },
+      peek(272, 274),
+      { z: 0, node: <>
+        <Person x={42} y={306} h={166} who="sora" armL={-20} armR={-100} mouth="o" look={-12} seed={12210} />
+        <Person x={204} y={304} h={166} who="lina" armL={-20} armR={14} mouth="open" seed={12211} />
+      </> },
+      { z: 0.9, node: <Desk x={-30} y={266} w={360} seed={12220} /> },
+    ] },
+    /* 4 · feedback */
+    { ...WIDE, layers: [
+      { z: -1, node: <>{schoolBg(600, 300, '#EFE7D2', 12300)}
+        <Poster x={362} y={190} w={100} h={50} c="#FFFDF6" seed={12301}><Txt x={0} y={-3} s={14} t="EYE" c={C.blue} /><Txt x={0} y={15} s={12} t="CONTACT" c={C.red2} /></Poster></> },
+      peek(586, 268),
+      { z: 0, node: <>
+        <Person x={62} y={302} h={158} who="lina" armL={-20} armR={14} mouth="open" seed={12310} />
+        <Person x={264} y={300} h={156} who="mei" armL={-20} armR={-100} mouth="open" seed={12311} />
+        <Person x={462} y={300} h={162} who="sora" armL={-20} armR={14} mouth="sad" look={6} seed={12312} />
+      </> },
+      { z: 0.9, node: <Desk x={518} y={250} w={100} seed={12320} /> },
+    ] },
+    /* 5 · the second try: a big graph */
+    { ...WIDE, layers: [
+      { z: -1, node: <>{schoolBg(600, 300, '#EFE7D2', 12400)}
+        <SlideScreen x={96} y={198} w={162} h={116} seed={12401}>
+          <SurveyGraph w={162} h={116} title="FAVORITE SPORT" max={8} seed={12402} bars={[
+            { t: 'BASKET', v: 3, c: C.orange }, { t: 'VOLLEY', v: 3, c: C.sea }, { t: 'TENNIS', v: 7, c: C.green2 }, { t: 'SOCCER', v: 7, c: C.red }]} />
+        </SlideScreen></> },
+      peek(586, 268),
+      { z: 0, node: <>
+        <Person x={222} y={300} h={164} who="sora" flip armL={-20} armR={-100} mouth="open" seed={12410} />
+        <Person x={352} y={302} h={154} who="mei" armL={-20} armR={14} mouth="smile" seed={12411} />
+        <Person x={462} y={302} h={158} who="lina" armL={150} animL="pc-cheer" armR={14} mouth="open" seed={12412} />
+      </> },
+      { z: 0.9, node: <Desk x={518} y={250} w={100} seed={12420} /> },
+    ] },
+    /* 6 · tennis and soccer: 35% each */
+    { ...SQ, layers: [
+      { z: -1, node: <>{schoolBg(300, 300, '#EFE7D2', 12500)}
+        <SlideScreen x={125} y={206} w={92} h={70} seed={12501}>
+          <SurveyGraph w={92} h={70} max={8} seed={12502} bars={[{ t: 'TENNIS', v: 7, c: C.green2, top: '35%' }, { t: 'SOCCER', v: 7, c: C.red, top: '35%' }]} />
+        </SlideScreen></> },
+      peek(272, 274),
+      { z: 0, node: <>
+        <Person x={42} y={306} h={166} who="sora" armL={-20} armR={-100} mouth="open" seed={12510} />
+        <Person x={206} y={304} h={168} who="mei" armL={150} animL="pc-cheer" armR={14} mouth="smile" seed={12511} />
+      </> },
+      { z: 0.9, node: <Desk x={-30} y={266} w={360} seed={12520} /> },
+    ] },
+    /* 7 · the conclusion nobody expected: curling */
+    { ...SQ, layers: [
+      { z: -1, node: <>{schoolBg(300, 300, '#EFE7D2', 12600)}
+        <SlideScreen x={125} y={206} w={92} h={70} seed={12601}>
+          <Txt x={0} y={-25} s={8} t="CONCLUSION" c={C.blue} /><Txt x={0} y={-12} s={11} t="CURLING" c={C.red2} /><CurlingStone x={0} y={30} s={1.1} seed={12602} />
+        </SlideScreen></> },
+      peek(272, 274),
+      { z: 0, node: <>
+        <Person x={42} y={306} h={166} who="sora" armL={150} animL="pc-cheer" armR={14} mouth="open" seed={12610} />
+        <Person x={206} y={304} h={168} who="mei" flip armL={-20} armR={-100} mouth="o" look={-4} seed={12611} />
+      </> },
+      { z: 0.9, node: <Desk x={-30} y={266} w={360} seed={12620} /> },
+    ] },
+    /* 8 · better delivery; Sora still loves curling */
+    { ...WIDE, layers: [
+      { z: -1, node: <>{schoolBg(600, 300, '#EFE7D2', 12700)}
+        <Poster x={362} y={190} w={100} h={50} c="#FFFDF6" seed={12701}><Txt x={0} y={-3} s={14} t="GOOD" c={C.blue} /><Txt x={0} y={15} s={11} t="DELIVERY" c={C.red2} /></Poster></> },
+      peek(586, 268),
+      { z: 0, node: <>
+        <Person x={62} y={302} h={158} who="lina" armL={150} animL="pc-cheer" armR={14} mouth="open" seed={12710} />
+        <Person x={264} y={300} h={156} who="mei" armL={-20} armR={14} mouth="smile" seed={12711} />
+        <Person x={462} y={300} h={164} who="sora" armL={150} animL="pc-cheer" armR={-120} animR="pc-cheer2" mouth="open" seed={12712} />
+      </> },
+      { z: 0.9, node: <><Desk x={518} y={250} w={100} seed={12720} /><CurlingStone x={572} y={244} s={1} seed={12721} /></> },
     ] },
   ],
 
