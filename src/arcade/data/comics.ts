@@ -945,6 +945,97 @@ export const COMICS: Comic[] = [
       { frame: 'If you found a lost shoe, what would you do?', ja: 'なくしたくつを見つけたら、何をしますか。', ex: 'I would take it to the gym.' },
     ],
   },
+  {
+    id: 'alien-hello', gid: 'g5', units: ['u1'],
+    title: 'Hello from Planet Zog!', titleJa: 'ゾグ星からこんにちは！',
+    blurb: 'Zib, Pip and Blorp are new at Mei’s school. They spell their names and say what they like.',
+    panels: [
+      { id: 'e1', size: 'wide', peek: { en: 'friends', ja: '友達' }, lines: [
+        { who: 'nar', en: 'Spring in Tsukuba. Three new friends come to school.', ja: '春のつくば。3人の新しい友だちが学校にやってきた。', x: 2.5, y: 4, w: 30, tail: 'n' },
+        { who: 'mei', en: 'Hello! I’m Mei. Nice to meet you.', ja: 'こんにちは！わたしはメイ。はじめまして。', x: 35, y: 4, w: 27, tail: 'b' },
+        { who: 'zib', en: 'Hello! I’m Zib. Nice to meet you!', ja: 'こんにちは！ぼくはジブ。はじめまして！', x: 65, y: 4, w: 26, tail: 'b' },
+      ] },
+      { id: 'e2', size: 'sq', peek: { en: 'spell', ja: 'つづる' }, lines: [
+        { who: 'mei', en: 'How do you spell your name?', ja: 'あなたの名前はどうつづるの？', x: 4, y: 4, w: 48, tail: 'b' },
+        { who: 'zib', en: 'Z-I-B. Zib.', ja: 'Z、I、B。ジブ。', x: 52, y: 28, w: 40, tail: 'b' },
+      ] },
+      { id: 'e3', size: 'sq', peek: { en: 'name', ja: '名前' }, lines: [
+        { who: 'pip', en: 'I’m Pip. P-I-P.', ja: 'ぼくはピップ。P、I、P。', x: 4, y: 4, w: 44, tail: 'b' },
+        { who: 'blorp', en: 'I’m… Blorp. B-L-O-R-P.', ja: 'ぼくは…ブロープ。B、L、O、R、P。', x: 42, y: 30, w: 50, tail: 'b' },
+      ] },
+      { id: 'e4', size: 'sq', peek: { en: 'science', ja: '理科' }, lines: [
+        { who: 'mei', en: 'What subject do you like, Zib?', ja: 'ジブ、どの教科が好き？', x: 4, y: 4, w: 50, tail: 'b' },
+        { who: 'zib', en: 'I like science. I like math, too.', ja: '理科が好き。算数も好きだよ。', x: 42, y: 28, w: 50, tail: 'b' },
+      ] },
+      { id: 'e5', size: 'sq', peek: { en: 'pizza', ja: 'ピザ' }, lines: [
+        { who: 'sora', en: 'Do you like curry and rice, Blorp?', ja: 'ブロープ、カレーライスは好き？', x: 4, y: 4, w: 54, tail: 'b' },
+        { who: 'blorp', en: 'No, I don’t. But I like pizza!', ja: 'ううん、好きじゃない。でもピザは好き！', x: 42, y: 28, w: 50, tail: 'b' },
+      ] },
+      { id: 'e6', size: 'wide', peek: { en: 'like', ja: '好きである' }, lines: [
+        { who: 'sora', en: 'Do you like our school, Zib?', ja: 'ジブ、ぼくたちの学校は好き？', x: 2.5, y: 4, w: 28, tail: 'b' },
+        { who: 'zib', en: 'Yes, I do! I like school. I like friends!', ja: 'うん、好きだよ！学校が好き。友だちが好き！', x: 34, y: 4, w: 32, tail: 'b' },
+        { who: 'blorp', en: 'I like friends, too.', ja: 'ぼくも友だちが好き。', x: 69, y: 4, w: 22, tail: 'b' },
+      ] },
+    ],
+    quiz: [
+      { q: 'How do you spell Zib’s name?', ja: 'ジブの名前はどうつづる？', right: 'Z-I-B', wrong: ['Z-I-P', 'S-I-B', 'Z-E-B'] },
+      { q: 'What subject does Zib like?', ja: 'ジブはどの教科が好き？', right: 'Science.', wrong: ['Music.', 'Calligraphy.', 'P.E.'] },
+      { q: '“Do you like curry and rice, Blorp?” — “No, I ___.”', ja: '「カレーライスは好き？」「ううん、好きじゃない。」', right: 'don’t', wrong: ['can’t', 'am not', 'isn’t'] },
+      { q: 'Blorp doesn’t like curry. He likes ___.', ja: 'ブロープはカレーが好きじゃない。〜が好き。', right: 'pizza', wrong: ['sushi', 'soup', 'salad'] },
+      { q: 'Mei: “I’m Mei. ___ to meet you.”', ja: 'メイ：「わたしはメイ。はじめまして。」', right: 'Nice', wrong: ['Thank', 'Sorry', 'Please'] },
+    ],
+    talk: [
+      { frame: 'How do you spell your name?', ja: 'あなたの名前はどうつづりますか？', ex: 'How do you spell your name? S-O-R-A.' },
+      { frame: 'What subject do you like? — I like ___.', ja: 'どの教科が好きですか？—〜が好きです。', ex: 'I like P.E. I like science, too.' },
+      { frame: 'I don’t like ___. But I like ___.', ja: '〜は好きではありません。でも〜は好きです。', ex: 'I don’t like curry. But I like pizza.' },
+    ],
+  },
+  {
+    id: 'alien-birthday', gid: 'g5', units: ['u2'],
+    title: 'Zib’s Birthday Present', titleJa: 'ジブのたんじょう日プレゼント',
+    blurb: 'Today is Zib’s birthday! He wants a new UFO. His friends make present cards.',
+    panels: [
+      { id: 'b1', size: 'wide', peek: { en: 'June', ja: '6月' }, lines: [
+        { who: 'mei', en: 'When is your birthday, Zib?', ja: 'ジブ、誕生日はいつ？', x: 2.5, y: 4, w: 27, tail: 'b' },
+        { who: 'zib', en: 'My birthday is June 19th.', ja: 'ぼくの誕生日は6月19日だよ。', x: 34, y: 4, w: 27, tail: 'b' },
+        { who: 'sora', en: 'Wow! It’s today! Happy birthday, Zib!', ja: 'わあ！今日だ！ジブ、誕生日おめでとう！', x: 65, y: 4, w: 26, tail: 'b' },
+      ] },
+      { id: 'b2', size: 'sq', peek: { en: 'want', ja: 'ほしい' }, lines: [
+        { who: 'sora', en: 'What do you want for your birthday?', ja: '誕生日に何がほしい？', x: 4, y: 4, w: 54, tail: 'b' },
+        { who: 'zib', en: 'I want a new UFO!', ja: '新しいUFOがほしい！', x: 46, y: 28, w: 46, tail: 'b' },
+      ] },
+      { id: 'b3', size: 'sq', peek: { en: 'pencil case', ja: '筆箱' }, lines: [
+        { who: 'mei', en: 'Here you are. This is my present card for you.', ja: 'はい、どうぞ。これはわたしからのプレゼントカードだよ。', x: 4, y: 4, w: 60, tail: 'b' },
+        { who: 'zib', en: 'What is it? Oh, a pencil case! I like it!', ja: '何だろう？わあ、筆箱だ！気に入った！', x: 40, y: 30, w: 54, tail: 'b' },
+      ] },
+      { id: 'b4', size: 'sq', peek: { en: 'big', ja: '大きい' }, lines: [
+        { who: 'pip', en: 'Here you are, Zib. It’s a big UFO!', ja: 'はい、ジブ。大きなUFOだよ！', x: 4, y: 4, w: 54, tail: 'b' },
+        { who: 'zib', en: 'A UFO! But it’s a picture.', ja: 'UFOだ！でも、絵だね。', x: 44, y: 30, w: 48, tail: 'b' },
+      ] },
+      { id: 'b5', size: 'sq', peek: { en: 'sticker', ja: 'ステッカー' }, lines: [
+        { who: 'blorp', en: 'Here you are. It’s a sticker.', ja: 'はい、どうぞ。ステッカーだよ。', x: 4, y: 4, w: 50, tail: 'b' },
+        { who: 'zib', en: 'A UFO sticker! Thank you!', ja: 'UFOのステッカー！ありがとう！', x: 46, y: 30, w: 46, tail: 'b' },
+      ] },
+      { id: 'b6', size: 'wide', peek: { en: 'ticket', ja: 'チケット' }, lines: [
+        { who: 'zib', en: 'Now it’s my turn. This is my present card for you.', ja: '今度はぼくの番。これはぼくからのプレゼントカードだよ。', x: 2.5, y: 4, w: 31, tail: 'b' },
+        { who: 'mei', en: 'What is it? Oh, a UFO ticket!', ja: '何だろう？わあ、UFOのチケットだ！', x: 38, y: 4, w: 26, tail: 'b' },
+        { who: 'sora', en: 'I want a ticket, too!', ja: 'ぼくもチケットがほしい！', x: 68, y: 4, w: 23, tail: 'b' },
+      ] },
+
+    ],
+    quiz: [
+      { q: 'When is Zib’s birthday?', ja: 'ジブの誕生日はいつ？', right: 'June 19th.', wrong: ['June 9th.', 'July 19th.', 'October 3rd.'] },
+      { q: 'What does Zib want for his birthday?', ja: 'ジブは誕生日に何がほしい？', right: 'A new UFO.', wrong: ['A new bag.', 'A new watch.', 'A new tablet.'] },
+      { q: 'What is Mei’s present card?', ja: 'メイのプレゼントカードは何？', right: 'A pencil case.', wrong: ['A notebook.', 'A tablet.', 'A glove.'] },
+      { q: 'What is Blorp’s present?', ja: 'ブロープのプレゼントは何？', right: 'A UFO sticker.', wrong: ['A pencil case.', 'A notebook.', 'A tablet.'] },
+      { q: 'Zib’s present card for Mei is a UFO ___.', ja: 'ジブがメイにあげるプレゼントカードは、UFOの〜。', right: 'ticket', wrong: ['sticker', 'pencil case', 'notebook'] },
+    ],
+    talk: [
+      { frame: 'When is your birthday? — My birthday is ___.', ja: '誕生日はいつですか？—わたしの誕生日は〜です。', ex: 'My birthday is June 19th.' },
+      { frame: 'What do you want for your birthday? — I want ___.', ja: '誕生日に何がほしいですか？—〜がほしいです。', ex: 'I want a new pencil case.' },
+      { frame: 'This is my present card for you. — Here you are.', ja: 'これはわたしからのプレゼントカードです。—どうぞ。', ex: 'This is my present card for you. Here you are.' },
+    ],
+  },
 ];
 
 export function comicsFor(gid: string, uid: string): Comic[] {
