@@ -1276,6 +1276,60 @@ export const COMICS: Comic[] = [
       { frame: 'I like ___ because ___.', ja: '〜が好きです。なぜなら〜だからです。', ex: 'I like ramen because the soup is hot.' },
     ],
   },
+  {
+    id: 'nursery-day', gid: 'g8', units: ['u3'],
+    title: 'A Day at the Nursery School', titleJa: '保育園の一日',
+    blurb: 'Mei, Sora and Lina help at a nursery school. Sora learns how to read a picture book to the children.',
+    panels: [
+      { id: 'p1', size: 'wide', peek: { en: 'nursery school', ja: '保育園' }, lines: [
+        { who: 'nar', en: 'Job experience day at the nursery school!', ja: '保育園で職業体験の日！', x: 3, y: 4, w: 27, tail: 'n' },
+        { who: 'mei', en: 'We came here to learn about careers.', ja: 'いろいろな仕事について学ぶために来ました。', x: 32, y: 5, w: 32, tail: 'b' },
+        { who: 'mom', en: 'Welcome! I have a lot of work to do today.', ja: 'ようこそ！今日はやることがたくさんあるの。', x: 67, y: 6, w: 30, tail: 'b' },
+      ] },
+      { id: 'p2', size: 'sq', peek: { en: 'tag', ja: '名札' }, lines: [
+        { who: 'mom', en: 'Wear this tag to show your name.', ja: 'この名札をつけて、名前を見せてね。', x: 2, y: 2, w: 47, tail: 'b' },
+        { who: 'lina', en: 'I am glad to meet the children!', ja: '子どもたちに会えてうれしい！', x: 52, y: 12, w: 44, tail: 'b' },
+      ] },
+      { id: 'p3', size: 'sq', peek: { en: 'picture book', ja: '絵本' }, lines: [
+        { who: 'mei', en: 'Why do you use picture books?', ja: 'どうして絵本を使うのですか？', x: 2, y: 2, w: 40, tail: 'b' },
+        { who: 'mom', en: 'I use them to tell stories. It is important to look at the children’s faces.', ja: 'お話を聞かせるために使うのよ。子どもたちの顔を見ることが大切なの。', x: 44, y: 2, w: 53, tail: 'b' },
+      ] },
+      { id: 'p4', size: 'wide', peek: { en: 'story', ja: 'お話' }, lines: [
+        { who: 'sora', en: 'I have a story to read to the children!', ja: '子どもたちに読んであげるお話があるよ！', x: 3, y: 5, w: 32, tail: 'b' },
+        { who: 'mei', en: 'It is difficult to read loudly and clearly.', ja: '大きな声ではっきり読むのは難しいよ。', x: 60, y: 5, w: 36, tail: 'b' },
+      ] },
+      { id: 'p5', size: 'wide', peek: { en: 'speed', ja: '速さ' }, lines: [
+        { who: 'mei', en: 'Sora, look at the children’s faces!', ja: 'ソラ、子どもたちの顔を見て！', x: 2, y: 5, w: 26, tail: 'b' },
+        { who: 'sora', en: 'A tiny caterpillar ate a pear, a plum and a leaf!', ja: 'ちいさなあおむしは、なしとすももと葉っぱを食べました！', x: 30, y: 5, w: 36, tail: 'b' },
+        { who: 'lina', en: 'They can’t understand. You read too fast!', ja: 'みんなわからないよ。読むのが速すぎる！', x: 69, y: 5, w: 28, tail: 'b' },
+      ] },
+      { id: 'p6', size: 'sq', peek: { en: 'clap', ja: '拍手する' }, lines: [
+        { who: 'sora', en: 'Now I will read slowly to help them understand.', ja: '今度はゆっくり読んで、みんながわかるようにするよ。', x: 2, y: 2, w: 48, tail: 'b' },
+        { who: 'nar', en: 'The children smile and clap. “Again and again!”', ja: '子どもたちはにっこりして拍手。「もう１回、もう１回！」', x: 53, y: 2, w: 44, tail: 'n' },
+      ] },
+      { id: 'p7', size: 'sq', peek: { en: 'illustration', ja: 'さし絵' }, lines: [
+        { who: 'mom', en: 'Thank you for helping today. The children were happy to see you.', ja: '今日は手伝ってくれてありがとう。子どもたちは、あなたたちに会えてうれしかったのよ。', x: 2, y: 2, w: 50, tail: 'b' },
+        { who: 'sora', en: 'I am happy to hear that!', ja: 'それを聞いてうれしいです！', x: 56, y: 14, w: 41, tail: 'b' },
+      ] },
+      { id: 'p8', size: 'wide', peek: { en: 'career', ja: '仕事・進路' }, lines: [
+        { who: 'lina', en: 'What kind of job are you interested in, Sora?', ja: 'ソラは、どんな仕事に興味があるの？', x: 3, y: 5, w: 31, tail: 'b' },
+        { who: 'sora', en: 'I want a job to tell stories!', ja: 'お話を伝える仕事がしたい！', x: 37, y: 7, w: 28, tail: 'b' },
+        { who: 'mei', en: 'From now on, I will study hard to become a teacher.', ja: 'これからは、先生になるために一生けんめい勉強するよ。', x: 67, y: 4, w: 31, tail: 'b' },
+      ] },
+    ],
+    quiz: [
+      { q: 'What does Sora change when he reads the book again?', ja: 'ソラは、もう一度本を読むとき何を変えた？', right: 'His reading speed.', wrong: ['His name tag.', 'His picture book.', 'His shoes.'] },
+      { q: 'I use picture books ___ stories.', ja: '「お話を聞かせるために絵本を使う。」', right: 'to tell', wrong: ['tell', 'telling', 'told'] },
+      { q: 'She has a lot of work ___.', ja: '「彼女にはやるべき仕事がたくさんある。」', right: 'to do', wrong: ['do to', 'to doing', 'does'] },
+      { q: 'It is important ___ at the children’s faces.', ja: '「子どもたちの顔を見ることが大切です。」', right: 'to look', wrong: ['look', 'looking', 'looked'] },
+      { q: 'Which word means a picture in a book?', ja: '本の中の絵を表す言葉はどれ？', right: 'Illustration.', wrong: ['Sentence.', 'Chopstick.', 'Career.'] },
+    ],
+    talk: [
+      { frame: 'I use ___ to ___.', ja: '〜するために〜を使います。', ex: 'I use a computer to study English.' },
+      { frame: 'I have a lot of ___ to ___.', ja: '〜すべき〜がたくさんあります。', ex: 'I have a lot of work to do.' },
+      { frame: 'It is important to ___.', ja: '〜することは大切です。', ex: 'It is important to smile.' },
+    ],
+  },
 ];
 
 export function comicsFor(gid: string, uid: string): Comic[] {
