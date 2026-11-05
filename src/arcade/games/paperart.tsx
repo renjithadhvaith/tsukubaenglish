@@ -862,10 +862,9 @@ function Steam({ x, y, s = 1, seed = 1790 }: { x: number; y: number; s?: number;
 function Pot({ x, y, s = 1, seed = 1800 }: { x: number; y: number; s?: number; seed?: number }) {
   return <g transform={`translate(${x} ${y}) scale(${s})`}><P d={rr(-26, -30, 52, 30, 6, seed)} c="#5A5F6E" sh /><P d={blob(0, -30, 26, 5, seed + 1)} c="#B9772F" /><P d={rr(-34, -26, 9, 5, 2, seed + 2)} c={C.dark} /><P d={rr(25, -26, 9, 5, 2, seed + 3)} c={C.dark} /><Steam x={0} y={-34} s={1} seed={seed + 4} /></g>;
 }
-function MenuBoard({ x, y, s = 1, seed = 1810 }: { x: number; y: number; s?: number; seed?: number }) {
-  const items: [string, string][] = [['CURRY', '490'], ['PARFAIT', '320'], ['PIZZA', '500'], ['JUICE', '200']];
+function MenuBoard({ x, y, s = 1, seed = 1810, title = 'MENU', items = [['CURRY', '490'], ['PARFAIT', '320'], ['PIZZA', '500'], ['JUICE', '200']] }: { x: number; y: number; s?: number; seed?: number; title?: string; items?: [string, string][] }) {
   return (<g transform={`translate(${x} ${y}) scale(${s})`}><P d={rr(-48, -40, 96, 80, 4, seed)} c={C.wood} sh /><P d={rr(-42, -34, 84, 68, 2, seed + 1)} c={C.board} />
-    <Txt x={0} y={-20} s={9} t="MENU" c={C.yellow} />{items.map(([a, b], i) => <g key={i}><Txt x={-36} y={-6 + i * 11} s={7} t={a} c="#F4F1E6" anchor="start" w={500} /><Txt x={36} y={-6 + i * 11} s={7} t={b} c="#F4F1E6" anchor="end" w={500} /></g>)}</g>);
+    <Txt x={0} y={-20} s={9} t={title} c={C.yellow} />{items.map(([a, b], i) => <g key={i}><Txt x={-36} y={-6 + i * 11} s={7} t={a} c="#F4F1E6" anchor="start" w={500} /><Txt x={36} y={-6 + i * 11} s={7} t={b} c="#F4F1E6" anchor="end" w={500} /></g>)}</g>);
 }
 function Bill({ x, y, s = 1, rot = 0, seed = 1820 }: { x: number; y: number; s?: number; rot?: number; seed?: number }) {
   return <g transform={`translate(${x} ${y}) rotate(${rot}) scale(${s})`}><P d={rr(-18, -9, 36, 18, 2, seed)} c="#D8E8C9" sh /><circle cx={-8} cy={0} r={5} fill="#B5CFA0" /><Txt x={7} y={3} s={7} t="1000" c="#4E7A3A" /></g>;
@@ -1491,6 +1490,110 @@ function CakeSlice({ x, y, s = 1, seed = 7350 }: { x: number; y: number; s?: num
   </g>);
 }
 
+
+/* ---------- props for comic 27 (v53): G8 Unit 2 "Mom's Ramen Shop" (ramen bowls, noren, soy sauce, Napolitan, Japan map) ---------- */
+const BROTH: Record<string, string> = { tonkotsu: '#F3E2C2', miso: '#D9A05B', shoyu: '#8A5A33', shio: '#F2E9A8' };
+/** a paper ramen bowl. soup: tonkotsu | miso | shoyu | shio. top = letters: e egg, n nori, c naruto, b butter, k corn, g green onion, p pork slice. base centre (x, y) */
+function RamenBowl({ x, y, s = 1, soup = 'tonkotsu', top = '', steam = true, seed = 8100 }: { x: number; y: number; s?: number; soup?: string; top?: string; steam?: boolean; seed?: number }) {
+  const has = (k: string) => top.includes(k);
+  return (<g transform={`translate(${x} ${y}) scale(${s})`}>
+    <P d={cut([[-32, -24], [32, -24], [26, -3], [15, 3], [-15, 3], [-26, -3]], seed, 0.5, 10)} c={C.red} sh />
+    <P d={rr(-15, 1, 30, 5, 2, seed + 1)} c={C.red2} />
+    <path d="M-24 -13q24 5 48 0" fill="none" stroke="#FFFDF6" strokeWidth={2.4} strokeLinecap="round" />
+    <P d={blob(0, -24, 32, 9.5, seed + 2, 0.03, 14)} c="#FFFDF6" />
+    <P d={blob(0, -24, 28, 7.6, seed + 3, 0.03, 14)} c={BROTH[soup] || BROTH.tonkotsu} />
+    <path d="M-20 -24q4 -5 8 0q4 5 8 0q4 -5 8 0q4 5 8 0q4 -5 8 0" fill="none" stroke="#EBC45A" strokeWidth={1.6} strokeLinecap="round" opacity={0.9} />
+    {has('p') && <P d={blob(-12, -26, 8, 4.4, seed + 4)} c="#C98A6B" />}
+    {has('c') && <><P d={blob(2, -27, 5.2, 3.6, seed + 5)} c="#fff" /><path d="M0 -27q2 -2 4 0" fill="none" stroke={C.pink2} strokeWidth={1.2} /></>}
+    {has('e') && <><P d={blob(-3, -22.5, 8, 4.4, seed + 6)} c="#fff" /><P d={blob(-3, -22.5, 3.2, 2.2, seed + 7)} c={C.yellow} /></>}
+    {has('k') && [[10, -22], [14, -25], [8, -26], [17, -22], [12, -20]].map(([a, b], i) => <circle key={i} cx={a} cy={b} r={1.9} fill={C.yellow} stroke="#E0AE3E" strokeWidth={0.5} />)}
+    {has('g') && [[-20, -25], [-17, -21], [-8, -27], [20, -26]].map(([a, b], i) => <rect key={i} x={a} y={b} width={4.5} height={1.7} rx={0.8} fill={C.green2} transform={`rotate(${i * 40} ${a} ${b})`} />)}
+    {has('b') && <P d={rr(-6, -34, 9, 7, 1.6, seed + 8)} c="#FFE27A" sh />}
+    {has('n') && <P d={cut([[17, -23], [26, -26], [28, -42], [19, -40]], seed + 9, 0.4)} c="#2F4A3A" sh />}
+    {steam && <Steam x={0} y={-28} s={1.1} seed={seed + 10} />}
+  </g>);
+}
+/** a stack of empty bowls (base centre (x, y)) */
+function BowlStack({ x, y, s = 1, n = 5, seed = 8150 }: { x: number; y: number; s?: number; n?: number; seed?: number }) {
+  return (<g transform={`translate(${x} ${y}) scale(${s})`}>
+    {Array.from({ length: n }, (_, i) => <g key={i} transform={`translate(${(i % 2 ? 1.5 : -1.5)} ${-i * 12})`}>
+      <P d={cut([[-30, -20], [30, -20], [24, -2], [14, 3], [-14, 3], [-24, -2]], seed + i, 0.5, 10)} c={C.red} sh />
+      <path d="M-22 -11q22 5 44 0" fill="none" stroke="#FFFDF6" strokeWidth={2.2} strokeLinecap="round" />
+    </g>)}
+  </g>);
+}
+/** a short shop curtain (noren) with a bar; w = total width, h = how long it hangs */
+function Noren({ x, y, w, h = 42, t = 'RAMEN', seed = 8200 }: { x: number; y: number; w: number; h?: number; t?: string; seed?: number }) {
+  return (<g>
+    <P d={rr(x - 5, y - 9, w + 10, 8, 2, seed)} c={C.wood2} sh />
+    <g className="pc-sway">
+      <P d={cut([[x + 2, y - 2], [x + w - 2, y - 2], [x + w - 3, y + h], [x + 3, y + h]], seed + 1, 0.5)} c={C.red} sh />
+      <path d={`M${x + w / 3} ${y + h * 0.5}V${y + h}M${x + (2 * w) / 3} ${y + h * 0.5}V${y + h}`} stroke={C.red2} strokeWidth={2} />
+      <Txt x={x + w / 2} y={y + h * 0.36} s={11} t={t} c="#fff" />
+    </g>
+  </g>);
+}
+/** a bottle of soy sauce (base centre (x, y); rot tips it) */
+function SoyBottle({ x, y, s = 1, rot = 0, seed = 8300 }: { x: number; y: number; s?: number; rot?: number; seed?: number }) {
+  return (<g transform={`translate(${x} ${y}) rotate(${rot}) scale(${s})`}>
+    <P d={rr(-9, -34, 18, 34, 5, seed)} c={C.dark} sh />
+    <P d={rr(-9, -24, 18, 13, 2, seed + 1)} c="#FBF6EC" /><Txt x={0} y={-14.5} s={6.4} t="SOY" c={C.red2} />
+    <P d={rr(-4, -45, 8, 12, 2, seed + 2)} c={C.dark} /><P d={rr(-5.5, -49, 11, 5, 2, seed + 3)} c={C.red} />
+  </g>);
+}
+/** four little topping cups: butter, corn, egg, nori (centre (x, y) on a table) */
+function ToppingCups({ x, y, s = 1, seed = 8400 }: { x: number; y: number; s?: number; seed?: number }) {
+  const cups: [number, string][] = [[-45, 'butter'], [-15, 'corn'], [15, 'egg'], [45, 'nori']];
+  return (<g transform={`translate(${x} ${y}) scale(${s})`}>
+    {cups.map(([cx, k], i) => <g key={k} transform={`translate(${cx} 0)`}>
+      {k === 'butter' && <><P d={rr(-8, -20, 8, 7, 1.5, seed + i)} c="#FFE27A" sh /><P d={rr(0, -17, 8, 6, 1.5, seed + 10 + i)} c="#FFE27A" /></>}
+      {k === 'corn' && [[-6, -15], [0, -18], [6, -15], [-2, -13], [3, -13]].map(([a, b], j) => <circle key={j} cx={a} cy={b} r={2.6} fill={C.yellow} stroke="#E0AE3E" strokeWidth={0.6} />)}
+      {k === 'egg' && <><P d={blob(-3, -15, 7, 5, seed + 20 + i)} c="#fff" sh /><P d={blob(-3, -15, 3, 2.6, seed + 30 + i)} c={C.yellow} /><P d={blob(6, -14, 6, 4.6, seed + 40 + i)} c="#fff" /></>}
+      {k === 'nori' && <><P d={rr(-9, -22, 11, 10, 1, seed + 50 + i)} c="#2F4A3A" sh /><P d={rr(0, -19, 10, 9, 1, seed + 60 + i)} c="#38573F" /></>}
+      <P d={cut([[-12, -12], [12, -12], [9, 0], [-9, 0]], seed + 70 + i, 0.4)} c="#FFFDF6" sh />
+      <Txt x={0} y={-4} s={4.6} t={k.toUpperCase()} c={C.navy} />
+    </g>)}
+  </g>);
+}
+/** red Napolitan spaghetti on a plate (base centre (x, y)) */
+function Napolitan({ x, y, s = 1, seed = 8500 }: { x: number; y: number; s?: number; seed?: number }) {
+  return (<g transform={`translate(${x} ${y}) scale(${s})`}>
+    <P d={blob(0, 0, 38, 11, seed, 0.03, 16)} c="#FFFFFF" sh /><ellipse cx={0} cy={-1} rx={26} ry={6.4} fill="#E8EEF5" />
+    <P d={blob(0, -9, 26, 10, seed + 1, 0.08)} c="#E8603C" sh />
+    <path d="M-18 -9q6 -8 12 0q6 8 12 0q6 -8 12 0M-14 -14q8 -5 16 0q6 4 12 0" fill="none" stroke="#C9441F" strokeWidth={1.5} strokeLinecap="round" />
+    {[[-10, -16], [4, -18], [14, -12]].map(([a, b], i) => <P key={i} d={blob(a, b, 5, 3.4, seed + 2 + i)} c="#F2A09A" />)}
+    <P d={blob(-18, -12, 3, 2.2, seed + 6)} c={C.leaf2} /><P d={blob(8, -9, 3, 2.2, seed + 7)} c={C.leaf2} />
+  </g>);
+}
+/** a thermometer showing a cold number */
+function Thermo({ x, y, s = 1, t = '-5°', seed = 8600 }: { x: number; y: number; s?: number; t?: string; seed?: number }) {
+  return (<g transform={`translate(${x} ${y}) scale(${s})`}>
+    <P d={rr(-6, -46, 12, 46, 6, seed)} c="#FFFDF6" sh /><P d={rr(-2, -22, 4, 22, 2, seed + 1)} c={C.red} /><P d={blob(0, 2, 8, 8, seed + 2)} c={C.red} />
+    <Txt x={20} y={-24} s={9} t={t} c={C.blue} anchor="start" />
+  </g>);
+}
+/** a six-armed snow flake */
+function Flake({ x, y, s = 1, cls }: { x: number; y: number; s?: number; cls?: string }) {
+  return <g transform={`translate(${x} ${y}) scale(${s})`}><g className={cls}><path d="M-6 0H6M0 -6V6M-4.2 -4.2L4.2 4.2M-4.2 4.2L4.2 -4.2" stroke="#fff" strokeWidth={1.8} strokeLinecap="round" /></g></g>;
+}
+/** a paper map board of Japan with three ramen pins (about 100 wide, 140 tall; centre (x, y)) */
+function RamenMap({ x, y, s = 1, seed = 8700 }: { x: number; y: number; s?: number; seed?: number }) {
+  const poly = (pts: [number, number][], sd: number) => cut(pts.map(([a, b]) => [a - 50, b - 70] as [number, number]), seed + sd, 0.5, 10);
+  const pin = (px: number, py: number, label: string, tx: number, anchor: string) => <g key={label}><g className="pc-pop"><circle cx={px - 50} cy={py - 70} r={4.6} fill={C.red} stroke="#fff" strokeWidth={1.4} /></g><Txt x={tx - 50} y={py - 67} s={6.6} t={label} c={C.red2} anchor={anchor} /></g>;
+  return (<g transform={`translate(${x} ${y}) scale(${s})`}>
+    <P d={rr(-56, -76, 112, 152, 5, seed)} c={C.paper} sh /><P d={rr(-51, -71, 102, 142, 3, seed + 1)} c="#CDE9F6" />
+    <Txt x={0} y={-58} s={8} t="RAMEN MAP" c={C.navy} />
+    <P d={poly([[60, 22], [76, 18], [88, 28], [80, 40], [66, 42], [56, 34]], 2)} c="#F2C46B" />
+    <P d={poly([[70, 52], [80, 62], [68, 76], [54, 86], [38, 96], [24, 102], [18, 96], [32, 88], [46, 76], [58, 62]], 3)} c="#F2C46B" />
+    <P d={poly([[8, 108], [20, 104], [26, 114], [18, 124], [8, 118]], 4)} c="#F2C46B" />
+    {pin(70, 30, 'SAPPORO', 50, 'end')}{pin(66, 68, 'TOKYO', 50, 'end')}{pin(15, 112, 'HAKATA', 40, 'start')}
+  </g>);
+}
+function ramenBg(w: number, h: number, seed: number, wall = '#F8EBD4') {
+  return <>{room(w, h, wall, seed)}<P d={rr(-40, h - 44, w + 80, 100, 0, seed + 1)} c="#E3C99A" /></>;
+}
+/** Mom's chef hat, for a Person's holdR (local coordinates, sits on the head) */
+const chefCap = (seed: number) => <g transform="translate(0 -90) scale(1.08)"><ChefHat seed={seed} /></g>;
 
 const SCENES: Record<string, Scene[]> = {
   backpack: [
@@ -3935,6 +4038,123 @@ const SCENES: Record<string, Scene[]> = {
         <Animal x={510} y={298} h={184} kind="fox" flip glasses scarf="#D9443B" armL={14} armR={-14} mouth="smile" seed={954} />
       </> },
       { z: 0.9, node: <><Desk x={238} y={244} w={120} seed={7705} /><Desk x={-44} y={244} w={70} seed={7706} /><Desk x={566} y={240} w={80} seed={7707} /></> },
+    ] },
+  ],
+
+  /* Grade 8 Unit 2 — When, if (first conditional), why/because, I think that. "Mom's Ramen Shop" */
+  'moms-ramen': [
+    /* 1 · the shop opens */
+    { ...WIDE, layers: [
+      { z: -1, node: <>{ramenBg(600, 300, 8000)}
+        <Noren x={30} y={100} w={96} seed={8001} />
+        <MenuBoard x={332} y={134} s={1} seed={8002} title="MENU" items={[['TONKOTSU', '800'], ['MISO', '850'], ['SHOYU', '750'], ['SHIO', '750']]} /></> },
+      peek(586, 266),
+      { z: 0, node: <>
+        <Person x={252} y={304} h={166} who="mmom" armL={150} animL="pc-wave" armR={-20} mouth="open" seed={8010} holdR={chefCap(8011)} />
+        <Person x={398} y={300} h={154} who="mei" armL={-20} armR={14} mouth="smile" seed={8012} />
+        <Person x={478} y={300} h={160} who="sora" armL={150} animL="pc-wave" armR={-14} mouth="open" seed={8013} />
+        <Person x={556} y={302} h={150} who="lina" flip armL={-20} armR={14} mouth="smile" seed={8014} />
+      </> },
+      { z: 0.9, node: <>
+        <Desk x={150} y={246} w={150} seed={8020} /><Pot x={226} y={244} s={1.1} seed={8021} />
+        <Desk x={340} y={248} w={290} seed={8022} /><g transform="translate(420 248)"><P d={rr(-9, -16, 18, 16, 3, 8023)} c={C.wood3} sh /><path d="M-4 -16L-6 -30M2 -16L4 -31" stroke={C.wood2} strokeWidth={2.2} strokeLinecap="round" /></g>
+      </> },
+    ] },
+    /* 2 · Sapporo ramen: thick soup */
+    { ...SQ, layers: [
+      { z: -1, node: <>{ramenBg(300, 300, 8100 + 100)}
+        <Poster x={156} y={178} w={84} h={72} c="#CDE9F6" seed={8201}><Txt x={0} y={-22} s={9} t="SAPPORO" c={C.navy} /><Flake x={-24} y={-4} s={1.1} /><Flake x={24} y={-8} s={0.9} /><RamenBowl x={2} y={26} s={0.5} soup="miso" top="bk" steam={false} seed={8202} /></Poster></> },
+      peek(40, 262),
+      { z: 0, node: <>
+        <Person x={84} y={304} h={168} who="mei" armL={-100} armR={14} mouth="open" seed={8210} />
+        <Person x={228} y={306} h={160} who="lina" flip armL={-20} armR={14} mouth="o" look={6} seed={8211} />
+      </> },
+      { z: 0.9, node: <><Desk x={-30} y={258} w={360} seed={8220} /><RamenBowl x={150} y={256} s={1.5} soup="miso" top="bkpg" seed={8221} /></> },
+    ] },
+    /* 3 · cold climate */
+    { ...SQ, layers: [
+      { z: -1, node: <>{ramenBg(300, 300, 8300)}
+        <Window x={118} y={118} w={64} h={58} seed={8301}><rect x={118} y={118} width={64} height={58} fill="#E4F1FA" /><P d={band(118, 182, 164, 2, 3, 180, 8302)} c="#fff" />
+          {[[130, 130], [152, 142], [172, 128], [140, 156], [166, 154]].map(([a, b], i) => <Flake key={i} x={a} y={b} s={0.9 + (i % 2) * 0.3} cls="pc-sway" />)}</Window>
+        <Thermo x={24} y={206} s={1} t="-5°" seed={8303} /></> },
+      peek(262, 270),
+      { z: 0, node: <>
+        <Person x={96} y={304} h={168} who="mei" armL={150} animL="pc-point" armR={14} mouth="open" seed={8310} />
+        <Person x={234} y={314} h={166} who="mmom" flip armL={-20} armR={14} mouth="smile" seed={8311} holdR={chefCap(8312)} />
+      </> },
+      { z: 0.9, node: <><Desk x={-30} y={262} w={360} seed={8320} /><Pot x={150} y={262} s={1.2} seed={8321} /></> },
+    ] },
+    /* 4 · toppings */
+    { ...WIDE, layers: [
+      { z: -1, node: <>{ramenBg(600, 300, 8400)}<Noren x={410} y={84} w={96} seed={8401} /></> },
+      peek(586, 266),
+      { z: 0, node: <>
+        <Person x={96} y={306} h={168} who="mmom" armL={-60} armR={14} mouth="open" seed={8410} holdR={chefCap(8411)} />
+        <Person x={268} y={300} h={160} who="sora" armL={-30} armR={150} animR="pc-wave" mouth="open" seed={8412} />
+        <Person x={382} y={300} h={152} who="mei" armL={-20} armR={14} mouth="smile" seed={8413} />
+        <Person x={500} y={302} h={156} who="lina" flip armL={-20} armR={14} mouth="smile" seed={8414} />
+      </> },
+      { z: 0.9, node: <>
+        <Desk x={-20} y={248} w={650} seed={8420} />
+        <RamenBowl x={168} y={248} s={1.35} soup="miso" top="n" seed={8421} />
+        <ToppingCups x={440} y={246} s={1.15} seed={8422} />
+      </> },
+    ] },
+    /* 5 · too much soy sauce */
+    { ...SQ, layers: [
+      { z: -1, node: ramenBg(300, 300, 8500) },
+      peek(268, 268),
+      { z: 0, node: <>
+        <Person x={86} y={304} h={174} who="sora" armL={-120} armR={14} mouth="open" seed={8510} />
+        <Person x={232} y={312} h={150} who="mei" flip armL={-20} armR={14} mouth="o" look={6} seed={8511} />
+      </> },
+      { z: 0.2, node: <>
+        <SoyBottle x={124} y={170} s={1.15} rot={118} seed={8520} />
+      </> },
+      { z: 0.9, node: <><Desk x={-30} y={258} w={360} seed={8530} /><RamenBowl x={176} y={256} s={1.4} soup="shoyu" top="eng" seed={8531} />
+        <path d="M175 198Q179 210 178 226" fill="none" stroke="#3A2418" strokeWidth={3.2} strokeLinecap="round" className="pc-pop" />
+        <P d={blob(178, 228, 7, 2.6, 8532)} c="#3A2418" /></> },
+    ] },
+    /* 6 · Napolitan */
+    { ...SQ, layers: [
+      { z: -1, node: <>{ramenBg(300, 300, 8600)}
+        <Poster x={152} y={158} w={78} h={70} c="#FFFDF6" rot={-2} seed={8601}><rect x={-27} y={-16} width={18} height={34} fill="#5FAF6C" /><rect x={-9} y={-16} width={18} height={34} fill="#fff" stroke="#E2D6BE" strokeWidth={0.6} /><rect x={9} y={-16} width={18} height={34} fill={C.red} /><Txt x={0} y={-22} s={8.5} t="NAPOLI" c={C.navy} /></Poster></> },
+      peek(36, 266),
+      { z: 0, node: <>
+        <Person x={80} y={304} h={170} who="lina" armL={-100} armR={14} mouth="o" look={-4} seed={8610} />
+        <Person x={230} y={316} h={166} who="mmom" flip armL={-20} armR={14} mouth="smile" seed={8611} holdR={chefCap(8612)} />
+      </> },
+      { z: 0.9, node: <><Desk x={-30} y={260} w={360} seed={8620} /><Napolitan x={150} y={258} s={1.45} seed={8621} /></> },
+    ] },
+    /* 7 · food travels */
+    { ...WIDE, layers: [
+      { z: -1, node: <>{ramenBg(600, 300, 8700)}<RamenMap x={368} y={166} s={1.05} seed={8701} /></> },
+      peek(40, 268),
+      { z: 0, node: <>
+        <Person x={64} y={302} h={166} who="lina" armL={-100} armR={14} mouth="open" seed={8710} />
+        <Person x={266} y={300} h={158} who="mei" flip armL={-20} armR={-100} mouth="smile" seed={8711} />
+        <Person x={530} y={302} h={160} who="sora" flip armL={-20} armR={14} mouth="open" seed={8712} />
+      </> },
+      { z: 0.9, node: <>
+        <Desk x={-20} y={250} w={210} seed={8720} /><Globe x={140} y={198} r={24} seed={8721} />
+        <Desk x={450} y={252} w={170} seed={8722} />
+        <RamenBowl x={494} y={252} s={0.95} soup="shoyu" top="ecn" seed={8723} /><RamenBowl x={570} y={252} s={0.95} soup="tonkotsu" top="pgn" seed={8724} />
+      </> },
+    ] },
+    /* 8 · one more bowl */
+    { ...WIDE, layers: [
+      { z: -1, node: <>{ramenBg(600, 300, 8800, '#FBE9CF')}
+        <Poster x={92} y={120} w={96} h={86} c="#CDE9F6" seed={8801}><Txt x={0} y={-28} s={9} t="SAPPORO" c={C.navy} /><Flake x={-20} y={-6} s={1.2} /><Flake x={22} y={-10} s={1} /><RamenBowl x={4} y={32} s={0.52} soup="miso" top="bk" steam={false} seed={8802} /></Poster></> },
+      peek(586, 268),
+      { z: 0, node: <>
+        <Person x={170} y={302} h={164} who="lina" armL={-20} armR={14} mouth="smile" look={-4} seed={8810} />
+        <Person x={320} y={300} h={158} who="mei" flip armL={-20} armR={-100} mouth="open" seed={8811} />
+        <Person x={500} y={302} h={162} who="sora" flip armL={150} animL="pc-cheer" armR={-14} mouth="open" seed={8812} />
+      </> },
+      { z: 0.9, node: <>
+        <Desk x={-20} y={250} w={650} seed={8820} />
+        <BowlStack x={420} y={248} s={1.1} n={6} seed={8821} />
+      </> },
     ] },
   ],
 
