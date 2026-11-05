@@ -1385,6 +1385,61 @@ export const COMICS: Comic[] = [
       { frame: 'People call ___ ___.', ja: '人々は〜を〜と呼びます。', ex: 'People call my dog Momo.' },
     ],
   },
+  {
+    id: 'design-fair', gid: 'g8', units: ['u5'],
+    title: 'Design for Everyone', titleJa: 'みんなのためのデザイン',
+    blurb: 'Mei, Sora and Lina visit the Universal Design Fair at City Hall. Sora learns how to use the products… and a door!',
+    panels: [
+      { id: 'p1', size: 'wide', peek: { en: 'fair', ja: 'フェア、展示会' }, lines: [
+        { who: 'nar', en: 'Universal Design Fair at City Hall!', ja: '市役所でユニバーサルデザイン・フェア！', x: 3, y: 4, w: 27, tail: 'n' },
+        { who: 'mei', en: 'I am sure that this fair is useful.', ja: 'このフェアはきっと役に立つよ。', x: 32, y: 5, w: 36, tail: 'b' },
+        { who: 'mom', en: 'Welcome! I can show you how to use these products.', ja: 'ようこそ！これらの製品の使い方を教えてあげますよ。', x: 69, y: 6, w: 30, tail: 'b' },
+      ] },
+      { id: 'p2', size: 'sq', peek: { en: 'bottle', ja: 'ボトル、びん' }, lines: [
+        { who: 'sora', en: 'I don’t know which bottle to use.', ja: 'どのボトルを使えばいいか、わからないよ。', x: 2, y: 2, w: 46, tail: 'b' },
+        { who: 'mom', en: 'Touch the line on the side. This one is for washing hair.', ja: '横のぎざぎざにさわってみて。これは髪を洗うほうのボトルよ。', x: 50, y: 2, w: 47, tail: 'b' },
+      ] },
+      { id: 'p3', size: 'sq', peek: { en: 'stair', ja: '階段' }, lines: [
+        { who: 'sora', en: 'A wheelchair can’t go up stairs. I don’t know what to do!', ja: '車いすでは階段を上れないよ。どうしたらいいかわからない！', x: 2, y: 2, w: 46, tail: 'b' },
+        { who: 'mei', en: 'Excuse me! Please tell us where to go.', ja: 'すみません！どこへ行けばいいか教えてください。', x: 50, y: 2, w: 47, tail: 'b' },
+      ] },
+      { id: 'p4', size: 'wide', peek: { en: 'ramp', ja: 'スロープ' }, lines: [
+        { who: 'mom', en: 'Over here! I will show you where to go.', ja: 'こっちよ！どこへ行けばいいか教えるわね。', x: 3, y: 5, w: 31, tail: 'b' },
+        { who: 'sora', en: 'A ramp! Thanks to it, I know how to go up!', ja: 'スロープだ！これのおかげで、上り方がわかったよ！', x: 36, y: 5, w: 31, tail: 'b' },
+        { who: 'mei', en: 'I am sure that ramps help many people.', ja: 'スロープは、たくさんの人の役に立つと思うよ。', x: 70, y: 5, w: 28, tail: 'b' },
+      ] },
+      { id: 'p5', size: 'wide', peek: { en: 'sign', ja: '標識、案内表示' }, lines: [
+        { who: 'sora', en: 'Where is the restroom?', ja: 'トイレはどこ？', x: 3, y: 5, w: 24, tail: 'b' },
+        { who: 'lina', en: 'I can tell you where to go. Look at the sign!', ja: 'どこへ行けばいいか教えてあげる。あの標識を見て！', x: 30, y: 5, w: 36, tail: 'b' },
+        { who: 'mom', en: 'Pictures help people regardless of language.', ja: '絵は、言語に関係なく人々の役に立つのよ。', x: 68, y: 6, w: 30, tail: 'b' },
+      ] },
+      { id: 'p6', size: 'sq', peek: { en: 'left-handed', ja: '左利きの' }, lines: [
+        { who: 'mom', en: 'Left-handed and right-handed people can use these scissors.', ja: '左利きの人も右利きの人も、このはさみが使えるのよ。', x: 2, y: 2, w: 46, tail: 'b' },
+        { who: 'mei', en: 'I am glad that I can use them!', ja: 'わたしも使えてうれしいな！', x: 50, y: 2, w: 47, tail: 'b' },
+      ] },
+      { id: 'p7', size: 'sq', peek: { en: 'automatic', ja: '自動の' }, lines: [
+        { who: 'sora', en: 'I don’t know how to open this door.', ja: 'このドアの開け方がわからないよ。', x: 2, y: 2, w: 46, tail: 'b' },
+        { who: 'lina', en: 'You don’t have to pull it. It is automatic!', ja: '引かなくていいよ。自動なんだ！', x: 60, y: 2, w: 37, tail: 'b' },
+      ] },
+      { id: 'p8', size: 'wide', peek: { en: 'universal', ja: '万人のための、普遍的な' }, lines: [
+        { who: 'lina', en: 'What design is good for everyone?', ja: 'どんなデザインが、みんなにとってよいのかな？', x: 3, y: 5, w: 31, tail: 'b' },
+        { who: 'mei', en: 'I am sure that these ideas help many people.', ja: 'これらのアイデアは、たくさんの人の役に立つと思うよ。', x: 37, y: 5, w: 29, tail: 'b' },
+        { who: 'sora', en: 'I can show you how to open the door. Just stand here!', ja: 'ドアの開け方を教えてあげるよ。ここに立つだけさ！', x: 68, y: 5, w: 29, tail: 'b' },
+      ] },
+    ],
+    quiz: [
+      { q: 'How does Sora go up in his wheelchair?', ja: 'ソラは車いすでどうやって上に行った？', right: 'He uses a ramp.', wrong: ['He uses stairs.', 'He uses a bottle.', 'He uses scissors.'] },
+      { q: 'Please tell me ___ go.', ja: '「どこへ行けばいいか教えてください。」', right: 'where to', wrong: ['to where', 'where going', 'where went'] },
+      { q: 'I can show ___ how to use these products.', ja: '「あなたにこれらの製品の使い方を教えてあげられます。」', right: 'you', wrong: ['to you', 'for you', 'your'] },
+      { q: 'I am sure ___ these ideas help many people.', ja: '「これらのアイデアは多くの人の役に立つとわたしは思います。」', right: 'that', wrong: ['what', 'how', 'to'] },
+      { q: 'A door that opens when you come near is ___.', ja: '「近づくと開くドアは「___」です。」', right: 'automatic', wrong: ['adjustable', 'public', 'left-handed'] },
+    ],
+    talk: [
+      { frame: 'I know how to ___.', ja: '〜のしかたを知っています。', ex: 'I know how to use chopsticks.' },
+      { frame: 'I can show you how to ___.', ja: 'あなたに〜のしかたを教えてあげられます。', ex: 'I can show you how to open this bottle.' },
+      { frame: 'I am sure that ___.', ja: 'きっと〜だと思います。', ex: 'I am sure that this design is useful.' },
+    ],
+  },
 ];
 
 export function comicsFor(gid: string, uid: string): Comic[] {
