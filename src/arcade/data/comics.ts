@@ -1495,6 +1495,51 @@ export const COMICS: Comic[] = [
       { frame: '___ is as popular as ___.', ja: '〜は〜と同じくらい人気です。', ex: 'Soccer is as popular as tennis.' },
     ],
   },
+  {
+    id: 'ramen-vacation', gid: 'g8', units: ['u0'],
+    title: 'Sora’s Ramen Vacation', titleJa: 'ソラのラーメン春休み',
+    blurb: 'After spring vacation, Sora tells his friends about his ramen experience. Did he go to a ramen shop? Actually, no!',
+    panels: [
+      { id: 'p1', size: 'wide', peek: { en: 'experience', ja: '経験、体験' }, lines: [
+        { who: 'nar', en: 'The first day after spring vacation.', ja: '春休みのあとの、最初の日。', x: 3, y: 4, w: 27, tail: 'n' },
+        { who: 'mei', en: 'Sora, how was your spring vacation?', ja: 'ソラ、春休みはどうだった？', x: 32, y: 5, w: 28, tail: 'b' },
+        { who: 'sora', en: 'It was great! I had a new experience.', ja: '最高だったよ！新しい経験をしたんだ。', x: 63, y: 5, w: 35, tail: 'b' },
+      ] },
+      { id: 'p2', size: 'sq', peek: { en: 'ramen', ja: 'ラーメン' }, lines: [
+        { who: 'sora', en: 'I ate ramen every day!', ja: '毎日ラーメンを食べたよ！', x: 2, y: 2, w: 46, tail: 'b' },
+        { who: 'lina', en: 'Every day? Wow!', ja: '毎日？すごい！', x: 50, y: 2, w: 47, tail: 'b' },
+      ] },
+      { id: 'p3', size: 'sq', peek: { en: 'instant', ja: 'インスタントの、即席の' }, lines: [
+        { who: 'lina', en: 'Did you go to a ramen shop?', ja: 'ラーメン屋さんに行ったの？', x: 2, y: 2, w: 46, tail: 'b' },
+        { who: 'sora', en: 'Actually, it was instant ramen.', ja: '実は、インスタントラーメンだったんだ。', x: 50, y: 2, w: 47, tail: 'b' },
+      ] },
+      { id: 'p4', size: 'wide', peek: { en: 'noodle', ja: '麺、ヌードル' }, lines: [
+        { who: 'nar', en: 'Spring vacation, at Sora’s home.', ja: '春休み、ソラの家で。', x: 3, y: 4, w: 27, tail: 'n' },
+        { who: 'sora', en: 'I put hot water in the cup and waited three minutes.', ja: 'カップにお湯を入れて、3分待ったよ。', x: 36, y: 5, w: 34, tail: 'b' },
+        { who: 'nar', en: 'Noodles for breakfast, lunch and dinner!', ja: '朝ごはんも昼ごはんも夕ごはんも、めん！', x: 72, y: 4, w: 26, tail: 'n' },
+      ] },
+      { id: 'p5', size: 'sq', peek: { en: 'same', ja: '同じ' }, lines: [
+        { who: 'sora', en: 'By the way, did you eat ramen too?', ja: 'ところで、きみもラーメンを食べた？', x: 2, y: 2, w: 46, tail: 'b' },
+        { who: 'mei', en: 'Yes! Lina and I went to the same ramen shop.', ja: 'うん！リナとわたしは、同じラーメン屋さんに行ったよ。', x: 50, y: 2, w: 47, tail: 'b' },
+      ] },
+      { id: 'p6', size: 'sq', peek: { en: 'actually', ja: '実は、実際は' }, lines: [
+        { who: 'mmom', en: 'Sora, is my ramen the same as instant ramen?', ja: 'ソラ、うちのラーメンはインスタントラーメンと同じ？', x: 2, y: 2, w: 46, tail: 'b' },
+        { who: 'sora', en: 'Not at all! Actually, it is much better!', ja: 'ぜんぜんちがう！実は、ずっとおいしいよ！', x: 50, y: 2, w: 47, tail: 'b' },
+      ] },
+    ],
+    quiz: [
+      { q: 'What did Sora eat every day in spring vacation?', ja: 'ソラは春休みに毎日何を食べた？', right: 'Instant ramen.', wrong: ['Sushi.', 'Hamburgers.', 'Fried rice.'] },
+      { q: '“Did you go to a ramen shop?” “___, it was instant ramen.”', ja: '「実は、インスタントラーメンだったんだ。」', right: 'Actually', wrong: ['Same', 'Experience', 'Noodle'] },
+      { q: 'Mei and Lina went to the ___ ramen shop.', ja: '「メイとリナは同じラーメン屋さんに行った。」', right: 'same', wrong: ['instant', 'actually', 'every'] },
+      { q: '___, did you eat ramen too?', ja: '「ところで、きみもラーメンを食べた？」', right: 'By the way', wrong: ['Instant', 'Same', 'Every day'] },
+      { q: 'Sora had a new ramen ___ at Mei’s mom’s shop.', ja: '「ソラはメイのお母さんのお店で、新しいラーメン体験をした。」', right: 'experience', wrong: ['actually', 'same', 'by the way'] },
+    ],
+    talk: [
+      { frame: 'I ate ___ every day.', ja: '毎日〜を食べました。', ex: 'I ate instant noodles every day.' },
+      { frame: 'Actually, ___.', ja: '実は、〜なんです。', ex: 'Actually, it was instant ramen.' },
+      { frame: 'By the way, ___?', ja: 'ところで、〜？', ex: 'By the way, do you want to come with us?' },
+    ],
+  },
 ];
 
 export function comicsFor(gid: string, uid: string): Comic[] {
