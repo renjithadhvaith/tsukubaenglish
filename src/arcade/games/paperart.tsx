@@ -1393,6 +1393,40 @@ function Confetti({ w = 600, h = 300, n = 16, seed = 6110 }: { w?: number; h?: n
   return <g>{out}</g>;
 }
 
+/* ---------- props for comic 24 (v51): World Heritage sites (G8 U7) ---------- */
+function TajMahal({ x, y, s = 1, seed = 7000 }: { x: number; y: number; s?: number; seed?: number }) {
+  const W = '#FFFDF6', W2 = '#EEEAE0';
+  return (<g transform={`translate(${x} ${y}) scale(${s})`}>
+    <P d={rr(-90, -2, 180, 11, 5, seed)} c="#7FBCE0" />
+    {[-1, 1].map((sg, i) => <g key={i}>
+      <P d={rr(sg < 0 ? -86 : 44, -34, 42, 34, 2, seed + 1 + i)} c={W2} sh />
+      <P d={blob(sg * 65, -37, 10, 9, seed + 3 + i, 0.04)} c={W} sh />
+      <P d={rr(sg * 98 - 4, -78, 8, 78, 2, seed + 5 + i)} c={W} sh />
+      <P d={blob(sg * 98, -80, 7, 6, seed + 7 + i, 0.04)} c={W} sh />
+      <path d={`M${sg * 65 - 6} 0V-17Q${sg * 65} -26 ${sg * 65 + 6} -17V0Z`} fill="#9DB3CF" />
+    </g>)}
+    <P d={rr(-31, -64, 62, 64, 2, seed + 9)} c={W} sh />
+    <P d={blob(0, -84, 24, 28, seed + 10, 0.03)} c={W} sh />
+    {L('M0 -112V-124', C.yellow, 2.4)}<P d={blob(0, -126, 3, 3.6, seed + 11)} c={C.yellow} />
+    <path d="M-11 0V-32Q0 -52 11 -32V0Z" fill="#8FA8C9" /><path d="M-5 0V-26Q0 -36 5 -26V0Z" fill="#6F8AB0" />
+  </g>);
+}
+function MelonBread({ x, y, s = 1, bite = false, seed = 7050 }: { x: number; y: number; s?: number; bite?: boolean; seed?: number }) {
+  return (<g transform={`translate(${x} ${y}) scale(${s})`}>
+    <P d={blob(0, -13, 21, 15, seed, 0.04)} c="#EFC26A" sh />
+    <path d="M-15 -22l22 18M-4 -26l22 18M-19 -12l20 16M7 -27l-22 18M17 -24l-24 20M19 -14l-20 16" stroke="#C98B3A" strokeWidth={1.3} strokeLinecap="round" opacity={0.75} />
+    {bite && <><P d={blob(14, -22, 8, 7, seed + 1, 0.05)} c="#FBEBC4" /><P d={blob(11, -18, 4.4, 3.6, seed + 2)} c="#FFF6DC" /></>}
+  </g>);
+}
+function trailBg(w: number, seed: number): Layer[] {
+  return [
+    { z: -1, node: <><rect x={-40} y={-40} width={w + 80} height={380} fill="#CFE9F7" /><Cloud x={w * 0.8} y={56} s={0.7} seed={seed} cls="pc-drift" /></> },
+    { z: -0.8, node: <><Tsukuba x0={w * 0.16} x1={w * 1.02} y={232} h={132} c={C.tsukuba2} seed={seed + 1} /><P d={band(-40, w + 40, 224, 6, 2, 340, seed + 2)} c="#B8DDA0" /></> },
+    { z: -0.55, node: <><P d={band(-40, w + 40, 246, 5, 3, 340, seed + 3)} c={C.leaf2} /><P d={band(-40, w + 40, 268, 4, 2, 340, seed + 4)} c={C.tan} />
+      <Pine x={w * 0.07} y={262} s={0.95} seed={seed + 5} /><Pine x={w * 0.93} y={258} s={0.8} seed={seed + 6} /></> },
+  ];
+}
+
 const SCENES: Record<string, Scene[]> = {
   backpack: [
     /* 1 · Mei's room, Saturday morning: "I have had this backpack for nine years." */
@@ -3619,5 +3653,83 @@ const SCENES: Record<string, Scene[]> = {
     ] },
   ],
 
+  'heritage-sora': [
+    /* 1 · World Heritage class */
+    { ...WIDE, layers: [
+      { z: -1, node: <>{room(600, 300, '#F3E6D4', 7100)}<P d={rr(-40, 262, 680, 100, 0, 7101)} c="#E9D3A8" />
+        <Poster x={100} y={160} w={132} h={122} c="#BFE3F5" seed={7102}><Txt x={0} y={-47} s={9} t="WORLD HERITAGE" c={C.navy} /><TajMahal x={0} y={38} s={0.5} seed={7103} /></Poster></> },
+      peek(92, 262),
+      { z: 0, node: <>
+        <Person x={250} y={296} h={170} who="mei" flip armL={-20} armR={-100} mouth="open" seed={7110} />
+        <Person x={470} y={296} h={166} who="sora" armL={-20} armR={14} mouth="o" look={-4} seed={7111} />
+      </> },
+      { z: 0.9, node: <><Desk x={-16} y={252} w={120} seed={7120} /><Desk x={412} y={248} w={150} seed={7121} /><g transform="translate(470 244)"><MelonBread x={0} y={0} s={0.9} seed={7122} /></g></> },
+    ] },
+    /* 2 · the Taj Mahal story */
+    { ...SQ, layers: [
+      { z: -1, node: <>{room(300, 300, '#F3E6D4', 7130)}<P d={rr(-40, 270, 380, 80, 0, 7131)} c="#E9D3A8" />
+        <P d={rr(36, 92, 228, 150, 6, 7132)} c="#FFFDF6" sh /><P d={rr(44, 100, 212, 134, 4, 7133)} c="#BFE3F5" /><TajMahal x={150} y={224} s={0.95} seed={7134} /></> },
+      peek(56, 268),
+      { z: 0, node: <>
+        <Person x={92} y={304} h={172} who="mei" armL={-30} armR={14} mouth="open" seed={7135} />
+        <Person x={212} y={304} h={166} who="lina" flip armL={-20} armR={14} mouth="smile" seed={7136} />
+      </> },
+      { z: 0.9, node: <><Desk x={-30} y={262} w={96} seed={7137} /><Desk x={248} y={264} w={100} seed={7138} /></> },
+    ] },
+    /* 3 · Sora Special */
+    { ...SQ, layers: [
+      { z: -1, node: <>{room(300, 300, '#FBEFC8', 7140)}<P d={rr(-40, 270, 380, 80, 0, 7141)} c="#E9D3A8" /></> },
+      { z: -0.2, node: <g transform="translate(150 276)"><P d={rr(-30, -92, 60, 92, 3, 7142)} c={C.wood3} sh /><P d={rr(-36, -100, 72, 12, 3, 7143)} c={C.wood} /><Txt x={0} y={-52} s={7} t="WORLD" c={C.red2} /><Txt x={0} y={-42} s={7} t="HERITAGE" c={C.red2} /><MelonBread x={0} y={-98} s={1.7} seed={7144} /></g> },
+      peek(20, 262),
+      { z: 0, node: <>
+        <Person x={62} y={304} h={174} who="sora" armL={-20} armR={-100} mouth="open" seed={7145} />
+        <Person x={246} y={304} h={166} who="lina" flip armL={-20} armR={14} mouth="flat" look={6} seed={7146} />
+      </> },
+      { z: 0.9, node: <><P d={rr(-40, 206, 66, 130, 3, 7147, 0.5)} c={C.tan} sh /><P d={rr(-40, 206, 66, 14, 3, 7149, 0.5)} c="#C9A66C" /><P d={rr(276, 200, 70, 136, 3, 7148, 0.5)} c={C.tan} sh /><P d={rr(276, 200, 70, 14, 3, 7150, 0.5)} c="#C9A66C" /></> },
+    ] },
+    /* 4 · Mt. Tsukuba trail */
+    { ...WIDE, layers: [
+      ...trailBg(600, 7150),
+      peek(50, 262),
+      { z: 0.2, node: <>
+        <Bottle x={352} y={286} s={0.9} rot={72} seed={7151} /><PlasticBag x={402} y={284} s={0.9} rot={8} seed={7152} /><Bottle x={446} y={288} s={0.8} rot={-60} seed={7153} />
+        <P d={blob(376, 292, 6, 5, 7154)} c={C.paper} /><P d={blob(424, 294, 5, 4, 7155)} c={C.pink} />
+      </> },
+      { z: 0, node: <>
+        <Person x={104} y={296} h={168} who="mei" armL={-30} armR={14} mouth="smile" seed={7156} />
+        <Person x={290} y={296} h={170} who="sora" armL={-20} armR={-65} mouth="o" look={4} seed={7157} />
+        <Person x={510} y={296} h={164} who="lina" flip armL={-20} armR={14} mouth="flat" look={-4} seed={7158} />
+      </> },
+      { z: 0.9, node: <><P d={rr(-24, 252, 84, 70, 16, 7159, 1.4)} c={C.leaf} sh /><P d={rr(540, 250, 84, 72, 16, 7160, 1.4)} c={C.green2} sh /></> },
+    ] },
+    /* 5 · cleanup campaign */
+    { ...SQ, layers: [
+      ...trailBg(300, 7170),
+      peek(260, 280),
+      { z: -0.1, node: <Bin x={274} y={272} s={0.9} label="TRASH" seed={7171} /> },
+      { z: 0, node: <>
+        <Person x={62} y={300} h={170} who="mei" armL={-40} armR={14} mouth="open" seed={7172}
+          holdL={<TrashBag x={2} y={-36} s={0.6} seed={7173} />} />
+        <Person x={142} y={302} h={150} who="sora" armL={-40} armR={14} mouth="smile" seed={7174}
+          holdL={<Bottle x={2} y={-34} s={0.6} rot={0} seed={7175} />} />
+        <Person x={218} y={300} h={162} who="lina" flip armL={160} animL="pc-cheer" armR={-14} mouth="open" seed={7176} />
+      </> },
+      { z: 0.9, node: <><P d={rr(-24, 262, 74, 64, 16, 7177, 1.4)} c={C.leaf} sh /><P d={rr(250, 266, 80, 64, 16, 7178, 1.4)} c={C.green2} sh /></> },
+    ] },
+    /* 6 · sunrise */
+    { ...WIDE, layers: [
+      { z: -1, node: <><rect x={-40} y={-40} width={680} height={380} fill="#FFD9A8" /><rect x={-40} y={-40} width={680} height={110} fill="#FDE6B8" /><Sun x={330} y={196} r={52} seed={7180} /></> },
+      { z: -0.7, node: <><P d={band(-40, 640, 214, 8, 4, 340, 7181)} c="#FFF4E2" /><Cloud x={110} y={170} s={0.8} seed={7182} cls="pc-drift" /><Cloud x={500} y={150} s={0.7} seed={7183} cls="pc-drift2" /></> },
+      { z: -0.55, node: <><P d={band(-40, 640, 252, 6, 3, 340, 7184)} c={C.leaf2} /><P d={band(-40, 640, 276, 4, 2, 340, 7185)} c={C.tan} /></> },
+      peek(44, 262),
+      { z: 0, node: <>
+        <Person x={116} y={298} h={168} who="mei" armL={-30} armR={14} mouth="smile" seed={7186} />
+        <Person x={298} y={298} h={164} who="lina" armL={160} animL="pc-cheer" armR={-14} mouth="open" seed={7187} />
+        <Person x={496} y={298} h={166} who="sora" flip armL={-40} armR={14} mouth="open" seed={7188}
+          holdL={<MelonBread x={2} y={-42} s={0.8} bite seed={7189} />} />
+      </> },
+      { z: 0.9, node: <><P d={rr(-24, 254, 84, 72, 16, 7190, 1.4)} c={C.leaf} sh /><P d={rr(542, 252, 84, 74, 16, 7191, 1.4)} c={C.green2} sh /></> },
+    ] },
+  ],
 };
 export function scenesFor(comicId: string): Scene[] { return SCENES[comicId] || []; }
