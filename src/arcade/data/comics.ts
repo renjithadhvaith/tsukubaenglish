@@ -3,7 +3,7 @@
    each quiz question has exactly one right option, wrong options are clearly wrong.
    Comic 1: NH3 Unit 6 "What does it mean to be a global citizen?" — I wish …, If I were you, I would …,
    noun + that-clause, + review of the present perfect (Unit 2) and want + to (Unit 3). Our own story. */
-export type ComicLine = { who: 'mei' | 'sora' | 'lina' | 'mom' | 'mmom' | 'tora' | 'pan' | 'kiki' | 'momo' | 'cam' | 'fox' | 'zib' | 'pip' | 'blorp' | 'nar'; en: string; ja: string; x: number; y: number; w?: number; tail?: 'l' | 'r' | 'b' | 'n'; letter?: boolean };
+export type ComicLine = { who: 'mei' | 'sora' | 'lina' | 'mom' | 'mmom' | 'renji' | 'tora' | 'pan' | 'kiki' | 'momo' | 'cam' | 'fox' | 'zib' | 'pip' | 'blorp' | 'nar'; en: string; ja: string; x: number; y: number; w?: number; tail?: 'l' | 'r' | 'b' | 'n'; letter?: boolean };
 export type ComicPanel = { id: string; size: 'wide' | 'sq'; lines: ComicLine[]; peek: { en: string; ja: string } };
 export type ComicQ = { q: string; ja: string; right: string; wrong: string[] };
 export type Comic = { id: string; gid: string; units: string[]; title: string; titleJa: string; blurb: string; panels: ComicPanel[]; quiz: ComicQ[]; talk: { frame: string; ja: string; ex: string }[] };
@@ -1593,6 +1593,61 @@ export const COMICS: Comic[] = [
       { frame: 'Are you ___? — Yes, I am. / No, I am not.', ja: '〜ですか。—はい、そうです。／いいえ、ちがいます。', ex: 'Are you a fan of rugby? No, I am not.' },
       { frame: 'Do you like ___? — Yes, I do. / No, I do not.', ja: '〜は好きですか。—はい、好きです。／いいえ、好きではありません。', ex: 'Do you like anime? Yes, I do.' },
       { frame: 'Call me ___. How about you?', ja: '〜と呼んでください。あなたは？', ex: 'Call me Sora. How about you?' },
+    ],
+  },
+  {
+    id: 'new-teacher-renji', gid: 'g7', units: ['u2'],
+    title: 'Our New Teacher, Mr. Renji!', titleJa: 'ぼくらの新しい先生、レンジ先生！',
+    blurb: 'Class 1 has a new teacher from Kerala, India. Is he Japanese? Can he play cricket? The class asks lots of questions!',
+    panels: [
+      { id: 'p1', size: 'wide', peek: { en: 'new', ja: '新しい' }, lines: [
+        { who: 'nar', en: 'Class 1 has a new teacher today!', ja: '1組に、今日、新しい先生が来るよ！', x: 3, y: 4, w: 27, tail: 'n' },
+        { who: 'sora', en: 'Is he Japanese?', ja: 'その先生は日本人？', x: 32, y: 5, w: 28, tail: 'b' },
+        { who: 'mei', en: 'No, he is not. He is from India!', ja: 'ううん、ちがうよ。インド出身だよ！', x: 63, y: 5, w: 35, tail: 'b' },
+      ] },
+      { id: 'p2', size: 'sq', peek: { en: 'welcome', ja: 'ようこそ、歓迎する' }, lines: [
+        { who: 'renji', en: 'Hello! I am Mr. Renji. Is she Lina?', ja: 'こんにちは！ぼくはレンジ先生です。彼女はリナさんですか？', x: 2, y: 2, w: 46, tail: 'b' },
+        { who: 'mei', en: 'Yes, she is. Welcome, Mr. Renji!', ja: 'はい、そうです。ようこそ、レンジ先生！', x: 50, y: 2, w: 47, tail: 'b' },
+      ] },
+      { id: 'p3', size: 'sq', peek: { en: 'excuse', ja: 'すみません、失礼します' }, lines: [
+        { who: 'renji', en: 'Excuse me. Is she Lina, too?', ja: 'すみません。彼女もリナさんですか？', x: 2, y: 2, w: 46, tail: 'b' },
+        { who: 'sora', en: 'No, she is not. She is Mei!', ja: 'ううん、ちがうよ。彼女はメイだよ！', x: 50, y: 2, w: 47, tail: 'b' },
+      ] },
+      { id: 'p4', size: 'wide', peek: { en: 'China', ja: '中国' }, lines: [
+        { who: 'nar', en: 'Mr. Renji is from Kerala, India.', ja: 'レンジ先生は、インドのケララ出身だよ。', x: 3, y: 4, w: 27, tail: 'n' },
+        { who: 'lina', en: 'Is Kerala in China?', ja: 'ケララは中国にあるの？', x: 34, y: 5, w: 30, tail: 'b' },
+        { who: 'renji', en: 'No, it is not. It is in India!', ja: 'ううん、ちがうよ。インドにあるんだ！', x: 66, y: 5, w: 32, tail: 'b' },
+      ] },
+      { id: 'p5', size: 'wide', peek: { en: 'team', ja: 'チーム' }, lines: [
+        { who: 'nar', en: 'Cricket is a team sport.', ja: 'クリケットはチームスポーツだよ。', x: 3, y: 4, w: 27, tail: 'n' },
+        { who: 'sora', en: 'Can you play cricket?', ja: 'クリケットはできますか？', x: 34, y: 5, w: 30, tail: 'b' },
+        { who: 'renji', en: 'Yes, I can! I am good at playing it.', ja: 'うん、できるよ！ぼくは得意なんだ。', x: 66, y: 5, w: 32, tail: 'b' },
+      ] },
+      { id: 'p6', size: 'sq', peek: { en: 'food', ja: '食べ物' }, lines: [
+        { who: 'lina', en: 'Can you make sushi?', ja: '寿司は作れますか？', x: 2, y: 2, w: 46, tail: 'b' },
+        { who: 'renji', en: 'No, I cannot. But I like food!', ja: 'ううん、作れないよ。でも食べ物は好きなんだ！', x: 50, y: 2, w: 47, tail: 'b' },
+      ] },
+      { id: 'p7', size: 'sq', peek: { en: 'bird', ja: '鳥' }, lines: [
+        { who: 'sora', en: 'Look! Is it a bird?', ja: '見て！あれは鳥かな？', x: 2, y: 2, w: 46, tail: 'b' },
+        { who: 'renji', en: 'Yes, it is! It is in Minecraft.', ja: 'そうだよ！マインクラフトにいるんだ。', x: 50, y: 2, w: 47, tail: 'b' },
+      ] },
+      { id: 'p8', size: 'wide', peek: { en: 'cool', ja: 'かっこいい' }, lines: [
+        { who: 'mei', en: 'Here you are, Mr. Renji!', ja: 'はい、どうぞ、レンジ先生！', x: 6, y: 5, w: 28, tail: 'b' },
+        { who: 'renji', en: 'Thank you! I can play table tennis.', ja: 'ありがとう！ぼくは卓球ができるよ。', x: 36, y: 5, w: 30, tail: 'b' },
+        { who: 'sora', en: 'You are very cool, Mr. Renji!', ja: 'レンジ先生、とってもかっこいい！', x: 70, y: 5, w: 28, tail: 'b' },
+      ] },
+    ],
+    quiz: [
+      { q: 'Mr. Renji is from ___.', ja: '「レンジ先生は〜の出身です。」', right: 'India', wrong: ['China', 'America', 'Canada'] },
+      { q: 'Is she Lina? — No, she ___ not. She is Mei.', ja: '「彼女はリナ？— いいえ、ちがいます。彼女はメイです。」', right: 'is', wrong: ['are', 'am', 'do'] },
+      { q: 'Can you play cricket? — Yes, I ___.', ja: '「クリケットはできますか？— はい、できます。」', right: 'can', wrong: ['am', 'do', 'is'] },
+      { q: 'Is it a bird? — Yes, it ___.', ja: '「それは鳥ですか？— はい、そうです。」', right: 'is', wrong: ['can', 'do', 'are'] },
+      { q: 'Thank you. — You’re ___.', ja: '「ありがとう。— どういたしまして。」', right: 'welcome', wrong: ['here', 'some', 'very'] },
+    ],
+    talk: [
+      { frame: 'Is he/she ___? — Yes, he/she is. / No, he/she is not.', ja: '彼／彼女は〜ですか？— はい、そうです。／いいえ、ちがいます。', ex: 'Is she a teacher? — Yes, she is.' },
+      { frame: 'Can you ___? — Yes, I can. / No, I cannot.', ja: '〜できますか？— はい、できます。／いいえ、できません。', ex: 'Can you play table tennis? — Yes, I can.' },
+      { frame: 'I am good at ___.', ja: 'わたしは〜が得意です。', ex: 'I am good at playing cricket.' },
     ],
   },
 ];
