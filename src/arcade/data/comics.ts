@@ -1083,6 +1083,52 @@ export const COMICS: Comic[] = [
       { frame: 'Do you have a ___? Yes, I do. / No, I don’t.', ja: '〜は持ってる？　うん、持ってるよ。／ううん、持ってないよ。', ex: 'Do you have a racket? No, I don’t.' },
     ],
   },
+  {
+    id: 'heritage-sora', gid: 'g8', units: ['u7'],
+    title: 'Sora’s World Heritage Site', titleJa: 'ソラの世界遺産',
+    blurb: 'Mei, Sora and Lina talk about World Heritage sites. Sora has a funny idea.',
+    panels: [
+      { id: 'w1', size: 'wide', peek: { en: 'heritage', ja: '遺産' }, lines: [
+        { who: 'nar', en: 'Social studies class: World Heritage sites.', ja: '社会の授業：世界遺産について。', x: 2.5, y: 4, w: 30, tail: 'n' },
+        { who: 'mei', en: 'This place is selected as a World Heritage site.', ja: 'この場所は世界遺産に選ばれています。', x: 35, y: 5, w: 31, tail: 'b' },
+        { who: 'sora', en: 'Is it called the Taj Mahal?', ja: 'それはタージ・マハルと呼ばれているの？', x: 67, y: 8, w: 24, tail: 'b' },
+      ] },
+      { id: 'w2', size: 'sq', peek: { en: 'emperor', ja: '皇帝' }, lines: [
+        { who: 'mei', en: 'Yes, it is. An emperor built it in memory of his wife.', ja: 'そうだよ。皇帝が妻をしのんで建てたの。', x: 4, y: 3, w: 56, tail: 'b' },
+        { who: 'lina', en: 'It is loved by many people.', ja: '多くの人に愛されているね。', x: 62, y: 3, w: 29, tail: 'b' },
+      ] },
+      { id: 'w3', size: 'sq', peek: { en: 'select', ja: '選ぶ' }, lines: [
+        { who: 'sora', en: 'It is called Sora Special. It is loved by many people!', ja: 'これは「ソラ・スペシャル」っていうんだ。たくさんの人に愛されてるよ！', x: 4, y: 3, w: 56, tail: 'b' },
+        { who: 'lina', en: 'Bread is not a site, Sora.', ja: 'ソラ、パンは場所じゃないよ。', x: 56, y: 30, w: 36, tail: 'b' },
+      ] },
+      { id: 'w4', size: 'wide', peek: { en: 'trail', ja: '山道' }, lines: [
+        { who: 'mei', en: 'Mt. Tsukuba is loved by many people.', ja: '筑波山は多くの人に愛されているね。', x: 3, y: 5, w: 28, tail: 'b' },
+        { who: 'sora', en: 'Look! A large amount of trash is left on the trail.', ja: '見て！山道に大量のごみが残されてる。', x: 35, y: 5, w: 31, tail: 'b' },
+        { who: 'lina', en: 'More and more tourists come here.', ja: 'ここにはますます多くの観光客が来るね。', x: 68, y: 22, w: 23, tail: 'b' },
+      ] },
+      { id: 'w5', size: 'sq', peek: { en: 'campaign', ja: '運動、キャンペーン' }, lines: [
+        { who: 'mei', en: 'Let’s start a cleanup campaign!', ja: '清掃キャンペーンを始めよう！', x: 4, y: 3, w: 52, tail: 'b' },
+        { who: 'lina', en: 'The trail will be cleaned by us!', ja: '山道はわたしたちがきれいにするよ！', x: 40, y: 28, w: 54, tail: 'b' },
+      ] },
+      { id: 'w6', size: 'wide', peek: { en: 'sunrise', ja: '日の出' }, lines: [
+        { who: 'mei', en: 'Mt. Tsukuba will be enjoyed by people forever.', ja: '筑波山は、これからもずっと人々に楽しまれるね。', x: 3, y: 5, w: 31, tail: 'b' },
+        { who: 'lina', en: 'Let’s protect our hometown!', ja: 'わたしたちの町を守ろう！', x: 36, y: 6, w: 22, tail: 'b' },
+        { who: 'sora', en: 'My melon bread will be eaten by me now!', ja: 'ぼくのメロンパンは、今ぼくが食べるよ！', x: 60, y: 14, w: 31, tail: 'b' },
+      ] },
+    ],
+    quiz: [
+      { q: 'The Taj Mahal ___ by many people.', ja: 'タージ・マハルは多くの人に愛されている。', right: 'is loved', wrong: ['loves', 'loving', 'love'] },
+      { q: 'Is it called the Taj Mahal?', ja: '「それはタージ・マハルと呼ばれているの？」', right: 'Yes, it is.', wrong: ['Yes, it does.', 'Yes, I am.', 'No, it has.'] },
+      { q: 'What is called Sora Special?', ja: '「ソラ・スペシャル」と呼ばれているのは何？', right: 'His melon bread.', wrong: ['The mountain.', 'The trail.', 'The Taj Mahal.'] },
+      { q: 'A large amount of trash ___ on the trail.', ja: '山道に大量のごみが残されている。', right: 'is left', wrong: ['leaves', 'leaving', 'to leave'] },
+      { q: 'Mt. Tsukuba will ___ by people forever.', ja: '筑波山は人々にずっと楽しまれるだろう。', right: 'be enjoyed', wrong: ['enjoy', 'enjoyed', 'enjoys'] },
+    ],
+    talk: [
+      { frame: 'It is called ___.', ja: 'それは〜と呼ばれています。', ex: 'It is called the Taj Mahal.' },
+      { frame: '___ is loved by many people.', ja: '〜は多くの人に愛されています。', ex: 'Ramen is loved by many people.' },
+      { frame: '___ will be enjoyed by people forever.', ja: '〜はこれからもずっと人々に楽しまれるでしょう。', ex: 'Our park will be enjoyed by children forever.' },
+    ],
+  },
 ];
 
 export function comicsFor(gid: string, uid: string): Comic[] {
