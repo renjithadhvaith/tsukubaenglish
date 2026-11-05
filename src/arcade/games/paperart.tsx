@@ -3544,5 +3544,80 @@ const SCENES: Record<string, Scene[]> = {
       { z: 0.9, node: <><Desk x={-24} y={272} w={72} seed={6497} /><Desk x={552} y={272} w={90} seed={6498} /></> },
     ] },
   ],
+  /* ===== comic 24 (v50): Hello! This Is Me! (ES Grade 6 Unit 1, the talking animals) ===== */
+  'animal-hello': [
+    /* 1 · first day: Mr. Fox, loud Tora, tiny Momo hides behind a desk */
+    { ...WIDE, layers: [
+      { z: -1, node: <>{schoolBg(600, 300, '#F9E8C8', 7000, [520, 34])}<WhiteBoard x={150} y={150} w={118} h={48} t="HELLO!" seed={7004} /></> },
+      peek(440, 244),
+      { z: 0, node: <>
+        <Animal x={64} y={296} h={184} kind="fox" glasses scarf="#D9443B" armL={14} armR={-100} animR="pc-point" mouth="open" seed={701} />
+        <Animal x={262} y={298} h={170} kind="tiger" armL={150} animL="pc-wave" armR={-14} mouth="open" seed={702} />
+        <Animal x={512} y={298} h={116} kind="rabbit" armL={-20} armR={14} mouth="o" look={-8} seed={703} />
+      </> },
+      { z: 0.9, node: <Desk x={440} y={240} w={150} seed={7005} /> },
+    ] },
+    /* 2 · Pan: name and "good at eating" (bento on the desk) */
+    { ...SQ, layers: [
+      { z: -1, node: <>{schoolBg(300, 300, '#F9E8C8', 7020, [200, 30])}</> },
+      peek(134, 262),
+      { z: 0, node: <>
+        <Animal x={62} y={298} h={176} kind="fox" glasses scarf="#D9443B" armL={14} armR={-100} animR="pc-point" mouth="open" seed={711} />
+        <Animal x={232} y={300} h={146} kind="panda" armL={-40} armR={40} mouth="open" seed={712} />
+      </> },
+      { z: 0.9, node: <Desk x={130} y={252} w={190} seed={7025} /> },
+      { z: 0.95, node: <Bento x={218} y={248} s={1.7} seed={7026} /> },
+    ] },
+    /* 3 · schoolyard: Pan asks Tora, Tora asks Cam, Cam has a ball */
+    { ...WIDE, layers: [
+      ...parkBg(600, '#CDEBF8', 7040, [160, 430]),
+      peek(566, 286),
+      { z: -0.3, node: <Goal x={530} y={244} s={1.25} seed={7046} /> },
+      { z: 0, node: <>
+        <Animal x={70} y={298} h={146} kind="panda" armL={-20} armR={14} mouth="smile" seed={721} />
+        <Animal x={262} y={298} h={170} kind="tiger" armL={-20} armR={14} mouth="open" seed={722} />
+        <Animal x={470} y={298} h={162} kind="camel" flip armL={-40} armR={14} mouth="smile" seed={723} holdL={<Soccer x={2} y={-42} r={12} seed={7047} />} />
+      </> },
+      { z: 0.9, node: <><P d={rr(-30, 262, 80, 70, 16, 7048, 1.4)} c={C.leaf} sh /><P d={rr(562, 266, 80, 70, 16, 7049, 1.4)} c={C.green2} sh /></> },
+    ] },
+    /* 4 · treasures: Tora's soccer shoes, Momo's umbrella, Kiki still asleep at her desk */
+    { ...WIDE, layers: [
+      { z: -1, node: <>{schoolBg(600, 300, '#F9E8C8', 7080, [520, 36])}</> },
+      peek(236, 250),
+      { z: 0, node: <>
+        <Animal x={64} y={296} h={184} kind="fox" glasses scarf="#D9443B" armL={14} armR={-100} animR="pc-point" mouth="open" seed={731} />
+        <Animal x={176} y={300} h={124} kind="koala" sleep look={22} armL={-20} armR={12} mouth="flat" seed={732} />
+        <g className="pc-pop"><Txt x={214} y={160} s={16} t="Z" c="#6A67B5" /><Txt x={230} y={144} s={12} t="z" c="#6A67B5" /></g>
+        <Animal x={300} y={298} h={170} kind="tiger" armL={-40} armR={14} mouth="smile" seed={733} holdL={<Shoes x={2} y={-44} s={1.7} c="#E8554E" seed={7084} />} />
+        <Animal x={500} y={298} h={116} kind="rabbit" armL={-40} armR={14} mouth="smile" seed={734} holdL={<Umbrella x={4} y={-60} s={0.85} c={C.blue} seed={7085} />} />
+      </> },
+      { z: 0.9, node: <Desk x={110} y={246} w={130} seed={7086} /> },
+    ] },
+    /* 5 · Momo dances */
+    { ...SQ, layers: [
+      { z: -1, node: <>{schoolBg(300, 300, '#F9E8C8', 7100, [200, 26])}</> },
+      peek(116, 220),
+      { z: 0.3, node: <><Note x={112} y={216} s={1} c={C.pink2} seed={7104} /><Note x={240} y={200} s={0.9} c={C.blue} cls="pc-pop" seed={7105} /></> },
+      { z: 0, node: <>
+        <Animal x={62} y={298} h={170} kind="tiger" armL={14} armR={-100} animR="pc-point" mouth="open" seed={741} />
+        <Animal x={172} y={300} h={118} kind="rabbit" armL={160} animL="pc-cheer" armR={-160} animR="pc-cheer2" mouth="open" seed={742} />
+      </> },
+      { z: 0.9, node: <><Desk x={-30} y={212} w={112} seed={7106} /><Desk x={254} y={218} w={100} seed={7107} /></> },
+    ] },
+    /* 6 · Kiki wakes up in her bed in the classroom */
+    { ...WIDE, layers: [
+      { z: -1, node: <>{schoolBg(600, 300, '#F9E8C8', 7120)}</> },
+      peek(236, 268),
+      { z: -0.1, node: <><Bedframe x={236} y={150} w={150} h={130} seed={7122} /><Pillow x={312} y={214} w={72} seed={7123} /></> },
+      { z: 0, node: <>
+        <Animal x={84} y={298} h={140} kind="panda" armL={-20} armR={-100} animR="pc-point" mouth="o" seed={751} />
+        <Animal x={312} y={300} h={150} kind="koala" armL={160} armR={-160} mouth="open" seed={752} />
+        <Animal x={520} y={298} h={184} kind="fox" flip glasses scarf="#D9443B" armL={14} armR={-14} mouth="smile" seed={753} />
+      </> },
+      { z: 0.4, node: <Blanket x={234} y={238} w={154} h={60} seed={7124} /> },
+      { z: 0.9, node: <Bedframe x={226} y={266} w={174} h={40} seed={7125} /> },
+    ] },
+  ],
+
 };
 export function scenesFor(comicId: string): Scene[] { return SCENES[comicId] || []; }
