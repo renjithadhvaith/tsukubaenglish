@@ -1897,6 +1897,43 @@ function CurlingStone({ x, y, s = 1, seed = 12950 }: { x: number; y: number; s?:
   </g>);
 }
 
+/* ---------- props for comic 32 (v58): "Sora’s Ramen Vacation" (G8 U0) ---------- */
+/** an instant noodle cup (side view, base centre (x, y), about 34 tall at s=1): open = peeled lid + noodles + steam; empty = open and empty */
+function InstantCup({ x, y, s = 1, open = false, empty = false, seed = 13900 }: { x: number; y: number; s?: number; open?: boolean; empty?: boolean; seed?: number }) {
+  return (<g transform={`translate(${x} ${y}) scale(${s})`}>
+    <P d={cut([[-15, -34], [15, -34], [11, 0], [-11, 0]], seed, 0.6)} c={C.red} sh />
+    <P d={cut([[-13.4, -25], [13.4, -25], [12.4, -11], [-12.4, -11]], seed + 1, 0.4)} c="#FFFDF6" />
+    <Txt x={0} y={-15} s={7} t="NOODLE" c={C.red2} />
+    <path d="M-9 -21H9" stroke={C.yellow} strokeWidth={2.4} strokeLinecap="round" />
+    {!open && !empty && <P d={rr(-16.5, -38, 33, 5, 2, seed + 2)} c="#F4E7C8" />}
+    {(open || empty) && <P d={blob(0, -35, 15.5, 3.6, seed + 3, 0.03, 14)} c="#FFFDF6" />}
+    {open && <>
+      <P d={blob(0, -38, 12, 4.6, seed + 4, 0.05, 14)} c="#F2CF73" />
+      <path d="M-8 -38q3 -3 6 0q3 3 6 0q3 -3 6 0" fill="none" stroke="#D9A93E" strokeWidth={1.3} strokeLinecap="round" />
+      <P d={cut([[10, -37], [18, -39], [21, -54], [13, -52]], seed + 5, 0.4)} c="#F4E7C8" sh />
+      <Steam x={-2} y={-40} s={0.8} seed={seed + 6} /></>}
+    {empty && <P d={blob(0, -35, 11, 2.2, seed + 7, 0.03, 12)} c="#CDB78A" />}
+  </g>);
+}
+/** a tall tower of empty instant noodle cups (base centre (x, y)) */
+function CupTower({ x, y, s = 1, seed = 13910 }: { x: number; y: number; s?: number; seed?: number }) {
+  return (<g transform={`translate(${x} ${y}) scale(${s})`}>
+    <InstantCup x={-17} y={0} s={0.9} empty seed={seed} /><InstantCup x={17} y={0} s={0.9} empty seed={seed + 10} />
+    <InstantCup x={0} y={-31} s={0.9} empty seed={seed + 20} />
+  </g>);
+}
+/** a steel kettle with a red handle (base centre (x, y), about 38 tall at s=1); steam comes out of the spout (right) */
+function Kettle({ x, y, s = 1, steam = true, seed = 13950 }: { x: number; y: number; s?: number; steam?: boolean; seed?: number }) {
+  return (<g transform={`translate(${x} ${y}) scale(${s})`}>
+    <path d="M-17 -27C-36 -30 -36 -7 -17 -8" fill="none" stroke={C.red2} strokeWidth={4.2} strokeLinecap="round" />
+    <P d={cut([[15, -21], [30, -34], [34, -30], [19, -13]], seed + 1, 0.4)} c="#B3BECB" sh />
+    <P d={blob(0, -16, 20, 16, seed, 0.05, 16)} c="#C9D2DD" sh />
+    <P d={rr(-14, -3, 28, 5, 2, seed + 2)} c="#9AA6B5" />
+    <P d={rr(-10, -34, 20, 5, 2, seed + 3)} c="#B3BECB" /><P d={blob(0, -36, 4.6, 3.2, seed + 4)} c={C.red} />
+    {steam && <Steam x={33} y={-34} s={0.9} seed={seed + 5} />}
+  </g>);
+}
+
 const SCENES: Record<string, Scene[]> = {
   backpack: [
     /* 1 · Mei's room, Saturday morning: "I have had this backpack for nine years." */
@@ -4874,6 +4911,83 @@ const SCENES: Record<string, Scene[]> = {
         <Person x={462} y={300} h={164} who="sora" armL={150} animL="pc-cheer" armR={-120} animR="pc-cheer2" mouth="open" seed={12712} />
       </> },
       { z: 0.9, node: <><Desk x={518} y={250} w={100} seed={12720} /><CurlingStone x={572} y={244} s={1} seed={12721} /></> },
+    ] },
+  ],
+  'ramen-vacation': [
+    /* 1 · first day after spring vacation (sakura outside) */
+    { ...WIDE, layers: [
+      { z: -1, node: <>{schoolBg(600, 300, '#EFE7D2', 13000)}
+        <Window x={296} y={104} w={88} h={64} seed={13001}><rect x={296} y={104} width={88} height={64} fill="#CDEBF8" /><Sakura x={322} y={176} s={0.62} seed={13002} /><Sakura x={364} y={180} s={0.5} seed={13003} /></Window></> },
+      peek(586, 268),
+      { z: -0.3, node: <Petals w={600} h={300} n={10} seed={13005} /> },
+      { z: 0, node: <>
+        <Person x={70} y={302} h={158} who="lina" armL={-20} armR={14} mouth="smile" seed={13010} />
+        <Person x={232} y={300} h={154} who="mei" armL={-20} armR={14} mouth="open" seed={13011} />
+        <Person x={428} y={300} h={162} who="sora" armL={150} animL="pc-cheer" armR={14} mouth="open" seed={13012} />
+      </> },
+      { z: 0.9, node: <Desk x={516} y={250} w={100} seed={13020} /> },
+    ] },
+    /* 2 · Sora dreams of ramen */
+    { ...SQ, layers: [
+      { z: -1, node: <>{schoolBg(300, 300, '#EFE7D2', 13100)}</> },
+      peek(272, 280),
+      { z: -0.2, node: <DreamCloud x={125} y={196} s={0.85} seed={13101}><RamenBowl x={0} y={14} s={0.62} soup="tonkotsu" top="cepg" steam={false} seed={13102} /></DreamCloud> },
+      { z: 0, node: <>
+        <Person x={42} y={306} h={166} who="sora" armL={150} animL="pc-cheer" armR={14} mouth="open" seed={13110} />
+        <Person x={208} y={304} h={168} who="lina" flip armL={-20} armR={14} mouth="o" seed={13111} />
+      </> },
+      { z: 0.9, node: <Desk x={-30} y={266} w={360} seed={13120} /> },
+    ] },
+    /* 3 · the truth: an instant noodle cup */
+    { ...SQ, layers: [
+      { z: -1, node: <>{schoolBg(300, 300, '#EFE7D2', 13200)}</> },
+      peek(272, 280),
+      { z: 0, node: <>
+        <Person x={42} y={306} h={166} who="lina" armL={-20} armR={14} mouth="open" seed={13210} />
+        <Person x={208} y={304} h={168} who="sora" flip armL={-20} armR={14} mouth="smile" look={8} seed={13211} />
+      </> },
+      { z: 0.9, node: <><Desk x={-30} y={266} w={360} seed={13220} /><InstantCup x={125} y={265} s={1.6} open seed={13221} /></> },
+    ] },
+    /* 4 · flashback: Sora's kitchen, kettle, timer, a tower of empty cups */
+    { ...WIDE, layers: [
+      { z: -1, node: <>{ramenBg(600, 300, 13300, '#F6E3C0')}
+        <Window x={62} y={112} w={82} h={58} seed={13301}><rect x={62} y={112} width={82} height={58} fill="#CDEBF8" /><Sakura x={100} y={178} s={0.6} seed={13302} /></Window>
+        <Fridge x={508} y={128} seed={13303} /></> },
+      peek(470, 264),
+      { z: 0, node: <>
+        <Person x={266} y={300} h={160} who="sora" armL={-20} armR={14} mouth="open" look={-4} seed={13310} />
+      </> },
+      { z: 0.9, node: <>
+        <Table x={110} y={246} w={380} seed={13320} />
+        <Kettle x={166} y={243} s={1.15} seed={13321} />
+        <InstantCup x={352} y={243} s={1.15} open seed={13322} />
+        <Timer x={398} y={228} s={1.1} seed={13323} />
+        <CupTower x={448} y={243} s={0.8} seed={13324} />
+      </> },
+    ] },
+    /* 5 · "By the way": Mei and Lina ate at the same shop (two identical bowls) */
+    { ...SQ, layers: [
+      { z: -1, node: <>{schoolBg(300, 300, '#EFE7D2', 13400)}</> },
+      peek(272, 280),
+      { z: -0.2, node: <DreamCloud x={125} y={196} s={0.85} seed={13401}>
+        <RamenBowl x={-17} y={16} s={0.4} soup="miso" top="bkpg" steam={false} seed={13402} />
+        <RamenBowl x={17} y={16} s={0.4} soup="miso" top="bkpg" steam={false} seed={13402} /></DreamCloud> },
+      { z: 0, node: <>
+        <Person x={42} y={306} h={166} who="sora" armL={-20} armR={-100} mouth="open" seed={13410} />
+        <Person x={208} y={304} h={168} who="mei" flip armL={-20} armR={14} mouth="smile" seed={13411} />
+      </> },
+      { z: 0.9, node: <Desk x={-30} y={266} w={360} seed={13420} /> },
+    ] },
+    /* 6 · Mei's mom's ramen shop: the real thing */
+    { ...SQ, layers: [
+      { z: -1, node: <>{ramenBg(300, 300, 13500)}
+        <Noren x={84} y={150} w={84} h={36} seed={13501} /></> },
+      peek(272, 276),
+      { z: 0, node: <>
+        <Person x={44} y={312} h={156} who="mmom" armL={150} animL="pc-wave" armR={-20} mouth="open" seed={13511} holdR={chefCap(13512)} />
+        <Person x={208} y={312} h={162} who="sora" flip armL={-20} armR={14} mouth="open" look={-6} seed={13514} />
+      </> },
+      { z: 0.9, node: <><Desk x={-30} y={262} w={360} seed={13520} /><RamenBowl x={125} y={260} s={1.4} soup="tonkotsu" top="cepg" seed={13523} /></> },
     ] },
   ],
 
