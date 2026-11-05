@@ -1036,6 +1036,53 @@ export const COMICS: Comic[] = [
       { frame: 'This is my present card for you. — Here you are.', ja: 'これはわたしからのプレゼントカードです。—どうぞ。', ex: 'This is my present card for you. Here you are.' },
     ],
   },
+  {
+    id: 'animal-hello', gid: 'g6', units: ['u1'],
+    title: 'Hello! This Is Me!', titleJa: 'はじめまして！これがわたし！',
+    blurb: 'It is the first day of school. Mr. Fox meets the animals. Kiki is very sleepy.',
+    panels: [
+      { id: 'ah1', size: 'wide', peek: { en: 'friends', ja: '友達' }, lines: [
+        { who: 'fox', en: 'Hello, I’m Mr. Fox. Let’s be friends!', ja: 'こんにちは、フォックス先生です。みんな、なかよくしましょう！', x: 3, y: 4, w: 33, tail: 'b' },
+        { who: 'tora', en: 'Hello, I’m Tora. Nice to meet you!', ja: 'こんにちは、トラです。はじめまして！', x: 39, y: 4, w: 29, tail: 'b' },
+        { who: 'momo', en: 'Hello… I’m Momo. Nice to meet you.', ja: 'こ、こんにちは…モモです。はじめまして。', x: 66, y: 36, w: 25, tail: 'b' },
+      ] },
+      { id: 'ah2', size: 'sq', peek: { en: 'good at', ja: '〜が得意な' }, lines: [
+        { who: 'fox', en: 'What’s your name? What are you good at?', ja: 'お名前は？何が得意ですか？', x: 4, y: 3, w: 60, tail: 'b' },
+        { who: 'pan', en: 'I’m Pan. I’m good at eating!', ja: 'パンです。ぼくは食べるのが得意だよ！', x: 44, y: 36, w: 48, tail: 'b' },
+      ] },
+      { id: 'ah3', size: 'wide', peek: { en: 'soccer', ja: 'サッカー' }, lines: [
+        { who: 'pan', en: 'What sport do you like, Tora?', ja: 'トラは何のスポーツが好き？', x: 3, y: 4, w: 30, tail: 'b' },
+        { who: 'tora', en: 'I like soccer! Do you have a ball, Cam?', ja: 'サッカーが好き！キャム、ボールは持ってる？', x: 35, y: 4, w: 31, tail: 'b' },
+        { who: 'cam', en: 'Yes, I do. Let’s play!', ja: 'うん、持ってるよ。いっしょにやろう！', x: 67, y: 4, w: 24, tail: 'b' },
+      ] },
+      { id: 'ah4', size: 'wide', peek: { en: 'treasure', ja: '宝物' }, lines: [
+        { who: 'fox', en: 'What is your treasure?', ja: 'あなたの宝物は何ですか？', x: 3, y: 4, w: 24, tail: 'b' },
+        { who: 'tora', en: 'My treasure is my soccer shoes!', ja: 'ぼくの宝物はサッカーシューズだ！', x: 30, y: 4, w: 33, tail: 'b' },
+        { who: 'momo', en: 'My treasure is my umbrella.', ja: 'わたしの宝物はこのかさ。', x: 64, y: 30, w: 27, tail: 'b' },
+      ] },
+      { id: 'ah5', size: 'sq', peek: { en: 'dancing', ja: '踊ること' }, lines: [
+        { who: 'tora', en: 'What do you want to do, Momo?', ja: 'モモは何がしたいの？', x: 4, y: 3, w: 56, tail: 'b' },
+        { who: 'momo', en: 'I want to dance. I like dancing!', ja: 'おどりたいな。おどるのが好きなの！', x: 44, y: 34, w: 48, tail: 'b' },
+      ] },
+      { id: 'ah6', size: 'wide', peek: { en: 'bed', ja: 'ベッド' }, lines: [
+        { who: 'pan', en: 'Look! Kiki is not sleeping!', ja: '見て！キキがねてないよ！', x: 3, y: 26, w: 24, tail: 'b' },
+        { who: 'kiki', en: 'Hello, I’m Kiki. I’m good at sleeping! My treasure is my bed.', ja: 'こんにちは、キキです。ねるのが得意！宝物はベッドです。', x: 30, y: 4, w: 38, tail: 'b' },
+        { who: 'fox', en: 'Nice to meet you, Kiki!', ja: 'はじめまして、キキ！', x: 70, y: 18, w: 21, tail: 'b' },
+      ] },
+    ],
+    quiz: [
+      { q: 'What is Pan good at?', ja: 'パンは何が得意？', right: 'Eating.', wrong: ['Running.', 'Dancing.', 'Reading.'] },
+      { q: 'What sport does Tora like?', ja: 'トラが好きなスポーツは？', right: 'Soccer.', wrong: ['Tennis.', 'Baseball.', 'Swimming.'] },
+      { q: 'What is Momo’s treasure?', ja: 'モモの宝物は？', right: 'An umbrella.', wrong: ['A ball.', 'A bed.', 'A bag.'] },
+      { q: 'Momo wants to ___.', ja: 'モモは〜したい。', right: 'dance', wrong: ['sleep', 'eat', 'run'] },
+      { q: 'Do you have a ball? — Yes, I ___.', ja: '「ボールは持ってる？」「うん、持ってるよ。」', right: 'do', wrong: ['am', 'is', 'are'] },
+    ],
+    talk: [
+      { frame: 'Hello, I’m ___. Nice to meet you.', ja: 'こんにちは、わたしは〜です。はじめまして。', ex: 'Hello, I’m Ken. Nice to meet you.' },
+      { frame: 'I’m good at ___. My treasure is ___.', ja: 'わたしは〜が得意です。宝物は〜です。', ex: 'I’m good at swimming. My treasure is my bag.' },
+      { frame: 'Do you have a ___? Yes, I do. / No, I don’t.', ja: '〜は持ってる？　うん、持ってるよ。／ううん、持ってないよ。', ex: 'Do you have a racket? No, I don’t.' },
+    ],
+  },
 ];
 
 export function comicsFor(gid: string, uid: string): Comic[] {
