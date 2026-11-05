@@ -1330,6 +1330,61 @@ export const COMICS: Comic[] = [
       { frame: 'It is important to ___.', ja: '〜することは大切です。', ex: 'It is important to smile.' },
     ],
   },
+  {
+    id: 'singapore-trip', gid: 'g8', units: ['u1'],
+    title: 'Lina’s Holiday in Singapore', titleJa: 'リナのシンガポール旅行',
+    blurb: 'Lina and her mom fly to Singapore for the holiday. They see the Merlion and Little India, and Lina shows her friends the pictures.',
+    panels: [
+      { id: 'p1', size: 'wide', peek: { en: 'holiday', ja: '休日' }, lines: [
+        { who: 'nar', en: 'Tomorrow is the first day of the holiday.', ja: '明日は休みの最初の日。', x: 3, y: 4, w: 27, tail: 'n' },
+        { who: 'mei', en: 'Are you going to visit Singapore tomorrow, Lina?', ja: 'リナ、明日シンガポールに行くの？', x: 32, y: 5, w: 36, tail: 'b' },
+        { who: 'lina', en: 'Yes, I am! I am so excited!', ja: 'うん、行くよ！すごくわくわくしてる！', x: 70, y: 6, w: 27, tail: 'b' },
+      ] },
+      { id: 'p2', size: 'sq', peek: { en: 'flight', ja: '飛行機の便' }, lines: [
+        { who: 'sora', en: 'Are you going to take a bus there?', ja: 'そこへはバスで行くの？', x: 2, y: 2, w: 46, tail: 'b' },
+        { who: 'lina', en: 'No, I am not. I am going to take a flight.', ja: 'ううん、行かないよ。飛行機に乗るの。', x: 50, y: 2, w: 47, tail: 'b' },
+      ] },
+      { id: 'p3', size: 'sq', peek: { en: 'airport', ja: '空港' }, lines: [
+        { who: 'mom', en: 'Our flight leaves soon!', ja: 'もうすぐ飛行機が出発するわよ！', x: 2, y: 2, w: 44, tail: 'b' },
+        { who: 'lina', en: 'I will make a reservation at a seafood restaurant.', ja: '海鮮レストランの予約をするね。', x: 48, y: 2, w: 49, tail: 'b' },
+      ] },
+      { id: 'p4', size: 'wide', peek: { en: 'weigh', ja: '重さがある' }, lines: [
+        { who: 'nar', en: 'They arrive in Singapore!', ja: 'シンガポールに到着！', x: 3, y: 4, w: 24, tail: 'n' },
+        { who: 'lina', en: 'Look at the Merlion! It is eight meters tall!', ja: 'マーライオンを見て！高さは８メートルもあるよ！', x: 28, y: 5, w: 33, tail: 'b' },
+        { who: 'mom', en: 'It weighs about 70 tons.', ja: '重さは約７０トンなのよ。', x: 63, y: 6, w: 34, tail: 'b' },
+      ] },
+      { id: 'p5', size: 'wide', peek: { en: 'area', ja: '地域' }, lines: [
+        { who: 'nar', en: 'Next, they walk to a new area.', ja: 'つぎは、新しい地域へ歩いていく。', x: 3, y: 4, w: 27, tail: 'n' },
+        { who: 'mom', en: 'People call this area Little India.', ja: 'この地域は「リトル・インディア」と呼ばれているのよ。', x: 32, y: 5, w: 34, tail: 'b' },
+        { who: 'lina', en: 'Look at the painting on the wall!', ja: '壁の絵を見て！', x: 68, y: 6, w: 30, tail: 'b' },
+      ] },
+      { id: 'p6', size: 'sq', peek: { en: 'mosque', ja: 'モスク' }, lines: [
+        { who: 'lina', en: 'Look at the golden dome!', ja: '金色のドームを見て！', x: 2, y: 2, w: 44, tail: 'b' },
+        { who: 'mom', en: 'It is a mosque. Take a picture!', ja: 'これはモスクよ。写真をとりましょう！', x: 50, y: 2, w: 47, tail: 'b' },
+      ] },
+      { id: 'p7', size: 'sq', peek: { en: 'language', ja: '言語' }, lines: [
+        { who: 'lina', en: 'People use many languages here. For example, English and Chinese.', ja: 'ここでは、いろいろな言語が使われているよ。たとえば、英語と中国語。', x: 2, y: 2, w: 49, tail: 'b' },
+        { who: 'mom', en: 'We can communicate in English at the shop.', ja: 'お店では英語で意思を伝え合えるのよ。', x: 53, y: 2, w: 44, tail: 'b' },
+      ] },
+      { id: 'p8', size: 'wide', peek: { en: 'experience', ja: '経験' }, lines: [
+        { who: 'mei', en: 'What can we experience on a trip?', ja: '旅行では何を体験できるの？', x: 3, y: 5, w: 32, tail: 'b' },
+        { who: 'lina', en: 'I will show you some pictures!', ja: '写真を見せてあげるね！', x: 38, y: 6, w: 27, tail: 'b' },
+        { who: 'sora', en: 'I am going to visit Singapore, too!', ja: 'ぼくもシンガポールに行くぞ！', x: 67, y: 6, w: 30, tail: 'b' },
+      ] },
+    ],
+    quiz: [
+      { q: 'What is eight meters tall and weighs about 70 tons?', ja: '高さが８メートルで、重さが約７０トンのものは何？', right: 'The Merlion.', wrong: ['Lina’s bag.', 'Sora’s camera.', 'A school desk.'] },
+      { q: '___ you going to visit Singapore tomorrow?', ja: '「あした、シンガポールに行く予定ですか？」', right: 'Are', wrong: ['Do', 'Will', 'Is'] },
+      { q: 'I ___ a reservation.', ja: '「予約をします。」', right: 'will make', wrong: ['will to make', 'makes will', 'am make'] },
+      { q: 'I will show ___ some pictures.', ja: '「あなたに写真を見せます。」', right: 'you', wrong: ['to you', 'for you', 'your'] },
+      { q: 'People ___ this area Little India.', ja: '「人々はこの地域をリトル・インディアと呼びます。」', right: 'call', wrong: ['say', 'tell', 'speak'] },
+    ],
+    talk: [
+      { frame: 'I am going to ___ tomorrow.', ja: '明日は〜するつもりです。', ex: 'I am going to visit my friend tomorrow.' },
+      { frame: 'I will show you ___.', ja: 'あなたに〜を見せますね。', ex: 'I will show you my notebook.' },
+      { frame: 'People call ___ ___.', ja: '人々は〜を〜と呼びます。', ex: 'People call my dog Momo.' },
+    ],
+  },
 ];
 
 export function comicsFor(gid: string, uid: string): Comic[] {
