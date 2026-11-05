@@ -160,3 +160,16 @@
 .gc-lite .gc-card:not(.gc-cur) .gc-glow{ display:none; }   /* only the middle card keeps its blurred picture */
 .gc-lite .gc-uemoji{ filter:none; }
 .gc-lite .gc-cur .gc-uemoji{ animation:none; }
+
+/* ---------- v51 iPad "ghost" fix ----------
+   iPad Safari kept drawing the FRONT of the card (mirrored title, number, picture) on top of the back for a moment after a tap:
+   Safari does not hide the parts of a turned face that it paints on their own layers (the blurred picture pushes the text onto one),
+   so backface-visibility alone is not enough there. Now each face is switched off / on by itself at the exact moment the card is
+   edge-on (90°, 13% into the .62s turn), so only ONE face exists at any time. Opacity runs on the graphics chip together with the
+   turn, so it can't lag behind it. Nothing changes where backface-visibility already worked (Chrome / Android / laptop). */
+.gc-card{ -webkit-backface-visibility:hidden; }
+.gc-open .gc-front{ animation:gc-face-out .62s linear both; }
+.gc-open .gc-back{ animation:gc-face-in .62s linear both; }
+@keyframes gc-face-out{ 0%,12.8%{ opacity:1; } 13%,100%{ opacity:0; } }
+@keyframes gc-face-in{ 0%,12.8%{ opacity:0; } 13%,100%{ opacity:1; } }
+@media (prefers-reduced-motion:reduce){ .gc-open .gc-front, .gc-open .gc-back{ animation-duration:.01s; } }
