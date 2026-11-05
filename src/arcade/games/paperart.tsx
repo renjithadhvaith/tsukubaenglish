@@ -1434,6 +1434,64 @@ function trailBg(w: number, seed: number): Layer[] {
   ];
 }
 
+/* ---------- props for comics 25-26 (v52): letters, tennis, snacks ---------- */
+/** a paper letter card (ch = the letter); `cookie` = a letter cookie with a bite out of it */
+function LetterCard({ x, y, s = 1, ch, c = '#FFFDF6', tc = C.navy, rot = 0, w = 26, h = 32, cookie = false, seed = 7300 }: { x: number; y: number; s?: number; ch: string; c?: string; tc?: string; rot?: number; w?: number; h?: number; cookie?: boolean; seed?: number }) {
+  return (<g transform={`translate(${x} ${y}) rotate(${rot}) scale(${s})`}>
+    {cookie ? <>
+      <P d={cut([[-w / 2, -h / 2], [w / 2 - 12, -h / 2], [w / 2 - 8, -h / 2 + 5], [w / 2 - 14, -h / 2 + 9], [w / 2 - 4, -h / 2 + 14], [w / 2, -h / 2 + 18], [w / 2, h / 2], [-w / 2, h / 2]], seed, 0.4)} c="#D9A15B" sh />
+      <Txt x={0} y={h * 0.22} s={h * 0.8} t={ch} c="#8A5A2B" />
+      <circle cx={w / 2 + 3} cy={h / 2 + 5} r={1.8} fill="#D9A15B" /><circle cx={w / 2 + 8} cy={h / 2 + 8} r={1.4} fill="#D9A15B" /><circle cx={w / 2 - 2} cy={h / 2 + 9} r={1.2} fill="#B98040" />
+    </> : <>
+      <P d={rr(-w / 2, -h / 2, w, h, 3, seed)} c={c} sh />
+      <Txt x={0} y={h * 0.22} s={h * 0.8} t={ch} c={tc} />
+    </>}
+  </g>);
+}
+/** a framed board with one or two rows of letters (the alphabet); `mirror` draws the first letter row flipped (a mistake) */
+function AlphaBoard({ x, y, w, h, rows, s = 14, seed = 7310, c2 = C.navy }: { x: number; y: number; w: number; h: number; rows: string[]; s?: number; seed?: number; c2?: string }) {
+  const n = rows.length, gap = h / (n + 1);
+  return (<g transform={`translate(${x} ${y})`}>
+    <P d={rr(-w / 2 - 5, -h / 2 - 5, w + 10, h + 10, 4, seed)} c="#B9C3D3" sh />
+    <P d={rr(-w / 2, -h / 2, w, h, 3, seed + 1)} c="#FFFDF6" />
+    {rows.map((r, i) => { const tk = r.split(' ').filter(Boolean), step = Math.min(s * 1.5, (w - 20) / tk.length);
+      return <g key={i}>{tk.map((t, j) => <Txt key={j} x={(j - (tk.length - 1) / 2) * step} y={-h / 2 + gap * (i + 1) + s * 0.36} s={s} t={t} c={t === '?' ? C.red2 : c2} />)}</g>; })}
+  </g>);
+}
+/** a board that shows a C written the wrong way round, with a red cross */
+function BackwardsC({ x, y, w = 96, h = 78, seed = 7320 }: { x: number; y: number; w?: number; h?: number; seed?: number }) {
+  return (<g transform={`translate(${x} ${y})`}>
+    <P d={rr(-w / 2 - 5, -h / 2 - 5, w + 10, h + 10, 4, seed)} c="#B9C3D3" sh />
+    <P d={rr(-w / 2, -h / 2, w, h, 3, seed + 1)} c="#FFFDF6" />
+    <g transform="scale(-1 1)"><Txt x={0} y={h * 0.34} s={h * 0.95} t="C" c={C.navy} /></g>
+    <path d={`M${w * 0.22} ${-h * 0.4}l${w * 0.18} ${h * 0.3}M${w * 0.4} ${-h * 0.4}l${-w * 0.18} ${h * 0.3}`} stroke={C.red2} strokeWidth={3.4} strokeLinecap="round" />
+  </g>);
+}
+function Racket({ x, y, s = 1, rot = 0, c = C.red2, seed = 7330 }: { x: number; y: number; s?: number; rot?: number; c?: string; seed?: number }) {
+  return (<g transform={`translate(${x} ${y}) rotate(${rot}) scale(${s})`}>
+    <P d={rr(-2.6, 8, 5.2, 24, 2, seed)} c="#8A5A2B" />
+    <P d={blob(0, -8, 13, 17, seed + 1, 0.03)} c={c} sh />
+    <P d={blob(0, -8, 9.4, 13.4, seed + 2, 0.03)} c="#FFFDF6" />
+    <path d="M-8 -8h16M-7 -14h14M-7 -2h14M0 -20v24M-4 -19v22M4 -19v22" stroke="#C9D3E0" strokeWidth={0.9} />
+  </g>);
+}
+function Tomato({ x, y, s = 1, seed = 7340 }: { x: number; y: number; s?: number; seed?: number }) {
+  return (<g transform={`translate(${x} ${y}) scale(${s})`}>
+    <P d={blob(0, -9, 11, 9.5, seed, 0.05)} c="#E5483B" sh />
+    <P d={cut([[-7, -17], [-2, -15], [0, -20], [2, -15], [7, -17], [3, -13], [-3, -13]], seed + 1, 0.2)} c={C.leaf2} />
+    <path d="M-6 -12q-2 3 0 6" stroke="#FF9A8E" strokeWidth={1.4} fill="none" strokeLinecap="round" />
+  </g>);
+}
+function CakeSlice({ x, y, s = 1, seed = 7350 }: { x: number; y: number; s?: number; seed?: number }) {
+  return (<g transform={`translate(${x} ${y}) scale(${s})`}>
+    <P d={cut([[-17, 0], [17, 0], [17, -17], [-17, -17]], seed, 0.4)} c="#F6D9A8" sh />
+    <P d={cut([[-17, -9], [17, -9], [17, -12], [-17, -12]], seed + 1, 0.3)} c="#F2A0B5" />
+    <P d={cut([[-18, -17], [18, -17], [15, -23], [-15, -23]], seed + 2, 0.3)} c="#FFFDF6" />
+    <circle cx={0} cy={-27} r={4.2} fill="#D9443B" stroke="#FFFBF2" strokeWidth={1.2} />
+  </g>);
+}
+
+
 const SCENES: Record<string, Scene[]> = {
   backpack: [
     /* 1 · Mei's room, Saturday morning: "I have had this backpack for nine years." */
@@ -3738,5 +3796,147 @@ const SCENES: Record<string, Scene[]> = {
       { z: 0.9, node: <><P d={rr(-24, 254, 84, 72, 16, 7190, 1.4)} c={C.leaf} sh /><P d={rr(542, 252, 84, 74, 16, 7191, 1.4)} c={C.green2} sh /></> },
     ] },
   ],
+  'phonics-hello': [
+    /* 1 · school gate, April morning: Good morning! I am … */
+    { ...WIDE, layers: [
+      { z: -1, node: <><rect x={-40} y={-40} width={680} height={380} fill={C.sky} /><Cloud x={130} y={70} s={0.8} seed={7401} cls="pc-drift" /><Cloud x={470} y={56} s={0.6} seed={7402} cls="pc-drift2" /></> },
+      { z: -0.8, node: <><Tsukuba x0={330} x1={600} y={214} h={72} c={C.tsukuba2} seed={7403} /><P d={band(-40, 640, 206, 6, 2, 340, 7404)} c="#B8DDA0" /><SchoolBldg x={250} y={208} s={1.45} seed={7405} /></> },
+      { z: -0.55, node: <><P d={band(-40, 640, 238, 4, 3, 340, 7406)} c={C.grass} /><Sakura x={90} y={262} s={1.15} seed={7410} /><Sakura x={560} y={260} s={1.05} seed={7420} /></> },
+      peek(572, 274),
+      { z: 0, node: <>
+        <Person x={116} y={296} h={172} who="mei" armL={160} animL="pc-wave" armR={14} mouth="open" seed={801} />
+        <Person x={296} y={298} h={176} who="sora" armL={-20} armR={14} mouth="open" seed={802} />
+        <Person x={478} y={298} h={170} who="lina" flip armL={160} animL="pc-wave" armR={-20} mouth="smile" seed={803} />
+      </> },
+      { z: 0.4, node: <Petals w={600} h={300} n={14} seed={7430} /> },
+      { z: 0.9, node: <><P d={rr(-30, 248, 84, 70, 16, 7442, 1.4)} c={C.green2} sh /><P d={rr(560, 248, 100, 70, 16, 7443, 1.4)} c={C.leaf} sh /><P d={blob(24, 250, 40, 13, 7444)} c={C.leaf2} /><P d={blob(604, 250, 44, 13, 7445)} c={C.leaf2} /></> },
+    ] },
+    /* 2 · Do you like tennis? Yes, I do! */
+    { ...SQ, layers: [
+      { z: -1, node: <>{schoolBg(300, 300, '#F9E8C8', 7450, [200, 26])}<Poster x={150} y={196} w={58} h={74} c="#FFFDF6" seed={7454}><Racket x={0} y={0} s={1.25} rot={22} seed={7455} /><Txt x={0} y={-26} s={10} t="TENNIS" c={C.navy} /></Poster></> },
+      peek(104, 274),
+      { z: 0, node: <>
+        <Person x={58} y={304} h={176} who="mei" armL={-20} armR={-100} mouth="open" seed={804} />
+        <Person x={242} y={300} h={170} who="lina" flip armL={-40} armR={14} mouth="open" seed={805} holdL={<Racket x={4} y={-40} s={1.0} rot={-12} seed={7456} />} />
+      </> },
+      { z: 0.9, node: <Desk x={96} y={266} w={108} seed={7457} /> },
+    ] },
+    /* 3 · Do you like tomatoes? No, I don't. I like cake. */
+    { ...SQ, layers: [
+      { z: -1, node: schoolBg(300, 300, '#FBE4D8', 7460, [118, 30]) },
+      peek(110, 238),
+      { z: 0, node: <>
+        <Person x={58} y={300} h={176} who="sora" armL={-20} armR={-100} mouth="open" seed={806} />
+        <Person x={242} y={300} h={170} who="lina" flip look={-6} armL={-20} armR={14} mouth="flat" seed={807} />
+      </> },
+      { z: 0.9, node: <><Table x={62} y={252} w={176} seed={7465} />
+        <Plate x={110} y={262} s={1.1} seed={7466} /><Tomato x={98} y={258} s={1} seed={7467} /><Tomato x={116} y={259} s={1} seed={7468} /><Tomato x={107} y={247} s={0.95} seed={7469} />
+        <Plate x={192} y={262} s={1.1} seed={7470} /><CakeSlice x={192} y={260} s={0.85} seed={7471} /></> },
+    ] },
+    /* 4 · sound game: C-A-T, and a cat tail behind the desk */
+    { ...SQ, layers: [
+      { z: -1, node: <>{schoolBg(300, 300, '#DDF0DD', 7480)}<NameBoard x={150} y={158} w={136} h={60} t="" seed={7484} /><LetterCard x={108} y={158} s={1.3} ch="C" c="#FFE9A8" seed={7485} /><LetterCard x={150} y={158} s={1.3} ch="A" c="#CFE8FF" seed={7486} /><LetterCard x={192} y={158} s={1.3} ch="T" c="#FFD3D3" seed={7487} /></> },
+      peek(20, 268),
+      { z: 0.3, node: <Cat x={150} y={246} s={0.95} pose="peek" seed={7490} /> },
+      { z: 0, node: <>
+        <Person x={58} y={304} h={176} who="mei" armL={-20} armR={-100} mouth="open" seed={808} />
+        <Person x={246} y={300} h={166} who="lina" flip armL={-20} armR={14} mouth="open" seed={809} />
+      </> },
+      { z: 0.9, node: <><Desk x={96} y={266} w={108} seed={7491} /><Desk x={-38} y={242} w={66} seed={7492} /></> },
+    ] },
+    /* 5 · name sounds: M, S, L */
+    { ...SQ, layers: [
+      { z: -1, node: schoolBg(300, 300, '#F3E3F7', 7500, [200, 24]) },
+      peek(26, 262),
+      { z: 0, node: <>
+        <Person x={66} y={300} h={150} who="mei" armL={-40} armR={14} mouth="open" seed={810} holdL={<LetterCard x={2} y={-46} ch="M" s={1.3} c="#FFE9A8" seed={7501} />} />
+        <Person x={150} y={300} h={150} who="sora" armL={-40} armR={14} mouth="open" seed={811} holdL={<LetterCard x={2} y={-46} ch="S" s={1.3} c="#CFE8FF" seed={7502} />} />
+        <Person x={234} y={300} h={150} who="lina" flip armL={-40} armR={14} mouth="open" seed={812} holdL={<g transform="scale(-1 1)"><LetterCard x={0} y={-46} ch="L" s={1.3} c="#FFD3D3" seed={7503} /></g>} />
+      </> },
+      { z: 0.9, node: <><Desk x={-24} y={238} w={60} seed={7504} /><Desk x={270} y={238} w={60} seed={7505} /></> },
+    ] },
+    /* 6 · Lina's cat jumps out of her bag */
+    { ...WIDE, layers: [
+      { z: -1, node: schoolBg(600, 300, '#F9E8C8', 7520, [470, 30]) },
+      peek(566, 268),
+      { z: 0, node: <>
+        <Person x={90} y={298} h={172} who="lina" armL={160} armR={-160} mouth="o" seed={813} />
+        <Person x={300} y={298} h={174} who="sora" armL={-20} armR={-100} mouth="open" seed={814} />
+        <Person x={480} y={298} h={172} who="mei" flip armL={160} animL="pc-wave" armR={-14} mouth="smile" seed={815} />
+      </> },
+      { z: 0.3, node: <Basket x={196} y={292} s={1.3} seed={7530}><g className="pc-pop"><Cat x={0} y={-30} s={1.15} pose="peek" seed={7531} /></g></Basket> },
+      { z: 0.35, node: <Burst x={236} y={170} r={26} t="MEOW!" ts={10} seed={7532} /> },
+      { z: 0.9, node: <><Desk x={-44} y={244} w={72} seed={7533} /><Desk x={552} y={242} w={110} seed={7534} /></> },
+    ] },
+  ],
+  'alphabet-b': [
+    /* 1 · the board says A ? C D E F G: where is B? Pan hides behind a desk */
+    { ...WIDE, layers: [
+      { z: -1, node: <>{schoolBg(600, 300, '#F9E8C8', 7600)}<AlphaBoard x={300} y={106} w={236} h={44} rows={['A ? C D E F G']} s={22} seed={7604} /></> },
+      peek(518, 268),
+      { z: 0, node: <>
+        <Animal x={64} y={296} h={184} kind="fox" glasses scarf="#D9443B" armL={14} armR={-100} animR="pc-point" mouth="open" seed={901} />
+        <Animal x={262} y={298} h={170} kind="tiger" armL={150} animL="pc-wave" armR={-14} mouth="open" seed={902} />
+        <Animal x={452} y={298} h={116} kind="rabbit" look={-8} armL={-20} armR={14} mouth="o" seed={903} />
+        <Animal x={556} y={300} h={132} kind="panda" armL={-40} armR={40} mouth="smile" seed={904} />
+      </> },
+      { z: 0.9, node: <><Desk x={508} y={236} w={110} seed={7605} /><P d={blob(534, 238, 3, 2, 7606)} c="#D9A15B" /><P d={blob(548, 236, 2.4, 1.8, 7607)} c="#D9A15B" /><P d={blob(566, 238, 3, 2, 7608)} c="#B98040" /></> },
+    ] },
+    /* 2 · big A, small a */
+    { ...SQ, layers: [
+      { z: -1, node: <>{schoolBg(300, 300, '#F9E8C8', 7620, [200, 24])}<AlphaBoard x={150} y={176} w={104} h={46} rows={['A a']} s={32} seed={7624} /></> },
+      peek(26, 274),
+      { z: 0, node: <>
+        <Animal x={62} y={300} h={118} kind="rabbit" armL={-40} armR={14} mouth="open" seed={911} holdL={<LetterCard x={2} y={-48} ch="A" s={1.7} c="#FFE9A8" seed={7625} />} />
+        <Animal x={238} y={300} h={160} kind="camel" flip armL={-40} armR={14} mouth="smile" seed={912} holdL={<g transform="scale(-1 1)"><LetterCard x={0} y={-46} ch="a" s={0.95} c="#CFE8FF" seed={7626} /></g>} />
+      </> },
+      { z: 0.9, node: <><Desk x={-36} y={238} w={66} seed={7627} /><Desk x={272} y={238} w={66} seed={7628} /></> },
+    ] },
+    /* 3 · Say the letter B. Pan holds a half-eaten B cookie */
+    { ...SQ, layers: [
+      { z: -1, node: <>{schoolBg(300, 300, '#F3E3F7', 7640)}<AlphaBoard x={166} y={216} w={104} h={38} rows={['A ? C']} s={20} seed={7644} /></> },
+      peek(182, 268),
+      { z: 0, node: <>
+        <Animal x={58} y={298} h={176} kind="fox" glasses scarf="#D9443B" armL={14} armR={-100} animR="pc-point" mouth="open" seed={921} />
+        <Animal x={238} y={300} h={146} kind="panda" flip armL={-40} armR={14} mouth="sad" seed={922} holdL={<g transform="scale(-1 1)"><LetterCard x={0} y={-44} ch="B" s={1.4} cookie seed={7645} /></g>} />
+      </> },
+      { z: 0.9, node: <><Desk x={104} y={252} w={86} seed={7646} /></> },
+    ] },
+    /* 4 · Write the letter B: Pan writes it */
+    { ...SQ, layers: [
+      { z: -1, node: <>{schoolBg(300, 300, '#DDF0DD', 7660)}<AlphaBoard x={152} y={200} w={116} h={64} rows={['B b']} s={38} seed={7664} /></> },
+      peek(182, 274),
+      { z: 0, node: <>
+        <Animal x={54} y={298} h={176} kind="fox" glasses scarf="#D9443B" armL={14} armR={14} mouth="smile" seed={931} />
+        <Animal x={246} y={300} h={146} kind="panda" flip armL={-20} armR={-100} animR="pc-point" mouth="open" seed={932} />
+      </> },
+      { z: 0.9, node: <><Desk x={-34} y={246} w={60} seed={7665} /><Desk x={106} y={262} w={84} seed={7666} /></> },
+    ] },
+    /* 5 · Write the letter C: Cam's C faces the wrong way */
+    { ...SQ, layers: [
+      { z: -1, node: <>{schoolBg(300, 300, '#FBE4D8', 7680)}<BackwardsC x={206} y={60} w={70} h={52} seed={7684} /></> },
+      peek(20, 274),
+      { z: 0, node: <>
+        <Animal x={84} y={298} h={176} kind="fox" glasses scarf="#D9443B" armL={14} armR={14} mouth="open" seed={941} />
+        <Animal x={170} y={300} h={150} kind="camel" armL={-20} armR={-120} mouth="smile" seed={942} />
+        <Animal x={252} y={300} h={116} kind="rabbit" flip look={-6} armL={-20} armR={14} mouth="o" seed={943} />
+      </> },
+      { z: 0.9, node: <><Desk x={-34} y={240} w={62} seed={7685} /><Desk x={274} y={240} w={62} seed={7686} /></> },
+    ] },
+    /* 6 · the whole alphabet; Kiki sleeps: Z-z-z */
+    { ...WIDE, layers: [
+      { z: -1, node: <>{schoolBg(600, 300, '#F9E8C8', 7700, [520, 40])}<AlphaBoard x={285} y={98} w={190} h={54} rows={['A B C D E F G H I J K L M', 'N O P Q R S T U V W X Y Z']} s={13} seed={7704} /></> },
+      peek(578, 268),
+      { z: 0, node: <>
+        <Animal x={80} y={298} h={170} kind="tiger" armL={160} animL="pc-cheer" armR={-160} animR="pc-cheer2" mouth="open" seed={951} />
+        <Animal x={296} y={300} h={104} kind="koala" sleep look={16} armL={-20} armR={12} mouth="flat" seed={952} />
+        <g className="pc-pop"><Txt x={336} y={236} s={16} t="Z" c="#6A67B5" /><Txt x={352} y={220} s={12} t="z" c="#6A67B5" /></g>
+        <Animal x={420} y={298} h={140} kind="panda" armL={160} animL="pc-cheer" armR={-14} mouth="open" seed={953} />
+        <Animal x={510} y={298} h={184} kind="fox" flip glasses scarf="#D9443B" armL={14} armR={-14} mouth="smile" seed={954} />
+      </> },
+      { z: 0.9, node: <><Desk x={238} y={244} w={120} seed={7705} /><Desk x={-44} y={244} w={70} seed={7706} /><Desk x={566} y={240} w={80} seed={7707} /></> },
+    ] },
+  ],
+
 };
 export function scenesFor(comicId: string): Scene[] { return SCENES[comicId] || []; }
