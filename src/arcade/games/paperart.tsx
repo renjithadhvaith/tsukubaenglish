@@ -1934,6 +1934,31 @@ function Kettle({ x, y, s = 1, steam = true, seed = 13950 }: { x: number; y: num
   </g>);
 }
 
+/* ---------- props for comic 33 (v59: G7 U1 "Club Day for the Aliens!") ---------- */
+/** a rugby ball (centre (x, y), about 42 wide at s=1, tilted by rot) */
+function RugbyBall({ x, y, s = 1, rot = -18, seed = 14900 }: { x: number; y: number; s?: number; rot?: number; seed?: number }) {
+  return (<g transform={`translate(${x} ${y}) rotate(${rot}) scale(${s})`}>
+    <P d={blob(0, 0, 21, 13, seed, 0.03, 16)} c="#B5683A" sh />
+    <path d="M-10 -9Q-13 0 -10 9M10 -9Q13 0 10 9" stroke="#FFFBF2" strokeWidth={2.2} fill="none" strokeLinecap="round" />
+    <path d="M-5 0H5M-3 -4V4M0 -4V4M3 -4V4" stroke="#FFFBF2" strokeWidth={1.4} strokeLinecap="round" />
+  </g>);
+}
+/** a sports bib with a number, for a doll's holdR/holdL (flip = true when the doll is flipped, so the text is not mirrored) */
+function numBib(t: string, seed = 14910, flip = false) {
+  return (<g transform={`translate(0 -50) scale(${flip ? -1 : 1} 1)`}>
+    <P d={rr(-14, -10, 28, 20, 3, seed)} c="#FFFFFF" sh /><P d={rr(-14, -10, 28, 4, 2, seed + 1)} c={C.red} />
+    <Txt x={0} y={7} s={12} t={t} c={C.red2} />
+  </g>);
+}
+/** a red-and-white swim ring around a doll's waist, for holdR/holdL */
+function swimRing() {
+  return (<g transform="translate(0 -46)">
+    <ellipse rx={27} ry={10} fill="none" stroke="#F0584E" strokeWidth={9} />
+    <ellipse rx={27} ry={10} fill="none" stroke="#FFFFFF" strokeWidth={9} strokeDasharray="20 22" />
+    <ellipse rx={31} ry={14} fill="none" stroke={EDGE} strokeOpacity={0.35} strokeWidth={1} />
+  </g>);
+}
+
 const SCENES: Record<string, Scene[]> = {
   backpack: [
     /* 1 · Mei's room, Saturday morning: "I have had this backpack for nine years." */
@@ -4988,6 +5013,107 @@ const SCENES: Record<string, Scene[]> = {
         <Person x={208} y={312} h={162} who="sora" flip armL={-20} armR={14} mouth="open" look={-6} seed={13514} />
       </> },
       { z: 0.9, node: <><Desk x={-30} y={262} w={360} seed={13520} /><RamenBowl x={125} y={260} s={1.4} soup="tonkotsu" top="cepg" seed={13523} /></> },
+    ] },
+  ],
+  /* ---------- comic 33 (v59): G7 U1 "Club Day for the Aliens!" ---------- */
+  'alien-club-day': [
+    /* 1 · Club Day: three new students arrive (spring) */
+    { ...WIDE, layers: [
+      { z: -1, node: <><rect x={-40} y={-40} width={680} height={380} fill={C.sky} /><Cloud x={130} y={70} s={0.8} seed={14001} cls="pc-drift" /><Cloud x={480} y={56} s={0.6} seed={14002} cls="pc-drift2" /></> },
+      { z: -0.8, node: <><Tsukuba x0={330} x1={600} y={214} h={72} c={C.tsukuba2} seed={14003} /><P d={band(-40, 640, 206, 6, 2, 340, 14004)} c="#B8DDA0" /><SchoolBldg x={150} y={208} s={1.45} seed={14005} /></> },
+      { z: -0.55, node: <><P d={band(-40, 640, 238, 4, 3, 340, 14006)} c={C.grass} /><Sakura x={160} y={262} s={1.1} seed={14010} /><Sakura x={560} y={260} s={1.05} seed={14020} /></> },
+      { z: -0.3, node: <Signpost x={338} y={266} s={0.95} t="CLUB" seed={14030} /> },
+      peek(554, 286),
+      { z: 0, node: <>
+        <Person x={64} y={298} h={168} who="mei" armL={-20} armR={14} mouth="smile" seed={14040} />
+        <Person x={234} y={298} h={172} who="sora" armL={150} animL="pc-wave" armR={14} mouth="open" seed={14041} />
+        <Alien x={430} y={294} h={132} kind="zib" flip armL={160} animL="pc-wave" armR={-20} mouth="open" seed={14042} />
+        <Alien x={504} y={296} h={120} kind="pip" flip armL={-20} armR={20} mouth="smile" seed={14043} />
+        <Alien x={566} y={296} h={114} kind="blorp" flip look={6} armL={-20} armR={20} mouth="flat" seed={14044} />
+      </> },
+      { z: 0.4, node: <Petals w={600} h={300} n={14} seed={14050} /> },
+      { z: 0.9, node: <><P d={blob(24, 314, 70, 36, 14060, 0.1)} c={C.leaf} sh /><P d={blob(584, 316, 62, 36, 14061, 0.1)} c={C.green2} sh /></> },
+    ] },
+    /* 2 · Are you Japanese? No, I am not (Zog) */
+    { ...SQ, layers: [
+      { z: -1, node: <>{schoolBg(300, 300, '#F9E8C8', 14100)}<JapanFlag x={125} y={262} s={1} seed={14101} /></> },
+      peek(272, 280),
+      { z: 0, node: <>
+        <Person x={42} y={306} h={166} who="lina" armL={-20} armR={14} mouth="open" seed={14110} />
+        <Alien x={208} y={300} h={134} kind="pip" flip armL={-70} armR={70} mouth="smile" seed={14111} />
+      </> },
+      { z: 0.9, node: <Desk x={-30} y={266} w={360} seed={14120} /> },
+    ] },
+    /* 3 · Blorp is a big fan of rugby */
+    { ...SQ, layers: [
+      { z: -1, node: <>{schoolBg(300, 300, '#DDF0DD', 14200)}</> },
+      peek(272, 280),
+      { z: 0, node: <>
+        <Person x={42} y={306} h={166} who="sora" armL={-20} armR={-100} mouth="open" seed={14210} />
+        <Alien x={208} y={300} h={128} kind="blorp" flip armL={150} animL="pc-cheer" armR={-20} mouth="open" seed={14211} />
+      </> },
+      { z: 0.9, node: <><Desk x={-30} y={266} w={360} seed={14220} /><RugbyBall x={125} y={250} s={1.5} seed={14221} /></> },
+    ] },
+    /* 4 · anime or comics? (club posters on the wall) */
+    { ...WIDE, layers: [
+      { z: -1, node: <>{schoolBg(600, 300, '#F3E3F7', 14300)}
+        <Poster x={162} y={178} w={62} h={80} c="#FFFDF6" seed={14301}><Txt x={0} y={-16} s={11} t="ANIME" c={C.red2} /><P d={blob(0, 12, 15, 15, 14302)} c={C.pink} /><circle cx={-5} cy={10} r={2} fill={C.dark} /><circle cx={5} cy={10} r={2} fill={C.dark} /></Poster>
+        <Poster x={366} y={182} w={62} h={80} c="#FFF6C9" seed={14303}><Txt x={0} y={-16} s={11} t="COMIC" c={C.blue} /><Burst x={0} y={12} r={19} t="POW" ts={9} seed={14304} /></Poster></> },
+      peek(586, 268),
+      { z: 0, node: <>
+        <Alien x={58} y={300} h={132} kind="zib" armL={-20} armR={-100} mouth="open" seed={14310} />
+        <Alien x={266} y={300} h={124} kind="pip" armL={-70} armR={70} mouth="smile" seed={14311} />
+        <Person x={460} y={300} h={164} who="mei" flip armL={150} animL="pc-cheer" armR={14} mouth="open" seed={14312} />
+      </> },
+      { z: 0.9, node: <><Desk x={516} y={250} w={100} seed={14320} /><Book x={545} y={234} w={30} h={22} c={C.red} rot={-5} seed={14321} /><Book x={550} y={215} w={26} h={20} c={C.blue} rot={4} seed={14322} /><Book x={592} y={236} w={24} h={18} c={C.green2} rot={3} seed={14323} /></> },
+    ] },
+    /* 5 · the art club: Zib wants to draw UFOs */
+    { ...WIDE, layers: [
+      { z: -1, node: <>{schoolBg(600, 300, '#FBE4D8', 14400)}
+        <Poster x={362} y={178} w={96} h={72} c="#FFFDF6" seed={14401}><UFO x={0} y={8} s={0.55} seed={14402} /></Poster></> },
+      peek(586, 268),
+      { z: 0, node: <>
+        <Person x={61} y={300} h={164} who="mei" armL={-20} armR={14} mouth="open" seed={14410} />
+        <Alien x={262} y={300} h={134} kind="zib" armL={-20} armR={-100} mouth="open" seed={14411} />
+        <Person x={462} y={300} h={162} who="lina" flip armL={150} animL="pc-cheer" armR={14} mouth="smile" seed={14412} />
+      </> },
+      { z: 0.9, node: <><Desk x={516} y={250} w={100} seed={14420} /><PaintCup x={546} y={246} c={C.blue} seed={14421} /><PaintCup x={572} y={247} c={C.red} seed={14422} /><Pencil x={600} y={238} len={34} rot={70} seed={14423} /></> },
+    ] },
+    /* 6 · Are you number one? No: number one hundred */
+    { ...SQ, layers: [
+      { z: -1, node: <>{schoolBg(300, 300, '#E6F0FA', 14500)}<NameBoard x={125} y={198} w={80} h={46} t="No.1" s={24} seed={14501} /></> },
+      peek(272, 280),
+      { z: 0, node: <>
+        <Person x={42} y={306} h={166} who="sora" armL={-20} armR={-100} mouth="open" seed={14510} />
+        <Alien x={208} y={300} h={130} kind="blorp" flip armL={150} animL="pc-cheer" armR={-20} mouth="smile" seed={14511} holdR={numBib('100', 14512, true)} />
+      </> },
+      { z: 0.9, node: <Desk x={-30} y={266} w={360} seed={14520} /> },
+    ] },
+    /* 7 · Zib does not like swimming ("I am not a fish!") */
+    { ...SQ, layers: [
+      { z: -1, node: <>{schoolBg(300, 300, '#CFE8F7', 14600)}<NameBoard x={125} y={198} w={92} h={46} t="SWIM" s={22} seed={14601} /></> },
+      peek(272, 280),
+      { z: 0, node: <>
+        <Person x={42} y={306} h={166} who="lina" armL={-20} armR={14} mouth="open" seed={14610} />
+        <Alien x={208} y={300} h={134} kind="zib" flip armL={-70} armR={70} mouth="open" seed={14611} holdR={swimRing()} />
+      </> },
+      { z: 0.9, node: <Desk x={-30} y={266} w={360} seed={14620} /> },
+    ] },
+    /* 8 · friends now: Hello, everyone! */
+    { ...WIDE, layers: [
+      ...parkBg(600, '#CDEBF8', 14700, [380, 590]),
+      { z: -0.45, node: <><Sakura x={46} y={268} s={1.3} seed={14710} /><Sakura x={574} y={268} s={1.45} seed={14720} /></> },
+      peek(572, 274),
+      { z: 0, node: <>
+        <Person x={58} y={298} h={166} who="sora" armL={150} animL="pc-cheer" armR={14} mouth="open" seed={14730} />
+        <Person x={150} y={298} h={160} who="lina" armL={-20} armR={14} mouth="smile" seed={14731} />
+        <Person x={240} y={298} h={168} who="mei" armL={150} animL="pc-wave" armR={14} mouth="open" seed={14732} />
+        <Alien x={345} y={296} h={120} kind="pip" armL={150} animL="pc-cheer" armR={-150} animR="pc-cheer2" mouth="smile" seed={14733} />
+        <Alien x={445} y={294} h={132} kind="zib" flip armL={160} armR={-160} animL="pc-wave" mouth="open" seed={14734} />
+        <Alien x={530} y={296} h={116} kind="blorp" flip look={-6} armL={-70} armR={70} mouth="smile" seed={14735} />
+      </> },
+      { z: 0.4, node: <Petals w={600} h={300} n={14} seed={14740} /> },
+      { z: 0.9, node: <><P d={blob(482, 316, 50, 36, 14750, 0.1)} c={C.leaf} sh /><P d={blob(440, 322, 28, 22, 14751, 0.1)} c={C.green2} /><P d={rr(-30, 248, 104, 70, 16, 14752, 1.4)} c={C.green2} sh /><P d={rr(560, 248, 100, 70, 16, 14753, 1.4)} c={C.leaf} sh /><P d={blob(24, 250, 40, 13, 14754)} c={C.leaf2} /><P d={blob(604, 250, 44, 13, 14755)} c={C.leaf2} /></> },
     ] },
   ],
 
