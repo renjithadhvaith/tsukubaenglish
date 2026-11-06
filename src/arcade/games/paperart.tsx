@@ -2612,6 +2612,57 @@ function BlorpPhoto({ x, y, w = 92, h = 72, seed = 24030 }: { x: number; y: numb
   </Poster>);
 }
 
+/* ---------- v71 alien-good-leader props ---------- */
+/** Captain Zog's face: a teal alien with a navy captain cap (centre = face centre, about 44 wide at s=1) */
+function CaptainFace({ s = 1, seed = 25000 }: { s?: number; seed?: number }) {
+  return (<g transform={`scale(${s})`}>
+    <P d={blob(0, 0, 22, 20, seed, 0.04)} c="#7EC8D9" sh />
+    <circle cx={-8} cy={-1} r={5} fill="#fff" /><circle cx={8} cy={-1} r={5} fill="#fff" />
+    <circle cx={-8} cy={-0.5} r={2.2} fill="#231915" /><circle cx={8} cy={-0.5} r={2.2} fill="#231915" />
+    <path d="M-7 9q7 6 14 0" stroke="#6B2E26" strokeWidth={2} fill="none" strokeLinecap="round" />
+    <P d={blob(0, -15, 19, 9, seed + 1, 0.03)} c={C.navy} sh />
+    <P d={rr(-21, -10, 42, 5, 2, seed + 2)} c="#1B2850" />
+    <Star x={0} y={-16} r={5} seed={seed + 3} />
+  </g>);
+}
+/** a photo of Captain Zog (a Poster; w × h) */
+function CaptainPhoto({ x, y, w = 92, h = 72, seed = 25010 }: { x: number; y: number; w?: number; h?: number; seed?: number }) {
+  return (<Poster x={x} y={y} w={w} h={h} seed={seed}>
+    <P d={rr(-w / 2 + 8, -h / 2 + 12, w - 16, h - 20, 2, seed + 1)} c="#CDEBF8" />
+    <g transform="translate(0 6)"><CaptainFace s={1} seed={seed + 2} /></g>
+  </Poster>);
+}
+/** a poster with a crowd of small aliens (the followers) */
+function AlienCrowd({ x, y, w = 112, h = 70, seed = 25020 }: { x: number; y: number; w?: number; h?: number; seed?: number }) {
+  const ks = ['zib', 'pip', 'blorp', 'pip', 'zib'] as const;
+  return (<Poster x={x} y={y} w={w} h={h} seed={seed}>
+    <P d={rr(-w / 2 + 6, -h / 2 + 12, w - 12, h - 18, 2, seed + 1)} c="#DDF1D8" />
+    {ks.map((k, i) => <Alien key={i} x={-40 + i * 20} y={h / 2 - 8} h={34} kind={k} boil={false} armL={-20} armR={20} mouth="smile" seed={seed + 10 + i} />)}
+  </Poster>);
+}
+/** a bag of snacks for an alien's holdR (alien coordinates) */
+function SnackBag({ seed = 25030 }: { seed?: number }) {
+  return (<g transform="translate(28 -42)">
+    <P d={rr(-9, -18, 18, 24, 3, seed)} c={C.yellow} sh />
+    <P d={cut([[-9, -18], [-6, -22], [-3, -18], [0, -22], [3, -18], [6, -22], [9, -18]], seed + 1, 0.3)} c={C.orange} />
+    <Star x={0} y={-6} r={5} seed={seed + 2} />
+  </g>);
+}
+/** a paper crown for an alien's `hat` (origin = head centre) */
+function PaperCrown({ seed = 25040 }: { seed?: number }) {
+  return (<g>
+    <P d={cut([[-13, -14], [-13, -28], [-7, -21], [0, -31], [7, -21], [13, -28], [13, -14]], seed, 0.3)} c={C.yellow} sh />
+    <circle cx={0} cy={-22} r={1.8} fill={C.red} />
+  </g>);
+}
+/** a hand-written note with lines (a Poster) */
+function NoteSheet({ x, y, w = 70, h = 84, rot = 0, seed = 25050 }: { x: number; y: number; w?: number; h?: number; rot?: number; seed?: number }) {
+  return (<Poster x={x} y={y} w={w} h={h} rot={rot} seed={seed}>
+    <Txt x={0} y={-h / 2 + 22} s={12} t="MY NOTE" c={C.red} />
+    {[0, 1, 2, 3].map(i => <path key={i} d={`M${-w / 2 + 10} ${-6 + i * 11}h${w - 20 - (i === 3 ? 18 : 0)}`} stroke={C.navy} strokeWidth={1.6} opacity={0.6} strokeLinecap="round" />)}
+  </Poster>);
+}
+
 const SCENES: Record<string, Scene[]> = {
   backpack: [
     /* 1 · Mei's room, Saturday morning: "I have had this backpack for nine years." */
@@ -6931,6 +6982,102 @@ const SCENES: Record<string, Scene[]> = {
         <Alien x={540} y={298} h={122} kind="pip" flip armL={-20} armR={20} mouth="smile" seed={24815} />
       </> },
       { z: 0.4, node: <EmergencyKit x={400} y={304} s={1.3} empty seed={24816} /> },
+    ] },
+  ],
+  'alien-good-leader': [
+    /* 1 · Class topic: What makes a good leader? Zib, where did you find this picture? — I found it on the internet! */
+    { ...WIDE, layers: [
+      { z: -1, node: <>{schoolBg(600, 300, '#EFE7D2', 25100)}</> },
+      { z: -0.4, node: <Poster x={346} y={176} w={110} h={58} seed={25101}><Txt x={0} y={-4} s={13} t="LEADER" c={C.red} /><Txt x={0} y={16} s={18} t="?" c={C.navy} /></Poster> },
+      peek(570, 252),
+      { z: 0, node: <>
+        <Person x={58} y={302} h={158} who="lina" armL={-20} armR={14} mouth="smile" seed={25110} />
+        <Person x={130} y={300} h={160} who="sora" armL={-20} armR={14} mouth="smile" seed={25111} />
+        <Person x={252} y={300} h={156} who="mei" armL={-20} armR={-100} mouth="open" seed={25112} />
+        <Alien x={460} y={298} h={134} kind="zib" flip armL={150} animL="pc-pop" armR={20} mouth="open" seed={25113} />
+        <Alien x={522} y={298} h={120} kind="pip" flip armL={-20} armR={20} mouth="smile" seed={25114} />
+        <Alien x={575} y={298} h={114} kind="blorp" flip armL={-20} armR={20} mouth="smile" seed={25115} />
+      </> },
+    ] },
+    /* 2 · What is this? — This is a picture that I found on the internet. */
+    { ...SQ, layers: [
+      { z: -1, node: <>{schoolBg(300, 300, '#EFE7D2', 25200)}</> },
+      peek(272, 280),
+      { z: 0, node: <>
+        <Person x={40} y={306} h={164} who="sora" armL={-20} armR={-100} mouth="open" seed={25210} />
+        <Alien x={206} y={304} h={134} kind="zib" flip armL={150} animL="pc-pop" armR={20} mouth="open" seed={25211} />
+      </> },
+      { z: 0.9, node: <><Desk x={-30} y={266} w={360} seed={25220} /><Laptop x={125} y={246} s={1.3} seed={25221}><g transform="translate(0 -12)"><CaptainFace s={0.5} seed={25222} /></g></Laptop></> },
+    ] },
+    /* 3 · Who is this person? — He is Captain Zog. He is our leader! */
+    { ...SQ, layers: [
+      { z: -1, node: <>{schoolBg(300, 300, '#EFE7D2', 25300)}</> },
+      { z: -0.4, node: <CaptainPhoto x={134} y={196} w={92} h={72} seed={25310} /> },
+      peek(204, 252),
+      { z: 0, node: <>
+        <Person x={42} y={306} h={164} who="lina" armL={-20} armR={14} mouth="open" seed={25320} />
+        <Alien x={206} y={304} h={122} kind="pip" flip armL={-100} armR={20} mouth="smile" seed={25321} />
+      </> },
+    ] },
+    /* 4 · Thousands of aliens follow him. Who is a person that has influenced many people? — Captain Zog is a leader who has influenced a lot of people! */
+    { ...WIDE, layers: [
+      { z: -1, node: <>{schoolBg(600, 300, '#EFE7D2', 25400)}</> },
+      { z: -0.4, node: <AlienCrowd x={336} y={176} w={112} h={70} seed={25410} /> },
+      peek(570, 252),
+      { z: 0, node: <>
+        <Person x={58} y={302} h={158} who="lina" armL={-20} armR={14} mouth="smile" seed={25420} />
+        <Person x={130} y={300} h={154} who="mei" armL={-20} armR={14} mouth="smile" seed={25421} />
+        <Person x={198} y={300} h={162} who="sora" armL={-20} armR={-100} mouth="open" seed={25422} />
+        <Alien x={442} y={298} h={134} kind="zib" flip armL={150} animL="pc-cheer" armR={20} mouth="open" seed={25423} />
+        <Alien x={512} y={298} h={120} kind="pip" flip armL={-20} armR={20} mouth="smile" seed={25424} />
+        <Alien x={575} y={298} h={114} kind="blorp" flip armL={-20} armR={20} mouth="smile" seed={25425} />
+      </> },
+    ] },
+    /* 5 · What kind of movie is this? — This is a movie that makes people happy! — What is this movie like? */
+    { ...WIDE, layers: [
+      { z: -1, node: <>{room(600, 300, '#EDE4F6', 25500)}</> },
+      { z: -0.4, node: <Poster x={366} y={180} w={94} h={84} seed={25510}><Txt x={0} y={-30} s={11} t="MOVIE" c={C.red} /><g transform="translate(0 4)"><CaptainFace s={0.8} seed={25511} /></g><Heart x={0} y={32} s={0.7} /></Poster> },
+      peek(540, 232),
+      { z: 0, node: <>
+        <Alien x={62} y={298} h={122} kind="pip" armL={-20} armR={20} mouth="o" seed={25520} />
+        <Person x={150} y={300} h={158} who="sora" armL={-20} armR={14} mouth="smile" seed={25521} />
+        <Alien x={258} y={298} h={118} kind="blorp" flip armL={150} animL="pc-cheer" armR={20} mouth="open" seed={25522} />
+        <Person x={469} y={300} h={160} who="lina" flip armL={-20} armR={14} mouth="o" seed={25523} />
+        <Person x={540} y={300} h={156} who="mei" flip armL={-20} armR={14} mouth="smile" seed={25524} />
+      </> },
+    ] },
+    /* 6 · A good leader is peaceful and fair. — Yes! A leader that helps others is great. */
+    { ...SQ, layers: [
+      { z: -1, node: <>{room(300, 300, '#E6F4EA', 25600)}</> },
+      { z: -0.4, node: <><Heart x={112} y={196} s={1.8} /><Heart x={152} y={222} s={1.1} c="#F29B9B" /><Star x={134} y={168} r={9} seed={25610} /></> },
+      peek(206, 252),
+      { z: 0, node: <>
+        <Person x={40} y={306} h={162} who="mei" armL={-20} armR={14} mouth="smile" seed={25620} />
+        <Alien x={206} y={304} h={134} kind="zib" flip armL={150} animL="pc-wave" armR={20} mouth="smile" seed={25621} />
+      </> },
+    ] },
+    /* 7 · This is a note I wrote about good leaders. — A good leader is a person who listens. */
+    { ...SQ, layers: [
+      { z: -1, node: <>{schoolBg(300, 300, '#EFE7D2', 25700)}</> },
+      { z: -0.4, node: <NoteSheet x={140} y={196} w={66} h={84} rot={-3} seed={25710} /> },
+      peek(206, 252),
+      { z: 0, node: <>
+        <Person x={40} y={306} h={162} who="mei" armL={-20} armR={-100} mouth="open" seed={25720} />
+        <Alien x={206} y={304} h={124} kind="blorp" flip armL={150} animL="pc-pop" armR={20} mouth="open" seed={25721} />
+      </> },
+    ] },
+    /* 8 · What makes a good leader? — A leader who listens and helps people! — A leader who shares snacks! */
+    { ...WIDE, layers: [
+      { z: -1, node: <>{schoolBg(600, 300, '#EFE7D2', 25800)}</> },
+      peek(540, 252),
+      { z: 0, node: <>
+        <Person x={56} y={302} h={158} who="lina" armL={-20} armR={14} mouth="open" seed={25810} />
+        <Person x={118} y={302} h={160} who="sora" armL={-20} armR={14} mouth="smile" seed={25811} />
+        <Person x={188} y={300} h={156} who="mei" armL={-20} armR={14} mouth="smile" seed={25812} />
+        <Alien x={263} y={298} h={134} kind="zib" armL={150} animL="pc-wave" armR={20} mouth="open" seed={25813} />
+        <Alien x={469} y={298} h={116} kind="blorp" flip armL={-100} armR={20} mouth="open" hat={<PaperCrown seed={25814} />} holdR={<SnackBag seed={25815} />} seed={25816} />
+        <Alien x={540} y={298} h={122} kind="pip" flip armL={-20} armR={20} mouth="smile" seed={25817} />
+      </> },
     ] },
   ],
 
