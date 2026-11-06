@@ -2099,6 +2099,81 @@ function nzBg(w: number, seed: number, sky = '#CDEBF8'): Layer[] {
   ];
 }
 
+/* ---------- props for alien-hawaii-trip (v63: G7 U5 My Brother in Hawaii) ---------- */
+/** a paper dolphin, jumping: body centre (x, y), about 84 wide at s=1; faces right (flip = left); rot tilts it along its jump */
+function Dolphin({ x, y, s = 1, rot = 0, flip = false, seed = 17100 }: { x: number; y: number; s?: number; rot?: number; flip?: boolean; seed?: number }) {
+  return (<g transform={`translate(${x} ${y}) rotate(${flip ? -rot : rot}) scale(${flip ? -s : s} ${s})`}><g className="pc-bob">
+    <P d={cut([[-28, -1], [-45, -13], [-40, 0], [-45, 13]], seed, 0.3)} c="#6F8FB0" sh />
+    <P d={blob(-6, 0, 29, 10.5, seed + 1, 0.05)} c="#7F9BB8" sh />
+    <P d={blob(-2, 4.5, 21, 5, seed + 2, 0.05)} c="#E6EEF5" />
+    <P d={cut([[-10, -8], [3, -8], [-7, -23]], seed + 3, 0.3)} c="#6F8FB0" />
+    <P d={blob(27, 1.5, 9, 4.2, seed + 4, 0.05)} c="#7F9BB8" />
+    <P d={cut([[4, 7], [-6, 7], [-12, 18]], seed + 5, 0.3)} c="#6F8FB0" />
+    <circle cx={16} cy={-3} r={2} fill="#231915" /><circle cx={16.6} cy={-3.4} r={0.7} fill="#fff" />
+    {L('M22 4Q27 6 32 3', '#4E6E8E', 1.2)}
+  </g></g>);
+}
+/** a surfboard seen from the side, centre (x, y), about 72 long at s=1 */
+function SurfBoard({ x, y, s = 1, rot = 0, c = C.orange, seed = 17110 }: { x: number; y: number; s?: number; rot?: number; c?: string; seed?: number }) {
+  return (<g transform={`translate(${x} ${y}) rotate(${rot}) scale(${s})`}>
+    <P d={blob(0, 0, 36, 5.5, seed, 0.04)} c={c} sh />
+    <path d="M-26 0H26" stroke="#FFFDF6" strokeWidth={2.2} strokeLinecap="round" />
+  </g>);
+}
+/** one fried egg seen from the side-top: white blob with a yolk; centre (x, y), about 32 wide at s=1 */
+function FriedEgg({ x, y, s = 1, seed = 17115 }: { x: number; y: number; s?: number; seed?: number }) {
+  return (<g transform={`translate(${x} ${y}) scale(${s})`}>
+    <P d={blob(0, 0, 16, 5, seed, 0.08)} c="#FFFDF6" sh /><ellipse cx={2} cy={-1} rx={4.6} ry={2.8} fill="#F6B93B" />
+  </g>);
+}
+/** a patty (bun, lettuce, meat) with `eggs` fried eggs piled on top; base centre (x, y); 10 eggs are about 92 tall at s=1 */
+function EggBurger({ x, y, s = 1, eggs = 1, seed = 17120 }: { x: number; y: number; s?: number; eggs?: number; seed?: number }) {
+  return (<g transform={`translate(${x} ${y}) scale(${s})`}>
+    <P d={rr(-22, -10, 44, 10, 5, seed)} c="#E3B066" sh />
+    <P d={rr(-24, -18, 48, 8, 3, seed + 1, 0.5)} c="#7A4A2E" sh />
+    <P d={rr(-25, -21, 50, 4, 2, seed + 2, 0.5)} c="#7DB868" />
+    {Array.from({ length: eggs }, (_, i) => <g key={i}>
+      <P d={blob((i % 2 ? 1 : -1) * 1.5, -24 - i * 7, 17 + (i % 3) * 1.6, 5.2, seed + 3 + i, 0.16)} c="#FFFDF6" sh /><ellipse cx={(i % 3 - 1) * 5} cy={-25 - i * 7} rx={5} ry={3.4} fill="#F6B93B" /><ellipse cx={(i % 3 - 1) * 5 - 1.4} cy={-26.2 - i * 7} rx={1.5} ry={0.9} fill="#FFE9A8" />
+    </g>)}
+  </g>);
+}
+/** a small cafe front on the ground: red/white awning, sign "CAFE", window and door; base centre (x, y), w wide, about 140 tall */
+function CafeFront({ x, y, w = 110, seed = 17130 }: { x: number; y: number; w?: number; seed?: number }) {
+  const n = 6, sw = (w + 8) / n;
+  return (<g transform={`translate(${x} ${y})`}>
+    <P d={rr(-w / 2, -108, w, 108, 3, seed)} c="#F6E3C0" sh />
+    <P d={rr(-w / 2 + 8, -78, 40, 42, 3, seed + 1)} c="#CDEBF8" /><path d={`M${-w / 2 + 28} -78V-36M${-w / 2 + 8} -57H${-w / 2 + 48}`} stroke="#fff" strokeWidth={2} />
+    <P d={rr(w / 2 - 40, -80, 30, 80, 3, seed + 2)} c={C.wood} sh /><circle cx={w / 2 - 15} cy={-40} r={2.2} fill={C.yellow} />
+    {Array.from({ length: n }, (_, i) => <P key={i} d={rr(-w / 2 - 4 + i * sw, -112, sw, 24, 3, seed + 3 + i, 0.3)} c={i % 2 ? '#FFFDF6' : C.red} sh />)}
+    <P d={rr(-30, -142, 60, 26, 5, seed + 12)} c={C.wood2} sh /><Txt x={0} y={-123} s={16} t="CAFE" c="#fff" />
+  </g>);
+}
+/** what a blog page looks like on a Laptop screen (children of Laptop; screen is about x −37..37, y −29..7) */
+function BlogPage({ seed = 17140 }: { seed?: number }) {
+  return (<g>
+    <rect x={-37} y={-29} width={74} height={9} fill={C.blue} /><Txt x={0} y={-21.5} s={7} t="BLOG" c="#fff" />
+    <P d={rr(-33, -17, 28, 20, 2, seed)} c={C.sea} /><P d={blob(-19, -4, 12, 4, seed + 1)} c="#EAF6FF" />
+    <path d="M-1 -14H32M-1 -9H32M-1 -4H26M-1 1H30" stroke="#9AA3B5" strokeWidth={2} strokeLinecap="round" />
+  </g>);
+}
+/** a red tour-guide cap for an alien's `hat` */
+function TourCap({ seed = 17150 }: { seed?: number }) {
+  return <g><P d={blob(0, -15, 19.5, 10.5, seed)} c={C.red} sh /><P d={rr(-17, -13, 34, 6, 2, seed + 1)} c="#B23129" /><P d={rr(-9, -10, 18, 4, 2, seed + 2)} c="#8F2620" /><P d={blob(0, -20, 5.6, 4.6, seed + 3)} c={C.yellow} /></g>;
+}
+/** Hawaii beach: sky, a green volcano hill, two bands of sea, a foam line and sand (returns layers; spread it, then add a z −0.45 layer for palms and props). Characters stand on the sand (feet y 296–306). */
+function hawaiiBg(w: number, seed: number, sky = '#CDEBF8'): Layer[] {
+  return [
+    { z: -1, node: <><rect x={-40} y={-40} width={w + 80} height={380} fill={sky} /><Cloud x={w * 0.2} y={60} s={0.7} seed={seed} cls="pc-drift" /><Cloud x={w * 0.84} y={50} s={0.55} seed={seed + 1} cls="pc-drift2" /></> },
+    { z: -0.8, node: <>
+      <P d={cut([[w * 0.5, 200], [w * 0.64, 150], [w * 0.72, 146], [w * 0.92, 200]], seed + 2, 0.8)} c="#7FA58A" />
+      <P d={band(-40, w + 40, 196, 3, 3, 340, seed + 3)} c={C.sea} />
+      <P d={band(-40, w + 40, 214, 3, 2.5, 340, seed + 4, 1)} c={C.sea2} /></> },
+    { z: -0.55, node: <>
+      <P d={band(-40, w + 40, 236, 4, 2, 340, seed + 5)} c="#EAF6FF" />
+      <P d={band(-40, w + 40, 246, 4, 2, 340, seed + 6, 1)} c={C.sand} /></> },
+  ];
+}
+
 const SCENES: Record<string, Scene[]> = {
   backpack: [
     /* 1 · Mei's room, Saturday morning: "I have had this backpack for nine years." */
@@ -5581,6 +5656,132 @@ const SCENES: Record<string, Scene[]> = {
         <Alien x={526} y={296} h={116} kind="blorp" flip look={-4} armL={-20} armR={20} mouth="smile" seed={17025} />
       </> },
       { z: 0.9, node: <><P d={rr(560, 248, 100, 70, 16, 17030, 1.4)} c={C.leaf} sh /><P d={blob(604, 250, 44, 13, 17031)} c={C.leaf2} /></> },
+    ] },
+  ],
+  'alien-hawaii-trip': [
+    /* 1 · Hawaii beach: Zib, how old is your brother? — He is three hundred years old! */
+    { ...WIDE, layers: [
+      ...hawaiiBg(600, 17200),
+      { z: -0.45, node: <>
+        <Palm x={338} y={254} s={0.95} seed={17210} /><Palm x={384} y={258} s={0.7} seed={17211} />
+        <UFO x={452} y={128} s={0.46} seed={17212} />
+      </> },
+      peek(568, 272),
+      { z: 0, node: <>
+        <Person x={60} y={298} h={168} who="sora" armL={-20} armR={14} mouth="open" seed={17220} />
+        <Person x={146} y={298} h={158} who="lina" armL={150} animL="pc-wave" armR={14} mouth="smile" seed={17221} />
+        <Person x={238} y={298} h={164} who="mei" armL={-20} armR={-100} mouth="open" seed={17222} />
+        <Alien x={440} y={296} h={132} kind="zib" flip armL={160} animL="pc-cheer" armR={-20} mouth="open" seed={17223} />
+        <Alien x={512} y={296} h={120} kind="pip" flip armL={-20} armR={20} mouth="smile" seed={17224} />
+        <Alien x={568} y={296} h={114} kind="blorp" flip look={6} armL={-20} armR={20} mouth="smile" seed={17225} />
+      </> },
+      { z: 0.9, node: <><P d={blob(16, 310, 44, 20, 17230, 0.1)} c={C.leaf} sh /><P d={blob(590, 312, 40, 18, 17231, 0.1)} c={C.green2} sh /></> },
+    ] },
+    /* 2 · Does he work here? — Yes, he does. He is a tour guide! */
+    { ...SQ, layers: [
+      ...hawaiiBg(300, 17300),
+      { z: -0.3, node: <>
+        <Palm x={92} y={262} s={0.7} seed={17310} />
+        <Signpost x={138} y={264} s={1.25} t="TOUR" seed={17311} />
+      </> },
+      peek(206, 252),
+      { z: 0, node: <>
+        <Person x={42} y={306} h={166} who="sora" armL={-20} armR={-100} mouth="open" seed={17320} />
+        <Alien x={208} y={300} h={134} kind="zib" flip armL={150} animL="pc-cheer" armR={-20} mouth="open" seed={17321} />
+      </> },
+      { z: 0.9, node: <><P d={blob(16, 306, 52, 22, 17330, 0.1)} c={C.leaf} sh /><P d={blob(286, 308, 44, 20, 17331, 0.1)} c={C.green2} sh /></> },
+    ] },
+    /* 3 · Does he write a blog? — Yes, he does. He writes about nature. */
+    { ...SQ, layers: [
+      ...hawaiiBg(300, 17400),
+      { z: -0.2, node: <Laptop x={124} y={238} s={1.05} seed={17410}><BlogPage seed={17411} /></Laptop> },
+      peek(206, 252),
+      { z: 0, node: <>
+        <Person x={42} y={306} h={166} who="lina" armL={-20} armR={-100} mouth="open" seed={17420} />
+        <Alien x={208} y={300} h={134} kind="zib" flip armL={150} animL="pc-cheer" armR={-20} mouth="open" seed={17421} />
+      </> },
+      { z: 0.9, node: <><Table x={68} y={262} w={112} seed={17430} /><P d={blob(16, 306, 52, 22, 17431, 0.1)} c={C.leaf} sh /><P d={blob(286, 308, 44, 20, 17432, 0.1)} c={C.green2} sh /></> },
+    ] },
+    /* 4 · Look! He is in the sea! — Does he surf? Yes, he does. He surfs on the weekend! */
+    { ...WIDE, layers: [
+      ...hawaiiBg(600, 17500),
+      { z: -0.45, node: <>
+        <P d={blob(334, 232, 52, 10, 17510, 0.08)} c="#F2FAFF" sh /><P d={blob(318, 226, 30, 8, 17511, 0.1)} c={C.sea2} />
+        <SurfBoard x={334} y={226} s={0.9} rot={-6} c={C.orange} seed={17512} />
+        <Alien x={334} y={224} h={66} kind="zib" hat={<TourCap seed={17513} />} armL={80} armR={-80} mouth="open" boil={false} seed={17514} />
+      </> },
+      peek(586, 284),
+      { z: 0, node: <>
+        <Person x={60} y={298} h={168} who="sora" armL={-20} armR={-100} mouth="smile" seed={17520} />
+        <Person x={140} y={298} h={158} who="lina" armL={150} animL="pc-wave" armR={14} mouth="smile" seed={17521} />
+        <Person x={223} y={298} h={164} who="mei" armL={-20} armR={-100} mouth="open" seed={17522} />
+        <Alien x={424} y={296} h={132} kind="zib" flip armL={160} animL="pc-cheer" armR={-20} mouth="open" seed={17523} />
+        <Alien x={484} y={296} h={120} kind="pip" flip armL={-20} armR={20} mouth="smile" seed={17524} />
+        <Alien x={534} y={296} h={114} kind="blorp" flip look={-4} armL={-20} armR={20} mouth="smile" seed={17525} />
+      </> },
+      { z: 0.9, node: <><P d={rr(562, 250, 100, 70, 16, 17530, 1.4)} c={C.leaf} sh /><P d={blob(606, 252, 44, 13, 17531)} c={C.leaf2} /></> },
+    ] },
+    /* 5 · Does he swim with dolphins? — No, he does not. He surfs with them! */
+    { ...WIDE, layers: [
+      ...hawaiiBg(600, 17600),
+      { z: -0.45, node: <>
+        <Dolphin x={316} y={168} s={0.85} rot={-28} seed={17610} />
+        <Dolphin x={414} y={176} s={0.75} rot={24} flip seed={17611} />
+        <P d={blob(362, 232, 50, 10, 17612, 0.08)} c="#F2FAFF" sh /><P d={blob(348, 226, 28, 8, 17613, 0.1)} c={C.sea2} />
+        <SurfBoard x={362} y={226} s={0.9} rot={4} c={C.yellow} seed={17614} />
+        <Alien x={362} y={224} h={66} kind="zib" hat={<TourCap seed={17615} />} armL={150} animL="pc-cheer" armR={-80} mouth="open" boil={false} seed={17616} />
+      </> },
+      peek(586, 284),
+      { z: 0, node: <>
+        <Alien x={62} y={298} h={122} kind="pip" armL={-20} armR={-100} mouth="open" seed={17620} />
+        <Person x={152} y={298} h={164} who="mei" armL={-20} armR={14} mouth="smile" seed={17621} />
+        <Alien x={260} y={296} h={132} kind="zib" armL={160} animL="pc-cheer" armR={-20} mouth="open" seed={17622} />
+        <Alien x={460} y={296} h={116} kind="blorp" flip look={-4} armL={150} animL="pc-cheer" armR={-20} mouth="open" seed={17623} />
+      </> },
+      { z: 0.9, node: <><P d={rr(562, 250, 100, 70, 16, 17630, 1.4)} c={C.leaf} sh /><P d={blob(606, 252, 44, 13, 17631)} c={C.leaf2} /></> },
+    ] },
+    /* 6 · Does he know a popular cafe? — Yes, he does. The owner is his friend! */
+    { ...SQ, layers: [
+      ...hawaiiBg(300, 17700),
+      { z: -0.3, node: <CafeFront x={125} y={266} w={104} seed={17710} /> },
+      peek(206, 252),
+      { z: 0, node: <>
+        <Person x={42} y={306} h={166} who="sora" armL={-20} armR={-100} mouth="open" seed={17720} />
+        <Alien x={208} y={300} h={134} kind="zib" flip armL={150} animL="pc-cheer" armR={-20} mouth="smile" seed={17721} />
+      </> },
+      { z: 0.9, node: <><P d={blob(16, 306, 52, 22, 17730, 0.1)} c={C.leaf} sh /><P d={blob(286, 308, 44, 20, 17731, 0.1)} c={C.green2} sh /></> },
+    ] },
+    /* 7 · Does Blorp like fried eggs? — Yes, I do! Ten eggs on top of the patty! */
+    { ...SQ, layers: [
+      ...hawaiiBg(300, 17800),
+      { z: -0.2, node: <EggBurger x={125} y={264} s={1.2} eggs={10} seed={17810} /> },
+      peek(206, 252),
+      { z: 0, node: <>
+        <Alien x={42} y={300} h={122} kind="pip" armL={-20} armR={-100} mouth="o" seed={17820} />
+        <Alien x={208} y={300} h={128} kind="blorp" flip armL={150} animL="pc-cheer" armR={-20} mouth="open" seed={17821} />
+      </> },
+      { z: 0.9, node: <><Table x={70} y={264} w={108} seed={17830} /><P d={blob(16, 306, 52, 22, 17831, 0.1)} c={C.leaf} sh /><P d={blob(286, 308, 44, 20, 17832, 0.1)} c={C.green2} sh /></> },
+    ] },
+    /* 8 · evening — He does not miss Zog. He enjoys surfing! — What a wonderful life! */
+    { ...WIDE, layers: [
+      ...hawaiiBg(600, 17900, '#F8D5A8'),
+      { z: -0.9, node: <Sun x={372} y={176} r={30} seed={17910} /> },
+      { z: -0.45, node: <>
+        <Palm x={592} y={258} s={0.8} seed={17911} />
+        <P d={blob(372, 234, 40, 9, 17912, 0.08)} c="#F2FAFF" sh />
+        <SurfBoard x={372} y={230} s={0.8} rot={-4} c={C.orange} seed={17913} />
+        <Alien x={372} y={228} h={58} kind="zib" hat={<TourCap seed={17914} />} armL={150} animL="pc-wave" armR={-80} mouth="smile" boil={false} seed={17915} />
+      </> },
+      peek(586, 284),
+      { z: 0, node: <>
+        <Person x={56} y={298} h={168} who="sora" armL={150} animL="pc-cheer" armR={14} mouth="open" seed={17920} />
+        <Person x={132} y={298} h={158} who="lina" armL={150} animL="pc-wave" armR={14} mouth="smile" seed={17921} />
+        <Alien x={227} y={296} h={132} kind="zib" armL={160} animL="pc-cheer" armR={-20} mouth="open" seed={17922} />
+        <Alien x={304} y={296} h={118} kind="pip" armL={150} animL="pc-cheer" armR={-150} animR="pc-cheer2" mouth="smile" seed={17923} />
+        <Person x={442} y={298} h={164} who="mei" flip armL={-20} armR={-100} mouth="open" seed={17924} />
+        <Alien x={526} y={296} h={116} kind="blorp" flip look={-4} armL={-20} armR={20} mouth="smile" seed={17925} />
+      </> },
+      { z: 0.9, node: <><P d={rr(562, 250, 100, 70, 16, 17930, 1.4)} c={C.leaf} sh /><P d={blob(606, 252, 44, 13, 17931)} c={C.leaf2} /></> },
     ] },
   ],
 
