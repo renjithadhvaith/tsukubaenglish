@@ -12,6 +12,7 @@ import { store } from '../lib/core';
 import { drawingFor } from '../data/drawings';
 import { say, speakLine } from '../lib/speech';
 import { sfx } from '../lib/sfx';
+import { critterKeyFor, cuteKey, playCritter, stopCritter, preloadCritters, critterAudible } from '../lib/critters';
 import { DATA } from '../data/units';
 
 type Walker = [emoji: string, word: string, kind?: 'fly' | 'roll'];
@@ -181,12 +182,23 @@ function fill(bod: HTMLElement, emo: string) {
   const svg = drawingFor(emo);
   bod.className = 'ua-bod'; if (svg) bod.innerHTML = svg; else { bod.className += ' ua-emo'; bod.textContent = emo; }
 }
-/** v48: the word and the sound word are two separate lines. Both are in the American voice pack (voice-lines-v48-town.tsv);
-    the old single line "dog! Woof woof!" was never in the pack, so the robotic tablet voice read it. */
+/** v49: say the word (American voice), a short gap, then a REAL-sounding clip (woof woof, meow, ribbit, beep beep, ding dong…).
+    Clips are in public/sfx/critters/ (see lib/critters.ts). A word with no special sound gets a random cute pop.
+    If the clip cannot load, the old spoken sound word (still in the voice pack, voice-lines-v48-town.tsv) is read instead. */
+const GAP_MS = 380; /* the little breath between the word and its sound */
 let tapTok = 0;
 function sayTwo(word: string, ono: string) {
   const my = ++tapTok;
-  speakLine(word, 0.85, { onEnd: () => { if (my === tapTok) speakLine(ono, 0.85); } });
+  stopCritter();
+  const key = critterKeyFor(word) || cuteKey();
+  preloadCritters([key]); /* decoded while the word is being spoken, so the sound starts right on time */
+  speakLine(word, 0.85, { onEnd: () => {
+    if (my !== tapTok) return;
+    setTimeout(() => {
+      if (my !== tapTok) return;
+      void playCritter(key).then(ok => { if (!ok && my === tapTok && critterAudible()) speakLine(ono, 0.85); });
+    }, GAP_MS);
+  } });
 }
 /** tap: say the word + sound word, bubble, then a different character pops in */
 function tapChar(el: HTMLElement, swap = true) {
