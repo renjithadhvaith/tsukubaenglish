@@ -891,7 +891,7 @@ export const COMICS: Comic[] = [
     ],
   },
   {
-    id: 'lost-shoe', gid: 'g9', units: ['u1', 'u2', 'u3', 'u4', 'u5', 'u6'],
+    id: 'lost-shoe', gid: 'g9', units: ['u6', 'mix'],
     title: 'The Shoe with No Name', titleJa: '名前のない上ばき',
     blurb: 'Mei has lost a shoe. Only a red star shows which one.',
     panels: [
