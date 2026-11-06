@@ -2447,6 +2447,44 @@ function ChorusPhoto({ x, y, w = 92, h = 70, seed = 21300 }: { x: number; y: num
   </Poster>);
 }
 
+/* ---------- v68 alien-pop-culture props ---------- */
+function AnimeBand({ seed = 22900 }: { seed?: number }) {
+  return (<g>
+    <P d={rr(-19, -9, 38, 7, 3, seed)} c={C.red} />
+    <Star x={0} y={-5.5} r={5} seed={seed + 1} />
+  </g>);
+}
+function PaperSword({ seed = 22910 }: { seed?: number }) {
+  return (<g transform="translate(27 -50) rotate(18)">
+    <P d={rr(-3.5, -50, 7, 48, 2, seed)} c="#E4E7EC" sh />
+    <P d={rr(-10, -3, 20, 5, 2, seed + 1)} c={C.red} />
+    <P d={rr(-2.5, 2, 5, 11, 2, seed + 2)} c={C.wood} />
+  </g>);
+}
+function LongScroll({ x0, x1, y, seed = 22920 }: { x0: number; x1: number; y: number; seed?: number }) {
+  const n = Math.floor((x1 - x0) / 70);
+  return (<g>
+    <P d={rr(x0, y - 15, x1 - x0, 15, 2, seed)} c="#F6EBCB" sh />
+    {Array.from({ length: n }, (_, i) => { const cx = x0 + 40 + i * 70; return <g key={i}>
+      <P d={blob(cx, y - 8, 9, 5, seed + 3 + i)} c="#9CC9E8" />
+      <path d={`M${cx - 18} ${y - 4}q6 -8 12 0t12 0`} stroke={C.red2} strokeWidth={1.6} fill="none" />
+    </g>; })}
+    <P d={rr(x0 - 8, y - 20, 12, 25, 5, seed + 20)} c="#C9A06A" sh />
+    <P d={rr(x1 - 4, y - 20, 12, 25, 5, seed + 21)} c="#C9A06A" sh />
+  </g>);
+}
+function Drawings({ x, y, s = 1, seed = 22930 }: { x: number; y: number; s?: number; seed?: number }) {
+  return (<g transform={`translate(${x} ${y}) scale(${s})`}>
+    <P d={rr(-30, -8, 60, 8, 2, seed)} c="#F2F2EC" sh />
+    <P d={rr(-28, -15, 56, 8, 2, seed + 1)} c="#FFFFFF" />
+    <P d={rr(-31, -22, 60, 8, 2, seed + 2)} c="#F2F2EC" />
+    <g transform="rotate(-6 0 -34)"><P d={rr(-26, -48, 52, 28, 2, seed + 3)} c="#FFFFFF" sh />
+      <circle cx={0} cy={-34} r={9} fill="#FFE3B0" stroke={C.navy} strokeWidth={1.2} />
+      <circle cx={-3} cy={-36} r={1.3} fill={C.navy} /><circle cx={3} cy={-36} r={1.3} fill={C.navy} />
+      <path d="M-3 -31q3 3 6 0" stroke={C.red2} strokeWidth={1.2} fill="none" /></g>
+  </g>);
+}
+
 const SCENES: Record<string, Scene[]> = {
   backpack: [
     /* 1 · Mei's room, Saturday morning: "I have had this backpack for nine years." */
@@ -6463,6 +6501,105 @@ const SCENES: Record<string, Scene[]> = {
         <Alien x={570} y={296} h={114} kind="blorp" flip armL={160} animL="pc-cheer" armR={-20} mouth="open" seed={22125} />
       </> },
       { z: 0.9, node: <><Table x={288} y={262} w={134} seed={22130} /><Album x={355} y={258} s={1.05} open seed={22131} /></> },
+    ] },
+  ],
+  'alien-pop-culture': [
+    /* 1 · Culture Day. Zib, have you ever watched Japanese anime? — Yes, I have. I have watched it twice! */
+    { ...WIDE, layers: [
+      { z: -1, node: <>{schoolBg(600, 300, '#EFE7D2', 22000)}
+        <SlideScreen x={355} y={178} w={104} h={70} seed={22001}><Txt x={0} y={-6} s={15} t="ANIME" c={C.red} /><Heart x={-24} y={16} s={0.6} /><Star x={22} y={17} r={9} seed={22002} /></SlideScreen></> },
+      peek(570, 252),
+      { z: 0, node: <>
+        <Person x={58} y={302} h={158} who="lina" armL={-20} armR={14} mouth="smile" seed={22010} />
+        <Person x={150} y={300} h={154} who="mei" armL={-20} armR={14} mouth="smile" seed={22011} />
+        <Person x={251} y={300} h={162} who="sora" armL={-20} armR={-100} mouth="open" seed={22012} />
+        <Alien x={460} y={298} h={134} kind="zib" flip armL={150} animL="pc-wave" armR={20} mouth="open" seed={22013} />
+        <Alien x={525} y={298} h={120} kind="pip" flip armL={-20} armR={20} mouth="smile" seed={22014} />
+        <Alien x={578} y={298} h={114} kind="blorp" flip armL={-20} armR={20} mouth="smile" seed={22015} />
+      </> },
+    ] },
+    /* 2 · Pip, have you ever watched anime? — No, I have not. I have never watched it. */
+    { ...SQ, layers: [
+      { z: -1, node: <>{schoolBg(300, 300, '#EFE7D2', 22100)}</> },
+      { z: -0.4, node: <Poster x={134} y={190} w={92} h={50} seed={22110}><Txt x={0} y={-4} s={12} t="POP" c={C.red} /><Txt x={0} y={13} s={11} t="CULTURE" c={C.navy} /></Poster> },
+      peek(200, 252),
+      { z: 0, node: <>
+        <Person x={40} y={304} h={162} who="mei" armL={-20} armR={-100} mouth="open" seed={22120} />
+        <Alien x={202} y={304} h={128} kind="pip" flip armL={-20} armR={20} mouth="flat" look={-6} seed={22121} />
+      </> },
+    ] },
+    /* 3 · Zib, have you ever been to an anime event? — No, I have not. It is an adventure! */
+    { ...SQ, layers: [
+      { z: -1, node: <>{schoolBg(300, 300, '#EFE7D2', 22200)}</> },
+      { z: -0.4, node: <Poster x={125} y={190} w={84} h={54} seed={22210}><Txt x={0} y={-4} s={12} t="ANIME" c={C.red} /><Txt x={0} y={14} s={12} t="EVENT" c={C.navy} /></Poster> },
+      peek(204, 252),
+      { z: 0, node: <>
+        <Person x={42} y={306} h={166} who="sora" armL={-20} armR={-100} mouth="open" seed={22220} />
+        <Alien x={204} y={304} h={134} kind="zib" flip armL={150} animL="pc-pop" armR={20} mouth="open" seed={22221} />
+      </> },
+    ] },
+    /* 4 · An anime event! — Look! There are many genres here! — I have been to three events! Look at my fashion! */
+    { ...WIDE, layers: [
+      { z: -1, node: <>{room(600, 300, '#F6DDE6', 22300)}</> },
+      { z: -0.4, node: <Poster x={320} y={178} w={96} h={58} seed={22310}><Txt x={0} y={-4} s={14} t="ANIME" c={C.red} /><Txt x={0} y={15} s={14} t="EVENT" c={C.navy} /></Poster> },
+      peek(566, 252),
+      { z: 0, node: <>
+        <Person x={70} y={302} h={158} who="lina" armL={-20} armR={14} mouth="smile" seed={22320} />
+        <Person x={140} y={302} h={160} who="sora" armL={-20} armR={14} mouth="open" seed={22321} />
+        <Person x={208} y={300} h={162} who="mei" armL={-20} armR={-100} mouth="open" seed={22322} />
+        <Alien x={433} y={298} h={118} kind="blorp" flip armL={150} animL="pc-cheer" armR={20} mouth="open" bow="#E0447A" hat={<AnimeBand seed={22330} />} holdR={<PaperSword seed={22331} />} seed={22323} />
+        <Alien x={510} y={298} h={134} kind="zib" flip armL={-20} armR={20} mouth="smile" seed={22324} />
+        <Alien x={566} y={298} h={120} kind="pip" flip armL={-20} armR={20} mouth="o" seed={22325} />
+      </> },
+    ] },
+    /* 5 · At the museum. It is said that the roots of anime are old picture scrolls. — Wow! This scroll is so long! */
+    { ...WIDE, layers: [
+      { z: -1, node: <>{room(600, 300, '#EDE4D3', 22400)}</> },
+      peek(300, 282),
+      { z: 0, node: <>
+        <Person x={70} y={302} h={158} who="lina" armL={-20} armR={14} mouth="smile" seed={22410} />
+        <Person x={132} y={302} h={160} who="sora" armL={-20} armR={14} mouth="open" seed={22411} />
+        <Person x={202} y={300} h={162} who="mei" armL={-20} armR={-100} mouth="open" seed={22412} />
+        <Alien x={451} y={298} h={128} kind="pip" flip armL={150} animL="pc-pop" armR={20} mouth="open" seed={22413} />
+        <Alien x={520} y={298} h={134} kind="zib" flip armL={-20} armR={20} mouth="o" seed={22414} />
+        <Alien x={575} y={298} h={114} kind="blorp" flip armL={-20} armR={20} mouth="o" seed={22415} />
+      </> },
+      { z: 0.9, node: <><Desk x={-10} y={268} w={620} seed={22420} /><LongScroll x0={30} x1={570} y={262} seed={22421} /></> },
+    ] },
+    /* 6 · Animation is made from many drawings. — I have drawn one hundred pictures! */
+    { ...SQ, layers: [
+      { z: -1, node: <>{schoolBg(300, 300, '#EFE7D2', 22500)}</> },
+      peek(272, 280),
+      { z: 0, node: <>
+        <Person x={42} y={306} h={162} who="lina" armL={-20} armR={-100} mouth="open" seed={22510} />
+        <Alien x={202} y={304} h={128} kind="pip" flip armL={150} animL="pc-wave" armR={20} mouth="open" seed={22511} />
+      </> },
+      { z: 0.9, node: <><Desk x={-30} y={266} w={360} seed={22520} /><Drawings x={125} y={262} s={1.15} seed={22521} /></> },
+    ] },
+    /* 7 · What makes you happy, Blorp? — Anime songs make me happy! */
+    { ...SQ, layers: [
+      { z: -1, node: <>{room(300, 300, '#E6DAF4', 22600)}</> },
+      { z: -0.4, node: <><Note x={104} y={168} s={0.9} c={C.red} seed={22610} /><Note x={146} y={190} s={0.8} c={C.blue} seed={22611} /><Heart x={124} y={218} s={0.6} /></> },
+      peek(204, 252),
+      { z: 0, node: <>
+        <Person x={40} y={306} h={162} who="mei" armL={-20} armR={14} mouth="open" seed={22620} />
+        <Alien x={204} y={304} h={124} kind="blorp" flip armL={-100} armR={20} mouth="open" seed={22621} />
+      </> },
+      { z: 0.9, node: <Mic x={122} y={274} s={1.25} seed={22630} /> },
+    ] },
+    /* 8 · What did you learn from the story? — Japanese pop culture is special. It is global! — Zog needs anime, too! */
+    { ...WIDE, layers: [
+      { z: -1, node: <>{schoolBg(600, 300, '#EFE7D2', 22700)}
+        <Window x={330} y={116} w={80} h={70} seed={22701}><UFO x={370} y={158} s={0.5} seed={22702} /></Window></> },
+      peek(540, 252),
+      { z: 0, node: <>
+        <Person x={56} y={302} h={158} who="lina" armL={-20} armR={14} mouth="open" seed={22710} />
+        <Person x={118} y={302} h={160} who="sora" armL={-20} armR={14} mouth="smile" seed={22711} />
+        <Person x={188} y={300} h={156} who="mei" armL={-20} armR={14} mouth="smile" seed={22712} />
+        <Alien x={263} y={298} h={134} kind="zib" armL={150} animL="pc-wave" armR={20} mouth="open" seed={22713} />
+        <Alien x={469} y={298} h={116} kind="blorp" flip armL={-20} armR={-100} mouth="open" seed={22714} />
+        <Alien x={540} y={298} h={122} kind="pip" flip armL={-20} armR={20} mouth="smile" seed={22715} />
+      </> },
     ] },
   ],
 
