@@ -2564,6 +2564,54 @@ function Runway({ y = 270, w = 640, seed = 23080 }: { y?: number; w?: number; se
   </g>);
 }
 
+/* ---------- v70 alien-disaster-drill props ---------- */
+/** a yellow safety helmet for an alien's `hat` (origin = head centre); for a Person use holdR={<g transform="translate(0 -95)"><SafetyHat s={0.8} /></g>} */
+function SafetyHat({ s = 1, seed = 24000 }: { s?: number; seed?: number }) {
+  return (<g transform={`scale(${s})`}>
+    <P d={blob(0, -19, 16, 9, seed, 0.03)} c={C.yellow} sh />
+    <P d={rr(-3, -28, 6, 12, 2, seed + 1)} c={C.orange} />
+    <P d={rr(-19, -14, 38, 4, 2, seed + 2)} c={C.orange} />
+  </g>);
+}
+/** a red fire extinguisher (base centre (x, y); about 56 tall at s=1) */
+function Extinguisher({ x, y, s = 1, seed = 24010 }: { x: number; y: number; s?: number; seed?: number }) {
+  return (<g transform={`translate(${x} ${y}) scale(${s})`}>
+    <P d={rr(-9, -42, 18, 42, 6, seed)} c={C.red} sh />
+    <P d={rr(-4, -50, 8, 10, 2, seed + 1)} c="#3A3A46" />
+    <P d={rr(-9, -54, 17, 5, 2, seed + 2)} c="#3A3A46" />
+    <path d="M4 -48Q18 -46 16 -30" stroke="#3A3A46" strokeWidth={2.4} fill="none" strokeLinecap="round" />
+    <P d={rr(-6, -30, 12, 14, 2, seed + 3)} c="#FFFDF6" />
+    <circle cx={0} cy={-38} r={2.6} fill={C.yellow} />
+  </g>);
+}
+/** an emergency kit box (base centre (x, y); ~34 tall, 46 wide at s=1); empty = open lid, nothing inside, crumbs */
+function EmergencyKit({ x, y, s = 1, empty = false, seed = 24020 }: { x: number; y: number; s?: number; empty?: boolean; seed?: number }) {
+  return (<g transform={`translate(${x} ${y}) scale(${s})`}>
+    <P d={rr(-23, -26, 46, 26, 4, seed)} c={empty ? '#C9473D' : C.red} sh />
+    {empty ? <>
+      <P d={rr(-19, -23, 38, 8, 2, seed + 1)} c="#6B2E26" />
+      <g transform="translate(-23 -26) rotate(-52)"><P d={rr(0, -22, 46, 22, 4, seed + 2)} c={C.red} sh /><P d={rr(18, -17, 10, 12, 1, seed + 3)} c="#FFFDF6" /></g>
+      {[[-12, 6], [-2, 3], [10, 5], [18, 8]].map(([cx, cy], i) => <circle key={i} cx={cx} cy={cy} r={1.6} fill="#E0B070" />)}
+    </> : <>
+      <P d={rr(-23, -34, 46, 10, 4, seed + 1)} c={C.red2} />
+      <P d={rr(-5, -22, 10, 18, 1, seed + 2)} c="#FFFDF6" /><P d={rr(-10, -17, 20, 8, 1, seed + 3)} c="#FFFDF6" />
+      <P d={rr(-9, -40, 18, 7, 3, seed + 4)} c="#3A3A46" />
+    </>}
+  </g>);
+}
+/** a photo of Blorp in a yellow safety hat (a Poster; children at 0,0) */
+function BlorpPhoto({ x, y, w = 92, h = 72, seed = 24030 }: { x: number; y: number; w?: number; h?: number; seed?: number }) {
+  return (<Poster x={x} y={y} w={w} h={h} seed={seed}>
+    <P d={rr(-w / 2 + 8, -h / 2 + 12, w - 16, h - 20, 2, seed + 1)} c="#CDEBF8" />
+    <path d="M-10 -8L-14 -26M10 -8L14 -26" stroke="#F29A7A" strokeWidth={3} fill="none" strokeLinecap="round" />
+    <circle cx={-14} cy={-27} r={4.4} fill="#fff" stroke="#D97B5C" strokeWidth={1} /><circle cx={14} cy={-27} r={4.4} fill="#fff" stroke="#D97B5C" strokeWidth={1} />
+    <circle cx={-14} cy={-27} r={1.8} fill="#231915" /><circle cx={14} cy={-27} r={1.8} fill="#231915" />
+    <P d={blob(0, 4, 22, 18, seed + 2, 0.05)} c="#F29A7A" />
+    <g transform="translate(0 -1) scale(0.7)"><P d={blob(0, -19, 16, 9, seed + 3, 0.03)} c={C.yellow} /><P d={rr(-19, -14, 38, 4, 2, seed + 4)} c={C.orange} /></g>
+    <path d="M-6 8q6 5 12 0" stroke="#6B2E26" strokeWidth={1.8} fill="none" strokeLinecap="round" />
+  </Poster>);
+}
+
 const SCENES: Record<string, Scene[]> = {
   backpack: [
     /* 1 · Mei's room, Saturday morning: "I have had this backpack for nine years." */
@@ -6783,6 +6831,106 @@ const SCENES: Record<string, Scene[]> = {
         <Alien x={469} y={298} h={116} kind="blorp" flip armL={-20} armR={-100} mouth="open" hat={<HatStack n={1} seed={23835} />} seed={23836} />
         <Alien x={540} y={298} h={122} kind="pip" flip armL={-20} armR={20} mouth="smile" holdR={<BottleJacket seed={23837} />} seed={23838} />
       </> },
+    ] },
+  ],
+  'alien-disaster-drill': [
+    /* 1 · Disaster drill day! Zib, do you know where the local shelter is? — No, I do not know where it is. */
+    { ...WIDE, layers: [
+      { z: -1, node: <>{schoolBg(600, 300, '#EFE7D2', 24100)}</> },
+      { z: -0.4, node: <Poster x={340} y={176} w={104} h={62} seed={24101}><Txt x={0} y={-5} s={12} t="DISASTER" c={C.red} /><Txt x={0} y={15} s={15} t="DRILL" c={C.navy} /></Poster> },
+      peek(570, 252),
+      { z: 0, node: <>
+        <Person x={58} y={302} h={158} who="lina" armL={-20} armR={14} mouth="smile" seed={24110} />
+        <Person x={130} y={300} h={154} who="mei" armL={-20} armR={14} mouth="smile" seed={24111} />
+        <Person x={211} y={300} h={162} who="sora" armL={-20} armR={-100} mouth="open" seed={24112} />
+        <Alien x={450} y={298} h={134} kind="zib" flip armL={-20} armR={20} mouth="o" look={-6} seed={24113} />
+        <Alien x={518} y={298} h={120} kind="pip" flip armL={-20} armR={20} mouth="smile" seed={24114} />
+        <Alien x={575} y={298} h={114} kind="blorp" flip armL={-20} armR={20} mouth="smile" seed={24115} />
+      </> },
+    ] },
+    /* 2 · I was wondering if you knew where it is. — I know where the local shelter is! */
+    { ...SQ, layers: [
+      { z: -1, node: <>{gymBg(300, 300, 24200)}</> },
+      { z: -0.4, node: <Poster x={125} y={186} w={84} h={50} seed={24210}><Txt x={0} y={-4} s={12} t="SHELTER" c={C.green2} /><Txt x={0} y={13} s={11} t="GYM →" c={C.navy} /></Poster> },
+      peek(204, 232),
+      { z: 0, node: <>
+        <Alien x={40} y={304} h={134} kind="zib" armL={-20} armR={20} mouth="o" look={6} seed={24220} />
+        <Person x={204} y={306} h={162} who="mei" flip armL={-20} armR={-100} mouth="open" seed={24221} />
+      </> },
+    ] },
+    /* 3 · Do you know where the fire extinguisher is? — I know where it is! It is in the corner! */
+    { ...SQ, layers: [
+      { z: -1, node: <>{schoolBg(300, 300, '#EFE7D2', 24300)}</> },
+      { z: -0.4, node: <Extinguisher x={125} y={268} s={1.7} seed={24310} /> },
+      peek(206, 252),
+      { z: 0, node: <>
+        <Person x={42} y={306} h={164} who="lina" armL={-20} armR={-100} mouth="open" seed={24320} />
+        <Alien x={204} y={304} h={124} kind="blorp" flip armL={150} animL="pc-pop" armR={20} mouth="open" seed={24321} />
+      </> },
+    ] },
+    /* 4 · In case of an earthquake, prepare an emergency kit. Tell me what you have prepared, Pip. — water, food and a light */
+    { ...WIDE, layers: [
+      { z: -1, node: <>{schoolBg(600, 300, '#EFE7D2', 24400)}</> },
+      peek(300, 282),
+      { z: 0, node: <>
+        <Person x={58} y={302} h={158} who="sora" armL={-20} armR={14} mouth="smile" seed={24410} />
+        <Person x={130} y={300} h={154} who="mei" armL={-20} armR={14} mouth="smile" seed={24411} />
+        <Person x={252} y={300} h={162} who="lina" armL={-20} armR={-100} mouth="open" seed={24412} />
+        <Alien x={460} y={298} h={122} kind="pip" flip armL={150} animL="pc-pop" armR={20} mouth="open" seed={24413} />
+        <Alien x={522} y={298} h={134} kind="zib" flip armL={-20} armR={20} mouth="smile" seed={24414} />
+        <Alien x={575} y={298} h={114} kind="blorp" flip armL={-20} armR={20} mouth="smile" seed={24415} />
+      </> },
+      { z: 0.9, node: <><Desk x={-10} y={268} w={620} seed={24420} />
+        <EmergencyKit x={336} y={262} s={1.5} seed={24421} /><Bottle x={278} y={262} s={1.1} seed={24422} /><Bottle x={396} y={262} s={1.1} seed={24423} /></> },
+    ] },
+    /* 5 · An earthquake drill! Do you know what we do first? — I know what we do. We protect our heads! */
+    { ...WIDE, layers: [
+      { z: -1, node: <>{schoolBg(600, 300, '#EFE7D2', 24500)}</> },
+      { z: -0.4, node: <path d="M326 150l10 -10l-6 20l12 -12M300 190l-12 -6M368 188l12 -6" stroke={C.red2} strokeWidth={3} fill="none" strokeLinecap="round" strokeLinejoin="round" /> },
+      peek(300, 282),
+      { z: 0, node: <>
+        <Person x={58} y={302} h={158} who="mei" armL={150} armR={-140} mouth="o" holdR={<g transform="translate(0 -95)"><SafetyHat s={0.8} seed={24510} /></g>} seed={24511} />
+        <Person x={130} y={300} h={154} who="sora" armL={150} armR={-140} mouth="o" holdR={<g transform="translate(0 -95)"><SafetyHat s={0.8} seed={24512} /></g>} seed={24513} />
+        <Person x={208} y={300} h={160} who="lina" armL={-20} armR={14} mouth="open" holdR={<g transform="translate(0 -95)"><SafetyHat s={0.8} seed={24514} /></g>} seed={24515} />
+        <Alien x={450} y={298} h={134} kind="zib" flip armL={150} armR={-140} mouth="open" hat={<SafetyHat seed={24516} />} seed={24517} />
+        <Alien x={518} y={298} h={120} kind="pip" flip armL={150} armR={-140} mouth="o" hat={<SafetyHat seed={24518} />} seed={24519} />
+        <Alien x={575} y={298} h={114} kind="blorp" flip armL={150} armR={-140} mouth="o" hat={<SafetyHat seed={24520} />} seed={24521} />
+      </> },
+      { z: 0.9, node: <Desk x={-10} y={268} w={620} seed={24522} /> },
+    ] },
+    /* 6 · Who is this alien in the picture? — The alien wearing a yellow hat is Blorp. */
+    { ...SQ, layers: [
+      { z: -1, node: <>{schoolBg(300, 300, '#EFE7D2', 24600)}</> },
+      { z: -0.4, node: <BlorpPhoto x={134} y={190} w={92} h={72} seed={24610} /> },
+      peek(204, 232),
+      { z: 0, node: <>
+        <Person x={42} y={306} h={164} who="lina" armL={-20} armR={14} mouth="open" seed={24620} />
+        <Person x={206} y={306} h={166} who="sora" flip armL={-20} armR={-100} mouth="open" seed={24621} />
+      </> },
+    ] },
+    /* 7 · Can you recommend a book about disasters? — There is a book called Safe Together. */
+    { ...SQ, layers: [
+      { z: -1, node: <>{room(300, 300, '#E6DAF4', 24700)}</> },
+      { z: -0.4, node: <Poster x={125} y={196} w={64} h={84} rot={-4} c="#CDEBF8" seed={24710}><Txt x={0} y={-12} s={12} t="SAFE" c={C.red} /><Txt x={0} y={4} s={9} t="TOGETHER" c={C.navy} /><Heart x={0} y={26} s={0.8} /></Poster> },
+      peek(206, 252),
+      { z: 0, node: <>
+        <Person x={40} y={306} h={162} who="mei" armL={-20} armR={14} mouth="open" seed={24720} />
+        <Alien x={204} y={304} h={134} kind="zib" flip armL={150} animL="pc-pop" armR={20} mouth="open" seed={24721} />
+      </> },
+    ] },
+    /* 8 · Tell me what you have learned today. — We have learned to help each other! — Do you know where my snacks are? */
+    { ...WIDE, layers: [
+      { z: -1, node: <>{schoolBg(600, 300, '#EFE7D2', 24800)}</> },
+      peek(540, 252),
+      { z: 0, node: <>
+        <Person x={56} y={302} h={158} who="lina" armL={-20} armR={14} mouth="open" seed={24810} />
+        <Person x={118} y={302} h={160} who="sora" armL={-20} armR={14} mouth="smile" seed={24811} />
+        <Person x={188} y={300} h={156} who="mei" armL={-20} armR={14} mouth="smile" seed={24812} />
+        <Alien x={263} y={298} h={134} kind="zib" armL={150} animL="pc-wave" armR={20} mouth="open" seed={24813} />
+        <Alien x={469} y={298} h={116} kind="blorp" flip armL={-100} armR={20} mouth="o" seed={24814} />
+        <Alien x={540} y={298} h={122} kind="pip" flip armL={-20} armR={20} mouth="smile" seed={24815} />
+      </> },
+      { z: 0.4, node: <EmergencyKit x={400} y={304} s={1.3} empty seed={24816} /> },
     ] },
   ],
 
