@@ -1925,6 +1925,61 @@ export const COMICS: Comic[] = [
       { frame: 'The ___ look ___.', ja: '〜は…に見えます。', ex: 'The children look happy.' },
     ],
   },
+  {
+    id: 'alien-winter-vacation', gid: 'g7', units: ['u9'],
+    title: 'The Aliens’ Winter Vacation', titleJa: 'エイリアンたちの冬休み',
+    blurb: 'Winter vacation is over! Did you go snowboarding? Did you eat rice cake? Did you write a wish? Yes, I did. No, I did not. Mei, Sora and Lina talk about their vacation with Zib, Pip and Blorp.',
+    panels: [
+      { id: 'p1', size: 'wide', peek: { en: 'vacation', ja: '休み' }, lines: [
+        { who: 'nar', en: 'School starts again! Everyone talks about winter vacation.', ja: 'また学校が始まったよ！みんな冬休みの話をしているよ。', x: 3, y: 4, w: 27, tail: 'n' },
+        { who: 'mei', en: 'Sora, did you have a good vacation?', ja: 'ソラ、いい休みだった？', x: 32, y: 5, w: 28, tail: 'b' },
+        { who: 'sora', en: 'Yes, I did. I went to the mountains!', ja: 'うん、よかったよ。山に行ったんだ！', x: 66, y: 5, w: 31, tail: 'b' },
+      ] },
+      { id: 'p2', size: 'sq', peek: { en: 'snowboarding', ja: 'スノーボード' }, lines: [
+        { who: 'lina', en: 'Did you go snowboarding?', ja: 'スノーボードをしたの？', x: 2, y: 2, w: 46, tail: 'b' },
+        { who: 'sora', en: 'Yes, I did. I had a great time!', ja: 'うん、したよ。すごく楽しかった！', x: 50, y: 2, w: 47, tail: 'b' },
+      ] },
+      { id: 'p3', size: 'sq', peek: { en: 'grandparent', ja: '祖父母' }, lines: [
+        { who: 'sora', en: 'Lina, did you stay at home?', ja: 'リナは家にいたの？', x: 2, y: 2, w: 46, tail: 'b' },
+        { who: 'lina', en: 'No, I did not. I stayed with my grandparents.', ja: 'ううん。祖父母の家に泊まったよ。', x: 50, y: 2, w: 47, tail: 'b' },
+      ] },
+      { id: 'p4', size: 'wide', peek: { en: 'traditional', ja: '伝統的な' }, lines: [
+        { who: 'nar', en: 'New Year’s Day at the grandparents’ house.', ja: '元日。おじいちゃんとおばあちゃんの家で。', x: 3, y: 4, w: 27, tail: 'n' },
+        { who: 'mei', en: 'Lina, did you eat special food?', ja: 'リナ、特別な食べ物を食べた？', x: 32, y: 5, w: 28, tail: 'b' },
+        { who: 'lina', en: 'Yes, I did. We ate traditional food!', ja: 'うん、食べたよ。伝統的な食べ物を食べたの！', x: 66, y: 5, w: 31, tail: 'b' },
+      ] },
+      { id: 'p5', size: 'wide', peek: { en: 'fortune slip', ja: 'おみくじ' }, lines: [
+        { who: 'nar', en: 'On New Year’s Day, Mei went to a shrine.', ja: '元日に、メイは神社に行ったよ。', x: 3, y: 4, w: 27, tail: 'n' },
+        { who: 'sora', en: 'Mei, did you get a fortune slip?', ja: 'メイ、おみくじを引いた？', x: 32, y: 5, w: 28, tail: 'b' },
+        { who: 'mei', en: 'Yes, I did! It was a good one!', ja: 'うん、引いたよ！いいおみくじだったよ！', x: 66, y: 5, w: 31, tail: 'b' },
+      ] },
+      { id: 'p6', size: 'sq', peek: { en: 'rice cake', ja: 'おもち' }, lines: [
+        { who: 'sora', en: 'Pip, did you eat rice cake?', ja: 'ピップ、おもちを食べた？', x: 2, y: 2, w: 46, tail: 'b' },
+        { who: 'pip', en: 'No, I did not. Blorp ate fifty!', ja: 'ううん、食べてないよ。ブロープが50こ食べたんだ！', x: 50, y: 2, w: 47, tail: 'b' },
+      ] },
+      { id: 'p7', size: 'sq', peek: { en: 'wish', ja: '願い' }, lines: [
+        { who: 'mei', en: 'Zib, did you write a wish?', ja: 'ジブ、願いごとを書いた？', x: 2, y: 2, w: 46, tail: 'b' },
+        { who: 'zib', en: 'Yes, I did. I wrote it on a wooden board!', ja: 'うん、書いたよ。木の板に書いたんだ！', x: 50, y: 2, w: 47, tail: 'b' },
+      ] },
+      { id: 'p8', size: 'wide', peek: { en: 'future', ja: '未来' }, lines: [
+        { who: 'mei', en: 'Did you all have a good time?', ja: 'みんな、楽しく過ごせた？', x: 3, y: 5, w: 28, tail: 'b' },
+        { who: 'zib', en: 'Yes, we did! A new year starts!', ja: 'うん、過ごせたよ！新しい年が始まるね！', x: 33, y: 5, w: 31, tail: 'b' },
+        { who: 'lina', en: 'How nice! Our future is great!', ja: 'すてき！わたしたちの未来は最高だね！', x: 66, y: 5, w: 31, tail: 'b' },
+      ] },
+    ],
+    quiz: [
+      { q: 'Who ate fifty rice cakes?', ja: 'おもちを50こ食べたのはだれ？', right: 'Blorp', wrong: ['Pip', 'Zib', 'Mei'] },
+      { q: 'Lina ___ with her grandparents.', ja: 'リナは祖父母の家に泊まった。', right: 'stayed', wrong: ['stay', 'stays', 'staying'] },
+      { q: 'Sora ___ to the mountains.', ja: 'ソラは山に行った。', right: 'went', wrong: ['go', 'goes', 'going'] },
+      { q: '“Did you get a fortune slip?” — “Yes, I ___.”', ja: '「おみくじを引きましたか。」「はい、引きました。」', right: 'did', wrong: ['do', 'am', 'was'] },
+      { q: 'Zib wrote his wish on a ___ board.', ja: 'ジブは木の板に願いごとを書いた。', right: 'wooden', wrong: ['fast', 'big', 'sad'] },
+    ],
+    talk: [
+      { frame: 'I ___ on winter vacation.', ja: '冬休みに〜しました。', ex: 'I went to the mountains. I had a great time.' },
+      { frame: 'Did you ___? — Yes, I did. / No, I did not.', ja: '〜しましたか。—はい、しました。／いいえ、しませんでした。', ex: 'Did you eat rice cake? — Yes, I did.' },
+      { frame: 'I ___ on New Year’s Day. It was ___.', ja: '元日に〜しました。それは…でした。', ex: 'I ate rice cake on New Year’s Day. It was special.' },
+    ],
+  },
 ];
 
 export function comicsFor(gid: string, uid: string): Comic[] {
