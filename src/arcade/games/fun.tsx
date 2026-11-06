@@ -18,37 +18,78 @@ function useCountdown(seconds: number, running: boolean, onEnd: () => void) {
   return left;
 }
 
-/* 7. Balloon Pop */
-type Bal = { id: number; it: Item; x: number; y: number; v: number; gold: boolean; popped?: boolean; bad?: boolean };
+/* 7. Balloon Pop
+   v34: (1) the answer balloon ALWAYS comes back: if it floats away, a new one is sent at once and the word is said again;
+        (2) after 2 misses the right balloon glows; (3) words / phrases are drawn inside the balloon only (long ones are
+        shrunk, and items that cannot fit are not used); (4) balloons spread out instead of piling up. */
+type Bal = { id: number; it: Item; x: number; y: number; v: number; gold: boolean; popped?: boolean; bad?: boolean; gone?: boolean };
+const CJK_RE = /[\u3040-\u30ff\u4e00-\u9faf]/;
+const wlen = (s: string) => Array.from(s).reduce((n, ch) => n + (CJK_RE.test(ch) ? 2 : 1), 0);
+const textPic = (p: string) => !!p && p[0] !== '#' && (/^[A-Za-z0-9¥]/.test(p) || CJK_RE.test(p));
+/** the text a balloon shows, or null when it shows a picture */
+const balText = (it: Item, word: boolean): string | null => (word ? it.w : textPic(it.p) ? it.p : null);
+const balFits = (it: Item, word: boolean) => { const t = balText(it, word); return t === null || wlen(t.trim()) <= 16; };
+const balSize = (t: string) => { const n = wlen(t.trim()); return n <= 4 ? 1.7 : n <= 6 ? 1.4 : n <= 9 ? 1.12 : n <= 12 ? 0.95 : n <= 16 ? 0.82 : 0.7; };
+
 export function Balloon({ ctx }: { ctx: GameCtx }) {
+  const word = ctx.choice === 'word';
+  const bpool = useMemo(() => { const f = ctx.pool.filter(x => balFits(x, word)); return f.length >= 4 ? f : ctx.pool; }, [ctx.pool, word]);
+  const poolRef = useRef(bpool); poolRef.current = bpool;
   const [started, setStarted] = useState(false);
-  const [target, setTarget] = useState<Item>(() => rand(ctx.pool));
+  const [target, setTarget] = useState<Item>(() => rand(bpool));
   const [bals, setBals] = useState<Bal[]>([]);
   const [score, setScore] = useState(0); const [hits, setHits] = useState(0); const [combo, setCombo] = useState(0);
-  const idRef = useRef(0); const goldUsed = useRef(false); const sinceTarget = useRef(0);
+  const [hint, setHint] = useState(false);
+  const balsRef = useRef<Bal[]>([]); const idRef = useRef(0); const goldUsed = useRef(false); const failsRef = useRef(0); const hitsRef = useRef(0);
   const tgtRef = useRef(target); tgtRef.current = target;
+  hitsRef.current = hits;
   const goal = 15;
   const end = () => ctx.finish(Math.min(hits, goal), goal, { title: score + ' points!' });
   const left = useCountdown(60, started && !ctx.relax, end);
+  const commit = (next: Bal[]) => { balsRef.current = next; setBals(next); };
+  const failed = () => { failsRef.current++; if (failsRef.current >= 2) setHint(true); };
   useEffect(() => { if (started) say(target.w); }, [target, started]);
   useEffect(() => {
     if (!started) return;
+    const mk = (it: Item, gold: boolean, bs: Bal[]): Bal => {
+      let x = 50, best = -1; // pick the free-est column so balloons do not pile up
+      for (let i = 0; i < 8; i++) {
+        const cx = 9 + Math.random() * 74;
+        const d = bs.reduce((m, b) => (b.popped || b.y < 70 ? m : Math.min(m, Math.abs(b.x - cx))), 100);
+        if (d > best) { best = d; x = cx; }
+      }
+      return { id: idRef.current++, it, x, y: 105, v: 0.25 + Math.random() * 0.2 + Math.min(hitsRef.current, 12) * 0.012, gold };
+    };
     const spawn = setInterval(() => {
-      setBals(bs => {
-        if (bs.filter(b => !b.popped).length >= 7) return bs;
-        sinceTarget.current++;
-        const visibleTarget = bs.some(b => !b.popped && b.it === tgtRef.current);
-        let it: Item;
-        if (!visibleTarget && sinceTarget.current >= 2) { it = tgtRef.current; sinceTarget.current = 0; }
-        else { const others = ctx.pool.filter(x => x.p !== tgtRef.current.p && !bs.some(b => !b.popped && b.it.p === x.p)); it = others.length ? rand(others) : tgtRef.current; }
-        const gold = !goldUsed.current && Math.random() < 0.08; if (gold) goldUsed.current = true;
-        return [...bs, { id: idRef.current++, it, x: 5 + Math.random() * 80, y: 105, v: 0.25 + Math.random() * 0.2 + hits * 0.012, gold }];
-      });
+      const bs = balsRef.current; const t = tgtRef.current;
+      const alive = bs.filter(b => !b.popped && !b.gone);
+      if (!alive.some(b => b.it.w === t.w && b.y > -25)) { commit([...bs, mk(t, false, bs)]); return; } // the answer is always on its way
+      if (alive.length >= 7) return;
+      const others = poolRef.current.filter(x => x.w !== t.w && x.p !== t.p && !alive.some(b => b.it.w === x.w));
+      const it = others.length ? rand(others) : t;
+      const gold = !goldUsed.current && Math.random() < 0.08; if (gold) goldUsed.current = true;
+      commit([...bs, mk(it, gold, bs)]);
     }, 900);
-    let raf = 0;
-    const step = () => { setBals(bs => bs.map(b => ({ ...b, y: b.y - b.v })).filter(b => b.y > -20 && !(b.popped && b.y < -5))); raf = requestAnimationFrame(step); };
+    const again = setInterval(() => say(tgtRef.current.w), 10000); // say it again now and then
+    let raf = 0; let last = performance.now();
+    const step = (now: number) => {
+      const dt = Math.min(3, (now - last) / 16.67); last = now; // same speed on 60 Hz and 120 Hz screens
+      let missed = false; const next: Bal[] = [];
+      for (const b of balsRef.current) {
+        let nb: Bal = { ...b, y: b.y - b.v * dt };
+        if (!nb.popped && !nb.gone && nb.y < -30) { nb = { ...nb, gone: true }; if (nb.it.w === tgtRef.current.w) missed = true; }
+        if (nb.y < -45 || (nb.popped && nb.y < -5)) continue;
+        next.push(nb);
+      }
+      commit(next);
+      if (missed) { // the answer flew away: say it again and send a new one right now
+        failed(); say(tgtRef.current.w);
+        commit([...balsRef.current, mk(tgtRef.current, false, balsRef.current)]);
+      }
+      raf = requestAnimationFrame(step);
+    };
     raf = requestAnimationFrame(step);
-    return () => { clearInterval(spawn); cancelAnimationFrame(raf); };
+    return () => { clearInterval(spawn); clearInterval(again); cancelAnimationFrame(raf); };
   }, [started]); // eslint-disable-line react-hooks/exhaustive-deps
   useKey(e => { if (e.key.toLowerCase() === 'r') say(target.w); }, [target]);
   const tap = (b: Bal) => {
@@ -57,14 +98,16 @@ export function Balloon({ ctx }: { ctx: GameCtx }) {
       sfx.pop(); sfx.good(); ctx.record(target.w, true);
       const c = combo + 1; setCombo(c); const mult = c >= 6 ? 3 : c >= 3 ? 2 : 1;
       setScore(s => s + (b.gold ? 5 : 1) * mult); const h = hits + 1; setHits(h);
-      setBals(bs => bs.map(x => (x.id === b.id ? { ...x, popped: true } : x)));
+      commit(balsRef.current.map(x => (x.id === b.id ? { ...x, popped: true } : x)));
+      failsRef.current = 0; setHint(false);
       if (b.gold) confetti(50);
       if (h >= goal && ctx.relax) { setTimeout(end, 500); return; }
-      const nxt = rand(ctx.pool.filter(x => x.w !== target.w)) || target; setTarget(nxt);
+      const nxt = rand(poolRef.current.filter(x => x.w !== target.w)) || target; setTarget(nxt);
     } else {
-      sfx.bad(); setCombo(0); ctx.record(target.w, false);
-      setBals(bs => bs.map(x => (x.id === b.id ? { ...x, bad: true } : x)));
-      setTimeout(() => setBals(bs => bs.map(x => (x.id === b.id ? { ...x, bad: false } : x))), 400);
+      sfx.bad(); setCombo(0); ctx.record(target.w, false); failed();
+      commit(balsRef.current.map(x => (x.id === b.id ? { ...x, bad: true } : x)));
+      setTimeout(() => commit(balsRef.current.map(x => (x.id === b.id ? { ...x, bad: false } : x))), 400);
+      setTimeout(() => say(tgtRef.current.w), 600); // hear it again
     }
   };
   if (!started) return <div className="u-start"><div className="u-big">🎈</div><p>Listen. Pop the balloon you hear!</p><button className="u-btn u-main u-big-btn" onClick={() => setStarted(true)}>Start</button></div>;
@@ -72,11 +115,15 @@ export function Balloon({ ctx }: { ctx: GameCtx }) {
     <div>
       <div className="u-stats"><span>⭐ {score}</span><span>{combo >= 3 ? `Combo x${combo >= 6 ? 3 : 2}!` : 'Combo ' + combo}</span><span>{ctx.relax ? `${hits} / ${goal}` : `⏱ ${left}s`}</span><button className="u-btn" onClick={() => say(target.w)}>🔊 Again</button></div>
       <div className="u-sky">
-        {bals.map(b => (
-          <button key={b.id} className={'u-bal' + (b.gold ? ' gold' : '') + (b.popped ? ' popped' : '') + (b.bad ? ' u-shake' : '')} style={{ left: b.x + '%', top: b.y + '%' }} onClick={() => tap(b)} aria-label={ctx.choice === 'word' ? b.it.w : 'Balloon'}>
-            {b.popped ? '💥' : ctx.choice === 'word' ? <span className="u-w">{b.it.w}</span> : <Pic p={b.it.p} />}
-          </button>
-        ))}
+        {bals.map(b => {
+          const t = balText(b.it, word);
+          const glow = hint && !b.popped && b.it.w === target.w;
+          return (
+            <button key={b.id} className={'u-bal' + (b.gold ? ' gold' : '') + (b.popped ? ' popped' : '') + (glow ? ' hint' : '') + (b.bad ? ' u-bshake' : '')} style={{ left: b.x + '%', top: b.y + '%' }} onClick={() => tap(b)} aria-label={word ? b.it.w : 'Balloon'}>
+              {b.popped ? '💥' : t !== null ? <span className="u-bal-txt" style={{ fontSize: balSize(t) + 'rem' }}>{t}</span> : <Pic p={b.it.p} />}
+            </button>
+          );
+        })}
       </div>
     </div>
   );
