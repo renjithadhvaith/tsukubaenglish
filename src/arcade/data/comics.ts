@@ -2145,6 +2145,61 @@ export const COMICS: Comic[] = [
       { frame: 'How long have you ___? — For ___. / Since ___.', ja: 'どれくらい〜していますか。—〜間です。／〜からです。', ex: 'How long have you lived in Japan? — For five years.' },
     ],
   },
+  {
+    id: 'alien-disaster-drill', gid: 'g9', units: ['u4'],
+    title: 'The Aliens’ Disaster Drill!', titleJa: '宇宙人の防災訓練！',
+    blurb: 'It is disaster drill day at school. Zib, Pip and Blorp ask: Do you know where the shelter is? Can we help each other?',
+    panels: [
+      { id: 'p1', size: 'wide', peek: { en: 'disaster', ja: '災害' }, lines: [
+        { who: 'nar', en: 'Disaster drill day at school!', ja: '学校で防災訓練の日！', x: 3, y: 4, w: 22, tail: 'n' },
+        { who: 'sora', en: 'Zib, do you know where the local shelter is?', ja: 'ジブ、近くの避難所がどこにあるか知ってる？', x: 26, y: 5, w: 38, tail: 'b' },
+        { who: 'zib', en: 'No, I do not know where it is.', ja: 'ううん、どこにあるか知らないよ。', x: 68, y: 5, w: 30, tail: 'b' },
+      ] },
+      { id: 'p2', size: 'sq', peek: { en: 'shelter', ja: '避難所' }, lines: [
+        { who: 'zib', en: 'I was wondering if you knew where it is.', ja: 'どこにあるか、きみは知っているかなと思って。', x: 2, y: 2, w: 46, tail: 'b' },
+        { who: 'mei', en: 'I know where the local shelter is!', ja: '近くの避難所がどこか知ってるよ！', x: 50, y: 2, w: 47, tail: 'b' },
+      ] },
+      { id: 'p3', size: 'sq', peek: { en: 'extinguisher', ja: '消火器' }, lines: [
+        { who: 'lina', en: 'Do you know where the fire extinguisher is?', ja: '消火器がどこにあるか知ってる？', x: 2, y: 2, w: 46, tail: 'b' },
+        { who: 'blorp', en: 'I know where it is! It is in the corner!', ja: 'どこか知ってるよ！角にあるよ！', x: 50, y: 2, w: 47, tail: 'b' },
+      ] },
+      { id: 'p4', size: 'wide', peek: { en: 'emergency', ja: '緊急の' }, lines: [
+        { who: 'nar', en: 'In case of an earthquake, prepare an emergency kit.', ja: '地震にそなえて、非常用持ち出し袋を準備しよう。', x: 3, y: 4, w: 29, tail: 'n' },
+        { who: 'lina', en: 'Tell me what you have prepared, Pip.', ja: 'ピップ、何を準備したか教えて。', x: 34, y: 5, w: 33, tail: 'b' },
+        { who: 'pip', en: 'I have prepared water, food and a light.', ja: '水と食べ物とライトを準備したよ。', x: 70, y: 5, w: 28, tail: 'b' },
+      ] },
+      { id: 'p5', size: 'wide', peek: { en: 'earthquake', ja: '地震' }, lines: [
+        { who: 'nar', en: 'An earthquake drill!', ja: '地震の訓練！', x: 3, y: 4, w: 20, tail: 'n' },
+        { who: 'lina', en: 'Do you know what we do first?', ja: '最初に何をするか知ってる？', x: 26, y: 5, w: 36, tail: 'b' },
+        { who: 'zib', en: 'I know what we do. We protect our heads!', ja: '何をするか知ってるよ。頭を守るんだ！', x: 66, y: 5, w: 32, tail: 'b' },
+      ] },
+      { id: 'p6', size: 'sq', peek: { en: 'news', ja: 'ニュース' }, lines: [
+        { who: 'lina', en: 'Who is this alien in the picture?', ja: '写真のこの宇宙人はだれ？', x: 2, y: 2, w: 46, tail: 'b' },
+        { who: 'sora', en: 'The alien wearing a yellow hat is Blorp.', ja: '黄色いぼうしをかぶっている宇宙人がブロープだよ。', x: 50, y: 2, w: 47, tail: 'b' },
+      ] },
+      { id: 'p7', size: 'sq', peek: { en: 'recommend', ja: 'すすめる' }, lines: [
+        { who: 'mei', en: 'Can you recommend a book about disasters?', ja: '災害についての本をすすめてくれる？', x: 2, y: 2, w: 46, tail: 'b' },
+        { who: 'zib', en: 'There is a book called Safe Together.', ja: '『セーフ・トゥギャザー』という本があるよ。', x: 50, y: 2, w: 47, tail: 'b' },
+      ] },
+      { id: 'p8', size: 'wide', peek: { en: 'safe', ja: '安全な' }, lines: [
+        { who: 'lina', en: 'Tell me what you have learned today.', ja: '今日学んだことを教えて。', x: 3, y: 5, w: 31, tail: 'b' },
+        { who: 'zib', en: 'We have learned to help each other!', ja: 'おたがいを助けることを学んだよ！', x: 36, y: 5, w: 33, tail: 'b' },
+        { who: 'blorp', en: 'Do you know where my snacks are?', ja: 'ぼくのおやつがどこにあるか知ってる？', x: 72, y: 6, w: 26, tail: 'b' },
+      ] },
+    ],
+    quiz: [
+      { q: 'Where is the local shelter?', ja: '近くの避難所はどこ？', right: 'It is the gym.', wrong: ['It is the library.', 'It is the bridge.', 'It is the store.'] },
+      { q: 'Do you know where the fire extinguisher ___?', ja: '「消火器がどこにあるか知っていますか？」', right: 'is', wrong: ['does', 'it is', 'is it'] },
+      { q: 'Tell me what you have ___.', ja: '「何を準備したか教えてください。」', right: 'prepared', wrong: ['prepare', 'preparing', 'prepares'] },
+      { q: 'The alien ___ a yellow hat is Blorp.', ja: '「黄色いぼうしをかぶっている宇宙人はブロープです。」', right: 'wearing', wrong: ['wear', 'wore', 'worn'] },
+      { q: 'There is a book ___ Safe Together.', ja: '「『セーフ・トゥギャザー』という本があります。」', right: 'called', wrong: ['call', 'calling', 'calls'] },
+    ],
+    talk: [
+      { frame: 'Do you know where ___ is? — Yes, I know where it is.', ja: '〜がどこにあるか知っていますか。—はい、知っています。', ex: 'Do you know where the local shelter is? — Yes, I know where it is.' },
+      { frame: 'Tell me what you have ___.', ja: 'あなたが何を〜したか教えてください。', ex: 'Tell me what you have prepared.' },
+      { frame: 'The ___ing ___ is ___. / There is a ___ called ___.', ja: '〜している…は〜です。／〜という…があります。', ex: 'The alien wearing a yellow hat is Blorp.' },
+    ],
+  },
 ];
 
 export function comicsFor(gid: string, uid: string): Comic[] {
