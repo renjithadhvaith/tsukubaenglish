@@ -1815,6 +1815,61 @@ export const COMICS: Comic[] = [
       { frame: 'He does not ___. He ___.', ja: '彼は〜しません。彼は…します。', ex: 'He does not swim with dolphins. He surfs with them.' },
     ],
   },
+  {
+    id: 'alien-rakugo-show', gid: 'g7', units: ['u6'],
+    title: 'A Rakugo Show from the U.K.', titleJa: 'イギリスから来た落語家',
+    blurb: 'A performer from the U.K. does rakugo with a fan and a towel. Whose cushion is this? It is mine! Which do you like, the fan or the towel? Do you know her? Mei, Sora and Lina see the show with Zib, Pip and Blorp!',
+    panels: [
+      { id: 'p1', size: 'wide', peek: { en: 'performer', ja: '演者' }, lines: [
+        { who: 'nar', en: 'A rakugo show! The performer is from the U.K.', ja: '落語のショーだよ！演者はイギリスから来たよ。', x: 3, y: 4, w: 27, tail: 'n' },
+        { who: 'sora', en: 'Do you know her, Mei?', ja: 'メイ、彼女のことを知ってる？', x: 32, y: 5, w: 28, tail: 'b' },
+        { who: 'mei', en: 'Yes, I do. I see her on TV!', ja: 'うん、知ってるよ。テレビで見るよ！', x: 66, y: 5, w: 31, tail: 'b' },
+      ] },
+      { id: 'p2', size: 'sq', peek: { en: 'ticket', ja: 'チケット' }, lines: [
+        { who: 'pip', en: 'Whose ticket is this?', ja: 'これはだれのチケット？', x: 2, y: 2, w: 46, tail: 'b' },
+        { who: 'lina', en: 'It is mine. Thank you, Pip!', ja: 'わたしのよ。ありがとう、ピップ！', x: 50, y: 2, w: 47, tail: 'b' },
+      ] },
+      { id: 'p3', size: 'sq', peek: { en: 'cushion', ja: 'クッション' }, lines: [
+        { who: 'mei', en: 'Whose cushion is this, Blorp?', ja: 'ブロープ、これはだれのクッション？', x: 2, y: 2, w: 46, tail: 'b' },
+        { who: 'blorp', en: 'It is mine!', ja: 'ぼくのだよ！', x: 50, y: 2, w: 47, tail: 'b' },
+      ] },
+      { id: 'p4', size: 'wide', peek: { en: 'show', ja: 'ショー' }, lines: [
+        { who: 'nar', en: 'One minute to the show! Blorp is on the cushion!', ja: 'ショーまであと1分！ブロープがクッションの上にいるよ！', x: 3, y: 4, w: 27, tail: 'n' },
+        { who: 'zib', en: 'Blorp, it is not yours. It is hers!', ja: 'ブロープ、きみのじゃないよ。彼女のだよ！', x: 32, y: 5, w: 28, tail: 'b' },
+        { who: 'blorp', en: 'Oh! Sorry!', ja: 'あっ！ごめんなさい！', x: 66, y: 5, w: 31, tail: 'b' },
+      ] },
+      { id: 'p5', size: 'wide', peek: { en: 'prop', ja: '小道具' }, lines: [
+        { who: 'nar', en: 'She uses a fan as a prop.', ja: '彼女は小道具に扇子を使うよ。', x: 3, y: 4, w: 25, tail: 'n' },
+        { who: 'sora', en: 'The fan is a cup now!', ja: '扇子が今、カップになったよ！', x: 30, y: 5, w: 30, tail: 'b' },
+        { who: 'mei', en: 'She drinks tea with it!', ja: '扇子でお茶を飲んでいるよ！', x: 66, y: 5, w: 31, tail: 'b' },
+      ] },
+      { id: 'p6', size: 'sq', peek: { en: 'towel', ja: 'タオル' }, lines: [
+        { who: 'zib', en: 'Which do you like, the fan or the towel?', ja: '扇子とタオル、どっちが好き？', x: 2, y: 2, w: 46, tail: 'b' },
+        { who: 'pip', en: 'I like the towel!', ja: 'ぼくはタオルが好き！', x: 50, y: 2, w: 47, tail: 'b' },
+      ] },
+      { id: 'p7', size: 'sq', peek: { en: 'role', ja: '役' }, lines: [
+        { who: 'pip', en: 'Look at him! Do you know him, Lina?', ja: '見て！彼を知ってる、リナ？', x: 2, y: 2, w: 46, tail: 'b' },
+        { who: 'lina', en: 'Yes, I do. It is a samurai role!', ja: 'うん、知ってるよ。侍の役だよ！', x: 50, y: 2, w: 47, tail: 'b' },
+      ] },
+      { id: 'p8', size: 'wide', peek: { en: 'history', ja: '歴史' }, lines: [
+        { who: 'nar', en: 'The show is over. Everyone says thanks to her.', ja: 'ショーは終わり。みんな彼女にありがとうを言うよ。', x: 3, y: 4, w: 25, tail: 'n' },
+        { who: 'mei', en: 'Rakugo has a long history. I like it!', ja: '落語は長い歴史があるね。大好き！', x: 30, y: 5, w: 33, tail: 'b' },
+        { who: 'blorp', en: 'She likes us, and we like her!', ja: '彼女はぼくたちが好き、ぼくたちも彼女が好き！', x: 66, y: 5, w: 32, tail: 'b' },
+      ] },
+    ],
+    quiz: [
+      { q: 'What does the performer use as a prop?', ja: '演者は小道具に何を使いますか。', right: 'A fan.', wrong: ['A pen.', 'A bag.', 'A bike.'] },
+      { q: '“Do you know ___?” — “Yes, I do. She is from the U.K.”', ja: '「彼女を知っていますか。」「はい、知っています。」', right: 'her', wrong: ['she', 'hers', 'I'] },
+      { q: '“Whose cushion is this?” — “It is ___.”', ja: '「これはだれのクッションですか。」「ぼくのです。」', right: 'mine', wrong: ['me', 'my', 'I'] },
+      { q: '“Which do you like, the fan or the towel?” — “I ___ the fan.”', ja: '「扇子とタオル、どちらが好きですか。」「扇子が好きです。」', right: 'like', wrong: ['likes', 'am', 'is'] },
+      { q: 'A rakugo performer sits on a ___.', ja: '落語家は（　）の上にすわります。', right: 'cushion', wrong: ['ticket', 'towel', 'fan'] },
+    ],
+    talk: [
+      { frame: 'Do you know ___? — Yes, I do. / No, I do not.', ja: '〜を知っていますか。—はい、知っています。／いいえ、知りません。', ex: 'Do you know her? — Yes, I do.' },
+      { frame: 'Whose ___ is this? — It is ___.', ja: 'これはだれの〜ですか。—〜のです。', ex: 'Whose towel is this? — It is mine.' },
+      { frame: 'Which do you like, ___ or ___? — I like ___.', ja: '〜と〜、どちらが好きですか。—〜が好きです。', ex: 'Which do you like, the fan or the towel? — I like the fan.' },
+    ],
+  },
 ];
 
 export function comicsFor(gid: string, uid: string): Comic[] {
