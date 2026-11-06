@@ -2232,6 +2232,147 @@ function yoseBg(w: number, h: number, seed: number) {
     <path d={`M-40 296H${w + 40}M${Math.round(w * 0.3)} 284V330M${Math.round(w * 0.7)} 284V330`} stroke="#A9A462" strokeWidth={1.6} /></>;
 }
 
+/* ---------- props for alien-think-globally (v65: G7 U8) ---------- */
+/** a round village hut with a roof (base centre; ~44 tall at s=1) */
+function Hut({ x, y, s = 1, seed = 19000 }: { x: number; y: number; s?: number; seed?: number }) {
+  return (<g transform={`translate(${x} ${y}) scale(${s})`}>
+    <P d={rr(-18, -26, 36, 26, 2, seed)} c="#D9A66B" sh /><P d={cut([[-25, -24], [0, -46], [25, -24]], seed + 1, 0.5)} c="#B88A4A" sh /><P d={rr(-5, -16, 10, 16, 2, seed + 2)} c="#6B4A2E" />
+  </g>);
+}
+/** a village well: stone ring, two posts, red roof, rope and bucket (base centre; ~62 tall at s=1) */
+function Well({ x, y, s = 1, seed = 19010 }: { x: number; y: number; s?: number; seed?: number }) {
+  return (<g transform={`translate(${x} ${y}) scale(${s})`}>
+    <P d={rr(-17, -48, 4, 28, 1, seed)} c={C.wood2} /><P d={rr(13, -48, 4, 28, 1, seed + 1)} c={C.wood2} />
+    <P d={cut([[-26, -46], [0, -64], [26, -46]], seed + 2, 0.5)} c={C.red} sh />
+    <path d="M0 -50v14" stroke="#6B4A2E" strokeWidth={1.6} /><P d={rr(-5, -38, 10, 9, 2, seed + 3)} c={C.blue} />
+    <P d={rr(-20, -24, 40, 24, 4, seed + 4)} c="#B9B2A5" sh /><P d={blob(0, -24, 18, 4, seed + 5)} c="#4F8FBF" />
+  </g>);
+}
+/** a photo of a village (a Poster): huts, a far river, three children; done = the well is built */
+function VillagePhoto({ x, y, w = 96, h = 72, done = false, seed = 19020 }: { x: number; y: number; w?: number; h?: number; done?: boolean; seed?: number }) {
+  const l = -w / 2 + 4, t = -h / 2 + 4, iw = w - 8, ih = h - 8, gy = h * 0.06;
+  const kid = (kx: number, ky: number, c: string, i: number) => <g key={i}><circle cx={kx} cy={ky - 9} r={3.2} fill={C.skinL} /><rect x={kx - 3.2} y={ky - 6} width={6.4} height={9} rx={2} fill={c} /></g>;
+  return (<Poster x={x} y={y} w={w} h={h} c="#FFFDF6" seed={seed}>
+    <rect x={l} y={t} width={iw} height={ih} rx={2} fill="#CDEBF8" />
+    <circle cx={l + iw - 12} cy={t + 11} r={6} fill={C.yellow} />
+    <rect x={l} y={gy} width={iw} height={t + ih - gy} fill="#D9B77E" />
+    {!done && <P d={blob(l + 12, t + 10 + ih * 0.3, 11, 3, seed + 1)} c={C.sea} />}
+    <Hut x={l + iw * 0.28} y={gy + 8} s={0.5} seed={seed + 2} /><Hut x={l + iw * 0.76} y={gy + 6} s={0.42} seed={seed + 3} />
+    {done && <Well x={l + iw * 0.5} y={gy + 24} s={0.4} seed={seed + 4} />}
+    {[kid(l + iw * 0.2, gy + 28, C.red, 0), kid(l + iw * 0.35, gy + 30, C.yellow, 1), kid(l + iw * 0.72, gy + 29, C.green2, 2)]}
+  </Poster>);
+}
+/** a cup with a straw: paper = striped red, plastic = clear (base centre; ~44 tall at s=1) */
+function DrinkCup({ x, y, s = 1, paper = true, seed = 19040 }: { x: number; y: number; s?: number; paper?: boolean; seed?: number }) {
+  return (<g transform={`translate(${x} ${y}) scale(${s})`}>
+    <path d="M3 -22L9 -44" stroke={paper ? C.red : '#CFEAF7'} strokeWidth={3.4} strokeLinecap="round" />{paper && <path d="M4.2 -26L5.4 -30M6 -32L7.2 -36M7.8 -38L8.6 -41" stroke="#fff" strokeWidth={1.6} strokeLinecap="round" />}
+    <P d={cut([[-10, -22], [10, -22], [8, 0], [-8, 0]], seed, 0.5)} c="#FFF3C9" sh /><P d={rr(-9, -14, 18, 6, 1, seed + 1)} c={C.orange} />
+  </g>);
+}
+/** a heap of plastic waste: bottles and bags (base centre; ~46 tall at s=1) */
+function WastePile({ x, y, s = 1, seed = 19050 }: { x: number; y: number; s?: number; seed?: number }) {
+  return (<g transform={`translate(${x} ${y}) scale(${s})`}>
+    <PlasticBag x={-22} y={0} s={1.1} rot={-8} seed={seed} /><Bottle x={-8} y={2} s={1} rot={-70} seed={seed + 3} /><Bottle x={10} y={0} s={1} rot={12} seed={seed + 6} />
+    <PlasticBag x={28} y={2} s={0.95} rot={10} seed={seed + 9} /><Bottle x={2} y={-18} s={0.9} rot={50} seed={seed + 12} /><Bottle x={-14} y={-14} s={0.9} rot={-25} seed={seed + 15} />
+  </g>);
+}
+
+/* ---------- props for alien-winter-vacation (v66: G7 U9 Winter Vacation) ---------- */
+/** a snowboard seen from the side, centre (x, y), about 80 long at s=1; rot tilts it (90 = standing up in the snow) */
+function SnowBoard({ x, y, s = 1, rot = 0, c = C.orange, seed = 20010 }: { x: number; y: number; s?: number; rot?: number; c?: string; seed?: number }) {
+  return (<g transform={`translate(${x} ${y}) rotate(${rot}) scale(${s})`}>
+    <P d={blob(0, 0, 40, 6.5, seed, 0.04)} c={c} sh />
+    <path d="M-30 0H30" stroke="#FFFDF6" strokeWidth={2.4} strokeLinecap="round" />
+    <P d={rr(-14, -5, 9, 6, 2, seed + 1)} c={C.navy} /><P d={rr(6, -5, 9, 6, 2, seed + 2)} c={C.navy} />
+  </g>);
+}
+/** one round rice cake (mochi), base centre (x, y), about 30 wide at s=1 */
+function RiceCake({ x, y, s = 1, seed = 20020 }: { x: number; y: number; s?: number; seed?: number }) {
+  return (<g transform={`translate(${x} ${y}) scale(${s})`}>
+    <P d={blob(0, -7, 15, 8.5, seed, 0.05)} c="#F4EEDF" sh />
+    <P d={blob(-2, -10, 11, 5, seed + 1, 0.05)} c="#FFFFFF" />
+  </g>);
+}
+/** a pile of rice cakes on a plate (15 cakes in a pyramid), base centre (x, y), about 110 wide, 85 tall at s=1 */
+function MochiPile({ x, y, s = 1, seed = 20030 }: { x: number; y: number; s?: number; seed?: number }) {
+  const rows = [5, 4, 3, 2, 1]; let k = 0;
+  return (<g transform={`translate(${x} ${y}) scale(${s})`}>
+    <P d={blob(0, -3, 62, 6, seed, 0.03)} c="#FFFDF6" sh />
+    {rows.map((n, r) => Array.from({ length: n }, (_, i) => { k++; return <RiceCake key={`${r}-${i}`} x={(i - (n - 1) / 2) * 22} y={-4 - r * 13} s={0.78} seed={seed + 5 + k} />; }))}
+  </g>);
+}
+/** kagami mochi (New Year rice cakes: big one, small one, an orange on top) on a stand; base centre (x, y), about 66 tall at s=1 */
+function Kagami({ x, y, s = 1, seed = 20040 }: { x: number; y: number; s?: number; seed?: number }) {
+  return (<g transform={`translate(${x} ${y}) scale(${s})`}>
+    <P d={rr(-26, -7, 52, 7, 2, seed)} c={C.wood2} sh />
+    <P d={blob(0, -20, 22, 13, seed + 1, 0.04)} c="#F4EEDF" sh />
+    <P d={blob(0, -39, 15, 9, seed + 2, 0.04)} c="#FFFFFF" sh />
+    <P d={blob(0, -53, 9.5, 8.5, seed + 3, 0.04)} c={C.orange} sh />
+    <P d={cut([[1, -60], [11, -66], [9, -58]], seed + 4, 0.2)} c={C.green2} />
+  </g>);
+}
+/** a fortune slip (omikuji): a long paper strip with 大吉 in red; centre (x, y), about 22 wide, 74 tall at s=1 */
+function FortuneSlip({ x, y, s = 1, rot = 0, seed = 20050 }: { x: number; y: number; s?: number; rot?: number; seed?: number }) {
+  return (<g transform={`translate(${x} ${y}) rotate(${rot}) scale(${s})`}>
+    <P d={rr(-11, -37, 22, 74, 1.5, seed)} c="#FFFDF6" sh />
+    <P d={rr(-11, -37, 22, 9, 1, seed + 1)} c={C.red} />
+    <Txt x={0} y={-12} s={13} t="大" c={C.red} /><Txt x={0} y={4} s={13} t="吉" c={C.red} />
+    {L('M-5 16H5M-5 22H5M-5 28H3', '#C9BFA8', 1.2)}
+  </g>);
+}
+/** an ema (wooden wish plate) with a red string; centre (x, y), about 56 wide, 60 tall at s=1 */
+function Ema({ x, y, s = 1, rot = 0, seed = 20060 }: { x: number; y: number; s?: number; rot?: number; seed?: number }) {
+  return (<g transform={`translate(${x} ${y}) rotate(${rot}) scale(${s})`}>
+    <P d={cut([[-28, -12], [0, -32], [28, -12], [28, 28], [-28, 28]], seed, 0.7)} c={C.wood3} sh />
+    <P d={cut([[-23, -9], [0, -26], [23, -9], [23, 23], [-23, 23]], seed + 1, 0.5)} c="#F1CF9B" />
+    <Txt x={0} y={9} s={13} t="WISH" c={C.red} />
+    <Star x={0} y={-8} r={6} seed={seed + 2} />
+    {L('M-7 -24Q0 -40 7 -24', C.red, 1.8)}
+  </g>);
+}
+/** a wish stand: two posts and a cross bar with one ema hanging from it; base centre (x, y), about 80 wide, 114 tall at s=1 */
+function EmaStand({ x, y, s = 1, seed = 20070 }: { x: number; y: number; s?: number; seed?: number }) {
+  return (<g transform={`translate(${x} ${y}) scale(${s})`}>
+    <P d={rr(-36, -112, 7, 112, 1.5, seed)} c={C.wood2} sh /><P d={rr(29, -112, 7, 112, 1.5, seed + 1)} c={C.wood2} sh />
+    <P d={rr(-42, -118, 84, 8, 2, seed + 2)} c={C.wood} sh />
+    {L('M-10 -110L-7 -84M10 -110L7 -84', C.red, 1.6)}
+    <Ema x={0} y={-62} s={1.05} seed={seed + 3} />
+  </g>);
+}
+/** a red torii gate; base centre (x, y), about 120 wide, 118 tall at s=1 */
+function Torii({ x, y, s = 1, seed = 20080 }: { x: number; y: number; s?: number; seed?: number }) {
+  return (<g transform={`translate(${x} ${y}) scale(${s})`}>
+    <P d={rr(-40, -104, 10, 104, 1.5, seed)} c={C.red} sh /><P d={rr(30, -104, 10, 104, 1.5, seed + 1)} c={C.red} sh />
+    <P d={rr(-44, 0, 18, 7, 2, seed + 2)} c={C.grey} /><P d={rr(26, 0, 18, 7, 2, seed + 3)} c={C.grey} />
+    <P d={rr(-46, -86, 92, 8, 1.5, seed + 4)} c={C.red2} />
+    <P d={cut([[-64, -120], [64, -120], [54, -104], [-54, -104]], seed + 5, 0.6)} c={C.dark} sh />
+    <P d={cut([[-62, -124], [62, -124], [60, -118], [-60, -118]], seed + 6, 0.4)} c={C.red} />
+  </g>);
+}
+/** a house with a snow cap on its roof (House + white cap); (x, y) = bottom left, like House */
+function SnowHouse({ x, y, w, h, seed = 20090 }: { x: number; y: number; w: number; h: number; seed?: number }) {
+  return (<g>
+    <House x={x} y={y} w={w} h={h} seed={seed} />
+    <P d={blob(x + w / 2, y - h - 7, w / 2 + 6, 7, seed + 8, 0.08)} c="#FFFFFF" sh />
+  </g>);
+}
+/** winter hills: pale sky, snowy mountains, white ground with pines and snow flakes (returns layers; spread it) */
+function snowBg(w: number, seed: number, sky = '#D3E6F4'): Layer[] {
+  const r = rng(seed); const m = w * 0.6;
+  const flakes = Array.from({ length: Math.round(w / 26) }, (_, i) => ({ x: r() * w, y: 20 + r() * 200, s: 0.6 + r() * 0.7 }));
+  return [
+    { z: -1, node: <><rect x={-40} y={-40} width={w + 80} height={380} fill={sky} /><Cloud x={w * 0.22} y={62} s={0.7} seed={seed} cls="pc-drift" />{flakes.map((q, i) => <Flake key={i} x={q.x} y={q.y} s={q.s} />)}</> },
+    { z: -0.8, node: <>
+      <P d={cut([[-10, 226], [w * 0.16, 168], [w * 0.4, 226]], seed + 2, 0.8)} c="#B3C3DE" />
+      <P d={cut([[w * 0.38, 226], [m, 136], [w * 0.8, 226]], seed + 3, 0.8)} c="#9DB0D2" />
+      <P d={cut([[m - 20, 166], [m, 136], [m + 20, 166], [m + 9, 160], [m, 170], [m - 9, 159]], seed + 4, 0.3)} c="#FFFFFF" />
+      <P d={band(-40, w + 40, 214, 6, 2, 340, seed + 5)} c="#E6EFF8" /></> },
+    { z: -0.55, node: <>
+      {[0.1, 0.46, 0.9].map((fx, i) => <Pine key={i} x={w * fx} y={234 + i * 3} s={0.55 + i * 0.05} seed={seed + 20 + i * 4} />)}
+      <P d={band(-40, w + 40, 242, 5, 2.5, 340, seed + 6)} c="#F8FBFE" /></> },
+  ];
+}
+
 const SCENES: Record<string, Scene[]> = {
   backpack: [
     /* 1 · Mei's room, Saturday morning: "I have had this backpack for nine years." */
@@ -5945,6 +6086,205 @@ const SCENES: Record<string, Scene[]> = {
         <Alien x={442} y={296} h={114} kind="blorp" flip armL={160} animL="pc-cheer" armR={-20} mouth="open" seed={18814} />
         <Alien x={512} y={296} h={132} kind="zib" flip armL={160} animL="pc-cheer2" armR={-20} mouth="open" seed={18815} />
         <Alien x={568} y={296} h={120} kind="pip" flip armL={-20} armR={20} mouth="smile" seed={18816} />
+      </> },
+    ] },
+  ],
+  'alien-think-globally': [
+    /* 1 · Mei has a photo from Kenya: My cousin is a volunteer in Kenya, Africa. — Wow! We want to see Kenya! */
+    { ...WIDE, layers: [
+      { z: -1, node: <>{schoolBg(600, 300, '#EFE7D2', 19100)}</> },
+      { z: -0.4, node: <VillagePhoto x={332} y={160} w={104} h={80} seed={19110} /> },
+      peek(570, 252),
+      { z: 0, node: <>
+        <Person x={62} y={300} h={158} who="lina" armL={150} animL="pc-wave" armR={14} mouth="smile" seed={19120} />
+        <Person x={146} y={300} h={166} who="sora" armL={-20} armR={14} mouth="open" seed={19121} />
+        <Person x={232} y={300} h={164} who="mei" armL={-20} armR={-100} mouth="open" seed={19122} />
+        <Alien x={440} y={296} h={132} kind="zib" flip armL={160} animL="pc-cheer" armR={-20} mouth="open" seed={19123} />
+        <Alien x={512} y={296} h={120} kind="pip" flip armL={-20} armR={20} mouth="smile" seed={19124} />
+        <Alien x={570} y={296} h={114} kind="blorp" flip look={6} armL={-20} armR={20} mouth="smile" seed={19125} />
+      </> },
+    ] },
+    /* 2 · The children are happy! — But the river is far from the village. */
+    { ...SQ, layers: [
+      { z: -1, node: <>{schoolBg(300, 300, '#EFE7D2', 19200)}</> },
+      { z: -0.2, node: <VillagePhoto x={125} y={200} w={92} h={70} seed={19210} /> },
+      peek(272, 280),
+      { z: 0, node: <>
+        <Person x={42} y={304} h={160} who="lina" armL={-20} armR={-100} mouth="smile" seed={19220} />
+        <Person x={208} y={304} h={162} who="mei" flip armL={150} animL="pc-wave" armR={14} mouth="flat" seed={19221} />
+      </> },
+      { z: 0.9, node: <Desk x={-30} y={266} w={360} seed={19230} /> },
+    ] },
+    /* 3 · What do the children need? — They need a well to get water. */
+    { ...SQ, layers: [
+      { z: -1, node: <>{schoolBg(300, 300, '#EFE7D2', 19300)}</> },
+      { z: -0.2, node: <><Well x={125} y={262} s={1.2} seed={19310} /><Coin x={92} y={252} r={6} seed={19311} /><Coin x={104} y={256} r={6} seed={19312} /><Coin x={160} y={254} r={6} seed={19313} /></> },
+      peek(272, 280),
+      { z: 0, node: <>
+        <Person x={42} y={304} h={164} who="sora" armL={-20} armR={-100} mouth="open" seed={19320} />
+        <Person x={208} y={304} h={162} who="mei" flip armL={150} animL="pc-wave" armR={14} mouth="smile" seed={19321} />
+      </> },
+      { z: 0.9, node: <Desk x={-30} y={266} w={360} seed={19330} /> },
+    ] },
+    /* 4 · Kenya is far, but we act locally. What do you want to do, Mei? — I want to reduce plastic waste! */
+    { ...WIDE, layers: [
+      ...parkBg(600, C.sky, 19400, [380, 540]),
+      { z: -0.45, node: <WastePile x={336} y={280} s={1.15} seed={19410} /> },
+      peek(570, 252),
+      { z: 0, node: <>
+        <Alien x={62} y={296} h={132} kind="zib" armL={-20} armR={20} mouth="smile" seed={19420} />
+        <Person x={146} y={300} h={166} who="sora" armL={-20} armR={14} mouth="open" seed={19421} />
+        <Person x={232} y={300} h={158} who="lina" armL={-20} armR={-100} mouth="open" seed={19422} />
+        <Person x={440} y={300} h={164} who="mei" flip armL={150} animL="pc-wave" armR={14} mouth="open" seed={19423} />
+        <Alien x={512} y={296} h={120} kind="pip" flip armL={-20} armR={20} mouth="o" seed={19424} />
+        <Alien x={570} y={296} h={114} kind="blorp" flip look={6} armL={-20} armR={20} mouth="smile" seed={19425} />
+      </> },
+    ] },
+    /* 5 · I use a reusable bag. Try a paper straw! — A paper straw? I want to try it! */
+    { ...WIDE, layers: [
+      { z: -1, node: <>{schoolBg(600, 300, '#EFE7D2', 19500)}</> },
+      peek(355, 278),
+      { z: 0, node: <>
+        <Person x={62} y={300} h={166} who="sora" armL={-20} armR={14} mouth="smile" seed={19510} />
+        <Person x={146} y={300} h={164} who="mei" armL={-20} armR={14} mouth="smile" seed={19511} />
+        <Person x={232} y={300} h={158} who="lina" armL={-20} armR={-100} mouth="open" seed={19512} />
+        <Alien x={440} y={296} h={122} kind="pip" flip armL={150} animL="pc-cheer" armR={-20} mouth="open" seed={19513} />
+        <Alien x={512} y={296} h={132} kind="zib" flip armL={-20} armR={20} mouth="smile" seed={19514} />
+        <Alien x={570} y={296} h={114} kind="blorp" flip look={6} armL={-20} armR={20} mouth="smile" seed={19515} />
+      </> },
+      { z: 0.9, node: <><Table x={288} y={262} w={134} seed={19520} /><EcoBag x={318} y={260} s={1.5} seed={19521} /><DrinkCup x={382} y={260} s={1.3} seed={19522} /></> },
+    ] },
+    /* 6 · We collect plastic bottles. — Of course! We do our best! */
+    { ...SQ, layers: [
+      ...parkBg(300, C.sky, 19600, [150, 280]),
+      { z: -0.45, node: <><Bin x={125} y={266} s={1.3} seed={19610} /><Bottle x={78} y={272} s={1.1} rot={-80} seed={19611} /><Bottle x={172} y={274} s={1.1} rot={70} seed={19612} /></> },
+      peek(206, 252),
+      { z: 0, node: <>
+        <Person x={42} y={304} h={164} who="sora" armL={-20} armR={-100} mouth="open" seed={19620} />
+        <Alien x={208} y={300} h={134} kind="zib" flip armL={160} animL="pc-cheer" armR={-20} mouth="open" seed={19621} />
+      </> },
+    ] },
+    /* 7 · What do you want to do, Blorp? — I eat the curry. No waste! */
+    { ...SQ, layers: [
+      { z: -1, node: <>{schoolBg(300, 300, '#EFE7D2', 19700)}</> },
+      peek(150, 280),
+      { z: 0, node: <>
+        <Person x={42} y={304} h={162} who="mei" armL={-20} armR={-100} mouth="open" seed={19720} />
+        <Alien x={208} y={304} h={122} kind="blorp" flip armL={150} animL="pc-cheer" armR={-20} mouth="open" seed={19721} />
+      </> },
+      { z: 0.9, node: <><Table x={50} y={264} w={200} seed={19730} /><Pot x={125} y={262} s={1.1} seed={19731} /><CurryPlate x={78} y={260} s={1} seed={19732} /><CurryPlate x={176} y={260} s={1} seed={19733} /></> },
+    ] },
+    /* 8 · A new photo from Kenya! The children look happy now! — We want to help for a long time! */
+    { ...WIDE, layers: [
+      { z: -1, node: <>{schoolBg(600, 300, '#EFE7D2', 19800)}</> },
+      { z: -0.4, node: <VillagePhoto x={336} y={160} w={104} h={80} done seed={19810} /> },
+      peek(570, 252),
+      { z: 0, node: <>
+        <Person x={62} y={300} h={166} who="sora" armL={150} animL="pc-cheer" armR={14} mouth="open" seed={19820} />
+        <Person x={146} y={300} h={158} who="lina" armL={150} animL="pc-cheer2" armR={14} mouth="open" seed={19821} />
+        <Person x={232} y={300} h={164} who="mei" armL={150} animL="pc-cheer" armR={-20} mouth="smile" seed={19822} />
+        <Alien x={440} y={296} h={132} kind="zib" flip armL={160} animL="pc-cheer2" armR={-20} mouth="open" seed={19823} />
+        <Alien x={512} y={296} h={120} kind="pip" flip armL={160} animL="pc-cheer" armR={-20} mouth="open" seed={19824} />
+        <Alien x={570} y={296} h={114} kind="blorp" flip armL={160} animL="pc-cheer" armR={-20} mouth="open" seed={19825} />
+      </> },
+    ] },
+  ],
+  'alien-winter-vacation': [
+    /* 1 · School starts again! Sora, did you have a good vacation? — Yes, I did. I went to the mountains! */
+    { ...WIDE, layers: [
+      { z: -1, node: <>{schoolBg(600, 300, '#EFE7D2', 20100)}</> },
+      { z: -0.4, node: <Poster x={336} y={160} w={110} h={52} seed={20110}><Txt x={0} y={5} s={13} t="HAPPY NEW YEAR" c={C.red} /></Poster> },
+      peek(570, 252),
+      { z: 0, node: <>
+        <Person x={62} y={300} h={158} who="lina" armL={-20} armR={14} mouth="smile" seed={20120} />
+        <Alien x={146} y={296} h={132} kind="zib" armL={-20} armR={20} mouth="smile" seed={20121} />
+        <Person x={232} y={300} h={164} who="mei" armL={-20} armR={-100} mouth="open" seed={20122} />
+        <Person x={440} y={300} h={166} who="sora" flip armL={150} animL="pc-wave" armR={14} mouth="open" seed={20123} />
+        <Alien x={512} y={296} h={120} kind="pip" flip armL={-20} armR={20} mouth="smile" seed={20124} />
+        <Alien x={570} y={296} h={114} kind="blorp" flip look={6} armL={-20} armR={20} mouth="smile" seed={20125} />
+      </> },
+    ] },
+    /* 2 · Did you go snowboarding? — Yes, I did. I had a great time! */
+    { ...SQ, layers: [
+      ...snowBg(300, 20200),
+      { z: -0.2, node: <SnowBoard x={125} y={236} s={1.3} rot={80} seed={20210} /> },
+      peek(208, 232),
+      { z: 0, node: <>
+        <Person x={42} y={304} h={160} who="lina" armL={-20} armR={-100} mouth="open" seed={20220} />
+        <Person x={208} y={304} h={164} who="sora" flip armL={150} animL="pc-cheer" armR={14} mouth="open" seed={20221} />
+      </> },
+    ] },
+    /* 3 · Lina, did you stay at home? — No, I did not. I stayed with my grandparents. */
+    { ...SQ, layers: [
+      ...snowBg(300, 20300),
+      { z: -0.45, node: <SnowHouse x={90} y={262} w={70} h={56} seed={20310} /> },
+      peek(208, 232),
+      { z: 0, node: <>
+        <Person x={42} y={304} h={164} who="sora" armL={-20} armR={14} mouth="open" seed={20320} />
+        <Person x={208} y={304} h={162} who="lina" flip armL={150} animL="pc-wave" armR={14} mouth="smile" seed={20321} />
+      </> },
+    ] },
+    /* 4 · New Year’s Day. Lina, did you eat special food? — Yes, I did. We ate traditional food! */
+    { ...WIDE, layers: [
+      { z: -1, node: <>{schoolBg(600, 300, '#F3E3C3', 20400)}</> },
+      peek(355, 278),
+      { z: 0, node: <>
+        <Alien x={62} y={296} h={132} kind="zib" armL={-20} armR={20} mouth="smile" seed={20410} />
+        <Alien x={146} y={296} h={122} kind="pip" armL={-20} armR={20} mouth="o" seed={20411} />
+        <Person x={232} y={300} h={164} who="mei" armL={-20} armR={-100} mouth="open" seed={20412} />
+        <Person x={440} y={300} h={160} who="lina" flip armL={150} animL="pc-cheer" armR={14} mouth="open" seed={20413} />
+        <Alien x={540} y={296} h={114} kind="blorp" flip look={6} armL={-20} armR={20} mouth="open" seed={20414} />
+      </> },
+      { z: 0.9, node: <><Table x={288} y={262} w={134} seed={20420} /><Kagami x={326} y={258} s={1.15} seed={20421} /><RiceCake x={382} y={256} s={1.2} seed={20422} /><RiceCake x={398} y={258} s={1.1} seed={20423} /></> },
+    ] },
+    /* 5 · On New Year’s Day, Mei went to a shrine. Mei, did you get a fortune slip? — Yes, I did! It was a good one! */
+    { ...WIDE, layers: [
+      ...snowBg(600, 20500),
+      { z: -0.45, node: <Torii x={310} y={262} s={0.95} seed={20510} /> },
+      { z: -0.2, node: <FortuneSlip x={372} y={184} s={1.25} rot={4} seed={20520} /> },
+      peek(570, 252),
+      { z: 0, node: <>
+        <Alien x={62} y={296} h={122} kind="pip" armL={-20} armR={20} mouth="smile" seed={20530} />
+        <Alien x={146} y={296} h={132} kind="zib" armL={-20} armR={20} mouth="smile" seed={20531} />
+        <Person x={232} y={300} h={166} who="sora" armL={-20} armR={14} mouth="open" seed={20532} />
+        <Person x={440} y={300} h={164} who="mei" flip armL={-20} armR={-100} mouth="open" seed={20533} />
+        <Person x={512} y={300} h={158} who="lina" flip armL={150} animL="pc-cheer2" armR={14} mouth="open" seed={20534} />
+        <Alien x={570} y={296} h={114} kind="blorp" flip look={6} armL={-20} armR={20} mouth="smile" seed={20535} />
+      </> },
+    ] },
+    /* 6 · Pip, did you eat rice cake? — No, I did not. Blorp ate fifty! */
+    { ...SQ, layers: [
+      { z: -1, node: <>{schoolBg(300, 300, '#EFE7D2', 20600)}</> },
+      { z: -0.2, node: <Alien x={125} y={300} h={112} kind="blorp" armL={-20} armR={20} mouth="open" seed={20610} /> },
+      peek(272, 284),
+      { z: 0, node: <>
+        <Person x={42} y={304} h={162} who="sora" armL={-20} armR={-100} mouth="open" seed={20620} />
+        <Alien x={208} y={304} h={122} kind="pip" flip armL={150} animL="pc-wave" armR={-20} mouth="flat" seed={20621} />
+      </> },
+      { z: 0.9, node: <><Table x={-30} y={266} w={360} seed={20630} /><MochiPile x={125} y={262} s={0.85} seed={20631} /></> },
+    ] },
+    /* 7 · Zib, did you write a wish? — Yes, I did. I wrote it on a wooden plate! */
+    { ...SQ, layers: [
+      ...snowBg(300, 20700),
+      { z: -0.45, node: <EmaStand x={125} y={266} s={1} seed={20710} /> },
+      peek(206, 252),
+      { z: 0, node: <>
+        <Person x={42} y={304} h={162} who="mei" armL={-20} armR={-100} mouth="open" seed={20720} />
+        <Alien x={208} y={300} h={134} kind="zib" flip armL={160} animL="pc-cheer" armR={-20} mouth="open" seed={20721} />
+      </> },
+    ] },
+    /* 8 · Did you all have a good time? — Yes, we did! A new year starts! — How nice! Our future is bright! */
+    { ...WIDE, layers: [
+      { z: -1, node: <>{schoolBg(600, 300, '#EFE7D2', 20800)}</> },
+      { z: -0.4, node: <Poster x={336} y={160} w={110} h={52} seed={20810}><Txt x={0} y={5} s={13} t="HAPPY NEW YEAR" c={C.red} /></Poster> },
+      peek(570, 252),
+      { z: 0, node: <>
+        <Person x={58} y={300} h={164} who="mei" armL={150} animL="pc-cheer" armR={-20} mouth="open" seed={20820} />
+        <Person x={134} y={300} h={166} who="sora" armL={150} animL="pc-cheer2" armR={14} mouth="open" seed={20821} />
+        <Alien x={242} y={296} h={132} kind="zib" armL={160} animL="pc-cheer" armR={-20} mouth="open" seed={20822} />
+        <Person x={440} y={300} h={158} who="lina" flip armL={150} animL="pc-cheer" armR={14} mouth="open" seed={20823} />
+        <Alien x={512} y={296} h={120} kind="pip" flip armL={160} animL="pc-cheer2" armR={-20} mouth="open" seed={20824} />
+        <Alien x={570} y={296} h={114} kind="blorp" flip armL={160} animL="pc-cheer" armR={-20} mouth="open" seed={20825} />
       </> },
     ] },
   ],
