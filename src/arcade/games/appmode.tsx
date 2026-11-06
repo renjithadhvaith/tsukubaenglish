@@ -187,7 +187,7 @@ const CSS = ''
   + '#ua-playbar .ua-pb-exit{background:#FFE3E3;color:#8A1C1C}'
   + '#ua-playbar .ua-pb-title{flex:1;min-width:0;text-align:center;font-family:var(--u-display);font-size:1.2rem;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}'
   + '@media (max-width:480px){#ua-playbar .ua-pb-exit span{display:none}#ua-playbar .ua-pb-title{font-size:1rem}#ua-playbar button{min-width:2.4rem;height:2.4rem;padding:0 .5rem}}'
-  + 'html.ua-tv #ua-playbar button{height:3rem;min-width:3rem}html.ua-tv .ua>.u-main{padding-top:var(--ua-pbh,4.4rem)!important}'
+  + 'html.ua-tv #ua-playbar button{height:3rem;min-width:3rem}html.ua-tv.ua-play .ua>.u-main{padding-top:var(--ua-pbh,4.4rem)!important}'
   /* Fun Zone game: the card becomes the whole screen */
   + 'html.ua-play-fz body{overflow:hidden}'
   + 'html.ua-play-fz .fz-zone{position:fixed;inset:0;z-index:30;margin:0;border:0;border-radius:0;box-shadow:none;overflow:auto;-webkit-overflow-scrolling:touch;overscroll-behavior:contain;padding:calc(3.8rem + env(safe-area-inset-top,0px)) max(.8rem,env(safe-area-inset-right,0px)) calc(1.5rem + env(safe-area-inset-bottom,0px)) max(.8rem,env(safe-area-inset-left,0px));background:var(--u-paper)}'

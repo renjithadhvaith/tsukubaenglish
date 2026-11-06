@@ -269,6 +269,7 @@ export function PicToggle() {
         <button className={'u-chip' + (m === 'draw' ? ' on' : '')} aria-pressed={m === 'draw'} onClick={() => { setPicMode('draw'); setM('draw'); }}>✏️ Drawings</button>
         <button className={'u-chip' + (m === '3d' ? ' on' : '')} aria-pressed={m === '3d'} onClick={() => { setPicMode('3d'); setM('3d'); }}>🧊 3D</button>
         <b style={{ marginLeft: '.6rem' }}>Look:</b>
+        <button className={'u-chip' + (lk === 'clay' ? ' on' : '')} aria-pressed={lk === 'clay'} onClick={() => { setLook('clay'); setLk('clay'); }}>🧸 Clay</button>
         <button className={'u-chip' + (lk === 'bubbly' ? ' on' : '')} aria-pressed={lk === 'bubbly'} onClick={() => { setLook('bubbly'); setLk('bubbly'); }}>🫧 Bubbly</button>
         <button className={'u-chip' + (lk === 'classic' ? ' on' : '')} aria-pressed={lk === 'classic'} onClick={() => { setLook('classic'); setLk('classic'); }}>🖍️ Classic</button>
         {m === '3d' && <><b style={{ marginLeft: '.6rem' }}>Moving:</b>
