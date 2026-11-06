@@ -10,6 +10,7 @@ import { useEffect, useRef, useState } from 'react';
 import { store } from '../lib/core';
 import { speakLine, stopSpeech } from '../lib/speech';
 import './tsunagi.css';
+import { TsukubaStage, useClayLook } from './tsukubastage'; /* v37: ⛰️ 3D Mount Tsukuba behind the greeting (🧸 Clay look) */
 
 export type TsuPose = 'hero' | 'teacher' | 'tote' | 'lanyard' | 'plan' | 'globe' | 'chalk';
 export type TsuMood = 'idle' | 'talk' | 'cheer' | 'oops' | 'think' | 'grab' | 'spin';
@@ -173,7 +174,7 @@ const HELLO: [string, string][] = [
 ];
 export function TsunagiHello({ teacher = false }: { teacher?: boolean }) {
   const [k, setK] = useState(0); const [mood, setMood] = useState<TsuMood>('idle'); const [story, setStory] = useState(false);
-  const [off, setOff] = useState(false);
+  const [off, setOff] = useState(false); const clay = useClayLook();
   useEffect(() => { setOff(tsuOff()); const f = () => setOff(tsuOff()); window.addEventListener('ua-tsu', f); return () => window.removeEventListener('ua-tsu', f); }, []);
   const day = Math.floor(Date.now() / 86400000);
   const pose = DAY_POSES[day % DAY_POSES.length] || 'hero';
@@ -181,7 +182,8 @@ export function TsunagiHello({ teacher = false }: { teacher?: boolean }) {
   if (off) return teacher ? <div className="u-row left"><button className="u-btn" onClick={() => setTsuOff(false)}>🐻 Show Tsunagi</button></div> : null;
   const tap = () => { const n = k + 1; setK(n); const L = HELLO[n % HELLO.length] || HELLO[0]!; setMood('cheer'); setTimeout(() => setMood('idle'), 540); tsuSay(L[0]); };
   return (
-    <div className="tsu-hello">
+    <div className={'tsu-hello' + (clay ? ' tsu-stage' : '')}>
+      {clay && <TsukubaStage />}
       <Tsunagi pose={pose} size={150} mood={mood} bubble={line[0]} ja={line[1]} onTap={tap} />
       <div className="tsu-hello-row">
         <button className="u-btn" onClick={tap}>🔊 Talk to Tsunagi</button>
