@@ -2373,6 +2373,80 @@ function snowBg(w: number, seed: number, sky = '#D3E6F4'): Layer[] {
   ];
 }
 
+/* ---------- props for alien-memory-album (v67, G7 U10): Tent, Campfire, HotSpring, OnsenTowel, Album, ChorusPhoto ---------- */
+/** a camping tent (base centre (x, y), about 104 wide and 64 tall at s=1); stage 'frame' = only the two poles and a heap of cloth on the ground (right side) */
+function Tent({ x, y, s = 1, c = '#F29A4A', seed = 21000, stage = 'up' }: { x: number; y: number; s?: number; c?: string; seed?: number; stage?: 'up' | 'frame' }) {
+  return (<g transform={`translate(${x} ${y}) scale(${s})`}>
+    {stage === 'up' ? <>
+      <P d={cut([[-52, 0], [0, -64], [52, 0]], seed, 0.8)} c={c} sh />
+      <P d={cut([[0, -64], [52, 0], [12, 0]], seed + 1, 0.6)} c="#D9783A" />
+      <P d={cut([[-14, 0], [0, -38], [14, 0]], seed + 2, 0.5)} c="#3B2A20" />
+      <P d={cut([[-14, 0], [0, -38], [-3, 0]], seed + 3, 0.4)} c={c} />
+      <P d={rr(-1.5, -76, 3, 14, 1, seed + 4)} c={C.wood2} /><P d={cut([[1.5, -76], [13, -71], [1.5, -66]], seed + 5, 0.3)} c={C.red} />
+    </> : <>
+      <P d={blob(66, -6, 30, 9, seed + 6, 0.12, 12)} c={c} sh /><P d={blob(60, -11, 17, 6, seed + 7, 0.12, 10)} c="#D9783A" />
+      {L('M-40 0L0 -60L40 0', C.wood2, 3.6)}{L('M-14 -34L14 -34', C.wood2, 3)}{L('M0 -60L0 -70', C.wood2, 3)}
+    </>}
+  </g>);
+}
+/** a campfire (base centre (x, y), about 50 tall at s=1); pot = a tripod with a pot of curry and steam (about 90 tall) */
+function Campfire({ x, y, s = 1, seed = 21050, pot = false }: { x: number; y: number; s?: number; seed?: number; pot?: boolean }) {
+  return (<g transform={`translate(${x} ${y}) scale(${s})`}>
+    <g className="pc-glow"><circle cy={-18} r={50} fill="#FFD36B" opacity={0.2} /></g>
+    {pot && <>{L('M-34 2L0 -84', C.wood2, 3.4)}{L('M34 2L0 -84', C.wood2, 3.4)}{L('M0 2L0 -84', C.wood3, 2.4)}</>}
+    <g className="pc-sway">
+      <P d={cut([[0, -52], [14, -26], [11, -6], [-11, -6], [-14, -26]], seed, 0.7)} c={C.orange} sh />
+      <P d={cut([[0, -34], [7, -18], [5, -6], [-5, -6], [-7, -18]], seed + 1, 0.5)} c={C.yellow} />
+    </g>
+    {pot && <><Pot x={0} y={-38} s={0.8} seed={seed + 20} /><Steam x={0} y={-68} s={0.9} seed={seed + 21} /></>}
+    <g transform="rotate(-12 0 -4)"><P d={rr(-30, -9, 60, 10, 4, seed + 2)} c={C.wood2} sh /></g>
+    <g transform="rotate(12 0 -4)"><P d={rr(-30, -9, 60, 10, 4, seed + 3)} c={C.wood} sh /></g>
+    <P d={blob(-34, 0, 7, 5, seed + 4)} c="#9A9187" /><P d={blob(34, 0, 7, 5, seed + 5)} c="#9A9187" />
+  </g>);
+}
+/** a hot spring: part 'back' = the water and the rocks behind a bather, part 'front' = the water in front (hides the bather's lower body) and the front rocks. Water surface centre (x, y), w wide. */
+function HotSpring({ x, y, w = 190, part = 'back', seed = 21100 }: { x: number; y: number; w?: number; part?: 'back' | 'front'; seed?: number }) {
+  const a = w / 2, b = 17;
+  if (part === 'back') return (<>
+    {[-0.82, -0.52, -0.2, 0.15, 0.5, 0.8].map((k, i) => <Rock key={i} x={x + k * a} y={y - b * 0.7 - (i % 2) * 4} rx={17 + (i % 3) * 3} ry={11 + (i % 2) * 2} seed={seed + i * 3} />)}
+    <P d={blob(x, y, a, b, seed + 30, 0.03, 18)} c="#9ADCEB" sh /><P d={blob(x - a * 0.35, y - 3, a * 0.3, 4, seed + 31)} c="#C9EEF6" />
+  </>);
+  const pts = [-0.9, -0.6, -0.3, 0, 0.3, 0.6, 0.9];
+  return (<>
+    <P d={`M${x - a} ${y}A${a} ${b} 0 0 0 ${x + a} ${y}V${y + 80}H${x - a}Z`} c="#86CFE3" />
+    {pts.map((k, i) => <Rock key={i} x={x + k * a} y={y + b * Math.sqrt(1 - k * k) + 2} rx={15 + (i % 2) * 3} ry={10} seed={seed + 50 + i * 3} />)}
+  </>);
+}
+/** a small white towel folded on an alien's head (for `hat`) */
+function OnsenTowel({ seed = 21150 }: { seed?: number }) {
+  return <g><P d={rr(-14, -27, 28, 11, 3, seed)} c="#FFFFFF" sh /><path d="M-9 -22H9" stroke="#D5DCE8" strokeWidth={1.4} /></g>;
+}
+/** a memory album (base centre (x, y)). closed = red cover with a label and a heart (about 64 wide, 46 tall at s=1); open = two pages with photos on the left and an empty page on the right (about 124 wide, 42 tall) */
+function Album({ x, y, s = 1, open = false, seed = 21200 }: { x: number; y: number; s?: number; open?: boolean; seed?: number }) {
+  const photo = (px: number, py: number, w: number, h: number, c: string, sd: number) => (<g key={sd}><P d={rr(px, py, w, h, 1, sd)} c="#FFFFFF" sh /><P d={rr(px + 2.5, py + 2.5, w - 5, h - 5, 1, sd + 1)} c={c} />{h > 18 && <P d={cut([[px + w * 0.3, py + h - 2.5], [px + w * 0.5, py + h * 0.4], [px + w * 0.7, py + h - 2.5]], sd + 2, 0.3)} c="#F29A4A" />}</g>);
+  return (<g transform={`translate(${x} ${y}) scale(${s})`}>
+    {open ? <>
+      <P d={rr(-63, -44, 62, 44, 3, seed)} c="#FFFDF6" sh /><P d={rr(1, -44, 62, 44, 3, seed + 1)} c="#FFFDF6" />
+      <path d="M0 -44V0" stroke="#D8CBB0" strokeWidth={1.4} />
+      {photo(-57, -39, 26, 18, '#BFE3F5', seed + 10)}{photo(-28, -39, 24, 18, '#CFE9C0', seed + 12)}{photo(-57, -18, 24, 15, '#F7C9C4', seed + 14)}{photo(-30, -18, 26, 15, '#F6E3A0', seed + 16)}
+      <rect x={9} y={-35} width={46} height={28} rx={3} fill="none" stroke="#C9BFA6" strokeWidth={1.6} strokeDasharray="4 3" /><Txt x={32} y={-14} s={18} t="?" c="#B7AC92" />
+    </> : <>
+      <P d={rr(-32, -46, 64, 46, 3, seed + 20)} c={C.red} sh /><P d={rr(-32, -46, 9, 46, 2, seed + 21)} c={C.red2} />
+      <P d={rr(-17, -37, 43, 20, 2, seed + 22)} c={C.cream} /><Txt x={4.5} y={-24} s={6.6} t="MEMORIES" c={C.navy} />
+      <path d="M4 -4C-3 -9 -4 -14 0 -14C2 -14 4 -12 4 -11C4 -12 6 -14 8 -14C12 -14 11 -9 4 -4Z" fill={C.pink2} />
+    </>}
+  </g>);
+}
+/** a photo of a chorus on a stage (a Poster; children are drawn around (0,0), the photo is about 92 x 70) */
+function ChorusPhoto({ x, y, w = 92, h = 70, seed = 21300 }: { x: number; y: number; w?: number; h?: number; seed?: number }) {
+  const cols = [C.navy, C.yellow, C.green, C.pink2, C.blue];
+  return (<Poster x={x} y={y} w={w} h={h} seed={seed}>
+    <P d={rr(-w / 2 + 5, -h / 2 + 11, w - 10, h - 20, 2, seed + 1)} c="#F8D9A8" /><P d={rr(-w / 2 + 5, h / 2 - 22, w - 10, 12, 1, seed + 2)} c={C.wood3} />
+    {cols.map((c, i) => { const px = -30 + i * 15; return (<g key={i}><P d={rr(px - 5, 0, 10, 20, 3, seed + 10 + i)} c={c} /><P d={blob(px, -7, 6, 6.4, seed + 20 + i, 0.05, 10)} c={C.skinM} /><ellipse cx={px} cy={-5} rx={1.8} ry={2.2} fill="#6B2E26" /></g>); })}
+    <Note x={-36} y={-18} s={0.55} c={C.blue} cls="pc-pop" seed={seed + 40} /><Note x={34} y={-20} s={0.5} c={C.red} cls="pc-pop" seed={seed + 41} />
+  </Poster>);
+}
+
 const SCENES: Record<string, Scene[]> = {
   backpack: [
     /* 1 · Mei's room, Saturday morning: "I have had this backpack for nine years." */
@@ -6286,6 +6360,109 @@ const SCENES: Record<string, Scene[]> = {
         <Alien x={512} y={296} h={120} kind="pip" flip armL={160} animL="pc-cheer2" armR={-20} mouth="open" seed={20824} />
         <Alien x={570} y={296} h={114} kind="blorp" flip armL={160} animL="pc-cheer" armR={-20} mouth="open" seed={20825} />
       </> },
+    ] },
+  ],
+  'alien-memory-album': [
+    /* 1 · It is December. Look! This is our memory album. — Hey, let’s look at our best memories! */
+    { ...WIDE, layers: [
+      { z: -1, node: <>{schoolBg(600, 300, '#EFE7D2', 21400)}</> },
+      { z: -0.4, node: <Poster x={336} y={138} w={112} h={50} seed={21410}><Txt x={0} y={-3} s={11} t="THIS YEAR’S" c={C.red} /><Txt x={0} y={12} s={12} t="MEMORIES" c={C.navy} /></Poster> },
+      peek(355, 278),
+      { z: 0, node: <>
+        <Person x={62} y={300} h={158} who="lina" armL={-20} armR={14} mouth="smile" seed={21420} />
+        <Alien x={146} y={296} h={132} kind="zib" armL={-20} armR={20} mouth="smile" seed={21421} />
+        <Person x={232} y={300} h={164} who="mei" armL={-20} armR={-100} mouth="open" seed={21422} />
+        <Person x={440} y={300} h={166} who="sora" flip armL={150} animL="pc-wave" armR={14} mouth="open" seed={21423} />
+        <Alien x={512} y={296} h={120} kind="pip" flip armL={-20} armR={20} mouth="smile" seed={21424} />
+        <Alien x={570} y={296} h={114} kind="blorp" flip look={6} armL={-20} armR={20} mouth="smile" seed={21425} />
+      </> },
+      { z: 0.9, node: <><Table x={288} y={262} w={134} seed={21430} /><Album x={355} y={258} s={1.15} seed={21431} /></> },
+    ] },
+    /* 2 · Sora, were you nervous at the chorus contest? — Yes, I was. I made a mistake at first! */
+    { ...SQ, layers: [
+      { z: -1, node: <>{schoolBg(300, 300, '#EFE7D2', 21500)}</> },
+      { z: -0.4, node: <ChorusPhoto x={125} y={206} seed={21510} /> },
+      peek(208, 232),
+      { z: 0, node: <>
+        <Person x={42} y={304} h={160} who="mei" armL={-20} armR={-100} mouth="open" seed={21520} />
+        <Person x={208} y={304} h={164} who="sora" flip armL={150} animL="pc-pop" armR={14} mouth="o" seed={21521} />
+      </> },
+    ] },
+    /* 3 · Blorp, were you at the contest? — No, I was not. I was eating ramen! */
+    { ...SQ, layers: [
+      { z: -1, node: <>{schoolBg(300, 300, '#EFE7D2', 21600)}</> },
+      { z: -0.4, node: <Poster x={116} y={176} w={74} h={44} seed={21610}><Txt x={0} y={-3} s={9} t="CHORUS" c={C.red} /><Txt x={0} y={10} s={9} t="CONTEST" c={C.navy} /></Poster> },
+      { z: -0.2, node: <Alien x={192} y={300} h={124} kind="blorp" armL={-20} armR={20} mouth="open" seed={21620} /> },
+      peek(272, 284),
+      { z: 0, node: <Person x={42} y={304} h={162} who="lina" armL={-20} armR={-100} mouth="open" seed={21630} /> },
+      { z: 0.9, node: <><Table x={-30} y={266} w={360} seed={21640} /><RamenBowl x={252} y={262} s={0.95} soup="shoyu" top="enk" seed={21641} /></> },
+    ] },
+    /* 4 · Page two: our camping trip. There are three tents. Zib, is there a UFO near here? — No, there is not! Look at the tents! */
+    { ...WIDE, layers: [
+      ...parkBg(600, C.sky, 21700, [380, 540]),
+      { z: -0.7, node: <UFO x={500} y={120} s={0.55} seed={21710} /> },
+      { z: -0.45, node: <><Tent x={50} y={270} s={0.95} c="#F29A4A" seed={21720} /><Tent x={168} y={254} s={0.72} c="#6FA8DC" seed={21721} /><Tent x={356} y={272} s={1.2} c="#6DBE7C" seed={21722} /><Pine x={28} y={262} s={1.1} seed={21723} /></> },
+      peek(570, 252),
+      { z: 0, node: <>
+        <Person x={116} y={300} h={158} who="mei" armL={-20} armR={14} mouth="smile" seed={21730} />
+        <Person x={232} y={300} h={164} who="sora" armL={-20} armR={-100} mouth="open" seed={21731} />
+        <Alien x={440} y={296} h={132} kind="zib" flip armL={160} animL="pc-cheer" armR={-20} mouth="open" seed={21732} />
+        <Alien x={512} y={296} h={120} kind="pip" flip armL={-20} armR={20} mouth="o" seed={21733} />
+        <Alien x={570} y={296} h={114} kind="blorp" flip look={6} armL={-20} armR={20} mouth="smile" seed={21734} />
+      </> },
+    ] },
+    /* 5 · At the campground, everyone set up the tents. Sora, were you setting up the tent? — Yes, I was! Zib was helping me. */
+    { ...WIDE, layers: [
+      ...parkBg(600, C.sky, 21800, [380, 540]),
+      { z: -0.45, node: <><Tent x={520} y={268} s={1.0} c="#F29A4A" seed={21801} /><Pine x={30} y={262} s={1.1} seed={21802} /></> },
+      { z: -0.3, node: <Alien x={352} y={298} h={118} kind="zib" armL={150} armR={-130} mouth="open" seed={21810} /> },
+      { z: -0.2, node: <Tent x={355} y={270} s={1.3} stage="frame" seed={21820} /> },
+      peek(570, 252),
+      { z: 0, node: <>
+        <Person x={96} y={300} h={160} who="mei" armL={-20} armR={14} mouth="smile" seed={21829} />
+        <Person x={232} y={300} h={158} who="lina" armL={-20} armR={-100} mouth="open" seed={21830} />
+        <Person x={440} y={300} h={166} who="sora" flip armL={150} animL="pc-pop" armR={14} mouth="open" seed={21831} />
+        <Alien x={570} y={296} h={114} kind="pip" flip armL={-20} armR={20} mouth="smile" seed={21832} />
+      </> },
+    ] },
+    /* 6 · Blorp, were you cooking at the campfire? — Yes, I was! I was cooking hot curry! */
+    { ...SQ, layers: [
+      { z: -1, node: <><rect x={-40} y={-40} width={380} height={380} fill="#46508F" />{starsBg(300, 300, 21900, 12)}<Moon x={258} y={112} r={19} seed={21901} /></> },
+      { z: -0.7, node: <><P d={band(-40, 340, 232, 5, 3, 340, 21910)} c="#2F5E4E" /><Pine x={22} y={250} s={1.15} c="#1F4A3E" c2="#2A5C4A" seed={21911} /><Pine x={284} y={248} s={1.0} c="#1F4A3E" c2="#2A5C4A" seed={21912} /></> },
+      { z: -0.5, node: <P d={band(-40, 340, 264, 4, 2, 340, 21913)} c="#3C7A58" /> },
+      { z: -0.2, node: <Campfire x={125} y={274} s={1.05} pot seed={21920} /> },
+      peek(206, 252),
+      { z: 0, node: <>
+        <Person x={42} y={304} h={160} who="mei" armL={-20} armR={-100} mouth="open" seed={21930} />
+        <Alien x={208} y={300} h={130} kind="blorp" flip spicy armL={150} animL="pc-cheer" armR={-20} mouth="open" seed={21931} />
+      </> },
+    ] },
+    /* 7 · Pip, were you bored at the campground? — No, I was not! There is a hot spring! */
+    { ...SQ, layers: [
+      ...parkBg(300, C.sky, 22000, [150, 290]),
+      { z: -0.4, node: <HotSpring x={190} y={252} w={190} part="back" seed={22010} /> },
+      { z: 0, node: <>
+        <Person x={42} y={304} h={164} who="sora" armL={-20} armR={-100} mouth="open" seed={22020} />
+        <Alien x={206} y={304} h={122} kind="pip" flip armL={150} animL="pc-wave" armR={-20} mouth="open" hat={<OnsenTowel seed={22021} />} seed={22022} />
+      </> },
+      peek(208, 280),
+      { z: 0.9, node: <HotSpring x={190} y={252} w={190} part="front" seed={22030} /> },
+      { z: 0.5, node: <><Steam x={150} y={230} s={1.3} seed={22040} /><Steam x={250} y={226} s={1.1} seed={22041} /></> },
+    ] },
+    /* 8 · These are our best memories! — Hey, is there a page for next year? — Yes, there is! Let’s make new memories! */
+    { ...WIDE, layers: [
+      { z: -1, node: <>{schoolBg(600, 300, '#EFE7D2', 22100)}</> },
+      { z: -0.4, node: <Poster x={336} y={138} w={112} h={50} seed={22110}><Txt x={0} y={-3} s={12} t="NEW" c={C.red} /><Txt x={0} y={12} s={12} t="MEMORIES" c={C.navy} /></Poster> },
+      peek(570, 252),
+      { z: 0, node: <>
+        <Person x={58} y={300} h={164} who="mei" armL={150} animL="pc-cheer" armR={-20} mouth="open" seed={22120} />
+        <Alien x={146} y={296} h={132} kind="zib" armL={160} animL="pc-cheer2" armR={-20} mouth="open" seed={22121} />
+        <Alien x={248} y={296} h={122} kind="pip" armL={-20} armR={-100} mouth="open" seed={22122} />
+        <Person x={440} y={300} h={158} who="lina" flip armL={150} animL="pc-cheer" armR={14} mouth="open" seed={22123} />
+        <Person x={512} y={300} h={166} who="sora" flip armL={150} animL="pc-cheer2" armR={14} mouth="open" seed={22124} />
+        <Alien x={570} y={296} h={114} kind="blorp" flip armL={160} animL="pc-cheer" armR={-20} mouth="open" seed={22125} />
+      </> },
+      { z: 0.9, node: <><Table x={288} y={262} w={134} seed={22130} /><Album x={355} y={258} s={1.05} open seed={22131} /></> },
     ] },
   ],
 
