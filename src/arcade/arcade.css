@@ -363,3 +363,10 @@ html.ua-tv .u-opt{ min-height:7.5rem; }
 }
 /* iPhone Safari breaks flex lines differently from Chrome: keep "Home / Grade / Unit" readable even when it shares a row */
 .u-top .u-crumbs .u-crumb, .u-top .u-crumbs .u-cur{ white-space:nowrap; }
+
+/* ===== v34 Balloon Pop: text always inside the balloon, glow hint for the right balloon ===== */
+.u-bal .u-bal-txt{ display:block; max-width:80%; max-height:72%; overflow:hidden; text-align:center; line-height:1.12; font-family:var(--u-display); font-weight:800; color:#16203F; white-space:normal; overflow-wrap:anywhere; }
+.u-bal.hint{ z-index:6; animation:u-bglow .8s ease-in-out infinite alternate; }
+@keyframes u-bglow{ from{ box-shadow:0 0 0 4px #fff,0 0 14px 4px #FFE14D; transform:translate(-50%,0) scale(1); } to{ box-shadow:0 0 0 6px #fff,0 0 34px 14px #FFC400; transform:translate(-50%,0) scale(1.08); } }
+.u-bal.u-bshake{ animation:u-bshake .35s; }
+@keyframes u-bshake{ 25%{ transform:translate(calc(-50% - 7px),0); } 75%{ transform:translate(calc(-50% + 7px),0); } }
