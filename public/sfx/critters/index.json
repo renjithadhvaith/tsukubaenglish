@@ -1,0 +1,1308 @@
+{
+ "v": 1,
+ "made": "synth",
+ "clips": {
+  "dog": {
+   "label": "Woof woof! (dog)",
+   "cat": "animal",
+   "file": "dog.mp3",
+   "ms": 624,
+   "kept": true
+  },
+  "puppy": {
+   "label": "Yip yip! (puppy)",
+   "cat": "animal",
+   "file": "puppy.mp3",
+   "ms": 576,
+   "kept": true
+  },
+  "cat": {
+   "label": "Meow! (cat)",
+   "cat": "animal",
+   "file": "cat.mp3",
+   "ms": 888,
+   "kept": true
+  },
+  "kitten": {
+   "label": "Mew mew! (kitten)",
+   "cat": "animal",
+   "file": "kitten.mp3",
+   "ms": 840,
+   "kept": true
+  },
+  "cow": {
+   "label": "Moooo! (cow)",
+   "cat": "animal",
+   "file": "cow.mp3",
+   "ms": 1680,
+   "kept": true
+  },
+  "pig": {
+   "label": "Oink oink! (pig)",
+   "cat": "animal",
+   "file": "pig.mp3",
+   "ms": 936,
+   "kept": true
+  },
+  "lion": {
+   "label": "Roar! (lion)",
+   "cat": "animal",
+   "file": "lion.mp3",
+   "ms": 1608,
+   "kept": true
+  },
+  "tiger": {
+   "label": "Rawr! (tiger)",
+   "cat": "animal",
+   "file": "tiger.mp3",
+   "ms": 1008,
+   "kept": true
+  },
+  "horse": {
+   "label": "Neigh! (horse)",
+   "cat": "animal",
+   "file": "horse.mp3",
+   "ms": 1728,
+   "kept": true
+  },
+  "sheep": {
+   "label": "Baa baa! (sheep)",
+   "cat": "animal",
+   "file": "sheep.mp3",
+   "ms": 1776,
+   "kept": true
+  },
+  "goat": {
+   "label": "Meh-eh-eh! (goat)",
+   "cat": "animal",
+   "file": "goat.mp3",
+   "ms": 960,
+   "kept": true
+  },
+  "mouse": {
+   "label": "Squeak squeak! (mouse)",
+   "cat": "animal",
+   "file": "mouse.mp3",
+   "ms": 744,
+   "kept": true
+  },
+  "monkey": {
+   "label": "Ooh ooh ah ah! (monkey)",
+   "cat": "animal",
+   "file": "monkey.mp3",
+   "ms": 1248,
+   "kept": true
+  },
+  "bee": {
+   "label": "Bzzzz! (bee)",
+   "cat": "animal",
+   "file": "bee.mp3",
+   "ms": 1416,
+   "kept": true
+  },
+  "snake": {
+   "label": "Sssss! (snake)",
+   "cat": "animal",
+   "file": "snake.mp3",
+   "ms": 1464,
+   "kept": true
+  },
+  "elephant": {
+   "label": "Paoooo! (elephant)",
+   "cat": "animal",
+   "file": "elephant.mp3",
+   "ms": 1464,
+   "kept": true
+  },
+  "rooster": {
+   "label": "Cock-a-doodle-doo! (rooster)",
+   "cat": "animal",
+   "file": "rooster.mp3",
+   "ms": 1752,
+   "kept": true
+  },
+  "chicken": {
+   "label": "Cluck cluck! (chicken)",
+   "cat": "animal",
+   "file": "chicken.mp3",
+   "ms": 984,
+   "kept": true
+  },
+  "duck": {
+   "label": "Quack quack! (duck)",
+   "cat": "animal",
+   "file": "duck.mp3",
+   "ms": 912,
+   "kept": true
+  },
+  "frog": {
+   "label": "Ribbit! (frog)",
+   "cat": "animal",
+   "file": "frog.mp3",
+   "ms": 1032,
+   "kept": true
+  },
+  "bird": {
+   "label": "Tweet tweet! (bird)",
+   "cat": "animal",
+   "file": "bird.mp3",
+   "ms": 1056,
+   "kept": true
+  },
+  "owl": {
+   "label": "Hoo hoo! (owl)",
+   "cat": "animal",
+   "file": "owl.mp3",
+   "ms": 1608,
+   "kept": true
+  },
+  "fox": {
+   "label": "Yap yap! Wooo! (fox)",
+   "cat": "animal",
+   "file": "fox.mp3",
+   "ms": 1272,
+   "kept": true
+  },
+  "bear": {
+   "label": "Grrr! (bear)",
+   "cat": "animal",
+   "file": "bear.mp3",
+   "ms": 1128,
+   "kept": true
+  },
+  "wolf": {
+   "label": "Aoooo! (wolf)",
+   "cat": "animal",
+   "file": "wolf.mp3",
+   "ms": 2328,
+   "kept": true
+  },
+  "dolphin": {
+   "label": "Eee-eee-click! (dolphin)",
+   "cat": "animal",
+   "file": "dolphin.mp3",
+   "ms": 1560,
+   "kept": true
+  },
+  "whale": {
+   "label": "Whale song (whale)",
+   "cat": "animal",
+   "file": "whale.mp3",
+   "ms": 2520,
+   "kept": true
+  },
+  "seal": {
+   "label": "Arf arf! (seal)",
+   "cat": "animal",
+   "file": "seal.mp3",
+   "ms": 912,
+   "kept": true
+  },
+  "crow": {
+   "label": "Caw caw! (crow)",
+   "cat": "animal",
+   "file": "crow.mp3",
+   "ms": 1512,
+   "kept": true
+  },
+  "dove": {
+   "label": "Hoo-hoo-hoo (dove)",
+   "cat": "animal",
+   "file": "dove.mp3",
+   "ms": 1368,
+   "kept": true
+  },
+  "cricket": {
+   "label": "Chirp chirp (cricket)",
+   "cat": "animal",
+   "file": "cricket.mp3",
+   "ms": 1512,
+   "kept": true
+  },
+  "donkey": {
+   "label": "Hee-haw! (donkey)",
+   "cat": "animal",
+   "file": "donkey.mp3",
+   "ms": 2568,
+   "kept": true
+  },
+  "turkey": {
+   "label": "Gobble gobble! (turkey)",
+   "cat": "animal",
+   "file": "turkey.mp3",
+   "ms": 1224,
+   "kept": true
+  },
+  "penguin": {
+   "label": "Honk honk! (penguin)",
+   "cat": "animal",
+   "file": "penguin.mp3",
+   "ms": 888,
+   "kept": true
+  },
+  "rabbit": {
+   "label": "Thump thump! (rabbit)",
+   "cat": "animal",
+   "file": "rabbit.mp3",
+   "ms": 720,
+   "kept": true
+  },
+  "giraffe": {
+   "label": "Hmm-hmm (giraffe)",
+   "cat": "animal",
+   "file": "giraffe.mp3",
+   "ms": 1920,
+   "kept": true
+  },
+  "camel": {
+   "label": "Bleh-uh (camel)",
+   "cat": "animal",
+   "file": "camel.mp3",
+   "ms": 1608,
+   "kept": true
+  },
+  "croc": {
+   "label": "Growl & CHOMP! (crocodile)",
+   "cat": "animal",
+   "file": "croc.mp3",
+   "ms": 1344,
+   "kept": true
+  },
+  "shark": {
+   "label": "Swoosh, CHOMP! (shark)",
+   "cat": "animal",
+   "file": "shark.mp3",
+   "ms": 1104,
+   "kept": true
+  },
+  "bubbles": {
+   "label": "Blub blub blub! (fish)",
+   "cat": "animal",
+   "file": "bubbles.mp3",
+   "ms": 864,
+   "kept": true
+  },
+  "crab": {
+   "label": "Snip snip! (crab)",
+   "cat": "animal",
+   "file": "crab.mp3",
+   "ms": 888,
+   "kept": true
+  },
+  "butterfly": {
+   "label": "Flutter~ ✨ (butterfly)",
+   "cat": "animal",
+   "file": "butterfly.mp3",
+   "ms": 1320,
+   "kept": true
+  },
+  "bug": {
+   "label": "Tip-tap skitter (spider, ant)",
+   "cat": "animal",
+   "file": "bug.mp3",
+   "ms": 1152,
+   "kept": true
+  },
+  "grasshopper": {
+   "label": "Zzt-zzt! (grasshopper)",
+   "cat": "animal",
+   "file": "grasshopper.mp3",
+   "ms": 1152,
+   "kept": true
+  },
+  "gorilla": {
+   "label": "Chest drum! Hoo! (gorilla)",
+   "cat": "animal",
+   "file": "gorilla.mp3",
+   "ms": 1512,
+   "kept": true
+  },
+  "koala": {
+   "label": "Grunt grunt (koala)",
+   "cat": "animal",
+   "file": "koala.mp3",
+   "ms": 1776,
+   "kept": true
+  },
+  "panda": {
+   "label": "Munch munch bamboo (panda)",
+   "cat": "animal",
+   "file": "panda.mp3",
+   "ms": 1392,
+   "kept": true
+  },
+  "beep": {
+   "label": "Beep beep! (car)",
+   "cat": "thing",
+   "file": "beep.mp3",
+   "ms": 528,
+   "kept": true
+  },
+  "honk": {
+   "label": "Honk honk! (bus / truck)",
+   "cat": "thing",
+   "file": "honk.mp3",
+   "ms": 1128,
+   "kept": true
+  },
+  "train": {
+   "label": "Choo choo! Toot toot! (train)",
+   "cat": "thing",
+   "file": "train.mp3",
+   "ms": 2568,
+   "kept": true
+  },
+  "plane": {
+   "label": "Vrooom! (airplane)",
+   "cat": "thing",
+   "file": "plane.mp3",
+   "ms": 2112,
+   "kept": true
+  },
+  "rocket": {
+   "label": "Rocket launch! (rocket)",
+   "cat": "thing",
+   "file": "rocket.mp3",
+   "ms": 2520,
+   "kept": true
+  },
+  "bike": {
+   "label": "Ring ring! (bicycle)",
+   "cat": "thing",
+   "file": "bike.mp3",
+   "ms": 1032,
+   "kept": true
+  },
+  "bell": {
+   "label": "Ding dong! (bell)",
+   "cat": "thing",
+   "file": "bell.mp3",
+   "ms": 2424,
+   "kept": true
+  },
+  "clock": {
+   "label": "Tick tock! (clock)",
+   "cat": "thing",
+   "file": "clock.mp3",
+   "ms": 1704,
+   "kept": true
+  },
+  "phone": {
+   "label": "Ring ring! (phone)",
+   "cat": "thing",
+   "file": "phone.mp3",
+   "ms": 1224,
+   "kept": true
+  },
+  "drum": {
+   "label": "Boom boom! (drum)",
+   "cat": "thing",
+   "file": "drum.mp3",
+   "ms": 1464,
+   "kept": true
+  },
+  "splash": {
+   "label": "Splash! (water)",
+   "cat": "thing",
+   "file": "splash.mp3",
+   "ms": 1032,
+   "kept": true
+  },
+  "bounce": {
+   "label": "Boing boing! (ball)",
+   "cat": "thing",
+   "file": "bounce.mp3",
+   "ms": 1416,
+   "kept": true
+  },
+  "yum": {
+   "label": "Nom nom nom! Mmm! (food)",
+   "cat": "thing",
+   "file": "yum.mp3",
+   "ms": 1680,
+   "kept": true
+  },
+  "whoosh": {
+   "label": "Whooosh! (wind / fly)",
+   "cat": "thing",
+   "file": "whoosh.mp3",
+   "ms": 912,
+   "kept": true
+  },
+  "fire": {
+   "label": "Crackle crackle (fire)",
+   "cat": "thing",
+   "file": "fire.mp3",
+   "ms": 1824,
+   "kept": true
+  },
+  "snore": {
+   "label": "Zzzzz... (sleep)",
+   "cat": "thing",
+   "file": "snore.mp3",
+   "ms": 2616,
+   "kept": true
+  },
+  "siren": {
+   "label": "Nee-naw nee-naw! (police / ambulance)",
+   "cat": "thing",
+   "file": "siren.mp3",
+   "ms": 1920,
+   "kept": true
+  },
+  "firetruck": {
+   "label": "Toot toot! Ding ding! (fire truck)",
+   "cat": "thing",
+   "file": "firetruck.mp3",
+   "ms": 2160,
+   "kept": true
+  },
+  "camera": {
+   "label": "Click-chik! (camera)",
+   "cat": "thing",
+   "file": "camera.mp3",
+   "ms": 624,
+   "kept": true
+  },
+  "knock": {
+   "label": "Knock knock! (door)",
+   "cat": "thing",
+   "file": "knock.mp3",
+   "ms": 672,
+   "kept": true
+  },
+  "clap": {
+   "label": "Clap clap clap! (clap)",
+   "cat": "thing",
+   "file": "clap.mp3",
+   "ms": 1224,
+   "kept": true
+  },
+  "cheer": {
+   "label": "Yaaay! (cheer)",
+   "cat": "thing",
+   "file": "cheer.mp3",
+   "ms": 1320,
+   "kept": true
+  },
+  "typing": {
+   "label": "Tap-tap-tap! (keyboard)",
+   "cat": "thing",
+   "file": "typing.mp3",
+   "ms": 1464,
+   "kept": true
+  },
+  "scissors": {
+   "label": "Snip snip! (scissors)",
+   "cat": "thing",
+   "file": "scissors.mp3",
+   "ms": 696,
+   "kept": true
+  },
+  "scribble": {
+   "label": "Scribble scribble (pencil)",
+   "cat": "thing",
+   "file": "scribble.mp3",
+   "ms": 1008,
+   "kept": true
+  },
+  "page": {
+   "label": "Flip! (page)",
+   "cat": "thing",
+   "file": "page.mp3",
+   "ms": 912,
+   "kept": true
+  },
+  "piano": {
+   "label": "Plinkety-plink! (piano)",
+   "cat": "thing",
+   "file": "piano.mp3",
+   "ms": 1608,
+   "kept": true
+  },
+  "guitar": {
+   "label": "Strum! (guitar)",
+   "cat": "thing",
+   "file": "guitar.mp3",
+   "ms": 1464,
+   "kept": true
+  },
+  "violin": {
+   "label": "Sweet violin (violin)",
+   "cat": "thing",
+   "file": "violin.mp3",
+   "ms": 1920,
+   "kept": true
+  },
+  "xylophone": {
+   "label": "Ting-ting-ting! (xylophone)",
+   "cat": "thing",
+   "file": "xylophone.mp3",
+   "ms": 1248,
+   "kept": true
+  },
+  "recorder": {
+   "label": "Toot-toot (recorder / harmonica)",
+   "cat": "thing",
+   "file": "recorder.mp3",
+   "ms": 2184,
+   "kept": true
+  },
+  "castanets": {
+   "label": "Clack clack! (castanets)",
+   "cat": "thing",
+   "file": "castanets.mp3",
+   "ms": 936,
+   "kept": true
+  },
+  "sing": {
+   "label": "La la la~ (singing)",
+   "cat": "thing",
+   "file": "sing.mp3",
+   "ms": 1296,
+   "kept": true
+  },
+  "popcorn": {
+   "label": "Pop pop pop! (popcorn)",
+   "cat": "thing",
+   "file": "popcorn.mp3",
+   "ms": 1680,
+   "kept": true
+  },
+  "fizz": {
+   "label": "Psssh! Fizzz (soda)",
+   "cat": "thing",
+   "file": "fizz.mp3",
+   "ms": 1368,
+   "kept": true
+  },
+  "pour": {
+   "label": "Glug glug! (drink)",
+   "cat": "thing",
+   "file": "pour.mp3",
+   "ms": 1416,
+   "kept": true
+  },
+  "crunch": {
+   "label": "Crunch crunch! (apple)",
+   "cat": "thing",
+   "file": "crunch.mp3",
+   "ms": 1032,
+   "kept": true
+  },
+  "sizzle": {
+   "label": "Ssssss! (cooking)",
+   "cat": "thing",
+   "file": "sizzle.mp3",
+   "ms": 1632,
+   "kept": true
+  },
+  "rain": {
+   "label": "Pitter-patter (rain)",
+   "cat": "thing",
+   "file": "rain.mp3",
+   "ms": 2328,
+   "kept": true
+  },
+  "thunder": {
+   "label": "Rumble boom! (thunder)",
+   "cat": "thing",
+   "file": "thunder.mp3",
+   "ms": 2568,
+   "kept": true
+  },
+  "wind": {
+   "label": "Whoooo~ (wind)",
+   "cat": "thing",
+   "file": "wind.mp3",
+   "ms": 2328,
+   "kept": true
+  },
+  "waves": {
+   "label": "Shhh~ (waves)",
+   "cat": "thing",
+   "file": "waves.mp3",
+   "ms": 2712,
+   "kept": true
+  },
+  "whistle": {
+   "label": "Peeep! (whistle)",
+   "cat": "thing",
+   "file": "whistle.mp3",
+   "ms": 1200,
+   "kept": true
+  },
+  "kiss": {
+   "label": "Mwah! (kiss)",
+   "cat": "thing",
+   "file": "kiss.mp3",
+   "ms": 504,
+   "kept": true
+  },
+  "giggle": {
+   "label": "Hee hee hee! (laugh)",
+   "cat": "thing",
+   "file": "giggle.mp3",
+   "ms": 720,
+   "kept": true
+  },
+  "heart": {
+   "label": "Lub-dub lub-dub (heartbeat)",
+   "cat": "thing",
+   "file": "heart.mp3",
+   "ms": 1896,
+   "kept": true
+  },
+  "sparkle": {
+   "label": "Twinkle twinkle ✨ (magic)",
+   "cat": "thing",
+   "file": "sparkle.mp3",
+   "ms": 1176,
+   "kept": true
+  },
+  "pop": {
+   "label": "Pop! 🫧",
+   "cat": "pop",
+   "file": "pop.mp3",
+   "ms": 216,
+   "kept": true
+  },
+  "boing": {
+   "label": "Boing! 🌀",
+   "cat": "pop",
+   "file": "boing.mp3",
+   "ms": 816,
+   "kept": true
+  },
+  "tada": {
+   "label": "Ta-da! 🎺",
+   "cat": "pop",
+   "file": "tada.mp3",
+   "ms": 1128,
+   "kept": true
+  },
+  "zing": {
+   "label": "Zing! ✨",
+   "cat": "pop",
+   "file": "zing.mp3",
+   "ms": 792,
+   "kept": true
+  },
+  "ding": {
+   "label": "Ding! 🔔",
+   "cat": "pop",
+   "file": "ding.mp3",
+   "ms": 1008,
+   "kept": true
+  },
+  "wow": {
+   "label": "Wow! 😲",
+   "cat": "pop",
+   "file": "wow.mp3",
+   "ms": 720,
+   "kept": true
+  },
+  "yay": {
+   "label": "Yay! 🎉",
+   "cat": "pop",
+   "file": "yay.mp3",
+   "ms": 840,
+   "kept": true
+  },
+  "cicada": {
+   "label": "Miiin-miin-miin! (cicada / summer)",
+   "cat": "nature",
+   "file": "cicada.mp3",
+   "ms": 2328,
+   "kept": true
+  },
+  "leaves": {
+   "label": "Crunch-rustle (autumn leaves)",
+   "cat": "nature",
+   "file": "leaves.mp3",
+   "ms": 1416,
+   "kept": true
+  },
+  "drip": {
+   "label": "Drip drip plink (humid)",
+   "cat": "nature",
+   "file": "drip.mp3",
+   "ms": 1680,
+   "kept": true
+  },
+  "echo": {
+   "label": "Yoo-hoo~ (mountain echo)",
+   "cat": "nature",
+   "file": "echo.mp3",
+   "ms": 2376,
+   "kept": true
+  },
+  "brr": {
+   "label": "Brrr! (cold)",
+   "cat": "nature",
+   "file": "brr.mp3",
+   "ms": 1488,
+   "kept": true
+  },
+  "sunny": {
+   "label": "Sunny strum (sunny / warm)",
+   "cat": "nature",
+   "file": "sunny.mp3",
+   "ms": 1368,
+   "kept": true
+  },
+  "hot": {
+   "label": "Pheeew! (hot)",
+   "cat": "nature",
+   "file": "hot.mp3",
+   "ms": 1320,
+   "kept": true
+  },
+  "sprout": {
+   "label": "Sprinkle & grow! (plant)",
+   "cat": "nature",
+   "file": "sprout.mp3",
+   "ms": 1296,
+   "kept": true
+  },
+  "forest": {
+   "label": "Tweet-cuckoo (forest)",
+   "cat": "nature",
+   "file": "forest.mp3",
+   "ms": 2112,
+   "kept": true
+  },
+  "recycle": {
+   "label": "Crinkle-whirl-ding! (recycle)",
+   "cat": "nature",
+   "file": "recycle.mp3",
+   "ms": 1872,
+   "kept": true
+  },
+  "switch": {
+   "label": "Click-bzzt-ting! (light / energy)",
+   "cat": "nature",
+   "file": "switch.mp3",
+   "ms": 840,
+   "kept": true
+  },
+  "sad": {
+   "label": "Wah wah wah wahhh (sad)",
+   "cat": "feeling",
+   "file": "sad.mp3",
+   "ms": 2064,
+   "kept": true
+  },
+  "grumpy": {
+   "label": "Grrr... hmph! (angry)",
+   "cat": "feeling",
+   "file": "grumpy.mp3",
+   "ms": 1248,
+   "kept": true
+  },
+  "sneeze": {
+   "label": "Ah-ah-ACHOO! (sick)",
+   "cat": "feeling",
+   "file": "sneeze.mp3",
+   "ms": 1272,
+   "kept": true
+  },
+  "sniff": {
+   "label": "Sniff sniff! (nose)",
+   "cat": "body",
+   "file": "sniff.mp3",
+   "ms": 1272,
+   "kept": true
+  },
+  "blink": {
+   "label": "Blink-blink! (eye)",
+   "cat": "body",
+   "file": "blink.mp3",
+   "ms": 1248,
+   "kept": true
+  },
+  "brush": {
+   "label": "Scrub-scrub-ting! (teeth)",
+   "cat": "body",
+   "file": "brush.mp3",
+   "ms": 1824,
+   "kept": true
+  },
+  "comb": {
+   "label": "Zzzip-zzzip (comb / hair)",
+   "cat": "body",
+   "file": "comb.mp3",
+   "ms": 984,
+   "kept": true
+  },
+  "bonk": {
+   "label": "Bonk! tweet-tweet (head)",
+   "cat": "body",
+   "file": "bonk.mp3",
+   "ms": 864,
+   "kept": true
+  },
+  "footsteps": {
+   "label": "Pitter-patter steps (walk)",
+   "cat": "body",
+   "file": "footsteps.mp3",
+   "ms": 1752,
+   "kept": true
+  },
+  "yuck": {
+   "label": "Blech! (yucky / bitter)",
+   "cat": "feeling",
+   "file": "yuck.mp3",
+   "ms": 1128,
+   "kept": true
+  },
+  "sour": {
+   "label": "Pucker-zing! (sour)",
+   "cat": "feeling",
+   "file": "sour.mp3",
+   "ms": 1080,
+   "kept": true
+  },
+  "spicy": {
+   "label": "Fwoosh! Pheeeee! (spicy)",
+   "cat": "feeling",
+   "file": "spicy.mp3",
+   "ms": 1368,
+   "kept": true
+  },
+  "shake": {
+   "label": "Shake-shake-shh (salt)",
+   "cat": "feeling",
+   "file": "shake.mp3",
+   "ms": 1512,
+   "kept": true
+  },
+  "squish": {
+   "label": "Squish-splorp (soft / glue)",
+   "cat": "feeling",
+   "file": "squish.mp3",
+   "ms": 744,
+   "kept": true
+  },
+  "aww": {
+   "label": "Awwww~ (family / kind)",
+   "cat": "feeling",
+   "file": "aww.mp3",
+   "ms": 1560,
+   "kept": true
+  },
+  "hello": {
+   "label": "Heh-lo! (hi / hello)",
+   "cat": "feeling",
+   "file": "hello.mp3",
+   "ms": 1320,
+   "kept": true
+  },
+  "oops": {
+   "label": "Whoops! (oops / trouble)",
+   "cat": "feeling",
+   "file": "oops.mp3",
+   "ms": 768,
+   "kept": true
+  },
+  "alarm": {
+   "label": "Beep-beep-beep! (danger)",
+   "cat": "feeling",
+   "file": "alarm.mp3",
+   "ms": 1056,
+   "kept": true
+  },
+  "buzzer": {
+   "label": "Uh-uh! (no / not)",
+   "cat": "feeling",
+   "file": "buzzer.mp3",
+   "ms": 720,
+   "kept": true
+  },
+  "listen": {
+   "label": "Ping... ping (listen / hear)",
+   "cat": "feeling",
+   "file": "listen.mp3",
+   "ms": 1776,
+   "kept": true
+  },
+  "chatter": {
+   "label": "Blah-blah-blah! (talk / speak)",
+   "cat": "feeling",
+   "file": "chatter.mp3",
+   "ms": 1248,
+   "kept": true
+  },
+  "idea": {
+   "label": "Ting! Bzzt-ding! (idea / think)",
+   "cat": "feeling",
+   "file": "idea.mp3",
+   "ms": 1200,
+   "kept": true
+  },
+  "chalk": {
+   "label": "Tap-scritch-scritch (chalk / teacher)",
+   "cat": "school",
+   "file": "chalk.mp3",
+   "ms": 1608,
+   "kept": true
+  },
+  "stapler": {
+   "label": "Ka-chunk! (stapler)",
+   "cat": "school",
+   "file": "stapler.mp3",
+   "ms": 912,
+   "kept": true
+  },
+  "peel": {
+   "label": "Pssst-pat! (sticker)",
+   "cat": "school",
+   "file": "peel.mp3",
+   "ms": 672,
+   "kept": true
+  },
+  "cards": {
+   "label": "Fwrrrrp-tap! (cards)",
+   "cat": "school",
+   "file": "cards.mp3",
+   "ms": 960,
+   "kept": true
+  },
+  "stamp": {
+   "label": "Ka-thunk! (stamp)",
+   "cat": "school",
+   "file": "stamp.mp3",
+   "ms": 720,
+   "kept": true
+  },
+  "register": {
+   "label": "Cha-ching! (cash register)",
+   "cat": "school",
+   "file": "register.mp3",
+   "ms": 1128,
+   "kept": true
+  },
+  "flush": {
+   "label": "Flush-whirl-gurgle (restroom)",
+   "cat": "school",
+   "file": "flush.mp3",
+   "ms": 1728,
+   "kept": true
+  },
+  "chair": {
+   "label": "Scrrrape-thunk (chair)",
+   "cat": "school",
+   "file": "chair.mp3",
+   "ms": 792,
+   "kept": true
+  },
+  "zip": {
+   "label": "Zzzzip! (bag / zipper)",
+   "cat": "school",
+   "file": "zip.mp3",
+   "ms": 792,
+   "kept": true
+  },
+  "keys": {
+   "label": "Jingle-jangle! (keys)",
+   "cat": "school",
+   "file": "keys.mp3",
+   "ms": 888,
+   "kept": true
+  },
+  "rustle": {
+   "label": "Fwip-rustle (clothes)",
+   "cat": "school",
+   "file": "rustle.mp3",
+   "ms": 1032,
+   "kept": true
+  },
+  "tractor": {
+   "label": "Put-put-put! (tractor / farm)",
+   "cat": "school",
+   "file": "tractor.mp3",
+   "ms": 1824,
+   "kept": true
+  },
+  "lab": {
+   "label": "Bloop-bloop bubbling! (science)",
+   "cat": "school",
+   "file": "lab.mp3",
+   "ms": 1920,
+   "kept": true
+  },
+  "gears": {
+   "label": "Chug-whirr-clank (machine)",
+   "cat": "school",
+   "file": "gears.mp3",
+   "ms": 1512,
+   "kept": true
+  },
+  "hammer": {
+   "label": "Tok-tok-tok! Ting! (build)",
+   "cat": "school",
+   "file": "hammer.mp3",
+   "ms": 1824,
+   "kept": true
+  },
+  "oven": {
+   "label": "Tick-tick-DING! (bakery)",
+   "cat": "school",
+   "file": "oven.mp3",
+   "ms": 2424,
+   "kept": true
+  },
+  "broom": {
+   "label": "Swish-swish (sweep / clean)",
+   "cat": "school",
+   "file": "broom.mp3",
+   "ms": 1728,
+   "kept": true
+  },
+  "wake": {
+   "label": "Brrring! (wake up)",
+   "cat": "school",
+   "file": "wake.mp3",
+   "ms": 1488,
+   "kept": true
+  },
+  "mic": {
+   "label": "Tap-tap, test! (microphone)",
+   "cat": "school",
+   "file": "mic.mp3",
+   "ms": 1416,
+   "kept": true
+  },
+  "arcade": {
+   "label": "Bip-boop-coin! (play / game)",
+   "cat": "school",
+   "file": "arcade.mp3",
+   "ms": 1008,
+   "kept": true
+  },
+  "crack": {
+   "label": "Crack! (bat / hit)",
+   "cat": "school",
+   "file": "crack.mp3",
+   "ms": 576,
+   "kept": true
+  },
+  "thwap": {
+   "label": "Thwap! (glove / catch)",
+   "cat": "school",
+   "file": "thwap.mp3",
+   "ms": 504,
+   "kept": true
+  },
+  "skate": {
+   "label": "Shhhk-clack! (ice / skate)",
+   "cat": "school",
+   "file": "skate.mp3",
+   "ms": 1008,
+   "kept": true
+  },
+  "num1": {
+   "label": "1 ding! (number 1)",
+   "cat": "number",
+   "file": "num1.mp3",
+   "ms": 480,
+   "kept": true
+  },
+  "num2": {
+   "label": "2 dings! (number 2)",
+   "cat": "number",
+   "file": "num2.mp3",
+   "ms": 624,
+   "kept": true
+  },
+  "num3": {
+   "label": "3 dings! (number 3)",
+   "cat": "number",
+   "file": "num3.mp3",
+   "ms": 792,
+   "kept": true
+  },
+  "num4": {
+   "label": "4 dings! (number 4)",
+   "cat": "number",
+   "file": "num4.mp3",
+   "ms": 960,
+   "kept": true
+  },
+  "num5": {
+   "label": "5 dings! (number 5)",
+   "cat": "number",
+   "file": "num5.mp3",
+   "ms": 1104,
+   "kept": true
+  },
+  "num6": {
+   "label": "6 dings! (number 6)",
+   "cat": "number",
+   "file": "num6.mp3",
+   "ms": 1272,
+   "kept": true
+  },
+  "num7": {
+   "label": "7 dings! (number 7)",
+   "cat": "number",
+   "file": "num7.mp3",
+   "ms": 1440,
+   "kept": true
+  },
+  "num8": {
+   "label": "8 dings! (number 8)",
+   "cat": "number",
+   "file": "num8.mp3",
+   "ms": 1584,
+   "kept": true
+  },
+  "num9": {
+   "label": "9 dings! (number 9)",
+   "cat": "number",
+   "file": "num9.mp3",
+   "ms": 1752,
+   "kept": true
+  },
+  "num10": {
+   "label": "10 dings! (number 10)",
+   "cat": "number",
+   "file": "num10.mp3",
+   "ms": 1920,
+   "kept": true
+  },
+  "num0": {
+   "label": "Bwoop... (zero)",
+   "cat": "number",
+   "file": "num0.mp3",
+   "ms": 912,
+   "kept": true
+  },
+  "numup": {
+   "label": "Rrrrip-ding! (big numbers)",
+   "cat": "number",
+   "file": "numup.mp3",
+   "ms": 1824,
+   "kept": true
+  },
+  "ladder": {
+   "label": "Do-mi-sol-DING! (1st 2nd 3rd...)",
+   "cat": "number",
+   "file": "ladder.mp3",
+   "ms": 1440,
+   "kept": true
+  },
+  "paint": {
+   "label": "Swish-bloop! (colours)",
+   "cat": "number",
+   "file": "paint.mp3",
+   "ms": 1416,
+   "kept": true
+  },
+  "shape": {
+   "label": "Pop-pip-pop! (shapes)",
+   "cat": "number",
+   "file": "shape.mp3",
+   "ms": 528,
+   "kept": true
+  },
+  "compass": {
+   "label": "Tick-tick-ding! (compass)",
+   "cat": "number",
+   "file": "compass.mp3",
+   "ms": 2160,
+   "kept": true
+  },
+  "blinker": {
+   "label": "Tick-tock tick-tock (turn signal)",
+   "cat": "number",
+   "file": "blinker.mp3",
+   "ms": 1272,
+   "kept": true
+  },
+  "rise": {
+   "label": "Wheeeep! up (up / high)",
+   "cat": "number",
+   "file": "rise.mp3",
+   "ms": 1128,
+   "kept": true
+  },
+  "fall": {
+   "label": "Wheeeop! down (down / low)",
+   "cat": "number",
+   "file": "fall.mp3",
+   "ms": 720,
+   "kept": true
+  },
+  "stomp": {
+   "label": "Boom! stomp! (big)",
+   "cat": "number",
+   "file": "stomp.mp3",
+   "ms": 1632,
+   "kept": true
+  },
+  "tiny": {
+   "label": "Tink-tink-tink! (small)",
+   "cat": "number",
+   "file": "tiny.mp3",
+   "ms": 672,
+   "kept": true
+  },
+  "slow": {
+   "label": "Wooo-oop... (slow)",
+   "cat": "number",
+   "file": "slow.mp3",
+   "ms": 1512,
+   "kept": true
+  },
+  "fanfare": {
+   "label": "Ta-ta-ta-TAAA! (castle / king)",
+   "cat": "number",
+   "file": "fanfare.mp3",
+   "ms": 1512,
+   "kept": true
+  },
+  "cow_b": {
+   "label": "Moooo, take B (cow)",
+   "cat": "alt",
+   "file": "cow_b.mp3",
+   "ms": 1920,
+   "kept": true
+  },
+  "pig_b": {
+   "label": "Oink! snort! take B (pig)",
+   "cat": "alt",
+   "file": "pig_b.mp3",
+   "ms": 1032,
+   "kept": true
+  },
+  "horse_b": {
+   "label": "Neigh! take B (horse)",
+   "cat": "alt",
+   "file": "horse_b.mp3",
+   "ms": 1872,
+   "kept": true
+  },
+  "elephant_b": {
+   "label": "Trumpet! take B (elephant)",
+   "cat": "alt",
+   "file": "elephant_b.mp3",
+   "ms": 1632,
+   "kept": true
+  },
+  "lion_b": {
+   "label": "ROAR! take B (lion)",
+   "cat": "alt",
+   "file": "lion_b.mp3",
+   "ms": 2208,
+   "kept": true
+  },
+  "rooster_b": {
+   "label": "Cock-a-doodle-doo! take B (rooster)",
+   "cat": "alt",
+   "file": "rooster_b.mp3",
+   "ms": 2016,
+   "kept": true
+  }
+ }
+}
