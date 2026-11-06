@@ -1870,6 +1870,61 @@ export const COMICS: Comic[] = [
       { frame: 'Which do you like, ___ or ___? — I like ___.', ja: '〜と〜、どちらが好きですか。—〜が好きです。', ex: 'Which do you like, the fan or the towel? — I like the fan.' },
     ],
   },
+  {
+    id: 'alien-think-globally', gid: 'g7', units: ['u8'],
+    title: 'Think Globally, Act Locally!', titleJa: '地球規模で考え、足元から行動しよう！',
+    blurb: 'Mei’s cousin is a volunteer in Kenya, Africa. The children need a well. What do you want to do? I want to reduce waste! Mei, Sora and Lina act locally with Zib, Pip and Blorp.',
+    panels: [
+      { id: 'p1', size: 'wide', peek: { en: 'Africa', ja: 'アフリカ' }, lines: [
+        { who: 'nar', en: 'Think globally, act locally! Mei has a photo from Kenya.', ja: '地球規模で考え、足元から行動しよう！メイはケニアの写真を持っているよ。', x: 3, y: 4, w: 27, tail: 'n' },
+        { who: 'mei', en: 'My cousin is a volunteer in Kenya, Africa.', ja: 'わたしのいとこはアフリカのケニアでボランティアをしているの。', x: 32, y: 5, w: 28, tail: 'b' },
+        { who: 'zib', en: 'Wow! We want to see Kenya!', ja: 'わあ！ケニアを見たいな！', x: 66, y: 5, w: 31, tail: 'b' },
+      ] },
+      { id: 'p2', size: 'sq', peek: { en: 'village', ja: '村' }, lines: [
+        { who: 'lina', en: 'The children are happy!', ja: '子どもたちは幸せそう！', x: 2, y: 2, w: 46, tail: 'b' },
+        { who: 'mei', en: 'But the river is far from the village.', ja: 'でも川は村から遠いの。', x: 50, y: 2, w: 47, tail: 'b' },
+      ] },
+      { id: 'p3', size: 'sq', peek: { en: 'well', ja: '井戸' }, lines: [
+        { who: 'sora', en: 'What do the children need?', ja: '子どもたちは何が必要なの？', x: 2, y: 2, w: 46, tail: 'b' },
+        { who: 'mei', en: 'They need a well to get water.', ja: '水をえるために井戸が必要なの。', x: 50, y: 2, w: 47, tail: 'b' },
+      ] },
+      { id: 'p4', size: 'wide', peek: { en: 'waste', ja: 'ごみ' }, lines: [
+        { who: 'nar', en: 'Kenya is far. But we can act locally, at school!', ja: 'ケニアは遠いよ。でもわたしたちは学校で行動できるよ！', x: 3, y: 4, w: 27, tail: 'n' },
+        { who: 'lina', en: 'What do you want to do, Mei?', ja: 'メイ、何がしたい？', x: 32, y: 5, w: 28, tail: 'b' },
+        { who: 'mei', en: 'I want to reduce plastic waste!', ja: 'プラスチックごみを減らしたい！', x: 66, y: 5, w: 31, tail: 'b' },
+      ] },
+      { id: 'p5', size: 'wide', peek: { en: 'reusable', ja: '再利用できる' }, lines: [
+        { who: 'nar', en: 'The group tries to reduce plastic.', ja: 'グループはプラスチックを減らそうとするよ。', x: 3, y: 4, w: 25, tail: 'n' },
+        { who: 'lina', en: 'I use a reusable bag. Try a paper straw!', ja: 'わたしは再利用できるバッグを使うよ。紙のストローを試してみて！', x: 30, y: 5, w: 33, tail: 'b' },
+        { who: 'pip', en: 'A paper straw? I want to try it!', ja: '紙のストロー？試してみたい！', x: 66, y: 5, w: 31, tail: 'b' },
+      ] },
+      { id: 'p6', size: 'sq', peek: { en: 'collect', ja: '集める' }, lines: [
+        { who: 'sora', en: 'We collect plastic bottles.', ja: 'ぼくたちはペットボトルを集めるよ。', x: 2, y: 2, w: 46, tail: 'b' },
+        { who: 'zib', en: 'Of course! We do our best!', ja: 'もちろん！ベストをつくすよ！', x: 50, y: 2, w: 47, tail: 'b' },
+      ] },
+      { id: 'p7', size: 'sq', peek: { en: 'curry', ja: 'カレー' }, lines: [
+        { who: 'mei', en: 'What do you want to do, Blorp?', ja: 'ブロープ、何がしたい？', x: 2, y: 2, w: 46, tail: 'b' },
+        { who: 'blorp', en: 'I eat the curry. No waste!', ja: 'カレーを食べるよ。ごみはなし！', x: 50, y: 2, w: 47, tail: 'b' },
+      ] },
+      { id: 'p8', size: 'wide', peek: { en: 'children', ja: '子どもたち' }, lines: [
+        { who: 'nar', en: 'A new photo from Kenya! The village has a well now.', ja: 'ケニアから新しい写真！村に井戸ができたよ。', x: 3, y: 4, w: 27, tail: 'n' },
+        { who: 'mei', en: 'The children look happy now!', ja: '子どもたちは今、うれしそう！', x: 32, y: 5, w: 28, tail: 'b' },
+        { who: 'zib', en: 'We want to help for a long time!', ja: 'ぼくたちは長い間、助けたいな！', x: 66, y: 5, w: 31, tail: 'b' },
+      ] },
+    ],
+    quiz: [
+      { q: 'What is Mei’s cousin in Kenya?', ja: 'ケニアにいるメイのいとこは何をしていますか。', right: 'A volunteer.', wrong: ['A teacher.', 'A pilot.', 'A farmer.'] },
+      { q: 'I want ___ help the children.', ja: '私は子どもたちを助けたいです。', right: 'to', wrong: ['at', 'of', 'in'] },
+      { q: '“What do you want to do?” — “I ___ to collect bottles.”', ja: '「何がしたいですか。」「ペットボトルを集めたいです。」', right: 'want', wrong: ['wants', 'am', 'is'] },
+      { q: 'The children ___ happy.', ja: '子どもたちはうれしそうです。', right: 'look', wrong: ['looks', 'looking', 'to look'] },
+      { q: 'A ___ gives people water in a village.', ja: '（　）は村の人々に水をあたえます。', right: 'well', wrong: ['straw', 'pie', 'bean'] },
+    ],
+    talk: [
+      { frame: 'What do you want to ___? — I want to ___.', ja: '何を〜したいですか。—〜したいです。', ex: 'What do you want to do? — I want to collect bottles.' },
+      { frame: 'I want to ___. / I try to ___.', ja: '〜したいです。／〜しようとします。', ex: 'I try to reduce plastic.' },
+      { frame: 'The ___ look ___.', ja: '〜は…に見えます。', ex: 'The children look happy.' },
+    ],
+  },
 ];
 
 export function comicsFor(gid: string, uid: string): Comic[] {
