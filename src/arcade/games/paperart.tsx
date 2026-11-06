@@ -2042,6 +2042,63 @@ function PingTable({ x, y, w, seed = 14560 }: { x: number; y: number; w: number;
   </g>);
 }
 
+/* ---------- v62 alien-nz-trip: New Zealand ---------- */
+/** a sheep: fluffy white wool, dark face and legs; feet centre (x, y), about 50 wide and 40 tall at s=1; faces right (flip = left) */
+function Sheep({ x, y, s = 1, flip = false, seed = 16000 }: { x: number; y: number; s?: number; flip?: boolean; seed?: number }) {
+  return (<g transform={`translate(${x} ${y}) scale(${flip ? -s : s} ${s})`}>
+    <P d={rr(-17, -12, 5, 12, 1.6, seed)} c="#4A4650" /><P d={rr(-7, -12, 5, 12, 1.6, seed + 1)} c="#5A5662" />
+    <P d={rr(7, -12, 5, 12, 1.6, seed + 2)} c="#4A4650" /><P d={rr(16, -12, 5, 12, 1.6, seed + 3)} c="#5A5662" />
+    <P d={blob(26, -27, 9, 10, seed + 4, 0.05)} c="#4A4650" sh />
+    <P d={blob(19, -34, 5, 2.6, seed + 5)} c="#3A3640" />
+    <circle cx={29} cy={-29} r={1.8} fill="#FFFDF6" /><circle cx={29.5} cy={-29} r={0.9} fill={C.dark} />
+    <P d={blob(0, -26, 25, 17, seed + 6, 0.05)} c="#FFFDF6" sh />
+    <P d={blob(-13, -30, 13, 11, seed + 7, 0.07)} c="#F6F1E6" />
+    <P d={blob(10, -33, 13, 10, seed + 8, 0.07)} c="#FFFDF6" />
+    <P d={blob(-2, -38, 14, 8, seed + 9, 0.07)} c="#F6F1E6" />
+    <P d={blob(20, -37, 7, 5, seed + 10, 0.07)} c="#FFFDF6" />
+  </g>);
+}
+/** a puppy sitting: tan fur, floppy ears, wagging tail; feet centre (x, y), about 40 tall at s=1; faces front (flip mirrors the tail) */
+function Puppy({ x, y, s = 1, flip = false, seed = 16100 }: { x: number; y: number; s?: number; flip?: boolean; seed?: number }) {
+  return (<g transform={`translate(${x} ${y}) scale(${flip ? -s : s} ${s})`}>
+    <g className="pc-sway"><path d="M12 -6C22 -8 24 -18 22 -24" fill="none" stroke="#B8793F" strokeWidth={5} strokeLinecap="round" /></g>
+    <P d={blob(0, -14, 14, 15, seed, 0.05)} c="#D9A066" sh />
+    <P d={blob(0, -10, 8, 10, seed + 1, 0.06)} c="#F4E4C9" />
+    <P d={blob(-6, -2, 5, 3, seed + 2)} c="#F4E4C9" /><P d={blob(6, -2, 5, 3, seed + 3)} c="#F4E4C9" />
+    <P d={blob(-12, -35, 5, 9, seed + 4, 0.06)} c="#9C6535" /><P d={blob(12, -35, 5, 9, seed + 5, 0.06)} c="#9C6535" />
+    <P d={blob(0, -34, 13, 12, seed + 6, 0.04)} c="#D9A066" sh />
+    <P d={blob(0, -30, 7, 5, seed + 7, 0.05)} c="#F4E4C9" />
+    <g className="pc-blink"><circle cx={-5} cy={-37} r={2} fill="#231915" /><circle cx={5} cy={-37} r={2} fill="#231915" /></g>
+    <P d={blob(0, -33, 2.8, 2.1, seed + 8)} c="#2B2320" />
+    <P d={blob(0, -24.5, 2.6, 3.2, seed + 9)} c="#E8737A" />
+  </g>);
+}
+/** a kiwi bird: round brown fluffy body, long thin beak; feet centre (x, y), about 44 tall at s=1; faces right (flip = left) */
+function Kiwi({ x, y, s = 1, flip = false, seed = 16200 }: { x: number; y: number; s?: number; flip?: boolean; seed?: number }) {
+  return (<g transform={`translate(${x} ${y}) scale(${flip ? -s : s} ${s})`}>
+    {L('M-5 -8V-1M-8 0h8M7 -8V-1M4 0h8', '#C98B55', 2.2)}
+    <P d={blob(0, -22, 23, 19, seed, 0.05)} c="#8B6B4A" sh />
+    <P d={blob(-4, -19, 14, 11, seed + 1, 0.07)} c="#A5845E" />
+    {L('M-16 -26l5 3M-8 -33l3 4M2 -35l1 5M-14 -16l6 1M-2 -12l4 2', '#6B5038', 1.6)}
+    <P d={blob(20, -30, 9, 8, seed + 2, 0.05)} c="#8B6B4A" sh />
+    <circle cx={23} cy={-32} r={1.9} fill="#FFFDF6" /><circle cx={23.5} cy={-32} r={1} fill={C.dark} />
+    {L('M27 -29L54 -22', '#E8C27A', 3.2)}
+  </g>);
+}
+/** New Zealand hills: sky, snowy mountains, two green hills (returns layers; spread it) */
+function nzBg(w: number, seed: number, sky = '#CDEBF8'): Layer[] {
+  const m = w * 0.56;
+  return [
+    { z: -1, node: <><rect x={-40} y={-40} width={w + 80} height={380} fill={sky} /><Cloud x={w * 0.2} y={62} s={0.7} seed={seed} cls="pc-drift" /><Cloud x={w * 0.84} y={50} s={0.55} seed={seed + 1} cls="pc-drift2" /></> },
+    { z: -0.8, node: <>
+      <P d={cut([[-10, 226], [w * 0.14, 170], [w * 0.36, 226]], seed + 2, 0.8)} c="#A5B8D6" />
+      <P d={cut([[w * 0.38, 226], [m, 140], [w * 0.76, 226]], seed + 3, 0.8)} c="#8FA6C9" />
+      <P d={cut([[m - 18, 166], [m, 140], [m + 18, 166], [m + 8, 161], [m, 170], [m - 8, 160]], seed + 4, 0.3)} c="#FFFFFF" />
+      <P d={band(-40, w + 40, 216, 6, 2, 340, seed + 5)} c="#A9D98C" /></> },
+    { z: -0.55, node: <P d={band(-40, w + 40, 242, 5, 2.5, 340, seed + 6)} c={C.grass} /> },
+  ];
+}
+
 const SCENES: Record<string, Scene[]> = {
   backpack: [
     /* 1 · Mei's room, Saturday morning: "I have had this backpack for nine years." */
@@ -5405,6 +5462,125 @@ const SCENES: Record<string, Scene[]> = {
         <Alien x={532} y={296} h={132} kind="zib" flip armL={160} armR={-160} animL="pc-wave" mouth="open" seed={15725} />
       </> },
       { z: 0.9, node: <><P d={rr(560, 248, 100, 70, 16, 15730, 1.4)} c={C.leaf} sh /><P d={blob(604, 250, 44, 13, 15731)} c={C.leaf2} /></> },
+    ] },
+  ],
+  'alien-nz-trip': [
+    /* 1 · New Zealand hills: Look at the sheep! — Wow! So many sheep! */
+    { ...WIDE, layers: [
+      ...nzBg(600, 16300),
+      { z: -0.45, node: <>
+        <Sheep x={318} y={270} s={1.15} seed={16310} /><Sheep x={376} y={284} s={0.95} flip seed={16311} /><Sheep x={296} y={292} s={0.8} seed={16312} />
+        <UFO x={330} y={118} s={0.5} seed={16313} />
+      </> },
+      peek(568, 272),
+      { z: 0, node: <>
+        <Person x={60} y={298} h={168} who="sora" armL={-20} armR={14} mouth="open" seed={16320} />
+        <Person x={146} y={298} h={158} who="lina" armL={150} animL="pc-wave" armR={14} mouth="smile" seed={16321} />
+        <Person x={238} y={298} h={164} who="mei" armL={-20} armR={-100} mouth="open" seed={16322} />
+        <Alien x={440} y={296} h={132} kind="zib" flip armL={160} animL="pc-cheer" armR={-20} mouth="open" seed={16323} />
+        <Alien x={512} y={296} h={120} kind="pip" flip armL={-20} armR={20} mouth="smile" seed={16324} />
+        <Alien x={568} y={296} h={114} kind="blorp" flip look={6} armL={-20} armR={20} mouth="smile" seed={16325} />
+      </> },
+      { z: 0.9, node: <><P d={blob(16, 310, 44, 20, 16330, 0.1)} c={C.leaf} sh /><P d={blob(590, 312, 40, 18, 16331, 0.1)} c={C.green2} sh /></> },
+    ] },
+    /* 2 · How many puppies do you have? — three puppies */
+    { ...SQ, layers: [
+      ...nzBg(300, 16400),
+      peek(206, 252),
+      { z: -0.2, node: <>
+        <Puppy x={92} y={288} s={0.95} seed={16410} /><Puppy x={127} y={292} s={1.05} flip seed={16411} /><Puppy x={162} y={288} s={0.95} seed={16412} />
+      </> },
+      { z: 0, node: <>
+        <Person x={42} y={306} h={166} who="sora" armL={-20} armR={-100} mouth="open" seed={16420} />
+        <Alien x={208} y={300} h={134} kind="zib" flip armL={150} animL="pc-cheer" armR={-20} mouth="open" seed={16421} />
+      </> },
+      { z: 0.9, node: <><P d={blob(16, 306, 52, 22, 16430, 0.1)} c={C.leaf} sh /><P d={blob(286, 308, 44, 20, 16431, 0.1)} c={C.green2} sh /></> },
+    ] },
+    /* 3 · How many sheep do you have? — a lot of sheep! */
+    { ...SQ, layers: [
+      ...nzBg(300, 16500),
+      { z: -0.4, node: <>
+        <Sheep x={96} y={262} s={0.8} seed={16510} /><Sheep x={150} y={258} s={0.75} flip seed={16511} />
+        <Sheep x={74} y={288} s={0.95} flip seed={16512} /><Sheep x={176} y={286} s={1} seed={16513} /><Sheep x={124} y={296} s={1.1} seed={16514} />
+      </> },
+      peek(206, 252),
+      { z: 0, node: <>
+        <Person x={42} y={306} h={166} who="lina" armL={-20} armR={-100} mouth="open" seed={16520} />
+        <Alien x={208} y={300} h={128} kind="blorp" flip armL={150} animL="pc-cheer" armR={-20} mouth="open" seed={16521} />
+      </> },
+      { z: 0.9, node: <><P d={blob(16, 306, 52, 22, 16530, 0.1)} c={C.leaf} sh /><P d={blob(286, 308, 44, 20, 16531, 0.1)} c={C.green2} sh /></> },
+    ] },
+    /* 4 · What time is it? — twelve o’clock, noon */
+    { ...WIDE, layers: [
+      ...nzBg(600, 16600, '#BFE3F5'),
+      { z: -0.4, node: <>
+        <P d={rr(331, 196, 8, 78, 2, 16610)} c={C.wood2} />
+        <WallClock x={335} y={170} r={30} h={12} m={0} seed={16611} />
+        <Sun x={540} y={92} r={22} seed={16612} />
+      </> },
+      peek(586, 276),
+      { z: 0, node: <>
+        <Alien x={62} y={298} h={132} kind="zib" armL={150} animL="pc-wave" armR={-20} mouth="smile" seed={16620} />
+        <Alien x={229} y={298} h={122} kind="pip" armL={-20} armR={-100} mouth="open" seed={16621} />
+        <Person x={442} y={298} h={164} who="mei" flip armL={-20} armR={-100} mouth="open" seed={16622} />
+        <Alien x={530} y={296} h={114} kind="blorp" flip look={-4} armL={-20} armR={20} mouth="smile" seed={16623} />
+      </> },
+      { z: 0.9, node: <><P d={rr(560, 248, 100, 70, 16, 16630, 1.4)} c={C.leaf} sh /><P d={blob(604, 250, 44, 13, 16631)} c={C.leaf2} /></> },
+    ] },
+    /* 5 · What sports do you play? — basketball, soccer and rugby */
+    { ...WIDE, layers: [
+      ...nzBg(600, 16700),
+      { z: -0.3, node: <>
+        <BasketBall x={344} y={268} r={19} seed={16710} /><Soccer x={384} y={274} r={13} seed={16711} /><RugbyBall x={506} y={272} s={1.15} rot={-14} seed={16712} />
+      </> },
+      peek(586, 276),
+      { z: 0, node: <>
+        <Alien x={61} y={298} h={132} kind="zib" armL={-20} armR={-100} mouth="open" seed={16720} />
+        <Person x={150} y={298} h={158} who="lina" armL={150} animL="pc-wave" armR={14} mouth="smile" seed={16721} />
+        <Person x={259} y={298} h={168} who="sora" armL={-20} armR={-100} mouth="open" seed={16722} />
+        <Alien x={451} y={296} h={124} kind="blorp" flip armL={150} animL="pc-cheer" armR={-20} mouth="open" seed={16723} />
+      </> },
+      { z: 0.9, node: <><P d={rr(560, 248, 100, 70, 16, 16730, 1.4)} c={C.leaf} sh /><P d={blob(604, 250, 44, 13, 16731)} c={C.leaf2} /></> },
+    ] },
+    /* 6 · Look at the front! Please turn right! — the UFO beam lifts a sheep */
+    { ...SQ, layers: [
+      ...nzBg(300, 16800),
+      { z: -0.4, node: <>
+        <UFO x={125} y={168} s={0.6} beam seed={16810} />
+        <Sheep x={118} y={238} s={0.7} seed={16811} />
+      </> },
+      peek(206, 252),
+      { z: 0, node: <>
+        <Person x={42} y={306} h={166} who="mei" armL={-20} armR={-100} mouth="open" seed={16820} />
+        <Alien x={208} y={300} h={134} kind="zib" flip armL={150} animL="pc-cheer" armR={-20} mouth="smile" seed={16821} />
+      </> },
+      { z: 0.9, node: <><P d={blob(16, 306, 52, 22, 16830, 0.1)} c={C.leaf} sh /><P d={blob(286, 308, 44, 20, 16831, 0.1)} c={C.green2} sh /></> },
+    ] },
+    /* 7 · A kiwi! — I am nervous. Do not worry. */
+    { ...SQ, layers: [
+      ...nzBg(300, 16900),
+      { z: -0.2, node: <Kiwi x={104} y={288} s={1.25} seed={16910} /> },
+      peek(208, 232),
+      { z: 0, node: <>
+        <Alien x={42} y={300} h={122} kind="pip" armL={-20} armR={-100} mouth="o" seed={16920} />
+        <Person x={208} y={306} h={166} who="sora" flip armL={-20} armR={14} mouth="smile" seed={16921} />
+      </> },
+      { z: 0.9, node: <><P d={blob(16, 306, 52, 22, 16930, 0.1)} c={C.leaf} sh /><P d={blob(286, 308, 44, 20, 16931, 0.1)} c={C.green2} sh /></> },
+    ] },
+    /* 8 · five p.m. — sunset, everyone waves goodbye at the UFO */
+    { ...WIDE, layers: [
+      ...nzBg(600, 17000, '#F8D5A8'),
+      { z: -0.4, node: <UFO x={372} y={206} s={0.85} seed={17010} /> },
+      peek(586, 276),
+      { z: 0, node: <>
+        <Person x={56} y={298} h={168} who="sora" armL={150} animL="pc-cheer" armR={14} mouth="open" seed={17020} />
+        <Person x={132} y={298} h={158} who="lina" armL={150} animL="pc-wave" armR={14} mouth="smile" seed={17021} />
+        <Alien x={227} y={296} h={132} kind="zib" armL={160} animL="pc-cheer" armR={-20} mouth="open" seed={17022} />
+        <Alien x={304} y={296} h={118} kind="pip" armL={150} animL="pc-cheer" armR={-150} animR="pc-cheer2" mouth="smile" seed={17023} />
+        <Person x={442} y={298} h={164} who="mei" flip armL={-20} armR={-100} mouth="open" seed={17024} />
+        <Alien x={526} y={296} h={116} kind="blorp" flip look={-4} armL={-20} armR={20} mouth="smile" seed={17025} />
+      </> },
+      { z: 0.9, node: <><P d={rr(560, 248, 100, 70, 16, 17030, 1.4)} c={C.leaf} sh /><P d={blob(604, 250, 44, 13, 17031)} c={C.leaf2} /></> },
     ] },
   ],
 
