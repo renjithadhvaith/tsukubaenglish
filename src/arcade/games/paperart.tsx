@@ -2485,6 +2485,85 @@ function Drawings({ x, y, s = 1, seed = 22930 }: { x: number; y: number; s?: num
   </g>);
 }
 
+/* ---------- v69 alien-fashion-show props ---------- */
+/** a T-shirt / sweater for an alien's holdR (alien coordinates; body is x −16..16, y −66..−30). knit = zigzag wool + roll neck */
+function AlienShirt({ c = C.red, c2 = '#FFFFFF', stripe = false, knit = false, seed = 23000 }: { c?: string; c2?: string; stripe?: boolean; knit?: boolean; seed?: number }) {
+  return (<g>
+    <P d={rr(-16.5, -66, 33, 35, 11, seed)} c={c} sh />
+    {stripe && <P d={rr(-16, -54, 32, 6, 1, seed + 1)} c={c2} />}
+    {knit && <path d="M-14 -54l4 -4l4 4l4 -4l4 4l4 -4l4 4l4 -4l4 4l4 -4M-14 -43l4 -4l4 4l4 -4l4 4l4 -4l4 4l4 -4l4 4l4 -4" stroke={c2} strokeWidth={2} fill="none" strokeLinejoin="round" />}
+    <P d={rr(-9, -70, 18, 8, 4, seed + 2)} c={knit ? c : c2} />
+  </g>);
+}
+/** Pip's recycled-bottle jacket (holdR of an alien) */
+function BottleJacket({ seed = 23010 }: { seed?: number }) {
+  return (<g>
+    <P d={rr(-17, -67, 34, 38, 9, seed)} c="#3E8FB8" sh />
+    <path d="M0 -64V-30" stroke="#FFFBF2" strokeWidth={1.6} />
+    <P d={cut([[-1, -67], [-10, -71], [-15, -62], [-5, -58]], seed + 1, 0.3)} c="#2E6EA6" />
+    <P d={cut([[1, -67], [10, -71], [15, -62], [5, -58]], seed + 2, 0.3)} c="#2E6EA6" />
+    <g transform="translate(-9 -40) rotate(-8) scale(0.36)"><Bottle x={0} y={0} seed={seed + 3} /></g>
+    <g transform="translate(9 -40) rotate(10) scale(0.36)"><Bottle x={0} y={0} seed={seed + 4} /></g>
+    <circle cx={-9} cy={-31} r={1.8} fill={C.yellow} /><circle cx={9} cy={-31} r={1.8} fill={C.yellow} />
+  </g>);
+}
+/** Zib's vegan-leather jacket (holdR of an alien) */
+function LeatherJacket({ seed = 23020 }: { seed?: number }) {
+  return (<g>
+    <P d={rr(-17, -67, 34, 38, 9, seed)} c="#34343F" sh />
+    <path d="M-10 -60q3 -4 8 -3M6 -48q4 -3 8 -1" stroke="#6A6A7C" strokeWidth={1.8} fill="none" strokeLinecap="round" />
+    <path d="M0 -64V-30" stroke={C.yellow} strokeWidth={2} strokeDasharray="2 1.6" />
+    <P d={cut([[-1, -67], [-11, -72], [-16, -61], [-5, -57]], seed + 1, 0.3)} c="#4A4A58" />
+    <P d={cut([[1, -67], [11, -72], [16, -61], [5, -57]], seed + 2, 0.3)} c="#4A4A58" />
+    <P d={rr(-14, -42, 9, 7, 1.5, seed + 3)} c="#4A4A58" /><P d={rr(5, -42, 9, 7, 1.5, seed + 4)} c="#4A4A58" />
+  </g>);
+}
+/** a tower of hats for an alien's `hat` (origin = head centre; n = how many) */
+function HatStack({ n = 10, seed = 23030 }: { n?: number; seed?: number }) {
+  const cols = [C.red, C.blue, C.yellow, C.green, C.pink2, C.orange, C.navy, C.sky2];
+  return (<g>{Array.from({ length: n }, (_, i) => { const y = -14 - i * 5.6; const ox = n > 1 ? (i % 2 ? 1.3 : -1.3) : 0; const c = cols[i % cols.length];
+    return (<g key={i} transform={`translate(${ox} 0)`}>
+      <P d={rr(-7.5, y - 1.5, 15, 3, 1.4, seed + i * 3)} c={c} sh />
+      <P d={rr(-5, y - 7, 10, 6, 2, seed + i * 3 + 1)} c={c} />
+      <P d={rr(-5, y - 3.6, 10, 1.6, 0, seed + i * 3 + 2)} c="#FFFFFF" op={0.8} />
+    </g>); })}</g>);
+}
+/** a clothes rack with hanging jackets (floor line at (x, y), about 90 tall; w = width) */
+function ClothesRack({ x, y, w = 120, seed = 23050 }: { x: number; y: number; w?: number; seed?: number }) {
+  const cols = ['#E8857A', '#7FB6E0', '#34343F', '#6DBE7C', '#F6C84C', '#A884D8'];
+  const n = Math.max(3, Math.floor(w / 26));
+  return (<g transform={`translate(${x} ${y})`}>
+    <P d={rr(-w / 2, -86, 5, 86, 2, seed + 1)} c="#B9C3D3" /><P d={rr(w / 2 - 5, -86, 5, 86, 2, seed + 2)} c="#B9C3D3" />
+    <P d={rr(-w / 2 - 8, -4, 21, 5, 2, seed + 3)} c="#9AA3B5" /><P d={rr(w / 2 - 13, -4, 21, 5, 2, seed + 4)} c="#9AA3B5" />
+    {Array.from({ length: n }, (_, i) => { const px = -w / 2 + 16 + i * ((w - 32) / (n - 1)); const c = cols[i % cols.length]; const len = i % 3 === 1 ? 40 : 32;
+      return (<g key={i}>
+        <path d={`M${px} -86v-5q3 -3 5 0`} stroke="#8A919D" strokeWidth={1.6} fill="none" />
+        <P d={cut([[px - 11, -82], [px - 3, -85], [px + 3, -85], [px + 11, -82], [px + 12, -82 + len], [px - 12, -82 + len]], seed + 10 + i, 0.4)} c={c} sh />
+        <path d={`M${px} -84V${-82 + len - 2}`} stroke="#FFFBF2" strokeWidth={1} opacity={0.7} />
+      </g>); })}
+    <P d={rr(-w / 2 - 3, -88, w + 6, 5, 2, seed)} c="#B9C3D3" sh />
+  </g>);
+}
+/** a clothes label on a string: ECO / FAIR (centre (x, y), about 84 tall at s=1) */
+function CareLabel({ x, y, s = 1, rot = 0, seed = 23070 }: { x: number; y: number; s?: number; rot?: number; seed?: number }) {
+  return (<g transform={`translate(${x} ${y}) rotate(${rot}) scale(${s})`}>
+    <path d="M0 -42Q-16 -62 -4 -76" stroke={C.red2} strokeWidth={1.8} fill="none" strokeLinecap="round" />
+    <P d={cut([[-26, -38], [-18, -46], [18, -46], [26, -38], [26, 38], [-26, 38]], seed, 0.4)} c="#FFFDF6" sh />
+    <circle cx={0} cy={-38} r={3.2} fill="#C9CFDA" />
+    <Txt x={0} y={-12} s={16} t="ECO" c={C.green2} />
+    <Txt x={0} y={8} s={16} t="FAIR" c={C.navy} />
+    <Heart x={0} y={26} s={0.7} c={C.green} />
+  </g>);
+}
+/** a low pink fashion-show stage (top at y; w wide) */
+function Runway({ y = 270, w = 640, seed = 23080 }: { y?: number; w?: number; seed?: number }) {
+  return (<g>
+    <P d={rr(-20, y, w, 70, 3, seed)} c="#E9A9C0" />
+    <P d={rr(-20, y, w, 6, 0, seed + 1)} c="#FFFBF2" op={0.9} />
+    {Array.from({ length: 9 }, (_, i) => <circle key={i} cx={10 + i * 68} cy={y + 20} r={2.4} fill="#FFFBF2" opacity={0.8} />)}
+  </g>);
+}
+
 const SCENES: Record<string, Scene[]> = {
   backpack: [
     /* 1 · Mei's room, Saturday morning: "I have had this backpack for nine years." */
@@ -6599,6 +6678,110 @@ const SCENES: Record<string, Scene[]> = {
         <Alien x={263} y={298} h={134} kind="zib" armL={150} animL="pc-wave" armR={20} mouth="open" seed={22713} />
         <Alien x={469} y={298} h={116} kind="blorp" flip armL={-20} armR={-100} mouth="open" seed={22714} />
         <Alien x={540} y={298} h={122} kind="pip" flip armL={-20} armR={20} mouth="smile" seed={22715} />
+      </> },
+    ] },
+  ],
+  'alien-fashion-show': [
+    /* 1 · Fashion show tomorrow! Zib, have you chosen your clothes yet? — No, not yet. I have just come from the UFO! */
+    { ...WIDE, layers: [
+      { z: -1, node: <>{schoolBg(600, 300, '#EFE7D2', 23100)}</> },
+      { z: -0.4, node: <Poster x={366} y={176} w={104} h={62} seed={23101}><Txt x={0} y={-5} s={14} t="FASHION" c={C.red} /><Txt x={0} y={15} s={16} t="SHOW" c={C.navy} /></Poster> },
+      peek(570, 252),
+      { z: 0, node: <>
+        <Person x={58} y={302} h={160} who="sora" armL={-20} armR={14} mouth="smile" seed={23110} />
+        <Person x={150} y={300} h={154} who="mei" armL={-20} armR={14} mouth="smile" seed={23111} />
+        <Person x={251} y={300} h={162} who="lina" armL={-20} armR={-100} mouth="open" seed={23112} />
+        <Alien x={460} y={298} h={134} kind="zib" flip armL={-20} armR={20} mouth="o" look={-6} seed={23113} />
+        <Alien x={525} y={298} h={120} kind="pip" flip armL={-20} armR={20} mouth="smile" seed={23114} />
+        <Alien x={578} y={298} h={114} kind="blorp" flip armL={-20} armR={20} mouth="smile" seed={23115} />
+      </> },
+    ] },
+    /* 2 · Pip, have you chosen yours yet? — Yes, I have. I have already made a jacket! */
+    { ...SQ, layers: [
+      { z: -1, node: <>{schoolBg(300, 300, '#EFE7D2', 23200)}</> },
+      { z: -0.4, node: <ClothesRack x={122} y={268} w={74} seed={23210} /> },
+      peek(206, 252),
+      { z: 0, node: <>
+        <Person x={40} y={304} h={162} who="mei" armL={-20} armR={-100} mouth="open" seed={23220} />
+        <Alien x={204} y={304} h={128} kind="pip" flip armL={150} animL="pc-pop" armR={20} mouth="open" holdR={<BottleJacket seed={23221} />} seed={23222} />
+      </> },
+    ] },
+    /* 3 · Your jacket is eco-friendly! — Yes! I have just recycled ten bottles. */
+    { ...SQ, layers: [
+      { z: -1, node: <>{schoolBg(300, 300, '#EFE7D2', 23300)}</> },
+      { z: -0.4, node: <>
+        <Bottle x={98} y={266} s={0.95} seed={23310} /><Bottle x={122} y={266} s={0.95} seed={23311} /><Bottle x={146} y={266} s={0.95} seed={23312} />
+        <Bottle x={110} y={228} s={0.95} seed={23313} /><Bottle x={134} y={228} s={0.95} seed={23314} /><Bottle x={122} y={190} s={0.95} seed={23315} />
+      </> },
+      peek(206, 252),
+      { z: 0, node: <>
+        <Person x={42} y={306} h={164} who="lina" armL={-20} armR={14} mouth="smile" seed={23320} />
+        <Alien x={204} y={304} h={128} kind="pip" flip armL={-100} armR={20} mouth="smile" holdR={<BottleJacket seed={23321} />} seed={23322} />
+      </> },
+    ] },
+    /* 4 · At the clothes shop. Look! This is vegan leather. No animals! — Cool! I have just found my jacket! */
+    { ...WIDE, layers: [
+      { z: -1, node: <>{room(600, 300, '#F6E8D4', 23400)}</> },
+      { z: -0.4, node: <>
+        <Poster x={330} y={134} w={96} h={44} seed={23410}><Txt x={0} y={-5} s={12} t="VEGAN" c={C.green2} /><Txt x={0} y={13} s={12} t="LEATHER" c={C.navy} /></Poster>
+        <ClothesRack x={330} y={262} w={132} seed={23411} />
+      </> },
+      peek(566, 252),
+      { z: 0, node: <>
+        <Person x={70} y={302} h={158} who="lina" armL={-20} armR={14} mouth="smile" seed={23420} />
+        <Person x={140} y={302} h={160} who="sora" armL={-20} armR={14} mouth="open" seed={23421} />
+        <Person x={208} y={300} h={162} who="mei" armL={-20} armR={-100} mouth="open" seed={23422} />
+        <Alien x={450} y={298} h={134} kind="zib" flip armL={150} animL="pc-cheer" armR={20} mouth="open" holdR={<LeatherJacket seed={23423} />} seed={23424} />
+        <Alien x={510} y={298} h={116} kind="blorp" flip armL={-20} armR={20} mouth="smile" seed={23425} />
+        <Alien x={566} y={298} h={120} kind="pip" flip armL={-20} armR={20} mouth="smile" holdR={<BottleJacket seed={23426} />} seed={23427} />
+      </> },
+    ] },
+    /* 5 · Blorp, have you chosen your accessories yet? — Not yet! I have already tried ten hats! — That is too many hats! */
+    { ...WIDE, layers: [
+      { z: -1, node: <>{room(600, 300, '#F4E1EC', 23500)}</> },
+      peek(540, 232),
+      { z: 0, node: <>
+        <Person x={62} y={302} h={160} who="sora" armL={-20} armR={-100} mouth="open" seed={23510} />
+        <Alien x={150} y={298} h={120} kind="pip" armL={-20} armR={20} mouth="o" seed={23511} />
+        <Alien x={258} y={298} h={118} kind="blorp" flip armL={-100} armR={20} mouth="open" hat={<HatStack n={10} seed={23512} />} seed={23513} />
+        <Alien x={360} y={298} h={134} kind="zib" flip armL={-20} armR={20} mouth="smile" seed={23514} />
+        <Person x={460} y={300} h={158} who="lina" flip armL={-20} armR={14} mouth="o" seed={23515} />
+        <Person x={540} y={300} h={156} who="mei" flip armL={-20} armR={14} mouth="smile" seed={23516} />
+      </> },
+    ] },
+    /* 6 · How long have you worn that sweater? — For three days! Since Monday! */
+    { ...SQ, layers: [
+      { z: -1, node: <>{schoolBg(300, 300, '#EFE7D2', 23600)}</> },
+      { z: -0.4, node: <Sheep x={122} y={268} s={1.3} seed={23610} /> },
+      peek(206, 252),
+      { z: 0, node: <>
+        <Person x={40} y={306} h={164} who="sora" armL={-20} armR={-100} mouth="open" seed={23620} />
+        <Alien x={204} y={304} h={134} kind="zib" flip armL={150} animL="pc-pop" armR={20} mouth="open" holdR={<AlienShirt c="#F2E6D0" c2={C.orange} knit seed={23621} />} seed={23622} />
+      </> },
+    ] },
+    /* 7 · How do you choose your clothes, Mei? — I check the label. Is it fair to workers? */
+    { ...SQ, layers: [
+      { z: -1, node: <>{room(300, 300, '#E6F4EA', 23700)}</> },
+      { z: -0.4, node: <CareLabel x={125} y={190} s={1.1} rot={-4} seed={23710} /> },
+      peek(204, 232),
+      { z: 0, node: <>
+        <Alien x={40} y={304} h={124} kind="pip" armL={-20} armR={20} mouth="open" look={6} seed={23720} />
+        <Person x={204} y={306} h={160} who="mei" flip armL={-20} armR={-100} mouth="open" seed={23721} />
+      </> },
+    ] },
+    /* 8 · Have you all chosen your clothes yet? — Yes, we have! Good clothes help our planet. — I have just chosen one hat! */
+    { ...WIDE, layers: [
+      { z: -1, node: <>{room(600, 300, '#EFD9F4', 23800)}</> },
+      { z: -0.4, node: <Poster x={366} y={176} w={92} h={44} seed={23810}><Txt x={0} y={-4} s={12} t="FASHION" c={C.red} /><Txt x={0} y={13} s={13} t="SHOW" c={C.navy} /></Poster> },
+      { z: -0.2, node: <Runway y={268} seed={23820} /> },
+      peek(540, 252),
+      { z: 0, node: <>
+        <Person x={56} y={302} h={158} who="lina" armL={-20} armR={14} mouth="open" seed={23830} />
+        <Person x={118} y={302} h={160} who="sora" armL={-20} armR={14} mouth="smile" seed={23831} />
+        <Person x={188} y={300} h={156} who="mei" armL={-20} armR={14} mouth="smile" seed={23832} />
+        <Alien x={263} y={298} h={134} kind="zib" armL={150} animL="pc-wave" armR={20} mouth="open" holdR={<LeatherJacket seed={23833} />} seed={23834} />
+        <Alien x={469} y={298} h={116} kind="blorp" flip armL={-20} armR={-100} mouth="open" hat={<HatStack n={1} seed={23835} />} seed={23836} />
+        <Alien x={540} y={298} h={122} kind="pip" flip armL={-20} armR={20} mouth="smile" holdR={<BottleJacket seed={23837} />} seed={23838} />
       </> },
     ] },
   ],
