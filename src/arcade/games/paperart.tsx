@@ -79,7 +79,7 @@ export const C = {
 };
 
 /* ---------- a paper doll (full body). Feet at (x, y), about h tall. ---------- */
-type Who = 'mei' | 'sora' | 'lina' | 'mom' | 'mmom' | 'kid1' | 'kid2' | 'renji';
+type Who = 'mei' | 'sora' | 'lina' | 'mom' | 'mmom' | 'kid1' | 'kid2' | 'renji' | 'kate';
 type PersonP = { x: number; y: number; h?: number; who: Who; flip?: boolean; armL?: number; armR?: number; animL?: string; animR?: string; mouth?: 'smile' | 'open' | 'o' | 'flat' | 'sad'; look?: number; boil?: boolean; sit?: boolean; seed?: number; holdR?: ReactNode; holdL?: ReactNode };
 const LOOKS: Record<Who, { skin: string; hair: string; top: string; top2: string; bottom: string; legs: string; shoe: string; style: 'bob' | 'short' | 'braids' | 'pony' | 'curly'; dress?: boolean; collar?: boolean; hood?: boolean; apron?: boolean; tie?: boolean }> = {
   mei: { skin: C.skinM, hair: C.hair, top: C.navy, top2: C.white, bottom: C.navy2, legs: C.skinM, shoe: '#5B3A29', style: 'bob', collar: true },
@@ -88,6 +88,7 @@ const LOOKS: Record<Who, { skin: string; hair: string; top: string; top2: string
   mom: { skin: C.skinL, hair: '#1E1612', top: '#8E6BB8', top2: '#6E4F99', bottom: '#8E6BB8', legs: C.skinL, shoe: '#5B3A29', style: 'pony', dress: true },
   mmom: { skin: C.skinM, hair: '#6B3038', top: '#F6E7D4', top2: '#E07A8A', bottom: '#C96B78', legs: C.skinM, shoe: '#5B3A29', style: 'pony', dress: true, apron: true },
   renji: { skin: '#A8693F', hair: '#17110E', top: '#4F86B5', top2: '#B23129', bottom: '#3B4258', legs: '#3B4258', shoe: '#2B2320', style: 'short', tie: true },
+  kate: { skin: '#F6D5BE', hair: '#9C4A22', top: '#2F7F86', top2: '#F6E7D4', bottom: '#2F7F86', legs: '#F6D5BE', shoe: '#5B3A29', style: 'pony', dress: true, collar: true },
   kid1: { skin: '#C58B63', hair: '#1E1612', top: '#E8857A', top2: '#C8665C', bottom: '#5C6B8A', legs: '#5C6B8A', shoe: '#6B4A33', style: 'short' },
   kid2: { skin: '#A86F4C', hair: '#1E1612', top: '#7FB6E0', top2: '#5E97C5', bottom: '#7FB6E0', legs: '#A86F4C', shoe: '#6B4A33', style: 'pony', dress: true },
 };
@@ -2172,6 +2173,63 @@ function hawaiiBg(w: number, seed: number, sky = '#CDEBF8'): Layer[] {
       <P d={band(-40, w + 40, 236, 4, 2, 340, seed + 5)} c="#EAF6FF" />
       <P d={band(-40, w + 40, 246, 4, 2, 340, seed + 6, 1)} c={C.sand} /></> },
   ];
+}
+
+/* ---------- props for comic 38 (v64): a rakugo show from the U.K. (G7 U6) ---------- */
+/** a zabuton (flat floor cushion); base centre (x, y); about 64 wide, 17 tall at s=1 */
+function Zabuton({ x, y, s = 1, c = '#8A4FA0', seed = 18000 }: { x: number; y: number; s?: number; c?: string; seed?: number }) {
+  return (<g transform={`translate(${x} ${y}) scale(${s})`}>
+    <P d={rr(-32, -17, 64, 17, 7, seed, 0.6)} c={c} sh />
+    <P d={rr(-28, -19, 56, 9, 5, seed + 1, 0.5)} c="#A96BBE" />
+    <path d="M-20 -12h40" stroke="#E9D5F2" strokeWidth={1.2} strokeDasharray="3 3" opacity={0.8} />
+    <circle cx={-30} cy={-3} r={2.4} fill={C.yellow} /><circle cx={30} cy={-3} r={2.4} fill={C.yellow} />
+  </g>);
+}
+/** a folding fan (sensu), open; pivot at the bottom (x, y); about 44 tall at s=1 */
+function SensuFan({ x, y, s = 1, rot = 0, seed = 18010 }: { x: number; y: number; s?: number; rot?: number; seed?: number }) {
+  const R = 44, a = (d: number): [number, number] => [Math.sin(d * Math.PI / 180) * R, -Math.cos(d * Math.PI / 180) * R];
+  const [x1, y1] = a(-62), [x2, y2] = a(62);
+  return (<g transform={`translate(${x} ${y}) rotate(${rot}) scale(${s})`}>
+    <P d={`M0 0L${x1} ${y1}A${R} ${R} 0 0 1 ${x2} ${y2}Z`} c="#FFF3D6" sh />
+    {[-48, -32, -16, 0, 16, 32, 48].map((d, i) => { const [ex, ey] = a(d); return <path key={i} d={`M0 0L${ex * 0.97} ${ey * 0.97}`} stroke="#C9A36B" strokeWidth={1} />; })}
+    <circle cx={0} cy={-27} r={9} fill={C.red} />
+    <P d={rr(-2.6, -3, 5.2, 12, 2, seed)} c={C.wood2} />
+  </g>);
+}
+/** a tenugui (thin towel), folded; centre (x, y); 52 wide at s=1 */
+function Tenugui({ x, y, s = 1, rot = 0, seed = 18020 }: { x: number; y: number; s?: number; rot?: number; seed?: number }) {
+  return (<g transform={`translate(${x} ${y}) rotate(${rot}) scale(${s})`}>
+    <P d={rr(-26, -14, 52, 28, 3, seed, 0.5)} c={C.blue} sh />
+    <path d="M-21 -6q5 -5 10 0t10 0t10 0t10 0M-21 5q5 -5 10 0t10 0t10 0t10 0" fill="none" stroke="#fff" strokeWidth={1.8} strokeLinecap="round" opacity={0.9} />
+    <path d="M-26 0H26" stroke="#2E5A94" strokeWidth={1} opacity={0.5} />
+  </g>);
+}
+/** a show ticket; centre (x, y); 60 wide at s=1 */
+function Ticket({ x, y, s = 1, rot = 0, seed = 18030 }: { x: number; y: number; s?: number; rot?: number; seed?: number }) {
+  return (<g transform={`translate(${x} ${y}) rotate(${rot}) scale(${s})`}>
+    <P d={rr(-30, -15, 60, 30, 3, seed, 0.5)} c="#FFE27A" sh />
+    <path d="M-14 -13V13" stroke="#C9A33A" strokeWidth={1.2} strokeDasharray="2 2.5" />
+    <Txt x={9} y={4} s={11} c={C.red2} t="SHOW" />
+    <circle cx={-22} cy={0} r={4.5} fill={C.red} opacity={0.85} />
+  </g>);
+}
+/** a yose (rakugo hall) stage: red wall, gold folding screen, raised wooden stage, tatami floor in front */
+function yoseBg(w: number, h: number, seed: number) {
+  const n = Math.max(2, Math.floor((w - 40) / 84)), x0 = (w - n * 84) / 2;
+  const sc = [];
+  for (let i = 0; i < n; i++) {
+    const px = x0 + i * 84;
+    sc.push(<g key={i}>
+      <P d={rr(px + 1, 28, 82, 184, 2, seed + 10 + i, 0.5)} c={i % 2 ? '#E9C873' : '#F0D285'} sh />
+      <path d={`M${px + 10} 196q16 -22 32 -6t30 -10`} fill="none" stroke="#B88A3C" strokeWidth={2} strokeLinecap="round" />
+      <path d={`M${px + 14} 66q10 -10 20 0M${px + 44} 90q10 -10 20 0`} fill="none" stroke="#B88A3C" strokeWidth={1.6} strokeLinecap="round" />
+    </g>);
+  }
+  sc.push(<circle key="sun" cx={x0 + Math.floor(n / 2) * 84 + 2} cy={74} r={17} fill={C.red} opacity={0.9} />);
+  return <>{room(w, h, '#B5493E', seed)}{sc}
+    <P d={rr(-40, 226, w + 80, 38, 0, seed + 50)} c="#C98B55" sh /><P d={rr(-40, 262, w + 80, 24, 0, seed + 51)} c="#8F5A2E" />
+    <P d={rr(-40, 284, w + 80, 40, 0, seed + 52)} c="#C9C581" />
+    <path d={`M-40 296H${w + 40}M${Math.round(w * 0.3)} 284V330M${Math.round(w * 0.7)} 284V330`} stroke="#A9A462" strokeWidth={1.6} /></>;
 }
 
 const SCENES: Record<string, Scene[]> = {
@@ -5782,6 +5840,112 @@ const SCENES: Record<string, Scene[]> = {
         <Alien x={526} y={296} h={116} kind="blorp" flip look={-4} armL={-20} armR={20} mouth="smile" seed={17925} />
       </> },
       { z: 0.9, node: <><P d={rr(562, 250, 100, 70, 16, 17930, 1.4)} c={C.leaf} sh /><P d={blob(606, 252, 44, 13, 17931)} c={C.leaf2} /></> },
+    ] },
+  ],
+  'alien-rakugo-show': [
+    /* 1 · the rakugo hall: Do you know her, Mei? — Yes, I do. */
+    { ...WIDE, layers: [
+      { z: -1, node: <>{schoolBg(600, 300, '#F1DFC0', 18100)}<Noren x={262} y={118} w={112} h={44} t="RAKUGO" seed={18101} /></> },
+      peek(586, 268),
+      { z: 0, node: <>
+        <Person x={70} y={300} h={158} who="lina" armL={150} animL="pc-wave" armR={14} mouth="smile" seed={18110} />
+        <Person x={232} y={300} h={166} who="sora" armL={-20} armR={-100} mouth="open" seed={18111} />
+        <Alien x={338} y={296} h={132} kind="zib" flip armL={160} animL="pc-cheer" armR={-20} mouth="open" seed={18112} />
+        <Person x={440} y={300} h={162} who="mei" flip armL={-20} armR={14} mouth="smile" seed={18113} />
+        <Alien x={512} y={296} h={120} kind="pip" flip armL={-20} armR={20} mouth="smile" seed={18114} />
+        <Alien x={570} y={296} h={114} kind="blorp" flip look={6} armL={-20} armR={20} mouth="smile" seed={18115} />
+      </> },
+      { z: 0.9, node: <><Desk x={540} y={250} w={70} seed={18120} /><Ticket x={575} y={238} s={0.8} rot={-8} seed={18121} /></> },
+    ] },
+    /* 2 · Whose ticket is this? — It is mine. Thank you, Pip! */
+    { ...SQ, layers: [
+      { z: -1, node: <>{schoolBg(300, 300, '#F1DFC0', 18200)}</> },
+      { z: -0.2, node: <Ticket x={125} y={204} s={1.5} rot={-6} seed={18210} /> },
+      peek(272, 274),
+      { z: 0, node: <>
+        <Alien x={42} y={304} h={126} kind="pip" armL={-20} armR={-100} mouth="open" seed={18220} />
+        <Person x={208} y={304} h={162} who="lina" flip armL={150} animL="pc-wave" armR={14} mouth="smile" seed={18221} />
+      </> },
+      { z: 0.9, node: <Desk x={-30} y={266} w={360} seed={18230} /> },
+    ] },
+    /* 3 · Whose cushion is this, Blorp? — It is mine! */
+    { ...SQ, layers: [
+      { z: -1, node: <>{yoseBg(300, 300, 18300)}</> },
+      { z: -0.2, node: <Zabuton x={125} y={254} s={1.3} seed={18310} /> },
+      peek(206, 252),
+      { z: 0, node: <>
+        <Person x={42} y={306} h={164} who="mei" armL={-20} armR={-100} mouth="open" seed={18320} />
+        <Alien x={208} y={300} h={118} kind="blorp" flip armL={150} animL="pc-cheer" armR={-20} mouth="open" seed={18321} />
+      </> },
+    ] },
+    /* 4 · One minute to the show! Blorp is on the cushion! */
+    { ...WIDE, layers: [
+      { z: -1, node: <>{yoseBg(600, 300, 18400)}</> },
+      peek(568, 252),
+      { z: 0, node: <>
+        <Person x={60} y={300} h={166} who="sora" armL={-20} armR={14} mouth="open" seed={18410} />
+        <Person x={140} y={300} h={158} who="lina" armL={150} animL="pc-wave" armR={14} mouth="smile" seed={18411} />
+        <Alien x={232} y={296} h={132} kind="zib" armL={-20} armR={-100} mouth="open" seed={18412} />
+        <Person x={338} y={262} h={140} who="kate" armL={14} armR={-100} mouth="o" seed={18413} />
+        <Alien x={440} y={234} h={114} kind="blorp" flip look={-6} armL={150} animL="pc-cheer" armR={-20} mouth="open" seed={18414} />
+        <Alien x={568} y={296} h={120} kind="pip" flip armL={-20} armR={20} mouth="smile" seed={18415} />
+      </> },
+      { z: 0.2, node: <Zabuton x={440} y={252} s={1.4} seed={18420} /> },
+    ] },
+    /* 5 · She uses a fan as a prop. The fan is a cup now! She drinks tea with it! */
+    { ...WIDE, layers: [
+      { z: -1, node: <>{yoseBg(600, 300, 18500)}</> },
+      peek(570, 252),
+      { z: 0, node: <>
+        <Person x={70} y={300} h={158} who="lina" armL={-20} armR={14} mouth="smile" seed={18510} />
+        <Person x={232} y={300} h={166} who="sora" armL={-20} armR={-100} mouth="open" seed={18511} />
+        <Person x={336} y={240} h={124} who="kate" sit armL={14} armR={-70} mouth="open" seed={18512} />
+        <Person x={440} y={300} h={162} who="mei" flip armL={-20} armR={14} mouth="smile" seed={18513} />
+        <Alien x={512} y={296} h={132} kind="zib" flip armL={-20} armR={20} mouth="smile" seed={18514} />
+        <Alien x={570} y={296} h={120} kind="pip" flip armL={-20} armR={20} mouth="o" seed={18515} />
+      </> },
+      { z: 0.4, node: <Zabuton x={336} y={256} s={1.25} seed={18520} /> },
+      { z: 0.5, node: <>
+        <SensuFan x={364} y={190} s={0.62} rot={62} seed={18521} />
+        <path d="M388 160q-4 -6 0 -12t0 -12" fill="none" stroke="#FFFFFF" strokeWidth={2} strokeLinecap="round" opacity={0.85} />
+      </> },
+    ] },
+    /* 6 · Which do you like, the fan or the towel? — I like the towel! */
+    { ...SQ, layers: [
+      { z: -1, node: <>{schoolBg(300, 300, '#F1DFC0', 18600)}</> },
+      peek(125, 278),
+      { z: 0, node: <>
+        <Alien x={42} y={304} h={134} kind="zib" armL={-20} armR={-100} mouth="open" seed={18610} />
+        <Alien x={208} y={304} h={124} kind="pip" flip armL={150} animL="pc-cheer" armR={-20} mouth="smile" seed={18611} />
+      </> },
+      { z: 0.9, node: <><Table x={62} y={262} w={126} seed={18620} /><SensuFan x={92} y={258} s={0.85} rot={-14} seed={18621} /><Tenugui x={152} y={248} s={0.9} rot={4} seed={18622} /></> },
+    ] },
+    /* 7 · Look at him! Do you know him, Lina? — Yes, I do. It is a samurai role! */
+    { ...SQ, layers: [
+      { z: -1, node: <>{yoseBg(300, 300, 18700)}</> },
+      peek(208, 232),
+      { z: 0, node: <>
+        <Person x={125} y={238} h={112} who="kate" sit armL={14} armR={-130} mouth="open" look={-4} seed={18710} />
+      </> },
+      { z: 0.3, node: <><Zabuton x={125} y={256} s={1.1} seed={18720} /><SensuFan x={160} y={176} s={0.7} rot={28} seed={18721} /></> },
+      { z: 0.5, node: <>
+        <Alien x={42} y={304} h={126} kind="pip" armL={-20} armR={-100} mouth="open" seed={18730} />
+        <Person x={208} y={306} h={160} who="lina" flip armL={150} animL="pc-wave" armR={14} mouth="smile" seed={18731} />
+      </> },
+    ] },
+    /* 8 · The show is over. Rakugo has a long history. She likes us, and we like her! */
+    { ...WIDE, layers: [
+      { z: -1, node: <>{yoseBg(600, 300, 18800)}</> },
+      peek(568, 252),
+      { z: 0, node: <>
+        <Person x={60} y={300} h={166} who="sora" armL={150} animL="pc-cheer" armR={14} mouth="open" seed={18810} />
+        <Person x={140} y={300} h={158} who="lina" armL={150} animL="pc-cheer2" armR={14} mouth="open" seed={18811} />
+        <Person x={228} y={300} h={164} who="mei" armL={150} animL="pc-cheer" armR={-20} mouth="smile" seed={18812} />
+        <Person x={336} y={262} h={140} who="kate" look={14} armL={14} armR={-14} mouth="smile" seed={18813} />
+        <Alien x={442} y={296} h={114} kind="blorp" flip armL={160} animL="pc-cheer" armR={-20} mouth="open" seed={18814} />
+        <Alien x={512} y={296} h={132} kind="zib" flip armL={160} animL="pc-cheer2" armR={-20} mouth="open" seed={18815} />
+        <Alien x={568} y={296} h={120} kind="pip" flip armL={-20} armR={20} mouth="smile" seed={18816} />
+      </> },
     ] },
   ],
 
