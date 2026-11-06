@@ -1980,6 +1980,61 @@ export const COMICS: Comic[] = [
       { frame: 'I ___ on New Year’s Day. It was ___.', ja: '元日に〜しました。それは…でした。', ex: 'I ate rice cake on New Year’s Day. It was special.' },
     ],
   },
+  {
+    id: 'alien-memory-album', gid: 'g7', units: ['u10'],
+    title: 'The Aliens’ Memory Album', titleJa: 'エイリアンたちの思い出アルバム',
+    blurb: 'Were you nervous? Yes, I was. No, I was not. Zib, Pip and Blorp look at the memory album with Mei, Sora and Lina: a chorus contest, a camping trip and a hot spring. Was/were, was/were + verb-ing, and There is/are.',
+    panels: [
+      { id: 'p1', size: 'wide', peek: { en: 'album', ja: 'アルバム' }, lines: [
+        { who: 'nar', en: 'It is December. Mei has a memory album.', ja: '12月だよ。メイが思い出のアルバムを持ってきたよ。', x: 3, y: 4, w: 27, tail: 'n' },
+        { who: 'mei', en: 'Look! This is our memory album.', ja: '見て！これはわたしたちの思い出アルバムだよ。', x: 32, y: 5, w: 28, tail: 'b' },
+        { who: 'sora', en: 'Hey, let’s look at our best memories!', ja: 'ねえ、いちばんの思い出を見よう！', x: 66, y: 5, w: 31, tail: 'b' },
+      ] },
+      { id: 'p2', size: 'sq', peek: { en: 'mistake', ja: 'まちがい' }, lines: [
+        { who: 'mei', en: 'Sora, were you nervous at the chorus contest?', ja: 'ソラ、合唱コンクールで緊張した？', x: 2, y: 2, w: 46, tail: 'b' },
+        { who: 'sora', en: 'Yes, I was. I made a mistake at first!', ja: 'うん、緊張したよ。最初にミスしたんだ！', x: 50, y: 2, w: 47, tail: 'b' },
+      ] },
+      { id: 'p3', size: 'sq', peek: { en: 'contest', ja: 'コンテスト' }, lines: [
+        { who: 'lina', en: 'Blorp, were you at the contest?', ja: 'ブロープ、コンテストにいた？', x: 2, y: 2, w: 46, tail: 'b' },
+        { who: 'blorp', en: 'No, I was not. I was eating ramen!', ja: 'ううん、いなかったよ。ラーメンを食べてたんだ！', x: 50, y: 2, w: 47, tail: 'b' },
+      ] },
+      { id: 'p4', size: 'wide', peek: { en: 'trip', ja: '旅行' }, lines: [
+        { who: 'nar', en: 'Page two: our camping trip. There are three tents.', ja: '2ページ目：キャンプ旅行。テントが3つあるよ。', x: 3, y: 4, w: 27, tail: 'n' },
+        { who: 'sora', en: 'Zib, is there a UFO near here?', ja: 'ジブ、この近くにUFOはある？', x: 32, y: 5, w: 28, tail: 'b' },
+        { who: 'zib', en: 'No, there is not! Look at the tents!', ja: 'ううん、ないよ！テントを見て！', x: 66, y: 5, w: 31, tail: 'b' },
+      ] },
+      { id: 'p5', size: 'wide', peek: { en: 'tent', ja: 'テント' }, lines: [
+        { who: 'nar', en: 'At the campground, everyone set up the tents.', ja: 'キャンプ場で、みんなでテントを立てたよ。', x: 3, y: 4, w: 27, tail: 'n' },
+        { who: 'lina', en: 'Sora, were you setting up the tent?', ja: 'ソラ、テントを立てていたの？', x: 32, y: 5, w: 28, tail: 'b' },
+        { who: 'sora', en: 'Yes, I was! Zib was helping me.', ja: 'うん、そうだよ！ジブが手伝ってくれてた。', x: 66, y: 5, w: 31, tail: 'b' },
+      ] },
+      { id: 'p6', size: 'sq', peek: { en: 'campfire', ja: 'たき火' }, lines: [
+        { who: 'mei', en: 'Blorp, were you cooking at the campfire?', ja: 'ブロープ、たき火で料理してたの？', x: 2, y: 2, w: 46, tail: 'b' },
+        { who: 'blorp', en: 'Yes, I was! I was cooking hot curry!', ja: 'うん、してたよ！辛いカレーを作ってたんだ！', x: 50, y: 2, w: 47, tail: 'b' },
+      ] },
+      { id: 'p7', size: 'sq', peek: { en: 'hot spring', ja: '温泉' }, lines: [
+        { who: 'sora', en: 'Pip, were you bored at the campground?', ja: 'ピップ、キャンプ場でたいくつだった？', x: 2, y: 2, w: 46, tail: 'b' },
+        { who: 'pip', en: 'No, I was not! There is a hot spring!', ja: 'ううん、たいくつじゃなかったよ！温泉があるもん！', x: 50, y: 2, w: 47, tail: 'b' },
+      ] },
+      { id: 'p8', size: 'wide', peek: { en: 'memory', ja: '思い出' }, lines: [
+        { who: 'mei', en: 'These are our best memories!', ja: 'これがわたしたちの最高の思い出だね！', x: 3, y: 5, w: 28, tail: 'b' },
+        { who: 'pip', en: 'Hey, is there a page for next year?', ja: 'ねえ、来年のページはあるの？', x: 34, y: 5, w: 31, tail: 'b' },
+        { who: 'lina', en: 'Yes, there is! Let’s make new memories!', ja: 'あるよ！新しい思い出を作ろう！', x: 66, y: 5, w: 31, tail: 'b' },
+      ] },
+    ],
+    quiz: [
+      { q: 'Who was eating ramen at the chorus contest?', ja: '合唱コンクールのとき、ラーメンを食べていたのはだれ？', right: 'Blorp', wrong: ['Zib', 'Pip', 'Mei'] },
+      { q: '“Were you nervous?” — “Yes, I ___.”', ja: '「緊張しましたか。」「はい、しました。」', right: 'was', wrong: ['do', 'did', 'are'] },
+      { q: 'Last night, Blorp ___ curry at the campfire.', ja: '昨夜、ブロープはたき火でカレーを作っていた。', right: 'was cooking', wrong: ['cooking', 'were cooking', 'cooks'] },
+      { q: '“Is there a hot spring near the campground?” — “Yes, there ___.”', ja: '「キャンプ場の近くに温泉はありますか。」「はい、あります。」', right: 'is', wrong: ['are', 'do', 'am'] },
+      { q: 'Sora set up the ___ with Zib.', ja: 'ソラはジブといっしょにテントを立てた。', right: 'tent', wrong: ['bird', 'song', 'dog'] },
+    ],
+    talk: [
+      { frame: 'Were you ___? — Yes, I was. / No, I was not.', ja: '〜でしたか。—はい、そうでした。／いいえ、ちがいました。', ex: 'Were you nervous? — Yes, I was.' },
+      { frame: 'I was ___ing.', ja: 'わたしは〜していました。', ex: 'I was singing in the chorus contest.' },
+      { frame: 'Is there a ___ near your house? — Yes, there is. / No, there is not.', ja: 'あなたの家の近くに〜はありますか。—はい、あります。／いいえ、ありません。', ex: 'Is there a park near your house? — Yes, there is.' },
+    ],
+  },
 ];
 
 export function comicsFor(gid: string, uid: string): Comic[] {
