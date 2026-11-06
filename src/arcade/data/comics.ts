@@ -2035,6 +2035,61 @@ export const COMICS: Comic[] = [
       { frame: 'Is there a ___ near your house? — Yes, there is. / No, there is not.', ja: 'あなたの家の近くに〜はありますか。—はい、あります。／いいえ、ありません。', ex: 'Is there a park near your house? — Yes, there is.' },
     ],
   },
+  {
+    id: 'alien-pop-culture', gid: 'g9', units: ['u1'],
+    title: 'Aliens Love Japanese Anime!', titleJa: '宇宙人も日本のアニメが大好き！',
+    blurb: 'Zib, Pip and Blorp come to Culture Day. Have they ever watched anime? What is special about Japanese pop culture?',
+    panels: [
+      { id: 'p1', size: 'wide', peek: { en: 'foreigner', ja: '外国人' }, lines: [
+        { who: 'nar', en: 'Culture Day! The aliens are foreigners in Japan.', ja: '文化の日！宇宙人たちは日本では外国人です。', x: 3, y: 4, w: 28, tail: 'n' },
+        { who: 'sora', en: 'Zib, have you ever watched Japanese anime?', ja: 'ジブ、日本のアニメを見たことある？', x: 34, y: 5, w: 33, tail: 'b' },
+        { who: 'zib', en: 'Yes, I have. I have watched it twice!', ja: 'うん、あるよ。2回見たよ！', x: 70, y: 5, w: 28, tail: 'b' },
+      ] },
+      { id: 'p2', size: 'sq', peek: { en: 'never', ja: '一度も〜ない' }, lines: [
+        { who: 'mei', en: 'Pip, have you ever watched anime?', ja: 'ピップ、アニメを見たことある？', x: 2, y: 2, w: 46, tail: 'b' },
+        { who: 'pip', en: 'No, I have not. I have never watched it.', ja: 'ううん、ないよ。一度も見たことがないんだ。', x: 50, y: 2, w: 47, tail: 'b' },
+      ] },
+      { id: 'p3', size: 'sq', peek: { en: 'adventure', ja: '冒険' }, lines: [
+        { who: 'sora', en: 'Zib, have you ever been to an anime event?', ja: 'ジブ、アニメのイベントに行ったことある？', x: 2, y: 2, w: 46, tail: 'b' },
+        { who: 'zib', en: 'No, I have not. It is an adventure!', ja: 'ううん、ないよ。冒険だね！', x: 50, y: 2, w: 47, tail: 'b' },
+      ] },
+      { id: 'p4', size: 'wide', peek: { en: 'fashion', ja: 'ファッション' }, lines: [
+        { who: 'nar', en: 'An anime event! Pip has never been to one.', ja: 'アニメイベント！ピップは行ったことがありません。', x: 3, y: 4, w: 22, tail: 'n' },
+        { who: 'mei', en: 'Look! There are many genres here!', ja: '見て！ここにはいろいろなジャンルがあるよ！', x: 26, y: 5, w: 36, tail: 'b' },
+        { who: 'blorp', en: 'I have been to three events! Look at my fashion!', ja: '3回行ったことがあるよ！ぼくのファッションを見て！', x: 64, y: 5, w: 34, tail: 'b' },
+      ] },
+      { id: 'p5', size: 'wide', peek: { en: 'scroll', ja: '巻物' }, lines: [
+        { who: 'nar', en: 'At the museum.', ja: '美術館で。', x: 3, y: 4, w: 19, tail: 'n' },
+        { who: 'mei', en: 'It is said that the roots of anime are old picture scrolls.', ja: 'アニメのルーツは、昔の絵巻物だと言われているよ。', x: 24, y: 5, w: 40, tail: 'b' },
+        { who: 'pip', en: 'Wow! This scroll is so long!', ja: 'わあ！この巻物、すごく長い！', x: 68, y: 6, w: 30, tail: 'b' },
+      ] },
+      { id: 'p6', size: 'sq', peek: { en: 'drawing', ja: '絵、描くこと' }, lines: [
+        { who: 'lina', en: 'Animation is made from many drawings.', ja: 'アニメは、たくさんの絵でできているよ。', x: 2, y: 2, w: 46, tail: 'b' },
+        { who: 'pip', en: 'I have drawn one hundred pictures!', ja: 'ぼくは100まい絵をかいたよ！', x: 50, y: 2, w: 47, tail: 'b' },
+      ] },
+      { id: 'p7', size: 'sq', peek: { en: 'pop', ja: 'ポップ、大衆的な' }, lines: [
+        { who: 'mei', en: 'What makes you happy, Blorp?', ja: 'ブロープ、何がきみを幸せにする？', x: 2, y: 2, w: 46, tail: 'b' },
+        { who: 'blorp', en: 'Anime songs make me happy!', ja: 'アニメの歌がぼくを幸せにするよ！', x: 50, y: 2, w: 47, tail: 'b' },
+      ] },
+      { id: 'p8', size: 'wide', peek: { en: 'global', ja: '世界的な' }, lines: [
+        { who: 'lina', en: 'What did you learn from the story?', ja: 'お話から何を学んだ？', x: 3, y: 5, w: 31, tail: 'b' },
+        { who: 'zib', en: 'Japanese pop culture is special. It is global!', ja: '日本のポップカルチャーは特別だね。世界的だよ！', x: 36, y: 5, w: 33, tail: 'b' },
+        { who: 'blorp', en: 'Zog needs anime, too!', ja: 'ゾグにもアニメが必要だよ！', x: 72, y: 6, w: 26, tail: 'b' },
+      ] },
+    ],
+    quiz: [
+      { q: 'What is said about the roots of anime?', ja: 'アニメのルーツについて、何と言われている？', right: 'They are old picture scrolls.', wrong: ['They are new video games.', 'They are school bags.', 'They are ramen shops.'] },
+      { q: 'I have ___ Japanese anime twice.', ja: '「わたしは日本のアニメを2回見たことがあります。」', right: 'watched', wrong: ['watch', 'watching', 'watches'] },
+      { q: 'Have you ever ___ to an anime event?', ja: '「アニメのイベントに行ったことがありますか？」', right: 'been', wrong: ['be', 'was', 'being'] },
+      { q: 'Have you ever been to an anime event? — No, I have ___.', ja: '「いいえ、ありません。」', right: 'not', wrong: ['did', 'am', 'do'] },
+      { q: 'Anime songs ___ me happy.', ja: '「アニメの歌はわたしを幸せにします。」', right: 'make', wrong: ['makes', 'to make', 'are'] },
+    ],
+    talk: [
+      { frame: 'I have ___ twice.', ja: 'わたしは〜を2回したことがあります。', ex: 'I have watched Japanese anime twice.' },
+      { frame: 'Have you ever been to ___?', ja: '〜に行ったことがありますか？', ex: 'Have you ever been to an anime event?' },
+      { frame: '___ make me happy.', ja: '〜はわたしを幸せにします。', ex: 'Anime songs make me happy.' },
+    ],
+  },
 ];
 
 export function comicsFor(gid: string, uid: string): Comic[] {
