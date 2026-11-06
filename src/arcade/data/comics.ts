@@ -2090,6 +2090,61 @@ export const COMICS: Comic[] = [
       { frame: '___ make me happy.', ja: '〜はわたしを幸せにします。', ex: 'Anime songs make me happy.' },
     ],
   },
+  {
+    id: 'alien-fashion-show', gid: 'g9', units: ['u2'],
+    title: 'The Aliens’ Fashion Show!', titleJa: '宇宙人のファッションショー！',
+    blurb: 'The school fashion show is tomorrow! Have Zib, Pip and Blorp chosen their clothes yet? How do you choose your clothes?',
+    panels: [
+      { id: 'p1', size: 'wide', peek: { en: 'clothing', ja: '衣服' }, lines: [
+        { who: 'nar', en: 'Fashion show tomorrow! The aliens need new clothing.', ja: 'ファッションショーは明日！宇宙人たちは新しい服が必要です。', x: 3, y: 4, w: 29, tail: 'n' },
+        { who: 'lina', en: 'Zib, have you chosen your clothes yet?', ja: 'ジブ、もう服を選んだ？', x: 34, y: 5, w: 33, tail: 'b' },
+        { who: 'zib', en: 'No, not yet. I have just come from the UFO!', ja: 'ううん、まだだよ。UFOから来たばかりなんだ！', x: 70, y: 5, w: 28, tail: 'b' },
+      ] },
+      { id: 'p2', size: 'sq', peek: { en: 'designer', ja: 'デザイナー' }, lines: [
+        { who: 'mei', en: 'Pip, have you chosen yours yet?', ja: 'ピップ、きみはもう選んだ？', x: 2, y: 2, w: 46, tail: 'b' },
+        { who: 'pip', en: 'Yes, I have. I have already made a jacket!', ja: 'うん、選んだよ。もうジャケットを作ったんだ！', x: 50, y: 2, w: 47, tail: 'b' },
+      ] },
+      { id: 'p3', size: 'sq', peek: { en: 'recycle', ja: 'リサイクルする' }, lines: [
+        { who: 'lina', en: 'Your jacket is eco-friendly!', ja: 'そのジャケットは環境にやさしいね！', x: 2, y: 2, w: 46, tail: 'b' },
+        { who: 'pip', en: 'Yes! I have just recycled ten bottles.', ja: 'うん！ペットボトルを10本リサイクルしたばかりだよ。', x: 50, y: 2, w: 47, tail: 'b' },
+      ] },
+      { id: 'p4', size: 'wide', peek: { en: 'vegan', ja: '動物を使わない' }, lines: [
+        { who: 'nar', en: 'At the clothes shop.', ja: '洋服屋さんで。', x: 3, y: 4, w: 19, tail: 'n' },
+        { who: 'mei', en: 'Look! This is vegan leather. No animals!', ja: '見て！これはヴィーガンレザー。動物は使っていないよ！', x: 24, y: 5, w: 40, tail: 'b' },
+        { who: 'zib', en: 'Cool! I have just found my jacket!', ja: 'かっこいい！ぼくのジャケットを見つけたところだよ！', x: 68, y: 5, w: 30, tail: 'b' },
+      ] },
+      { id: 'p5', size: 'wide', peek: { en: 'accessory', ja: 'アクセサリー' }, lines: [
+        { who: 'sora', en: 'Blorp, have you chosen your accessories yet?', ja: 'ブロープ、もうアクセサリーは選んだ？', x: 3, y: 5, w: 31, tail: 'b' },
+        { who: 'blorp', en: 'Not yet! I have already tried ten hats!', ja: 'まだだよ！もう帽子を10個ためしたよ！', x: 36, y: 5, w: 33, tail: 'b' },
+        { who: 'lina', en: 'That is too many hats!', ja: '帽子が多すぎるよ！', x: 72, y: 6, w: 26, tail: 'b' },
+      ] },
+      { id: 'p6', size: 'sq', peek: { en: 'wool', ja: 'ウール、羊毛' }, lines: [
+        { who: 'sora', en: 'How long have you worn that sweater?', ja: 'そのセーター、どれくらい着ているの？', x: 2, y: 2, w: 46, tail: 'b' },
+        { who: 'zib', en: 'For three days! Since Monday!', ja: '3日間だよ！月曜日からずっとさ！', x: 50, y: 2, w: 47, tail: 'b' },
+      ] },
+      { id: 'p7', size: 'sq', peek: { en: 'worker', ja: '働く人' }, lines: [
+        { who: 'pip', en: 'How do you choose your clothes, Mei?', ja: 'メイは服をどうやって選ぶの？', x: 2, y: 2, w: 46, tail: 'b' },
+        { who: 'mei', en: 'I check the tag. Is it fair to workers?', ja: 'タグを見るよ。働く人に公正かな？', x: 50, y: 2, w: 47, tail: 'b' },
+      ] },
+      { id: 'p8', size: 'wide', peek: { en: 'planet', ja: '地球、惑星' }, lines: [
+        { who: 'lina', en: 'Have you all chosen your clothes yet?', ja: 'みんな、もう服を選んだ？', x: 3, y: 5, w: 31, tail: 'b' },
+        { who: 'zib', en: 'Yes, we have! Good clothes help our planet.', ja: 'うん、選んだよ！いい服は地球を助けるんだ。', x: 36, y: 5, w: 33, tail: 'b' },
+        { who: 'blorp', en: 'I have just chosen one hat!', ja: 'ぼくは帽子を1個だけ選んだよ！', x: 72, y: 6, w: 26, tail: 'b' },
+      ] },
+    ],
+    quiz: [
+      { q: 'What is Pip’s jacket made from?', ja: 'ピップのジャケットは何でできている？', right: 'Old bottles.', wrong: ['Real fur.', 'Paper.', 'Sheep wool.'] },
+      { q: 'I have ___ come from the UFO.', ja: '「わたしはUFOから来たばかりです。」', right: 'just', wrong: ['yet', 'ago', 'for'] },
+      { q: 'Pip has ___ made a jacket.', ja: '「ピップはもうジャケットを作りました。」', right: 'already', wrong: ['yet', 'ago', 'for'] },
+      { q: 'Have you chosen your clothes ___?', ja: '「もう服を選びましたか？」', right: 'yet', wrong: ['ago', 'since', 'for'] },
+      { q: 'Zib has worn his sweater ___ three days.', ja: '「ジブは3日間セーターを着ています。」', right: 'for', wrong: ['since', 'ago', 'yet'] },
+    ],
+    talk: [
+      { frame: 'I have just ___.', ja: 'わたしは〜したところです。', ex: 'I have just chosen my clothes.' },
+      { frame: 'Have you ___ yet? — Yes, I have already ___. / No, not yet.', ja: 'もう〜しましたか。—はい、もう〜しました。／いいえ、まだです。', ex: 'Have you finished your homework yet? — Yes, I have already finished it.' },
+      { frame: 'How long have you ___? — For ___. / Since ___.', ja: 'どれくらい〜していますか。—〜間です。／〜からです。', ex: 'How long have you lived in Japan? — For five years.' },
+    ],
+  },
 ];
 
 export function comicsFor(gid: string, uid: string): Comic[] {
