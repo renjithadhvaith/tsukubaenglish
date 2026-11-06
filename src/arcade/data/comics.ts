@@ -2200,6 +2200,61 @@ export const COMICS: Comic[] = [
       { frame: 'The ___ing ___ is ___. / There is a ___ called ___.', ja: '〜している…は〜です。／〜という…があります。', ex: 'The alien wearing a yellow hat is Blorp.' },
     ],
   },
+  {
+    id: 'alien-good-leader', gid: 'g9', units: ['u5'],
+    title: 'What Makes a Good Leader?', titleJa: 'よいリーダーってどんな人？',
+    blurb: 'Zib found a picture of his leader, Captain Zog, on the internet. Who is a person that has influenced many people? What makes a good leader?',
+    panels: [
+      { id: 'p1', size: 'wide', peek: { en: 'leader', ja: 'リーダー' }, lines: [
+        { who: 'nar', en: 'Class topic: What makes a good leader?', ja: '授業のテーマ：よいリーダーってどんな人？', x: 3, y: 4, w: 29, tail: 'n' },
+        { who: 'mei', en: 'Zib, where did you find this picture?', ja: 'ジブ、この写真はどこで見つけたの？', x: 34, y: 5, w: 33, tail: 'b' },
+        { who: 'zib', en: 'I found it on the internet!', ja: 'インターネットで見つけたよ！', x: 70, y: 5, w: 28, tail: 'b' },
+      ] },
+      { id: 'p2', size: 'sq', peek: { en: 'internet', ja: 'インターネット' }, lines: [
+        { who: 'sora', en: 'What is this?', ja: 'これは何？', x: 2, y: 2, w: 46, tail: 'b' },
+        { who: 'zib', en: 'This is a picture that I found on the internet.', ja: 'これはインターネットで見つけた写真だよ。', x: 50, y: 2, w: 47, tail: 'b' },
+      ] },
+      { id: 'p3', size: 'sq', peek: { en: 'person', ja: '人' }, lines: [
+        { who: 'lina', en: 'Who is this person?', ja: 'この人はだれ？', x: 2, y: 2, w: 46, tail: 'b' },
+        { who: 'pip', en: 'He is Captain Zog. He is our leader!', ja: 'ゾグ船長だよ。ぼくたちのリーダーさ！', x: 50, y: 2, w: 47, tail: 'b' },
+      ] },
+      { id: 'p4', size: 'wide', peek: { en: 'thousand', ja: '1000' }, lines: [
+        { who: 'nar', en: 'Thousands of aliens follow him.', ja: '何千もの宇宙人が彼について行きます。', x: 3, y: 4, w: 20, tail: 'n' },
+        { who: 'sora', en: 'Who is a person that has influenced many people?', ja: 'たくさんの人に影響をあたえた人はだれ？', x: 24, y: 5, w: 38, tail: 'b' },
+        { who: 'zib', en: 'Captain Zog is a leader who has influenced a lot of people!', ja: 'ゾグ船長は、たくさんの人に影響をあたえたリーダーだよ！', x: 66, y: 5, w: 32, tail: 'b' },
+      ] },
+      { id: 'p5', size: 'wide', peek: { en: 'produce', ja: '作る' }, lines: [
+        { who: 'pip', en: 'What kind of movie is this?', ja: 'これはどんな映画？', x: 3, y: 5, w: 31, tail: 'b' },
+        { who: 'blorp', en: 'This is a movie that makes people happy!', ja: 'これは人々を幸せにする映画だよ！', x: 36, y: 5, w: 33, tail: 'b' },
+        { who: 'lina', en: 'What is this movie like?', ja: 'この映画はどんな感じ？', x: 72, y: 6, w: 26, tail: 'b' },
+      ] },
+      { id: 'p6', size: 'sq', peek: { en: 'peaceful', ja: '平和な' }, lines: [
+        { who: 'mei', en: 'A good leader is peaceful and fair.', ja: 'よいリーダーは平和的で公正だよ。', x: 2, y: 2, w: 46, tail: 'b' },
+        { who: 'zib', en: 'Yes! A leader that helps others is great.', ja: 'うん！人を助けるリーダーはすばらしいね。', x: 50, y: 2, w: 47, tail: 'b' },
+      ] },
+      { id: 'p7', size: 'sq', peek: { en: 'note', ja: 'メモ' }, lines: [
+        { who: 'mei', en: 'This is a note I wrote about good leaders.', ja: 'これはよいリーダーについて書いたメモだよ。', x: 2, y: 2, w: 46, tail: 'b' },
+        { who: 'blorp', en: 'A good leader is a person who listens.', ja: 'よいリーダーは人の話を聞く人だよ。', x: 50, y: 2, w: 47, tail: 'b' },
+      ] },
+      { id: 'p8', size: 'wide', peek: { en: 'follower', ja: 'ついて行く人' }, lines: [
+        { who: 'lina', en: 'What makes a good leader?', ja: 'よいリーダーってどんな人？', x: 3, y: 5, w: 31, tail: 'b' },
+        { who: 'zib', en: 'A leader who listens and helps people!', ja: '人の話を聞いて助けるリーダーだよ！', x: 36, y: 5, w: 33, tail: 'b' },
+        { who: 'blorp', en: 'A leader who shares snacks!', ja: 'おやつを分けてくれるリーダーさ！', x: 72, y: 6, w: 26, tail: 'b' },
+      ] },
+    ],
+    quiz: [
+      { q: 'Who is Captain Zog?', ja: 'ゾグ船長はだれ？', right: 'A leader who has influenced many people.', wrong: ['A cook who makes ramen.', 'A pilot who sleeps a lot.', 'A cat who lives at school.'] },
+      { q: 'Where did you ___ this picture?', ja: '「この写真はどこで見つけましたか？」', right: 'find', wrong: ['found', 'finding', 'finds'] },
+      { q: 'This is a picture ___ I found on the internet.', ja: '「これはインターネットで見つけた写真です。」', right: 'that', wrong: ['who', 'what', 'where'] },
+      { q: 'Captain Zog is a leader ___ has influenced many people.', ja: '「ゾグ船長は多くの人に影響をあたえたリーダーです。」', right: 'who', wrong: ['which', 'what', 'where'] },
+      { q: 'This is a movie that ___ people happy.', ja: '「これは人々を幸せにする映画です。」', right: 'makes', wrong: ['make', 'making', 'to make'] },
+    ],
+    talk: [
+      { frame: 'Where did you find ___? — I found it on the internet.', ja: '〜をどこで見つけましたか。—インターネットで見つけました。', ex: 'Where did you find this picture? — I found it on the internet.' },
+      { frame: 'This is a ___ (that) I ___.', ja: 'これはわたしが〜した…です。', ex: 'This is a note I wrote about good leaders.' },
+      { frame: '___ is a person who ___.', ja: '〜は…する人です。', ex: 'A good leader is a person who listens.' },
+    ],
+  },
 ];
 
 export function comicsFor(gid: string, uid: string): Comic[] {
