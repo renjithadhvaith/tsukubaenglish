@@ -1,7 +1,8 @@
 import { sharedAudio } from './voicepack';
+import { setCritterVolume, playCritter } from './critters';
 let ctx: AudioContext | null = null;
 let vol = 0.7;
-export function setSfxVolume(v: number) { vol = v; }
+export function setSfxVolume(v: number) { vol = v; setCritterVolume(v); }
 function ac(): AudioContext | null {
   try {
     if (!ctx) ctx = sharedAudio(); /* v30: the same audio engine as the American voice (two engines made old tablets stutter) */
@@ -29,6 +30,9 @@ function noise(dur: number, gain = 0.2, when = 0, hp = 1000) {
   const g = a.createGain(); g.gain.setValueAtTime(gain * vol, t); g.gain.exponentialRampToValueAtTime(0.0001, t + dur);
   s.connect(f); f.connect(g); g.connect(a.destination); s.start(t);
 }
+/* the old computer-made frog / cat are kept as a fallback when the real-sounding clip cannot load */
+const croakSynth = () => { for (let r = 0; r < 2; r++) for (let k = 0; k < 6; k++) tone(k % 2 ? 190 : 150, 0.03, 'sawtooth', 0.14, r * 0.24 + k * 0.032, 110); };
+const meowSynth = () => { tone(600, 0.14, 'sawtooth', 0.07, 0, 950); tone(950, 0.32, 'sawtooth', 0.07, 0.12, 520); tone(1200, 0.14, 'triangle', 0.12, 0, 1900); tone(1900, 0.32, 'triangle', 0.1, 0.12, 1000); };
 export const sfx = {
   good() { tone(880, 0.12, 'triangle', 0.25); tone(1320, 0.18, 'triangle', 0.2, 0.09); },
   bad() { tone(260, 0.22, 'sine', 0.22, 0, 160); },
@@ -41,7 +45,7 @@ export const sfx = {
   flip() { tone(600, 0.05, 'triangle', 0.12, 0, 900); },
   coin() { tone(988, 0.08, 'square', 0.12); tone(1319, 0.2, 'square', 0.12, 0.08); },
   /* 🐸 Lily Leap: a frog "ribbit" (two short croaks), a splash, and a soft rain loop */
-  croak() { for (let r = 0; r < 2; r++) for (let k = 0; k < 6; k++) tone(k % 2 ? 190 : 150, 0.03, 'sawtooth', 0.14, r * 0.24 + k * 0.032, 110); },
+  croak() { void playCritter('frog').then(ok => { if (!ok) croakSynth(); }); },
   splash() { noise(0.4, 0.35, 0, 350); tone(420, 0.18, 'sine', 0.14, 0, 110); },
   rain(): () => void { // returns stop()
     const a = ac(); if (!a || vol <= 0) return () => {};
@@ -59,5 +63,5 @@ export const sfx = {
   /* 🐈‍⬛ Pin the Tail: a short "me-ow" (rises, then falls) */
   /** blow across a bottle (Bottle Band): a breathy hiss plus a soft whistle note */
   bottle(f = 330) { noise(0.4, 0.05, 0, 1800); tone(f, 0.9, 'sine', 0.28); tone(f * 2, 0.5, 'sine', 0.04); },
-  meow() { tone(600, 0.14, 'sawtooth', 0.07, 0, 950); tone(950, 0.32, 'sawtooth', 0.07, 0.12, 520); tone(1200, 0.14, 'triangle', 0.12, 0, 1900); tone(1900, 0.32, 'triangle', 0.1, 0.12, 1000); },
+  meow() { void playCritter('cat').then(ok => { if (!ok) meowSynth(); }); },
 };
