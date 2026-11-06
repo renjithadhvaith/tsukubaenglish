@@ -1760,6 +1760,61 @@ export const COMICS: Comic[] = [
       { frame: 'What sports do you play? — I play ___ and ___.', ja: 'どんなスポーツをしますか。—わたしは〜と…をします。', ex: 'What sports do you play? — I play basketball and soccer.' },
     ],
   },
+  {
+    id: 'alien-hawaii-trip', gid: 'g7', units: ['u5'],
+    title: 'Zib’s Brother in Hawaii', titleJa: 'ジブのお兄さんはハワイにいる！',
+    blurb: 'Zib’s brother lives in Hawaii. Does he write a blog? Does he surf? Does he swim with dolphins? Yes, he does. No, he does not. Mei, Sora and Lina visit him by UFO with Zib, Pip and Blorp!',
+    panels: [
+      { id: 'p1', size: 'wide', peek: { en: 'brother', ja: '兄・弟' }, lines: [
+        { who: 'nar', en: 'Zib’s brother lives in Hawaii. We visit him by UFO.', ja: 'ジブのお兄さんはハワイに住んでいるよ。UFOで会いに行くよ。', x: 3, y: 4, w: 27, tail: 'n' },
+        { who: 'mei', en: 'Zib, how old is your brother?', ja: 'ジブ、お兄さんは何才なの？', x: 32, y: 5, w: 28, tail: 'b' },
+        { who: 'zib', en: 'He is three hundred years old!', ja: '300才だよ！', x: 66, y: 5, w: 31, tail: 'b' },
+      ] },
+      { id: 'p2', size: 'sq', peek: { en: 'guide', ja: 'ガイド' }, lines: [
+        { who: 'sora', en: 'Does he work here, Zib?', ja: 'ジブ、お兄さんはここで働いているの？', x: 2, y: 2, w: 46, tail: 'b' },
+        { who: 'zib', en: 'Yes, he does. He is a tour guide!', ja: 'うん、そうだよ。ツアーガイドなんだ！', x: 50, y: 2, w: 47, tail: 'b' },
+      ] },
+      { id: 'p3', size: 'sq', peek: { en: 'blog', ja: 'ブログ' }, lines: [
+        { who: 'lina', en: 'Does he write a blog?', ja: 'お兄さんはブログを書いているの？', x: 2, y: 2, w: 46, tail: 'b' },
+        { who: 'zib', en: 'Yes, he does. He writes about nature.', ja: 'うん、書いているよ。自然のことを書くんだ。', x: 50, y: 2, w: 47, tail: 'b' },
+      ] },
+      { id: 'p4', size: 'wide', peek: { en: 'surf', ja: 'サーフィンをする' }, lines: [
+        { who: 'nar', en: 'Look! He is in the sea!', ja: '見て！お兄さんは海にいるよ！', x: 3, y: 4, w: 24, tail: 'n' },
+        { who: 'mei', en: 'Does he surf, Zib?', ja: 'お兄さんはサーフィンをするの？', x: 30, y: 5, w: 30, tail: 'b' },
+        { who: 'zib', en: 'Yes, he does. He surfs on the weekend!', ja: 'うん、するよ。週末にサーフィンをするんだ！', x: 62, y: 5, w: 36, tail: 'b' },
+      ] },
+      { id: 'p5', size: 'wide', peek: { en: 'dolphin', ja: 'イルカ' }, lines: [
+        { who: 'pip', en: 'Does he swim with dolphins?', ja: 'お兄さんはイルカと泳ぐの？', x: 3, y: 5, w: 31, tail: 'b' },
+        { who: 'zib', en: 'No, he does not. He surfs with them!', ja: 'ううん、泳がないよ。いっしょにサーフィンをするんだ！', x: 36, y: 5, w: 31, tail: 'b' },
+        { who: 'blorp', en: 'The dolphins are friendly!', ja: 'イルカはフレンドリーだね！', x: 70, y: 5, w: 28, tail: 'b' },
+      ] },
+      { id: 'p6', size: 'sq', peek: { en: 'cafe', ja: 'カフェ' }, lines: [
+        { who: 'sora', en: 'Does he know a popular cafe, Zib?', ja: 'お兄さんは人気のカフェを知っているの？', x: 2, y: 2, w: 46, tail: 'b' },
+        { who: 'zib', en: 'Yes, he does. The owner is his friend!', ja: 'うん、知っているよ。オーナーは友だちなんだ！', x: 50, y: 2, w: 47, tail: 'b' },
+      ] },
+      { id: 'p7', size: 'sq', peek: { en: 'patty', ja: 'パティ' }, lines: [
+        { who: 'pip', en: 'Does Blorp like fried eggs?', ja: 'ブロープは目玉焼きが好きなの？', x: 2, y: 2, w: 46, tail: 'b' },
+        { who: 'blorp', en: 'Yes, I do! Ten eggs on top of the patty!', ja: 'うん、好きだよ！パティの上に卵10こ！', x: 50, y: 2, w: 47, tail: 'b' },
+      ] },
+      { id: 'p8', size: 'wide', peek: { en: 'wonderful', ja: 'すばらしい' }, lines: [
+        { who: 'nar', en: 'It is evening. Zib’s brother writes a new blog.', ja: '夕方だよ。お兄さんは新しいブログを書くよ。', x: 3, y: 4, w: 25, tail: 'n' },
+        { who: 'zib', en: 'He does not miss Zog. He enjoys surfing!', ja: 'ゾグ星のことは恋しくないんだ。サーフィンを楽しんでいるよ！', x: 30, y: 5, w: 33, tail: 'b' },
+        { who: 'mei', en: 'What a wonderful life!', ja: 'なんてすてきな生活なの！', x: 66, y: 5, w: 32, tail: 'b' },
+      ] },
+    ],
+    quiz: [
+      { q: 'How old is Zib’s brother?', ja: 'ジブのお兄さんは何才？', right: 'Three hundred.', wrong: ['Thirty.', 'Three.', 'Thirteen.'] },
+      { q: 'Zib’s brother ___ in Hawaii.', ja: 'ジブのお兄さんはハワイに住んでいる。', right: 'lives', wrong: ['live', 'lived', 'to live'] },
+      { q: '“Does he write a blog?” — “Yes, he ___.”', ja: '「彼はブログを書いていますか。」「はい、書いています。」', right: 'does', wrong: ['do', 'is', 'are'] },
+      { q: '“He does not ___ with dolphins. He surfs with them.”', ja: '「彼はイルカと泳がない。いっしょにサーフィンをする。」', right: 'swim', wrong: ['swims', 'to swim', 'swimming'] },
+      { q: 'Ten fried eggs are ___ the patty.', ja: '10この目玉焼きがパティの上にのっている。', right: 'on top of', wrong: ['under', 'between', 'from'] },
+    ],
+    talk: [
+      { frame: 'My brother ___ in ___. He ___ ___.', ja: 'わたしの兄（弟）は〜に住んでいます。彼は…。', ex: 'My brother lives in Hawaii. He works there.' },
+      { frame: 'Does he ___? — Yes, he does. / No, he does not.', ja: '彼は〜しますか。—はい、します。／いいえ、しません。', ex: 'Does he write a blog? — Yes, he does.' },
+      { frame: 'He does not ___. He ___.', ja: '彼は〜しません。彼は…します。', ex: 'He does not swim with dolphins. He surfs with them.' },
+    ],
+  },
 ];
 
 export function comicsFor(gid: string, uid: string): Comic[] {
