@@ -5295,6 +5295,118 @@ const SCENES: Record<string, Scene[]> = {
       { z: 0.9, node: <><PingTable x={330} y={222} w={230} seed={14720} /><circle cx={400} cy={217} r={4} fill="#FFFDF6" stroke="#D9C9A8" strokeWidth={0.8} /></> },
     ] },
   ],
+  'alien-school-tour': [
+    /* 1 · the school gate: What is this? — our school symbol (Mt. Tsukuba) */
+    { ...WIDE, layers: [
+      { z: -1, node: <><rect x={-40} y={-40} width={680} height={380} fill={C.sky} /><Cloud x={140} y={64} s={0.8} seed={15001} cls="pc-drift" /><Cloud x={500} y={52} s={0.6} seed={15002} cls="pc-drift2" /></> },
+      { z: -0.8, node: <><Tsukuba x0={390} x1={620} y={214} h={66} c={C.tsukuba2} seed={15003} /><P d={band(-40, 640, 206, 6, 2, 340, 15004)} c="#B8DDA0" /><SchoolBldg x={120} y={208} s={1.45} seed={15005} /></> },
+      { z: -0.55, node: <><P d={band(-40, 640, 238, 4, 3, 340, 15006)} c={C.grass} /><Tree x={18} y={268} s={1.05} c="#E8A04C" seed={15010} /><Tree x={158} y={262} s={0.95} c="#D9703A" seed={15011} /></> },
+      { z: -0.3, node: <>
+        <P d={rr(308, 228, 7, 44, 2, 15020)} c={C.wood2} /><P d={rr(346, 228, 7, 44, 2, 15021)} c={C.wood2} />
+        <Poster x={330} y={196} w={100} h={76} c="#FFFDF6" seed={15022}>
+          <Txt x={0} y={-22} s={10} t="OUR SCHOOL" c={C.navy} />
+          <Tsukuba x0={-34} x1={34} y={26} h={38} c={C.tsukuba2} seed={15023} />
+        </Poster>
+      </> },
+      peek(566, 288),
+      { z: 0, node: <>
+        <Person x={64} y={298} h={166} who="mei" armL={-20} armR={14} mouth="smile" seed={15040} />
+        <Alien x={232} y={296} h={132} kind="zib" armL={-20} armR={-100} mouth="open" seed={15041} />
+        <Person x={427} y={298} h={160} who="lina" flip armL={-20} armR={-100} mouth="open" seed={15042} />
+        <Alien x={505} y={296} h={120} kind="pip" flip armL={-20} armR={20} mouth="smile" seed={15043} />
+        <Alien x={566} y={296} h={114} kind="blorp" flip look={6} armL={-20} armR={20} mouth="smile" seed={15044} />
+      </> },
+      { z: 0.9, node: <><P d={blob(24, 314, 70, 36, 15060, 0.1)} c={C.leaf} sh /><P d={blob(584, 316, 62, 36, 15061, 0.1)} c={C.green2} sh /></> },
+    ] },
+    /* 2 · the hallway: "What is this long room?" — a WALK sign */
+    { ...SQ, layers: [
+      { z: -1, node: <>{schoolBg(300, 300, '#EFE7D2', 15100)}
+        <P d={rr(252, 150, 58, 112, 3, 15101)} c="#B98A58" sh /><P d={rr(260, 160, 42, 60, 2, 15102)} c="#D8B98A" /><circle cx={265} cy={218} r={2.5} fill={C.dark} />
+        <NameBoard x={125} y={198} w={92} h={46} t="WALK" s={22} seed={15103} /></> },
+      peek(272, 280),
+      { z: 0, node: <>
+        <Alien x={42} y={300} h={128} kind="pip" armL={-20} armR={-100} mouth="open" seed={15110} />
+        <Person x={208} y={306} h={166} who="mei" flip armL={-20} armR={14} mouth="smile" seed={15111} />
+      </> },
+      { z: 0.9, node: <Desk x={-30} y={266} w={360} seed={15120} /> },
+    ] },
+    /* 3 · Who is your favorite character? — the school cat */
+    { ...SQ, layers: [
+      { z: -1, node: <>{schoolBg(300, 300, '#FBEFD2', 15200)}
+        <Poster x={125} y={190} w={86} h={74} c="#FFF6C9" seed={15201}>
+          <Txt x={0} y={-24} s={9} t="SCHOOL CAT" c={C.red2} />
+          <Cat x={0} y={28} s={0.52} seed={15202} />
+        </Poster></> },
+      peek(272, 280),
+      { z: 0, node: <>
+        <Person x={42} y={306} h={166} who="sora" armL={-20} armR={-100} mouth="open" seed={15210} />
+        <Alien x={208} y={300} h={128} kind="blorp" flip armL={150} animL="pc-cheer" armR={-20} mouth="open" seed={15211} />
+      </> },
+      { z: 0.9, node: <Desk x={-30} y={266} w={360} seed={15220} /> },
+    ] },
+    /* 4 · What is the date today? — November 6 on the class calendar */
+    { ...WIDE, layers: [
+      { z: -1, node: <>{schoolBg(600, 300, '#E4F1E4', 15300)}<Calendar x={326} y={178} w={104} h={96} month="NOVEMBER" mark={6} seed={15301} /></> },
+      peek(586, 268),
+      { z: 0, node: <>
+        <Alien x={62} y={300} h={132} kind="zib" armL={150} animL="pc-wave" armR={-20} mouth="smile" seed={15310} />
+        <Alien x={228} y={300} h={124} kind="pip" armL={-20} armR={-100} mouth="open" seed={15311} />
+        <Person x={456} y={300} h={164} who="mei" flip armL={-20} armR={-100} mouth="open" seed={15312} />
+      </> },
+      { z: 0.9, node: <><Desk x={516} y={250} w={100} seed={15320} /><Book x={545} y={234} w={30} h={22} c={C.blue} rot={-5} seed={15321} /><Book x={550} y={215} w={26} h={20} c={C.red} rot={4} seed={15322} /><Book x={592} y={236} w={26} h={18} c={C.green2} rot={3} seed={15323} /></> },
+    ] },
+    /* 5 · How do you come to school? — I walk / I come by bus */
+    { ...WIDE, layers: [
+      ...parkBg(600, '#CDEBF8', 15400, [380, 590]),
+      { z: -0.45, node: <><Bus x={352} y={266} s={0.42} seed={15410} /><Tree x={24} y={268} s={1.1} c="#E8A04C" seed={15411} /></> },
+      peek(584, 276),
+      { z: 0, node: <>
+        <Person x={61} y={298} h={170} who="sora" armL={-20} armR={-100} mouth="open" seed={15420} />
+        <Person x={256} y={298} h={164} who="mei" armL={150} animL="pc-wave" armR={14} mouth="smile" seed={15421} />
+        <Person x={451} y={298} h={158} who="lina" flip armL={-20} armR={-100} mouth="open" seed={15422} />
+        <Alien x={536} y={296} h={116} kind="blorp" flip look={-6} armL={-20} armR={20} mouth="smile" seed={15423} />
+      </> },
+      { z: 0.9, node: <><P d={rr(560, 248, 100, 70, 16, 15430, 1.4)} c={C.leaf} sh /><P d={blob(604, 250, 44, 13, 15431)} c={C.leaf2} /><P d={blob(24, 316, 56, 28, 15432, 0.1)} c={C.green2} sh /></> },
+    ] },
+    /* 6 · "I come to school by UFO!" */
+    { ...SQ, layers: [
+      { z: -1, node: <><rect x={-40} y={-40} width={380} height={380} fill="#CDEBF8" /><Cloud x={225} y={70} s={0.55} seed={15500} cls="pc-drift" /></> },
+      { z: -0.8, node: <><Tsukuba x0={140} x1={340} y={232} h={60} c={C.tsukuba2} seed={15501} /><P d={band(-40, 340, 224, 6, 2, 340, 15502)} c="#B8DDA0" /><SchoolBldg x={274} y={228} s={0.78} seed={15503} /></> },
+      { z: -0.55, node: <P d={band(-40, 340, 250, 4, 3, 340, 15504)} c={C.grass} /> },
+      { z: -0.3, node: <UFO x={125} y={188} s={0.6} beam seed={15510} /> },
+      peek(208, 270),
+      { z: 0, node: <>
+        <Person x={42} y={306} h={166} who="lina" armL={-20} armR={-100} mouth="open" seed={15520} />
+        <Alien x={208} y={300} h={134} kind="zib" flip armL={150} animL="pc-cheer" armR={-20} mouth="open" seed={15521} />
+      </> },
+      { z: 0.9, node: <><P d={blob(16, 306, 52, 22, 15530, 0.1)} c={C.leaf} sh /><P d={blob(286, 308, 44, 20, 15531, 0.1)} c={C.green2} sh /></> },
+    ] },
+    /* 7 · practice after school — a rugby ball and a GAME sign in the gym */
+    { ...SQ, layers: [
+      { z: -1, node: <>{gymBg(300, 300, 15600)}<NameBoard x={125} y={186} w={86} h={44} t="GAME" s={22} seed={15601} /></> },
+      peek(150, 288),
+      { z: 0, node: <>
+        <Person x={42} y={306} h={166} who="sora" armL={-20} armR={-100} mouth="open" seed={15610} />
+        <Alien x={208} y={300} h={128} kind="blorp" flip armL={150} animL="pc-cheer" armR={-20} mouth="open" seed={15611} />
+      </> },
+      { z: 0.9, node: <><Mat x={-10} y={262} w={320} seed={15620} /><RugbyBall x={125} y={246} s={1.5} seed={15621} /></> },
+    ] },
+    /* 8 · Good luck! — everyone at the school yard */
+    { ...WIDE, layers: [
+      ...parkBg(600, '#CDEBF8', 15700, [380, 590]),
+      { z: -0.45, node: <><Tree x={30} y={268} s={1.3} c="#E8A04C" seed={15710} /><Tree x={575} y={266} s={1.4} c="#D9703A" seed={15711} /></> },
+      peek(586, 276),
+      { z: 0, node: <>
+        <Person x={60} y={298} h={164} who="mei" armL={-20} armR={14} mouth="smile" seed={15720} />
+        <Person x={142} y={298} h={158} who="lina" armL={150} animL="pc-wave" armR={14} mouth="smile" seed={15721} />
+        <Person x={226} y={298} h={170} who="sora" armL={150} animL="pc-cheer" armR={14} mouth="open" seed={15722} />
+        <Alien x={336} y={296} h={120} kind="pip" armL={150} animL="pc-cheer" armR={-150} animR="pc-cheer2" mouth="smile" seed={15723} />
+        <Alien x={450} y={296} h={118} kind="blorp" flip look={-4} armL={-20} armR={20} mouth="open" seed={15724} />
+        <Alien x={532} y={296} h={132} kind="zib" flip armL={160} armR={-160} animL="pc-wave" mouth="open" seed={15725} />
+      </> },
+      { z: 0.9, node: <><P d={rr(560, 248, 100, 70, 16, 15730, 1.4)} c={C.leaf} sh /><P d={blob(604, 250, 44, 13, 15731)} c={C.leaf2} /></> },
+    ] },
+  ],
 
 };
 export function scenesFor(comicId: string): Scene[] { return SCENES[comicId] || []; }
