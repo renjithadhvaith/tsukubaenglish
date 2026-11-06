@@ -26,6 +26,7 @@ import { HELP } from './help';
 import { isDemo, useDemo, DemoButton, DemoRibbon } from '../lib/demo';
 import { ShareButton } from '../lib/share';
 import { KnobsButton } from '../components/knobs'; /* v31: 🎛️ voice and other knobs in the Fun Zone too (teacher) */
+import { LilyLeap, HOPS } from './lilyleap'; /* v2 Lily Leap */
 
 function shuffle<T>(a: T[]): T[] { const r = a.slice(); for (let i = r.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); const t = r[i]; r[i] = r[j]; r[j] = t; } return r; }
 const rand = <T,>(a: T[]): T => a[Math.floor(Math.random() * a.length)];
@@ -810,81 +811,7 @@ function Turtles({ hooks }: { hooks: Hooks }) {
 }
 
 
-/* =====================================================================
-   🐸 Lily Leap — hop on the lily pad with the right answer. 12 hops to the far bank.
-   ===================================================================== */
-const HOPS = 12;
-function LilyLeap({ hooks }: { hooks: Hooks }) {
-  /* 🐸 the frog sits on its pad at the bottom. Right answer → it leaps in an arc onto that pad (ribbit!), the river moves on.
-     Wrong answer → it jumps, the pad sinks, splash! (then it climbs back). Rain falls the whole time; 🌧️ adds a soft rain sound. */
-  const [q, setQ] = useState<Q | null>(() => hooks.ask(true)); const [hop, setHop] = useState(0); const [lives, setLives] = useState(3);
-  const [score, setScore] = useState(0); const [streak, setStreak] = useState(0); const [pick, setPick] = useState<number | null>(null);
-  const [msg, setMsg] = useState(''); const [stats, setStats] = useState({ c: 0, a: 0 }); const [t0, setT0] = useState(() => Date.now()); const [, tick] = useState(0);
-  const [moving, setMoving] = useState(false); const [splashAt, setSplashAt] = useState<{ x: number; y: number; k: number } | null>(null); const [qn, setQn] = useState(0);
-  const [rainOn, setRainOn] = useState(() => store.get<boolean>('lily.rain', false));
-  const river = useRef<HTMLDivElement | null>(null); const frog = useRef<HTMLDivElement | null>(null); const pads = useRef<(HTMLButtonElement | null)[]>([]);
-  const busy = useRef(false); const reduce = typeof window !== 'undefined' && window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-  const low = typeof navigator !== 'undefined' && (navigator.hardwareConcurrency || 8) <= 4;
-  const drops = useMemo(() => Array.from({ length: reduce ? 0 : low ? 14 : 34 }, (_, k) => ({ l: Math.random() * 100, d: Math.random() * 1.2, s: 0.55 + Math.random() * 0.5, h: 10 + Math.random() * 14 })), []); // eslint-disable-line react-hooks/exhaustive-deps
-  const rips = useMemo(() => Array.from({ length: reduce ? 0 : 6 }, () => ({ l: 5 + Math.random() * 90, t: 10 + Math.random() * 80, d: Math.random() * 3 })), []); // eslint-disable-line react-hooks/exhaustive-deps
-  const over = lives <= 0 || hop >= HOPS; const limit = Math.max(6, 14 - hop * 0.6) * 1000;
-  useEffect(() => { if (q?.speak) setTimeout(() => say(q.speak!), 250); setT0(Date.now()); }, [q]);
-  useEffect(() => { if (over || pick !== null || !q) return; const t = setInterval(() => { tick(n => n + 1); if (Date.now() - t0 > limit) { clearInterval(t); fail(-1); } }, 200); return () => clearInterval(t); }, [q, pick, over, t0]); // eslint-disable-line react-hooks/exhaustive-deps
-  useEffect(() => { sfx.croak(); }, []);
-  useEffect(() => { if (!rainOn) return undefined; const stop = sfx.rain(); return stop; }, [rainOn]);
-  /** where pad i is, measured from the frog's centre */
-  const delta = (i: number) => { const f = frog.current, p = pads.current[i]; if (!f || !p) return { dx: 0, dy: -120 }; const a = f.getBoundingClientRect(), b = p.getBoundingClientRect(); return { dx: (b.left + b.width / 2) - (a.left + a.width / 2), dy: (b.top + b.height * 0.35) - (a.top + a.height / 2) }; };
-  const leap = (i: number, dur = 620) => {
-    const f = frog.current; if (!f || reduce || !f.animate) return;
-    const { dx, dy } = delta(i); const peak = Math.min(-60, dy * 0.5 - 70);
-    f.animate([{ transform: 'translate(0,0) scale(1) rotate(0deg)' }, { transform: `translate(${dx * 0.5}px,${peak}px) scale(1.45) rotate(${dx > 0 ? 12 : -12}deg)`, offset: 0.5 }, { transform: `translate(${dx}px,${dy}px) scale(1.05) rotate(0deg)` }], { duration: dur, easing: 'cubic-bezier(.3,.7,.4,1)', fill: 'forwards' });
-  };
-  const splash = (i: number) => { const r = river.current, p = i >= 0 ? pads.current[i] : frog.current; if (!r || !p) return; const a = r.getBoundingClientRect(), b = p.getBoundingClientRect(); setSplashAt({ x: b.left + b.width / 2 - a.left, y: b.top + b.height / 2 - a.top, k: Date.now() }); };
-  const reset = () => { const f = frog.current; if (f && f.getAnimations) f.getAnimations().forEach(an => an.cancel()); };
-  const nextQ = () => { reset(); setPick(null); setMoving(false); busy.current = false; setQ(hooks.ask(true)); setQn(n => n + 1); };
-  const fail = (i: number) => {
-    if (!q || busy.current) return; busy.current = true; setPick(i); hooks.record(q.word, false); setStats(s => ({ c: s.c, a: s.a + 1 })); setStreak(0);
-    setMsg(i < 0 ? '⏰ The pads sank! It was “' + q.answer + '”.' : '💦 Splash! It was “' + q.answer + '”.');
-    if (i >= 0) leap(i, 480); else sfx.bad();
-    setTimeout(() => { sfx.splash(); splash(i); const f = frog.current; if (f && f.animate && !reduce) { const { dx, dy } = i >= 0 ? delta(i) : { dx: 0, dy: 0 }; f.animate([{ transform: `translate(${dx}px,${dy}px) scale(1)`, opacity: 1 }, { transform: `translate(${dx}px,${dy + 40}px) scale(.5)`, opacity: 0 }], { duration: 380, fill: 'forwards' }); } }, i >= 0 ? 470 : 0);
-    setLives(l => { const n = l - 1; setTimeout(() => { if (n > 0) nextQ(); else busy.current = false; }, 1600); return n; });
-  };
-  const tap = (o: string, i: number) => {
-    if (!q || pick !== null || over || busy.current) return;
-    if (o !== q.answer) { fail(i); return; }
-    busy.current = true; setPick(i); const left = Math.max(0, limit - (Date.now() - t0)); const pts = 40 + Math.round(left / 100) + streak * 10;
-    setScore(s => s + pts); setStreak(k => k + 1); hooks.record(q.word, true); setStats(s => ({ c: s.c + 1, a: s.a + 1 })); sfx.croak(); setMsg('🐸 Ribbit! +' + pts);
-    leap(i);
-    setTimeout(() => { sfx.good(); splash(i); setMoving(true); }, 600); // landed: the river moves on
-    setTimeout(() => { const h = hop + 1; setHop(h); if (h >= HOPS) { sfx.win(); sfx.croak(); setMsg('🏝️ You crossed the river! +200'); setScore(s => s + 200); busy.current = false; } else nextQ(); }, 1150);
-  };
-  const frac = q && pick === null && !over ? Math.max(0, 1 - (Date.now() - t0) / limit) : 0;
-  return (
-    <div className="fz-game">
-      <div className="fz-hud"><span>Hop {Math.min(hop + 1, HOPS)}/{HOPS}</span><span>⭐ {score}</span><span>{'❤️'.repeat(Math.max(0, lives))}{'🖤'.repeat(Math.max(0, 3 - lives))}</span>{streak > 1 && <span>🔥 {streak}</span>}<button className="u-btn fz-rainbtn" onClick={() => { const v = !rainOn; setRainOn(v); store.set('lily.rain', v); }} aria-pressed={rainOn} title="Rain sound">{rainOn ? '🌧️ on' : '🌧️ off'}</button></div>
-      <div className="fz-lprog" aria-hidden="true"><span style={{ width: (hop / HOPS * 100) + '%' }} /><b style={{ left: (hop / HOPS * 100) + '%' }}>🐸</b><i>🏝️</i></div>
-      {q && !over && <div className="fz-tq">{q.pic && <span className="u-pic fz-tpic">{q.pic}</span>}<b>{q.prompt}</b>{q.ja && <span className="u-small fz-qja" lang="ja"> {q.ja}</span>}{q.speak && <button className="u-btn" onClick={() => say(q.speak!)} aria-label="Hear it again">🔊</button>}</div>}
-      <div className="fz-river ll" ref={river}>
-        <div className="ll-rain" aria-hidden="true">{drops.map((d, k) => <i key={k} style={{ left: d.l + '%', animationDelay: d.d + 's', animationDuration: d.s + 's', height: d.h + 'px' }} />)}</div>
-        <div className="ll-rips" aria-hidden="true">{rips.map((r, k) => <b key={k} style={{ left: r.l + '%', top: r.t + '%', animationDelay: r.d + 's' }} />)}</div>
-        {splashAt && <div key={splashAt.k} className="ll-splash" style={{ left: splashAt.x, top: splashAt.y }} aria-hidden="true"><b /><b /><i>💧</i></div>}
-        <div key={qn} className={'fz-pads ll-pads' + (moving ? ' move' : '')}>
-          {q && !over && q.options.map((o, i) => (
-            <button key={i} ref={el => { pads.current[i] = el; }} className={'fz-pad' + (pick === i ? (o === q.answer ? ' good' : ' sink') : pick !== null && o === q.answer ? ' show' : '') + (pick === -1 ? ' sink' : '')} disabled={pick !== null} onClick={() => tap(o, i)}>
-              <span>{o}</span>
-            </button>
-          ))}
-        </div>
-        <div className={'ll-home' + (moving ? ' move' : '')}><div className="ll-homepad" aria-hidden="true" /><div className="fz-frog ll-frog" ref={frog} aria-hidden="true">🐸</div></div>
-        <div className="fz-ltimer" aria-hidden="true"><span style={{ width: (frac * 100) + '%' }} /></div>
-      </div>
-      {msg && <p className="fz-msg">{msg}</p>}
-      {over && <p className="fz-msg">{hop >= HOPS ? '🏆 Safe on the island!' : '🏁 Game over!'} ⭐ {score}</p>}
-      <p className="u-center u-small">Tap the lily pad with the right answer, and the frog jumps! <span lang="ja">正しい答えのハスの葉をタップすると、カエルがジャンプ！</span></p>
-      <div className="u-row">{over && <button className="u-btn u-main" onClick={() => { setLives(3); setScore(0); setHop(0); setStreak(0); setMsg(''); nextQ(); }}>▶ Play again</button>}<button className="u-btn" onClick={() => hooks.done(score, stats.c, stats.a)}>🏁 Finish</button></div>
-    </div>
-  );
-}
+/* 🐸 Lily Leap moved to lilyleap.tsx (v2: drawn frog and pads, 3 skins, 🪶 light mode). HOPS is imported from there. */
 
 /* =====================================================================
    🔄 Swap Squad — a tile puzzle inspired by “Swap” (2013 GitHub Game Jam, Noah Moroze & Michael Yang).
