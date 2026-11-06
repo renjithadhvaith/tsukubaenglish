@@ -1705,6 +1705,61 @@ export const COMICS: Comic[] = [
       { frame: 'How do you come to school? — I ___ to school.', ja: 'どうやって学校に来ますか。—わたしは〜して学校に来ます。', ex: 'How do you come to school? — I walk to school.' },
     ],
   },
+  {
+    id: 'alien-nz-trip', gid: 'g7', units: ['u4'],
+    title: 'The Aliens Visit New Zealand!', titleJa: '宇宙人がニュージーランドにやってきた！',
+    blurb: 'Zib, Pip and Blorp take Mei, Sora and Lina to New Zealand by UFO. How many puppies do you have? What time is it? What sports do you play? Look at the sheep!',
+    panels: [
+      { id: 'p1', size: 'wide', peek: { en: 'sheep', ja: '羊' }, lines: [
+        { who: 'nar', en: 'The aliens take us to New Zealand by UFO.', ja: '宇宙人たちが、UFOでわたしたちをニュージーランドへ連れて行くよ。', x: 3, y: 4, w: 27, tail: 'n' },
+        { who: 'mei', en: 'Look at the sheep!', ja: '羊を見て！', x: 32, y: 5, w: 28, tail: 'b' },
+        { who: 'zib', en: 'Wow! So many sheep!', ja: 'わあ！すごくたくさんの羊！', x: 66, y: 5, w: 31, tail: 'b' },
+      ] },
+      { id: 'p2', size: 'sq', peek: { en: 'puppy', ja: '子犬' }, lines: [
+        { who: 'sora', en: 'How many puppies do you have, Zib?', ja: 'ジブは、子犬を何びきかっているの？', x: 2, y: 2, w: 46, tail: 'b' },
+        { who: 'zib', en: 'I have three puppies on Planet Zog!', ja: 'ぼくの星には子犬が3びきいるよ！', x: 50, y: 2, w: 47, tail: 'b' },
+      ] },
+      { id: 'p3', size: 'sq', peek: { en: 'a lot of', ja: 'たくさんの' }, lines: [
+        { who: 'lina', en: 'How many sheep do you have, Blorp?', ja: 'ブロープは、羊を何びきかっているの？', x: 2, y: 2, w: 46, tail: 'b' },
+        { who: 'blorp', en: 'I have a lot of sheep! One hundred!', ja: '羊はたくさんいるよ！100ぴきだよ！', x: 50, y: 2, w: 47, tail: 'b' },
+      ] },
+      { id: 'p4', size: 'wide', peek: { en: 'noon', ja: '正午' }, lines: [
+        { who: 'nar', en: 'It is noon in New Zealand.', ja: 'ニュージーランドはお昼の12時だよ。', x: 3, y: 4, w: 24, tail: 'n' },
+        { who: 'pip', en: 'What time is it?', ja: '今、何時？', x: 30, y: 5, w: 34, tail: 'b' },
+        { who: 'mei', en: 'It is twelve o’clock. It is noon!', ja: '12時だよ。お昼だね！', x: 66, y: 5, w: 32, tail: 'b' },
+      ] },
+      { id: 'p5', size: 'wide', peek: { en: 'sport', ja: 'スポーツ' }, lines: [
+        { who: 'zib', en: 'What sports do you play, Sora?', ja: 'ソラは、どんなスポーツをするの？', x: 3, y: 5, w: 30, tail: 'b' },
+        { who: 'sora', en: 'I play basketball and soccer.', ja: 'バスケットボールとサッカーをするよ。', x: 36, y: 5, w: 30, tail: 'b' },
+        { who: 'blorp', en: 'I play rugby!', ja: 'ぼくはラグビーをするよ！', x: 68, y: 5, w: 30, tail: 'b' },
+      ] },
+      { id: 'p6', size: 'sq', peek: { en: 'turn', ja: '曲がる' }, lines: [
+        { who: 'mei', en: 'Look at the front! Please turn right!', ja: '前を見て！右に曲がってね！', x: 2, y: 2, w: 46, tail: 'b' },
+        { who: 'zib', en: 'Do not worry! I am a good pilot!', ja: '心配しないで！ぼくは上手なパイロットだよ！', x: 50, y: 2, w: 47, tail: 'b' },
+      ] },
+      { id: 'p7', size: 'sq', peek: { en: 'nervous', ja: '緊張して' }, lines: [
+        { who: 'pip', en: 'Look at the kiwi! I am nervous.', ja: 'キウイを見て！ぼく、緊張するよ。', x: 2, y: 2, w: 46, tail: 'b' },
+        { who: 'sora', en: 'Do not worry, Pip. It is a nice bird!', ja: '心配しないで、ピップ。やさしい鳥だよ！', x: 50, y: 2, w: 47, tail: 'b' },
+      ] },
+      { id: 'p8', size: 'wide', peek: { en: 'someday', ja: 'いつか' }, lines: [
+        { who: 'nar', en: 'It is five p.m. Time to go home.', ja: '午後5時だよ。帰る時間だね。', x: 3, y: 4, w: 25, tail: 'n' },
+        { who: 'zib', en: 'I really enjoy myself here!', ja: 'ここ、本当に楽しいよ！', x: 30, y: 5, w: 33, tail: 'b' },
+        { who: 'mei', en: 'Sounds great! Let’s visit again someday!', ja: 'いいね！いつかまた来ようよ！', x: 66, y: 5, w: 32, tail: 'b' },
+      ] },
+    ],
+    quiz: [
+      { q: 'How many puppies does Zib have?', ja: 'ジブは子犬を何びきかっている？', right: 'Three.', wrong: ['One.', 'Two.', 'Ten.'] },
+      { q: '“How ___ sheep do you have?” — “I have one hundred sheep.”', ja: '「羊は何びきいますか。」「100ぴきいます。」', right: 'many', wrong: ['much', 'long', 'old'] },
+      { q: '“What time is it?” — “It is twelve ___.”', ja: '「今、何時ですか。」「12時です。」', right: 'o’clock', wrong: ['clock', 'clocks', 'a clock'] },
+      { q: '“What sports do you play?” — “I ___ basketball and soccer.”', ja: '「どんなスポーツをしますか。」「バスケットボールとサッカーをします。」', right: 'play', wrong: ['plays', 'playing', 'to play'] },
+      { q: '“Look at the front! Please ___ right.”', ja: '「前を見て！右に曲がってください。」', right: 'turn', wrong: ['turns', 'turned', 'turning'] },
+    ],
+    talk: [
+      { frame: 'How many ___ do you have? — I have ___ ___.', ja: '〜を何こ（何ひき）持っていますか。—わたしは…の〜を持っています。', ex: 'How many puppies do you have? — I have three puppies.' },
+      { frame: 'What time is it? — It is ___ o’clock.', ja: '何時ですか。—〜時です。', ex: 'What time is it? — It is twelve o’clock.' },
+      { frame: 'What sports do you play? — I play ___ and ___.', ja: 'どんなスポーツをしますか。—わたしは〜と…をします。', ex: 'What sports do you play? — I play basketball and soccer.' },
+    ],
+  },
 ];
 
 export function comicsFor(gid: string, uid: string): Comic[] {
