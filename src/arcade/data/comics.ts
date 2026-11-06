@@ -1650,6 +1650,61 @@ export const COMICS: Comic[] = [
       { frame: 'I am good at ___.', ja: 'わたしは〜が得意です。', ex: 'I am good at playing cricket.' },
     ],
   },
+  {
+    id: 'alien-school-tour', gid: 'g7', units: ['u3'],
+    title: 'The Aliens Visit Our School!', titleJa: 'うちの学校に宇宙人がやってきた！',
+    blurb: 'Zib, Pip and Blorp visit Mei, Sora and Lina’s school. What is the school symbol? Who is your favorite character? How do you come to school? By UFO!',
+    panels: [
+      { id: 'p1', size: 'wide', peek: { en: 'symbol', ja: 'シンボル、象徴' }, lines: [
+        { who: 'nar', en: 'Three aliens visit our school today.', ja: '今日、3人の宇宙人がわたしたちの学校に来たよ。', x: 3, y: 4, w: 27, tail: 'n' },
+        { who: 'zib', en: 'What is this?', ja: 'これは何？', x: 32, y: 5, w: 28, tail: 'b' },
+        { who: 'lina', en: 'It is our school symbol. It is Mt. Tsukuba!', ja: 'わたしたちの学校のシンボルよ。筑波山だよ！', x: 63, y: 5, w: 34, tail: 'b' },
+      ] },
+      { id: 'p2', size: 'sq', peek: { en: 'hallway', ja: '廊下' }, lines: [
+        { who: 'pip', en: 'What is this long room?', ja: 'この長い部屋は何？', x: 2, y: 2, w: 46, tail: 'b' },
+        { who: 'mei', en: 'It is the hallway. Please walk here.', ja: '廊下だよ。ここでは歩いてね。', x: 50, y: 2, w: 47, tail: 'b' },
+      ] },
+      { id: 'p3', size: 'sq', peek: { en: 'character', ja: 'キャラクター、登場人物' }, lines: [
+        { who: 'sora', en: 'Who is your favorite character, Blorp?', ja: 'ブロープ、いちばん好きなキャラクターはだれ？', x: 2, y: 2, w: 46, tail: 'b' },
+        { who: 'blorp', en: 'My favorite character is the school cat!', ja: 'ぼくの好きなキャラクターは学校のネコだよ！', x: 50, y: 2, w: 47, tail: 'b' },
+      ] },
+      { id: 'p4', size: 'wide', peek: { en: 'date', ja: '日付' }, lines: [
+        { who: 'nar', en: 'Back in the classroom.', ja: '教室にもどったよ。', x: 3, y: 4, w: 24, tail: 'n' },
+        { who: 'pip', en: 'What is the date today?', ja: '今日は何月何日？', x: 30, y: 5, w: 34, tail: 'b' },
+        { who: 'mei', en: 'It is Friday, November sixth.', ja: '11月6日、金曜日だよ。', x: 66, y: 5, w: 32, tail: 'b' },
+      ] },
+      { id: 'p5', size: 'wide', peek: { en: 'walk', ja: '歩く' }, lines: [
+        { who: 'sora', en: 'How do you come to school, Mei?', ja: 'メイは、どうやって学校に来るの？', x: 3, y: 5, w: 30, tail: 'b' },
+        { who: 'mei', en: 'I walk to school.', ja: 'わたしは歩いて学校に来るよ。', x: 36, y: 5, w: 28, tail: 'b' },
+        { who: 'lina', en: 'I come to school by bus.', ja: 'わたしはバスで学校に来るよ。', x: 68, y: 5, w: 30, tail: 'b' },
+      ] },
+      { id: 'p6', size: 'sq', peek: { en: 'come', ja: '来る' }, lines: [
+        { who: 'lina', en: 'How do you come to school, Zib?', ja: 'ジブは、どうやって学校に来るの？', x: 2, y: 2, w: 46, tail: 'b' },
+        { who: 'zib', en: 'I come to school by UFO!', ja: 'ぼくはUFOで学校に来るよ！', x: 50, y: 2, w: 47, tail: 'b' },
+      ] },
+      { id: 'p7', size: 'sq', peek: { en: 'practice', ja: '練習する' }, lines: [
+        { who: 'sora', en: 'Do you practice after school, Blorp?', ja: 'ブロープ、放課後に練習してる？', x: 2, y: 2, w: 46, tail: 'b' },
+        { who: 'blorp', en: 'Yes, I do. I want to win the game!', ja: 'うん、してるよ。試合に勝ちたいんだ！', x: 50, y: 2, w: 47, tail: 'b' },
+      ] },
+      { id: 'p8', size: 'wide', peek: { en: 'luck', ja: '幸運' }, lines: [
+        { who: 'nar', en: 'The game is next week.', ja: '試合は来週だよ。', x: 3, y: 4, w: 24, tail: 'n' },
+        { who: 'sora', en: 'Good luck, Blorp! We are here for you.', ja: 'がんばれ、ブロープ！ぼくたちがついてるよ。', x: 29, y: 5, w: 36, tail: 'b' },
+        { who: 'blorp', en: 'Thank you! Your school is interesting!', ja: 'ありがとう！きみたちの学校はおもしろいね！', x: 68, y: 5, w: 29, tail: 'b' },
+      ] },
+    ],
+    quiz: [
+      { q: 'How does Zib come to school?', ja: 'ジブはどうやって学校に来る？', right: 'By UFO.', wrong: ['By bus.', 'By car.', 'By bike.'] },
+      { q: '“What is this?” — “___ is our school symbol.”', ja: '「これは何？」「それはわたしたちの学校のシンボルだよ。」', right: 'It', wrong: ['He', 'She', 'You'] },
+      { q: '“Who is your favorite character?” — “My favorite character ___ the school cat.”', ja: '「いちばん好きなキャラクターはだれ？」「ぼくの好きなキャラクターは学校のネコだよ。」', right: 'is', wrong: ['am', 'are', 'do'] },
+      { q: '“How do you come to school?” — “I ___ to school.”', ja: '「どうやって学校に来るの？」「歩いて学校に来るよ。」', right: 'walk', wrong: ['walks', 'walking', 'to walk'] },
+      { q: '“What is the date today?” — “It is November ___.”', ja: '「今日は何日？」「11月6日だよ。」', right: 'sixth', wrong: ['six', 'sixty', 'sixteen'] },
+    ],
+    talk: [
+      { frame: 'What is ___? — It is ___.', ja: '〜は何ですか。—それは〜です。', ex: 'What is this? — It is our school symbol.' },
+      { frame: 'Who is your favorite ___? — My favorite ___ is ___.', ja: 'いちばん好きな〜はだれですか。—わたしの好きな〜は…です。', ex: 'Who is your favorite character? — My favorite character is the cat.' },
+      { frame: 'How do you come to school? — I ___ to school.', ja: 'どうやって学校に来ますか。—わたしは〜して学校に来ます。', ex: 'How do you come to school? — I walk to school.' },
+    ],
+  },
 ];
 
 export function comicsFor(gid: string, uid: string): Comic[] {
