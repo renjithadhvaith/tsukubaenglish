@@ -1,13 +1,23 @@
 // @ts-nocheck -- checked by Learning Hub tests; injects one <style> and sets a class on <html>
-/* 🎨 Look: "bubbly" (default from 2026-10-28) = big rounded cards with soft colour gradients, soft shadows,
+/* 🎨 Look: "clay" (default from 2026-11-07) = Bubbly + soft clay depth, springy presses and the 3D Mount Tsukuba
+   greeting (lib/clay.ts, components/tsukubastage.tsx). Old devices that chose a look keep their choice.
+   "bubbly" (default 2026-10-28 → 11-06) = big rounded cards with soft colour gradients, soft shadows,
    a rounded font for English (Fredoka / Nunito) AND Japanese (M PLUS Rounded 1c), bigger 3D icons.
    "classic" = the old ink-outline look. Saved per device (store "look"), or ?look=classic|bubbly once. */
 import { store } from './core';
-export type Look = 'bubbly' | 'classic';
-let look: Look = 'bubbly';
+import './clay'; /* 🧸 clay tokens + skin (only active with html.ua-clay) */
+export type Look = 'clay' | 'bubbly' | 'classic';
+let look: Look = 'clay';
 export const getLook = () => look;
 export function setLook(v: Look) { look = v; store.set('look', v); apply(); }
-function apply() { try { document.documentElement.classList.toggle('ua-bubbly', look === 'bubbly'); } catch { /* ignore */ } }
+function apply() {
+  try {
+    const r = document.documentElement;
+    r.classList.toggle('ua-bubbly', look === 'bubbly' || look === 'clay'); /* clay is built on bubbly */
+    r.classList.toggle('ua-clay', look === 'clay');
+    window.dispatchEvent(new Event('ua-look'));
+  } catch { /* ignore */ }
+}
 const CSS = `
 html.ua-bubbly{ --u-display:Fredoka,"M PLUS Rounded 1c","Hiragino Maru Gothic ProN","Trebuchet MS",sans-serif; --u-body:Nunito,"M PLUS Rounded 1c","Hiragino Maru Gothic ProN","Yu Gothic",Meiryo,system-ui,sans-serif; }
 html.ua-bubbly .u-tiles{ gap:1.3rem; grid-template-columns:repeat(auto-fill,minmax(230px,1fr)); }
@@ -48,8 +58,8 @@ html.ua-bubbly .st-card{ border-radius:24px!important; }
 `;
 (function start() {
   if (typeof document === 'undefined') return;
-  try { const q = new URLSearchParams(window.location.search).get('look'); if (q === 'classic' || q === 'bubbly') store.set('look', q); } catch { /* ignore */ }
-  look = store.get<Look>('look', 'bubbly');
+  try { const q = new URLSearchParams(window.location.search).get('look'); if (q === 'classic' || q === 'bubbly' || q === 'clay') store.set('look', q); } catch { /* ignore */ }
+  look = store.get<Look>('look', 'clay'); if (look !== 'bubbly' && look !== 'classic') look = 'clay';
   const ln = document.createElement('link'); ln.rel = 'stylesheet'; ln.href = 'https://fonts.googleapis.com/css2?family=M+PLUS+Rounded+1c:wght@500;700;800&display=swap'; document.head.appendChild(ln);
   const st = document.createElement('style'); st.textContent = CSS; document.head.appendChild(st);
   apply();
