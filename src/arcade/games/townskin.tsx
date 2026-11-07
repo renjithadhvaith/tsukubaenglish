@@ -612,7 +612,8 @@ function render() {
   if (typeof document === 'undefined' || !document.body) return;
   css(); clear();
   const skin = getSkin(); const r = document.documentElement;
-  if (skin.id === 'plain') { r.classList.remove('ua-town', 'ua-town-street', 'ua-town-dark', 'ua-town-jhs'); music(); ['--ua-sky', '--ua-road', '--ua-ico'].forEach(v => r.style.removeProperty(v)); return; }
+  if (skin.id === 'plain') { r.classList.remove('ua-town', 'ua-town-street', 'ua-town-dark', 'ua-town-jhs'); delete r.dataset['town']; music(); ['--ua-sky', '--ua-road', '--ua-ico'].forEach(v => r.style.removeProperty(v)); return; }
+  r.dataset['town'] = skin.id; /* lets per-skin styles (e.g. Tsunagi's speech bubble in lib/clay.ts) match the skin */
   r.classList.add('ua-town'); r.classList.toggle('ua-town-dark', skin.id === 'night' || !!skin.jhs); r.classList.toggle('ua-town-jhs', !!skin.jhs);
   r.style.setProperty('--ua-sky', skin.sky); r.style.setProperty('--ua-road', skin.road); r.style.setProperty('--ua-ico', `"${skin.icon}"`);
   const TC = TOWN_COLORS[skin.id];

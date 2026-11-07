@@ -26,6 +26,29 @@ const DARK = `--clay-top:color-mix(in srgb, var(--u-card) 82%, #FFFFFF); --clay-
   --clay-well:inset 0 3px 8px rgba(0,0,0,.40), inset 0 -2px 3px rgba(255,255,255,.05);
   --clay-glow:color-mix(in srgb, #3B4A9A 45%, var(--u-paper));`;
 
+/* 💬 Tsunagi's speech bubble at night. Each dark scene gets clay tinted from its own sky, soft off-white text,
+   a gentle secondary tone for Japanese, an accent for highlighted words, and a faint rim of the scene's light
+   (lamplight, neon, starlight …) instead of a glow. Values: [top, bottom, text, Japanese, accent, rim light r,g,b, shadow r,g,b].
+   A new dark town skin only needs one line in BUBBLES (keyed by its id, set as data-town on <html> by townskin.tsx). */
+type Bub = [string, string, string, string, string, string, string];
+const bub = ([top, bottom, ink, ja, em, rim, sh]: Bub) => `--tsu-bub-top:${top}; --tsu-bub-bottom:${bottom}; --tsu-bub-tail:color-mix(in srgb, ${top} 55%, ${bottom});
+  --tsu-bub-ink:${ink}; --tsu-bub-ja:${ja}; --tsu-bub-ja-op:1; --tsu-bub-em:${em};
+  --tsu-bub-drop:0 14px 26px -12px rgba(${sh},.7), 0 3px 8px -2px rgba(${sh},.45), 0 0 0 1px rgba(${rim},.10), 0 0 22px -8px rgba(${rim},.30);
+  --tsu-bub-in:inset 0 -5px 10px rgba(0,0,0,.26), inset 0 3px 6px rgba(${rim},.20);`;
+const BUB_DARK: Bub = ['#2D3A74', '#18224B', '#EEF2FF', '#C6CEEC', '#FFD166', '170,185,255', '0,0,0']; /* plain Dark */
+const BUBBLES: Record<string, Bub> = {
+  night: ['#2E3E7E', '#1A2557', '#FFF5DE', '#D6DCF3', '#FFE066', '255,224,102', '8,16,52'], /* lit-window gold */
+  neon: ['#3B1A72', '#1F0C45', '#F7F2FF', '#D9CCF7', '#7DF9FF', '125,249,255', '11,2,33'], /* cyan neon */
+  deep: ['#272B5E', '#121531', '#EEF0FF', '#C8CCEE', '#B9C3FF', '170,180,255', '0,0,4'], /* faint starlight */
+  alien: ['#0F4C50', '#062A2E', '#EBFFF9', '#BCEBE0', '#78FFD6', '120,255,214', '0,16,20'], /* bioluminescent teal */
+  starry: ['#2C4E98', '#162D66', '#FFF8E3', '#D3DCF5', '#FFE27A', '255,226,122', '8,22,64'], /* star gold */
+  desert: ['#6E3618', '#3D1B0A', '#FFF3E6', '#F3D6BC', '#FFC07A', '255,180,110', '42,18,6'], /* sunset sand */
+};
+const BUBBLE_CSS = `@media (prefers-color-scheme: dark){ html.ua-clay:not([data-theme="light"]){ ${bub(BUB_DARK)} } }
+html.ua-clay[data-theme="dark"]{ ${bub(BUB_DARK)} }
+html.ua-clay.ua-town-dark{ ${bub(BUBBLES.night!)} }
+${Object.entries(BUBBLES).map(([id, b]) => `html.ua-clay.ua-town-dark[data-town="${id}"]{ ${bub(b)} }`).join('\n')}`;
+
 export const CLAY_CSS = `
 :root{ --ua-fast:250ms; --ua-emph:500ms; --ua-tap:70ms; --ua-stagger:40ms;
   --ua-smooth:cubic-bezier(.22,1,.36,1); --ua-bounce:cubic-bezier(.34,1.36,.64,1); }
@@ -95,9 +118,15 @@ ${P} .u-dots span{ border:0; background:var(--u-soft); box-shadow:var(--clay-wel
 ${P} .u-dots span.on{ background:var(--u-ink); box-shadow:inset 0 2px 3px rgba(255,255,255,.3); }
 ${P} .u-foot{ border-top:0; }
 
-/* Tsunagi's speech bubble: white clay, no ink line */
-html.ua-clay .tsu-bubble{ border:0; box-shadow:var(--clay-drop), var(--clay-in); background:linear-gradient(170deg, var(--clay-top), var(--u-card)); }
-html.ua-clay .tsu-right .tsu-bubble::before, html.ua-clay .tsu-left .tsu-bubble::before, html.ua-clay .tsu-top .tsu-bubble::before{ border:0; background:var(--clay-top); }
+/* Tsunagi's speech bubble: white clay, no ink line. Dark themes and dark town skins tint it with the
+   --tsu-bub-* tokens below; without them (Day and the light skins) every value falls back to the plain clay look. */
+html.ua-clay .tsu-bubble{ border:0; color:var(--tsu-bub-ink, var(--u-ink));
+  box-shadow:var(--tsu-bub-drop, var(--clay-drop)), var(--tsu-bub-in, var(--clay-in));
+  background:linear-gradient(170deg, var(--tsu-bub-top, var(--clay-top)), var(--tsu-bub-bottom, var(--u-card))); }
+html.ua-clay .tsu-bubble [lang=ja]{ color:var(--tsu-bub-ja, inherit); opacity:var(--tsu-bub-ja-op, .8); }
+html.ua-clay .tsu-bubble :is(b, strong){ color:var(--tsu-bub-em, inherit); }
+html.ua-clay .tsu-right .tsu-bubble::before, html.ua-clay .tsu-left .tsu-bubble::before, html.ua-clay .tsu-top .tsu-bubble::before{ border:0; background:var(--tsu-bub-tail, var(--clay-top)); }
+${BUBBLE_CSS}
 
 /* ---------- the one entrance: the page's main list ---------- */
 @keyframes ua-clay-in{ from{ opacity:0; transform:translateY(14px) scale(.96); } }
