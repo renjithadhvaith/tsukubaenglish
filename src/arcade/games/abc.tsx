@@ -119,10 +119,10 @@ export function LetterTrace({ ctx }: { ctx: GameCtx }) {
   return (
     <div className="abc abc-trace">
       <style>{CSS}</style>
-      <div className="abc-top"><span className="abc-step">{step === 'trace' ? '1️⃣ Trace' : '2️⃣ Copy'}</span><b className="abc-model">{ch}</b>{word && <span className="abc-ex"><Pic p={emoji} /> {word}</span>}<span>{i + 1} / {plan.length}</span><button className="u-btn" onClick={() => say(ch.toUpperCase() + '. ' + (word ? ch.toUpperCase() + ' is for ' + word + '.' : ''))} aria-label="Hear the letter">🔊</button></div>
+      <div className="abc-top"><span className="abc-step">{step === 'trace' ? '1️⃣ Trace' : '2️⃣ Copy'}</span><b className="abc-model">{ch}</b>{word && <span className="abc-ex"><Pic p={emoji} w={word} /> {word}</span>}<span>{i + 1} / {plan.length}</span><button className="u-btn" onClick={() => say(ch.toUpperCase() + '. ' + (word ? ch.toUpperCase() + ' is for ' + word + '.' : ''))} aria-label="Hear the letter">🔊</button></div>
       <p className="u-small u-center">{step === 'trace' ? 'Trace the letter with your finger. Follow the dotted line!' : 'Now write it on your own, on the same lines.'} <span lang="ja">{step === 'trace' ? '点線をなぞろう！' : 'こんどは自分で書いてみよう。4本線に気をつけて！'}</span></p>
       <div className="abc-paper"><canvas ref={cv} className="abc-canvas" style={{ touchAction: 'none' }} onPointerDown={down} onPointerMove={move} onPointerUp={up} onPointerCancel={up} onPointerLeave={up} aria-label={'Writing area for the letter ' + ch} />
-        {res && <div className={'abc-result s' + res.stars}><span className="abc-stars">{res.stars ? '⭐'.repeat(res.stars) : '💪'}</span><b>{res.stars === 3 ? 'Perfect!' : res.stars === 2 ? 'Good!' : res.stars === 1 ? 'OK!' : 'Try again!'}</b>{res.stars > 0 && step === 'copy' && word && <span className="abc-alive"><Pic p={emoji} /></span>}</div>}</div>
+        {res && <div className={'abc-result s' + res.stars}><span className="abc-stars">{res.stars ? '⭐'.repeat(res.stars) : '💪'}</span><b>{res.stars === 3 ? 'Perfect!' : res.stars === 2 ? 'Good!' : res.stars === 1 ? 'OK!' : 'Try again!'}</b>{res.stars > 0 && step === 'copy' && word && <span className="abc-alive"><Pic p={emoji} w={word} /></span>}</div>}</div>
       <div className="u-row">
         {!res && <><button className="u-btn" onClick={() => { ink.current = []; paint(); force(x => x + 1); }}>🧽 Erase</button><button className="u-btn u-main" disabled={!ink.current.length} onClick={check}>✅ Done</button></>}
         {res && res.stars === 0 && <button className="u-btn u-main" onClick={() => { ink.current = []; setRes(null); paint(); }}>🔁 Try again</button>}
@@ -178,7 +178,7 @@ export function BubbleLetters({ ctx }: { ctx: GameCtx }) {
       <div className="abc-top"><span>Round {ri + 1} / {rounds.length}</span><span>⭐ {score}</span>{miss > 0 && <span>❌ {miss}</span>}<button className="u-btn" onClick={() => say(R.k === 'find' ? findPrompt() : 'Spell ' + word + '.')} aria-label="Hear it again">🔊</button></div>
       <div className="abc-goal">{R.k === 'find'
         ? <><b>{mode === 'both' ? 'Find the small letter:' : 'Pop:'}</b> <span className="abc-big">{mode === 'both' ? R.c.toUpperCase() : '🔊 ?'}</span> <span className="abc-dots">{'●'.repeat(got)}{'○'.repeat(need - got)}</span></>
-        : <><Pic p={pic} /> <span className="abc-spell">{word.split('').map((c, k) => <i key={k} className={k < got ? 'on' : ''}>{k < got ? disp(c) : '_'}</i>)}</span></>}</div>
+        : <><Pic p={pic} w={word} /> <span className="abc-spell">{word.split('').map((c, k) => <i key={k} className={k < got ? 'on' : ''}>{k < got ? disp(c) : '_'}</i>)}</span></>}</div>
       <p className="u-small u-center">{R.k === 'find' ? 'Listen and pop the letter. Watch out for look-alike letters!' : 'Pop the letters in order to spell the word.'} <span lang="ja">{R.k === 'find' ? '聞こえた文字のあわをわろう！' : '順番に文字のあわをわって、単語をつくろう！'}</span> ✨ = bonus!</p>
       <div className="abc-field" ref={field}>
         {bubs.map(b => <Bubble key={b.id} b={b} disp={disp} onPop={() => pop(b)} />)}
@@ -220,7 +220,7 @@ export function PictureLetters({ ctx }: { ctx: GameCtx }) {
     <div className="abc abc-pics">
       <style>{CSS}</style>
       <div className="abc-top"><span>{ri + 1} / {rounds.length}</span><span>⭐ {score}</span><button className="u-btn" onClick={() => say(R.w)} aria-label="Hear the word">🔊</button></div>
-      <div className="abc-picbox" style={{ filter: `blur(${blur}px)` }}><Pic p={R.p} /></div>
+      <div className="abc-picbox" style={{ filter: `blur(${blur}px)` }}><Pic p={R.p} w={R.w} /></div>
       {stage === 'first' && <><p className="abc-q">What is the first letter? <span lang="ja" className="u-small">最初の文字はどれ？</span>{blur > 6 && <span className="abc-fast"> ⚡ Fast = 2 ⭐</span>}</p>
         <div className="abc-opts">{R.opts.map(c => <button key={c} className={'abc-opt' + (pick ? (c === R.c ? ' ok' : c === pick ? ' bad' : ' dim') : '')} onClick={() => choose(c)}>{disp(c)}</button>)}</div></>}
       {stage !== 'first' && <p className="abc-word">{R.w.split('').map((c, k) => <i key={k} className={stage === 'done' || k < built.length || k === 0 ? 'on' : ''}>{stage === 'done' || k < built.length ? disp(c) : k === 0 && !short ? disp(c) : '_'}</i>)}</p>}
@@ -260,7 +260,7 @@ export function LetterShowdown({ ctx }: { ctx: GameCtx }) {
   return (
     <div className="abc abc-show">
       <style>{CSS}</style>
-      <div className="abc-top"><span>Round {r + 1} / {ROUNDS}</span><span className="abc-prompt">{Q.k === 'word' ? <><Pic p={Q.p} /> first letter?</> : Q.k === 'pair' ? <>small letter for <b>{Q.c.toUpperCase()}</b></> : <>🔊 Find the letter!</>}</span><button className="u-btn" onClick={() => say(prompt())} aria-label="Hear it again">🔊</button></div>
+      <div className="abc-top"><span>Round {r + 1} / {ROUNDS}</span><span className="abc-prompt">{Q.k === 'word' ? <><Pic p={Q.p} w={Q.w} /> first letter?</> : Q.k === 'pair' ? <>small letter for <b>{Q.c.toUpperCase()}</b></> : <>🔊 Find the letter!</>}</span><button className="u-btn" onClick={() => say(prompt())} aria-label="Hear it again">🔊</button></div>
       <p className="u-small u-center">Two teams, one screen. Listen and tap first! A wrong tap freezes your team for 2 seconds. <span lang="ja">先にタップしたチームの勝ち！まちがえると2秒こおるよ。</span></p>
       <div className="abc-teams"><Side team={0} /><Side team={1} /></div>
     </div>

@@ -11,6 +11,7 @@ import { sfx } from '../lib/sfx';
 import { loadThree, makeScene, lowEnd, townPlaces, buildTown, rideStep, START, N, type Pos } from './ride3d';
 import './ride3d.css';
 import './quizrally3d.css';
+import { VocabularyEmoji } from '../components/vocabemoji';
 
 type Q = { q: string; ja?: string; a: string; x: string[]; pic?: string };
 const shuffle = <T,>(a: T[]): T[] => { const r = a.slice(); for (let i = r.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [r[i], r[j]] = [r[j], r[i]]; } return r; };
@@ -121,7 +122,7 @@ export function QuizRally({ ctx }: { ctx: GameCtx }) {
   return (
     <div className={'rd-wrap' + (ctx.tv ? ' rd-tv' : '')}>
       <div className="rd-top"><span className="u-small">🚀 Quiz Rally · {Math.min(qi + 1, questions.length)} / {questions.length} · ⭐ {score}</span></div>
-      {phase === 'q' && q && <div className="qr-q">{isPic(q.pic) && <span className="qr-pic">{q.pic}</span>}<b>{q.q}</b><button className="rd-chip" onClick={() => speakLine(q.q)} aria-label="Listen">🔊</button>{q.ja && <small lang="ja">{q.ja}</small>}</div>}
+      {phase === 'q' && q && <div className="qr-q">{isPic(q.pic) && <VocabularyEmoji word={q.a} p={q.pic} className="qr-pic" />}<b>{q.q}</b><button className="rd-chip" onClick={() => speakLine(q.q)} aria-label="Listen">🔊</button>{q.ja && <small lang="ja">{q.ja}</small>}</div>}
       <div className="rd-stage">
         <div ref={host} className="rd-host" />
         {!sceneId && !err && <div className="rd-over">Building the town… 🏗️</div>}

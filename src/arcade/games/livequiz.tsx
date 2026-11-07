@@ -19,6 +19,7 @@ import { makeBank } from './funzone';
 import { esQuizFor } from '../data/esQuiz';
 import { refreshCustom } from '../lib/quizbank';
 import { levelHints } from '../lib/level';
+import { VocabularyEmoji } from '../components/vocabemoji';
 
 const SHAPES = ['▲', '◆', '●', '■']; const COLORS = ['#E5484D', '#1F6FEB', '#D4A017', '#2E9E5B'];
 type LQ = { p: string; ja?: string; pic?: string; o: string[]; a: number; tips?: string[] };
@@ -404,7 +405,7 @@ export function LiveHost({ ctx }: { ctx: GameCtx }) {
             {phase === 'reveal' && (s.mode !== 'classic' || s.bonusMode !== 'off') && <span>🎮 {s.bon.size} {s.mode === 'lava' ? 'built' : s.mode === 'classic' ? 'bonus' + (s.bon.size === 1 ? '' : 'es') : 'opened'}</span>}
             <span className="lq-pinsm">Room {pin}</span></div>
           {phase === 'question' && <div className="lq-bar"><i style={{ width: (100 * Math.max(0, s.endsAt - now()) / (s.secs * 1000)) + '%' }} /></div>}
-          {q.pic && <div className="lq-pic">{q.pic}</div>}
+          {q.pic && <VocabularyEmoji word={q.o?.[q.a]} p={q.pic} className="lq-pic" as="div" />}
           <h2 className="lq-q">{q.p}</h2>{q.ja && (s.jaTv || phase === 'reveal') && <p className="lq-ja" lang="ja">{q.ja}</p>}
           <div className="lq-opts">{q.o.map((o, i) => (
             <div key={i} className={'lq-opt' + (phase === 'reveal' ? (i === q.a ? ' ok' : ' dim') : '')} style={{ background: COLORS[i] }}>

@@ -2,11 +2,13 @@ import { requiredAt } from '../lib/arrays';
 import React, { useEffect, useRef, useState } from 'react';
 import { Item } from '../lib/core';
 import { sfx } from '../lib/sfx';
+import { VocabularyEmoji } from './vocabemoji';
 
-export function Pic({ p, className = '' }: { p: string; className?: string }) {
+/** a word's picture; pass the word as `w` so it can show its own clay picture (data/vocabEmoji.ts) */
+export function Pic({ p, w, className = '' }: { p: string; w?: string | undefined; className?: string }) {
   if (p[0] === '#') return <span className={'u-swatch ' + className} style={{ background: p }} aria-hidden="true" />;
   const isText = /^[A-Za-z0-9¥]/.test(p);
-  return <span className={'u-pic ' + (isText ? 'u-txt ' : '') + className} aria-hidden="true">{p}</span>;
+  return <VocabularyEmoji word={w} p={p} className={'u-pic ' + (isText ? 'u-txt ' : '') + className} />;
 }
 
 export function useKey(handler: (e: KeyboardEvent) => void, deps: any[] = []) {
@@ -50,7 +52,7 @@ export function Options({ items, mode, showWord, onPick, marks, cols }: {
       {items.map((it, i) => (
         <button key={it.w + i} className={'u-opt ' + (marks[i] || '')} onClick={() => onPick(it, i)} aria-label={mode === 'word' || showWord ? it.w : 'Answer ' + (i + 1)}>
           <span className="u-key" aria-hidden="true">{i + 1}</span>
-          {mode === 'word' ? <span className="u-ow">{it.w}</span> : <><Pic p={it.p} />{showWord && <span className="u-os">{it.w}</span>}</>}
+          {mode === 'word' ? <span className="u-ow">{it.w}</span> : <><Pic p={it.p} w={it.w} />{showWord && <span className="u-os">{it.w}</span>}</>}
           {marks[i] === 'good' && <span className="u-mark" aria-hidden="true">✓</span>}
           {marks[i] === 'bad' && <span className="u-mark" aria-hidden="true">✗</span>}
         </button>

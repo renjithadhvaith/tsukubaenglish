@@ -295,9 +295,9 @@ function KG({ words, sents, grade, tv, onEnd, record }: { words: KgWord[]; sents
   };
 
   if (W.length < 3) return <p className="u-msg">This game needs at least 3 words.</p>;
-  const keyCard = round && <div className="kg-keys">{round.keys.map(k => <div key={k.w} className="kg-key"><span className="kg-klabel">🔑 KEYWORD</span>{k.p && <Pic p={k.p} />}<b>{k.w}</b></div>)}{round.nogo && <div className="kg-key kg-nogo"><span className="kg-klabel">🚫 DON’T GRAB</span>{round.nogo.p && <Pic p={round.nogo.p} />}<b>{round.nogo.w}</b></div>}</div>;
+  const keyCard = round && <div className="kg-keys">{round.keys.map(k => <div key={k.w} className="kg-key"><span className="kg-klabel">🔑 KEYWORD</span>{k.p && <Pic p={k.p} w={k.w} />}<b>{k.w}</b></div>)}{round.nogo && <div className="kg-key kg-nogo"><span className="kg-klabel">🚫 DON’T GRAB</span>{round.nogo.p && <Pic p={round.nogo.p} w={round.nogo.w} />}<b>{round.nogo.w}</b></div>}</div>;
   const beatView = <div className={'kg-beat kg-b-' + beat} aria-hidden="true">{beat === 'say' ? '👂' : beat === 'repeat' ? '🗣️ Say it!' : beat === 'c1' ? '👏' : beat === 'c2' ? '👏 👏' : ''}</div>;
-  const cardView = card && <div className={'kg-card' + (card.kind === 'key' || card.kind === 'ksent' ? ' kg-hit' : '')}>{card.it && card.it.p && card.kind !== 'sent' && card.kind !== 'ksent' && <Pic p={card.it.p} />}<b>{card.text}</b></div>;
+  const cardView = card && <div className={'kg-card' + (card.kind === 'key' || card.kind === 'ksent' ? ' kg-hit' : '')}>{card.it && card.it.p && card.kind !== 'sent' && card.kind !== 'ksent' && <Pic p={card.it.p} w={card.it.w} />}<b>{card.text}</b></div>;
   const host = <Tsunagi pose="hero" size={mode === 'duel' ? 96 : tv ? 170 : 130} mood={phase === 'armed' || phase === 'judge' ? 'grab' : mood} bubble={bubble || undefined} always />;
 
   if (phase === 'setup') {

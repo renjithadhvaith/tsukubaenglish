@@ -8,6 +8,7 @@ import { KEY_SENTENCES, KEY_PAIRS } from '../data/keySentences';
 import { say } from '../lib/speech';
 import { sfx } from '../lib/sfx';
 import './typegames.css';
+import { VocabularyEmoji } from '../components/vocabemoji';
 
 function shuffle<T>(a: T[]): T[] { const r = a.slice(); for (let i = r.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); const t = r[i]; r[i] = r[j]; r[j] = t; } return r; }
 const norm = (s: string) => (s || '').toLowerCase().replace(/[’‘`]/g, "'").replace(/[.!?,]+$/g, '').replace(/\s+/g, ' ').trim();
@@ -107,7 +108,7 @@ function MemoryType({ ctx, show }: { ctx: GameCtx; show: Show }) {
         {(phase === 'type' || phase === 'result') && <span className="tg-q">{phase === 'result' ? cur.w : '❓'}</span>}
         {show === 'gap' && <><div className={'tg-cover a ' + axis} style={{ [axis === 'h' ? 'right' : 'bottom']: 50 + T.gapW / 2 + '%' }} /><div className={'tg-cover b ' + axis} style={{ [axis === 'h' ? 'left' : 'top']: 50 + T.gapW / 2 + '%' }} /></>}
       </div>
-      {phase === 'type' && <Answer target={cur.w} tiles={tiles} onDone={done} hint={showPic && cur.p ? <div className="tg-hint"><span className="u-pic">{cur.p}</span>{cur.j && <span className="u-small">{cur.j}</span>}</div> : null} />}
+      {phase === 'type' && <Answer target={cur.w} tiles={tiles} onDone={done} hint={showPic && cur.p ? <div className="tg-hint"><VocabularyEmoji word={cur.w} p={cur.p} />{cur.j && <span className="u-small">{cur.j}</span>}</div> : null} />}
       {phase === 'type' && <div className="u-row"><button className="u-btn" onClick={() => { setReplays(x => x + 1); begin(true); }}>🔁 See it again (½ point)</button></div>}
       {phase === 'result' && (
         <div className={'tg-result ' + (ok ? 'good' : 'bad')}>

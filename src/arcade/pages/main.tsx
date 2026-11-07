@@ -111,7 +111,7 @@ export function Home() {
         )}
         {wod && (
           <button className="u-card u-wod" onClick={() => say(wod.w)} aria-label={'Word of the day: ' + wod.w + '. Tap to hear it.'}>
-            <span className="ua-wodtitle">📖 Word of the Day</span><Pic p={wod.p} className={/[\u3040-\u30ff\u3400-\u9fff\uff00-\uffef]/.test(wod.p) || wod.p.length > 6 ? 'ua-wod-ja' : ''} /><b>{wod.w}</b><span className="u-small">Tap to hear it 🔊</span>
+            <span className="ua-wodtitle">📖 Word of the Day</span><Pic p={wod.p} w={wod.w} className={/[\u3040-\u30ff\u3400-\u9fff\uff00-\uffef]/.test(wod.p) || wod.p.length > 6 ? 'ua-wod-ja' : ''} /><b>{wod.w}</b><span className="u-small">Tap to hear it 🔊</span>
           </button>
         )}
       </div>
@@ -164,7 +164,7 @@ export function GradePage({ gid }: { gid: string }) {
       back: (<>
         <h3>{u.n === 'Talk' ? '💬 ' : mix ? '★ ' : 'Unit ' + u.n + ' · '}{u.title}</h3>
         {goal && <p>{goal.length > 110 ? goal.slice(0, 107) + '…' : goal}</p>}
-        <div className="gc-chips">{sets.flatMap(x => x.items).slice(0, 14).map((it, i) => <span key={i}><Pic p={it.p} />{it.w}</span>)}</div>
+        <div className="gc-chips">{sets.flatMap(x => x.items).slice(0, 14).map((it, i) => <span key={i}><Pic p={it.p} w={it.w} />{it.w}</span>)}</div>
       </>),
     };
   });
@@ -228,7 +228,7 @@ export function UnitPage({ gid, uid }: { gid: string; uid: string }) {
         </div>
       )}
       <div className="u-preview">
-        {pool.slice(0, 18).map((it, i) => <button key={i} className="u-pv" onClick={() => say(it.w)}><Pic p={it.p} />{it.w}</button>)}
+        {pool.slice(0, 18).map((it, i) => <button key={i} className="u-pv" onClick={() => say(it.w)}><Pic p={it.p} w={it.w} />{it.w}</button>)}
         {pool.length > 18 && <span className="u-pv">+{pool.length - 18} more</span>}
       </div>
       <div className="u-tabs" role="tablist">

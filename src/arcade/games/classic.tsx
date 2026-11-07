@@ -46,7 +46,7 @@ export function Flash({ ctx }: { ctx: GameCtx }) {
   return (
     <div className="u-fc-wrap">
       <button className="u-fc" onClick={() => (shown ? say(it.w) : reveal())} aria-live="polite">
-        <div className="u-big"><Pic p={it.p} /></div>
+        <div className="u-big"><Pic p={it.p} w={it.w} /></div>
         {shown ? <><div className="u-fw">{it.w}</div>{jp && it.j && <div className="u-fj">{it.j}</div>}</> : <div className="u-hint">Tap to see the word</div>}
       </button>
       <div className="u-row"><button className="u-btn" onClick={prev}>Back</button><span className="u-cnt">{i + 1} / {items.length}</span><button className="u-btn" onClick={next}>Next</button></div>
@@ -95,7 +95,7 @@ export function Memory({ ctx }: { ctx: GameCtx }) {
         {cards.map((c, idx) => {
           const open = up.includes(idx) || done.has(c.k);
           return <button key={idx} className={'u-mc' + (open ? ' up' : '') + (done.has(c.k) ? ' done' : '')} onClick={() => flip(idx)} aria-label={open ? c.it.w : 'Card ' + (idx + 1)}>
-            {open ? (c.t === 'p' ? <Pic p={c.it.p} /> : <span className="u-w">{c.it.w}</span>) : '?'}
+            {open ? (c.t === 'p' ? <Pic p={c.it.p} w={c.it.w} /> : <span className="u-w">{c.it.w}</span>) : '?'}
           </button>;
         })}
       </div>
@@ -180,7 +180,7 @@ export function Bingo({ ctx }: { ctx: GameCtx }) {
     <div className="u-bingo">
       <div>
         <div className="u-caller">
-          {!cur ? <div className="u-cw">Press “Call next word”</div> : hide ? <><div className="u-big">🎧</div><div className="u-cw">&nbsp;</div></> : <><div className="u-big"><Pic p={cur.p} /></div><div className="u-cw">{cur.w}</div></>}
+          {!cur ? <div className="u-cw">Press “Call next word”</div> : hide ? <><div className="u-big">🎧</div><div className="u-cw">&nbsp;</div></> : <><div className="u-big"><Pic p={cur.p} w={cur.w} /></div><div className="u-cw">{cur.w}</div></>}
         </div>
         <div className="u-row">
           <button className="u-btn u-main" onClick={call}>Call next word</button>
@@ -193,7 +193,7 @@ export function Bingo({ ctx }: { ctx: GameCtx }) {
         <div className="u-bgrid" style={{ gridTemplateColumns: `repeat(${n},1fr)` }}>
           {card.map((it, idx) => (
             <button key={idx} className={'u-bc' + (marks.has(idx) ? ' mark' : '') + (shakeIdx === idx ? ' u-shake' : '')} onClick={() => tap(idx, it)} aria-label={it.w}>
-              {mode === 'word' ? <span className="u-w">{it.w}</span> : <Pic p={it.p} />}
+              {mode === 'word' ? <span className="u-w">{it.w}</span> : <Pic p={it.p} w={it.w} />}
             </button>
           ))}
         </div>
@@ -302,7 +302,7 @@ function QuizPlay({ ctx, teams, rounds }: { ctx: GameCtx; teams: number; rounds:
           <div className="u-qbox">
             {golden && <p className="u-gold">⭐ Golden question: 3 points! ⭐</p>}
             {listen ? <><button className="u-sayb" onClick={() => say(it.w)} aria-label="Hear it again">🔊</button><div className="u-q">{TEAM_NAMES[turn]} team, listen!</div></>
-              : <><div className="u-big"><Pic p={it.p} /></div><div className="u-q">{TEAM_NAMES[turn]} team, {whatQ(it).replace('What', 'what')}</div></>}
+              : <><div className="u-big"><Pic p={it.p} w={it.w} /></div><div className="u-q">{TEAM_NAMES[turn]} team, {whatQ(it).replace('What', 'what')}</div></>}
             <p className="u-cnt">Question {q + 1} of {rounds}</p>
           </div>
           <Options items={choices} mode={wordChoices ? 'word' : 'pic'} onPick={pick} marks={marks} />

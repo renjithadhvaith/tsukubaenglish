@@ -105,7 +105,7 @@ function WordSnake({ ctx }) {
   return (
     <div className="cl-wrap">
       <div className="cl-hud"><span>Word {Math.min(wi + 1, words.length)}/{words.length}</span><span>⭐ {score}</span><span>{'❤️'.repeat(Math.max(0, lives))}{'🖤'.repeat(Math.max(0, 3 - lives))}</span></div>
-      {item && !done && <div className="cl-target"><Pic p={item.p} className="cl-tpic" /><span className="cl-tj">{meaning(item) && meaning(item) !== item.p ? meaning(item) : ''}</span>
+      {item && !done && <div className="cl-target"><Pic p={item.p} w={item.w} className="cl-tpic" /><span className="cl-tj">{meaning(item) && meaning(item) !== item.p ? meaning(item) : ''}</span>
         <span className="cl-spell" data-w={word} aria-label={'Letters so far: ' + word.slice(0, got)}>{word.split('').map((c, i) => <b key={i} className={i < got ? 'on' : ''}>{i < got ? c : '_'}</b>)}</span>
         <button className="u-btn" onClick={() => say(item.w)} aria-label="Hear the word">🔊</button></div>}
       <div ref={board} className="cl-board" style={{ ['--n']: N }} role="img" aria-label="Snake board">{cells}</div>
@@ -161,7 +161,7 @@ function EchoChain({ ctx }) {
       <div className="cl-simon">
         {items.map((it, i) => (
           <button key={i} className={'cl-sp' + (lit === i ? ' lit' : '')} style={{ ['--pc']: PADC[i] }} onClick={() => tap(i)} disabled={phase !== 'you'} aria-label={it.w}>
-            <Pic p={it.p} /><b>{it.w}</b>
+            <Pic p={it.p} w={it.w} /><b>{it.w}</b>
           </button>
         ))}
       </div>
@@ -212,12 +212,12 @@ function PicSudoku({ ctx }) {
         {pz.grid.map((r, y) => r.map((v, x) => (
           <button key={y + '-' + x} className={'cl-sq' + (pz.given[y][x] ? ' given' : '') + (sel && sel[0] === y && sel[1] === x ? ' sel' : '') + (bad === y * 4 + x ? ' bad' : '') + (x === 1 ? ' br' : '') + (y === 1 ? ' bb' : '')}
             onClick={() => { if (v < 0) setSel([y, x]); else say(items[v].w, 1); }} aria-label={v >= 0 ? items[v].w : 'empty square, row ' + (y + 1) + ' column ' + (x + 1)}>
-            {v >= 0 ? <><Pic p={items[v].p} /><small>{items[v].w}</small></> : <span className="cl-q">?</span>}
+            {v >= 0 ? <><Pic p={items[v].p} w={items[v].w} /><small>{items[v].w}</small></> : <span className="cl-q">?</span>}
           </button>
         )))}
       </div>
       <div className="cl-pal" aria-label="Choose a word">
-        {items.map((it, i) => <button key={i} className="cl-pb" disabled={!sel} onClick={() => put(i)}><Pic p={it.p} /><b>{it.w}</b><kbd>{i + 1}</kbd></button>)}
+        {items.map((it, i) => <button key={i} className="cl-pb" disabled={!sel} onClick={() => put(i)}><Pic p={it.p} w={it.w} /><b>{it.w}</b><kbd>{i + 1}</kbd></button>)}
       </div>
       <p className="cl-msg">{msg}</p>
     </div>
@@ -426,7 +426,7 @@ function MonkeyEscape({ ctx }) {
         {Array.from({ length: MN * MN }, (_, i) => { const x = i % MN, y = Math.floor(i / MN); const k = key(x, y); const s = spotAt(x, y); const isM = mon.x === x && mon.y === y; const isK = keeper && keeper.x === x && keeper.y === y; const isG = mode === 'guide' && map.gate[0] === x && map.gate[1] === y;
           return (
             <button key={k} className={'cl-tc' + (map.walls.has(k) ? ' wall' : '') + (s ? ' spot' : '') + (isG ? ' gate' : '') + (answered && target && s && s.w === target.w ? ' good' : '')} disabled={!s || mode !== 'listen' || busy || !target} onClick={() => s && pickPlace(s)} aria-label={s ? s.w : map.walls.has(k) ? 'building' : 'road'}>
-              {map.walls.has(k) ? <span aria-hidden="true">🏠</span> : isG ? <span aria-hidden="true">🌴</span> : s ? <><Pic p={s.p} /><small>{s.w}</small></> : null}
+              {map.walls.has(k) ? <span aria-hidden="true">🏠</span> : isG ? <span aria-hidden="true">🌴</span> : s ? <><Pic p={s.p} w={s.w} /><small>{s.w}</small></> : null}
               {isM && <span className="cl-mon" aria-label="monkey">🐵<i style={{ transform: 'rotate(' + ROT[mon.f] + 'deg)' }}>▲</i></span>}
               {isK && <span className="cl-keep" aria-label="zookeeper">🧑‍🌾</span>}
             </button>

@@ -1,0 +1,156 @@
+/* 🧸 Tsukuba Vocabulary Emoji Collection: the ONE place that links a vocabulary word to its own clay picture.
+   Pictures are mini 3D clay characters and objects drawn for this app (public/vocab/<file>.svg, transparent,
+   one shared light from the upper left, soft contact shadow). See public/vocab/README.md.
+
+   How it is used: <VocabularyEmoji word="baker" p="🥐" /> (components/vocabemoji.tsx), and the shared <Pic p w />
+   in components/ui.tsx, which calls it. Every game, question, card and Word of the Day that shows a word's
+   picture goes through those, so a new word only needs ONE new line here plus its file. No component changes.
+
+   Rules (keep them):
+   - key = the word as it is written in data/units.ts, lower-case (see vocabKey). Keys and file names never change.
+   - `emoji` = the emoji this word already shows in units.ts (first one) and any other emoji questions use for it.
+     The clay picture replaces ONLY those, so a teacher's own different picture for a question is kept.
+   - `ja` = the JHS meanings (the picture text of g7–g9 rows in units.ts) that this picture also fits. Then the picture
+     is shown ABOVE the Japanese text. List each meaning on purpose: make|作る gets the robot, make|する、行う does not.
+     A colour or any other text keeps its picture.
+   - If the file is missing or the word is not here, the current emoji is shown (safe fallback). */
+
+export type VocabKind = 'job' | 'action' | 'feeling' | 'object' | 'concept' | 'quality' | 'social' | 'position' | 'body' | 'place' | 'school';
+export type VocabArt = { file: string; kind: VocabKind; emoji: string[]; ja?: string[]; alt: string };
+
+export const VOCAB_BASE = '/vocab/';
+
+export const VOCAB_ART: Record<string, VocabArt> = {
+  /* 👩‍🍳 professions: the person doing the job */
+  'baker': { file: 'job-baker', kind: 'job', emoji: ['🥐'], alt: 'a baker holding a tray of bread' },
+  'vet': { file: 'job-vet', kind: 'job', emoji: ['🐾'], alt: 'a vet holding a puppy' },
+  'zookeeper': { file: 'job-zookeeper', kind: 'job', emoji: ['🐒'], alt: 'a zookeeper with a bucket and a giraffe' },
+  'flight attendant': { file: 'job-flight-attendant', kind: 'job', emoji: ['🛫'], alt: 'a flight attendant with a drinks cart' },
+  'comedian': { file: 'job-comedian', kind: 'job', emoji: ['🤡'], alt: 'a comedian laughing at a microphone' },
+  'scientist': { file: 'job-scientist', kind: 'job', emoji: ['🧪'], alt: 'a scientist holding a bubbling flask' },
+  'programmer': { file: 'job-programmer', kind: 'job', emoji: ['💻'], alt: 'a programmer at a laptop' },
+  /* 🏃 actions: a character doing it */
+  'catch': { file: 'act-catch', kind: 'action', emoji: ['🧤'], alt: 'a child catching a ball' },
+  'help': { file: 'act-help', kind: 'action', emoji: ['🤝'], ja: ['援助、助け', '（人）が…するのを手伝う'], alt: 'a child helping a friend stand up' },
+  'practice': { file: 'act-practice', kind: 'action', emoji: ['🏋️'], ja: ['（ …を）練習する', '練習'], alt: 'a child practicing the recorder again and again' },
+  'visit': { file: 'act-visit', kind: 'action', emoji: ['🧳'], ja: ['（人・場所）を訪ねる'], alt: 'a child with a gift at a friend’s door' },
+  'join': { file: 'act-join', kind: 'action', emoji: ['➕'], ja: ['加わる、参加する'], alt: 'a child running to join a group of friends' },
+  'want': { file: 'act-want', kind: 'action', emoji: ['💭'], alt: 'a child wishing for a cake' },
+  'make': { file: 'act-make', kind: 'action', emoji: ['🔨'], ja: ['作る、得る'], alt: 'a child making a cardboard robot' },
+  /* 😊 feelings: face and body */
+  'hungry': { file: 'feel-hungry', kind: 'feeling', emoji: ['🍽️'], alt: 'a hungry child holding their tummy' },
+  'thirsty': { file: 'feel-thirsty', kind: 'feeling', emoji: ['🥤'], alt: 'a thirsty child reaching for water' },
+  'busy': { file: 'feel-busy', kind: 'feeling', emoji: ['💼'], ja: ['忙しい'], alt: 'a busy child juggling books, a phone and a clock' },
+  'fine': { file: 'feel-fine', kind: 'feeling', emoji: ['👍', '🙂'], ja: ['けっこうな'], alt: 'a calm, smiling child with a thumbs-up' },
+  'nervous': { file: 'feel-nervous', kind: 'feeling', emoji: ['😰'], ja: ['緊張して'], alt: 'a nervous child holding a paper, knees shaking' },
+  /* 🍡 objects: the real thing, small */
+  'cream puff': { file: 'obj-cream-puff', kind: 'object', emoji: ['🧁'], alt: 'a cream puff filled with cream' },
+  'grilled eel': { file: 'obj-grilled-eel', kind: 'object', emoji: ['🍢'], alt: 'grilled eel on rice in a box' },
+  'beef bowl': { file: 'obj-beef-bowl', kind: 'object', emoji: ['🥘'], alt: 'a beef bowl (gyudon)' },
+  'soba': { file: 'obj-soba', kind: 'object', emoji: ['🥢'], alt: 'soba noodles on a bamboo tray' },
+  'uniform': { file: 'obj-uniform', kind: 'object', emoji: ['🥼'], alt: 'a school uniform on a hanger' },
+  /* 📅 abstract words: a small scene that explains them (always … never share one calendar) */
+  'always': { file: 'idea-always', kind: 'concept', emoji: ['🌕'], ja: ['いつも、常に'], alt: 'a week calendar with all 7 days ticked' },
+  'usually': { file: 'idea-usually', kind: 'concept', emoji: ['🌖'], alt: 'a week calendar with 5 days ticked' },
+  'sometimes': { file: 'idea-sometimes', kind: 'concept', emoji: ['🌗'], ja: ['ときどき'], alt: 'a week calendar with 2 days ticked' },
+  'never': { file: 'idea-never', kind: 'concept', emoji: ['🌑'], ja: ['今までに一度も…しない'], alt: 'an empty week calendar' },
+  'future': { file: 'idea-future', kind: 'concept', emoji: ['🔮'], ja: ['未来、将来'], alt: 'a child looking through a telescope at a sunrise' },
+  'popular': { file: 'idea-popular', kind: 'concept', emoji: ['👥'], ja: ['人気のある'], alt: 'a child surrounded by waving friends and hearts' },
+  /* ── Batch 2 (2026-11) ── */
+  /* 👩‍🎤 professions */
+  'singer': { file: 'job-singer', kind: 'job', emoji: ['🎤'], alt: 'a singer on a stage with music notes' },
+  'writer': { file: 'job-writer', kind: 'job', emoji: ['✍️'], alt: 'a writer writing a book at a desk' },
+  'researcher': { file: 'job-researcher', kind: 'job', emoji: ['🔬'], alt: 'a researcher looking at a leaf with a magnifying glass' },
+  'artist': { file: 'job-artist', kind: 'job', emoji: ['🎨'], alt: 'an artist painting at an easel' },
+  'baseball player': { file: 'job-baseball-player', kind: 'job', emoji: ['⚾'], alt: 'a baseball player swinging a bat' },
+  /* 🏃 actions */
+  'come': { file: 'act-come', kind: 'action', emoji: ['👈'], ja: ['来る'], alt: 'a child calling a friend to come over' },
+  'go': { file: 'act-go', kind: 'action', emoji: ['➡️', '🚶'], ja: ['行く'], alt: 'a child walking to school' },
+  'get': { file: 'act-get', kind: 'action', emoji: ['🏆'], ja: ['得る、受け取る'], alt: 'a child getting a letter from a postbox' },
+  'have': { file: 'act-have', kind: 'action', emoji: ['🤲'], alt: 'a child proudly holding a ball' },
+  'buy': { file: 'act-buy', kind: 'action', emoji: ['🛒'], ja: ['買う'], alt: 'a child paying at a shop counter' },
+  'save': { file: 'act-save', kind: 'action', emoji: ['🆘'], alt: 'a child saving a kitten with a life ring' },
+  'work': { file: 'act-work', kind: 'action', emoji: ['💼'], ja: ['働く、作業をする', '仕事、職'], alt: 'a worker in a hard hat carrying a box' },
+  'live': { file: 'act-live', kind: 'action', emoji: ['🏠'], ja: ['住む、住んでいる'], alt: 'a child waving from the window of their home' },
+  /* 😊 feelings (JHS lists only: shown above the Japanese meaning) */
+  'bored': { file: 'feel-bored', kind: 'feeling', emoji: [], ja: ['退屈した'], alt: 'a bored child slumped on a desk' },
+  'excited': { file: 'feel-excited', kind: 'feeling', emoji: [], ja: ['わくわくした'], alt: 'an excited child jumping with joy' },
+  /* 💭 abstract nouns */
+  'memory': { file: 'idea-memory', kind: 'concept', emoji: ['📸'], ja: ['思い出'], alt: 'a child hugging a photo album' },
+  'wish': { file: 'idea-wish', kind: 'concept', emoji: [], ja: ['願い、願い事'], alt: 'a child wishing on a shooting star' },
+  'volunteer day': { file: 'idea-volunteer-day', kind: 'concept', emoji: ['🧹'], alt: 'two children picking up litter' },
+  /* ✨ adjectives: the quality shown by a character */
+  'kind': { file: 'adj-kind', kind: 'quality', emoji: ['🤗'], ja: ['親切な、やさしい'], alt: 'a child sharing an umbrella with a friend' },
+  'shy': { file: 'adj-shy', kind: 'quality', emoji: ['🙈'], alt: 'a shy child peeking from behind a curtain' },
+  'smart': { file: 'adj-smart', kind: 'quality', emoji: ['🧠'], alt: 'a child in glasses with a 100 test' },
+  'brave': { file: 'adj-brave', kind: 'quality', emoji: ['🦁'], ja: ['勇かんな、勇ましい'], alt: 'a child in a hero cape' },
+  'famous': { file: 'adj-famous', kind: 'quality', emoji: ['🏆'], alt: 'a child on a red carpet with camera flashes' },
+  'interesting': { file: 'adj-interesting', kind: 'quality', emoji: ['🧐'], ja: ['おもしろい、興味深い'], alt: 'a child amazed by a glowing book' },
+  'international': { file: 'adj-international', kind: 'quality', emoji: ['🌐'], ja: ['国際的な'], alt: 'children holding hands around a globe' },
+  /* 🤝 social: talk tools and relationships */
+  "you're welcome": { file: 'talk-youre-welcome', kind: 'social', emoji: ['🤗'], ja: ['どういたしまして。'], alt: 'a child answering thank you with a smile' },
+  'excuse me': { file: 'talk-excuse-me', kind: 'social', emoji: ['🙋‍♂️'], ja: ['すみません。失礼ですが。'], alt: 'a child politely asking an adult' },
+  'me, too': { file: 'talk-me-too', kind: 'social', emoji: ['🙌'], alt: 'two children with the same ice cream' },
+  'goodbye': { file: 'talk-goodbye', kind: 'social', emoji: ['🚶'], alt: 'a child waving goodbye at sunset' },
+  'friends': { file: 'talk-friends', kind: 'social', emoji: ['👫'], alt: 'two friends with arms around each other' },
+  /* ── Batch 3 (2026-11) ── */
+  /* 📦 positions: one set, the same cat and the same box */
+  'in': { file: 'pos-in', kind: 'position', emoji: ['📥'], alt: 'a cat in a box' },
+  'on': { file: 'pos-on', kind: 'position', emoji: ['🔝'], alt: 'a cat on a box' },
+  'under': { file: 'pos-under', kind: 'position', emoji: ['⤵️'], alt: 'a cat under a box' },
+  'by': { file: 'pos-by', kind: 'position', emoji: ['↔️'], alt: 'a cat by a box' },
+  /* 🧍 body: one set, the same child, the part glows */
+  'head': { file: 'body-head', kind: 'body', emoji: ['👤'], alt: 'a child with the head glowing' },
+  'neck': { file: 'body-neck', kind: 'body', emoji: ['🦒'], alt: 'a child with the neck glowing' },
+  'shoulder': { file: 'body-shoulder', kind: 'body', emoji: ['🤷'], alt: 'a child with the shoulders glowing' },
+  'knee': { file: 'body-knee', kind: 'body', emoji: ['🧎'], alt: 'a child with the knees glowing' },
+  'toe': { file: 'body-toe', kind: 'body', emoji: ['🦶'], alt: 'a child with the toes glowing' },
+  /* 🏃 actions (only the listed meanings: the job "cook" keeps 👨‍🍳; look|…に見える and turn|順番 stay text) */
+  'cook': { file: 'act-cook', kind: 'action', emoji: ['🍳'], alt: 'a child stirring a pot' },
+  'look': { file: 'act-look', kind: 'action', emoji: ['👁️'], ja: ['見る、目を向ける'], alt: 'a child shading their eyes to look at a bird' },
+  'turn': { file: 'act-turn', kind: 'action', emoji: ['🔄'], alt: 'a child turning at a street corner' },
+  'jump': { file: 'act-jump', kind: 'action', emoji: ['🦘'], alt: 'a child jumping over a puddle' },
+  /* ✨ feelings and qualities (old|…歳の stays text) */
+  'exciting': { file: 'adj-exciting', kind: 'quality', emoji: ['🎉'], ja: ['興奮させるような'], alt: 'two children on a roller coaster' },
+  'fun': { file: 'idea-fun', kind: 'concept', emoji: ['😄'], alt: 'a child laughing on a slide' },
+  'old': { file: 'adj-old', kind: 'quality', emoji: ['🏚️'], alt: 'an old patched teddy bear' },
+  /* 🏫 places and play */
+  'bookstore': { file: 'place-bookstore', kind: 'place', emoji: ['📖'], alt: 'a bookstore with books in the window' },
+  'playground': { file: 'place-playground', kind: 'place', emoji: ['🏃'], alt: 'a school playground with a track and a goal' },
+  'swinging': { file: 'play-swinging', kind: 'action', emoji: ['🎠'], alt: 'a child on a swing' },
+  'jump rope': { file: 'play-jump-rope', kind: 'action', emoji: ['🪢'], alt: 'a child jumping rope' },
+  /* 🎌 Japanese school life */
+  'entrance ceremony': { file: 'school-entrance-ceremony', kind: 'school', emoji: ['🌸'], alt: 'a first-grader with a randoseru at the school gate' },
+  'evacuation drill': { file: 'school-evacuation-drill', kind: 'school', emoji: ['🚨'], alt: 'a child in a safety hood under a desk' },
+  'school festival': { file: 'school-festival', kind: 'school', emoji: ['🎪'], alt: 'a class stall with paper chains and balloons' },
+  "school nurse's office": { file: 'place-school-nurses-office', kind: 'place', emoji: ['🩹'], alt: 'the school nurse’s room with a bed and a first-aid box' },
+  'moral education': { file: 'school-moral-education', kind: 'school', emoji: ['🤝'], alt: 'a child reading and thinking about what is right' },
+  'period for integrated studies': { file: 'school-integrated-studies', kind: 'school', emoji: ['🧩'], alt: 'a child interviewing a local elder' },
+  /* ♻️ saving nature: one set with the same leaf badge */
+  'reduce': { file: 'eco-reduce', kind: 'action', emoji: ['⬇️'], ja: ['（サイズ・数量・程度など）を減らす'], alt: 'a big trash bag becoming a small one' },
+  'reuse': { file: 'eco-reuse', kind: 'action', emoji: ['🔁'], alt: 'a child refilling a water bottle' },
+  'refuse': { file: 'eco-refuse', kind: 'action', emoji: ['🚫'], alt: 'a child saying no thank you to a plastic bag' },
+  /* 💬 talk tools */
+  'sorry? / pardon': { file: 'talk-pardon', kind: 'social', emoji: ['👂'], alt: 'a child cupping an ear to hear again' },
+};
+
+const bare = (s: string) => (s || '').replace(/[︎️]/g, '').trim();
+
+/** the registry key for a word: lower-case, curly quotes made straight, single spaces, end punctuation removed */
+export function vocabKey(word: string): string {
+  return (word || '').toLowerCase().replace(/[’‘]/g, "'").replace(/\s+/g, ' ').replace(/^[\s"'(]+|[\s"'.,!?)]+$/g, '').trim();
+}
+
+/** the word's clay picture, or null when the word has none or `pic` is not one of the emoji / JHS meanings it replaces.
+    text = true: `pic` is a JHS meaning, so show the picture above the text instead of replacing it. */
+export function vocabArtFor(word: string | undefined, pic: string | undefined): (VocabArt & { key: string; src: string; text: boolean }) | null {
+  if (!word) return null;
+  const key = vocabKey(word); const a = VOCAB_ART[key]; if (!a) return null;
+  const p = bare(pic || ''); if (!p) return null;
+  const src = VOCAB_BASE + a.file + '.svg';
+  if (a.emoji.some(e => bare(e) === p)) return { ...a, key, src, text: false };
+  if (a.ja && a.ja.some(j => j.trim() === p)) return { ...a, key, src, text: true };
+  return null;
+}
+
+export const VOCAB_COUNT = Object.keys(VOCAB_ART).length;

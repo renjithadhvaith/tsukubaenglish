@@ -25,6 +25,7 @@ import { WeekTop3 } from '../components/trophy';
 import { HELP } from './help';
 import { isDemo, useDemo, DemoButton, DemoRibbon } from '../lib/demo';
 import { ShareButton } from '../lib/share';
+import { VocabularyEmoji } from '../components/vocabemoji';
 import { KnobsButton } from '../components/knobs'; /* v31: 🎛️ voice and other knobs in the Fun Zone too (teacher) */
 import { LilyLeap, HOPS } from './lilyleap'; /* v2 Lily Leap */
 
@@ -110,7 +111,7 @@ export function Gate({ q, onDone, title, ja }: { q: Q; onDone: (ok: boolean) => 
   return (
     <div className="fz-gate" role="dialog" aria-label="Question">
       <p className="fz-gtitle">{title}{ja && <span lang="ja" className="u-small"><br />{ja}</span>}</p>
-      {q.pic && <div className="fz-gpic"><span className="u-pic">{q.pic}</span></div>}
+      {q.pic && <div className="fz-gpic"><VocabularyEmoji word={q.word} p={q.pic} /></div>}
       <p className="fz-gq">{q.prompt}</p>{q.ja && <p className="u-small fz-gja" lang="ja">{q.ja}</p>}
       <div className="fz-gopts">{q.options.map(o => <button key={o} className={'fz-gopt' + (pick ? (o === q.answer ? ' good' : o === pick ? ' bad' : '') : '')} onClick={() => choose(o)}>{o}</button>)}</div>
     </div>
@@ -280,7 +281,7 @@ function QPreview({ q, opts, onGo, secs = 5 }: { q: Q; opts?: string[]; onGo: ()
   return (
     <div className="fz-qprev" role="dialog" aria-live="polite" onPointerDown={e => e.stopPropagation()}>
       <div className="fz-qpbox">
-        {q.pic && <div className="u-pic fz-qppic">{q.pic}</div>}
+        {q.pic && <VocabularyEmoji word={q.word} p={q.pic} className="u-pic fz-qppic" as="div" />}
         <p className="fz-qpq">{q.prompt}{q.speak && <button className="u-btn" onClick={() => say(q.speak!)} aria-label="Hear it again">🔊</button>}</p>
         {q.ja && <p className="u-small" lang="ja">{q.ja}</p>}
         {opts && <div className="fz-qpopts">{opts.map((o, i) => <span key={i}>{o}</span>)}</div>}
@@ -339,7 +340,7 @@ function Slicer({ hooks }: { hooks: Hooks }) {
   return (
     <div className="fz-game">
       <div className="fz-hud"><span>Level {level}</span><span>⭐ {score}</span><span>{'❤️'.repeat(Math.max(0, lives))}</span>{combo > 1 && <span>🔥 combo ×{combo}</span>}</div>
-      {!q && !prev && cq && <div className="fz-slq">{cq.pic && <span className="u-pic">{cq.pic}</span>} <b>{cq.prompt}</b>{cq.ja && <span className="u-small fz-qja" lang="ja"> {cq.ja}</span>} <span className="u-small">Slice the right answer! 💣 = no!</span> <span lang="ja" className="u-small">正しい答えを切ろう！</span></div>}
+      {!q && !prev && cq && <div className="fz-slq">{cq.pic && <VocabularyEmoji word={cq.word} p={cq.pic} />} <b>{cq.prompt}</b>{cq.ja && <span className="u-small fz-qja" lang="ja"> {cq.ja}</span>} <span className="u-small">Slice the right answer! 💣 = no!</span> <span lang="ja" className="u-small">正しい答えを切ろう！</span></div>}
       <div className="fz-pwrap">
       <svg ref={svg} viewBox="0 0 400 260" className="fz-stage sl" onPointerMove={slash} onPointerDown={slash} style={{ touchAction: 'none' }}>
         <rect x="0" y="0" width="400" height="260" fill="#3B2A40" />
@@ -541,7 +542,7 @@ function Wave({ hooks }: { hooks: Hooks }) {
   return (
     <div className="fz-game">
       <div className="fz-hud"><span>⭐ {score}</span><span>{'❤️'.repeat(Math.max(0, lives))}</span><span>🚀 speed {Math.round(s.speed)}</span></div>
-      <div className="fz-slq">{qq && !prev ? <>{qq.pic && <span className="u-pic">{qq.pic}</span>} <b>{qq.prompt}</b>{qq.ja && <span className="u-small fz-qja" lang="ja"> {qq.ja}</span>} <span className="u-small">→ fly through the right gate!</span> <span lang="ja" className="u-small">正しい答えの門へ！</span></> : <span className="u-small">Get ready… 次の問題を待とう</span>}</div>
+      <div className="fz-slq">{qq && !prev ? <>{qq.pic && <VocabularyEmoji word={qq.word} p={qq.pic} />} <b>{qq.prompt}</b>{qq.ja && <span className="u-small fz-qja" lang="ja"> {qq.ja}</span>} <span className="u-small">→ fly through the right gate!</span> <span lang="ja" className="u-small">正しい答えの門へ！</span></> : <span className="u-small">Get ready… 次の問題を待とう</span>}</div>
       <div className="fz-pwrap">
       <svg viewBox="0 0 400 240" className="fz-stage wave" style={{ touchAction: 'none' }} onPointerDown={e => { S.current.hold = true; (e.target as any).setPointerCapture?.(e.pointerId); }} onPointerUp={() => { S.current.hold = false; }} onPointerCancel={() => { S.current.hold = false; }}>
         <defs><clipPath id="fz-wvclip"><rect x="0" y="0" width="400" height="240" /></clipPath></defs><g clipPath="url(#fz-wvclip)">
@@ -791,7 +792,7 @@ function Turtles({ hooks }: { hooks: Hooks }) {
   return (
     <div className="fz-game">
       <div className="fz-hud"><span>Round {round}</span><span>⭐ {score}</span><span>{'❤️'.repeat(Math.max(0, lives))}{'🖤'.repeat(Math.max(0, 3 - lives))}</span>{streak > 1 && <span>🔥 {streak}</span>}</div>
-      {q && !over && <div className="fz-tq">{q.pic && <span className="u-pic fz-tpic">{q.pic}</span>}<b>{q.prompt}</b>{q.ja && <span className="u-small fz-qja" lang="ja"> {q.ja}</span>}{q.speak && <button className="u-btn" onClick={() => say(q.speak!)} aria-label="Hear it again">🔊</button>}</div>}
+      {q && !over && <div className="fz-tq">{q.pic && <VocabularyEmoji word={q.word} p={q.pic} className="u-pic fz-tpic" />}<b>{q.prompt}</b>{q.ja && <span className="u-small fz-qja" lang="ja"> {q.ja}</span>}{q.speak && <button className="u-btn" onClick={() => say(q.speak!)} aria-label="Hear it again">🔊</button>}</div>}
       <div className="fz-pond" role="group" aria-label="Turtles">
         {q && q.options.map((o, i) => (
           <div key={i} className="fz-lane">

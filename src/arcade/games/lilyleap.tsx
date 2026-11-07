@@ -11,6 +11,7 @@ import { juiceOn } from '../lib/juice';
 import type { Q, Hooks } from './funzone';
 import { LilyDefs, PadArt, FrogArt, FarBank, Dragonfly } from './lilyart';
 import './lilyleap.css';
+import { VocabularyEmoji } from '../components/vocabemoji';
 
 export const HOPS = 12;
 export const LILY_SKINS: [string, string, string][] = [['pond', '🌧️', 'Pond'], ['night', '🌙', 'Night'], ['scifi', '🛸', 'Sci-Fi']];
@@ -95,7 +96,7 @@ export function LilyLeap({ hooks }: { hooks: Hooks }) {
         <button className={'u-btn lp-chip' + (light ? ' on' : '')} aria-pressed={light} onClick={toggleLight} title="Light pictures for iPads and slow tablets. 軽いモード">🪶 Light</button>
       </div>
       <div className="fz-lprog" aria-hidden="true"><span style={{ width: (hop / HOPS * 100) + '%' }} /><b style={{ left: (hop / HOPS * 100) + '%' }}>🐸</b><i>🏝️</i></div>
-      {q && !over && <div className="fz-tq">{q.pic && <span className="u-pic fz-tpic">{q.pic}</span>}<b>{q.prompt}</b>{q.ja && <span className="u-small fz-qja" lang="ja"> {q.ja}</span>}{q.speak && <button className="u-btn" onClick={() => say(q.speak!)} aria-label="Hear it again">🔊</button>}</div>}
+      {q && !over && <div className="fz-tq">{q.pic && <VocabularyEmoji word={q.word} p={q.pic} className="u-pic fz-tpic" />}<b>{q.prompt}</b>{q.ja && <span className="u-small fz-qja" lang="ja"> {q.ja}</span>}{q.speak && <button className="u-btn" onClick={() => say(q.speak!)} aria-label="Hear it again">🔊</button>}</div>}
       <div className={'lp-scene' + (light ? ' lp-light' : '')} data-skin={skin} ref={river}>
         <LilyDefs />
         <FarBank skin={skin} />

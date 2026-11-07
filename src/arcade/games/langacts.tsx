@@ -10,6 +10,7 @@ import { useLocks } from '../lib/locks';
 import { say } from '../lib/speech';
 import { sfx } from '../lib/sfx';
 import './activities.css';
+import { VocabularyEmoji } from '../components/vocabemoji';
 
 /* ---------- helpers ---------- */
 function shuffle<T>(a: T[]): T[] { const r = a.slice(); for (let i = r.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); const t = r[i]; r[i] = r[j]; r[j] = t; } return r; }
@@ -25,10 +26,10 @@ function keyLines(ctx: GameCtx) {
   return { sents: uniq([...sents, ...ctx.sents]), pairs };
 }
 const words = (pool: Item[]) => pool.filter(p => /^[A-Za-z][A-Za-z ’'.-]{0,22}$/.test(p.w));
-function Pic({ p, big }: { p: string; big?: boolean }) {
+function Pic({ p, w, big }: { p: string; w?: string; big?: boolean }) {
   if (!p) return null;
   if (p[0] === '#') return <span className="u-swatch" style={{ background: p, width: big ? '6rem' : '2rem', height: big ? '6rem' : '2rem' }} aria-hidden="true" />;
-  return <span className={'la-pic' + (big ? ' big' : '') + (isEmoji(p) ? '' : ' txt')} aria-hidden="true">{p}</span>;
+  return <VocabularyEmoji word={w} p={p} className={'la-pic' + (big ? ' big' : '') + (isEmoji(p) ? '' : ' txt')} />;
 }
 
 /* ---------- frames: "I can ___(verb) ___(adverb)." → parts + blanks with options ---------- */
@@ -139,11 +140,11 @@ export function MysteryReveal({ ctx }: { ctx: GameCtx }) {
       <Dialogue lines={weather ? [['A', 'How’s the weather?'], ['B', 'It’s sunny.'], ['A', 'Let’s play soccer!'], ['B', 'Yes, let’s! / Sorry. (I don’t like soccer.)']] : day ? [['A', 'What day is it?'], ['B', 'It’s Monday.'], ['A', 'Oh, swimming day!'], ['B', 'I like Mondays!']] : [['A', q], ['B', 'Is it ___?'], ['A', 'Let’s see… (reveal!)'], ['B', 'Oh, ___! I like ___.']]} />
       <div className="la-stage">
         <p className="la-q">{q} <button className="u-btn" onClick={() => say(q)}>🔊</button></p>
-        <div className={'la-box' + (spin ? ' spin' : '') + (shown ? ' open' : '')} aria-live="polite">{shown && hid ? <><Pic p={hid.p} big /><b>{hid.w}</b></> : <span className="la-qm">{spin ? '🎲' : '❓'}</span>}</div>
+        <div className={'la-box' + (spin ? ' spin' : '') + (shown ? ' open' : '')} aria-live="polite">{shown && hid ? <><Pic p={hid.p} w={hid.w} big /><b>{hid.w}</b></> : <span className="la-qm">{spin ? '🎲' : '❓'}</span>}</div>
         <div className="u-row">{!hid || shown ? <button className="u-btn u-main u-big-btn" onClick={go}>🎲 {hid ? 'New mystery' : 'Spin'}</button> : <button className="u-btn u-main u-big-btn" onClick={reveal}>🎁 Reveal!</button>}</div>
       </div>
       <h3 className="u-center">All the options: tap to count guesses</h3>
-      <div className="la-grid">{hideFrom.map(it => <button key={it.w} className={'la-opt' + (shown && hid?.w === it.w ? ' hit' : '')} onClick={() => { if (!shown) { setGuess(g => ({ ...g, [it.w]: (g[it.w] || 0) + 1 })); sfx.tick(); } else say(it.w); }}><Pic p={it.p} /><span>{it.w}</span>{guess[it.w] ? <i>{guess[it.w]}</i> : null}</button>)}</div>
+      <div className="la-grid">{hideFrom.map(it => <button key={it.w} className={'la-opt' + (shown && hid?.w === it.w ? ' hit' : '')} onClick={() => { if (!shown) { setGuess(g => ({ ...g, [it.w]: (g[it.w] || 0) + 1 })); sfx.tick(); } else say(it.w); }}><Pic p={it.p} w={it.w} /><span>{it.w}</span>{guess[it.w] ? <i>{guess[it.w]}</i> : null}</button>)}</div>
       {shown && hid && (
         <div className="la-layer">
           <h3>🧠 Now you: react and decide! 自分の言葉で！</h3>
@@ -274,7 +275,7 @@ export function FlashCount({ ctx }: { ctx: GameCtx }) {
       <Criteria purpose="Win the point, then decide if there is enough for the party." gap="The picture flashes and hides: nobody can check it again." build="Teams agree on their own number and decide “enough / not enough” with a reason." />
       <div className="la-score"><span>🔴 Team A: {score[0]}</span><span>🔵 Team B: {score[1]}</span></div>
       <div className={'la-flash ' + phase}>
-        {(phase === 'flash' || phase === 'count' || phase === 'decide') && it ? pos.map((p, i) => <span key={i} className={'la-fl' + (phase === 'count' && i <= k ? ' c' : '')} style={{ left: p.x + '%', top: p.y + '%' }}>{it.p}</span>) : <span className="la-qm">{phase === 'answer' ? '🙈' : '⚡'}</span>}
+        {(phase === 'flash' || phase === 'count' || phase === 'decide') && it ? pos.map((p, i) => <VocabularyEmoji key={i} word={it.w} p={it.p} className={'la-fl' + (phase === 'count' && i <= k ? ' c' : '')} style={{ left: p.x + '%', top: p.y + '%' }} />) : <span className="la-qm">{phase === 'answer' ? '🙈' : '⚡'}</span>}
       </div>
       {phase === 'ready' && <div className="u-row"><button className="u-btn u-main u-big-btn" onClick={go}>⚡ Flash!</button></div>}
       {phase === 'answer' && it && (
