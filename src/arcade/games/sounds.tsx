@@ -13,6 +13,7 @@ import './sounds.css';
 import { MouthMotion } from './mouthmotion';
 import { StressChart } from './stresschart';
 import { Zoomable, VMAP, MAP_VB, spotXY, VowelMapSVG, TongueSVG, VowelPanel, VowelCompare, BreezeLanes, laneFor, Bottle, ROOM, ROOM_INFO, blow, shapeOf, GLIDE, MorphTongue, REST } from './soundviz';
+import { VocabularyEmoji } from '../components/vocabemoji';
 
 export const TOOL_LINKS = {
   garden: { name: 'The Sound Garden', emoji: '🌸', url: 'https://renjithadhvaith.github.io/the-sound-garden/', desc: 'A talking vowel chart, Tongue Studio, Breezy’s voice tunnel, the Rooms (why size changes the note) and Kuu’s cave games.' },
@@ -85,7 +86,7 @@ function Word({ it, big = false, hideWord = false, loud = null }: { it: Item; bi
   const emoji = isEmojiPic(it.p);
   return (
     <div className={'sd-word' + (big ? ' big' : '')}>
-      {emoji && <span className="sd-pic" aria-hidden="true">{it.p}</span>}
+      {emoji && <VocabularyEmoji word={it.w} p={it.p} className="sd-pic" />}
       {!hideWord && (loud
         ? <span className="sd-w">{loud.chunks.map((c, k) => <span key={k}>{k > 0 && <span className="sd-dot" aria-hidden="true">·</span>}{k === loud.strong ? <mark className="sd-loud">{c}</mark> : c}</span>)}</span>
         : <span className="sd-w">{it.w}</span>)}
@@ -244,7 +245,7 @@ export function ShipSheep({ ctx }: { ctx: GameCtx }) {
         {cards.map((c, i) => (
           <button key={i} className={'sd-paircard' + (pickd === i ? (i === target ? ' good' : ' bad') : '') + (solved && i !== target ? ' dim' : '')} onClick={() => tap(i)}>
             <span className="sg-n" aria-hidden="true">{i + 1}</span>
-            <span className={'sd-pic' + (c.p ? '' : ' sd-nopic')} aria-hidden="true">{c.p || '👂'}</span><span className="sd-w">{c.w}</span>
+            {c.p ? <VocabularyEmoji word={c.w} p={c.p} className="sd-pic" /> : <span className="sd-pic sd-nopic" aria-hidden="true">👂</span>}<span className="sd-w">{c.w}</span>
           </button>
         ))}
       </div>
@@ -865,7 +866,7 @@ export function PuffBalloons({ ctx }: { ctx: GameCtx }) {
           <div key={b.id} className="sd-bal" style={{ left: b.x + '%', animationDuration: rise + 's' }} onAnimationEnd={e => { if (e.target === e.currentTarget) remove(b.id); }}>
             <button className={'sd-bal-in ' + b.st} onClick={() => tap(b)} aria-label={b.c.it.w}>
               <svg viewBox="0 0 92 116" aria-hidden="true"><ellipse cx="46" cy="44" rx="40" ry="42" fill={b.col} stroke="#1b2333" strokeWidth="2" /><ellipse cx="32" cy="28" rx="9" ry="14" fill="#fff" opacity=".35" /><path d="M42 86h8l-4 8Z" fill={b.col} /><path d="M46 94q-8 10 0 20" fill="none" stroke="#1b2333" strokeWidth="2" /></svg>
-              <span className="sd-bal-w">{isEmojiPic(b.c.it.p) && <i>{b.c.it.p}</i>}{b.c.it.w}</span>
+              <span className="sd-bal-w">{isEmojiPic(b.c.it.p) && <VocabularyEmoji word={b.c.it.w} p={b.c.it.p} className="" as="i" />}{b.c.it.w}</span>
               {b.st === 'pop' && <span className="sd-bal-boom">💥<small>puff!</small></span>}
               {b.st === 'fizz' && <span className="sd-bal-fizz">🤫 /{b.c.first}/</span>}
             </button>

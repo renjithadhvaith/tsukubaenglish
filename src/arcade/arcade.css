@@ -370,3 +370,14 @@ html.ua-tv .u-opt{ min-height:7.5rem; }
 @keyframes u-bglow{ from{ box-shadow:0 0 0 4px #fff,0 0 14px 4px #FFE14D; transform:translate(-50%,0) scale(1); } to{ box-shadow:0 0 0 6px #fff,0 0 34px 14px #FFC400; transform:translate(-50%,0) scale(1.08); } }
 .u-bal.u-bshake{ animation:u-bshake .35s; }
 @keyframes u-bshake{ 25%{ transform:translate(calc(-50% - 7px),0); } 75%{ transform:translate(calc(-50% + 7px),0); } }
+/* 🧸 Tsukuba Vocabulary Emoji Collection (components/vocabemoji.tsx): a word's own clay picture. Same box as a 3D picture;
+   :where() keeps the size weak, so each game's own picture size (.u-big .u-pic, .abc-ex .u-pic …) still wins. */
+:where(.ua-vocab){ display:inline-block; width:1.15em; height:1.15em; line-height:1; vertical-align:middle; }
+.ua-vocab{ position:relative; }
+.ua-vocab > .ua-vocab-img{ display:block; width:100%; height:100%; object-fit:contain; pointer-events:none; filter:drop-shadow(0 .05em .05em rgba(22,32,63,.18)); }
+.ua-vocab > .ua-vocab-e{ position:absolute; width:1px; height:1px; overflow:hidden; clip:rect(0 0 0 0); white-space:nowrap; }
+/* JHS rows (the picture is the Japanese meaning): the clay picture sits above the text, like the hand drawings (.ua-drawn-txt) */
+.ua-vocab-txt::before{ content:""; display:block; width:2.6em; height:2.1em; margin:0 auto .15em; background:var(--ua-vocab-img) center/contain no-repeat; filter:drop-shadow(0 .05em .05em rgba(22,32,63,.18)); }
+/* in compact word chips (unit preview, grade cards) the picture sits inline before the meaning, so a chip keeps one line */
+.u-pv .ua-vocab-txt, .gc-chips .ua-vocab-txt{ display:inline-flex; align-items:center; }
+.u-pv .ua-vocab-txt::before, .gc-chips .ua-vocab-txt::before{ display:inline-block; width:1.35em; height:1.35em; margin:0 .3em 0 0; flex:none; }

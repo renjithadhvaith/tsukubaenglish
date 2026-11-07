@@ -34,6 +34,10 @@ let mode: PicMode = 'draw';
 const uriCache: Record<string, string> = {};
 const uri = (svg: string) => (uriCache[svg] = uriCache[svg] || 'url("data:image/svg+xml,' + encodeURIComponent(svg) + '")');
 function apply(el: HTMLElement) {
+  if (el.hasAttribute('data-vocab')) { /* 🧸 a word's own clay picture (components/vocabemoji.tsx): never swapped; clear what an earlier picture left */
+    if (el.classList.contains('ua-drawn') || el.classList.contains('ua-drawn-txt') || el.style.backgroundImage) { el.classList.remove('ua-drawn', 'ua-3d', 'ua-3d2', 'ua-drawn-txt'); el.style.backgroundImage = ''; el.style.removeProperty('--ua-img'); el.removeAttribute('data-ua-pic'); }
+    return;
+  }
   const t = el.textContent || '';
   if (el.classList.contains('u-txt') || el.classList.contains('txt')) {
     const svg = mode !== 'emoji' ? textDrawing(t) : null; // text pictures: hand drawings in 3D mode too

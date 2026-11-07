@@ -141,7 +141,7 @@ export function Daily({ gid }: { gid: string }) {
             <h1 className="u-h1">🔥 Daily Challenge, Grade {G.grade}</h1>
             <Progress v={i / qs.length} />
             <div className="u-qbox">
-              {listen ? <button className="u-sayb" onClick={() => say(cur.w)} aria-label="Hear it again">🔊</button> : <div className="u-big"><Pic p={cur.p} /></div>}
+              {listen ? <button className="u-sayb" onClick={() => say(cur.w)} aria-label="Hear it again">🔊</button> : <div className="u-big"><Pic p={cur.p} w={cur.w} /></div>}
               <p className="u-q">{listen ? 'Listen and choose.' : whatQ(cur)}</p>
             </div>
             <Options items={choices} mode={listen ? 'pic' : 'word'} onPick={(c, k) => {

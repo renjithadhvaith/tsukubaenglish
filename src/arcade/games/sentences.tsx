@@ -33,6 +33,7 @@ import { RALLY_GAMES } from './quizrally3d';
 import { LW_GAMES } from './livingwords';
 import { KG_GAMES } from './keygrab';
 import { PC_GAMES } from './papercomic'; /* v36: 📖 Paper Peek Comics */
+import { VocabularyEmoji } from '../components/vocabemoji';
 
 /* ---------- small helpers ---------- */
 function shuffle<T>(a: T[]): T[] { const r = a.slice(); for (let i = r.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); const t = r[i]; r[i] = r[j]; r[j] = t; } return r; }
@@ -75,9 +76,9 @@ const STOP = new Set(['the', 'and', 'you', 'your', 'are', 'for', 'this', 'that',
 const wordCore = (t: string) => t.replace(/^[^A-Za-z’']+|[^A-Za-z’']+$/g, '');
 const escapeRe = (s: string) => s.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
 
-function Pic({ p }: { p: string }) {
+function Pic({ p, w }: { p: string; w?: string }) {
   if (p[0] === '#') return <span className="u-swatch" style={{ background: p }} aria-hidden="true" />;
-  return <span className={'u-pic' + (/^[A-Za-z0-9¥]/.test(p) ? ' u-txt' : '')} aria-hidden="true">{p}</span>;
+  return <VocabularyEmoji word={w} p={p} className={'u-pic' + (/^[A-Za-z0-9¥]/.test(p) ? ' u-txt' : '')} />;
 }
 function useKeys(handler: (e: KeyboardEvent) => void, deps: any[]) {
   useEffect(() => {
@@ -236,7 +237,7 @@ export function Gap({ ctx }: { ctx: GameCtx }) {
           ? <span key={i} className={'sg-hole' + (done ? ' filled' : '')}>{done ? t : t.replace(cur.word, (cur.first || '') + '\u00a0'.repeat(Math.max(4, cur.word.length)))}</span>
           : <span key={i}>{t} </span>)}
       </p>
-      {cur.hint && <p className="u-center sg-gaphint" aria-label="Hint"><Pic p={cur.hint} /></p>}
+      {cur.hint && <p className="u-center sg-gaphint" aria-label="Hint"><Pic p={cur.hint} w={cur.word} /></p>}
       {!cur.hint && cur.first && <p className="u-center u-small">Hint: it starts with “{cur.first}”. <span lang="ja">（ヒント：最初の文字）</span></p>}
       <Choices opts={cur.opts} onPick={pick} marks={marks} cols={2} render={o => <span className="sg-word">{o}</span>} />
       <div className="u-row"><button className="u-btn" onClick={() => say(cur.s)}>🔊 Hear the sentence</button></div>
@@ -245,7 +246,7 @@ export function Gap({ ctx }: { ctx: GameCtx }) {
 }
 
 /* ===== 3. Emoji Decoder ===== */
-type ERound = { emojiParts: (string | { p: string })[]; answer: string; opts: string[] };
+type ERound = { emojiParts: (string | { p: string; w: string })[]; answer: string; opts: string[] };
 function emojiRounds(ctx: GameCtx): ERound[] {
   const items = ctx.pool.filter(i => isEmojiPic(i.p)).sort((a, b) => b.w.length - a.w.length);
   const out: ERound[] = [];
@@ -260,7 +261,7 @@ function emojiRounds(ctx: GameCtx): ERound[] {
     if (swaps.length < 2) continue;
     const plural = m[1].length > hit.w.length ? m[1].slice(hit.w.length) : '';
     const opts = shuffle([s, ...swaps.map(x => before + x.w + plural + after)]);
-    out.push({ emojiParts: [before, { p: hit.p }, after], answer: s, opts });
+    out.push({ emojiParts: [before, { p: hit.p, w: hit.w }, after], answer: s, opts });
   }
   return out;
 }
@@ -280,7 +281,7 @@ export function Emoji({ ctx }: { ctx: GameCtx }) {
     <div className="u-sent">
       <Bar v={r / rounds.length} />
       <p className="u-center u-muted">Decode the secret message! Which sentence is it?</p>
-      <div className="sg-code">{cur.emojiParts.map((x, i) => typeof x === 'string' ? <span key={i}>{x}</span> : <span key={i} className="sg-codepic"><Pic p={x.p} /></span>)}</div>
+      <div className="sg-code">{cur.emojiParts.map((x, i) => typeof x === 'string' ? <span key={i}>{x}</span> : <span key={i} className="sg-codepic"><Pic p={x.p} w={x.w} /></span>)}</div>
       <Choices opts={cur.opts} onPick={pick} marks={marks} render={o => <span className="sg-line">{o}</span>} />
       <div className="u-row"><button className="u-btn" onClick={() => setMarks({})}>Read them again</button></div>
     </div>
@@ -427,7 +428,7 @@ export function Odd({ ctx }: { ctx: GameCtx }) {
       <Bar v={r / rounds.length} />
       <h2 className="u-center sg-title">Which one doesn’t belong? 🤔</h2>
       <Choices opts={cur.items.map(i => i.w)} onPick={pick} marks={marks} cols={2}
-        render={o => { const it = cur.items.find(x => x.w === o)!; return <span className="sg-oddcard"><Pic p={it.p} /><span>{it.w}</span></span>; }} />
+        render={o => { const it = cur.items.find(x => x.w === o)!; return <span className="sg-oddcard"><Pic p={it.p} w={it.w} /><span>{it.w}</span></span>; }} />
       {why && <div className="sg-why"><p>🧠 The others are all <b>“{cur.group}”</b>. <b>{cur.odd.w}</b> is <b>“{cur.odd.group}”</b>!</p>
         <p className="u-small">Can you think of another reason? Say it in English or Japanese!</p>
         <button className="u-btn u-main u-big-btn" onClick={next}>Next ➜</button></div>}
@@ -451,7 +452,7 @@ export function Riddle({ ctx }: { ctx: GameCtx }) {
     const w = cur.it.w; const letters = w.replace(/[^A-Za-z]/g, '').length;
     const c: any[] = [`I’m in the “${cur.it.group}” group.`, `I have ${letters} letters.`, `I start with “${w[0]}”.`];
     if (cur.it.j && cur.it.j.toLowerCase() !== w.toLowerCase()) c.push(<span lang="ja">In Japanese: {cur.it.j}</span>);
-    c.push(<span>Here I am: <span className="sg-cluepic"><Pic p={cur.it.p} /></span></span>);
+    c.push(<span>Here I am: <span className="sg-cluepic"><Pic p={cur.it.p} w={cur.it.w} /></span></span>);
     return c;
   }, [cur]);
   if (!cur) return null;
@@ -509,7 +510,7 @@ export function Secret({ ctx }: { ctx: GameCtx }) {
   return (
     <div className="sg-secret">
       <p className="u-center u-muted">Guess the secret {L}-letter word from this unit! 🟩 right place, 🟨 in the word, ⬜ not in the word.</p>
-      <div className="sg-hintpic">{showPic ? <><Pic p={target.p} /><span className="u-small">Picture hint!</span></> : <span className="u-small">Picture hint after 3 guesses…</span>}</div>
+      <div className="sg-hintpic">{showPic ? <><Pic p={target.p} w={target.w} /><span className="u-small">Picture hint!</span></> : <span className="u-small">Picture hint after 3 guesses…</span>}</div>
       <div className={'sg-grid' + (shake ? ' u-shake' : '')} style={{ gridTemplateColumns: `repeat(${L},1fr)` }}>
         {grid.map((g, r) => Array.from({ length: L }, (_, i) => {
           const done = r < rows.length; const s = done ? score(rows[r], t)[i] : '';
@@ -643,14 +644,14 @@ export function Gomoku({ ctx }: { ctx: GameCtx }) {
       <div className="sg-board" style={{ gridTemplateColumns: `repeat(${N},1fr)` }}>
         {cells.map((it, i) => (
           <button key={i} className={'sg-gcell' + (own[i] !== null ? ' taken' : '')} style={own[i] !== null ? { background: TEAM_COL[own[i]!] } : undefined} onClick={() => open(i)} aria-label={own[i] !== null ? TEAM_NM[own[i]!] + ' stone' : it.w}>
-            {own[i] !== null ? <span className="sg-stone">{own[i] === 0 ? '⭕' : '✖️'}</span> : <Pic p={it.p} />}
+            {own[i] !== null ? <span className="sg-stone">{own[i] === 0 ? '⭕' : '✖️'}</span> : <Pic p={it.p} w={it.w} />}
           </button>
         ))}
       </div>
       {ask && (
         <div className="u-veil" onClick={e => { if (e.target === e.currentTarget) setAsk(null); }}>
           <div className="u-dlg sg-say">
-            <div className="u-big"><Pic p={cells[ask.i].p} /></div>
+            <div className="u-big"><Pic p={cells[ask.i].p} w={cells[ask.i].w} /></div>
             <p className="sg-sentence">{ask.s}</p>
             <div className="u-row"><button className="u-btn" onClick={() => say(ask.s)}>🔊 Listen</button></div>
             <div className="u-row"><button className="u-btn u-main u-big-btn" onClick={() => said(true)}>✓ We said it!</button><button className="u-btn" onClick={() => said(false)}>✗ Not yet</button></div>
@@ -689,7 +690,7 @@ export function HeadsUp({ ctx }: { ctx: GameCtx }) {
   return (
     <div className={'sg-heads ' + flashC}>
       <div className="u-stats"><span>✅ {got.length}</span><span>{ctx.relax ? `${got.length} / ${goal}` : `⏱ ${left}s`}</span></div>
-      <div className="sg-hcard"><div className="u-big"><Pic p={it.p} /></div><div className="sg-hword">{it.w}</div>
+      <div className="sg-hcard"><div className="u-big"><Pic p={it.p} w={it.w} /></div><div className="sg-hword">{it.w}</div>
         <ul className="sg-hclues">{clues.map((c, k) => <li key={k}>{c}</li>)}</ul></div>
       <div className="sg-hbtns"><button className="sg-hpass" onClick={() => next(false)}>⏭ Pass</button><button className="sg-hok" onClick={() => next(true)}>✓ Got it!</button></div>
     </div>
@@ -815,7 +816,7 @@ export function GuessWho({ ctx }: { ctx: GameCtx }) {
         {people.map((p, i) => (
           <button key={i} className={'sg-person' + (down.includes(i) ? ' down' : '') + (guessMode ? ' guessing' : '') + (over && i === secret ? ' found' : '')} onClick={() => tapPerson(i)} aria-label={p.name}>
             <span className="sg-face">{p.face}</span><b>{p.name}</b>
-            <span className="sg-likes">{p.has.map(k => <span key={k}><Pic p={qs[k].it.p} /></span>)}</span>
+            <span className="sg-likes">{p.has.map(k => <span key={k}><Pic p={qs[k].it.p} w={qs[k].it.w} /></span>)}</span>
           </button>
         ))}
       </div>
@@ -900,7 +901,7 @@ export function Corners({ ctx }: { ctx: GameCtx }) {
         {corners.map((it, i) => (
           <div key={i} className={'sg-corner' + (phase === 'boom' && i === bomb ? ' boom' : '') + (phase === 'boom' && i === gold ? ' gold' : '')} style={{ background: CC[i] }}>
             <span className="sg-cnum">{['🔴', '🔵', '🟢', '🟡'][i]}</span>
-            {phase === 'boom' && i === bomb ? <span className="sg-cbig">💥</span> : <Pic p={it.p} />}
+            {phase === 'boom' && i === bomb ? <span className="sg-cbig">💥</span> : <Pic p={it.p} w={it.w} />}
             <b>{it.w}</b>{sent && <small>{statementFor(it, ctx.gid)}</small>}
             {phase === 'boom' && <em>{i === bomb ? 'BOOM! Sit down 😵' : i === gold ? '⭐ Double points!' : 'Safe!'}</em>}
           </div>
@@ -936,7 +937,7 @@ export function Charades({ ctx }: { ctx: GameCtx }) {
     <div className="u-sent">
       <p className="u-center u-muted">The performer peeks and acts it out with no words. Everyone else guesses in English!</p>
       <div className="sg-hcard">
-        {peek || shown ? <><div className="u-big"><Pic p={it.p} /></div><div className="sg-hword">{it.w}</div></> : <button className="u-btn u-main u-big-btn" onClick={doPeek}>👀 Performer: tap to peek</button>}
+        {peek || shown ? <><div className="u-big"><Pic p={it.p} w={it.w} /></div><div className="sg-hword">{it.w}</div></> : <button className="u-btn u-main u-big-btn" onClick={doPeek}>👀 Performer: tap to peek</button>}
       </div>
       <p className="u-center u-q">Guess like this: “{guessQuestion(it)}”</p>
       <p className="u-center u-small">Answer: “Yes, I am. / Yes, I can. / Yes, it is.” or “No…”</p>
@@ -1081,12 +1082,12 @@ export function Sharknado({ ctx }: { ctx: GameCtx }) {
       {fx && <p className="u-center sg-fx">{fx}</p>}
       <div className="sg-shark">{cards.map((cd, i) => (
         <button key={i} className={'sg-scard' + (cd.open ? ' open ' + cd.fx : '')} onClick={() => !cd.open && !fx && setAsk(i)} aria-label={cd.open ? cd.fx : cd.it.w}>
-          {cd.open ? (cd.fx === 'points' ? <b>+{cd.pts}</b> : <span>{cd.fx === 'shark' ? '🦈' : '🌪️'}</span>) : <><Pic p={cd.it.p} /><small>{cd.it.w}</small></>}
+          {cd.open ? (cd.fx === 'points' ? <b>+{cd.pts}</b> : <span>{cd.fx === 'shark' ? '🦈' : '🌪️'}</span>) : <><Pic p={cd.it.p} w={cd.it.w} /><small>{cd.it.w}</small></>}
         </button>
       ))}</div>
       {ask !== null && (
         <div className="u-veil" onClick={e => { if (e.target === e.currentTarget) setAsk(null); }}>
-          <div className="u-dlg sg-say"><div className="u-big"><Pic p={cards[ask].it.p} /></div><p className="sg-sentence">{TEAM_NM[turn]} team, say: <b>{cards[ask].it.w}</b></p>
+          <div className="u-dlg sg-say"><div className="u-big"><Pic p={cards[ask].it.p} w={cards[ask].it.w} /></div><p className="sg-sentence">{TEAM_NM[turn]} team, say: <b>{cards[ask].it.w}</b></p>
             <div className="u-row"><button className="u-btn" onClick={() => say(cards[ask].it.w)}>🔊</button><button className="u-btn u-main u-big-btn" onClick={() => flip(true)}>✓ Said it, flip!</button><button className="u-btn" onClick={() => flip(false)}>✗ Not yet</button></div></div>
         </div>
       )}
@@ -1114,12 +1115,12 @@ export function Missing({ ctx }: { ctx: GameCtx }) {
     <div>
       <div className="u-stats"><span>Round {r + 1} / {ROUNDS}</span><label className="u-sel">Cards <select value={n} onChange={e => setN(+e.target.value)} disabled={phase !== 'look'}>{[4, 5, 6, 7, 8].map(x => <option key={x}>{x}</option>)}</select></label></div>
       {phase === 'dark' ? <div className="sg-dark">🙈 Close your eyes!<br /><span lang="ja">目をとじて！</span></div> : (
-        <div className="sg-mgrid">{(phase === 'look' ? set : rest).map((it, i) => <div key={it.w + i} className="sg-mcard"><Pic p={it.p} /><span>{it.w}</span></div>)}{phase !== 'look' && <div className="sg-mcard q">?</div>}</div>
+        <div className="sg-mgrid">{(phase === 'look' ? set : rest).map((it, i) => <div key={it.w + i} className="sg-mcard"><Pic p={it.p} w={it.w} /><span>{it.w}</span></div>)}{phase !== 'look' && <div className="sg-mcard q">?</div>}</div>
       )}
       {phase === 'look' && <div className="u-row"><button className="u-btn" onClick={() => set.forEach((it, k) => setTimeout(() => say(it.w), k * 900))}>🔊 Say them all</button><button className="u-btn u-main u-big-btn" onClick={hide}>Ready! Hide one ➜</button></div>}
       {(phase === 'guess' || phase === 'done') && <>
         <p className="u-center u-q">What’s missing?</p>
-        <Choices opts={opts.map(o => o.w)} onPick={pick} marks={marks} cols={2} render={o => { const it = opts.find(x => x.w === o)!; return <span className="sg-oddcard"><Pic p={it.p} /><span>{it.w}</span></span>; }} />
+        <Choices opts={opts.map(o => o.w)} onPick={pick} marks={marks} cols={2} render={o => { const it = opts.find(x => x.w === o)!; return <span className="sg-oddcard"><Pic p={it.p} w={it.w} /><span>{it.w}</span></span>; }} />
         {phase === 'done' && <div className="u-row"><button className="u-btn u-main u-big-btn" onClick={next}>Next round ➜</button></div>}
       </>}
     </div>
@@ -1157,7 +1158,7 @@ export function ShellShuffle({ ctx }: { ctx: GameCtx }) {
       <div className="sg-shell" style={{ height: '11rem' }}>
         {cards.map((it, i) => (
           <button key={i} className={'sg-shellcard' + (phase === 'show' || phase === 'done' && (i === reveal || i === target) ? ' up' : '') + (phase === 'done' && i === target ? ' hit' : '')} style={{ left: `calc(${(pos[i] ?? i) * (100 / cards.length)}% + ${50 / cards.length}% - 3.5rem)`, transition: `left ${ms}ms ease-in-out` }} onClick={() => tap(i)} aria-label={phase === 'show' || phase === 'done' ? it.w : 'Card'}>
-            {phase === 'show' || phase === 'done' && (i === reveal || i === target) ? <><Pic p={it.p} /><span>{it.w}</span></> : '❓'}
+            {phase === 'show' || phase === 'done' && (i === reveal || i === target) ? <><Pic p={it.p} w={it.w} /><span>{it.w}</span></> : '❓'}
           </button>
         ))}
       </div>
@@ -1219,7 +1220,7 @@ export function MapGame({ ctx }: { ctx: GameCtx }) {
         {Array.from({ length: G * G }, (_, i) => {
           const r = Math.floor(i / G), c = i % G; const here = mode === 'guide' ? me.r === r && me.c === c : start.r === r && start.c === c; const pl = layout[i];
           return <button key={i} className={'sg-mcell' + (pl ? ' place' : '') + (mode === 'guide' && i === guideTarget ? ' goal' : '') + (result && route && mode === 'listen' && i === route.target ? ' ' + 'hit' : '')} onClick={() => tapCell(i)} aria-label={pl ? pl.w : here ? 'You' : 'Road'}>
-            {here ? <span className="sg-me">🧒<i>{mode === 'guide' ? arrow : '⬆️'}</i></span> : pl ? <><Pic p={pl.p} /><small>{pl.w}</small></> : null}
+            {here ? <span className="sg-me">🧒<i>{mode === 'guide' ? arrow : '⬆️'}</i></span> : pl ? <><Pic p={pl.p} w={pl.w} /><small>{pl.w}</small></> : null}
           </button>;
         })}
       </div>

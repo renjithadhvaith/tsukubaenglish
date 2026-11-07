@@ -9,6 +9,7 @@ import { say } from '../lib/speech';
 import { sfx } from '../lib/sfx';
 import { Criteria, Dialogue, Plan } from './langacts';
 import './activities.css';
+import { VocabularyEmoji } from '../components/vocabemoji';
 
 function shuffle<T>(a: T[]): T[] { const r = a.slice(); for (let i = r.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); const t = r[i]; r[i] = r[j]; r[j] = t; } return r; }
 const rand = <T,>(a: T[]): T => a[Math.floor(Math.random() * a.length)];
@@ -136,7 +137,7 @@ export function DesertIsland({ ctx }: { ctx: GameCtx }) {
       <Criteria purpose="Survive on the island and win the twist votes." gap="Each group’s 3 items are secret until they reveal them, and the twist cards are unknown." build="Groups choose their own items and invent creative uses, with reasons." />
       <Dialogue lines={[['A', 'What will you take?'], ['B', L <= 0 ? 'We want a rope. We can climb trees with it.' : 'We will take a rope because we can make a swing with it.'], ['A', '⛈️ A storm is coming! What will you do?'], ['B', L <= 0 ? 'We have an umbrella! Ha ha!' : 'We will use the frying pan as a helmet!']]} />
       <p className="u-center"><b>Frame:</b> {frame}</p>
-      <div className="la-grid">{items.map(([w, p]) => <button key={w} className="la-opt" onClick={() => { if (phase === 'pick') { setPop(x => ({ ...x, [w]: (x[w] || 0) + 1 })); sfx.tick(); } else say(w); }}><span className="la-pic">{p}</span><span>{w}</span>{pop[w] ? <i>{pop[w]}</i> : null}</button>)}</div>
+      <div className="la-grid">{items.map(([w, p]) => <button key={w} className="la-opt" onClick={() => { if (phase === 'pick') { setPop(x => ({ ...x, [w]: (x[w] || 0) + 1 })); sfx.tick(); } else say(w); }}><VocabularyEmoji word={w} p={p} className="la-pic" /><span>{w}</span>{pop[w] ? <i>{pop[w]}</i> : null}</button>)}</div>
       {phase === 'pick' ? <div className="u-row"><p className="u-muted">Each group: choose 3 items secretly. Then reveal, and tap the items each group chose.</p><button className="u-btn u-main u-big-btn" onClick={() => { setPhase('twist'); nextTwist(); }}>🌀 Twist card!</button></div> : (
         <div className="la-layer">
           <p className="la-q">{twist}</p>

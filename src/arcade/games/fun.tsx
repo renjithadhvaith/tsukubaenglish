@@ -120,7 +120,7 @@ export function Balloon({ ctx }: { ctx: GameCtx }) {
           const glow = hint && !b.popped && b.it.w === target.w;
           return (
             <button key={b.id} className={'u-bal' + (b.gold ? ' gold' : '') + (b.popped ? ' popped' : '') + (glow ? ' hint' : '') + (b.bad ? ' u-bshake' : '')} style={{ left: b.x + '%', top: b.y + '%' }} onClick={() => tap(b)} aria-label={word ? b.it.w : 'Balloon'}>
-              {b.popped ? '💥' : t !== null ? <span className="u-bal-txt" style={{ fontSize: balSize(t) + 'rem' }}>{t}</span> : <Pic p={b.it.p} />}
+              {b.popped ? '💥' : t !== null ? <span className="u-bal-txt" style={{ fontSize: balSize(t) + 'rem' }}>{t}</span> : <Pic p={b.it.p} w={b.it.w} />}
             </button>
           );
         })}
@@ -175,11 +175,11 @@ export function Whack({ ctx }: { ctx: GameCtx }) {
   return (
     <div>
       <div className="u-stats"><span>⭐ {score}</span><span>{ctx.relax ? `${hits} / ${goal}` : `⏱ ${left}s`}</span>
-        {reading ? <span className="u-target"><Pic p={target.p} /></span> : <button className="u-btn" onClick={() => say(target.w)}>🔊 Again</button>}</div>
+        {reading ? <span className="u-target"><Pic p={target.p} w={target.w} /></span> : <button className="u-btn" onClick={() => say(target.w)}>🔊 Again</button>}</div>
       <div className="u-holes">
         {holes.map((h, i) => (
           <button key={i} className={'u-hole' + (h ? ' up' : '') + (h?.hit ? ' ' + h.hit : '')} onClick={() => whack(i)} aria-label={h ? (reading ? h.it.w : 'Mole') : 'Empty hole'}>
-            {h && <span className="u-mole"><span className="u-mole-face" aria-hidden="true">🐹</span><span className="u-mole-card">{reading || ctx.choice === 'word' ? <span className="u-w">{h.it.w}</span> : <Pic p={h.it.p} />}</span></span>}
+            {h && <span className="u-mole"><span className="u-mole-face" aria-hidden="true">🐹</span><span className="u-mole-card">{reading || ctx.choice === 'word' ? <span className="u-w">{h.it.w}</span> : <Pic p={h.it.p} w={h.it.w} />}</span></span>}
           </button>
         ))}
       </div>
@@ -213,7 +213,7 @@ export function Karuta({ ctx }: { ctx: GameCtx }) {
       <div className="u-kgrid">
         {requiredAt(orders, p).map(c => (
           <button key={c.w} className={'u-kcard' + (left.includes(c) ? '' : ' gone')} onClick={() => tap(p, c)} aria-label={ctx.choice === 'word' ? c.w : 'Card'}>
-            {ctx.choice === 'word' ? <span className="u-w">{c.w}</span> : <Pic p={c.p} />}
+            {ctx.choice === 'word' ? <span className="u-w">{c.w}</span> : <Pic p={c.p} w={c.w} />}
           </button>
         ))}
       </div>
@@ -270,7 +270,7 @@ export function Bomb({ ctx }: { ctx: GameCtx }) {
   return (
     <div className="u-bomb">
       <div className="u-bomb-ic shake" aria-hidden="true">💣</div>
-      <div className="u-big"><Pic p={it.p} /></div>
+      <div className="u-big"><Pic p={it.p} w={it.w} /></div>
       {frame ? <p className="u-q">{frame}</p> : null}
       <div className="u-cw">{showWord ? it.w : ''}</div>
       <div className="u-row">
@@ -311,7 +311,7 @@ export function Beat({ ctx }: { ctx: GameCtx }) {
       <div className="u-beat">
         {grid.map((it, i) => (
           <div key={i} className={'u-bcell' + (pos === i ? ' on' : '')} aria-label={it.w}>
-            {mystery && pos !== i ? <span className="u-pic">❓</span> : mystery ? <span className="u-pic">🙈</span> : <Pic p={it.p} />}
+            {mystery && pos !== i ? <span className="u-pic">❓</span> : mystery ? <span className="u-pic">🙈</span> : <Pic p={it.p} w={it.w} />}
             {!ctx.tv && !mystery && <span className="u-os">{it.w}</span>}
           </div>
         ))}
@@ -356,7 +356,7 @@ export function Mystery({ ctx }: { ctx: GameCtx }) {
     <div>
       <div className="u-stats"><span>Picture {r + 1} / {ROUNDS}</span><span>⭐ {score}</span><span>Points now: {Math.max(1, 12 - gone.length)}</span></div>
       <div className="u-mys" onPointerMove={e => { const b = (e.currentTarget as HTMLElement).getBoundingClientRect(); setXy({ x: ((e.clientX - b.left) / b.width) * 100, y: ((e.clientY - b.top) / b.height) * 100 }); }}>
-        <div className="u-mys-pic"><Pic p={it.p} /></div>
+        <div className="u-mys-pic"><Pic p={it.p} w={it.w} /></div>
         {!spot && <div className="u-mys-tiles">{Array.from({ length: 12 }, (_, i) => <button key={i} className={'u-tile' + (gone.includes(i) ? ' gone' : '')} onClick={() => !gone.includes(i) && setGone([...gone, i])} aria-label="Remove tile" />)}</div>}
         {spot && !solved && <div className="u-spot" style={{ background: `radial-gradient(circle at ${xy.x}% ${xy.y}%, transparent 0, transparent 14%, rgba(0,0,0,.96) 17%)` }} />}
         {solved && <div className="u-mys-name">{it.w}</div>}
@@ -415,7 +415,7 @@ export function Sound({ ctx }: { ctx: GameCtx }) {
     <div>
       <Progress v={r / rounds.length} />
       <div className="u-qbox">
-        <div className="u-big"><Pic p={cur.key.p} /></div>
+        <div className="u-big"><Pic p={cur.key.p} w={cur.key.w} /></div>
         <div className="u-cw">{hl(cur.key.w)}</div>
         <p className="u-q">{cur.kind === 'start' ? 'Which one starts with the same sound?' : 'Which one ends with the same sound?'}</p>
         <button className="u-btn" onClick={ask}>🔊 Listen</button>
@@ -458,7 +458,7 @@ export function Spell({ ctx }: { ctx: GameCtx }) {
   return (
     <div className="u-spell">
       <p className="u-cnt u-center">Word {r + 1} of {words.length}, level {level}</p>
-      <div className="u-big u-center"><Pic p={it.p} /></div>
+      <div className="u-big u-center"><Pic p={it.p} w={it.w} /></div>
       <div className="u-letters" aria-live="polite">
         {w.split('').map((ch, i) => {
           const bi = blanks.indexOf(i);
@@ -524,7 +524,7 @@ export function Wheel({ ctx }: { ctx: GameCtx }) {
       {res && (
         <div className="u-wres">
           <h2>{TEAM_NAMES[turn]} team: {res.s}</h2>
-          {res.s !== 'Teacher’s turn!' && <div className="u-big"><Pic p={res.it.p} /></div>}
+          {res.s !== 'Teacher’s turn!' && <div className="u-big"><Pic p={res.it.p} w={res.it.w} /></div>}
           {res.s === 'Make a sentence' && <p className="u-q">{sentenceFor(res.it)}</p>}
           {res.s === 'Teacher’s turn!' && <p className="u-q">The teacher says a word. Everyone answers!</p>}
           {res.s !== 'Teacher’s turn!' && (clue
@@ -568,13 +568,13 @@ function ShopBudget({ ctx, menu }: { ctx: GameCtx; menu: Item[] }) {
       <div className="u-stats"><span>Customer {r + 1} / {R}</span><span>💴 Budget: {budget} yen</span><span className={wiggle ? 'u-shake' : ''}>🧾 Total: {total} yen</span></div>
       <p className="u-q u-center">Order a lunch: one food {has.food ? '✓' : ''}, one drink {has.drink ? '✓' : ''} and one dessert {has.dessert ? '✓' : ''}.</p>
       <div className={'u-tray' + (wiggle ? ' u-shake' : '')}>
-        {tray.length ? tray.map((i, k) => <button key={k} className="u-titem" onClick={() => !order && setTray(tray.filter((_, x) => x !== k))}><Pic p={i.p} /><span>{i.w}</span></button>) : <span className="u-muted">Your tray is empty. Tap the menu!</span>}
+        {tray.length ? tray.map((i, k) => <button key={k} className="u-titem" onClick={() => !order && setTray(tray.filter((_, x) => x !== k))}><Pic p={i.p} w={i.w} /><span>{i.w}</span></button>) : <span className="u-muted">Your tray is empty. Tap the menu!</span>}
       </div>
       {order ? <div className="u-center"><p className="u-q">Say it: “{order}”</p><p className="u-q">“That’s {total} yen.”</p><button className="u-btn u-main u-big-btn" onClick={next}>Next customer ➜</button></div>
         : <div className="u-row"><button className="u-btn u-main u-big-btn" onClick={finish} disabled={!tray.length}>Order!</button></div>}
       {groups.map(G => (
         <div key={G.g}><h3 className="u-menu-h">{G.g}</h3>
-          <div className="u-menu">{G.items.map(i => <button key={i.w} className="u-mitem" onClick={() => add(i)}><Pic p={i.p} /><span>{i.w}</span><b>{i.price} yen</b></button>)}</div>
+          <div className="u-menu">{G.items.map(i => <button key={i.w} className="u-mitem" onClick={() => add(i)}><Pic p={i.p} w={i.w} /><span>{i.w}</span><b>{i.price} yen</b></button>)}</div>
         </div>
       ))}
     </div>
@@ -601,7 +601,7 @@ function ShopPrice({ ctx, menu }: { ctx: GameCtx; menu: Item[] }) {
   return (
     <div>
       <Progress v={r / order.length} />
-      <div className="u-qbox"><div className="u-big"><Pic p={it.p} /></div><div className="u-cw">{it.w}</div><p className="u-q">How much is it?</p></div>
+      <div className="u-qbox"><div className="u-big"><Pic p={it.p} w={it.w} /></div><div className="u-cw">{it.w}</div><p className="u-q">How much is it?</p></div>
       <Options items={items} mode="word" onPick={pick} marks={marks} />
     </div>
   );

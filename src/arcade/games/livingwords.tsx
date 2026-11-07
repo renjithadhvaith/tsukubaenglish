@@ -11,6 +11,7 @@ import { Pic } from '../components/ui';
 import { speakLine, stopSpeech } from '../lib/speech';
 import { sfx } from '../lib/sfx';
 import './livingwords.css';
+import { vocabArtFor } from '../data/vocabEmoji';
 
 type Step = [t: 'A' | 'L' | 'W' | 'P', kf: any[] | ((i: number, n: number) => any[]), dur: number, o?: { st?: number; it?: number; ez?: string; d?: number }];
 type Fx = [e: string, mode: 'rise' | 'fall' | 'burst' | 'trail' | 'drop' | 'big' | 'across' | 'orbit', n: number, d?: number];
@@ -138,7 +139,7 @@ const lowDev = () => { try { return (navigator.hardwareConcurrency || 8) <= 4; }
 const wait = (ms: number) => new Promise(r => setTimeout(r, ms));
 
 /** play one act on the stage. els: actor, word, letters, pic, fx layer. Returns when done. */
-async function perform(act: Act, els: { actor: HTMLElement; word?: HTMLElement | null; letters: HTMLElement[]; pic?: HTMLElement | null; fx: HTMLElement; fxb?: HTMLElement | null; stage: HTMLElement }, speed = 1, hide = false) {
+async function perform(act: Act, els: { actor: HTMLElement; word?: HTMLElement | null; letters: HTMLElement[]; pic?: HTMLElement | null; fx: HTMLElement; fxb?: HTMLElement | null; stage: HTMLElement }, speed = 1, hide = false, word = '') {
   const all: Animation[] = [];
   const red = reduced(); const k = red ? 0.6 : 1 / speed;
   const targets = (t: Step[0]): HTMLElement[] => t === 'A' ? [els.actor] : t === 'W' ? (els.word ? [els.word] : [els.actor]) : t === 'P' ? (els.pic ? [els.pic] : []) : (els.letters.length ? els.letters : [els.actor]);
@@ -152,16 +153,17 @@ async function perform(act: Act, els: { actor: HTMLElement; word?: HTMLElement |
     });
   }
   /* 🤔 Guess: no give-away pictures (big sun, sunglasses…), only the moving bits */
-  if (!red && act.fx) for (const f of act.fx) if (!hide || (f[1] !== 'big' && f[1] !== 'drop')) particles(els, f, k);
+  if (!red && act.fx) for (const f of act.fx) if (!hide || (f[1] !== 'big' && f[1] !== 'drop')) particles(els, f, k, word);
   await Promise.all(all.map(a => a.finished.catch(() => null)));
 }
-function particles(els: { fx: HTMLElement; fxb?: HTMLElement | null; actor: HTMLElement; stage: HTMLElement }, [e, mode, n0, d = 0]: Fx, k: number) {
+function particles(els: { fx: HTMLElement; fxb?: HTMLElement | null; actor: HTMLElement; stage: HTMLElement }, [e, mode, n0, d = 0]: Fx, k: number, word = '') {
+  const art = vocabArtFor(word, e); /* 🧸 the word's own clay picture (data/vocabEmoji.ts) when the effect is its emoji */
   const n = lowDev() ? Math.ceil(n0 / 2) : n0;
   const sr = els.stage.getBoundingClientRect(); const ar = els.actor.getBoundingClientRect();
   const z = sr.width / (els.stage.offsetWidth || sr.width || 1) || 1; /* CSS zoom (🔎 Fit) */
   const W = sr.width / z, H = sr.height / z; const cx = (ar.left - sr.left + ar.width / 2) / z, cy = (ar.top - sr.top + ar.height / 2) / z, aw = ar.width / z, ah = ar.height / z;
   for (let i = 0; i < n; i++) {
-    const s = document.createElement('span'); s.className = 'lw-p u-pic' + (mode === 'big' ? ' lw-pbig' : ''); /* u-pic: 3D / drawing mode swaps in the picture */ s.textContent = e; (mode === 'big' && els.fxb ? els.fxb : els.fx).appendChild(s);
+    const s = document.createElement('span'); s.className = 'lw-p u-pic' + (mode === 'big' ? ' lw-pbig' : ''); /* u-pic: 3D / drawing mode swaps in the picture */ if (art) { s.className = 'lw-p ua-vocab' + (mode === 'big' ? ' lw-pbig' : ''); s.dataset.vocab = art.key; const im = document.createElement('img'); im.className = 'ua-vocab-img'; im.src = art.src; im.alt = ''; im.draggable = false; im.onerror = () => { s.className = 'lw-p u-pic' + (mode === 'big' ? ' lw-pbig' : ''); delete s.dataset.vocab; s.textContent = e; }; s.appendChild(im); } else s.textContent = e; (mode === 'big' && els.fxb ? els.fxb : els.fx).appendChild(s);
     const R = (a: number, b: number) => a + Math.random() * (b - a);
     let x0 = cx, y0 = cy, kf: any[] = [], dur = 1600;
     if (mode === 'rise') { x0 = cx + R(-aw / 2, aw / 2); y0 = cy - ah * 0.2; kf = [{ transform: 'translate(0,0) scale(.6)', opacity: 0 }, { opacity: 1, offset: 0.2 }, { transform: `translate(${R(-30, 30)}px,${-R(90, 170)}px) scale(1.1)`, opacity: 0 }]; dur = R(1300, 2000); }
@@ -202,7 +204,7 @@ export function LivingWords({ ctx }: { ctx: GameCtx }) {
   const play = async (it: LW, say = true, sayFirst = false) => {
     if (!actor.current) return; const id = ++playId.current; clear(); setBusy(true);
     if (say && sayFirst) speakLine(it.w);
-    await perform(ACTS[it.a], els(), speed, !say);
+    await perform(ACTS[it.a], els(), speed, !say, it.w);
     if (!alive.current || id !== playId.current) return;
     if (say && !sayFirst) speakLine(it.w);
     setBusy(false);
@@ -272,7 +274,7 @@ export function LivingWords({ ctx }: { ctx: GameCtx }) {
         <div className="lw-floor" aria-hidden="true" />
         <div className="lw-actor" ref={actor} key={(cur ? cur.w : '') + ':' + showWord}>
           {showWord ? <>
-            {cur && cur.p && <Pic p={cur.p} className="lw-pic" />}
+            {cur && cur.p && <Pic p={cur.p} w={cur.w} className="lw-pic" />}
             <div className="lw-word" aria-label={cur ? cur.w : ''}>{letters.map((ch, k) => <span key={k} className="lw-l">{ch === ' ' ? '\u00a0' : ch}</span>)}</div>
           </> : <div className="lw-mochi" aria-label="Mochi"><i className="lw-eye" /><i className="lw-eye" /><i className="lw-blush" /><i className="lw-blush r" /></div>}
         </div>
@@ -281,7 +283,7 @@ export function LivingWords({ ctx }: { ctx: GameCtx }) {
       <div className="lw-cue">{cue || '\u00a0'}</div>
       {mode === 'guess' && <div className="lw-opts">
         {opts.map(o => <button key={o.w} className={'u-btn lw-opt' + (out.includes(o.w) ? ' out' : '') + (solved && o.w === cur.w ? ' ok' : '')} disabled={out.includes(o.w) || (solved && o.w !== cur.w)} onClick={() => guess(o)}>
-          {o.p && <Pic p={o.p} />}<b>{o.w}</b></button>)}
+          {o.p && <Pic p={o.p} w={o.w} />}<b>{o.w}</b></button>)}
       </div>}
       <div className="lw-bar">
         <button className="u-btn" disabled={!cur} onClick={() => cur && (mode === 'guess' && !solved ? play(cur, false) : play(cur, true, true))}>🔁 Again</button>
