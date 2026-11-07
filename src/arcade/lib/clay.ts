@@ -29,7 +29,7 @@ const DARK = `--clay-top:color-mix(in srgb, var(--u-card) 82%, #FFFFFF); --clay-
 /* 💬 Tsunagi's speech bubble at night. Each dark scene gets clay tinted from its own sky, soft off-white text,
    a gentle secondary tone for Japanese, an accent for highlighted words, and a faint rim of the scene's light
    (lamplight, neon, starlight …) instead of a glow. Values: [top, bottom, text, Japanese, accent, rim light r,g,b, shadow r,g,b].
-   A new dark town skin only needs one line in BUBBLES (keyed by its id, set as data-town on <html> by townskin.tsx). */
+   A new dark town skin only needs one line in BUBBLES and one in SURFACES (keyed by its id, set as data-town on <html> by townskin.tsx). */
 type Bub = [string, string, string, string, string, string, string];
 const bub = ([top, bottom, ink, ja, em, rim, sh]: Bub) => `--tsu-bub-top:${top}; --tsu-bub-bottom:${bottom}; --tsu-bub-tail:color-mix(in srgb, ${top} 55%, ${bottom});
   --tsu-bub-ink:${ink}; --tsu-bub-ja:${ja}; --tsu-bub-ja-op:1; --tsu-bub-em:${em};
@@ -44,10 +44,33 @@ const BUBBLES: Record<string, Bub> = {
   starry: ['#2C4E98', '#162D66', '#FFF8E3', '#D3DCF5', '#FFE27A', '255,226,122', '8,22,64'], /* star gold */
   desert: ['#6E3618', '#3D1B0A', '#FFF3E6', '#F3D6BC', '#FFC07A', '255,180,110', '42,18,6'], /* sunset sand */
 };
+/* 🌙 Panels and controls in the dark town skins. townskin.tsx gives every dark skin one shared dark palette, but the
+   clay tokens stayed daytime (--clay-top white), so cards, panels (Pictures & look, Focus sounds, Class link …),
+   chips and buttons faded from white to navy under light text. Each dark skin now gets its own opaque clay surfaces,
+   tinted from its sky and lit by the same rim light as the speech bubble above (BUBBLES: accent, rim, shadow).
+   Values: [card (base), clay top (lit edge), soft (wells, inputs), muted text, main text, line (dashed borders)].
+   The greeting card's sky and the 3D island are scenery and keep their own tokens (--clay-sky*). */
+type Surf = [string, string, string, string, string, string];
+const SURFACES: Record<string, Surf> = {
+  night: ['#1C2759', '#2C3B78', '#27346B', '#C3CBEA', '#FFF6E6', '#5A6496'],
+  neon: ['#21104A', '#3A1B70', '#2D1760', '#CFC2F2', '#F8F3FF', '#6B4FA8'],
+  deep: ['#14173A', '#262A5C', '#1D2150', '#BFC4EC', '#EEF0FF', '#4A5090'],
+  alien: ['#082F33', '#0F4C50', '#0C3D41', '#B3E3D7', '#EBFFF9', '#2F7A72'],
+  starry: ['#183070', '#2A4C95', '#213F85', '#C9D4F2', '#FFF8E8', '#5272B8'],
+  desert: ['#3F1D0C', '#6A3417', '#552810', '#EBC9AA', '#FFF4E8', '#9A5A33'],
+};
+const surf = ([card, top, soft, muted, ink, line]: Surf, [, , , , em, rim, sh]: Bub) => `--u-card:${card}; --u-soft:${soft}; --u-muted:${muted}; --u-ink:${ink}; --u-line:${line};
+  --clay-top:${top}; --clay-accent:${em};
+  --clay-drop:0 14px 26px -12px rgba(${sh},.75), 0 3px 8px -2px rgba(${sh},.45), 0 0 0 1px rgba(${rim},.12);
+  --clay-in:inset 0 -5px 10px rgba(0,0,0,.28), inset 0 3px 6px rgba(${rim},.16);
+  --clay-press:0 3px 8px -4px rgba(${sh},.7), inset 0 3px 8px rgba(0,0,0,.40), inset 0 -2px 4px rgba(${rim},.10);
+  --clay-well:inset 0 3px 8px rgba(0,0,0,.40), inset 0 -2px 3px rgba(${rim},.10);`;
+/* :root raises these above townskin's own html.ua-town-dark:root palette; a dark skin without its own line uses Night Town's */
 const BUBBLE_CSS = `@media (prefers-color-scheme: dark){ html.ua-clay:not([data-theme="light"]){ ${bub(BUB_DARK)} } }
 html.ua-clay[data-theme="dark"]{ ${bub(BUB_DARK)} }
-html.ua-clay.ua-town-dark{ ${bub(BUBBLES.night!)} }
-${Object.entries(BUBBLES).map(([id, b]) => `html.ua-clay.ua-town-dark[data-town="${id}"]{ ${bub(b)} }`).join('\n')}`;
+html.ua-clay.ua-town-dark:root{ ${bub(BUBBLES.night!)} ${surf(SURFACES.night!, BUBBLES.night!)} }
+${Object.entries(BUBBLES).map(([id, b]) => `html.ua-clay.ua-town-dark:root[data-town="${id}"]{ ${bub(b)} ${SURFACES[id] ? surf(SURFACES[id]!, b) : ''} }`).join('\n')}
+html.ua-clay.ua-town-dark .ua input[type=range]{ accent-color:var(--clay-accent); }`;
 
 export const CLAY_CSS = `
 :root{ --ua-fast:250ms; --ua-emph:500ms; --ua-tap:70ms; --ua-stagger:40ms;
