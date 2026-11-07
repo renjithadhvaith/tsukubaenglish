@@ -1,4 +1,5 @@
 import { vpPlay, vpStop } from './voicepack';
+import { toPlainSpeech } from './pronounce';
 let enabled = true;
 let rateScale = 1; /* 🎛️ teacher knob: 0.8 slow · 1 normal · 1.15 fast */
 export function setRateScale(v: number) { rateScale = Math.max(0.6, Math.min(1.4, v || 1)); }
@@ -45,7 +46,7 @@ function tts(text: string, rate: number, h?: LineHandlers, retry = true) {
     ss.cancel();
     if (ss.paused) ss.resume();
     if (!voiceAlive()) { voice = null; pickVoice(); }
-    const sp = speakable(text);
+    const sp = speakable(toPlainSpeech(text)); /* Mt. → Mount, MEOW → Meow (same word count, so highlighting still lines up) */
     const u = new SpeechSynthesisUtterance(sp);
     u.lang = 'en-US'; u.rate = rate; if (voice) u.voice = voice;
     let started = false; let finished = false;

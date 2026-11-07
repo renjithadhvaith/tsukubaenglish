@@ -12,6 +12,7 @@ import {
   vpWords, vpPrefetch, estimateWords, getVoiceMode, setVoiceMode, voiceStatus, onVoiceChange,
   loadAllVoices, voiceMisses, clearVoiceMisses, vpKnows, vkey, CHEER_LINES,
 } from '../lib/voicepack';
+import { voiceExtraRow } from '../lib/pronounce';
 import { useLocks } from '../lib/locks';
 import { sfx } from '../lib/sfx';
 import './readalong.css';
@@ -105,7 +106,7 @@ export function VoiceCard() {
     return Array.from(m.entries()).filter(([k, t]) => !vpKnows(t) && k);
   }, [L.teacher, st.state, st.lines, copied]);
   const copy = async () => {
-    const tsv = missing.map(([k, t]) => k + '\t' + t.replace(/\t/g, ' ')).join('\n');
+    const tsv = missing.map(([, t]) => voiceExtraRow(t)).join('\n'); /* key ⇥ visible ⇥ speech (lib/pronounce.ts) */
     try { await navigator.clipboard.writeText(tsv); setCopied('✅ Copied ' + missing.length + ' lines. Paste them into step 3 of the voice notebook.'); }
     catch { setCopied('Copy failed: select the box below and copy by hand.'); }
   };
@@ -123,7 +124,7 @@ export function VoiceCard() {
         {missing.length > 0 && <><button className="ra-chip" onClick={copy}>📋 Copy for the voice notebook</button>
           <button className="ra-chip" onClick={() => { clearVoiceMisses(); setCopied(''); }}>🧹 Clear list</button></>}
         {copied && <div>{copied}</div>}
-        {copied.startsWith('Copy failed') && <textarea readOnly className="ra-tsv" value={missing.map(([k, t]) => k + '\t' + t).join('\n')} />}
+        {copied.startsWith('Copy failed') && <textarea readOnly className="ra-tsv" value={missing.map(([, t]) => voiceExtraRow(t)).join('\n')} />}
       </div>}
     </div>
   );
