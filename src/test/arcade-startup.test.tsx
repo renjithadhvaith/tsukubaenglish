@@ -27,10 +27,15 @@ describe('Arcade startup', () => {
       id: opened.id, enabled: true, version: 7, open_until: until, is_default: false, hash: null,
     } }));
     render(<Arcade />);
-    await waitFor(() => expect(document.querySelectorAll('button.u-cart')).toHaveLength(1));
-    const cart = document.querySelector('button.u-cart');
-    expect(cart?.textContent).toContain(opened.book);
-    expect(cart?.textContent).toContain(`Grade ${opened.grade}`);
+    // Home shows grades in the carousel by default (since 2026-11-03); each shown grade is one .gc-card.
+    await waitFor(() => expect(document.querySelectorAll('.gc-card')).toHaveLength(1));
+    const card = document.querySelector('.gc-card');
+    expect(card?.textContent).toContain(opened.book);
+    expect(card?.textContent).toContain(`Grade ${opened.grade}`);
+    // the other six grades stay locked, so none of them is shown
+    for (const g of DATA.filter(g => g.id !== opened.id)) {
+      expect(card?.textContent).not.toContain(`Grade ${g.grade}`);
+    }
     expect(document.body.textContent).not.toContain('Nothing is open right now');
     await waitFor(() => {
       const stored = JSON.parse(localStorage.getItem(LOCAL_KEY) || '{}') as Record<string, unknown>;

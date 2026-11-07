@@ -5,7 +5,9 @@
    a rounded font for English (Fredoka / Nunito) AND Japanese (M PLUS Rounded 1c), bigger 3D icons.
    "classic" = the old ink-outline look. Saved per device (store "look"), or ?look=classic|bubbly once. */
 import { store } from './core';
-import './clay'; /* 🧸 clay tokens + skin (only active with html.ua-clay) */
+/* 🧸 clay tokens + skin (only active with html.ua-clay). Imported by name and injected in start() below:
+   package.json has "sideEffects": false, so a bare `import './clay'` is dropped from the production build. */
+import { CLAY_CSS } from './clay';
 export type Look = 'clay' | 'bubbly' | 'classic';
 let look: Look = 'clay';
 export const getLook = () => look;
@@ -62,5 +64,7 @@ html.ua-bubbly .st-card{ border-radius:24px!important; }
   look = store.get<Look>('look', 'clay'); if (look !== 'bubbly' && look !== 'classic') look = 'clay';
   const ln = document.createElement('link'); ln.rel = 'stylesheet'; ln.href = 'https://fonts.googleapis.com/css2?family=M+PLUS+Rounded+1c:wght@500;700;800&display=swap'; document.head.appendChild(ln);
   const st = document.createElement('style'); st.textContent = CSS; document.head.appendChild(st);
+  /* same id as clay.ts uses, so the clay skin is never added twice */
+  if (!document.getElementById('ua-clay-css')) { const cs = document.createElement('style'); cs.id = 'ua-clay-css'; cs.textContent = CLAY_CSS; document.head.appendChild(cs); }
   apply();
 })();
