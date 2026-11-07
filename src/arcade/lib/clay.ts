@@ -70,7 +70,9 @@ const BUBBLE_CSS = `@media (prefers-color-scheme: dark){ html.ua-clay:not([data-
 html.ua-clay[data-theme="dark"]{ ${bub(BUB_DARK)} }
 html.ua-clay.ua-town-dark:root{ ${bub(BUBBLES.night!)} ${surf(SURFACES.night!, BUBBLES.night!)} }
 ${Object.entries(BUBBLES).map(([id, b]) => `html.ua-clay.ua-town-dark:root[data-town="${id}"]{ ${bub(b)} ${SURFACES[id] ? surf(SURFACES[id]!, b) : ''} }`).join('\n')}
-html.ua-clay.ua-town-dark .ua input[type=range]{ accent-color:var(--clay-accent); }`;
+html.ua-clay.ua-town-dark .ua input[type=range]{ accent-color:var(--clay-accent); }
+/* the 🔥 streak keeps its warm orange, lightened so it stays readable on dark clay (Day keeps #E8590C from arcade.css) */
+html.ua-clay.ua-town-dark .u-streak{ color:var(--u-streak-night, #FFB070); }`;
 
 export const CLAY_CSS = `
 :root{ --ua-fast:250ms; --ua-emph:500ms; --ua-tap:70ms; --ua-stagger:40ms;
