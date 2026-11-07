@@ -3,16 +3,34 @@
    A floating island with Mount Tsukuba's twin peaks (Nantai west, Nyotai east) in 紫峰 violet, rice paddies,
    round trees, a little red torii, clouds and the sun (moon in dark mode).
    - Arrives once: the forested slopes, then the violet ridge rise (bounce, 120 ms apart) while the camera settles. That is the
-     page's one "big moment"; nothing loops on its own.
+     page's one "big moment". The scenery never loops on its own; only the island's Tsunagi keeps moving (2026-11, Stage 3:
+     runs, looks around, waves, admires the mountain, 12 drawings a second) and naps after 40 s with nobody near,
+     which stops the drawing completely until someone points, taps, zooms in or scrolls back to it.
    - Point or drag over the card: the camera leans softly toward you (spring).
    - Tap the card (not a button): the peaks hop and the trees follow in a 40 ms ripple.
    - Draws ONLY while something moves, and never while off-screen or in a hidden tab (battery-friendly).
    - Low-end tablet, "reduce motion", 🎛️ Effects off, or no WebGL → a still drawing (SVG), no download.
-   Reuses the three.js loader from Tsukuba 3D Ride (same CDN file, downloaded once). */
+   Reuses the three.js loader from Tsukuba 3D Ride (same CDN file, downloaded once).
+   Parts (2026-11): island/kit.ts = clay helpers, motion curves, springs · island/scenery.ts = the island itself.
+   This file keeps the camera, framing, the draw loop, interaction and the still drawing. */
 import { useEffect, useRef, useState } from 'react';
 import { loadThree, lowEnd } from '../games/ride3d';
 import { getLook } from '../lib/look';
-import { juiceOn } from '../lib/juice';
+import { backOut, isNight, makeKit, smoothOut, spring, still } from './island/kit';
+import { buildScenery } from './island/scenery';
+import { makeIslandTsu, type IsleSrcs } from './island/actor';
+import type { Line } from './island/talk';
+import { makeTalkDriver } from './island/talkDriver';
+import { FlatIsleTsunagi } from './island/FlatTsunagi';
+import { openTsunagiDay } from './tsunagiday/open';
+
+/** the island's own Tsunagi: its V-sign standing picture and running frames (front ×4, back ×3), recoloured for the town skin */
+export type IsleTsu = IsleSrcs & {
+  /** town-skin colour ('' = her own cobalt) and the recolouring function (tintedSrc in tsunagi.tsx). Recolouring is done
+      here, only once the 3D island is running, so low-end tablets and the still drawing never pay for it. */
+  color: string; tint: (src: string, color: string) => Promise<string>;
+};
+type IsleLink = { hit: HTMLButtonElement; say: HTMLDivElement; get: () => IsleTsu | null };
 
 /** true while the 🧸 Clay look is on (updates when the teacher switches the look) */
 export function useClayLook(): boolean {
@@ -21,18 +39,7 @@ export function useClayLook(): boolean {
   return on;
 }
 
-const still = () => { try { return !juiceOn() || window.matchMedia('(prefers-reduced-motion: reduce)').matches; } catch { return true; } };
-const isNight = () => {
-  const t = document.documentElement.getAttribute('data-theme');
-  if (t === 'dark') return true; if (t === 'light') return false;
-  try { return window.matchMedia('(prefers-color-scheme: dark)').matches; } catch { return false; }
-};
-/* deterministic random so the island looks the same every visit */
-const rng = (seed: number) => () => { seed = (seed * 16807) % 2147483647; return (seed - 1) / 2147483646; };
-const backOut = (t: number) => { const c = 1.7; t -= 1; return 1 + (c + 1) * t * t * t + c * t * t; }; /* = --ua-bounce feel */
-const smoothOut = (t: number) => 1 - Math.pow(1 - t, 4); /* = --ua-smooth feel */
-
-function makeStage(T: any, host: HTMLElement, card: HTMLElement, onReady: () => void) {
+function makeStage(T: any, host: HTMLElement, card: HTMLElement, onReady: () => void, link: IsleLink) {
   const low = lowEnd();
   const renderer = new T.WebGLRenderer({ antialias: !low, alpha: true, powerPreference: 'low-power' });
   renderer.setClearColor(0x000000, 0);
@@ -43,106 +50,10 @@ function makeStage(T: any, host: HTMLElement, card: HTMLElement, onReady: () => 
 
   const scene = new T.Scene();
   const cam = new T.PerspectiveCamera(30, 1.6, 0.5, 120);
-  const hemi = new T.HemisphereLight(0xffffff, 0x9fd3b0, 1.25); scene.add(hemi);
-  const sunL = new T.DirectionalLight(0xfff1dc, 1.7); sunL.position.set(-7, 11, 9); scene.add(sunL);
 
-  const geos: any[] = []; const mats: any[] = [];
-  const M = (c: number, em = 0) => { const m = new T.MeshStandardMaterial({ color: c, flatShading: true, roughness: 1, metalness: 0, emissive: em }); mats.push(m); return m; };
-  const mesh = (g: any, m: any, x: number, y: number, z: number, parent: any = scene) => { geos.push(g); const o = new T.Mesh(g, m); o.position.set(x, y, z); parent.add(o); return o; };
-  /* soft, hand-made clay: nudge every vertex a little (same nudge for duplicated seam vertices, so no cracks) */
-  const lumpy = (g: any, amt: number, seed: number, keepBottom = true) => {
-    const p = g.attributes.position; let minY = Infinity; for (let i = 0; i < p.count; i++) minY = Math.min(minY, p.getY(i));
-    for (let i = 0; i < p.count; i++) {
-      const x = p.getX(i), y = p.getY(i), z = p.getZ(i);
-      if (keepBottom && Math.abs(y - minY) < 1e-4) continue;
-      const h = Math.sin(x * 12.9898 + y * 78.233 + z * 37.719 + seed) * 43758.5453; const r = h - Math.floor(h);
-      const h2 = Math.sin(x * 93.989 + y * 67.345 + z * 12.123 + seed) * 24634.6345; const r2 = h2 - Math.floor(h2);
-      p.setX(i, x + (r - 0.5) * amt); p.setZ(i, z + (r2 - 0.5) * amt); p.setY(i, y + (r - r2) * amt * 0.4);
-    }
-    g.computeVertexNormals(); return g;
-  };
-
-  const island = new T.Group(); scene.add(island);
-  /* the floating island: green top, clay-coloured earth underneath */
-  mesh(lumpy(new T.CylinderGeometry(7.4, 6.9, 1.0, 16, 1), 0.35, 1, false), M(0x9EDC9A), 0, -0.5, 0, island);
-  mesh(lumpy(new T.CylinderGeometry(6.9, 3.6, 2.2, 14, 2), 0.5, 2, false), M(0xE7B98C), 0, -2.1, 0, island);
-  mesh(lumpy(new T.CylinderGeometry(3.6, 0.6, 1.8, 10, 1), 0.4, 3, false), M(0xD9A273), 0, -4.1, 0, island);
-
-  /* Mount Tsukuba (紫峰 = "the purple peak"), as seen from Tsukuba city in the south: a long, low violet ridge on
-     forested lower slopes. West (left) Nantai-san 871 m: a rounded hump. A shallow saddle (Miyukigahara) just east of it.
-     East (right) Nyotai-san 877 m: the higher, sharper top, with a steep east face and a long tail down to the plain.
-     Both pieces stand on their own base at y=0, so the rise and the hop (which scale peaks[] upward) keep working. */
-  const peaks: any[] = [];
-  /* forested lower slopes: a wide, low dome (lathe profile: [radius, height] as shares) */
-  const DOME = [[1, 0], [0.86, 0.16], [0.68, 0.36], [0.5, 0.56], [0.34, 0.74], [0.2, 0.88], [0.09, 0.97], [0, 1]];
-  peaks.push(mesh(lumpy(new T.LatheGeometry(DOME.map(([a, b]) => new T.Vector2(a * 5.8, b * 1.3)), 13), 0.4, 11), M(0x7FCB98), 0, 0, -1.4, island));
-  /* the ridge line, west → east: [position −1…1, height as a share of Nyotai] */
-  const PROFILE = [[-1, 0], [-0.74, 0.32], [-0.5, 0.58], [-0.36, 0.72], [-0.26, 0.78], [-0.16, 0.74], [-0.1, 0.72], /* Nantai, saddle */
-    [0.04, 0.85], [0.16, 0.97], [0.2, 1], [0.25, 0.93], [0.32, 0.8], [0.53, 0.58], [0.79, 0.3], [1, 0]]; /* Nyotai, steep east face, long tail */
-  const L = 5.2, DZ = 2.5, HMAX = 2.6, NZ = 8, STEPS = 2; /* about 4 : 1, long and low like the real mountain; coarse facets = clay */
-  const cr = (a: number, b: number, c: number, d: number, t: number) => 0.5 * (2 * b + (c - a) * t + (2 * a - 5 * b + 4 * c - d) * t * t + (3 * b - a - 3 * c + d) * t * t * t);
-  const P = (i: number) => PROFILE[Math.max(0, Math.min(PROFILE.length - 1, i))];
-  const cols: number[][] = []; /* smooth (Catmull-Rom) ridge through the profile points */
-  for (let k = 0; k < PROFILE.length - 1; k++) for (let s = 0; s < STEPS; s++) {
-    const t = s / STEPS; cols.push([cr(P(k - 1)[0], P(k)[0], P(k + 1)[0], P(k + 2)[0], t), Math.max(0, cr(P(k - 1)[1], P(k)[1], P(k + 1)[1], P(k + 2)[1], t))]);
-  }
-  cols.push(PROFILE[PROFILE.length - 1]);
-  const west = new T.Color(0xA28DE8), east = new T.Color(0x8F79DD); /* Nantai a little lighter, Nyotai a little deeper */
-  const pos: number[] = [], col: number[] = [], idx: number[] = [];
-  cols.forEach(([u, h]) => {
-    const c = west.clone().lerp(east, (u + 1) / 2);
-    for (let j = 0; j <= NZ; j++) {
-      const t = (j / NZ) * 2 - 1; /* rounded north–south cross-section, 0 at the foot */
-      pos.push(u * L, HMAX * h * Math.pow(Math.max(0, 1 - t * t), 0.6), t * DZ); col.push(c.r, c.g, c.b);
-    }
-  });
-  for (let i = 0; i < cols.length - 1; i++) for (let j = 0; j < NZ; j++) {
-    const a = i * (NZ + 1) + j, b = a + NZ + 1; idx.push(a, a + 1, b, b, a + 1, b + 1); /* faces point up */
-  }
-  const ridge = new T.BufferGeometry();
-  ridge.setAttribute('position', new T.Float32BufferAttribute(pos, 3)); ridge.setAttribute('color', new T.Float32BufferAttribute(col, 3)); ridge.setIndex(idx);
-  const ridgeM = new T.MeshStandardMaterial({ vertexColors: true, flatShading: true, roughness: 1, metalness: 0 }); mats.push(ridgeM);
-  peaks.push(mesh(lumpy(ridge, 0.06, 12), ridgeM, 0, 0, -1.4, island));
-
-  /* rice paddies on the Tsukuba plain, in front of the mountain */
-  const padC = [0x9ADB7E, 0xC6E98C, 0xF2D46B, 0xB2E27F];
-  const R = rng(7);
-  for (let gx = -4; gx <= 4; gx++) for (let gz = 0; gz < 3; gz++) {
-    const x = gx * 1.05 + (gz % 2) * 0.3, z = 2.4 + gz * 1.0; if (Math.hypot(x, z) > 6.3) continue;
-    mesh(new T.BoxGeometry(0.92, 0.08, 0.84), M(padC[Math.floor(R() * padC.length)]), x, 0.04, z, island);
-  }
-  /* round clay trees that hop after the peaks */
-  const trees: { o: any; d: number; v: number; s: number; at: number }[] = [];
-  const treeC = [0x4FB47A, 0x63C38A, 0x3FA56E, 0x7BD08F];
-  const spots: [number, number][] = [[-5.2, 0.6], [-4.4, -1.8], [-3.6, 1.4], [4.6, 0.4], [5.3, -1.4], [3.7, 1.3], [-2.9, -3.6], [3.1, -3.5], [-5.6, -0.7], [5.8, 1.1], [0.2, 1.4], [-1.4, 1.7]];
-  spots.forEach(([x, z], i) => {
-    const g = new T.Group(); g.position.set(x, 0, z); island.add(g);
-    mesh(new T.CylinderGeometry(0.09, 0.12, 0.45, 6), M(0x9A6A45), 0, 0.22, 0, g);
-    const s = 0.42 + R() * 0.22; mesh(new T.IcosahedronGeometry(s, 0), M(treeC[i % treeC.length]), 0, 0.45 + s * 0.85, 0, g);
-    trees.push({ o: g, d: Math.hypot(x, z + 1.4), v: 0, s: 1, at: 0 });
-  });
-  /* a little red torii, like the gate on the way up to Tsukubasan Shrine */
-  const torii = new T.Group(); torii.position.set(-2.9, 0, 2.2); torii.rotation.y = 0.35; island.add(torii);
-  const red = M(0xE8473B);
-  mesh(new T.CylinderGeometry(0.07, 0.08, 1.0, 8), red, -0.42, 0.5, 0, torii); mesh(new T.CylinderGeometry(0.07, 0.08, 1.0, 8), red, 0.42, 0.5, 0, torii);
-  mesh(new T.BoxGeometry(1.25, 0.11, 0.16), red, 0, 1.04, 0, torii); mesh(new T.BoxGeometry(1.0, 0.07, 0.1), M(0x2B2B3A), 0, 0.82, 0, torii);
-
-  /* clouds and the sun / moon */
-  const sky = new T.Group(); scene.add(sky);
-  const cloudM = M(0xFFFFFF, 0x2a2f40);
-  const cloud = (x: number, y: number, z: number, s: number) => { const g = new T.Group(); g.position.set(x, y, z); g.scale.setScalar(s); sky.add(g);
-    [[0, 0, 0, 0.7], [0.65, -0.1, 0.1, 0.5], [-0.6, -0.12, 0, 0.48], [0.2, 0.25, -0.1, 0.45]].forEach(([a, b, c, r]) => mesh(new T.IcosahedronGeometry(r, 1), cloudM, a, b, c, g)); return g; };
-  cloud(-5.8, 5.6, -2, 1.1); cloud(4.2, 5.0, -3.5, 0.9); cloud(-1.4, 6.6, -5, 0.8);
-  const sunM = M(0xFFD45C, 0xFFB800); const sun = mesh(new T.IcosahedronGeometry(0.75, 1), sunM, 5.4, 6.6, -4.5, sky);
-
-  const theme = () => {
-    const n = isNight();
-    hemi.color.set(n ? 0x9aa6ff : 0xffffff); hemi.groundColor.set(n ? 0x1d2a55 : 0x9fd3b0); hemi.intensity = n ? 0.75 : 1.25;
-    sunL.color.set(n ? 0xb9c4ff : 0xfff1dc); sunL.intensity = n ? 0.7 : 1.7;
-    sunM.color.set(n ? 0xF2F0FF : 0xFFD45C); sunM.emissive.set(n ? 0xC9CCFF : 0xFFB800);
-    cloudM.color.set(n ? 0xC9D0F2 : 0xFFFFFF); cloudM.emissive.set(n ? 0x101530 : 0x2a2f40);
-  };
-  theme();
+  const kit = makeKit(T, scene);
+  const scenery = buildScenery(T, scene, kit);
+  const { peaks, trees } = scenery;
 
   /* ---- camera, framing and springs ---- */
   const S = { yaw: -0.28, pitch: 0.3, dist: 26, tYaw: -0.28, tPitch: 0.3, tDist: 26, vYaw: 0, vPitch: 0, vDist: 0, hop: 1, vHop: 0 };
@@ -152,14 +63,21 @@ function makeStage(T: any, host: HTMLElement, card: HTMLElement, onReady: () => 
   /* half the island's on-screen width, as a share of the frame height (measured: ≈0.64, plus a little air) */
   const HALF = 0.68, GAP = 16;
   const layout = () => {
-    const r = host.getBoundingClientRect(); W = Math.max(1, Math.round(r.width)); H = Math.max(1, Math.round(r.height));
+    /* the layout size (clientWidth/Height), not the on-screen box: the zoom-in animation scales the stage for a moment,
+       and measuring that scaled box left the 3D view (and the tap target) about 6% off for the whole zoom */
+    const r = host.getBoundingClientRect(); W = Math.max(1, host.clientWidth || Math.round(r.width)); H = Math.max(1, host.clientHeight || Math.round(r.height));
     renderer.setSize(W, H, false);
     /* wide card: the island floats on the right of the text; narrow (phone): a band at the top.
        CSS decides which (--tsu-mode) and how tall the band is (padding-top), so text and island never disagree. */
     const cs = getComputedStyle(card);
-    const wide = cs.getPropertyValue('--tsu-mode').trim() !== 'narrow';
+    const mode = cs.getPropertyValue('--tsu-mode').trim();
+    const wide = mode !== 'narrow';
     let boxH: number, cx: number, cy: number;
-    if (wide) {
+    if (mode === 'zoom') {
+      /* 🔍 zoomed in: the island fills the stage, centred, a little below the middle so the sky has room
+         (HALF already includes a little air, so on a tall phone the island may reach the side edges) */
+      boxH = Math.max(120, Math.min(H * 0.86, (W * 1.04) / (2 * HALF))); cx = W / 2; cy = H * 0.53;
+    } else if (wide) {
       /* right edge of everything that is not the stage (Tsunagi, bubble, buttons, story) */
       let textR = 0;
       card.querySelectorAll(':scope > :not(.tsu-stage-3d), .tsu-bubble').forEach((el: Element) => { textR = Math.max(textR, el.getBoundingClientRect().right - r.left); });
@@ -172,15 +90,21 @@ function makeStage(T: any, host: HTMLElement, card: HTMLElement, onReady: () => 
     }
     const FH = boxH, FW = boxH * 1.6;
     cam.aspect = FW / FH; cam.setViewOffset(FW, FH, FW / 2 - cx, FH / 2 - cy, W, H); cam.updateProjectionMatrix();
+    /* where the island's lower right corner is: the 🔍 button sits there (CSS reads these) */
+    host.style.setProperty('--isle-x', Math.round(Math.min(W - 8, cx + boxH * HALF * 0.92)) + 'px');
+    host.style.setProperty('--isle-y', Math.round(Math.min(H - 8, cy + boxH * 0.42)) + 'px');
   };
   const place = () => {
     const cp = Math.cos(S.pitch);
     cam.position.set(Math.sin(S.yaw) * cp * S.dist, 1.4 + Math.sin(S.pitch) * S.dist, Math.cos(S.yaw) * cp * S.dist);
     cam.lookAt(0, 1.6, 0);
   };
-  const spring = (x: number, v: number, t: number, k: number, d: number) => { v = (v + (t - x) * k) * d; return [x + v, v]; };
 
-  let raf = 0, visible = true, alive = true;
+  let raf = 0, timer = 0, visible = true, alive = true, paused = false;
+  /* 🐻 the island's Tsunagi moves in stop-motion: 12 drawings a second ("on twos"), like clay animation. When only
+     Tsunagi is moving, the stage draws 12 times a second (a timer, not every screen refresh); camera springs, the hop
+     and the arrival still draw every frame. */
+  const ACTOR_MS = 83;
   const frame = (now: number) => {
     raf = 0; if (!alive) return;
     let busy = false;
@@ -205,40 +129,109 @@ function makeStage(T: any, host: HTMLElement, card: HTMLElement, onReady: () => 
       });
       if (Math.abs(S.vYaw) + Math.abs(S.vPitch) + Math.abs(S.vHop) > 1e-5 || Math.abs(S.tYaw - S.yaw) + Math.abs(S.tPitch - S.pitch) + Math.abs(S.hop - 1) > 1e-4) busy = true;
     }
-    place(); renderer.render(scene, cam);
-    if (busy && visible && !document.hidden) raf = requestAnimationFrame(frame);
+    const tq = calm ? now : Math.floor(now / ACTOR_MS) * ACTOR_MS; /* stop-motion time for Tsunagi */
+    const moving = tsu.update(tq, { yaw: S.yaw, pitch: S.pitch, hop: peaks[0].scale.y, introT: intro0 > 0 ? now - intro0 : null, calm });
+    place(); renderer.render(scene, cam); placeHit();
+    /* dev only (stripped from production builds): hand a full-resolution still of the canvas to a waiting browser check */
+    if (import.meta.env.DEV) { const w = window as any; if (w.__tsuSnapWant) { const cb = w.__tsuSnapWant; w.__tsuSnapWant = null; cb(renderer.domElement.toDataURL('image/png'), hit.getBoundingClientRect(), host.getBoundingClientRect()); } }
+    if (!visible || document.hidden || paused) return; /* off-screen, hidden tab or comic open: stop; kick() starts again */
+    if (busy) raf = requestAnimationFrame(frame);
+    else if (moving) timer = window.setTimeout(() => { timer = 0; kick(); }, ACTOR_MS - (now - tq));
   };
-  const kick = () => { if (!raf && alive) raf = requestAnimationFrame(frame); };
+  const kick = () => { if (!raf && alive && !paused) { if (timer) { clearTimeout(timer); timer = 0; } raf = requestAnimationFrame(frame); } };
+
+  /* 🐻 the island's own Tsunagi (island/actor.ts). The tap target is a real button over the picture
+     (keyboard and screen readers reach it too); while the picture is hidden, so is the button. */
+  const hit = link.hit;
+  const tsu = makeIslandTsu(T, scenery.island, { calm,
+    onShown: on => { hit.hidden = !on; },
+    kick: () => kick(),
+    /* Tsunagi stops to admire the mountain: the peaks answer with a tiny hop */
+    onAdmire: () => { if (!calm && intro0 <= 0) { S.vHop -= 0.05; kick(); } },
+  });
+  const theme = () => { scenery.theme(); tsu.theme(isNight()); };
+  theme();
+  let hitKey = '';
+  /* 💬 the conversation's caption, just above Tsunagi (kept inside the stage) */
+  const sayEl = link.say;
+  const placeSay = (b: { x: number; y: number; w: number; h: number }) => {
+    if (sayEl.hidden) return;
+    const sw = sayEl.offsetWidth, sh = sayEl.offsetHeight;
+    const x = Math.round(Math.max(6, Math.min(W - sw - 6, b.x + b.w / 2 - sw / 2))), y = Math.round(Math.max(6, b.y - sh - 10));
+    sayEl.style.transform = 'translate(' + x + 'px,' + y + 'px)';
+    sayEl.style.setProperty('--tail-x', Math.round(Math.max(14, Math.min(sw - 14, b.x + b.w / 2 - x))) + 'px');
+  };
+  const placeHit = () => {
+    const b = tsu.screenBox(cam, W, H); if (!b) return;
+    placeSay(b);
+    const MIN = 48; /* never a smaller target than a finger */
+    const w = Math.max(MIN, b.w), h = Math.max(MIN, b.h); /* the figure itself (measured), at least a finger wide */
+    const x = Math.round(b.x + b.w / 2 - w / 2), y = Math.round(b.y + b.h - h);
+    const key = x + ',' + y + ',' + Math.round(w) + ',' + Math.round(h); if (key === hitKey) return; hitKey = key;
+    hit.style.transform = 'translate(' + x + 'px,' + y + 'px)'; hit.style.width = Math.round(w) + 'px'; hit.style.height = Math.round(h) + 'px';
+  };
+  /* 💬 Stage 4A: the three-tap conversation (island/talk.ts). The stage only carries out its effects: move Tsunagi,
+     show the caption, speak with the voice pack only (sayPackOnly: a missing clip = caption only, never the tablet voice).
+     The conversation has its own small clock (10 a second, only while it is going on), so it also works when nothing
+     is being drawn (🎛️ Effects off). */
+  /* the caption bubble above the 3D Tsunagi (the conversation itself runs in island/talkDriver.ts + talk.ts) */
+  const caption = (line: Line | null) => {
+    if (!line) { sayEl.hidden = true; sayEl.textContent = ''; return; }
+    sayEl.replaceChildren(); const en = document.createElement('b'); en.lang = 'en'; en.textContent = line.en;
+    const ja = document.createElement('span'); ja.lang = 'ja'; ja.textContent = line.ja; sayEl.append(en, ja);
+    sayEl.hidden = false; const b = tsu.screenBox(cam, W, H); if (b) placeSay(b);
+  };
+  const driver = makeTalkDriver({
+    hold: tsu.hold, release: tsu.release, dip: tsu.dip, hop: tsu.hop, wobble: tsu.wobble, spin: tsu.spin, point: tsu.point, book: tsu.book,
+    caption, kick: () => kick(),
+    comic: closed => { void openTsunagiDay(closed); }, /* 📖 Tsunagi's Day; "See you tomorrow!" when it closes */
+  }, '3d');
+  const resetTalk = (why: string) => driver.reset(why);
+  const onHit = () => { tsu.poke(); driver.tap(); kick(); };
+  hit.addEventListener('click', onHit);
 
   /* interaction (on the whole greeting card; buttons and Tsunagi keep their own taps) */
   const onMove = (e: PointerEvent) => {
     if (calm || intro0 > 0) return;
-    const r = card.getBoundingClientRect(); const nx = ((e.clientX - r.left) / r.width) * 2 - 1, ny = ((e.clientY - r.top) / r.height) * 2 - 1;
+    tsu.poke();
+    const r = host.getBoundingClientRect(); const nx = ((e.clientX - r.left) / r.width) * 2 - 1, ny = ((e.clientY - r.top) / r.height) * 2 - 1;
     S.tYaw = BASE_YAW + Math.max(-1, Math.min(1, nx)) * 0.22; S.tPitch = BASE_PITCH - Math.max(-1, Math.min(1, ny)) * 0.06; kick();
   };
   const onLeave = () => { S.tYaw = BASE_YAW; S.tPitch = BASE_PITCH; kick(); };
   const onDown = (e: PointerEvent) => {
     if (calm || intro0 > 0) return;
+    tsu.poke(); kick();
     const t = e.target as HTMLElement; if (t && t.closest && t.closest('button, a, .tsu-fig, .tsu-bubble, .tsu-story')) return;
+    if (t === card && card.classList.contains('tsu-zoom')) return; /* the dimmed backdrop around the zoomed island */
     S.vHop -= 0.16; const now = performance.now();
     trees.forEach(tr => { tr.at = now + 80 + Math.round(tr.d) * 40; }); /* 40 ms ripple outward from the mountain */
+    tsu.jump(80 + Math.round(tsu.dist()) * 40); /* Tsunagi joins the ripple at the same distance */
     kick();
   };
   card.addEventListener('pointermove', onMove); card.addEventListener('pointerleave', onLeave); card.addEventListener('pointerdown', onDown);
   const ro = new ResizeObserver(() => { layout(); kick(); }); ro.observe(host);
-  const io = new IntersectionObserver(es => { visible = es.some(x => x.isIntersecting); if (visible) kick(); }); io.observe(host);
-  const onVis = () => { if (!document.hidden) kick(); }; document.addEventListener('visibilitychange', onVis);
+  const io = new IntersectionObserver(es => { const was = visible; visible = es.some(x => x.isIntersecting); if (visible) { if (!was) tsu.poke(); kick(); } else resetTalk('island off-screen'); }); io.observe(host);
+  const onDay = (e: Event) => { paused = !!(e as CustomEvent).detail?.open; if (paused) { if (raf) { cancelAnimationFrame(raf); raf = 0; } if (timer) { clearTimeout(timer); timer = 0; } } else kick(); };
+  window.addEventListener('tsu-day', onDay);
+  const onVis = () => { if (!document.hidden) kick(); else resetTalk('tab hidden'); }; document.addEventListener('visibilitychange', onVis);
   const mo = new MutationObserver(() => { theme(); kick(); }); mo.observe(document.documentElement, { attributes: true, attributeFilter: ['data-theme'] });
   const mq = window.matchMedia ? window.matchMedia('(prefers-color-scheme: dark)') : null; const onMq = () => { theme(); kick(); }; mq?.addEventListener?.('change', onMq);
 
   layout(); place(); renderer.render(scene, cam); onReady(); if (intro0 > 0) { intro0 = performance.now(); kick(); }
 
-  return () => {
-    alive = false; if (raf) cancelAnimationFrame(raf);
+  return {
+    setPictures: (p: IsleSrcs) => tsu.setPictures(p),
+    poke: () => { tsu.poke(); kick(); },
+    resetTalk: (why: string) => resetTalk(why),
+    stop: () => {
+    driver.dispose(); window.removeEventListener('tsu-day', onDay);
+    alive = false; if (raf) cancelAnimationFrame(raf); if (timer) clearTimeout(timer);
+    hit.removeEventListener('click', onHit); hit.hidden = true; tsu.dispose();
     card.removeEventListener('pointermove', onMove); card.removeEventListener('pointerleave', onLeave); card.removeEventListener('pointerdown', onDown);
     ro.disconnect(); io.disconnect(); mo.disconnect(); document.removeEventListener('visibilitychange', onVis); mq?.removeEventListener?.('change', onMq);
-    geos.forEach(g => g.dispose()); mats.forEach(m => m.dispose()); renderer.dispose(); try { renderer.forceContextLoss(); } catch { /* ignore */ }
+    kit.dispose(); renderer.dispose(); try { renderer.forceContextLoss(); } catch { /* ignore */ }
     renderer.domElement.remove();
+    },
   };
 }
 
@@ -258,20 +251,88 @@ function StageSketch() {
   );
 }
 
-export function TsukubaStage() {
+export function TsukubaStage({ tsu }: { tsu?: IsleTsu | undefined } = {}) {
   const host = useRef<HTMLDivElement | null>(null);
+  const hit = useRef<HTMLButtonElement | null>(null);
+  const zoomBtn = useRef<HTMLButtonElement | null>(null);
+  const backBtn = useRef<HTMLButtonElement | null>(null);
+  const tsuRef = useRef<IsleTsu | null>(tsu || null); tsuRef.current = tsu || null;
+  const say = useRef<HTMLDivElement | null>(null);
+  const api = useRef<{ setPictures: (p: IsleSrcs) => void; poke: () => void; resetTalk: (why: string) => void; stop: () => void } | null>(null);
   const [on3d, setOn3d] = useState(false);
+  /* Stage 4C: no 3D here (low-end tablet / reduce motion, no WebGL, 3D library blocked): a flat island Tsunagi stands on
+     the still drawing and has the same conversation */
+  const [flat, setFlat] = useState(false);
+  const [zoom, setZoom] = useState(false);
   useEffect(() => {
-    const el = host.current; const card = el?.parentElement; if (!el || !card) return;
-    if (lowEnd()) return; /* old tablets: keep the drawing */
-    let stop: (() => void) | null = null; let dead = false;
+    const el = host.current; const card = el?.parentElement; const b = hit.current; const sy = say.current; if (!el || !card || !b || !sy) return;
+    if (lowEnd()) { setFlat(true); return; } /* old tablets / reduce motion: keep the drawing (+ the flat island Tsunagi) */
+    let dead = false;
     loadThree().then(T => {
       if (dead) return;
-      try { stop = makeStage(T, el, card, () => setOn3d(true)); } catch { setOn3d(false); }
-    }).catch(() => { /* CDN blocked: keep the drawing */ });
-    return () => { dead = true; if (stop) stop(); };
+      try { api.current = makeStage(T, el, card, () => setOn3d(true), { hit: b, say: sy, get: () => tsuRef.current }); } catch { setOn3d(false); setFlat(true); }
+    }).catch(() => { if (!dead) setFlat(true); /* CDN blocked: keep the drawing */ });
+    return () => { dead = true; if (api.current) { api.current.stop(); api.current = null; } };
   }, []);
-  return <div ref={host} className={'tsu-stage-3d' + (on3d ? ' is-3d' : '')} aria-hidden="true"><StageSketch /></div>;
+  /* a new town skin (recoloured picture) */
+  /* one key for all eight pictures, so they load again only when one really changes (a new town skin) */
+  const picKey = tsu ? [tsu.color, tsu.hero, ...tsu.front, ...tsu.back].join('|') : '';
+  useEffect(() => {
+    const t = tsuRef.current; if (!t || !on3d || !api.current) return; /* only once the 3D island runs */
+    let live = true;
+    const one = (u: string) => (t.color ? t.tint(u, t.color) : Promise.resolve(u));
+    void Promise.all([one(t.hero), Promise.all(t.front.map(one)), Promise.all(t.back.map(one))])
+      .then(([hero, front, back]) => { if (live && api.current) api.current.setPictures({ hero, front, back }); });
+    return () => { live = false; };
+  }, [picKey, on3d]);
+
+  /* 🔍 zoom: the island (with its own Tsunagi) fills the screen; the welcome Tsunagi, bubble and buttons are hidden in place
+     (visibility only, so they come back exactly where they were). Back: the ✕ Back button, Esc, or a tap on the dimmed edge. */
+  useEffect(() => {
+    const el = host.current; const card = el?.parentElement; if (!el || !card || !zoom) return;
+    card.classList.add('tsu-zoom'); api.current?.poke(); /* zooming in wakes Tsunagi */
+    api.current?.resetTalk('zoom opened');
+    const root = document.documentElement; const oldOverflow = root.style.overflow; root.style.overflow = 'hidden';
+    const back = () => setZoom(false);
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') { e.preventDefault(); back(); return; }
+      if (e.key !== 'Tab') return; /* keep the keyboard inside the zoomed island */
+      const list = [hit.current, backBtn.current].filter((x): x is HTMLButtonElement => !!x && !x.hidden);
+      if (!list.length) return;
+      const i = list.indexOf(document.activeElement as HTMLButtonElement);
+      const n = e.shiftKey ? (i <= 0 ? list.length - 1 : i - 1) : (i === -1 || i === list.length - 1 ? 0 : i + 1);
+      e.preventDefault(); list[n]?.focus();
+    };
+    const onEdge = (e: MouseEvent) => { if (e.target === card) back(); };
+    document.addEventListener('keydown', onKey); card.addEventListener('click', onEdge);
+    backBtn.current?.focus({ preventScroll: true });
+    return () => {
+      card.classList.remove('tsu-zoom'); root.style.overflow = oldOverflow; api.current?.resetTalk('zoom closed');
+      document.removeEventListener('keydown', onKey); card.removeEventListener('click', onEdge);
+      /* the 🔍 button is rendered again after zooming out, so read the ref on the next frame (not a copy from now) */
+      // eslint-disable-next-line react-hooks/exhaustive-deps
+      requestAnimationFrame(() => zoomBtn.current?.focus({ preventScroll: true }));
+    };
+  }, [zoom]);
+  useEffect(() => { if (!on3d) setZoom(false); }, [on3d]);
+
+  return (
+    <div ref={host} className={'tsu-stage-3d' + (on3d ? ' is-3d' : '')}
+      {...(zoom ? { role: 'dialog', 'aria-modal': true, 'aria-label': "Tsunagi's island" } : {})}>
+      <div className="tsu-sketch-box">
+        <StageSketch />
+        {flat && !on3d && tsu && <FlatIsleTsunagi tsu={tsu} host={host} />}
+      </div>
+      <button ref={hit} type="button" className="tsu-isle-hit" aria-label="Tsunagi on the island" hidden />
+      <div ref={say} className="tsu-isle-say" role="status" aria-live="polite" hidden />
+      {(on3d || flat) && !zoom && <button type="button" className={'u-btn tsu-day-btn' + (flat && !on3d ? ' is-flat' : '')} onClick={() => { void openTsunagiDay(); }}
+        aria-label="Tsunagi's Day: read today's clay comic" title="📖 Tsunagi's Day · ツナギの一日"><span aria-hidden="true">📖</span></button>}
+      {on3d && !zoom && <button ref={zoomBtn} type="button" className="u-btn tsu-zoom-in" onClick={() => setZoom(true)}
+        aria-label="Explore the island (zoom in)" title="Explore the island · 島を見てみよう"><span aria-hidden="true">🔍</span></button>}
+      {zoom && <button ref={backBtn} type="button" className="u-btn tsu-zoom-out" onClick={() => setZoom(false)}
+        aria-label="Back to the home screen (zoom out)"><span aria-hidden="true">✕</span> Back <span lang="ja">もどる</span></button>}
+    </div>
+  );
 }
 
 export const STAGE_CSS = `
@@ -282,8 +343,9 @@ html.ua-clay .tsu-hello.tsu-stage{ position:relative; isolation:isolate; max-wid
 html.ua-clay .tsu-stage-3d{ position:absolute; inset:0; z-index:-1; overflow:hidden; border-radius:inherit; pointer-events:none; }
 html.ua-clay .tsu-stage-canvas{ position:absolute; inset:0; width:100%!important; height:100%!important; opacity:0; transition:opacity var(--ua-emph) var(--ua-smooth); }
 html.ua-clay .tsu-stage-3d.is-3d .tsu-stage-canvas{ opacity:1; }
-html.ua-clay .tsu-stage-sketch{ position:absolute; right:3%; bottom:2%; width:min(34%, 380px); height:auto; transition:opacity var(--ua-emph) var(--ua-smooth); }
-html.ua-clay .tsu-stage-3d.is-3d .tsu-stage-sketch{ opacity:0; }
+html.ua-clay .tsu-sketch-box{ position:absolute; right:3%; bottom:2%; width:min(34%, 380px); height:auto; transition:opacity var(--ua-emph) var(--ua-smooth); }
+html.ua-clay .tsu-stage-sketch{ display:block; width:100%; height:auto; }
+html.ua-clay .tsu-stage-3d.is-3d .tsu-sketch-box{ opacity:0; }
 html.ua-clay .tsu-stage .tsu{ justify-content:flex-start; }
 html.ua-clay .tsu-stage .tsu-hello-row{ justify-content:flex-start; }
 html.ua-clay .tsu-stage .tsu-story{ max-width:62ch; padding:.6rem .9rem; border-radius:20px; background:color-mix(in srgb, var(--u-card) 88%, transparent); box-shadow:var(--clay-drop), var(--clay-in); }
@@ -298,9 +360,50 @@ html.ua-clay .tsu-stage .tsu-story{ max-width:62ch; padding:.6rem .9rem; border-
   /* the island's band = this padding (layout() reads it), so the bubble never sits on the island */
   html.ua-clay .tsu-hello.tsu-stage{ --tsu-mode:narrow; padding-top:min(52vw, 14rem); }
   html.ua-clay .tsu-stage .tsu, html.ua-clay .tsu-stage .tsu-hello-row{ justify-content:center; }
-  html.ua-clay .tsu-stage-sketch{ left:50%; right:auto; top:.4rem; bottom:auto; transform:translateX(-50%); width:min(70%, 300px); }
+  html.ua-clay .tsu-sketch-box{ left:50%; right:auto; top:.4rem; bottom:auto; transform:translateX(-50%); width:min(70%, 300px); }
 }
-@media (prefers-reduced-motion: reduce){ html.ua-clay .tsu-stage-canvas, html.ua-clay .tsu-stage-sketch{ transition:none; } }
+/* 🐻 the island's own Tsunagi: the tap target over the picture (placed by the stage) */
+html.ua-clay .tsu-isle-hit{ position:absolute; left:0; top:0; z-index:1; margin:0; padding:0; border:0; border-radius:42% 42% 30% 30%;
+  background:transparent; box-shadow:none; cursor:pointer; pointer-events:auto; -webkit-tap-highlight-color:transparent; }
+html.ua-clay .tsu-isle-hit[hidden]{ display:none!important; }
+html.ua-clay .tsu-isle-hit:focus-visible{ outline:3px solid var(--u-gold,#f5b400); outline-offset:3px; }
+/* 🔍 zoom in: a small round clay button at the island's lower right (layout() sets --isle-x / --isle-y) */
+/* 💬 the island Tsunagi's caption (Stage 4A): a small clay bubble above Tsunagi, placed by the stage */
+html.ua-clay .tsu-isle-say{ position:absolute; left:0; top:0; z-index:3; box-sizing:border-box; width:max-content; max-width:min(250px, 72%);
+  padding:.45rem .75rem .5rem; border-radius:16px; pointer-events:none; text-align:left;
+  background:linear-gradient(180deg, var(--tsu-bub-top, var(--clay-top, #fff)), var(--tsu-bub-bottom, var(--u-card, #fff)));
+  color:var(--tsu-bub-ink, var(--u-ink, #1F2547)); box-shadow:var(--tsu-bub-drop, var(--clay-drop)), var(--tsu-bub-in, var(--clay-in));
+  font:800 clamp(.85rem, 1.9vw, 1rem)/1.25 var(--u-display, "Fredoka", system-ui); animation:tsuPop 250ms cubic-bezier(.34,1.56,.64,1) both; }
+html.ua-clay .tsu-isle-say[hidden]{ display:none!important; }
+html.ua-clay .tsu-isle-say b{ display:block; font-weight:800; }
+html.ua-clay .tsu-isle-say [lang=ja]{ display:block; margin-top:.1rem; font-weight:600; font-size:.8em; color:var(--tsu-bub-ja, inherit); opacity:var(--tsu-bub-ja-op, .8); }
+html.ua-clay .tsu-isle-say::after{ content:""; position:absolute; left:var(--tail-x, 50%); bottom:-6px; width:12px; height:12px; transform:translateX(-50%) rotate(45deg);
+  background:var(--tsu-bub-bottom, var(--u-card, #fff)); border-radius:0 0 3px 0; }
+@media (prefers-reduced-motion: reduce){ html.ua-clay .tsu-isle-say{ animation:none; } }
+html.ua-clay .tsu-zoom-in{ position:absolute; left:0; top:0; z-index:2; pointer-events:auto; width:44px; height:44px; min-width:0; min-height:0; margin:0; padding:0!important;
+  border-radius:50%!important; display:grid; place-items:center; font-size:1.25rem; line-height:1;
+  transform:translate(calc(var(--isle-x, 90%) - 44px), calc(var(--isle-y, 80%) - 44px)); }
+/* 📖 Tsunagi's Day (the clay comic), straight away: beside the 🔍 on the 3D island, on the still drawing's corner without 3D */
+html.ua-clay .tsu-day-btn{ position:absolute; left:0; top:0; z-index:2; pointer-events:auto; width:44px; height:44px; min-width:0; min-height:0; margin:0; padding:0!important;
+  border-radius:50%!important; display:grid; place-items:center; font-size:1.2rem; line-height:1;
+  transform:translate(calc(var(--isle-x, 90%) - 96px), calc(var(--isle-y, 80%) - 44px)); }
+html.ua-clay .tsu-day-btn.is-flat{ left:auto; top:auto; right:3%; bottom:2%; transform:none; }
+/* zoomed: the stage leaves the card and fills the screen over a dimmed page; the card keeps its size and place */
+html.ua-clay .tsu-hello.tsu-stage.tsu-zoom{ --tsu-mode:zoom; z-index:1000; contain:none; overflow:visible; }
+html.ua-clay .tsu-zoom > :not(.tsu-stage-3d){ visibility:hidden; }
+html.ua-clay .tsu-zoom::before{ content:""; position:fixed; inset:0; z-index:-2; background:rgba(14,20,56,.55); animation:tsuZoomFade var(--ua-fast) var(--ua-smooth) both; }
+html.ua-clay .tsu-zoom .tsu-stage-3d{ position:fixed; inset:max(10px, env(safe-area-inset-top)) max(10px, env(safe-area-inset-right)) max(10px, env(safe-area-inset-bottom)) max(10px, env(safe-area-inset-left));
+  z-index:0; border-radius:28px; pointer-events:auto; touch-action:manipulation;
+  background:linear-gradient(180deg, var(--clay-sky1) 0%, var(--clay-sky2) 55%, var(--clay-sky3) 100%);
+  box-shadow:var(--clay-drop), inset 0 -8px 18px rgba(38,54,120,.10), inset 0 6px 12px rgba(255,255,255,.7);
+  animation:tsuZoomIn var(--ua-emph) var(--ua-smooth) both; }
+@media (min-width:700px){ html.ua-clay .tsu-zoom .tsu-stage-3d{ inset:clamp(16px, 4vh, 40px) clamp(16px, 5vw, 72px); } }
+html.ua-clay .tsu-zoom-out{ position:absolute; top:12px; right:12px; z-index:2; margin:0; pointer-events:auto; }
+html.ua-clay .tsu-zoom-out [lang=ja]{ font-size:.8em; opacity:.8; }
+@keyframes tsuZoomIn{ from{ opacity:0; transform:scale(.94); } }
+@keyframes tsuZoomFade{ from{ opacity:0; } }
+@media (prefers-reduced-motion: reduce){ html.ua-clay .tsu-zoom .tsu-stage-3d, html.ua-clay .tsu-zoom::before{ animation:none; } }
+@media (prefers-reduced-motion: reduce){ html.ua-clay .tsu-stage-canvas, html.ua-clay .tsu-sketch-box{ transition:none; } }
 `;
 (function start() {
   if (typeof document === 'undefined' || document.getElementById('ua-stage-css')) return;

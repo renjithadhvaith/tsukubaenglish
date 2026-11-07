@@ -1,4 +1,4 @@
-import { vpPlay, vpStop } from './voicepack';
+import { vpHas, vpPlay, vpStop, vpWords } from './voicepack';
 import { toPlainSpeech } from './pronounce';
 let enabled = true;
 let rateScale = 1; /* 🎛️ teacher knob: 0.8 slow · 1 normal · 1.15 fast */
@@ -90,6 +90,29 @@ export function speakLine(text: string, rate0 = 0.85, h?: LineHandlers) {
   if (!vpPlay(text, rate, handlers)) tts(text, rate, h);
 }
 export function say(text: string, rate = 0.85) { speakLine(text, rate); }
+/** 🎙️ Pack-only speech (2026-11, island Tsunagi): plays the American voice pack clip when one exists for exactly this
+    text, and NEVER falls back to the tablet voice. With no clip (or voice off, 🤖 Tablet chosen, pack still loading,
+    clip failed) nothing is heard: the caller shows the words, and onEnd comes after a reading time instead.
+    onEnd always comes exactly once (a watchdog ends a clip that never reports its end). Returns cancel(): stop now,
+    and onEnd will not come. Existing callers of speakLine are unchanged. */
+export function sayPackOnly(text: string, onEnd: () => void, rate = 0.85): () => void {
+  stopSpeech();
+  const words = String(text).trim().split(/\s+/).filter(Boolean).length;
+  const readMs = 1200 + 350 * words; /* time to read the caption when there is no sound */
+  let done = false, timer = 0;
+  const finish = () => { if (done) return; done = true; clearTimeout(timer); onEnd(); };
+  const wait = (ms: number) => { clearTimeout(timer); timer = window.setTimeout(finish, ms); };
+  if (typeof window === 'undefined') { onEnd(); return () => { /* nothing */ }; }
+  if (enabled && vpHas(text)) {
+    /* watchdog: a clip that never reports its end (e.g. another sound stopped it). Its length comes from the pack's own
+       word timings; ×1.6 leaves room for the slowest speaking speed, so a clip that is playing is never cut short. */
+    const ws = vpWords(text), clipMs = ws && ws.length ? ws[ws.length - 1]!.e : readMs;
+    wait(Math.max(readMs, clipMs * 1.6) + 600);
+    const ok = vpPlay(text, rate * rateScale, { onEnd: finish, onFail: () => wait(readMs) });
+    if (!ok) wait(readMs);
+  } else wait(readMs);
+  return () => { if (done) return; done = true; clearTimeout(timer); vpStop(); };
+}
 export function stopSpeech() { vpStop(); live = null; try { window.speechSynthesis.cancel(); } catch { /* ignore */ } }
 
 export function canRecognize(): boolean {

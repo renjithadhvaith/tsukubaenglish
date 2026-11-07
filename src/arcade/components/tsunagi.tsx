@@ -165,6 +165,9 @@ export function Tsunagi({ pose = 'hero', size = 160, mood = 'idle', bubble, ja, 
 }
 
 /* ---------- 🏠 Home greeting ---------- */
+/** the island Tsunagi's running frames (public/tsunagi/run/, approved; see its README.md) */
+const ISLE_FRONT = [1, 2, 3, 4].map(i => BASE + 'run/front-' + i + '.png');
+const ISLE_BACK = [1, 2, 3].map(i => BASE + 'run/back-' + i + '.png');
 const DAY_POSES: TsuPose[] = ['hero', 'teacher', 'globe', 'tote', 'chalk', 'plan', 'lanyard'];
 const HELLO: [string, string][] = [
   ["Hi! I'm Tsunagi. Let's learn together!", 'こんにちは！ツナギだよ。いっしょに学ぼう！'],
@@ -179,11 +182,15 @@ export function TsunagiHello({ teacher = false }: { teacher?: boolean }) {
   const day = Math.floor(Date.now() / 86400000);
   const pose = DAY_POSES[day % DAY_POSES.length] || 'hero';
   const line = HELLO[k % HELLO.length] || HELLO[0]!;
+  /* 🐻 a second Tsunagi lives on the ⛰️ island (Clay look with 3D): Renjith's approved running cycles (run/front-1…4,
+     run/back-1…3) and the prop-free V-sign 'hero' for standing, recoloured for the town skin like the welcome Tsunagi.
+     The welcome Tsunagi above stays exactly as before. The pictures are only fetched and recoloured once the 3D island is running (TsukubaStage). */
+  const color = useTsuColor();
   if (off) return teacher ? <div className="u-row left"><button className="u-btn" onClick={() => setTsuOff(false)}>🐻 Show Tsunagi</button></div> : null;
   const tap = () => { const n = k + 1; setK(n); const L = HELLO[n % HELLO.length] || HELLO[0]!; setMood('cheer'); setTimeout(() => setMood('idle'), 540); tsuSay(L[0]); };
   return (
     <div className={'tsu-hello' + (clay ? ' tsu-stage' : '')}>
-      {clay && <TsukubaStage />}
+      {clay && <TsukubaStage tsu={{ hero: BASE + 'hero.webp', front: ISLE_FRONT, back: ISLE_BACK, color, tint: tintedSrc }} />}
       <Tsunagi pose={pose} size={150} mood={mood} bubble={line[0]} ja={line[1]} onTap={tap} />
       <div className="tsu-hello-row">
         <button className="u-btn" onClick={tap}>🔊 Talk to Tsunagi</button>
