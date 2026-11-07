@@ -4,7 +4,7 @@
      2. the SPEECH text (what the voice notebook sends to Kokoro: toSpeech),
      3. the AUDIO, found by vkey(VISIBLE) in public/voice/index.json (so file names and mappings never change).
    Kokoro has no SSML. It does read misaki's inline phoneme markup: [word](/phonemes/) (the notebook already uses it for
-   letter names). The phoneme strings below are misaki's American symbols; tune them here after listening in step 5b
+   letter names). The phoneme strings below are misaki's American symbols; tune them here after listening in step 6b
    of the notebook (scripts/colab/Learning_Hub_Voices.ipynb).
    Rule: the number of space-separated words never changes (the word highlighting needs one timing per visible word). */
 import { vkey } from './voicepack';
@@ -15,7 +15,7 @@ export const SUSTAINED: Record<string, string> = {
 };
 /** single phonics sounds (Cuh… a… tuh… = cat). Vowel letters only count inside a sound sequence. */
 export const PHONICS: Record<string, string> = {
-  buh: 'bə', cuh: 'kə', kuh: 'kə', duh: 'də', guh: 'ɡə', puh: 'pə', tuh: 'tə', juh: 'ʤə',
+  buh: 'bə', cuh: 'kə', kuh: 'kə', guh: 'ɡə', puh: 'pə', tuh: 'tə', juh: 'ʤə', /* no "duh": it is a real word (Duh!) */
   a: 'ˈæ', e: 'ˈɛ', i: 'ˈɪ', o: 'ˈɑ', u: 'ˈʌ',
 };
 const VOWEL_UNITS = new Set(['a', 'e', 'i', 'o', 'u']);
@@ -30,7 +30,9 @@ function interjection(core: string): string | null {
   if (/^sh{2,}$/.test(w)) return INTERJECTIONS['shhh'] ?? null;
   return null;
 }
-/** sound words that are real English words: in CAPITALS (MEOW!) they would be read as letters or shouted oddly */
+/** sound words that are real English words. misaki already reads a known word in CAPITALS as the word, only with extra
+    stress, so this is a light touch: an even "Meow!" for new lines and for the tablet voice (some tablets spell capitals).
+    It never needs existing audio to be remade (see needsRedo). */
 const SOUND_WORDS = new Set(('meow woof moo oink quack ribbit tweet baa neigh roar buzz hiss purr growl hoot cluck squeak ' +
   'boing splat splash pop bang boom crash ding dong beep honk achoo yum wow yay oops ouch zoom knock tick tock munch crunch ' +
   'ha haha hooray whoosh thud bonk zap').split(' '));
@@ -106,14 +108,17 @@ export function toPlainSpeech(visible: string): string {
   return join(ts);
 }
 
+/** Does a line the pack already has need remaking? Only when Kokoro now reads different sounds (phoneme markup,
+    Mt. → Mount). A change of capitals only (MEOW! → Meow!) is not worth it: misaki already reads the word. */
+export function needsRedo(visible: string): boolean {
+  const t = String(visible == null ? '' : visible).trim();
+  return toSpeech(t).toLowerCase() !== t.toLowerCase();
+}
+
 const clean = (s: string) => String(s == null ? '' : s).replace(/[\t\r\n]+/g, ' ').replace(/ {2,}/g, ' ').trim();
-/** One line for voice-lines.tsv (notebook step 6): key ⇥ pack ⇥ visible ⇥ speech */
+/** One line for voice-lines.tsv: key ⇥ pack ⇥ visible ⇥ speech. The same 4 columns work as an uploaded file (step 6)
+    and pasted into the EXTRA box, so the notebook never has to guess what a column means. */
 export function voiceRow(visible: string, pack: string): string {
   const t = clean(visible);
   return [vkey(t), pack, t, toSpeech(t)].join('\t');
-}
-/** One line for the notebook's EXTRA box (🎤 Read Along → 📋 Copy): key ⇥ visible ⇥ speech */
-export function voiceExtraRow(visible: string): string {
-  const t = clean(visible);
-  return [vkey(t), t, toSpeech(t)].join('\t');
 }

@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { toSpeech, toPlainSpeech, voiceRow, voiceExtraRow, PHONICS, SUSTAINED, INTERJECTIONS } from './pronounce';
+import { toSpeech, toPlainSpeech, voiceRow, needsRedo, PHONICS, SUSTAINED, INTERJECTIONS } from './pronounce';
 import { vkey } from './voicepack';
 
 const words = (s: string) => s.trim().split(/\s+/).length;
@@ -25,6 +25,8 @@ describe('toSpeech (text sent to Kokoro)', () => {
     expect(toSpeech('All good, Mr. Lee.')).toBe('All good, Mr. Lee.');
     expect(toSpeech('Zzz… sleepy.')).toBe(`[Zzz](/${SUSTAINED['z']}/)… sleepy.`);
     expect(toSpeech('Ill? No, I am fine.')).toBe('Ill? No, I am fine.');
+    expect(toSpeech('Bookkeeper Mississippi')).toBe('Bookkeeper Mississippi');
+    expect(toSpeech('Duh! I know.')).toBe('Duh! I know.');
   });
 
   it('reads a phonics blending sequence as sounds, with a short a (not the article)', () => {
@@ -45,7 +47,7 @@ describe('toSpeech (text sent to Kokoro)', () => {
     expect(toSpeech('shh!')).toBe(`[shh](/${INTERJECTIONS['shhh']}/)!`);
   });
 
-  it('turns shouted sound words into normal words (MEOW is not M-E-O-W)', () => {
+  it('evens out sound words written in capitals (MEOW! → Meow!), but leaves acronyms', () => {
     expect(toSpeech('MEOW!')).toBe('Meow!');
     expect(toSpeech("I'm a cat. MEOW!")).toBe("I'm a cat. Meow!");
     expect(toSpeech('WOOF WOOF!')).toBe('Woof woof!');
@@ -74,14 +76,28 @@ describe('toPlainSpeech (tablet voice fallback: no Kokoro markup)', () => {
   });
 });
 
+describe('needsRedo (which lines the pack already has are worth remaking)', () => {
+  it('is true when Kokoro would read different sounds', () => {
+    expect(needsRedo('It is Mt. Tsukuba!')).toBe(true);
+    expect(needsRedo('Mmm… Mei!')).toBe(true);
+    expect(needsRedo('A sound game! Cuh… a… tuh…')).toBe(true);
+  });
+
+  it('is false for capitals only and for unchanged lines', () => {
+    for (const t of ['MEOW!', 'POP', 'ROAR! I live in the forest!', 'I want to be a singer. La la… ROAR!', 'Hello!']) {
+      expect(needsRedo(t)).toBe(false);
+    }
+  });
+});
+
 describe('voice notebook rows', () => {
   it('keeps the key from the visible text, so existing audio still matches', () => {
     const t = 'It is our school symbol. It is Mt. Tsukuba!';
     expect(voiceRow(t, 'redo')).toBe([vkey(t), 'redo', t, 'It is our school symbol. It is Mount Tsukuba!'].join('\t'));
-    expect(voiceExtraRow('Mmm… Mei!')).toBe(['mmm mei', 'Mmm… Mei!', `[Mmm](/${SUSTAINED['m']}/)… Mei!`].join('\t'));
+    expect(voiceRow('Mmm… Mei!', 'extra')).toBe(['mmm mei', 'extra', 'Mmm… Mei!', `[Mmm](/${SUSTAINED['m']}/)… Mei!`].join('\t'));
   });
 
   it('removes tabs and line breaks that would break the TSV', () => {
-    expect(voiceExtraRow('Hi\tthere\nKen')).toBe(['hi there ken', 'Hi there Ken', 'Hi there Ken'].join('\t'));
+    expect(voiceRow('Hi\tthere\nKen', 'extra')).toBe(['hi there ken', 'extra', 'Hi there Ken', 'Hi there Ken'].join('\t'));
   });
 });
