@@ -1,10 +1,12 @@
 /* 📖 Tsunagi's Day reader (pilot, 2026-11): one clay comic episode, full screen.
    Patterns from 📖 Paper Peek (games/papercomic.tsx): a portal dialog (role=dialog, aria-modal), Escape / ✕ to close,
    Tab stays inside, focus comes back to where it was, ← / → keys and swipe to turn panels, and a light mode.
-   - Full mode: each panel is a live clay set (claySets.ts) in one shared WebGL canvas, moving in stop-motion
-     (12 drawings a second; still when "reduce motion" or 🎛️ Effects are off).
-   - Light mode (default on iPad / iPhone / slow tablets, or without WebGL; 🪶 to switch, ?lite=1 / ?lite=0):
-     still pictures of the same sets (public/tsunagi/days/<episode>/p1…p6.webp), no WebGL at all.
+   - Panels: miniature clay sets rendered in Blender (public/tsunagi/days/<episode>/p1…p6.webp, 1600×1000).
+     Light mode (default on iPad / iPhone / slow tablets; 🪶 to switch, ?lite=1 / ?lite=0) loads the 960×600 copies
+     (p1-lite.webp …) instead: same pictures, a quarter of the data.
+   - Tsunagi's medallion is never part of a rendered picture: the exact original badge pixels (/tsunagi/badge.png, cut
+     unchanged from hero.webp) are laid over Tsunagi's chest at the place Blender measured (panel.badge in
+     data/tsunagiDays.ts), so its nine symbols are always the approved ones.
    - Text: HTML speech bubbles (English, plus Japanese unless the app is set to English only).
    - Voice: 🔊 reads a panel with the American voice pack only (sayPackOnly: never the tablet voice). A reused clip plays
      only after it has been listened to (listened: true in data/tsunagiDays.ts); new lines play once recorded. */
@@ -15,10 +17,8 @@ import { createPortal } from "react-dom";
 import { store } from "../../lib/core";
 import { sayPackOnly } from "../../lib/speech";
 import { vpHas, loadVoiceIndex } from "../../lib/voicepack";
-import { loadThree, lowEnd } from "../../games/ride3d";
-import { still } from "../island/kit";
+import { lowEnd } from "../../games/ride3d";
 import { WHO_NAME, type DayEpisode, type DayLine } from "../../data/tsunagiDays";
-import { makePanel, type DayPics, type Panel } from "./claySets";
 
 function appleTouch() {
   try {
@@ -47,7 +47,10 @@ function liteDefault(): boolean {
 const showJa = () => store.get<string>("lang", "both") !== "en";
 /** a line plays only when its clip exists AND (it is a new recording, or a reused clip that has been listened to) */
 export const playable = (l: DayLine) => vpHas(l.en) && (l.voice.kind === "new" || l.voice.listened);
-export const stillUrl = (ep: string, i: number) => `/tsunagi/days/${ep}/p${i + 1}.webp`;
+export const stillUrl = (ep: string, i: number, lite = false) =>
+  `/tsunagi/days/${ep}/p${i + 1}${lite ? "-lite" : ""}.webp`;
+/** the approved medallion, byte-for-byte the pixels of hero.webp's badge (see public/tsunagi/days/README.md) */
+export const BADGE_URL = "/tsunagi/badge.png";
 
 export default function TsunagiDay({
   episode,
@@ -59,19 +62,10 @@ export default function TsunagiDay({
   const N = episode.panels.length;
   const [i, setI] = useState(0);
   const [lite, setLite] = useState(liteDefault);
-  const [ready3d, setReady3d] = useState(false);
   const [ja] = useState(showJa);
   const [, setVoiceTick] = useState(0);
-  const box = useRef<HTMLDivElement | null>(null),
-    dlg = useRef<HTMLDivElement | null>(null),
+  const dlg = useRef<HTMLDivElement | null>(null),
     nextBtn = useRef<HTMLButtonElement | null>(null);
-  const gl = useRef<{
-    T: any;
-    renderer: any;
-    pics: DayPics;
-    panel: Panel | null;
-    timer: number;
-  } | null>(null);
   const cancelSay = useRef<(() => void) | null>(null);
   const panel = episode.panels[i]!;
   const last = i === N - 1;
@@ -99,118 +93,11 @@ export default function TsunagiDay({
     void loadVoiceIndex().then(() => setVoiceTick((v) => v + 1));
   }, []);
 
-  /* full mode: one WebGL renderer for the whole episode; light mode / no WebGL: none */
+  /* keep the next picture ready */
   useEffect(() => {
-    if (lite) return;
-    let dead = false;
-    loadThree()
-      .then(async (T) => {
-        if (dead || !box.current) return;
-        const load = (u: string) =>
-          new Promise<any>((res, rej) =>
-            new T.TextureLoader().load(
-              u,
-              (t: any) => {
-                t.colorSpace = T.SRGBColorSpace;
-                t.anisotropy = 4;
-                res(t);
-              },
-              undefined,
-              rej,
-            ),
-          );
-        const [hero, run] = await Promise.all([
-          load("/tsunagi/hero.webp"),
-          load("/tsunagi/run/front-1.png"),
-        ]);
-        if (dead || !box.current) {
-          hero.dispose();
-          run.dispose();
-          return;
-        }
-        const renderer = new T.WebGLRenderer({
-          antialias: true,
-          alpha: false,
-          powerPreference: "low-power",
-        });
-        renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 1.5));
-        renderer.outputColorSpace = T.SRGBColorSpace;
-        renderer.shadowMap.enabled = true;
-        renderer.shadowMap.type = T.PCFSoftShadowMap;
-        renderer.domElement.className = "tdy-canvas";
-        renderer.domElement.setAttribute("aria-hidden", "true");
-        box.current.prepend(renderer.domElement);
-        gl.current = { T, renderer, pics: { hero, run }, panel: null, timer: 0 };
-        setReady3d(true);
-      })
-      .catch(() => {
-        if (!dead) setLite(true); /* no WebGL / library blocked: still pictures */
-      });
-    return () => {
-      dead = true;
-      const g = gl.current;
-      gl.current = null;
-      setReady3d(false);
-      if (g) {
-        clearTimeout(g.timer);
-        g.panel?.dispose();
-        g.pics.hero.dispose();
-        g.pics.run.dispose();
-        g.renderer.dispose();
-        try {
-          g.renderer.forceContextLoss();
-        } catch {
-          /* ignore */
-        }
-        g.renderer.domElement.remove();
-      }
-    };
-  }, [lite]);
-
-  /* draw the current panel; stop-motion at 12 drawings a second (nothing moves with reduce motion / Effects off) */
-  useEffect(() => {
-    const g = gl.current;
-    if (!ready3d || !g || !box.current) return;
-    clearTimeout(g.timer);
-    g.panel?.dispose();
-    const p = makePanel(g.T, panel.id, g.pics);
-    g.panel = p;
-    const size = () => {
-      const r = box.current!.getBoundingClientRect();
-      g.renderer.setSize(
-        Math.max(1, Math.round(r.width)),
-        Math.max(1, Math.round(r.height)),
-        false,
-      );
-      p.camera.aspect = r.width / Math.max(1, r.height);
-      p.camera.updateProjectionMatrix();
-    };
-    size();
-    const t0 = performance.now();
-    const calm = still();
-    const draw = () => {
-      p.tick(performance.now() - t0);
-      g.renderer.render(p.scene, p.camera);
-      if (!calm && !document.hidden && gl.current === g && g.panel === p)
-        g.timer = window.setTimeout(draw, 83);
-    };
-    draw();
-    const ro = new ResizeObserver(() => {
-      size();
-      if (calm) g.renderer.render(p.scene, p.camera);
-    });
-    ro.observe(box.current);
-    return () => {
-      ro.disconnect();
-      clearTimeout(g.timer);
-    };
-  }, [ready3d, panel.id]);
-
-  /* light mode: keep the next still picture ready */
-  useEffect(() => {
-    if (!lite || last) return;
+    if (last) return;
     const im = new Image();
-    im.src = stillUrl(episode.id, i + 1);
+    im.src = stillUrl(episode.id, i + 1, lite);
   }, [lite, i, last, episode.id]);
 
   /* keyboard: ← →, Escape, and Tab stays inside the reader */
@@ -337,7 +224,10 @@ export default function TsunagiDay({
               className="u-btn"
               onClick={toggleLite}
               aria-pressed={lite}
-              title={lite ? "Light mode on (still pictures)" : "Light mode off (moving clay)"}
+              aria-label="Light mode (smaller pictures)"
+              title={
+                lite ? "Light mode on (smaller pictures)" : "Light mode off (full-size pictures)"
+              }
             >
               🪶
             </button>
@@ -356,9 +246,26 @@ export default function TsunagiDay({
           onPointerDown={onDown}
           onPointerUp={onUp}
         >
-          <div ref={box} className="tdy-frame">
-            {(lite || !ready3d) && (
-              <img className="tdy-still" src={stillUrl(episode.id, i)} alt="" draggable={false} />
+          <div className="tdy-frame">
+            <img
+              key={panel.id + (lite ? "-lite" : "")}
+              className="tdy-still"
+              src={stillUrl(episode.id, i, lite)}
+              alt=""
+              draggable={false}
+            />
+            {panel.badge && (
+              <img
+                className="tdy-badge"
+                src={BADGE_URL}
+                alt=""
+                draggable={false}
+                style={{
+                  left: panel.badge.x + "%",
+                  top: panel.badge.y + "%",
+                  width: panel.badge.d + "%",
+                }}
+              />
             )}
             {panel.lines.map((l, n) => (
               <div
@@ -447,9 +354,11 @@ export const TDY_CSS = `
 .tdy-head small{ font-weight:600; font-size:.75em; opacity:.75; }
 .tdy-tools{ display:flex; gap:.35rem; } .tdy-tools .u-btn{ min-width:44px; min-height:44px; padding:.2rem .6rem; }
 .tdy-stage{ position:relative; display:grid; place-items:center; touch-action:pan-y; }
-.tdy-frame{ position:relative; width:min(100%, calc((100vh - 170px) * 1.6)); aspect-ratio:16/10; border-radius:16px; overflow:hidden; background:#E9DCC7;
+.tdy-frame{ position:relative; width:min(100%, calc((100vh - 170px) * 1.6)); aspect-ratio:16/10; border-radius:16px; overflow:hidden; background:#A9C9EE;
   box-shadow:inset 0 0 0 2px rgba(90,70,40,.15), 0 10px 24px -14px rgba(60,40,20,.6); }
-.tdy-canvas, .tdy-still{ position:absolute; inset:0; width:100%!important; height:100%!important; display:block; object-fit:cover; }
+.tdy-still{ position:absolute; inset:0; width:100%; height:100%; display:block; object-fit:cover; animation:tdyIn 260ms ease both; }
+/* the approved medallion, laid exactly over the rendered plain disc on Tsunagi's chest */
+.tdy-badge{ position:absolute; z-index:1; height:auto; transform:translate(-50%, -50%); pointer-events:none; animation:tdyIn 260ms ease both; }
 /* panel 6 is a printed photo lying on the clay table */
 .tdy-stage.is-photo{ background:radial-gradient(ellipse at 50% 40%, #CDB08A, #A9875E); border-radius:16px; padding:clamp(10px, 3vw, 28px); }
 .tdy-stage.is-photo .tdy-frame{ width:min(92%, calc((100vh - 220px) * 1.6)); border:clamp(8px, 1.6vw, 16px) solid #FBF8F1; border-bottom-width:clamp(18px, 3.5vw, 40px); border-radius:4px; transform:rotate(-2.2deg);
@@ -471,9 +380,9 @@ export const TDY_CSS = `
 .tdy-dot.on{ background:#7A5CCF; transform:scale(1.2); }
 .tdy-end{ display:flex; gap:.4rem; }
 .tdy-sr{ position:absolute; width:1px; height:1px; overflow:hidden; clip:rect(0 0 0 0); white-space:nowrap; }
-@keyframes tdyFade{ from{ opacity:0; } } @keyframes tdyPop{ from{ opacity:0; transform:translateY(6px) scale(.92); } }
+@keyframes tdyFade{ from{ opacity:0; } } @keyframes tdyIn{ from{ opacity:0; } } @keyframes tdyPop{ from{ opacity:0; transform:translateY(6px) scale(.92); } }
 @media (max-width:600px){ .tdy{ padding:.45rem; border-radius:18px; } .tdy-bub{ font-size:.72rem; padding:.35em .55em; } .tdy-dot{ width:12px; height:12px; } }
-@media (prefers-reduced-motion: reduce){ .tdy-back, .tdy-bub{ animation:none; } }
+@media (prefers-reduced-motion: reduce){ .tdy-back, .tdy-bub, .tdy-still, .tdy-badge{ animation:none; } }
 `;
 (function start() {
   if (typeof document === "undefined" || document.getElementById("ua-tdy-css")) return;
@@ -482,51 +391,3 @@ export const TDY_CSS = `
   st.textContent = TDY_CSS;
   document.head.appendChild(st);
 })();
-
-/** dev only (not in production builds): a full-resolution still of a panel, to make the light-mode pictures */
-if (import.meta.env.DEV && typeof window !== "undefined") {
-  (window as any).__tsuDayStill = async (id: string, w = 1600, h = 1000) => {
-    const T = await loadThree();
-    const load = (u: string) =>
-      new Promise<any>((res, rej) =>
-        new T.TextureLoader().load(
-          u,
-          (t: any) => {
-            t.colorSpace = T.SRGBColorSpace;
-            t.anisotropy = 8;
-            res(t);
-          },
-          undefined,
-          rej,
-        ),
-      );
-    const [hero, run] = await Promise.all([
-      load("/tsunagi/hero.webp"),
-      load("/tsunagi/run/front-1.png"),
-    ]);
-    const r = new T.WebGLRenderer({ antialias: true, preserveDrawingBuffer: true });
-    r.setPixelRatio(1);
-    r.setSize(w, h, false);
-    r.outputColorSpace = T.SRGBColorSpace;
-    r.shadowMap.enabled = true;
-    r.shadowMap.type = T.PCFSoftShadowMap;
-    const p = makePanel(T, id, { hero, run });
-    p.camera.aspect = w / h;
-    p.camera.updateProjectionMatrix();
-    p.tick(0);
-    r.render(p.scene, p.camera);
-    const blob: Blob = await new Promise((res) =>
-      r.domElement.toBlob((b: Blob | null) => res(b!), "image/webp", 0.86),
-    );
-    p.dispose();
-    hero.dispose();
-    run.dispose();
-    r.dispose();
-    try {
-      r.forceContextLoss();
-    } catch {
-      /* ignore */
-    }
-    return blob;
-  };
-}
