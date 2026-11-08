@@ -16,7 +16,20 @@ const say = (on: boolean) => {
 };
 
 export async function openTsunagiDay(onClose?: () => void): Promise<void> {
-  if (open || typeof document === "undefined") return;
+  if (typeof document === "undefined") return;
+  /* `open` is what stops a second copy of the comic. If an earlier attempt ever left it set — the host was taken off
+     the page by something else, or the import() below never came back on a bad connection — every later 📖 press
+     did nothing at all for the rest of the visit. Clear a stale one instead of giving up. (Nov 2026) */
+  if (open && !open.host.isConnected) {
+    try {
+      open.root.unmount();
+    } catch {
+      /* ignore */
+    }
+    open = null;
+    say(false);
+  }
+  if (open) return;
   const host = document.createElement("div");
   host.className = "tdy-host";
   document.body.appendChild(host);
@@ -33,12 +46,18 @@ export async function openTsunagiDay(onClose?: () => void): Promise<void> {
     say(false);
     onClose?.();
   };
+  /* if the reader has not appeared within 12 s (the chunk is stuck or blocked), give up cleanly so 📖 works again */
+  const watchdog = window.setTimeout(() => {
+    if (!host.firstChild) close();
+  }, 12000);
   try {
     const { default: TsunagiDay } = await import("./TsunagiDay");
     if (done) return;
     root.render(createElement(TsunagiDay, { episode: episodeFor(), onClose: close }));
   } catch {
     close();
+  } finally {
+    clearTimeout(watchdog);
   }
 }
 /** close it from outside (e.g. the island conversation was reset) */

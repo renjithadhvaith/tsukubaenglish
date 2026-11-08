@@ -1,4 +1,4 @@
-/* 📖 Tsunagi's Day reader (pilot, 2026-11): one clay comic episode, full screen.
+/* 📖 Tsunagi's Day reader (pilot, 2026-11). One clay comic episode, full screen.
    Patterns from 📖 Paper Peek (games/papercomic.tsx): a portal dialog (role=dialog, aria-modal), Escape / ✕ to close,
    Tab stays inside, focus comes back to where it was, ← / → keys and swipe to turn panels, and a light mode.
    - Panels: miniature clay sets rendered in Blender (public/tsunagi/days/<episode>/p1…p6.webp, 1600×1000).
@@ -8,8 +8,20 @@
      unchanged from hero.webp) are laid over Tsunagi's chest at the place Blender measured (panel.badge in
      data/tsunagiDays.ts), so its nine symbols are always the approved ones.
    - Text: HTML speech bubbles (English, plus Japanese unless the app is set to English only).
-   - Voice: 🔊 reads a panel with the American voice pack only (sayPackOnly: never the tablet voice). A reused clip plays
-     only after it has been listened to (listened: true in data/tsunagiDays.ts); new lines play once recorded. */
+   - Voice: 🔊 reads the WHOLE panel, one bubble at a time, with the American voice pack only (sayPackOnly: never the
+     tablet voice).
+
+   Nov 2026 fixes (Renjith: "only one speech bubble audio is played", "they are motionless"):
+   1. 🔊 used to filter the panel's lines down to the ones with an approved clip and read only those — on most panels
+      that is a single line, so the comic looked broken next to Paper Peek's strip reader. It now walks EVERY bubble
+      in order: it speaks the ones that have a clip and holds the ones that do not for a readable beat, and the bubble
+      being read is lifted and outlined so children can follow along. 🔊 turns into ⏹ while it reads.
+   2. The panels are stills, so nothing ever moved. Two kinds of motion now:
+      · a slow drifting push-in on the picture (the badge rides in the same wrapper, so it never leaves the chest);
+      · a 2-frame clay "talking" loop while a line is read — the panel flips to the rendered open-mouth frame
+        (p4b.webp, built by BLENDER/comic.py … b) and back, 4 times a second, like stop motion. If an episode has no
+        b-frames the reader simply never flips: nothing to configure.
+      Both are off under "reduce motion". */
 
 /* eslint-disable @typescript-eslint/no-explicit-any */
 import { useCallback, useEffect, useRef, useState } from "react";
@@ -45,12 +57,25 @@ function liteDefault(): boolean {
   return appleTouch() || lowEnd();
 }
 const showJa = () => store.get<string>("lang", "both") !== "en";
-/** a line plays only when its clip exists AND (it is a new recording, or a reused clip that has been listened to) */
+function calm(): boolean {
+  try {
+    return window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+  } catch {
+    return false;
+  }
+}
+/** a line plays its recorded clip only when the clip exists AND (it is a new recording, or a reused clip Renjith
+    has listened to). A line that fails this is still *read through* by 🔊 — it just holds silently (see hold()). */
 export const playable = (l: DayLine) => vpHas(l.en) && (l.voice.kind === "new" || l.voice.listened);
-export const stillUrl = (ep: string, i: number, lite = false) =>
-  `/tsunagi/days/${ep}/p${i + 1}${lite ? "-lite" : ""}.webp`;
+/** how long a silent bubble stays lit, so the panel still reads at a child's pace */
+const hold = (l: DayLine) => Math.min(4200, Math.max(1100, 420 + l.en.length * 62));
+/** `talk` picks the rendered open-mouth frame of the 2-frame clay loop (p4b.webp) */
+export const stillUrl = (ep: string, i: number, lite = false, talk = false) =>
+  `/tsunagi/days/${ep}/p${i + 1}${talk ? "b" : ""}${lite ? "-lite" : ""}.webp`;
 /** the approved medallion, byte-for-byte the pixels of hero.webp's badge (see public/tsunagi/days/README.md) */
 export const BADGE_URL = "/tsunagi/badge.png";
+/** the 2-frame talking loop: one clay "exposure" per 4th of a second (12 fps shot on twos, like the island) */
+const TALK_MS = 250;
 
 export default function TsunagiDay({
   episode,
@@ -64,31 +89,45 @@ export default function TsunagiDay({
   const [lite, setLite] = useState(liteDefault);
   const [ja] = useState(showJa);
   const [, setVoiceTick] = useState(0);
+  /* which bubble 🔊 is on right now (−1 = not reading), and the clay talking frame */
+  const [saying, setSaying] = useState(-1);
+  const [talk, setTalk] = useState(false);
+  /* does this panel have a rendered open-mouth frame? (checked once per panel; no flip if it is missing) */
+  const [hasTalkFrame, setHasTalkFrame] = useState(false);
   const dlg = useRef<HTMLDivElement | null>(null),
     nextBtn = useRef<HTMLButtonElement | null>(null);
   const cancelSay = useRef<(() => void) | null>(null);
+  const timer = useRef<number>(0);
   const panel = episode.panels[i]!;
   const last = i === N - 1;
+  const still = calm();
 
-  const hush = () => {
+  /** stop reading: the clip, the hold timer, the lit bubble and the talking loop */
+  const hush = useCallback(() => {
     if (cancelSay.current) {
       cancelSay.current();
       cancelSay.current = null;
     }
-  };
+    if (timer.current) {
+      clearTimeout(timer.current);
+      timer.current = 0;
+    }
+    setSaying(-1);
+    setTalk(false);
+  }, []);
   const go = useCallback(
     (n: number) => {
       hush();
       setI(Math.max(0, Math.min(N - 1, n)));
     },
-    [N],
+    [N, hush],
   );
   const close = useCallback(() => {
     hush();
     onClose();
-  }, [onClose]);
+  }, [onClose, hush]);
 
-  /* the voice pack index, so 🔊 knows which lines can play */
+  /* the voice pack index, so 🔊 knows which lines have a clip */
   useEffect(() => {
     void loadVoiceIndex().then(() => setVoiceTick((v) => v + 1));
   }, []);
@@ -99,6 +138,38 @@ export default function TsunagiDay({
     const im = new Image();
     im.src = stillUrl(episode.id, i + 1, lite);
   }, [lite, i, last, episode.id]);
+
+  /* is there a talking frame for this panel? load it quietly; only then may the reader flip to it */
+  useEffect(() => {
+    setHasTalkFrame(false);
+    if (still) return;
+    let live = true;
+    const im = new Image();
+    im.onload = () => {
+      if (live) setHasTalkFrame(true);
+    };
+    im.src = stillUrl(episode.id, i, lite, true);
+    return () => {
+      live = false;
+      im.onload = null;
+    };
+  }, [episode.id, i, lite, still]);
+
+  /* the 2-frame clay loop runs only while a line is being read */
+  useEffect(() => {
+    if (saying < 0 || !hasTalkFrame || still) {
+      setTalk(false);
+      return;
+    }
+    const id = window.setInterval(() => setTalk((t) => !t), TALK_MS);
+    return () => {
+      clearInterval(id);
+      setTalk(false);
+    };
+  }, [saying, hasTalkFrame, still]);
+
+  /* stop reading when the panel changes or the reader closes */
+  useEffect(() => () => hush(), [hush]);
 
   /* keyboard: ← →, Escape, and Tab stays inside the reader */
   useEffect(() => {
@@ -113,20 +184,10 @@ export default function TsunagiDay({
         close();
         return;
       }
-      if (e.key === "ArrowRight") {
+      if (e.key === "ArrowRight" || e.key === "ArrowLeft") {
         e.preventDefault();
-        setI((n) => {
-          hush();
-          return Math.min(N - 1, n + 1);
-        });
-        return;
-      }
-      if (e.key === "ArrowLeft") {
-        e.preventDefault();
-        setI((n) => {
-          hush();
-          return Math.max(0, n - 1);
-        });
+        hush();
+        setI((n) => Math.max(0, Math.min(N - 1, n + (e.key === "ArrowRight" ? 1 : -1))));
         return;
       }
       if (e.key !== "Tab" || !dlg.current) return;
@@ -154,7 +215,7 @@ export default function TsunagiDay({
         /* ignore */
       }
     };
-  }, [N, close]);
+  }, [N, close, hush]);
 
   /* swipe */
   const sx = useRef<number | null>(null);
@@ -168,21 +229,38 @@ export default function TsunagiDay({
     if (Math.abs(dx) > 50) go(i + (dx < 0 ? 1 : -1));
   };
 
-  /* 🔊 read this panel: only lines that can play (see playable) */
-  const canRead = panel.lines.some(playable);
+  /* 🔊 read the whole panel: every bubble in turn, spoken where there is a clip, held where there is not.
+     The panel is worth reading as long as it has any text at all — that is what makes it feel like the strip reader. */
+  const canRead = panel.lines.length > 0;
+  const reading = saying >= 0;
   const read = () => {
+    if (reading) {
+      hush();
+      return;
+    }
     hush();
-    const list = panel.lines.filter(playable);
+    const lines = panel.lines;
     let n = 0;
-    const next = () => {
-      const l = list[n++];
-      if (!l) {
+    const step = () => {
+      if (n >= lines.length) {
         cancelSay.current = null;
+        setSaying(-1);
         return;
       }
-      cancelSay.current = sayPackOnly(l.en, next);
+      const at = n++;
+      const l = lines[at]!;
+      setSaying(at);
+      if (playable(l)) {
+        cancelSay.current = sayPackOnly(l.en, () => {
+          cancelSay.current = null;
+          /* a short clay beat between speakers, so two bubbles never run together */
+          timer.current = window.setTimeout(step, 260);
+        });
+      } else {
+        timer.current = window.setTimeout(step, hold(l));
+      }
     };
-    next();
+    step();
   };
 
   const toggleLite = () => {
@@ -212,11 +290,13 @@ export default function TsunagiDay({
             {canRead && (
               <button
                 type="button"
-                className="u-btn tdy-read"
+                className={"u-btn tdy-read" + (reading ? " is-reading" : "")}
                 onClick={read}
-                aria-label="Read this panel aloud"
+                aria-pressed={reading}
+                aria-label={reading ? "Stop reading" : "Read this panel aloud"}
+                title={reading ? "Stop · とめる" : "Read this panel aloud · 読んでもらう"}
               >
-                🔊
+                {reading ? "■" : "🔊"}
               </button>
             )}
             <button
@@ -247,30 +327,34 @@ export default function TsunagiDay({
           onPointerUp={onUp}
         >
           <div className="tdy-frame">
-            <img
-              key={panel.id + (lite ? "-lite" : "")}
-              className="tdy-still"
-              src={stillUrl(episode.id, i, lite)}
-              alt=""
-              draggable={false}
-            />
-            {panel.badge && (
+            {/* the picture and the medallion drift together, so the badge never slides off Tsunagi's chest */}
+            <div className={"tdy-plate" + (i % 2 ? " alt" : "")} key={panel.id}>
               <img
-                className="tdy-badge"
-                src={BADGE_URL}
+                className="tdy-still"
+                src={stillUrl(episode.id, i, lite, talk && hasTalkFrame)}
                 alt=""
                 draggable={false}
-                style={{
-                  left: panel.badge.x + "%",
-                  top: panel.badge.y + "%",
-                  width: panel.badge.d + "%",
-                }}
               />
-            )}
+              {panel.badge && (
+                <img
+                  className="tdy-badge"
+                  src={BADGE_URL}
+                  alt=""
+                  draggable={false}
+                  style={{
+                    left: panel.badge.x + "%",
+                    top: panel.badge.y + "%",
+                    width: panel.badge.d + "%",
+                  }}
+                />
+              )}
+            </div>
             {panel.lines.map((l, n) => (
               <div
                 key={panel.id + n}
-                className={"tdy-bub tdy-" + l.who + " tdy-tail-" + l.tail}
+                className={
+                  "tdy-bub tdy-" + l.who + " tdy-tail-" + l.tail + (n === saying ? " is-saying" : "")
+                }
                 style={{
                   left: l.x + "%",
                   top: l.y + "%",
@@ -353,9 +437,17 @@ export const TDY_CSS = `
 .tdy-head h2{ flex:1; margin:0; font:800 clamp(1rem, 2.4vw, 1.3rem)/1.2 var(--u-display, "Fredoka", system-ui); }
 .tdy-head small{ font-weight:600; font-size:.75em; opacity:.75; }
 .tdy-tools{ display:flex; gap:.35rem; } .tdy-tools .u-btn{ min-width:44px; min-height:44px; padding:.2rem .6rem; }
+.tdy-read.is-reading{ background:#7A5CCF; color:#fff; }
 .tdy-stage{ position:relative; display:grid; place-items:center; touch-action:pan-y; }
 .tdy-frame{ position:relative; width:min(100%, calc((100vh - 170px) * 1.6)); aspect-ratio:16/10; border-radius:16px; overflow:hidden; background:#A9C9EE;
   box-shadow:inset 0 0 0 2px rgba(90,70,40,.15), 0 10px 24px -14px rgba(60,40,20,.6); }
+/* the picture + the medallion: one wrapper, one slow drifting push-in, so they can never come apart.
+   It starts already scaled past 1, so no edge of the panel is ever uncovered. */
+.tdy-plate{ position:absolute; inset:0; transform-origin:52% 56%; will-change:transform;
+  animation:tdyDrift 30s ease-in-out infinite alternate; }
+.tdy-plate.alt{ transform-origin:46% 48%; animation-name:tdyDriftB; }
+@keyframes tdyDrift{ from{ transform:scale(1.04) translate(-.5%, .35%); } to{ transform:scale(1.085) translate(.7%, -.45%); } }
+@keyframes tdyDriftB{ from{ transform:scale(1.075) translate(.6%, -.3%); } to{ transform:scale(1.035) translate(-.6%, .4%); } }
 .tdy-still{ position:absolute; inset:0; width:100%; height:100%; display:block; object-fit:cover; animation:tdyIn 260ms ease both; }
 /* the approved medallion, laid exactly over the rendered plain disc on Tsunagi's chest */
 .tdy-badge{ position:absolute; z-index:1; height:auto; transform:translate(-50%, -50%); pointer-events:none; animation:tdyIn 260ms ease both; }
@@ -366,13 +458,20 @@ export const TDY_CSS = `
 /* speech bubbles: soft clay pills, readable on any panel */
 .tdy-bub{ position:absolute; z-index:2; box-sizing:border-box; padding:.45em .7em .5em; border-radius:16px; background:#FFFDF8; color:#231F3A;
   box-shadow:0 6px 12px -6px rgba(40,30,20,.45), inset 0 -3px 6px rgba(120,100,70,.10); font:800 clamp(.78rem, 1.9vw, 1.12rem)/1.22 var(--u-display, "Fredoka", system-ui);
-  animation:tdyPop 320ms cubic-bezier(.34,1.56,.64,1) both; }
+  transition:transform 180ms var(--ua-smooth, ease), box-shadow 180ms ease; animation:tdyPop 320ms cubic-bezier(.34,1.56,.64,1) both; }
 .tdy-who{ display:block; font-size:.66em; font-weight:700; letter-spacing:.02em; opacity:.6; text-transform:uppercase; }
 .tdy-ja{ display:block; margin-top:.15em; font-weight:600; font-size:.78em; opacity:.8; }
 .tdy-pon{ background:#FFF1E2; } .tdy-kyu{ background:#EEF8EE; }
 .tdy-caption{ background:#FFE58A; text-align:center; border-radius:10px; transform:rotate(-2deg); }
 .tdy-bub::after{ content:""; position:absolute; width:14px; height:14px; background:inherit; transform:rotate(45deg); }
 .tdy-tail-b::after{ left:24px; bottom:-6px; } .tdy-tail-l::after{ left:-6px; top:16px; } .tdy-tail-r::after{ right:-6px; top:16px; } .tdy-tail-n::after{ display:none; }
+/* the bubble 🔊 is reading: lifted, outlined and gently breathing, so a child can follow the line */
+.tdy-bub.is-saying{ z-index:3; outline:3px solid #7A5CCF; outline-offset:2px;
+  box-shadow:0 12px 22px -8px rgba(40,30,20,.5), inset 0 -3px 6px rgba(120,100,70,.10);
+  animation:tdyPop 320ms cubic-bezier(.34,1.56,.64,1) both, tdySay 900ms ease-in-out 320ms infinite; }
+/* the caption keeps its clay tilt while it breathes */
+.tdy-caption.is-saying{ animation:tdyPop 320ms cubic-bezier(.34,1.56,.64,1) both, tdySayCap 900ms ease-in-out 320ms infinite; }
+@keyframes tdySayCap{ 0%,100%{ transform:rotate(-2deg) scale(1.045); } 50%{ transform:rotate(-2deg) scale(1.075); } }
 .tdy-foot{ display:flex; align-items:center; justify-content:space-between; gap:.5rem; }
 .tdy-foot .u-btn{ min-width:48px; min-height:44px; }
 .tdy-dots{ display:flex; gap:.4rem; }
@@ -381,8 +480,9 @@ export const TDY_CSS = `
 .tdy-end{ display:flex; gap:.4rem; }
 .tdy-sr{ position:absolute; width:1px; height:1px; overflow:hidden; clip:rect(0 0 0 0); white-space:nowrap; }
 @keyframes tdyFade{ from{ opacity:0; } } @keyframes tdyIn{ from{ opacity:0; } } @keyframes tdyPop{ from{ opacity:0; transform:translateY(6px) scale(.92); } }
+@keyframes tdySay{ 0%,100%{ transform:scale(1.045); } 50%{ transform:scale(1.075); } }
 @media (max-width:600px){ .tdy{ padding:.45rem; border-radius:18px; } .tdy-bub{ font-size:.72rem; padding:.35em .55em; } .tdy-dot{ width:12px; height:12px; } }
-@media (prefers-reduced-motion: reduce){ .tdy-back, .tdy-bub, .tdy-still, .tdy-badge{ animation:none; } }
+@media (prefers-reduced-motion: reduce){ .tdy-back, .tdy-bub, .tdy-bub.is-saying, .tdy-still, .tdy-badge, .tdy-plate{ animation:none; } .tdy-plate{ transform:none; } }
 `;
 (function start() {
   if (typeof document === "undefined" || document.getElementById("ua-tdy-css")) return;
