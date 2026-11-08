@@ -140,6 +140,9 @@ function makeStage(T: any, host: HTMLElement, card: HTMLElement, onReady: () => 
     /* 🐉 the dragons cross the sky on the same 12-a-second clay clock. They never fly while 🎛️ Effects are off,
        and once Tsunagi has settled into its nap no new one sets off — so the nap still stops the drawing. */
     const flying = !calm && scenery.dragons.update(tq, awake);
+    /* 🦊 the island's little residents breathe while the stage is already drawing; they never ask for a frame
+       of their own, so they cost nothing and freeze with everything else during the nap */
+    if (!calm && (awake || flying)) scenery.critters.update(tq);
     const moving = awake || flying;
     place(); renderer.render(scene, cam); placeHit();
     /* dev only (stripped from production builds): hand a full-resolution still of the canvas to a waiting browser check */
