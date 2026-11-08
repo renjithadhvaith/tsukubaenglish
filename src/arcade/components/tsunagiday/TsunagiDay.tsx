@@ -132,12 +132,23 @@ export default function TsunagiDay({
     void loadVoiceIndex().then(() => setVoiceTick((v) => v + 1));
   }, []);
 
-  /* keep the next picture ready */
+  /* keep BOTH neighbours ready. Only the next one was pre-loaded, so pressing ◀ always waited for a fresh
+     download — which is when the medallion appeared on its own over an empty frame. */
   useEffect(() => {
-    if (last) return;
-    const im = new Image();
-    im.src = stillUrl(episode.id, i + 1, lite);
-  }, [lite, i, last, episode.id]);
+    [i - 1, i + 1].forEach((n) => {
+      if (n < 0 || n >= N) return;
+      const im = new Image();
+      im.src = stillUrl(episode.id, n, lite);
+    });
+  }, [lite, i, N, episode.id]);
+
+  /* Has THIS panel's picture arrived? The medallion is a 10 KB PNG that is always already cached, while the panel
+     is a fresh 40 KB WebP, so the badge used to paint first and hang in the empty frame for a moment. It now waits
+     for the picture. (The talking frame is not part of the key, so the badge does not blink during the 2-frame
+     loop.) */
+  const stillKey = panel.id + (lite ? "-l" : "");
+  const [loadedKey, setLoadedKey] = useState("");
+  const picReady = loadedKey === stillKey;
 
   /* is there a talking frame for this panel? load it quietly; only then may the reader flip to it */
   useEffect(() => {
@@ -336,8 +347,14 @@ export default function TsunagiDay({
                 src={stillUrl(episode.id, i, lite, talk && hasTalkFrame)}
                 alt=""
                 draggable={false}
+                onLoad={() => setLoadedKey(stillKey)}
+                onError={() => setLoadedKey(stillKey)}
+                /* a picture already in the cache can be complete before React hears onLoad */
+                ref={(el) => {
+                  if (el && el.complete && el.naturalWidth > 0) setLoadedKey(stillKey);
+                }}
               />
-              {panel.badge && (
+              {panel.badge && picReady && (
                 <img
                   className="tdy-badge"
                   src={BADGE_URL}
