@@ -54,15 +54,172 @@ export const TORII = { x: -2.9, z: 2.2, turn: 0.35, half: 0.63 };
 export const RIDGE = { x: 5.2, zFront: 1.1 },
   ISLAND_R = 7.4;
 
+/* The ridge line of Mount Tsukuba, west → east: [position −1 … 1, height as a share of Nyotai].
+   Kept at module scope (2026-11) so terrainY() below can read exactly the same curve the mesh is built from —
+   that is what lets the island's Tsunagi walk up the mountain and stand on the saddle between the two peaks.
+   BLENDER/comic.py has the identical table (MT_PROFILE): change both together. */
+const PROFILE: number[][] = [
+  [-1, 0], [-0.74, 0.32], [-0.5, 0.58], [-0.36, 0.72], [-0.26, 0.78], [-0.16, 0.74], [-0.1, 0.72],
+  [0.04, 0.85], [0.16, 0.97], [0.2, 1], [0.25, 0.93], [0.32, 0.8], [0.53, 0.58], [0.79, 0.3], [1, 0],
+];
+const RIDGE_L = 5.2, RIDGE_DZ = 2.5, RIDGE_H = 2.6, RIDGE_Z = -1.4, NZ = 8, STEPS = 2;
+const cr = (a: number, b: number, c: number, d: number, t: number) =>
+  0.5 * (2 * b + (c - a) * t + (2 * a - 5 * b + 4 * c - d) * t * t + (3 * b - a - 3 * c + d) * t * t * t);
+const P = (i: number) => PROFILE[Math.max(0, Math.min(PROFILE.length - 1, i))]!;
+/** the smooth ridge line, sampled evenly: [position −1 … 1, height 0 … 1] */
+const COLS: number[][] = (() => {
+  const out: number[][] = [];
+  for (let k = 0; k < PROFILE.length - 1; k++)
+    for (let s = 0; s < STEPS; s++) {
+      const t = s / STEPS;
+      out.push([
+        cr(P(k - 1)[0]!, P(k)[0]!, P(k + 1)[0]!, P(k + 2)[0]!, t),
+        Math.max(0, cr(P(k - 1)[1]!, P(k)[1]!, P(k + 1)[1]!, P(k + 2)[1]!, t)),
+      ]);
+    }
+  out.push(PROFILE[PROFILE.length - 1]!);
+  return out;
+})();
+/** height of the violet ridge at (x, z); 0 off the ridge. Same formula as the mesh's vertices. */
+export function ridgeY(x: number, z: number): number {
+  const u = x / RIDGE_L, t = (z - RIDGE_Z) / RIDGE_DZ;
+  if (Math.abs(u) >= 1 || Math.abs(t) >= 1) return 0;
+  let h = 0;
+  for (let i = 0; i < COLS.length - 1; i++) {
+    const [u0, h0] = COLS[i] as [number, number], [u1, h1] = COLS[i + 1] as [number, number];
+    if (u >= u0 && u <= u1) { h = h0 + (h1 - h0) * ((u - u0) / Math.max(1e-6, u1 - u0)); break; }
+  }
+  return RIDGE_H * h * Math.pow(Math.max(0, 1 - t * t), 0.6);
+}
+/** how high the island is at (x, z): the forested dome, or the violet ridge where that is higher.
+    This is what Tsunagi's feet stand on, so it can walk off the plain and up the mountain. */
+export function terrainY(x: number, z: number): number {
+  return Math.max(groundY(x, z), ridgeY(x, z));
+}
+
 export type TreeState = { o: any; d: number; v: number; s: number; at: number };
+/** 🐉 the little clay dragons that cross the sky above the peaks now and then */
+export type Dragons = {
+  /** Move them on; true while at least one is in the air, so the stage keeps drawing. Pass awake=false once
+      Tsunagi has settled into its nap: a dragon already in the air finishes its crossing, but no new one sets
+      off, so the stage can stop drawing exactly as it did before (the nap is the battery saver). */
+  update: (now: number, awake?: boolean) => boolean;
+  theme: (night: boolean) => void;
+};
 export type Scenery = {
   island: any;
   sky: any;
   peaks: any[];
   trees: TreeState[];
   torii: any;
+  dragons: Dragons;
   theme: () => void;
 };
+
+/* 🐉 Dragons over Mount Tsukuba (2026-11). The same sleepy lilac dragon family as Murasaki in 📖 Tsunagi's Day,
+   so the island and the comic share one world. Each one crosses the sky on its own schedule, every 14–30 s, and
+   takes about nine seconds to cross; in between, nothing of theirs moves and the stage can stop drawing. They are
+   deliberately far away and small, behind the peaks, so they never pull attention from Tsunagi.
+   Like Tsunagi they move in stop motion: the stage hands them the quantised 12-a-second clock. */
+function buildDragons(T: any, scene: any, kit: ClayKit, rnd: () => number): Dragons {
+  const { M, mesh, lumpy } = kit;
+  const skin = M(0x8f72d8);
+  const belly = M(0xc3aef0);
+  const wingM = M(0xa78ce4);
+  const sky = new T.Group();
+  scene.add(sky);
+
+  const one = (size: number) => {
+    const g = new T.Group();
+    g.visible = false;
+    sky.add(g);
+    /* nose at −Z. Body, a neck that lifts the head, a snout, two horns, and a tail of shrinking lumps. */
+    mesh(lumpy(new T.IcosahedronGeometry(0.3, 1), 0.03, 31), skin, 0, 0, 0.12, g).scale.set(1, 0.8, 1.9);
+    mesh(new T.IcosahedronGeometry(0.2, 1), belly, 0, -0.13, 0.12, g).scale.set(0.78, 0.5, 1.55);
+    mesh(new T.IcosahedronGeometry(0.15, 1), skin, 0, 0.1, -0.4, g).scale.set(0.9, 0.9, 1.5);  /* neck */
+    mesh(lumpy(new T.IcosahedronGeometry(0.2, 1), 0.025, 32), skin, 0, 0.21, -0.66, g);         /* head */
+    mesh(new T.IcosahedronGeometry(0.11, 1), skin, 0, 0.17, -0.86, g).scale.set(0.9, 0.7, 1.4); /* snout */
+    [-1, 1].forEach((sx) => {
+      const h = mesh(new T.ConeGeometry(0.045, 0.22, 5), skin, sx * 0.1, 0.35, -0.6, g);
+      h.rotation.set(-0.45, 0, -sx * 0.35);
+    });
+    for (let i = 0; i < 5; i++)
+      mesh(new T.IcosahedronGeometry(0.16 - i * 0.028, 0), skin, 0, 0.03 + i * 0.035, 0.5 + i * 0.25, g);
+    /* a flat clay wing each side, hinged at the shoulder. ConeGeometry with three segments and almost no height
+       is a thin triangular blade lying flat; turned a quarter turn it points straight out from the body. */
+    const wings = [-1, 1].map((sx) => {
+      const w = new T.Group();
+      w.position.set(sx * 0.14, 0.14, 0.02);
+      g.add(w);
+      const blade = mesh(new T.ConeGeometry(0.52, 0.07, 3), wingM, sx * 0.44, 0, 0.06, w);
+      blade.rotation.y = -sx * Math.PI * 0.5;
+      blade.scale.set(1, 1, 1.15);
+      return w;
+    });
+    return { g, wings, size };
+  };
+
+  const fleet = [one(1.0), one(0.78), one(0.62)].map((d, i) => ({
+    ...d,
+    at: -1,
+    next: 2600 + i * 5200 + rnd() * 5000,
+    dur: 0,
+    from: [0, 0, 0] as number[],
+    to: [0, 0, 0] as number[],
+    bob: 0,
+    beat: 0,
+  }));
+
+  const launch = (d: (typeof fleet)[number], now: number) => {
+    const east = rnd() < 0.5;                       /* which way across the sky */
+    const y = 5.4 + rnd() * 2.6;
+    const z = -7.5 + rnd() * 3.4;                   /* always behind the peaks */
+    const far = 15 + rnd() * 3;
+    d.from = [east ? -far : far, y, z];
+    d.to = [east ? far : -far, y + (rnd() - 0.5) * 1.2, z + (rnd() - 0.5) * 2];
+    d.dur = 8000 + rnd() * 5000;
+    d.bob = 0.3 + rnd() * 0.45;
+    d.beat = 2.1 + rnd() * 1.1;                     /* wing beats a second */
+    d.at = now;
+    d.g.visible = true;
+    d.g.scale.setScalar(d.size * (0.5 + rnd() * 0.25));
+  };
+
+  const update = (now: number, awake = true) => {
+    let flying = false;
+    fleet.forEach((d) => {
+      if (d.at < 0) {
+        if (awake && now >= d.next) launch(d, now);
+        else return;
+      }
+      const k = (now - d.at) / d.dur;
+      if (k >= 1) {
+        d.at = -1;
+        d.g.visible = false;
+        d.next = now + 14000 + rnd() * 16000;
+        return;
+      }
+      flying = true;
+      const x = d.from[0]! + (d.to[0]! - d.from[0]!) * k;
+      const y = d.from[1]! + (d.to[1]! - d.from[1]!) * k + Math.sin(k * Math.PI * 3) * d.bob;
+      const z = d.from[2]! + (d.to[2]! - d.from[2]!) * k;
+      d.g.position.set(x, y, z);
+      /* nose into the direction of travel, and bank a little as it bobs */
+      const dx = d.to[0]! - d.from[0]!;
+      d.g.rotation.set(Math.cos(k * Math.PI * 3) * -0.18, dx > 0 ? -Math.PI / 2 : Math.PI / 2, 0);
+      const flap = Math.sin((now - d.at) / 1000 * d.beat * Math.PI * 2);
+      /* index 0 is the left wing (−X): a positive turn about Z would push it DOWN, so it takes the minus */
+      d.wings.forEach((w, i) => (w.rotation.z = (i ? 1 : -1) * (0.32 + flap * 0.62)));
+    });
+    return flying;
+  };
+  const theme = (night: boolean) => {
+    skin.color.set(night ? 0x5b4b94 : 0x8f72d8);
+    belly.color.set(night ? 0x8277b8 : 0xc3aef0);
+    wingM.color.set(night ? 0x6d5aa8 : 0xa78ce4);
+  };
+  return { update, theme };
+}
 
 export function buildScenery(T: any, scene: any, kit: ClayKit): Scenery {
   const { M, mesh, lumpy, keep } = kit;
@@ -122,46 +279,11 @@ export function buildScenery(T: any, scene: any, kit: ClayKit): Scenery {
       island,
     ),
   );
-  /* the ridge line, west → east: [position −1…1, height as a share of Nyotai] */
-  const PROFILE = [
-    [-1, 0],
-    [-0.74, 0.32],
-    [-0.5, 0.58],
-    [-0.36, 0.72],
-    [-0.26, 0.78],
-    [-0.16, 0.74],
-    [-0.1, 0.72] /* Nantai, saddle */,
-    [0.04, 0.85],
-    [0.16, 0.97],
-    [0.2, 1],
-    [0.25, 0.93],
-    [0.32, 0.8],
-    [0.53, 0.58],
-    [0.79, 0.3],
-    [1, 0],
-  ]; /* Nyotai, steep east face, long tail */
-  const L = 5.2,
-    DZ = 2.5,
-    HMAX = 2.6,
-    NZ = 8,
-    STEPS = 2; /* about 4 : 1, long and low like the real mountain; coarse facets = clay */
-  const cr = (a: number, b: number, c: number, d: number, t: number) =>
-    0.5 *
-    (2 * b +
-      (c - a) * t +
-      (2 * a - 5 * b + 4 * c - d) * t * t +
-      (3 * b - a - 3 * c + d) * t * t * t);
-  const P = (i: number) => PROFILE[Math.max(0, Math.min(PROFILE.length - 1, i))];
-  const cols: number[][] = []; /* smooth (Catmull-Rom) ridge through the profile points */
-  for (let k = 0; k < PROFILE.length - 1; k++)
-    for (let s = 0; s < STEPS; s++) {
-      const t = s / STEPS;
-      cols.push([
-        cr(P(k - 1)[0], P(k)[0], P(k + 1)[0], P(k + 2)[0], t),
-        Math.max(0, cr(P(k - 1)[1], P(k)[1], P(k + 1)[1], P(k + 2)[1], t)),
-      ]);
-    }
-  cols.push(PROFILE[PROFILE.length - 1]);
+  /* the ridge line comes from PROFILE / COLS at the top of this file, so the mesh and terrainY() agree exactly */
+  const L = RIDGE_L,
+    DZ = RIDGE_DZ,
+    HMAX = RIDGE_H;
+  const cols = COLS;
   const west = new T.Color(0xa28de8),
     east = new T.Color(0x8f79dd); /* Nantai a little lighter, Nyotai a little deeper */
   const pos: number[] = [],
@@ -257,6 +379,7 @@ export function buildScenery(T: any, scene: any, kit: ClayKit): Scenery {
   cloud(-1.4, 6.6, -5, 0.8);
   const sunM = M(0xffd45c, 0xffb800);
   mesh(new T.IcosahedronGeometry(0.75, 1), sunM, 5.4, 6.6, -4.5, sky);
+  const dragons = buildDragons(T, scene, kit, rng(23));
 
   const theme = () => {
     const n = isNight();
@@ -269,8 +392,9 @@ export function buildScenery(T: any, scene: any, kit: ClayKit): Scenery {
     sunM.emissive.set(n ? 0xc9ccff : 0xffb800);
     cloudM.color.set(n ? 0xc9d0f2 : 0xffffff);
     cloudM.emissive.set(n ? 0x101530 : 0x2a2f40);
+    dragons.theme(n);
   };
   theme();
 
-  return { island, sky, peaks, trees, torii, theme };
+  return { island, sky, peaks, trees, torii, dragons, theme };
 }

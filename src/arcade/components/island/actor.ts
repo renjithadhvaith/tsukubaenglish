@@ -19,9 +19,9 @@
 
 /* eslint-disable @typescript-eslint/no-explicit-any */
 import { backOut } from "./kit";
-import { groundY } from "./scenery";
+import { terrainY } from "./scenery";
 import { makeBrain, type Pose } from "./brain";
-import { LOOP_LEN, pointAt, tangentAt } from "./route";
+import { LOOP_LEN, pointAt, tangentAt, TRIPS, tripAt, tripTangentAt } from "./route";
 import { makeBook } from "./book";
 
 export type IsleSrcs = { hero: string; front: string[]; back: string[] };
@@ -94,7 +94,18 @@ export function makeIslandTsu(
   parent: any,
   hooks: { calm: boolean; onShown: (on: boolean) => void; kick: () => void; onAdmire: () => void },
 ): IslandTsu {
-  const brain = makeBrain({ loopLen: LOOP_LEN, u0: 0 });
+  /* Stage 5 (2026-11): besides the running loop, Tsunagi goes on short errands — a bow at the torii, a sleep in
+     the shade, a climb to the saddle of Mount Tsukuba. The paths are in island/route.ts; the brain only counts
+     distance along them. Its feet are on terrainY(), which knows the mountain, so the climb really is a climb. */
+  const brain = makeBrain({
+    loopLen: LOOP_LEN,
+    u0: 0,
+    trips: {
+      torii: { u: TRIPS.torii.u, len: TRIPS.torii.len, stay: TRIPS.torii.stay },
+      tree: { u: TRIPS.tree.u, len: TRIPS.tree.len, stay: TRIPS.tree.stay },
+      peak: { u: TRIPS.peak.u, len: TRIPS.peak.len, stay: TRIPS.peak.stay },
+    },
+  });
   const root = new T.Group();
   root.visible = false;
   parent.add(root);
@@ -305,12 +316,19 @@ export function makeIslandTsu(
     if (pose.cue === "admire") hooks.onAdmire();
     if (brain.busy(now)) busy = true;
 
-    /* where on the route, and which way that is for the student */
-    [px, pz] = pointAt(pose.u);
-    const [tx, tz] = tangentAt(pose.u);
+    /* where on the route (or part-way along an errand), and which way that is for the student */
+    let tx: number, tz: number;
+    if (pose.trip) {
+      const tp = TRIPS[pose.trip];
+      [px, pz] = tripAt(tp, pose.tripS);
+      [tx, tz] = tripTangentAt(tp, pose.tripS, pose.tripBack);
+    } else {
+      [px, pz] = pointAt(pose.u);
+      [tx, tz] = tangentAt(pose.u);
+    }
     const toward = tx * Math.sin(o.yaw) + tz * Math.cos(o.yaw); /* + = coming toward the camera */
     const side = tx * Math.cos(o.yaw) - tz * Math.sin(o.yaw); /* + = going right on screen */
-    const running = pose.mode === "run" && pose.frame >= 0;
+    const running = (pose.mode === "run" || pose.mode === "walk") && pose.frame >= 0;
     /* front ↔ back only at a step boundary (a foot has just landed) or when starting to run, never mid-step */
     if (running && (pose.landed || !wasRunning)) {
       if (toward > 0.12) facing = "front";
@@ -357,7 +375,7 @@ export function makeIslandTsu(
     }
 
     const ground =
-      groundY(px, pz) * o.hop - 0.02; /* feet sink a hair into the clay; ride the peaks' hop */
+      terrainY(px, pz) * o.hop - 0.02; /* feet sink a hair into the clay; ride the peaks' hop */
     let jy = 0;
     if (jumpAt) {
       const t = (now - jumpAt) / jumpMs;
@@ -408,15 +426,15 @@ export function makeIslandTsu(
       cz = Math.cos(o.yaw);
     const bx = px + rx * 0.62 + cx * 0.22,
       bz = pz + rz * 0.62 + cz * 0.22;
-    bookObj.root.position.set(bx, groundY(bx, bz) * o.hop - 0.005, bz);
+    bookObj.root.position.set(bx, terrainY(bx, bz) * o.hop - 0.005, bz);
     bookObj.root.rotation.y = o.yaw - 0.45; /* cover turned a little toward Tsunagi */
     bookObj.root.scale.setScalar(Math.max(0.0001, pop));
     if (bookObj.update(now, hooks.calm)) busy = true;
 
     /* shadow under the feet, lying on the slope, fainter in the air */
     const e = 0.05,
-      gx = (groundY(px + e, pz) - groundY(px - e, pz)) / (2 * e),
-      gz = (groundY(px, pz + e) - groundY(px, pz - e)) / (2 * e);
+      gx = (terrainY(px + e, pz) - terrainY(px - e, pz)) / (2 * e),
+      gz = (terrainY(px, pz + e) - terrainY(px, pz - e)) / (2 * e);
     shadow.position.set(px, ground + 0.03, pz);
     shadow.rotation.set(-Math.PI / 2 + Math.atan(gz), 0, -Math.atan(gx), "XYZ");
     shadow.scale.set(FIG * 0.62 * pop, FIG * 0.24 * pop, 1);

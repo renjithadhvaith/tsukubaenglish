@@ -84,3 +84,112 @@ export function tangentAt(u: number): P2 {
     l = Math.hypot(dx, dz) || 1;
   return [dx / l, dz / l];
 }
+
+/* ───────────────────────────────────────────────────────────────────────────────────────────────────────────
+   🥾 Side trips (2026-11). The loop above is unchanged — it is tested to stay off the mountain and clear of the
+   trees, and it still carries all the ordinary running. These are short errands Tsunagi leaves the loop for and
+   comes back from: a bow at the torii, a sleep in the shade of a tree, and a climb up to the saddle between
+   Nantai and Nyotai. Each path starts at the nearest point of the loop, so Tsunagi never teleports.
+   The climb is routed up the east side of the plain, through the gap between the trees at (0.2, 1.4) and
+   (3.7, 1.3), and onto the ridge: island/actor.ts puts its feet on terrainY(), which knows the mountain.   */
+
+export type TripId = "torii" | "tree" | "peak";
+
+/** the loop position nearest a point (so a trip leaves from where Tsunagi already runs) */
+function nearestU(p: P2): number {
+  let bu = 0,
+    bd = Infinity;
+  for (let i = 0; i < 720; i++) {
+    const u = i / 720,
+      q = pointAt(u);
+    const d = Math.hypot(q[0] - p[0], q[1] - p[1]);
+    if (d < bd) {
+      bd = d;
+      bu = u;
+    }
+  }
+  return bu;
+}
+
+export type Trip = {
+  id: TripId;
+  /** where on the loop it leaves and rejoins */
+  u: number;
+  /** how long the walk is, one way (world units) */
+  len: number;
+  /** how long Tsunagi stays at the far end (ms) */
+  stay: number;
+  pts: P2[];
+  cum: number[];
+};
+
+function makeTrip(id: TripId, targets: P2[], stay: number): Trip {
+  const u = nearestU(targets[0]!);
+  const w = [pointAt(u), ...targets];
+  const n = w.length;
+  const pts: P2[] = [];
+  const per = 40;
+  for (let i = 0; i < n - 1; i++)
+    for (let s = 0; s < per; s++)
+      pts.push(
+        cr(
+          w[Math.max(0, i - 1)]!,
+          w[i]!,
+          w[i + 1]!,
+          w[Math.min(n - 1, i + 2)]!,
+          s / per,
+        ),
+      );
+  pts.push(w[n - 1]!);
+  const cum = [0];
+  for (let i = 1; i < pts.length; i++)
+    cum.push(cum[i - 1]! + Math.hypot(pts[i]![0] - pts[i - 1]![0], pts[i]![1] - pts[i - 1]![1]));
+  return { id, u, len: cum[cum.length - 1]!, stay, pts, cum };
+}
+
+export const TRIPS: Record<TripId, Trip> = {
+  /* 🛐 a bow at the little red torii: stand in front of the gate, facing it */
+  torii: makeTrip("torii", [[-2.95, 3.0], [-2.9, 2.95]], 3600),
+  /* 😴 a sleep in the shade of the tree at (0.2, 1.4) */
+  tree: makeTrip("tree", [[0.45, 2.3], [0.35, 2.02]], 7200),
+  /* ⛰️ up to the saddle between Nantai and Nyotai, through the gap in the trees */
+  peak: makeTrip(
+    "peak",
+    [
+      [1.85, 2.45],
+      [1.72, 1.5],
+      [1.4, 0.6],
+      [1.0, -0.3],
+      [0.3, -1.0],
+      [-0.5, -1.35],
+    ],
+    4200,
+  ),
+};
+
+/** the point at share s (0 = on the loop, 1 = at the far end) of a trip */
+export function tripAt(t: Trip, s: number): P2 {
+  const d = Math.min(1, Math.max(0, s)) * t.len;
+  let lo = 0,
+    hi = t.cum.length - 1;
+  while (hi - lo > 1) {
+    const m = (lo + hi) >> 1;
+    if (t.cum[m]! <= d) lo = m;
+    else hi = m;
+  }
+  const a = t.pts[lo]!,
+    b = t.pts[hi]!,
+    k = (d - t.cum[lo]!) / Math.max(1e-6, t.cum[hi]! - t.cum[lo]!);
+  return [a[0] + (b[0] - a[0]) * k, a[1] + (b[1] - a[1]) * k];
+}
+/** unit direction of travel on a trip; back = walking home */
+export function tripTangentAt(t: Trip, s: number, back = false): P2 {
+  const e = 0.01,
+    a = tripAt(t, s - e),
+    b = tripAt(t, s + e);
+  const dx = b[0] - a[0],
+    dz = b[1] - a[1],
+    l = Math.hypot(dx, dz) || 1;
+  const k = back ? -1 : 1;
+  return [(k * dx) / l, (k * dz) / l];
+}
