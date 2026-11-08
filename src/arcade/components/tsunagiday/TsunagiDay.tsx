@@ -301,12 +301,14 @@ export default function TsunagiDay({
             )}
             <button
               type="button"
-              className="u-btn"
+              className={"u-btn tdy-lite" + (lite ? " is-on" : "")}
               onClick={toggleLite}
               aria-pressed={lite}
               aria-label="Light mode (smaller pictures)"
               title={
-                lite ? "Light mode on (smaller pictures)" : "Light mode off (full-size pictures)"
+                lite
+                  ? "Light mode ON — smaller pictures · 軽いモード オン"
+                  : "Light mode off — full-size pictures · 軽いモード オフ"
               }
             >
               🪶
@@ -436,8 +438,26 @@ export const TDY_CSS = `
 .tdy-head{ display:flex; align-items:center; gap:.5rem; }
 .tdy-head h2{ flex:1; margin:0; font:800 clamp(1rem, 2.4vw, 1.3rem)/1.2 var(--u-display, "Fredoka", system-ui); }
 .tdy-head small{ font-weight:600; font-size:.75em; opacity:.75; }
-.tdy-tools{ display:flex; gap:.35rem; } .tdy-tools .u-btn{ min-width:44px; min-height:44px; padding:.2rem .6rem; }
-.tdy-read.is-reading{ background:#7A5CCF; color:#fff; }
+.tdy-tools{ display:flex; gap:.35rem; }
+/* The reader's own panel is always cream, light skin or dark. The three tool buttons used to inherit the app skin,
+   so on the dark skin the ✕ was dark ink on a dark button and simply could not be seen. They now carry their own
+   colours. (Nov 2026) */
+.tdy-tools .u-btn{ min-width:44px; min-height:44px; padding:.2rem .6rem; font-size:1.15rem; line-height:1;
+  color:#2A2440!important; background:#FFFDF8!important; border:1px solid rgba(90,70,40,.22)!important;
+  box-shadow:0 3px 6px -3px rgba(40,30,20,.35), inset 0 1px 0 rgba(255,255,255,.9)!important; }
+.tdy-tools .u-btn:hover{ background:#FFF6E6!important; }
+.tdy-tools .u-btn:focus-visible{ outline:3px solid #7A5CCF; outline-offset:2px; }
+/* ✕ is drawn rather than typed, so no font or skin can hide it */
+.tdy-x{ font-size:0!important; }
+.tdy-x::before, .tdy-x::after{ content:""; position:absolute; left:50%; top:50%; width:17px; height:2.6px; border-radius:2px;
+  background:#2A2440; }
+.tdy-x::before{ transform:translate(-50%,-50%) rotate(45deg); } .tdy-x::after{ transform:translate(-50%,-50%) rotate(-45deg); }
+.tdy-x{ position:relative; }
+/* the two buttons that have an on/off state say so (scoped past the :hover rule above, which also carries !important) */
+.tdy-tools .u-btn.is-reading, .tdy-tools .u-btn.is-on,
+.tdy-tools .u-btn.is-reading:hover, .tdy-tools .u-btn.is-on:hover{
+  background:#7A5CCF!important; color:#fff!important; border-color:#5B41A8!important;
+  box-shadow:inset 0 2px 5px rgba(0,0,0,.28)!important; }
 .tdy-stage{ position:relative; display:grid; place-items:center; touch-action:pan-y; }
 .tdy-frame{ position:relative; width:min(100%, calc((100vh - 170px) * 1.6)); aspect-ratio:16/10; border-radius:16px; overflow:hidden; background:#A9C9EE;
   box-shadow:inset 0 0 0 2px rgba(90,70,40,.15), 0 10px 24px -14px rgba(60,40,20,.6); }
