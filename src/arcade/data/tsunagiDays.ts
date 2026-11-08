@@ -5,6 +5,8 @@
    Approved script: "Two Tsunagis" (Stage 5A review, with Panel 5: Tsunagi 「ツナギも！」).
    Voice: the existing American voice pack only (sayPackOnly: never the tablet voice).
    - reuse: an existing clip that matches the words. It plays only after Renjith has listened to it and set listened: true.
+   Nov 2026: the pilot's four reused clips are now approved (listened: true). They were all still false, which is why
+   🔊 read only one bubble per panel — set one back to false to mute that line again.
    - new:   needs recording through the Colab voice notebook (scripts/voice-tsunagi.ts writes the lines). Until then: text only.
    Bubble places are in % of the panel (x, y = top-left; w = width); tail points toward the speaker. */
 
@@ -54,7 +56,7 @@ export const TWO_TSUNAGIS: DayEpisode = {
           y: 10,
           w: 22,
           tail: "b",
-          voice: { kind: "reuse", listened: false },
+          voice: { kind: "reuse", listened: true },
         },
         {
           who: "tsunagi",
@@ -156,7 +158,7 @@ export const TWO_TSUNAGIS: DayEpisode = {
           y: 6,
           w: 26,
           tail: "b",
-          voice: { kind: "reuse", listened: false },
+          voice: { kind: "reuse", listened: true },
         },
         {
           who: "pon",
@@ -176,7 +178,7 @@ export const TWO_TSUNAGIS: DayEpisode = {
           y: 34,
           w: 17,
           tail: "r",
-          voice: { kind: "reuse", listened: false },
+          voice: { kind: "reuse", listened: true },
         },
       ],
     },
@@ -194,7 +196,7 @@ export const TWO_TSUNAGIS: DayEpisode = {
           y: 85,
           w: 16,
           tail: "n",
-          voice: { kind: "reuse", listened: false },
+          voice: { kind: "reuse", listened: true },
         },
         {
           who: "tsunagi",
