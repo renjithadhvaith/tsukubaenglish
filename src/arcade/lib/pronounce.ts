@@ -23,8 +23,21 @@ const VOWEL_UNITS = new Set(['a', 'e', 'i', 'o', 'u']);
 export const INTERJECTIONS: Record<string, string> = {
   hmm: 'hmmm', brrr: 'bɹɹɹ', shhh: 'ʃʃʃʃ',
 };
+/** laughing (Nov 2026). Kokoro reads "Hahaha" as if it were somebody's name: three flat syllables, no warmth.
+    Spelled out in misaki's American phonemes it comes out as a real laugh — stressed on the first syllable, the
+    way a merry English laugh falls ("HA-ha-ha"). One repeated syllable per "ha", so Haha!, Hahaha! and Hahahaha!
+    all work, and Hehehe! / Heehee! / Hohoho! too. Tune the sound here after listening, never in the dialogue. */
+export const LAUGH_SYLLABLES: [string, string][] = [['ha', 'hɑ'], ['hee', 'hi'], ['he', 'hɛ'], ['ho', 'hoʊ']];
+function laugh(core: string): string | null {
+  const w = core.toLowerCase();
+  for (const [syl, ph] of LAUGH_SYLLABLES) {
+    if (new RegExp('^(?:' + syl + '){2,}$').test(w)) return 'ˈ' + ph.repeat(w.length / syl.length);
+  }
+  return null;
+}
 function interjection(core: string): string | null {
   const w = core.toLowerCase();
+  const lol = laugh(core); if (lol) return lol;
   if (/^hm{2,}$/.test(w)) return INTERJECTIONS['hmm'] ?? null;
   if (/^br{2,}$/.test(w)) return INTERJECTIONS['brrr'] ?? null;
   if (/^sh{2,}$/.test(w)) return INTERJECTIONS['shhh'] ?? null;
@@ -35,7 +48,7 @@ function interjection(core: string): string | null {
     It never needs existing audio to be remade (see needsRedo). */
 const SOUND_WORDS = new Set(('meow woof moo oink quack ribbit tweet baa neigh roar buzz hiss purr growl hoot cluck squeak ' +
   'boing splat splash pop bang boom crash ding dong beep honk achoo yum wow yay oops ouch zoom knock tick tock munch crunch ' +
-  'ha haha hooray whoosh thud bonk zap').split(' '));
+  'ha haha hahaha hahahaha hehehe heehee hohoho hooray whoosh thud bonk zap').split(' '));
 
 type Tok = { lead: string; core: string; trail: string; ws: string };
 const ELLIPSIS = /^(…|\.\.\.)/;
