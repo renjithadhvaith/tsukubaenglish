@@ -21,7 +21,7 @@
 import { backOut } from "./kit";
 import { terrainY } from "./scenery";
 import { makeBrain, type Pose } from "./brain";
-import { LOOP_LEN, pointAt, tangentAt, TRIPS, tripAt, tripTangentAt } from "./route";
+import { LOOP_LEN, pointAt, tangentAt, TRIPS, tripAt, tripTangentAt, glideAt, GLIDE_END_U } from "./route";
 import { makeBook } from "./book";
 
 export type IsleSrcs = { hero: string; front: string[]; back: string[] };
@@ -104,6 +104,12 @@ export function makeIslandTsu(
       torii: { u: TRIPS.torii.u, len: TRIPS.torii.len, stay: TRIPS.torii.stay },
       tree: { u: TRIPS.tree.u, len: TRIPS.tree.len, stay: TRIPS.tree.stay },
       peak: { u: TRIPS.peak.u, len: TRIPS.peak.len, stay: TRIPS.peak.stay },
+      glide: {
+        u: TRIPS.glide.u,
+        len: TRIPS.glide.len,
+        stay: TRIPS.glide.stay,
+        endU: GLIDE_END_U, /* it does not walk home: it lands here and runs on */
+      },
     },
   });
   const root = new T.Group();
@@ -219,6 +225,56 @@ export function makeIslandTsu(
     return { s, m };
   });
 
+  /* 🪂 the paraglider: a curved clay wing with lines down to Tsunagi's shoulders. It only exists while the
+     flight home is happening, and it opens with a little bounce as Tsunagi steps off the crest. */
+  const glider = (() => {
+    const g = new T.Group();
+    g.visible = false;
+    body.add(g); /* rides with Tsunagi, so it turns and leans with it */
+    const geos: any[] = [];
+    const warm = new T.MeshStandardMaterial({ color: 0xff8f3f, flatShading: true, roughness: 1, metalness: 0 });
+    const cream = new T.MeshStandardMaterial({ color: 0xfff0d8, flatShading: true, roughness: 1, metalness: 0 });
+    const cord = new T.MeshStandardMaterial({ color: 0x55507a, flatShading: true, roughness: 1, metalness: 0 });
+    const CELLS = 9,
+      SPAN = 2.3,
+      TOP = FIG * 1.78;
+    /* the curve of the wing: highest and deepest in the middle, tips swept down and forward, like a real canopy */
+    const cellY = (t: number) => TOP - t * t * 0.46;
+    const cellZ = (t: number) => -0.06 - t * t * 0.16;
+    for (let i = 0; i < CELLS; i++) {
+      const t = (i / (CELLS - 1)) * 2 - 1;
+      const geo = new T.BoxGeometry((SPAN / CELLS) * 0.94, 0.11, 0.6 - t * t * 0.16);
+      geos.push(geo);
+      const m = new T.Mesh(geo, i % 2 ? cream : warm);
+      m.position.set((t * SPAN) / 2, cellY(t), cellZ(t));
+      m.rotation.set(t * t * 0.18, 0, -t * 0.78);
+      g.add(m);
+    }
+    [-1, -0.42, 0.42, 1].forEach((t) => {
+      const x = (t * SPAN) / 2;
+      const geo = new T.CylinderGeometry(0.016, 0.016, 1, 5);
+      geos.push(geo);
+      const a = new T.Vector3(x, cellY(t) - 0.14, cellZ(t));
+      const b = new T.Vector3(x * 0.14, FIG * 0.76, -0.02);
+      const m = new T.Mesh(geo, cord);
+      m.position.copy(a.clone().add(b).multiplyScalar(0.5));
+      m.scale.set(1, a.distanceTo(b), 1);
+      m.quaternion.setFromUnitVectors(new T.Vector3(0, 1, 0), b.clone().sub(a).normalize());
+      g.add(m);
+    });
+    return {
+      g,
+      show: (on: boolean, k: number) => {
+        g.visible = on;
+        if (on) g.scale.set(Math.min(1, k * 1.6), Math.min(1, k * 2.2), 1);
+      },
+      dispose: () => {
+        geos.forEach((x) => x.dispose());
+        [warm, cream, cord].forEach((m) => m.dispose());
+      },
+    };
+  })();
+
   let pop = 0;
   let jumpAt = 0,
     jumpH = 0.12;
@@ -318,7 +374,19 @@ export function makeIslandTsu(
 
     /* where on the route (or part-way along an errand), and which way that is for the student */
     let tx: number, tz: number;
-    if (pose.trip) {
+    const flying = pose.mode === "fly";
+    let airY = 0;
+    if (flying) {
+      const [gx, gy, gz] = glideAt(pose.tripS);
+      px = gx;
+      pz = gz;
+      airY = gy;
+      const [ax, , az] = glideAt(Math.min(1, pose.tripS + 0.02));
+      const [bx, , bz] = glideAt(Math.max(0, pose.tripS - 0.02));
+      const l = Math.hypot(ax - bx, az - bz) || 1;
+      tx = (ax - bx) / l;
+      tz = (az - bz) / l;
+    } else if (pose.trip) {
       const tp = TRIPS[pose.trip];
       [px, pz] = tripAt(tp, pose.tripS);
       [tx, tz] = tripTangentAt(tp, pose.tripS, pose.tripBack);
@@ -374,8 +442,8 @@ export function makeIslandTsu(
       if (w.__tsuIsle.length > 4000) w.__tsuIsle.splice(0, 2000);
     }
 
-    const ground =
-      terrainY(px, pz) * o.hop - 0.02; /* feet sink a hair into the clay; ride the peaks' hop */
+    const land = terrainY(px, pz) * o.hop - 0.02; /* feet sink a hair into the clay; ride the peaks' hop */
+    const ground = flying ? airY : land;
     let jy = 0;
     if (jumpAt) {
       const t = (now - jumpAt) / jumpMs;
@@ -435,12 +503,15 @@ export function makeIslandTsu(
     const e = 0.05,
       gx = (terrainY(px + e, pz) - terrainY(px - e, pz)) / (2 * e),
       gz = (terrainY(px, pz + e) - terrainY(px, pz - e)) / (2 * e);
-    shadow.position.set(px, ground + 0.03, pz);
+    shadow.position.set(px, land + 0.03, pz); /* the shadow stays on the ground, even in the air */
     shadow.rotation.set(-Math.PI / 2 + Math.atan(gz), 0, -Math.atan(gx), "XYZ");
-    shadow.scale.set(FIG * 0.62 * pop, FIG * 0.24 * pop, 1);
-    shMat.opacity = 1 - Math.min(0.6, (lift / FIG) * 1.6);
+    const high = flying ? Math.min(1, Math.max(0, (ground - land) / 2.2)) : 0;
+    shadow.scale.set(FIG * 0.62 * pop * (1 + high * 0.5), FIG * 0.24 * pop * (1 + high * 0.5), 1);
+    shMat.opacity = (1 - Math.min(0.6, (lift / FIG) * 1.6)) * (1 - high * 0.72);
 
-    if (pose.landed && !o.calm) puff(now, px, pz, ground);
+    /* the wing: opens over the first fifth of the flight, folds away the moment the feet touch down */
+    glider.show(flying, flying ? pose.tripS / 0.18 : 0);
+    if (pose.landed && !o.calm && !flying) puff(now, px, pz, ground);
     puffs.forEach((p) => {
       if (!p.o.visible) return;
       const t = (now - p.at) / PUFF_MS;
@@ -533,6 +604,7 @@ export function makeIslandTsu(
   };
 
   const dispose = () => {
+    glider.dispose();
     bookObj.dispose();
     alive = false;
     parent.remove(root);

@@ -106,6 +106,8 @@ export type Dragons = {
   update: (now: number, awake?: boolean) => boolean;
   theme: (night: boolean) => void;
 };
+/** 🦊 the island's little residents: they bob and twitch, but never keep the stage drawing on their own */
+export type Critters = { update: (now: number) => void; theme: (night: boolean) => void };
 export type Scenery = {
   island: any;
   sky: any;
@@ -113,6 +115,7 @@ export type Scenery = {
   trees: TreeState[];
   torii: any;
   dragons: Dragons;
+  critters: Critters;
   theme: () => void;
 };
 
@@ -217,6 +220,138 @@ function buildDragons(T: any, scene: any, kit: ClayKit, rnd: () => number): Drag
     skin.color.set(night ? 0x5b4b94 : 0x8f72d8);
     belly.color.set(night ? 0x8277b8 : 0xc3aef0);
     wingM.color.set(night ? 0x6d5aa8 : 0xa78ce4);
+  };
+  return { update, theme };
+}
+
+/* 🦊🐇🐦 The island's residents (2026-11). Small clay creatures from Japanese folklore, set around the island
+   where a child's eye will find them: a fox at the torii (the shrine's messenger), two moon rabbits on the
+   slope, a tanuki peeping from the trees, and a pair of sparrows. They breathe and twitch — a slow bob, an ear
+   flick, a tail sway — but they NEVER report themselves as busy, so they cost nothing: they move while the
+   stage is already drawing for Tsunagi and freeze with it during the nap. */
+function buildCritters(T: any, scene: any, island: any, kit: ClayKit): Critters {
+  const { M, mesh, lumpy } = kit;
+  const fox = M(0xe08a3c), foxPale = M(0xfbe6cf), ink = M(0x2a2336);
+  const bun = M(0xf4f1ff), bunIn = M(0xf2a6b8);
+  const tanu = M(0x8a5a36), tanuDk = M(0x3b2a20), tanuPale = M(0xe7cfa6);
+  const bird = M(0x6d7fa8), birdPale = M(0xf2e6c8);
+  const parts: { o: any; k: number; r: number }[] = []; /* k = how fast it bobs, r = how far */
+
+  const eyes = (g: any, y: number, z: number, dx: number, r = 0.035) =>
+    [-1, 1].forEach((sx) => mesh(new T.SphereGeometry(r, 8, 6), ink, sx * dx, y, z, g));
+
+  /* 🦊 the shrine fox: sitting, tall ears, a big brush of a tail */
+  const kitsune = (x: number, z: number, turn: number) => {
+    const g = new T.Group();
+    g.position.set(x, terrainY(x, z), z);  /* sitting on the slope, not sunk into it */
+    g.rotation.y = turn;
+    island.add(g);
+    mesh(lumpy(new T.SphereGeometry(0.17, 10, 8), 0.02, 41), fox, 0, 0.17, 0, g).scale.set(1, 1.25, 0.9);
+    mesh(new T.SphereGeometry(0.12, 10, 8), fox, 0, 0.4, -0.02, g);
+    mesh(new T.SphereGeometry(0.07, 8, 6), foxPale, 0, 0.37, -0.11, g).scale.set(1, 0.8, 1.2);
+    eyes(g, 0.42, -0.1, 0.05);
+    [-1, 1].forEach((sx) => {
+      const e = mesh(new T.ConeGeometry(0.055, 0.14, 4), fox, sx * 0.08, 0.52, 0.01, g);
+      e.rotation.z = -sx * 0.25;
+    });
+    const tail = new T.Group();
+    tail.position.set(0, 0.16, 0.14);
+    g.add(tail);
+    mesh(lumpy(new T.SphereGeometry(0.1, 10, 8), 0.02, 42), fox, 0, 0.06, 0.12, tail).scale.set(1, 1.1, 1.8);
+    mesh(new T.SphereGeometry(0.07, 8, 6), foxPale, 0, 0.1, 0.27, tail);
+    parts.push({ o: tail, k: 0.0016, r: 0.3 });
+    return g;
+  };
+  /* 🐇 moon rabbits */
+  const rabbit = (x: number, z: number, turn: number) => {
+    const g = new T.Group();
+    g.position.set(x, terrainY(x, z), z);  /* sitting on the slope, not sunk into it */
+    g.rotation.y = turn;
+    island.add(g);
+    mesh(lumpy(new T.SphereGeometry(0.13, 10, 8), 0.015, 43), bun, 0, 0.13, 0, g).scale.set(1, 1.1, 1.2);
+    mesh(new T.SphereGeometry(0.09, 10, 8), bun, 0, 0.29, -0.06, g);
+    eyes(g, 0.3, -0.13, 0.04, 0.028);
+    const ears = new T.Group();
+    ears.position.set(0, 0.34, -0.04);
+    g.add(ears);
+    [-1, 1].forEach((sx) => {
+      const e = mesh(new T.SphereGeometry(0.035, 7, 6), bun, sx * 0.05, 0.09, 0, ears);
+      e.scale.set(1, 2.6, 0.7);
+      e.rotation.z = -sx * 0.2;
+      const i = mesh(new T.SphereGeometry(0.02, 6, 5), bunIn, sx * 0.05, 0.1, -0.02, ears);
+      i.scale.set(1, 2.2, 0.6);
+      i.rotation.z = -sx * 0.2;
+    });
+    mesh(new T.SphereGeometry(0.05, 7, 6), bun, 0, 0.12, 0.13, g);
+    parts.push({ o: ears, k: 0.0022, r: 0.22 });
+    parts.push({ o: g, k: 0.0011, r: 0.07 });
+    return g;
+  };
+  /* 🦝 a tanuki peeping out, a leaf on its head like Pon's */
+  const tanuki = (x: number, z: number, turn: number) => {
+    const g = new T.Group();
+    g.position.set(x, terrainY(x, z), z);  /* sitting on the slope, not sunk into it */
+    g.rotation.y = turn;
+    island.add(g);
+    mesh(lumpy(new T.SphereGeometry(0.17, 10, 8), 0.02, 44), tanu, 0, 0.16, 0, g).scale.set(1, 1.05, 0.95);
+    mesh(new T.SphereGeometry(0.11, 8, 6), tanuPale, 0, 0.14, -0.1, g).scale.set(0.8, 0.9, 0.8);
+    mesh(lumpy(new T.SphereGeometry(0.14, 10, 8), 0.015, 45), tanu, 0, 0.36, -0.03, g);
+    [-1, 1].forEach((sx) => {
+      mesh(new T.SphereGeometry(0.07, 8, 6), tanuDk, sx * 0.06, 0.38, -0.11, g).scale.set(1.1, 0.8, 0.6);
+      mesh(new T.SphereGeometry(0.03, 7, 6), ink, sx * 0.06, 0.38, -0.14, g);
+      mesh(new T.SphereGeometry(0.05, 7, 6), tanuDk, sx * 0.12, 0.48, 0.0, g);
+    });
+    mesh(new T.SphereGeometry(0.07, 8, 6), tanuPale, 0, 0.31, -0.13, g).scale.set(1, 0.7, 0.8);
+    const leaf = mesh(new T.SphereGeometry(0.06, 7, 6), M(0x4fb47a), 0.02, 0.52, -0.02, g);
+    leaf.scale.set(1.3, 0.25, 0.9);
+    const tail = new T.Group();
+    tail.position.set(0.02, 0.14, 0.16);
+    g.add(tail);
+    for (let i = 0; i < 3; i++)
+      mesh(new T.SphereGeometry(0.06 - i * 0.01, 7, 6), i % 2 ? tanuDk : tanu, 0, i * 0.04, 0.07 + i * 0.09, tail);
+    parts.push({ o: tail, k: 0.0019, r: 0.35 });
+    return g;
+  };
+  /* 🐦 sparrows */
+  const sparrow = (x: number, y: number, z: number, turn: number) => {
+    const g = new T.Group();
+    g.position.set(x, terrainY(x, z) + y, z);
+    g.rotation.y = turn;
+    island.add(g);
+    mesh(new T.SphereGeometry(0.075, 8, 6), bird, 0, 0.075, 0, g).scale.set(1, 1, 1.35);
+    mesh(new T.SphereGeometry(0.045, 8, 6), birdPale, 0, 0.06, -0.06, g);
+    mesh(new T.SphereGeometry(0.055, 8, 6), bird, 0, 0.14, -0.04, g);
+    eyes(g, 0.155, -0.08, 0.03, 0.018);
+    mesh(new T.ConeGeometry(0.018, 0.05, 4), M(0xe8b24a), 0, 0.135, -0.1, g).rotation.x = -Math.PI / 2;
+    mesh(new T.SphereGeometry(0.05, 7, 6), bird, 0, 0.08, 0.1, g).scale.set(0.5, 0.4, 1.6);
+    parts.push({ o: g, k: 0.0038, r: 0.1 });
+    return g;
+  };
+
+  /* A shade under half Tsunagi's height, so a child can see what each one is without them stealing the scene.
+     Each one is built facing −Z, and the student is at +Z, so every turn is about half a circle: the creatures
+     look out at the class rather than showing it their tails. */
+  const F = Math.PI;
+  kitsune(-2.05, 2.5, F - 0.55).scale.setScalar(1.45);
+  rabbit(2.4, 1.3, F + 0.3).scale.setScalar(1.5);
+  rabbit(2.9, 1.0, F - 0.25).scale.setScalar(1.35);
+  tanuki(-4.35, 1.15, F - 0.75).scale.setScalar(1.45);
+  sparrow(4.4, 0, 2.3, F + 0.8).scale.setScalar(1.5);
+  sparrow(-0.95, 0, 6.1, F - 0.5).scale.setScalar(1.5);
+
+  parts.forEach((p) => (p.o.userData.y0 = p.o.position.y));
+  const update = (now: number) => {
+    parts.forEach((p, i) => {
+      const a = Math.sin(now * p.k + i * 1.7);
+      p.o.rotation.x = a * p.r * 0.5;                      /* a slow nod, an ear flick, a tail sway */
+      p.o.position.y = p.o.userData.y0 + Math.abs(a) * p.r * 0.02;
+    });
+  };
+  const theme = (night: boolean) => {
+    fox.color.set(night ? 0x9a6334 : 0xe08a3c);
+    bun.color.set(night ? 0xc8c6e8 : 0xf4f1ff);
+    tanu.color.set(night ? 0x604029 : 0x8a5a36);
+    bird.color.set(night ? 0x4d5a7a : 0x6d7fa8);
   };
   return { update, theme };
 }
@@ -339,7 +474,7 @@ export function buildScenery(T: any, scene: any, kit: ClayKit): Scenery {
   const treeC = [0x4fb47a, 0x63c38a, 0x3fa56e, 0x7bd08f];
   TREE_SPOTS.forEach(([x, z], i) => {
     const g = new T.Group();
-    g.position.set(x, 0, z);
+    g.position.set(x, terrainY(x, z), z);  /* sitting on the slope, not sunk into it */
     island.add(g);
     mesh(new T.CylinderGeometry(0.09, 0.12, 0.45, 6), M(0x9a6a45), 0, 0.22, 0, g);
     const s = 0.42 + R() * 0.22;
@@ -380,6 +515,7 @@ export function buildScenery(T: any, scene: any, kit: ClayKit): Scenery {
   const sunM = M(0xffd45c, 0xffb800);
   mesh(new T.IcosahedronGeometry(0.75, 1), sunM, 5.4, 6.6, -4.5, sky);
   const dragons = buildDragons(T, scene, kit, rng(23));
+  const critters = buildCritters(T, scene, island, kit);
 
   const theme = () => {
     const n = isNight();
@@ -393,8 +529,9 @@ export function buildScenery(T: any, scene: any, kit: ClayKit): Scenery {
     cloudM.color.set(n ? 0xc9d0f2 : 0xffffff);
     cloudM.emissive.set(n ? 0x101530 : 0x2a2f40);
     dragons.theme(n);
+    critters.theme(n);
   };
   theme();
 
-  return { island, sky, peaks, trees, torii, dragons, theme };
+  return { island, sky, peaks, trees, torii, dragons, critters, theme };
 }

@@ -23,14 +23,24 @@
    walk with a purpose — a bow at the torii, a sleep in the shade of a tree, a climb to the saddle of Mount
    Tsukuba — and walks back. The paths live in island/route.ts; this file only counts distance along them, so it
    stays pure maths. Errands are OPT-IN: a brain built without `trips` behaves exactly as it did before. */
-export type TripId = "torii" | "tree" | "peak";
-export type TripInfo = { u: number; len: number; stay: number };
+export type TripId = "torii" | "tree" | "peak" | "glide";
+export type TripInfo = {
+  u: number;
+  len: number;
+  stay: number;
+  /** an errand that does not walk home: where on the loop it ends instead (the paraglider's landing) */
+  endU?: number;
+  /** how long the flight home takes (ms) */
+  flyMs?: number;
+};
 export type Mode =
   | "stand" | "run" | "look" | "wave" | "admire" | "nap" | "wake" | "greet" | "held"
   | "walk"   /* on the way out to an errand, or back */
   | "pray"   /* two bows at the torii */
   | "rest"   /* a sleep in the shade */
-  | "summit"; /* up at the saddle, looking out */
+  | "summit" /* up at the saddle, looking out */
+  | "launch" /* behind the mountain, unfolding the wing */
+  | "fly"; /* 🪂 gliding down to the plain */
 export type Pose = {
   mode: Mode;
   /** where on the loop, 0 … 1 (wraps) */
@@ -65,7 +75,8 @@ export const GREET_MS = 2400;
 const DUR = { look: 1800, wave: 1300, admire: 2400, wake: 520, greet: GREET_MS } as const;
 /** how often a stop is an errand rather than a look / wave / admire */
 export const TRIP_CHANCE = 0.45;
-const ACT: Record<TripId, Mode> = { torii: "pray", tree: "rest", peak: "summit" };
+const ACT: Record<TripId, Mode> = { torii: "pray", tree: "rest", peak: "summit", glide: "launch" };
+export const FLY_MS = 7400;
 const NAP_ZS = 3200; /* ms for the three z's */
 
 export type Brain = {
@@ -298,6 +309,29 @@ export function makeBrain(o: {
         if (q >= 1) {
           back = true;
           go("walk", t);
+        }
+        break;
+      }
+      /* 🪂 out of sight behind the crest: shake the wing out, then step off */
+      case "launch": {
+        if (k(trips && trip ? trips[trip]!.stay : 1900) >= 1) go("fly", t);
+        break;
+      }
+      case "fly": {
+        const inf = trips && trip ? trips[trip]! : null;
+        const q = k(inf?.flyMs ?? FLY_MS);
+        tripS = q; /* the shared value, not just the pose: the block after this switch reads it back */
+        p.tripS = q;
+        p.trip = trip;
+        p.bow = 0.1 * Math.sin(Math.PI * q); /* leaning into the air */
+        p.roll = 0.09 * Math.sin(2 * Math.PI * 1.5 * q);
+        if (q >= 1) {
+          if (inf?.endU != null) u = inf.endU;
+          lastTrip = trip;
+          trip = null;
+          tripS = 0;
+          back = false;
+          go("run", t);
         }
         break;
       }

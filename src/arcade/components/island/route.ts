@@ -93,7 +93,7 @@ export function tangentAt(u: number): P2 {
    The climb is routed up the east side of the plain, through the gap between the trees at (0.2, 1.4) and
    (3.7, 1.3), and onto the ridge: island/actor.ts puts its feet on terrainY(), which knows the mountain.   */
 
-export type TripId = "torii" | "tree" | "peak";
+export type TripId = "torii" | "tree" | "peak" | "glide";
 
 /** the loop position nearest a point (so a trip leaves from where Tsunagi already runs) */
 function nearestU(p: P2): number {
@@ -165,7 +165,61 @@ export const TRIPS: Record<TripId, Trip> = {
     ],
     4200,
   ),
+  /* 🪂 the same climb, but carried on over the crest and out of sight behind the mountain — where the wing is
+     unfolded. From there Tsunagi does not walk back: it flies (see GLIDE). */
+  glide: makeTrip(
+    "glide",
+    [
+      [1.85, 2.45],
+      [1.72, 1.5],
+      [1.4, 0.6],
+      [1.0, -0.3],
+      [0.3, -1.0],
+      [-0.55, -1.6],
+      [-1.0, -2.3],
+      [-1.2, -2.95],
+    ].map(([a, b]) => [a, b] as P2),
+    1900,
+  ),
 };
+
+/* 🪂 The flight home. A 3-D path: up from behind the ridge, over the crest into view, then a long easy descent
+   across the plain to the front of the island, where Tsunagi touches down back on the running loop.
+   Points are [x, height, z]; the height is absolute, not above the ground, because for these few seconds
+   Tsunagi is not standing on anything. */
+export type P3 = [number, number, number];
+const GLIDE_PTS: P3[] = [
+  [-1.2, 1.5, -2.95],
+  [-1.25, 2.55, -2.5],
+  [-1.0, 3.25, -1.5],
+  [-0.2, 3.35, -0.1],
+  [0.9, 2.85, 1.3],
+  [1.9, 2.0, 2.2],
+  [2.6, 1.1, 2.7],
+  [3.0, 0.0, 2.9],
+];
+const glideCum = (() => {
+  const c = [0];
+  for (let i = 1; i < GLIDE_PTS.length; i++) {
+    const a = GLIDE_PTS[i - 1]!,
+      b = GLIDE_PTS[i]!;
+    c.push(c[i - 1]! + Math.hypot(b[0] - a[0], b[1] - a[1], b[2] - a[2]));
+  }
+  return c;
+})();
+/** where the glide ends, as a position on the running loop, so Tsunagi lands and runs straight on */
+export const GLIDE_END_U = nearestU([GLIDE_PTS[GLIDE_PTS.length - 1]![0], GLIDE_PTS[GLIDE_PTS.length - 1]![2]]);
+/** the point at share s (0 = stepping off, 1 = touching down) of the flight */
+export function glideAt(s: number): P3 {
+  const total = glideCum[glideCum.length - 1]!;
+  const d = Math.min(1, Math.max(0, s)) * total;
+  let lo = 0;
+  while (lo < glideCum.length - 2 && glideCum[lo + 1]! <= d) lo++;
+  const a = GLIDE_PTS[lo]!,
+    b = GLIDE_PTS[lo + 1]!,
+    k = (d - glideCum[lo]!) / Math.max(1e-6, glideCum[lo + 1]! - glideCum[lo]!);
+  return [a[0] + (b[0] - a[0]) * k, a[1] + (b[1] - a[1]) * k, a[2] + (b[2] - a[2]) * k];
+}
 
 /** the point at share s (0 = on the loop, 1 = at the far end) of a trip */
 export function tripAt(t: Trip, s: number): P2 {
