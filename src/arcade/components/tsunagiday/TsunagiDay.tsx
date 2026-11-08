@@ -368,15 +368,18 @@ export default function TsunagiDay({
                 />
               )}
             </div>
-            {panel.lines.map((l, n) => (
+            {picReady &&
+              panel.lines.map((l, n) => (
               <div
                 key={panel.id + n}
                 className={
                   "tdy-bub tdy-" + l.who + " tdy-tail-" + l.tail + (n === saying ? " is-saying" : "")
                 }
+                /* anchor "b" measures y from the TOP of the bubble's BOTTOM edge instead, so a bubble low in the
+                   frame cannot be cut off when the Japanese line makes it taller (panel 6's captions). */
                 style={{
                   left: l.x + "%",
-                  top: l.y + "%",
+                  ...(l.anchor === "b" ? { bottom: 100 - l.y + "%" } : { top: l.y + "%" }),
                   width: l.w + "%",
                   animationDelay: n * 180 + "ms",
                 }}
@@ -493,15 +496,21 @@ export const TDY_CSS = `
 .tdy-stage.is-photo .tdy-frame{ width:min(92%, calc((100vh - 220px) * 1.6)); border:clamp(8px, 1.6vw, 16px) solid #FBF8F1; border-bottom-width:clamp(18px, 3.5vw, 40px); border-radius:4px; transform:rotate(-2.2deg);
   box-shadow:0 18px 30px -12px rgba(40,25,10,.55); }
 /* speech bubbles: soft clay pills, readable on any panel */
-.tdy-bub{ position:absolute; z-index:2; box-sizing:border-box; padding:.45em .7em .5em; border-radius:16px; background:#FFFDF8; color:#231F3A;
+.tdy-bub{ position:absolute; z-index:2; box-sizing:border-box; padding:.45em .7em .5em; border-radius:16px; --tdy-bg:#FFFDF8; background:var(--tdy-bg); color:#231F3A;
   box-shadow:0 6px 12px -6px rgba(40,30,20,.45), inset 0 -3px 6px rgba(120,100,70,.10); font:800 clamp(.78rem, 1.9vw, 1.12rem)/1.22 var(--u-display, "Fredoka", system-ui);
   transition:transform 180ms var(--ua-smooth, ease), box-shadow 180ms ease; animation:tdyPop 320ms cubic-bezier(.34,1.56,.64,1) both; }
 .tdy-who{ display:block; font-size:.66em; font-weight:700; letter-spacing:.02em; opacity:.6; text-transform:uppercase; }
 .tdy-ja{ display:block; margin-top:.15em; font-weight:600; font-size:.78em; opacity:.8; }
-.tdy-pon{ background:#FFF1E2; } .tdy-kyu{ background:#EEF8EE; }
-.tdy-caption{ background:#FFE58A; text-align:center; border-radius:10px; transform:rotate(-2deg); }
-.tdy-bub::after{ content:""; position:absolute; width:14px; height:14px; background:inherit; transform:rotate(45deg); }
-.tdy-tail-b::after{ left:24px; bottom:-6px; } .tdy-tail-l::after{ left:-6px; top:16px; } .tdy-tail-r::after{ right:-6px; top:16px; } .tdy-tail-n::after{ display:none; }
+.tdy-pon{ --tdy-bg:#FFF1E2; } .tdy-kyu{ --tdy-bg:#EEF8EE; }
+.tdy-caption{ --tdy-bg:#FFE58A; text-align:center; border-radius:10px; transform:rotate(-2deg); }
+/* The tail used to be a 14px square rotated 45° and pulled 6px past the edge — which left more than half of it
+   INSIDE the bubble, sitting on the first letter ("Hello", "Really", the I of "It's"). It is now a proper
+   triangle built from borders, entirely outside the bubble, so it can never touch the text. */
+.tdy-bub::after{ content:""; position:absolute; width:0; height:0; border:10px solid transparent; }
+.tdy-tail-b::after{ left:20px; top:100%; border-top-color:var(--tdy-bg); border-bottom-width:0; }
+.tdy-tail-l::after{ right:100%; top:14px; border-right-color:var(--tdy-bg); border-left-width:0; }
+.tdy-tail-r::after{ left:100%; top:14px; border-left-color:var(--tdy-bg); border-right-width:0; }
+.tdy-tail-n::after{ display:none; }
 /* the bubble 🔊 is reading: lifted, outlined and gently breathing, so a child can follow the line */
 .tdy-bub.is-saying{ z-index:3; outline:3px solid #7A5CCF; outline-offset:2px;
   box-shadow:0 12px 22px -8px rgba(40,30,20,.5), inset 0 -3px 6px rgba(120,100,70,.10);
