@@ -1,13 +1,16 @@
 /* 📖 Tsunagi's Day: the clay comic episodes (pilot, 2026-11). The panels are clay sets rendered in Blender
    (public/tsunagi/days/<episode>/p1…p6.webp, and p1-lite… for light mode; that folder's README says how they are made).
-   badge: where Tsunagi's medallion sits in the picture (centre x, y and diameter d, in % of the panel's width / height /
-   width), measured by Blender from the camera; the reader lays the exact original badge pixels there.
-   Approved script: "Two Tsunagis" (Stage 5A review, with Panel 5: Tsunagi 「ツナギも！」).
+   Panels also have an open-mouth twin (p1b.webp …) for the 2-frame talking loop; the reader flips to it while it
+   reads a line and simply does not flip if the file is missing.
+   badge: where Tsunagi's medallion sits in the picture (centre x, y and diameter d, in % of the panel's width /
+   height / width), measured by Blender from the camera; the reader lays the exact original badge pixels there.
+   Approved script: "Two Tsunagis" (Stage 5A review). Panels 3–6 rewritten by Renjith, 8 Nov 2026: Tsunagi answers
+   Pon, Kyu sees through the disguise, Pon claims to be a brother, and the two Tsunagis finish in chorus.
    Voice: the existing American voice pack only (sayPackOnly: never the tablet voice).
-   - reuse: an existing clip that matches the words. It plays only after Renjith has listened to it and set listened: true.
-   Nov 2026: the pilot's four reused clips are now approved (listened: true). They were all still false, which is why
-   🔊 read only one bubble per panel — set one back to false to mute that line again.
-   - new:   needs recording through the Colab voice notebook (scripts/voice-tsunagi.ts writes the lines). Until then: text only.
+   - reuse: an existing clip that matches the words. It plays only after Renjith has listened to it and set
+     listened: true. Nov 2026: the pilot's reused clips are approved — set one back to false to mute that line.
+   - new:   needs recording through the Colab voice notebook (scripts/voice-tsunagi.ts writes the lines). Until then
+     the reader still walks the bubble and holds it on screen, it just stays silent.
    Bubble places are in % of the panel (x, y = top-left; w = width); tail points toward the speaker. */
 
 export type Who = "tsunagi" | "pon" | "kyu" | "caption";
@@ -91,17 +94,27 @@ export const TWO_TSUNAGIS: DayEpisode = {
     {
       id: "p3",
       title: "The disguise",
-      alt: "Puffs of smoke drift away. Pon is now an orange, lumpy copy of Tsunagi, his tanuki face still showing, a leaf where the badge should be, his striped tail sticking out, and his V-sign on the wrong hand. Behind him, the real Tsunagi throws both hands up in surprise.",
+      alt: "Puffs of smoke drift away. Pon is now an orange, lumpy copy of Tsunagi, his tanuki face still showing, a leaf badge where the medallion should be, his striped tail sticking out, and his V-sign on the wrong hand. Behind him, the real Tsunagi throws both hands up in surprise and cannot believe it.",
       badge: { x: 72.29, y: 58.8, d: 8.1 },
       lines: [
         {
           who: "pon",
           en: "Hello! I'm Tsunagi!",
           ja: "こんにちは！ ツナギです！",
-          x: 47,
-          y: 8,
+          x: 27,
+          y: 4,
           w: 30,
-          tail: "l",
+          tail: "b",
+          voice: { kind: "new" },
+        },
+        {
+          who: "tsunagi",
+          en: "Really?!",
+          ja: "ほんとに？！",
+          x: 70,
+          y: 8,
+          w: 17,
+          tail: "b",
           voice: { kind: "new" },
         },
       ],
@@ -109,36 +122,36 @@ export const TWO_TSUNAGIS: DayEpisode = {
     {
       id: "p4",
       title: "Kyu",
-      alt: "Kyu the tall kappa holds a cucumber up like a microphone and stares at orange Pon, completely calm. Pon sweats with a wobbly smile. Behind them, Tsunagi tilts its head, a hand at its chin.",
+      alt: "Kyu the tall kappa holds a cucumber up beside his head like a microphone and stares at orange Pon, completely calm, asking whether he is really Pon. Pon sweats with a wobbly smile and insists he is Orange Tsunagi. Behind them, Tsunagi tilts its head, a hand at its chin.",
       badge: { x: 53.23, y: 61.86, d: 6.92 },
       lines: [
         {
           who: "kyu",
-          en: "…You're orange.",
-          ja: "…オレンジ色だね。",
+          en: "Aren't you Pon?",
+          ja: "ポンじゃないの？",
           x: 74,
-          y: 10,
+          y: 5,
           w: 24,
           tail: "l",
           voice: { kind: "new" },
         },
         {
           who: "pon",
-          en: "I like orange!",
-          ja: "オ、オレンジが 好きなんだ！",
+          en: "No, I'm Orange Tsunagi.",
+          ja: "ちがうよ。オレンジ・ツナギだよ。",
           x: 2,
-          y: 14,
+          y: 22,
           w: 28,
-          tail: "b",
+          tail: "r",
           voice: { kind: "new" },
         },
         {
           who: "kyu",
-          en: "Cucumber?",
-          ja: "…きゅうり、食べる？",
-          x: 74,
-          y: 38,
-          w: 22,
+          en: "OK, Orange Tsunagi. Do you want a cucumber?",
+          ja: "わかった、オレンジ・ツナギ。きゅうり、食べる？",
+          x: 75,
+          y: 52,
+          w: 24,
           tail: "l",
           voice: { kind: "new" },
         },
@@ -147,66 +160,66 @@ export const TWO_TSUNAGIS: DayEpisode = {
     {
       id: "p5",
       title: "Two Tsunagis",
-      alt: "The real Tsunagi and orange Pon face each other. Tsunagi shrugs, both hands open, head tilted in confusion; Pon proudly holds up a V-sign on the wrong hand. Kyu watches from behind.",
+      alt: "The real Tsunagi and orange Pon face each other. Tsunagi shrugs, both hands open, head tilted in confusion, and asks who he is; Pon, holding up a V-sign on the wrong hand, answers that he is Tsunagi's brother. Kyu watches from behind.",
       badge: { x: 32.9, y: 64.58, d: 9.4 },
       lines: [
         {
           who: "tsunagi",
           en: "Who are you?",
           ja: "だれ？",
-          x: 4,
-          y: 6,
-          w: 26,
+          x: 12,
+          y: 5,
+          w: 24,
           tail: "b",
           voice: { kind: "reuse", listened: true },
         },
         {
           who: "pon",
-          en: "I'm Tsunagi!",
-          ja: "ツナギだよ！",
-          x: 72,
-          y: 10,
-          w: 24,
+          en: "I'm your brother!",
+          ja: "ぼく、きみの きょうだいだよ！",
+          x: 62,
+          y: 5,
+          w: 27,
           tail: "b",
           voice: { kind: "new" },
-        },
-        {
-          who: "tsunagi",
-          en: "Me, too!",
-          ja: "ツナギも！",
-          x: 3,
-          y: 34,
-          w: 17,
-          tail: "r",
-          voice: { kind: "reuse", listened: true },
         },
       ],
     },
     {
       id: "p6",
       title: "The photo",
-      alt: "The photo: Tsunagi jumps with both arms up in a cheer, Pon’s leaf is falling off and his tanuki ears pop up as he gasps, and Kyu is biting the cucumber. High in the clouds above the peaks, a huge sleepy purple eye is half open.",
+      alt: "The photo: Tsunagi jumps with both arms up in a cheer, Pon's leaf is falling off and his tanuki ears pop up as he gasps, and Kyu is biting the cucumber. The two Tsunagis call out together that they are both Tsunagis, and laugh. High in the clouds above the peaks, a huge sleepy purple eye is half open.",
       badge: { x: 28.66, y: 67.4, d: 8.51 },
       lines: [
         {
           who: "caption",
-          en: "Nice!",
-          ja: "いいね！",
-          x: 64,
+          en: "We're Tsunagis!",
+          ja: "ぼくたち、ツナギ！",
+          x: 4,
           y: 85,
-          w: 16,
-          tail: "n",
-          voice: { kind: "reuse", listened: true },
-        },
-        {
-          who: "tsunagi",
-          en: "Which one is Tsunagi?",
-          ja: "ツナギは どっちでしょう？",
-          x: 3,
-          y: 7,
-          w: 30,
+          w: 32,
           tail: "n",
           voice: { kind: "new" },
+        },
+        {
+          who: "caption",
+          en: "Hahaha!",
+          ja: "ハハハ！",
+          x: 41,
+          y: 86,
+          w: 15,
+          tail: "n",
+          voice: { kind: "new" },
+        },
+        {
+          who: "caption",
+          en: "Nice!",
+          ja: "いいね！",
+          x: 76,
+          y: 86,
+          w: 14,
+          tail: "n",
+          voice: { kind: "reuse", listened: true },
         },
       ],
     },
