@@ -3,9 +3,11 @@
    A floating island with Mount Tsukuba's twin peaks (Nantai west, Nyotai east) in 紫峰 violet, rice paddies,
    round trees, a little red torii, clouds and the sun (moon in dark mode).
    - Arrives once: the forested slopes, then the violet ridge rise (bounce, 120 ms apart) while the camera settles. That is the
-     page's one "big moment". The scenery never loops on its own; only the island's Tsunagi keeps moving (2026-11, Stage 3:
-     runs, looks around, waves, admires the mountain, 12 drawings a second) and naps after 40 s with nobody near,
-     which stops the drawing completely until someone points, taps, zooms in or scrolls back to it.
+     page's one "big moment". Then the island's Tsunagi keeps moving (2026-11, Stage 5: runs the loop, looks around,
+     waves, admires the mountain, and goes on errands — a bow at the torii, a sleep in the shade of a tree, a climb
+     to the saddle of Mount Tsukuba — 12 drawings a second), and little clay dragons cross the sky above the peaks
+     every half minute or so. Tsunagi naps after 40 s with nobody near, which stops the drawing completely until
+     someone points, taps, zooms in or scrolls back to it.
    - Point or drag over the card: the camera leans softly toward you (spring).
    - Tap the card (not a button): the peaks hop and the trees follow in a 40 ms ripple.
    - Draws ONLY while something moves, and never while off-screen or in a hidden tab (battery-friendly).
@@ -134,7 +136,11 @@ function makeStage(T: any, host: HTMLElement, card: HTMLElement, onReady: () => 
       if (Math.abs(S.vYaw) + Math.abs(S.vPitch) + Math.abs(S.vHop) > 1e-5 || Math.abs(S.tYaw - S.yaw) + Math.abs(S.tPitch - S.pitch) + Math.abs(S.hop - 1) > 1e-4) busy = true;
     }
     const tq = calm ? now : Math.floor(now / ACTOR_MS) * ACTOR_MS; /* stop-motion time for Tsunagi */
-    const moving = tsu.update(tq, { yaw: S.yaw, pitch: S.pitch, hop: peaks[0].scale.y, introT: intro0 > 0 ? now - intro0 : null, calm });
+    const awake = tsu.update(tq, { yaw: S.yaw, pitch: S.pitch, hop: peaks[0].scale.y, introT: intro0 > 0 ? now - intro0 : null, calm });
+    /* 🐉 the dragons cross the sky on the same 12-a-second clay clock. They never fly while 🎛️ Effects are off,
+       and once Tsunagi has settled into its nap no new one sets off — so the nap still stops the drawing. */
+    const flying = !calm && scenery.dragons.update(tq, awake);
+    const moving = awake || flying;
     place(); renderer.render(scene, cam); placeHit();
     /* dev only (stripped from production builds): hand a full-resolution still of the canvas to a waiting browser check */
     if (import.meta.env.DEV) { const w = window as any; if (w.__tsuSnapWant) { const cb = w.__tsuSnapWant; w.__tsuSnapWant = null; cb(renderer.domElement.toDataURL('image/png'), hit.getBoundingClientRect(), host.getBoundingClientRect()); } }
