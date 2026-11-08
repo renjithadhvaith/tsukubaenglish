@@ -493,7 +493,17 @@ export const TDY_CSS = `
 .tdy-caption.is-saying{ animation:tdyPop 320ms cubic-bezier(.34,1.56,.64,1) both, tdySayCap 900ms ease-in-out 320ms infinite; }
 @keyframes tdySayCap{ 0%,100%{ transform:rotate(-2deg) scale(1.045); } 50%{ transform:rotate(-2deg) scale(1.075); } }
 .tdy-foot{ display:flex; align-items:center; justify-content:space-between; gap:.5rem; }
+/* Same story as the tool buttons: the reader's panel is always cream, so the footer's plain buttons (◀ and
+   ↻ Replay) must not take their ink from the app skin — on the dark skin ↻ Replay was dark on dark and could not
+   be read. .u-main (▶ and Close) is the app's own primary button and already reads on both skins, so it is left
+   exactly as it is. (Nov 2026) */
 .tdy-foot .u-btn{ min-width:48px; min-height:44px; }
+.tdy-foot .u-btn:not(.u-main){ color:#2A2440!important; background:#FFFDF8!important;
+  border:1px solid rgba(90,70,40,.22)!important;
+  box-shadow:0 3px 6px -3px rgba(40,30,20,.35), inset 0 1px 0 rgba(255,255,255,.9)!important; }
+.tdy-foot .u-btn:not(.u-main):hover:not(:disabled){ background:#FFF6E6!important; }
+.tdy-foot .u-btn:not(.u-main):disabled{ opacity:.45; }
+.tdy-foot .u-btn:not(.u-main):focus-visible{ outline:3px solid #7A5CCF; outline-offset:2px; }
 .tdy-dots{ display:flex; gap:.4rem; }
 .tdy-dot{ width:14px; height:14px; padding:0!important; min-height:0; border-radius:50%; border:0; background:#CBB99C; box-shadow:inset 0 2px 3px rgba(0,0,0,.18); cursor:pointer; }
 .tdy-dot.on{ background:#7A5CCF; transform:scale(1.2); }
