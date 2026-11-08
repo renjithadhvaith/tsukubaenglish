@@ -22,6 +22,8 @@ export type DayLine = {
   y: number;
   w: number;
   tail: "l" | "r" | "b" | "n";
+  /** "b" = y is the bubble's BOTTOM edge, so a tall bubble low in the frame is never cut off */
+  anchor?: "b";
   voice: { kind: "reuse"; listened: boolean } | { kind: "new" };
 };
 export type DayPanel = {
@@ -196,7 +198,8 @@ export const TWO_TSUNAGIS: DayEpisode = {
           en: "We're Tsunagis!",
           ja: "ぼくたち、ツナギ！",
           x: 4,
-          y: 85,
+          y: 96,
+          anchor: "b",
           w: 32,
           tail: "n",
           voice: { kind: "new" },
@@ -206,7 +209,8 @@ export const TWO_TSUNAGIS: DayEpisode = {
           en: "Hahaha!",
           ja: "ハハハ！",
           x: 41,
-          y: 86,
+          y: 96,
+          anchor: "b",
           w: 15,
           tail: "n",
           voice: { kind: "new" },
@@ -216,7 +220,8 @@ export const TWO_TSUNAGIS: DayEpisode = {
           en: "Nice!",
           ja: "いいね！",
           x: 76,
-          y: 86,
+          y: 96,
+          anchor: "b",
           w: 14,
           tail: "n",
           voice: { kind: "reuse", listened: true },
