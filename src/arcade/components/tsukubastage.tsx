@@ -90,9 +90,13 @@ function makeStage(T: any, host: HTMLElement, card: HTMLElement, onReady: () => 
     }
     const FH = boxH, FW = boxH * 1.6;
     cam.aspect = FW / FH; cam.setViewOffset(FW, FH, FW / 2 - cx, FH / 2 - cy, W, H); cam.updateProjectionMatrix();
-    /* where the island's lower right corner is: the 🔍 button sits there (CSS reads these) */
-    host.style.setProperty('--isle-x', Math.round(Math.min(W - 8, cx + boxH * HALF * 0.92)) + 'px');
-    host.style.setProperty('--isle-y', Math.round(Math.min(H - 8, cy + boxH * 0.42)) + 'px');
+    /* Where the island's lower right corner is: the 🔍 and 📖 buttons hang from it (CSS reads these).
+       Clamped so both buttons always land inside the stage: the pair needs 44 + 8 + 44 px of width and 44 px of
+       height, and before the clamp a short card could push them off the top-left corner, where nothing could be
+       tapped. CSS has its own sane default for these two, so the buttons also work before the first layout(). */
+    const BTN = 44, PAIR = BTN * 2 + 8;
+    host.style.setProperty('--isle-x', Math.round(Math.max(PAIR + 4, Math.min(W - 8, cx + boxH * HALF * 0.92))) + 'px');
+    host.style.setProperty('--isle-y', Math.round(Math.max(BTN + 8, Math.min(H - 8, cy + boxH * 0.42))) + 'px');
   };
   const place = () => {
     const cp = Math.cos(S.pitch);
@@ -318,6 +322,10 @@ export function TsukubaStage({ tsu }: { tsu?: IsleTsu | undefined } = {}) {
 
   return (
     <div ref={host} className={'tsu-stage-3d' + (on3d ? ' is-3d' : '')}
+      /* 🔎 for checking a machine where the buttons misbehave: in DevTools, the stage's data-stage says whether the
+         3D island is running ('3d'), whether this device fell back to the still drawing ('flat'), or whether
+         three.js is still loading ('loading'). */
+      data-stage={on3d ? '3d' : flat ? 'flat' : 'loading'}
       {...(zoom ? { role: 'dialog', 'aria-modal': true, 'aria-label': "Tsunagi's island" } : {})}>
       <div className="tsu-sketch-box">
         <StageSketch />
@@ -325,7 +333,10 @@ export function TsukubaStage({ tsu }: { tsu?: IsleTsu | undefined } = {}) {
       </div>
       <button ref={hit} type="button" className="tsu-isle-hit" aria-label="Tsunagi on the island" hidden />
       <div ref={say} className="tsu-isle-say" role="status" aria-live="polite" hidden />
-      {(on3d || flat) && !zoom && <button type="button" className={'u-btn tsu-day-btn' + (flat && !on3d ? ' is-flat' : '')} onClick={() => { void openTsunagiDay(); }}
+      {/* 📖 the clay comic. It used to wait for (on3d || flat) — so on a laptop where three.js was still loading, or
+          where makeStage had failed before setting either flag, there was simply no button to press. The comic needs
+          nothing from the 3D island, so it is always here. */}
+      {!zoom && <button type="button" className={'u-btn tsu-day-btn' + (flat && !on3d ? ' is-flat' : '')} onClick={() => { void openTsunagiDay(); }}
         aria-label="Tsunagi's Day: read today's clay comic" title="📖 Tsunagi's Day · ツナギの一日"><span aria-hidden="true">📖</span></button>}
       {on3d && !zoom && <button ref={zoomBtn} type="button" className="u-btn tsu-zoom-in" onClick={() => setZoom(true)}
         aria-label="Explore the island (zoom in)" title="Explore the island · 島を見てみよう"><span aria-hidden="true">🔍</span></button>}
@@ -340,10 +351,17 @@ html.ua-clay .tsu-hello.tsu-stage{ position:relative; isolation:isolate; max-wid
   padding:1.6rem clamp(1rem,3vw,2rem) 1.1rem; border:0; border-radius:34px;
   background:linear-gradient(180deg, var(--clay-sky1) 0%, var(--clay-sky2) 55%, var(--clay-sky3) 100%);
   box-shadow:var(--clay-drop), inset 0 -8px 18px rgba(38,54,120,.10), inset 0 6px 12px rgba(255,255,255,.7); }
-html.ua-clay .tsu-stage-3d{ position:absolute; inset:0; z-index:-1; overflow:hidden; border-radius:inherit; pointer-events:none; }
-html.ua-clay .tsu-stage-canvas{ position:absolute; inset:0; width:100%!important; height:100%!important; opacity:0; transition:opacity var(--ua-emph) var(--ua-smooth); }
+/* The stage used to be one z-index:-1 layer. Everything inside it — including the 🔍 and 📖 buttons — was then
+   painted and hit-tested behind the card's own text, which is why the two buttons could be impossible to press on
+   some machines. Now the stage itself creates no stacking context (z-index:auto) and only the two picture layers go
+   behind the text; the buttons, the tap target and the caption sit above it, where they can always be reached.
+   --isle-x / --isle-y are the island's lower-right corner, set by layout(); the defaults here are a plain corner
+   inset, so the buttons are in the right place even before the first layout() (or with no 3D at all). */
+html.ua-clay .tsu-stage-3d{ position:absolute; inset:0; z-index:auto; overflow:hidden; border-radius:inherit; pointer-events:none;
+  --isle-x:calc(100% - 14px); --isle-y:calc(100% - 14px); }
+html.ua-clay .tsu-stage-canvas{ position:absolute; inset:0; z-index:-1; width:100%!important; height:100%!important; opacity:0; transition:opacity var(--ua-emph) var(--ua-smooth); }
 html.ua-clay .tsu-stage-3d.is-3d .tsu-stage-canvas{ opacity:1; }
-html.ua-clay .tsu-sketch-box{ position:absolute; right:3%; bottom:2%; width:min(34%, 380px); height:auto; transition:opacity var(--ua-emph) var(--ua-smooth); }
+html.ua-clay .tsu-sketch-box{ position:absolute; z-index:-1; right:3%; bottom:2%; width:min(34%, 380px); height:auto; transition:opacity var(--ua-emph) var(--ua-smooth); }
 html.ua-clay .tsu-stage-sketch{ display:block; width:100%; height:auto; }
 html.ua-clay .tsu-stage-3d.is-3d .tsu-sketch-box{ opacity:0; }
 html.ua-clay .tsu-stage .tsu{ justify-content:flex-start; }
@@ -363,13 +381,13 @@ html.ua-clay .tsu-stage .tsu-story{ max-width:62ch; padding:.6rem .9rem; border-
   html.ua-clay .tsu-sketch-box{ left:50%; right:auto; top:.4rem; bottom:auto; transform:translateX(-50%); width:min(70%, 300px); }
 }
 /* 🐻 the island's own Tsunagi: the tap target over the picture (placed by the stage) */
-html.ua-clay .tsu-isle-hit{ position:absolute; left:0; top:0; z-index:1; margin:0; padding:0; border:0; border-radius:42% 42% 30% 30%;
+html.ua-clay .tsu-isle-hit{ position:absolute; left:0; top:0; z-index:3; margin:0; padding:0; border:0; border-radius:42% 42% 30% 30%;
   background:transparent; box-shadow:none; cursor:pointer; pointer-events:auto; -webkit-tap-highlight-color:transparent; }
 html.ua-clay .tsu-isle-hit[hidden]{ display:none!important; }
 html.ua-clay .tsu-isle-hit:focus-visible{ outline:3px solid var(--u-gold,#f5b400); outline-offset:3px; }
 /* 🔍 zoom in: a small round clay button at the island's lower right (layout() sets --isle-x / --isle-y) */
 /* 💬 the island Tsunagi's caption (Stage 4A): a small clay bubble above Tsunagi, placed by the stage */
-html.ua-clay .tsu-isle-say{ position:absolute; left:0; top:0; z-index:3; box-sizing:border-box; width:max-content; max-width:min(250px, 72%);
+html.ua-clay .tsu-isle-say{ position:absolute; left:0; top:0; z-index:5; box-sizing:border-box; width:max-content; max-width:min(250px, 72%);
   padding:.45rem .75rem .5rem; border-radius:16px; pointer-events:none; text-align:left;
   background:linear-gradient(180deg, var(--tsu-bub-top, var(--clay-top, #fff)), var(--tsu-bub-bottom, var(--u-card, #fff)));
   color:var(--tsu-bub-ink, var(--u-ink, #1F2547)); box-shadow:var(--tsu-bub-drop, var(--clay-drop)), var(--tsu-bub-in, var(--clay-in));
@@ -380,14 +398,17 @@ html.ua-clay .tsu-isle-say [lang=ja]{ display:block; margin-top:.1rem; font-weig
 html.ua-clay .tsu-isle-say::after{ content:""; position:absolute; left:var(--tail-x, 50%); bottom:-6px; width:12px; height:12px; transform:translateX(-50%) rotate(45deg);
   background:var(--tsu-bub-bottom, var(--u-card, #fff)); border-radius:0 0 3px 0; }
 @media (prefers-reduced-motion: reduce){ html.ua-clay .tsu-isle-say{ animation:none; } }
-html.ua-clay .tsu-zoom-in{ position:absolute; left:0; top:0; z-index:2; pointer-events:auto; width:44px; height:44px; min-width:0; min-height:0; margin:0; padding:0!important;
-  border-radius:50%!important; display:grid; place-items:center; font-size:1.25rem; line-height:1;
-  transform:translate(calc(var(--isle-x, 90%) - 44px), calc(var(--isle-y, 80%) - 44px)); }
+/* Placed with left/top from the island's corner, then pulled back by their own size with the CSS translate property.
+   (The old rule fed --isle-x to translate(), where a percentage means a share of the BUTTON, not of the stage — so
+   the moment --isle-x was missing the pair jumped to the top-left corner, half of it outside the card.) */
+html.ua-clay .tsu-zoom-in{ position:absolute; left:var(--isle-x); top:var(--isle-y); translate:-100% -100%;
+  z-index:4; pointer-events:auto; width:44px; height:44px; min-width:0; min-height:0; margin:0; padding:0!important;
+  border-radius:50%!important; display:grid; place-items:center; font-size:1.25rem; line-height:1; }
 /* 📖 Tsunagi's Day (the clay comic), straight away: beside the 🔍 on the 3D island, on the still drawing's corner without 3D */
-html.ua-clay .tsu-day-btn{ position:absolute; left:0; top:0; z-index:2; pointer-events:auto; width:44px; height:44px; min-width:0; min-height:0; margin:0; padding:0!important;
-  border-radius:50%!important; display:grid; place-items:center; font-size:1.2rem; line-height:1;
-  transform:translate(calc(var(--isle-x, 90%) - 96px), calc(var(--isle-y, 80%) - 44px)); }
-html.ua-clay .tsu-day-btn.is-flat{ left:auto; top:auto; right:3%; bottom:2%; transform:none; }
+html.ua-clay .tsu-day-btn{ position:absolute; left:calc(var(--isle-x) - 52px); top:var(--isle-y); translate:-100% -100%;
+  z-index:4; pointer-events:auto; width:44px; height:44px; min-width:0; min-height:0; margin:0; padding:0!important;
+  border-radius:50%!important; display:grid; place-items:center; font-size:1.2rem; line-height:1; }
+html.ua-clay .tsu-day-btn.is-flat{ left:auto; top:auto; right:3%; bottom:2%; translate:none; }
 /* zoomed: the stage leaves the card and fills the screen over a dimmed page; the card keeps its size and place */
 html.ua-clay .tsu-hello.tsu-stage.tsu-zoom{ --tsu-mode:zoom; z-index:1000; contain:none; overflow:visible; }
 html.ua-clay .tsu-zoom > :not(.tsu-stage-3d){ visibility:hidden; }
@@ -398,7 +419,7 @@ html.ua-clay .tsu-zoom .tsu-stage-3d{ position:fixed; inset:max(10px, env(safe-a
   box-shadow:var(--clay-drop), inset 0 -8px 18px rgba(38,54,120,.10), inset 0 6px 12px rgba(255,255,255,.7);
   animation:tsuZoomIn var(--ua-emph) var(--ua-smooth) both; }
 @media (min-width:700px){ html.ua-clay .tsu-zoom .tsu-stage-3d{ inset:clamp(16px, 4vh, 40px) clamp(16px, 5vw, 72px); } }
-html.ua-clay .tsu-zoom-out{ position:absolute; top:12px; right:12px; z-index:2; margin:0; pointer-events:auto; }
+html.ua-clay .tsu-zoom-out{ position:absolute; top:12px; right:12px; z-index:6; margin:0; pointer-events:auto; }
 html.ua-clay .tsu-zoom-out [lang=ja]{ font-size:.8em; opacity:.8; }
 @keyframes tsuZoomIn{ from{ opacity:0; transform:scale(.94); } }
 @keyframes tsuZoomFade{ from{ opacity:0; } }
