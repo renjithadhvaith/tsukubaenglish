@@ -44,7 +44,6 @@ export default function KoiBook({ onClose, story }) {
   const read = () => {
     if (hideText) return;
     setWord(-1);
-    if (tale) { void playCritter(story.sound); return; } /* an animal's own sound, never a human voice */
     speakLine(pg.en, 0.85, { onWord: (i) => setWord(i), onEnd: () => setWord(-1) });
   };
   const readR = useRef(read); readR.current = read;
@@ -58,7 +57,9 @@ export default function KoiBook({ onClose, story }) {
 
   /* open: font, voice clips, keys */
   useEffect(() => {
-    loadBrushFont(); if (!tale) { try { vpWarm(KOI_LINES); } catch { /* fine */ } }
+    loadBrushFont();
+    try { vpWarm(tale ? PAGES.map((q) => q.en) : KOI_LINES); } catch { /* fine */ }
+    if (tale) void playCritter(story.sound); /* the creature says hello, then the narrator reads */
     const s = S.current; s.open = s.start = performance.now(); s.calm = still();
     const key = (e) => {
       if (e.key === 'Escape') onClose();
@@ -112,7 +113,7 @@ export default function KoiBook({ onClose, story }) {
     const d = down.current; down.current = null; if (!d) return;
     const dx = e.clientX - d.x, dy = e.clientY - d.y;
     if (Math.abs(dx) > 60 && Math.abs(dx) > Math.abs(dy) * 1.4) { go(page + (dx < 0 ? 1 : -1)); return; }
-    if (tale) { read(); return; }
+
     const r = cv.current.getBoundingClientRect(); const lx = ((e.clientX - r.left) / r.width) * PW, ly = ((e.clientY - r.top) / r.height) * PH;
     const s = S.current; const life = s.calm ? 4 : (performance.now() - s.open) / 1000;
     if (page === 2) {
