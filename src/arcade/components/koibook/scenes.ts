@@ -526,6 +526,63 @@ const torii = ({ fill, line, x }, cx, base, S) => {
   fill((p) => block(x, [[cx - 0.1 * S, base - S * 0.6], [cx + 0.1 * S, base - S * 0.6], [cx + 0.1 * S, base - S * 0.78], [cx - 0.1 * S, base - S * 0.78]], '#EFE2C2', p));
 };
 
+/** 🐉 one of the sleepy lilac dragons from the island sky (Murasaki's family): a long lumpy body that waves like a
+    ribbon, a round head with two little horns, a soft belly line and two small wings. o.sleepy = curled up, eyes shut. */
+function dragonPic({ fill, line, x, life }, cx, cy, h, o = {}) {
+  const fl = o.flip ? -1 : 1; const S = h;
+  const ph = life * (o.sleepy ? 0.8 : 2.4) + cx * 0.01;
+  /* the spine, tail (u = -1) to neck (u = 1); curled into a soft C when sleeping */
+  const spine = [];
+  for (let i = 0; i <= 18; i++) {
+    const u = i / 18 * 2 - 1;
+    const px = o.sleepy ? Math.cos((u + 1) * 1.45 + 1.2) * 0.55 : u * 0.9;
+    const py = o.sleepy ? Math.sin((u + 1) * 1.45 + 1.2) * 0.26 : Math.sin(u * 3.2 + ph) * 0.12 * (1 - u * 0.4);
+    spine.push([cx + px * S * fl, cy + py * S]);
+  }
+  /* body outline: thick in the middle, thin at the tail, the neck a little narrower */
+  const top = [], bot = [];
+  spine.forEach((q, i) => {
+    const a = spine[Math.max(0, i - 1)], b = spine[Math.min(spine.length - 1, i + 1)];
+    let nx = -(b[1] - a[1]), ny = b[0] - a[0]; const nl = Math.hypot(nx, ny) || 1; nx /= nl; ny /= nl;
+    const f = i / (spine.length - 1); const w = S * (0.03 + 0.11 * Math.sin(Math.PI * Math.min(1, f * 1.15)));
+    top.push([q[0] + nx * w, q[1] + ny * w]); bot.push([q[0] - nx * w, q[1] - ny * w]);
+  });
+  const body = [...top, ...bot.reverse()];
+  fill((p) => block(x, body, lg(x, 0, cy - S * 0.2, 0, cy + S * 0.2, [[0, '#B79CF0'], [0.6, '#9B7FE0'], [1, '#7E64C4']]), p));
+  line((p) => brush(x, smooth(bot.slice().reverse().slice(4), false, 3), Math.max(2, S * 0.03), p, { a: 0.55, color: '#E9DDFF' }));
+  line((p) => brush(x, body, Math.max(2, S * 0.018), p, { closed: true, wob: 0.25 }));
+  /* little back spikes */
+  [0.3, 0.45, 0.6, 0.75].forEach((f) => fill((p) => { const i = Math.round(f * (top.length - 1)); const [tx, ty] = top[i]; block(x, [[tx - S * 0.03, ty + 2], [tx, ty - S * 0.07], [tx + S * 0.03, ty + 2]], '#7E64C4', p); }));
+  /* two small wings, flapping while it flies */
+  const [wx, wy] = spine[11]; const flap = o.sleepy ? 0.15 : Math.sin(life * 5 + cx) * 0.35;
+  [-1, 1].forEach((sd) => {
+    const tip = [wx + sd * S * 0.18 * fl, wy - S * (0.32 + flap * sd * 0.3)];
+    const wing = smooth([[wx - S * 0.06 * fl, wy - S * 0.02], tip, [wx + S * 0.14 * fl, wy - S * 0.04]], true, 5);
+    fill((p) => block(x, wing, '#C9B6F2', p, { a: 0.95 })); line((p) => brush(x, wing, Math.max(2, S * 0.014), p, { closed: true, a: 0.8 }));
+  });
+  /* the head at the end of the neck */
+  const [hx, hy] = spine[spine.length - 1]; const H = [hx + S * 0.12 * fl, hy - S * 0.08];
+  const head = smooth(ellipse(H[0], H[1], S * 0.16, S * 0.12, 0, 9), true, 6);
+  [-1, 1].forEach((sd) => { const hb = [H[0] - S * 0.05 * fl + sd * S * 0.05, H[1] - S * 0.1];
+    fill((p) => block(x, [[hb[0] - S * 0.025, hb[1]], [hb[0] + sd * S * 0.02, hb[1] - S * 0.12], [hb[0] + S * 0.025, hb[1]]], '#F2E4C4', p)); });
+  fill((p) => block(x, head, '#A88BE8', p)); line((p) => brush(x, head, Math.max(2, S * 0.02), p, { closed: true, wob: 0.2 }));
+  fill((p) => {
+    const e = ease(p); x.save(); x.globalAlpha *= e;
+    const [ex, ey] = [H[0] + S * 0.05 * fl, H[1] - S * 0.02];
+    if (o.sleepy) { x.strokeStyle = INK; x.lineWidth = Math.max(2, S * 0.02); x.lineCap = 'round'; x.beginPath(); x.arc(ex, ey - S * 0.01, S * 0.035, Math.PI * 0.15, Math.PI * 0.85); x.stroke(); }
+    else { x.beginPath(); x.arc(ex, ey, S * 0.035, 0, 6.2832); x.fillStyle = INK; x.fill(); x.beginPath(); x.arc(ex + S * 0.012, ey - S * 0.012, S * 0.012, 0, 6.2832); x.fillStyle = '#FFF'; x.fill(); }
+    x.beginPath(); x.arc(H[0] + S * 0.13 * fl, H[1] + S * 0.02, S * 0.012, 0, 6.2832); x.fillStyle = INK; x.fill(); /* nostril */
+    x.beginPath(); x.ellipse(H[0] + S * 0.02 * fl, H[1] + S * 0.05, S * 0.03, S * 0.018, 0, 0, 6.2832); x.fillStyle = 'rgba(244,150,160,0.85)'; x.fill(); /* cheek */
+    x.restore();
+  });
+}
+/** a soft round cloud to sleep on */
+function bigCloud({ fill, line, x }, cx, cy, w) {
+  const c = smooth([[-0.5, 0.1], [-0.42, -0.1], [-0.25, -0.18], [-0.1, -0.3], [0.1, -0.26], [0.25, -0.34], [0.42, -0.16], [0.52, 0.08], [0.3, 0.16], [-0.3, 0.16]].map(([u, v]) => [cx + u * w, cy + v * w]), true, 6);
+  fill((p) => block(x, c, lg(x, 0, cy - w * 0.3, 0, cy + w * 0.16, [[0, '#FFFFFF'], [1, '#DCE3F5']]), p));
+  line((p) => brush(x, c, 4, p, { closed: true, a: 0.5, color: '#5B6FA8' }));
+}
+
 /** one two-panel tale per creature, in the order of data/critterTales.ts */
 export const TALE_SCENES = {
   /* 🦊 the shrine fox */
@@ -549,6 +606,15 @@ export const TALE_SCENES = {
     (a) => { sky(a, 230); ground(a, 300, '#7FA65A', [80, 1140]); tree(a, 260, 310, 210);
       beast(a, 560, 540, 330, 'tanuki', { happy: true }); tsunagi(a, 930, 520, 250, 'happy', { flip: true });
       a.fill((p) => sparkles(a.x, 750, 400, a.life, 140 * ease(p))); },
+  ],
+  /* 🐉 the purple dragons over Mount Tsukuba */
+  dragon: [
+    (a) => { sky(a, 520); clouds(a, 150, [260, 900]); tsukuba(a, 640, 600, 260, 0.85); ground(a, 600, '#86AF60', [120, 1100]);
+      dragonPic(a, 380, 250, 300); dragonPic(a, 780, 170, 220, { flip: true }); dragonPic(a, 1000, 330, 170);
+      inkText(a, 'ビューン', 560, 420, 64, -0.08); },
+    (a) => { sky(a, 520, '#24366F'); fill_moon(a, 1040, 130, 60); ground(a, 600, '#5B7F4E', [120, 1100]);
+      bigCloud(a, 760, 330, 520); dragonPic(a, 700, 280, 230, { sleepy: true }); dragonPic(a, 900, 300, 170, { sleepy: true, flip: true });
+      tsunagi(a, 260, 520, 230, 'wave'); inkText(a, 'Zzz', 960, 170, 60, 0.12); },
   ],
   /* 🐦 the sparrows */
   sparrow: [
