@@ -1,0 +1,59 @@
+/* 🎏 Tsunagi and the Koi: a stab-bound Japanese picture book over a seigaiha (青海波) wave backdrop */
+.kb{ position:fixed; inset:0; z-index:2147482500; display:flex; flex-direction:column; align-items:center; justify-content:center; gap:.6rem;
+  padding:max(.6rem, env(safe-area-inset-top,0px)) .6rem max(.6rem, env(safe-area-inset-bottom,0px));
+  background:
+    radial-gradient(circle at 50% 100%, transparent 18px, rgba(255,255,255,.06) 19px 21px, transparent 22px 27px, rgba(255,255,255,.05) 28px 30px, transparent 31px) 0 0/48px 24px,
+    radial-gradient(120% 90% at 50% 0%, #26407A 0%, #142550 60%, #0B1633 100%);
+  font:700 1rem/1.45 var(--u-body, Nunito, system-ui, sans-serif); color:#1C1A22; animation:kb-in .35s ease-out both; overscroll-behavior:contain; }
+@keyframes kb-in{ from{ opacity:0; } to{ opacity:1; } }
+.kb-book{ display:flex; width:min(100%, 1120px); max-height:calc(100svh - 5.2rem); background:linear-gradient(160deg,#27407E,#162A5A); border-radius:12px; padding:9px 9px 9px 0;
+  box-shadow:0 22px 50px rgba(0,0,0,.45), inset 0 0 0 2px rgba(255,255,255,.08); animation:kb-open .5s cubic-bezier(.2,1.2,.4,1) both; }
+@keyframes kb-open{ from{ transform:translateY(18px) scale(.96); opacity:0; } to{ transform:none; opacity:1; } }
+/* 四つ目綴じ: four stitches through the spine */
+.kb-bind{ position:relative; width:34px; flex:none; display:flex; flex-direction:column; justify-content:space-evenly; align-items:center; }
+.kb-bind i{ display:block; width:22px; height:3px; border-radius:2px; background:#E9DDC0; box-shadow:0 1px 0 rgba(0,0,0,.35); position:relative; }
+.kb-bind i::after{ content:""; position:absolute; right:-3px; top:-2px; width:6px; height:6px; border-radius:50%; background:#0D1A3A; }
+.kb-leaf{ position:relative; flex:1; min-width:0; display:flex; flex-direction:column; background:#F3EAD3; border-radius:4px 8px 8px 4px; overflow:auto; box-shadow:inset 8px 0 14px -10px rgba(60,40,10,.45); }
+.kb-title{ position:absolute; top:10px; left:12px; z-index:2; display:flex; flex-direction:column; padding:.2rem .65rem .25rem; background:rgba(250,244,228,.92); border:2px solid #1C1A22; border-radius:3px; pointer-events:none; box-shadow:2px 2px 0 rgba(28,26,34,.25); }
+.kb-title b{ font:400 1.15rem/1.15 "Yuji Syuku","Hiragino Mincho ProN","Yu Mincho",serif; letter-spacing:.08em; }
+.kb-title span{ font-size:.68rem; color:#5B5466; letter-spacing:.03em; }
+.kb-art{ position:relative; width:min(100%, calc((100svh - 15.5rem) * 1.6)); aspect-ratio:1200/750; margin:0 auto; flex:none; touch-action:pan-y; cursor:pointer; user-select:none; -webkit-user-select:none; }
+.kb-art canvas{ position:absolute; inset:0; width:100%; height:100%; display:block; }
+.kb-num{ position:absolute; bottom:6px; left:12px; font:400 1rem "Yuji Syuku",serif; color:rgba(28,26,34,.55); }
+.kb-text{ padding:.55rem 1.2rem .8rem; text-align:center; animation:kb-fade .5s .1s ease-out both; }
+@keyframes kb-fade{ from{ opacity:0; transform:translateY(6px); } to{ opacity:1; transform:none; } }
+.kb-en{ margin:0; font:700 clamp(1.25rem,3.2vw,1.9rem)/1.3 var(--u-display, Fredoka, sans-serif); color:#1C1A22; cursor:pointer; }
+.kb-en span{ border-radius:.35em; padding:0 .04em; transition:background .12s, color .12s; }
+.kb-en span.on{ background:#F2C14E; color:#1C1A22; box-shadow:0 2px 0 #C9962A; }
+.kb-en span.done{ color:#173B8F; }
+.kb-ja{ margin:.15rem 0 0; font-weight:700; font-size:clamp(.9rem,2.2vw,1.05rem); color:#5B5466; }
+.kb-task{ display:inline-flex; flex-wrap:wrap; justify-content:center; gap:.2rem .5rem; margin:0 0 .35rem; padding:.2rem .9rem; border-radius:999px; background:#B8302A; color:#FBF2E2; font-size:1.02rem; box-shadow:0 3px 0 #7E1E1A; animation:kb-pulse 1.6s ease-in-out infinite; }
+.kb-task span{ opacity:.9; font-size:.9em; }
+@keyframes kb-pulse{ 50%{ transform:scale(1.04); } }
+.kb-end{ display:flex; gap:.6rem; justify-content:center; flex-wrap:wrap; margin-top:.5rem; }
+.kb-end .u-btn{ color:#1C1A22; }
+.kb-nav{ display:flex; align-items:center; gap:.45rem; flex-wrap:wrap; justify-content:center; }
+.kb-nav .u-btn{ min-width:2.9rem; min-height:2.9rem; padding:0 .7rem !important; border-radius:999px !important; font-size:1.15rem; color:#1C1A22; background:#F3EAD3 !important; }
+.kb-nav .u-btn:disabled{ opacity:.35; }
+.kb-close{ margin-left:.4rem; }
+.kb-dots{ display:flex; gap:.35rem; padding:0 .3rem; }
+.kb-dot{ width:.8rem; height:.8rem; padding:0; border-radius:50%; border:2px solid #F3EAD3; background:transparent; cursor:pointer; }
+.kb-dot.on{ background:#F2C14E; border-color:#F2C14E; transform:scale(1.2); }
+/* phones held sideways: picture left, words right */
+@media (orientation:landscape) and (max-height:540px){
+  .kb{ gap:.3rem; }
+  .kb-book{ max-height:calc(100svh - 3.9rem); }
+  .kb-leaf{ flex-direction:row; align-items:center; }
+  .kb-art{ width:min(64%, calc((100svh - 4.8rem) * 1.6)); margin:0; }
+  .kb-text{ flex:1; padding:.4rem .8rem; }
+  .kb-en{ font-size:1.2rem; }
+  .kb-nav .u-btn{ min-width:2.5rem; min-height:2.5rem; }
+}
+/* phones held upright */
+@media (max-width:600px){
+  .kb{ padding-left:.3rem; padding-right:.3rem; }
+  .kb-bind{ width:22px; } .kb-bind i{ width:14px; }
+  .kb-title{ top:6px; left:8px; padding:.1rem .45rem; } .kb-title b{ font-size:.95rem; } .kb-title span{ display:none; }
+  .kb-dots{ order:5; width:100%; justify-content:center; }
+}
+@media (prefers-reduced-motion: reduce){ .kb, .kb-book, .kb-text, .kb-task{ animation:none; } }
