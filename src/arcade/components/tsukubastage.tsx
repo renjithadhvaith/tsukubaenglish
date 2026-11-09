@@ -209,7 +209,7 @@ function makeStage(T: any, host: HTMLElement, card: HTMLElement, onReady: () => 
   if (import.meta.env.DEV) (window as any).__isleDbg = () => ({ /* dev only: where things are, for browser checks */
     critters: scenery.critters.actors.map(a2 => ({ key: a2.key, ...toScreen(a2.root, 0.25 * (a2.root.scale.y || 1)) })),
     dist: S.dist, tDist: S.tDist, fx: F.x, fz: F.z, W, H, touch: host.style.touchAction });
-  const critterBox = (o: any) => { const top = toScreen(o, 0.62 * (o.scale.y || 1)); return { x: top.x - 18, y: top.y, w: 36, h: 36 }; };
+  const critterBox = (o: any) => { const top = toScreen(o, o.userData.critter === 'dragon' ? 0.5 : 0.62 * (o.scale.y || 1)); return { x: top.x - 18, y: top.y, w: 36, h: 36 }; };
   const placeHit = () => {
     const b = tsu.screenBox(cam, W, H);
     if (sayAt) placeSay(critterBox(sayAt)); else if (b) placeSay(b);
@@ -286,11 +286,15 @@ function makeStage(T: any, host: HTMLElement, card: HTMLElement, onReady: () => 
     const bk = tsu.bookHit();
     if (bk && (ray.intersectObject(bk, true).length || near(bk, 0.08) < REACH * 1.2)) { resetTalk('book tapped'); void openKoiBook(); return true; }
     let found = null as null | (typeof scenery.critters.actors)[number];
-    const hits = ray.intersectObjects(scenery.critters.actors.map(a2 => a2.root), true);
-    if (hits.length) { let o = hits[0].object; while (o && !o.userData.critter) o = o.parent; found = scenery.critters.actors.find(a2 => a2.root === o) || null; }
+    /* 🐉 the dragons count too, while one is crossing the sky (they are small and quick: a wider reach) */
+    const flyers = scenery.dragons.actors();
+    const tappable = [...scenery.critters.actors, ...flyers];
+    const hits = ray.intersectObjects(tappable.map(a2 => a2.root), true);
+    if (hits.length) { let o = hits[0].object; while (o && !o.userData.critter) o = o.parent; found = tappable.find(a2 => a2.root === o) || null; }
     if (!found) {
       let best = REACH;
       scenery.critters.actors.forEach(a2 => { const d = near(a2.root, 0.25 * (a2.root.scale.y || 1)); if (d < best) { best = d; found = a2; } });
+      flyers.forEach(a2 => { const d = near(a2.root, 0) * 0.7; if (d < best) { best = d; found = a2; } });
     }
     if (!found) return false;
     const now = performance.now();
