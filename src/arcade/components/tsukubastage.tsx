@@ -27,6 +27,7 @@ import { makeTalkDriver } from './island/talkDriver';
 import { FlatIsleTsunagi } from './island/FlatTsunagi';
 import { openTsunagiDay } from './tsunagiday/open';
 import { openKoiBook } from './koibook/open';
+import { openTsunagiHouse } from './tsunagihouse/open';
 import { TALE_SCENES } from './koibook/scenes';
 import { critterBy } from '../data/critterTales';
 import { playCritter } from '../lib/critters';
@@ -209,7 +210,7 @@ function makeStage(T: any, host: HTMLElement, card: HTMLElement, onReady: () => 
   if (import.meta.env.DEV) (window as any).__isleDbg = () => ({ /* dev only: where things are, for browser checks */
     critters: scenery.critters.actors.map(a2 => ({ key: a2.key, ...toScreen(a2.root, 0.25 * (a2.root.scale.y || 1)) })),
     dist: S.dist, tDist: S.tDist, fx: F.x, fz: F.z, W, H, touch: host.style.touchAction });
-  const critterBox = (o: any) => { const top = toScreen(o, o.userData.critter === 'dragon' ? 0.5 : 0.62 * (o.scale.y || 1)); return { x: top.x - 18, y: top.y, w: 36, h: 36 }; };
+  const critterBox = (o: any) => { const top = toScreen(o, o.userData.critter === 'dragon' ? 0.5 : o.userData.critter === 'house' ? 1.25 : 0.62 * (o.scale.y || 1)); return { x: top.x - 18, y: top.y, w: 36, h: 36 }; };
   const placeHit = () => {
     const b = tsu.screenBox(cam, W, H);
     if (sayAt) placeSay(critterBox(sayAt)); else if (b) placeSay(b);
@@ -283,6 +284,23 @@ function makeStage(T: any, host: HTMLElement, card: HTMLElement, onReady: () => 
        finger's reach of it on screen, not only when it lands exactly on the model */
     const px = e.clientX - r.left, py = e.clientY - r.top; const REACH = Math.max(34, Math.min(W, H) * 0.07);
     const near = (o: any, up: number) => { const q = toScreen(o, up); return q.z > 1 ? 1e9 : Math.hypot(q.x - px, q.y - py); };
+    /* 🏠 Tsunagi's house: the 1st tap says whose house it is, the 2nd tap (within 6 s) goes inside */
+    const hs = scenery.house;
+    /* only when you can SEE the house: from the front it hides behind the mountain, and a tap there is the mountain's */
+    const inHouse = (o: any) => { while (o) { if (o === hs) return true; o = o.parent; } return false; };
+    const firstHit = ray.intersectObject(scenery.island, true)[0];
+    const houseSeen = () => {
+      hs.updateWorldMatrix(true, false); const hp = new T.Vector3().setFromMatrixPosition(hs.matrixWorld); hp.y += 0.4;
+      const r2 = new T.Raycaster(cam.position.clone(), hp.clone().sub(cam.position).normalize());
+      const h2 = r2.intersectObject(scenery.island, true)[0]; return !!h2 && inHouse(h2.object);
+    };
+    if (hs && ((firstHit && inHouse(firstHit.object)) || (near(hs, 0.5) < REACH && houseSeen()))) {
+      const now = performance.now();
+      if (tapKey === 'house' && now - tapAt < 6000) { tapKey = ''; if (sayT) { clearTimeout(sayT); sayT = 0; } caption(null); resetTalk('house'); void openTsunagiHouse(); return true; }
+      tapKey = 'house'; tapAt = now; void playCritter('knock');
+      critterSay({ hi: { en: "This is Tsunagi's house! Tap again to go in.", ja: 'ツナギの家だよ！もう一度タップして中へ。' } }, hs);
+      return true;
+    }
     const bk = tsu.bookHit();
     if (bk && (ray.intersectObject(bk, true).length || near(bk, 0.08) < REACH * 1.2)) { resetTalk('book tapped'); void openKoiBook(); return true; }
     let found = null as null | (typeof scenery.critters.actors)[number];
