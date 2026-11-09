@@ -24,7 +24,8 @@ describe('paper comic people', () => {
       const hx = 11 - Math.sin(b) * 32, hy = Math.cos(b) * 32; /* hand, from the shoulder (11, 0) */
       const inBody = Math.abs(hx) < 15 && hy > -6 && hy < 40;
       const inHead = Math.hypot(hx, hy + 23) < 15.5;
-      expect(inBody || inHead, `${a}° → ${backArm(a)}°`).toBe(false);
+      const behindBack = hx < -14; /* poking out twisted on the other side */
+      expect(inBody || inHead || behindBack, `${a}° → ${backArm(a)}°`).toBe(false);
     }
   });
 });
