@@ -14,6 +14,7 @@
 
 import { JHS_RAW } from './jhsQuiz';
 import { EXTRA_RAW } from './quizExtra';
+import { fixQuiz } from './quizFix';
 
 export type EsQ = { g: string; u: string; q: string; ja: string; a: string; x: string[]; pic?: string; id?: string };
 
@@ -349,7 +350,8 @@ let custom: EsQ[] = []; let hidden = new Set<string>();
 export const quizKey = (x: { g: string; u: string; q: string; pic?: string }) => x.g + '|' + x.u + '|' + x.q + '|' + (x.pic || '');
 export function setCustomQuiz(list: EsQ[], hide: string[]) { custom = list; hidden = new Set(hide); }
 /** built-in (minus any the teacher hid) + teacher-added */
-export function allEsQuiz(): EsQ[] { return builtinQuiz().filter(x => !hidden.has(quizKey(x))).concat(custom); }
+/* every question is asked with the right wording (data/quizFix.ts): hiding still works on the saved words */
+export function allEsQuiz(): EsQ[] { return builtinQuiz().filter(x => !hidden.has(quizKey(x))).concat(custom).map(fixQuiz); }
 const CHAINS = [['g3', 'g4', 'g5', 'g6'], ['g7', 'g8', 'g9']];
 /** questions for one unit (teacher-added "whole grade" questions are added to every unit; review units get the whole grade);
     grade-wide on the Home Fun Zone, where a grade also gets the easier grades below it in the same school (中3 plays 中1–中3). */

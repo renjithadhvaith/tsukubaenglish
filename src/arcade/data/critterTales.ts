@@ -10,7 +10,7 @@
    I like ~ / This is ~ / Where / colours / numbers. */
 export type TalePage = { en: string; ja: string };
 export type Critter = {
-  key: 'fox' | 'rabbit' | 'tanuki' | 'sparrow';
+  key: 'fox' | 'rabbit' | 'tanuki' | 'sparrow' | 'dragon';
   /** clip in public/sfx/critters (lib/critters.ts) — the creature's own voice, never a human one */
   sound: string;
   /** the caption on a single tap */
@@ -54,6 +54,16 @@ export const CRITTERS: Critter[] = [
     pages: [
       { en: 'Two sparrows sit in the tree. Tweet, tweet! Good morning!', ja: '2わのすずめが木にとまっている。チチッ、チチッ！おはよう！' },
       { en: 'Up, up, up! They fly over the mountain. Goodbye, sparrows!', ja: 'とんで、とんで、とんで！山をこえていく。すずめさん、またね！' },
+    ],
+  },
+  {
+    /* 🐉 the little lilac dragons that cross the island sky now and then: tap one while it flies by */
+    key: 'dragon', sound: 'whoosh',
+    hi: { en: "Whoosh! I'm Murasaki, the purple dragon.", ja: 'ビューン！むらさきのりゅう、ムラサキだよ。' },
+    title: { en: 'The Purple Dragons', ja: 'むらさきのりゅう' },
+    pages: [
+      { en: 'Three purple dragons fly over Mount Tsukuba. Whoosh! Where are they going?', ja: '3びきのむらさきのりゅうが筑波山の上をとんでいる。ビューン！どこへ行くのかな？' },
+      { en: 'They are sleepy. They sleep on a big white cloud. Good night, dragons!', ja: 'りゅうたちはねむたい。大きな白いくもの上でねむるよ。おやすみ、りゅうたち！' },
     ],
   },
 ];
