@@ -1,7 +1,8 @@
 /* 🐻 The island's own Tsunagi (Stages 2–3, 2026-11), a small resident of the ⛰️ Tsukuba Stage.
    Pictures (Renjith's approved cut-outs, used as they are: never redrawn, mirrored or stretched; see public/tsunagi/run/README.md):
    - run/front-1…4  the front running cycle (toward the student): right knee up, right foot lands, left knee up, left foot lands
-   - run/back-1…3   the rear running cycle (away from the student), shown back-1, back-2, back-3, back-2
+   - run/back-1…3   the rear running cycle (away from the student), shown back-3, back-2, back-1, back-2 (2026-11-09:
+                    starts on the right foot, like the front cycle)
    - hero.webp      the V-sign standing pose: stops, looking around, admiring, napping, and when tapped
    All are recoloured for the 🌓 town skin by tintedSrc in tsunagi.tsx (only the cobalt body changes). The running frames
    share one even scale (the chest badge is the same real size as on the standing picture), and each frame stands on its
@@ -19,7 +20,7 @@
 
 /* eslint-disable @typescript-eslint/no-explicit-any */
 import { backOut } from "./kit";
-import { terrainY } from "./scenery";
+import { footY, terrainY } from "./scenery";
 import { makeBrain, type Pose } from "./brain";
 import { LOOP_LEN, pointAt, tangentAt, TRIPS, tripAt, tripTangentAt, glideAt, GLIDE_END_U } from "./route";
 import { makeBook } from "./book";
@@ -62,14 +63,22 @@ export type IslandTsu = {
   ) => { x: number; y: number; w: number; h: number } | null;
   /** distance from the mountain's centre right now (for the ripple order) */
   dist: () => number;
+  /** where its feet are, or null before it appears */
+  pos: () => { x: number; z: number } | null;
+  /** the clay book's group while it is on the ground (for the tap test) */
+  bookHit: () => any;
   theme: (night: boolean) => void;
   dispose: () => void;
 };
 
 export type PicId = "hero" | "f1" | "f2" | "f3" | "f4" | "b1" | "b2" | "b3";
 const IDS: PicId[] = ["hero", "f1", "f2", "f3", "f4", "b1", "b2", "b3"];
-const FRONT: PicId[] = ["f1", "f2", "f3", "f4"]; /* F2 → F4 → F3 → F5 */
-const BACK: PicId[] = ["b1", "b2", "b3", "b2"]; /* R3 → R2 → R4 → R2 */
+export const FRONT: PicId[] = ["f1", "f2", "f3", "f4"]; /* F2 → F4 → F3 → F5 */
+/* 2026-11-09: the rear loop now starts on the SAME leg as the front loop. Front frame 0 lifts the right knee
+   (front-1), so rear frame 0 must lift the right foot too (back-3), then the left (back-1). Before, both views
+   lifted the leg on the same side of the screen, which from behind is the other leg — it looked like the very
+   same leg movement whichever way Tsunagi ran, and the legs swapped over at every turn. */
+export const BACK: PicId[] = ["b3", "b2", "b1", "b2"]; /* R4 → R2 → R3 → R2 */
 /* measured from the pictures (px, alpha > 24): size, the figure's left/right edges and its feet line */
 export const PICS: Record<PicId, { w: number; h: number; x0: number; x1: number; foot: number }> = {
   hero: { w: 573, h: 560, x0: 0, x1: 572, foot: 559 },
@@ -132,6 +141,10 @@ export function makeIslandTsu(
       alphaTest: 0.04,
       depthWrite: true,
       toneMapped: false,
+      /* drawn a hair in front of whatever it touches, so the clay it stands on never cuts off the feet */
+      polygonOffset: true,
+      polygonOffsetFactor: -1,
+      polygonOffsetUnits: -4,
     });
     const m = new T.Mesh(geo, mat);
     m.visible = false;
@@ -292,6 +305,15 @@ export function makeIslandTsu(
   let dir = 0; /* smoothed screen direction: −1 = running left, +1 = running right */
   let facing: "front" | "back" = "front",
     wasRunning = false;
+  /* 🔄 turning round (2026-11-09): front ↔ back used to be an instant swap of pictures. Now the flat figure turns
+     on the spot like a paper puppet: the old view turns away to edge-on, the new view turns in from edge-on
+     (a real 3-D turn of the card, so nothing is ever mirrored or stretched). */
+  let turnAt = 0,
+    turnSign = 1,
+    turnFrom: "front" | "back" = "front",
+    lastTurn = -1e9;
+  const TURN_MS = 290;
+  let feetY = NaN; /* eased height of the feet, so stepping up onto a paddy is a step, not a jump */
   const runReady = () =>
     IDS.every((id) => cards[id].ok); /* all frames loaded (they are preloaded together) */
   let px = 0,
@@ -399,10 +421,33 @@ export function makeIslandTsu(
     const running = (pose.mode === "run" || pose.mode === "walk") && pose.frame >= 0;
     /* front ↔ back only at a step boundary (a foot has just landed) or when starting to run, never mid-step */
     if (running && (pose.landed || !wasRunning)) {
-      if (toward > 0.12) facing = "front";
-      else if (toward < -0.12) facing = "back";
+      /* a clear margin either way (no flicker when running across the screen), and not twice in a row */
+      const want = toward > 0.25 ? "front" : toward < -0.25 ? "back" : facing;
+      if (want !== facing) {
+        if (wasRunning && !o.calm && now - lastTurn > 650) {
+          turnAt = now;
+          turnFrom = facing;
+          turnSign = side >= 0 ? 1 : -1;
+          lastTurn = now;
+        }
+        facing = want;
+      }
     }
+    if (!running) turnAt = 0;
     wasRunning = running;
+    let turnA = 0,
+      viewFacing = facing;
+    if (turnAt) {
+      const k = (now - turnAt) / TURN_MS;
+      if (k >= 1) turnAt = 0;
+      else {
+        busy = true;
+        if (k < 0.5) {
+          viewFacing = turnFrom;
+          turnA = turnSign * k * Math.PI;           /* old view turns away … */
+        } else turnA = turnSign * (k - 1) * Math.PI; /* … new view turns in */
+      }
+    }
     dir += ((running ? Math.max(-1, Math.min(1, side * 1.4)) : 0) - dir) * 0.35;
     /* happy spin (Stage 4B): angle 0 → 2π; while Tsunagi faces away the approved back picture is shown (turned so its
        own front faces the camera), so no picture is ever seen mirrored or from behind */
@@ -417,7 +462,7 @@ export function makeIslandTsu(
     }
     const away = spinA > 0 && Math.cos(spinA) < 0 && cards.b2.ok;
     const want: PicId = running
-      ? (facing === "front" ? FRONT : BACK)[pose.frame]!
+      ? (viewFacing === "front" ? FRONT : BACK)[pose.frame]!
       : away
         ? "b2"
         : "hero";
@@ -442,7 +487,13 @@ export function makeIslandTsu(
       if (w.__tsuIsle.length > 4000) w.__tsuIsle.splice(0, 2000);
     }
 
-    const land = terrainY(px, pz) * o.hop - 0.02; /* feet sink a hair into the clay; ride the peaks' hop */
+    /* feet on the highest clay under the whole width of the picture (screen-right = (cos yaw, −sin yaw)), so the
+       edge of a paddy or a lump of clay can never hide them; ride the peaks' hop. Eased a little, so a step up onto
+       a terrace reads as a step. */
+    const footT = footY(px, pz, Math.cos(o.yaw), -Math.sin(o.yaw)) * o.hop - 0.005;
+    feetY = Number.isNaN(feetY) || flying || o.calm || Math.abs(footT - feetY) > 0.4 ? footT : feetY + (footT - feetY) * 0.6;
+    if (Math.abs(footT - feetY) > 1e-3) busy = true;
+    const land = Math.max(feetY, footT - 0.03); /* never more than a hair below the clay */
     const ground = flying ? airY : land;
     let jy = 0;
     if (jumpAt) {
@@ -457,7 +508,9 @@ export function makeIslandTsu(
       else if (t > 0) jy += -DIP * Math.sin(2 * Math.PI * t) * (1 - t);
       busy = true;
     }
-    const lift = pose.lift * STEP_H + jy;
+    /* a little bounce in the stride: up on the frames where a knee is raised, down when the foot lands */
+    const bob = running && !o.calm && pose.frame % 2 === 0 ? 0.022 : 0;
+    const lift = pose.lift * STEP_H + jy + bob;
 
     root.scale.setScalar(Math.max(0.0001, pop));
     root.position.set(px, ground, pz);
@@ -483,7 +536,8 @@ export function makeIslandTsu(
     } else pointK = pk;
     body.rotation.set(
       0,
-      dir * 0.3 + pose.turn + pointK * 0.42 + spinA + (away ? Math.PI : 0),
+      /* only a slight turn toward where it runs: a flat picture turned further just looks squeezed */
+      dir * 0.1 + pose.turn + pointK * 0.42 + spinA + (away ? Math.PI : 0) + turnA,
       pose.roll * 0.7 - dir * 0.04 + wob - pointK * 0.07,
     );
 
@@ -645,6 +699,8 @@ export function makeIslandTsu(
     bookHit: () => (bookObj.visible() ? bookObj.root : null),
     screenBox,
     dist: () => Math.hypot(px, pz + 1.4),
+    /** where its feet are (x, z), so the creatures can step out of the way */
+    pos: () => (shown ? { x: px, z: pz } : null),
     theme,
     dispose,
   };

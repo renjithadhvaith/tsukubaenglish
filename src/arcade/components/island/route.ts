@@ -247,3 +247,20 @@ export function tripTangentAt(t: Trip, s: number, back = false): P2 {
   const k = back ? -1 : 1;
   return [(k * dx) / l, (k * dz) / l];
 }
+
+/* 🦊 Keeping out of Tsunagi's way (2026-11-09). Every point Tsunagi's feet can ever be on — the loop, the four
+   errands, and the low end of the glide where it touches down — so the island's creatures can choose their spots
+   away from it (scenery.ts) instead of being run through. */
+const ALL_FEET: P2[] = (() => {
+  const out: P2[] = [];
+  for (let i = 0; i < 600; i++) out.push(pointAt(i / 600));
+  (Object.keys(TRIPS) as TripId[]).forEach((id) => TRIPS[id].pts.forEach((p) => out.push(p)));
+  for (let i = 0; i <= 80; i++) { const [x, y, z] = glideAt(i / 80); if (y < 0.9) out.push([x, z]); }
+  return out;
+})();
+/** how far (x, z) is from anywhere Tsunagi can walk or land */
+export function pathClearance(x: number, z: number): number {
+  let best = Infinity;
+  for (const p of ALL_FEET) { const d = (p[0] - x) * (p[0] - x) + (p[1] - z) * (p[1] - z); if (d < best) best = d; }
+  return Math.sqrt(best);
+}

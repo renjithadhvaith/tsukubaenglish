@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { LOOP_LEN, pointAt, tangentAt } from "./route";
-import { ISLAND_R, RIDGE, TORII, TREE_SPOTS } from "./scenery";
+import { ISLAND_R, RIDGE, TORII, TORII_POSTS, TREE_SPOTS, FRONT_PADDIES } from "./scenery";
+import { TRIPS } from "./route";
 
 const BODY = 0.3; /* half of Tsunagi's running width, plus a little air (figure ≈ 0.55 wide at height 1) */
 const CROWN = 0.64; /* the widest tree crown */
@@ -50,5 +51,14 @@ describe("island Tsunagi route", () => {
       worst = Math.max(worst, Math.acos(Math.max(-1, Math.min(1, a[0] * b[0] + a[1] * b[1]))));
     }
     expect(worst).toBeLessThan(0.25); /* radians between steps of 1/400 of the loop */
+  });
+  it("never runs into the (taller, wider) torii pillars on its errands either", () => {
+    (Object.keys(TRIPS) as (keyof typeof TRIPS)[]).forEach((id) =>
+      TRIPS[id].pts.forEach(([x, z]) => TORII_POSTS.forEach(([a, b]) => expect(Math.hypot(x - a, z - b)).toBeGreaterThan(BODY + 0.08))),
+    );
+  });
+  it("keeps the paddy grid it always had", () => {
+    expect(FRONT_PADDIES.length).toBeGreaterThan(15);
+    FRONT_PADDIES.forEach(([x, z]) => expect(Math.hypot(x, z)).toBeLessThanOrEqual(6.3));
   });
 });

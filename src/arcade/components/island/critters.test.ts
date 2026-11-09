@@ -4,6 +4,7 @@
 import { describe, it, expect } from 'vitest';
 import { buildScenery } from './scenery';
 import { makeKit } from './kit';
+import { pathClearance } from './route';
 
 type V = { x: number; y: number; z: number; set: (a: number, b: number, c: number) => void; setScalar: (n: number) => void };
 const vec = (): V => { const v: any = { x: 0, y: 0, z: 0 }; v.set = (a: number, b: number, c: number) => { v.x = a; v.y = b; v.z = c; }; v.setScalar = (n: number) => v.set(n, n, n); return v; };
@@ -78,5 +79,29 @@ describe('island creatures', () => {
     for (let i = 0; i < 30; i++) scenery.critters.update(t + 1500 + i * 83); /* the greeting is over */
     expect(a.root.scale.y).toBeCloseTo(a.root.userData.sy, 5);        /* back to its own size */
     expect(high).toBeGreaterThanOrEqual(0);
+  });
+
+  it('chooses spots away from every path Tsunagi runs, walks or lands on', () => {
+    for (let i = 0; i < 1200; i++) {
+      scenery.critters.update(90000 + i * 83);
+      actors.forEach((a) => expect(pathClearance(a.root.position.x, a.root.position.z)).toBeGreaterThan(0.5));
+    }
+  });
+
+  it('steps out of the way when Tsunagi comes close', () => {
+    const a = actors.find((x) => x.key === 'tanuki')!; const t = 300000;
+    for (let i = 0; i < 40; i++) scenery.critters.update(t + i * 83); /* settle */
+    const at = { x: a.root.position.x + 0.3, z: a.root.position.z };
+    for (let i = 0; i < 30; i++) scenery.critters.update(t + 4000 + i * 83, at);
+    expect(Math.hypot(a.root.position.x - at.x, a.root.position.z - at.z)).toBeGreaterThan(0.6);
+  });
+
+  it('turns to face the camera even when the island has been turned round', () => {
+    const a = actors[1]; const t = 600000; const yaw = 2.5;
+    a.greet(t);
+    for (let i = 0; i < 10; i++) scenery.critters.update(t + i * 83, null, yaw);
+    const want = (yaw + Math.PI) % 6.2832;
+    const off = Math.abs(((a.root.rotation.y - want + Math.PI) % 6.2832 + 6.2832) % 6.2832 - Math.PI);
+    expect(off).toBeLessThan(0.6);
   });
 });
