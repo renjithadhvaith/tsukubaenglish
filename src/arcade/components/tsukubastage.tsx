@@ -26,6 +26,9 @@ import { makeTalkDriver } from './island/talkDriver';
 import { FlatIsleTsunagi } from './island/FlatTsunagi';
 import { openTsunagiDay } from './tsunagiday/open';
 import { openKoiBook } from './koibook/open';
+import { TALE_SCENES } from './koibook/scenes';
+import { critterBy } from '../data/critterTales';
+import { playCritter } from '../lib/critters';
 
 /** the island's own Tsunagi: its V-sign standing picture and running frames (front ×4, back ×3), recoloured for the town skin */
 export type IsleTsu = IsleSrcs & {
@@ -143,7 +146,7 @@ function makeStage(T: any, host: HTMLElement, card: HTMLElement, onReady: () => 
     const flying = !calm && scenery.dragons.update(tq, awake);
     /* 🦊 the island's little residents breathe while the stage is already drawing; they never ask for a frame
        of their own, so they cost nothing and freeze with everything else during the nap */
-    if (!calm && (awake || flying)) scenery.critters.update(tq);
+    if (!calm) scenery.critters.update(tq); /* the creatures go about their day whenever the island is drawing */
     const moving = awake || flying;
     place(); renderer.render(scene, cam); placeHit();
     /* dev only (stripped from production builds): hand a full-resolution still of the canvas to a waiting browser check */
@@ -212,11 +215,48 @@ function makeStage(T: any, host: HTMLElement, card: HTMLElement, onReady: () => 
     S.tYaw = BASE_YAW + Math.max(-1, Math.min(1, nx)) * 0.22; S.tPitch = BASE_PITCH - Math.max(-1, Math.min(1, ny)) * 0.06; kick();
   };
   const onLeave = () => { S.tYaw = BASE_YAW; S.tPitch = BASE_PITCH; kick(); };
+  /* 🦊🐇🦝🐦📖 Tapping the island itself (2026-11). A ray from the camera through the finger finds the creature or the
+     clay book under it — no extra buttons, nothing to see until a child touches one.
+       creature, 1st tap  → it turns to the class, hops, makes its OWN animal sound and shows a caption
+       creature, 2nd tap  → its two-panel tale opens in the storybook (data/critterTales.ts)
+       the clay book      → 🎏 Tsunagi and the Koi opens
+     The caption is the same bubble Tsunagi uses, so it needs no new furniture on screen. */
+  const ray = new T.Raycaster(); const ndc = new T.Vector2();
+  let tapKey = ''; let tapAt = 0; let sayT = 0;
+  const critterSay = (c: { hi: { en: string; ja: string } }) => {
+    caption({ en: c.hi.en, ja: c.hi.ja });
+    if (sayT) clearTimeout(sayT);
+    sayT = window.setTimeout(() => { sayT = 0; caption(null); }, 3600);
+  };
+  const islandTap = (e: PointerEvent): boolean => {
+    const r = host.getBoundingClientRect();
+    ndc.x = ((e.clientX - r.left) / r.width) * 2 - 1; ndc.y = -((e.clientY - r.top) / r.height) * 2 + 1;
+    ray.setFromCamera(ndc, cam);
+    const bk = tsu.bookHit();
+    if (bk && ray.intersectObject(bk, true).length) { resetTalk('book tapped'); void openKoiBook(); return true; }
+    const hits = ray.intersectObjects(scenery.critters.actors.map(a2 => a2.root), true);
+    if (!hits.length) return false;
+    let o = hits[0].object; while (o && !o.userData.critter) o = o.parent;
+    const found = scenery.critters.actors.find(a2 => a2.root === o); if (!found) return false;
+    const now = performance.now();
+    const again = tapKey === found.key && now - tapAt < 6000;
+    tapKey = found.key; tapAt = now;
+    const c = critterBy(found.key); if (!c) return false;
+    found.greet(now); kick();
+    if (again) { /* the second tap tells the tale */
+      tapKey = ''; if (sayT) { clearTimeout(sayT); sayT = 0; } caption(null); resetTalk('critter tale');
+      void openKoiBook(undefined, { pages: c.pages, title: c.title, sound: c.sound, scenes: TALE_SCENES[c.key] });
+      return true;
+    }
+    void playCritter(c.sound); critterSay(c);
+    return true;
+  };
   const onDown = (e: PointerEvent) => {
     if (calm || intro0 > 0) return;
     tsu.poke(); kick();
     const t = e.target as HTMLElement; if (t && t.closest && t.closest('button, a, .tsu-fig, .tsu-bubble, .tsu-story')) return;
     if (t === card && card.classList.contains('tsu-zoom')) return; /* the dimmed backdrop around the zoomed island */
+    if (host.contains(t) && islandTap(e)) return; /* a creature or the book answered this tap */
     S.vHop -= 0.16; const now = performance.now();
     trees.forEach(tr => { tr.at = now + 80 + Math.round(tr.d) * 40; }); /* 40 ms ripple outward from the mountain */
     tsu.jump(80 + Math.round(tsu.dist()) * 40); /* Tsunagi joins the ripple at the same distance */
@@ -238,7 +278,7 @@ function makeStage(T: any, host: HTMLElement, card: HTMLElement, onReady: () => 
     poke: () => { tsu.poke(); kick(); },
     resetTalk: (why: string) => resetTalk(why),
     stop: () => {
-    driver.dispose(); window.removeEventListener('tsu-day', onDay);
+    driver.dispose(); window.removeEventListener('tsu-day', onDay); if (sayT) clearTimeout(sayT);
     alive = false; if (raf) cancelAnimationFrame(raf); if (timer) clearTimeout(timer);
     hit.removeEventListener('click', onHit); hit.hidden = true; tsu.dispose();
     card.removeEventListener('pointermove', onMove); card.removeEventListener('pointerleave', onLeave); card.removeEventListener('pointerdown', onDown);
@@ -348,9 +388,6 @@ export function TsukubaStage({ tsu }: { tsu?: IsleTsu | undefined } = {}) {
           nothing from the 3D island, so it is always here. */}
       {!zoom && <button type="button" className={'u-btn tsu-day-btn' + (flat && !on3d ? ' is-flat' : '')} onClick={() => { void openTsunagiDay(); }}
         aria-label="Tsunagi's Day: read today's clay comic" title="📖 Tsunagi's Day · ツナギの一日"><span aria-hidden="true">📖</span></button>}
-      {/* 🎏 Tsunagi and the Koi: the sumi-e storybook (components/koibook), beside the 📖 */}
-      {!zoom && <button type="button" className={'u-btn tsu-koi-btn' + (flat && !on3d ? ' is-flat' : '')} onClick={() => { void openKoiBook(); }}
-        aria-label="Storybook: Tsunagi and the Koi" title="🎏 Tsunagi and the Koi · ツナギとコイ"><span aria-hidden="true">🎏</span></button>}
       {on3d && !zoom && <button ref={zoomBtn} type="button" className="u-btn tsu-zoom-in" onClick={() => setZoom(true)}
         aria-label="Explore the island (zoom in)" title="Explore the island · 島を見てみよう"><span aria-hidden="true">🔍</span></button>}
       {zoom && <button ref={backBtn} type="button" className="u-btn tsu-zoom-out" onClick={() => setZoom(false)}
@@ -422,11 +459,6 @@ html.ua-clay .tsu-day-btn{ position:absolute; left:calc(var(--isle-x) - 52px); t
   z-index:4; pointer-events:auto; width:44px; height:44px; min-width:0; min-height:0; margin:0; padding:0!important;
   border-radius:50%!important; display:grid; place-items:center; font-size:1.2rem; line-height:1; }
 html.ua-clay .tsu-day-btn.is-flat{ left:auto; top:auto; right:3%; bottom:2%; translate:none; }
-/* 🎏 the koi storybook: one more step to the left of the 📖 */
-html.ua-clay .tsu-koi-btn{ position:absolute; left:calc(var(--isle-x) - 104px); top:var(--isle-y); translate:-100% -100%;
-  z-index:4; pointer-events:auto; width:44px; height:44px; min-width:0; min-height:0; margin:0; padding:0!important;
-  border-radius:50%!important; display:grid; place-items:center; font-size:1.2rem; line-height:1; }
-html.ua-clay .tsu-koi-btn.is-flat{ left:auto; top:auto; right:calc(3% + 52px); bottom:2%; translate:none; }
 /* zoomed: the stage leaves the card and fills the screen over a dimmed page; the card keeps its size and place */
 html.ua-clay .tsu-hello.tsu-stage.tsu-zoom{ --tsu-mode:zoom; z-index:1000; contain:none; overflow:visible; }
 html.ua-clay .tsu-zoom > :not(.tsu-stage-3d){ visibility:hidden; }
