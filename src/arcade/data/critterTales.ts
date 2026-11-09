@@ -1,9 +1,11 @@
 /* 🦊🐇🦝🐦 The island's creatures: what they say when you tap them, and the two-panel tale each one tells
    when you tap it again (Nov 2026).
-   - Tap once: the creature makes its OWN sound (public/sfx/critters, lib/critters.ts) and shows a caption.
-     No human voice: these are animals, so a fox yaps and a tanuki drums its belly (腹鼓).
+   - Tap once on the island: the creature makes its OWN sound (public/sfx/critters, lib/critters.ts) and shows a
+     caption. No human voice out there: a fox yaps and a tanuki drums its belly (腹鼓).
    - Tap twice: the tale opens in the same sumi-e storybook as Tsunagi and the Koi
-     (components/koibook, scenes in koibook/scenes.ts → TALE_SCENES, same order as pages here).
+     (components/koibook, scenes in koibook/scenes.ts → TALE_SCENES, same order as pages here). INSIDE the book the
+     American voice reads each page, as it does in the koi story — the creature's own sound plays once as it opens.
+     The page lines below are therefore voice-pack lines: scripts/voice-tsunagi.ts lists them for the notebook.
    The English stays at Grade 3–4 level: short sentences, present tense, and the unit language
    I like ~ / This is ~ / Where / colours / numbers. */
 export type TalePage = { en: string; ja: string };
@@ -55,5 +57,8 @@ export const CRITTERS: Critter[] = [
     ],
   },
 ];
+
+/** every line the tales say, for the voice notebook (scripts/voice-tsunagi.ts) */
+export const TALE_LINES: string[] = CRITTERS.flatMap((c) => c.pages.map((p) => p.en));
 
 export const critterBy = (key: string): Critter | undefined => CRITTERS.find((c) => c.key === key);
