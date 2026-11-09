@@ -106,7 +106,9 @@ function Arm({ sx, sy, ang, len, col, skin, anim, sd }: { sx: number; sy: number
     So a back arm always swings OUT: a hanging arm hangs just outside the body, a raised arm goes up on its own side.
     Angles that already show the arm (outward, sideways, crossed in front at 60 … 110°) are kept as they are. */
 export const backArm = (a: number): number => {
-  const r = a > -15 && a <= 55 ? -16 - Math.max(0, a) * 0.3 : a > 115 && a <= 180 ? -a : a;
+  /* 56 … 115° swings it BEHIND the body to the other shoulder, where only a twisted hand pokes out (Mr. Renji at the
+     table tennis): it goes out on its own side instead, at the same height */
+  const r = a > -15 && a <= 55 ? -16 - Math.max(0, a) * 0.3 : a > 55 && a <= 180 ? -a : a;
   return r <= -160 || r >= 170 ? -152 : r; /* straight up would sit on the edge of the head: lean it out a little */
 };
 /** 🙋 Natural arms (2026-11-09). The FRONT arm hangs from the left shoulder and is drawn ON TOP of the body, so an angle
