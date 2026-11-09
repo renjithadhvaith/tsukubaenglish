@@ -415,6 +415,13 @@ function beast({ fill, line, x, life }, cx, cy, h, kind, o = {}) {
   fill((p) => block(x, smooth([[-0.3, 0.2], [-0.34, 0.1], [-0.26, -0.16], [-0.06, -0.3], [0.16, -0.22], [0.26, 0.0], [0.1, 0.1]].map(([u, v]) => P(u, v)), true, 6), shade(c1, 1.12), p, { a: 0.55 }));
   line((p) => brush(x, body, Math.max(2, S * 0.02), p, { closed: true, wob: 0.22 }));
   fill((p) => block(x, smooth([[-0.1, 0.46], [0.02, 0.2], [0.2, 0.3], [0.2, 0.47]].map(([u, v]) => P(u, v)), true, 5), c2, p, { a: 0.9 }));
+  /* two front paws resting on the ground, so he is sitting rather than floating */
+  [0.04, 0.26].forEach((u, i) => {
+    const paw = smooth(ellipse(P(u, 0.44)[0], P(u, 0.44)[1], S * 0.1, S * 0.062, 0, 9), true, 5);
+    fill((p) => block(x, paw, i ? c1 : shade(c1, 1.08), p));
+    line((p) => brush(x, paw, S * 0.016, p, { closed: true, a: 0.75 }));
+    [-1, 1].forEach((k) => line((p) => brush(x, [[P(u, 0.44)[0] + k * S * 0.035 * fl, P(u, 0.44)[1] + S * 0.01], [P(u, 0.44)[0] + k * S * 0.04 * fl, P(u, 0.44)[1] + S * 0.05]], S * 0.012, p, { a: 0.5 })));
+  });
   /* head */
   const hp = P(0.06, -0.42);
   const head = smooth([[-0.25, 0.08], [-0.2, -0.12], [0, -0.22], [0.2, -0.12], [0.26, 0.06], [0.14, 0.22], [-0.1, 0.22]].map(([u, v]) => [hp[0] + u * S * fl, hp[1] + v * S]), true, 6);
@@ -464,7 +471,9 @@ function bunny({ fill, line, x, life }, cx, cy, h, pose = 'sit', o = {}) {
     const lean = pose === 'hop' ? 0.1 : 0.04;
     const e = smooth([[sd * 0.07 - lean, -0.1], [sd * 0.13 - lean * 2.2, -0.46], [sd * 0.22 - lean * 2.2, -0.48], [sd * 0.2 - lean * 0.6, -0.08]].map(([u, v]) => [hp[0] + u * S * fl, hp[1] + v * S]), true, 6);
     fill((p) => block(x, e, WHITE, p)); line((p) => brush(x, e, S * 0.016, p, { closed: true, a: 0.75 }));
-    fill((p) => block(x, e.map(([a, b]) => [hp[0] + (a - hp[0]) * 0.55, hp[1] + (b - hp[1]) * 0.85]), '#F2A6B8', p, { a: 0.85 }));
+    /* the pink inside sits INSIDE its own ear: shrink the ear around the ear's own middle, not around the head */
+    const ec = e.reduce((m, q) => [m[0] + q[0] / e.length, m[1] + q[1] / e.length], [0, 0]);
+    fill((p) => block(x, e.map(([a2, b2]) => [ec[0] + (a2 - ec[0]) * 0.5, ec[1] + (b2 - ec[1]) * 0.72]), '#F2A6B8', p));
   });
   fill((p) => block(x, head, '#FFFFFF', p)); line((p) => brush(x, head, Math.max(2, S * 0.02), p, { closed: true, wob: 0.2 }));
   fill((p) => {
