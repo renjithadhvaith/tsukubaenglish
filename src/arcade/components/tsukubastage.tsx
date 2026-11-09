@@ -9,6 +9,7 @@
      every half minute or so. Tsunagi naps after 40 s with nobody near, which stops the drawing completely until
      someone points, taps, zooms in or scrolls back to it.
    - Point or drag over the card: the camera leans softly toward you (spring).
+   - 🔍 big island (2026-11-09): drag to turn it all the way round (↺ ↻ buttons, ← → keys); pinch / wheel to zoom.
    - Tap the card (not a button): the peaks hop and the trees follow in a 40 ms ripple.
    - Draws ONLY while something moves, and never while off-screen or in a hidden tab (battery-friendly).
    - Low-end tablet, "reduce motion", 🎛️ Effects off, or no WebGL → a still drawing (SVG), no download.
@@ -64,6 +65,15 @@ function makeStage(T: any, host: HTMLElement, card: HTMLElement, onReady: () => 
   /* ---- camera, framing and springs ---- */
   const S = { yaw: -0.28, pitch: 0.3, dist: 26, tYaw: -0.28, tPitch: 0.3, tDist: 26, vYaw: 0, vPitch: 0, vDist: 0, hop: 1, vHop: 0 };
   const BASE_YAW = -0.28, BASE_PITCH = 0.3, DIST = 26;
+  /* 🔄 360° turning (2026-11-09): in the 🔍 big island, drag to turn the island all the way round (and a little up
+     and down) — the back of Mount Tsukuba has the terraced rice fields and a farmhouse. orbit = how far it has been
+     turned; lean = the soft hover tilt on the home page. The camera aims at BASE + orbit + lean. */
+  const O = { yaw: 0, pitch: 0, leanYaw: 0, leanPitch: 0, turned: false };
+  const PITCH_MIN = 0.1, PITCH_MAX = 0.9;
+  const aim = () => {
+    S.tYaw = BASE_YAW + O.yaw + O.leanYaw;
+    S.tPitch = Math.max(PITCH_MIN, Math.min(PITCH_MAX, BASE_PITCH + O.pitch + O.leanPitch));
+  };
   const calm = still();
   let W = 1, H = 1, intro0 = calm ? -1 : performance.now();
   /* half the island's on-screen width, as a share of the frame height (measured: ≈0.64, plus a little air) */
@@ -130,10 +140,12 @@ function makeStage(T: any, host: HTMLElement, card: HTMLElement, onReady: () => 
       S.dist = 38 - (38 - DIST) * e; S.pitch = 0.08 + (BASE_PITCH - 0.08) * e; S.tDist = S.dist;
       if (t < 1300) busy = true; else { intro0 = 0; S.dist = S.tDist = DIST; }
     } else if (!calm) {
-      let r = spring(S.yaw, S.vYaw, S.tYaw, 0.06, 0.8); S.yaw = r[0]; S.vYaw = r[1];
-      r = spring(S.pitch, S.vPitch, S.tPitch, 0.06, 0.8); S.pitch = r[0]; S.vPitch = r[1];
+      const sk = big() ? 0.16 : 0.06; /* dragging the big island round follows the finger closely */
+      let r = spring(S.yaw, S.vYaw, S.tYaw, sk, 0.72 + (big() ? 0 : 0.08)); S.yaw = r[0]; S.vYaw = r[1];
+      r = spring(S.pitch, S.vPitch, S.tPitch, sk, 0.72 + (big() ? 0 : 0.08)); S.pitch = r[0]; S.vPitch = r[1];
       r = spring(S.hop, S.vHop, 1, 0.22, 0.8); S.hop = r[0]; S.vHop = r[1];
       if (!card.classList.contains('tsu-zoom') && (S.tDist !== DIST || F.tx || F.tz)) { S.tDist = DIST; F.tx = 0; F.tz = 0; }
+      if (!card.classList.contains('tsu-zoom') && (O.yaw || O.pitch)) resetOrbit();
       /* the pinch-zoom glide */
       S.dist += (S.tDist - S.dist) * 0.2; F.x += (F.tx - F.x) * 0.2; F.z += (F.tz - F.z) * 0.2;
       if (Math.abs(S.tDist - S.dist) + Math.abs(F.tx - F.x) + Math.abs(F.tz - F.z) > 1e-3) busy = true;
@@ -146,6 +158,10 @@ function makeStage(T: any, host: HTMLElement, card: HTMLElement, onReady: () => 
         if (tr.at || Math.abs(tr.v) > 1e-4 || Math.abs(tr.s - 1) > 1e-4) busy = true;
       });
       if (Math.abs(S.vYaw) + Math.abs(S.vPitch) + Math.abs(S.vHop) > 1e-5 || Math.abs(S.tYaw - S.yaw) + Math.abs(S.tPitch - S.pitch) + Math.abs(S.hop - 1) > 1e-4) busy = true;
+    } else {
+      /* 🎛️ Effects off: no springs, the island simply is where it was turned to */
+      if (!card.classList.contains('tsu-zoom') && (O.yaw || O.pitch)) resetOrbit();
+      S.yaw = S.tYaw; S.pitch = S.tPitch;
     }
     const tq = calm ? now : Math.floor(now / ACTOR_MS) * ACTOR_MS; /* stop-motion time for Tsunagi */
     const awake = tsu.update(tq, { yaw: S.yaw, pitch: S.pitch, hop: peaks[0].scale.y, introT: intro0 > 0 ? now - intro0 : null, calm });
@@ -154,7 +170,7 @@ function makeStage(T: any, host: HTMLElement, card: HTMLElement, onReady: () => 
     const flying = !calm && scenery.dragons.update(tq, awake);
     /* 🦊 the island's little residents breathe while the stage is already drawing; they never ask for a frame
        of their own, so they cost nothing and freeze with everything else during the nap */
-    if (!calm) scenery.critters.update(tq); /* the creatures go about their day whenever the island is drawing */
+    if (!calm) scenery.critters.update(tq, tsu.pos(), S.yaw); /* the creatures go about their day (and step out of Tsunagi's way) */
     const moving = awake || flying;
     place(); renderer.render(scene, cam); placeHit();
     /* dev only (stripped from production builds): hand a full-resolution still of the canvas to a waiting browser check */
@@ -230,10 +246,22 @@ function makeStage(T: any, host: HTMLElement, card: HTMLElement, onReady: () => 
     if (calm || intro0 > 0) return;
     tsu.poke();
     const r = host.getBoundingClientRect(); const nx = ((e.clientX - r.left) / r.width) * 2 - 1, ny = ((e.clientY - r.top) / r.height) * 2 - 1;
-    const k = zoomed() ? 0.35 : 1; /* zoomed in: the hover tilt is gentler, so the island holds still under a finger */
-    S.tYaw = BASE_YAW + Math.max(-1, Math.min(1, nx)) * 0.22 * k; S.tPitch = BASE_PITCH - Math.max(-1, Math.min(1, ny)) * 0.06 * k; kick();
+    const k = big() ? 0 : 1; /* 🔍 big island: no hover tilt — dragging turns it there, and it holds still under a finger */
+    O.leanYaw = Math.max(-1, Math.min(1, nx)) * 0.22 * k; O.leanPitch = -Math.max(-1, Math.min(1, ny)) * 0.06 * k; aim(); kick();
   };
-  const onLeave = () => { S.tYaw = BASE_YAW; S.tPitch = BASE_PITCH; kick(); };
+  const onLeave = () => { O.leanYaw = 0; O.leanPitch = 0; aim(); kick(); };
+  /* turn the island (radians; + = the island turns to the left on screen) */
+  const turnBy = (dy: number, dp = 0) => {
+    O.yaw += dy; O.pitch = Math.max(PITCH_MIN - BASE_PITCH, Math.min(PITCH_MAX - BASE_PITCH, O.pitch + dp));
+    if (Math.abs(dy) + Math.abs(dp) > 0.02 && !O.turned) { O.turned = true; host.classList.add('is-turned'); }
+    aim(); if (calm) { S.yaw = S.tYaw; S.pitch = S.tPitch; } tsu.poke(); kick();
+  };
+  /* back to the usual front view, the short way round (so it never spins several laps home) */
+  const resetOrbit = () => {
+    const laps = Math.round(O.yaw / (2 * Math.PI));
+    if (laps) { S.yaw -= laps * 2 * Math.PI; }
+    O.yaw = 0; O.pitch = 0; O.turned = false; host.classList.remove('is-turned'); aim();
+  };
   /* 🦊🐇🦝🐦📖 Tapping the island itself (2026-11). A ray from the camera through the finger finds the creature or the
      clay book under it — no extra buttons, nothing to see until a child touches one.
        creature, 1st tap  → it turns to the class, hops, makes its OWN animal sound and shows a caption
@@ -324,10 +352,17 @@ function makeStage(T: any, host: HTMLElement, card: HTMLElement, onReady: () => 
     const dx = e.clientX - p0.x, dy = e.clientY - p0.y; p0.x = e.clientX; p0.y = e.clientY;
     if (pinch && pts.size >= 2) {
       const [a1, b1] = [...pts.values()]; const d = Math.max(10, Math.hypot(a1.x - b1.x, a1.y - b1.y));
-      setZoom(pinch.dist0 * (pinch.d0 / d), pinch.gx, pinch.gz); return;
+      setZoom(pinch.dist0 * (pinch.d0 / d), pinch.gx, pinch.gz);
+      if (zoomed()) pan(dx / 2, dy / 2); /* two fingers moving together slide the view (each finger reports half) */
+      return;
     }
-    if (pts.size === 1 && zoomed() && big()) {
-      if (gesture || Math.hypot(e.clientX - p0.x0, e.clientY - p0.y0) > 10) { gesture = true; pan(dx, dy); }
+    if (pts.size === 1 && big()) {
+      if (gesture || Math.hypot(e.clientX - p0.x0, e.clientY - p0.y0) > 10) {
+        gesture = true;
+        /* one finger (or the mouse): turn the island round; with Shift (laptop) slide the view instead */
+        if (e.shiftKey && zoomed()) pan(dx, dy);
+        else turnBy(-dx * (5.2 / Math.max(320, W)), dy * 0.004);
+      }
     }
   };
   const onPtrUp = (e: PointerEvent) => {
@@ -375,6 +410,7 @@ function makeStage(T: any, host: HTMLElement, card: HTMLElement, onReady: () => 
     setPictures: (p: IsleSrcs) => tsu.setPictures(p),
     poke: () => { tsu.poke(); kick(); },
     resetTalk: (why: string) => resetTalk(why),
+    turn: (d: number) => turnBy(d),
     stop: () => {
     driver.dispose(); window.removeEventListener('tsu-day', onDay); if (sayT) clearTimeout(sayT);
     alive = false; if (raf) cancelAnimationFrame(raf); if (timer) clearTimeout(timer);
@@ -412,7 +448,9 @@ export function TsukubaStage({ tsu }: { tsu?: IsleTsu | undefined } = {}) {
   const backBtn = useRef<HTMLButtonElement | null>(null);
   const tsuRef = useRef<IsleTsu | null>(tsu || null); tsuRef.current = tsu || null;
   const say = useRef<HTMLDivElement | null>(null);
-  const api = useRef<{ setPictures: (p: IsleSrcs) => void; poke: () => void; resetTalk: (why: string) => void; stop: () => void } | null>(null);
+  const api = useRef<{ setPictures: (p: IsleSrcs) => void; poke: () => void; resetTalk: (why: string) => void; turn: (d: number) => void; stop: () => void } | null>(null);
+  const turnL = useRef<HTMLButtonElement | null>(null);
+  const turnR = useRef<HTMLButtonElement | null>(null);
   const [on3d, setOn3d] = useState(false);
   /* Stage 4C: no 3D here (low-end tablet / reduce motion, no WebGL, 3D library blocked): a flat island Tsunagi stands on
      the still drawing and has the same conversation */
@@ -450,8 +488,10 @@ export function TsukubaStage({ tsu }: { tsu?: IsleTsu | undefined } = {}) {
     const back = () => setZoom(false);
     const onKey = (e: KeyboardEvent) => {
       if (e.key === 'Escape') { e.preventDefault(); back(); return; }
+      /* ← → turn the island a quarter of the way round */
+      if (e.key === 'ArrowLeft' || e.key === 'ArrowRight') { e.preventDefault(); api.current?.turn(e.key === 'ArrowLeft' ? Math.PI / 2 : -Math.PI / 2); return; }
       if (e.key !== 'Tab') return; /* keep the keyboard inside the zoomed island */
-      const list = [hit.current, backBtn.current].filter((x): x is HTMLButtonElement => !!x && !x.hidden);
+      const list = [hit.current, turnL.current, turnR.current, backBtn.current].filter((x): x is HTMLButtonElement => !!x && !x.hidden);
       if (!list.length) return;
       const i = list.indexOf(document.activeElement as HTMLButtonElement);
       const n = e.shiftKey ? (i <= 0 ? list.length - 1 : i - 1) : (i === -1 || i === list.length - 1 ? 0 : i + 1);
@@ -492,6 +532,14 @@ export function TsukubaStage({ tsu }: { tsu?: IsleTsu | undefined } = {}) {
         aria-label="Explore the island (zoom in)" title="Explore the island · 島を見てみよう"><span aria-hidden="true">🔍</span></button>}
       {zoom && <button ref={backBtn} type="button" className="u-btn tsu-zoom-out" onClick={() => setZoom(false)}
         aria-label="Back to the home screen (zoom out)"><span aria-hidden="true">✕</span> Back <span lang="ja">もどる</span></button>}
+      {/* 🔄 turn the island round (dragging does the same; ← → on a keyboard) */}
+      {zoom && <div className="tsu-turn">
+        <button ref={turnL} type="button" className="u-btn tsu-turn-btn" onClick={() => api.current?.turn(Math.PI / 2)}
+          aria-label="Turn the island left" title="Turn · まわす"><span aria-hidden="true">↺</span></button>
+        <span className="tsu-turn-hint" aria-hidden="true">Drag to turn · <span lang="ja">ドラッグでまわそう</span></span>
+        <button ref={turnR} type="button" className="u-btn tsu-turn-btn" onClick={() => api.current?.turn(-Math.PI / 2)}
+          aria-label="Turn the island right" title="Turn · まわす"><span aria-hidden="true">↻</span></button>
+      </div>}
     </div>
   );
 }
@@ -570,6 +618,20 @@ html.ua-clay .tsu-zoom .tsu-stage-3d{ position:fixed; inset:max(10px, env(safe-a
   animation:tsuZoomIn var(--ua-emph) var(--ua-smooth) both; }
 @media (min-width:700px){ html.ua-clay .tsu-zoom .tsu-stage-3d{ inset:clamp(16px, 4vh, 40px) clamp(16px, 5vw, 72px); } }
 html.ua-clay .tsu-zoom-out{ position:absolute; top:12px; right:12px; z-index:6; margin:0; pointer-events:auto; }
+html.ua-clay .tsu-zoom .tsu-stage-3d{ cursor:grab; }
+html.ua-clay .tsu-zoom .tsu-stage-3d:active{ cursor:grabbing; }
+/* 🔄 the turn buttons + a one-line hint, bottom centre of the big island (the hint goes once the island has been turned) */
+html.ua-clay .tsu-turn{ position:absolute; left:50%; bottom:max(12px, env(safe-area-inset-bottom)); translate:-50% 0; z-index:6;
+  display:flex; align-items:center; gap:.5rem; pointer-events:none; }
+html.ua-clay .tsu-turn-btn{ pointer-events:auto; width:48px; height:48px; min-width:0; min-height:0; margin:0; padding:0!important;
+  border-radius:50%!important; display:grid; place-items:center; font-size:1.45rem; line-height:1; }
+html.ua-clay .tsu-turn-hint{ padding:.35rem .7rem; border-radius:999px; white-space:nowrap;
+  background:color-mix(in srgb, var(--u-card, #fff) 85%, transparent); color:var(--u-ink, #1F2547);
+  font:700 .85rem/1.2 var(--u-display, "Fredoka", system-ui); box-shadow:var(--clay-drop);
+  transition:opacity var(--ua-emph, .4s) var(--ua-smooth, ease); }
+html.ua-clay .tsu-turn-hint [lang=ja]{ font-weight:600; opacity:.8; }
+html.ua-clay .tsu-stage-3d.is-turned .tsu-turn-hint{ opacity:0; }
+@media (max-width:420px){ html.ua-clay .tsu-turn-hint{ font-size:.75rem; } }
 html.ua-clay .tsu-zoom-out [lang=ja]{ font-size:.8em; opacity:.8; }
 @keyframes tsuZoomIn{ from{ opacity:0; transform:scale(.94); } }
 @keyframes tsuZoomFade{ from{ opacity:0; } }
