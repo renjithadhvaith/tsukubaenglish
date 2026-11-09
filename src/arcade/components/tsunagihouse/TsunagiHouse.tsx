@@ -9,6 +9,11 @@
      the comics) asks you questions from YOUR grade's quiz bank (data/esQuiz.ts + the teacher's questions, with the
      right wording from data/quizFix.ts). He reads each question with the voice pack (the tablet voice if a clip is
      missing) and cheers when you are right.
+   - 🧸 Tsunagi himself (2026-11-10): every visit he is doing something different — one of 66 poses from Renjith's
+     sheets (data/tsunagiPoses.ts), in its own place in the room, moving in its own way (hops, sways, a run in from
+     the door, a peek round the shelf…), with a short English/Japanese line in a speech bubble and its own sound.
+     A shuffle bag kept on the device makes every pose come once before any comes again. Tap him for something new;
+     turn the lamp off and he gets sleepy, on again and he wakes up. Left alone he finds something else to do.
    ✕, Esc or "Back to the island" closes. 🎛️ Effects off / reduce motion: everything holds still. */
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { P, rr, blob, cut, C, Person } from '../../games/paperart';
@@ -19,6 +24,7 @@ import { say, speakLine, stopSpeech } from '../../lib/speech';
 import { playCritter } from '../../lib/critters';
 import { sfx } from '../../lib/sfx';
 import { juiceOn } from '../../lib/juice';
+import { TSU_POSES, poseById, poseSrc, nextFromBag, type PoseCard } from '../../data/tsunagiPoses';
 import './tsunagihouse.css';
 
 const still = () => { try { return !juiceOn() || window.matchMedia('(prefers-reduced-motion: reduce)').matches; } catch { return false; } };
@@ -207,6 +213,58 @@ function TV({ onTap, calm }) {
   </g>);
 }
 
+/* ---------- 🧸 Tsunagi (a new pose every visit) ---------- */
+/** where his feet go (room units) for each kind of place */
+const SPOT = { kotatsu: [722, 708], front: [440, 746], floor: [318, 744], shelf: [1004, 736], edge: [0, 748] };
+const ROOM_EDGE = 1200; /* 'edge': the picture's own door edge lines up with the right side of the room */
+const TSU_H = 165; /* standing Tsunagi, in room units (the old hero picture was 160) */
+const BAG_KEY = 'th-pose-bag';
+const IDS = TSU_POSES.map((p) => p.id);
+function drawFromBag(prefer?: string[]) {
+  let saved = { bag: [], last: null };
+  try { saved = { ...saved, ...JSON.parse(localStorage.getItem(BAG_KEY) || '{}') }; } catch { /* private mode: a fresh bag */ }
+  let pick;
+  if (prefer && prefer.length) {
+    const ok = prefer.filter((x) => x !== saved.last);
+    pick = ok[Math.floor(Math.random() * ok.length)] || prefer[0];
+  } else {
+    const r = nextFromBag(Array.isArray(saved.bag) ? saved.bag : [], IDS, saved.last);
+    pick = r.pick; saved.bag = r.bag;
+  }
+  saved.last = pick;
+  try { localStorage.setItem(BAG_KEY, JSON.stringify(saved)); } catch { /* ignore */ }
+  return poseById(pick) || TSU_POSES[0];
+}
+/** the box of a pose in the room: picture position and size, plus where its head is (for the bubble) */
+export function placePose(p: PoseCard) {
+  const [cx, feet] = SPOT[p.spot] || SPOT.kotatsu;
+  const u = TSU_H / p.fig;
+  const x = p.spot === 'edge' ? ROOM_EDGE - p.x1 * u : cx - ((p.x0 + p.x1) / 2) * u, y = feet - p.foot * u;
+  const mid = p.spot === 'edge' ? x + ((p.x0 + p.x1) / 2) * u : cx;
+  return { x, y, w: p.w * u, h: p.h * u, cx: mid, feet, head: y + p.top * u };
+}
+function HouseTsunagi({ pose, n, calm, onTap }) {
+  const b = placePose(pose);
+  const enter = calm ? '' : pose.move === 'run' ? ' th-in-run' : pose.move === 'peek' ? ' th-in-peek' : ' th-in-pop';
+  return (<g className="th-tap" role="button" tabIndex={0} aria-label={'Tsunagi: ' + pose.en} onClick={onTap} onKeyDown={(e) => (e.key === 'Enter' || e.key === ' ') && (e.preventDefault(), onTap())}>
+    <ellipse cx={b.cx} cy={b.feet + 4} rx={Math.min(90, b.w * 0.36)} ry={11} fill="#3a2410" opacity={0.16} />
+    <g key={n} className={'th-tsu' + enter}>
+      <g className={calm ? '' : 'th-mv-' + pose.move}>
+        <image href={poseSrc(pose.id)} x={b.x} y={b.y} width={b.w} height={b.h} preserveAspectRatio="xMidYMax meet" />
+      </g>
+    </g>
+  </g>);
+}
+function Bubble({ pose, n, calm }) {
+  const b = placePose(pose);
+  /* near a wall the bubble leans into the room, and its tail still points at his head */
+  const bx = b.cx > 880 ? 84 : b.cx < 300 ? 18 : 50;
+  const top = Math.max(b.head - 16, 70) / 7.5;
+  return (<div key={n} className={'th-bubble' + (calm ? '' : ' th-bubble-in')} style={{ left: b.cx / 12 + '%', top: top + '%', '--bx': '-' + bx + '%', '--tail': bx + '%' }} aria-hidden="true">
+    <b>{pose.en}</b><span lang="ja">{pose.ja}</span>
+  </div>);
+}
+
 /* ---------- 📺 the show ---------- */
 function Studio({ pose, calm }) {
   const happy = pose === 'great'; const oops = pose === 'nice';
@@ -287,6 +345,10 @@ export default function TsunagiHouse({ onClose }) {
   const [lamp, setLamp] = useState(true);
   const [tv, setTv] = useState(false);
   const [dragon, setDragon] = useState(0);
+  /* 🧸 what Tsunagi is doing: a fresh pose every visit (n restarts his moves when it changes) */
+  const [scene, setScene] = useState(() => ({ pose: drawFromBag(), n: 0 }));
+  const [bubble, setBubble] = useState(false);
+  const bubT = useRef(0), idleT = useRef(0);
   const closeBtn = useRef<HTMLButtonElement | null>(null);
   const capT = useRef(0);
   const tvR = useRef(false); tvR.current = tv;
@@ -301,9 +363,30 @@ export default function TsunagiHouse({ onClose }) {
     return () => { document.removeEventListener('keydown', onKey); root.style.overflow = old; stopSpeech(); clearTimeout(capT.current); };
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
+  /* 🧸 a new scene: sound, bubble for a while, and if nobody taps him he finds something else to do */
+  const showScene = (pose, cap = false) => {
+    setScene((s) => ({ pose, n: s.n + 1 }));
+    if (cap) { setCap({ en: pose.en, ja: pose.ja }); clearTimeout(capT.current); capT.current = window.setTimeout(() => setCap(HOUSE_LINES.tv), 7000); }
+  };
+  useEffect(() => {
+    const first = scene.n === 0;
+    const sayT = window.setTimeout(() => { if (!tvR.current) void playCritter(scene.pose.sound); setBubble(true); }, first ? 1300 : calm ? 0 : 450);
+    clearTimeout(bubT.current); bubT.current = window.setTimeout(() => setBubble(false), (first ? 1300 : 450) + 6500);
+    clearTimeout(idleT.current);
+    if (!calm) idleT.current = window.setTimeout(() => { if (!tvR.current) showScene(drawFromBag()); }, 26000);
+    return () => clearTimeout(sayT);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [scene.n]);
+  useEffect(() => () => { clearTimeout(bubT.current); clearTimeout(idleT.current); }, []);
+  const tapTsunagi = () => { void playCritter('boing'); setBubble(false); showScene(drawFromBag(), true); };
   const tap = (k) => () => {
     if (TAP_SOUND[k]) void playCritter(TAP_SOUND[k]);
-    if (k === 'lamp') setLamp((v) => !v);
+    if (k === 'lamp') {
+      /* lights off: Tsunagi gets sleepy; lights on: he wakes up */
+      const dark = lamp; setLamp(!lamp);
+      const ids = TSU_POSES.filter((p) => (dark ? p.isle.includes('nap') || p.isle.includes('sleep') || p.id === '010-sleeping-in-bed' : p.isle.includes('wake'))).map((p) => p.id);
+      window.setTimeout(() => showScene(drawFromBag(ids)), 500);
+    }
     if (k === 'window') setDragon((n) => n + 1);
     setCap(HOUSE_LINES[k]); clearTimeout(capT.current);
     capT.current = window.setTimeout(() => setCap(HOUSE_LINES.tv), 6000);
@@ -327,13 +410,11 @@ export default function TsunagiHouse({ onClose }) {
         <TV calm={calm} onTap={() => { void playCritter('switch'); setTv(true); }} />
         <Kotatsu calm={calm} onMikan={tap('mikan')} />
         <Cat calm={calm} onTap={tap('cat')} />
-        <g className="th-tap" role="button" tabIndex={0} aria-label="Tsunagi" onClick={tap('tsunagi')} onKeyDown={(e) => (e.key === 'Enter' || e.key === ' ') && (e.preventDefault(), tap('tsunagi')())}>
-          <ellipse cx={720} cy={712} rx={74} ry={12} fill="#3a2410" opacity={0.15} />
-          <P d={rr(650, 690, 140, 26, 10, 71500, 0.4)} c="#7FB6E0" sh />
-          <image href="/tsunagi/hero.webp" x={640} y={540} width={164} height={160} className={calm ? '' : 'th-bob'} />
-        </g>
+        {scene.pose.spot === 'kotatsu' && <P d={rr(650, 690, 140, 26, 10, 71500, 0.4)} c="#7FB6E0" sh />}
+        <HouseTsunagi pose={scene.pose} n={scene.n} calm={calm} onTap={tapTsunagi} />
         {!lamp && <rect width={1200} height={750} fill="#0E1640" opacity={0.28} pointerEvents="none" />}
       </svg>
+      {bubble && <Bubble pose={scene.pose} n={scene.n} calm={calm} />}
     </div>
     <div className="th-cap" role="status" aria-live="polite"><b>{cap.en}</b><span lang="ja">{cap.ja}</span></div>
     {tv && <Show calm={calm} onClose={() => { stopSpeech(); setTv(false); }} />}
