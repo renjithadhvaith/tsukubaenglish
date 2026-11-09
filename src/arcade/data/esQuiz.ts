@@ -166,7 +166,7 @@ u8|Which way?|どっちに行く？|Turn left|Turn right;Go straight;Stop|⬅️
 u8|Which way?|どっちに行く？|Go straight|Turn right;Turn left;Stop|⬆️
 u9|You use a toothbrush.|歯ブラシを使うのは？|brush my teeth|take a bath;go to bed;walk the dog
 u9|You get into hot water and wash your body.|おふろに入ること。|take a bath|eat breakfast;go to school;walk the dog
-u9|In the morning, I …|朝、目覚ましが鳴ったら？|get up|go to bed;eat dinner;take a bath|⏰
+u9|In the morning, I …|朝、目覚ましが鳴ったら？|get up|go to bed;eat dinner;go home|⏰
 u9|You do your worksheet at home.|家でプリントをする。|do my homework|watch TV;take a bath;go to bed
 u9|You go out with your dog.|犬といっしょに出かける。|walk the dog|take a bath;do my homework;eat lunch
 `,

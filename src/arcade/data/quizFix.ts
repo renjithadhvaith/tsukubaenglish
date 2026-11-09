@@ -123,7 +123,8 @@ export const FIXES: Record<string, Fix> = {
   'a4abfa49-47fd-4104-8879-b2f62e5e2b9e': { x: ['ate', 'slept', 'went'] }, /* "made a school play" can be true */
   '3252b9c3-c162-42c9-93d4-2e2dce70e0ce': { a: 'went', x: ['saw', 'ate', 'made'] }, /* "went camping" was a wrong option */
   '0ca209e2-4ab6-453d-8e04-377f8b4b1a12': { x: ['I go to school', 'I have dinner', 'I go to bed'] }, /* TV before breakfast is fine */
-  'c152ed83-2a66-404a-ae02-4f12852a98f5': { x: ['I have breakfast', 'I get up', 'I go to school'] }, /* a bath after school is fine */
+  /* "What do you do after school?" has many right answers: the ⚽ picture says which one */
+  'c152ed83-2a66-404a-ae02-4f12852a98f5': { ja: '絵を見て答えよう。放課後に何をする？', x: ['I have breakfast', 'I get up', 'I go to school'], pic: '⚽' },
   'aaa7802f-71c9-4623-baf6-dbee1c25620a': { x: ['Ticket', 'Bat', 'Mug'] }, /* you can sit on a bed */
   '234f1f88-bb93-44cb-99e2-e04b60610d18': { q: 'The sun comes up. It’s ___.', ja: '日がのぼる。___です。' }, /* the sun is up in the evening too */
   '4e0bc886-b585-4bc3-826b-9d6e23ab97aa': { q: 'This is made with bread.', ja: 'パンでつくるものは？', x: ['salad', 'soup', 'cake'] }, /* you eat soup with bread */
@@ -164,6 +165,52 @@ export const FIXES: Record<string, Fix> = {
   '6ee4106e-c805-45d7-9e89-63d36efe188f': { x: ['which', 'what', 'where'] },
   'ea1727cd-d2b2-498d-949b-77727f0c3449': { x: ['which', 'what', 'where'] },
   'ec918adf-c564-45a1-a4a1-3e3a76ef2f70': { q: 'The person ___ was born in those days led the fight.' },
+
+  /* ---- 2026-11-10 audit: two options could be right ---- */
+  /* 📖 and 📓 look alike: a book question never offers "notebook", and the other way round */
+  '5b439a5f-bbb8-4320-afb4-bda3c176c058': { x: ['bag', 'pencil', 'clock'] },
+  'ccd59c44-2eeb-499e-b104-42e1f6d4261b': { x: ['ruler', 'clock', 'bag'] },
+  /* present or past: both fit when the sentence has no time word, so it gets one */
+  'f0a47535-103d-4fe6-b671-604711290d82': { q: 'I ___ to bed at nine every night.', ja: '毎晩9時にねます。', x: ['goes', 'going', 'gone'] }, /* "went" is right too */
+  '2ce048cc-99da-4729-83ce-cedb70a3c5a8': { q: 'I ___ breakfast at seven every day.', ja: '毎日7時に朝ごはんを食べます。' },
+  '6a2606ee-bc5c-4c08-a355-7b705eee2445': { q: 'I ___ English after lunch every day.', ja: '毎日昼ごはんのあとに英語を勉強します。' },
+  '68f4a27f-d4a6-43aa-92ab-4b348a54494c': { q: 'I ___ soccer after school every day.', ja: '毎日放課後にサッカーをします。' },
+  'cf3322cb-4d31-441c-9371-627e74d65e1b': { q: 'I ___ my homework every afternoon.', ja: '毎日午後に宿題をします。' },
+  '476a300e-bd7c-425f-8573-cd2c8c6956ef': { q: 'I ___ TV every evening.', ja: '毎晩テレビを見ます。' },
+  'bb85e49d-1855-4b06-87eb-cd4ac640cada': { q: 'I ___ the dishes after dinner every day.', ja: '毎日夕食のあとにお皿を洗います。' },
+  'e075db7b-2a5b-43d1-bbf9-63c515dfda22': { q: 'I ___ a cake with my family yesterday.', ja: 'きのう家族とケーキを作りました。' },
+  'ba4720ef-1e5e-4cf7-99bc-7fa80803ac66': { q: 'I ___ a cake with my family yesterday.', ja: 'きのう家族とケーキを作りました。' },
+  '029e15c6-fa32-4017-b835-b2ab92de91bf': { q: 'I ___ a lion at the zoo last Sunday.', ja: 'この前の日曜日、動物園でライオンを見ました。' },
+  'aad49a30-722a-4951-b15e-d9117c0e579b': { q: 'I ___ a beautiful castle last summer.', ja: '去年の夏、きれいなお城を見ました。' },
+  '84830108-16fd-4045-bf25-e8d8a8e5b07e': { q: 'We ___ a great time at the park yesterday.', ja: 'きのう公園でとても楽しく過ごしました。' },
+  '29ea95f1-9781-490f-a369-e11415c6e3a3': { q: 'I ___ soccer with my friends yesterday.', ja: 'きのう友だちとサッカーをしました。' },
+  '00538d44-5979-4158-b4b2-85648e15897d': { q: 'We ___ last weekend together.', ja: 'この前の週末をいっしょに楽しみました。' },
+  '154e2d34-f773-4ff8-aa6e-bbd2974938e8': { q: 'We ___ a great time at the school festival last year.', ja: '去年の文化祭はとても楽しかったです。' },
+  '2a461934-82aa-4b78-aecf-6b2a31406037': { q: 'I ___ many pictures on the school trip last month.', ja: '先月の修学旅行でたくさん写真をとりました。' },
+  '040b5b4e-e4f5-4b10-ad9a-dcb01334cc01': { q: 'We ___ a beautiful song at the chorus contest last week.', ja: '先週の合唱コンクールできれいな歌を歌いました。' },
+  '8f87bb94-463c-4462-81b8-aed323803921': { q: 'Do you know who ___ this emergency program last year?', ja: '去年この防災プログラムを作ったのはだれか知っていますか。' }, /* "makes" is right too */
+  /* "I take a bath" can be true in the morning too (asaburo) */
+  '01a62a16-912e-4194-8b84-21831b358e55': { x: ['I go to bed', 'I have dinner', 'I go home'] },
+  'f7f208e9-0a9f-48c0-a575-d4fd3368d2cd': { x: ['I have dinner', 'I go home', 'I go to bed'] },
+  '5cb8cdd3-6d40-4ad7-bbc4-adc999c3638d': { x: ['I go to bed', 'I have dinner', 'I go home'] },
+  '1b41ae14-7aa9-43c8-bd7d-d49a5eeae9cd': { x: ['I have dinner', 'I go to bed', 'I have lunch'] }, /* dishes in the morning are fine */
+  /* the textbook greeting for a first meeting is "Nice to meet you." */
+  '9e6a3077-24ce-4c7a-a5aa-2954f1511837': { q: 'What do you say when you meet someone for the first time?', ja: 'はじめて会った人に何と言う？', a: 'Nice to meet you.' },
+  '0d53b663-bfbe-4266-90ae-b1104d1fc95e': { q: 'What do you say when you meet someone for the first time?', ja: 'はじめて会った人に何と言う？', a: 'Nice to meet you!' },
+  '76554163-e107-4499-8032-2463351f0066': { x: ['Good night', 'Goodbye', 'Thank you'] }, /* "Good morning" is a hello too */
+  /* a wrong option that also fits */
+  'c8f8adc4-e339-4916-a5a8-741fb3cf8ea8': { q: 'It’s summer. I’m sweating. I am ___.', ja: '夏です。あせが出ます。___です。' }, /* "warm" is not "hot" */
+  'd20be70f-81a7-4799-927e-8a85565e624b': { x: ['Snowy', 'Cold', 'Cake'] }, /* rainy days can be warm */
+  '2c6ac96c-3874-419e-9fda-2e4511aad072': { x: ['Snowy', 'Cold', 'Cake'] },
+  'ae78f520-36fa-4dad-8186-01e7ee2b8bf4': { x: ['Sunny', 'Snowy', 'Museum'] }, /* rainy days are humid, often warm */
+  '87175c5c-c228-49d7-9b5d-7ed85a13e001': { x: ['went', 'saw', 'played'] }, /* you can make lunch on a field trip */
+  'ae57be2b-ed0a-4bb7-8002-3356cf3d523b': { x: ['went', 'ate', 'slept'] }, /* "saw a picture" fits too */
+  '75a2b68a-c815-42b8-9c60-ca97c34d0d35': { x: ['cookie', 'donut', 'rice ball'] }, /* 🥞 is a "hot cake" in Japan */
+
+  /* ---- 2026-11-10 audit: the picture did not match the word ---- */
+  'a0f7db5e-954c-4038-9e1c-284214ac26ec': { pic: '🔶' }, /* 💎 is a gem, not the shape */
+  '17f9ac4c-7095-4e3e-b145-27ac037da638': { pic: '🍽️' }, /* 😋 means "yummy"; 🍽️ shows the clay "hungry" picture */
+  'b700d074-17f9-40ca-98b9-5034ac0e92aa': { pic: '🔢➗' }, /* 🧮 is an abacus; this shows the clay calculator */
 };
 /** built-in questions fixed by their exact text (data/esQuiz.ts, jhsQuiz.ts, quizExtra.ts) */
 const TEXT_FIXES: Record<string, Fix> = {

@@ -362,7 +362,7 @@ steak|🥩|ステーキ
 curry|🍛|カレー
 rice|🍚|ごはん
 soup|🍲|スープ
-pancake|🥞|パンケーキ
+pancake|🥞|パンケーキ（ホットケーキ）
 fried chicken|🍗|からあげ
 # Sweets
 ice cream|🍦|アイスクリーム
@@ -484,7 +484,7 @@ social studies|🌏|社会科
 math|➗|算数
 science|🔬|理科
 music|🎵|音楽
-arts and crafts|🎨|図画工作
+arts and crafts|✂️🎨|図画工作
 home economics|🧵|家庭科
 P.E.|🤸|体育
 moral education|🤝|道徳
@@ -500,8 +500,8 @@ tennis|🎾|テニス
 table tennis|🏓|卓球
 badminton|🏸|バドミントン
 cricket|🏏|クリケット
-gymnastics|🤸|体操
-track and field|🏃|陸上競技
+gymnastics|🤸🏅|体操
+track and field|🏁🏃|陸上競技
 judo|🥋|柔道
 kendo|⚔️|剣道
 sumo|🤼|相撲
@@ -516,7 +516,7 @@ grilled eel|🍢|ウナギのかば焼き|830
 grilled fish|🐟|焼き魚|400
 bread|🍞|パン|160
 sandwich|🥪|サンドイッチ|180
-pancake|🥞|パンケーキ|300
+pancake|🥞|パンケーキ（ホットケーキ）|300
 pizza|🍕|ピザ|500
 hamburger|🍔|ハンバーガー|340
 hot dog|🌭|ホットドッグ|290
@@ -560,7 +560,7 @@ snake|🐍|ヘビ
 frog|🐸|カエル
 bird|🐦|鳥
 # Action words
-spell|🔤|つづる
+spell|🔡|つづる
 like|❤️|好きである
 listen|👂|聞く`,
 sents:["How do you spell your name?", "S-O-P-H-I-A. Sophia.", "What subject do you like?", "I like P.E.", "I like science.", "What sport do you like?", "I like soccer.", "I like bears."]},
@@ -663,7 +663,7 @@ big|🐘|大きい
 small|🐜|小さい
 new|✨|新しい
 old|🏚️|古い
-long|📏|長い
+long|🐍|長い
 short|🤏|短い
 fast|🏎️|速い
 slow|🐢|おそい
@@ -750,20 +750,20 @@ children|👧👦|子供たち
 child|🧒|子供
 boy|👦|男の子
 girl|👧|女の子
-man|🧑|男性
+man|🧍‍♂️|男性
 woman|👱‍♀️|女性
 classmates|🧑‍🤝‍🧑|クラスメート
 friends|👫|友達
 baby|👶|赤ちゃん
 # Personality
-active|🏃|活動的な
+active|🏃💨|活動的な
 brave|🦁|勇敢な
 friendly|🤝|友好的な
 funny|🤣|おもしろい
 kind|🤗|親切な
 shy|🙈|内気な
 smart|🧠|利口な
-strong|💪|強い
+strong|🏋️‍♂️|強い
 # Jobs
 artist|🎨|芸術家
 writer|✍️|作家
@@ -820,7 +820,7 @@ temple|🛕|寺
 church|⛪|教会
 aquarium|🐠|水族館
 stadium|🏟️|スタジアム
-zoo|🦁|動物園
+zoo|🦓🦒|動物園
 amusement park|🎢|遊園地
 convenience store|🏪|コンビニエンスストア
 elementary school|🏫|小学校
@@ -905,7 +905,7 @@ grilled eel|🍢|ウナギのかば焼き|830
 grilled fish|🐟|焼き魚|400
 bread|🍞|パン|160
 sandwich|🥪|サンドイッチ|180
-pancake|🥞|パンケーキ|300
+pancake|🥞|パンケーキ（ホットケーキ）|300
 pizza|🍕|ピザ|500
 hamburger|🍔|ハンバーガー|340
 hot dog|🌭|ホットドッグ|290
@@ -1039,7 +1039,7 @@ temple|🛕|寺
 church|⛪|教会
 aquarium|🐠|水族館
 stadium|🏟️|スタジアム
-zoo|🦁|動物園
+zoo|🦓🦒|動物園
 amusement park|🎢|遊園地
 convenience store|🏪|コンビニエンスストア
 elementary school|🏫|小学校
@@ -1066,7 +1066,7 @@ fun|😄|楽しいこと
 # Japan places (extra)
 Hokkaido|🦀|北海道
 Tokyo|🗼|東京
-Kyoto|⛩️|京都
+Kyoto|⛩️🍁|京都
 Nara|🦌|奈良
 Osaka|🐙|大阪
 Hiroshima|🕊️|広島
@@ -1074,7 +1074,7 @@ Okinawa|🌺|沖縄
 Hirosaki|🌸|弘前
 Tsukuba|🚀|つくば
 # Action words
-eat|🍴|食べる
+eat|🥢🍚|食べる
 buy|🛒|買う`,
 sents:["Where do you want to go in Japan?", "I want to go to Hirosaki in spring.", "Why do you want to go to Hirosaki?", "I want to see the Cherry Blossom Festival.", "It’s beautiful.", "I like spring.", "Hirosaki is famous for its castle."]},
 {id:"u8",n:8,title:"Who is your hero?",emoji:"🦸",goal:"Introduce a person you look up to.",
@@ -1103,14 +1103,14 @@ flight attendant|🛫|客室乗務員
 baseball player|⚾|野球選手
 mountaineer|🧗|登山家
 # Personality
-active|🏃|活動的な
+active|🏃💨|活動的な
 brave|🦁|勇敢な
 friendly|🤝|友好的な
 funny|🤣|おもしろい
 kind|🤗|親切な
 shy|🙈|内気な
 smart|🧠|利口な
-strong|💪|強い
+strong|🏋️‍♂️|強い
 # Family
 grandfather|👴|おじいさん
 grandmother|👵|おばあさん
@@ -1257,8 +1257,8 @@ tennis|🎾|テニス
 table tennis|🏓|卓球
 badminton|🏸|バドミントン
 cricket|🏏|クリケット
-gymnastics|🤸|体操
-track and field|🏃|陸上競技
+gymnastics|🤸🏅|体操
+track and field|🏁🏃|陸上競技
 judo|🥋|柔道
 kendo|⚔️|剣道
 sumo|🤼|相撲
@@ -1322,7 +1322,7 @@ children|👧👦|子供たち
 child|🧒|子供
 boy|👦|男の子
 girl|👧|女の子
-man|🧑|男性
+man|🧍‍♂️|男性
 woman|👱‍♀️|女性
 classmates|🧑‍🤝‍🧑|クラスメート
 friends|👫|友達
@@ -1418,7 +1418,7 @@ ninety|90|
 one hundred|100|
 # Action words
 talk|💬|話す
-watch|📺|（テレビなどを）見る
+watch|👀📺|（テレビなどを）見る
 read|📖|読む
 help|🤝|手伝う
 practice|🏋️|練習する
@@ -1454,7 +1454,7 @@ temple|🛕|寺
 church|⛪|教会
 aquarium|🐠|水族館
 stadium|🏟️|スタジアム
-zoo|🦁|動物園
+zoo|🦓🦒|動物園
 amusement park|🎢|遊園地
 convenience store|🏪|コンビニエンスストア
 elementary school|🏫|小学校
@@ -1574,7 +1574,7 @@ temple|🛕|寺
 church|⛪|教会
 aquarium|🐠|水族館
 stadium|🏟️|スタジアム
-zoo|🦁|動物園
+zoo|🦓🦒|動物園
 amusement park|🎢|遊園地
 convenience store|🏪|コンビニエンスストア
 elementary school|🏫|小学校
@@ -1773,9 +1773,9 @@ sents:["Let’s save the tigers.", "Tigers live in forests.", "Hunting is a big 
 text:`# School events
 field trip|🚌|遠足、社会科見学
 school trip|🗾|修学旅行
-chorus contest|🎤|合唱コンクール
+chorus contest|🎶🏆|合唱コンクール
 volunteer day|🧹|ボランティアの日
-drama festival|🎭|学芸会
+drama festival|🎭🎉|学芸会
 music festival|🎶|音楽祭
 school festival|🎪|学園祭
 sports day|🏅|運動会
@@ -1849,9 +1849,9 @@ soccer team|⚽|サッカー部
 tennis team|🎾|テニス部
 table tennis team|🏓|卓球部
 badminton team|🏸|バドミントン部
-dance team|💃|ダンス部
-track and field team|🏃|陸上部
-art club|🎨|美術部
+dance team|💃🕺|ダンス部
+track and field team|🏁🏃|陸上部
+art club|🎨🖼️|美術部
 cooking club|🍳|料理部
 drama club|🎭|演劇部
 brass band|🎺|ブラスバンド部
@@ -1891,7 +1891,7 @@ social studies|🌏|社会科
 math|➗|算数
 science|🔬|理科
 music|🎵|音楽
-arts and crafts|🎨|図画工作
+arts and crafts|✂️🎨|図画工作
 home economics|🧵|家庭科
 P.E.|🤸|体育
 moral education|🤝|道徳
@@ -1899,9 +1899,9 @@ period for integrated studies|🧩|総合的な学習の時間
 # School events
 field trip|🚌|遠足、社会科見学
 school trip|🗾|修学旅行
-chorus contest|🎤|合唱コンクール
+chorus contest|🎶🏆|合唱コンクール
 volunteer day|🧹|ボランティアの日
-drama festival|🎭|学芸会
+drama festival|🎭🎉|学芸会
 music festival|🎶|音楽祭
 school festival|🎪|学園祭
 sports day|🏅|運動会
