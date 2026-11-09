@@ -8,6 +8,7 @@
 import { useEffect, useRef, useState } from 'react';
 import { KOI_PAGES, KOI_TITLE, KOI_COUNT, KOI_DONE, KOI_LINES } from '../../data/koiStory';
 import { speakLine, stopSpeech } from '../../lib/speech';
+import { playCritter } from '../../lib/critters';
 import { vpWarm } from '../../lib/voicepack';
 import { sfx } from '../../lib/sfx';
 import { juiceOn } from '../../lib/juice';
@@ -22,26 +23,34 @@ function loadBrushFont() {
   document.head.appendChild(l);
 }
 
-export default function KoiBook({ onClose }) {
+/* The reader shows the koi story by default; a critter tale passes its own pages, title, scenes and sound
+   (data/critterTales.ts). A tale has no counting or hide-and-seek, and its voice is the animal's own clip. */
+export default function KoiBook({ onClose, story }) {
+  const PAGES = story ? story.pages : KOI_PAGES;
+  const TITLE = story ? story.title : KOI_TITLE;
+  const SCENES = story ? story.scenes : undefined;
+  const COUNT = PAGES.length;
+  const tale = !!story;
   const [page, setPage] = useState(0);
   const [word, setWord] = useState(-1);
   const [, force] = useState(0);
   const cv = useRef(null); const art = useRef(null);
   const S = useRef({ start: 0, open: 0, read: false, st: {}, paper: null, over: null, w: 0, h: 0, dpr: 1, calm: false });
-  const pg = KOI_PAGES[page];
+  const pg = PAGES[page];
   const st = S.current.st;
-  const hideText = page === 5 && !st.found;
-  const last = page === PAGE_COUNT - 1;
+  const hideText = !tale && page === 5 && !st.found;
+  const last = page === COUNT - 1;
 
   const read = () => {
     if (hideText) return;
     setWord(-1);
+    if (tale) { void playCritter(story.sound); return; } /* an animal's own sound, never a human voice */
     speakLine(pg.en, 0.85, { onWord: (i) => setWord(i), onEnd: () => setWord(-1) });
   };
   const readR = useRef(read); readR.current = read;
 
   const go = (n) => {
-    const p = Math.max(0, Math.min(PAGE_COUNT - 1, n)); if (p === page) return;
+    const p = Math.max(0, Math.min(COUNT - 1, n)); if (p === page) return;
     stopSpeech(); setWord(-1); sfx.tick?.();
     const s = S.current; s.start = performance.now(); s.read = false; s.st = {}; setPage(p);
   };
@@ -49,7 +58,7 @@ export default function KoiBook({ onClose }) {
 
   /* open: font, voice clips, keys */
   useEffect(() => {
-    loadBrushFont(); try { vpWarm(KOI_LINES); } catch { /* fine */ }
+    loadBrushFont(); if (!tale) { try { vpWarm(KOI_LINES); } catch { /* fine */ } }
     const s = S.current; s.open = s.start = performance.now(); s.calm = still();
     const key = (e) => {
       if (e.key === 'Escape') onClose();
@@ -85,9 +94,9 @@ export default function KoiBook({ onClose }) {
         const t = (now - s.start) / 1000; const life = s.calm ? 4 : (now - s.open) / 1000;
         x.setTransform(1, 0, 0, 1, 0, 0); x.drawImage(s.paper, 0, 0);
         x.setTransform(s.w / PW, 0, 0, s.h / PH, 0, 0);
-        try { renderPage(x, pageR.current, t, life, s.st, s.calm); } catch { /* keep the book open */ }
+        try { renderPage(x, pageR.current, t, life, s.st, s.calm, SCENES); } catch { /* keep the book open */ }
         x.setTransform(1, 0, 0, 1, 0, 0); x.globalAlpha = 0.55; x.drawImage(s.over, 0, 0); x.globalAlpha = 1;
-        const p = pageR.current; const waitFind = p === 5 && !s.st.found;
+        const p = pageR.current; const waitFind = !tale && p === 5 && !s.st.found;
         if (!s.read && !waitFind && (s.calm || t > DRAW_SECONDS * 0.55)) { s.read = true; readR.current(); }
       }
       raf = requestAnimationFrame(frame);
@@ -103,6 +112,7 @@ export default function KoiBook({ onClose }) {
     const d = down.current; down.current = null; if (!d) return;
     const dx = e.clientX - d.x, dy = e.clientY - d.y;
     if (Math.abs(dx) > 60 && Math.abs(dx) > Math.abs(dy) * 1.4) { go(page + (dx < 0 ? 1 : -1)); return; }
+    if (tale) { read(); return; }
     const r = cv.current.getBoundingClientRect(); const lx = ((e.clientX - r.left) / r.width) * PW, ly = ((e.clientY - r.top) / r.height) * PH;
     const s = S.current; const life = s.calm ? 4 : (performance.now() - s.open) / 1000;
     if (page === 2) {
@@ -124,11 +134,11 @@ export default function KoiBook({ onClose }) {
   const words = pg.en.split(/\s+/);
   const counted = (st.counted || []).length;
   return (
-    <div className="kb" role="dialog" aria-modal="true" aria-label={KOI_TITLE.en + ', page ' + (page + 1) + ' of ' + PAGE_COUNT}>
+    <div className="kb" role="dialog" aria-modal="true" aria-label={TITLE.en + ', page ' + (page + 1) + ' of ' + COUNT}>
       <div className="kb-book">
         <div className="kb-bind" aria-hidden="true"><i /><i /><i /><i /></div>
         <div className="kb-leaf">
-          <div className="kb-title" aria-hidden="true"><b lang="ja">{KOI_TITLE.ja}</b><span>{KOI_TITLE.en}</span></div>
+          <div className="kb-title" aria-hidden="true"><b lang="ja">{TITLE.ja}</b><span>{TITLE.en}</span></div>
           <div ref={art} className="kb-art" onPointerDown={onDown} onPointerUp={onUp} onPointerCancel={() => { down.current = null; }}>
             <canvas ref={cv} role="img" aria-label={hideText ? 'A pond with lily pads. Kin is hiding.' : pg.en} />
             <span className="kb-num" aria-hidden="true">{page + 1}</span>
@@ -145,7 +155,7 @@ export default function KoiBook({ onClose }) {
       </div>
       <nav className="kb-nav" aria-label="Pages">
         <button className="u-btn kb-arrow" onClick={() => go(page - 1)} disabled={page === 0} aria-label="Previous page">◀</button>
-        <div className="kb-dots">{KOI_PAGES.map((_, i) => <button key={i} className={'kb-dot' + (i === page ? ' on' : '')} onClick={() => go(i)} aria-label={'Page ' + (i + 1)} aria-current={i === page ? 'page' : undefined} />)}</div>
+        <div className="kb-dots">{PAGES.map((_, i) => <button key={i} className={'kb-dot' + (i === page ? ' on' : '')} onClick={() => go(i)} aria-label={'Page ' + (i + 1)} aria-current={i === page ? 'page' : undefined} />)}</div>
         <button className="u-btn kb-arrow" onClick={read} disabled={hideText} aria-label="Read this page">🔊</button>
         <button className="u-btn kb-arrow" onClick={() => go(page + 1)} disabled={last} aria-label="Next page">▶</button>
         <button className="u-btn kb-close" onClick={onClose} aria-label="Close the storybook">✕</button>

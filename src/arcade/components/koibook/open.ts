@@ -13,7 +13,7 @@ const tell = (on: boolean) => {
   }
 };
 
-export async function openKoiBook(onClose?: () => void): Promise<void> {
+export async function openKoiBook(onClose?: () => void, story?: unknown): Promise<void> {
   if (typeof document === "undefined") return;
   if (open && !open.host.isConnected) {
     try {
@@ -47,7 +47,7 @@ export async function openKoiBook(onClose?: () => void): Promise<void> {
   try {
     const { default: KoiBook } = await import("./KoiBook");
     if (done) return;
-    root.render(createElement(KoiBook, { onClose: close }));
+    root.render(createElement(KoiBook, { onClose: close, story }));
   } catch {
     close();
   } finally {

@@ -104,16 +104,17 @@ export function makePaper(w, h, overlay = false) {
 
 /* ---------- the page timeline ---------- */
 /** draws page idx at time t (s since the page opened); life = s since the book opened (for swimming etc.) */
-export function renderPage(x, idx, t, life, st, instant) {
+export function renderPage(x, idx, t, life, st, instant, scenes) {
   /* items are DRAWN in the order the scene adds them (so a later thing covers an earlier one, lines included), but
      TIMED by kind: all ink lines first, then the colour blocks */
   const items = []; let nF = 0, nL = 0;
   const api = { x, t, life, st, fill: (f) => items.push({ f, k: 0, i: nF++ }), line: (f) => items.push({ f, k: 1, i: nL++ }) };
-  SCENES[idx](api);
+  (scenes || SCENES)[idx](api);
   seal(api);
   for (const it of items) {
     const p = instant ? 1 : it.k ? prog(t, 0.08 + (it.i / Math.max(1, nL)) * 1.9, 0.45) : prog(t, 1.15 + (it.i / Math.max(1, nF)) * 1.75, 0.5);
-    if (p > 0) it.f(p);
+    /* one piece that cannot draw must never take the rest of the page with it */
+    if (p > 0) { try { it.f(p); } catch (err) { if (import.meta.env && import.meta.env.DEV) console.error('piece', err); } }
   }
 }
 export const DRAW_SECONDS = 3.5;
@@ -122,33 +123,33 @@ export const DRAW_SECONDS = 3.5;
 function seal({ fill, x }) {
   fill((p) => {
     const e = ease(p); x.save(); x.translate(1128, 680); x.rotate(-0.04); x.globalAlpha = 0.88 * e; x.scale(0.6 + 0.4 * e, 0.6 + 0.4 * e);
-    x.fillStyle = '#B8302A'; x.beginPath(); x.roundRect ? x.roundRect(-30, -42, 60, 84, 6) : x.rect(-30, -42, 60, 84); x.fill();
+    x.fillStyle = '#B8302A'; x.beginPath(); if (x.roundRect) x.roundRect(-30, -42, 60, 84, 6); else x.rect(-30, -42, 60, 84); x.fill();
     x.fillStyle = '#F6E9D6'; x.font = '700 22px "Yuji Syuku", "Hiragino Mincho ProN", "Yu Mincho", serif'; x.textAlign = 'center'; x.textBaseline = 'middle';
     ['ツ', 'ナ', 'ギ'].forEach((c, i) => x.fillText(c, 0, -24 + i * 24)); x.restore();
   });
 }
-function sky({ fill, x }, h, dark = BERO_D) {
+export function sky({ fill, x }, h, dark = BERO_D) {
   fill((p) => block(x, [[0, 0], [PW, 0], [PW, h], [0, h]], lg(x, 0, 0, 0, h, [[0, dark], [0.45, 'rgba(70,110,190,0.55)'], [1, 'rgba(243,234,211,0)']]), p));
 }
-function sun({ fill, x }, cx, cy, r) { fill((p) => block(x, ellipse(cx, cy, r, r), SHU, p, { a: 0.9 })); }
-function clouds({ line, x }, y, xs) {
+export function sun({ fill, x }, cx, cy, r) { fill((p) => block(x, ellipse(cx, cy, r, r), SHU, p, { a: 0.9 })); }
+export function clouds({ line, x }, y, xs) {
   xs.forEach((cx, i) => line((p) => { brush(x, smooth([[cx - 70, y + i * 8], [cx - 30, y - 14 + i * 8], [cx + 10, y + i * 8], [cx + 50, y - 12 + i * 8], [cx + 90, y + i * 8]]), 4, p, { a: 0.55, color: '#5B6FA8' }); }));
 }
 /** Mt Tsukuba (筑波山): two peaks, Nantai (west) and the slightly higher Nyotai (east); 紫峰, the purple mountain */
-function tsukuba({ fill, line, x }, cx, base, s, a = 1) {
+export function tsukuba({ fill, line, x }, cx, base, s, a = 1) {
   const pts = smooth([[-1.6, 0], [-1.05, -0.32], [-0.62, -0.78], [-0.42, -0.86], [-0.2, -0.66], [0.05, -0.6], [0.3, -0.84], [0.5, -0.9], [0.72, -0.62], [1.2, -0.28], [1.7, 0]].map(([u, v]) => [cx + u * s, base + v * s]), false, 6);
   const poly = [...pts, [cx + 1.7 * s, base + 2], [cx - 1.6 * s, base + 2]];
   fill((p) => block(x, poly, lg(x, 0, base - 0.9 * s, 0, base, [[0, '#5E4B9C'], [0.6, '#9C8CCB'], [1, 'rgba(200,190,225,0.35)']]), p, { a }));
   line((p) => brush(x, pts, 5, p, { a: 0.75 * a }));
 }
-function ground({ fill, line, x }, y, col = '#7FA65A', tufts = [90, 330, 560, 1010, 1130]) {
+export function ground({ fill, line, x }, y, col = '#7FA65A', tufts = [90, 330, 560, 1010, 1130]) {
   const top = smooth([[-20, y + 10], [250, y - 12], [600, y + 6], [900, y - 10], [1220, y + 4]]);
   fill((p) => block(x, [...top, [PW + 20, PH + 20], [-20, PH + 20]], lg(x, 0, y - 10, 0, PH, [[0, col], [1, '#4E7A3A']]), p));
   line((p) => brush(x, top, 4, p, { a: 0.7 }));
   tufts.forEach((gx, i) => line((p) => { for (let k = -1; k <= 1; k++) brush(x, smooth([[gx + k * 9, y + 40 + (i % 2) * 30], [gx + k * 13, y + 22 + (i % 2) * 30], [gx + k * 18, y + 8 + (i % 2) * 30]]), 3, p, { a: 0.6, color: '#2F4A22' }); }));
 }
 function pondShape(cx, cy, rx, ry) { return smooth(ellipse(cx, cy, rx, ry, 0, 10).map(([a, b], i) => [a + Math.sin(i * 2.1) * rx * 0.05, b + Math.cos(i * 1.7) * ry * 0.06]), true, 6); }
-function pond(api, cx, cy, rx, ry) {
+export function pond(api, cx, cy, rx, ry) {
   const { fill, line, x, life } = api; const sh = pondShape(cx, cy, rx, ry);
   fill((p) => block(x, sh, rg(x, cx, cy - ry * 0.2, Math.min(rx, ry) * 0.1, Math.max(rx, ry), [[0, '#9CC8E0'], [0.6, '#4E86BF'], [1, '#22508F']]), p));
   /* ripples: rings that spread and fade, at quiet random spots */
@@ -170,7 +171,7 @@ function pond(api, cx, cy, rx, ry) {
   });
   return sh;
 }
-function lily(api, cx, cy, r, rot = 0, flower = false) {
+export function lily(api, cx, cy, r, rot = 0, flower = false) {
   const { fill, line, x } = api; const pts = [];
   for (let i = 0; i <= 30; i++) { const a = rot + 0.35 + (i / 30) * (6.2832 - 0.7); pts.push([cx + Math.cos(a) * r, cy + Math.sin(a) * r * 0.62]); }
   pts.push([cx, cy]);
@@ -182,7 +183,7 @@ function lily(api, cx, cy, r, rot = 0, flower = false) {
     x.beginPath(); x.arc(0, -r * 0.05, r * 0.09, 0, 6.2832); x.fillStyle = '#F2C14E'; x.fill(); x.restore();
   });
 }
-function rock(api, cx, cy, s) {
+export function rock(api, cx, cy, s) {
   const { fill, line, x } = api; const sh = smooth([[-1, 0.4], [-0.9, -0.2], [-0.5, -0.6], [0.1, -0.75], [0.6, -0.45], [1, 0.05], [0.9, 0.4]].map(([u, v]) => [cx + u * s, cy + v * s]), true, 5);
   fill((p) => block(x, sh, lg(x, cx, cy - s, cx, cy + s * 0.4, [[0, '#B9B3A6'], [1, '#6F6A60']]), p));
   line((p) => brush(x, sh, 6, p, { closed: true }));
@@ -258,7 +259,7 @@ function swim(api, k) { const { fill, x, life } = api; fill((p) => { const q = k
    arms and feet below use fl. */
 const TSU_BODY = smooth([[-0.36, 0.46], [-0.44, 0.22], [-0.42, -0.05], [-0.34, -0.3], [-0.27, -0.46], [-0.19, -0.5], [-0.11, -0.42], [0.02, -0.37], [0.13, -0.51], [0.22, -0.58], [0.29, -0.5], [0.36, -0.28], [0.43, -0.02], [0.45, 0.24], [0.37, 0.46], [0.2, 0.53], [0, 0.54], [-0.2, 0.53]], true, 6);
 /** Tsunagi in ink and Prussian blue. pose: wave | point | search | happy | up | stand; h = height in px */
-function tsunagi(api, cx, cy, h, pose = 'stand', o = {}) {
+export function tsunagi(api, cx, cy, h, pose = 'stand', o = {}) {
   const { fill, line, x, life } = api; const fl = o.flip ? -1 : 1;
   const bob = Math.sin(life * 2.2) * h * 0.008; const Y = cy + bob; const S = h;
   const P = (u, v) => [cx + u * S * fl, Y + v * S];
@@ -301,7 +302,7 @@ function tsunagi(api, cx, cy, h, pose = 'stand', o = {}) {
 }
 
 /* ---------- little extras ---------- */
-function hearts({ fill, x, life }, cx, cy) {
+export function hearts({ fill, x, life }, cx, cy) {
   fill((p) => {
     for (let k = 0; k < 3; k++) {
       const cyc = (life * 0.4 + k / 3) % 1; const hx = cx + Math.sin(k * 2 + life) * 18 + k * 26, hy = cy - cyc * 120; const s = 14 + k * 3;
@@ -310,7 +311,7 @@ function hearts({ fill, x, life }, cx, cy) {
     }
   });
 }
-function inkText({ line, x }, txt, cx, cy, size, rot = 0) {
+export function inkText({ line, x }, txt, cx, cy, size, rot = 0) {
   line((p) => { x.save(); x.globalAlpha *= ease(p); x.translate(cx, cy); x.rotate(rot); x.font = `700 ${size}px "Yuji Syuku", "Hiragino Mincho ProN", "Yu Mincho", serif`; x.textAlign = 'center'; x.textBaseline = 'middle'; x.fillStyle = INK; x.fillText(txt, 0, 0); x.restore(); });
 }
 export function sparkles(x, cx, cy, life, r = 60) {
@@ -320,7 +321,7 @@ export function sparkles(x, cx, cy, life, r = 60) {
     for (let i = 0; i < 8; i++) { const rr = i % 2 ? s * 0.35 : s; x.lineTo(Math.cos(i * 0.785) * rr, Math.sin(i * 0.785) * rr); } x.closePath(); x.fill(); x.restore();
   }
 }
-function koinobori({ fill, line, x, life }, poleX, topY, groundY) {
+export function koinobori({ fill, line, x, life }, poleX, topY, groundY) {
   line((p) => brush(x, [[poleX, groundY], [poleX, topY]], 9, p, { color: '#5A4632' }));
   fill((p) => block(x, ellipse(poleX, topY - 8, 11, 11), '#E5AE2E', p));
   const carp = [[80, 0, '#2A2730', '#4A4250', 280], [190, 1.1, SHU, '#F07A4A', 235], [290, 2.2, '#2F67C8', '#6E9BE6', 190]];
@@ -382,3 +383,184 @@ const SCENES = [
     tsunagi(a, 300, 600, 220, 'up'); clouds(a, 90, [1050]); },
 ];
 export const PAGE_COUNT = SCENES.length;
+
+/* =====================================================================
+   🦊🐇🦝🐦 Critter Tales: one two-panel story for each creature on the island, in the same
+   sumi-e / woodblock hand as "Tsunagi and the Koi". Opened by tapping a creature twice.
+   The text lives in data/critterTales.ts; the order here matches its pages.
+   ===================================================================== */
+const INU = { fox: ['#E08A3C', '#FBE6CF'], tanuki: ['#8A5A36', '#E7CFA6'] };
+
+/** a sitting fox or tanuki, seen from the side; kind: 'fox' | 'tanuki' */
+function beast({ fill, line, x, life }, cx, cy, h, kind, o = {}) {
+  const [c1, c2] = INU[kind]; const fl = o.flip ? -1 : 1; const S = h;
+  const breathe = Math.sin(life * 2.4) * S * 0.008; const Y = cy + breathe;
+  const P = (u, v) => [cx + u * S * fl, Y + v * S];
+  /* brush tail (fox) or ringed tail (tanuki), behind the body */
+  if (kind === 'fox') {
+    const t = [];
+    for (let i = 0; i <= 14; i++) { const f = i / 14; const a = 2.5 - f * 2.2 + Math.sin(life * 1.6) * 0.18 * f; t.push(P(0.3 + Math.cos(a) * 0.55 * f, 0.3 - Math.sin(a) * 0.55 * f)); }
+    line((p) => brush(x, smooth(t), S * 0.26, p, { color: c1, a: 1 }));
+    line((p) => brush(x, smooth(t.slice(10)), S * 0.17, p, { color: c2, a: 1 }));
+  } else {
+    const t = [];
+    for (let i = 0; i <= 12; i++) { const f = i / 12; const a = 2.4 - f * 1.5 + Math.sin(life * 1.3) * 0.15 * f; t.push(P(0.3 + Math.cos(a) * 0.5 * f, 0.3 - Math.sin(a) * 0.5 * f)); }
+    const pts = smooth(t);
+    line((p) => brush(x, pts, S * 0.2, p, { color: c1 }));
+    [4, 10, 16].forEach((i) => line((p) => { const q = pts[Math.min(pts.length - 1, i * 2)]; if (q) { x.save(); x.globalAlpha *= ease(p); x.beginPath(); x.arc(q[0], q[1], S * 0.085, 0, 6.2832); x.fillStyle = '#3B2A20'; x.fill(); x.restore(); } }));
+  }
+  /* body: a soft sitting teardrop */
+  const body = smooth([[-0.3, 0.42], [-0.34, 0.1], [-0.26, -0.16], [-0.06, -0.3], [0.16, -0.22], [0.3, 0.04], [0.34, 0.3], [0.26, 0.45], [0, 0.48]].map(([u, v]) => P(u, v)), true, 6);
+  fill((p) => block(x, body, c1, p));
+  fill((p) => block(x, smooth([[-0.3, 0.2], [-0.34, 0.1], [-0.26, -0.16], [-0.06, -0.3], [0.16, -0.22], [0.26, 0.0], [0.1, 0.1]].map(([u, v]) => P(u, v)), true, 6), shade(c1, 1.12), p, { a: 0.55 }));
+  line((p) => brush(x, body, Math.max(2, S * 0.02), p, { closed: true, wob: 0.22 }));
+  fill((p) => block(x, smooth([[-0.1, 0.46], [0.02, 0.2], [0.2, 0.3], [0.2, 0.47]].map(([u, v]) => P(u, v)), true, 5), c2, p, { a: 0.9 }));
+  /* head */
+  const hp = P(0.06, -0.42);
+  const head = smooth([[-0.25, 0.08], [-0.2, -0.12], [0, -0.22], [0.2, -0.12], [0.26, 0.06], [0.14, 0.22], [-0.1, 0.22]].map(([u, v]) => [hp[0] + u * S * fl, hp[1] + v * S]), true, 6);
+  fill((p) => block(x, head, c1, p));
+  /* ears */
+  [-1, 1].forEach((sd) => {
+    const e = kind === 'fox'
+      ? [[sd * 0.13, -0.18], [sd * 0.2, -0.42], [sd * 0.3, -0.14]]
+      : [[sd * 0.15, -0.16], [sd * 0.24, -0.33], [sd * 0.33, -0.12]];
+    const pts = smooth(e.map(([u, v]) => [hp[0] + u * S * fl, hp[1] + v * S]), true, 5);
+    fill((p) => block(x, pts, c1, p)); line((p) => brush(x, pts, S * 0.016, p, { closed: true, a: 0.8 }));
+  });
+  line((p) => brush(x, head, Math.max(2, S * 0.02), p, { closed: true, wob: 0.2 }));
+  /* snout, mask, eyes */
+  fill((p) => {
+    const e = ease(p); x.save(); x.globalAlpha *= e;
+    const snout = kind === 'fox' ? 0.3 : 0.24;
+    x.beginPath(); x.ellipse(hp[0] + snout * S * fl * 0.6, hp[1] + S * 0.06, S * 0.16, S * 0.1, 0, 0, 6.2832); x.fillStyle = c2; x.fill();
+    if (kind === 'tanuki') for (const sd of [-1, 1]) { x.beginPath(); x.ellipse(hp[0] + sd * S * 0.13 * fl, hp[1] - S * 0.03, S * 0.1, S * 0.07, sd * 0.3, 0, 6.2832); x.fillStyle = '#3B2A20'; x.fill(); }
+    for (const sd of [-1, 1]) {
+      const ex = hp[0] + sd * S * 0.12 * fl, ey = hp[1] - S * 0.03;
+      if (o.happy) { x.strokeStyle = INK; x.lineWidth = S * 0.022; x.beginPath(); x.arc(ex, ey + S * 0.02, S * 0.05, Math.PI * 1.15, Math.PI * 1.85); x.stroke(); }
+      else { x.beginPath(); x.arc(ex, ey, S * 0.042, 0, 6.2832); x.fillStyle = INK; x.fill(); x.beginPath(); x.arc(ex + S * 0.015, ey - S * 0.015, S * 0.015, 0, 6.2832); x.fillStyle = '#FFF'; x.fill(); }
+    }
+    x.beginPath(); x.ellipse(hp[0] + snout * S * fl, hp[1] + S * 0.06, S * 0.035, S * 0.028, 0, 0, 6.2832); x.fillStyle = INK; x.fill();
+    if (kind === 'tanuki' && o.leaf) { x.save(); x.translate(hp[0], hp[1] - S * 0.26); x.rotate(-0.3); x.beginPath(); x.ellipse(0, 0, S * 0.14, S * 0.05, 0, 0, 6.2832); x.fillStyle = '#4FB47A'; x.fill(); x.strokeStyle = 'rgba(28,26,34,0.5)'; x.lineWidth = 1.4; x.stroke(); x.restore(); }
+    x.restore();
+  });
+}
+
+/** a moon rabbit; pose: 'sit' | 'hop' */
+function bunny({ fill, line, x, life }, cx, cy, h, pose = 'sit', o = {}) {
+  const fl = o.flip ? -1 : 1; const S = h;
+  const air = pose === 'hop' ? Math.abs(Math.sin(life * 3)) : 0;
+  const Y = cy - air * S * 0.35 + (pose === 'sit' ? Math.sin(life * 2.2) * S * 0.01 : 0);
+  const P = (u, v) => [cx + u * S * fl, Y + v * S];
+  const WHITE = '#F7F3FF';
+  fill((p) => { const e = ease(p) * (1 - air * 0.5); x.save(); x.globalAlpha *= 0.2 * e; x.beginPath(); x.ellipse(cx, cy + S * 0.5, S * 0.33, S * 0.08, 0, 0, 6.2832); x.fillStyle = '#0B2A1E'; x.fill(); x.restore(); });
+  const body = smooth([[-0.3, 0.44], [-0.33, 0.14], [-0.22, -0.14], [0, -0.26], [0.22, -0.12], [0.32, 0.16], [0.28, 0.45], [0, 0.5]].map(([u, v]) => P(u, v)), true, 6);
+  fill((p) => block(x, body, '#FFFFFF', p));
+  fill((p) => block(x, smooth([[-0.3, 0.44], [-0.33, 0.2], [-0.2, 0.3], [-0.1, 0.5]].map(([u, v]) => P(u, v)), true, 5), '#DCD7F0', p, { a: 0.8 }));
+  line((p) => brush(x, body, Math.max(2, S * 0.02), p, { closed: true, wob: 0.22 }));
+  const hp = P(0.08, -0.42);
+  const head = smooth([[-0.22, 0.06], [-0.16, -0.14], [0.04, -0.2], [0.22, -0.08], [0.22, 0.1], [0.06, 0.2], [-0.12, 0.18]].map(([u, v]) => [hp[0] + u * S * fl, hp[1] + v * S]), true, 6);
+  /* ears, laid back a little when hopping */
+  [-1, 1].forEach((sd) => {
+    const lean = pose === 'hop' ? 0.1 : 0.04;
+    const e = smooth([[sd * 0.07 - lean, -0.1], [sd * 0.13 - lean * 2.2, -0.46], [sd * 0.22 - lean * 2.2, -0.48], [sd * 0.2 - lean * 0.6, -0.08]].map(([u, v]) => [hp[0] + u * S * fl, hp[1] + v * S]), true, 6);
+    fill((p) => block(x, e, WHITE, p)); line((p) => brush(x, e, S * 0.016, p, { closed: true, a: 0.75 }));
+    fill((p) => block(x, e.map(([a, b]) => [hp[0] + (a - hp[0]) * 0.55, hp[1] + (b - hp[1]) * 0.85]), '#F2A6B8', p, { a: 0.85 }));
+  });
+  fill((p) => block(x, head, '#FFFFFF', p)); line((p) => brush(x, head, Math.max(2, S * 0.02), p, { closed: true, wob: 0.2 }));
+  fill((p) => {
+    const e = ease(p); x.save(); x.globalAlpha *= e;
+    for (const sd of [-1, 1]) {
+      const ex = hp[0] + sd * S * 0.1 * fl, ey = hp[1] - S * 0.02;
+      if (o.happy) { x.strokeStyle = INK; x.lineWidth = S * 0.022; x.beginPath(); x.arc(ex, ey + S * 0.02, S * 0.05, Math.PI * 1.15, Math.PI * 1.85); x.stroke(); }
+      else { x.beginPath(); x.arc(ex, ey, S * 0.04, 0, 6.2832); x.fillStyle = INK; x.fill(); x.beginPath(); x.arc(ex + S * 0.014, ey - S * 0.014, S * 0.014, 0, 6.2832); x.fillStyle = '#FFF'; x.fill(); }
+    }
+    x.beginPath(); x.ellipse(hp[0] + S * 0.2 * fl, hp[1] + S * 0.06, S * 0.03, S * 0.024, 0, 0, 6.2832); x.fillStyle = '#F2A6B8'; x.fill();
+    x.beginPath(); x.arc(cx - S * 0.3 * fl, Y + S * 0.3, S * 0.09, 0, 6.2832); x.fillStyle = WHITE; x.fill(); x.strokeStyle = 'rgba(28,26,34,0.5)'; x.lineWidth = 1.5; x.stroke();
+    x.restore();
+  });
+}
+
+/** a sparrow; pose: 'perch' | 'fly' */
+function sparrowPic({ fill, line, x, life }, cx, cy, h, pose = 'perch', o = {}) {
+  const fl = o.flip ? -1 : 1; const S = h;
+  const Y = cy + (pose === 'fly' ? Math.sin(life * 2.6) * S * 0.12 : Math.sin(life * 2.2) * S * 0.015);
+  const P = (u, v) => [cx + u * S * fl, Y + v * S];
+  const body = smooth([[-0.42, 0.06], [-0.2, -0.22], [0.1, -0.3], [0.36, -0.14], [0.42, 0.1], [0.2, 0.3], [-0.14, 0.3]].map(([u, v]) => P(u, v)), true, 6);
+  fill((p) => block(x, body, '#6D7FA8', p));
+  fill((p) => block(x, smooth([[-0.3, 0.1], [-0.05, 0.02], [0.2, 0.1], [0.1, 0.3], [-0.14, 0.3]].map(([u, v]) => P(u, v)), true, 5), '#F2E6C8', p));
+  const wing = smooth((pose === 'fly'
+    ? [[-0.1, -0.1], [0.05, -0.55 - Math.sin(life * 9) * 0.2], [0.3, -0.2], [0.14, 0.02]]
+    : [[-0.12, -0.08], [0.1, -0.12], [0.28, 0.06], [0.0, 0.14]]).map(([u, v]) => P(u, v)), true, 6);
+  fill((p) => block(x, wing, '#55678F', p)); line((p) => brush(x, wing, S * 0.018, p, { closed: true, a: 0.8 }));
+  line((p) => brush(x, body, Math.max(2, S * 0.022), p, { closed: true, wob: 0.2 }));
+  fill((p) => {
+    const e = ease(p); x.save(); x.globalAlpha *= e;
+    const [hx2, hy2] = P(0.3, -0.16);
+    x.beginPath(); x.arc(hx2, hy2, S * 0.05, 0, 6.2832); x.fillStyle = INK; x.fill();
+    x.beginPath(); x.arc(hx2 + S * 0.018, hy2 - S * 0.018, S * 0.018, 0, 6.2832); x.fillStyle = '#FFF'; x.fill();
+    x.beginPath(); x.moveTo(P(0.42, -0.14)[0], P(0.42, -0.14)[1]); x.lineTo(P(0.6, -0.08)[0], P(0.6, -0.08)[1]); x.lineTo(P(0.42, -0.04)[0], P(0.42, -0.04)[1]); x.closePath(); x.fillStyle = '#E8B24A'; x.fill();
+    x.restore();
+  });
+}
+
+const torii = ({ fill, line, x }, cx, base, S) => {
+  const post = (u) => [[cx + u * S - 0.065 * S, base], [cx + u * S + 0.065 * S, base], [cx + u * S * 0.9 + 0.05 * S, base - S], [cx + u * S * 0.9 - 0.05 * S, base - S]];
+  [-0.42, 0.42].forEach((u) => { fill((p) => block(x, post(u), SHU, p)); line((p) => brush(x, [post(u)[0], post(u)[3]], S * 0.025, p, { a: 0.45 })); });
+  /* 貫 (nuki), the straight beam */
+  fill((p) => block(x, [[cx - 0.5 * S, base - S * 0.72], [cx + 0.5 * S, base - S * 0.72], [cx + 0.5 * S, base - S * 0.86], [cx - 0.5 * S, base - S * 0.86]], '#B8382A', p));
+  /* 笠木 (kasagi), the top beam, with its gentle upward curve */
+  fill((p) => {
+    const top = [], bot = [];
+    for (let i = 0; i <= 16; i++) { const f = i / 16; const px = cx + (f - 0.5) * 1.5 * S; const lift = Math.pow(Math.abs(f - 0.5) * 2, 2) * S * 0.1; top.push([px, base - S * 1.14 - lift]); bot.push([px, base - S * 1.0 - lift]); }
+    block(x, [...top, ...bot.reverse()], SHU, p);
+  });
+  fill((p) => block(x, [[cx - 0.1 * S, base - S * 0.6], [cx + 0.1 * S, base - S * 0.6], [cx + 0.1 * S, base - S * 0.78], [cx - 0.1 * S, base - S * 0.78]], '#EFE2C2', p));
+};
+
+/** one two-panel tale per creature, in the order of data/critterTales.ts */
+export const TALE_SCENES = {
+  /* 🦊 the shrine fox */
+  fox: [
+    (a) => { sky(a, 260); torii(a, 430, 560, 200); ground(a, 430, '#86AF60', [120, 900, 1120]); beast(a, 760, 500, 330, 'fox'); inkText(a, '？', 950, 300, 80, 0.1); },
+    (a) => { sky(a, 240); sun(a, 1020, 140, 55); torii(a, 430, 560, 200); ground(a, 430, '#8DB367', [120, 1120]);
+      beast(a, 700, 505, 320, 'fox', { happy: true }); tsunagi(a, 1010, 520, 240, 'wave', { flip: true }); hearts(a, 860, 300); },
+  ],
+  /* 🐇 the moon rabbits */
+  rabbit: [
+    (a) => { sky(a, 420, '#1C3270'); fill_moon(a, 980, 170, 80); tsukuba(a, 420, 470, 190, 0.8); ground(a, 450, '#5B7F4E', [100, 1100]);
+      bunny(a, 560, 520, 300, 'sit'); bunny(a, 790, 530, 265, 'sit', { flip: true }); },
+    (a) => { sky(a, 420, '#1C3270'); fill_moon(a, 980, 170, 80); ground(a, 460, '#5B7F4E', [120, 1080]);
+      bunny(a, 480, 530, 290, 'hop'); bunny(a, 760, 530, 260, 'hop', { happy: true });
+      a.fill((p) => sparkles(a.x, 980, 170, a.life, 120 * ease(p))); },
+  ],
+  /* 🦝 the tanuki */
+  tanuki: [
+    (a) => { sky(a, 230); ground(a, 300, '#7FA65A', [80, 560, 1140]); tree(a, 300, 300, 230); tree(a, 1000, 320, 200);
+      beast(a, 640, 540, 330, 'tanuki', { leaf: true }); inkText(a, 'ぽん', 900, 330, 70, -0.12); },
+    (a) => { sky(a, 230); ground(a, 300, '#7FA65A', [80, 1140]); tree(a, 260, 310, 210);
+      beast(a, 560, 540, 330, 'tanuki', { happy: true }); tsunagi(a, 930, 520, 250, 'happy', { flip: true });
+      a.fill((p) => sparkles(a.x, 750, 400, a.life, 140 * ease(p))); },
+  ],
+  /* 🐦 the sparrows */
+  sparrow: [
+    (a) => { sky(a, 300); sun(a, 220, 140, 50); ground(a, 480, '#86AF60', [120, 1120]); tree(a, 850, 480, 300);
+      sparrowPic(a, 700, 300, 190, 'perch'); sparrowPic(a, 930, 250, 165, 'perch', { flip: true }); inkText(a, 'チチッ', 450, 230, 60, -0.1); },
+    (a) => { sky(a, 330); tsukuba(a, 640, 520, 200, 0.75); ground(a, 500, '#8DB367', [100, 1100]);
+      sparrowPic(a, 430, 230, 180, 'fly'); sparrowPic(a, 690, 170, 160, 'fly', { flip: true }); sparrowPic(a, 900, 260, 150, 'fly');
+      tsunagi(a, 300, 580, 230, 'up'); },
+  ],
+};
+
+/** the moon */
+function fill_moon({ fill, x }, cx, cy, r) {
+  fill((p) => { const e = ease(p); x.save(); x.globalAlpha *= e; const g = rg(x, cx - r * 0.3, cy - r * 0.3, r * 0.1, r, [[0, '#FFFBE8'], [1, '#EFE2B4']]); x.beginPath(); x.arc(cx, cy, r, 0, 6.2832); x.fillStyle = g; x.fill(); x.restore(); });
+}
+/** a round island tree */
+function tree({ fill, line, x, life }, cx, base, h) {
+  const sway = Math.sin(life * 1.1 + cx) * 0.02;
+  const tr = [[cx - h * 0.06, base], [cx + h * 0.06, base], [cx + h * 0.05 + sway * h, base - h * 0.45], [cx - h * 0.05 + sway * h, base - h * 0.45]];
+  fill((p) => block(x, tr, '#8A6240', p)); line((p) => brush(x, [tr[0], tr[3]], h * 0.03, p, { a: 0.5 }));
+  const cr = smooth(ellipse(cx + sway * h, base - h * 0.62, h * 0.34, h * 0.3, 0, 9), true, 6);
+  fill((p) => block(x, cr, lg(x, 0, base - h, 0, base - h * 0.4, [[0, '#7DC46A'], [1, '#3F7A3E']]), p));
+  line((p) => brush(x, cr, h * 0.025, p, { closed: true, wob: 0.3 }));
+}
