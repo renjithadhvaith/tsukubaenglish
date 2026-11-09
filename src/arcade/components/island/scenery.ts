@@ -229,6 +229,8 @@ export type Dragons = {
       off, so the stage can stop drawing exactly as it did before (the nap is the battery saver). */
   update: (now: number, awake?: boolean) => boolean;
   theme: (night: boolean) => void;
+  /** 🐉 the dragons in the air right now, for the stage's tap test (a tap = a happy loop, a second tap = their tale) */
+  actors: () => CritterActor[];
 };
 /** 🦊 the island's little residents: they bob and twitch, but never keep the stage drawing on their own */
 /** one tappable creature: its group in the scene, which tale it tells, and a small reaction when it is tapped */
@@ -303,7 +305,13 @@ function buildDragons(T: any, scene: any, kit: ClayKit, rnd: () => number): Drag
     to: [0, 0, 0] as number[],
     bob: 0,
     beat: 0,
+    greetT: 0,
   }));
+  /* each dragon answers a tap with a happy barrel roll */
+  const actorsAll: CritterActor[] = fleet.map((d) => {
+    d.g.userData.critter = 'dragon';
+    return { key: 'dragon', root: d.g, greet: (now: number) => { d.greetT = now; } };
+  });
 
   const launch = (d: (typeof fleet)[number], now: number) => {
     const east = rnd() < 0.5;                       /* which way across the sky */
@@ -342,6 +350,10 @@ function buildDragons(T: any, scene: any, kit: ClayKit, rnd: () => number): Drag
       /* nose into the direction of travel, and bank a little as it bobs */
       const dx = d.to[0]! - d.from[0]!;
       d.g.rotation.set(Math.cos(k * Math.PI * 3) * -0.18, dx > 0 ? -Math.PI / 2 : Math.PI / 2, 0);
+      /* tapped: one barrel roll and a little hop up */
+      const gk = d.greetT ? (now - d.greetT) / 900 : 1;
+      if (gk < 1) { d.g.rotation.z = gk * Math.PI * 2 * (dx > 0 ? 1 : -1); d.g.position.y += Math.sin(gk * Math.PI) * 0.5; }
+      else d.greetT = 0;
       const flap = Math.sin((now - d.at) / 1000 * d.beat * Math.PI * 2);
       /* index 0 is the left wing (−X): a positive turn about Z would push it DOWN, so it takes the minus */
       d.wings.forEach((w, i) => (w.rotation.z = (i ? 1 : -1) * (0.32 + flap * 0.62)));
@@ -353,7 +365,7 @@ function buildDragons(T: any, scene: any, kit: ClayKit, rnd: () => number): Drag
     belly.color.set(night ? 0x8277b8 : 0xc3aef0);
     wingM.color.set(night ? 0x6d5aa8 : 0xa78ce4);
   };
-  return { update, theme };
+  return { update, theme, actors: () => fleet.filter((d) => d.at >= 0 && d.g.visible).map((d) => actorsAll[fleet.indexOf(d)]!) };
 }
 
 /* 🦊🐇🐦 The island's residents (2026-11). Small clay creatures from Japanese folklore, set around the island
