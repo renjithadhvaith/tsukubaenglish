@@ -641,6 +641,8 @@ export function makeIslandTsu(
     spin,
     point,
     book,
+    /** the little clay book's group while it is on the ground, so the stage can let a tap on it open the story */
+    bookHit: () => (bookObj.visible() ? bookObj.root : null),
     screenBox,
     dist: () => Math.hypot(px, pz + 1.4),
     theme,

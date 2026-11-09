@@ -107,7 +107,14 @@ export type Dragons = {
   theme: (night: boolean) => void;
 };
 /** 🦊 the island's little residents: they bob and twitch, but never keep the stage drawing on their own */
-export type Critters = { update: (now: number) => void; theme: (night: boolean) => void };
+/** one tappable creature: its group in the scene, which tale it tells, and a small reaction when it is tapped */
+export type CritterActor = { key: string; root: any; greet: (now: number) => void };
+export type Critters = {
+  update: (now: number) => void;
+  theme: (night: boolean) => void;
+  /** every creature's group, for the stage's tap test (tsukubastage.tsx) */
+  actors: CritterActor[];
+};
 export type Scenery = {
   island: any;
   sky: any;
@@ -331,20 +338,85 @@ function buildCritters(T: any, scene: any, island: any, kit: ClayKit): Critters 
   /* A shade under half Tsunagi's height, so a child can see what each one is without them stealing the scene.
      Each one is built facing −Z, and the student is at +Z, so every turn is about half a circle: the creatures
      look out at the class rather than showing it their tails. */
+  type Wanderer = { key: string; g: any; hx: number; hz: number; r: number; speed: number; hop: number; air: number; home: number;
+    x: number; z: number; tx: number; tz: number; turn: number; t0: number; dur: number; rest: number; face: number; greetT: number };
+  const walkers: Wanderer[] = [];
+  const add = (key: string, g: any, r: number, speed: number, hop: number, air: number) => {
+    const w: Wanderer = { key, g, hx: g.position.x, hz: g.position.z, r, speed, hop, air, home: g.rotation.y,
+      x: g.position.x, z: g.position.z, tx: g.position.x, tz: g.position.z, turn: g.rotation.y, t0: 0, dur: 0, rest: 1200 + Math.random() * 4000, face: g.rotation.y, greetT: 0 };
+    walkers.push(w); return w;
+  };
+  const pickSpot = (w: Wanderer, now: number) => {
+    const a = Math.random() * 6.2832, d = w.r * (0.35 + Math.random() * 0.65);
+    w.tx = w.hx + Math.cos(a) * d; w.tz = w.hz + Math.sin(a) * d;
+    const dist = Math.hypot(w.tx - w.x, w.tz - w.z);
+    w.dur = Math.max(420, (dist / w.speed) * 1000); w.t0 = now;
+    w.turn = Math.atan2(w.tx - w.x, w.tz - w.z) + Math.PI; /* the models are built facing −Z */
+  };
+  const actors: CritterActor[] = [];
+
+  /** turn to the class and bob: the creature's answer to a tap */
+  const greetOf = (w: Wanderer) => (now: number) => { w.greetT = now; w.rest = Math.max(w.rest, 1); w.dur = 0; w.tx = w.x; w.tz = w.z; };
+
   const F = Math.PI;
-  kitsune(-2.05, 2.5, F - 0.55).scale.setScalar(1.45);
-  rabbit(2.4, 1.3, F + 0.3).scale.setScalar(1.5);
-  rabbit(2.9, 1.0, F - 0.25).scale.setScalar(1.35);
-  tanuki(-4.35, 1.15, F - 0.75).scale.setScalar(1.45);
-  sparrow(4.4, 0, 2.3, F + 0.8).scale.setScalar(1.5);
-  sparrow(-0.95, 0, 6.1, F - 0.5).scale.setScalar(1.5);
+  const place = (key: string, g: any, scale: number, r: number, speed: number, hop: number, air: number) => {
+    g.scale.setScalar(scale); g.userData.sy = g.scale.y; g.userData.critter = key;
+    actors.push({ key, root: g, greet: greetOf(add(key, g, r, speed, hop, air)) });
+  };
+  place('fox', kitsune(-2.05, 2.5, F - 0.55), 1.45, 0.75, 0.5, 0, 0);
+  place('rabbit', rabbit(2.4, 1.3, F + 0.3), 1.5, 0.85, 0.8, 0.12, 0);
+  place('rabbit', rabbit(2.9, 1.0, F - 0.25), 1.35, 0.8, 0.75, 0.1, 0);
+  place('tanuki', tanuki(-4.35, 1.15, F - 0.75), 1.45, 0.7, 0.45, 0, 0);
+  place('sparrow', sparrow(4.4, 0, 2.3, F + 0.8), 1.5, 1.0, 1.1, 0, 0.35);
+  place('sparrow', sparrow(-0.95, 0, 6.1, F - 0.5), 1.5, 0.9, 1.0, 0, 0.3);
 
   parts.forEach((p) => (p.o.userData.y0 = p.o.position.y));
+
+  /* 🚶 Going about their day (2026-11). Each creature wanders inside a small circle around the spot it was
+     built on, in the same stop-motion clock as Tsunagi: a rabbit hops (a real arc, ears laid back), a fox and a
+     tanuki pad along the ground, a sparrow flutters low and lands. Between walks they rest for a few seconds and
+     just breathe. Nothing here ever reports itself as busy, so the island still goes quiet during the nap.
+     A tap makes the one you touched turn to the class and do a little greeting hop. */
   const update = (now: number) => {
     parts.forEach((p, i) => {
       const a = Math.sin(now * p.k + i * 1.7);
       p.o.rotation.x = a * p.r * 0.5;                      /* a slow nod, an ear flick, a tail sway */
       p.o.position.y = p.o.userData.y0 + Math.abs(a) * p.r * 0.02;
+    });
+    walkers.forEach((w) => {
+      const greet = now - w.greetT; const greeting = w.greetT > 0 && greet < 1400;
+      w.g.rotation.y = ((w.g.rotation.y % 6.2832) + 6.2832) % 6.2832; /* keep the turn in one lap, so a tap always takes the short way round */
+      if (greeting) {
+        /* face the class (+Z), hop twice, then go back to wandering */
+        const want = Math.PI; let d = want - w.g.rotation.y;
+        while (d > Math.PI) d -= 6.2832; while (d < -Math.PI) d += 6.2832;
+        w.g.rotation.y += d * 0.25;
+        const b = Math.max(0, Math.sin((greet / 1400) * Math.PI * 2));
+        w.g.position.y = terrainY(w.x, w.z) + b * (w.hop > 0 ? w.hop * 1.3 : 0.06);
+        w.g.scale.y = w.g.userData.sy * (1 + b * 0.08); /* a small squash-and-stretch, like Tsunagi's hop */
+        return;
+      }
+      if (w.g.scale.y !== w.g.userData.sy) w.g.scale.y = w.g.userData.sy;
+      if (!w.dur) { /* resting */
+        w.rest -= 83;
+        if (w.rest <= 0) { pickSpot(w, now); w.rest = 2200 + Math.random() * 6000; }
+        w.g.position.y = terrainY(w.x, w.z);
+        return;
+      }
+      const f = Math.min(1, (now - w.t0) / w.dur);
+      const px = w.x + (w.tx - w.x) * f, pz = w.z + (w.tz - w.z) * f;
+      let y = terrainY(px, pz);
+      if (w.hop > 0) { /* a rabbit: four hops along the way, up and down */
+        const k = (f * 4) % 1; y += Math.sin(k * Math.PI) * w.hop;
+      } else if (w.air > 0) { /* a sparrow: up, across, down */
+        y += Math.sin(f * Math.PI) * w.air + Math.abs(Math.sin(f * 14)) * 0.012;
+      } else { /* padding feet: a tiny up-and-down bob */
+        y += Math.abs(Math.sin(f * 9)) * 0.012;
+      }
+      w.g.position.set(px, y, pz);
+      let d = w.turn - w.g.rotation.y; while (d > Math.PI) d -= 6.2832; while (d < -Math.PI) d += 6.2832;
+      w.g.rotation.y += d * 0.2;
+      if (f >= 1) { w.x = w.tx; w.z = w.tz; w.dur = 0; w.turn = w.home + (Math.random() - 0.5) * 1.2; }
     });
   };
   const theme = (night: boolean) => {
@@ -353,7 +425,7 @@ function buildCritters(T: any, scene: any, island: any, kit: ClayKit): Critters 
     tanu.color.set(night ? 0x604029 : 0x8a5a36);
     bird.color.set(night ? 0x4d5a7a : 0x6d7fa8);
   };
-  return { update, theme };
+  return { update, theme, actors };
 }
 
 export function buildScenery(T: any, scene: any, kit: ClayKit): Scenery {
