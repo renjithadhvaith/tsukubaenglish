@@ -251,6 +251,8 @@ export type Scenery = {
   dragons: Dragons;
   critters: Critters;
   theme: () => void;
+  /** 🏠 Tsunagi's house behind the mountain (its group, for the tap test) */
+  house: any;
 };
 
 /* 🐉 Dragons over Mount Tsukuba (2026-11). The same sleepy lilac dragon family as Murasaki in 📖 Tsunagi's Day,
@@ -314,7 +316,7 @@ function buildDragons(T: any, scene: any, kit: ClayKit, rnd: () => number): Drag
   });
 
   const launch = (d: (typeof fleet)[number], now: number) => {
-    const east = rnd() < 0.5;                       /* which way across the sky */
+    const east = true;                              /* the whole family flies the same way (west → east), like a flock */
     const y = 5.4 + rnd() * 2.6;
     const z = -7.5 + rnd() * 3.4;                   /* always behind the peaks */
     const far = 15 + rnd() * 3;
@@ -781,7 +783,9 @@ export function buildScenery(T: any, scene: any, kit: ClayKit): Scenery {
   const farmM = keep(new T.MeshStandardMaterial({ vertexColors: true, flatShading: true, roughness: 0.95, metalness: 0 }));
   mesh(clayBoxes(T, boxes), farmM, 0, 0, 0, island);
 
-  /* the farmhouse (minka): cream walls, a dark beam, a deep straw hip roof */
+  /* 🏠 the farmhouse (minka): cream walls, a dark beam, a deep straw hip roof — and a Tsunagi-blue door, because this
+     is Tsunagi's house (tap it twice on the island: components/tsunagihouse) */
+  let house: any = null;
   {
     const F = FARMHOUSE;
     let fy = Infinity;
@@ -789,11 +793,13 @@ export function buildScenery(T: any, scene: any, kit: ClayKit): Scenery {
     const h = new T.Group();
     h.position.set(F.x, fy, F.z);
     h.rotation.y = F.turn;
+    h.userData.critter = 'house';
     island.add(h);
+    house = h;
     mesh(new T.BoxGeometry(1.08, 0.12, 0.82), M(0xb8a58c), 0, 0.0, 0, h);            /* stone footing */
     mesh(new T.BoxGeometry(1.0, 0.44, 0.72), M(0xf6ead6), 0, 0.28, 0, h);            /* walls */
     mesh(new T.BoxGeometry(1.04, 0.06, 0.76), M(0x5a3d2b), 0, 0.5, 0, h);            /* beam */
-    mesh(new T.BoxGeometry(0.22, 0.3, 0.03), M(0x8a5a36), 0.18, 0.21, 0.37, h);      /* door */
+    mesh(new T.BoxGeometry(0.22, 0.3, 0.03), M(0x2f5fd0), 0.18, 0.21, 0.37, h);      /* door: Tsunagi blue */
     mesh(new T.BoxGeometry(0.2, 0.14, 0.03), M(0x3f4a7a), -0.26, 0.3, 0.37, h);      /* window */
     const roof = mesh(lumpy(new T.ConeGeometry(0.86, 0.62, 4, 1), 0.04, 51), M(0xd2ab62), 0, 0.84, 0, h);
     roof.rotation.y = Math.PI / 4;
@@ -902,5 +908,5 @@ export function buildScenery(T: any, scene: any, kit: ClayKit): Scenery {
   };
   theme();
 
-  return { island, sky, peaks, trees, torii, dragons, critters, theme };
+  return { island, sky, peaks, trees, torii, dragons, critters, theme, house };
 }
