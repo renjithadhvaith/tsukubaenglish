@@ -25,6 +25,7 @@ import type { Line } from './island/talk';
 import { makeTalkDriver } from './island/talkDriver';
 import { FlatIsleTsunagi } from './island/FlatTsunagi';
 import { openTsunagiDay } from './tsunagiday/open';
+import { openKoiBook } from './koibook/open';
 
 /** the island's own Tsunagi: its V-sign standing picture and running frames (front ×4, back ×3), recoloured for the town skin */
 export type IsleTsu = IsleSrcs & {
@@ -347,6 +348,9 @@ export function TsukubaStage({ tsu }: { tsu?: IsleTsu | undefined } = {}) {
           nothing from the 3D island, so it is always here. */}
       {!zoom && <button type="button" className={'u-btn tsu-day-btn' + (flat && !on3d ? ' is-flat' : '')} onClick={() => { void openTsunagiDay(); }}
         aria-label="Tsunagi's Day: read today's clay comic" title="📖 Tsunagi's Day · ツナギの一日"><span aria-hidden="true">📖</span></button>}
+      {/* 🎏 Tsunagi and the Koi: the sumi-e storybook (components/koibook), beside the 📖 */}
+      {!zoom && <button type="button" className={'u-btn tsu-koi-btn' + (flat && !on3d ? ' is-flat' : '')} onClick={() => { void openKoiBook(); }}
+        aria-label="Storybook: Tsunagi and the Koi" title="🎏 Tsunagi and the Koi · ツナギとコイ"><span aria-hidden="true">🎏</span></button>}
       {on3d && !zoom && <button ref={zoomBtn} type="button" className="u-btn tsu-zoom-in" onClick={() => setZoom(true)}
         aria-label="Explore the island (zoom in)" title="Explore the island · 島を見てみよう"><span aria-hidden="true">🔍</span></button>}
       {zoom && <button ref={backBtn} type="button" className="u-btn tsu-zoom-out" onClick={() => setZoom(false)}
@@ -418,6 +422,11 @@ html.ua-clay .tsu-day-btn{ position:absolute; left:calc(var(--isle-x) - 52px); t
   z-index:4; pointer-events:auto; width:44px; height:44px; min-width:0; min-height:0; margin:0; padding:0!important;
   border-radius:50%!important; display:grid; place-items:center; font-size:1.2rem; line-height:1; }
 html.ua-clay .tsu-day-btn.is-flat{ left:auto; top:auto; right:3%; bottom:2%; translate:none; }
+/* 🎏 the koi storybook: one more step to the left of the 📖 */
+html.ua-clay .tsu-koi-btn{ position:absolute; left:calc(var(--isle-x) - 104px); top:var(--isle-y); translate:-100% -100%;
+  z-index:4; pointer-events:auto; width:44px; height:44px; min-width:0; min-height:0; margin:0; padding:0!important;
+  border-radius:50%!important; display:grid; place-items:center; font-size:1.2rem; line-height:1; }
+html.ua-clay .tsu-koi-btn.is-flat{ left:auto; top:auto; right:calc(3% + 52px); bottom:2%; translate:none; }
 /* zoomed: the stage leaves the card and fills the screen over a dimmed page; the card keeps its size and place */
 html.ua-clay .tsu-hello.tsu-stage.tsu-zoom{ --tsu-mode:zoom; z-index:1000; contain:none; overflow:visible; }
 html.ua-clay .tsu-zoom > :not(.tsu-stage-3d){ visibility:hidden; }
