@@ -104,10 +104,14 @@ function makeStage(T: any, host: HTMLElement, card: HTMLElement, onReady: () => 
     host.style.setProperty('--isle-x', Math.round(Math.max(PAIR + 4, Math.min(W - 8, cx + boxH * HALF * 0.92))) + 'px');
     host.style.setProperty('--isle-y', Math.round(Math.max(BTN + 8, Math.min(H - 8, cy + boxH * 0.42))) + 'px');
   };
+  /* 🤏 pinch zoom (2026-11): the camera can come closer (S.tDist) and look at another spot on the island (F), both on
+     soft springs so zooming glides instead of jumping */
+  const ZMIN = 8.5;
+  const F = { x: 0, z: 0, tx: 0, tz: 0 };
   const place = () => {
     const cp = Math.cos(S.pitch);
-    cam.position.set(Math.sin(S.yaw) * cp * S.dist, 1.4 + Math.sin(S.pitch) * S.dist, Math.cos(S.yaw) * cp * S.dist);
-    cam.lookAt(0, 1.6, 0);
+    cam.position.set(F.x + Math.sin(S.yaw) * cp * S.dist, 1.4 + Math.sin(S.pitch) * S.dist, F.z + Math.cos(S.yaw) * cp * S.dist);
+    cam.lookAt(F.x, 1.6 - (1 - (S.dist - ZMIN) / (DIST - ZMIN)) * 1.1, F.z); /* closer = look a little lower, at the ground */
   };
 
   let raf = 0, timer = 0, visible = true, alive = true, paused = false;
@@ -129,6 +133,10 @@ function makeStage(T: any, host: HTMLElement, card: HTMLElement, onReady: () => 
       let r = spring(S.yaw, S.vYaw, S.tYaw, 0.06, 0.8); S.yaw = r[0]; S.vYaw = r[1];
       r = spring(S.pitch, S.vPitch, S.tPitch, 0.06, 0.8); S.pitch = r[0]; S.vPitch = r[1];
       r = spring(S.hop, S.vHop, 1, 0.22, 0.8); S.hop = r[0]; S.vHop = r[1];
+      if (!card.classList.contains('tsu-zoom') && (S.tDist !== DIST || F.tx || F.tz)) { S.tDist = DIST; F.tx = 0; F.tz = 0; }
+      /* the pinch-zoom glide */
+      S.dist += (S.tDist - S.dist) * 0.2; F.x += (F.tx - F.x) * 0.2; F.z += (F.tz - F.z) * 0.2;
+      if (Math.abs(S.tDist - S.dist) + Math.abs(F.tx - F.x) + Math.abs(F.tz - F.z) > 1e-3) busy = true;
       const sq = 1 / Math.sqrt(Math.max(0.5, S.hop));
       peaks.forEach(p => p.scale.set(sq, S.hop, sq));
       trees.forEach(tr => {
@@ -178,9 +186,18 @@ function makeStage(T: any, host: HTMLElement, card: HTMLElement, onReady: () => 
     sayEl.style.transform = 'translate(' + x + 'px,' + y + 'px)';
     sayEl.style.setProperty('--tail-x', Math.round(Math.max(14, Math.min(sw - 14, b.x + b.w / 2 - x))) + 'px');
   };
+  /* who the caption bubble points at: Tsunagi (null) or a creature that was just tapped */
+  let sayAt: any = null;
+  const v3 = new T.Vector3();
+  const toScreen = (o: any, up: number) => { o.updateWorldMatrix(true, false); v3.setFromMatrixPosition(o.matrixWorld); v3.y += up; v3.project(cam); return { x: (v3.x + 1) / 2 * W, y: (1 - v3.y) / 2 * H, z: v3.z }; };
+  if (import.meta.env.DEV) (window as any).__isleDbg = () => ({ /* dev only: where things are, for browser checks */
+    critters: scenery.critters.actors.map(a2 => ({ key: a2.key, ...toScreen(a2.root, 0.25 * (a2.root.scale.y || 1)) })),
+    dist: S.dist, tDist: S.tDist, fx: F.x, fz: F.z, W, H, touch: host.style.touchAction });
+  const critterBox = (o: any) => { const top = toScreen(o, 0.62 * (o.scale.y || 1)); return { x: top.x - 18, y: top.y, w: 36, h: 36 }; };
   const placeHit = () => {
-    const b = tsu.screenBox(cam, W, H); if (!b) return;
-    placeSay(b);
+    const b = tsu.screenBox(cam, W, H);
+    if (sayAt) placeSay(critterBox(sayAt)); else if (b) placeSay(b);
+    if (!b) return;
     const MIN = 48; /* never a smaller target than a finger */
     const w = Math.max(MIN, b.w), h = Math.max(MIN, b.h); /* the figure itself (measured), at least a finger wide */
     const x = Math.round(b.x + b.w / 2 - w / 2), y = Math.round(b.y + b.h - h);
@@ -192,11 +209,12 @@ function makeStage(T: any, host: HTMLElement, card: HTMLElement, onReady: () => 
      The conversation has its own small clock (10 a second, only while it is going on), so it also works when nothing
      is being drawn (🎛️ Effects off). */
   /* the caption bubble above the 3D Tsunagi (the conversation itself runs in island/talkDriver.ts + talk.ts) */
-  const caption = (line: Line | null) => {
+  const caption = (line: Line | null, at: any = null) => {
+    sayAt = line ? at : null;
     if (!line) { sayEl.hidden = true; sayEl.textContent = ''; return; }
     sayEl.replaceChildren(); const en = document.createElement('b'); en.lang = 'en'; en.textContent = line.en;
     const ja = document.createElement('span'); ja.lang = 'ja'; ja.textContent = line.ja; sayEl.append(en, ja);
-    sayEl.hidden = false; const b = tsu.screenBox(cam, W, H); if (b) placeSay(b);
+    sayEl.hidden = false; const b = at ? critterBox(at) : tsu.screenBox(cam, W, H); if (b) placeSay(b);
   };
   const driver = makeTalkDriver({
     hold: tsu.hold, release: tsu.release, dip: tsu.dip, hop: tsu.hop, wobble: tsu.wobble, spin: tsu.spin, point: tsu.point, book: tsu.book,
@@ -212,7 +230,8 @@ function makeStage(T: any, host: HTMLElement, card: HTMLElement, onReady: () => 
     if (calm || intro0 > 0) return;
     tsu.poke();
     const r = host.getBoundingClientRect(); const nx = ((e.clientX - r.left) / r.width) * 2 - 1, ny = ((e.clientY - r.top) / r.height) * 2 - 1;
-    S.tYaw = BASE_YAW + Math.max(-1, Math.min(1, nx)) * 0.22; S.tPitch = BASE_PITCH - Math.max(-1, Math.min(1, ny)) * 0.06; kick();
+    const k = zoomed() ? 0.35 : 1; /* zoomed in: the hover tilt is gentler, so the island holds still under a finger */
+    S.tYaw = BASE_YAW + Math.max(-1, Math.min(1, nx)) * 0.22 * k; S.tPitch = BASE_PITCH - Math.max(-1, Math.min(1, ny)) * 0.06 * k; kick();
   };
   const onLeave = () => { S.tYaw = BASE_YAW; S.tPitch = BASE_PITCH; kick(); };
   /* 🦊🐇🦝🐦📖 Tapping the island itself (2026-11). A ray from the camera through the finger finds the creature or the
@@ -223,8 +242,8 @@ function makeStage(T: any, host: HTMLElement, card: HTMLElement, onReady: () => 
      The caption is the same bubble Tsunagi uses, so it needs no new furniture on screen. */
   const ray = new T.Raycaster(); const ndc = new T.Vector2();
   let tapKey = ''; let tapAt = 0; let sayT = 0;
-  const critterSay = (c: { hi: { en: string; ja: string } }) => {
-    caption({ en: c.hi.en, ja: c.hi.ja });
+  const critterSay = (c: { hi: { en: string; ja: string } }, at: any) => {
+    caption({ en: c.hi.en, ja: c.hi.ja }, at);
     if (sayT) clearTimeout(sayT);
     sayT = window.setTimeout(() => { sayT = 0; caption(null); }, 3600);
   };
@@ -232,12 +251,20 @@ function makeStage(T: any, host: HTMLElement, card: HTMLElement, onReady: () => 
     const r = host.getBoundingClientRect();
     ndc.x = ((e.clientX - r.left) / r.width) * 2 - 1; ndc.y = -((e.clientY - r.top) / r.height) * 2 + 1;
     ray.setFromCamera(ndc, cam);
+    /* small things are hard to hit with a finger, so a tap counts for the nearest creature (or the book) within a
+       finger's reach of it on screen, not only when it lands exactly on the model */
+    const px = e.clientX - r.left, py = e.clientY - r.top; const REACH = Math.max(34, Math.min(W, H) * 0.07);
+    const near = (o: any, up: number) => { const q = toScreen(o, up); return q.z > 1 ? 1e9 : Math.hypot(q.x - px, q.y - py); };
     const bk = tsu.bookHit();
-    if (bk && ray.intersectObject(bk, true).length) { resetTalk('book tapped'); void openKoiBook(); return true; }
+    if (bk && (ray.intersectObject(bk, true).length || near(bk, 0.08) < REACH * 1.2)) { resetTalk('book tapped'); void openKoiBook(); return true; }
+    let found = null as null | (typeof scenery.critters.actors)[number];
     const hits = ray.intersectObjects(scenery.critters.actors.map(a2 => a2.root), true);
-    if (!hits.length) return false;
-    let o = hits[0].object; while (o && !o.userData.critter) o = o.parent;
-    const found = scenery.critters.actors.find(a2 => a2.root === o); if (!found) return false;
+    if (hits.length) { let o = hits[0].object; while (o && !o.userData.critter) o = o.parent; found = scenery.critters.actors.find(a2 => a2.root === o) || null; }
+    if (!found) {
+      let best = REACH;
+      scenery.critters.actors.forEach(a2 => { const d = near(a2.root, 0.25 * (a2.root.scale.y || 1)); if (d < best) { best = d; found = a2; } });
+    }
+    if (!found) return false;
     const now = performance.now();
     const again = tapKey === found.key && now - tapAt < 6000;
     tapKey = found.key; tapAt = now;
@@ -248,20 +275,91 @@ function makeStage(T: any, host: HTMLElement, card: HTMLElement, onReady: () => 
       void openKoiBook(undefined, { pages: c.pages, title: c.title, sound: c.sound, scenes: TALE_SCENES[c.key] });
       return true;
     }
-    void playCritter(c.sound); critterSay(c);
+    void playCritter(c.sound); critterSay(c, found.root);
     return true;
   };
-  const onDown = (e: PointerEvent) => {
-    if (calm || intro0 > 0) return;
+  /* 🤏 In the 🔍 big island: pinch with two fingers (or pinch a trackpad / ctrl+wheel / plain wheel on a laptop) to
+     come closer to any spot, pinch the other way to go back out, and — once closer — drag with one finger to look
+     around. The browser's own page zoom is switched off there (touch-action: none), so it can never get stuck
+     zoomed in. On the home page the island stays as it was (no pinch), but its creatures and book still answer taps. */
+  const pts = new Map<number, { x: number; y: number; x0: number; y0: number }>();
+  let pinch: null | { d0: number; dist0: number; gx: number; gz: number } = null;
+  let gesture = false;           /* this touch became a pinch or a drag, so it is not a tap */
+  const zoomed = () => S.tDist < DIST - 0.4;
+  const groundAt = (cx: number, cy: number) => { /* the island point under a screen point (a flat plane is plenty) */
+    const r = host.getBoundingClientRect(); ndc.x = ((cx - r.left) / r.width) * 2 - 1; ndc.y = -((cy - r.top) / r.height) * 2 + 1;
+    ray.setFromCamera(ndc, cam); const o = ray.ray.origin, d = ray.ray.direction; if (Math.abs(d.y) < 1e-4) return { x: F.x, z: F.z };
+    const t = (0.3 - o.y) / d.y; return { x: o.x + d.x * t, z: o.z + d.z * t };
+  };
+  const setZoom = (dist: number, gx: number, gz: number) => {
+    S.tDist = Math.max(ZMIN, Math.min(DIST, dist));
+    const k = (DIST - S.tDist) / (DIST - ZMIN); /* 0 = whole island, 1 = as close as it goes */
+    const lim = 5.2; let x = gx * k, z = gz * k; const m = Math.hypot(x, z); if (m > lim) { x *= lim / m; z *= lim / m; }
+    F.tx = x; F.tz = z;
+    if (calm) { S.dist = S.tDist; F.x = F.tx; F.z = F.tz; } /* 🎛️ Effects off: no glide, straight there */
     tsu.poke(); kick();
-    const t = e.target as HTMLElement; if (t && t.closest && t.closest('button, a, .tsu-fig, .tsu-bubble, .tsu-story')) return;
-    if (t === card && card.classList.contains('tsu-zoom')) return; /* the dimmed backdrop around the zoomed island */
-    if (host.contains(t) && islandTap(e)) return; /* a creature or the book answered this tap */
+  };
+  const pan = (dx: number, dy: number) => {
+    const k = S.dist / Math.max(200, H) * 0.9; const cy = Math.cos(S.yaw), sy = Math.sin(S.yaw);
+    let x = F.tx - (dx * cy + dy * sy) * k, z = F.tz - (-dx * sy + dy * cy) * k;
+    const lim = 5.2; const m = Math.hypot(x, z); if (m > lim) { x *= lim / m; z *= lim / m; }
+    F.tx = x; F.tz = z; if (calm) { F.x = x; F.z = z; } kick();
+  };
+  const big = () => card.classList.contains('tsu-zoom');
+  const onUi = (t: HTMLElement | null) => !!(t && t.closest && t.closest('button, a, .tsu-fig, .tsu-bubble, .tsu-story, input, select, textarea'));
+  const onPtrDown = (e: PointerEvent) => {
+    if (intro0 > 0) return;
+    const t = e.target as HTMLElement;
+    if (onUi(t) || (t === card && big())) return;      /* buttons keep their own taps; the dim backdrop is not the island */
+    const r = host.getBoundingClientRect(); if (e.clientX < r.left || e.clientX > r.right || e.clientY < r.top || e.clientY > r.bottom) return;
+    pts.set(e.pointerId, { x: e.clientX, y: e.clientY, x0: e.clientX, y0: e.clientY });
+    if (pts.size === 1) gesture = false;
+    if (pts.size === 2 && big()) {
+      const [a1, b1] = [...pts.values()]; const g = groundAt((a1.x + b1.x) / 2, (a1.y + b1.y) / 2);
+      pinch = { d0: Math.max(10, Math.hypot(a1.x - b1.x, a1.y - b1.y)), dist0: S.tDist, gx: g.x, gz: g.z }; gesture = true;
+    }
+  };
+  const onPtrMove = (e: PointerEvent) => {
+    const p0 = pts.get(e.pointerId); if (!p0) return;
+    const dx = e.clientX - p0.x, dy = e.clientY - p0.y; p0.x = e.clientX; p0.y = e.clientY;
+    if (pinch && pts.size >= 2) {
+      const [a1, b1] = [...pts.values()]; const d = Math.max(10, Math.hypot(a1.x - b1.x, a1.y - b1.y));
+      setZoom(pinch.dist0 * (pinch.d0 / d), pinch.gx, pinch.gz); return;
+    }
+    if (pts.size === 1 && zoomed() && big()) {
+      if (gesture || Math.hypot(e.clientX - p0.x0, e.clientY - p0.y0) > 10) { gesture = true; pan(dx, dy); }
+    }
+  };
+  const onPtrUp = (e: PointerEvent) => {
+    const p0 = pts.get(e.pointerId); pts.delete(e.pointerId); if (pts.size < 2) pinch = null;
+    if (!p0 || calm || intro0 > 0) return;
+    if (gesture || pts.size > 0 || Math.hypot(e.clientX - p0.x0, e.clientY - p0.y0) > 12) return; /* a pinch or a drag, not a tap */
+    tsu.poke();
+    if (!calm && islandTap(e)) return;
+    if (!calm) islandRipple();
+  };
+  const onPtrCancel = (e: PointerEvent) => { pts.delete(e.pointerId); if (pts.size < 2) pinch = null; };
+  const onWheel = (e: WheelEvent) => {
+    /* a trackpad pinch arrives as ctrl+wheel; a plain wheel only zooms the 🔍 big island (on the home page it scrolls) */
+    if (intro0 > 0) return;
+    if (!big()) return; /* on the home page the wheel scrolls the page, as always */
+    e.preventDefault();
+    const g = groundAt(e.clientX, e.clientY);
+    setZoom(S.tDist * Math.exp(e.deltaY * (e.ctrlKey ? 0.01 : 0.0015)), g.x, g.z);
+  };
+  card.addEventListener('pointerdown', onPtrDown); window.addEventListener('pointermove', onPtrMove);
+  window.addEventListener('pointerup', onPtrUp); window.addEventListener('pointercancel', onPtrCancel);
+  card.addEventListener('wheel', onWheel, { passive: false });
+  /* the island's answer to a tap on empty ground: the peaks bounce and the trees ripple outward */
+  const islandRipple = () => {
     S.vHop -= 0.16; const now = performance.now();
-    trees.forEach(tr => { tr.at = now + 80 + Math.round(tr.d) * 40; }); /* 40 ms ripple outward from the mountain */
-    tsu.jump(80 + Math.round(tsu.dist()) * 40); /* Tsunagi joins the ripple at the same distance */
+    trees.forEach(tr => { tr.at = now + 80 + Math.round(tr.d) * 40; });
+    tsu.jump(80 + Math.round(tsu.dist()) * 40);
     kick();
   };
+  /* a finger on the card wakes Tsunagi at once; what the tap DOES (a creature, the book, or the ripple) is decided
+     when the finger lifts (onPtrUp), so a pinch or a drag never counts as a tap */
+  const onDown = () => { if (calm || intro0 > 0) return; tsu.poke(); kick(); };
   card.addEventListener('pointermove', onMove); card.addEventListener('pointerleave', onLeave); card.addEventListener('pointerdown', onDown);
   const ro = new ResizeObserver(() => { layout(); kick(); }); ro.observe(host);
   const io = new IntersectionObserver(es => { const was = visible; visible = es.some(x => x.isIntersecting); if (visible) { if (!was) tsu.poke(); kick(); } else resetTalk('island off-screen'); }); io.observe(host);
@@ -282,6 +380,8 @@ function makeStage(T: any, host: HTMLElement, card: HTMLElement, onReady: () => 
     alive = false; if (raf) cancelAnimationFrame(raf); if (timer) clearTimeout(timer);
     hit.removeEventListener('click', onHit); hit.hidden = true; tsu.dispose();
     card.removeEventListener('pointermove', onMove); card.removeEventListener('pointerleave', onLeave); card.removeEventListener('pointerdown', onDown);
+    card.removeEventListener('pointerdown', onPtrDown); window.removeEventListener('pointermove', onPtrMove);
+    window.removeEventListener('pointerup', onPtrUp); window.removeEventListener('pointercancel', onPtrCancel); card.removeEventListener('wheel', onWheel);
     ro.disconnect(); io.disconnect(); mo.disconnect(); document.removeEventListener('visibilitychange', onVis); mq?.removeEventListener?.('change', onMq);
     kit.dispose(); renderer.dispose(); try { renderer.forceContextLoss(); } catch { /* ignore */ }
     renderer.domElement.remove();
@@ -464,7 +564,7 @@ html.ua-clay .tsu-hello.tsu-stage.tsu-zoom{ --tsu-mode:zoom; z-index:1000; conta
 html.ua-clay .tsu-zoom > :not(.tsu-stage-3d){ visibility:hidden; }
 html.ua-clay .tsu-zoom::before{ content:""; position:fixed; inset:0; z-index:-2; background:rgba(14,20,56,.55); animation:tsuZoomFade var(--ua-fast) var(--ua-smooth) both; }
 html.ua-clay .tsu-zoom .tsu-stage-3d{ position:fixed; inset:max(10px, env(safe-area-inset-top)) max(10px, env(safe-area-inset-right)) max(10px, env(safe-area-inset-bottom)) max(10px, env(safe-area-inset-left));
-  z-index:0; border-radius:28px; pointer-events:auto; touch-action:manipulation;
+  z-index:0; border-radius:28px; pointer-events:auto; touch-action:none;
   background:linear-gradient(180deg, var(--clay-sky1) 0%, var(--clay-sky2) 55%, var(--clay-sky3) 100%);
   box-shadow:var(--clay-drop), inset 0 -8px 18px rgba(38,54,120,.10), inset 0 6px 12px rgba(255,255,255,.7);
   animation:tsuZoomIn var(--ua-emph) var(--ua-smooth) both; }
