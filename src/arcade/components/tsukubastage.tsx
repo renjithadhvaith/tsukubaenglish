@@ -28,6 +28,7 @@ import { FlatIsleTsunagi } from './island/FlatTsunagi';
 import { openTsunagiDay } from './tsunagiday/open';
 import { openKoiBook } from './koibook/open';
 import { openTsunagiHouse } from './tsunagihouse/open';
+import { poseSrc } from '../data/tsunagiPoses';
 import { TALE_SCENES } from './koibook/scenes';
 import { critterBy } from '../data/critterTales';
 import { playCritter } from '../lib/critters';
@@ -496,7 +497,7 @@ export function TsukubaStage({ tsu }: { tsu?: IsleTsu | undefined } = {}) {
     let live = true;
     const one = (u: string) => (t.color ? t.tint(u, t.color) : Promise.resolve(u));
     void Promise.all([one(t.hero), Promise.all(t.front.map(one)), Promise.all(t.back.map(one))])
-      .then(([hero, front, back]) => { if (live && api.current) api.current.setPictures({ hero, front, back }); });
+      .then(([hero, front, back]) => { if (live && api.current) api.current.setPictures({ hero, front, back, pose: (id: string) => one(poseSrc(id)) }); });
     return () => { live = false; };
   }, [picKey, on3d]);
 
