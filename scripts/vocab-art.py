@@ -1482,6 +1482,225 @@ def _(a):
     rr(a, 18, 18, 26, 34, 13, '#FFE37A'); text(a, 31, 46, '?', 28, '#7A3A00')
 
 
+# ---------- 2026-11-10: school things and foods whose emoji showed something else ----------
+@pic('obj-calculator')
+def _(a):  # 🧮 is an abacus: a pocket calculator with a screen and keys
+    shadow(a, cy=148, rx=40)
+    rr(a, 38, 14, 84, 130, 16, '#4E5D86')
+    rr(a, 48, 24, 64, 30, 6, '#CFE8C8', shine=False)
+    text(a, 106, 47, '123', 20, '#2F4A34', anchor='end')
+    keys = [('7', '8', '9'), ('4', '5', '6'), ('1', '2', '3')]
+    for r, row in enumerate(keys):
+        for c, k in enumerate(row):
+            x, y = 48 + c * 18, 62 + r * 20
+            rr(a, x, y, 14, 15, 4, '#F6F3EE', shine=False); text(a, x + 7, y + 12, k, 11, INK)
+    for r, op in enumerate(('÷', '×', '+')):
+        y = 62 + r * 20; rr(a, 102, y, 12, 15, 4, ORANGE, shine=False); text(a, 108, y + 12, op, 12, WHITE)
+    rr(a, 48, 122, 32, 15, 4, '#F6F3EE', shine=False); text(a, 64, 134, '0', 11, INK)
+    rr(a, 84, 122, 30, 15, 4, '#3DB57A', shine=False); text(a, 99, 134, '=', 13, WHITE)
+
+
+@pic('obj-pencil-case')
+def _(a):  # 👝 is a clutch bag: a zip pencil case with pencils peeking out
+    shadow(a, cy=140, rx=60)
+    for (x, col, rot) in ((50, YELLOW, -14), (72, RED, -4), (96, GREEN, 8)):
+        a.add(f'<g transform="rotate({rot} {x} 80)">')
+        rr(a, x - 6, 30, 12, 60, 2, col, shine=False)
+        path(a, f'M{x - 6},30 L{x},16 L{x + 6},30Z', '#F2D2A0', flat=True)
+        path(a, f'M{x - 2.2},21 L{x},16 L{x + 2.2},21Z', INK, flat=True)
+        a.add('</g>')
+    rr(a, 18, 66, 124, 70, 28, BLUE)
+    rr(a, 24, 72, 112, 10, 5, '#3A6FC8', shine=False)
+    for x in range(30, 132, 6): rr(a, x, 74, 3, 6, 1, '#C9D3E8', shine=False, flat=True)
+    rr(a, 120, 70, 10, 22, 4, GRAY); circ(a, 125, 94, 4, GRAY, shine=False)
+    star(a, 58, 108, 10, YELLOW)
+
+
+@pic('obj-stapler')
+def _(a):  # 📎📄 looked like a paper clip: a desk stapler with a sheet of paper
+    shadow(a, cy=134, rx=64)
+    path(a, 'M18,108 L120,116 L116,128 L14,120Z', WHITE, flat=True); stroke(a, 'M18,108 L120,116 L116,128 L14,120Z', '#C9D3E8', 2)
+    rr(a, 22, 112, 126, 18, 9, '#3B3F52')
+    path(a, 'M24,104 C24,70 60,58 104,62 L146,70 C152,72 152,86 146,90 L40,108 C30,110 24,108 24,104Z', RED)
+    rr(a, 30, 96, 116, 10, 5, '#2B2F40', shine=False)
+    circ(a, 34, 104, 8, GRAY)
+    stroke(a, 'M58,74 C80,68 110,68 136,74', '#FFFFFF', 4, .45)
+
+
+@pic('obj-eraser')
+def _(a):  # 🧽✏️ was a sponge: a white eraser in its paper sleeve, with eraser crumbs
+    shadow(a, cy=134, rx=58)
+    a.add('<g transform="rotate(-12 80 90)">')
+    rr(a, 22, 62, 116, 54, 10, '#F6F3EE')
+    rr(a, 56, 58, 82, 62, 6, BLUE)
+    rr(a, 56, 70, 82, 12, 0, WHITE, shine=False, flat=True)
+    text(a, 97, 104, 'ERASER', 13, WHITE)
+    a.add('</g>')
+    for (x, y, r) in ((18, 126, 3.5), (30, 132, 2.6), (12, 136, 2.2), (42, 138, 3)): circ(a, x, y, r, '#D8D2C8', shine=False)
+
+
+@pic('obj-mug')
+def _(a):  # ☕ is the cup: a tall mug with a handle and a heart
+    shadow(a, cy=146, rx=46)
+    stroke(a, 'M62,30 q-8,-10 0,-20 M80,30 q-8,-10 0,-20 M98,30 q-8,-10 0,-20', '#B9C2D6', 4, .7)
+    a.add(f'<path d="M110,64 C140,62 146,112 112,114" fill="none" stroke="{mix(TEAL, "#1A1430", .12)}" stroke-width="13" stroke-linecap="round"/>')
+    path(a, 'M36,40 L114,40 L110,132 C110,140 40,140 40,132Z', TEAL)
+    ell(a, 75, 40, 39, 9, '#2B8C88', shine=False); ell(a, 75, 42, 33, 6, '#6B3E26', shine=False)
+    heart(a, 75, 86, 14, WHITE)
+
+
+@pic('obj-glue')
+def _(a):  # 🧴 is a lotion bottle: a glue stick with its cap off
+    shadow(a, cy=146, rx=50)
+    rr(a, 30, 52, 44, 92, 12, '#F6F3EE'); rr(a, 30, 78, 44, 40, 0, YELLOW, shine=False)
+    text(a, 52, 104, 'GLUE', 12, '#7A3A00')
+    rr(a, 36, 30, 32, 26, 6, '#FFFFFF'); ell(a, 52, 30, 16, 5, '#ECEFF5', shine=False)
+    a.add('<g transform="rotate(18 112 90)">')
+    rr(a, 92, 66, 40, 64, 12, PURPLE); ell(a, 112, 66, 20, 6, '#7B5CC9', shine=False)
+    a.add('</g>')
+
+
+@pic('obj-marker')
+def _(a):  # 🖊️ is a pen: a fat marker with a colourful line
+    shadow(a, cy=140, rx=58)
+    stroke(a, 'M14,128 C40,112 64,138 92,122', '#F05AA0', 10, .9)
+    a.add('<g transform="rotate(-40 92 80)">')
+    rr(a, 52, 66, 92, 28, 10, '#F6F3EE')
+    rr(a, 112, 64, 36, 32, 10, '#F05AA0')
+    path(a, 'M52,70 L36,74 L36,86 L52,90Z', '#D9DEEA', flat=True)
+    path(a, 'M36,76 L24,79 L24,81 L36,84Z', '#F05AA0', flat=True)
+    rr(a, 64, 74, 40, 12, 4, '#F59BC0', shine=False)
+    a.add('</g>')
+
+
+@pic('obj-pencil-sharpener')
+def _(a):  # ✏️🌀: a small sharpener, a pencil in it and a curly shaving
+    shadow(a, cy=134, rx=56)
+    rr(a, 54, 70, 58, 58, 12, ORANGE)
+    circ(a, 70, 99, 11, '#2B2140', shine=False); rr(a, 92, 84, 14, 30, 3, GRAY)
+    a.add('<g transform="rotate(-18 70 99)">')
+    rr(a, 14, 92, 50, 14, 2, YELLOW, shine=False)
+    path(a, 'M64,92 L76,99 L64,106Z', '#F2D2A0', flat=True)
+    a.add('</g>')
+    stroke(a, 'M118,70 c14,-6 22,8 10,14 c-10,5 -18,-6 -8,-10 c6,-2 8,4 4,6', '#D9A066', 5)
+
+
+@pic('obj-tablet')
+def _(a):  # 📲 is a phone with an arrow: a school tablet with an app grid
+    shadow(a, cy=146, rx=58)
+    rr(a, 18, 26, 124, 112, 14, '#3B3F52')
+    rr(a, 28, 36, 104, 92, 6, '#9FD4FF', shine=False)
+    cols = (RED, YELLOW, GREEN, PURPLE, ORANGE, TEAL)
+    for i, c in enumerate(cols):
+        x, y = 40 + (i % 3) * 30, 48 + (i // 3) * 34
+        rr(a, x, y, 22, 22, 6, c, shine=False)
+    circ(a, 80, 132, 2.6, '#6A6F86', shine=False)
+
+
+@pic('obj-glass')
+def _(a):  # 🥛 is milk: a clear glass of water
+    shadow(a, cy=146, rx=40)
+    path(a, 'M42,22 L118,22 L108,138 C108,144 52,144 52,138Z', '#DCEBFA', flat=True)
+    path(a, 'M46,62 L114,62 L108,136 C106,140 54,140 52,136Z', '#7CC8FF')
+    ell(a, 80, 62, 34, 6, '#A8DBFF', shine=False)
+    stroke(a, 'M42,22 L52,138 M118,22 L108,138', '#B7CCE6', 3)
+    ell(a, 80, 22, 38, 7, '#EEF6FF', shine=False); stroke(a, 'M42,22 a38,7 0 0 0 76,0 a38,7 0 0 0 -76,0', '#B7CCE6', 3)
+    stroke(a, 'M58,34 L64,120', '#FFFFFF', 6, .7)
+    for (x, y) in ((88, 100), (96, 84), (84, 118)): circ(a, x, y, 3, '#FFFFFF', shine=False)
+
+
+@pic('obj-harmonica')
+def _(a):  # 🎼 is sheet music: a harmonica with its little holes, and notes
+    shadow(a, cy=124, rx=66)
+    rr(a, 12, 70, 136, 46, 10, '#D9DEEA')
+    rr(a, 12, 84, 136, 18, 0, '#F2B43C', shine=False)
+    for i in range(10): rr(a, 18 + i * 13, 88, 8, 10, 2, '#3B2A10', shine=False, flat=True)
+    stroke(a, 'M16,76 L144,76', '#FFFFFF', 3, .6)
+    note(a, 52, 52, 1.1, PURPLE); note(a, 102, 46, 1.2, BLUE)
+
+
+@pic('obj-dragonfly')
+def _(a):  # 🪰 is a fly: a dragonfly with four long wings
+    for (dx, dy, rot) in ((-1, -1, -20), (-1, 1, 14), (1, -1, 20), (1, 1, -14)):
+        cx, cy = 80 + dx * 34, 62 + dy * 12
+        a.add(f'<ellipse cx="{cx}" cy="{cy}" rx="34" ry="11" fill="#CFEFFF" opacity=".85" transform="rotate({rot * dx} {cx} {cy})"/>')
+        a.add(f'<ellipse cx="{cx}" cy="{cy}" rx="34" ry="11" fill="none" stroke="#7FB8D8" stroke-width="2" transform="rotate({rot * dx} {cx} {cy})"/>')
+    for i in range(8): ell(a, 80, 80 + i * 8, 5.5 - i * .25, 5, TEAL, shine=False)
+    ell(a, 80, 64, 9, 11, '#2E8F8A')
+    circ(a, 80, 46, 11, TEAL); circ(a, 73, 43, 6, '#3A4A9A'); circ(a, 87, 43, 6, '#3A4A9A')
+    circ(a, 71, 41, 2, WHITE, shine=False); circ(a, 85, 41, 2, WHITE, shine=False)
+
+
+@pic('obj-potato-chips')
+def _(a):  # 🥔 is a potato: a bag of potato chips with chips spilling out
+    shadow(a, cy=146, rx=56)
+    path(a, 'M34,24 L118,24 L124,130 L28,130Z', RED)
+    path(a, 'M30,20 L122,20 L124,30 L28,30Z', '#C8312E', flat=True); path(a, 'M28,124 L124,124 L126,134 L26,134Z', '#C8312E', flat=True)
+    circ(a, 76, 70, 26, YELLOW); text(a, 76, 76, 'CHIPS', 13, '#B2481A')
+    for (x, y, rot) in ((116, 128, 20), (136, 134, -10), (128, 116, 40), (100, 138, 5)):
+        ell(a, x, y, 12, 8, '#F7C04A', rot=rot); stroke(a, f'M{x - 6},{y} q6,-4 12,0', '#D99A2A', 1.6, .8)
+
+
+@pic('obj-sausage')
+def _(a):  # 🌭 is a hot dog: two sausages on a fork
+    shadow(a, cy=140, rx=56)
+    ell(a, 80, 126, 64, 12, '#ECEFF5')
+    for (cy, rot) in ((96, -8), (114, 6)):
+        ell(a, 80, cy, 50, 12, '#C2552F', rot=rot)
+        stroke(a, f'M{52},{cy - 4} l6,6 M{72},{cy - 6} l6,6 M{92},{cy - 6} l6,6', '#8E3A1C', 2.4, .9)
+        gloss(a, 66, cy - 6, 12, 2.6)
+    line(a, 126, 104, 154, 40, GRAY, 6)
+    for dx in (-6, 0, 6): line(a, 120 + dx, 116, 124 + dx, 100, GRAY, 3, hi=False)
+
+
+@pic('obj-lettuce')
+def _(a):  # 🥗 is a salad: a whole head of lettuce with wavy leaves
+    shadow(a, cy=140, rx=52)
+    for (x, y, r, col) in ((48, 92, 34, '#7CCB5A'), (112, 92, 34, '#7CCB5A'), (80, 104, 40, '#8FD866'), (64, 70, 30, '#A5E07A'), (96, 70, 30, '#A5E07A'), (80, 60, 26, '#C3EE98')):
+        circ(a, x, y, r, col)
+    for d in ('M80,130 L80,72', 'M80,110 L56,84', 'M80,110 L104,84', 'M80,92 L66,74', 'M80,92 L94,74'):
+        stroke(a, d, '#E8F7D0', 3, .9)
+    stroke(a, 'M24,96 q8,-8 16,0 t16,0 M104,96 q8,-8 16,0 t16,0', '#5BAA3E', 3, .7)
+
+
+@pic('obj-present')
+def _(a):  # 🎁 stays for "gift": "present" is a child holding out a birthday present
+    shadow(a)
+    k = Kid(shirt=PINK, style='bob', hair=HAIR, eyes='happy', mouth='open', arms=((-20, -16), (20, -16)))
+    k.draw(a)
+    rr(a, 50, 104, 60, 40, 6, BLUE); rr(a, 76, 104, 8, 40, 0, YELLOW, shine=False, flat=True)
+    rr(a, 48, 98, 64, 12, 4, '#3A6FC8'); rr(a, 76, 98, 8, 12, 0, YELLOW, shine=False, flat=True)
+    ell(a, 70, 92, 10, 7, YELLOW, rot=-25); ell(a, 90, 92, 10, 7, YELLOW, rot=25); circ(a, 80, 95, 5, GOLD, shine=False)
+    circ(a, 48, 122, 6.2, SKIN, shine=False); circ(a, 112, 122, 6.2, SKIN, shine=False)
+    sparkle(a, 30, 40, 8); sparkle(a, 132, 34, 6); heart(a, 128, 66, 7, RED)
+
+
+@pic('obj-bat')
+def _(a):  # 🏏 is a cricket bat: a baseball bat and a ball
+    shadow(a, cy=140, rx=60)
+    a.add('<g transform="rotate(-38 80 80)">')
+    path(a, 'M18,72 C40,68 112,70 146,72 C152,72 152,90 146,90 C112,92 40,94 18,88Z', WOOD)
+    rr(a, 6, 74, 14, 12, 4, '#8A5A30'); rr(a, 18, 72, 26, 16, 6, '#3B3F52', shine=False)
+    a.add('</g>')
+    circ(a, 122, 116, 16, WHITE)
+    stroke(a, 'M110,106 q6,10 0,20 M134,106 q-6,10 0,20', RED, 2.2)
+
+
+@pic('obj-racket')
+def _(a):  # 🏸 is badminton: a tennis racket with strings and a yellow ball
+    shadow(a, cy=146, rx=50)
+    a.add('<g transform="rotate(-30 80 80)">')
+    line(a, 80, 96, 80, 150, '#3B3F52', 12)
+    path(a, 'M72,92 L80,104 L88,92Z', BLUE, flat=True)
+    a.add('<ellipse cx="80" cy="56" rx="34" ry="44" fill="#F6F3EE" opacity=".6"/>')
+    for d in range(-24, 30, 8): a.add(f'<line x1="{80 + d}" y1="16" x2="{80 + d}" y2="96" stroke="#9AA7C7" stroke-width="1.6"/>')
+    for d in range(-32, 40, 8): a.add(f'<line x1="44" y1="{56 + d}" x2="116" y2="{56 + d}" stroke="#9AA7C7" stroke-width="1.6"/>')
+    a.add(f'<ellipse cx="80" cy="56" rx="38" ry="48" fill="none" stroke="{BLUE}" stroke-width="9"/>')
+    a.add('<ellipse cx="80" cy="56" rx="62" ry="80" fill="none" stroke="none"/>')
+    a.add('</g>')
+    circ(a, 128, 124, 13, '#D8EA3A'); stroke(a, 'M118,116 q10,8 20,0', WHITE, 2.4)
+
+
 # ---------- fitted frames (trim the empty margin) ----------
 # Each picture's visible drawing bounds (x0, y0, x1, y1) in the 160 box, measured from the rendered pixels
 # (strokes and the soft shadow included). The frame (viewBox) becomes the smallest square around them plus PAD,
@@ -1559,6 +1778,24 @@ FIT = {
     'obj-grilled-eel': (18.5, 27.5, 150.5, 151),
     'obj-soba': (10, 31.5, 160, 151),
     'obj-uniform': (10, 10, 150, 157),
+    'obj-calculator': (38.0, 14.0, 122.0, 157.0),
+    'obj-pencil-case': (18.0, 16.0, 142.0, 149.0),
+    'obj-stapler': (13.0, 61.0, 150.5, 143.0),
+    'obj-eraser': (10.0, 48.0, 142.0, 143.0),
+    'obj-mug': (34.0, 8.0, 142.0, 155.0),
+    'obj-glue': (30.0, 25.0, 139.0, 155.0),
+    'obj-marker': (9.0, 36.0, 141.0, 149.0),
+    'obj-pencil-sharpener': (15.0, 66.0, 136.5, 143.0),
+    'obj-tablet': (18.0, 26.0, 142.0, 155.0),
+    'obj-glass': (40.0, 13.5, 120.0, 155.0),
+    'obj-harmonica': (12.0, 20.0, 148.0, 133.0),
+    'obj-dragonfly': (12.0, 33.0, 148.0, 141.0),
+    'obj-potato-chips': (24.5, 20.0, 148.0, 155.0),
+    'obj-sausage': (16.0, 37.0, 157.0, 149.0),
+    'obj-lettuce': (14.0, 34.0, 146.0, 149.0),
+    'obj-present': (22.0, 28.0, 138.0, 159.0),
+    'obj-bat': (19.5, 32.0, 139.5, 149.0),
+    'obj-racket': (20.0, 9.0, 141.0, 155.0),
     'place-bookstore': (4, 13.5, 156, 157),
     'place-playground': (4, 18, 156, 152),
     'place-school-nurses-office': (4, 14, 153.5, 159),
