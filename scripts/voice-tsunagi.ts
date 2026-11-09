@@ -2,7 +2,7 @@
 // Run:  bun scripts/voice-tsunagi.ts            → writes voice-lines-tsunagi.tsv (not committed: voice-lines-*.tsv is ignored)
 //       bun scripts/voice-tsunagi.ts out.tsv    → another file name
 // Reads only. Collects every line the island conversation (components/island/talk.ts) and the comic episodes
-// (data/tsunagiDays.ts) say, skips lines the voice pack already has (public/voice/index.json, same key as the app),
+// (data/tsunagiDays.ts) and the koi storybook (data/koiStory.ts) say, skips lines the voice pack already has (public/voice/index.json, same key as the app),
 // and writes the rest as  key ⇥ pack ⇥ visible ⇥ speech  for notebook step 6 (the usual voice-lines format).
 // Reused clips are NOT re-recorded here: they play in the comic only after a listening check (listened: true in the data).
 import { readFileSync, writeFileSync } from "node:fs";
@@ -10,6 +10,7 @@ import { voiceRow } from "../src/arcade/lib/pronounce";
 import { vkey } from "../src/arcade/lib/voicepack";
 import { LINES } from "../src/arcade/components/island/talk";
 import { DAYS, FAREWELL } from "../src/arcade/data/tsunagiDays";
+import { KOI_LINES } from "../src/arcade/data/koiStory";
 
 const OUT = process.argv[2] || "voice-lines-tsunagi.tsv";
 const PACK = "tsunagi-day";
@@ -27,6 +28,7 @@ const texts: string[] = [];
 Object.values(LINES).forEach((l) => texts.push(...l.parts));
 texts.push(FAREWELL.en);
 DAYS.forEach((e) => e.panels.forEach((p) => p.lines.forEach((l) => texts.push(l.en))));
+texts.push(...KOI_LINES); /* 🎏 Tsunagi and the Koi (storybook) */
 
 const seen = new Set<string>();
 const rows: string[] = [];
