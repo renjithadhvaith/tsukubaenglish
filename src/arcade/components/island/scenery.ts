@@ -246,6 +246,15 @@ function buildCritters(T: any, scene: any, island: any, kit: ClayKit): Critters 
 
   const eyes = (g: any, y: number, z: number, dx: number, r = 0.035) =>
     [-1, 1].forEach((sx) => mesh(new T.SphereGeometry(r, 8, 6), ink, sx * dx, y, z, g));
+  /** a little clay smile (half a ring of ink) on the front of a face; the models face −Z */
+  const smile = (g: any, y: number, z: number, r = 0.022) => {
+    const m = mesh(new T.TorusGeometry(r, r * 0.3, 5, 10, Math.PI), ink, 0, y, z, g);
+    m.rotation.z = Math.PI; /* the lower half of the ring: a smile */
+    return m;
+  };
+  /** a small rounded paw or foot */
+  const paw = (g: any, mat: any, x: number, y: number, z: number, r: number, long = 1.4) =>
+    mesh(new T.SphereGeometry(r, 7, 6), mat, x, y, z, g).scale.set(1, 0.6, long);
 
   /* 🦊 the shrine fox: sitting, tall ears, a big brush of a tail */
   const kitsune = (x: number, z: number, turn: number) => {
@@ -257,6 +266,9 @@ function buildCritters(T: any, scene: any, island: any, kit: ClayKit): Critters 
     mesh(new T.SphereGeometry(0.12, 10, 8), fox, 0, 0.4, -0.02, g);
     mesh(new T.SphereGeometry(0.07, 8, 6), foxPale, 0, 0.37, -0.11, g).scale.set(1, 0.8, 1.2);
     eyes(g, 0.42, -0.1, 0.05);
+    mesh(new T.SphereGeometry(0.018, 7, 6), ink, 0, 0.385, -0.17, g); /* nose */
+    smile(g, 0.35, -0.165, 0.024);
+    [-1, 1].forEach((sx) => paw(g, fox, sx * 0.065, 0.03, -0.12, 0.045));
     [-1, 1].forEach((sx) => {
       const e = mesh(new T.ConeGeometry(0.055, 0.14, 4), fox, sx * 0.08, 0.52, 0.01, g);
       e.rotation.z = -sx * 0.25;
@@ -278,6 +290,10 @@ function buildCritters(T: any, scene: any, island: any, kit: ClayKit): Critters 
     mesh(lumpy(new T.SphereGeometry(0.13, 10, 8), 0.015, 43), bun, 0, 0.13, 0, g).scale.set(1, 1.1, 1.2);
     mesh(new T.SphereGeometry(0.09, 10, 8), bun, 0, 0.29, -0.06, g);
     eyes(g, 0.3, -0.13, 0.04, 0.028);
+    mesh(new T.SphereGeometry(0.013, 6, 5), bunIn, 0, 0.275, -0.15, g); /* pink nose */
+    smile(g, 0.255, -0.142, 0.018);
+    [-1, 1].forEach((sx) => paw(g, bun, sx * 0.075, 0.025, -0.02, 0.05, 1.9)); /* long hind feet */
+    [-1, 1].forEach((sx) => paw(g, bun, sx * 0.042, 0.03, -0.13, 0.03, 1.2));  /* little front paws */
     const ears = new T.Group();
     ears.position.set(0, 0.34, -0.04);
     g.add(ears);
@@ -309,6 +325,9 @@ function buildCritters(T: any, scene: any, island: any, kit: ClayKit): Critters 
       mesh(new T.SphereGeometry(0.05, 7, 6), tanuDk, sx * 0.12, 0.48, 0.0, g);
     });
     mesh(new T.SphereGeometry(0.07, 8, 6), tanuPale, 0, 0.31, -0.13, g).scale.set(1, 0.7, 0.8);
+    mesh(new T.SphereGeometry(0.02, 7, 6), ink, 0, 0.325, -0.185, g); /* nose */
+    smile(g, 0.29, -0.18, 0.026);
+    [-1, 1].forEach((sx) => paw(g, tanuDk, sx * 0.07, 0.03, -0.13, 0.045));
     const leaf = mesh(new T.SphereGeometry(0.06, 7, 6), M(0x4fb47a), 0.02, 0.52, -0.02, g);
     leaf.scale.set(1.3, 0.25, 0.9);
     const tail = new T.Group();
