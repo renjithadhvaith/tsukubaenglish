@@ -11,6 +11,7 @@ import { vkey } from "../src/arcade/lib/voicepack";
 import { LINES } from "../src/arcade/components/island/talk";
 import { DAYS, FAREWELL } from "../src/arcade/data/tsunagiDays";
 import { KOI_LINES } from "../src/arcade/data/koiStory";
+import { TALE_LINES } from "../src/arcade/data/critterTales";
 
 const OUT = process.argv[2] || "voice-lines-tsunagi.tsv";
 const PACK = "tsunagi-day";
@@ -29,6 +30,7 @@ Object.values(LINES).forEach((l) => texts.push(...l.parts));
 texts.push(FAREWELL.en);
 DAYS.forEach((e) => e.panels.forEach((p) => p.lines.forEach((l) => texts.push(l.en))));
 texts.push(...KOI_LINES); /* 🎏 Tsunagi and the Koi (storybook) */
+texts.push(...TALE_LINES); /* 🦊🐇🦝🐦 the island creatures' two-panel tales */
 
 const seen = new Set<string>();
 const rows: string[] = [];
