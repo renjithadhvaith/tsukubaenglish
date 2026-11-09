@@ -610,10 +610,11 @@ export const TALE_SCENES = {
   /* 🐉 the purple dragons over Mount Tsukuba */
   dragon: [
     (a) => { sky(a, 520); clouds(a, 150, [260, 900]); tsukuba(a, 640, 600, 260, 0.85); ground(a, 600, '#86AF60', [120, 1100]);
-      dragonPic(a, 380, 250, 300); dragonPic(a, 780, 170, 220, { flip: true }); dragonPic(a, 1000, 330, 170);
-      inkText(a, 'ビューン', 560, 420, 64, -0.08); },
+      /* a little flock in a V, all flying the same way (toward the right) */
+      dragonPic(a, 330, 330, 230); dragonPic(a, 640, 175, 190); dragonPic(a, 930, 330, 160);
+      inkText(a, 'ビューン', 180, 150, 64, -0.08); },
     (a) => { sky(a, 520, '#24366F'); fill_moon(a, 1040, 130, 60); ground(a, 600, '#5B7F4E', [120, 1100]);
-      bigCloud(a, 760, 330, 520); dragonPic(a, 700, 280, 230, { sleepy: true }); dragonPic(a, 900, 300, 170, { sleepy: true, flip: true });
+      bigCloud(a, 760, 330, 520); dragonPic(a, 660, 270, 210, { sleepy: true }); dragonPic(a, 880, 290, 160, { sleepy: true });
       tsunagi(a, 260, 520, 230, 'wave'); inkText(a, 'Zzz', 960, 170, 60, 0.12); },
   ],
   /* 🐦 the sparrows */
@@ -621,7 +622,7 @@ export const TALE_SCENES = {
     (a) => { sky(a, 300); sun(a, 220, 140, 50); ground(a, 480, '#86AF60', [120, 1120]); tree(a, 850, 480, 300);
       sparrowPic(a, 700, 300, 190, 'perch'); sparrowPic(a, 930, 250, 165, 'perch', { flip: true }); inkText(a, 'チチッ', 450, 230, 60, -0.1); },
     (a) => { sky(a, 330); tsukuba(a, 640, 520, 200, 0.75); ground(a, 500, '#8DB367', [100, 1100]);
-      sparrowPic(a, 430, 230, 180, 'fly'); sparrowPic(a, 690, 170, 160, 'fly', { flip: true }); sparrowPic(a, 900, 260, 150, 'fly');
+      sparrowPic(a, 430, 230, 180, 'fly'); sparrowPic(a, 690, 170, 160, 'fly'); sparrowPic(a, 900, 260, 150, 'fly'); /* one flock, one way */
       tsunagi(a, 300, 580, 230, 'up'); },
   ],
 };
