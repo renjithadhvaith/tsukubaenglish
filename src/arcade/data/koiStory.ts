@@ -8,9 +8,9 @@ export const KOI_TITLE = { en: 'Tsunagi and the Koi', ja: 'ツナギとコイ' }
 
 export const KOI_PAGES: KoiPage[] = [
   { en: "Hello! I'm Tsunagi. I like koi!", ja: 'こんにちは！わたしはツナギ。コイが大すき！' },
-  { en: 'This is my pond. Look! Red koi, white koi, black koi.', ja: 'これはわたしの池。見て！赤いコイ、白いコイ、黒いコイ。' },
+  { en: 'This is my pond. Look! A red koi. A white koi. A black koi.', ja: 'これはわたしの池。見て！赤いコイ。白いコイ。黒いコイ。' },
   {
-    en: 'How many koi? One, two, three, four, five!', ja: 'コイは何びき？1、2、3、4、5！',
+    en: "How many koi? Let's count! One. Two. Three. Four. Five!", ja: 'コイは何びき？数えよう！1、2、3、4、5！',
     task: { en: 'Tap each koi to count!', ja: 'コイをタップして数えよう！' },
   },
   { en: 'This is Kin. She is gold. She is my friend.', ja: 'この子はキン。金色だよ。わたしのともだち。' },
