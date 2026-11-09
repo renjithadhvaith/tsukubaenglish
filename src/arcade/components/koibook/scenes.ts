@@ -253,6 +253,9 @@ export function koiAt(k, life) {
 function swim(api, k) { const { fill, x, life } = api; fill((p) => { const q = koiAt(k, life); koi(x, q.x, q.y, q.ang, k.L, k.kind, life + k.ph, ease(p)); }); }
 
 /* ---------- Tsunagi ---------- */
+/* the body is drawn UNFLIPPED on purpose: like Mt Tsukuba (Nyotai, the east peak, is the higher one), Tsunagi's
+   right peak is always the taller one, so flipping her to face the other way must not swap her peaks. Only the face,
+   arms and feet below use fl. */
 const TSU_BODY = smooth([[-0.36, 0.46], [-0.44, 0.22], [-0.42, -0.05], [-0.34, -0.3], [-0.27, -0.46], [-0.19, -0.5], [-0.11, -0.42], [0.02, -0.37], [0.13, -0.51], [0.22, -0.58], [0.29, -0.5], [0.36, -0.28], [0.43, -0.02], [0.45, 0.24], [0.37, 0.46], [0.2, 0.53], [0, 0.54], [-0.2, 0.53]], true, 6);
 /** Tsunagi in ink and Prussian blue. pose: wave | point | search | happy | up | stand; h = height in px */
 function tsunagi(api, cx, cy, h, pose = 'stand', o = {}) {
@@ -266,7 +269,7 @@ function tsunagi(api, cx, cy, h, pose = 'stand', o = {}) {
   const armL = pose === 'happy' ? [-0.5, -0.2, -0.9] : [-0.46, 0.14, 0.35];
   const armR = pose === 'wave' ? [0.5, -0.18, -0.95 + wave] : pose === 'point' ? [0.56, 0.0, -0.15] : pose === 'search' ? [0.3, -0.33, -1.9] : pose === 'happy' ? [0.52, -0.2, 0.9] : [0.47, 0.14, -0.35];
   limb(armL[0], armL[1], 0.13, 0.085, armL[2]); if (pose !== 'search') limb(armR[0], armR[1], 0.13, 0.085, armR[2]);
-  const body = tf(TSU_BODY, cx, Y, S, fl);
+  const body = tf(TSU_BODY, cx, Y, S, 1);
   fill((p) => block(x, body, rg(x, cx - 0.12 * S * fl, Y - 0.2 * S, S * 0.05, S * 0.62, [[0, '#3C6FDB'], [0.7, BERO], [1, BERO_D]]), p));
   line((p) => brush(x, body, Math.max(3, S * 0.022), p, { closed: true, wob: 0.25 }));
   /* face */
@@ -365,7 +368,7 @@ const SCENES = [
   /* 4 This is Kin. She is gold. She is my friend. */
   (a) => { pond(a, 560, 420, 470, 280); lily(a, 180, 220, 50, 0.4); lily(a, 900, 640, 40, 2); swim(a, KIN4); a.fill(() => sparkles(a.x, koiAt(KIN4, a.life).x, koiAt(KIN4, a.life).y, a.life, 120)); tsunagi(a, 1030, 470, 300, 'happy', { flip: true }); hearts(a, 960, 260); },
   /* 5 Where is Kin? Under the bridge? No. By the rock? No… */
-  (a) => { sky(a, 180, '#2C4A8F'); pond(a, 600, 470, 600, 260); bridge(a, 230, 820, 360, 120); rock(a, 880, 600, 95); swim(a, { cx: 520, cy: 560, rx: 200, ry: 60, w: 0.25, ph: 1, L: 90, kind: 'black' }); tsunagi(a, 1085, 585, 220, 'search', { flip: true }); inkText(a, '?', 540, 180, 90, -0.15); inkText(a, '?', 880, 420, 70, 0.2); },
+  (a) => { sky(a, 180, '#2C4A8F'); pond(a, 600, 470, 600, 260); bridge(a, 230, 820, 360, 120); rock(a, 880, 600, 95); swim(a, { cx: 520, cy: 560, rx: 200, ry: 60, w: 0.25, ph: 1, L: 90, kind: 'black' }); tsunagi(a, 1020, 560, 215, 'search', { flip: true }); inkText(a, '?', 540, 180, 90, -0.15); inkText(a, '?', 880, 420, 70, 0.2); },
   /* 6 In the lilies! There she is! (tap to find) */
   (a) => { const { st, life, x } = a; ground(a, 120, '#86AF60', [60, 1150]); pond(a, 700, 410, 470, 290);
     const k = { cx: 640, cy: 430, rx: 260, ry: 120, w: 0.45, ph: 0, L: 170, kind: 'gold' };
