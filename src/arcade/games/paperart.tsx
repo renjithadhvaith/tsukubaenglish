@@ -109,9 +109,31 @@ export const backArm = (a: number): number => {
   const r = a > -15 && a <= 55 ? -16 - Math.max(0, a) * 0.3 : a > 115 && a <= 180 ? -a : a;
   return r <= -160 || r >= 170 ? -152 : r; /* straight up would sit on the edge of the head: lean it out a little */
 };
+/** 🙋 Natural arms (2026-11-09). The FRONT arm hangs from the left shoulder and is drawn ON TOP of the body, so an angle
+    that swings it across (−10 … −140°) lays it over the chest — through Mr. Renji's name tag — or leaves the hand on the
+    tummy, which looked odd in many panels. So:
+    - pointing or reaching ACROSS the body → the arm on that side (the back arm) does it, outward, and the front arm
+      hangs at the side. Not when the back arm is already busy (raised, waving, both arms hugging something) or the
+      front hand is holding a prop that was placed for it (holdL): those poses are left exactly as drawn.
+    - a hand resting in front of the body or the face → it hangs (or is raised) on its own side instead. */
+export function natArms(armL: number, armR: number, animL?: string, animR?: string, holdL?: unknown) {
+  const fx = (a: number) => -11 - Math.sin((a * Math.PI) / 180) * 32, fy = (a: number) => Math.cos((a * Math.PI) / 180) * 32;
+  const across = (a: number) => fx(a) > -12 && fy(a) > -30; /* the front hand ends over the chest, tummy or past the body */
+  const overFace = (a: number) => Math.hypot(fx(a), fy(a) + 23) < 20; /* … or over the face */
+  const r = backArm(armR);
+  const backFree = !animR && r <= -10 && r >= -40; /* the back arm is only hanging */
+  if (holdL) return { l: armL, r, al: animL, ar: animR };
+  if (across(armL) && fy(armL) < 26 && backFree) return { l: 16, r: backArm(armL), al: undefined, ar: animL }; /* point / reach with the near arm */
+  if (across(armL) || overFace(armL)) {
+    if (overFace(armL) || fy(armL) < 0) return { l: 150, r, al: animL, ar: animR }; /* raised: up on its own side */
+    return { l: 16, r, al: animL, ar: animR };                                    /* resting on the tummy: hang at the side */
+  }
+  return { l: armL, r, al: animL, ar: animR };
+}
 export function Person(pp: PersonP) {
   const { x, y, h = 140, who, flip = false, armL = 12, armR = -12, animL, animR, mouth = 'smile', look = 0, boil = true, sit = false, seed = 3 } = pp;
   const K = LOOKS[who]; const s = h / 125; const sd = seed * 31;
+  const A = natArms(armL, armR, animL, animR, pp.holdL);
   const legH = sit ? 0 : 40;
   const hipY = -legH - 2;
   const bodyTop = hipY - 36;
@@ -129,7 +151,7 @@ export function Person(pp: PersonP) {
           <P d={blob(6.8, -2, 8, 4.2, sd + 6)} c={K.shoe} />
         </>}
         {/* back arm */}
-        <Arm sx={11} sy={bodyTop + 6} ang={backArm(armR)} len={34} col={K.top} skin={K.skin} anim={animR} sd={sd + 7} />
+        <Arm sx={11} sy={bodyTop + 6} ang={A.r} len={34} col={K.top} skin={K.skin} anim={A.ar} sd={sd + 7} />
         {/* skirt / trousers / dress */}
         {K.dress
           ? <P d={cut([[-13, bodyTop + 4], [13, bodyTop + 4], [19, hipY + 10], [-19, hipY + 10]], sd + 8, 0.8)} c={K.bottom} sh />
@@ -182,7 +204,7 @@ export function Person(pp: PersonP) {
           {mouth === 'o' && <ellipse cx={0} cy={headY + 10} rx={2.2} ry={2.8} fill="#7A2C2A" />}
         </g>
         {/* front arm (+ what it holds) */}
-        <Arm sx={-11} sy={bodyTop + 6} ang={armL} len={34} col={K.top} skin={K.skin} anim={animL} sd={sd + 26} />
+        <Arm sx={-11} sy={bodyTop + 6} ang={A.l} len={34} col={K.top} skin={K.skin} anim={A.al} sd={sd + 26} />
         {pp.holdL}{pp.holdR}
       </g>
     </g>
@@ -493,6 +515,7 @@ const AN: Record<Kind, { fur: string; fur2: string; belly: string; arm: string; 
 type AnimalP = { x: number; y: number; h?: number; kind: Kind; flip?: boolean; armL?: number; armR?: number; animL?: string; animR?: string; mouth?: 'smile' | 'open' | 'o' | 'flat' | 'sad'; look?: number; boil?: boolean; seed?: number; holdL?: ReactNode; holdR?: ReactNode; glasses?: boolean; hat?: ReactNode; sleep?: boolean; scarf?: string };
 export function Animal(pp: AnimalP) {
   const { x, y, h = 140, kind, flip = false, armL = 12, armR = -12, animL, animR, mouth = 'smile', look = 0, boil = true, seed = 3, glasses = false, sleep = false, scarf } = pp;
+  const NA = natArms(armL, armR, animL, animR, pp.holdL);
   const K = AN[kind]; const s = h / 125; const sd = seed * 31;
   const legH = 34, hipY = -legH - 2, bodyTop = hipY - 36, headY = bodyTop - 18;
   const eyeY = headY + ({ tiger: -1, panda: 0, koala: -3, rabbit: 0, camel: -4, fox: -1 } as Record<Kind, number>)[kind];
@@ -551,7 +574,7 @@ export function Animal(pp: AnimalP) {
         {tail()}
         <P d={rr(-10, hipY + 2, 8.5, legH, 3, sd + 3)} c={K.leg} sh /><P d={rr(1.5, hipY + 2, 8.5, legH, 3, sd + 4)} c={K.leg} sh />
         <P d={blob(-6.5, -2, 8.6, 4.4, sd + 5)} c={K.foot} /><P d={blob(6.8, -2, 8.6, 4.4, sd + 6)} c={K.foot} />
-        <Arm sx={11} sy={bodyTop + 6} ang={backArm(armR)} len={34} col={AN[kind].arm} skin={K.paw} anim={animR} sd={sd + 7} />
+        <Arm sx={11} sy={bodyTop + 6} ang={NA.r} len={34} col={AN[kind].arm} skin={K.paw} anim={NA.ar} sd={sd + 7} />
         <P d={rr(-15, bodyTop, 30, hipY - bodyTop + 3, 9, sd + 10)} c={K.fur} sh />
         {kind === 'panda' && <P d={rr(-15, bodyTop, 30, 11, 6, sd + 12)} c={K.fur2} />}
         <P d={blob(0, (bodyTop + hipY) / 2 + 3, kind === 'fox' ? 8 : 9.5, 14, sd + 11)} c={K.belly} />
@@ -563,7 +586,7 @@ export function Animal(pp: AnimalP) {
           {face()}
           {pp.hat && <g transform={`translate(0 ${headY})`}>{pp.hat}</g>}
         </g>
-        <Arm sx={-11} sy={bodyTop + 6} ang={armL} len={34} col={AN[kind].arm} skin={K.paw} anim={animL} sd={sd + 26} />
+        <Arm sx={-11} sy={bodyTop + 6} ang={NA.l} len={34} col={AN[kind].arm} skin={K.paw} anim={NA.al} sd={sd + 26} />
         {pp.holdL}{pp.holdR}
       </g>
     </g>
@@ -757,6 +780,7 @@ const AL: Record<AlienKind, { body: string; body2: string; belly: string; boot: 
 type AlienP = { x: number; y: number; h?: number; kind: AlienKind; flip?: boolean; armL?: number; armR?: number; animL?: string; animR?: string; mouth?: 'smile' | 'open' | 'o' | 'flat' | 'sad'; look?: number; boil?: boolean; seed?: number; holdL?: ReactNode; holdR?: ReactNode; hat?: ReactNode; spicy?: boolean; bow?: string };
 export function Alien(pp: AlienP) {
   const { x, y, h = 130, kind, flip = false, armL = 12, armR = -12, animL, animR, mouth = 'smile', look = 0, boil = true, seed = 3, spicy = false, bow } = pp;
+  const NA = natArms(armL, armR, animL, animR, pp.holdL);
   const K = AL[kind]; const body = spicy ? '#E5483B' : K.body; const s = h / 125; const sd = seed * 37;
   const legH = 30, hipY = -legH - 2, bodyTop = hipY - 34, headY = bodyTop - 22;
   const dark = '#231915';
@@ -773,7 +797,7 @@ export function Alien(pp: AlienP) {
         <ellipse cx={0} cy={1} rx={22} ry={3.6} fill="#3a2410" opacity={0.14} />
         <P d={rr(-10, hipY + 2, 8.5, legH, 3, sd + 3)} c={K.body2} sh /><P d={rr(1.5, hipY + 2, 8.5, legH, 3, sd + 4)} c={K.body2} sh />
         <P d={blob(-6.5, -3, 9, 5.4, sd + 5)} c={K.boot} /><P d={blob(6.8, -3, 9, 5.4, sd + 6)} c={K.boot} />
-        <Arm sx={12} sy={bodyTop + 7} ang={backArm(armR)} len={32} col={body} skin={K.body2} anim={animR} sd={sd + 7} />
+        <Arm sx={12} sy={bodyTop + 7} ang={NA.r} len={32} col={body} skin={K.body2} anim={NA.ar} sd={sd + 7} />
         <P d={rr(-16, bodyTop, 32, hipY - bodyTop + 4, 13, sd + 10)} c={body} sh />
         <P d={blob(0, (bodyTop + hipY) / 2 + 4, 10, 12, sd + 11)} c={K.belly} />
         <P d={rr(-16, hipY - 6, 32, 5, 2, sd + 12)} c={C.yellow} />
@@ -794,7 +818,7 @@ export function Alien(pp: AlienP) {
           {spicy && <g className="pc-smoke"><P d={blob(-14, headY - 48, 6, 5, sd + 30)} c="#fff" op={0.9} /><P d={blob(14, headY - 52, 7, 6, sd + 31)} c="#fff" op={0.8} /><P d={blob(0, headY - 62, 5, 4, sd + 32)} c="#fff" op={0.7} /></g>}
           {pp.hat && <g transform={`translate(0 ${headY})`}>{pp.hat}</g>}
         </g>
-        <Arm sx={-12} sy={bodyTop + 7} ang={armL} len={32} col={body} skin={K.body2} anim={animL} sd={sd + 26} />
+        <Arm sx={-12} sy={bodyTop + 7} ang={NA.l} len={32} col={body} skin={K.body2} anim={NA.al} sd={sd + 26} />
         {pp.holdL}{pp.holdR}
       </g>
     </g>
