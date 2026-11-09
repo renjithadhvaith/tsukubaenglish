@@ -6,6 +6,7 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
 import type { GameCtx } from './types';
 import { esQuizFor } from '../data/esQuiz';
+import { picQuestion } from '../data/quizFix';
 import { speakLine, stopSpeech } from '../lib/speech';
 import { sfx } from '../lib/sfx';
 import { loadThree, makeScene, lowEnd, townPlaces, buildTown, rideStep, START, N, type Pos } from './ride3d';
@@ -28,7 +29,7 @@ export function rallyQuestions(ctx: { gid: string; pool: any[]; all: any[] }, n:
     const uniq = Array.from(new Map(words.map(i => [i.w.toLowerCase(), i])).values());
     shuffle(uniq).slice(0, n - out.length).forEach(it => {
       const wrong = shuffle(uniq.filter(o => o.w !== it.w)).slice(0, 2).map(o => o.w);
-      if (wrong.length) out.push({ q: 'What is this?', a: it.w, x: wrong, pic: it.p });
+      if (wrong.length) out.push({ q: picQuestion(it), a: it.w, x: wrong, pic: it.p });
     });
   }
   return out;

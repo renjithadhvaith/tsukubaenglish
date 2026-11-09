@@ -8,6 +8,7 @@ import type { GameCtx } from './types';
 import { DATA, unitContent, store, unitsOf, unitLabel, lockIdFor } from '../lib/core';
 import { KEY_SENTENCES } from '../data/keySentences';
 import { esQuizFor, type EsQ } from '../data/esQuiz';
+import { picQuestion, meaningQuestion } from '../data/quizFix';
 import { refreshCustom, customVersion, onCustomChange } from '../lib/quizbank';
 import { logAttempt, logAnswer } from '../lib/tracking';
 import { useLocks } from '../lib/locks';
@@ -94,11 +95,12 @@ export function makeBank(items: Item[], sents: string[], jhs: boolean, extra: Es
     const it = nextWord(); const others = shuffle(words.filter(w => w.w !== it.w && w.p !== it.p));
     const meaning = jhs ? it.p : (it.j || it.p);
     if (r < 0.62) { // picture / meaning → English
-      return { prompt: isEmoji(it.p) ? 'What is this?' : `“${meaning}” in English?`, pic: isEmoji(it.p) ? it.p : undefined, options: shuffle([it.w, ...others.slice(0, 3).map(o => o.w)]), answer: it.w, word: it.w, speak: it.w };
+      return { prompt: isEmoji(it.p) ? picQuestion(it) : `“${meaning}” in English?`, pic: isEmoji(it.p) ? it.p : undefined, options: shuffle([it.w, ...others.slice(0, 3).map(o => o.w)]), answer: it.w, word: it.w, speak: it.w };
     }
     const mean = (x: Item) => (jhs ? x.p : x.j || x.p); const opts = shuffle([mean(it), ...others.filter(o => mean(o) && mean(o) !== mean(it)).slice(0, 3).map(mean)]);
-    if (opts.length < 4 || !mean(it)) return { prompt: 'What is this?', pic: it.p, options: shuffle([it.w, ...others.slice(0, 3).map(o => o.w)]), answer: it.w, word: it.w, speak: it.w };
-    return { prompt: `What does “${it.w}” mean?`, options: opts, answer: mean(it), word: it.w, speak: it.w };
+    if (opts.length < 4 || !mean(it)) return { prompt: picQuestion(it), pic: it.p, options: shuffle([it.w, ...others.slice(0, 3).map(o => o.w)]), answer: it.w, word: it.w, speak: it.w };
+    /* a name (Okinawa, Canada) has no meaning to choose: ask how it is written in Japanese instead */
+    return { prompt: meaningQuestion(it), options: opts, answer: mean(it), word: it.w, speak: it.w };
   };
   return { next, ok: words.length >= 4 || extra.length >= 4 };
 }
