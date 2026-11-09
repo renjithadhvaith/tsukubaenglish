@@ -101,6 +101,14 @@ function Arm({ sx, sy, ang, len, col, skin, anim, sd }: { sx: number; sy: number
     </g>
   </g>);
 }
+/** The back arm is drawn BEHIND the body (and the head). An angle that swings it inward (0 … 55°) or up over the head
+    (120 … 180°) hides it completely, and the character looks one-armed (Mr. Renji in G7 Unit 2, and 250+ other panels).
+    So a back arm always swings OUT: a hanging arm hangs just outside the body, a raised arm goes up on its own side.
+    Angles that already show the arm (outward, sideways, crossed in front at 60 … 110°) are kept as they are. */
+export const backArm = (a: number): number => {
+  const r = a > -15 && a <= 55 ? -16 - Math.max(0, a) * 0.3 : a > 115 && a <= 180 ? -a : a;
+  return r <= -160 || r >= 170 ? -152 : r; /* straight up would sit on the edge of the head: lean it out a little */
+};
 export function Person(pp: PersonP) {
   const { x, y, h = 140, who, flip = false, armL = 12, armR = -12, animL, animR, mouth = 'smile', look = 0, boil = true, sit = false, seed = 3 } = pp;
   const K = LOOKS[who]; const s = h / 125; const sd = seed * 31;
@@ -121,7 +129,7 @@ export function Person(pp: PersonP) {
           <P d={blob(6.8, -2, 8, 4.2, sd + 6)} c={K.shoe} />
         </>}
         {/* back arm */}
-        <Arm sx={11} sy={bodyTop + 6} ang={armR} len={34} col={K.top} skin={K.skin} anim={animR} sd={sd + 7} />
+        <Arm sx={11} sy={bodyTop + 6} ang={backArm(armR)} len={34} col={K.top} skin={K.skin} anim={animR} sd={sd + 7} />
         {/* skirt / trousers / dress */}
         {K.dress
           ? <P d={cut([[-13, bodyTop + 4], [13, bodyTop + 4], [19, hipY + 10], [-19, hipY + 10]], sd + 8, 0.8)} c={K.bottom} sh />
@@ -543,7 +551,7 @@ export function Animal(pp: AnimalP) {
         {tail()}
         <P d={rr(-10, hipY + 2, 8.5, legH, 3, sd + 3)} c={K.leg} sh /><P d={rr(1.5, hipY + 2, 8.5, legH, 3, sd + 4)} c={K.leg} sh />
         <P d={blob(-6.5, -2, 8.6, 4.4, sd + 5)} c={K.foot} /><P d={blob(6.8, -2, 8.6, 4.4, sd + 6)} c={K.foot} />
-        <Arm sx={11} sy={bodyTop + 6} ang={armR} len={34} col={AN[kind].arm} skin={K.paw} anim={animR} sd={sd + 7} />
+        <Arm sx={11} sy={bodyTop + 6} ang={backArm(armR)} len={34} col={AN[kind].arm} skin={K.paw} anim={animR} sd={sd + 7} />
         <P d={rr(-15, bodyTop, 30, hipY - bodyTop + 3, 9, sd + 10)} c={K.fur} sh />
         {kind === 'panda' && <P d={rr(-15, bodyTop, 30, 11, 6, sd + 12)} c={K.fur2} />}
         <P d={blob(0, (bodyTop + hipY) / 2 + 3, kind === 'fox' ? 8 : 9.5, 14, sd + 11)} c={K.belly} />
@@ -765,7 +773,7 @@ export function Alien(pp: AlienP) {
         <ellipse cx={0} cy={1} rx={22} ry={3.6} fill="#3a2410" opacity={0.14} />
         <P d={rr(-10, hipY + 2, 8.5, legH, 3, sd + 3)} c={K.body2} sh /><P d={rr(1.5, hipY + 2, 8.5, legH, 3, sd + 4)} c={K.body2} sh />
         <P d={blob(-6.5, -3, 9, 5.4, sd + 5)} c={K.boot} /><P d={blob(6.8, -3, 9, 5.4, sd + 6)} c={K.boot} />
-        <Arm sx={12} sy={bodyTop + 7} ang={armR} len={32} col={body} skin={K.body2} anim={animR} sd={sd + 7} />
+        <Arm sx={12} sy={bodyTop + 7} ang={backArm(armR)} len={32} col={body} skin={K.body2} anim={animR} sd={sd + 7} />
         <P d={rr(-16, bodyTop, 32, hipY - bodyTop + 4, 13, sd + 10)} c={body} sh />
         <P d={blob(0, (bodyTop + hipY) / 2 + 4, 10, 12, sd + 11)} c={K.belly} />
         <P d={rr(-16, hipY - 6, 32, 5, 2, sd + 12)} c={C.yellow} />
