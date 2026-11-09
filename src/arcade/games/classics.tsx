@@ -15,6 +15,7 @@ import { refreshCustom } from '../lib/quizbank';
 import { esQuizFor } from '../data/esQuiz';
 import { makeBank, Gate } from './funzone';
 import './classics.css';
+import { WordSnake } from './snake';
 
 const rnd = (n) => Math.floor(Math.random() * n);
 function shuffle(a) { const b = a.slice(); for (let i = b.length - 1; i > 0; i--) { const j = rnd(i + 1); [b[i], b[j]] = [b[j], b[i]]; } return b; }
@@ -47,75 +48,8 @@ function Pad({ onDir }) {
   );
 }
 
-/* =====================================================================
-   🐍 Word Snake
-   ===================================================================== */
-const N = 11; const ROUNDS = 6;
-const DV = { u: [0, -1], d: [0, 1], l: [-1, 0], r: [1, 0] };
-const OPP = { u: 'd', d: 'u', l: 'r', r: 'l' };
-export const snakeWords = (pool) => uniqBy(pool.filter(i => /^[a-z]{3,7}$/i.test(i.w)), i => i.w.toLowerCase());
-function WordSnake({ ctx }) {
-  const words = useMemo(() => shuffle(snakeWords(ctx.pool.length >= 3 ? ctx.pool : ctx.all)).slice(0, ROUNDS), [ctx]);
-  const [wi, setWi] = useState(0); const [got, setGot] = useState(0);
-  const [snake, setSnake] = useState([[5, 6], [4, 6], [3, 6]]); const [dir, setDir] = useState('r');
-  const [food, setFood] = useState([]); const [lives, setLives] = useState(3); const [score, setScore] = useState(0);
-  const [run, setRun] = useState(false); const [msg, setMsg] = useState('Press ▶ Start, then steer with the arrows or swipe.'); const [hits, setHits] = useState(0);
-  const st = useRef({}); const board = useRef(null); const dirQ = useRef([]);
-  const item = words[wi]; const word = item ? item.w.toLowerCase() : '';
-  st.current = { snake, dir, food, word, got, lives, run, wi };
-  const place = (sn, w, g) => {
-    if (!w) return [];
-    const need = w[g]; const pool = 'abcdefghijklmnopqrstuvwxyz'.split('').filter(c => c !== need);
-    const letters = [need, ...shuffle(pool).slice(0, 3)];
-    const taken = new Set(sn.map(([x, y]) => x + ',' + y)); const out = [];
-    for (const l of letters) { let g2 = 0, x, y; do { x = rnd(N); y = rnd(N); g2++; } while ((taken.has(x + ',' + y) || Math.abs(x - sn[0][0]) + Math.abs(y - sn[0][1]) < 3) && g2 < 200); taken.add(x + ',' + y); out.push({ x, y, l }); }
-    return out;
-  };
-  const reset = (keepWord) => { const sn = [[5, 6], [4, 6], [3, 6]]; setSnake(sn); setDir('r'); dirQ.current = []; setFood(place(sn, word, keepWord ? st.current.got : 0)); };
-  useEffect(() => { if (item) { setFood(place(snake, word, 0)); setGot(0); say(item.w); } }, [wi, item]); // eslint-disable-line react-hooks/exhaustive-deps
-  const turn = (d) => { if (!st.current.run) { if (st.current.lives > 0 && item) { setRun(true); setMsg(''); } } const last = dirQ.current.length ? dirQ.current[dirQ.current.length - 1] : st.current.dir; if (d !== last && d !== OPP[last] && dirQ.current.length < 3) dirQ.current.push(d); };
-  useDirs(turn, board, [item]);
-  const lose = (why) => { sfx.bad(); setHits(h => h + 1); const nl = st.current.lives - 1; setLives(nl); setRun(false); setMsg(why + (nl > 0 ? ' Press a direction to go again.' : '')); ctx.record(st.current.word, false); reset(true); };
-  useEffect(() => {
-    if (!run) return;
-    const speed = ctx.relax ? 330 : Math.max(150, 260 - wi * 15);
-    const t = setInterval(() => {
-      const s = st.current; let d = s.dir; if (dirQ.current.length) { d = dirQ.current.shift(); setDir(d); }
-      const [hx, hy] = s.snake[0]; const nx = hx + DV[d][0], ny = hy + DV[d][1];
-      if (nx < 0 || ny < 0 || nx >= N || ny >= N) { lose('💥 Bump! The wall.'); return; }
-      if (s.snake.some(([x, y]) => x === nx && y === ny)) { lose('💥 Ouch! You bit your tail.'); return; }
-      const f = s.food.find(q => q.x === nx && q.y === ny);
-      let sn = [[nx, ny], ...s.snake];
-      if (!f) { sn.pop(); setSnake(sn); return; }
-      if (f.l !== s.word[s.got]) { setSnake(sn.slice(0, -1)); lose('❌ “' + f.l + '” is not next. The word needs “' + s.word[s.got] + '”.'); return; }
-      sfx.tick(); const g = s.got + 1; setGot(g); setSnake(sn);
-      if (g >= s.word.length) {
-        sfx.good(); say(s.word); ctx.record(s.word, true); setScore(x => x + 10 * s.word.length); setRun(false);
-        setMsg('🎉 ' + s.word + '!'); setFood([]);
-        setTimeout(() => { if (s.wi + 1 >= words.length) { setWi(words.length); } else { setWi(s.wi + 1); setSnake([[5, 6], [4, 6], [3, 6]]); setDir('r'); dirQ.current = []; setMsg('Next word! Press a direction.'); } }, 900);
-      } else setFood(place(sn, s.word, g));
-    }, speed);
-    return () => clearInterval(t);
-  }, [run, wi]); // eslint-disable-line react-hooks/exhaustive-deps
-  const done = wi >= words.length || lives <= 0;
-  useEffect(() => { if (done && words.length) { const t = setTimeout(() => ctx.finish(Math.min(wi, words.length), words.length, { title: '🐍 Word Snake: ' + score + ' points' }), lives <= 0 ? 1500 : 600); return () => clearTimeout(t); } }, [done]); // eslint-disable-line react-hooks/exhaustive-deps
-  if (!words.length) return <p className="u-msg">This game needs at least 3 single words (3 to 7 letters).</p>;
-  const cells = []; const body = new Map(snake.map(([x, y], i) => [x + ',' + y, i]));
-  for (let y = 0; y < N; y++) for (let x = 0; x < N; x++) { const k = x + ',' + y; const b = body.get(k); const f = food.find(q => q.x === x && q.y === y); cells.push(<span key={k} className={'cl-c' + (b === 0 ? ' head' : b !== undefined ? ' body' : '') + (f ? ' food' : '')}>{b === 0 ? '🐍' : f ? f.l : ''}</span>); }
-  return (
-    <div className="cl-wrap">
-      <div className="cl-hud"><span>Word {Math.min(wi + 1, words.length)}/{words.length}</span><span>⭐ {score}</span><span>{'❤️'.repeat(Math.max(0, lives))}{'🖤'.repeat(Math.max(0, 3 - lives))}</span></div>
-      {item && !done && <div className="cl-target"><Pic p={item.p} w={item.w} className="cl-tpic" /><span className="cl-tj">{meaning(item) && meaning(item) !== item.p ? meaning(item) : ''}</span>
-        <span className="cl-spell" data-w={word} aria-label={'Letters so far: ' + word.slice(0, got)}>{word.split('').map((c, i) => <b key={i} className={i < got ? 'on' : ''}>{i < got ? c : '_'}</b>)}</span>
-        <button className="u-btn" onClick={() => say(item.w)} aria-label="Hear the word">🔊</button></div>}
-      <div ref={board} className="cl-board" style={{ ['--n']: N }} role="img" aria-label="Snake board">{cells}</div>
-      <p className="cl-msg">{msg}</p>
-      {!run && !done && <button className="u-btn u-main" onClick={() => { setRun(true); setMsg(''); }}>▶ Start</button>}
-      <Pad onDir={turn} />
-      <p className="u-small u-center">Eat the letters in order to spell the word. Wrong letter, wall or tail = lose a heart. <span lang="ja">正しい順に文字を食べて単語を作ろう！</span></p>
-    </div>
-  );
-}
+/* 🐍 Word Snake lives in ./snake.tsx (v2: canvas snake, wide board, Big screen, teacher options) */
+export { snakeWords } from './snake';
 
 /* =====================================================================
    🔁 Echo Chain (Simon)
