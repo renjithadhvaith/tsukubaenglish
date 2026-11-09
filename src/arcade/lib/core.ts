@@ -1,5 +1,6 @@
 import { requiredAt } from './arrays';
 import { DATA } from '../data/units';
+import { picQuestion } from '../data/quizFix';
 export { DATA };
 
 export type Item = { w: string; p: string; j: string; price?: number; group: string };
@@ -94,8 +95,8 @@ export function poolFrom(R: Resolved, setIdx: number): Item[] {
 export const isColorItem = (it?: Item | null) => !!it && typeof it.p === 'string' && it.p.startsWith('#');
 export const isLetterItem = (it?: Item | null) => !!it && /^[A-Za-z]$/.test(it.w || '') && /^[A-Za-z][A-Za-z \-]+$/.test(it.j || '');
 export const itemKind = (it?: Item | null) => (isColorItem(it) ? 'color' : isLetterItem(it) ? 'letter' : 'word');
-/** the question under a picture: "What color is it?" for colours, else "What is it?" */
-export const whatQ = (it?: Item | null) => (isColorItem(it) ? 'What color is it?' : 'What is it?');
+/** the question under a picture: "Who is this?" for a person, "What color is this?" for a colour … (data/quizFix.ts) */
+export const whatQ = (it?: Item | null) => picQuestion(it);
 const PW = new WeakMap<Item, Item>();
 /** an alphabet item (S | ☀️ | sun) as its picture word ("sun"), for picture → word questions; other items unchanged */
 export function picWord(it: Item): Item {
