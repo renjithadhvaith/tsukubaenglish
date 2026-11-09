@@ -61,3 +61,15 @@ describe('every quiz question, as the app asks it', () => {
     all.filter((q) => q.pic === '🥵').forEach((q) => expect(q.a).toBe('hot'));
   });
 });
+
+it('no question has a second right answer among its options', () => {
+  const all = [...builtinQuiz(), ...teacher].map(fixQuiz);
+  const byId = new Map(all.filter((q) => q.id).map((q) => [q.id, q]));
+  const book = byId.get('1deb305d-d9ea-44a1-95fd-20d7f0fd7f68')!;
+  expect(book.a).toBe('textbook'); expect(book.x).not.toContain('notebook');
+  const camp = byId.get('3252b9c3-c162-42c9-93d4-2e2dce70e0ce')!;
+  expect(camp.a).toBe('went'); expect(camp.x).not.toContain('enjoyed');
+  expect(byId.get('c138b174-2a48-4fd1-b46d-c34434309351')!.x).not.toContain('left');
+  expect(byId.get('aa06b07c-de20-4f79-9396-2b1fedf6473a')!.x).not.toContain('under');
+  for (const q of all) expect(q.x.map((s) => s.toLowerCase())).not.toContain(q.a.toLowerCase());
+});

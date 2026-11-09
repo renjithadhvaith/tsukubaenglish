@@ -108,6 +108,34 @@ export const FIXES: Record<string, Fix> = {
   '243195bb-d948-45c5-8bee-330341363449': { q: 'Which fruit is brown and fuzzy outside and green inside?', ja: '外は茶色でけばけば、中が緑の果物は？' },
   '3e35b0b3-601a-47d3-b18d-e85c6bb1237b': { q: 'Which fruit grows in a bunch of small round balls?', ja: '小さくて丸い実がふさになる果物は？', x: ['watermelon', 'peach', 'lemon'] },
   '3d197c81-1af6-4a3a-92a0-3a00dd0a47e9': { q: 'Where can you see many animals?', ja: 'たくさんの動物を見られる場所は？' },
+  /* two answers could be right: a wrong option that also fits the clue is swapped for one that clearly doesn't */
+  '1deb305d-d9ea-44a1-95fd-20d7f0fd7f68': { q: 'You read this book in class. It has your lessons.', ja: '授業で読む、勉強の内容がのっている本は？', x: ['pencil case', 'bag', 'crayons'] }, /* a notebook is a book for class too */
+  'fd664d23-b187-4331-b456-35b26d713227': { x: ['notebook', 'ruler', 'book'] }, /* pens go in a bag too */
+  'ae961bae-98ec-42e5-9d87-954c3168cfc4': { x: ['notebook', 'glue', 'book'] },
+  '0b07faf5-dbb6-418e-b07b-48dd08a25125': { x: ['singer', 'writer', 'baker'] }, /* zookeepers look after sick animals too */
+  '5c93647c-c77c-4ff1-9b9a-662c8a2c0301': { x: ['tiger', 'panda', 'lion'] }, /* wild camels live in Australia */
+  '604414c9-9567-4e1a-ab48-f507e2f9f66c': { x: ['library', 'church', 'fire station'] }, /* zoos and museums sell food */
+  '148cc5ee-4cbc-46ec-9f75-2ea93a6ca0eb': { x: ['At the fire station', 'At the shrine', 'At the bus stop'] },
+  '2ba7e8f9-94e5-47d6-ad4f-7f4b1994e554': { x: ['Temple', 'Bus stop', 'Fire station'] }, /* stadiums sell food */
+  'aa06b07c-de20-4f79-9396-2b1fedf6473a': { x: ['down', 'straight', 'left'] }, /* "under the desk" is right too */
+  'c138b174-2a48-4fd1-b46d-c34434309351': { x: ['under', 'by', 'on'] }, /* "turn left" is right too */
+  '45bc2dc3-69ab-468e-9e64-087064f7e231': { x: ['evacuation drill', 'swimming meet', 'field trip'] }, /* graduation has songs */
+  'a4abfa49-47fd-4104-8879-b2f62e5e2b9e': { x: ['ate', 'slept', 'went'] }, /* "made a school play" can be true */
+  '3252b9c3-c162-42c9-93d4-2e2dce70e0ce': { a: 'went', x: ['saw', 'ate', 'made'] }, /* "went camping" was a wrong option */
+  '0ca209e2-4ab6-453d-8e04-377f8b4b1a12': { x: ['I go to school', 'I have dinner', 'I go to bed'] }, /* TV before breakfast is fine */
+  'c152ed83-2a66-404a-ae02-4f12852a98f5': { x: ['I have breakfast', 'I get up', 'I go to school'] }, /* a bath after school is fine */
+  'aaa7802f-71c9-4623-baf6-dbee1c25620a': { x: ['Ticket', 'Bat', 'Mug'] }, /* you can sit on a bed */
+  '234f1f88-bb93-44cb-99e2-e04b60610d18': { q: 'The sun comes up. It’s ___.', ja: '日がのぼる。___です。' }, /* the sun is up in the evening too */
+  '4e0bc886-b585-4bc3-826b-9d6e23ab97aa': { q: 'This is made with bread.', ja: 'パンでつくるものは？', x: ['salad', 'soup', 'cake'] }, /* you eat soup with bread */
+  '8cc1fe56-9bcd-45fa-ba96-ca88d4b7c97c': { x: ['ice cream', 'juice', 'salad'] }, /* hot milk */
+  'a8ed0f53-0fd5-4b62-a44e-2068c3f8bd34': { x: ['juice', 'soda', 'ice cream'] }, /* hot milk, hot water */
+  'cfd5dd21-ee3a-4f05-9aa5-d46cc187c481': { x: ['eat dinner', 'go to bed', 'go home'] }, /* TV in the morning is fine */
+  'ca7bbf46-98fd-41f0-b8bd-a815b9640cef': { x: ['get up', 'eat breakfast', 'go to school'] },
+  '138d39d1-2865-412b-bebd-4dbe7c748b2f': { x: ['hungry', 'sleepy', 'sad'] }, /* hot people want water too */
+  'c1861ae1-208b-4fdb-ae98-5aa11a17b9ad': { x: ['Good night', 'Good evening', 'Good afternoon'] }, /* "Hello" works in the morning */
+  'ea1a19f0-c76b-4083-bc6d-0da27b193144': { q: 'You say this when you go to bed.', ja: 'ねるときに言うことばは？', x: ['Good morning', 'Hello', 'Nice to meet you'] },
+  '18db91d4-1eda-436b-85e8-cb53b6f49f70': { x: ['Good night', 'Goodbye', 'See you'] }, /* "Good morning" greets too */
+  '4ee513e2-4352-46b5-9125-d041e5b31ee7': { x: ['designer', 'accessory', 'company'] }, /* you can finish a message */
   '564d57be-4178-4c40-8822-4d8fce0207ed': { a: 'baker' }, /* "I love making cakes." → a baker */
   '6746b583-f050-4447-8914-83988fb17aea': { x: ['I ate a museum', 'I ate a station', 'I ate a bus stop'] },
   '43045adc-a58c-4f12-a7f9-0b740edf2474': { a: 'I ate hot soup.' },
@@ -127,7 +155,7 @@ export const FIXES: Record<string, Fix> = {
   '0a45acc4-530d-49d5-a5ff-1db3655d7a12': { q: 'Brrr! It’s winter. It’s ___.', ja: 'ブルブル！冬です。___です。' },
   '7913521d-e8a0-49be-a148-dc8aa13a2a70': { q: 'I open a book and read. I ___.', ja: '本を開いて読みます。___します。' },
   '720942f5-4445-4eb6-9651-4e91a2692385': { q: 'Brrr! I need a coat. I am ___.', ja: 'ブルブル！コートがほしい。___です。' },
-  'df28fd80-93ba-4df5-a0a1-640f69fcfe55': { q: 'Wow! A friend jumps out! I am ___.', ja: 'わっ！友だちが急に飛び出してきた！___です。' },
+  'df28fd80-93ba-4df5-a0a1-640f69fcfe55': { q: 'Wow! A friend jumps out! I am ___.', ja: 'わっ！友だちが急に飛び出してきた！___です。', x: ['sleepy', 'sad', 'angry'] },
   'f91047d0-52d2-492f-97ee-266daaf71a3f': { q: 'I don’t feel well. I am ___.', ja: '気分がよくないです。___です。' },
   /* 🥵 is a hot face, and "hot" was a wrong option: it is the hot question now */
   'a8b2cd8f-f377-44fb-877d-74244d0e7a05': { a: 'hot', x: ['cold', 'hungry', 'sleepy'] },
