@@ -3,7 +3,12 @@
    - run/front-1…4  the front running cycle (toward the student): right knee up, right foot lands, left knee up, left foot lands
    - run/back-1…3   the rear running cycle (away from the student), shown back-3, back-2, back-1, back-2 (2026-11-09:
                     starts on the right foot, like the front cycle)
-   - hero.webp      the V-sign standing pose: stops, looking around, admiring, napping, and when tapped
+   - hero.webp      the V-sign standing pose: the arrival, the bows at the torii, the paraglider, and while loading
+   - poses/<id>.webp (2026-11-10) Renjith's 50 approved poses (data/tsunagiPoses.ts): every stop shows one of them —
+                    a wondering "?" when it looks around, a wave or a jump when it waves, a light bulb or a heart when it
+                    admires the mountain, a yawn and then the pillow for a nap, a book / popcorn / juice in the shade
+                    of the tree, a cheer at the summit, a happy jump on waking, a hello when the talk starts, and the
+                    pointing pose when it shows you the clay book. Loaded a few at a time, only when the island runs.
    All are recoloured for the 🌓 town skin by tintedSrc in tsunagi.tsx (only the cobalt body changes). The running frames
    share one even scale (the chest badge is the same real size as on the standing picture), and each frame stands on its
    own measured feet line, centred on its own measured figure (PICS below), so the frames line up without being moved
@@ -24,8 +29,15 @@ import { footY, terrainY } from "./scenery";
 import { makeBrain, type Pose } from "./brain";
 import { LOOP_LEN, pointAt, tangentAt, TRIPS, tripAt, tripTangentAt, glideAt, GLIDE_END_U } from "./route";
 import { makeBook } from "./book";
+import { TSU_POSES, poseById, islePoses, POINT_POSE, type IslePart } from "../../data/tsunagiPoses";
 
-export type IsleSrcs = { hero: string; front: string[]; back: string[] };
+export type IsleSrcs = {
+  hero: string;
+  front: string[];
+  back: string[];
+  /** a pose picture (data/tsunagiPoses.ts id), recoloured for the town skin; leave out = stops use the V-sign */
+  pose?: (id: string) => Promise<string>;
+};
 export type IslandTsu = {
   /** the standing picture and the running frames (URLs or data URLs, already recoloured for the town skin) */
   setPictures: (s: IsleSrcs) => void;
@@ -157,7 +169,64 @@ export function makeIslandTsu(
     body.add(m);
     cards[id] = { m, mat, tex: null, ok: false };
   });
-  let showing: PicId = "hero";
+  /* 🧸 the pose cards (2026-11-10): made the first time a pose is needed, same flat card and pivot as above */
+  type Card = { m: any; mat: any; tex: any; ok: boolean };
+  let night0 = false; /* the moonlight tint, for pose cards made after the theme was set */
+  const pcards: Record<string, Card & { busy: boolean }> = {};
+  let poseLoad: ((id: string) => Promise<string>) | null = null;
+  const loadPose = (id: string) => {
+    const P = poseById(id);
+    if (!P || !poseLoad || pcards[id] || hooks.calm) return;
+    const k = FIG / P.fig;
+    const mat = new T.MeshBasicMaterial({
+      transparent: true, alphaTest: 0.04, depthWrite: true, toneMapped: false,
+      polygonOffset: true, polygonOffsetFactor: -1, polygonOffsetUnits: -4,
+    });
+    mat.color.set(night0 ? 0xe2e6ff : 0xffffff);
+    const m = new T.Mesh(geo, mat);
+    m.visible = false;
+    m.scale.set(P.w * k, P.h * k, 1);
+    m.position.set((P.w / 2 - (P.x0 + P.x1) / 2) * k, -(P.h - 1 - P.foot) * k, 0);
+    body.add(m);
+    const c: Card & { busy: boolean } = { m, mat, tex: null, ok: false, busy: true };
+    pcards[id] = c;
+    poseLoad(id).then((url) => {
+      new T.TextureLoader().load(url, (t: any) => {
+        if (!alive || pcards[id] !== c) { t.dispose(); return; }
+        t.colorSpace = T.SRGBColorSpace;
+        t.anisotropy = 4;
+        c.tex = t; c.mat.map = t; c.mat.needsUpdate = true; c.ok = true; c.busy = false;
+        hooks.kick();
+      }, undefined, () => { c.busy = false; /* that pose stays unused */ });
+    }).catch(() => { c.busy = false; });
+  };
+  const dropPoses = () => {
+    Object.keys(pcards).forEach((id) => {
+      const c = pcards[id]!;
+      body.remove(c.m); c.mat.dispose(); if (c.tex) c.tex.dispose();
+      delete pcards[id];
+    });
+  };
+  /** a few poses ready before they are needed (and the pointing one for the book), the rest come later */
+  const warm = (n: number) => {
+    const ids = TSU_POSES.filter((p) => p.isle.length && !pcards[p.id]).map((p) => p.id);
+    for (let i = 0; i < n && ids.length; i++) loadPose(ids.splice(Math.floor(Math.random() * ids.length), 1)[0]!);
+  };
+  /* which stop shows which kind of pose */
+  const PART: Partial<Record<string, IslePart>> = { look: "look", wave: "wave", admire: "admire", nap: "nap", rest: "rest", summit: "summit", wake: "wake", greet: "greet", held: "greet" };
+  let stopMode = "", stopPart: IslePart | null = null, stopPose: string | null = null;
+  const choosePose = (part: IslePart) => {
+    const all = islePoses(part).map((p) => p.id);
+    const ready = all.filter((id) => pcards[id]?.ok);
+    all.filter((id) => !pcards[id]).slice(0, 2).forEach(loadPose); /* fetch a couple more of this kind for next time */
+    if (!ready.length) return null;
+    const fresh = ready.filter((id) => id !== stopPose);
+    const pool = fresh.length ? fresh : ready;
+    return pool[Math.floor(Math.random() * pool.length)]!;
+  };
+  let showing: string = "hero";
+  const cardOf = (id: string): Card => (cards as Record<string, Card>)[id] || pcards[id]!;
+  const metaOf = (id: string) => (PICS as Record<string, { w: number; h: number; x0: number; x1: number; foot: number }>)[id] || poseById(id)!;
   let shown = false;
   let alive = true;
 
@@ -320,6 +389,19 @@ export function makeIslandTsu(
     pz = 0;
 
   const setPictures = (s: IsleSrcs) => {
+    /* new pictures (a new town skin): the pose cards are made again, recoloured, as they are needed */
+    dropPoses();
+    stopPose = null;
+    poseLoad = s.pose || null;
+    if (poseLoad) {
+      /* one of every kind ready before the first stop (so no stop falls back to the V-sign), plus the pointing pose */
+      loadPose(POINT_POSE);
+      (["greet", "wave", "look", "admire", "nap", "sleep", "rest", "summit", "wake"] as IslePart[]).forEach((k) => {
+        const ids = islePoses(k).map((p) => p.id);
+        loadPose(ids[Math.floor(Math.random() * ids.length)]!);
+      });
+      warm(3);
+    }
     const src: Record<PicId, string | undefined> = {
       hero: s.hero,
       f1: s.front[0],
@@ -461,16 +543,29 @@ export function makeIslandTsu(
       }
     }
     const away = spinA > 0 && Math.cos(spinA) < 0 && cards.b2.ok;
-    const want: PicId = running
+    /* 🧸 a stop: pick a pose for it once, as it begins (the nap turns from the yawn to the pillow once the z's are up) */
+    const part: IslePart | null = running || flying ? null
+      : pose.mode === "nap" && pose.sleep >= 1 ? "sleep" : PART[pose.mode] || null;
+    if (pose.mode !== stopMode || part !== stopPart) {
+      stopMode = pose.mode;
+      stopPart = part;
+      stopPose = part ? choosePose(part) : null;
+      if (stopPose) warm(1);
+    } else if (part && !stopPose) stopPose = choosePose(part); /* it was still loading: it may be ready now */
+    const pointing = pointK > 0.5 && !!pcards[POINT_POSE]?.ok;
+    const posed = !running && !away && (pointing || !!stopPose);
+    const want: string = running
       ? (viewFacing === "front" ? FRONT : BACK)[pose.frame]!
       : away
         ? "b2"
-        : "hero";
+        : pointing
+          ? POINT_POSE
+          : stopPose || "hero";
     if (want !== showing) {
-      cards[showing].m.visible = false;
+      cardOf(showing).m.visible = false;
       showing = want;
     }
-    cards[showing].m.visible = true;
+    cardOf(showing).m.visible = true;
     /* dev only (stripped from production builds): what is shown, for the browser checks */
     if (import.meta.env.DEV) {
       const w = window as unknown as { __tsuIsle?: unknown[] };
@@ -516,7 +611,7 @@ export function makeIslandTsu(
     root.position.set(px, ground, pz);
     /* face the student (camera), tilt back by its pitch around the feet, bow / look up */
     root.rotation.y = o.yaw;
-    tilt.rotation.x = -o.pitch + pose.bow;
+    tilt.rotation.x = -o.pitch + (posed ? 0 : pose.bow); /* a pose picture already shows what it is doing */
     body.position.y = lift;
     /* turn a little toward where it runs (and look around); lean very slightly into the run; the legs are in the frames */
     /* Stage 4B: wobble, point (turn + lean toward the book on Tsunagi's right on screen) */
@@ -537,8 +632,8 @@ export function makeIslandTsu(
     body.rotation.set(
       0,
       /* only a slight turn toward where it runs: a flat picture turned further just looks squeezed */
-      dir * 0.1 + pose.turn + pointK * 0.42 + spinA + (away ? Math.PI : 0) + turnA,
-      pose.roll * 0.7 - dir * 0.04 + wob - pointK * 0.07,
+      dir * 0.1 + pose.turn * (posed ? 0.35 : 1) + (pointing ? 0 : pointK * 0.42) + spinA + (away ? Math.PI : 0) + turnA,
+      pose.roll * 0.7 - dir * 0.04 + wob - (pointing ? 0 : pointK * 0.07),
     );
 
     /* the clay book: beside Tsunagi, on the screen right, a little toward the student, on the ground */
@@ -581,7 +676,7 @@ export function makeIslandTsu(
     });
 
     zs.forEach((z, i) => {
-      if (pose.sleep < 0) {
+      if (pose.sleep < 0 || posed) { /* the sleepy poses draw their own z's */
         z.s.visible = false;
         return;
       }
@@ -634,8 +729,8 @@ export function makeIslandTsu(
   const screenBox: IslandTsu["screenBox"] = (cam, W, H) => {
     if (!shown || pop <= 0.05) return null;
     root.updateWorldMatrix(true, true);
-    const m = cards[showing].m,
-      P = PICS[showing];
+    const m = cardOf(showing).m,
+      P = metaOf(showing);
     /* the figure's own box inside the picture: feet line to top, left to right edge */
     const toPx = (x: number, y: number): [number, number] => {
       v.set(x, y, 0);
@@ -654,6 +749,8 @@ export function makeIslandTsu(
   const theme = (night: boolean) => {
     bookObj.theme(night);
     IDS.forEach((id) => cards[id].mat.color.set(night ? 0xe2e6ff : 0xffffff));
+    night0 = night;
+    Object.values(pcards).forEach((c) => c.mat.color.set(night ? 0xe2e6ff : 0xffffff));
     puffs.forEach((p) => p.m.color.set(night ? 0xb9c0e6 : 0xf1e3cc));
   };
 
@@ -672,6 +769,7 @@ export function makeIslandTsu(
       cards[id].mat.dispose();
       if (cards[id].tex) cards[id].tex.dispose();
     });
+    dropPoses();
     shGeo.dispose();
     shMat.dispose();
     shTex.dispose();
