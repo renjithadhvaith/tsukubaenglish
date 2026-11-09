@@ -1,0 +1,65 @@
+/* 🏠 Tsunagi's House: a paper-cut room over a warm wood backdrop; 📺 the show opens as a big TV in front */
+.th{ position:fixed; inset:0; z-index:2147482500; display:flex; flex-direction:column; align-items:center; justify-content:center; gap:.5rem;
+  padding:max(.5rem, env(safe-area-inset-top,0px)) .5rem max(.5rem, env(safe-area-inset-bottom,0px));
+  background:repeating-linear-gradient(90deg, #5E3A20 0 6px, #6B4428 6px 64px), #5E3A20;
+  font:700 1rem/1.4 var(--u-body, Nunito, system-ui, sans-serif); color:#2B2320; animation:th-in .35s ease-out both; overscroll-behavior:contain; }
+@keyframes th-in{ from{ opacity:0; } to{ opacity:1; } }
+.th-top{ width:min(100%, 1120px); display:flex; align-items:center; justify-content:space-between; gap:.5rem; }
+.th-title{ margin:0; padding:.25rem .8rem; border-radius:999px; background:#FBF6EC; font:800 clamp(1rem,2.6vw,1.35rem)/1.2 var(--u-display, Fredoka, sans-serif); box-shadow:0 3px 0 rgba(0,0,0,.25); }
+.th-title span{ font-size:.75em; opacity:.75; margin-left:.3rem; }
+.th-close{ color:#2B2320; background:#FBF6EC !important; }
+.th-room{ width:min(100%, 1120px, calc((100svh - 10rem) * 1.6)); aspect-ratio:1200/750; border-radius:14px; overflow:hidden; box-shadow:0 18px 40px rgba(0,0,0,.45), inset 0 0 0 3px rgba(255,255,255,.08); background:#F4E4C9; }
+.th-svg{ display:block; width:100%; height:100%; user-select:none; -webkit-user-select:none; }
+.th-tap{ cursor:pointer; outline:none; }
+.th-tap:hover, .th-tap:focus-visible{ filter:brightness(1.06) drop-shadow(0 0 6px rgba(255,214,92,.9)); }
+.th-cap{ width:min(100%, 900px); padding:.5rem 1rem; border-radius:16px; background:#FBF6EC; text-align:center; box-shadow:0 4px 0 rgba(0,0,0,.25); min-height:3.6rem; }
+.th-cap b{ display:block; font:700 clamp(1rem,2.4vw,1.25rem)/1.3 var(--u-display, Fredoka, sans-serif); }
+.th-cap span{ display:block; font-size:.85rem; color:#5B5466; }
+/* gentle stop-motion (steps), like the comics */
+.th-drift{ animation:th-drift 46s steps(46) infinite; transform-box:view-box; }
+.th-drift2{ animation:th-drift 60s steps(60) infinite reverse; transform-box:view-box; }
+@keyframes th-drift{ 0%{ transform:translateX(-60px); } 50%{ transform:translateX(70px); } 100%{ transform:translateX(-60px); } }
+.th-dragon{ animation:th-fly 16s steps(64) infinite; transform-box:view-box; }
+@keyframes th-fly{ 0%{ transform:translate(0,0); } 40%{ transform:translate(-760px,20px); } 100%{ transform:translate(-760px,20px); } }
+.th-tick{ animation:th-tick 60s steps(60) infinite; }
+@keyframes th-tick{ to{ transform:rotate(360deg); } }
+.th-steam{ animation:th-steam 2.4s steps(6) infinite; transform-box:fill-box; transform-origin:50% 100%; }
+@keyframes th-steam{ 0%{ opacity:0; transform:translateY(6px); } 40%{ opacity:.9; } 100%{ opacity:0; transform:translateY(-10px); } }
+.th-breathe{ animation:th-breathe 3s steps(6) infinite; }
+@keyframes th-breathe{ 50%{ transform:scale(1.03, 1.06); } }
+.th-zzz{ animation:th-zzz 3s steps(6) infinite; }
+@keyframes th-zzz{ 0%{ opacity:0; transform:translateY(8px); } 50%{ opacity:1; } 100%{ opacity:0; transform:translateY(-12px); } }
+.th-bob{ animation:th-bob 2.2s steps(4) infinite; transform-box:fill-box; transform-origin:50% 100%; }
+@keyframes th-bob{ 50%{ transform:translateY(-4px); } }
+.th-live{ animation:th-live 1s steps(2) infinite; }
+@keyframes th-live{ 50%{ opacity:.2; } }
+.th-tapme{ animation:th-tapme 1.4s steps(4) infinite; transform-box:fill-box; transform-origin:50% 100%; }
+@keyframes th-tapme{ 50%{ transform:translateY(-5px) scale(1.04); } }
+.th-calm *{ animation:none !important; }
+
+/* 📺 the show: a big retro TV over the room */
+.th-show{ position:fixed; inset:0; z-index:1; display:grid; place-items:center; padding:.6rem; background:rgba(20,14,8,.6); animation:th-in .25s ease-out both; }
+.th-set{ position:relative; width:min(100%, 760px); max-height:calc(100svh - 1.2rem); overflow:auto; padding:1rem 1rem .8rem; border-radius:34px; background:linear-gradient(180deg,#F6CD5A,#E9B43C); box-shadow:0 20px 40px rgba(0,0,0,.45), inset 0 -6px 0 rgba(0,0,0,.12); }
+.th-ant{ position:absolute; top:-46px; left:50%; width:0; height:0; }
+.th-ant i{ position:absolute; bottom:0; width:4px; height:56px; background:#3B2A1E; border-radius:2px; transform-origin:50% 100%; }
+.th-ant i:first-child{ transform:rotate(-30deg); } .th-ant i:last-child{ transform:rotate(30deg); }
+.th-ant i::after{ content:""; position:absolute; top:-6px; left:-4px; width:12px; height:12px; border-radius:50%; background:#D9443B; }
+.th-screen{ border-radius:22px; overflow:hidden; background:#FBF6EC; box-shadow:inset 0 0 0 6px #2B2F3A; }
+.th-studio{ display:block; width:100%; aspect-ratio:400/210; }
+.th-say{ padding:.6rem 1rem .3rem; text-align:center; }
+.th-say b{ display:block; font:700 clamp(1.05rem,2.8vw,1.4rem)/1.3 var(--u-display, Fredoka, sans-serif); }
+.th-say span[lang=ja]{ display:block; font-size:.85rem; color:#5B5466; }
+.th-say em{ display:block; margin-top:.3rem; font-style:normal; font-weight:800; }
+.th-say em.good{ color:#2E8B57; } .th-say em.bad{ color:#B23129; }
+.th-pic{ display:block; font-size:2.6rem; line-height:1.1; }
+.th-grades, .th-opts{ display:grid; grid-template-columns:repeat(auto-fit, minmax(9.5rem, 1fr)); gap:.5rem; padding:.4rem 1rem 1rem; }
+.th-grades .u-btn, .th-opts .u-btn{ min-height:3rem; color:#2B2320; font-weight:800; }
+.th-grades .u-btn span{ margin-left:.35rem; opacity:.7; font-size:.85em; }
+.th-opts .u-btn.good{ background:#BFE8C8 !important; box-shadow:0 0 0 3px #2E8B57 inset; }
+.th-opts .u-btn.bad{ background:#F6C9C4 !important; box-shadow:0 0 0 3px #B23129 inset; }
+.th-knobs{ display:flex; flex-wrap:wrap; align-items:center; justify-content:flex-end; gap:.5rem; padding-top:.7rem; }
+.th-knobs .u-btn{ color:#2B2320; }
+.th-score{ margin-right:auto; padding:.3rem .8rem; border-radius:999px; background:#2B2F3A; color:#FFE27A; font-weight:800; }
+.th-pop{ animation:th-pop .9s steps(6) both; }
+@keyframes th-pop{ from{ opacity:0; transform:translateY(16px) scale(.6); } to{ opacity:1; transform:none; } }
+@media (prefers-reduced-motion: reduce){ .th *, .th{ animation:none !important; } }
