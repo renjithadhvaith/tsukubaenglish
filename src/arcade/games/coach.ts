@@ -4,7 +4,7 @@
    Then the review of a move: label, the opponent's best reply, the pattern that was missed, one-line lesson,
    simple English + a little Japanese. Also: "You often …" patterns across games and the 🔁 Fix-my-blunders deck. */
 import { Board, RAYS, other, val, sqName, sqIndex, pieceName, colorOf, uci, type Color, type Move } from './chess';
-import { analyse, scoreMove, labelFor, MATE, type Label, type Result } from './engine';
+import { analyse, scoreMove, labelFor, chances, MATE, type Label, type Result } from './engine';
 
 export type HiColor = 'red' | 'orange' | 'blue' | 'yellow' | 'green' | 'purple';
 export type Hi = Record<number, HiColor[]>;
@@ -374,10 +374,10 @@ export function isCritical(fen: string, played: Move, last?: Move, rev?: Review)
 }
 
 /* ======================== patterns across games (this device) ======================== */
-export type Stats = { games: number; moves: number; types: Partial<Record<ErrType, number>>; saves: number; labels: Partial<Record<Label, number>> };
+export type Stats = { games: number; moves: number; types: Partial<Record<ErrType, number>>; saves: number; labels: Partial<Record<Label, number>>; stepsOk?: number; stepsAll?: number };
 export const emptyStats = (): Stats => ({ games: 0, moves: 0, types: {}, saves: 0, labels: {} });
-export function addGame(S: Stats, reviews: Review[], saves: number): Stats {
-  const n: Stats = { games: S.games + 1, moves: S.moves + reviews.length, types: { ...S.types }, saves: S.saves + saves, labels: { ...S.labels } };
+export function addGame(S: Stats, reviews: Review[], saves: number, steps?: { ok: number; all: number }): Stats {
+  const n: Stats = { games: S.games + 1, moves: S.moves + reviews.length, types: { ...S.types }, saves: S.saves + saves, labels: { ...S.labels }, stepsOk: (S.stepsOk || 0) + (steps ? steps.ok : 0), stepsAll: (S.stepsAll || 0) + (steps ? steps.all : 0) };
   reviews.forEach(r => { n.labels[r.label] = (n.labels[r.label] || 0) + 1; r.types.forEach(t => { n.types[t] = (n.types[t] || 0) + 1; }); });
   return n;
 }
@@ -414,3 +414,49 @@ export const LABEL_INFO: Record<Label, { icon: string; en: string; ja: string; c
   blunder: { icon: '🔴', en: 'Blunder', ja: '大悪手', color: '#e5484d' },
 };
 export { sqIndex };
+
+/* ======================== whole-game numbers: eval bar, graph, accuracy (Nov 2026) ======================== */
+/** quick evaluation of a position, WHITE's view in centipawns, plus the engine's best move there */
+export function quickEval(fen: string): { cp: number; best: string } {
+  const B = new Board(fen); const sgn = B.turn === 'w' ? 1 : -1;
+  if (!B.moves().length) return { cp: B.inCheck() ? -sgn * MATE : 0, best: '' };
+  const r = analyse(fen, { maxDepth: 4, ms: 150, nodes: 60000 });
+  return { cp: sgn * r.score, best: r.best ? uci(r.best) : '' };
+}
+/** white's winning chances 0…100 (for the bar and the graph) */
+export const winPct = (cpWhite: number) => 50 + 50 * chances(cpWhite);
+/** accuracy of one move 0…100 from the mover's win% before and after (Lichess's published formula) */
+export const moveAcc = (wBefore: number, wAfter: number) => Math.max(0, Math.min(100, 103.1668 * Math.exp(-0.04354 * Math.max(0, wBefore - wAfter)) - 3.1669));
+export type Side = { acc: number; n: number; counts: Record<Label, number>; plies: Record<Label, number[]> };
+/** per-move labels + accuracy for both sides. evals[i] = white cp BEFORE ply i (length = plies + 1) */
+export function gameSummary(evals: number[], bests: string[], played: string[], fix: Record<number, Label> = {}): { w: Side; b: Side; labels: Label[]; turn: number } {
+  const mk = (): Side => ({ acc: 0, n: 0, counts: { best: 0, good: 0, inaccuracy: 0, mistake: 0, blunder: 0 }, plies: { best: [], good: [], inaccuracy: [], mistake: [], blunder: [] } });
+  const S = { w: mk(), b: mk() }; const labels: Label[] = []; let turn = -1, swing = 0;
+  for (let i = 0; i < played.length; i++) {
+    if (evals[i] === undefined || evals[i + 1] === undefined) break;
+    const side = (sideAt[i] ?? (i % 2 === 0 ? 'w' : 'b')) as 'w' | 'b'; const sgn = side === 'w' ? 1 : -1;
+    const before = evals[i] * sgn, after = evals[i + 1] * sgn;
+    const L = fix[i] || labelFor(before, after, bests[i] === played[i]);
+    labels.push(L); const X = S[side]; X.counts[L]++; X.plies[L].push(i);
+    const wb = 50 + 50 * chances(before), wa = 50 + 50 * chances(after); X.acc += moveAcc(wb, wa); X.n++;
+    const sw = Math.abs(winPct(evals[i + 1]) - winPct(evals[i])); if (sw > swing) { swing = sw; turn = i; }
+  }
+  S.w.acc = S.w.n ? Math.round(10 * S.w.acc / S.w.n) / 10 : 0; S.b.acc = S.b.n ? Math.round(10 * S.b.acc / S.b.n) / 10 : 0;
+  return { ...S, labels, turn };
+}
+let sideAt: ('w' | 'b')[] = [];
+/** tell gameSummary who moved at each ply (games can start with Black to move) */
+export function setSides(s: ('w' | 'b')[]) { sideAt = s; }
+
+/* ======================== 🏅 Radar rank ======================== */
+export const RANKS = [
+  { id: 'cadet', icon: '🥉', name: 'Radar Cadet', ja: 'レーダー見習い', need: 'Everyone starts here.' },
+  { id: 'scout', icon: '🥈', name: 'Radar Scout', ja: 'レーダー隊員', need: 'Review 3 games with 50% of CCT-L answers right.' },
+  { id: 'captain', icon: '🥇', name: 'Radar Captain', ja: 'レーダー隊長', need: 'Review 8 games with 65% right.' },
+  { id: 'admiral', icon: '🏅', name: 'Radar Admiral', ja: 'レーダー提督', need: 'Review 15 games with 80% right and 5 radar saves.' },
+];
+export function rankOf(S: Stats & { stepsOk?: number; stepsAll?: number }): { rank: typeof RANKS[number]; next: typeof RANKS[number] | null; pct: number } {
+  const pct = S.stepsAll ? Math.round(100 * (S.stepsOk || 0) / S.stepsAll) : 0;
+  let i = 0; if (S.games >= 3 && pct >= 50) i = 1; if (S.games >= 8 && pct >= 65) i = 2; if (S.games >= 15 && pct >= 80 && S.saves >= 5) i = 3;
+  return { rank: RANKS[i], next: RANKS[i + 1] || null, pct };
+}

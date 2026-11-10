@@ -10,7 +10,10 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { Board, sqName, uci, sanWords, pieceName, type Move } from './chess';
 import { parsePGN, gameTitle, type Game } from './pgn';
-import { cctl, stepMarks, threatAnswerOk, THREAT_CHOICES, reviewMove, isCritical, addGame, emptyStats, patternLines, addCards, dueCards, gradeCard, deckMoveOk, ERR_NAME, LABEL_INFO, GLOSS, type Facts, type Review, type Stats, type Card, type Ext } from './coach';
+import { cctl, stepMarks, threatAnswerOk, THREAT_CHOICES, reviewMove, isCritical, addGame, emptyStats, patternLines, addCards, dueCards, gradeCard, deckMoveOk, rankOf, ERR_NAME, LABEL_INFO, GLOSS, type Facts, type Review, type Stats, type Card, type Ext } from './coach';
+import { useGameEvals, EvalBar, GameGraph, AccuracyPanel, gameSummary, setSides } from './RadarInsights';
+import { winPct } from './coach';
+import { useLocks } from '../lib/locks';
 import { fmtScore, MATE } from './engine';
 import { chessComGames, chessComByUrl, lichessGames, splitRefs, friendlyError, cloudEval, SAMPLES, type GameRef } from './importers';
 import { RadarBoard, THEMES, readTheme, saveTheme } from './RadarBoard';
@@ -42,8 +45,12 @@ const STEP_HEAD: Record<Step, { tag: string; title: string; q: string; ja: strin
   reply: { tag: '↩️', title: 'Their best reply', q: 'After my move, what is my opponent’s best check, capture or threat? Tap their move, or press “No danger”.', ja: 'その手のあと、相手の一番いい手は？' },
 };
 
-const loadStats = (): Stats => store.get<Stats>('radar.stats', emptyStats());
-const loadDeck = (): Card[] => store.get<Card[]>('radar.deck', []);
+/* 👤 profiles: students (shared on this device) or 👨‍🏫 the teacher's own (only visible in teacher mode) */
+let PT = false; const K = (k: string) => (PT ? 'radar.t.' : 'radar.') + k;
+const loadStats = (): Stats => store.get<Stats>(K('stats'), emptyStats());
+const loadDeck = (): Card[] => store.get<Card[]>(K('deck'), []);
+type Saved = { id: string; title: string; date: string; you: 'w' | 'b'; pgn: string; mode: string; reviews: Record<number, Review>; saves: number; steps: { ok: number; all: number }; points: number };
+const loadGames = (): Saved[] => store.get<Saved[]>(K('games'), []);
 const wait = (ms: number) => new Promise(r => setTimeout(r, ms));
 
 /* ---------------- unlock with English questions ---------------- */
@@ -61,25 +68,40 @@ function Unlock({ hooks, need, title, ja, onOpen, onAnswer }: { hooks: Hooks; ne
 }
 
 /* ---------------- main ---------------- */
+type Result = { reviews: Record<number, Review>; saves: number; steps: { ok: number; all: number } };
 export default function BlunderRadar({ hooks }: { hooks: Hooks }) {
+  const L = useLocks();
+  const [prof, setProf] = useState<'s' | 't'>(() => (store.get<string>('radar.profile', 's') === 't' ? 't' : 's'));
+  const teacherMode = !!(L && L.teacher) && prof === 't'; PT = teacherMode;
   const [deckAll, setDeckAll] = useState(false);
-  const [screen, setScreen] = useState<'home' | 'unlock' | 'load' | 'color' | 'play' | 'unlockReport' | 'report' | 'deck' | 'patterns'>('home');
+  const [screen, setScreen] = useState<'home' | 'unlock' | 'load' | 'color' | 'play' | 'unlockReport' | 'report' | 'deck' | 'patterns' | 'single' | 'games'>('home');
   const [mode, setMode] = useState<Mode>(() => store.get<Mode>('radar.mode', 'guided'));
   const [eng, setEng] = useState({ c: 0, a: 0 }); const english = (ok: boolean) => setEng(e => ({ c: e.c + (ok ? 1 : 0), a: e.a + 1 }));
   const [ref, setRef] = useState<GameRef | null>(null); const [game, setGame] = useState<Game | null>(null); const [you, setYou] = useState<'w' | 'b' | null>(null);
   const [points, setPoints] = useState(0);
-  const [result, setResult] = useState<{ reviews: Record<number, Review>; saves: number; steps: { ok: number; all: number } } | null>(null);
+  const [result, setResult] = useState<Result | null>(null);
+  const [single, setSingle] = useState<{ start: number; banner: string; kind: 'recheck' | 'punish' } | null>(null);
   const deckN = dueCards(loadDeck()).length; const allDeck = loadDeck().length;
   const finish = () => hooks.done(points, eng.c, eng.a);
+  const S = loadStats(); const R = rankOf(S); const nGames = loadGames().length;
+  const cost = (n: number) => (teacherMode ? 0 : n); // the teacher's own reviews need no questions
+  const jump = (ply: number, kind: 'recheck' | 'punish', label: string) => {
+    if (!game || !you) return;
+    if (kind === 'punish') { const nxt = ply + 1; if (nxt >= game.plies.length) return; setSingle({ start: nxt, kind, banner: `😈 Your opponent just played ${game.plies[ply].san} (${label}). Can you PUNISH it? Run CCT-L and find the strongest move!` }); }
+    else setSingle({ start: ply, kind, banner: `🔁 Move ${Math.floor(ply / 2) + 1}${ply % 2 ? '…' : '.'}: you played a ${label} here. Run the CCT-L check again. Can you find a safe move this time?` });
+    setScreen('single');
+  };
 
-  if (screen === 'unlock') return <Unlock hooks={hooks} need={MODES[mode].cost} title="🛡️ Answer to unlock a chess review" ja="英語に答えてチェスのふりかえりを開こう！" onAnswer={english} onOpen={() => setScreen('load')} />;
+  if (screen === 'unlock') return cost(1) ? <Unlock hooks={hooks} need={MODES[mode].cost} title="🛡️ Answer to unlock a chess review" ja="英語に答えてチェスのふりかえりを開こう！" onAnswer={english} onOpen={() => setScreen('load')} /> : <AutoGo go={() => setScreen('load')} />;
   if (screen === 'load') return <Loader onBack={() => setScreen('home')} onPick={(r, g) => { setRef(r); setGame(g); setYou(null); setScreen('color'); }} />;
   if (screen === 'color' && game) return <ColorPick game={game} hint={ref?.you} onPick={c => { setYou(c); setScreen('play'); }} onBack={() => setScreen('load')} />;
   if (screen === 'play' && game && you) return <Play game={game} you={you} mode={mode} onPoints={n => setPoints(p => p + n)} points={points} onEnd={r => { setResult(r); setScreen('unlockReport'); }} onQuit={() => setScreen('home')} />;
-  if (screen === 'unlockReport') return <Unlock hooks={hooks} need={REPORT_COST} title="📊 Answer to open your Blunder Report" ja="英語に答えてレポートを開こう！" onAnswer={english} onOpen={() => setScreen('report')} />;
-  if (screen === 'report' && game && you && result) return <Report game={game} you={you} result={result} points={points} onDeck={() => { setDeckAll(true); setScreen('deck'); }} onFinish={finish} onAgain={() => setScreen('home')} />;
+  if (screen === 'single' && game && you && single && result) return <Play key={single.start + single.kind} game={game} you={you} mode="guided" single={single} initReviews={result.reviews} onPoints={n => setPoints(p => p + n)} points={points} onEnd={() => setScreen('report')} onQuit={() => setScreen('report')} />;
+  if (screen === 'unlockReport') return cost(1) ? <Unlock hooks={hooks} need={REPORT_COST} title="📊 Answer to open your Blunder Report" ja="英語に答えてレポートを開こう！" onAnswer={english} onOpen={() => setScreen('report')} /> : <AutoGo go={() => setScreen('report')} />;
+  if (screen === 'report' && game && you && result) return <Report game={game} you={you} result={result} points={points} mode={mode} onJump={jump} onDeck={() => { setDeckAll(true); setScreen('deck'); }} onFinish={finish} onAgain={() => setScreen('home')} />;
   if (screen === 'deck') return <Deck all={deckAll} onBack={() => { setDeckAll(false); setScreen('home'); }} onPoints={n => setPoints(p => p + n)} />;
   if (screen === 'patterns') return <Patterns onBack={() => setScreen('home')} />;
+  if (screen === 'games') return <Games onBack={() => setScreen('home')} onOpen={g => { const pg = parsePGN(g.pgn)[0]; if (!pg) return; setGame(pg); setYou(g.you); setResult({ reviews: g.reviews, saves: g.saves, steps: g.steps }); setScreen('report'); }} />;
 
   return (
     <div className="rb-wrap">
@@ -88,17 +110,24 @@ export default function BlunderRadar({ hooks }: { hooks: Hooks }) {
         <p className="rb-sub">Play Chess: Train Your Blunder Radar <span lang="ja">ブランダー（大悪手）レーダーをきたえよう</span></p>
         <p className="rb-habit">“What did my opponent change? What are the <b className="c-blue">checks</b>, <b className="c-orange">captures</b>, <b className="c-purple">threats</b> and <b className="c-yellow">loose pieces</b>? What is their best reply after my move?”</p>
       </div>
+      {L && L.teacher && <div className="rb-prof" role="radiogroup" aria-label="Whose games">
+        <button role="radio" aria-checked={prof === 's'} className={'rb-tab' + (prof === 's' ? ' on' : '')} onClick={() => { setProf('s'); store.set('radar.profile', 's'); }}>👥 Students on this device</button>
+        <button role="radio" aria-checked={prof === 't'} className={'rb-tab' + (prof === 't' ? ' on' : '')} onClick={() => { setProf('t'); store.set('radar.profile', 't'); }}>👨‍🏫 My own games</button>
+        {teacherMode && <p className="u-small">🔒 Only in teacher mode. Your games, stats and cards are kept apart from the students’. No questions needed.</p>}
+      </div>}
+      <p className="rb-rank">{R.rank.icon} <b>{R.rank.name}</b> <span lang="ja" className="u-small">{R.rank.ja}</span>{S.stepsAll ? <span className="u-small"> · CCT-L {R.pct}% · {S.games} game{S.games === 1 ? "" : "s"}</span> : null}{R.next && <span className="u-small rb-next-rank"> → next: {R.next.icon} {R.next.need}</span>}</p>
       <div className="rb-modes" role="radiogroup" aria-label="Mode">
         {(Object.keys(MODES) as Mode[]).map(m => (
           <button key={m} role="radio" aria-checked={mode === m} className={'rb-mode' + (mode === m ? ' on' : '')} onClick={() => { setMode(m); store.set('radar.mode', m); }}>
-            <span className="rb-mi">{MODES[m].icon}</span><b>{MODES[m].name}</b> <span lang="ja" className="u-small">{MODES[m].ja}</span><span className="u-small">{MODES[m].desc}</span><span className="u-small">🎟️ {MODES[m].cost} questions</span>
+            <span className="rb-mi">{MODES[m].icon}</span><b>{MODES[m].name}</b> <span lang="ja" className="u-small">{MODES[m].ja}</span><span className="u-small">{MODES[m].desc}</span><span className="u-small">{teacherMode ? '👨‍🏫 no questions' : `🎟️ ${MODES[m].cost} questions`}</span>
           </button>
         ))}
       </div>
       <div className="u-row">
-        <button className="u-btn u-main rb-big" onClick={() => setScreen('unlock')}>📥 Review my game ▶</button>
+        <button className="u-btn u-main rb-big" onClick={() => setScreen('unlock')}>📥 Review {teacherMode ? 'one of my games' : 'my game'} ▶</button>
       </div>
       <div className="u-row">
+        <button className="u-btn" onClick={() => setScreen('games')} disabled={!nGames}>📚 My games {nGames ? `(${nGames})` : ''}</button>
         <button className="u-btn" onClick={() => setScreen('deck')} disabled={!allDeck}>🔁 Fix my blunders {allDeck ? `(${deckN} due)` : ''}</button>
         <button className="u-btn" onClick={() => setScreen('patterns')}>📈 My patterns</button>
         {points > 0 && <button className="u-btn" onClick={finish}>🏁 Finish ({points} pts)</button>}
@@ -107,11 +136,27 @@ export default function BlunderRadar({ hooks }: { hooks: Hooks }) {
     </div>
   );
 }
+function AutoGo({ go }: { go: () => void }) { useEffect(() => { go(); }, []); return null; } // eslint-disable-line react-hooks/exhaustive-deps
+
+/* ---------------- 📚 my games (this profile, this device) ---------------- */
+function Games({ onBack, onOpen }: { onBack: () => void; onOpen: (g: Saved) => void }) {
+  const [list, setList] = useState<Saved[]>(loadGames);
+  return (
+    <div className="rb-wrap">
+      <h3 className="u-center">📚 My games <span lang="ja" className="u-small">自分の対局</span></h3>
+      {!list.length && <p className="u-center">No games yet.</p>}
+      <div className="rb-list">{list.map(g => { const idx = Object.keys(g.reviews).map(Number); const c = (l: string) => idx.filter(i => g.reviews[i].label === l).length;
+        return <div key={g.id} className="rb-gitem"><button className="rb-item-btn" onClick={() => onOpen(g)}><b>{g.you === 'w' ? '⚪' : '⚫'} {g.title}</b><span className="u-small">{g.date} · 🔴 {c('blunder')} 🟠 {c('mistake')} 🟡 {c('inaccuracy')} · CCT-L {g.steps.all ? Math.round(100 * g.steps.ok / g.steps.all) : 0}%</span></button>
+          <button className="u-btn rb-del" aria-label="Delete" onClick={() => { const n = list.filter(x => x.id !== g.id); setList(n); store.set(K('games'), n); }}>🗑️</button></div>; })}</div>
+      <div className="u-row"><button className="u-btn" onClick={onBack}>⬅ Back</button></div>
+    </div>
+  );
+}
 
 /* ---------------- load a game ---------------- */
 function Loader({ onPick, onBack }: { onPick: (r: GameRef, g: Game) => void; onBack: () => void }) {
   const [tab, setTab] = useState<'chesscom' | 'lichess' | 'paste' | 'file' | 'sample'>(() => store.get('radar.tab', 'chesscom'));
-  const [name, setName] = useState(() => store.get('radar.cc', '')); const [li, setLi] = useState(() => store.get('radar.li', ''));
+  const [name, setName] = useState(() => store.get(K('cc'), '')); const [li, setLi] = useState(() => store.get(K('li'), ''));
   const [link, setLink] = useState(''); const [text, setText] = useState('');
   const [list, setList] = useState<GameRef[] | null>(null); const [busy, setBusy] = useState(false); const [err, setErr] = useState('');
   const go = (t: typeof tab) => { setTab(t); store.set('radar.tab', t); setList(null); setErr(''); };
@@ -123,13 +168,13 @@ function Loader({ onPick, onBack }: { onPick: (r: GameRef, g: Game) => void; onB
       <div className="rb-tabs" role="tablist">
         {[['chesscom', '♟️ chess.com'], ['lichess', '🐴 Lichess'], ['paste', '📋 Paste PGN'], ['file', '📁 .pgn file'], ['sample', '📚 Samples']].map(([k, l]) => <button key={k} role="tab" aria-selected={tab === k} className={'rb-tab' + (tab === k ? ' on' : '')} onClick={() => go(k as any)}>{l}</button>)}
       </div>
-      {tab === 'chesscom' && <form className="rb-form" onSubmit={e => { e.preventDefault(); store.set('radar.cc', name); void run(async () => link.trim() ? [await chessComByUrl(link, name)].filter(Boolean) as GameRef[] : chessComGames(name), 'chess.com'); }}>
+      {tab === 'chesscom' && <form className="rb-form" onSubmit={e => { e.preventDefault(); store.set(K('cc'), name); void run(async () => link.trim() ? [await chessComByUrl(link, name)].filter(Boolean) as GameRef[] : chessComGames(name), 'chess.com'); }}>
         <label>chess.com username <span lang="ja" className="u-small">ユーザー名</span><input value={name} onChange={e => setName(e.target.value)} placeholder="e.g. renji_tsukuba" autoCapitalize="off" autoCorrect="off" spellCheck={false} /></label>
         <label className="u-small">Game link (optional) <input value={link} onChange={e => setLink(e.target.value)} placeholder="https://www.chess.com/game/live/…" /></label>
         <button className="u-btn u-main" disabled={busy || !name.trim()}>{busy ? '⏳ Looking…' : '🔍 Find my games'}</button>
         <p className="u-small">Your newest games (this month and last month). Today’s very newest game can take a little time to appear; if it is missing, use chess.com → Share → PGN → Copy, then 📋 Paste.</p>
       </form>}
-      {tab === 'lichess' && <form className="rb-form" onSubmit={e => { e.preventDefault(); store.set('radar.li', li); void run(() => lichessGames(li), 'Lichess'); }}>
+      {tab === 'lichess' && <form className="rb-form" onSubmit={e => { e.preventDefault(); store.set(K('li'), li); void run(() => lichessGames(li), 'Lichess'); }}>
         <label>Lichess username or game link <input value={li} onChange={e => setLi(e.target.value)} placeholder="username or https://lichess.org/abcd1234" autoCapitalize="off" autoCorrect="off" spellCheck={false} /></label>
         <button className="u-btn u-main" disabled={busy || !li.trim()}>{busy ? '⏳ Looking…' : '🔍 Find games'}</button>
       </form>}
@@ -171,11 +216,12 @@ function useDoubleTap(onSingle: (k: number) => void, onDouble: (k: number) => vo
 
 /* ---------------- the replay with CCT-L stops ---------------- */
 type Phase = 'auto' | 'scan' | 'pause' | 'check' | 'reveal' | 'end';
-function Play({ game, you, mode, onPoints, points, onEnd, onQuit }: { game: Game; you: 'w' | 'b'; mode: Mode; onPoints: (n: number) => void; points: number; onEnd: (r: { reviews: Record<number, Review>; saves: number; steps: { ok: number; all: number } }) => void; onQuit: () => void }) {
+function Play({ game, you, mode, onPoints, points, onEnd, onQuit, single, initReviews }: { game: Game; you: 'w' | 'b'; mode: Mode; single?: { start: number; banner: string; kind: 'recheck' | 'punish' } | null; initReviews?: Record<number, Review>; onPoints: (n: number) => void; points: number; onEnd: (r: { reviews: Record<number, Review>; saves: number; steps: { ok: number; all: number } }) => void; onQuit: () => void }) {
   const fens = useMemo(() => { const out = game.plies.map(p => p.fenBefore); const B = new Board(game.plies[game.plies.length - 1].fenBefore); B.make(game.plies[game.plies.length - 1].move); out.push(B.fen()); return out; }, [game]);
   const mine = (i: number) => new Board(fens[i]).turn === you;
-  const [ply, setPly] = useState(0); const [phase, setPhase] = useState<Phase>('auto');
-  const [reviews, setReviews] = useState<Record<number, Review>>({}); const [checked, setChecked] = useState<Record<number, boolean>>({});
+  const [ply, setPly] = useState(single ? single.start : 0); const [phase, setPhase] = useState<Phase>('auto');
+  const [reviews, setReviews] = useState<Record<number, Review>>(() => initReviews || {}); const [checked, setChecked] = useState<Record<number, boolean>>(() => { const c: Record<number, boolean> = {}; if (single && initReviews) Object.keys(initReviews).forEach(k => { if (+k < single.start) c[+k] = false; }); return c; });
+  const evals = useGameEvals(fens[0] + '|' + game.plies.map(p => p.uci).join(' '), fens);
   const [view, setView] = useState<number | null>(null); const [why, setWhy] = useState<number | null>(null);
   const [saves, setSaves] = useState(0); const [steps, setSteps] = useState({ ok: 0, all: 0 });
   const [speed, setSpeed] = useState<number>(() => store.get('radar.speed', 700));
@@ -209,7 +255,7 @@ function Play({ game, you, mode, onPoints, points, onEnd, onQuit }: { game: Game
     if (phase !== 'auto' || paused || view !== null) return undefined;
     if (ply >= game.plies.length) { setPhase('end'); sfx.win(); return undefined; }
     if (!mine(ply)) { const t = setTimeout(() => { setPly(p => p + 1); sfx.tick(); }, speed); return () => clearTimeout(t); }
-    if (mode !== 'critical') { setPhase('pause'); return undefined; }
+    if (mode !== 'critical' || single) { setPhase('pause'); return undefined; }
     setPhase('scan'); setBusy('📡 Radar scanning…'); const at = ply;
     void (async () => {
       const r = await reviewGame(at); if (!live.current) return; setBusy('');
@@ -225,7 +271,7 @@ function Play({ game, you, mode, onPoints, points, onEnd, onQuit }: { game: Game
     setF(facts); setSi(i === 0 && STEPS[0] === 'changed' ? 1 : 0); /* move 1: nothing has changed yet */ setAns(null); setPicked([]); setSel(null); setIntent(null); setGuess(null); setIntRev(null); setPhase('check'); sfx.good();
   };
   const scoreStep = (ok: boolean) => { setSteps(s => ({ ok: s.ok + (ok ? 1 : 0), all: s.all + 1 })); if (ok) { onPoints(10); sfx.good(); } else sfx.bad(); };
-  const nextStep = () => { setAns(null); setSel(null); if (si + 1 < STEPS.length) setSi(si + 1); else void reveal(); };
+  const nextStep = () => { setAns(null); setSel(null); setPicked([]); /* the tapped loose pieces belong to the L step only */ if (si + 1 < STEPS.length) setSi(si + 1); else void reveal(); };
   const reveal = async () => {
     setBusy('📡 Radar scanning…'); setPhase('scan');
     const r = await reviewGame(ply); setBusy('');
@@ -234,7 +280,7 @@ function Play({ game, you, mode, onPoints, points, onEnd, onQuit }: { game: Game
     if (r.label === 'best' || r.label === 'good') onPoints(5);
     setPhase('reveal'); r.label === 'blunder' ? sfx.bad() : sfx.good();
   };
-  const cont = () => { setF(null); setIntent(null); setIntRev(null); setGuess(null); setPly(p => p + 1); setPhase('auto'); };
+  const cont = () => { if (single) { onQuit(); return; } setF(null); setIntent(null); setIntRev(null); setGuess(null); setPly(p => p + 1); setPhase('auto'); };
   const skip = async () => { setBusy('📡 Radar scanning…'); setPhase('scan'); await reviewGame(ply); setBusy(''); setChecked(c => ({ ...c, [ply]: false })); cont(); };
 
   /* board for the current moment */
@@ -266,7 +312,11 @@ function Play({ game, you, mode, onPoints, points, onEnd, onQuit }: { game: Game
   return (
     <div className="rb-wrap rb-play">
       <div className="rb-hud"><span>{MODES[mode].icon} {MODES[mode].name}</span><span>vs {oppName || 'opponent'}</span><span>⭐ {points}</span><span className="rb-prog" aria-label={`${pct}%`}><i style={{ width: pct + '%' }} /></span><button className="u-btn rb-theme" onClick={nextTheme} aria-label="Board colours">🎨 {THEMES[theme].name}</button></div>
-      <RadarBoard theme={theme} board={new Board(boardFen).b} flip={you === 'b'} hi={hi} arrows={arrows} last={last} sel={sel} dots={dots} picked={picked} onTap={onTap} />
+      {single && <p className="rb-banner">{single.banner}</p>}
+      <div className="rb-boardrow">
+        <EvalBar flip={you === 'b'} hidden={view === null && mine(Math.min(ply, game.plies.length - 1)) && ply < game.plies.length && (phase === 'pause' || phase === 'check' || phase === 'scan')} cp={(() => { const idx = view !== null ? view : phase === 'reveal' ? ply + 1 : ply; const e = evals[idx]; return e ? e.cp : null; })()} />
+        <RadarBoard theme={theme} board={new Board(boardFen).b} flip={you === 'b'} hi={hi} arrows={arrows} last={last} sel={sel} dots={dots} picked={phase === 'check' && step === 'loose' ? picked : []} onTap={onTap} />
+      </div>
       {sel !== null && view === null && <p className="rb-selname" aria-live="polite">👆 {(() => { const P = new Board(boardFen).b[sel]; return P ? `${P === P.toUpperCase() ? 'White' : 'Black'} ${pieceName(P)} on ${sqName(sel)}` : ''; })()} <span className="u-small">→ tap a green dot</span></p>}
       {view !== null && <div className="rb-viewbar"><span>👀 Looking at move {Math.ceil(view / 2)}{view % 2 ? '' : '…'}</span><button className="u-btn" onClick={() => { setView(null); setWhy(null); }}>▶ Back to the game</button></div>}
 
@@ -284,7 +334,9 @@ function Play({ game, you, mode, onPoints, points, onEnd, onQuit }: { game: Game
           onLoose={() => { const want = F.loose; const ok = want.length === picked.length && want.every(s => picked.includes(s)); setAns({ ok }); scoreStep(ok); }}
           onNoDanger={() => { setGuess('none'); answerReply('none'); }}
           onNext={nextStep} />}
-        {phase === 'reveal' && reviews[ply] && <WhyCard r={reviews[ply]} n={ply} intent={intent} intRev={intRev} you={you} onNext={cont} />}
+        {phase === 'reveal' && reviews[ply] && single && single.kind === 'punish' && <p className={'rb-res ' + (['best', 'good'].includes(reviews[ply].label) ? 'ok' : 'no')}>{['best', 'good'].includes(reviews[ply].label) ? '😈✅ In the game you punished it!' : `😈 In the game you missed the punishment. Best: ${reviews[ply].bestSan}`}{intRev ? ` · Your radar move now: ${intRev.playedSan} ${LABEL_INFO[intRev.label].icon}` : ''}</p>}
+        {phase === 'reveal' && reviews[ply] && single && single.kind === 'recheck' && intRev && <p className={'rb-res ' + (['best', 'good'].includes(intRev.label) ? 'ok' : 'no')}>{['best', 'good'].includes(intRev.label) ? `🛡️ This time you chose ${intRev.playedSan}: safe! ${LABEL_INFO[intRev.label].icon}` : `This time: ${intRev.playedSan} ${LABEL_INFO[intRev.label].icon}. Look at the better move below.`}</p>}
+        {phase === 'reveal' && reviews[ply] && <WhyCard r={reviews[ply]} n={ply} intent={intent} intRev={intRev} you={you} onNext={cont} nextLabel={single ? '⬅ Back to the report' : 'Next ▶'} />}
         {phase === 'end' && <div className="rb-pause"><p className="u-center"><b>🏁 Game over: {game.result}</b></p><button className="rb-glow" onClick={() => onEnd({ reviews, saves, steps })}>📊 Open my Blunder Report</button></div>}
       </div>}
       {why !== null && reviews[why] && <div className="rb-why" role="dialog" aria-label="Why"><WhyCard r={reviews[why]} n={why} you={you} onNext={() => { setWhy(null); setView(null); }} nextLabel="✖ Close" /></div>}
@@ -397,23 +449,41 @@ function WhyCard({ r, n, intent, intRev, you, onNext, nextLabel = 'Next ▶' }: 
 }
 
 /* ---------------- report ---------------- */
-function Report({ game, you, result, points, onDeck, onFinish, onAgain }: any) {
-  const { reviews, saves, steps } = result as { reviews: Record<number, Review>; saves: number; steps: { ok: number; all: number } };
+function Report({ game, you, result, points, mode, onJump, onDeck, onFinish, onAgain }: any) {
+  const { reviews, saves, steps } = result as Result;
   const idx = Object.keys(reviews).map(Number).sort((a, b) => a - b);
   const count = (l: string) => idx.filter(i => reviews[i].label === l).length;
-  const [open, setOpen] = useState<number | null>(null);
-  const [stats] = useState<Stats>(() => { const once = store.get<string>('radar.lastSaved', ''); const key = gameTitle(game) + you + idx.length; let S = loadStats();
-    if (once !== key) { S = addGame(S, idx.map(i => reviews[i]), saves); store.set('radar.stats', S); store.set('radar.deck', addCards(loadDeck(), idx.map(i => game.plies[i].fenBefore), idx.map(i => reviews[i]), gameTitle(game))); store.set('radar.lastSaved', key); }
+  const [open, setOpen] = useState<number | null>(null); const [copied, setCopied] = useState(false);
+  const fens = useMemo(() => { const out = game.plies.map((p: any) => p.fenBefore); const B = new Board(game.plies[game.plies.length - 1].fenBefore); B.make(game.plies[game.plies.length - 1].move); out.push(B.fen()); return out; }, [game]);
+  const evals = useGameEvals(fens[0] + '|' + game.plies.map((p: any) => p.uci).join(' '), fens);
+  const [stats] = useState<Stats>(() => {
+    const key = gameTitle(game) + you + game.plies.length; let S = loadStats(); const list = loadGames();
+    if (!list.some(g => g.id === key) && idx.length) {
+      S = addGame(S, idx.map(i => reviews[i]), saves, steps); store.set(K('stats'), S);
+      store.set(K('deck'), addCards(loadDeck(), idx.map(i => game.plies[i].fenBefore), idx.map(i => reviews[i]), gameTitle(game)));
+      const d = new Date(); const date = `${d.getFullYear()}.${String(d.getMonth() + 1).padStart(2, '0')}.${String(d.getDate()).padStart(2, '0')}`;
+      const pgn = Object.entries(game.headers).map(([k, v]) => `[${k} "${String(v).replace(/"/g, "'")}"]`).join('\n') + '\n\n' + game.plies.map((p: any, i: number) => (new Board(p.fenBefore).turn === 'w' ? `${new Board(p.fenBefore).full}. ` : i === 0 ? `${new Board(p.fenBefore).full}... ` : '') + p.san).join(' ') + ' ' + game.result;
+      store.set(K('games'), [{ id: key, title: gameTitle(game), date, you, pgn, mode, reviews, saves, steps, points }, ...list].slice(0, 12));
+    } else if (list.some(g => g.id === key)) { store.set(K('games'), list.map(g => g.id === key ? { ...g, reviews, saves, steps } : g)); }
     return S; });
   const bad = idx.filter(i => ['inaccuracy', 'mistake', 'blunder'].includes(reviews[i].label));
+  setSides(game.plies.map((p: any) => new Board(p.fenBefore).turn));
+  const fix: Record<number, any> = {}; idx.forEach(i => { fix[i] = reviews[i].label; });
+  const sum = gameSummary(evals.map((e: any) => e.cp), evals.map((e: any) => e.best), game.plies.map((p: any) => p.uci), fix);
+  const tp = sum.turn >= 0 && evals[sum.turn + 1] ? sum.turn : -1;
+  const R = rankOf(stats);
+  const H = game.headers; const names: [string, string] = [H.White || 'White', H.Black || 'Black'];
+  const copy = () => { const txt = `🛡️ Blunder Radar — ${gameTitle(game)} (${you === 'w' ? 'White' : 'Black'})\nAccuracy ${sum[you].acc}% · 🔴 ${count('blunder')} 🟠 ${count('mistake')} 🟡 ${count('inaccuracy')} · CCT-L ${steps.all ? Math.round(100 * steps.ok / steps.all) : 0}% · radar saves ${saves}\n` + bad.map(i => `${Math.floor(i / 2) + 1}${i % 2 ? '…' : '.'} ${reviews[i].playedSan} (${reviews[i].label}): ${reviews[i].lesson}`).join('\n');
+    try { void navigator.clipboard.writeText(txt).then(() => setCopied(true)); } catch { /* old browser */ } };
   return (
     <div className="rb-wrap rb-report">
       <h3 className="u-center">📊 Blunder Report <span lang="ja" className="u-small">ふりかえりレポート</span></h3>
       <p className="u-small u-center">{gameTitle(game)} · you: {you === 'w' ? '⚪ White' : '⚫ Black'}</p>
-      <div className="rb-sum">
-        {(['blunder', 'mistake', 'inaccuracy', 'good', 'best'] as const).map(l => <div key={l} style={{ borderColor: LABEL_INFO[l].color }}><b>{count(l)}</b><span>{LABEL_INFO[l].icon} {LABEL_INFO[l].en}</span></div>)}
-      </div>
+      <GameGraph evals={evals} labels={sum.labels} you={you} onDot={(i: number) => onJump(i, new Board(game.plies[i].fenBefore).turn === you ? 'recheck' : 'punish', sum.labels[i])} mark={tp >= 0 ? tp + 1 : undefined} />
+      {tp >= 0 && <button className="rb-turn" onClick={() => onJump(tp, new Board(game.plies[tp].fenBefore).turn === you ? 'recheck' : 'punish', sum.labels[tp])}>🔀 <b>Turning point:</b> move {Math.floor(tp / 2) + 1}{tp % 2 ? '…' : '.'} {game.plies[tp].san} — White’s chances {Math.round(winPct(evals[tp].cp))}% → {Math.round(winPct(evals[tp + 1].cp))}%. <u>Go there ▶</u></button>}
+      <AccuracyPanel evals={evals} plies={game.plies} you={you} names={names} reviews={reviews} onJump={onJump} />
       <p className="u-center">CCT-L answers: <b>{steps.all ? Math.round(100 * steps.ok / steps.all) : 0}%</b> right · 🛡️ Radar saves: <b>{saves}</b> · ⭐ {points}</p>
+      <p className="rb-rank u-center">{R.rank.icon} <b>{R.rank.name}</b> <span lang="ja" className="u-small">{R.rank.ja}</span>{R.next && <span className="u-small"> → next: {R.next.icon} {R.next.need}</span>}</p>
       {bad.length === 0 && <p className="rb-save u-center">No mistakes found. Great radar! 🎉</p>}
       {bad.map(i => { const r = reviews[i]; const L = LABEL_INFO[r.label];
         return <div key={i} className="rb-row" style={{ borderLeftColor: L.color }}>
@@ -421,12 +491,12 @@ function Report({ game, you, result, points, onDeck, onFinish, onAgain }: any) {
           <p className="u-small">{r.types.map(t => ERR_NAME[t].en).join(' · ') || '—'}</p>
           <p>💡 {r.lesson}</p>
           <p className="u-small">Opponent’s strongest reply: <b>{r.replySan || '—'}</b> · Better: <b>{r.bestSan || '—'}</b></p>
-          <button className="u-btn" onClick={() => setOpen(open === i ? null : i)}>{open === i ? '▲ Hide' : '👀 Show me why'}</button>
+          <div className="u-row left"><button className="u-btn" onClick={() => setOpen(open === i ? null : i)}>{open === i ? '▲ Hide' : '👀 Show me why'}</button><button className="u-btn" onClick={() => onJump(i, 'recheck', r.label)}>🔁 CCT-L again here</button></div>
           {open === i && <WhyCard r={r} n={i} you={you} />}
         </div>; })}
-      <h4>📈 Your patterns ({stats.games} games)</h4>
+      <h4>📈 Your patterns ({stats.games} game{stats.games === 1 ? "" : "s"})</h4>
       <PatternList S={stats} />
-      <div className="u-row">{bad.length > 0 && <button className="u-btn u-main" onClick={onDeck}>🔁 Fix these blunders now</button>}<button className="u-btn" onClick={onAgain}>📥 Another game</button><button className="u-btn" onClick={onFinish}>🏁 Finish</button></div>
+      <div className="u-row">{bad.length > 0 && <button className="u-btn u-main" onClick={onDeck}>🔁 Fix these blunders now</button>}<button className="u-btn" onClick={copy}>{copied ? '✅ Copied' : '📋 Copy summary'}</button><button className="u-btn" onClick={onAgain}>📥 Another game</button><button className="u-btn" onClick={onFinish}>🏁 Finish</button></div>
     </div>
   );
 }
@@ -443,7 +513,7 @@ function Patterns({ onBack }: { onBack: () => void }) {
       <p className="u-center">{S.games} games · {S.moves} moves checked · 🛡️ {S.saves} radar saves</p>
       <div className="rb-sum">{(['blunder', 'mistake', 'inaccuracy', 'good', 'best'] as const).map(l => <div key={l} style={{ borderColor: LABEL_INFO[l].color }}><b>{Math.round(100 * (S.labels[l] || 0) / tot)}%</b><span>{LABEL_INFO[l].icon} {LABEL_INFO[l].en}</span></div>)}</div>
       <PatternList S={S} />
-      <div className="u-row"><button className="u-btn" onClick={onBack}>⬅ Back</button>{S.games > 0 && <button className="u-btn" onClick={() => { if (window.confirm('Delete your Blunder Radar patterns and cards on this device?')) { store.del('radar.stats'); store.del('radar.deck'); onBack(); } }}>🗑️ Reset</button>}</div>
+      <div className="u-row"><button className="u-btn" onClick={onBack}>⬅ Back</button>{S.games > 0 && <button className="u-btn" onClick={() => { if (window.confirm('Delete your Blunder Radar patterns and cards on this device?')) { store.del(K('stats')); store.del(K('deck')); store.del(K('games')); onBack(); } }}>🗑️ Reset</button>}</div>
     </div>
   );
 }
@@ -464,7 +534,7 @@ function Deck({ onBack, onPoints, all = false }: { onBack: () => void; onPoints:
   const bad = legal.find(m => uci(m) === C.bad);
   const tap = (s: number) => {
     if (res) return;
-    if (sel !== null) { const m = legal.find(x => x.from === sel && x.to === s && (!x.promo || x.promo.toLowerCase() === 'q')); if (m) { const r = deckMoveOk(C.fen, m); setRes(r); setSel(null); const nd = gradeCard(deck, C.id, r.ok); setDeck(nd); store.set('radar.deck', nd); if (r.ok) { onPoints(15); sfx.good(); } else sfx.bad(); return; } }
+    if (sel !== null) { const m = legal.find(x => x.from === sel && x.to === s && (!x.promo || x.promo.toLowerCase() === 'q')); if (m) { const r = deckMoveOk(C.fen, m); setRes(r); setSel(null); const nd = gradeCard(deck, C.id, r.ok); setDeck(nd); store.set(K('deck'), nd); if (r.ok) { onPoints(15); sfx.good(); } else sfx.bad(); return; } }
     setSel(legal.some(m => m.from === s) ? s : null);
   };
   const next = () => { setRes(null); setSel(null); setK(x => x + 1); };

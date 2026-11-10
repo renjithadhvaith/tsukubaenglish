@@ -85,3 +85,23 @@ describe('importers + deck', () => {
     d = gradeCard(d, d[0].id, true, 0); expect(d[0].box).toBe(1); expect(dueCards(d, 23 * 3600000).length).toBe(0);
   });
 });
+
+import { sanWords } from './chess';
+import { gameSummary, setSides, rankOf, quickEval } from './coach';
+describe('v4: spoken moves, accuracy, ranks', () => {
+  it('says moves in English', () => {
+    expect(sanWords('Nxf7+')).toBe('Knight takes f7, check'); expect(sanWords('O-O')).toBe('Castles kingside'); expect(sanWords('e8=Q#')).toBe('Pawn to e8, becomes a queen, checkmate!');
+  });
+  it('accuracy: the side with blunders scores lower; the turning point is the big swing', () => {
+    const g = parsePGN(SAMPLES[0].pgn)[0]; const fens = g.plies.map(p => p.fenBefore); const B = new Board(fens[fens.length - 1]); B.make(g.plies[g.plies.length - 1].move); fens.push(B.fen());
+    const ev = fens.map(f => quickEval(f)); setSides(g.plies.map(p => new Board(p.fenBefore).turn));
+    const S = gameSummary(ev.map(e => e.cp), ev.map(e => e.best), g.plies.map(p => p.uci));
+    expect(S.w.acc).toBeLessThan(S.b.acc); expect(S.w.counts.blunder).toBeGreaterThan(0); expect(['Rf1', 'Be2', 'Nxf7']).toContain(g.plies[S.turn].san);
+  }, 30000);
+  it('ranks need games AND good checks', () => {
+    expect(rankOf({ games: 1, moves: 5, types: {}, saves: 0, labels: {}, stepsOk: 9, stepsAll: 10 }).rank.id).toBe('cadet');
+    expect(rankOf({ games: 9, moves: 5, types: {}, saves: 0, labels: {}, stepsOk: 7, stepsAll: 10 }).rank.id).toBe('captain');
+    expect(rankOf({ games: 4, moves: 5, types: {}, saves: 0, labels: {}, stepsOk: 6, stepsAll: 10 }).rank.id).toBe('scout');
+    expect(rankOf({ games: 4, moves: 5, types: {}, saves: 0, labels: {}, stepsOk: 6, stepsAll: 10 }).next!.need).toContain('8 games');
+  });
+});

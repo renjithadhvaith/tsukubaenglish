@@ -141,3 +141,36 @@
 .rb-selname{ text-align:center; font-weight:800; margin:.1rem 0; }
 /* older iPads without aspect-ratio (Safari < 15) */
 @supports not (aspect-ratio: 1){ .rb-sq{ height:0; padding-bottom:100%!important; } }
+
+/* v4 (Nov 2026): eval bar, graph, accuracy panel, profiles, rank, history */
+.rb-boardrow{ display:flex; gap:5px; align-items:stretch; width:min(100%, calc(34rem + 20px), calc(62vh + 1.1rem + 20px)); margin:0 auto; }
+.rb-boardrow .rb-frame{ flex:1 1 auto; min-width:0; width:auto; margin:0; }
+.rb-evalbar{ position:relative; flex:0 0 15px; margin-bottom:1.1rem; background:#262a3b; border:2px solid #3b3424; border-radius:5px; overflow:hidden; display:flex; flex-direction:column; justify-content:flex-end; }
+.rb-evalbar.flip{ justify-content:flex-start; }
+.rb-evalbar i{ display:block; width:100%; background:#f4f1e8; transition:height .6s ease; }
+.rb-evalbar.off i{ background:#9aa0b4; }
+.rb-evalbar b{ position:absolute; left:0; right:0; text-align:center; font-size:.5rem; font-weight:900; writing-mode:vertical-rl; transform:rotate(180deg); }
+.rb-evalbar b.bot{ bottom:3px; color:#262a3b; } .rb-evalbar b.top{ top:3px; color:#f4f1e8; }
+.rb-evalbar.flip b.bot{ bottom:auto; top:3px; } .rb-evalbar.flip b.top{ top:auto; bottom:3px; }
+.rb-evalbar.off b{ color:#fff; top:45%; bottom:auto; writing-mode:horizontal-tb; transform:none; font-size:.8rem; }
+.rb-banner{ background:#fff7d6; color:#16203F; border:3px solid #f5c518; border-radius:14px; padding:.45rem .7rem; font-weight:800; text-align:center; margin:.2rem 0; }
+.rb-prof{ display:flex; flex-wrap:wrap; gap:.35rem; justify-content:center; align-items:center; }
+.rb-prof p{ width:100%; text-align:center; margin:.1rem 0; }
+.rb-rank{ text-align:center; margin:.2rem 0; }
+.rb-next-rank{ display:block; }
+.rb-graph{ width:100%; height:6.5rem; border-radius:10px; border:3px solid var(--u-line); display:block; }
+.rb-turn{ display:block; width:100%; text-align:left; background:#eef4ff!important; color:#16203F!important; border:2px solid #3b82f6!important; border-radius:12px; padding:.4rem .6rem; font-size:.95rem; }
+.rb-acc{ background:#262a3b; color:#f4f1e8; border-radius:16px; padding:.5rem .7rem; }
+.rb-acc-head,.rb-acc-row{ display:grid; grid-template-columns:1.4fr 1fr 1fr; align-items:center; gap:.3rem; }
+.rb-acc-head b{ text-align:center; font-size:.85rem; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
+.rb-acc-row{ padding:.15rem 0; border-top:1px solid #ffffff18; }
+.rb-acc-row span{ font-weight:800; font-size:.92rem; }
+.rb-acc-row.big b{ text-align:center; font-family:var(--u-display); font-size:1.4rem; border-radius:8px; padding:.15rem 0; }
+.rb-acc-row.big b.w{ background:#f4f1e8; color:#16203F; } .rb-acc-row.big b.b{ background:#11131f; color:#f4f1e8; border:1px solid #ffffff30; }
+.rb-acc-n{ justify-self:center; min-width:2.6rem; border:2px solid #ffffff40!important; background:transparent!important; color:#f4f1e8!important; border-radius:9px; font-weight:900; padding:.1rem .4rem; min-height:2rem!important; }
+.rb-acc-n.on:not(:disabled){ border-color:#f5c518!important; background:#f5c51822!important; cursor:pointer; text-decoration:underline; }
+.rb-acc-n:disabled{ opacity:.75; cursor:default; }
+.rb-acc p{ color:#c9cde0; }
+.rb-gitem{ display:flex; align-items:center; gap:.4rem; border:3px solid var(--u-line); background:var(--u-card); border-radius:14px; padding:.4rem .6rem; }
+.rb-item-btn{ flex:1; display:flex; flex-direction:column; align-items:flex-start; text-align:left; background:transparent!important; border:0!important; color:var(--u-ink); padding:0; }
+.rb-del{ min-width:2.4rem; }
