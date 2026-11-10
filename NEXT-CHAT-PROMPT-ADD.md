@@ -59,3 +59,11 @@
 - Board jutted out on phones (width used 96vw). Now `.rb-frame` = `min(100%, 34rem, 62vh+1.1rem)`; coordinates outside the board (ranks left, files bottom) like printed diagrams; 🎨 themes Gold (default, like Renjith's sample) / Wood / Green / Blue (`radar.theme.v`).
 - New English bits: 🔊 say the move (`sanWords`: "Nxf7+" → "Knight takes f7, check") on the why card and in the line stepper; tapping a piece shows "White knight on g1".
 - Fallback for old Safari without `aspect-ratio`. Checked at 390 px: page scrollWidth 390 (no sideways scroll).
+
+## 10 Nov 2026 (20:00): v4 — eval bar, accuracy, punish-it, teacher profile
+- Bug fixed: pieces tapped in the L (loose) step stayed marked in later steps (`picked` now cleared in `nextStep` and only drawn in the loose step).
+- New `RadarInsights.tsx`: background whole-game analysis (`useGameEvals`, cached per game), `EvalBar` (left of the board; shows "?" while the student does the CCT-L check), `GameGraph` (white area = White's chances, coloured dots = mistakes, tap to jump), `AccuracyPanel` (Lichess accuracy formula; Best/Good/Inaccuracy/Mistake/Blunder per side; numbers are buttons).
+- Tap YOUR mistake → Play in `single` mode at that move: redo the CCT-L check ("This time you chose …"). Tap the OPPONENT's mistake → "😈 Punish it!" at your next move. Back button returns to the report.
+- Report: 🔀 turning point (biggest swing, tappable), 🏅 Radar rank (Cadet → Scout → Captain → Admiral from games + CCT-L % + saves; `rankOf` in coach.ts), 📋 Copy summary, 🔁 "CCT-L again here" on each mistake row.
+- 📚 My games: last 12 reviewed games per profile (`radar.games` / `radar.t.games`), reopen the full report.
+- 👨‍🏫 Teacher profile: shown only when `useLocks().teacher`; keys `radar.t.*` (stats, deck, games, usernames); no English questions. Students never see it.
