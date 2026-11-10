@@ -15,3 +15,13 @@
 - Still to do:
   - weak pictures for temple 🛕, fried noodles 🥡, salmon 🍣, desk 📝🪑, police box 🚓
   - decide whether to delete the old copies `src/arcade/data/1-data-quizFix.ts` and `2-data-quizFix.test.ts`
+
+## 10 Nov 2026 (later): Ship or Sheep pictures
+
+- Problem: only the 29 "bank" pairs had pictures. Every partner word from PAIRS (grew, brew, crowd …) showed the 👂 ear.
+- New `PAIR_PIC` in `src/arcade/data/phonics.ts`: all 305 pair words have [picture, Japanese]. 260 have a picture (clay where vocabEmoji.ts has one). 45 abstract words (but, then, than, much …) show the Japanese meaning big in the picture slot. Every card also shows the Japanese under the word.
+- Removed rare or wrong partner words from PAIRS: vie, lac, rite, beck, lest, vat, rye, legion, musk, novice, lattice, latter, fatty, fat, pun, per, haul, flea, sheen, toll, wick, min, mum, gut, grad, bunk, cuff, plight, pact, fest, lag, dense, expansive, summon, been, bass, leaves, mass, tense, youth, loot. Also lead / red, lead / lad, read / led, read / rad, red / lead (not true l / r pairs).
+- Bank fixes: pull no longer shows 🫸 (a pushing hand), right shows ➡️, thing shows もの.
+- `sounds.tsx`: `pairCard()` builds every card from PAIR_PIC. New CSS `.sd-jabig`, `.sd-pairja` in `sounds.css`.
+- New test `src/arcade/data/pairPics.test.ts` (runs with `bun test`): every pair word has a card, the two words of a pair never share a picture or meaning, no ear, no rare words.
+- Still to do: chess trainer for JHS (plan sent 10 Nov; waiting for "go").
