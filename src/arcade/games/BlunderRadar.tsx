@@ -14,10 +14,10 @@ import { cctl, stepMarks, threatAnswerOk, THREAT_CHOICES, reviewMove, isCritical
 import { fmtScore, MATE } from './engine';
 import { chessComGames, chessComByUrl, lichessGames, splitRefs, friendlyError, cloudEval, SAMPLES, type GameRef } from './importers';
 import { RadarBoard } from './RadarBoard';
-import { Gate, type Hooks, type Q } from '../funzone';
-import { store } from '../../lib/core';
-import { say } from '../../lib/speech';
-import { sfx } from '../../lib/sfx';
+import { Gate, type Hooks, type Q } from './funzone';
+import { store } from '../lib/core';
+import { say } from '../lib/speech';
+import { sfx } from '../lib/sfx';
 import './radar.css';
 
 type Mode = 'guided' | 'rapid' | 'critical';

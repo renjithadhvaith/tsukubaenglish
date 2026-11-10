@@ -30,7 +30,7 @@ import { VocabularyEmoji } from '../components/vocabemoji';
 import { KnobsButton } from '../components/knobs'; /* v31: 🎛️ voice and other knobs in the Fun Zone too (teacher) */
 import { LilyLeap, HOPS } from './lilyleap'; /* v2 Lily Leap */
 /* 🛡️ Blunder Radar (Nov 2026): JHS chess trainer, loaded only when opened (its chess engine stays out of the main bundle) */
-const BlunderRadarLazy = lazy(() => import('./radar/BlunderRadar'));
+const BlunderRadarLazy = lazy(() => import('./BlunderRadar'));
 function BlunderRadarFZ({ hooks }: { hooks: Hooks }) { return <Suspense fallback={<p className="u-center">📡 Loading Blunder Radar…</p>}><BlunderRadarLazy hooks={hooks} /></Suspense>; }
 
 function shuffle<T>(a: T[]): T[] { const r = a.slice(); for (let i = r.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); const t = r[i]; r[i] = r[j]; r[j] = t; } return r; }
