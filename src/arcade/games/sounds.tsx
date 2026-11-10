@@ -5,7 +5,7 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
 import type { GameCtx } from './types';
 import type { Item } from '../lib/core';
-import { PHON, PAIRS, PAIR_BANK, PAIR_PIC } from '../data/phonics';
+import { PHON, PAIRS, PAIR_BANK, PAIR_PIC, PAIR_ART } from '../data/phonics';
 import { say, stopSpeech } from '../lib/speech';
 import { sfx } from '../lib/sfx';
 import './sentences.css';
@@ -252,7 +252,7 @@ export function ShipSheep({ ctx }: { ctx: GameCtx }) {
         {cards.map((c, i) => (
           <button key={i} className={'sd-paircard' + (pickd === i ? (i === target ? ' good' : ' bad') : '') + (solved && i !== target ? ' dim' : '')} onClick={() => tap(i)}>
             <span className="sg-n" aria-hidden="true">{i + 1}</span>
-            {c.p ? <VocabularyEmoji word={c.w} p={c.p} className="sd-pic" /> : <span className="sd-pic sd-jabig" lang="ja">{c.j || c.w}</span>}<span className="sd-w">{c.w}</span>
+            {PAIR_ART[c.w.toLowerCase()] ? <img className="sd-pic sd-art" src={`/vocab/${PAIR_ART[c.w.toLowerCase()]}.svg`} alt={c.j || c.w} draggable={false} /> : c.p ? <VocabularyEmoji word={c.w} p={c.p} className="sd-pic" /> : <span className="sd-pic sd-jabig" lang="ja">{c.j || c.w}</span>}<span className="sd-w">{c.w}</span>
             {c.p && c.j && <span className="sd-ja sd-pairja" lang="ja">{c.j}</span>}
           </button>
         ))}
