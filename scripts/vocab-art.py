@@ -1701,6 +1701,122 @@ def _(a):  # 🏸 is badminton: a tennis racket with strings and a yellow ball
     circ(a, 128, 124, 13, '#D8EA3A'); stroke(a, 'M118,116 q10,8 20,0', WHITE, 2.4)
 
 
+# ---------- 2026-11-11: Ship or Sheep words that only had their Japanese meaning ----------
+@pic('obj-ankle')
+def _(a):  # 🦶 is a whole foot: a leg and foot with the ankle circled
+    shadow(a, cy=146, rx=50)
+    path(a, 'M58,14 L92,14 L94,96 C96,108 102,116 120,120 C140,124 146,132 144,140 C142,146 60,146 54,140 C50,132 56,108 58,96Z', SKIN)
+    ell(a, 126, 140, 20, 6, SKIN2, shine=False)
+    rr(a, 54, 8, 42, 22, 8, BLUE)
+    circ(a, 92, 104, 13, '#FFFFFF', shine=False); a.add(f'<circle cx="92" cy="104" r="17" fill="none" stroke="{RED}" stroke-width="5" stroke-dasharray="7 5"/>')
+    circ(a, 92, 104, 7, SKIN2, shine=False)
+    a.add(f'<path d="M126,72 L104,92" stroke="{RED}" stroke-width="5" stroke-linecap="round"/><path d="M104,92 l2,-11 M104,92 l11,-2" stroke="{RED}" stroke-width="5" stroke-linecap="round"/>')
+
+
+@pic('obj-coal')
+def _(a):  # 🪨 is any rock: black lumps of coal glowing in a little stove
+    shadow(a, cy=146, rx=58)
+    rr(a, 22, 92, 116, 50, 10, '#5A6378')
+    rr(a, 28, 98, 104, 10, 4, '#3E4558', shine=False)
+    for (x, y, r) in ((48, 84, 18), (80, 78, 22), (112, 84, 18), (64, 64, 16), (96, 62, 17), (80, 46, 14)):
+        circ(a, x, y, r, '#2E3140')
+    for (x, y) in ((56, 92), (88, 90), (74, 70), (104, 74)):
+        circ(a, x, y, 5, ORANGE, shine=False); circ(a, x, y, 2.5, YELLOW, shine=False)
+    for (x, h) in ((60, 18), (84, 24), (104, 16)):
+        path(a, f'M{x - 7},38 Q{x},{38 - h} {x + 7},38 Q{x},30 {x - 7},38Z', ORANGE, flat=True)
+
+
+@pic('obj-drone')
+def _(a):  # 🚁 is a helicopter: a small drone with four propellers and a camera
+    shadow(a, cy=146, rx=50)
+    for (x, y) in ((28, 52), (132, 52), (40, 88), (120, 88)):
+        line(a, 80, 74, x, y, '#5A6378', 7)
+        ell(a, x, y - 8, 22, 4, '#C9D3E8', shine=False); circ(a, x, y - 6, 5, '#3E4558', shine=False)
+    rr(a, 56, 60, 48, 30, 12, WHITE)
+    circ(a, 80, 98, 10, '#3E4558'); circ(a, 80, 98, 5, '#7CC8FF', shine=False)
+    circ(a, 68, 70, 3, RED, shine=False); circ(a, 92, 70, 3, GREEN, shine=False)
+    for x in (66, 94): line(a, x, 90, x - (8 if x < 80 else -8), 112, '#5A6378', 4, hi=False)
+
+
+@pic('obj-fig')
+def _(a):  # (no fig emoji) a whole purple fig and a half showing the pink inside
+    shadow(a, cy=146, rx=56)
+    path(a, 'M54,30 C70,40 92,76 92,104 C92,132 74,142 54,142 C34,142 16,132 16,104 C16,76 38,40 54,30Z', '#7E4A8C')
+    line(a, 54, 32, 58, 18, '#6C8F3A', 6, hi=False)
+    path(a, 'M112,52 C126,60 144,88 144,110 C144,132 130,142 112,142 C94,142 80,132 80,110 C80,88 98,60 112,52Z', '#8B5A9A')
+    path(a, 'M112,62 C123,70 136,92 136,110 C136,128 125,134 112,134 C99,134 88,128 88,110 C88,92 101,70 112,62Z', '#F59BB0', flat=True)
+    path(a, 'M112,76 C119,82 126,96 126,110 C126,122 120,126 112,126 C104,126 98,122 98,110 C98,96 105,82 112,76Z', '#E85A7A', flat=True)
+    for (x, y) in ((106, 96), (118, 100), (110, 110), (120, 114), (104, 118), (114, 120), (112, 88)):
+        ell(a, x, y, 1.6, 2.4, CREAM, shine=False)
+
+
+@pic('obj-lily')
+def _(a):  # 🪷 is a lotus: a white-and-pink lily with six wide petals on a green stem
+    shadow(a, cy=148, rx=34)
+    line(a, 80, 146, 80, 90, '#55A85A', 7)
+    ell(a, 60, 126, 20, 7, '#6CC070', rot=-30); ell(a, 100, 118, 20, 7, '#6CC070', rot=30)
+    for ang in range(30, 390, 60):
+        a.add(f'<g transform="rotate({ang} 80 64)">')
+        path(a, 'M80,64 C64,52 64,26 80,8 C96,26 96,52 80,64Z', '#FFD3E4')
+        path(a, 'M80,60 C72,50 72,32 80,18 C88,32 88,50 80,60Z', '#FFFFFF', flat=True)
+        a.add('</g>')
+    for ang in (0, 60, 120, 180, 240, 300):
+        x = 80 + 13 * math.cos(math.radians(ang)); y = 64 + 13 * math.sin(math.radians(ang))
+        line(a, 80, 64, x, y, '#6CA04A', 2, hi=False); ell(a, x, y, 3.4, 2.2, ORANGE, shine=False)
+    circ(a, 80, 64, 5, '#C6E07A', shine=False)
+
+
+@pic('obj-liver')
+def _(a):  # 🫀 is the heart: a big smiling liver (the organ, レバー)
+    shadow(a, cy=136, rx=58)
+    path(a, 'M14,74 C20,48 72,40 120,50 C146,56 154,74 140,94 C120,124 72,124 44,114 C22,106 10,92 14,74Z', '#A23E3E')
+    stroke(a, 'M86,52 C88,76 92,100 98,118', '#7A2B2B', 3, .8)
+    for x in (52, 72): a.add(f'<ellipse cx="{x}" cy="80" rx="3.4" ry="4.4" fill="{INK}"/><circle cx="{x + 1.2}" cy="78.5" r="1.3" fill="#fff"/>')
+    stroke(a, 'M54,92 Q62,99 70,92', INK, 2.6)
+    a.add(f'<ellipse cx="44" cy="90" rx="5" ry="3" fill="{BLUSH}" opacity=".6"/><ellipse cx="80" cy="90" rx="5" ry="3" fill="{BLUSH}" opacity=".6"/>')
+
+
+@pic('obj-lighter')
+def _(a):  # 🔥 is fire: a lighter with its little flame
+    shadow(a, cy=146, rx=34)
+    rr(a, 54, 66, 52, 78, 10, BLUE)
+    rr(a, 58, 44, 44, 26, 4, GRAY)
+    rr(a, 62, 50, 12, 14, 3, '#5A6378', shine=False)
+    circ(a, 92, 56, 8, '#6A7590'); stroke(a, 'M86,52 L98,60 M86,58 L98,52', '#4A5470', 1.4)
+    path(a, 'M68,44 C56,32 64,18 70,6 C74,18 84,22 80,34 C78,40 74,44 68,44Z', ORANGE)
+    path(a, 'M69,42 C64,34 68,26 71,20 C74,28 78,32 74,38 C73,40 71,42 69,42Z', YELLOW, flat=True)
+    gloss(a, 66, 84, 4, 14)
+
+
+@pic('obj-boss')
+def _(a):  # 👔 is a tie: a boss in a suit with a tie, pointing and smiling
+    shadow(a)
+    k = Kid(shirt='#3E4558', hair=HAIR2, eyes='dot', mouth='smile', brows='up', arms=((-24, -14), (34, -46)))
+    k.mid.append(lambda a: (path(a, 'M-8,-41 L0,-30 L8,-41Z', WHITE, flat=True), path(a, 'M-3,-38 L3,-38 L5,-18 L0,-12 L-5,-18Z', RED)))
+    k.draw(a)
+    sparkle(a, 132, 26, 6)
+
+
+@pic('obj-pound')
+def _(a):  # 💷 is a banknote: a British one-pound coin with £1
+    shadow(a, cy=146, rx=48)
+    circ(a, 80, 80, 58, GOLD)
+    circ(a, 80, 80, 48, '#F7CF63', shine=False)
+    a.add(f'<circle cx="80" cy="80" r="52" fill="none" stroke="#C9922A" stroke-width="3" stroke-dasharray="4 4"/>')
+    text(a, 80, 100, '£1', 50, '#9A6A16')
+    gloss(a, 56, 44, 14, 6)
+
+
+@pic('obj-itch')
+def _(a):  # 🦟 is a mosquito: a child scratching an itchy red bite
+    shadow(a)
+    k = Kid(shirt=GREEN, eyes='closed', mouth='wavy', brows='worry', arms=((-24, -14), (14, -30)))
+    k.draw(a)
+    circ(a, 92, 106, 6, '#F27A7A', shine=False)
+    for (x, y) in ((104, 92), (110, 104), (104, 116)): stroke(a, f'M{x},{y} l8,-3', RED, 2.4)
+    a.add(f'<g transform="translate(130 34)"><ellipse cx="0" cy="0" rx="6" ry="3" fill="{INK}"/><ellipse cx="-3" cy="-5" rx="5" ry="2.4" fill="#CFEFFF" transform="rotate(-30 -3 -5)"/><ellipse cx="3" cy="-5" rx="5" ry="2.4" fill="#CFEFFF" transform="rotate(30 3 -5)"/><line x1="6" y1="1" x2="13" y2="5" stroke="{INK}" stroke-width="1.4"/></g>')
+
+
 # ---------- fitted frames (trim the empty margin) ----------
 # Each picture's visible drawing bounds (x0, y0, x1, y1) in the 160 box, measured from the rendered pixels
 # (strokes and the soft shadow included). The frame (viewBox) becomes the smallest square around them plus PAD,
@@ -1708,6 +1824,16 @@ def _(a):  # 🏸 is badminton: a tennis racket with strings and a yellow ball
 # A picture missing here keeps the full 0 0 160 160 frame (safe). After changing a drawing, re-measure it:
 # open the SVG in a browser, draw it on a canvas and take the bounds of the pixels with alpha > 10.
 FIT = {
+    'obj-ankle': (30, 7, 146, 153),
+    'obj-coal': (22, 18, 138, 153),
+    'obj-drone': (6, 30, 154, 153),
+    'obj-fig': (16, 18, 144, 153),
+    'obj-lily': (24, 8, 136, 155),
+    'obj-liver': (13, 46, 147, 143),
+    'obj-lighter': (46, 6, 114, 153),
+    'obj-boss': (46, 20, 138, 157),
+    'obj-pound': (22, 22, 138, 153),
+    'obj-itch': (46, 24.5, 143, 157),
     'act-buy': (14.5, 42, 158, 159),
     'act-catch': (34, 8, 138, 159),
     'act-come': (8, 49, 147.5, 159),
