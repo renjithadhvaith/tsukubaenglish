@@ -27,7 +27,7 @@
 
 ## 10 Nov 2026 (evening): 🛡️ Blunder Radar (chess trainer, stage 1)
 
-- New Fun Zone game `radar` ("Play Chess: Train Your Blunder Radar"). Folder `src/arcade/games/radar/`. It is lazy-loaded from `funzone.tsx` (`BlunderRadarFZ`), so the main bundle stays light (about 25 KB gzip, only when opened).
+- New Fun Zone game `radar` ("Play Chess: Train Your Blunder Radar"). Folder `src/arcade/games/` (flat, no subfolder). It is lazy-loaded from `funzone.tsx` (`BlunderRadarFZ`), so the main bundle stays light (about 25 KB gzip, only when opened).
 - No new packages and no GPL code. Our own chess rules (`chess.ts`, perft-tested), PGN reader (`pgn.ts`: clocks `%clk`, evals `%eval`, variations, several games), small engine (`engine.ts`: alpha-beta, depth 4–5, about 0.4 s per position), coach (`coach.ts`), importers (`importers.ts`), board (`RadarBoard.tsx`), screen (`BlunderRadar.tsx`), `radar.css`, tests `radar.test.ts` (`bun test`).
 - Flow: answer English questions (🎟️ 3; 5 for Critical) → load a game (chess.com username or game link, Lichess username or link, paste PGN, .pgn file, 3 offline sample games) → "Which color did you play?" → replay stops on each of the student's moves → glowing "PAUSE — RUN CCT-L CHECK" → What changed? / Checks / Captures / Threats (chips) / Loose pieces (tap) / your move (tap) / their best reply (tap or "No danger") → reveal (label, eval, better move, best reply, error type, simple-English explanation, one-line lesson with 🔊, Japanese glossary).
 - Every student move gets a badge (CCT-L ✅ 👍 🟡 🟠 🔴). Double-tap a move for the "why" card. "🛡️ Radar save" (+30) when the student's checked move was safe but the game move was a mistake.
@@ -37,3 +37,15 @@
 - Help text in `help.tsx` (radar), FUN_JA and FZ_INFO in `funzone.tsx`.
 - Not tested here: real chess.com / Lichess downloads (this sandbox has no internet). The browser test used sample and pasted games at Pixel and laptop size.
 - Next stages: Openings tab (Understand → Memorize → Play), repertoire tracker, "unlock after N English questions" button on the lesson-complete screen.
+
+## 10 Nov 2026 (night): publish fix + deeper "why"
+
+- Publish was blocked after stage 1. Most likely cause: strict TypeScript errors in two test files (`radar.test.ts`, `pairPics.test.ts`; `noUncheckedIndexedAccess`). Both fixed (`pairPics` typed properly, `radar.test.ts` has `@ts-nocheck` like the game files). A strict `tsc` run on the changed non-React files now gives 0 errors.
+- If Lovable still says "Fix build errors": check that https://github.com/renjithadhvaith/tsukubaenglish/tree/main/src/arcade/games/radar has the 9 radar files (not loose in `games/`), then copy the error text from Lovable's "Try to fix".
+- Deeper "why" (`coach.ts` → `review.deep`): 🤔 why the move looked good (`moveFeatures`), 🧠 the thinking trap, 😱 what went wrong, 🎬 the punishing line played out on a mini board (`LineStepper`, ◀ ▶ ▶▶, material count at the end), ✅ the better move's line and why it works, 🛡️ which CCT-L step would have caught it (question + answer), 🔁 "Next time" habit, 🇯🇵 one Japanese line.
+- The same card appears in: the reveal, double-tap on a move badge, each Blunder Report row ("👀 Show me why"), and wrong answers in 🔁 Fix my blunders.
+
+## 10 Nov 2026 (late): REAL publish blocker found
+- GitHub had no `src/arcade/games/radar/` folder (the folder upload did not happen), so `funzone.tsx` → `import('./radar/BlunderRadar')` could not resolve and the build failed.
+- Fix: the radar files now live FLAT in `src/arcade/games/` (chess.ts, pgn.ts, engine.ts, coach.ts, importers.ts, BlunderRadar.tsx, RadarBoard.tsx, radar.css, radar.test.ts). `funzone.tsx` imports `./BlunderRadar`. Checked with an esbuild bundle of funzone.tsx + sounds.tsx: every import resolves.
+- Lesson: avoid new subfolders in upload packages (GitHub web upload loses them easily); always run an import-resolution check before packaging.
