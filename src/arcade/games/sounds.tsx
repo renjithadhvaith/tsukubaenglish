@@ -5,7 +5,7 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
 import type { GameCtx } from './types';
 import type { Item } from '../lib/core';
-import { PHON, PAIRS, PAIR_BANK } from '../data/phonics';
+import { PHON, PAIRS, PAIR_BANK, PAIR_PIC } from '../data/phonics';
 import { say, stopSpeech } from '../lib/speech';
 import { sfx } from '../lib/sfx';
 import './sentences.css';
@@ -201,22 +201,29 @@ const PAIR_TIPS: Record<string, string> = {
   'e (bed) / a (cat)': 'Bed: like え. Cat: open wider, between あ and え.',
   'o (boat) / aw (ball)': 'Boat: slide お → う. Ball: round lips, one long “aw”.',
 };
-type PairRound = { a: { w: string; p: string }; b: { w: string; p: string }; lab: string; unit: string };
+type PairCard = { w: string; p: string; j: string };
+type PairRound = { a: PairCard; b: PairCard; lab: string; unit: string };
+/** 10 Nov 2026: every pair word gets a picture or its Japanese meaning (PAIR_PIC), never the 👂 ear.
+    The unit's own picture / Japanese are only used when PAIR_PIC has nothing (it always should: pairPics.test.ts). */
+function pairCard(w: string, it?: Item, key?: string): PairCard {
+  const c = PAIR_PIC[w.toLowerCase()] || (key ? PAIR_PIC[key] : undefined);
+  if (c) return { w, p: c[0], j: c[1] };
+  return { w, p: it && isEmojiPic(it.p) ? it.p : '', j: (it && it.j) || '' };
+}
 export function pairRounds(ctx: GameCtx, max = 8): PairRound[] {
   const out: PairRound[] = []; const used = new Set<string>();
   const items = withInfo(ctx.pool, () => true);
-  const bankPic: Record<string, string> = {}; PAIR_BANK.forEach(([a, pa, b, pb]) => { bankPic[a] = pa; bankPic[b] = pb; });
   for (const { it, f } of shuffle(items)) {
     const ps = PAIRS[f.key]; if (!ps || !ps.length) continue;
     const [w, lab] = rand(ps).split(':');
     const k = [f.key, w].sort().join('|'); if (used.has(k)) continue; used.add(k);
-    out.push({ a: { w: it.w, p: isEmojiPic(it.p) ? it.p : (bankPic[f.key] || '') }, b: { w, p: bankPic[w] || '' }, lab, unit: it.w });
+    out.push({ a: pairCard(it.w, it, f.key), b: pairCard(w), lab, unit: it.w });
     if (out.length >= max) break;
   }
-  for (const [a, pa, b, pb, lab] of shuffle(PAIR_BANK)) {
+  for (const [a, , b, , lab] of shuffle(PAIR_BANK)) {
     if (out.length >= max) break;
     const k = [a, b].sort().join('|'); if (used.has(k)) continue; used.add(k);
-    out.push({ a: { w: a, p: pa }, b: { w: b, p: pb }, lab, unit: '' });
+    out.push({ a: pairCard(a), b: pairCard(b), lab, unit: '' });
   }
   return out.map(x => Math.random() < 0.5 ? x : { ...x, a: x.b, b: x.a });
 }
@@ -245,7 +252,8 @@ export function ShipSheep({ ctx }: { ctx: GameCtx }) {
         {cards.map((c, i) => (
           <button key={i} className={'sd-paircard' + (pickd === i ? (i === target ? ' good' : ' bad') : '') + (solved && i !== target ? ' dim' : '')} onClick={() => tap(i)}>
             <span className="sg-n" aria-hidden="true">{i + 1}</span>
-            {c.p ? <VocabularyEmoji word={c.w} p={c.p} className="sd-pic" /> : <span className="sd-pic sd-nopic" aria-hidden="true">👂</span>}<span className="sd-w">{c.w}</span>
+            {c.p ? <VocabularyEmoji word={c.w} p={c.p} className="sd-pic" /> : <span className="sd-pic sd-jabig" lang="ja">{c.j || c.w}</span>}<span className="sd-w">{c.w}</span>
+            {c.p && c.j && <span className="sd-ja sd-pairja" lang="ja">{c.j}</span>}
           </button>
         ))}
       </div>
