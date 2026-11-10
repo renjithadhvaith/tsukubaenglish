@@ -120,3 +120,22 @@
 /* the app's .u-main is also the page container (big bottom padding): keep radar buttons normal */
 .rb-wrap .u-btn.u-main{ padding:.45rem 1.1rem; max-width:none; margin:0; }
 .rb-wrap .u-btn.u-main.rb-big{ padding:.7rem 1.4rem!important; }
+/* deep "why" card (Nov 2026 v2) */
+.rb-h{ margin:.7rem 0 .2rem; font-family:var(--u-display); font-size:1.05rem; border-top:2px dashed var(--u-soft); padding-top:.45rem; }
+.rb-h span[lang]{ font-size:.8rem; font-weight:600; color:var(--u-muted); margin-left:.3rem; }
+.rb-trap{ background:#eef4ff; border-left:5px solid #3b82f6; border-radius:10px; padding:.4rem .6rem; font-weight:700; }
+.rb-ltabs{ display:flex; gap:.3rem; flex-wrap:wrap; justify-content:center; margin:.2rem 0 .4rem; }
+.rb-stepper{ display:flex; flex-wrap:wrap; gap:.6rem; align-items:center; justify-content:center; }
+.rb-stepper .rb-board.small{ width:min(78vw,17rem); }
+.rb-stepper .rb-board.small .rb-pc{ font-size:calc(min(78vw,17rem) / 8 * .82); }
+.rb-scap{ flex:1 1 13rem; min-width:12rem; }
+.rb-scap p{ margin:.2rem 0; }
+.rb-sbtns{ display:flex; gap:.3rem; flex-wrap:wrap; }
+.rb-sbtns .u-btn{ min-width:2.9rem; padding:.3rem .5rem!important; }
+.rb-mat{ font-weight:800; border-radius:10px; padding:.35rem .5rem; }
+.rb-mat.bad{ background:#ffe3e6; color:#8a1020; } .rb-mat.ok{ background:#dcf7e8; color:#0d5c33; }
+.rb-missed{ display:flex; gap:.6rem; align-items:flex-start; background:#fff7d6; color:#16203F; border-radius:12px; padding:.5rem .6rem; }
+.rb-missed p{ margin:.15rem 0; }
+.rb-habit2{ background:#dcf7e8; color:#0d5c33; border-radius:10px; padding:.4rem .6rem; }
+.rb-ja{ font-size:.92rem; color:var(--u-muted); }
+.rb-why{ max-height:86vh; }

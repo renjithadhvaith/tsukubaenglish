@@ -178,7 +178,11 @@ export const ERR_NAME: Record<ErrType, { en: string; ja: string; often: string }
 export type Review = {
   label: Label; played: Move; playedSan: string; best: Move | null; bestSan: string; bestScore: number; playedScore: number;
   reply: Move | null; replySan: string; types: ErrType[]; pattern: string; lesson: string; explain: string[]; arrows: Arrow[]; hi: Hi; spent?: number; source: 'radar' | 'pgn' | 'cloud';
+  deep: Deep;
 };
+/** the full picture of a move: why it looked good, what went wrong (played out), which CCT-L step catches it, why the better move works */
+export type Line = { san: string[]; moves: Move[]; fens: string[]; who: ('you' | 'them')[]; notes: string[]; mat: string; mate: boolean; net: number };
+export type Deep = { tempt: string[]; trap: string; missed: { tag: string; step: string; q: string; a: string } | null; line: Line | null; better: (Line & { why: string[] }) | null; habit: string; ja: string };
 const cache = new Map<string, Result>();
 export function bestFor(fen: string): Result { const k = fen.split(' ').slice(0, 4).join(' '); let r = cache.get(k); if (!r) { r = analyse(fen); cache.set(k, r); if (cache.size > 400) cache.delete(cache.keys().next().value as string); } return r; }
 
@@ -250,12 +254,107 @@ export function reviewMove(fen: string, played: Move, opt: { spent?: number; ext
   if (!bad) { lesson = label === 'best' ? (isBest ? 'Great! That was the best move.' : 'Great move! As good as the best one.') : `Good move. ${bestSan} was a little better.`; explain.push(label === 'best' ? 'Your move keeps everything safe.' : `${bestSan} was a little stronger, but your move is safe.`); }
   if (reply && bad) add(hi, reply.to, 'red');
   if (best && bad) add(hi, best.to, 'green');
-  return { label, played, playedSan, best, bestSan, bestScore, playedScore, reply, replySan, types, pattern, lesson, explain, arrows, hi, spent: opt.spent, source };
+  const deep = deepen(fen, played, best, reply, label, types, pattern, replySan, bestSan, opt.spent);
+  return { label, played, playedSan, best, bestSan, bestScore, playedScore, reply, replySan, types, pattern, lesson, explain, arrows, hi, spent: opt.spent, source, deep };
 }
 function isShieldPawn(B: Board, m: Move, me: Color): boolean {
   if (m.piece.toLowerCase() !== 'p') return false; const k = B.kingSq(me); if (k < 0) return false;
   const kr = k >> 3; const home = me === 'w' ? kr <= 1 : kr >= 6;
   return home && Math.abs((m.from & 7) - (k & 7)) <= 1 && Math.abs((m.from >> 3) - kr) <= 2;
+}
+
+/* ---------- the deep "why" ---------- */
+/** "It takes a pawn." → "They take a pawn." / "You take a pawn." */
+const VERB: Record<string, string> = { takes: 'take', gives: 'give', attacks: 'attack', saves: 'save', protects: 'protect', castles: 'castle', develops: 'develop' };
+function speak(t: string, who: 'you' | 'them'): string {
+  const m = /^It (\w+)(.*)$/.exec(t); if (!m || !VERB[m[1]]) return t;
+  let rest = m[2]; if (who === 'them') rest = rest.replace(/\byour\b/g, 'their');
+  return (who === 'you' ? 'You ' : 'They ') + VERB[m[1]] + rest;
+}
+const MAT = (B: Board, c: Color) => B.b.reduce((a, p) => a + (p && colorOf(p) === c && p.toLowerCase() !== 'k' ? val(p) : 0), 0);
+const count = (B: Board, c: Color) => { const n: Record<string, number> = {}; B.b.forEach(p => { if (p && colorOf(p) === c && p.toLowerCase() !== 'k') { const t = p.toLowerCase(); n[t] = (n[t] || 0) + 1; } }); return n; };
+const plural = (t: string, n: number) => (n === 1 ? `a ${pieceName(t)}` : `${n} ${pieceName(t)}s`).replace('a a', 'an a');
+function matDiff(start: Board, end: Board, me: Color): string {
+  const opp = other(me); const lost: string[] = [], won: string[] = [];
+  const a = count(start, me), b = count(end, me), c = count(start, opp), d = count(end, opp);
+  for (const t of ['q', 'r', 'b', 'n', 'p']) { const l = (a[t] || 0) - (b[t] || 0); if (l > 0) lost.push(plural(t, l)); const w = (c[t] || 0) - (d[t] || 0); if (w > 0) won.push(plural(t, w)); }
+  const net = Math.round(((MAT(end, me) - MAT(end, opp)) - (MAT(start, me) - MAT(start, opp))) / 100);
+  if (!lost.length && !won.length) return 'No pieces are lost yet, but your position gets worse.';
+  return `${lost.length ? 'You lose ' + lost.join(' and ') : 'You lose nothing'}${won.length ? ', you win ' + won.join(' and ') : ''}. Net: ${net > 0 ? '+' : ''}${net} ${Math.abs(net) === 1 ? 'point' : 'points'}.`;
+}
+/** what a move does, in simple words (used for "why it looked good" and "why the better move works") */
+export function moveFeatures(fen: string, m: Move): string[] {
+  const B = new Board(fen); const me = B.turn; const opp = other(me); const out: string[] = [];
+  const wasHit = B.attackers(m.from, opp).length > 0 && (!defended(B, m.from) || Math.min(...B.attackers(m.from, opp).map(a => val(B.b[a]))) < val(m.piece));
+  const weakBefore = hanging(B, me).filter(s => s !== m.from);
+  const before = new Set(B.attacksFrom(m.from));
+  const A = new Board(fen); A.make(m);
+  if (m.flag === 'k' || m.flag === 'q') out.push('It castles: your king goes to safety and your rook joins the game.');
+  if (m.captured) out.push(`It takes ${plural(m.captured.toLowerCase(), 1)}${!A.attackers(m.to, opp).length ? ' for free' : ''}.`);
+  if (A.inCheck(opp)) out.push(A.moves().length ? 'It gives check.' : 'It is CHECKMATE!');
+  if (m.promo) out.push(`The pawn becomes a ${pieceName(m.promo)}!`);
+  const hits = A.attacksFrom(m.to).filter(s => A.b[s] && colorOf(A.b[s]) === opp && A.b[s].toLowerCase() !== 'k' && (val(A.b[s]) >= 300 || !defended(A, s)) && (!before.has(s) || m.from !== m.to));
+  if (hits.length) out.push(`It attacks ${hits.slice(0, 3).map(s => `the ${nameAt(A, s)}`).join(' and ')}.`);
+  if (wasHit && !(A.attackers(m.to, opp).length && (!defended(A, m.to) || Math.min(...A.attackers(m.to, opp).map(a => val(A.b[a]))) < val(m.piece)))) out.push(`It saves your ${pieceName(m.piece)}, which was under attack.`);
+  const saved = weakBefore.filter(s => A.b[s] && !hanging(A, me).includes(s)); if (saved.length) out.push(`It protects your ${nameAt(A, saved[0])}.`);
+  const t = m.piece.toLowerCase(); const backRank = me === 'w' ? 0 : 7;
+  if ((t === 'n' || t === 'b') && (m.from >> 3) === backRank && B.full <= 15 && !m.captured) out.push('It develops a piece (brings it into the game).');
+  if (t === 'p' && [27, 28, 35, 36].includes(m.to) && !m.captured) out.push('It takes space in the center.');
+  return out;
+}
+function playLine(fen: string, first: Move[], extra: number, me: Color): Line {
+  const B = new Board(fen); const L: Line = { san: [], moves: [], fens: [fen], who: [], notes: [], mat: '', mate: false, net: 0 };
+  const push = (m: Move) => { const who = B.turn === me ? 'you' : 'them'; const f = moveFeatures(B.fen(), m); L.san.push(B.san(m)); L.moves.push(m); L.who.push(who); B.make(m); L.fens.push(B.fen());
+    L.notes.push(f[0] ? speak(f[0], who) : who === 'you' ? (L.san.length === 1 ? 'Your move.' : 'Your best answer.') : 'Their best move.'); };
+  for (const m of first) { if (!m) break; push(m); }
+  for (let i = 0; i < extra; i++) { if (!B.moves().length) break; const r = analyse(B.fen(), { maxDepth: 3, ms: 120 }); if (!r.best) break; push(r.best); }
+  { const st = new Board(fen); L.net = B.isMate() ? (B.turn === me ? -99 : 99) : Math.round(((MAT(B, me) - MAT(B, other(me))) - (MAT(st, me) - MAT(st, other(me)))) / 100); }
+  L.mate = B.isMate(); L.mat = L.mate ? (B.turn === me ? 'It ends in CHECKMATE against you.' : 'It ends in checkmate for you!') : matDiff(new Board(fen), B, me);
+  return L;
+}
+const HABIT: Record<ErrType, [string, string]> = {
+  mate: ['Before every move, find ALL your opponent’s checks after it. Checks first, always!', 'チェックを見落とすとメイトされる。相手のチェックを全部さがそう。'],
+  check: ['Before every move, find ALL your opponent’s checks after it.', '相手のチェックを見落とした。指す前にチェックを全部さがそう。'],
+  capture: ['Before you move, look at every piece your opponent is attacking.', '取られる駒を見落とした。相手がねらっている駒を確認しよう。'],
+  loose: ['Ask: “Is the square safe? Who attacks it? Who defends it?”', '守られていないマスに駒を動かした。「そのマスは安全？」と聞こう。'],
+  defender: ['Before you move a piece, ask: “What is this piece defending right now?”', '守り駒を動かしてしまった。その駒が何を守っているか確認しよう。'],
+  fork: ['Look for squares where ONE enemy piece can hit TWO of yours (knights love this!).', '両取りを見落とした。1つの駒で2つをねらうマスをさがそう。'],
+  pin: ['Do not line up your king or queen with an enemy rook, bishop or queen.', 'ピン・串刺しを見落とした。キングやクイーンを一直線に並べないで。'],
+  discovered: ['When an enemy piece moves, look at what is BEHIND it.', 'ディスカバードアタック：動いた駒の後ろを見よう。'],
+  king: ['Keep the pawns in front of your castled king. Move them only with a good reason.', 'キングの守りが弱くなった。キングの前のポーンは大切に。'],
+  candidates: ['Find TWO candidate moves, then compare their answers before you choose.', '候補手を2つ見つけて、比べてから指そう。'],
+  fast: ['In sharp moments, sit on your hands for 5 seconds and run CCT-L.', '速く指しすぎ。大事な場面は5秒止まってCCT-L。'],
+};
+function deepen(fen: string, played: Move, best: Move | null, reply: Move | null, label: Label, types: ErrType[], pattern: string, replySan: string, bestSan: string, spent?: number): Deep {
+  const B = new Board(fen); const me = B.turn; const bad = label === 'inaccuracy' || label === 'mistake' || label === 'blunder';
+  const tempt = moveFeatures(fen, played);
+  if (!bad) return { tempt: tempt.length ? tempt : ['A calm, safe move.'], trap: '', missed: null, line: null, better: null, habit: '', ja: label === 'best' ? '最善手！' : '好手。' };
+  if (!tempt.length) tempt.push('It looked like a normal, quiet move.');
+  const main = types.find(t => t !== 'fast') || 'candidates';
+  const trap = spent !== undefined && spent < 4 ? `You moved in only ${spent} seconds: you saw YOUR idea, but not your opponent’s answer.`
+    : main === 'candidates' ? 'Your move was not terrible, but you stopped at the first idea instead of comparing it with a stronger one.'
+    : 'You thought about YOUR plan, but you did not ask: “What can my opponent do after this move?”';
+  const rp = reply ? (() => { const A = new Board(fen); A.make(played); return A; })() : null;
+  const capName = reply && reply.captured ? pieceName(reply.captured) : '';
+  const missed = main === 'mate' || main === 'check' ? { tag: 'C', step: 'Checks', q: 'Can my opponent check me after my move?', a: `Yes: ${replySan}${main === 'mate' ? ' — and it leads to checkmate.' : '.'}` }
+    : main === 'capture' ? { tag: 'C', step: 'Captures', q: 'What can my opponent capture after my move?', a: `${replySan} takes your ${capName}.` }
+    : main === 'loose' ? { tag: 'L', step: 'Loose pieces', q: 'Is my piece safe on its new square? Is it defended?', a: `No: ${replySan} takes it${capName ? ` (your ${capName})` : ''}.` }
+    : main === 'defender' ? { tag: 'L', step: 'Loose pieces', q: 'Does my move remove a defender?', a: `Yes: then ${replySan} wins your ${capName || 'piece'}.` }
+    : main === 'fork' || main === 'pin' || main === 'discovered' || main === 'king' ? { tag: 'T', step: 'Threats', q: 'What is my opponent’s strongest threat after my move?', a: `${replySan}${pattern ? ` (${pattern})` : ''}.` }
+    : { tag: '2', step: 'Compare two moves', q: 'Did I compare at least two candidate moves?', a: bestSan ? `${bestSan} was stronger.` : 'There was a stronger move.' };
+  void rp;
+  const line = reply ? playLine(fen, [played, reply], 4, me) : playLine(fen, [played], 4, me);
+  if (!line.mate && line.net >= 0 && label !== 'inaccuracy') line.mat += ' But the trouble is not over: the opponent’s pieces become very active.';
+  let better: Deep['better'] = null;
+  if (best && uci(best) !== uci(played)) {
+    const bl = playLine(fen, [best], 2, me); const why = moveFeatures(fen, best);
+    if (reply && reply.captured) { const A = new Board(fen); A.make(best); if (A.b[reply.to] && colorOf(A.b[reply.to]) === me && !A.attackers(reply.to, other(me)).length) why.push(`Your ${pieceName(A.b[reply.to])} on ${sqName(reply.to)} stays safe.`); }
+    if (!why.length) why.push('It keeps all your pieces safe and gives your opponent no strong reply.');
+    if (bl.net <= -3 && !bl.mate) why.push('Your position was already difficult here. Even the best move loses something: the real mistake came a move or two earlier.');
+    better = { ...bl, why };
+  }
+  const [habit, ja] = HABIT[main];
+  return { tempt, trap, missed, line, better, habit: types.includes('fast') && main !== 'fast' ? habit + ' ' + HABIT.fast[0] : habit, ja };
 }
 
 /** check the student's OWN intended move in a position (it may differ from the game move) */

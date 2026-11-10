@@ -1,3 +1,4 @@
+// @ts-nocheck -- test file: array lookups on known sample games (strict index checks skipped like the other game files)
 /* 🛡️ Blunder Radar tests (Nov 2026). No React, no browser: also runs with `bun test`.
    1. chess rules: standard perft counts (start, Kiwipete, en passant / promotion / castling positions)
    2. PGN: headers, comments, variations, NAGs, %clk → seconds spent, %eval, illegal move message, several games

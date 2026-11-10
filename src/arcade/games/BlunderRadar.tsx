@@ -322,26 +322,73 @@ function CheckStep({ step, n, total, F, ans, picked, intRev, intent, guess, onYe
   );
 }
 
-function WhyCard({ r, n, intent, intRev, you, onNext, nextLabel = 'Next ▶' }: { r: Review; n: number; intent?: Move | null; intRev?: Review | null; you: 'w' | 'b'; onNext: () => void; nextLabel?: string }) {
+/** 🎬 a small board that plays a line move by move (◀ ▶, or ▶▶ to watch) */
+function LineStepper({ line, flip, good = false }: { line: any; flip: boolean; good?: boolean }) {
+  const [i, setI] = useState(0); const [auto, setAuto] = useState(false); const n = line.moves.length;
+  useEffect(() => { setI(0); setAuto(false); }, [line]);
+  useEffect(() => { if (!auto) return undefined; if (i >= n) { setAuto(false); return undefined; } const t = setTimeout(() => setI(x => x + 1), 1100); return () => clearTimeout(t); }, [auto, i, n]);
+  const m = i > 0 ? line.moves[i - 1] : null; const who = i > 0 ? line.who[i - 1] : null;
+  const color = !m ? 'green' : who === 'you' ? (i === 1 && !good ? 'red' : 'blue') : (good ? 'orange' : 'red');
+  return (
+    <div className="rb-stepper">
+      <RadarBoard small board={new Board(line.fens[i]).b} flip={flip} last={m} arrows={m ? [{ from: m.from, to: m.to, color }] : []} label="Line board" />
+      <div className="rb-scap">
+        <p className="u-small"><b>{i}/{n}</b> {i === 0 ? 'Start position. Press ▶' : <><b>{who === 'you' ? '🙂 You' : '😈 Them'}: {line.san[i - 1]}</b> — {line.notes[i - 1]}</>}</p>
+        <div className="rb-sbtns"><button className="u-btn" onClick={() => { setAuto(false); setI(0); }} disabled={!i} aria-label="Start">⏮</button><button className="u-btn" onClick={() => { setAuto(false); setI(x => Math.max(0, x - 1)); }} disabled={!i} aria-label="Back">◀</button><button className="u-btn u-main" onClick={() => { setAuto(false); setI(x => Math.min(n, x + 1)); }} disabled={i >= n} aria-label="Next move">▶</button><button className="u-btn" onClick={() => { if (i >= n) setI(0); setAuto(a => !a); }} aria-label="Play all">{auto ? '⏸' : '▶▶'}</button></div>
+        {i >= n && <p className={'rb-mat' + (line.net < 0 || (line.mate && !good) ? ' bad' : ' ok')}>{line.mat}</p>}
+      </div>
+    </div>
+  );
+}
+
+function WhyCard({ r, n, intent, intRev, you, onNext, nextLabel = 'Next ▶' }: { r: Review; n: number; intent?: Move | null; intRev?: Review | null; you: 'w' | 'b'; onNext?: () => void; nextLabel?: string }) {
   const L = LABEL_INFO[r.label]; const mv = `${Math.floor(n / 2) + 1}${n % 2 ? '…' : '.'}`;
   const bad = r.label === 'inaccuracy' || r.label === 'mistake' || r.label === 'blunder';
-  const words = Object.keys(GLOSS).filter(w => (r.explain.join(' ') + ' ' + r.lesson + ' ' + r.pattern + ' ' + L.en).toLowerCase().includes(w));
+  const D = r.deep || ({} as any);
+  const [tab, setTab] = useState<'mine' | 'better'>('mine');
+  const words = Object.keys(GLOSS).filter(w => (r.explain.join(' ') + ' ' + r.lesson + ' ' + r.pattern + ' ' + L.en + ' ' + (D.habit || '')).toLowerCase().includes(w));
   const saved = intRev && intent && uci(intent) !== uci(r.played) && (intRev.label === 'best' || intRev.label === 'good') && bad;
+  const lineShown = tab === 'better' && D.better ? D.better : D.line;
   return (
     <div className="rb-card">
       <p className="rb-label" style={{ borderColor: L.color }}><span style={{ background: L.color }}>{L.icon} {L.en}</span> <span lang="ja" className="u-small">{L.ja}</span></p>
-      <p><b>You played {mv} {r.playedSan}</b>{r.spent !== undefined ? <span className="u-small"> · {r.spent}s</span> : null}</p>
+      <p><b>You played {mv} {r.playedSan}</b>{r.spent !== undefined ? <span className="u-small"> · ⏱️ {r.spent}s</span> : null}</p>
       <p className="u-small">Evaluation (your view): {fmtScore(r.bestScore)} → {fmtScore(r.playedScore)} {r.source === 'cloud' ? '· Lichess cloud' : r.source === 'pgn' ? '· from the game file' : '· Radar engine'}</p>
-      {bad && r.bestSan && <p>✅ Better: <b className="c-green">{r.bestSan}</b></p>}
-      {bad && r.replySan && <p>⚠️ Opponent’s strongest reply: <b className="c-red">{r.replySan}</b></p>}
-      {intRev && intent && uci(intent) !== uci(r.played) && <p className="u-small">Your radar move was <b>{intRev.playedSan}</b>: {LABEL_INFO[intRev.label].icon} {LABEL_INFO[intRev.label].en}{intRev.replySan ? ` (their best reply: ${intRev.replySan})` : ''}.</p>}
-      {saved && <p className="rb-save">🛡️ Radar save! Your checked move was safe. +30</p>}
-      {r.types.length > 0 && <p className="rb-types">{r.types.map(t => <span key={t} className="rb-type">{ERR_NAME[t].en} <span lang="ja">{ERR_NAME[t].ja}</span></span>)}</p>}
-      <ul className="rb-facts">{r.explain.map((t, i) => <li key={i}>{t}</li>)}</ul>
+      {saved && <p className="rb-save">🛡️ Radar save! Your checked move {intRev!.playedSan} was safe. +30</p>}
+      {intRev && intent && uci(intent) !== uci(r.played) && !saved && <p className="u-small">Your radar move was <b>{intRev.playedSan}</b>: {LABEL_INFO[intRev.label].icon} {LABEL_INFO[intRev.label].en}{intRev.replySan ? ` (their best reply: ${intRev.replySan})` : ''}.</p>}
+
+      <h4 className="rb-h">🤔 {bad ? 'Why did it look good?' : 'Why is it good?'} <span lang="ja">{bad ? 'なぜ良さそうに見えた？' : 'なぜ良い手？'}</span></h4>
+      <ul className="rb-facts">{(D.tempt || []).map((t: string, i: number) => <li key={i}>{t}</li>)}</ul>
+      {bad && D.trap && <p className="rb-trap">🧠 {D.trap}</p>}
+
+      {bad && <>
+        <h4 className="rb-h">😱 What went wrong? <span lang="ja">何がまずかった？</span></h4>
+        {r.types.length > 0 && <p className="rb-types">{r.types.map(t => <span key={t} className="rb-type">{ERR_NAME[t].en} <span lang="ja">{ERR_NAME[t].ja}</span></span>)}</p>}
+        <ul className="rb-facts">{r.explain.map((t, i) => <li key={i}>{t}</li>)}</ul>
+        {r.replySan && <p>⚠️ Opponent’s strongest reply: <b className="c-red">{r.replySan}</b></p>}
+      </>}
+
+      {bad && D.line && <>
+        <h4 className="rb-h">🎬 Watch what happens <span lang="ja">その後どうなる？</span></h4>
+        {D.better && <div className="rb-ltabs"><button className={'rb-tab' + (tab === 'mine' ? ' on' : '')} onClick={() => setTab('mine')}>❌ After {r.playedSan}</button><button className={'rb-tab' + (tab === 'better' ? ' on' : '')} onClick={() => setTab('better')}>✅ After {r.bestSan}</button></div>}
+        <LineStepper line={lineShown} flip={you === 'b'} good={tab === 'better'} />
+      </>}
+
+      {bad && D.missed && <>
+        <h4 className="rb-h">🛡️ Which check would catch it? <span lang="ja">どのチェックで防げた？</span></h4>
+        <div className="rb-missed"><span className="rb-tag">{D.missed.tag}</span><div><b>{D.missed.step}</b><p>❓ “{D.missed.q}”</p><p>➡️ {D.missed.a}</p></div></div>
+      </>}
+
+      {bad && r.bestSan && D.better && <>
+        <h4 className="rb-h">✅ Better: <span className="c-green">{r.bestSan}</span> <span lang="ja">もっと良い手</span></h4>
+        <ul className="rb-facts">{D.better.why.map((t: string, i: number) => <li key={i}>{t}</li>)}</ul>
+      </>}
+
       <p className="rb-lesson">💡 {r.lesson} <button className="rb-say" onClick={() => say(r.lesson)} aria-label="Listen">🔊</button></p>
+      {bad && D.habit && <p className="rb-habit2">🔁 <b>Next time:</b> {D.habit}</p>}
+      {D.ja && <p className="rb-ja" lang="ja">🇯🇵 {D.ja}</p>}
       {words.length > 0 && <p className="rb-gloss">{words.map(w => <span key={w}><b>{w}</b> = <span lang="ja">{GLOSS[w]}</span></span>)}</p>}
-      <div className="u-row"><button className="u-btn u-main" onClick={onNext}>{nextLabel}</button></div>
-      <p className="u-small rb-legend"><i className="c-green">■</i> your/better move <i className="c-red">■</i> danger <i className="c-purple">■</i> tactic</p>
+      {onNext && <div className="u-row"><button className="u-btn u-main rb-next" onClick={onNext}>{nextLabel}</button></div>}
     </div>
   );
 }
@@ -356,7 +403,6 @@ function Report({ game, you, result, points, onDeck, onFinish, onAgain }: any) {
     if (once !== key) { S = addGame(S, idx.map(i => reviews[i]), saves); store.set('radar.stats', S); store.set('radar.deck', addCards(loadDeck(), idx.map(i => game.plies[i].fenBefore), idx.map(i => reviews[i]), gameTitle(game))); store.set('radar.lastSaved', key); }
     return S; });
   const bad = idx.filter(i => ['inaccuracy', 'mistake', 'blunder'].includes(reviews[i].label));
-  const after = (i: number) => { const B = new Board(game.plies[i].fenBefore); B.make(game.plies[i].move); return B.b; };
   return (
     <div className="rb-wrap rb-report">
       <h3 className="u-center">📊 Blunder Report <span lang="ja" className="u-small">ふりかえりレポート</span></h3>
@@ -372,9 +418,8 @@ function Report({ game, you, result, points, onDeck, onFinish, onAgain }: any) {
           <p className="u-small">{r.types.map(t => ERR_NAME[t].en).join(' · ') || '—'}</p>
           <p>💡 {r.lesson}</p>
           <p className="u-small">Opponent’s strongest reply: <b>{r.replySan || '—'}</b> · Better: <b>{r.bestSan || '—'}</b></p>
-          <button className="u-btn" onClick={() => setOpen(open === i ? null : i)}>{open === i ? 'Hide boards' : '👀 Before / after'}</button>
-          {open === i && <div className="rb-two"><figure><RadarBoard small board={new Board(game.plies[i].fenBefore).b} flip={you === 'b'} arrows={r.best ? [{ from: r.best.from, to: r.best.to, color: 'green' }] : []} /><figcaption>Before (better: {r.bestSan})</figcaption></figure>
-            <figure><RadarBoard small board={after(i)} flip={you === 'b'} hi={r.hi} arrows={r.reply ? [{ from: r.reply.from, to: r.reply.to, color: 'red' }] : []} last={r.played} /><figcaption>After {r.playedSan} (danger: {r.replySan})</figcaption></figure></div>}
+          <button className="u-btn" onClick={() => setOpen(open === i ? null : i)}>{open === i ? '▲ Hide' : '👀 Show me why'}</button>
+          {open === i && <WhyCard r={r} n={i} you={you} />}
         </div>; })}
       <h4>📈 Your patterns ({stats.games} games)</h4>
       <PatternList S={stats} />
@@ -426,7 +471,8 @@ function Deck({ onBack, onPoints, all = false }: { onBack: () => void; onPoints:
       <p className="u-center"><b>{you === 'w' ? 'White' : 'Black'} to move.</b> Find a SAFE move. Run CCT-L in your head! <span lang="ja">安全な手を見つけよう。</span></p>
       {bad && <p className="u-small u-center">Last time you played ❌ <b>{B.san(bad)}</b>.</p>}
       <RadarBoard board={(() => { if (res) { const A = new Board(C.fen); A.make(res.rev.played); return A.b; } return B.b; })()} flip={you === 'b'} sel={sel} dots={sel !== null ? legal.filter(m => m.from === sel).map(m => m.to) : []} onTap={res ? undefined : tap} arrows={res ? res.rev.arrows : bad ? [{ from: bad.from, to: bad.to, color: 'red', dash: true }] : []} last={res ? res.rev.played : null} />
-      {res && <div className="rb-card"><p className={'rb-res ' + (res.ok ? 'ok' : 'no')}>{res.ok ? `✅ ${res.rev.playedSan} is safe! +15` : `❌ ${res.rev.playedSan} is not safe.`}</p>{!res.ok && <p>{res.rev.lesson}</p>}{!res.ok && res.rev.bestSan && <p>✅ Try: <b>{res.rev.bestSan}</b></p>}<p className="u-small">💡 {C.lesson}</p><div className="u-row"><button className="u-btn u-main" onClick={next}>Next card ▶</button></div></div>}
+      {res && <div className="rb-card"><p className={'rb-res ' + (res.ok ? 'ok' : 'no')}>{res.ok ? `✅ ${res.rev.playedSan} is safe! +15` : `❌ ${res.rev.playedSan} is not safe.`}</p>{!res.ok && res.rev.bestSan && <p>✅ Try: <b>{res.rev.bestSan}</b></p>}<div className="u-row"><button className="u-btn u-main rb-next" onClick={next}>Next card ▶</button></div></div>}
+      {res && !res.ok && <WhyCard r={res.rev} n={(B.full - 1) * 2 + (you === 'b' ? 1 : 0)} you={you} />}
       <div className="u-row"><button className="u-btn" onClick={onBack}>⬅ Back</button></div>
     </div>
   );
