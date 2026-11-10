@@ -122,3 +122,8 @@
 - 10 new pictures in `scripts/vocab-art.py` → public/vocab: obj-ankle, obj-coal, obj-drone, obj-fig, obj-lily, obj-liver, obj-lighter, obj-boss, obj-pound, obj-itch (FIT frames added).
 - Linked by `PAIR_ART` in data/phonics.ts (not vocabEmoji.ts: its test only allows units.ts words). sounds.tsx shows `<img class="sd-pic sd-art">` for those words. PAIR_PIC now also has a fallback emoji for them. pairPics.test.ts checks that each PAIR_ART word is a pair word and the file exists.
 - Still Japanese-only (on purpose, abstract words): but, bet, bit, each, is, so, than, then, really, some, much, … (35).
+
+## 11 Nov 2026 (05:40): Ship or Sheep ↔ The Sound Garden
+- Checked all 179 pairs (script + live app g7/g8): every pair already gets the in-app panel (vowel tongue compare or consonant air lanes). What was missing was on The Sound Garden: it showed only ONE minimal pair per vowel and had no /oʊ/. Vowel contrasts used by Ship or Sheep: iː|ɪ (20 pairs), æ|ʌ (17), e|æ (11), ɑː|ʌ (11), oʊ|ɔː (7, MISSING), ɑː|ɜː (5, MISSING), ʊ|uː (1), ɔː|ɜː (1, MISSING, and the app had no tip for "aw (ball) / ir (bird)").
+- The Sound Garden (repo the-sound-garden, index.html): new `CONTRASTS` table with all Ship-or-Sheep minimal pairs + a how-to-tell-apart tip; the card lists every contrast for the chosen vowel (6 pairs, "+ more"); new /oʊ/ bloom (gliding vowel, trap text); deep link `#pair=æ,ʌ` / `#v=æ` selects the bloom and highlights that contrast; phone fix: the detail card was squashed to a thin strip (flex-basis 0 + overflow hidden) under 820 px.
+- App: sounds.tsx `ToolLink` takes a hash; Ship or Sheep vowel pairs link to `the-sound-garden/#pair=<a>,<b>`; PAIR_TIPS has 'aw (ball) / ir (bird)'.
