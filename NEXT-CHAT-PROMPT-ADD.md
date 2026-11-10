@@ -49,3 +49,7 @@
 - GitHub had no `src/arcade/games/radar/` folder (the folder upload did not happen), so `funzone.tsx` → `import('./radar/BlunderRadar')` could not resolve and the build failed.
 - Fix: the radar files now live FLAT in `src/arcade/games/` (chess.ts, pgn.ts, engine.ts, coach.ts, importers.ts, BlunderRadar.tsx, RadarBoard.tsx, radar.css, radar.test.ts). `funzone.tsx` imports `./BlunderRadar`. Checked with an esbuild bundle of funzone.tsx + sounds.tsx: every import resolves.
 - Lesson: avoid new subfolders in upload packages (GitHub web upload loses them easily); always run an import-resolution check before packaging.
+
+## 10 Nov 2026 (17:00): where to find Blunder Radar
+- Published OK. It was the LAST card in the Fun Zone list, so it was hard to find. Now it is the FIRST card (🆕) in the Fun Zone (Home → 🎮 Fun Zone → Play ▶).
+- Also added to the unit 🎮 Fun tab for JHS only (`meta.ts` id `radar`, `need` checks the hash for g7–g9; `FUN_UNIT_GAMES.radar`).
