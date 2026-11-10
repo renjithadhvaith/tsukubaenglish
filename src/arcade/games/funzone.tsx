@@ -1146,6 +1146,7 @@ function FireflyMaze({ hooks }: { hooks: Hooks }) {
 }
 
 export const FUN_GAMES: Record<string, { name: string; emoji: string; desc: string; C: (p: { hooks: Hooks }) => any }> = {
+  radar: { name: 'Blunder Radar', emoji: '🛡️', desc: '🆕 Play Chess: Train Your Blunder Radar! Review YOUR chess.com / Lichess game and check threats before every move.', C: BlunderRadarFZ },
   catapult: { name: 'Catapult Critters', emoji: '🐦', desc: 'Answer, then fling birds at the block towers!', C: Catapult },
   slicer: { name: 'Word Slicer', emoji: '🍉', desc: 'Swipe the fruit with the right answer. Avoid 💣!', C: Slicer },
   checkmate: { name: 'Checkmate Quest', emoji: '♟️', desc: 'A 3D chess board! Answer to unlock each mate-in-one puzzle. Drag to turn the board.', C: Chess3D },
@@ -1160,7 +1161,6 @@ export const FUN_GAMES: Record<string, { name: string; emoji: string; desc: stri
   snowfort: { name: 'Snowball Fort', emoji: '❄️', desc: 'Tap the snowmen fast. Don’t hit the penguin! Answer to make snowballs.', C: SnowballFort },
   blockquest: { name: 'Block Quest', emoji: '🧱', desc: 'Dig, build and climb! Reach the star or find the gems.', C: BlockQuest },
   keygrab: { name: 'Keyword Grab', emoji: '🔑', desc: 'Tsunagi reads words. Hear the KEYWORD? Grab the eraser first!', C: KeyGrabFZ },
-  radar: { name: 'Blunder Radar', emoji: '🛡️', desc: 'Play Chess: Train Your Blunder Radar! Review YOUR chess.com / Lichess game and check threats before every move.', C: BlunderRadarFZ },
 };
 
 registerFunGames(FUN_GAMES);
@@ -1292,5 +1292,5 @@ export const FUN_UNIT_GAMES: Record<string, (p: { ctx: GameCtx }) => any> = {
   catapult: uf('catapult', Catapult), slicer: uf('slicer', Slicer), checkmate: uf('checkmate', Chess3D), wave: uf('wave', Wave),
   skyfour: uf('skyfour', SkyFour), reels: uf('reels', Reels, true), turtles: uf('turtles', Turtles), lily: uf('lily', LilyLeap),
   swapsquad: uf('swapsquad', SwapSquad), firefly: uf('firefly', FireflyMaze), paint: uf('paint', PaintSplat), snowfort: uf('snowfort', SnowballFort),
-  blockquest: uf('blockquest', BlockQuest),
+  blockquest: uf('blockquest', BlockQuest), radar: uf('radar', BlunderRadarFZ),
 };
