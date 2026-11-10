@@ -8,16 +8,16 @@ import { Piece, PieceDefs } from './RadarPieces';
 /** board colours (🎨 button). 'gold' = like the classic printed diagrams */
 export const THEMES: Record<string, { name: string; l: string; d: string }> = { gold: { name: 'Gold', l: '#F3E9C6', d: '#C9A227' }, wood: { name: 'Wood', l: '#F0DDB8', d: '#B07D57' }, green: { name: 'Green', l: '#EEEED2', d: '#769656' }, blue: { name: 'Blue', l: '#E3E8EC', d: '#7F9BAE' } };
 
-export const HI_HEX: Record<string, string> = { red: '#e5484d', orange: '#f08a24', blue: '#3b82f6', yellow: '#f5c518', green: '#22b573', purple: '#9b5de5' };
+export const HI_HEX: Record<string, string> = { red: '#e5484d', orange: '#f08a24', blue: '#3b82f6', yellow: '#f5c518', green: '#22b573', purple: '#9b5de5', xray: '#06b6d4' };
 
 export type BoardProps = {
   board: string[]; flip?: boolean; size?: string;
   hi?: Record<number, string[]>; arrows?: { from: number; to: number; color: string; dash?: boolean }[];
   last?: { from: number; to: number } | null; sel?: number | null; dots?: number[]; picked?: number[];
   onTap?: (s: number) => void; small?: boolean; label?: string; theme?: string;
-};
+ marks?: Record<number, string>;};
 
-export function RadarBoard({ board, flip = false, hi = {}, arrows = [], last = null, sel = null, dots = [], picked = [], onTap, small = false, label = 'Chess board', theme }: BoardProps) {
+export function RadarBoard({ board, flip = false, hi = {}, arrows = [], last = null, sel = null, dots = [], picked = [], onTap, small = false, label = 'Chess board', theme, marks }: BoardProps) {
   const T = THEMES[theme || ''] || THEMES[readTheme()] || THEMES.gold;
   const files = flip ? 'hgfedcba' : 'abcdefgh'; const ranks = flip ? '12345678' : '87654321';
   const order: number[] = [];
@@ -39,6 +39,7 @@ export function RadarBoard({ board, flip = false, hi = {}, arrows = [], last = n
             onClick={onTap ? () => onTap(s) : undefined} tabIndex={onTap ? 0 : -1} aria-label={sqName(s) + (p ? ' ' + (p === p.toUpperCase() ? 'white ' : 'black ') + p.toLowerCase() : '')}>
             {p && <Piece p={p} />}
             {dots.includes(s) && <i className={'rb-dot' + (p ? ' cap' : '')} />}
+            {marks && marks[s] && <span className="rb-mark" aria-hidden="true">{marks[s]}</span>}
           </button>
         );
       })}

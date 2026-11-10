@@ -10,6 +10,8 @@ import { cctl, type Review } from './coach';
 import { chances } from './engine';
 import { bookMove, book } from './openings';
 import { complexMove } from './radarThink';
+import { whyMissed, type WhyId } from './radarTrain';
+import { shapesOfTypes } from './dangerMap';
 
 export type Cat = 'check' | 'capture' | 'tactic' | 'loose' | 'defender' | 'king' | 'time' | 'attention' | 'tunnel' | 'overcomp' | 'opening' | 'strategic';
 export const CATS: Record<Cat, { en: string; ja: string; icon: string; coach: string; habit: string }> = {
@@ -32,6 +34,7 @@ export type Rec = {
   id: string; gid: string; date: string; color: 'w' | 'b'; opening: string; tc: string; result: 'win' | 'loss' | 'draw' | '?';
   ply: number; moveNo: number; san: string; label: string; cat: Cat; motif: string; piece: string; square: string; area: string;
   phase: 'opening' | 'middlegame' | 'endgame'; situation: 'winning' | 'balanced' | 'losing'; timeTrouble: boolean; kind: 'missed' | 'overrated' | 'other'; lesson: string; capture: boolean;
+  fen?: string; best?: string; shape?: string; why?: WhyId; whyText?: string;
 };
 
 export function phaseOf(fen: string): Rec['phase'] {
@@ -84,7 +87,10 @@ export function gameRecords(game: any, you: 'w' | 'b', reviews: Record<number, R
   return Object.keys(reviews).map(Number).sort((a, b) => a - b).filter(i => ['inaccuracy', 'mistake', 'blunder'].includes(reviews[i].label)).map(i => {
     const p = game.plies[i]; const prevMine = game.plies[i - 2]; const clkLeft = prevMine?.clk ?? (p.clk !== undefined ? p.clk + (p.spent || 0) : undefined);
     const c = categorize(reviews[i], { fen: p.fenBefore, ply: i, clkLeft, base, spent: p.spent });
-    return { ...c, id: gid + ':' + i, gid, date, color: you, opening, tc: tcBucket(game.headers.TimeControl), result: resultFor(game.result, you), lesson: reviews[i].lesson };
+    const r = reviews[i]; let W: any = null; try { W = whyMissed(r, p.fenBefore, c.cat, { clkLeft, spent: p.spent }); } catch { /* */ }
+    const bestU = r.best ? 'abcdefgh'[r.best.from & 7] + ((r.best.from >> 3) + 1) + 'abcdefgh'[r.best.to & 7] + ((r.best.to >> 3) + 1) + (r.best.promo ? r.best.promo.toLowerCase() : '') : undefined;
+    return { ...c, id: gid + ':' + i, gid, date, color: you, opening, tc: tcBucket(game.headers.TimeControl), result: resultFor(game.result, you), lesson: r.lesson,
+      fen: p.fenBefore, best: bestU, shape: (W && W.shape) || shapesOfTypes(r.types, r.pattern)[0], why: W ? W.id : undefined, whyText: W ? W.text : undefined };
   });
 }
 
@@ -146,6 +152,7 @@ export function dashboard(recs: Rec[]) {
   return {
     n, cats: countBy(recs, 'cat'), motifs: countBy(recs.filter(r => r.motif !== 'none'), 'motif'), phases: countBy(recs, 'phase'), pieces: countBy(recs, 'piece'), areas: countBy(recs, 'area'),
     situations: countBy(recs, 'situation'), timeTroublePct: pct(recs.filter(r => r.timeTrouble).length),
+    whys: countBy(recs.filter(r => r.why), 'why'),
     missed: recs.filter(r => r.kind === 'missed').length, overrated: recs.filter(r => r.kind === 'overrated').length, summary: summarySentence(recs),
   };
 }

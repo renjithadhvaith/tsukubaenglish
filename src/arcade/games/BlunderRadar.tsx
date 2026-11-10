@@ -20,11 +20,18 @@ import { fmtScore, MATE } from './engine';
 import { chessComGames, chessComByUrl, lichessGames, splitRefs, friendlyError, cloudEval, SAMPLES, type GameRef } from './importers';
 import { RadarBoard, THEMES, readTheme, saveTheme } from './RadarBoard';
 import { StepCard, GUIDED_STEPS, RAPID_STEPS, DEEP_STEPS, type Step } from './RadarCheck';
+import { dangerMap, circleTruth, shapesOfTypes, mapMarks, motifShape, SHAPES, type DangerMap, type Layer } from './dangerMap';
+import { CoachQ, MapBar, MapList, ShapesGuide, overlay } from './RadarMap';
 import { whatChanged, gradeChange, oppIdea, pinnedPieces, overloaded, complexMove, simpleMoves, givesResource, deepTriggers, weaknesses, analyseCandidate, type Change, type CandResult } from './radarThink';
-import { sfActive, sfPair, sfEnable, sfStatus, sfOnStatus, sfSetTeacher, sfWanted, sfWhere } from './sfEngine';
+import { sfActive, sfPair, sfEnable, sfStatus, sfOnStatus, sfSetTeacher, sfWanted, sfWhere, sfWhy } from './sfEngine';
 import { Piece } from './RadarPieces';
 import { gameRecords, keyMoments, coachMessage, summarySentence, CATS, type Rec } from './radarStats';
 import { RadarDash } from './RadarDash';
+import { BlinkTab } from './RadarBlink';
+import { DrillTab } from './RadarDrill';
+import { SparTab } from './RadarSpar';
+import { WHY, topShape, DRILL_SHAPES } from './radarTrain';
+import type { Shape } from './dangerMap';
 import { Gate, type Hooks, type Q } from './funzone';
 import { store } from '../lib/core';
 import { say } from '../lib/speech';
@@ -34,10 +41,10 @@ import './radar.css';
 type Mode = 'guided' | 'rapid' | 'critical';
 const MODES: Record<Mode, { icon: string; name: string; ja: string; desc: string; cost: number }> = {
   guided: { icon: '🧭', name: 'Guided', ja: 'ガイド', desc: 'Full CCT-L check before every move. Best for your first 10–20 games.', cost: 3 },
-  rapid: { icon: '⚡', name: 'Rapid', ja: 'ラピッド', desc: '3-second safety check: threat? safe? their best reply?', cost: 3 },
+  rapid: { icon: '⚡', name: 'Rapid', ja: 'ラピッド', desc: '10-second habit: King · Lines · Loose → their best forcing reply → safe?', cost: 3 },
   critical: { icon: '🎯', name: 'Critical moments', ja: '大事な場面', desc: 'Stops only on captures, checks, queen and king moves, pawn breaks, loose pieces and big swings.', cost: 5 },
 };
-const REPORT_COST = 2; const OPENING_COST = 4;
+const REPORT_COST = 2; const OPENING_COST = 4; const SPAR_COST = 4; const BLINK_COST = 2; const DRILL_COST = 2;
 
 /* 👤 profiles: students (shared on this device) or 👨‍🏫 the teacher's own (only visible in teacher mode) */
 let PT = false; const K = (k: string) => (PT ? 'radar.t.' : 'radar.') + k;
@@ -71,8 +78,10 @@ export default function BlunderRadar({ hooks }: { hooks: Hooks }) {
   const [sf, setSf] = useState(sfStatus()); useEffect(() => sfOnStatus(setSf), []);
   useEffect(() => { if (teacherMode && sfWanted() && sfStatus() === 'off') void sfEnable(true); }, [teacherMode]);
   const [deckAll, setDeckAll] = useState(false);
-  const [screen, setScreen] = useState<'home' | 'unlock' | 'load' | 'color' | 'play' | 'unlockReport' | 'report' | 'deck' | 'patterns' | 'single' | 'games' | 'unlockOpen' | 'openings'>('home');
+  const [screen, setScreen] = useState<'home' | 'unlock' | 'load' | 'color' | 'play' | 'unlockReport' | 'report' | 'deck' | 'patterns' | 'single' | 'games' | 'unlockOpen' | 'openings' | 'unlockSpar' | 'spar' | 'unlockBlink' | 'blink' | 'unlockDrill' | 'drill'>('home');
   const [openOK, setOpenOK] = useState(false); const [openStart, setOpenStart] = useState<string | null>(null);
+  const [sparOK, setSparOK] = useState(false); const [blinkOK, setBlinkOK] = useState(false); const [drillOK, setDrillOK] = useState(false); const [drillStart, setDrillStart] = useState<Shape | null>(null);
+  const toDrill = (sh: Shape | null) => { setDrillStart(sh); setScreen(drillOK || teacherMode ? 'drill' : 'unlockDrill'); };
   const [mode, setMode] = useState<Mode>(() => store.get<Mode>('radar.mode', 'guided'));
   const [eng, setEng] = useState({ c: 0, a: 0 }); const english = (ok: boolean) => setEng(e => ({ c: e.c + (ok ? 1 : 0), a: e.a + 1 }));
   const [ref, setRef] = useState<GameRef | null>(null); const [game, setGame] = useState<Game | null>(null); const [you, setYou] = useState<'w' | 'b' | null>(null);
@@ -96,11 +105,17 @@ export default function BlunderRadar({ hooks }: { hooks: Hooks }) {
   if (screen === 'play' && game && you) return <Play game={game} you={you} mode={mode} onPoints={n => setPoints(p => p + n)} points={points} onEnd={r => { setResult(r); setScreen('unlockReport'); }} onQuit={() => setScreen('home')} />;
   if (screen === 'single' && game && you && single && result) return <Play key={single.start + single.kind} game={game} you={you} mode="guided" single={single} initReviews={result.reviews} onPoints={n => setPoints(p => p + n)} points={points} onEnd={() => setScreen('report')} onQuit={() => setScreen('report')} />;
   if (screen === 'unlockReport') return cost(1) ? <Unlock hooks={hooks} need={REPORT_COST} title="📊 Answer to open your Blunder Report" ja="英語に答えてレポートを開こう！" onAnswer={english} onOpen={() => setScreen('report')} /> : <AutoGo go={() => setScreen('report')} />;
-  if (screen === 'report' && game && you && result) return <Report game={game} you={you} result={result} points={points} mode={mode} onPractice={(id: string) => { setOpenStart(id); setScreen(openOK || teacherMode ? 'openings' : 'unlockOpen'); }} onJump={jump} onDeck={() => { setDeckAll(true); setScreen('deck'); }} onFinish={finish} onAgain={() => setScreen('home')} onDash={() => setScreen('patterns')} />;
+  if (screen === 'report' && game && you && result) return <Report game={game} you={you} result={result} points={points} mode={mode} onPractice={(id: string) => { setOpenStart(id); setScreen(openOK || teacherMode ? 'openings' : 'unlockOpen'); }} onJump={jump} onDeck={() => { setDeckAll(true); setScreen('deck'); }} onFinish={finish} onAgain={() => setScreen('home')} onDash={() => setScreen('patterns')} onDrill={toDrill} />;
   if (screen === 'deck') return <Deck all={deckAll} onBack={() => { setDeckAll(false); setScreen('home'); }} onPoints={n => setPoints(p => p + n)} />;
-  if (screen === 'patterns') return <RadarDash K={K} store={store} stats={loadStats()} onBack={() => setScreen(game && result ? 'report' : 'home')} onReset={() => { store.del(K('stats')); store.del(K('deck')); store.del(K('games')); store.del(K('mistakes')); store.del(K('streak')); setScreen('home'); }} />;
+  if (screen === 'patterns') return <RadarDash K={K} store={store} stats={loadStats()} onDrill={toDrill} onBack={() => setScreen(game && result ? 'report' : 'home')} onReset={() => { store.del(K('stats')); store.del(K('deck')); store.del(K('games')); store.del(K('mistakes')); store.del(K('streak')); setScreen('home'); }} />;
   if (screen === 'unlockOpen') return cost(1) && !openOK ? <Unlock hooks={hooks} need={OPENING_COST} title="📖 Answer to unlock an opening lesson" ja="英語に答えてオープニング練習を開こう！" onAnswer={english} onOpen={() => { setOpenOK(true); setScreen('openings'); }} /> : <AutoGo go={() => setScreen('openings')} />;
   if (screen === 'openings') return <OpeningsTab K={K} start={openStart} onPoints={n => setPoints(p => p + n)} onBack={() => { setOpenStart(null); setScreen(game && result ? 'report' : 'home'); }} />;
+  if (screen === 'unlockSpar') return cost(1) && !sparOK ? <Unlock hooks={hooks} need={SPAR_COST} title="⚔️ Answer to unlock a sparring game" ja="英語に答えて実戦トレーニングを開こう！" onAnswer={english} onOpen={() => { setSparOK(true); setScreen('spar'); }} /> : <AutoGo go={() => setScreen('spar')} />;
+  if (screen === 'spar') return <SparTab K={K} onPoints={n => setPoints(p => p + n)} onBack={() => setScreen('home')} onEnd={(g, y, r) => { setGame(g); setYou(y); setResult(r); setSparOK(false); setScreen('unlockReport'); }} />;
+  if (screen === 'unlockBlink') return cost(1) && !blinkOK ? <Unlock hooks={hooks} need={BLINK_COST} title="👁️ Answer to unlock the Blink Test" ja="英語に答えてまばたきテストを開こう！" onAnswer={english} onOpen={() => { setBlinkOK(true); setScreen('blink'); }} /> : <AutoGo go={() => setScreen('blink')} />;
+  if (screen === 'blink') return <BlinkTab K={K} onPoints={n => setPoints(p => p + n)} onBack={() => setScreen('home')} />;
+  if (screen === 'unlockDrill') return cost(1) && !drillOK ? <Unlock hooks={hooks} need={DRILL_COST} title="🧩 Answer to unlock Shape drills" ja="英語に答えて形のトレーニングを開こう！" onAnswer={english} onOpen={() => { setDrillOK(true); setScreen('drill'); }} /> : <AutoGo go={() => setScreen('drill')} />;
+  if (screen === 'drill') return <DrillTab K={K} start={drillStart} onPoints={n => setPoints(p => p + n)} onBack={() => { setDrillStart(null); setScreen(game && result ? 'report' : 'home'); }} />;
   if (screen === 'games') return <Games onBack={() => setScreen('home')} onOpen={g => { const pg = parsePGN(g.pgn)[0]; if (!pg) return; setGame(pg); setYou(g.you); setResult({ reviews: g.reviews, saves: g.saves, steps: g.steps, checked: g.checked || {}, deep: g.deep || 0 }); setScreen('report'); }} />;
 
   return (
@@ -110,13 +125,13 @@ export default function BlunderRadar({ hooks }: { hooks: Hooks }) {
         <p className="rb-sub">Play Chess: Train Your Blunder Radar <span lang="ja">ブランダー（大悪手）レーダーをきたえよう</span></p>
         <p className="rb-habit">“What did my opponent change? What are the <b className="c-blue">checks</b>, <b className="c-orange">captures</b>, <b className="c-purple">threats</b> and <b className="c-yellow">loose pieces</b>? What is their best reply after my move?”</p>
       </div>
-      <div className="rb-maintabs" role="tablist"><button role="tab" aria-selected="true" className="rb-tab on">🛡️ Blunder Radar</button><button role="tab" aria-selected="false" className="rb-tab" onClick={() => setScreen('unlockOpen')}>📖 Openings {teacherMode || openOK ? '' : `🎟️${OPENING_COST}`}</button></div>
+      <div className="rb-maintabs" role="tablist"><button role="tab" aria-selected="true" className="rb-tab on">🛡️ Blunder Radar</button><button role="tab" aria-selected="false" className="rb-tab" onClick={() => setScreen('unlockSpar')}>⚔️ Sparring {teacherMode || sparOK ? '' : `🎟️${SPAR_COST}`}</button><button role="tab" aria-selected="false" className="rb-tab" onClick={() => setScreen('unlockBlink')}>👁️ Blink {teacherMode || blinkOK ? '' : `🎟️${BLINK_COST}`}</button><button role="tab" aria-selected="false" className="rb-tab" onClick={() => setScreen('unlockOpen')}>📖 Openings {teacherMode || openOK ? '' : `🎟️${OPENING_COST}`}</button></div>
       {L && L.teacher && <div className="rb-prof" role="radiogroup" aria-label="Whose games">
         <button role="radio" aria-checked={prof === 's'} className={'rb-tab' + (prof === 's' ? ' on' : '')} onClick={() => { setProf('s'); store.set('radar.profile', 's'); }}>👥 Students on this device</button>
         <button role="radio" aria-checked={prof === 't'} className={'rb-tab' + (prof === 't' ? ' on' : '')} onClick={() => { setProf('t'); store.set('radar.profile', 't'); }}>👨‍🏫 My own games</button>
         {teacherMode && <p className="u-small">🔒 Only in teacher mode. Your games, stats and cards are kept apart from the students’. No questions needed.</p>}
-        {teacherMode && <div className="rb-sfbox"><button className={'rb-tab' + (sf === 'ready' ? ' on' : '')} onClick={() => void sfEnable(sf === 'off' || sf === 'failed')}>🐟 Stockfish: {sf === 'ready' ? `ON (${sfWhere()})` : sf === 'loading' ? 'loading…' : sf === 'failed' ? 'could not load — tap to retry' : 'OFF'}</button>
-          <p className="u-small">Teacher only: Stockfish checks your game moves, the graph and accuracy (stronger than the Radar engine). Students always use the Radar engine.{sf === 'failed' ? ' To make it work offline and reliably, put stockfish-18-lite-single.js and stockfish-18-lite-single.wasm in the app’s public folder (see NEXT-CHAT-PROMPT-ADD.md).' : ''}</p></div>}
+        {teacherMode && <div className="rb-sfbox"><button className={'rb-tab' + (sf === 'ready' ? ' on' : '')} onClick={() => void sfEnable(sf === 'off' || sf === 'failed')}>🐟 Stockfish: {sf === 'ready' ? `ON (${sfWhere()})` : sf === 'loading' ? 'loading… (first time can take 10–30 s)' : sf === 'failed' ? 'could not load — tap to retry' : 'OFF'}</button>
+          <p className="u-small">Teacher only: Stockfish checks your game moves, the graph and accuracy (stronger than the Radar engine). Students always use the Radar engine.{sf === 'failed' && sfWhy() ? <><br />⚠️ {sfWhy()}</> : null}{sf === 'failed' ? ' To make it work offline and reliably, put stockfish-18-lite-single.js and stockfish-18-lite-single.wasm in the app’s public folder (see NEXT-CHAT-PROMPT-ADD.md).' : ''}</p></div>}
       </div>}
       <p className="rb-rank">{R.rank.icon} <b>{R.rank.name}</b> <span lang="ja" className="u-small">{R.rank.ja}</span>{S.stepsAll ? <span className="u-small"> · CCT-L {R.pct}% · {S.games} game{S.games === 1 ? "" : "s"}</span> : null}{R.next && <span className="u-small rb-next-rank"> → next: {R.next.icon} {R.next.need}</span>}</p>
       <div className="rb-modes" role="radiogroup" aria-label="Mode">
@@ -133,6 +148,7 @@ export default function BlunderRadar({ hooks }: { hooks: Hooks }) {
         <button className="u-btn" onClick={() => setScreen('games')} disabled={!nGames}>📚 My games {nGames ? `(${nGames})` : ''}</button>
         <button className="u-btn" onClick={() => setScreen('deck')} disabled={!allDeck}>🔁 Fix my blunders {allDeck ? `(${deckN} due)` : ''}</button>
         <button className="u-btn" onClick={() => setScreen('patterns')}>📈 My mistake dashboard</button>
+        <button className="u-btn" onClick={() => toDrill(null)}>🧩 Shape drills {teacherMode || drillOK ? '' : `🎟️${DRILL_COST}`}</button>
         {points > 0 && <button className="u-btn" onClick={finish}>🏁 Finish ({points} pts)</button>}
       </div>
       <p className="u-small u-center">Games from <b>chess.com</b> or <b>Lichess</b> (your username), a pasted PGN, a .pgn file, or a sample game. <span lang="ja">chess.com・Lichessの名前、PGN、サンプルで練習できるよ。</span></p>
@@ -241,6 +257,9 @@ function Play({ game, you, mode, onPoints, points, onEnd, onQuit, single, initRe
   const [deepMine, setDeepMine] = useState<any>(null); const [deepTheirs, setDeepTheirs] = useState<any>(null); const [cands, setCands] = useState<{ m: Move; san: string }[]>([]); const [results, setResults] = useState<CandResult[] | null>(null);
   const [reasons, setReasons] = useState<{ id: string; text: string }[]>([]); const [rapidStart, setRapidStart] = useState(0);
   const [busy, setBusy] = useState('');
+  /* 🗺️ Danger Map (v7) */
+  const [DM, setDM] = useState<DangerMap | null>(null); const [layers, setLayers] = useState<Layer[]>([]); const [xray, setXray] = useState(false); const [focus, setFocus] = useState(false);
+  const clearMap = () => { setLayers([]); setXray(false); setFocus(false); };
   const base0: Step[] = flow === 'deep' ? DEEP_STEPS : mode === 'rapid' ? RAPID_STEPS : GUIDED_STEPS;
   const STEPS: Step[] = ply === 0 ? base0.filter(x => x !== 'changed' && x !== 'idea') : base0; /* move 1: nothing has changed yet */
   const step: Step = STEPS[si];
@@ -267,6 +286,7 @@ function Play({ game, you, mode, onPoints, points, onEnd, onQuit, single, initRe
   /* the pause: decide between the normal check and 🧠 Deep Think */
   const enterPause = () => {
     const i = ply; const facts = cctl(fens[i], i > 0 ? fens[i - 1] : undefined, i > 0 ? game.plies[i - 1].move : undefined); setF(facts);
+    try { setDM(dangerMap(fens[i], facts)); } catch { setDM(null); } clearMap();
     const myLast = game.plies[i - 2]; const sw = evals[i] && evals[i - 1] ? Math.abs(evals[i].cp - evals[i - 1].cp) : 0;
     setReasons(mode === 'rapid' ? [] : deepTriggers(fens[i], facts, { evalSwing: Math.min(sw, 2000), clockLeft: myLast?.clk, base: baseClock }));
     setPhase('pause');
@@ -291,7 +311,7 @@ function Play({ game, you, mode, onPoints, points, onEnd, onQuit, single, initRe
   const resetCheck = () => { setAns(null); setPicked([]); setSel(null); setIntent(null); setGuess(null); setIntRev(null); setSimple(null); setResource(null); setShowLine(false); setCands([]); setResults(null); };
   const startCheck = (kind: 'normal' | 'deep') => {
     const i = ply; const facts = F || cctl(fens[i], i > 0 ? fens[i - 1] : undefined, i > 0 ? game.plies[i - 1].move : undefined);
-    setF(facts); setFlow(kind); setSi(0); resetCheck();
+    setF(facts); setFlow(kind); setSi(0); resetCheck(); clearMap(); if (!DM) { try { setDM(dangerMap(fens[i], facts)); } catch { /* */ } }
     if (i > 0) { const last = game.plies[i - 1].move; setChange(whatChanged(fens[i - 1], fens[i], last, facts)); setIdea(oppIdea(fens[i - 1], fens[i], last, facts)); } else { setChange(null); setIdea(null); }
     if (kind === 'deep') { setDeepMine(weaknesses(fens[i], 'me')); setDeepTheirs(weaknesses(fens[i], 'them')); setDeepN(n => n + 1); }
     setRapidStart(mode === 'rapid' && kind === 'normal' ? Date.now() : 0);
@@ -309,7 +329,7 @@ function Play({ game, you, mode, onPoints, points, onEnd, onQuit, single, initRe
     if (r.label === 'best' || r.label === 'good') onPoints(5);
     setPhase('reveal'); r.label === 'blunder' ? sfx.bad() : sfx.good();
   };
-  const cont = () => { if (single) { onQuit(); return; } setF(null); resetCheck(); setFlow('normal'); setPly(p => p + 1); setPhase('auto'); };
+  const cont = () => { if (single) { onQuit(); return; } setF(null); setDM(null); clearMap(); resetCheck(); setFlow('normal'); setPly(p => p + 1); setPhase('auto'); };
   const skip = async () => { setBusy('📡 Radar scanning…'); setPhase('scan'); await reviewGame(ply); setBusy(''); setChecked(c => ({ ...c, [ply]: false })); if (!single) bumpStreak(false); cont(); };
   /* your intended move chosen → check it, then the simple-move reminder if it is complicated */
   const chooseIntent = (m: Move) => {
@@ -348,6 +368,12 @@ function Play({ game, you, mode, onPoints, points, onEnd, onQuit, single, initRe
   const showRev = view === null && phase === 'reveal' ? reviews[ply] : null;
   if (showRev) { arrows = showRev.arrows; hi = showRev.hi; boardFen = fens[ply]; }
   if (view !== null && reviews[view] && checked[view] !== undefined) { arrows = reviews[view].arrows; hi = reviews[view].hi; }
+  /* ⚡ King · Lines · Loose: show what was in each answered look */
+  let marks: Record<number, string> | undefined;
+  if (view === null && phase === 'check' && step === 'circles' && DM && F && ans) { const M = mapMarks((['king', 'lines', 'loose'] as const).filter(c => ans[c]).flatMap(c => circleTruth(DM, F, c).items)); hi = M.hi; arrows = M.arrows; marks = M.marks; }
+  /* 🗺️ the map is a coach, not an answer key: only before the checklist, while choosing a move, and after the reveal */
+  const mapOK = !!DM && view === null && ply < game.plies.length && mine(ply) && (phase === 'pause' || phase === 'reveal' || (phase === 'check' && ((step === 'intent' && !intent) || (step === 'circles' && ans && Object.keys(ans).length === 3) || step === 'dresults')));
+  if (mapOK && (layers.length || xray || focus)) { const M = overlay(DM!, layers, xray, focus ? DM!.top : null, fens[ply]); hi = M.hi; arrows = M.arrows; marks = M.marks; boardFen = fens[ply]; last = ply > 0 ? game.plies[ply - 1].move : null; }
   const tapChip = useDoubleTap(k => { if (k < ply || (k === ply && phase === 'reveal')) setView(v => v === k + 1 ? null : k + 1); }, k => { if (reviews[k] && checked[k] !== undefined) { setWhy(k); setView(k); say(reviews[k].lesson); } });
 
   const pct = Math.round(100 * ply / game.plies.length);
@@ -360,8 +386,11 @@ function Play({ game, you, mode, onPoints, points, onEnd, onQuit, single, initRe
       {single && <p className="rb-banner">{single.banner}</p>}
       <div className="rb-boardrow">
         <EvalBar flip={you === 'b'} hidden={view === null && mine(Math.min(ply, game.plies.length - 1)) && ply < game.plies.length && (phase === 'pause' || phase === 'check' || phase === 'scan')} cp={(() => { const idx = view !== null ? view : phase === 'reveal' ? ply + 1 : ply; const e = evals[idx]; return e ? e.cp : null; })()} />
-        <RadarBoard theme={theme} board={new Board(boardFen).b} flip={you === 'b'} hi={hi} arrows={arrows} last={last} sel={sel} dots={dots} picked={phase === 'check' && ['loose', 'dmine', 'dtheirs'].includes(step) ? picked : []} onTap={onTap} />
+        <RadarBoard theme={theme} board={new Board(boardFen).b} flip={you === 'b'} hi={hi} arrows={arrows} last={last} sel={sel} dots={dots} picked={phase === 'check' && ['loose', 'dmine', 'dtheirs'].includes(step) ? picked : []} onTap={onTap} marks={marks} />
       </div>
+      {view === null && phase === 'pause' && DM && <CoachQ D={DM} focus={focus} onFocus={() => setFocus(f => !f)} />}
+      {mapOK && DM && <MapBar D={DM} on={layers} setOn={setLayers} xray={xray} setXray={setXray} />}
+      {mapOK && DM && <MapList D={DM} on={layers} xray={xray} fen={fens[ply]} />}
       {sel !== null && view === null && <p className="rb-selname" aria-live="polite">👆 {(() => { const P = new Board(boardFen).b[sel]; return P ? `${P === P.toUpperCase() ? 'White' : 'Black'} ${pieceName(P)} on ${sqName(sel)}` : ''; })()} <span className="u-small">→ tap a green dot</span></p>}
       {view !== null && <div className="rb-viewbar"><span>👀 Looking at move {Math.ceil(view / 2)}{view % 2 ? '' : '…'}</span><button className="u-btn" onClick={() => { setView(null); setWhy(null); }}>▶ Back to the game</button></div>}
 
@@ -375,16 +404,18 @@ function Play({ game, you, mode, onPoints, points, onEnd, onQuit, single, initRe
             <ul className="rb-reasons">{reasons.map(r => <li key={r.id}>{r.text}</li>)}</ul>
             <div className="u-row"><button className="u-btn rb-skip" onClick={() => startCheck('normal')}>Use the normal CCT-L check</button><button className="u-btn rb-skip" onClick={() => void skip()}>⏭️ Skip this move</button></div>
           </> : <>
-            <button className="rb-glow" onClick={() => startCheck('normal')}>{mode === 'rapid' ? '⚡ Threat? Candidates? Reply? Safe?' : <>PAUSE — What changed?<br />CCT-L — Opponent’s best reply?</>}</button>
+            <button className="rb-glow" onClick={() => startCheck('normal')}>{mode === 'rapid' ? <>⚡ King? Lines? Loose?<br />Their best forcing reply?</> : <>PAUSE — What changed?<br />CCT-L — Opponent’s best reply?</>}</button>
             <div className="u-row"><button className="u-btn rb-skip" onClick={() => void skip()}>⏭️ Skip this move</button></div>
           </>}
-          <p className="u-small u-center rb-routine">Pause → What changed? → Their idea? → CCT-L → Weaknesses → Simple candidates → Their best reply → Move</p>
+          <p className="u-small u-center rb-routine">{mode === 'rapid' ? 'King · Lines · Loose → Your move → Their best check, capture or threat → Safe?' : 'Pause → What changed? → Their idea? → CCT-L → Weaknesses → Simple candidates → Their best reply → Move'}</p>
+          <ShapesGuide />
         </div>}
         {phase === 'check' && F && <StepCard step={step} n={si} total={STEPS.length} F={F} ans={ans} picked={picked} intRev={intRev} intent={intent} deep={flow === 'deep'}
-          rapidStart={rapidStart || undefined} change={change} idea={idea} simple={step === 'intent' ? simple : null} resource={resource} names={names}
+          rapidStart={rapidStart || undefined} dmap={DM} change={change} idea={idea} simple={step === 'intent' ? simple : null} resource={resource} names={names}
           deepMine={deepMine} deepTheirs={deepTheirs} cands={cands} results={results} legalN={B0.moves().length} bestSan={step === 'dresults' && results ? (() => { const r = bestFor(fens[ply]); return r.best ? B0.san(r.best) : ''; })() : ''}
           extraL={step === 'loose' && ans ? (() => { const pin = pinnedPieces(B0, you); const ov = overloaded(B0, you); return { pinned: pin, over: ov.map(o => o.s), pinnedText: pin.map(s => `🟣 Your ${names(s)} is pinned: if it moves, something bigger behind it is lost.`), overText: ov.map(o => `🟠 Your ${names(o.s)} is the ONLY guard of ${o.guards.map(names).join(' and ')}: it is overloaded.`) }; })() : null}
           onChanged={(ids: string[]) => { const g = gradeChange(change!, ids as any); setAns({ ...g, picked: ids }); scoreStep(g.ok); }}
+          onCircle={(id: string, v: boolean) => { if (!DM || !F || (ans && ans[id])) return; const T = circleTruth(DM, F, id as any); const ok = v === T.yes; setAns((a: any) => ({ ...(a || {}), [id]: { v, ok } })); scoreStep(ok); }}
           onIdea={(id: string) => { const ok = idea.truth.includes(id); setAns({ ok, id }); scoreStep(ok); }}
           onYesNo={(v: boolean) => { const truth = step === 'checks' ? F.checks.length > 0 : F.captures.length > 0; const ok = v === truth; setAns({ v, ok }); scoreStep(ok); }}
           onThreat={(c: string) => { const ok = threatAnswerOk(F, c); setAns({ c, ok }); scoreStep(ok); }}
@@ -460,6 +491,7 @@ function WhyCard({ r, n, intent, intRev, you, onNext, nextLabel = 'Next ▶' }: 
       {bad && <>
         <h4 className="rb-h">😱 What went wrong? <span lang="ja">何がまずかった？</span></h4>
         {r.types.length > 0 && <p className="rb-types">{r.types.map(t => <span key={t} className="rb-type">{ERR_NAME[t].en} <span lang="ja">{ERR_NAME[t].ja}</span></span>)}</p>}
+        {shapesOfTypes(r.types, r.pattern).length > 0 && <p className="rb-shapeline">🧩 Shape to remember: {shapesOfTypes(r.types, r.pattern).map(sh => <span key={sh} className="rb-shape" title={SHAPES[sh].real}>{SHAPES[sh].icon} {SHAPES[sh].name} <span className="u-small">({SHAPES[sh].real})</span></span>)}<br /><span className="u-small">{SHAPES[shapesOfTypes(r.types, r.pattern)[0]].look}</span></p>}
         <ul className="rb-facts">{r.explain.map((t, i) => <li key={i}>{t}</li>)}</ul>
         {r.replySan && <p>⚠️ Opponent’s strongest reply: <b className="c-red">{r.replySan}</b></p>}
       </>}
@@ -492,7 +524,7 @@ function WhyCard({ r, n, intent, intRev, you, onNext, nextLabel = 'Next ▶' }: 
 /* ---------------- report ---------------- */
 const mvNo = (i: number) => `${Math.floor(i / 2) + 1}${i % 2 ? '…' : '.'}`;
 const loadRecs = (): Rec[] => store.get<Rec[]>(K('mistakes'), []);
-function Report({ game, you, result, points, mode, onJump, onDeck, onFinish, onAgain, onPractice, onDash }: any) {
+function Report({ game, you, result, points, mode, onJump, onDeck, onFinish, onAgain, onPractice, onDash, onDrill }: any) {
   const { reviews, saves, steps } = result as Result; const checked: Record<number, boolean> = result.checked || {};
   const idx = Object.keys(reviews).map(Number).sort((a, b) => a - b);
   const count = (l: string) => idx.filter(i => reviews[i].label === l).length;
@@ -536,11 +568,12 @@ function Report({ game, you, result, points, mode, onJump, onDeck, onFinish, onA
         <p className="rb-coach-msg">{coach.en} <button className="rb-say" onClick={() => say(coach.en)} aria-label="Listen">🔊</button></p>
         <p className="u-small" lang="ja">🇯🇵 {coach.ja}</p>
         {summary && <p className="rb-coach-sum">🔎 <b>Across your games:</b> {summary}</p>}
+        {(() => { const sh = topShape(recs) || topShape(allRecs); return sh && onDrill ? <button className="u-btn rb-drillbtn" onClick={() => onDrill(sh)}>🧩 Drill this shape: {SHAPES[sh].icon} {SHAPES[sh].name} ▶</button> : null; })()}
       </div>
       {KM ? <div className="rb-keys">
         <h4 className="rb-h">⭐ The instructive moments <span lang="ja" className="u-small">大事な場面</span></h4>
         <p className="u-small">Most of the game was fine. These moves decided it: where it first went wrong, your move before it, and your move after it.</p>
-        {([['before', '⏪ The move before', KM.before], ['collapse', '💥 Where it went wrong', KM.collapse], ['after', '⏩ The move after', KM.after]] as [string, string, number][]).filter(x => x[2] >= 0 && reviews[x[2]]).map(([k, title, i]) => <KeyMoment key={k} kind={k} title={title} i={i} r={reviews[i]} rec={recOf(i)} fen={fens[i]} you={you} onJump={onJump} />)}
+        {([['before', '⏪ The move before', KM.before], ['collapse', '💥 Where it went wrong', KM.collapse], ['after', '⏩ The move after', KM.after]] as [string, string, number][]).filter(x => x[2] >= 0 && reviews[x[2]]).map(([k, title, i]) => <KeyMoment key={k} kind={k} title={title} i={i} r={reviews[i]} rec={recOf(i)} fen={fens[i]} you={you} onJump={onJump} onDrill={onDrill} />)}
       </div> : bad.length === 0 ? <p className="rb-save u-center">No mistakes found. Great radar! 🎉</p> : null}
       <GameGraph evals={evals} labels={sum.labels} you={you} onDot={(i: number) => onJump(i, new Board(game.plies[i].fenBefore).turn === you ? 'recheck' : 'punish', sum.labels[i])} mark={KM ? KM.collapse + 1 : undefined} />
       <OpeningCheck game={game} fens={fens} you={you} reviews={reviews} onPractice={onPractice} />
@@ -554,6 +587,7 @@ function Report({ game, you, result, points, mode, onJump, onDeck, onFinish, onA
           return <div key={i} className="rb-row" style={{ borderLeftColor: L.color }}>
             <p><b>Move {mvNo(i)} {r.playedSan}</b> <span className="rb-badge" style={{ background: L.color }}>{L.icon} {L.en}</span>{c && <span className="rb-type">{CATS[c.cat].icon} {CATS[c.cat].en}</span>}</p>
             <p>💡 {r.lesson}</p>
+            {c && c.why && WHY[c.why] && <p className="u-small">🧠 {WHY[c.why].icon} {WHY[c.why].en}: {c.whyText}</p>}
             <p className="u-small">Opponent’s strongest reply: <b>{r.replySan || '—'}</b> · Better: <b>{r.bestSan || '—'}</b></p>
             <div className="u-row left"><button className="u-btn" onClick={() => setOpen(open === i ? null : i)}>{open === i ? '▲ Hide' : '👀 Show me why'}</button><button className="u-btn" onClick={() => onJump(i, 'recheck', r.label)}>🔁 CCT-L again here</button></div>
             {open === i && <WhyCard r={r} n={i} you={you} />}
@@ -565,24 +599,28 @@ function Report({ game, you, result, points, mode, onJump, onDeck, onFinish, onA
   );
 }
 /** ⭐ one instructive moment: before/after boards, your move, their best reply, the better move, what was missed, the lesson */
-function KeyMoment({ kind, title, i, r, rec, fen, you, onJump }: { kind: string; title: string; i: number; r: Review; rec?: Rec; fen: string; you: 'w' | 'b'; onJump: any }) {
+function KeyMoment({ kind, title, i, r, rec, fen, you, onJump, onDrill }: { kind: string; title: string; i: number; r: Review; rec?: Rec; fen: string; you: 'w' | 'b'; onJump: any; onDrill?: (s: Shape) => void }) {
   const L = LABEL_INFO[r.label]; const bad = ['inaccuracy', 'mistake', 'blunder'].includes(r.label); const D = r.deep || ({} as any);
   const after = new Board(fen); after.make(r.played); if (r.reply) after.make(r.reply);
-  const [why, setWhy] = useState(false);
+  const [why, setWhy] = useState(false); const [map, setMap] = useState(false);
+  const DMk = useMemo(() => (map ? dangerMap(fen) : null), [map, fen]);
+  const MK = DMk ? mapMarks(DMk.items.filter(i => i.layer !== 'green').slice(0, 4)) : null;
   return (
     <div className={'rb-key ' + kind} style={{ borderColor: L.color }}>
       <p className="rb-key-h"><b>{title}</b> · move {mvNo(i)} <span className="rb-badge" style={{ background: L.color }}>{L.icon} {L.en}</span></p>
       <div className="rb-key-boards">
-        <figure><RadarBoard small board={new Board(fen).b} flip={you === 'b'} arrows={[{ from: r.played.from, to: r.played.to, color: bad ? 'red' : 'green' }, ...(bad && r.best ? [{ from: r.best.from, to: r.best.to, color: 'green', dash: true }] : [])]} label="Before your move" /><figcaption>Before: you played <b>{r.playedSan}</b>{bad && r.bestSan ? <> (better <b className="c-green">{r.bestSan}</b>)</> : null}</figcaption></figure>
+        <figure><RadarBoard small board={new Board(fen).b} flip={you === 'b'} hi={MK ? MK.hi : {}} marks={MK ? MK.marks : undefined} arrows={MK ? [...MK.arrows, { from: r.played.from, to: r.played.to, color: 'blue' }] : [{ from: r.played.from, to: r.played.to, color: bad ? 'red' : 'green' }, ...(bad && r.best ? [{ from: r.best.from, to: r.best.to, color: 'green', dash: true }] : [])]} label="Before your move" /><figcaption>Before: you played <b>{r.playedSan}</b>{bad && r.bestSan ? <> (better <b className="c-green">{r.bestSan}</b>)</> : null}</figcaption></figure>
         <figure><RadarBoard small board={after.b} flip={you === 'b'} last={r.reply || r.played} hi={bad ? r.hi : {}} label="After their best reply" /><figcaption>After {r.replySan ? <>their best reply <b className={bad ? 'c-red' : ''}>{r.replySan}</b></> : 'your move'}</figcaption></figure>
       </div>
       {bad ? <ul className="rb-facts">
-        {rec && <li>🏷️ <b>Error type:</b> {CATS[rec.cat].icon} {CATS[rec.cat].en} <span lang="ja" className="u-small">{CATS[rec.cat].ja}</span>{rec.motif !== 'none' ? <span className="u-small"> · {rec.motif}</span> : null}</li>}
+        {rec && <li>🏷️ <b>Error type:</b> {CATS[rec.cat].icon} {CATS[rec.cat].en} <span lang="ja" className="u-small">{CATS[rec.cat].ja}</span>{rec.motif !== 'none' ? <span className="u-small"> · {motifShape(rec.motif)}</span> : null}</li>}
         {D.missed && <li>🔍 <b>What you missed ({D.missed.step}):</b> {D.missed.a}</li>}
+        {rec && rec.why && WHY[rec.why] && <li className="rb-whyline">🧠 <b>Why did I miss it?</b> {WHY[rec.why].icon} <b>{WHY[rec.why].en}</b> <span lang="ja" className="u-small">{WHY[rec.why].ja}</span><br />{rec.whyText}<br /><span className="u-small">➡️ {WHY[rec.why].fix}</span></li>}
         {r.bestSan && <li>✅ <b>Better:</b> {r.bestSan}</li>}
       </ul> : <p className="u-small">{r.label === 'best' ? 'The best move. ' : 'A good, safe move. '}{(D.tempt || [])[0] || ''}</p>}
       <p className="rb-lesson">💡 {r.lesson}</p>
-      <div className="u-row left">{bad && <button className="u-btn" onClick={() => setWhy(w => !w)}>{why ? '▲ Hide' : '👀 Show me why'}</button>}<button className="u-btn" onClick={() => onJump(i, 'recheck', r.label)}>🔁 CCT-L again here</button></div>
+      <div className="u-row left">{bad && <button className="u-btn" onClick={() => setWhy(w => !w)}>{why ? '▲ Hide' : '👀 Show me why'}</button>}{bad && rec && rec.shape && DRILL_SHAPES.includes(rec.shape as Shape) && onDrill && <button className="u-btn" onClick={() => onDrill(rec.shape as Shape)}>🧩 Drill {SHAPES[rec.shape as Shape].icon}</button>}<button className="u-btn" onClick={() => setMap(m => !m)}>{map ? '🙈 Hide map' : '🗺️ What was on the board?'}</button><button className="u-btn" onClick={() => onJump(i, 'recheck', r.label)}>🔁 CCT-L again here</button></div>
+      {DMk && <div className="rb-maplist"><p><b>❓ The question to ask here:</b> {DMk.question}</p><ul>{DMk.items.filter(x => x.layer !== 'green').slice(0, 4).map((x, k) => <li key={k}><span className="rb-shape">{SHAPES[x.shape].icon} {SHAPES[x.shape].name}</span> {x.text}</li>)}{!DMk.items.some(x => x.layer !== 'green') && <li>No danger shape before this move.</li>}</ul></div>}
       {why && <WhyCard r={r} n={i} you={you} />}
     </div>
   );

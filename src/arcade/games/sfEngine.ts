@@ -16,11 +16,13 @@ const LOCAL = '/stockfish-18-lite-single.js';
 const CDN_DIR = 'https://cdn.jsdelivr.net/npm/stockfish@18.0.0/src/';
 const CDN = CDN_DIR + 'stockfish-18-lite-single.js';
 let worker: Worker | null = null; let status: SfStatus = 'off'; let where = ''; let enabled = false; let teacher = false;
-let queue: Job[] = []; let busy: Job | null = null; let cur: SfResult = { cp: 0, best: '', pv: [], depth: 0 };
+let why = ''; let queue: Job[] = []; let busy: Job | null = null; let cur: SfResult = { cp: 0, best: '', pv: [], depth: 0 };
 const listeners = new Set<(s: SfStatus) => void>();
 const setStatus = (s: SfStatus) => { status = s; listeners.forEach(f => f(s)); };
 
 export const sfStatus = () => status; export const sfWhere = () => where;
+/** why the last load failed (shown to the teacher) */
+export const sfWhy = () => why;
 export const sfOnStatus = (f: (s: SfStatus) => void) => { listeners.add(f); return () => listeners.delete(f); };
 /** only the teacher's own profile may use Stockfish */
 export function sfSetTeacher(t: boolean) { teacher = t; }
@@ -41,23 +43,29 @@ function defaultWorker(url: string): Worker {
   const blob = new Blob([`importScripts(${JSON.stringify(url)});`], { type: 'text/javascript' });
   return new Worker(URL.createObjectURL(blob) + '#' + encodeURIComponent(CDN_DIR + 'stockfish-18-lite-single.wasm'));
 }
-async function exists(url: string): Promise<boolean> {
-  try { const r = await fetch(url, { method: 'HEAD' }); const t = r.headers.get('content-type') || ''; return r.ok && !/html/i.test(t); } catch { return false; }
+/** is the file really there? (a missing file often comes back as the app's own HTML page with status 200) */
+async function exists(url: string): Promise<string> {
+  try { const r = await fetch(url, { method: 'HEAD', cache: 'no-store' }); const t = r.headers.get('content-type') || '';
+    if (!r.ok) return `${url} not found (${r.status})`; if (/html/i.test(t)) return `${url} not found (the app page came back)`; return '';
+  } catch (e) { return `${url}: ${String((e as any)?.message || e)}`; }
 }
 async function load(makeWorker: (url: string) => Worker): Promise<SfStatus> {
   setStatus('loading');
-  const tries: string[] = []; if (await exists(LOCAL)) tries.push(LOCAL); tries.push(CDN);
+  const notes: string[] = []; const tries: string[] = [];
+  const miss = await exists(LOCAL); if (miss) notes.push(miss); else tries.push(LOCAL); tries.push(CDN);
   for (const url of tries) {
-    const ok = await new Promise<boolean>(res => {
-      let w: Worker; try { w = makeWorker(url); } catch { res(false); return; }
-      const t = setTimeout(() => { try { w.terminate(); } catch { /* */ } res(false); }, 12000);
-      w.onmessage = e => { const line = String(e.data || ''); if (line.startsWith('uciok')) { clearTimeout(t); worker = w; w.onmessage = ev => onLine(String(ev.data || '')); res(true); } };
-      w.onerror = () => { clearTimeout(t); try { w.terminate(); } catch { /* */ } res(false); };
+    const err = await new Promise<string>(res => {
+      let w: Worker; try { w = makeWorker(url); } catch (e) { res(`could not start (${String((e as any)?.message || e)})`); return; }
+      /* the .wasm is about 7 MB: give a slow school Wi-Fi up to 45 s */
+      const t = setTimeout(() => { try { w.terminate(); } catch { /* */ } res('no answer after 45 s (slow network?)'); }, 45000);
+      w.onmessage = e => { const line = String(e.data || ''); if (line.startsWith('uciok')) { clearTimeout(t); worker = w; w.onmessage = ev => onLine(String(ev.data || '')); w.onerror = null; res(''); } };
+      w.onerror = (e: any) => { clearTimeout(t); try { w.terminate(); } catch { /* */ } res(`error: ${e && e.message ? e.message : 'the browser blocked or could not run it'}`); };
       w.postMessage('uci');
     });
-    if (ok) { where = url === LOCAL ? 'this app' : 'CDN'; worker!.postMessage('setoption name Hash value 16'); worker!.postMessage('isready'); setStatus('ready'); pump(); return 'ready'; }
+    if (!err) { why = ''; where = url === LOCAL ? 'this app' : 'CDN'; worker!.postMessage('setoption name Hash value 16'); worker!.postMessage('isready'); setStatus('ready'); pump(); return 'ready'; }
+    notes.push(`${url === LOCAL ? 'app file' : 'CDN'}: ${err}`);
   }
-  setStatus('failed'); return 'failed';
+  why = notes.join(' · '); setStatus('failed'); return 'failed';
 }
 function onLine(line: string) {
   if (line.startsWith('info') && / pv /.test(line)) {
@@ -89,4 +97,4 @@ export async function sfPair(fenBefore: string, fenAfter: string): Promise<Ext |
   return { before: wb * a.cp, after, best: a.best, from: 'sf' as any };
 }
 /** for tests: reset everything */
-export function sfReset() { if (worker) try { worker.terminate(); } catch { /* */ } worker = null; status = 'off'; enabled = false; teacher = false; queue = []; busy = null; }
+export function sfReset() { if (worker) try { worker.terminate(); } catch { /* */ } worker = null; status = 'off'; why = ''; enabled = false; teacher = false; queue = []; busy = null; }

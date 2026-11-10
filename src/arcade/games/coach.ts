@@ -156,10 +156,10 @@ export function stepMarks(F: Facts, step: 'changed' | 'checks' | 'captures' | 't
 }
 /** the student's answer to "What is the strongest threat?" */
 export const THREAT_CHOICES: { id: string; label: string; ja: string; kinds: ThreatKind[] }[] = [
-  { id: 'mate', label: '☠️ Mate threat', ja: 'メイトの狙い', kinds: ['mate', 'backrank'] },
-  { id: 'fork', label: '🍴 Fork', ja: '両取り', kinds: ['fork', 'pawnfork'] },
-  { id: 'pin', label: '📌 Pin / skewer', ja: 'ピン・串刺し', kinds: ['pin', 'skewer'] },
-  { id: 'disc', label: '💥 Discovered attack', ja: 'ディスカバードアタック', kinds: ['discovered'] },
+  { id: 'mate', label: '☠️ Mate danger / 🏠 back door', ja: 'メイトの狙い', kinds: ['mate', 'backrank'] },
+  { id: 'fork', label: '🍴 Double hit (fork)', ja: '両取り', kinds: ['fork', 'pawnfork'] },
+  { id: 'pin', label: '🧷 Stuck piece / 🎯 lined up (pin, skewer)', ja: 'ピン・串刺し', kinds: ['pin', 'skewer'] },
+  { id: 'disc', label: '🚪 Hidden line (discovered attack)', ja: 'ディスカバードアタック', kinds: ['discovered'] },
   { id: 'free', label: '🎁 Free piece', ja: 'タダで取られる駒', kinds: ['hanging'] },
   { id: 'none', label: '🙂 Nothing big', ja: '大きな狙いなし', kinds: [] },
 ];

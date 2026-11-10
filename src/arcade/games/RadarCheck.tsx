@@ -2,17 +2,19 @@
 /* 🧭 Blunder Radar checklist cards (Nov 2026, Batch A). One card per step:
    changed (tick boxes) → idea → C checks → C captures → T threats → L loose/pinned/overloaded → your move (+ simple-move reminder)
    → their best reply → confirm (free-piece warning: Change / Confirm anyway / Confirm and see the line).
-   Rapid: threats → move → reply → confirm (10-second timer). Deep Think: my weaknesses → their weaknesses → changed → 2–3 candidates → results. */
+   Rapid (v7): King · Lines · Loose → move → their best forcing reply → confirm (10-second timer). Deep Think: my weaknesses → their weaknesses → changed → 2–3 candidates → results. */
 import { useEffect, useState } from 'react';
 import { sqName } from './chess';
 import { THREAT_CHOICES, LABEL_INFO, type Facts, type Review } from './coach';
 import { CHANGE_CHOICES, IDEA_CHOICES, type Change, type CandResult } from './radarThink';
+import { CIRCLES, SHAPES, circleTruth, type Circle } from './dangerMap';
 
-export type Step = 'changed' | 'idea' | 'checks' | 'captures' | 'threats' | 'loose' | 'intent' | 'reply' | 'confirm' | 'dmine' | 'dtheirs' | 'dcands' | 'dresults';
+export type Step = 'circles' | 'changed' | 'idea' | 'checks' | 'captures' | 'threats' | 'loose' | 'intent' | 'reply' | 'confirm' | 'dmine' | 'dtheirs' | 'dcands' | 'dresults';
 export const GUIDED_STEPS: Step[] = ['changed', 'idea', 'checks', 'captures', 'threats', 'loose', 'intent', 'reply', 'confirm'];
-export const RAPID_STEPS: Step[] = ['threats', 'intent', 'reply', 'confirm'];
+export const RAPID_STEPS: Step[] = ['circles', 'intent', 'reply', 'confirm'];
 export const DEEP_STEPS: Step[] = ['dmine', 'dtheirs', 'changed', 'dcands', 'dresults'];
 export const STEP_HEAD: Record<Step, { tag: string; title: string; q: string; ja: string }> = {
+  circles: { tag: '⚡', title: 'King · Lines · Loose', q: 'Three fast looks. Answer each one.', ja: 'キング・線・浮き駒をすばやくチェック！' },
   changed: { tag: '👀', title: 'What changed?', q: 'What changed after my opponent’s move? Tick everything you see.', ja: '相手の手で何が変わった？（いくつでも）' },
   idea: { tag: '🎯', title: 'Their idea', q: 'What is my opponent trying to do?', ja: '相手は何をねらっている？' },
   checks: { tag: 'C', title: 'Checks', q: 'Can my opponent check me now?', ja: '相手はチェックできる？' },
@@ -35,6 +37,16 @@ export function RapidTimer({ start, secs = 10 }: { start: number; secs?: number 
   return <div className={'rb-timer' + (left <= 0 ? ' over' : left < 4 ? ' low' : '')} aria-label={`${Math.ceil(left)} seconds`}><i style={{ width: (100 * left / secs) + '%' }} /><span>{left > 0 ? `⏱ ${Math.ceil(left)} s` : '⏱ 10 s! In a real game, decide now.'}</span></div>;
 }
 
+/** ⚡ King · Lines · Loose: three yes/no looks, each one shows what was there */
+function CirclesStep({ D, F, ans, onAnswer }: any) {
+  if (!D) return null;
+  return <div className="rb-circles">{CIRCLES.map(c => { const a = ans[c.id]; const T = circleTruth(D, F, c.id as Circle);
+    return <div key={c.id} className={'rb-circle' + (a ? (a.ok ? ' ok' : ' no') : '')}>
+      <p><b>{c.icon} {c.en}:</b> {c.q} <span lang="ja" className="u-small">{c.ja}</span></p>
+      {!a ? <div className="u-row left"><button className="u-btn rb-yn" onClick={() => onAnswer(c.id, true)}>👍 Yes</button><button className="u-btn rb-yn" onClick={() => onAnswer(c.id, false)}>👎 No</button></div>
+        : <p className="u-small">{a.ok ? '✅' : '❌'} {T.yes ? (T.items.length ? T.items.slice(0, 2).map((i: any) => `${SHAPES[i.shape].icon} ${i.text}`).join(' ') : c.id === 'king' ? (F.inCheck ? 'You are in check.' : `They can check you: ${F.checks.slice(0, 2).map((x: any) => x.san).join(', ')}.`) : 'Yes, look at the marked pieces.') : 'Nothing here 🙂'}</p>}
+    </div>; })}</div>;
+}
 const YesNo = ({ onAnswer }: { onAnswer: (v: boolean) => void }) => <div className="u-row"><button className="u-btn rb-yn" onClick={() => onAnswer(true)}>👍 Yes</button><button className="u-btn rb-yn" onClick={() => onAnswer(false)}>👎 No</button></div>;
 const Res = ({ ok, good = '✅ Right!', bad = '❌ Look again!', children }: any) => <p className={'rb-res ' + (ok ? 'ok' : 'no')}>{ok ? good : bad} {children}</p>;
 const Facts_ = ({ list }: { list: string[] }) => list.length ? <ul className="rb-facts">{list.slice(0, 5).map((t, i) => <li key={i}>{t}</li>)}</ul> : null;
@@ -47,7 +59,9 @@ export function StepCard(p: any) {
     <div className={'rb-step' + (p.deep ? ' deep' : '')}>
       <div className="rb-steps" aria-hidden="true">{Array.from({ length: total }, (_, i) => <i key={i} className={i < n ? 'done' : i === n ? 'now' : ''} />)}</div>
       {p.rapidStart && <RapidTimer start={p.rapidStart} />}
-      <p className="rb-q"><span className="rb-tag">{H.tag}</span> <b>{H.title}</b><br />{H.q} <span lang="ja" className="u-small">{H.ja}</span></p>
+      <p className="rb-q"><span className="rb-tag">{H.tag}</span> <b>{p.rapidStart && step === 'reply' ? 'Their best forcing reply' : H.title}</b><br />{H.q} <span lang="ja" className="u-small">{H.ja}</span></p>
+
+      {step === 'circles' && <CirclesStep D={p.dmap} F={F} ans={ans || {}} onAnswer={p.onCircle} />}
 
       {step === 'changed' && <ChangedStep C={p.change} ans={ans} onAnswer={p.onChanged} />}
       {step === 'idea' && <IdeaStep I={p.idea} ans={ans} onAnswer={p.onIdea} />}
@@ -73,7 +87,7 @@ export function StepCard(p: any) {
       {step === 'dcands' && <CandPicker cands={p.cands} onRemove={p.onCandRemove} onGo={p.onAnalyse} legalN={p.legalN} />}
       {step === 'dresults' && <CandResults list={p.results} best={p.bestSan} />}
 
-      {ans && step !== 'confirm' && step !== 'dcands' && <div className="u-row"><button className="u-btn u-main rb-snext" onClick={onNext}>{nextLabel}</button></div>}
+      {ans && step !== 'confirm' && step !== 'dcands' && (step !== 'circles' || Object.keys(ans).length === 3) && <div className="u-row"><button className="u-btn u-main rb-snext" onClick={onNext}>{nextLabel}</button></div>}
       {step === 'dresults' && <div className="u-row"><button className="u-btn u-main rb-snext" onClick={onNext}>{nextLabel}</button></div>}
     </div>
   );

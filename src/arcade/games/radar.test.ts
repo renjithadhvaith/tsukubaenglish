@@ -5,7 +5,7 @@
    3. coach: the classic trap games get the right labels and lessons; CCT-L facts find checks, forks and loose pieces
    4. importers: names and pasted text; 5. the Fix-my-blunders deck (spaced repetition) */
 import { describe, expect, it } from 'vitest';
-import { Board } from './chess';
+import { Board, sqIndex, uci } from './chess';
 import { parsePGN } from './pgn';
 import { reviewMove, cctl, addCards, dueCards, gradeCard, patternLines, addGame, emptyStats } from './coach';
 import { cleanName, splitRefs, SAMPLES } from './importers';
@@ -212,4 +212,96 @@ describe('v6 teacher-only Stockfish (fake UCI worker)', () => {
     const P = await sfPair(f0, B.fen()); expect(P).toEqual({ before: 35, after: 20, best: 'e2e4', from: 'sf' });
     await sfEnable(false); expect(sfActive()).toBe(false); sfReset();
   }, 20000);
+});
+
+/* ---------------- v7 (Nov 2026): Danger Map, shapes, holes, x-ray, King · Lines · Loose ---------------- */
+import { dangerMap, xrayLines, holes, usefulHoles, circleTruth, shapesOfTypes, motifShape, SHAPES } from './dangerMap';
+describe('v7 Danger Map', () => {
+  const has = (D: any, layer: string, shape: string, sqs: string[]) => D.items.some((i: any) => i.layer === layer && i.shape === shape && sqs.every(q => i.squares.includes(sqIndex(q))));
+  it('a quiet start: no danger, the "improve your worst piece" question', () => {
+    const D = dangerMap(new Board().fen()); expect(D.rating).toBe('low'); expect(D.items.length).toBe(0); expect(D.question).toMatch(/worst piece/);
+  });
+  it('🧷 a pin that exists now is a stuck piece (yellow when it is safe), and x-ray sees through it', () => {
+    const f = 'r1bqkbnr/ppp2ppp/2np4/1B2p3/4P3/5N2/PPPP1PPP/RNBQ1RK1 b kq - 1 4';
+    const D = dangerMap(f); expect(has(D, 'yellow', 'stuck', ['c6', 'e8'])).toBe(true);
+    const X = xrayLines(f); expect(X.through).toContain(sqIndex('c6')); expect(X.text.join(' ')).toMatch(/bishop on b5 looks through your knight on c6 at your king/);
+  });
+  it('🍴 a knight double hit is red and critical', () => {
+    const D = dangerMap('r3k3/8/8/8/1n6/8/8/R3K3 w - - 0 1'); expect(has(D, 'red', 'double', ['e1', 'a1'])).toBe(true); expect(D.rating).toBe('critical'); expect(D.question).toMatch(/Nc2/);
+  });
+  it('🏠 back door mate threat', () => {
+    const D = dangerMap('r5k1/5ppp/8/8/8/8/5PPP/6K1 w - - 0 1'); expect(D.top!.shape).toBe('backdoor'); expect(D.question).toMatch(/Ra1#/);
+  });
+  it('🕳️ holes: d4 after c4 + e4 is a hole a knight can use', () => {
+    const B = new Board('4k3/8/8/1n6/2P1P3/8/PP3PPP/4K3 w - - 0 1'); expect(holes(B, 'w')).toContain(sqIndex('d4'));
+    expect(usefulHoles(B, 'w').map(h => h.sq)).toContain(sqIndex('d4')); expect(holes(new Board(), 'w').length).toBe(0);
+    expect(has(dangerMap(B.fen()), 'yellow', 'hole', ['d4'])).toBe(true);
+  });
+  it('🎯 lined up: king and queen on a diagonal that their bishop can reach safely', () => {
+    const D = dangerMap('6k1/4bppp/1p6/8/3Q4/8/6PP/6K1 w - - 0 1');
+    expect(D.items.some((i: any) => (i.shape === 'stuck' || i.shape === 'lined') && i.squares.includes(sqIndex('d4')))).toBe(true);
+  });
+  it('⚡ King · Lines · Loose answers', () => {
+    const f = 'r3k3/8/8/8/1n6/8/8/R3K3 w - - 0 1'; const D = dangerMap(f); const F = cctl(f);
+    expect(circleTruth(D, F, 'king').yes).toBe(true); expect(circleTruth(D, F, 'loose').yes).toBe(true);
+    const f0 = new Board().fen(); const D0 = dangerMap(f0); const F0 = cctl(f0);
+    expect(['king', 'lines', 'loose'].map(c => circleTruth(D0, F0, c as any).yes)).toEqual([false, false, false]);
+  });
+  it('shapes for the why card and dashboard', () => {
+    expect(shapesOfTypes(['fork', 'capture'])).toEqual(['double', 'free']); expect(shapesOfTypes(['mate'], 'back-rank mate')).toEqual(['backdoor']);
+    expect(motifShape('knight fork')).toMatch(/Double hit/); expect(SHAPES.stuck.real).toBe('pin');
+  });
+  it('fast enough for a phone (every position of the samples < 150 ms)', () => {
+    for (const S of SAMPLES) { const g = parsePGN(S.pgn)[0]; for (const p of g.plies) { const t0 = performance.now(); dangerMap(p.fenBefore); expect(performance.now() - t0).toBeLessThan(150); } }
+  }, 30000);
+});
+
+/* ---------------- v8 (Nov 2026): why-missed, shape drills, sparring bots, blink ---------------- */
+import { PUZZLES, drillOk, drillPool, topShape, whyMissed, botMove, sparPGN, gameOver, scanCheck, blinkQuestion, blinkGrade, blinkRank } from './radarTrain';
+import { analyse, scoreMove } from './engine';
+describe('v8 training', () => {
+  it('every built-in puzzle: legal solution that the engine also finds (or a mate)', () => {
+    for (const p of PUZZLES) {
+      const B = new Board(p.fen); const m = B.moves().find(x => p.sol.includes(uci(x))); expect(m, p.id).toBeTruthy();
+      const best = analyse(p.fen, { maxDepth: 4, ms: 800 }); const s = scoreMove(p.fen, m!, { maxDepth: 3, ms: 400 }).score;
+      expect(s, p.id).toBeGreaterThanOrEqual(best.score - 60); expect(drillOk({ ...p, own: false } as any, m!).ok, p.id).toBe(true);
+    }
+  }, 120000);
+  it('why did I miss it: tunnel vision, mate, miscount', () => {
+    const g = parsePGN(SAMPLES[0].pgn)[0]; const reviews: any = {}; g.plies.forEach((p, i) => { if (new Board(p.fenBefore).turn === 'w') reviews[i] = reviewMove(p.fenBefore, p.move, { spent: p.spent }); });
+    const recs = gameRecords(g, 'w', reviews, 'g0', 'Italian', 'd'); const byS = (s: string) => recs.find(r => r.san === s)!;
+    expect(byS('Nxf7').why).toBe('tunnel'); expect(byS('Nxf7').whyText).toMatch(/g2/);
+    expect(byS('Be2').why).toBe('king'); expect(byS('Be2').whyText).toMatch(/Nf3#/);
+    expect(byS('Nxf7').fen).toBeTruthy(); expect(byS('Nxf7').best).toMatch(/^[a-h][1-8][a-h][1-8]/);
+    const g2 = parsePGN(SAMPLES[2].pgn)[0]; const r2: any = {}; g2.plies.forEach((p, i) => { if (new Board(p.fenBefore).turn === 'w') r2[i] = reviewMove(p.fenBefore, p.move, { spent: p.spent }); });
+    expect(gameRecords(g2, 'w', r2, 'g2', 'x', 'd').some(r => r.why === 'miscount')).toBe(true);
+    const nope = reviewMove(new Board().fen(), new Board().parse('e4')!); expect(whyMissed(nope, new Board().fen(), 'strategic')).toBeNull();
+  }, 60000);
+  it('drill pool: your own positions first, then puzzles; topShape', () => {
+    const recs = [{ shape: 'double', fen: PUZZLES[0].fen, best: 'd5e7', moveNo: 9, lesson: 'x', opening: 'Italian' }, { motif: 'knight fork', fen: '', best: '' }, { motif: 'pin/skewer' }];
+    expect(topShape(recs)).toBe('double');
+    const P = drillPool(recs, 'double', 4); expect(P[0].own).toBe(true); expect(P.length).toBe(4); expect(P.slice(1).every(x => !x.own)).toBe(true);
+  });
+  it('bots play legal moves; Nemesis aims at your weak shape', () => {
+    const f = new Board().fen(); for (const b of ['chick', 'fox', 'nemesis'] as const) { const r = botMove(f, b, 'double'); expect(new Board(f).moves().some(m => uci(m) === uci(r.m!))).toBe(true); }
+    expect(botMove('r3k3/8/8/8/1n6/8/8/R3K3 w - - 0 1', 'fox').m).toBeTruthy();
+  }, 60000);
+  it('sparring PGN opens in the report parser; game over rules', () => {
+    const pgn = sparPGN(['f3', 'e5', 'g4', 'Qh4#'], 'w', 'nemesis', '0-1'); const g = parsePGN(pgn)[0];
+    expect(g.plies.length).toBe(4); expect(g.headers.White).toBe('You'); expect(g.result).toBe('0-1');
+    const B = new Board(); ['f3', 'e5', 'g4', 'Qh4'].forEach(s => B.make(B.parse(s)!)); expect(gameOver(B.fen(), 4)).toMatchObject({ over: true, result: '0-1' });
+    expect(gameOver(new Board().fen(), 0).over).toBe(false); expect(gameOver('8/8/8/4k3/8/8/8/4K3 w - - 0 1', 10).over).toBe(true);
+  });
+  it('scan: one danger and one chance', () => {
+    const f = 'r3k3/8/8/8/1n6/8/8/R3K3 w - - 0 1'; const R = scanCheck(f, sqIndex('a1'), sqIndex('a8'));
+    expect(R.dangerOk).toBe(true); expect(R.chanceOk).toBe(true);
+    expect(scanCheck(new Board().fen(), 'none', 'none')).toMatchObject({ dangerOk: true, chanceOk: true });
+  });
+  it('blink questions are answerable and graded', () => {
+    let n = 0; const seed = () => 0.3;
+    for (const S of SAMPLES) for (const p of parsePGN(S.pgn)[0].plies) { const q = blinkQuestion(p.fenBefore, 'normal', seed); if (!q) continue; n++;
+      if (q.num !== undefined) { expect(blinkGrade(q, [], q.num).ok).toBe(true); expect(q.options).toContain(q.num); }
+      else { expect(q.answer.length).toBeGreaterThan(0); expect(blinkGrade(q, q.answer).ok).toBe(true); expect(blinkGrade(q, []).ok).toBe(false); } }
+    expect(n).toBeGreaterThan(10); expect(blinkRank(0).name).toBe('Sleepy Owl'); expect(blinkRank(2000).name).toBe('Radar Ninja');
+  }, 60000);
 });
