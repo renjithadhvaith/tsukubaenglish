@@ -1617,10 +1617,12 @@ export const PAIR_BANK: [string, string, string, string, string][] = [
 ];
 // 🐑 Ship or Sheep cards (10 Nov 2026): EVERY word in PAIRS and PAIR_BANK has [picture, Japanese].
 // picture '' = no clear picture, so the card shows the Japanese meaning big instead (never the 👂 ear).
+// 11 Nov 2026: ankle, coal, drone, fig, lily, liver, lighter, boss, pound, itch got clay pictures: PAIR_ART below (public/vocab/obj-*.svg).
+// They are not unit words, so they are linked here and not in vocabEmoji.ts (whose test only allows units.ts words).
 // Clay pictures: use the emoji listed for that word in vocabEmoji.ts (glue 🧴📄, glass 🥛, present 🎁 …).
 // Rule (checked by pairPics.test.ts): the two words of a pair never share a picture or a meaning.
 export const PAIR_PIC: Record<string, [string, string]> = {
-  ankle: ['', '足首'], back: ['🔙', 'うしろ・背中'], buck: ['🦌', 'オスのシカ'],
+  ankle: ['🦶', '足首'], back: ['🔙', 'うしろ・背中'], buck: ['🦌', 'オスのシカ'],
   bad: ['👎', '悪い'], bed: ['🛏️', 'ベッド'], bud: ['🌱', 'つぼみ・芽'],
   bag: ['👜', 'かばん'], bug: ['🐛', '虫'], beg: ['🥺', 'お願いする'],
   ball: ['⚽', 'ボール'], bowl: ['🥣', 'おわん・ボウル'],
@@ -1630,15 +1632,15 @@ export const PAIR_PIC: Record<string, [string, string]> = {
   best: ['🥇', 'いちばんよい'], vest: ['🦺', 'ベスト（チョッキ）'],
   blue: ['🔵', '青'], brew: ['🫖', '（お茶を）いれる'],
   bought: ['🛍️', '買った'], caught: ['🎣', 'つかまえた'], cut: ['✂️', '切る'],
-  bus: ['🚌', 'バス'], boss: ['', 'ボス・上司'],
-  call: ['📞', '電話する・呼ぶ'], coal: ['', '石炭'],
+  bus: ['🚌', 'バス'], boss: ['👔', 'ボス・上司'],
+  call: ['📞', '電話する・呼ぶ'], coal: ['🪨', '石炭'],
   cap: ['🧢', 'ぼうし（キャップ）'], cup: ['🥤', 'カップ'], calf: ['🐄', '子牛'], cop: ['👮', '警察官'],
   cat: ['🐱', 'ネコ'], class: ['🏫', 'クラス・授業'], clash: ['💥', 'ぶつかる'],
   climb: ['🧗', '登る'], crime: ['🚨', '犯罪'], clock: ['⏰', '時計'], clerk: ['🧑‍💼', '店員'],
   cloud: ['☁️', '雲'], crowd: ['👥', '人ごみ'], clown: ['🤡', 'ピエロ'], crown: ['👑', '王冠'],
   coffee: ['☕', 'コーヒー'], copy: ['📄', 'コピー'], come: ['👈', '来る'], calm: ['😌', 'おだやかな'],
   curry: ['🍛', 'カレー'], carry: ['📦', '運ぶ'], depend: ['', 'たよる・〜による'], defend: ['🛡️', '守る'],
-  drawn: ['🖍️', '描かれた'], drone: ['', 'ドローン'], each: ['', 'それぞれ'], itch: ['', 'かゆい'],
+  drawn: ['🖍️', '描かれた'], drone: ['🚁', 'ドローン'], each: ['', 'それぞれ'], itch: ['🦟', 'かゆい'],
   face: ['😀', '顔'], faith: ['', '信じる心'], pace: ['', 'ペース・速さ'],
   fair: ['🎪', 'お祭り・公平な'], hair: ['💇', 'かみの毛'], pair: ['👫', 'ペア・1組'], hare: ['🐇', 'ノウサギ'], fare: ['🎫', '運賃'],
   fall: ['🍂', '秋・落ちる'], hall: ['🏛️', 'ホール'],
@@ -1654,7 +1656,7 @@ export const PAIR_PIC: Record<string, [string, string]> = {
   fool: ['🤪', 'おばかさん'], pool: ['🏊', 'プール'], pull: ['', '引く'], full: ['', 'いっぱい'],
   foot: ['🦶', '足'], put: ['', '置く'], force: ['💪', '力'], fourth: ['', '4番目'], horse: ['🐴', '馬'],
   fork: ['🍴', 'フォーク'], pork: ['🐖', 'ぶた肉'],
-  found: ['🔍', '見つけた'], pound: ['', 'ポンド・ドンとたたく'], hound: ['🐕', '猟犬'],
+  found: ['🔍', '見つけた'], pound: ['💷', 'ポンド・ドンとたたく'], hound: ['🐕', '猟犬'],
   four: ['4️⃣', '4'], pour: ['🫗', '注ぐ'], free: ['🆓', '自由・無料'], flee: ['🏃', '逃げる'],
   fried: ['🍤', 'あげた'], pride: ['', 'ほこり（誇り）'],
   funny: ['🤣', 'おもしろい'], honey: ['🍯', 'はちみつ'], fur: ['🦊', '毛皮'], her: ['👩', '彼女の'],
@@ -1675,7 +1677,7 @@ export const PAIR_PIC: Record<string, [string, string]> = {
   leaf: ['🍃', '葉'], leap: ['🐸', 'ぴょんと跳ぶ'], reef: ['🪸', 'さんご礁'],
   lied: ['🤥', 'うそをついた'], ride: ['🚲', '乗る'],
   light: ['💡', '光・明かり'], right: ['➡️', '右・正しい'], write: ['✍️', '書く'],
-  lighter: ['', 'ライター'], writer: ['✍️', '作家'],
+  lighter: ['🔥', 'ライター'], writer: ['✍️', '作家'],
   link: ['🔗', 'つなぐ'], rink: ['⛸️', 'スケートリンク'],
   list: ['📝', 'リスト'], least: ['', 'いちばん少ない'], wrist: ['⌚', '手首'],
   lock: ['🔒', 'かぎ'], rock: ['🪨', '岩'], luck: ['🍀', '運'], lack: ['', '足りない'],
@@ -1685,11 +1687,11 @@ export const PAIR_PIC: Record<string, [string, string]> = {
   meat: ['🥩', '肉'], meet: ['🤝', '会う'], mitt: ['🧤', 'ミット'], met: ['', '会った'], mat: ['🧘', 'マット'],
   mouse: ['🐭', 'ネズミ'], mouth: ['👄', '口'],
   pear: ['🍐', '洋なし'], peach: ['🍑', 'もも'], pitch: ['⚾', '投げる'], pen: ['🖊️', 'ペン'],
-  pig: ['🐷', 'ブタ'], fig: ['', 'いちじく'], pilot: ['🧑‍✈️', 'パイロット'], pirate: ['🏴‍☠️', '海賊'],
+  pig: ['🐷', 'ブタ'], fig: ['🟣', 'いちじく'], pilot: ['🧑‍✈️', 'パイロット'], pirate: ['🏴‍☠️', '海賊'],
   play: ['⚽', '遊ぶ・（スポーツを）する'], pray: ['🙏', 'いのる'], prey: ['🐁', 'えもの'],
   pop: ['🎈', 'ポンとはじける'], pup: ['🐶', '子犬'], puppy: ['🐶', '子犬'], poppy: ['🌺', 'ケシの花'],
   present: ['🎁', 'プレゼント'], pleasant: ['😊', '気持ちのよい'],
-  really: ['', '本当に'], lily: ['', 'ユリ'], river: ['🏞️', '川'], liver: ['', '肝臓・レバー'],
+  really: ['', '本当に'], lily: ['🪷', 'ユリ'], river: ['🏞️', '川'], liver: ['🫀', '肝臓・レバー'],
   rode: ['🚲', '乗った'], load: ['📦', '荷物'], run: ['🏃', '走る'], ran: ['', '走った（runの過去）'],
   sad: ['😢', '悲しい'], said: ['💬', '言った'], same: ['🟰', '同じ'], shame: ['😳', 'はずかしい'],
   save: ['🆘', '救う・ためる'], shave: ['🪒', 'ひげをそる'],
@@ -1712,3 +1714,9 @@ export const PAIR_PIC: Record<string, [string, string]> = {
   boat: ['⛵', 'ボート'], vote: ['🗳️', '投票する'], walk: ['🚶', '歩く'], woke: ['🥱', '目が覚めた'], work: ['💼', '仕事'],
   wife: ['👰', '妻'], wipe: ['🧽', 'ふく'], shed: ['🏚️', '物置小屋'],
 };
+/** 🧸 clay pictures for Ship or Sheep words with no good emoji (file in public/vocab). Shown instead of PAIR_PIC's emoji. */
+export const PAIR_ART: Record<string, string> = {
+  ankle: 'obj-ankle', coal: 'obj-coal', drone: 'obj-drone', fig: 'obj-fig', lily: 'obj-lily',
+  liver: 'obj-liver', lighter: 'obj-lighter', boss: 'obj-boss', pound: 'obj-pound', itch: 'obj-itch',
+};
+

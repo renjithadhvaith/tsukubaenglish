@@ -26,3 +26,13 @@ describe('Ship or Sheep cards', () => {
     expect(pairs.some(([a, b, lab]) => lab === 'l / r' && ((a === 'lead' && b === 'red') || (a === 'red' && b === 'lead')))).toBe(false);
   });
 });
+
+import { existsSync } from 'node:fs';
+import { join } from 'node:path';
+import { PAIR_ART } from './phonics';
+describe('Ship or Sheep clay pictures', () => {
+  it('every PAIR_ART word is a pair word with a file in public/vocab', () => {
+    const words = new Set(pairs.flatMap(([a, b]) => [a, b]));
+    for (const [w, f] of Object.entries(PAIR_ART)) { expect(words.has(w), w).toBe(true); expect(existsSync(join(process.cwd(), 'public', 'vocab', f + '.svg')), f).toBe(true); }
+  });
+});
