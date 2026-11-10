@@ -5,6 +5,7 @@
    simple English + a little Japanese. Also: "You often …" patterns across games and the 🔁 Fix-my-blunders deck. */
 import { Board, RAYS, other, val, sqName, sqIndex, pieceName, colorOf, uci, type Color, type Move } from './chess';
 import { analyse, scoreMove, labelFor, chances, MATE, type Label, type Result } from './engine';
+import { bookMove } from './openings';
 
 export type HiColor = 'red' | 'orange' | 'blue' | 'yellow' | 'green' | 'purple';
 export type Hi = Record<number, HiColor[]>;
@@ -33,6 +34,14 @@ export function hanging(B: Board, me: Color): number[] {
     if (!defended(B, s) || Math.min(...at.map(a => val(B.b[a]))) < val(p)) out.push(s);
   }
   return out;
+}
+/** after the opponent moved a piece to `sq`: can `me` simply win it there? (no attackers → safe; only my king → safe if defended;
+    otherwise safe only if it is defended AND my cheapest attacker is worth at least as much) */
+export function landSafe(B: Board, sq: number, me: Color): boolean {
+  const mover = B.b[sq]; const my = B.attackers(sq, me); if (!my.length) return true;
+  const defenders = B.attackers(sq, other(me)).length; const nonKing = my.filter(a => B.b[a].toLowerCase() !== 'k');
+  if (!nonKing.length) return defenders > 0;
+  return defenders > 0 && Math.min(...nonKing.map(a => val(B.b[a]))) >= val(mover);
 }
 /** pieces and pawns of `me` with no defender at all (the "L" of CCT-L) */
 export function loosePieces(B: Board, me: Color): number[] {
@@ -108,7 +117,7 @@ export function cctl(fen: string, prevFen?: string, last?: Move): Facts {
         if (!B.moves().length) { const k = B.kingSq(me); const back = (k >> 3) === (me === 'w' ? 0 : 7) && 'rq'.includes(m.piece.toLowerCase()) && (m.to >> 3) === (k >> 3);
           F.threats.push({ kind: back ? 'backrank' : 'mate', text: back ? `Back-rank mate threat: ${san} would be checkmate! Your king has no escape square.` : `Mate threat: ${san} would be checkmate!`, arrows: [{ from: m.from, to: m.to, color: 'red' }], squares: [k], worth: 5000 }); }
       }
-      const safeLanding = chk || !B.attacked(m.to, me) || B.attackers(m.to, opp).length >= B.attackers(m.to, me).length && val(m.piece) <= 330;
+      const safeLanding = landSafe(B, m.to, me); // a threat only counts if the piece is not simply taken there (e.g. Bb4?? axb4)
       const hits = B.attacksFrom(m.to).filter(s => mine(B, s, me) && (B.b[s].toLowerCase() === 'k' || (B.b[s].toLowerCase() !== 'p' && (val(B.b[s]) > val(m.piece) || !defended(B, s)))));
       if (safeLanding && hits.length >= 2) {
         const pawn = m.piece.toLowerCase() === 'p'; const what = hits.map(s => B.b[s].toLowerCase() === 'k' ? 'king' : nameAt(B, s)).join(' and your ');
@@ -121,7 +130,7 @@ export function cctl(fen: string, prevFen?: string, last?: Move): Facts {
           break;
         }
       }
-      if ('rbq'.includes(m.piece.toLowerCase())) for (const t of linesOf(B, opp, m.to)) if (t.kind === 'pin' ? t.worth >= 150 : true) F.threats.push({ ...t, text: `${san} would ${t.kind === 'pin' ? 'pin' : 'skewer'}: ${t.text}`, worth: t.worth / 2 });
+      if (safeLanding && 'rbq'.includes(m.piece.toLowerCase())) for (const t of linesOf(B, opp, m.to)) if (t.kind === 'pin' ? t.worth >= 150 : true) F.threats.push({ ...t, text: `${san} would ${t.kind === 'pin' ? 'pin' : 'skewer'}: ${t.text}`, worth: t.worth / 2 });
       B.unmake();
     }
     B.unmakeNull();
@@ -199,7 +208,9 @@ export function reviewMove(fen: string, played: Move, opt: { spent?: number; ext
   let bestScore = res.score, playedScore = isBest ? Math.max(sm.score, res.score) : Math.min(sm.score, res.score);
   let source: Review['source'] = 'radar';
   if (opt.ext) { const sgn = me === 'w' ? 1 : -1; const a = opt.ext.after * sgn, b0 = opt.ext.before * sgn; playedScore = a; bestScore = Math.max(b0, a); source = opt.ext.from; }
-  const label = labelFor(bestScore, playedScore, isBest);
+  let label = labelFor(bestScore, playedScore, isBest);
+  /* 📖 known opening theory: our small engine is too shallow to judge it (it once called 2.c4 an inaccuracy) */
+  const bk = bookMove(fen, uci(played)); if (bk && (label === 'inaccuracy' || label === 'mistake')) label = 'good';
   const A = new Board(fen); A.make(played);
   const reply = sm.reply; const replySan = reply ? A.san(reply) : '';
   const types: ErrType[] = []; const explain: string[] = []; let pattern = ''; let lesson = '';
@@ -251,7 +262,8 @@ export function reviewMove(fen: string, played: Move, opt: { spent?: number; ext
     lesson = `You played the first move you saw; compare at least two candidate moves. ${bestSan} was better.`; explain.push(`${bestSan} was stronger.${bc}`, 'Before you move, find two candidate moves and compare them.');
   }
   if (bad && opt.spent !== undefined && opt.spent < 4 && (label === 'mistake' || label === 'blunder')) { types.push('fast'); explain.push(`You used only ${opt.spent} seconds on this move. Important moves need a CCT-L check!`); }
-  if (!bad) { lesson = label === 'best' ? (isBest ? 'Great! That was the best move.' : 'Great move! As good as the best one.') : `Good move. ${bestSan} was a little better.`; explain.push(label === 'best' ? 'Your move keeps everything safe.' : `${bestSan} was a little stronger, but your move is safe.`); }
+  if (!bad && bk) { lesson = `📖 Opening theory (book move): ${bk.why}`; explain.push('This move is in the opening book.'); }
+  else if (!bad) { lesson = label === 'best' ? (isBest ? 'Great! That was the best move.' : 'Great move! As good as the best one.') : `Good move. ${bestSan} was a little better.`; explain.push(label === 'best' ? 'Your move keeps everything safe.' : `${bestSan} was a little stronger, but your move is safe.`); }
   if (reply && bad) add(hi, reply.to, 'red');
   if (best && bad) add(hi, best.to, 'green');
   const deep = deepen(fen, played, best, reply, label, types, pattern, replySan, bestSan, opt.spent);

@@ -105,3 +105,28 @@ describe('v4: spoken moves, accuracy, ranks', () => {
     expect(rankOf({ games: 4, moves: 5, types: {}, saves: 0, labels: {}, stepsOk: 6, stepsAll: 10 }).next!.need).toContain('8 games');
   });
 });
+
+import { OPENINGS, leftBook, bookMove } from './openings';
+import { cctl as cctl2 } from './coach';
+describe('v5: openings + threat fix', () => {
+  it('every opening line and trap is legal', () => {
+    for (const o of OPENINGS) {
+      for (const L of o.lines) { const B = new Board(); for (const [san] of L.moves) { const m = B.parse(san); expect(m, `${o.id} ${L.name} ${san}`).toBeTruthy(); B.make(m!); } }
+      for (const t of o.traps) expect(parsePGN(t.moves)[0].error, `${o.id} trap`).toBeUndefined();
+    }
+    expect(OPENINGS.length).toBe(12);
+  });
+  it('finds where a game leaves the book', () => {
+    const g = parsePGN('1. e4 c6 2. Nf3 d5')[0]; const L = leftBook(g.plies.map(p => p.fenBefore), g.plies.map(p => p.uci));
+    expect(L.opening!.id).toBe('caro'); expect(L.ply).toBe(2); expect(bookMove(new Board().fen(), 'e2e4')).toBeTruthy();
+  });
+  it('book moves are never called inaccuracies (2.c4 in the Queen’s Gambit)', () => {
+    const B = new Board(); B.make(B.parse('d4')!); B.make(B.parse('d5')!); const r = reviewMove(B.fen(), B.parse('c4')!);
+    expect(['best', 'good']).toContain(r.label); expect(r.lesson).toContain('book');
+  }, 20000);
+  it('no fake threat when the attacking piece would just be taken (…Bb4?? axb4)', () => {
+    const g = parsePGN('1. e4 c6 2. Nf3 d5 3. exd5 cxd5 4. a3 Nc6 5. d4 e6 6. Nc3 Nf6 7. Bg5 Be7 8. Bb5 Bd7')[0];
+    const B = new Board(g.plies[15].fenBefore); B.make(g.plies[15].move);
+    const F = cctl2(B.fen()); expect(F.threats.some(t => t.text.startsWith('Bb4'))).toBe(false);
+  });
+});
