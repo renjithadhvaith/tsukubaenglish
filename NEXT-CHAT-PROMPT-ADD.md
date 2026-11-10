@@ -116,3 +116,9 @@
 - Main tabs: 🛡️ Blunder Radar · ⚔️ Sparring (🎟️4) · 👁️ Blink (🎟️2) · 📖 Openings (🎟️4); home button 🧩 Shape drills (🎟️2). Teacher: no questions. Report: "🧩 Drill this shape" in the coach card, key moments show 🧠 Why did I miss it? + 🧩 Drill button; dashboard "🧠 Why I miss things" + "Drill my weakest shape".
 - Rapid mode description updated (King · Lines · Loose). Tests: 48 pass. Browser (390 px): Blink full game (scores, record, confetti), drills (right + wrong), Nemesis sparring 8 moves → report with why lines; no page errors.
 - Ideas not built yet: Blink "Blitz 60 s" mode, class leaderboard on the TV, Nemesis memory across sessions per student.
+
+## 11 Nov 2026 (05:10): Ship or Sheep clay pictures
+- Renjith asked to use github.com/Sandflow-ai/sand3d assets. Not possible from this session: sand3d is Python programs rendered with Blender (bpy), its object sets are on Hugging Face (blocked here, and the sandbox has no package installs). public/vocab/README.md also says "no third-party art". So we drew them with our own clay rig instead (he chose the easier/cheaper way).
+- 10 new pictures in `scripts/vocab-art.py` → public/vocab: obj-ankle, obj-coal, obj-drone, obj-fig, obj-lily, obj-liver, obj-lighter, obj-boss, obj-pound, obj-itch (FIT frames added).
+- Linked by `PAIR_ART` in data/phonics.ts (not vocabEmoji.ts: its test only allows units.ts words). sounds.tsx shows `<img class="sd-pic sd-art">` for those words. PAIR_PIC now also has a fallback emoji for them. pairPics.test.ts checks that each PAIR_ART word is a pair word and the file exists.
+- Still Japanese-only (on purpose, abstract words): but, bet, bit, each, is, so, than, then, really, some, much, … (35).
