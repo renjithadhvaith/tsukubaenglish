@@ -94,9 +94,9 @@ function Word({ it, big = false, hideWord = false, loud = null }: { it: Item; bi
     </div>
   );
 }
-function ToolLink({ k }: { k: 'garden' | 'forge' | 'scope' }) {
+function ToolLink({ k, hash = '' }: { k: 'garden' | 'forge' | 'scope'; hash?: string }) {
   const t = TOOL_LINKS[k];
-  return <a className="sd-tool" href={t.url} target="_blank" rel="noopener noreferrer">{t.emoji} Learn more in {t.name} ↗</a>;
+  return <a className="sd-tool" href={t.url + hash} target="_blank" rel="noopener noreferrer">{t.emoji} Learn more in {t.name} ↗</a>;
 }
 function Head({ r, rounds, score, children }: { r: number; rounds: number; score: number; children?: any }) {
   return <div className="u-stats"><span>Round {Math.min(r + 1, rounds)} / {rounds}</span><span>⭐ {score}</span>{children}</div>;
@@ -198,6 +198,7 @@ const PAIR_TIPS: Record<string, string> = {
   'u (book) / oo (moon)': 'Book: short, soft “u”. Moon: lips forward, long “oo”.',
   'ir (bird) / ar (car)': 'Bird: middle of the mouth, tongue curled. Car: mouth wide open.',
   'ar (car) / ir (bird)': 'Car: mouth wide open. Bird: middle of the mouth, tongue curled.',
+  'aw (ball) / ir (bird)': 'Walk: round lips, tongue back. Work: lips relaxed, tongue in the middle. (walk はくちびるを丸く、work は丸めない)',
   'e (bed) / a (cat)': 'Bed: like え. Cat: open wider, between あ and え.',
   'o (boat) / aw (ball)': 'Boat: slide お → う. Ball: round lips, one long “aw”.',
 };
@@ -258,7 +259,9 @@ export function ShipSheep({ ctx }: { ctx: GameCtx }) {
         ))}
       </div>
       <div className="u-row"><button className="u-btn" onClick={() => play(0.8)}>🔊 Again</button><button className="u-btn" onClick={() => play(0.5)}>🐢 Slow</button>{solved && <button className="u-btn" onClick={() => speakSeq([cards[0].w, cards[1].w, cards[0].w, cards[1].w], 0.7)}>🔁 Hear both</button>}</div>
-      {solved && <div className="sd-explain">{PAIR_TIPS[cur.lab] || 'Only one sound is different. Can you hear it?'}<br /><b>Your turn:</b> say both words to a partner. Can they tell which one you said? <span lang="ja">ペアに言ってみよう！</span><div className="u-row"><ToolLink k={/^[a-z] \/ |^(s|z) \/ th/.test(cur.lab) ? 'forge' : 'garden'} /></div></div>}
+      {solved && <div className="sd-explain">{PAIR_TIPS[cur.lab] || 'Only one sound is different. Can you hear it?'}<br /><b>Your turn:</b> say both words to a partner. Can they tell which one you said? <span lang="ja">ペアに言ってみよう！</span><div className="u-row">{(() => { const d = diffPhones(cards[0].w, cards[1].w); const [pa, pb] = d ? d.map(x => ARPA[x] || x) : ['', ''];
+        /* 11 Nov 2026: vowel pairs open The Sound Garden on exactly this contrast (#pair=æ,ʌ) */
+        return VOWELS[pa] && VOWELS[pb] ? <ToolLink k="garden" hash={'#pair=' + encodeURIComponent(pa + ',' + pb)} /> : <ToolLink k={/^[a-z] \/ |^(s|z) \/ th/.test(cur.lab) ? 'forge' : 'garden'} />; })()}</div></div>}
       {solved && <PairCompare a={cards[0].w} b={cards[1].w} />}
       {solved && <NextBtn last={r + 1 >= rounds.length} onClick={next} />}
     </div>
