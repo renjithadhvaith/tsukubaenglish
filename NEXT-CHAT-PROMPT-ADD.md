@@ -67,3 +67,10 @@
 - Report: 🔀 turning point (biggest swing, tappable), 🏅 Radar rank (Cadet → Scout → Captain → Admiral from games + CCT-L % + saves; `rankOf` in coach.ts), 📋 Copy summary, 🔁 "CCT-L again here" on each mistake row.
 - 📚 My games: last 12 reviewed games per profile (`radar.games` / `radar.t.games`), reopen the full report.
 - 👨‍🏫 Teacher profile: shown only when `useLocks().teacher`; keys `radar.t.*` (stats, deck, games, usernames); no English questions. Students never see it.
+
+## 10 Nov 2026 (21:00): v5 — Openings tab + threat fix
+- Bug (Renjith's screenshot): "Bb4 would pin" was shown although a3xb4 just wins the bishop. New `landSafe()` in coach.ts: a move-made threat (fork, pin, skewer) only counts if the piece is not simply taken on its square.
+- New `openings.ts` (12 openings: Italian, London, Queen's Gambit, King's Indian, Caro-Kann, Scandinavian, French, Sicilian, Ruy López, Vienna, Pirc, Slav; main line + 1 variation + 1 trap each, a "why" for every move, overview fields). `book()`, `bookMove()`, `leftBook()`.
+- New `RadarOpenings.tsx`: 📖 Openings tab (4 questions, teacher 0). Search, ★ repertoire, status 🌱 Learning / 🔁 Needs review / 🏆 Mastered, progress %. Study: 💡 Understand (overview + move stepper with Purpose/Plan/Watch out + 🔊 + 🪤 traps), 🧠 Memorize (wrong move → "Why is this move wrong?" chips → main-line move + why + engine verdict; missed positions repeat at the end and are kept as weak until a later 🎯 Review), ♟️ Play (app deviates: TRAP moves first, then the other line, engine only at advanced; ⚡ quick CCT-L button), 🎯 Review (weak positions). Storage `radar.rep` / `radar.t.rep`.
+- Blunder Radar: 📖 badge on book moves; book moves are never labelled inaccuracy/mistake (the shallow engine called 2.c4 an inaccuracy); report "📖 Opening check" (which opening, where theory ended, who left it, verdict, "Practise the … ▶").
+- Content fixes found by the engine sweep: Italian 3…Nd4 advice (4.Nxe5 is good; the trap is 5.Nxf7??), London …Qb6 line (now 4.Nc3 Qxb2 5.Nb5 Na6 6.Rb1).
