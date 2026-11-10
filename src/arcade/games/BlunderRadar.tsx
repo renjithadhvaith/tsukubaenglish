@@ -8,12 +8,13 @@
    Modes: 🧭 Guided (full check every move) · ⚡ Rapid (3-second check) · 🎯 Critical moments (stops only when it matters).
    Engine: our own small one (engine.ts, not GPL) + Lichess cloud evaluation when online (opening positions). */
 import { useEffect, useMemo, useRef, useState } from 'react';
-import { Board, sqName, uci, type Move } from './chess';
+import { Board, sqName, uci, sanWords, pieceName, type Move } from './chess';
 import { parsePGN, gameTitle, type Game } from './pgn';
 import { cctl, stepMarks, threatAnswerOk, THREAT_CHOICES, reviewMove, isCritical, addGame, emptyStats, patternLines, addCards, dueCards, gradeCard, deckMoveOk, ERR_NAME, LABEL_INFO, GLOSS, type Facts, type Review, type Stats, type Card, type Ext } from './coach';
 import { fmtScore, MATE } from './engine';
 import { chessComGames, chessComByUrl, lichessGames, splitRefs, friendlyError, cloudEval, SAMPLES, type GameRef } from './importers';
-import { RadarBoard } from './RadarBoard';
+import { RadarBoard, THEMES, readTheme, saveTheme } from './RadarBoard';
+import { Piece } from './RadarPieces';
 import { Gate, type Hooks, type Q } from './funzone';
 import { store } from '../lib/core';
 import { say } from '../lib/speech';
@@ -149,8 +150,8 @@ function ColorPick({ game, hint, onPick, onBack }: { game: Game; hint?: 'w' | 'b
       <p className="u-small u-center">{gameTitle(game)}</p>
       <h3 className="u-center">Which color did you play? <span lang="ja">あなたはどっちの色？</span></h3>
       <div className="rb-cbtns">
-        <button className={'rb-cbtn w' + (hint === 'w' ? ' hint' : '')} onClick={() => onPick('w')}><span>♔</span>White<small>{H.White || ''}</small></button>
-        <button className={'rb-cbtn b' + (hint === 'b' ? ' hint' : '')} onClick={() => onPick('b')}><span>♚</span>Black<small>{H.Black || ''}</small></button>
+        <button className={'rb-cbtn w' + (hint === 'w' ? ' hint' : '')} onClick={() => onPick('w')}><span className="rb-cpiece"><Piece p="K" /></span>White<small>{H.White || ''}</small></button>
+        <button className={'rb-cbtn b' + (hint === 'b' ? ' hint' : '')} onClick={() => onPick('b')}><span className="rb-cpiece"><Piece p="k" /></span>Black<small>{H.Black || ''}</small></button>
       </div>
       {hint && <p className="u-small u-center">The site says you were {hint === 'w' ? 'White' : 'Black'}. Tap your color to start.</p>}
       <div className="u-row"><button className="u-btn" onClick={onBack}>⬅ Back</button></div>
@@ -179,6 +180,7 @@ function Play({ game, you, mode, onPoints, points, onEnd, onQuit }: { game: Game
   const [saves, setSaves] = useState(0); const [steps, setSteps] = useState({ ok: 0, all: 0 });
   const [speed, setSpeed] = useState<number>(() => store.get('radar.speed', 700));
   const [paused, setPaused] = useState(false);
+  const [theme, setTheme] = useState<string>(readTheme); const nextTheme = () => { const ks = Object.keys(THEMES); const t = ks[(ks.indexOf(theme) + 1) % ks.length]; setTheme(t); saveTheme(t); };
   /* checklist state */
   const [si, setSi] = useState(0); const [F, setF] = useState<Facts | null>(null); const [ans, setAns] = useState<any>(null); const [picked, setPicked] = useState<number[]>([]);
   const [sel, setSel] = useState<number | null>(null); const [intent, setIntent] = useState<Move | null>(null); const [guess, setGuess] = useState<Move | 'none' | null>(null); const [intRev, setIntRev] = useState<Review | null>(null);
@@ -263,8 +265,9 @@ function Play({ game, you, mode, onPoints, points, onEnd, onQuit }: { game: Game
   const H = game.headers; const oppName = you === 'w' ? H.Black : H.White;
   return (
     <div className="rb-wrap rb-play">
-      <div className="rb-hud"><span>{MODES[mode].icon} {MODES[mode].name}</span><span>vs {oppName || 'opponent'}</span><span>⭐ {points}</span><span className="rb-prog" aria-label={`${pct}%`}><i style={{ width: pct + '%' }} /></span></div>
-      <RadarBoard board={new Board(boardFen).b} flip={you === 'b'} hi={hi} arrows={arrows} last={last} sel={sel} dots={dots} picked={picked} onTap={onTap} />
+      <div className="rb-hud"><span>{MODES[mode].icon} {MODES[mode].name}</span><span>vs {oppName || 'opponent'}</span><span>⭐ {points}</span><span className="rb-prog" aria-label={`${pct}%`}><i style={{ width: pct + '%' }} /></span><button className="u-btn rb-theme" onClick={nextTheme} aria-label="Board colours">🎨 {THEMES[theme].name}</button></div>
+      <RadarBoard theme={theme} board={new Board(boardFen).b} flip={you === 'b'} hi={hi} arrows={arrows} last={last} sel={sel} dots={dots} picked={picked} onTap={onTap} />
+      {sel !== null && view === null && <p className="rb-selname" aria-live="polite">👆 {(() => { const P = new Board(boardFen).b[sel]; return P ? `${P === P.toUpperCase() ? 'White' : 'Black'} ${pieceName(P)} on ${sqName(sel)}` : ''; })()} <span className="u-small">→ tap a green dot</span></p>}
       {view !== null && <div className="rb-viewbar"><span>👀 Looking at move {Math.ceil(view / 2)}{view % 2 ? '' : '…'}</span><button className="u-btn" onClick={() => { setView(null); setWhy(null); }}>▶ Back to the game</button></div>}
 
       {view === null && <div className="rb-panel" aria-live="polite">
@@ -333,7 +336,7 @@ function LineStepper({ line, flip, good = false }: { line: any; flip: boolean; g
     <div className="rb-stepper">
       <RadarBoard small board={new Board(line.fens[i]).b} flip={flip} last={m} arrows={m ? [{ from: m.from, to: m.to, color }] : []} label="Line board" />
       <div className="rb-scap">
-        <p className="u-small"><b>{i}/{n}</b> {i === 0 ? 'Start position. Press ▶' : <><b>{who === 'you' ? '🙂 You' : '😈 Them'}: {line.san[i - 1]}</b> — {line.notes[i - 1]}</>}</p>
+        <p className="u-small"><b>{i}/{n}</b> {i === 0 ? 'Start position. Press ▶' : <><b>{who === 'you' ? '🙂 You' : '😈 Them'}: {line.san[i - 1]}</b> <button className="rb-say" onClick={() => say(sanWords(line.san[i - 1]))} aria-label="Say the move">🔊</button> <i className="u-small">{sanWords(line.san[i - 1])}</i> — {line.notes[i - 1]}</>}</p>
         <div className="rb-sbtns"><button className="u-btn" onClick={() => { setAuto(false); setI(0); }} disabled={!i} aria-label="Start">⏮</button><button className="u-btn" onClick={() => { setAuto(false); setI(x => Math.max(0, x - 1)); }} disabled={!i} aria-label="Back">◀</button><button className="u-btn u-main" onClick={() => { setAuto(false); setI(x => Math.min(n, x + 1)); }} disabled={i >= n} aria-label="Next move">▶</button><button className="u-btn" onClick={() => { if (i >= n) setI(0); setAuto(a => !a); }} aria-label="Play all">{auto ? '⏸' : '▶▶'}</button></div>
         {i >= n && <p className={'rb-mat' + (line.net < 0 || (line.mate && !good) ? ' bad' : ' ok')}>{line.mat}</p>}
       </div>
@@ -352,7 +355,7 @@ function WhyCard({ r, n, intent, intRev, you, onNext, nextLabel = 'Next ▶' }: 
   return (
     <div className="rb-card">
       <p className="rb-label" style={{ borderColor: L.color }}><span style={{ background: L.color }}>{L.icon} {L.en}</span> <span lang="ja" className="u-small">{L.ja}</span></p>
-      <p><b>You played {mv} {r.playedSan}</b>{r.spent !== undefined ? <span className="u-small"> · ⏱️ {r.spent}s</span> : null}</p>
+      <p><b>You played {mv} {r.playedSan}</b> <button className="rb-say" onClick={() => say('You played: ' + sanWords(r.playedSan))} aria-label="Say the move">🔊</button> <span className="u-small">{sanWords(r.playedSan)}</span>{r.spent !== undefined ? <span className="u-small"> · ⏱️ {r.spent}s</span> : null}</p>
       <p className="u-small">Evaluation (your view): {fmtScore(r.bestScore)} → {fmtScore(r.playedScore)} {r.source === 'cloud' ? '· Lichess cloud' : r.source === 'pgn' ? '· from the game file' : '· Radar engine'}</p>
       {saved && <p className="rb-save">🛡️ Radar save! Your checked move {intRev!.playedSan} was safe. +30</p>}
       {intRev && intent && uci(intent) !== uci(r.played) && !saved && <p className="u-small">Your radar move was <b>{intRev.playedSan}</b>: {LABEL_INFO[intRev.label].icon} {LABEL_INFO[intRev.label].en}{intRev.replySan ? ` (their best reply: ${intRev.replySan})` : ''}.</p>}

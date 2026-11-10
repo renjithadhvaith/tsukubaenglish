@@ -199,3 +199,16 @@ export class Board {
 
 /** a short readable description of a piece on a square: "your bishop on c4" */
 export const pieceOn = (b: Board, s: number) => `${pieceName(b.b[s])} on ${sqName(s)}`;
+
+/** a move in spoken English: "Nxf7+" → "Knight takes f7, check" (for 🔊 buttons: chess English practice) */
+export function sanWords(san: string): string {
+  if (!san) return '';
+  const end = /#$/.test(san) ? ', checkmate!' : /\+$/.test(san) ? ', check' : '';
+  const s = san.replace(/[+#!?]+$/, '');
+  if (s === 'O-O') return 'Castles kingside' + end;
+  if (s === 'O-O-O') return 'Castles queenside' + end;
+  const m = /^([NBRQK])?([a-h])?([1-8])?(x)?([a-h][1-8])(?:=([NBRQ]))?$/.exec(s); if (!m) return san;
+  const P: Record<string, string> = { N: 'Knight', B: 'Bishop', R: 'Rook', Q: 'Queen', K: 'King' };
+  const who = m[1] ? P[m[1]] + (m[2] && m[3] ? ` from ${m[2]}${m[3]}` : m[2] ? ` on the ${m[2]}-file` : m[3] ? ` on rank ${m[3]}` : '') : (m[4] ? `${m[2]} pawn` : 'Pawn');
+  return `${who} ${m[4] ? 'takes' : 'to'} ${m[5]}${m[6] ? `, becomes a ${P[m[6]].toLowerCase()}` : ''}${end}`;
+}
