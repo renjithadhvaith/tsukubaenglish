@@ -24,4 +24,16 @@
 - Bank fixes: pull no longer shows 🫸 (a pushing hand), right shows ➡️, thing shows もの.
 - `sounds.tsx`: `pairCard()` builds every card from PAIR_PIC. New CSS `.sd-jabig`, `.sd-pairja` in `sounds.css`.
 - New test `src/arcade/data/pairPics.test.ts` (runs with `bun test`): every pair word has a card, the two words of a pair never share a picture or meaning, no ear, no rare words.
-- Still to do: chess trainer for JHS (plan sent 10 Nov; waiting for "go").
+
+## 10 Nov 2026 (evening): 🛡️ Blunder Radar (chess trainer, stage 1)
+
+- New Fun Zone game `radar` ("Play Chess: Train Your Blunder Radar"). Folder `src/arcade/games/radar/`. It is lazy-loaded from `funzone.tsx` (`BlunderRadarFZ`), so the main bundle stays light (about 25 KB gzip, only when opened).
+- No new packages and no GPL code. Our own chess rules (`chess.ts`, perft-tested), PGN reader (`pgn.ts`: clocks `%clk`, evals `%eval`, variations, several games), small engine (`engine.ts`: alpha-beta, depth 4–5, about 0.4 s per position), coach (`coach.ts`), importers (`importers.ts`), board (`RadarBoard.tsx`), screen (`BlunderRadar.tsx`), `radar.css`, tests `radar.test.ts` (`bun test`).
+- Flow: answer English questions (🎟️ 3; 5 for Critical) → load a game (chess.com username or game link, Lichess username or link, paste PGN, .pgn file, 3 offline sample games) → "Which color did you play?" → replay stops on each of the student's moves → glowing "PAUSE — RUN CCT-L CHECK" → What changed? / Checks / Captures / Threats (chips) / Loose pieces (tap) / your move (tap) / their best reply (tap or "No danger") → reveal (label, eval, better move, best reply, error type, simple-English explanation, one-line lesson with 🔊, Japanese glossary).
+- Every student move gets a badge (CCT-L ✅ 👍 🟡 🟠 🔴). Double-tap a move for the "why" card. "🛡️ Radar save" (+30) when the student's checked move was safe but the game move was a mistake.
+- Modes: 🧭 Guided (every move), ⚡ Rapid (3 prompts), 🎯 Critical moments (stops on checks, captures, queen and king moves, pawn breaks, loose pieces, big swings).
+- After the game: 2 more questions → Blunder Report (counts, each mistake with before/after boards, error types) → "You often…" patterns across games (`radar.stats` on the device) → 🔁 Fix my blunders deck (`radar.deck`, spaced repetition 0/1/3/7/16/35 days).
+- "Played too quickly" comes from chess.com / Lichess clock times. Online, the first 30 plies also ask the free Lichess cloud eval (stronger numbers in openings); after one network failure it stops asking for 10 minutes.
+- Help text in `help.tsx` (radar), FUN_JA and FZ_INFO in `funzone.tsx`.
+- Not tested here: real chess.com / Lichess downloads (this sandbox has no internet). The browser test used sample and pasted games at Pixel and laptop size.
+- Next stages: Openings tab (Understand → Memorize → Play), repertoire tracker, "unlock after N English questions" button on the lesson-complete screen.
