@@ -51,7 +51,7 @@ export function loosePieces(B: Board, me: Color): number[] {
 }
 
 /** pins and skewers by `by` sliders right now (optionally only from one square) */
-function linesOf(B: Board, by: Color, only?: number): Threat[] {
+export function linesOf(B: Board, by: Color, only?: number): Threat[] {
   const out: Threat[] = []; const me = other(by);
   for (let s = 0; s < 64; s++) {
     if (only !== undefined && s !== only) continue;
@@ -186,7 +186,7 @@ export const ERR_NAME: Record<ErrType, { en: string; ja: string; often: string }
 };
 export type Review = {
   label: Label; played: Move; playedSan: string; best: Move | null; bestSan: string; bestScore: number; playedScore: number;
-  reply: Move | null; replySan: string; types: ErrType[]; pattern: string; lesson: string; explain: string[]; arrows: Arrow[]; hi: Hi; spent?: number; source: 'radar' | 'pgn' | 'cloud';
+  reply: Move | null; replySan: string; types: ErrType[]; pattern: string; lesson: string; explain: string[]; arrows: Arrow[]; hi: Hi; spent?: number; source: 'radar' | 'pgn' | 'cloud' | 'sf';
   deep: Deep;
 };
 /** the full picture of a move: why it looked good, what went wrong (played out), which CCT-L step catches it, why the better move works */
@@ -197,7 +197,7 @@ export function bestFor(fen: string): Result { const k = fen.split(' ').slice(0,
 
 /** review one move of the side to move. `ext` = a stronger outside evaluation (Lichess cloud or the PGN's %eval), white's view:
     before = the position before the move, after = after it, best = its best move (uci) */
-export type Ext = { before: number; after: number; best?: string; from: 'cloud' | 'pgn' };
+export type Ext = { before: number; after: number; best?: string; from: 'cloud' | 'pgn' | 'sf' };
 export function reviewMove(fen: string, played: Move, opt: { spent?: number; ext?: Ext } = {}): Review {
   const B = new Board(fen); const me = B.turn; const opp = other(me);
   const res = bestFor(fen); let best = res.best;

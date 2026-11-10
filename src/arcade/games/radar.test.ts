@@ -114,7 +114,7 @@ describe('v5: openings + threat fix', () => {
       for (const L of o.lines) { const B = new Board(); for (const [san] of L.moves) { const m = B.parse(san); expect(m, `${o.id} ${L.name} ${san}`).toBeTruthy(); B.make(m!); } }
       for (const t of o.traps) expect(parsePGN(t.moves)[0].error, `${o.id} trap`).toBeUndefined();
     }
-    expect(OPENINGS.length).toBe(12);
+    expect(OPENINGS.length).toBe(22); expect(new Set(OPENINGS.map(o => o.id)).size).toBe(22);
   });
   it('finds where a game leaves the book', () => {
     const g = parsePGN('1. e4 c6 2. Nf3 d5')[0]; const L = leftBook(g.plies.map(p => p.fenBefore), g.plies.map(p => p.uci));
@@ -129,4 +129,87 @@ describe('v5: openings + threat fix', () => {
     const B = new Board(g.plies[15].fenBefore); B.make(g.plies[15].move);
     const F = cctl2(B.fen()); expect(F.threats.some(t => t.text.startsWith('Bb4'))).toBe(false);
   });
+});
+
+/* ---------------- v6 (Nov 2026): Batch A (think), Batch B (stats), teacher Stockfish ---------------- */
+import { whatChanged, oppIdea, givesResource, complexMove, deepTriggers, weaknesses, analyseCandidate } from './radarThink';
+import { categorize, keyMoments, coachMessage, summarySentence, dashboard, applyFilters, openClass, phaseOf, tcBucket, resultFor, CATS, gameRecords } from './radarStats';
+import { sfEnable, sfSetTeacher, sfActive, sfPair, sfReset, sfAnalyse } from './sfEngine';
+import { quickEval } from './coach';
+const after = (pgn: string) => { const g = parsePGN(pgn)[0]; const l = g.plies[g.plies.length - 1]; const B = new Board(l.fenBefore); B.make(l.move); return { g, prev: l.fenBefore, fen: B.fen(), last: l.move }; };
+describe('v6 Batch A: what changed, their idea, safety', () => {
+  it('sees the defender that left (…Nd4 leaves e5 loose)', () => {
+    const { prev, fen, last } = after('1. e4 e5 2. Nf3 Nc6 3. Bc4 Nd4');
+    const C = whatChanged(prev, fen, last, cctl(fen, prev, last));
+    expect(C.truth).toContain('defender'); expect(C.truth).toContain('loose'); expect(C.truth).not.toContain('nothing');
+  });
+  it('reads a check as an attack on the king', () => {
+    const { prev, fen, last } = after('1. e4 e5 2. f4 Bc5 3. fxe5 Qh4+');
+    expect(oppIdea(prev, fen, last).truth).toContain('kingatk');
+  });
+  it('names the free piece in the confirm warning and flags complicated moves', () => {
+    const B = new Board(); B.make(B.parse('e4')!); B.make(B.parse('e5')!); B.make(B.parse('Nf3')!);
+    const r = reviewMove(B.fen(), B.parse('Qh4')!); /* the queen walks into Nxh4 */
+    const R = givesResource(r); expect(R.yes).toBe(true); expect(R.what).toBe('a free queen');
+    expect(complexMove(B.fen(), B.parse('Qh4')!)).toContain('sacrifice'); expect(complexMove(B.fen(), B.parse('Qf6')!)).toBe('a queen move'); expect(complexMove(B.fen(), B.parse('Nc6')!)).toBeNull();
+  }, 20000);
+  it('Deep Think triggers when you are in check, and finds weaknesses', () => {
+    const { fen } = after('1. e4 e5 2. f4 Bc5 3. fxe5 Qh4+');
+    expect(deepTriggers(fen, cctl(fen)).some(t => /check/i.test(t.text))).toBe(true);
+    const W = weaknesses(fen, 'me'); expect(Array.isArray(W.all)).toBe(true);
+    const c = analyseCandidate(fen, new Board(fen).parse('g3')!); expect(c.san).toBe('g3'); expect(c.rev.replySan).toBeTruthy();
+  }, 30000);
+});
+describe('v6 Batch B: categories, key moments, coach, dashboard', () => {
+  it('helpers: phase, time control, result', () => {
+    expect(phaseOf(new Board().fen())).toBe('opening'); expect(phaseOf('8/5k2/8/8/8/8/2K5/4R3 w - - 0 50')).toBe('endgame');
+    expect(tcBucket('60+0')).toBe('bullet'); expect(tcBucket('180+2')).toBe('blitz'); expect(tcBucket('600+0')).toBe('rapid'); expect(tcBucket('')).toBe('unknown');
+    expect(resultFor('1-0', 'w')).toBe('win'); expect(resultFor('1-0', 'b')).toBe('loss'); expect(resultFor('1/2-1/2', 'b')).toBe('draw');
+  });
+  it('a mistake with 10 seconds left is a time-pressure error', () => {
+    const { prev } = after('1. e4 e5 2. Nf3 Nc6 3. Bc4 Nd4'); const B = new Board(prev);
+    const fen = (() => { const X = new Board(prev); X.make(X.parse('Nd4')!); return X.fen(); })();
+    const r = reviewMove(fen, new Board(fen).parse('Nxe5')!);
+    const bad = { ...r, label: 'mistake' as const };
+    expect(categorize(bad, { fen, ply: 6, clkLeft: 10, base: 180 }).cat).toBe('time');
+    expect(categorize(bad, { fen, ply: 6, clkLeft: 170, base: 180, spent: 1 }).cat).toBe('attention');
+    expect(B.turn).toBe('b');
+  }, 20000);
+  it('finds the collapse plus the move before and after, and one coach message', () => {
+    const g = parsePGN(SAMPLES[0].pgn)[0]; const fens = g.plies.map(p => p.fenBefore); const L = g.plies[g.plies.length - 1]; const E = new Board(L.fenBefore); E.make(L.move); fens.push(E.fen());
+    const reviews: any = {}; g.plies.forEach((p, i) => { if (new Board(p.fenBefore).turn === 'w') reviews[i] = reviewMove(p.fenBefore, p.move, { spent: p.spent }); });
+    const K = keyMoments(g.plies, 'w', reviews, fens.map(f => quickEval(f)))!;
+    expect(K).toBeTruthy(); expect(['mistake', 'blunder']).toContain(reviews[K.collapse].label); expect(K.before).toBeLessThan(K.collapse); expect(K.after).toBeGreaterThan(K.collapse);
+    const recs = gameRecords(g, 'w', reviews, 'g0', 'Italian Game', '2026.11.10'); expect(recs.length).toBeGreaterThan(0);
+    const c = coachMessage(recs); expect(c.cat).toBeTruthy(); expect(c.en).toBe(CATS[c.cat!].coach);
+    expect(coachMessage([]).cat).toBeNull();
+    const D = dashboard(recs); expect(D.n).toBe(recs.length); expect(applyFilters(recs, { color: 'b' }).length).toBe(0);
+  }, 60000);
+  it('summary sentence for repeated forks and loose pieces after captures', () => {
+    const base: any = { gid: 'a', date: '', color: 'w', opening: 'x', tc: 'blitz', result: 'loss', ply: 10, moveNo: 6, san: 'Nxe5', label: 'blunder', piece: 'knight', square: 'e5', area: '', phase: 'middlegame', situation: 'balanced', timeTrouble: false, kind: 'missed', lesson: '' };
+    const recs = [{ ...base, id: '1', cat: 'tactic', motif: 'knight fork', capture: false }, { ...base, id: '2', gid: 'b', cat: 'tactic', motif: 'knight fork', capture: false }, { ...base, id: '3', cat: 'loose', motif: 'hanging piece', capture: true }, { ...base, id: '4', gid: 'b', cat: 'loose', motif: 'hanging piece', capture: true }];
+    const s = summarySentence(recs); expect(s).toContain('knight forks'); expect(s).toContain('undefended after captures'); expect(s).toContain('recapture');
+  });
+  it('opening practice: knowledge / blunder / attention / strategic', () => {
+    const r = (label: string, types: string[] = []) => ({ label, types } as any);
+    expect(openClass(r('good'), { wasBook: true, usedCct: false })).toBeNull();
+    expect(openClass(r('inaccuracy'), { wasBook: true, usedCct: false })).toBe('knowledge');
+    expect(openClass(r('blunder', ['fork']), { wasBook: false, usedCct: true })).toBe('blunder');
+    expect(openClass(r('blunder', ['fork']), { wasBook: false, usedCct: false })).toBe('attention');
+    expect(openClass(r('mistake'), { wasBook: false, usedCct: true })).toBe('strategic');
+  });
+});
+describe('v6 teacher-only Stockfish (fake UCI worker)', () => {
+  const fake = () => { const w: any = { onmessage: null, onerror: null, terminate() {}, postMessage(m: string) {
+    const send = (d: string) => setTimeout(() => w.onmessage && w.onmessage({ data: d }), 1);
+    if (m === 'uci') send('uciok'); else if (m.startsWith('position fen')) w.fen = m.slice(13);
+    else if (m.startsWith('go')) { const white = w.fen.split(' ')[1] === 'w'; send(`info depth 12 score cp ${white ? 35 : -20} pv e2e4 e7e5`); send('bestmove e2e4 ponder e7e5'); } } }; return w; };
+  it('students never use it; the teacher gets white-view evaluations', async () => {
+    sfReset(); sfSetTeacher(false); await sfEnable(true, fake);
+    expect(sfActive()).toBe(false); expect(await sfAnalyse(new Board().fen(), 10)).toBeNull();
+    sfSetTeacher(true); expect(sfActive()).toBe(true);
+    const B = new Board(); const f0 = B.fen(); B.make(B.parse('e4')!);
+    const P = await sfPair(f0, B.fen()); expect(P).toEqual({ before: 35, after: 20, best: 'e2e4', from: 'sf' });
+    await sfEnable(false); expect(sfActive()).toBe(false); sfReset();
+  }, 20000);
 });

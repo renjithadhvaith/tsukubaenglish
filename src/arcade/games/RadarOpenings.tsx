@@ -9,6 +9,8 @@ import { OPENINGS, type Opening } from './openings';
 import { reviewMove, cctl, stepMarks, LABEL_INFO, type Review } from './coach';
 import { analyse } from './engine';
 import { parsePGN } from './pgn';
+import { openClass, OPEN_CLASS, type OpenClass } from './radarStats';
+import { oppIdea } from './radarThink';
 import { RadarBoard } from './RadarBoard';
 import { store } from '../lib/core';
 import { say } from '../lib/speech';
@@ -197,11 +199,12 @@ function Memorize({ o, li, color, level, setRep, onPoints, onBack }: any) {
 /* ---------- ♟️ Play the opening (deviations, traps, CCT-L) ---------- */
 function PlayOpening({ o, li, color, level, setRep, onPoints, onBack }: any) {
   const { moves: lineMoves } = useMemo(() => lineFens(o, li), [o, li]); const N = Math.min(lineMoves.length, LEN[level as Level]);
-  const [fen, setFen] = useState(new Board().fen()); const [hist, setHist] = useState<{ san: string; m: Move; book: boolean; mine: boolean; label?: string }[]>([]);
+  const [fen, setFen] = useState(new Board().fen()); const [hist, setHist] = useState<{ san: string; m: Move; book: boolean; mine: boolean; label?: string; cls?: OpenClass | null }[]>([]);
+  const [prev, setPrev] = useState<string | null>(null); const [usedCct, setUsedCct] = useState(false);
   const [inBook, setInBook] = useState(true); const [fb, setFb] = useState<any>(null); const [cct, setCct] = useState<any>(null); const [dev, setDev] = useState<string>(''); const [extra, setExtra] = useState(0);
   const k = hist.length; const B = new Board(fen); const myTurn = B.turn === color; const over = (inBook && k >= N) || (!inBook && extra >= 6) || !B.moves().length;
   const devChance = level === 'advanced' ? 0.5 : level === 'intermediate' ? 0.35 : 0;
-  const push = (m: Move, book: boolean, mine: boolean, label?: string) => { const b = new Board(fen); const san = b.san(m); b.make(m); setFen(b.fen()); setHist(h => [...h, { san, m, book, mine, label }]); if (!inBook) setExtra(x => x + 1); };
+  const push = (m: Move, book: boolean, mine: boolean, label?: string, cls?: OpenClass | null) => { const b = new Board(fen); const san = b.san(m); b.make(m); setPrev(fen); setFen(b.fen()); setHist(h => [...h, { san, m, book, mine, label, cls }]); if (!inBook) setExtra(x => x + 1); };
   /* the app's moves */
   useEffect(() => {
     if (over || myTurn || fb) return undefined;
@@ -224,11 +227,12 @@ function PlayOpening({ o, li, color, level, setRep, onPoints, onBack }: any) {
     return () => clearTimeout(t);
   }, [fen, fb, over]); // eslint-disable-line react-hooks/exhaustive-deps
   const onMove = (m: Move) => {
-    setCct(null); const b = new Board(fen); const san = b.san(m);
+    setCct(null); const b = new Board(fen); const san = b.san(m); const checked = usedCct; setUsedCct(false);
     if (inBook && lineMoves[k] && uci(m) === uci(lineMoves[k])) { sfx.good(); onPoints(5); push(m, true, true, 'book'); setFb({ ok: true, san, why: o.lines[li].moves[k][1] }); return; }
     const rev = reviewMove(fen, m); const wasBook = inBook && lineMoves[k];
     if (!inBook && dev && ['mistake', 'blunder'].includes(rev.label)) setRep((r: Rep) => ({ ...r, devFail: r.devFail + 1 }));
-    push(m, false, true, rev.label); setFb({ ok: ['best', 'good'].includes(rev.label), san, rev, book: wasBook ? new Board(fen).san(lineMoves[k]) : '', bookWhy: wasBook ? o.lines[li].moves[k][1] : '', bookPlan: wasBook ? o.lines[li].moves[k][2] : '' });
+    const cls = openClass(rev, { wasBook: !!wasBook, usedCct: checked });
+    push(m, false, true, rev.label, cls); setFb({ ok: ['best', 'good'].includes(rev.label), san, rev, cls, book: wasBook ? new Board(fen).san(lineMoves[k]) : '', bookWhy: wasBook ? o.lines[li].moves[k][1] : '', bookPlan: wasBook ? o.lines[li].moves[k][2] : '' });
     if (wasBook) setInBook(false);
     ['best', 'good'].includes(rev.label) ? sfx.good() : sfx.bad();
   };
@@ -240,8 +244,8 @@ function PlayOpening({ o, li, color, level, setRep, onPoints, onBack }: any) {
       <h3 className="u-center">♟️ Play: {o.name} <span className="u-small">({level})</span></h3>
       {dev && <p className="rb-banner">{dev}</p>}
       <RadarBoard board={B.b} flip={color === 'b'} last={last} sel={T.sel} dots={T.dots} onTap={myTurn && !over && !fb ? T.tap : undefined} hi={marks ? marks.hi : {}} arrows={marks ? marks.ar : fb && fb.rev && !fb.ok && fb.rev.reply ? [{ from: fb.rev.reply.from, to: fb.rev.reply.to, color: 'red', dash: true }] : []} />
-      {myTurn && !over && !fb && <div className="u-row"><button className="rb-glow rb-glow-sm" onClick={() => setCct(cct ? null : cctl(fen, hist.length > 1 ? undefined : undefined, last || undefined))}>{cct ? 'Hide CCT-L' : '⚡ Run CCT-L check'}</button></div>}
-      {cct && <div className="rb-card"><p>🔵 Checks: {cct.checks.length ? cct.checks.map((c: any) => c.san).join(', ') : 'none'} · 🟠 Captures: {cct.captures.length ? cct.captures.map((c: any) => c.san).join(', ') : 'none'}</p><p>🟣 Threat: {cct.threats[0] ? cct.threats[0].text : 'nothing big 🙂'}</p>{cct.weak.length > 0 && <p>🟡 Attacked and not safe: {cct.weak.map((s: number) => `${pieceName(B.b[s])} ${sqName(s)}`).join(', ')}</p>}</div>}
+      {myTurn && !over && !fb && <div className="u-row"><button className="rb-glow rb-glow-sm" onClick={() => { if (!cct) setUsedCct(true); setCct(cct ? null : cctl(fen, prev || undefined, last || undefined)); }}>{cct ? 'Hide CCT-L' : dev && !inBook ? '⚠️ They left the book — run CCT-L!' : '⚡ Run CCT-L check'}</button></div>}
+      {cct && <div className="rb-card"><p>🔵 Checks: {cct.checks.length ? cct.checks.map((c: any) => c.san).join(', ') : 'none'} · 🟠 Captures: {cct.captures.length ? cct.captures.map((c: any) => c.san).join(', ') : 'none'}</p><p>🟣 Threat: {cct.threats[0] ? cct.threats[0].text : 'nothing big 🙂'}</p>{cct.weak.length > 0 && <p>🟡 Attacked and not safe: {cct.weak.map((s: number) => `${pieceName(B.b[s])} ${sqName(s)}`).join(', ')}</p>}{cct.loose.length > 0 && <p>🟡 Your loose (undefended) pieces: {cct.loose.map((s: number) => `${pieceName(B.b[s])} ${sqName(s)}`).join(', ')}</p>}{prev && last && <p>🧭 Their idea: {oppIdea(prev, fen, last, cct).why[0]}</p>}<p className="u-small">Before you move: what is their best reply to YOUR move?</p></div>}
       {fb && <div className="rb-card">
         {fb.ok && !fb.rev && <><p className="rb-res ok">✅ {fb.san}: main line! +5</p><p>🎯 {fb.why}</p></>}
         {fb.rev && <>
@@ -249,10 +253,14 @@ function PlayOpening({ o, li, color, level, setRep, onPoints, onBack }: any) {
           {fb.book && <p>📖 The main line is <b className="c-green">{fb.book}</b>: {fb.bookWhy}{fb.bookPlan ? ` Plan: ${fb.bookPlan}` : ''}</p>}
           {!fb.ok && fb.rev.replySan && <p>⚠️ Now your opponent can play <b>{fb.rev.replySan}</b>. {fb.rev.lesson}</p>}
           {!fb.ok && fb.rev.bestSan && <p>✅ Better: <b>{fb.rev.bestSan}</b></p>}
+          {fb.cls && <p className="rb-type">{OPEN_CLASS[fb.cls].icon} {OPEN_CLASS[fb.cls].en} <span lang="ja" className="u-small">{OPEN_CLASS[fb.cls].ja}</span></p>}
+          {fb.cls && <p className="u-small">💡 {OPEN_CLASS[fb.cls].tip}</p>}
         </>}
         <div className="u-row"><button className="u-btn u-main rb-next" onClick={() => setFb(null)}>▶ Continue</button></div>
       </div>}
-      {over && !fb && <div className="rb-card"><p className="rb-save">🏁 {inBook ? 'You played the whole line! 🎉' : 'Opening phase finished.'}</p><p className="u-small">{hist.filter(h => h.mine && h.book).length} main-line moves · {hist.filter(h => h.mine && h.label && ['mistake', 'blunder'].includes(h.label)).length} mistakes</p><div className="u-row"><button className="u-btn u-main" onClick={() => { setFen(new Board().fen()); setHist([]); setInBook(true); setDev(''); setExtra(0); }}>🔁 Play again</button><button className="u-btn" onClick={onBack}>⬅ Back</button></div></div>}
+      {over && !fb && <div className="rb-card"><p className="rb-save">🏁 {inBook ? 'You played the whole line! 🎉' : 'Opening phase finished.'}</p><p className="u-small">{hist.filter(h => h.mine && h.book).length} main-line moves · {hist.filter(h => h.mine && h.label && ['mistake', 'blunder'].includes(h.label)).length} mistakes</p>
+        {hist.some(h => h.cls) && <ul className="rb-facts rb-oclass">{(Object.keys(OPEN_CLASS) as OpenClass[]).map(c => { const n = hist.filter(h => h.cls === c).length; return n ? <li key={c}>{OPEN_CLASS[c].icon} <b>{OPEN_CLASS[c].en}</b> ×{n} <span className="u-small">— {OPEN_CLASS[c].tip}</span></li> : null; })}</ul>}
+        <div className="u-row"><button className="u-btn u-main" onClick={() => { setFen(new Board().fen()); setHist([]); setInBook(true); setDev(''); setExtra(0); setPrev(null); setUsedCct(false); }}>🔁 Play again</button><button className="u-btn" onClick={onBack}>⬅ Back</button></div></div>}
       <div className="rb-moves">{hist.map((h, j) => <span key={j} className={'rb-mv' + (h.mine ? ' mine' : '')}>{j % 2 === 0 ? <i>{j / 2 + 1}.</i> : null}{h.san}{h.book ? ' 📖' : h.label ? ' ' + (LABEL_INFO[h.label]?.icon || '') : ''}</span>)}</div>
       {!over && <div className="u-row"><button className="u-btn" onClick={onBack}>⬅ Back</button></div>}
     </div>

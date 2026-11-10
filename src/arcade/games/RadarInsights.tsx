@@ -5,17 +5,21 @@ import { useEffect, useState } from 'react';
 import { Board } from './chess';
 import { quickEval, winPct, gameSummary, setSides, LABEL_INFO, type Review } from './coach';
 import { MATE, type Label } from './engine';
+import { sfActive, sfAnalyse } from './sfEngine';
 
 type Ev = { cp: number; best: string };
 const CACHE = new Map<string, Ev[]>();
 /** evaluations of every position of a game (white's view), filled step by step. Returns [evals, doneCount]. */
-export function useGameEvals(key: string, fens: string[]): Ev[] {
-  const [, tick] = useState(0);
+export function useGameEvals(key0: string, fens: string[]): Ev[] {
+  const [, tick] = useState(0); const key = (sfActive() ? 'sf|' : '') + key0;
   useEffect(() => {
     let alive = true; const list = CACHE.get(key) || []; CACHE.set(key, list);
-    const step = () => {
+    const step = async () => {
       if (!alive) return; const i = list.length; if (i >= fens.length) return;
-      list.push(quickEval(fens[i])); tick(t => t + 1);
+      let e: Ev | null = null;
+      if (sfActive()) { const r = await sfAnalyse(fens[i], 250); if (r) { const sgn = fens[i].split(' ')[1] === 'w' ? 1 : -1; e = { cp: r.best ? sgn * r.cp : (r.cp ? sgn * r.cp : 0), best: r.best }; } }
+      if (!alive) return; if (list.length !== i) return; // another runner filled it
+      list.push(e || quickEval(fens[i])); tick(t => t + 1);
       setTimeout(step, 25);
     };
     const t = setTimeout(step, 300);
