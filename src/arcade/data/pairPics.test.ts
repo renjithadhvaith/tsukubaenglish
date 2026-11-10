@@ -7,7 +7,7 @@ import { describe, expect, it } from 'vitest';
 import { PAIRS, PAIR_BANK, PAIR_PIC } from './phonics';
 
 const pairs: [string, string, string][] = [];
-for (const [k, v] of Object.entries(PAIRS)) for (const s of v) { const [w, lab] = s.split(':'); pairs.push([k, w, lab]); }
+for (const [k, v] of Object.entries(PAIRS)) for (const s of v) { const [w = '', lab = ''] = s.split(':'); pairs.push([k, w, lab]); }
 for (const r of PAIR_BANK) pairs.push([r[0], r[2], r[4]]);
 
 describe('Ship or Sheep cards', () => {
