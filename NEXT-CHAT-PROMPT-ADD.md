@@ -53,3 +53,9 @@
 ## 10 Nov 2026 (17:00): where to find Blunder Radar
 - Published OK. It was the LAST card in the Fun Zone list, so it was hard to find. Now it is the FIRST card (🆕) in the Fun Zone (Home → 🎮 Fun Zone → Play ▶).
 - Also added to the unit 🎮 Fun tab for JHS only (`meta.ts` id `radar`, `need` checks the hash for g7–g9; `FUN_UNIT_GAMES.radar`).
+
+## 10 Nov 2026 (19:00): beautiful pieces + phone fit
+- iPhone showed white pawns as BLACK emoji (iOS draws ♟ as an emoji). All Unicode chess glyphs are gone: new `RadarPieces.tsx` = original classic SVG set (viewBox 45, ivory/dark gradients `rbp-w`/`rbp-b` from `PieceDefs`).
+- Board jutted out on phones (width used 96vw). Now `.rb-frame` = `min(100%, 34rem, 62vh+1.1rem)`; coordinates outside the board (ranks left, files bottom) like printed diagrams; 🎨 themes Gold (default, like Renjith's sample) / Wood / Green / Blue (`radar.theme.v`).
+- New English bits: 🔊 say the move (`sanWords`: "Nxf7+" → "Knight takes f7, check") on the why card and in the line stepper; tapping a piece shows "White knight on g1".
+- Fallback for old Safari without `aspect-ratio`. Checked at 390 px: page scrollWidth 390 (no sideways scroll).
