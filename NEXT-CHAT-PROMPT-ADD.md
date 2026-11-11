@@ -230,3 +230,49 @@ clicks were run through: student sign-in (one and two schools, wrong PIN, first-
 teacher sign-in with Enter, wrong password, forgot password, reset link → new password → continue, and sign-out.
 The Garden studio was run headless with deep links (no console errors). **Not run: `bun run build`, `bun run lint`,
 vitest, and anything against the real cloud** (registry blocked).
+
+## 11 Nov 2026 (evening): duplicate picture labels, leftover pictures, "+N more", Beat Chant music, no sideways scroll
+
+**Redundant "MON" under the calendar (3D / drawings mode)** — `games/drawmode.tsx`. Text pictures (MON, 12, 1st)
+get a hand drawing above the text. When the drawing already writes that exact text on itself (calendar "MON",
+number card "12", date card "1st"), the element gets `.ua-drawn-self`: the drawing only, the duplicate text hidden.
+The check reads the drawing's own `<text>` labels, so Japanese meanings (11月 etc.) always keep their text.
+
+**"WED" with a picture behind it (flashcards, and every game that reuses a picture box)** — `games/drawmode.tsx`.
+React reuses one picture element from card to card and resets its class, but the inline background, the moving-picture
+data and drawmode's "big picture" pointer were left behind, so a text card showed the previous card's 3D picture
+behind its letters. Reproduced on the original build: WED after 🔬 science, and THU, FRI, TUE, MON, SUN after other
+cards. New `clearPic()` clears all of it whenever a picture box changes kind. Re-checked: 19/19 cards clean.
+
+**"+1 more" was plain text** — `pages/main.tsx`: now a button (every grade) that shows all words, and "▲ Show fewer".
+
+**🥁 Beat Chant v2** — `games/beatchant.tsx` (new) + `games/chantmusic.ts` (new) + `games/beatchant.css` (new);
+`games/fun.tsx` re-exports it as `Beat` (play.tsx is unchanged). A live band made in code (drums, bass, chords, a
+little tune; nothing downloaded), three styles: 🎵 Pop, 🧢 Hip-hop, 🏮 Matsuri (taiko + flute, yo scale). Count-in bar
+"1 2 3 4!". "👂→🗣️ Repeat after me" (default): the app says the word, the class repeats on the next beat.
+"🥁 Say it together": one word per beat (old style). A drum-roll "🔥 Faster!" bar between rounds, +8 BPM a round.
+Last round 🙈 Mystery: pictures hidden (same order as round 3); in Repeat mode the class goes first and the app
+answers. Music on/off, style, speed and mode are remembered on the device (`localStorage beat.v2`). Notes are
+scheduled on the audio clock with a 140 ms look-ahead, so the beat stays steady on old tablets.
+`chantPlan()` / `breakBars()` / `roundBpm()` are pure and exported (easy to unit-test later).
+
+**Fit / full screen and sideways scrolling** — measured, not guessed: every game (123) in all 7 grades at laptop
+1366×768 and phone 412×915 (+ TV 1920×1080 for g4/g7), with Fit on, before and after pressing Start.
+- Cause 1 (the big one, JHS): square cards (`aspect-ratio: 1`) in `1fr` grids. Long Japanese meanings make a card
+  tall, "square" makes it as wide, and the columns grow: Gomoku, Karuta, Bingo were up to ~800 px wider than the screen.
+  Fix: `games/fitfix.css` (new, imported by fun.tsx): `min-width: 0` on grid items; text wraps instead.
+- Shark Attack on phones: 3 cards a row under 520 px. Auction bid buttons wrap. Bingo's called-word list wraps.
+- `games/appmode.tsx`: Fit now also checks WIDTH after the height fit (`widthFit`): if the page or the Fun Zone card is
+  still wider than the screen (any future game, or the 🎛️ size knob above 100%), it shrinks a little more (not below
+  60%). Also runs when Fit is off and on touch screens, so a sideways scroll is never left.
+- arcade.css and components/shell.tsx were NOT changed (the chess chat may be editing them).
+
+**How it was checked here:** the whole arcade was bundled with bun (React from the sandbox; no cloud, teacher mode)
+and driven headless in Chromium, the original build next to the new one.
+- Sideways overflow: original build 25 findings (g4 + g7, laptop/TV/phone). Final build: 1,722 game pages (123 games ×
+  7 grades × laptop + phone), 0 findings, 0 page errors. Random-word cases were re-loaded 10× each.
+- Flashcards g4 u3: original 6 of 19 text cards had a leftover picture; final 0 of 19.
+- Beat Chant ran start to finish (count-in, listen/repeat, breaks, BPM steps), no errors; the music was recorded
+  from the running app and the mix balanced (chords within ~2 dB of the bass for TV speakers).
+- bun test: the same 23 failures as the original (sandbox lacks jsdom/testing-library), no new ones.
+Not run: `bun run build`, lint, vitest, a real tablet.
