@@ -16,13 +16,28 @@ Order: most useful first. Each item: what, exact steps, how to check, how to und
 - **Effect for students:** a lock that was still on 0000 stays shut until you set its code.
 - **Undo:** written at the bottom of the SQL file.
 
-## 3 · Student accounts and privacy (C1)
-Decision needed, no code written. Options:
-1. **Class code + nickname + 4-digit PIN** (no email). The app builds a made-up login from them. Best for minors. Effort M, plus moving or deleting today's accounts.
-2. **Keep email**, add: a Japanese notice under the form (what is saved, who sees it), "Delete my data" for the student, and a correct footer text. Effort S.
-3. Teacher makes the accounts and hands out cards. Effort M.
-Also say whether the school or board of education has a rule about student emails on outside services.
-- **Small text fix either way:** footer "No names or personal data are saved. Progress stays on this device." is wrong for signed-in students (`components/shell.tsx:134`). Suggested: "Guests: nothing is saved online. Signed-in students: nickname, class and scores are saved for your teacher."
+## 3 · Student accounts — BUILT, needs two things from you (C1)
+Decided 11 Nov: option 1, class + number + PIN, no email. The code is in this delivery.
+
+**(a) Run `audit/proposed/0009_student_seat.sql`** in the SQL editor. Adds the seat-number column and lets a student delete their own progress. Tested on a local copy: runs twice safely; a classmate still cannot touch another student's rows. The app works without it (it just saves no seat number).
+
+**(b) Check one cloud setting: "Confirm email" must be OFF.** Class addresses end in `@class.invalid` and can never receive mail, so if confirmation is on, no student can finish signing up. In Lovable Cloud / Supabase: Authentication → Sign In / Providers → Email → **Confirm email** → off. **Unverified by me.** If a student sees "The account was made but could not sign in", this is why.
+
+**Also worth doing:** tell students their PIN is like a locker code. A 4-number PIN on a known seat is weak — a classmate can try their friend's number. What sits behind it is only scores, and you can reset a PIN, but it is not a secret worth trusting. For the same reason, do not put anything private behind a student account.
+
+**Accounts made before today** still work through "I am the teacher, or I have an older account". Tell me how many exist and I will write a move-over plan; if it is only a handful, starting fresh is simpler.
+
+## 3b · Teacher controls (run after 0009)
+**File ready:** `audit/proposed/0010_teacher_controls.sql`. Adds pause/restart, teacher rename, and the pause check inside the insert policies. Tested on a local copy, runs twice safely.
+Until you run it, the Teacher page shows "Teacher controls are not set up yet" when you press those buttons; everything else works as before.
+
+**Where it all lives:** 🔑 Teacher → 📈 Class statistics → **Students** tab → tap a student → **🧑‍🏫 Teacher controls**.
+
+## 11 · PIN reset and deleting a login (optional, needs an edge function)
+Pausing covers most classroom problems. Two things it cannot do:
+- **Reset a forgotten PIN.** Today the only way is to pause the account and let the student start on another number, or clear their row so a fresh PIN can be set on a free one.
+- **Delete the login itself.** Pausing leaves it in place, unusable.
+Both need the service-role key, so they need a small edge function like `quiz-to-github` (owner-checked, calls the admin API). Say the word and I will write it; it is about an hour, plus a deploy.
 
 ## 4 · Fail closed when the lock list has never loaded (A4)
 - **Change:** `lib/locks.tsx` `isOpen`: `if (!r) return ready && online;` (one line), same idea in `lib/view.ts`.

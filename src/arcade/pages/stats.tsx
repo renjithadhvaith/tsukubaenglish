@@ -27,19 +27,22 @@ function Hist({ values }: { values: number[] }) {
 
 export function TeacherStats() {
   const [c, setC] = useState<any>(undefined); const [owner, setOwner] = useState<boolean | null>(null);
-  const [data, setData] = useState<{ students: any[]; attempts: any[]; answers: any[] } | null>(null); const [err, setErr] = useState('');
+  const [data, setData] = useState<{ students: any[]; attempts: any[]; answers: any[]; blocked: any[] } | null>(null); const [err, setErr] = useState('');
   const [days, setDays] = useState(30); const [fGrade, setFGrade] = useState(''); const [fUnit, setFUnit] = useState(''); const [fClass, setFClass] = useState(''); const [fGame, setFGame] = useState('');
+  const [teacherNote, setTeacherNote] = useState(''); /* "Nickname changed." etc: survives the reload below */
   const [tab, setTab] = useState<'overview' | 'students' | 'words' | 'games' | 'activity'>('overview'); const [sel, setSel] = useState<string | null>(null);
   const load = async (cl: any) => {
     setErr(''); setData(null);
     try {
       const since = days ? new Date(Date.now() - days * 86400000).toISOString() : '2000-01-01';
+      /* who is paused. Needs audit/proposed/0010_teacher_controls.sql; without it the list is simply empty. */
+      const blocked = await cl.rpc('blocked_list').then((r: any) => (Array.isArray(r.data) ? r.data : [])).catch(() => []);
       const [students, attempts, answers] = await Promise.all([
         fetchAll(cl, 'students', q => q),
         fetchAll(cl, 'attempts', q => q.gte('created_at', since).order('created_at', { ascending: true })),
         fetchAll(cl, 'answers', q => q.gte('created_at', since).order('created_at', { ascending: true }), 40000),
       ]);
-      setData({ students, attempts, answers });
+      setData({ students, attempts, answers, blocked });
     } catch (e: any) { setErr(e?.message || 'Could not load data.'); }
   };
   useEffect(() => { getClient().then(async cl => { setC(cl); if (!cl) return; const o = await cl.rpc('is_owner'); setOwner(!!o.data); if (o.data) load(cl); }); }, []); // eslint-disable-line react-hooks/exhaustive-deps
@@ -48,6 +51,7 @@ export function TeacherStats() {
   const S = useMemo(() => {
     if (!data) return null;
     const stu: Record<string, any> = {}; data.students.forEach(s => { stu[s.user_id] = s; });
+    const blockMap: Record<string, string> = {}; (data.blocked || []).forEach((b: any) => { blockMap[b.user_id] = b.reason || 'paused'; });
     const okRow = (r: any) => (!fGrade || r.grade === fGrade) && (!fUnit || r.unit === fUnit) && (!fGame || r.game === fGame) && (!fClass || stu[r.user_id]?.class_name === fClass);
     const att = data.attempts.filter(okRow); const ans = data.answers.filter(okRow);
     const pcts = att.map(pctOf);
@@ -59,7 +63,7 @@ export function TeacherStats() {
     const students = Object.entries(perStu).map(([id, v]) => {
       const p = v.a.map(pctOf); const first = p.slice(0, 5), last = p.slice(-5);
       const acc = v.w.length ? v.w.filter(x => x.correct).length / v.w.length * 100 : NaN;
-      return { id, nick: stu[id]?.nickname || '(no profile)', cls: stu[id]?.class_name || '', games: v.a.length, mean: p.length ? mean(p) : 0, median: p.length ? median(p) : 0, best: p.length ? Math.max(...p) : 0, acc: isNaN(acc) ? -1 : acc, trend: p.length >= 6 ? mean(last) - mean(first) : 0, last: v.a.length ? v.a[v.a.length - 1].created_at : v.w.length ? v.w[v.w.length - 1].created_at : '', stars: v.a.reduce((x, a) => x + (a.stars || 0), 0) };
+      return { id, nick: stu[id]?.nickname || '(no profile)', cls: stu[id]?.class_name || '', seat: stu[id]?.seat ?? null, paused: blockMap[id] ?? null, games: v.a.length, mean: p.length ? mean(p) : 0, median: p.length ? median(p) : 0, best: p.length ? Math.max(...p) : 0, acc: isNaN(acc) ? -1 : acc, trend: p.length >= 6 ? mean(last) - mean(first) : 0, last: v.a.length ? v.a[v.a.length - 1].created_at : v.w.length ? v.w[v.w.length - 1].created_at : '', stars: v.a.reduce((x, a) => x + (a.stars || 0), 0) };
     });
     // words with discrimination index (top 27% vs bottom 27% of students by answer accuracy)
     const ranked = students.filter(s => s.acc >= 0).sort((a, b) => b.acc - a.acc);
@@ -140,11 +144,12 @@ export function TeacherStats() {
         <div className="u-row left"><button className="u-btn" onClick={exportAttempts}>⬇️ Export results (CSV)</button><button className="u-btn" onClick={exportWords}>⬇️ Export word analysis (CSV)</button></div>
       </>}
 
+      {tab === 'students' && teacherNote && <p className="u-msg" role="status">{teacherNote}</p>}
       {tab === 'students' && !selStu && <StatsGuide topic="students" />}
-      {tab === 'students' && !selStu && <div className="st-card st-scroll"><table className="st-table"><thead><tr>{stuSort.th('nick', 'Student')}{stuSort.th('cls', 'Class')}{stuSort.th('games', 'Games')}{stuSort.th('mean', 'Mean')}{stuSort.th('median', 'Median')}{stuSort.th('best', 'Best')}{stuSort.th('acc', 'Word accuracy')}{stuSort.th('trend', 'Trend')}{stuSort.th('stars', 'Stars')}{stuSort.th('last', 'Last played')}</tr></thead>
-        <tbody>{stuSort.sorted.map(s => <tr key={s.id} onClick={() => setSel(s.id)} className="st-click"><td><b>{s.nick}</b></td><td>{s.cls}</td><td>{s.games}</td><td className={s.mean < 60 ? 'st-low' : ''}>{r0(s.mean)}%</td><td>{r0(s.median)}%</td><td>{r0(s.best)}%</td><td>{s.acc < 0 ? '–' : r0(s.acc) + '%'}</td><td>{s.games >= 6 ? (s.trend >= 0 ? '▲ +' : '▼ ') + r0(s.trend) : '–'}</td><td>{s.stars}</td><td>{s.last ? fmtDate(s.last) : ''}</td></tr>)}</tbody></table>
-        <p className="u-small">Tap a student for details. Red mean = below 60%. Trend compares the last 5 games with the first 5.</p></div>}
-      {tab === 'students' && selStu && <StudentDetail s={selStu} att={S.att.filter(a => a.user_id === selStu.id)} ans={S.ans.filter(a => a.user_id === selStu.id)} onBack={() => setSel(null)} c={c} onDeleted={() => { setSel(null); load(c); }} />}
+      {tab === 'students' && !selStu && <div className="st-card st-scroll"><table className="st-table"><thead><tr>{stuSort.th('nick', 'Student')}{stuSort.th('cls', 'Class')}{stuSort.th('seat', 'No.')}{stuSort.th('games', 'Games')}{stuSort.th('mean', 'Mean')}{stuSort.th('median', 'Median')}{stuSort.th('best', 'Best')}{stuSort.th('acc', 'Word accuracy')}{stuSort.th('trend', 'Trend')}{stuSort.th('stars', 'Stars')}{stuSort.th('last', 'Last played')}</tr></thead>
+        <tbody>{stuSort.sorted.map(s => <tr key={s.id} onClick={() => setSel(s.id)} className="st-click"><td><b>{s.nick}</b>{s.paused && <span className="u-pill st-paused" title={s.paused}> ⏸ paused</span>}</td><td>{s.cls}</td><td>{s.seat ?? '–'}</td><td>{s.games}</td><td className={s.mean < 60 ? 'st-low' : ''}>{r0(s.mean)}%</td><td>{r0(s.median)}%</td><td>{r0(s.best)}%</td><td>{s.acc < 0 ? '–' : r0(s.acc) + '%'}</td><td>{s.games >= 6 ? (s.trend >= 0 ? '▲ +' : '▼ ') + r0(s.trend) : '–'}</td><td>{s.stars}</td><td>{s.last ? fmtDate(s.last) : ''}</td></tr>)}</tbody></table>
+        <p className="u-small">Tap a student for details. Red mean = below 60%. Trend compares the last 5 games with the first 5. <b>No.</b> is the seat number a student signs in with; a nickname can change, that cannot.</p></div>}
+      {tab === 'students' && selStu && <StudentDetail s={selStu} att={S.att.filter(a => a.user_id === selStu.id)} ans={S.ans.filter(a => a.user_id === selStu.id)} onBack={() => setSel(null)} c={c} onDeleted={() => { setSel(null); load(c); }} onChanged={(m: string) => { setTeacherNote(m); load(c); }} />}
 
       {tab === 'words' && <StatsGuide topic="words" />}
       {tab === 'words' && <div className="st-card st-scroll">
@@ -171,17 +176,24 @@ export function TeacherStats() {
   );
 }
 
-function StudentDetail({ s, att, ans, onBack, c, onDeleted }: { s: any; att: any[]; ans: any[]; onBack: () => void; c: any; onDeleted: () => void }) {
+function StudentDetail({ s, att, ans, onBack, c, onDeleted, onChanged }: { s: any; att: any[]; ans: any[]; onBack: () => void; c: any; onDeleted: () => void; onChanged: (m: string) => void }) {
   const byWord: Record<string, { n: number; wrong: number }> = {}; ans.forEach(a => { const o = (byWord[a.word] = byWord[a.word] || { n: 0, wrong: 0 }); o.n++; if (!a.correct) o.wrong++; });
   const weak = Object.entries(byWord).filter(([, v]) => v.wrong > 0).map(([w, v]) => ({ w, rate: v.wrong / v.n * 100, n: v.n })).sort((a, b) => b.rate - a.rate || b.n - a.n).slice(0, 15);
   const strong = Object.entries(byWord).filter(([, v]) => v.n >= 3 && v.wrong === 0).map(([w]) => w).slice(0, 15);
   const byGame: Record<string, number[]> = {}; att.forEach(a => { (byGame[a.game] = byGame[a.game] || []).push(pctOf(a)); });
   const [confirm, setConfirm] = useState(false);
+  const [rename, setRename] = useState(''); const [why, setWhy] = useState(''); const [note, setNote] = useState('');
+  /* these need audit/proposed/0010_teacher_controls.sql; until it is run they report what is missing */
+  const call = async (fn: string, args: Record<string, unknown>, ok: string) => {
+    const r = await c.rpc(fn, args);
+    if (r.error) setNote(/function|does not exist/i.test(r.error.message) ? 'Teacher controls are not set up yet: run audit/proposed/0010_teacher_controls.sql.' : r.error.message);
+    else onChanged(ok); /* the page reloads, so the message is shown there, not here */
+  };
   const del = async () => { await c.from('answers').delete().eq('user_id', s.id); await c.from('attempts').delete().eq('user_id', s.id); await c.from('students').delete().eq('user_id', s.id); onDeleted(); };
   return (
     <div>
       <button className="u-btn" onClick={onBack}>← All students</button>
-      <h2 className="st-h2">{s.nick} <span className="u-pill">{s.cls}</span></h2>
+      <h2 className="st-h2">{s.nick} <span className="u-pill">{s.cls}{s.seat != null ? ` · ${s.seat}番` : ''}</span>{s.paused && <span className="u-pill st-paused"> ⏸ paused</span>}</h2>
       <div className="st-kpis">
         <div className="st-kpi"><b>{s.games}</b><span>games</span></div><div className="st-kpi"><b>{r0(s.mean)}%</b><span>mean</span></div><div className="st-kpi"><b>{r0(s.median)}%</b><span>median</span></div><div className="st-kpi"><b>{r0(s.best)}%</b><span>best</span></div><div className="st-kpi"><b>{s.acc < 0 ? '–' : r0(s.acc) + '%'}</b><span>word accuracy</span></div>
       </div>
@@ -191,6 +203,23 @@ function StudentDetail({ s, att, ans, onBack, c, onDeleted }: { s: any; att: any
         <div className="st-card"><h2>✅ Knows well</h2><div className="st-chips">{strong.map(w => <span key={w} className="st-wchip ok">{w}</span>)}</div>{!strong.length && <p className="u-small">Shows words answered right 3+ times with no mistakes.</p>}</div>
       </div>
       <div className="st-card st-scroll"><h2>By game</h2><table className="st-table"><thead><tr><th>Game</th><th>Played</th><th>Mean</th><th>Best</th></tr></thead><tbody>{Object.entries(byGame).map(([g, p]) => <tr key={g}><td>{gameName(g)}</td><td>{p.length}</td><td>{r0(mean(p))}%</td><td>{r0(Math.max(...p))}%</td></tr>)}</tbody></table></div>
+      <div className="st-card">
+        <h2>🧑‍🏫 Teacher controls</h2>
+        {s.paused
+          ? <p className="u-small">This account is paused: nothing the student does is saved, and they cannot change their nickname. Reason: <b>{s.paused}</b></p>
+          : <p className="u-small">Pausing keeps the account and its results, but stops anything new being saved until you restart it. It does not delete the sign-in.</p>}
+        <div className="u-row left">
+          <label>Change nickname <input value={rename} onChange={e => setRename(e.target.value)} maxLength={30} placeholder={s.nick} /></label>
+          <button className="u-btn" disabled={!rename.trim()} onClick={() => { void call('teacher_set_nickname', { target: s.id, new_nick: rename.trim() }, 'Nickname changed.'); setRename(''); }}>Save name</button>
+        </div>
+        <div className="u-row left">
+          {s.paused
+            ? <button className="u-btn" onClick={() => void call('teacher_unblock', { target: s.id }, 'Account restarted.')}>▶️ Restart this account</button>
+            : <><label>Reason <input value={why} onChange={e => setWhy(e.target.value)} maxLength={200} placeholder="e.g. rude nickname" /></label>
+              <button className="u-btn" onClick={() => void call('teacher_block', { target: s.id, why: why.trim() }, 'Account paused.')}>⏸ Pause this account</button></>}
+        </div>
+        {note && <p className="u-msg" role="status">{note}</p>}
+      </div>
       <div className="u-row left">{!confirm ? <button className="u-btn" onClick={() => setConfirm(true)}>🗑️ Delete this student’s data</button> : <><span>Delete all saved results for {s.nick}? This cannot be undone.</span><button className="u-btn u-main" onClick={del}>Yes, delete</button><button className="u-btn" onClick={() => setConfirm(false)}>Cancel</button></>}</div>
     </div>
   );
