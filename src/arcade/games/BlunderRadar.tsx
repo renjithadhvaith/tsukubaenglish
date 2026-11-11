@@ -25,7 +25,7 @@ import { CoachQ, MapBar, MapList, ShapesGuide, overlay } from './RadarMap';
 import { whatChanged, gradeChange, oppIdea, pinnedPieces, overloaded, complexMove, simpleMoves, givesResource, deepTriggers, weaknesses, analyseCandidate, type Change, type CandResult } from './radarThink';
 import { sfActive, sfPair, sfEnable, sfStatus, sfOnStatus, sfSetTeacher, sfWanted, sfWhere, sfWhy } from './sfEngine';
 import { Piece } from './RadarPieces';
-import { gameRecords, keyMoments, coachMessage, summarySentence, CATS, type Rec } from './radarStats';
+import { gameRecords, keyMoments, coachMessage, summarySentence, phaseOf, CATS, type Rec } from './radarStats';
 import { RadarDash } from './RadarDash';
 import { BlinkTab } from './RadarBlink';
 import { DrillTab } from './RadarDrill';
@@ -33,6 +33,10 @@ import { SparTab } from './RadarSpar';
 import { WHY, topShape, DRILL_SHAPES } from './radarTrain';
 import type { Shape } from './dangerMap';
 import { MirrorStage, MirrorReport, StageBar } from './RadarMirror';
+import { HonestPanel, BatchTab, CoachView, BackupTab } from './RadarHonest';
+import { FamilyTree, RepeatNote } from './RadarTree';
+import { buildRecords, saveRecords, logGame, archiveAdd, compactGame, today as todayStr } from './radarMemory';
+import { labelFor as labelOf } from './engine';
 import { resolveGameId, openingFacts } from './radarReflect';
 import { Gate, type Hooks, type Q } from './funzone';
 import { store } from '../lib/core';
@@ -80,7 +84,7 @@ export default function BlunderRadar({ hooks }: { hooks: Hooks }) {
   const [sf, setSf] = useState(sfStatus()); useEffect(() => sfOnStatus(setSf), []);
   useEffect(() => { if (teacherMode && sfWanted() && sfStatus() === 'off') void sfEnable(true); }, [teacherMode]);
   const [deckAll, setDeckAll] = useState(false);
-  const [screen, setScreen] = useState<'home' | 'unlock' | 'load' | 'color' | 'mirror' | 'auto' | 'play' | 'unlockReport' | 'report' | 'deck' | 'patterns' | 'single' | 'games' | 'unlockOpen' | 'openings' | 'unlockSpar' | 'spar' | 'unlockBlink' | 'blink' | 'unlockDrill' | 'drill'>('home');
+  const [screen, setScreen] = useState<'home' | 'unlock' | 'load' | 'color' | 'mirror' | 'auto' | 'play' | 'unlockReport' | 'report' | 'deck' | 'patterns' | 'single' | 'games' | 'unlockOpen' | 'openings' | 'unlockSpar' | 'spar' | 'unlockBlink' | 'blink' | 'unlockDrill' | 'drill' | 'batch' | 'coach' | 'backup' | 'tree'>('home');
   const [openOK, setOpenOK] = useState(false); const [openStart, setOpenStart] = useState<string | null>(null);
   const [sparOK, setSparOK] = useState(false); const [blinkOK, setBlinkOK] = useState(false); const [drillOK, setDrillOK] = useState(false); const [drillStart, setDrillStart] = useState<Shape | null>(null);
   const toDrill = (sh: Shape | null) => { setDrillStart(sh); setScreen(drillOK || teacherMode ? 'drill' : 'unlockDrill'); };
@@ -93,7 +97,7 @@ export default function BlunderRadar({ hooks }: { hooks: Hooks }) {
   const [mirrorNext, setMirrorNext] = useState<'play' | 'unlockReport'>('play'); // 🪞 where the Mirror leads: the replay (loaded game) or the report (sparring game)
   const deckN = dueCards(loadDeck()).length; const allDeck = loadDeck().length;
   const finish = () => hooks.done(points, eng.c, eng.a);
-  const S = loadStats(); const R = rankOf(S); const nGames = loadGames().length;
+  const S = loadStats(); const R = rankOf(S); const nGames = loadGames().length; const nArch = store.get<any[]>(K('archive'), []).length;
   const cost = (n: number) => (teacherMode ? 0 : n); // the teacher's own reviews need no questions
   const jump = (ply: number, kind: 'recheck' | 'punish', label: string) => {
     if (!game || !you) return;
@@ -113,7 +117,7 @@ export default function BlunderRadar({ hooks }: { hooks: Hooks }) {
   if (screen === 'unlockReport') return cost(1) ? <Unlock hooks={hooks} need={REPORT_COST} title="📊 Answer to open your Blunder Report" ja="英語に答えてレポートを開こう！" onAnswer={english} onOpen={() => setScreen('report')} /> : <AutoGo go={() => setScreen('report')} />;
   if (screen === 'report' && game && you && result) return <Report game={game} you={you} result={result} points={points} mode={mode} onPractice={(id: string) => { setOpenStart(id); setScreen(openOK || teacherMode ? 'openings' : 'unlockOpen'); }} onJump={jump} onDeck={() => { setDeckAll(true); setScreen('deck'); }} onFinish={finish} onAgain={() => setScreen('home')} onDash={() => setScreen('patterns')} onDrill={toDrill} />;
   if (screen === 'deck') return <Deck all={deckAll} onBack={() => { setDeckAll(false); setScreen('home'); }} onPoints={n => setPoints(p => p + n)} />;
-  if (screen === 'patterns') return <RadarDash K={K} store={store} stats={loadStats()} onDrill={toDrill} onBack={() => setScreen(game && result ? 'report' : 'home')} onReset={() => { store.del(K('stats')); store.del(K('deck')); store.del(K('games')); store.del(K('mistakes')); store.del(K('streak')); setScreen('home'); }} />;
+  if (screen === 'patterns') return <RadarDash K={K} store={store} stats={loadStats()} onDrill={toDrill} onBack={() => setScreen(game && result ? 'report' : 'home')} onReset={() => { store.del(K('stats')); store.del(K('deck')); store.del(K('games')); store.del(K('mistakes')); store.del(K('streak')); store.del(K('archive')); store.del(K('glog')); store.del(K('mirror')); store.del(K('batch.q')); setScreen('home'); }} />;
   if (screen === 'unlockOpen') return cost(1) && !openOK ? <Unlock hooks={hooks} need={OPENING_COST} title="📖 Answer to unlock an opening lesson" ja="英語に答えてオープニング練習を開こう！" onAnswer={english} onOpen={() => { setOpenOK(true); setScreen('openings'); }} /> : <AutoGo go={() => setScreen('openings')} />;
   if (screen === 'openings') return <OpeningsTab K={K} start={openStart} onPoints={n => setPoints(p => p + n)} onBack={() => { setOpenStart(null); setScreen(game && result ? 'report' : 'home'); }} />;
   if (screen === 'unlockSpar') return cost(1) && !sparOK ? <Unlock hooks={hooks} need={SPAR_COST} title="⚔️ Answer to unlock a sparring game" ja="英語に答えて実戦トレーニングを開こう！" onAnswer={english} onOpen={() => { setSparOK(true); setScreen('spar'); }} /> : <AutoGo go={() => setScreen('spar')} />;
@@ -122,6 +126,13 @@ export default function BlunderRadar({ hooks }: { hooks: Hooks }) {
   if (screen === 'blink') return <BlinkTab K={K} onPoints={n => setPoints(p => p + n)} onBack={() => setScreen('home')} />;
   if (screen === 'unlockDrill') return cost(1) && !drillOK ? <Unlock hooks={hooks} need={DRILL_COST} title="🧩 Answer to unlock Shape drills" ja="英語に答えて形のトレーニングを開こう！" onAnswer={english} onOpen={() => { setDrillOK(true); setScreen('drill'); }} /> : <AutoGo go={() => setScreen('drill')} />;
   if (screen === 'drill') return <DrillTab K={K} start={drillStart} onPoints={n => setPoints(p => p + n)} onBack={() => { setDrillStart(null); setScreen(game && result ? 'report' : 'home'); }} />;
+  /* 🗂️ 🗣️ 💾 Batch 2 (the teacher's own games) */
+  const openGame = (pgn: string, y: 'w' | 'b') => { const g = parsePGN(pgn)[0]; if (!g) return; setGame(g); setYou(y); setResult(null); setScreen('auto'); };
+  const trainDrill = (d: string) => { if (d === 'shapes') toDrill(null); else if (d === 'openings') setScreen(openOK || teacherMode ? 'openings' : 'unlockOpen'); else if (d === 'deck') { setDeckAll(true); setScreen('deck'); } else setScreen('unlockSpar'); };
+  if (screen === 'batch' && teacherMode) return <BatchTab K={K} store={store} onReport={() => setScreen('coach')} onBack={() => setScreen('home')} />;
+  if (screen === 'coach' && teacherMode) return <CoachView K={K} store={store} onOpenGame={openGame} onDrill={trainDrill} onTree={() => setScreen('tree')} onBack={() => setScreen('home')} />;
+  if (screen === 'tree') return <FamilyTree K={K} store={store} onBack={() => setScreen(teacherMode ? 'coach' : 'home')} />;
+  if (screen === 'backup' && L && L.teacher) return <BackupTab K={K} store={store} profile={teacherMode ? 'teacher' : 'students'} onBack={() => setScreen('home')} />;
   if (screen === 'games') return <Games onBack={() => setScreen('home')} onOpen={g => { const pg = parsePGN(g.pgn)[0]; if (!pg) return; setGame(pg); setYou(g.you); setResult({ reviews: g.reviews, saves: g.saves, steps: g.steps, checked: g.checked || {}, deep: g.deep || 0 }); setScreen('report'); }} />;
 
   return (
@@ -154,6 +165,10 @@ export default function BlunderRadar({ hooks }: { hooks: Hooks }) {
         <button className="u-btn" onClick={() => setScreen('games')} disabled={!nGames}>📚 My games {nGames ? `(${nGames})` : ''}</button>
         <button className="u-btn" onClick={() => setScreen('deck')} disabled={!allDeck}>🔁 Fix my blunders {allDeck ? `(${deckN} due)` : ''}</button>
         <button className="u-btn" onClick={() => setScreen('patterns')}>📈 My mistake dashboard</button>
+        {teacherMode && <button className="u-btn" onClick={() => setScreen('batch')}>🗂️ Analyse my last games</button>}
+        {teacherMode && <button className="u-btn" onClick={() => setScreen('coach')}>🗣️ Honest Coach report{nArch ? ` (${nArch})` : ''}</button>}
+        {store.get<any[]>(K('mistakes'), []).length > 0 && <button className="u-btn" onClick={() => setScreen('tree')}>🌳 Mistake family tree</button>}
+        {L && L.teacher && <button className="u-btn" onClick={() => setScreen('backup')}>💾 Backup</button>}
         <button className="u-btn" onClick={() => toDrill(null)}>🧩 Shape drills {teacherMode || drillOK ? '' : `🎟️${DRILL_COST}`}</button>
         {points > 0 && <button className="u-btn" onClick={finish}>🏁 Finish ({points} pts)</button>}
       </div>
@@ -264,6 +279,7 @@ function Play({ game, you, mode, onPoints, points, onEnd, onQuit, single, initRe
   const fens = useMemo(() => { const out = game.plies.map(p => p.fenBefore); const B = new Board(game.plies[game.plies.length - 1].fenBefore); B.make(game.plies[game.plies.length - 1].move); out.push(B.fen()); return out; }, [game]);
   const mine = (i: number) => new Board(fens[i]).turn === you;
   const [ply, setPly] = useState(single ? single.start : 0); const [phase, setPhase] = useState<Phase>('auto');
+  const [gidNow] = useState(() => resolveGameId(game, you, store.get<any[]>(K('games'), []))); // 🔁 for "you made this mistake before"
   const [reviews, setReviews] = useState<Record<number, Review>>(() => initReviews || {}); const [checked, setChecked] = useState<Record<number, boolean>>(() => { const c: Record<number, boolean> = {}; if (single && initReviews) Object.keys(initReviews).forEach(k => { if (+k < single.start) c[+k] = false; }); return c; });
   const evals = useGameEvals(fens[0] + '|' + game.plies.map(p => p.uci).join(' '), fens);
   const [view, setView] = useState<number | null>(null); const [why, setWhy] = useState<number | null>(null);
@@ -445,6 +461,7 @@ function Play({ game, you, mode, onPoints, points, onEnd, onQuit, single, initRe
         {phase === 'reveal' && showLine && intRev && intRev.deep?.line && <div className="rb-card"><h4 className="rb-h">🎬 The tactical line after your move {intRev.playedSan}</h4><LineStepper line={intRev.deep.line} flip={you === 'b'} /></div>}
         {phase === 'reveal' && reviews[ply] && single && single.kind === 'punish' && <p className={'rb-res ' + (['best', 'good'].includes(reviews[ply].label) ? 'ok' : 'no')}>{['best', 'good'].includes(reviews[ply].label) ? '😈✅ In the game you punished it!' : `😈 In the game you missed the punishment. Best: ${reviews[ply].bestSan}`}{intRev ? ` · Your radar move now: ${intRev.playedSan} ${LABEL_INFO[intRev.label].icon}` : ''}</p>}
         {phase === 'reveal' && reviews[ply] && single && single.kind === 'recheck' && intRev && <p className={'rb-res ' + (['best', 'good'].includes(intRev.label) ? 'ok' : 'no')}>{['best', 'good'].includes(intRev.label) ? `🛡️ This time you chose ${intRev.playedSan}: safe! ${LABEL_INFO[intRev.label].icon}` : `This time: ${intRev.playedSan} ${LABEL_INFO[intRev.label].icon}. Look at the better move below.`}</p>}
+        {phase === 'reveal' && reviews[ply] && <RepeatNote K={K} store={store} game={game} ply={ply} rev={reviews[ply]} you={you} gid={gidNow} />}
         {phase === 'reveal' && reviews[ply] && <WhyCard r={reviews[ply]} n={ply} intent={intent} intRev={intRev} you={you} onNext={cont} nextLabel={single ? '⬅ Back to the report' : 'Next ▶'} />}
         {phase === 'end' && <div className="rb-pause"><p className="u-center"><b>🏁 Game over: {game.result}</b></p><button className="rb-glow" onClick={() => onEnd(result())}>📊 Open my Blunder Report</button></div>}
       </div>}
@@ -570,19 +587,32 @@ function Report({ game, you, result, points, mode, onJump, onDeck, onFinish, onA
   const opening = useMemo(() => openingFacts(game, fens).name || 'Other', [game]); // eslint-disable-line react-hooks/exhaustive-deps
   /* 2.0: a collision-safe id (every move is part of it). A game already saved under the old id keeps the old id. */
   const [key] = useState(() => resolveGameId(game, you, loadGames()));
-  const recs = useMemo(() => { const d = new Date(); const date = `${d.getFullYear()}.${String(d.getMonth() + 1).padStart(2, '0')}.${String(d.getDate()).padStart(2, '0')}`; return gameRecords(game, you, reviews, key, opening, date); }, [game, reviews]); // eslint-disable-line react-hooks/exhaustive-deps
+  /* 2.0 Batch 2: records with game date, position after, engine source + depth, clock yes/no and the Honest-Coach kind */
+  const recs = useMemo(() => buildRecords(game, you, reviews, key, opening, todayStr()), [game, reviews]); // eslint-disable-line react-hooks/exhaustive-deps
   const [stats] = useState<Stats>(() => {
     let S = loadStats(); const list = loadGames();
+    const inArchive = store.get<any[]>(K('archive'), []).some((a: any) => a.id === key); // a batch-analysed game opened later: its stats and cards are not counted twice
     if (!list.some(g => g.id === key) && idx.length) {
-      S = addGame(S, idx.map(i => reviews[i]), saves, steps); store.set(K('stats'), S);
-      store.set(K('deck'), addCards(loadDeck(), idx.map(i => game.plies[i].fenBefore), idx.map(i => reviews[i]), gameTitle(game)));
+      if (!inArchive) { S = addGame(S, idx.map(i => reviews[i]), saves, steps); store.set(K('stats'), S); }
+      if (!inArchive) store.set(K('deck'), addCards(loadDeck(), idx.map(i => game.plies[i].fenBefore), idx.map(i => reviews[i]), gameTitle(game)));
       const d = new Date(); const date = `${d.getFullYear()}.${String(d.getMonth() + 1).padStart(2, '0')}.${String(d.getDate()).padStart(2, '0')}`;
       const pgn = Object.entries(game.headers).map(([k, v]) => `[${k} "${String(v).replace(/"/g, "'")}"]`).join('\n') + '\n\n' + game.plies.map((p: any, i: number) => (new Board(p.fenBefore).turn === 'w' ? `${new Board(p.fenBefore).full}. ` : i === 0 ? `${new Board(p.fenBefore).full}... ` : '') + p.san).join(' ') + ' ' + game.result;
       store.set(K('games'), [{ id: key, title: gameTitle(game), date, you, pgn, mode, reviews, saves, steps, points, checked, deep: result.deep || 0 }, ...list].slice(0, 12));
     } else if (list.some(g => g.id === key)) { store.set(K('games'), list.map(g => g.id === key ? { ...g, reviews, saves, steps, checked: { ...(g.checked || {}), ...checked } } : g)); }
-    /* mistake records for the dashboard: replace this game's records (keeps the newest 400) */
-    if (idx.length) store.set(K('mistakes'), [...recs, ...loadRecs().filter(r => r.gid !== key)].slice(0, 400));
+    /* mistake records for the dashboard: replace this game's records (keeps the newest MAX_RECS = 800) */
+    if (idx.length) { saveRecords(store, K('mistakes'), key, recs); logGame(store, K('glog'), key, recs[0]?.gameDate || todayStr()); }
     return S; });
+  /* 🗂️ once the whole-game evaluations are complete, keep a compact copy for the Honest-Coach report across games */
+  const archived = useRef(false);
+  useEffect(() => {
+    if (archived.current || evals.length < fens.length || !idx.length) return; archived.current = true;
+    try {
+      const ev = evals.map((e: any) => e.cp); const labels = game.plies.map((p: any, i: number) => reviews[i] ? reviews[i].label : labelOf(ev[i] * (fens[i].split(' ')[1] === 'w' ? 1 : -1), ev[i + 1] * (fens[i].split(' ')[1] === 'w' ? 1 : -1), evals[i].best === p.uci));
+      const srcs = new Set(idx.map(i => reviews[i].source)); const eng = srcs.has('sf') ? 'sf' : srcs.has('pgn') ? 'pgn' : srcs.has('cloud') ? 'cloud' : 'radar';
+      archiveAdd(store, K('archive'), compactGame(game, you, key, { evals: ev, labels, phases: fens.slice(0, game.plies.length).map((f: string) => phaseOf(f)[0]).join(''), eng, opening, acc: sum[you].acc || null, src: 'review' }));
+      logGame(store, K('glog'), key, recs[0]?.gameDate || todayStr());
+    } catch { /* the report works without it */ }
+  }, [evals.length]); // eslint-disable-line react-hooks/exhaustive-deps
   const bad = idx.filter(i => ['inaccuracy', 'mistake', 'blunder'].includes(reviews[i].label));
   setSides(game.plies.map((p: any) => new Board(p.fenBefore).turn));
   const fix: Record<number, any> = {}; idx.forEach(i => { fix[i] = reviews[i].label; });
@@ -601,6 +631,7 @@ function Report({ game, you, result, points, mode, onJump, onDeck, onFinish, onA
       <p className="u-small u-center">{gameTitle(game)} · you: {you === 'w' ? '⚪ White' : '⚫ Black'} · 📖 {opening}</p>
       <StageBar at={1} />
       <MirrorReport K={K} store={store} game={game} you={you} gid={key} evals={evals} fens={fens} reviews={reviews} reviewPly={(i: number) => reviewPly(game, fens, i)} strong={sfActive() || (game.plies.length > 0 && game.plies.every((p: any) => p.eval !== undefined || p.mate !== undefined))} onJump={onJump} />
+      <HonestPanel K={K} store={store} recs={recs} reviews={reviews} game={game} you={you} open={PT} onJump={onJump} />
       <div className="rb-coach" role="note">
         <p className="rb-coach-h">🗣️ Blunder Coach {coach.cat && <span className="rb-type">{CATS[coach.cat].icon} {CATS[coach.cat].en}</span>}</p>
         <p className="rb-coach-msg">{coach.en} <button className="rb-say" onClick={() => say(coach.en)} aria-label="Listen">🔊</button></p>

@@ -1,6 +1,7 @@
 // @ts-nocheck -- checked in Chromium by the Blunder Radar harness; strict index-signature style skipped like the other game files
 /* 📈 Blunder Radar mistake dashboard (Nov 2026, Batch B): what goes wrong most, where, and when — with filters. */
 import { useMemo, useState } from 'react';
+import { PatternList } from './RadarHonest';
 import { LABEL_INFO, patternLines, type Stats } from './coach';
 import { CATS, dashboard, applyFilters, filterOptions, type Rec, type Filters } from './radarStats';
 import { motifShape } from './dangerMap';
@@ -65,6 +66,7 @@ export function RadarDash({ K, store, stats, onBack, onReset, onDrill }: { K: (k
           {recs.length > 8 && <div className="u-row"><button className="u-btn" onClick={() => setMore(m => !m)}>{more ? '▲ Fewer' : `▼ Show all ${recs.length}`}</button></div>}
         </>}
       </>}
+      <PatternList K={K} store={store} />
       <ShapesGuide />
       {patternLines(stats).length > 0 && <details className="rb-filters"><summary>📋 Older pattern list</summary><ul className="rb-facts">{patternLines(stats).map(l => <li key={l.type}><b>{l.text}</b> <span className="u-small">({l.n}×) <span lang="ja">{l.ja}</span></span></li>)}</ul></details>}
       <div className="u-row"><button className="u-btn" onClick={onBack}>⬅ Back</button>{stats.games > 0 && <button className="u-btn" onClick={() => { if (window.confirm('Delete your Blunder Radar games, dashboard and cards on this device?')) onReset(); }}>🗑️ Reset</button>}</div>

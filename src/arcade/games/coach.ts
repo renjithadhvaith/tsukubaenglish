@@ -186,7 +186,7 @@ export const ERR_NAME: Record<ErrType, { en: string; ja: string; often: string }
 };
 export type Review = {
   label: Label; played: Move; playedSan: string; best: Move | null; bestSan: string; bestScore: number; playedScore: number;
-  reply: Move | null; replySan: string; types: ErrType[]; pattern: string; lesson: string; explain: string[]; arrows: Arrow[]; hi: Hi; spent?: number; source: 'radar' | 'pgn' | 'cloud' | 'sf';
+  reply: Move | null; replySan: string; types: ErrType[]; pattern: string; lesson: string; explain: string[]; arrows: Arrow[]; hi: Hi; spent?: number; source: 'radar' | 'pgn' | 'cloud' | 'sf'; depth?: number;
   deep: Deep;
 };
 /** the full picture of a move: why it looked good, what went wrong (played out), which CCT-L step catches it, why the better move works */
@@ -267,7 +267,7 @@ export function reviewMove(fen: string, played: Move, opt: { spent?: number; ext
   if (reply && bad) add(hi, reply.to, 'red');
   if (best && bad) add(hi, best.to, 'green');
   const deep = deepen(fen, played, best, reply, label, types, pattern, replySan, bestSan, opt.spent);
-  return { label, played, playedSan, best, bestSan, bestScore, playedScore, reply, replySan, types, pattern, lesson, explain, arrows, hi, spent: opt.spent, source, deep };
+  return { label, played, playedSan, best, bestSan, bestScore, playedScore, reply, replySan, types, pattern, lesson, explain, arrows, hi, spent: opt.spent, source, depth: source === 'radar' ? res.depth : undefined, deep };
 }
 function isShieldPawn(B: Board, m: Move, me: Color): boolean {
   if (m.piece.toLowerCase() !== 'p') return false; const k = B.kingSq(me); if (k < 0) return false;
@@ -399,7 +399,7 @@ export function patternLines(S: Stats): { type: ErrType; n: number; text: string
 }
 
 /* ======================== 🔁 Fix-my-blunders deck (spaced repetition) ======================== */
-export type Card = { id: string; fen: string; bad: string; best: string; lesson: string; box: number; due: number; game: string };
+export type Card = { id: string; fen: string; bad: string; best: string; lesson: string; box: number; due: number; game: string; reps?: number; last?: number };
 const DAY = 86400000; const GAPS = [0, 1, 3, 7, 16, 35];
 export function addCards(deck: Card[], fen0: string[], reviews: Review[], game: string, now = Date.now()): Card[] {
   const out = deck.slice();
@@ -413,7 +413,7 @@ export function addCards(deck: Card[], fen0: string[], reviews: Review[], game: 
 }
 export const dueCards = (deck: Card[], now = Date.now()) => deck.filter(c => c.due <= now).sort((a, b) => a.due - b.due);
 export function gradeCard(deck: Card[], id: string, ok: boolean, now = Date.now()): Card[] {
-  return deck.map(c => c.id !== id ? c : ok ? { ...c, box: Math.min(5, c.box + 1), due: now + GAPS[Math.min(5, c.box + 1)] * DAY } : { ...c, box: 0, due: now + 5 * 60000 });
+  return deck.map(c => c.id !== id ? c : ok ? { ...c, box: Math.min(5, c.box + 1), due: now + GAPS[Math.min(5, c.box + 1)] * DAY, reps: (c.reps || 0) + 1, last: now } : { ...c, box: 0, due: now + 5 * 60000, reps: (c.reps || 0) + 1, last: now });
 }
 /** is the student's move in a deck position safe? (no worse than "good" compared with the best) */
 export function deckMoveOk(fen: string, m: Move): { ok: boolean; rev: Review } { const rev = reviewMove(fen, m); return { ok: rev.label === 'best' || rev.label === 'good', rev }; }

@@ -136,7 +136,7 @@ export function MirrorReport({ K, store, game, you, gid, evals, fens, reviews, r
   }, [X]); // eslint-disable-line react-hooks/exhaustive-deps
   const startBlack = new Board(fens[0]).turn === 'b'; const no = (i: number) => mvNo(i, startBlack);
 
-  if (!R) return <div className="rb-card rm-rep"><p><b>🪞 Prediction versus Reality</b></p><p className="u-small">No Mirror answers were recorded for this game (it was reviewed before the Mirror existed), so there is nothing to compare.</p></div>;
+  if (!R) return <div className="rb-card rm-rep"><p><b>🪞 Prediction versus Reality</b></p><p className="u-small">No Mirror answers were recorded for this game (it was analysed in a batch, or reviewed before the Mirror existed), so there is nothing to compare.</p></div>;
   if (R.skipped) return <div className="rb-card rm-rep"><p><b>🪞 Prediction versus Reality</b></p><p className="u-small">You skipped the Mirror for this game, so there is nothing to compare. Skipped games are not counted in your self-assessment trend.</p></div>;
   const feel = FEELS.find(f => f.id === R.feel); const plan = STRATEGIES.find(f => f.id === R.strategy);
   return (
