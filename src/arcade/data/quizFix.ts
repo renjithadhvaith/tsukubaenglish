@@ -217,6 +217,22 @@ const TEXT_FIXES: Record<string, Fix> = {
   'What colors is a panda?': { q: 'What colors are pandas?' },
 };
 
+/* ✏️ Same ending for every choice (audit G1). In 65 questions only the right answer ended with a full stop
+   ("At the library." / "At the zoo" / "At the cake"), so it could be picked without reading. When the right
+   answer and ALL the wrong ones differ like that, the missing full stops are added on screen. The saved words
+   are not changed. Short forms ("the U.K.", "P.E.", "7 a.m.") do not count as a sentence ending. */
+const SHORT_FORM = /(?:\b[A-Za-z]\.|\betc\.)$/;
+const endsLikeSentence = (t: string) => /[.?!]$/.test(t.trim()) && !SHORT_FORM.test(t.trim());
+const withStop = (t: string) => (/[.?!]$/.test(t.trim()) ? t : t.trim() + '.');
+export function evenEndings(answer: string, wrong: string[]): { a: string; x: string[] } {
+  const w = wrong.filter(o => String(o || '').trim());
+  if (w.length < 2 || !String(answer || '').trim()) return { a: answer, x: wrong };
+  const aEnd = endsLikeSentence(answer);
+  if (!w.every(o => endsLikeSentence(o) !== aEnd)) return { a: answer, x: wrong };
+  if (aEnd) return /\.$/.test(answer.trim()) ? { a: answer, x: wrong.map(o => (String(o || '').trim() ? withStop(o) : o)) } : { a: answer, x: wrong };
+  return w.every(o => /\.$/.test(o.trim())) ? { a: withStop(answer), x: wrong } : { a: answer, x: wrong };
+}
+
 /** a quiz question as it should be asked (never changes the object passed in) */
 export function fixQuiz<T extends EsQ>(q: T): T {
   let out: T = q;
@@ -227,5 +243,7 @@ export function fixQuiz<T extends EsQ>(q: T): T {
     const want = g ? picQuestion({ w: out.a, p: out.pic, group: g }) : '';
     if (want && want !== 'What is this?') out = { ...out, q: want, ja: JA[want] || out.ja };
   }
+  const even = evenEndings(out.a, out.x);
+  if (even.a !== out.a || even.x.some((o, i) => o !== out.x[i])) out = { ...out, a: even.a, x: even.x };
   return out;
 }

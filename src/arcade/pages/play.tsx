@@ -72,8 +72,8 @@ export function GamePage({ gid, uid, game }: { gid: string; uid: string; game: s
     return {
       gid, grade: R.G.grade, pool: poolFrom(R, si), all: poolFrom(R, -1), sents: R.sents,
       choice: R.u.choice === 'word' ? 'word' : 'pic', tv: s.mode === 'tv', relax: s.relax, speech: s.speech && canRecognize(), color: `var(--u-${gid})`,
-      finish: (score, total, o) => { const st = starsFor(score, total); if (!isDemo()) { saveStars(key + '/' + game, st); logAttempt({ score, total, stars: st }); } /* 🧪 demo: nothing saved */ setRes({ score, total, ...(o?.title === undefined ? {} : { title: o.title }), stars: st }); },
-      record: (w, ok) => { if (isDemo()) return; srsRecord(gid, w, ok); logAnswer(w, ok); },
+      finish: (score, total, o) => { const st = starsFor(score, total); if (!isDemo()) { saveStars(key + '/' + game, st); logAttempt({ score, total, stars: st, grade: gid, unit: uid, game }); /* named here, not read from the address: the student may already have left (audit A9) */ } /* 🧪 demo: nothing saved */ setRes({ score, total, ...(o?.title === undefined ? {} : { title: o.title }), stars: st }); },
+      record: (w, ok) => { if (isDemo()) return; srsRecord(gid, w, ok); logAnswer(w, ok, { grade: gid, unit: uid, game }); },
     };
   }, [gid, uid, si, s.mode, s.relax, s.speech, run]); // eslint-disable-line react-hooks/exhaustive-deps
   /* v30: download this unit's voice packs while the game starts, so the first lines are American, not the tablet voice */

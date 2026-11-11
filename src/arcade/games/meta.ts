@@ -2,7 +2,7 @@ import { Item, distinctPicCount, isSimpleWord } from '../lib/core';
 import { abcNeed } from './abc';
 import { sentenceNeed } from './sentences';
 import { soundNeed } from './sounds';
-import { slipNeed } from './slipmaster';
+import { slipNeed, comicNeed } from './gameNeeds'; /* light checks only: the games themselves load when opened */
 import { langNeed } from './langacts';
 import { jhsNeed } from './jhsacts';
 import { typeNeed } from './typegames';
@@ -10,7 +10,6 @@ import { readAlongLines } from './readalong';
 import { gmClipsFor } from './grammarmagic';
 import { rallyQuestions } from './quizrally3d';
 import { lwNeed } from './livingwords';
-import { comicNeed } from './papercomic';
 export type Tab = 'Warm up' | 'Listen' | 'Sounds' | 'Speak' | 'Read & Write' | 'Sentences' | 'Think!' | 'Team' | 'Activities' | 'Fun';
 export type Meta = { id: string; name: string; emoji: string; tab: Tab; desc: string; modes: string; isNew?: boolean; need: (pool: Item[], sents: string[], all: Item[]) => string | null };
 const pics = (n: number) => (pool: Item[]) => distinctPicCount(pool) >= n ? null : `This game needs at least ${n} different pictures.`;

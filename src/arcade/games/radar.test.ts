@@ -135,7 +135,8 @@ describe('v5: openings + threat fix', () => {
 import { whatChanged, oppIdea, givesResource, complexMove, deepTriggers, weaknesses, analyseCandidate } from './radarThink';
 import { categorize, keyMoments, coachMessage, summarySentence, dashboard, applyFilters, openClass, phaseOf, tcBucket, resultFor, CATS, gameRecords } from './radarStats';
 import { sfEnable, sfSetTeacher, sfActive, sfPair, sfReset, sfAnalyse } from './sfEngine';
-import { quickEval } from './coach';
+/* quickEval is already imported at the top of the v4 section above: importing it twice stops the whole
+   file from compiling (vite's oxc transformer refuses a redeclared import). */
 const after = (pgn: string) => { const g = parsePGN(pgn)[0]; const l = g.plies[g.plies.length - 1]; const B = new Board(l.fenBefore); B.make(l.move); return { g, prev: l.fenBefore, fen: B.fen(), last: l.move }; };
 describe('v6 Batch A: what changed, their idea, safety', () => {
   it('sees the defender that left (…Nd4 leaves e5 loose)', () => {

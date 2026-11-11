@@ -389,6 +389,14 @@ export const PAGE_COUNT = SCENES.length;
    sumi-e / woodblock hand as "Tsunagi and the Koi". Opened by tapping a creature twice.
    The text lives in data/critterTales.ts; the order here matches its pages.
    ===================================================================== */
+/** a "#RRGGBB" colour made lighter (k > 1) or darker (k < 1). It was called below but never defined, so the fox
+    and the tanuki lost their body highlight and one front paw (audit A5). */
+export function shade(hex: string, k: number): string {
+  const m = /^#?([0-9a-f]{6})$/i.exec(String(hex || '').trim()); if (!m) return hex;
+  const n = parseInt(m[1], 16);
+  const ch = (v: number) => Math.max(0, Math.min(255, Math.round(v * k))).toString(16).padStart(2, '0');
+  return '#' + ch((n >> 16) & 255) + ch((n >> 8) & 255) + ch(n & 255);
+}
 const INU = { fox: ['#E08A3C', '#FBE6CF'], tanuki: ['#8A5A36', '#E7CFA6'] };
 
 /** a sitting fox or tanuki, seen from the side; kind: 'fox' | 'tanuki' */

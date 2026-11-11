@@ -10,7 +10,10 @@ import { vpWarm, vpPrefetch } from '../lib/voicepack';
 import { sfx } from '../lib/sfx';
 import './sentences.css';
 import { SOUND_GAMES } from './sounds';
-import { SLIP_GAMES } from './slipmaster';
+import { lazyGame } from './lazyGame';
+/* 🕵️ Slip Master and 📖 Paper Peek are big (sentences, drawings): they download when a student opens them (audit D1) */
+const SLIP_GAMES = { slips: lazyGame(() => import('./slipmaster').then(m => m.SlipMaster)) };
+const PC_GAMES = { papercomic: lazyGame(() => import('./papercomic').then(m => m.PaperComic)) };
 import { ACTIVITY_GAMES } from './activities';
 import './drawmode';
 import './topbar';
@@ -32,7 +35,6 @@ import { GM_GAMES } from './grammarmagic';
 import { RALLY_GAMES } from './quizrally3d';
 import { LW_GAMES } from './livingwords';
 import { KG_GAMES } from './keygrab';
-import { PC_GAMES } from './papercomic'; /* v36: 📖 Paper Peek Comics */
 import { VocabularyEmoji } from '../components/vocabemoji';
 
 /* ---------- small helpers ---------- */

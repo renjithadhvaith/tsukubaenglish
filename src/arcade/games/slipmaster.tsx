@@ -15,7 +15,6 @@ const ALL = [...UNIT_SLIPS, ...SMART_SLIPS, ...SLIPS];
 const BYID: Record<string, any> = {}; ALL.forEach(q => { BYID[q.id] = q; });
 function shuffle<T>(a: T[]): T[] { const r = a.slice(); for (let i = r.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); const t = r[i]; r[i] = r[j]; r[j] = t; } return r; }
 const unitNow = () => { try { return (window.location.hash.replace(/^#\/?/, '').split('/')[1]) || ''; } catch { return ''; } };
-const gidNow = () => { try { return (window.location.hash.replace(/^#\/?/, '').split('/')[0]) || ''; } catch { return ''; } };
 const getList = (k: string): string[] => { const v = store.get<string[]>(k, []); return Array.isArray(v) ? v : []; };
 const PUNCT = /^[.,!?;:—]+$/;
 const fixedSentence = (q: any) => { const t = q.t.slice(); if (q.k === 'fix') t[q.e] = q.a === '(remove)' ? '' : q.a; return t.filter((x: string) => x).join(' ').replace(/ ([.,!?;:])/g, '$1'); };
@@ -215,7 +214,5 @@ export function SlipMaster({ ctx }: { ctx: GameCtx }) {
   );
 }
 
-export function slipNeed(): string | null {
-  return /^g[5-9]$/.test(gidNow()) ? null : 'Slip Master is for Grades 5–9. 5年生から中学3年生向けです。';
-}
+export { slipNeed } from './gameNeeds'; /* moved: games/meta.ts must not import this big file */
 export const SLIP_GAMES: Record<string, (p: { ctx: GameCtx }) => any> = { slips: SlipMaster };

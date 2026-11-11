@@ -1,4 +1,4 @@
-import { requiredAt } from '../lib/arrays';
+import { requiredAt, sameSentence } from '../lib/arrays';
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { GameCtx } from './types';
 import { Item, pickDistinct, shuffle, rand, whatQ } from '../lib/core';
@@ -214,12 +214,12 @@ export function Sentence({ ctx }: { ctx: GameCtx }) {
   const list = useMemo(() => shuffle(ctx.sents).slice(0, Math.min(5, ctx.sents.length)), [ctx.sents]);
   const [idx, setIdx] = useState(0); const [score, setScore] = useState(0); const [fails, setFails] = useState(0);
   const s = requiredAt(list, idx);
-  const make = (str: string) => { const t = str.split(/\s+/).map((w, k) => ({ w, k })); if (t.length < 2) return t; let x = t; let n = 0; do { x = shuffle(t); n++; } while (n < 10 && x.every((y, i) => y.k === i)); return x; };
+  const make = (str: string) => { const t = str.trim().split(/\s+/).map((w, k) => ({ w, k })); if (t.length < 2) return t; let x = t; let n = 0; do { x = shuffle(t); n++; } while (n < 10 && x.every((y, i) => y.k === i)); return x; };
   const [bank, setBank] = useState(() => make(s)); const [ans, setAns] = useState<{ w: string; k: number }[]>([]);
   const [state, setState] = useState<'' | 'good' | 'bad'>('');
   useEffect(() => { setBank(make(requiredAt(list, idx))); setAns([]); setState(''); setFails(0); }, [idx]); // eslint-disable-line react-hooks/exhaustive-deps
   const check = (a: { w: string; k: number }[]) => {
-    if (a.map(x => x.w).join(' ') === s) { setState('good'); sfx.good(); say(s); if (!fails) setScore(v => v + 1); }
+    if (sameSentence(a.map(x => x.w), s)) { setState('good'); sfx.good(); say(s); if (!fails) setScore(v => v + 1); }
     else { setState('bad'); sfx.bad(); setFails(f => f + 1); setTimeout(() => setState(''), 500); }
   };
   const next = () => { if (idx + 1 >= list.length) ctx.finish(score, list.length); else setIdx(idx + 1); };

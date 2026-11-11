@@ -42,6 +42,20 @@ export type Status = 'ok' | 'missing' | 'offline' | 'nocloud';
 let last: Status = 'ok'; export const lastStatus = () => last;
 let inflight: Promise<Status> | null = null; let lastAt = 0;
 
+/** Reads every teacher question, 1,000 at a time. The cloud returns at most 1,000 rows per request whatever
+    .limit() says, so one request silently lost every question after the 1,000th (audit A3). */
+export async function fetchQuizRows(c: any, page = 1000, max = 20000): Promise<{ rows: unknown[]; error: any }> {
+  const rows: unknown[] = [];
+  for (let from = 0; from < max; from += page) {
+    const { data, error } = await c.from('quiz_questions').select('id,kind,grade,unit,question,ja,answer,wrong,pic')
+      .order('created_at', { ascending: true }).order('id', { ascending: true }).range(from, from + page - 1);
+    if (error) return { rows: [], error };
+    const part = Array.isArray(data) ? data : [];
+    rows.push(...part);
+    if (part.length < page) break;
+  }
+  return { rows, error: null };
+}
 /** fetch the latest teacher questions (at most every 30 s unless forced) */
 export function refreshCustom(force = false): Promise<Status> {
   if (typeof window === 'undefined') return Promise.resolve('ok');
@@ -51,9 +65,9 @@ export function refreshCustom(force = false): Promise<Status> {
   inflight = (async (): Promise<Status> => {
     try {
       const c = await getClient(); if (!c) return (last = 'nocloud');
-      const { data, error } = await c.from('quiz_questions').select('id,kind,grade,unit,question,ja,answer,wrong,pic').order('created_at', { ascending: true }).limit(5000);
+      const { rows, error } = await fetchQuizRows(c);
       if (error) return (last = missing(error) ? 'missing' : 'offline');
-      const list = (Array.isArray(data) ? data : []) as QRow[];
+      const list = rows as QRow[];
       store.set(KEY, list); apply(list); lastAt = Date.now(); return (last = 'ok');
     } catch { return (last = 'offline'); } finally { setTimeout(() => { inflight = null; }, 0); }
   })();

@@ -13,10 +13,19 @@ async function bounded<T>(work: PromiseLike<T>): Promise<T> {
     ]);
   } finally { if (timer !== undefined) clearTimeout(timer); }
 }
-async function loadClient(): Promise<any> {
-  const k = Object.keys(found)[0];
+/** The cloud client file exists but could not be downloaded (slow or blocked Wi-Fi). NOT the same as "no cloud". */
+export const CLOUD_AWAY = Symbol('cloud-away');
+/** true when the error means "the file did not arrive", not "the file is broken or not configured" */
+export function isDownloadError(e: unknown): boolean {
+  const m = String((e as any)?.message || e || '');
+  return /timed out|dynamically imported module|Importing a module script failed|Failed to fetch|Load failed|NetworkError|ChunkLoadError/i.test(m);
+}
+/** null = this project has no cloud (local mode). CLOUD_AWAY = cloud project, client not reachable right now.
+    Audit A2: a slow download must never turn a classroom tablet into local mode, where every code is 0000. */
+export async function loadClient(loaders: Record<string, () => Promise<unknown>> = found, hadCloud: () => boolean = () => Object.keys(store.get('lock.cache', {})).length > 0): Promise<any> {
+  const k = Object.keys(loaders)[0];
   if (!k) return null;
-  const loader = found[k];
+  const loader = loaders[k];
   if (!loader) return null;
   try {
     const m: any = await bounded(loader());
@@ -24,7 +33,10 @@ async function loadClient(): Promise<any> {
     // Access the lazy client's API now so missing configuration also enters local mode.
     if (!client?.auth || typeof client.rpc !== 'function') return null;
     return client;
-  } catch { return null; }
+  } catch (e) {
+    /* a device that has used cloud locks before never falls back to default local codes */
+    return isDownloadError(e) || hadCloud() ? CLOUD_AWAY : null;
+  }
 }
 
 /** Result of the last code check (read by the lock screen). server=true when the server counted the try. */
@@ -96,10 +108,33 @@ export function LocksProvider({ children }: { children: React.ReactNode }) {
   const [email, setEmail] = useState('');
   const [, setTick] = useState(0);
   const clientRef = useRef<any>(undefined);
+  /* cloud project, but the client file has not arrived yet (audit A2): saved locks stay, nothing opens with 0000 */
+  const [away, setAway] = useState(false);
+  const awayRef = useRef(false);
 
-  useEffect(() => { loadClient().then(c => { clientRef.current = c; sharedClient = c; setClient(c); }); }, []);
+  useEffect(() => {
+    let dead = false; let timer: ReturnType<typeof setTimeout> | undefined;
+    const load = () => {
+      void loadClient().then(c => {
+        if (dead) return;
+        if (c === CLOUD_AWAY) {
+          /* keep the saved lock list, show "offline", and try again in a minute (and when the network comes back) */
+          awayRef.current = true; setAway(true); setOnline(false); setReady(true);
+          timer = setTimeout(load, 60000);
+          return;
+        }
+        awayRef.current = false; setAway(false);
+        clientRef.current = c; sharedClient = c; setClient(c);
+      });
+    };
+    const back = () => { if (awayRef.current) { if (timer !== undefined) clearTimeout(timer); load(); } };
+    load();
+    window.addEventListener('online', back);
+    return () => { dead = true; if (timer !== undefined) clearTimeout(timer); window.removeEventListener('online', back); };
+  }, []);
 
-  const refresh = useCallback(async () => {
+  const busy = useRef<Promise<void> | null>(null); const queued = useRef<Promise<void> | null>(null); const lastRefresh = useRef(0);
+  const refreshNow = useCallback(async () => {
     const c = clientRef.current;
     if (c === undefined) return;
     if (c === null) {
@@ -122,12 +157,25 @@ export function LocksProvider({ children }: { children: React.ReactNode }) {
     } catch { /* ignore */ }
     setReady(true);
   }, []);
+  /** One refresh at a time (audit A10). A call made while one is running waits, then runs once more,
+      so the caller always gets data newer than its own change and an old answer never lands on top of a new one. */
+  const refresh = useCallback((): Promise<void> => {
+    const run = (): Promise<void> => {
+      lastRefresh.current = Date.now();
+      const p = refreshNow().finally(() => { if (busy.current === p) busy.current = null; });
+      busy.current = p; return p;
+    };
+    if (!busy.current) return run();
+    if (!queued.current) queued.current = busy.current.then(() => { queued.current = null; return run(); });
+    return queued.current;
+  }, [refreshNow]);
 
   useEffect(() => {
     if (client === undefined) return;
     refresh();
     const t = setInterval(() => { refresh(); setTick(x => x + 1); }, 60000);
-    const h = () => { refresh(); };
+    /* page changes: at most one lock check every 4 s (each one is 2–3 requests on school Wi-Fi) */
+    const h = () => { if (Date.now() - lastRefresh.current > 4000) refresh(); };
     window.addEventListener('hashchange', h);
     let sub: any;
     try { if (client) sub = client.auth.onAuthStateChange(() => { setTimeout(refresh, 0); }); } catch { /* ignore */ }
@@ -137,7 +185,7 @@ export function LocksProvider({ children }: { children: React.ReactNode }) {
   const isOpen = (id: string) => {
     if (teacher) return true;
     const r = rows[id];
-    if (!r) return ready;
+    if (!r) return ready && !away; /* cloud not reachable and no saved list: stay closed, do not open everything */
     if (!r.enabled) return true;
     if (r.open_until && new Date(r.open_until).getTime() > Date.now()) return true;
     return unlocks[id] === r.version;
@@ -147,6 +195,7 @@ export function LocksProvider({ children }: { children: React.ReactNode }) {
     const c = clientRef.current;
     let ok = false; let version = rows[id]?.version ?? 1;
     lastTry.server = false; lastTry.waitUntil = 0; lastTry.left = -1;
+    if (!c && awayRef.current) return 'offline';
     if (!c) {
       const lr = localRows(); ok = await localCheck(lr[id], code); version = lr[id]?.version ?? 1;
     } else {
@@ -176,6 +225,7 @@ export function LocksProvider({ children }: { children: React.ReactNode }) {
   const teacherUpdate = async (ids: string[], u: Upd): Promise<string | null> => {
     if (u.code !== undefined && !/^[0-9]{6}$/.test(u.code)) return 'The code must be 6 numbers.';
     const c = clientRef.current;
+    if (!c && awayRef.current) return 'Offline. Try again when the internet is back.';
     if (!c) {
       const m = localRows(); const h = u.code !== undefined ? await sha(u.code) : null;
       ids.forEach(id => {
@@ -213,6 +263,7 @@ export function LocksProvider({ children }: { children: React.ReactNode }) {
     },
     signOut: async () => { const c = clientRef.current; if (c) await c.auth.signOut(); await refresh(); },
     localTeacher: async (code: string) => {
+      if (awayRef.current || clientRef.current) return false; /* the local teacher code is for local mode only */
       const saved = store.get<string | null>('local.teacher', null);
       const ok = saved === null ? code === '0000' : saved === (await sha(code));
       if (ok) { sessionStorage.setItem('ua.localTeacher', '1'); setTeacher(true); }
@@ -223,7 +274,7 @@ export function LocksProvider({ children }: { children: React.ReactNode }) {
   };
 
   return (
-    <Ctx.Provider value={{ ready, cloud: !!client, online, teacher, rows, isOpen, unlock, refresh, teacherUpdate, auth }}>
+    <Ctx.Provider value={{ ready, cloud: !!client || away, online, teacher, rows, isOpen, unlock, refresh, teacherUpdate, auth }}>
       {children}
     </Ctx.Provider>
   );

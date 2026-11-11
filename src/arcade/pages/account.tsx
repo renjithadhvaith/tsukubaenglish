@@ -3,6 +3,7 @@ import { useEffect, useState } from 'react';
 import { getClient, forgetWho, mean } from '../lib/tracking';
 import '../games/sentences.css';
 import './stats.css';
+import { GRADES, gradeLabel } from '../lib/grades';
 
 type Profile = { nickname: string; class_name: string; grade: number | null };
 export function Account() {
@@ -45,7 +46,7 @@ export function Account() {
       {mode === 'up' && <>
         <label>Nickname (not your full name) <input value={nick} onChange={e => setNick(e.target.value)} maxLength={30} placeholder="e.g. Taro K" /></label>
         <div className="u-row left">
-          <label className="u-sel">Grade <select value={grade} onChange={e => setGrade(e.target.value)}>{['3', '4', '5', '6'].map(g => <option key={g}>{g}</option>)}</select></label>
+          <label className="u-sel">Grade <select value={grade} onChange={e => setGrade(e.target.value)}>{GRADES.map(g => <option key={g} value={g}>{gradeLabel(g)}</option>)}</select></label>
           <label className="u-sel">Class <select value={klass} onChange={e => setKlass(e.target.value)}>{['1', '2', '3', '4', '5', '6'].map(g => <option key={g}>{g}</option>)}</select></label>
         </div>
       </>}
@@ -65,7 +66,7 @@ export function Account() {
       <p className="u-lead">{owner ? 'You are signed in as the teacher. Teacher play is not recorded.' : profile ? `Class ${profile.class_name}. Your scores are saved.` : 'Please finish your profile.'}</p>
       {!owner && !profile && (
         <div className="st-card"><label>Nickname <input value={nick} onChange={e => setNick(e.target.value)} maxLength={30} /></label>
-          <div className="u-row left"><label className="u-sel">Grade <select value={grade} onChange={e => setGrade(e.target.value)}>{['3', '4', '5', '6'].map(g => <option key={g}>{g}</option>)}</select></label><label className="u-sel">Class <select value={klass} onChange={e => setKlass(e.target.value)}>{['1', '2', '3', '4', '5', '6'].map(g => <option key={g}>{g}</option>)}</select></label><button className="u-btn u-main" onClick={saveProfile} disabled={!nick.trim()}>Save</button></div></div>
+          <div className="u-row left"><label className="u-sel">Grade <select value={grade} onChange={e => setGrade(e.target.value)}>{GRADES.map(g => <option key={g} value={g}>{gradeLabel(g)}</option>)}</select></label><label className="u-sel">Class <select value={klass} onChange={e => setKlass(e.target.value)}>{['1', '2', '3', '4', '5', '6'].map(g => <option key={g}>{g}</option>)}</select></label><button className="u-btn u-main" onClick={saveProfile} disabled={!nick.trim()}>Save</button></div></div>
       )}
       {!owner && mine && (
         <div className="st-kpis">

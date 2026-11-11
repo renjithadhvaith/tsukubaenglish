@@ -1,6 +1,6 @@
 /* 🧹 Question wording: people are "Who", colours are "What color", names are written, not "meant". */
 import { describe, expect, it } from 'vitest';
-import { FIXES, fixQuiz, isName, meaningQuestion, picQuestion, MATCH_Q } from './quizFix';
+import { FIXES, evenEndings, fixQuiz, isName, meaningQuestion, picQuestion, MATCH_Q } from './quizFix';
 import { builtinQuiz, type EsQ } from './esQuiz';
 import { TEACHER_QUIZ } from './teacherQuiz';
 
@@ -73,3 +73,36 @@ it('no question has a second right answer among its options', () => {
   expect(byId.get('aa06b07c-de20-4f79-9396-2b1fedf6473a')!.x).not.toContain('under');
   for (const q of all) expect(q.x.map((s) => s.toLowerCase())).not.toContain(q.a.toLowerCase());
 });
+
+/* ✏️ audit G1: the right answer must not be the only choice with (or without) a full stop */
+describe('evenEndings', () => {
+  it('adds the missing full stops to the wrong answers', () => {
+    expect(evenEndings('At the library.', ['At the zoo', 'At the cake', 'At the ice cream'])).toEqual({ a: 'At the library.', x: ['At the zoo.', 'At the cake.', 'At the ice cream.'] });
+  });
+  it('adds a full stop to the right answer when only it has none', () => {
+    expect(evenEndings('I go to bed', ['I get up.', 'I have lunch.'])).toEqual({ a: 'I go to bed.', x: ['I get up.', 'I have lunch.'] });
+  });
+  it('leaves a mixed or already even set alone', () => {
+    expect(evenEndings('Yes, she is.', ['Yes, he is.', 'Yes, I am'])).toEqual({ a: 'Yes, she is.', x: ['Yes, he is.', 'Yes, I am'] });
+    expect(evenEndings('cat', ['dog', 'pen', 'cup'])).toEqual({ a: 'cat', x: ['dog', 'pen', 'cup'] });
+  });
+  it('a short form is not a sentence ending', () => {
+    expect(evenEndings('the U.K.', ['France', 'Italy', 'Egypt'])).toEqual({ a: 'the U.K.', x: ['France', 'Italy', 'Egypt'] });
+    expect(evenEndings('P.E.', ['math', 'music'])).toEqual({ a: 'P.E.', x: ['math', 'music'] });
+  });
+  it('does not put a full stop after a question or a shout', () => {
+    expect(evenEndings('How are you?', ['I am fine', 'Good night'])).toEqual({ a: 'How are you?', x: ['I am fine', 'Good night'] });
+  });
+  it('fixQuiz applies it and keeps the saved question untouched', () => {
+    const q: EsQ = { g: 'g6', u: 'u3', q: 'Where did you read books?', ja: '', a: 'At the library.', x: ['At the zoo', 'At the cake'] };
+    const f = fixQuiz(q);
+    expect(f.x).toEqual(['At the zoo.', 'At the cake.']);
+    expect(q.x).toEqual(['At the zoo', 'At the cake']);
+  });
+  it('no built-in or teacher question is left with a full-stop give-away', () => {
+    const stop = (t: string) => /\.$/.test(t.trim()) && !/(?:\b[A-Za-z]\.|\betc\.)$/.test(t.trim());
+    const left = [...builtinQuiz(), ...teacher].map(fixQuiz).filter((q) => q.x.length >= 2 && stop(q.a) && q.x.every((o) => !/[.?!]$/.test(o.trim())));
+    expect(left.map((q) => q.q)).toEqual([]);
+  });
+});
+

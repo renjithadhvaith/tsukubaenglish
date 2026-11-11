@@ -9,8 +9,10 @@ export function getClient(): Promise<any> {
   })();
   return clientP;
 }
+/** tests only: use this client instead of the real cloud client */
+export function setClientForTests(c: any) { clientP = Promise.resolve(c); me = undefined; }
 const QKEY = 'unitarcade.track.queue';
-type Ev = { t: 'attempt' | 'answer'; user_id: string; [k: string]: any };
+export type Ev = { t: 'attempt' | 'answer'; user_id: string; [k: string]: any };
 function readQ(): Ev[] { try { return JSON.parse(localStorage.getItem(QKEY) || '[]'); } catch { return []; } }
 function writeQ(q: Ev[]) { try { localStorage.setItem(QKEY, JSON.stringify(q.slice(-3000))); } catch { /* ignore */ } }
 
@@ -30,19 +32,42 @@ export const whoAmI = () => who();
 
 let timer: any = null;
 function flushSoon() { if (timer) return; timer = setTimeout(() => { timer = null; flush(); }, 1500); }
-export async function flush() {
-  const c = await getClient(); const q = readQ(); if (!c || !q.length) return;
-  const attempts = q.filter(e => e.t === 'attempt').map(({ t, ...r }) => r);
-  const answers = q.filter(e => e.t === 'answer').map(({ t, ...r }) => r);
-  try {
-    if (attempts.length) { const { error } = await c.from('attempts').insert(attempts); if (error) throw error; }
-    if (answers.length) { const { error } = await c.from('answers').insert(answers); if (error) throw error; }
-    writeQ(readQ().slice(q.length));
-  } catch { /* keep the queue; try again later */ }
+const sameEv = (a: Ev, b: Ev) => JSON.stringify(a) === JSON.stringify(b);
+/** the queue without the first copy of each sent event (events added while sending stay) */
+export function withoutSent(queue: Ev[], sent: Ev[]): Ev[] {
+  const left = queue.slice();
+  sent.forEach(e => { const i = left.findIndex(x => sameEv(x, e)); if (i >= 0) left.splice(i, 1); });
+  return left;
+}
+let flushing: Promise<void> | null = null;
+/** Sends the waiting results of the student who is signed in now.
+    Audit A1: (1) one flush at a time, so nothing is sent twice; (2) only this student's events are sent: another
+    student's leftovers on a shared tablet are refused by the database and used to block the whole queue for ever
+    (they wait until that student signs in on this device again); (3) each part leaves the queue as soon as it is
+    saved, so a failure in the second part does not send the first part again. */
+export function flush(): Promise<void> {
+  if (flushing) return flushing;
+  const p = (async () => {
+    const c = await getClient(); if (!c || !readQ().length) return;
+    let uid = '';
+    try { const { data } = await c.auth.getSession(); uid = (data && data.session && data.session.user && data.session.user.id) || ''; } catch { return; }
+    if (!uid) return;
+    const mine = readQ().filter(e => e.user_id === uid); if (!mine.length) return;
+    const send = async (kind: Ev['t'], table: string) => {
+      const part = mine.filter(e => e.t === kind); if (!part.length) return;
+      const { error } = await c.from(table).insert(part.map(({ t, ...r }) => r));
+      if (error) throw error;
+      writeQ(withoutSent(readQ(), part));
+    };
+    try { await send('attempt', 'attempts'); await send('answer', 'answers'); } catch { /* keep the rest; try again later */ }
+  })().finally(() => { if (flushing === p) flushing = null; });
+  flushing = p; return p;
 }
 if (typeof window !== 'undefined') {
   window.addEventListener('online', () => flush());
   setInterval(() => flush(), 30000);
+  /* a sign-in or sign-out anywhere in the app (Teacher page too): forget who we thought was signed in (audit A11) */
+  void getClient().then(c => { try { c?.auth?.onAuthStateChange?.(() => { forgetWho(); flushSoon(); }); } catch { /* ignore */ } });
 }
 function route(): { grade: string; unit: string; game: string } {
   try { const p = window.location.hash.replace(/^#\/?/, '').split('/').filter(Boolean); return { grade: p[0] || '', unit: p[1] || '', game: p[2] || '' }; } catch { return { grade: '', unit: '', game: '' }; }

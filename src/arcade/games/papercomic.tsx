@@ -20,6 +20,7 @@ import { store } from '../lib/core';
 import { comicsFor, comicLines } from '../data/comics';
 import type { Comic, ComicLine } from '../data/comics';
 import { scenesFor } from './paperart';
+import { comicNeed } from './gameNeeds';
 import './papercomic.css';
 
 /* SVG arrows (◀ ▶ characters would become 3D pictures in 🧊 3D-everywhere) */
@@ -58,7 +59,7 @@ function moveLite(el: HTMLElement, x: number, y: number) {
 function finePointer() { try { return matchMedia('(hover: hover) and (pointer: fine)').matches; } catch { return false; } }
 function routeIds() { const p = (typeof location === 'undefined' ? '' : location.hash).replace(/^#\/?/, '').split('/'); return { gid: p[0] || '', uid: p[1] || '' }; }
 /** for GAME_META.need: is there a comic for this unit? */
-export function comicNeed(): string | null { const r = routeIds(); return comicsFor(r.gid, r.uid).length ? null : 'No Paper Peek Comic is available in this unit yet.'; }
+export { comicNeed }; /* moved to gameNeeds.ts: games/meta.ts must not import this big file */
 /** which comic to show when a unit has more than one: the saved pick, else the one made for exactly this unit, else the first */
 function chooseComic(list: Comic[], uid: string, which: string): Comic | undefined {
   if (!list.length) return undefined;
