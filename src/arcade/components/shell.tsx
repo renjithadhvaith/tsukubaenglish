@@ -131,7 +131,8 @@ export function Footer() {
       <button className="u-btn" onClick={() => go('account')}>🎒 Student sign-in</button>
       <button className="u-btn" onClick={() => go('stats')}>📈 Statistics</button>
       <button className="u-btn" onClick={() => go('teacher')} aria-label="Teacher page">🔑 Teacher</button>
-      <span className="u-small">No names or personal data are saved. Progress stays on this device.</span>
+      {/* audit C1: this used to say nothing was saved, which was not true once a student signed in */}
+      <span className="u-small">Not signed in: nothing is saved online. Signed in: your class, number, nickname and scores are saved for your teacher. No names, no email addresses.</span>
       {/* ℹ️ build info stays down here, closed (v32); 🖼️ picture settings moved to the top of the Home page */}
       {L.teacher && !pv && <BuildInfo />}
     </footer>

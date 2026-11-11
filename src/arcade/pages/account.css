@@ -1,0 +1,78 @@
+/* 🎒 Student sign-in by tapping (pages/signin.tsx).
+   Big targets: these are tapped by 9-to-15 year olds on phones and school tablets at 360 px. */
+
+.ac-signin {
+  max-width: 30rem;
+}
+
+.ac-step {
+  margin: 1.1rem 0 0.6rem;
+  font-size: 1.15rem;
+}
+.ac-step span[lang="ja"] {
+  font-size: 0.95rem;
+  opacity: 0.8;
+}
+
+.ac-sofar {
+  display: flex;
+  align-items: center;
+  gap: 0.6rem;
+  flex-wrap: wrap;
+  margin: 0.4rem 0 0;
+}
+.ac-chosen {
+  font-weight: 700;
+  font-size: 1.05rem;
+}
+
+.ac-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(5rem, 1fr));
+  gap: 0.6rem;
+}
+/* the 40 seat numbers: smaller boxes, still a comfortable tap target */
+.ac-grid.many {
+  grid-template-columns: repeat(auto-fit, minmax(3.4rem, 1fr));
+}
+
+/* ".ua button" in arcade.css clears borders and backgrounds, so these rules are scoped to beat it.
+   Same chunky look as the classroom keypad, so a tap target is obvious to a child. */
+.ua .ac-pick {
+  min-height: 3.6rem;
+  font-size: 1.3rem;
+  font-weight: 700;
+  border: 3px solid var(--u-line);
+  background: var(--u-card);
+  border-radius: 14px;
+  box-shadow: 0 4px 0 var(--u-shade);
+  color: inherit;
+  font-family: var(--u-display);
+}
+.ua .ac-pick:active {
+  transform: translateY(3px);
+  box-shadow: 0 1px 0 var(--u-shade);
+}
+
+.ac-you {
+  margin: 0.2rem 0 0;
+  font-size: 1.05rem;
+}
+
+.ua .ac-first {
+  margin-top: 1rem;
+  padding: 0.8rem;
+  border: 3px dashed var(--u-line);
+  border-radius: 0.9rem;
+}
+
+.ac-privacy {
+  margin-top: 1.4rem;
+  line-height: 1.5;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .ua .ac-pick:active {
+    transform: none;
+  }
+}

@@ -142,7 +142,7 @@ Byte-identical to `supabase/functions/quiz-to-github/index.ts`. Supabase deploys
 - Old `verify_code` (no try limit): refused for everyone.
 - **Live check:** Supabase → Advisors → Security, and the three SQL lines in B1.
 
-### C1 · High · Students sign up with a real email address and a password
+### C1 · High · Students sign up with a real email address and a password — FIXED 11 Nov (see 02, batch 6)
 - **Where:** `pages/account.tsx` (`signUp`), Supabase Auth
 - **What:** anyone can make an account. The email addresses of 9 to 15 year olds are stored in `auth.users`. Stored with them: nickname (the placeholder is "Taro K"), grade, class, every score and every answered word. A student cannot delete their own data (only the teacher can delete rows; the auth user stays). There is no note for students or parents about what is stored. A school or board of education may require consent for this.
 - **Also:** the footer on every page says "No names or personal data are saved. Progress stays on this device." (`components/shell.tsx:134`). For a signed-in student that is not true.

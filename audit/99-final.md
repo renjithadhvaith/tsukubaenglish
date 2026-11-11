@@ -4,7 +4,7 @@
 | | Critical | High | Medium | Low |
 |---|---|---|---|---|
 | Found | 0 | 6 | 18 | 23 |
-| Fixed in this delivery | – | 3 (A1, A2, A3 app side) + D1 partly (−19%) | 4 (A5, A8, G1, H4) + H5 partly | 6 (A6, A7, A9, A10, A11, H3 README line) |
+| Fixed in this delivery | – | 4 (A1, A2, A3 app, C1) + D1 partly (−19%) | 6 (A5, A8, A13, A14, G1, H4) + H5 partly | 6 (A6, A7, A9, A10, A11, H3) |
 | Waiting for your OK (`03`) | – | C1, A3 edge function | A4, B1, B3, B4, C3, D2, D3, F1, H7 | B2, B5, C5, C6, D4, H2 |
 | Open, by design or large | – | C2 (locks are client-side), rest of D1 | C4, E1, H1 | A12, C7, C8, E2, E3, F2, F3, G2, G3, H6 |
 
@@ -26,7 +26,8 @@ This is not "bug free". The list below is what I could not check.
 
 **On a real phone, in the published app**
 6. Sign in as a student, play Listen & Pick, sign out, sign in as a second student, play. Teacher → Statistics shows one row for each, with the right game name.
-7. Student sign-up: Grade list shows 3 to 9, with 中1–中3.
+7. **New tap sign-in:** tap your grade, class and number, then a PIN. Sign out, sign back in with the same taps: same stars, same streak. Change the nickname, sign out, sign in again: stars still there.
+8. **Two tablets, same student:** sign in as the same number on two devices; progress should meet in Teacher → Statistics.
 8. Open a unit quiz with sentence answers (Grade 6 Unit 3): every choice ends the same way (all with a full stop or none).
 9. Open 📖 Paper Peek Comic and 🕵️ Slip Master: "Loading… よみこみ中…" for a moment, then the game, with its normal look. In airplane mode: "This game did not load" and "Try again".
 10. "Tsunagi and the Koi" storybook: the fox and the tanuki have two front paws and a lighter patch on the body.
