@@ -1,7 +1,8 @@
 /* 🎒 Who a student is, without asking a child for an email address (audit C1).
 
    A student is their seat, not their nickname:
-       grade 7, class 1, number 12   ->   "g7-1-12"
+       grade 7, class 1, number 12              ->   "g7-1-12"          (the first school, id "")
+       school "sakura", grade 7, class 1, no. 12 ->   "sakura-g7-1-12"   (11 Nov 2026: more than one school)
    They never type it. They tap grade, then class, then their number, then a 4-number PIN.
    The same taps give the same account every time, so a child who writes "Taro" one day and
    "タロー" the next still lands on the one account, with their stars and streak.
@@ -23,13 +24,24 @@ export const CLASS_DOMAIN = "class.invalid";
 /** how many numbers a PIN has */
 export const PIN_LENGTH = 4;
 
-export type Seat = { grade: number; klass: number; seat: number };
+import { SCHOOLS, type School } from "../data/schools";
+
+/** `school` is a school id from data/schools.ts; missing or "" = the first school (ids made before schools existed). */
+export type Seat = { grade: number; klass: number; seat: number; school?: string | undefined };
+
+/** the school ids a student may pick */
+export const SCHOOL_IDS = (): string[] => SCHOOLS.map((s) => s.id);
+export function schoolOf(id: string | undefined): School | undefined {
+  return SCHOOLS.find((s) => s.id === (id || ""));
+}
+const ID_RE = /^[a-z]{2,12}$/;
 
 const whole = (n: unknown) => typeof n === "number" && Number.isInteger(n);
 
 /** is this a seat the app offers? */
 export function isSeat(s: Partial<Seat> | null | undefined): s is Seat {
   if (!s || !whole(s.grade) || !whole(s.klass) || !whole(s.seat)) return false;
+  if (s.school && !(ID_RE.test(s.school) && SCHOOL_IDS().includes(s.school))) return false;
   return (
     (ID_GRADES as readonly number[]).includes(s.grade!) &&
     (ID_CLASSES as readonly number[]).includes(s.klass!) &&
@@ -42,15 +54,19 @@ export function isSeat(s: Partial<Seat> | null | undefined): s is Seat {
 export function studentId(s: Seat): string {
   if (!isSeat(s))
     throw new Error("Not a seat this app offers: " + JSON.stringify(s));
-  return `g${s.grade}-${s.klass}-${s.seat}`;
+  return `${s.school ? s.school + "-" : ""}g${s.grade}-${s.klass}-${s.seat}`;
 }
 
-/** "g7-1-12" -> { grade: 7, klass: 1, seat: 12 }, or null if it is not one of ours */
+/** "g7-1-12" -> { grade: 7, klass: 1, seat: 12 }; "sakura-g7-1-12" -> the same with school "sakura";
+    null if it is not one of ours. A school id that is no longer in data/schools.ts still reads back,
+    so a removed school's students still show in Statistics. */
 export function parseStudentId(id: string): Seat | null {
-  const m = /^g(\d)-(\d{1,2})-(\d{1,2})$/.exec(String(id || "").trim());
+  const m = /^(?:([a-z]{2,12})-)?g(\d)-(\d{1,2})-(\d{1,2})$/.exec(String(id || "").trim().toLowerCase());
   if (!m) return null;
-  const s = { grade: +m[1]!, klass: +m[2]!, seat: +m[3]! };
-  return isSeat(s) ? s : null;
+  const s: Seat = { grade: +m[2]!, klass: +m[3]!, seat: +m[4]! };
+  if (m[1]) s.school = m[1];
+  const { school: _school, ...plain } = s; /* a school no longer listed still reads back */
+  return isSeat(plain) ? s : null;
 }
 
 /** the email-shaped name the cloud signs in with; never a real mailbox */
@@ -85,9 +101,12 @@ export function studentPassword(s: Seat, pin: string): string {
   return `${pin}-${studentId(s)}`;
 }
 
-/** "7-1" — the class as the Teacher statistics page already shows it */
+/** "7-1" — the class as the Teacher statistics page already shows it. With a school: "SK 7-1",
+    so the same class number in two schools stays two classes in Statistics. */
 export function className(s: Seat): string {
-  return `${s.grade}-${s.klass}`;
+  const sc = s.school ? schoolOf(s.school) : undefined;
+  const tag = s.school ? (sc?.short || s.school) + " " : "";
+  return `${tag}${s.grade}-${s.klass}`;
 }
 
 /** what a student is called before they choose a nickname: their seat number */
@@ -97,7 +116,8 @@ export function defaultNickname(s: Seat): string {
 
 /** "中1-1 12番" — shown back to the student before they type their PIN, so a wrong tap is caught */
 export function seatLabel(s: Seat): string {
-  return `${gradeName(s.grade)}-${s.klass} ${s.seat}番`;
+  const sc = s.school ? schoolOf(s.school) : undefined;
+  return `${sc ? sc.name + " · " : ""}${gradeName(s.grade)}-${s.klass} ${s.seat}番`;
 }
 
 /** 3–6 stay as numbers (elementary); 7–9 are 中1–中3 */

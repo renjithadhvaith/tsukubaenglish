@@ -154,3 +154,27 @@ describe("isSeat", () => {
     ].forEach((x) => expect(isSeat(x as never)).toBe(false));
   });
 });
+
+/* 11 Nov 2026: Renjith teaches in more than one school, so "中1-1 12番" must not be one account everywhere. */
+describe("schools", () => {
+  it("a school id goes in front, and the first school (id \"\") keeps the old ids", () => {
+    expect(studentId({ ...taro, school: "" })).toBe("g7-1-12");
+    expect(studentId({ ...taro, school: undefined })).toBe("g7-1-12");
+  });
+  it("two schools with the same seat are two different accounts", () => {
+    const a = "g7-1-12", b = "sakura-g7-1-12";
+    expect(parseStudentId(b)).toEqual({ ...taro, school: "sakura" });
+    expect(a).not.toBe(b);
+  });
+  it("reads a school id back even if the school is later removed from the list", () => {
+    expect(seatOfEmail("midori-g8-2-5@class.invalid")).toEqual({ grade: 8, klass: 2, seat: 5, school: "midori" });
+  });
+  it("refuses a school that is not in data/schools.ts when making a new id", () => {
+    expect(() => studentId({ ...taro, school: "nowhere" })).toThrow();
+    expect(() => studentId({ ...taro, school: "BAD-ID" })).toThrow();
+  });
+  it("puts the school's short name in front of the class for Statistics", () => {
+    expect(className(taro)).toBe("7-1");
+    expect(className({ ...taro, school: "midori" })).toBe("midori 7-1");
+  });
+});

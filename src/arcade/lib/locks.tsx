@@ -1,5 +1,6 @@
 import React, { createContext, useCallback, useContext, useEffect, useRef, useState } from 'react';
 import { allLockIds, store } from './core';
+import { go } from './router';
 
 /* Lovable Cloud creates src/integrations/supabase/client.ts. If it is missing,
    the app still runs and keeps locks on this device only ("local mode"). */
@@ -89,12 +90,38 @@ type LocksApi = {
     signIn: (e: string, p: string) => Promise<string | null>;
     signUp: (e: string, p: string) => Promise<string | null>;
     signOut: () => Promise<void>;
+    /** sends the "reset your password" email; the link comes back to this app (see RECOVERY below) */
+    resetPassword: (e: string) => Promise<string | null>;
+    /** true after the teacher opened the reset link: the Teacher page then asks for a new password */
+    recovery: boolean;
+    setNewPassword: (p: string) => Promise<string | null>;
+    /** after "New password saved": go on to the Teacher panel */
+    endRecovery: () => void;
     localTeacher: (code: string) => Promise<boolean>;
     setLocalTeacherCode: (code: string) => Promise<void>;
     endLocalTeacher: () => void;
   };
 };
 const Ctx = createContext<LocksApi>(null as any);
+
+/* 🔑 Forgot password (11 Nov 2026). The reset email links back to this app with ?reset=1, and the cloud
+   adds its own sign-in token (#access_token=…&type=recovery, or ?code=…). The cloud client reads that
+   token itself; we only have to remember that this visit is a password reset, before anything clears it,
+   and then send the teacher to the Teacher page to choose a new password. */
+const RECOVERY_KEY = 'ua.recovery';
+function noteRecovery(): boolean {
+  try {
+    if (typeof location === 'undefined') return false;
+    const hit = /(^|[?&])reset=1(&|$)/.test(location.search) || /type=recovery/.test(location.hash);
+    if (hit) sessionStorage.setItem(RECOVERY_KEY, '1');
+    return sessionStorage.getItem(RECOVERY_KEY) === '1';
+  } catch { return false; }
+}
+const RECOVERY_AT_LOAD = noteRecovery();
+/** where the reset email sends the teacher back to: this page, with no #route and a marker */
+export function resetRedirect(): string {
+  try { return location.origin + location.pathname + '?reset=1'; } catch { return ''; }
+}
 export const useLocks = () => useContext(Ctx);
 
 export function LocksProvider({ children }: { children: React.ReactNode }) {
@@ -106,6 +133,7 @@ export function LocksProvider({ children }: { children: React.ReactNode }) {
   const [teacher, setTeacher] = useState(false);
   const [session, setSession] = useState(false);
   const [email, setEmail] = useState('');
+  const [recovery, setRecovery] = useState(RECOVERY_AT_LOAD);
   const [, setTick] = useState(0);
   const clientRef = useRef<any>(undefined);
   /* cloud project, but the client file has not arrived yet (audit A2): saved locks stay, nothing opens with 0000 */
@@ -178,7 +206,19 @@ export function LocksProvider({ children }: { children: React.ReactNode }) {
     const h = () => { if (Date.now() - lastRefresh.current > 4000) refresh(); };
     window.addEventListener('hashchange', h);
     let sub: any;
-    try { if (client) sub = client.auth.onAuthStateChange(() => { setTimeout(refresh, 0); }); } catch { /* ignore */ }
+    try {
+      if (client) sub = client.auth.onAuthStateChange((event: string) => {
+        if (event === 'PASSWORD_RECOVERY') { try { sessionStorage.setItem(RECOVERY_KEY, '1'); } catch { /* ignore */ } setRecovery(true); go('teacher'); }
+        setTimeout(refresh, 0);
+      });
+    } catch { /* ignore */ }
+    /* the reset link was opened: wait until the cloud has read its token from the address, then go to the Teacher page */
+    if (client && RECOVERY_AT_LOAD) {
+      void Promise.resolve(client.auth.getSession()).then(() => {
+        try { if (/(^|[?&])reset=1(&|$)/.test(location.search)) history.replaceState(null, '', location.pathname + '#/teacher'); } catch { /* ignore */ }
+        go('teacher');
+      }).catch(() => { /* ignore */ });
+    }
     return () => { clearInterval(t); window.removeEventListener('hashchange', h); try { sub?.data?.subscription?.unsubscribe(); } catch { /* ignore */ } };
   }, [client, refresh]);
 
@@ -261,7 +301,23 @@ export function LocksProvider({ children }: { children: React.ReactNode }) {
       if (!data.session) return 'Check your email to confirm the account, then sign in.';
       await c.rpc('claim_owner'); await refresh(); return null;
     },
-    signOut: async () => { const c = clientRef.current; if (c) await c.auth.signOut(); await refresh(); },
+    signOut: async () => { const c = clientRef.current; if (c) await c.auth.signOut(); try { sessionStorage.removeItem(RECOVERY_KEY); } catch { /* ignore */ } setRecovery(false); await refresh(); },
+    resetPassword: async (e: string) => {
+      const c = clientRef.current; if (!c) return 'Cloud is not connected.';
+      const { error } = await c.auth.resetPasswordForEmail(e.trim(), { redirectTo: resetRedirect() });
+      return error ? error.message : null;
+    },
+    recovery,
+    setNewPassword: async (p: string) => {
+      const c = clientRef.current; if (!c) return 'Cloud is not connected.';
+      if (p.length < 8) return 'Please use at least 8 letters or numbers.';
+      const { error } = await c.auth.updateUser({ password: p });
+      if (error) return error.message;
+      /* the marker goes now (a reload must not ask again); the screen stays until the teacher presses Continue */
+      try { sessionStorage.removeItem(RECOVERY_KEY); } catch { /* ignore */ }
+      await c.rpc('claim_owner'); await refresh(); return null;
+    },
+    endRecovery: () => { try { sessionStorage.removeItem(RECOVERY_KEY); } catch { /* ignore */ } setRecovery(false); },
     localTeacher: async (code: string) => {
       if (awayRef.current || clientRef.current) return false; /* the local teacher code is for local mode only */
       const saved = store.get<string | null>('local.teacher', null);
