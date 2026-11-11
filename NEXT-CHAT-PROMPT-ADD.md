@@ -127,3 +127,49 @@
 - Checked all 179 pairs (script + live app g7/g8): every pair already gets the in-app panel (vowel tongue compare or consonant air lanes). What was missing was on The Sound Garden: it showed only ONE minimal pair per vowel and had no /oʊ/. Vowel contrasts used by Ship or Sheep: iː|ɪ (20 pairs), æ|ʌ (17), e|æ (11), ɑː|ʌ (11), oʊ|ɔː (7, MISSING), ɑː|ɜː (5, MISSING), ʊ|uː (1), ɔː|ɜː (1, MISSING, and the app had no tip for "aw (ball) / ir (bird)").
 - The Sound Garden (repo the-sound-garden, index.html): new `CONTRASTS` table with all Ship-or-Sheep minimal pairs + a how-to-tell-apart tip; the card lists every contrast for the chosen vowel (6 pairs, "+ more"); new /oʊ/ bloom (gliding vowel, trap text); deep link `#pair=æ,ʌ` / `#v=æ` selects the bloom and highlights that contrast; phone fix: the detail card was squashed to a thin strip (flex-basis 0 + overflow hidden) under 820 px.
 - App: sounds.tsx `ToolLink` takes a hash; Ship or Sheep vowel pairs link to `the-sound-garden/#pair=<a>,<b>`; PAIR_TIPS has 'aw (ball) / ir (bird)'.
+
+## 11 Nov 2026: Sound Story — 🌸 Garden + 🔥 Forge on every sound, for every grade
+
+**Why.** Until now the Sounds tab showed only *one* half of the story. A minimal pair that
+differed in a vowel got the Sound Garden panel (tongue shape, vowel chart); a pair that
+differed in a consonant got the Sound Forge panel (the air road). In practice that meant
+elementary classes never met the air road and JHS classes never met the mouth map.
+Renjith asked for **both halves, in a fixed order, on every grade**: 🌸 Garden first (where
+your mouth *is*), 🔥 Forge second (what your *air* does).
+
+**Changed files**
+- `src/arcade/games/soundstory.tsx` — **new**. `SoundStory`, `GardenBlock`, `ForgeBlock`,
+  `StoryBand`, `PlaceMap`, `ConsonantGarden` (🌸 half of a consonant: a side-view mouth map
+  with the meeting place glowing, plus front/back room), `VowelForge` (🔥 half of a vowel: the
+  open road, buzz always on), and three hands-on toys: `BuzzSwitch`, `GapSlider`, `FeelItBox`.
+  Imports React + soundviz + speech/sfx only — never `sounds.tsx`, so there is no import cycle.
+- `src/arcade/games/soundviz.tsx` — `LaneSVG` is now exported and takes `marks` (numbered
+  badges ①–⑥ on the picture), `hi` (light one part) and `gap` (0–3, for the Gap Slider), and
+  supports a new `open` mode for vowels. New exports: `LANE_PART`, `LANE_KEY`, `LaneKey`,
+  `keyPartsFor`. `BreezeLanes` takes `showKey` (default true) and renders `LaneKey` under it.
+- `src/arcade/games/sounds.tsx` — `PairCompare` now always renders both halves. New
+  `VowelStory`, `ConsonantStory` and `ConsonantForge` wrappers; the five places that used to
+  render a bare `VowelPanel` or `BreezeLanes` now render the two-part story instead.
+- `src/arcade/games/sounds.css` — `.ss-*` and `.sd-key*` styles appended at the end.
+
+**The picture key (the main ask).** Renjith marked three things on the air-road diagram and
+asked for an explanation a child can read alone. Every part of the picture now carries a
+number, and `LaneKey` ("🔎 What is this picture?") explains each one in English + Japanese
+with a body check:
+1 the air road · 2 the voice box (the wavy circle — his first mark) · 3 the moving dots (his
+third mark) · 4 the brown blocks and the gap between them (his second mark) · 5 the 💥 pop ·
+6 the dotted nose pipe.
+
+**Both sites got the same key**, so the app and the websites now speak one picture language:
+- `picture-key.js` — **new, identical file in both repos**. Self-contained (vanilla JS, injects
+  its own CSS, uses each site's CSS variables so it follows the Day/Night/Meadow skins).
+  Mounts into `<div id="pictureKey"></div>`. Adds: the interactive road with six sound types,
+  the numbered cards, the buzz switch and the doorway slider; plus the `.twohalves` cards.
+- `the-sound-forge/index.html` and `the-sound-garden/index.html` — each gained the
+  `<div id="pictureKey">`, the "Garden first, Forge second" `.twohalves` section, and the
+  `<script src="picture-key.js" defer>` tag. No other change.
+
+**Not verified in this chat:** `bun install` could not reach the registry from the build
+sandbox, so `bun run build`, `bun run lint` and `bun test` were **not** run. The three changed
+`.tsx` files were transpile-checked with `bun build --no-bundle` (clean) and the two websites
+were rendered headless with no console errors. Please run the three checks before publishing.
