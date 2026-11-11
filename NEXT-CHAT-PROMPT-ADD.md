@@ -173,3 +173,60 @@ third mark) · 4 the brown blocks and the gap between them (his second mark) · 
 sandbox, so `bun run build`, `bun run lint` and `bun test` were **not** run. The three changed
 `.tsx` files were transpile-checked with `bun build --no-bundle` (clean) and the two websites
 were rendered headless with no console errors. Please run the three checks before publishing.
+
+## 11 Nov 2026 (later): sign-in fixes, schools, PIN help, consonant animations
+
+**Sign-in (Renjith's report: "older account" path, no teacher sign-out, no forgotten-password help, Enter did
+nothing, ID clash between schools, squashed PIN buttons, "how do students sign up?")**
+- `pages/account.tsx` — the email form for "an older account" is gone (there were never older student accounts).
+  "🔑 I am the teacher" now goes straight to the Teacher page.
+- `pages/extra.tsx` — `TeacherSignIn` is a real `<form>` (Enter signs in), with 👁️ Show password and
+  **Forgot password?** (sends the cloud's reset email). `NewPassword` appears when the teacher opens that link.
+  The Teacher panel has **🚪 Sign out** at the top, next to "Signed in as …".
+- `lib/locks.tsx` — `auth.resetPassword`, `auth.recovery`, `auth.setNewPassword`, `auth.endRecovery`. The reset link
+  returns to `<app>?reset=1`; the marker is kept in sessionStorage until the cloud has read its token, then the
+  app goes to `#/teacher`. If the email link opens the wrong site, add the app's address in Lovable Cloud →
+  Authentication → URL configuration (redirect URLs). **Unverified on the real cloud.**
+- `data/schools.ts` — **new**. One line per school. The school id goes in front of the seat:
+  `sakura-g7-1-12@class.invalid`. The school with id `""` keeps the old ids (`g7-1-12`), so nobody who already
+  signed up loses their stars. With one school in the list, the school step is skipped. Statistics shows the
+  class as `SK 7-1`. Never change an id after students have used it.
+- `lib/studentId.ts` (+5 tests in `studentId.test.ts`) — optional `school` on `Seat`; parse accepts the prefix.
+- `pages/signin.tsx` — school → grade → class → number → PIN. A visible **🆕 First time — make my PIN** box;
+  a new PIN is typed twice. The PIN pad takes the keyboard (0–9, Backspace, Enter). After a wrong PIN:
+  "Forgot your PIN? Ask your teacher". Students choose their own PIN; the teacher never sees it.
+- `pages/account.css` — the PIN pad was squashed because `.u-keypad { margin: auto }` inside the `.u-auth`
+  grid shrinks it to one digit wide: `.ac-keypad { width: 100% }`. Teacher-page styles also live here, so
+  `arcade.css` and `components/shell.tsx` were NOT touched (the chess chat may be editing them).
+- `pages/stats.tsx` — Statistics → a student → Teacher controls → **🔑 Forgot their PIN? New PIN**. Needs the
+  cloud function below; without it the button explains what to upload.
+- `supabase/functions/reset-student-pin/index.ts` — **new, optional, needs Renjith's OK** (it runs with the
+  service key). Owner-only (`is_owner()`), and only for `…@class.invalid` seat accounts. Sets the password to
+  `<PIN>-<seat id>`, exactly what `studentPassword()` builds.
+
+**Sounds**
+- Dark text on the dark Forge panels: `.ua button` (colour inherit, no background) beat `.sd-keybtn` and
+  `.ss-switch`, and `.ss-block` never set a colour. Fixed in `sounds.css`.
+- "The pen ↔ pan animation for every question": `soundviz.tsx` has `CSHAPE` (a mouth shape for every consonant:
+  `close` = lips shut, `bite` = teeth on lip, `nose` = air through the nose) and `CTOUCH` (plain words).
+  `TongueSVG` draws closed lips / teeth-on-lip, a nose arrow, and a red ✳ **touch!** where the tongue meets the
+  roof (`touch` prop). Checked: t d n l tʃ dʒ k g ŋ touch; s z ʃ ʒ θ j r w h do not; p b m (lips) and f v (teeth).
+  `soundstory.tsx`: `ConsonantCompare` (pair morph + mouth map + "what changes") and `ConsonantMorph` (rest → sound).
+  `ConsonantGarden` now uses them, so every consonant question gets the animation. Single vowels now loop too.
+- Ship or Sheep links: every pair now shows **🌸 Learn more in The Sound Garden** (`#pair=…`, vowels and
+  consonants) and **🔥 Learn more in The Sound Forge**.
+
+**The Sound Garden site — `tongue-studio.js` only**
+- Contrast Lab: + the 6 vowel pairs Ship or Sheep uses (æ–ʌ, ɑ–ʌ, oʊ–ɔ, ɑ–ɜ, u–ʊ, ɔ–ɜ), with words to hear.
+- New **Consonant Lab** tab: l–r, p–f, f–h, s–ʃ, s–θ, b–v, f–v (the 7 consonant pairs in Ship or Sheep), with the
+  same morph, the red touch! ring, closing lips, teeth on lip and the nose arrow.
+- `#pair=æ,ʌ` / `#pair=s,θ` opens the pair (IPA or studio keys; unknown pairs are added on the fly). It runs just
+  after index.html's own `#pair=` handler (which opens the vowel's chart card), then scrolls to the studio.
+
+**How it was checked here:** every changed file transpiles (`bun build --no-bundle`). `studentId.test.ts` 25/25
+and `locks.test.ts` 6/6 pass under bun. The whole bun test run fails exactly the same 23 tests before and after
+(all need jsdom / testing-library / Vite, missing here). With React from the sandbox and a fake cloud, real
+clicks were run through: student sign-in (one and two schools, wrong PIN, first-time PIN with mismatch, keyboard),
+teacher sign-in with Enter, wrong password, forgot password, reset link → new password → continue, and sign-out.
+The Garden studio was run headless with deep links (no console errors). **Not run: `bun run build`, `bun run lint`,
+vitest, and anything against the real cloud** (registry blocked).
