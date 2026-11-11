@@ -12,7 +12,8 @@ import './sentences.css';
 import './sounds.css';
 import { MouthMotion } from './mouthmotion';
 import { StressChart } from './stresschart';
-import { Zoomable, VMAP, MAP_VB, spotXY, VowelMapSVG, TongueSVG, VowelPanel, VowelCompare, BreezeLanes, laneFor, Bottle, ROOM, ROOM_INFO, blow, shapeOf, GLIDE, MorphTongue, REST } from './soundviz';
+import { Zoomable, VMAP, MAP_VB, spotXY, VowelMapSVG, TongueSVG, VowelPanel, VowelCompare, BreezeLanes, LaneKey, keyPartsFor, laneFor, Bottle, ROOM, ROOM_INFO, blow, shapeOf, GLIDE, MorphTongue, REST } from './soundviz';
+import { SoundStory, GardenBlock, ForgeBlock, ConsonantGarden, VowelForge, BuzzSwitch, GapSlider, FeelItBox } from './soundstory';
 import { VocabularyEmoji } from '../components/vocabemoji';
 
 export const TOOL_LINKS = {
@@ -174,7 +175,7 @@ export function VowelGarden({ ctx }: { ctx: GameCtx }) {
         ))}
       </div>
       {done && <div className="sd-explain">{multi && loudChunk ? <>The loud part of <b>{cur.it.w}</b> (<b>{loudChunk}</b>) and <b>{V.key}</b> {V.pic} share the <b>/{cur.f.sv}/</b> sound.</> : <><b>{cur.it.w}</b> and <b>{V.key}</b> {V.pic} share the <b>/{cur.f.sv}/</b> sound.</>} {V.tip}<br /><span lang="ja">{V.ja}</span>{VMAP[cur.f.sv] && <p className="sd-tip">👅 {VMAP[cur.f.sv].focus}</p>}<div className="u-row"><button className="u-btn" onClick={() => speakSeq([cur.it.w, V.key, cur.it.w], 0.75)}>🔊 Say both</button><ToolLink k="garden" /></div></div>}
-      {done && <VowelPanel v={cur.f.sv} V={VOWELS} word={cur.it.w} />}
+      {done && <VowelStory v={cur.f.sv} word={cur.it.w} />}
       {done && <NextBtn last={r + 1 >= order.length} onClick={next} />}
     </div>
   );
@@ -284,21 +285,69 @@ function diffPhones(a: string, b: string): [string, string] | null {
   for (let i = 0; i < Math.max(A.phones.length, B.phones.length); i++) if (A.phones[i] !== B.phones[i]) return [A.phones[i] || '', B.phones[i] || ''];
   return null;
 }
+/** One vowel, both halves: 🌸 the Garden panel, then 🔥 the open road in the Forge. */
+function VowelStory({ v, word }: { v: string; word: string }) {
+  return <SoundStory garden={<GardenBlock sub="the tongue and the lips"><VowelPanel v={v} V={VOWELS} word={word} /></GardenBlock>} forge={<VowelForge items={[{ ipa: v, word }]} />} />;
+}
+/** One consonant, both halves: 🌸 where in the mouth, then 🔥 what the air does. */
+function ConsonantStory({ ipa, word }: { ipa: string; word: string }) {
+  const l = laneFor(ipa, word); if (!l) return null;
+  const c = catOf(ipa); const items = consItems([[ipa, word]]);
+  return (
+    <SoundStory
+      garden={items.length ? <ConsonantGarden items={items} /> : <GardenBlock><p className="sd-vtext">Feel where your tongue and lips are for this sound. <span lang="ja">舌とくちびるの場所を感じよう。</span></p></GardenBlock>}
+      forge={<ConsonantForge lanes={[l]} cats={c ? [{ c, p: ipa, w: word }] : []} sym={`/${ipa}/`} title={word} />}
+    />
+  );
+}
+/** Build the 🌸 Garden half of a consonant from the CATS table. */
+function consItems(list: [string, string][]) {
+  return list.map(([ipa, word]) => { const c = catOf(ipa); return c ? { ipa, word, place: c.place, label: c.label, ja: c.ja } : null; }).filter(Boolean) as any[];
+}
+/** 🔥 the Forge half of one or two consonants: the air road, the mouths, the story, and the toys. */
+function ConsonantForge({ lanes, cats, story = '', title = '', sym = '' }: { lanes: any[]; cats: any[]; story?: string; title?: string; sym?: string }) {
+  const [la, lb] = lanes;
+  /* same roadblock, only the throat differs (s↔z, f↔v, p↔b): the buzz switch tells the whole story */
+  const voicePair = !!lb && la.mode === lb.mode && la.buzz !== lb.buzz;
+  const off = voicePair ? (la.buzz ? lb : la) : null, on = voicePair ? (la.buzz ? la : lb) : null;
+  const gappy = lanes.some(l => l.mode === 'fric' || l.mode === 'fricw' || l.mode === 'stop');
+  return (
+    <ForgeBlock sub={voicePair ? 'same road, different throat' : ''}>
+      <Zoomable title={title || sym}>
+        <div className="sd-vpanel">
+          {sym && <div className="sd-vhead"><span className="sd-vsym">{sym}</span><span>Watch the air! <span lang="ja">息の流れを見よう！</span></span></div>}
+          <BreezeLanes lanes={lanes} showKey={false} />
+          {cats.length > 0 && <div className="sd-cmouths">{cats.map(({ c, p, w }: any) => <div key={w} className="sd-cmouth"><MouthSVG cat={c} voiced={c.voiced ? samePh(c.voiced, p) : true} /><span><b>{w}</b> /{p}/: {c.emoji} {c.label}</span></div>)}</div>}
+          {story && <p className="sd-vtext">{story}</p>}
+        </div>
+      </Zoomable>
+      <LaneKey show={keyPartsFor(lanes)} />
+      {voicePair && <BuzzSwitch ipa={off.ipa} word={off.word} pair={on.ipa} pairWord={on.word} />}
+      {gappy && <GapSlider />}
+      <FeelItBox />
+    </ForgeBlock>
+  );
+}
 function PairCompare({ a, b }: { a: string; b: string }) {
   const d = diffPhones(a, b); if (!d) return null;
   const [pa, pb] = d.map(x => ARPA[x] || x);
-  if ((VOWELS[pa] || GLIDE[pa]) && (VOWELS[pb] || GLIDE[pb])) return <VowelCompare a={pa} b={pb} wa={a} wb={b} V={VOWELS} />;
+  /* 11 Nov 2026: every grade now gets BOTH halves — Garden first, Forge below.
+     Before, a vowel pair showed only the Garden and a consonant pair only the Forge. */
+  if ((VOWELS[pa] || GLIDE[pa]) && (VOWELS[pb] || GLIDE[pb])) return (
+    <SoundStory
+      garden={<GardenBlock sub="the tongue and the lips"><VowelCompare a={pa} b={pb} wa={a} wb={b} V={VOWELS} /></GardenBlock>}
+      forge={<VowelForge items={[{ ipa: pa, word: a }, { ipa: pb, word: b }]} />}
+    />
+  );
   const la = laneFor(pa, a), lb = laneFor(pb, b); if (!la || !lb) return null;
   const ca = catOf(pa), cb = catOf(pb); const story = CONS_STORY[[pa, pb].sort().join('|')];
+  const items = consItems([[pa, a], [pb, b]]);
+  const cats = [ca && { c: ca, p: pa, w: a }, cb && { c: cb, p: pb, w: b }].filter(Boolean) as any[];
   return (
-    <Zoomable title={`${a} / ${b}`}>
-      <div className="sd-vpanel">
-        <div className="sd-vhead"><span className="sd-vsym">/{pa}/ ↔ /{pb}/</span><span>Watch the air! <span lang="ja">息の流れを見よう！</span></span></div>
-        <BreezeLanes lanes={[la, lb]} />
-        {ca && cb && <div className="sd-cmouths">{[[ca, pa, a], [cb, pb, b]].map(([c, p, w]: any) => <div key={w} className="sd-cmouth"><MouthSVG cat={c} voiced={c.voiced ? samePh(c.voiced, p) : true} /><span><b>{w}</b> /{p}/: {c.emoji} {c.label}</span></div>)}</div>}
-        {story && <p className="sd-vtext">{story}</p>}
-      </div>
-    </Zoomable>
+    <SoundStory
+      garden={items.length === 2 ? <ConsonantGarden items={items} /> : <GardenBlock><p className="sd-vtext">Both sounds live in the same mouth you use for every vowel — look at where your tongue and lips are right now. <span lang="ja">同じ口の中だよ。</span></p></GardenBlock>}
+      forge={<ConsonantForge lanes={[la, lb]} cats={cats} story={story} title={`${a} / ${b}`} sym={`/${pa}/ ↔ /${pb}/`} />}
+    />
   );
 }
 
@@ -410,6 +459,7 @@ export function MouthDetective({ ctx }: { ctx: GameCtx }) {
           <ToolLink k="forge" /></div>
       </div>}
       {done && <MouthMotion key={cur.it.w} mode="sound" phones={[cur.f.first]} word={cur.it.w} title="🎬 Slow motion: the first sound" />}
+      {done && <ConsonantStory ipa={ARPA[cur.f.first] || cur.f.first} word={cur.it.w} />}
       {done && <NextBtn last={r + 1 >= order.length} onClick={next} />}
     </div>
   );
@@ -601,7 +651,7 @@ export function MochiMap({ ctx }: { ctx: GameCtx }) {
       </div>
       {res === 'bad' && <p className="u-center sd-no">That spot is <b>{VOWELS[miss].pic} {VOWELS[miss].key}</b>. Listen again and try another spot! <span lang="ja">ほかの点をためそう！</span></p>}
       {solved && <div className="sd-explain"><b>{cur.it.w}</b> and <b>{VOWELS[right].key}</b> {VOWELS[right].pic} share <b>/{right}/</b>. <span lang="ja">{VOWELS[right].ja}</span><div className="u-row"><button className="u-btn" onClick={() => speakSeq([cur.it.w, VOWELS[right].key, cur.it.w], 0.75)}>🔊 Say both</button><ToolLink k="garden" /></div></div>}
-      {solved && <VowelPanel v={right} V={VOWELS} word={cur.it.w} />}
+      {solved && <VowelStory v={right} word={cur.it.w} />}
       {solved && <NextBtn last={r + 1 >= order.length} onClick={next} />}
     </div>
   );
@@ -644,7 +694,7 @@ export function TongueShapes({ ctx }: { ctx: GameCtx }) {
           </button>
         ))}
       </div>
-      {done && <VowelPanel v={cur.f.sv} V={VOWELS} word={cur.it.w} />}
+      {done && <VowelStory v={cur.f.sv} word={cur.it.w} />}
       {done && <p className="u-center"><ToolLink k="garden" /></p>}
       {done && <NextBtn last={r + 1 >= order.length} onClick={next} />}
     </div>
@@ -712,7 +762,7 @@ export function PopHissHum({ ctx }: { ctx: GameCtx }) {
       {done && <div className="sd-explain sd-explain-mouth">
         {cat && <MouthSVG cat={cat} voiced={cat.voiced ? samePh(cat.voiced, cur.f.first) : true} />}
         <div><b>{cur.it.w}</b> starts with <b>/{ph}/</b>: {kind === 'pop' ? '💥 the air is trapped, then pops out. It is too short to hold.' : kind === 'hiss' ? '🌬️ the air squeezes through a small gap. You can hold it as long as you like.' : '👃 the lips or the tongue block the mouth, so the air goes out through your nose. Pinch your nose and the hum stops!'}
-          {laneFor(ph, cur.it.w) && <BreezeLanes lanes={[laneFor(ph, cur.it.w)]} />}
+          {laneFor(ph, cur.it.w) && <ConsonantStory ipa={ph} word={cur.it.w} />}
           {tip && <p className="sd-tip">👉 <b>Try it:</b> {tip.t}</p>}
           {tip && <p className="sd-tip">🇯🇵 {tip.jp}</p>}
           {['p', 't', 'k'].includes(ph) && <p className="u-small">🧻 Puff test: hold a tissue in front of your lips. For “{ph}” it should flutter! <span lang="ja">ティッシュがゆれるかな？</span></p>}
@@ -814,7 +864,7 @@ export function SoundNinja({ ctx }: { ctx: GameCtx }) {
       </div>
       <div className="u-row"><button className="u-btn" onClick={() => say(cur.it.w, 0.8)}>🔊 Again</button><button className="u-btn" onClick={() => say(cur.it.w, 0.5)}>🐢 Slow</button></div>
       {answered && <div className="sd-explain">{phase === 'hit' ? '🎯 Direct hit! ' : phase === 'late' ? '⏰ The oni got too close! ' : '🛡️ Clang! '}<b>{cur.it.w}</b> starts with <b>/{cur.first}/</b>: {voiced ? '🐝 a BUZZ, so the hammer wins.' : '🤫 no buzz, so the shuriken wins.'} {FORGE_TIPS[cur.first] ? FORGE_TIPS[cur.first].t : ''}
-        {laneFor(cur.first, cur.it.w) && <BreezeLanes lanes={[laneFor(cur.first, cur.it.w)]} />}
+        {laneFor(cur.first, cur.it.w) && <ConsonantStory ipa={cur.first} word={cur.it.w} />}
       </div>}
       {(phase === 'miss' || phase === 'late') && <NextBtn last={r + 1 >= cards.length} onClick={next} />}
     </div>

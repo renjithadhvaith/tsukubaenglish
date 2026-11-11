@@ -267,25 +267,94 @@ export const BREEZE: Record<string, { mode: string; buzz: boolean; title: string
   w: { mode: 'float', buzz: true, title: 'Round lip tunnel: a smooth glide' }, j: { mode: 'float', buzz: true, title: 'A smooth glide into the vowel' },
 };
 export const laneFor = (ipa: string, word: string): Lane | null => { const b = BREEZE[ipa]; return b ? { ipa, word, ...b } : null; };
-function LaneSVG({ l }: { l: Lane }) {
+/* 11 Nov 2026: every part of the air-road picture now carries a number badge (①②③…) and the
+   same number appears in <LaneKey/> below, so a child can match picture → words. `marks={false}`
+   draws the plain picture (used by the little key icons so they stay clean). */
+export const LANE_PART = { road: 1, voice: 2, air: 3, block: 4, pop: 5, nose: 6 } as const;
+function Badge({ x, y, n, on = false }: { x: number; y: number; n: number; on?: boolean }) {
+  return <g className={'sd-bz-badge' + (on ? ' on' : '')} pointerEvents="none"><circle cx={x} cy={y} r="7.4" /><text x={x} y={y + 3.4} textAnchor="middle">{n}</text></g>;
+}
+/** One air road. `mode`: stop · fric · fricw · affr · nasal · side · float · breath · open (vowels).
+ *  `gap` (0–3) overrides how wide the doorway is, for the Gap Slider. `hi` lights one numbered part. */
+export function LaneSVG({ l, marks = true, hi = 0, gap = -1 }: { l: Lane; marks?: boolean; hi?: number; gap?: number }) {
   const m = l.mode; const dots = Array.from({ length: 7 }, (_, i) => i);
-  const cls = m === 'side' ? (i: number) => 'sd-bz-dot sd-bz-side' + (i % 2 ? 'u' : 'd') : () => 'sd-bz-dot sd-bz-' + m;
+  const cls = m === 'side' ? (i: number) => 'sd-bz-dot sd-bz-side' + (i % 2 ? 'u' : 'd') : () => 'sd-bz-dot sd-bz-' + (m === 'open' ? 'float' : m);
+  const P = LANE_PART; const blocky = m === 'stop' || m === 'affr' || m === 'fric' || m === 'fricw' || m === 'nasal' || m === 'side';
+  /* gap slider: 0 = shut, 1 = pin-hole, 2 = wide, 3 = open road */
+  const gh = gap < 0 ? null : [17, 14, 9, 0][gap];
   return (
-    <svg viewBox="0 0 320 70" className="sd-lane" role="img" aria-label={l.title}>
-      <rect x="40" y="18" width="270" height="34" rx="17" className="sd-bz-tube" />
-      {m === 'nasal' && <path d="M140 18 L140 8 L310 8" className="sd-bz-nose" />}
-      {(m === 'stop' || m === 'affr') && <rect x="166" y="18" width="8" height="34" rx="2" className="sd-bz-door" />}
-      {(m === 'fric' || m === 'affr') && <g className="sd-bz-wall"><rect x="166" y="18" width="8" height="14" /><rect x="166" y="38" width="8" height="14" /></g>}
-      {m === 'fricw' && <g className="sd-bz-wall"><rect x="166" y="18" width="8" height="10" /><rect x="166" y="42" width="8" height="10" /></g>}
-      {m === 'nasal' && <rect x="166" y="18" width="8" height="34" rx="2" className="sd-bz-wall-r" />}
-      {m === 'side' && <circle cx="170" cy="35" r="9" className="sd-bz-stone" />}
+    <svg viewBox="0 0 320 76" className={'sd-lane' + (m === 'open' ? ' open' : '')} role="img" aria-label={l.title}>
+      <rect x="40" y="18" width="270" height="34" rx="17" className={'sd-bz-tube' + (hi === P.road ? ' hi' : '')} />
+      {m === 'open' && <path d="M40 24 Q175 12 308 22 M40 46 Q175 58 308 48" className="sd-bz-free" />}
+      {m === 'nasal' && <path d="M140 18 L140 8 L310 8" className={'sd-bz-nose' + (hi === P.nose ? ' hi' : '')} />}
+      {gh !== null
+        ? gh > 0 && <g className={'sd-bz-wall' + (hi === P.block ? ' hi' : '')}><rect x="166" y="18" width="8" height={gh} /><rect x="166" y={52 - gh} width="8" height={gh} /></g>
+        : <>
+          {(m === 'stop' || m === 'affr') && <rect x="166" y="18" width="8" height="34" rx="2" className={'sd-bz-door' + (hi === P.block ? ' hi' : '')} />}
+          {(m === 'fric' || m === 'affr') && <g className={'sd-bz-wall' + (hi === P.block ? ' hi' : '')}><rect x="166" y="18" width="8" height="14" /><rect x="166" y="38" width="8" height="14" /></g>}
+          {m === 'fricw' && <g className={'sd-bz-wall' + (hi === P.block ? ' hi' : '')}><rect x="166" y="18" width="8" height="10" /><rect x="166" y="42" width="8" height="10" /></g>}
+          {m === 'nasal' && <rect x="166" y="18" width="8" height="34" rx="2" className={'sd-bz-wall-r' + (hi === P.block ? ' hi' : '')} />}
+          {m === 'side' && <circle cx="170" cy="35" r="9" className={'sd-bz-stone' + (hi === P.block ? ' hi' : '')} />}
+        </>}
       {(m === 'stop' || m === 'affr') && <text x="186" y="26" className="sd-bz-boom">💥</text>}
-      <g className={'sd-bz-throat' + (l.buzz ? ' buzz' : '')}><circle cx="20" cy="35" r="13" /><path d="M11 35 q3 -6 6 0 q3 6 6 0 q3 -6 6 0" /></g>
-      {dots.map(i => <circle key={i} cx="44" cy="35" r="4" className={cls(i) + (l.buzz ? ' buzz' : '')} style={{ animationDelay: (i * 0.37).toFixed(2) + 's' }} />)}
+      <g className={'sd-bz-throat' + (l.buzz ? ' buzz' : '') + (hi === P.voice ? ' hi' : '')}><circle cx="20" cy="35" r="13" /><path d="M11 35 q3 -6 6 0 q3 6 6 0 q3 -6 6 0" /></g>
+      {dots.map(i => <circle key={i} cx="44" cy="35" r="4" className={cls(i) + (l.buzz ? ' buzz' : '') + (hi === P.air ? ' hi' : '')} style={{ animationDelay: (i * 0.37).toFixed(2) + 's' }} />)}
+      {marks && <>
+        <Badge x={20} y={9} n={P.voice} on={hi === P.voice} />
+        <Badge x={56} y={66} n={P.air} on={hi === P.air} />
+        <Badge x={290} y={66} n={P.road} on={hi === P.road} />
+        {(blocky || (gh !== null && gh > 0)) && <Badge x={170} y={66} n={P.block} on={hi === P.block} />}
+        {(m === 'stop' || m === 'affr') && <Badge x={206} y={14} n={P.pop} on={hi === P.pop} />}
+        {m === 'nasal' && <Badge x={262} y={20} n={P.nose} on={hi === P.nose} />}
+      </>}
     </svg>
   );
 }
-export function BreezeLanes({ lanes, note = '' }: { lanes: Lane[]; note?: string }) {
+/* ---------- the picture key: what every mark on the air road means ----------
+   Asked for on 11 Nov 2026: a child must be able to read the diagram on their own. */
+type KeyPart = { n: number; icon: string; en: string; ja: string; feel?: string };
+export const LANE_KEY: KeyPart[] = [
+  { n: LANE_PART.road, icon: 'road', en: 'The air road. Your breath starts at the throat (left) and leaves at the lips (right). Every sound is a trip down this road.', ja: '息（いき）の道。左が のど、右が くちびる。' },
+  { n: LANE_PART.voice, icon: 'voice', en: 'Your voice box, down in your throat. The squiggle is two little rubber bands shaking. GOLD and shaking = the buzz is ON (b, v, z, m and every vowel). GREY and still = no buzz (p, f, s, sh).', ja: '声（こえ）のはこ。金色でふるえていたら「ブーン」がON。灰色なら息だけ。', feel: 'Put two fingers on your throat. Say “sss”… then “zzz”. Only zzz tickles!  のどに指をあてて、スー→ズーと言ってみよう。' },
+  { n: LANE_PART.air, icon: 'air', en: 'Puffs of air, moving left to right. Blue puffs are quiet breath; gold puffs are buzzing voice. Watch what they do in the middle — that is the whole secret of the sound.', ja: '息のつぶ。青＝息だけ、金＝声つき。' },
+  { n: LANE_PART.block, icon: 'block', en: 'The roadblock. Something in your mouth — your lips, your teeth or your tongue — pushes into the road. The space left between the two brown blocks is the doorway: a hair-thin doorway makes a sharp hiss (s), a wider one makes soft air (th), and no doorway at all traps the air completely (p, t, k).', ja: 'じゃまをするもの（くちびる・歯・舌）。すきまが小さい＝するどい「スー」、大きい＝やわらかい息、ゼロ＝息が止まる。', feel: 'Hold your hand in front of your mouth. “sss” feels like a thin cold jet. “th” feels wide and warm.  手を口の前に。スーは細くつめたい、THは広くあたたかい。' },
+  { n: LANE_PART.pop, icon: 'pop', en: 'The pop. The door was shut, the air piled up behind it — and now it bursts open. That little explosion is the whole sound of p, b, t, d, k and g.', ja: 'ポン！ とじたドアが開いて、たまった息がはじける。', feel: 'Hold a small piece of tissue in front of your lips and say “pen”. It should jump.  ティッシュを口の前に。「pen」でゆれたら成功！' },
+  { n: LANE_PART.nose, icon: 'nose', en: 'The nose road. The mouth is completely shut, so the air turns upward and leaves through your nose instead. That is m, n and ng.', ja: '鼻（はな）の道。口はとじて、息は鼻からでる。', feel: 'Hum “mmm”, then pinch your nose. The sound stops — proof the air was going that way!  「ンー」と言いながら鼻をつまむと止まる。' },
+];
+const KEY_ICON: Record<string, any> = {
+  road: <svg viewBox="0 0 60 30" className="sd-kicon"><rect x="4" y="8" width="52" height="14" rx="7" className="sd-bz-tube" /></svg>,
+  voice: <svg viewBox="0 0 60 30" className="sd-kicon"><g className="sd-bz-throat buzz"><circle cx="30" cy="15" r="11" /><path d="M22 15 q2.7 -5 5.3 0 q2.7 5 5.3 0 q2.7 -5 5.3 0" /></g></svg>,
+  air: <svg viewBox="0 0 60 30" className="sd-kicon">{[0, 1, 2].map(i => <circle key={i} cx={14 + i * 16} cy="15" r="4.5" className="sd-kdot" />)}</svg>,
+  block: <svg viewBox="0 0 60 30" className="sd-kicon"><rect x="4" y="8" width="52" height="14" rx="7" className="sd-bz-tube" /><g className="sd-bz-wall"><rect x="27" y="8" width="7" height="5" /><rect x="27" y="17" width="7" height="5" /></g></svg>,
+  pop: <svg viewBox="0 0 60 30" className="sd-kicon"><rect x="4" y="8" width="52" height="14" rx="7" className="sd-bz-tube" /><rect x="20" y="8" width="7" height="14" rx="2" className="sd-bz-door" style={{ animation: 'none' }} /><text x="36" y="21" fontSize="13">💥</text></svg>,
+  nose: <svg viewBox="0 0 60 30" className="sd-kicon"><rect x="4" y="12" width="52" height="12" rx="6" className="sd-bz-tube" /><path d="M26 12 L26 5 L56 5" className="sd-bz-nose" /></svg>,
+};
+/** “What is this picture?” — the decoder for the air road. Closed by default; one tap opens it. */
+export function LaneKey({ show = [] as number[], startOpen = false }: { show?: number[]; startOpen?: boolean }) {
+  const [open, setOpen] = useState(startOpen);
+  const parts = LANE_KEY.filter(p => !show.length || show.includes(p.n));
+  return (
+    <div className="sd-key">
+      <button className="sd-keybtn" aria-expanded={open} onClick={() => setOpen(o => !o)}>
+        🔎 What is this picture? <span lang="ja">この絵（え）のいみは？</span> <span className="sd-keyarrow">{open ? '▲' : '▼'}</span>
+      </button>
+      {open && <div className="sd-keybody">
+        <p className="sd-keylead">This is your mouth, drawn flat — like a road seen from the side. <b>Air drives down the road from your throat to your lips.</b> Every number below is one thing on the road. <span lang="ja">口の中を横から見た「息の道」だよ。番号を見てみよう。</span></p>
+        <ul className="sd-keylist">
+          {parts.map(p => (
+            <li key={p.n}>
+              <span className="sd-kn">{p.n}</span>
+              {KEY_ICON[p.icon]}
+              <span className="sd-ktext"><b>{p.en}</b><br /><span lang="ja">{p.ja}</span>{p.feel && <><br /><span className="sd-kfeel">✋ Try it: {p.feel}</span></>}</span>
+            </li>
+          ))}
+        </ul>
+        <p className="sd-keyfoot">🌸 <b>Vowels</b> (a, e, i, o, u) have an <b>empty road</b> — nothing blocks them, so the air flows free and the buzz is always on. 🔥 <b>Consonants</b> put something in the road. That is the whole difference! <span lang="ja">母音＝道はカラッポ。子音＝道に何かおく。</span></p>
+      </div>}
+    </div>
+  );
+}
+export function BreezeLanes({ lanes, note = '', showKey = true }: { lanes: Lane[]; note?: string; showKey?: boolean }) {
   return (
     <div className="sd-lanes">
       {lanes.map((l, i) => (
@@ -296,6 +365,17 @@ export function BreezeLanes({ lanes, note = '' }: { lanes: Lane[]; note?: string
         </div>
       ))}
       {note && <p className="sd-vtext">{note}</p>}
+      {showKey && <LaneKey show={keyPartsFor(lanes)} />}
     </div>
   );
+}
+/** Only explain the marks that are actually on screen. */
+export function keyPartsFor(lanes: Lane[]): number[] {
+  const P = LANE_PART; const out = new Set<number>([P.road, P.voice, P.air]);
+  lanes.forEach(l => {
+    if (['stop', 'affr', 'fric', 'fricw', 'nasal', 'side'].includes(l.mode)) out.add(P.block);
+    if (l.mode === 'stop' || l.mode === 'affr') out.add(P.pop);
+    if (l.mode === 'nasal') out.add(P.nose);
+  });
+  return [...out];
 }
