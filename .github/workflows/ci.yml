@@ -1,5 +1,7 @@
-# Runs on every push and pull request: data check, lint, tests, build.
-# Each step runs even if an earlier one failed, so one run shows everything that is red.
+# Runs on every push and pull request.
+# Two jobs side by side so one slow step cannot eat the whole run:
+#   checks = data check, lint, tests      build = the real vite build
+# Each step has its own time limit, so a run that is cut off tells you which step was slow.
 name: CI
 
 on:
@@ -14,9 +16,10 @@ concurrency:
   cancel-in-progress: true
 
 jobs:
-  check:
+  checks:
+    name: Data check, lint, tests
     runs-on: ubuntu-latest
-    timeout-minutes: 15
+    timeout-minutes: 30
     steps:
       - uses: actions/checkout@v4
 
@@ -24,25 +27,58 @@ jobs:
         with:
           bun-version: latest
 
+      - name: Cache packages
+        uses: actions/cache@v4
+        with:
+          path: ~/.bun/install/cache
+          key: bun-${{ runner.os }}-${{ hashFiles('bun.lock') }}
+          restore-keys: bun-${{ runner.os }}-
+
       - name: Install
+        timeout-minutes: 10
         run: bun install --frozen-lockfile
 
       - name: Data check (quiz, sentences, words, phonics)
         if: ${{ !cancelled() }}
+        timeout-minutes: 5
         run: bun scripts/validate-data.ts
 
       # Lint is shown but does not fail the run yet: the ESLint config includes Prettier,
       # and 220 of 236 source files were not in Prettier style when CI was added (audit H7).
-      # Delete the next line once audit/03-needs-my-approval.md item 9 is decided.
+      # Delete the continue-on-error line once audit/03-needs-my-approval.md item 9 is decided.
       - name: Lint
         if: ${{ !cancelled() }}
         continue-on-error: true
+        timeout-minutes: 10
         run: bun run lint
 
       - name: Tests
         if: ${{ !cancelled() }}
+        timeout-minutes: 15
         run: bun run test
 
+  build:
+    name: Build
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: oven-sh/setup-bun@v2
+        with:
+          bun-version: latest
+
+      - name: Cache packages
+        uses: actions/cache@v4
+        with:
+          path: ~/.bun/install/cache
+          key: bun-${{ runner.os }}-${{ hashFiles('bun.lock') }}
+          restore-keys: bun-${{ runner.os }}-
+
+      - name: Install
+        timeout-minutes: 10
+        run: bun install --frozen-lockfile
+
       - name: Build
-        if: ${{ !cancelled() }}
+        timeout-minutes: 20
         run: bun run build
