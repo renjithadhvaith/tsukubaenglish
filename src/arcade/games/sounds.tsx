@@ -13,7 +13,7 @@ import './sounds.css';
 import { MouthMotion } from './mouthmotion';
 import { StressChart } from './stresschart';
 import { Zoomable, VMAP, MAP_VB, spotXY, VowelMapSVG, TongueSVG, VowelPanel, VowelCompare, BreezeLanes, LaneKey, keyPartsFor, laneFor, Bottle, ROOM, ROOM_INFO, blow, shapeOf, GLIDE, MorphTongue, REST } from './soundviz';
-import { SoundStory, GardenBlock, ForgeBlock, ConsonantGarden, VowelForge, BuzzSwitch, GapSlider, FeelItBox } from './soundstory';
+import { SoundStory, GardenBlock, ForgeBlock, ConsonantGarden, VowelForge, BuzzSwitch, GapSlider, FeelItBox, PLACE_OF } from './soundstory';
 import { VocabularyEmoji } from '../components/vocabemoji';
 
 export const TOOL_LINKS = {
@@ -261,8 +261,10 @@ export function ShipSheep({ ctx }: { ctx: GameCtx }) {
       </div>
       <div className="u-row"><button className="u-btn" onClick={() => play(0.8)}>🔊 Again</button><button className="u-btn" onClick={() => play(0.5)}>🐢 Slow</button>{solved && <button className="u-btn" onClick={() => speakSeq([cards[0].w, cards[1].w, cards[0].w, cards[1].w], 0.7)}>🔁 Hear both</button>}</div>
       {solved && <div className="sd-explain">{PAIR_TIPS[cur.lab] || 'Only one sound is different. Can you hear it?'}<br /><b>Your turn:</b> say both words to a partner. Can they tell which one you said? <span lang="ja">ペアに言ってみよう！</span><div className="u-row">{(() => { const d = diffPhones(cards[0].w, cards[1].w); const [pa, pb] = d ? d.map(x => ARPA[x] || x) : ['', ''];
-        /* 11 Nov 2026: vowel pairs open The Sound Garden on exactly this contrast (#pair=æ,ʌ) */
-        return VOWELS[pa] && VOWELS[pb] ? <ToolLink k="garden" hash={'#pair=' + encodeURIComponent(pa + ',' + pb)} /> : <ToolLink k={/^[a-z] \/ |^(s|z) \/ th/.test(cur.lab) ? 'forge' : 'garden'} />; })()}</div></div>}
+        /* 11 Nov 2026: every pair opens The Sound Garden on exactly this contrast (#pair=æ,ʌ or #pair=s,θ — the Garden
+           now has a Consonant Lab too), and The Sound Forge sits next to it: Garden first, Forge second, every grade. */
+        const pairHash = pa && pb ? '#pair=' + encodeURIComponent(pa + ',' + pb) : '';
+        return <><ToolLink k="garden" hash={pairHash} /><ToolLink k="forge" /></>; })()}</div></div>}
       {solved && <PairCompare a={cards[0].w} b={cards[1].w} />}
       {solved && <NextBtn last={r + 1 >= rounds.length} onClick={next} />}
     </div>
@@ -302,7 +304,8 @@ function ConsonantStory({ ipa, word }: { ipa: string; word: string }) {
 }
 /** Build the 🌸 Garden half of a consonant from the CATS table. */
 function consItems(list: [string, string][]) {
-  return list.map(([ipa, word]) => { const c = catOf(ipa); return c ? { ipa, word, place: c.place, label: c.label, ja: c.ja } : null; }).filter(Boolean) as any[];
+  /* sounds the game tables do not list (ŋ, ʒ …) still get the animation, from PLACE_OF */
+  return list.map(([ipa, word]) => { const c = catOf(ipa); return c ? { ipa, word, place: c.place, label: c.label, ja: c.ja } : PLACE_OF[ipa] ? { ipa, word, place: PLACE_OF[ipa], label: '', ja: '' } : null; }).filter(Boolean) as any[];
 }
 /** 🔥 the Forge half of one or two consonants: the air road, the mouths, the story, and the toys. */
 function ConsonantForge({ lanes, cats, story = '', title = '', sym = '' }: { lanes: any[]; cats: any[]; story?: string; title?: string; sym?: string }) {

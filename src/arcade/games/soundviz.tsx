@@ -8,7 +8,9 @@ import { createPortal } from 'react-dom';
 import { sfx } from '../lib/sfx';
 import { say } from '../lib/speech';
 
-export type VShape = { x: number; y: number; pts: number[][]; jaw: number; round: number; spread: number; focus: string; habit: string; fix: string };
+export type VShape = { x: number; y: number; pts: number[][]; jaw: number; round: number; spread: number; focus: string; habit: string; fix: string;
+  /* consonants only (11 Nov 2026), all 0..1: lips pressed shut · top teeth on the bottom lip · the door to the nose open */
+  close?: number; bite?: number; nose?: number };
 const REDUCE = () => { try { return typeof window !== 'undefined' && !!window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches; } catch { return false; } };
 
 /* x = front→back, y = high→low (the places of the blooms on The Sound Garden chart);
@@ -52,15 +54,77 @@ export const ROOM_INFO: Record<Room, { fill: number; hz: number; who: string; na
 const lerp = (a: number, b: number, t: number) => a + (b - a) * t;
 const ease = (t: number) => t * t * (3 - 2 * t);
 export function mixShape(a: VShape, b: VShape, t: number): VShape {
-  return { ...b, pts: a.pts.map((p, i) => [lerp(p[0], b.pts[i][0], t), lerp(p[1], b.pts[i][1], t)]), jaw: lerp(a.jaw, b.jaw, t), round: lerp(a.round, b.round, t), spread: lerp(a.spread, b.spread, t) };
+  return { ...b, pts: a.pts.map((p, i) => [lerp(p[0], b.pts[i][0], t), lerp(p[1], b.pts[i][1], t)]), jaw: lerp(a.jaw, b.jaw, t), round: lerp(a.round, b.round, t), spread: lerp(a.spread, b.spread, t),
+    close: lerp(a.close || 0, b.close || 0, t), bite: lerp(a.bite || 0, b.bite || 0, t), nose: lerp(a.nose || 0, b.nose || 0, t) };
 }
+
+/* ---------- consonant mouth shapes (11 Nov 2026) ----------
+   The same side-view tongue as the vowels, so a consonant pair can morph exactly like “pen ↔ pan”.
+   pts = tip, blade, front, dorsum, root (before the jaw drop). Roof points used for contact:
+   ridge ≈ (110,131), hard palate ≈ (150,110), soft palate ≈ (245,100). Upper teeth end at y 152. */
+const C0 = { x: 50, y: 50, focus: '', habit: '', fix: '' };
+const TOUCH_RIDGE = [[110, 130], [140, 150], [185, 160], [238, 166], [296, 216]];
+const NEAR_RIDGE = [[111, 141], [140, 153], [185, 161], [238, 166], [296, 216]];
+const BACK_UP = [[100, 196], [135, 186], [185, 150], [245, 98], [296, 212]];
+const LOW = [[100, 200], [135, 198], [180, 194], [235, 194], [300, 222]];
+export const CSHAPE: Record<string, VShape> = {
+  p: { ...C0, pts: LOW, jaw: .05, round: 0, spread: .2, close: 1 },
+  b: { ...C0, pts: LOW, jaw: .05, round: 0, spread: .2, close: 1 },
+  m: { ...C0, pts: LOW, jaw: .05, round: 0, spread: .2, close: 1, nose: 1 },
+  f: { ...C0, pts: LOW, jaw: .12, round: 0, spread: .3, bite: 1 },
+  v: { ...C0, pts: LOW, jaw: .12, round: 0, spread: .3, bite: 1 },
+  'θ': { ...C0, pts: [[86, 152], [120, 160], [175, 164], [235, 170], [296, 218]], jaw: .2, round: 0, spread: .3 },
+  'ð': { ...C0, pts: [[86, 152], [120, 160], [175, 164], [235, 170], [296, 218]], jaw: .2, round: 0, spread: .3 },
+  t: { ...C0, pts: TOUCH_RIDGE, jaw: .12, round: 0, spread: .3 },
+  d: { ...C0, pts: TOUCH_RIDGE, jaw: .12, round: 0, spread: .3 },
+  n: { ...C0, pts: TOUCH_RIDGE, jaw: .12, round: 0, spread: .3, nose: 1 },
+  l: { ...C0, pts: TOUCH_RIDGE, jaw: .15, round: 0, spread: .3 },
+  s: { ...C0, pts: NEAR_RIDGE, jaw: .1, round: 0, spread: .5 },
+  z: { ...C0, pts: NEAR_RIDGE, jaw: .1, round: 0, spread: .5 },
+  'ʃ': { ...C0, pts: [[112, 144], [132, 126], [180, 140], [238, 162], [296, 216]], jaw: .12, round: .75, spread: 0 },
+  'ʒ': { ...C0, pts: [[112, 144], [132, 126], [180, 140], [238, 162], [296, 216]], jaw: .12, round: .75, spread: 0 },
+  'tʃ': { ...C0, pts: [[112, 138], [132, 117], [180, 138], [238, 162], [296, 216]], jaw: .1, round: .6, spread: 0 },
+  'dʒ': { ...C0, pts: [[112, 138], [132, 117], [180, 138], [238, 162], [296, 216]], jaw: .1, round: .6, spread: 0 },
+  k: { ...C0, pts: BACK_UP, jaw: .1, round: 0, spread: .3 },
+  g: { ...C0, pts: BACK_UP, jaw: .1, round: 0, spread: .3 },
+  'ŋ': { ...C0, pts: BACK_UP, jaw: .1, round: 0, spread: .3, nose: 1 },
+  r: { ...C0, pts: [[118, 150], [142, 142], [186, 144], [238, 152], [294, 212]], jaw: .2, round: .45, spread: 0 },
+  w: { ...C0, pts: [[100, 195], [135, 190], [180, 172], [255, 112], [302, 198]], jaw: .12, round: 1, spread: 0 },
+  j: { ...C0, pts: [[100, 186], [135, 150], [182, 108], [235, 124], [284, 205]], jaw: .12, round: 0, spread: .8 },
+  h: { ...C0, pts: LOW, jaw: .4, round: 0, spread: .3 },
+};
+/** plain words for what touches what, used under the consonant morph */
+export const CTOUCH: Record<string, string> = {
+  p: 'both lips press shut', b: 'both lips press shut', m: 'both lips press shut, air goes out of the nose',
+  f: 'top teeth rest on the bottom lip', v: 'top teeth rest on the bottom lip',
+  'θ': 'the tongue tip peeks out between the teeth', 'ð': 'the tongue tip peeks out between the teeth',
+  t: 'the tongue tip presses the ridge', d: 'the tongue tip presses the ridge', n: 'the tongue tip presses the ridge, air goes out of the nose',
+  l: 'the tongue tip touches the ridge, air flows round its sides',
+  s: 'the tongue tip comes very close to the ridge but does NOT touch', z: 'the tongue tip comes very close to the ridge but does NOT touch',
+  'ʃ': 'the tongue lifts a little further back, the lips push out', 'ʒ': 'the tongue lifts a little further back, the lips push out',
+  'tʃ': 'the tongue presses behind the ridge, then lets go into “sh”', 'dʒ': 'the tongue presses behind the ridge, then lets go into “zh”',
+  k: 'the back of the tongue presses the soft roof', g: 'the back of the tongue presses the soft roof', 'ŋ': 'the back of the tongue presses the soft roof, air goes out of the nose',
+  r: 'the tongue lifts and pulls back but touches NOTHING, the lips round a little',
+  w: 'the lips make a small round tunnel, nothing touches', j: 'the middle of the tongue rises towards the hard roof',
+  h: 'nothing touches at all: just a breath from the throat',
+};
 function curve(p: number[][]) { let d = `M${p[0][0].toFixed(1)} ${p[0][1].toFixed(1)}`; for (let i = 1; i < p.length; i++) { const a = p[i - 1], b = p[i]; const mx = (a[0] + b[0]) / 2, my = (a[1] + b[1]) / 2; d += i === 1 ? ` L${mx.toFixed(1)} ${my.toFixed(1)}` : ` Q${a[0].toFixed(1)} ${a[1].toFixed(1)} ${mx.toFixed(1)} ${my.toFixed(1)}`; } const l = p[p.length - 1]; return d + ` L${l[0].toFixed(1)} ${l[1].toFixed(1)}`; }
 /* the roof of the mouth: the same cubic as the drawn path M92 150 C130 98 230 86 300 112 */
 function roof(t: number) { const u = 1 - t; return [u * u * u * 92 + 3 * u * u * t * 130 + 3 * u * t * t * 230 + t * t * t * 300, u * u * u * 150 + 3 * u * u * t * 98 + 3 * u * t * t * 86 + t * t * t * 112]; }
 const ROOF = Array.from({ length: 25 }, (_, i) => roof(i / 24));
+const ROOF_FINE = Array.from({ length: 121 }, (_, i) => roof(i / 120));
 function placed(v: VShape) { return v.pts.map(([x, y]) => [x, y + v.jaw * 18]); }
-export function TongueSVG({ v, small = false, ghost = null, rooms = false, hump = true }: { v: VShape; small?: boolean; ghost?: VShape | null; rooms?: boolean; hump?: boolean }) {
-  const lipX = 78 - v.round * 18; const lipGap = 6 + v.jaw * 30; const lipT = 7 - v.spread * 3 + v.round * 2; const rx = 11 - v.spread * 2 + v.round * 3;
+/** where the tongue meets the roof (or the lips meet), for the ✳ “touch!” mark on consonants */
+function contactOf(v: VShape, pts: number[][]): { x: number; y: number; what: string } | null {
+  if ((v.close || 0) > .8) return { x: 78 - v.round * 18, y: 150, what: 'lips' };
+  if ((v.bite || 0) > .8) return { x: 93, y: 155, what: 'teeth + lip' };
+  let best: { x: number; y: number; d: number } | null = null;
+  for (let i = 0; i < 4; i++) for (const r of ROOF_FINE) { const d = Math.hypot(pts[i][0] - r[0], pts[i][1] - r[1]); if (!best || d < best.d) best = { x: r[0], y: r[1], d }; }
+  return best && best.d < 4.5 ? { x: best.x, y: best.y, what: 'tongue + roof' } : null;
+}
+export function TongueSVG({ v, small = false, ghost = null, rooms = false, hump = true, touch = false }: { v: VShape; small?: boolean; ghost?: VShape | null; rooms?: boolean; hump?: boolean; touch?: boolean }) {
+  const close = v.close || 0, bite = v.bite || 0, nose = v.nose || 0;
+  const lipX = 78 - v.round * 18; const lipGap = (6 + v.jaw * 30) * (1 - Math.max(close, bite)); const lipT = 7 - v.spread * 3 + v.round * 2; const rx = 11 - v.spread * 2 + v.round * 3;
   const jawY = 175 + v.jaw * 40; const pts = placed(v);
   const top = curve(pts); const tongue = top + ` L330 ${jawY + 60} L100 ${jawY + 60} Z`;
   /* the hump = the highest point of blade/front/dorsum */
@@ -85,13 +149,16 @@ export function TongueSVG({ v, small = false, ghost = null, rooms = false, hump 
       {ghost && <path d={curve(placed(ghost))} className="sd-tng-ghost" />}
       {hump && !small && <g><circle cx={hx} cy={hy} r="8" className="sd-hump" /><text x={hx} y={hy + 24} className="sd-hump-t">hump</text></g>}
       <ellipse cx={lipX} cy={150 - lipGap / 2 - lipT / 2} rx={rx} ry={lipT} className="sd-tng-lip" />
-      <ellipse cx={lipX} cy={150 + lipGap / 2 + lipT / 2 + v.jaw * 10} rx={rx} ry={lipT} className="sd-tng-lip" />
+      {/* the bottom lip: drops with the jaw; slides up under the top teeth for f/v; meets the top lip for p/b/m */}
+      <ellipse cx={lipX + bite * 12} cy={150 + lipGap / 2 + lipT / 2 + v.jaw * 10 * (1 - Math.max(close, bite)) + bite * 4} rx={rx} ry={lipT} className="sd-tng-lip" />
+      {nose > .05 && <g className="sd-nosego" opacity={nose}><path d="M296 112 C302 90 300 72 286 62" /><path d="M280 58 l6 4 l-2 7" /><text x="300" y="70">nose 👃</text></g>}
+      {touch && (() => { const c = contactOf(v, pts); return c ? <g className="sd-touch"><circle cx={c.x} cy={c.y} r="7" /><text x={c.x} y={c.y - 11}>touch!</text></g> : null; })()}
       {!small && <g className="sd-lbl"><text x="52" y="118">lips</text><text x="190" y="82">roof</text><text x="300" y="282">throat</text>{rooms && <><text x={Math.max(110, (lipX + hx) / 2 - 18)} y="136" className="sd-room-t f">front room</text><text x="286" y="168" className="sd-room-t b">back room</text></>}</g>}
     </svg>
   );
 }
 /** Animated tongue: moves from `from` to `to` (once), or back and forth when `loop`. `k` restarts it. */
-export function MorphTongue({ from, to, loop = false, k = 0, ghost = false, rooms = false }: { from: VShape; to: VShape; loop?: boolean; k?: number; ghost?: boolean; rooms?: boolean }) {
+export function MorphTongue({ from, to, loop = false, k = 0, ghost = false, rooms = false, touch = false, hump = true }: { from: VShape; to: VShape; loop?: boolean; k?: number; ghost?: boolean; rooms?: boolean; touch?: boolean; hump?: boolean }) {
   const [t, setT] = useState(REDUCE() ? 1 : 0);
   useEffect(() => {
     if (REDUCE()) { setT(1); return undefined; }
@@ -104,7 +171,7 @@ export function MorphTongue({ from, to, loop = false, k = 0, ghost = false, room
     };
     raf = requestAnimationFrame(step); return () => cancelAnimationFrame(raf);
   }, [from, to, loop, k]);
-  return <TongueSVG v={mixShape(from, to, t)} ghost={ghost ? to : null} rooms={rooms} />;
+  return <TongueSVG v={mixShape(from, to, t)} ghost={ghost ? to : null} rooms={rooms} touch={touch} hump={hump} />;
 }
 
 /* ---------- vowel map (the Sound Garden chart) ---------- */
@@ -203,7 +270,7 @@ export function VowelPanel({ v, V, word = '' }: { v: string; V: VInfo; word?: st
         </div>
         <div className="sd-vgrid">
           <div className="sd-vcol">
-            <MorphTongue from={from} to={to} k={k} loop={!!g} rooms={!g} />
+            <MorphTongue from={from} to={to} k={k} loop rooms={!g} />
             <p className="sd-vcap">{g ? <>A <b>gliding vowel</b>: the tongue slides {g[2]}. <span lang="ja">舌がすべって動く母音。</span></> : <>The <b>whole tongue</b> moves: watch the hump. <span lang="ja">舌全体が動くよ。</span></>}</p>
           </div>
           <div className="sd-vcol">

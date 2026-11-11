@@ -333,7 +333,8 @@ img.sd-pic.sd-art{ width:1em; height:1em; object-fit:contain; display:inline-blo
 .ss-bchip.f{ background:#33210f; color:#ffc98a; border:2px solid #b46a2f; }
 .ss-barrow{ color:#8d8371; font-weight:900; }
 .ss-bnote{ color:#cbbfa6; }
-.ss-block{ border-radius:18px; padding:.55rem .6rem .7rem; border:3px solid #4a3c28; background:#140e08; }
+.ss-block{ border-radius:18px; padding:.55rem .6rem .7rem; border:3px solid #4a3c28; background:#140e08; color:#f0e6d2; line-height:1.5; }
+.ss-block p, .ss-block li, .ss-block label{ color:#f0e6d2; }
 .ss-block.g{ border-color:#5c7a3a; background:linear-gradient(180deg,#1b2412,#120e08); }
 .ss-block.f{ border-color:#8a5426; background:linear-gradient(180deg,#241607,#140e08); }
 .ss-h{ display:flex; flex-wrap:wrap; align-items:baseline; gap:.35rem .6rem; margin:.1rem 0 .5rem; font-size:1rem; }
@@ -369,8 +370,8 @@ img.sd-pic.sd-art{ width:1em; height:1em; object-fit:contain; display:inline-blo
 
 /* 🔥 the picture key */
 .sd-key{ margin-top:.5rem; }
-.sd-keybtn{ width:100%; text-align:left; background:#2b1d0f; color:#ffd9a0; border:2px solid #8a5426; border-radius:14px; padding:.5rem .8rem; font-weight:900; font-size:1rem; cursor:pointer; min-height:48px; }
-.sd-keybtn:hover{ border-color:#ffd36b; }
+.ua .sd-keybtn{ width:100%; text-align:left; background:#2b1d0f; color:#ffd9a0; border:2px solid #8a5426; border-radius:14px; padding:.5rem .8rem; font-weight:900; font-size:1rem; cursor:pointer; min-height:48px; }
+.ua .sd-keybtn:hover{ border-color:#ffd36b; }
 .sd-keyarrow{ float:right; }
 .sd-keybody{ margin-top:.4rem; background:#120c06; border:2px solid #4a3c28; border-radius:14px; padding:.6rem .7rem; color:#efe4cf; animation:sd-in .25s ease-out; }
 .sd-keylead{ margin:0 0 .5rem; font-size:.95rem; }
@@ -400,10 +401,10 @@ img.sd-pic.sd-art{ width:1em; height:1em; object-fit:contain; display:inline-blo
 .ss-toyrow{ display:flex; flex-wrap:wrap; align-items:center; gap:.5rem .7rem; }
 .ss-toycap{ font-size:.9rem; color:#d9cdb6; flex:1 1 12rem; }
 .ss-no{ color:#ffb0a0; }
-.ss-switch{ display:inline-flex; align-items:center; gap:.45rem; min-height:48px; background:#33261a; color:#d9cdb6; border:3px solid #6b5636; border-radius:999px; padding:.3rem .9rem .3rem .35rem; font-weight:900; cursor:pointer; }
-.ss-switch.on{ background:#4a3a14; color:#ffd36b; border-color:#ffd36b; }
+.ua .ss-switch{ display:inline-flex; align-items:center; gap:.45rem; min-height:48px; background:#33261a; color:#d9cdb6; border:3px solid #6b5636; border-radius:999px; padding:.3rem .9rem .3rem .35rem; font-weight:900; cursor:pointer; }
+.ua .ss-switch.on{ background:#4a3a14; color:#ffd36b; border-color:#ffd36b; }
 .ss-knob{ width:1.5rem; height:1.5rem; border-radius:50%; background:#8d8371; transition:transform .18s, background .18s; }
-.ss-switch.on .ss-knob{ background:#ffd36b; transform:translateX(3px); }
+.ua .ss-switch.on .ss-knob{ background:#ffd36b; transform:translateX(3px); }
 .ss-slider{ width:100%; margin:.3rem 0 .1rem; accent-color:#ffd36b; height:2rem; }
 .ss-gaprow{ display:flex; justify-content:space-between; gap:.2rem; font-size:.72rem; color:#8d8371; font-weight:800; }
 .ss-gapl{ cursor:pointer; text-align:center; flex:1; }
@@ -416,3 +417,24 @@ img.sd-pic.sd-art{ width:1em; height:1em; object-fit:contain; display:inline-blo
 .ss-feelbox{ margin-top:.55rem; background:#1b2412; border:2px solid #5c7a3a; border-radius:14px; padding:.5rem .7rem; color:#e6f0d6; font-size:.9rem; }
 .ss-feelbox ul{ margin:.3rem 0 0; padding-left:1.1rem; } .ss-feelbox li{ margin:.2rem 0; }
 @media (prefers-reduced-motion:reduce){ .ss-spot.on circle, .ss-toy.shake{ animation:none!important; } }
+
+/* 11 Nov 2026: the app's ".ua button" reset (colour: inherit, no background) beat the key button and the
+   buzz switch, and the Forge half never set a text colour, so on the dark panels the words were dark too. */
+.ss-story{ color:#f0e6d2; }
+.ss-block .sd-keybody, .ss-block .sd-keybody p, .ss-block .sd-ktext{ color:#efe4cf; }
+.ss-block .ss-vf b, .ss-block .sd-keybody b{ color:#ffd36b; }
+.ss-block .sd-ktext b{ color:#f6ead2; }
+.ss-block .ss-feel, .ss-block .sd-kfeel{ color:#bfe08f; }
+.ss-block .ss-toycap, .ss-block .ss-cap, .ss-block .ss-hsub{ color:#d9cdb6; }
+.ua .ss-gapl{ background:none; }
+/* consonant morph marks (11 Nov 2026) */
+.sd-touch circle{ fill:none; stroke:#ff6b6b; stroke-width:3; animation:sd-touchpulse 1s ease-in-out infinite; }
+.sd-touch text{ fill:#ffb4a8; font-size:12px; font-weight:900; text-anchor:middle; paint-order:stroke; stroke:#16100a; stroke-width:3px; }
+@keyframes sd-touchpulse{ 0%,100%{ r:6 } 50%{ r:9 } }
+.sd-nosego path{ fill:none; stroke:#ffd36b; stroke-width:2.5; stroke-dasharray:5 4; stroke-linecap:round; }
+.sd-nosego text{ fill:#ffd36b; font-size:12px; font-weight:800; }
+@media (prefers-reduced-motion:reduce){ .sd-touch circle{ animation:none; } }
+.ss-red{ color:#ff8f80; font-weight:800; }
+.ss-cgrow{ flex-direction:row!important; flex-wrap:wrap; margin-top:.6rem!important; }
+.ss-cgrow li{ flex:1 1 14rem; }
+.sd-vcol .ss-map.small{ max-height:14rem; }

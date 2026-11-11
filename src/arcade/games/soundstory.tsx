@@ -10,7 +10,7 @@
 import { useState } from 'react';
 import { say } from '../lib/speech';
 import { sfx } from '../lib/sfx';
-import { LaneSVG, LaneKey, BREEZE, keyPartsFor } from './soundviz';
+import { LaneSVG, LaneKey, BREEZE, keyPartsFor, CSHAPE, CTOUCH, REST, MorphTongue, Zoomable } from './soundviz';
 
 /* =====================================================================
    The two labelled halves. Every panel in the Sounds tab is wrapped in
@@ -86,33 +86,79 @@ export function PlaceMap({ place, place2 = '', small = false }: { place: string;
     </svg>
   );
 }
-/** 🌸 the Garden half of a consonant: the map, the room, and the two parts that meet. */
+/** where each consonant is made, for sounds the game tables do not list (ŋ, ʒ, …) */
+export const PLACE_OF: Record<string, string> = {
+  p: 'bilabial', b: 'bilabial', m: 'bilabial', w: 'bilabial', f: 'labiodental', v: 'labiodental', 'θ': 'dental', 'ð': 'dental',
+  t: 'alveolar', d: 'alveolar', n: 'alveolar', s: 'alveolar', z: 'alveolar', l: 'alveolar',
+  'ʃ': 'postalveolar', 'ʒ': 'postalveolar', 'tʃ': 'postalveolar', 'dʒ': 'postalveolar', r: 'postalveolar',
+  j: 'palatal', k: 'velar', g: 'velar', 'ŋ': 'velar', h: 'glottal',
+};
+const MANNER: Record<string, string> = { stop: 'pops (the air is stopped, then bursts out)', fric: 'hisses (air squeezes through a tiny gap)', fricw: 'whooshes softly (a wider gap)', affr: 'pops, then hushes', nasal: 'hums through the nose', side: 'lets the air flow round the sides of the tongue', float: 'glides (nothing touches)', breath: 'is just a breath' };
+/** 🎬 The consonant version of the “pen ↔ pan” animation (11 Nov 2026): the tongue and lips morph from one
+    sound to the other and back, a red ✳ shows what touches, and the mouth map shows both places. */
+export function ConsonantCompare({ a, b, wa, wb }: { a: string; b: string; wa: string; wb: string }) {
+  const A = CSHAPE[a], B = CSHAPE[b];
+  const [k, setK] = useState(0);
+  if (!A || !B) return null;
+  const la = BREEZE[a], lb = BREEZE[b];
+  const pa = PLACE_OF[a], pb = PLACE_OF[b];
+  const diffs: string[] = [];
+  if (pa === pb) diffs.push(`Place: the same for both (${SPOTS[pa]?.name || pa}). So listen to the air — Part 2 shows it.`);
+  else diffs.push(`Place: “${wa}” — ${CTOUCH[a]}. “${wb}” — ${CTOUCH[b]}.`);
+  if (la && lb && la.mode !== lb.mode) diffs.push(`Air: “${wa}” ${MANNER[la.mode] || la.mode}; “${wb}” ${MANNER[lb.mode] || lb.mode}.`);
+  if (la && lb && la.buzz !== lb.buzz) diffs.push(`Voice: the throat buzzes for “${la.buzz ? wa : wb}”, not for “${la.buzz ? wb : wa}”.`);
+  if (Math.abs((A.round || 0) - (B.round || 0)) > .4) diffs.push(`Lips: rounder for “${(A.round || 0) > (B.round || 0) ? wa : wb}”.`);
+  return (
+    <Zoomable title={`${wa} / ${wb}`}>
+      <div className="sd-vpanel">
+        <div className="sd-vhead"><span className="sd-vsym">/{a}/ ↔ /{b}/</span><button className="sd-vbtn" onClick={() => say(wa, 0.7)}>🔊 {wa}</button><button className="sd-vbtn" onClick={() => say(wb, 0.7)}>🔊 {wb}</button><button className="sd-vbtn" onClick={() => setK(x => x + 1)}>↺ Replay</button></div>
+        <div className="sd-vgrid">
+          <div className="sd-vcol"><MorphTongue from={A} to={B} loop k={k} ghost touch hump={false} /><p className="sd-vcap">Pink = “{wa}” moving to “{wb}” · dashed line = “{wb}” · <span className="ss-red">✳ touch!</span> = something touches. <span lang="ja">舌とくちびるの動きをくらべよう。</span></p></div>
+          <div className="sd-vcol"><PlaceMap place={pa} place2={pb} small /><p className="sd-vcap">Where in the mouth: the glowing {pa === pb ? 'dot is the same for both' : 'dots are the two places'}. <span lang="ja">光っているところ＝音を作る場所。</span></p></div>
+        </div>
+        <ul className="sd-vdiff">{diffs.map((d, i) => <li key={i}>{d}</li>)}</ul>
+      </div>
+    </Zoomable>
+  );
+}
+/** 🎬 One consonant: the mouth moves from resting to the sound and back. */
+export function ConsonantMorph({ ipa, word }: { ipa: string; word: string }) {
+  const C = CSHAPE[ipa];
+  const [k, setK] = useState(0);
+  if (!C) return null;
+  return (
+    <Zoomable title={word}>
+      <div className="sd-vpanel">
+        <div className="sd-vhead"><span className="sd-vsym">/{ipa}/</span><button className="sd-vbtn" onClick={() => say(word, 0.7)}>🔊 {word}</button><button className="sd-vbtn" onClick={() => setK(x => x + 1)}>↺ Replay</button></div>
+        <div className="sd-vgrid">
+          <div className="sd-vcol"><MorphTongue from={REST} to={C} loop k={k} ghost touch hump={false} /><p className="sd-vcap">Resting mouth → /{ipa}/ and back · dashed line = /{ipa}/ · <span className="ss-red">✳ touch!</span> = something touches. <span lang="ja">口が「休み」から音の形へ。</span></p></div>
+          <div className="sd-vcol"><PlaceMap place={PLACE_OF[ipa]} small /><p className="sd-vcap">{CTOUCH[ipa]}.</p></div>
+        </div>
+      </div>
+    </Zoomable>
+  );
+}
+/** 🌸 the Garden half of a consonant: the animation, then which room and which two parts meet. */
 export function ConsonantGarden({ items }: { items: { ipa: string; word: string; place: string; label: string; ja: string; active?: string; passive?: string }[] }) {
   const [, rm, rja] = ROOMOF(items[0].place);
   const same = items.length > 1 && items.every(i => i.place === items[0].place);
   return (
-    <GardenBlock sub={items.length > 1 ? (same ? 'same place!' : 'two different places') : ''}>
-      <div className="ss-cg">
-        <div className="ss-cgmap">
-          <PlaceMap place={items[0].place} place2={items[1] ? items[1].place : ''} />
-          <p className="ss-cap">{same ? <>Both sounds are made in the <b>same spot</b> — so the difference must be what the <b>air</b> does. Look at Part 2! <span lang="ja">同じ場所。ちがいは息のほう！</span></> : <>The glowing dots show <b>where in your mouth</b> each sound is made. <span lang="ja">光っているところが、音を作る場所だよ。</span></>}</p>
-        </div>
-        <ul className="ss-cglist">
-          {items.map(it => {
-            const s = SPOTS[it.place] || SPOTS.alveolar; const [, rm2, rja2] = ROOMOF(it.place);
-            return (
-              <li key={it.ipa + it.word}>
-                <button className="sd-vbtn" onClick={() => say(it.word, 0.7)}>🔊 <b>{it.word}</b> /{it.ipa}/</button>
-                <div><b>{rm2}</b> <span lang="ja">（{rja2}）</span></div>
-                <div>Meeting place: <b>{s.name}</b> <span lang="ja">{s.ja}</span></div>
-                {it.active && it.passive && <div className="ss-dim">{it.active} → {it.passive}</div>}
-                <div>{it.label} <span lang="ja">{it.ja}</span></div>
-              </li>
-            );
-          })}
-        </ul>
-      </div>
-      <p className="ss-roomline">{rm} <span lang="ja">（{rja}）</span> — the Garden calls the space in front of the tongue the <b>front room</b> and the space behind it the <b>back room</b>. Where the sound happens decides which room rings. <span lang="ja">舌の前の部屋 ／ うしろの部屋。</span></p>
+    <GardenBlock sub={items.length > 1 ? (same ? 'same place!' : 'two different places') : 'watch the tongue and lips'}>
+      {items.length > 1 ? <ConsonantCompare a={items[0].ipa} b={items[1].ipa} wa={items[0].word} wb={items[1].word} /> : <ConsonantMorph ipa={items[0].ipa} word={items[0].word} />}
+      <ul className="ss-cglist ss-cgrow">
+        {items.map(it => {
+          const sp = SPOTS[it.place] || SPOTS.alveolar; const [, rm2, rja2] = ROOMOF(it.place);
+          return (
+            <li key={it.ipa + it.word}>
+              <button className="sd-vbtn" onClick={() => say(it.word, 0.7)}>🔊 <b>{it.word}</b> /{it.ipa}/</button>
+              <div><b>{rm2}</b> <span lang="ja">（{rja2}）</span></div>
+              <div>Meeting place: <b>{sp.name}</b> <span lang="ja">{sp.ja}</span></div>
+              {it.label && <div>{it.label} <span lang="ja">{it.ja}</span></div>}
+            </li>
+          );
+        })}
+      </ul>
+      <p className="ss-roomline">{same ? <>Both sounds are made in the <b>same spot</b>, so the difference must be what the <b>air</b> does. Look at Part 2! <span lang="ja">同じ場所。ちがいは息のほう！</span></> : <>{rm} <span lang="ja">（{rja}）</span> — the Garden calls the space in front of the tongue the <b>front room</b> and the space behind it the <b>back room</b>. <span lang="ja">舌の前の部屋 ／ うしろの部屋。</span></>}</p>
     </GardenBlock>
   );
 }
