@@ -6,6 +6,7 @@ import { Options, Pic, Progress, Scoreboard, TEAM_NAMES, confetti, useKey } from
 import { say } from '../lib/speech';
 import { sfx } from '../lib/sfx';
 import { MicButton } from './classic';
+import './fitfix.css'; /* 📐 no sideways scrolling in game grids (loaded with every game page) */
 
 function useCountdown(seconds: number, running: boolean, onEnd: () => void) {
   const [left, setLeft] = useState(seconds);
@@ -282,49 +283,8 @@ export function Bomb({ ctx }: { ctx: GameCtx }) {
   );
 }
 
-/* 11. Beat Chant */
-export function Beat({ ctx }: { ctx: GameCtx }) {
-  const [bpm, setBpm] = useState(90); const [running, setRunning] = useState(false);
-  const [round, setRound] = useState(1); const [pos, setPos] = useState(-1); const [voice, setVoice] = useState(false);
-  const [grid, setGrid] = useState(() => { const d = pickDistinct(ctx.pool, 8); while (d.length < 8) d.push(rand(d)); return shuffle(d); });
-  const posRef = useRef(-1); const roundRef = useRef(1);
-  const ROUNDS = 4; const mystery = round === ROUNDS;
-  useEffect(() => {
-    if (!running) return;
-    posRef.current = -1;
-    const t = setInterval(() => {
-      const p = posRef.current + 1;
-      if (p >= 8) {
-        if (roundRef.current >= ROUNDS) { clearInterval(t); setRunning(false); setPos(-1); sfx.win(); ctx.finish(ROUNDS, ROUNDS, { title: 'Chant champions!' }); return; }
-        roundRef.current += 1; setRound(roundRef.current); setBpm(b => b + 10);
-        setGrid(g => shuffle(g)); posRef.current = -1; setPos(-1); sfx.hat(); return;
-      }
-      posRef.current = p; setPos(p); sfx.kick(); setTimeout(() => sfx.hat(), 60000 / bpm / 2);
-      if (voice) say(requiredAt(grid, p).w, 1.1);
-    }, 60000 / bpm);
-    return () => clearInterval(t);
-  }, [running, bpm]); // eslint-disable-line react-hooks/exhaustive-deps
-  useKey(e => { if (e.key === ' ' || e.key.toLowerCase() === 't') { e.preventDefault(); setRunning(r => !r); } }, []);
-  return (
-    <div>
-      <div className="u-stats"><span>Round {round} / {ROUNDS}{mystery ? ' 🙈 Mystery!' : ''}</span><span>{bpm} BPM</span></div>
-      <div className="u-beat">
-        {grid.map((it, i) => (
-          <div key={i} className={'u-bcell' + (pos === i ? ' on' : '')} aria-label={it.w}>
-            {mystery && pos !== i ? <span className="u-pic">❓</span> : mystery ? <span className="u-pic">🙈</span> : <Pic p={it.p} w={it.w} />}
-            {!ctx.tv && !mystery && <span className="u-os">{it.w}</span>}
-          </div>
-        ))}
-      </div>
-      <div className="u-row">
-        <button className="u-btn u-main u-big-btn" onClick={() => { if (!running) { roundRef.current = round; } setRunning(r => !r); }}>{running ? '⏸ Pause' : '▶ Start the beat'}</button>
-        <label className="u-sel">Speed <select value={bpm} onChange={e => setBpm(+e.target.value)} disabled={running}><option value={80}>80</option><option value={90}>90</option><option value={100}>100</option><option value={120}>120</option></select></label>
-        <label className="u-sel"><input type="checkbox" checked={voice} onChange={e => setVoice(e.target.checked)} /> Voice helper</label>
-      </div>
-      <p className="u-muted u-center">Everyone says the word on each beat. The last round is a mystery!</p>
-    </div>
-  );
-}
+/* 11. Beat Chant — v2 with a real backing track, count-in and "repeat after me" lives in ./beatchant (11 Nov 2026) */
+export { BeatChant as Beat } from './beatchant';
 
 /* 12. Mystery Picture */
 export function Mystery({ ctx }: { ctx: GameCtx }) {

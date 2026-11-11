@@ -65,7 +65,8 @@ function fit() {
     if (fitEl && fitEl !== el) unfit();
     if (!el || !R().classList.contains('ua-play')) { unfit(); return; }
     const S = store.get<number>('playScale', 1) || 1; /* 🎛️ Knobs size */
-    if (!fitAllowed() || !store.get<boolean>('playFit', true) || el.querySelector('.fz-firefly')) { const zs = Math.abs(S - 1) < 0.01 ? '' : String(S); if (el.style.zoom !== zs) el.style.zoom = zs; fitEl = el; fitZ = 1; return; }
+    if (!fitAllowed() || !store.get<boolean>('playFit', true) || el.querySelector('.fz-firefly')) { const zs = Math.abs(S - 1) < 0.01 ? '' : String(S); if (el.style.zoom !== zs) el.style.zoom = zs; fitEl = el; fitZ = 1;
+      if (!el.querySelector('.fz-firefly')) { const z0 = el.closest('.fz-zone') as HTMLElement | null; widthFit(el, z0 && getComputedStyle(z0).position === 'fixed' ? z0 : null); } return; }
     const key = hash() + '|' + (document.querySelector('.fz-zone')?.getAttribute('data-fz') || '') + '|' + R().classList.contains('ua-play-tools') + '|' + window.innerWidth + 'x' + window.innerHeight;
     const cur = parseFloat(el.style.zoom) || 1; const r = el.getBoundingClientRect();
     const zone = el.closest('.fz-zone') as HTMLElement | null; const inZone = !!zone && getComputedStyle(zone).position === 'fixed';
@@ -86,6 +87,19 @@ function fit() {
     const fin = Math.round(Math.min(1, zz) * S * 100) / 100; /* Fit first, then the teacher's size on top (bigger may scroll: the teacher asked for it) */
     if (Math.abs(fin - cur) >= 0.02 || (Math.abs(fin - 1) < 0.01 && el.style.zoom)) { el.style.zoom = Math.abs(fin - 1) < 0.01 ? '' : String(fin); }
     fitZ = zz >= 1 ? 1 : zz;
+    widthFit(el, zone && inZone ? zone : null);
+  } catch { /* ignore */ }
+}
+/* 📐 Fit also checks WIDTH (11 Nov 2026). Fit used to look only at height, so a game wider than the screen (or the 🎛️ size
+   knob above 100%) left a sideways scroll on the laptop and the class TV. If the page (or the Fun Zone card) is still wider
+   than the screen, shrink a little more, at most down to 60%. Phones and tablets use the same check once. */
+function widthFit(el: HTMLElement, zone: HTMLElement | null) {
+  try {
+    const box = zone || R();
+    const over = box.scrollWidth - box.clientWidth; if (over <= 2) return;
+    const cur = parseFloat(el.style.zoom) || 1;
+    const next = Math.max(0.6, Math.floor(cur * (box.clientWidth - 8) / (box.clientWidth + over) * 50) / 50);
+    if (next < cur - 0.005) { el.style.zoom = String(next); fitZ = Math.min(fitZ, next); }
   } catch { /* ignore */ }
 }
 let fitT = 0; let fitLast = 0;

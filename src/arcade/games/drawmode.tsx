@@ -33,6 +33,23 @@ function readMode(): PicMode {
 let mode: PicMode = 'draw';
 const uriCache: Record<string, string> = {};
 const uri = (svg: string) => (uriCache[svg] = uriCache[svg] || 'url("data:image/svg+xml,' + encodeURIComponent(svg) + '")');
+/* 11 Nov 2026: React reuses one picture element from card to card (flashcards, quizzes). Its className is reset, but
+   the inline background, the moving-picture data and our "big picture" pointer are not React's, so a text card ("WED")
+   used to show the PREVIOUS card's 3D picture behind its letters. Anything a picture branch does not own is cleared here. */
+function clearPic(el: HTMLElement) {
+  clearTimeout((el as any).__uaT);
+  if (el.dataset.uaMv) { el.classList.remove('ua-mv', 'ua-mv-' + el.dataset.uaMv); delete el.dataset.uaMv; }
+  delete el.dataset.uaAnim; delete el.dataset.uaStatic;
+  el.classList.remove('ua-drawn', 'ua-3d', 'ua-3d2');
+  if (el.style.backgroundImage) el.style.backgroundImage = '';
+  if (big === el) big = null;
+}
+/** the words a drawing writes on itself (<text>…</text>): a calendar says "MON", a number card says "12" */
+const selfText: Record<string, string[]> = {};
+function textsIn(svg: string): string[] {
+  if (!selfText[svg]) selfText[svg] = (svg.match(/<text[^>]*>([^<]*)<\/text>/g) || []).map(x => x.replace(/<text[^>]*>/, '').replace('</text>', '').trim());
+  return selfText[svg] as string[];
+}
 function apply(el: HTMLElement) {
   if (el.hasAttribute('data-vocab')) { /* 🧸 a word's own clay picture (components/vocabemoji.tsx): never swapped; clear what an earlier picture left */
     if (el.classList.contains('ua-drawn') || el.classList.contains('ua-drawn-txt') || el.style.backgroundImage) { el.classList.remove('ua-drawn', 'ua-3d', 'ua-3d2', 'ua-drawn-txt'); el.style.backgroundImage = ''; el.style.removeProperty('--ua-img'); el.removeAttribute('data-ua-pic'); }
@@ -40,21 +57,28 @@ function apply(el: HTMLElement) {
   }
   const t = el.textContent || '';
   if (el.classList.contains('u-txt') || el.classList.contains('txt')) {
+    clearPic(el); /* a text picture never carries an emoji picture from an earlier card */
     const svg = mode !== 'emoji' ? textDrawing(t) : null; // text pictures: hand drawings in 3D mode too
-    if (svg) { if (el.getAttribute('data-ua-pic') !== t) { el.classList.add('ua-drawn-txt'); el.style.setProperty('--ua-img', uri(svg)); el.setAttribute('data-ua-pic', t); } }
-    else if (el.classList.contains('ua-drawn-txt')) { el.classList.remove('ua-drawn-txt'); el.style.removeProperty('--ua-img'); el.removeAttribute('data-ua-pic'); }
+    if (svg) {
+      /* the drawing already shows this exact text (calendar "MON", number card "12", date "1st"): show only the drawing */
+      const self = textsIn(svg).includes(t.trim());
+      if (el.getAttribute('data-ua-pic') !== t || !el.classList.contains('ua-drawn-txt')) { el.classList.add('ua-drawn-txt'); el.style.setProperty('--ua-img', uri(svg)); el.setAttribute('data-ua-pic', t); }
+      el.classList.toggle('ua-drawn-self', self);
+    }
+    else if (el.classList.contains('ua-drawn-txt') || el.classList.contains('ua-drawn-self')) { el.classList.remove('ua-drawn-txt', 'ua-drawn-self'); el.style.removeProperty('--ua-img'); el.removeAttribute('data-ua-pic'); }
     return;
   }
+  if (el.classList.contains('ua-drawn-txt') || el.classList.contains('ua-drawn-self') || el.style.getPropertyValue('--ua-img')) { el.classList.remove('ua-drawn-txt', 'ua-drawn-self'); el.style.removeProperty('--ua-img'); }
   const icon = el.classList.contains('u-ge') || el.classList.contains('u-t-emoji') || el.classList.contains('fz-emo');
   // 3D mode: 3D picture (flags too); drawings mode: flags as flags (they have no drawings); stand-ins keep their hand drawing
   const f3 = DRAW_FIRST.has(t.replace(/\uFE0F/g, '')) ? null : (mode === '3d' || (mode === 'draw' && hasFlag(t)) || (mode === 'emoji' && OWN_PIC.has(t.trim()))) ? f3dFor(t) : null;
   if (icon && !f3) { if (el.classList.contains('ua-drawn')) { el.classList.remove('ua-drawn', 'ua-3d', 'ua-3d2'); el.style.backgroundImage = ''; el.removeAttribute('data-ua-pic'); } return; }
   if (f3) {
     const bg = f3.map(u => 'url("' + u + '")').join(',');
-    if (el.getAttribute('data-ua-pic') !== t || !el.classList.contains('ua-3d')) { if (el.dataset.uaMv) { el.classList.remove('ua-mv', 'ua-mv-' + el.dataset.uaMv); delete el.dataset.uaMv; } delete el.dataset.uaAnim; el.classList.add('ua-drawn', 'ua-3d'); el.classList.toggle('ua-3d2', f3.length > 1); el.style.backgroundImage = bg; el.setAttribute('data-ua-pic', t); }
+    if (el.getAttribute('data-ua-pic') !== t || !el.classList.contains('ua-3d')) { clearPic(el); el.classList.add('ua-drawn', 'ua-3d'); el.classList.toggle('ua-3d2', f3.length > 1); el.style.backgroundImage = bg; el.setAttribute('data-ua-pic', t); }
     return;
   }
-  if (el.classList.contains('ua-3d')) { el.classList.remove('ua-3d', 'ua-3d2'); el.removeAttribute('data-ua-pic'); }
+  if (el.classList.contains('ua-3d') || el.dataset.uaAnim || el.dataset.uaMv) { clearPic(el); el.removeAttribute('data-ua-pic'); }
   const svg = mode !== 'emoji' && !el.classList.contains('u-txt') ? drawingFor(t) : null; // 3D mode: a hand drawing when there is no 3D picture
   if (svg) { if (el.getAttribute('data-ua-pic') !== t || !el.classList.contains('ua-drawn')) { el.classList.add('ua-drawn'); el.style.backgroundImage = uri(svg); el.setAttribute('data-ua-pic', t); } }
   else if (el.classList.contains('ua-drawn')) { el.classList.remove('ua-drawn'); el.style.backgroundImage = ''; el.removeAttribute('data-ua-pic'); }
@@ -222,6 +246,9 @@ export const getPicMode = () => mode;
     + '.ua-e3d{display:inline-block;width:1.2em;height:1.2em;vertical-align:-.22em;object-fit:contain;pointer-events:none;margin:0 .03em;filter:drop-shadow(0 .04em .04em rgba(22,32,63,.16))}'
     + '.ua-3d{width:1.15em;height:1.15em;filter:drop-shadow(0 .05em .05em rgba(22,32,63,.18))}.ua-3d2{width:2.1em;background-size:50% auto;background-position:left center,right center}'
     + '.ua-drawn-txt::before{content:"";display:block;width:2.6em;height:2.1em;margin:0 auto .15em;background:var(--ua-img) center/contain no-repeat}'
+    /* the drawing already says the word (calendar MON, number card 12): picture only, no second copy of the text */
+    + '.ua-drawn-txt.ua-drawn-self{display:inline-block!important;height:2.1em;overflow:hidden;color:transparent!important;text-shadow:none!important;-webkit-text-fill-color:transparent;vertical-align:middle;line-height:1}'
+    + '.ua-drawn-txt.ua-drawn-self::before{margin:0 auto}'
     + '.ua-gal{display:grid;grid-template-columns:repeat(auto-fill,minmax(5.2rem,1fr));gap:.4rem;margin-top:.6rem}.ua-gal div{background:var(--u-card,#fff);border:2px solid var(--u-line,#1d1b2e);border-radius:12px;padding:.3rem;text-align:center;font-size:.75rem}.ua-gal img{width:100%;height:auto;display:block}';
   document.head.appendChild(st);
   let raf = 0;

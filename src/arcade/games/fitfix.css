@@ -1,0 +1,76 @@
+/* 📐 No sideways scrolling in games (11 Nov 2026).
+   Measured with every game, grades 4 and 7, at laptop (1366×768), TV (1920×1080) and phone (412×915) size.
+   Cause: square cells (aspect-ratio: 1) in a grid with 1fr columns. A long Japanese meaning (JHS) makes a cell tall,
+   "square" then makes it just as WIDE, and 1fr columns grow to fit it: Gomoku, Karuta and Bingo became up to 800 px
+   wider than the screen. min-width: 0 lets a column stay its fair share; the text wraps and the cell grows taller. */
+.ua .u-stage [style*="grid-template-columns"] > *,
+.ua .sg-board > *,
+.ua .u-kgrid > *,
+.ua .u-bgrid > *,
+.ua .u-beat > *,
+.ua .u-bingo > *,
+.ua .u-karuta > * {
+  min-width: 0;
+}
+/* the cards themselves: long text wraps inside instead of pushing the card wider */
+.ua .sg-gcell,
+.ua .u-kcard,
+.ua .u-bgrid > * {
+  overflow-wrap: anywhere;
+  word-break: normal;
+}
+/* Bingo: the list of called words and the caller box wrap on a phone */
+.ua .u-calls,
+.ua .u-caller {
+  overflow-wrap: anywhere;
+  min-width: 0;
+  max-width: 100%;
+}
+/* a row of buttons may wrap rather than run off a phone screen */
+.ua .u-stage .u-row {
+  flex-wrap: wrap;
+  max-width: 100%;
+}
+/* Shark Attack: 4 cards of 108 px + gaps were wider than a 412 px phone — 3 cards a row on phones */
+.ua .sg-shark > * {
+  min-width: 0;
+}
+@media (max-width: 520px) {
+  .ua .sg-shark {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+}
+/* Auction: the "−1000 … +100" bid buttons wrap on a phone */
+.ua .sg-bidrow {
+  flex-wrap: wrap;
+  justify-content: center;
+  max-width: 100%;
+}
+.ua .sg-bid {
+  min-width: 0;
+  max-width: 100%;
+}
+/* a drawn text picture (calendar, number card) never wider than the cell it sits in */
+.ua .ua-drawn-txt {
+  max-width: 100%;
+}
+.ua .ua-drawn-txt::before {
+  max-width: 100%;
+}
+/* JHS meanings that START with English letters ("hearの過去分詞", "lifeの複数形") are drawn as text pictures (.u-txt),
+   which never wrap and use the big English-letter size, so one card pushed the page sideways (Karuta, Bingo, Shark).
+   Give them the same wrapping and sizes as every other Japanese meaning (games/sentences.css, JHS block). */
+html.ua-jhs .ua .u-pic.u-txt {
+  white-space: normal;
+  overflow-wrap: anywhere;
+  max-width: 100%;
+  line-height: 1.15;
+  text-align: center;
+  font-size: clamp(0.95rem, 3.3vw, 1.45rem) !important;
+}
+html.ua-jhs .ua :is(.u-big, .u-fc, .u-mys-pic, .sg-hcard, .sg-hintpic, .u-caller) .u-pic.u-txt {
+  font-size: clamp(1.8rem, 6.5vw, 3.4rem) !important;
+}
+html.ua-jhs .ua .u-opt .u-pic.u-txt {
+  font-size: clamp(1.15rem, 4.2vw, 1.9rem) !important;
+}
