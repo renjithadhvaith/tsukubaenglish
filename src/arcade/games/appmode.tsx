@@ -15,7 +15,8 @@ import { refreshCustom } from '../lib/quizbank';
 import { fullText } from './drawmode';
 
 const R = () => document.documentElement;
-const hash = () => location.hash || '';
+/* `location` is always there in a browser, but a timer can still fire after a test has torn the page down */
+const hash = () => (typeof location === 'undefined' ? '' : location.hash || '');
 const unitGame = () => /^#\/g\d\/[^/]+\/[^/]+/.test(hash());
 const daily = () => /^#\/daily\/[^/]+/.test(hash());
 /** the Fun Zone card with a game (or its result) open, but not a unit's own game page */
@@ -213,7 +214,7 @@ export function startAppMode() {
   const st = document.createElement('style'); st.id = 'ua-appmode-css'; st.textContent = CSS; document.head.appendChild(st);
   const sa = () => { try { R().classList.toggle('ua-standalone', !!(window.matchMedia && window.matchMedia('(display-mode: standalone), (display-mode: fullscreen)').matches) || (navigator as any).standalone === true); } catch { /* ignore */ } };
   sa();
-  let pend = 0; const soon = () => { if (pend) return; pend = setTimeout(() => { pend = 0; check(); chip(); }, 80) as any; };
+  let pend = 0; const soon = () => { if (pend) return; pend = setTimeout(() => { pend = 0; if (typeof window === 'undefined' || typeof document === 'undefined') return; check(); chip(); }, 80) as any; };
   window.addEventListener('hashchange', soon);
   window.addEventListener('ua-refit', () => { fitKey = ''; fit(); paint2(); }); /* 🎛️ Knobs size changed */
   /* the Fun Zone opens and closes with taps, not page changes */

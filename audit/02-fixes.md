@@ -3,7 +3,8 @@
 No git history was touched (the zip has no `.git`). No TypeScript or ESLint setting was changed. No design, game rule or saved content was changed, except the three bug fixes marked ★, which change what a student sees.
 
 **How it was checked here** (real `bun run build / lint / test` are still **unverified**, see `99-final.md`):
-- Pure tests with a vitest stand-in: **203 pass, 0 fail** (132 before; 63 new). 3 jsdom files and 1 fake-timer file not run.
+- **Real CI run on GitHub (11 Nov): Data check ✅, Tests 240 passed (240) ✅, Build ✅.** Lint is shown but not enforced (finding H7).
+- Pure tests with a vitest stand-in here: 203 pass, 0 fail. 3 jsdom files and 1 fake-timer file could not run in the sandbox; CI covers them.
 - The real Arcade in headless Chrome, 360 × 740, React 19: **142 pages and games opened, 0 errors, 0 pages wider than the screen**, before and after the fixes.
 - Data validator: 0 errors.
 - New files are in Prettier style and have no `any`.
@@ -34,6 +35,8 @@ No git history was touched (the zip has no `.git`). No TypeScript or ESLint sett
 | A6 | `lib/router.ts`: `parseHash` + `safeDecode`; a bad `%` no longer throws. | `lib/router.test.ts` (4 tests). Browser: `#/%` opens Home. |
 | A7 | `lib/arrays.ts` `sameSentence`, used by `games/classic.tsx` Sentence Builder; the sentence is trimmed before it is cut into words. | `lib/arrays.test.ts` |
 | A8 ★ | New `lib/grades.ts`; `pages/account.tsx` Grade list is now 3–9, shown as "7 (中1)", "8 (中2)", "9 (中3)". Saved value is still the number. | `lib/arrays.test.ts` "sign-up grades" |
+| A13 | `games/radar.test.ts`: removed the second `import { quickEval }`. This is what made `bun run test` fail. | the file's own 45 tests now run |
+| A14 | `games/appmode.tsx`: `hash()` copes with no `location`, and the 80 ms timer does nothing once the page is gone. | covered by the suite finishing cleanly |
 | H3 | `README.md`: removed "Implement exactly the screenshot and nothing else". | none (text) |
 
 ## Batch 5 · Answers that give themselves away

@@ -3,10 +3,12 @@
 ## Found, fixed, open
 | | Critical | High | Medium | Low |
 |---|---|---|---|---|
-| Found | 0 | 6 | 17 | 22 |
+| Found | 0 | 6 | 18 | 23 |
 | Fixed in this delivery | – | 3 (A1, A2, A3 app side) + D1 partly (−19%) | 4 (A5, A8, G1, H4) + H5 partly | 6 (A6, A7, A9, A10, A11, H3 README line) |
 | Waiting for your OK (`03`) | – | C1, A3 edge function | A4, B1, B3, B4, C3, D2, D3, F1, H7 | B2, B5, C5, C6, D4, H2 |
 | Open, by design or large | – | C2 (locks are client-side), rest of D1 | C4, E1, H1 | A12, C7, C8, E2, E3, F2, F3, G2, G3, H6 |
+
+**Confirmed on GitHub Actions, 11 Nov 2026:** Data check green, **240 of 240 tests pass**, Build green. Lint is reported but not enforced (H7).
 
 **No known bugs in the changed code after these checks:**
 1. 203 pure tests pass with a vitest stand-in (63 are new).
@@ -18,11 +20,9 @@ This is not "bug free". The list below is what I could not check.
 
 ## Unverified: please check
 **On your PC (5 minutes)**
-1. `bun install && bun run test` → all green? Send me any red test name.
-2. `bun run build` → finishes? Note the size of the biggest `.js` file.
-3. `bun run lint` → expected red (finding H7). Only tell me if it is green.
-4. `bun scripts/validate-data.ts` → "Errors: 0".
-5. After upload: GitHub → Actions → the "CI" run. Lint may show a warning mark; the other steps should be green.
+1. ~~Run the commands yourself~~ — **done by CI instead**: 240 of 240 tests pass, Data check and Build green.
+2. Lint is still unenforced and unreadable (finding H7, approval item 9).
+3. After any upload: GitHub → Actions → newest "CI" run should be green apart from Lint.
 
 **On a real phone, in the published app**
 6. Sign in as a student, play Listen & Pick, sign out, sign in as a second student, play. Teacher → Statistics shows one row for each, with the right game name.

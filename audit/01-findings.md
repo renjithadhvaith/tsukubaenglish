@@ -9,8 +9,8 @@ Effort: S = under 1 hour, M = half a day, L = more than a day.
 |---|---|
 | Critical | 0 |
 | High | 6 |
-| Medium | 17 |
-| Low | 22 |
+| Medium | 18 |
+| Low | 23 |
 
 No Critical: on a local copy of the database, a student could not read or change another student's rows, the locks or the quiz (43 probes, list in C0).
 
@@ -81,6 +81,17 @@ No Critical: on a local copy of the database, a student could not read or change
 - **Where:** `lib/tracking.ts` (`who`), `forgetWho` is only called from the Account page
 - **What's wrong:** after a sign-in or sign-out on the Teacher page, results for the next minute can carry the previous user's id (and then hit A1).
 - **Fix:** forget on every auth change. **Effort:** S. → fixed, see 02.
+
+### A13 · Medium · A test file in the repo could not compile, so `bun run test` was already failing
+- **Where:** `src/arcade/games/radar.test.ts:138`
+- **What's wrong:** `quickEval` is imported from `./coach` twice (line 90 and line 138). Vite's compiler refuses a redeclared import, so the whole file is skipped and the test command ends with "exited with code 1" — before any change of mine. My Phase 0 line "132 pass, 0 fail" was wrong: the 132 did pass, but the suite failed. My stand-in runner allowed the double import and hid it.
+- **Reproduce:** `bun run test` on the zip as uploaded.
+- **Fix:** remove the second import. The 45 tests in the file then run. **Effort:** S. → fixed, see 02.
+
+### A14 · Low · A timer keeps running after the page is gone
+- **Where:** `src/arcade/games/appmode.tsx:216` (the 80 ms `soon` timer) and `:18` (`hash`)
+- **What's wrong:** `startAppMode` sets timers that are never cleared. Harmless in a browser, where `location` always exists, but in a test the timer fires after the fake page is torn down and throws `ReferenceError: location is not defined`. Vitest counts that as an unhandled error and fails the run even though every test passed.
+- **Fix:** `hash()` returns '' when there is no `location`, and the timer does nothing if the page is gone. **Effort:** S. → fixed, see 02. The timers themselves are still never cleared; a proper stop function is a bigger change and is not needed for students.
 
 ### A12 · Low · Listen & Pick hides one mistake (suggestion, game rule)
 - **Where:** `games/classic.tsx:131`
