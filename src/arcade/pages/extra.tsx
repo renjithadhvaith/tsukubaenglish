@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useState } from 'react';
+import { useEffect, useMemo, useState, type FormEvent } from 'react';
 import { TrophyShelf } from '../components/trophy';
 import { DATA, lockIdFor, resolveUnit, unitLabel, unitsOf } from '../lib/core';
 import { useLocks } from '../lib/locks';
@@ -85,13 +85,85 @@ function GradeBlock({ gid }: { gid: string }) {
   );
 }
 
+/** Teacher email + password. A real <form>, so the Enter key signs in (it did nothing before 11 Nov 2026). */
+function TeacherSignIn({ creating }: { creating: boolean }) {
+  const L = useLocks();
+  const [email, setEmail] = useState(''); const [pw, setPw] = useState(''); const [msg, setMsg] = useState(''); const [busy, setBusy] = useState(false);
+  const [forgot, setForgot] = useState(false); const [sent, setSent] = useState(false); const [show, setShow] = useState(false);
+  const submit = async (e: FormEvent) => {
+    e.preventDefault(); if (busy) return;
+    if (!email.trim()) { setMsg('Please type your email address.'); return; }
+    setBusy(true); setMsg('');
+    if (forgot) {
+      const err = await L.auth.resetPassword(email);
+      setBusy(false);
+      if (err) setMsg('Could not send the email: ' + err); else setSent(true);
+      return;
+    }
+    if (!pw) { setBusy(false); setMsg('Please type your password.'); return; }
+    if (creating && pw.length < 8) { setBusy(false); setMsg('Please use at least 8 letters or numbers.'); return; }
+    const err = creating ? await L.auth.signUp(email.trim(), pw) : await L.auth.signIn(email.trim(), pw);
+    setBusy(false);
+    if (err) setMsg(/invalid login credentials/i.test(err) ? 'That email and password do not match. Check for a typo, or press “Forgot password?”.' : err);
+  };
+  if (sent) return (
+    <section className="u-auth">
+      <h1>📧 Check your email</h1>
+      <p className="u-lead">If <b>{email.trim()}</b> is the teacher account, an email with a <b>reset link</b> is on its way. It can take a few minutes; look in the spam folder too.</p>
+      <p className="u-small">Open the link on any device. It brings you back here, where you choose a new password. The link works once and only for a short time.</p>
+      <div className="u-row left"><button className="u-btn" onClick={() => { setSent(false); setForgot(false); setMsg(''); }}>← Back to sign-in</button></div>
+    </section>
+  );
+  return (
+    <form className="u-auth" onSubmit={submit} noValidate>
+      <h1>🔑 Teacher {forgot ? '· forgot password' : creating ? '· first time' : 'sign-in'}</h1>
+      <p className="u-lead">{forgot ? 'Type the teacher email address. We will send you a link to choose a new password.' : creating ? 'Create the teacher account. Only this first account can manage codes and see statistics.' : 'Only for the teacher. Students sign in with their grade, class and number on the 🎒 Student sign-in page.'}</p>
+      <label>Email <input type="email" value={email} onChange={e => setEmail(e.target.value)} autoComplete="username" inputMode="email" required /></label>
+      {!forgot && <label>Password
+        <span className="u-pwrow"><input type={show ? 'text' : 'password'} value={pw} onChange={e => setPw(e.target.value)} autoComplete={creating ? 'new-password' : 'current-password'} required />
+          <button type="button" className="u-chip" onClick={() => setShow(x => !x)} aria-pressed={show}>{show ? '🙈 Hide' : '👁️ Show'}</button></span>
+      </label>}
+      <div className="u-row left">
+        <button type="submit" className="u-btn u-main" disabled={busy}>{busy ? '…' : forgot ? '📧 Send the reset link' : creating ? 'Create teacher account' : 'Sign in'}</button>
+        {!creating && <button type="button" className="u-chip" onClick={() => { setForgot(f => !f); setMsg(''); }}>{forgot ? '← I remember it' : 'Forgot password?'}</button>}
+      </div>
+      {msg && <p className="u-msg" role="alert">{msg}</p>}
+    </form>
+  );
+}
+/** Shown after the teacher opens the reset link from the email. */
+function NewPassword() {
+  const L = useLocks();
+  const [pw, setPw] = useState(''); const [pw2, setPw2] = useState(''); const [msg, setMsg] = useState(''); const [busy, setBusy] = useState(false); const [done, setDone] = useState(false);
+  const submit = async (e: FormEvent) => {
+    e.preventDefault(); if (busy) return;
+    if (pw !== pw2) { setMsg('The two passwords are not the same. Please type them again.'); return; }
+    setBusy(true); const err = await L.auth.setNewPassword(pw); setBusy(false);
+    if (err) setMsg(err); else { setDone(true); sfx.good(); }
+  };
+  if (done) return <section className="u-auth"><h1>✅ New password saved</h1><p className="u-lead">You are signed in. Use the new password next time.</p><div className="u-row left"><button className="u-btn u-main" onClick={() => L.auth.endRecovery()}>Continue to the Teacher panel →</button></div></section>;
+  return (
+    <form className="u-auth" onSubmit={submit} noValidate>
+      <h1>🔑 Choose a new password</h1>
+      <p className="u-lead">For {L.auth.email || 'the teacher account'}. At least 8 letters or numbers.</p>
+      <label>New password <input type="password" value={pw} onChange={e => setPw(e.target.value)} autoComplete="new-password" required /></label>
+      <label>Type it again <input type="password" value={pw2} onChange={e => setPw2(e.target.value)} autoComplete="new-password" required /></label>
+      <div className="u-row left"><button type="submit" className="u-btn u-main" disabled={busy || !pw || !pw2}>{busy ? '…' : 'Save new password'}</button>
+        <button type="button" className="u-chip" onClick={() => L.auth.signOut()}>Cancel</button></div>
+      {msg && <p className="u-msg" role="alert">{msg}</p>}
+    </form>
+  );
+}
+
 export function Teacher() {
   const L = useLocks(); const { s, update } = useSettings();
-  const [email, setEmail] = useState(''); const [pw, setPw] = useState(''); const [msg, setMsg] = useState('');
   const [owner, setOwner] = useState<boolean | null>(null); const [pin, setPin] = useState(''); const [shake, setShake] = useState(false); const [newPin, setNewPin] = useState('');
   useEffect(() => { L.auth.hasOwner().then(setOwner); }, [L.cloud, L.auth.session]); // eslint-disable-line react-hooks/exhaustive-deps
   const anyDefault = useMemo(() => Object.values(L.rows).some(r => r.is_default), [L.rows]);
   if (!L.ready) return <p className="u-msg">Loading…</p>;
+
+  /* the teacher opened the "reset your password" link: the cloud has signed them in for this one job */
+  if (L.cloud && L.auth.recovery && L.auth.session) return <NewPassword />;
 
   if (!L.teacher) {
     if (!L.cloud) return (
@@ -101,30 +173,24 @@ export function Teacher() {
         <Keypad value={pin} onChange={setPin} shake={shake} onOk={async () => { if (!(await L.auth.localTeacher(pin))) { setShake(true); sfx.bad(); setTimeout(() => setShake(false), 450); setPin(''); } }} />
       </section>
     );
-    return (
+    if (L.auth.session) return (
       <section className="u-auth">
         <h1>🔑 Teacher</h1>
-        {L.auth.session ? (
-          <><p className="u-msg">This app already has a teacher account. You are signed in as {L.auth.email}, which is not the teacher account.</p><button className="u-btn" onClick={() => L.auth.signOut()}>Sign out</button></>
-        ) : (
-          <>
-            <p className="u-lead">{owner === false ? 'Create the teacher account. Only the first account can manage codes.' : 'Sign in with the teacher account.'}</p>
-            <label>Email <input type="email" value={email} onChange={e => setEmail(e.target.value)} autoComplete="username" /></label>
-            <label>Password <input type="password" value={pw} onChange={e => setPw(e.target.value)} autoComplete={owner === false ? 'new-password' : 'current-password'} /></label>
-            <div className="u-row left">
-              {owner === false ? <button className="u-btn u-main" onClick={async () => setMsg((await L.auth.signUp(email, pw)) || '')}>Create teacher account</button>
-                : <button className="u-btn u-main" onClick={async () => setMsg((await L.auth.signIn(email, pw)) || '')}>Sign in</button>}
-            </div>
-            {msg && <p className="u-msg">{msg}</p>}
-          </>
-        )}
+        <p className="u-msg">You are signed in as {/@class\.invalid$/i.test(L.auth.email || '') ? 'a student' : L.auth.email || 'another account'}, which is not the teacher account. Sign out first, then sign in as the teacher.</p>
+        <button className="u-btn u-main" onClick={() => L.auth.signOut()}>🚪 Sign out</button>
       </section>
     );
+    return <TeacherSignIn creating={owner === false} />;
   }
 
   return (
     <div className="u-teacher">
-      <h1 className="u-h1">🔑 Teacher panel</h1>
+      <div className="u-teachtop">
+        <h1 className="u-h1">🔑 Teacher panel</h1>
+        {L.cloud
+          ? <span className="u-whoami">{L.auth.email && <span className="u-small">Signed in as <b>{L.auth.email}</b></span>}<button className="u-btn" onClick={() => L.auth.signOut()}>🚪 Sign out</button></span>
+          : <button className="u-btn" onClick={() => L.auth.endLocalTeacher()}>🚪 Leave teacher mode</button>}
+      </div>
       {!L.cloud && <p className="u-msg">Local mode: these codes only work on this device. Connect Lovable Cloud to control every tablet.</p>}
       {!L.online && <p className="u-msg">Offline. Changes will not save until the connection is back.</p>}
       {anyDefault && <p className="u-banner">⚠️ Some locks still use the starting code 0000. Set your own codes below.</p>}

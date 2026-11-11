@@ -183,6 +183,24 @@ function StudentDetail({ s, att, ans, onBack, c, onDeleted, onChanged }: { s: an
   const byGame: Record<string, number[]> = {}; att.forEach(a => { (byGame[a.game] = byGame[a.game] || []).push(pctOf(a)); });
   const [confirm, setConfirm] = useState(false);
   const [rename, setRename] = useState(''); const [why, setWhy] = useState(''); const [note, setNote] = useState('');
+  const [newPin, setNewPin] = useState(''); const [pinBusy, setPinBusy] = useState(false);
+  /* 🔑 forgotten PIN (11 Nov 2026): needs the cloud function supabase/functions/reset-student-pin */
+  const resetPin = async () => {
+    if (!/^[0-9]{4}$/.test(newPin)) { setNote('A PIN is 4 numbers.'); return; }
+    setPinBusy(true); setNote('');
+    let reason = '';
+    try {
+      const r = await c.functions.invoke('reset-student-pin', { body: { target: s.id, pin: newPin } });
+      if (r.error) { try { reason = (await r.error.context?.json?.())?.reason || ''; } catch { /* not JSON */ } if (!reason) reason = /not found|404|failed to send|fetch/i.test(String(r.error.message)) ? 'missing' : String(r.error.message); }
+      else if (!r.data?.ok) reason = r.data?.reason || 'error';
+    } catch (e) { reason = /not found|404|failed to send|fetch/i.test(String((e as Error)?.message)) ? 'missing' : String((e as Error)?.message || e); }
+    setPinBusy(false);
+    if (!reason) { setNote(`✅ New PIN for ${s.nick}: ${newPin}. Tell the student; their stars stay.`); setNewPin(''); return; }
+    setNote(reason === 'missing' ? 'PIN reset is not switched on yet: upload the folder supabase/functions/reset-student-pin (see the upload guide).'
+      : reason === 'not-a-student-seat' ? 'This account does not sign in with a seat and PIN, so it has no PIN to reset.'
+      : reason === 'not-owner' ? 'Only the teacher account can give a new PIN.'
+      : 'Could not change the PIN: ' + reason);
+  };
   /* these need audit/proposed/0010_teacher_controls.sql; until it is run they report what is missing */
   const call = async (fn: string, args: Record<string, unknown>, ok: string) => {
     const r = await c.rpc(fn, args);
@@ -217,6 +235,10 @@ function StudentDetail({ s, att, ans, onBack, c, onDeleted, onChanged }: { s: an
             ? <button className="u-btn" onClick={() => void call('teacher_unblock', { target: s.id }, 'Account restarted.')}>▶️ Restart this account</button>
             : <><label>Reason <input value={why} onChange={e => setWhy(e.target.value)} maxLength={200} placeholder="e.g. rude nickname" /></label>
               <button className="u-btn" onClick={() => void call('teacher_block', { target: s.id, why: why.trim() }, 'Account paused.')}>⏸ Pause this account</button></>}
+        </div>
+        <div className="u-row left">
+          <label>🔑 Forgot their PIN? New PIN <input inputMode="numeric" pattern="[0-9]*" maxLength={4} value={newPin} onChange={e => setNewPin(e.target.value.replace(/\D/g, '').slice(0, 4))} placeholder="4 numbers" style={{ width: '7rem' }} /></label>
+          <button className="u-btn" disabled={pinBusy || newPin.length !== 4} onClick={() => void resetPin()}>{pinBusy ? '…' : 'Give this PIN'}</button>
         </div>
         {note && <p className="u-msg" role="status">{note}</p>}
       </div>

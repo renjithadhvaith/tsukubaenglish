@@ -1,8 +1,16 @@
-/* 🎒 Student sign-in by tapping: grade → class → number → PIN (audit C1).
+/* 🎒 Student sign-in by tapping: (school →) grade → class → number → PIN (audit C1).
    No email address is asked for and none is stored. See lib/studentId.ts for why.
-   Teachers and anyone with an older account still sign in with email: see "I am the teacher" below. */
-import { useState } from "react";
+   The teacher signs in on the 🔑 Teacher page ("I am the teacher" below goes there).
+
+   11 Nov 2026:
+   • School first, when data/schools.ts lists more than one school. The device remembers it.
+   • Making an account is a button you can SEE ("First time here?"), not something that only appeared
+     after typing a wrong PIN. A new PIN is typed twice, so a slip of the finger cannot lock a child out.
+   • The PIN pad works with a keyboard too: number keys, Backspace and Enter.
+   • A forgotten PIN: the teacher gives a new one from 📈 Statistics → the student → Teacher controls. */
+import { useEffect, useState } from "react";
 import { sfx } from "../lib/sfx";
+import { SCHOOLS } from "../data/schools";
 import {
   ID_CLASSES,
   ID_GRADES,
@@ -12,6 +20,7 @@ import {
   defaultNickname,
   gradeName,
   isPin,
+  schoolOf,
   seatLabel,
   studentEmail,
   studentPassword,
@@ -19,10 +28,28 @@ import {
 } from "../lib/studentId";
 import "./account.css";
 
-type Step = "grade" | "class" | "seat" | "pin";
-type Part = { grade?: number; klass?: number; seat?: number };
+type Step = "school" | "grade" | "class" | "seat" | "pin" | "new1" | "new2";
+type Part = { school?: string | undefined; grade?: number | undefined; klass?: number | undefined; seat?: number | undefined };
 
-/** 4 dots and a number pad. Deliberately plain: the same shape as the classroom lock keypad. */
+const MANY_SCHOOLS = SCHOOLS.length > 1;
+const SCHOOL_KEY = "ua.school";
+function savedSchool(): string | null {
+  try {
+    const v = localStorage.getItem(SCHOOL_KEY);
+    return v !== null && schoolOf(v) ? v : null;
+  } catch {
+    return null;
+  }
+}
+function saveSchool(id: string) {
+  try {
+    localStorage.setItem(SCHOOL_KEY, id);
+  } catch {
+    /* private mode: they just tap the school again next time */
+  }
+}
+
+/** 4 dots and a number pad. Same shape as the classroom lock keypad. Keyboard: 0–9, Backspace, Enter. */
 function PinPad({
   value,
   onChange,
@@ -35,13 +62,26 @@ function PinPad({
   busy: boolean;
 }) {
   const press = (k: string) => {
+    if (busy) return;
     sfx.tick();
     if (k === "⌫") onChange(value.slice(0, -1));
     else if (k === "OK") onOk();
     else if (value.length < PIN_LENGTH) onChange(value + k);
   };
+  useEffect(() => {
+    const onKey = (e: KeyboardEvent) => {
+      if (e.ctrlKey || e.metaKey || e.altKey) return;
+      if (/^[0-9]$/.test(e.key)) press(e.key);
+      else if (e.key === "Backspace") press("⌫");
+      else if (e.key === "Enter") press("OK");
+      else return;
+      e.preventDefault();
+    };
+    window.addEventListener("keydown", onKey);
+    return () => window.removeEventListener("keydown", onKey);
+  });
   return (
-    <div className="u-keypad">
+    <div className="u-keypad ac-keypad">
       <div
         className="u-dots"
         aria-label={value.length + " of " + PIN_LENGTH + " numbers entered"}
@@ -55,6 +95,7 @@ function PinPad({
           (k) => (
             <button
               key={k}
+              type="button"
               className={"u-k" + (k === "OK" ? " ok" : "")}
               disabled={busy}
               onClick={() => press(k)}
@@ -91,6 +132,7 @@ function Grid({
         {items.map((n) => (
           <button
             key={n}
+            type="button"
             className="ac-pick"
             onClick={() => {
               sfx.tick();
@@ -114,27 +156,38 @@ export function StudentSignIn({
   onDone: () => void;
   onTeacher: () => void;
 }) {
-  const [step, setStep] = useState<Step>("grade");
-  const [part, setPart] = useState<Part>({});
+  const remembered = MANY_SCHOOLS ? savedSchool() : "";
+  const [step, setStep] = useState<Step>(
+    MANY_SCHOOLS && remembered === null ? "school" : "grade",
+  );
+  const [part, setPart] = useState<Part>({ school: remembered ?? undefined });
   const [pin, setPin] = useState("");
+  const [pin1, setPin1] = useState(""); /* the new PIN, typed the first time */
   const [msg, setMsg] = useState("");
   const [busy, setBusy] = useState(false);
-  const [first, setFirst] =
-    useState(false); /* the PIN did not work: offer "this is my first time" */
+  const [wrong, setWrong] = useState(0); /* wrong PINs in a row: after one, show the help */
 
-  const seat = part as Seat;
-  const back = () => {
+  const seat = { ...part, school: part.school || undefined } as Seat;
+  const clear = () => {
     setMsg("");
-    setFirst(false);
     setPin("");
-    if (step === "pin") {
+    setPin1("");
+    setWrong(0);
+  };
+  const back = () => {
+    clear();
+    if (step === "new2") setStep("new1");
+    else if (step === "new1" || step === "pin") {
       setStep("seat");
-      setPart({ grade: part.grade, klass: part.klass });
+      setPart({ school: part.school, grade: part.grade, klass: part.klass });
     } else if (step === "seat") {
       setStep("class");
-      setPart({ grade: part.grade });
+      setPart({ school: part.school, grade: part.grade });
     } else if (step === "class") {
       setStep("grade");
+      setPart({ school: part.school });
+    } else if (step === "grade" && MANY_SCHOOLS) {
+      setStep("school");
       setPart({});
     }
   };
@@ -157,30 +210,53 @@ export function StudentSignIn({
   const tryPin = async () => {
     if (!isPin(pin)) {
       setMsg(
-        `A PIN is ${PIN_LENGTH} numbers. ${PIN_LENGTH}けたの ばんごうを いれてね。`,
+        `Type all ${PIN_LENGTH} numbers. ${PIN_LENGTH}つ ぜんぶ いれてね。`,
       );
       return;
     }
     setBusy(true);
     setMsg("");
-    setFirst(false);
     const { error } = await client.auth.signInWithPassword({
       email: studentEmail(seat),
       password: studentPassword(seat, pin),
     });
     setBusy(false);
     if (!error) {
+      sfx.good();
       onDone();
       return;
     }
-    setFirst(true);
-    setMsg("That PIN did not work. " + "ばんごうが ちがうみたい。");
+    sfx.bad();
+    setPin("");
+    setWrong((w) => w + 1);
+    setMsg(
+      /fetch|network|timed out/i.test(error.message)
+        ? "No connection. Check the Wi-Fi and try again. インターネットに つながっていません。"
+        : "That PIN is not right. Try again. ばんごうが ちがいます。もういちど。",
+    );
   };
 
+  const startNew = () => {
+    clear();
+    setStep("new1");
+  };
+  const newFirst = () => {
+    if (!isPin(pin1)) {
+      setMsg(`Type all ${PIN_LENGTH} numbers. ${PIN_LENGTH}つ ぜんぶ いれてね。`);
+      return;
+    }
+    setMsg("");
+    setPin("");
+    setStep("new2");
+  };
   const makeAccount = async () => {
-    if (!isPin(pin)) {
+    if (pin !== pin1) {
+      sfx.bad();
+      setPin("");
+      setPin1("");
+      setStep("new1");
       setMsg(
-        `A PIN is ${PIN_LENGTH} numbers. ${PIN_LENGTH}けたの ばんごうを いれてね。`,
+        "The two PINs were different. Let’s start again. 2回の ばんごうが ちがいました。もういちど。",
       );
       return;
     }
@@ -192,13 +268,21 @@ export function StudentSignIn({
     });
     if (error) {
       setBusy(false);
-      setMsg(
-        /already registered|already exists/i.test(error.message)
-          ? "Someone already uses this number. If it is you, try your PIN again, or ask your teacher. この ばんごうは つかわれています。先生に きいてね。"
-          : "Could not make the account. Ask your teacher. アカウントを つくれませんでした。先生に きいてね。 (" +
-              error.message +
-              ")",
-      );
+      setPin("");
+      setPin1("");
+      if (/already registered|already exists/i.test(error.message)) {
+        setStep("pin");
+        setMsg(
+          "This number already has a PIN. Type your PIN. If you forgot it, ask your teacher for a new one. この ばんごうは もう つかわれています。わすれたら 先生に きいてね。",
+        );
+      } else {
+        setStep("new1");
+        setMsg(
+          "Could not make the account. Ask your teacher. アカウントを つくれませんでした。先生に きいてね。 (" +
+            error.message +
+            ")",
+        );
+      }
       return;
     }
     if (!data.session) {
@@ -210,32 +294,65 @@ export function StudentSignIn({
     }
     await saveProfile(data.session.user.id);
     setBusy(false);
+    sfx.good();
     onDone();
   };
 
+  const school = schoolOf(part.school);
   return (
     <section className="u-auth ac-signin">
       <h1>
         🎒 Sign in <span lang="ja">サインイン</span>
       </h1>
       <p className="u-lead">
-        Tap your grade, class and number.{" "}
-        <span lang="ja">学年・クラス・出席番号を タップしてね。</span>
+        {MANY_SCHOOLS ? "Tap your school, grade, class and number. " : "Tap your grade, class and number. "}
+        <span lang="ja">
+          {MANY_SCHOOLS ? "学校・" : ""}学年・クラス・出席番号を タップしてね。
+        </span>
       </p>
 
-      {step !== "grade" && (
+      {step !== "school" && (step !== "grade" || MANY_SCHOOLS) && (
         <p className="ac-sofar">
-          <button className="u-chip" onClick={back}>
+          <button type="button" className="u-chip" onClick={back}>
             ← Back <span lang="ja">もどる</span>
           </button>
           <span className="ac-chosen">
-            {gradeName(part.grade!)}
+            {MANY_SCHOOLS && school ? `🏫 ${school.name}` : ""}
+            {part.grade ? `${MANY_SCHOOLS ? " · " : ""}${gradeName(part.grade)}` : ""}
             {part.klass ? `-${part.klass}` : ""}
             {part.seat ? ` ${part.seat}番` : ""}
           </span>
         </p>
       )}
 
+      {step === "school" && (
+        <>
+          <h2 className="ac-step">
+            Your school <span lang="ja">学校</span>
+          </h2>
+          <div className="ac-grid ac-schools">
+            {SCHOOLS.map((sc) => (
+              <button
+                key={sc.id || "first"}
+                type="button"
+                className="ac-pick ac-school"
+                onClick={() => {
+                  sfx.tick();
+                  saveSchool(sc.id);
+                  setPart({ school: sc.id });
+                  setStep("grade");
+                }}
+              >
+                🏫 {sc.name}
+                {sc.ja && <small lang="ja">{sc.ja}</small>}
+              </button>
+            ))}
+          </div>
+          <p className="u-small">
+            This tablet will remember your school. 次からは えらばなくて いいよ。
+          </p>
+        </>
+      )}
       {step === "grade" && (
         <Grid
           label="Your grade"
@@ -243,7 +360,7 @@ export function StudentSignIn({
           items={ID_GRADES}
           render={gradeName}
           onPick={(n) => {
-            setPart({ grade: n });
+            setPart((p) => ({ school: p.school, grade: n }));
             setStep("class");
           }}
         />
@@ -273,16 +390,19 @@ export function StudentSignIn({
         />
       )}
 
+      {(step === "pin" || step === "new1" || step === "new2") && (
+        <p className="ac-you">
+          You are <b>{seatLabel(seat)}</b>. Not you? Press Back.{" "}
+          <span lang="ja">ちがう人は「もどる」。</span>
+        </p>
+      )}
+
       {step === "pin" && (
         <>
           <h2 className="ac-step">
-            Your PIN{" "}
-            <span lang="ja">あなたの ばんごう（{PIN_LENGTH}けた）</span>
+            🔒 Your secret PIN{" "}
+            <span lang="ja">ひみつの ばんごう（{PIN_LENGTH}けた）</span>
           </h2>
-          <p className="ac-you">
-            You are <b>{seatLabel(seat)}</b>. Not you? Press Back.{" "}
-            <span lang="ja">ちがう人は「もどる」。</span>
-          </p>
           <PinPad
             value={pin}
             onChange={(v) => {
@@ -292,25 +412,73 @@ export function StudentSignIn({
             onOk={tryPin}
             busy={busy}
           />
-          {first && (
-            <div className="ac-first">
-              <p className="u-msg">
-                Is this your first time? Then this PIN becomes yours. Remember
-                it!{" "}
-                <span lang="ja">
-                  はじめての人は、この ばんごうが あなたの ばんごうに
-                  なります。わすれないでね。
-                </span>
-              </p>
-              <button
-                className="u-btn u-main"
-                disabled={busy}
-                onClick={makeAccount}
-              >
-                This is my first time <span lang="ja">はじめて です</span>
-              </button>
-            </div>
+          <div className="ac-newbox">
+            <p>
+              <b>First time here?</b> You do not have a PIN yet. Make one!{" "}
+              <span lang="ja">はじめての人は、ここで ばんごうを つくろう。</span>
+            </p>
+            <button type="button" className="u-btn ac-newbtn" disabled={busy} onClick={startNew}>
+              🆕 First time — make my PIN <span lang="ja">はじめて</span>
+            </button>
+          </div>
+          {wrong > 0 && (
+            <p className="u-small ac-help">
+              🙋 Forgot your PIN? Ask your teacher. They can give you a new one, and your stars stay.{" "}
+              <span lang="ja">
+                わすれたら 先生に 言ってね。あたらしい ばんごうを もらえます。スターは きえません。
+              </span>
+            </p>
           )}
+        </>
+      )}
+
+      {step === "new1" && (
+        <>
+          <h2 className="ac-step">
+            🆕 Choose your PIN{" "}
+            <span lang="ja">じぶんで ばんごうを きめよう（{PIN_LENGTH}けた）</span>
+          </h2>
+          <ul className="ac-rules">
+            <li>
+              {PIN_LENGTH} numbers that <b>you</b> choose. Not your birthday, not 1234.{" "}
+              <span lang="ja">たんじょう日や 1234 は ダメ。</span>
+            </li>
+            <li>
+              It is a <b>secret</b>: do not tell your friends.{" "}
+              <span lang="ja">ともだちにも ひみつ。</span>
+            </li>
+            <li>
+              You need it every time you sign in. Remember it!{" "}
+              <span lang="ja">まいかい つかうので、おぼえてね。</span>
+            </li>
+          </ul>
+          <PinPad
+            value={pin1}
+            onChange={(v) => {
+              setPin1(v);
+              setMsg("");
+            }}
+            onOk={newFirst}
+            busy={busy}
+          />
+        </>
+      )}
+
+      {step === "new2" && (
+        <>
+          <h2 className="ac-step">
+            🔁 Type it again{" "}
+            <span lang="ja">もういちど 同じ ばんごうを いれてね</span>
+          </h2>
+          <PinPad
+            value={pin}
+            onChange={(v) => {
+              setPin(v);
+              setMsg("");
+            }}
+            onOk={makeAccount}
+            busy={busy}
+          />
         </>
       )}
 
@@ -321,23 +489,28 @@ export function StudentSignIn({
       )}
 
       <p className="u-small ac-privacy">
-        What is saved: your grade, class, number, nickname and your scores — so
+        What is saved: your {MANY_SCHOOLS ? "school, " : ""}grade, class, number, nickname and your scores — so
         your teacher can help you. No name, no email, no address.
         <span lang="ja">
           {" "}
-          ほぞんするもの：学年・クラス・出席番号・ニックネーム・てんすう。名前や
+          ほぞんするもの：{MANY_SCHOOLS ? "学校・" : ""}学年・クラス・出席番号・ニックネーム・てんすう。名前や
           メールアドレスは ほぞんしません。
         </span>
       </p>
       <p className="u-small">
-        On a shared tablet, always press Sign out when you finish.{" "}
+        On a shared tablet, always press 🚪 Sign out when you finish.{" "}
         <span lang="ja">
           タブレットを つかいおわったら かならず サインアウトしてね。
         </span>
       </p>
       <p className="u-small">
-        <button className="u-chip" onClick={onTeacher}>
-          I am the teacher, or I have an older account
+        {MANY_SCHOOLS && step === "grade" && (
+          <button type="button" className="u-chip" onClick={() => { setPart({}); setStep("school"); }}>
+            🏫 Change school <span lang="ja">学校を かえる</span>
+          </button>
+        )}{" "}
+        <button type="button" className="u-chip" onClick={onTeacher}>
+          🔑 I am the teacher <span lang="ja">先生</span>
         </button>
       </p>
     </section>
