@@ -1016,7 +1016,7 @@ export function GhostVowels({ ctx }: { ctx: GameCtx }) {
   useEffect(() => { if (cur) { const t = setTimeout(() => say(cur.it.w, 0.75), 350); return () => clearTimeout(t); } return undefined; }, [cur]);
   if (!cur) return <p className="u-msg">This unit needs words with a lazy “uh” sound (like “banana” or “computer”).</p>;
   const f = cur.f; const ch = f.chunks as string[]; const ghosts = f.vowels.map((v, i) => v.v === 'ə' && v.s === 0 ? i : -1).filter(i => i >= 0);
-  const toggle = (i: number) => { if (res === true) return; setRes(null); setSel(s => s.includes(i) ? s.filter(x => x !== i) : [...s, i]); sfx.tick ? sfx.tick() : null; };
+  const toggle = (i: number) => { if (res === true) return; setRes(null); setSel(s => s.includes(i) ? s.filter(x => x !== i) : [...s, i]); if (sfx.tick) sfx.tick(); };
   const check = () => {
     const ok = sel.length === ghosts.length && ghosts.every(i => sel.includes(i)); setRes(ok); ctx.record(cur.it.w, ok && first);
     if (ok) { sfx.good(); burst(); if (first) setScore(s => s + 1); } else { setFirst(false); sfx.bad(); }

@@ -32,6 +32,8 @@ import { DrillTab } from './RadarDrill';
 import { SparTab } from './RadarSpar';
 import { WHY, topShape, DRILL_SHAPES } from './radarTrain';
 import type { Shape } from './dangerMap';
+import { MirrorStage, MirrorReport, StageBar } from './RadarMirror';
+import { resolveGameId, openingFacts } from './radarReflect';
 import { Gate, type Hooks, type Q } from './funzone';
 import { store } from '../lib/core';
 import { say } from '../lib/speech';
@@ -78,7 +80,7 @@ export default function BlunderRadar({ hooks }: { hooks: Hooks }) {
   const [sf, setSf] = useState(sfStatus()); useEffect(() => sfOnStatus(setSf), []);
   useEffect(() => { if (teacherMode && sfWanted() && sfStatus() === 'off') void sfEnable(true); }, [teacherMode]);
   const [deckAll, setDeckAll] = useState(false);
-  const [screen, setScreen] = useState<'home' | 'unlock' | 'load' | 'color' | 'play' | 'unlockReport' | 'report' | 'deck' | 'patterns' | 'single' | 'games' | 'unlockOpen' | 'openings' | 'unlockSpar' | 'spar' | 'unlockBlink' | 'blink' | 'unlockDrill' | 'drill'>('home');
+  const [screen, setScreen] = useState<'home' | 'unlock' | 'load' | 'color' | 'mirror' | 'auto' | 'play' | 'unlockReport' | 'report' | 'deck' | 'patterns' | 'single' | 'games' | 'unlockOpen' | 'openings' | 'unlockSpar' | 'spar' | 'unlockBlink' | 'blink' | 'unlockDrill' | 'drill'>('home');
   const [openOK, setOpenOK] = useState(false); const [openStart, setOpenStart] = useState<string | null>(null);
   const [sparOK, setSparOK] = useState(false); const [blinkOK, setBlinkOK] = useState(false); const [drillOK, setDrillOK] = useState(false); const [drillStart, setDrillStart] = useState<Shape | null>(null);
   const toDrill = (sh: Shape | null) => { setDrillStart(sh); setScreen(drillOK || teacherMode ? 'drill' : 'unlockDrill'); };
@@ -88,6 +90,7 @@ export default function BlunderRadar({ hooks }: { hooks: Hooks }) {
   const [points, setPoints] = useState(0);
   const [result, setResult] = useState<Result | null>(null);
   const [single, setSingle] = useState<{ start: number; banner: string; kind: 'recheck' | 'punish' } | null>(null);
+  const [mirrorNext, setMirrorNext] = useState<'play' | 'unlockReport'>('play'); // 🪞 where the Mirror leads: the replay (loaded game) or the report (sparring game)
   const deckN = dueCards(loadDeck()).length; const allDeck = loadDeck().length;
   const finish = () => hooks.done(points, eng.c, eng.a);
   const S = loadStats(); const R = rankOf(S); const nGames = loadGames().length;
@@ -101,7 +104,10 @@ export default function BlunderRadar({ hooks }: { hooks: Hooks }) {
 
   if (screen === 'unlock') return cost(1) ? <Unlock hooks={hooks} need={MODES[mode].cost} title="🛡️ Answer to unlock a chess review" ja="英語に答えてチェスのふりかえりを開こう！" onAnswer={english} onOpen={() => setScreen('load')} /> : <AutoGo go={() => setScreen('load')} />;
   if (screen === 'load') return <Loader onBack={() => setScreen('home')} onPick={(r, g) => { setRef(r); setGame(g); setYou(null); setScreen('color'); }} />;
-  if (screen === 'color' && game) return <ColorPick game={game} hint={ref?.you} onPick={c => { setYou(c); setScreen('play'); }} onBack={() => setScreen('load')} />;
+  if (screen === 'color' && game) return <ColorPick game={game} hint={ref?.you} onPick={c => { setYou(c); setResult(null); setMirrorNext('play'); setScreen('mirror'); }} onBack={() => setScreen('load')} />;
+  /* 🪞 stage 1: the player's own view of the game, before any engine truth */
+  if (screen === 'mirror' && game && you) return <MirrorStage K={K} store={store} game={game} you={you} gid={resolveGameId(game, you, loadGames())} fast={teacherMode && mirrorNext === 'play'} onBack={() => setScreen(mirrorNext === 'play' ? 'color' : 'home')} onDone={(_r, quick) => setScreen(quick ? 'auto' : mirrorNext)} />;
+  if (screen === 'auto' && game && you) return <AutoReview game={game} you={you} onBack={() => setScreen('home')} onEnd={r => { setResult(r); setScreen('unlockReport'); }} />;
   if (screen === 'play' && game && you) return <Play game={game} you={you} mode={mode} onPoints={n => setPoints(p => p + n)} points={points} onEnd={r => { setResult(r); setScreen('unlockReport'); }} onQuit={() => setScreen('home')} />;
   if (screen === 'single' && game && you && single && result) return <Play key={single.start + single.kind} game={game} you={you} mode="guided" single={single} initReviews={result.reviews} onPoints={n => setPoints(p => p + n)} points={points} onEnd={() => setScreen('report')} onQuit={() => setScreen('report')} />;
   if (screen === 'unlockReport') return cost(1) ? <Unlock hooks={hooks} need={REPORT_COST} title="📊 Answer to open your Blunder Report" ja="英語に答えてレポートを開こう！" onAnswer={english} onOpen={() => setScreen('report')} /> : <AutoGo go={() => setScreen('report')} />;
@@ -111,7 +117,7 @@ export default function BlunderRadar({ hooks }: { hooks: Hooks }) {
   if (screen === 'unlockOpen') return cost(1) && !openOK ? <Unlock hooks={hooks} need={OPENING_COST} title="📖 Answer to unlock an opening lesson" ja="英語に答えてオープニング練習を開こう！" onAnswer={english} onOpen={() => { setOpenOK(true); setScreen('openings'); }} /> : <AutoGo go={() => setScreen('openings')} />;
   if (screen === 'openings') return <OpeningsTab K={K} start={openStart} onPoints={n => setPoints(p => p + n)} onBack={() => { setOpenStart(null); setScreen(game && result ? 'report' : 'home'); }} />;
   if (screen === 'unlockSpar') return cost(1) && !sparOK ? <Unlock hooks={hooks} need={SPAR_COST} title="⚔️ Answer to unlock a sparring game" ja="英語に答えて実戦トレーニングを開こう！" onAnswer={english} onOpen={() => { setSparOK(true); setScreen('spar'); }} /> : <AutoGo go={() => setScreen('spar')} />;
-  if (screen === 'spar') return <SparTab K={K} onPoints={n => setPoints(p => p + n)} onBack={() => setScreen('home')} onEnd={(g, y, r) => { setGame(g); setYou(y); setResult(r); setSparOK(false); setScreen('unlockReport'); }} />;
+  if (screen === 'spar') return <SparTab K={K} onPoints={n => setPoints(p => p + n)} onBack={() => setScreen('home')} onEnd={(g, y, r) => { setGame(g); setYou(y); setResult(r); setSparOK(false); setMirrorNext('unlockReport'); setScreen('mirror'); }} />;
   if (screen === 'unlockBlink') return cost(1) && !blinkOK ? <Unlock hooks={hooks} need={BLINK_COST} title="👁️ Answer to unlock the Blink Test" ja="英語に答えてまばたきテストを開こう！" onAnswer={english} onOpen={() => { setBlinkOK(true); setScreen('blink'); }} /> : <AutoGo go={() => setScreen('blink')} />;
   if (screen === 'blink') return <BlinkTab K={K} onPoints={n => setPoints(p => p + n)} onBack={() => setScreen('home')} />;
   if (screen === 'unlockDrill') return cost(1) && !drillOK ? <Unlock hooks={hooks} need={DRILL_COST} title="🧩 Answer to unlock Shape drills" ja="英語に答えて形のトレーニングを開こう！" onAnswer={english} onOpen={() => { setDrillOK(true); setScreen('drill'); }} /> : <AutoGo go={() => setScreen('drill')} />;
@@ -233,6 +239,23 @@ function useDoubleTap(onSingle: (k: number) => void, onDouble: (k: number) => vo
   };
 }
 
+/* review of one real game move (Stockfish for the teacher, else PGN %eval, else Lichess cloud, else the Radar engine).
+   Shared by the replay, the teacher's quick analysis and the 🪞 Mirror report. */
+async function reviewPly(game: Game, fens: string[], i: number): Promise<Review> {
+  const P = game.plies[i]; let ext: Ext | undefined;
+  const prev = game.plies[i - 1];
+  const toCp = (p: any) => p.mate !== undefined ? Math.sign(p.mate) * (MATE - Math.abs(p.mate) * 2) : p.eval;
+  const sf = sfActive() ? await sfPair(fens[i], fens[i + 1]) : null;
+  if (sf) ext = sf;
+  else if (prev && (prev.eval !== undefined || prev.mate !== undefined) && (P.eval !== undefined || P.mate !== undefined)) ext = { before: toCp(prev), after: toCp(P), from: 'pgn' };
+  else if (i < 30 && typeof navigator !== 'undefined' && navigator.onLine !== false) {
+    const [a, b] = await Promise.all([cloudEval(fens[i]), cloudEval(fens[i + 1])]);
+    if (a && b) ext = { before: a.cp, after: b.cp, best: a.best, from: 'cloud' };
+  }
+  await wait(30); // let the "scanning" message paint before the engine works
+  return reviewMove(fens[i], P.move, { spent: P.spent, ext });
+}
+
 /* ---------------- the replay with CCT-L stops ---------------- */
 type Phase = 'auto' | 'scan' | 'pause' | 'check' | 'reveal' | 'end';
 type PlayResult = { reviews: Record<number, Review>; saves: number; steps: { ok: number; all: number }; checked: Record<number, boolean>; deep: number };
@@ -268,18 +291,7 @@ function Play({ game, you, mode, onPoints, points, onEnd, onQuit, single, initRe
   /* review of the real game move (Stockfish for the teacher, else PGN %eval, else Lichess cloud, else the Radar engine) */
   const reviewGame = async (i: number): Promise<Review> => {
     if (reviews[i]) return reviews[i];
-    const P = game.plies[i]; let ext: Ext | undefined;
-    const prev = game.plies[i - 1];
-    const toCp = (p: any) => p.mate !== undefined ? Math.sign(p.mate) * (MATE - Math.abs(p.mate) * 2) : p.eval;
-    const sf = sfActive() ? await sfPair(fens[i], fens[i + 1]) : null;
-    if (sf) ext = sf;
-    else if (prev && (prev.eval !== undefined || prev.mate !== undefined) && (P.eval !== undefined || P.mate !== undefined)) ext = { before: toCp(prev), after: toCp(P), from: 'pgn' };
-    else if (i < 30 && typeof navigator !== 'undefined' && navigator.onLine !== false) {
-      const [a, b] = await Promise.all([cloudEval(fens[i]), cloudEval(fens[i + 1])]);
-      if (a && b) ext = { before: a.cp, after: b.cp, best: a.best, from: 'cloud' };
-    }
-    await wait(30); // let the "scanning" message paint before the engine works
-    const r = reviewMove(fens[i], P.move, { spent: P.spent, ext });
+    const r = await reviewPly(game, fens, i);
     setReviews(x => ({ ...x, [i]: r })); return r;
   };
 
@@ -521,6 +533,28 @@ function WhyCard({ r, n, intent, intRev, you, onNext, nextLabel = 'Next ▶' }: 
   );
 }
 
+/* ---------------- ⚡ teacher's quick analysis: every one of my moves reviewed without the replay ---------------- */
+function AutoReview({ game, you, onEnd, onBack }: { game: Game; you: 'w' | 'b'; onEnd: (r: PlayResult) => void; onBack: () => void }) {
+  const fens = useMemo(() => { const out = game.plies.map(p => p.fenBefore); const B = new Board(game.plies[game.plies.length - 1].fenBefore); B.make(game.plies[game.plies.length - 1].move); out.push(B.fen()); return out; }, [game]);
+  const mine = useMemo(() => game.plies.map((_, i) => i).filter(i => fens[i].split(' ')[1] === you), [game, you, fens]);
+  const [n, setN] = useState(0);
+  useEffect(() => {
+    let alive = true; const reviews: Record<number, Review> = {};
+    (async () => {
+      for (let k = 0; k < mine.length; k++) { if (!alive) return; reviews[mine[k]] = await reviewPly(game, fens, mine[k]); if (!alive) return; setN(k + 1); }
+      if (alive) onEnd({ reviews, saves: 0, steps: { ok: 0, all: 0 }, checked: {}, deep: 0 });
+    })();
+    return () => { alive = false; };
+  }, []); // eslint-disable-line react-hooks/exhaustive-deps
+  return (
+    <div className="rb-wrap"><StageBar at={1} />
+      <div className="rb-card u-center"><h3>🔍 The Truth</h3><p role="status">📡 Analysing your moves… {n}/{mine.length}</p>
+        <div className="rm-prog" aria-hidden="true"><span style={{ width: `${mine.length ? Math.round(100 * n / mine.length) : 0}%` }} /></div>
+        <p className="u-small">{sfActive() ? '🐟 Stockfish is checking each move.' : 'The small Radar engine is checking each move (about half a second per move).'}</p></div>
+      <div className="u-row"><button className="u-btn" onClick={onBack}>⬅ Cancel</button></div></div>
+  );
+}
+
 /* ---------------- report ---------------- */
 const mvNo = (i: number) => `${Math.floor(i / 2) + 1}${i % 2 ? '…' : '.'}`;
 const loadRecs = (): Rec[] => store.get<Rec[]>(K('mistakes'), []);
@@ -532,8 +566,10 @@ function Report({ game, you, result, points, mode, onJump, onDeck, onFinish, onA
   const fens = useMemo(() => { const out = game.plies.map((p: any) => p.fenBefore); const B = new Board(game.plies[game.plies.length - 1].fenBefore); B.make(game.plies[game.plies.length - 1].move); out.push(B.fen()); return out; }, [game]);
   const evals = useGameEvals(fens[0] + '|' + game.plies.map((p: any) => p.uci).join(' '), fens);
   const LB = useMemo(() => leftBook(fens, game.plies.map((p: any) => p.uci)), [game]); // eslint-disable-line react-hooks/exhaustive-deps
-  const opening = LB.opening?.name || game.headers.Opening || (game.headers.ECO ? 'ECO ' + game.headers.ECO : 'Other');
-  const key = gameTitle(game) + you + game.plies.length;
+  /* 2.0: the opening is named only when the name is certain (1.e4 e5 2.Nf3 d6 used to be filed under "Italian Game") */
+  const opening = useMemo(() => openingFacts(game, fens).name || 'Other', [game]); // eslint-disable-line react-hooks/exhaustive-deps
+  /* 2.0: a collision-safe id (every move is part of it). A game already saved under the old id keeps the old id. */
+  const [key] = useState(() => resolveGameId(game, you, loadGames()));
   const recs = useMemo(() => { const d = new Date(); const date = `${d.getFullYear()}.${String(d.getMonth() + 1).padStart(2, '0')}.${String(d.getDate()).padStart(2, '0')}`; return gameRecords(game, you, reviews, key, opening, date); }, [game, reviews]); // eslint-disable-line react-hooks/exhaustive-deps
   const [stats] = useState<Stats>(() => {
     let S = loadStats(); const list = loadGames();
@@ -563,6 +599,8 @@ function Report({ game, you, result, points, mode, onJump, onDeck, onFinish, onA
     <div className="rb-wrap rb-report">
       <h3 className="u-center">📊 Blunder Report <span lang="ja" className="u-small">ふりかえりレポート</span></h3>
       <p className="u-small u-center">{gameTitle(game)} · you: {you === 'w' ? '⚪ White' : '⚫ Black'} · 📖 {opening}</p>
+      <StageBar at={1} />
+      <MirrorReport K={K} store={store} game={game} you={you} gid={key} evals={evals} fens={fens} reviews={reviews} reviewPly={(i: number) => reviewPly(game, fens, i)} strong={sfActive() || (game.plies.length > 0 && game.plies.every((p: any) => p.eval !== undefined || p.mate !== undefined))} onJump={onJump} />
       <div className="rb-coach" role="note">
         <p className="rb-coach-h">🗣️ Blunder Coach {coach.cat && <span className="rb-type">{CATS[coach.cat].icon} {CATS[coach.cat].en}</span>}</p>
         <p className="rb-coach-msg">{coach.en} <button className="rb-say" onClick={() => say(coach.en)} aria-label="Listen">🔊</button></p>

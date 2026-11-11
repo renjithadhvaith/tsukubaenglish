@@ -9,7 +9,7 @@ export type Game = { headers: Record<string, string>; startFen: string; plies: P
 
 /** split a text with one or many games into single-game texts */
 export function splitGames(text: string): string[] {
-  const t = (text || '').replace(/\r/g, '').replace(/^﻿/, '');
+  const t = (text || '').replace(/\r/g, '').replace(/^\uFEFF/, '');
   const starts: number[] = []; const re = /^\s*\[Event\s/gm; let m: RegExpExecArray | null;
   while ((m = re.exec(t))) starts.push(m.index);
   if (starts.length && /\d+\.\s*[a-hNBRQKO]/.test(t.slice(0, starts[0]))) starts.unshift(0); // moves before the first [Event

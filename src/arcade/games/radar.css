@@ -364,3 +364,50 @@
 .rb-confetti span{ position:absolute; top:-2rem; animation:rb-fall 2.6s ease-in forwards; }
 @keyframes rb-fall{ to{ transform:translateY(110vh) rotate(540deg); opacity:.2; } }
 @media (prefers-reduced-motion: reduce){ .rb-lids i, .rb-lids b, .rb-count b, .rb-combo, .rb-confetti span{ animation:none!important; } .rb-lids i{ transform:none; } .rb-confetti{ display:none; } }
+
+/* ---------- 🪞 The Mirror (Blunder Radar 2.0, Batch 1) ---------- */
+.rm-stages{ list-style:none; display:flex; gap:.25rem; margin:0; padding:0; overflow-x:auto; scrollbar-width:none; }
+.rm-stages::-webkit-scrollbar{ display:none; }
+.rm-stages li{ flex:1 0 auto; display:flex; align-items:center; gap:.3rem; padding:.25rem .55rem; border-radius:99px; border:2px solid color-mix(in srgb, var(--u-line) 25%, transparent); color:var(--u-muted); font-size:.78rem; white-space:nowrap; }
+.rm-stages li b{ font-weight:800; }
+.rm-stages li.on{ background:var(--u-ink); color:#fff; border-color:var(--u-ink); }
+.rm-stages li.done{ border-color:var(--u-good); color:var(--u-ink); }
+.rm-hero h2{ margin:.1rem 0; }
+.rm-facts summary{ cursor:pointer; padding:.15rem 0; }
+.rm-facts p{ margin:.3rem 0; line-height:1.45; }
+.rm-link{ background:none!important; border:0!important; box-shadow:none!important; padding:0 .15rem; color:#2f6bff; font:inherit; font-weight:700; text-decoration:underline; cursor:pointer; text-align:left; }
+.rm-board{ display:flex; justify-content:center; }
+.rm-board .rb-frame{ width:min(100%, 26rem, calc(48vh + 1.1rem)); }
+.rm-nav{ align-items:center; }
+.rm-nav .u-btn{ min-width:2.8rem; min-height:2.6rem; }
+.rm-now{ min-width:6.5rem; text-align:center; font-family:var(--u-display); font-size:1.1rem; }
+.rm-marks .u-btn{ font-size:.92rem; }
+.rm-wrap .u-btn.rm-on{ background:var(--u-ink)!important; color:#fff!important; }
+.rm-moves{ display:flex; flex-wrap:wrap; gap:.2rem; max-height:9.5rem; overflow:auto; margin-top:.45rem; padding:.3rem; border-radius:12px; background:var(--u-soft); }
+.rm-mv{ border:2px solid transparent; background:transparent; color:var(--u-ink); border-radius:8px; padding:.2rem .4rem; min-height:2rem; font:inherit; font-size:.92rem; cursor:pointer; }
+.rm-mv.mine{ font-weight:800; }
+.rm-mv.cur{ border-color:var(--u-ink); background:var(--u-card); }
+.rm-mv i{ font-style:normal; margin-left:.15rem; font-size:.8rem; }
+.rm-q .rm-qt{ font-weight:800; font-size:1.05rem; display:flex; flex-wrap:wrap; align-items:center; gap:.4rem; }
+.rm-q .rb-chips{ justify-content:flex-start; }
+.rm-q .rb-chips small{ font-weight:600; opacity:.8; }
+.rm-pick{ background:var(--u-soft); border-radius:10px; padding:.3rem .5rem; }
+.rm-note{ width:100%; box-sizing:border-box; margin-top:.4rem; font:inherit; font-size:.95rem; padding:.4rem .55rem; border:2px solid color-mix(in srgb, var(--u-line) 35%, transparent); border-radius:10px; background:var(--u-card); color:var(--u-ink); }
+.rm-conf{ min-width:4.4rem; }
+.rm-conf b{ font-size:1.25rem; }
+.rm-warn{ background:#fff3cd; color:#5b4300; border:2px solid #e0a800; border-radius:12px; padding:.45rem .7rem; font-weight:700; }
+.rm-rep h3{ margin:.1rem 0 .2rem; }
+.rm-score{ font-size:1.05rem; } .rm-score b{ font-family:var(--u-display); font-size:1.7rem; }
+.rm-verdicts{ display:flex; flex-direction:column; gap:.4rem; margin:.4rem 0; }
+.rm-v{ border-left:6px solid var(--u-muted); background:var(--u-soft); border-radius:10px; padding:.35rem .6rem; }
+.rm-v.ok{ border-left-color:var(--u-good); } .rm-v.no{ border-left-color:var(--u-bad); }
+.rm-v details{ margin:.2rem 0; } .rm-v summary{ cursor:pointer; }
+.rm-jump{ font-size:.88rem; margin:.2rem .3rem 0 0; }
+.rm-engine{ border-top:2px dashed color-mix(in srgb, var(--u-line) 25%, transparent); padding-top:.35rem; }
+.rm-wait{ font-weight:700; }
+.rm-trend{ margin-top:.5rem; padding-top:.4rem; border-top:2px dashed color-mix(in srgb, var(--u-line) 25%, transparent); }
+.rm-bars{ display:flex; align-items:flex-end; gap:.25rem; height:3.2rem; }
+.rm-bars span{ flex:1 1 0; max-width:1.6rem; background:var(--u-g5); border-radius:5px 5px 0 0; }
+.rm-prog{ height:.8rem; border-radius:99px; background:var(--u-soft); overflow:hidden; margin:.5rem 0; }
+.rm-prog span{ display:block; height:100%; background:var(--u-good); transition:width .2s; }
+@media (prefers-reduced-motion: reduce){ .rm-prog span{ transition:none; } }
