@@ -276,3 +276,80 @@ and driven headless in Chromium, the original build next to the new one.
   from the running app and the mix balanced (chords within ~2 dB of the bass for TV speakers).
 - bun test: the same 23 failures as the original (sandbox lacks jsdom/testing-library), no new ones.
 Not run: `bun run build`, lint, vitest, a real tablet.
+
+## 11 Nov 2026 (evening): Blunder Radar 2.0 — audit + Batch 1 (🪞 The Mirror) + lint fix
+
+**Brief.** Renjith's "Blunder Radar 2.0" document: 16 parts, 6 batches, five post-game stages
+(1 Mirror · 2 Truth · 3 Diagnosis · 4 Rehabilitation · 5 Progress Report). This entry = the audit and Batch 1 only.
+
+**Audit findings (before any change)**
+- Game id was `gameTitle + colour + number of plies`: two games against the same player on the same day with the
+  same length shared ONE record (sparring games collide most easily). Fixed in Batch 1 (below).
+- `K('games')` keeps only the newest 12 games and each holds full `Review` objects (about 14 KB for a 17-move game).
+  `K('mistakes')` keeps 400, `K('deck')` 80. History older than that is dropped. → Batch 2 (compact archive + backup).
+- Mistake records store the REVIEW date, not the game date. → Batch 2.
+- The small Radar engine looks 4–5 half-moves ahead. In the Opera game it calls 9…b5 fine and only sees the mate at
+  move 15. It can prove a tactic; it cannot prove that a move was fine. Reviews carry `source` but no search depth.
+- Openings were named from the first book entry at the point of departure: 1.e4 e5 2.Nf3 d6 was filed as
+  "Italian Game". Fixed in Batch 1 (below).
+- Reviews exist only for the moves the replay stopped on (Critical mode, "Stop and see report"); the whole-game
+  graph (`useGameEvals`) covers every position.
+- Time: `categorize` and `whyMissed` use the clock only when `%clk` is present (good, nothing invented).
+- Already built, do NOT rebuild: Deep Think candidates (`radarThink.analyseCandidate`), Nemesis bot, Blink, Shape
+  drills, deck with spaced repetition (0/1/3/7/16/35 days), dashboard, `whyMissed`, key moments.
+
+**Batch 1 — done**
+- New `radarReflect.ts` (logic, no React) and `RadarMirror.tsx` (UI), flat in `src/arcade/games/`. The logic file is
+  NOT called radarMirror.ts: a name that differs from RadarMirror.tsx only by case breaks the import on Mac/Windows
+  and in esbuild.
+- Flow: load → colour → **🪞 Mirror** → replay → report. Sparring: game → Mirror → report. Teacher profile also has
+  "⚡ Save and go straight to the analysis" (`AutoReview`: every one of my moves reviewed with a progress bar).
+- Mirror screen: facts only (`mirrorSummary`: opening, castling, pawn structure, trades, phases, ending, clock yes/no;
+  a test checks that no engine word appears), a board + move timeline with four marks (🔴 biggest mistake, ⭐ proud,
+  😵 confused, ⚠️ missed a threat), seven questions. Required: feeling, biggest mistake (a move / none / don't know),
+  threats, confidence. Nothing must be typed. "Skip" is recorded as skipped and never counted.
+- Storage: `K('mirror')` = `Reflection[]` (newest first, 500 max, a few hundred bytes each; its own key, so it outlives
+  the 12-game list). Re-importing a game offers "Keep my first answers".
+- Report: `StageBar` + `MirrorReport` ("Prediction versus Reality") above the Blunder Coach. Verdicts: biggest mistake,
+  proud move, threats, confused position (shown, never scored), confidence (over / under / well calibrated). Each has
+  an Evidence fold and "🔁 Look at … again" buttons. Every mistake is tagged 🎯 clear tactical error / 🧭 positional
+  judgement / 🤏 engine preference.
+- Honesty rule: "the engine found nothing wrong" is scored ONLY when a strong engine said it (review source sf / pgn /
+  cloud, or the whole-game scan ran on Stockfish). With the small engine the verdict is "Not confirmed, and not
+  disproved" and gets no score.
+- Trend (`assessmentTrend`): no number before 3 reflected games, a direction only from 4.
+- `resolveGameId`: new id = hash of players, date, site, start position and EVERY move. A game already saved under the
+  old id keeps the old id (checked by comparing moves), so old games, mistakes and cards are found and not doubled.
+- `openingFacts`: PGN header first; the app's book only when the last followed book move belongs to one opening;
+  else "No certain opening name". The report's opening label (and new mistake records) use it.
+- `reviewPly(game, fens, i)` is now a module-level function in `BlunderRadar.tsx` (was inside `Play`).
+- `pgn.ts`: the invisible BOM character in the regex is now written `\uFEFF`.
+- Tests: `radarReflect.test.ts` (16) + `radar.test.ts` (45) pass; the whole project: 280 pass. Chromium at 390 px and
+  1280 px: teacher flow (paste → Mirror → quick analysis → report), reopen from My games, old-format saved data
+  (opens, nothing doubled), same game imported twice (one record), student flow (Mirror → replay, no quick button).
+  No page errors.
+- NOT tested in a browser: sparring → Mirror → report; real chess.com / Lichess downloads; Stockfish in the Mirror
+  report (no engine files in the sandbox).
+
+**Lint fix (CI "Lint" timed out after 10 minutes)**
+- Cause: `eslint-plugin-prettier` ran Prettier inside ESLint and diffed every file against Prettier's defaults.
+  `src/arcade/games/paperart.tsx` (530 KB) alone ran for more than 4 minutes.
+- `eslint.config.js`: the plugin is out (`eslint-config-prettier` stays). `no-explicit-any` off; `@ts-nocheck` allowed
+  only with a written reason; `a && b()` / `x ? f() : g()` statements allowed; `prefer-const` and `no-useless-escape`
+  are warnings; `react-refresh/only-export-components` off inside `src/arcade`; `public`, `audit`, `tools`, `drizzle`
+  ignored. Result here: 264 files, 0 errors, 52 warnings, 16 seconds.
+- One real error it then showed, fixed: `sounds.tsx` line 1019 (`sfx.tick ? sfx.tick() : null;` → `if (sfx.tick) sfx.tick();`).
+- `.github/workflows/ci.yml` was not in the zip, so it is unchanged. Lint can now lose `continue-on-error: true`
+  when Renjith wants a red lint to stop the run.
+
+**Still to do (in order; one batch per chat)**
+- [ ] Batch 2: Honest Coach (8-point explanation per mistake, evidence counts "3rd time in 5 games"), recurring-mistake
+      detection + "PATTERN ALERT", richer mistake record (game date, FEN after, eval source + depth, clock available,
+      training status, repetitions, last reviewed), compact game archive beyond 12 games, export / import backup.
+- [ ] Batch 3: root-cause level B with uncertain diagnoses (uses the Mirror answers), Mistake Family Tree,
+      Alternative Universe (two boards side by side, legal + engine-checked lines).
+- [ ] Batch 4: Candidate Move Laboratory (extend Deep Think: record 2–3 candidates + expected reply + reason, diagnose
+      generation / forcing moves / calculation / evaluation / comparison), Invisible Threat Detector from own games.
+- [ ] Batch 5: adaptive deck (1/3/7/14/30 days, move + threat + reason), Nemesis memory across sessions.
+- [ ] Batch 6: Learning Index (9 measures, each with evidence and confidence), Decision-Making Profile (clock),
+      weekly experiment, Winning Position Autopsy.
