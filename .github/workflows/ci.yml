@@ -43,6 +43,11 @@ jobs:
         timeout-minutes: 5
         run: bun scripts/validate-data.ts
 
+      - name: Imports resolve
+        if: ${{ !cancelled() }}
+        timeout-minutes: 3
+        run: bun scripts/check-imports.mjs
+
       # Lint is shown but does not fail the run yet: the ESLint config includes Prettier,
       # and 220 of 236 source files were not in Prettier style when CI was added (audit H7).
       # Delete the continue-on-error line once audit/03-needs-my-approval.md item 9 is decided.
