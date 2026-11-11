@@ -353,3 +353,102 @@ Not run: `bun run build`, lint, vitest, a real tablet.
 - [ ] Batch 5: adaptive deck (1/3/7/14/30 days, move + threat + reason), Nemesis memory across sessions.
 - [ ] Batch 6: Learning Index (9 measures, each with evidence and confidence), Decision-Making Profile (clock),
       weekly experiment, Winning Position Autopsy.
+
+## 11 Nov 2026 (night): Blunder Radar 2.0 — Batch 2 (🗣️ Honest Coach + memory) + 🗂️ batch analysis of the last N games
+
+**Added at Renjith's request:** analyse the last 25 games in one go and get one Honest-Coach report with many tips.
+
+**New files (all flat in `src/arcade/games/`)**
+- `radarMemory.ts` — logic only. `buildRecords` (old records + `gameDate`, `fenAfter`, `src`, `depth`, `hasClock`,
+  `clkLeft`, `spent`, `bestSan`, `replySan`, `hk` kind, `hctx` context, `hconf` confidence, `hev` evidence).
+  `honestKind` (12 kinds: threats, blind, hanging, miscalc, candidates, positional, premature, passive, exchange,
+  king, opening, endgame; contexts time / convert / defend; time ONLY when the clock says so). `honestExplain` (the
+  8 points). `recurring` (same shape + same kind in OTHER games: 2+ games = "PATTERN ALERT", 1 = "seen once, not yet
+  a pattern", same shape + other kind = "look-alike"). `patternStatuses` (active / returned / improving / corrected).
+  `honestVerdict` (one frank sentence over the last 5 games, with counts; names improvement only with numbers).
+  `safeSet` (write + read back; trims on a full device), `saveRecords`, `logGame`, archive (`compactGame`, `pgnOf`,
+  `archiveAdd`), `trainingOf` (from the deck), backup (`exportBackup`, `planImport`, `applyImport`: merge only,
+  device always wins, nothing deleted).
+- `radarBatch.ts` — `analyseGame` (every one of MY moves gets the normal `reviewMove`; positions between come from
+  those reviews, so opponent moves get labels too) and `coachReport` (priorities = kinds with 3+ serious cases in
+  2+ games, max 2; insights: winning positions converted, difficult positions saved, opponent gifts taken, unpunished
+  blunders, wins that hide problems, clock (only from real clock data), phases, openings, colours, piece most
+  often lost; strengths only from numbers; trend from 10 games; limits). `reportText` for copying.
+- `radarWorker.ts` + `radarPool.ts` — Web Workers (`new Worker(new URL('./radarWorker.ts', import.meta.url),
+  { type: 'module' })`, up to 4). Falls back to the main thread in small steps if workers cannot start.
+  The REAL `vite build` (Vite 8 + TanStack Start + nitro) was run here: it emits `assets/radarWorker-*.js`.
+- `RadarHonest.tsx` — `HonestPanel` (in every game report, under the Mirror panel; open for the teacher, folded for
+  students), `EightPoints`, `BatchTab`, `CoachView`, `BackupTab`, `PatternList` (in the dashboard).
+- `radarMemory.test.ts` — 23 tests.
+
+**Changed files**
+- `BlunderRadar.tsx`: screens `batch`, `coach`, `backup`; home buttons 🗂️ Analyse my last games, 🗣️ Honest Coach
+  report (teacher profile only), 💾 Backup (teacher, either profile). Report: `buildRecords` + `saveRecords`
+  (cap 400 → 800) + `logGame`; a compact archive copy once the whole-game evals finish; a batch game opened later
+  does not add stats or cards a second time. Reset also clears archive, glog, mirror, batch.q.
+- `coach.ts`: `Review.depth` (Radar engine search depth); deck cards get `reps` and `last` when graded.
+- `importers.ts`: `chessComGames(name, max, months = 2)`, `lichessGames(input, max = 20)`; `splitRefs` splits pasted
+  games without `[Event]` headers too.
+- `RadarDash.tsx`: `PatternList`. `RadarMirror.tsx`: wording for batch games. `radar.css`: `.rh-*` styles.
+
+**Storage (per profile, `radar.` / `radar.t.`)**: `archive` (≤150 games, ~0.5 KB each), `glog` (≤2000 lines),
+`mistakes` (≤800, ~1 KB each), `batch.q` (resume queue, removed when a batch ends), `batch.src`, `batch.n`, `batch.me`.
+No old data is rewritten; old records get a kind on the fly (`kindOf`, marked "possible").
+
+**Verified here**: 84 Blunder Radar tests pass (also with the project's real vitest 4 config); the whole lint: 0 errors,
+54 warnings, 17 s; `tsc --noEmit`: no errors in changed files (30 old errors in 6 test files, unchanged); real
+`vite build` OK. Chromium 390 px: paste 7 games → 6 analysed in 13 s with a worker (1 skipped, colour unknown),
+report, example 8 points, open-game, per-game panel with PATTERN ALERT and earlier boards, dashboard patterns,
+backup download → import into an empty browser → import again ("nothing new"), main-thread fallback, Stop → Resume,
+old saved data, student flow. No page errors, no sideways scroll.
+**Not verified**: live chess.com / Lichess downloads (no internet in the sandbox), Stockfish in a batch, a real phone.
+
+**Still to do**: Batch 3 (root causes level B using Mirror answers, Mistake Family Tree, Alternative Universe),
+Batch 4, Batch 5 (batch games could feed Fix-my-blunders; today they do NOT add cards, so the 80-card deck is never
+flooded), Batch 6.
+
+## 11 Nov 2026 (late night): Blunder Radar 2.0 — Batch 3 (🩺 root causes, 🌳 family tree, 🌌 alternative universe) + 🎛️ filters
+
+Renjith will upload Batches 1–3 together. His extra asks this time: the memory must point out repetitions any time;
+choose the batch games by colour, dates (and more); filter the report the same way.
+
+**New files (flat in `src/arcade/games/`)**
+- `radarRoots.ts` — `diagnose(rec, {reflection, history, deck})`: 9 root causes (threat recognition, tunnel vision,
+  calculation, comparing candidates, defence, time pressure, pattern not recognised, known-in-training-missed-in-games,
+  rushed). Evidence sources: ♟️ position, 🪞 Mirror, ⏱️ clock (time pressure ONLY with clock data; enough time counts
+  against it), 📚 history, 🔁 training (deck cards of the same shape), 🙋 the player. Rules: "high" needs 2 different
+  sources; a cause that only the position supports is shown as a guess (uncertain); a tie within 1 point = "Uncertain:
+  fits X and Y". `confirmRoot` / `rejectRoot` store `rootYou` / `rootNo` on the record (used by later diagnoses).
+  `rootSummary` counts only clear diagnoses. `familyTree`: 6 fixed concepts (two threats at once · lines and rays ·
+  guards and loose pieces · king safety · forcing moves and calculation · plans and judgement) → shape or kind → motif
+  → cases; "underlying weakness" only with 3+ games AND 2+ different forms. `altLines`: real game vs best move + engine
+  line (extended 2 plies at a time, every move legality-checked), both judged after the SAME number of half-moves.
+- `radarFilter.ts` — `speedOf` (TimeControl → bullet/blitz/rapid/classical/daily), `passes`, `archivePasses`,
+  `filterText`. Separate file so `importers.ts` does not load the engine.
+- `RadarTree.tsx` — `DiagnosisBox`, `AltUniverse` (two boards, slider, "Explore universe B myself" with legal-move
+  taps and an optional engine reply, undo), `RepeatNote` (live, in the replay when a move is revealed),
+  `FilterBar`, `FamilyTree` screen.
+- `radarRoots.test.ts` — 17 tests (fetch is faked for chess.com / Lichess).
+
+**Changed**
+- `importers.ts`: `chessComFind` (only the monthly archives inside the dates, up to 36 months), `lichessFind` (colour,
+  since/until, perfType sent to the API; result filtered locally), `pasteFind` (newest first).
+- `RadarHonest.tsx`: per-mistake 🩺 diagnosis + 🌌 button in the game report; the coach report has filters (saved in
+  `coach.f`), a 🩺 Root causes section, diagnosis + 🌌 on each example, and a 🌳 button; the batch screen has filters
+  (saved in `batch.f`) and shows "N matching (M looked at)".
+- `BlunderRadar.tsx`: screen `tree`; home button 🌳 Mistake family tree (anyone with saved mistakes); `RepeatNote` in
+  the replay (needs `gidNow`).
+- `radarMemory.ts`: memory kept longer — `MAX_ARCHIVE` 150 → 300; when the 800-record list is full, the oldest small
+  slips go first and serious mistakes stay (`keepSerious`).
+- `radar.css`: `.rt-*` styles.
+
+**Verified here**: 101 Blunder Radar tests (also with the real vitest 4 config); real `vite build` OK (worker emitted);
+whole lint 0 errors; no type errors outside old test files. Chromium 390 px: family tree → case → cause → "Yes, that's
+it" saved (diagnosis becomes high, 2 sources) → alternative universe (slider, explore with a legal move + engine reply,
+undo, close); report filters (Black only, from a date, a filter with no match, clear); example diagnosis + universe;
+batch filters on pasted games; live repeat note; plus the earlier Mirror, batch, backup, old-data and student checks.
+No page errors, no sideways scroll. **Not verified**: live chess.com / Lichess (no internet here), Stockfish, a phone.
+
+**Still to do**: Batch 4 (Candidate Move Laboratory: extend Deep Think; Invisible Threat Detector from own games,
+using the CCT-L checklist), Batch 5 (adaptive deck 1/3/7/14/30, batch mistakes into the deck without flooding it,
+Nemesis memory), Batch 6 (Learning Index, Decision-Making Profile, weekly experiment, Winning Position Autopsy).
