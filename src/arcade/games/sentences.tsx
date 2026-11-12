@@ -14,6 +14,7 @@ import { lazyGame } from './lazyGame';
 /* 🕵️ Slip Master and 📖 Paper Peek are big (sentences, drawings): they download when a student opens them (audit D1) */
 const SLIP_GAMES = { slips: lazyGame(() => import('./slipmaster').then(m => m.SlipMaster)) };
 const PC_GAMES = { papercomic: lazyGame(() => import('./papercomic').then(m => m.PaperComic)) };
+const IB_GAMES = { ibaraki: lazyGame(() => import('./ibaraki').then(m => m.IbarakiForest)) }; /* 🏮 the forest, its band and its drawings load only when a class opens it */
 import { ACTIVITY_GAMES } from './activities';
 import './drawmode';
 import './topbar';
@@ -1522,4 +1523,5 @@ export const SENTENCE_GAMES: Record<string, (p: { ctx: GameCtx }) => any> = {
   ...LW_GAMES,
   ...KG_GAMES,
   ...PC_GAMES,
+  ...IB_GAMES,
 };

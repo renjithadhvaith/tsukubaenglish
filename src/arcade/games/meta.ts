@@ -10,6 +10,7 @@ import { readAlongLines } from './readalong';
 import { gmClipsFor } from './grammarmagic';
 import { rallyQuestions } from './quizrally3d';
 import { lwNeed } from './livingwords';
+import { ibNeedMsg } from './ibaraki'; /* rules only: no drawings, no sound, nothing added to the first download */
 export type Tab = 'Warm up' | 'Listen' | 'Sounds' | 'Speak' | 'Read & Write' | 'Sentences' | 'Think!' | 'Team' | 'Activities' | 'Fun';
 export type Meta = { id: string; name: string; emoji: string; tab: Tab; desc: string; modes: string; isNew?: boolean; need: (pool: Item[], sents: string[], all: Item[]) => string | null };
 const pics = (n: number) => (pool: Item[]) => distinctPicCount(pool) >= n ? null : `This game needs at least ${n} different pictures.`;
@@ -47,6 +48,7 @@ export const GAME_META: Meta[] = [
   { id: 'bubbles', name: 'Bubble Letters', emoji: '🫧', tab: 'Listen', desc: 'Listen and pop the letter. Then spell words, bubble by bubble!', modes: '📱📺', isNew: true, need: abcNeed },
   { id: 'picletters', name: 'Picture Letters', emoji: '🖼️', tab: 'Read & Write', desc: 'A blurry picture gets clear. Find its first letter, then build the word.', modes: '📱📺', isNew: true, need: abcNeed },
   { id: 'showdown', name: 'Letter Showdown', emoji: '👥', tab: 'Team', desc: 'Red team vs Blue team on one screen. Listen and race to tap the letter!', modes: '📺📱', isNew: true, need: abcNeed },
+  { id: 'ibaraki', name: 'Tsunagi and Ibaraki-dōji', emoji: '🏮', tab: 'Team', desc: 'One class, one mission! Read a card, Tsunagi walks on through the forest. One card hides the oni…', modes: '📺📱', isNew: true, need: p => ibNeedMsg(p) },
   { id: 'livequiz', name: 'Live Quiz', emoji: '🏆', tab: 'Team', desc: 'The TV asks, every tablet answers. Fast right answers win! Live leaderboard.', modes: '📺', isNew: true, need: () => null },
   { id: 'gomoku', name: 'Gomoku Talk', emoji: '⭕', tab: 'Team', desc: 'Say the sentence to win a square. Get 4 in a row!', modes: '📺📱', isNew: true, need: (p, s) => sentenceNeed('gomoku', p, s) },
   { id: 'auction', name: 'Sentence Auction', emoji: '🔨', tab: 'Team', desc: 'Bid on correct sentences. Watch out for broken ones!', modes: '📺', isNew: true, need: (p, s) => sentenceNeed('auction', p, s) },
