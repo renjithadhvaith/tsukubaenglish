@@ -321,7 +321,7 @@ export function trainingOf(r: any, deck: any[]): { status: 'not in deck' | 'lear
 
 /* ---- backup ---- */
 /* ♟️ Head Coach (Nov 2026): coach.log = training sessions, coach.skills = mastery book, coach.prog = this week's programme */
-export const BACKUP_KEYS = ['games', 'mistakes', 'deck', 'stats', 'streak', 'mirror', 'archive', 'glog', 'rep', 'drills', 'blink', 'cc', 'li', 'lab', 'itd', 'coach.log', 'coach.skills', 'coach.prog', 'coach.legacy'];
+export const BACKUP_KEYS = ['games', 'mistakes', 'deck', 'stats', 'streak', 'mirror', 'archive', 'glog', 'rep', 'drills', 'blink', 'cc', 'li', 'lab', 'itd', 'coach.log', 'coach.skills', 'coach.prog', 'coach.legacy', 'mastery'];
 const CAP: Record<string, number> = { mistakes: MAX_RECS, archive: MAX_ARCHIVE, glog: MAX_LOG, games: 12, deck: 80, mirror: 500, 'coach.log': 200, lab: 400, itd: 400 };
 const ID_OF: Record<string, string> = { games: 'id', mistakes: 'id', deck: 'id', archive: 'id', mirror: 'gid', glog: 'gid', 'coach.log': 'id' };
 export function exportBackup(store: Store, K: (k: string) => string, profile: string): any {

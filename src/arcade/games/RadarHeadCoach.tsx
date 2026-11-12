@@ -11,6 +11,7 @@ import { LABEL_INFO } from './coach';
 import { SHAPES } from './dangerMap';
 import { gameOrder, KINDS } from './radarMemory';
 import { AREAS, AREA_LIST, STATUS_INFO, MASTERY_INFO, TASK_INFO, buildProfile, pickPriority, buildProgramme, programmeStale, todayOf, buildSession, finishSession, applySession, checkGames, saveSession, loadCoach, legacyOffer, claimLegacy, declineLegacy, gradeTask, trainingTrend, weeklyReview, coachLine, dueSkills, type Task, type Day, type Programme, type Session, type SessionItem, type Assessment, type LinkKind } from './radarHeadCoach';
+import { loadBook, evidenceFor, masteryForArea, SKILL_BY_ID, STATUS_INFO as M_STATUS } from './radarMastery';
 import { say } from '../lib/speech';
 import { sfx } from '../lib/sfx';
 
@@ -25,8 +26,8 @@ const TREND: Record<string, string> = { improving: '📈 improving', steady: '�
 const CONF: Record<string, string> = { high: '●●●', medium: '●●○', low: '●○○', none: '○○○' };
 const LINKS: Record<LinkKind, string> = { deck: '🔁 Fix my blunders', lab: '🧪 Candidate Lab', itd: '👁️ Threat Detector', drill: '🧩 Shape drill', openings: '📖 Openings', spar: '⚔️ Sparring', review: '📥 Review a game', nemesis: '👿 Nemesis' };
 
-type Props = { K: (k: string) => string; legacyK: (k: string) => string; store: any; owner: { kind: 'teacher' | 'student' | 'shared'; label: string }; onGo: (where: LinkKind, shape?: string) => void; onOpenGame?: (gid: string) => void; onPoints: (n: number) => void; onBack: () => void };
-export function HeadCoachTab({ K, legacyK, store, owner, onGo, onOpenGame, onPoints, onBack }: Props) {
+type Props = { K: (k: string) => string; legacyK: (k: string) => string; store: any; owner: { kind: 'teacher' | 'student' | 'shared'; label: string }; onGo: (where: LinkKind, shape?: string) => void; onOpenGame?: (gid: string) => void; onMastery?: () => void; onPoints: (n: number) => void; onBack: () => void };
+export function HeadCoachTab({ K, legacyK, store, owner, onGo, onOpenGame, onMastery, onPoints, onBack }: Props) {
   const [tick, setTick] = useState(0); const refresh = () => setTick(t => t + 1);
   /* everything the coach knows, read fresh every time the screen opens or a session ends */
   const D = useMemo(() => {
@@ -47,6 +48,8 @@ export function HeadCoachTab({ K, legacyK, store, owner, onGo, onOpenGame, onPoi
   const T = todayOf(prog); const line = coachLine(D.P, D.pr, prog, D.book, D.log);
   const W = useMemo(() => weeklyReview(prog, D.recs, D.glog, D.log), [prog, D]);
   const due = dueSkills(D.book); const order = useMemo(() => gameOrder(D.glog, D.recs), [D]);
+  /* the Mastery System's view of the priority area: the Head Coach reads it, the Mastery System owns the pathway */
+  const MA = useMemo(() => { if (D.pr.kind !== 'focus' || !D.pr.area) return null; const b = loadBook(store, K); return masteryForArea(b, evidenceFor(b, D.archive, D.recs).ev, D.pr.area); }, [D]); // eslint-disable-line react-hooks/exhaustive-deps
   const startLesson = (day: Day) => {
     setPreparing(true); setLessonDay(day);
     setTimeout(() => { const t = buildSession(day, { recs: D.recs, book: D.book, coachLog: D.log }); setTasks(t); setPreparing(false); setScreen('lesson'); }, 40);
@@ -127,6 +130,11 @@ export function HeadCoachTab({ K, legacyK, store, owner, onGo, onOpenGame, onPoi
         <ul className="hc-skills">{improving.map(a => { const s = D.book[a]; const tr = trainingTrend(s); const M = MASTERY_INFO[s.status]; return <li key={a}><b>{AREAS[a].icon} {AREAS[a].en}</b> <span className={'hc-m ' + s.status}>{M.icon} {M.en}</span><br /><span className="u-small">{s.sessions.length} session{s.sessions.length === 1 ? '' : 's'} · {tr.text} · level {s.level}{s.due ? ` · next revision ${s.due <= Date.now() ? 'today' : new Date(s.due).toLocaleDateString()}` : ''}{s.status === 'ready' ? ' · test it in real games: the coach checks your next 3 analysed games' : s.status === 'revision' ? ' · it slipped (in a session or in a game): short revision first' : ''}</span></li>; })}</ul>
         {mastered.length > 0 && <><h4 className="rb-h">🏆 Mastered <span lang="ja" className="u-small">マスター</span></h4><ul className="hc-skills">{mastered.map(a => { const s = D.book[a]; return <li key={a}><b>{AREAS[a].icon} {AREAS[a].en}</b> <span className="hc-m mastered">🏆 Mastered</span><br /><span className="u-small">Repeated independent success, kept over time, and no return of the mistake in your games since. Revisited every 30 days.{s.masteredAt ? ` Since ${new Date(s.masteredAt).toLocaleDateString()}.` : ''}</span></li>; })}</ul></>}</div>}
 
+      {MA && pr.area && <div className="rb-card"><h3>🏆 Chess Mastery for {AREAS[pr.area].short} <span lang="ja" className="u-small">マスタリー</span></h3>
+        <p className="u-small">{MA.text}</p>
+        <ul className="hc-skills">{MA.skills.map(x => <li key={x.id}><b>{x.en}</b> <span className={'hc-m ' + (x.status === 'mastered' || x.status === 'demonstrated' ? 'mastered' : x.status === 'revision' ? 'revision' : x.status === 'not_started' ? 'new' : 'learning')}>{M_STATUS[x.status].icon} {M_STATUS[x.status].en}</span><span className="u-small"> · games: {x.transfer === 'applied' ? '🎖️ demonstrated' : x.transfer === 'recurring' ? '⚠️ still recurring' : x.transfer === 'promising' || x.transfer === 'mixed' ? '🌱 promising' : 'not verified'}</span><br /><span className="u-small">{SKILL_BY_ID[x.id].use}</span></li>)}</ul>
+        {onMastery && <div className="u-row"><button className="u-btn u-main" onClick={onMastery}>🏆 Open Chess Mastery ▶</button></div>}
+      </div>}
       {/* ---- weekly check ---- */}
       {prog && D.log.some(s => s.progId === prog.id) && <div className="rb-card"><h3>🔬 Did it work? <span lang="ja" className="u-small">効果チェック</span></h3><p className={'rh-verdict ' + (W.improved === true ? 'better' : W.improved === false ? 'warn' : '')}>{W.text}</p><p className="u-small">Improvement means fewer of these mistakes in your real games — puzzles alone never count. Review or import your new games and the coach re-checks.</p></div>}
 
@@ -160,6 +168,13 @@ function SkillCard({ A, open, onOpen, canOpen, onOpenGame, order }: { A: Assessm
 
 /* ---------------- the interactive lesson ---------------- */
 function Lesson({ tasks, day, onDone, onQuit }: { tasks: Task[]; day: Day; onDone: (items: SessionItem[]) => void; onQuit: (items: SessionItem[]) => void }) {
+  return <TaskPlayer tasks={tasks} title={`♟️ Day ${day.day}: ${day.title}`} doneTitle={`🏁 Session done: Day ${day.day} — ${day.title}`} doneNote="The coach recorded this session (skill, date, positions, hints, time). Your mastery status updates from repeated sessions, not from one." backLabel="♟️ Back to my coach" onDone={onDone} onQuit={onQuit} />;
+}
+/** The board player used by the Head Coach lessons and the Chess Mastery sessions: questions, three progressive hints,
+    a second try, "Show me", then the solution drawn on the board. allowHints=false makes an independent test;
+    hideKind=true is the mixed challenge (the student must first recognise which idea the position is about). */
+export type PlayerProps = { tasks: Task[]; title: string; allowHints?: boolean; hideKind?: boolean; doneTitle?: string; doneNote?: string; backLabel?: string; onDone: (items: SessionItem[]) => void; onQuit: (items: SessionItem[]) => void };
+export function TaskPlayer({ tasks, title, allowHints = true, hideKind = false, doneTitle = '🏁 Session done', doneNote = '', backLabel = '⬅ Back', onDone, onQuit }: PlayerProps) {
   const [k, setK] = useState(0); const T = tasks[k];
   const [hints, setHints] = useState(0); const [tries, setTries] = useState(0); const [taps, setTaps] = useState<number[]>([]); const [sel, setSel] = useState<number | null>(null);
   const [res, setRes] = useState<{ ok: boolean; text: string; rev?: any; move?: Move; final: boolean; shown?: boolean } | null>(null);
@@ -168,19 +183,19 @@ function Lesson({ tasks, day, onDone, onQuit }: { tasks: Task[]; day: Day; onDon
   if (done || !T) {
     const n = items.filter(i => !i.revision).length; const c = items.filter(i => !i.revision && i.ok).length; const ind = items.filter(i => !i.revision && i.ok && i.hints === 0 && i.tries <= 1).length; const ms = items.reduce((a, i) => a + i.ms, 0);
     const pct = n ? Math.round(100 * c / n) : 0;
-    return <div className="rb-wrap hc-wrap"><div className="rb-card u-center"><h3>🏁 Session done: Day {day.day} — {day.title}</h3>
+    return <div className="rb-wrap hc-wrap"><div className="rb-card u-center"><h3>{doneTitle}</h3>
       <div className="rh-stats hc-stats"><div><b>{c}/{n}</b><span>right</span></div><div><b>{ind}</b><span>without hints</span></div><div><b>{items.reduce((a, i) => a + i.hints, 0)}</b><span>hints used</span></div><div><b>{Math.round(ms / 60000)}’{String(Math.round(ms / 1000) % 60).padStart(2, '0')}</b><span>time</span></div></div>
       <p className="rh-verdict">{pct >= 80 ? 'Strong session. The real test is your next game: use the same question before every move.' : pct >= 50 ? 'Good work — half or more right, and every wrong answer showed you exactly what to look for. We repeat this skill soon.' : 'That was hard, and that is fine: these positions come from the mistakes that cost you games. We will come back to them with more hints, and it gets easier.'}</p>
-      <p className="u-small">The coach recorded this session (skill, date, positions, hints, time). Your mastery status updates from repeated sessions, not from one.</p>
-      <div className="u-row"><button className="u-btn u-main rb-big" onClick={() => onDone(items)}>♟️ Back to my coach</button></div></div></div>;
+      {doneNote && <p className="u-small">{doneNote}</p>}
+      <div className="u-row"><button className="u-btn u-main rb-big" onClick={() => onDone(items)}>{backLabel}</button></div></div></div>;
   }
   const B = new Board(T.fen); const legal = B.moves(); const flip = B.turn === 'b'; const info = TASK_INFO[T.kind]; const how = info.how;
-  const record = (ok: boolean) => { const it: SessionItem = { id: T.id, kind: T.kind, area: T.area, fen: T.fen, own: T.own, ok, hints, tries: tries + 1, ms: Date.now() - t0.current, revision: T.revision }; setItems(x => [...x.filter(i => i.id !== T.id), it]); };
+  const record = (ok: boolean) => { const it: SessionItem = { id: T.id, kind: T.kind, area: T.area, fen: T.fen, own: T.own, ok, hints, tries: tries + 1, ms: Date.now() - t0.current, revision: T.revision, skillId: (T as any).skillId }; setItems(x => [...x.filter(i => i.id !== T.id), it]); };
   const hintText = (n: number) => T.hints[Math.min(2, n - 1)];
-  const useHint = () => { if (hints >= 3 || res) return; const h = hints + 1; setHints(h); setBubble(hintText(h)); sfx.tick(); };
+  const useHint = () => { if (!allowHints || hints >= 3 || res) return; const h = hints + 1; setHints(h); setBubble(hintText(h)); sfx.tick(); };
   const finishWrong = (text: string, rev?: any, move?: Move) => {
     const t = tries + 1; setTries(t);
-    if (t >= 2 || hints >= 3) { record(false); setRes({ ok: false, text, rev, move, final: true }); setBubble('Not this time — and that is exactly what training is for. Here is the answer and the thinking behind it.'); sfx.bad(); }
+    if (t >= 2 || hints >= 3 || !allowHints) { record(false); setRes({ ok: false, text, rev, move, final: true }); setBubble('Not this time — and that is exactly what training is for. Here is the answer and the thinking behind it.'); sfx.bad(); }
     else { setRes({ ok: false, text, rev, move, final: false }); const h = Math.min(3, hints + 1); setHints(h); setBubble(`${text} Try once more. ${hintText(h)}`); sfx.bad(); }
   };
   const finishRight = (text: string, rev?: any, move?: Move) => { record(true); setRes({ ok: true, text, rev, move, final: true }); setBubble(hints === 0 && tries === 0 ? 'Exactly — and you found it on your own. That is the habit we want in your games.' : 'Yes. Now you have seen it once with help; next time, try to find it before the hint.'); sfx.good(); };
@@ -211,14 +226,14 @@ function Lesson({ tasks, day, onDone, onQuit }: { tasks: Task[]; day: Day; onDon
   const pct = Math.round(100 * k / tasks.length);
   return (
     <div className="rb-wrap rb-play hc-wrap">
-      <div className="rb-hud"><span>♟️ Day {day.day}: {day.title}</span><span>{k + 1}/{tasks.length}</span><span>✅ {items.filter(i => i.ok).length}</span><span className="rb-prog" aria-label={`${pct}%`}><i style={{ width: pct + '%' }} /></span></div>
-      <p className="rb-banner">{info.icon} <b>{info.en}</b> <span lang="ja" className="u-small">{info.ja}</span>{T.revision ? <span className="u-small"> · 🔁 spaced revision ({AREAS[T.area].short})</span> : null}<br /><span className="u-small">{T.own ? '📌 ' : '🧩 '}{T.title} · you are {B.turn === 'w' ? '⚪ White' : '⚫ Black'}{T.level >= 2 ? ` · level ${T.level}` : ''}</span></p>
-      <div className="rb-coach hc-bubble" aria-live="polite"><p className="rb-coach-h">🗣️ Coach</p><p className="rb-coach-msg">{bubble || T.question} <button className="rb-say" onClick={() => say(bubble || T.question)} aria-label="Listen">🔊</button></p>{!bubble && <p className="u-small" lang="ja">🇯🇵 {T.ja}</p>}</div>
+      <div className="rb-hud"><span>{title}</span><span>{k + 1}/{tasks.length}</span><span>✅ {items.filter(i => i.ok).length}</span><span className="rb-prog" aria-label={`${pct}%`}><i style={{ width: pct + '%' }} /></span></div>
+      <p className="rb-banner">{hideKind ? <><b>🎲 Mixed challenge</b> <span lang="ja" className="u-small">ミックス</span> <span className="u-small">· which idea is it? Decide first, then play.</span></> : <>{info.icon} <b>{info.en}</b> <span lang="ja" className="u-small">{info.ja}</span></>}{T.revision ? <span className="u-small"> · 🔁 spaced revision ({AREAS[T.area].short})</span> : null}<br /><span className="u-small">{T.own ? '📌 ' : '🧩 '}{T.title} · you are {B.turn === 'w' ? '⚪ White' : '⚫ Black'}{T.level >= 2 ? ` · level ${T.level}` : ''}</span></p>
+      <div className="rb-coach hc-bubble" aria-live="polite"><p className="rb-coach-h">🗣️ Coach</p><p className="rb-coach-msg">{bubble || (hideKind ? 'Which idea is in this position? Find the move — no label this time.' : T.question)} <button className="rb-say" onClick={() => say(bubble || T.question)} aria-label="Listen">🔊</button></p>{!bubble && <p className="u-small" lang="ja">🇯🇵 {T.ja}</p>}</div>
       <RadarBoard board={board} flip={flip} hi={hi} arrows={arrows} marks={marks} last={last} sel={sel} dots={dots} picked={how === 'taps' || (how === 'tap' && !(res && res.final)) ? taps : []} onTap={res && res.final ? undefined : answerTap} label="Lesson board" />
       {how === 'choice' && !(res && res.final) && <div className="rb-chips">{T.choices.map((c, i) => <button key={c.san} className="u-btn" onClick={() => choose(i)}>{c.san}</button>)}</div>}
       {!(res && res.final) && <div className="u-row">
         {how === 'taps' && <button className="u-btn u-main" onClick={checkTaps}>✔ Check ({taps.length} marked)</button>}
-        <button className="u-btn" disabled={hints >= 3} onClick={useHint}>💡 Hint {hints}/3</button>
+        {allowHints ? <button className="u-btn" disabled={hints >= 3} onClick={useHint}>💡 Hint {hints}/3</button> : <span className="u-small">🚫 no hints: independent test</span>}
         <button className="u-btn rb-skip" onClick={giveUp}>👀 Show me</button>
       </div>}
       {res && res.final && <div className={'rb-step ' + (res.ok ? 'ok' : 'no')}>

@@ -242,7 +242,7 @@ export type LinkKind = 'deck' | 'lab' | 'itd' | 'drill' | 'openings' | 'spar' | 
 export type Task = {
   id: string; kind: TaskKind; area: Area; fen: string; title: string; own: boolean; question: string; ja: string;
   hints: [string, string, string]; hintSquares: [number[], number[], number[]]; truth: number[]; sol: string[]; choices: { san: string; ok: boolean }[];
-  explain: string; bestSan: string; level: number; rec?: string; shape?: Shape; revision?: boolean;
+  explain: string; bestSan: string; level: number; rec?: string; shape?: Shape; revision?: boolean; exact?: boolean; skillId?: string;
 };
 export const TASK_INFO: Record<TaskKind, { icon: string; en: string; ja: string; how: 'tap' | 'taps' | 'move' | 'choice' }> = {
   threat: { icon: '👁️', en: 'Spot the threat', ja: '相手のねらい', how: 'tap' }, loose: { icon: '🟡', en: 'Find the loose pieces', ja: '浮き駒をさがせ', how: 'taps' },
@@ -329,7 +329,7 @@ export function gradeTask(T: Task, answer: { squares?: number[]; move?: Move; ch
   const rev = reviewMove(T.fen, answer.move); const u = uci(answer.move);
   if (T.kind === 'shape') { const it: DrillItem = { fen: T.fen, shape: T.shape!, title: T.title, hint: '', sol: T.sol, own: T.own }; const r = drillOk(it, answer.move); return { ok: r.ok, text: r.ok ? `${r.rev.playedSan} — the shape works.` : `${r.rev.playedSan} does not use the shape.`, rev: r.rev }; }
   if (T.kind === 'safe') { const ok = rev.label === 'best' || rev.label === 'good'; return { ok, text: ok ? `${rev.playedSan} is safe.` : `${rev.playedSan} is not safe${rev.replySan ? `: they reply ${rev.replySan}` : ''}.`, rev }; }
-  const ok = T.sol.includes(u) || rev.label === 'best'; return { ok, text: ok ? `${rev.playedSan} — the strongest move.` : `${rev.playedSan}: ${rev.label}${rev.replySan ? `, they reply ${rev.replySan}` : ''}.`, rev };
+  const ok = T.sol.includes(u) || (!T.exact && rev.label === 'best'); return { ok, text: ok ? `${rev.playedSan} — the strongest move.` : `${rev.playedSan}: ${rev.label}${rev.replySan ? `, they reply ${rev.replySan}` : ''}.`, rev };
 }
 
 /* ======================== 4. the weekly programme ======================== */
@@ -440,7 +440,7 @@ export function programmeStale(prog: Programme | null | undefined, pr: Priority,
 }
 
 /* ======================== 5. today's session ======================== */
-export type SessionItem = { id: string; kind: TaskKind; area: Area; fen: string; own: boolean; ok: boolean; hints: number; tries: number; ms: number; revision?: boolean };
+export type SessionItem = { id: string; kind: TaskKind; area: Area; fen: string; own: boolean; ok: boolean; hints: number; tries: number; ms: number; revision?: boolean; skillId?: string };
 export type Session = { id: string; at: number; date: string; progId: string; day: number; area: Area; n: number; correct: number; independent: number; hints: number; ms: number; items: SessionItem[] };
 /** own positions of an area (serious mistakes with a position), newest first, not used in the last sessions first */
 function ownPositions(recs: any[], area: Area | null, used: Set<string>): any[] {
