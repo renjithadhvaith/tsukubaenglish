@@ -577,6 +577,30 @@
   max-width: none;
   margin: 0 auto;
 }
+/* 🏃 the side-view runner (run/right-1.png): the body fills 92 % of its picture, so it is drawn a little smaller to
+   match the size of the other pictures, on the same feet line. One picture, so the RUN is in the movement: a quick
+   bounce with a forward lean, faster while she takes a step (data-gait="fast"), still when she stops to listen. */
+.ib-tsu-img.side {
+  left: 0;
+  right: 0;
+  bottom: 6%;
+  width: auto;
+  height: 84%;
+  max-width: none;
+  margin: 0 auto;
+  transform-origin: 50% 100%;
+  animation: ibRunSide 0.34s ease-in-out infinite;
+}
+.ib-tsu-img.side[data-gait="fast"] {
+  animation-duration: 0.22s;
+}
+.ib-tsu-img.side[data-gait="still"] {
+  animation: none;
+}
+@keyframes ibRunSide {
+  0%, 100% { transform: translateY(0) rotate(3deg) scale(1.02, 0.97); }
+  50% { transform: translateY(-7%) rotate(6deg) scale(0.98, 1.03); }
+}
 .ib-tsu-mark {
   position: absolute;
   z-index: 2;

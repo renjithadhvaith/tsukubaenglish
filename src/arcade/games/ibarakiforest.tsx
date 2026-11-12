@@ -64,6 +64,10 @@ const TSU = "/tsunagi/";
    and turns back to run on. The front cycle is used only in the chase round the tree. */
 const WALK = [1, 2, 3, 4].map((i) => TSU + "run/front-" + i + ".png");
 const AWAY = [1, 2, 3, 2].map((i) => TSU + "run/back-" + i + ".png");
+/* v4 (12 Nov 2026): on the path Tsunagi runs SIDEWAYS, towards the torii on the right (Renjith's side-view runner,
+   public/tsunagi/run/right-1.png). One picture for now: the run is a bounce in ibaraki.css (.ib-tsu-img.side).
+   When more side frames arrive (right-2.png …), add their numbers here and the walking clock cycles them. */
+const RIGHT = [1].map((i) => TSU + "run/right-" + i + ".png");
 /** how long each running picture stays up, in ms: "run" all the time, "fast" while she takes a step */
 const GAIT = { run: 150, fast: 105 };
 /* the single poses are cropped tight, the run frames have room around the body; class "pose" in
@@ -81,7 +85,7 @@ const POSE = {
   jump: TSU + "poses/112-cheer-jump.webp",
   party: TSU + "poses/083-confetti-cheer.webp",
 };
-const ALL_PICTURES = [...new Set([...WALK, ...AWAY, ...Object.values(POSE)])];
+const ALL_PICTURES = [...new Set([...WALK, ...AWAY, ...RIGHT, ...Object.values(POSE)])];
 /** the cheering poses, in turn */
 const CHEER_POSES = ["thumbs", "excited", "megaphone", "fist", "fists"];
 
@@ -198,7 +202,7 @@ function Chase({ p, fx }) {
   );
 }
 
-function Forest({ p, seq, phase, frame, pose, fx, chant, intro = false, hop = 0, talk = "" }) {
+function Forest({ p, seq, phase, frame, pose, fx, chant, intro = false, hop = 0, talk = "", gait = "run" }) {
   const S = useScenery(fx);
   const full = fx === "full";
   const flying = seq === "shake" || seq === "eyes" || seq === "jump" || seq === "freeze";
@@ -289,7 +293,7 @@ function Forest({ p, seq, phase, frame, pose, fx, chant, intro = false, hop = 0,
           {POSE[pose] ? (
             <img className="ib-tsu-img pose" src={POSE[pose]} alt="" draggable={false} />
           ) : (
-            <img className="ib-tsu-img" src={frame} alt="" draggable={false} />
+            <img className={"ib-tsu-img" + (pose === "away" ? " side" : "")} data-gait={gait} src={frame} alt="" draggable={false} />
           )}
         </span>
         {talk && (
@@ -383,7 +387,7 @@ export function IbarakiForest({ ctx }: { ctx: GameCtx }) {
   /** "walk" / "away" = the run cycle; any key of POSE = that single picture */
   const [pose, setPose] = useState("away");
   const [gait, setGait] = useState("run"); /* "run" | "fast" | "still" */
-  const [frame, setFrame] = useState(AWAY[0]);
+  const [frame, setFrame] = useState(RIGHT[0]);
   const [talk, setTalk] = useState(""); /* what Tsunagi is saying (speech bubble) */
   const [cheer, setCheer] = useState(0);
   const [hop, setHop] = useState(0);
@@ -399,7 +403,7 @@ export function IbarakiForest({ ctx }: { ctx: GameCtx }) {
 
   /* 🚶 the walking clock: runs whenever Tsunagi is in her run cycle, on the start screen too */
   useEffect(() => {
-    const frames = pose === "away" ? AWAY : pose === "walk" ? WALK : null;
+    const frames = pose === "away" ? RIGHT : pose === "walk" ? WALK : null;
     if (!frames) return;
     if (gait === "still" || reduceMotion()) {
       setFrame(frames[1]);
@@ -628,7 +632,7 @@ export function IbarakiForest({ ctx }: { ctx: GameCtx }) {
         {/* the opening picture is the real forest, with Tsunagi already walking at the start of the path.
             (It used to be a few loose drawings with no forest around them: the trees came out black,
             because their colours live on .ib-forest, and Tsunagi was blown up to the full width.) */}
-        <Forest p={0} seq="" phase="play" frame={frame} pose={pose} fx={fx} chant={false} intro />
+        <Forest p={0} seq="" phase="play" frame={frame} pose={pose} fx={fx} chant={false} intro gait={gait} />
         <h2 className="ib-title">🏮 Tsunagi and the Legend of Ibaraki-dōji</h2>
         <p>
           Tsunagi is lost in an old Japanese forest, and the mischievous oni <b>Ibaraki-dōji</b> is hiding behind a tree.
@@ -796,7 +800,7 @@ export function IbarakiForest({ ctx }: { ctx: GameCtx }) {
         </div>
       )}
 
-      <Forest p={p} seq={seq} phase={round.phase} frame={frame} pose={pose} fx={fx} chant={cheer > 0} hop={hop} talk={talk} />
+      <Forest p={p} seq={seq} phase={round.phase} frame={frame} pose={pose} fx={fx} chant={cheer > 0} hop={hop} talk={talk} gait={gait} />
 
       {ended && (
         <div className="ib-end">
