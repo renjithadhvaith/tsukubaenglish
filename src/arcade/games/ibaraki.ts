@@ -1,6 +1,8 @@
 /* 🏮 Tsunagi and the Legend of Ibaraki-dōji — the round logic, with no screen and no sound.
    Everything the round decides lives here, so the rules can be tested on their own (games/ibaraki.test.ts)
-   and the drawing in games/ibaraki.tsx only shows what this file says.
+   and the drawing in games/ibarakiforest.tsx only shows what this file says.
+   (The screen file is deliberately NOT called ibaraki.tsx: a .ts and a .tsx with the same name make
+   `import('./ibaraki')` ambiguous, and the bundler takes the .ts — the game then loads with no component.)
 
    The rules (12 Nov 2026):
    - The cards are the unit's own vocabulary, handed in by pages/play.tsx as ctx.pool (ctx.all when a word

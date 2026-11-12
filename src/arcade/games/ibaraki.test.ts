@@ -1,5 +1,8 @@
 /* 🏮 Ibaraki-dōji round rules: the 60 % escape threshold, exactly one oni, one turn per card,
    a won round that ignores the rest, and a restart that hides him somewhere new. */
+import { readdirSync } from "node:fs";
+import { fileURLToPath } from "node:url";
+import { dirname } from "node:path";
 import { describe, expect, it } from "vitest";
 import { DATA, parseText, type Item } from "../lib/core";
 import {
@@ -37,6 +40,24 @@ const walkSafely = (start: IbRound): IbRound => {
   }
   return r;
 };
+
+describe("no two game files share a name", () => {
+  /* 12 Nov 2026: ibaraki.ts (rules) and ibaraki.tsx (screen) sat side by side. `import('./ibaraki')` is then
+     ambiguous and the bundler takes the .ts, so the game opened with no component and the app showed
+     "This page didn't load". The screen is ibarakiforest.tsx now; this keeps it from happening to any game. */
+  it("every .ts / .tsx in games/ has its own name", () => {
+    const here = dirname(fileURLToPath(import.meta.url));
+    const seen = new Map<string, string[]>();
+    for (const f of readdirSync(here)) {
+      const m = /^(.+)\.(ts|tsx)$/.exec(f);
+      if (!m) continue;
+      const stem = m[1] as string;
+      seen.set(stem, [...(seen.get(stem) ?? []), f]);
+    }
+    const clashes = [...seen.values()].filter((v) => v.length > 1);
+    expect(clashes).toEqual([]);
+  });
+});
 
 describe("ibEscapeNeed (the 60 % rule)", () => {
   it("10 → 6, 15 → 9, 20 → 12", () => {
