@@ -62,7 +62,7 @@ const darken = (m: number) => {
   return m;
 };
 
-export type IbMood = "forest" | "suspense";
+export type IbMood = "forest" | "suspense" | "chase";
 
 export type IbBand = {
   /** start the walking music (does nothing if it is already playing) */
@@ -83,6 +83,8 @@ export type IbBand = {
   oni: () => void;
   /** the funny little ending after the capture */
   capture: () => void;
+  /** 👹 Ibaraki-dōji's big, deep demon laugh: "HA HA HA HAAA!" */
+  laugh: () => void;
   /** the festival finish when the class reaches the gate */
   escape: () => void;
   playing: () => boolean;
@@ -102,7 +104,7 @@ export function createIbarakiBand(): IbBand {
   let step = 0;
   let next = 0;
 
-  const bpm = () => 84 + Math.round(tension * 16);
+  const bpm = () => (mood === "chase" ? 152 : 84 + Math.round(tension * 16));
   const sixteenth = () => 60 / bpm() / 4;
   const LEVEL = 0.62; /* master level for vol = 1 */
 
@@ -415,7 +417,26 @@ export function createIbarakiBand(): IbBand {
     return list;
   });
 
+  /* 🏃 the chase round the tree: a quick, cheeky in-scale run (tag, not terror) */
+  const CHASE_KOTO = [50, 53, 57, 58, 57, 53, 52, 53];
+  const CHASE_FLUTE = [74, 0, 77, 0, 76, 74, 0, 0, 81, 0, 77, 0, 76, 0, 74, 0];
+  const chaseStep = (s: number, t: number) => {
+    const i = s % 16;
+    const six = sixteenth();
+    if (i % 2 === 0) koto(t, CHASE_KOTO[(i / 2) % 8] ?? 50, i % 8 === 0 ? 0.22 : 0.14, (i % 4) - 1.5 > 0 ? 0.25 : -0.25, 0.25);
+    if (i === 0 || i === 8) don(t, 0.7);
+    if (i === 6 || i === 14) don(t, 0.45);
+    if (i % 4 === 2) ka(t, 0.09);
+    const f = CHASE_FLUTE[i] ?? 0;
+    if (f && Math.floor(s / 16) % 2 === 1) flute(t, f, six * 1.6, 0.11, false);
+    if (i === 0 && Math.floor(s / 16) % 4 === 3) kane(t, 86, 0.05);
+  };
+
   const play = (s: number, t: number) => {
+    if (mood === "chase") {
+      chaseStep(s, t);
+      return;
+    }
     const bar = Math.floor(s / 16) % 8;
     const i = s % 16;
     const six = sixteenth();
@@ -486,6 +507,77 @@ export function createIbarakiBand(): IbBand {
       }
     });
     [...all].forEach((m) => string(m));
+  };
+
+  /** 👹 one deep, rough "HA": a growling voice (saw + sub-octave, roughened) through the formants of an open "ah" */
+  const ha = (t: number, f0: number, dur: number, peak: number) => {
+    if (!a) return;
+    const g = out(0.5, 0.05);
+    if (!g) return;
+    g.gain.setValueAtTime(0.0001, t);
+    g.gain.exponentialRampToValueAtTime(peak, t + 0.025);
+    g.gain.setValueAtTime(peak, t + dur * 0.55);
+    g.gain.exponentialRampToValueAtTime(0.0001, t + dur);
+    /* the mouth: two "ah" formants and a little air on top */
+    const f1 = a.createBiquadFilter();
+    f1.type = "bandpass";
+    f1.frequency.value = 700;
+    f1.Q.value = 4;
+    const f2 = a.createBiquadFilter();
+    f2.type = "bandpass";
+    f2.frequency.value = 1150;
+    f2.Q.value = 5;
+    const f2g = a.createGain();
+    f2g.gain.value = 0.6;
+    const body = a.createBiquadFilter(); /* the big chest */
+    body.type = "lowpass";
+    body.frequency.value = 420;
+    const bg = a.createGain();
+    bg.gain.value = 0.55;
+    f1.connect(g);
+    f2.connect(f2g);
+    f2g.connect(g);
+    body.connect(bg);
+    bg.connect(g);
+    /* the throat: rough, so it growls (a fast wobble in the pitch and a soft distortion) */
+    const rough = a.createWaveShaper();
+    const curve = new Float32Array(256);
+    for (let k = 0; k < 256; k++) {
+      const x = (k / 255) * 2 - 1;
+      curve[k] = Math.tanh(x * 3);
+    }
+    rough.curve = curve;
+    rough.connect(f1);
+    rough.connect(f2);
+    rough.connect(body);
+    const pre = a.createGain();
+    pre.gain.value = 0.7;
+    pre.connect(rough);
+    const wob = a.createOscillator();
+    const wg = a.createGain();
+    wob.frequency.value = 31;
+    wg.gain.value = f0 * 0.06;
+    wob.connect(wg);
+    for (const [type, mul, lvl] of [
+      ["sawtooth", 1, 1],
+      ["square", 0.5, 0.6],
+    ] as [OscillatorType, number, number][]) {
+      const o = a.createOscillator();
+      o.type = type;
+      o.frequency.setValueAtTime(f0 * mul * 1.08, t);
+      o.frequency.exponentialRampToValueAtTime(f0 * mul * 0.86, t + dur);
+      wg.connect(o.frequency);
+      const og = a.createGain();
+      og.gain.value = lvl;
+      o.connect(og);
+      og.connect(pre);
+      o.start(t);
+      o.stop(t + dur + 0.05);
+    }
+    wob.start(t);
+    wob.stop(t + dur + 0.05);
+    /* the "H": a breath before the voice */
+    noise(Math.max(0, t - 0.03), 0.07, peak * 0.5, "bandpass", 1400, 1.2, 0.4, 0.05);
   };
 
   return {
@@ -626,6 +718,14 @@ export function createIbarakiBand(): IbBand {
       don(end, 1.3);
       kane(end, 93, 0.13);
       [62, 69, 74, 76, 81].forEach((m, k) => koto(end + k * 0.04, m, 0.15, -0.4 + k * 0.2, 0.5));
+    },
+    laugh() {
+      const t = now();
+      if (t === null) return;
+      /* HA · HA · HA · HAAAA — each one a little lower, the last one long */
+      const fs = [98, 92, 86, 74];
+      fs.forEach((f, k) => ha(t + k * 0.24, f, k === 3 ? 0.9 : 0.19, 0.5));
+      don(t + 0.72, 0.5);
     },
     playing: () => on,
   };

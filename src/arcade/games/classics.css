@@ -20,6 +20,18 @@ html.ua-tv .cl-pad{ display:none; }
 .cl-sp.lit{ background:var(--pc)!important; transform:scale(1.06); filter:brightness(1.15); box-shadow:0 0 0 5px #fff, 0 0 22px 6px var(--pc); }
 .cl-sp:disabled{ opacity:1!important; filter:none; cursor:default; }
 .cl-sudoku{ display:grid; grid-template-columns:repeat(4,1fr); width:min(92vw,52vh,26rem); aspect-ratio:1; border:4px solid var(--u-line); border-radius:14px; overflow:hidden; background:var(--u-line); gap:2px; }
+/* 🧩 v2 (12 Nov 2026): the last row was cut off once the empty squares were filled. The grid is square (aspect-ratio)
+   but its rows were sized by their pictures, and a calendar or clay picture is taller than a "?" — so the rows grew
+   and the bottom one was pushed past the board's edge (worse on small laptop screens). Now the four rows and columns
+   are always exactly a quarter each, and each square sizes its picture and word to ITS OWN size (container units),
+   so a full board looks the same as an empty one, on any screen. */
+.cl-sudoku{ grid-template-columns:repeat(4,minmax(0,1fr)); grid-template-rows:repeat(4,minmax(0,1fr)); }
+.cl-sudoku > .cl-sq{ min-width:0; min-height:0; overflow:hidden; container-type:size; gap:2%; }
+.cl-sudoku > .cl-sq .u-pic{ font-size:min(2.4rem, 40cqh)!important; line-height:1; flex:none; }
+.cl-sudoku > .cl-sq .ua-vocab, .cl-sudoku > .cl-sq .ua-drawn{ width:min(1.15em, 62cqh)!important; height:min(1.15em, 62cqh)!important; }
+.cl-sudoku > .cl-sq img, .cl-sudoku > .cl-sq svg{ max-width:100%; max-height:62cqh; }
+.cl-sudoku > .cl-sq small{ font-size:min(.8rem, 14cqh); line-height:1.1; flex:none; }
+.cl-sudoku > .cl-sq .cl-q{ font-size:min(1.8rem, 38cqh); }
 .cl-sq{ display:flex; flex-direction:column; align-items:center; justify-content:center; border:0!important; border-radius:0!important; background:var(--u-card)!important; color:var(--u-ink)!important; padding:.1rem!important; min-width:0; }
 .cl-sq .u-pic{ font-size:clamp(1.6rem,8vw,2.4rem); max-width:100%; overflow:hidden; text-overflow:ellipsis; } .cl-sq small{ font-size:.75rem; font-weight:800; max-width:100%; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
 .cl-sq.given{ background:var(--u-soft)!important; }

@@ -80,13 +80,15 @@ function fit() {
     const natural = (Math.min(r.bottom, bottom + 6) - r.top) / cur; if (natural < 50) return; /* cur includes the size knob, so this is the 100% height */
     /* shrink down to 66% if that makes the whole game fit; if even that is not enough (long teacher
        activities), keep TV text bigger (78%) and let the page scroll */
-    const need = Math.min(1, (window.innerHeight - top - 10) / natural);
+    /* ⛶ full screen: a game that is smaller than the screen may also GROW (up to 130 %), so it fills the TV */
+    const grow = fsEl() ? 1.3 : 1;
+    const need = Math.min(grow, (window.innerHeight - top - 10) / natural);
     const want = need >= 0.66 ? need : (R().classList.contains('ua-tv') ? 0.78 : 0.66);
     const z = key !== fitKey || want - fitZ >= 0.1 ? want : Math.min(fitZ, want); fitKey = key; // small changes: only shrink (no jumping); big changes (a question box closed): grow back
     const zz = Math.floor(z * 50) / 50; fitEl = el;
-    const fin = Math.round(Math.min(1, zz) * S * 100) / 100; /* Fit first, then the teacher's size on top (bigger may scroll: the teacher asked for it) */
+    const fin = Math.round(Math.min(grow, zz) * S * 100) / 100; /* Fit first, then the teacher's size on top (bigger may scroll: the teacher asked for it) */
     if (Math.abs(fin - cur) >= 0.02 || (Math.abs(fin - 1) < 0.01 && el.style.zoom)) { el.style.zoom = Math.abs(fin - 1) < 0.01 ? '' : String(fin); }
-    fitZ = zz >= 1 ? 1 : zz;
+    fitZ = Math.min(zz, grow);
     widthFit(el, zone && inZone ? zone : null);
   } catch { /* ignore */ }
 }
@@ -134,10 +136,11 @@ function makeBar() {
 let pbh = 0;
 function barSpace(b: HTMLElement) { try { const h = Math.ceil(b.getBoundingClientRect().height); if (h > 20 && Math.abs(h - pbh) > 1) { pbh = h; R().style.setProperty('--ua-pbh', (h + 8) + 'px'); } } catch { /* ignore */ } }
 function paint() {
+  R().classList.toggle('ua-fs', !!fsEl() && R().classList.contains('ua-play'));
   const b = makeBar(); barSpace(b); const t = b.querySelector('.ua-pb-title'); const tt = title(); if (t && fullText(t) !== tt) t.textContent = tt;
   const f = b.querySelector('[data-a="full"]'); if (f) { f.style.display = fsOK() ? '' : 'none'; f.classList.toggle('on', !!fsEl()); f.setAttribute('aria-label', fsEl() ? 'Leave full screen' : 'Full screen'); }
   const ft = b.querySelector('[data-a="fit"]'); if (ft) { ft.style.display = fitAllowed() ? '' : 'none'; const on = store.get<boolean>('playFit', true); ft.classList.toggle('on', on); const sp = ft.querySelector('span'); const tx = on ? (fitZ < 0.995 ? Math.round(fitZ * 100) + '%' : 'Fit') : '100%'; if (sp && sp.textContent !== tx) sp.textContent = tx; }
-  const tl = b.querySelector('[data-a="tools"]'); if (tl) { tl.style.display = fzOpen() ? 'none' : ''; tl.classList.toggle('on', R().classList.contains('ua-play-tools')); }
+  const tl = b.querySelector('[data-a="tools"]'); if (tl) { tl.style.display = fzOpen() && !fsEl() ? 'none' : ''; /* in full screen the Fun Zone's teacher row hides too, so 🧰 brings it back */ tl.classList.toggle('on', R().classList.contains('ua-play-tools')); }
 }
 
 let was = false; let wasKey = '';
@@ -151,7 +154,7 @@ function check() {
     if (!was || key !== wasKey) { fitKey = ''; fitSoon(true); setTimeout(() => fitSoon(true), 350); setTimeout(() => fitSoon(true), 1200); } else fitSoon();
   } else {
     unfit();
-    r.classList.remove('ua-play-tools');
+    r.classList.remove('ua-play-tools'); r.classList.remove('ua-fs');
     if (was && fsEl()) fsOff();
   }
   was = on; wasKey = key;
@@ -212,6 +215,14 @@ const CSS = ''
   + 'html.ua-play-fz .fz-zone .fz-top{max-width:1000px;margin:1.2rem auto 0}'
   /* real full screen: use the extra room */
   + 'html:fullscreen{overflow:auto}html:fullscreen body{min-height:100vh}'
+  /* ⛶ full screen = the game and its controls, nothing else (12 Nov 2026). Teacher rows, hints, notes, credits and
+     Best scores hide; 🧰 Tools brings the teacher rows back for a moment. The game itself gets the room. */
+  + 'html.ua-fs:not(.ua-play-tools) :is(.fz-teach,.fz-top,.fz-ffhint,.ps-help,.fz-swhelp,.fz-swlegend,.fz-swcredit,.u-note,.ib-teach,.u-teambar){display:none!important}'
+  + 'html.ua-fs:not(.ua-play-tools) :is(.u-stage,.fz-game) :is(p.u-small,p.u-note){display:none!important}'
+  + 'html.ua-fs .ua>.u-main{max-width:none;padding-left:max(.8rem,2vw);padding-right:max(.8rem,2vw)}'
+  + 'html.ua-fs .u-stage{max-width:min(1600px,100%)}'
+  + 'html.ua-fs.ua-play-fz .fz-zone .fz-game,html.ua-fs.ua-play-fz .fz-zone .fz-res{max-width:min(1500px,100%)}'
+  + 'html.ua-fs.ua-play-fz .fz-zone{padding-top:calc(var(--ua-pbh,3.6rem) + .2rem)}'
   /* ---- app feel ---- */
   + 'html.ua-standalone,html.ua-standalone body{overscroll-behavior-y:none}'
   + '.ua button{-webkit-touch-callout:none}.ua button,.ua .u-pill{-webkit-user-select:none;user-select:none}'

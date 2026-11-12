@@ -128,3 +128,19 @@ export function ibReveal(r: IbRound, i: number): { round: IbRound; turn: IbTurn 
     turn: won ? "escape" : "safe",
   };
 }
+
+/* 🗣️ What Tsunagi says (the American voice pack; scripts/voice-tsunagi.ts lists these for the voice notebook).
+   After every safe card she turns round to the class and cheers them on; when Ibaraki-dōji finds her, she shouts. */
+export const IB_CHEERS: readonly string[] = [
+  "Great job! Keep going!",
+  "Nice reading! Let's go!",
+  "You can do it!",
+  "Wow! We are getting closer!",
+];
+export const IB_LAST_CHEER = "One more card! You can do it!";
+export const IB_HELP = "Help! Help!";
+export const IB_WIN = "We did it! Thank you, everyone!";
+export const IB_LINES: readonly string[] = [...IB_CHEERS, IB_LAST_CHEER, IB_HELP, IB_WIN];
+/** the cheer after the n-th safe card (1, 2, 3 …), with the special one when only one card is left */
+export const ibCheer = (safe: number, left: number): string =>
+  left === 1 ? IB_LAST_CHEER : (IB_CHEERS[Math.max(0, safe - 1) % IB_CHEERS.length] ?? "Great job!");

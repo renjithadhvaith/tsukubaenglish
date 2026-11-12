@@ -19,7 +19,7 @@
    never redrawn, mirrored or stretched. */
 import { useEffect, useMemo, useRef, useState } from "react";
 import { store } from "../lib/core";
-import { say, stopSpeech } from "../lib/speech";
+import { speakLine, stopSpeech } from "../lib/speech";
 import { sfx } from "../lib/sfx";
 import { juiceOn } from "../lib/juice";
 import { useSettings } from "../lib/settings";
@@ -34,6 +34,9 @@ import {
   ibReveal,
   ibRevealed,
   ibStart,
+  ibCheer,
+  IB_HELP,
+  IB_WIN,
 } from "./ibaraki";
 import { createIbarakiBand } from "./ibarakimusic";
 import {
@@ -50,22 +53,28 @@ import {
   Lantern,
   OniEyes,
   PathStones,
-  PouchCloth,
   Rock,
 } from "./ibarakiart";
 import "./ibaraki.css";
 
 const TSU = "/tsunagi/";
-/* the approved run cycles. Tsunagi is ALWAYS walking while the class plays: a slow walk while the class
-   chooses, a quick one while she takes her step. (She used to stand still in hero.webp — the peace-sign
-   picture — between steps, which looked like she was posing instead of escaping.) */
+/* the approved run cycles (never mirrored or redrawn).
+   v3 (12 Nov 2026): Tsunagi faces the torii — she is running AWAY from the class, into the forest, all the time
+   (the back cycle). After every safe card she turns round to the class (a cheering pose), says something kind,
+   and turns back to run on. The front cycle is used only in the chase round the tree. */
 const WALK = [1, 2, 3, 4].map((i) => TSU + "run/front-" + i + ".png");
 const AWAY = [1, 2, 3, 2].map((i) => TSU + "run/back-" + i + ".png");
-/** how long each walking picture stays up, in ms */
-const GAIT = { slow: 300, fast: 115 };
+/** how long each running picture stays up, in ms: "run" all the time, "fast" while she takes a step */
+const GAIT = { run: 150, fast: 105 };
 /* the single poses are cropped tight, the run frames have room around the body; class "pose" in
    ibaraki.css sizes them so Tsunagi stays the same size whichever picture is up */
 const POSE = {
+  /* turned round to the class after a safe card */
+  thumbs: TSU + "poses/003-thumbs-up.webp",
+  excited: TSU + "poses/107-cheer-excited.webp",
+  fist: TSU + "poses/019-wink-fist.webp",
+  megaphone: TSU + "poses/060-megaphone.webp",
+  fists: TSU + "poses/004-cheer-fists.webp",
   surprised: TSU + "poses/057-surprised.webp",
   cry: TSU + "poses/097-crying.webp",
   wave: TSU + "poses/099-wave.webp",
@@ -73,6 +82,8 @@ const POSE = {
   party: TSU + "poses/083-confetti-cheer.webp",
 };
 const ALL_PICTURES = [...new Set([...WALK, ...AWAY, ...Object.values(POSE)])];
+/** the cheering poses, in turn */
+const CHEER_POSES = ["thumbs", "excited", "megaphone", "fist", "fists"];
 
 const FX_LEVELS = [
   ["calm", "🌙 Calm"],
@@ -128,7 +139,66 @@ function useScenery(fx) {
   }, [fx]);
 }
 
-function Forest({ p, seq, phase, frame, pose, fx, chant, intro = false, hop = 0 }) {
+/* ---------------- 🏃 the chase: round and round the big cedar ----------------
+   Ibaraki-dōji does not carry Tsunagi off any more (a child in a bag looked odd): he CHASES her round the tree
+   he was hiding behind — a game of tag. Tsunagi runs a loop in front of and behind the tree: on the near side she
+   comes towards the class (front run cycle) shouting "Help!", on the far side she runs away (back cycle) and the
+   tree hides her for a moment. The oni follows a little behind, laughing. Driven by requestAnimationFrame and
+   written straight to the two elements, so React does not redraw 60 times a second. */
+function Chase({ p, fx }) {
+  const tsu = useRef(null);
+  const oni = useRef(null);
+  const img = useRef(null);
+  useEffect(() => {
+    const still = reduceMotion();
+    const period = fx === "calm" ? 4800 : 3200; /* one loop round the tree, ms */
+    const cx = 31.75 + p * 44; /* the middle of the ambush cedar, % of the forest's width */
+    const place = (el, th, w) => {
+      if (!el) return;
+      const d = Math.cos(th); /* 1 = nearest the class, -1 = behind the tree */
+      el.style.left = cx + 15 * Math.sin(th) - w / 2 + "%";
+      el.style.bottom = 11 - 7 * d + "%";
+      el.style.zIndex = d > 0 ? "5" : "1";
+      el.style.transform = "scale(" + (1 + 0.16 * d).toFixed(3) + ")";
+    };
+    let raf = 0;
+    const t0 = performance.now();
+    let last = "";
+    const tick = (now) => {
+      const t = still ? 0.15 : (now - t0) / period;
+      const th = t * Math.PI * 2 + 0.5;
+      place(tsu.current, th, 11);
+      place(oni.current, th - 1.15, 13);
+      /* near side: towards the class (front cycle); far side: away (back cycle) */
+      const near = Math.cos(th) > 0;
+      const k = Math.floor((now - t0) / 100);
+      const src = near ? WALK[k % WALK.length] : AWAY[k % AWAY.length];
+      if (img.current && src !== last) {
+        img.current.src = src;
+        last = src;
+      }
+      if (!still) raf = requestAnimationFrame(tick);
+    };
+    raf = requestAnimationFrame(tick);
+    return () => cancelAnimationFrame(raf);
+  }, [p, fx]);
+  return (
+    <>
+      <div className="ib-runner ib-run-tsu" ref={tsu} aria-hidden="true">
+        <span className="ib-help">HELP!</span>
+        <img ref={img} src={WALK[0]} alt="" draggable={false} />
+      </div>
+      <div className="ib-runner ib-run-oni" ref={oni} aria-hidden="true">
+        <span className="ib-haha">HA HA HA!</span>
+        <span className="ib-run-onibody">
+          <IbarakiOni />
+        </span>
+      </div>
+    </>
+  );
+}
+
+function Forest({ p, seq, phase, frame, pose, fx, chant, intro = false, hop = 0, talk = "" }) {
   const S = useScenery(fx);
   const full = fx === "full";
   const flying = seq === "shake" || seq === "eyes" || seq === "jump" || seq === "freeze";
@@ -222,6 +292,11 @@ function Forest({ p, seq, phase, frame, pose, fx, chant, intro = false, hop = 0 
             <img className="ib-tsu-img" src={frame} alt="" draggable={false} />
           )}
         </span>
+        {talk && (
+          <span className="ib-say" key={talk}>
+            {talk}
+          </span>
+        )}
         {hop > 0 && fx !== "calm" && (
           <span className="ib-dust" key={"d" + hop}>
             <i />
@@ -232,14 +307,8 @@ function Forest({ p, seq, phase, frame, pose, fx, chant, intro = false, hop = 0 
         )}
       </div>
 
-      {/* 🎒 caught: the bundle, with Tsunagi's head and one waving arm over the rim */}
-      <div className="ib-pouch" aria-hidden="true">
-        <span className="ib-pouch-tsu">
-          <img src={seq === "bye" ? POSE.wave : POSE.cry} alt="" draggable={false} />
-        </span>
-        <span className="ib-pouch-foot" />
-        <PouchCloth />
-      </div>
+      {/* 🏃 caught: the chase round the tree */}
+      {seq === "chase" && <Chase p={p} fx={fx} />}
 
       {flying && (
         <div className="ib-birds" aria-hidden="true">
@@ -277,7 +346,7 @@ function Forest({ p, seq, phase, frame, pose, fx, chant, intro = false, hop = 0 
       )}
       <div className="ib-vignette" aria-hidden="true" />
       <div className="ib-flash" aria-hidden="true" />
-      {(seq === "party" || seq === "bye") && (
+      {(seq === "party" || seq === "chase") && (
         <div className={"ib-banner " + (seq === "party" ? "win" : "lose")} aria-hidden="true">
           {seq === "party" ? (
             <>
@@ -286,8 +355,8 @@ function Forest({ p, seq, phase, frame, pose, fx, chant, intro = false, hop = 0 
             </>
           ) : (
             <>
-              <b>CAUGHT!</b>
-              <span>Ibaraki-dōji got Tsunagi 👹</span>
+              <b>RUN, TSUNAGI, RUN!</b>
+              <span>Ibaraki-dōji is chasing Tsunagi! 👹</span>
             </>
           )}
         </div>
@@ -312,9 +381,10 @@ export function IbarakiForest({ ctx }: { ctx: GameCtx }) {
   const [chosen, setChosen] = useState(null);
   const [seq, setSeq] = useState("");
   /** "walk" / "away" = the run cycle; any key of POSE = that single picture */
-  const [pose, setPose] = useState("walk");
-  const [gait, setGait] = useState("slow"); /* "slow" | "fast" | "still" */
-  const [frame, setFrame] = useState(WALK[0]);
+  const [pose, setPose] = useState("away");
+  const [gait, setGait] = useState("run"); /* "run" | "fast" | "still" */
+  const [frame, setFrame] = useState(AWAY[0]);
+  const [talk, setTalk] = useState(""); /* what Tsunagi is saying (speech bubble) */
   const [cheer, setCheer] = useState(0);
   const [hop, setHop] = useState(0);
   const [ended, setEnded] = useState(false);
@@ -340,7 +410,7 @@ export function IbarakiForest({ ctx }: { ctx: GameCtx }) {
     const id = window.setInterval(() => {
       k = (k + 1) % frames.length;
       setFrame(frames[k]);
-    }, GAIT[gait] || GAIT.slow);
+    }, GAIT[gait] || GAIT.run);
     return () => clearInterval(id);
   }, [pose, gait]);
 
@@ -378,14 +448,18 @@ export function IbarakiForest({ ctx }: { ctx: GameCtx }) {
     setRound(ibStart(pool, cards));
     setChosen(null);
     setSeq("");
-    setPose("walk");
-    setGait("slow");
+    setPose("away");
+    setGait("run");
+    setTalk("");
     setEnded(false);
     setCheer(0);
     setHop(0);
     band.current?.setTension(0);
     band.current?.setMood("forest");
-    if (started) band.current?.play("forest");
+    if (started) {
+      band.current?.stop(); /* the chase music may still be playing */
+      band.current?.play("forest");
+    }
   };
   /* a new unit, a new word group or a different number of cards: deal again */
   useEffect(() => {
@@ -415,11 +489,17 @@ export function IbarakiForest({ ctx }: { ctx: GameCtx }) {
     sfx.flip();
   };
 
-  /** 🚶 one step of the forest path: a quick walk for as long as the step lasts, then the slow walk again */
-  const walk = (ms, away = false) => {
-    setPose(away ? "away" : "walk");
+  /** 🏃 one step of the forest path: a quick run towards the torii for as long as the step lasts */
+  const walk = (ms) => {
+    setPose("away");
     setGait("fast");
-    at(ms, () => setGait("slow"));
+    at(ms, () => setGait("run"));
+  };
+  /** 🗣️ Tsunagi says a line: speech bubble + the American voice (the tablet voice until the clip is made) */
+  const speak = (line, ms) => {
+    setTalk(line);
+    if (s.sound !== false) speakLine(line, 0.95);
+    at(ms, () => setTalk(""));
   };
 
   /* ---------- the two big moments ---------- */
@@ -428,6 +508,7 @@ export function IbarakiForest({ ctx }: { ctx: GameCtx }) {
     const b = beatsFor(fx);
     band.current?.hush(); /* 1–2. the forest goes quiet and the music stops */
     sfx.whoosh();
+    setTalk("");
     setSeq("hush");
     setGait("still"); /* she stops and listens */
     at(700 * b, () => setSeq("shake")); /* 3. a tree starts shaking */
@@ -441,18 +522,19 @@ export function IbarakiForest({ ctx }: { ctx: GameCtx }) {
       band.current?.oni();
     });
     at(2750 * b, () => setSeq("freeze")); /* 7. Tsunagi freezes */
-    at(3450 * b, () => {
-      setSeq("grab"); /* 8. caught */
-      sfx.pop();
+    at(3500 * b, () => {
+      /* 8. RUN! round and round the tree, Tsunagi shouting for help, the oni laughing his big demon laugh */
+      setSeq("chase");
+      band.current?.laugh();
+      if (s.sound !== false) speakLine(IB_HELP, 1.05);
+      band.current?.play("chase");
     });
-    at(4100 * b, () => {
-      setSeq("pouch"); /* 9–10. into the bundle, head out */
-      band.current?.capture();
+    at(4600 * b, () => setEnded(true));
+    at(7600 * b, () => band.current?.laugh());
+    at(9200 * b, () => {
+      if (s.sound !== false) speakLine(IB_HELP, 1.05);
     });
-    at(5200 * b, () => {
-      setSeq("bye"); /* 11–12. a sad wave, and one foot wiggling */
-      setEnded(true);
-    });
+    at(13600 * b, () => band.current?.laugh());
   };
 
   const escapeStory = () => {
@@ -470,14 +552,15 @@ export function IbarakiForest({ ctx }: { ctx: GameCtx }) {
       band.current?.escape();
     });
     at(2100 * b, () => {
-      setSeq("run"); /* 5. through it he goes */
-      walk(1050 * b, true);
+      setSeq("run"); /* 5. through it she goes */
+      walk(1050 * b);
     });
     at(3300 * b, () => {
       setSeq("party"); /* 6–8. spirits, confetti and a very silly dance */
       setPose("jump");
       setCheer((c) => c + 1);
       sfx.win();
+      speak(IB_WIN, 3200);
     });
     at(3900 * b, () => setEnded(true));
     const dance = (k) => {
@@ -493,6 +576,8 @@ export function IbarakiForest({ ctx }: { ctx: GameCtx }) {
     const card = round.cards[chosen];
     const { round: next, turn } = ibReveal(round, chosen);
     if (turn === "ignored") return;
+    clearTimers(); /* a quick class: the last cheer is cut short, not mixed into this turn */
+    setTalk("");
     setRound(next);
     setChosen(null);
     /* the student read the word aloud, so it counts for them either way: Ibaraki is luck, not a mistake */
@@ -509,7 +594,17 @@ export function IbarakiForest({ ctx }: { ctx: GameCtx }) {
       escapeStory();
       return;
     }
-    walk(1000 * beatsFor(fx));
+    /* 🏃 a step towards the torii … then she turns round to the class, cheers them on, and runs on */
+    const b = beatsFor(fx);
+    walk(1000 * b);
+    at(1000 * b, () => {
+      setPose(CHEER_POSES[(next.safe - 1) % CHEER_POSES.length]);
+      speak(ibCheer(next.safe, ibLeft(next)), 2300 * b);
+    });
+    at(3300 * b, () => {
+      setPose("away");
+      setGait("run");
+    });
   };
 
   const finish = () => {
@@ -609,7 +704,7 @@ export function IbarakiForest({ ctx }: { ctx: GameCtx }) {
           {round.phase === "escaped"
             ? "🎉 MISSION COMPLETE! TSUNAGI ESCAPED!"
             : round.phase === "caught"
-              ? "😱 OH NO! TSUNAGI HAS BEEN CAUGHT!"
+              ? "😱 OH NO! IBARAKI-DŌJI IS CHASING TSUNAGI!"
               : "🏮 HELP TSUNAGI ESCAPE FROM IBARAKI-DŌJI!"}
         </b>
         <span className="ib-steps" aria-hidden="true">
@@ -687,7 +782,7 @@ export function IbarakiForest({ ctx }: { ctx: GameCtx }) {
               <span className="ib-turn-word">
                 Say it: <b>{round.cards[chosen]?.w}</b>
               </span>
-              <button className="u-btn" onClick={() => say(round.cards[chosen]?.w || "")}>
+              <button className="u-btn" onClick={() => speakLine(round.cards[chosen]?.w || "")}>
                 🔊
               </button>
               <button className="u-btn u-main u-big-btn" onClick={reveal}>
@@ -701,7 +796,7 @@ export function IbarakiForest({ ctx }: { ctx: GameCtx }) {
         </div>
       )}
 
-      <Forest p={p} seq={seq} phase={round.phase} frame={frame} pose={pose} fx={fx} chant={cheer > 0} hop={hop} />
+      <Forest p={p} seq={seq} phase={round.phase} frame={frame} pose={pose} fx={fx} chant={cheer > 0} hop={hop} talk={talk} />
 
       {ended && (
         <div className="ib-end">
@@ -713,7 +808,7 @@ export function IbarakiForest({ ctx }: { ctx: GameCtx }) {
               </>
             ) : (
               <>
-                Ibaraki-dōji got him this time — but he is only joking. <b>Try again with a new forest!</b>
+                Ibaraki-dōji is chasing Tsunagi round the tree — he only wants to play tag! <b>Try again with a new forest!</b>
                 <span lang="ja"> もういちど、あたらしい森で ちょうせん！</span>
               </>
             )}
