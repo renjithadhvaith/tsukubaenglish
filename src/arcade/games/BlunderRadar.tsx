@@ -36,7 +36,9 @@ import { MirrorStage, MirrorReport, StageBar } from './RadarMirror';
 import { HonestPanel, BatchTab, CoachView, BackupTab } from './RadarHonest';
 import { FamilyTree, RepeatNote } from './RadarTree';
 import { LabTab, ThreatTab, NemesisTab, ProgressTab } from './RadarGrow';
-import { buildRecords, saveRecords, logGame, archiveAdd, compactGame, today as todayStr } from './radarMemory';
+import { buildRecords, saveRecords, logGame, archiveAdd, compactGame, pgnOf, today as todayStr } from './radarMemory';
+import { HeadCoachTab } from './RadarHeadCoach';
+import { radarPrefix, profileOwner, COACH_KEYS, type LinkKind } from './radarHeadCoach';
 import { labelFor as labelOf } from './engine';
 import { resolveGameId, openingFacts } from './radarReflect';
 import { Gate, type Hooks, type Q } from './funzone';
@@ -53,8 +55,10 @@ const MODES: Record<Mode, { icon: string; name: string; ja: string; desc: string
 };
 const REPORT_COST = 2; const OPENING_COST = 4; const SPAR_COST = 4; const BLINK_COST = 2; const DRILL_COST = 2;
 
-/* 👤 profiles: students (shared on this device) or 👨‍🏫 the teacher's own (only visible in teacher mode) */
-let PT = false; const K = (k: string) => (PT ? 'radar.t.' : 'radar.') + k;
+/* 👤 profiles: 👨‍🏫 the teacher's own (radar.t., only in teacher mode) · 🎒 a student signed in by seat (radar.s.<seat>., their own
+   history on any device) · 👥 the legacy shared profile of this device (radar., nobody signed in, or a teacher previewing).
+   The prefix is set once per render of BlunderRadar (see radarPrefix); every screen reads and writes through K(). */
+let PT = false; let PREFIX = 'radar.'; const K = (k: string) => PREFIX + k; const LEGACY_K = (k: string) => 'radar.' + k;
 const loadStats = (): Stats => store.get<Stats>(K('stats'), emptyStats());
 const loadDeck = (): Card[] => store.get<Card[]>(K('deck'), []);
 type Saved = { id: string; title: string; date: string; you: 'w' | 'b'; pgn: string; mode: string; reviews: Record<number, Review>; saves: number; steps: { ok: number; all: number }; points: number; checked?: Record<number, boolean>; deep?: number };
@@ -81,11 +85,12 @@ export default function BlunderRadar({ hooks }: { hooks: Hooks }) {
   const L = useLocks();
   const [prof, setProf] = useState<'s' | 't'>(() => (store.get<string>('radar.profile', 's') === 't' ? 't' : 's'));
   const teacherMode = !!(L && L.teacher) && prof === 't'; PT = teacherMode;
+  const who = { teacherMode, teacher: !!(L && L.teacher), email: (L && L.auth && L.auth.email) || '' }; PREFIX = radarPrefix(who); const owner = profileOwner(who);
   sfSetTeacher(teacherMode);
   const [sf, setSf] = useState(sfStatus()); useEffect(() => sfOnStatus(setSf), []);
   useEffect(() => { if (teacherMode && sfWanted() && sfStatus() === 'off') void sfEnable(true); }, [teacherMode]);
   const [deckAll, setDeckAll] = useState(false);
-  const [screen, setScreen] = useState<'home' | 'unlock' | 'load' | 'color' | 'mirror' | 'auto' | 'play' | 'unlockReport' | 'report' | 'deck' | 'patterns' | 'single' | 'games' | 'unlockOpen' | 'openings' | 'unlockSpar' | 'spar' | 'unlockBlink' | 'blink' | 'unlockDrill' | 'drill' | 'batch' | 'coach' | 'backup' | 'tree' | 'lab' | 'itd' | 'nemesis' | 'progress'>('home');
+  const [screen, setScreen] = useState<'home' | 'unlock' | 'load' | 'color' | 'mirror' | 'auto' | 'play' | 'unlockReport' | 'report' | 'deck' | 'patterns' | 'single' | 'games' | 'unlockOpen' | 'openings' | 'unlockSpar' | 'spar' | 'unlockBlink' | 'blink' | 'unlockDrill' | 'drill' | 'batch' | 'coach' | 'backup' | 'tree' | 'lab' | 'itd' | 'nemesis' | 'progress' | 'headcoach'>('home');
   const [openOK, setOpenOK] = useState(false); const [openStart, setOpenStart] = useState<string | null>(null);
   const [sparOK, setSparOK] = useState(false); const [blinkOK, setBlinkOK] = useState(false); const [drillOK, setDrillOK] = useState(false); const [drillStart, setDrillStart] = useState<Shape | null>(null);
   const toDrill = (sh: Shape | null) => { setDrillStart(sh); setScreen(drillOK || teacherMode ? 'drill' : 'unlockDrill'); };
@@ -118,7 +123,7 @@ export default function BlunderRadar({ hooks }: { hooks: Hooks }) {
   if (screen === 'unlockReport') return cost(1) ? <Unlock hooks={hooks} need={REPORT_COST} title="📊 Answer to open your Blunder Report" ja="英語に答えてレポートを開こう！" onAnswer={english} onOpen={() => setScreen('report')} /> : <AutoGo go={() => setScreen('report')} />;
   if (screen === 'report' && game && you && result) return <Report game={game} you={you} result={result} points={points} mode={mode} onPractice={(id: string) => { setOpenStart(id); setScreen(openOK || teacherMode ? 'openings' : 'unlockOpen'); }} onJump={jump} onDeck={() => { setDeckAll(true); setScreen('deck'); }} onFinish={finish} onAgain={() => setScreen('home')} onDash={() => setScreen('patterns')} onDrill={toDrill} />;
   if (screen === 'deck') return <Deck all={deckAll} onBack={() => { setDeckAll(false); setScreen('home'); }} onPoints={n => setPoints(p => p + n)} />;
-  if (screen === 'patterns') return <RadarDash K={K} store={store} stats={loadStats()} onDrill={toDrill} onBack={() => setScreen(game && result ? 'report' : 'home')} onReset={() => { store.del(K('stats')); store.del(K('deck')); store.del(K('games')); store.del(K('mistakes')); store.del(K('streak')); store.del(K('archive')); store.del(K('glog')); store.del(K('mirror')); store.del(K('batch.q')); setScreen('home'); }} />;
+  if (screen === 'patterns') return <RadarDash K={K} store={store} stats={loadStats()} onDrill={toDrill} onBack={() => setScreen(game && result ? 'report' : 'home')} onReset={() => { store.del(K('stats')); store.del(K('deck')); store.del(K('games')); store.del(K('mistakes')); store.del(K('streak')); store.del(K('archive')); store.del(K('glog')); store.del(K('mirror')); store.del(K('batch.q')); COACH_KEYS.forEach(k => store.del(K(k))); setScreen('home'); }} />;
   if (screen === 'unlockOpen') return cost(1) && !openOK ? <Unlock hooks={hooks} need={OPENING_COST} title="📖 Answer to unlock an opening lesson" ja="英語に答えてオープニング練習を開こう！" onAnswer={english} onOpen={() => { setOpenOK(true); setScreen('openings'); }} /> : <AutoGo go={() => setScreen('openings')} />;
   if (screen === 'openings') return <OpeningsTab K={K} start={openStart} onPoints={n => setPoints(p => p + n)} onBack={() => { setOpenStart(null); setScreen(game && result ? 'report' : 'home'); }} />;
   if (screen === 'unlockSpar') return cost(1) && !sparOK ? <Unlock hooks={hooks} need={SPAR_COST} title="⚔️ Answer to unlock a sparring game" ja="英語に答えて実戦トレーニングを開こう！" onAnswer={english} onOpen={() => { setSparOK(true); setScreen('spar'); }} /> : <AutoGo go={() => setScreen('spar')} />;
@@ -137,6 +142,9 @@ export default function BlunderRadar({ hooks }: { hooks: Hooks }) {
   if (screen === 'itd') return <ThreatTab K={K} store={store} onPoints={(n: number) => setPoints(p => p + n)} onBack={() => setScreen('home')} />;
   if (screen === 'nemesis') return <NemesisTab K={K} store={store} onPoints={(n: number) => setPoints(p => p + n)} onBack={() => setScreen('home')} />;
   if (screen === 'progress') return <ProgressTab K={K} store={store} stats={loadStats()} onOpenGame={(gid: string) => { const a = store.get<any[]>(K('archive'), []).find((x: any) => x.id === gid); if (a) openGame(pgnOf(a), a.you); }} onBack={() => setScreen('home')} />;
+  /* ♟️ the Personal Head Coach: this profile's games, mistakes and training, one screen */
+  const goFrom = (w: LinkKind, shape?: string) => { if (w === 'deck') { setDeckAll(true); setScreen('deck'); } else if (w === 'drill') toDrill((shape as Shape) || null); else if (w === 'lab' || w === 'itd' || w === 'nemesis') { if (drillOK || teacherMode) setScreen(w); else toDrill(null); } else if (w === 'openings') setScreen(openOK || teacherMode ? 'openings' : 'unlockOpen'); else if (w === 'spar') setScreen('unlockSpar'); else setScreen('unlock'); };
+  if (screen === 'headcoach') return <HeadCoachTab K={K} legacyK={LEGACY_K} store={store} owner={owner} onPoints={(n: number) => setPoints(p => p + n)} onGo={goFrom} onOpenGame={(gid: string) => { const a = store.get<any[]>(K('archive'), []).find((x: any) => x.id === gid); if (a) openGame(pgnOf(a), a.you); }} onBack={() => setScreen('home')} />;
   if (screen === 'backup' && L && L.teacher) return <BackupTab K={K} store={store} profile={teacherMode ? 'teacher' : 'students'} onBack={() => setScreen('home')} />;
   if (screen === 'games') return <Games onBack={() => setScreen('home')} onOpen={g => { const pg = parsePGN(g.pgn)[0]; if (!pg) return; setGame(pg); setYou(g.you); setResult({ reviews: g.reviews, saves: g.saves, steps: g.steps, checked: g.checked || {}, deep: g.deep || 0 }); setScreen('report'); }} />;
 
@@ -165,7 +173,9 @@ export default function BlunderRadar({ hooks }: { hooks: Hooks }) {
       </div>
       <div className="u-row">
         <button className="u-btn u-main rb-big" onClick={() => setScreen('unlock')}>📥 Review {teacherMode ? 'one of my games' : 'my game'} ▶</button>
+        <button className="u-btn rb-big hc-homebtn" onClick={() => setScreen('headcoach')}>♟️ My Head Coach <span lang="ja" className="u-small">コーチ</span></button>
       </div>
+      {owner.kind === 'student' && <p className="u-small u-center">🎒 Signed in as <b>{owner.label}</b>: your games, mistakes and coaching are your own on every device you sign in on.</p>}
       <div className="u-row">
         <button className="u-btn" onClick={() => setScreen('games')} disabled={!nGames}>📚 My games {nGames ? `(${nGames})` : ''}</button>
         <button className="u-btn" onClick={() => setScreen('deck')} disabled={!allDeck}>🔁 Fix my blunders {allDeck ? `(${deckN} due)` : ''}</button>
