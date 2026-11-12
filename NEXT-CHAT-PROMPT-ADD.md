@@ -452,3 +452,54 @@ No page errors, no sideways scroll. **Not verified**: live chess.com / Lichess (
 **Still to do**: Batch 4 (Candidate Move Laboratory: extend Deep Think; Invisible Threat Detector from own games,
 using the CCT-L checklist), Batch 5 (adaptive deck 1/3/7/14/30, batch mistakes into the deck without flooding it,
 Nemesis memory), Batch 6 (Learning Index, Decision-Making Profile, weekly experiment, Winning Position Autopsy).
+
+## 12 Nov 2026: Blunder Radar 2.0 — Batches 4+5+6 (🧪 Candidate Lab, 👁️ Threat Detector, 👿 Nemesis, 📈 Learning
+Index, ⏱️ Decision Profile, 🧪 weekly experiment, 🎭 wins autopsy) + ☁️ Lovable Cloud backup + 📬 coach-notes file
+
+**New files**
+- `src/arcade/games/radarSkills.ts` — logic for Batches 4–6. ⚠️ Named radarSkills (NOT radarGrow) because
+  `radarGrow.ts` + `RadarGrow.tsx` differ only by case and break Mac/Windows/esbuild — same rule as Batch 1.
+  Lab: `labPositions` (positions before your serious mistakes), `gradeLab` → five thinking steps (generating,
+  forcing moves, calculating the reply, evaluating, comparing) each ✅/❌/➖ with the reason, saved to K('lab').
+  ITD: `itdSession`/`threatExercise` (frozen positions from YOUR games; tap loose pieces, pick their strongest
+  forcing reply; built from `cctl` facts — cctl lists THEIR forcing moves against the mover; options validated
+  against the null-move legal list), saved to K('itd'). Nemesis: `nemesisQueue` (weakest ACTIVE pattern → own-game
+  drills + unfamiliar built-in puzzles of the same shape + one spot check of a "corrected" pattern; `nemesisMore`
+  adds one after a miss; no active pattern → it says so). Index: `learningIndex` (9 measures, each null without
+  enough of the RIGHT data; n, confidence, evidence, delta from halves), `decisionProfile` (clock games only, real
+  clk diffs), `startWeek`/`weekStatus` (baseline at start; no verdict before 3 analysed games; checklist use from
+  stats.steps deltas), `winsAutopsy` (wins with your blunders or a lost spell).
+- `src/arcade/games/RadarGrow.tsx` — the four screens (LabTab, ThreatTab, NemesisTab, ProgressTab).
+- `src/arcade/games/radarCloud.ts` — ☁️ `backupKey` = SHA-256 of the passphrase (the passphrase never leaves the
+  device), `cloudSave`/`cloudLoad` via the repo's supabase client (same import.meta.glob pattern as lib/locks.tsx),
+  clear errors when the table is missing or offline.
+- `radar-backup.sql` (repo root) — the one unavoidable DB step: table `public.radar_backups`
+  (key = 64-char hash PK, profile, data jsonb, updated_at) with permissive RLS = capability-key model.
+- `src/arcade/data/radarCoachNotes.json` — 📬 notes shown in the Honest Coach report; Claude writes this file from
+  a downloaded backup, Renjith uploads it via GitHub, Publish → Update.
+- `src/arcade/games/radarSkills.test.ts` — 18 tests (engine-light; cloud key tested with node's crypto.subtle).
+
+**Changed**
+- `coach.ts`: GAPS now [0,1,3,7,14,30]; cards carry `ease` (ok +0.05 to 1.3, fail −0.2 to 0.5; due = GAPS[box]×ease).
+- `BlunderRadar.tsx`: screens lab/itd/nemesis/progress; home buttons (students behind the drill unlock); Deck now has
+  the Batch-5 WHY step — a correct move alone does NOT move the card up; the danger must be named (3 choices), a wrong
+  reason keeps the card in box 0.
+- `RadarHonest.tsx`: `feedDeck` runs when a batch finishes (max 6 cards per batch, 2 per game, deck cap 80, never a
+  known position) and the Done card says how many; BackupTab has the ☁️ passphrase save/load (load merges through the
+  same planImport, device wins); CoachView shows 📬 Coach notes from the JSON file.
+- `radarMemory.ts`: `feedDeck` exported.
+
+**Storage added**: `lab`, `itd`, `nem`, `week`, `weeks`, `cloud.pp` (per profile). BACKUP_KEYS unchanged — add lab/itd
+to the backup in a later batch if wanted.
+
+**Verified here**: 119 tests (plain + the project's real vitest 4 config), real `vite build` OK (worker emitted),
+whole lint 0 errors, tsc 0 errors outside the 6 old test files. Chromium 390 px: Lab full flow (candidates → choice →
+expected reply → reason → 5-step verdict, saved), ITD (taps graded with ❗/✖ marks, reply options, saved), Nemesis
+(target named from the active pattern, own + unfamiliar items, drill graded), Progress (index renders with honest
+nulls + evidence, weekly experiment starts and refuses early verdicts, autopsy list), cloud save in a build without
+supabase shows the clear "no Lovable Cloud connection" message. No page errors, no sideways scroll.
+**Not verified**: the cloud round-trip against a real Lovable project (needs the SQL run + the live site), live
+chess.com/Lichess, Stockfish, a real phone. The deck WHY step was not driven in the browser (logic tested).
+
+**Remaining ideas (optional Batch 7+)**: lab/itd/nem/weeks into BACKUP_KEYS + cloud auto-save after each batch;
+Nemesis inside the sparring bot (steer games toward the target shape); per-student cloud rows.
