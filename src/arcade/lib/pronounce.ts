@@ -50,6 +50,24 @@ const SOUND_WORDS = new Set(('meow woof moo oink quack ribbit tweet baa neigh ro
   'boing splat splash pop bang boom crash ding dong beep honk achoo yum wow yay oops ouch zoom knock tick tock munch crunch ' +
   'ha haha hahaha hahahaha hehehe heehee hohoho hooray whoosh thud bonk zap').split(' '));
 
+/** letter names in misaki's American phonemes (the same table the voice notebook uses for B-R-I-A-N) */
+export const LETTER_NAMES: Record<string, string> = {
+  A: 'ˈA', B: 'bˈi', C: 'sˈi', D: 'dˈi', E: 'ˈi', F: 'ˈɛf', G: 'ʤˈi', H: 'ˈAʧ', I: 'ˈI', J: 'ʤˈA', K: 'kˈA', L: 'ˈɛl',
+  M: 'ˈɛm', N: 'ˈɛn', O: 'ˈO', P: 'pˈi', Q: 'kjˈu', R: 'ˈɑɹ', S: 'ˈɛs', T: 'tˈi', U: 'jˈu', V: 'vˈi', W: 'dˈʌbəljˌu',
+  X: 'ˈɛks', Y: 'wˈI', Z: 'zˈi',
+};
+/** Letters read one by one (Nov 2026): Kokoro read “P.E.” as one word, “pea”. Every letter is said by its name, the
+    last one carries the stress (pee-EE, ay-el-TEE), all in ONE word so the highlighting still counts one word. */
+export function lettersSpoken(letters: string, plural = false): string {
+  const ls = letters.toUpperCase().replace(/[^A-Z]/g, '').split('');
+  return ls.map((c, i) => { const ph = LETTER_NAMES[c] ?? c.toLowerCase(); return i === ls.length - 1 ? ph : ph.replace('ˈ', 'ˌ'); }).join('') + (plural ? 'z' : '');
+}
+/** short words written in capitals that are said letter by letter (PE, ALT, TV …). Only these: USA-style words that
+    Kokoro already reads well, and real words in capitals (US, IT, OK), are left alone. ALTs / CDs / TVs work too. */
+export const SPELLED = new Set('PE ALT JTE TV PC CD DVD DJ UK NHK JR ES JHS PTA BBQ ID'.split(' '));
+/** P.E. · a.m. · U.S.A. — two or more single letters, each with its own full stop */
+const DOTTED = /^([^A-Za-z]*)((?:[A-Za-z]\.){2,})([^A-Za-z.]*)$/;
+
 type Tok = { lead: string; core: string; trail: string; ws: string };
 const ELLIPSIS = /^(…|\.\.\.)/;
 /** split a line into words, keeping the spaces and the punctuation around each word */
@@ -105,6 +123,19 @@ export function toSpeech(visible: string): string {
     }
     i = Math.max(j, i + 1);
   }
+  /* P.E. → pee-EE, a.m. → ay-EM, ALT → ay-el-TEE (letter names, one word each) */
+  ts.forEach((t, i) => {
+    const d = !t.core ? DOTTED.exec(t.lead) : null;
+    if (d) {
+      const last = i === ts.length - 1;
+      t.lead = d[1] ?? ''; t.core = '[' + (d[2] ?? '') + '](/' + lettersSpoken(d[2] ?? '') + '/)';
+      /* the full stop of P.E. also ends the sentence when it is the last word: keep that ending */
+      t.trail = (d[3] ?? '') + (last && !d[3] ? '.' : '');
+      return;
+    }
+    const m = /^([A-Z]{2,4})(s?)$/.exec(t.core);
+    if (m && SPELLED.has(m[1] ?? '')) t.core = '[' + t.core + '](/' + lettersSpoken(m[1] ?? '', !!m[2]) + '/)';
+  });
   ts.forEach(t => {
     if (!t.core || t.core.startsWith('[')) return;
     const w = t.core.toLowerCase();
