@@ -21,6 +21,9 @@ import { DiagnosisBox, AltUniverse, FilterBar } from './RadarTree';
 import { rootSummary, ROOTS, archivePasses, filterText, type Filter } from './radarRoots';
 import { loadReflections } from './radarReflect';
 import { chessComFind, lichessFind, pasteFind } from './importers';
+import { feedDeck } from './radarMemory';
+import { cloudSave, cloudLoad } from './radarCloud';
+import coachNotes from '../data/radarCoachNotes.json';
 
 const mv = (r: any) => `${r.moveNo}${r.color === 'b' ? '…' : '.'} ${r.san}`;
 const LBL: Record<string, string> = { blunder: '🔴', mistake: '🟠', inaccuracy: '🟡' };
@@ -105,7 +108,7 @@ export function BatchTab({ K, store, onReport, onBack }: { K: (k: string) => str
   const [phase, setPhase] = useState<'setup' | 'loading' | 'pick' | 'run' | 'done'>('setup'); const [err, setErr] = useState('');
   const [jobs, setJobs] = useState<QJob[]>([]); const [skipped, setSkipped] = useState<string[]>([]); const [again, setAgain] = useState(false);
   const saved = store.get(K('batch.q'), null); const archive: Arch[] = store.get(K('archive'), []);
-  const [prog, setProg] = useState<Record<string, [number, number]>>({}); const [done, setDone] = useState<string[]>([]); const [fails, setFails] = useState<string[]>([]); const [mode, setMode] = useState('');
+  const [prog, setProg] = useState<Record<string, [number, number]>>({}); const [done, setDone] = useState<string[]>([]); const doneRef = useRef<string[]>([]); const [fed, setFed] = useState(0); const [fails, setFails] = useState<string[]>([]); const [mode, setMode] = useState('');
   const poolRef = useRef<Pool | null>(null); const t0 = useRef(0); const alive = useRef(true);
   useEffect(() => () => { alive.current = false; if (poolRef.current) poolRef.current.stop(); }, []);
 
@@ -150,12 +153,14 @@ export function BatchTab({ K, store, onReport, onBack }: { K: (k: string) => str
           const a = archiveAdd(store, K('archive'), d.arch); saveRecords(store, K('mistakes'), j.gid, d.recs); logGame(store, K('glog'), j.gid, d.arch.gdate);
           if (!a.ok) setFails(f => [...f, `${j.title}: the device storage is full`]);
           const Q = store.get(K('batch.q'), null); if (Q) store.set(K('batch.q'), { ...Q, jobs: Q.jobs.filter((x: QJob) => x.gid !== j.gid) });
-          setDone(x => [...x, j.gid]);
+          doneRef.current.push(j.gid); setDone(x => [...x, j.gid]);
         } catch (e: any) { if (!alive.current || (e && e.message === 'stopped')) return; setFails(f => [...f, `${j.title}: ${e && e.message ? e.message : 'could not be analysed'}`]); const Q = store.get(K('batch.q'), null); if (Q) store.set(K('batch.q'), { ...Q, jobs: Q.jobs.filter((x: QJob) => x.gid !== j.gid) }); }
       }
     };
     await Promise.all(Array.from({ length: pool.size }, lane));
-    if (!alive.current) return; pool.stop(); poolRef.current = null; store.del(K('batch.q')); setPhase('done');
+    if (!alive.current) return; pool.stop(); poolRef.current = null; store.del(K('batch.q'));
+    { const deck = store.get(K('deck'), []); const add = feedDeck(deck, store.get(K('mistakes'), []), doneRef.current); if (add.length) { store.set(K('deck'), [...deck, ...add]); setFed(add.length); } }
+    setPhase('done');
   };
   const stop = () => { if (poolRef.current) poolRef.current.stop(); poolRef.current = null; alive.current = false; onBack(); };
 
@@ -169,7 +174,7 @@ export function BatchTab({ K, store, onReport, onBack }: { K: (k: string) => str
       <p className="u-small">Keep this page open. On a phone, keep the screen on.</p></div>
       <div className="u-row"><button className="u-btn" onClick={stop}>⏸ Stop (keep what is done)</button></div></div>;
   }
-  if (phase === 'done') return <div className="rb-wrap"><div className="rb-card u-center"><h3>✅ Done</h3><p>{done.length} game{done.length === 1 ? '' : 's'} analysed and saved.</p>
+  if (phase === 'done') return <div className="rb-wrap"><div className="rb-card u-center"><h3>✅ Done</h3><p>{done.length} game{done.length === 1 ? '' : 's'} analysed and saved.{fed ? ` ${fed} new card${fed === 1 ? '' : 's'} went to Fix my blunders (max 6 per batch, so the deck is never flooded).` : ''}</p>
     {fails.length > 0 && <details><summary>{fails.length} problem{fails.length === 1 ? '' : 's'}</summary><ul className="rb-facts">{fails.map(f => <li key={f} className="u-small">{f}</li>)}</ul></details>}
     <div className="u-row"><button className="u-btn u-main rb-big" onClick={onReport}>🗣️ Open the Honest Coach report ▶</button></div></div>
     <div className="u-row"><button className="u-btn" onClick={onBack}>⬅ Back</button></div></div>;
@@ -252,6 +257,9 @@ export function CoachView({ K, store, onOpenGame, onDrill, onTree, onBack }: { K
         <p className="u-small">“Early slips” = serious mistakes per game before move 12.</p></div>
       <div className="rb-card"><h3>📈 Trend</h3><p>{R.trend.text}</p></div>
       {R.focus && <div className="rb-card rh-focus"><h3>🧪 This week, one habit</h3><p className="rh-rule"><b>{R.focus.habit}</b></p><p className="u-small">{R.focus.why} One habit at a time works better than ten.</p></div>}
+      {(coachNotes as any).notes && (coachNotes as any).notes.length > 0 && <div className="rb-card"><h3>📬 Coach notes <span className="u-small">(from the repo file)</span></h3>
+        <ul className="rh-ins">{(coachNotes as any).notes.slice(0, 8).map((n: any, i: number) => <li key={i}><p><b>{n.date ? n.date + ' · ' : ''}{n.title}</b></p><p>{n.text}</p></li>)}</ul>
+        <p className="u-small">These come from src/arcade/data/radarCoachNotes.json in GitHub. Give Claude your downloaded backup, upload the new notes file Claude writes, Publish → Update, and your personal tips appear here.</p></div>}
       <div className="rb-card"><h3>ℹ️ How sure is this?</h3>{!R.engine.startsWith('the small') && <p className="u-small">Engine: {R.engine}.</p>}<ul className="rb-facts">{R.limits.map(l => <li key={l} className="u-small">{l}</li>)}</ul></div>
       <div className="u-row"><button className="u-btn" onClick={onBack}>⬅ Back</button><button className="u-btn" onClick={() => { try { void navigator.clipboard.writeText(reportText(R)); setCopied(true); } catch { /* */ } }}>{copied ? '✅ Copied' : '📋 Copy report'}</button>{onTree && <button className="u-btn" onClick={onTree}>🌳 Family tree</button>}</div>
       {alt && <AltUniverse {...alt} onClose={() => setAlt(null)} />}
@@ -262,6 +270,18 @@ export function CoachView({ K, store, onOpenGame, onDrill, onTree, onBack }: { K
 /* ---------------- 💾 backup ---------------- */
 export function BackupTab({ K, store, profile, onBack }: { K: (k: string) => string; store: any; profile: string; onBack: () => void }) {
   const [plan, setPlan] = useState<any>(null); const [msg, setMsg] = useState('');
+  /* ☁️ Lovable Cloud: the same backup JSON, stored under a passphrase so it survives this browser and device */
+  const [pp, setPp] = useState<string>(() => store.get(K('cloud.pp'), '')); const [busy, setBusy] = useState(''); const [cmsg, setCmsg] = useState('');
+  const toCloud = async () => { if (pp.trim().length < 8) { setCmsg('⚠️ Use a passphrase of at least 8 characters — it IS the key to this backup.'); return; }
+    store.set(K('cloud.pp'), pp); setBusy('saving'); setCmsg('');
+    const r = await cloudSave(pp, exportBackup(store, K, profile));
+    setBusy(''); setCmsg(r.ok ? `✅ Saved to Lovable Cloud (${r.kb} KB). The same passphrase loads it on any device.` : '⚠️ ' + r.error); };
+  const fromCloud = async () => { if (!pp.trim()) { setCmsg('⚠️ Type the passphrase first.'); return; }
+    store.set(K('cloud.pp'), pp); setBusy('loading'); setCmsg('');
+    const r = await cloudLoad(pp); setBusy('');
+    if (!r.ok) { setCmsg('⚠️ ' + r.error); return; }
+    if (!r.backup) { setCmsg('Nothing is stored under this passphrase yet.'); return; }
+    setPlan({ ...planImport(store, K, r.backup, profile), fromCloud: r.at }); setCmsg(`☁️ Backup from ${r.at} found — check the plan below, then merge.`); };
   const download = () => {
     const data = exportBackup(store, K, profile); const blob = new Blob([JSON.stringify(data)], { type: 'application/json' });
     const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = `blunder-radar-${profile}-${today().replace(/\./g, '-')}.json`; document.body.appendChild(a); a.click(); setTimeout(() => { URL.revokeObjectURL(a.href); a.remove(); }, 500);
@@ -272,7 +292,13 @@ export function BackupTab({ K, store, profile, onBack }: { K: (k: string) => str
     <div className="rb-wrap"><div className="rb-card"><h3>💾 Backup</h3>
       <p>Everything Blunder Radar keeps for <b>{profile === 'teacher' ? '👨‍🏫 your own games' : '👥 the students on this device'}</b> lives in this browser only. A backup file keeps it safe (new phone, cleared browser data).</p>
       <div className="u-row"><button className="u-btn u-main" onClick={download}>⬇️ Download a backup file</button></div>
-      <h4 className="rb-h">Bring a backup back</h4>
+      <h4 className="rb-h">☁️ Lovable Cloud (survives this browser)</h4>
+      <p className="u-small">One passphrase = one backup. The passphrase itself never leaves this device — only its fingerprint names the row — so the SAME passphrase on another device finds the SAME backup. Forget it and the cloud copy is unreachable.</p>
+      <label className="rh-check">Passphrase <input type="password" value={pp} onChange={e => setPp(e.target.value)} placeholder="at least 8 characters" autoComplete="off" /></label>
+      <div className="u-row"><button className="u-btn u-main" disabled={!!busy} onClick={() => void toCloud()}>{busy === 'saving' ? '☁️ Saving…' : '☁️ Save to cloud now'}</button><button className="u-btn" disabled={!!busy} onClick={() => void fromCloud()}>{busy === 'loading' ? '☁️ Looking…' : '☁️ Load from cloud'}</button></div>
+      {cmsg && <p className="u-small" role="status">{cmsg}</p>}
+      <p className="u-small">First time only: the table must exist in Lovable Cloud — run <b>radar-backup.sql</b> (in the repo root) once in Lovable → Cloud → Database → SQL. Loading merges like a file import: nothing on this device is deleted.</p>
+      <h4 className="rb-h">Bring a backup back (file)</h4>
       <p className="u-small">Nothing on this device is deleted or replaced: only games, mistakes and cards that are missing here are added.</p>
       <input type="file" accept=".json,application/json" onChange={e => { const f = e.target.files && e.target.files[0]; e.target.value = ''; if (!f) return; f.text().then(t => { const P = planImport(store, K, t); setPlan(P); setMsg(P.ok ? '' : '⚠️ ' + P.error); }); }} />
       {plan && plan.ok && <div className="rh-plan"><p>File from {String(plan.at || '').slice(0, 10)} ({plan.profile}).{plan.profile && plan.profile !== profile ? ` ⚠️ It belongs to the ${plan.profile} profile, and you are in the ${profile} profile.` : ''}</p>

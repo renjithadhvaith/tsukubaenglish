@@ -495,3 +495,12 @@
 .rt-cases{ display:flex; flex-direction:column; gap:.5rem; padding:.3rem 0; }
 .rt-case{ display:flex; gap:.5rem; align-items:flex-start; flex-wrap:wrap; } .rt-case > div:last-child{ flex:1 1 12rem; min-width:0; }
 .rt-filters .rb-fgrid input[type=date]{ font:inherit; min-height:2.4rem; }
+
+/* ---------- 🧪👁️👿📈☁️ Batches 4–6 ---------- */
+.rg-bar{ display:block; height:.55rem; border-radius:99px; background:var(--u-soft); overflow:hidden; margin:.15rem 0; }
+.rg-bar i{ display:block; height:100%; background:linear-gradient(90deg, var(--u-bad), var(--u-gold) 55%, var(--u-good)); border-radius:99px; }
+.rg-measures{ list-style:none; padding:0; margin:.3rem 0; } .rg-measures > li{ margin:.5rem 0; border-top:2px dashed color-mix(in srgb, var(--u-line) 22%, transparent); padding-top:.4rem; }
+.rg-measures > li:first-child{ border-top:0; padding-top:0; }
+.rg-mh{ display:flex; justify-content:space-between; gap:.5rem; align-items:baseline; } .rg-score{ font-size:1.15rem; }
+.rg-lab .rb-chips .rm-on{ border-style:dashed; }
+.rh-check input[type=password]{ font:inherit; border:2px solid var(--u-line); border-radius:10px; padding:.3rem .45rem; background:var(--u-card); color:var(--u-ink); width:min(16rem, 100%); }

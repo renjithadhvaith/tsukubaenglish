@@ -296,6 +296,22 @@ export function archiveAdd(store: Store, key: string, e: Arch): { ok: boolean; t
   return safeSet(store, key, [e, ...list.filter(x => x.id !== e.id)].slice(0, MAX_ARCHIVE), v => v.slice(0, Math.floor(v.length * 0.8)));
 }
 /** training state of a mistake, read from the Fix-my-blunders deck (card id = the position) */
+/** 🔁 Batch 5: feed the deck from batch-analysed games WITHOUT flooding it.
+    Rules: deck cap 80; at most `perBatch` new cards per batch and 2 per game; blunders first; never a position
+    already in the deck. Returns only the cards it added. */
+export function feedDeck(deck: any[], recs: any[], gids: string[], perBatch = 6): any[] {
+  const have = new Set(deck.map((c: any) => c.id)); const room = Math.max(0, 80 - deck.length);
+  const cand = recs.filter((r: any) => gids.includes(r.gid) && serious(r) && r.fen).sort((a: any, b: any) => (b.label === 'blunder' ? 1 : 0) - (a.label === 'blunder' ? 1 : 0));
+  const perGame: Record<string, number> = {}; const out: any[] = []; const now = Date.now();
+  for (const r of cand) {
+    if (out.length >= Math.min(perBatch, room)) break;
+    const id = r.fen.split(' ').slice(0, 4).join(' '); if (have.has(id)) continue; if ((perGame[r.gid] || 0) >= 2) continue;
+    let bad = ''; try { const B = new Board(r.fen); const m = B.parse(r.san); if (m) bad = uci(m); } catch { /* */ }
+    have.add(id); perGame[r.gid] = (perGame[r.gid] || 0) + 1;
+    out.push({ id, fen: r.fen, bad, best: r.bestSan || '', lesson: (r.hev || r.lesson || '').slice(0, 120) || KINDS[kindOf(r)].short, box: 0, due: now, game: r.gid, ease: 1 });
+  }
+  return out;
+}
 export function trainingOf(r: any, deck: any[]): { status: 'not in deck' | 'learning' | 'reviewing' | 'mastered'; reps: number; last: number | null; due: number | null } {
   if (!r.fen) return { status: 'not in deck', reps: 0, last: null, due: null };
   const id = r.fen.split(' ').slice(0, 4).join(' '); const c = (deck || []).find(x => x.id === id);

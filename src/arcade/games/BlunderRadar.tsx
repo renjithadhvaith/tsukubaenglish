@@ -35,6 +35,7 @@ import type { Shape } from './dangerMap';
 import { MirrorStage, MirrorReport, StageBar } from './RadarMirror';
 import { HonestPanel, BatchTab, CoachView, BackupTab } from './RadarHonest';
 import { FamilyTree, RepeatNote } from './RadarTree';
+import { LabTab, ThreatTab, NemesisTab, ProgressTab } from './RadarGrow';
 import { buildRecords, saveRecords, logGame, archiveAdd, compactGame, today as todayStr } from './radarMemory';
 import { labelFor as labelOf } from './engine';
 import { resolveGameId, openingFacts } from './radarReflect';
@@ -84,7 +85,7 @@ export default function BlunderRadar({ hooks }: { hooks: Hooks }) {
   const [sf, setSf] = useState(sfStatus()); useEffect(() => sfOnStatus(setSf), []);
   useEffect(() => { if (teacherMode && sfWanted() && sfStatus() === 'off') void sfEnable(true); }, [teacherMode]);
   const [deckAll, setDeckAll] = useState(false);
-  const [screen, setScreen] = useState<'home' | 'unlock' | 'load' | 'color' | 'mirror' | 'auto' | 'play' | 'unlockReport' | 'report' | 'deck' | 'patterns' | 'single' | 'games' | 'unlockOpen' | 'openings' | 'unlockSpar' | 'spar' | 'unlockBlink' | 'blink' | 'unlockDrill' | 'drill' | 'batch' | 'coach' | 'backup' | 'tree'>('home');
+  const [screen, setScreen] = useState<'home' | 'unlock' | 'load' | 'color' | 'mirror' | 'auto' | 'play' | 'unlockReport' | 'report' | 'deck' | 'patterns' | 'single' | 'games' | 'unlockOpen' | 'openings' | 'unlockSpar' | 'spar' | 'unlockBlink' | 'blink' | 'unlockDrill' | 'drill' | 'batch' | 'coach' | 'backup' | 'tree' | 'lab' | 'itd' | 'nemesis' | 'progress'>('home');
   const [openOK, setOpenOK] = useState(false); const [openStart, setOpenStart] = useState<string | null>(null);
   const [sparOK, setSparOK] = useState(false); const [blinkOK, setBlinkOK] = useState(false); const [drillOK, setDrillOK] = useState(false); const [drillStart, setDrillStart] = useState<Shape | null>(null);
   const toDrill = (sh: Shape | null) => { setDrillStart(sh); setScreen(drillOK || teacherMode ? 'drill' : 'unlockDrill'); };
@@ -132,6 +133,10 @@ export default function BlunderRadar({ hooks }: { hooks: Hooks }) {
   if (screen === 'batch' && teacherMode) return <BatchTab K={K} store={store} onReport={() => setScreen('coach')} onBack={() => setScreen('home')} />;
   if (screen === 'coach' && teacherMode) return <CoachView K={K} store={store} onOpenGame={openGame} onDrill={trainDrill} onTree={() => setScreen('tree')} onBack={() => setScreen('home')} />;
   if (screen === 'tree') return <FamilyTree K={K} store={store} onBack={() => setScreen(teacherMode ? 'coach' : 'home')} />;
+  if (screen === 'lab') return <LabTab K={K} store={store} onPoints={(n: number) => setPoints(p => p + n)} onBack={() => setScreen('home')} />;
+  if (screen === 'itd') return <ThreatTab K={K} store={store} onPoints={(n: number) => setPoints(p => p + n)} onBack={() => setScreen('home')} />;
+  if (screen === 'nemesis') return <NemesisTab K={K} store={store} onPoints={(n: number) => setPoints(p => p + n)} onBack={() => setScreen('home')} />;
+  if (screen === 'progress') return <ProgressTab K={K} store={store} stats={loadStats()} onOpenGame={(gid: string) => { const a = store.get<any[]>(K('archive'), []).find((x: any) => x.id === gid); if (a) openGame(pgnOf(a), a.you); }} onBack={() => setScreen('home')} />;
   if (screen === 'backup' && L && L.teacher) return <BackupTab K={K} store={store} profile={teacherMode ? 'teacher' : 'students'} onBack={() => setScreen('home')} />;
   if (screen === 'games') return <Games onBack={() => setScreen('home')} onOpen={g => { const pg = parsePGN(g.pgn)[0]; if (!pg) return; setGame(pg); setYou(g.you); setResult({ reviews: g.reviews, saves: g.saves, steps: g.steps, checked: g.checked || {}, deep: g.deep || 0 }); setScreen('report'); }} />;
 
@@ -168,6 +173,11 @@ export default function BlunderRadar({ hooks }: { hooks: Hooks }) {
         {teacherMode && <button className="u-btn" onClick={() => setScreen('batch')}>🗂️ Analyse my last games</button>}
         {teacherMode && <button className="u-btn" onClick={() => setScreen('coach')}>🗣️ Honest Coach report{nArch ? ` (${nArch})` : ''}</button>}
         {store.get<any[]>(K('mistakes'), []).length > 0 && <button className="u-btn" onClick={() => setScreen('tree')}>🌳 Mistake family tree</button>}
+        {store.get<any[]>(K('mistakes'), []).length > 0 && <>
+          <button className="u-btn" onClick={() => (drillOK || teacherMode) ? setScreen('lab') : toDrill(null)}>🧪 Candidate Lab</button>
+          <button className="u-btn" onClick={() => (drillOK || teacherMode) ? setScreen('itd') : toDrill(null)}>👁️ Threat Detector</button>
+          <button className="u-btn" onClick={() => (drillOK || teacherMode) ? setScreen('nemesis') : toDrill(null)}>👿 Nemesis</button>
+          <button className="u-btn" onClick={() => setScreen('progress')}>📈 Progress Report</button></>}
         {L && L.teacher && <button className="u-btn" onClick={() => setScreen('backup')}>💾 Backup</button>}
         <button className="u-btn" onClick={() => toDrill(null)}>🧩 Shape drills {teacherMode || drillOK ? '' : `🎟️${DRILL_COST}`}</button>
         {points > 0 && <button className="u-btn" onClick={finish}>🏁 Finish ({points} pts)</button>}
@@ -723,6 +733,10 @@ function Deck({ onBack, onPoints, all = false }: { onBack: () => void; onPoints:
   const list = ids.map(id => deck.find(c => c.id === id)).filter(Boolean) as Card[];
   const setPracticeAll = () => setIds(sorted(deck));
   const [k, setK] = useState(0); const [sel, setSel] = useState<number | null>(null); const [res, setRes] = useState<{ ok: boolean; rev: Review } | null>(null);
+  /* 🔁 Batch 5: a safe move alone is half the card — name the threat you dodged, or the card is not learned */
+  const [why, setWhy] = useState<{ right: string; opts: string[]; picked?: boolean } | null>(null);
+  const makeWhy = (c: Card) => { const right = c.lesson || 'A piece was left without protection.'; const pool = ['A piece was left without protection.', 'A fork attacked two targets at once.', 'A check came first and won material.', 'A pinned piece could not really defend.', 'The back rank was open to a mate.', 'A capture lost the exchange.'].filter(x => x !== right); return { right, opts: [right, ...pool.sort(() => 0.5 - Math.random()).slice(0, 2)].sort(() => 0.5 - Math.random()) }; };
+  const answerWhy = (opt: string) => { if (!why || why.picked !== undefined) return; const ok = opt === why.right; setWhy({ ...why, picked: ok }); const nd = gradeCard(deck, C.id, ok); setDeck(nd); store.set(K('deck'), nd); if (ok) onPoints(15); else sfx.bad(); };
   const C = list[k % Math.max(1, list.length)];
   if (!deck.length) return <div className="rb-wrap"><p className="u-center">No cards yet. Review a game first! <span lang="ja">まずゲームをふりかえろう。</span></p><div className="u-row"><button className="u-btn" onClick={onBack}>⬅ Back</button></div></div>;
   if (!C) return <div className="rb-wrap"><p className="u-center">🎉 No cards due now. Come back later!</p><div className="u-row"><button className="u-btn" onClick={setPracticeAll}>Practice anyway</button><button className="u-btn" onClick={onBack}>⬅ Back</button></div></div>;
@@ -730,10 +744,10 @@ function Deck({ onBack, onPoints, all = false }: { onBack: () => void; onPoints:
   const bad = legal.find(m => uci(m) === C.bad);
   const tap = (s: number) => {
     if (res) return;
-    if (sel !== null) { const m = legal.find(x => x.from === sel && x.to === s && (!x.promo || x.promo.toLowerCase() === 'q')); if (m) { const r = deckMoveOk(C.fen, m); setRes(r); setSel(null); const nd = gradeCard(deck, C.id, r.ok); setDeck(nd); store.set(K('deck'), nd); if (r.ok) { onPoints(15); sfx.good(); } else sfx.bad(); return; } }
+    if (sel !== null) { const m = legal.find(x => x.from === sel && x.to === s && (!x.promo || x.promo.toLowerCase() === 'q')); if (m) { const r = deckMoveOk(C.fen, m); setRes(r); setSel(null); if (r.ok) { setWhy(makeWhy(C)); sfx.good(); } else { const nd = gradeCard(deck, C.id, false); setDeck(nd); store.set(K('deck'), nd); sfx.bad(); } return; } }
     setSel(legal.some(m => m.from === s) ? s : null);
   };
-  const next = () => { setRes(null); setSel(null); setK(x => x + 1); };
+  const next = () => { setRes(null); setSel(null); setWhy(null); setK(x => x + 1); };
   return (
     <div className="rb-wrap rb-play">
       <div className="rb-hud"><span>🔁 Fix my blunders</span><span>{list.length} card{list.length === 1 ? '' : 's'}</span><span>📦 box {C.box}/5</span></div>
@@ -742,6 +756,9 @@ function Deck({ onBack, onPoints, all = false }: { onBack: () => void; onPoints:
       <RadarBoard board={(() => { if (res) { const A = new Board(C.fen); A.make(res.rev.played); return A.b; } return B.b; })()} flip={you === 'b'} sel={sel} dots={sel !== null ? legal.filter(m => m.from === sel).map(m => m.to) : []} onTap={res ? undefined : tap} arrows={res ? res.rev.arrows : bad ? [{ from: bad.from, to: bad.to, color: 'red', dash: true }] : []} last={res ? res.rev.played : null} />
       {res && <div className="rb-card"><p className={'rb-res ' + (res.ok ? 'ok' : 'no')}>{res.ok ? `✅ ${res.rev.playedSan} is safe! +15` : `❌ ${res.rev.playedSan} is not safe.`}</p>{!res.ok && res.rev.bestSan && <p>✅ Try: <b>{res.rev.bestSan}</b></p>}<div className="u-row"><button className="u-btn u-main rb-next" onClick={next}>Next card ▶</button></div></div>}
       {res && !res.ok && <WhyCard r={res.rev} n={(B.full - 1) * 2 + (you === 'b' ? 1 : 0)} you={you} />}
+      {res && res.ok && why && <div className="rb-card"><p><b>Last step: what was the danger here?</b> <span className="u-small">(a safe move alone is not “learned”)</span></p>
+        <div className="rb-chips">{why.opts.map(o => <button key={o} className={'u-btn' + (why.picked !== undefined && o === why.right ? ' rm-on' : '')} disabled={why.picked !== undefined} onClick={() => answerWhy(o)}>{o}</button>)}</div>
+        {why.picked !== undefined && <p className={why.picked ? 'c-green' : 'c-red'}>{why.picked ? '✅ Move + reason: the card moves up.' : `❌ The danger was: “${why.right}”. The card stays in box 0 — knowing the move without the reason does not transfer to games.`}</p>}</div>}
       <div className="u-row"><button className="u-btn" onClick={onBack}>⬅ Back</button></div>
     </div>
   );

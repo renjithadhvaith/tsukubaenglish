@@ -399,8 +399,8 @@ export function patternLines(S: Stats): { type: ErrType; n: number; text: string
 }
 
 /* ======================== 🔁 Fix-my-blunders deck (spaced repetition) ======================== */
-export type Card = { id: string; fen: string; bad: string; best: string; lesson: string; box: number; due: number; game: string; reps?: number; last?: number };
-const DAY = 86400000; const GAPS = [0, 1, 3, 7, 16, 35];
+export type Card = { id: string; fen: string; bad: string; best: string; lesson: string; box: number; due: number; game: string; reps?: number; last?: number; ease?: number };
+const DAY = 86400000; export const GAPS = [0, 1, 3, 7, 14, 30]; // Blunder Radar 2.0: the brief's schedule, scaled per card by `ease`
 export function addCards(deck: Card[], fen0: string[], reviews: Review[], game: string, now = Date.now()): Card[] {
   const out = deck.slice();
   reviews.forEach((r, i) => {
@@ -413,7 +413,9 @@ export function addCards(deck: Card[], fen0: string[], reviews: Review[], game: 
 }
 export const dueCards = (deck: Card[], now = Date.now()) => deck.filter(c => c.due <= now).sort((a, b) => a.due - b.due);
 export function gradeCard(deck: Card[], id: string, ok: boolean, now = Date.now()): Card[] {
-  return deck.map(c => c.id !== id ? c : ok ? { ...c, box: Math.min(5, c.box + 1), due: now + GAPS[Math.min(5, c.box + 1)] * DAY, reps: (c.reps || 0) + 1, last: now } : { ...c, box: 0, due: now + 5 * 60000, reps: (c.reps || 0) + 1, last: now });
+  return deck.map(c => { if (c.id !== id) return c; const e0 = c.ease || 1;
+    if (ok) { const ease = Math.min(1.3, Math.round((e0 + 0.05) * 100) / 100); const box = Math.min(5, c.box + 1); return { ...c, box, ease, due: now + Math.max(1, Math.round(GAPS[box] * ease)) * DAY, reps: (c.reps || 0) + 1, last: now }; }
+    const ease = Math.max(0.5, Math.round((e0 - 0.2) * 100) / 100); return { ...c, box: 0, ease, due: now + 5 * 60000, reps: (c.reps || 0) + 1, last: now }; });
 }
 /** is the student's move in a deck position safe? (no worse than "good" compared with the best) */
 export function deckMoveOk(fen: string, m: Move): { ok: boolean; rev: Review } { const rev = reviewMove(fen, m); return { ok: rev.label === 'best' || rev.label === 'good', rev }; }
