@@ -104,20 +104,22 @@ describe('voice notebook rows', () => {
 
 describe('letters read one by one (P.E. was read as “pea”)', () => {
   it('reads P.E. as two letter names, stress on the last', () => {
-    expect(lettersSpoken('PE')).toBe('pˌiˈi');
-    expect(toSpeech('I like P.E.')).toBe('I like [P.E.](/pˌiˈi/).');
-    expect(toSpeech('I like P.E. very much.')).toBe('I like [P.E.](/pˌiˈi/) very much.');
-    expect(toSpeech('You run and jump in P.E. class.')).toBe('You run and jump in [P.E.](/pˌiˈi/) class.');
+    expect(lettersSpoken('PE')).toBe('pˌi ˈi');
+    expect(toSpeech('I like P.E.')).toBe('I like [P.E.](/pˌi ˈi/).');
+    expect(toSpeech('I like P.E. very much.')).toBe('I like [P.E.](/pˌi ˈi/) very much.');
+    expect(toSpeech('You run and jump in P.E. class.')).toBe('You run and jump in [P.E.](/pˌi ˈi/) class.');
+    expect(toSpeech('I like P.E. I like science, too.')).toBe('I like [P.E.](/pˌi ˈi/). I like science, too.');
   });
   it('keeps one word per word, so the highlighting still lines up', () => {
     for (const t of ['I like P.E.', 'Music, math and P.E.!', 'It is 7 a.m. now.', 'My ALT is from the U.S.A.', 'We have two ALTs.']) {
-      expect(toSpeech(t).split(/\s+/).length).toBe(t.split(/\s+/).length);
+      /* misaki counts a [word](/phonemes/) as ONE word, even with spaces inside the phonemes */
+      expect(toSpeech(t).replace(/\]\(\/[^)]*\/\)/g, ']').split(/\s+/).length).toBe(t.split(/\s+/).length);
     }
   });
   it('spells the listed capital words, and only those', () => {
-    expect(toSpeech('My ALT is kind.')).toBe('My [ALT](/ˌAˌɛltˈi/) is kind.');
-    expect(toSpeech('We have two ALTs.')).toBe('We have two [ALTs](/ˌAˌɛltˈiz/).');
-    expect(toSpeech('Watch TV.')).toBe('Watch [TV](/tˌivˈi/).');
+    expect(toSpeech('My ALT is kind.')).toBe('My [ALT](/ˌA ˌɛl tˈi/) is kind.');
+    expect(toSpeech('We have two ALTs.')).toBe('We have two [ALTs](/ˌA ˌɛl tˈiz/).');
+    expect(toSpeech('Watch TV.')).toBe('Watch [TV](/tˌi vˈi/).');
     for (const t of ['I am OK.', 'Come with US!', 'IT is fun.', 'I like Pete.']) expect(toSpeech(t)).toBe(t);
   });
   it('marks P.E. lines for remaking, and leaves the tablet voice alone', () => {

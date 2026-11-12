@@ -57,10 +57,13 @@ export const LETTER_NAMES: Record<string, string> = {
   X: 'ˈɛks', Y: 'wˈI', Z: 'zˈi',
 };
 /** Letters read one by one (Nov 2026): Kokoro read “P.E.” as one word, “pea”. Every letter is said by its name, the
-    last one carries the stress (pee-EE, ay-el-TEE), all in ONE word so the highlighting still counts one word. */
+    last one carries the stress (pee-EE, ay-el-TEE), all in ONE word so the highlighting still counts one word.
+    v2: the letter names are written with a SPACE between them (“pˌi ˈi”, not “pˌiˈi”). Run together, two letters
+    that meet on the same vowel (P+E, J+T+E) melt into one sound, and the voice still said one syllable for P.E.
+    The space is only inside the phonemes: misaki keeps it one word, so the word highlighting is unchanged. */
 export function lettersSpoken(letters: string, plural = false): string {
   const ls = letters.toUpperCase().replace(/[^A-Z]/g, '').split('');
-  return ls.map((c, i) => { const ph = LETTER_NAMES[c] ?? c.toLowerCase(); return i === ls.length - 1 ? ph : ph.replace('ˈ', 'ˌ'); }).join('') + (plural ? 'z' : '');
+  return ls.map((c, i) => { const ph = LETTER_NAMES[c] ?? c.toLowerCase(); return i === ls.length - 1 ? ph : ph.replace('ˈ', 'ˌ'); }).join(' ') + (plural ? 'z' : '');
 }
 /** short words written in capitals that are said letter by letter (PE, ALT, TV …). Only these: USA-style words that
     Kokoro already reads well, and real words in capitals (US, IT, OK), are left alone. ALTs / CDs / TVs work too. */
@@ -127,9 +130,11 @@ export function toSpeech(visible: string): string {
   ts.forEach((t, i) => {
     const d = !t.core ? DOTTED.exec(t.lead) : null;
     if (d) {
-      const last = i === ts.length - 1;
+      /* the full stop of P.E. also ends a sentence when it is the last word, or when a new sentence starts after it
+         ("I like P.E. I like science, too.") — keep that ending so the voice pauses */
+      const nx = ts[i + 1];
+      const last = i === ts.length - 1 || (!!nx && /^[“"‘']?[A-Z]/.test(nx.lead + nx.core));
       t.lead = d[1] ?? ''; t.core = '[' + (d[2] ?? '') + '](/' + lettersSpoken(d[2] ?? '') + '/)';
-      /* the full stop of P.E. also ends the sentence when it is the last word: keep that ending */
       t.trail = (d[3] ?? '') + (last && !d[3] ? '.' : '');
       return;
     }
