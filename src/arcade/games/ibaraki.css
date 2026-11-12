@@ -315,25 +315,8 @@
     radial-gradient(60% 55% at 78% 18%, rgba(255, 236, 190, 0.85), rgba(255, 236, 190, 0) 70%),
     linear-gradient(180deg, var(--ib-sky-1), var(--ib-sky-2) 54%, var(--ib-haze));
 }
-.ib-layer {
-  position: absolute;
-  inset: 0;
-  transition: transform 1.05s cubic-bezier(0.37, 0, 0.23, 1);
-  will-change: transform;
-}
 /* three speeds: the hills barely move, the cedars slide by, the grass rushes past */
-.ib-far {
-  width: 120%;
-  transform: translate3d(calc(var(--p) * -16.6%), 0, 0);
-}
-.ib-mid {
-  width: 180%;
-  transform: translate3d(calc(var(--p) * -44.4%), 0, 0);
-}
-.ib-near {
-  width: 260%;
-  transform: translate3d(calc(var(--p) * -61.5%), 0, 0);
-}
+
 .ib-hills {
   position: absolute;
   left: 0;
@@ -397,14 +380,6 @@
   background: linear-gradient(180deg, var(--ib-path-2), var(--ib-path-1));
   border-radius: 50% / 18%;
   box-shadow: inset 0 6px 10px rgba(255, 255, 255, 0.35);
-}
-.ib-stones {
-  position: absolute;
-  inset: auto 0 10% 0;
-  width: 100%;
-  height: 48%;
-  transform: translate3d(calc(var(--p) * -60%), 0, 0);
-  transition: transform 1.05s cubic-bezier(0.37, 0, 0.23, 1);
 }
 
 /* the things that stand in the forest */
@@ -495,23 +470,8 @@
   opacity: 0;
   animation: ibProwl 21s ease-in-out infinite;
 }
-
 /* ⛩️ the gate: always in sight, nearer with every step */
-.ib-gate {
-  position: absolute;
-  right: 5%;
-  bottom: 6%;
-  width: 14%;
-  min-width: 84px;
-  transform-origin: 50% 100%;
-  transform: scale(calc(0.52 + var(--p) * 0.48));
-  transition: transform 1.05s cubic-bezier(0.37, 0, 0.23, 1);
-}
-.ib-gate svg {
-  width: 100%;
-  height: auto;
-  display: block;
-}
+
 .ib-gate-halo {
   opacity: calc(0.25 + var(--p) * 0.55);
   transition: opacity 1s;
@@ -525,191 +485,32 @@
     transform 0.8s cubic-bezier(0.5, 0, 0.2, 1),
     opacity 0.8s 0.25s;
 }
-
 /* 🐻 Tsunagi on the path */
-.ib-tsu {
-  position: absolute;
-  bottom: 9%;
-  left: calc(12% + var(--p) * 44%);
-  width: 12%;
-  min-width: 70px;
-  transform-origin: 50% 100%;
-  transition:
-    left 1.05s cubic-bezier(0.34, 1.3, 0.64, 1),
-    transform 0.6s cubic-bezier(0.34, 1.56, 0.64, 1),
-    opacity 0.5s;
-}
-.ib-tsu {
-  aspect-ratio: 1;
-}
+
 /* the run frames are 500 × 500 with the body in the middle 78 % … */
-.ib-tsu-img {
-  position: absolute;
-  left: 0;
-  bottom: 0;
-  width: 100%;
-  height: auto;
-  display: block;
-  filter: drop-shadow(0 6px 5px rgba(30, 40, 25, 0.3));
-  transform-origin: 50% 92%;
-}
+
 /* … the single poses are cropped tight, so they are drawn at the body's height, on the same feet line */
 /* idle life: a soft bob that rides on top of the walk cycle */
-.ib-tsu-body {
-  position: absolute;
-  inset: 0;
-  transform-origin: 50% 92%;
-  animation: ibBob 1.2s ease-in-out infinite;
-  will-change: transform;
-}
+
 /* a safe step: squash, spring up, stretch, land */
-.ib-tsu-body.hop {
-  animation:
-    ibHop 0.62s cubic-bezier(0.34, 1.56, 0.64, 1) both,
-    ibBob 1.2s 0.62s ease-in-out infinite;
-}
-.ib-tsu-img.pose {
-  left: 0;
-  right: 0;
-  bottom: 8%;
-  width: auto;
-  height: 80%;
-  max-width: none;
-  margin: 0 auto;
-}
+
 /* 🏃 the side-view runner (run/right-1.png): the body fills 92 % of its picture, so it is drawn a little smaller to
    match the size of the other pictures, on the same feet line. One picture, so the RUN is in the movement: a quick
    bounce with a forward lean, faster while she takes a step (data-gait="fast"), still when she stops to listen. */
-.ib-tsu-img.side {
-  left: 0;
-  right: 0;
-  bottom: 6%;
-  width: auto;
-  height: 84%;
-  max-width: none;
-  margin: 0 auto;
-  transform-origin: 50% 100%;
-  animation: ibRunSide 0.34s ease-in-out infinite;
-}
-.ib-tsu-img.side[data-gait="fast"] {
-  animation-duration: 0.22s;
-}
-.ib-tsu-img.side[data-gait="still"] {
-  animation: none;
-}
+
 @keyframes ibRunSide {
   0%, 100% { transform: translateY(0) rotate(3deg) scale(1.02, 0.97); }
   50% { transform: translateY(-7%) rotate(6deg) scale(0.98, 1.03); }
 }
-.ib-tsu-mark {
-  position: absolute;
-  z-index: 2;
-  top: -26%;
-  right: -12%;
-  font-size: clamp(1.2rem, 2.6vw, 2rem);
-  font-weight: 900;
-  color: #ffd84d;
-  -webkit-text-stroke: 2px #6b4a00;
-  opacity: 0;
-  transform: scale(0.4);
-}
-
 /* 🌲 the cedar Ibaraki hides behind: always one tree ahead of Tsunagi */
-.ib-ambush {
-  position: absolute;
-  bottom: 8%;
-  left: calc(26% + var(--p) * 44%);
-  width: 11.5%;
-  min-width: 74px;
-  transition: left 1.05s cubic-bezier(0.37, 0, 0.23, 1);
-}
-.ib-ambush span {
-  display: block;
-}
-.ib-ambush svg {
-  width: 100%;
-  height: auto;
-  display: block;
-}
-.ib-ambush-tree {
-  transform-origin: 50% 100%;
-}
-.ib-ambush-eyes {
-  position: absolute;
-  left: 16%;
-  bottom: 40%;
-  width: 52%;
-  opacity: 0;
-  transform: scale(0.7);
-  transition:
-    opacity 0.35s,
-    transform 0.35s;
-  z-index: 2; /* glowing in the dark of the branches, so the class can see them */
-  filter: drop-shadow(0 0 8px rgba(255, 220, 120, 0.85));
-}
-.ib-ambush-oni {
-  position: absolute;
-  left: -72%;
-  bottom: -2%;
-  width: 92%;
-  opacity: 0;
-  transform: translate(60%, 14%) scale(0.45);
-  transform-origin: 50% 100%;
-  z-index: 3;
-}
+
 .ib-oni-arm,
 .ib-oni-leg,
 .ib-oni-head {
   transform-origin: 50% 40%;
 }
-
 /* 🎒 the bundle he carries Tsunagi away in */
-.ib-pouch {
-  position: absolute;
-  bottom: 7%;
-  left: calc(23.5% + var(--p) * 44%);
-  width: 9.5%;
-  min-width: 62px;
-  z-index: 4;
-  opacity: 0;
-  transform: scale(0.6);
-  transform-origin: 50% 100%;
-  transition:
-    opacity 0.3s,
-    transform 0.4s cubic-bezier(0.2, 1.4, 0.4, 1);
-  z-index: 3;
-}
-.ib-pouch svg {
-  width: 100%;
-  height: auto;
-  display: block;
-}
-.ib-pouch-tsu {
-  position: absolute;
-  left: 14%;
-  bottom: 34%;
-  width: 72%;
-  height: 86%;
-  overflow: hidden; /* the cloth hides everything below his chin, so only his head and one arm show */
-  z-index: -1;
-}
-.ib-pouch-tsu img {
-  width: 100%;
-  height: auto;
-  display: block;
-  filter: drop-shadow(0 3px 3px rgba(30, 40, 25, 0.25));
-}
-.ib-pouch-foot {
-  position: absolute;
-  right: 4%;
-  bottom: 14%;
-  width: 16%;
-  height: 12%;
-  border-radius: 50% 50% 46% 46%;
-  background: linear-gradient(180deg, #2f6fe0, #1d4fbe);
-  box-shadow: inset 2px 2px 3px rgba(255, 255, 255, 0.4);
-  transform-origin: 10% 50%;
-}
+
 
 /* birds, fireflies, confetti */
 .ib-birds,
@@ -787,36 +588,8 @@
   opacity: 0.25;
   transition: opacity 0.6s;
 }
-.ib-forest[data-seq="shake"] .ib-ambush-tree,
-.ib-forest[data-seq="eyes"] .ib-ambush-tree {
-  animation: ibTreeShake 0.42s ease-in-out infinite;
-}
-.ib-forest[data-seq="eyes"] .ib-ambush-eyes {
-  opacity: 1;
-  transform: scale(1);
-  animation: ibBlink 1.1s ease-in-out infinite;
-}
 .ib-forest[data-seq="jump"] {
   animation: ibQuake 0.45s ease-out;
-}
-.ib-forest[data-seq="jump"] .ib-ambush-oni,
-.ib-forest[data-seq="freeze"] .ib-ambush-oni,
-.ib-forest[data-seq="grab"] .ib-ambush-oni,
-.ib-forest[data-seq="pouch"] .ib-ambush-oni,
-.ib-forest[data-seq="bye"] .ib-ambush-oni {
-  opacity: 1;
-  animation: ibOniJump 0.62s cubic-bezier(0.18, 0.9, 0.3, 1.25) both;
-}
-.ib-forest[data-seq="jump"] .ib-ambush-tree {
-  animation: ibTreeWhip 0.6s ease-out both;
-}
-.ib-forest[data-seq="freeze"] .ib-ambush-oni .ib-oni-arm,
-.ib-forest[data-seq="grab"] .ib-ambush-oni .ib-oni-arm {
-  animation: ibOniWave 0.5s ease-in-out infinite alternate;
-}
-.ib-forest[data-seq="pouch"] .ib-ambush-oni,
-.ib-forest[data-seq="bye"] .ib-ambush-oni {
-  animation: ibOniChuckle 1.6s ease-in-out infinite;
 }
 /* both hands come down to hold the bundle */
 .ib-forest[data-seq="pouch"] .ib-oni-arm.r,
@@ -828,42 +601,6 @@
 .ib-forest[data-seq="bye"] .ib-oni-arm.l {
   transform: rotate(-28deg);
   transition: transform 0.45s cubic-bezier(0.3, 1.2, 0.5, 1);
-}
-.ib-forest[data-seq="freeze"] .ib-tsu-mark,
-.ib-forest[data-seq="grab"] .ib-tsu-mark {
-  opacity: 1;
-  transform: scale(1);
-  animation: ibMark 0.4s cubic-bezier(0.2, 1.6, 0.4, 1) both;
-}
-.ib-forest[data-seq="freeze"] .ib-tsu-img {
-  animation: ibShiver 0.16s linear infinite;
-}
-.ib-forest[data-seq="grab"] .ib-tsu {
-  transform: translateY(6%) scale(0.72) rotate(-8deg);
-  opacity: 0;
-  transition:
-    transform 0.45s cubic-bezier(0.5, -0.4, 0.7, 0.5),
-    opacity 0.4s 0.15s;
-}
-.ib-forest[data-seq="pouch"] .ib-tsu,
-.ib-forest[data-seq="bye"] .ib-tsu {
-  opacity: 0;
-}
-.ib-forest[data-seq="pouch"] .ib-pouch,
-.ib-forest[data-seq="bye"] .ib-pouch {
-  opacity: 1;
-  transform: scale(1);
-}
-.ib-forest[data-seq="pouch"] .ib-pouch-foot,
-.ib-forest[data-seq="bye"] .ib-pouch-foot {
-  animation: ibWiggle 0.6s ease-in-out infinite;
-}
-.ib-forest[data-seq="bye"] .ib-pouch-tsu img {
-  animation: ibSadWave 1.2s ease-in-out infinite;
-  transform-origin: 50% 90%;
-}
-.ib-forest[data-seq="bye"] .ib-pouch {
-  animation: ibCarry 1.8s ease-in-out infinite;
 }
 
 /* 🎉 the escape */
@@ -879,9 +616,6 @@
 .ib-forest[data-seq="party"] .ib-gate-halo {
   opacity: 1;
   animation: ibHalo 1.4s ease-in-out infinite;
-}
-.ib-forest[data-seq="bright"] .ib-gate {
-  animation: ibGateWake 0.6s ease-out both;
 }
 .ib-forest[data-seq="open"] .ib-door.l,
 .ib-forest[data-seq="run"] .ib-door.l,
@@ -902,37 +636,11 @@
   transform-origin: 130px 150px;
   animation: ibRays 9s linear infinite;
 }
-.ib-forest[data-seq="run"] .ib-tsu {
-  left: 82%;
-  transform: scale(0.6);
-  opacity: 0;
-  transition:
-    left 1.2s cubic-bezier(0.4, 0, 0.5, 1),
-    transform 1.2s ease-in,
-    opacity 0.5s 0.8s;
-}
-.ib-forest[data-seq="party"] .ib-tsu {
-  left: 46%;
-  bottom: 14%;
-  width: 15%;
-  opacity: 1;
-  transform: none;
-  transition:
-    opacity 0.4s,
-    width 0.4s;
-}
-.ib-forest[data-seq="party"] .ib-tsu-img {
-  animation: ibDance 0.72s ease-in-out infinite;
-}
 .ib-forest[data-seq="party"] .ib-spirit {
   animation: ibSpiritJoy 0.7s ease-in-out infinite;
 }
 .ib-forest[data-seq="party"] .ib-spirit .ib-kodama-head {
   animation: ibRattleFast 0.42s ease-in-out infinite;
-}
-.ib-forest[data-seq="party"] .ib-ambush-tree,
-.ib-forest[data-seq="run"] .ib-ambush-tree {
-  animation: ibSway 2.4s ease-in-out infinite;
 }
 
 /* ---------- the end panel ---------- */
@@ -948,11 +656,6 @@
 .ib-start .ib-forest {
   max-width: 1120px;
   margin: 0 auto 0.6rem;
-}
-.ib-intro .ib-ambush-eyes {
-  /* a hint of who is waiting: the eyes blink in the dark of the big cedar every few seconds */
-  opacity: 0;
-  animation: ibPeek 6s 1.5s ease-in-out infinite;
 }
 @keyframes ibPeek {
   0%,
@@ -1444,22 +1147,6 @@ html.ua-tv .ib-card {
   .ib-end {
     animation: none !important;
   }
-  .ib-card-inner,
-  .ib-layer,
-  .ib-tsu,
-  .ib-ambush,
-  .ib-gate,
-  .ib-stones {
-    transition-duration: 0.01ms !important;
-  }
-  .ib-forest[data-seq="jump"] .ib-ambush-oni,
-  .ib-forest[data-seq="freeze"] .ib-ambush-oni,
-  .ib-forest[data-seq="grab"] .ib-ambush-oni,
-  .ib-forest[data-seq="pouch"] .ib-ambush-oni,
-  .ib-forest[data-seq="bye"] .ib-ambush-oni {
-    opacity: 1;
-    transform: none;
-  }
 }
 
 /* ---------- dark theme: the same forest, later in the evening ---------- */
@@ -1482,37 +1169,13 @@ html.ua-tv .ib-card {
   background: linear-gradient(180deg, #2f3a44, #253039);
   color: #f2efe6;
 }
-
-
 /* =========================================================
    POLISH (12 Nov 2026): light, leaves, dust, sparks, banner
    transform and opacity only, so it stays smooth on a school tablet
    ========================================================= */
 
 /* 💨 the dust puffs under Tsunagi's feet on every safe step */
-.ib-dust {
-  position: absolute;
-  left: 0;
-  right: 0;
-  bottom: 6%;
-  height: 0;
-  pointer-events: none;
-}
-.ib-dust i {
-  position: absolute;
-  bottom: 0;
-  left: 50%;
-  width: 18%;
-  aspect-ratio: 1;
-  border-radius: 50%;
-  background: radial-gradient(circle at 40% 40%, rgba(255, 246, 225, 0.95), rgba(214, 190, 150, 0.6) 60%, rgba(214, 190, 150, 0));
-  opacity: 0;
-  animation: ibPuff 0.7s 0.42s ease-out both;
-}
-.ib-dust i:nth-child(1) { --dx: -150%; --dy: -40%; }
-.ib-dust i:nth-child(2) { --dx: -90%; --dy: -90%; animation-delay: 0.46s; }
-.ib-dust i:nth-child(3) { --dx: 40%; --dy: -80%; animation-delay: 0.44s; }
-.ib-dust i:nth-child(4) { --dx: 100%; --dy: -30%; animation-delay: 0.48s; }
+
 
 /* ✨ the star burst on a safe card */
 .ib-sparks {
@@ -1634,17 +1297,10 @@ html.ua-tv .ib-card {
 .ib-forest[data-seq="jump"] .ib-flash {
   animation: ibFlash 0.55s ease-out both;
 }
-.ib-forest[data-seq="eyes"] .ib-ambush-eyes {
-  filter: drop-shadow(0 0 12px rgba(255, 80, 40, 0.95));
-}
 /* the oni springs out with real bounce */
-.ib-forest[data-seq="jump"] .ib-ambush-oni {
-  animation: ibOniJump 0.7s cubic-bezier(0.34, 1.56, 0.64, 1) both;
-}
+
 /* Tsunagi pops up out of the bundle before waving */
-.ib-forest[data-seq="pouch"] .ib-pouch-tsu img {
-  animation: ibPopUp 0.55s cubic-bezier(0.34, 1.56, 0.64, 1) both;
-}
+
 
 /* 🎊 the banner */
 .ib-banner {
@@ -1746,19 +1402,9 @@ html.ua-tv .ib-card {
   0%, 100% { transform: scale(1); }
   50% { transform: scale(1.07); }
 }
-
 /* 🌙 Calm keeps the story and the banner, drops the drifting */
-.ib-forest[data-fx="calm"] .ib-beams i,
-.ib-forest[data-fx="calm"] .ib-gate-glow,
-.ib-forest[data-fx="calm"] .ib-tsu-body {
-  animation: none;
-}
+
 @media (prefers-reduced-motion: reduce) {
-  .ib-card.chosen,
-  .ib-sparks i,
-  .ib-dust i {
-    animation: none !important;
-  }
   .ib-banner {
     animation: none !important;
     transform: translate(-50%, 0);
@@ -1805,61 +1451,9 @@ html.ua-tv .ib-card {
   100% { opacity: 1; transform: scale(1); }
 }
 /* 🏃 the chase round the big cedar: Tsunagi and the oni are drawn by the Chase loop (left, bottom, scale) */
-.ib-forest[data-seq="chase"] .ib-tsu,
-.ib-forest[data-seq="chase"] .ib-ambush-oni,
-.ib-forest[data-seq="chase"] .ib-ambush-eyes {
-  opacity: 0 !important;
-  animation: none !important;
-}
-.ib-forest[data-seq="chase"] .ib-ambush {
-  z-index: 2; /* the runners go behind it (z 1) and in front of it (z 5) */
-}
-.ib-forest[data-seq="chase"] .ib-ambush-tree {
-  animation: ibTreeShake 0.5s ease-in-out infinite;
-}
+
 .ib-forest[data-seq="chase"] {
   filter: saturate(0.92) brightness(0.97);
-}
-.ib-runner {
-  position: absolute;
-  bottom: 10%;
-  transform-origin: 50% 100%;
-  will-change: left, bottom, transform;
-  pointer-events: none;
-}
-.ib-run-tsu {
-  width: 11%;
-  min-width: 64px;
-  aspect-ratio: 1;
-}
-.ib-run-tsu img {
-  position: absolute;
-  inset: 0;
-  width: 100%;
-  height: auto;
-  filter: drop-shadow(0 6px 5px rgba(30, 40, 25, 0.3));
-  animation: ibPanic 0.22s ease-in-out infinite;
-}
-.ib-run-oni {
-  width: 13%;
-  min-width: 74px;
-}
-.ib-run-onibody {
-  display: block;
-  animation: ibOniRun 0.3s ease-in-out infinite;
-  transform-origin: 50% 100%;
-}
-.ib-run-onibody svg {
-  display: block;
-  width: 100%;
-  height: auto;
-}
-.ib-run-onibody .ib-oni-arm {
-  animation: ibOniWave 0.3s ease-in-out infinite alternate;
-}
-.ib-run-onibody .ib-oni-mouth {
-  transform-origin: 100px 94px;
-  animation: ibLaugh 0.36s ease-in-out infinite;
 }
 .ib-help,
 .ib-haha {
@@ -1920,6 +1514,348 @@ html.ua-fs .ib-game {
   .ib-say,
   .ib-help,
   .ib-haha {
+    animation: none !important;
+  }
+}
+
+/* =========================================================
+   v5 (12 Nov 2026): the camera stands still; Tsunagi and Ibaraki-dōji are moved by the stage in
+   games/ibarakiforest.tsx (left, bottom, transform written straight into the elements).
+   Depth, back to front:  sky · hills · path · wood (z 1) · far chase lane (z 2) · the four big cedars (z 3)
+                          · the gate (z 4) · Tsunagi on the path (z 5) · dust (z 6) · flowers and the near chase lane (z 7)
+   ========================================================= */
+.ib-forest {
+  --tsu: 9.5%; /* Tsunagi's standing height, as a share of the forest's WIDTH */
+  --oni: 11%;
+  --cedar: 12.5%;
+}
+.ib-layer {
+  position: absolute;
+  inset: 0;
+}
+.ib-mid {
+  z-index: 1;
+}
+.ib-near {
+  z-index: 7;
+  pointer-events: none;
+}
+.ib-stones {
+  position: absolute;
+  inset: auto 0 10% 0;
+  width: 100%;
+  height: 48%;
+}
+.ib-bushspot {
+  bottom: 13%; /* along the far edge of the path, behind her */
+}
+.ib-lamp {
+  bottom: 15%;
+}
+.ib-rockspot {
+  bottom: -3%;
+  width: 46px;
+}
+.ib-flowerspot {
+  width: 14px;
+}
+
+/* 🌲 the four big cedars Ibaraki-dōji hides in */
+.ib-hidetree {
+  position: absolute;
+  bottom: 12%;
+  width: var(--cedar);
+  min-width: 70px;
+  transform: translateX(-50%);
+  z-index: 3;
+  pointer-events: none;
+}
+.ib-hidetree-tree {
+  display: block;
+  transform-origin: 50% 100%;
+  animation: ibSway 8s ease-in-out infinite;
+}
+.ib-hidetree:nth-child(odd) .ib-hidetree-tree {
+  animation-duration: 10s;
+  animation-direction: reverse;
+}
+.ib-hidetree svg {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+.ib-hidetree[data-shake="1"] .ib-hidetree-tree {
+  animation: ibTreeShake 0.38s ease-in-out infinite;
+}
+.ib-hidetree-eyes {
+  position: absolute;
+  left: 24%;
+  bottom: 33%;
+  width: 52%;
+  opacity: 0;
+  filter: drop-shadow(0 0 6px rgba(255, 220, 120, 0.8));
+}
+.ib-hidetree-eyes svg {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+/* he peeks out now and then from the tree he is in */
+.ib-hidetree[data-oni="1"] .ib-hidetree-eyes {
+  animation: ibPeek 7s 1.2s ease-in-out infinite;
+}
+.ib-forest[data-seq="eyes"] .ib-hidetree[data-oni="1"] .ib-hidetree-eyes {
+  opacity: 1;
+  transform: scale(1.1);
+  filter: drop-shadow(0 0 10px rgba(255, 80, 40, 0.95));
+  animation: ibBlink 1.1s ease-in-out infinite;
+}
+
+/* ⛩️ the gate stands still and only glows brighter */
+.ib-gate {
+  position: absolute;
+  right: 4%;
+  bottom: 5%;
+  width: 13%;
+  min-width: 80px;
+  z-index: 4;
+  transform-origin: 50% 100%;
+}
+.ib-gate svg {
+  width: 100%;
+  height: auto;
+  display: block;
+}
+
+/* 🐻 Tsunagi: a box as wide as she is tall; her feet are on its bottom edge, in the middle */
+.ib-tsu {
+  position: absolute;
+  left: 8%;
+  bottom: 7%;
+  width: var(--tsu);
+  min-width: 52px;
+  aspect-ratio: 1;
+  z-index: 5;
+  transform: translateX(-50%);
+  transform-origin: 50% 100%;
+  pointer-events: none;
+  will-change: left, bottom, transform;
+}
+.ib-shadow,
+.ib-oni-shadow {
+  position: absolute;
+  left: 50%;
+  bottom: -5%;
+  width: 64%;
+  height: 12%;
+  border-radius: 50%;
+  background: radial-gradient(closest-side, rgba(45, 35, 15, 0.42), rgba(45, 35, 15, 0));
+  transform: translateX(-50%);
+}
+.ib-tsu-lift,
+.ib-tsu-body {
+  position: absolute;
+  inset: 0;
+}
+.ib-tsu-body {
+  transform-origin: 50% 100%;
+}
+.ib-tsu-img {
+  position: absolute;
+  left: 50%;
+  bottom: 0;
+  height: auto;
+  max-width: none;
+  display: block;
+  filter: drop-shadow(0 3px 3px rgba(30, 40, 25, 0.22));
+}
+.ib-tsu-body[data-anim="breathe"] {
+  animation: ibStand 3.2s ease-in-out infinite;
+}
+.ib-tsu-body[data-anim="cheer"] {
+  animation: ibCheerBob 0.7s ease-in-out 3;
+}
+.ib-tsu-body[data-anim="shiver"] {
+  animation: ibShiver 0.14s linear infinite;
+}
+.ib-tsu-body[data-anim="party"] {
+  animation: ibPartyHop 0.52s cubic-bezier(0.34, 1.56, 0.64, 1) both;
+}
+.ib-tsu-mark {
+  position: absolute;
+  top: -14%;
+  right: 2%;
+  z-index: 2;
+  font-size: clamp(1.2rem, 2.6vw, 2rem);
+  font-weight: 900;
+  color: #ffd84d;
+  -webkit-text-stroke: 2px #6b4a00;
+  opacity: 0;
+  transform: scale(0.4);
+}
+.ib-forest[data-seq="jump"] .ib-tsu-mark,
+.ib-forest[data-seq="freeze"] .ib-tsu-mark {
+  opacity: 1;
+  transform: scale(1);
+  animation: ibMark 0.4s cubic-bezier(0.2, 1.6, 0.4, 1) both;
+}
+@keyframes ibStand {
+  0%, 100% { transform: scale(1, 1); }
+  50% { transform: scale(1.012, 0.985); }
+}
+@keyframes ibCheerBob {
+  0%, 100% { transform: translateY(0); }
+  40% { transform: translateY(-6%); }
+}
+@keyframes ibPartyHop {
+  0% { transform: translateY(0) scale(1.06, 0.92); }
+  45% { transform: translateY(-16%) scale(0.96, 1.05); }
+  100% { transform: translateY(0) scale(1, 1); }
+}
+
+/* 👹 Ibaraki-dōji (moved by the stage) */
+.ib-oni {
+  position: absolute;
+  left: 50%;
+  bottom: 30%;
+  width: var(--oni);
+  min-width: 60px;
+  z-index: 2;
+  opacity: 0;
+  transform: translateX(-50%);
+  transform-origin: 50% 100%;
+  pointer-events: none;
+  will-change: left, bottom, transform;
+}
+.ib-oni-shadow {
+  width: 70%;
+  height: 10%;
+  bottom: -4%;
+  opacity: 0;
+}
+.ib-oni[data-mode="stand"] .ib-oni-shadow,
+.ib-oni[data-mode="run"] .ib-oni-shadow {
+  opacity: 1;
+}
+.ib-oni-lift,
+.ib-oni-body {
+  display: block;
+}
+.ib-oni-body {
+  transform-origin: 50% 100%;
+  transition: transform 0.25s ease;
+}
+.ib-oni-body svg {
+  display: block;
+  width: 100%;
+  height: auto;
+  transform: translateY(3.9%); /* the drawing's feet on the bottom edge */
+}
+.ib-oni .ib-oni-leg,
+.ib-oni .ib-oni-arm {
+  transform-box: fill-box;
+}
+.ib-oni .ib-oni-leg {
+  transform-origin: 50% 0;
+}
+.ib-oni .ib-oni-arm.l {
+  transform-origin: 100% 100%;
+}
+.ib-oni .ib-oni-arm.r {
+  transform-origin: 0 100%;
+}
+/* in the air: leaning into the jump, knees tucked */
+.ib-oni[data-mode="leap"] .ib-oni-body {
+  transform: rotate(-10deg);
+}
+.ib-oni[data-mode="leap"] .ib-oni-leg.l {
+  transform: rotate(28deg);
+}
+.ib-oni[data-mode="leap"] .ib-oni-leg.r {
+  transform: rotate(-28deg);
+}
+/* standing on the path, laughing, arms waving */
+.ib-oni[data-mode="stand"] .ib-oni-arm {
+  animation: ibOniWave 0.5s ease-in-out infinite alternate;
+}
+.ib-oni[data-mode="stand"] .ib-oni-mouth,
+.ib-oni[data-mode="run"] .ib-oni-mouth {
+  transform-origin: 100px 94px;
+  animation: ibLaugh 0.36s ease-in-out infinite;
+}
+/* running to the right: leaning forward, the legs and arms swinging in step with his strides */
+.ib-oni[data-mode="run"] .ib-oni-body {
+  transform: rotate(9deg);
+}
+.ib-oni[data-mode="run"] .ib-oni-leg.l {
+  animation: ibLegSwing 0.29s ease-in-out infinite alternate;
+}
+.ib-oni[data-mode="run"] .ib-oni-leg.r {
+  animation: ibLegSwing 0.29s ease-in-out infinite alternate-reverse;
+}
+.ib-oni[data-mode="run"] .ib-oni-arm.l {
+  animation: ibArmSwing 0.29s ease-in-out infinite alternate-reverse;
+}
+.ib-oni[data-mode="run"] .ib-oni-arm.r {
+  animation: ibArmSwing 0.29s ease-in-out infinite alternate;
+}
+@keyframes ibLegSwing {
+  from { transform: rotate(-24deg); }
+  to { transform: rotate(24deg); }
+}
+@keyframes ibArmSwing {
+  from { transform: rotate(-20deg); }
+  to { transform: rotate(16deg); }
+}
+.ib-oni .ib-haha {
+  bottom: 104%;
+}
+
+/* 💨 dust from every footfall */
+.ib-dust-layer {
+  position: absolute;
+  inset: 0;
+  z-index: 6;
+  pointer-events: none;
+}
+.ib-puff {
+  position: absolute;
+  width: calc(2.6% * var(--s, 1));
+  aspect-ratio: 1.7;
+  border-radius: 50%;
+  background: radial-gradient(closest-side, rgba(252, 244, 222, 0.95), rgba(214, 190, 146, 0.55) 60%, rgba(214, 190, 146, 0));
+  transform: translate(-50%, 45%) scale(0.4);
+  animation: ibPuff2 0.6s ease-out forwards;
+}
+@keyframes ibPuff2 {
+  to {
+    transform: translate(-50%, 10%) scale(1.7);
+    opacity: 0;
+  }
+}
+
+/* phones: everybody a little bigger, so they are easy to see in the taller picture */
+@media (max-width: 760px) {
+  .ib-forest {
+    --tsu: 13%;
+    --oni: 15%;
+    --cedar: 16%;
+  }
+}
+
+/* 🌙 Calm and reduced motion */
+.ib-forest[data-fx="calm"] .ib-beams i,
+.ib-forest[data-fx="calm"] .ib-gate-glow,
+.ib-forest[data-fx="calm"] .ib-hidetree-tree {
+  animation: none;
+}
+@media (prefers-reduced-motion: reduce) {
+  .ib-card-inner {
+    transition-duration: 0.01ms !important;
+  }
+  .ib-card.chosen,
+  .ib-sparks i,
+  .ib-puff {
     animation: none !important;
   }
 }
