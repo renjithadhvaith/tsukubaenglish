@@ -594,3 +594,31 @@ this sandbox only. **Not changed**: radarMastery CONCEPT_EX "Into the hole" hint
 - Picture / 日本語 questions now have 4 choices (A–D): the answer + 3 other words with different pictures (this unit
   first, then the whole book: `choicesFor`). Wrong = red, crossed out, disabled; right = green + the word is said;
   the result goes to ctx.record. "👀 Show the answer" stays for the teacher.
+
+## 13 Nov 2026 (later): 🔍 Guided Discovery in My Game Cinema
+- In ▶ Whole game the replay now STOPS by itself before every verified learning event of the student (🔵 missed
+  opportunity, 🔴 blunder, 🟡 costly decision). "Tsunagi has spotted something!" appears under Tsunagi with
+  🔍 Explore this position. A hold on the replay clock (`MotionPlayer.hold/release`, `beat.held`) keeps it there:
+  Play, ▶|, Move ⏩, the scrubber, the timeline, Chapter ▶ and the chapter strip cannot pass it. ⬅ / ◀ still work.
+- Explore → the SAME board slot becomes the teaching surface (the replay clock stays frozen; the demo has its own
+  temporary clock): Tsunagi shows the idea (hypothetical moves labelled 💭 WHAT COULD HAVE HAPPENED), the board returns
+  to 🎬 ACTUAL GAME, then the student taps every glowing clue stage by stage (key piece → targets → landing square; for a
+  blunder: their dangerous piece → your piece in danger → where it lands → the better move in purple). Wrong taps get a
+  soft grey answer and never count; clues of later stages do not count early. Optional question (answer or skip) →
+  "Excellent! You discovered all the clues!" → ▶ Continue the game (the real next move is played).
+- Exit is always possible; the clues found are kept in the cinema log `K('cinema').games[gid].disc[momentId]`
+  (`loadDiscovery` / `saveDiscovery` in cinemaInsights.ts) and the event stays locked until finished. NOT mastery: nothing
+  goes to the Chess Mastery System.
+- `guidedDiscovery.ts`: `detectTactic` verifies the pattern on the real position (fork of any piece, absolute/relative pin,
+  skewer, discovered attack/check, double check, checkmate, back-rank mate, mating attack and material won along the
+  stored line, hanging piece, winning capture, removing the defender, overloaded defender, promotion, check + attack).
+  Nothing verifiable → a simpler "key piece + where it goes" discovery. No best move / reply → no discovery (no lock).
+  `validateDiscovery` checks every clue against its FEN and every attack line in its position.
+- Colours (cinema.css): gold opportunity · blue useful piece · red danger · cyan attack line · green found · purple
+  alternative. Glows: halo + outline on the piece (`data-glow`), square glows, animated dashed arrows; still with
+  "reduce motion".
+- Not auto-detected (they fall back to the simpler explanation): deflection, decoy. Not gated: strong / combination /
+  turning-point markers (they open the old event card).
+- Files (all `src/arcade/motion/`): new guidedDiscovery.ts, GuidedDiscoveryMode.tsx, discoveryFixtures.ts,
+  guidedDiscovery.test.ts, discovery.test.tsx; changed motionEngine.ts, ChessLessonBoard.tsx, ChessLessonPlayer.tsx,
+  GameCinema.tsx, cinemaInsights.ts, cinema.css, cinema.test.tsx (the timeline-marker test now opens the discovery).
