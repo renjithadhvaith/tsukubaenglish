@@ -651,3 +651,7 @@ this sandbox only. **Not changed**: radarMastery CONCEPT_EX "Into the hole" hint
 - Not done: teacher locks do not apply inside the albums (all 16 units open); no American-voice clips were made for
   the comic lines (they use the voice pack when a line matches, otherwise the tablet voice) — the lines are in ecData.ts
   if you want a Colab TSV.
+- 14 Nov (fix): the GitHub upload put the 11 files straight into src/arcade/components/ (no tsunagiplanet/ folder), so
+  "Imports resolve" failed. The files now LIVE THERE, flat: src/arcade/components/{open.ts, TsunagiPlanet.tsx,
+  PlanetComic.tsx, CardMaker.tsx, cardPaint.ts, comicArt.tsx, planetArt.tsx, ecData.ts, ecData.test.ts, planet.test.tsx,
+  tsunagiplanet.css}; their imports use ../lib, ../data, ../games, ./ui; tsukubastage.tsx imports './open'.
