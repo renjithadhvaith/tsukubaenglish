@@ -1,0 +1,75 @@
+/* 🎬 My Game Cinema (Nov 2026). Built on theatre.css + radar.css and the app's colour variables. The board stays the
+   main visual: the cinema adds only a chapter strip, an honesty badge, a timeline and a few cards. */
+.gc-wrap{ max-width:80rem; margin:0 auto; }
+.gc-hero h2{ margin:.1rem 0; }
+.gc-prep{ max-width:34rem; margin:1.5rem auto; }
+.gc-list{ list-style:none; padding:0; margin:.6rem 0; display:grid; gap:.5rem; }
+.gc-item{ display:flex; align-items:center; justify-content:space-between; gap:.7rem; padding:.6rem .8rem; background:var(--u-card); border:3px solid var(--u-line); border-radius:16px; box-shadow:0 3px 0 var(--u-shade); }
+.gc-item > div{ display:flex; flex-direction:column; gap:.15rem; min-width:0; }
+.gc-item b{ overflow-wrap:anywhere; }
+.gc-item .u-btn{ flex:0 0 auto; }
+
+/* the header */
+.gc-head-top{ display:flex; align-items:center; gap:.5rem; }
+.gc-head h3{ margin:0 0 .25rem; font-family:var(--u-display); font-size:clamp(1.05rem,2.6vw,1.35rem); overflow-wrap:anywhere; }
+.gc-players{ display:flex; flex-wrap:wrap; gap:.3rem 1.2rem; margin:.1rem 0; }
+.gc-src{ opacity:.85; }
+
+/* chapter strip: one line, scrolls sideways on phones (never the page) */
+.gc-chapters{ display:flex; gap:.3rem; overflow-x:auto; padding:.2rem .05rem .45rem; margin:.4rem 0; scrollbar-width:thin; }
+.gc-chapters .rb-tab{ flex:0 0 auto; white-space:nowrap; min-height:2.4rem; }
+.gc-chapters .rb-tab.empty{ opacity:.6; }
+.gc-toast{ margin:.3rem 0; padding:.45rem .7rem; border-radius:12px; background:var(--u-soft); font-weight:700; }
+
+/* the honesty badge above every board */
+.gc-badge{ margin:.05rem auto .3rem; width:max-content; max-width:100%; text-align:center; font-weight:900; font-size:.85rem; padding:.12rem .7rem; border-radius:999px; border:2px solid; }
+.gc-badge.g{ color:#13663f; border-color:#2fb36b; background:rgba(47,179,107,.12); }
+.gc-badge.h{ color:#5b21b6; border-color:#8b5cf6; background:repeating-linear-gradient(45deg,rgba(139,92,246,.14) 0 8px,rgba(139,92,246,.05) 8px 16px); }
+.gc-ctl{ display:flex; flex-wrap:wrap; gap:.3rem; }
+.gc-ctl .u-btn{ min-height:2.4rem; padding:.2rem .6rem; font-size:.88rem; }
+
+/* the timeline */
+.gc-tl{ margin:.8rem 0 .2rem; padding:.5rem .6rem .3rem; background:var(--u-card); border:3px solid var(--u-line); border-radius:16px; }
+.gc-tl-bar{ position:relative; height:1.6rem; border-radius:999px; overflow:hidden; cursor:pointer; background:var(--u-soft); }
+.gc-seg{ position:absolute; top:0; bottom:0; display:flex; align-items:center; justify-content:center; font-size:.7rem; font-weight:800; color:#1f2433; white-space:nowrap; overflow:hidden; }
+.gc-seg.o{ background:#cfe8ff; } .gc-seg.m{ background:#ffe3b8; } .gc-seg.e{ background:#d9f2d0; }
+.gc-head-line{ position:absolute; top:0; bottom:0; width:3px; margin-left:-1.5px; background:#1f2433; border-radius:2px; }
+.gc-tl-marks{ position:relative; height:2.3rem; }
+.gc-mark{ position:absolute; top:.15rem; transform:translateX(-50%); width:2rem; height:2rem; border-radius:50%; border:3px solid var(--c); background:var(--u-card); font-size:.95rem; line-height:1; display:grid; place-items:center; cursor:pointer; box-shadow:0 2px 0 var(--u-shade); padding:0; }
+.gc-mark:hover, .gc-mark:focus-visible{ transform:translateX(-50%) scale(1.12); z-index:2; }
+.gc-mark.k-turn{ border-style:dashed; }
+.gc-tl-marks.two{ height:4.4rem; }
+.gc-mark.low{ top:2.2rem; }
+.gc-legend{ display:flex; flex-wrap:wrap; gap:.2rem .8rem; margin:.15rem 0 0; }
+.gc-event{ border-left:8px solid var(--c); margin-top:.5rem; }
+.gc-ev-h{ display:flex; align-items:center; gap:.4rem; flex-wrap:wrap; margin:0 0 .3rem; }
+.gc-ev-h .u-btn{ margin-left:auto; }
+.gc-compare{ margin-top:.6rem; width:100%; }
+.gc-compare th[scope=row]{ text-align:left; font-weight:700; }
+.gc-twopick .u-row{ flex-wrap:wrap; }
+.gc-note{ display:flex; flex-direction:column; gap:.4rem; }
+
+/* takeaways */
+.gc-take-h{ display:flex; align-items:flex-end; gap:.6rem; flex-wrap:wrap; }
+.gc-take-h h3{ margin:0; }
+.gc-takes{ display:grid; grid-template-columns:repeat(auto-fit,minmax(min(100%,15rem),1fr)); gap:.55rem; margin:.6rem 0; }
+.gc-take{ padding:.55rem .7rem; border-radius:14px; background:var(--u-soft); }
+.gc-take p{ margin:.1rem 0; }
+.gc-practise{ padding:.6rem .8rem; border:3px dashed var(--u-line); border-radius:16px; margin:.4rem 0; }
+
+/* insights */
+.gc-levels{ display:flex; flex-wrap:wrap; gap:.3rem 1rem; margin:.4rem 0 .6rem; }
+.gc-pat-h{ display:flex; flex-wrap:wrap; align-items:center; gap:.5rem; margin:0 0 .2rem; }
+.gc-lv{ font-size:.8rem; font-weight:800; padding:.1rem .55rem; border-radius:999px; background:var(--u-soft); }
+.gc-pat.lv-confirmed{ border-color:#e5484d; } .gc-pat.lv-possible{ border-color:#e8b923; } .gc-pat.lv-improving{ border-color:#2fb36b; }
+.gc-ex{ display:flex; flex-wrap:wrap; gap:.6rem; margin:.4rem 0; }
+.gc-exb{ width:min(100%,11rem); display:flex; flex-direction:column; gap:.2rem; }
+
+@media (max-width: 760px){
+  .gc-item{ flex-direction:column; align-items:stretch; }
+  .gc-mark{ width:1.8rem; height:1.8rem; font-size:.85rem; }
+  .gc-ctl .u-btn{ flex:1 1 calc(50% - .3rem); }
+}
+@media (prefers-reduced-motion: reduce){
+  .gc-mark, .gc-mark:hover, .gc-mark:focus-visible{ transition:none; transform:translateX(-50%); }
+}

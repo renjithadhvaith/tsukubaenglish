@@ -25,6 +25,12 @@ type Props = {
   C: Compiled; title: string; icon?: string; sub?: string; flip?: boolean; boardTitles?: string[]; mode?: 'watch' | 'build';
   speed?: number; autoplay?: boolean; endNote?: string;
   onComplete?: (res: AskResult[]) => void; onProve?: () => void; proveLabel?: string; onExit: () => void; exitLabel?: string; extraEnd?: any;
+  /** 🎬 Game Cinema extras (all optional; the theatre's lessons keep the defaults):
+      showPhases = the Discover…Verify strip · allowHints = hint button (false: "Replay without hints")
+      controlsExtra / footer = extra UI drawn on every beat · boardBadge = a label above a board at time t
+      ("actual game" / "hypothetical line") · onPlayer = the lesson clock, for outside navigation (timeline) */
+  showPhases?: boolean; allowHints?: boolean; controlsExtra?: (p: MotionPlayer, b: Beat) => any; footer?: (p: MotionPlayer, b: Beat) => any;
+  boardBadge?: (board: number, t: number) => any; onPlayer?: (p: MotionPlayer) => void;
 };
 
 const emph = (text: string, keys?: string[]) => {
@@ -33,9 +39,10 @@ const emph = (text: string, keys?: string[]) => {
   return text.split(re).map((part, i) => (keys.includes(part) ? <b key={i} className="lt-key">{part}</b> : part));
 };
 
-export function ChessLessonPlayer({ C, title, icon = '🎭', sub, flip = false, boardTitles = [], mode = 'watch', speed = 1, autoplay = true, endNote, onComplete, onProve, proveLabel = '🧪 Have I really learned it?', onExit, exitLabel = '⬅ Lessons', extraEnd }: Props) {
+export function ChessLessonPlayer({ C, title, icon = '🎭', sub, flip = false, boardTitles = [], mode = 'watch', speed = 1, autoplay = true, endNote, onComplete, onProve, proveLabel = '🧪 Have I really learned it?', onExit, exitLabel = '⬅ Lessons', extraEnd, showPhases = true, allowHints = true, controlsExtra, footer, boardBadge, onPlayer }: Props) {
   const player = useMemo(() => new MotionPlayer(C, { speed }), [C]); // eslint-disable-line react-hooks/exhaustive-deps
   useEffect(() => () => player.destroy(), [player]);
+  useEffect(() => { if (onPlayer) onPlayer(player); }, [player]); // eslint-disable-line react-hooks/exhaustive-deps
   const [beat, setBeat] = useState<Beat>(() => player.beat());
   useLayoutEffect(() => player.onBeat(setBeat), [player]);
   useEffect(() => { if (autoplay) { const t = setTimeout(() => player.play(), 350); return () => clearTimeout(t); } return undefined; }, [player, autoplay]);
@@ -65,7 +72,7 @@ export function ChessLessonPlayer({ C, title, icon = '🎭', sub, flip = false, 
   const right = (note: string) => { record(true, false); setQ(x => ({ ...x, done: 'ok', note, wrong: '' })); react(answerReaction(true, q.tries === 0 && q.hints === 0)); sfx.good(); };
   /* a wrong answer: say what the student probably thought and why it fails, show the next hint, let them try again.
      The solution is never shown automatically; "Show me" unlocks only after a real try (or all hints). */
-  const wrong = (why: string, extra: any = {}) => { const n = W ? Math.min(W.ask.hints.length, q.tries + 1) : 0; setQ(x => ({ ...x, tries: x.tries + 1, hints: Math.max(x.hints, n), wrong: why, ...extra })); react('comfort'); sfx.bad(); };
+  const wrong = (why: string, extra: any = {}) => { const n = W && allowHints ? Math.min(W.ask.hints.length, q.tries + 1) : 0; setQ(x => ({ ...x, tries: x.tries + 1, hints: Math.max(x.hints, n), wrong: why, ...extra })); react('comfort'); sfx.bad(); };
   const showMe = () => {
     if (!W) return; record(false, true); const a = W.ask; let note = '';
     if (a.kind === 'move') { const B = new Board(W.fen); const m = B.moves().find(x => uci(x) === a.sol[0]); note = m ? `The move: ${B.san(m)}.` : ''; setQ(x => ({ ...x, done: 'shown', note, arrows: m ? [{ from: m.from, to: m.to, color: 'green' }] : [], sel: null })); }
@@ -131,11 +138,12 @@ export function ChessLessonPlayer({ C, title, icon = '🎭', sub, flip = false, 
   return (
     <div className={'lt-wrap' + (two ? ' two' : '')} onKeyDown={onKey} tabIndex={-1}>
       <div className="lt-head"><button className="u-btn lt-x" onClick={onExit} aria-label="Back">⬅</button><h3>{icon} {title}</h3>{sub && <span className="u-small">{sub}</span>}<span className="lt-step u-small" aria-live="off">Step {beat.step + (beat.ended ? 0 : 1)}/{beat.steps}</span></div>
-      <ol className="lt-phases" aria-label="Lesson steps" ref={phaseBar}>{PHASES.map(p => { const cur = beat.ended ? 'verify' : W ? 'predict' : beat.phase; const i = PHASES.indexOf(p), c = PHASES.indexOf(cur as Phase); return <li key={p} className={p === cur ? 'on' : i < c ? 'done' : ''} aria-current={p === cur ? 'step' : undefined}>{PH[p]}</li>; })}</ol>
+      {showPhases && <ol className="lt-phases" aria-label="Lesson steps" ref={phaseBar}>{PHASES.map(p => { const cur = beat.ended ? 'verify' : W ? 'predict' : beat.phase; const i = PHASES.indexOf(p), c = PHASES.indexOf(cur as Phase); return <li key={p} className={p === cur ? 'on' : i < c ? 'done' : ''} aria-current={p === cur ? 'step' : undefined}>{PH[p]}</li>; })}</ol>}
       <div className="lt-stage">
         <div className="lt-boards">
           {Array.from({ length: C.boards }, (_, b) => <div key={b} className="lt-bcol">
             {boardTitles[b] && <p className={'lt-btitle b' + b}>{boardTitles[b]}</p>}
+            {boardBadge && boardBadge(b, beat.t)}
             <LessonBoard player={player} board={b} flip={flip} annotations={ann} onTap={W && W.board === b && !q.done ? tap : undefined} sel={W && W.board === b ? q.sel : null} dots={dotsFor(b)} extra={extraFor(b)} label={two ? `${boardTitles[b] || 'Board ' + (b + 1)}` : 'Lesson board'} />
           </div>)}
           {!two && playedNow.length > 0 && <p className="lt-moves u-small" aria-label="Moves so far">{playedNow.slice(-8).join(' · ')}</p>}
@@ -157,8 +165,8 @@ export function ChessLessonPlayer({ C, title, icon = '🎭', sub, flip = false, 
             {q.hints > 0 && !q.done && <ul className="lt-hints">{W.ask.hints.slice(0, q.hints).map((h, i) => <li key={i}>💡 {h}</li>)}</ul>}
             {q.done && <p className={'lt-why ' + (q.done === 'ok' ? 'ok' : '')}>{q.done === 'ok' ? '✅ ' : '👀 '}{q.note}</p>}
             <div className="u-row">
-              {!q.done && <button className="u-btn" onClick={hint} disabled={q.hints >= W.ask.hints.length}>💡 Hint {q.hints}/{W.ask.hints.length}</button>}
-              {!q.done && <button className="u-btn rb-skip" onClick={showMe} disabled={q.tries === 0 && q.hints < W.ask.hints.length} title={q.tries === 0 && q.hints < W.ask.hints.length ? 'Have a go first — a wrong try is fine.' : ''}>👀 Show me</button>}
+              {!q.done && allowHints && <button className="u-btn" onClick={hint} disabled={q.hints >= W.ask.hints.length}>💡 Hint {q.hints}/{W.ask.hints.length}</button>}
+              {!q.done && <button className="u-btn rb-skip" onClick={showMe} disabled={q.tries === 0 && (!allowHints || q.hints < W.ask.hints.length)} title={q.tries === 0 && (!allowHints || q.hints < W.ask.hints.length) ? 'Have a go first — a wrong try is fine.' : ''}>👀 Show me</button>}
               {q.done && <button className="u-btn u-main lt-go" onClick={goOn} autoFocus>Continue ▶</button>}
             </div>
           </div>}
@@ -169,6 +177,7 @@ export function ChessLessonPlayer({ C, title, icon = '🎭', sub, flip = false, 
             <button className="u-btn" onClick={() => player.next()} disabled={!!W} aria-label="Next step" title="Next step">▶|</button>
             <label className="lt-speed">🐢<select value={beat.speed} onChange={e => player.setSpeed(+e.target.value)} aria-label="Speed">{SPEEDS.map(s => <option key={s} value={s}>{s}×</option>)}</select></label>
           </div>
+          {controlsExtra && controlsExtra(player, beat)}
           <input ref={range} className="lt-range" type="range" min={0} max={Math.round(C.dur)} step={10} defaultValue={0} aria-label="Lesson position" />
           <div className="lt-toggles">
             <button className={'rb-tab' + (ann ? ' on' : '')} aria-pressed={ann} onClick={() => setAnn(a => !a)}>🏷️ Annotations</button>
@@ -178,6 +187,7 @@ export function ChessLessonPlayer({ C, title, icon = '🎭', sub, flip = false, 
           {xray && <p className="u-small lt-note">🔦 X-ray shows the lines of every rook, bishop and queen, through the first piece in the way. It is a drawing — the rules do not change.</p>}
         </aside>
       </div>
+      {footer && footer(player, beat)}
       {beat.ended && <div className="rb-card lt-end">
         <h3>🏁 {mode === 'build' ? 'Combination built!' : 'Lesson complete'}</h3>
         {asked.length > 0 && <div className="rh-stats hc-stats"><div><b>{ok1}/{asked.length}</b><span>right first time</span></div><div><b>{asked.filter(r => r.ok).length}</b><span>solved</span></div><div><b>{asked.reduce((n, r) => n + r.hints, 0)}</b><span>hints</span></div></div>}

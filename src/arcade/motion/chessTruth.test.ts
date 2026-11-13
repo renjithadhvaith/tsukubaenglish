@@ -25,7 +25,7 @@ describe('🎭 exact endgame truth (king + pawn v king)', () => {
   });
   it('every K+P exercise in Chess Mastery has only winning answers (and at least one)', () => {
     for (const c of CONCEPT_EX.filter(c => isKPK(c.fen))) { const W = winning(c.fen); expect(W.length, c.title).toBeGreaterThan(0); for (const s of c.sol) expect(W, `${c.title}: ${s}`).toContain(s); }
-  });
+  }, 20000); /* exact K+P search: ~5 s alone, slower while other engine tests run in parallel (the 5 s default made it flaky) */
   it('the endgame lesson’s claims are proven', () => {
     const C = compiledLesson('endgame'); const opp = C.asks.find(a => a.ask.id === 'end-opp'); expect(opp.ask.sol.sort()).toEqual(winning(opp.fen).sort());
     const catchQ = C.asks.find(a => a.ask.id === 'end-catch'); expect(kpk(catchQ.fen)).toBe('draw'); /* Black to move inside the square: it is a draw */

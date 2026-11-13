@@ -87,6 +87,7 @@ export function ChessLessonTheatre({ K, store, owner, skill = null, onGo, onPoin
       </div>
       {err && <p className="rb-err" role="alert">⚠️ {err}</p>}
       <section className="rb-card lt-sec"><h3 className="rb-h">🎯 From your games <span lang="ja" className="u-small">自分の対局から</span></h3>
+        {onGo && <p className="u-small">🎬 Want to watch a WHOLE game of yours as a story? <button className="u-btn hc-tiny" onClick={() => onGo('cinema')}>🎬 My Game Cinema</button></p>}
         {!mine.length ? <p className="u-small">No analysed mistakes in this profile yet. Review a game in Blunder Radar first — the theatre only uses your real games, never made-up ones.</p> : <>
           {recurring && <div className="lt-rec"><p><b>🔁 My recurring mistake:</b> {recurring.name} <span className="u-small">· {recurring.text}</span></p><button className="u-btn u-main" disabled={!!busy} onClick={() => openPersonal('recurring', null)}>{busy === 'recurring' ? '⏳ Preparing…' : `▶ Watch ${recurring.examples.length} games side by side`}</button></div>}
           <div className="lt-mlist">{mine.slice(0, 6).map(M => { const v = log.personal[`replay:${M.rec.id}`];
@@ -150,8 +151,8 @@ function DangerTool({ mine, onExit }: { mine: Mistake[]; onExit: () => void }) {
 
 /* ---------------- 🧪 Wrong Move Laboratory ---------------- */
 type Tried = { u: string; san: string; label: string; reply: string; why: string; score: number };
-function LabTool({ mine, onExit }: { mine: Mistake[]; onExit: () => void }) {
-  const list = useMemo(() => [...mine.slice(0, 4).map(M => ({ fen: M.fen, title: `Your game · ${M.moveNo} (you played ${M.san})`, note: `${M.date}` })), ...LAB_POS], [mine]);
+export function LabTool({ mine, onExit, extra = [] }: { mine: Mistake[]; onExit: () => void; extra?: { fen: string; title: string; note: string }[] }) {
+  const list = useMemo(() => [...extra, ...mine.slice(0, 4).map(M => ({ fen: M.fen, title: `Your game · ${M.moveNo} (you played ${M.san})`, note: `${M.date}` })), ...LAB_POS], [mine, extra]);
   const [i, setI] = useState(0); const P = list[i] || LAB_POS[0];
   const base = useMemo(() => compile('lab-base', [{ t: 'scene', fen: P.fen }]), [P.fen]);
   const [exp, setExp] = useState<{ C: Compiled; r: Tried } | null>(null); const [tried, setTried] = useState<Tried[]>([]); const [sel, setSel] = useState<number | null>(null); const [busy, setBusy] = useState(false);
@@ -191,12 +192,12 @@ function LabTool({ mine, onExit }: { mine: Mistake[]; onExit: () => void }) {
 }
 
 /* ---------------- 🧪 Have I really learned it? ---------------- */
-function Prove({ store, K, skills, fens, onPoints, onMastery, onExit }: { store: any; K: any; skills: string[]; fens: string[]; onPoints?: (n: number) => void; onMastery?: () => void; onExit: () => void }) {
+export function Prove({ store, K, skills, fens, onPoints, onMastery, onExit, backLabel = '⬅ Theatre' }: { store: any; K: any; skills: string[]; fens: string[]; onPoints?: (n: number) => void; onMastery?: () => void; onExit: () => void; backLabel?: string }) {
   const valid = skills.filter(s => SKILL_BY_ID[s]); const [skill, setSkill] = useState(valid[0] || '');
   const [run, setRun] = useState<{ it: any; tasks: any[] } | null>(null); const [after, setAfter] = useState<any>(null);
   useEffect(() => { if (skill) setRun(proofTasks(store, K, skill, fens, 3)); }, [skill]); // eslint-disable-line react-hooks/exhaustive-deps
   if (!skill) return <div className="rb-wrap"><p>No Chess Mastery skill is linked to this lesson.</p><button className="u-btn" onClick={onExit}>⬅ Back</button></div>;
-  if (after) { const S = STATUS_INFO[after.status]; return <div className="rb-wrap"><div className="rb-card u-center lt-end"><TsunagiStill r={after.recentOk ? 'trophy' : 'encourage'} size={96} /><h3>🧪 {SKILL_BY_ID[skill].en}</h3><p className="hc-headline">{S.icon} {S.en} <span lang="ja" className="u-small">{S.ja}</span></p><p className="rh-verdict">{after.text}</p><p className="u-small">Recorded as an independent test in 🏆 Chess Mastery: new positions, no hints. Mastery needs repeated success on different days — and then in your real games.</p><div className="u-row">{onMastery && <button className="u-btn u-main" onClick={onMastery}>🏆 Open Chess Mastery</button>}<button className="u-btn" onClick={onExit}>⬅ Theatre</button></div></div></div>; }
+  if (after) { const S = STATUS_INFO[after.status]; return <div className="rb-wrap"><div className="rb-card u-center lt-end"><TsunagiStill r={after.recentOk ? 'trophy' : 'encourage'} size={96} /><h3>🧪 {SKILL_BY_ID[skill].en}</h3><p className="hc-headline">{S.icon} {S.en} <span lang="ja" className="u-small">{S.ja}</span></p><p className="rh-verdict">{after.text}</p><p className="u-small">Recorded as an independent test in 🏆 Chess Mastery: new positions, no hints. Mastery needs repeated success on different days — and then in your real games.</p><div className="u-row">{onMastery && <button className="u-btn u-main" onClick={onMastery}>🏆 Open Chess Mastery</button>}<button className="u-btn" onClick={onExit}>{backLabel}</button></div></div></div>; }
   if (!run) return <div className="rb-wrap"><p>⏳ Preparing new positions…</p></div>;
   if (!run.tasks.length) return <div className="rb-wrap"><div className="rb-card"><h3>🧪 {SKILL_BY_ID[skill].en}</h3><p>There is no NEW position for this skill right now (the ones you just watched do not count). Practise it in 🏆 Chess Mastery, where new positions come from your games and the puzzle sets.</p>{valid.length > 1 && <div className="u-row">{valid.map(s => <button key={s} className={'rb-tab' + (s === skill ? ' on' : '')} onClick={() => setSkill(s)}>{SKILL_BY_ID[s].en}</button>)}</div>}<div className="u-row">{onMastery && <button className="u-btn u-main" onClick={onMastery}>🏆 Chess Mastery</button>}<button className="u-btn" onClick={onExit}>⬅ Back</button></div></div></div>;
   return <div>

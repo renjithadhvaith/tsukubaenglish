@@ -46,13 +46,18 @@ export function markDone(store: Store, K: (k: string) => string, id: string, ski
   if (personal) { const p = L.personal[id] || { views: 0, done: 0, last: 0 }; L.personal[id] = { ...p, done: p.done + 1, last: now }; }
   else { const l = L.lessons[id] || blank(); L.lessons[id] = { ...l, done: l.done + 1, last: now, asks: l.asks + res.length, ok: l.ok + res.filter(r => r.ok).length, first: l.first + res.filter(r => r.firstTry).length, hints: l.hints + res.reduce((n, r) => n + r.hints, 0) }; }
   save(store, K, L);
+  return guidedToMastery(store, K, id, skills, res, now, personal);
+}
+/** board questions (find the move / tap the square) → GUIDED attempts in the Chess Mastery System (never independent:
+    the student has just watched the idea). Shared by the theatre and 🎬 My Game Cinema. Choice questions are not sent. */
+export function guidedToMastery(store: Store, K: (k: string) => string, id: string, skills: string[], res: AskResult[], now = Date.now(), own = false, label = '🎭 Lesson Theatre'): { guided: number } {
   const board = res.filter(r => (r.kind === 'move' || r.kind === 'square') && r.fen);
   const bySkill = new Map<string, AskResult[]>(); for (const r of board) { const s = r.skill && SKILL_BY_ID[r.skill] ? r.skill : skills.find(x => SKILL_BY_ID[x]); if (!s) continue; (bySkill.get(s) || bySkill.set(s, []).get(s)!).push(r); }
   let book = loadBook(store, K); let n = 0;
   bySkill.forEach((list, skill) => {
     const area = CATS[SKILL_BY_ID[skill].cat].area;
-    const it: QueueItem = { id: `theatre-${id}-${skill}`, kind: 'guided', skill, stage: 'guided', n: list.length, min: 0, why: 'Lesson Theatre', label: '🎭 Lesson Theatre', hints: true, priority: 0 };
-    const items = list.map(r => ({ id: `${id}-${r.id}`, kind: r.kind === 'move' ? 'best' : 'threat', area, fen: r.fen, own: personal, ok: r.ok && !r.shown, hints: r.hints, tries: r.tries, ms: r.ms, skillId: skill }));
+    const it: QueueItem = { id: `theatre-${id}-${skill}`, kind: 'guided', skill, stage: 'guided', n: list.length, min: 0, why: label.replace(/^\S+\s/, ''), label, hints: true, priority: 0 };
+    const items = list.map(r => ({ id: `${id}-${r.id}`, kind: r.kind === 'move' ? 'best' : 'threat', area, fen: r.fen, own, ok: r.ok && !r.shown, hints: r.hints, tries: r.tries, ms: r.ms, skillId: skill }));
     book = applyItems(book, it, items as any, now); n += items.length;
   });
   if (n) saveBook(store, K, book);
