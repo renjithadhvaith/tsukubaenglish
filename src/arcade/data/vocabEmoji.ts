@@ -151,6 +151,28 @@ export const VOCAB_ART: Record<string, VocabArt> = {
   'refuse': { file: 'eco-refuse', kind: 'action', emoji: ['🚫'], alt: 'a child saying no thank you to a plastic bag' },
   /* 💬 talk tools */
   'sorry? / pardon': { file: 'talk-pardon', kind: 'social', emoji: ['👂'], alt: 'a child cupping an ear to hear again' },
+  /* ── Batch 4 (2026-11-13): pictures that were unclear or wrong ── */
+  /* 🏃 verbs: 🥢🍚 / 👀 / 😄 / 🎲 (dice for “play”!) / 👀📺 were guesses; the watch ⌚ (wristwatch) keeps its emoji */
+  'eat': { file: 'act-eat', kind: 'action', emoji: ['🥢🍚'], alt: 'a child eating rice with chopsticks' },
+  'see': { file: 'act-see', kind: 'action', emoji: ['👀'], alt: 'a child pointing at a rainbow, eyes wide open' },
+  'enjoy': { file: 'act-enjoy', kind: 'action', emoji: ['😄'], alt: 'a child laughing with confetti and music' },
+  'play': { file: 'act-play', kind: 'action', emoji: ['🎲'], alt: 'a child kicking a soccer ball' },
+  'watch': { file: 'act-watch', kind: 'action', emoji: ['👀📺'], alt: 'a child watching TV with a snack' },
+  /* 🏙️ town: 🚓 / 🚒 showed the CAR, not the building; 🛕 is a Hindu temple */
+  'police station': { file: 'place-police-station', kind: 'place', emoji: ['🚓'], alt: 'a police station with a badge sign' },
+  'police box': { file: 'place-police-box', kind: 'place', emoji: ['🚓'], alt: 'a small Japanese koban with a police officer' },
+  'fire station': { file: 'place-fire-station', kind: 'place', emoji: ['🚒'], alt: 'a fire station with a fire truck in the garage' },
+  'temple': { file: 'place-temple', kind: 'place', emoji: ['🛕'], alt: 'a Japanese temple hall with a curved roof' },
+  /* 🍱 foods and things left “for later” in QUIZ-PICTURE-AUDIT.md */
+  'fried noodles': { file: 'obj-fried-noodles', kind: 'object', emoji: ['🥡'], alt: 'a plate of yakisoba with chopsticks' },
+  'salmon': { file: 'obj-salmon', kind: 'object', emoji: ['🍣'], alt: 'a salmon and a slice of salmon' },
+  'grilled fish': { file: 'obj-grilled-fish', kind: 'object', emoji: ['🐟'], alt: 'a grilled fish on a long Japanese plate' },
+  'desk': { file: 'obj-desk', kind: 'object', emoji: ['📝🪑'], alt: 'a school desk with a notebook and a pencil' },
+  /* 🧭 directions: the picture text is the letter (N, S, E, W). Before, “N” borrowed the alphabet's nose, “S” the sun … */
+  'north': { file: 'pos-north', kind: 'position', emoji: [], ja: ['N'], alt: 'a compass, the needle points to N' },
+  'south': { file: 'pos-south', kind: 'position', emoji: [], ja: ['S'], alt: 'a compass, the needle points to S' },
+  'east': { file: 'pos-east', kind: 'position', emoji: [], ja: ['E'], alt: 'a compass, the needle points to E' },
+  'west': { file: 'pos-west', kind: 'position', emoji: [], ja: ['W'], alt: 'a compass, the needle points to W' },
 };
 
 const bare = (s: string) => (s || '').replace(/[︎️]/g, '').trim();
@@ -164,8 +186,9 @@ export function vocabKey(word: string): string {
     text = true: `pic` is a JHS meaning, so show the picture above the text instead of replacing it. */
 export function vocabArtFor(word: string | undefined, pic: string | undefined): (VocabArt & { key: string; src: string; text: boolean }) | null {
   if (!word) return null;
-  const key = vocabKey(word); const a = VOCAB_ART[key]; if (!a) return null;
-  const p = bare(pic || ''); if (!p) return null;
+  const key = vocabKey(word); const p = bare(pic || ''); if (!p) return null;
+  const a = VOCAB_ART[key];
+  if (!a) { const base = PAST_FORMS[key]; const b = base ? VOCAB_ART[base] : undefined; return b && base && p.toLowerCase() === base ? { ...b, key: base, src: VOCAB_BASE + b.file + '.svg', text: true } : null; }
   const src = VOCAB_BASE + a.file + '.svg';
   if (a.emoji.some(e => bare(e) === p)) return { ...a, key, src, text: false };
   if (a.ja && a.ja.some(j => j.trim() === p)) return { ...a, key, src, text: true };
@@ -173,3 +196,7 @@ export function vocabArtFor(word: string | undefined, pic: string | undefined): 
 }
 
 export const VOCAB_COUNT = Object.keys(VOCAB_ART).length;
+
+/** past-tense rows (data/units.ts “# Past tense”: ate|eat|食べた): the picture text is the BASE verb, so the row shows the
+    base verb's clay picture ABOVE that text (eat → the eating child, “ate” stays the word). Only the base-form text gets it. */
+export const PAST_FORMS: Record<string, string> = { ate: 'eat', went: 'go', saw: 'see', had: 'have', made: 'make', enjoyed: 'enjoy', played: 'play', watched: 'watch' };
