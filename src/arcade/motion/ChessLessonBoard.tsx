@@ -15,6 +15,7 @@ import type { MotionPlayer } from './motionEngine';
 import type { Frame, Overlay } from './lessonScript';
 
 let uidN = 0;
+const NAMES: Record<string, string> = { p: 'pawn', n: 'knight', b: 'bishop', r: 'rook', q: 'queen', k: 'king' };
 export type Extra = { hi?: Record<number, string[]>; arrows?: { from: number; to: number; color: string; dash?: boolean }[]; marks?: Record<number, string>; ghost?: number[] };
 type Props = { player: MotionPlayer; board?: number; flip?: boolean; onTap?: (s: number) => void; sel?: number | null; dots?: number[]; extra?: Extra; label?: string; annotations?: boolean; small?: boolean; title?: string };
 
@@ -35,18 +36,35 @@ export function LessonBoard({ player, board = 0, flip = false, onTap, sel = null
     const pieceEl = new Map<string, HTMLElement>(); el.querySelectorAll<HTMLElement>('[data-pc]').forEach(n => pieceEl.set(n.dataset.pc!, n));
     const ovEl = new Map<number, Element[]>(); el.querySelectorAll<Element>('[data-ov]').forEach(n => { const k = +n.getAttribute('data-ov')!; (ovEl.get(k) || ovEl.set(k, []).get(k)!).push(n); });
     const ghostSet = new Set(extra.ghost || []);
+    const draw = new Map<Element, SVGLineElement>(); el.querySelectorAll<SVGLineElement>('line[data-draw]').forEach(l => { l.dataset.m = l.getAttribute('marker-end') || ''; if (l.parentElement) draw.set(l.parentElement, l); });
+    const sqEl = new Map<number, HTMLElement>(); el.querySelectorAll<HTMLElement>('[data-sq]').forEach(n => { const s = n.dataset.sq!; sqEl.set((s.charCodeAt(1) - 49) * 8 + s.charCodeAt(0) - 97, n); });
+    let lastLabel = -1;
     const apply = (fr: Frame) => {
       const seen = new Set<string>();
       for (const p of fr.boards[board] || []) {
         const n = pieceEl.get(p.id); if (!n) continue; seen.add(p.id);
         const x = (flip ? 7 - p.f : p.f) + p.dx, y = flip ? p.r : 7 - p.r;
         const sq = Math.round(p.r) * 8 + Math.round(p.f); const o = p.o * (ghostSet.has(sq) && p.o > 0.99 ? 0.3 : 1);
-        n.style.transform = `translate(${(x * 100).toFixed(2)}%, ${(y * 100).toFixed(2)}%)`;
+        n.style.transform = `translate(${(x * 100).toFixed(2)}%, ${(y * 100).toFixed(2)}%)${p.s !== 1 ? ` scale(${p.s.toFixed(3)})` : ''}`;
         n.style.opacity = o.toFixed(3); n.style.visibility = o > 0.01 ? 'visible' : 'hidden'; n.style.zIndex = String(p.z);
         if (n.dataset.l !== p.letter) { n.dataset.l = p.letter; n.querySelectorAll<HTMLElement>('[data-g]').forEach(g => { g.style.display = g.dataset.g === p.letter ? 'block' : 'none'; }); n.setAttribute('aria-label', `${p.letter === p.letter.toUpperCase() ? 'white' : 'black'} ${p.letter.toLowerCase()}`); }
       }
       pieceEl.forEach((n, id) => { if (!seen.has(id)) { n.style.visibility = 'hidden'; n.style.opacity = '0'; } });
-      for (const o of ovs) { const v = fr.ov[o.id] || 0; for (const n of ovEl.get(o.id) || []) { (n as HTMLElement).style.opacity = v.toFixed(3); (n as HTMLElement).style.visibility = v > 0.01 ? 'visible' : 'hidden'; } }
+      for (const o of ovs) {
+        const v = fr.ov[o.id] || 0;
+        for (const n of ovEl.get(o.id) || []) {
+          const el = n as HTMLElement; const line = draw.get(n);
+          if (line) { /* a solid arrow draws itself from its start square; the head appears as the line arrives */
+            const grow = o.t0 <= fr.t && fr.t < o.tEnd ? v : 1; el.style.opacity = (o.t0 <= fr.t && fr.t < o.tEnd ? Math.min(1, v * 4) : v).toFixed(3);
+            line.style.strokeDashoffset = (1 - grow).toFixed(3); if (grow > 0.92) line.setAttribute('marker-end', line.dataset.m!); else line.removeAttribute('marker-end');
+          } else el.style.opacity = v.toFixed(3);
+          el.style.visibility = v > 0.01 ? 'visible' : 'hidden';
+        }
+      }
+      /* screen readers: each square names the piece standing on it once the board is at rest */
+      if (fr.t !== lastLabel) { lastLabel = fr.t; const rest = (fr.boards[board] || []).every(p => Math.abs(p.f - Math.round(p.f)) < 1e-6 && Math.abs(p.r - Math.round(p.r)) < 1e-6);
+        if (rest) { const at: Record<number, string> = {}; for (const p of fr.boards[board] || []) if (p.o > 0.5) at[Math.round(p.r) * 8 + Math.round(p.f)] = p.letter;
+          sqEl.forEach((n, sqi) => { const L = at[sqi]; const lab = L ? `${n.dataset.sq} ${L === L.toUpperCase() ? 'white' : 'black'} ${NAMES[L.toLowerCase()]}` : n.dataset.sq!; if (n.getAttribute('aria-label') !== lab) n.setAttribute('aria-label', lab); }); } }
     };
     return player.onFrame(apply);
   }, [player, board, flip, pcs, ovs, extra.ghost]);
@@ -56,7 +74,7 @@ export function LessonBoard({ player, board = 0, flip = false, onTap, sel = null
   const over = ovs.filter(o => o.kind === 'arrow' || o.kind === 'ring' || o.kind === 'mark' || o.kind === 'mate');
   const arrowLine = (from: number, to: number, c: string, dash: boolean | undefined, key: any, attrs: any = {}) => {
     const A = xy(from), B = xy(to); const ax = A.x + 0.5, ay = A.y + 0.5, bx = B.x + 0.5, by = B.y + 0.5; const dx = bx - ax, dy = by - ay, L = Math.hypot(dx, dy) || 1;
-    return <line key={key} {...attrs} x1={ax} y1={ay} x2={bx - dx / L * 0.32} y2={by - dy / L * 0.32} stroke={col(c)} strokeWidth={small ? 0.17 : 0.14} strokeLinecap="round" strokeDasharray={dash ? '0.25 0.18' : undefined} opacity={0.9} markerEnd={`url(#${uid}-${c in HI_HEX ? c : 'red'})`} />;
+    return <line key={key} x1={ax} y1={ay} x2={bx - dx / L * 0.32} y2={by - dy / L * 0.32} stroke={col(c)} strokeWidth={small ? 0.17 : 0.14} strokeLinecap="round" strokeDasharray={dash ? '0.25 0.18' : undefined} opacity={0.9} markerEnd={`url(#${uid}-${c in HI_HEX ? c : 'red'})`} {...attrs} />;
   };
   const drawUnder = (o: Overlay) => {
     const common = { 'data-ov': o.id, className: 'k-' + o.kind, style: { opacity: 0, visibility: 'hidden' } };
@@ -67,7 +85,7 @@ export function LessonBoard({ player, board = 0, flip = false, onTap, sel = null
   };
   const drawOver = (o: Overlay) => {
     const common = { 'data-ov': o.id, className: 'k-' + o.kind, style: { opacity: 0, visibility: 'hidden' } };
-    if (o.kind === 'arrow') return <g key={o.id} {...common}>{arrowLine(o.from!, o.to!, o.c, o.dash, 'a')}</g>;
+    if (o.kind === 'arrow') return <g key={o.id} {...common}>{arrowLine(o.from!, o.to!, o.c, o.dash, 'a', o.dash ? {} : { pathLength: 1, strokeDasharray: '1 1', 'data-draw': '1' })}</g>;
     if (o.kind === 'ring') return <g key={o.id} {...common}>{o.sq.map(s => { const p = xy(s); return <circle key={s} cx={p.x + 0.5} cy={p.y + 0.5} r={0.44} fill="none" stroke={HI_HEX.red} strokeWidth={0.08} strokeDasharray="0.18 0.1" />; })}</g>;
     if (o.kind === 'mark') { const p = xy(o.sq[0]); return <text key={o.id} {...common} x={p.x + 0.82} y={p.y + 0.3} fontSize={0.36} textAnchor="middle" className="lt-mark">{o.icon}</text>; }
     if (o.kind === 'mate') { const p = xy(o.sq[0]); return <g key={'m' + o.id} {...common}><circle cx={p.x + 0.82} cy={p.y + 0.18} r={0.2} fill={HI_HEX.red} /><text x={p.x + 0.82} y={p.y + 0.27} fontSize={0.26} textAnchor="middle" fill="#fff" fontWeight="900">#</text></g>; }
@@ -92,7 +110,7 @@ export function LessonBoard({ player, board = 0, flip = false, onTap, sel = null
           <defs><radialGradient id={`${uid}-chk`}><stop offset="0" stopColor="#ff2d2d" stopOpacity=".95" /><stop offset=".55" stopColor="#ff2d2d" stopOpacity=".55" /><stop offset="1" stopColor="#ff2d2d" stopOpacity="0" /></radialGradient></defs>
           {under.map(drawUnder)}
         </svg>
-        <div className="lt-pieces" aria-hidden="false">
+        <div className="lt-pieces" aria-hidden="true">
           {pcs.map(p => <div key={p.id} className="lt-pc" data-pc={p.id} data-l={p.letters[0]} role="img" aria-label={`${p.letters[0] === p.letters[0].toUpperCase() ? 'white' : 'black'} ${p.letters[0].toLowerCase()}`} style={{ visibility: 'hidden', opacity: 0 }}>
             {p.letters.map((l, i) => <span key={l} data-g={l} style={{ display: i === 0 ? 'block' : 'none' }}><Piece p={l} /></span>)}
           </div>)}

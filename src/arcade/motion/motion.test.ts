@@ -116,3 +116,15 @@ describe('🎭 the one clock (MotionPlayer)', () => {
     const P = new MotionPlayer(C()); let n = 0; P.onFrame(() => n++); const n0 = n; P.destroy(); P.play(); P.advance(100); expect(n).toBe(n0); expect(P.t).toBe(0);
   });
 });
+
+describe('🎭 every lesson can be played to the end', () => {
+  it('play → stop at each question → answer → … → end, with the final boards equal to the true final positions', () => {
+    for (const L of LESSONS.filter(l => l.mode !== 'tool' || l.id === 'timelines')) {
+      const C = compiledLesson(L.id); const P = new MotionPlayer(C, { reduced: true }); let stops = 0;
+      P.play(); for (let i = 0; i < 20000 && !P.ended(); i++) { P.advance(50); const w = P.waiting(); if (w) { stops++; P.answer(w.ask.id); } }
+      expect(P.ended(), L.id).toBe(true); expect(stops, L.id).toBe(C.asks.length);
+      for (let b = 0; b < C.boards; b++) expect(fenAt(C, b, P.t), `${L.id} board ${b}`).toBe(C.keys[b][C.keys[b].length - 1].after.fen);
+      P.destroy();
+    }
+  });
+});

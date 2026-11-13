@@ -32,13 +32,16 @@ describe('🎭 Chess Lesson Theatre screen', () => {
     for (let i = 0; i < 12 && !document.querySelector('.lt-ask'); i++) { fireEvent.click(screen.getByLabelText('Next step')); await wait(5); }
     expect(screen.getByText(/Find a knight move that attacks TWO/)).toBeInTheDocument();
     fireEvent.click(sq('d5')); await wait(5); fireEvent.click(sq('b6')); await wait(5); /* a legal but wrong move: the Radar engine shows why */
-    expect(document.querySelector('.lt-why.no')).toBeTruthy();
+    expect(document.querySelector('.lt-why.no').textContent).toMatch(/TWO targets/); expect(screen.getByText(/Try again/)).toBeInTheDocument();
+    expect(document.querySelectorAll('.lt-hints li').length).toBe(1); /* a wrong try reveals the next hint, not the answer */
+    expect(document.querySelector('.lt-phases li.on').textContent).toMatch(/Predict/);
     fireEvent.click(sq('d5')); await wait(5); fireEvent.click(sq('c7')); await wait(5);
     expect(screen.getByText(/Nc7\+ hits the king and the rook/)).toBeInTheDocument();
     /* go through the rest: show-me answers, then continue */
-    for (let guard = 0; guard < 80 && !screen.queryByText(/Lesson complete/); guard++) {
+    for (let guard = 0; guard < 250 && !screen.queryByText(/Lesson complete/); guard++) {
       const go = screen.queryByText(/Continue ▶/); if (go) { fireEvent.click(go); await wait(2); continue; }
-      const show = screen.queryByText(/👀 Show me/); if (show) { fireEvent.click(show); await wait(2); continue; }
+      const show = screen.queryByText(/👀 Show me/); if (show && !(show as HTMLButtonElement).disabled) { fireEvent.click(show); await wait(2); continue; }
+      if (show) { expect(document.querySelector('.lt-hints li, .lt-ask')).toBeTruthy(); fireEvent.click(screen.getByText(/💡 Hint/)); await wait(2); continue; } /* the answer is never shown before a try or all hints */
       fireEvent.click(screen.getByLabelText('Next step')); await wait(2);
     }
     expect(screen.getByText(/Lesson complete/)).toBeInTheDocument(); expect(screen.getByText(/Have I really learned it/)).toBeInTheDocument();

@@ -12,7 +12,8 @@ import { reviewMove, deckMoveOk } from '../games/coach';
 import { say } from '../lib/speech';
 import { sfx } from '../lib/sfx';
 import { MotionPlayer, type Beat } from './motionEngine';
-import { fenAt, playedAt, type Compiled, type AskAt, type Reaction } from './lessonScript';
+import { fenAt, playedAt, PHASES, type Compiled, type AskAt, type Reaction, type Phase } from './lessonScript';
+const PH: Record<Phase, string> = { discover: '✨ Discover', observe: '👀 Observe', predict: '🤔 Predict', reveal: '🎬 Reveal', understand: '💡 Understand', practise: '🏋️ Practise', verify: '🧪 Verify' };
 import { LessonBoard } from './ChessLessonBoard';
 import { TsunagiPresenter } from './TsunagiPresenter';
 import { answerReaction } from './tsunagiReactions';
@@ -39,14 +40,19 @@ export function ChessLessonPlayer({ C, title, icon = '🎭', sub, flip = false, 
   useLayoutEffect(() => player.onBeat(setBeat), [player]);
   useEffect(() => { if (autoplay) { const t = setTimeout(() => player.play(), 350); return () => clearTimeout(t); } return undefined; }, [player, autoplay]);
   const [ann, setAnn] = useState(true); const [xray, setXray] = useState(false); const [voice, setVoice] = useState(false);
-  const results = useRef<Map<string, AskResult>>(new Map()); const reported = useRef(false);
+  const results = useRef<Map<string, AskResult>>(new Map()); const reported = useRef(false); const notes = useRef<Map<string, string>>(new Map());
   const [override, setOverride] = useState<{ r: Reaction; t0: number } | null>(null);
   /* the question being answered */
   const W: AskAt | null = beat.waiting;
   const [q, setQ] = useState<{ id: string; tries: number; hints: number; wrong: string; picked: number[]; sel: number | null; done: '' | 'ok' | 'shown'; note: string; arrows: any[]; t0: number; taps: number[] }>({ id: '', tries: 0, hints: 0, wrong: '', picked: [], sel: null, done: '', note: '', arrows: [], t0: 0, taps: [] });
   useEffect(() => { if (W && q.id !== W.ask.id) { setQ({ id: W.ask.id, tries: 0, hints: 0, wrong: '', picked: [], sel: null, done: '', note: '', arrows: [], t0: Date.now(), taps: [] }); setOverride(null); } }, [W]); // eslint-disable-line react-hooks/exhaustive-deps
   useEffect(() => { if (!W) setOverride(null); }, [beat.caption]); // eslint-disable-line react-hooks/exhaustive-deps
+  useEffect(() => { if (!W || q.done) return undefined; const t = setTimeout(() => react('think'), 7000); return () => clearTimeout(t); }, [W, q.done, q.tries, q.hints, q.sel]); // eslint-disable-line react-hooks/exhaustive-deps
+  /* keep the current step chip visible on narrow screens (scrolls the strip only, never the page) */
+  const phaseBar = useRef<HTMLOListElement | null>(null);
+  useEffect(() => { const ol = phaseBar.current; const on = ol && ol.querySelector<HTMLElement>('li.on'); if (ol && on) ol.scrollLeft = Math.max(0, on.offsetLeft - ol.clientWidth / 2 + on.clientWidth / 2); }, [beat.phase, beat.ended, W]);
   const caption = beat.caption >= 0 ? C.captions[beat.caption] : null;
+  const answered = caption && caption.ask && !W && notes.current.get(caption.ask);
   useEffect(() => { if (voice && caption) say(caption.text); }, [beat.caption, voice]); // eslint-disable-line react-hooks/exhaustive-deps
   /* the end */
   useEffect(() => { if (beat.ended && !reported.current) { reported.current = true; sfx.win(); if (onComplete) onComplete([...results.current.values()]); } }, [beat.ended]); // eslint-disable-line react-hooks/exhaustive-deps
@@ -57,7 +63,9 @@ export function ChessLessonPlayer({ C, title, icon = '🎭', sub, flip = false, 
     results.current.set(a.id, { id: a.id, kind: a.kind, ok, firstTry: ok && q.tries === 0 && q.hints === 0, tries: q.tries + 1, hints: q.hints, shown, ms: Date.now() - q.t0, skill: a.skill, fen: W.fen });
   };
   const right = (note: string) => { record(true, false); setQ(x => ({ ...x, done: 'ok', note, wrong: '' })); react(answerReaction(true, q.tries === 0 && q.hints === 0)); sfx.good(); };
-  const wrong = (why: string, extra: any = {}) => { setQ(x => ({ ...x, tries: x.tries + 1, wrong: why, ...extra })); react('comfort'); sfx.bad(); };
+  /* a wrong answer: say what the student probably thought and why it fails, show the next hint, let them try again.
+     The solution is never shown automatically; "Show me" unlocks only after a real try (or all hints). */
+  const wrong = (why: string, extra: any = {}) => { const n = W ? Math.min(W.ask.hints.length, q.tries + 1) : 0; setQ(x => ({ ...x, tries: x.tries + 1, hints: Math.max(x.hints, n), wrong: why, ...extra })); react('comfort'); sfx.bad(); };
   const showMe = () => {
     if (!W) return; record(false, true); const a = W.ask; let note = '';
     if (a.kind === 'move') { const B = new Board(W.fen); const m = B.moves().find(x => uci(x) === a.sol[0]); note = m ? `The move: ${B.san(m)}.` : ''; setQ(x => ({ ...x, done: 'shown', note, arrows: m ? [{ from: m.from, to: m.to, color: 'green' }] : [], sel: null })); }
@@ -65,15 +73,15 @@ export function ChessLessonPlayer({ C, title, icon = '🎭', sub, flip = false, 
     else { const c = a.choices.find(x => x.ok); note = c ? `${c.label} — ${c.why}` : ''; setQ(x => ({ ...x, done: 'shown', note })); }
     react('explain');
   };
-  const goOn = () => { if (!W) return; setQ(x => ({ ...x, id: '' })); player.answer(W.ask.id); };
-  const hint = () => { if (!W || q.done) return; const n = Math.min(W.ask.hints.length, q.hints + 1); setQ(x => ({ ...x, hints: n })); react('think'); sfx.tick && sfx.tick(); };
+  const goOn = () => { if (!W) return; notes.current.set(W.ask.id, (q.done === 'ok' ? '✅ ' : '👀 ') + q.note); setQ(x => ({ ...x, id: '' })); player.answer(W.ask.id); };
+  const hint = () => { if (!W || q.done) return; const n = Math.min(W.ask.hints.length, q.hints + 1); setQ(x => ({ ...x, hints: n })); react(n >= Math.min(2, W.ask.hints.length) && (W.ask.hintSq || []).length ? 'point' : 'think'); sfx.tick && sfx.tick(); };
   const choose = (i: number) => { if (!W || q.done) return; const c = W.ask.choices[i]; if (c.ok) right(c.why); else wrong(c.why, { picked: [...q.picked, i] }); };
   const tap = (s: number) => {
     if (!W || q.done) return; const a = W.ask;
     if (a.kind === 'square') {
       const want = a.sol.map(sqIndex);
       if (a.all) { const taps = q.taps.includes(s) ? q.taps.filter(x => x !== s) : [...q.taps, s]; setQ(x => ({ ...x, taps })); if (want.every(w => taps.includes(w)) && taps.length === want.length) right(a.ok || 'Yes!'); return; }
-      if (want.includes(s)) right(a.ok || `Yes — ${sqName(s)}.`); else wrong(`Not ${sqName(s)}. ${a.hints[Math.min(q.hints, a.hints.length - 1)]}`, { taps: [s] });
+      if (want.includes(s)) right(a.ok || `Yes — ${sqName(s)}.`); else wrong(`Not ${sqName(s)}. ${(a.wrong && a.wrong[sqName(s)]) || a.nope || 'Look again at what is attacked.'}`, { taps: [s] });
       return;
     }
     if (a.kind !== 'move') return;
@@ -85,7 +93,8 @@ export function ChessLessonPlayer({ C, title, icon = '🎭', sub, flip = false, 
         if (a.sol.includes(u)) { const main = a.sol[0]; const mm = legal.find(x => uci(x) === main); right(a.ok || (u === main ? `Yes — ${san}!` : `${san} works too! In this lesson we follow ${mm ? B.san(mm) : main}.`)); setQ(x => ({ ...x, sel: null, arrows: [{ from: m.from, to: m.to, color: 'green' }] })); return; }
         if (a.grade === 'engine') { const g = deckMoveOk(W.fen, m); if (g.ok) { right(`${san} is a good move too (Radar engine).`); setQ(x => ({ ...x, sel: null })); return; } }
         const rev = reviewMove(W.fen, m); const arrows = [{ from: m.from, to: m.to, color: 'red' }]; if (rev.reply) arrows.push({ from: rev.reply.from, to: rev.reply.to, color: 'orange', dash: true });
-        const why = rev.reply && (rev.label === 'mistake' || rev.label === 'blunder') ? `After ${san}, the Radar engine’s best reply is ${rev.replySan}. ${rev.lesson || ''}` : `${san} is not the idea of this position.`;
+        const fact = rev.reply && (rev.label === 'mistake' || rev.label === 'blunder') ? `After ${san}, the Radar engine’s best reply is ${rev.replySan}.` : '';
+        const why = `${(a.wrong && a.wrong[u]) || a.nope || `${san} is not the idea of this position.`}${fact ? ' ' + fact : ''}`;
         wrong(why, { sel: null, arrows }); return;
       }
     }
@@ -106,7 +115,15 @@ export function ChessLessonPlayer({ C, title, icon = '🎭', sub, flip = false, 
   const dotsFor = (b: number) => { if (!W || W.board !== b || W.ask.kind !== 'move' || q.sel === null || q.done) return []; const B = new Board(W.fen); return B.moves().filter(m => m.from === q.sel).map(m => m.to); };
   /* the scrubber follows the clock without re-rendering */
   const range = useRef<HTMLInputElement | null>(null);
-  useLayoutEffect(() => player.onFrame(fr => { const r = range.current; if (r) r.value = String(Math.round(fr.t)); }), [player]);
+  useLayoutEffect(() => {
+    const r = range.current; let dragging = false;
+    /* native listeners: the frame painter sets the slider's value 60× a second, which hides user input from React's onChange */
+    const onInput = () => { if (!r) return; dragging = true; player.pause(); player.seek(+r.value); };
+    const onEnd = () => { dragging = false; };
+    if (r) { r.addEventListener('input', onInput); r.addEventListener('change', onEnd); r.addEventListener('pointerup', onEnd); }
+    const off = player.onFrame(fr => { if (r && !dragging) r.value = String(Math.round(fr.t)); });
+    return () => { off(); if (r) { r.removeEventListener('input', onInput); r.removeEventListener('change', onEnd); r.removeEventListener('pointerup', onEnd); } };
+  }, [player]);
   const onKey = (e: any) => { if (e.target && /input|button|select|textarea/i.test(e.target.tagName) && e.key !== ' ') return; if (e.key === ' ') { e.preventDefault(); if (!W) player.toggle(); } else if (e.key === 'ArrowRight') player.next(); else if (e.key === 'ArrowLeft') player.prev(); };
   const asked = [...results.current.values()]; const ok1 = asked.filter(r => r.firstTry).length;
   const playedNow = playedAt(C, 0, beat.t);
@@ -114,6 +131,7 @@ export function ChessLessonPlayer({ C, title, icon = '🎭', sub, flip = false, 
   return (
     <div className={'lt-wrap' + (two ? ' two' : '')} onKeyDown={onKey} tabIndex={-1}>
       <div className="lt-head"><button className="u-btn lt-x" onClick={onExit} aria-label="Back">⬅</button><h3>{icon} {title}</h3>{sub && <span className="u-small">{sub}</span>}<span className="lt-step u-small" aria-live="off">Step {beat.step + (beat.ended ? 0 : 1)}/{beat.steps}</span></div>
+      <ol className="lt-phases" aria-label="Lesson steps" ref={phaseBar}>{PHASES.map(p => { const cur = beat.ended ? 'verify' : W ? 'predict' : beat.phase; const i = PHASES.indexOf(p), c = PHASES.indexOf(cur as Phase); return <li key={p} className={p === cur ? 'on' : i < c ? 'done' : ''} aria-current={p === cur ? 'step' : undefined}>{PH[p]}</li>; })}</ol>
       <div className="lt-stage">
         <div className="lt-boards">
           {Array.from({ length: C.boards }, (_, b) => <div key={b} className="lt-bcol">
@@ -126,7 +144,7 @@ export function ChessLessonPlayer({ C, title, icon = '🎭', sub, flip = false, 
           <div className="lt-presenter">
             <TsunagiPresenter player={player} override={override} size={two ? 96 : 118} />
             <div className="lt-bubble" aria-live="polite">
-              {caption ? <p className="lt-cap">{emph(caption.text, caption.key)}</p> : <p className="lt-cap">▶ Press play to start.</p>}
+              {answered ? <p className="lt-cap">{answered}</p> : caption ? <p className="lt-cap">{emph(caption.text, caption.key)}</p> : <p className="lt-cap">▶ Press play to start.</p>}
               {caption && caption.ja && <p className="lt-ja" lang="ja">{caption.ja}</p>}
               <button className="rb-say" onClick={() => caption && say(caption.text)} aria-label="Listen">🔊</button>
             </div>
@@ -135,12 +153,12 @@ export function ChessLessonPlayer({ C, title, icon = '🎭', sub, flip = false, 
             <p className="lt-ask-h">{mode === 'build' ? '🧱 Your move' : W.ask.kind === 'choice' ? '🤔 Predict' : W.ask.kind === 'square' ? '👆 Tap a square' : '♟️ Play the move on the board'}</p>
             {W.ask.kind === 'choice' && !q.done && <div className="lt-choices">{W.ask.choices.map((c, i) => <button key={i} className="u-btn" disabled={q.picked.includes(i)} onClick={() => choose(i)}>{c.label}</button>)}</div>}
             {W.ask.kind === 'move' && !q.done && <p className="u-small">{q.sel === null ? 'Tap one of your pieces, then the square it should go to.' : `Selected: ${sqName(q.sel)} — now tap the target square.`}</p>}
-            {q.wrong && !q.done && <p className="lt-why no">💭 {q.wrong}</p>}
+            {q.wrong && !q.done && <p className="lt-why no">💭 {q.wrong} <b>Try again.</b></p>}
             {q.hints > 0 && !q.done && <ul className="lt-hints">{W.ask.hints.slice(0, q.hints).map((h, i) => <li key={i}>💡 {h}</li>)}</ul>}
             {q.done && <p className={'lt-why ' + (q.done === 'ok' ? 'ok' : '')}>{q.done === 'ok' ? '✅ ' : '👀 '}{q.note}</p>}
             <div className="u-row">
               {!q.done && <button className="u-btn" onClick={hint} disabled={q.hints >= W.ask.hints.length}>💡 Hint {q.hints}/{W.ask.hints.length}</button>}
-              {!q.done && <button className="u-btn rb-skip" onClick={showMe}>👀 Show me</button>}
+              {!q.done && <button className="u-btn rb-skip" onClick={showMe} disabled={q.tries === 0 && q.hints < W.ask.hints.length} title={q.tries === 0 && q.hints < W.ask.hints.length ? 'Have a go first — a wrong try is fine.' : ''}>👀 Show me</button>}
               {q.done && <button className="u-btn u-main lt-go" onClick={goOn} autoFocus>Continue ▶</button>}
             </div>
           </div>}
@@ -151,7 +169,7 @@ export function ChessLessonPlayer({ C, title, icon = '🎭', sub, flip = false, 
             <button className="u-btn" onClick={() => player.next()} disabled={!!W} aria-label="Next step" title="Next step">▶|</button>
             <label className="lt-speed">🐢<select value={beat.speed} onChange={e => player.setSpeed(+e.target.value)} aria-label="Speed">{SPEEDS.map(s => <option key={s} value={s}>{s}×</option>)}</select></label>
           </div>
-          <input ref={range} className="lt-range" type="range" min={0} max={Math.round(C.dur)} step={10} defaultValue={0} aria-label="Lesson position" onChange={e => { player.pause(); player.seek(+e.target.value); }} />
+          <input ref={range} className="lt-range" type="range" min={0} max={Math.round(C.dur)} step={10} defaultValue={0} aria-label="Lesson position" />
           <div className="lt-toggles">
             <button className={'rb-tab' + (ann ? ' on' : '')} aria-pressed={ann} onClick={() => setAnn(a => !a)}>🏷️ Annotations</button>
             <button className={'rb-tab' + (xray ? ' on' : '')} aria-pressed={xray} onClick={() => setXray(a => !a)}>🔦 X-ray</button>

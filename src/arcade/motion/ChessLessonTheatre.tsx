@@ -50,9 +50,10 @@ export function ChessLessonTheatre({ K, store, owner, skill = null, onGo, onPoin
         if (kind === 'recurring') { const R = recurring; if (!R) throw new Error('no recurring pattern'); P = { kind, C: compile('recurring', R.script), title: R.name, icon: '🔁', skills: R.examples[0].skills, fens: R.examples.map(m => m.fen), flip: R.examples[0].me === 'b', id: 'rec:' + R.key, titles: R.examples.map((m, i) => `Game ${i + 1}${m.date ? ' · ' + m.date : ''}`) }; }
         else {
           const cont = gameContinuation(store, K, M!); const id = `${kind}:${M!.rec.id}`;
-          const script = kind === 'replay' ? blunderReplay(M!, cont) : kind === 'miss' ? whatDidIMiss(M!) : kind === 'should' ? shouldHavePlayed(M!).script : myTimelines(M!, cont);
+          const others = usableMistakes(store, K, 200); const script = kind === 'replay' ? blunderReplay(M!, cont, others) : kind === 'miss' ? whatDidIMiss(M!, others) : kind === 'should' ? shouldHavePlayed(M!).script : myTimelines(M!, cont);
           P = { kind, C: compile(id, script), title: `${PK[kind].en} · ${M!.moveNo} ${M!.san}`, icon: PK[kind].icon, skills: M!.skills, fens: [M!.fen], flip: M!.me === 'b', id, titles: kind === 'timelines' ? ['❌ Your game', '✅ Better move'] : undefined };
         }
+        P.fens = Array.from(new Set([...P.fens, ...P.C.fens])); /* the independent test never reuses a board the student just saw */
         markViewed(store, K, P.id, P.skills, Date.now(), true); setSc({ s: 'personal', P });
       } catch (e) { setErr(`This one could not be turned into a lesson (${String((e && e.message) || e).slice(0, 160)}). Nothing was changed.`); }
       setBusy('');

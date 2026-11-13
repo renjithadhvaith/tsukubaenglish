@@ -18,13 +18,22 @@ import { MOTION, readMs, glide, fadeIn } from './motionConfig';
 export type Tone = 'red' | 'orange' | 'blue' | 'yellow' | 'green' | 'purple' | 'xray';
 export type Reaction = 'idle' | 'intro' | 'think' | 'look' | 'point' | 'explain' | 'warn' | 'surprised' | 'encourage' | 'celebrate' | 'ask' | 'comfort' | 'detective' | 'trophy' | 'idea';
 /** claims about the position AFTER a move (or of a scene) that compile() verifies with the rules engine */
-export type Expect = { check?: boolean; mate?: boolean; capture?: boolean; attacks?: string[]; noMoves?: string; canMove?: string; onlyKing?: boolean; promo?: boolean; castle?: boolean; ep?: boolean; only?: string };
+export type Expect = { check?: boolean; mate?: boolean; capture?: boolean; attacks?: string[]; noMoves?: string; canMove?: string; onlyKing?: boolean; promo?: boolean; castle?: boolean; ep?: boolean; only?: string; material?: number; gain?: number };
+/** the seven steps of every lesson (shown as a strip above the board) */
+export type Phase = 'discover' | 'observe' | 'predict' | 'reveal' | 'understand' | 'practise' | 'verify';
+export const PHASES: Phase[] = ['discover', 'observe', 'predict', 'reveal', 'understand', 'practise', 'verify'];
 export type Choice = { label: string; ok: boolean; why: string };
 export type Ask = {
   id: string; kind: 'choice' | 'square' | 'move'; q: string; ja?: string;
   choices?: Choice[]; sol?: string[]; all?: boolean; grade?: 'exact' | 'engine';
   hints: string[]; hintSq?: string[]; ok?: string; skill?: string;
+  /** misconceptions: a wrong answer (uci move, square or choice label) → what the student probably thought, and why it fails */
+  wrong?: Record<string, string>;
+  /** the general misconception for any other wrong answer */
+  nope?: string;
 };
+/** a new position after the demonstration: the same idea, a different board (PRACTISE) */
+export type Practice = { fen: string; q: string; sol: string[]; hints: string[]; hintSq?: string[]; then?: string[]; explain: string; wrong?: Record<string, string>; nope?: string; expect?: Expect; grade?: 'exact' | 'engine'; finish?: { q: string; sol: string[]; hints: string[] } };
 type Base = { board?: number; par?: boolean; ms?: number };
 export type Ev = Base & (
   | { t: 'scene'; fen: string; moves?: string[]; label?: string; expect?: Expect }
@@ -40,6 +49,7 @@ export type Ev = Base & (
   | { t: 'wait' }
   | { t: 'tsu'; r: Reaction }
   | { t: 'ask'; ask: Ask }
+  | { t: 'phase'; p: Phase }
 );
 export type Level = 'beginner' | 'intermediate' | 'advanced';
 export type Lesson = {
@@ -48,7 +58,7 @@ export type Lesson = {
   skills: string[]; goals: string[];
   /** watch = a demonstration with questions; build = every step is the student's move (lesson 15); tool = an interactive screen */
   mode: 'watch' | 'build' | 'tool'; tool?: 'timelines' | 'danger' | 'lab';
-  boards?: number; script: Ev[];
+  boards?: number; script: Ev[]; practice?: Practice[];
 };
 
 /* ---------- compiled form ---------- */
@@ -63,6 +73,8 @@ export type Compiled = {
   asks: AskAt[]; stops: number[]; pieces: { id: string; board: number; letters: string[] }[];
   ghosts: { board: number; ids: string[]; t0: number; fade: number; tEnd: number }[]; shakes: { ids: string[]; t0: number; t1: number }[];
   moves: { board: number; t0: number; t1: number; san: string; fenBefore: string; fenAfter: string }[]; fens: string[];
+  /** where each teaching step starts (explicit `phase` events, otherwise derived from the script) */
+  phases: { t: number; p: Phase }[];
 };
 
 const OPEN = 1e12;
@@ -79,12 +91,17 @@ export function checkFen(fen: string): string {
   let B: Board; try { B = new Board(fen); } catch (e) { return String(e && e.message || e); }
   const wk = B.b.filter(p => p === 'K').length, bk = B.b.filter(p => p === 'k').length; if (wk !== 1 || bk !== 1) return 'each side needs exactly one king';
   for (let f = 0; f < 8; f++) { if ((B.b[f] || '').toLowerCase() === 'p' || (B.b[56 + f] || '').toLowerCase() === 'p') return 'a pawn cannot stand on the first or last rank'; }
+  for (const side of ['w', 'b']) { const pcs = B.b.filter(p => p && (side === 'w' ? p === p.toUpperCase() : p === p.toLowerCase())); if (pcs.length > 16) return 'more than 16 pieces for one side'; if (pcs.filter(p => p.toLowerCase() === 'p').length > 8) return 'more than 8 pawns for one side'; }
+  if (parts[3] && parts[3] !== '-') { if (!/^[a-h][36]$/.test(parts[3])) return 'bad en passant square'; const e = sqIndex(parts[3]); const pawnSq = B.turn === 'w' ? e - 8 : e + 8; if (B.b[pawnSq] !== (B.turn === 'w' ? 'p' : 'P') || B.b[e]) return 'the en passant square does not match a pawn that just moved two squares'; }
   const notToMove = B.turn === 'w' ? 'b' : 'w'; if (B.inCheck(notToMove)) return 'the side NOT to move is in check (impossible position)';
   if (B.castle) { const ok = { K: B.b[4] === 'K' && B.b[7] === 'R', Q: B.b[4] === 'K' && B.b[0] === 'R', k: B.b[60] === 'k' && B.b[63] === 'r', q: B.b[60] === 'k' && B.b[56] === 'r' }; for (const c of B.castle) if (!ok[c]) return `castling right "${c}" without the king and rook at home`; }
   return '';
 }
 
-function verify(B: Board, ex: Expect | undefined, mv: any, where: string) {
+const MAT: Record<string, number> = { p: 1, n: 3, b: 3, r: 5, q: 9, k: 0 };
+/** material White − Black in pawns (1/3/3/5/9) */
+export const materialOf = (B: Board) => { let d = 0; for (const p of B.b) if (p) d += (p === p.toUpperCase() ? 1 : -1) * MAT[p.toLowerCase()]; return d; };
+function verify(B: Board, ex: Expect | undefined, mv: any, where: string, base = 0) {
   if (!ex) return;
   const fail = (what: string) => { throw new Error(`${where}: expected ${what} — the real position says otherwise (${B.fen()})`); };
   if (ex.check !== undefined && B.inCheck() !== ex.check) fail(ex.check ? 'check' : 'no check');
@@ -97,6 +114,8 @@ function verify(B: Board, ex: Expect | undefined, mv: any, where: string) {
   if (ex.noMoves) { const s = sqi(ex.noMoves, where); if (B.moves().some(m => m.from === s)) fail(`no legal move for the piece on ${ex.noMoves}`); }
   if (ex.canMove) { const s = sqi(ex.canMove, where); if (!B.moves().some(m => m.from === s)) fail(`a legal move for the piece on ${ex.canMove}`); }
   if (ex.only) { const ms = B.moves(); if (ms.length !== 1 || B.san(ms[0]).replace(/[+#]$/, '') !== ex.only.replace(/[+#]$/, '')) fail(`${ex.only} to be the only legal move (legal: ${ms.map(m => B.san(m)).join(' ')})`); }
+  if (ex.material !== undefined && materialOf(B) !== ex.material) fail(`material White−Black = ${ex.material} (it is ${materialOf(B)})`);
+  if (ex.gain !== undefined && materialOf(B) - base !== ex.gain) fail(`White to have gained ${ex.gain} since this position appeared (it is ${materialOf(B) - base})`);
   if (ex.onlyKing) { const ms = B.moves(); if (!ms.length || ms.some(m => m.piece.toLowerCase() !== 'k')) fail('only king moves (double check)'); }
 }
 
@@ -106,11 +125,13 @@ export function compile(id: string, script: Ev[]): Compiled {
   const keys: Key[][] = Array.from({ length: boards }, () => []);
   const B: (Board | null)[] = Array.from({ length: boards }, () => null);
   const S: (State | null)[] = Array.from({ length: boards }, () => null);
-  const sceneN = new Array(boards).fill(-1);
+  const sceneN = new Array(boards).fill(-1); const base = new Array(boards).fill(0);
   const overlays: Overlay[] = []; const captions: Caption[] = []; const reactions: { t: number; r: Reaction }[] = []; const asks: AskAt[] = [];
   const ghosts: Compiled['ghosts'] = []; const shakes: Compiled['shakes'] = []; const moves: Compiled['moves'] = []; const fens: string[] = [];
   const pieces = new Map<string, { id: string; board: number; letters: string[] }>(); const stops = new Set<number>([0]);
-  let cursor = 0, prevStart = 0;
+  let cursor = 0, prevStart = 0; const phases: { t: number; p: Phase }[] = []; let explicit = script.some(e => e.t === 'phase' && (e as any).p !== 'practise'); let auto: Phase = 'discover'; let afterAsk = false;
+  const phaseAt = (t: number, p: Phase) => { const last = phases[phases.length - 1]; if (last && last.p === p) return; if (last && last.t === t) { last.p = p; return; } phases.push({ t, p }); };
+  phaseAt(0, 'discover');
   const addOv = (o: Omit<Overlay, 'id'>) => { const x = { ...o, id: overlays.length } as Overlay; overlays.push(x); return x; };
   const closeAll = (b: number, at: number, kinds?: string[]) => { for (const o of overlays) if (o.board === b && o.tEnd === OPEN && (!kinds || kinds.includes(o.kind))) o.tEnd = at; if (!kinds) for (const g of ghosts) if (g.board === b && g.tEnd === OPEN) g.tEnd = at; };
   const snap = (b: number): State => { const s = S[b]!; return { scene: s.scene, pos: { ...s.pos }, letter: { ...s.letter }, at: s.at.slice(), fen: B[b]!.fen() }; };
@@ -125,7 +146,7 @@ export function compile(id: string, script: Ev[]): Compiled {
         const err = checkFen(ev.fen); if (err) throw new Error(`${where}: bad FEN — ${err}`);
         const nb = new Board(ev.fen);
         for (const mvTxt of ev.moves || []) { const m = nb.parse(mvTxt); if (!m) throw new Error(`${where}: setup move "${mvTxt}" is illegal in ${nb.fen()}`); nb.make(m); }
-        verify(nb, ev.expect, null, where);
+        verify(nb, ev.expect, null, where); base[b] = materialOf(nb);
         dur = ev.ms ?? (S[b] ? MOTION.scene : 0); const before = S[b] ? snap(b) : null;
         sceneN[b]++; const at: (string | null)[] = new Array(64).fill(null); const pos: Record<string, number> = {}; const letter: Record<string, string> = {};
         nb.b.forEach((p, s) => { if (!p) return; const pid = `${b}.${sceneN[b]}.${s}`; at[s] = pid; pos[pid] = s; letter[pid] = p; pieces.set(pid, { id: pid, board: b, letters: [p] }); });
@@ -144,7 +165,9 @@ export function compile(id: string, script: Ev[]): Compiled {
         const before = snap(b); bd.make(m);
         for (const g of ghosts) if (g.board === b && g.tEnd === OPEN && (g.ids.includes(pid) || (capId && g.ids.includes(capId)))) g.tEnd = start; /* a blocker that moves is no longer see-through */
         const check = bd.inCheck(), mate = bd.isMate();
-        verify(bd, ev.expect, m, where);
+        /* a + or # written in the lesson is a claim too */
+        const claim: Expect = { ...(ev.expect || {}) }; if (/#$/.test(ev.m) && claim.mate === undefined) claim.mate = true; else if (/\+$/.test(ev.m) && claim.check === undefined) claim.check = true;
+        verify(bd, claim, m, where, base[b]);
         /* the new state */
         if (capId) { delete st.pos[capId]; st.at[capSq] = null; }
         st.at[m.from] = null; st.at[m.to] = pid; st.pos[pid] = m.to;
@@ -174,6 +197,7 @@ export function compile(id: string, script: Ev[]): Compiled {
       case 'mark': dur = ev.ms ?? 200; addOv({ board: b, kind: 'mark', sq: [sqi(ev.sq, where)], c: '', icon: ev.icon, t0: start, fade: dur, tEnd: OPEN }); break;
       case 'clear': dur = ev.ms ?? MOTION.clear; for (const o of overlays) if (o.board === b && o.tEnd === OPEN && !['last', 'check', 'mate'].includes(o.kind)) o.tEnd = start; for (const g of ghosts) if (g.board === b && g.tEnd === OPEN) g.tEnd = start; break;
       case 'wait': dur = ev.ms ?? 700; break;
+      case 'phase': dur = 0; phaseAt(start, ev.p); if (ev.p === 'practise') explicit = true; break;
       case 'tsu': dur = ev.ms ?? 0; reactions.push({ t: start, r: ev.r }); break;
       case 'ask': {
         const a = ev.ask; const bd = B[b]!; const legal = bd.moves().map(uci);
@@ -185,11 +209,18 @@ export function compile(id: string, script: Ev[]): Compiled {
         } else if (a.kind === 'square') { if (!a.sol || !a.sol.length) throw new Error(`${where}: a square question needs its answer(s)`); a.sol.forEach(s => sqi(s, where)); }
         else if (a.kind === 'choice') { if (!a.choices || !a.choices.some(c => c.ok)) throw new Error(`${where}: a choice question needs a right answer`); }
         (a.hintSq || []).forEach(s => sqi(s, where));
+        for (const k of Object.keys(a.wrong || {})) { if (a.kind === 'move' && !bd.parse(k)) throw new Error(`${where}: misconception for "${k}", which is not a legal move here`); if (a.kind === 'square') sqi(k, where); }
         asks.push({ at: start, ask: { ...a, sol: a.kind === 'move' ? (a.sol || []).map(s => uci(bd.parse(s))) : a.sol }, fen: bd.fen(), board: b, legal });
         captions.push({ t: start, text: a.q, ja: a.ja, ask: a.id }); reactions.push({ t: start, r: 'ask' }); dur = 0; stops.add(start);
         break;
       }
       default: throw new Error(`${where}: unknown event`);
+    }
+    if (!explicit) { /* derive the teaching step: questions = predict, the move after an answer = reveal, its explanation = understand */
+      if (ev.t === 'ask') { phaseAt(start, 'predict'); afterAsk = true; }
+      else if (ev.t === 'move' && afterAsk) { phaseAt(start + 1, 'reveal'); /* +1 ms: the question itself stays 'predict' */ auto = 'reveal'; afterAsk = false; }
+      else if (ev.t === 'say' && auto === 'reveal') { phaseAt(start, 'understand'); auto = 'understand'; }
+      else if ((ev.t === 'move' || ev.t === 'hi' || ev.t === 'arrow') && (auto === 'discover' || auto === 'understand') && !afterAsk && i > 1) { phaseAt(start, 'observe'); auto = 'observe'; }
     }
     const end = start + dur;
     if (ev.t === 'say' || ev.t === 'move' || ev.t === 'scene' || ev.t === 'wait') stops.add(end);
@@ -198,29 +229,31 @@ export function compile(id: string, script: Ev[]): Compiled {
   for (let b = 0; b < boards; b++) if (!keys[b].length) throw new Error(`[${id}] board ${b} never gets a position`);
   const dur = cursor + 300; stops.add(dur);
   captions.sort((a, b) => a.t - b.t); reactions.sort((a, b) => a.t - b.t);
-  return { id, boards, dur, keys, overlays, captions, reactions, asks, stops: [...stops].sort((a, b) => a - b), pieces: [...pieces.values()], ghosts, shakes, moves, fens };
+  return { id, boards, dur, keys, overlays, captions, reactions, asks, stops: [...stops].sort((a, b) => a - b), pieces: [...pieces.values()], ghosts, shakes, moves, fens, phases };
 }
 
 /* ---------- what the board shows at time t ---------- */
-export type PieceFrame = { id: string; f: number; r: number; o: number; letter: string; z: number; dx: number };
-export type Frame = { t: number; boards: PieceFrame[][]; ov: number[]; caption: number; reaction: { r: Reaction; t0: number } };
+/** s = scale: a moving piece is lifted a little (×1.07 at mid-move), a captured piece shrinks as it fades, a promoted piece pops */
+export type PieceFrame = { id: string; f: number; r: number; o: number; letter: string; z: number; dx: number; s: number };
+export type Frame = { t: number; boards: PieceFrame[][]; ov: number[]; caption: number; reaction: { r: Reaction; t0: number }; phase: Phase };
 const clamp01 = (x: number) => (x < 0 ? 0 : x > 1 ? 1 : x);
 function keyAt(keys: Key[], t: number): Key | null { let k: Key | null = null; for (const x of keys) { if (x.t0 <= t) k = x; else break; } return k; }
 
 export function piecesAt(C: Compiled, b: number, t: number, reduced = false): PieceFrame[] {
   const k = keyAt(C.keys[b], t); if (!k) return [];
-  const out: PieceFrame[] = []; const push = (st: State, o: number) => { for (const id of Object.keys(st.pos)) { const s = st.pos[id]; out.push({ id, f: s & 7, r: s >> 3, o, letter: st.letter[id], z: 1, dx: 0 }); } };
+  const out: PieceFrame[] = []; const push = (st: State, o: number) => { for (const id of Object.keys(st.pos)) { const s = st.pos[id]; out.push({ id, f: s & 7, r: s >> 3, o, letter: st.letter[id], z: 1, dx: 0, s: 1 }); } };
   const live = t < k.t1;
   if (!live) push(k.after, 1);
   else if (k.kind === 'scene') { const s = reduced ? 1 : clamp01((t - k.t0) / (k.t1 - k.t0)); if (k.before) push(k.before, clamp01(1 - s * 2)); push(k.after, clamp01(s * 2 - 1)); }
   else {
     const mv = k.mv!; const u = reduced ? 1 : glide((t - k.t0) / (k.t1 - k.t0)); const before = k.before!;
     for (const id of Object.keys(before.pos)) {
-      const s = before.pos[id]; let f = s & 7, r = s >> 3, o = 1, z = 1, letter = before.letter[id];
-      if (id === mv.id) { f += ((mv.to & 7) - f) * u; r += ((mv.to >> 3) - r) * u; z = 3; if (mv.promo && u >= 0.85) letter = mv.promo; }
+      const s = before.pos[id]; let f = s & 7, r = s >> 3, o = 1, z = 1, letter = before.letter[id], sc = 1;
+      const raw = reduced ? 1 : clamp01((t - k.t0) / (k.t1 - k.t0));
+      if (id === mv.id) { f += ((mv.to & 7) - f) * u; r += ((mv.to >> 3) - r) * u; z = 3; sc = 1 + 0.07 * Math.sin(Math.PI * raw); if (mv.promo && u >= 0.85) { letter = mv.promo; sc = 1 + 0.1 * clamp01((1 - raw) / 0.15); } }
       else if (mv.rook && id === mv.rook.id) { f += ((mv.rook.to & 7) - f) * u; r += ((mv.rook.to >> 3) - r) * u; z = 2; }
-      else if (id === mv.capId) { o = clamp01(1 - (u - 0.55) / 0.45); }
-      out.push({ id, f, r, o, letter, z, dx: 0 });
+      else if (id === mv.capId) { const c = clamp01((u - 0.55) / 0.45); o = 1 - c; sc = 1 - 0.3 * c; }
+      out.push({ id, f, r, o, letter, z, dx: 0, s: sc });
     }
   }
   /* x-ray ghosts and threatened-piece shakes, both from the same clock */
@@ -236,7 +269,8 @@ export function frameAt(C: Compiled, t: number, reduced = false): Frame {
   const ov = C.overlays.map(o => overlayOpacity(o, t));
   let caption = -1; C.captions.forEach((c, i) => { if (c.t <= t) caption = i; });
   let reaction = { r: 'idle' as Reaction, t0: 0 }; for (const r of C.reactions) { if (r.t <= t) reaction = { r: r.r, t0: r.t }; else break; }
-  return { t, boards, ov, caption, reaction };
+  let phase: Phase = 'discover'; for (const p of C.phases) { if (p.t <= t) phase = p.p; else break; }
+  return { t, boards, ov, caption, reaction, phase };
 }
 /** the exact position (FEN) of a board at time t: the last finished move or scene (a move still gliding counts as not played) */
 export function fenAt(C: Compiled, b: number, t: number): string {
@@ -245,4 +279,4 @@ export function fenAt(C: Compiled, b: number, t: number): string {
   return fen;
 }
 /** the moves played so far on a board (SAN), for the move list under the board */
-export const playedAt = (C: Compiled, b: number, t: number) => C.moves.filter(m => m.board === b && m.t1 <= t).map(m => m.san);
+export const playedAt = (C: Compiled, b: number, t: number) => { let since = 0; for (const k of C.keys[b] || []) if (k.kind === 'scene' && k.t0 <= t) since = k.t0; return C.moves.filter(m => m.board === b && m.t0 >= since && m.t1 <= t).map(m => m.san); }; /* this position only */

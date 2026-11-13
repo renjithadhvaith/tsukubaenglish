@@ -12,9 +12,14 @@
 .lt-wrap.two .lt-boards .rb-frame{ width:100%; }
 .lt-bcol{ min-width:0; }
 .lt-btitle{ margin:.1rem 0 .3rem; text-align:center; font-weight:900; font-size:.95rem; }
-.lt-btitle.b0{ color:#b42318; } .lt-btitle.b1{ color:#13795b; }
+.lt-btitle.b0{ color:var(--u-bad); } .lt-btitle.b1{ color:var(--u-good); }
 .lt-moves{ text-align:center; margin:.2rem 0 0; font-family:ui-monospace,Menlo,monospace; }
 
+/* the seven teaching steps */
+.lt-phases{ position:relative; list-style:none; display:flex; gap:.25rem; padding:0; margin:0 0 .5rem; overflow-x:auto; scrollbar-width:none; }
+.lt-phases li{ flex:0 0 auto; font-size:.74rem; font-weight:800; padding:.15rem .5rem; border-radius:999px; border:2px solid var(--u-line); color:var(--u-muted); opacity:.55; white-space:nowrap; }
+.lt-phases li.done{ opacity:.85; background:var(--u-soft); color:var(--u-ink); }
+.lt-phases li.on{ opacity:1; color:var(--u-paper); background:var(--u-ink); }
 /* the animated layers */
 .lt-board{ position:relative; }
 .lt-fx, .lt-top{ position:absolute; inset:0; width:100%; height:100%; pointer-events:none; overflow:visible; }
@@ -73,9 +78,11 @@
 .lt-hero h2{ margin:.2rem 0; }
 .lt-sec{ margin:.9rem 0; }
 .lt-grid{ display:grid; grid-template-columns:repeat(auto-fill,minmax(min(100%,19rem),1fr)); gap:.7rem; }
-.lt-card{ display:flex; gap:.6rem; align-items:flex-start; text-align:left; background:var(--u-card); border:3px solid var(--u-line); border-radius:18px; padding:.65rem .75rem; box-shadow:0 4px 0 var(--u-shade); color:var(--u-ink); cursor:pointer; }
-.lt-card:hover, .lt-card:focus-visible{ transform:translateY(-1px); border-color:#6c5ce7; }
-.lt-card.star{ border-color:#f5c518; }
+/* !important like .u-tile: the app's `.ua button { background:none; border:0 }` reset would otherwise strip the card box */
+.lt-card{ display:flex; gap:.6rem; align-items:flex-start; text-align:left; background:var(--u-card)!important; border:3px solid var(--u-line)!important; border-radius:18px; padding:.65rem .75rem; box-shadow:0 4px 0 var(--u-shade); color:var(--u-ink); cursor:pointer; }
+.lt-card:hover, .lt-card:focus-visible{ transform:translateY(-2px); border-color:#6c5ce7!important; }
+.lt-card:active{ transform:translateY(3px); box-shadow:0 1px 0 var(--u-shade); }
+.lt-card.star{ border-color:#f5c518!important; }
 .lt-cicon{ font-size:1.9rem; line-height:1; }
 .lt-ctext{ display:flex; flex-direction:column; gap:.15rem; min-width:0; }
 .lt-tags{ display:flex; flex-wrap:wrap; gap:.25rem; margin-top:.2rem; }
@@ -85,7 +92,7 @@
 .lt-mcard{ display:flex; gap:.6rem; align-items:flex-start; border:2px solid var(--u-line); border-radius:14px; padding:.45rem; }
 .lt-mcard p{ margin:0 0 .3rem; }
 .lt-mini{ flex:0 0 7.5rem; } .lt-mini .rb-frame.small{ width:100%; }
-.lt-mbtns{ display:flex; flex-wrap:wrap; gap:.3rem; }
+.lt-mbtns{ display:grid; grid-template-columns:1fr 1fr; gap:.3rem; }
 .lt-mbtns .u-btn{ min-height:2.2rem; padding:.2rem .5rem; font-size:.8rem; }
 .lt-rec{ display:flex; gap:.6rem; align-items:center; justify-content:space-between; flex-wrap:wrap; padding:.4rem .5rem; margin-bottom:.6rem; border-radius:12px; background:rgba(240,138,36,.1); }
 .lt-rec p{ margin:0; }

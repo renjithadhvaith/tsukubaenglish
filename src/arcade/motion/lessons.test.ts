@@ -68,3 +68,26 @@ describe('🎭 the chess in the explanations is true (Radar engine)', () => {
     const r = analyse(FEN.opposition, { maxDepth: 6, ms: 1500 }); expect(r.best).toBeTruthy();
   });
 });
+
+describe('🎭 Tsunagi presents, not decorates', () => {
+  it('every lesson: an introduction, a question face at every question, a finishing reaction, and no reaction three times in a row', () => {
+    for (const L of LESSONS.filter(l => l.mode !== 'tool')) {
+      const C = compiledLesson(L.id); const rs = C.reactions.map(r => r.r);
+      expect(['intro', 'detective'], L.id).toContain(rs[0]); expect(rs.some(r => r === 'trophy' || r === 'celebrate'), L.id).toBe(true);
+      for (const a of C.asks) expect(C.reactions.some(r => r.t === a.at && r.r === 'ask'), `${L.id} ${a.ask.id}`).toBe(true);
+      for (let i = 2; i < rs.length; i++) expect(rs[i] !== 'ask' && rs[i] === rs[i - 1] && rs[i] === rs[i - 2] && C.reactions[i].t - C.reactions[i - 2].t < 4000, `${L.id}: ${rs[i]} ×3`).toBe(false);
+    }
+  });
+});
+describe('🎭 the seven steps', () => {
+  it('every lesson moves through discover → … → practise, and questions are "predict"', () => {
+    for (const L of LESSONS.filter(l => l.mode !== 'tool')) {
+      const C = compiledLesson(L.id); const ps = C.phases.map(p => p.p);
+      expect(ps[0]).toBe('discover'); expect(ps, L.id).toContain('practise'); expect(ps, L.id).toContain('predict');
+      for (const a of C.asks) { const at = C.phases.filter(p => p.t <= a.at).pop(); expect(['predict', 'practise'], `${L.id} ${a.ask.id}`).toContain(at.p); }
+    }
+  });
+  it('every move question has a misconception or a hint ladder of at least two steps', () => {
+    for (const L of LESSONS.filter(l => l.mode !== 'tool')) for (const a of compiledLesson(L.id).asks.filter(x => x.ask.kind === 'move')) expect(!!a.ask.nope || a.ask.hints.length >= 2, `${L.id} ${a.ask.id}`).toBe(true);
+  });
+});

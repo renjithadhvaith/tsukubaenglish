@@ -35,6 +35,13 @@ describe('🎭 personal lessons from real games', () => {
     expect(C.captions.some(c => /Radar engine line/.test(c.text)) || C.moves.length === 3).toBe(true);
     const kq = C.asks.find(x => x.ask.id === 'br-kind'); expect(kq.ask.choices.filter(c => c.ok).length).toBe(1); expect(kq.ask.choices.find(c => c.ok).label).toMatch(/threat/i);
   });
+  it('PRACTISE: after the replay, a DIFFERENT position with the same weakness from another of your games', () => {
+    const S = setup(); const other = { ...rec('g8', { id: 'g8:3' }), ply: 3, moveNo: 2, fen: 'rnbqkbnr/ppp2ppp/8/3pp3/4P3/5N2/PPPP1PPP/RNBQKB1R w KQkq - 0 3', san: 'Nxe5', bestSan: 'exd5', replySan: 'Qe7' };
+    S.set(KA('mistakes'), [...S.get(KA('mistakes'), []), other]); const all = usableMistakes(S, KA); const M = all.find(m => m.rec.gid === 'g1');
+    const C = compile('br', blunderReplay(M, [], all)); const pr = C.asks.find(a => a.ask.id === 'pr-own');
+    expect(pr).toBeTruthy(); expect(pr.fen.split(' ')[0]).not.toBe(M.fen.split(' ')[0]); expect(pr.ask.sol).toEqual(['e4d5']); expect(C.phases.some(p => p.p === 'practise')).toBe(true);
+    expect(pr.ask.wrong['f3e5']).toMatch(/move you played/);
+  });
   it('without a stored reply the lesson says so instead of making one up', () => {
     const S = setup(); const M = usableMistakes(S, KA).find(m => m.rec.gid === 'g7'); const C = compile('br', blunderReplay(M, []));
     expect(C.captions.some(c => /No reply was stored/.test(c.text))).toBe(true); expect(C.moves[1].san).toBe('Nxd4');
@@ -82,6 +89,12 @@ describe('🎭 the bridge to Chess Mastery', () => {
     expect(st.discoveredAt).toBeGreaterThan(0); expect(st.attempts.filter(a => a.stage === 'guided').length).toBeGreaterThan(0);
     expect(eligible(st.attempts).filter(independent).length).toBe(0); expect(['mastered', 'demonstrated']).not.toContain(assess(st, now + 13 * 86400000).status);
     expect(loadLog(S, KA).lessons.fork.done).toBe(12); expect(loadLog(S, KB).lessons.fork).toBeUndefined(); expect(S.get(KB('mastery'), null)).toBeNull();
+  });
+  it('PRACTISE answers in a lesson are guided attempts on the practice board; the independent test avoids every board shown', () => {
+    const S = mem(); const now = Date.UTC(2026, 10, 2); const pf = '3q3k/6pp/8/4N3/8/8/6PP/6K1 w - - 0 1';
+    markDone(S, KA, 'fork', ['tactical.fork'], [{ id: 'pr-fork-0', kind: 'move', ok: true, firstTry: false, tries: 2, hints: 1, shown: false, ms: 9000, skill: 'tactical.fork', fen: pf }], now);
+    const st = loadBook(S, KA).skills['tactical.fork']; expect(st.attempts.length).toBe(1); expect(st.attempts[0].stage).toBe('guided'); expect(st.attempts[0].hints).toBe(1); expect(st.due).toBeGreaterThan(now); /* first independent try scheduled */
+    const { tasks } = proofTasks(S, KA, 'tactical.fork', [pf], 5, now); for (const t of tasks) expect(t.fen.split(' ')[0]).not.toBe(pf.split(' ')[0]);
   });
   it('"Have I really learned it?" uses NEW positions (not the ones watched) and records an independent test', () => {
     const S = mem(); const { it: item, tasks } = proofTasks(S, KA, 'tactical.fork', [FEN.knightFork, FEN.queenFork], 3);

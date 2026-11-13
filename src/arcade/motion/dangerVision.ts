@@ -52,11 +52,13 @@ export function dangerVision(fen: string): DangerVision {
   B.makeNull(); let mine: any = null; try { mine = cctl(B.fen()); } catch { mine = null; } B.unmakeNull();
   for (const t of (mine && mine.threats) || []) if (t.worth >= 300 && t.kind !== 'hanging') items.push({ layer: 'blue', squares: t.squares, arrows: t.arrows.map(a => ({ ...a, color: 'blue', dash: true })), text: `Your idea: ${swap(t.text)}` });
   /* 🟡 loose pieces (both sides), not attacked yet */
-  for (const p of pieces.filter(x => x.status === 'loose')) items.push({ layer: 'yellow', squares: [p.sq], arrows: [], text: p.text });
+  /* one line per side, so the list stays readable: loose pieces are a warning, not a loss */
+  for (const mine of [true, false]) { const L = pieces.filter(x => x.status === 'loose' && x.mine === mine); if (!L.length) continue;
+    items.push({ layer: 'yellow', squares: L.map(x => x.sq), arrows: [], text: `${mine ? 'Your' : 'Their'} undefended piece${L.length === 1 ? '' : 's'} (loose, not attacked yet): ${L.map(x => nm(B, x.sq)).join(', ')}.` }); }
   /* 🟢 safe squares for your attacked pieces, and your defenders of attacked pieces */
   for (const p of pieces.filter(x => x.mine && (x.status === 'hanging' || x.status === 'attacked-defended'))) {
     const runs = B.moves().filter(m => m.from === p.sq && !m.captured).filter(m => { B.make(m); const ok = !B.attackers(m.to, opp).length; B.unmake(); return ok; }).map(m => m.to);
-    if (runs.length) items.push({ layer: 'green', squares: runs.slice(0, 6), arrows: runs.slice(0, 3).map(t => ({ from: p.sq, to: t, color: 'green', dash: true })), text: `Safe squares for your ${nm(B, p.sq)}: ${runs.slice(0, 6).map(sqName).join(', ')}.` });
+    if (runs.length && p.status === 'hanging') items.push({ layer: 'green', squares: runs.slice(0, 6), arrows: runs.slice(0, 3).map(t => ({ from: p.sq, to: t, color: 'green', dash: true })), text: `Safe squares for your ${nm(B, p.sq)}: ${runs.slice(0, 6).map(sqName).join(', ')}.` });
     if (p.defenders.length) items.push({ layer: 'green', squares: p.defenders, arrows: p.defenders.map(d => ({ from: d, to: p.sq, color: 'green' })), text: `Defenders of your ${nm(B, p.sq)}: ${p.defenders.map(d => nm(B, d)).join(', ')}.` });
   }
   const reds = items.filter(i => i.layer === 'red').length, blues = items.filter(i => i.layer === 'blue').length;

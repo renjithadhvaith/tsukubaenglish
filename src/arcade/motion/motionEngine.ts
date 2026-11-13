@@ -6,10 +6,10 @@
      re-renders on "beats" (a new caption, a question, play ↔ pause, the end), never 60 times a second;
    - the page being hidden pauses the lesson; destroy() cancels the animation frame and every listener.
    The clock is driven by requestAnimationFrame in the browser and by advance(ms) in tests (deterministic). */
-import { frameAt, type Compiled, type Frame, type AskAt } from './lessonScript';
+import { frameAt, type Compiled, type Frame, type AskAt, type Phase } from './lessonScript';
 import { prefersReducedMotion } from './motionConfig';
 
-export type Beat = { t: number; playing: boolean; ended: boolean; caption: number; waiting: AskAt | null; speed: number; step: number; steps: number };
+export type Beat = { t: number; playing: boolean; ended: boolean; caption: number; waiting: AskAt | null; speed: number; step: number; steps: number; phase: Phase };
 type FrameFn = (f: Frame) => void;
 type BeatFn = (b: Beat) => void;
 
@@ -44,12 +44,12 @@ export class MotionPlayer {
   onBeat(f: BeatFn): () => void { this.beats.add(f); f(this.beat()); return () => { this.beats.delete(f); }; }
   beat(): Beat {
     const fr = this.frame(); const stops = this.C.stops; let step = 0; for (let i = 0; i < stops.length; i++) if ((stops[i] ?? 0) <= this.t + 0.5) step = i;
-    return { t: this.t, playing: this.playing, ended: this.ended(), caption: fr.caption, waiting: this.waiting(), speed: this.speed, step, steps: Math.max(1, stops.length - 1) };
+    return { t: this.t, playing: this.playing, ended: this.ended(), caption: fr.caption, waiting: this.waiting(), speed: this.speed, step, steps: Math.max(1, stops.length - 1), phase: fr.phase };
   }
   private emit(force = false) {
     if (this.dead) return;
     const fr = this.frame(); this.frames.forEach(f => f(fr));
-    const b = this.beat(); const sig = `${b.playing}|${b.ended}|${b.caption}|${b.waiting ? b.waiting.ask.id : ''}|${b.speed}|${b.step}`;
+    const b = this.beat(); const sig = `${b.playing}|${b.ended}|${b.caption}|${b.waiting ? b.waiting.ask.id : ''}|${b.speed}|${b.step}|${b.phase}`;
     if (force || sig !== this.lastBeat) { this.lastBeat = sig; this.beats.forEach(f => f(b)); }
   }
 

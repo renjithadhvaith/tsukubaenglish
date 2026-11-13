@@ -16,7 +16,7 @@ import { KINDS, kindOf, confOf, serious, CONF_INFO, patternStatuses, patternKey,
 import { altLines } from '../games/radarRoots';
 import { parsePGN } from '../games/pgn';
 import { skillsOfRec } from '../games/radarMastery';
-import { twoTimelines } from './lessonRegistry';
+import { twoTimelines, practiceScript, LESSONS } from './lessonRegistry';
 import { checkFen, type Ev } from './lessonScript';
 
 type Store = { get<T>(k: string, d: T): T };
@@ -50,7 +50,7 @@ function materialSwing(fen: string, moves: string[]): number { const B = new Boa
 function engineLine(fen: string, first: string, plies: number): string[] { try { const L = altLines(fen, first, [], first, plies); return L.alt.slice(1).map(s => s.san); } catch { return [first]; } }
 
 /** A. 🎬 Blunder Replay: your move → the reply → what it cost → rewind → your try → the better move and its line */
-export function blunderReplay(M: Mistake, cont: string[] = []): Ev[] {
+export function blunderReplay(M: Mistake, cont: string[] = [], others: Mistake[] = []): Ev[] {
   const B = new Board(M.fen); const played = B.parse(M.san); const best = B.parse(M.best); const K = KINDS[M.kind] || KINDS.positional;
   const ev: Ev[] = [{ t: 'scene', fen: M.fen } as Ev, { t: 'say', text: `${head(M)} Let’s replay your mistake.`, tsu: 'intro' } as Ev,
     { t: 'hi', sq: [sqName(played.from)], c: 'yellow' } as Ev, { t: 'say', text: `You played ${M.san}.`, tsu: 'look' } as Ev, { t: 'clear' } as Ev, { t: 'move', m: M.san, key: true } as Ev];
@@ -67,7 +67,7 @@ export function blunderReplay(M: Mistake, cont: string[] = []): Ev[] {
   const line = engineLine(M.fen, uci(best), 4).slice(1, 4); if (line.length) { ev.push({ t: 'say', text: `A likely continuation (Radar engine line): ${line.join(' ')}.`, tsu: 'explain' } as Ev); line.forEach(s => ev.push({ t: 'move', m: s } as Ev)); }
   ev.push({ t: 'say', text: `${M.best} instead of ${M.san}. ${sureText(M)}`, tsu: 'explain' } as Ev);
   ev.push(kindQuestion(M), { t: 'say', text: `Rule for next time: ${K.rule}`, tsu: 'trophy' } as Ev);
-  return ev;
+  return ev.concat(practiceAfter(M, others));
 }
 /** "which describes your mistake?" — the right answer is the analysis's own classification of THIS record */
 function kindQuestion(M: Mistake): Ev {
@@ -76,8 +76,24 @@ function kindQuestion(M: Mistake): Ev {
   const rot = (M.rec.ply || 0) % 3; const ordered = choices.slice(rot).concat(choices.slice(0, rot));
   return { t: 'ask', ask: { id: 'br-kind', kind: 'choice', q: 'What was the difference? Which describes your mistake best?', choices: ordered, hints: ['Think about what the reply did to you.'], skill: M.skills[0] } } as Ev;
 }
+/** PRACTISE after a personal lesson: a DIFFERENT position testing the same weakness — first another of the student's own
+    mistakes with the same pattern (or the same skill), else the theatre's curated practice for that skill. Never the same board. */
+export function practiceAfter(M: Mistake, others: Mistake[]): Ev[] {
+  const board = (f: string) => f.split(' ')[0];
+  const pool = others.filter(o => o.rec.id !== M.rec.id && o.me === M.me && board(o.fen) !== board(M.fen)); /* same colour: the board is not turned round mid-lesson */
+  const twin = pool.find(o => o.key === M.key) || pool.find(o => o.skills.some(s => M.skills.includes(s)));
+  if (twin) {
+    const B = new Board(twin.fen); const best = B.parse(twin.best); const K = KINDS[twin.kind] || KINDS.positional;
+    return [{ t: 'phase', p: 'practise' } as Ev, { t: 'scene', fen: twin.fen, label: 'Practice' } as Ev,
+      { t: 'say', text: `Practice: the same weakness in ANOTHER of your games${twin.date ? ` (${twin.date})` : ''}. This time, find the better move.`, tsu: 'encourage' } as Ev,
+      { t: 'ask', ask: { id: 'pr-own', kind: 'move', q: `${twin.me === 'w' ? 'White' : 'Black'} to move. In the game you played ${twin.san}. What is better?`, sol: [uci(best)], grade: 'engine', hints: [K.rule, `Look at your ${pieceName(B.b[best.from])} on ${sqName(best.from)}.`], hintSq: [sqName(best.from)], skill: twin.skills[0], wrong: { [uci(B.parse(twin.san))]: `That is the move you played in the game — the analysis found ${twin.reply ? `${twin.reply} against it` : 'a problem with it'}.` }, nope: K.think[0] } } as Ev,
+      { t: 'move', m: twin.best, key: true } as Ev, { t: 'say', text: `${twin.best}. ${sureText(twin)}`, tsu: 'trophy' } as Ev];
+  }
+  const L = M.me === 'w' ? LESSONS.find(l => l.practice && l.practice.length && l.practice[0].fen.split(' ')[1] === 'w' && l.skills.some(s => M.skills.includes(s))) : undefined;
+  return L ? practiceScript({ ...L, practice: L.practice!.slice(0, 1) }) : [];
+}
 /** C. 🔍 What did I miss? your move → the threat you missed (from the position's facts) → their chance → the better defence → your turn */
-export function whatDidIMiss(M: Mistake): Ev[] {
+export function whatDidIMiss(M: Mistake, others: Mistake[] = []): Ev[] {
   const B = new Board(M.fen); const played = B.parse(M.san); const best = B.parse(M.best); const F = cctl(M.fen);
   const ev: Ev[] = [{ t: 'scene', fen: M.fen } as Ev, { t: 'say', text: `${head(M)} What did you miss here?`, tsu: 'detective' } as Ev];
   const t = (F.threats || []).find(x => x.worth >= 100);
@@ -88,7 +104,7 @@ export function whatDidIMiss(M: Mistake): Ev[] {
   ev.push({ t: 'say', text: 'Back to the position. This time, you find it.', tsu: 'think' } as Ev, { t: 'scene', fen: M.fen, label: 'Try again' } as Ev,
     { t: 'ask', ask: { id: 'miss-try', kind: 'move', q: 'Your move — the answer is hidden. What do you play?', sol: [uci(best)], grade: 'engine', hints: [t ? 'Answer the danger first.' : 'Check every capture and check for your opponent after your move.', `The piece to move is on ${sqName(best.from)}.`], hintSq: [sqName(best.from)], skill: M.skills[0] } } as Ev,
     { t: 'move', m: M.best, key: true } as Ev, { t: 'say', text: `${M.best} — ${sureText(M)}`, tsu: 'trophy' } as Ev);
-  return ev;
+  return ev.concat(practiceAfter(M, others));
 }
 /** D. ✅ The move I should have played: what the better move does, what it prevents, and why yours was worse — measured now */
 export function shouldHavePlayed(M: Mistake): { script: Ev[]; facts: { better: any; mine: any; close: boolean } } {

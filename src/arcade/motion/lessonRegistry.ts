@@ -11,14 +11,28 @@ const cache = new Map<string, Compiled>();
 export function compiledLesson(id: string): Compiled {
   const hit = cache.get(id); if (hit) return hit;
   const L = lessonById(id); if (!L) throw new Error(`no lesson "${id}"`);
-  const C = compile(id, L.id === 'timelines' ? timelinesScript() : L.script); cache.set(id, C); return C;
+  const C = compile(id, L.id === 'timelines' ? timelinesScript() : [...L.script, ...practiceScript(L)]); cache.set(id, C); return C;
+}
+/** PRACTISE: after the demonstration, a NEW position with the same idea, solved with hints (guided practice) */
+export function practiceScript(L: Lesson): Ev[] {
+  const out: Ev[] = [];
+  (L.practice || []).forEach((p, i) => {
+    out.push({ t: 'phase', p: 'practise' } as Ev, { t: 'scene', fen: p.fen, label: 'Practice' } as Ev,
+      { t: 'say', text: i === 0 ? 'Now you. A NEW position with the same idea — the board is different, the pattern is the same.' : 'One more new position.', tsu: 'encourage' } as Ev,
+      { t: 'ask', ask: { id: `pr-${L.id}-${i}`, kind: 'move', q: p.q, sol: p.sol, grade: p.grade, hints: p.hints, hintSq: p.hintSq, wrong: p.wrong, nope: p.nope, skill: L.skills[0] } } as Ev,
+      { t: 'move', m: p.sol[0], key: true, expect: p.expect } as Ev);
+    (p.then || []).forEach(m => out.push({ t: 'move', m } as Ev));
+    if (p.finish) out.push({ t: 'ask', ask: { id: `pr-${L.id}-${i}-b`, kind: 'move', q: p.finish.q, sol: p.finish.sol, hints: p.finish.hints, nope: 'Check every check first: which one leaves the king no square at all?', skill: L.skills[0] } } as Ev, { t: 'move', m: p.finish.sol[0], key: true } as Ev);
+    out.push({ t: 'say', text: p.explain, tsu: 'trophy' } as Ev);
+  });
+  return out;
 }
 /** theatre lessons that teach a Chess Mastery skill (for the 🏆 skill page) */
 export const lessonsForSkill = (skill: string): Lesson[] => LESSONS.filter(l => l.skills.includes(skill));
 /** rough watching time in minutes (the compiled timeline at 1×, plus thinking time for each question) */
 export function minutesOf(id: string): number {
   const L = lessonById(id); if (!L || L.mode === 'tool') return 5;
-  const C = compiledLesson(id); return Math.max(2, Math.round((C.dur + C.asks.length * 20000) / 60000));
+  const C = compiledLesson(id); return Math.max(3, Math.round((C.dur + C.asks.length * 25000) / 60000));
 }
 
 export type TimelineSpec = {
