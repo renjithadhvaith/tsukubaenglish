@@ -1,0 +1,68 @@
+/* 🃏 word chips + the word card (components/wordcard.tsx). Uses the app's colour variables, so every skin works. */
+
+/* ---- chips: [picture tile] word / small second line ---- */
+.u-preview{ gap:.5rem; }
+.u-pv.u-pvc{ display:inline-flex; align-items:center; gap:.55rem; min-height:3.4rem; padding:.3rem .95rem .3rem .3rem!important; border-radius:999px;
+  text-align:left; line-height:1.1; cursor:pointer; transition:transform .12s ease, box-shadow .12s ease; box-shadow:0 3px 0 var(--u-shade, rgba(0,0,0,.25)); }
+.u-pv.u-pvc:hover{ transform:translateY(-2px); }
+.u-pv.u-pvc:active{ transform:translateY(1px); box-shadow:0 1px 0 var(--u-shade, rgba(0,0,0,.25)); }
+.u-pv.u-pvc:focus-visible{ outline:3px solid var(--c, #7c6cf0); outline-offset:2px; }
+.u-pv-tile{ flex:0 0 auto; width:2.75rem; height:2.75rem; border-radius:50%; display:grid; place-items:center; overflow:hidden;
+  background:radial-gradient(circle at 35% 30%, rgba(255,255,255,.95), rgba(255,255,255,.72)); box-shadow:inset 0 -2px 0 rgba(0,0,0,.08); }
+.u-pv-t{ display:flex; flex-direction:column; min-width:0; }
+.u-pv-t b{ font-size:1.12rem; font-weight:800; white-space:nowrap; }
+.u-pv-t small{ font-size:.78rem; font-weight:700; opacity:.72; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; max-width:9rem; }
+
+/* the picture inside the tile: always the same size, never the text */
+.u-pv-tile .u-pic{ font-size:1.85rem!important; line-height:1; margin:0!important; }
+.u-pv-tile .ua-vocab, .u-pv-tile .ua-drawn, .u-pv-tile .ua-3d{ width:2.2rem!important; height:2.2rem!important; }
+.u-pv-tile .u-swatch{ width:2rem!important; height:2rem!important; border-radius:50%; }
+/* a text picture that HAS a drawing or clay picture: show the picture, hide its letters (they are the small line) */
+.u-pvc .u-pv-tile :is(.ua-vocab-txt, .ua-drawn-txt){ display:block!important; width:2.3rem; height:2.3rem; font-size:0!important; color:transparent!important; overflow:hidden; }
+.u-pvc .u-pv-tile :is(.ua-vocab-txt, .ua-drawn-txt)::before{ display:block!important; width:100%!important; height:100%!important; margin:0!important; }
+/* a text picture WITHOUT a drawing (21st, 100 …): no empty tile, just the words */
+.u-pvc.k-text:has(.u-pv-tile .u-pic:not(.ua-vocab-txt):not(.ua-drawn-txt)) .u-pv-tile{ display:none; }
+.u-pvc.k-text:has(.u-pv-tile .u-pic:not(.ua-vocab-txt):not(.ua-drawn-txt)){ padding-left:1rem!important; }
+.u-pv.u-pv-more{ min-height:3.4rem; border-radius:999px; padding:.3rem 1.1rem!important; }
+
+/* ---- the word card ---- */
+.wc-back{ position:fixed; inset:0; z-index:200; display:grid; place-items:center; padding:max(1rem, env(safe-area-inset-top)) 1rem;
+  background:rgba(10,14,34,.66); backdrop-filter:blur(4px); animation:wc-fade .18s ease-out; }
+.wc-dialog{ width:min(34rem, 100%); max-height:100%; display:flex; flex-direction:column; gap:.7rem; outline:none; touch-action:pan-y; }
+.wc-top{ display:flex; align-items:center; gap:.5rem; color:#fff; }
+.wc-count{ font-weight:800; opacity:.85; margin-right:auto; }
+.wc-back .wc-tool, .wc-back .wc-x{ border:0; border-radius:999px; background:rgba(255,255,255,.16); color:#fff; font:inherit; font-weight:800; padding:.45rem .9rem; cursor:pointer; min-height:2.6rem; }
+.wc-back .wc-tool.on{ background:#fff; color:#1b2150; }
+.wc-back .wc-x{ width:2.6rem; padding:0; font-size:1.2rem; }
+.wc-card{ position:relative; display:flex; flex-direction:column; align-items:center; text-align:center; gap:.35rem; padding:1.4rem 1.2rem 1.6rem;
+  border-radius:28px; background:var(--u-card, #fff); color:var(--u-ink, #1b2150); border:4px solid var(--u-line, #1b2150); box-shadow:0 10px 0 var(--u-shade, rgba(0,0,0,.3)), 0 24px 50px rgba(0,0,0,.35);
+  animation:wc-pop .26s cubic-bezier(.2,.9,.3,1.2); }
+.wc-card.in-r{ animation:wc-in-r .24s ease-out; } .wc-card.in-l{ animation:wc-in-l .24s ease-out; }
+.wc-pic{ min-height:clamp(9rem, 34vh, 15rem); display:grid; place-items:center; width:100%; }
+.wc-pic .u-pic{ font-size:clamp(6rem, 24vh, 10.5rem)!important; line-height:1; }
+.wc-pic .u-swatch{ width:clamp(7rem, 26vh, 11rem)!important; height:clamp(7rem, 26vh, 11rem)!important; border-radius:24px; }
+.wc-pic .u-pic.u-txt, .wc-pic .u-pic:is(.ua-vocab-txt, .ua-drawn-txt){ font-size:clamp(2.2rem, 7vh, 3.4rem)!important; font-weight:800; }
+.wc-pic :is(.ua-vocab-txt, .ua-drawn-txt)::before{ width:clamp(7rem, 26vh, 11rem)!important; height:clamp(6.5rem, 24vh, 10rem)!important; margin:0 auto .3rem!important; }
+.wc-word{ margin:.2rem 0 0; font-family:var(--u-display, inherit); font-size:clamp(2.4rem, 8vh, 4rem); font-weight:900; line-height:1.05; letter-spacing:.01em; }
+.wc-form{ margin:0; font-size:1.15rem; font-weight:700; opacity:.8; }
+.wc-ja{ margin:.15rem 0 0; font-size:clamp(1.1rem, 3vh, 1.45rem); font-weight:700; opacity:.75; }
+.wc-back .wc-guess{ margin-top:.6rem; border:3px dashed var(--u-line, #1b2150); border-radius:18px; background:transparent; color:inherit; font:inherit; font-size:1.3rem; font-weight:800; padding:.8rem 1.2rem; cursor:pointer; }
+.wc-nav{ display:flex; justify-content:center; gap:1rem; }
+.wc-back .wc-arrow, .wc-back .wc-say{ border:0; border-radius:50%; width:3.6rem; height:3.6rem; font-size:1.5rem; cursor:pointer; background:#fff; color:#1b2150; box-shadow:0 4px 0 rgba(0,0,0,.3); }
+.wc-back .wc-say{ background:var(--c, #7c6cf0); color:#fff; width:4.2rem; height:4.2rem; font-size:1.8rem; }
+.wc-back .wc-arrow:disabled{ opacity:.35; }
+.wc-back .wc-arrow:active, .wc-back .wc-say:active{ transform:translateY(2px); box-shadow:0 2px 0 rgba(0,0,0,.3); }
+@keyframes wc-fade{ from{ opacity:0; } }
+@keyframes wc-pop{ from{ transform:scale(.88); opacity:0; } }
+@keyframes wc-in-r{ from{ transform:translateX(18%) rotate(2deg); opacity:0; } }
+@keyframes wc-in-l{ from{ transform:translateX(-18%) rotate(-2deg); opacity:0; } }
+@media (prefers-reduced-motion: reduce){ .wc-back, .wc-card, .wc-card.in-r, .wc-card.in-l{ animation:none; } .u-pv.u-pvc{ transition:none; } }
+@media (max-width: 520px){ .u-pv.u-pvc{ min-height:3rem; } .u-pv-tile{ width:2.4rem; height:2.4rem; } .u-pv-t b{ font-size:1rem; } }
+/* JHS pages size every picture text small (games/sentences.css): keep the tile picture the same size there too */
+html.ua-jhs .u-pvc .u-pv-tile .u-pic{ font-size:1.85rem!important; }
+html.ua-jhs .u-pvc .u-pv-tile .u-pic:is(.ua-vocab-txt, .ua-drawn-txt){ font-size:0!important; }
+html.ua-jhs .wc-pic .u-pic{ font-size:clamp(6rem, 24vh, 10.5rem)!important; }
+html.ua-jhs .wc-pic .u-pic:is(.u-txt, .ua-vocab-txt, .ua-drawn-txt), html.ua-jhs .wc-card.k-text .wc-pic .u-pic{ font-size:clamp(1.6rem, 5vh, 2.6rem)!important; white-space:normal; }
+/* "eat → ate" is written under the word, so a picture that carries its own text ("eat") shows only the picture */
+.wc-card.has-form .wc-pic .u-pic:is(.ua-vocab-txt, .ua-drawn-txt){ font-size:0!important; color:transparent!important; }
+.wc-card.has-form .wc-pic :is(.ua-vocab-txt, .ua-drawn-txt)::before{ width:clamp(9rem, 32vh, 13rem)!important; height:clamp(8.5rem, 30vh, 12rem)!important; margin:0 auto!important; }
