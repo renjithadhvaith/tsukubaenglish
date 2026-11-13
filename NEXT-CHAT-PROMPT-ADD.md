@@ -585,3 +585,12 @@ own lazy chunk). Chromium on the real app (dev server, local codes 0000): Grade 
 3D modes, the word card, Criss Cross setup → question → seat → shuffle → card → Do it at 1366 and 390 px; no page
 errors, no sideways scroll. **Not here**: `public/f3d/` (3D emoji files) is not in the zip, so 3D tiles were empty in
 this sandbox only. **Not changed**: radarMastery CONCEPT_EX "Into the hole" hint (…c5 does attack d4).
+
+## 13 Nov 2026 (evening): ⚔️ Criss Cross Attack fixes
+- Bug (Renjith's phone): when STOP was pressed before a seat was chosen, the card said "Tap the seat of the student
+  who answered" but seat taps were ignored (they only worked in the question phase or after ✅). `tapSeat()` in
+  `crisscrossgame.tsx`: question phase OR a card that still needs a seat → choose the answerer; after ✅, on a
+  "people who…" card or with ✋ Fix by hand → stand ⇄ sit. Test: "bug 13 Nov" in `crisscrossgame.test.tsx` (3 rounds).
+- Picture / 日本語 questions now have 4 choices (A–D): the answer + 3 other words with different pictures (this unit
+  first, then the whole book: `choicesFor`). Wrong = red, crossed out, disabled; right = green + the word is said;
+  the result goes to ctx.record. "👀 Show the answer" stays for the teacher.
