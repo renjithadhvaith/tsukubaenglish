@@ -1817,6 +1817,230 @@ def _(a):  # 🦟 is a mosquito: a child scratching an itchy red bite
     a.add(f'<g transform="translate(130 34)"><ellipse cx="0" cy="0" rx="6" ry="3" fill="{INK}"/><ellipse cx="-3" cy="-5" rx="5" ry="2.4" fill="#CFEFFF" transform="rotate(-30 -3 -5)"/><ellipse cx="3" cy="-5" rx="5" ry="2.4" fill="#CFEFFF" transform="rotate(30 3 -5)"/><line x1="6" y1="1" x2="13" y2="5" stroke="{INK}" stroke-width="1.4"/></g>')
 
 
+# ======================= Batch 3 (2026-11-13): clearer pictures for ambiguous words =======================
+# Only NEW pictures below: nothing above changes. Past-tense rows (ate|eat, saw|see …) use the verb's picture
+# through PAST_FORMS in src/arcade/data/vocabEmoji.ts; north/south/east/west each get a compass with ONE bright needle
+# (before this, the text "N" borrowed the alphabet's nose, "S" the sun, "E" the elephant, "W" the whale).
+
+@pic('act-eat')
+def _(a):
+    shadow(a, rx=56)
+    rr(a, 30, 112, 100, 12, 5, WOOD)  # table
+    k = Kid(x=80, y=118, s=1.0, shirt=ORANGE, legs='none', eyes='happy', mouth='open', arms=((-22, -30), (24, -34)), style='bob', hair='#7A4A2B')
+    def bowl_sticks(a):
+        path(a, 'M-26,-26 Q-26,-6 -6,-6 L4,-6 Q22,-6 22,-26Z', WHITE)          # rice bowl held up
+        path(a, 'M-26,-26 Q-2,-34 22,-26 Q-2,-20 -26,-26Z', '#FFFFFF', flat=True)
+        for (x, y) in ((-16, -29), (-8, -31), (0, -31), (8, -30), (14, -28), (-12, -27), (4, -28)): ell(a, x, y, 3, 2.1, '#FFFFFF', shine=False)
+        rr(a, -24, -18, 44, 4, 2, RED, shine=False, flat=True)
+        line(a, 22, -36, 2, -56, WOOD, 3.2, hi=False); line(a, 26, -34, 6, -55, WOOD, 3.2, hi=False)  # chopsticks to the mouth
+        ell(a, 4, -55, 3.4, 2.4, '#FFFFFF', shine=False)
+    k.front.append(bowl_sticks)
+    k.draw(a)
+    for (x, y, s) in ((126, 54, 6), (36, 46, 5)): sparkle(a, x, y, s)
+
+
+@pic('act-see')
+def _(a):
+    shadow(a, cx=58, rx=44)
+    # a rainbow far away (what the child sees)
+    for (r, c) in ((44, RED), (37, ORANGE), (30, YELLOW), (23, GREEN), (16, BLUE)):
+        stroke(a, f'M{110 - r},{70} A{r},{r} 0 0 1 {110 + r},{70}', c, 7)
+    ell(a, 72, 72, 11, 7, WHITE, shine=False); ell(a, 148, 72, 10, 7, WHITE, shine=False)
+    k = Kid(x=52, s=1.0, shirt=TEAL, eyes='wide', mouth='o', arms=((-24, -12), (30, -66)), brows='up')
+    k.draw(a)
+    # sight lines from the eyes to the rainbow
+    for (dy, op) in ((-6, .9), (6, .6)): stroke(a, f'M70,{80 + dy} L86,{76 + dy * 1.4}', '#9AA7C7', 2.6, op)
+
+
+@pic('act-enjoy')
+def _(a):
+    shadow(a, rx=50)
+    k = Kid(shirt=PINK, eyes='happy', mouth='laugh', arms=((-34, -66), (34, -66)), style='spiky', hair=HAIR2, legs='stand')
+    k.draw(a)
+    for (x, y, c, r) in ((30, 30, YELLOW, 6), (130, 26, GREEN, 5), (22, 70, BLUE, 4), (140, 64, RED, 5), (54, 16, PURPLE, 4), (110, 12, ORANGE, 4)):
+        rr(a, x - r, y - r / 2, r * 2, r, 1.5, c, shine=False, rot=(x * 7) % 60 - 30)
+    note(a, 124, 98, .9, PURPLE); note(a, 30, 104, .8, TEAL)
+    sparkle(a, 80, 8, 7)
+
+
+@pic('act-play')
+def _(a):
+    shadow(a, cx=72, rx=58)
+    k = Kid(x=66, s=1.0, shirt=GREEN, legs='run', eyes='dot', mouth='open', arms=((-30, -28), (28, -20)), brows='up')
+    k.draw(a)
+    # a soccer ball flying away from the foot
+    circ(a, 128, 112, 15, WHITE)
+    path(a, 'M128,104 L134,108 L132,115 L124,115 L122,108Z', INK, flat=True)
+    for (x1, y1, x2, y2) in ((128, 104, 128, 97), (134, 108, 142, 106), (132, 115, 137, 122), (124, 115, 119, 122), (122, 108, 114, 106)):
+        stroke(a, f'M{x1},{y1} L{x2},{y2}', INK, 1.8)
+    for (r, op) in ((22, .7), (30, .4)): stroke(a, f'M{128 - r},{100} q-6,10 0,22', '#9AA7C7', 2.6, op)
+
+
+@pic('act-watch')
+def _(a):
+    shadow(a, cx=84, rx=66)
+    # a TV with a show on it
+    rr(a, 90, 34, 64, 50, 7, NAVY); rr(a, 96, 40, 52, 38, 4, '#7FD0FF', shine=False, flat=True)
+    circ(a, 112, 66, 7, YELLOW, shine=False); path(a, 'M120,78 L132,56 L144,78Z', GREEN, flat=True)
+    rr(a, 114, 84, 16, 8, 2, STEEL, shine=False); rr(a, 104, 92, 36, 5, 2, STEEL)
+    k = Kid(x=52, y=146, s=.98, shirt=RED, legs='sit', eyes='wide', mouth='smile', arms=((-14, -10), (26, -26)), style='bun')
+    def snack(a):
+        path(a, 'M18,-36 L34,-36 L31,-20 L21,-20Z', '#FFFFFF')
+        for x in (21, 26, 31): ell(a, x, -38, 3.4, 2.6, '#FFE3A3', shine=False)
+    k.front.append(snack)
+    k.draw(a)
+    for (dy, op) in ((-4, .9), (6, .6)): stroke(a, f'M70,{70 + dy} L88,{62 + dy}', '#9AA7C7', 2.6, op)
+
+
+def building(a, x, y, w, h, wall, roof):
+    rr(a, x, y, w, h, 5, wall)
+    rr(a, x - 4, y - 10, w + 8, 14, 4, roof)
+
+
+@pic('place-police-station')
+def _(a):
+    shadow(a, cy=148, rx=66)
+    building(a, 18, 48, 124, 98, '#E9EEF8', NAVY)
+    # big police badge sign + red lamp
+    rr(a, 52, 18, 56, 24, 6, NAVY); star(a, 80, 30, 9, GOLD, pts=5)
+    circ(a, 80, 8, 6, RED)
+    for x in (30, 60, 100, 130):
+        if x in (30, 130): rr(a, x - 8, 66, 18, 18, 3, '#9FD3FF', shine=False, flat=True)
+    rr(a, 62, 98, 36, 48, 3, '#3B4F8F')  # door
+    rr(a, 30, 102, 22, 18, 3, '#9FD3FF', shine=False, flat=True); rr(a, 108, 102, 22, 18, 3, '#9FD3FF', shine=False, flat=True)
+    rr(a, 50, 56, 60, 26, 4, WHITE, shine=False); text(a, 80, 74, 'POLICE', 13, NAVY)
+
+
+@pic('place-police-box')
+def _(a):
+    shadow(a, cy=148, rx=50)
+    # a small Japanese koban: one room, a red lamp on top, a pointed roof
+    path(a, 'M30,64 L80,40 L130,64Z', '#5C6F9E')
+    rr(a, 38, 62, 84, 84, 5, '#F2E6D2')
+    circ(a, 80, 34, 8, RED)
+    rr(a, 54, 72, 52, 18, 4, NAVY, shine=False); star(a, 80, 81, 6, GOLD)
+    rr(a, 62, 98, 36, 48, 3, '#7A5A3B'); rr(a, 66, 104, 28, 18, 2, '#9FD3FF', shine=False, flat=True)
+    Kid(x=134, y=148, s=.62, shirt=NAVY, eyes='happy', mouth='smile', arms=((-24, -20), (22, -48)), style='short', hair=HAIR2,
+        pants=NAVY).draw(a)
+
+
+@pic('place-fire-station')
+def _(a):
+    shadow(a, cy=148, rx=68)
+    building(a, 14, 44, 132, 102, '#F6E3DA', RED)
+    # siren light + bell sign
+    rr(a, 56, 16, 48, 22, 6, RED); circ(a, 80, 27, 7, GOLD)
+    # two garage doors, one open with a fire truck nose
+    rr(a, 24, 74, 50, 72, 4, '#E7E1DA', shine=False)
+    for i in range(5): rr(a, 26, 78 + i * 13, 46, 3, 1, '#C9C1B8', shine=False, flat=True)
+    rr(a, 86, 74, 50, 72, 4, '#3A2E40', shine=False, flat=True)
+    rr(a, 90, 96, 42, 46, 6, RED); rr(a, 96, 102, 30, 14, 3, '#9FD3FF', shine=False, flat=True)
+    circ(a, 98, 140, 7, INK, shine=False); circ(a, 124, 140, 7, INK, shine=False)
+    rr(a, 92, 92, 38, 5, 2, '#C8CFE0', shine=False)  # ladder on top
+    circ(a, 104, 90, 3, '#7FC4FF', shine=False)
+
+
+@pic('place-temple')
+def _(a):
+    shadow(a, cy=150, rx=70)
+    # a Japanese temple hall: stone base, wooden pillars, big curved tiled roof
+    rr(a, 14, 128, 132, 18, 3, '#C9C2B6')
+    rr(a, 26, 76, 108, 54, 3, '#E9D9BE')
+    for x in (32, 56, 98, 122): rr(a, x, 76, 6, 52, 2, '#8A3B2B', shine=False)
+    rr(a, 66, 92, 28, 36, 2, '#7A5A3B', shine=False)
+    path(a, 'M4,82 Q20,74 30,58 L130,58 Q140,74 156,82 Q80,72 4,82Z', '#4A4F63')
+    path(a, 'M30,58 Q48,50 54,36 L106,36 Q112,50 130,58Z', '#5A6075')
+    path(a, 'M54,36 Q66,30 70,22 L90,22 Q94,30 106,36Z', '#4A4F63')
+    circ(a, 80, 16, 5, GOLD)
+    # incense smoke
+    stroke(a, 'M80,140 q-6,-6 0,-12 q6,-6 0,-12', '#B9C2D6', 2.4, .7)
+
+
+@pic('obj-fried-noodles')
+def _(a):
+    shadow(a, cy=140, rx=64)
+    ell(a, 80, 118, 66, 20, WHITE)                       # plate
+    ell(a, 80, 112, 52, 16, '#C9853F', shine=False)      # sauce-brown noodles
+    for i in range(9):
+        x = 38 + i * 10
+        stroke(a, f'M{x},{100 + (i % 3) * 3} q6,8 2,16 q-4,6 4,10', '#A9662B', 3.2)
+    for (x, y) in ((56, 104), (98, 100), (78, 114)): ell(a, x, y, 7, 4, GREEN, shine=False)       # cabbage
+    for (x, y) in ((70, 98), (104, 112)): rr(a, x, y, 10, 5, 2, PINK, shine=False)                # pork
+    for (x, y) in ((86, 96), (64, 116)): rr(a, x, y, 7, 3, 1.5, RED, shine=False, flat=True)      # pickled ginger
+    line(a, 116, 60, 70, 104, WOOD, 4, hi=False); line(a, 124, 64, 78, 106, WOOD, 4, hi=False)  # chopsticks
+    for (x, op) in ((62, .8), (84, .6), (102, .7)): stroke(a, f'M{x},86 q-6,-8 0,-16 q6,-8 0,-16', '#C5CDDC', 2.4, op)
+
+
+@pic('obj-salmon')
+def _(a):
+    shadow(a, cy=136, rx=62)
+    # a whole salmon: silver-pink body, salmon-pink belly, a tail
+    path(a, 'M18,86 Q50,50 112,64 Q132,70 140,82 Q132,96 112,100 Q50,116 18,86Z', '#F28C6B')
+    path(a, 'M22,88 Q54,108 112,98 Q130,94 138,84 Q120,92 100,92 Q50,96 22,88Z', '#FBC0A6', flat=True)
+    path(a, 'M136,82 L156,62 L152,84 L156,104Z', '#E2765A')
+    for i in range(5): stroke(a, f'M{46 + i * 14},74 q4,6 0,12', '#FFFFFF', 1.8, .5)
+    circ(a, 36, 80, 6, WHITE, shine=False); circ(a, 37, 80, 3.4, INK, shine=False)
+    stroke(a, 'M24,92 q6,4 12,2', MOUTH, 2.2)
+    path(a, 'M70,62 L84,46 L92,64Z', '#E2765A'); path(a, 'M74,102 L84,116 L92,100Z', '#E2765A')
+    # a cut slice beside it, so it reads as the food too
+    path(a, 'M100,118 Q120,108 142,118 Q120,132 100,118Z', '#FF8F6B')
+    for i in range(4): stroke(a, f'M{108 + i * 9},113 q3,5 0,10', '#FFFFFF', 1.8, .8)
+
+
+@pic('obj-grilled-fish')
+def _(a):
+    shadow(a, cy=136, rx=66)
+    rr(a, 12, 100, 136, 30, 8, '#4A5A8A')                # long Japanese plate
+    path(a, 'M24,98 Q52,70 104,80 Q120,84 126,94 Q120,104 104,106 Q52,116 24,98Z', '#C98A4F')
+    path(a, 'M124,94 L144,78 L140,96 L144,112Z', '#A86B3A')
+    for i in range(5): stroke(a, f'M{48 + i * 13},84 L{42 + i * 13},104', '#6B3A1E', 3, .8)   # grill marks
+    circ(a, 40, 92, 5, WHITE, shine=False); circ(a, 41, 92, 2.6, INK, shine=False)
+    ell(a, 30, 112, 8, 5, '#FFFFFF', shine=False); ell(a, 32, 110, 3, 2, '#F6E27A', shine=False)  # grated radish + lemon
+    for (x, op) in ((60, .8), (84, .6), (106, .7)): stroke(a, f'M{x},70 q-6,-8 0,-16 q6,-8 0,-16', '#C5CDDC', 2.4, op)
+
+
+@pic('obj-desk')
+def _(a):
+    shadow(a, cy=150, rx=60)
+    # a Japanese school desk: wooden top, metal frame, a pencil and a notebook on it
+    path(a, 'M26,64 L134,64 L146,80 L14,80Z', WOOD)
+    rr(a, 14, 80, 132, 8, 2, '#B98450', shine=False)
+    rr(a, 30, 88, 100, 18, 3, '#9AA6BF')                 # drawer box
+    for x in (22, 134): line(a, x, 88, x, 146, STEEL, 6)
+    for x in (34, 122): line(a, x, 104, x, 140, STEEL, 5)
+    line(a, 22, 132, 134, 132, STEEL, 4)
+    path(a, 'M48,60 L86,60 L92,72 L42,72Z', '#FFFFFF')  # notebook
+    stroke(a, 'M52,64 L84,64 M50,68 L86,68', '#B9C8E6', 1.6)
+    line(a, 98, 70, 124, 62, YELLOW, 5, hi=False); path(a, 'M124,62 L130,60 L126,65Z', INK, flat=True)
+
+
+def compass(a, d):
+    shadow(a, cy=150, rx=56)
+    circ(a, 80, 84, 62, '#E9EEF8')
+    circ(a, 80, 84, 52, WHITE, shine=False)
+    # letter centres 37 from the middle (outside the needle), baselines nudged by size so each letter sits centred
+    pts = {'N': (80, 47), 'E': (117, 84), 'S': (80, 121), 'W': (43, 84)}
+    for k, (x, y) in pts.items():
+        on = k == d; size = 22 if on else 14
+        text(a, x, y + size * .36, k, size, RED if on else '#9AA3BC')
+    ang = {'N': 0, 'E': 90, 'S': 180, 'W': 270}[d]
+    a.add(f'<g transform="rotate({ang} 80 84)">')
+    path(a, 'M80,58 L89,84 L80,89 L71,84Z', RED)          # the bright needle points to the direction (stops before the letter)
+    path(a, 'M80,110 L89,84 L80,79 L71,84Z', '#C7CEDF')    # the other end stays pale
+    a.add('</g>')
+    circ(a, 80, 84, 7, GOLD)
+
+
+@pic('pos-north')
+def _(a): compass(a, 'N')
+@pic('pos-south')
+def _(a): compass(a, 'S')
+@pic('pos-east')
+def _(a): compass(a, 'E')
+@pic('pos-west')
+def _(a): compass(a, 'W')
+
+
 # ---------- fitted frames (trim the empty margin) ----------
 # Each picture's visible drawing bounds (x0, y0, x1, y1) in the 160 box, measured from the rendered pixels
 # (strokes and the soft shadow included). The frame (viewBox) becomes the smallest square around them plus PAD,
@@ -1942,12 +2166,31 @@ FIT = {
     'talk-me-too': (10, 14, 152, 159),
     'talk-pardon': (18, 18, 160, 159),
     'talk-youre-welcome': (6, 14, 147, 159),
+    # Batch 3 (2026-11-13), measured the same way
+    'act-eat': (24.5, 23, 135.5, 159),
+    'act-see': (14.5, 22.5, 158, 159),
+    'act-enjoy': (18, 1, 145.5, 159),
+    'act-play': (14.5, 51, 143, 159),
+    'act-watch': (19, 34, 154, 159),
+    'place-police-station': (14, 2, 146, 157),
+    'place-police-box': (30, 26, 152.5, 157),
+    'place-fire-station': (10, 16, 150, 157),
+    'place-temple': (4, 11, 156, 159),
+    'obj-fried-noodles': (14, 53, 146, 149),
+    'obj-salmon': (18, 46, 156, 145),
+    'obj-grilled-fish': (12, 37, 148, 145),
+    'obj-desk': (14, 59.5, 146, 159),
+    'pos-north': (18, 22, 142, 159),
+    'pos-south': (18, 22, 142, 159),
+    'pos-east': (18, 22, 142, 159),
+    'pos-west': (18, 22, 142, 159),
 }
 FIT_SETS = [
     ('pos-in', 'pos-on', 'pos-under', 'pos-by'),
     ('idea-always', 'idea-usually', 'idea-sometimes', 'idea-never'),
     ('body-head', 'body-neck', 'body-shoulder', 'body-knee', 'body-toe'),
     ('eco-reduce', 'eco-reuse', 'eco-refuse'),
+    ('pos-north', 'pos-south', 'pos-east', 'pos-west'),
 ]
 PAD = 3
 
