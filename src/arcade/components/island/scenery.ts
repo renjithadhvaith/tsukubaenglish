@@ -255,6 +255,8 @@ export type Scenery = {
   house: any;
   /** 🧑‍🌾 Kakashi the scarecrow in the rice terraces (its group, for the tap test: tap twice to watch his film) */
   scarecrow: any;
+  /** ☀️ the sun (the moon at night): one tap flies to 🪐 Tsunagi's Planet */
+  sun: any;
 };
 
 /* 🐉 Dragons over Mount Tsukuba (2026-11). The same sleepy lilac dragon family as Murasaki in 📖 Tsunagi's Day,
@@ -891,7 +893,8 @@ export function buildScenery(T: any, scene: any, kit: ClayKit): Scenery {
   cloud(4.2, 5.0, -3.5, 0.9);
   cloud(-1.4, 6.6, -5, 0.8);
   const sunM = M(0xffd45c, 0xffb800);
-  mesh(new T.IcosahedronGeometry(0.75, 1), sunM, 5.4, 6.6, -4.5, sky);
+  /* ☀️ the sun is also a door: tap it to fly to 🪐 Tsunagi's Planet (tsunagiplanet/, 2026-11-14) */
+  const sun = mesh(new T.IcosahedronGeometry(0.75, 1), sunM, 5.4, 6.6, -4.5, sky);
   const dragons = buildDragons(T, scene, kit, rng(23));
   const critters = buildCritters(T, scene, island, kit);
 
@@ -912,5 +915,5 @@ export function buildScenery(T: any, scene: any, kit: ClayKit): Scenery {
   };
   theme();
 
-  return { island, sky, peaks, trees, torii, dragons, critters, theme, house, scarecrow };
+  return { island, sky, peaks, trees, torii, dragons, critters, theme, house, scarecrow, sun };
 }
