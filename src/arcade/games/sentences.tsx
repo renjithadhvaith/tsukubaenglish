@@ -14,7 +14,8 @@ import { lazyGame } from './lazyGame';
 /* 🕵️ Slip Master and 📖 Paper Peek are big (sentences, drawings): they download when a student opens them (audit D1) */
 const SLIP_GAMES = { slips: lazyGame(() => import('./slipmaster').then(m => m.SlipMaster)) };
 const PC_GAMES = { papercomic: lazyGame(() => import('./papercomic').then(m => m.PaperComic)) };
-const IB_GAMES = { ibaraki: lazyGame(() => import('./ibarakiforest').then(m => m.IbarakiForest)) }; /* 🏮 the forest, its band and its drawings load only when a class opens it (the screen is ibarakiforest.tsx; ibaraki.ts is the rules) */
+const IB_GAMES = { ibaraki: lazyGame(() => import('./ibarakiforest').then(m => m.IbarakiForest)) };
+const CC_GAMES = { crisscross: lazyGame(() => import('./crisscrossgame').then(m => m.CrissCross)) }; /* ⚔️ Criss Cross Attack: loads only when a class opens it (rules: crisscross.ts) */ /* 🏮 the forest, its band and its drawings load only when a class opens it (the screen is ibarakiforest.tsx; ibaraki.ts is the rules) */
 import { ACTIVITY_GAMES } from './activities';
 import './drawmode';
 import './topbar';
@@ -1524,4 +1525,5 @@ export const SENTENCE_GAMES: Record<string, (p: { ctx: GameCtx }) => any> = {
   ...KG_GAMES,
   ...PC_GAMES,
   ...IB_GAMES,
+  ...CC_GAMES,
 };

@@ -49,6 +49,7 @@ export const GAME_META: Meta[] = [
   { id: 'picletters', name: 'Picture Letters', emoji: '🖼️', tab: 'Read & Write', desc: 'A blurry picture gets clear. Find its first letter, then build the word.', modes: '📱📺', isNew: true, need: abcNeed },
   { id: 'showdown', name: 'Letter Showdown', emoji: '👥', tab: 'Team', desc: 'Red team vs Blue team on one screen. Listen and race to tap the letter!', modes: '📺📱', isNew: true, need: abcNeed },
   { id: 'ibaraki', name: 'Tsunagi and Ibaraki-dōji', emoji: '🏮', tab: 'Team', desc: 'One class, one mission! Read a card, Tsunagi walks on through the forest. One card hides the oni…', modes: '📺📱', isNew: true, need: p => ibNeedMsg(p) },
+  { id: 'crisscross', name: 'Criss Cross Attack', emoji: '⚔️', tab: 'Team', desc: 'Answer, shout STOP, flip a card: rows, lines and crosses stand up or sit down! Goal: the whole class sits before time runs out.', modes: '📺', isNew: true, need: () => null },
   { id: 'livequiz', name: 'Live Quiz', emoji: '🏆', tab: 'Team', desc: 'The TV asks, every tablet answers. Fast right answers win! Live leaderboard.', modes: '📺', isNew: true, need: () => null },
   { id: 'gomoku', name: 'Gomoku Talk', emoji: '⭕', tab: 'Team', desc: 'Say the sentence to win a square. Get 4 in a row!', modes: '📺📱', isNew: true, need: (p, s) => sentenceNeed('gomoku', p, s) },
   { id: 'auction', name: 'Sentence Auction', emoji: '🔨', tab: 'Team', desc: 'Bid on correct sentences. Watch out for broken ones!', modes: '📺', isNew: true, need: (p, s) => sentenceNeed('auction', p, s) },
