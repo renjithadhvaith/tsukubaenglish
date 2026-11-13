@@ -253,6 +253,8 @@ export type Scenery = {
   theme: () => void;
   /** 🏠 Tsunagi's house behind the mountain (its group, for the tap test) */
   house: any;
+  /** 🧑‍🌾 Kakashi the scarecrow in the rice terraces (its group, for the tap test: tap twice to watch his film) */
+  scarecrow: any;
 };
 
 /* 🐉 Dragons over Mount Tsukuba (2026-11). The same sleepy lilac dragon family as Murasaki in 📖 Tsunagi's Day,
@@ -806,10 +808,12 @@ export function buildScenery(T: any, scene: any, kit: ClayKit): Scenery {
     roof.scale.set(1.0, 1, 0.78);
     mesh(new T.BoxGeometry(0.5, 0.07, 0.12), M(0x6b5332), 0, 1.13, 0, h);           /* roof ridge */
   }
-  /* the scarecrow (kakashi) keeping watch over the terraces */
+  /* the scarecrow (kakashi) keeping watch over the terraces — tap him twice and his film opens (components/kakashi) */
+  let scarecrow: any = null;
   {
     const [sx, sz] = SCARECROW;
     const s = new T.Group();
+    scarecrow = s;
     s.position.set(sx, terrainY(sx, sz), sz);
     s.rotation.y = -0.3;
     island.add(s);
@@ -908,5 +912,5 @@ export function buildScenery(T: any, scene: any, kit: ClayKit): Scenery {
   };
   theme();
 
-  return { island, sky, peaks, trees, torii, dragons, critters, theme, house };
+  return { island, sky, peaks, trees, torii, dragons, critters, theme, house, scarecrow };
 }
