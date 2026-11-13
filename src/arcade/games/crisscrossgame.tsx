@@ -16,6 +16,16 @@ import { CARD_TYPES, PEOPLE, DECK_KEYS, cleanSettings, buildDeck, draw, targets,
 import './crisscross.css';
 
 const KEY = 'cc.settings';
+/** 4 choices for a question: the answer + 3 other words with different pictures (this unit first, then the whole book) */
+export function choicesFor(q: any, pool: any[], all: any[] = []): any[] {
+  const seen = new Set([q.w.toLowerCase()]); const pics = new Set([q.p]); const out = [q];
+  for (const src of [shuffle(pool), shuffle(all)]) for (const it of src) {
+    if (out.length >= 4) break;
+    const w = (it.w || '').toLowerCase(); if (!w || seen.has(w) || pics.has(it.p)) continue;
+    seen.add(w); pics.add(it.p); out.push(it);
+  }
+  return shuffle(out);
+}
 type QMode = 'pic' | 'ja' | 'teacher';
 type Phase = 'setup' | 'ask' | 'shuffle' | 'card' | 'won' | 'timeup';
 const Q_LABEL: Record<QMode, string> = { pic: '🖼️ Picture → English', ja: '🇯🇵 日本語 → English', teacher: '👩‍🏫 Teacher asks' };
@@ -37,6 +47,7 @@ export function CrissCross({ ctx }: { ctx: GameCtx }) {
   const [done, setDone] = useState(false); /* the card has been applied */
   const [tapMode, setTapMode] = useState(false);
   const [q, setQ] = useState<any>(null); const [shown, setShown] = useState(false); const qbag = useRef<any[]>([]);
+  const [opts, setOpts] = useState<any[]>([]); const [wrong, setWrong] = useState<string[]>([]); /* the 4 answer choices */
   const [asked, setAsked] = useState(0); const [moves, setMoves] = useState(0);
   const [left, setLeft] = useState(0); const [paused, setPaused] = useState(false); const t0 = useRef(0);
   const reduced = typeof window !== 'undefined' && window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -44,7 +55,13 @@ export function CrissCross({ ctx }: { ctx: GameCtx }) {
   const nextQ = () => {
     if (qmode === 'teacher' || !ctx.pool.length) { setQ(null); return; }
     if (!qbag.current.length) qbag.current = shuffle(ctx.pool.filter(it => qmode === 'ja' ? !!it.j : true));
-    setQ(qbag.current.shift() || null); setShown(false);
+    const nq = qbag.current.shift() || null; setQ(nq); setShown(false); setWrong([]);
+    setOpts(nq ? choicesFor(nq, ctx.pool, ctx.all) : []);
+  };
+  const answer = (it: any) => {
+    if (!q || shown) return;
+    if (it.w === q.w) { setShown(true); say(q.w); sfx.good(); try { ctx.record(q.w, wrong.length === 0); } catch { /* ignore */ } }
+    else { setWrong(x => (x.includes(it.w) ? x : [...x, it.w])); sfx.bad(); }
   };
   const start = () => {
     setStand(allStanding(S.rows, S.cols)); setAt(null); setCard(null); setDone(false); setExtra(0); setBag([]); setAsked(1); setMoves(0);
@@ -87,6 +104,14 @@ export function CrissCross({ ctx }: { ctx: GameCtx }) {
     window.addEventListener('keydown', f); return () => window.removeEventListener('keydown', f);
   });
 
+  /* a seat tap: before the card (or while a card still needs it) = "this student answered";
+     after a card is done, on a "people who…" card, or with ✋ Fix by hand = stand ⇄ sit for that one student.
+     (13 Nov 2026 bug: when STOP came before a seat was chosen, the card asked for a seat but ignored the tap) */
+  const tapSeat = (r: number, c: number) => {
+    const me = !!at && at.r === r && at.c === c;
+    if (phase === 'ask' || (phase === 'card' && card && !done && !tapMode && card.shape !== 'people')) { setAt(me && phase === 'ask' ? null : { r, c }); sfx.tick(); return; }
+    if (phase === 'card' && card && (tapMode || done || card.shape === 'people')) { setStand(st => toggleSeat(st, { r, c })); sfx.tick(); }
+  };
   const n = standingCount(stand); const total = S.rows * S.cols;
   const canNext = !!card && card.shape !== 'janken' && card.shape !== 'pick3' && (done || !S.map || card.shape === 'shield' || card.shape === 'people');
   const T = card && phase === 'card' && S.map && card.shape !== 'people' ? targets(card.shape, at, S.rows, S.cols) : [];
@@ -168,7 +193,7 @@ export function CrissCross({ ctx }: { ctx: GameCtx }) {
               return <button key={r + '-' + c} className={'cc-seat' + (up ? ' up' : ' down') + (me ? ' me' : '') + (h && !done ? ' hit ' + would : '')}
                 style={{ ['--d' as any]: (Math.abs(r - (at ? at.r : 0)) + Math.abs(c - (at ? at.c : 0))) * 0.06 + 's' }}
                 aria-label={`Row ${r + 1}, line ${c + 1}: ${up ? 'standing' : 'sitting'}${me ? ', answered' : ''}`}
-                onClick={() => { if (phase === 'ask') { setAt(me ? null : { r, c }); sfx.tick(); } else if (tapMode || (phase === 'card' && card && (card.shape === 'people' || done))) { setStand(s => toggleSeat(s, { r, c })); sfx.tick(); } }}>
+                onClick={() => tapSeat(r, c)}>
                 <span className="cc-kid" aria-hidden="true"><i className="cc-head" /><i className="cc-body" /></span><span className="cc-desk" aria-hidden="true" />{me && <span className="cc-star" aria-hidden="true">★</span>}
               </button>;
             }))}
@@ -180,7 +205,10 @@ export function CrissCross({ ctx }: { ctx: GameCtx }) {
             {q ? <>
               <p className="cc-qh">{qmode === 'pic' ? 'What’s this in English?' : 'Say it in English!'} <span lang="ja">{qmode === 'pic' ? 'これは英語で？' : '英語で言うと？'}</span></p>
               <div className="cc-qpic">{qmode === 'pic' ? <Pic p={q.p} w={q.w} /> : <span className="cc-qja" lang="ja">{q.j}</span>}</div>
-              {shown ? <p className="cc-ans">{q.w} <button className="rb-say" onClick={() => say(q.w)} aria-label="Listen">🔊</button></p> : <button className="u-btn" onClick={() => { setShown(true); say(q.w); }}>👀 Answer</button>}
+              {opts.length >= 2 && <div className="cc-opts" role="group" aria-label="Answer choices">{opts.map((o, i) => {
+                const st = shown && o.w === q.w ? ' ok' : wrong.includes(o.w) ? ' no' : '';
+                return <button key={o.w} className={'cc-opt' + st} onClick={() => answer(o)} disabled={shown || wrong.includes(o.w)}><span className="cc-optn" aria-hidden="true">{'ABCD'[i]}</span>{o.w}</button>; })}</div>}
+              {shown ? <p className="cc-ans">✅ {q.w} <button className="rb-say" onClick={() => say(q.w)} aria-label="Listen">🔊</button></p> : <button className="u-btn cc-tiny" onClick={() => { setShown(true); say(q.w); }}>👀 Show the answer</button>}
             </> : <p className="cc-qh big">👩‍🏫 Teacher asks a question! <span lang="ja">先生が質問します</span></p>}
             <button className="cc-stop" onClick={pick} aria-label="STOP! Pick a card (P)"><span>✋ STOP!</span><small>Press P to pick a card!</small></button>
           </div>}

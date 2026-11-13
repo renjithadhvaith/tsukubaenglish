@@ -171,3 +171,16 @@
 /* the app's buttons on the red board: gold main buttons, white others (the skin's grade colour would clash with red) */
 .cc .u-btn.u-main{ background:var(--cc-gold)!important; color:var(--cc-ink)!important; }
 .cc .u-btn:not(.u-main){ background:#fff; color:var(--cc-ink); }
+/* the 4 answer choices (13 Nov 2026) */
+.cc-opts{ display:grid; grid-template-columns:1fr 1fr; gap:.5rem; width:100%; }
+.cc .cc-opt{ display:flex; align-items:center; gap:.5rem; min-height:3.2rem; padding:.4rem .7rem; border-radius:16px; background:#fff; color:var(--cc-ink);
+  border:3px solid #e9d6d2; font-weight:900; font-size:clamp(1.05rem,2.6vw,1.45rem); text-align:left; box-shadow:0 4px 0 #d8bdb8; overflow-wrap:anywhere; }
+.cc .cc-opt:hover:not(:disabled){ border-color:var(--cc-red); }
+.cc .cc-opt:active:not(:disabled){ transform:translateY(2px); box-shadow:0 2px 0 #d8bdb8; }
+.cc .cc-opt.ok{ background:#d6f5e0; border-color:#1fa463; box-shadow:0 4px 0 #1fa463; opacity:1; }
+.cc .cc-opt.no{ background:#fde2e2; border-color:#e5484d; color:#9b2a2e; text-decoration:line-through; opacity:.75; animation:cc-shake .35s; }
+.cc .cc-opt:disabled{ cursor:default; }
+.cc-optn{ flex:none; width:1.8rem; height:1.8rem; border-radius:50%; display:grid; place-items:center; background:var(--cc-ink); color:#fff; font-size:.9rem; }
+.cc .cc-opt.ok .cc-optn{ background:#1fa463; } .cc .cc-opt.no .cc-optn{ background:#e5484d; }
+@keyframes cc-shake{ 25%{ transform:translateX(-5px); } 75%{ transform:translateX(5px); } }
+@media (max-width: 380px){ .cc-opts{ grid-template-columns:1fr; } }
