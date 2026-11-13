@@ -5,6 +5,7 @@ import { useSettings } from '../lib/settings';
 import { go } from '../lib/router';
 import { Gate } from '../components/shell';
 import { Pic } from '../components/ui';
+import { WordChip, WordCardViewer } from '../components/wordcard'; /* 🃏 word chips + the big word card (13 Nov 2026) */
 import { say } from '../lib/speech';
 import { dailyDoneToday, streakNow, isNewGame } from '../lib/rewards';
 import { GAME_META, TABS } from '../games/meta';
@@ -205,6 +206,7 @@ export function UnitPage({ gid, uid }: { gid: string; uid: string }) {
   const [tabPick, setTab] = useState<string>(() => store.get<string>('tab', 'Warm up'));
   const [edit, setEdit] = useState(false);
   const [allWords, setAllWords] = useState(false); /* "+N more" opens the full word list (11 Nov 2026: it was not a button) */
+  const [card, setCard] = useState<number | null>(null); /* 🃏 tap a word: it opens as a big flashcard (13 Nov 2026) */
   const L = useLocks(); const pv = useStudentPreview();
   const openTabs = TABS.filter(t => sectionVisible(L, gid, t, pv));
   const tab: string = openTabs.includes(tabPick as Tab) ? tabPick : (openTabs[0] ?? tabPick);
@@ -229,9 +231,10 @@ export function UnitPage({ gid, uid }: { gid: string; uid: string }) {
         </div>
       )}
       <div className="u-preview">
-        {(allWords ? pool : pool.slice(0, 18)).map((it, i) => <button key={i} className="u-pv" onClick={() => say(it.w)}><Pic p={it.p} w={it.w} />{it.w}</button>)}
+        {(allWords ? pool : pool.slice(0, 18)).map((it, i) => <WordChip key={i} it={it} onOpen={() => setCard(i)} />)}
         {pool.length > 18 && <button className="u-pv u-pv-more" style={{ fontWeight: 800 }} aria-expanded={allWords} onClick={() => setAllWords(x => !x)}>{allWords ? <>▲ Show fewer <span lang="ja">とじる</span></> : <>+{pool.length - 18} more <span lang="ja">もっと見る</span></>}</button>}
       </div>
+      {card !== null && pool[card] && <WordCardViewer items={pool} index={card} onIndex={setCard} onClose={() => setCard(null)} />}
       <div className="u-tabs" role="tablist">
         {openTabs.map(t => <button key={t} role="tab" aria-selected={tab === t} className={'u-tab' + (tab === t ? ' on' : '')} style={{ ['--c' as any]: gc(gid) }} onClick={() => { setTab(t); store.set('tab', t); }}>{t}</button>)}
       </div>
