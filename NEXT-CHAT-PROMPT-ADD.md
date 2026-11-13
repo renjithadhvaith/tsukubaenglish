@@ -503,3 +503,50 @@ chess.com/Lichess, Stockfish, a real phone. The deck WHY step was not driven in 
 
 **Remaining ideas (optional Batch 7+)**: lab/itd/nem/weeks into BACKUP_KEYS + cloud auto-save after each batch;
 Nemesis inside the sparring bot (steer games toward the target shape); per-student cloud rows.
+
+## 13 Nov 2026: 🎬 My Game Cinema (Blunder Radar) — stages 1–4 in one upload
+
+"Your games. Your decisions. Your chess story." A finished, analysed game of the profile becomes an animated story on
+the Lesson Theatre's motion engine, with Tsunagi presenting. Open it from: Blunder Radar home (🎬 My Game Cinema),
+the Blunder Report (🎬 Watch this game as a story — ready when the whole-game analysis has finished), 📚 My games (🎬),
+the Head Coach evidence cards (🎬 Watch the story) and the Lesson Theatre home.
+
+**New files (all in `src/arcade/motion/`)**
+- `cinemaStory.ts` — the logic. ⚠️ NOT named gameCinema.ts: it would differ from GameCinema.tsx only by case (the
+  radarGrow / RadarGrow rule). Game model from the archive (`cinemaFromArch`), `findMoments` (🔴 blunder, 🟡 important
+  decision, 🔵 missed opportunity, 🟢 strong decision, 🟣 combination, ⭐ their game-changing move; ≤3 per kind, ≤10 in
+  all; "engine preference" records never shown; nothing measured without stored evaluations), `detailFor` /
+  `prepareDetails` (stored better move / reply first, the Radar engine only fills gaps and is named), the 7 chapter
+  scripts, `fullGameScript`, `replayScript`, `timeline`, `twoGames` (+5-row comparison), `takeaways`, and the honesty
+  tags: every scene/move carries tag 'g' (actual game) or 'h' (hypothetical) → `tagMap` / `tagAt` / `lastActual`.
+- `cinemaInsights.ts` — 🧠 My Game Insights (patternStatuses → observed / possible tendency / confirmed / improving,
+  with positions + games counts; phase table only with 3+ games; "punishing their mistakes" with the Honest Coach rule),
+  `patternScript`, the cinema log K('cinema'), `recordChapter` / `recordReplay` (→ GUIDED Mastery attempts only),
+  `addGameToDeck` (max 2 per game), `nextReview`.
+- `GameCinema.tsx` (screen: list → prepare → watch → insights), `cinema.css`.
+- Tests: `cinemaStory.test.ts` (18, real games: Morphy's Opera Game 1858 + the Blackburne–Shilling trap, analysed by
+  radarBatch.analyseGame), `cinema.test.tsx` (6, the screen).
+
+**Changed**
+- `ChessLessonPlayer.tsx`: optional props `showPhases`, `allowHints`, `controlsExtra`, `footer`, `boardBadge`, `onPlayer`
+  (defaults = the theatre as before).
+- `ChessLessonTheatre.tsx`: `LabTool` and `Prove` exported (LabTool takes `extra` positions, Prove a `backLabel`);
+  link to the cinema.
+- `theatreProgress.ts`: the mastery half of `markDone` is now `guidedToMastery` (same behaviour; shared with the cinema).
+- `chessTruth.test.ts`: the exact K+P test got a 20 s budget (it takes ~5 s and timed out at the 5 s default when the
+  new engine tests run in parallel). Test file only.
+- `BlunderRadar.tsx`: screen 'cinema' (lazy chunk), home button, Report button, My games 🎬, dashboard reset clears
+  K('cinema'). `RadarHeadCoach.tsx`: optional `onCinema`. `radarMemory.ts`: 'cinema' in BACKUP_KEYS. `help.tsx`: tip.
+
+**Accuracy rules kept**: moves only from the PGN (a test checks that every move tagged actual IS the game's move in that
+position, and that no move tagged hypothetical is); hypothetical lines legal by compile(); opening names only when
+certain; no Stockfish anywhere in the cinema (test); evaluations always name their engine; when the opponent really
+played the strongest reply, the story continues with the REAL next moves, never an engine line.
+
+**Verified here**: 513 tests (45 files) pass, lint 0 errors, `vite build` OK (GameCinema is its own ~70 KB chunk),
+tsc: no new errors (the only ones are in 3 old test files). Chromium at 1280 px and 390 px: list, chapters, blunder
+questions, hypothetical badge, timeline → whole game at that move, two possible games, takeaways, insights; no page
+errors, no sideways scroll.
+**Not verified**: real chess.com / Lichess downloads (no internet here), a real phone, the live Lovable build.
+**Found, not changed**: radarMastery.ts CONCEPT_EX "Into the hole" says d4 can never be attacked by a black pawn, but
+in its position (pawns c6, d5, e6) …c5 attacks d4. Worth fixing the FEN or the hint.
