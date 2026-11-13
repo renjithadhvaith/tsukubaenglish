@@ -550,3 +550,38 @@ errors, no sideways scroll.
 **Not verified**: real chess.com / Lichess downloads (no internet here), a real phone, the live Lovable build.
 **Found, not changed**: radarMastery.ts CONCEPT_EX "Into the hole" says d4 can never be attacked by a black pawn, but
 in its position (pawns c6, d5, e6) …c5 attacks d4. Worth fixing the FEN or the hint.
+
+## 13 Nov 2026 (later): clearer pictures, new word chips + word card, ⚔️ Criss Cross Attack
+
+**Pictures (17 new clay pictures, `public/vocab/`, drawn by `scripts/vocab-art.py` "Batch 3" — every old picture is
+byte-identical after a full regeneration)**
+- have/had showed the hand-drawn 🤲 (open palms; it looked like two bowls). Past-tense rows (`ate|eat|食べた`) now show
+  the BASE verb's clay picture above the base verb: `PAST_FORMS` in `data/vocabEmoji.ts` (ate→eat, went→go, saw→see,
+  had→have, made→make, enjoyed→enjoy, played→play, watched→watch). New: act-eat, act-see, act-enjoy, act-play, act-watch.
+- Found while checking: text pictures are looked up by their TEXT only (`drawmode.tsx` textMap), so Grade 6
+  north/south/east/west (text N/S/E/W) showed the alphabet cards' nose, sun, elephant and whale. Now compasses
+  (pos-north/south/east/west, one set). The alphabet letters keep their pictures.
+- Town: police station / police box / fire station showed the CAR 🚓 / TRUCK 🚒 → buildings; temple 🛕 (Hindu) →
+  Japanese temple. The audit's "left for later": fried noodles, salmon, grilled fish, desk. play 🎲 (dice!) → soccer.
+- Test: `data/vocabBatch4.test.tsx`.
+
+**Word chips + word card** — `components/wordcard.tsx` + `wordcard.css`, used in `pages/main.tsx` (unit page list).
+Every chip: round picture tile, word in bold, the picture's own text as a small line (eat under ate). Tap → big
+flashcard: picture, word, "eat → ate", Japanese, 🔊, ◀ ▶ (keys ← →, swipe), 🙈 hide the word, Esc closes.
+Test: `components/wordcard.test.tsx`. Note: `.ua button{background:none}` beats single-class button rules — prefix them.
+
+**⚔️ Criss Cross Attack** (Team tab, 📺) — from Renjith's "RED SET" slides. `games/crisscross.ts` (rules: deck,
+shuffle-bag draw, seats each card reaches, stand/sit/reverse), `games/crisscrossgame.tsx` (screen; NOT crisscross.tsx),
+`games/crisscross.css`; registered in `meta.ts`, `sentences.tsx` (CC_GAMES, lazy), `help.tsx`.
+Flow: everyone stands → a question from the unit (picture→English, 日本語→English, or teacher asks) → tap the seat of
+the student who answered → STOP / P → the deck shuffles, a card flips → beams show who moves → ✅ Do it (Enter) → SPACE.
+Goal: the whole class sits before the timer ends. Cards: ROW 横, LINE 縦, CROSS 十字 (stand/sit), REVERSE, JANKEN WITH
+SENSEI, PICK 3, the slides' "people who…" cards (16) + NEW: DIAGONAL 斜め, STAR ATTACK, NEIGHBOURS, FOUR CORNERS,
+SHIELD; teacher's own cards (up to 12). Settings (rows, lines, minutes, deck, map on/off) saved as `cc.settings`.
+Tests: `games/crisscross.test.ts`, `games/crisscrossgame.test.tsx`.
+
+**Verified here**: 533 tests, lint 0 errors, strict tsc clean for all new/changed files, vite build OK (the game is its
+own lazy chunk). Chromium on the real app (dev server, local codes 0000): Grade 6 unit 3 chips in emoji / drawings /
+3D modes, the word card, Criss Cross setup → question → seat → shuffle → card → Do it at 1366 and 390 px; no page
+errors, no sideways scroll. **Not here**: `public/f3d/` (3D emoji files) is not in the zip, so 3D tiles were empty in
+this sandbox only. **Not changed**: radarMastery CONCEPT_EX "Into the hole" hint (…c5 does attack d4).

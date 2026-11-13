@@ -101,7 +101,9 @@ These words already had clay pictures, so nothing changed: grilled eel 🍢, bee
 
 These keep the same picture on purpose (the game never puts them in the same question): month/festival pairs (March 🎎, May 🎏 …), pool/swimming pool, boy/brother, girl/sister, I/me, jeans/pants.
 
-Left for later (only a weak emoji exists):
+✅ 13 Nov 2026: all of these now have their own clay picture (public/vocab, data/vocabEmoji.ts Batch 4), and so do police station / fire station (they showed the car and the truck), play (🎲), eat, see, enjoy, watch (👀📺), and north/south/east/west (their text N/S/E/W borrowed the alphabet's nose, sun, elephant and whale).
+
+Left for later (only a weak emoji exists) — DONE, kept for the record:
 
 - temple 🛕 (Hindu temple)
 - fried noodles 🥡
