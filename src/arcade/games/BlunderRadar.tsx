@@ -50,6 +50,8 @@ import { sfx } from '../lib/sfx';
 import './radar.css';
 /* 🎭 the Chess Lesson Theatre (src/arcade/motion) is loaded only when it is opened */
 const ChessLessonTheatre = lazy(() => import('../motion/ChessLessonTheatre').then(m => ({ default: m.ChessLessonTheatre })));
+/* 🎬 My Game Cinema (src/arcade/motion/GameCinema.tsx): a finished game as an animated story — also loaded only when opened */
+const GameCinema = lazy(() => import('../motion/GameCinema').then(m => ({ default: m.GameCinema })));
 
 type Mode = 'guided' | 'rapid' | 'critical';
 const MODES: Record<Mode, { icon: string; name: string; ja: string; desc: string; cost: number }> = {
@@ -94,8 +96,10 @@ export default function BlunderRadar({ hooks }: { hooks: Hooks }) {
   const [sf, setSf] = useState(sfStatus()); useEffect(() => sfOnStatus(setSf), []);
   useEffect(() => { if (teacherMode && sfWanted() && sfStatus() === 'off') void sfEnable(true); }, [teacherMode]);
   const [deckAll, setDeckAll] = useState(false);
-  const [screen, setScreen] = useState<'home' | 'unlock' | 'load' | 'color' | 'mirror' | 'auto' | 'play' | 'unlockReport' | 'report' | 'deck' | 'patterns' | 'single' | 'games' | 'unlockOpen' | 'openings' | 'unlockSpar' | 'spar' | 'unlockBlink' | 'blink' | 'unlockDrill' | 'drill' | 'batch' | 'coach' | 'backup' | 'tree' | 'lab' | 'itd' | 'nemesis' | 'progress' | 'headcoach' | 'mastery' | 'theatre'>('home');
+  const [screen, setScreen] = useState<'home' | 'unlock' | 'load' | 'color' | 'mirror' | 'auto' | 'play' | 'unlockReport' | 'report' | 'deck' | 'patterns' | 'single' | 'games' | 'unlockOpen' | 'openings' | 'unlockSpar' | 'spar' | 'unlockBlink' | 'blink' | 'unlockDrill' | 'drill' | 'batch' | 'coach' | 'backup' | 'tree' | 'lab' | 'itd' | 'nemesis' | 'progress' | 'headcoach' | 'mastery' | 'theatre' | 'cinema'>('home');
   const [theatreSkill, setTheatreSkill] = useState<string | null>(null);
+  const [cinema, setCinema] = useState<{ gid: string | null; from: 'home' | 'report' | 'headcoach' | 'games' | 'theatre' }>({ gid: null, from: 'home' });
+  const toCinema = (gid: string | null, from: 'home' | 'report' | 'headcoach' | 'games' | 'theatre') => { setCinema({ gid, from }); setScreen('cinema'); };
   const [openOK, setOpenOK] = useState(false); const [openStart, setOpenStart] = useState<string | null>(null);
   const [sparOK, setSparOK] = useState(false); const [blinkOK, setBlinkOK] = useState(false); const [drillOK, setDrillOK] = useState(false); const [drillStart, setDrillStart] = useState<Shape | null>(null);
   const toDrill = (sh: Shape | null) => { setDrillStart(sh); setScreen(drillOK || teacherMode ? 'drill' : 'unlockDrill'); };
@@ -126,9 +130,9 @@ export default function BlunderRadar({ hooks }: { hooks: Hooks }) {
   if (screen === 'play' && game && you) return <Play game={game} you={you} mode={mode} onPoints={n => setPoints(p => p + n)} points={points} onEnd={r => { setResult(r); setScreen('unlockReport'); }} onQuit={() => setScreen('home')} />;
   if (screen === 'single' && game && you && single && result) return <Play key={single.start + single.kind} game={game} you={you} mode="guided" single={single} initReviews={result.reviews} onPoints={n => setPoints(p => p + n)} points={points} onEnd={() => setScreen('report')} onQuit={() => setScreen('report')} />;
   if (screen === 'unlockReport') return cost(1) ? <Unlock hooks={hooks} need={REPORT_COST} title="📊 Answer to open your Blunder Report" ja="英語に答えてレポートを開こう！" onAnswer={english} onOpen={() => setScreen('report')} /> : <AutoGo go={() => setScreen('report')} />;
-  if (screen === 'report' && game && you && result) return <Report game={game} you={you} result={result} points={points} mode={mode} onPractice={(id: string) => { setOpenStart(id); setScreen(openOK || teacherMode ? 'openings' : 'unlockOpen'); }} onJump={jump} onDeck={() => { setDeckAll(true); setScreen('deck'); }} onFinish={finish} onAgain={() => setScreen('home')} onDash={() => setScreen('patterns')} onDrill={toDrill} />;
+  if (screen === 'report' && game && you && result) return <Report game={game} you={you} result={result} points={points} mode={mode} onCinema={(gid: string) => toCinema(gid, 'report')} onPractice={(id: string) => { setOpenStart(id); setScreen(openOK || teacherMode ? 'openings' : 'unlockOpen'); }} onJump={jump} onDeck={() => { setDeckAll(true); setScreen('deck'); }} onFinish={finish} onAgain={() => setScreen('home')} onDash={() => setScreen('patterns')} onDrill={toDrill} />;
   if (screen === 'deck') return <Deck all={deckAll} onBack={() => { setDeckAll(false); setScreen('home'); }} onPoints={n => setPoints(p => p + n)} />;
-  if (screen === 'patterns') return <RadarDash K={K} store={store} stats={loadStats()} onDrill={toDrill} onBack={() => setScreen(game && result ? 'report' : 'home')} onReset={() => { store.del(K('stats')); store.del(K('deck')); store.del(K('games')); store.del(K('mistakes')); store.del(K('streak')); store.del(K('archive')); store.del(K('glog')); store.del(K('mirror')); store.del(K('batch.q')); COACH_KEYS.forEach(k => store.del(K(k))); store.del(K('mastery')); store.del(K('mastery.today')); store.del(K('theatre')); setScreen('home'); }} />;
+  if (screen === 'patterns') return <RadarDash K={K} store={store} stats={loadStats()} onDrill={toDrill} onBack={() => setScreen(game && result ? 'report' : 'home')} onReset={() => { store.del(K('stats')); store.del(K('deck')); store.del(K('games')); store.del(K('mistakes')); store.del(K('streak')); store.del(K('archive')); store.del(K('glog')); store.del(K('mirror')); store.del(K('batch.q')); COACH_KEYS.forEach(k => store.del(K(k))); store.del(K('mastery')); store.del(K('mastery.today')); store.del(K('theatre')); store.del(K('cinema')); setScreen('home'); }} />;
   if (screen === 'unlockOpen') return cost(1) && !openOK ? <Unlock hooks={hooks} need={OPENING_COST} title="📖 Answer to unlock an opening lesson" ja="英語に答えてオープニング練習を開こう！" onAnswer={english} onOpen={() => { setOpenOK(true); setScreen('openings'); }} /> : <AutoGo go={() => setScreen('openings')} />;
   if (screen === 'openings') return <OpeningsTab K={K} start={openStart} onPoints={n => setPoints(p => p + n)} onBack={() => { setOpenStart(null); setScreen(game && result ? 'report' : 'home'); }} />;
   if (screen === 'unlockSpar') return cost(1) && !sparOK ? <Unlock hooks={hooks} need={SPAR_COST} title="⚔️ Answer to unlock a sparring game" ja="英語に答えて実戦トレーニングを開こう！" onAnswer={english} onOpen={() => { setSparOK(true); setScreen('spar'); }} /> : <AutoGo go={() => setScreen('spar')} />;
@@ -148,15 +152,20 @@ export default function BlunderRadar({ hooks }: { hooks: Hooks }) {
   if (screen === 'nemesis') return <NemesisTab K={K} store={store} onPoints={(n: number) => setPoints(p => p + n)} onBack={() => setScreen('home')} />;
   if (screen === 'progress') return <ProgressTab K={K} store={store} stats={loadStats()} onOpenGame={(gid: string) => { const a = store.get<any[]>(K('archive'), []).find((x: any) => x.id === gid); if (a) openGame(pgnOf(a), a.you); }} onBack={() => setScreen('home')} />;
   /* ♟️ the Personal Head Coach: this profile's games, mistakes and training, one screen */
-  const goFrom = (w: LinkKind, shape?: string) => { if (w === 'theatre') { setTheatreSkill(shape || null); setScreen('theatre'); return; } if (w === 'deck') { setDeckAll(true); setScreen('deck'); } else if (w === 'drill') toDrill((shape as Shape) || null); else if (w === 'lab' || w === 'itd' || w === 'nemesis') { if (drillOK || teacherMode) setScreen(w); else toDrill(null); } else if (w === 'openings') setScreen(openOK || teacherMode ? 'openings' : 'unlockOpen'); else if (w === 'spar') setScreen('unlockSpar'); else setScreen('unlock'); };
+  const goFrom = (w: LinkKind | 'cinema', shape?: string) => { if (w === 'cinema') { toCinema(shape || null, 'home'); return; } if (w === 'theatre') { setTheatreSkill(shape || null); setScreen('theatre'); return; } if (w === 'deck') { setDeckAll(true); setScreen('deck'); } else if (w === 'drill') toDrill((shape as Shape) || null); else if (w === 'lab' || w === 'itd' || w === 'nemesis') { if (drillOK || teacherMode) setScreen(w); else toDrill(null); } else if (w === 'openings') setScreen(openOK || teacherMode ? 'openings' : 'unlockOpen'); else if (w === 'spar') setScreen('unlockSpar'); else setScreen('unlock'); };
   const openArch = (gid: string) => { const a = store.get<any[]>(K('archive'), []).find((x: any) => x.id === gid); if (a) openGame(pgnOf(a), a.you); };
-  if (screen === 'headcoach') return <HeadCoachTab K={K} legacyK={LEGACY_K} store={store} owner={owner} onPoints={(n: number) => setPoints(p => p + n)} onGo={goFrom} onMastery={() => setScreen('mastery')} onOpenGame={openArch} onBack={() => setScreen('home')} />;
+  if (screen === 'headcoach') return <HeadCoachTab K={K} legacyK={LEGACY_K} store={store} owner={owner} onPoints={(n: number) => setPoints(p => p + n)} onGo={goFrom} onMastery={() => setScreen('mastery')} onOpenGame={openArch} onCinema={(gid: string) => toCinema(gid, 'headcoach')} onBack={() => setScreen('home')} />;
   /* ♟️ the Chess Mastery System: learn · practise · remember · prove it in games (the Head Coach's focus counts double) */
   if (screen === 'mastery') return <MasteryTab K={K} store={store} owner={owner} headCoach={(loadCoach(store, K).prog || { area: null }).area} onPoints={(n: number) => setPoints(p => p + n)} onGo={goFrom} onOpenGame={openArch} onBack={() => setScreen('home')} />;
   /* 🎭 the Chess Lesson Theatre: animated lessons + the student's own games as lessons (results go to the Mastery System) */
-  if (screen === 'theatre') return <Suspense fallback={<div className="rb-wrap"><p className="u-center">🎭 Opening the Lesson Theatre…</p></div>}><ChessLessonTheatre K={K} store={store} owner={owner} skill={theatreSkill} onPoints={(n: number) => setPoints(p => p + n)} onGo={(w: string) => { if (w === 'mastery') setScreen('mastery'); else goFrom(w as LinkKind); }} onBack={() => { setTheatreSkill(null); setScreen('home'); }} /></Suspense>;
+  if (screen === 'theatre') return <Suspense fallback={<div className="rb-wrap"><p className="u-center">🎭 Opening the Lesson Theatre…</p></div>}><ChessLessonTheatre K={K} store={store} owner={owner} skill={theatreSkill} onPoints={(n: number) => setPoints(p => p + n)} onGo={(w: string) => { if (w === 'mastery') setScreen('mastery'); else if (w === 'cinema') toCinema(null, 'theatre'); else goFrom(w as LinkKind); }} onBack={() => { setTheatreSkill(null); setScreen('home'); }} /></Suspense>;
+  /* 🎬 My Game Cinema: one finished game as an animated story in seven chapters + 🧠 insights across games (results go to the Mastery System) */
+  if (screen === 'cinema') return <Suspense fallback={<div className="rb-wrap"><p className="u-center">🎬 Opening My Game Cinema…</p></div>}><GameCinema key={cinema.gid || 'list'} K={K} store={store} owner={owner} gid={cinema.gid} onPoints={(n: number) => setPoints(p => p + n)}
+    onGo={(w: string, arg?: string) => { if (w === 'mastery') setScreen('mastery'); else if (w === 'headcoach') setScreen('headcoach'); else goFrom(w as LinkKind, arg); }}
+    onOpening={(id: string) => { setOpenStart(id); setScreen(openOK || teacherMode ? 'openings' : 'unlockOpen'); }}
+    onBack={() => setScreen(cinema.from === 'report' && game && result ? 'report' : cinema.from === 'headcoach' ? 'headcoach' : cinema.from === 'theatre' ? 'theatre' : 'home')} /></Suspense>;
   if (screen === 'backup' && L && L.teacher) return <BackupTab K={K} store={store} profile={teacherMode ? 'teacher' : 'students'} onBack={() => setScreen('home')} />;
-  if (screen === 'games') return <Games onBack={() => setScreen('home')} onOpen={g => { const pg = parsePGN(g.pgn)[0]; if (!pg) return; setGame(pg); setYou(g.you); setResult({ reviews: g.reviews, saves: g.saves, steps: g.steps, checked: g.checked || {}, deep: g.deep || 0 }); setScreen('report'); }} />;
+  if (screen === 'games') return <Games onBack={() => setScreen('home')} onCinema={(gid: string) => toCinema(gid, 'games')} onOpen={g => { const pg = parsePGN(g.pgn)[0]; if (!pg) return; setGame(pg); setYou(g.you); setResult({ reviews: g.reviews, saves: g.saves, steps: g.steps, checked: g.checked || {}, deep: g.deep || 0 }); setScreen('report'); }} />;
 
   return (
     <div className="rb-wrap">
@@ -186,6 +195,7 @@ export default function BlunderRadar({ hooks }: { hooks: Hooks }) {
         <button className="u-btn rb-big hc-homebtn" onClick={() => setScreen('headcoach')}>♟️ My Head Coach <span lang="ja" className="u-small">コーチ</span></button>
         <button className="u-btn rb-big hc-homebtn ms-homebtn" onClick={() => setScreen('mastery')}>🏆 Chess Mastery <span lang="ja" className="u-small">マスタリー</span></button>
         <button className="u-btn rb-big hc-homebtn lt-homebtn" onClick={() => { setTheatreSkill(null); setScreen('theatre'); }}>🎭 Lesson Theatre <span lang="ja" className="u-small">見て学ぶ</span></button>
+        <button className="u-btn rb-big hc-homebtn lt-homebtn gc-homebtn" onClick={() => toCinema(null, 'home')}>🎬 My Game Cinema <span lang="ja" className="u-small">対局シネマ</span></button>
       </div>
       {owner.kind === 'student' && <p className="u-small u-center">🎒 Signed in as <b>{owner.label}</b>: your games, mistakes and coaching are your own on every device you sign in on.</p>}
       <div className="u-row">
@@ -211,7 +221,7 @@ export default function BlunderRadar({ hooks }: { hooks: Hooks }) {
 function AutoGo({ go }: { go: () => void }) { useEffect(() => { go(); }, []); return null; } // eslint-disable-line react-hooks/exhaustive-deps
 
 /* ---------------- 📚 my games (this profile, this device) ---------------- */
-function Games({ onBack, onOpen }: { onBack: () => void; onOpen: (g: Saved) => void }) {
+function Games({ onBack, onOpen, onCinema }: { onBack: () => void; onOpen: (g: Saved) => void; onCinema?: (gid: string) => void }) {
   const [list, setList] = useState<Saved[]>(loadGames);
   return (
     <div className="rb-wrap">
@@ -219,6 +229,7 @@ function Games({ onBack, onOpen }: { onBack: () => void; onOpen: (g: Saved) => v
       {!list.length && <p className="u-center">No games yet.</p>}
       <div className="rb-list">{list.map(g => { const idx = Object.keys(g.reviews).map(Number); const c = (l: string) => idx.filter(i => g.reviews[i].label === l).length;
         return <div key={g.id} className="rb-gitem"><button className="rb-item-btn" onClick={() => onOpen(g)}><b>{g.you === 'w' ? '⚪' : '⚫'} {g.title}</b><span className="u-small">{g.date} · 🔴 {c('blunder')} 🟠 {c('mistake')} 🟡 {c('inaccuracy')} · CCT-L {g.steps.all ? Math.round(100 * g.steps.ok / g.steps.all) : 0}%</span></button>
+          {onCinema && <button className="u-btn" aria-label={`Watch ${g.title} in My Game Cinema`} title="🎬 My Game Cinema" onClick={() => onCinema(g.id)}>🎬</button>}
           <button className="u-btn rb-del" aria-label="Delete" onClick={() => { const n = list.filter(x => x.id !== g.id); setList(n); store.set(K('games'), n); }}>🗑️</button></div>; })}</div>
       <div className="u-row"><button className="u-btn" onClick={onBack}>⬅ Back</button></div>
     </div>
@@ -607,7 +618,7 @@ function AutoReview({ game, you, onEnd, onBack }: { game: Game; you: 'w' | 'b'; 
 /* ---------------- report ---------------- */
 const mvNo = (i: number) => `${Math.floor(i / 2) + 1}${i % 2 ? '…' : '.'}`;
 const loadRecs = (): Rec[] => store.get<Rec[]>(K('mistakes'), []);
-function Report({ game, you, result, points, mode, onJump, onDeck, onFinish, onAgain, onPractice, onDash, onDrill }: any) {
+function Report({ game, you, result, points, mode, onJump, onDeck, onFinish, onAgain, onPractice, onDash, onDrill, onCinema }: any) {
   const { reviews, saves, steps } = result as Result; const checked: Record<number, boolean> = result.checked || {};
   const idx = Object.keys(reviews).map(Number).sort((a, b) => a - b);
   const count = (l: string) => idx.filter(i => reviews[i].label === l).length;
@@ -694,7 +705,7 @@ function Report({ game, you, result, points, mode, onJump, onDeck, onFinish, onA
             {open === i && <WhyCard r={r} n={i} you={you} />}
           </div>; })}
       </div>}
-      <div className="u-row"><button className="u-btn" onClick={onDash}>📈 My mistake dashboard</button></div>
+      <div className="u-row"><button className="u-btn" onClick={onDash}>📈 My mistake dashboard</button>{onCinema && <button className="u-btn u-main" onClick={() => onCinema(key)} disabled={evals.length < fens.length} title={evals.length < fens.length ? 'Ready when the whole-game analysis has finished' : ''}>🎬 Watch this game as a story{evals.length < fens.length ? ` (📡 ${evals.length}/${fens.length})` : ''}</button>}</div>
       <div className="u-row">{bad.length > 0 && <button className="u-btn u-main" onClick={onDeck}>🔁 Fix these blunders now</button>}<button className="u-btn" onClick={copy}>{copied ? '✅ Copied' : '📋 Copy summary'}</button><button className="u-btn" onClick={onAgain}>📥 Another game</button><button className="u-btn" onClick={onFinish}>🏁 Finish</button></div>
     </div>
   );

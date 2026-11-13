@@ -27,7 +27,7 @@ const CONF: Record<string, string> = { high: '●●●', medium: '●●○', l
 const LINKS: Record<LinkKind, string> = { deck: '🔁 Fix my blunders', lab: '🧪 Candidate Lab', itd: '👁️ Threat Detector', drill: '🧩 Shape drill', openings: '📖 Openings', spar: '⚔️ Sparring', review: '📥 Review a game', nemesis: '👿 Nemesis' };
 
 type Props = { K: (k: string) => string; legacyK: (k: string) => string; store: any; owner: { kind: 'teacher' | 'student' | 'shared'; label: string }; onGo: (where: LinkKind, shape?: string) => void; onOpenGame?: (gid: string) => void; onMastery?: () => void; onPoints: (n: number) => void; onBack: () => void };
-export function HeadCoachTab({ K, legacyK, store, owner, onGo, onOpenGame, onMastery, onPoints, onBack }: Props) {
+export function HeadCoachTab({ K, legacyK, store, owner, onGo, onOpenGame, onMastery, onPoints, onBack, onCinema }: Props & { onCinema?: (gid: string) => void }) {
   const [tick, setTick] = useState(0); const refresh = () => setTick(t => t + 1);
   /* everything the coach knows, read fresh every time the screen opens or a session ends */
   const D = useMemo(() => {
@@ -107,7 +107,7 @@ export function HeadCoachTab({ K, legacyK, store, owner, onGo, onOpenGame, onMas
           <p><b>What improvement looks like:</b> {pr.looks}</p>
           {A.transfer && <p className="rm-warn">🔀 {A.transferText}</p>}
           {pr.evidence.length > 0 && <><p><b>From your own games</b> <span className="u-small">(red = what you played, green = better)</span></p>
-            <div className="rh-prior">{pr.evidence.slice(0, 3).map(e => <div key={e.id} className="rh-pcase"><Mini fen={e.fen} san={e.san} best={e.best} /><p className="u-small">{e.date} · {LBL[e.label] || '•'} {mv(e)}{e.best ? ` · better ${e.best}` : ''}<br />{e.text}</p>{canOpen(e.gid) && <button className="u-btn hc-tiny" onClick={() => onOpenGame!(e.gid)}>📂 Open this game</button>}</div>)}</div></>}
+            <div className="rh-prior">{pr.evidence.slice(0, 3).map(e => <div key={e.id} className="rh-pcase"><Mini fen={e.fen} san={e.san} best={e.best} /><p className="u-small">{e.date} · {LBL[e.label] || '•'} {mv(e)}{e.best ? ` · better ${e.best}` : ''}<br />{e.text}</p>{canOpen(e.gid) && <button className="u-btn hc-tiny" onClick={() => onOpenGame!(e.gid)}>📂 Open this game</button>}{canOpen(e.gid) && onCinema && <button className="u-btn hc-tiny" onClick={() => onCinema(e.gid)}>🎬 Watch the story</button>}</div>)}</div></>}
         </>}
         {pr.kind === 'insufficient' && <div className="u-row"><button className="u-btn" onClick={() => onGo('review')}>📥 Review a game</button><button className="u-btn" onClick={() => onGo('spar')}>⚔️ Play a sparring game</button></div>}
       </div>
