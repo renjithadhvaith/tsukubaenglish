@@ -238,7 +238,7 @@ export function trainingTrend(rec: SkillRec | null | undefined): { rates: number
 
 /* ======================== 5. training tasks ======================== */
 export type TaskKind = 'threat' | 'loose' | 'reply' | 'safe' | 'best' | 'shape';
-export type LinkKind = 'deck' | 'lab' | 'itd' | 'drill' | 'openings' | 'spar' | 'review' | 'nemesis';
+export type LinkKind = 'deck' | 'lab' | 'itd' | 'drill' | 'openings' | 'spar' | 'review' | 'nemesis' | 'theatre';
 export type Task = {
   id: string; kind: TaskKind; area: Area; fen: string; title: string; own: boolean; question: string; ja: string;
   hints: [string, string, string]; hintSquares: [number[], number[], number[]]; truth: number[]; sol: string[]; choices: { san: string; ok: boolean }[];

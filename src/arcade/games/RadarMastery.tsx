@@ -10,8 +10,9 @@ import { TaskPlayer } from './RadarHeadCoach';
 import { type SessionItem, type LinkKind, type Area } from './radarHeadCoach';
 import { SKILLS, SKILL_BY_ID, CATS, STATUS_INFO, CRITERIA, INTERVALS, skillsOfCat, loadBook, saveBook, evidenceFor, regressOnGames, overview, buildQueue, tasksFor, applyItems, exercisesFor, assess, eligible, independent, weaknessScores, DAY, type Book, type QueueItem, type SkillId, type Assessment, type GameEvidence } from './radarMastery';
 import { say } from '../lib/speech';
+import { lessonsForSkill } from '../motion/lessonRegistry';
 
-const LINKS: Record<string, string> = { deck: '🔁 Fix my blunders', lab: '🧪 Candidate Lab', itd: '👁️ Threat Detector', drill: '🧩 Shape drill', openings: '📖 Openings', spar: '⚔️ Sparring', review: '📥 Review a game', nemesis: '👿 Nemesis' };
+const LINKS: Record<string, string> = { theatre: '🎭 Lesson Theatre', deck: '🔁 Fix my blunders', lab: '🧪 Candidate Lab', itd: '👁️ Threat Detector', drill: '🧩 Shape drill', openings: '📖 Openings', spar: '⚔️ Sparring', review: '📥 Review a game', nemesis: '👿 Nemesis' };
 const TR: Record<string, { icon: string; en: string; cls: string }> = { unavailable: { icon: '—', en: 'not measurable yet', cls: 'na' }, none: { icon: '·', en: 'no situation yet', cls: 'na' }, applied: { icon: '🎖️', en: 'demonstrated', cls: 'ok' }, promising: { icon: '🌱', en: 'promising, unverified', cls: 'mid' }, mixed: { icon: '↔️', en: 'mixed in games', cls: 'mid' }, recurring: { icon: '⚠️', en: 'weak in games', cls: 'bad' } };
 const dateOf = (t: number) => (t ? new Date(t).toLocaleDateString() : '—');
 function Mini({ fen, san, ok }: { fen: string; san?: string; ok?: boolean }) { let B: Board; try { B = new Board(fen); } catch { return null; } const a: any[] = []; try { const m = san ? B.parse(san) : null; if (m) a.push({ from: m.from, to: m.to, color: ok === false ? 'red' : 'green' }); } catch { /* */ } return <div className="rh-mini"><RadarBoard board={B.b} flip={B.turn === 'b'} small arrows={a} label="Position" /></div>; }
@@ -136,7 +137,8 @@ function SkillPage({ id, D, onGo, onOpenGame, onPractice, onBack }: { id: SkillI
       <div className={'rb-card ms-status ' + S.cls}><p className="hc-headline">{S.icon} {S.en} <span lang="ja" className="u-small">{S.ja}</span></p><p className="rh-verdict">{A.text}</p><p className="u-small">Confidence {A.confText}.</p>
         {A.status === 'mastered' && <p className="u-small">🎮 Game transfer unverified: {A.transferText}</p>}
         <div className="u-row">{A.status === 'not_started' ? <button className="u-btn u-main" onClick={() => onPractice('discover')}>✨ Discover this skill ▶</button> : <><button className="u-btn u-main" onClick={() => onPractice('guided')}>📘 Practise with hints</button><button className="u-btn" onClick={() => onPractice('independent')}>🧪 Independent test (no hints)</button></>}
-          {def.links.map(l => <button key={l} className="u-btn" onClick={() => onGo(l, def.shapes[0])}>{LINKS[l]}</button>)}</div></div>
+          {def.links.map(l => <button key={l} className="u-btn" onClick={() => onGo(l, def.shapes[0])}>{LINKS[l]}</button>)}
+          {lessonsForSkill(id).length > 0 && <button className="u-btn" onClick={() => onGo('theatre', id)}>🎭 Watch it in the Lesson Theatre ({lessonsForSkill(id).length})</button>}</div></div>
       <div className="rb-card"><h4 className="rb-h">📖 The idea</h4><p>{def.what}</p><p className="u-small"><b>Why:</b> {def.why} <b>When:</b> {def.when}</p><p className="rb-lesson">💡 {def.use}</p>
         {def.lesson && <div className="rh-prior"><Mini fen={def.lesson.fen} san={def.lesson.san} /><p className="u-small">{def.lesson.san}: {def.lesson.note}</p></div>}</div>
       <div className="rb-card"><h4 className="rb-h">🏋️ Training</h4>
