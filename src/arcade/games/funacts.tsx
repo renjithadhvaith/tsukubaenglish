@@ -270,4 +270,379 @@ export function FortunatelyGame({ ctx }: { ctx: GameCtx }) {
   );
 }
 
-export const FUN_ACTS: Record<string, (p: { ctx: GameCtx }) => any> = { alibi: Alibi, twin: FindTwin, island: DesertIsland, escape: EscapeRoom, fortunately: FortunatelyGame };
+/* =====================================================================
+   6. 🪄 MAGIC STICK: pass the wand, become the Wizard, ask real questions
+      (Who/What/Where/When/Why + Be/Can/Do) with freeze spells & lateral twists
+   ===================================================================== */
+const WH = ['Who', 'What', 'Where', 'When', 'Why'] as const;
+const AUX = ['Be', 'Can', 'Do'] as const;
+type PromptCat = typeof WH[number] | typeof AUX[number] | 'Mystery';
+type MSMode = 'classic' | 'freeze' | 'mystery' | 'speed' | 'lateral';
+type MSPhase = 'ready' | 'pass' | 'wizard' | 'answer' | 'freeze';
+/* the way the teacher calls it: "Question word: Where" / "Verb: Can" */
+const catLabel = (c: string) => ((WH as readonly string[]).includes(c) ? 'Question word: ' + c : (AUX as readonly string[]).includes(c) ? 'Verb: ' + c : c);
+
+/* present tense only (be / can / do), exactly the scope of the activity sheet */
+const EX: Record<string, { q: string; a: string }[]> = {
+  Who: [
+    { q: 'Who is your best friend?', a: 'My best friend is ___.' },
+    { q: 'Who do you sit with?', a: 'I sit with ___.' },
+    { q: 'Who helps you with homework?', a: 'My ___ helps me.' },
+  ],
+  What: [
+    { q: 'What do you eat for breakfast?', a: 'I eat ___ for breakfast.' },
+    { q: 'What is your favorite color?', a: 'My favorite color is ___.' },
+    { q: 'What do you do after school?', a: 'I ___ after school.' },
+  ],
+  Where: [
+    { q: 'Where do you live?', a: 'I live in ___.' },
+    { q: 'Where is your favorite place?', a: 'My favorite place is ___.' },
+    { q: 'Where do you eat lunch?', a: 'I eat lunch in ___.' },
+  ],
+  When: [
+    { q: 'When is your birthday?', a: 'My birthday is in ___.' },
+    { q: 'When do you wake up?', a: 'I wake up at ___.' },
+    { q: 'When do you eat dinner?', a: 'I eat dinner at ___.' },
+  ],
+  Why: [
+    { q: 'Why are you happy today?', a: 'I am happy because ___.' },
+    { q: 'Why do you like this class?', a: 'I like this class because ___.' },
+    { q: 'Why is English useful?', a: 'English is useful because ___.' },
+  ],
+  Be: [
+    { q: 'Are you tired?', a: 'Yes, I am. / No, I am not.' },
+    { q: 'Is she your sister?', a: 'Yes, she is. / No, she is not.' },
+    { q: 'Are they at school?', a: 'Yes, they are. / No, they are not.' },
+    { q: 'Am I late?', a: 'Yes, you are. / No, you are not.' },
+  ],
+  Can: [
+    { q: 'Can you swim?', a: 'Yes, I can. / No, I cannot.' },
+    { q: 'Can he play the guitar?', a: 'Yes, he can. / No, he cannot.' },
+    { q: 'Can we go outside?', a: 'Yes, we can. / No, we cannot.' },
+  ],
+  Do: [
+    { q: 'Do you like pizza?', a: 'Yes, I do. / No, I do not.' },
+    { q: 'Does she have a pet?', a: 'Yes, she does. / No, she does not.' },
+    { q: 'Do they play soccer?', a: 'Yes, they do. / No, they do not.' },
+  ],
+};
+
+const LATERAL_TWISTS = [
+  'Answer must include a color.',
+  'Answer must use a number.',
+  'Answer must mention food or drink.',
+  'Answer must include an animal.',
+  'Answer must use “because”.',
+  'Answer must be longer than 6 words.',
+  'Answer must include a place in Japan.',
+  'Answer must start with “Actually…”.',
+  'Make the answer a little funny!',
+  'Answer must include a classmate’s name (politely!).',
+];
+
+const MYSTERY_PROMPTS = [
+  { q: 'Is it soft?' }, { q: 'Is it big?' }, { q: 'Can you eat it?' }, { q: 'Can you wear it?' },
+  { q: 'What color is it?' }, { q: 'What shape is it?' }, { q: 'Where do we use it?' }, { q: 'Who uses it often?' },
+];
+const MYSTERY_FALLBACK = ['apple', 'pencil', 'eraser', 'ball', 'hat', 'book'].map(w => ({ w, p: '' }));
+
+export function MagicStick({ ctx }: { ctx: GameCtx }) {
+  const vocab = useMemo(() => {
+    const seen = new Set<string>();
+    return (ctx.pool.length ? ctx.pool : ctx.all).filter(i => /^[a-z][a-z ’'-]{1,16}$/i.test(i.w) && !seen.has(i.w.toLowerCase()) && (seen.add(i.w.toLowerCase()), true)).slice(0, 24);
+  }, [ctx]);
+  /* mystery objects: concrete picture words only (not "happy" or "run"), so a real object can match */
+  const things = useMemo(() => picWords(ctx).slice(0, 40), [ctx]);
+
+  const [mode, setMode] = useState<MSMode>('classic');
+  const [phase, setPhase] = useState<MSPhase>('ready');
+  const [cat, setCat] = useState<PromptCat | ''>('');
+  const [ex, setEx] = useState(() => rand(EX.What));
+  const [showHint, setShowHint] = useState(false);
+  const [twist, setTwist] = useState('');
+  const [wizardNo, setWizardNo] = useState<number | null>(null);
+  const [targetNo, setTargetNo] = useState<number | null>(null);
+  const [sizeTxt, setSizeTxt] = useState('30'); /* raw text, so "25" can be typed; clamped when used */
+  const classSize = Math.max(4, Math.min(45, parseInt(sizeTxt, 10) || 30));
+  const [pairs, setPairs] = useState(0);
+  const [combo, setCombo] = useState(0);
+  const [speedState, setSpeedState] = useState<'idle' | 'run' | 'done'>('idle');
+  const [speedLeft, setSpeedLeft] = useState(0);
+  const [passLeft, setPassLeft] = useState(0);
+  const [mystery, setMystery] = useState<{ w: string; p: string } | null>(null);
+  const [peek, setPeek] = useState(false);
+  const [mQs, setMQs] = useState<{ q: string }[]>([]);
+  const [mq, setMq] = useState('');
+  const tPass = useRef<any>(null);
+  const tSpeed = useRef<any>(null);
+  const spent = useRef<Set<number>>(new Set()); /* students who already had a turn: everybody gets one before repeats */
+  useEffect(() => () => { clearInterval(tPass.current); clearInterval(tSpeed.current); }, []);
+
+  const pickStudent = (not: number | null) => {
+    const all: number[] = []; for (let i = 1; i <= classSize; i++) if (i !== not) all.push(i);
+    let c = all.filter(i => !spent.current.has(i));
+    if (!c.length) { spent.current.clear(); c = all; }
+    const n = rand(c); spent.current.add(n); return n;
+  };
+
+  const newMystery = () => {
+    setMystery(things.length ? rand(things) : rand(MYSTERY_FALLBACK));
+    setPeek(false); setMq('');
+    setMQs(shuffle(MYSTERY_PROMPTS).slice(0, 5));
+  };
+
+  const chooseMode = (m: MSMode) => {
+    clearInterval(tPass.current); clearInterval(tSpeed.current);
+    setMode(m); setPhase('ready'); setWizardNo(null); setTargetNo(null);
+    setSpeedState('idle'); setSpeedLeft(0); setTwist(''); setShowHint(false); setPeek(false);
+    if (m === 'mystery') { setCat('Mystery'); newMystery(); } else { setCat(''); setMystery(null); }
+  };
+
+  const startPass = () => {
+    clearInterval(tPass.current);
+    setPhase('pass'); setWizardNo(null); setTargetNo(null);
+    let left = 6 + Math.floor(Math.random() * 5);
+    setPassLeft(left);
+    sfx.roll(1.1);
+    tPass.current = setInterval(() => { /* no side effects inside state updaters */
+      left -= 1;
+      if (left <= 0) {
+        clearInterval(tPass.current);
+        setPassLeft(0);
+        setWizardNo(pickStudent(null));
+        setPhase('wizard');
+        sfx.coin(); say('Wizard!');
+      } else { setPassLeft(left); if (left <= 3) sfx.tick(); }
+    }, 1000);
+  };
+
+  const startSpeed = () => {
+    clearInterval(tSpeed.current); clearInterval(tPass.current);
+    spent.current.clear();
+    setPairs(0); setCombo(0); setTargetNo(null);
+    setWizardNo(pickStudent(null)); setPhase('wizard');
+    let left = 60; setSpeedLeft(60); setSpeedState('run');
+    sfx.coin(); say('Go!');
+    tSpeed.current = setInterval(() => {
+      left -= 1;
+      if (left <= 0) {
+        clearInterval(tSpeed.current);
+        setSpeedLeft(0); setSpeedState('done'); setPhase('ready'); setWizardNo(null); setTargetNo(null);
+        sfx.boom(); say('Time!');
+      } else { setSpeedLeft(left); if (left <= 5) sfx.tick(); }
+    }, 1000);
+  };
+
+  const pickExample = (c: PromptCat, keepHint = false) => {
+    let base: PromptCat = c;
+    if (c === 'Mystery') { setCat('Mystery'); setTwist(''); return; }
+    setCat(base);
+    setEx(rand(EX[base] || EX.What));
+    setTwist(mode === 'lateral' ? rand(LATERAL_TWISTS) : '');
+    if (!keepHint) setShowHint(false);
+  };
+
+  const callCategory = (c?: PromptCat) => {
+    const chosen: PromptCat = c || (mode === 'mystery' ? 'Mystery' : rand([...WH, ...AUX] as PromptCat[]));
+    pickExample(chosen);
+    if (chosen === 'Mystery' && !mystery) newMystery();
+    if (chosen !== 'Mystery') say(catLabel(chosen));
+    sfx.flip();
+  };
+
+  const pointAt = () => {
+    const t = pickStudent(wizardNo);
+    setTargetNo(t); setPhase('answer');
+    sfx.tick(); say(`Number ${t}!`);
+  };
+
+  /* step 5 of the activity: the classmate who answered takes the stick and becomes the next Wizard */
+  const goodPair = () => {
+    setPairs(p => p + 1); setCombo(c => c + 1);
+    sfx.coin();
+    setWizardNo(targetNo); setTargetNo(null); setPhase('wizard');
+    if (mode !== 'mystery') { setCat(''); setTwist(''); }
+    setShowHint(false);
+    if (mode !== 'speed') say('Next Wizard!');
+  };
+
+  const freezeSpell = () => { setPhase('freeze'); setCombo(0); sfx.bad(); say('Freeze spell!'); };
+  const unfreeze = () => { setPhase('answer'); sfx.good(); };
+
+  const frozen = phase === 'freeze';
+  const canFreeze = mode === 'freeze' || mode === 'lateral';
+  const speedRun = mode === 'speed' && speedState === 'run';
+  const bank = cat && cat !== 'Mystery' ? EX[cat] || EX.What : [];
+
+  return (
+    <div className="u-sent act-wrap">
+      <Plan title="Magic Stick 🪄" plan={{
+        goals: [
+          'Students form complete Wh- questions and Yes/No questions with be / can / do while speaking to a real classmate.',
+          'Full-sentence answers become automatic through playful pressure and positive freeze-spell recovery.',
+          'Lateral and mystery modes force creative, unexpected answers that still use accurate grammar.',
+        ],
+        tips: [
+          'Use a real decorated ruler / pointer / dowel as the physical magic stick. The screen is the Wizard’s spell book.',
+          'Pass the stick while music plays or while the screen counts down. When it freezes, the holder is the Wizard.',
+          'The screen calls only the category (“Question word: Where”). The Wizard makes up the question; 💡 shows an example if they are stuck.',
+          'Freeze Spell mode: an incomplete answer = freeze until a friend helps fix the sentence.',
+          'Mystery Box: put a real object in a bag. The screen hides its suggestion; tap “Teacher peek” only for yourself.',
+        ],
+        steps: [
+          ['Setup', '1 min', 'Students stand or sit in a circle / rows. One decorated stick ready. Class size set on screen.'],
+          ['Pass', '10–15 s', 'Music or countdown. Stick moves. Freeze → Wizard.'],
+          ['Spell', 'live', 'Call a category. The Wizard points at a classmate and asks a full question.'],
+          ['Answer', 'live', 'The chosen student answers in a full sentence, then takes the stick and becomes the next Wizard.'],
+          ['Variations', 'any', 'Switch to Freeze / Mystery / Speed / Lateral modes for extra fun.'],
+        ],
+      }} />
+      <Criteria
+        purpose="Practice real questions and full-sentence answers with a physical prop and a shared screen."
+        gap="The Wizard does not know what the classmate will answer; the class does not know the next category."
+        build="Students invent their own questions from the prompt category and must answer completely."
+      />
+      <Dialogue lines={[
+        ['A', 'Where do you live?'],
+        ['B', 'I live near the park.'],
+        ['A', 'Can you swim?'],
+        ['B', 'Yes, I can.'],
+      ]} />
+
+      {/* Mode picker */}
+      <div className="u-row" style={{ flexWrap: 'wrap', gap: '.4rem', justifyContent: 'center', marginBottom: '.6rem' }}>
+        {(['classic', 'freeze', 'mystery', 'speed', 'lateral'] as const).map(m => (
+          <button key={m} className={'u-chip' + (mode === m ? ' on' : '')} onClick={() => chooseMode(m)}>
+            {m === 'classic' ? '🪄 Classic' : m === 'freeze' ? '❄️ Freeze Spell' : m === 'mystery' ? '🎁 Mystery Box' : m === 'speed' ? '⏱️ Speed Round' : '🌀 Lateral'}
+          </button>
+        ))}
+      </div>
+
+      {mode === 'speed' && speedState !== 'idle' && (
+        <div className={'la-timer' + (speedState === 'run' && speedLeft <= 5 ? ' switch' : '')}>
+          <span className="la-big">⏱️ {speedState === 'run' ? speedLeft + 's' : 'TIME!'}</span>
+          <span className="u-muted">Pairs: <b>{pairs}</b> · Streak: <b>{combo}</b></span>
+        </div>
+      )}
+
+      {/* Class size + pass / start */}
+      <div className="act-card" style={{ textAlign: 'center' }}>
+        <div className="u-row" style={{ justifyContent: 'center', gap: '.8rem', flexWrap: 'wrap' }}>
+          <label className="u-sel">Class size <input type="number" inputMode="numeric" min={4} max={45} value={sizeTxt} onChange={e => setSizeTxt(e.target.value)} onBlur={() => setSizeTxt(String(classSize))} style={{ width: '3.5rem' }} /></label>
+          {phase === 'ready' && (mode === 'speed'
+            ? <button className="u-btn u-main u-big-btn" onClick={startSpeed}>{speedState === 'done' ? '🔁 Play again (60 s)' : '▶️ Start 60 seconds!'}</button>
+            : <button className="u-btn u-main u-big-btn" onClick={startPass}>🪄 Pass the Magic Stick!</button>)}
+          {phase === 'pass' && <div className="la-q" style={{ margin: 0 }}>✨ Passing… {passLeft}</div>}
+          {phase === 'wizard' && !speedRun && <button className="u-btn" onClick={startPass}>🪄 Pass the stick again</button>}
+        </div>
+
+        {phase === 'pass' && <div style={{ fontSize: '4rem', animation: 'act-pulse 0.6s infinite', margin: '.4rem 0' }}>🪄</div>}
+
+        {(phase === 'wizard' || phase === 'answer' || phase === 'freeze') && wizardNo != null && (
+          <div style={{ margin: '.6rem 0' }}>
+            <p className="la-q" style={{ fontSize: 'clamp(1.8rem,6vw,3rem)' }}>🧙 Wizard: Student <span style={{ color: 'var(--c, #7c3aed)' }}>#{wizardNo}</span></p>
+            {targetNo != null && <p className="la-q" style={{ fontSize: 'clamp(1.4rem,4vw,2.2rem)' }}>👉 Points at #{targetNo}</p>}
+            {frozen && <p className="la-q" style={{ color: '#3b82f6' }}>❄️ FREEZE SPELL! A friend helps fix the sentence.</p>}
+            {phase === 'wizard' && <button className="u-btn u-main u-big-btn" onClick={pointAt}>👉 Point at a classmate</button>}
+          </div>
+        )}
+      </div>
+
+      {/* Category (the teacher's call) + optional example */}
+      <div className="act-card">
+        <h3 style={{ textAlign: 'center' }}>Spell Book — call a category</h3>
+        <div className="la-chips" style={{ justifyContent: 'center', flexWrap: 'wrap' }}>
+          {WH.map(w => <button key={w} className={'u-chip' + (cat === w ? ' on' : '')} onClick={() => callCategory(w)}>{w}</button>)}
+          {AUX.map(a => <button key={a} className={'u-chip' + (cat === a ? ' on' : '')} onClick={() => callCategory(a)}>{a}</button>)}
+          {mode === 'mystery' && <button className={'u-chip' + (cat === 'Mystery' ? ' on' : '')} onClick={() => callCategory('Mystery')}>🎁 Mystery</button>}
+          <button className="u-chip" onClick={() => callCategory()}>🎲 Random</button>
+        </div>
+
+        {!cat && <p className="u-muted" style={{ textAlign: 'center', marginTop: '.8rem' }}>Tap a category (or 🎲) — the Wizard makes up the question!</p>}
+
+        {cat && cat !== 'Mystery' && (
+          <div style={{ marginTop: '.8rem', textAlign: 'center' }}>
+            <p className="la-q" style={{ fontSize: 'clamp(1.6rem,5vw,2.6rem)' }}>{catLabel(cat)}</p>
+            {twist && <p className="la-best" style={{ marginTop: '.5rem' }}>🌀 Twist: {twist}</p>}
+            <div className="u-row" style={{ justifyContent: 'center', marginTop: '.4rem' }}>
+              <button className="u-btn" onClick={() => setShowHint(h => !h)}>{showHint ? '🙈 Hide example' : '💡 Need an idea?'}</button>
+              {showHint && <button className="u-btn" onClick={() => pickExample(cat, true)}>🔄 Another example</button>}
+            </div>
+            {showHint && (
+              <div style={{ marginTop: '.5rem' }}>
+                <p className="la-q" style={{ fontSize: 'clamp(1.2rem,4vw,1.9rem)' }}>{ex.q} <button className="la-say" onClick={() => say(ex.q)} aria-label="Hear it">🔊</button></p>
+                <p className="u-muted"><b>Model answer:</b> {ex.a}</p>
+                {bank.length > 1 && (
+                  <div className="la-chips" style={{ marginTop: '.4rem', justifyContent: 'center' }}>
+                    {bank.map((e, i) => <button key={i} className="u-chip" onClick={() => { setEx(e); say(e.q); }}>{e.q}</button>)}
+                  </div>
+                )}
+              </div>
+            )}
+          </div>
+        )}
+
+        {mode === 'mystery' && (
+          <div style={{ marginTop: '.8rem', textAlign: 'center' }}>
+            <p className="la-q" style={{ fontSize: 'clamp(1.4rem,4.5vw,2.2rem)' }}>🎁 Mystery Box</p>
+            <p className="u-muted">Put a real object in a bag. Ask questions to find out what it is!</p>
+            {mystery && (
+              <p className="u-small u-muted">
+                Teacher only:{' '}
+                {peek ? <b>{isEmoji(mystery.p) ? mystery.p + ' ' : ''}{mystery.w}</b> : <b>• • • • •</b>}{' '}
+                <button className="u-btn" onClick={() => setPeek(p => !p)}>{peek ? '🙈 Hide' : '👀 Teacher peek'}</button>
+              </p>
+            )}
+            {mq && <p className="la-q" style={{ fontSize: 'clamp(1.2rem,4vw,1.9rem)' }}>{mq}</p>}
+            <div className="la-chips" style={{ justifyContent: 'center', marginTop: '.4rem' }}>
+              {mQs.map((m, i) => <button key={i} className="u-chip" onClick={() => { setMq(m.q); say(m.q); }}>{m.q}</button>)}
+            </div>
+            <div className="u-row" style={{ justifyContent: 'center', marginTop: '.5rem' }}>
+              <button className="u-btn" onClick={newMystery}>🎁 New mystery</button>
+            </div>
+          </div>
+        )}
+      </div>
+
+      {/* Judge the current pair */}
+      {(phase === 'answer' || phase === 'freeze') && (
+        <div className="act-card" style={{ textAlign: 'center' }}>
+          <p className="u-muted">{frozen ? 'Frozen! Wait for a friend to help.' : 'Did they answer in a full sentence?'}</p>
+          <div className="u-row" style={{ justifyContent: 'center', gap: '.6rem', flexWrap: 'wrap' }}>
+            <button className="u-btn u-main u-big-btn" disabled={frozen} onClick={goodPair}>✅ Full sentence! Next Wizard</button>
+            {canFreeze && !frozen && <button className="u-btn" onClick={freezeSpell}>❄️ Freeze spell</button>}
+            {frozen && <button className="u-btn u-main" onClick={unfreeze}>✨ Friend helped — Unfreeze!</button>}
+          </div>
+        </div>
+      )}
+
+      {/* Quick reference board */}
+      <details className="act-card" style={{ marginTop: '.6rem' }}>
+        <summary style={{ cursor: 'pointer', fontWeight: 800 }}>📋 Quick reference (tap to expand)</summary>
+        <div style={{ display: 'grid', gap: '.6rem', marginTop: '.6rem', fontSize: '.95rem' }}>
+          <div><b>Wh- words:</b> Who · What · Where · When · Why</div>
+          <div><b>Be:</b> Am / Is / Are … ? → Yes, I am. / No, I am not.</div>
+          <div><b>Can:</b> Can you / he / we … ? → Yes, I can. / No, I cannot.</div>
+          <div><b>Do:</b> Do / Does … ? → Yes, I do. / No, I do not. · Yes, she does. / No, she does not.</div>
+          {vocab.length > 0 && (
+            <div>
+              <b>Unit words you can use:</b>
+              <div className="la-chips" style={{ marginTop: '.3rem' }}>
+                {vocab.slice(0, 12).map(v => <span key={v.w} className="u-pill">{v.w}</span>)}
+              </div>
+            </div>
+          )}
+        </div>
+      </details>
+
+      <div className="u-row" style={{ marginTop: '1rem' }}>
+        <span className="u-muted">Pairs: <b>{pairs}</b> · Streak: <b>{combo}</b></span>
+        <button className="u-btn" disabled={pairs < 1} onClick={() => { clearInterval(tPass.current); clearInterval(tSpeed.current); ctx.finish(Math.min(pairs, 10), 10, { title: pairs + (pairs === 1 ? ' magic pair!' : ' magic pairs!') }); }}>
+          Finish
+        </button>
+      </div>
+    </div>
+  );
+}
+
+export const FUN_ACTS: Record<string, (p: { ctx: GameCtx }) => any> = { alibi: Alibi, twin: FindTwin, island: DesertIsland, escape: EscapeRoom, fortunately: FortunatelyGame, magicstick: MagicStick };
