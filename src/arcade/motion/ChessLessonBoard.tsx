@@ -5,25 +5,32 @@
    - each tick of the lesson clock calls apply(frame), which only sets transform / opacity on those elements.
    No React re-render happens while pieces glide, so a phone keeps 60 fps and nothing can get out of sync.
    - layers: squares (tap targets, hint rings, legal-move dots) · fx under the pieces (highlights, last move, check,
-     the focus dimmer) · pieces · top (arrows, threat rings, marks, checkmate badge) · static extras from the player
-     (hints, Danger Vision, X-ray) drawn by React. */
+     the focus dimmer) · 🔍 discovery glows (soft halos and square glows, Guided Discovery) · pieces · top (arrows,
+     threat rings, marks, checkmate badge) · static extras from the player (hints, Danger Vision, X-ray) drawn by React.
+   - a glowing PIECE also gets a luminous outline on the piece itself (data-glow, set by the painter on the piece that
+     stands on that square). Glows never take pointer events: the square buttons underneath stay the tap targets. */
 import { useLayoutEffect, useMemo, useRef } from 'react';
 import { sqName } from '../games/chess';
 import { Piece, PieceDefs } from '../games/RadarPieces';
 import { THEMES, HI_HEX, readTheme } from '../games/RadarBoard';
+import { GD_HEX } from './guidedDiscovery';
 import type { MotionPlayer } from './motionEngine';
 import type { Frame, Overlay } from './lessonScript';
 
 let uidN = 0;
 const NAMES: Record<string, string> = { p: 'pawn', n: 'knight', b: 'bishop', r: 'rook', q: 'queen', k: 'king' };
-export type Extra = { hi?: Record<number, string[]>; arrows?: { from: number; to: number; color: string; dash?: boolean }[]; marks?: Record<number, string>; ghost?: number[] };
+/** glow: Guided Discovery clues — kind piece (halo + outline on the piece) or square; state on (pulsing) · found (green, kept) · miss (a soft grey answer to a wrong tap) */
+export type Glow = { sq: number; kind: 'piece' | 'square'; c: string; state: 'on' | 'found' | 'miss' };
+export type Extra = { hi?: Record<number, string[]>; arrows?: { from: number; to: number; color: string; dash?: boolean; anim?: boolean }[]; marks?: Record<number, string>; ghost?: number[]; glow?: Glow[] };
 type Props = { player: MotionPlayer; board?: number; flip?: boolean; onTap?: (s: number) => void; sel?: number | null; dots?: number[]; extra?: Extra; label?: string; annotations?: boolean; small?: boolean; title?: string };
 
-const col = (c: string) => HI_HEX[c] || c;
+const PAL: Record<string, string> = { ...HI_HEX, ...GD_HEX };
+const col = (c: string) => PAL[c] || c;
 export function LessonBoard({ player, board = 0, flip = false, onTap, sel = null, dots = [], extra = {}, label = 'Lesson board', annotations = true, small = false, title }: Props) {
   const uid = useMemo(() => 'lt' + ++uidN, []);
   const T = THEMES[readTheme()] || THEMES.gold;
   const root = useRef<HTMLDivElement | null>(null);
+  const glowKey = (extra.glow || []).map(g => `${g.sq}${g.kind[0]}${g.state}${g.c}`).join(',');
   const C = player.C;
   const pcs = useMemo(() => C.pieces.filter(p => p.board === board), [C, board]);
   const ovs = useMemo(() => C.overlays.filter(o => o.board === board), [C, board]);
@@ -36,6 +43,7 @@ export function LessonBoard({ player, board = 0, flip = false, onTap, sel = null
     const pieceEl = new Map<string, HTMLElement>(); el.querySelectorAll<HTMLElement>('[data-pc]').forEach(n => pieceEl.set(n.dataset.pc!, n));
     const ovEl = new Map<number, Element[]>(); el.querySelectorAll<Element>('[data-ov]').forEach(n => { const k = +n.getAttribute('data-ov')!; (ovEl.get(k) || ovEl.set(k, []).get(k)!).push(n); });
     const ghostSet = new Set(extra.ghost || []);
+    const glowPc = new Map<number, { c: string; state: string }>(); (extra.glow || []).forEach(g => { if (g.kind === 'piece') glowPc.set(g.sq, { c: col(g.c), state: g.state }); });
     const draw = new Map<Element, SVGLineElement>(); el.querySelectorAll<SVGLineElement>('line[data-draw]').forEach(l => { l.dataset.m = l.getAttribute('marker-end') || ''; if (l.parentElement) draw.set(l.parentElement, l); });
     const sqEl = new Map<number, HTMLElement>(); el.querySelectorAll<HTMLElement>('[data-sq]').forEach(n => { const s = n.dataset.sq!; sqEl.set((s.charCodeAt(1) - 49) * 8 + s.charCodeAt(0) - 97, n); });
     let lastLabel = -1;
@@ -47,6 +55,8 @@ export function LessonBoard({ player, board = 0, flip = false, onTap, sel = null
         const sq = Math.round(p.r) * 8 + Math.round(p.f); const o = p.o * (ghostSet.has(sq) && p.o > 0.99 ? 0.3 : 1);
         n.style.transform = `translate(${(x * 100).toFixed(2)}%, ${(y * 100).toFixed(2)}%)${p.s !== 1 ? ` scale(${p.s.toFixed(3)})` : ''}`;
         n.style.opacity = o.toFixed(3); n.style.visibility = o > 0.01 ? 'visible' : 'hidden'; n.style.zIndex = String(p.z);
+        const gw = Math.abs(p.f - Math.round(p.f)) < 1e-6 && Math.abs(p.r - Math.round(p.r)) < 1e-6 ? glowPc.get(sq) : undefined;
+        if (gw) { if (n.dataset.glow !== gw.state) n.dataset.glow = gw.state; n.style.setProperty('--gc', gw.c); } else if (n.dataset.glow) { delete n.dataset.glow; }
         if (n.dataset.l !== p.letter) { n.dataset.l = p.letter; n.querySelectorAll<HTMLElement>('[data-g]').forEach(g => { g.style.display = g.dataset.g === p.letter ? 'block' : 'none'; }); n.setAttribute('aria-label', `${p.letter === p.letter.toUpperCase() ? 'white' : 'black'} ${p.letter.toLowerCase()}`); }
       }
       pieceEl.forEach((n, id) => { if (!seen.has(id)) { n.style.visibility = 'hidden'; n.style.opacity = '0'; } });
@@ -67,14 +77,14 @@ export function LessonBoard({ player, board = 0, flip = false, onTap, sel = null
           sqEl.forEach((n, sqi) => { const L = at[sqi]; const lab = L ? `${n.dataset.sq} ${L === L.toUpperCase() ? 'white' : 'black'} ${NAMES[L.toLowerCase()]}` : n.dataset.sq!; if (n.getAttribute('aria-label') !== lab) n.setAttribute('aria-label', lab); }); } }
     };
     return player.onFrame(apply);
-  }, [player, board, flip, pcs, ovs, extra.ghost]);
+  }, [player, board, flip, pcs, ovs, extra.ghost, glowKey]); // eslint-disable-line react-hooks/exhaustive-deps -- glowKey stands for extra.glow
 
   const sqRect = (s: number, inset = 0) => { const p = xy(s); return { x: p.x + inset, y: p.y + inset, width: 1 - 2 * inset, height: 1 - 2 * inset }; };
   const under = ovs.filter(o => o.kind === 'hi' || o.kind === 'last' || o.kind === 'check' || o.kind === 'focus' || o.kind === 'mate');
   const over = ovs.filter(o => o.kind === 'arrow' || o.kind === 'ring' || o.kind === 'mark' || o.kind === 'mate');
   const arrowLine = (from: number, to: number, c: string, dash: boolean | undefined, key: any, attrs: any = {}) => {
     const A = xy(from), B = xy(to); const ax = A.x + 0.5, ay = A.y + 0.5, bx = B.x + 0.5, by = B.y + 0.5; const dx = bx - ax, dy = by - ay, L = Math.hypot(dx, dy) || 1;
-    return <line key={key} x1={ax} y1={ay} x2={bx - dx / L * 0.32} y2={by - dy / L * 0.32} stroke={col(c)} strokeWidth={small ? 0.17 : 0.14} strokeLinecap="round" strokeDasharray={dash ? '0.25 0.18' : undefined} opacity={0.9} markerEnd={`url(#${uid}-${c in HI_HEX ? c : 'red'})`} {...attrs} />;
+    return <line key={key} x1={ax} y1={ay} x2={bx - dx / L * 0.32} y2={by - dy / L * 0.32} stroke={col(c)} strokeWidth={small ? 0.17 : 0.14} strokeLinecap="round" strokeDasharray={dash ? '0.25 0.18' : undefined} opacity={0.9} markerEnd={`url(#${uid}-${c in PAL ? c : 'red'})`} {...attrs} />;
   };
   const drawUnder = (o: Overlay) => {
     const common = { 'data-ov': o.id, className: 'k-' + o.kind, style: { opacity: 0, visibility: 'hidden' } };
@@ -110,15 +120,16 @@ export function LessonBoard({ player, board = 0, flip = false, onTap, sel = null
           <defs><radialGradient id={`${uid}-chk`}><stop offset="0" stopColor="#ff2d2d" stopOpacity=".95" /><stop offset=".55" stopColor="#ff2d2d" stopOpacity=".55" /><stop offset="1" stopColor="#ff2d2d" stopOpacity="0" /></radialGradient></defs>
           {under.map(drawUnder)}
         </svg>
+        {(ex.glow || []).length > 0 && <div className="gd-glows" aria-hidden="true">{(ex.glow || []).map(g => { const p = xy(g.sq); return <i key={`${g.sq}-${g.kind}`} className={`gd-g gd-${g.kind} gd-${g.state}`} data-glow-sq={sqName(g.sq)} style={{ left: `${p.x * 12.5}%`, top: `${p.y * 12.5}%`, ['--gc' as any]: col(g.c) }} />; })}</div>}
         <div className="lt-pieces" aria-hidden="true">
           {pcs.map(p => <div key={p.id} className="lt-pc" data-pc={p.id} data-l={p.letters[0]} role="img" aria-label={`${p.letters[0] === p.letters[0].toUpperCase() ? 'white' : 'black'} ${p.letters[0].toLowerCase()}`} style={{ visibility: 'hidden', opacity: 0 }}>
             {p.letters.map((l, i) => <span key={l} data-g={l} style={{ display: i === 0 ? 'block' : 'none' }}><Piece p={l} /></span>)}
           </div>)}
         </div>
         <svg className="lt-top" viewBox="0 0 8 8" aria-hidden="true">
-          <defs>{Object.entries(HI_HEX).map(([k, c]) => <marker key={k} id={`${uid}-${k}`} viewBox="0 0 10 10" refX="5" refY="5" markerWidth="2.6" markerHeight="2.6" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill={c} /></marker>)}</defs>
+          <defs>{Object.entries(PAL).map(([k, c]) => <marker key={k} id={`${uid}-${k}`} viewBox="0 0 10 10" refX="5" refY="5" markerWidth="2.6" markerHeight="2.6" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill={c} /></marker>)}</defs>
           {over.map(drawOver)}
-          {(ex.arrows || []).map((a, k) => arrowLine(a.from, a.to, a.color, a.dash, 'x' + k))}
+          {(ex.arrows || []).map((a, k) => (a.anim ? <g key={'x' + k} className="gd-arrow">{arrowLine(a.from, a.to, a.color, a.dash, 'l')}</g> : arrowLine(a.from, a.to, a.color, a.dash, 'x' + k)))}
         </svg>
       </div>
       {!small && <div className="rb-files" aria-hidden="true">{(flip ? 'hgfedcba' : 'abcdefgh').split('').map(f => <span key={f}>{f}</span>)}</div>}

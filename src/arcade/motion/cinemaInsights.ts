@@ -96,18 +96,34 @@ export function patternScript(P: PatternInsight): Ev[] {
 /* ======================== the cinema log + bridges ======================== */
 export const CINEMA_KEY = 'cinema';
 export type ChapterLog = { done: number; asks: number; ok: number; first: number; hints: number; last: number };
-export type GameLog = { views: number; last: number; chapters: Record<string, ChapterLog>; replays: { at: number; n: number; ok: number; first: number }[] };
+/** 🔍 Guided Discovery progress for one learning event: the clues found, done = every required clue tapped, q = the
+    optional understanding check ('ok' answered right, 'try' answered after a wrong try, 'skip'). NOT mastery. */
+export type DiscLog = { found: string[]; done: number; q: '' | 'ok' | 'try' | 'skip'; at: number };
+export type GameLog = { views: number; last: number; chapters: Record<string, ChapterLog>; replays: { at: number; n: number; ok: number; first: number }[]; disc: Record<string, DiscLog> };
 export type CinemaLog = { v: 1; games: Record<string, GameLog> };
 const num = (x: any) => (typeof x === 'number' && Number.isFinite(x) ? x : 0);
 export function loadCinemaLog(store: Store, K: KF): CinemaLog {
   const v: any = store.get(K(CINEMA_KEY), null); const games: Record<string, GameLog> = {};
   if (v && typeof v === 'object' && v.games && typeof v.games === 'object') for (const [gid, g] of Object.entries<any>(v.games)) { if (!g || typeof g !== 'object') continue;
     const ch: Record<string, ChapterLog> = {}; for (const [k, c] of Object.entries<any>(g.chapters || {})) if (c && typeof c === 'object') ch[k] = { done: num(c.done), asks: num(c.asks), ok: num(c.ok), first: num(c.first), hints: num(c.hints), last: num(c.last) };
-    games[gid] = { views: num(g.views), last: num(g.last), chapters: ch, replays: Array.isArray(g.replays) ? g.replays.filter((r: any) => r && typeof r.at === 'number').slice(-20) : [] }; }
+    games[gid] = { views: num(g.views), last: num(g.last), chapters: ch, replays: Array.isArray(g.replays) ? g.replays.filter((r: any) => r && typeof r.at === 'number').slice(-20) : [], disc: readDisc(g.disc) }; }
   return { v: 1, games };
 }
 const saveLog = (store: Store, K: KF, L: CinemaLog) => safeSet(store, K(CINEMA_KEY), L, (x: any) => ({ ...x, games: Object.fromEntries(Object.entries(x.games).sort((a: any, b: any) => b[1].last - a[1].last).slice(0, 60)) })).ok;
-const blankGame = (): GameLog => ({ views: 0, last: 0, chapters: {}, replays: [] });
+const blankGame = (): GameLog => ({ views: 0, last: 0, chapters: {}, replays: [], disc: {} });
+function readDisc(v: any): Record<string, DiscLog> {
+  const out: Record<string, DiscLog> = {}; if (!v || typeof v !== 'object') return out;
+  for (const [k, d] of Object.entries<any>(v)) if (d && typeof d === 'object') out[k] = { found: Array.isArray(d.found) ? d.found.filter((x: any) => typeof x === 'string').slice(0, 40) : [], done: d.done ? 1 : 0, q: ['ok', 'try', 'skip'].includes(d.q) ? d.q : '', at: num(d.at) };
+  return out;
+}
+/** the stored discovery progress of one game (moment id → progress) */
+export function loadDiscovery(store: Store, K: KF, gid: string): Record<string, DiscLog> { const g = loadCinemaLog(store, K).games[gid]; return g ? g.disc : {}; }
+/** save one event's progress. A finished discovery stays finished (exploring again never takes it back). */
+export function saveDiscovery(store: Store, K: KF, gid: string, id: string, p: { found: string[]; done: boolean; q?: DiscLog['q'] }, now = Date.now()): DiscLog {
+  const L = loadCinemaLog(store, K); const g = L.games[gid] || blankGame(); const old = g.disc[id];
+  const rec: DiscLog = { found: [...new Set([...(old ? old.found : []), ...p.found])].slice(0, 40), done: p.done || (old && old.done) ? 1 : 0, q: p.q || (old ? old.q : ''), at: now };
+  g.disc = { ...g.disc, [id]: rec }; L.games[gid] = { ...g, last: now }; saveLog(store, K, L); return rec;
+}
 export function markCinemaView(store: Store, K: KF, gid: string, now = Date.now()) { const L = loadCinemaLog(store, K); const g = L.games[gid] || blankGame(); L.games[gid] = { ...g, views: g.views + 1, last: now }; saveLog(store, K, L); }
 /** a chapter finished: log its questions; board questions become GUIDED Mastery attempts (own game, seen just now) */
 export function recordChapter(store: Store, K: KF, gid: string, chapter: string, skills: string[], res: AskResult[], now = Date.now()): { guided: number } {

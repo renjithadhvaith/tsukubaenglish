@@ -73,3 +73,76 @@
 @media (prefers-reduced-motion: reduce){
   .gc-mark, .gc-mark:hover, .gc-mark:focus-visible{ transition:none; transform:translateX(-50%); }
 }
+
+/* ===================== 🔍 Guided Discovery (Nov 2026) =====================
+   Colour language (same meaning everywhere in My Game Cinema): gold = the important opportunity · blue = a useful
+   piece / candidate move · red = real danger / threat · cyan = an attack between pieces · green = a clue you found ·
+   purple = an alternative continuation. Motion: glow in 300 ms, pulse 1.4 s, arrows 380 ms, tap confirm 220 ms,
+   completion 380 ms. Nothing flashes; with "reduce motion" every glow is still and every arrow simply appears. */
+.gd-glows{ position:absolute; inset:0; z-index:1; pointer-events:none; }
+.gd-g{ position:absolute; width:12.5%; height:12.5%; pointer-events:none; animation:gd-in 300ms ease-out both; }
+.gd-g::before{ content:''; position:absolute; pointer-events:none; }
+.gd-g.gd-piece::before{ inset:-16%; border-radius:50%; background:radial-gradient(circle, var(--gc) 0%, var(--gc) 26%, transparent 70%); opacity:.7; animation:gd-pulse 1400ms ease-in-out infinite; }
+.gd-g.gd-square::before{ inset:5%; border-radius:14%; border:3px solid var(--gc); background:radial-gradient(circle, transparent 35%, var(--gc) 140%); box-shadow:0 0 10px 1px var(--gc); opacity:.85; animation:gd-pulse 1400ms ease-in-out infinite; }
+.gd-g.gd-found::before{ animation:none; opacity:.55; }
+.gd-g.gd-found::after{ content:'✓'; position:absolute; right:3%; top:3%; width:34%; height:34%; border-radius:50%; background:#22b573; color:#fff; font-weight:900; font-size:clamp(.5rem,2vw,.9rem); line-height:1; display:grid; place-items:center; box-shadow:0 1px 0 rgba(0,0,0,.25); animation:gd-pop 220ms ease-out both; z-index:6; }
+.gd-g.gd-miss::before{ inset:6%; border-radius:14%; border:3px dashed #94a3b8; background:rgba(148,163,184,.18); box-shadow:none; opacity:1; animation:gd-nudge 260ms ease-out; }
+.lt-pc[data-glow="on"]{ filter:drop-shadow(0 0 2px var(--gc)) drop-shadow(0 0 6px var(--gc)); }
+.lt-pc[data-glow="found"]{ filter:drop-shadow(0 0 2px #22b573) drop-shadow(0 0 4px #22b573); }
+.gd-arrow{ animation:gd-in 380ms ease-out both; }
+.gd-arrow line{ animation:gd-flow 1.6s linear infinite; }
+@keyframes gd-in{ from{ opacity:0; transform:scale(.86); } to{ opacity:1; transform:none; } }
+.gd-arrow{ transform-box:fill-box; transform-origin:center; }
+@keyframes gd-pulse{ 0%,100%{ opacity:.5; transform:scale(.95); } 50%{ opacity:.9; transform:scale(1.04); } }
+@keyframes gd-pop{ 0%{ transform:scale(.3); opacity:0; } 70%{ transform:scale(1.15); opacity:1; } 100%{ transform:scale(1); } }
+@keyframes gd-nudge{ 0%,100%{ transform:none; } 30%{ transform:translateX(-4%); } 65%{ transform:translateX(4%); } }
+@keyframes gd-flow{ to{ stroke-dashoffset:-.86; } }
+
+/* the board while discovering: the same board, a soft golden frame */
+.lt-wrap.gd-on .lt-boards .rb-frame{ border-radius:10px; box-shadow:0 0 0 3px rgba(245,179,1,.65), 0 0 26px rgba(245,179,1,.32); animation:gd-enter 380ms ease-out both; }
+@keyframes gd-enter{ from{ box-shadow:0 0 0 0 rgba(245,179,1,0), 0 0 0 rgba(245,179,1,0); } }
+.gd-badge{ letter-spacing:.02em; }
+.gd-inert{ opacity:.45; pointer-events:none; filter:saturate(.6); transition:opacity 300ms; }
+
+/* the discovery panel (beside the board, under Tsunagi) */
+.gd-side{ display:flex; flex-direction:column; gap:.55rem; min-width:0; }
+.gd-panel{ background:var(--u-card); border:3px solid #f5b301; border-radius:16px; padding:.6rem .75rem; display:flex; flex-direction:column; gap:.4rem; box-shadow:0 3px 0 var(--u-shade); }
+.gd-h{ display:flex; flex-wrap:wrap; align-items:center; gap:.35rem .6rem; margin:0; }
+.gd-pat{ font-size:.78rem; font-weight:800; padding:.08rem .55rem; border-radius:999px; background:rgba(245,179,1,.18); color:#7a5a00; }
+.gd-prog{ display:flex; align-items:center; gap:.5rem; }
+.gd-bar{ flex:1; height:.7rem; border-radius:999px; background:var(--u-soft); overflow:hidden; }
+.gd-bar i{ display:block; height:100%; background:linear-gradient(90deg,#22b573,#7dd87f); border-radius:999px; transition:width 300ms ease-out; }
+.gd-count{ font-variant-numeric:tabular-nums; }
+.gd-chips{ list-style:none; display:flex; flex-wrap:wrap; gap:.25rem; padding:0; margin:0; }
+.gd-chips li{ font-size:.75rem; font-weight:800; min-width:1.6rem; text-align:center; padding:.1rem .5rem; border-radius:999px; border:2px dashed var(--gc); color:var(--gc); }
+.gd-chips li.on{ border-style:solid; border-color:#22b573; background:rgba(34,181,115,.12); color:#13663f; animation:gd-pop 220ms ease-out; }
+.gd-instr{ margin:.1rem 0; font-weight:900; font-size:1.02rem; }
+.gd-your{ margin:0; }
+.gd-lock{ opacity:.8; margin:0; }
+.gd-done, .gd-q{ animation:gd-in 380ms ease-out both; }
+.gd-done-h{ margin:0 0 .2rem; font-weight:900; font-size:1.05rem; color:#13663f; }
+.gd-btns{ flex-wrap:wrap; }
+.gd-continue{ font-weight:900; }
+.lt-bubble.gd-msg-ok{ border-color:#22b573; }
+.lt-bubble.gd-msg-no{ border-color:#94a3b8; }
+.gd-legend summary{ cursor:pointer; }
+.gd-legend ul{ list-style:none; padding:0; margin:.3rem 0 0; display:grid; gap:.15rem; }
+.gd-legend i{ display:inline-block; width:.8rem; height:.8rem; border-radius:50%; vertical-align:-.1rem; }
+
+/* the event card in the presenter area */
+.gd-gate{ border:3px solid var(--c); border-left-width:8px; cursor:pointer; animation:gd-in 300ms ease-out both; }
+.gd-gate p{ margin:.1rem 0; }
+.gd-gate-h{ font-weight:900; font-size:1rem; }
+.gd-gate-ev{ font-size:1.02rem; }
+.gd-gate .u-row{ flex-wrap:wrap; margin-top:.3rem; }
+.gd-explore{ font-weight:900; }
+.lt-wrap.gd-held .lt-play{ opacity:.7; }
+
+@media (max-width: 760px){
+  .gd-instr{ font-size:.95rem; }
+  .gd-btns .u-btn{ flex:1 1 calc(50% - .3rem); }
+}
+@media (prefers-reduced-motion: reduce){
+  .gd-g, .gd-g::before, .gd-g::after, .gd-arrow, .gd-arrow line, .gd-chips li.on, .gd-done, .gd-q, .gd-gate, .lt-wrap.gd-on .lt-boards .rb-frame{ animation:none !important; }
+  .gd-bar i{ transition:none; }
+}

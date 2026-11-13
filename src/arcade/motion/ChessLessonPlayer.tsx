@@ -5,7 +5,11 @@
    - questions stop the clock: choose an answer, tap a square, or play the move on the board (tap the piece, then the
      square). A wrong move is played through the Radar engine to show the reply that refutes it — never a scolding;
      three hints, "Show me", then Continue. Answers are recorded for the Chess Mastery System by the theatre;
-   - the end card shows the prediction results and offers Replay, a fresh start and "Have I really learned it?". */
+   - the end card shows the prediction results and offers Replay, a fresh start and "Have I really learned it?".
+   - 🔍 discovery (Game Cinema): while a Guided Discovery is open, the SAME board slot is driven by the discovery's own
+     temporary clock (hypothetical moves never touch this lesson's clock, which stays frozen where it was), the side
+     panel shows the discovery, and the playback controls are put away. When it closes, the board repaints from the
+     lesson clock — the exact actual-game position. A hold on the clock (beat.held) locks Play / Next. */
 import { useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
 import { Board, uci, sqName, sqIndex } from '../games/chess';
 import { reviewMove, deckMoveOk } from '../games/coach';
@@ -14,7 +18,7 @@ import { sfx } from '../lib/sfx';
 import { MotionPlayer, type Beat } from './motionEngine';
 import { fenAt, playedAt, PHASES, type Compiled, type AskAt, type Reaction, type Phase } from './lessonScript';
 const PH: Record<Phase, string> = { discover: '✨ Discover', observe: '👀 Observe', predict: '🤔 Predict', reveal: '🎬 Reveal', understand: '💡 Understand', practise: '🏋️ Practise', verify: '🧪 Verify' };
-import { LessonBoard } from './ChessLessonBoard';
+import { LessonBoard, type Extra } from './ChessLessonBoard';
 import { TsunagiPresenter } from './TsunagiPresenter';
 import { answerReaction } from './tsunagiReactions';
 import { xrayView } from './dangerVision';
@@ -31,7 +35,12 @@ type Props = {
       ("actual game" / "hypothetical line") · onPlayer = the lesson clock, for outside navigation (timeline) */
   showPhases?: boolean; allowHints?: boolean; controlsExtra?: (p: MotionPlayer, b: Beat) => any; footer?: (p: MotionPlayer, b: Beat) => any;
   boardBadge?: (board: number, t: number) => any; onPlayer?: (p: MotionPlayer) => void;
+  /** drawn in the presenter area under Tsunagi's bubble (the cinema's "Tsunagi has spotted something!" card) */
+  sideExtra?: (p: MotionPlayer, b: Beat) => any;
+  /** a Guided Discovery takes over board 0 and the side panel (see GuidedDiscoveryMode.tsx) */
+  discovery?: DiscoveryTakeover | null;
 };
+export type DiscoveryTakeover = { player: MotionPlayer; extra: Extra; onTap?: (s: number) => void; side: any; badge?: any; label?: string };
 
 const emph = (text: string, keys?: string[]) => {
   if (!keys || !keys.length) return text;
@@ -39,7 +48,7 @@ const emph = (text: string, keys?: string[]) => {
   return text.split(re).map((part, i) => (keys.includes(part) ? <b key={i} className="lt-key">{part}</b> : part));
 };
 
-export function ChessLessonPlayer({ C, title, icon = '🎭', sub, flip = false, boardTitles = [], mode = 'watch', speed = 1, autoplay = true, endNote, onComplete, onProve, proveLabel = '🧪 Have I really learned it?', onExit, exitLabel = '⬅ Lessons', extraEnd, showPhases = true, allowHints = true, controlsExtra, footer, boardBadge, onPlayer }: Props) {
+export function ChessLessonPlayer({ C, title, icon = '🎭', sub, flip = false, boardTitles = [], mode = 'watch', speed = 1, autoplay = true, endNote, onComplete, onProve, proveLabel = '🧪 Have I really learned it?', onExit, exitLabel = '⬅ Lessons', extraEnd, showPhases = true, allowHints = true, controlsExtra, footer, boardBadge, onPlayer, sideExtra, discovery = null }: Props) {
   const player = useMemo(() => new MotionPlayer(C, { speed }), [C]); // eslint-disable-line react-hooks/exhaustive-deps
   useEffect(() => () => player.destroy(), [player]);
   useEffect(() => { if (onPlayer) onPlayer(player); }, [player]); // eslint-disable-line react-hooks/exhaustive-deps
@@ -126,29 +135,31 @@ export function ChessLessonPlayer({ C, title, icon = '🎭', sub, flip = false, 
     const r = range.current; let dragging = false;
     /* native listeners: the frame painter sets the slider's value 60× a second, which hides user input from React's onChange */
     const onInput = () => { if (!r) return; dragging = true; player.pause(); player.seek(+r.value); };
-    const onEnd = () => { dragging = false; };
+    const onEnd = () => { dragging = false; if (r) r.value = String(Math.round(player.t)); }; /* a hold or a question may have stopped the clock before the finger */
     if (r) { r.addEventListener('input', onInput); r.addEventListener('change', onEnd); r.addEventListener('pointerup', onEnd); }
     const off = player.onFrame(fr => { if (r && !dragging) r.value = String(Math.round(fr.t)); });
     return () => { off(); if (r) { r.removeEventListener('input', onInput); r.removeEventListener('change', onEnd); r.removeEventListener('pointerup', onEnd); } };
-  }, [player]);
-  const onKey = (e: any) => { if (e.target && /input|button|select|textarea/i.test(e.target.tagName) && e.key !== ' ') return; if (e.key === ' ') { e.preventDefault(); if (!W) player.toggle(); } else if (e.key === 'ArrowRight') player.next(); else if (e.key === 'ArrowLeft') player.prev(); };
+  }, [player, !!discovery]); // eslint-disable-line react-hooks/exhaustive-deps
+  const onKey = (e: any) => { if (discovery) return; if (e.target && /input|button|select|textarea/i.test(e.target.tagName) && e.key !== ' ') return; if (e.key === ' ') { e.preventDefault(); if (!W) player.toggle(); } else if (e.key === 'ArrowRight') player.next(); else if (e.key === 'ArrowLeft') player.prev(); };
   const asked = [...results.current.values()]; const ok1 = asked.filter(r => r.firstTry).length;
   const playedNow = playedAt(C, 0, beat.t);
   const two = C.boards > 1;
   return (
-    <div className={'lt-wrap' + (two ? ' two' : '')} onKeyDown={onKey} tabIndex={-1}>
+    <div className={'lt-wrap' + (two ? ' two' : '') + (discovery ? ' gd-on' : '') + (beat.held ? ' gd-held' : '')} onKeyDown={onKey} tabIndex={-1}>
       <div className="lt-head"><button className="u-btn lt-x" onClick={onExit} aria-label="Back">⬅</button><h3>{icon} {title}</h3>{sub && <span className="u-small">{sub}</span>}<span className="lt-step u-small" aria-live="off">Step {beat.step + (beat.ended ? 0 : 1)}/{beat.steps}</span></div>
       {showPhases && <ol className="lt-phases" aria-label="Lesson steps" ref={phaseBar}>{PHASES.map(p => { const cur = beat.ended ? 'verify' : W ? 'predict' : beat.phase; const i = PHASES.indexOf(p), c = PHASES.indexOf(cur as Phase); return <li key={p} className={p === cur ? 'on' : i < c ? 'done' : ''} aria-current={p === cur ? 'step' : undefined}>{PH[p]}</li>; })}</ol>}
       <div className="lt-stage">
         <div className="lt-boards">
           {Array.from({ length: C.boards }, (_, b) => <div key={b} className="lt-bcol">
             {boardTitles[b] && <p className={'lt-btitle b' + b}>{boardTitles[b]}</p>}
-            {boardBadge && boardBadge(b, beat.t)}
-            <LessonBoard player={player} board={b} flip={flip} annotations={ann} onTap={W && W.board === b && !q.done ? tap : undefined} sel={W && W.board === b ? q.sel : null} dots={dotsFor(b)} extra={extraFor(b)} label={two ? `${boardTitles[b] || 'Board ' + (b + 1)}` : 'Lesson board'} />
+            {discovery && b === 0 ? discovery.badge : boardBadge && boardBadge(b, beat.t)}
+            {discovery && b === 0
+              ? <LessonBoard player={discovery.player} board={0} flip={flip} annotations onTap={discovery.onTap} sel={null} dots={[]} extra={discovery.extra} label={discovery.label || 'Lesson board'} />
+              : <LessonBoard player={player} board={b} flip={flip} annotations={ann} onTap={W && W.board === b && !q.done ? tap : undefined} sel={W && W.board === b ? q.sel : null} dots={dotsFor(b)} extra={extraFor(b)} label={two ? `${boardTitles[b] || 'Board ' + (b + 1)}` : 'Lesson board'} />}
           </div>)}
-          {!two && playedNow.length > 0 && <p className="lt-moves u-small" aria-label="Moves so far">{playedNow.slice(-8).join(' · ')}</p>}
+          {!two && !discovery && playedNow.length > 0 && <p className="lt-moves u-small" aria-label="Moves so far">{playedNow.slice(-8).join(' · ')}</p>}
         </div>
-        <aside className="lt-side">
+        {discovery ? discovery.side : <aside className="lt-side">
           <div className="lt-presenter">
             <TsunagiPresenter player={player} override={override} size={two ? 96 : 118} />
             <div className="lt-bubble" aria-live="polite">
@@ -157,6 +168,7 @@ export function ChessLessonPlayer({ C, title, icon = '🎭', sub, flip = false, 
               <button className="rb-say" onClick={() => caption && say(caption.text)} aria-label="Listen">🔊</button>
             </div>
           </div>
+          {sideExtra && sideExtra(player, beat)}
           {W && <div className={'lt-ask ' + (q.done ? 'done ' + q.done : q.wrong ? 'no' : '')} role="group" aria-label="Question">
             <p className="lt-ask-h">{mode === 'build' ? '🧱 Your move' : W.ask.kind === 'choice' ? '🤔 Predict' : W.ask.kind === 'square' ? '👆 Tap a square' : '♟️ Play the move on the board'}</p>
             {W.ask.kind === 'choice' && !q.done && <div className="lt-choices">{W.ask.choices.map((c, i) => <button key={i} className="u-btn" disabled={q.picked.includes(i)} onClick={() => choose(i)}>{c.label}</button>)}</div>}
@@ -173,8 +185,8 @@ export function ChessLessonPlayer({ C, title, icon = '🎭', sub, flip = false, 
           <div className="lt-controls" role="toolbar" aria-label="Playback">
             <button className="u-btn" onClick={() => player.restart()} aria-label="Restart" title="Restart">⏮</button>
             <button className="u-btn" onClick={() => player.prev()} aria-label="Previous step" title="Previous step">◀</button>
-            <button className="u-btn u-main lt-play" onClick={() => player.toggle()} disabled={!!W} aria-label={beat.playing ? 'Pause' : 'Play'}>{beat.playing ? '⏸' : beat.ended ? '🔁' : '▶'}</button>
-            <button className="u-btn" onClick={() => player.next()} disabled={!!W} aria-label="Next step" title="Next step">▶|</button>
+            <button className="u-btn u-main lt-play" onClick={() => player.toggle()} disabled={!!W || !!beat.held} aria-label={beat.held ? 'Play (locked until the clues are found)' : beat.playing ? 'Pause' : 'Play'}>{beat.held ? '🔒' : beat.playing ? '⏸' : beat.ended ? '🔁' : '▶'}</button>
+            <button className="u-btn" onClick={() => player.next()} disabled={!!W || !!beat.held} aria-label="Next step" title="Next step">▶|</button>
             <label className="lt-speed">🐢<select value={beat.speed} onChange={e => player.setSpeed(+e.target.value)} aria-label="Speed">{SPEEDS.map(s => <option key={s} value={s}>{s}×</option>)}</select></label>
           </div>
           {controlsExtra && controlsExtra(player, beat)}
@@ -185,7 +197,7 @@ export function ChessLessonPlayer({ C, title, icon = '🎭', sub, flip = false, 
             <button className={'rb-tab' + (voice ? ' on' : '')} aria-pressed={voice} onClick={() => setVoice(a => !a)}>🔊 Voice</button>
           </div>
           {xray && <p className="u-small lt-note">🔦 X-ray shows the lines of every rook, bishop and queen, through the first piece in the way. It is a drawing — the rules do not change.</p>}
-        </aside>
+        </aside>}
       </div>
       {footer && footer(player, beat)}
       {beat.ended && <div className="rb-card lt-end">

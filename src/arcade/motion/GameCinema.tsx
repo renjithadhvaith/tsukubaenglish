@@ -4,7 +4,12 @@
    timeline of the moments that mattered, "The two possible games", "Replay without hints", the takeaways, and
    🧠 My Game Insights across games. Everything plays on the Lesson Theatre's ONE clock (MotionPlayer) and board
    (LessonBoard) through ChessLessonPlayer; Tsunagi presents. Profiles: everything goes through K() — the same per-student /
-   teacher / shared prefixes as the rest of Blunder Radar. Stockfish is never started here. */
+   teacher / shared prefixes as the rest of Blunder Radar. Stockfish is never started here.
+   🔍 Guided Discovery (Nov 2026): in ▶ Whole game, the replay STOPS at every verified learning event of the student
+   (missed opportunity, blunder, costly decision — guidedDiscovery.ts decides which can be verified). A hold on the
+   replay clock keeps it there — Play, Move ⏩, the scrubber, the timeline and Chapter ▶ cannot pass it — until the
+   student has explored the position on the board and tapped every glowing clue. Progress is saved per event in the
+   cinema log (never in Chess Mastery); exiting is always possible and keeps the clues found so far. */
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { Board } from '../games/chess';
 import { RadarBoard } from '../games/RadarBoard';
@@ -19,12 +24,14 @@ import { TsunagiStill } from './TsunagiPresenter';
 import { Prove, LabTool } from './ChessLessonTheatre';
 import { usableMistakes } from './personal';
 import { cinemaGames, loadCinemaGame, findMoments, prepareDetails, buildChapters, compileChapter, fullGameScript, replayScript, timeline, twoGames, takeaways, tagAt, lastActual, MK, CHAPTERS, CONF_INFO, type CinemaGame, type Moment, type Detail, type Chapter, type ChapterId } from './cinemaStory';
-import { gameInsights, patternScript, LEVEL_INFO, markCinemaView, recordChapter, recordReplay, addGameToDeck, nextReview, loadCinemaLog } from './cinemaInsights';
+import { gameInsights, patternScript, LEVEL_INFO, markCinemaView, recordChapter, recordReplay, addGameToDeck, nextReview, loadCinemaLog, loadDiscovery, saveDiscovery } from './cinemaInsights';
+import { buildDiscoveries, requiredTargets, type GuidedDiscovery } from './guidedDiscovery';
+import { useGuidedDiscovery, DiscoveryGateCard } from './GuidedDiscoveryMode';
 import './theatre.css';
 import './cinema.css';
 
 type Props = { K: (k: string) => string; store: any; owner?: { kind: string; label: string }; gid?: string | null; onGo?: (w: string, arg?: string) => void; onOpening?: (id: string) => void; onPoints?: (n: number) => void; onBack: () => void };
-type Data = { G: CinemaGame; M: Moment[]; D: Record<number, Detail>; CH: Chapter[] };
+type Data = { G: CinemaGame; M: Moment[]; D: Record<number, Detail>; CH: Chapter[]; GD?: Record<string, GuidedDiscovery> };
 type View = 'full' | ChapterId | 'two' | 'replay' | 'prove' | 'lab';
 const pts = (res: any[]) => res.filter(r => r.firstTry).length * 5 + res.filter(r => r.ok).length * 2;
 
@@ -52,7 +59,8 @@ export function GameCinema({ K, store, owner, gid = null, onGo, onOpening, onPoi
       const D = await prepareDetails(G, M, (sv && sv.reviews) || {}, (k, n) => alive.current && setProg(p => ({ ...p, k, n })));
       if (!alive.current) return;
       const CH = buildChapters(G, M, D); markCinemaView(store, K, id);
-      setData({ G, M, D, CH }); setSc('watch');
+      const GD = buildDiscoveries(G, M, D); /* rules-engine checks only: no engine search */
+      setData({ G, M, D, CH, GD }); setSc('watch');
     } catch (e) { if (alive.current) { setErr(String((e && e.message) || e).slice(0, 200)); setSc('list'); } }
   };
   useEffect(() => { if (gid) void open(gid); }, [gid]); // eslint-disable-line react-hooks/exhaustive-deps
@@ -110,13 +118,24 @@ function Timeline({ G, M, ply, onPick, onSeek }: { G: CinemaGame; M: Moment[]; p
 
 /* ---------------- one game: chapters, full replay, two games, replay without hints, takeaways ---------------- */
 function Watch({ K, store, data, onGo, onOpening, onPoints, onExit }: { K: any; store: any; data: Data; onGo?: any; onOpening?: any; onPoints?: any; onExit: () => void }) {
-  const { G, M, D, CH } = data;
+  const { G, M, D, CH } = data; const GD = useMemo(() => data.GD || {}, [data]);
   const [view, setView] = useState<View>('opening'); const [sel, setSel] = useState<Moment | null>(null); const [two, setTwo] = useState<number | null>(null);
   const [toast, setToast] = useState('');
-  const player = useRef<any>(null); const pending = useRef<number | null>(null); const stopAt = useRef(0);
+  const player = useRef<any>(null); const pending = useRef<number | null>(null); const stopAt = useRef(0); const pendingDisc = useRef<string | null>(null);
+  /* 🔍 Guided Discovery: the open event, its saved progress, and the hold the replay is resting on */
+  const [disc, setDisc] = useState<string | null>(null); const [held, setHeld] = useState<string | null>(null);
+  const [dlog, setDlog] = useState(() => loadDiscovery(store, K, G.gid)); const dref = useRef(dlog); dref.current = dlog;
+  const gated = useMemo(() => M.filter(m => GD[m.id]), [M, GD]);
+  const tk = useGuidedDiscovery({
+    gd: disc && view === 'full' ? GD[disc] || null : null,
+    saved: disc && dlog[disc] ? { found: dlog[disc].found, done: !!dlog[disc].done, q: dlog[disc].q } : null,
+    onSave: pr => { if (!disc) return; const r = saveDiscovery(store, K, G.gid, disc, pr); setDlog(d => ({ ...d, [disc]: r })); if (r.done && player.current) player.current.release(disc); },
+    onExit: () => setDisc(null),
+    onContinue: () => { const id = disc; setDisc(null); const p = player.current; if (p && id) { p.release(id); setTimeout(() => p.play(), 0); } },
+  });
   const order: View[] = ['full', ...CHAPTERS.map(c => c.id)];
   const chapter = CH.find(c => c.id === view) || null;
-  const go = (v: View) => { setView(v); setToast(''); if (v !== 'full') setSel(null); };
+  const go = (v: View) => { setView(v); setToast(''); if (v !== 'full') { setSel(null); setDisc(null); setHeld(null); } };
   const step = (d: number) => { const i = order.indexOf(view); const j = Math.max(0, Math.min(order.length - 1, (i < 0 ? 1 : i) + d)); go(order[j]); };
   const fullC = useMemo(() => compileChapter('cinema-full-' + G.gid, fullGameScript(G, M)), [G, M]);
   const chapC = useMemo(() => (chapter && chapter.script ? compileChapter(`cinema-${G.gid}-${chapter.id}`, chapter.script) : null), [chapter, G.gid]);
@@ -133,9 +152,24 @@ function Watch({ K, store, data, onGo, onOpening, onPoints, onExit }: { K: any; 
   const replaySection = (ply: number) => { const p = player.current; const mv = movesOf(p); if (!p || !mv.length) return; const a = mv[Math.max(0, ply - 3)], z = mv[Math.min(mv.length - 1, ply + 2)]; p.pause(); p.seek(a.t0); stopAt.current = z.t1 + 300; p.play(); };
   const onPlayer = (p: any) => {
     player.current = p; p.onFrame((fr: any) => { if (stopAt.current && fr.t >= stopAt.current) { stopAt.current = 0; p.pause(); } });
-    if (pending.current !== null) { const ply = pending.current; pending.current = null; setTimeout(() => seekPly(ply), 0); }
+    if (pending.current !== null) { const ply = pending.current; const pd = pendingDisc.current; pending.current = null; pendingDisc.current = null; setTimeout(() => { seekPly(ply); const m = pd ? M.find(x => x.id === pd) : null; if (m) enterAt(m); }, 0); }
   };
-  const pick = (m: Moment) => { setSel(m); if (view !== 'full') { pending.current = m.ply; setView('full'); } else seekPly(m.ply); };
+  /* the whole game: a hold before every learning event that is not discovered yet (the replay stops there by itself) */
+  const onFullPlayer = (p: any) => {
+    const mv = movesOf(p); gated.forEach(m => { if (!(dref.current[m.id] && dref.current[m.id].done) && mv[m.ply]) p.hold(m.id, mv[m.ply].t0); });
+    p.onBeat((b: any) => setHeld(b.held || null)); onPlayer(p);
+  };
+  /** open the discovery of m on the board — only when the replay can really stand there (an earlier unfinished event comes first) */
+  const enterAt = (m: Moment) => {
+    const p = player.current; if (!p) return; seekPly(m.ply); const mv = movesOf(p)[m.ply];
+    if (mv && Math.abs(p.t - mv.t0) < 0.5) { setSel(null); setToast(''); p.pause(); setDisc(m.id); return; }
+    const hm = M.find(x => x.id === p.heldAt()); if (hm) setToast(`🔒 First explore ${G.plies[hm.ply].no} ${G.plies[hm.ply].san} — the replay is waiting there.`);
+  };
+  const pick = (m: Moment) => {
+    if (GD[m.id]) { if (view !== 'full') { pending.current = m.ply; pendingDisc.current = m.id; setSel(null); setView('full'); } else enterAt(m); return; }
+    setSel(m); if (view !== 'full') { pending.current = m.ply; setView('full'); return; } seekPly(m.ply);
+    const p = player.current; const hm = p ? M.find(x => x.id === p.heldAt()) : null; if (hm && hm.ply < m.ply) setToast(`🔒 First explore ${G.plies[hm.ply].no} ${G.plies[hm.ply].san} — the replay is waiting there.`);
+  };
   const plyAt = (p: any, t: number) => { const mv = movesOf(p); let k = -1; mv.forEach((m: any, i: number) => { if (m.t1 <= t + 0.5) k = i; }); return k; };
   const chapterOf = (m: Moment): ChapterId | null => { const c = CH.find(x => x.moments.includes(m.ply) && (x.id === 'blunder' || x.id === 'missed')) || CH.find(x => x.moments.includes(m.ply)); return c ? c.id : null; };
 
@@ -145,24 +179,28 @@ function Watch({ K, store, data, onGo, onOpening, onPoints, onExit }: { K: any; 
     const nextMoment = M.find(m => m.ply > plyAt(p, beat.t)) || M[0];
     return <div className="gc-ctl" role="toolbar" aria-label="Cinema controls">
       <button className="u-btn" onClick={() => { if (prevMv) { p.pause(); p.seek(prevMv.t0); } }} disabled={!prevMv || !!beat.waiting} aria-label="Previous move">⏪ Move</button>
-      <button className="u-btn" onClick={() => { if (nextMv) { p.pause(); p.seek(nextMv.t1); } }} disabled={!nextMv || !!beat.waiting} aria-label="Next move">Move ⏩</button>
+      <button className="u-btn" onClick={() => { if (nextMv) { p.pause(); p.seek(nextMv.t1); } }} disabled={!nextMv || !!beat.waiting || !!beat.held} aria-label="Next move">Move ⏩</button>
       <button className="u-btn" onClick={() => step(-1)} disabled={order.indexOf(view) <= 0} aria-label="Previous chapter">◀ Chapter</button>
-      <button className="u-btn" onClick={() => step(1)} disabled={order.indexOf(view) >= order.length - 1} aria-label="Next chapter">Chapter ▶</button>
-      {M.length > 0 && <button className="u-btn" onClick={() => (view === 'full' ? (setSel(nextMoment), seekPly(nextMoment.ply)) : pick(nextMoment))} aria-label="Jump to critical moment">🎯 Critical moment</button>}
+      <button className="u-btn" onClick={() => step(1)} disabled={order.indexOf(view) >= order.length - 1 || !!beat.held} aria-label="Next chapter" title={beat.held ? 'Finish the discovery first' : ''}>Chapter ▶</button>
+      {M.length > 0 && <button className="u-btn" onClick={() => (view === 'full' && !GD[nextMoment.id] ? (setSel(nextMoment), seekPly(nextMoment.ply)) : pick(nextMoment))} aria-label="Jump to critical moment">🎯 Critical moment</button>}
       {hypo && back !== null && <button className="u-btn u-main" onClick={() => { p.pause(); p.seek(back); }} aria-label="Return to the original position">↩ Back to the game</button>}
     </div>;
   };
   const badge = (C: any, tags: any) => (b: number, t: number) => { const tg = tagAt(C, tags, b, t); return <p className={'gc-badge ' + tg} aria-live="off">{tg === 'h' ? '💭 Hypothetical — not played in the game' : '🎬 The actual game'}</p>; };
   const nextBtn = <div className="u-row">{order.indexOf(view) < order.length - 1 && <button className="u-btn u-main" onClick={() => step(1)}>Next chapter ▶</button>}</div>;
   const footer = (withPly: boolean) => (p: any, beat: any) => <>
-    <Timeline G={G} M={M} ply={withPly ? plyAt(p, beat.t) : null} onPick={pick} onSeek={withPly ? (ply: number) => { setSel(null); seekPly(ply); } : undefined} />
-    {sel && <EventCard G={G} m={sel} d={D[sel.ply]} onReplay={() => replaySection(sel.ply)} onChapter={chapterOf(sel) ? () => go(chapterOf(sel)!) : undefined} onTwo={twoable.includes(sel) ? () => { setTwo(sel.ply); go('two'); } : undefined} onClose={() => setSel(null)} />}
+    <div className={disc ? 'gd-inert' : ''} aria-hidden={disc ? true : undefined}><Timeline G={G} M={M} ply={withPly ? plyAt(p, beat.t) : null} onPick={pick} onSeek={withPly ? (ply: number) => { setSel(null); seekPly(ply); } : undefined} /></div>
+    {sel && !disc && <EventCard G={G} m={sel} d={D[sel.ply]} onReplay={() => replaySection(sel.ply)} onChapter={chapterOf(sel) ? () => go(chapterOf(sel)!) : undefined} onTwo={twoable.includes(sel) ? () => { setTwo(sel.ply); go('two'); } : undefined} onClose={() => setSel(null)} />}
   </>;
+  /* "Tsunagi has spotted something!" — in the presenter area while the replay rests on an unfinished event */
+  const gate = (p: any, beat: any) => { const m = beat.held ? M.find(x => x.id === beat.held) : null; const gd = m ? GD[m.id] : null; if (!m || !gd) return null; const L = dlog[m.id]; const req = requiredTargets(gd);
+    return <DiscoveryGateCard gd={gd} icon={MK[m.kind].icon} en={MK[m.kind].en} color={MK[m.kind].color} no={G.plies[m.ply].no} san={G.plies[m.ply].san} n={L ? req.filter(t => L.found.includes(t.id)).length : 0} N={req.length} done={!!(L && L.done)} onExplore={() => enterAt(m)} onReplay={() => replaySection(m.ply)} />; };
+  const lockStrip = view === 'full' && !!held;
   const strip = <nav className="gc-chapters" aria-label="Chapters">
     <button className={'rb-tab' + (view === 'full' ? ' on' : '')} aria-current={view === 'full' ? 'page' : undefined} onClick={() => go('full')}>▶ Whole game</button>
-    {CH.map(c => <button key={c.id} className={'rb-tab' + (view === c.id ? ' on' : '') + (c.script || c.id === 'takeaways' ? '' : ' empty')} aria-current={view === c.id ? 'page' : undefined} onClick={() => go(c.id)} title={c.title}>{c.n}. {c.icon} {c.sub}</button>)}
-    <button className={'rb-tab' + (view === 'two' ? ' on' : '')} onClick={() => { if (two === null && twoable[0]) setTwo(twoable[0].ply); go('two'); }} disabled={!twoable.length}>🔀 Two possible games</button>
-    <button className={'rb-tab' + (view === 'replay' ? ' on' : '')} onClick={() => go('replay')}>🧪 Replay without hints</button>
+    {CH.map(c => <button key={c.id} className={'rb-tab' + (view === c.id ? ' on' : '') + (c.script || c.id === 'takeaways' ? '' : ' empty')} aria-current={view === c.id ? 'page' : undefined} onClick={() => go(c.id)} title={lockStrip ? '🔒 Finish the discovery in the replay first' : c.title} disabled={lockStrip}>{c.n}. {c.icon} {c.sub}</button>)}
+    <button className={'rb-tab' + (view === 'two' ? ' on' : '')} onClick={() => { if (two === null && twoable[0]) setTwo(twoable[0].ply); go('two'); }} disabled={!twoable.length || lockStrip}>🔀 Two possible games</button>
+    <button className={'rb-tab' + (view === 'replay' ? ' on' : '')} onClick={() => go('replay')} disabled={lockStrip}>🧪 Replay without hints</button>
   </nav>;
   const wrap = (body: any) => <div className="rb-wrap gc-wrap gc-watch"><GameHeader G={G} onExit={onExit} />{strip}{toast && <p className="gc-toast" role="status">{toast}</p>}{body}</div>;
   const errCard = (e: string) => <div className="rb-card"><p className="rb-err" role="alert">⚠️ This part could not be built from the stored game: {e.slice(0, 200)}</p>{nextBtn}</div>;
@@ -170,7 +208,7 @@ function Watch({ K, store, data, onGo, onOpening, onPoints, onExit }: { K: any; 
   if (view === 'prove') return wrap(<Prove store={store} K={K} skills={gameSkills.length ? gameSkills : ['awareness.opponent_threats']} fens={allFens} onPoints={onPoints} onMastery={onGo ? () => onGo('mastery') : undefined} onExit={() => go('takeaways')} backLabel="⬅ Game Cinema" />);
   if (view === 'lab') { const W = TK.worst || TK.missed; const p = W ? G.plies[W.ply!] : null; return wrap(<LabTool mine={usableMistakes(store, K, 30)} extra={p ? [{ fen: p.fenBefore, title: `This game · ${p.no} (you played ${p.san})`, note: G.date }] : []} onExit={() => go('takeaways')} />); }
   if (view === 'full') return wrap(fullC.C ? <ChessLessonPlayer key={'full' + G.gid} C={fullC.C} title="The whole game" icon="▶" sub={`${G.plies.length} half-moves · every move from your PGN`} flip={G.you === 'b'} showPhases={false} autoplay={pending.current === null}
-    boardBadge={badge(fullC.C, fullC.tags)} controlsExtra={controls(fullC.C, fullC.tags)} footer={footer(true)} onPlayer={onPlayer} onExit={onExit} exitLabel="⬅ My games" endNote="That was the whole game. Now watch its story chapter by chapter." extraEnd={nextBtn} /> : errCard(fullC.error));
+    boardBadge={badge(fullC.C, fullC.tags)} controlsExtra={controls(fullC.C, fullC.tags)} footer={footer(true)} onPlayer={onFullPlayer} sideExtra={gate} discovery={tk} onExit={onExit} exitLabel="⬅ My games" endNote="That was the whole game. Now watch its story chapter by chapter." extraEnd={nextBtn} /> : errCard(fullC.error));
   if (view === 'two') {
     return wrap(<>
       <div className="rb-card gc-twopick"><p><b>🔀 The two possible games.</b> Left: what actually happened. Right: what could have happened — a <b>hypothetical</b> line (the better move, then the Radar engine’s choices). Only the left board was played.</p>

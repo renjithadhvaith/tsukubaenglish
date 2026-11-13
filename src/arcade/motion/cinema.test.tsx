@@ -8,7 +8,8 @@ import { GameCinema } from './GameCinema';
 import { analyseGame } from '../games/radarBatch';
 import { Board, sqName } from '../games/chess';
 import { loadBook, independent } from '../games/radarMastery';
-import { cinemaFromArch, findMoments, prepareDetails, buildChapters } from './cinemaStory';
+import { cinemaFromArch, findMoments, prepareDetails, buildChapters, MK } from './cinemaStory';
+import { buildDiscoveries } from './guidedDiscovery';
 import { loadCinemaLog } from './cinemaInsights';
 
 vi.mock('../lib/speech', () => ({ say: () => {}, speakLine: () => {}, stopSpeech: () => {} }));
@@ -65,17 +66,20 @@ describe('🎬 My Game Cinema screen', () => {
     const att = Object.values(loadBook(S, K).skills).flatMap((s: any) => s.attempts); expect(att.length).toBe(2); expect(att.every(a => a.stage === 'guided' && !independent(a))).toBe(true);
     expect(Object.keys(S.m).every(k => k.startsWith('radar.s.g7-1-12.'))).toBe(true); cleanup();
   }, 40000);
-  it('timeline: a marker opens the whole game AT that move, explains it, pauses and replays the section', async () => {
-    const S = seeded(); const G = cinemaFromArch(A.arch); const M = findMoments(G, A.recs); const m = M.find(x => x.kind === 'blunder'); const p = G.plies[m.ply];
+  it('timeline: a learning-event marker opens the whole game AT that move and its discovery; the event card replays the section', async () => {
+    const S = seeded(); const G = cinemaFromArch(A.arch); const M = findMoments(G, A.recs); const D = await prepareDetails(G, M, {}); const GD = buildDiscoveries(G, M, D);
+    const m = M.filter(x => GD[x.id])[0]; const p = G.plies[m.ply];
     await openGame(S);
-    const mark = screen.getAllByLabelText(new RegExp(`${p.san.replace(/[+#]/g, '.')}: Blunder`))[0]; fireEvent.click(mark); await wait(30);
-    expect(screen.getByText(/The whole game/)).toBeInTheDocument(); expect(screen.getByRole('region', { name: 'Moment' })).toBeInTheDocument();
+    const mark = screen.getAllByLabelText(new RegExp(`${p.san.replace(/[+#]/g, '.')}: ${MK[m.kind].en}`))[0]; fireEvent.click(mark); await wait(30);
+    expect(screen.getByText(/The whole game/)).toBeInTheDocument(); expect(screen.getByRole('complementary', { name: 'Guided discovery' })).toBeInTheDocument();
+    fireEvent.click(screen.getByText(/Exit discovery/)); await wait(5);
+    expect(screen.getByRole('region', { name: 'Learning event' })).toBeInTheDocument();
     const pc = new Board(p.fenBefore); const from = sqName(pc.parse(p.san).from);
-    expect(sq(from).getAttribute('aria-label')).toMatch(/white/); /* the board shows the position BEFORE the move */
-    expect(screen.getByLabelText('Play')).toBeInTheDocument();
+    expect(sq(from).getAttribute('aria-label')).toMatch(/white/); /* the replay waits on the position BEFORE the move */
+    expect(screen.getByLabelText(/Play \(locked/)).toBeDisabled();
     fireEvent.click(screen.getByText(/Replay this section/)); await wait(5); expect(screen.getByLabelText('Pause')).toBeInTheDocument();
-    fireEvent.click(screen.getByLabelText('Pause')); await wait(5); expect(screen.getByLabelText('Play')).toBeInTheDocument();
-    fireEvent.click(screen.getByLabelText('Next move')); await wait(5); fireEvent.click(screen.getByLabelText('Previous move')); await wait(5);
+    fireEvent.click(screen.getByLabelText('Pause')); await wait(5); expect(document.querySelector('.lt-play').getAttribute('aria-label')).toMatch(/^Play/);
+    fireEvent.click(screen.getByLabelText('Previous move')); await wait(5);
     expect(document.querySelector('.gc-head-line')).toBeTruthy(); cleanup();
   }, 30000);
   it('two possible games side by side, the comparison table; takeaways add the game to Fix my blunders', async () => {
