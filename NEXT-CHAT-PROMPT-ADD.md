@@ -622,3 +622,32 @@ this sandbox only. **Not changed**: radarMastery CONCEPT_EX "Into the hole" hint
 - Files (all `src/arcade/motion/`): new guidedDiscovery.ts, GuidedDiscoveryMode.tsx, discoveryFixtures.ts,
   guidedDiscovery.test.ts, discovery.test.tsx; changed motionEngine.ts, ChessLessonBoard.tsx, ChessLessonPlayer.tsx,
   GameCinema.tsx, cinemaInsights.ts, cinema.css, cinema.test.tsx (the timeline-marker test now opens the discovery).
+
+## 14 Nov 2026: 🪐 Tsunagi's Planet — Enjoy Communication comics + card makers (Grades 5 & 6, all 16 units)
+- Tap the ☀️ SUN on the home island (ONE tap; 3D island: `scenery.sun` + a test in `islandTap` in tsukubastage.tsx;
+  still drawing without 3D: the round `.tsu-sun-hit` button over the drawn sun) → `openTsunagiPlanet()`.
+- The trip (TsunagiPlanet.tsx + planetArt.tsx): flash → warp through the stars → Planet Kizuna (きずな星, Tsunagi's
+  home planet) grows → Tsunagi's house (shaped like Tsunagi: two peaks, window "eyes", the badge over a round door) →
+  the camera flies in through the left window → his room pans to the treasure chest → he opens it → two albums float up.
+  First visit ≈11 s, later visits ≈5.5 s (`TRIP`, store key `kizunaSeen`); ⏩ Skip; 🎛️ effects off / reduce motion →
+  straight to the albums. Tall phones get a tighter framing (`CROP`).
+- 🟧 Grade 5 = "Planet Kizuna Album" (Tsunagi + the paper aliens Zib, Pip, Blorp at Star School);
+  🟦 Grade 6 = "Earth Album" (Tsunagi at Mr. Fox's Forest School with Tora, Pan, Kiki, Momo, Cam). The aliens and
+  animals are the Paper Peek Comics dolls (games/paperart.tsx `Alien`, `Animal`); Tsunagi is always his real clay pose
+  picture (`TsuPic`, mood → pose in `MOOD_POSE`), never redrawn.
+- Each unit: a 4-panel comic (PlanetComic.tsx; panels revealed one by one, read aloud with speakLine, tap a bubble to
+  hear it, あ toggles Japanese, store `kizunaJa`) modelling that unit's Enjoy Communication task, then ✏️ the card
+  maker (CardMaker.tsx): Tsunagi's sample card + "my card"; DRAG chips into blanks or TAP chip → blank (a chip that fits
+  only one empty blank goes straight in); blanks accept only their own chip groups; ▾ blanks open a list (dates,
+  times, right/left, He/She, prices…); tap a filled blank to empty it; name typed in its blank; a/an follows the next
+  word; the first word of a line gets a capital. Town card (G5 U5) draws the route map from the chosen blanks.
+  ✨ Show friends (big card + the 4 talk steps: greeting → read your card → a question → closing, each 🔊) and
+  ⬇️ Download (cardPaint.ts: 1500×1000 PNG drawn on a canvas; share sheet on tablets, normal download elsewhere).
+  Each card is kept on the device: store key `kizunaCard:<unitId>`.
+- Content: ecData.ts (`UNITS`, typed). Card frames = the textbook's model sentences; chips = the unit's nouns and
+  adjectives (+ the few frequency words / actions / directions a frame needs). Tests: ecData.test.ts (every sample fills
+  every slot with an allowed word, every slot is on a line, sentences built exactly) and planet.test.tsx (trip → albums,
+  Skip, album → comic, Esc steps back, comic reveal, tap / drag / wrong blank / ▾ list / show / localStorage).
+- Not done: teacher locks do not apply inside the albums (all 16 units open); no American-voice clips were made for
+  the comic lines (they use the voice pack when a line matches, otherwise the tablet voice) — the lines are in ecData.ts
+  if you want a Colab TSV.
