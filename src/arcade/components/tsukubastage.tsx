@@ -306,19 +306,28 @@ function makeStage(T: any, host: HTMLElement, card: HTMLElement, onReady: () => 
     /* 🧑‍🌾 Kakashi the scarecrow (in the terraces behind the mountain): the 1st tap says hello with a sparrow's chirp,
        the 2nd tap (within 6 s) opens his film, "On watch for 24 hours". Like the house, only when you can SEE him. */
     const sc = scenery.scarecrow;
-    const scSeen = () => {
-      sc.updateWorldMatrix(true, false); const sp = new T.Vector3().setFromMatrixPosition(sc.matrixWorld); sp.y += 0.35;
-      const r3 = new T.Raycaster(cam.position.clone(), sp.clone().sub(cam.position).normalize());
-      const h3 = r3.intersectObject(scenery.island, true)[0]; if (!h3) return true;
-      let o = h3.object; while (o) { if (o === sc) return true; o = o.parent; } return false;
-    };
-    const scHit = ray.intersectObject(sc, true).length > 0;
-    if (sc && ((scHit && scSeen()) || (near(sc, 0.35) < REACH && scSeen()))) {
-      const now = performance.now();
-      if (tapKey === 'kakashi' && now - tapAt < 6000) { tapKey = ''; if (sayT) { clearTimeout(sayT); sayT = 0; } caption(null); resetTalk('kakashi film'); openKakashiFilm(); return true; }
-      tapKey = 'kakashi'; tapAt = now; void playCritter('sparrow');
-      critterSay({ hi: { en: "I'm Kakashi, the scarecrow! Tap again to watch my day.", ja: 'ぼくはかかしのカカシ！もう一度タップして、ぼくの一日を見よう。' } }, sc);
-      return true;
+    if (sc) {
+      /* "is this object part of the scarecrow?" (the thin pole, the coat, the hat are all separate meshes) */
+      const inSc = (o: any) => { while (o) { if (o === sc) return true; o = o.parent; } return false; };
+      /* can the camera see him? tried on several points (pole, coat, face, hat): the old test used ONE point on the thin
+         pole, which a paddy bank in front of him can hide even while the coat and hat are plainly on screen */
+      const scSeen = () => {
+        sc.updateWorldMatrix(true, false); const base = new T.Vector3().setFromMatrixPosition(sc.matrixWorld);
+        return [0.35, 0.45, 0.6, 0.7].some(up => {
+          const p = base.clone(); p.y += up;
+          const h = new T.Raycaster(cam.position.clone(), p.clone().sub(cam.position).normalize()).intersectObject(scenery.island, true)[0];
+          return !h || inSc(h.object);
+        });
+      };
+      /* a tap that lands exactly on what the finger sees is enough; a tap NEAR him (he is small) needs him in view */
+      const direct = !!firstHit && inSc(firstHit.object);
+      if (direct || (near(sc, 0.42) < REACH * 1.25 && scSeen())) {
+        const now = performance.now();
+        if (tapKey === 'kakashi' && now - tapAt < 6000) { tapKey = ''; if (sayT) { clearTimeout(sayT); sayT = 0; } caption(null); resetTalk('kakashi film'); openKakashiFilm(); return true; }
+        tapKey = 'kakashi'; tapAt = now; void playCritter('bird');   /* 'bird' is the clip (sparrow.mp3 does not exist, so the old chirp was silent) */
+        critterSay({ hi: { en: "I'm Kakashi, the scarecrow! Tap again to watch my day.", ja: 'ぼくはかかしのカカシ！もう一度タップして、ぼくの一日を見よう。' } }, sc);
+        return true;
+      }
     }
     const bk = tsu.bookHit();
     if (bk && (ray.intersectObject(bk, true).length || near(bk, 0.08) < REACH * 1.2)) { resetTalk('book tapped'); void openKoiBook(); return true; }
