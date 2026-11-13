@@ -11,10 +11,10 @@ import { useEffect, useMemo, useRef, useState } from 'react';
 import { linePieces, lineText, wordInfo, isDone, usesName } from './ecData';
 import { paintCard, saveBlob, routeOf } from './cardPaint';
 import { TsuPic, MOOD_POSE } from './comicArt';
-import { speakLine, say, stopSpeech } from '../../lib/speech';
-import { sfx } from '../../lib/sfx';
-import { store } from '../../lib/core';
-import { Pic, confetti } from '../ui';
+import { speakLine, say, stopSpeech } from '../lib/speech';
+import { sfx } from '../lib/sfx';
+import { store } from '../lib/core';
+import { Pic, confetti } from './ui';
 
 const KEY = (id) => 'kizunaCard:' + id;
 export const SWATCHES = ['', '#F29A4A', '#E8554E', '#E0779B', '#8E6BB8', '#3E8ED0', '#26A69A', '#43A047', '#F6A93B'];

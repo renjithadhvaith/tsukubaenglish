@@ -6,9 +6,9 @@ import { describe, expect, it, vi, beforeEach, afterEach } from 'vitest';
 import { render, screen, fireEvent, cleanup, act } from '@testing-library/react';
 
 const said: string[] = [];
-vi.mock('../../lib/speech', () => ({ say: (w) => said.push(w), speakLine: (w, _r, h) => { said.push(w); h?.onEnd?.(); }, stopSpeech: () => {} }));
-vi.mock('../../lib/critters', () => ({ playCritter: () => Promise.resolve(true) }));
-vi.mock('../../lib/sfx', () => ({ sfx: new Proxy({}, { get: () => () => {} }) }));
+vi.mock('../lib/speech', () => ({ say: (w) => said.push(w), speakLine: (w, _r, h) => { said.push(w); h?.onEnd?.(); }, stopSpeech: () => {} }));
+vi.mock('../lib/critters', () => ({ playCritter: () => Promise.resolve(true) }));
+vi.mock('../lib/sfx', () => ({ sfx: new Proxy({}, { get: () => () => {} }) }));
 
 import TsunagiPlanet from './TsunagiPlanet';
 import CardMaker from './CardMaker';

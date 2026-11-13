@@ -4,9 +4,9 @@
    After the 4th panel: ✏️ Make my card. */
 import { useEffect, useRef, useState } from 'react';
 import { PanelArt, PW } from './comicArt';
-import { speakLine, stopSpeech } from '../../lib/speech';
-import { sfx } from '../../lib/sfx';
-import { store } from '../../lib/core';
+import { speakLine, stopSpeech } from '../lib/speech';
+import { sfx } from '../lib/sfx';
+import { store } from '../lib/core';
 
 const NAME = { tsu: 'Tsunagi', zib: 'Zib', pip: 'Pip', blorp: 'Blorp', fox: 'Mr. Fox', tora: 'Tora', pan: 'Pan', kiki: 'Kiki', momo: 'Momo', cam: 'Cam', nar: '' };
 

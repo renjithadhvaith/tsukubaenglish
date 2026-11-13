@@ -2,8 +2,8 @@
 /* 🪐 Comic panels for Tsunagi's Planet albums: 400 × 320 paper-cut collage, the same look as 📖 Paper Peek Comics.
    The aliens (Zib, Pip, Blorp) and the Forest School animals (Mr. Fox, Tora, Pan, Kiki, Momo, Cam) are the comics'
    own paper dolls (games/paperart.tsx); Tsunagi is his real clay picture (public/tsunagi/poses), whole, never redrawn. */
-import { P, rr, blob, cut, band, C, Alien, Animal, Star } from '../../games/paperart';
-import { poseById, poseSrc } from '../../data/tsunagiPoses';
+import { P, rr, blob, cut, band, C, Alien, Animal, Star } from '../games/paperart';
+import { poseById, poseSrc } from '../data/tsunagiPoses';
 
 export const PW = 400, PH = 320, FLOOR = 302;
 

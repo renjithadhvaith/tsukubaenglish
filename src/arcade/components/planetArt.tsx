@@ -4,7 +4,7 @@
    2. The planet: lilac sky, Earth far away, crystal trees, and Tsunagi's house — shaped like Tsunagi himself (two
       peaks, round "eye" windows, the badge over the round door) — the camera flies in through its window
    3. His room: porthole window, cloud bed, star lamp, shelf, and the treasure chest (its lid opens on cue) */
-import { P, rr, blob, cut, band, C, Star } from '../../games/paperart';
+import { P, rr, blob, cut, band, C, Star } from '../games/paperart';
 import { TsuPic } from './comicArt';
 
 const L = (d, c, w = 2, cls) => <path d={d} fill="none" stroke={c} strokeWidth={w} strokeLinecap="round" strokeLinejoin="round" className={cls} />;

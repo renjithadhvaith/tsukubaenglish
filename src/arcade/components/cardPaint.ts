@@ -2,7 +2,7 @@
 /* ⬇️ The finished card as a picture (PNG, 1500 × 1000) for "Download": drawn straight onto a canvas, so the app's own
    fonts are used and nothing has to leave the device. Pictures: the word's 3D picture (public/f3d) when there is one,
    otherwise the emoji itself. */
-import { f3dFor } from '../../data/fluent3d';
+import { f3dFor } from '../data/fluent3d';
 import { linePieces, wordInfo } from './ecData';
 
 const FONT = '"Fredoka", "Nunito", "M PLUS Rounded 1c", "Hiragino Maru Gothic ProN", "Arial Rounded MT Bold", system-ui, sans-serif';

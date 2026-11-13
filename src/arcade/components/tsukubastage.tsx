@@ -28,7 +28,7 @@ import { FlatIsleTsunagi } from './island/FlatTsunagi';
 import { openTsunagiDay } from './tsunagiday/open';
 import { openKoiBook } from './koibook/open';
 import { openTsunagiHouse } from './tsunagihouse/open';
-import { openTsunagiPlanet } from './tsunagiplanet/open';
+import { openTsunagiPlanet } from './open';
 import { openKakashiFilm } from './kakashi/open';
 import { poseSrc } from '../data/tsunagiPoses';
 import { TALE_SCENES } from './koibook/scenes';
@@ -287,7 +287,7 @@ function makeStage(T: any, host: HTMLElement, card: HTMLElement, onReady: () => 
        finger's reach of it on screen, not only when it lands exactly on the model */
     const px = e.clientX - r.left, py = e.clientY - r.top; const REACH = Math.max(34, Math.min(W, H) * 0.07);
     const near = (o: any, up: number) => { const q = toScreen(o, up); return q.z > 1 ? 1e9 : Math.hypot(q.x - px, q.y - py); };
-    /* ☀️ the sun (moon at night): ONE tap is enough — it is a door to 🪐 Tsunagi's Planet (tsunagiplanet/). It sits alone
+    /* ☀️ the sun (moon at night): ONE tap is enough — it is a door to 🪐 Tsunagi's Planet (TsunagiPlanet.tsx). It sits alone
        in the sky, so a tap near it (a finger's reach) counts too; nothing else up there could be meant. */
     const sn = scenery.sun;
     if (sn && (ray.intersectObject(sn, false).length || near(sn, 0) < REACH * 1.3)) {
