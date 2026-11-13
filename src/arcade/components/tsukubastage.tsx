@@ -28,6 +28,7 @@ import { FlatIsleTsunagi } from './island/FlatTsunagi';
 import { openTsunagiDay } from './tsunagiday/open';
 import { openKoiBook } from './koibook/open';
 import { openTsunagiHouse } from './tsunagihouse/open';
+import { openKakashiFilm } from './kakashi/open';
 import { poseSrc } from '../data/tsunagiPoses';
 import { TALE_SCENES } from './koibook/scenes';
 import { critterBy } from '../data/critterTales';
@@ -300,6 +301,23 @@ function makeStage(T: any, host: HTMLElement, card: HTMLElement, onReady: () => 
       if (tapKey === 'house' && now - tapAt < 6000) { tapKey = ''; if (sayT) { clearTimeout(sayT); sayT = 0; } caption(null); resetTalk('house'); void openTsunagiHouse(); return true; }
       tapKey = 'house'; tapAt = now; void playCritter('knock');
       critterSay({ hi: { en: "This is Tsunagi's house! Tap again to go in.", ja: 'ツナギの家だよ！もう一度タップして中へ。' } }, hs);
+      return true;
+    }
+    /* 🧑‍🌾 Kakashi the scarecrow (in the terraces behind the mountain): the 1st tap says hello with a sparrow's chirp,
+       the 2nd tap (within 6 s) opens his film, "On watch for 24 hours". Like the house, only when you can SEE him. */
+    const sc = scenery.scarecrow;
+    const scSeen = () => {
+      sc.updateWorldMatrix(true, false); const sp = new T.Vector3().setFromMatrixPosition(sc.matrixWorld); sp.y += 0.35;
+      const r3 = new T.Raycaster(cam.position.clone(), sp.clone().sub(cam.position).normalize());
+      const h3 = r3.intersectObject(scenery.island, true)[0]; if (!h3) return true;
+      let o = h3.object; while (o) { if (o === sc) return true; o = o.parent; } return false;
+    };
+    const scHit = ray.intersectObject(sc, true).length > 0;
+    if (sc && ((scHit && scSeen()) || (near(sc, 0.35) < REACH && scSeen()))) {
+      const now = performance.now();
+      if (tapKey === 'kakashi' && now - tapAt < 6000) { tapKey = ''; if (sayT) { clearTimeout(sayT); sayT = 0; } caption(null); resetTalk('kakashi film'); openKakashiFilm(); return true; }
+      tapKey = 'kakashi'; tapAt = now; void playCritter('sparrow');
+      critterSay({ hi: { en: "I'm Kakashi, the scarecrow! Tap again to watch my day.", ja: 'ぼくはかかしのカカシ！もう一度タップして、ぼくの一日を見よう。' } }, sc);
       return true;
     }
     const bk = tsu.bookHit();
