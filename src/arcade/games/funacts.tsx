@@ -4,6 +4,7 @@
    All pass the brief's test (real purpose, information gap, genuine construction) and run on ONE shared screen. */
 import { useEffect, useMemo, useRef, useState } from 'react';
 import type { GameCtx } from './types';
+import { store } from '../lib/core';
 import type { Item } from '../lib/core';
 import { say } from '../lib/speech';
 import { sfx } from '../lib/sfx';
@@ -362,8 +363,9 @@ export function MagicStick({ ctx }: { ctx: GameCtx }) {
   const [twist, setTwist] = useState('');
   const [wizardNo, setWizardNo] = useState<number | null>(null);
   const [targetNo, setTargetNo] = useState<number | null>(null);
-  const [sizeTxt, setSizeTxt] = useState('30'); /* raw text, so "25" can be typed; clamped when used */
+  const [sizeTxt, setSizeTxt] = useState(() => String(store.get('ms.size', 30))); /* raw text, so "25" can be typed; clamped when used */
   const classSize = Math.max(4, Math.min(45, parseInt(sizeTxt, 10) || 30));
+  useEffect(() => { store.set('ms.size', classSize); }, [classSize]); /* remembered for next lesson */
   const [pairs, setPairs] = useState(0);
   const [combo, setCombo] = useState(0);
   const [speedState, setSpeedState] = useState<'idle' | 'run' | 'done'>('idle');
@@ -528,7 +530,12 @@ export function MagicStick({ ctx }: { ctx: GameCtx }) {
       {/* Class size + pass / start */}
       <div className="act-card" style={{ textAlign: 'center' }}>
         <div className="u-row" style={{ justifyContent: 'center', gap: '.8rem', flexWrap: 'wrap' }}>
-          <label className="u-sel">Class size <input type="number" inputMode="numeric" min={4} max={45} value={sizeTxt} onChange={e => setSizeTxt(e.target.value)} onBlur={() => setSizeTxt(String(classSize))} style={{ width: '3.5rem' }} /></label>
+          <span className="u-sel" role="group" aria-label="Class size">
+            Class size
+            <button className="u-btn" aria-label="One fewer student" onClick={() => setSizeTxt(String(Math.max(4, classSize - 1)))}>−</button>
+            <input type="text" inputMode="numeric" pattern="[0-9]*" aria-label="Class size" value={sizeTxt} onChange={e => setSizeTxt(e.target.value.replace(/\D/g, '').slice(0, 2))} onBlur={() => setSizeTxt(String(classSize))} onFocus={e => e.target.select()} style={{ width: '4.6rem', textAlign: 'center', fontSize: '1.2rem', fontWeight: 800 }} />
+            <button className="u-btn" aria-label="One more student" onClick={() => setSizeTxt(String(Math.min(45, classSize + 1)))}>+</button>
+          </span>
           {phase === 'ready' && (mode === 'speed'
             ? <button className="u-btn u-main u-big-btn" onClick={startSpeed}>{speedState === 'done' ? '🔁 Play again (60 s)' : '▶️ Start 60 seconds!'}</button>
             : <button className="u-btn u-main u-big-btn" onClick={startPass}>🪄 Pass the Magic Stick!</button>)}
@@ -610,6 +617,7 @@ export function MagicStick({ ctx }: { ctx: GameCtx }) {
           <p className="u-muted">{frozen ? 'Frozen! Wait for a friend to help.' : 'Did they answer in a full sentence?'}</p>
           <div className="u-row" style={{ justifyContent: 'center', gap: '.6rem', flexWrap: 'wrap' }}>
             <button className="u-btn u-main u-big-btn" disabled={frozen} onClick={goodPair}>✅ Full sentence! Next Wizard</button>
+            {phase === 'answer' && <button className="u-btn" onClick={pointAt}>🔀 Someone else (absent?)</button>}
             {canFreeze && !frozen && <button className="u-btn" onClick={freezeSpell}>❄️ Freeze spell</button>}
             {frozen && <button className="u-btn u-main" onClick={unfreeze}>✨ Friend helped — Unfreeze!</button>}
           </div>
