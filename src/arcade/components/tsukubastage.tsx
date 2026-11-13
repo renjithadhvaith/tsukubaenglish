@@ -28,6 +28,7 @@ import { FlatIsleTsunagi } from './island/FlatTsunagi';
 import { openTsunagiDay } from './tsunagiday/open';
 import { openKoiBook } from './koibook/open';
 import { openTsunagiHouse } from './tsunagihouse/open';
+import { openTsunagiPlanet } from './tsunagiplanet/open';
 import { openKakashiFilm } from './kakashi/open';
 import { poseSrc } from '../data/tsunagiPoses';
 import { TALE_SCENES } from './koibook/scenes';
@@ -286,6 +287,12 @@ function makeStage(T: any, host: HTMLElement, card: HTMLElement, onReady: () => 
        finger's reach of it on screen, not only when it lands exactly on the model */
     const px = e.clientX - r.left, py = e.clientY - r.top; const REACH = Math.max(34, Math.min(W, H) * 0.07);
     const near = (o: any, up: number) => { const q = toScreen(o, up); return q.z > 1 ? 1e9 : Math.hypot(q.x - px, q.y - py); };
+    /* ☀️ the sun (moon at night): ONE tap is enough — it is a door to 🪐 Tsunagi's Planet (tsunagiplanet/). It sits alone
+       in the sky, so a tap near it (a finger's reach) counts too; nothing else up there could be meant. */
+    const sn = scenery.sun;
+    if (sn && (ray.intersectObject(sn, false).length || near(sn, 0) < REACH * 1.3)) {
+      tapKey = ''; if (sayT) { clearTimeout(sayT); sayT = 0; } caption(null); resetTalk('sun'); void openTsunagiPlanet(); return true;
+    }
     /* 🏠 Tsunagi's house: the 1st tap says whose house it is, the 2nd tap (within 6 s) goes inside */
     const hs = scenery.house;
     /* only when you can SEE the house: from the front it hides behind the mountain, and a tap there is the mountain's */
@@ -570,6 +577,9 @@ export function TsukubaStage({ tsu }: { tsu?: IsleTsu | undefined } = {}) {
       <div className="tsu-sketch-box">
         <StageSketch />
         {flat && !on3d && tsu && <FlatIsleTsunagi tsu={tsu} host={host} />}
+        {/* ☀️ without 3D the still drawing's sun is the door to 🪐 Tsunagi's Planet */}
+        {flat && !on3d && <button type="button" className="tsu-sun-hit" onClick={() => { void openTsunagiPlanet(); }}
+          aria-label="The sun: fly to Tsunagi's Planet" title="☀️ Tsunagi's Planet · ツナギの星へ" />}
       </div>
       <button ref={hit} type="button" className="tsu-isle-hit" aria-label="Tsunagi on the island" hidden />
       <div ref={say} className="tsu-isle-say" role="status" aria-live="polite" hidden />
@@ -656,6 +666,12 @@ html.ua-clay .tsu-zoom-in{ position:absolute; left:var(--isle-x); top:var(--isle
 html.ua-clay .tsu-day-btn{ position:absolute; left:calc(var(--isle-x) - 52px); top:var(--isle-y); translate:-100% -100%;
   z-index:4; pointer-events:auto; width:44px; height:44px; min-width:0; min-height:0; margin:0; padding:0!important;
   border-radius:50%!important; display:grid; place-items:center; font-size:1.2rem; line-height:1; }
+/* ☀️ the still drawing's sun (no 3D): a round tap target over it, a soft glow so it can be found */
+html.ua-clay .tsu-sun-hit{ position:absolute; left:83.75%; top:22%; translate:-50% -50%; width:44px; height:44px; min-width:0; min-height:0; margin:0; padding:0;
+  border:0; border-radius:50%; background:transparent; cursor:pointer; pointer-events:auto; box-shadow:0 0 0 0 rgba(255,212,92,.55); animation:tsuSunGlow 2.4s ease-in-out infinite; }
+html.ua-clay .tsu-sun-hit:focus-visible{ outline:3px solid var(--u-gold,#f5b400); outline-offset:2px; }
+@keyframes tsuSunGlow{ 50%{ box-shadow:0 0 0 10px rgba(255,212,92,0); } }
+@media (prefers-reduced-motion: reduce){ html.ua-clay .tsu-sun-hit{ animation:none; } }
 html.ua-clay .tsu-day-btn.is-flat{ left:auto; top:auto; right:3%; bottom:2%; translate:none; }
 /* zoomed: the stage leaves the card and fills the screen over a dimmed page; the card keeps its size and place */
 html.ua-clay .tsu-hello.tsu-stage.tsu-zoom{ --tsu-mode:zoom; z-index:1000; contain:none; overflow:visible; }
