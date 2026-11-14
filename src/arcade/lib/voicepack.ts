@@ -231,6 +231,8 @@ export function voiceMisses(): Record<string, string> { if (!miss) miss = sget<R
 export function clearVoiceMisses() { miss = {}; sset(MISS, {}); emit(); }
 /** Keys the pack already has (to check lists like teacher quiz questions). */
 export function vpKnows(text: string): boolean { return !!lineIn(V.natural, text); }
+/** every key the American voice list has (for the teacher's short-word fix list, lib/shortfix.ts) */
+export function voiceKeys(): string[] { const x = V.natural.idx; return x ? Object.keys(x.lines) : []; }
 
 /* ---------- play ---------- */
 let tok = 0;

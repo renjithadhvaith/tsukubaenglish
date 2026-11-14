@@ -112,9 +112,17 @@ function plainRules(ts: Tok[]) {
   });
 }
 
+/** Words misaki reads the wrong way when a line is ONLY that word (Nov 2026, Renjith's listening check):
+    on its own, "live" is read as the adjective (laɪv, "live music"); the unit words mean the verb (住む).
+    "read" alone could be the past tense (rɛd); the unit word is the present. Only whole-line words are changed. */
+export const WORD_PHONEMES: Record<string, string> = { live: 'lˈɪv', read: 'ɹˈid' };
+
 /** The text the voice notebook sends to Kokoro for this visible line. */
 export function toSpeech(visible: string): string {
   const ts = tokens(String(visible == null ? '' : visible));
+  if (ts.length === 1 && ts[0] && ts[0].core && WORD_PHONEMES[ts[0].core.toLowerCase()]) {
+    const t = ts[0]; mark(t, WORD_PHONEMES[t.core.toLowerCase()] as string); return join(ts);
+  }
   plainRules(ts);
   /* phonics sound sequences: two or more sounds in a row, each followed by … (Cuh… a… tuh…) */
   const unit = (t: Tok) => ELLIPSIS.test(t.trail) && (PHONICS[t.core.toLowerCase()] != null || sustained(t.core) != null);
