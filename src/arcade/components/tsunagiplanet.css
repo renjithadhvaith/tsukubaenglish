@@ -251,6 +251,36 @@
 .tp-show-act{ display:flex; justify-content:center; margin-top:.9rem; }
 
 /* 🎛️ calm: no moves */
+
+/* ---------- ✨ the stunning pass (Nov 2026): comets, nebulas, aurora, star-flies, light ----------
+   Everything is transform/opacity only; .tp-calm and reduced motion switch all of it off below. */
+.tp-nebula{ animation:tp-neb 11s ease-in-out infinite alternate; }
+.tp-nebula2{ animation:tp-neb 13s ease-in-out -6s infinite alternate; }
+@keyframes tp-neb{ from{ opacity:.55; transform:translate(0,0) scale(1); } to{ opacity:1; transform:translate(26px,-14px) scale(1.08); } }
+.tp-shoot{ opacity:0; animation:tp-shoot 5.5s linear infinite; }
+@keyframes tp-shoot{ 0%,8%{ opacity:0; transform:translate(0,0); } 10%{ opacity:1; } 22%{ opacity:0; transform:translate(-300px,110px); } 100%{ opacity:0; transform:translate(-300px,110px); } }
+.tp-glowpulse{ transform-box:fill-box; transform-origin:center; animation:tp-glowpulse 3.2s ease-in-out infinite; }
+@keyframes tp-glowpulse{ 0%,100%{ opacity:.7; transform:scale(1); } 50%{ opacity:1; transform:scale(1.07); } }
+.tp-orbit{ transform-box:view-box; transform-origin:600px 375px; animation:tp-orbit 26s linear infinite; }
+@keyframes tp-orbit{ to{ transform:rotate(360deg); } }
+.tp-comet{ animation:tp-comet 7s ease-in infinite; }
+@keyframes tp-comet{ 0%{ transform:translate(1360px,40px); opacity:0; } 6%{ opacity:1; } 46%{ transform:translate(640px,250px); opacity:1; } 60%{ transform:translate(380px,330px); opacity:0; } 100%{ transform:translate(380px,330px); opacity:0; } }
+.tp-aurora{ animation:tp-aur 9s ease-in-out infinite alternate; }
+.tp-aurora2{ animation:tp-aur 12s ease-in-out -5s infinite alternate-reverse; }
+@keyframes tp-aur{ from{ opacity:.5; transform:translateX(-40px); } to{ opacity:1; transform:translateX(40px); } }
+.tp-beam{ animation:tp-beam 3.4s ease-in-out infinite; }
+@keyframes tp-beam{ 0%,100%{ opacity:.65; } 50%{ opacity:1; } }
+.tp-lampglow{ animation:tp-beam 4.2s ease-in-out infinite; }
+.tp-fly{ }
+.tp-fly1{ animation:tp-fly1 7s ease-in-out infinite; }
+.tp-fly2{ animation:tp-fly2 9s ease-in-out infinite; }
+.tp-fly3{ animation:tp-fly1 8s ease-in-out -4s infinite; }
+.tp-fly4{ animation:tp-fly2 11s ease-in-out -6s infinite; }
+@keyframes tp-fly1{ 0%,100%{ translate:0 0; } 25%{ translate:60px -40px; } 50%{ translate:120px 10px; } 75%{ translate:40px 36px; } }
+@keyframes tp-fly2{ 0%,100%{ translate:0 0; } 30%{ translate:-70px -30px; } 55%{ translate:-130px 20px; } 80%{ translate:-40px 44px; } }
+.tp-mote{ animation:tp-mote 5s linear infinite; }
+@keyframes tp-mote{ 0%{ opacity:0; transform:translateY(0); } 15%{ opacity:.9; } 85%{ opacity:.6; } 100%{ opacity:0; transform:translateY(-130px); } }
+
 .tp-calm *, .tp-calm{ animation:none !important; transition:none !important; }
 @media (prefers-reduced-motion: reduce){ .tp *, .tp{ animation:none !important; transition:none !important; } }
 

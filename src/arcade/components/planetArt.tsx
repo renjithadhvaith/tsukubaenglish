@@ -30,11 +30,28 @@ export function SpaceArt() {
   return (<svg viewBox="0 0 1200 750" className="tp-svg" aria-hidden="true" focusable="false" preserveAspectRatio="xMidYMid slice">
     <defs>
       <radialGradient id="tpSpace" cx="50%" cy="50%" r="75%"><stop offset="0%" stopColor="#3A2E8F" /><stop offset="60%" stopColor="#1A1650" /><stop offset="100%" stopColor="#0B0A2A" /></radialGradient>
+      <radialGradient id="tpNebA" cx="50%" cy="50%" r="50%"><stop offset="0%" stopColor="#F29BC9" stopOpacity=".5" /><stop offset="60%" stopColor="#8F7CE0" stopOpacity=".28" /><stop offset="100%" stopColor="#8F7CE0" stopOpacity="0" /></radialGradient>
+      <radialGradient id="tpNebB" cx="50%" cy="50%" r="50%"><stop offset="0%" stopColor="#5CC3A6" stopOpacity=".4" /><stop offset="60%" stopColor="#2E7FB8" stopOpacity=".24" /><stop offset="100%" stopColor="#2E7FB8" stopOpacity="0" /></radialGradient>
+      <radialGradient id="tpGlow" cx="50%" cy="50%" r="50%"><stop offset="0%" stopColor="#FFF3C4" stopOpacity=".65" /><stop offset="55%" stopColor="#F6C84C" stopOpacity=".22" /><stop offset="100%" stopColor="#F6C84C" stopOpacity="0" /></radialGradient>
+      <linearGradient id="tpTail" x1="0" y1="0" x2="1" y2="0"><stop offset="0%" stopColor="#FFFFFF" /><stop offset="100%" stopColor="#FFFFFF" stopOpacity="0" /></linearGradient>
     </defs>
     <rect x={0} y={0} width={1200} height={750} fill="url(#tpSpace)" />
+    {/* 💫 nebulas: two soft paper clouds of colour, breathing slowly */}
+    <g className="tp-nebula"><ellipse cx={240} cy={170} rx={300} ry={150} fill="url(#tpNebA)" /></g>
+    <g className="tp-nebula2"><ellipse cx={980} cy={560} rx={340} ry={170} fill="url(#tpNebB)" /></g>
     <g className="tp-stars-far">{stars(120, 11010)}</g>
+    {/* 🌠 three shooting stars, one after another */}
+    {[0, 1, 2].map(i => <g key={i} className="tp-shoot" style={{ animationDelay: (1.1 + i * 1.3) + 's' }} transform={`translate(${220 + i * 330} ${70 + (i % 2) * 90})`}>
+      <line x1={0} y1={0} x2={120} y2={-44} stroke="url(#tpTail)" strokeWidth={5} strokeLinecap="round" />
+      <circle cx={0} cy={0} r={6} fill="#FFFFFF" /></g>)}
     <g className="tp-warp">{Array.from({ length: 46 }, (_, i) => { const a = (i / 46) * Math.PI * 2 + (i % 3) * 0.05; const r0 = 70 + (i % 5) * 26; const r1 = r0 + 90 + (i % 4) * 40; return <line key={i} x1={600 + Math.cos(a) * r0} y1={375 + Math.sin(a) * r0} x2={600 + Math.cos(a) * r1} y2={375 + Math.sin(a) * r1} stroke={i % 6 === 0 ? '#F6C84C' : '#CFE2FF'} strokeWidth={i % 4 === 0 ? 3 : 1.6} strokeLinecap="round" opacity={0.75} />; })}</g>
-    <g className="tp-planet-grow"><Planet x={600} y={375} r={150} />
+    <g className="tp-planet-grow">
+      {/* a warm halo behind the planet, and a slow ring of little stars around it */}
+      <circle className="tp-glowpulse" cx={600} cy={375} r={290} fill="url(#tpGlow)" />
+      <Planet x={600} y={375} r={150} />
+      <g className="tp-orbit">{[0, 60, 120, 180, 240, 300].map((a, i) => <g key={a} transform={`rotate(${a} 600 375) translate(600 135)`}><Star x={0} y={0} r={i % 2 ? 7 : 10} seed={11601 + i} /></g>)}</g>
+      {/* ☄️ a comet sails past while we fly */}
+      <g className="tp-comet"><path d="M0 0 L190 26 Q210 34 190 42 L0 68 Q-30 34 0 0Z" fill="url(#tpTail)" opacity={0.75} transform="rotate(188) translate(-30 -34)" /><P d={blob(0, 0, 20, 20, 11610)} c="#CFF3FF" /><circle cx={-6} cy={-5} r={7} fill="#FFFFFF" /></g>
       <g transform="translate(860 230)"><P d={blob(0, 0, 26, 26, 11020)} c="#FFF3C4" /><circle cx={-6} cy={-5} r={5} fill="#E9D9A0" /></g>
       <g transform="translate(340 560)"><P d={blob(0, 0, 16, 16, 11021)} c="#FFD6E8" /></g>
     </g>
@@ -91,9 +108,16 @@ export function SurfaceArt({ tsuPose = '001-wave', tsuOn = true, tall = false })
   return (<svg viewBox={tall ? CROP.surface : '0 0 1200 750'} className="tp-svg" aria-hidden="true" focusable="false" preserveAspectRatio={tall ? 'xMidYMid meet' : 'xMidYMid slice'}>
     <defs>
       <linearGradient id="tpSky" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stopColor="#6F5BD0" /><stop offset="55%" stopColor="#B49BEA" /><stop offset="100%" stopColor="#FFC9C2" /></linearGradient>
+      <linearGradient id="tpAurA" x1="0" y1="0" x2="1" y2="0"><stop offset="0%" stopColor="#8ED8C6" stopOpacity="0" /><stop offset="35%" stopColor="#8EF2C9" stopOpacity=".5" /><stop offset="70%" stopColor="#9BE3F2" stopOpacity=".42" /><stop offset="100%" stopColor="#9BE3F2" stopOpacity="0" /></linearGradient>
+      <linearGradient id="tpAurB" x1="0" y1="0" x2="1" y2="0"><stop offset="0%" stopColor="#F29BC9" stopOpacity="0" /><stop offset="40%" stopColor="#F2B8E0" stopOpacity=".38" /><stop offset="100%" stopColor="#C9B8F0" stopOpacity="0" /></linearGradient>
+      <linearGradient id="tpTailS" x1="0" y1="0" x2="1" y2="0"><stop offset="0%" stopColor="#FFFFFF" /><stop offset="100%" stopColor="#FFFFFF" stopOpacity="0" /></linearGradient>
     </defs>
     <rect x={0} y={0} width={1200} height={750} fill="url(#tpSky)" />
+    {/* 🌈 aurora ribbons over Planet Kizuna */}
+    <g className="tp-aurora"><path d="M-80 150 Q150 60 380 130 T840 110 T1300 150 L1300 230 Q1050 160 820 210 T380 220 T-80 240 Z" fill="url(#tpAurA)" /></g>
+    <g className="tp-aurora2"><path d="M-80 90 Q200 20 460 80 T980 60 T1320 100 L1320 160 Q1050 100 800 140 T360 150 T-80 170 Z" fill="url(#tpAurB)" /></g>
     <g opacity={0.8}>{stars(40, 11201, 1200, 280, 1.6)}</g>
+    <g className="tp-shoot" style={{ animationDelay: '2.2s' }} transform="translate(520 90)"><line x1={0} y1={0} x2={110} y2={-36} stroke="url(#tpTailS)" strokeWidth={4.5} strokeLinecap="round" /><circle r={5} fill="#FFFFFF" /></g>
     {/* Earth, far away, and the two moons */}
     <g transform="translate(1010 120)"><circle r={34} fill="#4FA3D1" /><P d={blob(-8, -6, 14, 10, 11202, 0.2)} c="#7DCB7A" /><P d={blob(12, 12, 8, 6, 11203, 0.2)} c="#7DCB7A" /><circle r={34} fill="none" stroke="#FFFFFF" strokeWidth={2} opacity={0.5} />
       <text x={0} y={58} fontSize={20} fontWeight={800} textAnchor="middle" fill="#FFFFFF" opacity={0.9}>Earth</text></g>
@@ -110,7 +134,12 @@ export function SurfaceArt({ tsuPose = '001-wave', tsuOn = true, tall = false })
     <Shroom x={180} y={600} s={1.3} seed={11220} /><Shroom x={1080} y={620} s={1.1} c="#9BE3F2" seed={11225} />
     <Crystal x={330} y={640} s={1.4} seed={11230} /><Crystal x={960} y={600} s={1.1} c="#FFD6F2" seed={11232} /><Crystal x={100} y={700} s={1.2} c="#C8F7D9" seed={11234} />
     {[[420, 690, C.yellow], [470, 720, C.pink2], [880, 700, '#9BE3F2'], [1140, 700, C.yellow], [250, 720, '#C8F7D9']].map(([fx, fy, fc], i) => <GlowFlower key={i} x={fx} y={fy} c={fc} seed={11240 + i} />)}
+    {/* warm light spilling from the window eyes */}
+    <g className="tp-beam"><path d="M602 438 L540 560 L700 560 Z" fill="#FFE9A8" opacity={0.3} /><path d="M726 438 L664 560 L824 560 Z" fill="#FFE9A8" opacity={0.3} /></g>
     <House x={720} y={600} s={1} />
+    {/* ✨ star-flies (little glowing wanderers) and sparks rising from the glow flowers */}
+    {[[320, 560, 1], [900, 520, 2], [560, 500, 3], [1060, 660, 4]].map(([fx, fy, k]) => <g key={k} className={'tp-fly tp-fly' + k} transform={`translate(${fx} ${fy})`}><circle r={10} fill="#FFF3C4" opacity={0.25} /><circle r={4} fill="#FFF7D6" /><circle cx={-1.4} cy={-1.4} r={1.5} fill="#FFFFFF" /></g>)}
+    {[[425, 680, 0], [885, 690, 1], [255, 710, 2], [1145, 690, 3], [475, 710, 4]].map(([mx, my, i]) => <circle key={i} className="tp-mote" style={{ animationDelay: (i * 1.1) + 's' }} cx={mx} cy={my} r={3.4} fill="#FFF7D6" opacity={0.9} />)}
     {tsuOn && <TsuPic x={480} y={650} h={138} pose={tsuPose} cls="tp-hop" />}
   </svg>);
 }
@@ -158,7 +187,11 @@ export function RoomArt({ open, tsuPose = '085-pointing', tall = false }) {
     {L('M126 240h248M250 116v248', '#C9C2EA', 5)}
     <circle cx={250} cy={240} r={124} fill="none" stroke="#C9C2EA" strokeWidth={6} />
     {/* star lamp */}
-    {L('M640 30v90', '#8A7FB8', 3)}<g className="pc-bob"><Star x={640} y={140} r={34} seed={11460} /></g>
+    {L('M640 30v90', '#8A7FB8', 3)}
+    {/* the star lamp pours a soft cone of light, with dust motes floating up through it */}
+    <g className="tp-lampglow"><path d="M640 150 L480 620 L800 620 Z" fill="#FFF3C4" opacity={0.22} /></g>
+    {[[585, 560, 0], [665, 600, 1], [625, 580, 2], [700, 540, 3]].map(([mx, my, i]) => <circle key={i} className="tp-mote" style={{ animationDelay: (i * 1.4) + 's' }} cx={mx} cy={my} r={3} fill="#FFF7D6" opacity={0.8} />)}
+    <g className="pc-bob"><Star x={640} y={140} r={34} seed={11460} /></g>
     {/* poster: Mount Tsukuba, "I ♥ EARTH" */}
     <g transform="rotate(4 980 190)"><P d={rr(900, 110, 170, 150, 6, 11461)} c="#FBF6EC" sh />
       <P d={cut([[915, 230], [960, 170], [978, 156], [992, 176], [1008, 160], [1024, 180], [1055, 230]], 11462, 0.6)} c={C.tsukuba} />

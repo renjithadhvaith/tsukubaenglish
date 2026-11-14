@@ -31,7 +31,8 @@ import { openTsunagiHouse } from './tsunagihouse/open';
 import { openTsunagiPlanet } from './open';
 import { openKakashiFilm } from './kakashi/open';
 import { poseSrc } from '../data/tsunagiPoses';
-import { TALE_SCENES } from './koibook/scenes';
+import { TALE_SCENES, KAKASHI_SCENES, KAKASHI_TAP } from './koibook/scenes';
+import { KAKASHI_TITLE, KAKASHI_PAGES } from './kakashi/tale';
 import { critterBy } from '../data/critterTales';
 import { playCritter } from '../lib/critters';
 
@@ -330,9 +331,15 @@ function makeStage(T: any, host: HTMLElement, card: HTMLElement, onReady: () => 
       const direct = !!firstHit && inSc(firstHit.object);
       if (direct || (near(sc, 0.42) < REACH * 1.25 && scSeen())) {
         const now = performance.now();
-        if (tapKey === 'kakashi' && now - tapAt < 6000) { tapKey = ''; if (sayT) { clearTimeout(sayT); sayT = 0; } caption(null); resetTalk('kakashi film'); openKakashiFilm(); return true; }
+        if (tapKey === 'kakashi' && now - tapAt < 6000) {
+          /* 2nd tap: his storybook, like the other island tales. Its last page is a little cinema —
+             tapping the screen there plays the real film (KoiBook's story.tap → openKakashiFilm). */
+          tapKey = ''; if (sayT) { clearTimeout(sayT); sayT = 0; } caption(null); resetTalk('kakashi tale');
+          void openKoiBook(undefined, { pages: KAKASHI_PAGES, title: KAKASHI_TITLE, sound: 'bird', scenes: KAKASHI_SCENES, tap: { ...KAKASHI_TAP, run: () => openKakashiFilm() } });
+          return true;
+        }
         tapKey = 'kakashi'; tapAt = now; void playCritter('bird');   /* 'bird' is the clip (sparrow.mp3 does not exist, so the old chirp was silent) */
-        critterSay({ hi: { en: "I'm Kakashi, the scarecrow! Tap again to watch my day.", ja: 'ぼくはかかしのカカシ！もう一度タップして、ぼくの一日を見よう。' } }, sc);
+        critterSay({ hi: { en: "I'm Kakashi, the scarecrow! Tap again to open my storybook.", ja: 'ぼくはかかしのカカシ！もう一度タップして、ぼくの絵本をひらこう。' } }, sc);
         return true;
       }
     }
