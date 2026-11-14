@@ -316,6 +316,7 @@ pencil case|👝|ふでばこ
 paper clip|📎|クリップ
 textbook|📘|きょうかしょ
 calculator|🔢➗|けいさんき
+calendar|📅|カレンダー
 book|📖|本
 bag|🎒|かばん`,
 sents:["Do you have a pen?", "Yes, I do.", "No, I don’t.", "I have a ruler.", "Here you are.", "Thank you."]},
