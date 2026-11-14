@@ -21,6 +21,7 @@ import { isDemo, DemoButton, DemoRibbon } from '../lib/demo';
 import { ShareGate, ShareButton, activeShare } from '../lib/share';
 import { KnobsButton } from '../components/knobs';
 import { vpWarm } from '../lib/voicepack';
+import { GameMusic } from '../games/gamemusic'; /* 🎵 every game's own tune (games with their own band are skipped) */
 
 const GAMES: Record<string, React.FC<{ ctx: GameCtx }>> = { flash: Flash, memory: Memory, listen: Listen, bingo: Bingo, sent: Sentence, quiz: Quiz, balloon: Balloon, whack: Whack, karuta: Karuta, bomb: Bomb, beat: Beat, mystery: Mystery, sound: Sound, spell: Spell, wheel: Wheel, shop: Shop };
 
@@ -83,6 +84,7 @@ export function GamePage({ gid, uid, game }: { gid: string; uid: string; game: s
   const inner = (<>
       <div className="u-gamebar" style={{ ['--c' as any]: `var(--u-${gid})` }}>
         <div className="u-gtitle">{meta.emoji} {meta.name}</div>
+        <GameMusic game={game} tab={meta.tab} />
         {R.sets.length > 1 && game !== 'shop' && (
           <label className="u-sel">Words <select value={si} onChange={e => { const v = +e.target.value; setSetIdxS(v); store.set('sel.' + key, v); setRes(null); setRun(r => r + 1); }}>
             <option value={-1}>All words</option>{R.sets.map((x, i) => <option key={i} value={i}>{x.name}</option>)}</select></label>
