@@ -381,3 +381,24 @@ html.ua-tv .u-opt{ min-height:7.5rem; }
 /* in compact word chips (unit preview, grade cards) the picture sits inline before the meaning, so a chip keeps one line */
 .u-pv .ua-vocab-txt, .gc-chips .ua-vocab-txt{ display:inline-flex; align-items:center; }
 .u-pv .ua-vocab-txt::before, .gc-chips .ua-vocab-txt::before{ display:inline-block; width:1.35em; height:1.35em; margin:0 .3em 0 0; flex:none; }
+
+/* ───────── 📱 Tablet (iPad portrait 744–834 px, landscape 1024–1194 px; Nov 2026) ─────────
+   The home page was laid out for a phone (one column) and a computer (wide). On an iPad it fell in between:
+   the Word of the Day floated in the middle of its card while the Daily Challenge sat at the top, the grade
+   buttons left "Grade 9" alone on a row, and the "nothing open" bar touched the cards. */
+@media (min-width: 700px) and (max-width: 1366px) {
+  .u-today{ grid-template-columns:repeat(2, minmax(0, 1fr)); align-items:stretch; }
+  .u-today > .u-card:only-child{ grid-column:1 / -1; }
+  .u-daily{ align-content:start; }
+  .u-daily .u-row{ display:grid; grid-template-columns:repeat(auto-fill, minmax(6.4rem, 1fr)); gap:.55rem; justify-content:stretch; }
+  .u-daily .u-row .u-btn{ width:100%; margin:0; justify-content:center; }
+  .u-wod{ justify-content:flex-start; padding-top:1.1rem; }
+  .u-wod .ua-wodtitle{ align-self:stretch; text-align:left; font-size:1.5rem; line-height:1.15; }
+  .u-wod > .u-pic, .u-wod > .ua-vocab, .u-wod > .ua-vocab-txt{ margin-top:auto; }
+  .u-wod > .u-small:last-child{ margin-bottom:auto; }
+  .u-msg{ margin-top:1.2rem; }
+  .u-lead{ max-width:62ch; }
+  .u-note{ margin-left:auto; margin-right:auto; text-align:center; }
+  .u-carts{ grid-template-columns:repeat(auto-fill, minmax(min(15rem, 30%), 1fr)); }
+  .ua .gc-viewrow{ margin-top:1.4rem; }
+}
