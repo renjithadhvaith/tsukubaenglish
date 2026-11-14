@@ -46,6 +46,9 @@
 
 /* ---------- the wash ---------- */
 .cw-body-paint{ transition:fill .9s ease .3s; }
+/* a new dirty car arrives already grey: no paint fade while it drives in */
+.cw-in .cw-body-paint, .cw-ask .cw-body-paint{ transition:none; }
+.cw-in .cw-dirt, .cw-ask .cw-dirt{ transition:none; }
 .cw-dirt{ transition:opacity .8s ease .2s; }
 .cw-washed .cw-dirt{ opacity:0; }
 .cw-sponge{ animation:cwScrub 1.4s ease-in-out both; }

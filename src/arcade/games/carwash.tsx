@@ -70,7 +70,7 @@ export function CarWash({ ctx }: { ctx: GameCtx }) {
   const [wrongAt, setWrongAt] = useState(null); /* which bucket wobbled (for a ✗ mark) */
   const [showWord, setShowWord] = useState(() => store.get('cw.word', false));
   const [wobble, setWobble] = useState(0);
-  const timers = useRef([]); const busy = useRef(false);
+  const timers = useRef([]); const busy = useRef(false); const washedRound = useRef(-1);
   const reduce = typeof window !== 'undefined' && window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
   const cur = plan[round]; const done = round >= CW_ROUNDS;
 
@@ -94,12 +94,12 @@ export function CarWash({ ctx }: { ctx: GameCtx }) {
       busy.current = true; setWrongAt(null);
       const point = first; if (point) setScore(s => s + 1);
       ctx.record(cur.colour.w, point);
-      setPhase('wash'); sfx.splash();
+      washedRound.current = round; setPhase('wash'); sfx.splash();
       after(900, () => sfx.good());
       after(1500, () => { honk(); if (point && !reduce) confetti(36); setPhase('out'); say(cur.colour.w); });
       after(2600, () => {
         if (round + 1 >= CW_ROUNDS) { setRound(CW_ROUNDS); ctx.finish((point ? score + 1 : score), CW_ROUNDS); }
-        else setRound(r => r + 1);
+        else { setPhase('in'); setWrongAt(null); setRound(r => r + 1); } /* same render: the new car must never appear with phase 'out' (that painted it its ANSWER colour for a frame, then faded to grey) */
       });
     } else {
       setFirst(false); setWrongAt(i); ctx.record(cur.colour.w, false);
@@ -109,7 +109,7 @@ export function CarWash({ ctx }: { ctx: GameCtx }) {
   };
 
   if (done || !cur) return null; /* the game page shows the star screen */
-  const washed = phase === 'wash' || phase === 'out';
+  const washed = (phase === 'wash' || phase === 'out') && washedRound.current === round; /* belt and braces: only the car that was really washed shows paint */
   const paint = washed ? cur.colour.hex : DIRTY;
   const moving = phase === 'in' || phase === 'out';
   return (
