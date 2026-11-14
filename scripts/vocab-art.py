@@ -3554,6 +3554,251 @@ def _(a):
     k.draw(a)
     circ(a, 134, 40, 10, YELLOW); rr(a, 130, 49, 8, 6, 2, GRAY, shine=False)
 
+
+# ======================= Batch 10: MY THINGS (Grade 5) and PLACES (Grade 4), 2026-11-15 =======================
+# The words of the two groups that showed Microsoft's 3D emoji. Objects: one clay object, centred, lit from the
+# upper left. Places: the clay shop-front style of place-bakery / place-fire-station (building() + a sign that says
+# what the place is).
+
+@pic('obj-bag')
+def _(a):
+    shadow(a, cy=146, rx=50)
+    stroke(a, 'M56,62 C56,30 104,30 104,62', mix(RED, '#1A1430', .25), 8)
+    path(a, 'M34,62 L126,62 L134,140 L26,140Z', RED)
+    rr(a, 30, 62, 100, 10, 4, mix(RED, '#1A1430', .15), shine=False)
+    circ(a, 80, 98, 9, GOLD)
+
+@pic('obj-glove')
+def _(a):
+    shadow(a, cy=146, rx=52)
+    path(a, 'M40,132 C24,104 26,58 44,40 C52,32 62,38 60,50 C66,30 80,28 84,44 C90,30 104,34 102,50 C112,44 122,52 116,66 L110,108 C108,128 92,140 72,140 C58,140 46,138 40,132Z', '#B9772E')
+    for d in ('M60,50 L64,92', 'M84,44 L84,92', 'M102,52 L98,94'): stroke(a, d, '#8A5420', 2.4)
+    stroke(a, 'M44,120 Q72,128 104,114', '#E8C48A', 3)
+    circ(a, 120, 112, 16, WHITE); stroke(a, 'M110,100 Q118,112 110,124 M130,100 Q122,112 130,124', RED, 2)
+
+@pic('obj-soccer-shoes')
+def _(a):
+    shadow(a, cy=136, rx=62)
+    path(a, 'M20,118 C20,96 30,78 52,74 L76,70 C88,68 92,58 102,58 L118,60 C124,72 134,90 142,104 C146,114 140,122 128,122 L28,124 C22,124 20,122 20,118Z', BLUE)
+    path(a, 'M20,118 L142,112 C144,120 140,126 128,126 L28,128 C22,128 20,124 20,118Z', WHITE)
+    for x in (34, 54, 78, 102, 124): rr(a, x - 4, 126, 8, 8, 2, '#3A3550', shine=False)
+    stroke(a, 'M80,74 L96,82 M86,70 L102,78 M92,66 L106,74', WHITE, 2.6)
+    path(a, 'M108,92 L132,92 L136,100 L112,102Z', YELLOW, flat=True)
+
+@pic('obj-comic-book')
+def _(a):
+    shadow(a, cy=146, rx=48)
+    rr(a, 32, 22, 96, 118, 6, RED); rr(a, 32, 22, 12, 118, 4, mix(RED, '#1A1430', .25), shine=False)
+    star(a, 86, 72, 34, YELLOW, pts=10, inner=.62)
+    text(a, 86, 80, 'POW!', 20, RED)
+    rr(a, 52, 116, 64, 14, 4, WHITE, shine=False)
+
+@pic('obj-dictionary')
+def _(a):
+    shadow(a, cy=146, rx=52)
+    rr(a, 28, 28, 104, 112, 8, ORANGE)
+    rr(a, 120, 34, 14, 100, 4, '#FFF4DC', shine=False)
+    for y in (46, 52, 120, 126): rr(a, 28, y, 92, 3, 1, mix(ORANGE, '#1A1430', .2), shine=False, flat=True)
+    text(a, 74, 86, 'ABC', 22, WHITE); text(a, 74, 108, 'あいう', 16, WHITE)
+
+@pic('obj-treasure')
+def _(a):
+    shadow(a, cy=146, rx=60)
+    rr(a, 24, 82, 112, 60, 8, BROWN)
+    path(a, 'M24,84 Q80,34 136,84Z', mix(BROWN, '#FFFFFF', .12))
+    for (x, y, c) in ((50, 80, GOLD), (66, 70, GOLD), (82, 66, GOLD), (98, 70, GOLD), (112, 80, GOLD), (74, 78, RED), (94, 80, BLUE)): circ(a, x, y, 8, c)
+    path(a, 'M80,52 L90,62 L80,74 L70,62Z', '#7CE0F0')
+    rr(a, 24, 98, 112, 8, 3, GOLD, shine=False); rr(a, 72, 96, 16, 20, 3, GOLD)
+    sparkle(a, 120, 46, 8); sparkle(a, 34, 56, 5)
+
+@pic('obj-sticker')
+def _(a):
+    shadow(a, cy=140, rx=48)
+    star(a, 80, 82, 54, YELLOW, pts=5, inner=.5)
+    a.add('<path d="M104,108 L122,126 L104,126Z" fill="#FFFFFF"/>')
+    stroke(a, 'M104,108 L122,126', mix(YELLOW, '#1A1430', .3), 2)
+    a.add(f'<circle cx="70" cy="80" r="3.6" fill="{INK}"/><circle cx="90" cy="80" r="3.6" fill="{INK}"/>'); stroke(a, 'M72,92 Q80,98 88,92', INK, 2.6)
+
+@pic('obj-ticket')
+def _(a):
+    shadow(a, cy=134, rx=60)
+    a.add('<g transform="rotate(-12 80 86)">')
+    path(a, 'M18,56 L142,56 L142,74 A10,10 0 0 0 142,98 L142,116 L18,116 L18,98 A10,10 0 0 0 18,74Z', ORANGE)
+    for y in range(60, 114, 8): rr(a, 104, y, 3, 4, 1.5, '#FFFFFF', shine=False, flat=True)
+    star(a, 60, 86, 14, YELLOW); text(a, 124, 92, '1', 18, WHITE)
+    a.add('</g>')
+
+@pic('obj-watch')
+def _(a):
+    shadow(a, cy=146, rx=36)
+    rr(a, 64, 14, 32, 132, 12, TEAL)
+    circ(a, 80, 80, 34, GRAY); circ(a, 80, 80, 27, WHITE)
+    a.add(f'<path d="M80,80 V62 M80,80 L92,86" stroke="{INK}" stroke-width="3.4" stroke-linecap="round"/><circle cx="80" cy="80" r="3" fill="{INK}"/>')
+    for (x, y) in ((80, 58), (102, 80), (80, 102), (58, 80)): circ(a, x, y, 2, '#8E9AB5', shine=False)
+    rr(a, 112, 74, 8, 12, 3, GRAY, shine=False)
+
+@pic('obj-tv')
+def _(a):
+    shadow(a, cy=146, rx=56)
+    stroke(a, 'M64,20 L80,36 L96,16', '#8E9AB5', 3)
+    rr(a, 16, 36, 128, 90, 12, '#3A3550')
+    rr(a, 26, 46, 108, 70, 6, '#7CC8FF', shine=False)
+    path(a, 'M26,100 Q60,84 90,96 Q112,104 134,92 L134,110 Q134,116 128,116 L32,116 Q26,116 26,110Z', GREEN, flat=True)
+    circ(a, 108, 66, 9, YELLOW, shine=False)
+    rr(a, 50, 128, 60, 10, 4, '#5A5470')
+
+@pic('obj-computer')
+def _(a):
+    shadow(a, cy=140, rx=64)
+    rr(a, 30, 26, 100, 72, 8, '#5A6582'); rr(a, 38, 34, 84, 56, 4, '#2B3A5C', shine=False)
+    text(a, 80, 70, '&lt;/&gt;', 22, '#7CE0A0')
+    path(a, 'M16,104 L144,104 L136,124 L24,124Z', '#B9C2D6')
+    rr(a, 66, 108, 28, 6, 3, '#9AA4BC', shine=False)
+
+@pic('obj-smartphone')
+def _(a):
+    shadow(a, cy=146, rx=40)
+    rr(a, 46, 14, 68, 130, 14, '#3A3550'); rr(a, 52, 26, 56, 104, 6, '#E8F1FF', shine=False)
+    for (i, c) in enumerate((RED, YELLOW, GREEN, BLUE, PURPLE, ORANGE)):
+        rr(a, 58 + (i % 3) * 16, 36 + (i // 3) * 18, 12, 12, 3, c, shine=False)
+    rr(a, 70, 136, 20, 4, 2, '#8E9AB5', shine=False)
+
+@pic('obj-bed')
+def _(a):
+    shadow(a, cy=146, rx=66)
+    rr(a, 14, 50, 14, 92, 5, WOOD); rr(a, 132, 82, 14, 60, 5, WOOD)
+    rr(a, 20, 92, 120, 26, 6, WHITE)
+    rr(a, 28, 76, 34, 20, 9, '#DCEBFF')
+    path(a, 'M52,90 L140,90 L140,118 L52,118Z', BLUE)
+    for x in (70, 92, 114): circ(a, x, 104, 3, '#9FC4FF', shine=False)
+    stroke(a, 'M118,40 h10 l-10,10 h10', '#9AA7C7', 2.6); stroke(a, 'M132,26 h7 l-7,7 h7', '#9AA7C7', 2.2)
+
+# --- places ---
+def windows(a, xs, ys, w=16, h=14):
+    for x in xs:
+        for y in ys: rr(a, x, y, w, h, 3, '#9FD3FF', shine=False, flat=True)
+
+@pic('place-school')
+def _(a):
+    shadow(a, cy=148, rx=68)
+    building(a, 12, 64, 136, 82, '#FFF1D6', '#C2503F')
+    rr(a, 62, 28, 36, 42, 5, '#FFF1D6'); path(a, 'M56,30 L80,14 L104,30Z', '#C2503F')
+    circ(a, 80, 46, 11, WHITE); a.add(f'<path d="M80,46 V39 M80,46 L85,49" stroke="{INK}" stroke-width="2.4" stroke-linecap="round"/>')
+    windows(a, (22, 44, 104, 126), (78, 104))
+    rr(a, 66, 98, 28, 48, 3, '#8A5A3B')
+
+@pic('place-library')
+def _(a):
+    shadow(a, cy=148, rx=66)
+    building(a, 14, 56, 132, 90, '#E6ECF8', NAVY)
+    path(a, 'M80,40 L54,30 L54,52 L80,60Z', WHITE); path(a, 'M80,40 L106,30 L106,52 L80,60Z', '#F6F3EE')
+    rr(a, 22, 74, 40, 44, 3, '#9FD3FF', shine=False, flat=True); rr(a, 98, 74, 40, 44, 3, '#9FD3FF', shine=False, flat=True)
+    for (x, c) in ((26, RED), (32, GREEN), (38, YELLOW), (44, BLUE), (50, PURPLE), (102, ORANGE), (108, TEAL), (114, RED), (120, BLUE), (126, GREEN)): rr(a, x, 96, 5, 22, 1.5, c, shine=False)
+    rr(a, 66, 96, 28, 50, 3, '#5B4A7A')
+
+@pic('place-hospital')
+def _(a):
+    shadow(a, cy=148, rx=66)
+    building(a, 18, 40, 124, 106, WHITE, '#7CC8FF')
+    rr(a, 62, 50, 36, 36, 6, RED); a.add('<path d="M80,56 v24 M68,68 h24" stroke="#fff" stroke-width="7" stroke-linecap="round"/>')
+    windows(a, (28, 114), (52, 76)); windows(a, (28, 52, 92, 114), (100,))
+    rr(a, 64, 104, 32, 42, 3, '#9FD3FF')
+
+@pic('place-station')
+def _(a):
+    shadow(a, cy=148, rx=68)
+    path(a, 'M8,60 L80,34 L152,60Z', '#5C6F9E'); rr(a, 16, 58, 128, 10, 3, '#7A8AB8', shine=False)
+    for x in (24, 136): line(a, x, 66, x, 124, '#8E9AB5', 5, hi=False)
+    circ(a, 80, 50, 8, WHITE)
+    rr(a, 18, 84, 124, 44, 14, GREEN); rr(a, 26, 92, 108, 16, 4, '#CFEFFF', shine=False, flat=True)
+    for x in (52, 80, 108): rr(a, x - 1, 92, 2, 16, 1, GREEN, shine=False, flat=True)
+    circ(a, 46, 130, 7, INK, shine=False); circ(a, 114, 130, 7, INK, shine=False)
+    rr(a, 8, 136, 144, 8, 2, '#B9C2D6', shine=False)
+
+@pic('place-post-office')
+def _(a):
+    shadow(a, cy=148, rx=66)
+    building(a, 14, 50, 112, 96, '#FFF4DC', RED)
+    rr(a, 44, 18, 52, 30, 6, RED); text(a, 70, 42, '〒', 26, WHITE)
+    windows(a, (24, 98), (68,), 18, 18)
+    rr(a, 52, 96, 34, 50, 3, '#8A5A3B')
+    rr(a, 120, 96, 26, 50, 6, RED); rr(a, 116, 90, 34, 10, 4, mix(RED, '#1A1430', .2)); rr(a, 124, 106, 18, 4, 2, '#3A3550', shine=False, flat=True)
+
+@pic('place-supermarket')
+def _(a):
+    shadow(a, cy=148, rx=70)
+    rr(a, 8, 56, 144, 90, 6, '#F6F3EE')
+    path(a, 'M4,56 L156,56 L160,76 L0,76Z', GREEN)
+    for i in range(8): path(a, f'M{6 + i * 19},56 L{15 + i * 19},56 L{17 + i * 19},76 L{4 + i * 19},76Z', '#FFFFFF', flat=True)
+    rr(a, 48, 18, 64, 32, 7, GREEN)
+    stroke(a, 'M62,26 h6 l6,14 h22 l4,-10 h-28', WHITE, 2.6); circ(a, 78, 44, 2.6, WHITE, shine=False); circ(a, 92, 44, 2.6, WHITE, shine=False)
+    rr(a, 16, 86, 80, 40, 4, '#FFF6E8', flat=True)
+    for (x, c) in ((26, RED), (40, ORANGE), (54, YELLOW), (68, GREEN), (82, RED)): circ(a, x, 116, 6, c)
+    rr(a, 104, 84, 40, 62, 3, '#9FD3FF')
+
+@pic('place-convenience-store')
+def _(a):
+    shadow(a, cy=148, rx=66)
+    rr(a, 12, 52, 136, 94, 6, WHITE)
+    for (y, c) in ((52, ORANGE), (60, GREEN), (68, BLUE)): rr(a, 12, y, 136, 8, 2, c, shine=False, flat=True)
+    rr(a, 52, 18, 56, 30, 7, BLUE); text(a, 80, 41, '24', 22, WHITE)
+    rr(a, 20, 84, 76, 50, 4, '#CFEFFF', shine=False, flat=True)
+    for y in (96, 112): rr(a, 24, y, 68, 3, 1, '#9AB8D8', shine=False, flat=True)
+    rr(a, 104, 84, 36, 62, 3, '#9FD3FF')
+
+@pic('place-bank')
+def _(a):
+    shadow(a, cy=148, rx=66)
+    path(a, 'M10,56 L80,22 L150,56Z', '#C9CFD8'); circ(a, 80, 44, 10, GOLD); text(a, 80, 49, '¥', 13, WHITE)
+    rr(a, 16, 56, 128, 10, 3, '#B9C2D6')
+    for x in (28, 54, 98, 124): rr(a, x - 6, 68, 12, 66, 3, '#EEF1F7')
+    rr(a, 66, 84, 28, 50, 3, '#5C6F9E')
+    rr(a, 10, 134, 140, 12, 3, '#B9C2D6')
+
+@pic('place-gym')
+def _(a):
+    shadow(a, cy=148, rx=68)
+    path(a, 'M10,146 L10,74 Q80,18 150,74 L150,146Z', '#F2E1C8')
+    path(a, 'M6,76 Q80,14 154,76 L154,84 Q80,26 6,84Z', '#5C6F9E')
+    windows(a, (22, 122), (90,)); rr(a, 60, 96, 40, 50, 3, '#8A5A3B')
+    circ(a, 80, 64, 16, ORANGE); stroke(a, 'M64,64 h32 M80,48 v32 M69,52 Q78,64 69,76 M91,52 Q82,64 91,76', mix(ORANGE, '#1A1430', .35), 1.8)
+
+@pic('place-pool')
+def _(a):
+    shadow(a, cy=140, rx=70)
+    rr(a, 8, 54, 144, 84, 12, '#E9EEF6')
+    rr(a, 16, 62, 128, 68, 8, '#6CC0F5')
+    for y in (84, 106): stroke(a, f'M18,{y} H142', '#FFFFFF', 3)
+    for y in (84, 106):
+        for x in range(26, 140, 14): circ(a, x, y, 2.6, RED, shine=False)
+    stroke(a, 'M128,40 V70 M140,40 V70 M128,50 h12 M128,60 h12', '#8E9AB5', 3)
+    a.add('<circle cx="52" cy="98" r="11" fill="none" stroke="#F0605D" stroke-width="7"/>'); a.add('<path d="M41,98 h4 M59,98 h4 M52,87 v4 M52,105 v4" stroke="#fff" stroke-width="7"/>')
+
+@pic('place-shrine')
+def _(a):
+    shadow(a, cy=148, rx=66)
+    path(a, 'M74,72 L108,58 L142,72Z', '#5C4A3A'); rr(a, 82, 72, 52, 44, 4, '#E9D4B4')
+    rr(a, 100, 86, 16, 30, 2, '#8A5A3B', shine=False)
+    line(a, 30, 56, 30, 144, RED, 9); line(a, 82, 56, 82, 144, RED, 9)
+    path(a, 'M10,40 Q56,50 102,40 L100,52 Q56,60 12,52Z', '#2B2140')
+    rr(a, 18, 62, 76, 8, 2, RED)
+    rr(a, 50, 50, 12, 14, 2, '#2B2140', shine=False)
+
+@pic('place-flower-shop')
+def _(a):
+    shadow(a, cy=148, rx=66)
+    rr(a, 14, 54, 132, 92, 6, '#FFF4F8')
+    path(a, 'M10,54 L150,54 L156,74 L4,74Z', PINK)
+    for i in range(7): path(a, f'M{14 + i * 20},54 L{24 + i * 20},54 L{26 + i * 20},74 L{12 + i * 20},74Z', '#FFFFFF', flat=True)
+    rr(a, 50, 18, 60, 30, 7, PINK); circ(a, 80, 33, 5, YELLOW, shine=False)
+    for ang in range(0, 360, 60):
+        import math as _m
+        circ(a, 80 + 9 * _m.cos(_m.radians(ang)), 33 + 9 * _m.sin(_m.radians(ang)), 4.5, WHITE, shine=False)
+    for (x, c) in ((30, RED), (56, YELLOW), (82, PURPLE)):
+        rr(a, x - 10, 118, 20, 26, 3, '#7FA6C9')
+        for d in (-6, 0, 6): line(a, x + d * .4, 118, x + d, 104, GREEN, 2.4, hi=False); circ(a, x + d, 102, 5, c, shine=False)
+    rr(a, 104, 84, 34, 62, 3, '#9FD3FF')
+
 # Each picture's visible drawing bounds (x0, y0, x1, y1) in the 160 box, measured from the rendered pixels
 # (strokes and the soft shadow included). The frame (viewBox) becomes the smallest square around them plus PAD,
 # so a picture fills its card like a 3D emoji does. Members of a SET share one frame, so they stay the same size.
@@ -3725,6 +3970,32 @@ FIT = {
     'act-clean': (24.5, 26, 146.5, 160),
     'act-ride': (20.5, 44, 139.5, 159),
     'act-study': (20.5, 30, 144, 159),
+    # Batch 10 (2026-11-15), measured with scripts/fit-measure.py
+    'obj-bag': (26, 34, 134, 155),
+    'obj-glove': (28.5, 33, 136, 155),
+    'obj-soccer-shoes': (18.5, 58, 143, 145),
+    'obj-comic-book': (32, 22, 128, 155),
+    'obj-dictionary': (28, 28, 134, 155),
+    'obj-treasure': (20.5, 38, 139.5, 155),
+    'obj-sticker': (28.5, 28, 131.5, 149),
+    'obj-ticket': (13, 44, 147, 143),
+    'obj-watch': (44, 14, 120, 155),
+    'obj-tv': (16, 14.5, 144, 155),
+    'obj-computer': (16, 26, 144, 149),
+    'obj-smartphone': (40, 14, 120, 155),
+    'obj-bed': (14, 25, 146, 155),
+    'place-school': (8, 14, 152, 157),
+    'place-library': (10, 30, 150, 157),
+    'place-hospital': (14, 22.5, 146, 157),
+    'place-station': (8, 34, 152, 157),
+    'place-post-office': (10, 18, 150, 157),
+    'place-supermarket': (0, 18, 160, 157),
+    'place-convenience-store': (12, 18, 148, 157),
+    'place-bank': (10, 22, 150, 157),
+    'place-gym': (6, 45, 154, 157),
+    'place-pool': (8, 38.5, 152, 149),
+    'place-shrine': (10, 40, 145, 157),
+    'place-flower-shop': (4, 18, 156, 157),
 }
 FIT_SETS = [
     ('pos-in', 'pos-on', 'pos-under', 'pos-by'),

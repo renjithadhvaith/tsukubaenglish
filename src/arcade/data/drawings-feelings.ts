@@ -5,6 +5,7 @@
    so a teacher's own different picture is kept. Style rules: docs/PICTURE-STYLE-GUIDE.md. */
 import { ink, COLORS } from './drawings';
 import { JOB_DRAWINGS, JOB_EMOJI } from './drawings-jobs';
+import { PLACE_DRAWINGS, PLACE_EMOJI } from './drawings-places';
 
 const { art, f, w, o, k, col, c, e, p, star } = ink;
 const { INK, Y, SKIN, WHITE, RED, BLUE, PINK } = COLORS;
@@ -156,6 +157,6 @@ export const IMPRESSION_EMOJI: Record<string, string[]> = {
 };
 /** every word-level drawing: word → { drawing, the emoji it replaces } */
 export const WORD_DRAWINGS: Record<string, { svg: string; emoji: string[] }> = {};
-for (const [w2, svg] of Object.entries({ ...FEELING_DRAWINGS, ...IMPRESSION_DRAWINGS, ...JOB_DRAWINGS })) {
-  const em = FEELING_EMOJI[w2] || IMPRESSION_EMOJI[w2] || JOB_EMOJI[w2]; if (em) WORD_DRAWINGS[w2] = { svg, emoji: em };
+for (const [w2, svg] of Object.entries({ ...FEELING_DRAWINGS, ...IMPRESSION_DRAWINGS, ...JOB_DRAWINGS, ...PLACE_DRAWINGS })) {
+  const em = FEELING_EMOJI[w2] || IMPRESSION_EMOJI[w2] || JOB_EMOJI[w2] || PLACE_EMOJI[w2]; if (em) WORD_DRAWINGS[w2] = { svg, emoji: em };
 }
