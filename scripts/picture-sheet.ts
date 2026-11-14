@@ -22,7 +22,7 @@ const inline = (u: string) => {
 };
 const cell = (s: any, p: string) => s.k === 'plain' ? `<div class="pic txt">${p}</div>`
   : `<div class="pic${s.k === 'ph' ? ' ph' : ''}">${(s.k === 'bg' ? s.urls : [s.url]).map((u: string) => `<img src="${inline(u)}">`).join('')}</div>`;
-const name = (groupRows.length ? args.join('-') : args.slice(0, 3).join('-')).toLowerCase().replace(/[^a-z0-9-]+/g, '-');
+const name = (groupRows.length ? args.join('-') : args.slice(0, 3).join('-')).toLowerCase().replace(/[^a-z0-9-]+/g, '-').replace(/^-+|-+$/g, '');
 const html = `<!doctype html><meta charset="utf-8"><title>Contact sheet · ${args.join(' ')}</title>
 <style>body{font-family:system-ui,sans-serif;margin:24px;background:#F4F7FF;color:#1d1b2e}h1{font-size:20px}
 .row{display:grid;grid-template-columns:110px repeat(${list.length},1fr);gap:8px;align-items:center;margin:8px 0}

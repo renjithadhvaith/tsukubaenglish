@@ -14,8 +14,8 @@ Total size 37.3 MB. Files that are not real WebP: none.
 Registry entries with no file: 1f3f4-e0067_e0062_e0065_e006e_e0067, 1f3f4-e0067_e0062_e0073_e0063_e0074, 1f3f4-e0067_e0062_e0077_e006c_e0073 (duplicate flag codes written with "_"; the app never asks for them, and the "-" versions exist).
 
 ## 2. 🧸 Our clay pictures (`public/vocab`, `data/vocabEmoji.ts`, made by `scripts/vocab-art.py`)
-212 SVG files, 195 linked to words. Linked but missing: none.
-On disk but not linked (kept, not shown): place-antarctica.svg, obj-drone.svg, feel-thirsty.svg, obj-lily.svg, obj-pound.svg, feel-excited.svg, obj-liver.svg, obj-itch.svg, obj-fig.svg, obj-coal.svg, feel-nervous.svg, feel-busy.svg, feel-hungry.svg, obj-boss.svg, obj-lighter.svg, obj-ankle.svg, feel-bored.svg.
+228 SVG files, 203 linked to words. Linked but missing: none.
+On disk but not linked (kept, not shown): adj-famous.svg, place-antarctica.svg, obj-drone.svg, feel-thirsty.svg, idea-popular.svg, obj-lily.svg, obj-pound.svg, feel-excited.svg, obj-liver.svg, obj-itch.svg, obj-fig.svg, obj-coal.svg, feel-nervous.svg, idea-fun.svg, adj-interesting.svg, adj-international.svg, adj-wonderful.svg, feel-busy.svg, feel-hungry.svg, obj-boss.svg, obj-lighter.svg, adj-exciting.svg, adj-beautiful.svg, obj-ankle.svg, feel-bored.svg.
 
 ## 3. ✏️ Drawings (`data/drawings*.ts`)
 518 emoji drawings + 82 JHS drawings + 14 feelings-set drawings (word-level).
@@ -36,8 +36,8 @@ Stand-ins (picture still missing): ✏️ 0 · 🧊 0.
 | Shown | Rows |
 |---|---|
 | text only | 992 |
-| fluent | 528 |
-| our clay | 246 |
+| fluent | 519 |
+| our clay | 255 |
 | clay card above text | 118 |
 | fluent above text | 85 |
 
@@ -47,7 +47,7 @@ shown alone, exactly as in 😀 mode. It is never filled with another style's pi
 ## 5. 🧊 3D queue: word groups that mix our clay with Fluent 3D
 Both are 3D, but they are two artists. To make a group look like one set, draw the rest of the group in clay
 (scripts/vocab-art.py, one batch per group, contact sheet first) and link it in data/vocabEmoji.ts.
-40 of 100 groups mix them:
+39 of 100 groups mix them:
 
 | Group | Our clay | Fluent 3D |
 |---|---|---|
@@ -58,10 +58,9 @@ Both are 3D, but they are two artists. To make a group look like one set, draw t
 | Grade 5 · Action words | 11: want, play, jump, catch, cook, have … (+5) | 9: spell, like, listen, walk, run, dance … (+3) |
 | Grade 6 · World | 10: Asia, Africa, Europe, Oceania, North America, South America … (+4) | 5: Japan, America, the U.K., France, Australia |
 | Grade 5 · Fun and play | 9: camping, fishing, hiking, reading, drawing, jogging … (+3) | 5: dancing, shopping, playing the piano, playing video games, seeing movies |
-| Grade 5 · How was it? | 8: wonderful, beautiful, interesting, exciting, famous, popular … (+2) | 8: bad, nice, amazing, fantastic, cool, cute … (+2) |
 | Grade 5 · My things | 7: bat, racket, glass, mug, present, tablet … (+1) | 13: bag, glove, soccer shoes, comic book, dictionary, treasure … (+7) |
+| Grade 5 · Talk tools | 6: Sorry? / Pardon?, Cool., Great., You’re welcome., Excuse me., Me, too. | 20: Hello., Hi., How are you?, I’m good., How about you?, Good job. … (+14) |
 | Grade 4 · Places | 5: park, bakery, restaurant, fire station, police box | 12: school, library, hospital, station, post office, supermarket … (+6) |
-| Grade 5 · Talk tools | 5: Sorry? / Pardon?, Great., You’re welcome., Excuse me., Me, too. | 21: Hello., Hi., How are you?, I’m good., How about you?, Cool. … (+15) |
 | Grade 5 · Body | 5: head, shoulder, knee, neck, toe | 10: hair, face, hand, arm, eye, ear … (+4) |
 | Grade 6 · School events | 5: volunteer day, school festival, evacuation drill, memory, entrance ceremony | 9: field trip, school trip, chorus contest, drama festival, music festival, sports day … (+3) |
 | Grade 4 · School supplies | 4: eraser, glue, pencil case, calculator | 4: crayons, paper clip, textbook, calendar |

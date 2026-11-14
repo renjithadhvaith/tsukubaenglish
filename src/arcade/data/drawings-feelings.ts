@@ -97,3 +97,64 @@ export const FEELING_EMOJI: Record<string, string[]> = {
 };
 /** the 14 feelings of Let’s Try 1 Unit 2 (the first set); FEELING_EMOJI also has good, nervous and busy */
 export const FEELINGS = Object.keys(FEELING_EMOJI).slice(0, 14);
+
+/* ✏️ "How was it?" (感想・様子) set, Nov 2026: the same drawn child reacts to something (Reference B's idea: a
+   person showing the feeling of each word). Keyed by word, like the feelings above. */
+const star5 = (x: number, y: number, r2: number, cl = Y) => f(cl, star(x, y, r2, r2 * 0.45));
+const heartP = (x: number, y: number, s2: number, cl = PINK) => f(cl, p(`M${x} ${y + s2 * 0.9} C${x - s2 * 1.5} ${y} ${x - s2 * 0.8} ${y - s2 * 1.2} ${x} ${y - s2 * 0.4} C${x + s2 * 0.8} ${y - s2 * 1.2} ${x + s2 * 1.5} ${y} ${x} ${y + s2 * 0.9} Z`));
+const upV = arm('M38 76 Q24 62 22 42', 22, 41).concat(arm('M82 76 Q96 62 98 42', 98, 41));
+const rightUp = (hx: number, hy: number) => arm('M38 75 Q29 84 30 94', 30, 94).concat(arm(`M82 76 Q${(82 + hx) / 2 + 6} ${(76 + hy) / 2 + 6} ${hx} ${hy}`, hx, hy));
+export const IMPRESSION_DRAWINGS: Record<string, string> = {
+  bad: kid({ brows: [o(p('M48 37 L56 35 M72 37 L64 35'))], mouth: [o(p('M54 54 Q60 49 66 54'))], cheeks: '#D8D8E6',
+    arms: arm('M38 75 Q29 84 30 94', 30, 94).concat([col(INK, 10.5, p('M82 76 Q90 74 94 70')), col(SHIRT, 6, p('M82 76 Q90 74 94 70'))]),
+    front: [f(SKIN, p('M88 62 L104 62 Q108 62 108 66 L108 72 Q108 76 104 76 L100 76 L100 92 Q100 96 96 96 Q92 96 92 92 L92 76 L88 76 Q84 76 84 72 L84 66 Q84 62 88 62 Z')), o(p('M90 67 L102 67 M90 71 L102 71'))],
+    extra: [f('#C9CFD8', c(16, 16, 8), c(28, 12, 10), c(38, 17, 7))] }),
+  nice: kid({ eyes: happyEyes, arms: rightUp(94, 54), front: [o(p('M94 52 L98 20')), f(PINK, c(98, 12, 4), c(104, 16, 4), c(102, 23, 4), c(94, 23, 4), c(92, 16, 4)), f(Y, c(98, 18, 3)), f(SKIN, c(94, 54, 5))],
+    extra: [heartP(20, 26, 5), heartP(110, 40, 4)] }),
+  amazing: kid({ eyes: wideEyes, brows: [o(p('M47 32 Q53 28 58 32 M62 32 Q67 28 73 32'))], mouth: [f(MOUTH, e(60, 55, 4.5, 5.5))],
+    arms: arm('M38 76 Q32 62 40 52', 41, 52).concat(arm('M82 76 Q88 62 80 52', 79, 52)),
+    extra: [col('#FF9F43', 3, p('M104 6 L104 14 M104 28 L104 36 M90 21 L98 21 M110 21 L118 21 M94 11 L99 16 M109 26 L114 31 M114 11 L109 16 M99 26 L94 31')), sparkle(18, 26, 0.8)] }),
+  fantastic: kid({ eyes: [f(Y, star(53, 44, 4.5, 2)), f(Y, star(67, 44, 4.5, 2)), o(star(53, 44, 4.5, 2), star(67, 44, 4.5, 2))], mouth: openSmile(9, 12), arms: upV,
+    extra: [f('#B8834F', p('M92 80 L118 80 L118 98 L92 98 Z')), f('#FFC83D', c(98, 78, 4), c(106, 76, 4.5), c(113, 78, 4)), f('#D9A35B', p('M92 80 L118 80 L116 72 Q105 64 94 72 Z')), sparkle(14, 74, 0.7)] }),
+  wonderful: kid({ eyes: wideEyes, mouth: openSmile(8, 11), arms: arm('M38 76 Q24 70 16 60', 16, 59).concat(arm('M82 76 Q96 70 104 60', 104, 59)),
+    extra: [sparkle(20, 24, 1.1), sparkle(100, 20, 1.1), sparkle(30, 44, 0.6), sparkle(94, 40, 0.6)] }),
+  beautiful: kid({ eyes: [o(p('M49 45 Q53 48 57 45 M63 45 Q67 48 71 45'))], arms: arm('M38 76 Q26 70 28 58', 28, 57).concat(arm('M82 75 Q91 84 90 94', 90, 94)),
+    front: [col('#36C27A', 3, p('M28 56 L30 36')), f('#36C27A', p('M29 48 Q20 46 20 40 Q27 41 29 48 Z')), f(RED, p('M22 30 Q30 14 38 30 Q38 38 30 40 Q22 38 22 30 Z')), o(p('M26 29 Q30 23 34 29 M28 33 Q30 30 32 33')), f(SKIN, c(28, 57, 5))],
+    extra: [sparkle(16, 16, 0.8), sparkle(98, 22, 1), sparkle(46, 18, 0.5)] }),
+  cool: kid({ eyes: [k(p('M46 40 L57 40 Q58 46 52 48 Q46 47 46 40 Z M63 40 L74 40 Q74 47 68 48 Q62 46 63 40 Z')), o(p('M57 41 L63 41'))], mouth: [o(p('M54 52 Q61 55 67 50'))],
+    arms: rightUp(80, 40), extra: [sparkle(102, 18, 0.9)] }),
+  cute: kid({ eyes: happyEyes, arms: arm('M38 76 Q42 86 50 86', 50, 86).concat(arm('M82 76 Q78 86 70 86', 70, 86)),
+    front: [f('#C9CFD8', e(60, 86, 12, 9)), f('#C9CFD8', c(60, 74, 9), p('M52 70 L53 61 L58 67 Z M68 70 L67 61 L62 67 Z')), k(c(56.5, 74, 1.4), c(63.5, 74, 1.4)), o(p('M58 78 Q60 80 62 78')), f(SKIN, c(50, 86, 5), c(70, 86, 5))],
+    extra: [heartP(98, 26, 6), heartP(108, 46, 4)] }),
+  favorite: kid({ eyes: happyEyes, mouth: openSmile(6, 8), arms: arm('M38 76 Q42 84 48 84', 48, 84).concat(arm('M82 76 Q78 84 72 84', 72, 84)),
+    front: [f(BLUE, p('M46 70 L74 70 L74 98 L46 98 Z')), w('#2F6DB5', p('M46 70 L51 70 L51 98 L46 98 Z')), heartP(62, 82, 5, WHITE), f(SKIN, c(48, 84, 5), c(72, 84, 5))],
+    extra: [heartP(100, 24, 7, RED), sparkle(20, 30, 0.7)] }),
+  interesting: kid({ brows: [o(p('M48 35 L56 33 M64 37 L72 37'))], mouth: [o(p('M55 52 Q61 54 66 51'))], arms: rightUp(88, 62),
+    front: [o(p('M88 62 L96 52')), f('#E4F4FF', c(102, 44, 10)), o(c(102, 44, 10)), f(RED, e(104, 46, 4, 3)), k(c(102, 45, 0.9), c(106, 47, 0.9)), f(SKIN, c(88, 62, 5))],
+    extra: [f(Y, p('M20 10 Q28 10 28 20 Q28 26 23 28 L23 32 L17 32 L17 28 Q12 26 12 20 Q12 10 20 10 Z'))] }),
+  exciting: kid({ eyes: happyEyes, mouth: openSmile(9, 12), arms: arm('M38 76 Q24 62 22 42', 22, 41).concat(arm('M82 76 Q92 64 94 50', 94, 50)),
+    front: [f('#FF9F43', p('M90 54 L100 30 L108 40 Z')), w(Y, p('M94 46 L100 34 L102 38 Z'))],
+    extra: [w(RED, p('M104 16 L110 14 L111 19 L105 21 Z')), w(BLUE, p('M112 28 L118 26 L119 31 L113 33 Z')), w('#36C27A', p('M96 10 L101 6 L104 10 L99 14 Z')), w(PINK, c(116, 12, 2.5)), w(Y, c(10, 24, 2.5)), sparkle(30, 18, 0.6)] }),
+  famous: kid({ eyes: happyEyes, arms: rightUp(94, 50), extra: [star5(60, 8, 7), f('#3A3550', p('M6 30 L20 30 L20 40 L6 40 Z M100 66 L114 66 L114 76 L100 76 Z')), w(WHITE, c(13, 35, 2.5), c(107, 71, 2.5)), col('#FFC83D', 2.4, p('M22 26 L28 20 M24 34 L30 34 M102 62 L98 56 M116 64 L120 58'))] }),
+  popular: kid({ eyes: happyEyes, mouth: openSmile(7, 9), arms: down,
+    extra: [f('#FF9F43', p('M2 99 Q2 80 18 78 Q34 80 34 99 Z')), f(SKIN, c(18, 66, 11)), f('#8B5A2B', p('M7 64 Q8 52 18 52 Q29 52 29 64 Q23 58 18 58 Q13 58 7 64 Z')), k(c(14, 67, 1.6), c(22, 67, 1.6)), o(p('M15 71 Q18 74 21 71')),
+      f('#5B8DEF', p('M86 99 Q86 80 102 78 Q118 80 118 99 Z')), f(SKIN, c(102, 66, 11)), f('#3B2A20', p('M91 64 Q92 52 102 52 Q113 52 113 64 Q107 58 102 58 Q97 58 91 64 Z')), k(c(98, 67, 1.6), c(106, 67, 1.6)), o(p('M99 71 Q102 74 105 71')),
+      heartP(30, 30, 5), heartP(92, 26, 5, RED)] }),
+  colorful: kid({ eyes: happyEyes, mouth: openSmile(), arms: rightUp(92, 58),
+    extra: [o(p('M92 58 L92 36 M92 58 L102 30 M92 58 L110 40 M92 58 L84 30')), f(RED, e(92, 28, 6, 7.5)), f(Y, e(102, 22, 6, 7.5)), f('#36C27A', e(111, 34, 6, 7.5)), f(BLUE, e(83, 23, 6, 7.5)), f('#A57BFF', e(101, 40, 5, 6.5))] }),
+  international: kid({ eyes: happyEyes, mouth: openSmile(6, 8), arms: arm('M38 76 Q42 86 48 84', 48, 84).concat(arm('M82 76 Q78 86 72 84', 72, 84)),
+    front: [f(BLUE, c(60, 82, 15)), w('#36C27A', p('M50 74 Q56 70 60 76 Q56 82 50 80 Z M62 84 Q70 80 72 88 Q66 94 62 90 Z')), o(c(60, 82, 15)), f(SKIN, c(48, 84, 5), c(72, 84, 5))],
+    extra: [o(p('M10 8 Q60 0 110 8')), f(WHITE, p('M18 7 L28 6 L23 18 Z')), w(RED, c(23, 10, 2)), f(BLUE, p('M44 4 L54 3 L49 15 Z')), f('#36C27A', p('M66 3 L76 4 L71 15 Z')), f(RED, p('M92 6 L102 7 L97 18 Z'))] }),
+  fun: kid({ eyes: happyEyes, mouth: openSmile(9, 12), arms: upV,
+    extra: [o(p('M4 99 L4 34 M14 99 L14 34 M4 46 L14 46 M4 60 L14 60 M4 74 L14 74 M4 88 L14 88')), col(INK, 10, p('M14 34 Q22 36 24 56 Q26 80 32 98')), col('#FF6B6B', 6, p('M14 34 Q22 36 24 56 Q26 80 32 98')), f(Y, c(106, 82, 7)), sparkle(104, 62, 0.6)] }),
+};
+/** word → the emoji its "How was it?" drawing replaces (the units.ts emoji) */
+export const IMPRESSION_EMOJI: Record<string, string[]> = {
+  bad: ['👎'], nice: ['😊'], amazing: ['😲'], fantastic: ['🤩'], wonderful: ['✨'], beautiful: ['🌹'], cool: ['😎'], cute: ['🥰'],
+  favorite: ['💖'], interesting: ['🧐'], exciting: ['🎉'], famous: ['🏆'], popular: ['👥'], colorful: ['🌈'], international: ['🌐'], fun: ['😄'],
+};
+/** every word-level drawing: word → { drawing, the emoji it replaces } */
+export const WORD_DRAWINGS: Record<string, { svg: string; emoji: string[] }> = {};
+for (const [w2, svg] of Object.entries({ ...FEELING_DRAWINGS, ...IMPRESSION_DRAWINGS })) {
+  const em = FEELING_EMOJI[w2] || IMPRESSION_EMOJI[w2]; if (em) WORD_DRAWINGS[w2] = { svg, emoji: em };
+}
