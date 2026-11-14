@@ -107,7 +107,7 @@ export function HeadCoachTab({ K, legacyK, store, owner, onGo, onOpenGame, onMas
           <p><b>What improvement looks like:</b> {pr.looks}</p>
           {A.transfer && <p className="rm-warn">🔀 {A.transferText}</p>}
           {pr.evidence.length > 0 && <><p><b>From your own games</b> <span className="u-small">(red = what you played, green = better)</span></p>
-            <div className="rh-prior">{pr.evidence.slice(0, 3).map(e => <div key={e.id} className="rh-pcase"><Mini fen={e.fen} san={e.san} best={e.best} /><p className="u-small">{e.date} · {LBL[e.label] || '•'} {mv(e)}{e.best ? ` · better ${e.best}` : ''}<br />{e.text}</p>{canOpen(e.gid) && <button className="u-btn hc-tiny" onClick={() => onOpenGame!(e.gid)}>📂 Open this game</button>}{canOpen(e.gid) && onCinema && <button className="u-btn hc-tiny" onClick={() => onCinema(e.gid)}>🎬 Watch the story</button>}</div>)}</div></>}
+            <div className="rh-prior">{pr.evidence.slice(0, 3).map(e => <div key={e.id} className="rh-pcase"><Mini fen={e.fen} san={e.san} best={e.best} /><p className="u-small">{e.date} · {LBL[e.label] || '•'} {mv(e)}{e.best ? ` · better ${e.best}` : ''}<br />{e.text}</p>{canOpen(e.gid) && <div className="rh-pacts"><button className="u-btn hc-tiny" onClick={() => onOpenGame!(e.gid)}>📂 Open this game</button>{onCinema && <button className="u-btn hc-tiny" onClick={() => onCinema(e.gid)}>🎬 Watch the story</button>}</div>}</div>)}</div></>}
         </>}
         {pr.kind === 'insufficient' && <div className="u-row"><button className="u-btn" onClick={() => onGo('review')}>📥 Review a game</button><button className="u-btn" onClick={() => onGo('spar')}>⚔️ Play a sparring game</button></div>}
       </div>

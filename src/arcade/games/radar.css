@@ -425,8 +425,15 @@
 .rh-alert-h{ font-family:var(--u-display); font-weight:800; letter-spacing:.02em; margin:.1rem 0; }
 .rh-alert.repeated .rh-alert-h{ color:var(--u-bad); }
 .rh-prior{ display:flex; flex-wrap:wrap; gap:.5rem; margin:.3rem 0; }
-.rh-pcase{ display:flex; gap:.4rem; align-items:flex-start; flex:1 1 15rem; min-width:0; }
-.rh-pcase p{ margin:0; }
+/* 14 Nov 2026: one evidence case = board | text, the buttons in their own row under both (on a phone the two
+   buttons used to squeeze into a third column and the text became a one-word-wide strip). */
+.rh-pcase{ display:grid; grid-template-columns:minmax(7rem, 40%) minmax(0, 1fr); gap:.45rem .7rem; align-items:start;
+  flex:1 1 19rem; min-width:0; padding:.5rem; border-radius:14px; background:rgba(255,255,255,.55); }
+.rh-pcase > .rh-mini{ width:100%; min-width:0; }
+.rh-pcase p{ margin:0; min-width:0; overflow-wrap:anywhere; line-height:1.45; }
+.rh-pacts{ grid-column:1 / -1; display:flex; flex-wrap:wrap; gap:.4rem; }
+.rh-pacts .u-btn{ flex:1 1 9rem; margin-top:0; }
+@media (max-width: 380px){ .rh-pcase{ grid-template-columns:minmax(0, 1fr); } }
 .rh-mini{ flex:0 0 auto; width:min(9rem, 40vw); }
 .rh-mini .rb-frame.small{ width:100%; }
 .rh-rows{ list-style:none; padding:0; margin:.3rem 0; display:flex; flex-direction:column; gap:.3rem; }
@@ -586,3 +593,9 @@
 .ms-hist li{ display:grid; grid-template-columns:6rem 6rem 1fr; gap:.4rem; font-size:.9rem; padding:.2rem .45rem; border-radius:10px; background:var(--u-soft); } .ms-hist li .u-small{ grid-column:1 / -1; }
 .hc-blocks li.done{ opacity:.7; }
 @media (max-width:30rem){ .ms-grid{ grid-template-columns:1fr; } .ms-hist li{ grid-template-columns:1fr 1fr; } }
+
+/* 🔄 sync line + Backup sync box (14 Nov 2026) */
+.rb-sync{ margin:.35rem 0 .2rem; padding:.35rem .7rem; border-radius:999px; background:rgba(85,192,138,.12); display:inline-block; max-width:100%; }
+.rb-sync-bad{ background:rgba(240,96,93,.12); }
+.rb-linkbtn{ background:none; border:0; padding:0; color:#2f6fd6; font:inherit; font-weight:800; text-decoration:underline; cursor:pointer; }
+.rh-sync{ margin:.6rem 0; padding:.6rem .75rem; border-radius:14px; background:rgba(78,142,240,.08); }

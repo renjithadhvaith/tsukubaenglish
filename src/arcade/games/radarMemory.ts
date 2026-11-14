@@ -321,9 +321,10 @@ export function trainingOf(r: any, deck: any[]): { status: 'not in deck' | 'lear
 
 /* ---- backup ---- */
 /* ♟️ Head Coach (Nov 2026): coach.log = training sessions, coach.skills = mastery book, coach.prog = this week's programme */
-export const BACKUP_KEYS = ['games', 'mistakes', 'deck', 'stats', 'streak', 'mirror', 'archive', 'glog', 'rep', 'drills', 'blink', 'cc', 'li', 'lab', 'itd', 'coach.log', 'coach.skills', 'coach.prog', 'coach.legacy', 'mastery', 'theatre', 'cinema'];
-const CAP: Record<string, number> = { mistakes: MAX_RECS, archive: MAX_ARCHIVE, glog: MAX_LOG, games: 12, deck: 80, mirror: 500, 'coach.log': 200, lab: 400, itd: 400 };
-const ID_OF: Record<string, string> = { games: 'id', mistakes: 'id', deck: 'id', archive: 'id', mirror: 'gid', glog: 'gid', 'coach.log': 'id' };
+export const BACKUP_KEYS = ['games', 'mistakes', 'deck', 'stats', 'streak', 'mirror', 'archive', 'glog', 'rep', 'drills', 'blink', 'cc', 'li', 'lab', 'itd', 'coach.log', 'coach.skills', 'coach.prog', 'coach.legacy', 'mastery', 'theatre', 'cinema', 'nem', 'weeks', 'week'];
+/* 14 Nov 2026: nem / weeks / week (Nemesis results, weekly experiments) now travel too, so a sync carries everything */
+export const CAP: Record<string, number> = { mistakes: MAX_RECS, archive: MAX_ARCHIVE, glog: MAX_LOG, games: 12, deck: 80, mirror: 500, 'coach.log': 200, lab: 400, itd: 400 };
+export const ID_OF: Record<string, string> = { games: 'id', mistakes: 'id', deck: 'id', archive: 'id', mirror: 'gid', glog: 'gid', 'coach.log': 'id' };
 export function exportBackup(store: Store, K: (k: string) => string, profile: string): any {
   const data: Record<string, any> = {}; BACKUP_KEYS.forEach(k => { const v = store.get(K(k), undefined as any); if (v !== undefined && v !== null) data[k] = v; });
   return { app: 'blunder-radar', v: 2, at: new Date().toISOString(), profile, data };

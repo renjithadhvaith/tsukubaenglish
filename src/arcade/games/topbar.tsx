@@ -66,7 +66,9 @@ function applyLang() { const r = root(); if (r) r.classList.toggle('ua-en-only',
     const ef = document.createElement('style'); ef.id = 'ua-emoji-vars';
     ef.textContent = ':root:root{--u-emoji:"Apple Color Emoji","Segoe UI Emoji","Noto Color Emoji",sans-serif;'
       + '--u-body:Nunito,"Hiragino Maru Gothic ProN","Yu Gothic",Meiryo,system-ui,"Apple Color Emoji","Segoe UI Emoji","Noto Color Emoji",sans-serif;'
-      + '--u-display:Fredoka,"Trebuchet MS","Hiragino Maru Gothic ProN","Yu Gothic",Meiryo,"Apple Color Emoji","Segoe UI Emoji","Noto Color Emoji",sans-serif}';
+      /* 14 Nov 2026: system-ui BEFORE the emoji fonts. While Fredoka is still loading (or blocked), a device without
+         Trebuchet took the SPACE from the emoji font, whose space is very wide: "Pick   your   grade" on the iPad. */
+      + '--u-display:Fredoka,"Trebuchet MS","Hiragino Maru Gothic ProN","Yu Gothic",Meiryo,system-ui,"Apple Color Emoji","Segoe UI Emoji","Noto Color Emoji",sans-serif}';
     document.head.appendChild(ef);
   }
 })();

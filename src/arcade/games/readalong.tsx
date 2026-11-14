@@ -10,9 +10,10 @@ import { allEsQuiz } from '../data/esQuiz';
 import { speakLine, stopSpeech, canRecognize } from '../lib/speech';
 import {
   vpWords, vpPrefetch, estimateWords, getVoiceMode, setVoiceMode, voiceStatus, onVoiceChange,
-  loadAllVoices, voiceMisses, clearVoiceMisses, vpKnows, vkey, CHEER_LINES,
+  voiceKeys, loadAllVoices, voiceMisses, clearVoiceMisses, vpKnows, vkey, CHEER_LINES,
 } from '../lib/voicepack';
 import { voiceRow } from '../lib/pronounce';
+import { shortFixTsv } from '../lib/shortfix';
 import { useLocks } from '../lib/locks';
 import { sfx } from '../lib/sfx';
 import './readalong.css';
@@ -105,6 +106,15 @@ export function VoiceCard() {
     CHEER_LINES.forEach(t => { const k = vkey(t); if (k && !vpKnows(t)) m.set(k, t); }); /* v31: game cheers (Fun Zone) */
     return Array.from(m.entries()).filter(([k, t]) => !vpKnows(t) && k);
   }, [L.teacher, st.state, st.lines, copied]);
+  const downloadShortFix = () => {
+    const { tsv, count } = shortFixTsv(voiceKeys());
+    try {
+      const url = URL.createObjectURL(new Blob([tsv], { type: 'text/tab-separated-values;charset=utf-8' }));
+      const a = document.createElement('a'); a.href = url; a.download = 'voice-lines-short.tsv'; document.body.appendChild(a); a.click(); a.remove();
+      setTimeout(() => URL.revokeObjectURL(url), 4000);
+      setCopied('✅ voice-lines-short.tsv: ' + count + ' short lines (every unit word, ES and JHS, every letter). Upload it in step 6, REDO_UPLOADED on.');
+    } catch { setCopied('Download failed on this device. Try a computer.'); }
+  };
   const copy = async () => {
     const tsv = missing.map(([, t]) => voiceRow(t, 'extra')).join('\n'); /* key ⇥ extra ⇥ visible ⇥ speech (lib/pronounce.ts) */
     try { await navigator.clipboard.writeText(tsv); setCopied('✅ Copied ' + missing.length + ' lines. Paste them into the EXTRA box in step 6 of the voice notebook.'); }
@@ -125,6 +135,9 @@ export function VoiceCard() {
           <button className="ra-chip" onClick={() => { clearVoiceMisses(); setCopied(''); }}>🧹 Clear list</button></>}
         {copied && <div>{copied}</div>}
         {copied.startsWith('Copy failed') && <textarea readOnly className="ra-tsv" value={missing.map(([, t]) => voiceRow(t, 'extra')).join('\n')} />}
+        <div style={{ marginTop: '.45rem' }}>🗣️ Short words said wrong (“a green”, “Zai”)?{' '}
+          <button className="ra-chip" onClick={downloadShortFix}>⬇️ Short-word fix list</button>
+          <span> → voice notebook step 6 with REDO_UPLOADED ticked.</span></div>
       </div>}
     </div>
   );

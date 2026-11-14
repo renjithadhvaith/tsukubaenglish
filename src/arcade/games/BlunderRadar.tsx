@@ -36,6 +36,7 @@ import { MirrorStage, MirrorReport, StageBar } from './RadarMirror';
 import { HonestPanel, BatchTab, CoachView, BackupTab } from './RadarHonest';
 import { FamilyTree, RepeatNote } from './RadarTree';
 import { LabTab, ThreatTab, NemesisTab, ProgressTab } from './RadarGrow';
+import { syncSoon, syncOn, onSync } from './radarSync';
 import { buildRecords, saveRecords, logGame, archiveAdd, compactGame, pgnOf, today as todayStr } from './radarMemory';
 import { HeadCoachTab } from './RadarHeadCoach';
 import { MasteryTab } from './RadarMastery';
@@ -85,6 +86,16 @@ function Unlock({ hooks, need, title, ja, onOpen, onAnswer }: { hooks: Hooks; ne
   );
 }
 
+/* 🔄 one line on the home screen: is this device in sync with the others? */
+function SyncLine({ onBackup }: { onBackup: () => void }) {
+  const st = store.get<any>(K('sync.state'), null);
+  const hm = (iso: string) => { try { return new Date(iso).toLocaleString([], { month: 'numeric', day: 'numeric', hour: '2-digit', minute: '2-digit' }); } catch { return iso.slice(0, 16); } };
+  if (!syncOn(store, K)) return <p className="rb-sync u-small">☁️ This device only. <button className="rb-linkbtn" onClick={onBackup}>Set a passphrase in 💾 Backup</button> to see the same games on your laptop, phone and iPad.</p>;
+  if (st && st.busy) return <p className="rb-sync u-small" role="status">🔄 Syncing with your other devices…</p>;
+  if (st && st.error) return <p className="rb-sync u-small rb-sync-bad" role="status">⚠️ Sync: {st.error} <button className="rb-linkbtn" onClick={onBackup}>💾 Backup</button></p>;
+  return <p className="rb-sync u-small" role="status">☁️ In sync with your other devices{st && st.at ? ' · ' + hm(st.at) : ''}{st && st.got ? ` · ${st.got} new from another device` : ''}</p>;
+}
+
 /* ---------------- main ---------------- */
 type Result = { reviews: Record<number, Review>; saves: number; steps: { ok: number; all: number }; checked?: Record<number, boolean>; deep?: number };
 export default function BlunderRadar({ hooks }: { hooks: Hooks }) {
@@ -94,6 +105,15 @@ export default function BlunderRadar({ hooks }: { hooks: Hooks }) {
   const who = { teacherMode, teacher: !!(L && L.teacher), email: (L && L.auth && L.auth.email) || '' }; PREFIX = radarPrefix(who); const owner = profileOwner(who);
   sfSetTeacher(teacherMode);
   const [sf, setSf] = useState(sfStatus()); useEffect(() => sfOnStatus(setSf), []);
+  /* 🔄 14 Nov 2026: devices sync by themselves once a passphrase is set in 💾 Backup (radarSync.ts) */
+  const syncProfile = teacherMode ? 'teacher' : 'students'; const [, syncTick] = useState(0);
+  useEffect(() => onSync(() => syncTick(t => t + 1)), []);
+  useEffect(() => { if (screen === 'home' && L && L.teacher) void syncSoon(store, K, syncProfile); }, [screen, teacherMode, prof, L && L.teacher]); // eslint-disable-line react-hooks/exhaustive-deps
+  useEffect(() => {
+    if (!(L && L.teacher)) return;
+    const hide = () => { if (document.visibilityState === 'hidden') void syncSoon(store, K, syncProfile, 5000); };
+    document.addEventListener('visibilitychange', hide); return () => document.removeEventListener('visibilitychange', hide);
+  }, [teacherMode, prof, L && L.teacher]); // eslint-disable-line react-hooks/exhaustive-deps
   useEffect(() => { if (teacherMode && sfWanted() && sfStatus() === 'off') void sfEnable(true); }, [teacherMode]);
   const [deckAll, setDeckAll] = useState(false);
   const [screen, setScreen] = useState<'home' | 'unlock' | 'load' | 'color' | 'mirror' | 'auto' | 'play' | 'unlockReport' | 'report' | 'deck' | 'patterns' | 'single' | 'games' | 'unlockOpen' | 'openings' | 'unlockSpar' | 'spar' | 'unlockBlink' | 'blink' | 'unlockDrill' | 'drill' | 'batch' | 'coach' | 'backup' | 'tree' | 'lab' | 'itd' | 'nemesis' | 'progress' | 'headcoach' | 'mastery' | 'theatre' | 'cinema'>('home');
@@ -181,6 +201,7 @@ export default function BlunderRadar({ hooks }: { hooks: Hooks }) {
         {teacherMode && <p className="u-small">🔒 Only in teacher mode. Your games, stats and cards are kept apart from the students’. No questions needed.</p>}
         {teacherMode && <div className="rb-sfbox"><button className={'rb-tab' + (sf === 'ready' ? ' on' : '')} onClick={() => void sfEnable(sf === 'off' || sf === 'failed')}>🐟 Stockfish: {sf === 'ready' ? `ON (${sfWhere()})` : sf === 'loading' ? 'loading… (first time can take 10–30 s)' : sf === 'failed' ? 'could not load — tap to retry' : 'OFF'}</button>
           <p className="u-small">Teacher only: Stockfish checks your game moves, the graph and accuracy (stronger than the Radar engine). Students always use the Radar engine.{sf === 'failed' && sfWhy() ? <><br />⚠️ {sfWhy()}</> : null}{sf === 'failed' ? ' To make it work offline and reliably, put stockfish-18-lite-single.js and stockfish-18-lite-single.wasm in the app’s public folder (see NEXT-CHAT-PROMPT-ADD.md).' : ''}</p></div>}
+      {L && L.teacher && <SyncLine onBackup={() => setScreen('backup')} />}
       </div>}
       <p className="rb-rank">{R.rank.icon} <b>{R.rank.name}</b> <span lang="ja" className="u-small">{R.rank.ja}</span>{S.stepsAll ? <span className="u-small"> · CCT-L {R.pct}% · {S.games} game{S.games === 1 ? "" : "s"}</span> : null}{R.next && <span className="u-small rb-next-rank"> → next: {R.next.icon} {R.next.need}</span>}</p>
       <div className="rb-modes" role="radiogroup" aria-label="Mode">

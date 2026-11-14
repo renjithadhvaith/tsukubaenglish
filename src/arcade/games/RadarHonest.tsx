@@ -23,6 +23,7 @@ import { loadReflections } from './radarReflect';
 import { chessComFind, lichessFind, pasteFind } from './importers';
 import { feedDeck } from './radarMemory';
 import { cloudSave, cloudLoad } from './radarCloud';
+import { syncRadar } from './radarSync';
 import coachNotes from '../data/radarCoachNotes.json';
 
 const mv = (r: any) => `${r.moveNo}${r.color === 'b' ? '…' : '.'} ${r.san}`;
@@ -272,6 +273,11 @@ export function BackupTab({ K, store, profile, onBack }: { K: (k: string) => str
   const [plan, setPlan] = useState<any>(null); const [msg, setMsg] = useState('');
   /* ☁️ Lovable Cloud: the same backup JSON, stored under a passphrase so it survives this browser and device */
   const [pp, setPp] = useState<string>(() => store.get(K('cloud.pp'), '')); const [busy, setBusy] = useState(''); const [cmsg, setCmsg] = useState('');
+  const [auto, setAuto] = useState<boolean>(() => store.get(K('cloud.auto'), true) !== false);
+  const syncNowBtn = async () => { if (pp.trim().length < 8) { setCmsg('⚠️ Type your passphrase (at least 8 characters) first.'); return; }
+    store.set(K('cloud.pp'), pp); setBusy('sync'); setCmsg('');
+    const r = await syncRadar(store, K, profile); setBusy('');
+    setCmsg(r.ok ? `✅ In sync (${r.at.slice(11, 16)} UTC).` + (r.got ? ` ${r.got} new item${r.got === 1 ? '' : 's'} came from your other devices.` : ' Nothing new from other devices.') + (r.sent ? ' This device’s new work was sent to the cloud.' : '') : '⚠️ ' + r.error); };
   const toCloud = async () => { if (pp.trim().length < 8) { setCmsg('⚠️ Use a passphrase of at least 8 characters — it IS the key to this backup.'); return; }
     store.set(K('cloud.pp'), pp); setBusy('saving'); setCmsg('');
     const r = await cloudSave(pp, exportBackup(store, K, profile));
@@ -281,13 +287,13 @@ export function BackupTab({ K, store, profile, onBack }: { K: (k: string) => str
     const r = await cloudLoad(pp); setBusy('');
     if (!r.ok) { setCmsg('⚠️ ' + r.error); return; }
     if (!r.backup) { setCmsg('Nothing is stored under this passphrase yet.'); return; }
-    setPlan({ ...planImport(store, K, r.backup, profile), fromCloud: r.at }); setCmsg(`☁️ Backup from ${r.at} found — check the plan below, then merge.`); };
+    setPlan({ ...planImport(store, K, typeof r.backup === 'string' ? r.backup : JSON.stringify(r.backup)), fromCloud: r.at }); /* 14 Nov: the cloud hands back an object; planImport reads text */ setCmsg(`☁️ Backup from ${r.at} found — check the plan below, then merge.`); };
   const download = () => {
     const data = exportBackup(store, K, profile); const blob = new Blob([JSON.stringify(data)], { type: 'application/json' });
     const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = `blunder-radar-${profile}-${today().replace(/\./g, '-')}.json`; document.body.appendChild(a); a.click(); setTimeout(() => { URL.revokeObjectURL(a.href); a.remove(); }, 500);
     setMsg(`✅ Backup made: ${Object.keys(data.data).length} parts (${Math.round(JSON.stringify(data).length / 1024)} KB).`);
   };
-  const NAMES: Record<string, string> = { games: '📚 games (full reviews)', mistakes: '📈 mistake records', deck: '🔁 Fix-my-blunders cards', stats: '🏅 stats', streak: 'checklist streak', mirror: '🪞 Mirror answers', archive: '🗂️ analysed games', glog: 'game list', rep: '📖 opening repertoire', drills: '🧩 drill stats', blink: '👁️ Blink records', cc: 'chess.com name', li: 'Lichess name', lab: '🧪 Candidate Lab results', itd: '👁️ Threat Detector results', 'coach.log': '♟️ Head Coach sessions', 'coach.skills': '♟️ Head Coach skill book', 'coach.prog': '♟️ Head Coach weekly programme', 'coach.legacy': '♟️ Head Coach legacy choice', mastery: '🏆 Chess Mastery book' };
+  const NAMES: Record<string, string> = { games: '📚 games (full reviews)', mistakes: '📈 mistake records', deck: '🔁 Fix-my-blunders cards', stats: '🏅 stats', streak: 'checklist streak', mirror: '🪞 Mirror answers', archive: '🗂️ analysed games', glog: 'game list', rep: '📖 opening repertoire', drills: '🧩 drill stats', blink: '👁️ Blink records', cc: 'chess.com name', li: 'Lichess name', lab: '🧪 Candidate Lab results', itd: '👁️ Threat Detector results', nem: '👿 Nemesis results', weeks: '🧪 weekly experiments', week: '🧪 this week’s experiment', 'coach.log': '♟️ Head Coach sessions', 'coach.skills': '♟️ Head Coach skill book', 'coach.prog': '♟️ Head Coach weekly programme', 'coach.legacy': '♟️ Head Coach legacy choice', mastery: '🏆 Chess Mastery book' };
   return (
     <div className="rb-wrap"><div className="rb-card"><h3>💾 Backup</h3>
       <p>Everything Blunder Radar keeps for <b>{profile === 'teacher' ? '👨‍🏫 your own games' : '👥 the students on this device'}</b> lives in this browser only. A backup file keeps it safe (new phone, cleared browser data).</p>
@@ -297,6 +303,11 @@ export function BackupTab({ K, store, profile, onBack }: { K: (k: string) => str
       <label className="rh-check">Passphrase <input type="password" value={pp} onChange={e => setPp(e.target.value)} placeholder="at least 8 characters" autoComplete="off" /></label>
       <div className="u-row"><button className="u-btn u-main" disabled={!!busy} onClick={() => void toCloud()}>{busy === 'saving' ? '☁️ Saving…' : '☁️ Save to cloud now'}</button><button className="u-btn" disabled={!!busy} onClick={() => void fromCloud()}>{busy === 'loading' ? '☁️ Looking…' : '☁️ Load from cloud'}</button></div>
       {cmsg && <p className="u-small" role="status">{cmsg}</p>}
+      <div className="rh-sync">
+        <label className="rh-check"><input type="checkbox" checked={auto} onChange={e => { store.set(K('cloud.auto'), e.target.checked); setAuto(e.target.checked); }} /> 🔄 Keep my devices in sync automatically</label>
+        <p className="u-small">On: Blunder Radar syncs by itself when it opens, when you come back to its home screen and when you leave it. Use the <b>same passphrase</b> on the laptop, the phone and the iPad (in the same 👨‍🏫 / 👥 profile). Games, mistakes and cards from every device are combined; nothing is deleted.</p>
+        <div className="u-row"><button className="u-btn" disabled={!!busy} onClick={() => void syncNowBtn()}>{busy === 'sync' ? '🔄 Syncing…' : '🔄 Sync now'}</button></div>
+      </div>
       <p className="u-small">First time only: the table must exist in Lovable Cloud — run <b>radar-backup.sql</b> (in the repo root) once in Lovable → Cloud → Database → SQL. Loading merges like a file import: nothing on this device is deleted.</p>
       <h4 className="rb-h">Bring a backup back (file)</h4>
       <p className="u-small">Nothing on this device is deleted or replaced: only games, mistakes and cards that are missing here are added.</p>
