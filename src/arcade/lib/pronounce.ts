@@ -115,7 +115,7 @@ function plainRules(ts: Tok[]) {
 /** Words misaki reads the wrong way when a line is ONLY that word (Nov 2026, Renjith's listening check):
     on its own, "live" is read as the adjective (laɪv, "live music"); the unit words mean the verb (住む).
     "read" alone could be the past tense (rɛd); the unit word is the present. Only whole-line words are changed. */
-export const WORD_PHONEMES: Record<string, string> = { live: 'lˈɪv', read: 'ɹˈid' };
+export const WORD_PHONEMES: Record<string, string> = { live: 'lˈɪv', read: 'ɹˈid', orange: 'ˈɔɹɪnʤ' }; /* orange: came out "orante" (Nov 2026) */
 
 /** The text the voice notebook sends to Kokoro for this visible line. */
 export function toSpeech(visible: string): string {
