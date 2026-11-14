@@ -2041,6 +2041,785 @@ def _(a): compass(a, 'E')
 def _(a): compass(a, 'W')
 
 
+# ---------- 2026-11-14: Renjith's list — daily routine, town, seasons, Japan, the world ----------
+# 🕒 the daily routine set: the same little clock in the top-right corner of every routine (white face = day,
+#    navy face = evening), so the set reads as "my day" and the time is something to talk about.
+def clock_badge(a, cx, cy, r, hh, mm=0, night=False):
+    face = '#2E3B73' if night else '#FFFFFF'; ink = '#FFFFFF' if night else INK
+    circ(a, cx, cy, r + 3, ORANGE if not night else PURPLE, shine=False)
+    a.add(f'<circle cx="{cx}" cy="{cy}" r="{r}" fill="{face}"/>')
+    for i in range(12):
+        t = math.radians(i * 30); a.add(f'<circle cx="{cx + (r - 3) * math.sin(t):.1f}" cy="{cy - (r - 3) * math.cos(t):.1f}" r="{1.3 if i % 3 else 1.9}" fill="{ink}" opacity=".7"/>')
+    ha = math.radians((hh % 12 + mm / 60) * 30); ma = math.radians(mm * 6)
+    a.add(f'<path d="M{cx},{cy} L{cx + r * .5 * math.sin(ha):.1f},{cy - r * .5 * math.cos(ha):.1f}" stroke="{ink}" stroke-width="2.8" stroke-linecap="round"/>')
+    a.add(f'<path d="M{cx},{cy} L{cx + r * .78 * math.sin(ma):.1f},{cy - r * .78 * math.cos(ma):.1f}" stroke="{ink}" stroke-width="2" stroke-linecap="round"/>')
+    a.add(f'<circle cx="{cx}" cy="{cy}" r="2" fill="{RED}"/>')
+    if night: path(a, f'M{cx - r - 8},{cy - r + 2} a7,7 0 1 0 8,9 a5.5,5.5 0 1 1 -8,-9Z', '#FFE37A', flat=True)
+
+def table_top(a, y=118, x0=18, x1=142):
+    rr(a, x0, y, x1 - x0, 12, 5, WOOD)
+    rr(a, x0 + 8, y + 10, 8, 26, 2, mix(WOOD, '#1A1430', .2), shine=False); rr(a, x1 - 16, y + 10, 8, 26, 2, mix(WOOD, '#1A1430', .2), shine=False)
+
+def bed(a, top=104):
+    rr(a, 10, top - 40, 14, 74, 5, WOOD)                       # headboard
+    rr(a, 10, top, 140, 22, 7, '#F4F1FA')                      # mattress
+    rr(a, 14, top + 20, 8, 18, 2, mix(WOOD, '#1A1430', .2), shine=False); rr(a, 138, top + 20, 8, 18, 2, mix(WOOD, '#1A1430', .2), shine=False)
+
+def blanket(a, x, y, w, h, col=BLUE):
+    rr(a, x, y, w, h, 12, col)
+    for i in range(1, 4): stroke(a, f'M{x + 6},{y + i * h / 4} L{x + w - 6},{y + i * h / 4}', mix(col, '#FFFFFF', .35), 2, .55)
+
+def dog(a, x, y, s=1.0, col='#C98A55', walk=True):
+    """a small friendly dog seen from the side, facing right (feet on y)"""
+    a.add(f'<g transform="translate({x} {y}) scale({s})">')
+    stroke(a, 'M-22,-26 q-10,-8 -6,-18', mix(col, '#1A1430', .15), 5)                     # tail up
+    for (lx, d) in ((-14, -3), (-6, 3), (8, -3), (16, 3)):
+        line(a, lx, -14, lx + (d if walk else 0), -1, mix(col, '#1A1430', .1), 6, hi=False)
+    ell(a, -2, -20, 24, 12, col)
+    circ(a, 22, -34, 12, col)
+    ell(a, 31, -30, 7, 5, mix(col, '#FFFFFF', .45), shine=False)
+    a.add(f'<ellipse cx="36" cy="-32" rx="2.8" ry="2.2" fill="{INK}"/><circle cx="24" cy="-37" r="2.2" fill="{INK}"/>')
+    ell(a, 14, -38, 5, 10, mix(col, '#1A1430', .25), shine=False, rot=20)                 # ear
+    path(a, 'M30,-26 Q33,-20 36,-26Z', '#FF7F8F', flat=True)                                # tongue
+    rr(a, 10, -27, 12, 4, 2, RED, shine=False, flat=True)                                    # collar
+    a.add('</g>')
+
+
+@pic('act-get-up')
+def _(a):
+    shadow(a, rx=70)
+    bed(a, 106)
+    k = Kid(x=78, y=134, s=.98, shirt=YELLOW, legs='none', eyes='closed', mouth='o', arms=((-32, -84), (32, -84)), style='spiky', hair=HAIR)
+    k.draw(a)
+    blanket(a, 34, 96, 112, 34, BLUE)
+    for (x, y) in ((40, 54), (118, 54)): stroke(a, f'M{x},{y} q4,-6 0,-12', '#9AA7C7', 2.4, .8)   # big stretch
+    # the alarm clock ringing
+    clock_badge(a, 134, 26, 15, 6, 0)
+    for (dx, op) in ((22, .9), (28, .5)): stroke(a, f'M{134 + dx},{14} q4,12 0,24', '#F79A3E', 2.4, op)
+
+
+@pic('act-wash-my-face')
+def _(a):
+    shadow(a, rx=56)
+    k = Kid(x=80, y=132, s=1.0, shirt=TEAL, legs='none', eyes='closed', mouth='smile', arms=((-22, -54), (22, -54)), style='short', hair=HAIR2)
+    k.draw(a)
+    # the sink in front, the tap running
+    rr(a, 22, 108, 116, 16, 7, '#EEF3FA'); path(a, 'M30,118 Q80,150 130,118Z', '#DCE6F2')
+    rr(a, 102, 92, 8, 18, 3, STEEL); rr(a, 92, 88, 22, 7, 3, STEEL)
+    stroke(a, 'M95,96 q-2,8 1,16', '#8FD0FF', 3)
+    for (x, y, s) in ((52, 66, 5), (110, 62, 4.5), (60, 46, 3.6), (104, 44, 4), (80, 30, 3.4)): drop(a, x, y, s)
+    for (x, y, r) in ((44, 84, 5), (118, 82, 6), (124, 96, 4)): a.add(f'<circle cx="{x}" cy="{y}" r="{r}" fill="#FFFFFF" fill-opacity=".7" stroke="#BFE3FF" stroke-width="1.6"/>')
+    clock_badge(a, 134, 26, 15, 6, 15)
+
+
+@pic('act-brush-my-teeth')
+def _(a):
+    shadow(a, rx=50)
+    k = Kid(x=74, y=146, s=1.06, shirt=GREEN, eyes='happy', mouth='open', arms=((-26, -12), (22, -50)), style='bob', hair='#7A4A2B')
+    def brush(a):
+        line(a, 22, -50, 2, -52, BLUE, 5)                     # handle from the hand to the mouth
+        rr(a, -4, -56, 9, 6, 2, WHITE, shine=False)            # bristles
+        for (x, y, r) in ((-8, -46, 3.2), (-12, -51, 2.4), (-3, -44, 2.2)): a.add(f'<circle cx="{x}" cy="{y}" r="{r}" fill="#FFFFFF" stroke="#BFE3FF" stroke-width="1"/>')
+    k.front.append(brush)
+    k.draw(a)
+    # a cup on the left
+    rr(a, 14, 108, 22, 30, 6, '#9AD7F5'); ell(a, 25, 108, 11, 3.4, '#6FBDE6', shine=False)
+    for (x, y, r) in ((112, 70, 5), (122, 82, 3.6), (106, 54, 3)): a.add(f'<circle cx="{x}" cy="{y}" r="{r}" fill="#FFFFFF" fill-opacity=".8" stroke="#BFE3FF" stroke-width="1.4"/>')
+    clock_badge(a, 134, 26, 15, 6, 30)
+
+
+@pic('act-eat-breakfast')
+def _(a):
+    shadow(a, rx=66)
+    k = Kid(x=80, y=124, s=.98, shirt=ORANGE, legs='none', eyes='happy', mouth='open', arms=((-30, -16), (26, -40)), style='short')
+    k.front.append(lambda a: (line(a, 26, -40, 18, -58, STEEL, 3, hi=False), path(a, 'M14,-62 l2,-8 l2,8 l2,-8 l2,8Z', STEEL, flat=True)))   # fork
+    k.draw(a)
+    table_top(a, 116)
+    # plate: toast + fried egg; a glass of milk
+    ell(a, 64, 114, 30, 8, WHITE)
+    rr(a, 40, 100, 24, 16, 6, '#E3A24A'); rr(a, 43, 103, 18, 11, 4, '#F7D28A', shine=False)
+    ell(a, 78, 108, 13, 8, WHITE); circ(a, 78, 107, 5, YELLOW)
+    rr(a, 108, 90, 18, 28, 4, '#FFFFFF'); rr(a, 109, 100, 16, 17, 3, '#F4F6FB', shine=False, flat=True)
+    clock_badge(a, 134, 26, 15, 7, 0)
+    sparkle(a, 22, 34, 6)
+
+
+@pic('act-go-to-school')
+def _(a):
+    shadow(a, rx=72)
+    # the school on the right
+    rr(a, 100, 66, 56, 62, 4, '#F4EDE2'); rr(a, 120, 50, 16, 18, 3, '#F4EDE2'); circ(a, 128, 58, 5, WHITE, shine=False)
+    for x in (106, 120, 138):
+        for y in (76, 94): rr(a, x, y, 10, 9, 2, '#9ED8FF', shine=False, flat=True)
+    rr(a, 120, 108, 16, 20, 2, '#7A5A3B', shine=False)
+    k = Kid(x=56, y=146, s=.98, shirt=BLUE, legs='run', eyes='dot', mouth='smile', arms=((-26, -20), (28, -22)), style='short', pants=NAVY)
+    k.back.append(lambda a: (rr(a, -34, -44, 22, 32, 8, RED), rr(a, -32, -30, 18, 6, 3, mix(RED, '#1A1430', .25), shine=False)))   # randoseru
+    k.front.append(lambda a: cap(a, YELLOW))
+    k.draw(a)
+    for (y, op) in ((112, .8), (124, .5)): stroke(a, f'M10,{y} L24,{y}', '#9AA7C7', 2.6, op)
+    clock_badge(a, 30, 26, 15, 8, 0)
+
+
+@pic('act-eat-lunch')
+def _(a):
+    shadow(a, rx=64)
+    k = Kid(x=80, y=124, s=.98, shirt=PINK, legs='none', eyes='happy', mouth='open', arms=((-26, -20), (24, -42)), style='bun', hair=HAIR2)
+    k.front.append(lambda a: (line(a, 24, -42, 4, -60, WOOD, 3, hi=False), line(a, 28, -40, 8, -59, WOOD, 3, hi=False)))
+    k.draw(a)
+    table_top(a, 116)
+    # an open bento box: rice, egg roll, sausage, broccoli
+    rr(a, 44, 92, 72, 26, 6, RED); rr(a, 48, 96, 64, 18, 3, '#FFFFFF', shine=False)
+    for (x, y) in ((54, 101), (60, 106), (52, 109), (64, 100)): ell(a, x, y, 3, 2, '#F2F2F2', shine=False)
+    circ(a, 58, 104, 3, RED, shine=False)                                              # umeboshi
+    rr(a, 70, 99, 14, 10, 3, YELLOW); rr(a, 86, 100, 12, 8, 4, '#E8735A')
+    for (x, y) in ((104, 100), (108, 104), (102, 106)): circ(a, x, y, 3.6, GREEN, shine=False)
+    clock_badge(a, 134, 26, 15, 12, 0)
+
+
+@pic('act-go-home')
+def _(a):
+    shadow(a, rx=72)
+    circ(a, 122, 64, 26, '#FFB067', shine=False)                                    # the low afternoon sun
+    # home
+    path(a, 'M92,82 L124,58 L156,82Z', RED); rr(a, 98, 80, 52, 48, 4, '#FBE7CF')
+    rr(a, 116, 100, 16, 28, 2, '#8A5A3B'); rr(a, 102, 88, 12, 12, 2, '#9ED8FF', shine=False, flat=True)
+    heart(a, 141, 94, 4.5, PINK)
+    k = Kid(x=54, y=146, s=.98, shirt=GREEN, legs='run', eyes='happy', mouth='smile', arms=((-28, -24), (30, -60)), style='bob', hair='#7A4A2B')
+    k.back.append(lambda a: rr(a, -34, -44, 22, 32, 8, NAVY))
+    k.draw(a)
+    clock_badge(a, 30, 26, 15, 3, 30)
+
+
+@pic('act-do-my-homework')
+def _(a):
+    shadow(a, rx=70)
+    k = Kid(x=74, y=124, s=.98, shirt=PURPLE, legs='none', eyes='dot', mouth='flat', arms=((-24, -14), (18, -6)), style='short', hair=HAIR2, brows='up')
+    k.draw(a)
+    table_top(a, 116)
+    # notebook with lines + the pencil writing
+    path(a, 'M40,112 L74,104 L110,112 L76,118Z', WHITE)
+    for i in range(3): stroke(a, f'M{50 + i * 4},{111 - i * 2} L{70 + i * 1},{106 - i * 1.4}', '#9DB4E0', 1.4)
+    line(a, 94, 100, 84, 112, YELLOW, 4.5, hi=False); path(a, 'M82,110 L84,116 L87,111Z', '#F7D28A', flat=True)
+    # books + a desk lamp
+    rr(a, 116, 100, 26, 7, 2, BLUE); rr(a, 118, 93, 22, 7, 2, RED); rr(a, 117, 86, 24, 7, 2, GREEN)
+    line(a, 30, 116, 30, 86, STEEL, 4, hi=False); path(a, 'M20,88 L40,88 L34,76 L26,76Z', YELLOW)
+    a.add('<path d="M20,88 L40,88 L46,112 L14,112Z" fill="#FFF3B0" opacity=".35"/>')
+    clock_badge(a, 134, 26, 15, 5, 0)
+
+
+@pic('act-eat-dinner')
+def _(a):
+    shadow(a, rx=66)
+    k = Kid(x=80, y=124, s=.98, shirt=BLUE, legs='none', eyes='happy', mouth='open', arms=((-30, -22), (24, -42)), style='short', hair='#7A4A2B')
+    k.front.append(lambda a: (line(a, 24, -42, 4, -60, WOOD, 3, hi=False), line(a, 28, -40, 8, -59, WOOD, 3, hi=False)))
+    k.draw(a)
+    table_top(a, 116)
+    # rice, miso soup, grilled fish
+    path(a, 'M40,104 Q40,118 54,118 Q68,118 68,104Z', WHITE); ell(a, 54, 104, 14, 4, '#FFFFFF', shine=False)
+    path(a, 'M72,104 Q72,118 86,118 Q100,118 100,104Z', '#B5432F'); ell(a, 86, 104, 14, 4, '#C9864A', shine=False)
+    rr(a, 104, 108, 36, 8, 3, WHITE)
+    path(a, 'M108,110 Q120,100 132,108 L138,104 L138,114 L132,112 Q120,118 108,112Z', '#9AA7C7')
+    clock_badge(a, 134, 26, 15, 7, 0, night=True)
+
+
+@pic('act-take-a-bath')
+def _(a):
+    shadow(a, rx=66)
+    k = Kid(x=74, y=126, s=1.0, shirt=SKIN, legs='none', eyes='closed', mouth='smile', arms=((-30, -50), (30, -50)), style='none', cheeks=True)
+    k.front.append(lambda a: (rr(a, -22, -98, 44, 12, 6, '#FFFFFF'), rr(a, -18, -102, 36, 8, 4, '#FFFFFF')))   # a towel on the head
+    k.draw(a)
+    # tub + bubbles + a duck
+    rr(a, 14, 100, 132, 34, 14, '#9AD7F5'); rr(a, 10, 96, 140, 10, 5, '#E9F6FF')
+    for (x, y, r) in ((26, 96, 9), (40, 90, 11), (58, 94, 8), (96, 92, 10), (112, 96, 8), (128, 92, 10), (136, 98, 7)):
+        circ(a, x, y, r, '#FFFFFF')
+    ell(a, 118, 84, 10, 7, YELLOW); circ(a, 124, 76, 6, YELLOW); path(a, 'M129,76 l6,1 l-6,3Z', ORANGE, flat=True)
+    a.add(f'<circle cx="125" cy="74.5" r="1.4" fill="{INK}"/>')
+    for (x, y) in ((24, 70), (36, 58), (128, 54)): stroke(a, f'M{x},{y} q-4,-5 0,-10 q4,-5 0,-10', '#B9C8E0', 2.2, .7)  # steam
+    clock_badge(a, 134, 26, 15, 8, 0, night=True)
+
+
+@pic('act-watch-tv')
+def _(a):
+    shadow(a, rx=70)
+    # the TV on the left
+    rr(a, 6, 50, 62, 46, 7, NAVY); rr(a, 11, 55, 52, 36, 4, '#7FD0FF', shine=False, flat=True)
+    circ(a, 26, 76, 6, YELLOW, shine=False); path(a, 'M34,90 L46,68 L58,90Z', GREEN, flat=True)
+    rr(a, 30, 96, 14, 8, 2, STEEL, shine=False); rr(a, 20, 104, 34, 5, 2, STEEL)
+    # sofa + child with the remote
+    rr(a, 76, 84, 80, 30, 12, '#E8735A'); rr(a, 70, 104, 92, 30, 12, '#F08A6E')
+    k = Kid(x=112, y=136, s=.88, shirt=TEAL, legs='sit', eyes='wide', mouth='smile', arms=((-26, -22), (-34, -38)), style='bob', hair=HAIR2, flip=True)
+    k.front.append(lambda a: (rr(a, -42, -46, 8, 16, 3, INK, shine=False), circ(a, -38, -44, 1.6, RED, shine=False)))
+    k.draw(a)
+    for (dy, op) in ((-4, .9), (6, .6)): stroke(a, f'M70,{68 + dy} L82,{64 + dy}', '#9AA7C7', 2.6, op)
+    clock_badge(a, 134, 26, 15, 6, 0, night=True)
+
+
+@pic('act-go-to-bed')
+def _(a):
+    shadow(a, rx=70)
+    bed(a, 106)
+    ell(a, 46, 98, 22, 10, WHITE)                                                       # pillow
+    # a sleeping head on the pillow
+    circ(a, 52, 84, 20, SKIN)
+    path(a, 'M32,82 C30,64 44,58 54,60 C66,60 74,68 72,80 C66,74 58,72 52,74 C44,72 36,76 32,82Z', HAIR)
+    stroke(a, 'M42,88 Q46,92 50,88', INK, 2.4); stroke(a, 'M56,88 Q60,92 64,88', INK, 2.4)
+    a.add(f'<ellipse cx="40" cy="95" rx="4" ry="2.6" fill="{BLUSH}" opacity=".55"/><ellipse cx="66" cy="95" rx="4" ry="2.6" fill="{BLUSH}" opacity=".55"/>')
+    blanket(a, 66, 94, 82, 30, PURPLE)
+    text(a, 92, 62, 'Z', 16, '#6A7BA8'); text(a, 106, 48, 'z', 13, '#6A7BA8'); text(a, 118, 38, 'z', 10, '#6A7BA8')
+    clock_badge(a, 134, 26, 15, 9, 0, night=True)
+
+
+@pic('act-clean-the-room')
+def _(a):
+    shadow(a, rx=60)
+    k = Kid(x=62, y=146, s=1.0, shirt=YELLOW, eyes='happy', mouth='smile', arms=((30, -26), (40, -54)), style='bun', hair=HAIR2)
+    k.top.append(lambda a: (line(a, 112, 40, 96, 128, WOOD, 5),                        # broom handle, held in both hands
+                            path(a, 'M84,126 L108,126 L118,150 L78,150Z', '#E9C46A'),
+                            *[stroke(a, f'M{86 + i * 5},{130} L{82 + i * 8},{149}', '#C9A24A', 1.4) for i in range(5)],
+                            circ(a, 102, 92, 6.2, SKIN, shine=False), circ(a, 92, 120, 6.2, SKIN, shine=False)))
+    k.draw(a)
+    for (x, y, r) in ((128, 144, 6), (138, 148, 4), (132, 136, 3)): circ(a, x, y, r, '#D9D2C5', shine=False)   # dust
+    for (x, y, s) in ((26, 40, 7), (30, 78, 5), (110, 70, 5)): sparkle(a, x, y, s)
+    clock_badge(a, 134, 26, 15, 4, 0)
+
+
+@pic('act-walk-the-dog')
+def _(a):
+    shadow(a, cx=76, rx=70)
+    k = Kid(x=50, y=146, s=.98, shirt=RED, legs='run', eyes='happy', mouth='smile', arms=((-26, -24), (30, -30)), style='short', hair='#7A4A2B')
+    k.draw(a)
+    dog(a, 112, 148, 1.0)
+    stroke(a, 'M80,118 Q98,128 120,118', RED, 2.6)                                      # the lead
+    clock_badge(a, 134, 26, 15, 5, 0)
+
+
+@pic('act-read-a-book')
+def _(a):
+    shadow(a, rx=60)
+    k = Kid(x=80, y=146, s=1.02, shirt=BLUE, legs='sit', eyes='closed', mouth='smile', arms=((-20, -24), (20, -24)), style='bob', hair='#7A4A2B')
+    def book(a):
+        path(a, 'M-30,-36 Q-14,-44 0,-36 L0,-12 Q-14,-20 -30,-12Z', WHITE); path(a, 'M30,-36 Q14,-44 0,-36 L0,-12 Q14,-20 30,-12Z', '#F4F1FA')
+        path(a, 'M-32,-34 L-32,-10 Q-14,-18 0,-10 Q14,-18 32,-10 L32,-34 L30,-12 Q14,-20 0,-12 Q-14,-20 -30,-12Z', RED)
+        for i in range(3): stroke(a, f'M{-26},{-31 + i * 6} Q-14,{-36 + i * 6} -4,{-31 + i * 6}', '#B9C2D6', 1.4); stroke(a, f'M{4},{-31 + i * 6} Q14,{-36 + i * 6} 26,{-31 + i * 6}', '#B9C2D6', 1.4)
+        circ(a, -20, -16, 6.2, SKIN, shine=False); circ(a, 20, -16, 6.2, SKIN, shine=False)
+    k.front.append(book)
+    k.draw(a)
+    for (x, y, s) in ((30, 44, 6), (128, 52, 5)): sparkle(a, x, y, s)
+    clock_badge(a, 134, 26, 15, 8, 30, night=True)
+
+
+@pic('act-play-games')
+def _(a):
+    shadow(a, rx=66)
+    # a game on the screen behind
+    rr(a, 30, 6, 100, 60, 8, NAVY); rr(a, 36, 12, 88, 48, 5, '#2B2140', shine=False, flat=True)
+    for (x, y, c) in ((50, 42, GREEN), (58, 42, GREEN), (66, 42, GREEN), (90, 32, YELLOW), (98, 32, YELLOW), (106, 50, RED)): rr(a, x, y, 7, 7, 1, c, shine=False, flat=True)
+    star(a, 112, 24, 6, YELLOW)
+    k = Kid(x=80, y=156, s=.86, shirt=GREEN, legs='none', eyes='wide', mouth='open', arms=((-14, -16), (14, -16)), style='spiky', hair=HAIR2)
+    def pad(a):
+        rr(a, -26, -26, 52, 18, 9, '#5C5F78')
+        a.add('<path d="M-17,-17 h8 M-13,-21 v8" stroke="#FFFFFF" stroke-width="2.6" stroke-linecap="round"/>')
+        circ(a, 12, -20, 2.8, RED, shine=False); circ(a, 18, -15, 2.8, BLUE, shine=False)
+    k.front.append(pad)
+    k.draw(a)
+    clock_badge(a, 140, 104, 13, 5, 30)
+
+
+# 🏃 tag: one child is "it" and chases the other
+@pic('play-tag')
+def _(a):
+    shadow(a, rx=72)
+    run = Kid(x=114, y=146, s=.86, shirt=YELLOW, legs='run', eyes='happy', mouth='laugh', arms=((-30, -50), (28, -14)), style='bob', hair='#7A4A2B', flip=True)
+    run.draw(a)
+    it = Kid(x=46, y=146, s=.9, shirt=RED, legs='run', eyes='sparkle', mouth='open', arms=((-26, -18), (40, -46)), style='spiky', hair=HAIR2, flip=True)
+    it.front.append(lambda a: cap(a, RED))
+    it.draw(a)
+    for (y, op) in ((92, .8), (106, .55), (120, .35)): stroke(a, f'M6,{y} L18,{y}', '#9AA7C7', 2.6, op)
+    for (y, op) in ((84, .8), (98, .55)): stroke(a, f'M76,{y} L86,{y}', '#9AA7C7', 2.4, op)
+    text(a, 88, 40, '!', 22, ORANGE)
+
+
+# 🏪 town places
+@pic('place-bakery')
+def _(a):
+    shadow(a, cy=148, rx=66)
+    rr(a, 14, 40, 132, 106, 6, '#FBE7CF')
+    path(a, 'M10,40 L150,40 L156,62 L4,62Z', '#C27A3A')
+    for i in range(7): path(a, f'M{14 + i * 20},40 L{24 + i * 20},40 L{26 + i * 20},62 L{12 + i * 20},62Z', '#FFF1D6', flat=True)
+    rr(a, 22, 72, 74, 50, 4, '#FFF6E8', flat=True); rr(a, 22, 112, 74, 10, 2, WOOD, shine=False)
+    # bread in the window: a baguette, a round loaf, a croissant
+    rr(a, 26, 96, 40, 10, 5, '#D9944A', rot=-12); [stroke(a, f'M{34 + i * 9},{100 - i * 2} l5,-3', '#A86B2E', 1.6) for i in range(3)]
+    ell(a, 78, 102, 12, 9, '#E3A24A'); stroke(a, 'M72,98 l12,0 M73,104 l10,0', '#B8722E', 1.4)
+    path(a, 'M30,114 Q46,98 62,114 Q46,108 30,114Z', '#E7A65A')
+    rr(a, 104, 78, 30, 68, 3, '#8A5A3B'); circ(a, 110, 112, 2.4, GOLD, shine=False)
+    rr(a, 48, 12, 64, 26, 7, '#8A5A3B')                                                  # sign with a croissant
+    path(a, 'M60,30 Q80,10 100,30 Q90,24 80,26 Q70,24 60,30Z', '#F2B95E'); stroke(a, 'M72,22 l3,6 M80,19 l0,7 M88,22 l-3,6', '#B8722E', 1.6)
+
+
+@pic('place-restaurant')
+def _(a):
+    shadow(a, cy=148, rx=66)
+    rr(a, 14, 44, 132, 102, 6, '#F6EEE6')
+    path(a, 'M10,44 L150,44 L156,64 L4,64Z', '#3E9C6A')
+    for i in range(7): path(a, f'M{14 + i * 20},44 L{24 + i * 20},44 L{26 + i * 20},64 L{12 + i * 20},64Z', '#FFFFFF', flat=True)
+    # window: a table for two with a candle
+    rr(a, 22, 74, 76, 48, 4, '#FFE9B8', flat=True)
+    rr(a, 34, 104, 52, 6, 2, '#C9864A', shine=False); line(a, 60, 110, 60, 122, '#8A5A3B', 4, hi=False)
+    ell(a, 46, 102, 8, 2.6, WHITE, shine=False); ell(a, 74, 102, 8, 2.6, WHITE, shine=False)
+    rr(a, 58, 92, 4, 10, 1, WHITE, shine=False); ell(a, 60, 89, 2.4, 4, ORANGE, shine=False)
+    rr(a, 106, 80, 30, 66, 3, '#7A3B2B'); circ(a, 112, 114, 2.4, GOLD, shine=False)
+    # sign: fork, plate, knife
+    rr(a, 44, 10, 72, 30, 8, NAVY)
+    circ(a, 80, 25, 10, WHITE); circ(a, 80, 25, 6, '#E6ECF6', shine=False)
+    line(a, 62, 16, 62, 34, WHITE, 3, hi=False); stroke(a, 'M58,16 v6 M62,16 v6 M66,16 v6', WHITE, 1.8)
+    path(a, 'M98,16 Q104,22 100,28 L100,34 L97,34 L97,16Z', WHITE, flat=True)
+
+
+@pic('place-park')
+def _(a):
+    ell(a, 80, 122, 76, 30, '#9BD77E', shine=False); ell(a, 80, 118, 70, 24, '#A8E08A', shine=False)
+    ell(a, 112, 126, 22, 8, '#8FD0FF', shine=False)                                       # pond
+    # two trees
+    for (x, s) in ((34, 1.0), (124, .8)):
+        rr(a, x - 4 * s, 76, 8 * s, 40 * s, 3, BROWN)
+        circ(a, x, 66, 24 * s, GREEN); circ(a, x - 14 * s, 78, 14 * s, '#4CB37C'); circ(a, x + 14 * s, 76, 15 * s, '#5BC58C')
+    # slide
+    line(a, 70, 118, 70, 74, RED, 4, hi=False); line(a, 82, 118, 82, 74, RED, 4, hi=False)
+    for y in (86, 98, 110): line(a, 70, y, 82, y, YELLOW, 3, hi=False)
+    path(a, 'M82,74 L112,112 L106,116 L80,82Z', BLUE)
+    # bench
+    rr(a, 26, 120, 36, 5, 2, WOOD); rr(a, 26, 112, 36, 5, 2, WOOD)
+    line(a, 30, 124, 30, 132, '#5C5F78', 3, hi=False); line(a, 58, 124, 58, 132, '#5C5F78', 3, hi=False)
+    for (x, y, c) in ((92, 134, PINK), (98, 138, YELLOW), (60, 140, RED)): circ(a, x, y, 3.2, c, shine=False)
+    circ(a, 140, 26, 9, YELLOW, shine=False)
+
+
+# 🤼 sumo: two wrestlers pushing in the ring
+def sumo_man(a, x, s=1.0, belt=NAVY, flip=False):
+    fx = -1 if flip else 1
+    a.add(f'<g transform="translate({x} 140) scale({s * fx} {s})">')
+    line(a, -12, -16, -16, -2, SKIN2, 12, hi=False); line(a, 12, -16, 18, -2, SKIN2, 12, hi=False)
+    ell(a, -16, 0, 9, 4.5, SKIN3, shine=False); ell(a, 18, 0, 9, 4.5, SKIN3, shine=False)
+    ell(a, 0, -42, 30, 30, SKIN2)                                                         # big round body
+    rr(a, -28, -30, 56, 14, 6, belt); path(a, 'M-6,-18 L6,-18 L4,-4 L-4,-4Z', belt)        # mawashi
+    line(a, 18, -54, 44, -50, SKIN2, 11)                                                  # arm pushing forward
+    circ(a, 46, -50, 7, SKIN2, shine=False)
+    circ(a, 6, -80, 15, SKIN2)
+    path(a, 'M-8,-86 C-8,-98 18,-98 18,-86 C12,-92 0,-92 -8,-86Z', HAIR2)                  # hair + topknot
+    ell(a, 6, -98, 6, 4, HAIR2, shine=False)
+    a.add(f'<ellipse cx="12" cy="-81" rx="2.2" ry="2.8" fill="{INK}"/>')
+    stroke(a, 'M6,-88 L15,-86', INK, 2.2)                                                 # determined brow
+    stroke(a, 'M10,-73 L17,-73', INK, 2.2)
+    a.add(f'<ellipse cx="2" cy="-74" rx="3.4" ry="2.2" fill="{BLUSH}" opacity=".55"/>')
+    a.add('</g>')
+
+@pic('play-sumo')
+def _(a):
+    ell(a, 80, 140, 76, 16, '#D9C08A', shine=False); ell(a, 80, 138, 66, 12, '#E8D3A2', shine=False)
+    a.add('<ellipse cx="80" cy="138" rx="58" ry="9" fill="none" stroke="#B89A5E" stroke-width="3"/>')   # the rope ring
+    sumo_man(a, 46, .92, NAVY)
+    sumo_man(a, 114, .92, PURPLE, flip=True)
+    for (x, y, s) in ((80, 40, 7), (70, 26, 4), (92, 28, 4)): sparkle(a, x, y, s)
+
+
+# 🔔 New Year's Eve (大みそか): the temple bell rung at midnight
+@pic('idea-new-years-eve')
+def _(a):
+    for (x, y, s) in ((20, 22, 4), (44, 12, 3), (150, 46, 3.5), (128, 14, 3)): sparkle(a, x, y, s, '#FFE9A0')
+    shadow(a, rx=64)
+    path(a, 'M26,40 L80,20 L134,40 L128,48 L32,48Z', '#4A4F63')                           # little bell-tower roof
+    rr(a, 38, 46, 8, 100, 3, '#8A3B2B'); rr(a, 114, 46, 8, 100, 3, '#8A3B2B')
+    rr(a, 30, 140, 100, 8, 3, '#C9C2B6')
+    line(a, 80, 48, 80, 58, '#5C5F78', 3, hi=False)
+    path(a, 'M62,62 Q62,56 80,56 Q98,56 98,62 L102,112 Q80,120 58,112Z', '#B78A3E')       # the bronze bell
+    rr(a, 56, 106, 48, 8, 4, '#9C7333'); circ(a, 80, 96, 5, '#D9AE5A', shine=False)
+    for y in (70, 80): stroke(a, f'M62,{y} L98,{y}', '#9C7333', 1.6)
+    # the striking log on ropes
+    stroke(a, 'M112,52 L118,82 M140,52 L134,82', '#8A6A4A', 1.6)
+    rr(a, 104, 80, 40, 10, 5, WOOD)
+    stroke(a, 'M106,76 l6,-7 M106,94 l6,7 M110,85 l8,0', '#F2B43C', 2.4)               # dong!
+    clock_badge(a, 22, 82, 13, 11, 59, night=True)
+
+
+# 📏 long: a long snake with an arrow that shows how long
+@pic('adj-long')
+def _(a):
+    shadow(a, cy=132, rx=72)
+    stroke(a, 'M18,112 C40,92 60,132 82,112 C104,92 124,132 140,112', '#4CB37C', 16)
+    stroke(a, 'M18,108 C40,88 60,128 82,108 C104,88 124,128 140,108', '#7FD6A6', 5, .7)
+    for x in (34, 58, 82, 106, 128): circ(a, x, 112 + (8 if x in (58, 106) else -6 if x in (34, 82, 128) else 0), 3, '#3E9C6A', shine=False)
+    circ(a, 146, 108, 12, '#4CB37C'); a.add(f'<circle cx="150" cy="104" r="2.6" fill="{INK}"/>')
+    path(a, 'M157,110 l6,2 l-6,2', RED, flat=True)
+    path(a, 'M8,116 L22,112 L18,120Z', '#4CB37C')
+    # the measuring arrow
+    a.add(f'<path d="M14,64 L146,64" stroke="{ORANGE}" stroke-width="4" stroke-linecap="round"/>')
+    path(a, 'M10,64 L22,56 L22,72Z', ORANGE, flat=True); path(a, 'M150,64 L138,56 L138,72Z', ORANGE, flat=True)
+    for x in (14, 146): stroke(a, f'M{x},{56} L{x},{90}', '#C9B07A', 2, .7)
+
+
+# ⬇️ low: the limbo bar is low, the cat just fits under it
+@pic('adj-low')
+def _(a):
+    shadow(a, rx=64)
+    rr(a, 22, 52, 8, 96, 3, '#8E9AB5'); rr(a, 130, 52, 8, 96, 3, '#8E9AB5')
+    rr(a, 18, 146, 16, 4, 2, '#5C5F78', shine=False); rr(a, 126, 146, 16, 4, 2, '#5C5F78', shine=False)
+    rr(a, 22, 112, 116, 7, 3, RED)                                                        # the low bar
+    for i in range(6): rr(a, 30 + i * 18, 112, 9, 7, 0, WHITE, shine=False, flat=True)
+    cat(a, 82, 148, .82, 'lie')
+    # a big arrow down
+    a.add(f'<path d="M80,24 L80,70" stroke="{BLUE}" stroke-width="6" stroke-linecap="round"/>')
+    path(a, 'M66,64 L94,64 L80,84Z', BLUE)
+
+
+# ✨ wonderful / 🌹 beautiful
+@pic('adj-wonderful')
+def _(a):
+    shadow(a, rx=50)
+    for (r, op) in ((70, .18), (54, .22)): a.add(f'<circle cx="80" cy="76" r="{r}" fill="#FFE37A" opacity="{op}"/>')
+    k = Kid(shirt=PURPLE, eyes='sparkle', mouth='laugh', arms=((-36, -70), (36, -70)), style='bun', hair=HAIR2, legs='stand')
+    k.draw(a)
+    for (x, y, r, c) in ((22, 34, 9, YELLOW), (140, 30, 8, PINK), (16, 88, 6, BLUE), (146, 84, 7, GREEN)): star(a, x, y, r, c)
+    for (x, y, s) in ((50, 14, 7), (114, 12, 6), (132, 120, 5), (26, 124, 5)): sparkle(a, x, y, s)
+
+@pic('adj-beautiful')
+def _(a):
+    for (r, c) in ((62, RED), (54, ORANGE), (46, YELLOW), (38, GREEN), (30, BLUE), (22, PURPLE)):
+        stroke(a, f'M{80 - r},{104} A{r},{r} 0 0 1 {80 + r},{104}', c, 7, .9)
+    ell(a, 80, 132, 74, 22, '#9BD77E', shine=False)
+    for (x, y, c, s) in ((30, 126, PINK, 1), (54, 136, RED, 1.15), (80, 124, YELLOW, 1), (104, 138, PURPLE, 1.1), (128, 126, PINK, 1), (68, 146, ORANGE, .9), (96, 150, RED, .9)):
+        line(a, x, y + 4 * s, x, y + 14 * s, '#3E9C6A', 2.6, hi=False)
+        for i in range(5):
+            t = math.radians(i * 72 - 90); circ(a, x + 5 * s * math.cos(t), y + 5 * s * math.sin(t), 4.2 * s, c, shine=False)
+        circ(a, x, y, 3 * s, '#FFF2A8', shine=False)
+    ell(a, 30, 102, 12, 7, WHITE, shine=False); ell(a, 130, 102, 12, 7, WHITE, shine=False)
+    for (x, y, s) in ((24, 30, 7), (136, 34, 6), (80, 22, 6)): sparkle(a, x, y, s)
+    # a butterfly
+    ell(a, 118, 66, 7, 5, PINK, shine=False, rot=-30); ell(a, 126, 64, 7, 5, PINK, shine=False, rot=30); line(a, 122, 60, 122, 70, INK, 2, hi=False)
+
+
+@pic('act-drink')
+def _(a):
+    shadow(a, rx=50)
+    k = Kid(shirt=TEAL, eyes='closed', mouth='o', arms=((-14, -40), (14, -40)), style='short', hair='#7A4A2B')
+    def glass(a):
+        path(a, 'M-14,-48 L14,-48 L11,-16 L-11,-16Z', '#DDF2FF')
+        path(a, 'M-12.5,-38 L12.5,-38 L11,-16 L-11,-16Z', ORANGE)                         # orange juice
+        line(a, 6, -48, 2, -58, RED, 2.6, hi=False); line(a, 2, -58, 0, -52, RED, 2.6, hi=False)  # straw to the mouth
+        circ(a, -14, -36, 6.2, SKIN, shine=False); circ(a, 14, -36, 6.2, SKIN, shine=False)
+    k.front.append(glass)
+    k.draw(a)
+    for (x, y, s) in ((30, 40, 6), (128, 48, 5)): sparkle(a, x, y, s)
+    for (x, y, r) in ((118, 70, 3), (124, 60, 2.4), (130, 50, 1.8)): a.add(f'<circle cx="{x}" cy="{y}" r="{r}" fill="#FFFFFF" stroke="#BFE3FF" stroke-width="1.2"/>')
+
+
+# 🌸 the four seasons: ONE tree through the year (same tree, same hill, same frame)
+def season_tree(a, crown, ground):
+    ell(a, 80, 136, 70, 16, ground, shine=False)
+    path(a, 'M72,138 L74,96 Q64,86 54,82 L58,78 Q70,82 77,90 L78,70 L84,70 L84,90 Q92,80 104,78 L106,82 Q94,88 88,98 L88,138Z', BROWN)
+    if crown:
+        for (x, y, r) in ((80, 58, 30), (54, 70, 20), (106, 70, 20), (66, 44, 18), (96, 44, 18)): circ(a, x, y, r, crown)
+
+@pic('idea-spring')
+def _(a):
+    season_tree(a, '#F7B2CC', '#A8E08A')
+    for (x, y) in ((70, 50), (92, 60), (60, 72), (100, 46), (82, 40), (110, 74)):
+        for i in range(5):
+            t = math.radians(i * 72 - 90); circ(a, x + 3.4 * math.cos(t), y + 3.4 * math.sin(t), 2.6, '#FFFFFF', shine=False)
+    for (x, y, rot) in ((28, 96, 20), (132, 104, -30), (120, 124, 10), (40, 120, 40)): ell(a, x, y, 4, 2.6, '#F7B2CC', shine=False, rot=rot)
+    for (x, c) in ((30, RED), (44, YELLOW), (118, PINK), (132, RED)):
+        line(a, x, 146, x, 132, '#3E9C6A', 2.6, hi=False); path(a, f'M{x - 5},{126} L{x - 5},{134} Q{x},{138} {x + 5},{134} L{x + 5},{126} L{x + 2},{130} L{x},{125} L{x - 2},{130}Z', c)
+
+@pic('idea-summer')
+def _(a):
+    circ(a, 136, 24, 13, YELLOW)
+    for i in range(8):
+        t = math.radians(i * 45); stroke(a, f'M{136 + 18 * math.cos(t):.1f},{24 + 18 * math.sin(t):.1f} L{136 + 25 * math.cos(t):.1f},{24 + 25 * math.sin(t):.1f}', GOLD, 3)
+    season_tree(a, '#3FAE6A', '#7DCB6A')
+    for (x, y) in ((68, 52), (96, 62), (84, 38)): circ(a, x, y, 6, '#5CCB86', shine=False)
+    # a sunflower
+    line(a, 132, 146, 132, 104, '#3E9C6A', 3.4, hi=False); ell(a, 140, 124, 7, 3.6, '#3E9C6A', shine=False, rot=-30)
+    for i in range(10):
+        t = math.radians(i * 36); ell(a, 132 + 9 * math.cos(t), 98 + 9 * math.sin(t), 5, 2.8, YELLOW, shine=False, rot=i * 36)
+    circ(a, 132, 98, 6, BROWN, shine=False)
+
+@pic('idea-fall')
+def _(a):
+    season_tree(a, '#F08A3C', '#D9B26A')
+    for (x, y, c) in ((66, 48, '#E8573A'), (96, 58, YELLOW), (56, 70, '#E8573A'), (104, 44, '#F2B43C'), (84, 34, RED)): circ(a, x, y, 7, c, shine=False)
+    def leaf(x, y, c, rot):
+        a.add(f'<g transform="rotate({rot} {x} {y})">'); path(a, f'M{x},{y - 7} L{x + 3},{y - 2} L{x + 7},{y - 3} L{x + 4},{y + 1} L{x + 5},{y + 5} L{x},{y + 3} L{x - 5},{y + 5} L{x - 4},{y + 1} L{x - 7},{y - 3} L{x - 3},{y - 2}Z', c, flat=True); a.add('</g>')
+    for (x, y, c, r) in ((26, 96, '#E8573A', 20), (138, 92, YELLOW, -30), (120, 120, '#F08A3C', 50), (34, 128, RED, -10), (54, 140, YELLOW, 30), (106, 142, '#E8573A', 0)): leaf(x, y, c, r)
+    ell(a, 128, 140, 5, 6, BROWN); path(a, 'M122,136 Q128,128 134,136Z', '#7A4A2B')     # acorn
+
+@pic('idea-winter')
+def _(a):
+    for (x, y, s) in ((20, 24, 5), (44, 12, 4), (120, 16, 4.5), (146, 40, 5), (24, 70, 4), (140, 82, 3.6)): sparkle(a, x, y, s, '#FFFFFF')
+    for (x, y) in ((20, 24), (44, 12), (120, 16), (146, 40), (24, 70), (140, 82)): a.add(f'<circle cx="{x}" cy="{y}" r="1.6" fill="#9FC3EA"/>')
+    season_tree(a, None, '#F4F7FC')
+    for d in ('M77,90 Q66,74 58,60', 'M84,88 Q96,72 106,62', 'M80,72 Q78,56 80,44', 'M62,66 L52,58', 'M100,66 L112,60'): stroke(a, d, BROWN, 5)
+    for (x, y, rx) in ((58, 58, 7), (106, 60, 7), (80, 42, 6), (52, 56, 4), (112, 58, 4)): ell(a, x, y, rx, 3.2, '#FFFFFF', shine=False)
+    # a little snowman
+    circ(a, 128, 128, 12, '#FFFFFF'); circ(a, 128, 110, 8.5, '#FFFFFF')
+    a.add(f'<circle cx="125" cy="108" r="1.4" fill="{INK}"/><circle cx="131" cy="108" r="1.4" fill="{INK}"/>')
+    path(a, 'M128,111 l7,2 l-7,1.5Z', ORANGE, flat=True); rr(a, 119, 98, 18, 4, 2, RED, shine=False); rr(a, 122, 92, 12, 7, 2, RED, shine=False)
+
+
+# 🗾 Japan places: the same little map of Japan, a gold pin on the place, and what it is famous for in a badge
+JP_HONSHU = 'M116,56 C122,68 120,88 110,100 C98,110 80,112 56,124'
+def japan_map(a):
+    a.add('<ellipse cx="96" cy="96" rx="64" ry="62" fill="#E6F4FF"/>')                # the sea (flat: not a ball)
+    def land(d, col='#7CCB8A'):
+        path(a, d, col)
+    land('M106,32 Q114,18 128,22 Q144,20 148,32 Q140,40 132,44 Q124,52 114,46 Q106,40 106,32Z')   # Hokkaido
+    a.add(f'<path d="{JP_HONSHU}" fill="none" stroke="#5DB872" stroke-width="16" stroke-linecap="round"/>')
+    a.add(f'<path d="{JP_HONSHU}" fill="none" stroke="#7CCB8A" stroke-width="12" stroke-linecap="round"/>')
+    a.add('<path d="M114,58 C119,68 118,86 108,96 C97,106 80,108 58,119" fill="none" stroke="#A6E0AE" stroke-width="3" stroke-linecap="round" opacity=".7"/>')
+    ell(a, 74, 132, 11, 6, '#7CCB8A', shine=False, rot=-12)                                 # Shikoku
+    land('M36,128 Q44,120 54,126 Q56,136 50,146 Q42,150 36,142 Q32,134 36,128Z')              # Kyushu
+    for (x, y, r) in ((24, 152, 3.4), (18, 156, 2.4), (30, 148, 2)): circ(a, x, y, r, '#7CCB8A', shine=False)  # Okinawa
+
+def jp_place(a, px, py, badge):
+    japan_map(a)
+    a.add(f'<path d="M{px},{py} Q{(px + 40) / 2 - 6},{(py + 40) / 2 + 12} 52,52" fill="none" stroke="#F2B43C" stroke-width="2.4" stroke-dasharray="3 4" stroke-linecap="round"/>')
+    circ(a, 40, 40, 32, '#FFFFFF')
+    a.add('<circle cx="40" cy="40" r="32" fill="none" stroke="#F2B43C" stroke-width="3"/>')
+    a.add('<g transform="translate(40 40)">'); badge(a); a.add('</g>')
+    # the pin
+    ell(a, px, py + 1, 5, 2, '#1A2350', shine=False)
+    path(a, f'M{px},{py} C{px - 3},{py - 6} {px - 9},{py - 10} {px - 9},{py - 17} A9,9 0 1 1 {px + 9},{py - 17} C{px + 9},{py - 10} {px + 3},{py - 6} {px},{py}Z', RED)
+    circ(a, px, py - 17, 3.6, '#FFFFFF', shine=False)
+
+@pic('place-hokkaido')
+def _(a):
+    def crab(a):
+        ell(a, 0, 4, 16, 11, '#E8573A')
+        for sx in (-1, 1):
+            for i in range(3): stroke(a, f'M{sx * 12},{8 + i * 3} l{sx * 9},{3 + i * 2}', '#C9442E', 2.6)
+            line(a, sx * 13, -2, sx * 18, -12, '#E8573A', 4, hi=False); circ(a, sx * 19, -15, 5, '#E8573A', shine=False)
+            path(a, f'M{sx * 19},{-15} l{sx * 3},-6 l{sx * 2},5Z', '#FFFFFF', flat=True)
+            line(a, sx * 5, -4, sx * 6, -12, '#C9442E', 2, hi=False); circ(a, sx * 6, -13, 2.6, '#FFFFFF', shine=False); circ(a, sx * 6, -13, 1.3, INK, shine=False)
+        stroke(a, 'M-4,8 Q0,11 4,8', INK, 1.8)
+        for (x, y) in ((-20, 18), (20, 20), (0, -22)): sparkle(a, x, y, 3, '#9FD3FF')
+    jp_place(a, 127, 36, crab)
+
+@pic('place-tokyo')
+def _(a):
+    def tower(a):
+        path(a, 'M-14,24 L-3,-26 L3,-26 L14,24 L8,24 L1,-10 L-1,-10 L-8,24Z', '#E8573A')
+        for (y, w) in ((10, 11), (-4, 7)): rr(a, -w, y, w * 2, 4, 1, '#FFFFFF', shine=False, flat=True)
+        rr(a, -8, 2, 16, 5, 2, '#E8573A'); rr(a, -5, -14, 10, 4, 2, '#E8573A')
+        line(a, 0, -26, 0, -30, '#E8573A', 2, hi=False)
+    jp_place(a, 111, 99, tower)
+
+@pic('place-kyoto')
+def _(a):
+    def torii(a):
+        path(a, 'M-24,-18 Q0,-26 24,-18 L22,-12 Q0,-18 -22,-12Z', '#E8573A')
+        rr(a, -18, -8, 36, 4, 1, '#E8573A', shine=False)
+        rr(a, -15, -12, 5, 34, 2, '#E8573A'); rr(a, 10, -12, 5, 34, 2, '#E8573A')
+        rr(a, -2, -14, 4, 8, 1, '#C9442E', shine=False)
+        path(a, 'M14,10 L17,15 L22,14 L19,18 L21,22 L16,20 L13,24 L12,19 L7,18 L11,15Z', ORANGE, flat=True)   # a maple leaf
+    jp_place(a, 90, 110, torii)
+
+@pic('place-nara')
+def _(a):
+    def deer(a):
+        ell(a, -2, 8, 15, 9, '#C98A55')
+        for x in (-12, -6, 6, 11): line(a, x, 12, x, 24, '#B5763F', 3.4, hi=False)
+        for (x, y) in ((-8, 6), (0, 10), (6, 5)): circ(a, x, y, 1.6, '#FBE7CF', shine=False)
+        line(a, 9, 2, 14, -8, '#C98A55', 6, hi=False)
+        ell(a, 17, -11, 7, 5.5, '#C98A55', rot=-10)
+        ell(a, 11, -16, 3, 5, '#B5763F', shine=False, rot=-40)
+        stroke(a, 'M16,-15 L12,-26 M13,-22 L8,-25 M19,-15 L22,-26 M21,-22 L26,-24', '#8A5A3B', 2)
+        circ(a, 18, -12, 1.4, INK, shine=False); circ(a, 23, -9, 1.6, INK, shine=False)
+    jp_place(a, 92, 113, deer)
+
+@pic('place-osaka')
+def _(a):
+    def castle(a):
+        rr(a, -20, 14, 40, 10, 2, '#C9C2B6')
+        rr(a, -15, 0, 30, 14, 2, '#FFFFFF'); path(a, 'M-22,2 L0,-6 L22,2Z', '#3E9C6A')
+        rr(a, -10, -12, 20, 10, 2, '#FFFFFF'); path(a, 'M-16,-10 L0,-17 L16,-10Z', '#3E9C6A')
+        rr(a, -6, -21, 12, 7, 2, '#FFFFFF'); path(a, 'M-11,-19 L0,-26 L11,-19Z', '#3E9C6A')
+        for x in (-8, 0, 8): rr(a, x - 2, 4, 4, 5, 1, NAVY, shine=False, flat=True)
+        circ(a, -11, -26, 2, GOLD, shine=False); circ(a, 11, -26, 2, GOLD, shine=False)
+    jp_place(a, 85, 113, castle)
+
+@pic('place-hiroshima')
+def _(a):
+    def dove(a):
+        path(a, 'M-20,6 Q-8,-4 6,0 Q14,-10 22,-6 Q18,0 12,4 Q4,14 -12,12 L-22,16 L-18,8Z', '#FFFFFF')
+        path(a, 'M-6,2 Q2,-20 14,-22 Q8,-8 2,4Z', '#F2F4FA')
+        circ(a, 14, -4, 1.6, INK, shine=False); path(a, 'M21,-6 l5,1 l-5,2Z', ORANGE, flat=True)
+        stroke(a, 'M24,-2 Q30,6 26,14', '#3E9C6A', 2)
+        for (x, y, r) in ((28, 2, 30), (29, 8, 20), (27, 12, -10)): ell(a, x, y, 3, 1.6, '#4CB37C', shine=False, rot=r)
+        a.add('<path d="M-20,6 Q-8,-4 6,0 Q14,-10 22,-6" fill="none" stroke="#C9D2E6" stroke-width="1.2"/>')
+    jp_place(a, 70, 118, dove)
+
+@pic('place-okinawa')
+def _(a):
+    def hibiscus(a):
+        for i in range(5):
+            t = math.radians(i * 72 - 90); circ(a, 9 * math.cos(t), 9 * math.sin(t), 10, '#E8436A')
+        circ(a, 0, 0, 5, '#B5274A', shine=False)
+        line(a, 0, 0, 10, -14, YELLOW, 2.2, hi=False); circ(a, 11, -15, 2.2, YELLOW, shine=False)
+        ell(a, -16, 18, 8, 4, '#3E9C6A', shine=False, rot=30)
+        a.add('<path d="M-26,24 q6,-4 12,0 t12,0 t12,0 t12,0" fill="none" stroke="#5EC2E8" stroke-width="2.4" stroke-linecap="round"/>')
+    jp_place(a, 24, 150, hibiscus)
+
+@pic('place-hirosaki')
+def _(a):
+    def sakura(a):
+        rr(a, -14, 6, 28, 16, 2, '#FFFFFF'); path(a, 'M-19,8 L0,-2 L19,8Z', '#5A6075')       # a small white castle
+        rr(a, -8, -6, 16, 8, 2, '#FFFFFF'); path(a, 'M-12,-4 L0,-12 L12,-4Z', '#5A6075')
+        for (x, y, s) in ((-16, -14, 1.0), (16, -16, .9), (-20, 18, .8), (20, 16, .85)):
+            for i in range(5):
+                t = math.radians(i * 72 - 90); circ(a, x + 4.2 * s * math.cos(t), y + 4.2 * s * math.sin(t), 3.6 * s, '#F7B2CC', shine=False)
+            circ(a, x, y, 1.8 * s, '#E8436A', shine=False)
+    jp_place(a, 117, 60, sakura)
+
+@pic('place-tsukuba')
+def _(a):
+    def mount(a):
+        path(a, 'M-26,20 L-10,-8 L-4,-2 L4,-12 L26,20Z', '#9A7BE6')                        # the two peaks of Mt. Tsukuba
+        path(a, 'M-14,-1 L-10,-8 L-6,-3Z', '#FFFFFF', flat=True); path(a, 'M0,-6 L4,-12 L8,-6Z', '#FFFFFF', flat=True)
+        # a rocket (JAXA Tsukuba Space Center)
+        path(a, 'M14,-12 Q18,-26 22,-12 L22,0 L14,0Z', '#FFFFFF')
+        circ(a, 18, -12, 2, BLUE, shine=False)
+        path(a, 'M14,-4 L10,2 L14,0Z', RED, flat=True); path(a, 'M22,-4 L26,2 L22,0Z', RED, flat=True)
+        path(a, 'M15,0 L18,8 L21,0Z', ORANGE, flat=True)
+    jp_place(a, 115, 94, mount)
+
+
+# 🌍 world landmarks
+@pic('place-great-wall')
+def _(a):
+    ell(a, 60, 140, 70, 26, '#7DCB6A', shine=False); ell(a, 120, 132, 50, 30, '#5DB872', shine=False)
+    ell(a, 40, 112, 46, 30, '#9BD77E', shine=False)
+    # the wall winding over the hills
+    W = 'M6,132 C24,100 44,96 62,112 C78,126 96,92 112,84 C128,76 140,90 156,74'
+    a.add(f'<path d="{W}" fill="none" stroke="#B39A78" stroke-width="16" stroke-linecap="round"/>')
+    a.add(f'<path d="{W}" fill="none" stroke="#D9C29F" stroke-width="10" stroke-linecap="round"/>')
+    a.add(f'<path d="{W}" fill="none" stroke="#B39A78" stroke-width="5" stroke-dasharray="4 4" transform="translate(0 -9)"/>')
+    for (x, y) in ((58, 100), (112, 72)):
+        rr(a, x - 10, y - 20, 20, 24, 2, '#C9AE86'); path(a, f'M{x - 13},{y - 20} L{x},{y - 30} L{x + 13},{y - 20}Z', '#8A5A3B')
+        rr(a, x - 3, y - 12, 6, 8, 2, '#6A5240', shine=False, flat=True)
+    circ(a, 30, 30, 10, YELLOW, shine=False)
+    ell(a, 128, 30, 14, 7, WHITE, shine=False); ell(a, 140, 26, 9, 6, WHITE, shine=False)
+
+@pic('place-pyramids')
+def _(a):
+    circ(a, 128, 32, 14, '#FFB547', shine=False)
+    ell(a, 80, 140, 78, 14, '#F2D49B', shine=False)
+    for (cx, w, h) in ((54, 48, 70), (108, 36, 52), (140, 22, 32)):
+        path(a, f'M{cx - w},{140} L{cx},{140 - h} L{cx + w},{140}Z', '#E8C27A')
+        path(a, f'M{cx},{140 - h} L{cx + w},{140} L{cx + w * .25},{140}Z', '#C99A54', flat=True)   # the shaded side
+        for i in range(1, 5): stroke(a, f'M{cx - w + w * i / 5 * 0.2},{140 - h * i / 5} L{cx + w - w * i / 5},{140 - h * i / 5}', '#D4AE6A', 1.2, .6)
+    # a little camel
+    a.add('<g transform="translate(22 136) scale(.8)">')
+    ell(a, 0, -16, 12, 7, '#C98A55'); circ(a, -2, -24, 6, '#C98A55', shine=False)
+    for x in (-8, -3, 4, 9): line(a, x, -12, x, 0, '#B5763F', 2.6, hi=False)
+    line(a, 10, -18, 15, -28, '#C98A55', 4, hi=False); ell(a, 18, -29, 5, 3, '#C98A55', shine=False)
+    a.add('</g>')
+
+@pic('place-big-ben')
+def _(a):
+    shadow(a, cy=150, rx=40)
+    rr(a, 56, 70, 48, 78, 3, '#D9B77E')                                                  # the tower
+    for x in (62, 74, 86, 98): rr(a, x - 3, 100, 5, 44, 2, '#C29A5E', shine=False)
+    rr(a, 52, 40, 56, 34, 3, '#E2C08A')
+    circ(a, 80, 57, 14, '#FFFFFF'); a.add('<circle cx="80" cy="57" r="14" fill="none" stroke="#B88B3E" stroke-width="2.6"/>')
+    a.add(f'<path d="M80,57 L80,47 M80,57 L87,60" stroke="{INK}" stroke-width="2.2" stroke-linecap="round"/>')
+    path(a, 'M52,40 L80,8 L108,40Z', '#5A6075')                                          # the pointed roof
+    line(a, 80, 8, 80, 0, GOLD, 3, hi=False)
+    for (x, y) in ((24, 30), (136, 36)): ell(a, x, y, 12, 6, WHITE, shine=False)
+    rr(a, 26, 132, 30, 16, 3, '#E8573A'); rr(a, 30, 124, 22, 10, 3, '#E8573A')         # a red London bus
+    rr(a, 30, 128, 22, 4, 1, '#9ED8FF', shine=False, flat=True); circ(a, 32, 148, 3.4, INK, shine=False); circ(a, 50, 148, 3.4, INK, shine=False)
+
+
+# 🎒 free-time activities (the "fun and play" words)
+@pic('play-hiking')
+def _(a):
+    path(a, 'M0,128 L54,40 L86,92 L106,66 L160,128Z', '#9A7BE6'); path(a, 'M44,56 L54,40 L64,56 L58,52 L54,58 L50,52Z', '#FFFFFF', flat=True)
+    ell(a, 80, 138, 78, 16, '#9BD77E', shine=False)
+    stroke(a, 'M60,150 Q70,128 98,120 Q118,114 130,100', '#E8D3A2', 6)                  # the trail
+    k = Kid(x=72, y=148, s=.92, shirt=ORANGE, legs='run', eyes='happy', mouth='smile', arms=((-26, -28), (30, -20)), style='short', pants=KHAKI)
+    k.back.append(lambda a: (rr(a, -36, -48, 24, 36, 8, GREEN), rr(a, -34, -24, 20, 8, 3, mix(GREEN, '#1A1430', .25), shine=False)))
+    k.front.append(lambda a: (path(a, 'M-32,-80 C-30,-104 30,-104 32,-80 L40,-78 L-40,-78Z', KHAKI)))   # sun hat
+    k.top.append(lambda a: line(a, 100, 112, 110, 150, WOOD, 3.4, hi=False))           # walking stick
+    k.draw(a)
+    circ(a, 136, 26, 10, YELLOW, shine=False)
+
+@pic('play-reading')
+def _(a):
+    shadow(a, rx=64)
+    ell(a, 74, 128, 50, 22, '#F59BC0'); ell(a, 74, 120, 40, 18, '#F7B2CC', shine=False)   # a beanbag
+    k = Kid(x=74, y=136, s=.92, shirt=GREEN, legs='sit', eyes='closed', mouth='smile', arms=((-20, -22), (20, -22)), style='bob', hair=HAIR2)
+    def book(a):
+        path(a, 'M-28,-34 Q-13,-42 0,-34 L0,-12 Q-13,-20 -28,-12Z', WHITE); path(a, 'M28,-34 Q13,-42 0,-34 L0,-12 Q13,-20 28,-12Z', '#F4F1FA')
+        path(a, 'M-30,-32 L-30,-10 Q-13,-18 0,-10 Q13,-18 30,-10 L30,-32 L28,-12 Q13,-20 0,-12 Q-13,-20 -28,-12Z', BLUE)
+        circ(a, -20, -16, 6.2, SKIN, shine=False); circ(a, 20, -16, 6.2, SKIN, shine=False)
+    k.front.append(book)
+    k.draw(a)
+    # a pile of books + a cup of cocoa
+    for (y, c, w) in ((140, RED, 34), (132, YELLOW, 30), (124, PURPLE, 32)): rr(a, 124 - w / 2, y, w, 8, 2, c)
+    heart(a, 120, 40, 6, PINK); heart(a, 136, 58, 4.5, RED)
+    note(a, 24, 50, .8, PURPLE)
+
+@pic('play-drawing')
+def _(a):
+    shadow(a, rx=68)
+    k = Kid(x=80, y=122, s=.94, shirt=YELLOW, legs='none', eyes='happy', mouth='smile', arms=((-26, -10), (22, -2)), style='bun', hair='#7A4A2B')
+    k.draw(a)
+    table_top(a, 116)
+    # paper with a drawing (sun, house) + crayons
+    path(a, 'M34,114 L42,90 L104,90 L112,114Z', WHITE)
+    circ(a, 52, 98, 5, YELLOW, shine=False); path(a, 'M76,110 L76,100 L84,94 L92,100 L92,110Z', RED, flat=True); path(a, 'M60,112 Q66,104 72,112', GREEN, flat=True)
+    line(a, 102, 96, 96, 108, BLUE, 4.5, hi=False)
+    for (x, c) in ((118, RED), (126, GREEN), (134, PURPLE)): rr(a, x, 104, 6, 14, 2, c, rot=-15)
+    for (x, y, s) in ((24, 40, 6), (134, 42, 5)): sparkle(a, x, y, s)
+
+@pic('play-camping')
+def _(a):
+    for (x, y, s) in ((20, 20, 4), (60, 12, 3), (140, 18, 4), (104, 30, 3)): sparkle(a, x, y, s, '#FFE9A0')
+    path(a, 'M146,24 a10,10 0 1 0 6,14 a8,8 0 1 1 -6,-14Z', '#FFE37A', flat=True)        # the moon
+    ell(a, 80, 136, 76, 16, '#7DCB6A', shine=False)
+    path(a, 'M20,136 L60,58 L100,136Z', ORANGE); path(a, 'M60,58 L68,136 L52,136Z', '#C96A2A', flat=True)   # tent
+    path(a, 'M52,136 L60,96 L68,136Z', '#7A3B1A', flat=True)
+    line(a, 60, 58, 60, 48, BROWN, 2.4, hi=False); path(a, 'M60,48 L72,52 L60,56Z', RED, flat=True)
+    # a campfire
+    for (x1, x2) in ((106, 132), (132, 106)): line(a, x1, 140, x2, 130, BROWN, 6, hi=False)
+    path(a, 'M108,130 Q106,112 118,100 Q118,112 124,114 Q128,104 126,96 Q140,110 132,130Z', '#FF8A3D')
+    path(a, 'M114,130 Q114,118 120,112 Q122,120 126,122 Q130,118 128,112 Q134,122 128,130Z', YELLOW, flat=True)
+    for (x, y) in ((122, 88), (130, 80), (116, 78)): circ(a, x, y, 1.8, ORANGE, shine=False)
+
+@pic('play-fishing')
+def _(a):
+    shadow(a, cx=56, rx=50)
+    ell(a, 116, 140, 46, 14, '#8FD0FF', shine=False); ell(a, 116, 138, 38, 9, '#B6E2FF', shine=False)
+    k = Kid(x=48, y=146, s=.94, shirt=BLUE, legs='stand', eyes='sparkle', mouth='open', arms=((-20, -24), (28, -44)), style='short', hair='#7A4A2B')
+    k.front.append(lambda a: cap(a, ORANGE))
+    k.draw(a)
+    line(a, 78, 102, 138, 34, WOOD, 3.4, hi=False)                                      # the rod
+    stroke(a, 'M138,34 Q142,70 128,92', '#9AA7C7', 1.4)
+    # the fish jumping on the line
+    a.add('<g transform="rotate(-30 124 104)">')
+    ell(a, 124, 104, 16, 8, '#5E9BEB'); path(a, 'M108,104 L98,96 L100,104 L98,112Z', '#5E9BEB')
+    a.add(f'<circle cx="132" cy="102" r="1.8" fill="{INK}"/>'); a.add('</g>')
+    for (x, y) in ((104, 126), (142, 124), (110, 118)): drop(a, x, y, 3)
+
+@pic('play-jogging')
+def _(a):
+    ell(a, 80, 140, 76, 14, '#E8D3A2', shine=False)                                      # a path in the park
+    for (x, s) in ((140, .7), (20, .6)):
+        rr(a, x - 3, 88, 6, 46, 2, BROWN); circ(a, x, 80, 18 * s + 6, GREEN)
+    k = Kid(x=80, y=142, s=1.0, shirt=RED, legs='run', eyes='happy', mouth='open', arms=((-30, -18), (28, -40)), style='short', hair=HAIR2, pants=NAVY)
+    k.front.append(lambda a: rr(a, -28, -82, 56, 7, 3, YELLOW))                           # sweatband
+    k.draw(a)
+    for (x, y) in ((118, 56), (122, 70)): drop(a, x, y, 3.6)
+    for (y, op) in ((96, .8), (110, .5)): stroke(a, f'M26,{y} L40,{y}', '#9AA7C7', 2.6, op)
+
+
 # ---------- fitted frames (trim the empty margin) ----------
 # Each picture's visible drawing bounds (x0, y0, x1, y1) in the 160 box, measured from the rendered pixels
 # (strokes and the soft shadow included). The frame (viewBox) becomes the smallest square around them plus PAD,
