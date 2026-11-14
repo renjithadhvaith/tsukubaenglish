@@ -88,7 +88,7 @@ describe('meaning-specific pictures (one spelling, several meanings)', () => {
   /* Every units.ts row of these words, and whether it gets the clay picture. If this fails, a picture has spread
      to a meaning it does not show (or lost one it does): check the word's emoji / ja lists in vocabEmoji.ts. */
   const EXPECT: Record<string, [string, boolean][]> = {
-    cook: [['🍳', true], ['👨‍🍳', false]],
+    cook: [['🍳', true], ['👨‍🍳', true]],
     on: [['🔝', true], ['先へ、前へ', false], ['（動作を）続けて', false]],
     turn: [['🔄', true], ['順番、番', false], ['（…に）なる、変わる', false]],
     look: [['👁️', true], ['見る、目を向ける', true], ['…（のよう）に見える', false]],
@@ -105,8 +105,9 @@ describe('meaning-specific pictures (one spelling, several meanings)', () => {
     }
     for (const [, p] of rows) expect(cases.some(([pic]) => bare(pic) === bare(p)), `${word}|${p} is a new row: add it to EXPECT`).toBe(true);
   });
-  it('the job "cook" (and its quiz-editor auto picture 👨‍🍳) keeps the chef emoji', () => {
-    expect(vocabArtFor('cook', '👨‍🍳')).toBeNull();
+  it('the job "cook" 👨‍🍳 has its own picture (Batch 8), not the action picture', () => {
+    expect(vocabArtFor('cook', '👨‍🍳')?.src).toBe('/vocab/job-cook.svg');
+    expect(vocabArtFor('cook', '🍳')?.src).toBe('/vocab/act-cook.svg');
   });
 });
 
@@ -154,7 +155,7 @@ describe('VocabularyEmoji', () => {
 
 describe('end to end: real unit words through a real game component', () => {
   /* The unit text is parsed by the app's own parser (lib/core.ts) and shown by the answer-choice grid that the
-     classic games use. Clay words get their picture; the chef (cook|👨‍🍳) and words without art keep the emoji. */
+     classic games use. Clay words get their picture (the job cook|👨‍🍳 and doctor too, Batch 8); words without art keep the emoji. */
   const items = DATA.flatMap(g => g.units.flatMap(u => parseText(u.text).flatMap(s => s.items)));
   const find = (w: string, p: string) => {
     const it = items.find(x => x.w === w && bare(x.p) === bare(p));
@@ -165,10 +166,10 @@ describe('end to end: real unit words through a real game component', () => {
     const pick = [find('baker', '🥐'), find('cook', '👨‍🍳'), find('cook', '🍳'), find('doctor', '👨‍⚕️'), find('in', '📥'), find('head', '👤')];
     const { container } = render(<Options items={pick} mode="pic" onPick={() => {}} marks={{}} />);
     const keys = Array.from(container.querySelectorAll('.u-opt')).map(b => b.querySelector('[data-vocab]')?.getAttribute('data-vocab') || '');
-    expect(keys).toEqual(['baker', '', 'cook', '', 'in', 'head']);
+    expect(keys).toEqual(['baker', 'cook', 'cook', 'doctor', 'in', 'head']);
     const chef = container.querySelectorAll('.u-opt')[1]!;
-    expect(chef.textContent).toContain('👨‍🍳');
-    expect(chef.querySelector('img')).toBeNull();
+    expect(chef.textContent).toContain('👨‍🍳'); // the emoji stays in the DOM as hidden text
+    expect(chef.querySelector('img')?.getAttribute('src')).toBe('/vocab/job-cook.svg');
   });
   it('every registered word is shown with its clay picture by the real parser + component', () => {
     for (const [key, a] of Object.entries(VOCAB_ART)) {

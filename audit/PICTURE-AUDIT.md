@@ -14,8 +14,8 @@ Total size 37.3 MB. Files that are not real WebP: none.
 Registry entries with no file: 1f3f4-e0067_e0062_e0065_e006e_e0067, 1f3f4-e0067_e0062_e0073_e0063_e0074, 1f3f4-e0067_e0062_e0077_e006c_e0073 (duplicate flag codes written with "_"; the app never asks for them, and the "-" versions exist).
 
 ## 2. 🧸 Our clay pictures (`public/vocab`, `data/vocabEmoji.ts`, made by `scripts/vocab-art.py`)
-228 SVG files, 203 linked to words. Linked but missing: none.
-On disk but not linked (kept, not shown): adj-famous.svg, place-antarctica.svg, obj-drone.svg, feel-thirsty.svg, idea-popular.svg, obj-lily.svg, obj-pound.svg, feel-excited.svg, obj-liver.svg, obj-itch.svg, obj-fig.svg, obj-coal.svg, feel-nervous.svg, idea-fun.svg, adj-interesting.svg, adj-international.svg, adj-wonderful.svg, feel-busy.svg, feel-hungry.svg, obj-boss.svg, obj-lighter.svg, adj-exciting.svg, adj-beautiful.svg, obj-ankle.svg, feel-bored.svg.
+255 SVG files, 229 linked to words. Linked but missing: none.
+On disk but not linked (kept, not shown): adj-famous.svg, place-antarctica.svg, obj-drone.svg, feel-thirsty.svg, idea-popular.svg, obj-lily.svg, obj-pound.svg, feel-excited.svg, obj-liver.svg, obj-itch.svg, obj-fig.svg, job-cook.svg, obj-coal.svg, feel-nervous.svg, idea-fun.svg, adj-interesting.svg, adj-international.svg, adj-wonderful.svg, feel-busy.svg, feel-hungry.svg, obj-boss.svg, obj-lighter.svg, adj-exciting.svg, adj-beautiful.svg, obj-ankle.svg, feel-bored.svg.
 
 ## 3. ✏️ Drawings (`data/drawings*.ts`)
 518 emoji drawings + 82 JHS drawings + 14 feelings-set drawings (word-level).
@@ -36,8 +36,8 @@ Stand-ins (picture still missing): ✏️ 0 · 🧊 0.
 | Shown | Rows |
 |---|---|
 | text only | 992 |
-| fluent | 519 |
-| our clay | 255 |
+| fluent | 492 |
+| our clay | 282 |
 | clay card above text | 118 |
 | fluent above text | 85 |
 
@@ -47,15 +47,12 @@ shown alone, exactly as in 😀 mode. It is never filled with another style's pi
 ## 5. 🧊 3D queue: word groups that mix our clay with Fluent 3D
 Both are 3D, but they are two artists. To make a group look like one set, draw the rest of the group in clay
 (scripts/vocab-art.py, one batch per group, contact sheet first) and link it in data/vocabEmoji.ts.
-39 of 100 groups mix them:
+36 of 100 groups mix them:
 
 | Group | Our clay | Fluent 3D |
 |---|---|---|
 | Grade 7 · Nouns | 69: one, two, three, four, five, six … (+63) | 1: U.K. |
-| Grade 5 · Jobs | 12: artist, writer, singer, comedian, vet, zookeeper … (+6) | 11: doctor, nurse, cook, farmer, police officer, fire fighter … (+5) |
-| Grade 6 · Action words | 12: live, make, watch, help, practice, enjoy … (+6) | 7: speak, wear, talk, read, clean, ride … (+1) |
 | Grade 7 · Verbs | 12: join, make, live, come, practice, go … (+6) | 14: met, went, saw, wrote, ate, spent … (+8) |
-| Grade 5 · Action words | 11: want, play, jump, catch, cook, have … (+5) | 9: spell, like, listen, walk, run, dance … (+3) |
 | Grade 6 · World | 10: Asia, Africa, Europe, Oceania, North America, South America … (+4) | 5: Japan, America, the U.K., France, Australia |
 | Grade 5 · Fun and play | 9: camping, fishing, hiking, reading, drawing, jogging … (+3) | 5: dancing, shopping, playing the piano, playing video games, seeing movies |
 | Grade 5 · My things | 7: bat, racket, glass, mug, present, tablet … (+1) | 13: bag, glove, soccer shoes, comic book, dictionary, treasure … (+7) |

@@ -250,6 +250,34 @@ export const VOCAB_ART: Record<string, VocabArt> = {
   'camping': { file: 'play-camping', kind: 'action', emoji: ['⛺'], ja: ['キャンプ（生活）'], alt: 'a tent and a campfire under the stars' },
   'fishing': { file: 'play-fishing', kind: 'action', emoji: ['🎣'], alt: 'a child catching a fish with a fishing rod' },
   'jogging': { file: 'play-jogging', kind: 'action', emoji: ['🏃'], alt: 'a child jogging in the park' },
+  /* Batch 9 (2026-11-15): the action words that showed Microsoft's 3D emoji: a child doing the action */
+  'spell': { file: 'act-spell', kind: 'action', emoji: ['🔡'], alt: 'a child holding the letter blocks A B C' },
+  'like': { file: 'act-like', kind: 'action', emoji: ['❤️'], alt: 'a child hugging a big red heart' },
+  'listen': { file: 'act-listen', kind: 'action', emoji: ['👂'], alt: 'a child listening with a hand behind the ear' },
+  'walk': { file: 'act-walk', kind: 'action', emoji: ['🚶'], alt: 'a child walking' },
+  'run': { file: 'act-run', kind: 'action', emoji: ['🏃'], alt: 'a child running fast' },
+  'dance': { file: 'act-dance', kind: 'action', emoji: ['💃'], alt: 'a child dancing to music' },
+  'swim': { file: 'act-swim', kind: 'action', emoji: ['🏊'], alt: 'a child swimming in goggles' },
+  'fly': { file: 'act-fly', kind: 'action', emoji: ['🕊️'], alt: 'a white bird flying over a cloud' },
+  'sing': { file: 'act-sing', kind: 'action', emoji: ['🎤'], alt: 'a child singing into a microphone' },
+  'speak': { file: 'act-speak', kind: 'action', emoji: ['🗣️'], alt: 'a child speaking with sound waves' },
+  'wear': { file: 'act-wear', kind: 'action', emoji: ['👕'], alt: 'a child putting on a cap' },
+  'talk': { file: 'act-talk', kind: 'action', emoji: ['💬'], alt: 'two children talking with speech bubbles' },
+  'read': { file: 'act-read', kind: 'action', emoji: ['📖'], alt: 'a child reading an open book' },
+  'clean': { file: 'act-clean', kind: 'action', emoji: ['🧹'], alt: 'a child sweeping with a broom' },
+  'ride': { file: 'act-ride', kind: 'action', emoji: ['🚲'], alt: 'a child riding a bicycle' },
+  'study': { file: 'act-study', kind: 'action', emoji: ['📚'], alt: 'a child studying at a desk with books' },
+  /* Batch 8 (2026-11-15): the jobs that showed Microsoft's 3D people, drawn in the same clay rig as the other jobs */
+  'doctor': { file: 'job-doctor', kind: 'job', emoji: ['👨‍⚕️'], alt: 'a doctor in a white coat with a stethoscope and a clipboard' },
+  'nurse': { file: 'job-nurse', kind: 'job', emoji: ['👩‍⚕️'], alt: 'a nurse with a cap and a first-aid box' },
+  'farmer': { file: 'job-farmer', kind: 'job', emoji: ['🧑‍🌾'], alt: 'a farmer in a straw hat holding carrots' },
+  'police officer': { file: 'job-police-officer', kind: 'job', emoji: ['👮'], alt: 'a police officer saluting' },
+  'fire fighter': { file: 'job-fire-fighter', kind: 'job', emoji: ['👨‍🚒'], alt: 'a fire fighter with a helmet and a hose' },
+  'pilot': { file: 'job-pilot', kind: 'job', emoji: ['👨‍✈️'], alt: 'a pilot in a cap with a plane in the sky' },
+  'office worker': { file: 'job-office-worker', kind: 'job', emoji: ['🧑‍💼'], alt: 'an office worker in a suit with a briefcase' },
+  'astronaut': { file: 'job-astronaut', kind: 'job', emoji: ['🧑‍🚀'], alt: 'an astronaut in a space helmet among stars' },
+  'teacher': { file: 'job-teacher', kind: 'job', emoji: ['👩‍🏫'], alt: 'a teacher pointing at a blackboard' },
+  'mountaineer': { file: 'job-mountaineer', kind: 'job', emoji: ['🧗'], alt: 'a mountaineer with a helmet and an ice axe in front of a mountain' },
   /* Batch 7 (2026-11-15): "How was it?" (感想・様子): the feelings child reacts. These 8 showed Fluent faces before;
      wonderful, beautiful, interesting, exciting, famous, popular, international and fun moved to -v2 files of the same
      child (their old files stay on disk unchanged) */
@@ -279,7 +307,9 @@ export function vocabKey(word: string): string {
 export function vocabArtFor(word: string | undefined, pic: string | undefined): (VocabArt & { key: string; src: string; text: boolean }) | null {
   if (!word) return null;
   const key = vocabKey(word); const p = bare(pic || ''); if (!p) return null;
-  const a = VOCAB_ART[key];
+  const a0 = VOCAB_ART[key];
+  /* a second meaning of the same spelling with its own picture (VOCAB_ART_MORE): the job "cook" 👨‍🍳 vs the action 🍳 */
+  const a = a0 && (a0.emoji.some(e => bare(e) === p) || (a0.ja || []).some(j => j.trim() === p)) ? a0 : (VOCAB_ART_MORE[key] || []).find(m => m.emoji.some(e => bare(e) === p)) || a0;
   if (!a) { const base = PAST_FORMS[key]; const b = base ? VOCAB_ART[base] : undefined; return b && base && p.toLowerCase() === base ? { ...b, key: base, src: VOCAB_BASE + b.file + '.svg', text: true } : null; }
   const src = VOCAB_BASE + a.file + '.svg';
   if (a.emoji.some(e => bare(e) === p)) return { ...a, key, src, text: false };
@@ -287,6 +317,10 @@ export function vocabArtFor(word: string | undefined, pic: string | undefined): 
   return null;
 }
 
+/** more meanings of a word that already has a picture in VOCAB_ART, each with its own picture (matched by emoji) */
+export const VOCAB_ART_MORE: Record<string, VocabArt[]> = {
+  'cook': [{ file: 'job-cook', kind: 'job', emoji: ['👨‍🍳'], alt: 'a cook in a chef hat with a frying pan' }], /* Batch 8: the job (the action 🍳 is act-cook) */
+};
 export const VOCAB_COUNT = Object.keys(VOCAB_ART).length;
 
 /** past-tense rows (data/units.ts “# Past tense”: ate|eat|食べた): the picture text is the BASE verb, so the row shows the
