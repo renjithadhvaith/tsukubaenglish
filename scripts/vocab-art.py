@@ -176,6 +176,10 @@ class Kid:
                 sparkle(a, x + 1.2, -63.5, 3.2, '#FFFFFF')
             elif e == 'goggle':
                 pass
+            elif e == 'tired':  # Batch 6: heavy half-closed eyes with little shadows under them
+                path(a, f'M{x - 4.6},-63 Q{x},-64.5 {x + 4.6},-63 Q{x},-58 {x - 4.6},-63Z', INK, flat=True)
+                stroke(a, f'M{x - 5.5},-64 L{x + 5.5},-64', INK, 2.6)
+                stroke(a, f'M{x - 4},-56.5 Q{x},-55 {x + 4},-56.5', '#B9A3C9', 1.8)
         if self.brows == 'worry':
             stroke(a, 'M-15,-72 L-6,-75', INK, 2.4); stroke(a, 'M15,-72 L6,-75', INK, 2.4)
         elif self.brows == 'up':
@@ -190,6 +194,15 @@ class Kid:
         elif m == 'tongue':
             path(a, 'M-6,-54 Q0,-46 6,-54Z', MOUTH, flat=True); path(a, 'M-3,-51 Q0,-41 3,-51Z', '#FF7F8F', flat=True)
         elif m == 'flat': stroke(a, 'M-5,-52 L5,-52', INK, 2.4)
+        # Batch 6 (feelings set, 2026-11-15): new mouths and brows only; the ones above are unchanged
+        elif m == 'frown': stroke(a, 'M-6,-49 Q0,-55 6,-49', INK, 2.6)
+        elif m == 'yawn': a.add(f'<ellipse cx="0" cy="-50" rx="4.6" ry="6" fill="{MOUTH}"/>'); path(a, 'M-2.6,-46 Q0,-44.6 2.6,-46 Q0,-48 -2.6,-46Z', '#FF8A8A', flat=True)
+        elif m == 'teeth':
+            a.add('<rect x="-8" y="-55" width="16" height="7" rx="2.4" fill="#FFFFFF"/>')
+            stroke(a, 'M-8,-55 h16 v7 h-16Z M-2.7,-55 v7 M2.7,-55 v7', INK, 1.6)
+        elif m == 'big-o': a.add(f'<ellipse cx="0" cy="-50" rx="5" ry="6.4" fill="{MOUTH}"/>')
+        if self.brows == 'angry':
+            stroke(a, 'M-16,-76 L-5,-71', INK, 2.8); stroke(a, 'M16,-76 L5,-71', INK, 2.8)
 
 
 def act(*fns):
@@ -2821,6 +2834,235 @@ def _(a):
 
 
 # ---------- fitted frames (trim the empty margin) ----------
+
+# ======================= Batch 6: the FEELINGS SET (2026-11-15) =======================
+# ONE child for every feeling: the 'fine' child (feel-fine.svg, the style reference) with the same clothes, hair, skin,
+# size and frame. Only the face, the pose and small props change. Every file in this set uses feel-fine's frame
+# (FEEL_VIEW), so the child is the same size in all 14 pictures. feel-fine.svg itself is not redrawn.
+# Old feel-hungry.svg / feel-thirsty.svg (different children) stay on disk; the set uses feel-hungry-v2 / feel-thirsty-v2.
+FEEL_KID = dict(shirt=GREEN, skin=SKIN2, style='bob', hair=HAIR2)
+FEEL_SET = ['feel-happy', 'feel-sad', 'feel-angry', 'feel-sleepy', 'feel-hungry-v2', 'feel-thirsty-v2', 'feel-tired',
+            'feel-sick', 'feel-great', 'feel-hot', 'feel-cold', 'feel-scared', 'feel-surprised',
+            # Batch 6c: the other feelings words (good, nervous, busy, bored, excited) join the same child
+            'feel-good', 'feel-nervous-v2', 'feel-busy-v2', 'feel-bored-v2', 'feel-excited-v2']
+
+def fkid(**kw):
+    d = dict(FEEL_KID); d.update(kw); return Kid(**d)
+
+def zz(a, x, y, s=1):
+    stroke(a, f'M{x},{y} h{9 * s} l{-9 * s},{9 * s} h{9 * s}', '#6A7BA8', 2.6 * s)
+
+def anger_mark(a, x, y, s=1):
+    for (sx, sy) in ((-1, -1), (1, -1), (1, 1), (-1, 1)):
+        stroke(a, f'M{x + sx * 9 * s},{y + sy * 2 * s} Q{x + sx * 2 * s},{y + sy * 2 * s} {x + sx * 2 * s},{y + sy * 9 * s}', RED, 3 * s)
+
+def flush(a, col='#FF6B6B', op=.5):
+    a.add(f'<ellipse cx="-17" cy="-54" rx="6.5" ry="4" fill="{col}" opacity="{op}"/><ellipse cx="17" cy="-54" rx="6.5" ry="4" fill="{col}" opacity="{op}"/>')
+
+@pic('feel-happy')
+def _(a):
+    shadow(a)
+    fkid(eyes='happy', mouth='laugh', arms=((-32, -18), (32, -18))).draw(a)
+    sparkle(a, 132, 34, 7); sparkle(a, 28, 50, 5); sparkle(a, 142, 62, 4)
+
+@pic('feel-sad')
+def _(a):
+    shadow(a)
+    k = fkid(y=149, eyes='dot', mouth='frown', brows='worry', arms=((-20, -8), (20, -8)), cheeks=False)
+    k.front.append(lambda a: drop(a, -13, -52, 4.2, '#7CC8FF'))
+    k.draw(a)
+    # a small rain cloud
+    for (x, r) in ((112, 10), (124, 13), (136, 9)): circ(a, x, 46, r, '#B9C2D6', shine=False)
+    for x in (114, 126, 138): drop(a, x, 66, 3.2, '#7CC8FF')
+
+@pic('feel-angry')
+def _(a):
+    shadow(a)
+    k = fkid(eyes='dot', mouth='frown', brows='angry', arms=((-30, -26), (30, -26)))
+    k.front.append(lambda a: flush(a, '#FF5A5A', .45))
+    k.front.append(lambda a: (circ(a, -30, -26, 7.6, SKIN2, shine=False), circ(a, 30, -26, 7.6, SKIN2, shine=False)))
+    k.draw(a)
+    anger_mark(a, 128, 44, 1.2)
+    for (x, y) in ((30, 44), (40, 34)): circ(a, x, y, 5, '#E4E8F2', shine=False)
+
+@pic('feel-sleepy')
+def _(a):
+    shadow(a)
+    k = fkid(eyes='closed', mouth='yawn', arms=((-24, -12), (9, -47)))
+    k.draw(a)
+    zz(a, 122, 34, 1.1); zz(a, 140, 54, .8)
+
+@pic('feel-hungry-v2')
+def _(a):
+    shadow(a)
+    fkid(eyes='dot', mouth='wavy', brows='worry', arms=((-9, -20), (9, -20))).draw(a)
+    for (x, y) in ((38, 122), (124, 120)): stroke(a, f'M{x},{y} q4,-5 8,0 t8,0', ORANGE, 3)
+    # thought bubble with a rice ball (same props as before)
+    circ(a, 112, 66, 3, '#DCEBFF', shine=False); circ(a, 118, 57, 4.6, '#DCEBFF', shine=False)
+    ell(a, 130, 44, 17, 14, '#DCEBFF', shine=False)
+    path(a, 'M130,33 C134,33 141,44 140,48 Q130,51 120,48 C119,44 126,33 130,33Z', WHITE)
+    rr(a, 124, 43, 12, 7, 1.5, '#2F3B2F', shine=False, flat=True)
+
+@pic('feel-thirsty-v2')
+def _(a):
+    shadow(a, rx=50)
+    k = fkid(x=74, eyes='closed', mouth='tongue', brows='worry', arms=((-24, -12), (38, -44)))
+    k.draw(a)
+    drop(a, 34, 58, 4.6, '#7CC8FF')
+    path(a, 'M120,74 L144,74 L141,112 L123,112Z', '#E4F4FF'); path(a, 'M122,88 L142,88 L141,110 L123,110Z', '#6CC0F5', flat=True)
+    gloss(a, 127, 94, 2.2, 8)
+
+@pic('feel-tired')
+def _(a):
+    shadow(a)
+    k = fkid(y=150, eyes='tired', mouth='wavy', arms=((-21, -6), (21, -6)), cheeks=False)
+    k.draw(a)
+    drop(a, 120, 50, 5, '#7CC8FF'); drop(a, 130, 64, 3.4, '#7CC8FF')
+    stroke(a, 'M32,48 q6,6 0,12', '#9AA7C7', 2.4, .8)
+
+@pic('feel-sick')
+def _(a):
+    shadow(a)
+    k = fkid(eyes='closed', mouth='flat', brows='worry', arms=((-24, -12), (24, -12)))
+    k.front.append(lambda a: flush(a, '#FF6B6B', .5))
+    # ice bag on the head and a thermometer in the mouth
+    k.front.append(lambda a: (ell(a, 0, -90, 20, 8, '#8FD0FF'), rr(a, 14, -54, 22, 4, 2, WHITE, shine=False), circ(a, 37, -52, 3, RED, shine=False)))
+    k.draw(a)
+    stroke(a, 'M128,46 q6,6 0,12 q-6,6 0,12', '#9AA7C7', 2.4, .8)
+
+@pic('feel-great')
+def _(a):
+    shadow(a)
+    k = fkid(eyes='sparkle', mouth='laugh', arms=((-30, -94), (30, -94)))
+    k.front.append(lambda a: (circ(a, -30, -94, 7.6, SKIN2, shine=False), circ(a, 30, -94, 7.6, SKIN2, shine=False)))
+    k.draw(a)
+    star(a, 24, 56, 8); star(a, 138, 60, 7); sparkle(a, 30, 90, 5); sparkle(a, 134, 94, 5)
+
+@pic('feel-hot')
+def _(a):
+    shadow(a)
+    k = fkid(eyes='dot', mouth='tongue', brows='worry', arms=((-24, -12), (34, -60)))
+    k.front.append(lambda a: flush(a, '#FF5A5A', .55))
+    def fan(a):
+        path(a, 'M34,-60 L22,-86 Q34,-94 48,-84Z', ORANGE); stroke(a, 'M34,-60 L28,-88 M34,-60 L36,-90 M34,-60 L43,-86', mix(ORANGE, '#1A1430', .25), 1.4)
+    k.front.append(fan)
+    k.draw(a)
+    circ(a, 136, 40, 10, YELLOW)
+    drop(a, 38, 62, 4.6, '#7CC8FF'); drop(a, 52, 48, 3.4, '#7CC8FF')
+
+@pic('feel-cold')
+def _(a):
+    shadow(a)
+    k = fkid(eyes='dot', mouth='teeth', brows='worry', legs='wobble', arms=((-6, -26), (6, -26)), cheeks=False)
+    k.front.append(lambda a: a.add('<ellipse cx="-17" cy="-54" rx="5" ry="3.2" fill="#9EC8FF" opacity=".6"/><ellipse cx="17" cy="-54" rx="5" ry="3.2" fill="#9EC8FF" opacity=".6"/>'))
+    k.mid.append(lambda a: (path(a, 'M-20,-40 Q0,-30 20,-40 L22,-34 Q0,-24 -22,-34Z', BLUE), rr(a, 6, -34, 9, 22, 4, BLUE)))
+    k.draw(a)
+    for (x, y) in ((28, 50), (136, 46)):
+        for r in (0, 60, 120):
+            a.add(f'<line x1="{x}" y1="{y - 8}" x2="{x}" y2="{y + 8}" stroke="#8FC6F5" stroke-width="2.6" stroke-linecap="round" transform="rotate({r} {x} {y})"/>')
+
+@pic('feel-scared')
+def _(a):
+    shadow(a)
+    k = fkid(eyes='wide', mouth='big-o', brows='up', legs='wobble', arms=((-30, -56), (30, -56)), cheeks=False)
+    k.draw(a)
+    drop(a, 120, 54, 4.6, '#7CC8FF')
+    for sx in (1, -1):
+        x = 80 + sx * 56
+        stroke(a, f'M{x},70 q{sx * 5},6 0,12 q{sx * -5},6 0,12', '#9AA7C7', 2.4)
+
+@pic('feel-surprised')
+def _(a):
+    shadow(a)
+    fkid(eyes='wide', mouth='big-o', brows='up', arms=((-34, -40), (34, -40))).draw(a)
+    rr(a, 128, 30, 8, 26, 4, YELLOW); circ(a, 132, 64, 4.6, YELLOW, shine=False)
+    for (x1, y1, x2, y2) in ((30, 44, 38, 54), (22, 60, 34, 62)): stroke(a, f'M{x1},{y1} L{x2},{y2}', '#9AA7C7', 2.6)
+
+
+# ======================= Batch 6b: last 3D gaps (2026-11-15) =======================
+# The three words that had no 3D picture at all (3D mode showed a hand drawing): rectangle, xylophone, keyboard harmonica.
+
+@pic('obj-rectangle')
+def _(a):
+    shadow(a, cy=124, rx=56)
+    rr(a, 22, 58, 116, 62, 14, '#F2B43C')
+
+@pic('obj-xylophone')
+def _(a):
+    shadow(a, cy=134, rx=60)
+    path(a, 'M20,64 L140,84 L134,104 L26,80Z', WOOD); path(a, 'M24,104 L136,124 L132,134 L22,114Z', WOOD)
+    cols = [RED, ORANGE, YELLOW, GREEN, TEAL, BLUE, PURPLE]
+    for i, cl in enumerate(cols):
+        x = 30 + i * 15.5; h = 62 - i * 4.4
+        rr(a, x, 60 + i * 2.6 + (62 - h) / 2, 12, h, 4, cl)
+    line(a, 104, 22, 70, 52, WOOD, 5); circ(a, 70, 54, 7, RED, shine=True)
+    line(a, 136, 30, 112, 58, WOOD, 5); circ(a, 111, 60, 7, BLUE, shine=True)
+
+@pic('obj-keyboard-harmonica')
+def _(a):
+    shadow(a, cy=130, rx=62)
+    rr(a, 18, 62, 124, 56, 16, '#6FA8F5')
+    rr(a, 28, 74, 104, 34, 6, WHITE, shine=False)
+    for i in range(1, 10): a.add(f'<line x1="{28 + i * 10.4:.1f}" y1="74" x2="{28 + i * 10.4:.1f}" y2="108" stroke="#C9D2E6" stroke-width="1.6"/>')
+    for i in (0, 1, 3, 4, 5, 7, 8): rr(a, 34 + i * 10.4, 74, 6.5, 20, 2, INK, shine=False, flat=True)
+    # the mouthpiece tube
+    stroke(a, 'M20,80 C4,74 10,40 34,40 L56,40', '#E8EEF8', 7)
+    rr(a, 54, 33, 20, 14, 6, '#F6F3EE')
+
+
+# ======================= Batch 6c: the rest of the feelings words, same child (2026-11-15) =======================
+@pic('feel-good')
+def _(a):
+    shadow(a)
+    k = fkid(eyes='happy', mouth='open', arms=((-36, -40), (36, -40)))
+    def thumbs(a):
+        for sx in (-1, 1):
+            rr(a, sx * 36 - 8.5, -47, 17, 14, 6, SKIN2, shine=False)
+            rr(a, sx * 36 - 4 + sx * 2, -63, 8, 20, 4, SKIN2, shine=False)
+            for y in (-43, -38): stroke(a, f'M{sx * 36 - 3},{y} h6', SKIN3, 1.6)
+    k.front.append(thumbs)
+    k.draw(a)
+    star(a, 26, 48, 7); sparkle(a, 134, 40, 6)
+
+@pic('feel-nervous-v2')
+def _(a):
+    shadow(a)
+    k = fkid(eyes='dot', mouth='wavy', brows='worry', legs='wobble', arms=((-16, -28), (16, -28)), cheeks=False)
+    def paper(a):
+        rr(a, -20, -46, 40, 30, 3, WHITE, rot=-4)
+        for y in (-38, -31, -24): rr(a, -14, y, 26, 2.4, 1, '#B9C2D6', shine=False, flat=True)
+        circ(a, -16, -28, 6.2, SKIN2, shine=False); circ(a, 16, -28, 6.2, SKIN2, shine=False)
+    k.front.append(paper)
+    k.draw(a)
+    drop(a, 118, 52, 5, '#7CC8FF'); drop(a, 128, 66, 3.4, '#7CC8FF')
+
+@pic('feel-busy-v2')
+def _(a):
+    shadow(a)
+    fkid(eyes='wide', mouth='o', brows='worry', arms=((-28, -90), (28, -90))).draw(a)
+    rr(a, 24, 34, 22, 17, 3, RED, rot=-20)
+    rr(a, 70, 24, 14, 22, 4, '#3A3550'); rr(a, 72.5, 27.5, 9, 14, 2, '#7CC8FF', shine=False)
+    circ(a, 128, 40, 12, WHITE); a.add(f'<path d="M128,33 V40 L133,43" stroke="{INK}" stroke-width="2.4" stroke-linecap="round" fill="none"/>')
+    drop(a, 116, 76, 4.2, '#7CC8FF')
+
+@pic('feel-bored-v2')
+def _(a):
+    shadow(a)
+    k = fkid(eyes='dot', mouth='flat', arms=((-22, -10), (12, -50)), cheeks=False)
+    k.front.append(lambda a: lids(a, SKIN2))
+    k.draw(a)
+    path(a, 'M108,36 h28 a7,7 0 0 1 7,7 v10 a7,7 0 0 1 -7,7 h-16 l-7,7 l1,-7 h-6 a7,7 0 0 1 -7,-7 v-10 a7,7 0 0 1 7,-7Z', WHITE)
+    for x in (113, 121, 129): circ(a, x, 48, 2.4, '#8E9AB5', shine=False)
+
+@pic('feel-excited-v2')
+def _(a):
+    shadow(a, rx=36)
+    k = fkid(y=138, eyes='sparkle', mouth='laugh', legs='run', arms=((-28, -94), (28, -94)))
+    k.front.append(lambda a: (circ(a, -28, -94, 7.6, SKIN2, shine=False), circ(a, 28, -94, 7.6, SKIN2, shine=False)))
+    k.draw(a)
+    for (x, y, c, r) in ((22, 60, YELLOW, 20), (136, 56, BLUE, -25), (28, 100, GREEN, 35), (132, 104, PINK, -15)):
+        rr(a, x, y, 9, 5, 1.5, c, shine=False, rot=r)
+
 # Each picture's visible drawing bounds (x0, y0, x1, y1) in the 160 box, measured from the rendered pixels
 # (strokes and the soft shadow included). The frame (viewBox) becomes the smallest square around them plus PAD,
 # so a picture fills its card like a 3D emoji does. Members of a SET share one frame, so they stay the same size.
@@ -2974,6 +3216,7 @@ FIT_SETS = [
 PAD = 3
 
 def fitted_view(name):
+    if name in FEEL_SET: name = 'feel-fine'  # Batch 6: the whole feelings set shares fine's frame (same child, same size)
     group = next((g for g in FIT_SETS if name in g), (name,))
     bs = [FIT[n] for n in group if n in FIT]
     if not bs: return '0 0 160 160'

@@ -38,6 +38,8 @@ export const sfx = {
   bad() { tone(260, 0.22, 'sine', 0.22, 0, 160); },
   win() { [523, 659, 784, 1047].forEach((f, i) => tone(f, 0.22, 'triangle', 0.22, i * 0.12)); },
   tick() { tone(1400, 0.03, 'square', 0.06); },
+  /** 🔈 a soft key press (lib/tactile.ts): a quiet low "tok", 45 ms */
+  press() { tone(520, 0.045, 'sine', 0.07, 0, 330); noise(0.02, 0.025, 0, 2500); },
   pop() { noise(0.12, 0.35, 0, 600); tone(500, 0.08, 'square', 0.12, 0, 120); },
   boom() { noise(0.6, 0.5, 0, 80); tone(90, 0.5, 'sine', 0.5, 0, 30); },
   kick() { tone(130, 0.16, 'sine', 0.7, 0, 45); },

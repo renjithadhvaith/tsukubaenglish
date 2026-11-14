@@ -57,3 +57,5 @@ export function f3dMotion(emoji: string): string | null {
   if (ANIM.has(c)) return null; if (MOTION_OF[c]) return MOTION_OF[c];
   return f3dFor(e) ? 'wiggle' : null;
 }
+/** ✏️ the flat flag (flag-icons SVG) for one flag emoji, or null: drawings mode shows flags flat, never as 3D */
+export function flagSvg(g: string): string | null { const iso = flagIso((g || '').trim()); return iso ? F3D_BASE + iso + '.svg' : null; }

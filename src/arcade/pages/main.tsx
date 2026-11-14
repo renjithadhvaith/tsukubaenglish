@@ -23,6 +23,9 @@ import { LiveJoin } from '../games/livequiz';
 import { TsunagiHello } from '../components/tsunagi'; /* v34: 🐻 Tsunagi greets on Home */
 import { GlassCarousel, ViewSwitch, usePickView } from '../components/glasscarousel'; /* v36: 🎠 glass carousel (default) / 🔲 grid */
 import type { GcItem } from '../components/glasscarousel';
+import { UnitArt } from '../components/unitart'; /* 🖼️ unit pictures in the teacher's picture style (Nov 2026) */
+import { usePicMode, PIC_MODE_LABEL } from '../lib/picmode';
+import './home.css';
 
 /** Yellow bar shown to the teacher while previewing the student view. */
 export function PreviewBar() {
@@ -57,26 +60,29 @@ export function Home() {
   const pv = useStudentPreview(); const [showAll, setShowAll] = useState(false);
   const shown = DATA.filter((G: any) => showAll || visibleTo(L, G.id, pv));
   const [view, setView] = usePickView();
+  const picMode = usePicMode();
   const gradeInfo = (G: any) => {
     const words = G.units.reduce((n: number, u: any) => (u.review ? n : n + unitContent(G.id, u).sets.reduce((a, x) => a + x.items.length, 0)), 0);
-    const em = G.units.filter((u: any) => !u.review && u.n !== 'Talk').slice(0, 4).map((u: any) => u.emoji).join('');
-    return { words, em, units: G.units.filter((u: any) => !u.review).length, open: L.isOpen(G.id) };
+    const four = G.units.filter((u: any) => !u.review && u.n !== 'Talk').slice(0, 4);
+    return { words, four, units: G.units.filter((u: any) => !u.review).length, open: L.isOpen(G.id) };
   };
+  /* 🖼️ the first four units as a picture strip, in the picture style the class sees (no raw emoji row) */
+  const strip = (G: any, four: any[], cls: string) => <span className={cls + ' ua-strip'} data-vocab="strip" aria-hidden="true">{four.map((u: any) => <span key={u.id} className="ua-strip-tile"><UnitArt gid={G.id} u={u} /></span>)}</span>;
   const gradeCards: GcItem[] = shown.map((G: any) => {
     const I = gradeInfo(G);
     return {
       key: G.id, label: 'Grade ' + G.grade + (I.open ? '' : ' 🔒'), sub: G.book + ' · ' + I.units + ' units, ' + I.words + ' words', color: gc(G.id),
-      glow: G.units.find((u: any) => !u.review && u.n !== 'Talk')?.emoji, go: () => go(G.id), goLabel: 'Open Grade ' + G.grade,
+      glow: picMode === 'emoji' ? G.units.find((u: any) => !u.review && u.n !== 'Talk')?.emoji : undefined, go: () => go(G.id), goLabel: 'Open Grade ' + G.grade,
       front: (<>
         <span className="gc-book">{G.book}</span>{!I.open && <span className="gc-lock" aria-hidden="true">🔒</span>}
         <span className="gc-num">{G.grade}</span>
         <span className="gc-title">Grade {G.grade}</span>
-        <span className="gc-em" aria-hidden="true">{I.em}</span>
+        {strip(G, I.four, 'gc-em')}
         <span className="gc-meta">{I.units} units · {I.words} words</span>
       </>),
       back: (<>
         <h3>Grade {G.grade} · {G.book}</h3>
-        <ul className="gc-ulist">{G.units.filter((u: any) => !u.review).map((u: any) => <li key={u.id}><b>{u.n === 'Talk' ? '💬' : u.n}</b><span aria-hidden="true">{u.emoji}</span>{u.title}</li>)}</ul>
+        <ul className="gc-ulist">{G.units.filter((u: any) => !u.review).map((u: any) => <li key={u.id}><b>{u.n === 'Talk' ? '💬' : u.n}</b><span className="gc-ulist-pic" data-vocab="unit" aria-hidden="true"><UnitArt gid={G.id} u={u} /></span>{u.title}</li>)}</ul>
       </>),
     };
   });
@@ -94,6 +100,7 @@ export function Home() {
       <LiveJoin />
       <TsunagiHello teacher={L.teacher && !pv} />
       <FunZone />
+      <p className="ua-eyebrow">📚 Let’s Try · New Horizon</p>
       <h1 className="u-h1">Pick your grade</h1>
       <p className="u-lead">Every unit has dozens of games and language activities built from that unit’s words and sentences. Choose a book, then a unit, then play.</p>
       <div className="u-today">
@@ -112,7 +119,9 @@ export function Home() {
         )}
         {wod && (
           <button className="u-card u-wod" onClick={() => say(wod.w)} aria-label={'Word of the day: ' + wod.w + '. Tap to hear it.'}>
-            <span className="ua-wodtitle">📖 Word of the Day</span><Pic p={wod.p} w={wod.w} className={/[\u3040-\u30ff\u3400-\u9fff\uff00-\uffef]/.test(wod.p) || wod.p.length > 6 ? 'ua-wod-ja' : ''} /><b>{wod.w}</b><span className="u-small">Tap to hear it 🔊</span>
+            <span className="ua-wodtitle">📖 Word of the Day</span>
+            <span className="ua-wod-art"><Pic p={wod.p} w={wod.w} className={/[\u3040-\u30ff\u3400-\u9fff\uff00-\uffef]/.test(wod.p) || wod.p.length > 6 ? 'ua-wod-ja' : ''} /></span>
+            <span className="ua-wod-words"><b>{wod.w}</b><span className="u-small">Tap to hear it 🔊</span></span>
           </button>
         )}
       </div>
@@ -122,21 +131,21 @@ export function Home() {
       {view === 'grid' && <div className="u-carts">
         {shown.map((G: any) => {
           const words = G.units.reduce((n: number, u: any) => (u.review ? n : n + unitContent(G.id, u).sets.reduce((a, x) => a + x.items.length, 0)), 0);
-          const em = G.units.filter((u: any) => !u.review && u.n !== 'Talk').slice(0, 4).map((u: any) => u.emoji).join('');
+          const four = G.units.filter((u: any) => !u.review && u.n !== 'Talk').slice(0, 4);
           const open = L.isOpen(G.id);
           return (
             <button key={G.id} className="u-cart" style={{ ['--c' as any]: gc(G.id) }} onClick={() => go(G.id)}>
               <span className="u-cart-book">{G.book}</span>
               <span className="u-cart-num">{G.grade}</span>
               <span className="u-cart-grade">Grade {G.grade} {open ? '' : '🔒'}</span>
-              <span className="u-cart-em" aria-hidden="true">{em}</span>
+              {strip(G, four, 'u-cart-em')}
               <span className="u-cart-meta">{G.units.filter((u: any) => !u.review).length} units, {words} words</span>
             </button>
           );
         })}
       </div>}
       {(pv || (!L.teacher && codesAllowed())) && <div className="u-row">{<CodeToggle on={showAll} set={setShowAll} />}</div>}
-      <p className="u-note">Pictures are emoji, so a few words use the closest match. Teachers can fix any word with Edit words on a unit page.</p>
+      <p className="u-note">Pictures: {PIC_MODE_LABEL[picMode]}. Teachers can change the picture style in 🖼️ Pictures &amp; look, and fix any word with Edit words on a unit page.</p>
       <p className="ua-copy">© 2026 Renji Resources (Renjith). All rights reserved. Games, texts and designs may not be copied or reused without permission.</p>
     </div>
   );
@@ -147,6 +156,7 @@ export function GradePage({ gid }: { gid: string }) {
   const pv = useStudentPreview(); const [showAll, setShowAll] = useState(false);
   const units = unitsOf(gid).filter(u => showAll || visibleTo(L, lockIdFor(gid, u.id), pv));
   const [view, setView] = usePickView();
+  const picMode = usePicMode();
   const unitCards: GcItem[] = units.map(u => {
     const mix = !!(u.review || u.id === 'mix');
     const sets = mix ? [] : unitContent(gid, u).sets; const n = sets.reduce((a, x) => a + x.items.length, 0);
@@ -155,10 +165,10 @@ export function GradePage({ gid }: { gid: string }) {
     const goal = String(u.goal || '').replace(/^Grammar:\s*/, '');
     return {
       key: u.id, label: (u.n === 'Talk' ? 'Talk Tools' : mix ? 'Mix' : 'Unit ' + u.n) + ': ' + u.title + (open ? '' : ' 🔒'), sub: (mix ? 'All units mixed' : n + ' words') + (st ? ' · ⭐ ' + st : ''),
-      color: gc(gid), glow: open ? u.emoji : '🔒', go: () => go(gid + '/' + u.id), goLabel: 'Play this unit',
+      color: gc(gid), glow: picMode === 'emoji' ? (open ? u.emoji : '🔒') : undefined, go: () => go(gid + '/' + u.id), goLabel: 'Play this unit',
       front: (<>
         <span className="gc-ubadge">{badge}</span>
-        <span className="gc-uemoji" aria-hidden="true">{open ? u.emoji : '🔒'}</span>
+        <span className="gc-uemoji" data-vocab="unit" aria-hidden="true">{open ? <UnitArt gid={gid} u={u} /> : '🔒'}</span>
         <span className="gc-utitle">{u.title}</span>
         <span className="gc-usub">{mix ? 'All units mixed' : n + ' words'}{st ? ' · ⭐ ' + st : ''}</span>
       </>),
@@ -186,7 +196,7 @@ export function GradePage({ gid }: { gid: string }) {
           return (
             <button key={u.id} className="u-tile" style={{ ['--c' as any]: gc(gid) }} onClick={() => go(gid + '/' + u.id)}>
               <span className="u-badge">{u.n === 'Talk' ? '💬' : u.review || u.id === 'mix' ? '★' : u.n}</span>
-              <span className="u-t-emoji" aria-hidden="true">{open ? u.emoji : '🔒'}</span>
+              <span className="u-t-emoji" data-vocab="unit" aria-hidden="true">{open ? <UnitArt gid={gid} u={u} /> : '🔒'}</span>
               <span className="u-t-title">{u.title}</span>
               <span className="u-t-sub">{u.review || u.id === 'mix' ? 'All units mixed' : n + ' words'}{st ? ', ⭐ ' + st : ''}</span>
             </button>

@@ -446,3 +446,26 @@ export function jhsDrawing(word: string, esEmoji?: Record<string, string>): stri
 }
 export const JHS_NEW_COUNT = Object.keys(NEW).length;
 void PINK; void Y;
+
+/* 🧊 3D mode (Nov 2026, data/pictures.ts): the same word → picture links, but as an EMOJI (for its 3D picture) or as a
+   generated card (number / calendar) that the 3D set draws in clay. Nothing here changes the drawings above. */
+const isEmojiKey = (s: string) => !!s && !/^[A-Za-z]/.test(s);
+/** the emoji a JHS / text-picture word stands for (its alias, or the elementary word's emoji), or null */
+export function jhsEmoji(word: string, esEmoji?: Record<string, string>): string | null {
+  const kw = keyWord(word); if (!kw) return null;
+  const a = ALIAS[kw]; if (a && isEmojiKey(a)) return a;
+  if (esEmoji && esEmoji[kw]) return esEmoji[kw] as string;
+  return null;
+}
+export type JhsCard = { kind: 'num'; n: number } | { kind: 'cal'; top: string; label: string; color: string };
+/** a word that is drawn as a generated card (numbers, ordinals, days, months), or null */
+export function jhsCard(word: string): JhsCard | null {
+  const kw = keyWord(word); if (!kw) return null;
+  if (kw in NUMS) return { kind: 'num', n: NUMS[kw] as number };
+  if (ORD[kw]) return { kind: 'cal', top: 'DATE', label: ORD[kw] as string, color: RED };
+  if (DAYS[kw]) return { kind: 'cal', top: 'DAY', label: DAYS[kw] as string, color: DAYS[kw] === 'SUN' ? RED : DAYS[kw] === 'SAT' ? BLUE : '#36C27A' };
+  const mi = MONTHS.indexOf(kw); if (mi >= 0) return { kind: 'cal', top: kw.slice(0, 3).toUpperCase(), label: String(mi + 1), color: '#FF9F43' };
+  return null;
+}
+/** a JHS drawing that exists only as a drawing (no emoji, no card): the 3D set still needs its own picture */
+export const jhsOwnDrawing = (word: string): boolean => { const kw = keyWord(word); const a = ALIAS[kw]; return !!(NEW[kw] || (a && !isEmojiKey(a) && NEW[a])); };

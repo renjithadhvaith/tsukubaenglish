@@ -1,0 +1,88 @@
+/* 🏠 Home + grade pages, Nov 2026 redesign (portfolio-style: image-led, calm hierarchy, generous space, tactile).
+   Builds on the existing clay look (lib/clay.ts tokens: --clay-drop, --clay-press, --ua-fast, --ua-bounce …) and keeps
+   every class the games and tests use. Pictures inside cards come from components/unitart.tsx (picture style aware). */
+
+/* ---------- pictures made by UnitArt / FamPic: always square, fixed size, never jumping ---------- */
+.ua-fp{ display:inline-flex; align-items:center; justify-content:center; width:1.15em; height:1.15em; line-height:1; vertical-align:middle; flex:none; }
+.ua-fp img{ display:block; width:100%; height:100%; object-fit:contain; }
+.ua-fp-2 img{ width:50%; height:auto; }
+.ua-fp-3d img{ filter:drop-shadow(0 .05em .05em rgba(22,32,63,.2)); }
+.ua-fp-ph{ opacity:.7; }
+.ua-fp-e{ font-family:var(--u-emoji); }
+
+/* ---------- section eyebrow (small label above a big title) ---------- */
+.ua-eyebrow{ margin:2.2rem 0 -.2rem; font-size:.8rem; font-weight:800; letter-spacing:.14em; text-transform:uppercase; color:var(--u-muted); }
+
+/* ---------- grade cards: a row of 4 picture tiles instead of an emoji row ---------- */
+.ua-strip{ display:flex; gap:.45rem; letter-spacing:0; font-size:1.55rem; }
+.ua-strip-tile{ display:grid; place-items:center; width:2.15em; height:2.15em; border-radius:.55em;
+  background:rgba(255,255,255,.72); box-shadow:inset 0 1px 0 #fff, 0 6px 14px -8px rgba(0,0,40,.35);
+  transition:transform var(--ua-fast, 250ms) var(--ua-bounce, cubic-bezier(.34,1.56,.64,1)); }
+.ua-strip-tile .ua-fp{ width:1.45em; height:1.45em; }
+.gc-em.ua-strip{ font-size:1.25rem; margin-top:auto; }
+.u-cart-em.ua-strip{ font-size:1.35rem; }
+@media (hover:hover) and (pointer:fine){
+  .gc-cur:hover .ua-strip-tile:nth-child(1), .u-cart:hover .ua-strip-tile:nth-child(1){ transform:translateY(-3px) rotate(-3deg); }
+  .gc-cur:hover .ua-strip-tile:nth-child(2), .u-cart:hover .ua-strip-tile:nth-child(2){ transform:translateY(-5px); transition-delay:30ms; }
+  .gc-cur:hover .ua-strip-tile:nth-child(3), .u-cart:hover .ua-strip-tile:nth-child(3){ transform:translateY(-3px) rotate(3deg); transition-delay:60ms; }
+  .gc-cur:hover .ua-strip-tile:nth-child(4), .u-cart:hover .ua-strip-tile:nth-child(4){ transform:translateY(-5px); transition-delay:90ms; }
+}
+.gc-ulist-pic{ display:inline-grid; place-items:center; width:1.6rem; height:1.6rem; font-size:1.2rem; flex:none; }
+.gc-ulist-pic .ua-fp{ width:1.2em; height:1.2em; }
+
+/* ---------- unit cards: the unit's picture, big ---------- */
+.gc-uemoji .ua-fp{ width:1.12em; height:1.12em; }
+.u-t-emoji .ua-fp{ width:1.2em; height:1.2em; }
+
+/* ---------- grid view grade cards: soft perspective lift on hover, a real key press ---------- */
+@media (hover:hover) and (pointer:fine){
+  .u-cart, .u-tile, .u-game{ transition:transform var(--ua-fast, 250ms) var(--ua-smooth, cubic-bezier(.2,.8,.2,1)), box-shadow var(--ua-fast, 250ms); transform-origin:50% 100%; }
+  .u-cart:hover{ transform:perspective(900px) rotateX(3deg) translateY(-5px); }
+  .u-tile:hover, .u-game:hover{ transform:perspective(900px) rotateX(2deg) translateY(-3px); }
+}
+.u-cart:active, .u-tile:active, .u-game:active{ transform:translateY(3px) scale(.985); transition-duration:90ms; }
+
+/* ---------- Word of the Day: picture on a tile, word beside it ---------- */
+.u-wod{ display:grid!important; grid-template-columns:auto 1fr; grid-template-rows:auto 1fr; gap:.6rem 1.2rem; align-items:center; text-align:left!important; }
+.u-wod .ua-wodtitle{ grid-column:1 / -1; }
+.ua-wod-art{ display:grid; place-items:center; min-width:7.5rem; min-height:7.5rem; padding:.6rem; border-radius:24px;
+  background:radial-gradient(circle at 35% 30%, #FFFFFF 0%, color-mix(in srgb, var(--u-soft, #EEF3FF) 80%, #fff) 70%); box-shadow:inset 0 2px 0 #fff, 0 10px 22px -14px rgba(20,30,90,.45); }
+.ua-wod-art .u-pic{ font-size:4.4rem; }
+.ua-wod-words{ display:flex; flex-direction:column; gap:.2rem; min-width:0; }
+.ua-wod-words b{ overflow-wrap:anywhere; }
+@media (max-width:420px){ .u-wod{ grid-template-columns:1fr; justify-items:center; text-align:center!important; } .ua-wod-words{ align-items:center; } }
+
+/* ---------- teacher: Pictures & look ---------- */
+.ua-pm-now{ display:inline-block; margin-left:.4rem; font-size:.85rem; font-weight:800; padding:.15rem .6rem; border-radius:999px;
+  background:var(--u-ink, #1d1b2e); color:var(--u-paper, #fff); vertical-align:middle; }
+.ua-pm-cards{ display:grid; grid-template-columns:repeat(auto-fit, minmax(13rem, 1fr)); gap:.8rem; margin:.9rem 0 .4rem; }
+.ua-pm-card{ font:inherit; color:inherit; text-align:left; cursor:pointer; position:relative; display:flex; flex-direction:column; gap:.3rem;
+  padding:.9rem 1rem 1rem; border-radius:20px; border:2px solid transparent; background:var(--u-card, #fff);
+  box-shadow:var(--clay-drop, 0 10px 20px -12px rgba(20,30,90,.4)); transition:transform var(--ua-fast, 250ms) var(--ua-bounce, ease), box-shadow var(--ua-fast, 250ms), border-color .2s; }
+.ua-pm-card:hover{ transform:translateY(-2px); }
+.ua-pm-card:active{ transform:translateY(2px) scale(.99); box-shadow:var(--clay-press, 0 2px 6px rgba(0,0,0,.2)); transition-duration:90ms; }
+.ua-pm-card.on{ border-color:var(--u-ink, #1d1b2e); }
+.ua-pm-card b{ font-size:1.1rem; }
+.ua-pm-sample{ display:flex; gap:.35rem; margin-bottom:.2rem; }
+.ua-pm-sample .pg-pic{ border-radius:12px; background:color-mix(in srgb, var(--u-ink, #1d1b2e) 4%, transparent); padding:.2rem; box-sizing:border-box; }
+.ua-pm-sample .pg-plain{ font-size:1.7rem; }
+.ua-pm-tick{ align-self:flex-start; margin-top:.2rem; font-style:normal; font-size:.75rem; font-weight:800; padding:.15rem .55rem; border-radius:999px; background:#E3F6EC; color:#1F7A4C; }
+.ua-pm-row{ margin-top:.5rem; align-items:center; }
+.ua-pm-gap{ margin-left:.8rem; }
+.ua-pm-hint{ margin:.3rem 0 0; }
+.ua-pm-link{ display:flex; flex-wrap:wrap; align-items:center; gap:.5rem; margin-top:.7rem; }
+.ua-pm-link code{ word-break:break-all; }
+
+@media (prefers-reduced-motion:reduce){
+  .ua-strip-tile, .u-cart, .u-tile, .u-game, .ua-pm-card{ transition:none!important; }
+  .u-cart:hover, .u-tile:hover, .u-game:hover, .ua-pm-card:hover{ transform:none!important; }
+}
+/* phones: the three picture styles side by side, one sample each */
+@media (max-width:560px){
+  .ua-pm-cards{ grid-template-columns:repeat(3, minmax(0, 1fr)); gap:.45rem; }
+  .ua-pm-card{ padding:.6rem .5rem; align-items:center; text-align:center; }
+  .ua-pm-card > .u-small{ display:none; }
+  .ua-pm-card b{ font-size:.92rem; }
+  .ua-pm-sample .pg-pic:nth-child(n+2){ display:none; }
+  .ua-pm-tick{ align-self:center; font-size:.68rem; }
+}
