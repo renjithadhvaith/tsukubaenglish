@@ -3912,6 +3912,158 @@ def _(a):
     path(a, 'M112,112 L130,112 L127,140 L115,140Z', WHITE); rr(a, 112, 120, 18, 4, 1, RED, shine=False, flat=True)
     for (x, y) in ((114, 108), (120, 104), (126, 108), (118, 110)): circ(a, x, y, 4, '#FFF4DC', shine=False)
 
+
+# ======================= Batch 12: SCHOOL SUPPLIES (Grade 4) and SCHOOL EVENTS (Grade 6), 2026-11-15 =======================
+# Supplies: one clay object like obj-pencil-case / obj-eraser. Events: a child in the scene, like
+# school-entrance-ceremony / school-festival / school-evacuation-drill.
+
+@pic('obj-crayons')
+def _(a):
+    shadow(a, cy=146, rx=54)
+    for (i, c) in enumerate((RED, ORANGE, YELLOW, GREEN, BLUE, PURPLE)):
+        x = 40 + i * 16; h = 38 + (i % 2) * 10
+        rr(a, x - 6, 66 - h + 20, 12, h + 30, 3, c); path(a, f'M{x - 6},{86 - h} L{x + 6},{86 - h} L{x},{72 - h}Z', c)
+    rr(a, 26, 80, 108, 62, 8, '#4E8EF0'); rr(a, 26, 98, 108, 14, 2, '#FFD25A', shine=False)
+    text(a, 80, 109, 'CRAYONS', 11, '#2B2140')
+
+@pic('obj-paper-clip')
+def _(a):
+    shadow(a, cy=144, rx=54)
+    a.add('<g transform="rotate(-6 80 82)">'); rr(a, 30, 22, 100, 120, 6, WHITE)
+    for y in (58, 74, 90, 106, 122): rr(a, 44, y, 72, 3, 1.5, '#C9D2E6', shine=False, flat=True)
+    a.add('</g>')
+    a.add('<path d="M64,98 L64,20 A14,14 0 0 1 92,20 L92,86 A9,9 0 0 1 74,86 L74,34" fill="none" stroke="#7F8BA8" stroke-width="7" stroke-linecap="round"/>')
+    a.add('<path d="M64,98 L64,20 A14,14 0 0 1 92,20 L92,86 A9,9 0 0 1 74,86 L74,34" fill="none" stroke="#DCE2EE" stroke-width="2.6" stroke-linecap="round" transform="translate(-1 -1)"/>')
+
+@pic('obj-textbook')
+def _(a):
+    shadow(a, cy=146, rx=50)
+    rr(a, 30, 22, 100, 118, 8, BLUE); rr(a, 30, 22, 14, 118, 5, NAVY, shine=False)
+    rr(a, 54, 36, 64, 22, 5, WHITE, shine=False); text(a, 86, 52, 'English', 14, NAVY)
+    rr(a, 54, 66, 64, 54, 6, '#DCEBFF', shine=False)
+    circ(a, 74, 92, 10, RED); line(a, 74, 82, 76, 76, '#7A4A2B', 2.4, hi=False); circ(a, 100, 92, 9, YELLOW)
+    rr(a, 54, 126, 64, 6, 3, WHITE, shine=False)
+
+@pic('obj-calendar')
+def _(a):
+    shadow(a, cy=146, rx=52)
+    rr(a, 26, 32, 108, 108, 10, WHITE)
+    path(a, 'M26,56 V44 a12,12 0 0 1 12,-12 h84 a12,12 0 0 1 12,12 V56Z', RED)
+    for x in (48, 112): rr(a, x - 4, 20, 8, 24, 4, GRAY)
+    for r_ in range(4):
+        for c_ in range(5):
+            col_ = '#FFD25A' if (r_, c_) == (1, 3) else '#E3E8F2'
+            rr(a, 36 + c_ * 18, 66 + r_ * 17, 14, 12, 3, col_, shine=False, flat=True)
+
+@pic('school-field-trip')
+def _(a):
+    shadow(a, rx=70)
+    rr(a, 8, 52, 144, 74, 14, YELLOW)
+    for x in (18, 46, 74, 102): rr(a, x, 62, 22, 22, 4, '#9FD3FF', shine=False, flat=True)
+    rr(a, 130, 62, 16, 46, 4, '#9FD3FF', shine=False, flat=True); rr(a, 8, 98, 144, 6, 2, ORANGE, shine=False)
+    circ(a, 36, 128, 12, INK, shine=False); circ(a, 124, 128, 12, INK, shine=False)
+    k = Kid(x=80, s=.86, shirt=GREEN, eyes='happy', mouth='open', arms=((-24, -12), (26, -60)), style='short', hair=HAIR2, skin=SKIN2)
+    k.back.append(lambda a: rr(a, -26, -42, 52, 32, 10, ORANGE))
+    k.front.append(cap)
+    k.draw(a)
+
+@pic('school-school-trip')
+def _(a):
+    shadow(a, rx=66)
+    # a five-story pagoda (Kyoto / Nara)
+    for (i, w) in enumerate((44, 38, 32, 26, 20)):
+        y = 118 - i * 20; rr(a, 120 - w / 2 + 6, y, w - 12, 14, 2, '#E9D4B4'); path(a, f'M{120 - w / 2 - 4},{y + 2} L{120 + w / 2 + 4},{y + 2} L{120 + w / 2 - 6},{y - 6} L{120 - w / 2 + 6},{y - 6}Z', '#5C4A3A')
+    line(a, 120, 28, 120, 10, GOLD, 3, hi=False)
+    k = Kid(x=58, shirt=NAVY, pants=NAVY, eyes='happy', mouth='open', arms=((-24, -12), (24, -40)), style='bob', hair=HAIR, skin=SKIN)
+    k.back.append(lambda a: rr(a, -26, -42, 52, 32, 10, TEAL))
+    def camera(a):
+        rr(a, 16, -50, 24, 16, 4, '#3A3550'); circ(a, 28, -42, 5, '#9FD3FF', shine=False); circ(a, 24, -40, 6.2, SKIN, shine=False)
+    k.front.append(camera)
+    k.draw(a)
+
+@pic('school-chorus-contest')
+def _(a):
+    shadow(a, rx=66)
+    for (x, sh, st, sk) in ((40, NAVY, 'bob', SKIN), (120, NAVY, 'short', SKIN3)):
+        Kid(x=x, y=146, s=.8, shirt=sh, pants=NAVY, eyes='closed', mouth='o', arms=((-16, -28), (16, -28)), style=st, hair=HAIR2, skin=sk).draw(a)
+    k = Kid(x=80, y=150, s=.9, shirt=NAVY, pants=NAVY, eyes='closed', mouth='o', arms=((-16, -28), (16, -28)), style='bun', hair=HAIR, skin=SKIN2)
+    k.front.append(lambda a: (rr(a, -14, -40, 28, 18, 3, RED), circ(a, -16, -28, 6.2, SKIN2, shine=False), circ(a, 16, -28, 6.2, SKIN2, shine=False)))
+    k.draw(a)
+    note(a, 26, 40, .9, PURPLE); note(a, 136, 34, 1, BLUE)
+    path(a, 'M72,14 L88,14 L86,26 Q80,32 74,26Z', GOLD); rr(a, 76, 30, 8, 6, 2, GOLD)
+
+@pic('school-drama-festival')
+def _(a):
+    shadow(a, rx=60)
+    path(a, 'M6,10 L40,10 Q30,60 40,146 L6,146Z', '#C2503F'); path(a, 'M154,10 L120,10 Q130,60 120,146 L154,146Z', '#C2503F')
+    rr(a, 6, 6, 148, 12, 4, '#9E3A30')
+    k = Kid(shirt=PURPLE, pants=NAVY, eyes='happy', mouth='open', arms=((-30, -50), (28, -14)), style='short', hair=HAIR2, skin=SKIN2)
+    k.back.append(lambda a: path(a, 'M-24,-40 L24,-40 L34,-4 L-34,-4Z', RED))
+    k.front.append(lambda a: path(a, 'M-18,-88 L-18,-104 L-9,-96 L0,-108 L9,-96 L18,-104 L18,-88Z', GOLD))
+    k.draw(a)
+    star(a, 120, 30, 6, YELLOW); star(a, 40, 34, 5, YELLOW)
+
+@pic('school-music-festival')
+def _(a):
+    shadow(a, rx=64)
+    rr(a, 8, 128, 144, 16, 4, WOOD)
+    k = Kid(x=54, shirt=TEAL, eyes='happy', mouth='open', arms=((-10, -24), (14, -24)), style='bob', hair=HAIR, skin=SKIN)
+    k.front.append(lambda a: (line(a, -2, -52, 6, -18, '#F3E6C8', 6), circ(a, -10, -24, 6.2, SKIN, shine=False), circ(a, 14, -24, 6.2, SKIN, shine=False)))
+    k.draw(a)
+    Kid(x=118, s=.9, shirt=ORANGE, eyes='happy', mouth='laugh', arms=((-20, -20), (24, -30)), style='short', hair=HAIR2, skin=SKIN3).draw(a)
+    ell(a, 118, 132, 22, 9, RED); rr(a, 96, 112, 44, 20, 4, RED); ell(a, 118, 112, 22, 8, '#F6F3EE')
+    note(a, 28, 40, .9, PURPLE); note(a, 92, 28, 1, BLUE); note(a, 140, 44, .8, PINK)
+
+@pic('school-sports-day')
+def _(a):
+    shadow(a, rx=50)
+    stroke(a, 'M8,18 Q80,40 152,18', '#9AA7C7', 1.6)
+    for (i, c) in enumerate((RED, YELLOW, BLUE, GREEN, PURPLE, ORANGE)):
+        x = 18 + i * 25; y = 22 + (8 if 1 <= i <= 4 else 2)
+        path(a, f'M{x - 7},{y} L{x + 7},{y} L{x},{y + 12}Z', c)
+    k = Kid(shirt=WHITE, pants=RED, legs='run', eyes='happy', mouth='open', arms=((-30, -24), (30, -50)), style='short', hair=HAIR2, skin=SKIN2)
+    k.front.append(lambda a: (rr(a, -28, -80, 56, 7, 3, RED), path(a, 'M24,-80 L36,-86 L34,-76Z', RED)))
+    k.draw(a)
+    stroke(a, 'M14,84 L146,84', WHITE, 4)
+    star(a, 134, 64, 6, GOLD)
+
+@pic('school-swimming-meet')
+def _(a):
+    k = Kid(y=170, shirt=BLUE, eyes='happy', mouth='open', arms=((-36, -84), (34, -50)), style='none', skin=SKIN3)
+    k.front.append(lambda a: (path(a, 'M-28,-74 C-28,-100 28,-100 28,-74Z', RED), circ(a, -10, -66, 6, '#BDE8F6', shine=False), circ(a, 10, -66, 6, '#BDE8F6', shine=False)))
+    k.draw(a)
+    path(a, 'M10,118 Q24,108 38,118 T66,118 T94,118 T122,118 T150,118 L150,160 L10,160Z', '#6CC0F5')
+    for x in range(16, 150, 12): circ(a, x, 134, 3, RED if x % 24 else WHITE, shine=False)
+    circ(a, 130, 40, 12, GOLD); path(a, 'M124,26 L130,40 L136,26Z', BLUE)
+
+@pic('school-summer-vacation')
+def _(a):
+    shadow(a, rx=66)
+    circ(a, 132, 32, 14, YELLOW)
+    line(a, 30, 146, 40, 50, WOOD, 4, hi=False)
+    path(a, 'M6,58 Q40,16 74,58Z', RED); path(a, 'M28,58 Q40,24 52,58Z', WHITE, flat=True)
+    k = Kid(x=94, shirt=YELLOW, eyes='happy', mouth='laugh', arms=((-26, -24), (28, -24)), style='short', hair=HAIR2, skin=SKIN2)
+    k.front.append(lambda a: (ell(a, 0, -92, 34, 8, '#E9C46A'), path(a, 'M-20,-92 C-20,-110 20,-110 20,-92Z', '#E9C46A'), rr(a, -20, -96, 40, 5, 2, BLUE, shine=False)))
+    def melon(a):
+        path(a, 'M-26,-30 A26,26 0 0 0 26,-30Z', GREEN); path(a, 'M-22,-30 A22,22 0 0 0 22,-30Z', '#FF6B6B', flat=True)
+        for x in (-10, 0, 10): a.add(f'<ellipse cx="{x}" cy="-22" rx="1.6" ry="2.4" fill="{INK}"/>')
+        circ(a, -26, -24, 6.2, SKIN2, shine=False); circ(a, 26, -24, 6.2, SKIN2, shine=False)
+    k.front.append(melon)
+    k.draw(a)
+
+@pic('school-graduation-ceremony')
+def _(a):
+    shadow(a, rx=50)
+    for (x, y, r) in ((22, 28, 16), (40, 16, 13), (138, 24, 16), (148, 46, 11)): circ(a, x, y, r, '#FFC3D6')
+    k = Kid(shirt=NAVY, pants=NAVY, eyes='happy', mouth='open', arms=((-24, -12), (24, -44)), style='bob', hair=HAIR, skin=SKIN)
+    k.mid.append(lambda a: (circ(a, -10, -32, 5, '#FF8FB2', shine=False), circ(a, -10, -32, 2, YELLOW, shine=False)))
+    def tube(a):
+        a.add('<g transform="rotate(-50 30 -44)">'); rr(a, 6, -50, 48, 12, 6, '#2B2140'); rr(a, 26, -51, 8, 14, 2, RED, shine=False); a.add('</g>')
+        circ(a, 24, -44, 6.2, SKIN, shine=False)
+    k.front.append(tube)
+    k.draw(a)
+    sparkle(a, 132, 72, 5); sparkle(a, 26, 66, 4)
+
 # Each picture's visible drawing bounds (x0, y0, x1, y1) in the 160 box, measured from the rendered pixels
 # (strokes and the soft shadow included). The frame (viewBox) becomes the smallest square around them plus PAD,
 # so a picture fills its card like a 3D emoji does. Members of a SET share one frame, so they stay the same size.
@@ -4125,6 +4277,20 @@ FIT = {
     'play-piano': (15, 4.5, 145, 159),
     'play-video-games': (25, 34, 136, 159),
     'play-movies': (14, 18, 146, 152),
+    # Batch 12 (2026-11-15), measured with scripts/fit-measure.py
+    'obj-crayons': (26, 24, 134, 155),
+    'obj-paper-clip': (24.5, 2.5, 135.5, 153),
+    'obj-textbook': (30, 22, 130, 155),
+    'obj-calendar': (26, 20, 134, 155),
+    'school-field-trip': (8, 52, 152, 159),
+    'school-school-trip': (15, 8.5, 146, 159),
+    'school-chorus-contest': (15, 12.5, 149.5, 159),
+    'school-drama-festival': (6, 0, 154, 159),
+    'school-music-festival': (8, 6.5, 152, 159),
+    'school-sports-day': (7, 17, 153, 159),
+    'school-swimming-meet': (10, 26, 151, 160),
+    'school-summer-vacation': (6, 18, 146, 159),
+    'school-graduation-ceremony': (6, 3, 159, 159),
 }
 FIT_SETS = [
     ('pos-in', 'pos-on', 'pos-under', 'pos-by'),
