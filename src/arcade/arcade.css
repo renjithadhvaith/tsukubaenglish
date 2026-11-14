@@ -402,3 +402,6 @@ html.ua-tv .u-opt{ min-height:7.5rem; }
   .u-carts{ grid-template-columns:repeat(auto-fill, minmax(min(15rem, 30%), 1fr)); }
   .ua .gc-viewrow{ margin-top:1.4rem; }
 }
+/* 🎈 Balloon Pop, colour words: the balloon is the colour (games/fun.tsx). Light shine on top so every colour still looks like a balloon. */
+.u-sky .u-bal.u-bal-col:not(.popped){ background:radial-gradient(circle at 34% 28%, rgba(255,255,255,.55) 0 12%, transparent 13%), var(--bal)!important; }
+.u-bal .u-bal-star{ font-size:1.5rem; line-height:1; }
