@@ -4064,6 +4064,190 @@ def _(a):
     k.draw(a)
     sparkle(a, 132, 72, 5); sparkle(a, 26, 66, 4)
 
+
+# ======================= Batch 13: SIZE AND SPEED (Grade 5) and DIRECTIONS (Grades 4–5), 2026-11-15 =======================
+# Size and speed: opposites drawn as PAIRS with the group's old pictures (old ↔ new teddy, long ↔ short snake,
+# low ↔ high bar with the same cat) plus big/small and fast/slow. Directions: the grey street of act-turn with a
+# green arrow; whole phrases (Go straight, Turn right …) add the walking child.
+
+def teddy(a, col='#B5865A', x=80):
+    circ(a, x - 22, 50, 12, col); circ(a, x + 22, 50, 12, col)
+    ell(a, x, 112, 34, 30, col)
+    ell(a, x - 34, 104, 11, 16, col, rot=30); ell(a, x + 34, 104, 11, 16, col, rot=-30)
+    ell(a, x - 18, 138, 13, 9, col); ell(a, x + 18, 138, 13, 9, col)
+    circ(a, x, 66, 26, col)
+    ell(a, x, 74, 11, 8, mix(col, '#FFFFFF', .35), shine=False)
+    a.add(f'<circle cx="{x - 10}" cy="62" r="3" fill="{INK}"/><circle cx="{x + 10}" cy="62" r="3" fill="{INK}"/><ellipse cx="{x}" cy="71" rx="3.4" ry="2.4" fill="{INK}"/>')
+    stroke(a, f'M{x - 5},{78} Q{x},{82} {x + 5},{78}', INK, 1.8)
+
+@pic('adj-new')
+def _(a):
+    shadow(a, cy=146, rx=44)
+    teddy(a, '#D9A066')
+    path(a, 'M66,92 L80,98 L94,92 L94,104 L80,98 L66,104Z', RED); circ(a, 80, 98, 4, RED)
+    sparkle(a, 28, 40, 9); sparkle(a, 134, 46, 7); sparkle(a, 132, 104, 5); sparkle(a, 24, 96, 5)
+
+@pic('adj-short')
+def _(a):
+    shadow(a, cy=132, rx=40)
+    stroke(a, 'M58,112 C68,100 80,122 92,110', '#4CB37C', 16)
+    stroke(a, 'M58,108 C68,96 80,118 92,106', '#7FD6A6', 5, .7)
+    circ(a, 100, 106, 12, '#4CB37C'); a.add(f'<circle cx="104" cy="102" r="2.6" fill="{INK}"/>')
+    path(a, 'M111,108 l6,2 l-6,2', RED, flat=True); path(a, 'M48,116 L60,110 L58,120Z', '#4CB37C')
+    a.add(f'<path d="M50,64 L110,64" stroke="{ORANGE}" stroke-width="4" stroke-linecap="round"/>')
+    path(a, 'M46,64 L58,56 L58,72Z', ORANGE, flat=True); path(a, 'M114,64 L102,56 L102,72Z', ORANGE, flat=True)
+    for x in (50, 110): stroke(a, f'M{x},56 L{x},90', '#C9B07A', 2, .7)
+
+@pic('adj-high')
+def _(a):
+    shadow(a, rx=64)
+    rr(a, 22, 26, 8, 122, 3, '#8E9AB5'); rr(a, 130, 26, 8, 122, 3, '#8E9AB5')
+    rr(a, 18, 146, 16, 4, 2, '#5C5F78', shine=False); rr(a, 126, 146, 16, 4, 2, '#5C5F78', shine=False)
+    rr(a, 22, 34, 116, 7, 3, RED)
+    for i in range(6): rr(a, 30 + i * 18, 34, 9, 7, 0, WHITE, shine=False, flat=True)
+    cat(a, 82, 148, .82, 'sit')
+    a.add(f'<path d="M52,124 L52,70" stroke="{BLUE}" stroke-width="6" stroke-linecap="round"/>')
+    path(a, 'M38,76 L66,76 L52,56Z', BLUE)
+
+@pic('adj-big')
+def _(a):
+    shadow(a, cy=146, rx=66)
+    E = '#9BA8C4'
+    ell(a, 74, 102, 52, 36, E)
+    for x in (40, 62, 90, 110): rr(a, x - 9, 116, 18, 30, 7, E)
+    circ(a, 120, 74, 26, E); ell(a, 104, 74, 16, 22, mix(E, '#FFFFFF', .2))
+    stroke(a, 'M136,82 Q150,104 140,126', E, 12)
+    a.add(f'<circle cx="126" cy="68" r="3" fill="{INK}"/>')
+    path(a, 'M132,86 Q140,90 136,98', WHITE, flat=True)
+    # a tiny mouse for size
+    ell(a, 22, 140, 7, 5, '#C9CFD8'); circ(a, 28, 136, 3, '#C9CFD8', shine=False)
+    a.add(f'<path d="M150,20 L150,140" stroke="{ORANGE}" stroke-width="4" stroke-linecap="round"/>')
+    path(a, 'M150,14 L142,26 L158,26Z', ORANGE, flat=True); path(a, 'M150,146 L142,134 L158,134Z', ORANGE, flat=True)
+
+@pic('adj-small')
+def _(a):
+    shadow(a, cy=120, rx=22)
+    ell(a, 70, 110, 8, 6, '#3A3550'); circ(a, 82, 108, 6, '#3A3550'); circ(a, 92, 104, 5.4, '#3A3550')
+    for x in (66, 74, 82): stroke(a, f'M{x},114 l-4,8 M{x + 2},114 l4,8', '#3A3550', 1.6)
+    stroke(a, 'M94,100 q4,-8 10,-8 M92,100 q-2,-8 2,-12', '#3A3550', 1.4)
+    for (x1, x2, ang) in ((30, 52, 0), (130, 108, 0)):
+        a.add(f'<path d="M{x1},108 L{x2},108" stroke="{ORANGE}" stroke-width="4" stroke-linecap="round"/>')
+    path(a, 'M56,108 L46,100 L46,116Z', ORANGE, flat=True); path(a, 'M104,108 L114,100 L114,116Z', ORANGE, flat=True)
+    a.add('<circle cx="80" cy="108" r="38" fill="none" stroke="#BFD6F2" stroke-width="4" stroke-dasharray="6 6"/>')
+
+@pic('adj-fast')
+def _(a):
+    shadow(a, cy=140, rx=40)
+    R = '#F2F0EC'
+    ell(a, 84, 106, 34, 20, R, rot=-8)
+    circ(a, 118, 88, 16, R); ell(a, 112, 62, 6, 18, R, rot=-20); ell(a, 124, 62, 6, 18, R, rot=10)
+    ell(a, 112, 62, 2.6, 12, PINK, shine=False, rot=-20)
+    a.add(f'<circle cx="124" cy="86" r="2.6" fill="{INK}"/>'); circ(a, 133, 92, 2.4, PINK, shine=False)
+    ell(a, 62, 124, 14, 6, R, rot=-20); ell(a, 104, 126, 12, 6, R, rot=20); circ(a, 50, 100, 7, WHITE)
+    for (y, l) in ((86, 24), (102, 34), (118, 22)): stroke(a, f'M{40 - l},{y} h{l}', '#9AA7C7', 3.4, .8)
+
+@pic('adj-slow')
+def _(a):
+    shadow(a, cy=136, rx=52)
+    path(a, 'M40,120 Q42,72 82,70 Q122,72 124,120Z', '#5C9E5A')
+    for (x, y) in ((64, 94), (84, 86), (104, 96), (74, 110), (96, 112)): circ(a, x, y, 8, '#7CBF6E', shine=False)
+    ell(a, 82, 120, 46, 8, '#8EC27E', shine=False)
+    circ(a, 136, 110, 11, '#A9D58F'); a.add(f'<circle cx="139" cy="106" r="2.2" fill="{INK}"/>')
+    for x in (52, 106): rr(a, x - 5, 120, 10, 12, 4, '#A9D58F', shine=False)
+    for (i, x) in enumerate((16, 26, 36)): circ(a, x, 132, 2.6, '#9AA7C7', shine=False)
+    stroke(a, 'M24,44 a10,10 0 1 0 0.1,0 M24,44 v-7 M24,44 l5,3', '#9AA7C7', 2.4)
+
+# --- directions: the street of act-turn ---
+def street(a, kind):
+    """a grey street seen from above; kind: straight, right, left, cross"""
+    G = '#C9CFDA'
+    if kind == 'straight':
+        rr(a, 52, 0, 56, 160, 0, G, shine=False, flat=True)
+        for y in range(8, 160, 24): rr(a, 78, y, 4, 12, 2, WHITE, shine=False, flat=True)
+    elif kind in ('right', 'left'):
+        sx = 1 if kind == 'right' else -1
+        rr(a, 52, 60, 56, 100, 0, G, shine=False, flat=True)
+        rr(a, 52 if sx > 0 else 0, 46, 108, 56, 0, G, shine=False, flat=True)
+    elif kind == 'cross':
+        rr(a, 52, 0, 56, 160, 0, G, shine=False, flat=True); rr(a, 0, 52, 160, 56, 0, G, shine=False, flat=True)
+
+def arrow(a, d, col=GREEN, w=9):
+    """d: a path that ends at the arrow tip; the head is drawn for up/right/left/down endings"""
+    stroke(a, d, col, w)
+
+def head(a, x, y, to, col=GREEN):
+    if to == 'up': path(a, f'M{x - 14},{y + 16} L{x},{y - 4} L{x + 14},{y + 16}Z', col)
+    elif to == 'down': path(a, f'M{x - 14},{y - 16} L{x},{y + 4} L{x + 14},{y - 16}Z', col)
+    elif to == 'right': path(a, f'M{x - 16},{y - 14} L{x + 4},{y} L{x - 16},{y + 14}Z', col)
+    elif to == 'left': path(a, f'M{x + 16},{y - 14} L{x - 4},{y} L{x + 16},{y + 14}Z', col)
+
+def walker(a, x=80, y=150):
+    shadow(a, cx=x, cy=y, rx=22, ry=5)
+    Kid(x=x, y=y, s=.7, shirt=RED, eyes='dot', mouth='smile', legs='walk', arms=((-26, -16), (24, -12)), style='bob', hair=HAIR).draw(a)
+
+@pic('pos-straight')
+def _(a):
+    street(a, 'straight'); arrow(a, 'M80,140 L80,40'); head(a, 80, 26, 'up')
+
+@pic('pos-right')
+def _(a):
+    street(a, 'right'); arrow(a, 'M80,150 L80,94 Q80,74 100,74 L132,74'); head(a, 140, 74, 'right')
+
+@pic('pos-left')
+def _(a):
+    street(a, 'left'); arrow(a, 'M80,150 L80,94 Q80,74 60,74 L28,74'); head(a, 20, 74, 'left')
+
+@pic('pos-go-straight')
+def _(a):
+    street(a, 'straight'); arrow(a, 'M80,96 L80,40'); head(a, 80, 26, 'up'); walker(a, 80, 150)
+
+@pic('pos-turn-right')
+def _(a):
+    street(a, 'right'); arrow(a, 'M100,112 L100,92 Q100,74 118,74 L132,74'); head(a, 140, 74, 'right'); walker(a, 70, 150)
+
+@pic('pos-turn-left')
+def _(a):
+    street(a, 'left'); arrow(a, 'M60,112 L60,92 Q60,74 42,74 L28,74'); head(a, 20, 74, 'left'); walker(a, 90, 150)
+
+@pic('pos-stop')
+def _(a):
+    shadow(a, cy=148, rx=40)
+    line(a, 80, 70, 80, 146, '#8E9AB5', 7, hi=False)
+    oct_ = ' '.join(f'{80 + 46 * math.cos(math.radians(22.5 + i * 45)):.1f},{58 + 46 * math.sin(math.radians(22.5 + i * 45)):.1f}' for i in range(8))
+    a.add(f'<polygon points="{oct_}" fill="{a.g(RED)}"/>'); gloss(a, 62, 32, 12, 5)
+    text(a, 80, 66, 'STOP', 26, WHITE)
+
+@pic('pos-up')
+def _(a):
+    shadow(a, rx=60)
+    for i in range(5): rr(a, 20 + i * 24, 128 - i * 22, 140 - i * 24, 22, 3, '#D9C4A3')
+    Kid(x=74, y=106, s=.66, shirt=BLUE, legs='walk', eyes='happy', mouth='smile', arms=((-24, -16), (24, -50)), style='short', hair=HAIR2, skin=SKIN2).draw(a)
+    arrow(a, 'M128,96 L128,40', GREEN, 8); head(a, 128, 28, 'up')
+
+@pic('pos-down')
+def _(a):
+    shadow(a, rx=60)
+    for i in range(5): rr(a, 0, 128 - i * 22, 140 - i * 24, 22, 3, '#D9C4A3')
+    Kid(x=84, y=128, s=.66, shirt=ORANGE, legs='walk', eyes='happy', mouth='smile', arms=((-24, -16), (24, -12)), style='bob', hair=HAIR, skin=SKIN, flip=True).draw(a)
+    arrow(a, 'M136,40 L136,96', GREEN, 8); head(a, 136, 108, 'down')
+
+@pic('pos-block')
+def _(a):
+    G = '#C9CFDA'
+    rr(a, 4, 4, 152, 152, 18, G, shine=False, flat=True)
+    for (x, y) in ((14, 14), (90, 14), (14, 90), (90, 90)):
+        rr(a, x, y, 56, 56, 8, '#B8E0A0', shine=False)
+        for (dx, dy, c) in ((8, 10, RED), (30, 10, BLUE), (8, 32, ORANGE), (30, 32, PURPLE)):
+            rr(a, x + dx, y + dy + 6, 16, 12, 2, '#F6F3EE'); path(a, f'M{x + dx - 2},{y + dy + 7} L{x + dx + 8},{y + dy - 1} L{x + dx + 18},{y + dy + 7}Z', c)
+    a.add(f'<rect x="86" y="86" width="64" height="64" rx="10" fill="none" stroke="{GLOW}" stroke-width="5"/>')
+
+@pic('pos-corner')
+def _(a):
+    street(a, 'cross')
+    for (x, y) in ((0, 0), (108, 0), (0, 108), (108, 108)): rr(a, x, y, 52, 52, 8, '#B8E0A0', shine=False)
+    a.add(f'<circle cx="108" cy="52" r="15" fill="{GLOW}" opacity=".45"/><circle cx="108" cy="52" r="15" fill="none" stroke="{GLOW}" stroke-width="4"/>')
+    path(a, 'M108,22 C98,22 92,30 92,38 C92,50 108,62 108,62 C108,62 124,50 124,38 C124,30 118,22 108,22Z', RED); circ(a, 108, 38, 5, WHITE, shine=False)
+
 # Each picture's visible drawing bounds (x0, y0, x1, y1) in the 160 box, measured from the rendered pixels
 # (strokes and the soft shadow included). The frame (viewBox) becomes the smallest square around them plus PAD,
 # so a picture fills its card like a 3D emoji does. Members of a SET share one frame, so they stay the same size.
@@ -4291,6 +4475,25 @@ FIT = {
     'school-swimming-meet': (10, 26, 151, 160),
     'school-summer-vacation': (6, 18, 146, 159),
     'school-graduation-ceremony': (6, 3, 159, 159),
+    # Batch 13 (2026-11-15), measured with scripts/fit-measure.py
+    'adj-new': (19, 31, 141, 155),
+    'adj-short': (40, 55, 120, 141),
+    'adj-high': (17, 26, 143, 159),
+    'adj-big': (15, 14, 158, 155),
+    'adj-small': (28, 68, 132, 148),
+    'adj-fast': (4, 44, 135.5, 149),
+    'adj-slow': (13, 36, 147, 145),
+    'pos-straight': (52, 0, 108, 160),
+    'pos-right': (52, 46, 160, 160),
+    'pos-left': (0, 46, 108, 160),
+    'pos-go-straight': (52, 0, 108, 160),
+    'pos-turn-right': (47, 46, 160, 160),
+    'pos-turn-left': (0, 46, 112, 160),
+    'pos-stop': (37.5, 15.5, 122.5, 157),
+    'pos-up': (20, 24, 160, 159),
+    'pos-down': (0, 36, 150, 159),
+    'pos-block': (4, 4, 156, 156),
+    'pos-corner': (0, 0, 160, 160),
 }
 FIT_SETS = [
     ('pos-in', 'pos-on', 'pos-under', 'pos-by'),
