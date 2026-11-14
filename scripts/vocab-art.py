@@ -3268,6 +3268,137 @@ def _(a):
     path(a, 'M30,58 Q44,58 50,90 Q56,130 66,146 L56,146 Q46,132 40,94 Q36,68 30,68Z', RED)
     k.draw(a)
 
+
+# ======================= Batch 8: JOBS (2026-11-15) =======================
+# The 11 jobs that showed Microsoft's 3D emoji people. Same rig as the other 12 job pictures: a chibi person dressed
+# for the job with ONE clear prop. Different people (skin, hair) like a real class book, the same proportions and light.
+
+def stetho(a):
+    stroke(a, 'M-11,-40 C-14,-28 -6,-24 0,-26 M11,-40 C14,-30 8,-26 4,-27', '#5B6787', 3); circ(a, 2, -25, 3.4, STEEL, shine=False)
+
+@pic('job-doctor')
+def _(a):
+    shadow(a)
+    k = Kid(shirt=WHITE, skin=SKIN3, style='short', hair=HAIR2, arms=((-24, -12), (26, -24)), eyes='happy')
+    k.mid.append(stetho)
+    def clipboard(a):
+        rr(a, 18, -40, 22, 28, 3, WOOD); rr(a, 21, -36, 16, 22, 2, WHITE, shine=False); rr(a, 24, -42, 10, 5, 2, STEEL, shine=False)
+        for y in (-30, -25, -20): rr(a, 24, y, 10, 1.8, 1, '#B9C2D6', shine=False, flat=True)
+        circ(a, 26, -24, 6.2, SKIN3, shine=False)
+    k.front.append(clipboard)
+    k.draw(a)
+
+@pic('job-nurse')
+def _(a):
+    shadow(a)
+    k = Kid(shirt='#9FD3F0', skin=SKIN, style='bob', hair='#7A4A2B', arms=((-24, -12), (24, -12)))
+    def cap(a):
+        path(a, 'M-18,-88 L18,-88 L14,-100 L-14,-100Z', WHITE)
+        a.add(f'<path d="M0,-98 v8 M-4,-94 h8" stroke="{RED}" stroke-width="2.6" stroke-linecap="round"/>')
+    k.front.append(cap)
+    k.draw(a)
+    rr(a, 112, 104, 30, 24, 4, WHITE); a.add(f'<path d="M127,109 v14 M120,116 h14" stroke="{RED}" stroke-width="4" stroke-linecap="round"/>')
+
+@pic('job-cook')
+def _(a):
+    shadow(a)
+    k = Kid(shirt=WHITE, skin=SKIN2, style='none', arms=((-24, -12), (30, -30)), eyes='happy', mouth='open')
+    k.front.append(lambda a: (rr(a, -20, -96, 40, 12, 5, WHITE), circ(a, -13, -104, 11, WHITE), circ(a, 0, -110, 13, WHITE), circ(a, 13, -104, 11, WHITE), rr(a, -20, -96, 40, 11, 5, '#ECE6DC', shine=False)))
+    k.mid.append(lambda a: (path(a, 'M-8,-40 L8,-40 L0,-32Z', RED)))
+    def pan(a):
+        line(a, 30, -30, 40, -40, '#3A3550', 5, hi=False)
+        ell(a, 52, -46, 15, 5.5, '#4A4560', shine=False); ell(a, 52, -48, 8, 3.6, WHITE, shine=False); circ(a, 53, -48, 2.8, YELLOW, shine=False)
+        circ(a, 30, -30, 6.2, SKIN2, shine=False)
+    k.front.append(pan)
+    k.draw(a)
+
+@pic('job-farmer')
+def _(a):
+    shadow(a)
+    k = Kid(shirt=RED, pants=BLUE, skin=SKIN2, style='short', hair=HAIR, arms=((-24, -12), (30, -26)))
+    k.mid.append(lambda a: (rr(a, -14, -34, 28, 22, 4, BLUE), line(a, -10, -34, -12, -40, BLUE, 4, hi=False), line(a, 10, -34, 12, -40, BLUE, 4, hi=False)))
+    k.front.append(lambda a: (ell(a, 0, -86, 38, 8, '#E9C46A'), path(a, 'M-22,-86 C-22,-108 22,-108 22,-86Z', '#E9C46A'), rr(a, -22, -90, 44, 5, 2, RED, shine=False)))
+    def carrots(a):
+        for (dx, r) in ((-6, -20), (0, 0), (6, 20)):
+            a.add(f'<g transform="rotate({r} 30 -26)">'); path(a, f'M{26 + dx},-30 L{34 + dx},-30 L{30 + dx},-6Z', ORANGE); stroke(a, f'M{30 + dx},-30 l-3,-8 M{30 + dx},-30 l3,-8', GREEN, 2.6); a.add('</g>')
+        circ(a, 30, -26, 6.2, SKIN2, shine=False)
+    k.front.append(carrots)
+    k.draw(a)
+
+@pic('job-police-officer')
+def _(a):
+    shadow(a)
+    k = Kid(shirt='#3E5BA9', pants=NAVY, skin=SKIN, style='short', hair=HAIR2, arms=((-24, -12), (14, -70)))
+    def cap(a):
+        path(a, 'M-26,-82 C-26,-104 26,-104 26,-82Z', NAVY); ell(a, 0, -82, 30, 5, '#1E2A55', shine=False); star(a, 0, -92, 5, GOLD)
+    k.front.append(cap)
+    k.mid.append(lambda a: star(a, -10, -30, 4, GOLD))
+    k.draw(a)
+
+@pic('job-fire-fighter')
+def _(a):
+    shadow(a, rx=56)
+    k = Kid(x=72, shirt='#E8833A', pants='#B8642A', skin=SKIN3, style='none', arms=((-24, -12), (30, -30)))
+    k.mid.append(lambda a: (rr(a, -20, -26, 40, 4, 2, YELLOW, shine=False)))
+    k.front.append(lambda a: (path(a, 'M-30,-80 C-30,-106 30,-106 30,-80Z', YELLOW), ell(a, 0, -80, 34, 6, '#E2B33A', shine=False), rr(a, -6, -100, 12, 12, 3, RED, shine=False)))
+    def hose(a):
+        stroke(a, 'M30,-30 Q46,-30 52,-46', '#4A4560', 6); rr(a, 48, -54, 10, 10, 3, STEEL, shine=False)
+        circ(a, 30, -30, 6.2, SKIN3, shine=False)
+    k.front.append(hose)
+    k.draw(a)
+    for (x, y) in ((140, 40), (146, 56), (134, 54), (142, 72)): drop(a, x, y, 4, '#7CC8FF')
+
+@pic('job-pilot')
+def _(a):
+    shadow(a)
+    k = Kid(shirt=NAVY, pants=NAVY, skin=SKIN2, style='short', hair=HAIR, arms=((-24, -12), (24, -12)), eyes='happy')
+    k.mid.append(lambda a: (path(a, 'M-6,-40 L6,-40 L0,-28Z', WHITE), rr(a, -22, -36, 8, 3, 1, GOLD, shine=False), rr(a, 14, -36, 8, 3, 1, GOLD, shine=False)))
+    k.front.append(lambda a: (path(a, 'M-26,-82 C-26,-104 26,-104 26,-82Z', NAVY), ell(a, 0, -82, 30, 5, '#1E2A55', shine=False), rr(a, -8, -94, 16, 5, 2, GOLD, shine=False)))
+    k.draw(a)
+    # a little plane in the sky
+    path(a, 'M112,46 L148,40 L150,44 L114,52Z', WHITE); path(a, 'M128,44 L120,30 L126,30 L138,42Z', '#B9C2D6'); path(a, 'M126,48 L120,60 L126,60 L136,48Z', '#B9C2D6')
+
+@pic('job-office-worker')
+def _(a):
+    shadow(a)
+    k = Kid(shirt='#5A6582', pants='#3B4560', skin=SKIN, style='short', hair=HAIR2, arms=((-24, -12), (28, -10)))
+    k.mid.append(lambda a: (path(a, 'M-7,-40 L7,-40 L0,-30Z', WHITE), path(a, 'M-2,-34 L2,-34 L3,-16 L0,-12 L-3,-16Z', RED)))
+    def case(a):
+        rr(a, 18, -12, 30, 22, 4, BROWN); stroke(a, 'M26,-12 v-5 h14 v5', mix(BROWN, '#1A1430', .3), 2.6); circ(a, 28, -10, 6.2, SKIN, shine=False)
+    k.front.append(case)
+    k.draw(a)
+
+@pic('job-astronaut')
+def _(a):
+    shadow(a)
+    k = Kid(shirt=WHITE, pants='#DADFEA', skin=SKIN2, style='bob', hair=HAIR2, arms=((-26, -14), (26, -14)), eyes='happy', mouth='open')
+    k.back.append(lambda a: rr(a, -26, -44, 52, 34, 8, '#C8D0E0'))
+    k.mid.append(lambda a: (rr(a, -12, -32, 24, 12, 3, '#9FB3D9', shine=False), circ(a, -6, -26, 2, RED, shine=False), circ(a, 2, -26, 2, GREEN, shine=False)))
+    k.top.append(lambda a: a.add('<circle cx="80" cy="74" r="36" fill="#DDEFFF" fill-opacity=".28" stroke="#B9C2D6" stroke-width="5"/><ellipse cx="66" cy="56" rx="9" ry="5" fill="#fff" opacity=".6" transform="rotate(-30 66 56)"/>'))
+    k.draw(a)
+    star(a, 26, 40, 6); star(a, 138, 52, 5); sparkle(a, 140, 30, 4)
+
+@pic('job-teacher')
+def _(a):
+    shadow(a, rx=58)
+    rr(a, 92, 40, 54, 40, 4, '#2F5D46'); rr(a, 92, 40, 54, 40, 4, '#2F5D46', shine=False)
+    text(a, 119, 67, 'ABC', 15, '#F6F3EE')
+    rr(a, 92, 80, 54, 4, 2, WOOD, shine=False)
+    k = Kid(x=66, shirt=PURPLE, skin=SKIN2, style='bun', hair=HAIR, arms=((-24, -12), (34, -44)), eyes='happy', mouth='open')
+    k.front.append(lambda a: glasses(a))
+    k.front.append(lambda a: (line(a, 34, -44, 58, -66, WOOD, 3.4, hi=False), circ(a, 34, -44, 6.2, SKIN2, shine=False)))
+    k.draw(a)
+
+@pic('job-mountaineer')
+def _(a):
+    shadow(a, rx=60)
+    path(a, 'M86,130 L118,52 L150,130Z', '#8E9AB5'); path(a, 'M108,76 L118,52 L128,76 L122,72 L118,78 L113,72Z', WHITE)
+    k = Kid(x=66, shirt=GREEN, pants='#7C6A4A', skin=SKIN3, style='none', arms=((-26, -14), (28, -40)))
+    k.back.append(lambda a: rr(a, -26, -44, 18, 32, 6, ORANGE))
+    k.front.append(lambda a: (path(a, 'M-28,-80 C-28,-104 28,-104 28,-80Z', RED), ell(a, 0, -80, 30, 5, '#B8423F', shine=False)))
+    k.front.append(lambda a: (line(a, 28, -40, 34, -80, STEEL, 3, hi=False), path(a, 'M28,-80 L42,-82 L40,-77Z', STEEL), circ(a, 28, -40, 6.2, SKIN3, shine=False)))
+    k.draw(a)
+
 # Each picture's visible drawing bounds (x0, y0, x1, y1) in the 160 box, measured from the rendered pixels
 # (strokes and the soft shadow included). The frame (viewBox) becomes the smallest square around them plus PAD,
 # so a picture fills its card like a 3D emoji does. Members of a SET share one frame, so they stay the same size.
@@ -3410,6 +3541,18 @@ FIT = {
     'pos-south': (18, 22, 142, 159),
     'pos-east': (18, 22, 142, 159),
     'pos-west': (18, 22, 142, 159),
+    # Batch 8 (2026-11-15), measured with scripts/fit-measure.py
+    'job-doctor': (34, 39.5, 126, 159),
+    'job-nurse': (34, 34, 142, 159),
+    'job-cook': (34, 8, 155, 159),
+    'job-farmer': (34, 31, 129, 159),
+    'job-police-officer': (34, 35.5, 126, 159),
+    'job-fire-fighter': (24.5, 34, 149, 159),
+    'job-pilot': (34, 30, 150, 159),
+    'job-office-worker': (34, 39.5, 134, 159),
+    'job-astronaut': (20, 26, 144, 159),
+    'job-teacher': (22.5, 26, 146, 159),
+    'job-mountaineer': (20.5, 36, 150, 159),
 }
 FIT_SETS = [
     ('pos-in', 'pos-on', 'pos-under', 'pos-by'),
