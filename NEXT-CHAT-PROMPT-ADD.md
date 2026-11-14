@@ -655,3 +655,12 @@ this sandbox only. **Not changed**: radarMastery CONCEPT_EX "Into the hole" hint
   "Imports resolve" failed. The files now LIVE THERE, flat: src/arcade/components/{open.ts, TsunagiPlanet.tsx,
   PlanetComic.tsx, CardMaker.tsx, cardPaint.ts, comicArt.tsx, planetArt.tsx, ecData.ts, ecData.test.ts, planet.test.tsx,
   tsunagiplanet.css}; their imports use ../lib, ../data, ../games, ./ui; tsukubastage.tsx imports './open'.
+- 14 Nov (later): 🙂 tap the card's picture box → a face picker (FACES in ecData.ts: boys & girls, family, funny —
+  ninja, superhero, wizard, robot, alien, dinosaur, unicorn…; Fluent 3D clay pictures, always 3D via `Clay`); the face
+  goes big in the box with the main word as a badge, is kept with the card (`face`), shows in ✨ Show friends and in the
+  ⬇️ PNG. Tsunagi's sample card shows Tsunagi. Tsunagi is drawn smaller everywhere (his pose pictures are ~400 px, so
+  big = soft). ⛶ Full screen button on every planet screen (`FullBtn` in PlanetComic.tsx; leaving the planet leaves
+  full screen). The comic page fits the screen's height (2 × 2) from 641 px wide.
+  🎙️ `bun scripts/voice-planet.ts` → voice-lines-planet.tsv (207 dialogue lines: comics, Tsunagi's sample sentences,
+  talk steps); `--words` → voice-lines-planet-words.tsv (also every chip word and ▾ option). Pack name tsunagi-planet;
+  lines already in public/voice/index.json are skipped.
