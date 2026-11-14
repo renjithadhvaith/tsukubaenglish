@@ -129,6 +129,11 @@ export default function KoiBook({ onClose, story }) {
     } else if (page === 5 && !s.st.found) {
       if (Math.hypot(lx - LILY6.cx, (ly - LILY6.cy) * 1.3) < LILY6.r * 1.15) { s.st.found = true; s.st.foundAt = life; (sfx.win || sfx.good)(); force((n) => n + 1); setTimeout(() => { if (pageR.current === 5) readR.current(); }, 700); }
       else sfx.bad?.();
+    } else if (tale && story.tap && story.tap.page === page) {
+      /* a tale page can carry ONE tap spot (Kakashi's film screen): inside the oval → run it */
+      const T = story.tap; const rx = T.rx || 70, ry = T.ry || T.rx || 70;
+      const ex = (lx - T.cx) / rx, ey = (ly - T.cy) / ry;
+      if (ex * ex + ey * ey <= 1) { (sfx.good || sfx.tick)?.(); stopSpeech(); setWord(-1); T.run?.(); }
     }
   };
 

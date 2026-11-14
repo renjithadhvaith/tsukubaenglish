@@ -648,3 +648,88 @@ function tree({ fill, line, x, life }, cx, base, h) {
   fill((p) => block(x, cr, lg(x, 0, base - h, 0, base - h * 0.4, [[0, '#7DC46A'], [1, '#3F7A3E']]), p));
   line((p) => brush(x, cr, h * 0.025, p, { closed: true, wob: 0.3 }));
 }
+
+/* ---------- 🧑‍🌾 Kakashi the scarecrow (Nov 2026): his storybook, opened from the island ----------
+   Look matches the island scarecrow and his film: wooden post, indigo happi coat, cream head, cone straw hat. */
+const KAK_INDIGO = '#2A3B6E', KAK_STRAW = '#D9B86A', KAK_CREAM = '#F2E6C8', KAK_WOOD = '#8A6B42';
+export function kakashiPic({ fill, line, x, life }, cx, base, h, o = {}) {
+  const S = h; const sway = (o.still ? 0 : Math.sin(life * 1.4) * 0.008) * S;
+  const X = (u) => cx + u * S + sway, Y = (v) => base + v * S; /* u,v in -1..0 space (base at v=0) */
+  /* the post and the arm bar */
+  line((p) => brush(x, [[X(0), Y(0)], [X(0), Y(-0.52)]], S * 0.045, p, { color: KAK_WOOD }));
+  line((p) => brush(x, [[X(-0.34), Y(-0.6)], [X(0.34), Y(-0.6)]], S * 0.04, p, { color: KAK_WOOD }));
+  /* the happi coat */
+  const coat = smooth([[-0.2, -0.18], [-0.24, -0.5], [-0.34, -0.56], [-0.34, -0.64], [0.34, -0.64], [0.34, -0.56], [0.24, -0.5], [0.2, -0.18]].map(([u, v]) => [X(u), Y(v)]), true, 5);
+  fill((p) => block(x, coat, KAK_INDIGO, p));
+  line((p) => brush(x, coat, S * 0.02, p, { closed: true, wob: 0.25 }));
+  line((p) => brush(x, [[X(0), Y(-0.6)], [X(0), Y(-0.24)]], S * 0.016, p, { color: KAK_CREAM, a: 0.8 }));
+  fill((p) => { const e = ease(p); x.save(); x.globalAlpha *= e * 0.9; x.fillStyle = KAK_CREAM;
+    [[-0.13, -0.33], [0.13, -0.4], [-0.09, -0.52], [0.1, -0.26]].forEach(([u, v]) => { x.beginPath(); x.arc(X(u), Y(v), S * 0.016, 0, 6.2832); x.fill(); }); x.restore(); });
+  /* sleeves on the bar */
+  [[-1, 0], [1, 0]].forEach(([f]) => {
+    const sl = smooth([[0.2 * f, -0.66], [0.38 * f, -0.66], [0.42 * f, -0.56], [0.26 * f, -0.54]].map(([u, v]) => [X(u), Y(v)]), true, 5);
+    fill((p) => block(x, sl, KAK_INDIGO, p)); line((p) => brush(x, sl, S * 0.018, p, { closed: true }));
+  });
+  /* head, face, and the straw hat */
+  fill((p) => block(x, ellipse(X(0), Y(-0.76), S * 0.13, S * 0.125), KAK_CREAM, p));
+  line((p) => brush(x, ellipse(X(0), Y(-0.76), S * 0.13, S * 0.125), S * 0.02, p, { closed: true, wob: 0.2 }));
+  fill((p) => { const e = ease(p); if (e < 0.6) return; x.save(); x.fillStyle = INK;
+    x.beginPath(); x.arc(X(-0.05), Y(-0.775), S * 0.013, 0, 6.2832); x.fill();
+    x.beginPath(); x.arc(X(0.05), Y(-0.775), S * 0.013, 0, 6.2832); x.fill();
+    x.strokeStyle = INK; x.lineWidth = S * 0.012; x.beginPath();
+    if (o.sleepy) { x.moveTo(X(-0.065), Y(-0.78)); x.lineTo(X(-0.035), Y(-0.78)); x.moveTo(X(0.035), Y(-0.78)); x.lineTo(X(0.065), Y(-0.78)); x.fillStyle = PAPER; x.fillRect(X(-0.07), Y(-0.8), S * 0.14, S * 0.02); }
+    x.beginPath(); x.arc(X(0), Y(-0.75), S * 0.05, 0.35, 2.8); x.stroke();
+    x.fillStyle = '#E8A0A8'; x.globalAlpha = 0.7;
+    x.beginPath(); x.arc(X(-0.09), Y(-0.74), S * 0.018, 0, 6.2832); x.fill();
+    x.beginPath(); x.arc(X(0.09), Y(-0.74), S * 0.018, 0, 6.2832); x.fill(); x.restore(); });
+  const hat = smooth([[-0.2, -0.85], [-0.07, -0.99], [0, -1], [0.07, -0.99], [0.2, -0.85]].map(([u, v]) => [X(u), Y(v)]), true, 4);
+  fill((p) => block(x, hat, KAK_STRAW, p));
+  line((p) => brush(x, hat, S * 0.02, p, { closed: true, wob: 0.3 }));
+  line((p) => brush(x, [[X(-0.2), Y(-0.85)], [X(0.2), Y(-0.85)]], S * 0.02, p, { color: '#B8934A' }));
+}
+/** the rice paddy rows he watches over */
+export function paddy({ fill, line, x }, y) {
+  fill((p) => block(x, smooth([[-30, y], [1230, y], [1230, 760], [-30, 760]], true, 2), '#8DB367', p, { a: 0.9 }));
+  [0, 1, 2].forEach((r) => line((p) => brush(x, wavy(-20, y + 60 + r * 70, 1240, 5, 3), 4, p, { color: '#6E9450', a: 0.7 })));
+  [140, 320, 520, 860, 1050].forEach((tx, i) => line((p) => brush(x, [[tx, y + 46 + (i % 3) * 66], [tx - 12, y + 10 + (i % 3) * 66], [tx, y + 44 + (i % 3) * 66], [tx + 12, y + 8 + (i % 3) * 66], [tx, y + 42 + (i % 3) * 66]], 5, p, { color: '#5F8A48', a: 0.85 })));
+}
+/** page 4's little cinema: a byōbu-style screen the reader taps to play the real film.
+    KAKASHI_TAP is the same oval the book listens on (KoiBook.tsx story.tap). */
+export const KAKASHI_TAP = { page: 3, cx: 600, cy: 350, rx: 300, ry: 200 };
+function filmScreen(a, cx, cy) {
+  const { fill, line, x, life } = a;
+  /* legs + frame */
+  line((p) => brush(x, [[cx - 260, cy + 210], [cx - 200, cy + 150]], 10, p, { color: KAK_WOOD }));
+  line((p) => brush(x, [[cx + 260, cy + 210], [cx + 200, cy + 150]], 10, p, { color: KAK_WOOD }));
+  const frame = smooth([[cx - 310, cy - 190], [cx + 310, cy - 190], [cx + 310, cy + 160], [cx - 310, cy + 160]], true, 2);
+  fill((p) => block(x, frame, '#5A4632', p));
+  const screen = smooth([[cx - 285, cy - 165], [cx + 285, cy - 165], [cx + 285, cy + 135], [cx - 285, cy + 135]], true, 2);
+  fill((p) => block(x, screen, '#10142E', p));
+  line((p) => brush(x, frame, 8, p, { closed: true, color: '#3A2D20' }));
+  /* on the screen: the film's hero and the strip light */
+  fill((p) => { const e = ease(p); x.save(); x.globalAlpha *= e * 0.9;
+    const g = lg(x, cx - 285, cy, cx + 285, cy, [[0, 'rgba(255,220,120,0)'], [0.45, 'rgba(255,220,120,0.5)'], [0.55, 'rgba(255,220,120,0.5)'], [1, 'rgba(255,220,120,0)']]);
+    x.fillStyle = g; x.fillRect(cx - 285, cy - 165, 570, 300); x.restore(); });
+  kakashiPic(a, cx + 150, cy + 130, 230, { still: true });
+  /* the big play button */
+  fill((p) => { const e = ease(p); x.save(); x.globalAlpha *= e;
+    const r = 64 + Math.sin(life * 2.4) * 4; const bx = cx - 110;
+    x.beginPath(); x.arc(bx, cy - 20, r, 0, 6.2832); x.fillStyle = 'rgba(243,234,211,0.92)'; x.fill();
+    x.lineWidth = 7; x.strokeStyle = SHU; x.stroke();
+    x.beginPath(); x.moveTo(bx - 18, cy - 52); x.lineTo(bx + 34, cy - 20); x.lineTo(bx - 18, cy + 12); x.closePath();
+    x.fillStyle = SHU; x.fill(); x.restore(); });
+  sparkles(x, cx + 250, cy - 150, life, 70);
+}
+export const KAKASHI_SCENES = [
+  /* 1. sunrise */
+  (a) => { sky(a, 300, '#B86A4A'); sun(a, 950, 250, 64); a.fill((p) => sparkles(a.x, 950, 250, a.life, 110 * ease(p)));
+    tsukuba(a, 260, 420, 180, 0.8); paddy(a, 420); kakashiPic(a, 640, 660, 420); inkText(a, 'おはよう', 220, 180, 62, -0.08); },
+  /* 2. noon: the sparrow lands */
+  (a) => { sky(a, 280); sun(a, 600, 120, 58); clouds(a, 200, [220, 980]); paddy(a, 430);
+    kakashiPic(a, 560, 660, 420); sparrowPic(a, 700, 400, 150, 'perch', { flip: true }); inkText(a, 'チチッ', 880, 260, 58, 0.1); },
+  /* 3. night */
+  (a) => { sky(a, 430, '#1C2250'); fill_moon(a, 980, 150, 70); a.fill((p) => sparkles(a.x, 300, 170, a.life, 90 * ease(p)));
+    paddy(a, 450); kakashiPic(a, 600, 660, 420); sparrowPic(a, 740, 420, 140, 'perch', { flip: true }); inkText(a, 'Zzz', 860, 300, 56, 0.12); },
+  /* 4. the cinema page (tap the screen → the real film plays) */
+  (a) => { sky(a, 240, '#3A3156'); paddy(a, 560); filmScreen(a, KAKASHI_TAP.cx, KAKASHI_TAP.cy); },
+];
