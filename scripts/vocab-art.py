@@ -4248,6 +4248,130 @@ def _(a):
     a.add(f'<circle cx="108" cy="52" r="15" fill="{GLOW}" opacity=".45"/><circle cx="108" cy="52" r="15" fill="none" stroke="{GLOW}" stroke-width="4"/>')
     path(a, 'M108,22 C98,22 92,30 92,38 C92,50 108,62 108,62 C108,62 124,50 124,38 C124,30 118,22 108,22Z', RED); circ(a, 108, 38, 5, WHITE, shine=False)
 
+
+# ======================= Batch 14: FOOD + JAPANESE FOOD (Grade 5) and PERSONALITY (Grade 5), 2026-11-15 =======================
+# Food: the dish on a plate / bowl / tray, steam where it is hot, like obj-grilled-fish / obj-beef-bowl / obj-soba.
+# Personality: a child showing it, like adj-brave / adj-kind / adj-shy / adj-smart.
+
+def steam(a, xs=(64, 80, 96), y=30):
+    for x in xs: stroke(a, f'M{x},{y + 22} q-6,-8 0,-14 q6,-6 0,-14', '#C9D2E6', 2.6, .9)
+
+def plate(a, cx=80, cy=122, rx=66, ry=16, col='#F6F3EE'):
+    ell(a, cx, cy, rx, ry, col); ell(a, cx, cy - 2, rx * .76, ry * .62, mix(col, '#1A1430', .05), shine=False)
+
+@pic('obj-rice-ball')
+def _(a):
+    shadow(a, cy=140, rx=48)
+    path(a, 'M80,30 C92,30 132,96 128,118 C124,136 36,136 32,118 C28,96 68,30 80,30Z', WHITE)
+    for (x, y) in ((70, 70), (90, 62), (100, 92), (62, 98), (84, 84)): circ(a, x, y, 2.2, '#E8E2D8', shine=False)
+    rr(a, 50, 104, 60, 30, 5, '#2F3B2F', shine=False); gloss(a, 62, 108, 8, 2)
+    circ(a, 80, 74, 7, '#E85A6A', shine=False)
+
+@pic('obj-curry-and-rice')
+def _(a):
+    shadow(a, cy=136, rx=66)
+    plate(a, 80, 112, 70, 26)
+    path(a, 'M24,110 Q30,84 72,82 Q86,96 80,124 Q44,130 24,110Z', WHITE)
+    path(a, 'M76,84 Q122,78 136,104 Q130,128 86,126 Q90,104 76,84Z', '#C7832E')
+    for (x, y, c) in ((100, 98, ORANGE), (116, 110, ORANGE), (96, 114, '#E9C46A'), (120, 96, '#E9C46A')): rr(a, x - 5, y - 4, 10, 8, 2, c, shine=False)
+    line(a, 120, 70, 152, 40, '#C9CFDA', 5, hi=False); ell(a, 114, 76, 10, 6, '#C9CFDA', shine=False, rot=-40)
+    steam(a, (90, 106, 122), 30)
+
+@pic('obj-bread')
+def _(a):
+    shadow(a, cy=140, rx=56)
+    path(a, 'M30,92 C26,54 54,40 80,44 C106,40 134,54 130,92 L126,132 L34,132Z', '#E3A24A')
+    path(a, 'M40,96 C38,64 58,54 80,56 C102,54 122,64 120,96 L118,126 L42,126Z', '#FBE2B8', flat=True)
+    gloss(a, 56, 50, 14, 4)
+
+@pic('obj-omelet')
+def _(a):
+    shadow(a, cy=136, rx=66)
+    plate(a, 80, 114, 70, 24)
+    path(a, 'M26,108 C26,78 52,66 80,66 C108,66 134,78 134,108 C116,118 44,118 26,108Z', '#FFD25A')
+    stroke(a, 'M44,92 C58,74 102,74 116,92', '#E8B23C', 2.6, .7)
+    stroke(a, 'M56,82 q8,6 16,0 t16,0 t16,0', '#D93A3A', 5)
+    path(a, 'M112,112 Q124,102 136,110 Q130,120 112,112Z', GREEN)
+
+@pic('obj-pie')
+def _(a):
+    shadow(a, cy=138, rx=60)
+    ell(a, 80, 112, 62, 22, '#D9944A')
+    ell(a, 80, 104, 54, 18, '#E8B06A')
+    for x in (44, 62, 80, 98, 116): line(a, x, 90, x, 118, '#C27A3A', 5, hi=False)
+    for y in (96, 106, 116): line(a, 30 + abs(106 - y), y, 130 - abs(106 - y), y, '#C27A3A', 5, hi=False)
+    for (x, y) in ((54, 102), (72, 110), (90, 100), (108, 108)): circ(a, x, y, 3.4, '#A33A5A', shine=False)
+    steam(a, (64, 80, 96), 52)
+
+@pic('obj-ramen')
+def _(a):
+    shadow(a, cy=146, rx=58)
+    path(a, 'M18,74 L142,74 Q140,138 80,138 Q20,138 18,74Z', RED)
+    for x in (34, 58, 82, 106, 128): stroke(a, f'M{x - 6},90 h8 v8 h-8', '#FFFFFF', 1.8, .7)
+    ell(a, 80, 74, 62, 14, '#E9C58A', shine=False)
+    for (x, c) in ((52, '#F6F3EE'), (64, '#F6F3EE')): stroke(a, f'M{x},78 q6,-8 12,0 t12,0', '#F2D68A', 3)
+    circ(a, 104, 72, 10, '#FFFFFF'); circ(a, 104, 72, 5, YELLOW, shine=False)
+    path(a, 'M60,64 L76,62 L78,78 L62,80Z', '#2F3B2F'); rr(a, 82, 66, 14, 10, 3, '#C98A62', shine=False)
+    for x in (40, 46, 116): circ(a, x, 70, 3, GREEN, shine=False)
+    line(a, 112, 50, 150, 24, '#D9A066', 4, hi=False); line(a, 118, 54, 154, 32, '#D9A066', 4, hi=False)
+    steam(a, (60, 80, 100), 18)
+
+@pic('obj-sushi')
+def _(a):
+    shadow(a, cy=136, rx=66)
+    rr(a, 14, 106, 132, 22, 6, '#C9864A'); rr(a, 26, 128, 12, 8, 2, '#8A5A3B', shine=False); rr(a, 122, 128, 12, 8, 2, '#8A5A3B', shine=False)
+    for (x, top) in ((40, '#FF8A6B'), (80, '#F6F3EE'), (120, '#FF8A6B')):
+        rr(a, x - 18, 84, 36, 24, 10, WHITE)
+        path(a, f'M{x - 22},88 Q{x},70 {x + 22},88 Q{x},94 {x - 22},88Z', top)
+        if top == '#F6F3EE': rr(a, x - 4, 82, 8, 26, 2, '#2F3B2F', shine=False); path(a, f'M{x - 20},86 Q{x},74 {x + 20},86', '#FFD25A', flat=True)
+        else: stroke(a, f'M{x - 12},84 l6,-4 M{x - 2},82 l6,-4 M{x + 8},82 l6,-3', '#FFFFFF', 1.8, .8)
+
+@pic('obj-tempura')
+def _(a):
+    shadow(a, cy=136, rx=62)
+    plate(a, 80, 116, 66, 22, '#2F3B5C')
+    rr(a, 30, 98, 100, 20, 3, '#F6F3EE', shine=False, flat=True)
+    for (cx, rot) in ((64, -24), (98, -12)):
+        a.add(f'<g transform="rotate({rot} {cx} 90)">')
+        ell(a, cx, 90, 34, 11, '#F2C063')
+        for d in (-22, -10, 2, 14): circ(a, cx + d, 84, 4, '#F6D58E', shine=False)
+        path(a, f'M{cx + 32},90 L{cx + 44},82 L{cx + 42},94Z', '#F0605D')
+        a.add('</g>')
+
+@pic('adj-active')
+def _(a):
+    shadow(a, rx=40)
+    Kid(shirt=ORANGE, legs='run', eyes='happy', mouth='laugh', arms=((-30, -48), (30, -28)), style='short', hair=HAIR2, skin=SKIN2).draw(a)
+    circ(a, 130, 120, 13, WHITE); stroke(a, 'M120,112 L140,128 M140,112 L120,128', '#3A3550', 1.6, .5)
+    for (y, l) in ((64, 18), (80, 26), (96, 16)): stroke(a, f'M{30 - l},{y} h{l}', '#9AA7C7', 3, .8)
+    sparkle(a, 132, 40, 6)
+
+@pic('adj-friendly')
+def _(a):
+    shadow(a, rx=62)
+    Kid(x=50, s=.92, shirt=GREEN, eyes='happy', mouth='open', arms=((-24, -12), (30, -26)), style='bob', hair=HAIR2, skin=SKIN2).draw(a)
+    Kid(x=112, s=.92, shirt=BLUE, eyes='happy', mouth='open', arms=((-30, -26), (24, -12)), style='short', hair=HAIR, skin=SKIN3, flip=True).draw(a)
+    heart(a, 80, 40, 9, PINK)
+
+@pic('adj-funny')
+def _(a):
+    shadow(a)
+    k = Kid(shirt=YELLOW, eyes='closed', mouth='laugh', arms=((-26, -60), (30, -24)), style='short', hair='#7A4A2B', skin=SKIN)
+    k.front.append(lambda a: (circ(a, 0, -60, 7, RED), path(a, 'M-18,-38 L-8,-34 L-18,-30Z M18,-38 L8,-34 L18,-30Z', PURPLE)))
+    k.draw(a)
+    path(a, 'M112,22 h34 a8,8 0 0 1 8,8 v12 a8,8 0 0 1 -8,8 h-20 l-8,8 l1,-8 h-7 a8,8 0 0 1 -8,-8 v-12 a8,8 0 0 1 8,-8Z', WHITE); text(a, 129, 42, 'HA HA', 10, '#2B2140')
+
+@pic('adj-strong')
+def _(a):
+    shadow(a, rx=56)
+    k = Kid(shirt=RED, eyes='happy', mouth='open', brows='angry', arms=((-38, -96), (38, -96)), style='short', hair=HAIR2, skin=SKIN3)
+    def bar(a):
+        line(a, -54, -96, 54, -96, '#8E9AB5', 5, hi=False)
+        for sx in (-1, 1): rr(a, sx * 50 - 7, -114, 14, 36, 4, '#3A3550'); rr(a, sx * 42 - 4, -108, 8, 24, 3, BLUE)
+        circ(a, -38, -96, 6.2, SKIN3, shine=False); circ(a, 38, -96, 6.2, SKIN3, shine=False)
+    k.front.append(bar)
+    k.draw(a)
+
 # Each picture's visible drawing bounds (x0, y0, x1, y1) in the 160 box, measured from the rendered pixels
 # (strokes and the soft shadow included). The frame (viewBox) becomes the smallest square around them plus PAD,
 # so a picture fills its card like a 3D emoji does. Members of a SET share one frame, so they stay the same size.
@@ -4494,6 +4618,19 @@ FIT = {
     'pos-down': (0, 36, 150, 159),
     'pos-block': (4, 4, 156, 156),
     'pos-corner': (0, 0, 160, 160),
+    # Batch 14 (2026-11-15), measured with scripts/fit-measure.py
+    'obj-rice-ball': (31.5, 30, 128.5, 149),
+    'obj-curry-and-rice': (10, 22.5, 154.5, 145),
+    'obj-bread': (24.5, 43, 135.5, 149),
+    'obj-omelet': (10, 66, 150, 145),
+    'obj-pie': (18, 44.5, 142, 147),
+    'obj-ramen': (18, 10.5, 156, 155),
+    'obj-sushi': (14, 77, 146, 145),
+    'obj-tempura': (14, 65, 146, 145),
+    'adj-active': (2.5, 34, 143, 159),
+    'adj-friendly': (18.5, 34.5, 145.5, 159),
+    'adj-funny': (34, 22, 154, 159),
+    'adj-strong': (16, 18, 144, 159),
 }
 FIT_SETS = [
     ('pos-in', 'pos-on', 'pos-under', 'pos-by'),
