@@ -664,3 +664,43 @@ this sandbox only. **Not changed**: radarMastery CONCEPT_EX "Into the hole" hint
   🎙️ `bun scripts/voice-planet.ts` → voice-lines-planet.tsv (207 dialogue lines: comics, Tsunagi's sample sentences,
   talk steps); `--words` → voice-lines-planet-words.tsv (also every chip word and ▾ option). Pack name tsunagi-planet;
   lines already in public/voice/index.json are skipped.
+
+## 14 Nov 2026 (night): iPad home, 49 clay pictures, calendar, short-word voice fix, Blunder Radar phone fit + auto sync
+
+**Home on the iPad** — the real bug: while Fredoka was loading (or blocked), `--u-display` (set in games/topbar.tsx) fell
+through to the EMOJI fonts for the space character, and an emoji font's space is very wide: "Pick   your   grade",
+"Word  of  the  Day", Tsunagi's bubble. `system-ui` now comes before the emoji fonts. Plus a tablet block at the end of
+arcade.css (700–1366 px): Daily Challenge / Word of the Day as two equal columns, Word of the Day title at the top, grade
+buttons in an even grid, space above the "nothing open" bar and the view switch, the note centred.
+Checked in Chromium at 820×1180, 1180×820 and 1024×1366 (student and teacher), no sideways scroll.
+
+**Pictures** — 49 new clay SVGs in public/vocab (scripts/vocab-art.py, "Batch 5" in data/vocabEmoji.ts):
+daily routine set act-get-up … act-play-games (16, each with the same little clock: white face = day, navy = evening;
+incl. go to bed for the set), play-tag (one child chasing another), place-bakery, place-restaurant, place-park,
+play-sumo (two wrestlers in the ring), idea-new-years-eve (temple bell near midnight), adj-long (snake + arrow),
+adj-low (cat under a low bar), adj-wonderful, adj-beautiful, act-drink, the four seasons (ONE tree through the year:
+idea-spring/summer/fall/winter), Japan places (ONE map + gold pin + badge: hokkaido crab, tokyo tower, kyoto torii,
+nara deer, osaka castle, hiroshima dove, okinawa hibiscus, hirosaki castle + sakura, tsukuba twin peaks + rocket),
+place-great-wall, place-pyramids, place-big-ben, play-hiking/reading/drawing/camping/fishing/jogging.
+JHS meanings added where the picture fits (park 公園、遊園地, restaurant, beautiful, wonderful すばらしい、すてきな,
+大みそか, go to bed 床につく、寝る, camping キャンプ（生活）). tag|つけ札 and low|（値段）低い keep text on purpose.
+
+**calendar** added to Grade 4 Unit 5 (Do you have a pen?) school supplies (📅).
+
+**Voice** — see VOICE-PRONUNCIATION.md "Short words": notebook SHORT_LINE_FIX carrier, WORD_PHONEMES (live, read),
+lib/shortfix.ts + scripts/voice-short.ts + ⬇️ Short-word fix list button in 🎤 Read Along → 🎙️ Voice (teacher).
+voicepack.ts: `voiceKeys()`. Tests: lib/shortfix.test.ts.
+
+**Blunder Radar**
+- Phone fit: Head Coach evidence cases (`.rh-pcase`) are now board | text with the two buttons in their own row
+  (`.rh-pacts`) under both. Before, the buttons were a third column and the text became one word wide.
+- 🔄 Auto sync (games/radarSync.ts): once a passphrase is set in 💾 Backup, every device syncs by itself — when Blunder
+  Radar opens, on returning to its home screen (at most every 20 s) and when the tab is hidden. Three-way merge per
+  part with fingerprints of the last sync (`sync.h`): only one side changed → that side; both → lists combined by id
+  (this device wins a tie), single values keep this device; first sync on a device → lists combined, single values from
+  the side with more analysed games. Same cloud row and JSON as the Backup (radar-backup.sql RPCs, no DB change).
+  Home shows a sync line; Backup has "🔄 Keep my devices in sync automatically" (on) + "🔄 Sync now".
+- Bug fixed: "☁️ Load from cloud" passed an OBJECT to planImport (which parses text), so it always said "not JSON".
+- BACKUP_KEYS += nem, weeks, week. Storage added: cloud.auto, sync.h, sync.state, sync.try (per profile).
+- Tests: radarSync.test.ts (merge rules + a laptop → cloud → phone round trip with a fake cloud).
+- Not verified: the real Lovable Cloud round trip (needs the live site; same RPCs as the Backup buttons), a real phone.
