@@ -866,7 +866,7 @@ window.THREE = THREE;
   const COPY = {
     mark: 'KAKASHI',                    // the wordmark: set above the line in the lock-up
     line: ['On watch for', '# hours.'], // the one line of copy; '#' is the counter
-    count: 24, unit: 'HOURS',           // what the counter runs to while the light goes round, and its label
+    count: 24, unit: 'HOURS ON WATCH',           // what the counter runs to while the light goes round, and its label
   };
   const FINISH = { cloth: '#2f4b8f', patch: '#a9792f', burlap: '#d6c7a2', straw: '#d9b45c', hat: '#c9a24f', band: '#6a1f19', wood: '#6a4a2c', thread: '#1d130c', stalk: '#a39b46', grain: '#e2b14c', button: '#0a0a0c' };
 
@@ -876,7 +876,15 @@ window.THREE = THREE;
   const DAY = [0.3, 8.1];
   const SWEEPS = [[0, -26], [1.55, 60], [2.7, -62], [4.0, 60], [5.3, -58], [6.6, 56], [7.9, -50], [9.2, 40], [13, -30]];
   const LOCK = 7.6;                      // the lock-up starts to set; the counter lands inside it at DAY[1]
-  const PHASES = [{ t: 0, word: 'Morning', clock: '6 AM' }, { t: 2.25, word: 'Noon', clock: '12 PM' }, { t: 4.2, word: 'Evening', clock: '6 PM' }, { t: 6.15, word: 'Night', clock: '12 AM' }];
+  // the phase word changes at these hours (hour 0 = 6 AM). t is worked out from the hour, so the word, the clock
+  // under it and the counter at the bottom can never disagree (2026-11-14 fix: the clock used to be one fixed label
+  // per phase, e.g. "12 PM" for six hours while the counter ran 06 → 12).
+  const PHASE_HOURS = [[0, 'Morning'], [6, 'Noon'], [9, 'Afternoon'], [12, 'Evening'], [18, 'Night']];
+  const PHASES = PHASE_HOURS.map(([h, word]) => ({ t: DAY[0] + (DAY[1] - DAY[0]) * h / 24, word, h }));
+  PHASES[0].t = 0;
+  /** the clock for this many hours on watch: 6 AM + hours, 12-hour style */
+  // +0.15: the clock flips halfway through the counter's digit roll, so both change together
+  const clockAt = (hours) => { const h24 = (6 + Math.floor(hours + 0.15)) % 24; const h12 = h24 % 12 || 12; return h12 + (h24 < 12 ? ' AM' : ' PM'); };
   const BIRD = { arrive: 3.0, land: 3.58, wake: 8.2, leave: 8.42 };   // the sparrow: flies in at noon, stays the evening and the night, leaves at dawn
   const hoursAt = (K, t) => COPY.count * K.seg(t, DAY[0], DAY[1]);
   const nightAt = (K, t) => K.seg(t, 5.7, 6.5) * (1 - K.seg(t, 8.0, 8.8));   // how far the sky is into the night
@@ -1323,7 +1331,7 @@ window.THREE = THREE;
           ctx.save(); ctx.beginPath(); ctx.rect(90, 70, 900, 230); ctx.clip();
           ctx.translate(0, (1 - inE) * 90 - outE * 90); ctx.globalAlpha = Math.min(1, inE * 1.6) * (1 - outE);
           ctx.textAlign = 'left'; ctx.textBaseline = 'alphabetic'; ctx.fillStyle = `rgb(${INK})`; ctx.font = '600 120px "Inter"'; ctx.letterSpacing = '-2px'; ctx.fillText(p.word, 112, 196); ctx.letterSpacing = '0px';
-          ctx.font = '500 46px "Space Grotesk"'; ctx.letterSpacing = '9px'; ctx.fillStyle = `rgba(${INK},0.78)`; ctx.fillText(p.clock, 116, 262); ctx.letterSpacing = '0px';
+          ctx.font = '500 46px "Space Grotesk"'; ctx.letterSpacing = '9px'; ctx.fillStyle = `rgba(${INK},0.78)`; ctx.fillText(clockAt(Math.max(p.h, Math.min(hoursAt(K, t), (PHASES[i + 1] ? PHASES[i + 1].h : 24) - 0.2))), 116, 262); ctx.letterSpacing = '0px';
           ctx.restore();
         });
       };
