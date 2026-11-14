@@ -155,8 +155,21 @@ export const IMPRESSION_EMOJI: Record<string, string[]> = {
   bad: ['👎'], nice: ['😊'], amazing: ['😲'], fantastic: ['🤩'], wonderful: ['✨'], beautiful: ['🌹'], cool: ['😎'], cute: ['🥰'],
   favorite: ['💖'], interesting: ['🧐'], exciting: ['🎉'], famous: ['🏆'], popular: ['👥'], colorful: ['🌈'], international: ['🌐'], fun: ['😄'],
 };
+
+/* ✏️ Body words that showed something else (a giraffe for neck, a grey silhouette for head, a haircut for hair):
+   the drawn child with the part ringed in yellow, like the 3D magnifier close-ups. */
+const glow = (...shapes: string[]) => col('#FFC83D', 3.4, ...shapes);
+export const BODY_DRAWINGS: Record<string, string> = {
+  hair: kid({ eyes: happyEyes, arms: down, extra: [glow(e(60, 27, 24, 12))] }),
+  head: kid({ eyes: happyEyes, arms: down, extra: [glow(e(60, 40, 25, 26))] }),
+  face: kid({ eyes: happyEyes, mouth: openSmile(), arms: down, extra: [glow(e(60, 46, 17, 15))] }),
+  neck: kid({ arms: down, extra: [w(SKIN, p('M54 58 L66 58 L66 68 L54 68 Z')), glow(e(60, 64, 11, 7))] }),
+  shoulder: kid({ arms: down, extra: [glow(e(38, 76, 11, 8), e(82, 76, 11, 8))] }),
+};
+export const BODY_EMOJI: Record<string, string[]> = { hair: ['💇'], head: ['👤'], face: ['😀'], neck: ['🦒'], shoulder: ['🤷'] };
+
 /** every word-level drawing: word → { drawing, the emoji it replaces } */
 export const WORD_DRAWINGS: Record<string, { svg: string; emoji: string[] }> = {};
-for (const [w2, svg] of Object.entries({ ...FEELING_DRAWINGS, ...IMPRESSION_DRAWINGS, ...JOB_DRAWINGS, ...PLACE_DRAWINGS })) {
-  const em = FEELING_EMOJI[w2] || IMPRESSION_EMOJI[w2] || JOB_EMOJI[w2] || PLACE_EMOJI[w2]; if (em) WORD_DRAWINGS[w2] = { svg, emoji: em };
+for (const [w2, svg] of Object.entries({ ...FEELING_DRAWINGS, ...IMPRESSION_DRAWINGS, ...JOB_DRAWINGS, ...PLACE_DRAWINGS, ...BODY_DRAWINGS })) {
+  const em = FEELING_EMOJI[w2] || IMPRESSION_EMOJI[w2] || JOB_EMOJI[w2] || PLACE_EMOJI[w2] || BODY_EMOJI[w2]; if (em) WORD_DRAWINGS[w2] = { svg, emoji: em };
 }

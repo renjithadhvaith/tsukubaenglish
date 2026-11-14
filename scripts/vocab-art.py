@@ -3799,6 +3799,119 @@ def _(a):
         for d in (-6, 0, 6): line(a, x + d * .4, 118, x + d, 104, GREEN, 2.4, hi=False); circ(a, x + d, 102, 5, c, shine=False)
     rr(a, 104, 84, 34, 62, 3, '#9FD3FF')
 
+
+# ======================= Batch 11: BODY (Grade 5) and FUN AND PLAY (Grade 5), 2026-11-15 =======================
+# Body: the same magnifier close-up as body-head … body-toe (body_figure + a glowing ring on the part), for the 10 body
+# words that showed Microsoft's 3D emoji. body_figure is NOT changed: the face details these parts need (ears, nose,
+# teeth, an open hand) are drawn on top of it here, so the old 5 pictures stay byte-identical.
+BODY_ZOOM2 = {  # part: (centre y, zoom, where the centre lands in the lens, centre x)
+    'hair': (-262, 1.7, 88, 0), 'face': (-248, 1.75, 82, 0), 'eye': (-248, 3.4, 80, 0), 'ear': (-248, 3.0, 80, 30),
+    'nose': (-242, 3.6, 80, 0), 'mouth': (-235, 3.6, 80, 0), 'teeth': (-234, 4.2, 80, 0),
+    'hand': (-112, 3.0, 80, 46), 'arm': (-176, 1.05, 84, 0), 'leg': (-58, 1.15, 86, 0),
+}
+
+def body_details(a, part):
+    """ears, nose, teeth and an open hand, drawn over body_figure for the Batch 11 close-ups"""
+    for sx in (-1, 1):
+        ell(a, sx * 34, -248, 7, 10, SKIN); ell(a, sx * 34.5, -248, 3.4, 5.6, mix(SKIN, '#C98A62', .3), shine=False)
+    path(a, 'M-3.6,-241 Q0,-246 3.6,-241 Q0,-238 -3.6,-241Z', mix(SKIN, '#C98A62', .35), flat=True)
+    if part in ('mouth', 'teeth'):
+        path(a, 'M-9,-237 Q0,-224 9,-237Z', MOUTH, flat=True)
+        if part == 'teeth':
+            a.add('<path d="M-8,-236.6 L8,-236.6 L7,-232.6 L-7,-232.6Z" fill="#FFFFFF"/>')
+            for x in (-4, 0, 4): a.add(f'<line x1="{x}" y1="-236.6" x2="{x}" y2="-232.8" stroke="#D8DEEA" stroke-width=".6"/>')
+        else:
+            path(a, 'M-4.6,-230.4 Q0,-227.4 4.6,-230.4 Q0,-232.6 -4.6,-230.4Z', '#FF8A8A', flat=True)
+    if part == 'hand':  # an open hand instead of a round fist
+        circ(a, 50, -106, 9, SKIN, shine=False)
+        for (dx, dy, ang) in ((-7, -6, -25), (-3, -11, -8), (3, -11, 8), (8, -7, 25)):
+            a.add(f'<rect x="{50 + dx - 2.4}" y="{-106 + dy - 10}" width="4.8" height="12" rx="2.4" fill="{SKIN}" transform="rotate({ang} {50 + dx} {-106 + dy})"/>')
+        a.add(f'<rect x="38" y="-104" width="4.6" height="10" rx="2.3" fill="{SKIN}" transform="rotate(-70 40 -100)"/>')
+
+def body_ring2(a, part, z):
+    sw = 5 / z
+    def ring(cx, cy, rx, ry, rot=0):
+        tr = f' transform="rotate({rot} {cx} {cy})"' if rot else ''
+        a.add(f'<ellipse cx="{cx}" cy="{cy}" rx="{rx}" ry="{ry}" fill="{GLOW}" opacity=".38"{tr}/><ellipse cx="{cx}" cy="{cy}" rx="{rx}" ry="{ry}" fill="none" stroke="{GLOW}" stroke-width="{sw:.2f}"{tr}/>')
+    if part == 'hair': ring(0, -270, 40, 22)
+    elif part == 'face': ring(0, -246, 30, 34)
+    elif part == 'eye': ring(-12, -248, 8, 8); ring(12, -248, 8, 8)
+    elif part == 'ear': ring(34, -248, 11, 14)
+    elif part == 'nose': ring(0, -242, 7, 6)
+    elif part == 'mouth': ring(0, -233, 13, 9)
+    elif part == 'teeth': ring(0, -234.6, 11, 5)
+    elif part == 'hand': ring(50, -112, 16, 18)
+    elif part == 'arm': ring(45, -152, 13, 48, rot=-10)
+    elif part == 'leg': ring(16.5, -56, 14, 46)
+
+def body_kid2(a, part):
+    cy, z, fy, cx = BODY_ZOOM2[part]
+    clip(a, 'lens', '<circle cx="80" cy="80" r="74"/>')
+    a.add('<circle cx="80" cy="80" r="74" fill="#F4F8FF"/>')
+    a.add(f'<g clip-path="url(#lens)"><g transform="translate(80 {fy}) scale({z}) translate({-cx} {-cy})">')
+    body_figure(a, 'none', z)
+    body_details(a, part)
+    body_ring2(a, part, z)
+    a.add('</g></g>')
+    a.add('<circle cx="80" cy="80" r="74" fill="none" stroke="#BFD6F2" stroke-width="5"/>')
+    gloss(a, 50, 34, 18, 7)
+
+for _part in BODY_ZOOM2:
+    P['body-' + _part] = (lambda pt: (lambda a: body_kid2(a, pt)))(_part)
+
+# Fun and play: a child doing it, like play-camping / play-fishing / play-swinging
+@pic('play-dancing')
+def _(a):
+    shadow(a, rx=40)
+    Kid(shirt=PINK, legs='run', eyes='happy', mouth='laugh', arms=((-34, -40), (30, -92)), style='bun', hair='#7A4A2B', skin=SKIN2).draw(a)
+    note(a, 30, 52, .9, PURPLE); note(a, 132, 70, 1, BLUE); sparkle(a, 126, 36, 5)
+
+@pic('play-shopping')
+def _(a):
+    shadow(a, rx=60)
+    k = Kid(shirt=TEAL, eyes='happy', mouth='open', arms=((-30, -10), (30, -10)), style='bob', hair=HAIR2, skin=SKIN)
+    def bags(a):
+        for (x, c) in ((-36, ORANGE), (36, PURPLE)):
+            stroke(a, f'M{x - 7},-10 Q{x},-22 {x + 7},-10', mix(c, '#1A1430', .3), 2.6)
+            path(a, f'M{x - 12},-10 L{x + 12},-10 L{x + 14},18 L{x - 14},18Z', c)
+        circ(a, -30, -10, 6.2, SKIN, shine=False); circ(a, 30, -10, 6.2, SKIN, shine=False)
+    k.front.append(bags)
+    k.draw(a)
+    star(a, 130, 40, 6); heart(a, 32, 44, 5, PINK)
+
+@pic('play-piano')
+def _(a):
+    shadow(a, rx=66)
+    rr(a, 20, 40, 120, 64, 8, '#3A3550')
+    Kid(x=80, y=130, s=.8, shirt=RED, eyes='closed', mouth='smile', arms=((-18, -38), (18, -38)), style='short', hair=HAIR, skin=SKIN3).draw(a)
+    rr(a, 16, 98, 128, 22, 4, WHITE)
+    for i in range(1, 14): a.add(f'<line x1="{16 + i * 9.1:.1f}" y1="98" x2="{16 + i * 9.1:.1f}" y2="120" stroke="#C9D2E6" stroke-width="1.4"/>')
+    for i in (0, 1, 3, 4, 5, 7, 8, 10, 11, 12): rr(a, 22 + i * 9.1, 98, 5, 13, 1.5, INK, shine=False, flat=True)
+    line(a, 24, 120, 24, 146, '#3A3550', 6, hi=False); line(a, 136, 120, 136, 146, '#3A3550', 6, hi=False)
+    note(a, 30, 30, .9, PURPLE); note(a, 128, 26, 1, BLUE)
+
+@pic('play-video-games')
+def _(a):
+    shadow(a)
+    k = Kid(shirt=BLUE, eyes='sparkle', mouth='open', arms=((-16, -26), (16, -26)), style='short', hair=HAIR2, skin=SKIN2)
+    def pad(a):
+        rr(a, -24, -36, 48, 20, 10, '#3A3550')
+        a.add('<path d="M-14,-26 h8 M-10,-30 v8" stroke="#fff" stroke-width="2.4" stroke-linecap="round"/>')
+        circ(a, 10, -30, 2.8, RED, shine=False); circ(a, 16, -24, 2.8, GREEN, shine=False)
+        circ(a, -18, -24, 6.2, SKIN2, shine=False); circ(a, 18, -24, 6.2, SKIN2, shine=False)
+    k.front.append(pad)
+    k.draw(a)
+    star(a, 130, 40, 6, YELLOW); star(a, 30, 50, 5, YELLOW)
+
+@pic('play-movies')
+def _(a):
+    rr(a, 14, 18, 132, 70, 6, '#2B2140'); rr(a, 20, 24, 120, 58, 3, '#7CC8FF', shine=False)
+    path(a, 'M20,70 Q60,54 92,66 Q116,74 140,62 L140,82 L20,82Z', GREEN, flat=True); circ(a, 112, 42, 8, YELLOW, shine=False)
+    rr(a, 26, 100, 108, 52, 12, '#C2503F')
+    Kid(x=80, y=150, s=.72, shirt=ORANGE, eyes='wide', mouth='o', arms=((-16, -24), (22, -36)), style='bob', hair=HAIR2, skin=SKIN).draw(a)
+    path(a, 'M112,112 L130,112 L127,140 L115,140Z', WHITE); rr(a, 112, 120, 18, 4, 1, RED, shine=False, flat=True)
+    for (x, y) in ((114, 108), (120, 104), (126, 108), (118, 110)): circ(a, x, y, 4, '#FFF4DC', shine=False)
+
 # Each picture's visible drawing bounds (x0, y0, x1, y1) in the 160 box, measured from the rendered pixels
 # (strokes and the soft shadow included). The frame (viewBox) becomes the smallest square around them plus PAD,
 # so a picture fills its card like a 3D emoji does. Members of a SET share one frame, so they stay the same size.
@@ -3996,6 +4109,22 @@ FIT = {
     'place-pool': (8, 38.5, 152, 149),
     'place-shrine': (10, 40, 145, 157),
     'place-flower-shop': (4, 18, 156, 157),
+    # Batch 11 (2026-11-15), measured with scripts/fit-measure.py
+    'body-hair': (3.5, 3.5, 156.5, 156.5),
+    'body-face': (3.5, 3.5, 156.5, 156.5),
+    'body-eye': (3.5, 3.5, 156.5, 156.5),
+    'body-ear': (3.5, 3.5, 156.5, 156.5),
+    'body-nose': (3.5, 3.5, 156.5, 156.5),
+    'body-mouth': (3.5, 3.5, 156.5, 156.5),
+    'body-teeth': (3.5, 3.5, 156.5, 156.5),
+    'body-hand': (3.5, 3.5, 156.5, 156.5),
+    'body-arm': (3.5, 3.5, 156.5, 156.5),
+    'body-leg': (3.5, 3.5, 156.5, 156.5),
+    'play-dancing': (24.5, 26, 145.5, 159),
+    'play-shopping': (20.5, 34, 139.5, 160),
+    'play-piano': (15, 4.5, 145, 159),
+    'play-video-games': (25, 34, 136, 159),
+    'play-movies': (14, 18, 146, 152),
 }
 FIT_SETS = [
     ('pos-in', 'pos-on', 'pos-under', 'pos-by'),
