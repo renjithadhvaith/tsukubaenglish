@@ -81,6 +81,21 @@ describe('😊 the feelings set is one character in every family', () => {
   });
 });
 
+describe('😀 "How was it?" (感想・様子) is the same character too', () => {
+  const group = rows.filter(r => r.set === 'How was it?');
+  const fine = readFileSync(join(PUBLIC, 'vocab/feel-fine.svg'), 'utf8'); const frame = /viewBox="([^"]+)"/.exec(fine)![1];
+  it('3D: every word is the feelings child in fine’s frame', () => {
+    expect(group.length).toBeGreaterThanOrEqual(16);
+    for (const r of group) {
+      expect(r.d3.k, r.w).toBe('clay'); const svg = readFileSync(join(PUBLIC, (r.d3 as { url: string }).url), 'utf8');
+      expect(/viewBox="([^"]+)"/.exec(svg)![1], r.w).toBe(frame); expect(svg, r.w).toContain('id="c55C08A"');
+    }
+  });
+  it('drawings: every word is the drawn child', () => {
+    for (const r of group) { expect(r.draw.k, r.w).toBe('bg'); expect(urlsOf(r.draw)[0], r.w).toContain(encodeURIComponent('#36C27A')); }
+  });
+});
+
 describe('switching the mode updates every picture', () => {
   it('React pictures follow the mode', () => {
     const before = getPicMode(); let calls = 0; const off = onPicMode(() => { calls++; });

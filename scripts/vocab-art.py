@@ -2844,7 +2844,11 @@ FEEL_KID = dict(shirt=GREEN, skin=SKIN2, style='bob', hair=HAIR2)
 FEEL_SET = ['feel-happy', 'feel-sad', 'feel-angry', 'feel-sleepy', 'feel-hungry-v2', 'feel-thirsty-v2', 'feel-tired',
             'feel-sick', 'feel-great', 'feel-hot', 'feel-cold', 'feel-scared', 'feel-surprised',
             # Batch 6c: the other feelings words (good, nervous, busy, bored, excited) join the same child
-            'feel-good', 'feel-nervous-v2', 'feel-busy-v2', 'feel-bored-v2', 'feel-excited-v2']
+            'feel-good', 'feel-nervous-v2', 'feel-busy-v2', 'feel-bored-v2', 'feel-excited-v2',
+            # Batch 7: "How was it?" (感想・様子) words that had only Fluent faces: the same child reacts
+            'adj-bad', 'adj-nice', 'adj-amazing', 'adj-fantastic', 'adj-cool', 'adj-cute', 'adj-favorite', 'adj-colorful',
+            'adj-wonderful-v2', 'adj-beautiful-v2', 'adj-interesting-v2', 'adj-exciting-v2', 'adj-famous-v2', 'idea-popular-v2',
+            'adj-international-v2', 'idea-fun-v2']
 
 def fkid(**kw):
     d = dict(FEEL_KID); d.update(kw); return Kid(**d)
@@ -3062,6 +3066,207 @@ def _(a):
     k.draw(a)
     for (x, y, c, r) in ((22, 60, YELLOW, 20), (136, 56, BLUE, -25), (28, 100, GREEN, 35), (132, 104, PINK, -15)):
         rr(a, x, y, 9, 5, 1.5, c, shine=False, rot=r)
+
+
+# ======================= Batch 7: "How was it?" (感想・様子), 2026-11-15 =======================
+# The 8 words of the group that showed Microsoft's emoji faces in 3D mode. The feelings child reacts to something,
+# like the group's other clay pictures (wonderful, beautiful, interesting, exciting, famous, popular, international, fun).
+
+@pic('adj-bad')
+def _(a):
+    shadow(a)
+    k = fkid(eyes='dot', mouth='frown', brows='worry', arms=((-24, -12), (32, -40)), cheeks=False)
+    def thumb_down(a):
+        rr(a, 24, -46, 17, 14, 6, SKIN2, shine=False)
+        rr(a, 25, -36, 8, 20, 4, SKIN2, shine=False)
+    k.front.append(thumb_down)
+    k.draw(a)
+    for (x, r) in ((34, 9), (44, 11), (54, 8)): circ(a, x, 46, r, '#B9C2D6', shine=False)
+
+@pic('adj-nice')
+def _(a):
+    shadow(a, rx=58)
+    k = fkid(x=68, eyes='happy', mouth='smile', arms=((-24, -12), (40, -40)))
+    def flower(a):
+        line(a, 40, -40, 46, -70, '#55A86A', 3.6, hi=False)
+        for ang in range(0, 360, 72):
+            import math as _m
+            circ(a, 46 + 6 * _m.cos(_m.radians(ang)), -76 + 6 * _m.sin(_m.radians(ang)), 5, PINK, shine=False)
+        circ(a, 46, -76, 4, YELLOW, shine=False)
+        circ(a, 40, -40, 6.2, SKIN2, shine=False)
+    k.front.append(flower)
+    k.draw(a)
+    heart(a, 136, 62, 7, PINK); heart(a, 26, 56, 5, PINK)
+
+@pic('adj-amazing')
+def _(a):
+    shadow(a)
+    k = fkid(eyes='sparkle', mouth='big-o', brows='up', arms=((-30, -58), (30, -58)))
+    k.draw(a)
+    # a firework burst above
+    for ang in range(0, 360, 30):
+        import math as _m
+        x1, y1 = 120 + 7 * _m.cos(_m.radians(ang)), 44 + 7 * _m.sin(_m.radians(ang))
+        x2, y2 = 120 + 17 * _m.cos(_m.radians(ang)), 44 + 17 * _m.sin(_m.radians(ang))
+        stroke(a, f'M{x1:.1f},{y1:.1f} L{x2:.1f},{y2:.1f}', [YELLOW, ORANGE, PINK][ang // 30 % 3], 3)
+    sparkle(a, 30, 44, 7); sparkle(a, 40, 66, 4)
+
+@pic('adj-fantastic')
+def _(a):
+    shadow(a, rx=60)
+    k = fkid(x=62, eyes='sparkle', mouth='laugh', arms=((-30, -50), (30, -50)))
+    k.draw(a)
+    # an open treasure chest full of gold
+    rr(a, 104, 116, 42, 28, 5, BROWN)
+    path(a, 'M104,116 Q125,98 146,116Z', mix(BROWN, '#FFFFFF', .1))
+    for (x, y) in ((114, 112), (124, 108), (134, 112), (119, 104), (129, 103)): circ(a, x, y, 5, GOLD)
+    rr(a, 121, 122, 8, 10, 2, GOLD, shine=False)
+    sparkle(a, 112, 88, 6); sparkle(a, 140, 92, 4.5)
+
+@pic('adj-cool')
+def _(a):
+    shadow(a)
+    k = fkid(eyes='dot', mouth='smile', arms=((-24, -12), (24, -60)))
+    def shades(a):
+        a.add(f'<path d="M-19,-68 h15 a2,2 0 0 1 2,2 v3 a6,6 0 0 1 -6,6 h-5 a7,7 0 0 1 -7,-7 v-2 a2,2 0 0 1 1,-2Z" fill="#2B2140"/>')
+        a.add(f'<path d="M4,-68 h15 a2,2 0 0 1 1,2 v2 a7,7 0 0 1 -7,7 h-5 a6,6 0 0 1 -6,-6 v-3 a2,2 0 0 1 2,-2Z" fill="#2B2140"/>')
+        stroke(a, 'M-2,-66 L4,-66', '#2B2140', 2.4)
+        a.add('<path d="M-15,-66 l4,0" stroke="#FFFFFF" stroke-width="1.6" stroke-linecap="round" opacity=".7"/><path d="M8,-66 l4,0" stroke="#FFFFFF" stroke-width="1.6" stroke-linecap="round" opacity=".7"/>')
+    k.front.append(shades)
+    k.draw(a)
+    sparkle(a, 128, 40, 7)
+
+@pic('adj-cute')
+def _(a):
+    shadow(a)
+    k = fkid(eyes='happy', mouth='smile', arms=((-14, -22), (14, -22)))
+    def kitten(a):
+        a.add('<g transform="translate(0 9)">')
+        ell(a, 0, -30, 15, 11, '#B8C0D4')
+        circ(a, 0, -44, 12, '#B8C0D4')
+        path(a, 'M-11,-50 L-9,-62 L-2,-54Z', '#B8C0D4'); path(a, 'M11,-50 L9,-62 L2,-54Z', '#B8C0D4')
+        a.add('<path d="M-11,-52 L-9,-60 L-5,-55Z" fill="#F59BC0"/><path d="M11,-52 L9,-60 L5,-55Z" fill="#F59BC0"/><circle cx="-4.5" cy="-45" r="1.8" fill="#2B2140"/><circle cx="4.5" cy="-45" r="1.8" fill="#2B2140"/>')
+        stroke(a, 'M-2,-40 Q0,-38 2,-40', '#2B2140', 1.4)
+        a.add('</g>')
+        circ(a, -14, -22, 6.2, SKIN2, shine=False); circ(a, 14, -22, 6.2, SKIN2, shine=False)
+    k.front.append(kitten)
+    k.draw(a)
+    heart(a, 128, 46, 8, PINK); heart(a, 138, 70, 5, PINK)
+
+@pic('adj-favorite')
+def _(a):
+    shadow(a)
+    k = fkid(eyes='happy', mouth='open', arms=((-14, -30), (14, -30)))
+    def book(a):
+        rr(a, -15, -50, 30, 36, 3, BLUE)
+        rr(a, -15, -50, 5, 36, 2, NAVY, shine=False)
+        heart(a, 2, -34, 5, '#FFFFFF')
+        circ(a, -14, -30, 6.2, SKIN2, shine=False); circ(a, 14, -30, 6.2, SKIN2, shine=False)
+    k.front.append(book)
+    k.draw(a)
+    heart(a, 128, 44, 9, RED); sparkle(a, 140, 70, 5)
+
+@pic('adj-colorful')
+def _(a):
+    shadow(a)
+    k = fkid(eyes='happy', mouth='laugh', arms=((-24, -12), (28, -64)))
+    k.draw(a)
+    # a bunch of balloons in every colour
+    for (x, y, c) in ((108, 46, RED), (124, 36, YELLOW), (140, 48, GREEN), (116, 62, BLUE), (134, 64, PURPLE)):
+        stroke(a, f'M{x},{y + 9} Q{(x + 112) / 2},{(y + 92) / 2} 112,84', '#9AA7C7', 1.4)
+    for (x, y, c) in ((108, 46, RED), (124, 36, YELLOW), (140, 48, GREEN), (116, 62, BLUE), (134, 64, PURPLE)):
+        ell(a, x, y, 8, 10, c)
+
+
+# Batch 7b: the other 8 words of the group, redrawn with the same child (the old files stay on disk unchanged)
+@pic('adj-wonderful-v2')
+def _(a):
+    shadow(a)
+    fkid(eyes='sparkle', mouth='laugh', arms=((-36, -50), (36, -50))).draw(a)
+    sparkle(a, 28, 40, 9); sparkle(a, 134, 36, 9); sparkle(a, 40, 70, 5); sparkle(a, 124, 68, 5); star(a, 80, 30, 6)
+
+@pic('adj-beautiful-v2')
+def _(a):
+    shadow(a)
+    k = fkid(eyes='closed', mouth='smile', arms=((-30, -58), (24, -12)))
+    def rose(a):
+        line(a, -30, -58, -32, -84, '#55A86A', 3.4, hi=False)
+        ell(a, -40, -76, 6, 3.4, '#55A86A', shine=False, rot=-30)
+        circ(a, -32, -92, 9, RED)
+        stroke(a, 'M-36,-93 Q-32,-99 -28,-93 M-34,-89 Q-32,-92 -30,-89', mix(RED, '#1A1430', .3), 1.6)
+        circ(a, -30, -58, 6.2, SKIN2, shine=False)
+    k.front.append(rose)
+    k.draw(a)
+    sparkle(a, 120, 40, 7); sparkle(a, 134, 64, 4.5); sparkle(a, 22, 92, 4)
+
+@pic('adj-interesting-v2')
+def _(a):
+    shadow(a, rx=56)
+    k = fkid(x=70, eyes='wide', mouth='o', brows='up', arms=((-24, -12), (36, -46)))
+    def glass(a):
+        line(a, 36, -46, 46, -60, '#8E6B4A', 5, hi=False)
+        a.add('<circle cx="54" cy="-70" r="12" fill="#E4F4FF" fill-opacity=".7" stroke="#8E9AB5" stroke-width="4"/>')
+        circ(a, 36, -46, 6.2, SKIN2, shine=False)
+    k.front.append(glass)
+    k.draw(a)
+    # a ladybird to look at, and an idea
+    ell(a, 137, 118, 7, 6, RED); a.add('<circle cx="135" cy="116" r="1.4" fill="#2B2140"/><circle cx="139" cy="120" r="1.4" fill="#2B2140"/>')
+    circ(a, 28, 42, 10, YELLOW); rr(a, 24, 51, 8, 6, 2, GRAY, shine=False)
+
+@pic('adj-exciting-v2')
+def _(a):
+    shadow(a)
+    k = fkid(eyes='happy', mouth='laugh', arms=((-30, -94), (30, -80)))
+    def popper(a):
+        path(a, 'M26,-74 L42,-104 L50,-90Z', ORANGE)
+        circ(a, 30, -80, 6.2, SKIN2, shine=False); circ(a, -30, -94, 7.6, SKIN2, shine=False)
+    k.front.append(popper)
+    k.draw(a)
+    for (x, y, c, r) in ((124, 28, RED, 20), (140, 44, BLUE, -25), (118, 50, GREEN, 35), (138, 66, PINK, -15), (24, 50, YELLOW, 10), (34, 74, PURPLE, -30)):
+        rr(a, x, y, 9, 5, 1.5, c, shine=False, rot=r)
+
+@pic('adj-famous-v2')
+def _(a):
+    shadow(a)
+    fkid(eyes='happy', mouth='open', arms=((-24, -12), (34, -64))).draw(a)
+    star(a, 80, 34, 10, GOLD)
+    for (x, y) in ((26, 54), (126, 90)):
+        rr(a, x - 9, y - 6, 18, 13, 3, '#3A3550'); circ(a, x, y, 3.6, '#9ED8FF', shine=False)
+        stroke(a, f'M{x - 12},{y - 10} l-5,-5 M{x + 12},{y - 10} l5,-5', YELLOW, 2.4)
+
+@pic('idea-popular-v2')
+def _(a):
+    shadow(a, rx=64)
+    fkid(x=34, y=148, s=.78, shirt=ORANGE, skin=SKIN, style='short', hair=HAIR, eyes='happy', mouth='smile', arms=((-24, -12), (26, -12))).draw(a)
+    fkid(x=126, y=148, s=.78, shirt=BLUE, skin=SKIN3, style='bun', hair=HAIR, eyes='happy', mouth='smile', arms=((-24, -12), (24, -12))).draw(a)
+    fkid(eyes='happy', mouth='laugh', arms=((-30, -18), (30, -18))).draw(a)
+    heart(a, 34, 46, 7, PINK); heart(a, 130, 42, 7, RED)
+
+@pic('adj-international-v2')
+def _(a):
+    shadow(a)
+    k = fkid(eyes='happy', mouth='open', arms=((-14, -26), (14, -26)))
+    def globe(a):
+        circ(a, 0, -26, 17, BLUE)
+        path(a, 'M-12,-34 Q-4,-40 2,-32 Q-2,-24 -10,-26Z M4,-20 Q12,-26 14,-16 Q8,-10 4,-14Z', GREEN, flat=True)
+        circ(a, -14, -26, 6.2, SKIN2, shine=False); circ(a, 14, -26, 6.2, SKIN2, shine=False)
+    k.front.append(globe)
+    k.draw(a)
+    stroke(a, 'M14,34 Q80,20 146,34', '#9AA7C7', 1.6)
+    for (x, c) in ((32, WHITE), (60, RED), (100, YELLOW), (128, GREEN)):
+        path(a, f'M{x - 7},{28 + abs(80 - x) * .12} L{x + 7},{28 + abs(80 - x) * .12} L{x},{42 + abs(80 - x) * .12}Z', c)
+    circ(a, 32, 33, 2.6, RED, shine=False)
+
+@pic('idea-fun-v2')
+def _(a):
+    shadow(a, rx=60)
+    k = fkid(x=88, eyes='happy', mouth='laugh', arms=((-30, -94), (30, -94)))
+    k.front.append(lambda a: (circ(a, -30, -94, 7.6, SKIN2, shine=False), circ(a, 30, -94, 7.6, SKIN2, shine=False)))
+    # a little slide behind on the left
+    for x in (16, 30): line(a, x, 60, x, 146, STEEL, 4, hi=False)
+    for y in (76, 94, 112, 130): line(a, 16, y, 30, y, STEEL, 3, hi=False)
+    path(a, 'M30,58 Q44,58 50,90 Q56,130 66,146 L56,146 Q46,132 40,94 Q36,68 30,68Z', RED)
+    k.draw(a)
 
 # Each picture's visible drawing bounds (x0, y0, x1, y1) in the 160 box, measured from the rendered pixels
 # (strokes and the soft shadow included). The frame (viewBox) becomes the smallest square around them plus PAD,

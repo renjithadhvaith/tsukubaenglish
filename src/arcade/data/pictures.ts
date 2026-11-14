@@ -11,7 +11,7 @@ import { DATA, unitContent } from '../lib/core';
 import type { PicMode } from '../lib/picmode';
 import { drawingFor, ink, COLORS } from './drawings';
 import { jhsDrawing, jhsEmoji, jhsCard } from './drawings-jhs';
-import { FEELING_DRAWINGS, FEELING_EMOJI } from './drawings-feelings';
+import { WORD_DRAWINGS } from './drawings-feelings';
 import { f3dFor, DRAW_FIRST, hasFlag, flagSvg } from './fluent3d';
 import { vocabArtFor, vocabKey } from './vocabEmoji';
 import { clayNumber, clayCalendar, CLAY_PLACEHOLDER } from './clayTiles';
@@ -61,8 +61,8 @@ export const onMissing = (fn: () => void) => { missSubs.add(fn); return () => { 
 
 /* ---------- word-level drawings (the feelings set …) ---------- */
 function wordDrawing(word: string | undefined, p: string): string | null {
-  if (!word) return null; const kw = vocabKey(word); const d = FEELING_DRAWINGS[kw]; const em = FEELING_EMOJI[kw];
-  return d && em && em.some(e => bare(e) === bare(p)) ? d : null;
+  if (!word) return null; const d = WORD_DRAWINGS[vocabKey(word)];
+  return d && d.emoji.some(e => bare(e) === bare(p)) ? d.svg : null;
 }
 
 /* ---------- text pictures (JHS meanings, MON, 12 …): the elementary word's emoji, by word ---------- */

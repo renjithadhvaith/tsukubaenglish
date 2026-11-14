@@ -88,7 +88,7 @@ export const VOCAB_ART: Record<string, VocabArt> = {
   'sometimes': { file: 'idea-sometimes', kind: 'concept', emoji: ['🌗'], ja: ['ときどき'], alt: 'a week calendar with 2 days ticked' },
   'never': { file: 'idea-never', kind: 'concept', emoji: ['🌑'], ja: ['今までに一度も…しない'], alt: 'an empty week calendar' },
   'future': { file: 'idea-future', kind: 'concept', emoji: ['🔮'], ja: ['未来、将来'], alt: 'a child looking through a telescope at a sunrise' },
-  'popular': { file: 'idea-popular', kind: 'concept', emoji: ['👥'], ja: ['人気のある'], alt: 'a child surrounded by waving friends and hearts' },
+  'popular': { file: 'idea-popular-v2', kind: 'concept', emoji: ['👥'], ja: ['人気のある'], alt: 'the child laughing between two friends, with hearts' },
   /* ── Batch 2 (2026-11) ── */
   /* 👩‍🎤 professions */
   'singer': { file: 'job-singer', kind: 'job', emoji: ['🎤'], alt: 'a singer on a stage with music notes' },
@@ -117,9 +117,9 @@ export const VOCAB_ART: Record<string, VocabArt> = {
   'shy': { file: 'adj-shy', kind: 'quality', emoji: ['🙈'], alt: 'a shy child peeking from behind a curtain' },
   'smart': { file: 'adj-smart', kind: 'quality', emoji: ['🧠'], alt: 'a child in glasses with a 100 test' },
   'brave': { file: 'adj-brave', kind: 'quality', emoji: ['🦁'], ja: ['勇かんな、勇ましい'], alt: 'a child in a hero cape' },
-  'famous': { file: 'adj-famous', kind: 'quality', emoji: ['🏆'], alt: 'a child on a red carpet with camera flashes' },
-  'interesting': { file: 'adj-interesting', kind: 'quality', emoji: ['🧐'], ja: ['おもしろい、興味深い'], alt: 'a child amazed by a glowing book' },
-  'international': { file: 'adj-international', kind: 'quality', emoji: ['🌐'], ja: ['国際的な'], alt: 'children holding hands around a globe' },
+  'famous': { file: 'adj-famous-v2', kind: 'quality', emoji: ['🏆'], alt: 'the child under a gold star with camera flashes' },
+  'interesting': { file: 'adj-interesting-v2', kind: 'quality', emoji: ['🧐'], ja: ['おもしろい、興味深い'], alt: 'the child looking through a magnifying glass at a ladybird' },
+  'international': { file: 'adj-international-v2', kind: 'quality', emoji: ['🌐'], ja: ['国際的な'], alt: 'the child holding a globe under a line of flags' },
   /* 🤝 social: talk tools and relationships */
   "you're welcome": { file: 'talk-youre-welcome', kind: 'social', emoji: ['🤗'], ja: ['どういたしまして。'], alt: 'a child answering thank you with a smile' },
   'excuse me': { file: 'talk-excuse-me', kind: 'social', emoji: ['🙋‍♂️'], ja: ['すみません。失礼ですが。'], alt: 'a child politely asking an adult' },
@@ -144,8 +144,8 @@ export const VOCAB_ART: Record<string, VocabArt> = {
   'turn': { file: 'act-turn', kind: 'action', emoji: ['🔄'], alt: 'a child turning at a street corner' },
   'jump': { file: 'act-jump', kind: 'action', emoji: ['🦘'], alt: 'a child jumping over a puddle' },
   /* ✨ feelings and qualities (old|…歳の stays text) */
-  'exciting': { file: 'adj-exciting', kind: 'quality', emoji: ['🎉'], ja: ['興奮させるような'], alt: 'two children on a roller coaster' },
-  'fun': { file: 'idea-fun', kind: 'concept', emoji: ['😄'], alt: 'a child laughing on a slide' },
+  'exciting': { file: 'adj-exciting-v2', kind: 'quality', emoji: ['🎉'], ja: ['興奮させるような'], alt: 'the child cheering with a party popper and confetti' },
+  'fun': { file: 'idea-fun-v2', kind: 'concept', emoji: ['😄'], alt: 'the child laughing in front of a slide' },
   'old': { file: 'adj-old', kind: 'quality', emoji: ['🏚️'], alt: 'an old patched teddy bear' },
   /* 🌍 the continents (Nov 2026): real continent maps, not just an animal. Each is the continent's shape on a
      little globe, with a clay friend beside it — the kangaroo stays, standing next to Australia where he belongs.
@@ -225,8 +225,8 @@ export const VOCAB_ART: Record<string, VocabArt> = {
   "new year's eve": { file: 'idea-new-years-eve', kind: 'concept', emoji: ['🔔'], ja: ['大みそか'], alt: 'a temple bell rung near midnight on New Year’s Eve' },
   'long': { file: 'adj-long', kind: 'quality', emoji: ['🐍'], alt: 'a long snake with an arrow showing its length' },
   'low': { file: 'adj-low', kind: 'quality', emoji: ['⏬'], alt: 'a cat under a very low bar' },
-  'wonderful': { file: 'adj-wonderful', kind: 'quality', emoji: ['✨'], ja: ['すばらしい、すてきな'], alt: 'an amazed child with sparkling eyes and stars' },
-  'beautiful': { file: 'adj-beautiful', kind: 'quality', emoji: ['🌹'], ja: ['美しい'], alt: 'a rainbow over a field of flowers' },
+  'wonderful': { file: 'adj-wonderful-v2', kind: 'quality', emoji: ['✨'], ja: ['すばらしい、すてきな'], alt: 'the child with sparkling eyes, arms open, among stars' },
+  'beautiful': { file: 'adj-beautiful-v2', kind: 'quality', emoji: ['🌹'], ja: ['美しい'], alt: 'the child smelling a red rose' },
   'drink': { file: 'act-drink', kind: 'action', emoji: ['🥤'], alt: 'a child drinking juice through a straw' },
   'spring': { file: 'idea-spring', kind: 'concept', emoji: ['🌷'], alt: 'the tree in spring: cherry blossoms and tulips' },
   'summer': { file: 'idea-summer', kind: 'concept', emoji: ['🌻'], alt: 'the tree in summer: green leaves, the sun and a sunflower' },
@@ -250,6 +250,17 @@ export const VOCAB_ART: Record<string, VocabArt> = {
   'camping': { file: 'play-camping', kind: 'action', emoji: ['⛺'], ja: ['キャンプ（生活）'], alt: 'a tent and a campfire under the stars' },
   'fishing': { file: 'play-fishing', kind: 'action', emoji: ['🎣'], alt: 'a child catching a fish with a fishing rod' },
   'jogging': { file: 'play-jogging', kind: 'action', emoji: ['🏃'], alt: 'a child jogging in the park' },
+  /* Batch 7 (2026-11-15): "How was it?" (感想・様子): the feelings child reacts. These 8 showed Fluent faces before;
+     wonderful, beautiful, interesting, exciting, famous, popular, international and fun moved to -v2 files of the same
+     child (their old files stay on disk unchanged) */
+  'bad': { file: 'adj-bad', kind: 'quality', emoji: ['👎'], alt: 'the child frowning, thumb down, under a grey cloud' },
+  'nice': { file: 'adj-nice', kind: 'quality', emoji: ['😊'], alt: 'the child smiling and giving a flower' },
+  'amazing': { file: 'adj-amazing', kind: 'quality', emoji: ['😲'], alt: 'the child amazed by fireworks, hands up' },
+  'fantastic': { file: 'adj-fantastic', kind: 'quality', emoji: ['🤩'], alt: 'the child with star eyes next to a treasure chest' },
+  'cool': { file: 'adj-cool', kind: 'quality', emoji: ['😎'], alt: 'the child in sunglasses' },
+  'cute': { file: 'adj-cute', kind: 'quality', emoji: ['🥰'], alt: 'the child hugging a kitten' },
+  'favorite': { file: 'adj-favorite', kind: 'quality', emoji: ['💖'], alt: 'the child hugging a favourite book' },
+  'colorful': { file: 'adj-colorful', kind: 'quality', emoji: ['🌈'], alt: 'the child holding balloons in every colour' },
   /* Batch 6b (2026-11-15): the last words with no 3D picture (3D mode used to show their hand drawing) */
   'rectangle': { file: 'obj-rectangle', kind: 'object', emoji: ['▬'], alt: 'a long golden clay rectangle' },
   'xylophone': { file: 'obj-xylophone', kind: 'object', emoji: ['🎵🌈'], alt: 'a rainbow xylophone with two mallets' },
