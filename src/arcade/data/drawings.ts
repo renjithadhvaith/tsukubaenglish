@@ -588,6 +588,18 @@ export const DRAWINGS: Record<string, string> = {
 };
 
 /** Normalise an emoji (drop variation selectors) for lookup. */
+/* ✏️ Drawings batch, Nov 2026 (picture-mode audit): the last emoji that had no drawing, so ✏️ mode needs no stand-in.
+   Same rules as every drawing above: 120 × 100, ink outline, flat colours printed off-register. */
+DRAWINGS['📅'] = art(f(WHITE, r(18, 16, 84, 76, 8)), f(RED, r(18, 16, 84, 20, 8)), o(p('M36 8 L36 22 M84 8 L84 22')), w('#C9CFD8', r(28, 46, 12, 10, 2), r(46, 46, 12, 10, 2), r(64, 46, 12, 10, 2), r(82, 46, 10, 10, 2), r(28, 64, 12, 10, 2), r(46, 64, 12, 10, 2), r(82, 64, 10, 10, 2)), f('#FFC83D', r(64, 64, 12, 10, 2)));
+DRAWINGS['🏁'] = art(o(p('M26 96 L26 10')), f(WHITE, p('M26 12 Q56 2 98 14 L98 58 Q56 46 26 56 Z')), k(r(26, 12, 12, 11), r(50, 12, 12, 11), r(74, 12, 12, 11), r(38, 23, 12, 11), r(62, 23, 12, 11), r(86, 23, 12, 11), r(26, 34, 12, 11), r(50, 34, 12, 11), r(74, 34, 12, 11), r(38, 45, 12, 10), r(62, 45, 12, 10), r(86, 45, 12, 10)), o(p('M26 12 Q56 2 98 14 L98 58 Q56 46 26 56 Z')));
+DRAWINGS['🔡'] = DRAWINGS['🔤'] as string;
+DRAWINGS['🧍‍♂️'] = art(f(SKIN, c(60, 18, 12)), f('#3B2A20', p('M48 16 Q48 4 60 4 Q72 4 72 16 Q66 10 60 10 Q54 10 48 16 Z')), k(c(55, 19, 1.8), c(65, 19, 1.8)), o(p('M56 24 Q60 27 64 24')), ...limb(SKIN, 'M48 36 L42 64'), ...limb(SKIN, 'M72 36 L78 64'), f('#2F6DB5', p('M46 32 L74 32 L72 64 L48 64 Z')), f('#3B4A6B', p('M48 64 L72 64 L70 94 L62 94 L60 72 L58 94 L50 94 Z')));
+DRAWINGS['🏋️‍♂️'] = DRAWINGS['🏋️'] as string;
+DRAWINGS['🌈'] = art(f(RED, p('M10 84 A50 50 0 0 1 110 84 L98 84 A38 38 0 0 0 22 84 Z')), f('#FFC83D', p('M22 84 A38 38 0 0 1 98 84 L88 84 A28 28 0 0 0 32 84 Z')), f(GREEN, p('M32 84 A28 28 0 0 1 88 84 L78 84 A18 18 0 0 0 42 84 Z')), f(BLUE, p('M42 84 A18 18 0 0 1 78 84 L70 84 A10 10 0 0 0 50 84 Z')), f(WHITE, e(18, 86, 14, 8), e(102, 86, 14, 8)));
+DRAWINGS['🎶'] = art(f(INK, e(28, 80, 10, 7.5), e(64, 72, 10, 7.5), e(82, 50, 9, 7), e(106, 44, 9, 7)), o(p('M37 80 L37 30 L73 22 L73 72 M37 40 L73 32'), p('M90 50 L90 14 L114 8 L114 44')), col(INK, 5, p('M37 32 L73 24 M90 16 L114 10')));
+DRAWINGS['🕺'] = art(f(SKIN, c(58, 16, 10)), f('#3B2A20', p('M48 14 Q48 4 58 4 Q68 4 68 14 Q63 9 58 9 Q53 9 48 14 Z')), ...limb(SKIN, 'M66 32 L84 18 L92 4'), ...limb(SKIN, 'M52 34 L36 46 L28 56'), f('#2F6DB5', p('M48 28 L70 28 L68 58 L50 58 Z')), f('#3B4A6B', p('M50 58 L68 58 L78 78 L86 92 L76 96 L66 80 L60 70 L54 82 L46 96 L36 92 L46 76 Z')), o(p('M98 30 L106 26 M100 40 L110 40')));
+DRAWINGS['🖼️'] = art(f('#D9A35B', r(14, 10, 92, 82, 6)), f('#BFE6FF', r(26, 22, 68, 58, 2)), f(GREEN, p('M26 80 L48 52 L62 66 L74 54 L94 80 Z')), f('#FFC83D', c(78, 36, 7)));
+
 /* 🎨 Picture Clarity keys (see data/fluent3d.ts): the same hand drawings as before, plus a real stapler and marker */
 ([['🧽✏️', '🧽'], ['🧴📄', '🧴'], ['📝🪑', '📝'], ['🪰🌿', '🪰'], ['🔢➗', '🔢']] as const).forEach(([k2, from]) => { const d = DRAWINGS[from]; if (d) DRAWINGS[k2] = d; });
 DRAWINGS['📎📄'] = art(f('#5B6170', r(12, 72, 96, 12, 6)), f('#C9CFD8', r(20, 58, 80, 14, 3)), f(RED, p('M14 60 Q14 40 34 40 L94 40 Q106 40 106 52 L106 60 Z')), f('#5B6170', c(98, 68, 8)), o(p('M28 48 L90 48')));

@@ -116,14 +116,14 @@ describe('VocabularyEmoji', () => {
     const el = container.firstElementChild as HTMLElement;
     expect(el.getAttribute('data-vocab')).toBe('hungry');
     expect(el.className).toContain('u-pic');
-    expect(el.querySelector('img')?.getAttribute('src')).toBe('/vocab/feel-hungry.svg');
+    expect(el.querySelector('img')?.getAttribute('src')).toBe('/vocab/feel-hungry-v2.svg');
     expect(el.textContent).toBe('🍽️');
   });
 
   it('falls back to exactly the old emoji when a word has no picture', () => {
     const { container } = render(<VocabularyEmoji word="apple" p="🍎" />);
     const el = container.firstElementChild as HTMLElement;
-    expect(el.outerHTML).toBe('<span class="u-pic" aria-hidden="true">🍎</span>');
+    expect(el.outerHTML).toBe('<span class="u-pic" data-w="apple" aria-hidden="true">🍎</span>');
   });
 
   it('puts the picture above a JHS meaning and keeps the text visible', () => {
@@ -131,7 +131,7 @@ describe('VocabularyEmoji', () => {
     const el = container.firstElementChild as HTMLElement;
     expect(el.className).toBe('u-pic u-txt ua-vocab-txt');
     expect(el.textContent).toBe('緊張して');
-    expect(el.style.getPropertyValue('--ua-vocab-img')).toContain('/vocab/feel-nervous.svg');
+    expect(el.style.getPropertyValue('--ua-vocab-img')).toContain('/vocab/feel-nervous-v2.svg');
   });
 
   it('keeps the caller’s inline style and tag', () => {

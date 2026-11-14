@@ -38,11 +38,25 @@ export const VOCAB_ART: Record<string, VocabArt> = {
   'want': { file: 'act-want', kind: 'action', emoji: ['💭'], alt: 'a child wishing for a cake' },
   'make': { file: 'act-make', kind: 'action', emoji: ['🔨'], ja: ['作る、得る'], alt: 'a child making a cardboard robot' },
   /* 😊 feelings: face and body */
-  'hungry': { file: 'feel-hungry', kind: 'feeling', emoji: ['🍽️'], alt: 'a hungry child holding their tummy' },
-  'thirsty': { file: 'feel-thirsty', kind: 'feeling', emoji: ['🥤'], alt: 'a thirsty child reaching for water' },
-  'busy': { file: 'feel-busy', kind: 'feeling', emoji: ['💼'], ja: ['忙しい'], alt: 'a busy child juggling books, a phone and a clock' },
+  /* 😊 the FEELINGS SET (Batch 6, 2026-11-15): ONE child (the "fine" child) in every feeling, same clothes, size and frame.
+     hungry / thirsty (and busy, nervous, bored, excited: Batch 6c) moved to the set's -v2 files; the old files stay on disk unchanged. */
+  'happy': { file: 'feel-happy', kind: 'feeling', emoji: ['😊'], alt: 'the child laughing with sparkles' },
+  'sad': { file: 'feel-sad', kind: 'feeling', emoji: ['😢'], alt: 'the child with a tear and a small rain cloud' },
+  'angry': { file: 'feel-angry', kind: 'feeling', emoji: ['😠'], alt: 'the child frowning with clenched fists' },
+  'sleepy': { file: 'feel-sleepy', kind: 'feeling', emoji: ['😴'], alt: 'the child yawning with sleepy eyes' },
+  'hungry': { file: 'feel-hungry-v2', kind: 'feeling', emoji: ['🍽️'], alt: 'the child holding their tummy, dreaming of a rice ball' },
+  'thirsty': { file: 'feel-thirsty-v2', kind: 'feeling', emoji: ['🥤'], alt: 'the child reaching for a glass of water' },
+  'tired': { file: 'feel-tired', kind: 'feeling', emoji: ['😩'], alt: 'the exhausted child with heavy eyes' },
+  'sick': { file: 'feel-sick', kind: 'feeling', emoji: ['🤒'], alt: 'the child with an ice bag and a thermometer' },
+  'great': { file: 'feel-great', kind: 'feeling', emoji: ['😁'], alt: 'the child cheering with both arms up' },
+  'hot': { file: 'feel-hot', kind: 'feeling', emoji: ['🥵'], alt: 'the child sweating and fanning in the sun' },
+  'cold': { file: 'feel-cold', kind: 'feeling', emoji: ['🥶'], alt: 'the child shivering in a scarf' },
+  'scared': { file: 'feel-scared', kind: 'feeling', emoji: ['😱'], alt: 'the frightened child with hands up' },
+  'surprised': { file: 'feel-surprised', kind: 'feeling', emoji: ['😲'], alt: 'the surprised child with wide eyes and an open mouth' },
+  'good': { file: 'feel-good', kind: 'feeling', emoji: ['👍'], alt: 'the child smiling with two thumbs up' },
+  'busy': { file: 'feel-busy-v2', kind: 'feeling', emoji: ['💼'], ja: ['忙しい'], alt: 'a busy child juggling books, a phone and a clock' },
   'fine': { file: 'feel-fine', kind: 'feeling', emoji: ['👍', '🙂'], ja: ['けっこうな'], alt: 'a calm, smiling child with a thumbs-up' },
-  'nervous': { file: 'feel-nervous', kind: 'feeling', emoji: ['😰'], ja: ['緊張して'], alt: 'a nervous child holding a paper, knees shaking' },
+  'nervous': { file: 'feel-nervous-v2', kind: 'feeling', emoji: ['😰'], ja: ['緊張して'], alt: 'a nervous child holding a paper, knees shaking' },
   /* 🍡 objects: the real thing, small */
   'cream puff': { file: 'obj-cream-puff', kind: 'object', emoji: ['🧁'], alt: 'a cream puff filled with cream' },
   'grilled eel': { file: 'obj-grilled-eel', kind: 'object', emoji: ['🍢'], alt: 'grilled eel on rice in a box' },
@@ -92,8 +106,8 @@ export const VOCAB_ART: Record<string, VocabArt> = {
   'work': { file: 'act-work', kind: 'action', emoji: ['💼'], ja: ['働く、作業をする', '仕事、職'], alt: 'a worker in a hard hat carrying a box' },
   'live': { file: 'act-live', kind: 'action', emoji: ['🏠'], ja: ['住む、住んでいる'], alt: 'a child waving from the window of their home' },
   /* 😊 feelings (JHS lists only: shown above the Japanese meaning) */
-  'bored': { file: 'feel-bored', kind: 'feeling', emoji: [], ja: ['退屈した'], alt: 'a bored child slumped on a desk' },
-  'excited': { file: 'feel-excited', kind: 'feeling', emoji: [], ja: ['わくわくした'], alt: 'an excited child jumping with joy' },
+  'bored': { file: 'feel-bored-v2', kind: 'feeling', emoji: [], ja: ['退屈した'], alt: 'a bored child slumped on a desk' },
+  'excited': { file: 'feel-excited-v2', kind: 'feeling', emoji: [], ja: ['わくわくした'], alt: 'an excited child jumping with joy' },
   /* 💭 abstract nouns */
   'memory': { file: 'idea-memory', kind: 'concept', emoji: ['📸'], ja: ['思い出'], alt: 'a child hugging a photo album' },
   'wish': { file: 'idea-wish', kind: 'concept', emoji: [], ja: ['願い、願い事'], alt: 'a child wishing on a shooting star' },
@@ -236,6 +250,10 @@ export const VOCAB_ART: Record<string, VocabArt> = {
   'camping': { file: 'play-camping', kind: 'action', emoji: ['⛺'], ja: ['キャンプ（生活）'], alt: 'a tent and a campfire under the stars' },
   'fishing': { file: 'play-fishing', kind: 'action', emoji: ['🎣'], alt: 'a child catching a fish with a fishing rod' },
   'jogging': { file: 'play-jogging', kind: 'action', emoji: ['🏃'], alt: 'a child jogging in the park' },
+  /* Batch 6b (2026-11-15): the last words with no 3D picture (3D mode used to show their hand drawing) */
+  'rectangle': { file: 'obj-rectangle', kind: 'object', emoji: ['▬'], alt: 'a long golden clay rectangle' },
+  'xylophone': { file: 'obj-xylophone', kind: 'object', emoji: ['🎵🌈'], alt: 'a rainbow xylophone with two mallets' },
+  'keyboard harmonica': { file: 'obj-keyboard-harmonica', kind: 'object', emoji: ['🎹🎵'], alt: 'a blue keyboard harmonica with its mouthpiece' },
 };
 
 const bare = (s: string) => (s || '').replace(/[︎️]/g, '').trim();

@@ -4,84 +4,66 @@
    whose emoji has a drawing. React keeps the emoji text; we only hide it and paint the drawing. */
 import { useState } from 'react';
 import { store } from '../lib/core';
-import { DRAWINGS, drawingFor, DRAWING_COUNT } from '../data/drawings';
-import { jhsDrawing, JHS_NEW_COUNT } from '../data/drawings-jhs';
-import { f3dFor, F3D_COUNT, f3dAnim, F3D_ANIM_COUNT, f3dMotion, hasFlag, DRAW_FIRST, OWN_PIC } from '../data/fluent3d';
+import { DRAWING_COUNT } from '../data/drawings';
+import { JHS_NEW_COUNT } from '../data/drawings-jhs';
+import { f3dFor, F3D_COUNT, f3dAnim, F3D_ANIM_COUNT, f3dMotion, DRAW_FIRST } from '../data/fluent3d';
 import { getLook, setLook, type Look } from '../lib/look';
-import { DATA, unitContent } from '../lib/core';
+import { resolvePicture } from '../data/pictures';
+import { getPicMode as getPicModeValue, setPicModeValue, onPicMode, PIC_MODE_LABEL as PIC_LABEL, type PicMode } from '../lib/picmode';
+import { PictureGallery, GalleryPic } from '../components/picgallery';
+import { getClicks, setClicks } from '../lib/tactile';
 
-/* text pictures (JHS Japanese meanings, elementary MON / 1 …): drawing shown above the text */
-let textMap: Record<string, string> | null = null;
-export let TEXT_DRAWN = 0;
-function buildTextMap() {
-  const m: Record<string, string> = {}; const es: Record<string, string> = {};
-  const isEmo = (p: string) => !!p && p[0] !== '#' && !/^[A-Za-z0-9¥]/.test(p) && !/[\u3040-\u30ff\u4e00-\u9faf]/.test(p);
-  const items: any[] = [];
-  try { DATA.forEach((G: any) => G.units.forEach((u: any) => { try { unitContent(G.id, u).sets.forEach((st: any) => st.items.forEach((it: any) => items.push({ ...it, g: G.grade }))); } catch { /* ignore */ } })); } catch { /* ignore */ }
-  items.forEach(it => { if (it.g <= 6 && isEmo(it.p) && drawingFor(it.p)) es[it.w.toLowerCase()] = it.p; });
-  items.forEach(it => { if (isEmo(it.p) || !it.p || it.p[0] === '#') return; if (m[it.p]) return; const d = jhsDrawing(it.w, es); if (d) m[it.p] = d; });
-  TEXT_DRAWN = Object.keys(m).length; return m;
-}
-const textDrawing = (t: string) => { if (!textMap) textMap = buildTextMap(); return textMap[(t || '').trim()] || null; };
-
-export type PicMode = 'draw' | 'emoji' | '3d';
+/* 🖼️ Nov 2026: what a picture shows is decided by ONE resolver (data/pictures.ts) from the word (data-w, set by
+   components/vocabemoji.tsx), the picture text and the picture mode (lib/picmode.ts). This file only PAINTS that decision
+   on elements React does not paint itself, so 😀 / ✏️ / 🧊 never mix: no hand drawing in 3D mode, no 3D in drawings mode,
+   no clay or drawings in emoji mode. A missing picture shows its family's stand-in (see the teacher gallery → Missing). */
+export type { PicMode } from '../lib/picmode';
 const SEL = '.u-pic, .la-pic, .la-fl, .snd-twin-pic, .u-ge, .u-t-emoji, .qr-pic, .fz-emo'; // .fz-emo = Fun Zone game icons (v32, 3D mode only) // .u-ge / .u-t-emoji = game and unit card icons (3D mode only); .qr-pic = Quiz Rally question picture
-function readMode(): PicMode {
-  try { const q = new URLSearchParams(window.location.search).get('pics'); if (q === 'emoji' || q === 'draw' || q === '3d') store.set('pics', q); } catch { /* ignore */ }
-  return store.get<PicMode>('pics', '3d'); // 🧊 3D is the default from 2026-10-28
-}
-let mode: PicMode = 'draw';
-const uriCache: Record<string, string> = {};
-const uri = (svg: string) => (uriCache[svg] = uriCache[svg] || 'url("data:image/svg+xml,' + encodeURIComponent(svg) + '")');
+const ICON = ['u-ge', 'u-t-emoji', 'fz-emo'];
+let mode: PicMode = getPicModeValue();
 /* 11 Nov 2026: React reuses one picture element from card to card (flashcards, quizzes). Its className is reset, but
    the inline background, the moving-picture data and our "big picture" pointer are not React's, so a text card ("WED")
    used to show the PREVIOUS card's 3D picture behind its letters. Anything a picture branch does not own is cleared here. */
 function clearPic(el: HTMLElement) {
   clearTimeout((el as any).__uaT);
   if (el.dataset.uaMv) { el.classList.remove('ua-mv', 'ua-mv-' + el.dataset.uaMv); delete el.dataset.uaMv; }
-  delete el.dataset.uaAnim; delete el.dataset.uaStatic;
-  el.classList.remove('ua-drawn', 'ua-3d', 'ua-3d2');
+  delete el.dataset.uaAnim; delete el.dataset.uaStatic; delete el.dataset.uaSig; delete el.dataset.uaSrc;
+  el.classList.remove('ua-drawn', 'ua-3d', 'ua-3d2', 'ua-ph', 'ua-fam-draw', 'ua-fam-3d');
   if (el.style.backgroundImage) el.style.backgroundImage = '';
   if (big === el) big = null;
 }
-/** the words a drawing writes on itself (<text>…</text>): a calendar says "MON", a number card says "12" */
-const selfText: Record<string, string[]> = {};
-function textsIn(svg: string): string[] {
-  if (!selfText[svg]) selfText[svg] = (svg.match(/<text[^>]*>([^<]*)<\/text>/g) || []).map(x => x.replace(/<text[^>]*>/, '').replace('</text>', '').trim());
-  return selfText[svg] as string[];
+function clearTxt(el: HTMLElement) {
+  if (el.classList.contains('ua-drawn-txt') || el.classList.contains('ua-drawn-self') || el.style.getPropertyValue('--ua-img')) { el.classList.remove('ua-drawn-txt', 'ua-drawn-self'); el.style.removeProperty('--ua-img'); }
 }
 function apply(el: HTMLElement) {
   if (el.hasAttribute('data-vocab')) { /* 🧸 a word's own clay picture (components/vocabemoji.tsx): never swapped; clear what an earlier picture left */
-    if (el.classList.contains('ua-drawn') || el.classList.contains('ua-drawn-txt') || el.style.backgroundImage) { el.classList.remove('ua-drawn', 'ua-3d', 'ua-3d2', 'ua-drawn-txt'); el.style.backgroundImage = ''; el.style.removeProperty('--ua-img'); el.removeAttribute('data-ua-pic'); }
+    if (el.classList.contains('ua-drawn') || el.classList.contains('ua-drawn-txt') || el.style.backgroundImage) { clearPic(el); clearTxt(el); el.removeAttribute('data-ua-pic'); }
     return;
   }
   const t = el.textContent || '';
-  if (el.classList.contains('u-txt') || el.classList.contains('txt')) {
-    clearPic(el); /* a text picture never carries an emoji picture from an earlier card */
-    const svg = mode !== 'emoji' ? textDrawing(t) : null; // text pictures: hand drawings in 3D mode too
-    if (svg) {
-      /* the drawing already shows this exact text (calendar "MON", number card "12", date "1st"): show only the drawing */
-      const self = textsIn(svg).includes(t.trim());
-      if (el.getAttribute('data-ua-pic') !== t || !el.classList.contains('ua-drawn-txt')) { el.classList.add('ua-drawn-txt'); el.style.setProperty('--ua-img', uri(svg)); el.setAttribute('data-ua-pic', t); }
-      el.classList.toggle('ua-drawn-self', self);
-    }
-    else if (el.classList.contains('ua-drawn-txt') || el.classList.contains('ua-drawn-self')) { el.classList.remove('ua-drawn-txt', 'ua-drawn-self'); el.style.removeProperty('--ua-img'); el.removeAttribute('data-ua-pic'); }
+  const text = el.classList.contains('u-txt') || el.classList.contains('txt');
+  const icon = ICON.some(c => el.classList.contains(c));
+  const sh = resolvePicture(el.dataset.w || undefined, t, mode, { text, icon });
+  const sig = mode + '|' + (el.dataset.w || '') + '|' + t;
+  if (sh.k === 'above' || (sh.k === 'clay' && sh.text)) {
+    clearPic(el);
+    if (el.getAttribute('data-ua-pic') !== sig || !el.classList.contains('ua-drawn-txt')) { el.classList.add('ua-drawn-txt'); el.style.setProperty('--ua-img', 'url("' + sh.url + '")'); el.setAttribute('data-ua-pic', sig); }
+    el.classList.toggle('ua-drawn-self', sh.k === 'above' && !!sh.self);
     return;
   }
-  if (el.classList.contains('ua-drawn-txt') || el.classList.contains('ua-drawn-self') || el.style.getPropertyValue('--ua-img')) { el.classList.remove('ua-drawn-txt', 'ua-drawn-self'); el.style.removeProperty('--ua-img'); }
-  const icon = el.classList.contains('u-ge') || el.classList.contains('u-t-emoji') || el.classList.contains('fz-emo');
-  // 3D mode: 3D picture (flags too); drawings mode: flags as flags (they have no drawings); stand-ins keep their hand drawing
-  const f3 = DRAW_FIRST.has(t.replace(/\uFE0F/g, '')) ? null : (mode === '3d' || (mode === 'draw' && hasFlag(t)) || (mode === 'emoji' && OWN_PIC.has(t.trim()))) ? f3dFor(t) : null;
-  if (icon && !f3) { if (el.classList.contains('ua-drawn')) { el.classList.remove('ua-drawn', 'ua-3d', 'ua-3d2'); el.style.backgroundImage = ''; el.removeAttribute('data-ua-pic'); } return; }
-  if (f3) {
-    const bg = f3.map(u => 'url("' + u + '")').join(',');
-    if (el.getAttribute('data-ua-pic') !== t || !el.classList.contains('ua-3d')) { clearPic(el); el.classList.add('ua-drawn', 'ua-3d'); el.classList.toggle('ua-3d2', f3.length > 1); el.style.backgroundImage = bg; el.setAttribute('data-ua-pic', t); }
-    return;
-  }
-  if (el.classList.contains('ua-3d') || el.dataset.uaAnim || el.dataset.uaMv) { clearPic(el); el.removeAttribute('data-ua-pic'); }
-  const svg = mode !== 'emoji' && !el.classList.contains('u-txt') ? drawingFor(t) : null; // 3D mode: a hand drawing when there is no 3D picture
-  if (svg) { if (el.getAttribute('data-ua-pic') !== t || !el.classList.contains('ua-drawn')) { el.classList.add('ua-drawn'); el.style.backgroundImage = uri(svg); el.setAttribute('data-ua-pic', t); } }
-  else if (el.classList.contains('ua-drawn')) { el.classList.remove('ua-drawn'); el.style.backgroundImage = ''; el.removeAttribute('data-ua-pic'); }
+  clearTxt(el);
+  if (sh.k === 'plain') { if (el.classList.contains('ua-drawn') || el.dataset.uaAnim || el.dataset.uaMv) clearPic(el); el.removeAttribute('data-ua-pic'); return; }
+  const urls = sh.k === 'bg' ? sh.urls : [sh.url];
+  const three = sh.fam === '3d';
+  if (el.getAttribute('data-ua-pic') === t && el.dataset.uaSig === sig && el.classList.contains('ua-drawn')) return;
+  clearPic(el);
+  el.classList.add('ua-drawn', three ? 'ua-fam-3d' : 'ua-fam-draw');
+  /* .ua-3d = a real 3D picture: it can move (moving pictures) and gets the 3D shadow */
+  if (three && (sh.k === 'bg' || sh.k === 'clay')) el.classList.add('ua-3d');
+  if (sh.k === 'ph') el.classList.add('ua-ph');
+  el.classList.toggle('ua-3d2', urls.length > 1);
+  el.style.backgroundImage = urls.map(u => 'url("' + u + '")').join(',');
+  el.setAttribute('data-ua-pic', t); el.dataset.uaSig = sig; el.dataset.uaSrc = sh.k === 'bg' ? sh.src : sh.k;
 }
 export function rescan() { try { document.querySelectorAll(SEL).forEach(x => apply(x as HTMLElement)); bigSoon(); } catch { /* ignore */ } }
 /* v30 speed: after the first full scan, only the parts of the page that changed are checked (a tap used to
@@ -197,7 +179,8 @@ export function setAnimMode(v: AnimMode) { anim = v; store.set('anim', v); if (v
 function play(el: HTMLElement, ms: number) {
   if (anim === 'off' || mode !== '3d') return;
   const pic = el.getAttribute('data-ua-pic') || '';
-  const u = el.classList.contains('ua-3d2') ? null : f3dAnim(pic);
+  /* Microsoft's moving file only for a Fluent picture (a clay picture or a flag gets a CSS motion instead: no family mix) */
+  const u = el.classList.contains('ua-3d2') || (el.dataset.uaSrc && el.dataset.uaSrc !== 'fluent') ? null : f3dAnim(pic);
   if (!u) { // 🎬 no moving file: a CSS motion that suits the picture
     const mv = f3dMotion(pic) || (el.classList.contains('ua-3d2') ? 'bounce' : ''); if (!mv) return;
     if (el.dataset.uaMv !== mv) { if (el.dataset.uaMv) el.classList.remove('ua-mv-' + el.dataset.uaMv); el.classList.add('ua-mv', 'ua-mv-' + mv); el.dataset.uaMv = mv; }
@@ -228,12 +211,14 @@ function onPoint(e: PointerEvent) {
   const el = (t.closest('.ua-3d') as HTMLElement | null) || (card ? card.querySelector('.ua-3d') as HTMLElement | null : null);
   if (el) play(el, 4000);
 }
-export function setPicMode(m: PicMode) { mode = m; store.set('pics', m); rescan(); if (m === '3d') e3dScan(document.body); else e3dUndo(); }
+export function setPicMode(m: PicMode) { setPicModeValue(m); }
+/* every mode change (teacher buttons, gallery, another tab of the app) repaints the page once */
+function modeChanged() { const m = getPicModeValue(); if (m === mode) return; mode = m; rescan(); if (m === '3d') e3dScan(document.body); else e3dUndo(); bigOne(); }
 export const getPicMode = () => mode;
 
 (function start() {
   if (typeof document === 'undefined' || typeof MutationObserver === 'undefined') return;
-  mode = readMode();
+  mode = getPicModeValue(); onPicMode(modeChanged);
   const reduce = (() => { try { return window.matchMedia('(prefers-reduced-motion: reduce)').matches; } catch { return false; } })();
   try { const q = new URLSearchParams(window.location.search).get('anim'); if (q === 'on' || q === 'tap' || q === 'off') store.set('anim', q); } catch { /* ignore */ }
   anim = store.get<AnimMode>('anim', reduce ? 'off' : 'on');
@@ -249,7 +234,8 @@ export const getPicMode = () => mode;
     /* the drawing already says the word (calendar MON, number card 12): picture only, no second copy of the text */
     + '.ua-drawn-txt.ua-drawn-self{display:inline-block!important;height:2.1em;overflow:hidden;color:transparent!important;text-shadow:none!important;-webkit-text-fill-color:transparent;vertical-align:middle;line-height:1}'
     + '.ua-drawn-txt.ua-drawn-self::before{margin:0 auto}'
-    + '.ua-gal{display:grid;grid-template-columns:repeat(auto-fill,minmax(5.2rem,1fr));gap:.4rem;margin-top:.6rem}.ua-gal div{background:var(--u-card,#fff);border:2px solid var(--u-line,#1d1b2e);border-radius:12px;padding:.3rem;text-align:center;font-size:.75rem}.ua-gal img{width:100%;height:auto;display:block}';
+    /* ✏️ / 🧊 stand-ins while a picture is missing: a little lighter, so the class sees it is not the real picture */
+    + '.ua-ph{opacity:.72}';
   document.head.appendChild(st);
   let raf = 0;
   const kick = () => { if (raf) return; raf = (window.requestAnimationFrame || ((f: any) => setTimeout(f, 16)))(() => { raf = 0; rescanPart(); }); };
@@ -286,32 +272,55 @@ export function MiniBox({ id, title, children, cls = '' }: { id: string; title: 
   );
 }
 
-/** Teacher control (Home page): choose emoji or drawings; see all drawings. */
-/** Teacher control (top of the Home page, v32): pictures (emoji / drawings / 3D), look, moving pictures, all drawings. */
+/** Teacher control (top of the Home page): which picture family the whole app shows, the look, moving pictures,
+    3D icons in text, button sounds and the picture gallery. Redesigned Nov 2026: the three families are shown as
+    big cards with a live sample, so the teacher sees at once which one the class sees. */
+const FAMILIES: { m: PicMode; title: string; desc: string }[] = [
+  { m: 'emoji', title: '😀 Emoji', desc: 'Standard emoji, as on every phone and tablet.' },
+  { m: 'draw', title: '✏️ Drawings', desc: 'Our hand-drawn textbook pictures.' },
+  { m: '3d', title: '🧊 3D', desc: 'Soft 3D clay pictures. Can move.' },
+];
+const SAMPLE: [string, string][] = [['happy', '😊'], ['hungry', '🍽️'], ['apple', '🍎'], ['cat', '🐱']];
 export function PicToggle() {
   const [a3, setA3] = useState<boolean>(getAll3d());
   const [m, setM] = useState<PicMode>(mode); const [gal, setGal] = useState(false); const [lk, setLk] = useState<Look>(getLook()); const [an, setAn] = useState<AnimMode>(anim);
+  const [clk, setClk] = useState<boolean>(getClicks()); const [copied, setCopied] = useState(false);
   const link = (x: PicMode) => { try { return window.location.origin + window.location.pathname + '?pics=' + x; } catch { return '?pics=' + x; } };
+  const pick = (x: PicMode) => { setPicMode(x); setM(x); };
   return (
-    <MiniBox id="picbar" cls="ua-picbar" title={<>🖼️ Pictures &amp; look <span className="u-small">(teacher · this device)</span></>}>
-      <div className="u-row left" style={{ marginTop: '.6rem' }}>
-        <b>🎨 Pictures:</b>
-        <button className={'u-chip' + (m === 'emoji' ? ' on' : '')} aria-pressed={m === 'emoji'} onClick={() => { setPicMode('emoji'); setM('emoji'); }}>😀 Emoji</button>
-        <button className={'u-chip' + (m === 'draw' ? ' on' : '')} aria-pressed={m === 'draw'} onClick={() => { setPicMode('draw'); setM('draw'); }}>✏️ Drawings</button>
-        <button className={'u-chip' + (m === '3d' ? ' on' : '')} aria-pressed={m === '3d'} onClick={() => { setPicMode('3d'); setM('3d'); }}>🧊 3D</button>
-        <b style={{ marginLeft: '.6rem' }}>Look:</b>
+    <MiniBox id="picbar" cls="ua-picbar" title={<>🖼️ Pictures &amp; look <span className="u-small">(teacher · this device)</span> <span className="ua-pm-now">Showing: {PIC_LABEL[m]}</span></>}>
+      <div className="ua-pm-cards" role="radiogroup" aria-label="Picture style">
+        {FAMILIES.map(F => (
+          <button key={F.m} role="radio" aria-checked={m === F.m} className={'ua-pm-card' + (m === F.m ? ' on' : '')} onClick={() => pick(F.m)}>
+            <span className="ua-pm-sample" aria-hidden="true" data-no3d="1">{SAMPLE.map(([w, p]) => <GalleryPic key={w} s={resolvePicture(w, p, F.m)} p={p} size={50} />)}</span>
+            <b>{F.title}</b><span className="u-small">{F.desc}</span>
+            {m === F.m && <i className="ua-pm-tick">✓ Showing now</i>}
+          </button>
+        ))}
+      </div>
+      <div className="u-row left ua-pm-row">
+        <b>Look:</b>
         <button className={'u-chip' + (lk === 'clay' ? ' on' : '')} aria-pressed={lk === 'clay'} onClick={() => { setLook('clay'); setLk('clay'); }}>🧸 Clay</button>
         <button className={'u-chip' + (lk === 'bubbly' ? ' on' : '')} aria-pressed={lk === 'bubbly'} onClick={() => { setLook('bubbly'); setLk('bubbly'); }}>🫧 Bubbly</button>
         <button className={'u-chip' + (lk === 'classic' ? ' on' : '')} aria-pressed={lk === 'classic'} onClick={() => { setLook('classic'); setLk('classic'); }}>🖍️ Classic</button>
-        {m === '3d' && <><b style={{ marginLeft: '.6rem' }}>Moving:</b>
-          {([['on', '🎞️ On'], ['tap', '👆 Tap only'], ['off', '⏸️ Off']] as [AnimMode, string][]).map(([v, l]) => <button key={v} className={'u-chip' + (an === v ? ' on' : '')} aria-pressed={an === v} onClick={() => { setAnimMode(v); setAn(v); }}>{l}</button>)}</>}
-        {m === '3d' && <><b style={{ marginLeft: '.6rem' }}>3D everywhere:</b>
-          <button className={'u-chip' + (a3 ? ' on' : '')} aria-pressed={a3} onClick={() => { setAll3d(true); setA3(true); }}>🧊 On</button>
-          <button className={'u-chip' + (!a3 ? ' on' : '')} aria-pressed={!a3} onClick={() => { setAll3d(false); setA3(false); }}>Off</button></>}
-        <button className="u-btn" onClick={() => setGal(g => !g)}>{gal ? '✕ Close' : `👀 See all ${DRAWING_COUNT + JHS_NEW_COUNT} drawings`}</button>
+        <b className="ua-pm-gap">Button sounds:</b>
+        <button className={'u-chip' + (clk ? ' on' : '')} aria-pressed={clk} onClick={() => { setClicks(true); setClk(true); }}>🔈 Soft click</button>
+        <button className={'u-chip' + (!clk ? ' on' : '')} aria-pressed={!clk} onClick={() => { setClicks(false); setClk(false); }}>🔇 Off</button>
       </div>
-      <p className="u-small" style={{ marginTop: '.5rem' }}>To set a student tablet, open this link on it once: <code>{link(m)}</code></p>
-      {gal && <div className="ua-gal">{Object.entries(DRAWINGS).map(([emo, svg]) => <div key={emo}><img alt="" src={'data:image/svg+xml,' + encodeURIComponent(svg)} /><span>{emo}</span></div>)}</div>}
+      {m === '3d' && <div className="u-row left ua-pm-row">
+        <b>Moving pictures:</b>
+        {([['on', '🎞️ On'], ['tap', '👆 Tap only'], ['off', '⏸️ Off']] as [AnimMode, string][]).map(([v, l]) => <button key={v} className={'u-chip' + (an === v ? ' on' : '')} aria-pressed={an === v} onClick={() => { setAnimMode(v); setAn(v); }}>{l}</button>)}
+        <b className="ua-pm-gap">3D icons in buttons &amp; titles:</b>
+        <button className={'u-chip' + (a3 ? ' on' : '')} aria-pressed={a3} onClick={() => { setAll3d(true); setA3(true); }}>🧊 On</button>
+        <button className={'u-chip' + (!a3 ? ' on' : '')} aria-pressed={!a3} onClick={() => { setAll3d(false); setA3(false); }}>Off</button>
+      </div>}
+      {m === '3d' && <p className="u-small ua-pm-hint">Word pictures always follow the picture style above. “3D icons in buttons &amp; titles” only changes the small emoji inside buttons, titles and notes.</p>}
+      <div className="u-row left ua-pm-row">
+        <button className="u-btn" onClick={() => setGal(g => !g)} aria-expanded={gal}>{gal ? '✕ Close the gallery' : `🖼️ Picture gallery (${DRAWING_COUNT + JHS_NEW_COUNT} drawings · ${F3D_COUNT} 3D)`}</button>
+      </div>
+      <p className="u-small ua-pm-link">To set a student tablet, open this link on it once: <code>{link(m)}</code>
+        <button className="u-chip" onClick={() => { try { void navigator.clipboard.writeText(link(m)); setCopied(true); setTimeout(() => setCopied(false), 1600); } catch { /* no clipboard */ } }}>{copied ? '✓ Copied' : '📋 Copy'}</button></p>
+      {gal && <PictureGallery onClose={() => setGal(false)} />}
     </MiniBox>
   );
 }
@@ -321,7 +330,7 @@ export function BuildInfo() {
   return (
     <details className="st-card ua-pics ua-buildinfo" style={{ flexBasis: '100%', width: '100%' }}>
       <summary style={{ cursor: 'pointer', fontWeight: 800 }}>ℹ️ Build info <span className="u-small">(teacher)</span></summary>
-      <p className="u-small" style={{ marginTop: ".9rem", lineHeight: 1.5 }}>Build 2026-11-02 (v32) · Screen button (top right): 📱 tablet → 💻 laptop → 📺 TV. Words without a drawing yet keep their emoji. 🧊 3D: {F3D_COUNT} pictures from <a href="https://github.com/microsoft/fluentui-emoji" target="_blank" rel="noreferrer">Microsoft Fluent Emoji</a> (MIT licence, © Microsoft); the rest use the drawings. 🎞️ {F3D_ANIM_COUNT} of them have Microsoft’s own movement (Fluent Emoji Animated, MIT) and the other {F3D_COUNT - F3D_ANIM_COUNT} get a motion that suits them (animals hop, plants sway, food wobbles…): tap or point at a picture; with “On”, the biggest picture on the screen keeps moving. Use “Tap only” or “Off” on slow Wi-Fi. This changes this device; to set a tablet, open this link on it once: <code>{link(m)}</code></p>
+      <p className="u-small" style={{ marginTop: ".9rem", lineHeight: 1.5 }}>Build 2026-11-02 (v32) · Screen button (top right): 📱 tablet → 💻 laptop → 📺 TV. Each picture style shows only its own pictures (a word with no picture yet shows a light stand-in; see 🖼️ Picture gallery → Missing). 🧊 3D: our own clay pictures and {F3D_COUNT} pictures from <a href="https://github.com/microsoft/fluentui-emoji" target="_blank" rel="noreferrer">Microsoft Fluent Emoji</a> (MIT licence, © Microsoft). 🎞️ {F3D_ANIM_COUNT} of them have Microsoft’s own movement (Fluent Emoji Animated, MIT) and the other {F3D_COUNT - F3D_ANIM_COUNT} get a motion that suits them (animals hop, plants sway, food wobbles…): tap or point at a picture; with “On”, the biggest picture on the screen keeps moving. Use “Tap only” or “Off” on slow Wi-Fi. This changes this device; to set a tablet, open this link on it once: <code>{link(m)}</code></p>
     </details>
   );
 }
