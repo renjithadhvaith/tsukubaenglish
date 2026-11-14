@@ -10,7 +10,7 @@ import { useEffect, useMemo, useRef, useState } from 'react';
 import { SpaceArt, SurfaceArt, RoomArt } from './planetArt';
 import { TsuPic, MOOD_POSE } from './comicArt';
 import { unitsOf, unitById } from './ecData';
-import PlanetComic from './PlanetComic';
+import PlanetComic, { FullBtn, setFull } from './PlanetComic';
 import CardMaker from './CardMaker';
 import { sfx } from '../lib/sfx';
 import { playCritter } from '../lib/critters';
@@ -71,7 +71,7 @@ export default function TsunagiPlanet({ onClose }) {
       after(T.open, () => { setPhase('open'); void playCritter('tada').then((ok) => { if (!ok) sfx.win(); }); });
       after(T.albums, () => toAlbums());
     } else store.set('kizunaSeen', (seen || 0) + 1);
-    return () => { clearTimers(); root.style.overflow = old; stopSpeech(); };
+    return () => { clearTimers(); root.style.overflow = old; stopSpeech(); setFull(false); };
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
   useEffect(() => {
@@ -107,6 +107,7 @@ export default function TsunagiPlanet({ onClose }) {
       <h2 className="tp-title">🪐 Tsunagi’s Planet <span lang="ja">ツナギの星</span></h2>
       <div className="tp-top-btns">
         {trip && <button type="button" className="u-btn tp-skip" onClick={toAlbums}>⏩ <span>Skip</span></button>}
+        <FullBtn />
         <button ref={closeBtn} type="button" className="u-btn tp-close" onClick={onClose} aria-label="Back to the island">✕ <span>Island</span></button>
       </div>
     </div>
@@ -143,7 +144,7 @@ function AlbumBook({ grade, onUnit, onBack, onOther }) {
       <button type="button" className="u-btn tp-back" onClick={onBack}>← <span>Chest</span></button>
       <h3>{grade === 5 ? 'Planet Kizuna Album' : 'Earth Album'}<span lang="ja">{grade === 5 ? 'きずな星アルバム' : '地球アルバム'}</span></h3>
       <p className="tp-book-sub">Grade {grade} · Enjoy Communication</p>
-      <div className="tp-book-photo"><svg viewBox="-80 -170 160 176" aria-hidden="true"><TsuPic x={0} y={0} h={160} pose={MOOD_POSE.read} /></svg></div>
+      <div className="tp-book-photo"><svg viewBox="-110 -150 220 158" aria-hidden="true"><TsuPic x={0} y={0} h={118} pose={MOOD_POSE.read} /></svg></div>
       <p className="tp-book-note" lang="ja">{grade === 5 ? 'ツナギと宇宙人の友達（ジブ・ピップ・ブロープ）のまんがを読んで、自分のカードを作ろう！' : 'ツナギが地球の森の学校（キツネ先生とどうぶつたち）で過ごした思い出。まんがを読んで、カードを作ろう！'}</p>
       <button type="button" className="u-btn tp-other" onClick={onOther}>{grade === 5 ? '🟦 Grade 6 album' : '🟧 Grade 5 album'}</button>
     </div>

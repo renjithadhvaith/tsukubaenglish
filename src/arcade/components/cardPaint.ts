@@ -3,7 +3,8 @@
    fonts are used and nothing has to leave the device. Pictures: the word's 3D picture (public/f3d) when there is one,
    otherwise the emoji itself. */
 import { f3dFor } from '../data/fluent3d';
-import { linePieces, wordInfo } from './ecData';
+import { linePieces, wordInfo, faceById } from './ecData';
+import { poseSrc } from '../data/tsunagiPoses';
 
 const FONT = '"Fredoka", "Nunito", "M PLUS Rounded 1c", "Hiragino Maru Gothic ProN", "Arial Rounded MT Bold", system-ui, sans-serif';
 const EMOJI = '"Apple Color Emoji", "Segoe UI Emoji", "Noto Color Emoji", sans-serif';
@@ -60,7 +61,7 @@ function wrapLine(g, pieces, maxW, size) {
 }
 
 /** draw the card and return it as a PNG blob */
-export async function paintCard({ card, fill, name, color }) {
+export async function paintCard({ card, fill, name, color, face = '' }) {
   try { await document.fonts?.ready; } catch { /* ignore */ }
   const W = 1500, H = 1000;
   const cv = document.createElement('canvas'); cv.width = W; cv.height = H;
@@ -76,9 +77,15 @@ export async function paintCard({ card, fill, name, color }) {
   /* picture box */
   g.fillStyle = color + '22'; rrect(g, 60, 200, 440, 600, 36); g.fill();
   const main = wordInfo(card, fill[card.pic]); const second = card.pic2 ? wordInfo(card, fill[card.pic2]) : null;
-  if (card.map) { await map(g, fill, main?.e, 80, 240, 400); }
+  /* the chosen face (big) with the main word as a round badge; no face → the word's picture, as before */
+  const badge = async (draw) => { g.fillStyle = '#FFFFFF'; g.beginPath(); g.arc(405, 705, 88, 0, Math.PI * 2); g.fill(); g.strokeStyle = color + '55'; g.lineWidth = 6; g.stroke(); await draw(340, 640, 130); };
+  const drawFace = async (x, y, s) => {
+    if (face === 'tsu') { const im = await load(poseSrc('006-happy-cheeks')); if (im) { const r = Math.min(s / im.width, s / im.height); g.drawImage(im, x + (s - im.width * r) / 2, y + (s - im.height * r) / 2, im.width * r, im.height * r); } return; }
+    const f = faceById(face); if (f) await picture(g, f.e, x, y, s);
+  };
+  if (card.map) { await map(g, fill, main?.e, 80, 240, 400); if (face) await badge(drawFace); else if (second) await picture(g, second.e, 330, 640, 140); }
+  else if (face) { await drawFace(100, 230, 360); if (main) await badge((x, y, s) => picture(g, main.e, x, y, s)); }
   else { await picture(g, main?.e, 110, 250, 340); if (second && second.e !== main?.e) await picture(g, second.e, 330, 600, 150); }
-  if (card.map && second) await picture(g, second.e, 330, 640, 140);
   /* the sentences */
   const top = 230, maxW = 900; let size = 56;
   const all = card.lines.map((l) => linePieces(l, fill, name));

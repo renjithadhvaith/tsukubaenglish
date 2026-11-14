@@ -111,7 +111,7 @@ export function SurfaceArt({ tsuPose = '001-wave', tsuOn = true, tall = false })
     <Crystal x={330} y={640} s={1.4} seed={11230} /><Crystal x={960} y={600} s={1.1} c="#FFD6F2" seed={11232} /><Crystal x={100} y={700} s={1.2} c="#C8F7D9" seed={11234} />
     {[[420, 690, C.yellow], [470, 720, C.pink2], [880, 700, '#9BE3F2'], [1140, 700, C.yellow], [250, 720, '#C8F7D9']].map(([fx, fy, fc], i) => <GlowFlower key={i} x={fx} y={fy} c={fc} seed={11240 + i} />)}
     <House x={720} y={600} s={1} />
-    {tsuOn && <TsuPic x={470} y={650} h={170} pose={tsuPose} cls="tp-hop" />}
+    {tsuOn && <TsuPic x={480} y={650} h={138} pose={tsuPose} cls="tp-hop" />}
   </svg>);
 }
 
@@ -175,6 +175,6 @@ export function RoomArt({ open, tsuPose = '085-pointing', tall = false }) {
       {[-90, -40, 10, 60].map((sx, i) => <Star key={i} x={sx} y={18} r={7} seed={11477 + i} />)}</g>
     {/* the treasure chest */}
     <g transform="translate(830 640)"><Chest open={open} /></g>
-    <TsuPic x={560} y={660} h={190} pose={tsuPose} cls="tp-hop" />
+    <TsuPic x={575} y={660} h={150} pose={tsuPose} cls="tp-hop" />
   </svg>);
 }

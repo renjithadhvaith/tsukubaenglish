@@ -590,3 +590,42 @@ export const lineText = (line: Tok[], fill: Record<string, string>, name: string
 export const slotIds = (card: Card): string[] => card.slots.map((s) => s.id);
 export const isDone = (card: Card, fill: Record<string, string>): boolean => slotIds(card).every((id) => !!fill[id]);
 export const usesName = (card: Card): boolean => card.lines.some((l) => l.some((t) => typeof t !== 'string' && 'name' in t));
+
+/* ---------- 🙂 faces for the card's picture box (tap the box): clay 3D people and funny characters ---------- */
+export type Face = { id: string; e: string; en: string; ja: string; group: 'kids' | 'grown' | 'funny' };
+const F = (id: string, e: string, en: string, ja: string, group: Face['group']): Face => ({ id, e, en, ja, group });
+export const FACE_GROUPS: { id: Face['group']; en: string; ja: string }[] = [
+  { id: 'kids', en: 'Boys & girls', ja: '男の子・女の子' }, { id: 'grown', en: 'Family', ja: '家族・大人' }, { id: 'funny', en: 'Funny', ja: 'おもしろ' }];
+export const FACES: Face[] = [
+  F('boy', '👦', 'boy', '男の子', 'kids'), F('girl', '👧', 'girl', '女の子', 'kids'), F('kid', '🧒', 'kid', '子ども', 'kids'),
+  F('blond-boy', '👱', 'boy', '男の子', 'kids'), F('blond-girl', '👱‍♀️', 'girl', '女の子', 'kids'), F('red-girl', '👩‍🦰', 'girl', '女の子', 'kids'),
+  F('curly-boy', '👨‍🦱', 'boy', '男の子', 'kids'), F('curly-girl', '👩‍🦱', 'girl', '女の子', 'kids'), F('student', '🧑‍🎓', 'student', '学生', 'kids'),
+  F('cap-boy', '👲', 'boy', '男の子', 'kids'), F('scarf-girl', '🧕', 'girl', '女の子', 'kids'),
+  F('woman', '👩', 'woman', '女の人', 'grown'), F('man', '👨', 'man', '男の人', 'grown'), F('grandma', '👵', 'grandma', 'おばあちゃん', 'grown'),
+  F('grandpa', '👴', 'grandpa', 'おじいちゃん', 'grown'), F('baby', '👶', 'baby', '赤ちゃん', 'grown'), F('cook', '🧑‍🍳', 'cook', '料理人', 'grown'),
+  F('scientist', '🧑‍🔬', 'scientist', '科学者', 'grown'), F('singer', '🧑‍🎤', 'singer', '歌手', 'grown'), F('artist', '🧑‍🎨', 'artist', '芸術家', 'grown'),
+  F('ninja', '🥷', 'ninja', '忍者', 'funny'), F('hero', '🦸', 'superhero', 'スーパーヒーロー', 'funny'), F('heroine', '🦸‍♀️', 'superhero', 'スーパーヒーロー', 'funny'),
+  F('wizard', '🧙', 'wizard', '魔法使い', 'funny'), F('fairy', '🧚', 'fairy', '妖精', 'funny'), F('astronaut', '🧑‍🚀', 'astronaut', '宇宙飛行士', 'funny'),
+  F('prince', '🤴', 'prince', '王子', 'funny'), F('princess', '👸', 'princess', 'お姫さま', 'funny'), F('robot', '🤖', 'robot', 'ロボット', 'funny'),
+  F('alien', '👽', 'alien', 'うちゅう人', 'funny'), F('dino', '🦖', 'dinosaur', '恐竜', 'funny'), F('unicorn', '🦄', 'unicorn', 'ユニコーン', 'funny'),
+  F('ghost', '👻', 'ghost', 'おばけ', 'funny'), F('cowboy', '🤠', 'cowboy', 'カウボーイ', 'funny'), F('disguise', '🥸', 'disguise', '変そう', 'funny'),
+  F('cat', '🐱', 'cat', 'ねこ', 'funny'), F('dog', '🐶', 'dog', '犬', 'funny'), F('panda', '🐼', 'panda', 'パンダ', 'funny'),
+  F('frog', '🐸', 'frog', 'カエル', 'funny'), F('monkey', '🐵', 'monkey', 'サル', 'funny')];
+export const faceById = (id: string | undefined): Face | undefined => FACES.find((f) => f.id === id);
+
+/* ---------- 🎙️ every line the planet says, for the American voice pack (scripts/voice-planet.ts) ---------- */
+/** words = false: only the dialogues (comic lines, Tsunagi's sample sentences, the talk steps); true: also every chip word and ▾ option */
+export function planetVoiceLines(words = false): string[] {
+  const out: string[] = [];
+  const add = (t: string) => { const v = t.trim(); if (v && !out.includes(v)) out.push(v); };
+  for (const u of UNITS) {
+    u.comic.panels.forEach((p) => p.lines.forEach((l) => add(l.en)));
+    const c = u.card;
+    c.lines.forEach((l) => add(lineText(l, c.sample.fill, c.sample.name)));
+    add(c.talk.start); add(c.talk.ask); add(c.talk.end);
+    if (!words) continue;
+    c.chips.forEach((g) => g.words.forEach((w) => add(w.w)));
+    c.slots.forEach((s) => (s.pick || []).forEach(add));
+  }
+  return out;
+}

@@ -64,3 +64,22 @@ describe('🪐 Enjoy Communication data', () => {
     expect(lineText(f.lines[3]!, { country: 'the Philippines', adj: 'interesting' }, '')).toBe('The Philippines is an interesting country.');
   });
 });
+
+import { FACES, faceById, planetVoiceLines } from './ecData';
+import { f3dFor } from '../data/fluent3d';
+describe('🙂 faces and 🎙️ voice lines', () => {
+  it('every face has its clay 3D picture and a unique id', () => {
+    expect(new Set(FACES.map((f) => f.id)).size).toBe(FACES.length);
+    for (const f of FACES) expect(f3dFor(f.e), f.id).toBeTruthy();
+    expect(faceById('ninja')?.e).toBe('🥷');
+  });
+  it('lists every comic line once, plus Tsunagi’s sample sentences', () => {
+    const v = planetVoiceLines();
+    expect(new Set(v).size).toBe(v.length);
+    expect(v).toContain('T-S-U-N-A-G-I. Tsunagi.');
+    expect(v).toContain('This is a cool cap for you.');
+    expect(v).toContain('Good luck!');
+    expect(v).not.toContain('pizza');
+    expect(planetVoiceLines(true)).toContain('pizza');
+  });
+});

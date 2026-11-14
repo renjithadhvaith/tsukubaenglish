@@ -8,9 +8,12 @@
    - ⬇️ Download: the card as a PNG picture (cardPaint.ts).
    Each card is kept on this device, so a student can come back to it later. */
 import { useEffect, useMemo, useRef, useState } from 'react';
-import { linePieces, lineText, wordInfo, isDone, usesName } from './ecData';
+import { linePieces, lineText, wordInfo, isDone, usesName, FACES, FACE_GROUPS, faceById } from './ecData';
+import { f3dFor } from '../data/fluent3d';
+import { poseSrc } from '../data/tsunagiPoses';
 import { paintCard, saveBlob, routeOf } from './cardPaint';
 import { TsuPic, MOOD_POSE } from './comicArt';
+import { FullBtn } from './PlanetComic';
 import { speakLine, say, stopSpeech } from '../lib/speech';
 import { sfx } from '../lib/sfx';
 import { store } from '../lib/core';
@@ -31,8 +34,40 @@ export function TownMap({ fill, emoji }) {
   </svg>);
 }
 
+/* 🙂 a clay 3D picture that is ALWAYS the 3D one (whatever the picture setting): the face picker and the card's face */
+export function Clay({ e, className = '' }) {
+  const [bad, setBad] = useState(false);
+  const u = f3dFor(e)?.[0];
+  return u && !bad ? <img className={'tp-clay ' + className} src={u} alt="" draggable={false} onError={() => setBad(true)} /> : <span className={'tp-clay tp-clay-emo ' + className} aria-hidden="true">{e}</span>;
+}
+export const TSU_FACE = '006-happy-cheeks';
+export function FaceArt({ face, className = '' }) {
+  if (face === 'tsu') return <img className={'tp-clay ' + className} src={poseSrc(TSU_FACE)} alt="" draggable={false} />;
+  const f = faceById(face); return f ? <Clay e={f.e} className={className} /> : null;
+}
+/** the face picker: boys and girls, family, funny ones */
+export function FacePicker({ current, onPick, onClose }) {
+  const first = useRef(null);
+  useEffect(() => { first.current?.focus({ preventScroll: true }); const k = (e) => { if (e.key === 'Escape') { e.stopPropagation(); onClose(); } }; document.addEventListener('keydown', k, true); return () => document.removeEventListener('keydown', k, true); }, [onClose]);
+  return (<div className="tp-faces" role="dialog" aria-modal="true" aria-label="Choose a face">
+    <div className="tp-faces-box">
+      <div className="tp-faces-top"><b>🙂 Choose a face <span lang="ja">顔をえらぼう</span></b>
+        <button type="button" className="tp-pick-x" onClick={onClose} aria-label="Close">✕</button></div>
+      {FACE_GROUPS.map((g, gi) => (<section key={g.id}>
+        <h4>{g.en} <span lang="ja">{g.ja}</span></h4>
+        <div className="tp-faces-grid">
+          {FACES.filter((f) => f.group === g.id).map((f, i) => (<button key={f.id} ref={gi === 0 && i === 0 ? first : undefined} type="button" className={'tp-face' + (current === f.id ? ' on' : '')} onClick={() => { say(f.en); onPick(f.id); }} aria-label={f.en + ' (' + f.ja + ')'}>
+            <Clay e={f.e} /><span>{f.en}</span>
+          </button>))}
+        </div>
+      </section>))}
+      {current && <button type="button" className="u-btn tp-face-none" onClick={() => onPick('')}>🚫 <span>No face · 顔なし</span></button>}
+    </div>
+  </div>);
+}
+
 /** the card itself: sample (read-only) or the student's (blanks to fill) */
-export function CardFace({ card, fill, name, color, mine = false, onSlot, onName, hot, pick, big = false }) {
+export function CardFace({ card, fill, name, color, mine = false, onSlot, onName, hot, pick, big = false, face = '', onFace }) {
   const cc = color || card.color;
   const main = wordInfo(card, fill[card.pic]);
   const second = card.pic2 ? wordInfo(card, fill[card.pic2]) : null;
@@ -40,10 +75,22 @@ export function CardFace({ card, fill, name, color, mine = false, onSlot, onName
   return (<div className={'tp-card' + (mine ? ' is-mine' : ' is-sample') + (big ? ' is-big' : '')} style={{ '--cc': cc }}>
     <div className="tp-card-head"><span className="tp-card-icon" aria-hidden="true">{card.icon}</span><b>{card.title}</b><span lang="ja">{card.titleJa}</span></div>
     <div className="tp-card-body">
-      <div className="tp-card-pic">
-        {card.map ? <TownMap fill={fill} emoji={main?.e} /> : main ? <Pic p={main.e} w={main.w} className="tp-pic-main" /> : <span className="tp-pic-q" aria-hidden="true">?</span>}
-        {second && second.e !== main?.e && <Pic p={second.e} w={second.w} className="tp-pic-2" />}
-      </div>
+      {(() => {
+        /* the picture box: a chosen face (big) + the main word's picture as a badge; without a face, the word's picture.
+           On the student's card the box is a button: tap → choose a face (FacePicker). */
+        const inner = (<>
+          {card.map ? <TownMap fill={fill} emoji={main?.e} />
+            : face ? <FaceArt face={face} className="tp-face-main" />
+            : main ? <Pic p={main.e} w={main.w} className="tp-pic-main" /> : <span className="tp-pic-q" aria-hidden="true">?</span>}
+          {card.map && face ? <span className="tp-pic-2 tp-face-badge"><FaceArt face={face} /></span>
+            : face && main ? <Pic p={main.e} w={main.w} className="tp-pic-2" />
+            : !face && second && second.e !== main?.e ? <Pic p={second.e} w={second.w} className="tp-pic-2" /> : null}
+          {mine && onFace && !face && <span className="tp-face-hint">🙂 Tap! <span lang="ja">顔をえらぼう</span></span>}
+        </>);
+        return mine && onFace
+          ? <button type="button" className="tp-card-pic is-tap" onClick={onFace} aria-label="Choose a face for the card">{inner}</button>
+          : <div className="tp-card-pic">{inner}</div>;
+      })()}
       <div className="tp-card-lines">
         {card.lines.map((ln, li) => (<p key={li}>
           {linePieces(ln, fill, name).map((p, pi) => {
@@ -70,6 +117,8 @@ export default function CardMaker({ unit, onBack, onComic }) {
   const [fill, setFill] = useState(() => (saved && saved.fill) || {});
   const [name, setName] = useState(() => (saved && saved.name) || '');
   const [color, setColor] = useState(() => (saved && saved.color) || '');
+  const [face, setFace] = useState(() => (saved && saved.face) || '');
+  const [faces, setFaces] = useState(false);
   const [sel, setSel] = useState(null);         /* tapped chip: { g, w } */
   const [pick, setPick] = useState(null);       /* open ▾ list: slot id */
   const [drag, setDrag] = useState(null);       /* { g, w, e, x, y } */
@@ -82,7 +131,7 @@ export default function CardMaker({ unit, onBack, onComic }) {
   const done = isDone(card, fill);
   const filled = card.slots.filter((s) => fill[s.id]).length;
 
-  useEffect(() => { store.set(KEY(unit.id), { fill, name, color }); }, [unit.id, fill, name, color]);
+  useEffect(() => { store.set(KEY(unit.id), { fill, name, color, face }); }, [unit.id, fill, name, color, face]);
   useEffect(() => () => { stopSpeech(); clearTimeout(msgT.current); }, []);
   const tell = (en, ja, ms = 2600) => { setMsg({ en, ja }); clearTimeout(msgT.current); msgT.current = window.setTimeout(() => setMsg(null), ms); };
 
@@ -147,7 +196,7 @@ export default function CardMaker({ unit, onBack, onComic }) {
   const download = async () => {
     if (busy) return; setBusy(true);
     try {
-      const blob = await paintCard({ card, fill, name, color: color || card.color });
+      const blob = await paintCard({ card, fill, name, color: color || card.color, face });
       const who = (name || 'my').replace(/[^A-Za-z0-9]+/g, '-').replace(/^-|-$/g, '').toLowerCase() || 'my';
       const ok = await saveBlob(blob, `${unit.id}-${who}-card.png`);
       if (ok) tell('Saved! Look in your Downloads (or Photos).', '保存できたよ！ダウンロード（または写真）を見てね。', 3600);
@@ -163,18 +212,19 @@ export default function CardMaker({ unit, onBack, onComic }) {
       <button type="button" className="u-btn tp-back" onClick={() => { stopSpeech(); onBack(); }}>← <span>Album</span></button>
       <div className="tp-bar-title"><b>Unit {unit.n} · Make your card!</b><span lang="ja">単語を空らんへドラッグしよう（タップでもOK）</span></div>
       <button type="button" className="u-btn tp-back" onClick={() => { stopSpeech(); onComic(); }} aria-label="Read the comic again">📖</button>
+      <FullBtn />
     </div>
     <div className="tp-maker-cards">
       <section className={'tp-sample' + (sampleOpen ? ' is-open' : '')} aria-label="Tsunagi's sample card">
         <button type="button" className="tp-sample-tab" onClick={() => setSampleOpen(!sampleOpen)} aria-expanded={sampleOpen}>
           <TsuMini /> <span>Tsunagi’s card <span lang="ja">ツナギのカード</span></span><i aria-hidden="true">{sampleOpen ? '▴' : '▾'}</i>
         </button>
-        <div className="tp-sample-card"><CardFace card={card} fill={card.sample.fill} name={card.sample.name} />
+        <div className="tp-sample-card"><CardFace card={card} fill={card.sample.fill} name={card.sample.name} face="tsu" />
           <button type="button" className="u-btn tp-mini" onClick={() => { stopSpeech(); const ls = card.lines.map((l) => lineText(l, card.sample.fill, card.sample.name)); const go = (i) => { if (i < ls.length) speakLine(ls[i], 0.85, { onEnd: () => window.setTimeout(() => go(i + 1), 250) }); }; go(0); }}>🔊 <span>Listen</span></button>
         </div>
       </section>
       <section className="tp-mine" aria-label="My card">
-        <CardFace card={card} fill={fill} name={name} color={color} mine onSlot={tapSlot} onName={setName} hot={hot} pick={pick} />
+        <CardFace card={card} fill={fill} name={name} color={color} mine onSlot={tapSlot} onName={setName} hot={hot} pick={pick} face={face} onFace={() => { setPick(null); setFaces(true); }} />
         {pickSlot && <div className="tp-pick" role="listbox" aria-label={pickSlot.hint}>
           {pickSlot.pick.map((o) => <button key={o} type="button" role="option" aria-selected={fill[pickSlot.id] === o} className={'tp-pick-opt' + (fill[pickSlot.id] === o ? ' on' : '')} onClick={() => { say(o); put(pickSlot.id, o); }}>{o}</button>)}
           <button type="button" className="tp-pick-x" onClick={() => setPick(null)} aria-label="Close">✕</button>
@@ -211,14 +261,15 @@ export default function CardMaker({ unit, onBack, onComic }) {
       <button type="button" className="u-btn tp-go" disabled={!done || busy} onClick={download}>⬇️ <span>{busy ? '…' : 'Download'}</span></button>
     </div>
     {drag && <div ref={ghost} className={'tp-ghost k-' + (card.chips.find((g) => g.id === drag.g)?.kind || 'noun')} style={{ transform: `translate(${drag.x}px, ${drag.y}px) translate(-50%, -60%)` }} aria-hidden="true"><Pic p={drag.e} w={drag.w} className="tp-chip-pic" /><span>{drag.w}</span></div>}
-    {show && <ShowFriends unit={unit} fill={fill} name={name} color={color} onClose={() => { stopSpeech(); setShow(false); }} onDownload={download} busy={busy} talk={talk} />}
+    {faces && <FacePicker current={face} onPick={(f) => { setFace(f); setFaces(false); sfx.pop(); }} onClose={() => setFaces(false)} />}
+    {show && <ShowFriends unit={unit} fill={fill} name={name} color={color} face={face} onClose={() => { stopSpeech(); setShow(false); }} onDownload={download} busy={busy} talk={talk} />}
   </div>);
 }
 
 function TsuMini() { return <svg viewBox="-40 -100 80 104" className="tp-tsu-mini" aria-hidden="true"><TsuPic x={0} y={0} h={92} pose={MOOD_POSE.point} /></svg>; }
 
 /** ✨ the card big, ready to show a friend, with the conversation steps to follow */
-function ShowFriends({ unit, fill, name, color, onClose, onDownload, busy }) {
+function ShowFriends({ unit, fill, name, color, face, onClose, onDownload, busy }) {
   const card = unit.card;
   const steps = [
     { n: '1', en: card.talk.start, ja: 'はじめのあいさつ' },
@@ -232,10 +283,10 @@ function ShowFriends({ unit, fill, name, color, onClose, onDownload, busy }) {
     <div className="tp-show-top">
       <h3>✨ Show your card! <span lang="ja">友達に見せよう</span></h3>
       <div className="tp-show-tsu"><svg viewBox="-70 -150 140 156" aria-hidden="true"><TsuPic x={0} y={0} h={140} pose={MOOD_POSE.cheer} cls="tp-hop" /></svg></div>
-      <button ref={close} type="button" className="u-btn" onClick={onClose}>✕ <span>Back</span></button>
+      <span className="tp-show-btns"><FullBtn /><button ref={close} type="button" className="u-btn" onClick={onClose}>✕ <span>Back</span></button></span>
     </div>
     <div className="tp-show-main">
-      <CardFace card={card} fill={fill} name={name} color={color} big />
+      <CardFace card={card} fill={fill} name={name} color={color} face={face} big />
     </div>
     <ol className="tp-steps">
       {steps.map((s) => <li key={s.n}><button type="button" onClick={() => speakLine(s.en, 0.85)}><i>{s.n}</i><span><b>{s.card ? '🪪 ' : ''}{s.card ? 'Read your card' : s.en}</b><span lang="ja">{s.ja}</span></span><em aria-hidden="true">🔊</em></button></li>)}

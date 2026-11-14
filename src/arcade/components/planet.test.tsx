@@ -111,6 +111,17 @@ describe('the card maker', () => {
     fireEvent.click(document.querySelector('[data-slot="adj2"]'));
     expect(document.querySelector('[data-slot="adj2"]').textContent).toContain('性格');
   });
+  it('the picture box opens the face picker; the chosen clay face goes on the card and is kept', () => {
+    render(<CardMaker unit={unitById('g5u1')} onBack={() => {}} onComic={() => {}} />);
+    fireEvent.click(screen.getByRole('button', { name: 'Choose a face for the card' }));
+    const dlg = screen.getByRole('dialog', { name: 'Choose a face' });
+    expect(dlg.querySelectorAll('.tp-face').length).toBeGreaterThan(30);
+    fireEvent.click(screen.getByRole('button', { name: 'ninja (忍者)' }));
+    expect(screen.queryByRole('dialog', { name: 'Choose a face' })).toBeNull();
+    expect(document.querySelector('.tp-mine .tp-face-main')).toBeTruthy();
+    expect(said).toContain('ninja');
+    expect(Object.values(localStorage).some((v) => String(v).includes('"face":"ninja"'))).toBe(true);
+  });
   it('drops a dragged chip on the blank under the finger', () => {
     render(<CardMaker unit={unitById('g6u4')} onBack={() => {}} onComic={() => {}} />);
     const target = document.querySelector('[data-slot="food"]');

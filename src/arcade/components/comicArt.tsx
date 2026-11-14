@@ -88,13 +88,13 @@ const foxHat = null;
 
 export function Actor({ c, i }) {
   const dir = c.flip ? -1 : 1;
-  const holdAt = { x: c.x + dir * (c.who === 'tsu' ? 46 : 36), y: FLOOR - (c.who === 'tsu' ? 58 : 74) };
+  const holdAt = { x: c.x + dir * (c.who === 'tsu' ? 42 : 36), y: FLOOR - (c.who === 'tsu' ? 50 : 74) };
   const held = c.hold ? <PropAt k={c.hold} x={holdAt.x} y={holdAt.y} s={c.hold === 'card' ? 1.05 : 0.95} /> : null;
   if (c.who === 'tsu') {
     const pose = c.hold === 'gift' ? MOOD_POSE.gift : MOOD_POSE[c.mood || 'smile'] || MOOD_POSE.smile;
     return (<g>
-      <TsuPic x={c.x} y={FLOOR} h={124} pose={pose} flip={!!c.flip && pose === MOOD_POSE.point} cls={'pc-bob'} />
-      {c.cap && <g transform={`translate(${c.x} ${FLOOR - 128})`}>{capHat}</g>}
+      <TsuPic x={c.x} y={FLOOR} h={104} pose={pose} flip={!!c.flip && pose === MOOD_POSE.point} cls={'pc-bob'} />
+      {c.cap && <g transform={`translate(${c.x} ${FLOOR - 108})`}>{capHat}</g>}
       {c.hold !== 'gift' && held}
     </g>);
   }

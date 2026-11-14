@@ -94,7 +94,7 @@
 .tp-book-left h3{ margin:.4rem 0 0; font:800 clamp(1.2rem,2.8vw,1.7rem)/1.15 var(--tp-display); }
 .tp-book-left h3 span{ display:block; font-size:.6em; opacity:.7; }
 .tp-book-sub{ margin:0; font-size:.85rem; color:#6B6478; }
-.tp-book-photo{ align-self:center; width:min(70%, 200px); padding:8px 8px 18px; background:#fff; box-shadow:0 4px 10px rgba(0,0,0,.18); rotate:-3deg; }
+.tp-book-photo{ align-self:center; width:min(80%, 210px); padding:8px 8px 18px; background:#fff; box-shadow:0 4px 10px rgba(0,0,0,.18); rotate:-3deg; }
 .tp-book-photo svg{ display:block; width:100%; background:linear-gradient(#D9CCF5,#BFE3F5); }
 .tp-book.g6 .tp-book-photo svg{ background:linear-gradient(#BFE3F5,#CDEBB0); }
 .tp-book-note{ margin:0; font-size:.85rem; line-height:1.5; }
@@ -253,3 +253,36 @@
 /* 🎛️ calm: no moves */
 .tp-calm *, .tp-calm{ animation:none !important; transition:none !important; }
 @media (prefers-reduced-motion: reduce){ .tp *, .tp{ animation:none !important; transition:none !important; } }
+
+/* ⛶ full screen button (all planet screens) */
+.tp-full{ flex:none; width:44px; padding:0 !important; font-size:1.15rem; background:var(--tp-paper) !important; color:var(--tp-ink) !important; }
+.tp-show-btns{ display:flex; gap:.4rem; }
+/* 📖 the comic page fits the screen on tablets / laptops / the TV: 2 × 2 panels sized by the screen's height */
+@media (min-width:641px){ .tp-page{ max-width:min(1100px, calc((100svh - 11.5rem) * 1.25 + 2.2rem)); } .tp-goal, .tp-bar, .tp-comic-act{ max-width:min(1100px, calc((100svh - 11.5rem) * 1.25 + 2.2rem)); } }
+.tp-comic .tp-goal{ margin-bottom:.4rem; padding:.3rem .8rem; }
+.tp-comic .tp-comic-act{ margin-top:.5rem; }
+/* 🙂 the card's face: the picture box is a button on my card; the face picker */
+.tp-card-pic.is-tap{ border:0; padding:0; cursor:pointer; font:inherit; color:inherit; outline-offset:3px; }
+.tp-card-pic.is-tap:hover, .tp-card-pic.is-tap:focus-visible{ outline:3px solid #F5B400; }
+.tp-clay{ display:block; width:100%; height:100%; object-fit:contain; }
+.tp-clay-emo{ display:grid; place-items:center; font-size:2.2rem; line-height:1; }
+.tp-card-pic .tp-face-main{ width:84%; height:84%; }
+.tp-card-pic .tp-face-main.tp-clay-emo{ font-size:max(40px, 16cqw); }
+.tp-face-badge{ overflow:hidden; padding:4%; }
+.tp-face-hint{ position:absolute; left:50%; bottom:6%; translate:-50% 0; white-space:nowrap; padding:.15rem .5rem; border-radius:999px; background:#fff; box-shadow:0 2px 6px rgba(0,0,0,.18);
+  font:800 max(10px, 2.6cqw)/1.2 var(--tp-display); color:#1E2A4A; animation:tp-glow 1.4s steps(4) infinite; }
+.tp-face-hint [lang=ja]{ font-weight:700; font-size:.85em; color:#6B6478; }
+.tp-faces{ position:fixed; inset:0; z-index:2147482560; display:grid; place-items:center; padding:.6rem; background:rgba(20,16,50,.55); animation:tp-in .2s ease-out both; }
+.tp-faces-box{ width:min(100%, 760px); max-height:calc(100svh - 1.2rem); overflow:auto; padding:.8rem 1rem 1rem; border-radius:20px; background:var(--tp-paper); box-shadow:0 18px 40px rgba(0,0,0,.45); }
+.tp-faces-top{ position:sticky; top:-.8rem; z-index:1; display:flex; align-items:center; justify-content:space-between; gap:.5rem; margin:-.8rem -1rem .3rem; padding:.7rem 1rem .4rem; background:var(--tp-paper); }
+.tp-faces-top b{ font:800 1.2rem/1.2 var(--tp-display); }
+.tp-faces-top [lang=ja]{ font-size:.75em; opacity:.75; }
+.tp-faces-top .tp-pick-x{ position:static; }
+.tp-faces h4{ margin:.6rem 0 .35rem; font:800 .95rem/1.2 var(--tp-display); }
+.tp-faces h4 [lang=ja]{ font-size:.8em; opacity:.7; }
+.tp-faces-grid{ display:grid; grid-template-columns:repeat(auto-fill, minmax(84px, 1fr)); gap:.45rem; }
+.tp-face{ display:flex; flex-direction:column; align-items:center; gap:.15rem; padding:.4rem .2rem .35rem; border:2.5px solid #E1D9F2; border-radius:16px; background:#fff; cursor:pointer; font:700 .8rem/1.1 var(--tp-display); color:#2B2F3A; }
+.tp-face .tp-clay{ width:58px; height:58px; }
+.tp-face:hover, .tp-face:focus-visible{ border-color:#F5B400; transform:translateY(-2px); outline:none; }
+.tp-face.on{ border-color:#43A047; background:#EAF7EA; }
+.tp-face-none{ margin-top:.8rem; }

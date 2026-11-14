@@ -8,6 +8,25 @@ import { speakLine, stopSpeech } from '../lib/speech';
 import { sfx } from '../lib/sfx';
 import { store } from '../lib/core';
 
+/* ⛶ Full screen (2026-11-14): the whole page goes full screen (the planet covers it), on every planet screen.
+   Hidden where the browser cannot do it (iPhone Safari). Leaving the planet also leaves full screen. */
+const R = () => document.documentElement;
+export const canFull = () => { try { return !!(R().requestFullscreen || R().webkitRequestFullscreen); } catch { return false; } };
+export const isFull = () => !!(document.fullscreenElement || document.webkitFullscreenElement);
+export function setFull(on) {
+  try {
+    if (on && !isFull()) { const p = R().requestFullscreen ? R().requestFullscreen({ navigationUI: 'hide' }) : R().webkitRequestFullscreen(); if (p && p.catch) p.catch(() => {}); }
+    if (!on && isFull()) { const p = document.exitFullscreen ? document.exitFullscreen() : document.webkitExitFullscreen(); if (p && p.catch) p.catch(() => {}); }
+  } catch { /* not allowed here */ }
+}
+export function FullBtn() {
+  const [on, setOn] = useState(() => (typeof document !== 'undefined' ? isFull() : false));
+  useEffect(() => { const f = () => setOn(isFull()); document.addEventListener('fullscreenchange', f); document.addEventListener('webkitfullscreenchange', f); return () => { document.removeEventListener('fullscreenchange', f); document.removeEventListener('webkitfullscreenchange', f); }; }, []);
+  if (!canFull()) return null;
+  return (<button type="button" className="u-btn tp-full" onClick={() => setFull(!on)} aria-pressed={on} aria-label={on ? 'Leave full screen' : 'Full screen'} title={on ? 'Leave full screen · 全画面をやめる' : 'Full screen · 全画面'}>
+    <span aria-hidden="true">{on ? '🗗' : '⛶'}</span></button>);
+}
+
 const NAME = { tsu: 'Tsunagi', zib: 'Zib', pip: 'Pip', blorp: 'Blorp', fox: 'Mr. Fox', tora: 'Tora', pan: 'Pan', kiki: 'Kiki', momo: 'Momo', cam: 'Cam', nar: '' };
 
 /** where each bubble goes in its panel (percent of the panel) and where its tail points */
@@ -74,6 +93,7 @@ export default function PlanetComic({ unit, onBack, onCard }) {
       <button ref={top} type="button" className="u-btn tp-back" onClick={() => { run.current++; stopSpeech(); onBack(); }}>← <span>Album</span></button>
       <div className="tp-bar-title"><b>Unit {unit.n} · {unit.title}</b><span>“{unit.comic.title}” <span lang="ja">{unit.comic.titleJa}</span></span></div>
       <button type="button" className={'u-btn tp-ja' + (ja ? ' on' : '')} onClick={toggleJa} aria-pressed={ja} title="日本語の訳を表示 / かくす">あ</button>
+      <FullBtn />
     </div>
     <p className="tp-goal" lang="ja">🎯 {unit.goalJa}</p>
     <div className="tp-page">
