@@ -866,7 +866,7 @@ window.THREE = THREE;
   const COPY = {
     mark: 'KAKASHI',                    // the wordmark: set above the line in the lock-up
     line: ['On watch for', '# hours.'], // the one line of copy; '#' is the counter
-    count: 24, unit: 'HOURS ON WATCH',           // what the counter runs to while the light goes round, and its label
+    count: 24, unit: 'HOURS',           // what the counter runs to while the light goes round, and its label
   };
   const FINISH = { cloth: '#2f4b8f', patch: '#a9792f', burlap: '#d6c7a2', straw: '#d9b45c', hat: '#c9a24f', band: '#6a1f19', wood: '#6a4a2c', thread: '#1d130c', stalk: '#a39b46', grain: '#e2b14c', button: '#0a0a0c' };
 
@@ -885,6 +885,17 @@ window.THREE = THREE;
   /** the clock for this many hours on watch: 6 AM + hours, 12-hour style */
   // +0.15: the clock flips halfway through the counter's digit roll, so both change together
   const clockAt = (hours) => { const h24 = (6 + Math.floor(hours + 0.15)) % 24; const h12 = h24 % 12 || 12; return h12 + (h24 < 12 ? ' AM' : ' PM'); };
+  // the bottom line during the day (2026-11-14): WHAT KAKASHI HAS SEEN, in words — no second number to fight the clock.
+  // Times follow the picture: the sparrow flies in at BIRD.arrive, the sun sets at Evening, the moon comes at Night.
+  const SEEN = [
+    { t: 0, line: 'The sun came up over the rice field.' },
+    { t: 1.35, line: 'Bees and butterflies flew by.' },
+    { t: 2.95, line: 'A little sparrow flew in to say hello.' },
+    { t: 4.2, line: 'The orange sun went down.' },
+    { t: 5.3, line: 'The sparrow fell asleep.' },
+    { t: 6.15, line: 'The moon and the stars came out.' },
+    { t: 6.85, line: 'All night, Kakashi kept watch.' },
+  ];
   const BIRD = { arrive: 3.0, land: 3.58, wake: 8.2, leave: 8.42 };   // the sparrow: flies in at noon, stays the evening and the night, leaves at dawn
   const hoursAt = (K, t) => COPY.count * K.seg(t, DAY[0], DAY[1]);
   const nightAt = (K, t) => K.seg(t, 5.7, 6.5) * (1 - K.seg(t, 8.0, 8.8));   // how far the sky is into the night
@@ -1324,14 +1335,29 @@ window.THREE = THREE;
         ctx.save(); ctx.beginPath(); ctx.rect(0, y - size * 1.05, 1920, size * 1.32); ctx.clip(); ctx.globalAlpha = Math.min(1, e * 1.6); ctx.translate(0, (1 - e) * size * 0.7); draw(); ctx.restore();
       };
       // the time of day, top left: the old word slides up out of its slot while the new one rises into it
-      const phase = (ctx, t) => {
-        PHASES.forEach((p, i) => {
-          const tOut = PHASES[i + 1] ? PHASES[i + 1].t : LOCK - 0.25, inE = i === 0 ? 1 : K.seg(t, p.t, p.t + 0.7, K.ease.outQuint), outE = K.seg(t, tOut, tOut + 0.5, K.ease.in);
-          if (inE <= 0 || outE >= 1) return;
-          ctx.save(); ctx.beginPath(); ctx.rect(90, 70, 900, 230); ctx.clip();
-          ctx.translate(0, (1 - inE) * 90 - outE * 90); ctx.globalAlpha = Math.min(1, inE * 1.6) * (1 - outE);
-          ctx.textAlign = 'left'; ctx.textBaseline = 'alphabetic'; ctx.fillStyle = `rgb(${INK})`; ctx.font = '600 120px "Inter"'; ctx.letterSpacing = '-2px'; ctx.fillText(p.word, 112, 196); ctx.letterSpacing = '0px';
-          ctx.font = '500 46px "Space Grotesk"'; ctx.letterSpacing = '9px'; ctx.fillStyle = `rgba(${INK},0.78)`; ctx.fillText(clockAt(Math.max(p.h, Math.min(hoursAt(K, t), (PHASES[i + 1] ? PHASES[i + 1].h : 24) - 0.2))), 116, 262); ctx.letterSpacing = '0px';
+      // words take turns: each one leaves (0.4 s, ending exactly at the next one's start), then the next one comes in.
+      // Nothing overlaps (2026-11-14: Morning and Noon used to cross-fade on top of each other).
+      const turns = (list, t, end, draw) => list.forEach((p, i) => {
+        const tNext = list[i + 1] ? list[i + 1].t : end;
+        const inE = i === 0 ? 1 : K.seg(t, p.t, p.t + 0.55, K.ease.outQuint), outE = K.seg(t, tNext - 0.4, tNext, K.ease.in);
+        if (inE <= 0 || outE >= 1) return;
+        draw(p, i, inE, outE);
+      });
+      const phase = (ctx, t) => turns(PHASES, t, LOCK - 0.25, (p, i, inE, outE) => {
+        ctx.save(); ctx.beginPath(); ctx.rect(90, 70, 1100, 230); ctx.clip();
+        ctx.translate(0, (1 - inE) * 90 - outE * 90); ctx.globalAlpha = Math.min(1, inE * 1.6) * (1 - outE);
+        ctx.textAlign = 'left'; ctx.textBaseline = 'alphabetic'; ctx.fillStyle = `rgb(${INK})`; ctx.font = '600 120px "Inter"'; ctx.letterSpacing = '-2px'; ctx.fillText(p.word, 112, 196); ctx.letterSpacing = '0px';
+        ctx.font = '500 46px "Space Grotesk"'; ctx.letterSpacing = '9px'; ctx.fillStyle = `rgba(${INK},0.78)`; ctx.fillText(clockAt(Math.max(p.h, Math.min(hoursAt(K, t), (PHASES[i + 1] ? PHASES[i + 1].h : 24) - 0.2))), 116, 262); ctx.letterSpacing = '0px';
+        ctx.restore();
+      });
+      const seen = (ctx, t, H) => {
+        ctx.save(); ctx.textAlign = 'left'; ctx.textBaseline = 'alphabetic';
+        ctx.font = '500 34px "Space Grotesk"'; ctx.letterSpacing = '8px'; ctx.fillStyle = `rgba(${INK},0.72)`; ctx.fillText('WHAT KAKASHI HAS SEEN', 116, H - 196); ctx.letterSpacing = '0px';
+        ctx.restore();
+        turns(SEEN, t, LOCK - 0.25, (p, i, inE, outE) => {
+          ctx.save(); ctx.beginPath(); ctx.rect(90, H - 186, 1500, 96); ctx.clip();
+          ctx.translate(0, (1 - inE) * 60 - outE * 60); ctx.globalAlpha = Math.min(1, inE * 1.6) * (1 - outE);
+          ctx.textAlign = 'left'; ctx.textBaseline = 'alphabetic'; ctx.fillStyle = `rgb(${INK})`; ctx.font = '500 56px "Inter"'; ctx.letterSpacing = '-1px'; ctx.fillText(p.line, 112, H - 114); ctx.letterSpacing = '0px';
           ctx.restore();
         });
       };
@@ -1348,13 +1374,12 @@ window.THREE = THREE;
         overlay(ctx, t, W, H) {
           ctx.scale(W / 1920, H / 1080); W = 1920; H = 1080;   // the layout below is drawn for 1920 x 1080 whatever the render size
           const hours = hoursAt(K, t);
-          // during the day: the time of day, top left, and the counter, bottom left
+          // during the day: the time of day, top left, and what Kakashi has seen, bottom left (the counter only comes back in the end title)
           const a = 1 - K.seg(t, LOCK - 0.5, LOCK - 0.1);
           if (a > 0) {
             ctx.save(); ctx.globalAlpha = a; phase(ctx, t);
             ctx.fillStyle = `rgb(${INK})`; ctx.textBaseline = 'alphabetic';
-            ctx.font = '300 132px "Inter"'; const w = counter(ctx, hours, 112, H - 118, 132);
-            ctx.font = '500 46px "Space Grotesk"'; ctx.letterSpacing = '9px'; ctx.textAlign = 'left'; ctx.fillStyle = `rgba(${INK},0.78)`; ctx.fillText(COPY.unit, 112 + w + 26, H - 122); ctx.letterSpacing = '0px';
+            seen(ctx, t, H);
             ctx.fillStyle = `rgba(${INK},0.22)`; ctx.fillRect(116, H - 86, 420, 3); ctx.fillStyle = `rgb(${INK})`; ctx.fillRect(116, H - 86, 420 * hours / COPY.count, 3);   // how far round the day is
             ctx.restore();
           }
