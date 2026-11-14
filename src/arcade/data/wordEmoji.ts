@@ -52,6 +52,7 @@ const MAP: Record<string, string> = {
   "amazing": "😲",
   "ambulance": "🚑",
   "america": "🇺🇸🦅",
+  "antarctica": "🐧",
   "american football": "🏈",
   "amphora": "🏺",
   "amulet": "🧿",

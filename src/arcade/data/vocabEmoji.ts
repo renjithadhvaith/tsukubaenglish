@@ -133,6 +133,17 @@ export const VOCAB_ART: Record<string, VocabArt> = {
   'exciting': { file: 'adj-exciting', kind: 'quality', emoji: ['🎉'], ja: ['興奮させるような'], alt: 'two children on a roller coaster' },
   'fun': { file: 'idea-fun', kind: 'concept', emoji: ['😄'], alt: 'a child laughing on a slide' },
   'old': { file: 'adj-old', kind: 'quality', emoji: ['🏚️'], alt: 'an old patched teddy bear' },
+  /* 🌍 the continents (Nov 2026): real continent maps, not just an animal. Each is the continent's shape on a
+     little globe, with a clay friend beside it — the kangaroo stays, standing next to Australia where he belongs.
+     The emoji lists carry the OLD wordEmoji pictures too, so teacher quizzes saved earlier still swap in. */
+  'africa': { file: 'place-africa', kind: 'place', emoji: ['🌍'], alt: 'the shape of Africa on a globe, with a giraffe' },
+  'asia': { file: 'place-asia', kind: 'place', emoji: ['🌏'], alt: 'the shape of Asia on a globe, with a panda' },
+  'europe': { file: 'place-europe', kind: 'place', emoji: ['🏰'], alt: 'the shape of Europe on a globe, with a little castle' },
+  'oceania': { file: 'place-oceania', kind: 'place', emoji: ['🦘', '🌏'], alt: 'Australia and New Zealand on a globe, with a kangaroo' },
+  'north america': { file: 'place-north-america', kind: 'place', emoji: ['🇺🇸🗽', '🗽', '🌎'], alt: 'the shape of North America on a globe, with a brown bear' },
+  'south america': { file: 'place-south-america', kind: 'place', emoji: ['🦙', '🌎'], alt: 'the shape of South America on a globe, with a llama' },
+  /* (place-antarctica.svg is drawn and shipped too, but antarctica is not a unit word yet, and this registry
+     lists unit words only — the data tests check that. Add the line back when a unit teaches it.) */
   /* 🏫 places and play */
   'bookstore': { file: 'place-bookstore', kind: 'place', emoji: ['📖'], alt: 'a bookstore with books in the window' },
   'playground': { file: 'place-playground', kind: 'place', emoji: ['🏃'], alt: 'a school playground with a track and a goal' },
