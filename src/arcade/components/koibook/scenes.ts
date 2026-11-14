@@ -720,16 +720,56 @@ function filmScreen(a, cx, cy) {
     x.fillStyle = SHU; x.fill(); x.restore(); });
   sparkles(x, cx + 250, cy - 150, life, 70);
 }
+/** a night tree with a side branch, and the sparrow asleep on it: round, tucked in, eyes shut, little feet on the branch */
+function sleepTree(a, cx, base, h) {
+  const { fill, line, x, life } = a;
+  /* trunk */
+  const tr = [[cx - h * 0.06, base], [cx + h * 0.06, base], [cx + h * 0.045, base - h * 0.5], [cx - h * 0.045, base - h * 0.5]];
+  fill((p) => block(x, tr, '#6B4E33', p)); line((p) => brush(x, [tr[0], tr[3]], h * 0.03, p, { a: 0.5 }));
+  /* crown: dark night leaves */
+  const cr = smooth(ellipse(cx, base - h * 0.72, h * 0.34, h * 0.28, 0, 9), true, 6);
+  fill((p) => block(x, cr, lg(x, 0, base - h, 0, base - h * 0.45, [[0, '#4F7F57'], [1, '#2C4F3A']]), p));
+  line((p) => brush(x, cr, h * 0.025, p, { closed: true, wob: 0.3 }));
+  /* the branch, reaching left toward Kakashi */
+  const bx0 = cx - h * 0.02, by0 = base - h * 0.4, bx1 = cx - h * 0.42, by1 = base - h * 0.47;
+  line((p) => brush(x, [[bx0, by0], [(bx0 + bx1) / 2, by0 - h * 0.035], [bx1, by1]], h * 0.035, p, { color: '#6B4E33' }));
+  line((p) => brush(x, [[bx1 + h * 0.06, by1 - h * 0.01], [bx1 + h * 0.02, by1 - h * 0.07]], h * 0.018, p, { color: '#6B4E33' }));
+  fill((p) => block(x, ellipse(bx1 + h * 0.02, by1 - h * 0.09, h * 0.035, h * 0.022, -0.6), '#3F6B45', p));
+  /* the sleeping sparrow, sitting ON the branch (its feet touch it) */
+  const S = h * 0.42, sx = bx1 + h * 0.17, breathe = 1 + Math.sin(life * 1.6) * 0.025;
+  const sy = by1 - h * 0.01 - S * 0.2;
+  const P = (u, v) => [sx + u * S, sy + v * S * breathe];
+  fill((p) => { const e = ease(p); x.save(); x.globalAlpha *= e; x.strokeStyle = '#C9933A'; x.lineWidth = S * 0.025; x.lineCap = 'round';
+    [-0.07, 0.07].forEach((u) => { x.beginPath(); x.moveTo(...P(u, 0.17)); x.lineTo(...P(u, 0.24)); x.stroke(); }); x.restore(); });
+  const body = smooth([[-0.3, 0.06], [-0.24, -0.14], [0, -0.22], [0.22, -0.14], [0.28, 0.06], [0.16, 0.2], [-0.16, 0.2]].map(([u, v]) => P(u, v)), true, 6);
+  fill((p) => block(x, body, '#6D7FA8', p));
+  fill((p) => block(x, smooth([[-0.16, 0.08], [0.06, 0.02], [0.2, 0.1], [0.1, 0.2], [-0.12, 0.2]].map(([u, v]) => P(u, v)), true, 5), '#F2E6C8', p));
+  const wing = smooth([[-0.24, -0.04], [-0.04, -0.12], [0.08, 0.02], [-0.14, 0.12]].map(([u, v]) => P(u, v)), true, 5);
+  fill((p) => block(x, wing, '#55678F', p)); line((p) => brush(x, wing, S * 0.02, p, { closed: true, a: 0.7 }));
+  line((p) => brush(x, body, Math.max(2, S * 0.025), p, { closed: true, wob: 0.2 }));
+  fill((p) => { const e = ease(p); if (e < 0.5) return; x.save(); x.globalAlpha *= e;
+    /* shut eye: a small sleepy curve, and the beak tucked down */
+    x.strokeStyle = INK; x.lineWidth = S * 0.03; x.lineCap = 'round';
+    x.beginPath(); x.arc(...P(0.12, -0.08), S * 0.045, 0.2, Math.PI - 0.2); x.stroke();
+    x.beginPath(); x.moveTo(...P(0.25, -0.06)); x.lineTo(...P(0.34, 0.0)); x.lineTo(...P(0.24, 0.02)); x.closePath(); x.fillStyle = '#E8B24A'; x.fill();
+    x.restore(); });
+  return { zx: sx + S * 0.15, zy: sy - S * 0.5 };
+}
+/** the perched sparrow's little feet, so at noon it clearly SITS on the arm (not flies) */
+function sparrowFeet({ fill, x }, cx, cy, h) {
+  fill((p) => { const e = ease(p); x.save(); x.globalAlpha *= e; x.strokeStyle = '#C9933A'; x.lineWidth = h * 0.03; x.lineCap = 'round';
+    [-0.08, 0.06].forEach((u) => { x.beginPath(); x.moveTo(cx + u * h, cy + h * 0.27); x.lineTo(cx + u * h, cy + h * 0.36); x.stroke(); }); x.restore(); });
+}
 export const KAKASHI_SCENES = [
   /* 1. sunrise */
   (a) => { sky(a, 300, '#B86A4A'); sun(a, 950, 250, 64); a.fill((p) => sparkles(a.x, 950, 250, a.life, 110 * ease(p)));
     tsukuba(a, 260, 420, 180, 0.8); paddy(a, 420); kakashiPic(a, 640, 660, 420); inkText(a, 'おはよう', 220, 180, 62, -0.08); },
   /* 2. noon: the sparrow lands */
   (a) => { sky(a, 280); sun(a, 600, 120, 58); clouds(a, 200, [220, 980]); paddy(a, 430);
-    kakashiPic(a, 560, 660, 420); sparrowPic(a, 700, 400, 150, 'perch', { flip: true }); inkText(a, 'チチッ', 880, 260, 58, 0.1); },
+    kakashiPic(a, 560, 660, 420); sparrowFeet(a, 700, 330, 140); sparrowPic(a, 700, 330, 140, 'perch', { flip: true }); inkText(a, 'チチッ', 880, 230, 58, 0.1); },
   /* 3. night */
-  (a) => { sky(a, 430, '#1C2250'); fill_moon(a, 980, 150, 70); a.fill((p) => sparkles(a.x, 300, 170, a.life, 90 * ease(p)));
-    paddy(a, 450); kakashiPic(a, 600, 660, 420); sparrowPic(a, 740, 420, 140, 'perch', { flip: true }); inkText(a, 'Zzz', 860, 300, 56, 0.12); },
+  (a) => { sky(a, 430, '#1C2250'); fill_moon(a, 700, 120, 62); a.fill((p) => sparkles(a.x, 240, 170, a.life, 90 * ease(p)));
+    paddy(a, 450); kakashiPic(a, 430, 660, 420); { const z = sleepTree(a, 960, 640, 440); inkText(a, 'Zzz', z.zx - 170, z.zy - 10, 52, 0.12); } },
   /* 4. the cinema page (tap the screen → the real film plays) */
   (a) => { sky(a, 240, '#3A3156'); paddy(a, 560); filmScreen(a, KAKASHI_TAP.cx, KAKASHI_TAP.cy); },
 ];
