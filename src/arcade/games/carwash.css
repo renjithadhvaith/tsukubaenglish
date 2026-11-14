@@ -1,0 +1,93 @@
+/* 🚗 Colour Car Wash — all movement is transform/opacity only (cheap on school tablets and the classroom TV). */
+.cw{ display:flex; flex-direction:column; gap:.6rem; }
+.cw-bar{ display:flex; align-items:center; gap:.5rem; flex-wrap:wrap; }
+.cw-q{ margin:0; font-size:1.25rem; font-weight:700; flex:1; min-width:200px; }
+.cw-q [lang=ja]{ font-size:.85em; opacity:.75; font-weight:600; margin-left:.35em; }
+.cw-word{ font-size:1.25em; letter-spacing:.02em; }
+.cw-count{ font-weight:800; opacity:.7; }
+.cw-btn-t{ font-size:.85em; }
+
+.cw-scene{ position:relative; border-radius:22px; overflow:hidden; background:#CDEBF7; box-shadow:0 4px 14px rgba(26,35,80,.12); }
+.cw-svg{ display:block; width:100%; height:auto; }
+
+/* ---------- the car's trip across the scene ---------- */
+/* the car group is 320 wide; its centre line is the wash arch (x=400 → translate 240) */
+.cw-carpos{ transform:translate(240px,172px); }
+.cw-in .cw-carpos{ animation:cwIn 1.1s cubic-bezier(.22,.9,.3,1) both; }
+.cw-out .cw-carpos{ animation:cwOut 1.1s cubic-bezier(.6,0,.8,.4) both; }
+@keyframes cwIn{ from{ transform:translate(-360px,172px); } to{ transform:translate(240px,172px); } }
+@keyframes cwOut{ from{ transform:translate(240px,172px); } to{ transform:translate(860px,172px); } }
+
+/* wheels spin while the car moves (and slowly during the wash) */
+.cw-spin{ transform-box:fill-box; transform-origin:center; }
+.cw-in .cw-spin, .cw-out .cw-spin{ animation:cwSpin .5s linear infinite; }
+.cw-wash .cw-spin{ animation:cwSpin 2.4s linear infinite; }
+@keyframes cwSpin{ to{ transform:rotate(360deg); } }
+
+/* the body bounces on its springs while rolling */
+.cw-in .cw-bounce, .cw-out .cw-bounce{ animation:cwBounce .34s ease-in-out infinite; }
+@keyframes cwBounce{ 0%,100%{ transform:translateY(0); } 50%{ transform:translateY(-5px); } }
+
+/* wrong answer: the wheels (whole car) wobble */
+.cw-wob{ animation:cwWob .55s ease-in-out; transform-origin:160px 168px; }
+@keyframes cwWob{ 0%,100%{ transform:rotate(0); } 20%{ transform:rotate(-3deg); } 45%{ transform:rotate(3deg); } 70%{ transform:rotate(-2deg); } }
+
+/* ---------- parallax: strips slide only while the car moves ---------- */
+.cw-par{ will-change:transform; }
+.cw-moving .cw-par-far > g{ animation:cwPar 9s linear infinite; }
+.cw-moving .cw-par-near > g{ animation:cwPar 4.5s linear infinite; }
+.cw-moving .cw-par-road rect{ animation:cwRoad 1.1s linear infinite; }
+@keyframes cwPar{ to{ transform:translateX(-800px); } }
+@keyframes cwRoad{ to{ transform:translateX(-110px); } }
+
+/* the hanging wash strips sway all the time (tiny, cheap) */
+.cw-strip{ transform-box:fill-box; transform-origin:top center; animation:cwSway 2.2s ease-in-out infinite; }
+@keyframes cwSway{ 0%,100%{ transform:rotate(4deg); } 50%{ transform:rotate(-4deg); } }
+
+/* ---------- the wash ---------- */
+.cw-body-paint{ transition:fill .9s ease .3s; }
+.cw-dirt{ transition:opacity .8s ease .2s; }
+.cw-washed .cw-dirt{ opacity:0; }
+.cw-sponge{ animation:cwScrub 1.4s ease-in-out both; }
+@keyframes cwScrub{
+  0%{ transform:translate(40px,40px) rotate(-14deg); opacity:0; }
+  12%{ opacity:1; }
+  30%{ transform:translate(90px,120px) rotate(10deg); }
+  50%{ transform:translate(200px,80px) rotate(-12deg); }
+  70%{ transform:translate(260px,130px) rotate(10deg); }
+  92%{ opacity:1; }
+  100%{ transform:translate(300px,50px) rotate(-8deg); opacity:0; }
+}
+.cw-bub{ animation:cwBub 1.3s ease-out both; transform-box:fill-box; transform-origin:center; }
+@keyframes cwBub{
+  0%{ transform:translate(0,30px) scale(.3); opacity:0; }
+  25%{ opacity:.95; }
+  100%{ transform:translate(var(--bx,0),-120px) scale(1); opacity:0; }
+}
+.cw-puff{ animation:cwPuff 1.2s ease-out infinite; transform-box:fill-box; transform-origin:center; }
+@keyframes cwPuff{ 0%{ transform:translate(0,0) scale(.4); opacity:.8; } 100%{ transform:translate(-56px,-26px) scale(1.5); opacity:0; } }
+
+/* ---------- the buckets ---------- */
+.cw-buckets{ display:grid; grid-template-columns:repeat(5,1fr); gap:.55rem; }
+.cw-bucket{ display:flex; flex-direction:column; align-items:center; gap:.1rem; padding:.45rem .2rem .35rem; border-radius:18px;
+  border:2px solid rgba(255,255,255,.8); background:var(--u-card,#fff); cursor:pointer; box-shadow:0 3px 8px rgba(26,35,80,.12);
+  transition:transform .12s ease; }
+.cw-bucket:not(:disabled):hover{ transform:translateY(-3px); }
+.cw-bucket:not(:disabled):active{ transform:scale(.94); }
+.cw-bucket:disabled{ cursor:default; opacity:.85; }
+.cw-bucket.bad{ animation:cwWob .5s ease-in-out; }
+.cw-bucket.good{ outline:4px solid #2DB35D; outline-offset:2px; }
+.cw-bucket-svg{ width:min(14vw,74px); height:auto; display:block; }
+.cw-bucket-w{ font-weight:800; font-size:.85rem; min-height:1.1em; line-height:1.1; }
+
+/* 📺 TV: bigger everything for the back row */
+.cw-tv .cw-buckets{ grid-template-columns:repeat(10,1fr); }
+.cw-tv .cw-bucket-svg{ width:min(8vw,96px); }
+.cw-tv .cw-q{ font-size:1.7rem; }
+.cw-tv .cw-bucket-w{ font-size:1.05rem; }
+@media (max-width:640px){ .cw-buckets{ grid-template-columns:repeat(5,1fr); } .cw-bucket-w{ font-size:.75rem; } }
+
+@media (prefers-reduced-motion: reduce){
+  .cw-carpos, .cw-in .cw-carpos, .cw-out .cw-carpos, .cw-spin, .cw-bounce, .cw-strip, .cw-par > g, .cw-par rect, .cw-sponge, .cw-bub, .cw-puff{ animation:none !important; }
+  .cw-in .cw-carpos{ transform:translate(240px,172px); }
+}

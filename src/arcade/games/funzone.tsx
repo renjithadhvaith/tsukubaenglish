@@ -15,6 +15,7 @@ import { useLocks } from '../lib/locks';
 import { sectionOpenForClass } from '../lib/sections';
 import { say, speakLine } from '../lib/speech';
 import { sfx } from '../lib/sfx';
+import { GameMusic } from './gamemusic'; /* 🎵 the Fun Zone page mounts each game's tune itself (it is not the unit game page) */
 import './funzone.css';
 import { PaintSplat, SnowballFort } from './funzone2';
 import { BlockQuest } from './funzone4';
@@ -1260,7 +1261,7 @@ export function FunZone() {
         <label className="u-sel">Grade <select value={gid} onChange={e => { setGid(e.target.value); store.set('fun.grade', e.target.value); setResult(null); }}>{grades.map(([g, l]) => <option key={g} value={g}>{l}</option>)}</select></label>
         {!G && fzUnits.length > 0 && <label className="u-sel">Questions <select value={sc} onChange={e => setScope(e.target.value)}><option value="grade">Whole grade</option>{fzUnits.map(u => <option key={u.id} value={u.id}>{u.label}</option>)}</select></label>}
       </div>
-      {G && <FzTeacher id={game!} gid={gid} uid="" scope={sc} setScope={setScope} units={fzUnits} />}
+      {G && <><GameMusic game={game!} tab="Fun" /><FzTeacher id={game!} gid={gid} uid="" scope={sc} setScope={setScope} units={fzUnits} /></>}
       <DemoRibbon />
       {!G && <div className="fz-list">{Object.entries(FUN_GAMES).map(([id, x]) => <button key={id} className="fz-pick" onClick={() => { setGame(id); setResult(null); setRunKey(k => k + 1); }}><span className="fz-emo">{x.emoji}</span><b>{x.name}</b><span className="u-small">{x.desc}</span><span className="u-small" lang="ja">{FUN_JA[id]}</span><span className="u-small">🏆 best: {bestOf(id, gid)[0] ? `${bestOf(id, gid)[0].score} (${bestOf(id, gid)[0].name})` : '—'}</span></button>)}</div>}
       {G && !result && (bank.ok ? <G.C key={runKey} hooks={hooks} grade={+gid.slice(1)} {...(game === 'keygrab' ? { items: sc === 'grade' ? gradeItems(gid) : unitItemsFor(gid, sc), sents: sc === 'grade' ? gradeSents(gid) : unitSentsFor(gid, sc) } : {})} /> : <p className="u-msg">Not enough words for this grade yet.</p>)}
