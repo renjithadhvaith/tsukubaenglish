@@ -250,6 +250,47 @@ export const VOCAB_ART: Record<string, VocabArt> = {
   'camping': { file: 'play-camping', kind: 'action', emoji: ['⛺'], ja: ['キャンプ（生活）'], alt: 'a tent and a campfire under the stars' },
   'fishing': { file: 'play-fishing', kind: 'action', emoji: ['🎣'], alt: 'a child catching a fish with a fishing rod' },
   'jogging': { file: 'play-jogging', kind: 'action', emoji: ['🏃'], alt: 'a child jogging in the park' },
+  /* Batch 11 (2026-11-15): Grade 5 Body (magnifier close-ups like body-head) and Fun and play */
+  'hair': { file: 'body-hair', kind: 'body', emoji: ['💇'], alt: 'a close-up of the hair, glowing' },
+  'face': { file: 'body-face', kind: 'body', emoji: ['😀'], alt: 'a close-up of the face, glowing' },
+  'hand': { file: 'body-hand', kind: 'body', emoji: ['✋'], alt: 'a close-up of an open hand, glowing' },
+  'arm': { file: 'body-arm', kind: 'body', emoji: ['💪'], alt: 'the upper body with one arm glowing' },
+  'eye': { file: 'body-eye', kind: 'body', emoji: ['👁️'], alt: 'a close-up of the eyes, glowing' },
+  'ear': { file: 'body-ear', kind: 'body', emoji: ['👂'], alt: 'a close-up of an ear, glowing' },
+  'nose': { file: 'body-nose', kind: 'body', emoji: ['👃'], alt: 'a close-up of the nose, glowing' },
+  'mouth': { file: 'body-mouth', kind: 'body', emoji: ['👄'], alt: 'a close-up of an open mouth, glowing' },
+  'teeth': { file: 'body-teeth', kind: 'body', emoji: ['🦷'], alt: 'a close-up of a smile with white teeth, glowing' },
+  'leg': { file: 'body-leg', kind: 'body', emoji: ['🦵'], alt: 'the legs with one leg glowing' },
+  'dancing': { file: 'play-dancing', kind: 'action', emoji: ['💃'], alt: 'a child dancing to music' },
+  'shopping': { file: 'play-shopping', kind: 'action', emoji: ['🛍️'], alt: 'a child with two shopping bags' },
+  'playing the piano': { file: 'play-piano', kind: 'action', emoji: ['🎹'], alt: 'a child playing the piano' },
+  'playing video games': { file: 'play-video-games', kind: 'action', emoji: ['🎮'], alt: 'a child playing a video game' },
+  'seeing movies': { file: 'play-movies', kind: 'action', emoji: ['🎬'], alt: 'a child with popcorn watching a movie' },
+  /* Batch 10 (2026-11-15): Grade 5 My things and Grade 4 Places that showed Microsoft's 3D emoji */
+  'bag': { file: 'obj-bag', kind: 'object', emoji: ['👜'], alt: 'a red handbag' },
+  'glove': { file: 'obj-glove', kind: 'object', emoji: ['🧤'], alt: 'a baseball glove and a ball' },
+  'soccer shoes': { file: 'obj-soccer-shoes', kind: 'object', emoji: ['👟'], alt: 'a soccer shoe with studs' },
+  'comic book': { file: 'obj-comic-book', kind: 'object', emoji: ['📕💥'], alt: 'a comic book with a POW! burst' },
+  'dictionary': { file: 'obj-dictionary', kind: 'object', emoji: ['📙'], alt: 'a thick dictionary: ABC あいう' },
+  'treasure': { file: 'obj-treasure', kind: 'object', emoji: ['💎'], alt: 'a treasure chest of gold and jewels' },
+  'sticker': { file: 'obj-sticker', kind: 'object', emoji: ['🏷️'], alt: 'a smiling star sticker, one corner peeling' },
+  'ticket': { file: 'obj-ticket', kind: 'object', emoji: ['🎫'], alt: 'a ticket with a star' },
+  'tv': { file: 'obj-tv', kind: 'object', emoji: ['📺'], alt: 'a TV showing a sunny hill' },
+  'computer': { file: 'obj-computer', kind: 'object', emoji: ['💻'], alt: 'a laptop computer' },
+  'smartphone': { file: 'obj-smartphone', kind: 'object', emoji: ['📱'], alt: 'a smartphone with app icons' },
+  'bed': { file: 'obj-bed', kind: 'object', emoji: ['🛏️'], alt: 'a bed with a pillow and a blanket' },
+  'school': { file: 'place-school', kind: 'place', emoji: ['🏫'], alt: 'a school with a clock tower' },
+  'library': { file: 'place-library', kind: 'place', emoji: ['📚'], alt: 'a library with an open-book sign and shelves' },
+  'hospital': { file: 'place-hospital', kind: 'place', emoji: ['🏥'], alt: 'a hospital with a red cross' },
+  'station': { file: 'place-station', kind: 'place', emoji: ['🚉'], alt: 'a station with a green train' },
+  'post office': { file: 'place-post-office', kind: 'place', emoji: ['🏤'], alt: 'a post office with the 〒 sign and a red postbox' },
+  'supermarket': { file: 'place-supermarket', kind: 'place', emoji: ['🛒'], alt: 'a supermarket with a cart sign and fruit' },
+  'convenience store': { file: 'place-convenience-store', kind: 'place', emoji: ['🏪'], alt: 'a 24-hour convenience store' },
+  'bank': { file: 'place-bank', kind: 'place', emoji: ['🏦'], alt: 'a bank with columns and a ¥ coin' },
+  'gym': { file: 'place-gym', kind: 'place', emoji: ['🏋️'], alt: 'a school gym with a basketball' },
+  'pool': { file: 'place-pool', kind: 'place', emoji: ['🏊'], alt: 'a swimming pool with lane ropes and a ring' },
+  'shrine': { file: 'place-shrine', kind: 'place', emoji: ['⛩️'], alt: 'a red torii gate and a small shrine' },
+  'flower shop': { file: 'place-flower-shop', kind: 'place', emoji: ['💐'], alt: 'a flower shop with buckets of flowers' },
   /* Batch 9 (2026-11-15): the action words that showed Microsoft's 3D emoji: a child doing the action */
   'spell': { file: 'act-spell', kind: 'action', emoji: ['🔡'], alt: 'a child holding the letter blocks A B C' },
   'like': { file: 'act-like', kind: 'action', emoji: ['❤️'], alt: 'a child hugging a big red heart' },
@@ -319,6 +360,7 @@ export function vocabArtFor(word: string | undefined, pic: string | undefined): 
 
 /** more meanings of a word that already has a picture in VOCAB_ART, each with its own picture (matched by emoji) */
 export const VOCAB_ART_MORE: Record<string, VocabArt[]> = {
+  'watch': [{ file: 'obj-watch', kind: 'object', emoji: ['⌚'], alt: 'a wristwatch' }], /* Batch 10 */
   'cook': [{ file: 'job-cook', kind: 'job', emoji: ['👨‍🍳'], alt: 'a cook in a chef hat with a frying pan' }], /* Batch 8: the job (the action 🍳 is act-cook) */
 };
 export const VOCAB_COUNT = Object.keys(VOCAB_ART).length;

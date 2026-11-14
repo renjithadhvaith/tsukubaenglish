@@ -36,7 +36,7 @@ describe('words whose emoji showed something else', () => {
     const want = { 'police station': ['🚓', 'place-police-station'], 'police box': ['🚓', 'place-police-box'], 'fire station': ['🚒', 'place-fire-station'], temple: ['🛕', 'place-temple'],
       'fried noodles': ['🥡', 'obj-fried-noodles'], salmon: ['🍣', 'obj-salmon'], 'grilled fish': ['🐟', 'obj-grilled-fish'], desk: ['📝🪑', 'obj-desk'], play: ['🎲', 'act-play'], watch: ['👀📺', 'act-watch'] };
     for (const [w, [e, f]] of Object.entries(want)) expect(vocabArtFor(w, e).file, w).toBe(f);
-    expect(vocabArtFor('watch', '⌚')).toBeNull(); /* the wristwatch stays a wristwatch */
+    expect(vocabArtFor('watch', '⌚')?.src).toBe('/vocab/obj-watch.svg'); /* the wristwatch gets the clay wristwatch (Batch 10), not the watch-TV picture */
     expect(vocabArtFor('fish', '🐟')).toBeNull();    /* plain “fish” keeps its fish */
   });
   it('every new entry is a real unit row', () => {
