@@ -12,6 +12,7 @@ import { LINES } from "../src/arcade/components/island/talk";
 import { DAYS, FAREWELL } from "../src/arcade/data/tsunagiDays";
 import { KOI_LINES } from "../src/arcade/data/koiStory";
 import { TALE_LINES } from "../src/arcade/data/critterTales";
+import { KAKASHI_PAGES } from "../src/arcade/components/kakashi/tale";
 import { IB_LINES } from "../src/arcade/games/ibaraki";
 
 const OUT = process.argv[2] || "voice-lines-tsunagi.tsv";
@@ -32,6 +33,7 @@ texts.push(FAREWELL.en);
 DAYS.forEach((e) => e.panels.forEach((p) => p.lines.forEach((l) => texts.push(l.en))));
 texts.push(...KOI_LINES); /* 🎏 Tsunagi and the Koi (storybook) */
 texts.push(...TALE_LINES); /* 🦊🐇🦝🐦 the island creatures' two-panel tales */
+texts.push(...KAKASHI_PAGES.map((p) => p.en)); /* 🧑‍🌾 Kakashi's storybook (the scarecrow's 2nd tap) */
 texts.push(...IB_LINES); /* 🏮 Tsunagi and the Legend of Ibaraki-dōji: her cheers and her "Help! Help!" */
 
 const seen = new Set<string>();
