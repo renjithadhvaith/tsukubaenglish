@@ -81,11 +81,19 @@ function tts(text: string, rate: number, h?: LineHandlers, retry = true) {
     }, 1800);
   } catch { if (h && h.onEnd) h.onEnd(); }
 }
+/** 🎵 tell the game music a word is coming, so it ducks for about this long (gamemusic.tsx listens) */
+function tellMusic(text: string) {
+  try {
+    const words = String(text).trim().split(/\s+/).filter(Boolean).length;
+    window.dispatchEvent(new CustomEvent('ua-speech', { detail: { sec: Math.min(5, 0.8 + words * 0.38) } }));
+  } catch { /* fine */ }
+}
 /** Speak a line: the natural voice pack if it has this line, otherwise the tablet voice. */
 export function speakLine(text: string, rate0 = 0.85, h?: LineHandlers) {
   if (!enabled || typeof window === 'undefined') { if (h && h.onEnd) h.onEnd(); return; }
   const rate = rate0 * rateScale;
   stopSpeech();
+  tellMusic(text);
   const handlers = { onFail: () => tts(text, rate, h), ...(h && h.onWord ? { onWord: h.onWord } : {}), ...(h && h.onEnd ? { onEnd: h.onEnd } : {}) };
   if (!vpPlay(text, rate, handlers)) tts(text, rate, h);
 }
@@ -104,6 +112,7 @@ export function sayPackOnly(text: string, onEnd: () => void, rate = 0.85): () =>
   const wait = (ms: number) => { clearTimeout(timer); timer = window.setTimeout(finish, ms); };
   if (typeof window === 'undefined') { onEnd(); return () => { /* nothing */ }; }
   if (enabled && vpHas(text)) {
+    tellMusic(text);
     /* watchdog: a clip that never reports its end (e.g. another sound stopped it). Its length comes from the pack's own
        word timings; ×1.6 leaves room for the slowest speaking speed, so a clip that is playing is never cut short. */
     const ws = vpWords(text), clipMs = ws && ws.length ? ws[ws.length - 1]!.e : readMs;
