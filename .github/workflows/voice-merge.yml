@@ -1,41 +1,52 @@
-# 🎙️ Keep the American voice list complete.
-# Runs by itself after every upload into public/voice (or a voice file dropped in a wrong folder),
-# and by hand: Actions → "Voice list repair" → Run workflow.
-# It merges every version of public/voice/index.json in the history, so a notebook upload that lists
-# only the NEW lines can never hide the older ones again. Details: scripts/voice-merge.mjs
+# 🎙️ Voice list repair — runs scripts/voice-merge.mjs after every upload to main, and saves the result.
+# 14 Nov 2026 fix: several uploads in a row each started a run; a run that finished after a newer upload was
+# rejected ("non-fast-forward") and its repair was lost (a voice pack stayed in public/ → laptop voice).
+# Now: only one run at a time (the newest upload waits its turn), the repair runs on the NEWEST main,
+# and the save pulls in anything uploaded meanwhile and tries again (up to 5 times).
+# "Run workflow" (Actions tab) starts a repair by hand at any time.
 name: Voice list repair
+
 on:
-  workflow_dispatch:
   push:
     branches: [main]
-    paths:
-      - 'public/voice/**'
-      - 'public/index.json'
-      - 'public/*.mp3'
-      - '*.mp3'
-      - '*.webp'
+  workflow_dispatch:
+
 permissions:
   contents: write
+
 concurrency:
-  group: voice-merge
+  group: voice-list-repair
   cancel-in-progress: false
+
 jobs:
   merge:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
         with:
-          fetch-depth: 0
+          ref: main            # the newest main, not the commit that started the run
+          fetch-depth: 0       # the script reads every old version of the voice list
       - uses: actions/setup-node@v4
         with:
-          node-version: 20
-      - name: Merge the voice lists
+          node-version: 22
+      - name: Merge all voice lines
         run: node scripts/voice-merge.mjs
-      - name: Save the result
+      - name: Save the repaired list
         run: |
           git config user.name "voice-list-bot"
-          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git config user.email "voice-list-bot@users.noreply.github.com"
           git add -A public/voice public/f3d 2>/dev/null || true
-          if git diff --cached --quiet; then echo "Nothing to change."; exit 0; fi
+          git add -A
+          if git diff --cached --quiet; then
+            echo "✅ Nothing to save: the voice list is already complete."
+            exit 0
+          fi
           git commit -m "🎙️ Voice list repair: merge all voice lines"
-          git push
+          for try in 1 2 3 4 5; do
+            if git push origin HEAD:main; then echo "✅ Saved."; exit 0; fi
+            echo "Someone uploaded meanwhile — pulling their files in and trying again ($try/5)…"
+            sleep $((try * 5))
+            git pull --rebase origin main || { git rebase --abort; git reset --hard origin/main; node scripts/voice-merge.mjs; git add -A; git commit -m "🎙️ Voice list repair: merge all voice lines" || exit 0; }
+          done
+          echo "Could not save after 5 tries. Use Actions → Voice list repair → Run workflow."
+          exit 1
