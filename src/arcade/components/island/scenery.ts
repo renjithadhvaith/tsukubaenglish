@@ -180,6 +180,9 @@ export function terrainY(x: number, z: number): number {
 /** the highest ground under a strip (Tsunagi's flat picture is about 0.55 wide): its feet must clear every part of
     the strip, or the corner of a paddy shows in front of them. (dx, dz) = the screen-right direction. */
 export function footY(x: number, z: number, dx = 1, dz = 0, half = 0.24): number {
+  /* ⛰️ high on the violet ridge (smooth clay, no paddy corners to hide behind) only the feet's own width counts: the full
+     picture width lifted Tsunagi ~0.1 above the slope, so at the saddle he seemed to stand on air (Nov 2026) */
+  if (ridgeY(x, z) > 0.8) half = Math.min(half, 0.06); /* up the mountain only: the paddies by its foot keep the full width */
   let y = terrainY(x, z);
   for (const k of [-1, -0.5, 0.5, 1]) y = Math.max(y, terrainY(x + dx * half * k, z + dz * half * k));
   return y;
