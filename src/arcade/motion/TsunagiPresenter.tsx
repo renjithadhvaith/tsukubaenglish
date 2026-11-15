@@ -6,6 +6,7 @@
    - she sits beside the board, never on it; with "reduce motion" she stays still;
    - the pictures are her approved cut-outs, recoloured for the 🌓 town skin like everywhere else in the app;
    - if the teacher hid Tsunagi on this device, the coach text still appears, without her. */
+import { usePicsReady } from '../lib/picready';
 import { useEffect, useLayoutEffect, useRef, useState } from 'react';
 import { poseById, poseSrc } from '../data/tsunagiPoses';
 import { useTsuColor, tintedSrc, tsuOff } from '../components/tsunagi';
@@ -59,7 +60,8 @@ export function TsunagiPresenter({ player, override, size = 120 }: { player: Mot
 export function TsunagiStill({ r = 'intro', size = 110, line }: { r?: Reaction; size?: number; line?: string }) {
   const color = useTsuColor(); const info = REACTIONS[r] || REACTIONS.idle; const P = poseById(info.pose); const src = useTinted(poseSrc(info.pose), color);
   const [hidden, setHidden] = useState(false); useEffect(() => { setHidden(tsuOff()); }, []);
+  const ready = usePicsReady([src]); /* 🖼️ Tsunagi and her line arrive together (Nov 2026) */
   if (hidden || !P) return line ? <p className="lt-cap">{line}</p> : null;
   const h = Math.round(size * P.h / P.fig); const w = Math.round(h * P.w / P.h);
-  return <div className="lt-still"><div className="lt-tsu" style={{ height: size, width: Math.round(size * 1.05) }} role="img" aria-label={info.label}><span className="lt-tsu-shadow" aria-hidden="true" /><div className="lt-tsu-fig"><img src={src} alt="" draggable={false} width={w} height={h} style={{ left: `calc(50% - ${Math.round(((P.x0 + P.x1) / 2) / P.w * w)}px)`, bottom: -Math.round((P.h - 1 - P.foot) / P.h * h), width: w, height: h }} /></div></div>{line && <div className="lt-bubble"><p className="lt-cap">{line}</p></div>}</div>;
+  return <div className="lt-still"><div className="lt-tsu" style={{ height: size, width: Math.round(size * 1.05), visibility: ready ? undefined : 'hidden' }} role="img" aria-label={info.label}><span className="lt-tsu-shadow" aria-hidden="true" /><div className="lt-tsu-fig"><img src={src} alt="" draggable={false} width={w} height={h} style={{ left: `calc(50% - ${Math.round(((P.x0 + P.x1) / 2) / P.w * w)}px)`, bottom: -Math.round((P.h - 1 - P.foot) / P.h * h), width: w, height: h }} /></div></div>{line && ready && <div className="lt-bubble"><p className="lt-cap">{line}</p></div>}</div>;
 }
