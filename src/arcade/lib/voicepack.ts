@@ -47,7 +47,13 @@ export function getVoiceMode(): VoiceMode {
   }
   return mode;
 }
-if (typeof window !== 'undefined') setTimeout(() => { try { chain().forEach(v => { if (v.state === 'idle') void loadVoiceIndex(v.id); }); } catch { /* ignore */ } }, 0);
+/* ⚡ the voice list (≈230 KB) loads once the page has finished loading and the browser is idle, so it never competes
+   with Home's first paint (15 Nov 2026). A line spoken before that simply loads it first (speakLine waits for it). */
+if (typeof window !== 'undefined') {
+  const warm = () => { try { chain().forEach(v => { if (v.state === 'idle') void loadVoiceIndex(v.id); }); } catch { /* ignore */ } };
+  const idle = () => { const ric = (window as any).requestIdleCallback; if (ric) ric(warm, { timeout: 2500 }); else setTimeout(warm, 800); };
+  if (document.readyState === 'complete') setTimeout(idle, 0); else window.addEventListener('load', () => setTimeout(idle, 0), { once: true });
+}
 export function setVoiceMode(m: VoiceMode) { mode = m; modeRead = true; sset('voice.mode', m); emit(); }
 /** voices to try, best first */
 function chain(): VState[] { return getVoiceMode() === 'tablet' ? [] : [V.natural]; }
