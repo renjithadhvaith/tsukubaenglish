@@ -59,7 +59,7 @@ export const TSU_POSES: TsuPose[] = [
   { id: '018-wave', w: 360, h: 354, x0: 19, x1: 338, top: 20, foot: 333, fig: 312,
     en: "Hello! How are you?", ja: "こんにちは！元気？", sound: 'hello', move: 'wave', spot: 'kotatsu', isle: ['greet', 'wave'] },
   { id: '019-wink-fist', w: 327, h: 345, x0: 20, x1: 305, top: 20, foot: 324, fig: 312,
-    en: "Let's do our best today!", ja: "今日もがんばろう！", sound: 'cheer', move: 'bounce', spot: 'kotatsu', isle: ['wave', 'summit'] },
+    en: "Let's do our best today!", ja: "今日もがんばろう！", sound: 'cheer', move: 'bounce', spot: 'kotatsu', isle: [] /* retired: see RETIRED_POSES */ },
   { id: '020-reading-red-book', w: 270, h: 324, x0: 20, x1: 251, top: 20, foot: 303, fig: 312,
     en: "Shh… I'm reading. This story is funny!", ja: "シーッ…読書中。このお話、おもしろい！", sound: 'page', move: 'sway', spot: 'shelf', isle: ['rest'] },
   { id: '021-popcorn', w: 249, h: 318, x0: 20, x1: 228, top: 19, foot: 297, fig: 312,
@@ -157,6 +157,9 @@ export const TSU_POSES: TsuPose[] = [
 ];
 export const poseById = (id: string) => TSU_POSES.find((p) => p.id === id);
 /** the poses the island can show for one kind of stop */
+/** 😉 poses kept on disk but no longer shown (Nov 2026): 019's wink came out of the cut-out with the L nose fused onto the
+    winking eye, so it looked odd. The house and the island use the clean winks instead (002 peace-wink, 109 wink-sparkle). */
+export const RETIRED_POSES = new Set<string>(['019-wink-fist']);
 export const islePoses = (part: IslePart) => TSU_POSES.filter((p) => p.isle.includes(part));
 /** the pointing pose: the island's Tsunagi points at the clay book with it (the book is on its right on screen) */
 export const POINT_POSE = '085-pointing';
