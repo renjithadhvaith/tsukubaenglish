@@ -39,7 +39,7 @@ describe('Tsukuba Vocabulary Emoji Collection registry', () => {
     const files = new Set<string>();
     for (const [key, a] of Object.entries(VOCAB_ART)) {
       expect(vocabKey(key)).toBe(key);
-      expect(a.file).toMatch(/^(job|act|feel|obj|idea|adj|talk|pos|body|place|play|school|eco)-[a-z0-9-]+$/);
+      expect(a.file).toMatch(/^(job|act|feel|obj|idea|adj|talk|pos|body|place|play|school|eco|people|sport|event|food|wear|bug|world)-[a-z0-9-]+$/);
       expect(files.has(a.file), a.file).toBe(false); files.add(a.file);
       expect(a.emoji.length + (a.ja || []).length, `${key} replaces nothing`).toBeGreaterThan(0);
     }

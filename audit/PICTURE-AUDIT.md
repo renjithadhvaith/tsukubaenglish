@@ -14,8 +14,8 @@ Total size 37.3 MB. Files that are not real WebP: none.
 Registry entries with no file: 1f3f4-e0067_e0062_e0065_e006e_e0067, 1f3f4-e0067_e0062_e0073_e0063_e0074, 1f3f4-e0067_e0062_e0077_e006c_e0073 (duplicate flag codes written with "_"; the app never asks for them, and the "-" versions exist).
 
 ## 2. 🧸 Our clay pictures (`public/vocab`, `data/vocabEmoji.ts`, made by `scripts/vocab-art.py`)
-376 SVG files, 349 linked to words. Linked but missing: none.
-On disk but not linked (kept, not shown): adj-famous.svg, place-antarctica.svg, obj-drone.svg, feel-thirsty.svg, idea-popular.svg, obj-lily.svg, obj-watch.svg, obj-pound.svg, feel-excited.svg, obj-liver.svg, obj-itch.svg, obj-fig.svg, job-cook.svg, obj-coal.svg, feel-nervous.svg, idea-fun.svg, adj-interesting.svg, adj-international.svg, adj-wonderful.svg, feel-busy.svg, feel-hungry.svg, obj-boss.svg, obj-lighter.svg, adj-exciting.svg, adj-beautiful.svg, obj-ankle.svg, feel-bored.svg.
+519 SVG files, 488 linked to words. Linked but missing: none.
+On disk but not linked (kept, not shown): adj-famous.svg, place-antarctica.svg, obj-drone.svg, act-win.svg, feel-thirsty.svg, idea-popular.svg, obj-lily.svg, obj-watch.svg, obj-pound.svg, feel-excited.svg, act-send.svg, obj-liver.svg, obj-itch.svg, obj-fig.svg, act-sell.svg, job-cook.svg, obj-coal.svg, feel-nervous.svg, idea-fun.svg, adj-interesting.svg, adj-international.svg, adj-wonderful.svg, school-gym.svg, feel-busy.svg, feel-hungry.svg, obj-boss.svg, obj-lighter.svg, adj-exciting.svg, adj-beautiful.svg, obj-ankle.svg, feel-bored.svg.
 
 ## 3. ✏️ Drawings (`data/drawings*.ts`)
 518 emoji drawings + 82 JHS drawings + 14 feelings-set drawings (word-level).
@@ -35,11 +35,11 @@ Stand-ins (picture still missing): ✏️ 0 · 🧊 0.
 **🧊 3D mode**
 | Shown | Rows |
 |---|---|
-| text only | 992 |
-| our clay | 405 |
-| fluent | 369 |
+| text only | 988 |
+| our clay | 570 |
+| fluent | 233 |
 | clay card above text | 118 |
-| fluent above text | 85 |
+| fluent above text | 60 |
 
 "Text only" = the picture is text (a JHS meaning, "MON", "12") and that style has no picture for it yet: the text is
 shown alone, exactly as in 😀 mode. It is never filled with another style's picture.
@@ -47,24 +47,8 @@ shown alone, exactly as in 😀 mode. It is never filled with another style's pi
 ## 5. 🧊 3D queue: word groups that mix our clay with Fluent 3D
 Both are 3D, but they are two artists. To make a group look like one set, draw the rest of the group in clay
 (scripts/vocab-art.py, one batch per group, contact sheet first) and link it in data/vocabEmoji.ts.
-17 of 100 groups mix them:
+0 of 100 groups mix them:
 
 | Group | Our clay | Fluent 3D |
 |---|---|---|
-| Grade 7 · Nouns | 69: one, two, three, four, five, six … (+63) | 1: U.K. |
-| Grade 7 · Verbs | 12: join, make, live, come, practice, go … (+6) | 14: met, went, saw, wrote, ate, spent … (+8) |
-| Grade 6 · World | 10: Asia, Africa, Europe, Oceania, North America, South America … (+4) | 5: Japan, America, the U.K., France, Australia |
-| Grade 5 · Talk tools | 8: Hello., Hi., Sorry? / Pardon?, Cool., Great., You’re welcome. … (+2) | 18: How are you?, I’m good., How about you?, Good job., That’s nice., Oh, I see. … (+12) |
-| Grade 5 · Town | 3: police station, bookstore, temple | 11: house, museum, bus stop, castle, church, aquarium … (+5) |
-| Grade 6 · Landmarks (extra) | 3: Great Wall, Pyramids, Big Ben | 5: Statue of Liberty, Eiffel Tower, Taj Mahal, Golden Gate Bridge, Mt. Fuji |
-| Grade 6 · Saving nature | 3: refuse, reduce, reuse | 7: forest loss, plant trees, global warming, save energy, plastic, use eco-friendly bags … (+1) |
-| Grade 4 · School places | 2: playground, school nurse’s office | 9: classroom, computer room, entrance, gym, music room, restroom … (+3) |
-| Grade 5 · Sports | 1: sumo | 8: rugby, cricket, gymnastics, track and field, judo, kendo … (+2) |
-| Grade 5 · Events of the year | 1: New Year’s Eve | 9: birthday, New Year’s Day, Dolls’ Festival, cherry blossom viewing, Children’s Day, Star Festival … (+3) |
-| Grade 5 · People | 1: friends | 13: I, you, she, he, we, children … (+7) |
-| Grade 6 · Fruit and vegetables | 1: lettuce | 16: bean, broccoli, cabbage, carrot, corn, cucumber … (+10) |
-| Grade 6 · Ingredients | 1: salmon | 9: meat, beef, chicken, pork, bacon, ham … (+3) |
-| Grade 6 · Clothes | 1: uniform | 10: shirt, T-shirt, sweatshirt, sweater, pants, jeans … (+4) |
-| Grade 6 · Bugs | 1: dragonfly | 7: ant, beetle, stag beetle, butterfly, grasshopper, mantis … (+1) |
-| Grade 6 · Now and future | 1: future | 1: now |
-| Grade 9 · Verbs | 1: help | 10: said, read, made, heard, rode, caught … (+4) |
+
