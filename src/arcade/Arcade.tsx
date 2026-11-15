@@ -16,6 +16,12 @@ const Account = lazy(() => import('./pages/account').then(m => ({ default: m.Acc
 const TeacherStats = lazy(() => import('./pages/stats').then(m => ({ default: m.TeacherStats })));
 const Loading = () => <p role="status" className="u-center" style={{ padding: '3rem 1rem', opacity: 0.6, fontWeight: 700 }}>Loading… 読み込み中</p>;
 import { TrophyReveal } from './components/trophy';
+import { startTown } from './games/townskin';
+import { startAppMode } from './games/appmode';
+import { startJuice } from './lib/juice';
+/* 🌆 town skins, 🎮 app mode and ✨ effects start with the app. They used to start only because the game list happened
+   to load games/sentences.tsx at startup; since the games load on demand (15 Nov 2026) they start here (each runs once). */
+startTown(); startAppMode(); startJuice();
 
 function Shell() {
   const parts = useRoute(); const [a, b, c] = parts; const path = parts.join('/');
