@@ -86,6 +86,13 @@ const mouthOf = (mood) => (mood === 'talk' || mood === 'cheer' || mood === 'spic
 const capHat = <g transform="translate(0 -16)"><P d={cut([[-18, 0], [-16, -12], [-6, -19], [8, -19], [17, -10], [18, 0]], 9501, 0.4)} c={C.red} sh /><P d={rr(14, -4, 18, 6, 3, 9502)} c={C.red2} /></g>;
 const foxHat = null;
 
+/** the Tsunagi pictures a panel draws (PlanetComic waits for them before showing the speech bubbles) */
+export function panelPics(panel) {
+  return (panel.cast || []).filter((c) => c.who === 'tsu').map((c) => {
+    const pose = c.hold === 'gift' ? MOOD_POSE.gift : MOOD_POSE[c.mood || 'smile'] || MOOD_POSE.smile;
+    return poseSrc((poseById(pose) || poseById('001-wave')).id);
+  });
+}
 export function Actor({ c, i }) {
   const dir = c.flip ? -1 : 1;
   const holdAt = { x: c.x + dir * (c.who === 'tsu' ? 42 : 36), y: FLOOR - (c.who === 'tsu' ? 50 : 74) };

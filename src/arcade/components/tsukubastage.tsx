@@ -31,7 +31,7 @@ import { openTsunagiHouse } from './tsunagihouse/open';
 import { openTsunagiPlanet } from './open';
 import { openKakashiFilm } from './kakashi/open';
 import { poseSrc } from '../data/tsunagiPoses';
-import { TALE_SCENES, KAKASHI_SCENES, KAKASHI_TAP } from './koibook/scenes';
+/* ⚡ the storybook scenes (koibook/scenes.ts) load when a book is opened, not with Home (15 Nov 2026) */
 import { KAKASHI_TITLE, KAKASHI_PAGES } from './kakashi/tale';
 import { critterBy } from '../data/critterTales';
 import { playCritter } from '../lib/critters';
@@ -336,7 +336,7 @@ function makeStage(T: any, host: HTMLElement, card: HTMLElement, onReady: () => 
           /* 2nd tap: his storybook, like the other island tales. Its last page is a little cinema —
              tapping the screen there plays the real film (KoiBook's story.tap → openKakashiFilm). */
           tapKey = ''; if (sayT) { clearTimeout(sayT); sayT = 0; } caption(null); resetTalk('kakashi tale');
-          void openKoiBook(undefined, { pages: KAKASHI_PAGES, title: KAKASHI_TITLE, sound: 'bird', scenes: KAKASHI_SCENES, tap: { ...KAKASHI_TAP, run: () => openKakashiFilm() } });
+          void import('./koibook/scenes').then(S => openKoiBook(undefined, { pages: KAKASHI_PAGES, title: KAKASHI_TITLE, sound: 'bird', scenes: S.KAKASHI_SCENES, tap: { ...S.KAKASHI_TAP, run: () => openKakashiFilm() } }));
           return true;
         }
         tapKey = 'kakashi'; tapAt = now; void playCritter('bird');   /* 'bird' is the clip (sparrow.mp3 does not exist, so the old chirp was silent) */
@@ -365,7 +365,7 @@ function makeStage(T: any, host: HTMLElement, card: HTMLElement, onReady: () => 
     found.greet(now); kick();
     if (again) { /* the second tap tells the tale */
       tapKey = ''; if (sayT) { clearTimeout(sayT); sayT = 0; } caption(null); resetTalk('critter tale');
-      void openKoiBook(undefined, { pages: c.pages, title: c.title, sound: c.sound, scenes: TALE_SCENES[c.key] });
+      void import('./koibook/scenes').then(S => openKoiBook(undefined, { pages: c.pages, title: c.title, sound: c.sound, scenes: S.TALE_SCENES[c.key] }));
       return true;
     }
     void playCritter(c.sound); critterSay(c, found.root);

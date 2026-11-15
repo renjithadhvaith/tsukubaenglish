@@ -3,7 +3,8 @@
    (the voice pack's American voice, the tablet voice when a clip is missing); tap any speech bubble to hear it again.
    After the 4th panel: ✏️ Make my card. */
 import { useEffect, useRef, useState } from 'react';
-import { PanelArt, PW } from './comicArt';
+import { PanelArt, PW, panelPics } from './comicArt';
+import { WhenPicsReady } from '../lib/picready'; /* 🖼️ bubbles wait for Tsunagi's picture (Nov 2026) */
 import { speakLine, stopSpeech } from '../lib/speech';
 import { sfx } from '../lib/sfx';
 import { store } from '../lib/core';
@@ -102,7 +103,7 @@ export default function PlanetComic({ unit, onBack, onCard }) {
         return (<div key={pi} id={'tp-panel-' + pi} className={'tp-panel' + (shown ? ' is-on' : ' is-off')} aria-hidden={!shown}>
           {shown ? <>
             <PanelArt panel={p} />
-            {bubbleLayout(p).map((b) => {
+            <WhenPicsReady srcs={panelPics(p)}>{bubbleLayout(p).map((b) => {
               const ln = p.lines[b.i]; const on = talking === pi + '-' + b.i;
               return (<button key={b.i} type="button" className={'tp-bub' + (b.nar ? ' is-nar' : '') + (b.off ? ' is-off' : '') + (on ? ' is-talk' : '')}
                 style={{ left: b.left + '%', top: b.top + '%', width: b.width + '%', '--tail': (b.tail ?? 50) + '%' }}
@@ -110,7 +111,7 @@ export default function PlanetComic({ unit, onBack, onCard }) {
                 {!b.nar && b.tail != null && <i className="tp-tail" aria-hidden="true" />}
                 <b>{ln.en}</b>{ja && <span lang="ja">{ln.ja}</span>}
               </button>);
-            })}
+            })}</WhenPicsReady>
             <span className="tp-pnum" aria-hidden="true">{pi + 1}</span>
           </> : <span className="tp-q" aria-hidden="true">?</span>}
         </div>);

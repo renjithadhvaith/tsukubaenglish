@@ -7,6 +7,7 @@
    - Motion: CSS only (bob + squash, a little 3D sway, jump/spin for cheers, shake for oops). Stops for "reduce motion".
    - Speech bubbles are HTML, never baked into pictures. */
 import { useEffect, useRef, useState } from 'react';
+import { usePicsReady } from '../lib/picready';
 import { store } from '../lib/core';
 import { speakLine, stopSpeech } from '../lib/speech';
 import './tsunagi.css';
@@ -73,7 +74,7 @@ export function tintedSrc(src: string, color: string): Promise<string> {
 }
 /** re-renders when the 🌓 skin changes (the skin code changes classes/styles on <html>) */
 export function useTsuColor(): string {
-  const [c, setC] = useState('');
+  const [c, setC] = useState(() => { try { return tsuColor(); } catch { return ''; } }); /* the right colour from the first frame */
   useEffect(() => {
     setC(tsuColor());
     const mo = new MutationObserver(() => setC(tsuColor()));
@@ -83,9 +84,10 @@ export function useTsuColor(): string {
   }, []);
   return c;
 }
+/** the picture in the skin's colour; '' while the coloured copy is being made (so the blue one never flashes first) */
 function useSrc(src: string, color: string): string {
-  const [s, setS] = useState(src);
-  useEffect(() => { let on = true; if (!color) { setS(src); return; } void tintedSrc(src, color).then(x => { if (on) setS(x); }); return () => { on = false; }; }, [src, color]);
+  const [s, setS] = useState(color ? '' : src);
+  useEffect(() => { let on = true; if (!color) { setS(src); return; } setS(''); void tintedSrc(src, color).then(x => { if (on) setS(x); }); return () => { on = false; }; }, [src, color]);
   return s;
 }
 
@@ -145,21 +147,23 @@ export function Tsunagi({ pose = 'hero', size = 160, mood = 'idle', bubble, ja, 
     };
     subs.add(f); return () => { subs.delete(f); cancelAnimationFrame(raf); };
   }, [listen]);
+  /* 🖼️ Tsunagi and her speech bubble arrive together: nothing shows until her picture (and mouth) are ready */
+  const ready = usePicsReady([base, mouthSrc]) && !!base && !!mouthSrc;
   if (off && !always) return null;
   const w = Math.round(size * P.w / P.h);
   const md = mood; /* talking only moves the mouth: switching the body animation mid-bob made her jump unevenly */
   void talking;
   return (
-    <div className={'tsu tsu-' + side + ' ' + className} style={{ ['--tsu-h' as string]: size + 'px' }}>
+    <div className={'tsu tsu-' + side + ' ' + className} style={{ ['--tsu-h' as string]: size + 'px', visibility: ready ? undefined : 'hidden' }}>
       <button type="button" className={'tsu-fig tsu-' + md} style={{ width: w, height: size }} onClick={onTap} aria-label="Tsunagi" tabIndex={onTap ? 0 : -1}>
         <span className="tsu-shadow" aria-hidden="true" />
         <span className="tsu-body">
-          <img src={base} alt="" draggable={false} width={w} height={size} />
-          <img ref={mouth} className="tsu-mouth" src={mouthSrc} alt="" draggable={false}
+          {base && <img src={base} alt="" draggable={false} width={w} height={size} />}
+          <img ref={mouth} className="tsu-mouth" src={mouthSrc || undefined} alt="" draggable={false}
             style={{ left: P.m[0] + '%', top: P.m[1] + '%', width: P.m[2] + '%', height: P.m[3] + '%' }} />
         </span>
       </button>
-      {bubble && <div className="tsu-bubble" role="status" aria-live="polite">{bubble}{ja && <span lang="ja">{ja}</span>}</div>}
+      {bubble && ready && <div className="tsu-bubble" role="status" aria-live="polite">{bubble}{ja && <span lang="ja">{ja}</span>}</div>}
     </div>
   );
 }

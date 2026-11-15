@@ -30,7 +30,7 @@ export function FamPic({ s, p, className = '' }: { s: Shown; p: string; classNam
   const urls = s.k === 'bg' ? s.urls : [s.url];
   return (
     <span className={'ua-fp ' + (urls.length > 1 ? 'ua-fp-2 ' : '') + (s.k === 'ph' ? 'ua-fp-ph ' : '') + 'ua-fp-' + s.fam + ' ' + className} data-no3d="1" aria-hidden="true">
-      {urls.map((u, i) => <img key={i} src={u} alt="" width={64} height={64} decoding="async" draggable={false} />)}
+      {urls.map((u, i) => <img key={i} src={u} alt="" width={64} height={64} decoding="async" loading="lazy" draggable={false} />)} {/* ⚡ off-screen cards fetch later */}
     </span>
   );
 }

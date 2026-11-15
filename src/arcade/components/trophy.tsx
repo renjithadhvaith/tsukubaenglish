@@ -171,7 +171,8 @@ export function WeekTop3({ game, grade, refresh = 0 }: { game: string; grade: st
 /* ---------- ⭐ Sticker Book shelf ---------- */
 export function TrophyShelf() {
   const [list, setList] = useState<Trophy[] | null | undefined>(undefined); const [names, setNames] = useState<Record<string, { name: string; emoji: string }>>({});
-  useEffect(() => { myTrophies().then(setList); setNames(funGameLabels()); }, []);
+  /* the Fun Zone registers its game names when it loads; since 15 Nov 2026 it loads on demand, so the shelf loads it here */
+  useEffect(() => { let on = true; myTrophies().then(setList); setNames(funGameLabels()); void import('../games/funzone').then(() => { if (on) setNames({ ...funGameLabels() }); }).catch(() => undefined); return () => { on = false; }; }, []);
   if (list === undefined) return null;
   const n = (g: string) => names[g] || { name: g, emoji: '🎮' };
   return (
