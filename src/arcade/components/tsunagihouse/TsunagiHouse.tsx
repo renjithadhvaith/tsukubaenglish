@@ -26,6 +26,7 @@ import { sfx } from '../../lib/sfx';
 import { juiceOn } from '../../lib/juice';
 import { TSU_POSES, poseById, poseSrc, nextFromBag, RETIRED_POSES, type PoseCard } from '../../data/tsunagiPoses';
 import { useLocks } from '../../lib/locks';
+import { picReady, isPicReady } from '../../lib/picready'; /* 🖼️ Tsunagi first, then his bubble (Nov 2026) */
 import { LockOverlay } from '../shell'; /* 🔒 the TV can be locked by the teacher (Nov 2026) */
 import './tsunagihouse.css';
 
@@ -351,6 +352,9 @@ export default function TsunagiHouse({ onClose }) {
   /* 🧸 what Tsunagi is doing: a fresh pose every visit (n restarts his moves when it changes) */
   const [scene, setScene] = useState(() => ({ pose: drawFromBag(), n: 0 }));
   const [bubble, setBubble] = useState(false);
+  /* 🖼️ the scene whose picture is ready: Tsunagi and his bubble only show once his pose has downloaded, so the
+     bubble can never float in an empty room on a slow connection */
+  const [shown, setShown] = useState(() => (isPicReady(poseSrc(scene.pose.id)) ? 0 : -1));
   const bubT = useRef(0), idleT = useRef(0);
   const closeBtn = useRef<HTMLButtonElement | null>(null);
   const capT = useRef(0);
@@ -371,7 +375,9 @@ export default function TsunagiHouse({ onClose }) {
     setScene((s) => ({ pose, n: s.n + 1 }));
     if (cap) { setCap({ en: pose.en, ja: pose.ja }); clearTimeout(capT.current); capT.current = window.setTimeout(() => setCap(HOUSE_LINES.tv), 7000); }
   };
+  useEffect(() => { let on = true; void picReady(poseSrc(scene.pose.id), 6000).then(() => { if (on) setShown(scene.n); }); return () => { on = false; }; }, [scene.n]); // eslint-disable-line react-hooks/exhaustive-deps
   useEffect(() => {
+    if (shown !== scene.n) return undefined;
     const first = scene.n === 0;
     const sayT = window.setTimeout(() => { if (!tvR.current) void playCritter(scene.pose.sound); setBubble(true); }, first ? 1300 : calm ? 0 : 450);
     clearTimeout(bubT.current); bubT.current = window.setTimeout(() => setBubble(false), (first ? 1300 : 450) + 6500);
@@ -379,7 +385,7 @@ export default function TsunagiHouse({ onClose }) {
     if (!calm) idleT.current = window.setTimeout(() => { if (!tvR.current) showScene(drawFromBag()); }, 26000);
     return () => clearTimeout(sayT);
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [scene.n]);
+  }, [scene.n, shown]);
   useEffect(() => () => { clearTimeout(bubT.current); clearTimeout(idleT.current); }, []);
   const tapTsunagi = () => { void playCritter('boing'); setBubble(false); showScene(drawFromBag(), true); };
   const tap = (k) => () => {
@@ -414,10 +420,10 @@ export default function TsunagiHouse({ onClose }) {
         <Kotatsu calm={calm} onMikan={tap('mikan')} />
         <Cat calm={calm} onTap={tap('cat')} />
         {scene.pose.spot === 'kotatsu' && <P d={rr(650, 690, 140, 26, 10, 71500, 0.4)} c="#7FB6E0" sh />}
-        <HouseTsunagi pose={scene.pose} n={scene.n} calm={calm} onTap={tapTsunagi} />
+        {shown === scene.n && <HouseTsunagi pose={scene.pose} n={scene.n} calm={calm} onTap={tapTsunagi} />}
         {!lamp && <rect width={1200} height={750} fill="#0E1640" opacity={0.28} pointerEvents="none" />}
       </svg>
-      {bubble && <Bubble pose={scene.pose} n={scene.n} calm={calm} />}
+      {bubble && shown === scene.n && <Bubble pose={scene.pose} n={scene.n} calm={calm} />}
     </div>
     <div className="th-cap" role="status" aria-live="polite"><b>{cap.en}</b><span lang="ja">{cap.ja}</span></div>
     {tv && <Show calm={calm} onClose={() => { stopSpeech(); setTv(false); }} />}
