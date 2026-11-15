@@ -301,7 +301,7 @@ function makeStage(T: any, host: HTMLElement, card: HTMLElement, onReady: () => 
     const firstHit = ray.intersectObject(scenery.island, true)[0];
     const houseSeen = () => {
       hs.updateWorldMatrix(true, false); const hp = new T.Vector3().setFromMatrixPosition(hs.matrixWorld); hp.y += 0.4;
-      const r2 = new T.Raycaster(cam.position.clone(), hp.clone().sub(cam.position).normalize());
+      const r2 = new T.Raycaster(cam.position.clone(), hp.clone().sub(cam.position).normalize()); r2.camera = cam; /* sprites (the nap z's) need it */
       const h2 = r2.intersectObject(scenery.island, true)[0]; return !!h2 && inHouse(h2.object);
     };
     if (hs && ((firstHit && inHouse(firstHit.object)) || (near(hs, 0.5) < REACH && houseSeen()))) {
@@ -323,7 +323,8 @@ function makeStage(T: any, host: HTMLElement, card: HTMLElement, onReady: () => 
         sc.updateWorldMatrix(true, false); const base = new T.Vector3().setFromMatrixPosition(sc.matrixWorld);
         return [0.35, 0.45, 0.6, 0.7].some(up => {
           const p = base.clone(); p.y += up;
-          const h = new T.Raycaster(cam.position.clone(), p.clone().sub(cam.position).normalize()).intersectObject(scenery.island, true)[0];
+          const rc = new T.Raycaster(cam.position.clone(), p.clone().sub(cam.position).normalize()); rc.camera = cam; /* sprites (the nap z's) need it: without it three.js threw “reading 'matrixWorld'” */
+          const h = rc.intersectObject(scenery.island, true)[0];
           return !h || inSc(h.object);
         });
       };
