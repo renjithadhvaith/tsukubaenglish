@@ -25,6 +25,9 @@
 .u-sw-hint{ text-align:center; margin:.7rem 0 0; color:var(--u-muted); font-weight:700; }
 .u-sw-hint b{ color:var(--u-ink, inherit); }
 
+/* the moment a new card takes over: nothing animates (see the layout effect in swipecard.tsx) */
+.u-sw-snap .u-fc.u-sw-card, .u-sw-snap .u-fc.u-sw-under, .u-sw-snap .u-sw-stamp{ transition:none!important; }
+
 @media (prefers-reduced-motion: reduce){
   .u-fc.u-sw-under{ transition:none; transform:none; }
   .u-sw-stamp{ transform:none; }

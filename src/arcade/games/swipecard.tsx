@@ -14,7 +14,7 @@ type Props = {
   disabled?: boolean;
   onSwipe: (dir: 1 | -1) => void;
   onTap: () => void;
-  /** the picture of the card underneath (shown as the next card while you drag) */
+  /** the card underneath, drawn exactly like the next card's front (so taking over from it does not jump) */
   under?: React.ReactNode;
   children: React.ReactNode;
 };
@@ -33,13 +33,23 @@ export function SwipeCard({ cardKey, disabled, onSwipe, onTap, under, children }
     el.style.transform = ''; el.classList.remove('u-sw-r', 'u-sw-l'); setSw(0);
   };
 
-  /* a new card: rise from the stack (the card underneath was waiting at this size) */
+  /* a new card.
+     After a swipe the card underneath has already risen to full size, so it simply BECOMES the top card: no second
+     entrance (a half-see-through card would show the card after it, which has just slid in underneath).
+     Underneath, the next card snaps back to its resting place while hidden, and the old stamp and coloured edge
+     clear at once (no fading on the new card). After Back / Next / keys, the card rises from the stack as before. */
   useLayoutEffect(() => {
-    const el = card.current; if (!el) return;
-    g.current.flying = false; el.classList.remove('u-sw-r', 'u-sw-l'); setSw(0);
-    if (reduced()) { el.style.transition = 'none'; el.style.transform = ''; el.style.opacity = ''; return; }
-    el.style.transition = 'none'; el.style.transform = 'translateY(10px) scale(.94)'; el.style.opacity = '.6';
+    const el = card.current; const st = stack.current; if (!el || !st) return;
+    const swiped = g.current.flying; g.current.flying = false;
+    st.classList.add('u-sw-snap');                       /* everything below changes instantly */
+    el.classList.remove('u-sw-r', 'u-sw-l'); setSw(0);
+    el.style.transition = 'none'; el.style.opacity = '';
+    el.style.transform = swiped || reduced() ? '' : 'translateY(10px) scale(.94)';
+    if (!swiped && !reduced()) el.style.opacity = '.6';
+    void el.offsetWidth;                                  /* apply the instant state before transitions come back */
     const r = requestAnimationFrame(() => requestAnimationFrame(() => {
+      st.classList.remove('u-sw-snap');
+      if (swiped || reduced()) { el.style.transition = ''; return; }
       el.style.transition = 'transform 420ms cubic-bezier(.34,1.4,.64,1), opacity 220ms ease'; el.style.transform = ''; el.style.opacity = '';
     }));
     return () => cancelAnimationFrame(r);
@@ -93,12 +103,12 @@ export function SwipeCard({ cardKey, disabled, onSwipe, onTap, under, children }
 
   return (
     <div className={'u-sw-stack' + (disabled ? ' u-sw-off' : '')} ref={stack}>
-      {under != null && <div className="u-fc u-sw-under" aria-hidden="true"><div className="u-big">{under}</div></div>}
+      {under != null && <div className="u-fc u-sw-under" aria-hidden="true"><React.Fragment key={'u' + cardKey}>{under}</React.Fragment></div>}
       <button ref={card} className="u-fc u-sw-card" aria-live="polite"
         onPointerDown={down} onPointerMove={move} onPointerUp={up} onPointerCancel={cancel} onClick={click}>
         <span className="u-sw-stamp u-sw-yes" aria-hidden="true">✓ Got it</span>
         <span className="u-sw-stamp u-sw-no" aria-hidden="true">↺ Again</span>
-        {children}
+        <React.Fragment key={cardKey}>{children}</React.Fragment>
       </button>
     </div>
   );

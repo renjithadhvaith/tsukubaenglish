@@ -60,7 +60,7 @@ export function Flash({ ctx }: { ctx: GameCtx }) {
   }, [shown, i, items]);
   return (
     <div className="u-fc-wrap">
-      <SwipeCard cardKey={i + ':' + it.w} disabled={auto} onSwipe={swipe} onTap={() => (shown ? say(it.w) : reveal())} under={under ? <Pic p={under.p} w={under.w} /> : undefined}>
+      <SwipeCard cardKey={i + ':' + it.w} disabled={auto} onSwipe={swipe} onTap={() => (shown ? say(it.w) : reveal())} under={under ? <><div className="u-big"><Pic p={under.p} w={under.w} /></div><div className="u-hint">Tap to see the word</div></> : undefined}>
         <div className="u-big"><Pic p={it.p} w={it.w} /></div>
         {shown ? <><div className="u-fw">{it.w}</div>{jp && it.j && <div className="u-fj">{it.j}</div>}</> : <div className="u-hint">Tap to see the word</div>}
       </SwipeCard>
