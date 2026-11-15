@@ -1,4 +1,4 @@
-import React, { useEffect } from 'react';
+import React, { useEffect, lazy, Suspense } from 'react';
 import './arcade.css';
 import { SettingsProvider } from './lib/settings';
 import { LocksProvider } from './lib/locks';
@@ -6,10 +6,15 @@ import { useRoute } from './lib/router';
 import { gradeOf } from './lib/core';
 import { Header, Footer } from './components/shell';
 import { Home, GradePage, UnitPage } from './pages/main';
-import { GamePage, Daily } from './pages/play';
-import { Stickers, Teacher } from './pages/extra';
-import { Account } from './pages/account';
-import { TeacherStats } from './pages/stats';
+/* ⚡ 15 Nov 2026 speed audit: the game player, the teacher pages, the account page and the statistics load when they are
+   opened, not with Home. Before, Home downloaded every game in the app (about 1 MB) before it could appear. */
+const GamePage = lazy(() => import('./pages/play').then(m => ({ default: m.GamePage })));
+const Daily = lazy(() => import('./pages/play').then(m => ({ default: m.Daily })));
+const Stickers = lazy(() => import('./pages/extra').then(m => ({ default: m.Stickers })));
+const Teacher = lazy(() => import('./pages/extra').then(m => ({ default: m.Teacher })));
+const Account = lazy(() => import('./pages/account').then(m => ({ default: m.Account })));
+const TeacherStats = lazy(() => import('./pages/stats').then(m => ({ default: m.TeacherStats })));
+const Loading = () => <p role="status" className="u-center" style={{ padding: '3rem 1rem', opacity: 0.6, fontWeight: 700 }}>Loading… 読み込み中</p>;
 import { TrophyReveal } from './components/trophy';
 
 function Shell() {
@@ -27,7 +32,7 @@ function Shell() {
   return (
     <div className="ua">
       <Header parts={parts} />
-      <main className="u-main" key={path}>{page}</main>
+      <main className="u-main" key={path}><Suspense fallback={<Loading />}>{page}</Suspense></main>
       <Footer />
       <TrophyReveal />
     </div>
