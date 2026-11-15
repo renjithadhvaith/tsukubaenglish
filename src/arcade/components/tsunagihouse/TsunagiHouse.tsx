@@ -24,7 +24,9 @@ import { say, speakLine, stopSpeech } from '../../lib/speech';
 import { playCritter } from '../../lib/critters';
 import { sfx } from '../../lib/sfx';
 import { juiceOn } from '../../lib/juice';
-import { TSU_POSES, poseById, poseSrc, nextFromBag, type PoseCard } from '../../data/tsunagiPoses';
+import { TSU_POSES, poseById, poseSrc, nextFromBag, RETIRED_POSES, type PoseCard } from '../../data/tsunagiPoses';
+import { useLocks } from '../../lib/locks';
+import { LockOverlay } from '../shell'; /* 🔒 the TV can be locked by the teacher (Nov 2026) */
 import './tsunagihouse.css';
 
 const still = () => { try { return !juiceOn() || window.matchMedia('(prefers-reduced-motion: reduce)').matches; } catch { return false; } };
@@ -219,7 +221,7 @@ const SPOT = { kotatsu: [722, 708], front: [440, 746], floor: [318, 744], shelf:
 const ROOM_EDGE = 1200; /* 'edge': the picture's own door edge lines up with the right side of the room */
 const TSU_H = 165; /* standing Tsunagi, in room units (the old hero picture was 160) */
 const BAG_KEY = 'th-pose-bag';
-const IDS = TSU_POSES.map((p) => p.id);
+const IDS = TSU_POSES.filter((p) => !RETIRED_POSES.has(p.id)).map((p) => p.id);
 function drawFromBag(prefer?: string[]) {
   let saved = { bag: [], last: null };
   try { saved = { ...saved, ...JSON.parse(localStorage.getItem(BAG_KEY) || '{}') }; } catch { /* private mode: a fresh bag */ }
@@ -344,6 +346,7 @@ export default function TsunagiHouse({ onClose }) {
   const [cap, setCap] = useState(HOUSE_LINES.intro);
   const [lamp, setLamp] = useState(true);
   const [tv, setTv] = useState(false);
+  const L = useLocks(); const [tvLock, setTvLock] = useState(false);
   const [dragon, setDragon] = useState(0);
   /* 🧸 what Tsunagi is doing: a fresh pose every visit (n restarts his moves when it changes) */
   const [scene, setScene] = useState(() => ({ pose: drawFromBag(), n: 0 }));
@@ -407,7 +410,7 @@ export default function TsunagiHouse({ onClose }) {
         <Books onTap={tap('books')} />
         <Tatami />
         <Plant />
-        <TV calm={calm} onTap={() => { void playCritter('switch'); setTv(true); }} />
+        <TV calm={calm} onTap={() => { if (L && !L.isOpen('xtra.tv')) { setTvLock(true); return; } void playCritter('switch'); setTv(true); }} />
         <Kotatsu calm={calm} onMikan={tap('mikan')} />
         <Cat calm={calm} onTap={tap('cat')} />
         {scene.pose.spot === 'kotatsu' && <P d={rr(650, 690, 140, 26, 10, 71500, 0.4)} c="#7FB6E0" sh />}
@@ -418,5 +421,6 @@ export default function TsunagiHouse({ onClose }) {
     </div>
     <div className="th-cap" role="status" aria-live="polite"><b>{cap.en}</b><span lang="ja">{cap.ja}</span></div>
     {tv && <Show calm={calm} onClose={() => { stopSpeech(); setTv(false); }} />}
+    {tvLock && <LockOverlay id="xtra.tv" onOpen={() => { setTvLock(false); void playCritter('switch'); setTv(true); }} onClose={() => setTvLock(false)} />}
   </div>);
 }
