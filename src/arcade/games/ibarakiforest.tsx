@@ -96,7 +96,7 @@ const BACK = ["b3", "b2", "b1", "b2"]; /* starts on the same leg as the front cy
 const SIDE = ["r1"];
 
 /** the poses she uses (data/tsunagiPoses.ts: each pose knows its own feet line and standing height) */
-const CHEER_POSES = ["003-thumbs-up", "107-cheer-excited", "060-megaphone", "019-wink-fist", "004-cheer-fists"];
+const CHEER_POSES = ["003-thumbs-up", "107-cheer-excited", "060-megaphone", "002-peace-wink", "004-cheer-fists"]; /* 019-wink-fist retired (odd wink), Nov 2026 */
 const WAIT_POSE = "006-happy-cheeks"; /* waiting for the next card, looking at the class */
 const SURPRISED = "057-surprised";
 const PARTY_POSES = ["112-cheer-jump", "083-confetti-cheer"];

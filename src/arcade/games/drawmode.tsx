@@ -12,6 +12,8 @@ import { resolvePicture } from '../data/pictures';
 import { getPicMode as getPicModeValue, setPicModeValue, onPicMode, PIC_MODE_LABEL as PIC_LABEL, type PicMode } from '../lib/picmode';
 import { PictureGallery, GalleryPic } from '../components/picgallery';
 import { getClicks, setClicks } from '../lib/tactile';
+import { getSoundStyle, setSoundStyle, getQuiet, setQuiet, sfx, type SoundStyle } from '../lib/sfx'; /* 🔔 Classic / ✨ Premium, 🤫 quiet (Nov 2026) */
+import { useSettings } from '../lib/settings';
 
 /* 🖼️ Nov 2026: what a picture shows is decided by ONE resolver (data/pictures.ts) from the word (data-w, set by
    components/vocabemoji.tsx), the picture text and the picture mode (lib/picmode.ts). This file only PAINTS that decision
@@ -285,6 +287,8 @@ export function PicToggle() {
   const [a3, setA3] = useState<boolean>(getAll3d());
   const [m, setM] = useState<PicMode>(mode); const [gal, setGal] = useState(false); const [lk, setLk] = useState<Look>(getLook()); const [an, setAn] = useState<AnimMode>(anim);
   const [clk, setClk] = useState<boolean>(getClicks()); const [copied, setCopied] = useState(false);
+  const [sty, setSty] = useState<SoundStyle>(getSoundStyle()); const [qt, setQt] = useState<boolean>(getQuiet()); const { s: st, update } = useSettings();
+  const svol = !st.sound ? 0 : st.volume < 0.5 ? 0.35 : 0.7;
   const link = (x: PicMode) => { try { return window.location.origin + window.location.pathname + '?pics=' + x; } catch { return '?pics=' + x; } };
   const pick = (x: PicMode) => { setPicMode(x); setM(x); };
   return (
@@ -306,6 +310,16 @@ export function PicToggle() {
         <b className="ua-pm-gap">Button sounds:</b>
         <button className={'u-chip' + (clk ? ' on' : '')} aria-pressed={clk} onClick={() => { setClicks(true); setClk(true); }}>🔈 Soft click</button>
         <button className={'u-chip' + (!clk ? ' on' : '')} aria-pressed={!clk} onClick={() => { setClicks(false); setClk(false); }}>🔇 Off</button>
+      </div>
+      <div className="u-row left ua-pm-row">
+        <b>Sound style:</b>
+        <button className={'u-chip' + (sty === 'classic' ? ' on' : '')} aria-pressed={sty === 'classic'} onClick={() => { setSoundStyle('classic'); setSty('classic'); setTimeout(() => sfx.good(), 60); }}>🎻 Classic</button>
+        <button className={'u-chip' + (sty === 'premium' ? ' on' : '')} aria-pressed={sty === 'premium'} onClick={() => { setSoundStyle('premium'); setSty('premium'); setTimeout(() => sfx.good(), 60); }}>✨ Premium</button>
+        <b className="ua-pm-gap">Volume:</b>
+        {([[0, '🔇 Off'], [0.35, 'Soft'], [0.7, 'Normal']] as [number, string][]).map(([v, l]) => <button key={v} className={'u-chip' + (svol === v ? ' on' : '')} aria-pressed={svol === v} onClick={() => { update({ volume: v, ...(v > 0 ? { sound: true } : {}) }); if (v > 0) setTimeout(() => sfx.good(), 60); }}>{l}</button>)}
+        <b className="ua-pm-gap">Classroom quiet:</b>
+        <button className={'u-chip' + (qt ? ' on' : '')} aria-pressed={qt} onClick={() => { setQuiet(true); setQt(true); }}>🤫 On</button>
+        <button className={'u-chip' + (!qt ? ' on' : '')} aria-pressed={!qt} onClick={() => { setQuiet(false); setQt(false); }}>Off</button>
       </div>
       {m === '3d' && <div className="u-row left ua-pm-row">
         <b>Moving pictures:</b>
