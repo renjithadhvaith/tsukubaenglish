@@ -3,6 +3,7 @@ import { DATA, allItemsEverywhere, gradeOf, lockIdFor, parseText, resolveUnit, s
 import { useLocks } from '../lib/locks';
 import { useSettings } from '../lib/settings';
 import { go } from '../lib/router';
+import { enterGo } from '../lib/enter'; /* 🚪 colour bloom + ✨ chime when opening a grade or unit (Nov 2026) */
 import { Gate } from '../components/shell';
 import { Pic } from '../components/ui';
 import { WordChip, WordCardViewer } from '../components/wordcard'; /* 🃏 word chips + the big word card (13 Nov 2026) */
@@ -72,7 +73,7 @@ export function Home() {
     const I = gradeInfo(G);
     return {
       key: G.id, label: 'Grade ' + G.grade + (I.open ? '' : ' 🔒'), sub: G.book + ' · ' + I.units + ' units, ' + I.words + ' words', color: gc(G.id),
-      glow: picMode === 'emoji' ? G.units.find((u: any) => !u.review && u.n !== 'Talk')?.emoji : undefined, go: () => go(G.id), goLabel: 'Open Grade ' + G.grade,
+      glow: picMode === 'emoji' ? G.units.find((u: any) => !u.review && u.n !== 'Talk')?.emoji : undefined, go: () => enterGo(G.id, gc(G.id), G.id), goLabel: 'Open Grade ' + G.grade,
       front: (<>
         <span className="gc-book">{G.book}</span>{!I.open && <span className="gc-lock" aria-hidden="true">🔒</span>}
         <span className="gc-num">{G.grade}</span>
@@ -118,7 +119,7 @@ export function Home() {
           </div>
         )}
         {wod && (
-          <button className="u-card u-wod" onClick={() => say(wod.w)} aria-label={'Word of the day: ' + wod.w + '. Tap to hear it.'}>
+          <button className="u-card u-wod" onClick={() => { say(wod.w); try { window.dispatchEvent(new Event('ua-tsu-hop')); } catch { /* ignore */ } }} aria-label={'Word of the day: ' + wod.w + '. Tap to hear it.'}>
             <span className="ua-wodtitle">📖 Word of the Day</span>
             <span className="ua-wod-art"><Pic p={wod.p} w={wod.w} className={/[\u3040-\u30ff\u3400-\u9fff\uff00-\uffef]/.test(wod.p) || wod.p.length > 6 ? 'ua-wod-ja' : ''} /></span>
             <span className="ua-wod-words"><b>{wod.w}</b><span className="u-small">Tap to hear it 🔊</span></span>
@@ -134,7 +135,7 @@ export function Home() {
           const four = G.units.filter((u: any) => !u.review && u.n !== 'Talk').slice(0, 4);
           const open = L.isOpen(G.id);
           return (
-            <button key={G.id} className="u-cart" style={{ ['--c' as any]: gc(G.id) }} onClick={() => go(G.id)}>
+            <button key={G.id} className="u-cart" style={{ ['--c' as any]: gc(G.id) }} onClick={() => enterGo(G.id, gc(G.id), G.id)}>
               <span className="u-cart-book">{G.book}</span>
               <span className="u-cart-num">{G.grade}</span>
               <span className="u-cart-grade">Grade {G.grade} {open ? '' : '🔒'}</span>
@@ -165,7 +166,7 @@ export function GradePage({ gid }: { gid: string }) {
     const goal = String(u.goal || '').replace(/^Grammar:\s*/, '');
     return {
       key: u.id, label: (u.n === 'Talk' ? 'Talk Tools' : mix ? 'Mix' : 'Unit ' + u.n) + ': ' + u.title + (open ? '' : ' 🔒'), sub: (mix ? 'All units mixed' : n + ' words') + (st ? ' · ⭐ ' + st : ''),
-      color: gc(gid), glow: picMode === 'emoji' ? (open ? u.emoji : '🔒') : undefined, go: () => go(gid + '/' + u.id), goLabel: 'Play this unit',
+      color: gc(gid), glow: picMode === 'emoji' ? (open ? u.emoji : '🔒') : undefined, go: () => enterGo(gid + '/' + u.id, gc(gid)), goLabel: 'Play this unit',
       front: (<>
         <span className="gc-ubadge">{badge}</span>
         <span className="gc-uemoji" data-vocab="unit" aria-hidden="true">{open ? <UnitArt gid={gid} u={u} /> : '🔒'}</span>
@@ -194,7 +195,7 @@ export function GradePage({ gid }: { gid: string }) {
           const n = u.review || u.id === 'mix' ? 0 : unitContent(gid, u).sets.reduce((a, x) => a + x.items.length, 0);
           const st = unitStars(gid, u.id); const open = L.isOpen(lockIdFor(gid, u.id));
           return (
-            <button key={u.id} className="u-tile" style={{ ['--c' as any]: gc(gid) }} onClick={() => go(gid + '/' + u.id)}>
+            <button key={u.id} className="u-tile" style={{ ['--c' as any]: gc(gid) }} onClick={() => enterGo(gid + '/' + u.id, gc(gid))}>
               <span className="u-badge">{u.n === 'Talk' ? '💬' : u.review || u.id === 'mix' ? '★' : u.n}</span>
               <span className="u-t-emoji" data-vocab="unit" aria-hidden="true">{open ? <UnitArt gid={gid} u={u} /> : '🔒'}</span>
               <span className="u-t-title">{u.title}</span>

@@ -1,7 +1,7 @@
 import { useEffect, useMemo, useState, type FormEvent } from 'react';
 import { TrophyShelf } from '../components/trophy';
 import { DATA, lockIdFor, resolveUnit, unitLabel, unitsOf } from '../lib/core';
-import { useLocks } from '../lib/locks';
+import { useLocks, EXTRA_LOCKS } from '../lib/locks';
 import { useSettings } from '../lib/settings';
 import { THEMES, getBook, buySticker, rarityOf } from '../lib/rewards';
 import { sfx } from '../lib/sfx';
@@ -42,7 +42,7 @@ export function Stickers() {
   );
 }
 
-function Row({ id, label, sub }: { id: string; label: string; sub?: boolean }) {
+function Row({ id, label, sub, digits = 6 }: { id: string; label: string; sub?: boolean; digits?: number }) {
   const L = useLocks(); const r = L.rows[id];
   const [code, setCode] = useState(''); const [msg, setMsg] = useState(''); const [busy, setBusy] = useState(false);
   if (!r) return null;
@@ -52,8 +52,8 @@ function Row({ id, label, sub }: { id: string; label: string; sub?: boolean }) {
     <div className={'u-lrow' + (sub ? ' sub' : '')}>
       <span className="u-lname">{label}{r.is_default ? <em className="u-warn-tag">code 0000</em> : null}</span>
       <label className="u-switch"><input type="checkbox" checked={r.enabled} onChange={e => act({ enabled: e.target.checked }, e.target.checked ? 'Locked' : 'Open for everyone')} disabled={busy} /> {!r.enabled ? '🔓 Open' : openUntil ? '⏱ Open now' : '🔒 Locked'}</label>
-      <span className="u-lcode"><input inputMode="numeric" pattern="[0-9]*" maxLength={6} placeholder="6 numbers" value={code} onChange={e => setCode(e.target.value.replace(/\D/g, ''))} aria-label={'New code for ' + label} />
-        <button className="u-btn" disabled={busy || code.length !== 6} onClick={() => { act({ code }, 'Code changed'); setCode(''); }}>Set</button></span>
+      <span className="u-lcode"><input inputMode="numeric" pattern="[0-9]*" maxLength={digits} placeholder={digits + ' numbers'} value={code} onChange={e => setCode(e.target.value.replace(/\D/g, ''))} aria-label={'New code for ' + label} />
+        <button className="u-btn" disabled={busy || code.length !== digits} onClick={() => { act({ code }, 'Code changed'); setCode(''); }}>Set</button></span>
       <select aria-label="Open for this lesson" value="" onChange={e => { if (e.target.value) act({ openMinutes: +e.target.value }, 'Open for ' + e.target.value + ' minutes'); }} disabled={busy}>
         <option value="">Open for lesson…</option>{[15, 30, 45, 90].map(m => <option key={m} value={m}>{m} minutes</option>)}
       </select>
@@ -81,6 +81,19 @@ function GradeBlock({ gid }: { gid: string }) {
         <span className="u-small">{msg}</span>
       </div>
       {open && unitsOf(gid).map(u => { const R = resolveUnit(gid, u.id); return <Row key={u.id} sub id={lockIdFor(gid, u.id)} label={unitLabel(R ? R.u : u) + ': ' + u.title} />; })}
+    </section>
+  );
+}
+
+/** 🏠 Tsunagi's world (Nov 2026): the TV in his house and the two albums in his chest, each with a 4-number code. */
+function TsunagiWorldLocks() {
+  const L = useLocks(); const have = EXTRA_LOCKS.some(x => !!L.rows[x.id]);
+  return (
+    <section className="u-gblock">
+      <FoldH2 id="grade.tsunagi">🏠 Tsunagi’s world</FoldH2>
+      {have ? EXTRA_LOCKS.map(x => <Row key={x.id} id={x.id} label={x.label} digits={4} />)
+        : <p className="u-small">These locks start working after you run <b>drizzle/migrations/0008_tsunagi_world_locks.sql</b> once in Lovable Cloud (SQL). Until then the TV and both albums are open for everyone.</p>}
+      {have && <p className="u-small">A locked one asks students for the 4-number code. “Open for lesson…” opens it on every device; when you are signed in it is always open for you.</p>}
     </section>
   );
 }
@@ -216,6 +229,7 @@ export function Teacher() {
         <p className="u-small">Everyday tip: for normal lessons use the 🔗 Class link or the master switch. Come here when you want to manage codes.</p>
       </details>
       {DATA.map((G: any) => <GradeBlock key={G.id} gid={G.id} />)}
+      <TsunagiWorldLocks />
       <section className="u-card u-gap">
         <FoldH2 id="device">This device</FoldH2>
         <label className="u-sel"><input type="checkbox" checked={s.speech} onChange={e => update({ speech: e.target.checked })} disabled={!canRecognize()} /> Speech recognition (🎤 Say it!) {canRecognize() ? '' : '(not supported in this browser)'}</label>

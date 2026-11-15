@@ -40,7 +40,7 @@
   .u-cart:hover{ transform:perspective(900px) rotateX(3deg) translateY(-5px); }
   .u-tile:hover, .u-game:hover{ transform:perspective(900px) rotateX(2deg) translateY(-3px); }
 }
-.u-cart:active, .u-tile:active, .u-game:active{ transform:translateY(3px) scale(.985); transition-duration:90ms; }
+.u-cart:active, .u-tile:active, .u-game:active, .u-cart.ua-down, .u-tile.ua-down, .u-game.ua-down{ transform:translateY(3px) scale(.985); transition-duration:90ms; }
 
 /* ---------- Word of the Day: picture on a tile, word beside it ---------- */
 .u-wod{ display:grid!important; grid-template-columns:auto 1fr; grid-template-rows:auto 1fr; gap:.6rem 1.2rem; align-items:center; text-align:left!important; }
