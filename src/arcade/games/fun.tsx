@@ -119,9 +119,13 @@ export function Balloon({ ctx }: { ctx: GameCtx }) {
         {bals.map(b => {
           const t = balText(b.it, word);
           const glow = hint && !b.popped && b.it.w === target.w;
+          /* 🎨 a colour word (picture "#E5383B"): the balloon itself is that colour, with nothing inside (Nov 2026: a
+             colour dot on a balloon of another colour was confusing). A gold bonus balloon of a colour keeps its colour
+             and gets a small star instead. */
+          const hue = !word && b.it.p && b.it.p[0] === '#' ? b.it.p : '';
           return (
-            <button key={b.id} className={'u-bal' + (b.gold ? ' gold' : '') + (b.popped ? ' popped' : '') + (glow ? ' hint' : '') + (b.bad ? ' u-bshake' : '')} style={{ left: b.x + '%', top: b.y + '%' }} onClick={() => tap(b)} aria-label={word ? b.it.w : 'Balloon'}>
-              {b.popped ? '💥' : t !== null ? <span className="u-bal-txt" style={{ fontSize: balSize(t) + 'rem' }}>{t}</span> : <Pic p={b.it.p} w={b.it.w} />}
+            <button key={b.id} className={'u-bal' + (b.gold && !hue ? ' gold' : '') + (hue ? ' u-bal-col' : '') + (b.popped ? ' popped' : '') + (glow ? ' hint' : '') + (b.bad ? ' u-bshake' : '')} style={{ left: b.x + '%', top: b.y + '%', ...(hue ? { ['--bal' as string]: hue } : {}) }} onClick={() => tap(b)} aria-label={word ? b.it.w : 'Balloon'}>
+              {b.popped ? '💥' : hue ? (b.gold ? <span className="u-bal-star" aria-hidden="true">⭐</span> : null) : t !== null ? <span className="u-bal-txt" style={{ fontSize: balSize(t) + 'rem' }}>{t}</span> : <Pic p={b.it.p} w={b.it.w} />}
             </button>
           );
         })}

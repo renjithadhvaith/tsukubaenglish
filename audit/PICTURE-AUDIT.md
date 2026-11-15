@@ -14,7 +14,7 @@ Total size 37.3 MB. Files that are not real WebP: none.
 Registry entries with no file: 1f3f4-e0067_e0062_e0065_e006e_e0067, 1f3f4-e0067_e0062_e0073_e0063_e0074, 1f3f4-e0067_e0062_e0077_e006c_e0073 (duplicate flag codes written with "_"; the app never asks for them, and the "-" versions exist).
 
 ## 2. 🧸 Our clay pictures (`public/vocab`, `data/vocabEmoji.ts`, made by `scripts/vocab-art.py`)
-326 SVG files, 299 linked to words. Linked but missing: none.
+338 SVG files, 311 linked to words. Linked but missing: none.
 On disk but not linked (kept, not shown): adj-famous.svg, place-antarctica.svg, obj-drone.svg, feel-thirsty.svg, idea-popular.svg, obj-lily.svg, obj-watch.svg, obj-pound.svg, feel-excited.svg, obj-liver.svg, obj-itch.svg, obj-fig.svg, job-cook.svg, obj-coal.svg, feel-nervous.svg, idea-fun.svg, adj-interesting.svg, adj-international.svg, adj-wonderful.svg, feel-busy.svg, feel-hungry.svg, obj-boss.svg, obj-lighter.svg, adj-exciting.svg, adj-beautiful.svg, obj-ankle.svg, feel-bored.svg.
 
 ## 3. ✏️ Drawings (`data/drawings*.ts`)
@@ -36,8 +36,8 @@ Stand-ins (picture still missing): ✏️ 0 · 🧊 0.
 | Shown | Rows |
 |---|---|
 | text only | 992 |
-| fluent | 421 |
-| our clay | 353 |
+| fluent | 409 |
+| our clay | 365 |
 | clay card above text | 118 |
 | fluent above text | 85 |
 
@@ -47,7 +47,7 @@ shown alone, exactly as in 😀 mode. It is never filled with another style's pi
 ## 5. 🧊 3D queue: word groups that mix our clay with Fluent 3D
 Both are 3D, but they are two artists. To make a group look like one set, draw the rest of the group in clay
 (scripts/vocab-art.py, one batch per group, contact sheet first) and link it in data/vocabEmoji.ts.
-28 of 100 groups mix them:
+25 of 100 groups mix them:
 
 | Group | Our clay | Fluent 3D |
 |---|---|---|
@@ -55,9 +55,6 @@ Both are 3D, but they are two artists. To make a group look like one set, draw t
 | Grade 7 · Verbs | 12: join, make, live, come, practice, go … (+6) | 14: met, went, saw, wrote, ate, spent … (+8) |
 | Grade 6 · World | 10: Asia, Africa, Europe, Oceania, North America, South America … (+4) | 5: Japan, America, the U.K., France, Australia |
 | Grade 5 · Talk tools | 6: Sorry? / Pardon?, Cool., Great., You’re welcome., Excuse me., Me, too. | 20: Hello., Hi., How are you?, I’m good., How about you?, Good job. … (+14) |
-| Grade 5 · Personality | 4: brave, kind, shy, smart | 4: active, friendly, funny, strong |
-| Grade 5 · Food | 3: grilled eel, grilled fish, sausage | 5: rice ball, curry and rice, bread, omelet, pie |
-| Grade 5 · Japanese food | 3: fried noodles, soba, beef bowl | 3: ramen, sushi, tempura |
 | Grade 5 · Stationery | 3: marker, stapler, pencil sharpener | 1: crayon |
 | Grade 5 · Instruments | 3: harmonica, xylophone, keyboard harmonica | 5: recorder, piano, guitar, violin, drum |
 | Grade 5 · Town | 3: police station, bookstore, temple | 11: house, museum, bus stop, castle, church, aquarium … (+5) |
