@@ -1,4 +1,4 @@
-import { useMemo, useState } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 import { DATA, allItemsEverywhere, gradeOf, lockIdFor, parseText, resolveUnit, store, today, unitContent, unitLabel, unitsOf, unitStars, poolFrom, bestStars } from '../lib/core';
 import { useLocks } from '../lib/locks';
 import { useSettings } from '../lib/settings';
@@ -9,18 +9,18 @@ import { Pic } from '../components/ui';
 import { WordChip, WordCardViewer } from '../components/wordcard'; /* 🃏 word chips + the big word card (13 Nov 2026) */
 import { say } from '../lib/speech';
 import { dailyDoneToday, streakNow, isNewGame } from '../lib/rewards';
-import { GAME_META, TABS } from '../games/meta';
+import { GAME_META, TABS, useNeedsReady, loadNeeds } from '../games/meta';
 import type { Tab } from '../games/meta';
 import { sectionVisible, sectionTimer } from '../lib/sections';
 import { setStudentPreview, useStudentPreview, visibleTo } from '../lib/view';
 import { BookletCard } from './booklet';
 import { ShareList, ShareBack, codesAllowed } from '../lib/share';
 import { FocusPanel, FocusDock } from '../games/focus';
-import { FunZone } from '../games/funzone';
+import { FunZoneCard, LiveJoinBar } from '../games/homecards'; /* ⚡ light cards: the games load when opened */
 import { PicToggle } from '../games/drawmode';
 import { LangToggle } from '../games/topbar';
 import { LessonLink } from '../games/lessonlink';
-import { LiveJoin } from '../games/livequiz';
+
 import { TsunagiHello } from '../components/tsunagi'; /* v34: 🐻 Tsunagi greets on Home */
 import { GlassCarousel, ViewSwitch, usePickView } from '../components/glasscarousel'; /* v36: 🎠 glass carousel (default) / 🔲 grid */
 import type { GcItem } from '../components/glasscarousel';
@@ -51,6 +51,8 @@ const HIDE_IF_UNUSED = new Set(['monkey', 'trace', 'bubbles', 'picletters', 'sho
 
 export function Home() {
   const L = useLocks(); const { s } = useSettings();
+  /* ⚡ once Home is on screen, fetch the game checks in the background, so a unit page opens without waiting */
+  useEffect(() => { const t = window.setTimeout(() => { void loadNeeds(); }, 1500); return () => window.clearTimeout(t); }, []);
   const all = useMemo(() => allItemsEverywhere(), []);
   /* Word of the Day: real words only (no single letters from the alphabet units) */
   const wodList = useMemo(() => all.filter(i => !/alphabet|letter|abc/i.test(String((i as any).group || '')) && (i.w || '').replace(/[^A-Za-z]/g, '').length >= 2 && !/^([a-z])\s*\1$/i.test((i.w || '').trim())), [all]);
@@ -98,9 +100,9 @@ export function Home() {
       <ShareBack />
       <div className="ua-langbar"><LangToggle /></div>
       <BookletCard />
-      <LiveJoin />
+      <LiveJoinBar />
       <TsunagiHello teacher={L.teacher && !pv} />
-      <FunZone />
+      <FunZoneCard />
       <p className="ua-eyebrow">📚 Let’s Try · New Horizon</p>
       <h1 className="u-h1">Pick your grade</h1>
       <p className="u-lead">Every unit has dozens of games and language activities built from that unit’s words and sentences. Choose a book, then a unit, then play.</p>
@@ -211,6 +213,7 @@ export function GradePage({ gid }: { gid: string }) {
 
 export function UnitPage({ gid, uid }: { gid: string; uid: string }) {
   const [, force] = useState(0);
+  const needsOK = useNeedsReady(); /* ⚡ the game checks load on demand (games/meta.ts) */
   const R = resolveUnit(gid, uid);
   const key = gid + '/' + uid;
   const [setIdx, setSetIdxS] = useState<number>(() => store.get<number>('sel.' + key, -1));
@@ -227,7 +230,7 @@ export function UnitPage({ gid, uid }: { gid: string; uid: string }) {
   const si = setIdx >= R.sets.length ? -1 : setIdx;
   const pool = poolFrom(R, si); const all = poolFrom(R, -1);
   const total = R.sets.reduce((a, x) => a + x.items.length, 0);
-  const games = GAME_META.filter(g => g.tab === tab && !((g.id === 'shop' || JHS_ONLY.has(g.id) || HIDE_IF_UNUSED.has(g.id)) && g.need(pool, R.sents, all)));
+  const games = GAME_META.filter(g => g.tab === tab && !((g.id === 'shop' || JHS_ONLY.has(g.id) || HIDE_IF_UNUSED.has(g.id)) && (!needsOK || g.need(pool, R.sents, all))));
   return (
     <Gate ids={[gid, lockIdFor(gid, uid)]}>
       <PreviewBar />

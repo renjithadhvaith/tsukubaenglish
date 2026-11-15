@@ -8,7 +8,9 @@ import { SectionGate } from './sections';
 import { Options, Pic, Progress, Scoreboard, useKey } from '../components/ui';
 import { say, stopSpeech, canRecognize } from '../lib/speech';
 import { sfx } from '../lib/sfx';
-import { GAME_META } from '../games/meta';
+import { GAME_META, provideNeeds } from '../games/meta';
+import * as needsMod from '../games/needsHeavy';
+provideNeeds(needsMod); /* ⚡ the game player carries the game checks itself, so they are ready at once */
 import { GameCtx } from '../games/types';
 import { Flash, Memory, Listen, Bingo, Sentence, Quiz } from '../games/classic';
 import { Balloon, Whack, Karuta, Bomb, Beat, Mystery, Sound, Spell, Wheel, Shop } from '../games/fun';
