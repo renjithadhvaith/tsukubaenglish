@@ -447,6 +447,11 @@ export function LiveJoin() {
   );
 }
 
+/** the student's live quiz window with its styles (Home's Join bar loads this on demand: games/homecards.tsx) */
+export function LiveJoinPlayer({ onClose }: { onClose: () => void }) {
+  return <><style>{CSS}</style><LivePlayer onClose={onClose} /></>;
+}
+
 function LivePlayer({ onClose, embed, presetPin, presetName }: { onClose: () => void; embed?: boolean; presetPin?: string; presetName?: string }) {
   const [pin, setPin] = useState(presetPin || ''); const [name, setName] = useState(() => presetName || store.get<string>('lq.name', ''));
   const [st, setSt] = useState<any>(null); const [status, setStatus] = useState<'form' | 'connecting' | 'in' | 'notfound' | 'error' | 'kicked' | 'closed'>('form');

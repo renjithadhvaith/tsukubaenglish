@@ -29,6 +29,7 @@
      trees and sometimes behind them. Nobody runs forwards while going sideways any more.
    Tsunagi is Renjith's own artwork from public/tsunagi/ (the approved run cycles and poses), used as it is:
    never redrawn, mirrored or stretched. */
+import { picReady, usePicsReady } from "../lib/picready";
 import { useEffect, useMemo, useRef, useState } from "react";
 import { store } from "../lib/core";
 import { speakLine, stopSpeech } from "../lib/speech";
@@ -513,6 +514,7 @@ function useScenery(fx) {
 
 function Forest({ p, seq, phase, fx, chant, intro = false, talk = "", onStage }) {
   const S = useScenery(fx);
+  const picsOK = usePicsReady(ALL_PICTURES); /* 🖼️ Tsunagi's pictures first, then her speech bubble (Nov 2026) */
   const full = fx === "full";
   const flying = seq === "shake" || seq === "eyes" || seq === "jump";
   const refs = useRef({ trees: [] });
@@ -616,7 +618,7 @@ function Forest({ p, seq, phase, fx, chant, intro = false, talk = "", onStage })
           </span>
         </span>
         <span className="ib-tsu-mark">!</span>
-        {talk && (
+        {talk && picsOK && (
           <span className="ib-say" key={talk}>
             {talk}
           </span>
@@ -741,10 +743,7 @@ export function IbarakiForest({ ctx }: { ctx: GameCtx }) {
   useEffect(() => {
     band.current = createIbarakiBand();
     band.current.setVolume(s.sound ? music : 0);
-    ALL_PICTURES.forEach((src) => {
-      const img = new Image();
-      img.src = src;
-    });
+    ALL_PICTURES.forEach((src) => void picReady(src, 8000)); /* warmed AND remembered: the bubble waits for them (picready.ts) */
     return () => {
       newToken();
       stopSpeech();

@@ -1,0 +1,42 @@
+/* ⚡ Home's 🎮 Fun Zone card and 🏆 Join live quiz bar, without the games behind them (speed audit, 15 Nov 2026).
+   They look exactly as before; the Fun Zone (all its arcade games) and the live quiz player download when a child
+   taps Play / Join, and start downloading in the background as soon as a finger touches the button. */
+import { lazy, Suspense, useState } from 'react';
+import { useLocks } from '../lib/locks';
+import { sectionOpenForClass } from '../lib/sections';
+
+import { FZ_GRADES, FUN_GAME_COUNT } from './fzinfo';
+export { FZ_GRADES, FUN_GAME_COUNT };
+
+const loadFZ = () => import('./funzone');
+const FunZone = lazy(() => loadFZ().then(m => ({ default: m.FunZone })));
+const loadLQ = () => import('./livequiz');
+const LivePlayer = lazy(() => loadLQ().then(m => ({ default: m.LiveJoinPlayer })));
+
+const JOIN_CSS = `.lq-joinbar{ margin:.6rem 0; }
+.lq-joinbtn{ width:100%; font-size:1.15rem!important; padding:.8rem 1rem!important; background:linear-gradient(90deg,#FFC83D,#FF8A3D)!important; color:#16203F!important; }
+.lq-joinbtn .u-small{ margin-left:.4rem; opacity:.85; }`;
+
+/** 🎮 the Fun Zone card on Home */
+export function FunZoneCard() {
+  const L = useLocks(); const [open, setOpen] = useState(false);
+  const grades = FZ_GRADES.filter(([g]) => L.teacher || (L.isOpen(g) && sectionOpenForClass(L, g, 'Fun')));
+  const card = (busy: boolean) => (
+    <div className="fz-card"><div><b>🎮 Fun Zone</b> <span className="u-small">no code needed</span><p className="u-small">{FUN_GAME_COUNT} arcade games. Answer English questions to play! <span lang="ja">英語に答えてゲームで遊ぼう！</span></p></div><button className="u-btn u-main" onPointerDown={() => { void loadFZ(); }} onClick={() => setOpen(true)} disabled={busy}>{busy ? 'Loading…' : 'Play ▶'}</button></div>
+  );
+  if (open) return <Suspense fallback={card(true)}><FunZone startOpen onClose={() => setOpen(false)} /></Suspense>;
+  if (L.ready && !grades.length) return <div className="fz-card"><div><b>🎮 Fun Zone</b><p className="u-small">Opens when your teacher opens a grade. <span lang="ja">先生が学年を開けると遊べるよ。</span></p></div></div>;
+  return card(false);
+}
+
+/** 🏆 the Join live quiz bar on Home */
+export function LiveJoinBar() {
+  const [open, setOpen] = useState(false);
+  return (
+    <>
+      <style>{JOIN_CSS}</style>
+      <div className="lq-joinbar"><button className="u-btn lq-joinbtn" onPointerDown={() => { void loadLQ(); }} onClick={() => setOpen(true)}>🏆 Join live quiz <span lang="ja" className="u-small">ライブクイズに参加</span></button></div>
+      {open && <Suspense fallback={null}><LivePlayer onClose={() => setOpen(false)} /></Suspense>}
+    </>
+  );
+}

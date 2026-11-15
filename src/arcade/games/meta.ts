@@ -1,16 +1,28 @@
 import { Item, distinctPicCount, isSimpleWord } from '../lib/core';
-import { abcNeed } from './abc';
-import { sentenceNeed } from './sentences';
-import { soundNeed } from './sounds';
-import { slipNeed, comicNeed } from './gameNeeds'; /* light checks only: the games themselves load when opened */
-import { langNeed } from './langacts';
-import { jhsNeed } from './jhsacts';
-import { typeNeed } from './typegames';
-import { readAlongLines } from './readalong';
-import { gmClipsFor } from './grammarmagic';
-import { rallyQuestions } from './quizrally3d';
-import { lwNeed } from './livingwords';
-import { ibNeedMsg } from './ibaraki'; /* rules only: no drawings, no sound, nothing added to the first download */
+import { useEffect, useState } from 'react';
+/* ⚡ speed audit (15 Nov 2026): the checks below live inside the big game files, so importing them here put nearly
+   every game into the Home page's first download. They now load on demand (needsHeavy.ts): Home starts fetching
+   them once it is on screen, the Unit page waits for them (useNeedsReady), and the game player loads them first. */
+type NeedsMod = typeof import('./needsHeavy');
+let N: NeedsMod | null = null; let NP: Promise<NeedsMod> | null = null;
+export const needsReady = (): boolean => !!N;
+/** the game player already has the checks in its own download: it hands them over so they are ready at once */
+export function provideNeeds(m: NeedsMod) { N = m; if (!NP) NP = Promise.resolve(m); }
+export function loadNeeds(): Promise<NeedsMod> { if (!NP) NP = import('./needsHeavy').then(m => { N = m; return m; }); return NP; }
+/** true once the checks are loaded (starts loading them) */
+export function useNeedsReady(): boolean {
+  const [ok, setOk] = useState(needsReady());
+  useEffect(() => { if (ok) return; let on = true; void loadNeeds().then(() => { if (on) setOk(true); }); return () => { on = false; }; }, [ok]);
+  return ok;
+}
+const lazyNeed = <K extends keyof NeedsMod>(k: K): NeedsMod[K] => ((...a: unknown[]) => {
+  if (!N) throw new Error('game checks not loaded yet: call loadNeeds() first');
+  return (N[k] as (...x: unknown[]) => unknown)(...a);
+}) as NeedsMod[K];
+const abcNeed = lazyNeed('abcNeed'), sentenceNeed = lazyNeed('sentenceNeed'), soundNeed = lazyNeed('soundNeed');
+const slipNeed = lazyNeed('slipNeed'), comicNeed = lazyNeed('comicNeed'), langNeed = lazyNeed('langNeed'), jhsNeed = lazyNeed('jhsNeed');
+const typeNeed = lazyNeed('typeNeed'), readAlongLines = lazyNeed('readAlongLines'), gmClipsFor = lazyNeed('gmClipsFor');
+const rallyQuestions = lazyNeed('rallyQuestions'), lwNeed = lazyNeed('lwNeed'), ibNeedMsg = lazyNeed('ibNeedMsg');
 export type Tab = 'Warm up' | 'Listen' | 'Sounds' | 'Speak' | 'Read & Write' | 'Sentences' | 'Think!' | 'Team' | 'Activities' | 'Fun';
 export type Meta = { id: string; name: string; emoji: string; tab: Tab; desc: string; modes: string; isNew?: boolean; need: (pool: Item[], sents: string[], all: Item[]) => string | null };
 const pics = (n: number) => (pool: Item[]) => distinctPicCount(pool) >= n ? null : `This game needs at least ${n} different pictures.`;

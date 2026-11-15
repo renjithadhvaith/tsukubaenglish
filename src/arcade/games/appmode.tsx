@@ -10,8 +10,7 @@
      "Install app" offer becomes a small 📲 chip on the Home page.
    Our own elements live directly in <body>; nothing is added to Lovable's header or footer. */
 import { store } from '../lib/core';
-import { FUN_GAMES } from './funzone';
-import { refreshCustom } from '../lib/quizbank';
+import { funGameLabels } from '../lib/trophies'; /* ⚡ the names the Fun Zone registers when it loads (no import of the whole Fun Zone) */
 import { fullText } from './drawmode';
 
 const R = () => document.documentElement;
@@ -30,7 +29,7 @@ function fsOn() { try { const p = R().requestFullscreen ? R().requestFullscreen(
 function fsOff() { try { if (!fsEl()) return; selfExit = true; const p = document.exitFullscreen ? document.exitFullscreen() : document.webkitExitFullscreen(); if (p && p.catch) p.catch(() => { /* ignore */ }); } catch { /* ignore */ } }
 
 function title(): string {
-  if (fzOpen()) { const id = document.querySelector('.fz-zone')?.getAttribute('data-fz') || ''; const g = FUN_GAMES[id]; return g ? g.emoji + ' ' + g.name : '🎮 Fun Zone'; }
+  if (fzOpen()) { const id = document.querySelector('.fz-zone')?.getAttribute('data-fz') || ''; const g = funGameLabels()[id]; return g ? g.emoji + ' ' + g.name : '🎮 Fun Zone'; }
   if (daily()) return '🔥 Daily Challenge';
   return fullText(document.querySelector('.u-gtitle')).trim() || '🎮 Game';
 }
@@ -253,7 +252,7 @@ export function startAppMode() {
   window.addEventListener('beforeinstallprompt', (e: any) => { e.preventDefault(); offer = e; chip(); });
   window.addEventListener('appinstalled', () => { offer = null; chip(); sa(); });
   themeColor(); window.addEventListener('hashchange', () => setTimeout(themeColor, 120)); /* v30: no more check every 1.5 s */
-  setTimeout(() => { void refreshCustom(); }, 1500); // teacher-added quiz questions, ready before the first game
+  setTimeout(() => { void import('../lib/quizbank').then(m => m.refreshCustom()).catch(() => undefined); }, 1500); // teacher-added quiz questions, ready before the first game (loaded on the side: ⚡ not part of Home's first download)
   window.addEventListener('click', () => setTimeout(themeColor, 120), true);
   soon();
 }

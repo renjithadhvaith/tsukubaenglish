@@ -13,6 +13,7 @@ import { refreshCustom, customVersion, onCustomChange } from '../lib/quizbank';
 import { logAttempt, logAnswer } from '../lib/tracking';
 import { useLocks } from '../lib/locks';
 import { sectionOpenForClass } from '../lib/sections';
+import { FZ_GRADES } from './fzinfo';
 import { say, speakLine } from '../lib/speech';
 import { sfx } from '../lib/sfx';
 import { GameMusic } from './gamemusic'; /* 🎵 the Fun Zone page mounts each game's tune itself (it is not the unit game page) */
@@ -37,7 +38,7 @@ function BlunderRadarFZ({ hooks }: { hooks: Hooks }) { return <Suspense fallback
 function shuffle<T>(a: T[]): T[] { const r = a.slice(); for (let i = r.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); const t = r[i]; r[i] = r[j]; r[j] = t; } return r; }
 const rand = <T,>(a: T[]): T => a[Math.floor(Math.random() * a.length)];
 const isEmoji = (p: string) => !!p && p[0] !== '#' && !/^[A-Za-z0-9¥]/.test(p) && !/[\u3040-\u30ff\u4e00-\u9faf]/.test(p);
-export const GRADES = [['g3', 'Grade 3'], ['g4', 'Grade 4'], ['g5', 'Grade 5'], ['g6', 'Grade 6'], ['g7', '中1'], ['g8', '中2'], ['g9', '中3']];
+export const GRADES = FZ_GRADES; /* one list, shared with Home's light Fun Zone card (homecards.tsx) */
 
 /* ---------- question bank ---------- */
 export type Q = { prompt: string; pic?: string; options: string[]; answer: string; word: string; speak?: string; ja?: string; after?: string };
@@ -1229,8 +1230,10 @@ export function FzTeacher({ id, gid, uid, scope, setScope, units }: { id: string
 }
 
 /** Home-page Fun Zone: open for everyone. */
-export function FunZone() {
-  const L = useLocks(); const [open, setOpen] = useState(false); const [game, setGame] = useState<string | null>(null);
+/** startOpen / onClose: Home's light card (homecards.tsx) loads the Fun Zone when Play is tapped and opens it at once */
+export function FunZone({ startOpen = false, onClose }: { startOpen?: boolean; onClose?: () => void } = {}) {
+  const L = useLocks(); const [open, setOpenS] = useState(startOpen);
+  const setOpen = (v: boolean) => { setOpenS(v); if (!v && onClose) onClose(); }; const [game, setGame] = useState<string | null>(null);
   const [name, setName] = useState(() => store.get<string>('fun.name', '')); const [gid, setGid] = useState(() => store.get<string>('fun.grade', 'g5'));
   const [result, setResult] = useState<{ score: number; c: number; a: number; saved?: boolean } | null>(null); const [, bump] = useState(0); const [runKey, setRunKey] = useState(0);
   const [qv, setQv] = useState(customVersion()); const [topV, setTopV] = useState(0);
