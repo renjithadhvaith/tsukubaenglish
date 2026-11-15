@@ -61,7 +61,10 @@ describe('⚔️ Criss Cross Attack', () => {
     fireEvent.click(screen.getByText(/START/)); await wait(5);
     const opts = [...document.querySelectorAll('.cc-opt')]; expect(opts.length).toBe(4);
     const words = opts.map(o => o.textContent.slice(1)); expect(new Set(words).size).toBe(4);
-    const right = document.querySelector('.cc-qpic [data-vocab], .cc-qpic .u-pic') ? big.find(it => words.includes(it.w) && document.querySelector('.cc-qpic').textContent.includes(it.p)) : null;
+    /* the question shows the answer's picture: an emoji, a clay picture (data-vocab) or a colour swatch */
+    const q = document.querySelector('.cc-qpic'); const html = q ? q.outerHTML.toLowerCase() : '';
+    const rgb = (h: string) => /^#[0-9a-f]{6}$/i.test(h) ? `rgb(${parseInt(h.slice(1, 3), 16)}, ${parseInt(h.slice(3, 5), 16)}, ${parseInt(h.slice(5, 7), 16)})` : '\u0000';
+    const right = q ? big.find(it => words.includes(it.w) && (q.querySelector(`[data-vocab="${it.w}"]`) || q.textContent.includes(it.p) || html.includes(it.p.toLowerCase()) || html.includes(encodeURIComponent(it.p).toLowerCase()) || html.includes(rgb(it.p)))) : null;
     expect(right).toBeTruthy();
     const wrongBtn = opts.find(o => o.textContent.slice(1) !== right.w); fireEvent.click(wrongBtn); await wait(5);
     expect(wrongBtn.className).toMatch(/no/); expect(wrongBtn).toBeDisabled(); expect(document.querySelector('.cc-ans')).toBeNull();
