@@ -6,6 +6,7 @@ const lowFirst = (s: string) => s.charAt(0).toLowerCase() + s.slice(1); /* "Red 
 import { Options, Pic, Progress, Scoreboard, TEAM_NAMES, confetti, useAdaptive, useKey } from '../components/ui';
 import { say, recognize } from '../lib/speech';
 import { sfx } from '../lib/sfx';
+import { SwipeCard } from './swipecard';
 
 export function MicButton({ word, enabled }: { word: string; enabled: boolean }) {
   const [st, setSt] = useState<'' | 'listen' | 'ok' | 'no'>('');
@@ -29,6 +30,19 @@ export function Flash({ ctx }: { ctx: GameCtx }) {
   const reveal = () => { setShown(true); say(it.w); sfx.flip(); };
   const next = () => { if (i === items.length - 1 && !auto) return; setI(x => (x + 1) % items.length); setShown(false); };
   const prev = () => { setI(x => (x - 1 + items.length) % items.length); setShown(false); };
+  /* 🃏 swipe (games/swipecard.tsx): → got it = the next card (the last one finishes the deck), ← again = this card comes back a few cards later */
+  const [tally, setTally] = useState({ got: 0, again: 0 });
+  const swipe = (dir: 1 | -1) => {
+    if (dir > 0) {
+      setTally(t => ({ ...t, got: t.got + 1 }));
+      if (i === items.length - 1) { ctx.finish(items.length, items.length, { title: 'You finished the deck!' }); return; }
+      next(); return;
+    }
+    setTally(t => ({ ...t, again: t.again + 1 }));
+    setItems(arr => { if (arr.length < 2) return arr; const a = arr.slice(); const [c] = a.splice(i, 1); if (c) a.splice(Math.min(a.length, i + 3), 0, c); return a; });
+    setShown(false);
+  };
+  const under = items.length > 1 && (i < items.length - 1 || auto) ? requiredAt(items, (i + 1) % items.length) : null;
   const shownRef = useRef(false); shownRef.current = shown;
   useEffect(() => {
     if (!auto) return;
@@ -46,10 +60,11 @@ export function Flash({ ctx }: { ctx: GameCtx }) {
   }, [shown, i, items]);
   return (
     <div className="u-fc-wrap">
-      <button className="u-fc" onClick={() => (shown ? say(it.w) : reveal())} aria-live="polite">
+      <SwipeCard cardKey={i + ':' + it.w} disabled={auto} onSwipe={swipe} onTap={() => (shown ? say(it.w) : reveal())} under={under ? <Pic p={under.p} w={under.w} /> : undefined}>
         <div className="u-big"><Pic p={it.p} w={it.w} /></div>
         {shown ? <><div className="u-fw">{it.w}</div>{jp && it.j && <div className="u-fj">{it.j}</div>}</> : <div className="u-hint">Tap to see the word</div>}
-      </button>
+      </SwipeCard>
+      {!auto && <p className="u-sw-hint">Swipe → <b>got it</b> · ← <b>again</b>{tally.got + tally.again > 0 ? `  ·  ✓ ${tally.got}  ↺ ${tally.again}` : ''}</p>}
       <div className="u-row"><button className="u-btn" onClick={prev}>Back</button><span className="u-cnt">{i + 1} / {items.length}</span><button className="u-btn" onClick={next}>Next</button></div>
       <div className="u-row">
         <button className="u-btn" onClick={() => say(it.w)}>🔊 Say it</button>

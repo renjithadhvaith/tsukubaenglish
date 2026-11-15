@@ -11,7 +11,7 @@ import { getLook, setLook, type Look } from '../lib/look';
 import { resolvePicture } from '../data/pictures';
 import { getPicMode as getPicModeValue, setPicModeValue, onPicMode, PIC_MODE_LABEL as PIC_LABEL, type PicMode } from '../lib/picmode';
 import { PictureGallery, GalleryPic } from '../components/picgallery';
-import { getClicks, setClicks } from '../lib/tactile';
+import { getClickStyle, setClickStyle, type ClickStyle } from '../lib/tactile';
 import { getSoundStyle, setSoundStyle, getQuiet, setQuiet, sfx, type SoundStyle } from '../lib/sfx'; /* 🔔 Classic / ✨ Premium, 🤫 quiet (Nov 2026) */
 import { useSettings } from '../lib/settings';
 
@@ -286,7 +286,7 @@ const SAMPLE: [string, string][] = [['happy', '😊'], ['hungry', '🍽️'], ['
 export function PicToggle() {
   const [a3, setA3] = useState<boolean>(getAll3d());
   const [m, setM] = useState<PicMode>(mode); const [gal, setGal] = useState(false); const [lk, setLk] = useState<Look>(getLook()); const [an, setAn] = useState<AnimMode>(anim);
-  const [clk, setClk] = useState<boolean>(getClicks()); const [copied, setCopied] = useState(false);
+  const [clk, setClk] = useState<ClickStyle>(getClickStyle()); const [copied, setCopied] = useState(false);
   const [sty, setSty] = useState<SoundStyle>(getSoundStyle()); const [qt, setQt] = useState<boolean>(getQuiet()); const { s: st, update } = useSettings();
   const svol = !st.sound ? 0 : st.volume < 0.5 ? 0.35 : 0.7;
   const link = (x: PicMode) => { try { return window.location.origin + window.location.pathname + '?pics=' + x; } catch { return '?pics=' + x; } };
@@ -308,8 +308,7 @@ export function PicToggle() {
         <button className={'u-chip' + (lk === 'bubbly' ? ' on' : '')} aria-pressed={lk === 'bubbly'} onClick={() => { setLook('bubbly'); setLk('bubbly'); }}>🫧 Bubbly</button>
         <button className={'u-chip' + (lk === 'classic' ? ' on' : '')} aria-pressed={lk === 'classic'} onClick={() => { setLook('classic'); setLk('classic'); }}>🖍️ Classic</button>
         <b className="ua-pm-gap">Button sounds:</b>
-        <button className={'u-chip' + (clk ? ' on' : '')} aria-pressed={clk} onClick={() => { setClicks(true); setClk(true); }}>🔈 Soft click</button>
-        <button className={'u-chip' + (!clk ? ' on' : '')} aria-pressed={!clk} onClick={() => { setClicks(false); setClk(false); }}>🔇 Off</button>
+        {([['scifi', '🛸 Sci-fi'], ['soft', '🔈 Soft click'], ['off', '🔇 Off']] as [ClickStyle, string][]).map(([v, l]) => <button key={v} className={'u-chip' + (clk === v ? ' on' : '')} aria-pressed={clk === v} onClick={() => { setClickStyle(v); setClk(v); }}>{l}</button>)}
       </div>
       <div className="u-row left ua-pm-row">
         <b>Sound style:</b>
