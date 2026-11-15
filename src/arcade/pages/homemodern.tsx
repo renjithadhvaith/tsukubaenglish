@@ -6,7 +6,8 @@
    Respects reduced motion (no strip motion, no reveal). Light: one scroll listener, one IntersectionObserver. */
 import { useEffect, useMemo } from 'react';
 import { DATA } from '../lib/core';
-import { UnitArt } from '../components/unitart';
+import { UnitArt, unitShown } from '../components/unitart';
+import { usePicMode, type PicMode } from '../lib/picmode';
 import './homemodern.css';
 
 /** Home switches the modern look on while it is showing (and off again when you leave Home) */
@@ -40,14 +41,24 @@ export function useHomeModern(): void {
 }
 
 /** 🎞️ an endless, slow strip of unit pictures (like a logo wall). Decoration only: the grade cards below are the way in. */
+/** the strip's units for a picture style: grades in turn, each picture once, never a "missing picture" stand-in */
+export function stripTiles(mode: PicMode, max = 18): { G: any; u: any; key: string }[] {
+  const per = DATA.map((G: any) => G.units.filter((u: any) => !u.review && u.n !== 'Talk').map((u: any) => ({ G, u })));
+  const out: { G: any; u: any; key: string }[] = []; const seen = new Set<string>();
+  for (let k = 0; out.length < max && per.some((l: any[]) => k < l.length); k++) per.forEach((l: any[]) => {
+    const t = l[k]; if (!t || out.length >= max) return;
+    const { s, p } = unitShown(t.G.id, t.u, mode);
+    if (s.k === 'ph') return;
+    /* two units can share a picture (the same icon, or the same first word): compare what is actually drawn */
+    const key = s.k === 'plain' ? 'e:' + p : s.k === 'bg' ? s.urls.join('|') : s.url;
+    if (seen.has(key)) return; seen.add(key); out.push({ ...t, key });
+  });
+  return out;
+}
+
 export function PicStrip() {
-  const tiles = useMemo(() => {
-    /* one unit at a time from each grade in turn, so the strip mixes Grade 3 … 中3 */
-    const per = DATA.map((G: any) => G.units.filter((u: any) => !u.review && u.n !== 'Talk').map((u: any) => ({ G, u })));
-    const out: { G: any; u: any }[] = [];
-    for (let k = 0; out.length < 18 && per.some((l: any[]) => k < l.length); k++) per.forEach((l: any[]) => { if (out.length < 18 && l[k]) out.push(l[k]); });
-    return out;
-  }, []);
+  const mode = usePicMode();
+  const tiles = useMemo(() => stripTiles(mode), [mode]);
   if (!tiles.length) return null;
   const row = (half: number) => tiles.map(({ G, u }) => <span key={half + G.id + u.id} className="ua-pstrip-tile"><UnitArt gid={G.id} u={u} /></span>);
   return (
