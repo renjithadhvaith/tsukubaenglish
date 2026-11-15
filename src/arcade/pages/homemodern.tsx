@@ -1,0 +1,58 @@
+/* ✨ A modern touch for Home (Nov 2026, after afternow.co): Home only, nothing else changes.
+   - a floating glass top bar that slims down once you scroll (html.ua-home / html.ua-scrolled)
+   - a big, tight "Pick your grade" headline with more air around it (CSS only)
+   - a slow, endless strip of unit pictures in the teacher's picture style (<PicStrip />)
+   - a calm scroll reveal: sections below the first screen ease in once; what is already on screen never moves
+   Respects reduced motion (no strip motion, no reveal). Light: one scroll listener, one IntersectionObserver. */
+import { useEffect, useMemo } from 'react';
+import { DATA } from '../lib/core';
+import { UnitArt } from '../components/unitart';
+import './homemodern.css';
+
+/** Home switches the modern look on while it is showing (and off again when you leave Home) */
+export function useHomeModern(): void {
+  useEffect(() => {
+    const root = document.documentElement;
+    root.classList.add('ua-home');
+    let raf = 0;
+    const onScroll = () => { if (raf) return; raf = requestAnimationFrame(() => { raf = 0; root.classList.toggle('ua-scrolled', window.scrollY > 12); }); };
+    onScroll(); window.addEventListener('scroll', onScroll, { passive: true });
+
+    /* 🌤️ calm reveal: only sections that start below the first screen, each once */
+    let io: IntersectionObserver | null = null; const hidden: Element[] = [];
+    const still = (() => { try { return window.matchMedia('(prefers-reduced-motion: reduce)').matches; } catch { return true; } })();
+    const t = window.setTimeout(() => {
+      if (still || typeof IntersectionObserver === 'undefined') return;
+      const home = document.querySelector('.u-main > div'); if (!home) return;
+      io = new IntersectionObserver((es) => es.forEach(e => { if (e.isIntersecting) { e.target.classList.add('ua-rv-in'); io?.unobserve(e.target); } }), { rootMargin: '0px 0px -8% 0px', threshold: 0.08 });
+      Array.from(home.children).forEach(el => {
+        if (el.getBoundingClientRect().top < window.innerHeight * 0.92) return; /* already on screen: leave it alone */
+        el.classList.add('ua-rv'); hidden.push(el); io?.observe(el);
+      });
+    }, 250);
+    return () => {
+      window.clearTimeout(t); window.removeEventListener('scroll', onScroll); if (raf) cancelAnimationFrame(raf);
+      try { io?.disconnect(); } catch { /* ignore */ }
+      hidden.forEach(el => el.classList.remove('ua-rv', 'ua-rv-in'));
+      root.classList.remove('ua-home', 'ua-scrolled');
+    };
+  }, []);
+}
+
+/** 🎞️ an endless, slow strip of unit pictures (like a logo wall). Decoration only: the grade cards below are the way in. */
+export function PicStrip() {
+  const tiles = useMemo(() => {
+    /* one unit at a time from each grade in turn, so the strip mixes Grade 3 … 中3 */
+    const per = DATA.map((G: any) => G.units.filter((u: any) => !u.review && u.n !== 'Talk').map((u: any) => ({ G, u })));
+    const out: { G: any; u: any }[] = [];
+    for (let k = 0; out.length < 18 && per.some((l: any[]) => k < l.length); k++) per.forEach((l: any[]) => { if (out.length < 18 && l[k]) out.push(l[k]); });
+    return out;
+  }, []);
+  if (!tiles.length) return null;
+  const row = (half: number) => tiles.map(({ G, u }) => <span key={half + G.id + u.id} className="ua-pstrip-tile"><UnitArt gid={G.id} u={u} /></span>);
+  return (
+    <div className="ua-pstrip" aria-hidden="true" data-vocab="strip">
+      <div className="ua-pstrip-track">{row(0)}{row(1)}</div>
+    </div>
+  );
+}

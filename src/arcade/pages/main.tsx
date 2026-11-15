@@ -27,6 +27,7 @@ import type { GcItem } from '../components/glasscarousel';
 import { UnitArt } from '../components/unitart'; /* 🖼️ unit pictures in the teacher's picture style (Nov 2026) */
 import { usePicMode, PIC_MODE_LABEL } from '../lib/picmode';
 import './home.css';
+import { useHomeModern, PicStrip } from './homemodern'; /* ✨ modern Home: glass top bar, big headline, picture strip, calm reveal (Nov 2026) */
 
 /** Yellow bar shown to the teacher while previewing the student view. */
 export function PreviewBar() {
@@ -50,6 +51,7 @@ const JHS_ONLY = new Set(['fsw', 'opinion', 'hotseat']);
 const HIDE_IF_UNUSED = new Set(['monkey', 'trace', 'bubbles', 'picletters', 'showdown', 'papercomic']); // shown only in units it fits
 
 export function Home() {
+  useHomeModern();
   const L = useLocks(); const { s } = useSettings();
   /* ⚡ once Home is on screen, fetch the game checks in the background, so a unit page opens without waiting */
   useEffect(() => { const t = window.setTimeout(() => { void loadNeeds(); }, 1500); return () => window.clearTimeout(t); }, []);
@@ -103,6 +105,7 @@ export function Home() {
       <LiveJoinBar />
       <TsunagiHello teacher={L.teacher && !pv} />
       <FunZoneCard />
+      <PicStrip />
       <p className="ua-eyebrow">📚 Let’s Try · New Horizon</p>
       <h1 className="u-h1">Pick your grade</h1>
       <p className="u-lead">Every unit has dozens of games and language activities built from that unit’s words and sentences. Choose a book, then a unit, then play.</p>

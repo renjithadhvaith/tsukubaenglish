@@ -1,0 +1,76 @@
+/* ✨ Modern Home (pages/homemodern.tsx). Every rule starts with html.ua-home, so it only touches Home
+   and wins over the older single-class rules without !important. Colours come from the theme variables (light + dark). */
+
+/* 🪟 the top bar floats as frosted glass, and slims down once you scroll */
+html.ua-home .u-top{
+  position:sticky; top:10px; z-index:60;
+  width:calc(100% - 20px); max-width:1240px; margin:10px auto 0;
+  border-radius:24px;
+  background:color-mix(in srgb, var(--u-card) 62%, transparent);
+  -webkit-backdrop-filter:blur(18px) saturate(1.6); backdrop-filter:blur(18px) saturate(1.6);
+  border:1px solid color-mix(in srgb, var(--u-card) 80%, transparent);
+  box-shadow:0 10px 30px -14px rgba(22,32,63,.22);
+  transition:padding .25s ease, box-shadow .25s ease, background-color .25s ease;
+}
+html.ua-home.ua-scrolled .u-top{
+  padding-top:.4rem; padding-bottom:.4rem;
+  background:color-mix(in srgb, var(--u-card) 78%, transparent);
+  box-shadow:0 16px 40px -16px rgba(22,32,63,.34);
+}
+@supports not ((backdrop-filter:blur(2px)) or (-webkit-backdrop-filter:blur(2px))){
+  html.ua-home .u-top{ background:var(--u-card); }
+}
+
+/* 🔤 a modern display face for Home's headings, big numbers and intro (Bricolage Grotesque, Google Fonts, linked in
+   src/routes/__root.tsx with Fredoka). Japanese falls back to the same rounded Japanese fonts as before.
+   Buttons and body text keep Fredoka / Nunito. */
+html.ua-home{ --ua-modern:"Bricolage Grotesque", Fredoka, "Hiragino Maru Gothic ProN", "Yu Gothic", Meiryo, sans-serif; }
+html.ua-home .u-main :is(h1, h2, h3), html.ua-home :is(.gc-num, .gc-title, .u-cart-num, .u-cart-grade, .ua-wodtitle, .ua-eyebrow, .u-lead),
+html.ua-home .u-wod b, html.ua-home .fz-card > div > b{ font-family:var(--ua-modern); font-optical-sizing:auto; }
+html.ua-home .u-main :is(h2, h3), html.ua-home :is(.gc-title, .ua-wodtitle, .u-cart-grade), html.ua-home .fz-card > div > b{ font-weight:700; letter-spacing:-.02em; }
+html.ua-home :is(.gc-num, .u-cart-num){ font-weight:780; letter-spacing:-.04em; }
+html.ua-home .u-wod b{ font-weight:740; letter-spacing:-.02em; }
+html.ua-home .ua-eyebrow{ font-weight:600; letter-spacing:.16em; }
+html.ua-home .u-lead{ font-weight:500; }
+
+/* 🅰️ the headline: big and tight, with room to breathe */
+html.ua-home .ua-eyebrow{ margin-top:3.6rem; }
+html.ua-home .u-h1{
+  font-size:clamp(3rem, 12.5vw, 6.8rem); line-height:.92; letter-spacing:-.028em; font-weight:740;
+  margin:.35rem 0 0; text-wrap:balance;
+}
+html.ua-home .u-lead{ font-size:clamp(1.05rem, 1.5vw, 1.3rem); line-height:1.5; max-width:44ch; margin-top:1.1rem; }
+html.ua-home .u-today{ margin-top:2.2rem; }
+
+/* 🎞️ the picture strip: slow, endless, edges fading out */
+html.ua-home .ua-pstrip{
+  margin:2.6rem 0 0; overflow:hidden; padding:.5rem 0 .9rem;
+  -webkit-mask-image:linear-gradient(90deg, transparent, #000 9%, #000 91%, transparent);
+  mask-image:linear-gradient(90deg, transparent, #000 9%, #000 91%, transparent);
+}
+html.ua-home .ua-pstrip-track{ display:flex; width:max-content; animation:ua-pstrip 80s linear infinite; }
+html.ua-home .ua-pstrip:hover .ua-pstrip-track{ animation-play-state:paused; }
+html.ua-home .ua-pstrip-tile{
+  flex:none; display:grid; place-items:center; width:84px; height:84px; margin-right:14px;
+  border-radius:24px; background:var(--u-card);
+  box-shadow:0 8px 20px -10px rgba(22,32,63,.28), inset 0 1px 0 rgba(255,255,255,.6);
+}
+html.ua-home .ua-pstrip-tile > *{ width:72%; height:72%; display:grid; place-items:center; font-size:2.2rem; }
+html.ua-home .ua-pstrip-tile img{ width:100%; height:100%; object-fit:contain; }
+@keyframes ua-pstrip{ to{ transform:translateX(-50%); } }
+@media (max-width:640px){
+  html.ua-home .ua-pstrip-tile{ width:64px; height:64px; margin-right:10px; border-radius:18px; }
+  html.ua-home .ua-pstrip-tile > *{ font-size:1.7rem; }
+  html.ua-home .ua-eyebrow{ margin-top:2.8rem; }
+}
+
+/* 🌤️ calm reveal (only sections that start below the first screen; see homemodern.tsx) */
+html.ua-home .ua-rv{ opacity:0; transform:translateY(26px); }
+html.ua-home .ua-rv.ua-rv-in{ opacity:1; transform:none; transition:opacity .7s ease, transform .8s cubic-bezier(.2,.7,.2,1); }
+
+@media (prefers-reduced-motion: reduce){
+  html.ua-home .ua-pstrip{ overflow-x:auto; }
+  html.ua-home .ua-pstrip-track{ animation:none; }
+  html.ua-home .ua-rv{ opacity:1; transform:none; }
+  html.ua-home .u-top{ transition:none; }
+}
