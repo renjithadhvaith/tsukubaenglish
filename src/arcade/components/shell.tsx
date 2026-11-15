@@ -13,6 +13,8 @@ import { useStudentPreview } from '../lib/view';
 import { TsunagiCheer } from './tsunagi'; /* v34: 🐻 Tsunagi cheers on the results screen */
 
 function lockTitle(id: string) {
+  const X: Record<string, string> = { 'xtra.tv': 'Renji’s English Show', 'xtra.album5': 'Grade 5 album', 'xtra.album6': 'Grade 6 album' };
+  if (X[id]) return X[id];
   const [g = '', u] = id.split('/'); const G = gradeOf(g);
   if (!u) return 'Grade ' + (G ? G.grade : '');
   const R = resolveUnit(g, u); return R ? unitLabel(R.u) + ': ' + R.u.title : id;
@@ -63,7 +65,7 @@ export function LockScreen({ id }: { id: string }) {
         {lo.srv && <p className="u-small"><button className="u-btn" onClick={() => { const x = { ...lo, until: 0, fails: 0 }; setLo(x); loSave(id, null); }}>🔄 My teacher unlocked it</button> <span lang="ja">先生がロックを外したら押してね。</span></p>}
       </> : <>
         <p className="u-lead">Ask your teacher for the code.<br /><span lang="ja">先生にコードを聞いてね。</span></p>
-        <Keypad value={code} onChange={setCode} onOk={ok} shake={shake} />
+        <Keypad value={code} onChange={setCode} onOk={ok} shake={shake} len={id.startsWith('xtra.') ? 4 : 6} />
         {lo.fails > 0 && <p className="u-msg">❌ Wrong code. {left} {left === 1 ? 'try' : 'tries'} left{lo.stage === 0 ? ' before a 30-minute lock' : ' before a 24-hour lock'}. <span lang="ja">あと{left}回まちがえるとロック。</span></p>}
       </>}
       {msg && <p className="u-msg">{msg}</p>}
@@ -72,6 +74,22 @@ export function LockScreen({ id }: { id: string }) {
   );
 }
 
+/** 🏠 the lock screen as a window over Tsunagi's house or planet (Nov 2026): for things that are not pages (the TV, the albums).
+    Opens what was asked for as soon as the lock is open (right code on this device, the teacher signed in, or opened for the lesson). */
+export function LockOverlay({ id, onOpen, onClose }: { id: string; onOpen: () => void; onClose: () => void }) {
+  const L = useLocks(); const open = L.isOpen(id);
+  useEffect(() => { if (open) onOpen(); }, [open]); // eslint-disable-line react-hooks/exhaustive-deps
+  useEffect(() => { const k = (e: KeyboardEvent) => { if (e.key === 'Escape') { e.stopPropagation(); onClose(); } }; window.addEventListener('keydown', k, true); return () => window.removeEventListener('keydown', k, true); }, [onClose]);
+  if (open) return null;
+  return (
+    <div className="u-veil ua-lockveil" style={{ zIndex: 2147482500 }} onClick={e => { if (e.target === e.currentTarget) onClose(); }}>
+      <div className="u-dlg ua-lockdlg" role="dialog" aria-modal="true" aria-label={lockTitle(id) + ' is locked'}>
+        <LockScreen id={id} />
+        <div className="u-row"><button className="u-btn" onClick={onClose}>✕ Close</button></div>
+      </div>
+    </div>
+  );
+}
 export function Gate({ ids, children }: { ids: string[]; children: React.ReactNode }) {
   const L = useLocks();
   if (!L.ready) return <p className="u-msg">Loading…</p>;

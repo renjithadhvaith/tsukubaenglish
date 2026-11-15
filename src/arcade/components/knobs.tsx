@@ -8,7 +8,7 @@ import { store } from '../lib/core';
 import { useSettings } from '../lib/settings';
 import { applyKnobs, juiceOn } from '../lib/juice';
 import { speakLine } from '../lib/speech';
-import { sfx } from '../lib/sfx';
+import { sfx, getQuiet, setQuiet } from '../lib/sfx';
 import { getVoiceMode, setVoiceMode, voiceStatus, loadAllVoices, onVoiceChange, vpSampleLine, vpKnows, type VoiceMode } from '../lib/voicepack';
 import './knobs.css';
 
@@ -79,6 +79,7 @@ export function KnobsButton({ teacher }: { teacher: boolean }) {
           <Row icon="🔔" label="Game sounds" ja="効果音" value={vol === 0 ? 0 : vol < 0.5 ? 0.35 : 0.7}
             onPick={v => { update({ volume: v, ...(v > 0 ? { sound: true } : {}) }); setTimeout(() => sfx.good(), 60); tick(t => t + 1); }}
             opts={[[0, '🔇 Off'], [0.35, 'Soft'], [0.7, 'Normal']]} />
+          <Row icon="🤫" label="Classroom quiet" ja="しずかモード" value={getQuiet()} onPick={v => { setQuiet(v); tick(t => t + 1); }} opts={[[false, 'Off'], [true, '🤫 On']]} />
           <Row icon="⏱️" label="Timers" ja="タイマー" value={s.relax} onPick={v => update({ relax: v })} opts={[[false, '⏱️ On'], [true, '😌 Relax']]} />
           <Row icon="✨" label="Effects" ja="エフェクト" value={juiceOn()} onPick={v => set('juiceOn', v)} opts={[[true, '✨ On'], [false, 'Off']]} />
           <div className="kn-foot">

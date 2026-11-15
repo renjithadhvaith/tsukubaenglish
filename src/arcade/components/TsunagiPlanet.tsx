@@ -20,6 +20,8 @@ import { store } from '../lib/core';
 import { Pic } from './ui';
 import { wordInfo } from './ecData';
 import '../games/papercomic.css';
+import { useLocks } from '../lib/locks';
+import { LockOverlay } from './shell'; /* 🔒 each album can be locked by the teacher (Nov 2026) */
 import './tsunagiplanet.css';
 
 const still = () => { try { return !juiceOn() || window.matchMedia('(prefers-reduced-motion: reduce)').matches; } catch { return false; } };
@@ -91,7 +93,9 @@ export default function TsunagiPlanet({ onClose }) {
   const inRoom = ['room', 'open', 'albums', 'album'].includes(phase);
   const cap = CAPS[phase === 'zoom' ? 'land' : phase] || null;
   const unit = unitId ? unitById(unitId) : null;
-  const openAlbum = (g) => { setGrade(g); store.set('kizunaGrade', g); setPhase('album'); void playCritter('page').then((ok) => { if (!ok) sfx.flip(); }); };
+  const L = useLocks(); const [lockG, setLockG] = useState(0);
+  const showAlbum = (g) => { setGrade(g); store.set('kizunaGrade', g); setPhase('album'); void playCritter('page').then((ok) => { if (!ok) sfx.flip(); }); };
+  const openAlbum = (g) => { if (L && !L.isOpen('xtra.album' + g)) { setLockG(g); return; } showAlbum(g); };
   const openUnit = (id) => { setUnitId(id); setPhase('comic'); sfx.flip(); };
 
   return (<div className={'tp' + (calm ? ' tp-calm' : '') + (tall ? ' tp-tall' : '') + ' tp-at-' + phase} role="dialog" aria-modal="true" aria-label="Tsunagi's Planet">
@@ -131,6 +135,7 @@ export default function TsunagiPlanet({ onClose }) {
 
     {phase === 'comic' && unit && <div className="tp-sheet"><PlanetComic unit={unit} onBack={() => setPhase('album')} onCard={() => setPhase('card')} /></div>}
     {phase === 'card' && unit && <div className="tp-sheet"><CardMaker unit={unit} onBack={() => setPhase('album')} onComic={() => setPhase('comic')} /></div>}
+    {lockG > 0 && <LockOverlay id={'xtra.album' + lockG} onOpen={() => { const g = lockG; setLockG(0); showAlbum(g); }} onClose={() => setLockG(0)} />}
   </div>);
 }
 

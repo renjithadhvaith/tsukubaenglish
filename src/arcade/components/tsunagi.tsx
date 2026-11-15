@@ -179,6 +179,8 @@ export function TsunagiHello({ teacher = false }: { teacher?: boolean }) {
   const [k, setK] = useState(0); const [mood, setMood] = useState<TsuMood>('idle'); const [story, setStory] = useState(false);
   const [off, setOff] = useState(false); const clay = useClayLook();
   useEffect(() => { setOff(tsuOff()); const f = () => setOff(tsuOff()); window.addEventListener('ua-tsu', f); return () => window.removeEventListener('ua-tsu', f); }, []);
+  /* 📖 Word of the Day was tapped (pages/main.tsx): her existing little cheer hop, no voice (the word is being spoken) */
+  useEffect(() => { let t = 0; const f = () => { setMood('cheer'); window.clearTimeout(t); t = window.setTimeout(() => setMood('idle'), 540); }; window.addEventListener('ua-tsu-hop', f); return () => { window.removeEventListener('ua-tsu-hop', f); window.clearTimeout(t); }; }, []);
   const day = Math.floor(Date.now() / 86400000);
   const pose = DAY_POSES[day % DAY_POSES.length] || 'hero';
   const line = HELLO[k % HELLO.length] || HELLO[0]!;

@@ -100,20 +100,20 @@ export function Scoreboard({ scores, turn, onTap }: { scores: number[]; turn?: n
   );
 }
 
-export function Keypad({ value, onChange, onOk, shake }: { value: string; onChange: (v: string) => void; onOk: () => void; shake: boolean }) {
+export function Keypad({ value, onChange, onOk, shake, len = 6 }: { value: string; onChange: (v: string) => void; onOk: () => void; shake: boolean; len?: number }) {
   useKey(e => {
-    if (/^[0-9]$/.test(e.key) && value.length < 6) onChange(value + e.key);
+    if (/^[0-9]$/.test(e.key) && value.length < len) onChange(value + e.key);
     else if (e.key === 'Backspace') onChange(value.slice(0, -1));
     else if (e.key === 'Enter') onOk();
-  }, [value]);
+  }, [value, len]);
   const press = (k: string) => {
     sfx.tick();
-    if (k === '⌫') onChange(value.slice(0, -1)); else if (k === 'OK') onOk(); else if (value.length < 6) onChange(value + k);
+    if (k === '⌫') onChange(value.slice(0, -1)); else if (k === 'OK') onOk(); else if (value.length < len) onChange(value + k);
   };
   return (
     <div className={'u-keypad' + (shake ? ' u-shake' : '')}>
       <div className="u-dots" aria-label={value.length + ' numbers entered'}>
-        {Array.from({ length: Math.max(6, value.length) }, (_, i) => <span key={i} className={i < value.length ? 'on' : ''} />)}
+        {Array.from({ length: Math.max(len, value.length) }, (_, i) => <span key={i} className={i < value.length ? 'on' : ''} />)}
       </div>
       <div className="u-keys">
         {['1', '2', '3', '4', '5', '6', '7', '8', '9', '⌫', '0', 'OK'].map(k => (

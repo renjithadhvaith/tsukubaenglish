@@ -173,3 +173,8 @@
 @keyframes gc-face-out{ 0%,12.8%{ opacity:1; } 13%,100%{ opacity:0; } }
 @keyframes gc-face-in{ 0%,12.8%{ opacity:0; } 13%,100%{ opacity:1; } }
 @media (prefers-reduced-motion:reduce){ .gc-open .gc-front, .gc-open .gc-back{ animation-duration:.01s; } }
+/* ✋ tactile press (Nov 2026): the middle card's face sinks 4 px under a finger and springs back. Driven by lib/tactile.ts
+   (class ua-down, dropped as soon as the finger moves), never by :active, so swiping the carousel never looks like a press. */
+.gc-card.gc-cur:not(.gc-open) .gc-front{ transition:transform var(--ua-fast, 250ms) var(--ua-bounce, cubic-bezier(.34,1.36,.64,1)); }
+.gc-card.gc-cur.ua-down:not(.gc-open) .gc-front{ transform:translateY(4px) scale(.985); transition-duration:var(--ua-tap, 70ms); }
+@media (prefers-reduced-motion:reduce){ .gc-card.gc-cur:not(.gc-open) .gc-front{ transition:none; } .gc-card.gc-cur.ua-down:not(.gc-open) .gc-front{ transform:none; filter:brightness(.96); } }

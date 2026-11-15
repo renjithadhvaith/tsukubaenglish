@@ -39,6 +39,9 @@ export function FamPic({ s, p, className = '' }: { s: Shown; p: string; classNam
 export function UnitArt({ gid, u, className = '' }: { gid: string; u: any; className?: string }) {
   const mode = usePicMode();
   const pv = useMemo(() => unitPreview(gid, u, mode), [gid, u, mode]);
-  const s = resolvePicture(pv.w, pv.p, mode, pv.w ? { text: isTxt(pv.p) } : { icon: true });
+  let s = resolvePicture(pv.w, pv.p, mode, pv.w ? { text: isTxt(pv.p) } : { icon: true });
+  /* never a raw emoji in ✏️ Drawings / 🧊 3D: a unit with no picture in this family shows the family's own stand-in
+     (listed in the picture gallery's Missing tab) instead of silently borrowing the emoji (Nov 2026) */
+  if (mode !== 'emoji' && s.k === 'plain' && !isTxt(pv.p)) s = resolvePicture(pv.w, pv.p, mode, {});
   return <FamPic s={s} p={pv.p} className={className} />;
 }
