@@ -90,6 +90,38 @@ function pBell(f: number, at: number, peak: number, dec: number) {
   pOsc('sine', f, at, peak, 0.004, dec, 0, 0.5); pOsc('sine', f * 2, at, peak * 0.22, 0.003, dec * 0.55, 0, 0.5);
   pOsc('sine', f * 3.01, at, peak * 0.09, 0.002, dec * 0.32, 0, 0.6); pOsc('triangle', f * 0.5, at, peak * 0.12, 0.01, dec * 0.4);
 }
+/** 🛸 a glassy FM tone (sci-fi taps): a sine whose brightness (modulation) fades faster than its loudness, with a little stereo place */
+function pFM(f: number, ratio: number, index: number, at: number, peak: number, dec: number, pan = 0, rev = 0.35) {
+  const a = ac(); if (!a) return; const out = pBus(a); const t = a.currentTime + 0.005 + at;
+  const c = a.createOscillator(); const m = a.createOscillator(); const mg = a.createGain(); const g = a.createGain();
+  c.type = 'sine'; m.type = 'sine'; c.frequency.setValueAtTime(f, t); m.frequency.setValueAtTime(f * ratio, t);
+  mg.gain.setValueAtTime(f * index, t); mg.gain.exponentialRampToValueAtTime(Math.max(1, f * index * 0.03), t + dec * 0.6);
+  m.connect(mg); mg.connect(c.frequency);
+  g.gain.setValueAtTime(0.0001, t); g.gain.linearRampToValueAtTime(Math.max(0.0002, peak * vol * pm), t + 0.003); g.gain.exponentialRampToValueAtTime(0.0001, t + dec);
+  c.connect(g);
+  let end: AudioNode = g;
+  if (pan && typeof a.createStereoPanner === 'function') { const p = a.createStereoPanner(); p.pan.value = pan; g.connect(p); end = p; }
+  end.connect(out); if (rev && pRev) { const s = a.createGain(); s.gain.value = rev; end.connect(s); s.connect(pRev); }
+  live += 2; c.onended = () => { live -= 2; }; c.start(t); m.start(t); c.stop(t + dec + 0.05); m.stop(t + dec + 0.05);
+}
+/* 🛸 Sci-fi interface sounds (Nov 2026, "Button sounds: 🛸 Sci-fi" in 🖼️ Pictures & look; the default).
+   One pentatonic family (E, F♯, A, B, C♯) so every sound fits with the others, short and soft, never a beep:
+   tap = a small glass blip · select = two notes up (a setting chip) · open / close = a panel sliding open or shut ·
+   unit = the bigger "warp" for choosing a grade, a unit, a game or a card. */
+const SCI = {
+  tap() { pFM(1760, 2, 0.55, 0, 0.24, 0.09, 0.12); pOsc('sine', 2217, 0, 0.09, 0.002, 0.05, 3320); pHiss(0, 0.04, 0.012, 'highpass', 6500, 0.7); },
+  select() { pFM(1318.5, 2, 0.5, 0, 0.18, 0.12, -0.15); pFM(1975.5, 2, 0.45, 0.05, 0.17, 0.22, 0.15); pHiss(0, 0.035, 0.01, 'highpass', 6500, 0.7); },
+  open() { pHiss(0, 0.08, 0.22, 'bandpass', 620, 1.1, 3400); pOsc('sine', 660, 0, 0.1, 0.01, 0.18, 1320, 0.3); pFM(1760, 3, 0.7, 0.13, 0.15, 0.32, 0.2); },
+  close() { pHiss(0, 0.07, 0.18, 'bandpass', 3000, 1.1, 600); pOsc('sine', 1320, 0, 0.09, 0.006, 0.14, 660, 0.2); pFM(880, 2, 0.4, 0.09, 0.1, 0.14, -0.1, 0.2); },
+  unit() {
+    pOsc('sine', 190, 0, 0.22, 0.003, 0.13, 72);                                /* a soft low "thum" you feel more than hear */
+    pHiss(0, 0.06, 0.17, 'bandpass', 900, 1.3, 4200);                           /* air rushing upward */
+    pFM(1318.5, 3.5, 1.3, 0.02, 0.2, 0.55, -0.22, 0.45);                        /* the glass bell */
+    pFM(1760, 2, 0.5, 0.075, 0.14, 0.32, 0.22, 0.45); pFM(2637, 2, 0.35, 0.13, 0.1, 0.42, 0, 0.55);
+  },
+};
+export type SciKind = keyof typeof SCI;
+const SCI_GUARD: Record<SciKind, number> = { tap: 45, select: 70, open: 160, close: 160, unit: 140 };
 function pSparkle(at: number, peak: number, base: number) { [1, 1.26, 1.5, 2].forEach((m, i) => pOsc('sine', base * m, at + i * 0.034, peak * (1 - i * 0.18), 0.002, 0.16, 0, 0.8)); }
 const GUARD: Record<string, number> = { press: 60, tick: 50, flip: 80, whoosh: 250, good: 120, bad: 200, win: 1200, coin: 60, pop: 50, enter: 400, mascot: 6000 };
 const lastAt: Record<string, number> = {};
@@ -159,4 +191,6 @@ export const sfx = {
   enter(gid: string) { if (!P()) return; const n = CHIME[gid]; if (!n || !pOk('enter', 'ui')) return; pBell(n[0], 0, 0.13, 0.9); pBell(n[1], 0.11, 0.12, 1.2); },
   /** ✨ Premium only: a tiny "bloop" with a high bell when Tsunagi pops up to cheer (lib/juice.ts). 🎻 Classic: silent. */
   mascot() { if (!P() || !pOk('mascot', 'learn')) return; pOsc('sine', 520, 0, 0.06, 0.004, 0.06, 900); pBell(2093, 0.05, 0.03, 0.25); },
+  /** 🛸 a sci-fi interface sound (lib/tactile.ts, both sound styles). An interface sound: silent in classroom quiet and while the app is talking. */
+  sci(kind: SciKind) { const k: SciKind = SCI[kind] ? kind : 'tap'; GUARD['sci-' + k] = SCI_GUARD[k]; if (pOk('sci-' + k, 'ui')) SCI[k](); },
 };

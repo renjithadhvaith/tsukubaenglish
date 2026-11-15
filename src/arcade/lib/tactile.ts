@@ -7,13 +7,40 @@
    ✋ Instant press (Nov 2026 tactile pass): the pressed button or card gets class "ua-down" the moment a finger lands,
    so the clay press shows at once (the browser's own :active waits a moment on touch screens, and on iPad it often
    never shows). It is dropped as soon as the finger moves 10 px (a swipe or a scroll is not a press) and stays at
-   least 80 ms after a very quick tap, so the press is always visible. Pages only, like the sound. */
+   least 80 ms after a very quick tap, so the press is always visible. Pages only, like the sound.
+   🛸 Sci-fi (Nov 2026, the default; the third choice beside Soft click and Off): a soft futuristic sound on a real TAP,
+   played when the finger lifts without sliding, so scrolling over unit cards stays silent. Panels (Pictures & look,
+   Focus sounds …) slide open / shut, setting chips "select", grades, units, games and the carousel's middle card
+   "warp", every other page button blips. Same rules: pages only, the voice first, follows volume and classroom quiet. */
 import { store } from './core';
-import { sfx } from './sfx';
+import { sfx, type SciKind } from './sfx';
 
-let on = store.get<boolean>('ui.clicks', false);
+export type ClickStyle = 'scifi' | 'soft' | 'off';
+/* a device that had chosen 🔈 Soft click keeps it; everyone else starts with 🛸 Sci-fi */
+let mode: ClickStyle = ((): ClickStyle => { const v = store.get<string>('ui.clickStyle', ''); if (v === 'scifi' || v === 'soft' || v === 'off') return v; return store.get<boolean>('ui.clicks', false) ? 'soft' : 'scifi'; })();
+let on = mode === 'soft';
+export const getClickStyle = (): ClickStyle => mode;
+export function setClickStyle(v: ClickStyle) {
+  mode = v; on = v === 'soft'; store.set('ui.clickStyle', v); store.set('ui.clicks', on);
+  if (v === 'soft') sfx.press(); else if (v === 'scifi') sfx.sci('unit');
+}
 export const getClicks = () => on;
-export function setClicks(v: boolean) { on = v; store.set('ui.clicks', v); if (v) sfx.press(); }
+export function setClicks(v: boolean) { setClickStyle(v ? 'soft' : 'off'); }
+
+/** which sci-fi sound a tapped element makes */
+function sciKind(el: HTMLElement): SciKind {
+  if (el.tagName === 'SUMMARY') { const d = el.parentElement as HTMLDetailsElement | null; return d && d.open ? 'close' : 'open'; }
+  if (el.matches('.u-tile, .u-cart, .u-game, .gc-card.gc-cur')) return 'unit';
+  if (el.matches('.u-chip, [aria-pressed]')) return 'select';
+  return 'tap';
+}
+const SCI_TAPPABLE = 'summary, button, [role="button"], a.u-btn, .u-cart, .u-tile, .u-game, .gc-card';
+let tap: { el: HTMLElement; x: number; y: number; t: number } | null = null;
+function onUp() {
+  const d = tap; tap = null; if (!d || mode !== 'scifi') return;
+  if (Date.now() - d.t > 900 || !d.el.isConnected) return; /* a long hold is not a tap */
+  sfx.sci(sciKind(d.el));
+}
 
 const PRESSABLE = 'button, [role="button"], a.u-btn, .u-cart, .u-tile, .u-game';
 /** what can look pressed: the buttons above, plus the middle card of the 🎠 carousel (a div you tap to flip it open) */
@@ -32,20 +59,25 @@ function onDown(e: PointerEvent) {
   release(true);
   const p = t.closest(DOWNABLE) as HTMLElement | null;
   if (p && !(p as HTMLButtonElement).disabled) { p.classList.add('ua-down'); down = { el: p, x: e.clientX, y: e.clientY, t: Date.now() }; }
+  tap = null;
+  if (mode === 'scifi') { const s = t.closest(SCI_TAPPABLE) as HTMLElement | null; if (s && !(s as HTMLButtonElement).disabled) tap = { el: s, x: e.clientX, y: e.clientY, t: Date.now() }; return; }
   if (!on) return;
   const b = t.closest(PRESSABLE) as HTMLElement | null; if (!b || (b as HTMLButtonElement).disabled) return;
   try { if (window.speechSynthesis && window.speechSynthesis.speaking) return; } catch { /* no speech engine */ }
   const now = Date.now(); if (now - last < 60) return; last = now;
   sfx.press();
 }
-function onMove(e: PointerEvent) { if (down && Math.hypot(e.clientX - down.x, e.clientY - down.y) > 10) release(true); }
+function onMove(e: PointerEvent) {
+  if (down && Math.hypot(e.clientX - down.x, e.clientY - down.y) > 10) release(true);
+  if (tap && Math.hypot(e.clientX - tap.x, e.clientY - tap.y) > 10) tap = null; /* a swipe or a scroll: no sound */
+}
 if (typeof document !== 'undefined') {
   document.addEventListener('pointerdown', onDown, { passive: true, capture: true });
   document.addEventListener('pointermove', onMove, { passive: true, capture: true });
-  document.addEventListener('pointerup', () => release(false), { passive: true, capture: true });
-  document.addEventListener('pointercancel', () => release(true), { passive: true, capture: true });
-  document.addEventListener('scroll', () => release(true), { passive: true, capture: true });
-  window.addEventListener('blur', () => release(true));
+  document.addEventListener('pointerup', () => { release(false); onUp(); }, { passive: true, capture: true });
+  document.addEventListener('pointercancel', () => { release(true); tap = null; }, { passive: true, capture: true });
+  document.addEventListener('scroll', () => { release(true); tap = null; }, { passive: true, capture: true });
+  window.addEventListener('blur', () => { release(true); tap = null; });
   /* iPad / iPhone Safari only shows :active presses when a touch listener exists (an empty passive one is enough) */
   document.addEventListener('touchstart', () => { /* enables :active on iOS */ }, { passive: true });
 }
