@@ -97,7 +97,7 @@ describe('😀 "How was it?" (感想・様子) is the same character too', () =>
 });
 
 describe('🧊 finished 3D batches stay one clay set (no Microsoft 3D mixed in)', () => {
-  for (const g of ['Jobs', 'Action words', 'My things', 'Places', 'How was it?', 'Body', 'Fun and play', 'School events', 'School supplies', 'Size and speed', 'Directions', 'Japanese food', 'Personality', 'Stationery', 'Instruments', 'Dessert', 'Greetings', 'Shapes', 'Games', 'Subjects'])
+  for (const g of ['Jobs', 'Action words', 'My things', 'Places', 'How was it?', 'Body', 'Fun and play', 'School events', 'School supplies', 'Size and speed', 'Directions', 'Japanese food', 'Personality', 'Stationery', 'Instruments', 'Dessert', 'Greetings', 'Shapes', 'Games', 'Subjects', 'Talk tools', 'People', 'World', 'Saving nature', 'Town', 'School places', 'Sports', 'Events of the year', 'Fruit and vegetables', 'Ingredients', 'Clothes', 'Bugs', 'Landmarks (extra)'])
     it(g, () => {
       const group = rows.filter(r => r.set === g); expect(group.length, g).toBeGreaterThan(3);
       for (const r of group) expect(r.d3.k, `${g}: ${r.w} ${r.p}`).toBe('clay');

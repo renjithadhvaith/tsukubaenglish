@@ -4712,6 +4712,664 @@ def _(a):
     k.draw(a)
     for (x, y, c) in ((26, 50, RED), (130, 46, BLUE), (136, 80, GREEN)): rr(a, x, y, 10, 8, 2, c, shine=False, rot=20)
 
+
+# ======================= Batch 16: the last elementary groups (2026-11-15) =======================
+# A: Grade 5 Talk tools (a child saying it, with a speech bubble like talk-goodbye / talk-hello), People, "now".
+PEOPLE = [  # (shirt, skin, style, hair) so a set of children looks like a real class
+    (ORANGE, SKIN2, 'bob', HAIR2), (GREEN, SKIN3, 'short', HAIR), (BLUE, SKIN, 'short', HAIR2), (PINK, SKIN2, 'bun', HAIR),
+    (PURPLE, SKIN, 'long', '#7A4A2B'), (TEAL, SKIN3, 'spiky', HAIR2), (YELLOW, SKIN, 'bob', '#7A4A2B'), (RED, SKIN2, 'short', HAIR)]
+
+def bubble2(a, x, y, lines, size=11, w=None):
+    w = w or max(len(t) for t in lines) * size * .62 + 14; h = 12 + len(lines) * (size + 2)
+    path(a, f'M{x - w / 2 + 8},{y} h{w - 16} a8,8 0 0 1 8,8 v{h - 16} a8,8 0 0 1 -8,8 h-{w / 2 - 14} l-10,9 l2,-9 h-{w / 2 - 12} a8,8 0 0 1 -8,-8 v-{h - 16} a8,8 0 0 1 8,-8Z', WHITE)
+    for i, t in enumerate(lines): text(a, x, y + 6 + (i + 1) * (size + 1), t, size, NAVY)
+
+def talker(name, lines, i, arms=((-24, -12), (24, -12)), eyes='happy', mouth='open', extra=None, x=80, bx=None, size=11, brows=None, front=None):
+    sh, sk, st, hr = PEOPLE[i % len(PEOPLE)]
+    def f(a):
+        shadow(a, cx=x)
+        k = Kid(x=x, y=148, s=.96, shirt=sh, skin=sk, style=st, hair=hr, arms=arms, eyes=eyes, mouth=mouth, brows=brows)
+        if front: k.front.append(front)
+        k.draw(a)
+        if extra: extra(a)
+        bubble2(a, bx if bx is not None else 80, 6, lines, size)
+    P[name] = f
+
+talker('talk-how-are-you', ['How are you?'], 0, arms=((-24, -12), (30, -50)))
+talker('talk-im-good', ["I'm good!"], 1, arms=((-24, -12), (26, -70)), front=lambda a: (rr(a, 18, -78, 12, 14, 5, SKIN3, shine=False), rr(a, 20, -90, 6, 14, 3, SKIN3, shine=False)))
+talker('talk-how-about-you', ['How about you?'], 2, arms=((-24, -12), (34, -40)), mouth='smile')
+talker('talk-good-job', ['Good job!'], 3, arms=((-12, -40), (12, -40)), mouth='laugh', extra=lambda a: (sparkle(a, 40, 70, 6), sparkle(a, 124, 76, 6)))
+talker('talk-thats-nice', ["That's nice."], 4, mouth='smile', extra=lambda a: heart(a, 132, 80, 7, PINK))
+talker('talk-oh-i-see', ['Oh, I see.'], 5, arms=((-24, -12), (24, -56)), mouth='o', extra=lambda a: (circ(a, 130, 74, 10, YELLOW), rr(a, 126, 83, 8, 6, 2, GRAY, shine=False)))
+talker('talk-thats-right', ["That's right!"], 6, arms=((-24, -12), (30, -64)), extra=lambda a: stroke(a, 'M118,82 l8,8 l16,-18', GREEN, 6))
+talker('talk-thank-you', ['Thank you!'], 7, arms=((-6, -40), (6, -40)), mouth='smile', eyes='closed')
+talker('talk-no-thank-you', ['No, thank you.'], 0, arms=((-24, -12), (32, -46)), mouth='smile')
+talker('talk-im-sorry', ["I'm sorry."], 1, arms=((-14, -14), (14, -14)), eyes='closed', mouth='frown', brows='worry')
+talker('talk-i-dont-know', ["I don't know."], 2, arms=((-36, -46), (36, -46)), mouth='flat', brows='worry')
+talker('talk-my-turn', ["It's my turn!"], 3, arms=((-24, -12), (20, -96)), mouth='laugh')
+talker('talk-your-turn', ["It's your turn."], 4, arms=((-24, -12), (40, -40)))
+talker('talk-let-me-see', ['Let me see…'], 5, arms=((-24, -12), (10, -50)), eyes='dot', mouth='flat', brows='up')
+talker('talk-really-wow', ['Really? Wow!'], 6, arms=((-30, -56), (30, -56)), eyes='wide', mouth='big-o', brows='up')
+talker('talk-nice-talking', ['Nice talking', 'to you.'], 7, arms=((-24, -12), (28, -84)))
+talker('talk-you-too', ['You, too!'], 0, arms=((-24, -12), (28, -84)), mouth='laugh')
+talker('talk-good-luck', ['Good luck!'], 1, arms=((-24, -12), (30, -60)), extra=lambda a: [circ(a, 128 + dx, 74 + dy, 6, GREEN) for (dx, dy) in ((-6, 0), (6, 0), (0, -6), (0, 6))])
+
+# People: one picture per word; the person (or people) is marked with a soft glowing ring where it helps
+def person(a, i, x=80, y=146, s=1.0, arms=((-24, -12), (24, -12)), eyes='happy', mouth='smile', flip=False):
+    sh, sk, st, hr = PEOPLE[i % len(PEOPLE)]
+    shadow(a, cx=x, cy=y + 2, rx=30 * s)
+    Kid(x=x, y=y, s=s, shirt=sh, skin=sk, style=st, hair=hr, arms=arms, eyes=eyes, mouth=mouth, flip=flip).draw(a)
+
+def adult(a, x, y, s, shirt, skin, style, hair, arms=((-24, -12), (24, -12)), flip=False):
+    shadow(a, cx=x, cy=y + 2, rx=30 * s)
+    k = Kid(x=x, y=y, s=s, shirt=shirt, skin=skin, style=style, hair=hair, arms=arms, eyes='happy', mouth='smile', flip=flip)
+    k.draw(a)
+
+@pic('people-i')
+def _(a):
+    person(a, 1, arms=((-12, -40), (24, -96)))
+    stroke(a, 'M118,60 l-14,10', '#9AA7C7', 3)
+
+@pic('people-you')
+def _(a):
+    person(a, 2, s=1.0, arms=((-24, -12), (46, -46)))
+    path(a, 'M132,96 l10,-10 l4,14Z', '#9AA7C7')
+
+@pic('people-she')
+def _(a):
+    person(a, 4, x=104); person(a, 0, x=40, s=.8, arms=((-24, -12), (40, -40)))
+
+@pic('people-he')
+def _(a):
+    person(a, 5, x=104); person(a, 3, x=40, s=.8, arms=((-24, -12), (40, -40)))
+
+@pic('people-we')
+def _(a):
+    for (i, x) in ((0, 36), (2, 124)): person(a, i, x=x, s=.82, arms=((-24, -12), (20, -90)))
+    person(a, 6, x=80, s=.92, arms=((-26, -90), (26, -90)), mouth='laugh')
+
+@pic('people-children')
+def _(a):
+    person(a, 4, x=50, s=.92); person(a, 2, x=112, s=.92, flip=True)
+
+@pic('people-child')
+def _(a):
+    person(a, 6, arms=((-26, -20), (28, -60)))
+
+@pic('people-boy')
+def _(a):
+    person(a, 2, arms=((-24, -12), (28, -84)))
+
+@pic('people-girl')
+def _(a):
+    person(a, 4, arms=((-24, -12), (28, -84)))
+
+@pic('people-man')
+def _(a):
+    adult(a, 80, 148, 1.12, '#5A6582', SKIN, 'short', HAIR)
+    a.add('<g transform="translate(80 148) scale(1.12)">'); path(a, 'M-4,-40 L4,-40 L3,-20 L0,-16 L-3,-20Z', RED); a.add('</g>')
+
+@pic('people-woman')
+def _(a):
+    adult(a, 80, 148, 1.12, '#E86A9A', SKIN2, 'long', '#D9A03A')
+
+@pic('people-classmates')
+def _(a):
+    for (i, x, s_) in ((3, 30, .66), (5, 130, .66), (1, 56, .78), (4, 104, .78), (0, 80, .9)): person(a, i, x=x, s=s_)
+
+@pic('people-baby')
+def _(a):
+    shadow(a, rx=40)
+    ell(a, 80, 112, 34, 30, '#FFE3EC'); circ(a, 80, 66, 30, SKIN2)
+    a.add(f'<path d="M80,38 q6,-6 2,-10" stroke="{HAIR}" stroke-width="3" fill="none" stroke-linecap="round"/>')
+    a.add(f'<path d="M66,66 q4,4 8,0 M86,66 q4,4 8,0" stroke="{INK}" stroke-width="2.6" fill="none" stroke-linecap="round"/>')
+    ell(a, 64, 76, 6, 3.6, '#FF9FB0', shine=False); ell(a, 96, 76, 6, 3.6, '#FF9FB0', shine=False)
+    circ(a, 80, 82, 6, '#9FD3FF'); rr(a, 72, 80, 16, 4, 2, '#9FD3FF', shine=False)
+    for x in (52, 108): circ(a, x, 110, 9, SKIN2)
+
+@pic('obj-now')
+def _(a):
+    shadow(a, cy=146, rx=44)
+    circ(a, 80, 80, 54, '#4E8EF0'); circ(a, 80, 80, 44, WHITE)
+    a.add(f'<path d="M80,80 V46 M80,80 L104,88" stroke="{INK}" stroke-width="5" stroke-linecap="round"/><circle cx="80" cy="80" r="4" fill="{RED}"/>')
+    rr(a, 50, 128, 60, 22, 8, RED); text(a, 80, 145, 'NOW', 15, WHITE)
+
+
+# B: Grade 5 Town and Grade 4 School places: buildings in the shop-front style (building() + sign), rooms as a door
+# with a sign, like place-school / place-library.
+def roomdoor(a, sign_fn, wall='#F6EFE2', door='#C98A55'):
+    shadow(a, cy=148, rx=66)
+    rr(a, 10, 30, 140, 116, 8, wall)
+    rr(a, 10, 30, 140, 10, 4, '#D9C9AE', shine=False)
+    rr(a, 52, 60, 56, 86, 4, door); circ(a, 98, 106, 3.4, GOLD, shine=False)
+    rr(a, 60, 70, 40, 24, 3, '#BFE6FF', shine=False, flat=True)
+    rr(a, 36, 4, 88, 34, 8, WHITE); sign_fn(a)
+
+def b_sign(fn): return fn
+
+@pic('place-house')
+def _(a):
+    shadow(a, cy=148, rx=62)
+    rr(a, 30, 70, 100, 76, 5, '#FFF1D6'); path(a, 'M18,74 L80,24 L142,74Z', RED)
+    rr(a, 66, 102, 28, 44, 3, '#8A5A3B'); rr(a, 38, 86, 22, 20, 3, '#9FD3FF', shine=False); rr(a, 100, 86, 22, 20, 3, '#9FD3FF', shine=False)
+    rr(a, 108, 34, 12, 26, 2, '#8A5A3B')
+
+@pic('place-museum')
+def _(a):
+    shadow(a, cy=148, rx=66)
+    path(a, 'M10,58 L80,22 L150,58Z', '#E2D6C2'); rr(a, 16, 56, 128, 10, 3, '#D3C5AE')
+    for x in (30, 56, 104, 130): rr(a, x - 7, 68, 14, 64, 4, '#F2EBDD')
+    rr(a, 66, 86, 28, 46, 3, '#7A6A5A'); rr(a, 10, 132, 140, 14, 3, '#D3C5AE')
+    circ(a, 80, 44, 7, GOLD)
+
+@pic('place-bus-stop')
+def _(a):
+    shadow(a, cy=148, rx=60)
+    line(a, 40, 40, 40, 146, '#8E9AB5', 6, hi=False); circ(a, 40, 34, 20, '#4E8EF0'); text(a, 40, 40, 'BUS', 11, WHITE)
+    rr(a, 70, 66, 82, 50, 12, '#55C08A'); rr(a, 78, 74, 20, 18, 3, '#CFEFFF', shine=False, flat=True); rr(a, 104, 74, 20, 18, 3, '#CFEFFF', shine=False, flat=True); rr(a, 130, 74, 14, 18, 3, '#CFEFFF', shine=False, flat=True)
+    circ(a, 90, 118, 9, INK, shine=False); circ(a, 134, 118, 9, INK, shine=False)
+
+@pic('place-castle')
+def _(a):
+    shadow(a, cy=148, rx=62)
+    rr(a, 24, 112, 112, 34, 4, '#B9C2D6')
+    rr(a, 40, 86, 80, 28, 3, WHITE); path(a, 'M28,90 L80,70 L132,90Z', '#4A5568')
+    rr(a, 52, 54, 56, 22, 3, WHITE); path(a, 'M40,58 L80,36 L120,58Z', '#4A5568')
+    rr(a, 64, 24, 32, 18, 3, WHITE); path(a, 'M54,28 L80,12 L106,28Z', '#4A5568')
+    for x in (50, 74, 98): rr(a, x, 92, 10, 12, 2, '#3A3550', shine=False, flat=True)
+    circ(a, 80, 14, 4, GOLD, shine=False)
+
+@pic('place-church')
+def _(a):
+    shadow(a, cy=148, rx=58)
+    rr(a, 36, 70, 88, 76, 4, '#FFF4E6'); path(a, 'M28,74 L80,38 L132,74Z', '#C2503F')
+    rr(a, 68, 22, 24, 40, 3, '#FFF4E6'); path(a, 'M64,26 L80,8 L96,26Z', '#C2503F')
+    a.add(f'<path d="M80,0 v12 M75,5 h10" stroke="{GOLD}" stroke-width="3" stroke-linecap="round"/>')
+    path(a, 'M66,146 L66,112 Q80,96 94,112 L94,146Z', '#8A5A3B'); circ(a, 80, 84, 8, '#9FD3FF')
+
+@pic('place-aquarium')
+def _(a):
+    shadow(a, cy=148, rx=66)
+    path(a, 'M10,146 L10,70 Q80,20 150,70 L150,146Z', '#6CC0F5')
+    path(a, 'M20,146 L20,76 Q80,36 140,76 L140,146Z', '#9FDBFF', flat=True)
+    for (x, y, c) in ((54, 86, ORANGE), (104, 106, YELLOW), (80, 126, PINK)):
+        ell(a, x, y, 13, 8, c); path(a, f'M{x + 11},{y} L{x + 22},{y - 7} L{x + 22},{y + 7}Z', c)
+        a.add(f'<circle cx="{x - 6}" cy="{y - 2}" r="2" fill="{INK}"/>')
+    for (x, y) in ((40, 110), (120, 80), (124, 128)): circ(a, x, y, 3, WHITE, shine=False)
+
+@pic('place-stadium')
+def _(a):
+    shadow(a, cy=148, rx=70)
+    ell(a, 80, 104, 72, 40, '#C9CFDA'); ell(a, 80, 104, 56, 28, '#55C08A')
+    a.add('<ellipse cx="80" cy="104" rx="56" ry="28" fill="none" stroke="#fff" stroke-width="2"/><line x1="80" y1="76" x2="80" y2="132" stroke="#fff" stroke-width="2"/><circle cx="80" cy="104" r="8" fill="none" stroke="#fff" stroke-width="2"/>')
+    for x in (16, 144): line(a, x, 30, x, 76, '#8E9AB5', 4, hi=False); rr(a, x - 10, 22, 20, 10, 3, '#FFE37A')
+
+@pic('place-zoo')
+def _(a):
+    shadow(a, cy=148, rx=66)
+    for x in range(14, 150, 16): rr(a, x, 70, 6, 76, 2, '#B8834F')
+    rr(a, 10, 80, 140, 6, 2, '#8A5A3B'); rr(a, 10, 120, 140, 6, 2, '#8A5A3B')
+    path(a, 'M100,146 L100,64 L96,30 L104,26 L110,60 L118,146Z', '#F2C063')
+    for (x, y) in ((102, 80), (110, 100), (104, 120), (112, 134)): circ(a, x, y, 4, '#B5762E', shine=False)
+    ell(a, 100, 24, 12, 8, '#F2C063'); a.add(f'<circle cx="96" cy="22" r="2" fill="{INK}"/>')
+    rr(a, 30, 22, 58, 26, 6, GREEN); text(a, 59, 41, 'ZOO', 15, WHITE)
+
+@pic('place-amusement-park')
+def _(a):
+    shadow(a, cy=148, rx=66)
+    a.add('<circle cx="58" cy="70" r="44" fill="none" stroke="#C9CFDA" stroke-width="5"/>')
+    for t in range(0, 360, 45):
+        x = 58 + 44 * math.cos(math.radians(t)); y = 70 + 44 * math.sin(math.radians(t))
+        a.add(f'<line x1="58" y1="70" x2="{x:.1f}" y2="{y:.1f}" stroke="#C9CFDA" stroke-width="2.4"/>'); circ(a, x, y, 7, [RED, YELLOW, BLUE, GREEN][t // 45 % 4])
+    line(a, 58, 70, 40, 146, '#8E9AB5', 5, hi=False); line(a, 58, 70, 76, 146, '#8E9AB5', 5, hi=False)
+    stroke(a, 'M100,146 Q110,40 130,90 T156,60', RED, 5); rr(a, 120, 72, 18, 12, 4, BLUE)
+
+@pic('place-elementary-school')
+def _(a):
+    shadow(a, cy=148, rx=68)
+    building(a, 12, 70, 136, 76, '#FFF1D6', '#E8833A')
+    rr(a, 58, 34, 44, 40, 5, '#FFF1D6'); circ(a, 80, 52, 10, WHITE)
+    a.add(f'<path d="M80,52 V45 M80,52 L85,55" stroke="{INK}" stroke-width="2.4" stroke-linecap="round"/>')
+    for x in (22, 44, 104, 126): rr(a, x, 84, 14, 14, 3, '#9FD3FF', shine=False, flat=True)
+    rr(a, 66, 104, 28, 42, 3, '#8A5A3B'); rr(a, 20, 116, 20, 26, 6, RED); rr(a, 120, 116, 20, 26, 6, '#2B2140')
+
+@pic('place-junior-high-school')
+def _(a):
+    shadow(a, cy=148, rx=68)
+    rr(a, 10, 40, 140, 106, 5, '#E9EEF6'); rr(a, 6, 32, 148, 12, 4, '#5C6F9E')
+    for r_ in range(3):
+        for c_ in range(6): rr(a, 18 + c_ * 22, 52 + r_ * 26, 14, 16, 2, '#9FD3FF', shine=False, flat=True)
+    rr(a, 66, 112, 28, 34, 3, '#5C6F9E'); circ(a, 80, 22, 10, WHITE)
+
+def room(sym):
+    def f(a): sym(a)
+    return f
+
+@pic('school-classroom')
+def _(a):
+    shadow(a, rx=68)
+    rr(a, 14, 18, 132, 62, 4, '#2F5D46'); text(a, 80, 56, 'ABC', 22, '#F6F3EE'); rr(a, 14, 80, 132, 6, 2, WOOD, shine=False)
+    for x in (34, 80, 126): rr(a, x - 18, 112, 36, 10, 3, WOOD); line(a, x - 14, 122, x - 14, 146, '#8E9AB5', 3, hi=False); line(a, x + 14, 122, x + 14, 146, '#8E9AB5', 3, hi=False)
+
+@pic('school-computer-room')
+def _(a):
+    shadow(a, rx=68)
+    for (x, y) in ((40, 40), (120, 40), (40, 100), (120, 100)):
+        rr(a, x - 26, y - 20, 52, 34, 4, '#3A4A6B'); rr(a, x - 22, y - 16, 44, 26, 2, '#7CC8FF', shine=False, flat=True)
+        rr(a, x - 4, y + 14, 8, 8, 1, '#8E9AB5', shine=False); rr(a, x - 18, y + 22, 36, 5, 2, '#C9CFDA', shine=False)
+
+@pic('school-entrance')
+def _(a):
+    shadow(a, cy=148, rx=66)
+    rr(a, 10, 36, 140, 110, 6, '#EEF1F7')
+    rr(a, 28, 56, 50, 90, 3, '#9FD3FF'); rr(a, 82, 56, 50, 90, 3, '#9FD3FF')
+    line(a, 70, 92, 70, 112, '#8E9AB5', 4, hi=False); line(a, 90, 92, 90, 112, '#8E9AB5', 4, hi=False)
+    for (x, c) in ((20, RED), (36, BLUE)): rr(a, x, 130, 12, 10, 3, c)
+    rr(a, 40, 16, 80, 24, 6, '#5C6F9E'); text(a, 80, 33, 'ENTRANCE', 10, WHITE)
+
+@pic('school-gym')
+def _(a):
+    shadow(a, rx=40)
+    Kid(shirt=WHITE, pants=BLUE, eyes='happy', mouth='laugh', arms=((-38, -60), (38, -60)), legs='run', style='bob', hair=HAIR2, skin=SKIN).draw(a)
+    path(a, 'M10,146 L10,74 Q80,26 150,74 L150,146', '#5C6F9E', flat=True) if False else None
+    a.add('<path d="M6,60 Q80,6 154,60" fill="none" stroke="#5C6F9E" stroke-width="7" stroke-linecap="round"/>')
+    circ(a, 136, 120, 12, ORANGE)
+
+@pic('school-music-room')
+def _(a):
+    roomdoor(a, lambda a: (note(a, 64, 14, .7, PURPLE), note(a, 90, 12, .7, BLUE), text(a, 80, 32, '', 1, INK)))
+    rr(a, 14, 108, 36, 30, 3, '#3A3550'); rr(a, 14, 108, 36, 8, 2, WHITE, shine=False)
+
+@pic('school-restroom')
+def _(a):
+    roomdoor(a, lambda a: (circ(a, 64, 14, 5, BLUE), path(a, 'M58,22 h12 l-2,14 h-8Z', BLUE), circ(a, 96, 14, 5, RED), path(a, 'M90,22 h12 l3,14 h-18Z', RED)), wall='#EEF4FA', door='#7FA6C9')
+
+@pic('school-swimming-pool')
+def _(a):
+    shadow(a, cy=140, rx=70)
+    rr(a, 6, 50, 148, 92, 12, '#E9EEF6'); rr(a, 14, 58, 132, 76, 8, '#6CC0F5')
+    for y in (82, 108): stroke(a, f'M16,{y} H144', '#FFFFFF', 3)
+    for y in (82, 108):
+        for x in range(24, 144, 12): circ(a, x, y, 2.4, RED if x % 24 else YELLOW, shine=False)
+    for (x, n) in ((34, '1'), (80, '2'), (126, '3')): rr(a, x - 9, 30, 18, 18, 4, WHITE); text(a, x, 44, n, 12, BLUE)
+
+@pic('school-teachers-office')
+def _(a):
+    roomdoor(a, lambda a: (rr(a, 62, 8, 24, 28, 3, '#FFF4DC'), rr(a, 68, 4, 12, 6, 2, '#8E9AB5', shine=False), stroke(a, 'M66,18 h16 M66,24 h16 M66,30 h10', '#B9C2D6', 1.6), circ(a, 102, 22, 8, '#F2D29B')))
+
+@pic('school-principals-office')
+def _(a):
+    roomdoor(a, lambda a: (path(a, 'M72,8 L88,8 L84,16 L90,36 L80,40 L70,36 L76,16Z', '#3A4A6B'), path(a, 'M78,16 L82,16 L84,32 L80,36 L76,32Z', RED)), door='#8A5A3B')
+
+
+# C: Events of the year (a child at the event), Sports (a child playing), Saving nature, Landmarks, World (flags).
+def kidp(i, x=80, y=148, s=1.0, **kw):
+    sh, sk, st, hr = PEOPLE[i % len(PEOPLE)]
+    d = dict(x=x, y=y, s=s, shirt=sh, skin=sk, style=st, hair=hr); d.update(kw); return Kid(**d)
+
+@pic('event-birthday')
+def _(a):
+    shadow(a, rx=64)
+    kidp(0, x=56, eyes='happy', mouth='laugh', arms=((-24, -40), (24, -40))).draw(a)
+    path(a, 'M42,46 L56,14 L70,46Z', BLUE); circ(a, 56, 12, 4, YELLOW)
+    rr(a, 96, 100, 52, 40, 6, '#FBE2B8'); rr(a, 96, 96, 52, 12, 6, WHITE); rr(a, 96, 116, 52, 5, 1, '#F79AB0', shine=False)
+    for x in (108, 122, 136): rr(a, x - 2, 80, 4, 18, 2, [RED, BLUE, GREEN][(x - 108) // 14]); drop(a, x, 70, 3.2, ORANGE)
+
+@pic('event-new-years-day')
+def _(a):
+    path(a, 'M80,110 A50,50 0 0 1 180,110Z', '#FF8F6B')
+    shadow(a, cx=60)
+    k = kidp(3, x=60, eyes='happy', mouth='open', arms=((-14, -26), (14, -26)))
+    k.front.append(lambda a: (rr(a, -16, -40, 32, 22, 4, RED), text(a, 0, -24, '賀', 14, GOLD)))
+    k.draw(a)
+    for x in (120, 140): circ(a, x, 136, 9, WHITE); circ(a, x, 124, 6, WHITE); circ(a, x, 116, 4, ORANGE)
+
+@pic('event-dolls-festival')
+def _(a):
+    shadow(a, cy=148, rx=66)
+    for (i, w) in enumerate((140, 110, 80)): rr(a, 80 - w / 2, 130 - i * 30, w, 18, 3, RED)
+    for (x, y, c) in ((62, 52, '#2B3A6B'), (98, 52, '#C2503F'), (56, 84, '#E86A9A'), (80, 84, '#E86A9A'), (104, 84, '#E86A9A'), (40, 114, ORANGE), (120, 114, GREEN)):
+        path(a, f'M{x - 10},{y + 18} L{x},{y} L{x + 10},{y + 18}Z', c); circ(a, x, y - 4, 6, '#FFF4E6'); rr(a, x - 6, y - 12, 12, 5, 2, '#2B2140', shine=False)
+
+@pic('event-cherry-blossom-viewing')
+def _(a):
+    shadow(a, rx=66)
+    rr(a, 26, 40, 10, 106, 4, '#8A5A3B')
+    for (x, y, r) in ((30, 30, 22), (54, 22, 20), (14, 48, 16), (70, 40, 16), (44, 46, 18)): circ(a, x, y, r, '#FFC3D6')
+    rr(a, 50, 130, 100, 14, 3, '#5C8FE0', shine=False)
+    kidp(4, x=96, y=132, s=.8, legs='sit', eyes='happy', mouth='laugh', arms=((-22, -20), (24, -36))).draw(a)
+    for (x, y) in ((120, 30), (140, 60), (88, 70)): circ(a, x, y, 3.4, '#FFC3D6', shine=False)
+
+@pic('event-childrens-day')
+def _(a):
+    shadow(a, rx=40)
+    line(a, 30, 8, 30, 146, '#8E9AB5', 5, hi=False)
+    for (y, c, l) in ((22, '#2B3A6B', 110), (52, RED, 92), (80, '#4E8EF0', 76)):
+        path(a, f'M30,{y - 12} L{30 + l},{y - 6} Q{30 + l - 12},{y} {30 + l},{y + 6} L30,{y + 12}Z', c)
+        circ(a, 44, y, 6, WHITE, shine=False); circ(a, 44, y, 3, INK, shine=False)
+        for k in range(2): stroke(a, f'M{60 + k * 18},{y - 8} q6,8 0,16', WHITE, 2, .7)
+    kidp(2, x=110, y=148, s=.7, eyes='happy', mouth='laugh', arms=((-24, -12), (24, -84))).draw(a)
+
+@pic('event-star-festival')
+def _(a):
+    shadow(a, rx=50)
+    line(a, 80, 146, 76, 16, '#7CB342', 6, hi=False)
+    for (y, d) in ((40, -1), (64, 1), (88, -1), (110, 1)): ell(a, 80 + d * 24, y, 22, 6, '#8BC34A', rot=d * -20)
+    for (x, y, c) in ((50, 56, PINK), (108, 78, YELLOW), (58, 100, BLUE), (104, 118, PURPLE)): rr(a, x - 6, y, 12, 22, 2, c)
+    star(a, 130, 26, 7); star(a, 28, 30, 6); star(a, 140, 56, 4)
+
+@pic('event-fireworks-festival')
+def _(a):
+    for (cx, cy, r, c) in ((52, 46, 30, PINK), (118, 38, 24, YELLOW), (104, 92, 18, '#7CC8FF')):
+        for t in range(0, 360, 24):
+            x1 = cx + r * .3 * math.cos(math.radians(t)); y1 = cy + r * .3 * math.sin(math.radians(t))
+            x2 = cx + r * math.cos(math.radians(t)); y2 = cy + r * math.sin(math.radians(t))
+            stroke(a, f'M{x1:.1f},{y1:.1f} L{x2:.1f},{y2:.1f}', c, 3)
+    shadow(a, cx=40, rx=24)
+    k = kidp(4, x=40, y=148, s=.7, eyes='sparkle', mouth='o', arms=((-24, -12), (24, -60)))
+    k.draw(a)
+
+@pic('event-halloween')
+def _(a):
+    shadow(a, cy=146, rx=54)
+    ell(a, 80, 104, 54, 40, ORANGE)
+    for d in (-24, 0, 24): ell(a, 80 + d, 104, 14, 38, mix(ORANGE, '#FFFFFF', .08), shine=False)
+    rr(a, 74, 54, 12, 16, 4, '#55A86A')
+    path(a, 'M56,90 L66,80 L74,92Z M86,92 L94,80 L104,90Z', '#3A2E40', flat=True)
+    path(a, 'M54,112 L64,120 L72,112 L80,120 L88,112 L96,120 L106,112 Q80,138 54,112Z', '#3A2E40', flat=True)
+    circ(a, 130, 28, 10, '#FFE37A')
+
+@pic('event-christmas')
+def _(a):
+    shadow(a, cy=148, rx=50)
+    rr(a, 72, 128, 16, 18, 3, '#8A5A3B')
+    for (y, w) in ((128, 110), (96, 84), (66, 58)): path(a, f'M{80 - w / 2},{y} L80,{y - 44} L{80 + w / 2},{y}Z', '#3E9C6A')
+    star(a, 80, 20, 12, GOLD)
+    for (x, y, c) in ((60, 112, RED), (98, 118, BLUE), (78, 90, YELLOW), (92, 70, RED), (66, 80, PURPLE)): circ(a, x, y, 5, c)
+    rr(a, 112, 120, 26, 24, 4, RED); rr(a, 123, 120, 4, 24, 1, GOLD, shine=False)
+
+# sports: a child playing, with the sport's ball or tool
+def sporty(i, ball=None, **kw):
+    def f(a):
+        shadow(a, rx=48)
+        d = dict(eyes='happy', mouth='open'); d.update(kw)
+        k = kidp(i, **d); k.draw(a)
+        if ball: ball(a)
+    return f
+
+def ball(cx, cy, r, col, lines='#FFFFFF'):
+    def f(a):
+        circ(a, cx, cy, r, col); stroke(a, f'M{cx - r},{cy} Q{cx},{cy - r * .5} {cx + r},{cy}', lines, 1.8, .8)
+    return f
+
+P['sport-soccer'] = sporty(1, legs='run', arms=((-30, -30), (30, -40)), ball=lambda a: (circ(a, 126, 128, 14, WHITE), circ(a, 126, 128, 5, INK, shine=False), [circ(a, 126 + 9 * math.cos(math.radians(t)), 128 + 9 * math.sin(math.radians(t)), 2.6, INK, shine=False) for t in (30, 150, 270)]))
+P['sport-baseball'] = sporty(2, arms=((-10, -50), (14, -50)), ball=lambda a: (line(a, 86, 92, 130, 30, '#D9A066', 7), circ(a, 136, 120, 9, WHITE)))
+P['sport-basketball'] = sporty(3, arms=((-24, -12), (26, -94)), ball=ball(110, 20, 13, ORANGE, '#7A3A1A'))
+P['sport-tennis'] = sporty(4, arms=((-24, -12), (36, -60)), ball=lambda a: (line(a, 118, 82, 132, 54, '#5C6F9E', 4, hi=False), a.add('<ellipse cx="136" cy="40" rx="11" ry="15" fill="none" stroke="#5C6F9E" stroke-width="4"/>'), circ(a, 112, 22, 7, '#DDF15A')))
+P['sport-volleyball'] = sporty(5, arms=((-14, -96), (14, -96)), ball=ball(80, 10, 12, WHITE, '#4E8EF0'))
+P['sport-swimming'] = lambda a: (P['act-swim'](a))
+P['sport-badminton'] = sporty(6, arms=((-24, -12), (36, -70)), ball=lambda a: (line(a, 120, 70, 130, 46, '#8E9AB5', 3, hi=False), a.add('<ellipse cx="134" cy="34" rx="9" ry="13" fill="none" stroke="#8E9AB5" stroke-width="3"/>'), path(a, 'M100,20 L108,8 L114,18Z', WHITE), circ(a, 106, 22, 3.4, RED, shine=False)))
+P['sport-table-tennis'] = sporty(7, arms=((-24, -12), (36, -40)), ball=lambda a: (circ(a, 130, 96, 11, RED), line(a, 124, 104, 118, 116, '#8A5A3B', 4, hi=False), circ(a, 110, 60, 5, WHITE)))
+P['sport-rugby'] = sporty(0, legs='run', arms=((-20, -40), (24, -30)), ball=lambda a: ell(a, 112, 104, 15, 10, '#B5562A', rot=-30))
+P['sport-cricket'] = sporty(1, arms=((-12, -40), (12, -40)), ball=lambda a: (line(a, 84, 106, 116, 140, '#E2CFA3', 9), circ(a, 132, 80, 8, RED)))
+P['sport-gymnastics'] = sporty(2, arms=((-40, -86), (40, -86)), legs='run', ball=lambda a: (circ(a, 130, 40, 10, GOLD), rr(a, 127, 18, 6, 14, 2, RED, shine=False)))
+P['sport-track-and-field'] = sporty(3, legs='run', arms=((-30, -26), (30, -50)), ball=lambda a: (stroke(a, 'M8,140 H152', WHITE, 3), line(a, 136, 60, 136, 146, '#8E9AB5', 3, hi=False), rr(a, 136, 60, 20, 12, 2, RED)))
+P['sport-judo'] = sporty(4, shirt=WHITE, arms=((-30, -40), (30, -40)), mouth='open', brows='angry', ball=None)
+P['sport-kendo'] = sporty(5, shirt='#2B3A6B', pants='#2B3A6B', arms=((-14, -40), (14, -40)), ball=lambda a: line(a, 84, 100, 130, 16, '#E2CFA3', 5))
+P['sport-skateboarding'] = sporty(6, y=134, arms=((-38, -56), (38, -40)), ball=lambda a: (rr(a, 40, 136, 80, 8, 4, RED), circ(a, 52, 146, 5, INK, shine=False), circ(a, 108, 146, 5, INK, shine=False)))
+P['sport-skiing'] = lambda a: (path(a, 'M0,150 L160,110 L160,160 L0,160Z', '#EAF4FF', flat=True), shadow(a, rx=40), kidp(7, y=136, legs='run', eyes='happy', mouth='laugh', arms=((-30, -30), (30, -40)), shirt=BLUE).draw(a), line(a, 30, 152, 140, 122, '#E8833A', 4, hi=False))
+
+# Saving nature (beside refuse / reduce / reuse)
+@pic('eco-forest-loss')
+def _(a):
+    shadow(a, cy=148, rx=66)
+    for x in (26, 62, 98, 134):
+        rr(a, x - 8, 124, 16, 20, 3, '#8A5A3B'); ell(a, x, 124, 9, 4, '#D9B98A', shine=False)
+    path(a, 'M112,62 L132,42 L140,50 L120,70Z', '#8E9AB5'); line(a, 116, 66, 90, 110, '#8A5A3B', 5, hi=False)
+    drop(a, 62, 80, 6, '#7CC8FF')
+
+@pic('eco-plant-trees')
+def _(a):
+    shadow(a, rx=60)
+    kidp(1, x=56, eyes='happy', mouth='open', arms=((-24, -12), (30, -24))).draw(a)
+    ell(a, 118, 140, 28, 7, '#8A5A3B', shine=False)
+    line(a, 118, 138, 118, 96, '#55A86A', 5, hi=False); ell(a, 106, 98, 12, 7, GREEN, rot=-30); ell(a, 130, 92, 12, 7, GREEN, rot=30)
+
+@pic('eco-global-warming')
+def _(a):
+    shadow(a, cy=148, rx=50)
+    circ(a, 70, 84, 46, BLUE); path(a, 'M42,62 Q60,48 74,64 Q64,82 46,78Z M78,92 Q98,84 104,104 Q90,118 78,108Z', GREEN, flat=True)
+    rr(a, 120, 26, 14, 92, 7, WHITE); circ(a, 127, 122, 12, RED); rr(a, 124, 50, 6, 72, 3, RED, shine=False)
+    for (x, y) in ((24, 30), (36, 22)): drop(a, x, y, 4, '#7CC8FF')
+
+@pic('eco-save-energy')
+def _(a):
+    shadow(a, cy=148, rx=44)
+    circ(a, 80, 64, 40, '#FFE37A'); rr(a, 64, 100, 32, 30, 6, '#B9C2D6')
+    for y in (110, 120): rr(a, 64, y, 32, 3, 1, '#8E9AB5', shine=False, flat=True)
+    a.add('<path d="M70,70 L80,52 L80,66 L90,62 L80,82 L80,68Z" fill="#55A86A"/>')
+    sparkle(a, 128, 40, 6)
+
+@pic('eco-plastic')
+def _(a):
+    shadow(a, cy=146, rx=40)
+    rr(a, 56, 36, 48, 108, 16, '#BDE3FF'); rr(a, 68, 18, 24, 22, 5, '#4E8EF0')
+    rr(a, 60, 76, 40, 32, 4, WHITE, shine=False); text(a, 80, 98, 'PET', 12, '#4E8EF0')
+
+@pic('eco-eco-friendly-bags')
+def _(a):
+    shadow(a, cy=146, rx=54)
+    stroke(a, 'M58,64 C58,30 102,30 102,64', '#55A86A', 7)
+    path(a, 'M34,64 L126,64 L120,144 L40,144Z', '#C9E8B0')
+    ell(a, 80, 104, 14, 9, GREEN, rot=-30); line(a, 72, 112, 86, 98, '#55A86A', 2, hi=False)
+
+@pic('eco-recycle')
+def _(a):
+    shadow(a, cy=146, rx=50)
+    for t in (0, 120, 240):
+        a.add(f'<g transform="rotate({t} 80 82)">'); path(a, 'M80,30 L104,64 L92,64 L84,52 L62,84 L52,76Z', GREEN); a.add('</g>')
+
+# landmarks (beside Great Wall / Pyramids / Big Ben)
+@pic('world-statue-of-liberty')
+def _(a):
+    shadow(a, cy=148, rx=40)
+    G = '#7BC8A4'
+    rr(a, 52, 120, 56, 26, 3, '#B9C2D6')
+    path(a, 'M60,120 L66,60 L94,60 L100,120Z', G); circ(a, 80, 50, 12, G)
+    for t in (-60, -30, 0, 30, 60): line(a, 80, 44, 80 + 18 * math.sin(math.radians(t)), 44 - 18 * math.cos(math.radians(t)), G, 3, hi=False)
+    line(a, 92, 62, 104, 24, G, 6, hi=False); path(a, 'M98,24 L110,24 L104,8Z', YELLOW)
+    rr(a, 60, 76, 14, 18, 2, mix(G, '#1A1430', .1))
+
+@pic('world-eiffel-tower')
+def _(a):
+    shadow(a, cy=148, rx=44)
+    C = '#8E6B4A'
+    path(a, 'M48,146 Q72,90 76,14 L84,14 Q88,90 112,146 L98,146 Q84,112 80,112 Q76,112 62,146Z', C)
+    rr(a, 58, 92, 44, 6, 2, mix(C, '#1A1430', .2), shine=False); rr(a, 68, 56, 24, 5, 2, mix(C, '#1A1430', .2), shine=False)
+
+@pic('world-taj-mahal')
+def _(a):
+    shadow(a, cy=148, rx=66)
+    W = '#F6F3EE'
+    rr(a, 30, 96, 100, 50, 3, W); circ(a, 80, 74, 28, W); rr(a, 76, 36, 8, 14, 3, GOLD)
+    path(a, 'M68,146 L68,118 Q80,104 92,118 L92,146Z', '#C9CFDA')
+    for x in (16, 144): rr(a, x - 5, 56, 10, 90, 4, W); circ(a, x, 54, 7, W)
+
+@pic('world-golden-gate-bridge')
+def _(a):
+    path(a, 'M0,130 L160,130 L160,150 L0,150Z', '#6CC0F5', flat=True)
+    R = '#D9533A'
+    for x in (44, 116): rr(a, x - 6, 30, 12, 100, 3, R)
+    stroke(a, 'M0,40 Q44,30 44,32 Q80,96 116,32 Q160,40 160,40', R, 3)
+    rr(a, 0, 104, 160, 8, 2, R)
+    for x in range(56, 112, 12): line(a, x, 104, x, 40 + abs(80 - x) * .8, R, 1.4, hi=False)
+
+@pic('world-mt-fuji')
+def _(a):
+    shadow(a, cy=148, rx=70)
+    path(a, 'M6,146 L66,44 Q80,36 94,44 L154,146Z', '#5C8FE0')
+    path(a, 'M54,64 L66,44 Q80,36 94,44 L106,64 L96,58 L88,68 L80,58 L72,68 L64,58Z', WHITE)
+    circ(a, 130, 26, 12, RED)
+
+# world: the country's flag on a clay pole (simple, recognisable) with its clue beside it
+def flagpole(a, draw_flag):
+    shadow(a, cy=148, rx=50)
+    line(a, 34, 16, 34, 146, '#8E9AB5', 5, hi=False); circ(a, 34, 14, 5, GOLD)
+    a.add('<g>'); draw_flag(a); a.add('</g>')
+
+@pic('world-japan')
+def _(a):
+    flagpole(a, lambda a: (path(a, 'M36,20 Q80,12 132,22 L132,84 Q80,74 36,82Z', WHITE), circ(a, 84, 50, 16, RED)))
+
+@pic('world-america')
+def _(a):
+    def f(a):
+        path(a, 'M36,20 Q80,12 132,22 L132,84 Q80,74 36,82Z', WHITE)
+        for i in range(0, 7, 2): path(a, f'M36,{22 + i * 9} Q80,{14 + i * 9} 132,{24 + i * 9} L132,{32 + i * 9} Q80,{22 + i * 9} 36,{30 + i * 9}Z', RED, flat=True)
+        rr(a, 36, 20, 44, 32, 2, '#2B3A8F', shine=False)
+        for (x, y) in ((46, 30), (58, 30), (70, 30), (52, 40), (64, 40)): circ(a, x, y, 2, WHITE, shine=False)
+    flagpole(a, f)
+
+@pic('world-the-uk')
+def _(a):
+    def f(a):
+        path(a, 'M36,20 Q80,12 132,22 L132,84 Q80,74 36,82Z', '#2B3A8F')
+        stroke(a, 'M38,22 L130,82 M130,22 L38,82', WHITE, 9); stroke(a, 'M38,22 L130,82 M130,22 L38,82', RED, 3)
+        stroke(a, 'M84,18 L84,80 M36,50 L132,52', WHITE, 14); stroke(a, 'M84,18 L84,80 M36,50 L132,52', RED, 8)
+    flagpole(a, f)
+
+@pic('world-france')
+def _(a):
+    flagpole(a, lambda a: (path(a, 'M36,20 Q52,17 68,17 L68,79 Q52,79 36,82Z', '#2B3A8F'), path(a, 'M68,17 Q84,17 100,18 L100,79 Q84,77 68,79Z', WHITE), path(a, 'M100,18 Q116,19 132,22 L132,84 Q116,80 100,79Z', RED)))
+
+@pic('world-australia')
+def _(a):
+    def f(a):
+        path(a, 'M36,20 Q80,12 132,22 L132,84 Q80,74 36,82Z', '#2B3A8F')
+        rr(a, 38, 22, 40, 26, 2, '#3A4AA0', shine=False); stroke(a, 'M58,22 v26 M38,35 h40', WHITE, 5); stroke(a, 'M58,22 v26 M38,35 h40', RED, 2)
+        for (x, y, r) in ((58, 66, 6), (108, 34, 4), (118, 52, 4), (100, 60, 4), (112, 72, 4)): star(a, x, y, r, WHITE)
+    flagpole(a, f)
+
+
+# D: Fruit and vegetables, Ingredients, Clothes, Bugs. One clay object each, centred.
+def obj(fn):
+    def f(a): shadow(a, cy=146, rx=50); fn(a)
+    return f
+def leaf(a, x, y, rot=0, c=GREEN, rx=10, ry=5): ell(a, x, y, rx, ry, c, rot=rot)
+
+P['food-bean'] = obj(lambda a: [ell(a, 80 + d, 92, 18, 26, '#B5562A', rot=20) for d in (-30, 0, 30)])
+P['food-broccoli'] = obj(lambda a: (rr(a, 68, 92, 24, 52, 8, '#8BC34A'), [circ(a, x, y, r, '#3E9C6A') for (x, y, r) in ((54, 70, 22), (80, 54, 26), (106, 70, 22), (80, 82, 20))]))
+P['food-cabbage'] = obj(lambda a: (circ(a, 80, 92, 50, '#A5D66B'), ell(a, 80, 92, 34, 40, '#C9E8A0'), stroke(a, 'M80,56 V130 M80,92 L60,70 M80,104 L102,80', '#8BC34A', 2.4)))
+P['food-carrot'] = obj(lambda a: (path(a, 'M60,52 L104,52 L82,146Z', ORANGE), [leaf(a, 82 + d, 36, d * 3, rx=6, ry=16) for d in (-10, 0, 10)]))
+P['food-corn'] = obj(lambda a: (ell(a, 80, 88, 22, 54, YELLOW), [circ(a, 72 + (i % 3) * 8, 48 + (i // 3) * 12, 3, '#E6B800', shine=False) for i in range(21)], path(a, 'M56,140 Q50,80 76,60 Q70,110 80,146Z', GREEN), path(a, 'M104,140 Q110,80 84,60 Q90,110 80,146Z', '#55A86A')))
+P['food-cucumber'] = obj(lambda a: (rr(a, 18, 76, 124, 32, 16, '#3E9C6A'), [circ(a, x, 92, 2, '#8BC34A', shine=False) for x in range(34, 130, 14)]))
+P['food-eggplant'] = obj(lambda a: (ell(a, 86, 98, 34, 44, '#6A3A8F', rot=-20), path(a, 'M54,48 L78,36 L92,56 L70,66Z', '#55A86A')))
+P['food-green-pepper'] = obj(lambda a: (path(a, 'M44,64 Q80,44 116,64 Q124,126 96,144 Q80,132 64,144 Q36,126 44,64Z', '#3E9C6A'), rr(a, 76, 32, 8, 20, 4, '#55A86A')))
+P['food-kiwi-fruit'] = obj(lambda a: (circ(a, 64, 92, 40, '#8A6A3B'), circ(a, 100, 96, 36, '#B9D86B'), circ(a, 100, 96, 10, '#F3F0C8', shine=False), [circ(a, 100 + 18 * math.cos(math.radians(t)), 96 + 18 * math.sin(math.radians(t)), 1.8, INK, shine=False) for t in range(0, 360, 30)]))
+P['food-mushroom'] = obj(lambda a: (rr(a, 66, 88, 28, 56, 10, '#FFF1D6'), path(a, 'M24,94 Q80,8 136,94Z', RED), [circ(a, x, y, r, WHITE, shine=False) for (x, y, r) in ((60, 66, 8), (96, 56, 9), (114, 80, 6), (80, 84, 5))]))
+P['food-nut'] = obj(lambda a: (path(a, 'M40,80 Q80,30 120,80 Q120,146 80,146 Q40,146 40,80Z', '#A86B45'), path(a, 'M40,82 Q80,58 120,82 L120,70 Q80,40 40,70Z', '#E2CFA3', flat=True)))
+P['food-onion'] = obj(lambda a: (path(a, 'M80,30 Q130,80 118,118 Q100,146 80,146 Q60,146 42,118 Q30,80 80,30Z', '#E8B26A'), stroke(a, 'M80,36 Q60,90 80,144 M80,36 Q100,90 80,144', '#C98A3B', 2)))
+P['food-orange'] = obj(lambda a: (circ(a, 80, 96, 48, ORANGE), leaf(a, 92, 46, -30)))
+P['food-potato'] = obj(lambda a: (ell(a, 80, 98, 58, 40, '#C9A26B', rot=-10), [circ(a, x, y, 3, '#9A7A4B', shine=False) for (x, y) in ((56, 86), (96, 110), (110, 84), (70, 116))]))
+P['food-spinach'] = obj(lambda a: [ell(a, 80 + d, 90, 18, 46, c, rot=d) for (d, c) in ((-30, '#2E7D4F'), (30, '#2E7D4F'), (0, '#3E9C6A'))])
+P['food-tomato'] = obj(lambda a: (circ(a, 80, 98, 46, '#E5483A'), path(a, 'M60,56 L80,50 L100,56 L90,62 L80,58 L70,62Z', GREEN)))
+P['food-meat'] = obj(lambda a: (ell(a, 80, 98, 58, 40, '#C2503F', rot=-8), ell(a, 80, 98, 46, 30, '#E57A6A', rot=-8), stroke(a, 'M44,90 Q80,80 116,104', '#FFE6D6', 4)))
+P['food-beef'] = obj(lambda a: (ell(a, 80, 96, 50, 34, WHITE), [ell(a, x, y, 12, 9, INK) for (x, y) in ((64, 88), (100, 106))], circ(a, 128, 74, 22, WHITE), ell(a, 136, 84, 12, 8, '#F7B5C6'), [rr(a, x, 120, 10, 24, 3, WHITE) for x in (46, 66, 92, 112)], circ(a, 124, 68, 2.6, INK, shine=False)))
+P['food-chicken'] = obj(lambda a: (ell(a, 76, 104, 44, 36, WHITE), circ(a, 112, 64, 22, WHITE), path(a, 'M104,42 Q110,32 116,42 Q122,32 126,44Z', RED), path(a, 'M132,62 L146,68 L132,74Z', ORANGE), circ(a, 118, 60, 2.6, INK, shine=False), [line(a, x, 136, x, 146, ORANGE, 3, hi=False) for x in (64, 88)]))
+P['food-pork'] = obj(lambda a: (ell(a, 80, 98, 54, 40, '#F7B5C6'), circ(a, 120, 84, 26, '#F7B5C6'), ell(a, 136, 90, 12, 9, '#F28FA8'), circ(a, 112, 76, 2.6, INK, shine=False), path(a, 'M104,58 L112,46 L120,60Z', '#F28FA8')))
+P['food-bacon'] = obj(lambda a: [stroke(a, f'M18,{y} q20,-12 40,0 t40,0 t40,0 t40,0', c, 10) for (y, c) in ((84, '#C2503F'), (98, '#FFE6D6'), (112, '#C2503F'))])
+P['food-ham'] = obj(lambda a: (circ(a, 80, 96, 50, '#F7A8B8'), circ(a, 80, 96, 40, '#FBC3CF'), ell(a, 88, 90, 10, 6, '#FFE6EC')))
+P['food-cheese'] = obj(lambda a: (path(a, 'M24,112 L136,74 L136,136 L24,136Z', '#FFD34E'), [circ(a, x, y, r, '#E8B32A', shine=False) for (x, y, r) in ((56, 118, 7), (96, 108, 9), (120, 124, 5))]))
+P['food-egg'] = obj(lambda a: ell(a, 80, 92, 38, 50, '#FFF6E6'))
+P['food-octopus'] = obj(lambda a: (circ(a, 80, 66, 38, '#F07A6A'), [stroke(a, f'M{x},96 q{d * 6},30 {d * 14},44', '#F07A6A', 10) for (x, d) in ((54, -1), (68, -.4), (92, .4), (106, 1))], circ(a, 68, 66, 4, INK, shine=False), circ(a, 92, 66, 4, INK, shine=False), circ(a, 80, 80, 5, '#C94F42', shine=False)))
+
+# clothes
+def shirtshape(c, collar=None, sleeve=1.0):
+    def f(a):
+        shadow(a, cy=146, rx=50)
+        path(a, f'M48,30 L22,{50 + 20 * sleeve} L38,{78 + 30 * (sleeve - 1)} L50,70 L50,140 L110,140 L110,70 L122,{78 + 30 * (sleeve - 1)} L138,{50 + 20 * sleeve} L112,30 Q80,46 48,30Z', c)
+        if collar: collar(a)
+    return f
+P['wear-shirt'] = shirtshape(WHITE, lambda a: (path(a, 'M66,32 L80,50 L94,32 L86,30 L80,40 L74,30Z', '#DCE4F0'), [circ(a, 80, y, 2.4, '#B9C2D6', shine=False) for y in (64, 84, 104, 124)]))
+P['wear-t-shirt'] = shirtshape(BLUE, lambda a: star(a, 80, 84, 12, YELLOW))
+P['wear-sweatshirt'] = shirtshape('#8E9AB5', lambda a: (rr(a, 50, 128, 60, 12, 4, '#7A869F'), path(a, 'M62,30 Q80,72 98,30', '#7A869F', flat=True)), sleeve=1.8)
+P['wear-sweater'] = shirtshape(RED, lambda a: [stroke(a, f'M52,{y} l7,6 l7,-6 l7,6 l7,-6 l7,6 l7,-6 l7,6 l7,-6', WHITE, 2.4) for y in (78, 104)], sleeve=1.8)
+P['wear-pants'] = obj(lambda a: (path(a, 'M46,26 L114,26 L120,144 L90,144 L80,64 L70,144 L40,144Z', '#5C6F9E'), rr(a, 46, 26, 68, 10, 3, '#4A5A86', shine=False)))
+P['wear-jeans'] = obj(lambda a: (path(a, 'M46,26 L114,26 L120,144 L90,144 L80,64 L70,144 L40,144Z', '#4E7FC0'), rr(a, 46, 26, 68, 10, 3, '#3A66A0', shine=False), stroke(a, 'M52,44 Q62,56 74,44 M86,44 Q98,56 108,44', GOLD, 1.6), circ(a, 80, 31, 2.6, GOLD, shine=False)))
+P['wear-hat'] = obj(lambda a: (ell(a, 80, 104, 70, 22, '#F2D29B'), path(a, 'M44,104 Q44,46 80,46 Q116,46 116,104Z', '#F2D29B'), rr(a, 44, 88, 72, 12, 3, RED, shine=False)))
+P['wear-gloves'] = obj(lambda a: [ (path(a, f'M{x - 22},146 L{x - 22},80 Q{x - 30},60 {x - 18},58 L{x - 14},74 L{x - 14},42 Q{x - 7},36 {x},42 L{x},70 L{x + 2},40 Q{x + 9},34 {x + 16},40 L{x + 16},146Z', c)) for (x, c) in ((58, '#55A0E0'), (110, '#E86A9A'))])
+P['wear-socks'] = obj(lambda a: [ (path(a, f'M{x},30 L{x + 26},30 L{x + 26},104 Q{x + 26},130 {x + 4},136 L{x - 18},136 Q{x - 30},120 {x - 14},108 L{x},100Z', c), rr(a, x, 30, 26, 12, 3, WHITE, shine=False)) for (x, c) in ((38, '#FF9F43'), (98, '#55C08A'))])
+P['wear-shoes'] = obj(lambda a: [ (path(a, f'M{x},{y} L{x + 26},{y} Q{x + 36},{y + 22} {x + 62},{y + 26} Q{x + 70},{y + 34} {x + 62},{y + 40} L{x},{y + 40}Z', c), rr(a, x, y + 36, 64, 6, 3, WHITE, shine=False)) for (x, y, c) in ((14, 60, RED), (78, 98, BLUE))])
+
+# bugs
+def bug(body, legs=6, legc=INK):
+    def f(a):
+        shadow(a, cy=146, rx=50)
+        for i in range(legs // 2):
+            y = 84 + i * 18
+            stroke(a, f'M60,{y} L34,{y - 6} L26,{y + 10}', legc, 3); stroke(a, f'M100,{y} L126,{y - 6} L134,{y + 10}', legc, 3)
+        body(a)
+    return f
+P['bug-ant'] = bug(lambda a: (circ(a, 80, 128, 18, '#3A2E40'), circ(a, 80, 98, 12, '#3A2E40'), circ(a, 80, 70, 16, '#3A2E40'), stroke(a, 'M74,56 L64,34 M86,56 L96,34', '#3A2E40', 3), circ(a, 74, 68, 3, WHITE, shine=False), circ(a, 86, 68, 3, WHITE, shine=False)))
+P['bug-beetle'] = bug(lambda a: (circ(a, 80, 58, 14, '#3A2E40'), stroke(a, 'M80,46 L80,22 L72,16 M80,30 L90,22', '#3A2E40', 5), ell(a, 80, 104, 34, 40, '#6A3A2A'), stroke(a, 'M80,66 V144', '#3A2E40', 2)))
+P['bug-stag-beetle'] = bug(lambda a: (circ(a, 80, 62, 16, '#3A2E40'), stroke(a, 'M72,50 Q52,30 66,14 M88,50 Q108,30 94,14', '#5A3A2A', 6), ell(a, 80, 108, 34, 38, '#4A2E22'), stroke(a, 'M80,72 V146', '#2B2140', 2)))
+P['bug-butterfly'] = obj(lambda a: (ell(a, 50, 68, 34, 30, '#FF9F43', rot=-20), ell(a, 110, 68, 34, 30, '#FF9F43', rot=20), ell(a, 56, 114, 22, 20, '#FFD34E', rot=20), ell(a, 104, 114, 22, 20, '#FFD34E', rot=-20), rr(a, 74, 52, 12, 80, 6, '#3A2E40'), stroke(a, 'M78,54 Q66,30 62,24 M82,54 Q94,30 98,24', '#3A2E40', 2.4), circ(a, 46, 66, 6, WHITE, shine=False), circ(a, 114, 66, 6, WHITE, shine=False)))
+P['bug-grasshopper'] = obj(lambda a: (ell(a, 88, 98, 52, 18, '#6BBF4E'), circ(a, 34, 92, 16, '#6BBF4E'), circ(a, 30, 88, 4, INK, shine=False), stroke(a, 'M96,96 L126,60 L146,130', '#4E9E3A', 6), stroke(a, 'M70,110 L60,140 M90,112 L96,142', '#4E9E3A', 3), stroke(a, 'M30,78 Q20,40 40,26', '#4E9E3A', 2)))
+P['bug-mantis'] = obj(lambda a: (stroke(a, 'M70,140 L82,60', '#7CC24E', 12), path(a, 'M68,42 L96,42 L82,64Z', '#7CC24E'), circ(a, 70, 42, 6, '#7CC24E'), circ(a, 94, 42, 6, '#7CC24E'), stroke(a, 'M80,80 L100,70 L96,52 M80,84 L60,72 L64,52', '#5AA83A', 5), stroke(a, 'M76,110 L50,140 M78,112 L108,142', '#5AA83A', 3)))
+P['bug-spider'] = obj(lambda a: ([stroke(a, f'M80,{96} L{80 + d * 40},{70 + i * 16} L{80 + d * 52},{100 + i * 14}', '#3A2E40', 3) for i in range(4) for d in (-1, 1)], circ(a, 80, 104, 26, '#3A2E40'), circ(a, 80, 76, 16, '#3A2E40'), circ(a, 74, 74, 4, WHITE, shine=False), circ(a, 86, 74, 4, WHITE, shine=False), stroke(a, 'M80,10 V60', '#C9CFDA', 1.4)))
+
+
+# E: past-tense JHS verbs that had no present-tense clay picture yet (write, win, stand, send, sell, spend, meet)
+@pic('act-write')
+def _(a):
+    shadow(a, rx=60)
+    kidp(2, x=56, legs='sit', eyes='dot', mouth='smile', arms=((-20, -20), (40, -24))).draw(a)
+    rr(a, 84, 100, 66, 46, 4, WOOD); rr(a, 92, 84, 44, 20, 2, WHITE); stroke(a, 'M98,92 q6,-4 12,0 t12,0', '#5C6F9E', 2)
+    line(a, 98, 92, 112, 70, YELLOW, 4, hi=False)
+
+@pic('act-win')
+def _(a):
+    shadow(a, rx=50)
+    k = kidp(3, eyes='happy', mouth='laugh', arms=((-36, -70), (36, -70)))
+    k.draw(a)
+    path(a, 'M64,8 L96,8 Q96,36 80,40 Q64,36 64,8Z', GOLD); rr(a, 76, 38, 8, 8, 2, GOLD); rr(a, 68, 44, 24, 6, 2, '#C9A23A')
+    sparkle(a, 40, 20, 6); sparkle(a, 124, 24, 6)
+
+@pic('act-stand')
+def _(a):
+    shadow(a, rx=40)
+    kidp(5, eyes='dot', mouth='smile', arms=((-26, 0), (26, 0))).draw(a)
+    stroke(a, 'M130,120 V40 M122,50 L130,40 L138,50', GREEN, 4)
+
+@pic('act-send')
+def _(a):
+    shadow(a, rx=60)
+    kidp(6, x=54, eyes='happy', mouth='smile', arms=((-24, -12), (36, -40))).draw(a)
+    rr(a, 96, 30, 50, 34, 4, WHITE); path(a, 'M96,30 L121,52 L146,30', '#DCE4F0', flat=True); stroke(a, 'M96,30 L121,52 L146,30', '#B9C2D6', 2)
+    stroke(a, 'M84,74 q10,-10 20,-6', '#8E9AB5', 2.4)
+
+@pic('act-sell')
+def _(a):
+    shadow(a, rx=66)
+    k = kidp(1, x=60, y=120, s=.9, legs='none', eyes='happy', mouth='open', arms=((-30, -20), (30, -20)))
+    k.draw(a)
+    rr(a, 14, 108, 132, 40, 6, WOOD)
+    for (x, c) in ((36, RED), (66, ORANGE), (96, YELLOW), (124, GREEN)): circ(a, x, 100, 11, c)
+    rr(a, 104, 20, 46, 26, 5, WHITE); text(a, 127, 39, '¥100', 12, RED)
+
+@pic('act-spend')
+def _(a):
+    shadow(a, rx=60)
+    kidp(4, x=58, legs='sit', eyes='happy', mouth='smile', arms=((-24, -20), (24, -20))).draw(a)
+    circ(a, 120, 50, 26, WHITE); a.add(f'<path d="M120,50 V34 M120,50 L132,56" stroke="{INK}" stroke-width="3" stroke-linecap="round"/>')
+    for t in range(0, 360, 90): circ(a, 120 + 20 * math.cos(math.radians(t)), 50 + 20 * math.sin(math.radians(t)), 2, INK, shine=False)
+
+@pic('act-meet')
+def _(a):
+    shadow(a, rx=66)
+    kidp(0, x=48, eyes='happy', mouth='open', arms=((-24, -12), (30, -34))).draw(a)
+    kidp(3, x=112, flip=True, eyes='happy', mouth='open', arms=((-30, -34), (24, -12))).draw(a)
+
 # Each picture's visible drawing bounds (x0, y0, x1, y1) in the 160 box, measured from the rendered pixels
 # (strokes and the soft shadow included). The frame (viewBox) becomes the smallest square around them plus PAD,
 # so a picture fills its card like a 3D emoji does. Members of a SET share one frame, so they stay the same size.
@@ -5010,6 +5668,151 @@ FIT = {
     'school-home-economics': (34, 18.5, 126, 159),
     'school-lunch': (18.5, 8, 141.5, 159),
     'school-arts-and-crafts': (25.5, 39.5, 146.5, 159),
+    # Batch 16: talk tools, people, town, school places, events, sports, saving nature, world, food, clothes, bugs
+    'bug-ant': (24.5, 32.5, 135.5, 155),
+    'bug-beetle': (24.5, 13.5, 135.5, 155),
+    'bug-butterfly': (16, 23, 144, 155),
+    'bug-grasshopper': (18, 25, 149, 155),
+    'bug-mantis': (30, 36, 130, 155),
+    'bug-spider': (26.5, 9, 133.5, 155),
+    'bug-stag-beetle': (24.5, 11, 135.5, 155),
+    'eco-eco-friendly-bags': (26.5, 35, 133.5, 155),
+    'eco-forest-loss': (15, 42, 145, 157),
+    'eco-global-warming': (21, 18, 139, 157),
+    'eco-plant-trees': (20.5, 53, 146, 159),
+    'eco-plastic': (40, 18, 120, 155),
+    'eco-recycle': (30, 30, 130, 155),
+    'eco-save-energy': (36, 24, 134, 157),
+    'event-birthday': (17, 8, 148, 159),
+    'event-cherry-blossom-viewing': (0, 2, 150, 159),
+    'event-childrens-day': (27.5, 5.5, 140, 159),
+    'event-christmas': (25, 8, 138, 157),
+    'event-dolls-festival': (10, 40, 150, 157),
+    'event-fireworks-festival': (15.5, 12.5, 143.5, 159),
+    'event-halloween': (26, 18, 140, 155),
+    'event-new-years-day': (14, 41, 160, 159),
+    'event-star-festival': (22, 13, 144, 159),
+    'food-bacon': (13, 73, 160, 155),
+    'food-bean': (30, 67, 130, 155),
+    'food-beef': (30, 52, 150, 155),
+    'food-broccoli': (30, 28, 130, 155),
+    'food-cabbage': (30, 42, 130, 155),
+    'food-carrot': (30, 20, 130, 155),
+    'food-cheese': (24, 74, 136, 155),
+    'food-chicken': (30, 37, 146, 155),
+    'food-corn': (30, 34, 130, 155),
+    'food-cucumber': (18, 72.5, 142, 155),
+    'food-egg': (30, 42, 130, 155),
+    'food-eggplant': (30, 36, 130, 155),
+    'food-green-pepper': (30, 32, 130, 155),
+    'food-ham': (30, 46, 130, 155),
+    'food-kiwi-fruit': (24, 52, 136, 155),
+    'food-meat': (22, 57.5, 138, 155),
+    'food-mushroom': (24, 47, 136, 155),
+    'food-nut': (30, 55, 130, 155),
+    'food-octopus': (30, 28, 130, 155),
+    'food-onion': (30, 30, 130, 155),
+    'food-orange': (30, 39, 130, 155),
+    'food-pork': (26, 46, 148, 155),
+    'food-potato': (22, 57, 138, 155),
+    'food-spinach': (22, 44, 138, 155),
+    'food-tomato': (30, 50, 130, 155),
+    'obj-now': (26, 26, 134, 155),
+    'people-baby': (40, 26.5, 120, 159),
+    'people-boy': (50, 51, 114, 157),
+    'people-child': (48, 51, 114, 157),
+    'people-children': (22, 58.5, 140, 157),
+    'people-classmates': (9.5, 60.5, 150.5, 157.5),
+    'people-girl': (49.5, 51, 114, 157),
+    'people-he': (15.5, 42, 134, 157),
+    'people-i': (50, 44, 119.5, 157),
+    'people-man': (46, 41.5, 114, 159),
+    'people-she': (15.5, 51, 134.5, 157),
+    'people-we': (11, 57.5, 149, 157),
+    'people-woman': (46, 41.5, 114, 159),
+    'people-you': (50, 51, 146, 157),
+    'place-amusement-park': (7, 19, 158.5, 157),
+    'place-aquarium': (10, 45, 150, 157),
+    'place-bus-stop': (20, 14, 152, 157),
+    'place-castle': (18.5, 10, 141.5, 157),
+    'place-church': (22.5, 0, 137.5, 157),
+    'place-elementary-school': (8, 34, 152, 157),
+    'place-house': (18, 24, 142, 157),
+    'place-junior-high-school': (6, 12, 154, 157),
+    'place-museum': (10, 22, 150, 157),
+    'place-stadium': (6, 22, 154, 157),
+    'place-zoo': (10, 16, 150, 157),
+    'school-classroom': (13, 18, 147, 159),
+    'school-computer-room': (13, 20, 147, 159),
+    'school-entrance': (10, 14, 150, 157),
+    'school-gym': (2.5, 29.5, 157.5, 159),
+    'school-music-room': (10, 0, 150, 157),
+    'school-principals-office': (10, 3, 150, 157),
+    'school-restroom': (10, 3, 150, 157),
+    'school-swimming-pool': (6, 30, 154, 149),
+    'school-teachers-office': (10, 3, 150, 157),
+    'sport-badminton': (32, 8, 144.5, 159),
+    'sport-baseball': (32, 26.5, 145, 159),
+    'sport-basketball': (32, 7, 128, 159),
+    'sport-cricket': (32, 53, 140, 159),
+    'sport-gymnastics': (32, 18, 140, 159),
+    'sport-judo': (32, 53, 128, 159),
+    'sport-kendo': (32, 13.5, 132.5, 159),
+    'sport-rugby': (32, 53, 128, 159),
+    'sport-skateboarding': (32, 39, 128, 159),
+    'sport-skiing': (0, 41, 160, 160),
+    'sport-soccer': (32, 53, 140, 159),
+    'sport-swimming': (10, 63.5, 150, 160),
+    'sport-table-tennis': (32, 53, 141, 159),
+    'sport-tennis': (32, 15, 149, 159),
+    'sport-track-and-field': (6.5, 41, 156, 159),
+    'sport-volleyball': (32, 0, 128, 159),
+    'talk-good-job': (34, 6, 130, 159),
+    'talk-good-luck': (34, 6, 140, 159),
+    'talk-how-about-you': (27, 6, 135, 159),
+    'talk-how-are-you': (34, 6, 128, 159),
+    'talk-i-dont-know': (30.5, 6, 131.5, 159),
+    'talk-im-good': (34, 6, 126, 159),
+    'talk-im-sorry': (34, 6, 126, 159),
+    'talk-let-me-see': (34, 6, 126, 159),
+    'talk-my-turn': (30.5, 6, 131.5, 159),
+    'talk-nice-talking': (34, 6, 128, 159),
+    'talk-no-thank-you': (27, 6, 135, 159),
+    'talk-oh-i-see': (34, 6, 140, 159),
+    'talk-really-wow': (34, 6, 128, 159),
+    'talk-thank-you': (34, 6, 126, 159),
+    'talk-thats-nice': (34, 6, 138, 159),
+    'talk-thats-right': (30.5, 6, 145, 159),
+    'talk-you-too': (34, 6, 126, 159),
+    'talk-your-turn': (24, 6, 138, 159),
+    'wear-gloves': (30, 37, 130, 155),
+    'wear-hat': (10, 46, 150, 155),
+    'wear-jeans': (30, 26, 130, 155),
+    'wear-pants': (30, 26, 130, 155),
+    'wear-shirt': (22, 30, 138, 155),
+    'wear-shoes': (14, 60, 144, 155),
+    'wear-socks': (15, 30, 130, 155),
+    'wear-sweater': (22, 30, 138, 155),
+    'wear-sweatshirt': (22, 30, 138, 155),
+    'wear-t-shirt': (22, 30, 138, 155),
+    'world-america': (29, 9, 132, 157),
+    'world-australia': (29, 9, 132, 157),
+    'world-eiffel-tower': (36, 14, 124, 157),
+    'world-france': (29, 9, 132, 157),
+    'world-golden-gate-bridge': (0, 30, 160, 150),
+    'world-japan': (29, 9, 132, 157),
+    'world-mt-fuji': (6, 14, 154, 157),
+    'world-statue-of-liberty': (40, 8, 120, 157),
+    'world-taj-mahal': (9, 36, 151, 157),
+    'world-the-uk': (29, 9, 139, 157),
+    # Batch 16 E: past-tense JHS verbs
+    'act-write': (20.5, 53, 150, 159),
+    'act-win': (30, 8, 130, 159),
+    'act-stand': (40, 38, 140, 159),
+    'act-send': (20.5, 29, 147, 159),
+    'act-sell': (14, 20, 150, 159),
+    'act-spend': (20.5, 24, 146, 159),
+    'act-meet': (15, 41, 148, 159),
 }
 FIT_SETS = [
     ('pos-in', 'pos-on', 'pos-under', 'pos-by'),
