@@ -1,0 +1,56 @@
+/* 🚪 Grade and unit entrance (Nov 2026 tactile pass).
+   enterGo() changes the page FIRST (the same go() as before, so routes, Back and history never change and nobody waits),
+   then the tapped card's colour blooms from the card to the whole screen and fades away over the new page (≈ 650 ms).
+   - only opacity and clip-path move: one flat layer, light enough for old classroom tablets (shorter there)
+   - skipped on game screens, with 🎛️ Effects off, and with "reduce motion" (then the new page just appears)
+   - html.ua-entering is set for 700 ms so the new page's title can settle in once (lib/clay.ts)
+   - ✨ Premium sound style: the grade's own two-note chime (lib/sfx.ts); 🎻 Classic stays silent, as before */
+import { go } from './router';
+import { juiceOn } from './juice';
+import { sfx } from './sfx';
+
+let lastEl: HTMLElement | null = null; let lastT = 0; let clsT = 0;
+if (typeof document !== 'undefined') {
+  document.addEventListener('pointerdown', e => { const t = e.target as Element | null; lastEl = (t && t.closest ? t.closest('button, [role="button"], .gc-card, a') : null) as HTMLElement | null; lastT = Date.now(); }, { passive: true, capture: true });
+  document.addEventListener('keydown', () => { const a = document.activeElement as HTMLElement | null; if (a && a !== document.body) { lastEl = a; lastT = Date.now(); } }, { capture: true });
+}
+const reduced = () => { try { return window.matchMedia('(prefers-reduced-motion: reduce)').matches; } catch { return false; } };
+const lowEnd = () => { try { const n: any = navigator; return (n.hardwareConcurrency || 8) <= 4 || (n.deviceMemory || 8) <= 3; } catch { return false; } };
+
+/** open a grade or unit page with the colour bloom. color: a CSS colour (e.g. var(--u-g5)); chime: the grade id for ✨ Premium */
+export function enterGo(path: string, color: string, chime?: string) {
+  let rect: DOMRect | null = null;
+  try {
+    const from = lastEl && lastEl.isConnected && Date.now() - lastT < 1500 ? lastEl : (document.activeElement as HTMLElement | null);
+    if (from && from !== document.body) { const card = (from.closest('.gc-card, .u-cart, .u-tile, button') as HTMLElement | null) || from; rect = card.getBoundingClientRect(); }
+  } catch { rect = null; }
+  go(path);
+  if (chime) sfx.enter(chime);
+  try {
+    const root = document.documentElement;
+    if (root.classList.contains('ua-play') || !juiceOn()) return;
+    root.classList.add('ua-entering'); window.clearTimeout(clsT); clsT = window.setTimeout(() => root.classList.remove('ua-entering'), 700);
+    if (reduced() || !rect || rect.width < 8 || rect.height < 8) return;
+    bloom(rect, color);
+  } catch { /* the page has already changed: an effect must never stop navigation */ }
+}
+
+function bloom(r: DOMRect, color: string) {
+  const vw = window.innerWidth, vh = window.innerHeight;
+  const el = document.createElement('div'); el.setAttribute('aria-hidden', 'true');
+  el.style.cssText = 'position:fixed;inset:0;z-index:2147482000;pointer-events:none;'
+    + 'background:linear-gradient(160deg, color-mix(in srgb, ' + color + ' 52%, #FFFFFF), ' + color + ' 62%);';
+  const t = Math.max(0, r.top), l = Math.max(0, r.left), b = Math.max(0, vh - r.bottom), rr = Math.max(0, vw - r.right);
+  const from = 'inset(' + t + 'px ' + rr + 'px ' + b + 'px ' + l + 'px round 28px)';
+  document.body.appendChild(el);
+  const kill = () => { try { el.remove(); } catch { /* gone */ } };
+  try {
+    const an = el.animate([
+      { clipPath: from, opacity: 1, offset: 0, easing: 'cubic-bezier(.2,.8,.2,1)' },
+      { clipPath: 'inset(0px 0px 0px 0px round 0px)', opacity: 1, offset: 0.55, easing: 'ease-out' },
+      { clipPath: 'inset(0px 0px 0px 0px round 0px)', opacity: 0, offset: 1 },
+    ], { duration: lowEnd() ? 460 : 650, fill: 'forwards' });
+    an.onfinish = kill;
+  } catch { kill(); return; }
+  window.setTimeout(kill, 1400);
+}

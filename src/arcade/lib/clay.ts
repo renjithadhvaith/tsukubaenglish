@@ -92,7 +92,8 @@ ${P} .u-btn{ border-radius:18px; }
 ${P} .u-btn.u-main, ${P} .u-chip.on, ${P} .u-icon.on, ${P} .u-tab.on, ${P} .u-k.ok{
   background:linear-gradient(170deg, color-mix(in srgb, var(--c, var(--u-g3)) 55%, #FFFFFF), var(--c, var(--u-g3)))!important; color:#16203F!important; }
 ${P} .u-icon.on{ --c:var(--u-g3); } ${P} .u-k.ok{ --c:var(--u-g4); }
-${P} .u-btn:active:not(:disabled), ${P} .u-chip:active, ${P} .u-icon:active, ${P} .u-k:active, ${P} .u-tab:active{
+${P} .u-btn:active:not(:disabled), ${P} .u-chip:active, ${P} .u-icon:active, ${P} .u-k:active, ${P} .u-tab:active,
+${P} .u-btn.ua-down:not(:disabled), ${P} .u-chip.ua-down, ${P} .u-icon.ua-down, ${P} .u-k.ua-down, ${P} .u-tab.ua-down{
   transform:translateY(2px) scale(.96)!important; box-shadow:var(--clay-press)!important; transition-duration:var(--ua-tap); }
 /* toggles, tabs and keypad: many presses → no bounce on release */
 ${P} .u-chip, ${P} .u-icon, ${P} .u-k, ${P} .u-tab{ transition-timing-function:var(--ua-smooth); }
@@ -112,7 +113,7 @@ ${P} .u-brand:active{ transform:translateY(2px) scale(.97); transition-duration:
 ${P} .u-card, ${P} .fz-zone, ${P} .bk-card, ${P} .st-card{ border:0!important; border-radius:28px; box-shadow:var(--clay-drop), var(--clay-in)!important;
   background:linear-gradient(170deg, var(--clay-top), var(--u-card))!important; }
 ${P} button.u-card{ transition:transform var(--ua-fast) var(--ua-bounce), box-shadow var(--ua-fast) var(--ua-smooth); }
-${P} button.u-card:active{ transform:translateY(2px) scale(.98); box-shadow:var(--clay-press)!important; transition-duration:var(--ua-tap); }
+${P} button.u-card:active, ${P} button.u-card.ua-down{ transform:translateY(4px) scale(.98); box-shadow:var(--clay-press)!important; transition-duration:var(--ua-tap); }
 
 ${P} .fz-card, ${P} .sg-helpbtn{ border:0!important; box-shadow:var(--clay-drop), var(--clay-in)!important; }
 
@@ -122,14 +123,14 @@ ${P} .u-cart{ border:0!important; border-radius:32px 32px 22px 22px;
   box-shadow:var(--clay-drop), inset 0 -8px 16px rgba(22,32,63,.14), inset 0 6px 10px rgba(255,255,255,.65)!important;
   transition:transform var(--ua-fast) var(--ua-bounce), box-shadow var(--ua-fast) var(--ua-smooth); }
 ${P} .u-cart::before{ border:0; top:0; height:1.1rem; background:color-mix(in srgb, var(--c) 70%, #16203F 8%); box-shadow:inset 0 3px 6px rgba(22,32,63,.30); }
-${P} .u-cart:active{ transform:translateY(3px) scale(.97); box-shadow:var(--clay-press)!important; transition-duration:var(--ua-tap); }
+${P} .u-cart:active, ${P} .u-cart.ua-down{ transform:translateY(4px) scale(.97); box-shadow:var(--clay-press)!important; transition-duration:var(--ua-tap); }
 ${P} .u-cart-num{ text-shadow:0 3px 0 rgba(255,255,255,.45), 0 -2px 0 rgba(22,32,63,.10); }
 
 /* unit tiles and game cards: Bubbly gradients + clay depth */
 ${P} .u-tile, ${P} .u-game{ border:0!important;
   box-shadow:var(--clay-drop), inset 0 -6px 12px rgba(22,32,63,.08), inset 0 5px 9px rgba(255,255,255,.7)!important;
   transition:transform var(--ua-fast) var(--ua-bounce), box-shadow var(--ua-fast) var(--ua-smooth)!important; }
-${P} .u-tile:active, ${P} .u-game:active{ transform:translateY(2px) scale(.97)!important; box-shadow:var(--clay-press)!important; transition-duration:var(--ua-tap)!important; }
+${P} .u-tile:active, ${P} .u-game:active, ${P} .u-tile.ua-down, ${P} .u-game.ua-down{ transform:translateY(4px) scale(.97)!important; box-shadow:var(--clay-press)!important; transition-duration:var(--ua-tap)!important; }
 ${P} .u-ge{ box-shadow:inset 0 -4px 8px rgba(22,32,63,.10), inset 0 4px 6px rgba(255,255,255,.9), 0 4px 10px rgba(22,32,63,.10)!important; }
 ${P} .u-badge{ box-shadow:inset 0 -3px 6px rgba(22,32,63,.12), inset 0 3px 5px rgba(255,255,255,.9), 0 3px 8px rgba(22,32,63,.15)!important; }
 ${P} .u-pill{ border:0; box-shadow:inset 0 -2px 4px rgba(22,32,63,.10), inset 0 2px 3px rgba(255,255,255,.7); }
@@ -159,9 +160,16 @@ html.ua-clay.ua-juice:not(.ua-play) :is(.u-carts, .u-tiles, .u-games) > *{
   animation:ua-clay-in var(--ua-emph) var(--ua-bounce) backwards; animation-delay:calc(8 * var(--ua-stagger)); }
 ${[1, 2, 3, 4, 5, 6, 7, 8].map(i => `html.ua-clay.ua-juice:not(.ua-play) :is(.u-carts, .u-tiles, .u-games) > :nth-child(${i}){ animation-delay:calc(${i - 1} * var(--ua-stagger)); }`).join('\n')}
 
+/* ✋ keyboard focus on the big cards: a soft ring in the card's own colour (Nov 2026 tactile pass; nothing changes for mouse or touch) */
+${P} :is(.u-cart, .u-tile, .u-game, button.u-card):focus-visible{ outline:0; box-shadow:var(--clay-drop), 0 0 0 4px var(--u-paper), 0 0 0 7px color-mix(in srgb, var(--c, var(--u-g5)) 75%, #16203F)!important; }
+/* 🚪 arriving on a grade page from Home (lib/enter.ts sets html.ua-entering for 700 ms): the title settles in once */
+@keyframes ua-head-in{ from{ opacity:0; transform:translateY(10px); } }
+html.ua-clay.ua-juice.ua-entering:not(.ua-play) .u-pagehead{ animation:ua-head-in 300ms var(--ua-smooth) 120ms backwards; }
+
 @media (prefers-reduced-motion: reduce){
   ${P} :is(.u-btn, .u-chip, .u-icon, .u-k, .u-tab, .u-brand, .u-card, .u-cart, .u-tile, .u-game){ transition:none!important; }
   html.ua-clay.ua-juice:not(.ua-play) :is(.u-carts, .u-tiles, .u-games) > *{ animation:none!important; }
+  html.ua-clay.ua-entering .u-pagehead{ animation:none!important; }
 }
 `;
 

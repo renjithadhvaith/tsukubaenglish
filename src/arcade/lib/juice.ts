@@ -25,6 +25,7 @@ const inGame = (el: Element | null) => !!el && document.documentElement.classLis
 const CSS = `
 #ua-juice{position:fixed;inset:0;pointer-events:none;z-index:2147483000;overflow:hidden}
 #ua-juice .ua-spark{position:absolute;left:0;top:0;font-size:18px;line-height:1;will-change:transform,opacity}
+#ua-juice .ua-tsupeek{position:absolute;right:max(8px,env(safe-area-inset-right));bottom:22%;height:auto;filter:drop-shadow(0 10px 12px rgba(20,30,90,.28));will-change:transform,opacity}
 #ua-juice .ua-streak{position:absolute;left:50%;top:70px;transform:translateX(-50%);padding:8px 18px;border-radius:999px;font:800 clamp(18px,3.4vw,30px)/1.2 Nunito,Fredoka,system-ui,sans-serif;color:#3a1d00;background:linear-gradient(180deg,#fff3a6,#ffc93c);box-shadow:0 6px 0 #c98a00,0 10px 22px rgba(0,0,0,.18);white-space:nowrap}
 html.ua-juice .u-results.ua-j h2{animation:ua-j-drop .55s cubic-bezier(.2,1.4,.4,1) both}
 html.ua-juice .u-results.ua-j .u-stars span{display:inline-block;animation:ua-j-star .5s cubic-bezier(.2,1.7,.4,1) both}
@@ -91,6 +92,38 @@ function banner(text: string) {
        { transform: 'translate(-50%,-30px) scale(.9)', opacity: 0 }], { duration: 1500, easing: 'ease-out' });
   an.onfinish = () => b.remove(); setTimeout(() => b.remove(), 2000);
 }
+/* 🐻 Tsunagi cheers (Nov 2026): success only, never after a mistake. 3 in a row → thumbs up, 5 → pom-poms (a little bigger),
+   10 → confetti. Her own approved poses (public/tsunagi/poses), recoloured for the town skin like everywhere else.
+   At most once every 8 s, no voice (so she never talks over pronunciation), off with 🙈 Hide Tsunagi and ✨ Effects. */
+const PEEK: Record<number, [string, number]> = { 3: ['017-thumbs-up', 104], 5: ['034-pom-poms', 124], 10: ['083-confetti-cheer', 150] };
+let peekAt = 0;
+function tsunagiPeek(n: number) {
+  const p = PEEK[n]; if (!p) return;
+  const now = Date.now(); if (now - peekAt < 8000) return; peekAt = now;
+  if (store.get<boolean>('tsu.off', false)) return;
+  const src = '/tsunagi/poses/' + p[0] + '.webp';
+  void import('../components/tsunagi').then(m => (m.tsuColor() ? m.tintedSrc(src, m.tsuColor()) : src)).catch(() => src).then(url => {
+    const img = new Image(); img.decoding = 'async'; img.alt = ''; img.className = 'ua-tsupeek'; img.width = p[1];
+    let shown = false;
+    const show = () => {
+      if (shown) return; shown = true;
+      if (Date.now() - now > 900) return; /* too late: the moment has passed */
+      const L = getLayer(); L.appendChild(img);
+      const rm = reduced();
+      const hop = n >= 5 ? -14 : -6;
+      const an = img.animate(rm
+        ? [{ opacity: 0 }, { opacity: 1, offset: 0.15 }, { opacity: 1, offset: 0.85 }, { opacity: 0 }]
+        : [{ transform: 'translateX(120%)', opacity: 0 }, { transform: 'translateX(0)', opacity: 1, offset: 0.16 },
+           { transform: 'translate(0,' + hop + 'px)', offset: 0.26 }, { transform: 'translateX(0)', offset: 0.36 },
+           { transform: 'translateX(0)', opacity: 1, offset: 0.82 }, { transform: 'translateX(120%)', opacity: 0 }],
+        { duration: n >= 10 ? 1700 : 1400, easing: 'cubic-bezier(.22,1,.36,1)' });
+      an.onfinish = () => img.remove(); setTimeout(() => img.remove(), 2200);
+      setTimeout(() => { try { sfx.mascot(); } catch { /* ignore */ } }, 180);
+    };
+    img.onload = show; img.src = url as string;
+    if (img.complete) show();
+  });
+}
 function onGood() {
   if (!juiceOn()) return;
   const el = fresh();
@@ -101,6 +134,7 @@ function onGood() {
     const [x, y] = centre(el); sparkle(x, y);
   }
   if (STREAK_AT.includes(streak)) { banner('🔥 ' + streak + ' in a row!'); try { origCoin && origCoin(); } catch { /* ignore */ } }
+  if (el && inGame(el)) tsunagiPeek(streak);
 }
 function onBad() {
   streak = 0;

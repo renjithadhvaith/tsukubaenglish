@@ -239,6 +239,8 @@ let tok = 0;
 let src: AudioBufferSourceNode | null = null;
 let el: HTMLAudioElement | null = null;
 let timers: number[] = [];
+/** is a voice-pack line playing right now? (lib/sfx.ts ✨ Premium keeps interface sounds out of the way of the voice) */
+export function vpBusy(): boolean { return !!(src || el); }
 export function vpStop() {
   tok++;
   timers.forEach(t => clearTimeout(t)); timers = [];

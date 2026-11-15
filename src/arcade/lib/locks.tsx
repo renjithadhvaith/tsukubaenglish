@@ -55,6 +55,14 @@ export async function teacherClearTries(ids: string[]): Promise<'ok' | 'missing'
   try { const { error } = await c.rpc('teacher_clear_tries', { lock_ids: ids }); if (!error) return 'ok'; return isMissingFn(error) ? 'missing' : (error.message || 'error'); } catch { return 'offline'; }
 }
 
+/** 🏠 Tsunagi's world locks (Nov 2026, SQL 0008): the TV in his house and the Grade 5 / Grade 6 albums in his chest.
+    4-number codes, set by the teacher. Until SQL 0008 is run there is no row, so they stay open (isOpen: no row = open). */
+export const EXTRA_LOCKS: { id: string; label: string }[] = [
+  { id: 'xtra.tv', label: '📺 Renji’s English Show (the TV in Tsunagi’s house)' },
+  { id: 'xtra.album5', label: '🟧 Grade 5 album (Planet Kizuna, in the treasure chest)' },
+  { id: 'xtra.album6', label: '🟦 Grade 6 album (Earth Album, in the treasure chest)' },
+];
+export const isExtraLock = (id: string): boolean => id.startsWith('xtra.');
 export type LockRow = { id: string; enabled: boolean; version: number; open_until: string | null; is_default: boolean };
 type LocalRow = LockRow & { hash: string | null };
 
@@ -122,7 +130,14 @@ const RECOVERY_AT_LOAD = noteRecovery();
 export function resetRedirect(): string {
   try { return location.origin + location.pathname + '?reset=1'; } catch { return ''; }
 }
-export const useLocks = () => useContext(Ctx);
+/* 🌉 Tsunagi's house and planet are drawn in their own React root (components/open.ts), outside LocksProvider.
+   The provider shares its latest value here, so useLocks() works there too and updates when the locks change (Nov 2026). */
+let shared: LocksApi | null = null; const sharedSubs = new Set<() => void>();
+export function useLocks(): LocksApi {
+  const c = useContext(Ctx); const [, bump] = useState(0);
+  useEffect(() => { if (c) return; const f = () => bump(n => n + 1); sharedSubs.add(f); return () => { sharedSubs.delete(f); }; }, [c]);
+  return c ?? (shared as LocksApi); /* null only outside the app (a component test): callers treat that as open */
+}
 
 export function LocksProvider({ children }: { children: React.ReactNode }) {
   const [client, setClient] = useState<any>(undefined);
@@ -263,7 +278,10 @@ export function LocksProvider({ children }: { children: React.ReactNode }) {
   };
 
   const teacherUpdate = async (ids: string[], u: Upd): Promise<string | null> => {
-    if (u.code !== undefined && !/^[0-9]{6}$/.test(u.code)) return 'The code must be 6 numbers.';
+    if (u.code !== undefined) {
+      const extra = ids.length > 0 && ids.every(isExtraLock); /* 🏠 Tsunagi's world: 4 numbers (SQL 0008) */
+      if (extra ? !/^[0-9]{4}$/.test(u.code) : !/^[0-9]{6}$/.test(u.code)) return extra ? 'The code must be 4 numbers.' : 'The code must be 6 numbers.';
+    }
     const c = clientRef.current;
     if (!c && awayRef.current) return 'Offline. Try again when the internet is back.';
     if (!c) {
@@ -329,8 +347,11 @@ export function LocksProvider({ children }: { children: React.ReactNode }) {
     endLocalTeacher: () => { sessionStorage.removeItem('ua.localTeacher'); setTeacher(false); },
   };
 
+  const api: LocksApi = { ready, cloud: !!client || away, online, teacher, rows, isOpen, unlock, refresh, teacherUpdate, auth };
+  shared = api;
+  useEffect(() => { sharedSubs.forEach(f => { try { f(); } catch { /* ignore */ } }); });
   return (
-    <Ctx.Provider value={{ ready, cloud: !!client || away, online, teacher, rows, isOpen, unlock, refresh, teacherUpdate, auth }}>
+    <Ctx.Provider value={api}>
       {children}
     </Ctx.Provider>
   );
