@@ -108,7 +108,6 @@ export default function BlunderRadar({ hooks }: { hooks: Hooks }) {
   /* 🔄 14 Nov 2026: devices sync by themselves once a passphrase is set in 💾 Backup (radarSync.ts) */
   const syncProfile = teacherMode ? 'teacher' : 'students'; const [, syncTick] = useState(0);
   useEffect(() => onSync(() => syncTick(t => t + 1)), []);
-  useEffect(() => { if (screen === 'home' && L && L.teacher) void syncSoon(store, K, syncProfile); }, [screen, teacherMode, prof, L && L.teacher]); // eslint-disable-line react-hooks/exhaustive-deps
   useEffect(() => {
     if (!(L && L.teacher)) return;
     const hide = () => { if (document.visibilityState === 'hidden') void syncSoon(store, K, syncProfile, 5000); };
@@ -117,6 +116,8 @@ export default function BlunderRadar({ hooks }: { hooks: Hooks }) {
   useEffect(() => { if (teacherMode && sfWanted() && sfStatus() === 'off') void sfEnable(true); }, [teacherMode]);
   const [deckAll, setDeckAll] = useState(false);
   const [screen, setScreen] = useState<'home' | 'unlock' | 'load' | 'color' | 'mirror' | 'auto' | 'play' | 'unlockReport' | 'report' | 'deck' | 'patterns' | 'single' | 'games' | 'unlockOpen' | 'openings' | 'unlockSpar' | 'spar' | 'unlockBlink' | 'blink' | 'unlockDrill' | 'drill' | 'batch' | 'coach' | 'backup' | 'tree' | 'lab' | 'itd' | 'nemesis' | 'progress' | 'headcoach' | 'mastery' | 'theatre' | 'cinema'>('home');
+  /* 🔄 sync when the home screen shows (moved below `screen`: above it, it read `screen` before it existed and the page crashed) */
+  useEffect(() => { if (screen === 'home' && L && L.teacher) void syncSoon(store, K, syncProfile); }, [screen, teacherMode, prof, L && L.teacher]); // eslint-disable-line react-hooks/exhaustive-deps
   const [theatreSkill, setTheatreSkill] = useState<string | null>(null);
   const [cinema, setCinema] = useState<{ gid: string | null; from: 'home' | 'report' | 'headcoach' | 'games' | 'theatre' }>({ gid: null, from: 'home' });
   const toCinema = (gid: string | null, from: 'home' | 'report' | 'headcoach' | 'games' | 'theatre') => { setCinema({ gid, from }); setScreen('cinema'); };
