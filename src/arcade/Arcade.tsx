@@ -1,5 +1,6 @@
 import React, { useEffect, lazy, Suspense } from 'react';
 import './arcade.css';
+import { injectHomeStyles } from './homestyles';
 import { SettingsProvider } from './lib/settings';
 import { LocksProvider } from './lib/locks';
 import { useRoute } from './lib/router';
@@ -21,6 +22,7 @@ import { startAppMode } from './games/appmode';
 import { startJuice } from './lib/juice';
 /* 🌆 town skins, 🎮 app mode and ✨ effects start with the app. They used to start only because the game list happened
    to load games/sentences.tsx at startup; since the games load on demand (15 Nov 2026) they start here (each runs once). */
+injectHomeStyles(); /* 🎨 every stylesheet Home relied on, in the old order (homestyles.ts). Called, not just imported: package.json says sideEffects:false, so a bare import is dropped from the build. */
 startTown(); startAppMode(); startJuice();
 
 function Shell() {
