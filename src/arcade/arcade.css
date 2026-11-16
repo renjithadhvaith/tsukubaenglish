@@ -405,3 +405,12 @@ html.ua-tv .u-opt{ min-height:7.5rem; }
 /* 🎈 Balloon Pop, colour words: the balloon is the colour (games/fun.tsx). Light shine on top so every colour still looks like a balloon. */
 .u-sky .u-bal.u-bal-col:not(.popped){ background:radial-gradient(circle at 34% 28%, rgba(255,255,255,.55) 0 12%, transparent 13%), var(--bal)!important; }
 .u-bal .u-bal-star{ font-size:1.5rem; line-height:1; }
+
+/* ===== Nov 2026 alignment fixes ===== */
+/* top-bar icon buttons: the emoji sits in the exact middle (no browser padding, no tall line box) */
+.u-tools{ align-items:center; }
+.u-icon{ padding:0; line-height:1; text-align:center; position:relative; }
+/* "Start" (and any single button) on a game's start screen is centred. The higher specificity beats
+   games/sentences.css `.u-btn.u-main{ margin:0 }`, which loaded later and pushed Start to the left. */
+.u-start.u-start > .u-btn.u-btn{ display:flex; width:fit-content; margin:1rem auto 0; justify-content:center; align-items:center; }
+.u-start.u-start > .u-row{ justify-content:center; }

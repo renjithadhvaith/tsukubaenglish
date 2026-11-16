@@ -304,7 +304,7 @@ function css() {
   const TB = 'button[aria-label="Switch light or dark"]';
   st.textContent = 'html.ua-town-dark:root{--u-paper:#0C1330;--u-card:#18224B;--u-ink:#EEF2FF;--u-muted:#9BA8D6;--u-line:#02050F;--u-shade:#02050F;--u-soft:#222E63;--u-good:#3DDC8E;--u-bad:#FF6B7B;color-scheme:dark}'
     + 'html.ua-town{background:transparent!important}html.ua-town body,html.ua-town .ua{background:transparent!important}'
-    + `html.ua-town ${TB}{font-size:0!important}html.ua-town ${TB}::after{content:var(--ua-ico);font-size:1.5rem;line-height:1;font-family:var(--u-emoji)}`
+    + `html.ua-town ${TB}{font-size:0!important;position:relative}html.ua-town ${TB}::after{content:var(--ua-ico);position:absolute;inset:0;display:grid;place-items:center;font-size:1.25rem;line-height:1;font-family:var(--u-emoji)}`
     + '#ua-town-bg{position:fixed;inset:0;z-index:-1;pointer-events:none;overflow:hidden;background:var(--ua-sky);transform:translateZ(0);contain:strict}#ua-town-bg svg{position:absolute;left:0;width:100%}'
     + '#ua-town-bg .ua-tsky{top:0;height:70%}#ua-town-bg .ua-thouses{bottom:0;height:34vh;min-height:150px}'
     + '#ua-street{position:fixed;left:0;right:0;bottom:0;height:112px;z-index:40;pointer-events:none;overflow:visible;contain:layout}'
@@ -329,9 +329,12 @@ function css() {
     + '#ua-plane .ua-rope{width:22px;height:2px;background:#1d1b2e;pointer-events:none}'
     + '#ua-plane .ua-banner{background:#FFF9DB;color:#1d1b2e;border:3px solid #1d1b2e;border-radius:6px 14px 14px 6px;padding:.1rem .7rem;font:800 1.05rem var(--u-display);white-space:nowrap;box-shadow:0 3px 0 rgba(0,0,0,.25)}'
     + '#ua-plane.ua-pop .ua-banner{animation:ua-pop .5s ease-out}'
-    + '.ua-clockbox{position:absolute;z-index:38;display:flex;align-items:center;gap:.7rem;pointer-events:none}.ua-clockbox>*{pointer-events:auto;cursor:pointer}'
-    + '.ua-clock svg{width:64px;height:78px;display:block}.ua-board{background:#111;border:3px solid #1d1b2e;border-radius:10px;padding:.25rem .65rem;box-shadow:0 4px 0 #1d1b2e;text-align:center;font-family:"Courier New",ui-monospace,monospace;font-weight:900;color:#FFB300;text-shadow:0 0 6px #FF8F00;line-height:1.15;letter-spacing:.08em}'
-    + '.ua-board .ua-bd1{font-size:1.15rem}.ua-board .ua-bd2{font-size:.8rem;color:#7CFC9A;text-shadow:0 0 6px #2ECC71}.ua-clockbox .ua-pop{animation:ua-pop .5s ease-out}'
+    + ':where(html.ua-town) .u-top{position:relative}'
+    /* the clock + date board live INSIDE the header (Nov 2026): before, they sat behind the frosted/solid top bar in many skins */
+    + '.ua-clockbox{position:absolute;left:0;top:0;z-index:5;display:flex;align-items:center;gap:.6rem;pointer-events:none;margin:0}.ua-clockbox>*{pointer-events:auto;cursor:pointer}'
+    + '.ua-clock svg{width:calc(var(--ua-ch,78px) * 64 / 78);height:var(--ua-ch,78px);display:block}.ua-board{background:#111;border:3px solid #1d1b2e;border-radius:10px;padding:.25rem .65rem;box-shadow:0 4px 0 #1d1b2e;text-align:center;font-family:"Courier New",ui-monospace,monospace;font-weight:900;color:#FFB300;text-shadow:0 0 6px #FF8F00;line-height:1.15;letter-spacing:.08em}'
+    + '.ua-board .ua-bd1{font-size:1.15rem}.ua-board .ua-bd2{font-size:.8rem;color:#7CFC9A;text-shadow:0 0 6px #2ECC71}'
+    + '.ua-cmp{gap:.4rem}.ua-cmp .ua-board{padding:.2rem .5rem;border-radius:9px}.ua-cmp .ua-board .ua-bd1{font-size:.9rem}.ua-cmp .ua-board .ua-bd2{font-size:.66rem}.ua-clockbox .ua-pop{animation:ua-pop .5s ease-out}'
     + '.ua-toast{position:fixed;top:84px;left:50%;transform:translateX(-50%);z-index:70;background:var(--u-card);color:var(--u-ink);border:3px solid var(--u-line);border-radius:16px;padding:.35rem 1rem;font:800 1.15rem var(--u-display);box-shadow:0 4px 0 var(--u-shade);animation:ua-bub 1.8s ease-out forwards;pointer-events:none}'
     + '@keyframes ua-go{from{transform:translateX(-90px)}to{transform:translateX(calc(100vw + 20px))}}'
     + '@keyframes ua-goback{from{transform:translateX(calc(100vw + 20px))}to{transform:translateX(-90px)}}'
@@ -415,8 +418,9 @@ function sides() {
 const CLOCK_SVG = `<svg viewBox="0 0 64 78"><g stroke="${INK}" stroke-width="3" stroke-linejoin="round"><polygon points="8,26 32,4 56,26" fill="#E03131"/><rect x="10" y="24" width="44" height="52" fill="#FFE8A3"/><circle cx="32" cy="46" r="17" fill="#fff"/></g>`
   + `<g stroke="${INK}" stroke-linecap="round"><line class="ua-hh" x1="32" y1="46" x2="32" y2="37" stroke-width="3.5"/><line class="ua-mh" x1="32" y1="46" x2="32" y2="32" stroke-width="2.5"/><line class="ua-sh" x1="32" y1="46" x2="32" y2="31" stroke-width="1.2" stroke="#E03131"/></g><circle cx="32" cy="46" r="2.4" fill="${INK}"/></svg>`;
 const DAYS = ['SUN', 'MON', 'TUE', 'WED', 'THU', 'FRI', 'SAT'], MON = ['JAN', 'FEB', 'MAR', 'APR', 'MAY', 'JUN', 'JUL', 'AUG', 'SEP', 'OCT', 'NOV', 'DEC'];
+let clockEl: HTMLElement | null = null;
 function tick() {
-  const box = document.getElementById('ua-clockbox'); if (!box) return; const d = new Date();
+  const box = clockEl; if (!box) return; const d = new Date();
   const h = d.getHours() % 12, m = d.getMinutes(), s = d.getSeconds();
   const rot = (sel: string, deg: number) => { const l = box.querySelector(sel); if (l) l.setAttribute('transform', `rotate(${deg} 32 46)`); };
   rot('.ua-hh', h * 30 + m * 0.5); rot('.ua-mh', m * 6); rot('.ua-sh', s * 6);
@@ -434,27 +438,44 @@ function makeClock() {
     const n = d.getDate(); const th = n % 10 === 1 && n !== 11 ? 'st' : n % 10 === 2 && n !== 12 ? 'nd' : n % 10 === 3 && n !== 13 ? 'rd' : 'th';
     say(`What day is it today? It's ${d.toLocaleDateString('en-US', { weekday: 'long' })}. Today is ${d.toLocaleDateString('en-US', { month: 'long' })} ${n}${th}.`, 0.85);
     try { sfx.coin(); } catch { /* */ } popEl(e.currentTarget as Element); });
-  document.body.appendChild(box); tick();
+  clockEl = box; box.style.display = 'none'; tick(); placeClock();
 }
-/** put the clock in the empty middle of the header, else in a side gap, else hide it */
+/** put the clock INSIDE the header, centred in the empty space between "Home / Grade" and the buttons
+    (shrunk to the board only, or hidden, when there is no room). Living in the header means it is always
+    drawn on top of the top bar (frosted glass on Home, solid colour in other skins) and moves with it. */
 function placeClock() {
-  const box = document.getElementById('ua-clockbox') as HTMLElement | null; if (!box) return;
-  const tools = document.querySelector('.u-tools') as HTMLElement | null; const hdr = tools?.parentElement;
-  const bw = box.offsetWidth || 230;
-  if (tools && hdr) {
-    const hr = hdr.getBoundingClientRect(); let L = hr.left;
-    hdr.querySelectorAll('*').forEach(c => { if (tools.contains(c) || c.children.length) return; const r = (c as HTMLElement).getBoundingClientRect(); if (r.width > 0 && r.width < hr.width * 0.45 && r.right < tools.getBoundingClientRect().left) L = Math.max(L, r.right); });
-    const tr = tools.getBoundingClientRect();
-    const clk = box.querySelector('.ua-clock') as HTMLElement;
-    clk.style.display = ''; box.style.display = '';
-    let w = box.offsetWidth || bw;
-    if (tr.left - L < w + 30) { clk.style.display = 'none'; w = box.offsetWidth || 150; }
-    if (tr.left - L >= w + 30) {
-      box.style.display = ''; box.style.left = Math.round(L + (tr.left - L - w) / 2) + 'px';
-      box.style.top = Math.round(tr.top + window.scrollY + tr.height / 2 - (box.offsetHeight || 78) / 2) + 'px'; return;
-    }
+  const box = clockEl; if (!box) return;
+  const tools = document.querySelector('.u-top .u-tools') as HTMLElement | null; const hdr = tools?.closest('.u-top') as HTMLElement | null;
+  if (!tools || !hdr) { box.style.display = 'none'; return; }
+  if (box.parentElement !== hdr) hdr.insertBefore(box, tools);
+  const hr = hdr.getBoundingClientRect(); const tr = tools.getBoundingClientRect();
+  /* right edge of whatever sits on the SAME ROW as the buttons, to their left (logo, "Home / Grade / Unit") */
+  let L = hr.left + hdr.clientLeft + 8;
+  hdr.querySelectorAll('*').forEach(c => {
+    if (tools.contains(c) || box.contains(c) || c.matches('.u-crumbs')) return; // the crumbs bar can be wide: use its own items
+    const r = (c as HTMLElement).getBoundingClientRect(); if (r.width >= hr.width * 0.5) return;
+    if (r.width > 0 && r.right <= tr.left && r.bottom > tr.top && r.top < tr.bottom) L = Math.max(L, r.right);
+  });
+  const free = tr.left - L;
+  /* clock size follows the header height, so it never sticks out of the bar */
+  const ch = Math.max(46, Math.min(78, Math.round(tr.height + 22), Math.round(hr.height - 6)));
+  box.style.setProperty('--ua-ch', ch + 'px');
+  const clk = box.querySelector('.ua-clock') as HTMLElement;
+  box.style.visibility = 'hidden'; box.style.display = 'flex';
+  /* try: full size → small size → small board only → hidden */
+  const tries: [boolean, boolean][] = [[false, true], [true, true], [true, false]];
+  let w = 0, fits = false;
+  for (const [small, withClock] of tries) {
+    box.classList.toggle('ua-cmp', small); clk.style.display = withClock ? '' : 'none';
+    if (small) box.style.setProperty('--ua-ch', Math.min(ch, 54) + 'px');
+    w = box.offsetWidth; if (free >= w + 20) { fits = true; break; }
   }
-  box.style.display = 'none';
+  if (!fits) { box.style.display = 'none'; box.style.visibility = ''; return; }
+  const h = box.offsetHeight;
+  const midY = tr.top + tr.height / 2 - hr.top - hdr.clientTop;
+  box.style.left = Math.round(L - hr.left - hdr.clientLeft + (free - w) / 2) + 'px';
+  box.style.top = Math.round(midY - h / 2) + 'px';
+  box.style.visibility = '';
 }
 
 /* ---------- airplane ---------- */
@@ -607,7 +628,7 @@ function flyPlane() {
   } catch { /* old browser: plane stays still */ }
 }
 
-function clear() { ['ua-town-bg', 'ua-street', 'ua-plane', 'ua-clockbox'].forEach(id => document.getElementById(id)?.remove()); document.querySelectorAll('.ua-side').forEach(e => e.remove()); lastSig = ''; }
+function clear() { ['ua-town-bg', 'ua-street', 'ua-plane', 'ua-clockbox'].forEach(id => document.getElementById(id)?.remove()); clockEl?.remove(); clockEl = null; document.querySelectorAll('.ua-side').forEach(e => e.remove()); lastSig = ''; }
 function render() {
   if (typeof document === 'undefined' || !document.body) return;
   css(); clear();
@@ -637,7 +658,7 @@ function route() {
   layout(); music();
 }
 function layout() { if (getSkin().id === 'plain') return; try { watchHeader(); planeTop(); sides(); placeClock(); if (window.innerWidth !== animW) { animWalkers(); flyPlane(); } } catch { /* ignore */ } }
-function ensure() { route(); music(); if (getSkin().id !== 'plain' && (!document.getElementById('ua-street') || !document.getElementById('ua-town-bg') || !document.getElementById('ua-clockbox'))) render(); else layout(); }
+function ensure() { route(); music(); if (getSkin().id !== 'plain' && (!document.getElementById('ua-street') || !document.getElementById('ua-town-bg') || !clockEl)) render(); else layout(); }
 function toast(t: string) { document.querySelectorAll('.ua-toast').forEach(e => e.remove()); const d = document.createElement('div'); d.className = 'ua-toast'; d.textContent = t; document.body.appendChild(d); setTimeout(() => d.remove(), 1800); }
 
 export function setSkin(id: string) { store.set('townSkin', id); render(); }
