@@ -1,0 +1,19 @@
+# Netlify configuration for TsukubaEnglish (TanStack Start + Nitro).
+#
+# This app is server-rendered, NOT a plain static site. The build produces:
+#   - dist/                      -> static files (JS, CSS, audio, images)
+#   - .netlify/functions-internal -> one Netlify Function that renders pages (path "/*")
+# Nitro's Netlify preset wires up the routing itself, so a "/* -> /index.html"
+# SPA redirect must NOT be added here; it would bypass the server and break SSR.
+#
+# No secrets belong in this file. Supabase values are set in the Netlify UI
+# (Site configuration -> Environment variables).
+
+[build]
+  command = "npm install --no-audit --no-fund --legacy-peer-deps && npm run build"
+  publish = "dist"
+
+[build.environment]
+  NODE_VERSION = "22"
+  # Without this the project builds for Cloudflare (the Lovable default).
+  NITRO_PRESET = "netlify"
