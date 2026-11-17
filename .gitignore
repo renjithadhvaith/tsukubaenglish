@@ -33,3 +33,6 @@ dist-ssr
 
 # voice notebook line lists made by scripts/voice-redo.ts (upload to Colab; not part of the app)
 voice-lines-*.tsv
+
+# Netlify build output
+.netlify
