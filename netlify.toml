@@ -10,7 +10,7 @@
 # (Site configuration -> Environment variables).
 
 [build]
-  command = "npm install --no-audit --no-fund && npm run build"
+  command = "npm install --no-audit --no-fund --legacy-peer-deps && npm run build"
   publish = "dist"
 
 [build.environment]
