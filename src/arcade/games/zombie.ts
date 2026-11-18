@@ -199,37 +199,89 @@ export function resolveJanken(a: JankenMove, b: JankenMove): JankenResult {
 // 2. STATE FACTORY & INITIALIZATION
 // ============================================================================
 
+export const MIN_STUDENT_COUNT = 2;
+export const DEFAULT_STUDENT_COUNT = 20;
+export const MAX_STUDENT_COUNT = 200;
+
+export function validateStudentCount(
+  raw: string | number
+): { valid: true; value: number } | { valid: false; error: string } {
+  const str = typeof raw === 'number' ? String(raw) : raw.trim();
+  if (!str) {
+    return {
+      valid: false,
+      error: `Enter a whole number between ${MIN_STUDENT_COUNT} and ${MAX_STUDENT_COUNT}.`,
+    };
+  }
+  if (!/^\d+$/.test(str)) {
+    return {
+      valid: false,
+      error: `Enter a positive whole number between ${MIN_STUDENT_COUNT} and ${MAX_STUDENT_COUNT} (no decimals or negatives).`,
+    };
+  }
+  const n = Number(str);
+  if (!Number.isSafeInteger(n) || n < MIN_STUDENT_COUNT || n > MAX_STUDENT_COUNT) {
+    return {
+      valid: false,
+      error: `Class size must be between ${MIN_STUDENT_COUNT} and ${MAX_STUDENT_COUNT} students.`,
+    };
+  }
+  return { valid: true, value: n };
+}
+
+export function computeGridDimensions(studentCount: number): { rows: number; cols: number } {
+  const count = Math.max(MIN_STUDENT_COUNT, Math.min(MAX_STUDENT_COUNT, Math.floor(studentCount)));
+  const cols =
+    count <= 4 ? 2 : count <= 9 ? 3 : count <= 16 ? 4 : count <= 25 ? 5 : count <= 36 ? 6 : 8;
+  const rows = Math.ceil(count / cols);
+  return { rows, cols };
+}
+
+function makeSeat(id: number, row: number, col: number): Seat {
+  return {
+    id,
+    row,
+    col,
+    name: `Seat ${id}`,
+    isOccupied: true,
+    role: 'human',
+    isPatientZero: false,
+    isAlpha: false,
+    survivalEnergy: 0,
+    outbreakEnergy: 0,
+    languageStars: 0,
+    inventory: [],
+    activeEffects: [],
+    stats: {
+      questionsAsked: 0,
+      answersGiven: 0,
+      jankenWins: 0,
+      jankenLosses: 0,
+      infectionsCaused: 0,
+      timesInfected: 0,
+      timesSurvived: 0,
+    },
+    connectedDeviceId: null,
+    sessionToken: null,
+  };
+}
+
+export function createSeatsForCount(studentCount: number, colsOverride?: number): Seat[] {
+  const count = Math.max(MIN_STUDENT_COUNT, Math.min(MAX_STUDENT_COUNT, Math.floor(studentCount)));
+  const cols = colsOverride ? Math.max(1, Math.floor(colsOverride)) : computeGridDimensions(count).cols;
+  const seats: Seat[] = [];
+  for (let i = 0; i < count; i++) {
+    seats.push(makeSeat(i + 1, Math.floor(i / cols), i % cols));
+  }
+  return seats;
+}
+
 export function createInitialSeats(rows: number, cols: number): Seat[] {
   const seats: Seat[] = [];
   let id = 1;
   for (let r = 0; r < rows; r++) {
     for (let c = 0; c < cols; c++) {
-      seats.push({
-        id,
-        row: r,
-        col: c,
-        name: `Seat ${id}`,
-        isOccupied: true,
-        role: 'human',
-        isPatientZero: false,
-        isAlpha: false,
-        survivalEnergy: 0,
-        outbreakEnergy: 0,
-        languageStars: 0,
-        inventory: [],
-        activeEffects: [],
-        stats: {
-          questionsAsked: 0,
-          answersGiven: 0,
-          jankenWins: 0,
-          jankenLosses: 0,
-          infectionsCaused: 0,
-          timesInfected: 0,
-          timesSurvived: 0,
-        },
-        connectedDeviceId: null,
-        sessionToken: null,
-      });
+      seats.push(makeSeat(id, r, c));
       id++;
     }
   }
@@ -239,6 +291,7 @@ export function createInitialSeats(rows: number, cols: number): Seat[] {
 export function createInitialGameState(config: {
   gradeId?: string;
   unitId?: string;
+  studentCount?: number;
   rows?: number;
   cols?: number;
   zombieWord?: string;
@@ -248,8 +301,25 @@ export function createInitialGameState(config: {
   minutes?: number;
   roomPin?: string;
 }): AuthoritativeGameState {
-  const rows = Math.max(2, Math.min(8, config.rows ?? 5));
-  const cols = Math.max(2, Math.min(8, config.cols ?? 6));
+  let rows: number;
+  let cols: number;
+  let seats: Seat[];
+
+  if (config.studentCount !== undefined) {
+    const clamped = Math.max(
+      MIN_STUDENT_COUNT,
+      Math.min(MAX_STUDENT_COUNT, Math.floor(config.studentCount))
+    );
+    const dims = computeGridDimensions(clamped);
+    rows = dims.rows;
+    cols = dims.cols;
+    seats = createSeatsForCount(clamped, cols);
+  } else {
+    rows = Math.max(2, Math.min(8, config.rows ?? 5));
+    cols = Math.max(2, Math.min(8, config.cols ?? 6));
+    seats = createInitialSeats(rows, cols);
+  }
+
   const pin = config.roomPin ?? String(Math.floor(100000 + Math.random() * 900000));
 
   return {
@@ -263,7 +333,7 @@ export function createInitialGameState(config: {
       question: config.question ?? 'What do you want to be?',
       answerPattern: config.answerPattern ?? 'I want to be a ___.',
     },
-    seats: createInitialSeats(rows, cols),
+    seats,
     activeEncounter: null,
     outbreakLevel: 1,
     timeLeft: (config.minutes ?? 5) * 60,

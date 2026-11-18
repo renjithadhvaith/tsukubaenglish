@@ -38,6 +38,10 @@ import {
   createPublicState,
   isZombieRole,
   POWER_UP_COSTS,
+  MIN_STUDENT_COUNT,
+  DEFAULT_STUDENT_COUNT,
+  MAX_STUDENT_COUNT,
+  validateStudentCount,
   type AuthoritativeGameState,
   type PublicGameState,
   type PowerUpType,
@@ -156,11 +160,6 @@ export function ProjectorDisplay({
   tsuMood: TsuMood;
   tsuBubble: string;
 }) {
-  const cols = useMemo(() => {
-    const maxCol = pub.seats.reduce((m, s) => Math.max(m, s.col), 0);
-    return Math.max(2, maxCol + 1);
-  }, [pub.seats]);
-
   const enc = pub.activeEncounter;
   const seatById = (id: number | null | undefined) =>
     id != null ? pub.seats.find(s => s.id === id) : undefined;
@@ -253,13 +252,15 @@ export function ProjectorDisplay({
           </div>
         </div>
 
-        <Tsunagi
-          pose={tsuPose}
-          size={96}
-          mood={tsuMood}
-          bubble={tsuBubble}
-          always={false}
-        />
+        <div className="zo-dialogue-mascot">
+          <Tsunagi
+            pose={tsuPose}
+            size={84}
+            mood={tsuMood}
+            bubble={tsuBubble}
+            always={false}
+          />
+        </div>
       </div>
 
       {statusBanner && (
@@ -346,7 +347,7 @@ export function ProjectorDisplay({
       {/* Read-Only Classroom Seating Grid (Non-interactive divs so students cannot mutate state) */}
       <div
         className="zo-grid"
-        style={{ gridTemplateColumns: `repeat(${cols}, minmax(90px, 1fr))` }}
+        data-seat-count={pub.seats.length}
         data-testid="zo-seating-grid"
       >
         {pub.seats.map(seat => {
@@ -472,9 +473,10 @@ export function ZombieOutbreak({
     );
   }, [activeDialogue, selectedSecretWordStr]);
 
-  // Classroom Grid Dimensions & Patient Zero Selection
-  const [rows, setRows] = useState(4);
-  const [cols, setCols] = useState(5);
+  // Classroom Student Count & Patient Zero Selection
+  const [studentCount, setStudentCount] = useState<number>(DEFAULT_STUDENT_COUNT);
+  const [studentCountInput, setStudentCountInput] = useState<string>(String(DEFAULT_STUDENT_COUNT));
+  const [studentCountError, setStudentCountError] = useState<string | null>(null);
   const [mode, setMode] = useState<GameMode>('classic');
   const [minutes, setMinutes] = useState(5);
   const [patientZeroIds, setPatientZeroIds] = useState<number[]>([1]);
@@ -485,8 +487,7 @@ export function ZombieOutbreak({
     createInitialGameState({
       gradeId: ctx.gid,
       unitId: activeUnitId,
-      rows: 4,
-      cols: 5,
+      studentCount: DEFAULT_STUDENT_COUNT,
       zombieWord: activeWordEntry?.secretWord ?? 'singer',
       question: activeDialogue?.questionText ?? 'What do you want to be?',
       answerPattern:
@@ -718,16 +719,25 @@ export function ZombieOutbreak({
     });
   };
 
-  const handleRebuildGrid = (newRows: number, newCols: number) => {
-    const r = Math.max(2, Math.min(8, newRows));
-    const c = Math.max(2, Math.min(8, newCols));
-    setRows(r);
-    setCols(c);
+  const isRoundActive = authState.gamePhase !== 'setup';
+
+  const handleStudentCountChange = (raw: string) => {
+    if (authState.gamePhase !== 'setup') return;
+    setStudentCountInput(raw);
+    const check = validateStudentCount(raw);
+    if (!check.valid) {
+      setStudentCountError(check.error);
+      return;
+    }
+    const nextCount = check.value;
+    setStudentCountError(null);
+    if (nextCount === authState.seats.length && nextCount === studentCount) return;
+
+    setStudentCount(nextCount);
     const fresh = createInitialGameState({
       gradeId: ctx.gid,
       unitId: activeUnitId,
-      rows: r,
-      cols: c,
+      studentCount: nextCount,
       zombieWord: activeWordEntry?.secretWord ?? authState.zombieWord,
       question: activeDialogue?.questionText ?? authState.dialogue.question,
       answerPattern:
@@ -735,11 +745,37 @@ export function ZombieOutbreak({
       mode,
       minutes,
     });
-    const validZeros = patientZeroIds.filter(id => id <= r * c);
+    // Preserve any existing custom names for overlapping seat numbers
+    const oldNames = new Map(authState.seats.map(s => [s.id, s.name]));
+    fresh.seats.forEach(s => {
+      const prevName = oldNames.get(s.id);
+      if (prevName) s.name = prevName;
+    });
+
+    const validZeros = patientZeroIds.filter(id => id <= nextCount);
     const finalZeros = validZeros.length ? validZeros : [1];
+    const nextAlpha =
+      alphaSeatId && finalZeros.includes(alphaSeatId) ? alphaSeatId : finalZeros[0];
     setPatientZeroIds(finalZeros);
-    assignInitialZombies(fresh, finalZeros, finalZeros[0]);
+    setAlphaSeatId(nextAlpha);
+    assignInitialZombies(fresh, finalZeros, nextAlpha);
     setAuthState(fresh);
+
+    // Clamp teacher dropdown selections into the new roster range
+    if (seatASelect > nextCount) setSeatASelect(1);
+    if (seatBSelect > nextCount || seatBSelect === (seatASelect > nextCount ? 1 : seatASelect)) {
+      setSeatBSelect(nextCount >= 2 ? 2 : 1);
+    }
+    if (shopSeatId > nextCount) setShopSeatId(1);
+    if (renameSeatId > nextCount) setRenameSeatId(1);
+    if (targetZombieSeatId > nextCount) setTargetZombieSeatId(1);
+  };
+
+  const handleResetForClassSize = () => {
+    mutateAuth(d => restartGame(d, true));
+    setStudentCountInput(String(authState.seats.length));
+    setStudentCountError(null);
+    setStatusBanner('🔄 Round reset to setup. You can now change the class size.');
   };
 
   const handleRandomizeSecretSetup = () => {
@@ -766,6 +802,8 @@ export function ZombieOutbreak({
     }
     // Unmount private console before starting so no secrets remain in the DOM!
     setIsPrivateConsoleOpen(false);
+    setStudentCountInput(String(authState.seats.length));
+    setStudentCountError(null);
     mutateAuth(draft => {
       draft.zombieWord = activeWordEntry.secretWord;
       draft.dialogue = {
@@ -1026,7 +1064,7 @@ export function ZombieOutbreak({
             {/* Patient Zero & Alpha Assignment */}
             <div className="zo-secret-word-box">
               <h4>3. Secret Patient Zero & Alpha Zombie Assignment</h4>
-              <div className="zo-section-row">
+              <div className="zo-pz-grid">
                 {authState.seats
                   .filter(s => s.isOccupied)
                   .map(s => {
@@ -1091,44 +1129,52 @@ export function ZombieOutbreak({
               </div>
             </div>
 
-            {/* Classroom Layout & Seat Naming */}
+            {/* Classroom Class Size & Seat Naming */}
             <div className="zo-secret-word-box">
-              <h4>4. Classroom Layout & Student Names</h4>
+              <h4>4. Class Size, Timer & Student Names</h4>
               <div className="zo-section-row">
-                <label>
-                  Rows:{' '}
+                <label className="zo-inline-field">
+                  <span>Students ({MIN_STUDENT_COUNT}–{MAX_STUDENT_COUNT}):</span>
                   <input
                     type="number"
-                    min={2}
-                    max={8}
-                    value={rows}
-                    onChange={e => handleRebuildGrid(Number(e.target.value), cols)}
-                    style={{ width: 56, color: '#0f172a' }}
+                    inputMode="numeric"
+                    min={MIN_STUDENT_COUNT}
+                    max={MAX_STUDENT_COUNT}
+                    step={1}
+                    value={studentCountInput}
+                    disabled={isRoundActive}
+                    onChange={e => handleStudentCountChange(e.target.value)}
+                    className="zo-count-input"
+                    data-testid="zo-secret-student-count-input"
                   />
                 </label>
-                <label>
-                  Cols:{' '}
+                <label className="zo-inline-field">
+                  <span>Minutes:</span>
                   <input
                     type="number"
-                    min={2}
-                    max={8}
-                    value={cols}
-                    onChange={e => handleRebuildGrid(rows, Number(e.target.value))}
-                    style={{ width: 56, color: '#0f172a' }}
-                  />
-                </label>
-                <label>
-                  Minutes:{' '}
-                  <input
-                    type="number"
+                    inputMode="numeric"
                     min={1}
                     max={20}
                     value={minutes}
                     onChange={e => setMinutes(Math.max(1, Math.min(20, Number(e.target.value) || 5)))}
-                    style={{ width: 56, color: '#0f172a' }}
+                    className="zo-count-input"
                   />
                 </label>
+                {isRoundActive && (
+                  <button
+                    type="button"
+                    className="u-btn"
+                    onClick={handleResetForClassSize}
+                  >
+                    🔄 Reset Round to Change Class Size
+                  </button>
+                )}
               </div>
+              {studentCountError && (
+                <p className="zo-field-error zo-field-error-dark" role="alert">
+                  ⚠️ {studentCountError}
+                </p>
+              )}
 
               <div className="zo-section-row">
                 <select
@@ -1263,23 +1309,60 @@ export function ZombieOutbreak({
         {/* 3. PUBLIC-SAFE TEACHER ENCOUNTER & POWER-UP DOCK (Disabled when controlsLocked) */}
         {!controlsLocked && (
           <div style={{ marginTop: 12 }} data-testid="zo-public-safe-teacher-controls">
-            {/* Step A: Start Game or Pair Encounter */}
+            {/* Step A: Class Size, Start Game & Pair Encounter */}
             <div className="zo-card-box">
-              <div className="zo-section-row">
-                {authState.gamePhase === 'setup' ? (
+              <div className="zo-section-row zo-round-setup-row">
+                <label className="zo-count-control">
+                  <span>👥 Students:</span>
+                  <input
+                    type="number"
+                    inputMode="numeric"
+                    min={MIN_STUDENT_COUNT}
+                    max={MAX_STUDENT_COUNT}
+                    step={1}
+                    value={studentCountInput}
+                    disabled={isRoundActive}
+                    onChange={e => handleStudentCountChange(e.target.value)}
+                    className="zo-count-input"
+                    aria-label="Number of students"
+                    data-testid="zo-student-count-input"
+                  />
+                </label>
+
+                {isRoundActive ? (
+                  <span className="zo-count-locked" data-testid="zo-student-count-locked">
+                    🔒 Class size locked during round
+                    <button
+                      type="button"
+                      className="u-btn zo-btn-compact"
+                      onClick={handleResetForClassSize}
+                      data-testid="zo-reset-for-count-btn"
+                    >
+                      🔄 Reset to Change
+                    </button>
+                  </span>
+                ) : (
                   <button
                     type="button"
                     className="u-btn u-main"
                     onClick={handleStartGame}
-                    disabled={!activeDialogue || !activeWordEntry}
+                    disabled={!activeDialogue || !activeWordEntry || !!studentCountError}
                     data-testid="zo-quick-start-btn"
                   >
                     🚀 Start Zombie Outbreak Round
                   </button>
-                ) : null}
+                )}
+              </div>
 
-                <label>
-                  Player A:{' '}
+              {studentCountError && (
+                <p className="zo-field-error" role="alert" data-testid="zo-student-count-error">
+                  ⚠️ {studentCountError}
+                </p>
+              )}
+
+              <div className="zo-section-row">
+                <label className="zo-inline-field">
+                  <span>Player A:</span>
                   <select
                     value={seatASelect}
                     onChange={e => setSeatASelect(Number(e.target.value))}
@@ -1293,8 +1376,8 @@ export function ZombieOutbreak({
                   </select>
                 </label>
 
-                <label>
-                  Player B:{' '}
+                <label className="zo-inline-field">
+                  <span>Player B:</span>
                   <select
                     value={seatBSelect}
                     onChange={e => setSeatBSelect(Number(e.target.value))}
@@ -1628,6 +1711,8 @@ export function ZombieOutbreak({
                 className="u-btn"
                 onClick={() => {
                   mutateAuth(d => restartGame(d, true));
+                  setStudentCountInput(String(authState.seats.length));
+                  setStudentCountError(null);
                   setStatusBanner('🔄 Game reset (seating and names preserved).');
                 }}
                 data-testid="zo-restart-btn"

@@ -257,11 +257,11 @@ describe('🧟 Zombie Outbreak — Arcade UI, Security Isolation & Classroom Flo
   it('tests Cloak avoidance, Freeze, Antidote cure, Zombie Outbreak power-ups, Teacher Control Lock, and Victory banner in UI', () => {
     render(<ZombieOutbreak ctx={makeCtx({ gid: 'g5' })} initialUnitId="u8" />);
 
-    // Open private console, set a 2x2 grid (4 seats), lock & start
+    // Set class size to 4 students, open private console, lock & start
+    fireEvent.change(screen.getByTestId('zo-student-count-input'), {
+      target: { value: '4' },
+    });
     fireEvent.click(screen.getByTestId('zo-toggle-private-console'));
-    const numberInputs = screen.getByTestId('zo-private-secret-console').querySelectorAll('input[type="number"]');
-    fireEvent.change(numberInputs[0], { target: { value: '2' } }); // rows = 2
-    fireEvent.change(numberInputs[1], { target: { value: '2' } }); // cols = 2
     fireEvent.click(screen.getByTestId('zo-lock-and-start-btn'));
 
     // Test Teacher Control Lock toggle
@@ -386,5 +386,58 @@ describe('🧟 Zombie Outbreak — Arcade UI, Security Isolation & Classroom Flo
     expect(projSeat1.getAttribute('data-display-role')).toBe('revealed_zombie');
     expect(container.innerHTML).not.toContain('artist');
     expect(container.innerHTML).not.toContain('isPatientZero');
+  });
+
+  it('supports editable student counts (20, 32, 40, 60, 100), validates invalid input, updates infection %, and locks during active round with safe reset', () => {
+    render(<ZombieOutbreak ctx={makeCtx({ gid: 'g5' })} initialUnitId="u8" />);
+
+    const countInput = screen.getByTestId('zo-student-count-input') as HTMLInputElement;
+    const grid = () => screen.getByTestId('zo-seating-grid');
+
+    // Default 20 seats, 1 Patient Zero -> round(1/20 * 100) = 5%
+    expect(countInput.value).toBe('20');
+    expect(grid().getAttribute('data-seat-count')).toBe('20');
+    expect(grid().querySelectorAll('.zo-seat').length).toBe(20);
+    expect(screen.getByTestId('zo-projector-display').textContent).toContain('5% Infected');
+
+    // Test 32, 40, 60, and 100 students
+    const cases: [number, number][] = [
+      [32, Math.round((1 / 32) * 100)],
+      [40, Math.round((1 / 40) * 100)],
+      [60, Math.round((1 / 60) * 100)],
+      [100, Math.round((1 / 100) * 100)],
+    ];
+    for (const [count, expectedPct] of cases) {
+      fireEvent.change(countInput, { target: { value: String(count) } });
+      expect(screen.queryByTestId('zo-student-count-error')).toBeNull();
+      expect(grid().getAttribute('data-seat-count')).toBe(String(count));
+      expect(grid().querySelectorAll('.zo-seat').length).toBe(count);
+      expect(screen.getByTestId('zo-select-seat-a').querySelectorAll('option').length).toBe(count);
+      expect(screen.getByTestId('zo-select-seat-b').querySelectorAll('option').length).toBe(count);
+      expect(screen.getByTestId('zo-projector-display').textContent).toContain(
+        `${expectedPct}% Infected`
+      );
+    }
+
+    // Invalid inputs (0, negative, decimal, <2) show error and preserve last valid roster (100)
+    for (const bad of ['0', '-5', '12.5', '1', '']) {
+      fireEvent.change(countInput, { target: { value: bad } });
+      expect(screen.getByTestId('zo-student-count-error')).toBeInTheDocument();
+      expect(screen.getByTestId('zo-quick-start-btn')).toBeDisabled();
+      expect(grid().querySelectorAll('.zo-seat').length).toBe(100);
+    }
+
+    // Set valid 32 and start round -> locks student count input
+    fireEvent.change(countInput, { target: { value: '32' } });
+    expect(screen.queryByTestId('zo-student-count-error')).toBeNull();
+    fireEvent.click(screen.getByTestId('zo-quick-start-btn'));
+    expect(countInput).toBeDisabled();
+    expect(screen.getByTestId('zo-student-count-locked')).toBeInTheDocument();
+
+    // Safe reset unlocks class size editing again
+    fireEvent.click(screen.getByTestId('zo-reset-for-count-btn'));
+    expect(countInput).not.toBeDisabled();
+    fireEvent.change(countInput, { target: { value: '40' } });
+    expect(grid().querySelectorAll('.zo-seat').length).toBe(40);
   });
 });

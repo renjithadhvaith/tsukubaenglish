@@ -15,11 +15,10 @@
 
 /* ---------- a card ---------- */
 .gc-card{ position:absolute; left:50%; top:22px; width:var(--gc-cw); height:var(--gc-ch); margin-left:calc(var(--gc-cw) / -2);
-  transform-style:preserve-3d; will-change:transform; backface-visibility:hidden; -webkit-tap-highlight-color:transparent; outline:none; }
+  will-change:transform; -webkit-tap-highlight-color:transparent; outline:none; }
 .gc-card:focus-visible .gc-front, .gc-card:focus-visible .gc-back{ box-shadow:0 0 0 4px #fff, 0 0 0 8px var(--c), 0 18px 40px rgba(10,20,60,.35); }
-.gc-flip{ position:absolute; inset:0; transform-style:preserve-3d; transition:transform .62s var(--gc-bounce); }
-.gc-open .gc-flip{ transform:rotateY(180deg); }
-.gc-face{ position:absolute; inset:0; border-radius:30px; overflow:hidden; backface-visibility:hidden; -webkit-backface-visibility:hidden; color:var(--u-on);
+.gc-flip{ position:absolute; inset:0; }
+.gc-face{ position:absolute; inset:0; border-radius:30px; overflow:hidden; color:var(--u-on);
   background:
     linear-gradient(160deg, rgba(255,255,255,.62) 0%, rgba(255,255,255,.16) 34%, rgba(255,255,255,0) 52%, rgba(255,255,255,.14) 100%),
     radial-gradient(120% 70% at 50% 120%, color-mix(in srgb, var(--c) 70%, #000) 0%, transparent 60%),
@@ -27,8 +26,16 @@
   border:1.5px solid rgba(255,255,255,.75);
   box-shadow: inset 0 1.5px 0 rgba(255,255,255,.95), inset 0 -14px 34px rgba(0,0,30,.16), inset 0 0 0 1px rgba(255,255,255,.18),
     -1.5px 0 0 rgba(255,60,120,.22), 1.5px 0 0 rgba(60,170,255,.26), 0 18px 38px -8px rgba(10,20,60,.38), 0 4px 10px rgba(10,20,60,.14); }
-.gc-back{ transform:rotateY(180deg); display:flex; flex-direction:column; padding:1rem .95rem .95rem;
-  background:linear-gradient(165deg, rgba(255,255,255,.88), rgba(255,255,255,.74)), var(--c); color:#16203F; }
+.gc-front{ opacity:1; transform:scale(1); visibility:visible; pointer-events:auto;
+  transition:opacity .22s var(--gc-smooth), transform .22s var(--gc-smooth), visibility 0s linear 0s; }
+.gc-back{ display:flex; flex-direction:column; padding:1rem .95rem .95rem;
+  background:linear-gradient(165deg, rgba(255,255,255,.94), rgba(255,255,255,.86)), var(--c); color:#16203F;
+  opacity:0; transform:translateY(10px) scale(.97); visibility:hidden; pointer-events:none;
+  transition:opacity .22s var(--gc-smooth), transform .22s var(--gc-smooth), visibility 0s linear .22s; }
+.gc-open .gc-front{ opacity:0; transform:scale(.97); visibility:hidden; pointer-events:none;
+  transition:opacity .18s var(--gc-smooth), transform .18s var(--gc-smooth), visibility 0s linear .18s; }
+.gc-open .gc-back{ opacity:1; transform:translateY(0) scale(1); visibility:visible; pointer-events:auto;
+  transition:opacity .24s var(--gc-smooth), transform .24s var(--gc-smooth), visibility 0s linear 0s; }
 .gc-content{ position:relative; z-index:2; height:100%; display:flex; flex-direction:column; padding:1rem 1.05rem 1rem; }
 /* the "backdrop": a big blurred picture under the content */
 .gc-glow{ position:absolute; z-index:1; left:50%; bottom:-14%; transform:translateX(-50%); font-size:calc(var(--gc-cw) * .9); line-height:1; filter:blur(18px) saturate(1.4); opacity:.55; pointer-events:none; font-family:var(--u-emoji); }
@@ -44,9 +51,9 @@
 .gc-book{ align-self:flex-start; font-size:.78rem; font-weight:800; padding:.18rem .6rem; border-radius:99px; background:rgba(255,255,255,.55); box-shadow:inset 0 1px 0 #fff; backdrop-filter:blur(6px); -webkit-backdrop-filter:blur(6px); white-space:nowrap; max-width:100%; overflow:hidden; text-overflow:ellipsis; }
 .gc-num{ font-family:var(--u-display); font-weight:700; font-size:calc(var(--gc-ch) * .36); line-height:.9; margin:.2rem 0 0; letter-spacing:-.02em; text-shadow:0 2px 0 rgba(255,255,255,.45), 0 10px 24px rgba(0,0,40,.18); }
 .gc-title{ font-family:var(--u-display); font-weight:600; font-size:1.35rem; line-height:1.15; }
-.gc-em{ margin-top:auto; font-size:1.8rem; letter-spacing:3px; font-family:var(--u-emoji); line-height:1.2; }
+.gc-em{ margin-top:auto; font-size:1.8rem; letter-spacing:3px; font-family:var(--u-emoji); line-height:1.2; padding-right:3.4rem; }
 .gc-em img{ width:1.15em; height:1.15em; vertical-align:-.15em; }
-.gc-meta{ font-size:.85rem; opacity:.85; font-weight:800; }
+.gc-meta{ font-size:.85rem; opacity:.85; font-weight:800; padding-right:3.4rem; }
 .gc-lock{ position:absolute; right:.9rem; top:.85rem; font-size:1.3rem; }
 /* card text: units */
 .gc-ubadge{ align-self:flex-start; min-width:2.3rem; height:2.3rem; padding:0 .55rem; display:grid; place-items:center; border-radius:99px; font-family:var(--u-display); font-weight:700; font-size:1.2rem;
@@ -128,21 +135,14 @@
   .gc-content{ padding:.85rem .85rem .85rem; } .gc-go-mini{ width:2.7rem; height:2.7rem; }
 }
 @media (prefers-reduced-motion:reduce){
-  .gc-flip, .gc-dots button, .gc-switch-pill, .gc-lens{ transition:none; }
+  .gc-front, .gc-back, .gc-dots button, .gc-switch-pill, .gc-lens{ transition:none; }
+  .gc-back, .gc-open .gc-front, .gc-open .gc-back{ transform:none; }
   .gc-cur .gc-uemoji, .gc-go-mini{ animation:none; }
 }
 
-/* v36b: once flipped, the open card is drawn flat so its list scrolls with a finger (Android Chrome can't scroll inside a 3D-turned face) */
-.gc-flat{ transform-style:flat; }
-.gc-flat .gc-flip{ transform:none!important; transition:none; transform-style:flat; }
-.gc-flat .gc-front{ visibility:hidden; }
-.gc-flat .gc-back{ transform:none; }
 .gc-back-scroll{ -webkit-overflow-scrolling:touch; scrollbar-width:auto; scrollbar-color:color-mix(in srgb, var(--c) 70%, #000) transparent; mask-image:linear-gradient(#000 calc(100% - 1.6rem), transparent); -webkit-mask-image:linear-gradient(#000 calc(100% - 1.6rem), transparent); padding-bottom:1.2rem; }
 .gc-back-scroll::-webkit-scrollbar{ width:6px; }
 .gc-back-scroll::-webkit-scrollbar-thumb{ background:color-mix(in srgb, var(--c) 70%, #000); border-radius:6px; }
-.gc-card:not(.gc-open) .gc-front{ animation:gc-back-in .35s cubic-bezier(.34,1.56,.64,1); }
-@keyframes gc-back-in{ from{ transform:scale(.97); } }
-@media (prefers-reduced-motion:reduce){ .gc-card:not(.gc-open) .gc-front{ animation:none; } }
 
 /* ---------- v50 light look (iPad / iPhone / slow tablets; ?lite=1 or ?lite=0 in the address) ----------
    iPad Safari repainted every card on every frame of a move (soft-light blend on the sheen, backdrop blur on the pills and the lens,
@@ -161,20 +161,7 @@
 .gc-lite .gc-uemoji{ filter:none; }
 .gc-lite .gc-cur .gc-uemoji{ animation:none; }
 
-/* ---------- v51 iPad "ghost" fix ----------
-   iPad Safari kept drawing the FRONT of the card (mirrored title, number, picture) on top of the back for a moment after a tap:
-   Safari does not hide the parts of a turned face that it paints on their own layers (the blurred picture pushes the text onto one),
-   so backface-visibility alone is not enough there. Now each face is switched off / on by itself at the exact moment the card is
-   edge-on (90°, 13% into the .62s turn), so only ONE face exists at any time. Opacity runs on the graphics chip together with the
-   turn, so it can't lag behind it. Nothing changes where backface-visibility already worked (Chrome / Android / laptop). */
-.gc-card{ -webkit-backface-visibility:hidden; }
-.gc-open .gc-front{ animation:gc-face-out .62s linear both; }
-.gc-open .gc-back{ animation:gc-face-in .62s linear both; }
-@keyframes gc-face-out{ 0%,12.8%{ opacity:1; } 13%,100%{ opacity:0; } }
-@keyframes gc-face-in{ 0%,12.8%{ opacity:0; } 13%,100%{ opacity:1; } }
-@media (prefers-reduced-motion:reduce){ .gc-open .gc-front, .gc-open .gc-back{ animation-duration:.01s; } }
 /* ✋ tactile press (Nov 2026): the middle card's face sinks 4 px under a finger and springs back. Driven by lib/tactile.ts
    (class ua-down, dropped as soon as the finger moves), never by :active, so swiping the carousel never looks like a press. */
-.gc-card.gc-cur:not(.gc-open) .gc-front{ transition:transform var(--ua-fast, 250ms) var(--ua-bounce, cubic-bezier(.34,1.36,.64,1)); }
 .gc-card.gc-cur.ua-down:not(.gc-open) .gc-front{ transform:translateY(4px) scale(.985); transition-duration:var(--ua-tap, 70ms); }
-@media (prefers-reduced-motion:reduce){ .gc-card.gc-cur:not(.gc-open) .gc-front{ transition:none; } .gc-card.gc-cur.ua-down:not(.gc-open) .gc-front{ transform:none; filter:brightness(.96); } }
+@media (prefers-reduced-motion:reduce){ .gc-card.gc-cur.ua-down:not(.gc-open) .gc-front{ transform:none; filter:brightness(.96); } }
