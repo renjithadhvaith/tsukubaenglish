@@ -39,18 +39,18 @@ function bloom(r: DOMRect, color: string) {
   const vw = window.innerWidth, vh = window.innerHeight;
   const el = document.createElement('div'); el.setAttribute('aria-hidden', 'true');
   el.style.cssText = 'position:fixed;inset:0;z-index:2147482000;pointer-events:none;'
-    + 'background:linear-gradient(160deg, color-mix(in srgb, ' + color + ' 52%, #FFFFFF), ' + color + ' 62%);';
+    + 'background:linear-gradient(160deg, color-mix(in srgb, ' + color + ' 40%, #FFFFFF), ' + color + ' 55%);';
   const t = Math.max(0, r.top), l = Math.max(0, r.left), b = Math.max(0, vh - r.bottom), rr = Math.max(0, vw - r.right);
   const from = 'inset(' + t + 'px ' + rr + 'px ' + b + 'px ' + l + 'px round 28px)';
   document.body.appendChild(el);
   const kill = () => { try { el.remove(); } catch { /* gone */ } };
   try {
     const an = el.animate([
-      { clipPath: from, opacity: 1, offset: 0, easing: 'cubic-bezier(.2,.8,.2,1)' },
-      { clipPath: 'inset(0px 0px 0px 0px round 0px)', opacity: 1, offset: 0.55, easing: 'ease-out' },
+      { clipPath: from, opacity: 0.42, offset: 0, easing: 'cubic-bezier(.22,1,.36,1)' },
+      { clipPath: 'inset(0px 0px 0px 0px round 0px)', opacity: 0.16, offset: 0.55, easing: 'ease-out' },
       { clipPath: 'inset(0px 0px 0px 0px round 0px)', opacity: 0, offset: 1 },
-    ], { duration: lowEnd() ? 460 : 650, fill: 'forwards' });
+    ], { duration: lowEnd() ? 200 : 260, fill: 'forwards' });
     an.onfinish = kill;
   } catch { kill(); return; }
-  window.setTimeout(kill, 1400);
+  window.setTimeout(kill, 500);
 }

@@ -1,6 +1,6 @@
 // @ts-nocheck -- test file
 import { afterEach, describe, expect, it, vi } from 'vitest';
-import { render, screen, fireEvent, cleanup } from '@testing-library/react';
+import { render, screen, fireEvent, cleanup, act } from '@testing-library/react';
 import { ZombieOutbreak, PUBLIC_STORE_KEY, formatPowerUpLabel } from './zombiegame';
 import { store } from '../lib/core';
 import { GAME_META } from './meta';
@@ -50,7 +50,11 @@ describe('🧟 Zombie Outbreak — Arcade UI, Security Isolation & Classroom Flo
 
   it('SECURITY: unmounts private console when closed and never leaks secretWord, secret_zombie, Patient Zero, or Alpha to Projector DOM or localStorage', () => {
     const { container } = render(
-      <ZombieOutbreak ctx={makeCtx({ gid: 'g5' })} initialUnitId="u8" />
+      <ZombieOutbreak
+        ctx={makeCtx({ gid: 'g5' })}
+        initialUnitId="u8"
+        initialShowInstructions={false}
+      />
     );
 
     // 1. By default, Private Secret Console is NOT mounted in the DOM
@@ -94,7 +98,11 @@ describe('🧟 Zombie Outbreak — Arcade UI, Security Isolation & Classroom Flo
   it('SECURITY: dual-window Projector-Only mode renders read-only public display with zero teacher controls, and projector seats do not mutate state', () => {
     // First populate public state via host
     const { unmount } = render(
-      <ZombieOutbreak ctx={makeCtx({ gid: 'g5' })} initialUnitId="u8" />
+      <ZombieOutbreak
+        ctx={makeCtx({ gid: 'g5' })}
+        initialUnitId="u8"
+        initialShowInstructions={false}
+      />
     );
     unmount();
 
@@ -119,7 +127,13 @@ describe('🧟 Zombie Outbreak — Arcade UI, Security Isolation & Classroom Flo
   });
 
   it('handles ineligible unit (g8/u1) with clear warning and unlocks game via one-click Grade Mix or confirmed Teacher Override', () => {
-    render(<ZombieOutbreak ctx={makeCtx({ gid: 'g8', grade: 8 })} initialUnitId="u1" />);
+    render(
+      <ZombieOutbreak
+        ctx={makeCtx({ gid: 'g8', grade: 8 })}
+        initialUnitId="u1"
+        initialShowInstructions={false}
+      />
+    );
 
     // g8/u1 is practice_only in unit-only mode
     expect(screen.getByTestId('zo-ineligible-unit-warning')).toBeInTheDocument();
@@ -132,7 +146,13 @@ describe('🧟 Zombie Outbreak — Arcade UI, Security Isolation & Classroom Flo
   });
 
   it('enforces Teacher Override preview and confirmation checkbox before unlocking an unsupported unit (g3/u1)', () => {
-    render(<ZombieOutbreak ctx={makeCtx({ gid: 'g3', grade: 3 })} initialUnitId="u1" />);
+    render(
+      <ZombieOutbreak
+        ctx={makeCtx({ gid: 'g3', grade: 3 })}
+        initialUnitId="u1"
+        initialShowInstructions={false}
+      />
+    );
 
     expect(screen.getByTestId('zo-ineligible-unit-warning')).toBeInTheDocument();
     expect(screen.getByTestId('zo-quick-start-btn')).toBeDisabled();
@@ -174,6 +194,7 @@ describe('🧟 Zombie Outbreak — Arcade UI, Security Isolation & Classroom Flo
       <ZombieOutbreak
         ctx={makeCtx({ gid: 'g5', finish: finishSpy })}
         initialUnitId="u8"
+        initialShowInstructions={false}
       />
     );
 
@@ -255,13 +276,19 @@ describe('🧟 Zombie Outbreak — Arcade UI, Security Isolation & Classroom Flo
   });
 
   it('tests Cloak avoidance, Freeze, Antidote cure, Zombie Outbreak power-ups, Teacher Control Lock, and Victory banner in UI', () => {
-    render(<ZombieOutbreak ctx={makeCtx({ gid: 'g5' })} initialUnitId="u8" />);
+    render(
+      <ZombieOutbreak
+        ctx={makeCtx({ gid: 'g5' })}
+        initialUnitId="u8"
+        initialShowInstructions={false}
+      />
+    );
 
-    // Open private console, set a 2x2 grid (4 seats), lock & start
+    // Set class size to 4 students, open private console, lock & start
+    fireEvent.change(screen.getByTestId('zo-student-count-input'), {
+      target: { value: '4' },
+    });
     fireEvent.click(screen.getByTestId('zo-toggle-private-console'));
-    const numberInputs = screen.getByTestId('zo-private-secret-console').querySelectorAll('input[type="number"]');
-    fireEvent.change(numberInputs[0], { target: { value: '2' } }); // rows = 2
-    fireEvent.change(numberInputs[1], { target: { value: '2' } }); // cols = 2
     fireEvent.click(screen.getByTestId('zo-lock-and-start-btn'));
 
     // Test Teacher Control Lock toggle
@@ -335,7 +362,11 @@ describe('🧟 Zombie Outbreak — Arcade UI, Security Isolation & Classroom Flo
     expect(formatPowerUpLabel('shield')).toBe('🛡️ Shield');
 
     const { unmount } = render(
-      <ZombieOutbreak ctx={makeCtx({ gid: 'g5' })} initialUnitId="u8" />
+      <ZombieOutbreak
+        ctx={makeCtx({ gid: 'g5' })}
+        initialUnitId="u8"
+        initialShowInstructions={false}
+      />
     );
 
     // Rename Seat #1 to "Haruka" and start game
@@ -386,5 +417,184 @@ describe('🧟 Zombie Outbreak — Arcade UI, Security Isolation & Classroom Flo
     expect(projSeat1.getAttribute('data-display-role')).toBe('revealed_zombie');
     expect(container.innerHTML).not.toContain('artist');
     expect(container.innerHTML).not.toContain('isPatientZero');
+  });
+
+  it('supports editable student counts (20, 32, 40, 60, 100), validates invalid input, updates infection %, and locks during active round with safe reset', () => {
+    render(
+      <ZombieOutbreak
+        ctx={makeCtx({ gid: 'g5' })}
+        initialUnitId="u8"
+        initialShowInstructions={false}
+      />
+    );
+
+    const countInput = screen.getByTestId('zo-student-count-input') as HTMLInputElement;
+    const grid = () => screen.getByTestId('zo-seating-grid');
+
+    // Default 20 seats, 1 Patient Zero -> round(1/20 * 100) = 5%
+    expect(countInput.value).toBe('20');
+    expect(grid().getAttribute('data-seat-count')).toBe('20');
+    expect(grid().querySelectorAll('.zo-seat').length).toBe(20);
+    expect(screen.getByTestId('zo-projector-display').textContent).toContain('5% Infected');
+
+    // Test 32, 40, 60, and 100 students
+    const cases: [number, number][] = [
+      [32, Math.round((1 / 32) * 100)],
+      [40, Math.round((1 / 40) * 100)],
+      [60, Math.round((1 / 60) * 100)],
+      [100, Math.round((1 / 100) * 100)],
+    ];
+    for (const [count, expectedPct] of cases) {
+      fireEvent.change(countInput, { target: { value: String(count) } });
+      expect(screen.queryByTestId('zo-student-count-error')).toBeNull();
+      expect(grid().getAttribute('data-seat-count')).toBe(String(count));
+      expect(grid().querySelectorAll('.zo-seat').length).toBe(count);
+      expect(screen.getByTestId('zo-select-seat-a').querySelectorAll('option').length).toBe(count);
+      expect(screen.getByTestId('zo-select-seat-b').querySelectorAll('option').length).toBe(count);
+      expect(screen.getByTestId('zo-projector-display').textContent).toContain(
+        `${expectedPct}% Infected`
+      );
+    }
+
+    // Invalid inputs (0, negative, decimal, <2) show error and preserve last valid roster (100)
+    for (const bad of ['0', '-5', '12.5', '1', '']) {
+      fireEvent.change(countInput, { target: { value: bad } });
+      expect(screen.getByTestId('zo-student-count-error')).toBeInTheDocument();
+      expect(screen.getByTestId('zo-quick-start-btn')).toBeDisabled();
+      expect(grid().querySelectorAll('.zo-seat').length).toBe(100);
+    }
+
+    // Set valid 32 and start round -> locks student count input
+    fireEvent.change(countInput, { target: { value: '32' } });
+    expect(screen.queryByTestId('zo-student-count-error')).toBeNull();
+    fireEvent.click(screen.getByTestId('zo-quick-start-btn'));
+    expect(countInput).toBeDisabled();
+    expect(screen.getByTestId('zo-student-count-locked')).toBeInTheDocument();
+
+    // Safe reset unlocks class size editing again
+    fireEvent.click(screen.getByTestId('zo-reset-for-count-btn'));
+    expect(countInput).not.toBeDisabled();
+    fireEvent.change(countInput, { target: { value: '40' } });
+    expect(grid().querySelectorAll('.zo-seat').length).toBe(40);
+  });
+
+  it('displays bilingual EN+JA student instructions before entering the game, leaks zero secrets, and lets users revisit instructions', () => {
+    const { container } = render(
+      <ZombieOutbreak ctx={makeCtx({ gid: 'g5' })} initialUnitId="u8" />
+    );
+
+    // Shown by default before entering the game
+    const intro = screen.getByTestId('zo-instructions-screen');
+    expect(intro).toBeInTheDocument();
+    expect(screen.queryByTestId('zo-projector-display')).toBeNull();
+
+    // All 5 bilingual sections present
+    expect(intro.textContent).toContain('Your Mission');
+    expect(intro.textContent).toContain('ミッション');
+    expect(intro.textContent).toContain('How to Play');
+    expect(intro.textContent).toContain('あそび方');
+    expect(intro.textContent).toContain('Stay Safe');
+    expect(intro.textContent).toContain('生き残ろう');
+    expect(intro.textContent).toContain('Power-Ups');
+    expect(intro.textContent).toContain('パワーアップ');
+    expect(intro.textContent).toContain('How to Win');
+    expect(intro.textContent).toContain('勝利条件');
+
+    // SECURITY: zero secret info leaked on instructions screen
+    expect(container.innerHTML).not.toContain('secret_zombie');
+    expect(container.innerHTML).not.toContain('isPatientZero');
+    expect(container.innerHTML).not.toContain('isAlpha');
+    expect(container.innerHTML).not.toContain('artist');
+
+    // Click START GAME -> enters the game
+    fireEvent.click(screen.getByTestId('zo-intro-start-btn'));
+    expect(screen.queryByTestId('zo-instructions-screen')).toBeNull();
+    expect(screen.getByTestId('zo-projector-display')).toBeInTheDocument();
+
+    // Revisit instructions anytime without losing state
+    fireEvent.click(screen.getByTestId('zo-open-instructions-btn'));
+    expect(screen.getByTestId('zo-instructions-screen')).toBeInTheDocument();
+    expect(screen.getByTestId('zo-intro-start-btn').textContent).toContain('Back to Game');
+    fireEvent.click(screen.getByTestId('zo-intro-start-btn'));
+    expect(screen.getByTestId('zo-projector-display')).toBeInTheDocument();
+  });
+
+  it('supports adjustable timer presets (3, 5, 7, 10 min) and custom duration, locks during round, pauses/resumes accurately, ends game at 0:00, and resets cleanly', () => {
+    vi.useFakeTimers();
+    try {
+      render(
+        <ZombieOutbreak
+          ctx={makeCtx({ gid: 'g5' })}
+          initialUnitId="u8"
+          initialShowInstructions={false}
+        />
+      );
+
+      const timerDisplay = () => screen.getByLabelText('Countdown timer').textContent;
+      const customInput = screen.getByTestId('zo-timer-custom-input') as HTMLInputElement;
+
+      // Default 5:00
+      expect(timerDisplay()).toContain('5:00');
+      expect(customInput.value).toBe('5');
+
+      // Test presets 3, 7, 10 min
+      fireEvent.click(screen.getByTestId('zo-timer-preset-3'));
+      expect(timerDisplay()).toContain('3:00');
+      fireEvent.click(screen.getByTestId('zo-timer-preset-7'));
+      expect(timerDisplay()).toContain('7:00');
+      fireEvent.click(screen.getByTestId('zo-timer-preset-10'));
+      expect(timerDisplay()).toContain('10:00');
+
+      // Invalid custom durations rejected
+      for (const bad of ['0', '-2', '2.5']) {
+        fireEvent.change(customInput, { target: { value: bad } });
+        expect(screen.getByTestId('zo-timer-error')).toBeInTheDocument();
+        expect(screen.getByTestId('zo-quick-start-btn')).toBeDisabled();
+      }
+
+      // Set short custom duration: 1 min (1:00)
+      fireEvent.change(customInput, { target: { value: '1' } });
+      expect(screen.queryByTestId('zo-timer-error')).toBeNull();
+      expect(timerDisplay()).toContain('1:00');
+
+      // Start round -> timer controls locked
+      fireEvent.click(screen.getByTestId('zo-quick-start-btn'));
+      expect(customInput).toBeDisabled();
+      expect(screen.getByTestId('zo-timer-preset-3')).toBeDisabled();
+
+      // Advance 10s -> 0:50
+      act(() => {
+        vi.advanceTimersByTime(10000);
+      });
+      expect(timerDisplay()).toContain('0:50');
+
+      // Pause -> advance 10s -> still 0:50
+      fireEvent.click(screen.getByTestId('zo-pause-btn'));
+      act(() => {
+        vi.advanceTimersByTime(10000);
+      });
+      expect(timerDisplay()).toContain('0:50');
+
+      // Resume -> advance remaining 50s -> reaches 0:00 & triggers Humanity Victory!
+      fireEvent.click(screen.getByTestId('zo-pause-btn'));
+      act(() => {
+        vi.advanceTimersByTime(50000);
+      });
+      expect(timerDisplay()).toContain('0:00');
+      expect(screen.getByTestId('zo-victory-banner').textContent).toContain(
+        'HUMANITY SURVIVED CLASSROOM LOCKDOWN!'
+      );
+
+      // Reset -> restores selected 1:00 and unlocks timer controls
+      fireEvent.click(screen.getByTestId('zo-restart-btn'));
+      expect(timerDisplay()).toContain('1:00');
+      expect(customInput).not.toBeDisabled();
+
+      // Can switch back to 5 min
+      fireEvent.click(screen.getByTestId('zo-timer-preset-5'));
+      expect(timerDisplay()).toContain('5:00');
+    } finally {
+      vi.useRealTimers();
+    }
   });
 });

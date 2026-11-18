@@ -4,10 +4,20 @@
   display: flex;
   flex-direction: column;
   gap: 16px;
+  width: 100%;
   max-width: 1120px;
   margin: 0 auto;
   padding: 8px 4px 28px;
   font-family: inherit;
+  box-sizing: border-box;
+  min-width: 0;
+  overflow-x: clip;
+}
+
+.zo-shell *,
+.zo-shell *::before,
+.zo-shell *::after {
+  box-sizing: border-box;
 }
 
 /* ---------- 4-Level Outbreak Atmosphere ---------- */
@@ -55,8 +65,11 @@
 
 .zo-brand {
   display: flex;
+  flex-wrap: wrap;
   align-items: center;
-  gap: 10px;
+  gap: 8px 10px;
+  min-width: 0;
+  max-width: 100%;
 }
 
 .zo-logo {
@@ -77,6 +90,9 @@
   border-radius: 999px;
   font-size: 0.85rem;
   font-weight: 800;
+  line-height: 1.25;
+  max-width: 100%;
+  white-space: normal;
   background: #ffffff;
   color: #1e293b;
   box-shadow:
@@ -140,7 +156,7 @@
 /* ---------- Target English Dialogue Prompt Banner ---------- */
 .zo-dialogue-card {
   display: grid;
-  grid-template-columns: 1fr auto;
+  grid-template-columns: minmax(0, 1fr) auto;
   align-items: center;
   gap: 14px;
   background: #ffffff;
@@ -156,7 +172,16 @@
 .zo-dialogue-lines {
   display: flex;
   flex-direction: column;
-  gap: 8px;
+  gap: 10px;
+  min-width: 0;
+}
+
+.zo-dialogue-mascot {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 0;
+  max-width: 100%;
 }
 
 .zo-q-line,
@@ -164,10 +189,12 @@
   display: flex;
   flex-wrap: wrap;
   align-items: center;
-  gap: 10px;
+  gap: 8px 10px;
   font-size: 1.15rem;
   font-weight: 800;
   color: #0f172a;
+  line-height: 1.3;
+  overflow-wrap: anywhere;
 }
 
 .zo-role-pill {
@@ -197,8 +224,10 @@
 /* ---------- Clay Classroom Seating Grid ---------- */
 .zo-grid {
   display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(112px, 1fr));
   gap: 10px;
   margin-bottom: 16px;
+  width: 100%;
 }
 
 .zo-seat {
@@ -207,6 +236,7 @@
   flex-direction: column;
   align-items: center;
   justify-content: center;
+  min-width: 0;
   min-height: 78px;
   padding: 8px 6px;
   border-radius: 18px;
@@ -297,15 +327,17 @@
 
 .zo-matchup {
   display: flex;
+  flex-wrap: wrap;
   align-items: center;
   justify-content: center;
-  gap: 16px;
+  gap: 8px 14px;
   font-size: 1.15rem;
   font-weight: 900;
   padding: 10px;
   background: #fffbeb;
   border-radius: 16px;
   margin-bottom: 10px;
+  text-align: center;
 }
 
 .zo-vs {
@@ -323,6 +355,83 @@
   padding: 16px 18px;
   border: 2.5px solid #cbd5e1;
   box-shadow: 0 6px 16px rgba(15, 23, 42, 0.08);
+  min-width: 0;
+}
+
+.zo-teacher-dock label,
+.zo-secret-console label {
+  max-width: 100%;
+  min-width: 0;
+}
+
+.zo-teacher-dock select,
+.zo-teacher-dock input[type="text"],
+.zo-secret-console select,
+.zo-secret-console input[type="text"],
+.zo-secret-console input[type="number"] {
+  color: #0f172a;
+  background: #ffffff;
+  border: 1.5px solid #94a3b8;
+  border-radius: 10px;
+  padding: 6px 10px;
+  min-height: 38px;
+  font-weight: 700;
+  max-width: 100%;
+  min-width: 0;
+}
+
+.zo-count-control,
+.zo-inline-field {
+  display: inline-flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px 8px;
+  font-weight: 800;
+  max-width: 100%;
+}
+
+.zo-count-input {
+  width: 82px;
+  min-height: 38px;
+  padding: 6px 10px;
+  border-radius: 10px;
+  border: 2px solid #94a3b8;
+  font-weight: 800;
+  font-size: 1rem;
+  color: #0f172a;
+  background: #ffffff;
+}
+
+.zo-count-input:disabled {
+  background: #e2e8f0;
+  color: #475569;
+  cursor: not-allowed;
+}
+
+.zo-count-locked {
+  display: inline-flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  font-size: 0.86rem;
+  font-weight: 800;
+  color: #475569;
+}
+
+.zo-btn-compact {
+  padding: 5px 10px;
+  font-size: 0.84rem;
+}
+
+.zo-field-error {
+  margin: 0 0 10px;
+  font-size: 0.86rem;
+  font-weight: 800;
+  color: #b91c1c;
+}
+
+.zo-field-error-dark {
+  color: #fca5a5;
 }
 
 .zo-secret-console {
@@ -333,23 +442,13 @@
   border: 3px solid #818cf8;
   box-shadow: 0 12px 30px rgba(15, 23, 42, 0.35);
   margin-top: 12px;
+  min-width: 0;
 }
 
 .zo-secret-console h3,
 .zo-secret-console h4 {
   color: #e0e7ff;
   margin: 0 0 8px;
-}
-
-.zo-secret-console select,
-.zo-secret-console input[type="text"],
-.zo-secret-console input[type="number"] {
-  color: #0f172a;
-  background: #ffffff;
-  border: 1.5px solid #94a3b8;
-  border-radius: 8px;
-  padding: 4px 8px;
-  font-weight: 700;
 }
 
 .zo-secret-console .u-btn:not(.u-main) {
@@ -363,6 +462,26 @@
   border-radius: 16px;
   padding: 12px 16px;
   margin: 10px 0;
+  min-width: 0;
+}
+
+.zo-pz-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(136px, 1fr));
+  gap: 8px;
+  max-height: 240px;
+  overflow-y: auto;
+  padding: 4px 2px;
+  margin-bottom: 12px;
+}
+
+.zo-pz-grid .u-btn {
+  width: 100%;
+  justify-content: center;
+  text-align: center;
+  white-space: normal;
+  font-size: 0.84rem;
+  padding: 6px 8px;
 }
 
 .zo-section-row {
@@ -371,6 +490,13 @@
   align-items: center;
   gap: 10px;
   margin-bottom: 12px;
+  min-width: 0;
+}
+
+.zo-section-row .u-btn {
+  max-width: 100%;
+  white-space: normal;
+  text-align: center;
 }
 
 .zo-card-box {
@@ -379,6 +505,7 @@
   padding: 12px 14px;
   border: 2px solid #e2e8f0;
   margin-bottom: 12px;
+  min-width: 0;
 }
 
 .zo-provenance {
@@ -413,6 +540,7 @@
   padding: 12px 16px;
   border-radius: 16px;
   margin-bottom: 12px;
+  overflow-wrap: anywhere;
 }
 
 .zo-victory {
@@ -422,6 +550,374 @@
   background: #ffffff;
   border: 3px solid #f59e0b;
   margin-bottom: 16px;
+}
+
+/* ---------- Responsive Breakpoints (Tablets & Pixel Phones) ---------- */
+@media (max-width: 900px) {
+  .zo-grid {
+    grid-template-columns: repeat(auto-fill, minmax(96px, 1fr));
+  }
+}
+
+@media (max-width: 680px) {
+  .zo-dialogue-card {
+    grid-template-columns: 1fr;
+    gap: 12px;
+    padding: 12px 14px;
+    border-radius: 18px;
+  }
+
+  .zo-dialogue-mascot {
+    justify-content: flex-start;
+  }
+
+  .zo-dialogue-mascot .tsu {
+    max-width: 100%;
+  }
+
+  .zo-dialogue-mascot .tsu-bub {
+    max-width: calc(100vw - 140px);
+    white-space: normal;
+  }
+
+  .zo-q-line,
+  .zo-a-line {
+    font-size: 1rem;
+    gap: 6px 8px;
+  }
+}
+
+@media (max-width: 520px) {
+  .zo-shell {
+    gap: 12px;
+    padding: 4px 0 24px;
+  }
+
+  .zo-projector {
+    padding: 12px;
+    border-radius: 18px;
+  }
+
+  .zo-topbar {
+    gap: 8px;
+    margin-bottom: 10px;
+  }
+
+  .zo-logo {
+    font-size: 1.12rem;
+  }
+
+  .zo-badge {
+    font-size: 0.78rem;
+    padding: 4px 10px;
+  }
+
+  .zo-timer {
+    font-size: 1.05rem;
+    padding: 5px 12px;
+    border-radius: 12px;
+  }
+
+  .zo-meter-wrap {
+    padding: 8px 10px;
+    margin-bottom: 12px;
+  }
+
+  .zo-meter-labels {
+    font-size: 0.78rem;
+    gap: 8px;
+  }
+
+  .zo-grid {
+    grid-template-columns: repeat(auto-fill, minmax(84px, 1fr));
+    gap: 8px;
+    margin-bottom: 12px;
+  }
+
+  .zo-seat {
+    min-height: 70px;
+    padding: 6px 4px;
+    border-radius: 14px;
+  }
+
+  .zo-seat-icon {
+    font-size: 1.2rem;
+  }
+
+  .zo-seat-name {
+    font-size: 0.78rem;
+  }
+
+  .zo-seat-badges {
+    font-size: 0.7rem;
+  }
+
+  .zo-arena {
+    padding: 12px;
+    border-radius: 16px;
+  }
+
+  .zo-matchup {
+    font-size: 1rem;
+    padding: 8px;
+  }
+
+  .zo-teacher-dock,
+  .zo-secret-console {
+    padding: 12px;
+    border-radius: 18px;
+  }
+
+  .zo-secret-word-box,
+  .zo-card-box {
+    padding: 10px 12px;
+    border-radius: 14px;
+  }
+
+  .zo-section-row {
+    gap: 8px;
+  }
+
+  .zo-section-row .u-btn {
+    min-height: 40px;
+    font-size: 0.9rem;
+  }
+
+  .zo-teacher-dock select,
+  .zo-secret-console select,
+  .zo-secret-console input[type="text"] {
+    width: 100%;
+  }
+
+  .zo-inline-field {
+    width: 100%;
+    justify-content: space-between;
+  }
+
+  .zo-inline-field select {
+    flex: 1 1 140px;
+  }
+
+  .zo-pz-grid {
+    grid-template-columns: repeat(auto-fill, minmax(112px, 1fr));
+  }
+}
+
+@media (max-width: 370px) {
+  .zo-grid {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 7px;
+  }
+}
+
+@media (max-height: 500px) and (orientation: landscape) {
+  .zo-projector {
+    padding: 12px 14px;
+  }
+
+  .zo-grid {
+    grid-template-columns: repeat(auto-fill, minmax(92px, 1fr));
+    gap: 8px;
+  }
+
+  .zo-seat {
+    min-height: 66px;
+  }
+}
+
+/* ---------- Adjustable Timer Setup Controls ---------- */
+.zo-timer-setup-row {
+  padding-top: 8px;
+  border-top: 1px dashed #cbd5e1;
+}
+
+.zo-timer-setup-label {
+  font-weight: 800;
+  color: #1e293b;
+}
+
+.zo-timer-presets {
+  display: inline-flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  max-width: 100%;
+}
+
+/* ---------- Bilingual Student Instructions Screen (Clay / Bubbly Style) ---------- */
+.zo-intro {
+  background: linear-gradient(180deg, #f0fdf4 0%, #e0f2fe 55%, #fef9c3 100%);
+  border-radius: 28px;
+  padding: 22px 22px 26px;
+  border: 3px solid #86efac;
+  box-shadow:
+    0 14px 32px rgba(15, 23, 42, 0.12),
+    inset 0 3px 0 rgba(255, 255, 255, 0.9),
+    inset 0 -4px 0 rgba(15, 23, 42, 0.08);
+}
+
+.zo-intro-hero {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 16px;
+  background: rgba(255, 255, 255, 0.88);
+  border-radius: 22px;
+  padding: 16px 20px;
+  margin-bottom: 18px;
+  border: 2.5px solid #bbf7d0;
+  box-shadow: 0 6px 0 rgba(15, 23, 42, 0.07), inset 0 2px 0 #ffffff;
+}
+
+.zo-intro-kicker {
+  display: inline-block;
+  font-size: 0.78rem;
+  font-weight: 900;
+  letter-spacing: 0.04em;
+  padding: 4px 12px;
+  border-radius: 999px;
+  background: #dcfce7;
+  color: #166534;
+  border: 1.5px solid #86efac;
+  margin-bottom: 6px;
+}
+
+.zo-intro-title {
+  margin: 0 0 6px;
+  font-size: clamp(1.45rem, 3.8vw, 2.05rem);
+  font-weight: 900;
+  line-height: 1.15;
+  color: #0f172a;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 6px 12px;
+}
+
+.zo-intro-title-ja {
+  font-size: clamp(1rem, 2.6vw, 1.25rem);
+  font-weight: 800;
+  color: #15803d;
+}
+
+.zo-intro-lead {
+  margin: 0;
+  font-size: 1rem;
+  font-weight: 800;
+  color: #334155;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.zo-intro-lead span {
+  font-size: 0.92rem;
+  color: #475569;
+  font-weight: 700;
+}
+
+.zo-intro-mascot {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.zo-intro-steps {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+  gap: 14px;
+  margin-bottom: 22px;
+}
+
+.zo-intro-card {
+  background: #ffffff;
+  border-radius: 20px;
+  padding: 15px 16px;
+  border: 2.5px solid #cbd5e1;
+  box-shadow:
+    0 6px 0 rgba(15, 23, 42, 0.08),
+    inset 0 2px 0 #ffffff;
+}
+
+.zo-intro-c1 { border-color: #86efac; background: linear-gradient(180deg, #ffffff 0%, #f0fdf4 100%); }
+.zo-intro-c2 { border-color: #93c5fd; background: linear-gradient(180deg, #ffffff 0%, #eff6ff 100%); }
+.zo-intro-c3 { border-color: #fcd34d; background: linear-gradient(180deg, #ffffff 0%, #fffbeb 100%); }
+.zo-intro-c4 { border-color: #c4b5fd; background: linear-gradient(180deg, #ffffff 0%, #f5f3ff 100%); }
+.zo-intro-c5 { border-color: #fca5a5; background: linear-gradient(180deg, #ffffff 0%, #fef2f2 100%); }
+
+.zo-intro-card h3 {
+  margin: 0 0 8px;
+  font-size: 1.05rem;
+  font-weight: 900;
+  color: #0f172a;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 4px 8px;
+}
+
+.zo-intro-card h3 .zo-ja {
+  font-size: 0.88rem;
+  font-weight: 800;
+  color: #475569;
+}
+
+.zo-intro-card p {
+  margin: 0 0 6px;
+  font-size: 0.92rem;
+  line-height: 1.45;
+  color: #1e293b;
+}
+
+.zo-intro-card .zo-ja-p {
+  margin: 0;
+  font-size: 0.86rem;
+  line-height: 1.5;
+  color: #334155;
+  padding-top: 6px;
+  border-top: 1px dashed rgba(148, 163, 184, 0.45);
+}
+
+.zo-intro-actions {
+  display: flex;
+  justify-content: center;
+}
+
+.zo-intro-start {
+  font-size: 1.18rem;
+  padding: 14px 28px;
+  border-radius: 999px;
+  min-height: 52px;
+  max-width: 100%;
+  white-space: normal;
+  text-align: center;
+}
+
+@media (max-width: 680px) {
+  .zo-intro {
+    padding: 14px 12px 18px;
+    border-radius: 20px;
+  }
+
+  .zo-intro-hero {
+    grid-template-columns: 1fr;
+    padding: 14px;
+    border-radius: 18px;
+  }
+
+  .zo-intro-mascot {
+    justify-content: flex-start;
+  }
+
+  .zo-intro-steps {
+    grid-template-columns: 1fr;
+    gap: 10px;
+  }
+
+  .zo-intro-start {
+    width: 100%;
+    font-size: 1.05rem;
+    padding: 12px 18px;
+  }
 }
 
 @media (prefers-reduced-motion: reduce) {

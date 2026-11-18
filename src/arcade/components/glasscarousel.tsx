@@ -54,32 +54,6 @@ function appleTouch(): boolean { try { const n: any = navigator; return /iPad|iP
 /** v50: light look on Apple touch devices and slow tablets; ?lite=1 / ?lite=0 in the address wins */
 function liteLook(): boolean { try { const q = new URLSearchParams(location.search).get('lite'); if (q === '1') return true; if (q === '0') return false; } catch { /* ignore */ } return appleTouch() || lowEnd(); }
 function lowEnd(): boolean { try { const n: any = navigator; return (n.hardwareConcurrency || 8) <= 4 || (n.deviceMemory || 8) <= 3; } catch { return false; } }
-/* backdrop-filter: url(#svg) only renders in Chromium (Chrome, Edge, Chromebooks); Safari/iPad and Firefox get the lite lens */
-function isChromium(): boolean { try { const n: any = navigator; const ua = String(n.userAgent || ''); if (/iPhone|iPad|CriOS|FxiOS/.test(ua)) return false; return !!(n.userAgentData && n.userAgentData.brands && n.userAgentData.brands.some((b: any) => /Chromium|Google Chrome|Microsoft Edge/.test(b.brand))) || /Chrome\//.test(ua); } catch { return false; } }
-
-/* ---------- the glass lens: one displacement map per lens size (cached) ---------- */
-let lensSeq = 0;
-function lensMap(w: number, h: number, r: number, bevel: number): string {
-  const c = document.createElement('canvas'); c.width = w; c.height = h;
-  const g = c.getContext('2d'); if (!g) return '';
-  const img = g.createImageData(w, h); const d = img.data;
-  for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) {
-    /* signed distance to a rounded rectangle (negative = inside) and its outward normal */
-    const qx = Math.abs(x + 0.5 - w / 2) - (w / 2 - r), qy = Math.abs(y + 0.5 - h / 2) - (h / 2 - r);
-    const ox = Math.max(qx, 0), oy = Math.max(qy, 0);
-    const dist = Math.hypot(ox, oy) + Math.min(Math.max(qx, qy), 0) - r;
-    let nx = 0, ny = 0;
-    if (qx > 0 && qy > 0) { const l = Math.hypot(ox, oy) || 1; nx = ox / l; ny = oy / l; }
-    else if (qx > qy) nx = 1; else ny = 1;
-    nx *= Math.sign(x + 0.5 - w / 2) || 1; ny *= Math.sign(y + 0.5 - h / 2) || 1;
-    const t = clamp(-dist / bevel, 0, 1);          // 0 at the rim, 1 deep inside
-    const k = dist > 0 ? 0 : Math.pow(1 - t, 2.2);  // strong bend only near the rim (a thick glass slab)
-    const i = (y * w + x) * 4;
-    d[i] = 128 - nx * k * 127; d[i + 1] = 128 - ny * k * 127; d[i + 2] = 128; d[i + 3] = 255;
-  }
-  g.putImageData(img, 0, 0);
-  return c.toDataURL('image/png');
-}
 
 type Dims = { cw: number; ch: number; sp: number; stageH: number };
 function measure(width: number): Dims {
@@ -101,13 +75,28 @@ export function GlassCarousel({ items, id, start = 0, label }: { items: GcItem[]
   const [dims, setDims] = useState<Dims>({ cw: 220, ch: 300, sp: 190, stageH: 356 });
   const [idx, setIdx] = useState(0);
   const [open, setOpen] = useState(false);
-  const [flat, setFlat] = useState(false); // after the flip: the open card is drawn flat (phones can't scroll inside a card turned in 3D)
-  useEffect(() => { if (!open) { setFlat(false); return undefined; } const t = setTimeout(() => setFlat(true), 640); return () => clearTimeout(t); }, [open]);
-  const [fancy, setFancy] = useState(false);  // SVG lens on/off (Chromium, not low-end)
+  const [flat, setFlat] = useState(false);
+  const [flipping, setFlipping] = useState(false);
   const [lite, setLite] = useState(false);     // v50 light look (iPad / slow tablets)
   const idxRef = useRef(0);                    // the card the caption shows (so a frame in the middle of a move does not call setState again)
-  const [lens, setLens] = useState({ id: '', url: '', w: 0, h: 0 });
   const rm = useRef(false);
+
+  /* Track flip animation window so clicks during a flip never accidentally navigate,
+     and flatten the settled open card so Android Chrome scrolls the unit list smoothly. */
+  useEffect(() => {
+    if (rm.current) {
+      setFlipping(false);
+      setFlat(open);
+      return undefined;
+    }
+    setFlipping(true);
+    if (!open) setFlat(false);
+    const t = window.setTimeout(() => {
+      setFlipping(false);
+      if (open) setFlat(true);
+    }, 480);
+    return () => window.clearTimeout(t);
+  }, [open]);
 
   /* start index: remembered per carousel, else the given one */
   useLayoutEffect(() => {
@@ -115,7 +104,7 @@ export function GlassCarousel({ items, id, start = 0, label }: { items: GcItem[]
     const saved = items.findIndex(it => it.key === store.get<string>('gc.k.' + id, ''));  // remembered by card key (lists differ for students)
     const s0 = clamp(saved >= 0 ? saved : start, 0, Math.max(0, n - 1));
     const S = sim.current; S.pos = s0; S.target = s0; S.vel = 0; idxRef.current = s0; setIdx(s0);
-    setFancy(isChromium() && !lowEnd() && !rm.current); setLite(liteLook());
+    setLite(liteLook());
   }, [id]); // eslint-disable-line react-hooks/exhaustive-deps
 
   /* size from the container width */
@@ -127,14 +116,6 @@ export function GlassCarousel({ items, id, start = 0, label }: { items: GcItem[]
     try { ro = new ResizeObserver(upd); ro.observe(el); } catch { window.addEventListener('resize', upd); }
     return () => { if (ro) ro.disconnect(); else window.removeEventListener('resize', upd); };
   }, []);
-
-  /* lens displacement map for this card size */
-  useEffect(() => {
-    if (!fancy) return;
-    const w = dims.cw + 22, h = dims.ch + 22;
-    const t = setTimeout(() => { try { setLens({ id: 'gcLens' + (++lensSeq), url: lensMap(w, h, 30, Math.min(34, w * 0.14)), w, h }); } catch { setFancy(false); } }, 30);
-    return () => clearTimeout(t);
-  }, [fancy, dims.cw, dims.ch]);
 
   /* paint every card from pos/vel (no React render) */
   const paint = () => {
@@ -190,7 +171,7 @@ export function GlassCarousel({ items, id, start = 0, label }: { items: GcItem[]
   /* pointer: drag / flick; a tap with no movement = select or open */
   const onDown = (e: React.PointerEvent) => {
     if (e.button !== 0 && e.pointerType === 'mouse') return;
-    if ((e.target as HTMLElement).closest('.gc-go,.gc-flat .gc-back-scroll')) return;
+    if ((e.target as HTMLElement).closest('.gc-go,.gc-ubtn,.gc-flip-btn,.gc-flip-back,.gc-open .gc-back-scroll')) return;
     const S = sim.current;
     S.drag = { x: e.clientX, y: e.clientY, p0: S.pos, t: performance.now(), moved: false, lastX: e.clientX, lastT: performance.now(), v: 0, dirLock: '' };
   };
@@ -215,10 +196,14 @@ export function GlassCarousel({ items, id, start = 0, label }: { items: GcItem[]
     S.vel = clamp(D.v, -18, 18); S.target = clamp(Math.round(proj), 0, n - 1); kick();
   };
   const tapAt = (e: React.PointerEvent) => {
+    if ((e.target as HTMLElement).closest('.gc-go,.gc-ubtn,.gc-flip-btn,.gc-flip-back')) return;
     const el = (e.target as HTMLElement).closest('[data-gci]') as HTMLElement | null; if (!el) return;
     const i = +(el.dataset['gci'] || 0); const S = sim.current;
-    if (i === Math.round(S.target) && Math.abs(S.pos - i) < 0.2) setOpen(o => !o);
-    else goTo(i);
+    if (i === Math.round(S.target) && Math.abs(S.pos - i) < 0.2) {
+      if (!flipping) setOpen(o => !o);
+    } else {
+      goTo(i);
+    }
   };
 
   /* wheel / trackpad */
@@ -257,33 +242,17 @@ export function GlassCarousel({ items, id, start = 0, label }: { items: GcItem[]
 
   if (!n) return null;
   const cur = items[clamp(idx, 0, n - 1)] as GcItem;
-  const lensOn = fancy && !!lens.url;
   return (
-    <div className={'gc' + (open ? ' gc-isopen' : '') + (lensOn ? ' gc-fancy' : '') + (lite ? ' gc-lite' : '')} ref={wrap}
+    <div className={'gc' + (open ? ' gc-isopen' : '') + (lite ? ' gc-lite' : '')} ref={wrap}
       style={{ ['--gc-cw' as any]: dims.cw + 'px', ['--gc-ch' as any]: dims.ch + 'px', ['--gc-stage' as any]: dims.stageH + 'px', ['--gc-c' as any]: cur.color }}
       role="region" aria-roledescription="carousel" aria-label={label}>
-      {lensOn && (
-        <svg className="gc-defs" width="0" height="0" aria-hidden="true" focusable="false">
-          <filter id={lens.id} x="0" y="0" width={lens.w} height={lens.h} filterUnits="userSpaceOnUse" primitiveUnits="userSpaceOnUse" colorInterpolationFilters="sRGB">
-            <feImage href={lens.url} x="0" y="0" width={lens.w} height={lens.h} preserveAspectRatio="none" result="map" />
-            <feDisplacementMap in="SourceGraphic" in2="map" scale="46" xChannelSelector="R" yChannelSelector="G" result="dr" />
-            <feColorMatrix in="dr" type="matrix" values="1 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 1 0" result="r" />
-            <feDisplacementMap in="SourceGraphic" in2="map" scale="40" xChannelSelector="R" yChannelSelector="G" result="dg" />
-            <feColorMatrix in="dg" type="matrix" values="0 0 0 0 0 0 1 0 0 0 0 0 0 0 0 0 0 0 1 0" result="g" />
-            <feDisplacementMap in="SourceGraphic" in2="map" scale="34" xChannelSelector="R" yChannelSelector="G" result="db" />
-            <feColorMatrix in="db" type="matrix" values="0 0 0 0 0 0 0 0 0 0 0 0 1 0 0 0 0 0 1 0" result="b" />
-            <feBlend in="r" in2="g" mode="screen" result="rg" />
-            <feBlend in="rg" in2="b" mode="screen" />
-          </filter>
-        </svg>
-      )}
       <div className="gc-amb" aria-hidden="true"><i /><i /><i /></div>
       <div className="gc-stage" onPointerDown={onDown} onPointerMove={onMove} onPointerUp={onUp} onPointerCancel={() => { const S = sim.current; S.drag = null; S.target = clamp(Math.round(S.pos), 0, n - 1); kick(); }}>
         <div className="gc-floor" aria-hidden="true" />
         {items.map((it, i) => (
-          <div key={it.key} className={'gc-card' + (i === idx ? ' gc-cur' : '') + (i === idx && open ? ' gc-open' : '') + (i === idx && open && flat ? ' gc-flat' : '')} data-gci={i}
+          <div key={it.key} className={'gc-card' + (i === idx ? ' gc-cur' : '') + (i === idx && open ? ' gc-open' : '') + (i === idx && open && flat ? ' gc-flat' : '') + (i === idx && flipping ? ' gc-flipping' : '')} data-gci={i}
             ref={el => { cards.current[i] = el; }} style={{ ['--c' as any]: it.color }}
-            role="button" tabIndex={i === idx ? 0 : -1} aria-label={it.label + (i === idx ? (open ? ', open. ' : '. Tap to open.') : '')} aria-current={i === idx ? 'true' : undefined}
+            role="button" tabIndex={i === idx ? 0 : -1} aria-label={it.label + (i === idx ? (open ? ', open. ' : '. Tap to flip and see units.') : '')} aria-current={i === idx ? 'true' : undefined}
             onKeyDown={e => { if (e.key === 'Enter' && i === idx && open) it.go(); }}>
             <div className="gc-flip">
               <div className="gc-face gc-front">
@@ -291,17 +260,38 @@ export function GlassCarousel({ items, id, start = 0, label }: { items: GcItem[]
                 <div className="gc-content">{it.front}</div>
                 <span className="gc-sheen" aria-hidden="true" />
                 <span className="gc-veil" aria-hidden="true" />
-                {i === idx && <button type="button" className="gc-go gc-go-mini" onClick={e => { e.stopPropagation(); it.go(); }} aria-label={'Open ' + it.label}><Play /></button>}
+                {i === idx && it.back && (
+                  <button
+                    type="button"
+                    className="gc-flip-btn"
+                    onClick={e => { e.stopPropagation(); if (!flipping) setOpen(true); }}
+                    aria-label={'Show units for ' + it.label}
+                  >
+                    🔄 Units
+                  </button>
+                )}
+                {i === idx && <button type="button" className="gc-go gc-go-mini" onClick={e => { e.stopPropagation(); if (!flipping) it.go(); }} aria-label={'Open ' + it.label}><Play /></button>}
               </div>
               <div className="gc-face gc-back" aria-hidden={!(i === idx && open)}>
+                <div className="gc-back-bar">
+                  <button
+                    type="button"
+                    className="gc-flip-back"
+                    tabIndex={i === idx && open ? 0 : -1}
+                    onClick={e => { e.stopPropagation(); if (!flipping) setOpen(false); }}
+                    aria-label="Flip back to front"
+                  >
+                    ↩️ Flip back
+                  </button>
+                </div>
                 <div className="gc-back-scroll">{it.back || it.front}</div>
-                <button type="button" className="gc-go" tabIndex={i === idx && open ? 0 : -1} onClick={e => { e.stopPropagation(); it.go(); }}><Play /> {it.goLabel || 'Let’s go!'}</button>
+                <button type="button" className="gc-go" tabIndex={i === idx && open ? 0 : -1} onClick={e => { e.stopPropagation(); if (!flipping && open) it.go(); }}><Play /> {it.goLabel || 'Let’s go!'}</button>
                 <span className="gc-sheen" aria-hidden="true" />
               </div>
             </div>
           </div>
         ))}
-        <div className={'gc-lens' + (lensOn ? '' : ' gc-lens-lite')} aria-hidden="true" style={lensOn ? { backdropFilter: `url(#${lens.id})`, WebkitBackdropFilter: `url(#${lens.id})` } as any : undefined}>
+        <div className="gc-lens gc-lens-lite" aria-hidden="true">
           <i className="gc-rim" /><i className="gc-spec" />
         </div>
       </div>
