@@ -1,0 +1,390 @@
+// @ts-nocheck -- test file
+import { afterEach, describe, expect, it, vi } from 'vitest';
+import { render, screen, fireEvent, cleanup } from '@testing-library/react';
+import { ZombieOutbreak, PUBLIC_STORE_KEY, formatPowerUpLabel } from './zombiegame';
+import { store } from '../lib/core';
+import { GAME_META } from './meta';
+import { SENTENCE_GAMES } from './sentences';
+import { HELP } from './help';
+
+vi.mock('../lib/speech', () => ({
+  say: () => {},
+  speakLine: () => {},
+  stopSpeech: () => {},
+}));
+vi.mock('../lib/sfx', () => ({
+  sfx: new Proxy({}, { get: () => () => {} }),
+}));
+
+afterEach(() => {
+  cleanup();
+  store.del(PUBLIC_STORE_KEY);
+});
+
+const makeCtx = (over = {}) => ({
+  gid: 'g5',
+  grade: 5,
+  pool: [],
+  all: [],
+  sents: [],
+  choice: 'pic' as const,
+  tv: true,
+  relax: false,
+  speech: false,
+  color: '#22c55e',
+  finish: vi.fn(),
+  record: vi.fn(),
+  ...over,
+});
+
+describe('🧟 Zombie Outbreak — Arcade UI, Security Isolation & Classroom Flow', () => {
+  it('registers Zombie Outbreak in GAME_META, SENTENCE_GAMES, and HELP without breaking existing games', () => {
+    const meta = GAME_META.find(g => g.id === 'zombie');
+    expect(meta).toBeDefined();
+    expect(meta?.name).toBe('Zombie Outbreak');
+    expect(meta?.tab).toBe('Team');
+    expect(SENTENCE_GAMES.zombie).toBeDefined();
+    expect(HELP.zombie).toBeDefined();
+    expect(HELP.zombie.ja).toContain('じゃんけん');
+  });
+
+  it('SECURITY: unmounts private console when closed and never leaks secretWord, secret_zombie, Patient Zero, or Alpha to Projector DOM or localStorage', () => {
+    const { container } = render(
+      <ZombieOutbreak ctx={makeCtx({ gid: 'g5' })} initialUnitId="u8" />
+    );
+
+    // 1. By default, Private Secret Console is NOT mounted in the DOM
+    expect(screen.queryByTestId('zo-private-secret-console')).toBeNull();
+
+    // 2. Projector DOM and serialized localStorage public state must NOT contain secret word ("artist") or secret role markers
+    const projectorEl = screen.getByTestId('zo-projector-display');
+    expect(projectorEl.innerHTML).not.toContain('secret_zombie');
+    expect(projectorEl.innerHTML).not.toContain('isPatientZero');
+    expect(projectorEl.innerHTML).not.toContain('isAlpha');
+    expect(projectorEl.innerHTML).not.toContain('artist');
+
+    // Seat #1 (Patient Zero) is displayed publicly as a normal human
+    const seat1Tile = screen.getByTestId('zo-projector-seat-1');
+    expect(seat1Tile.getAttribute('data-display-role')).toBe('human');
+
+    const storedPubJson = JSON.stringify(store.get(PUBLIC_STORE_KEY, null));
+    expect(storedPubJson).not.toContain('artist');
+    expect(storedPubJson).not.toContain('secret_zombie');
+    expect(storedPubJson).not.toContain('isPatientZero');
+    expect(storedPubJson).not.toContain('isAlpha');
+
+    // 3. Open Private Secret Console -> mounts in DOM -> select "astronaut"
+    fireEvent.click(screen.getByTestId('zo-toggle-private-console'));
+    expect(screen.getByTestId('zo-private-secret-console')).toBeInTheDocument();
+
+    fireEvent.change(screen.getByTestId('zo-secret-word-select'), {
+      target: { value: 'astronaut' },
+    });
+    expect(screen.getByTestId('zo-secret-preview').textContent).toContain(
+      'My hero is an astronaut.'
+    );
+
+    // 4. Click "Lock Secrets & Start Game" -> immediately unmounts Private Console from DOM!
+    fireEvent.click(screen.getByTestId('zo-lock-and-start-btn'));
+    expect(screen.queryByTestId('zo-private-secret-console')).toBeNull();
+    expect(container.innerHTML).not.toContain('astronaut');
+    expect(JSON.stringify(store.get(PUBLIC_STORE_KEY, null))).not.toContain('astronaut');
+  });
+
+  it('SECURITY: dual-window Projector-Only mode renders read-only public display with zero teacher controls, and projector seats do not mutate state', () => {
+    // First populate public state via host
+    const { unmount } = render(
+      <ZombieOutbreak ctx={makeCtx({ gid: 'g5' })} initialUnitId="u8" />
+    );
+    unmount();
+
+    // Now render Projector-Only window
+    render(
+      <ZombieOutbreak
+        ctx={makeCtx({ gid: 'g5' })}
+        initialUnitId="u8"
+        projectorOnly={true}
+      />
+    );
+
+    expect(screen.getByTestId('zo-projector-only-root')).toBeInTheDocument();
+    expect(screen.getByTestId('zo-projector-display')).toBeInTheDocument();
+    expect(screen.queryByTestId('zo-public-safe-teacher-controls')).toBeNull();
+    expect(screen.queryByTestId('zo-private-secret-console')).toBeNull();
+
+    // Clicking a projector seat tile does not start an encounter or mutate state
+    fireEvent.click(screen.getByTestId('zo-projector-seat-1'));
+    fireEvent.click(screen.getByTestId('zo-projector-seat-2'));
+    expect(screen.queryByTestId('zo-active-arena')).toBeNull();
+  });
+
+  it('handles ineligible unit (g8/u1) with clear warning and unlocks game via one-click Grade Mix or confirmed Teacher Override', () => {
+    render(<ZombieOutbreak ctx={makeCtx({ gid: 'g8', grade: 8 })} initialUnitId="u1" />);
+
+    // g8/u1 is practice_only in unit-only mode
+    expect(screen.getByTestId('zo-ineligible-unit-warning')).toBeInTheDocument();
+    expect(screen.getByTestId('zo-quick-start-btn')).toBeDisabled();
+
+    // Switch to Grade Mix -> unlocks G8-B (Singapore, India, Italy)
+    fireEvent.click(screen.getByTestId('zo-switch-grade-mix-btn'));
+    expect(screen.queryByTestId('zo-ineligible-unit-warning')).toBeNull();
+    expect(screen.getByTestId('zo-quick-start-btn')).not.toBeDisabled();
+  });
+
+  it('enforces Teacher Override preview and confirmation checkbox before unlocking an unsupported unit (g3/u1)', () => {
+    render(<ZombieOutbreak ctx={makeCtx({ gid: 'g3', grade: 3 })} initialUnitId="u1" />);
+
+    expect(screen.getByTestId('zo-ineligible-unit-warning')).toBeInTheDocument();
+    expect(screen.getByTestId('zo-quick-start-btn')).toBeDisabled();
+
+    // Open Teacher Override in Secret Console
+    fireEvent.click(screen.getByTestId('zo-open-override-btn'));
+    expect(screen.getByTestId('zo-private-secret-console')).toBeInTheDocument();
+
+    fireEvent.change(screen.getByTestId('zo-override-q-input'), {
+      target: { value: 'Where are you from?' },
+    });
+    fireEvent.change(screen.getByTestId('zo-override-a-input'), {
+      target: { value: 'I am from ___.' },
+    });
+    fireEvent.change(screen.getByTestId('zo-override-secret-input'), {
+      target: { value: 'Japan' },
+    });
+
+    // Preview is shown, but start remains disabled until confirmed!
+    expect(screen.getByTestId('zo-override-preview').textContent).toContain(
+      'I am from Japan.'
+    );
+    expect(screen.getByTestId('zo-lock-and-start-btn')).toBeDisabled();
+
+    // Confirm natural English -> unlocks start!
+    fireEvent.click(screen.getByTestId('zo-override-confirm-checkbox'));
+    expect(screen.getByTestId('zo-lock-and-start-btn')).not.toBeDisabled();
+
+    fireEvent.click(screen.getByTestId('zo-lock-and-start-btn'));
+    expect(screen.queryByTestId('zo-private-secret-console')).toBeNull();
+    expect(screen.getByTestId('zo-public-question').textContent).toBe(
+      'Where are you from?'
+    );
+  });
+
+  it('runs complete classroom flow: Physical Janken, Tie replay, 3-outcome evaluation, Energy, Shield block, Infection, Undo, and Victory', () => {
+    const finishSpy = vi.fn();
+    render(
+      <ZombieOutbreak
+        ctx={makeCtx({ gid: 'g5', finish: finishSpy })}
+        initialUnitId="u8"
+      />
+    );
+
+    // Start game (Seat #1 is secret Patient Zero zombie, Seats #2..#20 are human)
+    fireEvent.click(screen.getByTestId('zo-quick-start-btn'));
+
+    // 1. Start encounter between Seat #1 (secret zombie) and Seat #2 (human)
+    fireEvent.change(screen.getByTestId('zo-select-seat-a'), { target: { value: '1' } });
+    fireEvent.change(screen.getByTestId('zo-select-seat-b'), { target: { value: '2' } });
+    fireEvent.click(screen.getByTestId('zo-start-encounter-btn'));
+    expect(screen.getByTestId('zo-active-arena')).toBeInTheDocument();
+
+    // 2. Test Janken Tie and Replay
+    fireEvent.click(screen.getByTestId('zo-janken-tie'));
+    expect(screen.getByTestId('zo-tie-banner')).toBeInTheDocument();
+    fireEvent.click(screen.getByTestId('zo-janken-replay'));
+    expect(screen.queryByTestId('zo-tie-banner')).toBeNull();
+
+    // 3. Human (Seat #2) wins Physical Janken 3 times to earn 3 Survival Energy for a Shield
+    for (let round = 0; round < 3; round++) {
+      if (round > 0) {
+        fireEvent.click(screen.getByTestId('zo-start-encounter-btn'));
+      }
+      fireEvent.click(screen.getByTestId('zo-janken-win-b')); // Seat #2 wins Janken and answers
+      fireEvent.click(screen.getByTestId('zo-eval-q-correct'));
+      fireEvent.click(screen.getByTestId('zo-eval-a-correct'));
+      fireEvent.click(screen.getByTestId('zo-close-encounter-btn'));
+    }
+
+    // Select Seat #2 in Power-Up Shop -> verify 3 Survival Energy -> Buy & Activate Shield
+    fireEvent.change(screen.getByTestId('zo-shop-seat-select'), { target: { value: '2' } });
+    expect(screen.getByTestId('zo-shop-seat-energy').textContent).toContain(
+      'Survival Energy: 3'
+    );
+    fireEvent.click(screen.getByTestId('zo-buy-shield'));
+    fireEvent.click(screen.getByTestId('zo-activate-shield'));
+
+    // Projector Seat #2 now displays the visible 🛡️ Shield badge
+    expect(screen.getByTestId('zo-projector-seat-2').textContent).toContain('🛡️');
+
+    // 4. Encounter where Zombie (Seat #1) wins Janken and speaks Zombie Word -> Shield blocks infection!
+    fireEvent.click(screen.getByTestId('zo-start-encounter-btn'));
+    fireEvent.click(screen.getByTestId('zo-janken-win-a')); // Seat #1 (Zombie) wins Janken
+    fireEvent.click(screen.getByTestId('zo-eval-q-correct'));
+    fireEvent.click(screen.getByTestId('zo-eval-a-correct'));
+
+    expect(screen.getByTestId('zo-encounter-outcome').textContent).toContain(
+      'SHIELD DEFLECTED'
+    );
+    expect(
+      screen.getByTestId('zo-projector-seat-2').getAttribute('data-display-role')
+    ).toBe('human');
+    // Seat #1 is now revealed_zombie because they spoke the Zombie Word
+    expect(
+      screen.getByTestId('zo-projector-seat-1').getAttribute('data-display-role')
+    ).toBe('revealed_zombie');
+    fireEvent.click(screen.getByTestId('zo-close-encounter-btn'));
+
+    // 5. Next encounter: Seat #2 (shield now consumed) faces Seat #1 (Zombie) -> Seat #1 wins Janken -> Seat #2 is infected!
+    fireEvent.click(screen.getByTestId('zo-start-encounter-btn'));
+    fireEvent.click(screen.getByTestId('zo-janken-win-a'));
+    fireEvent.click(screen.getByTestId('zo-eval-q-correct'));
+    fireEvent.click(screen.getByTestId('zo-eval-a-correct'));
+
+    expect(screen.getByTestId('zo-encounter-outcome').textContent).toContain('OUTBREAK!');
+    expect(
+      screen.getByTestId('zo-projector-seat-2').getAttribute('data-display-role')
+    ).toBe('revealed_zombie');
+
+    // 6. Test Undo -> restores Seat #2 back to human!
+    fireEvent.click(screen.getByTestId('zo-undo-btn'));
+    expect(
+      screen.getByTestId('zo-projector-seat-2').getAttribute('data-display-role')
+    ).toBe('human');
+
+    // 7. Test Finish & Save Stars
+    fireEvent.click(screen.getByTestId('zo-finish-game-btn'));
+    expect(finishSpy).toHaveBeenCalledTimes(1);
+  });
+
+  it('tests Cloak avoidance, Freeze, Antidote cure, Zombie Outbreak power-ups, Teacher Control Lock, and Victory banner in UI', () => {
+    render(<ZombieOutbreak ctx={makeCtx({ gid: 'g5' })} initialUnitId="u8" />);
+
+    // Open private console, set a 2x2 grid (4 seats), lock & start
+    fireEvent.click(screen.getByTestId('zo-toggle-private-console'));
+    const numberInputs = screen.getByTestId('zo-private-secret-console').querySelectorAll('input[type="number"]');
+    fireEvent.change(numberInputs[0], { target: { value: '2' } }); // rows = 2
+    fireEvent.change(numberInputs[1], { target: { value: '2' } }); // cols = 2
+    fireEvent.click(screen.getByTestId('zo-lock-and-start-btn'));
+
+    // Test Teacher Control Lock toggle
+    fireEvent.click(screen.getByTestId('zo-toggle-lock-controls'));
+    expect(screen.queryByTestId('zo-public-safe-teacher-controls')).toBeNull();
+    fireEvent.click(screen.getByTestId('zo-toggle-lock-controls'));
+    expect(screen.getByTestId('zo-public-safe-teacher-controls')).toBeInTheDocument();
+
+    // Earn Survival Energy for Seat #2 & #3 via Human-vs-Human dialogues (5 rounds -> 5 ⚡ each)
+    fireEvent.change(screen.getByTestId('zo-select-seat-a'), { target: { value: '2' } });
+    fireEvent.change(screen.getByTestId('zo-select-seat-b'), { target: { value: '3' } });
+    for (let i = 0; i < 5; i++) {
+      fireEvent.click(screen.getByTestId('zo-start-encounter-btn'));
+      fireEvent.click(screen.getByTestId('zo-janken-win-a'));
+      fireEvent.click(screen.getByTestId('zo-eval-q-correct'));
+      fireEvent.click(screen.getByTestId('zo-eval-a-correct'));
+      fireEvent.click(screen.getByTestId('zo-close-encounter-btn'));
+    }
+
+    // Seat #2 buys & activates Cloak (4 ⚡)
+    fireEvent.change(screen.getByTestId('zo-shop-seat-select'), { target: { value: '2' } });
+    fireEvent.click(screen.getByTestId('zo-buy-cloak'));
+    fireEvent.click(screen.getByTestId('zo-activate-cloak'));
+
+    // Attempt encounter Seat #2 (cloaked human) vs Seat #1 (zombie) -> avoided!
+    fireEvent.change(screen.getByTestId('zo-select-seat-a'), { target: { value: '2' } });
+    fireEvent.change(screen.getByTestId('zo-select-seat-b'), { target: { value: '1' } });
+    fireEvent.click(screen.getByTestId('zo-start-encounter-btn'));
+    expect(screen.queryByTestId('zo-active-arena')).toBeNull();
+    expect(screen.getByTestId('zo-status-banner').textContent).toContain('Cloak Activated');
+
+    // Next attempt starts normally; Seat #1 (Alpha Zombie) wins Janken & infects Seat #2 (+2 ☣️ Outbreak Energy)
+    fireEvent.click(screen.getByTestId('zo-start-encounter-btn'));
+    fireEvent.click(screen.getByTestId('zo-janken-win-b')); // Seat #1 is Player B
+    fireEvent.click(screen.getByTestId('zo-eval-q-correct'));
+    fireEvent.click(screen.getByTestId('zo-eval-a-correct'));
+    fireEvent.click(screen.getByTestId('zo-close-encounter-btn'));
+    expect(
+      screen.getByTestId('zo-projector-seat-2').getAttribute('data-display-role')
+    ).toBe('revealed_zombie');
+
+    // Seat #3 (Human with 5 ⚡) buys & activates Antidote on Seat #2 (secondary zombie) -> cured back to human!
+    fireEvent.change(screen.getByTestId('zo-shop-seat-select'), { target: { value: '3' } });
+    fireEvent.change(screen.getByTestId('zo-target-zombie-select'), { target: { value: '2' } });
+    fireEvent.click(screen.getByTestId('zo-buy-antidote'));
+    fireEvent.click(screen.getByTestId('zo-activate-antidote'));
+    expect(
+      screen.getByTestId('zo-projector-seat-2').getAttribute('data-display-role')
+    ).toBe('human');
+
+    // Now infect all 3 humans (#2, #3, #4) to trigger Total Zombie Outbreak Victory banner!
+    for (const humanId of ['2', '3', '4']) {
+      fireEvent.change(screen.getByTestId('zo-select-seat-a'), { target: { value: '1' } });
+      fireEvent.change(screen.getByTestId('zo-select-seat-b'), { target: { value: humanId } });
+      fireEvent.click(screen.getByTestId('zo-start-encounter-btn'));
+      fireEvent.click(screen.getByTestId('zo-janken-win-a'));
+      fireEvent.click(screen.getByTestId('zo-eval-q-correct'));
+      fireEvent.click(screen.getByTestId('zo-eval-a-correct'));
+      fireEvent.click(screen.getByTestId('zo-close-encounter-btn'));
+    }
+
+    expect(screen.getByTestId('zo-victory-banner').textContent).toContain(
+      'TOTAL ZOMBIE OUTBREAK'
+    );
+  });
+
+  it('displays friendly power-up labels (never raw snake_case IDs) and immediately syncs newly opened/refreshed Projector windows', () => {
+    expect(formatPowerUpLabel('zombie_roar')).toBe('🦖 Zombie Roar');
+    expect(formatPowerUpLabel('spore_cloud')).toBe('🌫️ Spore Cloud');
+    expect(formatPowerUpLabel('outbreak_rush')).toBe('⚡ Outbreak Rush');
+    expect(formatPowerUpLabel('shield')).toBe('🛡️ Shield');
+
+    const { unmount } = render(
+      <ZombieOutbreak ctx={makeCtx({ gid: 'g5' })} initialUnitId="u8" />
+    );
+
+    // Rename Seat #1 to "Haruka" and start game
+    fireEvent.click(screen.getByTestId('zo-toggle-private-console'));
+    fireEvent.change(screen.getByTestId('zo-rename-input'), {
+      target: { value: 'Haruka' },
+    });
+    fireEvent.click(screen.getByTestId('zo-rename-submit'));
+    fireEvent.click(screen.getByTestId('zo-lock-and-start-btn'));
+
+    // Seat #1 (Alpha Zombie) wins 2 encounters to earn 4 Outbreak Energy and become revealed_zombie
+    for (const targetId of ['2', '3']) {
+      fireEvent.change(screen.getByTestId('zo-select-seat-a'), { target: { value: '1' } });
+      fireEvent.change(screen.getByTestId('zo-select-seat-b'), { target: { value: targetId } });
+      fireEvent.click(screen.getByTestId('zo-start-encounter-btn'));
+      fireEvent.click(screen.getByTestId('zo-janken-win-a'));
+      fireEvent.click(screen.getByTestId('zo-eval-q-correct'));
+      fireEvent.click(screen.getByTestId('zo-eval-a-correct'));
+      fireEvent.click(screen.getByTestId('zo-close-encounter-btn'));
+    }
+
+    // Buy Zombie Roar (3 ☣️) for Seat #1 and verify friendly label in inventory badge & activate button
+    fireEvent.change(screen.getByTestId('zo-shop-seat-select'), { target: { value: '1' } });
+    fireEvent.click(screen.getByTestId('zo-buy-zombie_roar'));
+    expect(screen.getByTestId('zo-shop-seat-inventory').textContent).toContain(
+      '🦖 Zombie Roar'
+    );
+    expect(screen.getByTestId('zo-shop-seat-inventory').textContent).not.toContain(
+      'zombie_roar'
+    );
+    expect(screen.getByTestId('zo-activate-zombie_roar').textContent).toContain(
+      '✨ Activate 🦖 Zombie Roar'
+    );
+
+    unmount();
+
+    // Open a newly refreshed Projector-Only window -> immediately displays latest public state ("Haruka", 2 stars, revealed_zombie) with zero secrets
+    const { container } = render(
+      <ZombieOutbreak
+        ctx={makeCtx({ gid: 'g5' })}
+        initialUnitId="u8"
+        projectorOnly={true}
+      />
+    );
+    const projSeat1 = screen.getByTestId('zo-projector-seat-1');
+    expect(projSeat1.textContent).toContain('Haruka');
+    expect(projSeat1.textContent).toContain('⭐ 2');
+    expect(projSeat1.getAttribute('data-display-role')).toBe('revealed_zombie');
+    expect(container.innerHTML).not.toContain('artist');
+    expect(container.innerHTML).not.toContain('isPatientZero');
+  });
+});

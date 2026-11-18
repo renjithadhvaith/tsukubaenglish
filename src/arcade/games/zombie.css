@@ -1,0 +1,434 @@
+/* 🧟 ZOMBIE OUTBREAK: CLASSROOM LOCKDOWN — Clay-styled Classroom & Dual-Screen UI */
+
+.zo-shell {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  max-width: 1120px;
+  margin: 0 auto;
+  padding: 8px 4px 28px;
+  font-family: inherit;
+}
+
+/* ---------- 4-Level Outbreak Atmosphere ---------- */
+.zo-projector {
+  position: relative;
+  border-radius: 26px;
+  padding: 20px;
+  transition: background 0.35s ease, border-color 0.35s ease, box-shadow 0.35s ease;
+  border: 3px solid rgba(255, 255, 255, 0.75);
+  box-shadow:
+    0 12px 28px rgba(15, 23, 42, 0.12),
+    inset 0 3px 0 rgba(255, 255, 255, 0.85),
+    inset 0 -4px 0 rgba(15, 23, 42, 0.08);
+}
+
+.zo-level-1 {
+  background: linear-gradient(180deg, #f0fdf4 0%, #e0f2fe 100%);
+  border-color: #86efac;
+}
+
+.zo-level-2 {
+  background: linear-gradient(180deg, #fefce8 0%, #fef3c7 100%);
+  border-color: #fde047;
+}
+
+.zo-level-3 {
+  background: linear-gradient(180deg, #fff7ed 0%, #ffedd5 100%);
+  border-color: #fb923c;
+}
+
+.zo-level-4 {
+  background: linear-gradient(180deg, #fef2f2 0%, #fae8ff 100%);
+  border-color: #f87171;
+}
+
+/* ---------- Header & Outbreak Progress Bar ---------- */
+.zo-topbar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  margin-bottom: 14px;
+}
+
+.zo-brand {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.zo-logo {
+  font-size: 1.35rem;
+  font-weight: 900;
+  letter-spacing: -0.02em;
+  color: #1e293b;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.zo-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 5px 12px;
+  border-radius: 999px;
+  font-size: 0.85rem;
+  font-weight: 800;
+  background: #ffffff;
+  color: #1e293b;
+  box-shadow:
+    0 3px 0 rgba(15, 23, 42, 0.1),
+    inset 0 2px 0 rgba(255, 255, 255, 0.9);
+  border: 2px solid #cbd5e1;
+}
+
+.zo-badge-level-1 { background: #dcfce7; color: #166534; border-color: #86efac; }
+.zo-badge-level-2 { background: #fef9c3; color: #854d0e; border-color: #fde047; }
+.zo-badge-level-3 { background: #ffedd5; color: #9a3412; border-color: #fdba74; }
+.zo-badge-level-4 { background: #fee2e2; color: #991b1b; border-color: #fca5a5; }
+
+.zo-timer {
+  font-size: 1.3rem;
+  font-weight: 900;
+  font-variant-numeric: tabular-nums;
+  padding: 6px 14px;
+  border-radius: 16px;
+  background: #1e293b;
+  color: #f8fafc;
+  box-shadow: 0 4px 0 #0f172a;
+}
+
+.zo-timer.paused {
+  background: #d97706;
+}
+
+.zo-meter-wrap {
+  margin-bottom: 16px;
+  background: rgba(255, 255, 255, 0.8);
+  border-radius: 16px;
+  padding: 8px 12px;
+  border: 2px solid rgba(148, 163, 184, 0.35);
+}
+
+.zo-meter-labels {
+  display: flex;
+  justify-content: space-between;
+  font-size: 0.82rem;
+  font-weight: 800;
+  color: #334155;
+  margin-bottom: 5px;
+}
+
+.zo-meter-track {
+  height: 12px;
+  border-radius: 999px;
+  background: #e2e8f0;
+  overflow: hidden;
+  box-shadow: inset 0 2px 4px rgba(15, 23, 42, 0.12);
+}
+
+.zo-meter-fill {
+  height: 100%;
+  border-radius: 999px;
+  background: linear-gradient(90deg, #22c55e 0%, #eab308 50%, #ef4444 100%);
+  transition: width 0.35s ease;
+}
+
+/* ---------- Target English Dialogue Prompt Banner ---------- */
+.zo-dialogue-card {
+  display: grid;
+  grid-template-columns: 1fr auto;
+  align-items: center;
+  gap: 14px;
+  background: #ffffff;
+  border-radius: 22px;
+  padding: 14px 18px;
+  margin-bottom: 16px;
+  border: 2.5px solid #cbd5e1;
+  box-shadow:
+    0 6px 0 rgba(15, 23, 42, 0.08),
+    inset 0 2px 0 #ffffff;
+}
+
+.zo-dialogue-lines {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.zo-q-line,
+.zo-a-line {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px;
+  font-size: 1.15rem;
+  font-weight: 800;
+  color: #0f172a;
+}
+
+.zo-role-pill {
+  display: inline-block;
+  padding: 3px 10px;
+  border-radius: 999px;
+  font-size: 0.78rem;
+  font-weight: 900;
+  text-transform: uppercase;
+}
+
+.zo-role-ask {
+  background: #dbeafe;
+  color: #1e40af;
+}
+
+.zo-role-ans {
+  background: #fef3c7;
+  color: #92400e;
+}
+
+.zo-spore-fog {
+  filter: blur(3px);
+  user-select: none;
+}
+
+/* ---------- Clay Classroom Seating Grid ---------- */
+.zo-grid {
+  display: grid;
+  gap: 10px;
+  margin-bottom: 16px;
+}
+
+.zo-seat {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  min-height: 78px;
+  padding: 8px 6px;
+  border-radius: 18px;
+  border: 2.5px solid #94a3b8;
+  background: #ffffff;
+  color: #1e293b;
+  box-shadow:
+    0 5px 0 rgba(15, 23, 42, 0.12),
+    inset 0 2px 0 rgba(255, 255, 255, 0.9);
+  transition: transform 0.15s ease, box-shadow 0.15s ease;
+  text-align: center;
+}
+
+.zo-seat-human {
+  background: linear-gradient(180deg, #ffffff 0%, #f0f9ff 100%);
+  border-color: #7dd3fc;
+}
+
+.zo-seat-zombie {
+  background: linear-gradient(180deg, #dcfce7 0%, #bbf7d0 100%);
+  border-color: #22c55e;
+  color: #14532d;
+}
+
+.zo-seat-empty {
+  background: rgba(241, 245, 249, 0.55);
+  border: 2px dashed #cbd5e1;
+  color: #94a3b8;
+  box-shadow: none;
+}
+
+.zo-seat-active {
+  border-color: #f59e0b;
+  box-shadow:
+    0 0 0 4px rgba(245, 158, 11, 0.35),
+    0 5px 0 rgba(15, 23, 42, 0.15);
+  transform: translateY(-2px);
+}
+
+.zo-seat-icon {
+  font-size: 1.35rem;
+  line-height: 1.1;
+}
+
+.zo-seat-name {
+  font-size: 0.85rem;
+  font-weight: 800;
+  margin-top: 2px;
+  max-width: 100%;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.zo-seat-badges {
+  display: flex;
+  gap: 4px;
+  margin-top: 4px;
+  font-size: 0.74rem;
+  font-weight: 800;
+}
+
+.zo-mini-pill {
+  padding: 1px 6px;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.85);
+  border: 1px solid rgba(100, 116, 139, 0.3);
+}
+
+/* ---------- Encounter Showdown Arena ---------- */
+.zo-arena {
+  background: #ffffff;
+  border-radius: 22px;
+  padding: 16px 20px;
+  border: 3px solid #f59e0b;
+  box-shadow: 0 8px 20px rgba(245, 158, 11, 0.15);
+  margin-bottom: 14px;
+}
+
+.zo-arena-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-bottom: 10px;
+}
+
+.zo-matchup {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 16px;
+  font-size: 1.15rem;
+  font-weight: 900;
+  padding: 10px;
+  background: #fffbeb;
+  border-radius: 16px;
+  margin-bottom: 10px;
+}
+
+.zo-vs {
+  background: #f59e0b;
+  color: #ffffff;
+  padding: 4px 10px;
+  border-radius: 999px;
+  font-size: 0.82rem;
+}
+
+/* ---------- Teacher Control Dock & Private Console ---------- */
+.zo-teacher-dock {
+  background: #f8fafc;
+  border-radius: 22px;
+  padding: 16px 18px;
+  border: 2.5px solid #cbd5e1;
+  box-shadow: 0 6px 16px rgba(15, 23, 42, 0.08);
+}
+
+.zo-secret-console {
+  background: linear-gradient(180deg, #1e1b4b 0%, #0f172a 100%);
+  color: #f8fafc;
+  border-radius: 22px;
+  padding: 18px 20px;
+  border: 3px solid #818cf8;
+  box-shadow: 0 12px 30px rgba(15, 23, 42, 0.35);
+  margin-top: 12px;
+}
+
+.zo-secret-console h3,
+.zo-secret-console h4 {
+  color: #e0e7ff;
+  margin: 0 0 8px;
+}
+
+.zo-secret-console select,
+.zo-secret-console input[type="text"],
+.zo-secret-console input[type="number"] {
+  color: #0f172a;
+  background: #ffffff;
+  border: 1.5px solid #94a3b8;
+  border-radius: 8px;
+  padding: 4px 8px;
+  font-weight: 700;
+}
+
+.zo-secret-console .u-btn:not(.u-main) {
+  color: #0f172a;
+  background: #f8fafc;
+}
+
+.zo-secret-word-box {
+  background: rgba(255, 255, 255, 0.1);
+  border: 2px solid rgba(129, 140, 248, 0.5);
+  border-radius: 16px;
+  padding: 12px 16px;
+  margin: 10px 0;
+}
+
+.zo-section-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px;
+  margin-bottom: 12px;
+}
+
+.zo-card-box {
+  background: #ffffff;
+  border-radius: 16px;
+  padding: 12px 14px;
+  border: 2px solid #e2e8f0;
+  margin-bottom: 12px;
+}
+
+.zo-provenance {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 3px 10px;
+  border-radius: 999px;
+  font-size: 0.76rem;
+  font-weight: 800;
+}
+
+.zo-prov-textbook {
+  background: #dcfce7;
+  color: #166534;
+}
+
+.zo-prov-curated {
+  background: #fef3c7;
+  color: #92400e;
+}
+
+.zo-prov-override {
+  background: #f3e8ff;
+  color: #6b21a8;
+}
+
+.zo-alert {
+  background: #fffbeb;
+  border: 2px solid #fcd34d;
+  color: #78350f;
+  padding: 12px 16px;
+  border-radius: 16px;
+  margin-bottom: 12px;
+}
+
+.zo-victory {
+  text-align: center;
+  padding: 24px 18px;
+  border-radius: 22px;
+  background: #ffffff;
+  border: 3px solid #f59e0b;
+  margin-bottom: 16px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .zo-projector,
+  .zo-meter-fill,
+  .zo-seat {
+    transition: none !important;
+    transform: none !important;
+  }
+}
