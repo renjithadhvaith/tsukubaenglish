@@ -75,9 +75,28 @@ export function GlassCarousel({ items, id, start = 0, label }: { items: GcItem[]
   const [dims, setDims] = useState<Dims>({ cw: 220, ch: 300, sp: 190, stageH: 356 });
   const [idx, setIdx] = useState(0);
   const [open, setOpen] = useState(false);
+  const [flat, setFlat] = useState(false);
+  const [flipping, setFlipping] = useState(false);
   const [lite, setLite] = useState(false);     // v50 light look (iPad / slow tablets)
   const idxRef = useRef(0);                    // the card the caption shows (so a frame in the middle of a move does not call setState again)
   const rm = useRef(false);
+
+  /* Track flip animation window so clicks during a flip never accidentally navigate,
+     and flatten the settled open card so Android Chrome scrolls the unit list smoothly. */
+  useEffect(() => {
+    if (rm.current) {
+      setFlipping(false);
+      setFlat(open);
+      return undefined;
+    }
+    setFlipping(true);
+    if (!open) setFlat(false);
+    const t = window.setTimeout(() => {
+      setFlipping(false);
+      if (open) setFlat(true);
+    }, 480);
+    return () => window.clearTimeout(t);
+  }, [open]);
 
   /* start index: remembered per carousel, else the given one */
   useLayoutEffect(() => {
@@ -152,7 +171,7 @@ export function GlassCarousel({ items, id, start = 0, label }: { items: GcItem[]
   /* pointer: drag / flick; a tap with no movement = select or open */
   const onDown = (e: React.PointerEvent) => {
     if (e.button !== 0 && e.pointerType === 'mouse') return;
-    if ((e.target as HTMLElement).closest('.gc-go,.gc-open .gc-back-scroll')) return;
+    if ((e.target as HTMLElement).closest('.gc-go,.gc-ubtn,.gc-flip-btn,.gc-flip-back,.gc-open .gc-back-scroll')) return;
     const S = sim.current;
     S.drag = { x: e.clientX, y: e.clientY, p0: S.pos, t: performance.now(), moved: false, lastX: e.clientX, lastT: performance.now(), v: 0, dirLock: '' };
   };
@@ -177,10 +196,14 @@ export function GlassCarousel({ items, id, start = 0, label }: { items: GcItem[]
     S.vel = clamp(D.v, -18, 18); S.target = clamp(Math.round(proj), 0, n - 1); kick();
   };
   const tapAt = (e: React.PointerEvent) => {
+    if ((e.target as HTMLElement).closest('.gc-go,.gc-ubtn,.gc-flip-btn,.gc-flip-back')) return;
     const el = (e.target as HTMLElement).closest('[data-gci]') as HTMLElement | null; if (!el) return;
     const i = +(el.dataset['gci'] || 0); const S = sim.current;
-    if (i === Math.round(S.target) && Math.abs(S.pos - i) < 0.2) setOpen(o => !o);
-    else goTo(i);
+    if (i === Math.round(S.target) && Math.abs(S.pos - i) < 0.2) {
+      if (!flipping) setOpen(o => !o);
+    } else {
+      goTo(i);
+    }
   };
 
   /* wheel / trackpad */
@@ -227,9 +250,9 @@ export function GlassCarousel({ items, id, start = 0, label }: { items: GcItem[]
       <div className="gc-stage" onPointerDown={onDown} onPointerMove={onMove} onPointerUp={onUp} onPointerCancel={() => { const S = sim.current; S.drag = null; S.target = clamp(Math.round(S.pos), 0, n - 1); kick(); }}>
         <div className="gc-floor" aria-hidden="true" />
         {items.map((it, i) => (
-          <div key={it.key} className={'gc-card' + (i === idx ? ' gc-cur' : '') + (i === idx && open ? ' gc-open' : '')} data-gci={i}
+          <div key={it.key} className={'gc-card' + (i === idx ? ' gc-cur' : '') + (i === idx && open ? ' gc-open' : '') + (i === idx && open && flat ? ' gc-flat' : '') + (i === idx && flipping ? ' gc-flipping' : '')} data-gci={i}
             ref={el => { cards.current[i] = el; }} style={{ ['--c' as any]: it.color }}
-            role="button" tabIndex={i === idx ? 0 : -1} aria-label={it.label + (i === idx ? (open ? ', open. ' : '. Tap to open.') : '')} aria-current={i === idx ? 'true' : undefined}
+            role="button" tabIndex={i === idx ? 0 : -1} aria-label={it.label + (i === idx ? (open ? ', open. ' : '. Tap to flip and see units.') : '')} aria-current={i === idx ? 'true' : undefined}
             onKeyDown={e => { if (e.key === 'Enter' && i === idx && open) it.go(); }}>
             <div className="gc-flip">
               <div className="gc-face gc-front">
@@ -237,11 +260,32 @@ export function GlassCarousel({ items, id, start = 0, label }: { items: GcItem[]
                 <div className="gc-content">{it.front}</div>
                 <span className="gc-sheen" aria-hidden="true" />
                 <span className="gc-veil" aria-hidden="true" />
-                {i === idx && <button type="button" className="gc-go gc-go-mini" onClick={e => { e.stopPropagation(); it.go(); }} aria-label={'Open ' + it.label}><Play /></button>}
+                {i === idx && it.back && (
+                  <button
+                    type="button"
+                    className="gc-flip-btn"
+                    onClick={e => { e.stopPropagation(); if (!flipping) setOpen(true); }}
+                    aria-label={'Show units for ' + it.label}
+                  >
+                    🔄 Units
+                  </button>
+                )}
+                {i === idx && <button type="button" className="gc-go gc-go-mini" onClick={e => { e.stopPropagation(); if (!flipping) it.go(); }} aria-label={'Open ' + it.label}><Play /></button>}
               </div>
               <div className="gc-face gc-back" aria-hidden={!(i === idx && open)}>
+                <div className="gc-back-bar">
+                  <button
+                    type="button"
+                    className="gc-flip-back"
+                    tabIndex={i === idx && open ? 0 : -1}
+                    onClick={e => { e.stopPropagation(); if (!flipping) setOpen(false); }}
+                    aria-label="Flip back to front"
+                  >
+                    ↩️ Flip back
+                  </button>
+                </div>
                 <div className="gc-back-scroll">{it.back || it.front}</div>
-                <button type="button" className="gc-go" tabIndex={i === idx && open ? 0 : -1} onClick={e => { e.stopPropagation(); it.go(); }}><Play /> {it.goLabel || 'Let’s go!'}</button>
+                <button type="button" className="gc-go" tabIndex={i === idx && open ? 0 : -1} onClick={e => { e.stopPropagation(); if (!flipping && open) it.go(); }}><Play /> {it.goLabel || 'Let’s go!'}</button>
                 <span className="gc-sheen" aria-hidden="true" />
               </div>
             </div>

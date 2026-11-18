@@ -15,10 +15,11 @@
 
 /* ---------- a card ---------- */
 .gc-card{ position:absolute; left:50%; top:22px; width:var(--gc-cw); height:var(--gc-ch); margin-left:calc(var(--gc-cw) / -2);
-  will-change:transform; -webkit-tap-highlight-color:transparent; outline:none; }
+  transform-style:preserve-3d; will-change:transform; -webkit-tap-highlight-color:transparent; outline:none; }
 .gc-card:focus-visible .gc-front, .gc-card:focus-visible .gc-back{ box-shadow:0 0 0 4px #fff, 0 0 0 8px var(--c), 0 18px 40px rgba(10,20,60,.35); }
-.gc-flip{ position:absolute; inset:0; }
-.gc-face{ position:absolute; inset:0; border-radius:30px; overflow:hidden; color:var(--u-on);
+.gc-flip{ position:absolute; inset:0; transform-style:preserve-3d; transition:transform .46s var(--gc-smooth); }
+.gc-open .gc-flip{ transform:rotateY(180deg); }
+.gc-face{ position:absolute; inset:0; border-radius:30px; overflow:hidden; backface-visibility:hidden; -webkit-backface-visibility:hidden; color:var(--u-on);
   background:
     linear-gradient(160deg, rgba(255,255,255,.62) 0%, rgba(255,255,255,.16) 34%, rgba(255,255,255,0) 52%, rgba(255,255,255,.14) 100%),
     radial-gradient(120% 70% at 50% 120%, color-mix(in srgb, var(--c) 70%, #000) 0%, transparent 60%),
@@ -26,16 +27,24 @@
   border:1.5px solid rgba(255,255,255,.75);
   box-shadow: inset 0 1.5px 0 rgba(255,255,255,.95), inset 0 -14px 34px rgba(0,0,30,.16), inset 0 0 0 1px rgba(255,255,255,.18),
     -1.5px 0 0 rgba(255,60,120,.22), 1.5px 0 0 rgba(60,170,255,.26), 0 18px 38px -8px rgba(10,20,60,.38), 0 4px 10px rgba(10,20,60,.14); }
-.gc-front{ opacity:1; transform:scale(1); visibility:visible; pointer-events:auto;
-  transition:opacity .22s var(--gc-smooth), transform .22s var(--gc-smooth), visibility 0s linear 0s; }
-.gc-back{ display:flex; flex-direction:column; padding:1rem .95rem .95rem;
+/* Separate Z planes + midpoint opacity swap guarantee zero mirrored bleed-through on Chrome, Pixel Android & Safari */
+.gc-front{ transform:rotateY(0deg) translateZ(1px); opacity:1; visibility:visible; pointer-events:auto;
+  transition:opacity .12s linear .16s, visibility 0s linear 0s; }
+.gc-back{ transform:rotateY(180deg) translateZ(1px); display:flex; flex-direction:column; padding:.75rem .9rem .85rem;
   background:linear-gradient(165deg, rgba(255,255,255,.94), rgba(255,255,255,.86)), var(--c); color:#16203F;
-  opacity:0; transform:translateY(10px) scale(.97); visibility:hidden; pointer-events:none;
-  transition:opacity .22s var(--gc-smooth), transform .22s var(--gc-smooth), visibility 0s linear .22s; }
-.gc-open .gc-front{ opacity:0; transform:scale(.97); visibility:hidden; pointer-events:none;
-  transition:opacity .18s var(--gc-smooth), transform .18s var(--gc-smooth), visibility 0s linear .18s; }
-.gc-open .gc-back{ opacity:1; transform:translateY(0) scale(1); visibility:visible; pointer-events:auto;
-  transition:opacity .24s var(--gc-smooth), transform .24s var(--gc-smooth), visibility 0s linear 0s; }
+  opacity:0; visibility:hidden; pointer-events:none;
+  transition:opacity .12s linear 0s, visibility 0s linear .14s; }
+.gc-open .gc-front{ opacity:0; visibility:hidden; pointer-events:none;
+  transition:opacity .12s linear .1s, visibility 0s linear .22s; }
+.gc-open .gc-back{ opacity:1; visibility:visible; pointer-events:auto;
+  transition:opacity .14s linear .18s, visibility 0s linear 0s; }
+/* Prevent accidental unit clicks while the 3D flip is still in motion */
+.gc-flipping .gc-back{ pointer-events:none; }
+/* Once settled open, draw flat so Android Chrome scrolls .gc-back-scroll smoothly without 3D clipping */
+.gc-flat{ transform-style:flat; }
+.gc-flat .gc-flip{ transform:none!important; transition:none; transform-style:flat; }
+.gc-flat .gc-front{ visibility:hidden; opacity:0; pointer-events:none; }
+.gc-flat .gc-back{ transform:none; opacity:1; visibility:visible; pointer-events:auto; }
 .gc-content{ position:relative; z-index:2; height:100%; display:flex; flex-direction:column; padding:1rem 1.05rem 1rem; }
 /* the "backdrop": a big blurred picture under the content */
 .gc-glow{ position:absolute; z-index:1; left:50%; bottom:-14%; transform:translateX(-50%); font-size:calc(var(--gc-cw) * .9); line-height:1; filter:blur(18px) saturate(1.4); opacity:.55; pointer-events:none; font-family:var(--u-emoji); }
@@ -66,13 +75,34 @@
 .gc-usub{ margin-top:auto; font-size:.85rem; font-weight:800; opacity:.88; }
 
 /* back side */
-.gc-back-scroll{ flex:1; overflow:auto; overscroll-behavior:contain; touch-action:pan-y; padding-right:.2rem; scrollbar-width:thin; }
-.gc-back h3{ margin:0 0 .35rem; font-family:var(--u-display); font-size:1.15rem; line-height:1.2; }
+.gc-back-bar{ flex:none; display:flex; align-items:center; justify-content:flex-end; margin-bottom:.25rem; }
+.gc-flip-btn{ position:absolute; z-index:5; right:.75rem; top:.75rem; border:1.5px solid rgba(255,255,255,.85)!important; border-radius:99px;
+  padding:.26rem .65rem; font-size:.76rem; font-weight:800; cursor:pointer; color:#16203F!important;
+  background:rgba(255,255,255,.82)!important; box-shadow:inset 0 1px 0 #fff, 0 3px 8px rgba(10,20,60,.16);
+  transition:transform .12s, background .15s; }
+.gc-flip-btn:hover{ background:#fff!important; transform:translateY(-1px); }
+.gc-flip-btn:active{ transform:translateY(1px); }
+.gc-open .gc-flip-btn{ visibility:hidden; }
+.gc-flip-back{ border:1.5px solid rgba(22,32,63,.16)!important; border-radius:99px; padding:.22rem .65rem; font-size:.76rem; font-weight:800;
+  cursor:pointer; color:#16203F!important; background:rgba(255,255,255,.88)!important;
+  box-shadow:inset 0 1px 0 #fff, 0 2px 6px rgba(10,20,60,.1); transition:transform .12s, background .15s; }
+.gc-flip-back:hover{ background:#fff!important; }
+.gc-flip-back:active{ transform:scale(.96); }
+.gc-back-scroll{ flex:1; overflow-y:auto; overflow-x:hidden; overscroll-behavior:contain; touch-action:pan-y; padding-right:.2rem; scrollbar-width:thin; }
+.gc-back h3{ margin:0 0 .35rem; font-family:var(--u-display); font-size:1.08rem; line-height:1.2; }
 .gc-back p{ margin:0 0 .4rem; font-size:.82rem; line-height:1.35; color:#3a4570; }
-.gc-ulist{ list-style:none; margin:0; padding:0; display:grid; gap:.28rem; }
-.gc-ulist li{ display:flex; gap:.45rem; align-items:center; font-size:.86rem; line-height:1.2; padding:.3rem .45rem; border-radius:12px; background:rgba(255,255,255,.7); }
-.gc-ulist li b{ min-width:1.6rem; font-family:var(--u-display); color:color-mix(in srgb, var(--c) 70%, #000); }
-.gc-ulist li span{ font-family:var(--u-emoji); }
+.gc-ulist{ list-style:none; margin:0; padding:0; display:grid; gap:.3rem; width:100%; }
+.gc-ulist li{ margin:0; padding:0; min-width:0; }
+.gc-ubtn{ width:100%; box-sizing:border-box; display:flex; gap:.45rem; align-items:center; text-align:left; font-size:.84rem; line-height:1.2; font-weight:700;
+  padding:.38rem .52rem; border-radius:12px; border:1px solid rgba(22,32,63,.08)!important; color:#16203F!important;
+  background:rgba(255,255,255,.82)!important; cursor:pointer; transition:background .14s, transform .12s, box-shadow .14s; }
+.gc-ubtn:hover{ background:#fff!important; box-shadow:0 2px 8px rgba(10,20,60,.12); transform:translateY(-1px); }
+.gc-ubtn:active{ transform:scale(.98); }
+.gc-ubtn:focus-visible{ outline:2px solid var(--c); outline-offset:1px; }
+.gc-ubtn b{ flex:none; min-width:1.45rem; font-family:var(--u-display); color:color-mix(in srgb, var(--c) 70%, #000); }
+.gc-ubtn .gc-ulist-pic{ flex:none; font-family:var(--u-emoji); }
+.gc-ubtn .gc-ulist-title{ flex:1; min-width:0; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
+.gc-ubtn .gc-ulist-go{ flex:none; font-size:1rem; font-weight:900; opacity:.55; }
 .gc-chips{ display:flex; flex-wrap:wrap; gap:.3rem; }
 .gc-chips span{ display:inline-flex; gap:.25rem; align-items:center; font-size:.8rem; padding:.2rem .5rem; border-radius:99px; background:rgba(255,255,255,.8); box-shadow:inset 0 0 0 1px rgba(0,0,40,.08); }
 .gc-chips .u-pic{ font-size:1.05rem; }
@@ -135,8 +165,8 @@
   .gc-content{ padding:.85rem .85rem .85rem; } .gc-go-mini{ width:2.7rem; height:2.7rem; }
 }
 @media (prefers-reduced-motion:reduce){
-  .gc-front, .gc-back, .gc-dots button, .gc-switch-pill, .gc-lens{ transition:none; }
-  .gc-back, .gc-open .gc-front, .gc-open .gc-back{ transform:none; }
+  .gc-flip, .gc-front, .gc-back, .gc-dots button, .gc-switch-pill, .gc-lens{ transition:none; }
+  .gc-open .gc-flip, .gc-back, .gc-open .gc-front, .gc-open .gc-back{ transform:none; }
   .gc-cur .gc-uemoji, .gc-go-mini{ animation:none; }
 }
 

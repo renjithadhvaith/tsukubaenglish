@@ -87,7 +87,31 @@ export function Home() {
       </>),
       back: (<>
         <h3>Grade {G.grade} · {G.book}</h3>
-        <ul className="gc-ulist">{G.units.filter((u: any) => !u.review).map((u: any) => <li key={u.id}><b>{u.n === 'Talk' ? '💬' : u.n}</b><span className="gc-ulist-pic" data-vocab="unit" aria-hidden="true"><UnitArt gid={G.id} u={u} /></span>{u.title}</li>)}</ul>
+        <ul className="gc-ulist">
+          {G.units.filter((u: any) => !u.review).map((u: any) => {
+            const uOpen = L.isOpen(lockIdFor(G.id, u.id));
+            return (
+              <li key={u.id}>
+                <button
+                  type="button"
+                  className="gc-ubtn"
+                  data-unit-route={`${G.id}/${u.id}`}
+                  onClick={e => {
+                    e.stopPropagation();
+                    enterGo(G.id + '/' + u.id, gc(G.id));
+                  }}
+                >
+                  <b>{u.n === 'Talk' ? '💬' : u.n}</b>
+                  <span className="gc-ulist-pic" data-vocab="unit" aria-hidden="true">
+                    <UnitArt gid={G.id} u={u} />
+                  </span>
+                  <span className="gc-ulist-title">{u.title}{uOpen ? '' : ' 🔒'}</span>
+                  <span className="gc-ulist-go" aria-hidden="true">›</span>
+                </button>
+              </li>
+            );
+          })}
+        </ul>
       </>),
     };
   });

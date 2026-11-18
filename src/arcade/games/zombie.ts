@@ -104,6 +104,7 @@ export interface AuthoritativeGameState {
   seats: Seat[];
   activeEncounter: ActiveEncounter | null;
   outbreakLevel: 1 | 2 | 3 | 4;
+  durationSeconds: number;
   timeLeft: number;
   isPaused: boolean;
   mode: GameMode;
@@ -202,6 +203,37 @@ export function resolveJanken(a: JankenMove, b: JankenMove): JankenResult {
 export const MIN_STUDENT_COUNT = 2;
 export const DEFAULT_STUDENT_COUNT = 20;
 export const MAX_STUDENT_COUNT = 200;
+
+export const MIN_TIMER_MINUTES = 1;
+export const DEFAULT_TIMER_MINUTES = 5;
+export const MAX_TIMER_MINUTES = 30;
+export const TIMER_PRESETS = [3, 5, 7, 10] as const;
+
+export function validateTimerMinutes(
+  raw: string | number
+): { valid: true; value: number } | { valid: false; error: string } {
+  const str = typeof raw === 'number' ? String(raw) : raw.trim();
+  if (!str) {
+    return {
+      valid: false,
+      error: `Enter a whole number between ${MIN_TIMER_MINUTES} and ${MAX_TIMER_MINUTES} minutes.`,
+    };
+  }
+  if (!/^\d+$/.test(str)) {
+    return {
+      valid: false,
+      error: `Enter a positive whole number between ${MIN_TIMER_MINUTES} and ${MAX_TIMER_MINUTES} minutes (no decimals or negatives).`,
+    };
+  }
+  const n = Number(str);
+  if (!Number.isSafeInteger(n) || n < MIN_TIMER_MINUTES || n > MAX_TIMER_MINUTES) {
+    return {
+      valid: false,
+      error: `Timer must be between ${MIN_TIMER_MINUTES} and ${MAX_TIMER_MINUTES} minutes.`,
+    };
+  }
+  return { valid: true, value: n };
+}
 
 export function validateStudentCount(
   raw: string | number
@@ -321,6 +353,10 @@ export function createInitialGameState(config: {
   }
 
   const pin = config.roomPin ?? String(Math.floor(100000 + Math.random() * 900000));
+  const durationSeconds = Math.max(
+    1,
+    Math.round((config.minutes ?? DEFAULT_TIMER_MINUTES) * 60)
+  );
 
   return {
     roomPin: pin,
@@ -336,7 +372,8 @@ export function createInitialGameState(config: {
     seats,
     activeEncounter: null,
     outbreakLevel: 1,
-    timeLeft: (config.minutes ?? 5) * 60,
+    durationSeconds,
+    timeLeft: durationSeconds,
     isPaused: false,
     mode: config.mode ?? 'classic',
     gamePhase: 'setup',
@@ -930,10 +967,19 @@ export function undoLastAction(state: AuthoritativeGameState): boolean {
   }
 }
 
-export function restartGame(state: AuthoritativeGameState, keepSeating = true): void {
+export function restartGame(
+  state: AuthoritativeGameState,
+  keepSeating = true,
+  durationSeconds?: number
+): void {
+  const nextDuration = Math.max(
+    1,
+    Math.round(durationSeconds ?? state.durationSeconds ?? DEFAULT_TIMER_MINUTES * 60)
+  );
   state.activeEncounter = null;
   state.outbreakLevel = 1;
-  state.timeLeft = 300;
+  state.durationSeconds = nextDuration;
+  state.timeLeft = nextDuration;
   state.isPaused = false;
   state.gamePhase = 'setup';
   state.history = [];

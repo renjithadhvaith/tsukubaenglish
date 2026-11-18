@@ -42,6 +42,11 @@ import {
   DEFAULT_STUDENT_COUNT,
   MAX_STUDENT_COUNT,
   validateStudentCount,
+  MIN_TIMER_MINUTES,
+  DEFAULT_TIMER_MINUTES,
+  MAX_TIMER_MINUTES,
+  TIMER_PRESETS,
+  validateTimerMinutes,
   type AuthoritativeGameState,
   type PublicGameState,
   type PowerUpType,
@@ -400,6 +405,143 @@ export function ProjectorDisplay({
 }
 
 // ============================================================================
+// 1B. BILINGUAL STUDENT INSTRUCTIONS SCREEN (100% PUBLIC & STUDENT-SAFE)
+// ============================================================================
+
+export function ZombieInstructionsScreen({
+  onStart,
+  isResume,
+}: {
+  onStart: () => void;
+  isResume?: boolean;
+}) {
+  return (
+    <section
+      className="zo-intro"
+      aria-label="Zombie Outbreak How to Play"
+      data-testid="zo-instructions-screen"
+    >
+      <div className="zo-intro-hero">
+        <div className="zo-intro-head">
+          <span className="zo-intro-kicker">🧟 CLASSROOM GAME · クラスゲーム</span>
+          <h2 className="zo-intro-title">
+            Zombie Outbreak
+            <span className="zo-intro-title-ja" lang="ja">
+              ゾンビ・アウトブレイク
+            </span>
+          </h2>
+          <p className="zo-intro-lead">
+            Speak English, play Janken, and survive the lockdown!
+            <span lang="ja">英語を話して、じゃんけんをして、クラスを守ろう！</span>
+          </p>
+        </div>
+        <div className="zo-intro-mascot">
+          <Tsunagi
+            pose="hero"
+            size={92}
+            mood="cheer"
+            bubble="Let’s speak English and stay safe! いっしょにがんばろう！"
+            always={true}
+          />
+        </div>
+      </div>
+
+      <div className="zo-intro-steps">
+        <article className="zo-intro-card zo-intro-c1">
+          <h3>
+            <span aria-hidden="true">🎯</span> 1. Your Mission
+            <span className="zo-ja" lang="ja">ミッション</span>
+          </h3>
+          <p>
+            Work with your classmates to practise English and survive the zombie outbreak until
+            time runs out!
+          </p>
+          <p className="zo-ja-p" lang="ja">
+            クラスメイトと英語を練習しながら、タイムアップまでゾンビから生き残ろう！
+          </p>
+        </article>
+
+        <article className="zo-intro-card zo-intro-c2">
+          <h3>
+            <span aria-hidden="true">✊✌️✋</span> 2. How to Play
+            <span className="zo-ja" lang="ja">あそび方</span>
+          </h3>
+          <p>
+            Listen for your teacher to call a pair, then play <b>Janken</b>! The{' '}
+            <b>Janken loser asks</b> the English question. The <b>Janken winner answers</b> in
+            English. If it’s a tie, play Janken again!
+          </p>
+          <p className="zo-ja-p" lang="ja">
+            先生にペアを呼ばれたら<b>じゃんけん</b>！<b>負けた人が英語で質問</b>し、
+            <b>勝った人が英語で答える</b>よ。あいこなら、もう一回じゃんけんしよう！
+          </p>
+        </article>
+
+        <article className="zo-intro-card zo-intro-c3">
+          <h3>
+            <span aria-hidden="true">🛡️</span> 3. Stay Safe
+            <span className="zo-ja" lang="ja">生き残ろう</span>
+          </h3>
+          <p>
+            There is a secret <b>Zombie Word</b>! If a zombie wins Janken and answers correctly
+            with the Zombie Word, they are revealed and infect their partner (unless protected). A
+            wrong or unfinished answer never infects anyone!
+          </p>
+          <p className="zo-ja-p" lang="ja">
+            秘密の<b>ゾンビワード</b>に注意！ゾンビがじゃんけんに勝ってゾンビワードで正しく答えると、正体がばれて相手も感染してしまうよ（守られていなければ）。答えをまちがえたり言えなかったりしても、感染しないよ！
+          </p>
+        </article>
+
+        <article className="zo-intro-card zo-intro-c4">
+          <h3>
+            <span aria-hidden="true">⚡</span> 4. Power-Ups
+            <span className="zo-ja" lang="ja">パワーアップ</span>
+          </h3>
+          <p>
+            Great English earns <b>⭐ Language Stars</b> and <b>⚡ Survival Energy</b> (zombies
+            earn <b>☣️ Outbreak Energy</b>). Ask your teacher to spend energy in the shop (max 2
+            items): <b>🛡️ Shield</b> (3⚡), <b>🧥 Cloak</b> (4⚡), <b>🧪 Antidote</b> (5⚡),{' '}
+            <b>❄️ Freeze</b> (5⚡) — or zombie powers <b>🦖 Roar</b> (3☣️), <b>🌫️ Spore Cloud</b>{' '}
+            (4☣️), <b>⚡ Rush</b> (5☣️).
+          </p>
+          <p className="zo-ja-p" lang="ja">
+            上手に話すと <b>⭐ スター</b>と <b>⚡ サバイバルエネルギー</b>（ゾンビは{' '}
+            <b>☣️ アウトブレイクエネルギー</b>）がたまるよ。先生にたのんでショップで買おう（最大2つ）：人間は🛡️シールド・🧥クローク・🧪解毒薬・❄️フリーズ、ゾンビは🦖ロアー・🌫️スポアクラウド・⚡ラッシュ！
+          </p>
+        </article>
+
+        <article className="zo-intro-card zo-intro-c5">
+          <h3>
+            <span aria-hidden="true">🏆</span> 5. How to Win
+            <span className="zo-ja" lang="ja">勝利条件</span>
+          </h3>
+          <p>
+            <b>Humans win</b> if at least one human survives when the timer hits <b>0:00</b> (or
+            if all zombies are cured in Antidote Challenge mode). <b>Zombies win</b> if every
+            student in class is infected before time runs out!
+          </p>
+          <p className="zo-ja-p" lang="ja">
+            <b>人間の勝ち：</b>タイマーが<b>0:00</b>になったとき人間が1人でも生き残っていれば勝ち（解毒薬チャレンジではゾンビ全員をなおしても勝ち）！
+            <b>ゾンビの勝ち：</b>時間内にクラス全員を感染させたら勝ち！
+          </p>
+        </article>
+      </div>
+
+      <div className="zo-intro-actions">
+        <button
+          type="button"
+          className="u-btn u-main zo-intro-start"
+          onClick={onStart}
+          data-testid="zo-intro-start-btn"
+        >
+          {isResume ? '↩️ Back to Game · ゲームにもどる' : '🚀 START GAME · ゲームをはじめる'}
+        </button>
+      </div>
+    </section>
+  );
+}
+
+// ============================================================================
 // 2. MAIN ZOMBIE OUTBREAK COMPONENT (TEACHER HOST + PROJECTOR SYNC)
 // ============================================================================
 
@@ -407,13 +549,21 @@ export function ZombieOutbreak({
   ctx,
   initialUnitId,
   projectorOnly: projectorOnlyProp,
+  initialShowInstructions,
 }: {
   ctx: GameCtx;
   initialUnitId?: string;
   projectorOnly?: boolean;
+  initialShowInstructions?: boolean;
 }) {
   const routeInfo = useMemo(() => parseRouteUnitId(ctx.gid), [ctx.gid]);
   const isProjectorOnly = projectorOnlyProp ?? routeInfo.projectorOnly;
+  const [showInstructions, setShowInstructions] = useState<boolean>(
+    initialShowInstructions ?? !isProjectorOnly
+  );
+  const [hasEnteredGame, setHasEnteredGame] = useState<boolean>(
+    !(initialShowInstructions ?? !isProjectorOnly)
+  );
 
   // Unit & Adapter Resolution State
   const [activeUnitId, setActiveUnitId] = useState<string>(
@@ -478,7 +628,9 @@ export function ZombieOutbreak({
   const [studentCountInput, setStudentCountInput] = useState<string>(String(DEFAULT_STUDENT_COUNT));
   const [studentCountError, setStudentCountError] = useState<string | null>(null);
   const [mode, setMode] = useState<GameMode>('classic');
-  const [minutes, setMinutes] = useState(5);
+  const [minutes, setMinutes] = useState<number>(DEFAULT_TIMER_MINUTES);
+  const [timerInput, setTimerInput] = useState<string>(String(DEFAULT_TIMER_MINUTES));
+  const [timerError, setTimerError] = useState<string | null>(null);
   const [patientZeroIds, setPatientZeroIds] = useState<number[]>([1]);
   const [alphaSeatId, setAlphaSeatId] = useState<number | undefined>(1);
 
@@ -526,6 +678,7 @@ export function ZombieOutbreak({
         answerPattern: activeDialogue.cleanedAnswerTemplate,
       };
       next.mode = mode;
+      next.durationSeconds = minutes * 60;
       next.timeLeft = minutes * 60;
       assignInitialZombies(next, patientZeroIds, alphaSeatId);
       return next;
@@ -612,22 +765,27 @@ export function ZombieOutbreak({
     };
   }, [isProjectorOnly, pubState]);
 
-  // Countdown Timer
+  // Drift-free single-interval Countdown Timer
   useEffect(() => {
     if (isProjectorOnly) return undefined;
     if (authState.gamePhase !== 'active' || authState.isPaused) return undefined;
+    let lastTick = Date.now();
     const id = window.setInterval(() => {
+      const now = Date.now();
+      const elapsedSec = Math.floor((now - lastTick) / 1000);
+      if (elapsedSec <= 0) return;
+      lastTick += elapsedSec * 1000;
       setAuthState(prev => {
         if (prev.gamePhase !== 'active' || prev.isPaused) return prev;
         const next = cloneAuthState(prev);
-        next.timeLeft = Math.max(0, next.timeLeft - 1);
+        next.timeLeft = Math.max(0, next.timeLeft - elapsedSec);
         if (next.timeLeft === 0) {
           checkTimerExpiry(next);
           sfx.win();
         }
         return next;
       });
-    }, 1000);
+    }, 250);
     return () => window.clearInterval(id);
   }, [isProjectorOnly, authState.gamePhase, authState.isPaused]);
 
@@ -771,11 +929,40 @@ export function ZombieOutbreak({
     if (targetZombieSeatId > nextCount) setTargetZombieSeatId(1);
   };
 
+  const handleSelectTimerPreset = (m: number) => {
+    if (authState.gamePhase !== 'setup') return;
+    setMinutes(m);
+    setTimerInput(String(m));
+    setTimerError(null);
+    mutateAuth(draft => {
+      draft.durationSeconds = m * 60;
+      draft.timeLeft = m * 60;
+    });
+  };
+
+  const handleTimerInputChange = (raw: string) => {
+    if (authState.gamePhase !== 'setup') return;
+    setTimerInput(raw);
+    const check = validateTimerMinutes(raw);
+    if (!check.valid) {
+      setTimerError(check.error);
+      return;
+    }
+    setTimerError(null);
+    setMinutes(check.value);
+    mutateAuth(draft => {
+      draft.durationSeconds = check.value * 60;
+      draft.timeLeft = check.value * 60;
+    });
+  };
+
   const handleResetForClassSize = () => {
-    mutateAuth(d => restartGame(d, true));
+    mutateAuth(d => restartGame(d, true, minutes * 60));
     setStudentCountInput(String(authState.seats.length));
     setStudentCountError(null);
-    setStatusBanner('🔄 Round reset to setup. You can now change the class size.');
+    setTimerInput(String(minutes));
+    setTimerError(null);
+    setStatusBanner('🔄 Round reset to setup. You can now change class size or timer duration.');
   };
 
   const handleRandomizeSecretSetup = () => {
@@ -804,6 +991,8 @@ export function ZombieOutbreak({
     setIsPrivateConsoleOpen(false);
     setStudentCountInput(String(authState.seats.length));
     setStudentCountError(null);
+    setTimerInput(String(minutes));
+    setTimerError(null);
     mutateAuth(draft => {
       draft.zombieWord = activeWordEntry.secretWord;
       draft.dialogue = {
@@ -811,6 +1000,7 @@ export function ZombieOutbreak({
         answerPattern: activeDialogue.cleanedAnswerTemplate,
       };
       draft.mode = mode;
+      draft.durationSeconds = minutes * 60;
       draft.timeLeft = minutes * 60;
       assignInitialZombies(draft, patientZeroIds, alphaSeatId);
       draft.gamePhase = 'active';
@@ -866,6 +1056,21 @@ export function ZombieOutbreak({
     s => s.isOccupied && s.role === 'revealed_zombie'
   );
 
+  if (showInstructions) {
+    return (
+      <div className="zo-shell" data-testid="zo-host-root">
+        <ZombieInstructionsScreen
+          isResume={hasEnteredGame}
+          onStart={() => {
+            setHasEnteredGame(true);
+            setShowInstructions(false);
+            sfx.pop();
+          }}
+        />
+      </div>
+    );
+  }
+
   return (
     <div className="zo-shell" data-testid="zo-host-root">
       {/* 1. PUBLIC PROJECTOR DISPLAY (Always safe — uses pubState only) */}
@@ -890,6 +1095,15 @@ export function ZombieOutbreak({
           </div>
 
           <div className="zo-section-row" style={{ marginBottom: 0 }}>
+            <button
+              type="button"
+              className="u-btn"
+              onClick={() => setShowInstructions(true)}
+              data-testid="zo-open-instructions-btn"
+            >
+              📖 How to Play · あそび方
+            </button>
+
             <button
               type="button"
               className="u-btn"
@@ -1149,14 +1363,16 @@ export function ZombieOutbreak({
                   />
                 </label>
                 <label className="zo-inline-field">
-                  <span>Minutes:</span>
+                  <span>Minutes ({MIN_TIMER_MINUTES}–{MAX_TIMER_MINUTES}):</span>
                   <input
                     type="number"
                     inputMode="numeric"
-                    min={1}
-                    max={20}
-                    value={minutes}
-                    onChange={e => setMinutes(Math.max(1, Math.min(20, Number(e.target.value) || 5)))}
+                    min={MIN_TIMER_MINUTES}
+                    max={MAX_TIMER_MINUTES}
+                    step={1}
+                    value={timerInput}
+                    disabled={isRoundActive}
+                    onChange={e => handleTimerInputChange(e.target.value)}
                     className="zo-count-input"
                   />
                 </label>
@@ -1331,7 +1547,7 @@ export function ZombieOutbreak({
 
                 {isRoundActive ? (
                   <span className="zo-count-locked" data-testid="zo-student-count-locked">
-                    🔒 Class size locked during round
+                    🔒 Class size &amp; timer locked during round
                     <button
                       type="button"
                       className="u-btn zo-btn-compact"
@@ -1346,7 +1562,9 @@ export function ZombieOutbreak({
                     type="button"
                     className="u-btn u-main"
                     onClick={handleStartGame}
-                    disabled={!activeDialogue || !activeWordEntry || !!studentCountError}
+                    disabled={
+                      !activeDialogue || !activeWordEntry || !!studentCountError || !!timerError
+                    }
                     data-testid="zo-quick-start-btn"
                   >
                     🚀 Start Zombie Outbreak Round
@@ -1354,9 +1572,51 @@ export function ZombieOutbreak({
                 )}
               </div>
 
+              {/* Adjustable Game Timer Presets & Custom Duration */}
+              <div className="zo-section-row zo-timer-setup-row" data-testid="zo-timer-controls">
+                <span className="zo-timer-setup-label">⏱️ Timer ({minutes} min):</span>
+                <div className="zo-timer-presets" role="group" aria-label="Timer duration presets">
+                  {TIMER_PRESETS.map(preset => (
+                    <button
+                      key={preset}
+                      type="button"
+                      className={`u-btn zo-btn-compact${minutes === preset && !timerError ? ' u-main' : ''}`}
+                      disabled={isRoundActive}
+                      onClick={() => handleSelectTimerPreset(preset)}
+                      aria-pressed={minutes === preset && !timerError}
+                      data-testid={`zo-timer-preset-${preset}`}
+                    >
+                      {preset} min
+                    </button>
+                  ))}
+                </div>
+                <label className="zo-count-control">
+                  <span>Custom (min):</span>
+                  <input
+                    type="number"
+                    inputMode="numeric"
+                    min={MIN_TIMER_MINUTES}
+                    max={MAX_TIMER_MINUTES}
+                    step={1}
+                    value={timerInput}
+                    disabled={isRoundActive}
+                    onChange={e => handleTimerInputChange(e.target.value)}
+                    className="zo-count-input"
+                    aria-label="Custom timer duration in minutes"
+                    data-testid="zo-timer-custom-input"
+                  />
+                </label>
+              </div>
+
               {studentCountError && (
                 <p className="zo-field-error" role="alert" data-testid="zo-student-count-error">
                   ⚠️ {studentCountError}
+                </p>
+              )}
+
+              {timerError && (
+                <p className="zo-field-error" role="alert" data-testid="zo-timer-error">
+                  ⚠️ {timerError}
                 </p>
               )}
 
@@ -1710,10 +1970,12 @@ export function ZombieOutbreak({
                 type="button"
                 className="u-btn"
                 onClick={() => {
-                  mutateAuth(d => restartGame(d, true));
+                  mutateAuth(d => restartGame(d, true, minutes * 60));
                   setStudentCountInput(String(authState.seats.length));
                   setStudentCountError(null);
-                  setStatusBanner('🔄 Game reset (seating and names preserved).');
+                  setTimerInput(String(minutes));
+                  setTimerError(null);
+                  setStatusBanner('🔄 Game reset (seating, names and timer duration preserved).');
                 }}
                 data-testid="zo-restart-btn"
               >
