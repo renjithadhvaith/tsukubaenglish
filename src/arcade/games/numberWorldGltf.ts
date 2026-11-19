@@ -1,4 +1,4 @@
-/* 🐘 Little Number World — Lazy GLTF/GLB Loader for Three.js (CDN ESM, zero npm bloat)
+/* 🐘 Little Number World — Lazy GLTF/GLB Loader & Cached Object Pack for Three.js (CDN ESM, zero npm bloat)
    Uses jsDelivr +esm / esm.sh so all internal `'three'` and relative imports are pre-resolved. */
 
 /* eslint-disable @typescript-eslint/no-explicit-any */
@@ -44,6 +44,48 @@ export async function loadGlbAsset(url: string): Promise<LoadedGlb> {
       (err: unknown) => reject(err),
     );
   });
+}
+
+let objectsPackP: Promise<Map<string, any>> | null = null;
+
+/** Load and cache the single sculpted objects.glb pack (all 16 fruits, toys, shapes & classroom items). */
+export function loadObjectsPack(): Promise<Map<string, any>> {
+  if (!objectsPackP) {
+    objectsPackP = loadGlbAsset('/models/numberworld/objects.glb')
+      .then(({ scene }) => {
+        const map = new Map<string, any>();
+        scene.children.forEach((child: any) => {
+          if (child.name && child.name.startsWith('Obj_')) {
+            const key = child.name.slice(4);
+            map.set(key, child);
+          }
+        });
+        return map;
+      })
+      .catch((err) => {
+        objectsPackP = null;
+        throw err;
+      });
+  }
+  return objectsPackP;
+}
+
+/** Clone a sculpted object from the cached pack, optionally tinting balloon bulb colour. */
+export function clonePackObject(pack: Map<string, any>, kind: string, tintHex?: number): any | null {
+  const src = pack.get(kind);
+  if (!src) return null;
+  const clone = src.clone(true);
+  clone.position.set(0, 0, 0);
+  if (tintHex !== undefined && kind === 'balloon') {
+    clone.traverse((node: any) => {
+      if (node.isMesh && node.material && /BalloonBulb|BalloonKnot/.test(node.name)) {
+        const m = node.material.clone();
+        if (m.color?.setHex) m.color.setHex(tintHex);
+        node.material = m;
+      }
+    });
+  }
+  return clone;
 }
 
 export function disposeObject3D(root: any): void {

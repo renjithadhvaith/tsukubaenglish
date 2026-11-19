@@ -731,7 +731,7 @@ function NumberWorldCore({ ctx, mode, fixedActivity, defaultCategory, force2D = 
 
           {/* B. Feed the Animal Action Button */}
           {round.activity === 'feed_animal' && (
-            <div className="nw-action-row" style={{ gap: '0.75rem', flexWrap: 'wrap' }}>
+            <div className="nw-action-row">
               <button
                 type="button"
                 className="nw-primary-big-btn"
@@ -745,37 +745,6 @@ function NumberWorldCore({ ctx, mode, fixedActivity, defaultCategory, force2D = 
                     : '🐘 Give to Elephant!'}{' '}
                 ({basketCount})
               </button>
-              {round.animal !== 'elephant' && (
-                <button
-                  type="button"
-                  className="nw-pill-btn"
-                  data-testid="nw-meet-elephant-btn"
-                  onClick={() => {
-                    // Jump straight to the sculpted Blender 3D Elephant prototype
-                    for (let s = 1; s < 50; s++) {
-                      const candidate = generateRound({
-                        mode: 'baby',
-                        activity: 'feed_animal',
-                        maxNumber: babyMax,
-                        optionCount: babyOptions,
-                        category,
-                        difficulty,
-                        seed: Date.now() + s * 17,
-                      });
-                      if (candidate.animal === 'elephant') {
-                        setRound(candidate);
-                        setCountedNow(0);
-                        setFeedback({ kind: 'idle', text: '' });
-                        setRevealed(false);
-                        window.setTimeout(() => speakRoundPrompt(candidate), 180);
-                        break;
-                      }
-                    }
-                  }}
-                >
-                  🐘 Meet 3D Elephant
-                </button>
-              )}
             </div>
           )}
 

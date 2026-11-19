@@ -7,7 +7,7 @@ import React, { useEffect, useRef, useState } from 'react';
 import { loadThree, lowEnd } from './ride3d';
 import { makeKit, still, type ClayKit } from '../components/island/kit';
 import { NW_OBJECT_MAP, type NwObjectKind, type SceneItem } from './numberWorldEngine';
-import { disposeObject3D, loadGlbAsset } from './numberWorldGltf';
+import { clonePackObject, disposeObject3D, loadGlbAsset, loadObjectsPack } from './numberWorldGltf';
 
 export interface NumberWorldSceneProps {
   items: readonly SceneItem[];
@@ -322,9 +322,52 @@ export function NumberWorldScene3D({
           kit.mesh(new T.SphereGeometry(0.65, 10, 8), kit.M(0xffffff), cx - 0.75, cy - 0.15, cz);
         }
 
-        // Optional Mascot (Feed the Animal) or Market Stall (Fruit Market)
+        // True hollow woven basket builder (open top, interior floor, rounded rim — ZERO wall piercing!)
+        const BASKET_Z = -0.35;
+        const buildHollowBasket = (parent: any, bx: number, bz: number) => {
+          const bg = new T.Group();
+          bg.position.set(bx, 0, bz);
+          // Hollow open-ended tapered basket wall (DoubleSide so interior is visible too)
+          const wallMat = kit.keep(
+            new T.MeshStandardMaterial({
+              color: 0xd99b52,
+              flatShading: true,
+              roughness: 0.92,
+              metalness: 0,
+              side: T.DoubleSide,
+            }),
+          );
+          const wall = kit.mesh(new T.CylinderGeometry(1.06, 0.80, 0.66, 20, 1, true), wallMat, 0, 0.35, 0, bg);
+          wall.userData = { isBasket: true };
+          // Solid woven basket bottom floor inside
+          const floor = kit.mesh(new T.CylinderGeometry(0.79, 0.78, 0.08, 20), kit.M(0xba803d), 0, 0.06, 0, bg);
+          floor.userData = { isBasket: true };
+          // Thick woven rim torus around the top opening
+          const rim = kit.mesh(new T.TorusGeometry(1.06, 0.095, 10, 24), kit.M(0xb87a35), 0, 0.68, 0, bg);
+          rim.rotation.x = Math.PI / 2;
+          // Decorative woven mid-band
+          const band = kit.mesh(new T.TorusGeometry(0.95, 0.045, 8, 22), kit.M(0xc68841), 0, 0.36, 0, bg);
+          band.rotation.x = Math.PI / 2;
+          parent.add(bg);
+          return bg;
+        };
+
+        /** Compute a clean non-intersecting interior position inside the hollow basket. */
+        const basketSlotPos = (slotIndex: number): [number, number, number] => {
+          // Layer 0: center + 4 evenly spaced inner ring slots (r = 0.34, strictly inside inner wall r ~ 0.78)
+          // Layer 1: upper nestled ring (y = 0.44) for >5 items
+          const layer = Math.floor(slotIndex / 5);
+          const k = slotIndex % 5;
+          const y = 0.11 + layer * 0.36;
+          if (k === 0) return [0, y, BASKET_Z];
+          const ang = ((k - 1) / 4) * Math.PI * 2 + layer * 0.45;
+          const r = 0.34;
+          return [Math.cos(ang) * r, y, BASKET_Z + Math.sin(ang) * r];
+        };
+
+        // Optional Mascot (Feed the Animal — ALL 3 animals use sculpted & animated Blender GLBs!)
         let mascotGroup: any = null;
-        let glbMascotRoot: any = null;
+        const glbDisposeList: any[] = [];
         let mixer: any = null;
         const glbActions: Record<string, any> = {};
         let currentAction: any = null;
@@ -342,12 +385,12 @@ export function NumberWorldScene3D({
           currentAction = act;
         };
 
-        // Playful water-spray droplets for the Blender Elephant prototype!
+        // Playful water-spray droplets for the Blender Elephant!
         const sprayDrops: Array<{ mesh: any; vx: number; vy: number; vz: number; life: number }> = [];
         const triggerWaterSpray = () => {
           if (!mascotGroup) return;
           for (let i = 0; i < 12; i++) {
-            const drop = kit.mesh(new T.SphereGeometry(0.11, 8, 8), kit.M(0x63d2ff, 0x114466), 0, 2.2, -0.35);
+            const drop = kit.mesh(new T.SphereGeometry(0.11, 8, 8), kit.M(0x63d2ff, 0x114466), 0, 2.2, -1.2);
             const angle = (i / 12) * Math.PI * 2;
             sprayDrops.push({
               mesh: drop,
@@ -360,92 +403,147 @@ export function NumberWorldScene3D({
         };
 
         // Interactive Objects + Mascot pickables
-        const itemGroups = new Map<string, { group: any; baseY: number; bounce: number; item: SceneItem }>();
+        const itemGroups = new Map<string, { group: any; baseY: number; bounce: number; wobble: number; item: SceneItem }>();
         const pickables: any[] = [];
 
         if (animal) {
-          if (animal === 'elephant') {
-            // Holder group with woven basket in front + sculpted Blender GLB Elephant!
-            mascotGroup = new T.Group();
-            mascotGroup.position.set(0, 0, -2.35);
-            const basket = kit.mesh(new T.CylinderGeometry(0.95, 0.72, 0.68, 14), kit.M(0xd99b52), 0, 0.38, 1.55, mascotGroup);
-            basket.userData = { isBasket: true };
-            kit.mesh(new T.TorusGeometry(0.92, 0.09, 8, 18), kit.M(0xb87a35), 0, 0.72, 1.55, mascotGroup).rotation.x = Math.PI / 2;
-            scene.add(mascotGroup);
+          mascotGroup = new T.Group();
+          mascotGroup.position.set(0, 0, -2.55);
+          scene.add(mascotGroup);
+          // Separate hollow basket cleanly positioned in front of the animal (zero clipping!)
+          buildHollowBasket(scene, 0, BASKET_Z);
 
-            void loadGlbAsset('/models/numberworld/elephant.glb')
-              .then(({ scene: glbScene, animations }) => {
-                if (cancelled) {
-                  disposeObject3D(glbScene);
-                  return;
-                }
-                glbMascotRoot = glbScene;
-                glbScene.scale.setScalar(1.18);
-                glbScene.position.set(0, 0, -0.15);
-                glbScene.traverse((child: any) => {
-                  if (child.isMesh) {
-                    child.userData.mascotAnimal = 'elephant';
-                    pickables.push(child);
-                  }
-                });
-                mascotGroup.add(glbScene);
-                if (animations && animations.length > 0) {
-                  mixer = new T.AnimationMixer(glbScene);
-                  for (const clip of animations) {
-                    glbActions[clip.name] = mixer.clipAction(clip);
-                  }
-                  if (glbActions['Idle']) playGlbClip('Idle', false);
-                  mixer.addEventListener('finished', () => {
-                    if (glbActions['Idle']) playGlbClip('Idle', false);
-                  });
-                }
-              })
-              .catch(() => {
-                if (cancelled || !mascotGroup) return;
-                const fallback = buildMascot(T, kit, 'elephant');
-                mascotGroup.add(fallback);
-              });
-          } else {
-            mascotGroup = buildMascot(T, kit, animal);
-            mascotGroup.position.set(0, 0, -2.3);
-            mascotGroup.traverse((child: any) => {
-              if (child.isMesh && !child.userData?.isBasket) {
-                child.userData.mascotAnimal = animal;
-                pickables.push(child);
+          const glbUrl = `/models/numberworld/${animal}.glb`;
+          const mascotScale = animal === 'elephant' ? 1.15 : animal === 'lion' ? 1.12 : 1.05;
+          void loadGlbAsset(glbUrl)
+            .then(({ scene: glbScene, animations }) => {
+              if (cancelled) {
+                disposeObject3D(glbScene);
+                return;
               }
+              glbDisposeList.push(glbScene);
+              glbScene.scale.setScalar(mascotScale);
+              glbScene.traverse((child: any) => {
+                if (child.isMesh) {
+                  child.userData.mascotAnimal = animal;
+                  pickables.push(child);
+                }
+              });
+              mascotGroup.add(glbScene);
+              if (animations && animations.length > 0) {
+                mixer = new T.AnimationMixer(glbScene);
+                for (const clip of animations) {
+                  glbActions[clip.name] = mixer.clipAction(clip);
+                }
+                if (glbActions['Idle']) playGlbClip('Idle', false);
+                mixer.addEventListener('finished', () => {
+                  if (glbActions['Idle']) playGlbClip('Idle', false);
+                });
+              }
+            })
+            .catch(() => {
+              if (cancelled || !mascotGroup) return;
+              const fallback = buildMascot(T, kit, animal);
+              mascotGroup.add(fallback);
             });
-            scene.add(mascotGroup);
-          }
         }
         if (showMarketStall) {
           scene.add(buildMarketStall(T, kit));
+          buildHollowBasket(scene, 0, BASKET_Z);
         }
 
-        itemsRef.current.forEach((item, idx) => {
+        // Load sculpted Blender objects.glb pack once and upgrade every item mesh cleanly!
+        let basketCounter = 0;
+        const itemSlots = new Map<string, { holder: any; item: SceneItem; inBasket: boolean }>();
+
+        itemsRef.current.forEach((item) => {
           if (item.popped) return;
-          const obj = buildClayObject(T, kit, item.kind, item.tintHex);
+          const holder = new T.Group();
           const inBasket = item.inBasket;
-          const bx = inBasket ? ((idx % 5) - 2) * 0.28 : item.x;
-          const by = inBasket ? 0.55 + Math.floor(idx / 5) * 0.22 : item.y;
-          const bz = inBasket ? -0.95 : item.z + (animal ? 1.15 : 0);
-          obj.position.set(bx, by, bz);
-          const baseScale = itemsRef.current.length >= 15 ? 0.82 : itemsRef.current.length >= 10 ? 0.94 : 1.12;
-          obj.scale.setScalar(inBasket ? baseScale * 0.72 : baseScale);
-
-          // Add subtle glow ring under counted items
-          if (item.counted) {
-            const ring = kit.mesh(new T.TorusGeometry(0.55, 0.08, 8, 16), kit.M(0xffd93d, 0x554400), 0, 0.08, 0, obj);
-            ring.rotation.x = Math.PI / 2;
+          let bx: number;
+          let by: number;
+          let bz: number;
+          if (inBasket) {
+            [bx, by, bz] = basketSlotPos(basketCounter++);
+          } else {
+            bx = item.x;
+            by = item.y;
+            // Push uncollected treats cleanly in front of the basket so nothing overlaps!
+            bz = animal || showMarketStall ? Math.max(1.25, item.z + 1.85) : item.z;
           }
+          holder.position.set(bx, by, bz);
+          const baseScale = itemsRef.current.length >= 15 ? 0.82 : itemsRef.current.length >= 10 ? 0.94 : 1.12;
+          holder.scale.setScalar(inBasket ? 0.56 : baseScale);
 
-          obj.traverse((child: any) => {
+          // Procedural fallback placeholder until objects.glb resolves (instant first frame!)
+          const fallbackObj = buildClayObject(T, kit, item.kind, item.tintHex);
+          fallbackObj.userData.isPlaceholder = true;
+          fallbackObj.traverse((child: any) => {
             if (child.isMesh) {
               child.userData.itemId = item.id;
               pickables.push(child);
             }
           });
-          scene.add(obj);
-          itemGroups.set(item.id, { group: obj, baseY: by, bounce: item.counted ? 0.35 : 0, item });
+          holder.add(fallbackObj);
+
+          // Add subtle glow ring under counted items
+          if (item.counted) {
+            const ring = kit.mesh(new T.TorusGeometry(0.55, 0.08, 8, 16), kit.M(0xffd93d, 0x554400), 0, 0.08, 0, holder);
+            ring.rotation.x = Math.PI / 2;
+          }
+
+          scene.add(holder);
+          itemGroups.set(item.id, { group: holder, baseY: by, bounce: item.counted ? 0.35 : 0, wobble: 0, item });
+          itemSlots.set(item.id, { holder, item, inBasket });
+        });
+
+        // Swap in real sculpted Blender GLB meshes from cached objects.glb (and animal GLBs if counting animals!)
+        void loadObjectsPack()
+          .then((pack) => {
+            if (cancelled) return;
+            itemSlots.forEach(({ holder, item }) => {
+              const sculpted = clonePackObject(pack, item.kind, item.tintHex);
+              if (!sculpted) return;
+              // Remove placeholder geometry
+              const ph = holder.children.find((c: any) => c.userData?.isPlaceholder);
+              if (ph) holder.remove(ph);
+              sculpted.traverse((child: any) => {
+                if (child.isMesh) {
+                  child.userData.itemId = item.id;
+                  pickables.push(child);
+                }
+              });
+              holder.add(sculpted);
+              glbDisposeList.push(sculpted);
+            });
+          })
+          .catch(() => {
+            /* keep procedural clay fallback if offline */
+          });
+
+        // If counting sculpted animals (dog, rabbit, elephant, lion in Unit 9 or Count Together), load their GLBs too!
+        const animalItemKinds = new Set(['dog', 'rabbit', 'elephant', 'lion']);
+        itemSlots.forEach(({ holder, item }) => {
+          if (!animalItemKinds.has(item.kind)) return;
+          void loadGlbAsset(`/models/numberworld/${item.kind}.glb`)
+            .then(({ scene: aScene }) => {
+              if (cancelled) {
+                disposeObject3D(aScene);
+                return;
+              }
+              const ph = holder.children.find((c: any) => c.userData?.isPlaceholder);
+              if (ph) holder.remove(ph);
+              aScene.scale.setScalar(0.52);
+              aScene.traverse((child: any) => {
+                if (child.isMesh) {
+                  child.userData.itemId = item.id;
+                  pickables.push(child);
+                }
+              });
+              holder.add(aScene);
+              glbDisposeList.push(aScene);
+            })
+            .catch(() => {});
         });
 
         // Celebration confetti particles
@@ -496,13 +594,20 @@ export function NumberWorldScene3D({
             if (hit.mascotAnimal === 'elephant') {
               if (glbActions['Spray']) playGlbClip('Spray', true);
               triggerWaterSpray();
+            } else if (glbActions['React']) {
+              playGlbClip('React', true);
+            } else if (glbActions['Happy']) {
+              playGlbClip('Happy', true);
             }
             mascotTapRef.current?.(hit.mascotAnimal);
             return;
           }
           if (!hit.itemId) return;
           const entry = itemGroups.get(hit.itemId);
-          if (entry) entry.bounce = 1;
+          if (entry) {
+            entry.bounce = 1;
+            entry.wobble = 1;
+          }
           if (basketModeRef.current && dropRef.current) {
             dropRef.current(hit.itemId);
           } else if (tapRef.current) {
@@ -536,6 +641,13 @@ export function NumberWorldScene3D({
               if (entry.bounce > 0.01) {
                 y += Math.sin(entry.bounce * Math.PI) * 0.55;
                 entry.bounce = Math.max(0, entry.bounce - 0.055);
+              }
+              if (entry.wobble > 0.01) {
+                // Playful toddler-friendly fruit wobble + gentle roll tilt!
+                entry.group.rotation.z = Math.sin(entry.wobble * Math.PI * 3) * 0.28 * entry.wobble;
+                entry.wobble = Math.max(0, entry.wobble - 0.035);
+              } else {
+                entry.group.rotation.z = 0;
               }
               entry.group.position.y = y;
               if (entry.item.kind === 'star' || entry.item.kind === 'flower') {
@@ -583,7 +695,7 @@ export function NumberWorldScene3D({
           ro?.disconnect();
           renderer.domElement.removeEventListener('pointerdown', onPointerDown);
           if (mixer) mixer.stopAllAction();
-          if (glbMascotRoot) disposeObject3D(glbMascotRoot);
+          glbDisposeList.forEach((root) => disposeObject3D(root));
           confettiGeo.dispose();
           confettiMat.dispose();
           kit.dispose();
