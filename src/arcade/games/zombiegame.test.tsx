@@ -495,8 +495,8 @@ describe('🧟 Zombie Outbreak — Arcade UI, Security Isolation & Classroom Flo
     expect(intro.textContent).toContain('あそび方');
     expect(intro.textContent).toContain('Stay Safe');
     expect(intro.textContent).toContain('生き残ろう');
-    expect(intro.textContent).toContain('Power-Ups');
-    expect(intro.textContent).toContain('パワーアップ');
+    expect(intro.textContent).toContain('Power-Up Shop');
+    expect(intro.textContent).toContain('パワーアップショップ');
     expect(intro.textContent).toContain('How to Win');
     expect(intro.textContent).toContain('勝利条件');
 
@@ -596,5 +596,33 @@ describe('🧟 Zombie Outbreak — Arcade UI, Security Isolation & Classroom Flo
     } finally {
       vi.useRealTimers();
     }
+  });
+
+  it('shows a friendly waiting banner in Projector-Only mode when no teacher game is active, and includes bilingual Power-Up Shop help in Teacher Controls', () => {
+    store.del(PUBLIC_STORE_KEY);
+    const { unmount } = render(
+      <ZombieOutbreak
+        ctx={makeCtx({ gid: 'g5' })}
+        initialUnitId="u8"
+        projectorOnly={true}
+      />
+    );
+    expect(screen.getByTestId('zo-projector-waiting')).toBeInTheDocument();
+    expect(screen.getByTestId('zo-projector-waiting').textContent).toContain(
+      'Waiting for Teacher Console'
+    );
+    unmount();
+
+    render(
+      <ZombieOutbreak
+        ctx={makeCtx({ gid: 'g5' })}
+        initialUnitId="u8"
+        initialShowInstructions={false}
+      />
+    );
+    const shopHelp = screen.getByTestId('zo-shop-help');
+    expect(shopHelp).toBeInTheDocument();
+    expect(shopHelp.textContent).toContain('ショップのつかいかた');
+    expect(shopHelp.textContent).toContain('Max 2 items');
   });
 });
