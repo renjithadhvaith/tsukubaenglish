@@ -17,6 +17,18 @@ const PC_GAMES = { papercomic: lazyGame(() => import('./papercomic').then(m => m
 const IB_GAMES = { ibaraki: lazyGame(() => import('./ibarakiforest').then(m => m.IbarakiForest)) };
 const CC_GAMES = { crisscross: lazyGame(() => import('./crisscrossgame').then(m => m.CrissCross)) };
 const ZO_GAMES = { zombie: lazyGame(() => import('./zombiegame').then(m => m.ZombieOutbreak)) };
+const g3Act = (act: 'how_many' | 'listen_find' | 'treasure_hunt' | 'fruit_market' | 'missing_number' | 'shape_counter' | 'g3_train' | 'qa_challenge') =>
+  lazyGame(() => import('./littlenumberworld').then(m => ({ default: (p: { ctx: GameCtx }) => <m.Grade3CountingActivity ctx={p.ctx} activity={act} /> }).default));
+const NW_GAMES = {
+  g3howmany: g3Act('how_many'),
+  g3listenfind: g3Act('listen_find'),
+  g3treasure: g3Act('treasure_hunt'),
+  g3fruitmarket: g3Act('fruit_market'),
+  g3missingnum: g3Act('missing_number'),
+  g3shapes: g3Act('shape_counter'),
+  g3train: g3Act('g3_train'),
+  g3qa: g3Act('qa_challenge'),
+};
 const CW_GAMES = { carwash: lazyGame(() => import('./carwash').then(m => m.CarWash)) }; /* 🚗 Colour Car Wash: toy cars + SVG art load only when it is opened */ /* ⚔️ Criss Cross Attack: loads only when a class opens it (rules: crisscross.ts) */ /* 🏮 the forest, its band and its drawings load only when a class opens it (the screen is ibarakiforest.tsx; ibaraki.ts is the rules) */
 import { ACTIVITY_GAMES } from './activities';
 import './drawmode';
@@ -1529,5 +1541,6 @@ export const SENTENCE_GAMES: Record<string, (p: { ctx: GameCtx }) => any> = {
   ...IB_GAMES,
   ...CC_GAMES,
   ...ZO_GAMES,
+  ...NW_GAMES,
   ...CW_GAMES,
 };

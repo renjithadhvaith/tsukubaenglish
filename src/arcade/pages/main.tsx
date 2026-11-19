@@ -16,7 +16,7 @@ import { setStudentPreview, useStudentPreview, visibleTo } from '../lib/view';
 import { BookletCard } from './booklet';
 import { ShareList, ShareBack, codesAllowed } from '../lib/share';
 import { FocusPanel, FocusDock } from '../games/focus';
-import { FunZoneCard, LiveJoinBar } from '../games/homecards'; /* ⚡ light cards: the games load when opened */
+import { FunZoneCard, LiveJoinBar, NumberWorldCard } from '../games/homecards'; /* ⚡ light cards: the games load when opened */
 import { PicToggle } from '../games/drawmode';
 import { LangToggle } from '../games/topbar';
 import { LessonLink } from '../games/lessonlink';
@@ -48,7 +48,10 @@ function CodeToggle({ on, set }: { on: boolean; set: (v: boolean) => void }) {
 const gc = (gid: string) => `var(--u-${gid})`;
 /** JHS-only activities are hidden on elementary unit pages. */
 const JHS_ONLY = new Set(['fsw', 'opinion', 'hotseat']);
-const HIDE_IF_UNUSED = new Set(['monkey', 'trace', 'bubbles', 'picletters', 'showdown', 'papercomic']); // shown only in units it fits
+const HIDE_IF_UNUSED = new Set([
+  'monkey', 'trace', 'bubbles', 'picletters', 'showdown', 'papercomic',
+  'g3howmany', 'g3listenfind', 'g3train', 'g3missingnum', 'g3qa', 'g3fruitmarket', 'g3shapes', 'g3treasure',
+]); // shown only in units it fits
 
 export function Home() {
   useHomeModern();
@@ -129,6 +132,7 @@ export function Home() {
       <LiveJoinBar />
       <TsunagiHello teacher={L.teacher && !pv} />
       <FunZoneCard />
+      <NumberWorldCard />
       <PicStrip />
       <p className="ua-eyebrow">📚 Let’s Try · New Horizon</p>
       <h1 className="u-h1">Pick your grade</h1>
