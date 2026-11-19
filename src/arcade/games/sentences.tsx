@@ -17,6 +17,7 @@ const PC_GAMES = { papercomic: lazyGame(() => import('./papercomic').then(m => m
 const IB_GAMES = { ibaraki: lazyGame(() => import('./ibarakiforest').then(m => m.IbarakiForest)) };
 const CC_GAMES = { crisscross: lazyGame(() => import('./crisscrossgame').then(m => m.CrissCross)) };
 const ZO_GAMES = { zombie: lazyGame(() => import('./zombiegame').then(m => m.ZombieOutbreak)) };
+const NW_GAMES = { numberworld: lazyGame(() => import('./littlenumberworld').then(m => m.LittleNumberWorld)) };
 const CW_GAMES = { carwash: lazyGame(() => import('./carwash').then(m => m.CarWash)) }; /* 🚗 Colour Car Wash: toy cars + SVG art load only when it is opened */ /* ⚔️ Criss Cross Attack: loads only when a class opens it (rules: crisscross.ts) */ /* 🏮 the forest, its band and its drawings load only when a class opens it (the screen is ibarakiforest.tsx; ibaraki.ts is the rules) */
 import { ACTIVITY_GAMES } from './activities';
 import './drawmode';
@@ -1529,5 +1530,6 @@ export const SENTENCE_GAMES: Record<string, (p: { ctx: GameCtx }) => any> = {
   ...IB_GAMES,
   ...CC_GAMES,
   ...ZO_GAMES,
+  ...NW_GAMES,
   ...CW_GAMES,
 };

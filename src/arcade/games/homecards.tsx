@@ -3,6 +3,7 @@
    taps Play / Join, and start downloading in the background as soon as a finger touches the button. */
 import { lazy, Suspense, useState } from 'react';
 import { useLocks } from '../lib/locks';
+import { go } from '../lib/router';
 import { sectionOpenForClass } from '../lib/sections';
 
 import { FZ_GRADES, FUN_GAME_COUNT } from './fzinfo';
@@ -27,6 +28,24 @@ export function FunZoneCard() {
   if (open) return <Suspense fallback={card(true)}><FunZone startOpen onClose={() => setOpen(false)} /></Suspense>;
   if (L.ready && !grades.length) return <div className="fz-card"><div><b>🎮 Fun Zone</b><p className="u-small">Opens when your teacher opens a grade. <span lang="ja">先生が学年を開けると遊べるよ。</span></p></div></div>;
   return card(false);
+}
+
+/** 🌱 Little Number World card on Home (Baby Explorer + Grade 3 Explorer; lazy-loaded at #/numbers) */
+export function NumberWorldCard() {
+  return (
+    <div className="fz-card" data-testid="home-number-world-card">
+      <div>
+        <b>🌱 Little Number World</b> <span className="u-small">3D Counting · 1–20</span>
+        <p className="u-small">
+          Baby Explorer (1–10) &amp; Grade 3 “How many?” classroom adventure.{' '}
+          <span lang="ja">3Dかずのぼうけん！幼児向け＆小3英語対応</span>
+        </p>
+      </div>
+      <button className="u-btn u-main" onClick={() => go('numbers')}>
+        Play ▶
+      </button>
+    </div>
+  );
 }
 
 /** 🏆 the Join live quiz bar on Home */
