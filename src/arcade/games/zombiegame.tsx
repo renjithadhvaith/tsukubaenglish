@@ -446,88 +446,339 @@ export function ZombieInstructionsScreen({
         </div>
       </div>
 
-      <div className="zo-intro-steps">
-        <article className="zo-intro-card zo-intro-c1">
-          <h3>
-            <span aria-hidden="true">🎯</span> 1. Your Mission
-            <span className="zo-ja" lang="ja">ミッション</span>
+      {/* ====================================================================
+          COMPLETE 5-SECTION BILINGUAL STUDENT GAME GUIDE (HOW TO PLAY)
+         ==================================================================== */}
+      <div className="zo-htp">
+        {/* SECTION 1 — What is Zombie Outbreak? */}
+        <section className="zo-htp-sec zo-htp-s1" data-testid="zo-guide-sec-1">
+          <h3 className="zo-htp-h">
+            <span aria-hidden="true">🎯</span> 1. What is Zombie Outbreak?
+            <span className="zo-ja" lang="ja">ゾンビ・アウトブレイクってなに？</span>
           </h3>
-          <p>
-            Work with your classmates to practise English and survive the zombie outbreak until
-            time runs out!
+          <div className="zo-htp-two">
+            <div>
+              <p>
+                A zombie outbreak has started in your classroom! Most students are{' '}
+                <b>🧑 Humans</b> trying to stay safe, while one or more classmates are secretly{' '}
+                <b>🧟 Zombies</b>.
+              </p>
+              <p>
+                When your teacher calls two seats, stand up and play <b>✊✌️✋ Janken</b>! The{' '}
+                <b>Janken loser asks</b> the English question, and the <b>Janken winner answers</b>{' '}
+                in English (if it’s a tie, play Janken again). If a zombie wins Janken and answers
+                correctly with the secret <b>Zombie Word</b>, they are revealed and infect their
+                partner—unless protected! A wrong or unfinished answer never infects anyone.
+              </p>
+              <p>
+                Watch the <b>⏱️ countdown timer</b>! Every turn is a race against time before it
+                reaches <b>0:00</b>.
+              </p>
+            </div>
+            <div className="zo-ja-col" lang="ja">
+              <p>
+                教室でゾンビ・アウトブレイクが発生！ほとんどの人は生き残りをめざす<b>🧑 人間</b>、そしてだれかが秘密の<b>🧟 ゾンビ</b>だよ。
+              </p>
+              <p>
+                先生に2人のせき番号を呼ばれたら立ち上がって<b>✊✌️✋ じゃんけん</b>！<b>負けた人が英語で質問</b>し、<b>勝った人が英語で答える</b>よ（あいこなら、もう一回）。ゾンビがじゃんけんに勝って秘密の<b>ゾンビワード</b>で正しく答えると、正体がばれて相手も感染してしまうよ（守られていなければ）！答えをまちがえたり言えなかったりしても、感染しないよ。
+              </p>
+              <p>
+                <b>⏱️ タイマー</b>が<b>0:00</b>になるまでのドキドキの勝負だよ！
+              </p>
+            </div>
+          </div>
+        </section>
+
+        {/* SECTION 2 — Meet the Special Zombies */}
+        <section className="zo-htp-sec zo-htp-s2" data-testid="zo-guide-sec-2">
+          <h3 className="zo-htp-h">
+            <span aria-hidden="true">🧟</span> 2. Meet the Special Zombies
+            <span className="zo-ja" lang="ja">とくべつなゾンビを知ろう</span>
+          </h3>
+          <div className="zo-role-cards">
+            <article className="zo-role-card zo-role-pz" data-testid="zo-card-patient-zero">
+              <div className="zo-role-head">
+                <span className="zo-role-badge-icon" aria-hidden="true">🧟</span>
+                <div>
+                  <h4>
+                    Patient Zero <span lang="ja">最初のゾンビ（ペイシェント・ゼロ）</span>
+                  </h4>
+                  <span className="zo-role-tag">Secret Starter · 秘密のスタート役</span>
+                </div>
+              </div>
+              <ul className="zo-role-list">
+                <li>
+                  <b>Infected from the start:</b> Before the round starts, the teacher secretly
+                  picks one (or more) seats to be Patient Zero. Nobody else knows who it is!
+                  <span lang="ja">
+                    ゲーム開始前、先生がこっそり1人（または複数）をえらびます。最初からゾンビだけど、他の人には秘密だよ！
+                  </span>
+                </li>
+                <li>
+                  <b>Spreads the outbreak:</b> When Patient Zero wins Janken and answers correctly
+                  with the secret Zombie Word, their identity is revealed and their partner turns
+                  into a zombie (unless protected).
+                  <span lang="ja">
+                    じゃんけんに勝って秘密のゾンビワードで正しく答えると正体がばれ、相手を感染させるよ（守られていなければ）。
+                  </span>
+                </li>
+                <li>
+                  <b>Special cure rule:</b> In <b>Classic Outbreak</b>, Patient Zero cannot be
+                  cured by an Antidote. In <b>Antidote Challenge</b>, curing Patient Zero last wins
+                  the game for Humans!
+                  <span lang="ja">
+                    <b>クラシック</b>では解毒薬で直せません。<b>解毒薬チャレンジ</b>では、最後にペイシェント・ゼロを直すと人間の勝ち！
+                  </span>
+                </li>
+              </ul>
+              <p className="zo-role-ex">
+                💡 <b>Example:</b> Seat 5 is secretly Patient Zero. Everyone thinks Seat 5 is human
+                until Seat 5 wins Janken and says the Zombie Word!
+                <span lang="ja">
+                  例：5番のせきが秘密のペイシェント・ゼロ。じゃんけんに勝ってゾンビワードを言うまで、だれにも分からないよ！
+                </span>
+              </p>
+            </article>
+
+            <article className="zo-role-card zo-role-alpha" data-testid="zo-card-alpha-zombie">
+              <div className="zo-role-head">
+                <span className="zo-role-badge-icon" aria-hidden="true">👑🧟</span>
+                <div>
+                  <h4>
+                    Alpha Zombie <span lang="ja">アルファ・ゾンビ</span>
+                  </h4>
+                  <span className="zo-role-tag zo-role-tag-alpha">
+                    Double Energy Leader · 2倍エネルギーリーダー
+                  </span>
+                </div>
+              </div>
+              <ul className="zo-role-list">
+                <li>
+                  <b>Chosen from Patient Zero:</b> The teacher picks <b>one</b> Patient Zero seat
+                  to also be the Alpha Zombie—so <b>one student is both Patient Zero and Alpha!</b>
+                  <span lang="ja">
+                    先生がペイシェント・ゼロの中から<b>1人</b>をアルファにえらびます。つまり<b>1人がペイシェント・ゼロとアルファの両方</b>になるよ！
+                  </span>
+                </li>
+                <li>
+                  <b>Double Outbreak Energy (+2 ☣️):</b> Normal zombies earn <b>+1 ☣️</b> when they
+                  win Janken and answer with the Zombie Word, but Alpha earns <b>+2 ☣️</b> every
+                  time!
+                  <span lang="ja">
+                    ふつうのゾンビは正解で<b>+1☣️</b>だけど、アルファはなんと毎回<b>+2☣️</b>もらえるよ！
+                  </span>
+                </li>
+                <li>
+                  <b>Faster Zombie Powers:</b> Because Alpha earns energy twice as fast, Alpha can
+                  unlock Roar, Spore Cloud, and Outbreak Rush much earlier!
+                  <span lang="ja">
+                    エネルギーが2倍の速さでたまるから、ロアーやスポアクラウドなどの力を早く使えるよ！
+                  </span>
+                </li>
+              </ul>
+              <p className="zo-role-ex">
+                💡 <b>Example:</b> After winning Janken and answering correctly twice, a normal
+                zombie has <b>2 ☣️</b>, but Alpha already has <b>4 ☣️</b>—enough for Roar or Spore
+                Cloud!
+                <span lang="ja">
+                  例：2回正解すると、ふつうのゾンビは<b>2☣️</b>だけど、アルファはもう<b>4☣️</b>！すぐパワーアップできるよ！
+                </span>
+              </p>
+            </article>
+          </div>
+        </section>
+
+        {/* SECTION 3 — Choose Your Game Mode */}
+        <section className="zo-htp-sec zo-htp-s3" data-testid="zo-guide-sec-3">
+          <h3 className="zo-htp-h">
+            <span aria-hidden="true">🎮</span> 3. Choose Your Game Mode
+            <span className="zo-ja" lang="ja">ゲームモードをえらぼう</span>
+          </h3>
+          <p className="zo-htp-sub">
+            Three ways to play the same Zombie Outbreak game! Your teacher picks the mode before
+            starting.
+            <span lang="ja">
+              同じゾンビ・アウトブレイクを3つのルールで遊べるよ！スタート前に先生がモードをえらぶよ。
+            </span>
+          </p>
+          <div className="zo-mode-cards">
+            <article className="zo-mode-card zo-mode-classic">
+              <h4>
+                🧟 Classic Outbreak <span lang="ja">クラシック</span>
+              </h4>
+              <p>
+                <b>Goal:</b> Humans try to survive until <b>0:00</b>. Zombies try to infect
+                everyone.
+              </p>
+              <p>
+                <b>What’s special:</b> Humans can cure infected classmates with Antidote, but{' '}
+                <b>Patient Zero cannot be cured</b>!
+              </p>
+              <p className="zo-ja-p" lang="ja">
+                <b>目標：</b>人間は<b>0:00</b>まで生き残ること、ゾンビは全員を感染させること。
+                <b>ちがい：</b>感染した友だちは解毒薬で直せるけど、<b>ペイシェント・ゼロは直せない</b>よ！
+              </p>
+            </article>
+
+            <article className="zo-mode-card zo-mode-antidote">
+              <h4>
+                🧪 Antidote Challenge <span lang="ja">解毒薬チャレンジ</span>
+              </h4>
+              <p>
+                <b>Goal:</b> Humans can win early by curing <b>every</b> zombie! Zombies try to
+                infect everyone before being cured.
+              </p>
+              <p>
+                <b>What’s special:</b> Cure all other zombies first, then use Antidote on{' '}
+                <b>Patient Zero</b> for an instant Human victory!
+              </p>
+              <p className="zo-ja-p" lang="ja">
+                <b>目標：</b>人間はゾンビ全員を直して早期クリアをめざすよ！
+                <b>ちがい：</b>他のゾンビを全員直したあと、<b>ペイシェント・ゼロを解毒薬で直すとすぐ人間の勝ち</b>！
+              </p>
+            </article>
+
+            <article className="zo-mode-card zo-mode-score">
+              <h4>
+                ⭐ Score Attack <span lang="ja">スコアアタック</span>
+              </h4>
+              <p>
+                <b>Goal:</b> Speak as much English as possible to earn the highest total{' '}
+                <b>⭐ Language Stars</b> while surviving until <b>0:00</b>!
+              </p>
+              <p>
+                <b>What’s special:</b> Uses the same survival timer, and curing Patient Zero turns
+                them human without ending the round early—so the class can keep earning stars!
+              </p>
+              <p className="zo-ja-p" lang="ja">
+                <b>目標：</b>タイムアップまで生き残りながら、クラスみんなでたくさんの<b>⭐ スター</b>を集めよう！
+                <b>ちがい：</b>ペイシェント・ゼロを直してもゲームがすぐ終わらず、時間いっぱいスターをかせげるよ！
+              </p>
+            </article>
+          </div>
+        </section>
+
+        {/* SECTION 4 — Earn Energy & Use the Power-Up Shop */}
+        <section className="zo-htp-sec zo-htp-s4" data-testid="zo-guide-sec-4">
+          <h3 className="zo-htp-h">
+            <span aria-hidden="true">⚡</span> 4. Earn Energy &amp; Use the Power-Up Shop
+            <span className="zo-ja" lang="ja">エネルギーをためてショップを使おう</span>
+          </h3>
+          <div className="zo-reward-pills">
+            <div className="zo-reward-pill">
+              <b>⭐ Language Stars</b>
+              <span>
+                +1 ⭐ for every correct English question or answer!
+                <em lang="ja"> 英語で正しく質問・返答すると+1⭐！</em>
+              </span>
+            </div>
+            <div className="zo-reward-pill">
+              <b>⚡ Survival Energy (Humans)</b>
+              <span>
+                +1 ⚡ for completing English dialogue as a human, or blocking an infection with
+                Shield/Freeze.
+                <em lang="ja"> 人間として英語対話を成功させたり感染をふせぐと+1⚡！</em>
+              </span>
+            </div>
+            <div className="zo-reward-pill">
+              <b>☣️ Outbreak Energy (Zombies)</b>
+              <span>
+                +1 ☣️ when a zombie wins Janken and answers with the Zombie Word (<b>+2 ☣️</b> for
+                Alpha!).
+                <em lang="ja"> ゾンビワードで正解すると+1☣️（アルファは+2☣️！）</em>
+              </span>
+            </div>
+          </div>
+          <p className="zo-htp-shop-note">
+            <b>How the shop works:</b> Every desk has its own seat number, so the teacher picks{' '}
+            <b>your seat</b> in the shop to spend your energy. Each seat can store up to{' '}
+            <b>2 items</b> in its bag. Buying an item only puts it in your bag—ask your teacher to
+            press <b>Activate</b> when you want to use it! (See all 7 powers in the guide below.)
           </p>
           <p className="zo-ja-p" lang="ja">
-            クラスメイトと英語を練習しながら、タイムアップまでゾンビから生き残ろう！
+            <b>ショップの使い方：</b>つくえごとにせき番号とエネルギーがあるので、先生に<b>自分のせき</b>をえらんで買ってもらうよ（バッグには<b>2つまで</b>保存できるよ）。買うだけでは発動しないので、使いたいときに先生に<b>Activate（はつどう）</b>をおしてもらおう！（7つの力は下のガイドを見てね。）
           </p>
-        </article>
+        </section>
 
-        <article className="zo-intro-card zo-intro-c2">
-          <h3>
-            <span aria-hidden="true">✊✌️✋</span> 2. How to Play
-            <span className="zo-ja" lang="ja">あそび方</span>
-          </h3>
-          <p>
-            Listen for your teacher to call a pair, then play <b>Janken</b>! The{' '}
-            <b>Janken loser asks</b> the English question. The <b>Janken winner answers</b> in
-            English. If it’s a tie, play Janken again!
-          </p>
-          <p className="zo-ja-p" lang="ja">
-            先生にペアを呼ばれたら<b>じゃんけん</b>！<b>負けた人が英語で質問</b>し、
-            <b>勝った人が英語で答える</b>よ。あいこなら、もう一回じゃんけんしよう！
-          </p>
-        </article>
-
-        <article className="zo-intro-card zo-intro-c3">
-          <h3>
-            <span aria-hidden="true">🛡️</span> 3. Stay Safe
-            <span className="zo-ja" lang="ja">生き残ろう</span>
-          </h3>
-          <p>
-            There is a secret <b>Zombie Word</b>! If a zombie wins Janken and answers correctly
-            with the Zombie Word, they are revealed and infect their partner (unless protected). A
-            wrong or unfinished answer never infects anyone!
-          </p>
-          <p className="zo-ja-p" lang="ja">
-            秘密の<b>ゾンビワード</b>に注意！ゾンビがじゃんけんに勝ってゾンビワードで正しく答えると、正体がばれて相手も感染してしまうよ（守られていなければ）。答えをまちがえたり言えなかったりしても、感染しないよ！
-          </p>
-        </article>
-
-        <article className="zo-intro-card zo-intro-c4">
-          <h3>
-            <span aria-hidden="true">⚡</span> 4. Power-Up Shop
-            <span className="zo-ja" lang="ja">パワーアップショップ</span>
-          </h3>
-          <p>
-            Every desk has its own seat number and energy. Speak English well to earn{' '}
-            <b>⭐ Language Stars</b> and <b>⚡ Survival Energy</b>. Revealed zombies earn{' '}
-            <b>☣️ Outbreak Energy</b> when they win Janken and answer correctly. Ask your teacher
-            to pick your seat and buy an item (store up to <b>2 items</b>). Bought items stay in
-            your bag until you ask your teacher to <b>Activate</b> them! Human and zombie powers
-            use different energy.
-          </p>
-          <p className="zo-ja-p" lang="ja">
-            つくえごとにせき番号とエネルギーがあるよ。英語を上手に話すと <b>⭐ スター</b>と
-            <b>⚡ サバイバルエネルギー</b>がたまるよ。正体がばれたゾンビは、じゃんけんに勝って正しく答えると
-            <b>☣️ アウトブレイクエネルギー</b>をゲット！先生にせきをえらんで買ってもらおう（<b>2つまで</b>持てるよ）。買ったアイテムは自動では使われないので、使いたいときに先生に
-            <b>Activate（はつどう）</b>をおしてもらおう！人間とゾンビでは使うエネルギーがちがうよ。
-          </p>
-        </article>
-
-        <article className="zo-intro-card zo-intro-c5">
-          <h3>
+        {/* SECTION 5 — How to Win */}
+        <section className="zo-htp-sec zo-htp-s5" data-testid="zo-guide-sec-5">
+          <h3 className="zo-htp-h">
             <span aria-hidden="true">🏆</span> 5. How to Win
-            <span className="zo-ja" lang="ja">勝利条件</span>
+            <span className="zo-ja" lang="ja">勝ち方（モード別）</span>
           </h3>
-          <p>
-            <b>Humans win</b> if at least one human survives when the timer hits <b>0:00</b> (or
-            if all zombies are cured in Antidote Challenge mode). <b>Zombies win</b> if every
-            student in class is infected before time runs out!
-          </p>
-          <p className="zo-ja-p" lang="ja">
-            <b>人間の勝ち：</b>タイマーが<b>0:00</b>になったとき人間が1人でも生き残っていれば勝ち（解毒薬チャレンジではゾンビ全員をなおしても勝ち）！
-            <b>ゾンビの勝ち：</b>時間内にクラス全員を感染させたら勝ち！
-          </p>
-        </article>
+          <div className="zo-win-table" role="table" aria-label="How to win by game mode">
+            <div className="zo-win-row zo-win-cols" role="row">
+              <div role="columnheader">Game Mode · モード</div>
+              <div role="columnheader">🧑 Humans Win · 人間の勝ち</div>
+              <div role="columnheader">🧟 Zombies Win · ゾンビの勝ち</div>
+            </div>
+
+            <div className="zo-win-row" role="row">
+              <div className="zo-win-mode" role="cell">
+                <b>🧟 Classic Outbreak</b>
+                <span lang="ja">クラシック</span>
+              </div>
+              <div className="zo-win-cell" role="cell">
+                <span className="zo-guide-mlabel">🧑 Humans Win · 人間の勝ち</span>
+                At least 1 human is still alive when the timer hits <b>0:00</b>.
+                <span className="zo-ja-sub" lang="ja">
+                  タイマーが0:00になったとき、人間が1人でも生き残っていれば勝ち！
+                </span>
+              </div>
+              <div className="zo-win-cell" role="cell">
+                <span className="zo-guide-mlabel">🧟 Zombies Win · ゾンビの勝ち</span>
+                Every student in class is infected before time runs out.
+                <span className="zo-ja-sub" lang="ja">
+                  時間内にクラス全員を感染させたら勝ち！
+                </span>
+              </div>
+            </div>
+
+            <div className="zo-win-row" role="row">
+              <div className="zo-win-mode" role="cell">
+                <b>🧪 Antidote Challenge</b>
+                <span lang="ja">解毒薬チャレンジ</span>
+              </div>
+              <div className="zo-win-cell" role="cell">
+                <span className="zo-guide-mlabel">🧑 Humans Win · 人間の勝ち</span>
+                Cure all other zombies first and then cure <b>Patient Zero</b> (instant win!), OR
+                have at least 1 human survive until <b>0:00</b>.
+                <span className="zo-ja-sub" lang="ja">
+                  他のゾンビ全員を直したあとにペイシェント・ゼロを直す（すぐ勝ち！）、または0:00まで1人でも生き残れば勝ち！
+                </span>
+              </div>
+              <div className="zo-win-cell" role="cell">
+                <span className="zo-guide-mlabel">🧟 Zombies Win · ゾンビの勝ち</span>
+                Every student in class is infected before time runs out.
+                <span className="zo-ja-sub" lang="ja">
+                  時間内にクラス全員を感染させたら勝ち！
+                </span>
+              </div>
+            </div>
+
+            <div className="zo-win-row" role="row">
+              <div className="zo-win-mode" role="cell">
+                <b>⭐ Score Attack</b>
+                <span lang="ja">スコアアタック</span>
+              </div>
+              <div className="zo-win-cell" role="cell">
+                <span className="zo-guide-mlabel">🧑 Humans Win · 人間の勝ち</span>
+                At least 1 human survives until <b>0:00</b>—plus aim for the highest total{' '}
+                <b>⭐ Language Stars</b>!
+                <span className="zo-ja-sub" lang="ja">
+                  0:00まで1人でも生き残れば勝ち！さらにクラス全員で⭐スターの最高スコアをめざそう！
+                </span>
+              </div>
+              <div className="zo-win-cell" role="cell">
+                <span className="zo-guide-mlabel">🧟 Zombies Win · ゾンビの勝ち</span>
+                Every student in class is infected before time runs out.
+                <span className="zo-ja-sub" lang="ja">
+                  時間内にクラス全員を感染させたら勝ち！
+                </span>
+              </div>
+            </div>
+          </div>
+        </section>
       </div>
 
       {/* Full-Width Bilingual Power-Up Guide */}
