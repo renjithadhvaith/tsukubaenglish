@@ -59,11 +59,63 @@ describe('🌌 Tsukuba Learning Universe — Learning Brain & Linguistic Validat
     expect(searchDiscoveries({}).length).toBe(HIDDEN_DISCOVERIES.length);
   });
 
-  it('honestly marks empty/review units (e.g. g6/u9 Review) as sparse rather than faking curriculum data', () => {
+  it('honestly marks empty/review and thin-source units (g6/u9, g8/u0) as needs_review rather than faking curriculum data', () => {
     const u = buildLearningUniverse();
     const g6u9 = u.unitsByKey['g6/u9'];
     expect(g6u9).toBeDefined();
     expect(g6u9!.isReviewOrEmpty).toBe(true);
+    expect(g6u9!.mappingStatus).toBe('needs_review');
     expect(g6u9!.activities).toHaveLength(0);
+
+    const g8u0 = u.unitsByKey['g8/u0'];
+    expect(g8u0).toBeDefined();
+    expect(g8u0!.mappingStatus).toBe('needs_review');
+
+    // Sparse-sentence JHS1 units are honestly partially_mapped (not artificially fully_mapped)
+    const g7u8 = u.unitsByKey['g7/u8'];
+    expect(g7u8).toBeDefined();
+    expect(g7u8!.sentenceCount).toBe(0);
+    expect(g7u8!.mappingStatus).toBe('partially_mapped');
+
+    // Totals add up to all 63 real units
+    expect(
+      u.stats.fullyMappedCount +
+        u.stats.partiallyMappedCount +
+        u.stats.needsReviewCount +
+        u.stats.unmappedUnitCount,
+    ).toBe(63);
+    expect(u.stats.fullyMappedCount).toBe(54);
+    expect(u.stats.partiallyMappedCount).toBe(7);
+    expect(u.stats.needsReviewCount).toBe(2);
+    expect(u.stats.unmappedUnitCount).toBe(0);
+  });
+
+  it('expands skills (22), acyclic prerequisite edges (20), rivers (5), accurate comic matching, and provenance/confidence metadata', () => {
+    const u = buildLearningUniverse();
+    expect(u.stats.skillCount).toBe(22);
+    expect(u.stats.edgeCount).toBe(20);
+    expect(u.stats.riverCount).toBe(5);
+
+    // Every skill has unique ID, gradeRange, curriculumEvidence, and non-empty placements with provenance & confidence
+    const ids = new Set(u.skills.map((s) => s.id));
+    expect(ids.size).toBe(u.skills.length);
+    for (const sk of u.skills) {
+      expect(sk.gradeRange.length).toBeGreaterThan(0);
+      expect(sk.curriculumEvidence.length).toBeGreaterThan(0);
+      expect(sk.placements.length).toBeGreaterThan(0);
+      for (const p of sk.placements) {
+        expect(p.provenance).toBeTruthy();
+        expect(p.confidence).toBeTruthy();
+        expect(p.evidence.length).toBeGreaterThan(0);
+      }
+    }
+
+    // Motion comics are matched accurately via comic.units (not blindly assigned across a grade)
+    expect(u.stats.connectedComicUnitCount).toBeGreaterThanOrEqual(40);
+    const g5u6 = u.unitsByKey['g5/u6']!;
+    expect(g5u6.comics.map((c) => c.id)).toContain('alien-restaurant');
+    expect(g5u6.comics.map((c) => c.id)).not.toContain('alien-zoo');
+    expect(g5u6.activities.map((a) => a.gameId)).toContain('shop');
+    expect(g5u6.activities.map((a) => a.gameId)).toContain('papercomic');
   });
 });
