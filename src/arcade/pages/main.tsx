@@ -16,7 +16,7 @@ import { setStudentPreview, useStudentPreview, visibleTo } from '../lib/view';
 import { BookletCard } from './booklet';
 import { ShareList, ShareBack, codesAllowed } from '../lib/share';
 import { FocusPanel, FocusDock } from '../games/focus';
-import { FunZoneCard, LiveJoinBar, NumberWorldCard } from '../games/homecards'; /* ⚡ light cards: the games load when opened */
+import { FunZoneCard, LearningUniverseCard, LiveJoinBar, NumberWorldCard } from '../games/homecards'; /* ⚡ light cards: the games load when opened */
 import { PicToggle } from '../games/drawmode';
 import { LangToggle } from '../games/topbar';
 import { LessonLink } from '../games/lessonlink';
@@ -133,6 +133,7 @@ export function Home() {
       <TsunagiHello teacher={L.teacher && !pv} />
       <FunZoneCard />
       <NumberWorldCard />
+      <LearningUniverseCard />
       <PicStrip />
       <p className="ua-eyebrow">📚 Let’s Try · New Horizon</p>
       <h1 className="u-h1">Pick your grade</h1>
