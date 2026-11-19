@@ -16,6 +16,7 @@ const Teacher = lazy(() => import('./pages/extra').then(m => ({ default: m.Teach
 const Account = lazy(() => import('./pages/account').then(m => ({ default: m.Account })));
 const TeacherStats = lazy(() => import('./pages/stats').then(m => ({ default: m.TeacherStats })));
 const LittleNumberWorld = lazy(() => import('./games/littlenumberworld').then(m => ({ default: m.LittleNumberWorld })));
+const LearningUniversePage = lazy(() => import('./universe/LearningUniversePage').then(m => ({ default: m.LearningUniversePage })));
 const Loading = () => <p role="status" className="u-center" style={{ padding: '3rem 1rem', opacity: 0.6, fontWeight: 700 }}>Loading… 読み込み中</p>;
 import { TrophyReveal } from './components/trophy';
 import { startTown } from './games/townskin';
@@ -36,6 +37,8 @@ function Shell() {
   else if (a === 'account') page = <Account />;
   else if (a === 'stats') page = <TeacherStats />;
   else if (a === 'numbers') page = <LittleNumberWorld />;
+  else if (a === 'universe') page = <LearningUniversePage initialView="universe" />;
+  else if (a === 'microscope') page = <LearningUniversePage initialView="microscope" initialDiscoveryId={b || null} />;
   else if (a === 'daily' && b && gradeOf(b)) page = <Daily gid={b} />;
   else if (gradeOf(a)) page = !b ? <GradePage gid={a} /> : !c ? <UnitPage gid={a} uid={b} /> : <GamePage gid={a} uid={b} game={c} />;
   else page = <Home />;

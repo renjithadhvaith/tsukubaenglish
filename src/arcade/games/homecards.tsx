@@ -48,6 +48,29 @@ export function NumberWorldCard() {
   );
 }
 
+/** 🌌 Tsukuba Learning Universe & 🔬 Hidden English card on Home (lazy-loaded at #/universe & #/microscope) */
+export function LearningUniverseCard() {
+  return (
+    <div className="fz-card" data-testid="home-universe-card">
+      <div>
+        <b>🌌 Tsukuba Learning Universe</b> <span className="u-small">Grades 3–9 · 🔬 Hidden English</span>
+        <p className="u-small">
+          Bird’s-eye curriculum map, skill network &amp; English Under the Microscope mysteries.{' '}
+          <span lang="ja">全学年マップ・スキルつながり・英語のふしぎ発見ラボ</span>
+        </p>
+      </div>
+      <div style={{ display: 'flex', gap: '0.45rem', flexWrap: 'wrap' }}>
+        <button className="u-btn u-main" onClick={() => go('universe')}>
+          Explore 🌌
+        </button>
+        <button className="u-btn" onClick={() => go('microscope')}>
+          🔬 Mysteries
+        </button>
+      </div>
+    </div>
+  );
+}
+
 /** 🏆 the Join live quiz bar on Home */
 export function LiveJoinBar() {
   const [open, setOpen] = useState(false);
