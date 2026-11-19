@@ -16,7 +16,7 @@ import {
   recordGrade3Outcome,
   toggleBasketItem,
 } from './numberWorldEngine';
-import { NW_DESIRED_KOKORO_LINES, auditMissingKokoroLines } from './numberWorldAudio';
+import { NW_DESIRED_KOKORO_LINES, NW_TRAIN_KOKORO_LINES, auditMissingKokoroLines } from './numberWorldAudio';
 
 describe('🌱 Little Number World — Pure Engine & Adaptive Logic', () => {
   it('converts numbers 1–20 to English words and formats singular/plural phrases', () => {
@@ -73,7 +73,7 @@ describe('🌱 Little Number World — Pure Engine & Adaptive Logic', () => {
       difficulty: 'gentle',
       seed: 101,
     });
-    expect(round.animal === 'rabbit' || round.animal === 'elephant').toBe(true);
+    expect(round.animal === 'rabbit' || round.animal === 'elephant' || round.animal === 'lion').toBe(true);
     expect(round.items.length).toBeGreaterThanOrEqual(round.targetCount);
 
     let items = round.items;
@@ -215,5 +215,9 @@ describe('🌱 Little Number World — Pure Engine & Adaptive Logic', () => {
     expect(missing.length).toBe(NW_DESIRED_KOKORO_LINES.length - 2);
     expect(missing).not.toContain('one');
     expect(missing).not.toContain('How many?');
+
+    // Little Number Train lines must use "coaches" and NEVER "star" or "stars"
+    expect(NW_TRAIN_KOKORO_LINES.some((l) => /coaches?/i.test(l))).toBe(true);
+    expect(NW_TRAIN_KOKORO_LINES.some((l) => /stars?/i.test(l))).toBe(false);
   });
 });

@@ -9,11 +9,29 @@ import { loadVoiceIndex, vpHas, vpPlay, vpStop, vpWarm, vkey } from '../lib/voic
 import { sfx } from '../lib/sfx';
 import { NW_OBJECT_MAP, numberToWord, type NwObjectKind } from './numberWorldEngine';
 
+/** Dedicated Little Number Train lines (using "coaches" consistently for Kokoro af_heart). */
+export const NW_TRAIN_KOKORO_LINES: readonly string[] = [
+  'train',
+  'Choo choo!',
+  'coach',
+  'coaches',
+  'All aboard!',
+  'All aboard! Tap each coach to count!',
+  'Put the train coaches in order!',
+  'Tap each coach to count!',
+  'Three coaches! Well done!',
+  'Five coaches! Well done!',
+  'Ten coaches! Well done!',
+  'All the coaches are in order! Well done!',
+];
+
 /** All ideal single-clip Kokoro lines for Little Number World (used for auditing missing lines). */
 export const NW_DESIRED_KOKORO_LINES: readonly string[] = [
   // Numbers 1-20 (already in Kokoro af_heart!)
   'one', 'two', 'three', 'four', 'five', 'six', 'seven', 'eight', 'nine', 'ten',
   'eleven', 'twelve', 'thirteen', 'fourteen', 'fifteen', 'sixteen', 'seventeen', 'eighteen', 'nineteen', 'twenty',
+  // Little Number Train ("coaches" — never "stars"!)
+  ...NW_TRAIN_KOKORO_LINES,
   // Core phrases
   'How many?',
   'How many apples?',
@@ -89,6 +107,9 @@ export function nwWarmVoicePack(): void {
       'eleven', 'twelve', 'thirteen', 'fourteen', 'fifteen', 'sixteen', 'seventeen', 'eighteen', 'nineteen', 'twenty',
       'How many?', 'How many apples?', 'How many pencils?', 'How many dogs?',
       'Hello!', 'Here you are!', 'Thank you!', 'Well done!', 'Good job!', 'Try again!',
+      'Choo choo!', 'train', "Let's count", 'Count with me', 'All aboard!',
+      'Put the train coaches in order!', 'Tap each coach to count!',
+      'Three coaches! Well done!', 'Five coaches! Well done!', 'Ten coaches! Well done!',
       'apple', 'banana', 'bananas', 'strawberry', 'carrot', 'carrots', 'pencil', 'pencils',
       'eraser', 'ruler', 'crayon', 'crayons', 'ball', 'book', 'star', 'flower', 'circle', 'triangle', 'square',
     ]);
@@ -188,6 +209,43 @@ export function nwSpeakHowMany(kind?: NwObjectKind, slow = false): void {
   }
   const noun = vpHas(def.plural) ? def.plural : def.singular;
   nwSpeakSequence(['How many?', noun], { rate: slow ? 0.85 : 0.96, gapMs: 95 });
+}
+
+/** Speak Little Number Train start prompt in Kokoro af_heart (NEVER speaks "stars"!).
+    Uses the exact "coaches" Kokoro clip when present in public/voice/index.json,
+    otherwise chains verified Kokoro train clips ("Choo choo!", "Let's count"). */
+export function nwSpeakTrainStart(
+  variant: 'order' | 'missing' | 'mixed' | 'listen',
+  slow = false,
+): void {
+  const exact =
+    variant === 'listen' ? 'Tap each coach to count!' : 'Put the train coaches in order!';
+  if (vpHas(exact)) {
+    nwSpeakSequence([exact], { rate: slow ? 0.85 : 0.94 });
+    return;
+  }
+  nwSpeakSequence(['Choo choo!', "Let's count"], { rate: slow ? 0.85 : 0.94, gapMs: 110 });
+}
+
+/** Speak Little Number Train completion praise in Kokoro af_heart (NEVER speaks "stars"!). */
+export function nwSpeakTrainComplete(length: number, slow = false): void {
+  const byLen =
+    length === 3
+      ? 'Three coaches! Well done!'
+      : length === 5
+        ? 'Five coaches! Well done!'
+        : length === 10
+          ? 'Ten coaches! Well done!'
+          : 'All the coaches are in order! Well done!';
+  if (vpHas(byLen)) {
+    nwSpeakSequence([byLen], { rate: slow ? 0.85 : 0.94 });
+    return;
+  }
+  if (vpHas('coaches')) {
+    nwSpeakSequence([numberToWord(length), 'coaches', 'Well done!'], { rate: slow ? 0.85 : 0.94, gapMs: 90 });
+    return;
+  }
+  nwSpeakSequence(['Choo choo!', 'Well done!'], { rate: slow ? 0.85 : 0.94, gapMs: 110 });
 }
 
 /** Speak gentle encouragement or classroom feedback in Kokoro af_heart. */

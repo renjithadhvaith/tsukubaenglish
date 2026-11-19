@@ -10,7 +10,7 @@ import { NW_OBJECT_MAP, type NwObjectKind, type SceneItem } from './numberWorldE
 
 export interface NumberWorldSceneProps {
   items: readonly SceneItem[];
-  animal?: 'rabbit' | 'elephant' | undefined;
+  animal?: 'rabbit' | 'elephant' | 'lion' | undefined;
   showMarketStall?: boolean;
   celebrating?: boolean;
   /** Force 2D clay fallback (low-end devices, user toggle, or reduced GPU) */
@@ -126,7 +126,7 @@ function buildClayObject(T: any, kit: ClayKit, kind: NwObjectKind, tintHex?: num
   return g;
 }
 
-function buildMascot(T: any, kit: ClayKit, animal: 'rabbit' | 'elephant'): any {
+function buildMascot(T: any, kit: ClayKit, animal: 'rabbit' | 'elephant' | 'lion'): any {
   const g = new T.Group();
   if (animal === 'rabbit') {
     // Cute white clay rabbit
@@ -139,6 +139,22 @@ function buildMascot(T: any, kit: ClayKit, animal: 'rabbit' | 'elephant'): any {
     kit.mesh(new T.SphereGeometry(0.08, 8, 8), kit.M(0xff9bb3), 0, 1.46, 0.6, g);
     kit.mesh(new T.SphereGeometry(0.06, 8, 8), kit.M(0x2a2433), -0.18, 1.58, 0.52, g);
     kit.mesh(new T.SphereGeometry(0.06, 8, 8), kit.M(0x2a2433), 0.18, 1.58, 0.52, g);
+  } else if (animal === 'lion') {
+    // Cute friendly clay baby lion cub (soft golden body + puffy caramel mane)
+    kit.mesh(new T.SphereGeometry(0.68, 14, 12), kit.M(0xf7c35c), 0, 0.68, 0, g);
+    // Fluffy rounded mane ring
+    for (let i = 0; i < 8; i++) {
+      const a = (i / 8) * Math.PI * 2;
+      kit.mesh(new T.SphereGeometry(0.24, 10, 8), kit.M(0xd47e36), Math.cos(a) * 0.52, 1.52 + Math.sin(a) * 0.52, -0.02, g);
+    }
+    kit.mesh(new T.SphereGeometry(0.52, 14, 12), kit.M(0xf7c35c), 0, 1.52, 0.1, g);
+    // Tiny rounded cub ears
+    kit.mesh(new T.SphereGeometry(0.16, 10, 8), kit.M(0xf7c35c), -0.38, 1.98, 0.08, g);
+    kit.mesh(new T.SphereGeometry(0.16, 10, 8), kit.M(0xf7c35c), 0.38, 1.98, 0.08, g);
+    // Cute nose & eyes
+    kit.mesh(new T.SphereGeometry(0.08, 8, 8), kit.M(0x6b3e26), 0, 1.48, 0.6, g);
+    kit.mesh(new T.SphereGeometry(0.06, 8, 8), kit.M(0x2a2433), -0.18, 1.62, 0.54, g);
+    kit.mesh(new T.SphereGeometry(0.06, 8, 8), kit.M(0x2a2433), 0.18, 1.62, 0.54, g);
   } else {
     // Cute pastel blue clay elephant
     kit.mesh(new T.SphereGeometry(0.82, 14, 12), kit.M(0x8ec5f8), 0, 0.82, 0, g);
@@ -478,7 +494,7 @@ export function NumberWorldScene3D({
             }}
           >
             <div className="nw-2d-animal-emoji" aria-hidden="true">
-              {animal === 'rabbit' ? '🐰' : '🐘'}
+              {animal === 'rabbit' ? '🐰' : animal === 'lion' ? '🦁' : '🐘'}
             </div>
             <div className="nw-2d-basket">
               <span className="nw-basket-icon" aria-hidden="true">🧺</span>

@@ -6,7 +6,6 @@
 import React, { useCallback, useEffect, useMemo, useState } from 'react';
 import type { GameCtx } from './types';
 import { go } from '../lib/router';
-import { sfx } from '../lib/sfx';
 import {
   BABY_ACTIVITIES,
   GRADE3_ACTIVITIES,
@@ -42,10 +41,13 @@ import {
   nwSpeakNumber,
   nwSpeakQuantity,
   nwSpeakSequence,
+  nwSpeakTrainComplete,
+  nwSpeakTrainStart,
   nwStopAudio,
   nwWarmVoicePack,
   setNwAudioEnabled,
 } from './numberWorldAudio';
+import { getNwSfxVolume, nwSfx, setNwSfxEnabled, setNwSfxVolume, stopNwSfx } from './numberWorldSfx';
 import { NumberWorldScene3D } from './NumberWorldScene3D';
 import { NumberTrain3D } from './NumberTrain3D';
 import './littlenumberworld.css';
@@ -80,6 +82,7 @@ export function LittleNumberWorld({ ctx, initialMode = null, force2D = false }: 
   const [category, setCategory] = useState<NwCategory>('all');
   const [difficulty, setDifficulty] = useState<NwDifficulty>('gentle');
   const [audioOn, setAudioOn] = useState(true);
+  const [sfxVol, setSfxVol] = useState<number>(() => getNwSfxVolume());
   const [use2D, setUse2D] = useState(force2D);
   const [classroomDisplay, setClassroomDisplay] = useState(Boolean(ctx?.tv));
   const [settingsOpen, setSettingsOpen] = useState(false);
@@ -100,23 +103,40 @@ export function LittleNumberWorld({ ctx, initialMode = null, force2D = false }: 
   const [rolesSwapped, setRolesSwapped] = useState(false);
   const [selectedTrainNum, setSelectedTrainNum] = useState<number | null>(null);
 
-  // Warm Kokoro voice pack on mount & clean up audio on unmount
+  // Warm Kokoro voice pack on mount & clean up audio/SFX on unmount
   useEffect(() => {
     nwWarmVoicePack();
     return () => {
       nwStopAudio();
+      stopNwSfx();
     };
   }, []);
 
   useEffect(() => {
     setNwAudioEnabled(audioOn);
+    setNwSfxEnabled(audioOn);
   }, [audioOn]);
+
+  useEffect(() => {
+    setNwSfxVolume(sfxVol);
+  }, [sfxVol]);
 
   const speakRoundPrompt = useCallback(
     (r: NwRound) => {
       if (!audioOn) return;
       const slow = r.mode === 'baby';
-      if (r.activity === 'how_many' || r.activity === 'shape_counter' || r.activity === 'qa_challenge') {
+      if (r.activity === 'baby_train') {
+        // Gentle train whistle first, then Kokoro train/coach prompt (NEVER speaks "stars"!)
+        nwSfx.trainStart();
+        window.setTimeout(() => nwSpeakTrainStart(r.train?.variant ?? 'order', true), 420);
+      } else if (r.activity === 'g3_train') {
+        nwSfx.trainStart();
+        if (r.train?.variant === 'listen' && r.train.listenTarget) {
+          window.setTimeout(() => nwSpeakNumber(r.train!.listenTarget!, false), 420);
+        } else {
+          window.setTimeout(() => nwSpeakTrainStart(r.train?.variant ?? 'order', false), 420);
+        }
+      } else if (r.activity === 'how_many' || r.activity === 'shape_counter' || r.activity === 'qa_challenge') {
         nwSpeakHowMany(r.activity === 'qa_challenge' && !r.qaWithNoun ? undefined : r.targetKind, slow);
       } else if (r.activity === 'listen_find' || r.activity === 'find_number' || r.activity === 'treasure_hunt') {
         nwSpeakQuantity(r.targetKind, r.targetCount, { slow });
@@ -124,8 +144,6 @@ export function LittleNumberWorld({ ctx, initialMode = null, force2D = false }: 
         nwSpeakQuantity(r.targetKind, r.targetCount, { slow: true });
       } else if (r.activity === 'fruit_market') {
         nwSpeakFeedback('hello', false);
-      } else if (r.activity === 'g3_train' && r.train?.variant === 'listen' && r.train.listenTarget) {
-        nwSpeakNumber(r.train.listenTarget, false);
       } else if (r.activity === 'quantity_match' && r.matchDirection === 'num_to_stars') {
         nwSpeakNumber(r.targetCount, true);
       } else {
@@ -207,9 +225,23 @@ export function LittleNumberWorld({ ctx, initialMode = null, force2D = false }: 
       text: customMsg ?? `${r.answerEn} Well done!`,
       ja: 'よくできました！すごいね！',
     });
-    sfx.win();
-    if (audioOn) {
-      nwSpeakQuantity(r.targetKind, r.targetCount, { slow: r.mode === 'baby', praise: true });
+    const isTrain = r.activity === 'baby_train' || r.activity === 'g3_train';
+    if (isTrain) {
+      nwSfx.trainFinish();
+      if (audioOn) {
+        // Space softly so the gentle bell finishes before Kokoro praise (NEVER speaks "stars"!)
+        window.setTimeout(() => nwSpeakTrainComplete(r.train?.length ?? r.targetCount, r.mode === 'baby'), 380);
+      }
+    } else if (r.activity === 'feed_animal' && r.animal) {
+      nwSfx.animalHappy(r.animal);
+      if (audioOn) {
+        window.setTimeout(() => nwSpeakQuantity(r.targetKind, r.targetCount, { slow: true, praise: true }), 420);
+      }
+    } else {
+      nwSfx.success();
+      if (audioOn) {
+        window.setTimeout(() => nwSpeakQuantity(r.targetKind, r.targetCount, { slow: r.mode === 'baby', praise: true }), 260);
+      }
     }
     if (r.mode === 'baby') {
       setBabyProgress((prev) => {
@@ -231,7 +263,7 @@ export function LittleNumberWorld({ ctx, initialMode = null, force2D = false }: 
     if (audioOn) {
       nwSpeakFeedback('gentle_try', r.mode === 'baby');
     } else {
-      sfx.press();
+      nwSfx.softTap();
     }
     if (r.mode === 'baby') {
       setBabyProgress((prev) => {
@@ -255,7 +287,7 @@ export function LittleNumberWorld({ ctx, initialMode = null, force2D = false }: 
     const tapped = round.items.find((i) => i.id === itemId);
     if (!tapped) return;
     if ((round.activity === 'treasure_hunt' || round.activity === 'shape_counter') && !tapped.isTarget) {
-      sfx.press();
+      nwSfx.softTap();
       setFeedback({
         kind: 'gentle',
         text: `Look for ${NW_OBJECT_MAP[round.targetKind].plural}!`,
@@ -267,14 +299,14 @@ export function LittleNumberWorld({ ctx, initialMode = null, force2D = false }: 
     const res = markItemCounted(round.items, itemId, isPop);
     if (!res.newlyCounted) {
       // Already counted — bounce gently without double-counting!
-      sfx.press();
+      nwSfx.softTap();
       return;
     }
 
     setRound({ ...round, items: res.items });
     setCountedNow(res.countedTotal);
-    if (isPop) sfx.pop();
-    else sfx.coin();
+    if (isPop) nwSfx.pop();
+    else nwSfx.discover();
 
     if (audioOn) {
       nwSpeakNumber(res.countedTotal, round.mode === 'baby');
@@ -292,7 +324,8 @@ export function LittleNumberWorld({ ctx, initialMode = null, force2D = false }: 
     if (!round) return;
     const res = toggleBasketItem(round.items, itemId);
     if (!res.changed) return;
-    sfx.coin();
+    if (round.activity === 'feed_animal') nwSfx.feedCrunch();
+    else nwSfx.discover();
     const nextRound: NwRound = round.market
       ? { ...round, items: res.items, market: { ...round.market, packedCount: res.basketCount } }
       : { ...round, items: res.items };
@@ -348,8 +381,8 @@ export function LittleNumberWorld({ ctx, initialMode = null, force2D = false }: 
     if (round.train.slots[slotIdx] !== null) return;
 
     if (numToPlace === expected) {
-      sfx.coin();
-      if (audioOn) nwSpeakNumber(numToPlace, round.mode === 'baby');
+      nwSfx.trainChug();
+      if (audioOn) window.setTimeout(() => nwSpeakNumber(numToPlace, round.mode === 'baby'), 140);
       const nextSlots = round.train.slots.slice();
       nextSlots[slotIdx] = numToPlace;
       const nextTray = round.train.tray.filter((x) => x !== numToPlace);
@@ -358,10 +391,13 @@ export function LittleNumberWorld({ ctx, initialMode = null, force2D = false }: 
       setRound(updated);
       setSelectedTrainNum(null);
       if (nextSlots.every((s) => s !== null)) {
-        window.setTimeout(() => celebrateWin(updated, 'Choo-choo! All numbers in order! Well done!'), 360);
+        window.setTimeout(
+          () => celebrateWin(updated, `Choo-choo! All ${nextTrain.length} coaches are in order! Well done!`),
+          360,
+        );
       }
     } else {
-      gentleTryAgain(round, "Let's count the train carriages together!", 'きしゃの じゅんばんを いっしょにかぞえよう！');
+      gentleTryAgain(round, "Let's count the train coaches together!", 'きしゃの しゃりょうを いっしょにかぞえよう！');
     }
   };
 
@@ -597,7 +633,15 @@ export function LittleNumberWorld({ ctx, initialMode = null, force2D = false }: 
               if (!round) return;
               setRevealed(true);
               setFeedback({ kind: 'celebrate', text: round.answerEn, ja: 'こたえ！' });
-              if (audioOn) nwSpeakQuantity(round.targetKind, round.targetCount, { praise: true });
+              if (audioOn) {
+                if (round.activity === 'baby_train' || round.activity === 'g3_train') {
+                  nwSpeakTrainComplete(round.train?.length ?? round.targetCount, false);
+                } else if (round.activity === 'missing_number') {
+                  nwSpeakNumber(round.targetCount, false);
+                } else {
+                  nwSpeakQuantity(round.targetKind, round.targetCount, { praise: true });
+                }
+              }
             }}
           >
             👀 Reveal Answer
@@ -680,9 +724,15 @@ export function LittleNumberWorld({ ctx, initialMode = null, force2D = false }: 
             <button
               type="button"
               className="nw-pill-btn"
-              onClick={() => nwSpeakQuantity(round.targetKind, round.targetCount, { slow: isBaby })}
+              onClick={() => {
+                if (round.activity === 'baby_train' || round.activity === 'g3_train') {
+                  nwSpeakTrainComplete(round.train?.length ?? round.targetCount, isBaby);
+                } else {
+                  nwSpeakQuantity(round.targetKind, round.targetCount, { slow: isBaby });
+                }
+              }}
             >
-              🔊 {round.answerEn}
+              🔊 {round.activity === 'baby_train' || round.activity === 'g3_train' ? 'Choo-choo!' : round.answerEn}
             </button>
           )}
         </div>
@@ -717,7 +767,12 @@ export function LittleNumberWorld({ ctx, initialMode = null, force2D = false }: 
                 data-testid="nw-feed-check-btn"
                 onClick={handleFeedCheck}
               >
-                {round.animal === 'rabbit' ? '🐰 Give to Rabbit!' : '🐘 Give to Elephant!'} ({basketCount})
+                {round.animal === 'rabbit'
+                  ? '🐰 Give to Rabbit!'
+                  : round.animal === 'lion'
+                    ? '🦁 Give to Baby Lion!'
+                    : '🐘 Give to Elephant!'}{' '}
+                ({basketCount})
               </button>
             </div>
           )}
@@ -855,8 +910,8 @@ export function LittleNumberWorld({ ctx, initialMode = null, force2D = false }: 
                   celebrating={feedback.kind === 'celebrate'}
                   force2D={use2D}
                   onCoachTap={(num) => {
-                    sfx.coin();
-                    if (audioOn) nwSpeakNumber(num, true);
+                    nwSfx.coachBounce();
+                    if (audioOn) window.setTimeout(() => nwSpeakNumber(num, true), 90);
                   }}
                   onSlotPlace={(idx, directNum) => handleTrainSlotClick(idx, directNum)}
                 />
@@ -1156,6 +1211,20 @@ export function LittleNumberWorld({ ctx, initialMode = null, force2D = false }: 
                 >
                   {audioOn ? '🔊 Sound ON' : '🔇 Sound OFF'}
                 </button>
+              </div>
+
+              <div className="nw-setting-row">
+                <label htmlFor="nw-sfx-vol">Sound Effects Volume ({Math.round(sfxVol * 100)}%)</label>
+                <input
+                  id="nw-sfx-vol"
+                  data-testid="nw-sfx-volume"
+                  type="range"
+                  min={0}
+                  max={1}
+                  step={0.05}
+                  value={sfxVol}
+                  onChange={(e) => setSfxVol(Number(e.target.value))}
+                />
               </div>
 
               <div className="nw-setting-row">

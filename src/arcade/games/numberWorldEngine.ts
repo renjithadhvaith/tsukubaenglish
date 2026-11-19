@@ -377,7 +377,7 @@ export interface NwRound {
   targetKind: NwObjectKind;
   targetCount: number;
   totalVisible: number;
-  animal?: 'rabbit' | 'elephant';
+  animal?: 'rabbit' | 'elephant' | 'lion';
   items: SceneItem[];
   /** For Find the Number, Quantity Match, Listen & Find */
   groups?: GroupChoice[] | undefined;
@@ -485,10 +485,11 @@ export function generateRound(cfg: RoundConfig): NwRound {
     };
   }
 
-  // 2. BABY: Feed the Animal
+  // 2. BABY: Feed the Animal (Rabbit, Elephant, or Friendly Baby Lion Cub)
   if (cfg.activity === 'feed_animal') {
-    const animal: 'rabbit' | 'elephant' = rnd() < 0.5 ? 'rabbit' : 'elephant';
-    const treatKind: NwObjectKind = animal === 'rabbit' ? 'carrot' : 'apple';
+    const animals: Array<'rabbit' | 'elephant' | 'lion'> = ['rabbit', 'elephant', 'lion'];
+    const animal = animals[Math.floor(rnd() * animals.length)]!;
+    const treatKind: NwObjectKind = animal === 'rabbit' ? 'carrot' : animal === 'elephant' ? 'apple' : 'banana';
     const targetCount = randInt(1, Math.min(maxN, clampedOptions));
     const totalVisible = Math.min(20, Math.max(targetCount + 2, Math.min(clampedOptions, targetCount + 4)));
     const pos = generatePositions(totalVisible, seed + 13, false);
