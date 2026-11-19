@@ -7,6 +7,7 @@ import React, { useEffect, useRef, useState } from 'react';
 import { loadThree, lowEnd } from './ride3d';
 import { makeKit, still, type ClayKit } from '../components/island/kit';
 import { NW_OBJECT_MAP, type NwObjectKind, type SceneItem } from './numberWorldEngine';
+import { disposeObject3D, loadGlbAsset } from './numberWorldGltf';
 
 export interface NumberWorldSceneProps {
   items: readonly SceneItem[];
@@ -23,6 +24,8 @@ export interface NumberWorldSceneProps {
   onItemTap?: (itemId: string) => void;
   /** Called when an item is dragged into or toggled into the basket */
   onItemBasketDrop?: (itemId: string) => void;
+  /** Called when the 3D mascot animal itself is tapped (e.g. Elephant trunk spray + "Elephant!") */
+  onMascotTap?: (animal: 'rabbit' | 'elephant' | 'lion') => void;
   /** Large classroom display mode */
   classroom?: boolean;
 }
@@ -216,6 +219,7 @@ export function NumberWorldScene3D({
   basketTarget = 0,
   onItemTap,
   onItemBasketDrop,
+  onMascotTap,
   classroom,
 }: NumberWorldSceneProps) {
   const hostRef = useRef<HTMLDivElement | null>(null);
@@ -227,6 +231,8 @@ export function NumberWorldScene3D({
   tapRef.current = onItemTap;
   const dropRef = useRef(onItemBasketDrop);
   dropRef.current = onItemBasketDrop;
+  const mascotTapRef = useRef(onMascotTap);
+  mascotTapRef.current = onMascotTap;
   const celebRef = useRef(Boolean(celebrating));
   celebRef.current = Boolean(celebrating);
   const basketModeRef = useRef(Boolean(basketMode));
@@ -318,18 +324,102 @@ export function NumberWorldScene3D({
 
         // Optional Mascot (Feed the Animal) or Market Stall (Fruit Market)
         let mascotGroup: any = null;
+        let glbMascotRoot: any = null;
+        let mixer: any = null;
+        const glbActions: Record<string, any> = {};
+        let currentAction: any = null;
+        let prevCelebrating = false;
+        const playGlbClip = (name: string, once = false) => {
+          const act = glbActions[name];
+          if (!act) return;
+          if (currentAction && currentAction !== act) {
+            currentAction.fadeOut(0.18);
+          }
+          act.reset();
+          act.setLoop(once ? T.LoopOnce : T.LoopRepeat, once ? 1 : Infinity);
+          act.clampWhenFinished = false;
+          act.fadeIn(0.18).play();
+          currentAction = act;
+        };
+
+        // Playful water-spray droplets for the Blender Elephant prototype!
+        const sprayDrops: Array<{ mesh: any; vx: number; vy: number; vz: number; life: number }> = [];
+        const triggerWaterSpray = () => {
+          if (!mascotGroup) return;
+          for (let i = 0; i < 12; i++) {
+            const drop = kit.mesh(new T.SphereGeometry(0.11, 8, 8), kit.M(0x63d2ff, 0x114466), 0, 2.2, -0.35);
+            const angle = (i / 12) * Math.PI * 2;
+            sprayDrops.push({
+              mesh: drop,
+              vx: Math.cos(angle) * (0.04 + Math.random() * 0.04),
+              vy: 0.11 + Math.random() * 0.07,
+              vz: 0.04 + Math.sin(angle) * 0.04,
+              life: 1.0,
+            });
+          }
+        };
+
+        // Interactive Objects + Mascot pickables
+        const itemGroups = new Map<string, { group: any; baseY: number; bounce: number; item: SceneItem }>();
+        const pickables: any[] = [];
+
         if (animal) {
-          mascotGroup = buildMascot(T, kit, animal);
-          mascotGroup.position.set(0, 0, -2.3);
-          scene.add(mascotGroup);
+          if (animal === 'elephant') {
+            // Holder group with woven basket in front + sculpted Blender GLB Elephant!
+            mascotGroup = new T.Group();
+            mascotGroup.position.set(0, 0, -2.35);
+            const basket = kit.mesh(new T.CylinderGeometry(0.95, 0.72, 0.68, 14), kit.M(0xd99b52), 0, 0.38, 1.55, mascotGroup);
+            basket.userData = { isBasket: true };
+            kit.mesh(new T.TorusGeometry(0.92, 0.09, 8, 18), kit.M(0xb87a35), 0, 0.72, 1.55, mascotGroup).rotation.x = Math.PI / 2;
+            scene.add(mascotGroup);
+
+            void loadGlbAsset('/models/numberworld/elephant.glb')
+              .then(({ scene: glbScene, animations }) => {
+                if (cancelled) {
+                  disposeObject3D(glbScene);
+                  return;
+                }
+                glbMascotRoot = glbScene;
+                glbScene.scale.setScalar(1.18);
+                glbScene.position.set(0, 0, -0.15);
+                glbScene.traverse((child: any) => {
+                  if (child.isMesh) {
+                    child.userData.mascotAnimal = 'elephant';
+                    pickables.push(child);
+                  }
+                });
+                mascotGroup.add(glbScene);
+                if (animations && animations.length > 0) {
+                  mixer = new T.AnimationMixer(glbScene);
+                  for (const clip of animations) {
+                    glbActions[clip.name] = mixer.clipAction(clip);
+                  }
+                  if (glbActions['Idle']) playGlbClip('Idle', false);
+                  mixer.addEventListener('finished', () => {
+                    if (glbActions['Idle']) playGlbClip('Idle', false);
+                  });
+                }
+              })
+              .catch(() => {
+                if (cancelled || !mascotGroup) return;
+                const fallback = buildMascot(T, kit, 'elephant');
+                mascotGroup.add(fallback);
+              });
+          } else {
+            mascotGroup = buildMascot(T, kit, animal);
+            mascotGroup.position.set(0, 0, -2.3);
+            mascotGroup.traverse((child: any) => {
+              if (child.isMesh && !child.userData?.isBasket) {
+                child.userData.mascotAnimal = animal;
+                pickables.push(child);
+              }
+            });
+            scene.add(mascotGroup);
+          }
         }
         if (showMarketStall) {
           scene.add(buildMarketStall(T, kit));
         }
-
-        // Interactive Objects
-        const itemGroups = new Map<string, { group: any; baseY: number; bounce: number; item: SceneItem }>();
-        const pickables: any[] = [];
 
         itemsRef.current.forEach((item, idx) => {
           if (item.popped) return;
@@ -385,7 +475,7 @@ export function NumberWorldScene3D({
         const raycaster = new T.Raycaster();
         const pointer = new T.Vector2();
 
-        const pickAt = (clientX: number, clientY: number): string | null => {
+        const pickAt = (clientX: number, clientY: number): { itemId?: string; mascotAnimal?: 'rabbit' | 'elephant' | 'lion' } | null => {
           const rect = renderer.domElement.getBoundingClientRect();
           if (rect.width <= 0 || rect.height <= 0) return null;
           pointer.x = ((clientX - rect.left) / rect.width) * 2 - 1;
@@ -393,20 +483,30 @@ export function NumberWorldScene3D({
           raycaster.setFromCamera(pointer, cam);
           const hits = raycaster.intersectObjects(pickables, false);
           for (const h of hits) {
-            if (h.object?.userData?.itemId) return String(h.object.userData.itemId);
+            if (h.object?.userData?.itemId) return { itemId: String(h.object.userData.itemId) };
+            if (h.object?.userData?.mascotAnimal) return { mascotAnimal: h.object.userData.mascotAnimal };
           }
           return null;
         };
 
         const onPointerDown = (ev: PointerEvent) => {
-          const hitId = pickAt(ev.clientX, ev.clientY);
-          if (!hitId) return;
-          const entry = itemGroups.get(hitId);
+          const hit = pickAt(ev.clientX, ev.clientY);
+          if (!hit) return;
+          if (hit.mascotAnimal) {
+            if (hit.mascotAnimal === 'elephant') {
+              if (glbActions['Spray']) playGlbClip('Spray', true);
+              triggerWaterSpray();
+            }
+            mascotTapRef.current?.(hit.mascotAnimal);
+            return;
+          }
+          if (!hit.itemId) return;
+          const entry = itemGroups.get(hit.itemId);
           if (entry) entry.bounce = 1;
           if (basketModeRef.current && dropRef.current) {
-            dropRef.current(hitId);
+            dropRef.current(hit.itemId);
           } else if (tapRef.current) {
-            tapRef.current(hitId);
+            tapRef.current(hit.itemId);
           }
         };
 
@@ -442,8 +542,29 @@ export function NumberWorldScene3D({
                 entry.group.rotation.y = Math.sin(t * 1.4 + hash) * 0.35;
               }
             });
-            if (mascotGroup) {
+            if (mixer) {
+              mixer.update(0.016);
+              if (celebRef.current && !prevCelebrating) {
+                if (glbActions['Happy']) playGlbClip('Happy', true);
+                triggerWaterSpray();
+              }
+              prevCelebrating = celebRef.current;
+            } else if (mascotGroup) {
               mascotGroup.position.y = celebRef.current ? Math.abs(Math.sin(t * 7)) * 0.55 : Math.sin(t * 2) * 0.06;
+            }
+            // Animate playful water spray droplets
+            for (let i = sprayDrops.length - 1; i >= 0; i--) {
+              const d = sprayDrops[i]!;
+              d.mesh.position.x += d.vx;
+              d.mesh.position.y += d.vy;
+              d.mesh.position.z += d.vz;
+              d.vy -= 0.006;
+              d.life -= 0.025;
+              d.mesh.scale.setScalar(Math.max(0.01, d.life));
+              if (d.life <= 0) {
+                scene.remove(d.mesh);
+                sprayDrops.splice(i, 1);
+              }
             }
             if (celebRef.current) {
               confetti.visible = true;
@@ -461,6 +582,8 @@ export function NumberWorldScene3D({
           if (raf) cancelAnimationFrame(raf);
           ro?.disconnect();
           renderer.domElement.removeEventListener('pointerdown', onPointerDown);
+          if (mixer) mixer.stopAllAction();
+          if (glbMascotRoot) disposeObject3D(glbMascotRoot);
           confettiGeo.dispose();
           confettiMat.dispose();
           kit.dispose();
