@@ -560,7 +560,7 @@ export function LearningUniversePage({
                       );
                     })
                   ) : (
-                    <span className="lu-muted">No unit-specific mystery linked — browse all 14 in Hidden English!</span>
+                    <span className="lu-muted">No unit-specific mystery linked — browse all {universe.stats.discoveryCount} in Hidden English!</span>
                   )}
                 </div>
               </div>
@@ -759,7 +759,7 @@ export function LearningUniversePage({
                 <div>
                   <h3>🔬 English Under the Microscope</h3>
                   <p>
-                    Explore 14 interactive language mysteries — from “My hamburger is from America.” and “three lettuces” to modern telephone English, polite requests, and dummy “It”.
+                    Explore {universe.stats.discoveryCount} interactive language mysteries — from “My hamburger is from America.” and Japanese vs. English Yes/No logic to sound secrets, prepositions, and dummy “It”.
                   </p>
                 </div>
                 <button

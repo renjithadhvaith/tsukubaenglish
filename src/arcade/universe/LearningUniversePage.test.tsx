@@ -49,7 +49,7 @@ describe('🌌 Tsukuba Learning Universe & 🔬 Hidden English — UI & Navigati
 
     // Search for "hamburger"
     fireEvent.change(screen.getByTestId('lu-disc-search'), { target: { value: 'hamburger' } });
-    expect(screen.getByTestId('lu-disc-count').textContent).toContain('1');
+    expect(screen.getByTestId('lu-disc-card-mystery-hamburger')).toBeInTheDocument();
 
     // Open Mystery #1: The Hamburger
     fireEvent.click(screen.getByTestId('lu-disc-card-mystery-hamburger'));
@@ -107,5 +107,33 @@ describe('🌌 Tsukuba Learning Universe & 🔬 Hidden English — UI & Navigati
     // Switch to compact Skill x Grade Matrix sub-view
     fireEvent.click(screen.getByTestId('lu-map-mode-matrix'));
     expect(screen.getByTestId('lu-map-matrix')).toBeInTheDocument();
+  });
+
+  it('supports Discovery Explorer category pills, Elementary/JHS explanation toggle, Drive provenance & Classroom Reveal in Hidden English', () => {
+    render(<LearningUniversePage initialView="microscope" />);
+    expect(screen.getByTestId('lu-disc-count').textContent).toContain('32');
+
+    // Filter by Sound Secrets category
+    fireEvent.click(screen.getByTestId('lu-cat-Sound Secrets'));
+    expect(screen.getByTestId('lu-disc-card-mystery-ed-sounds-like-t')).toBeInTheDocument();
+
+    // Open Drive-researched Mystery #30 (-ed sounds like t)
+    fireEvent.click(screen.getByTestId('lu-disc-card-mystery-ed-sounds-like-t'));
+    expect(screen.getByTestId('lu-discovery-detail')).toBeInTheDocument();
+
+    // Classroom Discussion mode hides explanation until teacher clicks reveal
+    fireEvent.click(screen.getByTestId('lu-disc-classroom-btn'));
+    expect(screen.getByTestId('lu-classroom-reveal-btn')).toBeInTheDocument();
+    fireEvent.click(screen.getByTestId('lu-classroom-reveal-btn'));
+    expect(screen.getByTestId('lu-logic-body')).toBeInTheDocument();
+
+    // Switch between Elementary and Junior High explanation levels
+    fireEvent.click(screen.getByTestId('lu-level-elementary'));
+    expect(screen.getByTestId('lu-elementary-text')).toBeInTheDocument();
+    fireEvent.click(screen.getByTestId('lu-level-jhs'));
+    expect(screen.getByTestId('lu-jhs-text')).toBeInTheDocument();
+
+    // Traceable Drive research provenance is displayed separately from linguistic references
+    expect(screen.getByTestId('lu-source-provenance').textContent).toContain('Phonological Awareness, Phonics-1');
   });
 });

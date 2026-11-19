@@ -4,6 +4,8 @@
    - Never reduces subtle English usage to a simplistic red cross / green tick.
    - Every entry carries explicit usageVerdict, source references, and reviewStatus. */
 
+import { DRIVE_HIDDEN_DISCOVERIES } from './hiddenEnglishDriveDiscoveries';
+
 export type UsageVerdict =
   | 'grammatically_incorrect'
   | 'grammatically_possible_unnatural'
@@ -52,6 +54,34 @@ export type ChallengeKind =
 
 export type ReviewStatus = 'verified' | 'teacher_reviewed' | 'needs_linguistic_review';
 
+export type ExplorerCategory =
+  | 'Strange English'
+  | 'Hidden Grammar'
+  | 'Word Secrets'
+  | 'Everyday English'
+  | 'Sound Secrets'
+  | 'Context Changes Everything'
+  | 'Exceptions & Surprises';
+
+export const EXPLORER_CATEGORIES: readonly ExplorerCategory[] = [
+  'Strange English',
+  'Hidden Grammar',
+  'Word Secrets',
+  'Everyday English',
+  'Sound Secrets',
+  'Context Changes Everything',
+  'Exceptions & Surprises',
+];
+
+export type GradeLevelTag = 'Elementary' | 'Junior High' | 'Both';
+
+export interface SourceProvenance {
+  documentTitle: string;
+  sectionHeading: string;
+  origin: 'direct_from_document' | 'developed_from_observation';
+  note: string;
+}
+
 export interface DiscoveryOption {
   id: string;
   label: string;
@@ -66,6 +96,8 @@ export interface HiddenDiscovery {
   jaTitle: string;
   emoji: string;
   theme: HiddenTheme;
+  explorerCategory?: ExplorerCategory;
+  gradeLevel?: GradeLevelTag;
   challengeKind: ChallengeKind;
   originalExpression: string;
   situation: string;
@@ -74,6 +106,8 @@ export interface HiddenDiscovery {
   usageVerdict: UsageVerdict;
   clueHint: string;
   learnerExplanation: string;
+  /** Simple visual explanation tailored for Elementary students (Grades 3–6) */
+  elementaryExplanation?: string;
   jaSummary: string;
   linguisticExplanation: string;
   naturalAlternatives: Array<{ phrase: string; note: string }>;
@@ -91,11 +125,13 @@ export interface HiddenDiscovery {
   relatedUnits: Array<{ gid: string; uid: string; reason: string }>;
   /** Provenance & Review */
   sources: string[];
+  /** Optional Google Drive teacher-document research provenance (kept separate from linguistic authority) */
+  sourceProvenance?: SourceProvenance;
   reviewStatus: ReviewStatus;
   classroomPrompt: string;
 }
 
-export const HIDDEN_DISCOVERIES: readonly HiddenDiscovery[] = [
+const CORE_HIDDEN_DISCOVERIES: readonly HiddenDiscovery[] = [
   /* ==================== MYSTERY 1: THE HAMBURGER ==================== */
   {
     id: 'mystery-hamburger',
@@ -900,6 +936,87 @@ export const HIDDEN_DISCOVERIES: readonly HiddenDiscovery[] = [
   },
 ];
 
+const CORE_META_MAP: Record<string, { explorerCategory: ExplorerCategory; gradeLevel: GradeLevelTag; elementaryExplanation: string }> = {
+  'mystery-hamburger': {
+    explorerCategory: 'Context Changes Everything',
+    gradeLevel: 'Both',
+    elementaryExplanation: '"My hamburger" = the ONE burger in your hand! "Hamburgers are from America." = ALL hamburgers as a food!',
+  },
+  'mystery-lettuce': {
+    explorerCategory: 'Strange English',
+    gradeLevel: 'Both',
+    elementaryExplanation: 'Say "some lettuce" for sandwich leaves — "three lettuces" sounds like three giant round cabbages!',
+  },
+  'mystery-kiwifruit': {
+    explorerCategory: 'Exceptions & Surprises',
+    gradeLevel: 'Both',
+    elementaryExplanation: 'In New Zealand, "kiwi" is a cute bird — so they say "one kiwifruit, two kiwifruit" for the fruit!',
+  },
+  'mystery-telephone': {
+    explorerCategory: 'Everyday English',
+    gradeLevel: 'Both',
+    elementaryExplanation: 'On the phone, nobody can see your face! Say "This is [Name]." or "Speaking!" — super friendly and natural!',
+  },
+  'mystery-fish': {
+    explorerCategory: 'Exceptions & Surprises',
+    gradeLevel: 'Both',
+    elementaryExplanation: '5 goldfish = "five fish"! 5 DIFFERENT kinds of fish at an aquarium = "fishes"!',
+  },
+  'mystery-bread': {
+    explorerCategory: 'Strange English',
+    gradeLevel: 'Both',
+    elementaryExplanation: 'English treats bread like water or rice — say "some bread" or "two slices of bread" instead of "a bread"!',
+  },
+  'mystery-chicken': {
+    explorerCategory: 'Context Changes Everything',
+    gradeLevel: 'Elementary',
+    elementaryExplanation: 'No "a" = chicken food on your plate ("I like chicken."). With "a" = a living bird ("I have a chicken.")!',
+  },
+  'mystery-school': {
+    explorerCategory: 'Hidden Grammar',
+    gradeLevel: 'Both',
+    elementaryExplanation: '"Go to school" = going to study as a student! "Go to the school" = visiting the school building (like Mom for Sports Day)!',
+  },
+  'mystery-requests': {
+    explorerCategory: 'Everyday English',
+    gradeLevel: 'Both',
+    elementaryExplanation: '"Can you open the window?" usually means "Please open it!" — so smile, say "Sure!", and open it!',
+  },
+  'mystery-one-vs-a': {
+    explorerCategory: 'Everyday English',
+    gradeLevel: 'Both',
+    elementaryExplanation: 'Normal question? Say "I have a question." Want to promise it’s super fast? Say "I have ONE quick question!"',
+  },
+  'mystery-sports-verbs': {
+    explorerCategory: 'Word Secrets',
+    gradeLevel: 'Both',
+    elementaryExplanation: 'Ball/team games = PLAY (play soccer). -ing outdoor sports = GO (go swimming). Martial arts = DO (do judo)!',
+  },
+  'mystery-borrow-lend': {
+    explorerCategory: 'Word Secrets',
+    gradeLevel: 'Both',
+    elementaryExplanation: 'BORROW = comes TO me ("Can I borrow your pen?"). LEND = goes FROM you ("Can you lend me your pen?").',
+  },
+  'mystery-hear-vs-listen': {
+    explorerCategory: 'Word Secrets',
+    gradeLevel: 'Both',
+    elementaryExplanation: 'HEAR = sounds pop into your ears by themselves! LISTEN TO = you put on headphones and pay attention!',
+  },
+  'mystery-dummy-it': {
+    explorerCategory: 'Hidden Grammar',
+    gradeLevel: 'Both',
+    elementaryExplanation: 'In "It’s sunny!" and "It’s 8:00!", "It" is just a friendly seat-warmer sitting in the subject chair!',
+  },
+};
+
+export const HIDDEN_DISCOVERIES: readonly HiddenDiscovery[] = [
+  ...CORE_HIDDEN_DISCOVERIES.map((d) => ({
+    ...d,
+    ...(CORE_META_MAP[d.id] ?? { explorerCategory: 'Hidden Grammar' as ExplorerCategory, gradeLevel: 'Both' as GradeLevelTag }),
+  })),
+  ...DRIVE_HIDDEN_DISCOVERIES,
+];
+
 export function getDiscoveryById(id: string): HiddenDiscovery | undefined {
   return HIDDEN_DISCOVERIES.find((d) => d.id === id);
 }
@@ -907,11 +1024,17 @@ export function getDiscoveryById(id: string): HiddenDiscovery | undefined {
 export function searchDiscoveries(opts: {
   query?: string;
   theme?: HiddenTheme | 'ALL';
+  category?: ExplorerCategory | 'ALL';
+  gradeLevel?: GradeLevelTag | 'ALL';
   verdict?: UsageVerdict | 'ALL';
 }): HiddenDiscovery[] {
   const q = (opts.query ?? '').trim().toLowerCase();
   return HIDDEN_DISCOVERIES.filter((d) => {
     if (opts.theme && opts.theme !== 'ALL' && d.theme !== opts.theme) return false;
+    if (opts.category && opts.category !== 'ALL' && d.explorerCategory !== opts.category) return false;
+    if (opts.gradeLevel && opts.gradeLevel !== 'ALL') {
+      if (d.gradeLevel !== opts.gradeLevel && d.gradeLevel !== 'Both') return false;
+    }
     if (opts.verdict && opts.verdict !== 'ALL' && d.usageVerdict !== opts.verdict) return false;
     if (!q) return true;
     const hay = [
@@ -919,8 +1042,13 @@ export function searchDiscoveries(opts: {
       d.jaTitle,
       d.originalExpression,
       d.mysteryQuestion,
+      d.contextDescription,
       d.learnerExplanation,
+      d.elementaryExplanation ?? '',
       d.theme,
+      d.explorerCategory ?? '',
+      d.sourceProvenance?.documentTitle ?? '',
+      d.sourceProvenance?.sectionHeading ?? '',
       ...d.naturalAlternatives.map((a) => a.phrase),
     ]
       .join(' ')

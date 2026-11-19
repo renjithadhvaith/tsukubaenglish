@@ -1,6 +1,11 @@
 import { describe, expect, it } from 'vitest';
 import { buildLearningUniverse, validateLearningGraph } from './learningGraph';
-import { HIDDEN_DISCOVERIES, getDiscoveryById, searchDiscoveries } from './hiddenEnglishData';
+import {
+  EXPLORER_CATEGORIES,
+  HIDDEN_DISCOVERIES,
+  getDiscoveryById,
+  searchDiscoveries,
+} from './hiddenEnglishData';
 
 describe('🌌 Tsukuba Learning Universe — Learning Brain & Linguistic Validation', () => {
   it('loads all 7 real grades (Grades 3–9) and 63 real units with zero broken graph links', () => {
@@ -127,5 +132,40 @@ describe('🌌 Tsukuba Learning Universe — Learning Brain & Linguistic Validat
     expect(g5u6.comics.map((c) => c.id)).not.toContain('alien-zoo');
     expect(g5u6.activities.map((a) => a.gameId)).toContain('shop');
     expect(g5u6.activities.map((a) => a.gameId)).toContain('papercomic');
+  });
+
+  it('expands Hidden English to 32 unique discoveries (14 core + 18 Drive-researched) with full provenance, categories & preserved reviewStatus', () => {
+    expect(HIDDEN_DISCOVERIES.length).toBe(32);
+
+    // Unique IDs & numbers 1..32
+    const ids = new Set(HIDDEN_DISCOVERIES.map((d) => d.id));
+    const nums = new Set(HIDDEN_DISCOVERIES.map((d) => d.number));
+    expect(ids.size).toBe(32);
+    expect(nums.size).toBe(32);
+
+    // All 7 Explorer Categories are populated (zero empty categories)
+    for (const cat of EXPLORER_CATEGORIES) {
+      expect(HIDDEN_DISCOVERIES.filter((d) => d.explorerCategory === cat).length).toBeGreaterThan(0);
+    }
+
+    // Preserve #14 Dummy It linguistic review warning
+    expect(getDiscoveryById('mystery-dummy-it')!.reviewStatus).toBe('needs_linguistic_review');
+
+    // Every Drive-researched discovery (#15–#32) has traceable sourceProvenance + Elementary/JHS depth
+    const driveEntries = HIDDEN_DISCOVERIES.filter((d) => d.number >= 15);
+    expect(driveEntries.length).toBe(18);
+    for (const d of driveEntries) {
+      expect(d.sourceProvenance?.documentTitle.trim().length).toBeGreaterThan(0);
+      expect(d.sourceProvenance?.sectionHeading.trim().length).toBeGreaterThan(0);
+      expect(d.elementaryExplanation?.trim().length).toBeGreaterThan(0);
+      expect(d.sources.length).toBeGreaterThan(0);
+      expect(d.relatedUnits.length).toBeGreaterThan(0);
+      expect(d.relatedSkillIds.length).toBeGreaterThan(0);
+    }
+
+    // Category & gradeLevel search filters work
+    expect(searchDiscoveries({ category: 'Sound Secrets' }).length).toBeGreaterThanOrEqual(4);
+    expect(searchDiscoveries({ gradeLevel: 'Elementary' }).length).toBeGreaterThan(0);
+    expect(searchDiscoveries({ query: 'yes/no' }).map((d) => d.id)).toContain('mystery-yes-no-logic');
   });
 });
