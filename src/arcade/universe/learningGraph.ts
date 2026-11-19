@@ -1013,7 +1013,7 @@ export function getLaunchableActivitiesForUnit(
       emoji: m.emoji,
       route: `${gid}/${u.id}/${m.id}`,
       tab: m.tab,
-      isSpecial: entry.isSpecial,
+      ...(entry.isSpecial ? { isSpecial: true } : {}),
     });
   }
   return out;
