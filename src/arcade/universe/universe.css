@@ -1442,3 +1442,103 @@
   color: #92400e;
   margin-bottom: 0.35rem;
 }
+
+
+/* ================= HIDDEN ENGLISH DISCOVERY EXPANSION STYLES ================= */
+.lu-cat-bar {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.45rem;
+  margin-bottom: 0.85rem;
+}
+
+.lu-cat-tab {
+  border: 2px solid #e2e8f0;
+  background: #ffffff;
+  color: var(--lu-ink);
+  font-family: inherit;
+  font-size: 0.82rem;
+  font-weight: 800;
+  padding: 0.4rem 0.78rem;
+  border-radius: 999px;
+  cursor: pointer;
+  transition: transform 0.12s ease, background 0.12s ease, border-color 0.12s ease;
+}
+
+.lu-cat-tab:hover {
+  border-color: #c084fc;
+  background: #faf5ff;
+}
+
+.lu-cat-tab.is-active {
+  background: #7c3aed;
+  border-color: #7c3aed;
+  color: #ffffff;
+}
+
+.lu-disc-badges-right {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.3rem;
+  justify-content: flex-end;
+}
+
+.lu-cat-pill {
+  font-size: 0.72rem;
+  font-weight: 800;
+  padding: 0.18rem 0.52rem;
+  border-radius: 999px;
+  background: #f3e8ff;
+  color: #6b21a8;
+}
+
+.lu-grade-pill {
+  font-size: 0.72rem;
+  font-weight: 800;
+  padding: 0.18rem 0.5rem;
+  border-radius: 999px;
+  background: #e0f2fe;
+  color: #0369a1;
+}
+
+.lu-level-toggle {
+  display: inline-flex;
+  gap: 0.35rem;
+  margin-left: auto;
+}
+
+.lu-elem-exp {
+  background: #f0fdf4;
+  border: 2px solid #bbf7d0;
+  padding: 0.75rem 0.95rem;
+  border-radius: 16px;
+}
+
+.lu-audio-queued {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.25rem;
+  font-size: 0.76rem;
+  font-weight: 800;
+  padding: 0.2rem 0.55rem;
+  border-radius: 999px;
+  background: #f1f5f9;
+  color: #475569;
+  border: 1.5px dashed #cbd5e1;
+}
+
+.lu-alt-row {
+  margin-bottom: 0.4rem;
+  line-height: 1.5;
+}
+
+.lu-provenance-box {
+  margin-top: 0.75rem;
+  padding: 0.7rem 0.9rem;
+  border-radius: 14px;
+  background: #eff6ff;
+  border: 1.5px solid #bfdbfe;
+  font-size: 0.84rem;
+  line-height: 1.5;
+  color: #1e3a8a;
+}

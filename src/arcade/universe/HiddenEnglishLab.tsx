@@ -1,15 +1,22 @@
 /* 🔬 English Under the Microscope (Hidden English) — Interactive 6-Step Discovery Lab
-   - Searchable & filterable by theme and linguistic verdict
-   - Never reduces subtle English usage to a simplistic red cross / green tick
-   - Supports Classroom Discussion projection mode & Kokoro af_heart voice playback */
+   - 32 curated discoveries (14 core + 18 Google Drive research discoveries)
+   - Discovery Explorer categories, Grade-level filter, Search, Theme & Usage Verdict filters
+   - Elementary vs. Junior High explanation level toggle
+   - Classroom Discussion mode (discuss first, reveal explanation when ready)
+   - Kokoro-only audio playback (vpHas + sayPackOnly — NEVER silently falls back to SpeechSynthesis)
+   - Transparent research provenance kept separate from official linguistic references */
 
 import React, { useMemo, useState } from 'react';
-import { say } from '../lib/speech';
+import { sayPackOnly } from '../lib/speech';
+import { vpHas } from '../lib/voicepack';
 import {
+  EXPLORER_CATEGORIES,
   HIDDEN_DISCOVERIES,
   VERDICT_META,
   getDiscoveryById,
   searchDiscoveries,
+  type ExplorerCategory,
+  type GradeLevelTag,
   type HiddenDiscovery,
   type HiddenTheme,
   type UsageVerdict,
@@ -45,6 +52,38 @@ const VERDICTS: Array<UsageVerdict | 'ALL'> = [
   'grammatically_incorrect',
 ];
 
+function KokoroAudioButton({ phrase, compact = false }: { phrase: string; compact?: boolean }) {
+  const [playing, setPlaying] = useState(false);
+  const hasClip = vpHas(phrase);
+
+  if (!hasClip) {
+    return (
+      <span
+        className="lu-audio-queued"
+        data-testid="lu-audio-queued"
+        title="Queued in docs/hidden-english-audio-production-list.md for Kokoro af_heart recording (no browser TTS fallback)"
+      >
+        🎙️ {compact ? 'Queued' : 'Kokoro audio queued'}
+      </span>
+    );
+  }
+
+  return (
+    <button
+      type="button"
+      className={compact ? 'lu-inline-say' : 'lu-pill lu-audio-pill'}
+      data-testid="lu-audio-kokoro"
+      onClick={() => {
+        setPlaying(true);
+        sayPackOnly(phrase, () => setPlaying(false));
+      }}
+      aria-label={`Listen to ${phrase} with Kokoro voice`}
+    >
+      {playing ? '🔊 Playing…' : compact ? `🔊 “${phrase}”` : '🔊 Listen (Kokoro)'}
+    </button>
+  );
+}
+
 function DiscoveryDetail({
   d,
   onBack,
@@ -63,10 +102,21 @@ function DiscoveryDetail({
   const [logicOpen, setLogicOpen] = useState(false);
   const [pickedTransfer, setPickedTransfer] = useState<string | null>(null);
   const [classroomMode, setClassroomMode] = useState(false);
+  const [expLevel, setExpLevel] = useState<'elementary' | 'jhs'>(
+    d.gradeLevel === 'Elementary' ? 'elementary' : 'jhs',
+  );
 
   const verdict = VERDICT_META[d.usageVerdict];
   const thinkChoice = d.thinkOptions.find((o) => o.id === pickedThink);
   const transferChoice = d.transferOptions.find((o) => o.id === pickedTransfer);
+
+  const toggleClassroomMode = () => {
+    setClassroomMode((prev) => {
+      const next = !prev;
+      if (next) setLogicOpen(false); // Hide explanation initially so class discusses first
+      return next;
+    });
+  };
 
   return (
     <article
@@ -79,6 +129,8 @@ function DiscoveryDetail({
           ← All Mysteries ({HIDDEN_DISCOVERIES.length})
         </button>
         <div className="lu-disc-topbar-right">
+          {d.explorerCategory && <span className="lu-cat-pill">{d.explorerCategory}</span>}
+          {d.gradeLevel && <span className="lu-grade-pill">{d.gradeLevel}</span>}
           <span className={`lu-verdict-badge lu-tone-${verdict.tone}`} data-testid="lu-verdict-badge">
             {verdict.label}
           </span>
@@ -86,7 +138,7 @@ function DiscoveryDetail({
             type="button"
             className={`lu-pill${classroomMode ? ' is-active' : ''}`}
             data-testid="lu-disc-classroom-btn"
-            onClick={() => setClassroomMode((v) => !v)}
+            onClick={toggleClassroomMode}
           >
             📺 {classroomMode ? 'Classroom Discussion: ON' : 'Classroom Discussion'}
           </button>
@@ -110,19 +162,24 @@ function DiscoveryDetail({
         </p>
         <div className="lu-quote-box">
           <span className="lu-quote-text">“{d.originalExpression}”</span>
-          <button
-            type="button"
-            className="lu-pill lu-audio-pill"
-            onClick={() => say(d.originalExpression)}
-            aria-label={`Listen to ${d.originalExpression}`}
-          >
-            🔊 Listen
-          </button>
+          <KokoroAudioButton phrase={d.originalExpression} />
         </div>
         <p className="lu-mystery-q">🔬 {d.mysteryQuestion}</p>
         {classroomMode && (
           <div className="lu-classroom-prompt" data-testid="lu-classroom-prompt">
             <strong>👩‍🏫 Classroom Discussion Prompt:</strong> {d.classroomPrompt}
+            {!logicOpen && (
+              <div style={{ marginTop: '0.6rem' }}>
+                <button
+                  type="button"
+                  className="lu-pill lu-primary-pill"
+                  data-testid="lu-classroom-reveal-btn"
+                  onClick={() => setLogicOpen(true)}
+                >
+                  👁️ Reveal Explanation for Class
+                </button>
+              </div>
+            )}
           </div>
         )}
       </section>
@@ -140,7 +197,7 @@ function DiscoveryDetail({
               className={`lu-opt-btn${pickedThink === opt.id ? (opt.isBest ? ' is-best' : ' is-note') : ''}`}
               onClick={() => {
                 setPickedThink(opt.id);
-                setLogicOpen(true);
+                if (!classroomMode) setLogicOpen(true);
               }}
             >
               <span>{opt.label}</span>
@@ -174,7 +231,7 @@ function DiscoveryDetail({
         )}
       </section>
 
-      {/* STEP 4 — EXPLAIN THE HIDDEN LOGIC */}
+      {/* STEP 4 — EXPLAIN THE HIDDEN LOGIC (WITH ELEMENTARY / JHS LEVEL SWITCH) */}
       <section className="lu-step-card lu-step-4" data-testid="lu-step-4">
         <div className="lu-step-tag">STEP 4 · HIDDEN LOGIC EXPLAINED</div>
         {!logicOpen ? (
@@ -193,11 +250,46 @@ function DiscoveryDetail({
                 {verdict.label} · <span lang="ja">{verdict.ja}</span>
               </span>
               <span className="lu-review-pill">
-                Status: {d.reviewStatus === 'verified' ? '✓ Verified' : d.reviewStatus === 'teacher_reviewed' ? '👩‍🏫 Teacher Reviewed' : '⏳ Needs Linguistic Review'}
+                Status:{' '}
+                {d.reviewStatus === 'verified'
+                  ? '✓ Verified'
+                  : d.reviewStatus === 'teacher_reviewed'
+                    ? '👩‍🏫 Teacher Reviewed'
+                    : '⏳ Needs Linguistic Review'}
               </span>
+              <div className="lu-level-toggle" role="tablist" aria-label="Explanation level">
+                <button
+                  type="button"
+                  role="tab"
+                  aria-selected={expLevel === 'elementary'}
+                  data-testid="lu-level-elementary"
+                  className={`lu-pill${expLevel === 'elementary' ? ' lu-primary-pill' : ''}`}
+                  onClick={() => setExpLevel('elementary')}
+                >
+                  🌱 Elementary
+                </button>
+                <button
+                  type="button"
+                  role="tab"
+                  aria-selected={expLevel === 'jhs'}
+                  data-testid="lu-level-jhs"
+                  className={`lu-pill${expLevel === 'jhs' ? ' lu-primary-pill' : ''}`}
+                  onClick={() => setExpLevel('jhs')}
+                >
+                  🎓 Junior High
+                </button>
+              </div>
             </div>
 
-            <p className="lu-learner-exp">{d.learnerExplanation}</p>
+            {expLevel === 'elementary' && d.elementaryExplanation ? (
+              <p className="lu-learner-exp lu-elem-exp" data-testid="lu-elementary-text">
+                🌱 <b>Simple Guide:</b> {d.elementaryExplanation}
+              </p>
+            ) : (
+              <p className="lu-learner-exp" data-testid="lu-jhs-text">
+                {d.learnerExplanation}
+              </p>
+            )}
             <p className="lu-ja-box" lang="ja">{d.jaSummary}</p>
 
             <div className="lu-two-col">
@@ -205,10 +297,9 @@ function DiscoveryDetail({
                 <h4>✨ Natural Alternatives</h4>
                 <ul>
                   {d.naturalAlternatives.map((alt, i) => (
-                    <li key={i}>
-                      <button type="button" className="lu-inline-say" onClick={() => say(alt.phrase)}>
-                        🔊 “{alt.phrase}”
-                      </button>
+                    <li key={i} className="lu-alt-row">
+                      <strong>“{alt.phrase}”</strong>{' '}
+                      <KokoroAudioButton phrase={alt.phrase} compact />
                       <span className="lu-alt-note"> — {alt.note}</span>
                     </li>
                   ))}
@@ -225,23 +316,36 @@ function DiscoveryDetail({
               </div>
             </div>
 
-            <div className="lu-two-col">
-              <div className="lu-sub-card">
-                <h4>🧠 Deeper Linguistic Explanation</h4>
-                <p>{d.linguisticExplanation}</p>
+            {expLevel === 'jhs' && (
+              <div className="lu-two-col">
+                <div className="lu-sub-card">
+                  <h4>🧠 Deeper Linguistic Explanation</h4>
+                  <p>{d.linguisticExplanation}</p>
+                </div>
+                <div className="lu-sub-card">
+                  <h4>🌍 Exceptions &amp; Regional Variations</h4>
+                  <ul>
+                    {d.exceptionsAndVariations.map((ex, i) => (
+                      <li key={i}>{ex}</li>
+                    ))}
+                  </ul>
+                </div>
               </div>
-              <div className="lu-sub-card">
-                <h4>🌍 Exceptions &amp; Regional Variations</h4>
-                <ul>
-                  {d.exceptionsAndVariations.map((ex, i) => (
-                    <li key={i}>{ex}</li>
-                  ))}
-                </ul>
+            )}
+
+            {d.sourceProvenance && (
+              <div className="lu-provenance-box" data-testid="lu-source-provenance">
+                <b>📁 Teacher Research Provenance (Google Drive — not official linguistic authority):</b>{' '}
+                <em>{d.sourceProvenance.documentTitle}</em> → “{d.sourceProvenance.sectionHeading}” (
+                {d.sourceProvenance.origin === 'direct_from_document'
+                  ? 'direct from document'
+                  : 'developed from observation'}
+                ). {d.sourceProvenance.note}
               </div>
-            </div>
+            )}
 
             <p className="lu-sources">
-              <b>References:</b> {d.sources.join(' · ')}
+              <b>Linguistic References:</b> {d.sources.join(' · ')}
             </p>
           </div>
         )}
@@ -346,13 +450,15 @@ export function HiddenEnglishLab({
   onNavigateSkill,
 }: HiddenEnglishLabProps) {
   const [query, setQuery] = useState('');
+  const [category, setCategory] = useState<ExplorerCategory | 'ALL'>('ALL');
+  const [gradeLevel, setGradeLevel] = useState<GradeLevelTag | 'ALL'>('ALL');
   const [theme, setTheme] = useState<HiddenTheme | 'ALL'>('ALL');
   const [verdict, setVerdict] = useState<UsageVerdict | 'ALL'>('ALL');
 
   const active = selectedDiscoveryId ? getDiscoveryById(selectedDiscoveryId) : undefined;
   const filtered = useMemo(
-    () => searchDiscoveries({ query, theme, verdict }),
-    [query, theme, verdict],
+    () => searchDiscoveries({ query, category, gradeLevel, theme, verdict }),
+    [query, category, gradeLevel, theme, verdict],
   );
 
   if (active) {
@@ -371,12 +477,42 @@ export function HiddenEnglishLab({
   return (
     <section className="lu-microscope" data-testid="lu-microscope-lab">
       <div className="lu-micro-hero">
-        <div className="lu-micro-badge">🔬 ENGLISH UNDER THE MICROSCOPE</div>
+        <div className="lu-micro-badge">🔬 ENGLISH UNDER THE MICROSCOPE · {HIDDEN_DISCOVERIES.length} DISCOVERIES</div>
         <h2>Discover the hidden logic behind everyday English.</h2>
         <p>
-          Solve real language mysteries about articles, countability, plurals, telephone English, polite requests, and regional variation — without simplistic red-cross rules.
+          Explore {HIDDEN_DISCOVERIES.length} mysteries that make students say “Wait… English does THAT?!” — from articles, countability, and Japanese/English Yes-No logic to sound secrets and prepositions.
           <span lang="ja">教科書の見出しだけでは見えない「英語の隠れたルールと場面のニュアンス」を、なぞ解き形式で発見しよう！</span>
         </p>
+      </div>
+
+      {/* Discovery Explorer Category Pills */}
+      <div className="lu-cat-bar" role="tablist" aria-label="Discovery Explorer Categories" data-testid="lu-cat-bar">
+        <button
+          type="button"
+          role="tab"
+          aria-selected={category === 'ALL'}
+          data-testid="lu-cat-ALL"
+          className={`lu-cat-tab${category === 'ALL' ? ' is-active' : ''}`}
+          onClick={() => setCategory('ALL')}
+        >
+          ✨ All ({HIDDEN_DISCOVERIES.length})
+        </button>
+        {EXPLORER_CATEGORIES.map((cat) => {
+          const count = HIDDEN_DISCOVERIES.filter((d) => d.explorerCategory === cat).length;
+          return (
+            <button
+              key={cat}
+              type="button"
+              role="tab"
+              aria-selected={category === cat}
+              data-testid={`lu-cat-${cat}`}
+              className={`lu-cat-tab${category === cat ? ' is-active' : ''}`}
+              onClick={() => setCategory(cat)}
+            >
+              {cat} ({count})
+            </button>
+          );
+        })}
       </div>
 
       {/* Search & Filter Controls */}
@@ -385,11 +521,22 @@ export function HiddenEnglishLab({
           type="search"
           className="lu-search-input"
           data-testid="lu-disc-search"
-          placeholder="Search mysteries (e.g. hamburger, lettuce, telephone, fish, school)…"
+          placeholder="Search mysteries (e.g. hamburger, yes/no, club, walked, dates)…"
           value={query}
           onChange={(e) => setQuery(e.target.value)}
           aria-label="Search Hidden English mysteries"
         />
+        <select
+          className="lu-select"
+          data-testid="lu-disc-grade-filter"
+          value={gradeLevel}
+          onChange={(e) => setGradeLevel(e.target.value as GradeLevelTag | 'ALL')}
+          aria-label="Filter by grade level"
+        >
+          <option value="ALL">All Levels (ES &amp; JHS)</option>
+          <option value="Elementary">Elementary (G3–G6)</option>
+          <option value="Junior High">Junior High (G7–G9)</option>
+        </select>
         <select
           className="lu-select"
           data-testid="lu-disc-theme-filter"
@@ -435,7 +582,10 @@ export function HiddenEnglishLab({
             >
               <div className="lu-disc-card-top">
                 <span className="lu-disc-card-emoji" aria-hidden="true">{d.emoji}</span>
-                <span className="lu-disc-theme-pill">{d.theme}</span>
+                <div className="lu-disc-badges-right">
+                  {d.explorerCategory && <span className="lu-cat-pill">{d.explorerCategory}</span>}
+                  {d.gradeLevel && <span className="lu-grade-pill">{d.gradeLevel}</span>}
+                </div>
               </div>
               <h3>
                 #{d.number} {d.title}
