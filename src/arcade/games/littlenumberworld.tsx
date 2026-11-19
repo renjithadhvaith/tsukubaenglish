@@ -719,6 +719,12 @@ function NumberWorldCore({ ctx, mode, fixedActivity, defaultCategory, force2D = 
               basketTarget={round.targetCount}
               onItemTap={handleSceneItemTap}
               onItemBasketDrop={handleBasketDrop}
+              onMascotTap={(animalKind) => {
+                nwSfx.animalHappy(animalKind);
+                if (audioOn) {
+                  window.setTimeout(() => nwSpeakSequence([animalKind], { rate: 0.86 }), 260);
+                }
+              }}
               classroom={classroomDisplay}
             />
           )}
