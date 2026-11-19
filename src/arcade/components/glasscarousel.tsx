@@ -81,9 +81,14 @@ export function GlassCarousel({ items, id, start = 0, label }: { items: GcItem[]
   const idxRef = useRef(0);                    // the card the caption shows (so a frame in the middle of a move does not call setState again)
   const rm = useRef(false);
 
+  const didMount = useRef(false);
   /* Track flip animation window so clicks during a flip never accidentally navigate,
      and flatten the settled open card so Android Chrome scrolls the unit list smoothly. */
   useEffect(() => {
+    if (!didMount.current) {
+      didMount.current = true;
+      return undefined;
+    }
     if (rm.current) {
       setFlipping(false);
       setFlat(open);
@@ -125,7 +130,15 @@ export function GlassCarousel({ items, id, start = 0, label }: { items: GcItem[]
       const el = cards.current[i]; if (!el) continue;
       const d = i - S.pos; const ad = Math.abs(d);
       const me = el as HTMLElement & { __gc?: string };
-      if (ad > (lite ? 2.6 : 3.6)) { if (me.__gc !== 'h') { el.style.visibility = 'hidden'; me.__gc = 'h'; } continue; }
+      if (ad > (lite ? 2.6 : 3.6)) {
+        if (me.__gc !== 'h') {
+          el.style.display = 'none';
+          el.style.visibility = 'hidden';
+          el.style.opacity = '0';
+          me.__gc = 'h';
+        }
+        continue;
+      }
       const x = Math.sign(d) * (ad < 1 ? ad * sp : sp + (ad - 1) * sp * 0.62);
       const ry = -clamp(d, -2.2, 2.2) * 32;
       const z = -Math.min(ad, 3) * 150;
@@ -135,7 +148,7 @@ export function GlassCarousel({ items, id, start = 0, label }: { items: GcItem[]
       el.style.transform = `translate3d(${x.toFixed(1)}px,0,${z.toFixed(1)}px) rotateY(${ry.toFixed(2)}deg) skewX(${skew.toFixed(2)}deg) scale(${(sc * stretch).toFixed(4)},${(sc / Math.sqrt(stretch)).toFixed(4)})`;
       /* v50: write the rarely-changing style values only when they change (every write restyles the card); light look: fewer cards alive (fade out earlier) */
       const zi = String(100 - Math.round(ad * 10)); const op = lite ? (ad > 1.9 ? String(clamp(1 - (ad - 1.9) * 1.4, 0, 1)) : '1') : (ad > 2.4 ? String(clamp(1 - (ad - 2.4) * 0.85, 0, 1)) : '1'); const sig = zi + '|' + op;
-      if (me.__gc !== sig) { el.style.visibility = ''; el.style.zIndex = zi; el.style.opacity = op; me.__gc = sig; }
+      if (me.__gc !== sig) { el.style.display = ''; el.style.visibility = ''; el.style.zIndex = zi; el.style.opacity = op; me.__gc = sig; }
       if (!lite) {   // light look: the sheen and the veil are fixed by CSS, nothing is repainted per frame
         el.style.setProperty('--gc-d', clamp(d, -2, 2).toFixed(3));
         el.style.setProperty('--gc-veil', Math.min(ad, 1.4).toFixed(3));

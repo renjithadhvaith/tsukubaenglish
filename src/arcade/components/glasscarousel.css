@@ -27,24 +27,24 @@
   border:1.5px solid rgba(255,255,255,.75);
   box-shadow: inset 0 1.5px 0 rgba(255,255,255,.95), inset 0 -14px 34px rgba(0,0,30,.16), inset 0 0 0 1px rgba(255,255,255,.18),
     -1.5px 0 0 rgba(255,60,120,.22), 1.5px 0 0 rgba(60,170,255,.26), 0 18px 38px -8px rgba(10,20,60,.38), 0 4px 10px rgba(10,20,60,.14); }
-/* Separate Z planes + midpoint opacity swap guarantee zero mirrored bleed-through on Chrome, Pixel Android & Safari */
-.gc-front{ transform:rotateY(0deg) translateZ(1px); opacity:1; visibility:visible; pointer-events:auto;
-  transition:opacity .12s linear .16s, visibility 0s linear 0s; }
+/* Separate Z planes + edge-on midpoint swap guarantee zero mirrored bleed-through and never override parent card visibility */
+.gc-front{ transform:rotateY(0deg) translateZ(1px); opacity:1; visibility:inherit; pointer-events:auto;
+  transition:opacity .04s linear .1s, visibility 0s linear .09s; }
 .gc-back{ transform:rotateY(180deg) translateZ(1px); display:flex; flex-direction:column; padding:.75rem .9rem .85rem;
   background:linear-gradient(165deg, rgba(255,255,255,.94), rgba(255,255,255,.86)), var(--c); color:#16203F;
   opacity:0; visibility:hidden; pointer-events:none;
-  transition:opacity .12s linear 0s, visibility 0s linear .14s; }
+  transition:opacity .04s linear .09s, visibility 0s linear .13s; }
 .gc-open .gc-front{ opacity:0; visibility:hidden; pointer-events:none;
-  transition:opacity .12s linear .1s, visibility 0s linear .22s; }
-.gc-open .gc-back{ opacity:1; visibility:visible; pointer-events:auto;
-  transition:opacity .14s linear .18s, visibility 0s linear 0s; }
+  transition:opacity .04s linear .09s, visibility 0s linear .13s; }
+.gc-open .gc-back{ opacity:1; visibility:inherit; pointer-events:auto;
+  transition:opacity .04s linear .1s, visibility 0s linear .09s; }
 /* Prevent accidental unit clicks while the 3D flip is still in motion */
 .gc-flipping .gc-back{ pointer-events:none; }
 /* Once settled open, draw flat so Android Chrome scrolls .gc-back-scroll smoothly without 3D clipping */
 .gc-flat{ transform-style:flat; }
 .gc-flat .gc-flip{ transform:none!important; transition:none; transform-style:flat; }
 .gc-flat .gc-front{ visibility:hidden; opacity:0; pointer-events:none; }
-.gc-flat .gc-back{ transform:none; opacity:1; visibility:visible; pointer-events:auto; }
+.gc-flat .gc-back{ transform:none; opacity:1; visibility:inherit; pointer-events:auto; }
 .gc-content{ position:relative; z-index:2; height:100%; display:flex; flex-direction:column; padding:1rem 1.05rem 1rem; }
 /* the "backdrop": a big blurred picture under the content */
 .gc-glow{ position:absolute; z-index:1; left:50%; bottom:-14%; transform:translateX(-50%); font-size:calc(var(--gc-cw) * .9); line-height:1; filter:blur(18px) saturate(1.4); opacity:.55; pointer-events:none; font-family:var(--u-emoji); }
