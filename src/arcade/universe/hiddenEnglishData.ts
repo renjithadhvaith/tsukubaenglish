@@ -314,6 +314,7 @@ export const HIDDEN_DISCOVERIES: readonly HiddenDiscovery[] = [
     ],
     exceptionsAndVariations: [
       'In British English, "It’s Renjith" and "Who is that?" are especially common alongside "This is Renjith."',
+      'On modern mobile phones with caller ID, casual openings like "Hi, it’s Renjith." or "Hey, it’s me!" are completely natural with friends and family.',
       'Never force students to memorize "This is I" as everyday spoken English — explain it only as an old formal/literary form.',
     ],
     thinkPrompt: 'Your phone rings and a polite caller asks: "Hello, may I speak to Ken?" Which TWO replies sound most natural today?',
@@ -594,7 +595,7 @@ export const HIDDEN_DISCOVERIES: readonly HiddenDiscovery[] = [
       'And if a window is rusted shut, it CAN genuinely be an ability question too ("It’s stuck — can you open it?").',
     ],
     exceptionsAndVariations: [
-      'In very polite or formal settings, "Could you…?" or "Would you mind opening…?" is preferred over "Can you…?".',
+      'Multiple forms are acceptable depending on social distance: "Can you…?" (friendly/peers), "Could you…?" (polite/teachers/strangers), and "Would you mind + -ing?" (extra polite/formal).',
     ],
     thinkPrompt: 'Your classmate is carrying heavy books and asks: "Can you open the door?" What is the best response?',
     thinkOptions: [
@@ -704,6 +705,7 @@ export const HIDDEN_DISCOVERIES: readonly HiddenDiscovery[] = [
     ],
     exceptionsAndVariations: [
       'Exceptions to watch: "go bowling" (even though it uses a ball!), "do weight training", and "play golf" (uses a ball).',
+      'More than one phrasing is often acceptable: "I swim every Sunday." and "I go swimming every Sunday." are both completely natural.',
     ],
     thinkPrompt: 'Which verb pairs naturally with "karate"?',
     thinkOptions: [
@@ -816,6 +818,7 @@ export const HIDDEN_DISCOVERIES: readonly HiddenDiscovery[] = [
     ],
     exceptionsAndVariations: [
       'When no object follows, drop "to": "Listen!" / "Listen carefully!"',
+      'When receiving news or information, English uses "hear" (not "listen"): "I am happy to hear that." / "I heard you won!"',
     ],
     thinkPrompt: 'You are walking past a music room and accidentally catch the sound of a piano. Which fits best?',
     thinkOptions: [
@@ -871,6 +874,7 @@ export const HIDDEN_DISCOVERIES: readonly HiddenDiscovery[] = [
     ],
     exceptionsAndVariations: [
       'Also used for distance & temperature: "It’s 10 minutes to the station." / "It’s cold in here!"',
+      'In JHS Grades 8–9, extraposed/preparatory "it" ("It is important for us to…") plays a closely related placeholder role, though formal linguistics distinguishes atmospheric "it" from extraposition.',
     ],
     thinkPrompt: 'In "It’s raining!", what does "It" stand for?',
     thinkOptions: [

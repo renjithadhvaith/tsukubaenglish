@@ -14,9 +14,15 @@
 
 import { DATA, type Grade, type Unit } from '../data/units';
 import { COMICS } from '../data/comics';
+import { KEY_SENTENCES } from '../data/keySentences';
 import { parseText } from '../lib/core';
 import { GAME_META } from '../games/meta';
 import { HIDDEN_DISCOVERIES, type HiddenDiscovery } from './hiddenEnglishData';
+import {
+  SKILL_PROFICIENCY_PROGRESSION,
+  UNIT_CURRICULUM_DEPTH,
+  type SkillProficiencyProgression,
+} from './curriculumDepth';
 
 export type ProvenanceKind =
   | 'official_textbook'
@@ -136,6 +142,15 @@ export interface UniverseUnitNode {
   sentenceCount: number;
   sampleWords: string[];
   sampleSentences: string[];
+  /** Official sentence patterns from src/arcade/data/keySentences.ts */
+  keySentencePatterns: string[];
+  /** Clearly labeled teacher-created supplementary examples (NOT official textbook quotes). */
+  supplementaryExamples: string[];
+  communicationObjective?: string;
+  languageFunctions?: string[];
+  priorLearning?: string;
+  supportsLaterLearning?: string;
+  sourceNote?: string;
   isReviewOrEmpty: boolean;
   mappingStatus: MappingStatus;
   mappingConfidence: ConfidenceLevel;
@@ -165,6 +180,16 @@ export interface UniverseGradeNode {
   unmappedUnitCount: number;
 }
 
+export interface LearningRiverStop {
+  gid: Grade['id'];
+  uid: string;
+  label: string;
+  stage: CoverageStage;
+  provenance: ProvenanceKind;
+  skillId: string;
+  relationship: string;
+}
+
 export interface LearningRiver {
   id: string;
   title: string;
@@ -174,7 +199,7 @@ export interface LearningRiver {
   spiralNote: string;
   provenance: ProvenanceKind;
   skillIds: string[];
-  stops: Array<{ gid: Grade['id']; uid: string; label: string; stage: CoverageStage; provenance: ProvenanceKind }>;
+  stops: LearningRiverStop[];
 }
 
 /* ==================== 22 EVIDENCE-BACKED LANGUAGE SKILLS ==================== */
@@ -559,6 +584,7 @@ export const SKILLS: readonly SkillNode[] = [
       { gid: 'g6', uid: 'u7', stage: 'practised', provenance: 'official_textbook', confidence: 'high', evidence: 'New Horizon 6 U7 "My Best Memory" practises narrating elementary school memories in past tense.' },
       { gid: 'g7', uid: 'u9', stage: 'practised', provenance: 'official_textbook', confidence: 'high', evidence: 'New Horizon 1 U9 explicitly teaches regular (-ed), irregular past forms, and Did-questions.' },
       { gid: 'g7', uid: 'u10', stage: 'practised', provenance: 'official_textbook', confidence: 'high', evidence: 'New Horizon 1 U10 teaches past be-verb (was/were) and Past Continuous (was/were + -ing).' },
+      { gid: 'g8', uid: 'u0', stage: 'revisited', provenance: 'pedagogical_inference', confidence: 'medium', evidence: 'New Horizon 2 U0 "My Spring Vacation" revisits simple past ("I went to ___.", "I ___ ed.") via keySentences.ts, jhsQuiz.ts, quizExtra.ts & comic "Sora’s Ramen Vacation".' },
       { gid: 'g8', uid: 'u1', stage: 'introduced', provenance: 'official_textbook', confidence: 'high', evidence: 'New Horizon 2 U1 explicitly teaches Future ("be going to" & "will") alongside SVOO/SVOC patterns.' },
       { gid: 'g9', uid: 'u1', stage: 'introduced', provenance: 'official_textbook', confidence: 'high', evidence: 'New Horizon 3 U1 explicitly teaches Present Perfect for experience ("Have you ever…?").' },
       { gid: 'g9', uid: 'u2', stage: 'practised', provenance: 'official_textbook', confidence: 'high', evidence: 'New Horizon 3 U2 extends Present Perfect to recent actions (just/yet) and duration (How long / for / since).' },
@@ -709,6 +735,7 @@ export const SKILLS: readonly SkillNode[] = [
       { gid: 'g6', uid: 'u7', stage: 'practised', provenance: 'official_textbook', confidence: 'high', evidence: 'New Horizon 6 U7 "My Best Memory" shares personal school stories.' },
       { gid: 'g7', uid: 'u1', stage: 'practised', provenance: 'official_textbook', confidence: 'high', evidence: 'New Horizon 1 U1 "Hello, Everyone!" builds two-way JHS classroom exchanges.' },
       { gid: 'g7', uid: 'u8', stage: 'practised', provenance: 'official_textbook', confidence: 'high', evidence: 'New Horizon 1 U8 "Think Globally, Act Locally" connects English to global volunteer work.' },
+      { gid: 'g8', uid: 'u0', stage: 'practised', provenance: 'pedagogical_inference', confidence: 'medium', evidence: 'New Horizon 2 U0 introduces casual spoken markers ("actually", "by the way") for recounting spring break stories.' },
       { gid: 'g8', uid: 'u1', stage: 'practised', provenance: 'official_textbook', confidence: 'high', evidence: 'New Horizon 2 U1 discusses overseas travel experiences in Singapore.' },
       { gid: 'g8', uid: 'u6', stage: 'revisited', provenance: 'official_textbook', confidence: 'high', evidence: 'New Horizon 2 U6 "How can we make a good presentation?".' },
       { gid: 'g9', uid: 'u2', stage: 'revisited', provenance: 'official_textbook', confidence: 'high', evidence: 'New Horizon 3 U2 discusses ethical fashion choices & everyday consumer decisions.' },
@@ -854,11 +881,11 @@ export const LEARNING_RIVERS: readonly LearningRiver[] = [
     provenance: 'pedagogical_inference',
     skillIds: ['skill-nouns-recognition', 'skill-singular-plural', 'skill-countability', 'skill-quantities-natural'],
     stops: [
-      { gid: 'g3', uid: 'u3', label: 'G3 U3: How many? (1–20)', stage: 'introduced', provenance: 'official_textbook' },
-      { gid: 'g4', uid: 'u7', label: 'G4 U7: What do you want?', stage: 'practised', provenance: 'pedagogical_inference' },
-      { gid: 'g5', uid: 'u6', label: 'G5 U6: At a restaurant', stage: 'practised', provenance: 'official_textbook' },
-      { gid: 'g7', uid: 'u4', label: 'G7 U4: New Zealand (kiwifruit)', stage: 'revisited', provenance: 'official_textbook' },
-      { gid: 'g8', uid: 'u2', label: 'G8 U2: Local food', stage: 'revisited', provenance: 'official_textbook' },
+      { gid: 'g3', uid: 'u3', label: 'G3 U3: How many? (1–20)', stage: 'introduced', provenance: 'official_textbook', skillId: 'skill-singular-plural', relationship: 'Introduces counting 1–20 paired with regular plural nouns.' },
+      { gid: 'g4', uid: 'u7', label: 'G4 U7: What do you want?', stage: 'introduced', provenance: 'pedagogical_inference', skillId: 'skill-countability', relationship: 'First mixes countable fruits with uncountable salad/drink items.' },
+      { gid: 'g5', uid: 'u6', label: 'G5 U6: At a restaurant', stage: 'practised', provenance: 'official_textbook', skillId: 'skill-countability', relationship: 'Applies countability and quantities to polite restaurant orders & prices.' },
+      { gid: 'g7', uid: 'u4', label: 'G7 U4: New Zealand (kiwifruit)', stage: 'revisited', provenance: 'official_textbook', skillId: 'skill-singular-plural', relationship: 'Formalizes "How many + plural noun + do you have?" and introduces zero-plural kiwifruit/sheep.' },
+      { gid: 'g8', uid: 'u2', label: 'G8 U2: Local food', stage: 'revisited', provenance: 'official_textbook', skillId: 'skill-countability', relationship: 'Revisits mass/uncountable food nouns (soup, salt, soy sauce, local dishes) in essays.' },
     ],
   },
   {
@@ -871,11 +898,11 @@ export const LEARNING_RIVERS: readonly LearningRiver[] = [
     provenance: 'suggested_progression',
     skillIds: ['skill-articles-basic', 'skill-generic-vs-specific'],
     stops: [
-      { gid: 'g3', uid: 'u8', label: 'G3 U8: It’s a pen / an umbrella', stage: 'introduced', provenance: 'official_textbook' },
-      { gid: 'g4', uid: 'u5', label: 'G4 U5: Do you have a pen?', stage: 'practised', provenance: 'official_textbook' },
-      { gid: 'g4', uid: 'u9', label: 'G4 U9: go to school / bed', stage: 'practised', provenance: 'official_textbook' },
-      { gid: 'g6', uid: 'u5', label: 'G6 U5: Where is it from?', stage: 'practised', provenance: 'official_textbook' },
-      { gid: 'g7', uid: 'u3', label: 'G7 U3: Our School', stage: 'revisited', provenance: 'official_textbook' },
+      { gid: 'g3', uid: 'u8', label: 'G3 U8: It’s a pen / an umbrella', stage: 'introduced', provenance: 'official_textbook', skillId: 'skill-articles-basic', relationship: 'First explicit sound-based contrast between "a" and "an" for single objects.' },
+      { gid: 'g4', uid: 'u5', label: 'G4 U5: Do you have a pen?', stage: 'practised', provenance: 'official_textbook', skillId: 'skill-articles-basic', relationship: 'Practises neutral indefinite "a/an" in classroom supply questions.' },
+      { gid: 'g4', uid: 'u9', label: 'G4 U9: go to school / bed', stage: 'practised', provenance: 'official_textbook', skillId: 'skill-articles-basic', relationship: 'Introduces zero-article institutional routines ("go to school", "go to bed").' },
+      { gid: 'g6', uid: 'u5', label: 'G6 U5: Where is it from?', stage: 'introduced', provenance: 'official_textbook', skillId: 'skill-generic-vs-specific', relationship: 'Contrasts specific items ("my sweater") with generic food origins ("Hamburgers are from…").' },
+      { gid: 'g7', uid: 'u3', label: 'G7 U3: Our School', stage: 'revisited', provenance: 'official_textbook', skillId: 'skill-articles-basic', relationship: 'Revisits zero-article "come to school" vs. specific school buildings & symbols.' },
     ],
   },
   {
@@ -888,11 +915,11 @@ export const LEARNING_RIVERS: readonly LearningRiver[] = [
     provenance: 'pedagogical_inference',
     skillIds: ['skill-asking-questions', 'skill-can-ability-vs-request', 'skill-register-politeness', 'skill-everyday-dialogues'],
     stops: [
-      { gid: 'g3', uid: 'u1', label: 'G3 U1: Hello!', stage: 'introduced', provenance: 'official_textbook' },
-      { gid: 'g5', uid: 'u3', label: 'G5 U3: Can you play…?', stage: 'introduced', provenance: 'official_textbook' },
-      { gid: 'g5', uid: 'talk', label: 'G5 Talk: Polite reactions', stage: 'practised', provenance: 'official_textbook' },
-      { gid: 'g8', uid: 'u4', label: 'G8 U4: Homestay requests', stage: 'practised', provenance: 'official_textbook' },
-      { gid: 'g9', uid: 'u4', label: 'G9 U4: Helping in a disaster', stage: 'revisited', provenance: 'official_textbook' },
+      { gid: 'g3', uid: 'u1', label: 'G3 U1: Hello!', stage: 'introduced', provenance: 'official_textbook', skillId: 'skill-everyday-dialogues', relationship: 'Initiates first polite greetings and cross-cultural self-introductions.' },
+      { gid: 'g5', uid: 'u3', label: 'G5 U3: Can you play…?', stage: 'introduced', provenance: 'official_textbook', skillId: 'skill-can-ability-vs-request', relationship: 'Introduces "Can you…?" for physical ability, laying the foundation for later indirect requests.' },
+      { gid: 'g5', uid: 'talk', label: 'G5 Talk: Polite reactions', stage: 'introduced', provenance: 'official_textbook', skillId: 'skill-register-politeness', relationship: 'Adds friendly conversation starters, reactions, and polite clarification ("Sorry? / Pardon?").' },
+      { gid: 'g8', uid: 'u4', label: 'G8 U4: Homestay requests', stage: 'practised', provenance: 'official_textbook', skillId: 'skill-can-ability-vs-request', relationship: 'Applies polite requests and register negotiation to homestay life.' },
+      { gid: 'g9', uid: 'u4', label: 'G9 U4: Helping in a disaster', stage: 'revisited', provenance: 'official_textbook', skillId: 'skill-can-ability-vs-request', relationship: 'Elevates politeness to indirect requests ("I was wondering if you knew…") in emergencies.' },
     ],
   },
   {
@@ -900,19 +927,20 @@ export const LEARNING_RIVERS: readonly LearningRiver[] = [
     title: 'The Time, Stories & Tense River',
     ja: '時刻・日常・過去・未来・現在完了の川',
     strand: 'Verbs, Tense & Grammar Craft',
-    description: 'Traces how telling time (G4) and daily routines (G4–G6) expand into past memories (G6–G7), future travel (G8), and Present Perfect (G9).',
-    spiralNote: 'Official MEXT / New Horizon sequence: elementary introduces oral routines & past stories before JHS formalizes tense morphology.',
+    description: 'Traces how telling time (G4) and daily routines (G4–G6) expand into past memories (G6–G8 U0), future travel (G8), and Present Perfect (G9).',
+    spiralNote: 'Official MEXT / New Horizon sequence: elementary introduces oral routines & past stories before JHS formalizes tense morphology and bridges into JHS2.',
     provenance: 'official_textbook',
     skillIds: ['skill-verbs-time', 'skill-present-tense-forms', 'skill-past-future-perfect'],
     stops: [
-      { gid: 'g4', uid: 'u4', label: 'G4 U4: What time is it?', stage: 'introduced', provenance: 'official_textbook' },
-      { gid: 'g6', uid: 'u2', label: 'G6 U2: My Daily Schedule', stage: 'practised', provenance: 'official_textbook' },
-      { gid: 'g6', uid: 'u3', label: 'G6 U3: My Weekend (past)', stage: 'introduced', provenance: 'official_textbook' },
-      { gid: 'g7', uid: 'u7', label: 'G7 U7: Present simple vs. -ing', stage: 'introduced', provenance: 'official_textbook' },
-      { gid: 'g7', uid: 'u9', label: 'G7 U9: Winter Vacation (past)', stage: 'practised', provenance: 'official_textbook' },
-      { gid: 'g8', uid: 'u1', label: 'G8 U1: Future (going to / will)', stage: 'introduced', provenance: 'official_textbook' },
-      { gid: 'g9', uid: 'u1', label: 'G9 U1: Present Perfect (exp.)', stage: 'introduced', provenance: 'official_textbook' },
-      { gid: 'g9', uid: 'u2', label: 'G9 U2: Present Perfect (duration)', stage: 'practised', provenance: 'official_textbook' },
+      { gid: 'g4', uid: 'u4', label: 'G4 U4: What time is it?', stage: 'introduced', provenance: 'official_textbook', skillId: 'skill-verbs-time', relationship: 'Anchors clock time ("It’s eight o’clock.") before scheduling daily routines.' },
+      { gid: 'g6', uid: 'u2', label: 'G6 U2: My Daily Schedule', stage: 'practised', provenance: 'official_textbook', skillId: 'skill-verbs-time', relationship: 'Combines present routines with frequency adverbs (always, usually, sometimes).' },
+      { gid: 'g6', uid: 'u3', label: 'G6 U3: My Weekend (past)', stage: 'introduced', provenance: 'official_textbook', skillId: 'skill-past-future-perfect', relationship: 'Introduces oral past-tense story chunks (went, ate, enjoyed) in elementary school.' },
+      { gid: 'g7', uid: 'u7', label: 'G7 U7: Present simple vs. -ing', stage: 'introduced', provenance: 'official_textbook', skillId: 'skill-present-tense-forms', relationship: 'Formalizes the contrast between daily habits (present simple) and live actions (present continuous).' },
+      { gid: 'g7', uid: 'u9', label: 'G7 U9: Winter Vacation (past)', stage: 'practised', provenance: 'official_textbook', skillId: 'skill-past-future-perfect', relationship: 'Formalizes regular (-ed), irregular past verbs, and Did-questions.' },
+      { gid: 'g8', uid: 'u0', label: 'G8 U0: My Spring Vacation', stage: 'revisited', provenance: 'pedagogical_inference', skillId: 'skill-past-future-perfect', relationship: 'Bridges JHS1 past tense into JHS2 via spring break storytelling (verified in keySentences/comics).' },
+      { gid: 'g8', uid: 'u1', label: 'G8 U1: Future (going to / will)', stage: 'introduced', provenance: 'official_textbook', skillId: 'skill-past-future-perfect', relationship: 'Expands the verb timeline forward into planned and predicted future travel.' },
+      { gid: 'g9', uid: 'u1', label: 'G9 U1: Present Perfect (exp.)', stage: 'introduced', provenance: 'official_textbook', skillId: 'skill-past-future-perfect', relationship: 'Connects past experiences to the present ("Have you ever…?").' },
+      { gid: 'g9', uid: 'u2', label: 'G9 U2: Present Perfect (duration)', stage: 'practised', provenance: 'official_textbook', skillId: 'skill-past-future-perfect', relationship: 'Extends Present Perfect to recent completion (just/yet) and ongoing duration (for/since).' },
     ],
   },
   {
@@ -925,13 +953,13 @@ export const LEARNING_RIVERS: readonly LearningRiver[] = [
     provenance: 'pedagogical_inference',
     skillIds: ['skill-preferences-wishes', 'skill-clauses-comparisons-passive', 'skill-reasons-presentations', 'skill-everyday-dialogues'],
     stops: [
-      { gid: 'g3', uid: 'u4', label: 'G3 U4: I like blue.', stage: 'introduced', provenance: 'official_textbook' },
-      { gid: 'g5', uid: 'u7', label: 'G5 U7: Welcome to Japan (Why?)', stage: 'introduced', provenance: 'official_textbook' },
-      { gid: 'g6', uid: 'u6', label: 'G6 U6: Save the animals', stage: 'practised', provenance: 'official_textbook' },
-      { gid: 'g8', uid: 'u2', label: 'G8 U2: Why & Because (food)', stage: 'practised', provenance: 'official_textbook' },
-      { gid: 'g8', uid: 'u6', label: 'G8 U6: Good presentation', stage: 'revisited', provenance: 'official_textbook' },
-      { gid: 'g9', uid: 'u5', label: 'G9 U5: What makes a good leader?', stage: 'revisited', provenance: 'official_textbook' },
-      { gid: 'g9', uid: 'u6', label: 'G9 U6: Global citizen', stage: 'revisited', provenance: 'official_textbook' },
+      { gid: 'g3', uid: 'u4', label: 'G3 U4: I like blue.', stage: 'introduced', provenance: 'official_textbook', skillId: 'skill-preferences-wishes', relationship: 'First personal opinion expression ("I like / I don’t like…").' },
+      { gid: 'g5', uid: 'u7', label: 'G5 U7: Welcome to Japan (Why?)', stage: 'introduced', provenance: 'official_textbook', skillId: 'skill-reasons-presentations', relationship: 'Connects preferences to reasons ("Why do you want to go…?") in short presentations.' },
+      { gid: 'g6', uid: 'u6', label: 'G6 U6: Save the animals', stage: 'practised', provenance: 'official_textbook', skillId: 'skill-reasons-presentations', relationship: 'Expands personal presentations to social/environmental action ("Let’s save…").' },
+      { gid: 'g8', uid: 'u2', label: 'G8 U2: Why & Because (food)', stage: 'practised', provenance: 'official_textbook', skillId: 'skill-reasons-presentations', relationship: 'Formalizes causal reasoning with "because" clauses.' },
+      { gid: 'g8', uid: 'u6', label: 'G8 U6: Good presentation', stage: 'revisited', provenance: 'official_textbook', skillId: 'skill-reasons-presentations', relationship: 'Combines survey data and comparatives/superlatives for persuasive presentations.' },
+      { gid: 'g9', uid: 'u5', label: 'G9 U5: What makes a good leader?', stage: 'revisited', provenance: 'official_textbook', skillId: 'skill-reasons-presentations', relationship: 'Defines leadership qualities using relative clauses.' },
+      { gid: 'g9', uid: 'u6', label: 'G9 U6: Global citizen', stage: 'revisited', provenance: 'official_textbook', skillId: 'skill-reasons-presentations', relationship: 'Capstone global citizenship reflection uniting wishes, conditionals, and personal voice.' },
     ],
   },
 ];
@@ -1019,28 +1047,22 @@ export function getLaunchableActivitiesForUnit(
   return out;
 }
 
-/* ==================== CONSISTENT MAPPING STATUS CALCULATOR ==================== */
+/* ==================== CONSISTENT EVIDENCE-BASED MAPPING STATUS CALCULATOR ==================== */
 function computeUnitMappingStatus(
   u: Unit,
   wordCount: number,
   sentenceCount: number,
+  keyPatternCount: number,
   placements: UnitSkillPlacementDetail[],
 ): { status: MappingStatus; confidence: ConfidenceLevel; note: string } {
   const isGenericGoal = /^words and key sentences for this unit\.?$/i.test((u.goal || '').trim());
 
-  // 1. Insufficient source data -> honestly Needs Review
+  // 1. Intentional review/empty placeholder -> honestly Needs Review
   if (u.review || wordCount === 0) {
     return {
       status: 'needs_review',
       confidence: 'low',
-      note: 'Review/empty placeholder in units.ts (0 words, 0 sentences). Cannot be reliably mapped to specific new skills.',
-    };
-  }
-  if (wordCount < 10 && sentenceCount === 0 && isGenericGoal) {
-    return {
-      status: 'needs_review',
-      confidence: 'low',
-      note: `Thin source data in units.ts (${wordCount} words, 0 sentences, generic goal). Needs teacher/curriculum review before assigning skills.`,
+      note: 'Intentional grade-wide review placeholder in units.ts (0 words, 0 sentences, no keySentences.ts entry). Retained as needs_review rather than forced into a new skill.',
     };
   }
 
@@ -1049,25 +1071,38 @@ function computeUnitMappingStatus(
     return {
       status: 'unmapped',
       confidence: 'low',
-      note: 'No skill placement assigned yet.',
+      note: 'No reliable skill mapping established yet.',
     };
   }
 
-  // 3. Mapped skills exist, but sentence bank in units.ts is sparse (0–2 sentences) -> Partially Mapped
+  // 3. Incomplete data-entry unit (generic goal + sparse words/sentences in units.ts, even when supported by keySentences/comics) -> Partially Mapped
+  if (isGenericGoal || (wordCount < 10 && sentenceCount === 0)) {
+    return {
+      status: 'partially_mapped',
+      confidence: 'medium',
+      note: `Mapped to ${placements.length} skill(s) via verified project sources (${keyPatternCount} keySentences.ts patterns, quizzes & comic), but units.ts still has a generic goal and ${wordCount} words / ${sentenceCount} sentences.`,
+    };
+  }
+
+  // 4. Official textbook goal + vocabulary + verified sentence evidence (either >=3 units.ts sentences OR >=4 official keySentences.ts patterns) -> Fully Mapped
+  const hasRichSentenceEvidence = sentenceCount >= 3 || keyPatternCount >= 4;
   const hasHighConf = placements.some((p) => p.confidence === 'high');
-  if (sentenceCount < 3) {
+  if (!hasRichSentenceEvidence) {
     return {
       status: 'partially_mapped',
       confidence: hasHighConf ? 'medium' : 'low',
-      note: `Official textbook goals & ${wordCount} words are mapped to ${placements.length} skill(s), but units.ts currently stores only ${sentenceCount} sample sentence(s).`,
+      note: `Official textbook goals & ${wordCount} words are mapped to ${placements.length} skill(s), but sentence evidence remains sparse (${sentenceCount} sentences, ${keyPatternCount} key patterns).`,
     };
   }
 
-  // 4. Full source evidence (goal + vocabulary + >=3 sentences + verified skill placements) -> Fully Mapped
+  const sentSummary =
+    sentenceCount >= 3
+      ? `${sentenceCount} sentences`
+      : `${sentenceCount} sentence(s) in units.ts + ${keyPatternCount} official patterns in keySentences.ts`;
   return {
     status: 'fully_mapped',
     confidence: hasHighConf ? 'high' : 'medium',
-    note: `Mapped to ${placements.length} skill(s) from textbook goal, ${wordCount} words, and ${sentenceCount} sentences.`,
+    note: `Mapped to ${placements.length} skill(s) from official textbook goal, ${wordCount} words, and ${sentSummary}.`,
   };
 }
 
@@ -1170,10 +1205,13 @@ export function buildLearningUniverse(): LearningUniverseData {
       if (unitComics.length > 0) totalConnectedComicUnits += 1;
 
       const isReviewOrEmpty = Boolean(u.review || wordCount === 0);
+      const keySentencePatterns = KEY_SENTENCES[key] ?? [];
+      const depth = UNIT_CURRICULUM_DEPTH[key];
       const { status: mappingStatus, confidence: mappingConfidence, note: mappingNote } = computeUnitMappingStatus(
         u,
         wordCount,
         sentenceCount,
+        keySentencePatterns.length,
         skillPlacements,
       );
 
@@ -1204,6 +1242,17 @@ export function buildLearningUniverse(): LearningUniverseData {
         sentenceCount,
         sampleWords: allWords.slice(0, 10),
         sampleSentences: sents.slice(0, 4),
+        keySentencePatterns,
+        supplementaryExamples: depth?.supplementaryExamples ?? [],
+        ...(depth
+          ? {
+              communicationObjective: depth.communicationObjective,
+              languageFunctions: depth.languageFunctions,
+              priorLearning: depth.priorLearning,
+              supportsLaterLearning: depth.supportsLaterLearning,
+              sourceNote: depth.sourceNote,
+            }
+          : {}),
         isReviewOrEmpty,
         mappingStatus,
         mappingConfidence,
@@ -1272,6 +1321,10 @@ export function buildLearningUniverse(): LearningUniverseData {
 
 export function getSkillById(id: string): SkillNode | undefined {
   return SKILLS.find((s) => s.id === id);
+}
+
+export function getSkillProficiency(id: string): SkillProficiencyProgression | undefined {
+  return SKILL_PROFICIENCY_PROGRESSION[id];
 }
 
 /** Validates graph integrity: real unit/activity/discovery links, zero duplicate IDs,
@@ -1359,15 +1412,32 @@ export function validateLearningGraph(): { ok: boolean; errors: string[] } {
     }
   }
 
-  // 5. Rivers reference real units & skills
+  // 5. Rivers reference real units, real skills, and every stop's skillId is genuinely mapped on that unit
   for (const r of u.rivers) {
     for (const sid of r.skillIds) {
       if (!skillSet.has(sid)) errors.push(`River ${r.id} references unknown skill ${sid}`);
     }
     for (const st of r.stops) {
-      if (!u.unitsByKey[`${st.gid}/${st.uid}`]) {
+      const stopUnit = u.unitsByKey[`${st.gid}/${st.uid}`];
+      if (!stopUnit) {
         errors.push(`River ${r.id} references unknown stop ${st.gid}/${st.uid}`);
+      } else {
+        if (!skillSet.has(st.skillId)) {
+          errors.push(`River ${r.id} stop ${st.gid}/${st.uid} references unknown skillId ${st.skillId}`);
+        } else if (!stopUnit.skillIds.includes(st.skillId)) {
+          errors.push(`River ${r.id} stop ${st.gid}/${st.uid} skillId ${st.skillId} is not mapped to that unit`);
+        }
+        if (!st.relationship.trim()) {
+          errors.push(`River ${r.id} stop ${st.gid}/${st.uid} missing relationship explanation`);
+        }
       }
+    }
+  }
+
+  // 5b. Every skill has a complete 6-stage cognitive progression record
+  for (const sk of u.skills) {
+    if (!SKILL_PROFICIENCY_PROGRESSION[sk.id]) {
+      errors.push(`Skill ${sk.id} missing cognitive proficiency progression`);
     }
   }
 

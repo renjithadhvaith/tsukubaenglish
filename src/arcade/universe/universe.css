@@ -1417,3 +1417,28 @@
   border-color: #93c5fd;
   background: #eff6ff;
 }
+
+.lu-prog-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(230px, 1fr));
+  gap: 0.55rem 0.9rem;
+  font-size: 0.85rem;
+  line-height: 1.45;
+  color: var(--lu-ink);
+}
+
+.lu-supp-box {
+  margin-top: 0.65rem;
+  padding: 0.65rem 0.8rem;
+  border-radius: 14px;
+  background: #fffbeb;
+  border: 1.5px dashed #f59e0b;
+}
+
+.lu-supp-badge {
+  display: inline-block;
+  font-size: 0.72rem;
+  font-weight: 800;
+  color: #92400e;
+  margin-bottom: 0.35rem;
+}

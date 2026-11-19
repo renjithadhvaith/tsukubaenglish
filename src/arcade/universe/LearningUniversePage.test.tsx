@@ -85,9 +85,10 @@ describe('🌌 Tsukuba Learning Universe & 🔬 Hidden English — UI & Navigati
     expect(screen.getByTestId('lu-view-map')).toBeInTheDocument();
     expect(screen.getByTestId('lu-map-unit-list')).toBeInTheDocument();
 
-    // Filter by Mapping Status -> Needs review (should show g6/u9 & g8/u0)
+    // Filter by Mapping Status -> Needs review (should show g6/u9) & Partially mapped (should show g8/u0)
     fireEvent.change(screen.getByTestId('lu-filter-status'), { target: { value: 'needs_review' } });
     expect(screen.getByTestId('lu-map-unit-g6-u9')).toBeInTheDocument();
+    fireEvent.change(screen.getByTestId('lu-filter-status'), { target: { value: 'partially_mapped' } });
     expect(screen.getByTestId('lu-map-unit-g8-u0')).toBeInTheDocument();
 
     // Reset and filter to Grade 5 + Hidden English only

@@ -13,6 +13,7 @@ import {
   SKILL_STRANDS,
   buildLearningUniverse,
   getSkillById,
+  getSkillProficiency,
   type CoverageStage,
   type MappingStatus,
   type SkillStrand,
@@ -246,6 +247,25 @@ export function LearningUniversePage({
                 <b>Curriculum relevance:</b> {selectedSkill.curriculumEvidence}
               </p>
 
+              {/* 6-Stage Cognitive Progression (keeps skill taxonomy clean without fragmenting IDs) */}
+              {(() => {
+                const prog = getSkillProficiency(selectedSkill.id);
+                if (!prog) return null;
+                return (
+                  <div className="lu-sub-card" data-testid="lu-skill-progression">
+                    <h4>🪜 Cognitive &amp; Performance Progression (Stages Within This Skill)</h4>
+                    <div className="lu-prog-grid">
+                      <div><b>1. Recognition:</b> {prog.recognition}</div>
+                      <div><b>2. Comprehension:</b> {prog.comprehension}</div>
+                      <div><b>3. Controlled Production:</b> {prog.controlledProduction}</div>
+                      <div><b>4. Independent Production:</b> {prog.independentProduction}</div>
+                      <div><b>5. Interaction:</b> {prog.interaction}</div>
+                      <div><b>6. Transfer:</b> {prog.transfer}</div>
+                    </div>
+                  </div>
+                );
+              })()}
+
               <div className="lu-two-col">
                 <div className="lu-sub-card">
                   <h4>⚠️ Common Misconceptions to Watch For</h4>
@@ -444,18 +464,50 @@ export function LearningUniversePage({
                   </div>
                 </div>
                 <div className="lu-sub-card">
-                  <h4>💬 Sentence Patterns ({selectedUnit.sentenceCount} sentences)</h4>
+                  <h4>💬 Sentence Patterns ({selectedUnit.sentenceCount} in units.ts{selectedUnit.keySentencePatterns.length > 0 ? ` · ${selectedUnit.keySentencePatterns.length} official key patterns` : ''})</h4>
                   {selectedUnit.sampleSentences.length > 0 ? (
                     <ul>
                       {selectedUnit.sampleSentences.map((s, i) => (
                         <li key={i}>{s}</li>
                       ))}
                     </ul>
+                  ) : selectedUnit.keySentencePatterns.length > 0 ? (
+                    <ul>
+                      {selectedUnit.keySentencePatterns.slice(0, 6).map((p, i) => (
+                        <li key={`kp-${i}`}><code>{p}</code></li>
+                      ))}
+                    </ul>
                   ) : (
                     <span className="lu-muted">No sample sentences stored yet in units.ts for this unit.</span>
                   )}
+                  {selectedUnit.supplementaryExamples.length > 0 && (
+                    <div className="lu-supp-box" data-testid="lu-unit-supplementary">
+                      <span className="lu-supp-badge">Teacher-created supplementary examples (not official textbook quotes)</span>
+                      <ul>
+                        {selectedUnit.supplementaryExamples.map((ex, i) => (
+                          <li key={`sup-${i}`}>{ex}</li>
+                        ))}
+                      </ul>
+                    </div>
+                  )}
                 </div>
               </div>
+
+              {selectedUnit.communicationObjective && (
+                <div className="lu-sub-card" data-testid="lu-unit-depth">
+                  <h4>🎯 Communication Objective &amp; Curriculum Connections</h4>
+                  <p className="lu-lead">{selectedUnit.communicationObjective}</p>
+                  {selectedUnit.priorLearning && (
+                    <p className="lu-muted"><b>Prior learning needed:</b> {selectedUnit.priorLearning}</p>
+                  )}
+                  {selectedUnit.supportsLaterLearning && (
+                    <p className="lu-muted"><b>Supports later learning:</b> {selectedUnit.supportsLaterLearning}</p>
+                  )}
+                  {selectedUnit.sourceNote && (
+                    <p className="lu-muted"><b>Source transparency:</b> {selectedUnit.sourceNote}</p>
+                  )}
+                </div>
+              )}
 
               {/* Linked Skills with Evidence */}
               <div className="lu-sub-card">
@@ -687,7 +739,7 @@ export function LearningUniversePage({
                                   type="button"
                                   className="lu-stop-pill"
                                   onClick={() => zoomToUnit(st.gid, st.uid)}
-                                  title={`${sb.label} · ${PROVENANCE_LABEL[st.provenance].label}`}
+                                  title={`${sb.label} · ${PROVENANCE_LABEL[st.provenance].label} — ${st.relationship}`}
                                 >
                                   <span className={`lu-dot-stage ${sb.cls}`}>{sb.short}</span> {st.label}
                                 </button>
