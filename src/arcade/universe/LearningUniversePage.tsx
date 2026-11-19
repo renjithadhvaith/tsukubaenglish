@@ -3,15 +3,19 @@
    - All views read from the single pure Learning Brain (./learningGraph.ts)
    - Switching views preserves the active Grade, Unit, Skill, or Discovery selection
    - Every game/unit launch opens a real existing Tsukuba English route via go(...)
-   - Clearly distinguishes curriculum coverage from student mastery */
+   - Clearly distinguishes Curriculum Coverage, Mapping Status, and Student Mastery */
 
 import React, { useMemo, useState } from 'react';
 import { go } from '../lib/router';
 import {
+  MAPPING_STATUS_META,
   PROVENANCE_LABEL,
+  SKILL_STRANDS,
   buildLearningUniverse,
   getSkillById,
+  getSkillProficiency,
   type CoverageStage,
+  type MappingStatus,
   type SkillStrand,
 } from './learningGraph';
 import { getDiscoveryById } from './hiddenEnglishData';
@@ -24,14 +28,6 @@ export interface LearningUniversePageProps {
   initialView?: UniverseView;
   initialDiscoveryId?: string | null;
 }
-
-const STRANDS: readonly SkillStrand[] = [
-  'Nouns & Quantities',
-  'Articles & Reference',
-  'Questions & Requests',
-  'Verbs & Collocations',
-  'Discourse & Culture',
-];
 
 const STAGE_BADGE: Record<CoverageStage, { short: string; label: string; cls: string }> = {
   introduced: { short: 'I', label: 'Introduced', cls: 'is-intro' },
@@ -53,11 +49,54 @@ export function LearningUniversePage({
   const [selectedDiscoveryId, setSelectedDiscoveryId] = useState<string | null>(initialDiscoveryId);
   const [activeRiverId, setActiveRiverId] = useState<string | null>(null);
 
+  // Curriculum Map interactive filters & progressive-disclosure state
+  const [mapMode, setMapMode] = useState<'units' | 'matrix'>('units');
+  const [filterGrade, setFilterGrade] = useState<string>('ALL');
+  const [filterStrand, setFilterStrand] = useState<SkillStrand | 'ALL'>('ALL');
+  const [filterStatus, setFilterStatus] = useState<MappingStatus | 'ALL'>('ALL');
+  const [filterStage, setFilterStage] = useState<CoverageStage | 'ALL'>('ALL');
+  const [filterHiddenOnly, setFilterHiddenOnly] = useState<boolean>(false);
+  const [filterResource, setFilterResource] = useState<'ALL' | 'comic' | 'special'>('ALL');
+  const [expandedMapUnitKey, setExpandedMapUnitKey] = useState<string | null>(null);
+
   const selectedGrade = selectedGradeId
     ? universe.grades.find((g) => g.id === selectedGradeId) ?? null
     : null;
   const selectedUnit = selectedUnitKey ? universe.unitsByKey[selectedUnitKey] ?? null : null;
   const selectedSkill = selectedSkillId ? getSkillById(selectedSkillId) ?? null : null;
+
+  const allUnits = useMemo(() => universe.grades.flatMap((g) => g.units), [universe]);
+
+  const filteredMapUnits = useMemo(() => {
+    return allUnits.filter((u) => {
+      if (filterGrade !== 'ALL' && u.gid !== filterGrade) return false;
+      if (filterStatus !== 'ALL' && u.mappingStatus !== filterStatus) return false;
+      if (filterStrand !== 'ALL' && !u.skillPlacements.some((sp) => sp.strand === filterStrand)) return false;
+      if (filterStage !== 'ALL' && !u.skillPlacements.some((sp) => sp.stage === filterStage)) return false;
+      if (filterHiddenOnly && u.discoveryIds.length === 0) return false;
+      if (filterResource === 'comic' && u.comics.length === 0) return false;
+      if (filterResource === 'special' && !u.activities.some((a) => a.isSpecial)) return false;
+      return true;
+    });
+  }, [allUnits, filterGrade, filterStatus, filterStrand, filterStage, filterHiddenOnly, filterResource]);
+
+  const filteredMatrixSkills = useMemo(() => {
+    return universe.skills.filter((sk) => {
+      if (filterStrand !== 'ALL' && sk.strand !== filterStrand) return false;
+      if (filterHiddenOnly && sk.discoveryIds.length === 0) return false;
+      if (filterStage !== 'ALL' && !sk.placements.some((p) => p.stage === filterStage)) return false;
+      return true;
+    });
+  }, [universe.skills, filterStrand, filterHiddenOnly, filterStage]);
+
+  const resetMapFilters = () => {
+    setFilterGrade('ALL');
+    setFilterStrand('ALL');
+    setFilterStatus('ALL');
+    setFilterStage('ALL');
+    setFilterHiddenOnly(false);
+    setFilterResource('ALL');
+  };
 
   // Navigation helpers
   const zoomToAllGrades = () => {
@@ -120,7 +159,7 @@ export function LearningUniversePage({
             className={`lu-tab${view === 'network' ? ' is-active' : ''}`}
             onClick={() => setView('network')}
           >
-            🕸️ Skill Network
+            🕸️ Skill Network ({universe.stats.skillCount})
           </button>
           <button
             type="button"
@@ -186,7 +225,9 @@ export function LearningUniversePage({
             <section className="lu-panel" data-testid="lu-level-skill">
               <div className="lu-panel-head">
                 <div>
-                  <span className="lu-level-tag">LEVEL 4 · SKILL EXPLORER</span>
+                  <span className="lu-level-tag">
+                    LEVEL 4 · SKILL EXPLORER · {selectedSkill.strand.toUpperCase()} · {selectedSkill.gradeRange}
+                  </span>
                   <h2>
                     {selectedSkill.emoji} {selectedSkill.name}
                   </h2>
@@ -202,6 +243,28 @@ export function LearningUniversePage({
               </div>
 
               <p className="lu-lead">{selectedSkill.summary}</p>
+              <p className="lu-evidence-note">
+                <b>Curriculum relevance:</b> {selectedSkill.curriculumEvidence}
+              </p>
+
+              {/* 6-Stage Cognitive Progression (keeps skill taxonomy clean without fragmenting IDs) */}
+              {(() => {
+                const prog = getSkillProficiency(selectedSkill.id);
+                if (!prog) return null;
+                return (
+                  <div className="lu-sub-card" data-testid="lu-skill-progression">
+                    <h4>🪜 Cognitive &amp; Performance Progression (Stages Within This Skill)</h4>
+                    <div className="lu-prog-grid">
+                      <div><b>1. Recognition:</b> {prog.recognition}</div>
+                      <div><b>2. Comprehension:</b> {prog.comprehension}</div>
+                      <div><b>3. Controlled Production:</b> {prog.controlledProduction}</div>
+                      <div><b>4. Independent Production:</b> {prog.independentProduction}</div>
+                      <div><b>5. Interaction:</b> {prog.interaction}</div>
+                      <div><b>6. Transfer:</b> {prog.transfer}</div>
+                    </div>
+                  </div>
+                );
+              })()}
 
               <div className="lu-two-col">
                 <div className="lu-sub-card">
@@ -253,7 +316,7 @@ export function LearningUniversePage({
                   </div>
                 </div>
                 <div className="lu-sub-card">
-                  <h4>➡️ Next Logical Steps</h4>
+                  <h4>➡️ Next Logical Steps &amp; Related Skills</h4>
                   <div className="lu-chip-wrap">
                     {universe.edges
                       .filter((e) => e.fromSkillId === selectedSkill.id)
@@ -272,9 +335,22 @@ export function LearningUniversePage({
                           </button>
                         );
                       })}
-                    {universe.edges.filter((e) => e.fromSkillId === selectedSkill.id).length === 0 && (
-                      <span className="lu-muted">Capstone communication skill.</span>
-                    )}
+                    {selectedSkill.relatedSkillIds
+                      .filter((rid) => !universe.edges.some((e) => e.fromSkillId === selectedSkill.id && e.toSkillId === rid))
+                      .map((rid) => {
+                        const rel = getSkillById(rid);
+                        if (!rel) return null;
+                        return (
+                          <button
+                            key={rid}
+                            type="button"
+                            className="lu-link-chip"
+                            onClick={() => zoomToSkill(rel.id)}
+                          >
+                            🔗 {rel.emoji} {rel.name}
+                          </button>
+                        );
+                      })}
                   </div>
                 </div>
               </div>
@@ -298,6 +374,7 @@ export function LearningUniversePage({
                           {p.gid.toUpperCase()} / {uNode ? uNode.title : p.uid}
                         </b>
                         <span className="lu-prov-tag">{PROVENANCE_LABEL[p.provenance].label}</span>
+                        <span className="lu-conf-tag">Conf: {p.confidence}</span>
                         <span className="lu-muted">{p.evidence}</span>
                       </button>
                     );
@@ -340,6 +417,13 @@ export function LearningUniversePage({
                     {selectedUnit.emoji} {selectedUnit.title}
                   </h2>
                   <p className="lu-lead">{selectedUnit.goal}</p>
+                  <div className="lu-status-row">
+                    <span className={`lu-status-pill is-${MAPPING_STATUS_META[selectedUnit.mappingStatus].tone}`}>
+                      {MAPPING_STATUS_META[selectedUnit.mappingStatus].label}
+                    </span>
+                    <span className="lu-conf-tag">Confidence: {selectedUnit.mappingConfidence}</span>
+                    <span className="lu-muted">{selectedUnit.mappingNote}</span>
+                  </div>
                 </div>
                 <div className="lu-btn-row">
                   <button
@@ -360,9 +444,9 @@ export function LearningUniversePage({
                 </div>
               </div>
 
-              {selectedUnit.isReviewOrEmpty && (
+              {(selectedUnit.isReviewOrEmpty || selectedUnit.mappingStatus === 'needs_review') && (
                 <div className="lu-honest-banner">
-                  ℹ️ This unit is currently a review or empty placeholder in <code>units.ts</code> ({selectedUnit.wordCount} words, {selectedUnit.sentenceCount} sentences).
+                  ⚠️ <b>Source Limitation:</b> {selectedUnit.mappingNote}
                 </div>
               )}
 
@@ -380,43 +464,79 @@ export function LearningUniversePage({
                   </div>
                 </div>
                 <div className="lu-sub-card">
-                  <h4>💬 Sentence Patterns ({selectedUnit.sentenceCount} sentences)</h4>
+                  <h4>💬 Sentence Patterns ({selectedUnit.sentenceCount} in units.ts{selectedUnit.keySentencePatterns.length > 0 ? ` · ${selectedUnit.keySentencePatterns.length} official key patterns` : ''})</h4>
                   {selectedUnit.sampleSentences.length > 0 ? (
                     <ul>
                       {selectedUnit.sampleSentences.map((s, i) => (
                         <li key={i}>{s}</li>
                       ))}
                     </ul>
+                  ) : selectedUnit.keySentencePatterns.length > 0 ? (
+                    <ul>
+                      {selectedUnit.keySentencePatterns.slice(0, 6).map((p, i) => (
+                        <li key={`kp-${i}`}><code>{p}</code></li>
+                      ))}
+                    </ul>
                   ) : (
-                    <span className="lu-muted">No sample sentences defined yet for this unit.</span>
+                    <span className="lu-muted">No sample sentences stored yet in units.ts for this unit.</span>
+                  )}
+                  {selectedUnit.supplementaryExamples.length > 0 && (
+                    <div className="lu-supp-box" data-testid="lu-unit-supplementary">
+                      <span className="lu-supp-badge">Teacher-created supplementary examples (not official textbook quotes)</span>
+                      <ul>
+                        {selectedUnit.supplementaryExamples.map((ex, i) => (
+                          <li key={`sup-${i}`}>{ex}</li>
+                        ))}
+                      </ul>
+                    </div>
                   )}
                 </div>
               </div>
 
-              {/* Linked Skills */}
-              <div className="lu-sub-card">
-                <h4>🕸️ Connected Language Skills</h4>
-                <div className="lu-chip-wrap">
-                  {selectedUnit.skillIds.length > 0 ? (
-                    selectedUnit.skillIds.map((sid) => {
-                      const sk = getSkillById(sid);
-                      if (!sk) return null;
-                      return (
-                        <button
-                          key={sid}
-                          type="button"
-                          className="lu-link-chip"
-                          data-testid={`lu-unit-skill-${sid}`}
-                          onClick={() => zoomToSkill(sid)}
-                        >
-                          {sk.emoji} {sk.name} →
-                        </button>
-                      );
-                    })
-                  ) : (
-                    <span className="lu-muted">Not yet mapped to a specific skill node (honestly unmapped).</span>
+              {selectedUnit.communicationObjective && (
+                <div className="lu-sub-card" data-testid="lu-unit-depth">
+                  <h4>🎯 Communication Objective &amp; Curriculum Connections</h4>
+                  <p className="lu-lead">{selectedUnit.communicationObjective}</p>
+                  {selectedUnit.priorLearning && (
+                    <p className="lu-muted"><b>Prior learning needed:</b> {selectedUnit.priorLearning}</p>
+                  )}
+                  {selectedUnit.supportsLaterLearning && (
+                    <p className="lu-muted"><b>Supports later learning:</b> {selectedUnit.supportsLaterLearning}</p>
+                  )}
+                  {selectedUnit.sourceNote && (
+                    <p className="lu-muted"><b>Source transparency:</b> {selectedUnit.sourceNote}</p>
                   )}
                 </div>
+              )}
+
+              {/* Linked Skills with Evidence */}
+              <div className="lu-sub-card">
+                <h4>🕸️ Connected Language Skills &amp; Evidence ({selectedUnit.skillPlacements.length})</h4>
+                {selectedUnit.skillPlacements.length > 0 ? (
+                  <div className="lu-placement-list">
+                    {selectedUnit.skillPlacements.map((sp) => {
+                      const sb = STAGE_BADGE[sp.stage];
+                      return (
+                        <button
+                          key={sp.skillId}
+                          type="button"
+                          className="lu-placement-row"
+                          data-testid={`lu-unit-skill-${sp.skillId}`}
+                          onClick={() => zoomToSkill(sp.skillId)}
+                        >
+                          <span className={`lu-stage-pill ${sb.cls}`}>{sb.label}</span>
+                          <b>
+                            {sp.skillEmoji} {sp.skillName}
+                          </b>
+                          <span className="lu-prov-tag">{PROVENANCE_LABEL[sp.provenance].label}</span>
+                          <span className="lu-muted">{sp.evidence}</span>
+                        </button>
+                      );
+                    })}
+                  </div>
+                ) : (
+                  <span className="lu-muted">Flagged for review — insufficient unit evidence to assign skill nodes reliably.</span>
+                )}
               </div>
 
               {/* Linked Hidden English Discoveries */}
@@ -440,7 +560,7 @@ export function LearningUniversePage({
                       );
                     })
                   ) : (
-                    <span className="lu-muted">No unit-specific mystery linked yet — browse all 14 in Hidden English!</span>
+                    <span className="lu-muted">No unit-specific mystery linked — browse all 14 in Hidden English!</span>
                   )}
                 </div>
               </div>
@@ -454,7 +574,7 @@ export function LearningUniversePage({
                     <button
                       key={act.gameId}
                       type="button"
-                      className="lu-launch-btn"
+                      className={`lu-launch-btn${act.isSpecial ? ' is-special' : ''}`}
                       data-testid={`lu-launch-${act.gameId}`}
                       onClick={() => go(act.route)}
                     >
@@ -489,7 +609,8 @@ export function LearningUniversePage({
                   </h2>
                   <p className="lu-lead">
                     {selectedGrade.regionName} · {selectedGrade.units.length} units · {selectedGrade.totalWords} words ·{' '}
-                    {selectedGrade.totalSentences} sentences · {selectedGrade.discoveryCount} linked mysteries
+                    {selectedGrade.totalSentences} sentences · {selectedGrade.mappedSkillCount} skills ·{' '}
+                    {selectedGrade.discoveryCount} mysteries
                   </p>
                 </div>
                 <div className="lu-btn-row">
@@ -507,33 +628,38 @@ export function LearningUniversePage({
               </div>
 
               <div className="lu-unit-grid">
-                {selectedGrade.units.map((u) => (
-                  <button
-                    key={u.key}
-                    type="button"
-                    className={`lu-unit-card${u.isReviewOrEmpty ? ' is-sparse' : ''}`}
-                    data-testid={`lu-unit-card-${u.gid}-${u.uid}`}
-                    onClick={() => zoomToUnit(u.gid, u.uid)}
-                  >
-                    <div className="lu-unit-top">
-                      <span className="lu-unit-num">{u.n === 'Talk' ? '💬' : `U${u.n}`}</span>
-                      <span className="lu-unit-em" aria-hidden="true">{u.emoji}</span>
-                    </div>
-                    <h3>{u.title}</h3>
-                    <p className="lu-unit-goal">{u.goal}</p>
-                    <div className="lu-unit-meta">
-                      <span>{u.wordCount}w · {u.sentenceCount}s</span>
-                      {u.skillIds.length > 0 ? (
-                        <span className="lu-tag-ok">{u.skillIds.length} skill(s)</span>
-                      ) : (
-                        <span className="lu-tag-unmapped">Unmapped</span>
-                      )}
-                      {u.discoveryIds.length > 0 && (
-                        <span className="lu-tag-micro">🔬 {u.discoveryIds.length}</span>
-                      )}
-                    </div>
-                  </button>
-                ))}
+                {selectedGrade.units.map((u) => {
+                  const stMeta = MAPPING_STATUS_META[u.mappingStatus];
+                  return (
+                    <button
+                      key={u.key}
+                      type="button"
+                      className={`lu-unit-card${u.isReviewOrEmpty ? ' is-sparse' : ''}`}
+                      data-testid={`lu-unit-card-${u.gid}-${u.uid}`}
+                      onClick={() => zoomToUnit(u.gid, u.uid)}
+                    >
+                      <div className="lu-unit-top">
+                        <span className="lu-unit-num">{u.n === 'Talk' ? '💬' : `U${u.n}`}</span>
+                        <span className="lu-unit-em" aria-hidden="true">{u.emoji}</span>
+                      </div>
+                      <h3>{u.title}</h3>
+                      <p className="lu-unit-goal">{u.goal}</p>
+                      <div className="lu-unit-meta">
+                        <span>{u.wordCount}w · {u.sentenceCount}s</span>
+                        <span className={`lu-status-pill is-${stMeta.tone}`}>{stMeta.label}</span>
+                        {u.skillIds.length > 0 && (
+                          <span className="lu-tag-ok">{u.skillIds.length} skill(s)</span>
+                        )}
+                        {u.comics.length > 0 && (
+                          <span className="lu-tag-comic">📖 {u.comics.length}</span>
+                        )}
+                        {u.discoveryIds.length > 0 && (
+                          <span className="lu-tag-micro">🔬 {u.discoveryIds.length}</span>
+                        )}
+                      </div>
+                    </button>
+                  );
+                })}
               </div>
             </section>
           ) : (
@@ -543,7 +669,8 @@ export function LearningUniversePage({
                 <span><b>{universe.stats.gradeCount}</b> Grades (3–9)</span>
                 <span><b>{universe.stats.unitCount}</b> Textbook Units</span>
                 <span><b>{universe.stats.wordCount}</b> Words</span>
-                <span><b>{universe.stats.skillCount}</b> Core Skills</span>
+                <span><b>{universe.stats.skillCount}</b> Skills</span>
+                <span><b>{universe.stats.edgeCount}</b> Prerequisite Links</span>
                 <span><b>{universe.stats.discoveryCount}</b> Hidden English Mysteries</span>
                 <span><b>{universe.stats.comicCount}</b> Motion Comics</span>
               </div>
@@ -579,8 +706,11 @@ export function LearningUniversePage({
               {/* Cross-Grade Learning Rivers */}
               <section className="lu-rivers-section" data-testid="lu-learning-rivers">
                 <div className="lu-section-head">
-                  <h3>🌊 Cross-Grade Learning Rivers</h3>
-                  <p>Follow how real English ideas grow from Grade 3 through Grade 9 (provenance explicitly labeled).</p>
+                  <h3>🌊 Cross-Grade Learning Rivers ({universe.stats.riverCount})</h3>
+                  <p>
+                    Follow how real English ideas spiral across Grades 3–9. Skills develop repeatedly and in parallel —
+                    provenance is labeled explicitly on every river.
+                  </p>
                 </div>
                 <div className="lu-river-cards">
                   {universe.rivers.map((r) => {
@@ -599,19 +729,24 @@ export function LearningUniversePage({
                           <span className="lu-prov-tag">{PROVENANCE_LABEL[r.provenance].label}</span>
                         </button>
                         <p className="lu-river-desc">{r.description}</p>
+                        <p className="lu-river-spiral">🔄 {r.spiralNote}</p>
                         <div className="lu-river-stops">
-                          {r.stops.map((st, idx) => (
-                            <React.Fragment key={`${st.gid}/${st.uid}`}>
-                              <button
-                                type="button"
-                                className="lu-stop-pill"
-                                onClick={() => zoomToUnit(st.gid, st.uid)}
-                              >
-                                {st.label}
-                              </button>
-                              {idx < r.stops.length - 1 && <span className="lu-arrow" aria-hidden="true">→</span>}
-                            </React.Fragment>
-                          ))}
+                          {r.stops.map((st, idx) => {
+                            const sb = STAGE_BADGE[st.stage];
+                            return (
+                              <React.Fragment key={`${st.gid}/${st.uid}`}>
+                                <button
+                                  type="button"
+                                  className="lu-stop-pill"
+                                  onClick={() => zoomToUnit(st.gid, st.uid)}
+                                  title={`${sb.label} · ${PROVENANCE_LABEL[st.provenance].label} — ${st.relationship}`}
+                                >
+                                  <span className={`lu-dot-stage ${sb.cls}`}>{sb.short}</span> {st.label}
+                                </button>
+                                {idx < r.stops.length - 1 && <span className="lu-arrow" aria-hidden="true">→</span>}
+                              </React.Fragment>
+                            );
+                          })}
                         </div>
                       </div>
                     );
@@ -624,7 +759,7 @@ export function LearningUniversePage({
                 <div>
                   <h3>🔬 English Under the Microscope</h3>
                   <p>
-                    Explore 14 interactive language mysteries — from “My hamburger is from America.” and “three lettuces” to modern telephone English and polite requests.
+                    Explore 14 interactive language mysteries — from “My hamburger is from America.” and “three lettuces” to modern telephone English, polite requests, and dummy “It”.
                   </p>
                 </div>
                 <button
@@ -647,15 +782,15 @@ export function LearningUniversePage({
         <section className="lu-panel" data-testid="lu-view-network">
           <div className="lu-panel-head">
             <div>
-              <h2>🕸️ Skill Network &amp; Prerequisite Progression</h2>
+              <h2>🕸️ Skill Network &amp; Prerequisite Progression ({universe.stats.skillCount} Skills · {universe.stats.edgeCount} Links)</h2>
               <p className="lu-lead">
-                Click any skill to inspect its prerequisites, misconceptions, textbook placements, and linked Hidden English mysteries.
+                Organized cleanly across {SKILL_STRANDS.length} strands to avoid visual clutter. Click any skill to inspect prerequisites, textbook placements, and linked Hidden English mysteries.
               </p>
             </div>
           </div>
 
           <div className="lu-network-strands">
-            {STRANDS.map((strand) => {
+            {SKILL_STRANDS.map((strand) => {
               const strandSkills = universe.skills.filter((s) => s.strand === strand);
               return (
                 <div key={strand} className="lu-strand-col">
@@ -677,13 +812,14 @@ export function LearningUniversePage({
                             </div>
                             <span className="lu-ja" lang="ja">{sk.ja}</span>
                             <div className="lu-skill-node-meta">
+                              <span>🎓 {sk.gradeRange}</span>
                               <span>📚 {sk.placements.length} units</span>
-                              <span>🔬 {sk.discoveryIds.length} mysteries</span>
+                              {sk.discoveryIds.length > 0 && <span>🔬 {sk.discoveryIds.length}</span>}
                             </div>
                           </button>
                           {idx < strandSkills.length - 1 && (
                             <div className="lu-chain-arrow" aria-hidden="true">
-                              ↓ {outEdges[0] ? PROVENANCE_LABEL[outEdges[0].provenance].label : 'Related'}
+                              ↓ {outEdges[0] ? PROVENANCE_LABEL[outEdges[0].provenance].label : 'Parallel / Related'}
                             </div>
                           )}
                         </React.Fragment>
@@ -698,75 +834,318 @@ export function LearningUniversePage({
       )}
 
       {/* =====================================================================
-          VIEW C: CURRICULUM MAP (TEACHER COVERAGE MATRIX — NOT MASTERY!)
+          VIEW C: CURRICULUM MAP (TEACHER COVERAGE DIRECTORY + SKILL MATRIX)
          ===================================================================== */}
       {view === 'map' && (
         <section className="lu-panel" data-testid="lu-view-map">
           <div className="lu-panel-head">
             <div>
-              <h2>🗺️ Teacher Curriculum Coverage Map (Grades 3–9)</h2>
+              <h2>🗺️ Teacher Curriculum Map (Grades 3–9 · {universe.stats.unitCount} Units)</h2>
               <p className="lu-honest-banner" data-testid="lu-coverage-disclaimer">
-                ⚠️ <b>Coverage ≠ Mastery:</b> This grid shows where skills appear in textbook units (<b>I</b> = Introduced,{' '}
-                <b>P</b> = Practised, <b>R</b> = Revisited, <b>—</b> = Not mapped yet). Having an activity does not mean students have mastered the skill.
+                ⚠️ <b>Coverage ≠ Mastery:</b> This map separates <b>Mapping Status</b> (<b>{universe.stats.fullyMappedCount}</b> Fully mapped ·{' '}
+                <b>{universe.stats.partiallyMappedCount}</b> Partially mapped · <b>{universe.stats.needsReviewCount}</b> Needs review) from{' '}
+                <b>Learning Stages</b> (<b>I</b> = Introduced, <b>P</b> = Practised, <b>R</b> = Revisited). Having an activity never implies student mastery.
               </p>
+            </div>
+            <div className="lu-btn-row" role="tablist" aria-label="Curriculum Map Mode">
+              <button
+                type="button"
+                role="tab"
+                aria-selected={mapMode === 'units'}
+                data-testid="lu-map-mode-units"
+                className={`lu-pill${mapMode === 'units' ? ' lu-primary-pill' : ''}`}
+                onClick={() => setMapMode('units')}
+              >
+                📋 Unit Directory ({filteredMapUnits.length}/{universe.stats.unitCount})
+              </button>
+              <button
+                type="button"
+                role="tab"
+                aria-selected={mapMode === 'matrix'}
+                data-testid="lu-map-mode-matrix"
+                className={`lu-pill${mapMode === 'matrix' ? ' lu-primary-pill' : ''}`}
+                onClick={() => setMapMode('matrix')}
+              >
+                📊 Skill × Grade Matrix ({filteredMatrixSkills.length})
+              </button>
             </div>
           </div>
 
-          <div className="lu-map-scroll">
-            <table className="lu-map-table">
-              <thead>
-                <tr>
-                  <th>Language Skill</th>
-                  {universe.grades.map((g) => (
-                    <th key={g.id}>
-                      <button type="button" className="lu-th-btn" onClick={() => zoomToGrade(g.id)}>
-                        G{g.grade}
+          {/* Practical Teacher Filters */}
+          <div className="lu-filter-bar" data-testid="lu-map-filters">
+            <label className="lu-filter-field">
+              <span>Grade</span>
+              <select
+                aria-label="Filter by grade"
+                data-testid="lu-filter-grade"
+                value={filterGrade}
+                onChange={(e) => setFilterGrade(e.target.value)}
+              >
+                <option value="ALL">All Grades (3–9)</option>
+                {universe.grades.map((g) => (
+                  <option key={g.id} value={g.id}>
+                    Grade {g.grade} ({g.book})
+                  </option>
+                ))}
+              </select>
+            </label>
+
+            <label className="lu-filter-field">
+              <span>Skill Strand</span>
+              <select
+                aria-label="Filter by skill strand"
+                data-testid="lu-filter-strand"
+                value={filterStrand}
+                onChange={(e) => setFilterStrand(e.target.value as SkillStrand | 'ALL')}
+              >
+                <option value="ALL">All 6 Strands</option>
+                {SKILL_STRANDS.map((st) => (
+                  <option key={st} value={st}>
+                    {st}
+                  </option>
+                ))}
+              </select>
+            </label>
+
+            {mapMode === 'units' && (
+              <label className="lu-filter-field">
+                <span>Mapping Status</span>
+                <select
+                  aria-label="Filter by mapping status"
+                  data-testid="lu-filter-status"
+                  value={filterStatus}
+                  onChange={(e) => setFilterStatus(e.target.value as MappingStatus | 'ALL')}
+                >
+                  <option value="ALL">All Statuses</option>
+                  <option value="fully_mapped">Fully mapped ({universe.stats.fullyMappedCount})</option>
+                  <option value="partially_mapped">Partially mapped ({universe.stats.partiallyMappedCount})</option>
+                  <option value="needs_review">Needs review ({universe.stats.needsReviewCount})</option>
+                </select>
+              </label>
+            )}
+
+            <label className="lu-filter-field">
+              <span>Learning Stage</span>
+              <select
+                aria-label="Filter by learning stage"
+                data-testid="lu-filter-stage"
+                value={filterStage}
+                onChange={(e) => setFilterStage(e.target.value as CoverageStage | 'ALL')}
+              >
+                <option value="ALL">All Stages (I / P / R)</option>
+                <option value="introduced">I — Introduced</option>
+                <option value="practised">P — Practised</option>
+                <option value="revisited">R — Revisited</option>
+              </select>
+            </label>
+
+            {mapMode === 'units' && (
+              <label className="lu-filter-field">
+                <span>Resources</span>
+                <select
+                  aria-label="Filter by activities or comics"
+                  data-testid="lu-filter-resource"
+                  value={filterResource}
+                  onChange={(e) => setFilterResource(e.target.value as 'ALL' | 'comic' | 'special')}
+                >
+                  <option value="ALL">All Activities &amp; Comics</option>
+                  <option value="comic">Has Motion Comic ({universe.stats.connectedComicUnitCount} units)</option>
+                  <option value="special">Has Special Unit Activity</option>
+                </select>
+              </label>
+            )}
+
+            <label className="lu-filter-check">
+              <input
+                type="checkbox"
+                data-testid="lu-filter-hidden"
+                checked={filterHiddenOnly}
+                onChange={(e) => setFilterHiddenOnly(e.target.checked)}
+              />
+              <span>🔬 Hidden English only</span>
+            </label>
+
+            <button type="button" className="lu-pill lu-reset-btn" onClick={resetMapFilters}>
+              Reset
+            </button>
+          </div>
+
+          {mapMode === 'units' ? (
+            /* SUB-VIEW 1: UNIT COVERAGE DIRECTORY WITH PROGRESSIVE-DISCLOSURE EVIDENCE */
+            <div className="lu-map-unit-list" data-testid="lu-map-unit-list">
+              {filteredMapUnits.length === 0 ? (
+                <p className="lu-muted">No units match the current filter combination. Click Reset to view all 63 units.</p>
+              ) : (
+                filteredMapUnits.map((u) => {
+                  const stMeta = MAPPING_STATUS_META[u.mappingStatus];
+                  const isExpanded = expandedMapUnitKey === u.key;
+                  return (
+                    <article
+                      key={u.key}
+                      className={`lu-map-unit-card${isExpanded ? ' is-expanded' : ''}${u.mappingStatus === 'needs_review' ? ' is-review' : ''}`}
+                      data-testid={`lu-map-unit-${u.gid}-${u.uid}`}
+                    >
+                      <button
+                        type="button"
+                        className="lu-map-unit-summary"
+                        onClick={() => setExpandedMapUnitKey(isExpanded ? null : u.key)}
+                        aria-expanded={isExpanded}
+                      >
+                        <div className="lu-map-unit-main">
+                          <span className="lu-unit-num">
+                            G{u.grade} · {u.n === 'Talk' ? 'Talk' : `U${u.n}`}
+                          </span>
+                          <strong>
+                            {u.emoji} {u.title}
+                          </strong>
+                          <span className={`lu-status-pill is-${stMeta.tone}`}>{stMeta.label}</span>
+                        </div>
+
+                        <div className="lu-map-unit-badges">
+                          <span className="lu-meta-chip">{u.wordCount}w · {u.sentenceCount}s</span>
+                          {u.comics.length > 0 && <span className="lu-tag-comic">📖 {u.comics.length} comic</span>}
+                          {u.activities.length > 0 && <span className="lu-meta-chip">🎮 {u.activities.length} games</span>}
+                          {u.discoveryIds.length > 0 && <span className="lu-tag-micro">🔬 {u.discoveryIds.length}</span>}
+                          <span className="lu-expand-caret" aria-hidden="true">{isExpanded ? '▲' : '▼'}</span>
+                        </div>
                       </button>
-                    </th>
-                  ))}
-                  <th>🔬</th>
-                </tr>
-              </thead>
-              <tbody>
-                {universe.skills.map((sk) => (
-                  <tr key={sk.id}>
-                    <td>
-                      <button type="button" className="lu-skill-row-btn" onClick={() => zoomToSkill(sk.id)}>
-                        {sk.emoji} {sk.name}
-                      </button>
-                    </td>
-                    {universe.grades.map((g) => {
-                      const matches = sk.placements.filter((p) => p.gid === g.id);
-                      if (matches.length === 0) {
+
+                      {/* Multi-skill preview pills */}
+                      <div className="lu-map-skill-pills">
+                        {u.skillPlacements.length > 0 ? (
+                          u.skillPlacements.map((sp) => {
+                            const sb = STAGE_BADGE[sp.stage];
+                            return (
+                              <span key={sp.skillId} className={`lu-mini-skill ${sb.cls}`}>
+                                <b>{sb.short}</b> {sp.skillEmoji} {sp.skillName}
+                              </span>
+                            );
+                          })
+                        ) : (
+                          <span className="lu-muted">⚠️ {u.mappingNote}</span>
+                        )}
+                      </div>
+
+                      {/* Progressive-disclosure Evidence Drawer */}
+                      {isExpanded && (
+                        <div className="lu-map-evidence-drawer" data-testid={`lu-map-evidence-${u.gid}-${u.uid}`}>
+                          <p className="lu-lead">
+                            <b>Unit Objective:</b> {u.goal}
+                          </p>
+                          <p className="lu-muted">
+                            <b>Mapping Rationale (Confidence: {u.mappingConfidence}):</b> {u.mappingNote}
+                          </p>
+
+                          {u.skillPlacements.length > 0 && (
+                            <div className="lu-placement-list">
+                              {u.skillPlacements.map((sp) => {
+                                const sb = STAGE_BADGE[sp.stage];
+                                return (
+                                  <button
+                                    key={sp.skillId}
+                                    type="button"
+                                    className="lu-placement-row"
+                                    onClick={() => zoomToSkill(sp.skillId)}
+                                  >
+                                    <span className={`lu-stage-pill ${sb.cls}`}>{sb.label}</span>
+                                    <b>{sp.skillEmoji} {sp.skillName}</b>
+                                    <span className="lu-prov-tag">{PROVENANCE_LABEL[sp.provenance].label}</span>
+                                    <span className="lu-muted">{sp.evidence}</span>
+                                  </button>
+                                );
+                              })}
+                            </div>
+                          )}
+
+                          <div className="lu-drawer-actions">
+                            {u.discoveryIds.map((did) => {
+                              const d = getDiscoveryById(did);
+                              if (!d) return null;
+                              return (
+                                <button
+                                  key={did}
+                                  type="button"
+                                  className="lu-link-chip lu-mystery-chip"
+                                  onClick={() => openDiscovery(did)}
+                                >
+                                  🔬 {d.title} →
+                                </button>
+                              );
+                            })}
+                            <button
+                              type="button"
+                              className="lu-pill lu-primary-pill"
+                              onClick={() => zoomToUnit(u.gid, u.uid)}
+                            >
+                              Inspect Unit &amp; Launch Games →
+                            </button>
+                          </div>
+                        </div>
+                      )}
+                    </article>
+                  );
+                })
+              )}
+            </div>
+          ) : (
+            /* SUB-VIEW 2: COMPACT SKILL × GRADE COVERAGE MATRIX */
+            <div className="lu-map-scroll" data-testid="lu-map-matrix">
+              <table className="lu-map-table">
+                <thead>
+                  <tr>
+                    <th>Language Skill</th>
+                    {universe.grades.map((g) => (
+                      <th key={g.id}>
+                        <button type="button" className="lu-th-btn" onClick={() => zoomToGrade(g.id)}>
+                          G{g.grade}
+                        </button>
+                      </th>
+                    ))}
+                    <th>🔬</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  {filteredMatrixSkills.map((sk) => (
+                    <tr key={sk.id}>
+                      <td>
+                        <button type="button" className="lu-skill-row-btn" onClick={() => zoomToSkill(sk.id)}>
+                          {sk.emoji} {sk.name}
+                        </button>
+                      </td>
+                      {universe.grades.map((g) => {
+                        const matches = sk.placements.filter((p) => p.gid === g.id);
+                        if (matches.length === 0) {
+                          return (
+                            <td key={g.id} className="lu-cell-empty" aria-label="Not mapped">
+                              —
+                            </td>
+                          );
+                        }
+                        const first = matches[0]!;
+                        const sb = STAGE_BADGE[first.stage];
                         return (
-                          <td key={g.id} className="lu-cell-empty" aria-label="Not mapped">
-                            —
+                          <td key={g.id}>
+                            <button
+                              type="button"
+                              className={`lu-cell-pill ${sb.cls}`}
+                              onClick={() => zoomToUnit(first.gid, first.uid)}
+                              title={matches.map((m) => `${m.uid.toUpperCase()} (${m.stage}): ${m.evidence}`).join('\n')}
+                            >
+                              {sb.short} · {first.uid.toUpperCase()}
+                              {matches.length > 1 ? ` +${matches.length - 1}` : ''}
+                            </button>
                           </td>
                         );
-                      }
-                      const first = matches[0]!;
-                      const sb = STAGE_BADGE[first.stage];
-                      return (
-                        <td key={g.id}>
-                          <button
-                            type="button"
-                            className={`lu-cell-pill ${sb.cls}`}
-                            onClick={() => zoomToUnit(first.gid, first.uid)}
-                            title={matches.map((m) => `${m.uid.toUpperCase()} (${m.stage}): ${m.evidence}`).join('\n')}
-                          >
-                            {sb.short} · {first.uid.toUpperCase()}
-                          </button>
-                        </td>
-                      );
-                    })}
-                    <td>
-                      <span className="lu-disc-num">{sk.discoveryIds.length}</span>
-                    </td>
-                  </tr>
-                ))}
-              </tbody>
-            </table>
-          </div>
+                      })}
+                      <td>
+                        <span className="lu-disc-num">{sk.discoveryIds.length}</span>
+                      </td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            </div>
+          )}
         </section>
       )}
 
@@ -785,7 +1164,9 @@ export function LearningUniversePage({
       {/* Attribution & Provenance Footer */}
       <footer className="lu-footer">
         <p>
-          Tsukuba Learning Universe maps real units from <b>Let’s Try 1–2</b> &amp; <b>New Horizon 5–6 / 1–3</b> ({universe.stats.unitCount} units; {universe.stats.unmappedUnitCount} units still unmapped to skills).
+          Tsukuba Learning Universe maps real units from <b>Let’s Try 1–2</b> &amp; <b>New Horizon 5–6 / 1–3</b> (
+          {universe.stats.unitCount} units: {universe.stats.fullyMappedCount} fully mapped ·{' '}
+          {universe.stats.partiallyMappedCount} partially mapped · {universe.stats.needsReviewCount} needs review).
           Prerequisite-graph design inspired by{' '}
           <a href="https://withmarble.com" target="_blank" rel="noreferrer">
             Marble Skill Taxonomy (v1)

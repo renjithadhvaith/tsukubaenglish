@@ -161,7 +161,9 @@ export const HIDDEN_DISCOVERIES: readonly HiddenDiscovery[] = [
     relatedSkillIds: ['skill-articles-basic', 'skill-generic-vs-specific'],
     relatedUnits: [
       { gid: 'g6', uid: 'u5', reason: 'Grade 6 Unit 5 "Where is it from?" directly teaches food & item origins.' },
-      { gid: 'g3', uid: 'u5', reason: 'Grade 3 Unit 5 introduces food & fruit vocabulary.' },
+      { gid: 'g6', uid: 'u4', reason: 'Grade 6 Unit 4 "Let’s see the world." uses generic plurals ("You can eat big hamburgers in America.").' },
+      { gid: 'g8', uid: 'u2', reason: 'Grade 8 Unit 2 "What is local food?" contrasts general regional dishes with specific meals.' },
+      { gid: 'g3', uid: 'u5', reason: 'Grade 3 Unit 5 introduces food & fruit preferences generically.' },
     ],
     sources: ['Cambridge Dictionary (Determiners & generic reference)', 'Oxford Learner’s Dictionary (my / generic plural)'],
     reviewStatus: 'verified',
@@ -215,8 +217,9 @@ export const HIDDEN_DISCOVERIES: readonly HiddenDiscovery[] = [
     relatedDiscoveryIds: ['mystery-bread', 'mystery-chicken', 'mystery-kiwifruit'],
     relatedSkillIds: ['skill-countability', 'skill-quantities-natural'],
     relatedUnits: [
-      { gid: 'g5', uid: 'u6', reason: 'Grade 5 Unit 6 "At a restaurant." practises ordering food.' },
-      { gid: 'g4', uid: 'u7', reason: 'Grade 4 Unit 7 "What do you want?" builds salads/parfaits with ingredients.' },
+      { gid: 'g5', uid: 'u6', reason: 'Grade 5 Unit 6 "At a restaurant." practises ordering countable & uncountable dishes.' },
+      { gid: 'g4', uid: 'u7', reason: 'Grade 4 Unit 7 "What do you want?" builds salads/parfaits with countable & uncountable ingredients.' },
+      { gid: 'g6', uid: 'u5', reason: 'Grade 6 Unit 5 "Where is it from?" covers vegetables & ingredients (cabbage, broccoli, corn).' },
     ],
     sources: ['Cambridge Dictionary (lettuce: U or C)', 'Merriam-Webster (lettuce)'],
     reviewStatus: 'verified',
@@ -270,7 +273,8 @@ export const HIDDEN_DISCOVERIES: readonly HiddenDiscovery[] = [
     relatedDiscoveryIds: ['mystery-fish', 'mystery-lettuce'],
     relatedSkillIds: ['skill-singular-plural', 'skill-countability'],
     relatedUnits: [
-      { gid: 'g7', uid: 'u4', reason: 'Grade 7 Unit 4 "Friends in New Zealand" explores New Zealand culture.' },
+      { gid: 'g7', uid: 'u4', reason: 'Grade 7 Unit 4 "Friends in New Zealand" explores New Zealand culture & plural quantities.' },
+      { gid: 'g6', uid: 'u5', reason: 'Grade 6 Unit 5 "Where is it from?" discusses fruit & products from New Zealand.' },
       { gid: 'g3', uid: 'u5', reason: 'Grade 3 Unit 5 introduces fruit vocabulary.' },
     ],
     sources: ['Oxford Learner’s Dictionary (kiwifruit)', 'Cambridge Dictionary (kiwifruit: plural kiwifruit or kiwifruits)'],
@@ -310,6 +314,7 @@ export const HIDDEN_DISCOVERIES: readonly HiddenDiscovery[] = [
     ],
     exceptionsAndVariations: [
       'In British English, "It’s Renjith" and "Who is that?" are especially common alongside "This is Renjith."',
+      'On modern mobile phones with caller ID, casual openings like "Hi, it’s Renjith." or "Hey, it’s me!" are completely natural with friends and family.',
       'Never force students to memorize "This is I" as everyday spoken English — explain it only as an old formal/literary form.',
     ],
     thinkPrompt: 'Your phone rings and a polite caller asks: "Hello, may I speak to Ken?" Which TWO replies sound most natural today?',
@@ -324,9 +329,11 @@ export const HIDDEN_DISCOVERIES: readonly HiddenDiscovery[] = [
       { id: 't2', label: 'Hello, this is I, Mia.', isBest: false, verdictNote: 'Too stiff/old-fashioned for a real phone call.' },
     ],
     relatedDiscoveryIds: ['mystery-requests', 'mystery-one-vs-a'],
-    relatedSkillIds: ['skill-register-politeness', 'skill-everyday-dialogues'],
+    relatedSkillIds: ['skill-register-politeness', 'skill-everyday-dialogues', 'skill-pronouns-reference'],
     relatedUnits: [
-      { gid: 'g5', uid: 'talk', reason: 'Grade 5 Talk Tools practises polite classroom & everyday responses.' },
+      { gid: 'g5', uid: 'talk', reason: 'Grade 5 Talk Tools practises polite classroom & everyday conversation starters.' },
+      { gid: 'g6', uid: 'talk', reason: 'Grade 6 Talk Tools expands natural conversational reactions & register.' },
+      { gid: 'g5', uid: 'u4', reason: 'Grade 5 Unit 4 "Who is this?" contrasts face-to-face "This is…" with telephone "This is…".' },
       { gid: 'g8', uid: 'u4', reason: 'Grade 8 Unit 4 "Homestay" practises polite real-world communication.' },
     ],
     sources: ['Cambridge Dictionary (Telephoning: This is… / Speaking)', 'Merriam-Webster (Usage note on "It is I" vs. modern telephone English)'],
@@ -378,10 +385,12 @@ export const HIDDEN_DISCOVERIES: readonly HiddenDiscovery[] = [
       { id: 't2', label: 'There are four fishes in the tank.', isBest: false, verdictNote: 'Unusual for 4 fish of the same kind in everyday speech.' },
     ],
     relatedDiscoveryIds: ['mystery-kiwifruit', 'mystery-chicken'],
-    relatedSkillIds: ['skill-singular-plural'],
+    relatedSkillIds: ['skill-singular-plural', 'skill-nouns-recognition'],
     relatedUnits: [
       { gid: 'g3', uid: 'u3', reason: 'Grade 3 Unit 3 practises counting animals and objects 1–20.' },
+      { gid: 'g3', uid: 'u9', reason: 'Grade 3 Unit 9 "Who are you?" introduces animal vocabulary including fish.' },
       { gid: 'g6', uid: 'u6', reason: 'Grade 6 Unit 6 "Save the animals." discusses wildlife & species.' },
+      { gid: 'g9', uid: 'u3', reason: 'Grade 9 Unit 3 "How can we save animals?" discusses marine wildlife & endangered species.' },
     ],
     sources: ['Oxford Learner’s Dictionary (fish: plural fish or fishes)', 'Merriam-Webster (fish vs. fishes)'],
     reviewStatus: 'verified',
@@ -434,8 +443,9 @@ export const HIDDEN_DISCOVERIES: readonly HiddenDiscovery[] = [
     relatedDiscoveryIds: ['mystery-lettuce', 'mystery-chicken', 'mystery-hamburger'],
     relatedSkillIds: ['skill-countability', 'skill-quantities-natural'],
     relatedUnits: [
-      { gid: 'g5', uid: 'u6', reason: 'Grade 5 Unit 6 practises ordering food & meals.' },
-      { gid: 'g8', uid: 'u2', reason: 'Grade 8 Unit 2 "What is local food?" describes traditional foods & breads.' },
+      { gid: 'g4', uid: 'u7', reason: 'Grade 4 Unit 7 "What do you want?" orders countable & uncountable food items.' },
+      { gid: 'g5', uid: 'u6', reason: 'Grade 5 Unit 6 practises ordering food & meals including bread.' },
+      { gid: 'g8', uid: 'u2', reason: 'Grade 8 Unit 2 "What is local food?" describes traditional foods & regional breads.' },
     ],
     sources: ['Cambridge Dictionary (bread: U; C for types)', 'Oxford Learner’s Dictionary (bread)'],
     reviewStatus: 'verified',
@@ -489,7 +499,9 @@ export const HIDDEN_DISCOVERIES: readonly HiddenDiscovery[] = [
     relatedSkillIds: ['skill-articles-basic', 'skill-countability'],
     relatedUnits: [
       { gid: 'g3', uid: 'u5', reason: 'Grade 3 Unit 5 "What do you like?" teaches food preferences.' },
-      { gid: 'g3', uid: 'u9', reason: 'Grade 3 Unit 9 "Who are you?" teaches animals.' },
+      { gid: 'g3', uid: 'u9', reason: 'Grade 3 Unit 9 "Who are you?" teaches living animals.' },
+      { gid: 'g5', uid: 'u6', reason: 'Grade 5 Unit 6 "At a restaurant." orders uncountable meat/food dishes.' },
+      { gid: 'g6', uid: 'u3', reason: 'Grade 6 Unit 3 "My Weekend" models "I ate fried chicken." (uncountable food).' },
     ],
     sources: ['Cambridge Dictionary (chicken: C animal vs. U meat)', 'Oxford Learner’s Dictionary (chicken)'],
     reviewStatus: 'verified',
@@ -543,7 +555,9 @@ export const HIDDEN_DISCOVERIES: readonly HiddenDiscovery[] = [
     relatedSkillIds: ['skill-articles-basic', 'skill-generic-vs-specific'],
     relatedUnits: [
       { gid: 'g4', uid: 'u9', reason: 'Grade 4 Unit 9 "This is my day." teaches daily routines ("go to school", "go to bed").' },
-      { gid: 'g7', uid: 'u3', reason: 'Grade 7 Unit 3 "Our School" talks about school life.' },
+      { gid: 'g6', uid: 'u2', reason: 'Grade 6 Unit 2 "My Daily Schedule" revisits "go to school" in daily routines.' },
+      { gid: 'g7', uid: 'u3', reason: 'Grade 7 Unit 3 "Our School" contrasts school life ("come to school") with school facilities.' },
+      { gid: 'g9', uid: 'u6', reason: 'Grade 9 Unit 6 "Global citizen" features "I wish I could go to school." (institutional schooling).' },
     ],
     sources: ['Cambridge Dictionary (Zero article with institutions)', 'Oxford Learner’s Dictionary (school)'],
     reviewStatus: 'verified',
@@ -581,7 +595,7 @@ export const HIDDEN_DISCOVERIES: readonly HiddenDiscovery[] = [
       'And if a window is rusted shut, it CAN genuinely be an ability question too ("It’s stuck — can you open it?").',
     ],
     exceptionsAndVariations: [
-      'In very polite or formal settings, "Could you…?" or "Would you mind opening…?" is preferred over "Can you…?".',
+      'Multiple forms are acceptable depending on social distance: "Can you…?" (friendly/peers), "Could you…?" (polite/teachers/strangers), and "Would you mind + -ing?" (extra polite/formal).',
     ],
     thinkPrompt: 'Your classmate is carrying heavy books and asks: "Can you open the door?" What is the best response?',
     thinkOptions: [
@@ -597,7 +611,8 @@ export const HIDDEN_DISCOVERIES: readonly HiddenDiscovery[] = [
     relatedSkillIds: ['skill-can-ability-vs-request', 'skill-register-politeness'],
     relatedUnits: [
       { gid: 'g5', uid: 'u3', reason: 'Grade 5 Unit 3 "Can you play dodgeball?" introduces "Can you…?" for ability.' },
-      { gid: 'g8', uid: 'u4', reason: 'Grade 8 Unit 4 "Homestay" practises polite requests ("Could you…?").' },
+      { gid: 'g8', uid: 'u4', reason: 'Grade 8 Unit 4 "Homestay" practises polite requests & rules.' },
+      { gid: 'g9', uid: 'u4', reason: 'Grade 9 Unit 4 "Help each other in a disaster?" practises polite indirect requests ("Do you know where…?", "I was wondering if…").' },
     ],
     sources: ['Cambridge Dictionary (Requests: can / could)', 'Oxford Learner’s Dictionary (can: polite requests)'],
     reviewStatus: 'verified',
@@ -649,8 +664,9 @@ export const HIDDEN_DISCOVERIES: readonly HiddenDiscovery[] = [
     relatedDiscoveryIds: ['mystery-requests', 'mystery-chicken'],
     relatedSkillIds: ['skill-articles-basic', 'skill-quantities-natural'],
     relatedUnits: [
-      { gid: 'g4', uid: 'u5', reason: 'Grade 4 Unit 5 "Do you have a pen?" introduces "a/an" vs. numbers.' },
-      { gid: 'g3', uid: 'u3', reason: 'Grade 3 Unit 3 "How many?" focuses on exact numbers.' },
+      { gid: 'g3', uid: 'u3', reason: 'Grade 3 Unit 3 "How many?" focuses on exact numbers (1–20).' },
+      { gid: 'g3', uid: 'u8', reason: 'Grade 3 Unit 8 "What’s this?" introduces neutral singular "It’s a pen / an umbrella."' },
+      { gid: 'g4', uid: 'u5', reason: 'Grade 4 Unit 5 "Do you have a pen?" contrasts neutral "a/an" with exact counts.' },
     ],
     sources: ['Cambridge Dictionary (a/an vs. one)', 'Oxford Learner’s Dictionary (one: contrast with a/an)'],
     reviewStatus: 'verified',
@@ -689,6 +705,7 @@ export const HIDDEN_DISCOVERIES: readonly HiddenDiscovery[] = [
     ],
     exceptionsAndVariations: [
       'Exceptions to watch: "go bowling" (even though it uses a ball!), "do weight training", and "play golf" (uses a ball).',
+      'More than one phrasing is often acceptable: "I swim every Sunday." and "I go swimming every Sunday." are both completely natural.',
     ],
     thinkPrompt: 'Which verb pairs naturally with "karate"?',
     thinkOptions: [
@@ -705,7 +722,9 @@ export const HIDDEN_DISCOVERIES: readonly HiddenDiscovery[] = [
     relatedSkillIds: ['skill-collocations'],
     relatedUnits: [
       { gid: 'g3', uid: 'u5', reason: 'Grade 3 Unit 5 introduces soccer, swimming, tennis, etc.' },
-      { gid: 'g5', uid: 'u3', reason: 'Grade 5 Unit 3 practises "Can you play…?" with sports.' },
+      { gid: 'g5', uid: 'u3', reason: 'Grade 5 Unit 3 practises "Can you play…?" with sports & activities.' },
+      { gid: 'g6', uid: 'u8', reason: 'Grade 6 Unit 8 "My Future, My Dream" introduces joining junior high sports clubs.' },
+      { gid: 'g7', uid: 'u4', reason: 'Grade 7 Unit 4 explicitly practises "What sports do you play?"' },
     ],
     sources: ['Cambridge Dictionary (Collocations: play / go / do sports)'],
     reviewStatus: 'verified',
@@ -755,9 +774,11 @@ export const HIDDEN_DISCOVERIES: readonly HiddenDiscovery[] = [
       { id: 't2', label: 'I can borrow you my umbrella!', isBest: false, verdictNote: '"Borrow" means taking, not giving!' },
     ],
     relatedDiscoveryIds: ['mystery-requests'],
-    relatedSkillIds: ['skill-collocations', 'skill-can-ability-vs-request'],
+    relatedSkillIds: ['skill-collocations', 'skill-can-ability-vs-request', 'skill-pronouns-reference'],
     relatedUnits: [
       { gid: 'g4', uid: 'u5', reason: 'Grade 4 Unit 5 "Do you have a pen?" uses stationery items.' },
+      { gid: 'g5', uid: 'u2', reason: 'Grade 5 Unit 2 "Happy birthday!" expands stationery & personal belongings.' },
+      { gid: 'g7', uid: 'u6', reason: 'Grade 7 Unit 6 practises object & possessive pronouns ("Whose is this? It is mine.") and perspective.' },
       { gid: 'g8', uid: 'u4', reason: 'Grade 8 Unit 4 "Homestay" practises polite everyday requests.' },
     ],
     sources: ['Cambridge Dictionary (borrow vs. lend)', 'Oxford Learner’s Dictionary (borrow)'],
@@ -797,6 +818,7 @@ export const HIDDEN_DISCOVERIES: readonly HiddenDiscovery[] = [
     ],
     exceptionsAndVariations: [
       'When no object follows, drop "to": "Listen!" / "Listen carefully!"',
+      'When receiving news or information, English uses "hear" (not "listen"): "I am happy to hear that." / "I heard you won!"',
     ],
     thinkPrompt: 'You are walking past a music room and accidentally catch the sound of a piano. Which fits best?',
     thinkOptions: [
@@ -811,8 +833,10 @@ export const HIDDEN_DISCOVERIES: readonly HiddenDiscovery[] = [
     relatedDiscoveryIds: ['mystery-sports-verbs'],
     relatedSkillIds: ['skill-collocations', 'skill-everyday-dialogues'],
     relatedUnits: [
-      { gid: 'g7', uid: 'u6', reason: 'Grade 7 Unit 6 & Unit 7 talk about shows, tours, and media.' },
-      { gid: 'g9', uid: 'u1', reason: 'Grade 9 Unit 1 "Japanese pop culture" discusses music & anime.' },
+      { gid: 'g6', uid: 'talk', reason: 'Grade 6 Talk Tools practises active listening & conversational responses.' },
+      { gid: 'g7', uid: 'u6', reason: 'Grade 7 Unit 6 "A Rakugo Performer from the UK" discusses live performances.' },
+      { gid: 'g8', uid: 'u3', reason: 'Grade 8 Unit 3 models "I am happy to hear that." (involuntary reception of news).' },
+      { gid: 'g9', uid: 'u1', reason: 'Grade 9 Unit 1 "Japanese pop culture" discusses music, anime & media.' },
     ],
     sources: ['Cambridge Dictionary (hear vs. listen)'],
     reviewStatus: 'verified',
@@ -850,6 +874,7 @@ export const HIDDEN_DISCOVERIES: readonly HiddenDiscovery[] = [
     ],
     exceptionsAndVariations: [
       'Also used for distance & temperature: "It’s 10 minutes to the station." / "It’s cold in here!"',
+      'In JHS Grades 8–9, extraposed/preparatory "it" ("It is important for us to…") plays a closely related placeholder role, though formal linguistics distinguishes atmospheric "it" from extraposition.',
     ],
     thinkPrompt: 'In "It’s raining!", what does "It" stand for?',
     thinkOptions: [
@@ -862,10 +887,12 @@ export const HIDDEN_DISCOVERIES: readonly HiddenDiscovery[] = [
       { id: 't2', label: 'Now is nine thirty.', isBest: false, verdictNote: 'Direct translation from Japanese — use "It’s…" in English!' },
     ],
     relatedDiscoveryIds: ['mystery-telephone'],
-    relatedSkillIds: ['skill-everyday-dialogues', 'skill-verbs-time'],
+    relatedSkillIds: ['skill-everyday-dialogues', 'skill-verbs-time', 'skill-infinitives-gerunds-modals'],
     relatedUnits: [
-      { gid: 'g4', uid: 'u2', reason: 'Grade 4 Unit 2 "Let’s play cards." introduces weather expressions.' },
+      { gid: 'g4', uid: 'u2', reason: 'Grade 4 Unit 2 "Let’s play cards." introduces weather expressions ("It’s sunny.").' },
       { gid: 'g4', uid: 'u4', reason: 'Grade 4 Unit 4 "What time is it?" practises telling time with "It’s…".' },
+      { gid: 'g8', uid: 'u3', reason: 'Grade 8 Unit 3 explicitly teaches Expletive / Preparatory "It" with an infinitive phrase.' },
+      { gid: 'g9', uid: 'u3', reason: 'Grade 9 Unit 3 extends dummy "It" to "It is important for us to understand…".' },
     ],
     sources: ['Cambridge Dictionary (Dummy subjects: it)', 'Oxford Learner’s Dictionary (it: time & weather)'],
     reviewStatus: 'needs_linguistic_review',

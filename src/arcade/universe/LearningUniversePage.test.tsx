@@ -79,4 +79,33 @@ describe('🌌 Tsukuba Learning Universe & 🔬 Hidden English — UI & Navigati
     expect(screen.getByTestId('lu-level-unit')).toBeInTheDocument();
     expect(screen.getByTestId('lu-level-unit').textContent).toContain('Where is it from?');
   });
+
+  it('supports Teacher Curriculum Map filters, multi-skill rendering, progressive-disclosure evidence drawer, and Skill x Grade Matrix toggle', () => {
+    render(<LearningUniversePage initialView="map" />);
+    expect(screen.getByTestId('lu-view-map')).toBeInTheDocument();
+    expect(screen.getByTestId('lu-map-unit-list')).toBeInTheDocument();
+
+    // Filter by Mapping Status -> Needs review (should show g6/u9) & Partially mapped (should show g8/u0)
+    fireEvent.change(screen.getByTestId('lu-filter-status'), { target: { value: 'needs_review' } });
+    expect(screen.getByTestId('lu-map-unit-g6-u9')).toBeInTheDocument();
+    fireEvent.change(screen.getByTestId('lu-filter-status'), { target: { value: 'partially_mapped' } });
+    expect(screen.getByTestId('lu-map-unit-g8-u0')).toBeInTheDocument();
+
+    // Reset and filter to Grade 5 + Hidden English only
+    fireEvent.change(screen.getByTestId('lu-filter-status'), { target: { value: 'ALL' } });
+    fireEvent.change(screen.getByTestId('lu-filter-grade'), { target: { value: 'g5' } });
+    fireEvent.click(screen.getByTestId('lu-filter-hidden'));
+    expect(screen.getByTestId('lu-map-unit-g5-u6')).toBeInTheDocument();
+
+    // Click unit summary to expand progressive-disclosure Evidence Drawer
+    const g5u6Summary = screen.getByTestId('lu-map-unit-g5-u6').querySelector('button');
+    expect(g5u6Summary).toBeTruthy();
+    fireEvent.click(g5u6Summary!);
+    expect(screen.getByTestId('lu-map-evidence-g5-u6')).toBeInTheDocument();
+    expect(screen.getByTestId('lu-map-evidence-g5-u6').textContent).toContain('At a restaurant');
+
+    // Switch to compact Skill x Grade Matrix sub-view
+    fireEvent.click(screen.getByTestId('lu-map-mode-matrix'));
+    expect(screen.getByTestId('lu-map-matrix')).toBeInTheDocument();
+  });
 });
