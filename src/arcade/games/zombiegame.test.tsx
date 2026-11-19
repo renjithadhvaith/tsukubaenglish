@@ -500,6 +500,25 @@ describe('🧟 Zombie Outbreak — Arcade UI, Security Isolation & Classroom Flo
     expect(intro.textContent).toContain('How to Win');
     expect(intro.textContent).toContain('勝利条件');
 
+    // Full-width bilingual Power-Up Guide with all 7 code-verified powers & costs
+    const guide = screen.getByTestId('zo-powerup-guide');
+    expect(guide).toBeInTheDocument();
+    expect(guide.textContent).toContain('POWER-UP GUIDE');
+    expect(guide.textContent).toContain('パワーアップガイド');
+    expect(guide.textContent).toContain('Shield');
+    expect(guide.textContent).toContain('3 ⚡ Survival Energy');
+    expect(guide.textContent).toContain('Cloak');
+    expect(guide.textContent).toContain('4 ⚡ Survival Energy');
+    expect(guide.textContent).toContain('Antidote');
+    expect(guide.textContent).toContain('Freeze');
+    expect(guide.textContent).toContain('5 ⚡ Survival Energy');
+    expect(guide.textContent).toContain('Roar');
+    expect(guide.textContent).toContain('3 ☣️ Outbreak Energy');
+    expect(guide.textContent).toContain('Spore Cloud');
+    expect(guide.textContent).toContain('4 ☣️ Outbreak Energy');
+    expect(guide.textContent).toContain('Outbreak Rush');
+    expect(guide.textContent).toContain('5 ☣️ Outbreak Energy');
+
     // SECURITY: zero secret info leaked on instructions screen
     expect(container.innerHTML).not.toContain('secret_zombie');
     expect(container.innerHTML).not.toContain('isPatientZero');
