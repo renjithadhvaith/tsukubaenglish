@@ -13,6 +13,7 @@ import {
   NW_OBJECT_MAP,
   capitalize,
   checkBasketQuantity,
+  coachColorFor,
   emptyGrade3Stats,
   formatQuantity,
   generateRound,
@@ -46,6 +47,7 @@ import {
   setNwAudioEnabled,
 } from './numberWorldAudio';
 import { NumberWorldScene3D } from './NumberWorldScene3D';
+import { NumberTrain3D } from './NumberTrain3D';
 import './littlenumberworld.css';
 
 export interface LittleNumberWorldProps {
@@ -783,10 +785,53 @@ export function LittleNumberWorld({ ctx, initialMode = null, force2D = false }: 
             </div>
           )}
 
-          {/* F. Little Number Train / Grade 3 Number Train 1–20 */}
+          {/* F. Little Number Train (3D Clay 1–10 Colourful Coaches) / Grade 3 Number Train 1–20 */}
           {round.train && (
             <div className="nw-train-wrap" data-testid="nw-train-wrap">
-              {!isBaby && (
+              {isBaby ? (
+                <div className="nw-train-baby-bar" data-testid="nw-baby-train-controls">
+                  <div className="nw-train-range-pills" aria-label="Train coaches">
+                    {([3, 5, 10] as const).map((len) => (
+                      <button
+                        key={len}
+                        type="button"
+                        data-testid={`nw-baby-train-len-${len}`}
+                        className={`nw-pill-btn${round.train!.length === len ? ' is-active' : ''}`}
+                        onClick={() => {
+                          setBabyMax(len);
+                          startNewRound('baby', 'baby_train', { maxNumber: len, trainVariant });
+                        }}
+                      >
+                        🚂 1–{len}
+                      </button>
+                    ))}
+                  </div>
+                  <div className="nw-train-range-pills" aria-label="Train play mode">
+                    <button
+                      type="button"
+                      data-testid="nw-baby-train-order-mode"
+                      className={`nw-pill-btn${round.train.variant !== 'listen' ? ' is-active' : ''}`}
+                      onClick={() => {
+                        setTrainVariant('order');
+                        startNewRound('baby', 'baby_train', { maxNumber: round.train!.length, trainVariant: 'order' });
+                      }}
+                    >
+                      🧩 Order Coaches
+                    </button>
+                    <button
+                      type="button"
+                      data-testid="nw-baby-train-tap-mode"
+                      className={`nw-pill-btn${round.train.variant === 'listen' ? ' is-active' : ''}`}
+                      onClick={() => {
+                        setTrainVariant('listen');
+                        startNewRound('baby', 'baby_train', { maxNumber: round.train!.length, trainVariant: 'listen' });
+                      }}
+                    >
+                      🎵 Tap &amp; Count
+                    </button>
+                  </div>
+                </div>
+              ) : (
                 <div className="nw-train-modes">
                   {(['order', 'missing', 'mixed', 'listen'] as const).map((v) => (
                     <button
@@ -804,60 +849,87 @@ export function LittleNumberWorld({ ctx, initialMode = null, force2D = false }: 
                 </div>
               )}
 
-              <div className="nw-train-track">
-                <div className="nw-train-engine" aria-hidden="true">🚂</div>
-                {round.train.slots.map((val, idx) => {
-                  const expected = round.train!.start + idx;
-                  return (
-                    <button
-                      key={idx}
-                      type="button"
-                      className={`nw-carriage${val === null ? ' is-empty' : ' is-filled'}`}
-                      data-testid={`nw-train-slot-${expected}`}
-                      onDragOver={(e) => {
-                        if (val === null) e.preventDefault();
-                      }}
-                      onDrop={(e) => {
-                        e.preventDefault();
-                        const num = Number(e.dataTransfer?.getData('text/plain'));
-                        if (Number.isFinite(num)) handleTrainSlotClick(idx, num);
-                      }}
-                      onClick={() => handleTrainSlotClick(idx)}
-                      aria-label={val === null ? `Empty carriage for position ${expected}` : `Carriage ${val}`}
-                    >
-                      <span>{val === null ? '?' : val}</span>
-                    </button>
-                  );
-                })}
-              </div>
+              {isBaby ? (
+                <NumberTrain3D
+                  train={round.train}
+                  celebrating={feedback.kind === 'celebrate'}
+                  force2D={use2D}
+                  onCoachTap={(num) => {
+                    sfx.coin();
+                    if (audioOn) nwSpeakNumber(num, true);
+                  }}
+                  onSlotPlace={(idx, directNum) => handleTrainSlotClick(idx, directNum)}
+                />
+              ) : (
+                <div className="nw-train-track">
+                  <div className="nw-train-engine" aria-hidden="true">🚂</div>
+                  {round.train.slots.map((val, idx) => {
+                    const expected = round.train!.start + idx;
+                    return (
+                      <button
+                        key={idx}
+                        type="button"
+                        className={`nw-carriage${val === null ? ' is-empty' : ' is-filled'}`}
+                        data-testid={`nw-train-slot-${expected}`}
+                        onDragOver={(e) => {
+                          if (val === null) e.preventDefault();
+                        }}
+                        onDrop={(e) => {
+                          e.preventDefault();
+                          const num = Number(e.dataTransfer?.getData('text/plain'));
+                          if (Number.isFinite(num)) handleTrainSlotClick(idx, num);
+                        }}
+                        onClick={() => handleTrainSlotClick(idx)}
+                        aria-label={val === null ? `Empty carriage for position ${expected}` : `Carriage ${val}`}
+                      >
+                        <span>{val === null ? '?' : val}</span>
+                      </button>
+                    );
+                  })}
+                </div>
+              )}
 
-              <div className="nw-train-tray" data-testid="nw-train-tray">
-                {round.train.tray.map((num) => (
-                  <button
-                    key={num}
-                    type="button"
-                    draggable
-                    onDragStart={(e) => {
-                      setSelectedTrainNum(num);
-                      e.dataTransfer?.setData('text/plain', String(num));
-                    }}
-                    className={`nw-tray-piece${selectedTrainNum === num ? ' is-selected' : ''}`}
-                    data-testid={`nw-tray-${num}`}
-                    onClick={() => {
-                      setSelectedTrainNum(num);
-                      if (audioOn) nwSpeakNumber(num, isBaby);
-                      // Also auto-place if only one blank or for toddlers tapping the next expected slot
-                      const firstBlank = round.train!.slots.findIndex((s) => s === null);
-                      if (firstBlank >= 0 && round.train!.start + firstBlank === num) {
-                        handleTrainSlotClick(firstBlank, num);
-                      }
-                    }}
-                  >
-                    <span className="nw-tray-num">{num}</span>
-                    {!isBaby && <span className="nw-tray-word">{numberToWord(num)}</span>}
-                  </button>
-                ))}
-              </div>
+              {round.train.tray.length > 0 && (
+                <div className="nw-train-tray" data-testid="nw-train-tray">
+                  {round.train.tray.map((num) => {
+                    const col = coachColorFor(num);
+                    return (
+                      <button
+                        key={num}
+                        type="button"
+                        draggable
+                        onDragStart={(e) => {
+                          setSelectedTrainNum(num);
+                          e.dataTransfer?.setData('text/plain', String(num));
+                        }}
+                        className={`nw-tray-piece${selectedTrainNum === num ? ' is-selected' : ''}${isBaby ? ' is-baby-coach' : ''}`}
+                        style={
+                          isBaby
+                            ? {
+                                backgroundColor: col.css,
+                                borderColor: col.roofCss,
+                                color: col.textCss,
+                              }
+                            : undefined
+                        }
+                        data-testid={`nw-tray-${num}`}
+                        onClick={() => {
+                          setSelectedTrainNum(num);
+                          if (audioOn) nwSpeakNumber(num, isBaby);
+                          // Also auto-place if tapping the next expected slot in order
+                          const firstBlank = round.train!.slots.findIndex((s) => s === null);
+                          if (firstBlank >= 0 && round.train!.start + firstBlank === num) {
+                            handleTrainSlotClick(firstBlank, num);
+                          }
+                        }}
+                      >
+                        <span className="nw-tray-num">{num}</span>
+                        {!isBaby && <span className="nw-tray-word">{numberToWord(num)}</span>}
+                      </button>
+                    );
+                  })}
+                </div>
+              )}
             </div>
           )}
 

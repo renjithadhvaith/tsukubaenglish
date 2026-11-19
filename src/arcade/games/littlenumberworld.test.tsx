@@ -50,9 +50,22 @@ describe('🌱 Little Number World — UI, Baby Explorer & Grade 3 Classroom Flo
     fireEvent.click(balloon0);
     expect(screen.getByTestId('nw-counted-badge').textContent).toContain('1');
 
-    // Switch to Little Number Train
+    // Switch to Little Number Train: starts at 1-3, scales to 1-5 and 1-10 with 10 distinct colourful coaches
     fireEvent.click(screen.getByTestId('nw-act-baby_train'));
     expect(screen.getByTestId('nw-train-wrap')).toBeInTheDocument();
+    expect(screen.getByTestId('nw-train-2d')).toBeInTheDocument();
+    expect(screen.getByTestId('nw-train-locomotive')).toBeInTheDocument();
+    expect(screen.getAllByTestId(/^nw-train-slot-/)).toHaveLength(3);
+
+    // Switch to 1-10 + Tap & Count -> all 10 numbered coaches visible with 10 distinct colours
+    fireEvent.click(screen.getByTestId('nw-baby-train-len-10'));
+    fireEvent.click(screen.getByTestId('nw-baby-train-tap-mode'));
+    const all10 = screen.getAllByTestId(/^nw-train-slot-/);
+    expect(all10).toHaveLength(10);
+    const colors = new Set(all10.map((el) => el.getAttribute('data-coach-color')));
+    expect(colors.size).toBe(10);
+    // Tap coach 7 to bounce & speak
+    fireEvent.click(screen.getByTestId('nw-train-slot-7'));
 
     // Open Parent Settings modal & reset progress
     fireEvent.click(screen.getByTestId('nw-open-settings-btn'));

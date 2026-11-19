@@ -325,6 +325,34 @@ export interface GroupChoice {
   isCorrect: boolean;
 }
 
+export interface TrainCoachColor {
+  num: number;
+  name: string;
+  hex: number;
+  css: string;
+  roofCss: string;
+  textCss: string;
+}
+
+/** 10 bright, unmistakably distinct colours for the Little Number Train coaches (1–10). */
+export const TRAIN_COACH_COLORS: readonly TrainCoachColor[] = [
+  { num: 1, name: 'Bright Red', hex: 0xef476f, css: '#EF476F', roofCss: '#C92D55', textCss: '#FFFFFF' },
+  { num: 2, name: 'Tangerine Orange', hex: 0xff8a2b, css: '#FF8A2B', roofCss: '#D96A12', textCss: '#FFFFFF' },
+  { num: 3, name: 'Sunny Yellow', hex: 0xffd23f, css: '#FFD23F', roofCss: '#E0AE14', textCss: '#1E2A3A' },
+  { num: 4, name: 'Grass Green', hex: 0x2ec46b, css: '#2EC46B', roofCss: '#1D994F', textCss: '#FFFFFF' },
+  { num: 5, name: 'Bright Teal', hex: 0x14b8a6, css: '#14B8A6', roofCss: '#0D8F81', textCss: '#FFFFFF' },
+  { num: 6, name: 'Sky Blue', hex: 0x3b82f6, css: '#3B82F6', roofCss: '#2363CC', textCss: '#FFFFFF' },
+  { num: 7, name: 'Royal Indigo', hex: 0x5b5ce6, css: '#5B5CE6', roofCss: '#3F40BF', textCss: '#FFFFFF' },
+  { num: 8, name: 'Vivid Purple', hex: 0xa855f7, css: '#A855F7', roofCss: '#8333D4', textCss: '#FFFFFF' },
+  { num: 9, name: 'Bubblegum Pink', hex: 0xf472b6, css: '#F472B6', roofCss: '#D14B92', textCss: '#1E2A3A' },
+  { num: 10, name: 'Warm Caramel', hex: 0xa86434, css: '#A86434', roofCss: '#824921', textCss: '#FFFFFF' },
+];
+
+export function coachColorFor(num: number): TrainCoachColor {
+  const idx = ((Math.max(1, Math.round(num)) - 1) % TRAIN_COACH_COLORS.length);
+  return TRAIN_COACH_COLORS[idx]!;
+}
+
 export interface TrainState {
   start: number;
   length: number;
@@ -594,11 +622,22 @@ export function generateRound(cfg: RoundConfig): NwRound {
     };
   }
 
-  // 6. BABY: Little Number Train (1–5 or 1–10)
+  // 6. BABY: Little Number Train (1–3 -> 1–5 -> 1–10)
   if (cfg.activity === 'baby_train') {
-    const length = maxN <= 5 ? Math.min(5, Math.max(3, maxN)) : Math.min(10, maxN);
+    const length = maxN <= 3 ? 3 : maxN <= 5 ? 5 : 10;
     const full = Array.from({ length }, (_, i) => i + 1);
-    const blanks = cfg.difficulty === 'gentle' ? Math.min(2, length) : Math.min(Math.ceil(length / 2), 5);
+    const blanks =
+      cfg.trainVariant === 'listen'
+        ? 0
+        : length <= 3
+          ? 2
+          : length <= 5
+            ? cfg.difficulty === 'gentle'
+              ? 2
+              : 3
+            : cfg.difficulty === 'gentle'
+              ? 3
+              : 5;
     const blankIndices = new Set(shuffleWith(full.map((_, i) => i), rnd).slice(0, blanks));
     const slots = full.map((n, i) => (blankIndices.has(i) ? null : n));
     const tray = shuffleWith(
@@ -613,9 +652,15 @@ export function generateRound(cfg: RoundConfig): NwRound {
       targetCount: length,
       totalVisible: length,
       items: [],
-      train: { start: 1, length, slots, tray, variant: 'order' },
-      promptEn: `Put the train numbers in order!`,
-      promptJa: `すうじの きしゃを ならべよう！`,
+      train: { start: 1, length, slots, tray, variant: cfg.trainVariant === 'listen' ? 'listen' : 'order' },
+      promptEn:
+        blanks === 0
+          ? `Tap each train coach to count 1 to ${length}!`
+          : `Put the train coaches in order (1–${length})!`,
+      promptJa:
+        blanks === 0
+          ? `きしゃの しゃりょうを タップして 1〜${length}をかぞえよう！`
+          : `すうじの きしゃを 1〜${length}の じゅんばんに ならべよう！`,
       answerEn: full.join(', '),
     };
   }

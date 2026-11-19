@@ -2,7 +2,9 @@ import { describe, expect, it } from 'vitest';
 import {
   BABY_ACTIVITIES,
   GRADE3_ACTIVITIES,
+  TRAIN_COACH_COLORS,
   checkBasketQuantity,
+  coachColorFor,
   emptyBabyProgress,
   emptyGrade3Stats,
   formatQuantity,
@@ -178,6 +180,24 @@ describe('🌱 Little Number World — Pure Engine & Adaptive Logic', () => {
       p = recordBabyOutcome(p, 'pop_count', n, true);
     }
     expect(p.suggestedMax).toBe(10);
+  });
+
+  it('provides 10 unique bright colours for Little Number Train coaches 1–10 and progresses 1–3 -> 1–5 -> 1–10', () => {
+    expect(TRAIN_COACH_COLORS).toHaveLength(10);
+    const hexes = new Set(TRAIN_COACH_COLORS.map((c) => c.hex));
+    const csses = new Set(TRAIN_COACH_COLORS.map((c) => c.css.toLowerCase()));
+    expect(hexes.size).toBe(10);
+    expect(csses.size).toBe(10);
+    for (let n = 1; n <= 10; n++) {
+      expect(coachColorFor(n).num).toBe(n);
+    }
+
+    const t3 = generateRound({ mode: 'baby', activity: 'baby_train', maxNumber: 3, optionCount: 3, category: 'all', difficulty: 'gentle', seed: 11 });
+    const t5 = generateRound({ mode: 'baby', activity: 'baby_train', maxNumber: 5, optionCount: 5, category: 'all', difficulty: 'gentle', seed: 12 });
+    const t10 = generateRound({ mode: 'baby', activity: 'baby_train', maxNumber: 10, optionCount: 10, category: 'all', difficulty: 'gentle', seed: 13 });
+    expect(t3.train?.length).toBe(3);
+    expect(t5.train?.length).toBe(5);
+    expect(t10.train?.length).toBe(10);
   });
 
   it('tracks Grade 3 session metrics and audits missing Kokoro lines cleanly', () => {
