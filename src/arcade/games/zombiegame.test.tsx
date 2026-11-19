@@ -488,17 +488,47 @@ describe('🧟 Zombie Outbreak — Arcade UI, Security Isolation & Classroom Flo
     expect(intro).toBeInTheDocument();
     expect(screen.queryByTestId('zo-projector-display')).toBeNull();
 
-    // All 5 bilingual sections present
-    expect(intro.textContent).toContain('Your Mission');
-    expect(intro.textContent).toContain('ミッション');
-    expect(intro.textContent).toContain('How to Play');
-    expect(intro.textContent).toContain('あそび方');
-    expect(intro.textContent).toContain('Stay Safe');
-    expect(intro.textContent).toContain('生き残ろう');
-    expect(intro.textContent).toContain('Power-Up Shop');
-    expect(intro.textContent).toContain('パワーアップショップ');
-    expect(intro.textContent).toContain('How to Win');
-    expect(intro.textContent).toContain('勝利条件');
+    // All 5 bilingual Student Game Guide sections present
+    const sec1 = screen.getByTestId('zo-guide-sec-1');
+    const sec2 = screen.getByTestId('zo-guide-sec-2');
+    const sec3 = screen.getByTestId('zo-guide-sec-3');
+    const sec4 = screen.getByTestId('zo-guide-sec-4');
+    const sec5 = screen.getByTestId('zo-guide-sec-5');
+
+    expect(sec1.textContent).toContain('What is Zombie Outbreak?');
+    expect(sec1.textContent).toContain('ゾンビ・アウトブレイクってなに？');
+
+    // Section 2 — separate Patient Zero and Alpha Zombie cards
+    expect(sec2.textContent).toContain('Meet the Special Zombies');
+    expect(sec2.textContent).toContain('とくべつなゾンビを知ろう');
+    const pzCard = screen.getByTestId('zo-card-patient-zero');
+    const alphaCard = screen.getByTestId('zo-card-alpha-zombie');
+    expect(pzCard.textContent).toContain('Patient Zero');
+    expect(pzCard.textContent).toContain('ペイシェント・ゼロ');
+    expect(alphaCard.textContent).toContain('Alpha Zombie');
+    expect(alphaCard.textContent).toContain('アルファ・ゾンビ');
+    expect(alphaCard.textContent).toContain('+2 ☣️');
+
+    // Section 3 — all 3 game modes
+    expect(sec3.textContent).toContain('Choose Your Game Mode');
+    expect(sec3.textContent).toContain('ゲームモードをえらぼう');
+    expect(sec3.textContent).toContain('Classic Outbreak');
+    expect(sec3.textContent).toContain('Antidote Challenge');
+    expect(sec3.textContent).toContain('Score Attack');
+
+    // Section 4 — energy & Power-Up Shop workflow
+    expect(sec4.textContent).toContain('Earn Energy & Use the Power-Up Shop');
+    expect(sec4.textContent).toContain('エネルギーをためてショップを使おう');
+    expect(sec4.textContent).toContain('Language Stars');
+    expect(sec4.textContent).toContain('Survival Energy');
+    expect(sec4.textContent).toContain('Outbreak Energy');
+
+    // Section 5 — mode-by-mode How to Win table
+    expect(sec5.textContent).toContain('How to Win');
+    expect(sec5.textContent).toContain('勝ち方（モード別）');
+    expect(sec5.textContent).toContain('Classic Outbreak');
+    expect(sec5.textContent).toContain('Antidote Challenge');
+    expect(sec5.textContent).toContain('Score Attack');
 
     // Full-width bilingual Power-Up Guide with all 7 code-verified powers & costs
     const guide = screen.getByTestId('zo-powerup-guide');
