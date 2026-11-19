@@ -213,12 +213,12 @@ const CSS = ''
   + 'html.ua-play-fz .fz-zone .fz-game,html.ua-play-fz .fz-zone .fz-res{max-width:1000px;margin-left:auto;margin-right:auto}'
   + 'html.ua-play-fz .fz-zone .fz-top{max-width:1000px;margin:1.2rem auto 0}'
   /* real full screen: use the extra room */
-  + 'html:fullscreen{overflow:auto}html:fullscreen body{min-height:100vh}'
+  + 'html:fullscreen{overflow:auto}html:fullscreen body{min-height:100vh;min-height:100dvh}'
   /* ⛶ full screen = the game and its controls, nothing else (12 Nov 2026). Teacher rows, hints, notes, credits and
      Best scores hide; 🧰 Tools brings the teacher rows back for a moment. The game itself gets the room. */
   + 'html.ua-fs:not(.ua-play-tools) :is(.fz-teach,.fz-top,.fz-ffhint,.ps-help,.fz-swhelp,.fz-swlegend,.fz-swcredit,.u-note,.ib-teach,.u-teambar){display:none!important}'
   + 'html.ua-fs:not(.ua-play-tools) :is(.u-stage,.fz-game) :is(p.u-small,p.u-note){display:none!important}'
-  + 'html.ua-fs .ua>.u-main{max-width:none;padding-left:max(.8rem,2vw);padding-right:max(.8rem,2vw)}'
+  + 'html.ua-fs .ua>.u-main{max-width:none;padding-left:max(.8rem,2vw);padding-right:max(.8rem,2vw);padding-bottom:1.5rem}'
   + 'html.ua-fs .u-stage{max-width:min(1600px,100%)}'
   + 'html.ua-fs.ua-play-fz .fz-zone .fz-game,html.ua-fs.ua-play-fz .fz-zone .fz-res{max-width:min(1500px,100%)}'
   + 'html.ua-fs.ua-play-fz .fz-zone{padding-top:calc(var(--ua-pbh,3.6rem) + .2rem)}'
