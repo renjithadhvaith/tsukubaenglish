@@ -494,25 +494,22 @@ export function ZombieInstructionsScreen({
 
         <article className="zo-intro-card zo-intro-c4">
           <h3>
-            <span aria-hidden="true">⚡</span> 4. Power-Up Shop (for Each Seat)
-            <span className="zo-ja" lang="ja">パワーアップショップ（せきごと）</span>
+            <span aria-hidden="true">⚡</span> 4. Power-Up Shop
+            <span className="zo-ja" lang="ja">パワーアップショップ</span>
           </h3>
           <p>
-            Available in <b>all Zombie Outbreak modes</b>! Every desk has its own seat number.
-            Speaking English well earns <b>⭐ Stars</b> and <b>⚡ Survival Energy</b> (revealed
-            zombies earn <b>☣️ Outbreak Energy</b>). Ask your teacher to choose your seat in the
-            shop, buy an item (you can hold up to <b>2 items</b> at once), and press{' '}
-            <b>Activate</b> when you want to use it! Humans can buy <b>🛡️ Shield</b> (3⚡),{' '}
-            <b>🧥 Cloak</b> (4⚡), <b>🧪 Antidote</b> (5⚡), <b>❄️ Freeze</b> (5⚡). Revealed
-            zombies can buy <b>🦖 Roar</b> (3☣️), <b>🌫️ Spore Cloud</b> (4☣️), <b>⚡ Rush</b>{' '}
-            (5☣️). If a human is infected, their human energy and items reset to zero.
+            Every desk has its own seat number and energy. Speak English well to earn{' '}
+            <b>⭐ Language Stars</b> and <b>⚡ Survival Energy</b>. Revealed zombies earn{' '}
+            <b>☣️ Outbreak Energy</b> when they win Janken and answer correctly. Ask your teacher
+            to pick your seat and buy an item (store up to <b>2 items</b>). Bought items stay in
+            your bag until you ask your teacher to <b>Activate</b> them! Human and zombie powers
+            use different energy.
           </p>
           <p className="zo-ja-p" lang="ja">
-            <b>すべてのモード</b>でつかえるよ！せき番号ごとにエネルギーがたまるよ。英語を上手に話すと
-            <b>⭐ スター</b>と<b>⚡ サバイバルエネルギー</b>（正体がばれたゾンビは
-            <b>☣️ アウトブレイクエネルギー</b>）をゲット！先生に自分のせきをえらんで買ってもらおう（持てるのは
-            <b>2つまで</b>）。買ったアイテムは、つかいたいときに先生に<b>Activate（はつどう）</b>をおしてもらうよ！
-            人間は🛡️シールド(3⚡)・🧥クローク(4⚡)・🧪解毒薬(5⚡)・❄️フリーズ(5⚡)、ゾンビは🦖ロアー(3☣️)・🌫️スポアクラウド(4☣️)・⚡ラッシュ(5☣️)。人間が感染すると、人間のエネルギーとアイテムはリセットされるよ。
+            つくえごとにせき番号とエネルギーがあるよ。英語を上手に話すと <b>⭐ スター</b>と
+            <b>⚡ サバイバルエネルギー</b>がたまるよ。正体がばれたゾンビは、じゃんけんに勝って正しく答えると
+            <b>☣️ アウトブレイクエネルギー</b>をゲット！先生にせきをえらんで買ってもらおう（<b>2つまで</b>持てるよ）。買ったアイテムは自動では使われないので、使いたいときに先生に
+            <b>Activate（はつどう）</b>をおしてもらおう！人間とゾンビでは使うエネルギーがちがうよ。
           </p>
         </article>
 
@@ -532,6 +529,265 @@ export function ZombieInstructionsScreen({
           </p>
         </article>
       </div>
+
+      {/* Full-Width Bilingual Power-Up Guide */}
+      <section
+        className="zo-guide"
+        aria-label="Power-Up Guide"
+        data-testid="zo-powerup-guide"
+      >
+        <div className="zo-guide-head">
+          <h3 className="zo-guide-title">
+            <span aria-hidden="true">⚡</span> POWER-UP GUIDE
+            <span className="zo-guide-title-ja" lang="ja">
+              パワーアップガイド
+            </span>
+          </h3>
+          <p className="zo-guide-sub">
+            What does each power do? When should you use it?
+            <span lang="ja">それぞれの力は何をする？いつ使うといい？</span>
+          </p>
+        </div>
+
+        {/* Human Powers */}
+        <div className="zo-guide-group zo-guide-human">
+          <h4 className="zo-guide-group-title">
+            🧑 HUMAN POWERS <span lang="ja">人間の力</span>
+            <span className="zo-guide-currency">⚡ Survival Energy</span>
+          </h4>
+          <div className="zo-guide-table" role="table" aria-label="Human Powers">
+            <div className="zo-guide-row zo-guide-cols" role="row">
+              <div role="columnheader">Power-up &amp; Cost</div>
+              <div role="columnheader">What does it do? · どんな力？</div>
+              <div role="columnheader">When should I use it? · いつ使う？</div>
+            </div>
+
+            <div className="zo-guide-row" role="row">
+              <div className="zo-guide-cell zo-guide-name" role="cell">
+                <span className="zo-guide-icon" aria-hidden="true">🛡️</span>
+                <div>
+                  <b>Shield</b> <span className="zo-ja-inline" lang="ja">シールド</span>
+                  <span className="zo-guide-cost zo-cost-human">3 ⚡ Survival Energy</span>
+                </div>
+              </div>
+              <div className="zo-guide-cell" role="cell">
+                <span className="zo-guide-mlabel">What does it do? · どんな力？</span>
+                <p>
+                  Blocks 1 zombie infection and gives you +1 ⚡. Stays active until a zombie tries
+                  to infect you (max 1 shield active).
+                </p>
+                <p className="zo-ja-p" lang="ja">
+                  ゾンビの感染を1回ふせいで、さらに+1⚡もらえるよ。感染をふせぐまでずっと有効（同時に1つまで）。
+                </p>
+              </div>
+              <div className="zo-guide-cell" role="cell">
+                <span className="zo-guide-mlabel">When should I use it? · いつ使う？</span>
+                <p>
+                  Activate before facing a zombie, or anytime you want safe protection on your
+                  seat!
+                </p>
+                <p className="zo-ja-p" lang="ja">
+                  ゾンビと対決する前や、いつでも安心したいときに使おう！
+                </p>
+              </div>
+            </div>
+
+            <div className="zo-guide-row" role="row">
+              <div className="zo-guide-cell zo-guide-name" role="cell">
+                <span className="zo-guide-icon" aria-hidden="true">🧥</span>
+                <div>
+                  <b>Cloak</b> <span className="zo-ja-inline" lang="ja">クローク</span>
+                  <span className="zo-guide-cost zo-cost-human">4 ⚡ Survival Energy</span>
+                </div>
+              </div>
+              <div className="zo-guide-cell" role="cell">
+                <span className="zo-guide-mlabel">What does it do? · どんな力？</span>
+                <p>
+                  Automatically cancels your next encounter against any zombie (even a hidden one)
+                  so you stay safe! Used once when triggered.
+                </p>
+                <p className="zo-ja-p" lang="ja">
+                  次にゾンビ（正体がばれていないゾンビも！）と当たったとき、対決を1回自動でさけて生き残れるよ！
+                </p>
+              </div>
+              <div className="zo-guide-cell" role="cell">
+                <span className="zo-guide-mlabel">When should I use it? · いつ使う？</span>
+                <p>
+                  Activate before your turn when many zombies are around and you want to skip a
+                  risky match.
+                </p>
+                <p className="zo-ja-p" lang="ja">
+                  ゾンビが増えてきて、あぶない対決をさけたいときに先に発動しよう！
+                </p>
+              </div>
+            </div>
+
+            <div className="zo-guide-row" role="row">
+              <div className="zo-guide-cell zo-guide-name" role="cell">
+                <span className="zo-guide-icon" aria-hidden="true">🧪</span>
+                <div>
+                  <b>Antidote</b> <span className="zo-ja-inline" lang="ja">解毒薬</span>
+                  <span className="zo-guide-cost zo-cost-human">5 ⚡ Survival Energy</span>
+                </div>
+              </div>
+              <div className="zo-guide-cell" role="cell">
+                <span className="zo-guide-mlabel">What does it do? · どんな力？</span>
+                <p>
+                  Immediately cures 1 revealed zombie back into a human! (In Classic mode, the
+                  first zombie cannot be cured; in Antidote Challenge, cure other zombies first.)
+                </p>
+                <p className="zo-ja-p" lang="ja">
+                  正体がばれたゾンビを1人すぐに人間に戻せるよ！（クラシックでは最初のゾンビは直せないよ。解毒薬チャレンジでは他のゾンビを先に直そう。）
+                </p>
+              </div>
+              <div className="zo-guide-cell" role="cell">
+                <span className="zo-guide-mlabel">When should I use it? · いつ使う？</span>
+                <p>
+                  Use right away when a classmate gets infected to bring them back to the Human
+                  team!
+                </p>
+                <p className="zo-ja-p" lang="ja">
+                  友だちが感染したときに使って、人間チームに呼び戻そう！
+                </p>
+              </div>
+            </div>
+
+            <div className="zo-guide-row" role="row">
+              <div className="zo-guide-cell zo-guide-name" role="cell">
+                <span className="zo-guide-icon" aria-hidden="true">❄️</span>
+                <div>
+                  <b>Freeze</b> <span className="zo-ja-inline" lang="ja">フリーズ</span>
+                  <span className="zo-guide-cost zo-cost-human">5 ⚡ Survival Energy</span>
+                </div>
+              </div>
+              <div className="zo-guide-cell" role="cell">
+                <span className="zo-guide-mlabel">What does it do? · どんな力？</span>
+                <p>
+                  Freezes 1 revealed zombie for their next encounter. Ice stops them from
+                  infecting their partner (+1 ⚡ to the human), then melts after that encounter.
+                </p>
+                <p className="zo-ja-p" lang="ja">
+                  正体がばれたゾンビ1人を次の対決だけこおらせるよ！その対決では感染させられなくなり（人間に+1⚡）、対決が終わるととけるよ。
+                </p>
+              </div>
+              <div className="zo-guide-cell" role="cell">
+                <span className="zo-guide-mlabel">When should I use it? · いつ使う？</span>
+                <p>
+                  Use right before a dangerous zombie’s turn to protect whichever classmate faces
+                  them!
+                </p>
+                <p className="zo-ja-p" lang="ja">
+                  強いゾンビの番が来る直前に使って、クラスメイトを守ろう！
+                </p>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        {/* Zombie Powers */}
+        <div className="zo-guide-group zo-guide-zombie">
+          <h4 className="zo-guide-group-title">
+            🧟 ZOMBIE POWERS <span lang="ja">ゾンビの力</span>
+            <span className="zo-guide-currency">☣️ Outbreak Energy</span>
+          </h4>
+          <div className="zo-guide-table" role="table" aria-label="Zombie Powers">
+            <div className="zo-guide-row zo-guide-cols" role="row">
+              <div role="columnheader">Power-up &amp; Cost</div>
+              <div role="columnheader">What does it do? · どんな力？</div>
+              <div role="columnheader">When should I use it? · いつ使う？</div>
+            </div>
+
+            <div className="zo-guide-row" role="row">
+              <div className="zo-guide-cell zo-guide-name" role="cell">
+                <span className="zo-guide-icon" aria-hidden="true">🦖</span>
+                <div>
+                  <b>Roar</b> <span className="zo-ja-inline" lang="ja">ゾンビロアー</span>
+                  <span className="zo-guide-cost zo-cost-zombie">3 ☣️ Outbreak Energy</span>
+                </div>
+              </div>
+              <div className="zo-guide-cell" role="cell">
+                <span className="zo-guide-mlabel">What does it do? · どんな力？</span>
+                <p>
+                  Hides the English answer hint and audio button on the screen during your
+                  encounter. Lasts for 1 encounter.
+                </p>
+                <p className="zo-ja-p" lang="ja">
+                  自分の対決中、画面の答えヒントと音声ボタンをかくすよ！1回の対決が終わると元に戻るよ。
+                </p>
+              </div>
+              <div className="zo-guide-cell" role="cell">
+                <span className="zo-guide-mlabel">When should I use it? · いつ使う？</span>
+                <p>
+                  Activate before or during your encounter to challenge your partner to answer
+                  from memory!
+                </p>
+                <p className="zo-ja-p" lang="ja">
+                  自分の対決の前や途中に使って、ヒントなしで答えるチャレンジにしよう！
+                </p>
+              </div>
+            </div>
+
+            <div className="zo-guide-row" role="row">
+              <div className="zo-guide-cell zo-guide-name" role="cell">
+                <span className="zo-guide-icon" aria-hidden="true">🌫️</span>
+                <div>
+                  <b>Spore Cloud</b> <span className="zo-ja-inline" lang="ja">スポアクラウド</span>
+                  <span className="zo-guide-cost zo-cost-zombie">4 ☣️ Outbreak Energy</span>
+                </div>
+              </div>
+              <div className="zo-guide-cell" role="cell">
+                <span className="zo-guide-mlabel">What does it do? · どんな力？</span>
+                <p>
+                  Covers the English question on the screen with blurry fog during your encounter.
+                  Lasts for 1 encounter.
+                </p>
+                <p className="zo-ja-p" lang="ja">
+                  自分の対決中、画面の質問文に霧（きり）をかけて見えにくくするよ！1回の対決が終わると消えるよ。
+                </p>
+              </div>
+              <div className="zo-guide-cell" role="cell">
+                <span className="zo-guide-mlabel">When should I use it? · いつ使う？</span>
+                <p>
+                  Activate right before your encounter to test if your partner remembers the
+                  question!
+                </p>
+                <p className="zo-ja-p" lang="ja">
+                  対決の直前に使って、相手が質問をおぼえているか試そう！
+                </p>
+              </div>
+            </div>
+
+            <div className="zo-guide-row" role="row">
+              <div className="zo-guide-cell zo-guide-name" role="cell">
+                <span className="zo-guide-icon" aria-hidden="true">⚡</span>
+                <div>
+                  <b>Outbreak Rush</b> <span className="zo-ja-inline" lang="ja">アウトブレイクラッシュ</span>
+                  <span className="zo-guide-cost zo-cost-zombie">5 ☣️ Outbreak Energy</span>
+                </div>
+              </div>
+              <div className="zo-guide-cell" role="cell">
+                <span className="zo-guide-mlabel">What does it do? · どんな力？</span>
+                <p>
+                  Immediately gives +1 ☣️ Outbreak Energy to every zombie in the class at once!
+                </p>
+                <p className="zo-ja-p" lang="ja">
+                  今いるゾンビ全員に、すぐ +1☣️ アウトブレイクエネルギーをプレゼントするよ！
+                </p>
+              </div>
+              <div className="zo-guide-cell" role="cell">
+                <span className="zo-guide-mlabel">When should I use it? · いつ使う？</span>
+                <p>
+                  Best when several zombies are already in the game so your whole team powers up
+                  together!
+                </p>
+                <p className="zo-ja-p" lang="ja">
+                  ゾンビの仲間が増えてきたときに使うと、チーム全員がいっきにパワーアップできるよ！
+                </p>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
 
       <div className="zo-intro-actions">
         <button

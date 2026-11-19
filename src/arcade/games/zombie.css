@@ -963,6 +963,249 @@
   line-height: 1.4;
 }
 
+/* ---------- Full-Width Bilingual Power-Up Guide ---------- */
+.zo-guide {
+  background: rgba(255, 255, 255, 0.92);
+  border-radius: 22px;
+  padding: 18px 18px 20px;
+  margin-bottom: 22px;
+  border: 2.5px solid #c4b5fd;
+  box-shadow:
+    0 8px 0 rgba(15, 23, 42, 0.08),
+    inset 0 2px 0 #ffffff;
+}
+
+.zo-guide-head {
+  text-align: center;
+  margin-bottom: 14px;
+}
+
+.zo-guide-title {
+  margin: 0 0 4px;
+  font-size: clamp(1.2rem, 2.8vw, 1.55rem);
+  font-weight: 900;
+  color: #0f172a;
+  display: inline-flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: center;
+  gap: 6px 10px;
+}
+
+.zo-guide-title-ja {
+  font-size: clamp(0.95rem, 2vw, 1.15rem);
+  font-weight: 800;
+  color: #6d28d9;
+}
+
+.zo-guide-sub {
+  margin: 0;
+  font-size: 0.94rem;
+  font-weight: 800;
+  color: #334155;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.zo-guide-sub span {
+  font-size: 0.86rem;
+  font-weight: 700;
+  color: #475569;
+}
+
+.zo-guide-group {
+  border-radius: 18px;
+  padding: 12px 14px 14px;
+  border: 2px solid #cbd5e1;
+  margin-bottom: 14px;
+}
+
+.zo-guide-group:last-child {
+  margin-bottom: 0;
+}
+
+.zo-guide-human {
+  background: linear-gradient(180deg, #f0f9ff 0%, #eff6ff 100%);
+  border-color: #93c5fd;
+}
+
+.zo-guide-zombie {
+  background: linear-gradient(180deg, #faf5ff 0%, #f0fdf4 100%);
+  border-color: #c4b5fd;
+}
+
+.zo-guide-group-title {
+  margin: 0 0 10px;
+  font-size: 1rem;
+  font-weight: 900;
+  color: #0f172a;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px 10px;
+}
+
+.zo-guide-group-title span[lang="ja"] {
+  font-size: 0.88rem;
+  font-weight: 800;
+  color: #475569;
+}
+
+.zo-guide-currency {
+  margin-left: auto;
+  font-size: 0.8rem;
+  font-weight: 800;
+  padding: 3px 10px;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.9);
+  border: 1.5px solid rgba(148, 163, 184, 0.5);
+  color: #1e293b;
+}
+
+.zo-guide-table {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.zo-guide-row {
+  display: grid;
+  grid-template-columns: minmax(185px, 0.95fr) minmax(0, 1.35fr) minmax(0, 1.1fr);
+  gap: 12px;
+  align-items: start;
+  background: #ffffff;
+  border-radius: 14px;
+  padding: 11px 13px;
+  border: 1.5px solid rgba(148, 163, 184, 0.4);
+  box-shadow: 0 3px 0 rgba(15, 23, 42, 0.05);
+}
+
+.zo-guide-cols {
+  background: transparent;
+  border: 0;
+  box-shadow: none;
+  padding: 2px 13px 4px;
+  font-size: 0.8rem;
+  font-weight: 900;
+  color: #475569;
+  text-transform: uppercase;
+  letter-spacing: 0.02em;
+}
+
+.zo-guide-cell {
+  min-width: 0;
+}
+
+.zo-guide-cell p {
+  margin: 0 0 4px;
+  font-size: 0.88rem;
+  line-height: 1.4;
+  color: #1e293b;
+}
+
+.zo-guide-cell .zo-ja-p {
+  margin: 0;
+  font-size: 0.82rem;
+  line-height: 1.45;
+  color: #334155;
+  padding-top: 4px;
+  border-top: 1px dashed rgba(148, 163, 184, 0.4);
+}
+
+.zo-guide-name {
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+}
+
+.zo-guide-icon {
+  flex: none;
+  width: 38px;
+  height: 38px;
+  display: grid;
+  place-items: center;
+  font-size: 1.45rem;
+  line-height: 1;
+  border-radius: 12px;
+  background: #f8fafc;
+  border: 1.5px solid #cbd5e1;
+}
+
+.zo-guide-name b {
+  font-size: 0.98rem;
+  font-weight: 900;
+  color: #0f172a;
+}
+
+.zo-ja-inline {
+  display: inline-block;
+  font-size: 0.82rem;
+  font-weight: 800;
+  color: #475569;
+  margin-left: 4px;
+}
+
+.zo-guide-cost {
+  display: inline-block;
+  margin-top: 5px;
+  padding: 2px 9px;
+  border-radius: 999px;
+  font-size: 0.78rem;
+  font-weight: 900;
+  white-space: nowrap;
+}
+
+.zo-cost-human {
+  background: #dbeafe;
+  color: #1e40af;
+  border: 1.5px solid #93c5fd;
+}
+
+.zo-cost-zombie {
+  background: #dcfce7;
+  color: #166534;
+  border: 1.5px solid #86efac;
+}
+
+.zo-guide-mlabel {
+  display: none;
+  font-size: 0.76rem;
+  font-weight: 900;
+  color: #475569;
+  margin-bottom: 3px;
+}
+
+@media (max-width: 720px) {
+  .zo-guide {
+    padding: 12px 10px 14px;
+    border-radius: 18px;
+  }
+
+  .zo-guide-group {
+    padding: 10px;
+    border-radius: 14px;
+  }
+
+  .zo-guide-currency {
+    margin-left: 0;
+  }
+
+  .zo-guide-cols {
+    display: none;
+  }
+
+  .zo-guide-row {
+    grid-template-columns: 1fr;
+    gap: 10px;
+    padding: 11px;
+  }
+
+  .zo-guide-mlabel {
+    display: block;
+  }
+}
+
 @media (prefers-reduced-motion: reduce) {
   .zo-projector,
   .zo-meter-fill,
