@@ -13,6 +13,7 @@ import {
   capitalize,
   checkBasketQuantity,
   coachColorFor,
+  defaultCategoryForGrade3Unit,
   emptyGrade3Stats,
   formatQuantity,
   generateRound,
@@ -53,12 +54,36 @@ import { NumberTrain3D } from './NumberTrain3D';
 import './littlenumberworld.css';
 
 export interface LittleNumberWorldProps {
-  /** Optional unit arcade GameCtx when opened from Grade 3 Unit 3 (#/g3/u3/numberworld) */
-  ctx?: GameCtx;
-  /** Optional initial mode (used in tests or deep links) */
-  initialMode?: NwMode | null;
   /** Force 2D clay fallback for low-end devices or tests */
   force2D?: boolean;
+}
+
+export interface Grade3CountingActivityProps {
+  /** Unit arcade GameCtx from GamePage */
+  ctx?: GameCtx;
+  /** Which Grade 3 activity to launch inside the unit */
+  activity: Grade3ActivityId;
+  /** Optional unit category override; otherwise inferred from the current Grade 3 unit route */
+  defaultCategory?: NwCategory;
+  /** Force 2D clay fallback for low-end devices or tests */
+  force2D?: boolean;
+}
+
+interface NumberWorldCoreProps {
+  ctx?: GameCtx | undefined;
+  mode: NwMode;
+  fixedActivity?: Grade3ActivityId | undefined;
+  defaultCategory?: NwCategory | undefined;
+  force2D?: boolean | undefined;
+}
+
+function inferGrade3UnitId(): string {
+  try {
+    const parts = window.location.hash.replace(/^#\/?/, '').split('/');
+    return parts[0] === 'g3' && parts[1] ? parts[1] : 'u3';
+  } catch {
+    return 'u3';
+  }
 }
 
 const FRUIT_DIALOGUE_STEPS = (fruitPlural: string, qtyWord: string) => [
@@ -70,16 +95,24 @@ const FRUIT_DIALOGUE_STEPS = (fruitPlural: string, qtyWord: string) => [
   { speaker: 'B', role: 'Customer', en: 'Thank you!', ja: 'ありがとう！', audio: ['Thank you!'] },
 ];
 
-export function LittleNumberWorld({ ctx, initialMode = null, force2D = false }: LittleNumberWorldProps) {
-  const [mode, setMode] = useState<NwMode | null>(initialMode);
-  const [activity, setActivity] = useState<NwActivityId>('count_together');
+function NumberWorldCore({ ctx, mode, fixedActivity, defaultCategory, force2D = false }: NumberWorldCoreProps) {
+  const isBaby = mode === 'baby';
+  const resolvedCategory: NwCategory =
+    defaultCategory ?? (isBaby ? 'all' : defaultCategoryForGrade3Unit(inferGrade3UnitId()));
+
+  const [activity, setActivity] = useState<NwActivityId>(
+    isBaby ? 'count_together' : (fixedActivity ?? 'how_many'),
+  );
 
   // Parent & Teacher Settings
-  const [babyMax, setBabyMax] = useState<3 | 5 | 10>(3);
+  const [babyProgress, setBabyProgress] = useState<BabyProgress>(() => loadBabyProgress());
+  const [babyMax, setBabyMax] = useState<3 | 5 | 10>(() => (isBaby ? loadBabyProgress().suggestedMax : 3));
   const [babyOptions, setBabyOptions] = useState<3 | 5 | 10>(5);
   const [g3Max, setG3Max] = useState<10 | 20>(20);
-  const [g3Options, setG3Options] = useState<5 | 10 | 15 | 20>(10);
-  const [category, setCategory] = useState<NwCategory>('all');
+  const [g3Options, setG3Options] = useState<5 | 10 | 15 | 20>(
+    fixedActivity === 'treasure_hunt' || fixedActivity === 'shape_counter' ? 15 : 10,
+  );
+  const [category, setCategory] = useState<NwCategory>(resolvedCategory);
   const [difficulty, setDifficulty] = useState<NwDifficulty>('gentle');
   const [audioOn, setAudioOn] = useState(true);
   const [sfxVol, setSfxVol] = useState<number>(() => getNwSfxVolume());
@@ -88,8 +121,7 @@ export function LittleNumberWorld({ ctx, initialMode = null, force2D = false }: 
   const [settingsOpen, setSettingsOpen] = useState(false);
   const [trainVariant, setTrainVariant] = useState<'order' | 'missing' | 'mixed' | 'listen'>('order');
 
-  // Progress & Session Stats
-  const [babyProgress, setBabyProgress] = useState<BabyProgress>(() => loadBabyProgress());
+  // Session Stats (Grade 3)
   const [g3Stats, setG3Stats] = useState<Grade3SessionStats>(() => emptyGrade3Stats());
 
   // Round state
@@ -190,30 +222,17 @@ export function LittleNumberWorld({ ctx, initialMode = null, force2D = false }: 
     [babyMax, babyOptions, g3Max, g3Options, category, difficulty, trainVariant, speakRoundPrompt],
   );
 
-  // Enter Baby or Grade 3 mode
-  const enterMode = (m: NwMode) => {
-    setMode(m);
-    const defaultAct: NwActivityId = m === 'baby' ? 'count_together' : 'how_many';
-    setActivity(defaultAct);
-    if (m === 'baby') {
-      const suggested = babyProgress.suggestedMax;
-      setBabyMax(suggested);
-      startNewRound('baby', defaultAct, { maxNumber: suggested, optionCount: babyOptions });
-    } else {
-      startNewRound('grade3', defaultAct, { maxNumber: g3Max, optionCount: g3Options });
-    }
-  };
-
-  // Auto-start if initialMode is passed
+  // Start initial round immediately on mount (Baby Explorer or relocated Grade 3 unit activity)
   useEffect(() => {
-    if (initialMode && !round) {
-      enterMode(initialMode);
-    }
+    startNewRound(mode, activity, {
+      maxNumber: isBaby ? babyMax : g3Max,
+      optionCount: isBaby ? babyOptions : g3Options,
+      category: resolvedCategory,
+    });
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [initialMode]);
+  }, [mode, fixedActivity, resolvedCategory]);
 
   const switchActivity = (act: NwActivityId) => {
-    if (!mode) return;
     setActivity(act);
     startNewRound(mode, act);
   };
@@ -410,72 +429,11 @@ export function LittleNumberWorld({ ctx, initialMode = null, force2D = false }: 
     }
   };
 
-  const currentActivityList = mode === 'baby' ? BABY_ACTIVITIES : GRADE3_ACTIVITIES;
   const currentMeta = useMemo(
     () => [...BABY_ACTIVITIES, ...GRADE3_ACTIVITIES].find((a) => a.id === activity),
     [activity],
   );
 
-  /* ================= ENTRY SCREEN: TWO LARGE MODE CARDS ================= */
-  if (!mode) {
-    return (
-      <div className="nw-root nw-entry" data-testid="nw-entry-screen">
-        <div className="nw-entry-hero">
-          <div className="nw-entry-badge">🌱 3D Clay Counting Adventure · 3Dかずのぼうけん</div>
-          <h1 className="nw-entry-title">Little Number World</h1>
-          <p className="nw-entry-sub">
-            Choose your adventure! Count, tap, feed friendly animals, and play in English.
-            <span lang="ja">あそび方をえらぼう！3Dのせかいで楽しく英語のかずを学ぼう。</span>
-          </p>
-        </div>
-
-        <div className="nw-mode-grid">
-          <button
-            type="button"
-            className="nw-mode-card nw-mode-baby"
-            data-testid="nw-enter-baby"
-            onClick={() => enterMode('baby')}
-          >
-            <div className="nw-mode-art" aria-hidden="true">🐰🥕🎈</div>
-            <h2>Baby Explorer</h2>
-            <p className="nw-mode-tag">Ages 2–3 · Numbers 1–10</p>
-            <p className="nw-mode-desc">
-              Gentle 3D counting garden! Touch apples, feed Rabbit &amp; Elephant, pop balloons, and build the Little Number Train.
-              No timers, no scores, unlimited friendly tries.
-            </p>
-            <p className="nw-mode-ja" lang="ja">2〜3さい向け · 1〜10のかずをやさしくあそんで学ぼう</p>
-            <span className="nw-mode-cta">Play Baby Explorer ▶</span>
-          </button>
-
-          <button
-            type="button"
-            className="nw-mode-card nw-mode-g3"
-            data-testid="nw-enter-grade3"
-            onClick={() => enterMode('grade3')}
-          >
-            <div className="nw-mode-art" aria-hidden="true">🎒🍎🏪</div>
-            <h2>Grade 3 English Explorer</h2>
-            <p className="nw-mode-tag">“How many? Let’s count and play.” · Numbers 1–20</p>
-            <p className="nw-mode-desc">
-              Classroom-ready 3D English adventure! Practise How Many?, Listen &amp; Find, Classroom Treasure Hunt (up to 20 objects),
-              Fruit Market role-play, Shape Counter, and Q&amp;A Challenge.
-            </p>
-            <p className="nw-mode-ja" lang="ja">小学3年生「How many?」1〜20のかず・教室テレビ対応</p>
-            <span className="nw-mode-cta">Open Grade 3 Explorer ▶</span>
-          </button>
-        </div>
-
-        <div className="nw-entry-footer">
-          <button type="button" className="nw-pill-btn" onClick={() => go('')}>
-            ← Back to Home · ホームにもどる
-          </button>
-        </div>
-      </div>
-    );
-  }
-
-  /* ================= ACTIVE WORLD (BABY OR GRADE 3) ================= */
-  const isBaby = mode === 'baby';
   const basketCount = round?.items.filter((i) => i.inBasket).length ?? 0;
 
   return (
@@ -484,22 +442,27 @@ export function LittleNumberWorld({ ctx, initialMode = null, force2D = false }: 
       data-testid="nw-world"
       data-mode={mode}
     >
-      {/* Top Bar — Ultra-simple for Baby, Classroom-ready for Grade 3 */}
+      {/* Top Bar — Dedicated Baby Explorer OR Native Grade 3 Unit Activity */}
       <header className="nw-topbar">
         <div className="nw-topbar-left">
-          <button
-            type="button"
-            className="nw-pill-btn"
-            data-testid="nw-switch-mode-btn"
-            onClick={() => {
-              nwStopAudio();
-              setMode(null);
-            }}
-          >
-            ← {isBaby ? 'Modes' : 'Modes · モード選択'}
-          </button>
+          {isBaby && (
+            <button
+              type="button"
+              className="nw-pill-btn"
+              data-testid="nw-back-home-btn"
+              onClick={() => {
+                nwStopAudio();
+                stopNwSfx();
+                go('');
+              }}
+            >
+              ← Home
+            </button>
+          )}
           <span className="nw-world-badge">
-            {isBaby ? '🐰 Baby Explorer' : '🎒 Grade 3 Explorer'}
+            {isBaby
+              ? '🌱 Little Number World · Baby Explorer 🐰'
+              : `${currentMeta?.emoji ?? '🎒'} ${currentMeta?.title ?? 'Grade 3 Activity'}`}
           </span>
         </div>
 
@@ -539,21 +502,23 @@ export function LittleNumberWorld({ ctx, initialMode = null, force2D = false }: 
         </div>
       </header>
 
-      {/* Activity Picker Ribbon */}
-      <nav className="nw-act-bar" aria-label="Activities">
-        {currentActivityList.map((a) => (
-          <button
-            key={a.id}
-            type="button"
-            data-testid={`nw-act-${a.id}`}
-            className={`nw-act-chip${activity === a.id ? ' is-active' : ''}`}
-            onClick={() => switchActivity(a.id)}
-          >
-            <span aria-hidden="true">{a.emoji}</span>
-            <span>{a.title}</span>
-          </button>
-        ))}
-      </nav>
+      {/* Activity Picker Ribbon (Baby Explorer ONLY — Grade 3 launches each activity directly from its unit!) */}
+      {isBaby && (
+        <nav className="nw-act-bar" aria-label="Baby Explorer Activities">
+          {BABY_ACTIVITIES.map((a) => (
+            <button
+              key={a.id}
+              type="button"
+              data-testid={`nw-act-${a.id}`}
+              className={`nw-act-chip${activity === a.id ? ' is-active' : ''}`}
+              onClick={() => switchActivity(a.id)}
+            >
+              <span aria-hidden="true">{a.emoji}</span>
+              <span>{a.title}</span>
+            </button>
+          ))}
+        </nav>
+      )}
 
       {/* Grade 3 Teacher Classroom Controls Strip */}
       {!isBaby && (
@@ -1250,6 +1215,27 @@ export function LittleNumberWorld({ ctx, initialMode = null, force2D = false }: 
         </footer>
       )}
     </div>
+  );
+}
+
+export function LittleNumberWorld({ force2D = false }: LittleNumberWorldProps) {
+  return <NumberWorldCore mode="baby" force2D={force2D} />;
+}
+
+export function Grade3CountingActivity({
+  ctx,
+  activity,
+  defaultCategory,
+  force2D = false,
+}: Grade3CountingActivityProps) {
+  return (
+    <NumberWorldCore
+      ctx={ctx}
+      mode="grade3"
+      fixedActivity={activity}
+      defaultCategory={defaultCategory}
+      force2D={force2D}
+    />
   );
 }
 

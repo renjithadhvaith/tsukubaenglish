@@ -32,15 +32,25 @@ export const NW_DESIRED_KOKORO_LINES: readonly string[] = [
   'eleven', 'twelve', 'thirteen', 'fourteen', 'fifteen', 'sixteen', 'seventeen', 'eighteen', 'nineteen', 'twenty',
   // Little Number Train ("coaches" — never "stars"!)
   ...NW_TRAIN_KOKORO_LINES,
-  // Core phrases
+  // Core phrases & "How many <plural>?" questions across all Grade 3 units
   'How many?',
   'How many apples?',
-  'How many pencils?',
-  'How many dogs?',
   'How many bananas?',
   'How many strawberries?',
+  'How many carrots?',
+  'How many pencils?',
+  'How many erasers?',
+  'How many rulers?',
+  'How many crayons?',
+  'How many books?',
+  'How many balls?',
   'How many stars?',
   'How many flowers?',
+  'How many balloons?',
+  'How many dogs?',
+  'How many rabbits?',
+  'How many elephants?',
+  'How many lions?',
   'How many triangles?',
   'How many circles?',
   'How many squares?',
@@ -52,7 +62,7 @@ export const NW_DESIRED_KOKORO_LINES: readonly string[] = [
   'Try again!',
   "Let's count together!",
   'Can you find it?',
-  // Object names (singular + plural)
+  // Object names (genuinely separate singular + plural clips)
   'apple', 'apples',
   'banana', 'bananas',
   'strawberry', 'strawberries',
@@ -66,7 +76,10 @@ export const NW_DESIRED_KOKORO_LINES: readonly string[] = [
   'star', 'stars',
   'flower', 'flowers',
   'balloon', 'balloons',
-  'rabbit', 'elephant', 'dog',
+  'dog', 'dogs',
+  'rabbit', 'rabbits',
+  'elephant', 'elephants',
+  'lion', 'lions',
   'circle', 'circles',
   'triangle', 'triangles',
   'square', 'squares',
@@ -170,8 +183,20 @@ export function nwSpeakNumber(n: number, slow = false): void {
   nwSpeakSequence([word], { rate: slow ? 0.84 : 0.95 });
 }
 
+/** Resolve the exact singular or plural noun clip WITHOUT ever silently substituting singular for plural. */
+export function resolveExactNounClip(
+  kind: NwObjectKind,
+  count: number,
+  hasFn: (line: string) => boolean = vpHas,
+): string | null {
+  const def = NW_OBJECT_MAP[kind];
+  const target = count === 1 ? def.singular : def.plural;
+  return hasFn(target) ? target : null;
+}
+
 /** Speak a quantity phrase like "Four apples!" using exact Kokoro clip if present,
-    otherwise chaining Kokoro [number] + [plural or singular object] cleanly. */
+    otherwise chaining Kokoro [number] + exact [singular/plural].
+    NEVER silently substitutes a singular clip for a plural quantity! */
 export function nwSpeakQuantity(
   kind: NwObjectKind,
   count: number,
@@ -186,8 +211,8 @@ export function nwSpeakQuantity(
     clips.push(full);
   } else {
     clips.push(numWord);
-    const noun = count === 1 ? def.singular : vpHas(def.plural) ? def.plural : def.singular;
-    if (vpHas(noun)) clips.push(noun);
+    const exactNoun = resolveExactNounClip(kind, count, vpHas);
+    if (exactNoun) clips.push(exactNoun);
   }
   if (opts?.praise) {
     clips.push(vpHas('Well done!') ? 'Well done!' : 'Good job!');
@@ -195,7 +220,8 @@ export function nwSpeakQuantity(
   nwSpeakSequence(clips, { rate: opts?.slow ? 0.84 : 0.95, gapMs: 90 });
 }
 
-/** Speak "How many <objects>?" using exact Kokoro clip when available, or "How many?" + noun. */
+/** Speak "How many <objects>?" using exact Kokoro clip when available, or "How many?" + exact plural.
+    NEVER silently substitutes a singular noun clip for a plural question! */
 export function nwSpeakHowMany(kind?: NwObjectKind, slow = false): void {
   if (!kind) {
     nwSpeakSequence(['How many?'], { rate: slow ? 0.85 : 0.96 });
@@ -207,8 +233,9 @@ export function nwSpeakHowMany(kind?: NwObjectKind, slow = false): void {
     nwSpeakSequence([full], { rate: slow ? 0.85 : 0.96 });
     return;
   }
-  const noun = vpHas(def.plural) ? def.plural : def.singular;
-  nwSpeakSequence(['How many?', noun], { rate: slow ? 0.85 : 0.96, gapMs: 95 });
+  const clips: string[] = ['How many?'];
+  if (vpHas(def.plural)) clips.push(def.plural);
+  nwSpeakSequence(clips, { rate: slow ? 0.85 : 0.96, gapMs: 95 });
 }
 
 /** Speak Little Number Train start prompt in Kokoro af_heart (NEVER speaks "stars"!).

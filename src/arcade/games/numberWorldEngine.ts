@@ -44,6 +44,9 @@ export type NwObjectKind =
   | 'flower'
   | 'balloon'
   | 'dog'
+  | 'rabbit'
+  | 'elephant'
+  | 'lion'
   | 'circle'
   | 'triangle'
   | 'square';
@@ -109,10 +112,22 @@ export const NW_OBJECTS: readonly NwObjectDef[] = [
   { id: 'flower', singular: 'flower', plural: 'flowers', ja: 'おはな', emoji: '🌼', category: 'nature', color: 0xff86b6, accent: 0xffd54f, cssColor: '#ff86b6', babyFriendly: true },
   { id: 'balloon', singular: 'balloon', plural: 'balloons', ja: 'ふうせん', emoji: '🎈', category: 'nature', color: 0xff6e6e, accent: 0xffffff, cssColor: '#ff6e6e', babyFriendly: true },
   { id: 'dog', singular: 'dog', plural: 'dogs', ja: 'いぬ', emoji: '🐶', category: 'animals', color: 0xc98a52, accent: 0x6b4226, cssColor: '#c98a52', babyFriendly: true },
+  { id: 'rabbit', singular: 'rabbit', plural: 'rabbits', ja: 'うさぎ', emoji: '🐰', category: 'animals', color: 0xfff5ec, accent: 0xff9bb3, cssColor: '#ffe8f0', babyFriendly: true },
+  { id: 'elephant', singular: 'elephant', plural: 'elephants', ja: 'ぞう', emoji: '🐘', category: 'animals', color: 0x8ec5f8, accent: 0xb9dcff, cssColor: '#8ec5f8', babyFriendly: true },
+  { id: 'lion', singular: 'lion', plural: 'lions', ja: 'ライオン', emoji: '🦁', category: 'animals', color: 0xf7c35c, accent: 0xd47e36, cssColor: '#f7c35c', babyFriendly: true },
   { id: 'circle', singular: 'circle', plural: 'circles', ja: 'まる', emoji: '🔵', category: 'shapes', color: 0x4ea3f5, accent: 0x9cd0ff, cssColor: '#4ea3f5', babyFriendly: true },
   { id: 'triangle', singular: 'triangle', plural: 'triangles', ja: 'さんかく', emoji: '🔺', category: 'shapes', color: 0xff7058, accent: 0xffb3a6, cssColor: '#ff7058', babyFriendly: false },
   { id: 'square', singular: 'square', plural: 'squares', ja: 'しかく', emoji: '🟩', category: 'shapes', color: 0x56c271, accent: 0xa2e5b2, cssColor: '#56c271', babyFriendly: false },
 ];
+
+/** Default vocabulary category for each Grade 3 Let's Try 1 unit. */
+export function defaultCategoryForGrade3Unit(unitId: string): NwCategory {
+  if (unitId === 'u5') return 'fruit';
+  if (unitId === 'u7') return 'shapes';
+  if (unitId === 'u8') return 'classroom';
+  if (unitId === 'u9') return 'animals';
+  return 'all';
+}
 
 export const NW_OBJECT_MAP: Record<NwObjectKind, NwObjectDef> = NW_OBJECTS.reduce(
   (acc, obj) => {

@@ -16,7 +16,12 @@ import {
   recordGrade3Outcome,
   toggleBasketItem,
 } from './numberWorldEngine';
-import { NW_DESIRED_KOKORO_LINES, NW_TRAIN_KOKORO_LINES, auditMissingKokoroLines } from './numberWorldAudio';
+import {
+  NW_DESIRED_KOKORO_LINES,
+  NW_TRAIN_KOKORO_LINES,
+  auditMissingKokoroLines,
+  resolveExactNounClip,
+} from './numberWorldAudio';
 
 describe('🌱 Little Number World — Pure Engine & Adaptive Logic', () => {
   it('converts numbers 1–20 to English words and formats singular/plural phrases', () => {
@@ -219,5 +224,14 @@ describe('🌱 Little Number World — Pure Engine & Adaptive Logic', () => {
     // Little Number Train lines must use "coaches" and NEVER "star" or "stars"
     expect(NW_TRAIN_KOKORO_LINES.some((l) => /coaches?/i.test(l))).toBe(true);
     expect(NW_TRAIN_KOKORO_LINES.some((l) => /stars?/i.test(l))).toBe(false);
+
+    // Plural safeguard: NEVER silently substitute singular clip ("triangle", "ball") for plural ("triangles", "balls")
+    const onlySingular = (line: string) => line === 'triangle' || line === 'ball';
+    expect(resolveExactNounClip('triangle', 1, onlySingular)).toBe('triangle');
+    expect(resolveExactNounClip('triangle', 5, onlySingular)).toBeNull();
+    expect(resolveExactNounClip('ball', 3, onlySingular)).toBeNull();
+    const withPlurals = (line: string) => line === 'triangles' || line === 'balls';
+    expect(resolveExactNounClip('triangle', 5, withPlurals)).toBe('triangles');
+    expect(resolveExactNounClip('ball', 3, withPlurals)).toBe('balls');
   });
 });

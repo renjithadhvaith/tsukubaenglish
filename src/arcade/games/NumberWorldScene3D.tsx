@@ -113,6 +113,23 @@ function buildClayObject(T: any, kit: ClayKit, kind: NwObjectKind, tintHex?: num
     kit.mesh(new T.BoxGeometry(0.12, 0.24, 0.12), kit.M(accent), 0.24, 0.6, 0.24, g);
     kit.mesh(new T.BoxGeometry(0.12, 0.24, 0.12), kit.M(accent), 0.24, 0.6, -0.24, g);
     kit.mesh(new T.SphereGeometry(0.06, 6, 6), kit.M(0x2a1f1b), 0.54, 0.58, 0, g);
+  } else if (kind === 'rabbit') {
+    kit.mesh(new T.SphereGeometry(0.36, 12, 10), kit.M(primary), 0, 0.36, 0, g);
+    kit.mesh(new T.SphereGeometry(0.28, 12, 10), kit.M(primary), 0, 0.76, 0.05, g);
+    kit.mesh(new T.CapsuleGeometry(0.08, 0.28, 5, 8), kit.M(primary), -0.12, 1.12, 0.02, g);
+    kit.mesh(new T.CapsuleGeometry(0.08, 0.28, 5, 8), kit.M(primary), 0.12, 1.12, 0.02, g);
+    kit.mesh(new T.SphereGeometry(0.05, 6, 6), kit.M(accent), 0, 0.75, 0.31, g);
+  } else if (kind === 'elephant') {
+    kit.mesh(new T.SphereGeometry(0.42, 12, 10), kit.M(primary), 0, 0.42, 0, g);
+    kit.mesh(new T.SphereGeometry(0.32, 12, 10), kit.M(primary), 0, 0.84, 0.08, g);
+    kit.mesh(new T.SphereGeometry(0.22, 8, 8), kit.M(accent), -0.34, 0.86, 0, g).scale.set(0.35, 1, 0.85);
+    kit.mesh(new T.SphereGeometry(0.22, 8, 8), kit.M(accent), 0.34, 0.86, 0, g).scale.set(0.35, 1, 0.85);
+    kit.mesh(new T.CapsuleGeometry(0.08, 0.28, 5, 8), kit.M(primary), 0, 0.7, 0.38, g).rotation.x = 0.65;
+  } else if (kind === 'lion') {
+    kit.mesh(new T.SphereGeometry(0.38, 12, 10), kit.M(primary), 0, 0.38, 0, g);
+    kit.mesh(new T.SphereGeometry(0.38, 10, 10), kit.M(accent), 0, 0.82, 0, g);
+    kit.mesh(new T.SphereGeometry(0.28, 12, 10), kit.M(primary), 0, 0.82, 0.1, g);
+    kit.mesh(new T.SphereGeometry(0.06, 6, 6), kit.M(0x6b3e26), 0, 0.8, 0.36, g);
   } else if (kind === 'circle') {
     const disc = kit.mesh(new T.CylinderGeometry(0.46, 0.46, 0.2, 20), kit.M(primary), 0, 0.48, 0, g);
     disc.rotation.x = Math.PI / 2;

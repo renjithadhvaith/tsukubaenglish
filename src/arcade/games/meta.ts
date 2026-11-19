@@ -26,6 +26,14 @@ const rallyQuestions = lazyNeed('rallyQuestions'), lwNeed = lazyNeed('lwNeed'), 
 export type Tab = 'Warm up' | 'Listen' | 'Sounds' | 'Speak' | 'Read & Write' | 'Sentences' | 'Think!' | 'Team' | 'Activities' | 'Fun';
 export type Meta = { id: string; name: string; emoji: string; tab: Tab; desc: string; modes: string; isNew?: boolean; need: (pool: Item[], sents: string[], all: Item[]) => string | null };
 const pics = (n: number) => (pool: Item[]) => distinctPicCount(pool) >= n ? null : `This game needs at least ${n} different pictures.`;
+const g3Units = (units: readonly string[], label: string) => () => {
+  try {
+    const m = /^#?\/?g3\/(u\d+)\b/.exec(window.location.hash);
+    return m && units.includes(m[1]!) ? null : `${label} is for Grade 3 (${units.join(', ')}).`;
+  } catch {
+    return null;
+  }
+};
 export const GAME_META: Meta[] = [
   { id: 'flash', name: 'Flashcards', emoji: '🃏', tab: 'Warm up', desc: 'Tap to flip, or let Beat mode run for a class drill.', modes: '📱📺', need: p => p.length ? null : 'No words.' },
   { id: 'beat', name: 'Beat Chant', emoji: '🥁', tab: 'Warm up', desc: 'Say each word on the beat. It gets faster!', modes: '📺📱', isNew: true, need: pics(4) },
@@ -34,7 +42,14 @@ export const GAME_META: Meta[] = [
   { id: 'readalong', name: 'Read Along', emoji: '🎤', tab: 'Listen', desc: 'Karaoke reading: words light up, the ball bounces on the strong beats. Then read it yourself!', modes: '📱📺', isNew: true, need: (_p, s, _a) => readAlongLines('', s).length ? null : 'This unit has no complete sentences to read yet.' },
   { id: 'keygrab', name: 'Keyword Grab', emoji: '🔑', tab: 'Listen', desc: 'Tsunagi reads the words, you repeat and clap 👏👏. Hear the KEYWORD? Grab the eraser! TV teams, pair duel or solo.', modes: '📺📱', isNew: true, need: p => p.filter(i => /^[A-Za-z][A-Za-z' -]*[A-Za-z]$/.test(i.w || '')).length >= 3 ? null : 'This game needs at least 3 words.' },
   { id: 'carwash', name: 'Colour Car Wash', emoji: '🚗', tab: 'Listen', desc: 'A dirty toy car drives in. Listen for the colour and tap the right paint bucket!', modes: '📱📺', isNew: true, need: () => { try { return /^#?\/?g[3-6]\//.test(window.location.hash) ? null : 'Colour Car Wash is for elementary school (Grades 3–6).'; } catch { return null; } } },
-  { id: 'numberworld', name: 'Little Number World', emoji: '🌱', tab: 'Listen', desc: '3D clay counting adventure! Baby Explorer (1–10) & Grade 3 “How many?” classroom activities (1–20).', modes: '📺📱', isNew: true, need: () => null },
+  { id: 'g3howmany', name: 'How Many? 3D', emoji: '🍎', tab: 'Speak', desc: 'Count 1–20 clay 3D objects and practise asking and answering “How many…?”. Classroom TV ready!', modes: '📺📱', isNew: true, need: g3Units(['u3'], 'How Many? 3D') },
+  { id: 'g3listenfind', name: 'Listen & Find 3D', emoji: '👂', tab: 'Listen', desc: 'Listen to the English quantity and find the matching group of 3D objects!', modes: '📺📱', isNew: true, need: g3Units(['u3', 'u5', 'u7', 'u8', 'u9'], 'Listen & Find 3D') },
+  { id: 'g3train', name: 'Number Train 1–20', emoji: '🚂', tab: 'Think!', desc: 'Order, missing-number, mixed, and listening challenges on the 1–20 Number Train.', modes: '📺📱', isNew: true, need: g3Units(['u3'], 'Number Train 1–20') },
+  { id: 'g3missingnum', name: 'Missing Number', emoji: '🧩', tab: 'Think!', desc: 'Find the missing number in 1–20 ordered or mixed sequences.', modes: '📺📱', isNew: true, need: g3Units(['u3'], 'Missing Number') },
+  { id: 'g3qa', name: 'How Many? Q&A', emoji: '💬', tab: 'Speak', desc: 'Pair and whole-class speaking practice: ask “How many…?” and swap roles!', modes: '📺📱', isNew: true, need: g3Units(['u3', 'u5', 'u8', 'u9'], 'How Many? Q&A') },
+  { id: 'g3fruitmarket', name: 'Fruit Market 3D', emoji: '🏪', tab: 'Speak', desc: '3D fruit shop role-play! Take turns as Shopkeeper and Customer asking “How many apples?”', modes: '📺📱', isNew: true, need: g3Units(['u5'], 'Fruit Market 3D') },
+  { id: 'g3shapes', name: 'Shape Counter 3D', emoji: '🔺', tab: 'Listen', desc: 'Count circles, triangles, squares and stars among up to 20 mixed 3D shapes!', modes: '📺📱', isNew: true, need: g3Units(['u7'], 'Shape Counter 3D') },
+  { id: 'g3treasure', name: 'Classroom Treasure Hunt', emoji: '✏️', tab: 'Listen', desc: 'Find and count hidden pencils, erasers, rulers, crayons and books among up to 20 objects!', modes: '📺📱', isNew: true, need: g3Units(['u8'], 'Classroom Treasure Hunt') },
   { id: 'balloon', name: 'Balloon Pop', emoji: '🎈', tab: 'Listen', desc: 'Pop the balloon you hear before it flies away.', modes: '📱📺', isNew: true, need: pics(4) },
   { id: 'whack', name: 'Whack-a-Word', emoji: '🔨', tab: 'Listen', desc: 'Moles pop up. Whack the one you hear!', modes: '📱📺', isNew: true, need: pics(4) },
   { id: 'karuta', name: 'Karuta Duel', emoji: '🎴', tab: 'Listen', desc: 'Two players. Be first to touch the card!', modes: '📱📺', isNew: true, need: pics(4) },

@@ -48,7 +48,10 @@ function CodeToggle({ on, set }: { on: boolean; set: (v: boolean) => void }) {
 const gc = (gid: string) => `var(--u-${gid})`;
 /** JHS-only activities are hidden on elementary unit pages. */
 const JHS_ONLY = new Set(['fsw', 'opinion', 'hotseat']);
-const HIDE_IF_UNUSED = new Set(['monkey', 'trace', 'bubbles', 'picletters', 'showdown', 'papercomic']); // shown only in units it fits
+const HIDE_IF_UNUSED = new Set([
+  'monkey', 'trace', 'bubbles', 'picletters', 'showdown', 'papercomic',
+  'g3howmany', 'g3listenfind', 'g3train', 'g3missingnum', 'g3qa', 'g3fruitmarket', 'g3shapes', 'g3treasure',
+]); // shown only in units it fits
 
 export function Home() {
   useHomeModern();
