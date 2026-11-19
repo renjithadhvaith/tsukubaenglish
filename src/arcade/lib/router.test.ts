@@ -18,6 +18,10 @@ describe("parseHash", () => {
     expect(parseHash("#/g7/%E3%81%82")).toEqual(["g7", "あ"]);
     expect(safeDecode("a%20b")).toBe("a b");
   });
+  it("strips hash query parameters such as ?view=projector", () => {
+    expect(parseHash("#/g5/u8/zombie?view=projector")).toEqual(["g5", "u8", "zombie"]);
+    expect(parseHash("#/g5/u8/zombie/?zombieView=projector")).toEqual(["g5", "u8", "zombie"]);
+  });
   it("a broken % does not throw (it used to crash the app)", () => {
     expect(() => parseHash("#/%")).not.toThrow();
     expect(parseHash("#/%")).toEqual(["%"]);

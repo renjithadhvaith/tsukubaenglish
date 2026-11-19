@@ -494,19 +494,25 @@ export function ZombieInstructionsScreen({
 
         <article className="zo-intro-card zo-intro-c4">
           <h3>
-            <span aria-hidden="true">⚡</span> 4. Power-Ups
-            <span className="zo-ja" lang="ja">パワーアップ</span>
+            <span aria-hidden="true">⚡</span> 4. Power-Up Shop (for Each Seat)
+            <span className="zo-ja" lang="ja">パワーアップショップ（せきごと）</span>
           </h3>
           <p>
-            Great English earns <b>⭐ Language Stars</b> and <b>⚡ Survival Energy</b> (zombies
-            earn <b>☣️ Outbreak Energy</b>). Ask your teacher to spend energy in the shop (max 2
-            items): <b>🛡️ Shield</b> (3⚡), <b>🧥 Cloak</b> (4⚡), <b>🧪 Antidote</b> (5⚡),{' '}
-            <b>❄️ Freeze</b> (5⚡) — or zombie powers <b>🦖 Roar</b> (3☣️), <b>🌫️ Spore Cloud</b>{' '}
-            (4☣️), <b>⚡ Rush</b> (5☣️).
+            Available in <b>all Zombie Outbreak modes</b>! Every desk has its own seat number.
+            Speaking English well earns <b>⭐ Stars</b> and <b>⚡ Survival Energy</b> (revealed
+            zombies earn <b>☣️ Outbreak Energy</b>). Ask your teacher to choose your seat in the
+            shop, buy an item (you can hold up to <b>2 items</b> at once), and press{' '}
+            <b>Activate</b> when you want to use it! Humans can buy <b>🛡️ Shield</b> (3⚡),{' '}
+            <b>🧥 Cloak</b> (4⚡), <b>🧪 Antidote</b> (5⚡), <b>❄️ Freeze</b> (5⚡). Revealed
+            zombies can buy <b>🦖 Roar</b> (3☣️), <b>🌫️ Spore Cloud</b> (4☣️), <b>⚡ Rush</b>{' '}
+            (5☣️). If a human is infected, their human energy and items reset to zero.
           </p>
           <p className="zo-ja-p" lang="ja">
-            上手に話すと <b>⭐ スター</b>と <b>⚡ サバイバルエネルギー</b>（ゾンビは{' '}
-            <b>☣️ アウトブレイクエネルギー</b>）がたまるよ。先生にたのんでショップで買おう（最大2つ）：人間は🛡️シールド・🧥クローク・🧪解毒薬・❄️フリーズ、ゾンビは🦖ロアー・🌫️スポアクラウド・⚡ラッシュ！
+            <b>すべてのモード</b>でつかえるよ！せき番号ごとにエネルギーがたまるよ。英語を上手に話すと
+            <b>⭐ スター</b>と<b>⚡ サバイバルエネルギー</b>（正体がばれたゾンビは
+            <b>☣️ アウトブレイクエネルギー</b>）をゲット！先生に自分のせきをえらんで買ってもらおう（持てるのは
+            <b>2つまで</b>）。買ったアイテムは、つかいたいときに先生に<b>Activate（はつどう）</b>をおしてもらうよ！
+            人間は🛡️シールド(3⚡)・🧥クローク(4⚡)・🧪解毒薬(5⚡)・❄️フリーズ(5⚡)、ゾンビは🦖ロアー(3☣️)・🌫️スポアクラウド(4☣️)・⚡ラッシュ(5☣️)。人間が感染すると、人間のエネルギーとアイテムはリセットされるよ。
           </p>
         </article>
 
@@ -712,6 +718,9 @@ export function ZombieOutbreak({
 
   // Teacher Host listener: respond to REQUEST_PUBLIC_STATE from newly opened/refreshed Projector windows
   // Projector-only listener: load immediately from PUBLIC_STORE_KEY, listen on BroadcastChannel & storage, and request fresh sync
+  const [hasLiveProjectorState, setHasLiveProjectorState] = useState<boolean>(() =>
+    !isProjectorOnly || !!store.get<PublicGameState | null>(PUBLIC_STORE_KEY, null)
+  );
   const [syncedPubState, setSyncedPubState] = useState<PublicGameState>(() =>
     isProjectorOnly
       ? store.get<PublicGameState | null>(PUBLIC_STORE_KEY, null) || pubState
@@ -720,6 +729,7 @@ export function ZombieOutbreak({
   useEffect(() => {
     if (!isProjectorOnly) {
       setSyncedPubState(pubState);
+      setHasLiveProjectorState(true);
       let hostCh: BroadcastChannel | null = null;
       try {
         if (typeof BroadcastChannel !== 'undefined') {
@@ -740,26 +750,42 @@ export function ZombieOutbreak({
 
     const loadFromStore = () => {
       const stored = store.get<PublicGameState | null>(PUBLIC_STORE_KEY, null);
-      if (stored) setSyncedPubState(stored);
+      if (stored) {
+        setSyncedPubState(stored);
+        setHasLiveProjectorState(true);
+      }
     };
     loadFromStore();
 
     let ch: BroadcastChannel | null = null;
+    const requestSync = () => {
+      try {
+        ch?.postMessage({ type: 'REQUEST_PUBLIC_STATE' });
+      } catch {
+        /* ignore */
+      }
+    };
     try {
       if (typeof BroadcastChannel !== 'undefined') {
         ch = new BroadcastChannel(PUBLIC_CHANNEL_NAME);
         ch.onmessage = ev => {
           if (ev?.data?.type === 'PUBLIC_STATE_SYNC' && ev.data.payload) {
             setSyncedPubState(ev.data.payload as PublicGameState);
+            setHasLiveProjectorState(true);
           }
         };
-        ch.postMessage({ type: 'REQUEST_PUBLIC_STATE' });
+        requestSync();
       }
     } catch {
       /* ignore */
     }
+    const retryId = window.setInterval(() => {
+      loadFromStore();
+      requestSync();
+    }, 1500);
     window.addEventListener('storage', loadFromStore);
     return () => {
+      window.clearInterval(retryId);
       window.removeEventListener('storage', loadFromStore);
       if (ch) ch.close();
     };
@@ -854,16 +880,29 @@ export function ZombieOutbreak({
     };
   }, [isProjectorOnly, syncedPubState, pubState]);
 
-  // If this window is Projector-Only, render ONLY the read-only ProjectorDisplay
+  // If this window is Projector-Only, render ONLY the read-only ProjectorDisplay (or a waiting banner until Teacher Console connects)
   if (isProjectorOnly) {
     return (
       <div className="zo-shell" data-testid="zo-projector-only-root">
-        <ProjectorDisplay
-          pub={syncedPubState}
-          tsuPose={tsuState.pose}
-          tsuMood={tsuState.mood}
-          tsuBubble={tsuState.bubble}
-        />
+        {!hasLiveProjectorState ? (
+          <section className="zo-projector zo-level-1 zo-waiting" data-testid="zo-projector-waiting">
+            <h2>📺 Waiting for Teacher Console…</h2>
+            <p>
+              Open <b>Zombie Outbreak</b> on the teacher window in this browser to connect the
+              classroom projector automatically.
+            </p>
+            <p lang="ja">
+              先生の画面で<b>ゾンビ・アウトブレイク</b>を開くと、自動的にプロジェクターに接続されます。
+            </p>
+          </section>
+        ) : (
+          <ProjectorDisplay
+            pub={syncedPubState}
+            tsuPose={tsuState.pose}
+            tsuMood={tsuState.mood}
+            tsuBubble={tsuState.bubble}
+          />
+        )}
       </div>
     );
   }
@@ -1041,6 +1080,8 @@ export function ZombieOutbreak({
 
   const handleOpenProjectorWindow = () => {
     try {
+      // Publish freshest sanitized PublicGameState BEFORE opening the projector window
+      publishPublicState(authState);
       const base = window.location.href.split('#')[0];
       const url = `${base}#/${ctx.gid}/${activeUnitId}/zombie?view=projector`;
       window.open(url, 'zombie_projector_window', 'width=1100,height=780');
@@ -1812,6 +1853,33 @@ export function ZombieOutbreak({
             {/* Step C: Power-Up Shop & Activation */}
             {selectedShopSeat && (
               <div className="zo-card-box" data-testid="zo-powerup-shop">
+                <details className="zo-shop-help" data-testid="zo-shop-help">
+                  <summary>❓ How does the Power-Up Shop work? · ショップのつかいかた</summary>
+                  <ul>
+                    <li>
+                      <b>All game modes / 全モード共通:</b> Works in Classic, Antidote Challenge,
+                      and Score Attack. Each desk has a seat number.
+                      <span lang="ja"> どのモードでも、せき番号ごとにエネルギーとアイテムを管理します。</span>
+                    </li>
+                    <li>
+                      <b>Teacher-operated / 先生が操作:</b> Students earn ⚡ Survival Energy (humans)
+                      or ☣️ Outbreak Energy (revealed zombies) by speaking English, then ask the
+                      teacher to pick their seat and buy/activate items.
+                      <span lang="ja"> 生徒は英語を話してエネルギーをため、先生にせきをえらんで購入・発動してもらいます。</span>
+                    </li>
+                    <li>
+                      <b>Max 2 items / 最大2つ:</b> Bought items go into the seat’s backpack
+                      (up to 2). Press <b>Activate</b> to use a stored item.
+                      <span lang="ja"> 買ったアイテムはバッグに入ります（2つまで）。つかうときに「Activate」をおします。</span>
+                    </li>
+                    <li>
+                      <b>Role rules / 役割ルール:</b> Humans buy human items (⚡); revealed zombies
+                      buy zombie items (☣️). If a human gets infected, their human energy and items
+                      are cleared.
+                      <span lang="ja"> 人間は⚡アイテム、正体がばれたゾンビは☣️アイテムを買えます。感染すると人間のエネルギーとアイテムは消えます。</span>
+                    </li>
+                  </ul>
+                </details>
                 <div className="zo-section-row">
                   <label>
                     <b>⚡ Power-Up Shop for Seat: </b>

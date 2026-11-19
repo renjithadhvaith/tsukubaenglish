@@ -1126,7 +1126,9 @@ export function IbarakiForest({ ctx }: { ctx: GameCtx }) {
               <span className="ib-card-inner">
                 <span className="ib-card-face ib-front">
                   <Pic p={c.p} w={c.w} />
-                  {showWords && <small>{c.w}</small>}
+                  {showWords && (
+                    <small className={c.w.length >= 13 ? "ib-word-long" : undefined}>{c.w}</small>
+                  )}
                 </span>
                 <span className="ib-card-face ib-back" aria-hidden="true">
                   {isOni ? (
@@ -1145,7 +1147,7 @@ export function IbarakiForest({ ctx }: { ctx: GameCtx }) {
                       </span>
                       <span className="ib-back-step">👣</span>
                       <b>SAFE</b>
-                      <small>{c.w}</small>
+                      <small className={c.w.length >= 13 ? "ib-word-long" : undefined}>{c.w}</small>
                     </>
                   )}
                 </span>

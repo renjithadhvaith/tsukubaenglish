@@ -920,6 +920,49 @@
   }
 }
 
+.zo-waiting {
+  text-align: center;
+  padding: 36px 20px;
+}
+
+.zo-waiting h2 {
+  margin: 0 0 10px;
+  font-size: 1.45rem;
+  font-weight: 900;
+  color: #0f172a;
+}
+
+.zo-waiting p {
+  margin: 0 0 8px;
+  font-size: 0.98rem;
+  color: #334155;
+}
+
+.zo-shop-help {
+  background: #f1f5f9;
+  border: 1.5px solid #cbd5e1;
+  border-radius: 12px;
+  padding: 8px 12px;
+  margin-bottom: 10px;
+  font-size: 0.86rem;
+  color: #1e293b;
+}
+
+.zo-shop-help summary {
+  cursor: pointer;
+  font-weight: 800;
+  color: #0f172a;
+}
+
+.zo-shop-help ul {
+  margin: 8px 0 2px;
+  padding-left: 18px;
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+  line-height: 1.4;
+}
+
 @media (prefers-reduced-motion: reduce) {
   .zo-projector,
   .zo-meter-fill,
