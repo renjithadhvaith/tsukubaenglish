@@ -10,8 +10,8 @@ import { useStudentPreview } from '../lib/view';
 import { fullText } from './drawmode';
 
 const root = () => (typeof document !== 'undefined' ? document.documentElement : null);
-const isModeBtn = (el: any) => !!el && el.matches && el.matches('.u-tools button') && /TV mode|tablet mode/i.test(el.getAttribute('aria-label') || '');
-function setLaptop(on: boolean) { const r = root(); if (!r) return; r.classList.toggle('ua-laptop', on); store.set('laptop', on); }
+const isModeBtn = (el: any) => !!el && el.matches && el.matches('.u-tools button') && (el.hasAttribute('data-ua-modebtn') || /TV mode|tablet|laptop mode/i.test(el.getAttribute('aria-label') || ''));
+function setLaptop(on: boolean) { const r = root(); if (!r) return; r.classList.toggle('ua-laptop', on); store.set('laptop', on); try { window.dispatchEvent(new CustomEvent('ua-laptop', { detail: on })); } catch { /* ignore */ } }
 function applyLang() { const r = root(); if (r) r.classList.toggle('ua-en-only', store.get<string>('lang', 'both') === 'en'); }
 (function start() {
   if (typeof document === 'undefined') return;
@@ -29,8 +29,6 @@ function applyLang() { const r = root(); if (r) r.classList.toggle('ua-en-only',
     + '.ua-howto-body ol{margin:.4rem 0 .4rem 1.6rem;padding:0;list-style:decimal;font-weight:600}.ua-howto-body li{margin:.3rem 0;padding-left:.2rem}.ua-howto-body li::marker{font-weight:800}.ua-howto-body p{margin:.4rem 0}.ua-problem{margin-top:.7rem;padding:.6rem .8rem;border:3px dashed #E03131;border-radius:12px}.ua-problem pre{white-space:pre-wrap;font-size:.8rem;max-height:9rem;overflow:auto;margin:.3rem 0}'
     + '.ua-detinfo summary{cursor:pointer}.ua-detinfo ul{margin:.4rem 0 .4rem 1.4rem;padding:0;list-style:disc;font-weight:600}.ua-detinfo li{margin:.3rem 0}.ua-detinfo p{margin:.4rem 0}'
     + '@media (max-width:899px){.ua-btag{display:none}}@media (max-width:519px){.ua-bwho{display:none}.ua-brand{font-size:1.2rem!important}}'
-    + 'html.ua-laptop .u-tools button[title="My Tablet mode"]{font-size:0!important;position:relative}'
-    + 'html.ua-laptop .u-tools button[title="My Tablet mode"]::after{content:"💻";position:absolute;inset:0;display:grid;place-items:center;font-size:1.25rem;line-height:1;font-family:var(--u-emoji)}'
     + 'html.ua-laptop{font-size:112.5%}html.ua-laptop .mm{max-width:1000px}'
     + '.ua-langbar{display:flex;justify-content:flex-end;margin:0 0 .4rem}'
     + 'html:not(.ua-teacher) [data-ua-stats]{display:none!important}'
@@ -83,4 +81,4 @@ export function LangToggle() {
   useEffect(() => { applyLang(); }, [en]);
   return <button className="u-btn ua-lang" aria-pressed={!en} title={en ? 'English only' : '日本語の説明 ON'} onClick={() => { const n = !en; store.set('lang', n ? 'en' : 'both'); setEn(n); applyLang(); }}>{en ? 'A English only' : 'あ 日本語 ON'}</button>;
 }
-export const SCREEN_HELP = 'Screen button (top right): 📱 tablet → 💻 laptop → 📺 TV';
+export const SCREEN_HELP = 'Screen button (top right): 📱 tablet / phone → 💻 laptop → 📺 TV';

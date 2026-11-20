@@ -278,7 +278,7 @@ export function FortunatelyGame({ ctx }: { ctx: GameCtx }) {
 const WH = ['Who', 'What', 'Where', 'When', 'Why'] as const;
 const AUX = ['Be', 'Can', 'Do'] as const;
 type PromptCat = typeof WH[number] | typeof AUX[number] | 'Mystery';
-type MSMode = 'classic' | 'freeze' | 'mystery' | 'speed' | 'lateral';
+type MSMode = 'classic' | 'potato' | 'freeze' | 'mystery' | 'speed' | 'lateral';
 type MSPhase = 'ready' | 'pass' | 'wizard' | 'answer' | 'freeze';
 /* the way the teacher calls it: "Question word: Where" / "Verb: Can" */
 const catLabel = (c: string) => ((WH as readonly string[]).includes(c) ? 'Question word: ' + c : (AUX as readonly string[]).includes(c) ? 'Verb: ' + c : c);
@@ -347,6 +347,237 @@ const MYSTERY_PROMPTS = [
 ];
 const MYSTERY_FALLBACK = ['apple', 'pencil', 'eraser', 'ball', 'hat', 'book'].map(w => ({ w, p: '' }));
 
+/* =====================================================================
+   🥔 HOT POTATO: a mode of Magic Stick. A real object is passed around the room; when the beep sounds, the student
+   holding it asks the ALT a question using a word on the chalkboard. Optional 2nd potato: its holder ANSWERS.
+   Setup: difficulty, question words with COUNTS (a word is used up after its count, so nobody repeats the same word),
+   topic, game time, and the random beep range (min–max seconds).
+   ===================================================================== */
+type PotDiff = 'basic' | 'inter' | 'adv' | 'custom';
+const PW_BASE = ['is', 'are', 'be', 'do', 'does', 'did', 'can', 'have', 'has', 'would', 'who', 'what', 'where', 'when', 'why', 'how', 'how much', 'how many'];
+const PW_PRESET: Record<'basic' | 'inter' | 'adv', string[]> = {
+  basic: ['be', 'do', 'can', 'who', 'what', 'where'],
+  inter: ['be', 'do', 'does', 'can', 'who', 'what', 'where', 'when', 'why'],
+  adv: ['be', 'do', 'does', 'did', 'can', 'have', 'who', 'what', 'where', 'when', 'why', 'how'],
+};
+const PW_TOPICS = ['No topic', 'School', 'Sports', 'Movies', 'Seasons', 'Food', 'TV', 'Video Games', 'Summer Vacation', 'Winter Vacation', 'The Future', 'Animals', 'Travel', 'Music', 'Hobbies', 'Family', 'Friends', 'Weather', 'Shopping'];
+const POT_KEY = 'ms.potato';
+const wordShow = (w: string) => (w === 'be' ? 'be (is / are)' : w);
+const mmss2 = (n: number) => Math.floor(n / 60) + ':' + String(n % 60).padStart(2, '0');
+const clampN = (v: any, lo: number, hi: number, d: number) => { const n = parseInt(String(v), 10); return Number.isFinite(n) ? Math.max(lo, Math.min(hi, n)) : d; };
+
+function PotatoMode({ ctx }: { ctx: GameCtx }) {
+  const sv: any = useRef(store.get<any>(POT_KEY, {}) || {}).current;
+  const [diff, setDiff] = useState<PotDiff>(['basic', 'inter', 'adv', 'custom'].includes(sv.d) ? sv.d : 'adv');
+  const [xw, setXw] = useState<string[]>(Array.isArray(sv.xw) ? sv.xw.filter((x: any) => typeof x === 'string').slice(0, 12) : []);
+  const [words, setWords] = useState<{ w: string; n: number }[]>(() => (Array.isArray(sv.w) && sv.w.length ? sv.w.filter((x: any) => x && typeof x.w === 'string').map((x: any) => ({ w: x.w, n: clampN(x.n, 1, 9, 2) })) : PW_PRESET.adv.map(w => ({ w, n: 2 }))));
+  const [xt, setXt] = useState<string[]>(Array.isArray(sv.xt) ? sv.xt.filter((x: any) => typeof x === 'string').slice(0, 8) : []);
+  const [topic, setTopic] = useState<string>(typeof sv.t === 'string' ? sv.t : 'No topic');
+  const [mins, setMins] = useState<number>([1, 2, 3, 5, 10].includes(sv.m) ? sv.m : 3);
+  const [custMin, setCustMin] = useState<string>(typeof sv.cm === 'string' ? sv.cm : '');
+  const [tLo, setTLo] = useState<string>(typeof sv.lo === 'string' ? sv.lo : '2');
+  const [tHi, setTHi] = useState<string>(typeof sv.hi === 'string' ? sv.hi : '10');
+  const [second, setSecond] = useState<boolean>(!!sv.s2);
+  const [newW, setNewW] = useState(''); const [newT, setNewT] = useState('');
+  const [phase, setPhase] = useState<'setup' | 'ready' | 'passing' | 'stop' | 'done'>('setup');
+  const [left, setLeft] = useState(0);
+  const [counts, setCounts] = useState<Record<string, number>>({});
+  const [log, setLog] = useState<string[]>([]);
+  const [msg, setMsg] = useState('');
+  const [endWhy, setEndWhy] = useState<'time' | 'words' | 'stopped'>('time');
+  const tGame = useRef<any>(null); const tPot = useRef<any>(null);
+  useEffect(() => () => { clearInterval(tGame.current); clearTimeout(tPot.current); }, []);
+  useEffect(() => { store.set(POT_KEY, { d: diff, xw, w: words, xt, t: topic, m: mins, cm: custMin, lo: tLo, hi: tHi, s2: second }); }, [diff, xw, words, xt, topic, mins, custMin, tLo, tHi, second]);
+
+  const chips = [...PW_BASE, ...xw];
+  const picked = (w: string) => words.some(x => x.w === w);
+  const sortWords = (a: { w: string; n: number }[]) => a.slice().sort((x, y) => chips.indexOf(x.w) - chips.indexOf(y.w));
+  const setPreset = (d: PotDiff) => { setDiff(d); if (d !== 'custom') setWords(PW_PRESET[d].map(w => ({ w, n: 2 }))); };
+  const toggleWord = (w: string) => { setDiff('custom'); setWords(l => (l.some(x => x.w === w) ? l.filter(x => x.w !== w) : sortWords([...l, { w, n: 2 }]))); };
+  const bump = (w: string, d: number) => setWords(l => l.map(x => (x.w === w ? { ...x, n: Math.max(1, Math.min(9, x.n + d)) } : x)));
+  const addWord = () => {
+    const t = newW.trim().toLowerCase().slice(0, 24); if (!t) return; setNewW('');
+    if (!chips.includes(t)) setXw(x => [...x, t]);
+    setDiff('custom'); setWords(l => (l.some(x => x.w === t) ? l : [...l, { w: t, n: 2 }]));
+  };
+  const addTopic = () => { const t = newT.trim().slice(0, 24); if (!t) return; setNewT(''); if (![...PW_TOPICS, ...xt].includes(t)) setXt(x => [...x, t]); setTopic(t); };
+
+  const endGame = (why: 'time' | 'words' | 'stopped') => { clearInterval(tGame.current); clearTimeout(tPot.current); setEndWhy(why); setPhase('done'); sfx.boom(); if (why === 'time') say('Time!'); };
+  const start = () => {
+    if (!words.length) { setMsg('Pick at least one question word.'); return; }
+    clearInterval(tGame.current); clearTimeout(tPot.current);
+    const total = (custMin.trim() ? clampN(custMin, 1, 60, mins) : mins) * 60;
+    setCounts(Object.fromEntries(words.map(x => [x.w, x.n]))); setLog([]); setMsg('');
+    let g = total; setLeft(g); setPhase('ready'); sfx.coin();
+    tGame.current = setInterval(() => { g -= 1; if (g <= 0) { setLeft(0); endGame('time'); } else setLeft(g); }, 1000);
+  };
+  const passIt = () => {
+    clearTimeout(tPot.current);
+    const lo = clampN(tLo, 1, 120, 2); const hi = Math.max(lo, clampN(tHi, 1, 120, 10));
+    const ms = (lo + Math.random() * (hi - lo)) * 1000;
+    setMsg(''); setPhase('passing'); sfx.roll(1.1);
+    tPot.current = setTimeout(() => { setPhase('stop'); sfx.boom(); say('Stop!'); }, ms);
+  };
+  const spendWord = (w: string) => {
+    if (phase !== 'stop' || (counts[w] || 0) <= 0) return;
+    const nc = { ...counts, [w]: counts[w] - 1 };
+    setCounts(nc); setLog(l => [...l, w]); sfx.coin();
+    setMsg('✅ ' + wordShow(w) + '…  (' + nc[w] + ' left)');
+    if (Object.values(nc).every(v => v <= 0)) { endGame('words'); return; }
+    setPhase('ready');
+  };
+  const board = (clickable: boolean) => (
+    <div style={{ background: '#1f4d3a', color: '#f4f1e6', border: '6px solid #8a5a2b', borderRadius: 16, padding: '.7rem .8rem', textAlign: 'center' }}>
+      <div style={{ fontWeight: 800, fontSize: '.9rem', opacity: .85, marginBottom: '.4rem' }}>✏️ Chalkboard{topic !== 'No topic' ? ' · Topic: ' + topic : ''}</div>
+      <div style={{ display: 'flex', flexWrap: 'wrap', gap: '.45rem', justifyContent: 'center' }}>
+        {words.map(x => {
+          const c = counts[x.w] ?? x.n; const out = c <= 0;
+          return (
+            <button key={x.w} disabled={!clickable || out} onClick={() => spendWord(x.w)} aria-label={wordShow(x.w) + ', ' + c + ' left'}
+              style={{ font: 'inherit', fontWeight: 800, fontSize: 'clamp(1.1rem,3.6vw,1.7rem)', padding: '.2rem .8rem', borderRadius: 999, cursor: clickable && !out ? 'pointer' : 'default', color: out ? '#9fb5a9' : '#1f4d3a', background: out ? 'transparent' : '#f4f1e6', border: '2px dashed ' + (out ? '#9fb5a9' : '#f4f1e6'), textDecoration: out ? 'line-through' : 'none', opacity: out ? .6 : 1 }}>
+              {wordShow(x.w)} <span style={{ fontSize: '.6em', letterSpacing: '.05em' }}>{'●'.repeat(Math.max(0, c)) + '○'.repeat(Math.max(0, x.n - Math.max(0, c)))}</span>
+            </button>
+          );
+        })}
+      </div>
+    </div>
+  );
+
+  if (phase === 'setup') {
+    return (
+      <div className="act-card">
+        <h3>Difficulty</h3>
+        <div className="la-chips" style={{ flexWrap: 'wrap' }}>
+          {([['basic', 'Basic'], ['inter', 'Intermediate'], ['adv', 'Advanced'], ['custom', 'Custom']] as const).map(([k, l]) => <button key={k} className={'u-chip' + (diff === k ? ' on' : '')} aria-pressed={diff === k} onClick={() => setPreset(k)}>{l}</button>)}
+        </div>
+
+        <h3 style={{ marginTop: '1rem' }}>Question words &amp; counts</h3>
+        <p className="u-muted u-small">Tap a word to put it on the chalkboard. The number is how many times it can be used, so students cannot keep using the same word.</p>
+        <div className="la-chips" style={{ flexWrap: 'wrap' }}>
+          {chips.map(w => <button key={w} className={'u-chip' + (picked(w) ? ' on' : '')} aria-pressed={picked(w)} onClick={() => toggleWord(w)}>{wordShow(w)}</button>)}
+        </div>
+        <div className="u-row" style={{ marginTop: '.5rem' }}>
+          <input type="text" value={newW} maxLength={24} placeholder="Add your own prompt…" aria-label="Add your own prompt" onChange={e => setNewW(e.target.value)} onKeyDown={e => { if (e.key === 'Enter') addWord(); }} style={{ flex: 1, minWidth: 0 }} />
+          <button className="u-btn" onClick={addWord}>＋ Add</button>
+        </div>
+        <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit,minmax(11rem,1fr))', gap: '.5rem', marginTop: '.6rem' }}>
+          {words.map(x => (
+            <div key={x.w} className="u-row" style={{ justifyContent: 'space-between', gap: '.3rem', padding: '.3rem .6rem', borderRadius: 14, border: '2px solid var(--u-line)' }}>
+              <b>{wordShow(x.w)}</b>
+              <span className="u-row" style={{ gap: '.25rem' }}>
+                <button className="u-btn" aria-label={'Fewer ' + x.w} onClick={() => bump(x.w, -1)}>−</button>
+                <b style={{ minWidth: '1.4rem', textAlign: 'center' }}>{x.n}</b>
+                <button className="u-btn" aria-label={'More ' + x.w} onClick={() => bump(x.w, 1)}>＋</button>
+                <button className="u-btn" aria-label={'Remove ' + x.w} onClick={() => toggleWord(x.w)}>✕</button>
+              </span>
+            </div>
+          ))}
+        </div>
+
+        <h3 style={{ marginTop: '1rem' }}>Topic</h3>
+        <div className="la-chips" style={{ flexWrap: 'wrap' }}>
+          {[...PW_TOPICS, ...xt].map(t => <button key={t} className={'u-chip' + (topic === t ? ' on' : '')} aria-pressed={topic === t} onClick={() => setTopic(t)}>{t}</button>)}
+        </div>
+        <div className="u-row" style={{ marginTop: '.5rem' }}>
+          <input type="text" value={newT} maxLength={24} placeholder="Add your own topic…" aria-label="Add your own topic" onChange={e => setNewT(e.target.value)} onKeyDown={e => { if (e.key === 'Enter') addTopic(); }} style={{ flex: 1, minWidth: 0 }} />
+          <button className="u-btn" onClick={addTopic}>＋ Add</button>
+        </div>
+
+        <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit,minmax(15rem,1fr))', gap: '1rem', marginTop: '1rem' }}>
+          <div>
+            <h3>Game time</h3>
+            <div className="la-chips" style={{ flexWrap: 'wrap' }}>
+              {[1, 2, 3, 5, 10].map(m => <button key={m} className={'u-chip' + (!custMin.trim() && mins === m ? ' on' : '')} onClick={() => { setMins(m); setCustMin(''); }}>{m} min</button>)}
+              <input type="text" inputMode="numeric" value={custMin} placeholder="Custom (min)" aria-label="Custom minutes" onChange={e => setCustMin(e.target.value.replace(/\D/g, '').slice(0, 2))} style={{ width: '8rem' }} />
+            </div>
+            <p className="la-q" style={{ margin: '.4rem 0 0' }}>{mmss2((custMin.trim() ? clampN(custMin, 1, 60, mins) : mins) * 60)}</p>
+          </div>
+          <div>
+            <h3>Magic Stick timer</h3>
+            <p className="u-muted u-small">The beep comes at a random moment between:</p>
+            <div className="u-row" style={{ gap: '.4rem' }}>
+              <input type="text" inputMode="numeric" value={tLo} aria-label="Shortest seconds" onChange={e => setTLo(e.target.value.replace(/\D/g, '').slice(0, 3))} style={{ width: '4.5rem', textAlign: 'center' }} />
+              <span>–</span>
+              <input type="text" inputMode="numeric" value={tHi} aria-label="Longest seconds" onChange={e => setTHi(e.target.value.replace(/\D/g, '').slice(0, 3))} style={{ width: '4.5rem', textAlign: 'center' }} />
+              <span>seconds</span>
+            </div>
+          </div>
+        </div>
+
+        <div style={{ marginTop: '1rem' }}>
+          <button className={'u-chip' + (second ? ' on' : '')} aria-pressed={second} onClick={() => setSecond(v => !v)}>🥕 Challenge: a 2nd potato (its holder ANSWERS)</button>
+        </div>
+        {msg && <p className="la-best">{msg}</p>}
+        <div className="u-row" style={{ justifyContent: 'center', marginTop: '1rem' }}>
+          <button className="u-btn u-main u-big-btn" onClick={start}>▶️ Start the game</button>
+        </div>
+        <details style={{ marginTop: '.8rem' }}>
+          <summary style={{ cursor: 'pointer', fontWeight: 800 }}>How to play</summary>
+          <ol style={{ margin: '.4rem 0 0 1.4rem' }}>
+            <li>Students pass a real object (a ball, a soft toy…) around the room.</li>
+            <li>When the beep sounds, the student holding the 🥔 asks the ALT a question, using a word on the chalkboard.</li>
+            <li>Tap the word they used. Each word can only be used the number of times shown, so students must pick different words.</li>
+            <li>Challenge: add a second 🥕 potato. Its holder has to ANSWER the question.</li>
+          </ol>
+        </details>
+      </div>
+    );
+  }
+
+  if (phase === 'done') {
+    const tally: Record<string, number> = {}; log.forEach(w => { tally[w] = (tally[w] || 0) + 1; });
+    return (
+      <div className="act-card" style={{ textAlign: 'center' }}>
+        <p className="la-q" style={{ fontSize: 'clamp(1.8rem,6vw,3rem)' }}>{endWhy === 'words' ? '🎉 Every word was used!' : endWhy === 'stopped' ? '🛑 Game stopped' : '⏱️ Time!'}</p>
+        <p className="la-q">🥔 Questions asked: <b>{log.length}</b></p>
+        {log.length > 0 && <div className="la-chips" style={{ justifyContent: 'center', flexWrap: 'wrap' }}>{Object.keys(tally).map(w => <span key={w} className="u-pill">{wordShow(w)} × {tally[w]}</span>)}</div>}
+        <div className="u-row" style={{ justifyContent: 'center', gap: '.6rem', flexWrap: 'wrap', marginTop: '.8rem' }}>
+          <button className="u-btn u-main" onClick={start}>🔁 Play again (same settings)</button>
+          <button className="u-btn" onClick={() => setPhase('setup')}>⚙️ Settings</button>
+          <button className="u-btn" disabled={log.length < 1} onClick={() => ctx.finish(Math.min(log.length, 10), 10, { title: log.length + (log.length === 1 ? ' hot-potato question!' : ' hot-potato questions!') })}>Finish</button>
+        </div>
+      </div>
+    );
+  }
+
+  const nLeft = Object.values(counts).reduce((a, b) => a + Math.max(0, b), 0);
+  return (
+    <div>
+      <div className={'la-timer' + (left <= 10 ? ' switch' : '')}>
+        <span className="la-big">⏱️ {mmss2(left)}</span>
+        <span className="u-muted">Questions: <b>{log.length}</b> · Words left: <b>{nLeft}</b></span>
+      </div>
+      <div className="act-card" style={{ textAlign: 'center' }}>
+        {phase === 'ready' && (
+          <>
+            {msg && <p className="la-best">{msg}</p>}
+            <p className="u-muted">Pass a real object around the room. Students, hold on tight!</p>
+            <button className="u-btn u-main u-big-btn" onClick={passIt}>🥔 Pass the potato!</button>
+          </>
+        )}
+        {phase === 'passing' && (
+          <>
+            <div style={{ fontSize: '4.5rem', animation: 'act-pulse 0.6s infinite' }}>{second ? '🥔🥕' : '🥔'}</div>
+            <p className="la-q">Pass it fast…</p>
+          </>
+        )}
+        {phase === 'stop' && (
+          <>
+            <p className="la-q" style={{ fontSize: 'clamp(2rem,7vw,3.4rem)', color: '#E03131' }}>🛑 STOP!</p>
+            <p className="la-q" style={{ fontSize: 'clamp(1.2rem,4vw,1.9rem)' }}>{second ? '🥔 holder ASKS · 🥕 holder ANSWERS' : '🥔 holder asks the ALT a question'}</p>
+            <p className="u-muted">Use a word from the chalkboard. Tap the word they used.</p>
+            <button className="u-btn" onClick={() => { setMsg('Passing again (no word counted)'); setPhase('ready'); }}>⏭️ Skip, pass again</button>
+          </>
+        )}
+      </div>
+      {board(phase === 'stop')}
+      <div className="u-row" style={{ justifyContent: 'center', marginTop: '.8rem' }}>
+        <button className="u-btn" onClick={() => endGame('stopped')}>🛑 End game</button>
+      </div>
+    </div>
+  );
+}
+
 export function MagicStick({ ctx }: { ctx: GameCtx }) {
   const vocab = useMemo(() => {
     const seen = new Set<string>();
@@ -375,6 +606,14 @@ export function MagicStick({ ctx }: { ctx: GameCtx }) {
   const [peek, setPeek] = useState(false);
   const [mQs, setMQs] = useState<{ q: string }[]>([]);
   const [mq, setMq] = useState('');
+  /* v-limits: a word (Who, Can …) can only be used a few times per round, and a Wizard has to try a NEW word each turn,
+     so the same question word is not used again and again */
+  const [lim, setLim] = useState<number>(() => { const n = Number(store.get('ms.lim', 2)); return n >= 0 && n <= 3 ? n : 2; }); /* 0 = off */
+  const [stuLim, setStuLim] = useState<boolean>(() => store.get('ms.stu', true) !== false);
+  const [used, setUsed] = useState<Record<string, number>>({});
+  const [stuUsed, setStuUsed] = useState<Record<number, string[]>>({});
+  const [lastWord, setLastWord] = useState('');
+  const [note, setNote] = useState('');
   const tPass = useRef<any>(null);
   const tSpeed = useRef<any>(null);
   const spent = useRef<Set<number>>(new Set()); /* students who already had a turn: everybody gets one before repeats */
@@ -393,7 +632,19 @@ export function MagicStick({ ctx }: { ctx: GameCtx }) {
     setMQs(shuffle(MYSTERY_PROMPTS).slice(0, 5));
   };
 
+  const newRound = () => { setUsed({}); setStuUsed({}); setLastWord(''); setNote(''); };
+  /* why a word cannot be called right now ('' = free) */
+  const blockedWhy = (w: string): '' | 'full' | 'wiz' | 'last' => {
+    if (mode === 'mystery') return '';
+    if (lim && (used[w] || 0) >= lim) return 'full';
+    if (stuLim && wizardNo != null && (stuUsed[wizardNo] || []).includes(w)) return 'wiz';
+    if (lim && w === lastWord) return 'last';
+    return '';
+  };
+  const WHY_TXT = { full: 'Used up this round', wiz: 'This Wizard already used it', last: 'Just used: pick a different word' } as const;
+
   const chooseMode = (m: MSMode) => {
+    newRound();
     clearInterval(tPass.current); clearInterval(tSpeed.current);
     setMode(m); setPhase('ready'); setWizardNo(null); setTargetNo(null);
     setSpeedState('idle'); setSpeedLeft(0); setTwist(''); setShowHint(false); setPeek(false);
@@ -420,7 +671,7 @@ export function MagicStick({ ctx }: { ctx: GameCtx }) {
 
   const startSpeed = () => {
     clearInterval(tSpeed.current); clearInterval(tPass.current);
-    spent.current.clear();
+    spent.current.clear(); newRound();
     setPairs(0); setCombo(0); setTargetNo(null);
     setWizardNo(pickStudent(null)); setPhase('wizard');
     let left = 60; setSpeedLeft(60); setSpeedState('run');
@@ -445,7 +696,19 @@ export function MagicStick({ ctx }: { ctx: GameCtx }) {
   };
 
   const callCategory = (c?: PromptCat) => {
-    const chosen: PromptCat = c || (mode === 'mystery' ? 'Mystery' : rand([...WH, ...AUX] as PromptCat[]));
+    let chosen: PromptCat;
+    if (c) {
+      const why = c === 'Mystery' ? '' : blockedWhy(c);
+      if (why) { setNote('🚫 ' + c + ': ' + WHY_TXT[why] + '. Pick another word!'); sfx.bad(); return; }
+      chosen = c;
+    } else if (mode === 'mystery') chosen = 'Mystery';
+    else {
+      const all = [...WH, ...AUX] as PromptCat[];
+      const free = all.filter(w => !blockedWhy(w));
+      if (free.length) { chosen = rand(free); setNote(''); }
+      else { newRound(); chosen = rand(all); setNote('🎉 Every word was used. New round!'); }
+    }
+    if (c) setNote('');
     pickExample(chosen);
     if (chosen === 'Mystery' && !mystery) newMystery();
     if (chosen !== 'Mystery') say(catLabel(chosen));
@@ -453,6 +716,11 @@ export function MagicStick({ ctx }: { ctx: GameCtx }) {
   };
 
   const pointAt = () => {
+    if (phase === 'wizard' && cat && cat !== 'Mystery' && mode !== 'mystery') { /* the question is being asked: count this word */
+      setUsed(u => ({ ...u, [cat]: (u[cat] || 0) + 1 }));
+      if (wizardNo != null) setStuUsed(s => ({ ...s, [wizardNo]: [...(s[wizardNo] || []), cat] }));
+      setLastWord(cat);
+    }
     const t = pickStudent(wizardNo);
     setTargetNo(t); setPhase('answer');
     sfx.tick(); say(`Number ${t}!`);
@@ -490,6 +758,7 @@ export function MagicStick({ ctx }: { ctx: GameCtx }) {
           'The screen calls only the category (“Question word: Where”). The Wizard makes up the question; 💡 shows an example if they are stuck.',
           'Freeze Spell mode: an incomplete answer = freeze until a friend helps fix the sentence.',
           'Mystery Box: put a real object in a bag. The screen hides its suggestion; tap “Teacher peek” only for yourself.',
+          'Word limits: each question word can be used only 1–3 times per round (the dots show how many are left), and a Wizard must try a new word each turn. Used words turn grey. Tap 🔄 New round to reset.',
         ],
         steps: [
           ['Setup', '1 min', 'Students stand or sit in a circle / rows. One decorated stick ready. Class size set on screen.'],
@@ -513,13 +782,14 @@ export function MagicStick({ ctx }: { ctx: GameCtx }) {
 
       {/* Mode picker */}
       <div className="u-row" style={{ flexWrap: 'wrap', gap: '.4rem', justifyContent: 'center', marginBottom: '.6rem' }}>
-        {(['classic', 'freeze', 'mystery', 'speed', 'lateral'] as const).map(m => (
+        {(['classic', 'potato', 'freeze', 'mystery', 'speed', 'lateral'] as const).map(m => (
           <button key={m} className={'u-chip' + (mode === m ? ' on' : '')} onClick={() => chooseMode(m)}>
-            {m === 'classic' ? '🪄 Classic' : m === 'freeze' ? '❄️ Freeze Spell' : m === 'mystery' ? '🎁 Mystery Box' : m === 'speed' ? '⏱️ Speed Round' : '🌀 Lateral'}
+            {m === 'classic' ? '🪄 Classic' : m === 'potato' ? '🥔 Hot Potato' : m === 'freeze' ? '❄️ Freeze Spell' : m === 'mystery' ? '🎁 Mystery Box' : m === 'speed' ? '⏱️ Speed Round' : '🌀 Lateral'}
           </button>
         ))}
       </div>
 
+      {mode === 'potato' ? <PotatoMode ctx={ctx} /> : (<>
       {mode === 'speed' && speedState !== 'idle' && (
         <div className={'la-timer' + (speedState === 'run' && speedLeft <= 5 ? ' switch' : '')}>
           <span className="la-big">⏱️ {speedState === 'run' ? speedLeft + 's' : 'TIME!'}</span>
@@ -558,9 +828,27 @@ export function MagicStick({ ctx }: { ctx: GameCtx }) {
       {/* Category (the teacher's call) + optional example */}
       <div className="act-card">
         <h3 style={{ textAlign: 'center' }}>Spell Book — call a category</h3>
+        {mode !== 'mystery' ? (
+          <div className="u-row" style={{ justifyContent: 'center', gap: '.5rem', flexWrap: 'wrap', marginBottom: '.5rem' }}>
+            <span className="u-sel" role="group" aria-label="How many times each word can be used">
+              🔒 Each word
+              {[1, 2, 3, 0].map(n => <button key={n} className={'u-chip' + (lim === n ? ' on' : '')} aria-pressed={lim === n} onClick={() => { setLim(n); store.set('ms.lim', n); }}>{n === 0 ? 'No limit' : n + '×'}</button>)}
+            </span>
+            <button className={'u-chip' + (stuLim ? ' on' : '')} aria-pressed={stuLim} onClick={() => { const v = !stuLim; setStuLim(v); store.set('ms.stu', v); }}>👤 New word for each Wizard</button>
+            <button className="u-btn" onClick={newRound}>🔄 New round</button>
+          </div>
+        ) : <p className="u-muted u-small" style={{ textAlign: 'center' }}>Word limits are off in Mystery Box.</p>}
+        {note && <p className="la-best" style={{ textAlign: 'center', margin: '.3rem 0' }}>{note}</p>}
         <div className="la-chips" style={{ justifyContent: 'center', flexWrap: 'wrap' }}>
-          {WH.map(w => <button key={w} className={'u-chip' + (cat === w ? ' on' : '')} onClick={() => callCategory(w)}>{w}</button>)}
-          {AUX.map(a => <button key={a} className={'u-chip' + (cat === a ? ' on' : '')} onClick={() => callCategory(a)}>{a}</button>)}
+          {([...WH, ...AUX] as PromptCat[]).map(w => {
+            const why = blockedWhy(w); const left = lim ? Math.max(0, lim - (used[w] || 0)) : 0;
+            return (
+              <button key={w} className={'u-chip' + (cat === w ? ' on' : '')} disabled={!!why} aria-disabled={!!why}
+                title={why ? WHY_TXT[why] : undefined} style={why ? { opacity: .4, textDecoration: 'line-through' } : undefined} onClick={() => callCategory(w)}>
+                {w}{lim > 0 && mode !== 'mystery' && <span aria-label={left + ' left'} style={{ fontSize: '.6em', marginLeft: '.35rem', letterSpacing: '.05em' }}>{'●'.repeat(left) + '○'.repeat(lim - left)}</span>}
+              </button>
+            );
+          })}
           {mode === 'mystery' && <button className={'u-chip' + (cat === 'Mystery' ? ' on' : '')} onClick={() => callCategory('Mystery')}>🎁 Mystery</button>}
           <button className="u-chip" onClick={() => callCategory()}>🎲 Random</button>
         </div>
@@ -649,6 +937,7 @@ export function MagicStick({ ctx }: { ctx: GameCtx }) {
           Finish
         </button>
       </div>
+      </>)}
     </div>
   );
 }
