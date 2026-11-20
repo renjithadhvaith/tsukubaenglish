@@ -20,6 +20,7 @@ import {
 } from './learningGraph';
 import { getDiscoveryById } from './hiddenEnglishData';
 import { HiddenEnglishLab } from './HiddenEnglishLab';
+import { LivingLearningRivers } from './LivingLearningRivers';
 import './universe.css';
 
 export type UniverseView = 'universe' | 'network' | 'map' | 'microscope';
@@ -47,7 +48,6 @@ export function LearningUniversePage({
   const [selectedUnitKey, setSelectedUnitKey] = useState<string | null>(null);
   const [selectedSkillId, setSelectedSkillId] = useState<string | null>(null);
   const [selectedDiscoveryId, setSelectedDiscoveryId] = useState<string | null>(initialDiscoveryId);
-  const [activeRiverId, setActiveRiverId] = useState<string | null>(null);
 
   // Curriculum Map interactive filters & progressive-disclosure state
   const [mapMode, setMapMode] = useState<'units' | 'matrix'>('units');
@@ -703,56 +703,14 @@ export function LearningUniversePage({
                 ))}
               </div>
 
-              {/* Cross-Grade Learning Rivers */}
-              <section className="lu-rivers-section" data-testid="lu-learning-rivers">
-                <div className="lu-section-head">
-                  <h3>🌊 Cross-Grade Learning Rivers ({universe.stats.riverCount})</h3>
-                  <p>
-                    Follow how real English ideas spiral across Grades 3–9. Skills develop repeatedly and in parallel —
-                    provenance is labeled explicitly on every river.
-                  </p>
-                </div>
-                <div className="lu-river-cards">
-                  {universe.rivers.map((r) => {
-                    const open = activeRiverId === r.id;
-                    return (
-                      <div key={r.id} className={`lu-river-card${open ? ' is-open' : ''}`}>
-                        <button
-                          type="button"
-                          className="lu-river-head"
-                          onClick={() => setActiveRiverId(open ? null : r.id)}
-                        >
-                          <div>
-                            <strong>{r.title}</strong>
-                            <span className="lu-ja" lang="ja">{r.ja}</span>
-                          </div>
-                          <span className="lu-prov-tag">{PROVENANCE_LABEL[r.provenance].label}</span>
-                        </button>
-                        <p className="lu-river-desc">{r.description}</p>
-                        <p className="lu-river-spiral">🔄 {r.spiralNote}</p>
-                        <div className="lu-river-stops">
-                          {r.stops.map((st, idx) => {
-                            const sb = STAGE_BADGE[st.stage];
-                            return (
-                              <React.Fragment key={`${st.gid}/${st.uid}`}>
-                                <button
-                                  type="button"
-                                  className="lu-stop-pill"
-                                  onClick={() => zoomToUnit(st.gid, st.uid)}
-                                  title={`${sb.label} · ${PROVENANCE_LABEL[st.provenance].label} — ${st.relationship}`}
-                                >
-                                  <span className={`lu-dot-stage ${sb.cls}`}>{sb.short}</span> {st.label}
-                                </button>
-                                {idx < r.stops.length - 1 && <span className="lu-arrow" aria-hidden="true">→</span>}
-                              </React.Fragment>
-                            );
-                          })}
-                        </div>
-                      </div>
-                    );
-                  })}
-                </div>
-              </section>
+              {/* Cross-Grade Living Learning Rivers (Gama-chan's Journey) */}
+              <div className="lu-rivers-section" data-testid="lu-learning-rivers">
+                <LivingLearningRivers
+                  universe={universe}
+                  onNavigateUnit={zoomToUnit}
+                  onNavigateSkill={zoomToSkill}
+                />
+              </div>
 
               {/* Featured Hidden English Spotlight */}
               <section className="lu-spotlight">

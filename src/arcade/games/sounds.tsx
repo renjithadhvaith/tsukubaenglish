@@ -15,6 +15,7 @@ import { StressChart } from './stresschart';
 import { Zoomable, VMAP, MAP_VB, spotXY, VowelMapSVG, TongueSVG, VowelPanel, VowelCompare, BreezeLanes, LaneKey, keyPartsFor, laneFor, Bottle, ROOM, ROOM_INFO, blow, shapeOf, GLIDE, MorphTongue, REST } from './soundviz';
 import { SoundStory, GardenBlock, ForgeBlock, ConsonantGarden, VowelForge, BuzzSwitch, GapSlider, FeelItBox, PLACE_OF } from './soundstory';
 import { VocabularyEmoji } from '../components/vocabemoji';
+import { SchwaHeist } from './SchwaHeist';
 
 export const TOOL_LINKS = {
   garden: { name: 'The Sound Garden', emoji: '🌸', url: 'https://renjithadhvaith.github.io/the-sound-garden/', desc: 'A talking vowel chart, Tongue Studio, Breezy’s voice tunnel, the Rooms (why size changes the note) and Kuu’s cave games.' },
@@ -1007,46 +1008,9 @@ const WEAKV = ['ə', 'i', 'u', 'ʊ'];
 function ghostOk(f: Info) { return !!f.chunks && f.n >= 2 && f.n <= 4 && f.vowels.some(v => v.v === 'ə' && v.s === 0) && f.vowels.every(v => v.s > 0 || WEAKV.includes(v.v)); }
 const vowelLetter = (c: string) => ((c.match(/[aeiouy]+/i) || [''])[0]);
 
-/* ---------- 13. 👻 Ghost Vowels: which syllables turn into a lazy “uh”? ---------- */
+/* ---------- 13. 👻 The Schwa Heist (upgraded from Ghost Vowels, preserving id 'ghost') ---------- */
 export function GhostVowels({ ctx }: { ctx: GameCtx }) {
-  const items = useMemo(() => withInfo(ctx.pool, ghostOk), [ctx]);
-  const order = useMemo(() => shuffle(items).slice(0, 8), [items]);
-  const [r, setR] = useState(0); const [score, setScore] = useState(0); const [sel, setSel] = useState<number[]>([]); const [res, setRes] = useState<null | boolean>(null); const [first, setFirst] = useState(true);
-  const cur = order[r];
-  useEffect(() => { if (cur) { const t = setTimeout(() => say(cur.it.w, 0.75), 350); return () => clearTimeout(t); } return undefined; }, [cur]);
-  if (!cur) return <p className="u-msg">This unit needs words with a lazy “uh” sound (like “banana” or “computer”).</p>;
-  const f = cur.f; const ch = f.chunks as string[]; const ghosts = f.vowels.map((v, i) => v.v === 'ə' && v.s === 0 ? i : -1).filter(i => i >= 0);
-  const toggle = (i: number) => { if (res === true) return; setRes(null); setSel(s => s.includes(i) ? s.filter(x => x !== i) : [...s, i]); if (sfx.tick) sfx.tick(); };
-  const check = () => {
-    const ok = sel.length === ghosts.length && ghosts.every(i => sel.includes(i)); setRes(ok); ctx.record(cur.it.w, ok && first);
-    if (ok) { sfx.good(); burst(); if (first) setScore(s => s + 1); } else { setFirst(false); sfx.bad(); }
-  };
-  const next = () => { if (r + 1 >= order.length) ctx.finish(score, order.length); else { setR(r + 1); setSel([]); setRes(null); setFirst(true); } };
-  const lettersLie = ghosts.map(i => vowelLetter(ch[i])).filter(Boolean);
-  return (
-    <div className="sd-wrap">
-      <Head r={r} rounds={order.length} score={score} />
-      <div className="sd-stage"><Word it={cur.it} big /><div className="u-row"><button className="u-btn" onClick={() => say(cur.it.w, 0.75)}>🔊 Again</button><button className="u-btn" onClick={() => say(cur.it.w, 0.45)}>🐢 Slow</button></div></div>
-      <p className="u-center u-q">Which parts turn into a lazy ghost “uh”? Tap all of them. <span lang="ja" className="sd-jaq">弱くなって「ア」でも「ウ」でもない“ə”になる所をぜんぶタップ</span></p>
-      <div className={'sd-syls' + (res === true ? ' done' : '')}>
-        {ch.map((c, i) => {
-          const isG = ghosts.includes(i); const on = sel.includes(i);
-          const cls = res === null ? (on ? ' ghost-on' : '') : res === true ? (isG ? ' ghost-ok' : i === f.strong ? ' strong' : ' weak') : (on && !isG ? ' bad' : on && isG ? ' ghost-on' : '');
-          return <button key={i} className={'sd-syl' + cls} onClick={() => toggle(i)} aria-pressed={on}><span className="sg-n" aria-hidden="true">{i + 1}</span>{(on || (res === true && isG)) && <span className="sd-ghost" aria-hidden="true">👻</span>}{c}</button>;
-        })}
-      </div>
-      {res !== true && <div className="u-row"><button className="u-btn" onClick={() => setSel([])} disabled={!sel.length}>↺ Clear</button><button className="u-btn u-main u-big-btn" onClick={check}>Check ✓</button></div>}
-      {res === false && <p className="u-center sd-no">Not yet! {sel.length < ghosts.length ? 'There are more ghosts.' : 'Some of those are not ghosts.'} Listen for the shortest, quietest parts. <span lang="ja">もう一回！</span></p>}
-      {res === true && <div className="sd-explain">
-        <b>{ch.map((c, i) => i === f.strong ? c.toUpperCase() : ghosts.includes(i) ? '(' + c + ')' : c).join('·')}</b>: {ghosts.length} ghost{ghosts.length > 1 ? 's' : ''} 👻 = the lazy “uh” sound /ə/ (schwa).
-        {lettersLie.length > 0 && <p className="sd-tip">🔤 <b>Spelling lies!</b> Here the letter{lettersLie.length > 1 ? 's' : ''} “{Array.from(new Set(lettersLie)).join('”, “')}” {lettersLie.length > 1 ? 'say' : 'says'} just “uh”. Don’t read it like katakana. <span lang="ja">つづりにだまされないで！</span></p>}
-        <p className="u-small">Schwa is the most common vowel in English. The strong part gets a full, long vowel; the ghosts get tiny and quick. <span lang="ja">強い所は長く、弱い所は短く“ə”。</span></p>
-        <div className="u-row"><button className="u-btn" onClick={() => say(cur.it.w, 0.7)}>✅ Natural</button><button className="u-btn" onClick={() => speakSeq(ch, 0.9)}>🤖 Every vowel full</button><ToolLink k="scope" /></div>
-      </div>}
-      {res === true && <StressChart key={'gc' + cur.it.w} word={cur.it.w} chunks={f.chunks} vowels={f.vowels} />}
-      {res === true && <NextBtn last={r + 1 >= order.length} onClick={next} />}
-    </div>
-  );
+  return <SchwaHeist ctx={ctx} />;
 }
 
 /* ---------- 14. 🤖 Robot or Real? (perception training: natural vs flat, even beats) ---------- */
@@ -1257,7 +1221,7 @@ export function soundNeed(id: string, pool: Item[]): string | null {
   if (id === 'stress') return withInfo(pool, stressOk).length >= 3 ? null : 'This game needs at least 3 words with 2 or more beats (like “ba-NA-na”).' + (jhs ? '' : ' Try Grade Mix!');
   if (id === 'mochi' || id === 'tongue') { const it = withInfo(pool, mapOk); return it.length >= 4 && new Set(it.map(x => x.f.sv)).size >= 2 ? null : 'This game needs at least 4 single words (like “cat” or “moon”).'; }
   if (id === 'air') { const it = withInfo(pool, airOk); return it.length >= 4 && new Set(it.map(x => airOf(x.f.first))).size >= 2 ? null : 'This game needs more single words that start with a consonant (like “dog” or “sun”).'; }
-  if (id === 'ghost') return withInfo(pool, ghostOk).length >= 3 ? null : 'This game needs at least 3 words with a lazy “uh” sound (like “banana”).';
+  if (id === 'ghost') return null; // The Schwa Heist accesses the full unlocked ES & JHS curriculum
   if (id === 'robot') return withInfo(pool, stressOk).length >= 3 ? null : 'This game needs at least 3 words with 2 or more beats.';
   if (id === 'beats') return withInfo(pool, beatOk).length >= 4 ? null : 'This game needs at least 4 single words.';
   return null;
