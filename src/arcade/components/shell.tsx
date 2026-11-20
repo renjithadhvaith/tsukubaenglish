@@ -100,6 +100,9 @@ export function Gate({ ids, children }: { ids: string[]; children: React.ReactNo
 
 export function Header({ parts }: { parts: string[] }) {
   const { s, update } = useSettings();
+  /* laptop mode is kept by topbar.tsx (html.ua-laptop); it tells us by an event so the icon AND the label match */
+  const [lap, setLap] = useState(() => { try { return store.get<boolean>('laptop', false); } catch { return false; } });
+  useEffect(() => { const f = (e: any) => setLap(!!(e && e.detail)); window.addEventListener('ua-laptop', f); return () => window.removeEventListener('ua-laptop', f); }, []);
   useEffect(() => { try { document.title = 'Renjith’s Learning Hub'; } catch { /* ignore */ } }, [parts.join('/')]); // eslint-disable-line react-hooks/exhaustive-deps
   const crumbs: { label: string; go: string }[] = [{ label: 'Home', go: '' }];
   const [a, b, c] = parts;
@@ -131,8 +134,9 @@ export function Header({ parts }: { parts: string[] }) {
         ))}
       </nav>
       <div className="u-tools">
-        <button className={'u-icon' + (s.mode === 'tv' ? ' on' : '')} onClick={() => update({ mode: s.mode === 'tv' ? 'tablet' : 'tv' })}
-          aria-label={s.mode === 'tv' ? 'Class TV mode. Switch to tablet mode' : 'Tablet mode. Switch to class TV mode'} title={s.mode === 'tv' ? 'Class TV mode' : 'My Tablet mode'}>{s.mode === 'tv' ? '📺' : '📱'}</button>
+        <button data-ua-modebtn="1" className={'u-icon' + (s.mode === 'tv' ? ' on' : '')} onClick={() => update({ mode: s.mode === 'tv' ? 'tablet' : 'tv' })}
+          aria-label={s.mode === 'tv' ? 'Class TV mode. Switch to tablet and phone mode' : lap ? 'Laptop mode. Switch to class TV mode' : 'Tablet and phone mode. Switch to laptop mode'}
+          title={s.mode === 'tv' ? 'Class TV mode' : lap ? 'Laptop mode' : 'Tablet / phone mode'}>{s.mode === 'tv' ? '📺' : lap ? '💻' : '📱'}</button>
         <button className={'u-icon' + (s.relax ? ' on' : '')} onClick={() => update({ relax: !s.relax })} aria-pressed={s.relax} aria-label="Relax mode: no timers" title="Relax mode (no timers)">🐢</button>
         <button className="u-icon" onClick={() => update({ sound: !s.sound })} aria-label={s.sound ? 'Sound on' : 'Sound off'}>{s.sound ? '🔊' : '🔇'}</button>
         <button className="u-icon" onClick={theme} aria-label="Switch light or dark">🌓</button>
