@@ -1,4 +1,4 @@
-import { afterEach, describe, expect, it } from 'vitest';
+import { afterEach, describe, expect, it, vi } from 'vitest';
 import { cleanup, fireEvent, render, screen } from '@testing-library/react';
 import { Grade3CountingActivity, LittleNumberWorld } from './littlenumberworld';
 import { GAME_META } from './meta';
@@ -147,6 +147,22 @@ describe('🌱 Little Number World (Baby-Only) & 🎒 Grade 3 Relocated Unit Act
     const sc = render(<Grade3CountingActivity activity="shape_counter" force2D />);
     expect((screen.getByTestId('nw-category-select') as HTMLSelectElement).value).toBe('shapes');
     sc.unmount();
+  });
+});
+
+describe('🧹 closing the screen cancels its delayed voice lines (CI, PR #35)', () => {
+  it('leaves no timer behind once unmounted, so nothing runs after the test page is gone', () => {
+    vi.useFakeTimers({ toFake: ['setTimeout', 'clearTimeout'] });
+    try {
+      /* opening the screen starts a round, whose spoken prompt waits 180 ms (no click here: the app shell's own
+         click listeners would add timers that are not this screen's) */
+      const { unmount } = render(<LittleNumberWorld force2D />);
+      expect(vi.getTimerCount()).toBeGreaterThan(0);
+      unmount();
+      expect(vi.getTimerCount()).toBe(0);
+    } finally {
+      vi.useRealTimers();
+    }
   });
 });
 
