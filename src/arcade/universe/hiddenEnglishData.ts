@@ -5,6 +5,9 @@
    - Every entry carries explicit usageVerdict, source references, and reviewStatus. */
 
 import { DRIVE_HIDDEN_DISCOVERIES } from './hiddenEnglishDriveDiscoveries';
+import { PHONICS_DISCOVERIES_PART1 } from './hiddenEnglishPhonicsDiscoveries';
+import { PHONICS_DISCOVERIES_PART2 } from './hiddenEnglishPhonicsDiscoveries2';
+import { DRIVE_DEEP_DISCOVERIES } from './hiddenEnglishDriveDeepDiscoveries';
 
 export type UsageVerdict =
   | 'grammatically_incorrect'
@@ -42,7 +45,12 @@ export type HiddenTheme =
   | 'Requests & Politeness'
   | 'Context & Pragmatics'
   | 'Collocations & Verbs'
-  | 'Regional Variation';
+  | 'Regional Variation'
+  | 'Phonics & Sounds'
+  | 'Onset & Rime'
+  | 'Spelling Patterns'
+  | 'Word Structure'
+  | 'Pronunciation & Listening';
 
 export type ChallengeKind =
   | 'compare_natural'
@@ -55,23 +63,43 @@ export type ChallengeKind =
 export type ReviewStatus = 'verified' | 'teacher_reviewed' | 'needs_linguistic_review';
 
 export type ExplorerCategory =
+  | 'Phonological Awareness'
+  | 'Onset & Rime'
+  | 'Consonant Workshop'
+  | 'Vowel Lab'
+  | 'Spelling & Syllables'
+  | 'Pronunciation Mysteries'
+  | 'Sound Secrets'
   | 'Strange English'
   | 'Hidden Grammar'
   | 'Word Secrets'
   | 'Everyday English'
-  | 'Sound Secrets'
   | 'Context Changes Everything'
   | 'Exceptions & Surprises';
 
 export const EXPLORER_CATEGORIES: readonly ExplorerCategory[] = [
+  'Phonological Awareness',
+  'Onset & Rime',
+  'Consonant Workshop',
+  'Vowel Lab',
+  'Spelling & Syllables',
+  'Pronunciation Mysteries',
+  'Sound Secrets',
   'Strange English',
   'Hidden Grammar',
   'Word Secrets',
   'Everyday English',
-  'Sound Secrets',
   'Context Changes Everything',
   'Exceptions & Surprises',
 ];
+
+export interface VisualSoundPattern {
+  label: string;
+  tiles: Array<{
+    text: string;
+    role?: 'onset' | 'rime' | 'vowel' | 'consonant' | 'silent' | 'schwa' | 'stress';
+  }>;
+}
 
 export type GradeLevelTag = 'Elementary' | 'Junior High' | 'Both';
 
@@ -108,6 +136,8 @@ export interface HiddenDiscovery {
   learnerExplanation: string;
   /** Simple visual explanation tailored for Elementary students (Grades 3–6) */
   elementaryExplanation?: string;
+  /** Optional visual sound-box / segmentation illustration for phonics & sound-letter discoveries */
+  visualPattern?: VisualSoundPattern;
   jaSummary: string;
   linguisticExplanation: string;
   naturalAlternatives: Array<{ phrase: string; note: string }>;
@@ -1015,6 +1045,9 @@ export const HIDDEN_DISCOVERIES: readonly HiddenDiscovery[] = [
     ...(CORE_META_MAP[d.id] ?? { explorerCategory: 'Hidden Grammar' as ExplorerCategory, gradeLevel: 'Both' as GradeLevelTag }),
   })),
   ...DRIVE_HIDDEN_DISCOVERIES,
+  ...PHONICS_DISCOVERIES_PART1,
+  ...PHONICS_DISCOVERIES_PART2,
+  ...DRIVE_DEEP_DISCOVERIES,
 ];
 
 export function getDiscoveryById(id: string): HiddenDiscovery | undefined {

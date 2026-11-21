@@ -159,13 +159,13 @@ export function LivingLearningRivers({
       if (stepCur === targetIdx) {
         travelTimer.current = window.setTimeout(() => {
           arriveAtStop(targetIdx, stopModel);
-        }, 260);
+        }, 180);
       } else {
-        travelTimer.current = window.setTimeout(stepNext, 260);
+        travelTimer.current = window.setTimeout(stepNext, 180);
       }
     };
     setGamaAnim('hop');
-    travelTimer.current = window.setTimeout(stepNext, 160);
+    travelTimer.current = window.setTimeout(stepNext, 120);
   };
 
   const skipTravel = () => {

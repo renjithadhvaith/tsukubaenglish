@@ -32,6 +32,11 @@ export interface HiddenEnglishLabProps {
 
 const THEMES: Array<HiddenTheme | 'ALL'> = [
   'ALL',
+  'Phonics & Sounds',
+  'Onset & Rime',
+  'Spelling Patterns',
+  'Word Structure',
+  'Pronunciation & Listening',
   'Articles',
   'Countability',
   'Plurals & Exceptions',
@@ -164,6 +169,18 @@ function DiscoveryDetail({
           <span className="lu-quote-text">“{d.originalExpression}”</span>
           <KokoroAudioButton phrase={d.originalExpression} />
         </div>
+        {d.visualPattern && (
+          <div className="lu-visual-pattern" data-testid="lu-visual-pattern" aria-label={d.visualPattern.label}>
+            <div className="lu-vp-label">👀 {d.visualPattern.label}</div>
+            <div className="lu-vp-tiles">
+              {d.visualPattern.tiles.map((tile, idx) => (
+                <span key={idx} className={`lu-vp-tile${tile.role ? ` is-${tile.role}` : ' is-sep'}`}>
+                  {tile.text}
+                </span>
+              ))}
+            </div>
+          </div>
+        )}
         <p className="lu-mystery-q">🔬 {d.mysteryQuestion}</p>
         {classroomMode && (
           <div className="lu-classroom-prompt" data-testid="lu-classroom-prompt">

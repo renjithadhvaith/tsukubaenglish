@@ -134,16 +134,16 @@ describe('🌌 Tsukuba Learning Universe — Learning Brain & Linguistic Validat
     expect(g5u6.activities.map((a) => a.gameId)).toContain('papercomic');
   });
 
-  it('expands Hidden English to 32 unique discoveries (14 core + 18 Drive-researched) with full provenance, categories & preserved reviewStatus', () => {
-    expect(HIDDEN_DISCOVERIES.length).toBe(32);
+  it('expands Hidden English to 84 unique discoveries (14 core + 18 Drive + 36 Phonics + 16 Deep Drive) with full provenance, categories & preserved reviewStatus', () => {
+    expect(HIDDEN_DISCOVERIES.length).toBe(84);
 
-    // Unique IDs & numbers 1..32
+    // Unique IDs & numbers 1..84
     const ids = new Set(HIDDEN_DISCOVERIES.map((d) => d.id));
     const nums = new Set(HIDDEN_DISCOVERIES.map((d) => d.number));
-    expect(ids.size).toBe(32);
-    expect(nums.size).toBe(32);
+    expect(ids.size).toBe(84);
+    expect(nums.size).toBe(84);
 
-    // All 7 Explorer Categories are populated (zero empty categories)
+    // All Explorer Categories are populated (zero empty categories)
     for (const cat of EXPLORER_CATEGORIES) {
       expect(HIDDEN_DISCOVERIES.filter((d) => d.explorerCategory === cat).length).toBeGreaterThan(0);
     }
@@ -152,7 +152,7 @@ describe('🌌 Tsukuba Learning Universe — Learning Brain & Linguistic Validat
     expect(getDiscoveryById('mystery-dummy-it')!.reviewStatus).toBe('needs_linguistic_review');
 
     // Every Drive-researched discovery (#15–#32) has traceable sourceProvenance + Elementary/JHS depth
-    const driveEntries = HIDDEN_DISCOVERIES.filter((d) => d.number >= 15);
+    const driveEntries = HIDDEN_DISCOVERIES.filter((d) => d.number >= 15 && d.number <= 32);
     expect(driveEntries.length).toBe(18);
     for (const d of driveEntries) {
       expect(d.sourceProvenance?.documentTitle.trim().length).toBeGreaterThan(0);
