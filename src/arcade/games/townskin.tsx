@@ -548,7 +548,7 @@ function stopMusic() {
   setTimeout(() => { try { m.drones.forEach(o => o.stop()); m.ctx.close(); } catch { /* ignore */ } }, 900);
 }
 function music() {
-  if (typeof window === 'undefined') return;
+  if (!domAlive()) return;
   const skin = getSkin(); const vol = soundVol();
   const want = !!skin.jhs && !!SONGS[skin.id] && isHome() && !gameOpen() && !document.hidden && vol > 0;
   if (!want) { stopMusic(); return; }
@@ -638,17 +638,19 @@ function render() {
   animWalkers(); makePlane(); makeClock(); route(); music();
 }
 /** a game is on screen: a game page, or the Fun Zone opened on the Home page */
-const gameOpen = () => isGameRoute() || !!document.querySelector('.fz-zone, .fz-game');
+const domAlive = () => typeof window !== 'undefined' && typeof document !== 'undefined' && !!document.documentElement;
+const gameOpen = () => domAlive() && (isGameRoute() || !!document.querySelector('.fz-zone, .fz-game'));
 let lastRoute = '';
 function route() {
+  if (!domAlive()) return;
   const r = document.documentElement; const on = r.classList.contains('ua-town') && !gameOpen();
   r.classList.toggle('ua-town-street', on);
   const key = (location.hash || '') + '|' + on; if (key !== lastRoute) { lastRoute = key; lastSig = ''; }
   layout(); music();
 }
-function layout() { if (getSkin().id === 'plain') return; try { watchHeader(); planeTop(); sides(); placeClock(); if (window.innerWidth !== animW) { animWalkers(); flyPlane(); } } catch { /* ignore */ } }
-function ensure() { route(); music(); if (getSkin().id !== 'plain' && (!document.getElementById('ua-street') || !document.getElementById('ua-town-bg') || !clockEl)) render(); else layout(); }
-export function toast(t: string) { document.querySelectorAll('.ua-toast').forEach(e => e.remove()); const d = document.createElement('div'); d.className = 'ua-toast'; d.textContent = t; document.body.appendChild(d); setTimeout(() => d.remove(), 1800); }
+function layout() { if (!domAlive() || getSkin().id === 'plain') return; try { watchHeader(); planeTop(); sides(); placeClock(); if (window.innerWidth !== animW) { animWalkers(); flyPlane(); } } catch { /* ignore */ } }
+function ensure() { if (!domAlive()) return; route(); music(); if (getSkin().id !== 'plain' && (!document.getElementById('ua-street') || !document.getElementById('ua-town-bg') || !clockEl)) render(); else layout(); }
+export function toast(t: string) { if (!domAlive()) return; document.querySelectorAll('.ua-toast').forEach(e => e.remove()); const d = document.createElement('div'); d.className = 'ua-toast'; d.textContent = t; document.body.appendChild(d); scheduleTimeout(() => d.remove(), 1800); }
 
 export function setSkin(id: string) { store.set('townSkin', id); render(); }
 
@@ -657,19 +659,86 @@ export function setSkin(id: string) { store.set('townSkin', id); render(); }
 export function currentSkinId(): string { return getSkin().id; }
 
 let started = false;
+const pendingTimeouts = new Set<ReturnType<typeof setTimeout>>();
+const pendingIntervals = new Set<ReturnType<typeof setInterval>>();
+let cleanupListeners: (() => void) | null = null;
+
+function scheduleTimeout(fn: () => void, ms: number) {
+  const id = setTimeout(() => {
+    pendingTimeouts.delete(id);
+    if (!started || !domAlive()) return;
+    fn();
+  }, ms);
+  pendingTimeouts.add(id);
+  return id;
+}
+
+function scheduleInterval(fn: () => void, ms: number) {
+  const id = setInterval(() => {
+    if (!started || !domAlive()) {
+      clearInterval(id);
+      pendingIntervals.delete(id);
+      return;
+    }
+    fn();
+  }, ms);
+  pendingIntervals.add(id);
+  return id;
+}
+
+/** Dispose all Townskin timers, observers and global listeners (used on page teardown and test cleanup). */
+export function stopTown() {
+  started = false;
+  for (const id of pendingTimeouts) clearTimeout(id);
+  pendingTimeouts.clear();
+  for (const id of pendingIntervals) clearInterval(id);
+  pendingIntervals.clear();
+  try { hdrRO?.disconnect(); } catch { /* ignore */ }
+  hdrRO = null; hdrEl = null;
+  stopMusic();
+  cleanupListeners?.();
+  cleanupListeners = null;
+}
+
 /** called from games/sentences.tsx (package.json has sideEffects:false, so a bare import would be dropped) */
 export function startTown() {
-  if (started || typeof window === 'undefined' || typeof document === 'undefined') return; started = true;
-  const go = () => setTimeout(() => { render(); setInterval(ensure, 4000); setInterval(tick, 1000); }, 400);
+  if (started || !domAlive()) return; started = true;
+  const go = () => scheduleTimeout(() => { render(); scheduleInterval(ensure, 4000); scheduleInterval(tick, 1000); }, 400);
   if (document.readyState === 'complete') go(); else window.addEventListener('load', go);
-  window.addEventListener('hashchange', () => setTimeout(route, 60));
-  let rz = 0; window.addEventListener('resize', () => { clearTimeout(rz); rz = setTimeout(layout, 150) as any; });
-  try { (document as any).fonts?.ready?.then(() => layout()); } catch { /* ignore */ } setTimeout(layout, 1200); setTimeout(layout, 3500);
-  document.addEventListener('visibilitychange', () => { ['ua-street', 'ua-plane'].forEach(id => document.getElementById(id)?.classList.toggle('ua-paused', document.hidden)); music(); });
+  const onHash = () => scheduleTimeout(route, 60);
+  let rz: ReturnType<typeof setTimeout> | null = null;
+  const onResize = () => { if (rz) { clearTimeout(rz); pendingTimeouts.delete(rz); } rz = scheduleTimeout(layout, 150); };
+  const onVis = () => { if (!domAlive()) return; ['ua-street', 'ua-plane'].forEach(id => document.getElementById(id)?.classList.toggle('ua-paused', document.hidden)); music(); };
+  const onDown = () => scheduleTimeout(music, 30);
+  const onClick = () => scheduleTimeout(route, 60);
+
+  window.addEventListener('hashchange', onHash);
+  window.addEventListener('resize', onResize);
+  try { (document as any).fonts?.ready?.then(() => { if (started && domAlive()) layout(); }); } catch { /* ignore */ }
+  scheduleTimeout(layout, 1200);
+  scheduleTimeout(layout, 3500);
+  document.addEventListener('visibilitychange', onVis);
   /* browsers only allow sound after a tap: try again on every tap (cheap when already playing) */
-  window.addEventListener('pointerdown', () => setTimeout(music, 30), true);
+  window.addEventListener('pointerdown', onDown, true);
   /* opening / closing the Fun Zone happens with a tap, not a page change: check again right after each tap */
-  window.addEventListener('click', () => setTimeout(route, 60), true);
+  window.addEventListener('click', onClick, true);
+  window.addEventListener('pagehide', stopTown);
+  window.addEventListener('unload', stopTown);
+
+  cleanupListeners = () => {
+    if (typeof window !== 'undefined') {
+      window.removeEventListener('load', go);
+      window.removeEventListener('hashchange', onHash);
+      window.removeEventListener('resize', onResize);
+      window.removeEventListener('pointerdown', onDown, true);
+      window.removeEventListener('click', onClick, true);
+      window.removeEventListener('pagehide', stopTown);
+      window.removeEventListener('unload', stopTown);
+    }
+    if (typeof document !== 'undefined') {
+      document.removeEventListener('visibilitychange', onVis);
+    }
+  };
 }
 startTown();
 
