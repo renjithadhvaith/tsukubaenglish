@@ -26,11 +26,14 @@ import { openTsunagiDay } from '../components/tsunagiday/open';
 
 beforeEach(() => { who.teacher = false; who.universeRow = { enabled: false }; who.preview = false; who.open = ['g5', 'g5/u1']; });
 afterEach(() => { cleanup(); localStorage.clear(); sessionStorage.clear(); vi.clearAllMocks(); location.hash = ''; });
+/* the world is shown in one reveal once its first frame is ready (here: the plain paper sheet, as jsdom has no canvas) */
+const shown = () => waitFor(() => expect(screen.getByTestId('world-gateway').dataset['ready']).toBe('1'));
 
 describe('🗺️ World Gateway (the entrance of the Learning Universe)', () => {
   it('shows six bilingual signboards over the paper world, and works without a canvas (plain paper sheet)', async () => {
     render(<WorldGateway />);
     for (const id of ['home', 'library', 'arcade', 'rivers', 'discovery', 'map']) expect(screen.getByTestId('wg-isle-' + id)).toBeInTheDocument();
+    await shown();
     expect(screen.getByRole('button', { name: /Learning Library \(まなびの図書館\)/ })).toBeInTheDocument();
     await waitFor(() => expect(document.querySelector('.wg-map')!.className).toContain('is-plain'));
   });
@@ -43,30 +46,31 @@ describe('🗺️ World Gateway (the entrance of the Learning Universe)', () => 
     expect(goSpy).toHaveBeenCalledWith('universe/rivers');
   });
 
-  it('no grade open yet: the Library is in the mist, with a bilingual note and no links', () => {
+  it('no grade open yet: the Library is closed, with a bilingual note and no links', () => {
     who.open = [];
     render(<WorldGateway />);
     expect(screen.getByTestId('wg-isle-library').className).toContain('is-locked');
     fireEvent.click(screen.getByTestId('wg-isle-library'));
     const note = screen.getByTestId('wg-mist-note');
-    expect(note.textContent).toContain('until your teacher opens a grade');
+    expect(note.textContent).toContain('when your teacher opens a grade');
     expect(note.textContent).toContain('先生');
     expect(screen.getByTestId('wg-board').querySelectorAll('.wg-link')).toHaveLength(0);
-    expect(screen.getByTestId('wg-gama').textContent).toContain("It's misty!");
+    expect(screen.getByTestId('wg-gama').textContent).toContain('Not open yet. Ask your teacher!');
   });
 
-  it('if the 🌌 switch is off (only reachable by a teacher previewing), those places stay in the mist', () => {
+  it('if the 🌌 switch is off (only reachable by a teacher previewing), those places stay closed', async () => {
     who.universeRow = { enabled: true };
     render(<WorldGateway />);
+    await shown();
     for (const id of ['rivers', 'discovery', 'map']) expect(screen.getByTestId('wg-isle-' + id).className).toContain('is-locked');
-    expect(screen.getByRole('button', { name: /Discovery Hut .*in the mist/ })).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: /Discovery Hut .*not open yet/ })).toBeInTheDocument();
   });
 
-  it('the teacher sees every place open and is told when students would see mist', () => {
+  it('the teacher sees every place open and is told when students cannot open them', () => {
     who.teacher = true; who.universeRow = { enabled: true };
     render(<WorldGateway />);
     for (const id of ['rivers', 'discovery', 'map']) expect(screen.getByTestId('wg-isle-' + id).className).not.toContain('is-locked');
-    expect(screen.getByTestId('wg-teacher-note').textContent).toMatch(/Students see .* in the mist/);
+    expect(screen.getByTestId('wg-teacher-note').textContent).toMatch(/Students cannot open Learning Rivers/);
     fireEvent.click(screen.getByTestId('wg-isle-map'));
     fireEvent.click(screen.getByTestId('wg-link-curriculum'));
     expect(goSpy).toHaveBeenCalledWith('universe/map');
@@ -115,8 +119,9 @@ describe('🗺️ World Gateway (the entrance of the Learning Universe)', () => 
     expect(openTsunagiDay).toHaveBeenCalled();
   });
 
-  it('Gama-chan reacts when a place is chosen, and the board says how it connects', () => {
+  it('Gama-chan reacts when a place is chosen, and the board says how it connects', async () => {
     render(<WorldGateway />);
+    await shown();
     expect(screen.getByTestId('wg-gama').textContent).toContain('Where shall we go?');
     fireEvent.click(screen.getByTestId('wg-isle-arcade'));
     expect(screen.getByTestId('wg-gama').dataset['at']).toBe('arcade');
