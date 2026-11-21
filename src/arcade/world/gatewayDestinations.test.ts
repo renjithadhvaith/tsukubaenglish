@@ -56,7 +56,7 @@ describe('🗺️ World Gateway destination registry', () => {
     expect(GAME_META.find(g => g.id === 'ghost')?.name).toBe('The Schwa Heist');
   });
 
-  it('a place that is not open is in the mist with a bilingual note and NO links', () => {
+  it('a place that is not open is closed with a bilingual note and NO links', () => {
     const ds = buildGateway(facts({ universeOpen: false }));
     for (const d of ds) {
       if (d.universe) {
@@ -69,7 +69,7 @@ describe('🗺️ World Gateway destination registry', () => {
     }
   });
 
-  it('the Library is in the mist until a grade is open (the existing grade locks)', () => {
+  it('the Library is closed until a grade is open (the existing grade locks)', () => {
     const lib = buildGateway(facts({ grades: [], funGrades: 0 })).find(d => d.id === 'library')!;
     expect(lib.locked).toBe(true);
     expect(lib.lockNote).toEqual(MIST_NOTE_LIBRARY);

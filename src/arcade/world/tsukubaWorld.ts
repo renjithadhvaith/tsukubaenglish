@@ -33,9 +33,12 @@ QA       wide 1280×794 and 1600×992, tall 375-wide phone, projector 1600, dark
 */
 import * as P2 from './paper/paperkit-2d.js';
 import { DEST_IDS } from './gatewayDestinations';
-import { freeSpot, heightToTop, nodeAt, pathLines, riverLine, riverXAt as riverX0 } from './worldLayout';
+import { freeSpot, heightToTop, landmarkAt, nodeAt, pathLines, riverLine, riverXAt as riverX0 } from './worldLayout';
 
 const D = P2.draw2;
+/** Tsunagi's pose on the map: his "001-wave" cut-out (public/tsunagi/poses), feet at 390 of 411 px */
+export const TSUNAGI_POSE = '/tsunagi/poses/001-wave.webp';
+const TSUNAGI_FOOT = 390 / 411;
 export const PALETTE = {
   day: { ground: '#d6dcae', washes: ['#b4c785', '#c3d08f', '#dccb94', '#bccd8c'], shadow: '#5e2c10', grade: 'saturate(1.38) contrast(1.1)' },
   dusk: { ground: '#a6a6bc', washes: ['#9396b0', '#a3a2bb', '#b2aab9', '#9ca2b2'], shadow: '#2a2a64', grade: 'saturate(1.08) contrast(1.06) brightness(0.8)' },
@@ -180,13 +183,19 @@ export function buildWorld(S, L, { mood = 'day', locked = {}, tsunagi = null } =
   // ---- 1. the printed ground -----------------------------------------------------------------------------------------
   add(() => S.printGround(({ x, W, H, GQ, X, Z, GX0, GX1, GZ0, GZ1, rnd, washes, line, drifts }) => {
     washes(M.washes);
-    // the far ranges behind Mount Tsukuba: printed (never a sky), violet and paler with distance, ridges in two tones
-    const farZ = L.peaks.z + 1, fy = Z(farZ);
-    { const gr = x.createLinearGradient(0, 0, 0, fy); gr.addColorStop(0, M === PALETTE.dusk ? '#8e8aa8' : '#c4bfd6'); gr.addColorStop(1, M === PALETTE.dusk ? '#9a9cb0' : '#cdd0b4'); x.fillStyle = gr; x.fillRect(0, 0, W, fy); }
-    for (const [dz, col, amp] of [[-9, '#b3aacb', 1.6], [-5, '#a89ec6', 1.2], [-2, '#9fb08f', 0.9]]) {
-      x.fillStyle = M === PALETTE.dusk ? P2.shade(col, -0.25) : col; x.beginPath(); x.moveTo(0, Z(farZ + dz + 3));
-      for (let wx = GX0; wx <= GX1; wx += 0.8) x.lineTo(X(wx), Z(farZ + dz - amp * (1 + Math.sin(wx * 0.23 + dz) * 0.6 + Math.sin(wx * 0.07 + dz * 2) * 0.8)));
+    // the far ranges behind Mount Tsukuba: printed (never a sky) as crisp cut-paper layers, each with a thin dark cut
+    // line and a pale lip on its lit edge — no gradient, no haze (Nov 2026 polish: "remove mist and fog")
+    const farZ = L.peaks.z + 1, fy = Z(farZ), dusk = M === PALETTE.dusk;
+    x.fillStyle = dusk ? '#6c6a96' : '#a99fd2'; x.fillRect(0, 0, W, fy + GQ);
+    for (const [dz, col, amp] of [[-9, '#8f83c8', 1.6], [-5, '#7f74bd', 1.2], [-2, '#6f9a62', 0.9]]) {
+      const c = dusk ? P2.shade(col, -0.25) : col, edge = (wx) => Z(farZ + dz - amp * (1 + Math.sin(wx * 0.23 + dz) * 0.6 + Math.sin(wx * 0.07 + dz * 2) * 0.8));
+      x.fillStyle = c; x.beginPath(); x.moveTo(0, Z(farZ + dz + 3));
+      for (let wx = GX0; wx <= GX1; wx += 0.8) x.lineTo(X(wx), edge(wx));
       x.lineTo(W, Z(farZ + dz + 3)); x.closePath(); x.fill();
+      x.lineWidth = Math.max(1, GQ * 0.06); x.strokeStyle = P2.rgba(P2.shade(c, -0.45), 0.9);           // the cut line
+      x.beginPath(); for (let wx = GX0; wx <= GX1; wx += 0.8) (wx === GX0 ? x.moveTo : x.lineTo).call(x, X(wx), edge(wx)); x.stroke();
+      x.lineWidth = Math.max(1, GQ * 0.05); x.strokeStyle = P2.rgba(P2.shade(c, 0.35), 0.7);            // the lit lip
+      x.beginPath(); for (let wx = GX0; wx <= GX1; wx += 0.8) (wx === GX0 ? x.moveTo : x.lineTo).call(x, X(wx), edge(wx) + GQ * 0.08); x.stroke();
     }
     // flooded rice paddies (laid out below, shared with the fill so nothing stands in the water)
     for (const [cx, cz, w, d] of paddies) {
@@ -223,7 +232,7 @@ export function buildWorld(S, L, { mood = 'day', locked = {}, tsunagi = null } =
     // grass and flowers in drifts (off the water)
     drifts((px, py) => {
       const wx = px / GQ + GX0, wz = py / GQ + GZ0;
-      if (river.dist(wx, wz) < 2.8) return;
+      if (river.dist(wx, wz) < 2.8 || wz < L.peaks.z + 2) return;   /* no grass on the water or on the far ranges */
       if (rnd() < 0.72) { x.strokeStyle = P2.rgba(rnd() < 0.5 ? '#6c7c4a' : '#8d9a58', 0.75); x.lineWidth = 0.07 * GQ; x.beginPath(); x.moveTo(px, py); x.lineTo(px + (rnd() - 0.5) * 0.15 * GQ, py - (0.25 + rnd() * 0.25) * GQ); x.stroke(); }
       else { x.fillStyle = rnd() < 0.6 ? '#f2cf45' : '#f3e6c8'; for (let q = 0; q < 4; q++) { const t = q / 4 * 6.283; x.beginPath(); x.arc(px + Math.cos(t) * 0.09 * GQ, py + Math.sin(t) * 0.09 * GQ, 0.07 * GQ, 0, 7); x.fill(); } }
     }, { n: 16000 });
@@ -257,6 +266,8 @@ export function buildWorld(S, L, { mood = 'day', locked = {}, tsunagi = null } =
 
   // ---- 3. the six places ---------------------------------------------------------------------------------------------
   const G = (id) => ({ group: id });
+  /** a place's main building stands exactly where LANDMARKS says (the signboards hang from the same point) */
+  const LM = (id) => landmarkAt(L, id).slice(0, 2);
   const at = L.at;
   // 🏠 Home: Tsunagi's thatched farmhouse, a little red torii, a persimmon tree, a scarecrow in the paddy, Tsunagi
   add(() => {
@@ -271,7 +282,7 @@ export function buildWorld(S, L, { mood = 'day', locked = {}, tsunagi = null } =
       g.fillStyle = ink(C.thatchD); D.poly(g, [[-1.75, 3.5], [1.75, 3.5], [1.4, 4.05], [-1.4, 4.05]]);
       g.fillStyle = ink('#3b2a20'); D.rect(g, -1.5, 3.95, 3.0, 0.28, 0.1);
       g.fillStyle = ink(C.thatchD, 'print'); for (let k = 0; k < 9; k++) D.rect(g, -2.5 + k * 0.6, 1.95, 0.06, 1.4);
-    }, { w: 6, h: 4.4, name: 'farmhouse' }), hx - 1.6, hz - 1.4, { ...G('home'), yaw: -0.12 });
+    }, { w: 6, h: 4.4, name: 'farmhouse' }), ...LM('home'), { ...G('home'), yaw: -0.12 });
     place(P2.drawnPiece((g, ink) => {
       g.fillStyle = ink(C.vermilion); D.rect(g, -1.05, 0, 0.26, 2.6, 0.06); D.rect(g, 0.79, 0, 0.26, 2.6, 0.06); D.rect(g, -1.2, 2.0, 2.4, 0.2, 0.04);
       g.fillStyle = ink('#2e2422'); D.poly(g, [[-1.55, 2.55], [1.55, 2.55], [1.7, 2.85], [0, 2.75], [-1.7, 2.85]]);
@@ -288,8 +299,10 @@ export function buildWorld(S, L, { mood = 'day', locked = {}, tsunagi = null } =
       g.fillStyle = ink(C.vermilion, 'print'); D.rect(g, -0.55, 0.95, 1.1, 0.12);
     }, { w: 2.0, h: 2.6, name: 'scarecrow' }), hx + 6.2, hz + 1.2, { ...G('home'), yaw: -0.3, sway: 0.2 });
     if (tsunagi) {
-      const w = 2.45, h = w * (tsunagi.naturalHeight / tsunagi.naturalWidth || 0.98);
-      const drawImg = (g) => { g.save(); g.scale(1, -1); g.drawImage(tsunagi, -w / 2, -h, w, h); g.restore(); };
+      /* Tsunagi waving hello (his "001-wave" cut-out: one hand up, a big smile; badge and colours unchanged). The
+         picture has a little transparent margin under his feet (foot at 390 of 411 px): draw it lower so he stands. */
+      const w = 2.5, h = w * (tsunagi.naturalHeight / tsunagi.naturalWidth || 1.04), drop = h * (1 - TSUNAGI_FOOT);
+      const drawImg = (g) => { g.save(); g.scale(1, -1); g.drawImage(tsunagi, -w / 2, -h + drop, w, h); g.restore(); };
       const pts = P2.fromDrawing(drawImg, { w: w + 0.1, h: h + 0.1, res: 70, name: 'tsunagi' }).map(([a, b]) => [a, b < 0.04 ? 0 : b]);
       place([pts, (P) => { P.fill('#2f55c8'); P.draw(drawImg); P.innerShade('#1a1a40', { alpha: 0.18, blurPx: 6 }); }], hx + 1.0, hz + 0.6, { ...G('home'), yaw: 0.1, sharp: true, seed: 5 });
     }
@@ -308,7 +321,7 @@ export function buildWorld(S, L, { mood = 'day', locked = {}, tsunagi = null } =
       g.fillStyle = ink(C.tile); D.poly(g, [[-2.45, 3.2], [2.45, 3.2], [1.6, 4.1], [-1.6, 4.1]]);
       g.fillStyle = ink('#3a4462'); D.rect(g, -1.85, 4.0, 3.7, 0.24, 0.08); D.ell(g, -1.9, 4.18, 0.2, 0.16); D.ell(g, 1.9, 4.18, 0.2, 0.16);
       g.fillStyle = ink('#6b7898', 'print'); for (let k = 0; k < 4; k++) D.rect(g, -2.2 + k * 0.08, 3.3 + k * 0.2, 4.4 - k * 0.16, 0.05);
-    }, { w: 5.2, h: 4.5, name: 'kura library' }), lx - 0.4, lz - 1.4, { ...G('library'), yaw: 0.08 });
+    }, { w: 5.2, h: 4.5, name: 'kura library' }), ...LM('library'), { ...G('library'), yaw: 0.08 });
     place(P2.drawnPiece((g, ink) => {   // an open book cart: shelves with books, two fat wheels
       g.fillStyle = ink('#9c6a3c'); D.rect(g, -1.1, 0.3, 2.2, 1.5, 0.06);
       g.fillStyle = ink('#6b4526', 'print'); D.rect(g, -1.0, 0.95, 2.0, 0.08);
@@ -334,7 +347,7 @@ export function buildWorld(S, L, { mood = 'day', locked = {}, tsunagi = null } =
       g.fillStyle = ink(C.vermilion); for (let k = 0; k < 6; k++) D.ell(g, -2.2 + k * 0.88, 2.72, 0.24, 0.16);
       g.fillStyle = ink(C.lantern); D.ell(g, -1.1, 2.25, 0.28, 0.36); D.ell(g, 1.1, 2.25, 0.28, 0.36);
       g.fillStyle = ink('#2e2422', 'print'); D.rect(g, -1.28, 2.55, 0.36, 0.06); D.rect(g, -1.28, 1.93, 0.36, 0.06); D.rect(g, 0.92, 2.55, 0.36, 0.06); D.rect(g, 0.92, 1.93, 0.36, 0.06);
-    }, { w: 4.8, h: 3.7, name: 'yatai stall' }), ax - 0.6, az - 1.5, { ...G('arcade'), yaw: -0.1 });
+    }, { w: 4.8, h: 3.7, name: 'yatai stall' }), ...LM('arcade'), { ...G('arcade'), yaw: -0.1 });
     lanterns.push([ax - 1.7, 2.25, az - 1.5], [ax + 0.5, 2.25, az - 1.5]);
     place(P2.drawnPiece((g, ink) => {   // chōchin-obake: the paper-lantern ghost (Schwa Heist's sneaky vowel)
       g.fillStyle = ink('#f3ead6'); D.ell(g, 0, 1.25, 0.62, 0.78);
@@ -370,8 +383,8 @@ export function buildWorld(S, L, { mood = 'day', locked = {}, tsunagi = null } =
       g.fillStyle = ink(C.iris); D.ell(g, -0.25, 1.35, 0.2, 0.15); D.ell(g, 0.35, 1.55, 0.2, 0.15);
       g.fillStyle = ink('#f2cf45', 'print'); D.ell(g, -0.25, 1.33, 0.05, 0.04); D.ell(g, 0.35, 1.53, 0.05, 0.04);
     }, { w: 1.4, h: 1.8, name: 'iris' });
-    place(iris(), rx - 4.4, rz - 1.4, { ...G('rivers'), sway: 0.6 });
-    place(iris(), rx + 3.8, rz + 1.6, { ...G('rivers'), sway: 0.6 });
+    place(iris(), rx - 4.4, rz - 1.4, { ...G('rivers'), sway: 0.9, live: true });   /* live: they sway over the cached world */
+    place(iris(), rx + 3.8, rz + 1.6, { ...G('rivers'), sway: 0.9, live: true });
     place([mound(r, 2.6, 1.0, 9, 0.3), paintBush({ leaf: '#7f9a4a', flowers: 0 })], rx - 5.2, rz + 0.8, { ...G('rivers'), sway: 0.5 });
   });
 
@@ -387,7 +400,7 @@ export function buildWorld(S, L, { mood = 'day', locked = {}, tsunagi = null } =
       g.fillStyle = ink('#2e2440', 'print'); D.poly(g, [[-0.16, 2.3], [0.16, 2.3], [0.12, 3.5], [-0.12, 3.5]]);
       g.fillStyle = ink('#9a88cf', 'print'); D.ell(g, -0.6, 2.95, 0.35, 0.18);
       g.fillStyle = ink('#c9b8ea'); D.rect(g, -1.75, 2.18, 3.5, 0.2, 0.06);
-    }, { w: 3.7, h: 3.7, name: 'observatory hut' }), dx - 0.4, dz - 1.6, { ...G('discovery') });
+    }, { w: 3.7, h: 3.7, name: 'observatory hut' }), ...LM('discovery'), { ...G('discovery') });
     place(P2.drawnPiece((g, ink) => {
       g.fillStyle = ink('#7a5534'); D.rect(g, -0.15, 0, 0.3, 1.5, 0.08); D.rect(g, -0.6, 0, 1.2, 0.22, 0.08);
       g.fillStyle = ink('#4b3f7a'); D.ell(g, 0, 2.3, 0.95, 0.95);
@@ -421,7 +434,7 @@ export function buildWorld(S, L, { mood = 'day', locked = {}, tsunagi = null } =
       g.fillStyle = ink('#2f7d7a'); D.poly(g, [[-1.45, 4.65], [1.45, 4.65], [0, 5.55]]);
       g.fillStyle = ink(C.timber); D.rect(g, -0.04, 5.3, 0.1, 0.8);
       g.fillStyle = ink(C.gold); D.poly(g, [[0.06, 6.05], [0.75, 5.88], [0.06, 5.7]]);
-    }, { w: 3.2, h: 6.3, name: 'yagura lookout' }), mx - 1.2, mz - 1.8, { ...G('map') });
+    }, { w: 3.2, h: 6.3, name: 'yagura lookout' }), ...LM('map'), { ...G('map') });
     place(P2.drawnPiece((g, ink) => {   // the explorer's map board
       g.fillStyle = ink(C.timber); D.rect(g, -1.25, 0, 0.18, 1.2); D.rect(g, 1.07, 0, 0.18, 1.2);
       g.fillStyle = ink('#f0e2c0'); D.rect(g, -1.4, 0.95, 2.8, 1.65, 0.06);
@@ -512,22 +525,35 @@ export function buildWorld(S, L, { mood = 'day', locked = {}, tsunagi = null } =
     }
   });
 
-  // ---- 6. the mist over places that are not open yet: low cream cloud cards lying across them ------------------------
+  // ---- 6. little birds resting near the trees (paper sparrows; the flying ones are drawn live) ----------------------
+  // (Nov 2026 polish: the paper mist over places that are not open is gone; such a place simply has not popped up yet)
   add(() => {
-    r = P2.rng(91);
-    for (const id of DEST_IDS) {
-      if (!locked[id]) continue;
-      const [cx, cz] = L.at[id];
-      for (const [dx, dz, w, h] of [[-2.6, -0.4, 5.6, 2.2], [2.2, 0.6, 5.2, 2.0], [-0.4, 1.8, 6.4, 1.7]]) {
-        place([P2.roughen(P2.shape.mound(r, { w, h, lobes: 5, depth: 0.28 }), r), (P) => { P.gradient('#fbf6ea', '#e2e0e4', 0.5); P.felt(0.6); P.layer(P2.shape.mound(r, { w: w * 0.6, h: h * 0.55, lobes: 4, depth: 0.25 }).map(([a, b]) => [a - w * 0.1, b + P.box.y0]), '#ffffff', { lip: 0.6, shadow: 0.5 }); P.innerShade('#8a8aa8', { alpha: 0.25, blurPx: 10 }); }], cx + dx, cz + dz, { group: 'mist-' + id, float: true, seed: 900 + cx * 7 + dz });
-      }
+    r = P2.rng(97);
+    const sparrow = (tone) => P2.drawnPiece((g, ink) => {
+      g.fillStyle = ink(tone); D.ell(g, 0, 0.42, 0.42, 0.26, -0.15);                       // body
+      g.fillStyle = ink(P2.shade(tone, -0.25)); D.poly(g, [[-0.36, 0.42], [-0.78, 0.62], [-0.7, 0.48], [-0.3, 0.32]]);  // tail
+      g.fillStyle = ink(tone); D.ell(g, 0.3, 0.68, 0.2, 0.18);                              // head
+      g.fillStyle = ink('#f6ecd4'); D.ell(g, 0.08, 0.34, 0.24, 0.12);                       // pale breast
+      g.fillStyle = ink(P2.shade(tone, -0.35), 'print'); D.ell(g, -0.04, 0.5, 0.22, 0.1, -0.3);   // wing
+      g.fillStyle = ink('#e3a33a'); D.poly(g, [[0.46, 0.7], [0.62, 0.66], [0.46, 0.62]]); // beak
+      g.fillStyle = ink('#2e2422', 'print'); D.ell(g, 0.36, 0.72, 0.035, 0.035);
+      g.fillStyle = ink('#5a3a24'); D.rect(g, -0.06, 0, 0.05, 0.2); D.rect(g, 0.08, 0, 0.05, 0.2);  // legs
+    }, { w: 1.5, h: 0.95, name: 'sparrow' });
+    const trees = S.pieces.filter((p) => p.slotted && p.z > L.peaks.z + 7 && p.z < S.zBot - 3);
+    for (let k = 0, n = Math.min(4, trees.length); k < n; k++) {
+      const t = trees[Math.floor(((k + 0.5) / n) * trees.length)];
+      const side = k % 2 ? 1 : -1;
+      place(sparrow(k % 2 ? '#9a6a44' : '#7f5a3c'), t.x + side * between(1.6, 2.2), t.z + 0.6, { yaw: side * 0.3, seed: 700 + k });
     }
   });
 
-  // ---- 7. Gama-chan: a paper puppet (body card + two striding leg cards), the world's guide ------------------------
-  const gama = { body: null, legs: [], x: 0, z: 0, face: 1, flip: 1, walked: 0, gait: 0, step: 0.55 };
+  // ---- 7. Gama-chan: a paper puppet seen from three sides, the world's guide -----------------------------------------
+  // front (coming toward you), back (walking away), side (walking left or right; mirrored for left); two striding legs.
+  // Only the view that fits the way he walks is drawn (WorldGateway.tsx picks it from his direction).
+  const gama = { bodies: {}, body: null, legs: [], view: 'front', want: 'front', wantT: 0, x: 0, z: 0, face: 1, flip: 1, walked: 0, gait: 0, step: 0.55 };
   add(() => {
-    gama.body = S.piece(...P2.drawnPiece((g, ink) => {
+    const leaf = (g, ink, x0, y0) => { g.fillStyle = ink('#8cc35c'); D.poly(g, [[x0 - 0.05, y0], [x0 + 0.1, y0 + 0.02], [x0 + 0.62, y0 + 0.44], [x0 + 0.18, y0 + 0.37]]); g.fillStyle = ink('#5e8a3e', 'print'); D.rect(g, x0 + 0.05, y0 + 0.12, 0.4, 0.03); };
+    const front = P2.drawnPiece((g, ink) => {
       g.fillStyle = ink(C.gamaD); D.ell(g, -0.78, 0.95, 0.2, 0.32, 0.4);
       g.fillStyle = ink(C.gama); D.ell(g, 0, 0.9, 0.86, 0.78);
       g.fillStyle = ink(C.belly); D.ell(g, 0.06, 0.8, 0.55, 0.5);
@@ -541,9 +567,37 @@ export function buildWorld(S, L, { mood = 'day', locked = {}, tsunagi = null } =
       g.fillStyle = ink('#ffffff', 'print'); D.ell(g, -0.3, 2.16, 0.045, 0.045); D.ell(g, 0.46, 2.16, 0.045, 0.045);
       g.fillStyle = ink('#f59e8b', 'print'); D.ell(g, -0.52, 1.62, 0.14, 0.08); D.ell(g, 0.52, 1.62, 0.14, 0.08);
       g.fillStyle = ink('#2f5224', 'print'); D.rect(g, -0.18, 1.52, 0.36, 0.05, 0.02);
-      g.fillStyle = ink('#8cc35c'); D.poly(g, [[-0.05, 2.18], [0.1, 2.2], [0.62, 2.62], [0.18, 2.55]]);
-      g.fillStyle = ink('#5e8a3e', 'print'); D.rect(g, 0.05, 2.3, 0.4, 0.03);
-    }, { w: 2.0, h: 2.75, name: 'gama-chan' }), { x: 0, z: 0, sharp: true, seed: 3, rim: 0.04, live: true });
+      leaf(g, ink, -0.05, 2.18);
+    }, { w: 2.0, h: 2.75, name: 'gama-chan front' });
+    const back = P2.drawnPiece((g, ink) => {          // seen from behind: no face, the satchel strap across his back
+      g.fillStyle = ink(C.gamaD); D.ell(g, 0.78, 0.95, 0.2, 0.32, -0.4); D.ell(g, -0.78, 0.95, 0.2, 0.32, 0.4);
+      g.fillStyle = ink(C.gama); D.ell(g, 0, 0.9, 0.86, 0.78);
+      g.fillStyle = ink('#5f9a4a', 'print'); for (const [x, y, rr] of [[-0.35, 1.05, 0.11], [0.28, 0.8, 0.09], [0.05, 1.25, 0.08], [-0.15, 0.55, 0.07]]) D.ell(g, x, y, rr, rr * 0.8);
+      g.fillStyle = ink(C.satchel); D.poly(g, [[0.62, 1.42], [0.48, 1.52], [-0.6, 0.62], [-0.46, 0.52]]); D.rect(g, -0.74, 0.25, 0.42, 0.4, 0.08);
+      g.fillStyle = ink(C.gama); D.ell(g, 0, 1.72, 0.8, 0.52);
+      g.fillStyle = ink('#6ea858'); D.ell(g, -0.38, 2.12, 0.3, 0.3); D.ell(g, 0.38, 2.12, 0.3, 0.3);
+      g.fillStyle = ink('#5f9a4a', 'print'); D.ell(g, -0.38, 2.08, 0.18, 0.14); D.ell(g, 0.38, 2.08, 0.18, 0.14);
+      leaf(g, ink, -0.05, 2.18);
+    }, { w: 2.0, h: 2.75, name: 'gama-chan back' });
+    const side = P2.drawnPiece((g, ink) => {          // profile, facing right (mirrored to walk left)
+      g.fillStyle = ink(C.gamaD); D.ell(g, -0.42, 0.95, 0.2, 0.3, 0.5);
+      g.fillStyle = ink(C.gama); D.ell(g, -0.05, 0.88, 0.74, 0.74);
+      g.fillStyle = ink(C.belly); D.ell(g, 0.36, 0.78, 0.32, 0.46);
+      g.fillStyle = ink(C.satchel); D.rect(g, -0.62, 0.32, 0.4, 0.42, 0.08); D.poly(g, [[-0.36, 0.72], [-0.24, 0.74], [0.1, 1.5], [-0.02, 1.52]]);
+      g.fillStyle = ink('#fde68a', 'print'); D.ell(g, -0.42, 0.52, 0.05, 0.05);
+      g.fillStyle = ink('#6ea858'); D.ell(g, 0.32, 1.0, 0.18, 0.3, -0.7);
+      g.fillStyle = ink(C.gama); D.ell(g, 0.1, 1.68, 0.72, 0.5);
+      g.fillStyle = ink('#fef9c3'); D.ell(g, 0.34, 2.1, 0.3, 0.3);
+      g.fillStyle = ink('#1f2937', 'print'); D.ell(g, 0.45, 2.08, 0.12, 0.15);
+      g.fillStyle = ink('#ffffff', 'print'); D.ell(g, 0.49, 2.14, 0.045, 0.045);
+      g.fillStyle = ink('#f59e8b', 'print'); D.ell(g, 0.5, 1.6, 0.13, 0.08);
+      g.fillStyle = ink('#2f5224', 'print'); D.rect(g, 0.5, 1.48, 0.28, 0.05, 0.02);
+      leaf(g, ink, -0.25, 2.12);
+    }, { w: 2.0, h: 2.75, name: 'gama-chan side' });
+    const opts = (seed) => ({ x: 0, z: 0, sharp: true, seed, rim: 0.04, live: true });
+    gama.bodies = { front: S.piece(...front, opts(3)), back: S.piece(...back, opts(13)), side: S.piece(...side, opts(23)) };
+    gama.body = gama.bodies.front;
+    for (const v of ['back', 'side']) { gama.bodies[v].hidden = true; gama.bodies[v].rider = gama.body; }
     const leg = () => P2.drawnPiece((g, ink) => { g.fillStyle = ink(C.gamaD); D.rect(g, -0.13, 0.12, 0.26, 0.35, 0.08); g.fillStyle = ink('#528640'); D.ell(g, 0.05, 0.1, 0.26, 0.11); }, { w: 0.6, h: 0.5, name: 'gama leg' });
     gama.legs = [0, 1].map((i) => { const p = S.piece(...leg(), { x: 0, z: 0, sharp: true, float: true, seed: 4 + i, rim: 0.03, live: true }); p.rider = gama.body; return p; });
   });
@@ -551,13 +605,34 @@ export function buildWorld(S, L, { mood = 'day', locked = {}, tsunagi = null } =
   return { tasks, gama, lanterns };
 }
 
-/** Gama-chan's legs and body follow his walk (harness-2d's stride: planted foot linear, swing smoothstep) */
+/**
+ * Gama-chan's pose for this frame. gama.want is the view his direction asks for (front / back / side); he changes to
+ * it only after it has held for 0.15 s, so a wiggle in the path never makes him flicker. Side view: the harness-2d
+ * stride (legs swing along the path, the card mirrors with a cut at the midpoint, never edge-on). Front / back view:
+ * the legs stay under him and step up and down in turn, and the body bobs a little with each step.
+ */
 export function poseGama(gama, dt) {
   if (!gama.body) return;
-  gama.flip += (gama.face - gama.flip) * (1 - Math.exp(-dt * 16));
-  if (Math.abs(gama.flip) < 0.3 && Math.sign(gama.flip) !== gama.face) gama.flip = 0.3 * gama.face;
-  const ph = gama.walked / gama.step, phase = (u) => (u >= 1 ? 3 - 2 * u : 2 * (u * u * (3 - 2 * u)) - 1);
-  const legX = [0, 1].map((i) => phase((ph + i) % 2) * gama.step / 2 * gama.gait);
-  const b = gama.body; b.x = gama.x; b.z = gama.z; b.flip = gama.flip;
-  gama.legs.forEach((p, i) => { p.x = gama.x + ((i ? 0.32 : -0.32) + legX[i]) * gama.flip; p.z = gama.z + 0.06 + i * 0.02; p.flip = gama.flip; });
+  if (gama.want !== gama.view) { gama.wantT += dt; if (gama.wantT >= 0.15 || dt === 0) { gama.view = gama.want; gama.wantT = 0; if (gama.view === 'side') gama.flip = 0.3 * gama.face; } } else gama.wantT = 0;
+  const side = gama.view === 'side';
+  const faceNow = side ? gama.face : 1;
+  gama.flip += (faceNow - gama.flip) * (1 - Math.exp(-dt * 16));
+  if (Math.abs(gama.flip) < 0.3 && Math.sign(gama.flip) !== faceNow) gama.flip = 0.3 * faceNow;
+  const ph = gama.walked / gama.step;
+  const bob = Math.abs(Math.sin(ph * Math.PI)) * 0.06 * gama.gait;
+  for (const [v, p] of Object.entries(gama.bodies)) {
+    p.hidden = v !== gama.view;
+    p.x = gama.x; p.z = gama.z; p.y = bob; p.flip = side ? gama.flip : 1;
+  }
+  const phase = (u) => (u >= 1 ? 3 - 2 * u : 2 * (u * u * (3 - 2 * u)) - 1);
+  gama.legs.forEach((p, i) => {
+    if (side) {
+      const lx = phase((ph + i) % 2) * gama.step / 2 * gama.gait;
+      p.x = gama.x + ((i ? 0.32 : -0.32) + lx) * gama.flip; p.y = 0; p.flip = gama.flip;
+    } else {
+      p.x = gama.x + (i ? 0.34 : -0.34); p.flip = 1;
+      p.y = Math.max(0, Math.sin((ph + i) * Math.PI)) * 0.16 * gama.gait;   // each foot lifts in turn
+    }
+    p.z = gama.z + 0.06 + i * 0.02;
+  });
 }

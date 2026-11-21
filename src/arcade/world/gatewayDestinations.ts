@@ -6,7 +6,7 @@
    - Every route is one Arcade.tsx's Shell already understands (tested in gatewayDestinations.test.ts).
    - Locks come from the existing switches only: universeVisible() (home#universe) for the three 🌌 places, the grade
      and unit locks for the Library, the Fun Zone's own grade rule for the Fun Zone. No new lock rows or settings.
-   - A locked place is shown in the mist with a bilingual note and NO links (nothing inaccessible is exposed).
+   - A place that is not open lies folded flat (it has not popped up) with a bilingual note and NO links.
    - Status lines are counts of things that exist or were recorded on this device. They never claim mastery. */
 
 export type DestId = 'home' | 'library' | 'arcade' | 'rivers' | 'discovery' | 'map';
@@ -125,16 +125,16 @@ export interface Destination extends DestinationMeta {
 }
 
 export const MIST_NOTE: Bi = {
-  en: 'This place is still in the mist. Your teacher can open it for the class.',
-  ja: 'まだきりの中だよ。先生が開けてくれたら行けるよ。',
+  en: 'This place has not opened yet. Your teacher can open it for the class.',
+  ja: 'まだ開いていないよ。先生が開けてくれたら行けるよ。',
 };
 export const MIST_NOTE_LIBRARY: Bi = {
-  en: 'The Library is in the mist until your teacher opens a grade in class.',
-  ja: '先生が学年を開けると、図書館のきりがはれるよ。',
+  en: 'The Library opens when your teacher opens a grade in class.',
+  ja: '先生が学年を開けると、図書館が開くよ。',
 };
 export const MIST_NOTE_TEACHER: Bi = {
-  en: 'Students see this place in the mist. Open it on the Teacher page → 🌌 Tsukuba Learning Universe.',
-  ja: '生徒にはきりの中に見えます。先生ページの 🌌 で開けられます。',
+  en: 'Students cannot open this place yet. Open it on the Teacher page → 🌌 Tsukuba Learning Universe.',
+  ja: '生徒はまだ開けません。先生ページの 🌌 で開けられます。',
 };
 
 const plural = (n: number, one: string, many: string) => `${n} ${n === 1 ? one : many}`;
@@ -206,7 +206,7 @@ function statusFor(id: DestId, f: GatewayFacts): Bi | null {
   }
 }
 
-/** is this place in the mist for this person right now? (the existing switches only) */
+/** is this place closed for this person right now? (the existing switches only) */
 function lockOf(meta: DestinationMeta, f: GatewayFacts): Bi | null {
   if (meta.universe && !f.universeOpen) return MIST_NOTE;
   if (meta.id === 'library' && !f.grades.length) return MIST_NOTE_LIBRARY;

@@ -52,19 +52,17 @@
 .wg-tall .wg-map::after { display: none; }
 .wg-map.is-plain { background: linear-gradient(180deg, #cfc9de 0 14%, #d9dabd 14%), #d9dabd; }
 .wg-canvas { position: absolute; inset: 0; width: 100%; height: 100%; display: block; }
-.wg-unfold { position: absolute; left: 50%; top: 50%; transform: translate(-50%, -50%); margin: 0; padding: .6rem 1rem; text-align: center; font-weight: 800;
-  background: var(--wg-core); color: var(--wg-ink); border-radius: 4px 6px 5px 7px; box-shadow: 0 0 0 1px var(--wg-edge), 3px 4px 10px rgba(74, 44, 34, .3); }
-.wg-unfold [lang="ja"] { display: block; font-size: .85em; opacity: .8; }
 
 /* ---------- signboards: cut-paper cards on a little post, HTML buttons over the picture */
-.wg-hits { position: absolute; inset: 0; }
+.wg-hits { position: absolute; inset: 0; pointer-events: none; }   /* taps go through to the map (the river), except on the signs */
 .wg-sign {
-  position: absolute; transform: translate(-50%, -10%); padding: 0; margin: 0; border: 0; background: none; color: inherit; cursor: pointer;
+  position: absolute; transform: translate(var(--wg-sx, -50%), -100%); pointer-events: auto; padding: 0; margin: 0; border: 0; background: none; color: inherit; cursor: pointer;
   min-width: 48px; min-height: 44px; display: flex; flex-direction: column; align-items: center; -webkit-tap-highlight-color: transparent;
   transform-origin: 50% 100%;
 }
 .wg-sign::after { /* the post the board stands on (it rises from the page) */
-  content: ''; width: 5px; height: .55em; margin-top: -1px; border-radius: 0 0 2px 2px; background: #6b4526;
+  content: ''; width: 5px; height: calc(.55em + var(--wg-sy, 0px)); margin-top: -1px; border-radius: 0 0 2px 2px; background: #6b4526;
+  align-self: flex-start; margin-left: calc(var(--wg-post, 50%) - 2.5px);   /* slid boards keep the post on the building */
   box-shadow: 1px 0 0 rgba(42, 22, 8, .5);
 }
 .wg-sign-board {
@@ -93,15 +91,17 @@
 /* ---------- Gama-chan's speech bubble (a paper card over the picture) */
 .wg-bubble {
   --wg-bx: -50%;
-  position: absolute; transform: translate(var(--wg-bx), -100%); transform-origin: 50% 100%; padding: .28em .6em; border-radius: 6px 8px 7px 5px; white-space: nowrap; pointer-events: none;
+  position: absolute; transform: translate(var(--wg-bx), var(--wg-ty, calc(-100% - var(--wg-by, 0px)))); transform-origin: 50% 100%; padding: .28em .6em; border-radius: 6px 8px 7px 5px; white-space: nowrap; pointer-events: none;
   background: var(--wg-core); color: var(--wg-ink); font-weight: 800; line-height: 1.12; text-align: center; font-size: clamp(11px, 1.2cqi, 16px);
   box-shadow: inset 1px 1px 0 #fff, 0 0 0 1px var(--wg-edge), 3px 4px 8px rgba(74, 44, 34, .3);
 }
-.wg-bubble::after { content: ''; position: absolute; left: 50%; top: 100%; transform: translateX(-50%); border: 6px solid transparent; border-top-color: var(--wg-core); }
+.wg-bubble::after { content: ''; position: absolute; left: var(--wg-tail, 50%); top: 100%; transform: translateX(-50%); border: 6px solid transparent; border-top: calc(6px + var(--wg-by, 0px)) solid var(--wg-core); }
+.wg-bubble[data-below]::after { top: auto; bottom: 100%; border: 6px solid transparent; border-bottom-color: var(--wg-core); }   /* hung below Gama-chan: tail up */
+.wg-bubble[data-below] { transform-origin: 50% 0; }
 .wg-bubble [lang="ja"] { display: block; font-size: .82em; opacity: .8; }
 .wg-bubble-who { float: left; margin-right: .3em; font-size: 1.2em; }
-.wg-bubble.is-left { --wg-bx: -12%; } .wg-bubble.is-left::after { left: 12%; }
-.wg-bubble.is-right { --wg-bx: -88%; } .wg-bubble.is-right::after { left: 88%; }
+.wg-bubble.is-left { --wg-bx: -12%; } .wg-bubble.is-left::after { left: var(--wg-tail, 12%); }
+.wg-bubble.is-right { --wg-bx: -88%; } .wg-bubble.is-right::after { left: var(--wg-tail, 88%); }
 .wg-tall .wg-bubble { font-size: clamp(11px, 3cqi, 14px); }
 .wg-sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); }
 
@@ -156,21 +156,72 @@
 .wg-projector .wg-board-title { font-size: 1.7rem; }
 .wg-projector .wg-title { font-size: clamp(1.7rem, 3.6cqi, 2.8rem); }
 
-/* ---------- motion: signboards pop up on their posts once (rotation about the crease, never a scale or a fade) */
-@media (prefers-reduced-motion: no-preference) {
-  html.ua-juice .wg-root[data-ready="1"] .wg-sign { animation: wg-sign-up 1s var(--paper-up) both; }
-  html.ua-juice .wg-root[data-ready="1"] .wg-sign:nth-child(2) { animation-delay: .08s; }
-  html.ua-juice .wg-root[data-ready="1"] .wg-sign:nth-child(3) { animation-delay: .16s; }
-  html.ua-juice .wg-root[data-ready="1"] .wg-sign:nth-child(4) { animation-delay: .24s; }
-  html.ua-juice .wg-root[data-ready="1"] .wg-sign:nth-child(5) { animation-delay: .32s; }
-  html.ua-juice .wg-root[data-ready="1"] .wg-sign:nth-child(6) { animation-delay: .40s; }
-  html.ua-juice .wg-bubble { animation: wg-bubble-up .7s var(--paper-up) both; }
-}
-@keyframes wg-sign-up { from { transform: translate(-50%, -10%) perspective(400px) rotateX(-88deg); } to { transform: translate(-50%, -10%) perspective(400px) rotateX(0deg); } }
-@keyframes wg-bubble-up { from { transform: translate(var(--wg-bx), -100%) perspective(300px) rotateX(-80deg); } to { transform: translate(var(--wg-bx), -100%) perspective(300px) rotateX(0deg); } }
 
 @media (max-width: 520px) {
   .wg-board-head { gap: .55rem; }
   .wg-board-em { width: 2.6rem; height: 2.6rem; font-size: 1.5rem; }
   .wg-links .u-btn { flex: 1 1 100%; justify-content: center; }
 }
+
+/* ---------- one entrance (Nov 2026 polish): a closed paper pop-up book stands where the world will open. The scene
+   keeps its real size while hidden (no layout shift); when the renderer says the world is printed and standing, the
+   title, the map, the signs, Gama-chan and the board appear together in one transition. */
+.wg-scene { visibility: hidden; }
+.wg-root[data-ready="1"] .wg-scene { visibility: visible; }
+.wg-loading {
+  position: absolute; inset: 0; z-index: 4; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 1rem;
+  min-height: 260px; border-radius: 18px;
+  background: radial-gradient(120% 90% at 50% 38%, rgba(255, 246, 228, .9), rgba(239, 224, 194, .75));
+}
+.wg-loading-book { position: relative; width: min(46%, 320px); aspect-ratio: 1.45; perspective: 700px; }
+.wg-loading-cover {
+  position: absolute; inset: 0; border-radius: 6px 10px 10px 6px; overflow: hidden; transform-origin: 0 50%;
+  background: linear-gradient(170deg, #6a4a73, #4b3256);
+  box-shadow: inset 6px 0 0 rgba(0, 0, 0, .18), 0 0 0 1px var(--wg-edge), 6px 8px 0 -1px #efe5cc, 7px 10px 0 -1px #d7c8a6, 12px 18px 24px rgba(58, 30, 12, .35);
+}
+.wg-loading-peaks { position: absolute; left: 14%; right: 14%; bottom: 30%; height: 38%;
+  background: #a99fd2; clip-path: polygon(0 100%, 18% 46%, 30% 12%, 40% 4%, 50% 30%, 62% 0, 74% 14%, 86% 52%, 100% 100%);
+  box-shadow: inset 0 3px 0 rgba(255, 255, 255, .35); }
+.wg-loading-river { position: absolute; left: 47%; bottom: 0; width: 7%; height: 32%; background: #4f8cc6; border-radius: 40% 40% 0 0; }
+.wg-loading-text { margin: 0; font-weight: 800; text-align: center; color: var(--wg-ink); }
+.wg-loading-text [lang="ja"] { display: block; font-size: .85em; opacity: .8; }
+@media (prefers-reduced-motion: no-preference) {
+  html.ua-juice .wg-loading-cover { animation: wg-cover 2.4s ease-in-out infinite; }
+  html.ua-juice .wg-root[data-ready="1"] .wg-scene { animation: wg-open .75s var(--paper-up) both; transform-origin: 50% 0; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .wg-root[data-ready="1"] .wg-scene { animation: wg-fade .3s ease-out both; }
+}
+html:not(.ua-juice) .wg-root[data-ready="1"] .wg-scene { animation: wg-fade .25s ease-out both; }
+@keyframes wg-cover { 0%, 100% { transform: rotateY(0deg); } 50% { transform: rotateY(-14deg); } }   /* the cover lifts a little, as if about to open */
+@keyframes wg-open { from { transform: perspective(1400px) rotateX(-9deg); opacity: 0; } to { transform: perspective(1400px) rotateX(0deg); opacity: 1; } }
+@keyframes wg-fade { from { opacity: 0; } to { opacity: 1; } }
+.wg-bubble { animation: none; }
+@media (prefers-reduced-motion: no-preference) { html.ua-juice .wg-root[data-ready="1"] .wg-bubble { animation: wg-bubble-up .6s var(--paper-up) both; } }
+@keyframes wg-bubble-up { from { transform: translate(var(--wg-bx), var(--wg-ty, calc(-100% - var(--wg-by, 0px)))) perspective(300px) rotateX(-80deg); } to { transform: translate(var(--wg-bx), var(--wg-ty, calc(-100% - var(--wg-by, 0px)))) perspective(300px) rotateX(0deg); } }
+
+/* ---------- the paper sound panel (below the map, inside the book) */
+.wg-sound {
+  position: relative; display: flex; flex-wrap: wrap; align-items: center; gap: .45rem .6rem; margin-top: .8rem; padding: .5rem .65rem;
+  border-radius: 5px 7px 6px 4px; background: linear-gradient(170deg, #f7ecd4, #ecdcb8); color: var(--wg-ink);
+  box-shadow: inset 1.5px 1.5px 0 rgba(255, 250, 238, .9), 0 0 0 1px var(--wg-edge), 2px 3px 3px rgba(42, 22, 8, .35);
+}
+.wg-snd {
+  display: inline-flex; align-items: center; gap: .3em; min-height: 40px; padding: .3rem .7rem; border: 0; cursor: pointer; font: inherit; font-weight: 800; font-size: .9rem;
+  color: var(--wg-ink); border-radius: 4px 6px 5px 7px; background: linear-gradient(170deg, #fbf3e2, #eadbb9);
+  box-shadow: inset 1px 1px 0 #fff, 0 0 0 1px rgba(74, 44, 34, .55), 1px 2px 2px rgba(74, 44, 34, .3);
+  transition: transform .4s var(--paper-up);
+}
+.wg-snd .wg-ja { font-size: .8em; opacity: .8; }
+.wg-snd.is-on { background: linear-gradient(170deg, #cfe6f6, #9cc8ea); box-shadow: inset 1px 1px 0 rgba(255, 255, 255, .8), 0 0 0 1px rgba(30, 70, 120, .7), 1px 2px 2px rgba(30, 50, 90, .3); }
+.wg-snd.wg-mute.is-on { background: linear-gradient(170deg, #f4d7cf, #e6b2a4); box-shadow: inset 1px 1px 0 rgba(255, 255, 255, .8), 0 0 0 1px rgba(120, 40, 30, .7), 1px 2px 2px rgba(90, 30, 20, .3); }
+.wg-snd:active { transform: translateY(1px); }
+.wg-snd:focus-visible, .wg-vol input:focus-visible { outline: 3px solid #ffc83d; outline-offset: 2px; }
+.wg-vol { display: inline-flex; align-items: center; gap: .35rem; font-weight: 800; }
+.wg-vol input { width: 110px; accent-color: #6b4526; min-height: 32px; }
+.wg-snd-hint { font-size: .8rem; opacity: .75; margin-left: auto; }
+.wg-snd-hint [lang="ja"] { margin-left: .25rem; }
+.wg-dusk .wg-sound { color: var(--wg-ink); }
+.wg-tall .wg-snd-hint { margin-left: 0; width: 100%; }
+@media (max-width: 520px) { .wg-vol input { width: 90px; } .wg-snd { font-size: .85rem; padding: .3rem .55rem; } }
+.wg-projector .wg-snd { font-size: 1.05rem; }

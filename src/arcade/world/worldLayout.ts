@@ -149,6 +149,40 @@ export function fracOf(L: Pick<WorldLayout, 'across' | 'aspect'>, x: number, y: 
   return [0.5 + (x * k) / L.across, 0.5 + ((z * Math.sin(p) - y * Math.cos(p)) * k) / (L.across * L.aspect)];
 }
 
+/** the reverse of fracOf on the page (y = 0): which ground point is under a tap at frame fractions (fx, fy) */
+export function worldAt(L: Pick<WorldLayout, 'across' | 'aspect'>, fx: number, fy: number): Pt {
+  const p = CAMERA.pitch * Math.PI / 180, v = (fy - 0.5) * L.across * L.aspect;
+  const z = (v * CAMERA.dist) / (Math.sin(p) * CAMERA.dist + v * Math.cos(p));
+  const k = CAMERA.dist / (CAMERA.dist - z * Math.cos(p));
+  return [((fx - 0.5) * L.across) / k, z];
+}
+
+/**
+ * 📍 THE LANDMARKS — the one source of truth for where each place's main building stands (Nov 2026 polish).
+ * The scene (tsukubaWorld.ts) draws the farmhouse, the library storehouse, the festival stall, the observatory hut and
+ * the lookout tower exactly here, and the signboards hang from the same point, just above each roof, so a label can
+ * never drift away from its building at any size. dx / dz: offset from the place's centre; h: the building's height
+ * (the card's top). The river place has no building: its label floats over the pond itself.
+ */
+export const LANDMARKS: Record<DestId, { dx: number; dz: number; h: number; name: string }> = {
+  home: { dx: -1.6, dz: -1.4, h: 4.4, name: 'farmhouse' },
+  library: { dx: -0.4, dz: -1.4, h: 4.5, name: 'kura library' },
+  arcade: { dx: -0.6, dz: -1.5, h: 3.7, name: 'yatai stall' },
+  rivers: { dx: 0, dz: 0, h: 0.9, name: 'pond' },
+  discovery: { dx: -0.4, dz: -1.6, h: 3.7, name: 'observatory hut' },
+  map: { dx: -1.2, dz: -1.8, h: 6.3, name: 'yagura lookout' },
+};
+/** where a place's main building stands: [x, z, height] */
+export function landmarkAt(L: WorldLayout, id: DestId): [number, number, number] {
+  const [x, z] = L.at[id], m = LANDMARKS[id];
+  return [x + m.dx, z + m.dz, m.h];
+}
+/** where a place's signboard hangs: the frame point just above its building (the board's bottom edge sits here) */
+export function signAnchor(L: WorldLayout, id: DestId): Pt {
+  const [x, z, h] = landmarkAt(L, id);
+  return fracOf(L, x, h + 0.25, z);
+}
+
 /** pick the layout for a width in CSS pixels (the projector always gets the wide one) */
 export const layoutFor = (width: number, projector: boolean): LayoutName => (projector || width >= 700 ? 'wide' : 'tall');
 
@@ -161,4 +195,11 @@ export function freeSpot(L: WorldLayout, x: number, z: number, margin = 0): bool
   for (const l of G.paths) for (let i = 0; i < l.pts.length; i += 2) { const p = l.pts[i] as Pt; if (Math.hypot(p[0] - x, p[1] - z) < 1.7 + margin) return false; }
   for (const id of DEST_IDS) { const p = L.at[id]; if (Math.hypot(p[0] - x, (p[1] - z) * 1.2) < (id === 'rivers' ? 5.2 : 6.4) + margin) return false; }
   return true;
+}
+
+/** which side of Gama-chan the viewer should see for a walking direction (dx right, dz toward the viewer):
+ *  walking away = his back, toward = his front, mostly across = his side (mirrored when he walks left) */
+export function gamaViewFor(dx: number, dz: number): 'front' | 'back' | 'side' {
+  if (Math.abs(dx) > Math.abs(dz) * 1.15) return 'side';
+  return dz < 0 ? 'back' : 'front';
 }

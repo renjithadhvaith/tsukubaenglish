@@ -76,13 +76,15 @@ export function createStage({ canvas, view = {}, aspect = 10 / 16, light = [-0.7
       }
       x.filter = 'none';
     }
-    const b = mk(cv.width, cv.height), bx = b.getContext('2d');
-    bx.filter = `blur(${VIEW.maxBlur * (cv.height / 1080)}px)`; bx.drawImage(c, 0, 0); bx.filter = 'none';
-    bx.globalCompositeOperation = 'destination-in';
-    const gr = bx.createLinearGradient(0, 0, 0, cv.height);
-    for (let i = 0; i <= 24; i++) gr.addColorStop(i / 24, `rgba(0,0,0,${blurAt(i / 24) / Math.max(1e-6, VIEW.maxBlur * (H0 / 1080))})`);
-    bx.fillStyle = gr; bx.fillRect(0, 0, cv.width, cv.height);
-    x.drawImage(b, 0, 0);
+    if (VIEW.maxBlur > 0) {   /* App change: maxBlur 0 = no tilt-shift at all (a sharp map that reads on a phone) */
+      const b = mk(cv.width, cv.height), bx = b.getContext('2d');
+      bx.filter = `blur(${VIEW.maxBlur * (cv.height / 1080)}px)`; bx.drawImage(c, 0, 0); bx.filter = 'none';
+      bx.globalCompositeOperation = 'destination-in';
+      const gr = bx.createLinearGradient(0, 0, 0, cv.height);
+      for (let i = 0; i <= 24; i++) gr.addColorStop(i / 24, `rgba(0,0,0,${blurAt(i / 24) / Math.max(1e-6, VIEW.maxBlur * (H0 / 1080))})`);
+      bx.fillStyle = gr; bx.fillRect(0, 0, cv.width, cv.height);
+      x.drawImage(b, 0, 0);
+    }
     groundLayer = c;
   }
 
@@ -159,7 +161,7 @@ export function createStage({ canvas, view = {}, aspect = 10 / 16, light = [-0.7
       if (under) { g.save(); under(g, t); g.restore(); g.setTransform(1, 0, 0, 1, 0, 0); g.globalAlpha = 1; }
     }
     g.imageSmoothingQuality = 'medium';
-    const st = list.map((p) => {
+    const st = list.filter((p) => !p.hidden).map((p) => {   /* hidden: e.g. the Gama-chan views not in use */
       const sway = p.sway && swayOn ? windSway(t, p.x, p.z, { amp: 1.4 * p.sway, heroHeight: 3.2 }) : 0;
       const phi = (1 - p.spring.p) * Math.PI / 2 + sway * Math.min(1, p.spring.p);
       const [bx, by, k] = proj(p.x, p.y || 0, p.z);
@@ -191,7 +193,7 @@ export function createStage({ canvas, view = {}, aspect = 10 / 16, light = [-0.7
     if (!ground) return;
     if (over) { g.save(); over(g, t); g.restore(); g.setTransform(1, 0, 0, 1, 0, 0); g.globalAlpha = 1; }
     const vg = g.createRadialGradient(cv.width / 2, cv.height / 2, cv.height * 0.45, cv.width / 2, cv.height / 2, Math.max(cv.width, cv.height) * 0.75);
-    vg.addColorStop(0, 'rgba(42,23,11,0)'); vg.addColorStop(1, 'rgba(42,23,11,0.08)'); g.fillStyle = vg; g.fillRect(0, 0, cv.width, cv.height);
+    vg.addColorStop(0, 'rgba(42,23,11,0)'); vg.addColorStop(1, 'rgba(42,23,11,0.05)'); g.fillStyle = vg; g.fillRect(0, 0, cv.width, cv.height);
   }
 
   // ---- motion: open / fold, the fixed-step clock, settled test -------------------------------------------------------
@@ -205,6 +207,7 @@ export function createStage({ canvas, view = {}, aspect = 10 / 16, light = [-0.7
       const k = (p.z - zMin) / Math.max(1e-6, zMax - zMin);   // forward folds: the farthest card lies on top, so it rises first
       p.wait = 0.15 + (o ? k * 1.1 : (1 - k) * 0.6) + p.jit; p.pending = true;
     }
+    if (instant) for (const p of pieces) if (p.rider) p.spring.p = p.rider.spring.p;   // riders stand with their card at once
   }
   /** one group (a destination's cards) folds down a little and springs up again: the "pop" when it is chosen */
   function pop(group, { depth = 0.35 } = {}) {
