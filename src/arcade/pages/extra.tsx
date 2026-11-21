@@ -13,6 +13,7 @@ import { QuizEditor } from './quizedit';
 import { HowToOpen } from './teacherhelp';
 import { BookletMaker } from './booklet';
 import { FoldH2, FoldAll } from '../lib/fold';
+import { UNIVERSE_LOCK, universeForStudents } from '../lib/universeVis';
 
 export function Stickers() {
   const [b, setB] = useState(getBook());
@@ -94,6 +95,31 @@ function TsunagiWorldLocks() {
       {have ? EXTRA_LOCKS.map(x => <Row key={x.id} id={x.id} label={x.label} digits={4} />)
         : <p className="u-small">These locks start working after you run <b>drizzle/migrations/0008_tsunagi_world_locks.sql</b> once in Lovable Cloud (SQL). Until then the TV and both albums are open for everyone.</p>}
       {have && <p className="u-small">A locked one asks students for the 4-number code. “Open for lesson…” opens it on every device; when you are signed in it is always open for you.</p>}
+    </section>
+  );
+}
+
+/** 🌌 21 Nov 2026: the Tsukuba Learning Universe card on Home is for the teacher only, until it is switched on here. */
+function UniverseSwitch() {
+  const L = useLocks(); const have = !!L.rows[UNIVERSE_LOCK]; const on = universeForStudents(L);
+  const [busy, setBusy] = useState(false); const [msg, setMsg] = useState('');
+  const flip = async () => {
+    setBusy(true); setMsg('');
+    const err = await L.teacherUpdate([UNIVERSE_LOCK], on ? { enabled: true, relock: true } : { enabled: false });
+    setBusy(false); if (err) setMsg(err); else sfx.good();
+  };
+  return (
+    <section className="u-gblock">
+      <FoldH2 id="grade.universe">🌌 Tsukuba Learning Universe</FoldH2>
+      {have ? <>
+        <div className="u-row left">
+          <button className={'u-btn' + (on ? ' u-main' : '')} role="switch" aria-checked={on} onClick={flip} disabled={busy}>
+            {busy ? '…' : on ? '👀 Everyone can see it · tap for teacher only' : '🔑 Teacher only · tap to show everyone'}
+          </button>
+        </div>
+        <p className="u-small">The Learning Universe card (🌌 Explore and 🔬 Mysteries) on Home. Teacher only: students do not see the card, and a typed link shows “not open yet”. <span lang="ja">オンにすると全員に表示されます。</span></p>
+      </> : <p className="u-small">The Learning Universe is shown to you (the teacher) only. To let students see it too, run <b>drizzle/migrations/0009_universe_switch.sql</b> once in Supabase → SQL Editor; this switch then appears here.</p>}
+      {msg && <p className="u-msg">{msg}</p>}
     </section>
   );
 }
@@ -230,6 +256,7 @@ export function Teacher() {
       </details>
       {DATA.map((G: any) => <GradeBlock key={G.id} gid={G.id} />)}
       <TsunagiWorldLocks />
+      <UniverseSwitch />
       <section className="u-card u-gap">
         <FoldH2 id="device">This device</FoldH2>
         <label className="u-sel"><input type="checkbox" checked={s.speech} onChange={e => update({ speech: e.target.checked })} disabled={!canRecognize()} /> Speech recognition (🎤 Say it!) {canRecognize() ? '' : '(not supported in this browser)'}</label>
