@@ -17,8 +17,11 @@ html.ua-tv{ font-size:22px; }
 html body{ background:var(--u-paper)!important; color:var(--u-ink); margin:0; }
 .ua{ min-height:100vh; background:var(--u-paper); color:var(--u-ink); font:700 1.05rem/1.5 var(--u-body); padding-top:env(safe-area-inset-top,0px); padding-bottom:env(safe-area-inset-bottom,0px); -webkit-text-size-adjust:100%; }
 .ua *,.ua *::before,.ua *::after{ box-sizing:border-box; }
-.ua button,.ua select,.ua input,.ua textarea{ font:inherit; color:inherit; }
-.ua button{ cursor:pointer; -webkit-tap-highlight-color:transparent; background:none; border:0; }
+/* 21 Nov 2026: the button reset is wrapped in :where(), so it counts as weak as a bare "button" — any game's own button
+   class now wins. As ".ua button" it beat single-class rules, so buttons lost their background and took the page's text
+   colour: dark letters on dark tiles in dark skins (Rime rocket letters, and buttons in other games). */
+:where(.ua) :where(button, select, input, textarea){ font:inherit; color:inherit; }
+:where(.ua) button{ cursor:pointer; -webkit-tap-highlight-color:transparent; background:none; border:0; }
 .ua button:disabled{ cursor:not-allowed; opacity:.45; }
 .ua :focus-visible{ outline:4px solid var(--u-ink); outline-offset:3px; }
 .ua h1,.ua h2,.ua h3{ font-family:var(--u-display); margin:0; line-height:1.1; letter-spacing:.2px; }

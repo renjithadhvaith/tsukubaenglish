@@ -11,6 +11,10 @@
 //   5. Tidy: 3D pictures (*.webp) uploaded to the repo's top level go to public/f3d/ (or are removed if
 //      public/f3d/ already has the very same file).
 // Safe to run any number of times: lines are only ever added, never lost.
+// 21 Nov 2026 fix: (a) versions are ordered by commit TIME (the old rev-list order put commits of a merged
+// branch after newer uploads, so an old list won); (b) a fixed short-word clip (pack "shortfix-…" or "redo-…",
+// made inside a carrier sentence) is never replaced by an ordinary pack: "you", "green", "she" had gone back
+// to the old clips that say "uo", "a green" …
 import { execFileSync } from 'node:child_process';
 import { existsSync, readFileSync, writeFileSync, mkdirSync, readdirSync, statSync } from 'node:fs';
 import { join, dirname } from 'node:path';
@@ -26,7 +30,7 @@ const log = (...a) => console.log(...a);
 
 /* 1. every version, oldest first (order = the commit order on this branch) */
 const versions = [];
-const rank = new Map(git('rev-list', '--reverse', 'HEAD').trim().split('\n').map((h, i) => [h, i]));
+const rank = new Map(git('log', '--format=%H %ct', 'HEAD').trim().split('\n').map(l => { const [h, t] = l.split(' '); return [h, Number(t) || 0]; }));
 for (const p of ALL_PATHS) {
   let shas = [];
   try { shas = git('log', '--format=%H', '--', p).trim().split('\n').filter(Boolean); } catch { /* path never existed */ }
@@ -36,7 +40,7 @@ for (const p of ALL_PATHS) {
 }
 for (const p of ALL_PATHS) { /* the working tree (an upload not yet committed: local runs) */
   if (!existsSync(p)) continue;
-  try { const j = JSON.parse(readFileSync(p, 'utf8')); if (isIndex(j)) versions.push({ t: 1e9, sha: 'now', p, j }); } catch { /* ignore */ }
+  try { const j = JSON.parse(readFileSync(p, 'utf8')); if (isIndex(j)) versions.push({ t: 1e12, sha: 'now', p, j }); } catch { /* ignore */ }
 }
 versions.sort((a, b) => a.t - b.t);
 if (!versions.length) { log('No voice index.json found anywhere. Nothing to do.'); process.exit(0); }
@@ -57,12 +61,28 @@ for (const name of wanted) {
 const have = name => existsSync(join(VOICE, name));
 
 /* 3. merge: newest wins, only lines whose pack exists */
+/* when each pack file first arrived in the repo (a newer recording of a line beats an older one, whatever list it came in) */
+const added = new Map();
+try {
+  let t = 0;
+  for (const l of git('log', '--diff-filter=A', '--format=@%ct', '--name-only', 'HEAD', '--', VOICE).split('\n')) {
+    if (l.startsWith('@')) t = Number(l.slice(1)) || 0;
+    else if (l.endsWith('.mp3')) { const n = l.split('/').pop(); if (!added.has(n) || added.get(n) > t) added.set(n, t); }
+  }
+} catch { /* no history */ }
+const packTime = (name, fallback) => (added.has(name) ? added.get(name) : fallback);
+const isFix = name => /^(shortfix|redo)-/.test(name);
 const merged = {}; let newest = versions[versions.length - 1].j;
 for (const v of versions) {
   for (const [key, L] of Object.entries(v.j.lines)) {
     if (!Array.isArray(L) || L.length < 3) continue;
     const name = v.j.packs[L[0]];
     if (!name || !have(name)) continue;
+    const prev = merged[key];
+    if (prev && prev[0] !== name) {
+      if (isFix(prev[0]) && !isFix(name)) continue; /* keep the fixed short-word clip */
+      if (isFix(prev[0]) === isFix(name) && packTime(name, v.t) < packTime(prev[0], 0)) continue; /* an old list must not bring back an older recording */
+    }
     merged[key] = [name, ...L.slice(1)];
   }
 }
