@@ -75,7 +75,7 @@ async function sha(s: string): Promise<string> {
 function localRows(): Record<string, LocalRow> {
   const m = store.get<Record<string, LocalRow>>('local.locks', {});
   let changed = false;
-  allLockIds().forEach(id => { if (!m[id]) { m[id] = { id, enabled: true, version: 1, open_until: null, is_default: true, hash: null }; changed = true; } });
+  [...allLockIds(), 'home#universe'].forEach(id => { if (!m[id]) { m[id] = { id, enabled: true, version: 1, open_until: null, is_default: true, hash: null }; changed = true; } });
   if (changed) store.set('local.locks', m);
   return m;
 }
