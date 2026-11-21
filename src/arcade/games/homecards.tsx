@@ -5,6 +5,8 @@ import { lazy, Suspense, useState } from 'react';
 import { useLocks } from '../lib/locks';
 import { go } from '../lib/router';
 import { sectionOpenForClass } from '../lib/sections';
+import { universeVisible } from '../lib/universeVis';
+import { useStudentPreview } from '../lib/view';
 
 import { FZ_GRADES, FUN_GAME_COUNT } from './fzinfo';
 export { FZ_GRADES, FUN_GAME_COUNT };
@@ -50,6 +52,9 @@ export function NumberWorldCard() {
 
 /** 🌌 Tsukuba Learning Universe & 🔬 Hidden English card on Home (lazy-loaded at #/universe & #/microscope) */
 export function LearningUniverseCard() {
+  /* 21 Nov 2026: teacher only, unless the teacher switches it on for everyone (Teacher page) */
+  const L = useLocks(); const pv = useStudentPreview();
+  if (!universeVisible(L, pv)) return null;
   return (
     <div className="fz-card" data-testid="home-universe-card">
       <div>
@@ -63,7 +68,7 @@ export function LearningUniverseCard() {
         <button className="u-btn u-main" onClick={() => go('universe')}>
           Explore 🌌
         </button>
-        <button className="u-btn" onClick={() => go('microscope')}>
+        <button className="u-btn lu-mystbtn" onClick={() => go('microscope')}>
           🔬 Mysteries
         </button>
       </div>

@@ -591,6 +591,7 @@ export function NumberWorldScene3D({
           const hit = pickAt(ev.clientX, ev.clientY);
           if (!hit) return;
           if (hit.mascotAnimal) {
+            if (joy >= 0) { mascotTapRef.current?.(hit.mascotAnimal); return; } /* running its happy lap: keep running */
             if (hit.mascotAnimal === 'elephant') {
               if (glbActions['Spray']) playGlbClip('Spray', true);
               triggerWaterSpray();
@@ -631,9 +632,55 @@ export function NumberWorldScene3D({
 
         let raf = 0;
         let t = 0;
+        /* 🏃 21 Nov 2026: fed the right number → the animal runs a happy lap (two, actually) round the basket,
+           hopping, with little dust puffs, then trots home and faces the children again */
+        const HOME_Z = -2.55;
+        const LAP = 2.4; const LAPS = 2;
+        let joy = -1; /* seconds into the joy run; -1 = not running */
+        let joyPrev = false;
+        let dustAt = 0;
+        const dust: Array<{ mesh: any; life: number }> = [];
+        const joyRun = () => {
+          if (!mascotGroup) return;
+          if (celebRef.current && !joyPrev) { joy = 0; if (glbActions['Happy']) { const a = glbActions['Happy']; if (currentAction && currentAction !== a) currentAction.fadeOut(0.15); a.reset(); a.setLoop(T.LoopRepeat, Infinity); a.timeScale = 1.6; a.fadeIn(0.15).play(); currentAction = a; } }
+          joyPrev = celebRef.current;
+          if (joy < 0) return;
+          joy += 0.016;
+          const total = LAP * LAPS;
+          if (joy >= total + 0.6) {
+            joy = -1; mascotGroup.position.set(0, 0, HOME_Z); mascotGroup.rotation.y = 0;
+            const a = glbActions['Happy']; if (a) a.timeScale = 1;
+            if (glbActions['Idle']) playGlbClip('Idle', false);
+            return;
+          }
+          if (joy >= total) { /* turn back to face the children */
+            const k = (joy - total) / 0.6; mascotGroup.position.set(0, 0, HOME_Z);
+            mascotGroup.rotation.y = mascotGroup.rotation.y * (1 - k); return;
+          }
+          const ease = Math.min(1, joy / 0.5) * Math.min(1, (total - joy) / 0.5); /* start and stop softly */
+          const ang = -Math.PI / 2 + (joy / LAP) * Math.PI * 2;
+          const RX = 3.1, RZ = 1.7, CZ = HOME_Z + RZ;
+          const x = Math.cos(ang) * RX, z = CZ + Math.sin(ang) * RZ;
+          const dx = -Math.sin(ang) * RX, dz = Math.cos(ang) * RZ;
+          mascotGroup.position.set(x, Math.abs(Math.sin(joy * Math.PI * 5)) * 0.42 * ease, z);
+          mascotGroup.rotation.y = Math.atan2(dx, dz);
+          mascotGroup.rotation.z = Math.sin(joy * Math.PI * 5) * 0.08 * ease;
+          if (joy - dustAt > 0.14) { /* a puff of dust where the feet land */
+            dustAt = joy;
+            const d = kit.mesh(new T.SphereGeometry(0.16, 8, 6), kit.M(0xf4ead2), x, 0.12, z);
+            dust.push({ mesh: d, life: 1 });
+          }
+        };
         const tick = () => {
           t += 0.016;
           if (!reduced) {
+            joyRun();
+            for (let i = dust.length - 1; i >= 0; i--) {
+              const d = dust[i]!; d.life -= 0.04; d.mesh.position.y += 0.012;
+              d.mesh.scale.setScalar(0.6 + (1 - d.life) * 1.4); d.mesh.material.opacity = Math.max(0, d.life);
+              d.mesh.material.transparent = true;
+              if (d.life <= 0) { scene.remove(d.mesh); dust.splice(i, 1); }
+            }
             itemGroups.forEach((entry, id) => {
               const hash = id.charCodeAt(id.length - 1) * 0.7;
               const floatAmp = entry.item.kind === 'balloon' ? 0.16 : 0.04;
@@ -656,13 +703,10 @@ export function NumberWorldScene3D({
             });
             if (mixer) {
               mixer.update(0.016);
-              if (celebRef.current && !prevCelebrating) {
-                if (glbActions['Happy']) playGlbClip('Happy', true);
-                triggerWaterSpray();
-              }
+              if (celebRef.current && !prevCelebrating && animal === 'elephant') triggerWaterSpray();
               prevCelebrating = celebRef.current;
-            } else if (mascotGroup) {
-              mascotGroup.position.y = celebRef.current ? Math.abs(Math.sin(t * 7)) * 0.55 : Math.sin(t * 2) * 0.06;
+            } else if (mascotGroup && joy < 0) {
+              mascotGroup.position.y = Math.sin(t * 2) * 0.06;
             }
             // Animate playful water spray droplets
             for (let i = sprayDrops.length - 1; i >= 0; i--) {

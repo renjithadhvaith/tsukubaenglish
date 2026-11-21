@@ -3,7 +3,7 @@
    Each skin is an imaginary town. Hand-inked characters (the app's own drawings) walk, roll and fly
    along a little street at the bottom of the screen. Tap one → it says its word and shows a bubble.
    - The street is hidden while a game is open (so it never covers game buttons); the town sky stays.
-   - Picked with the 🌓 button in the header: Light → Dark → Sunny → Night → Snow → Sakura → Beach → Light.
+   - Picked from the 🌓 button in the header: it opens a menu of every look (Light, Dark and each town).
    - Side gaps are filled with tappable characters; tap = word + sound word, then a new character pops in.
    - Town clock + date board (tap = says the time / date). Airplane with a key-sentence banner (tap = new sentence).
    - Saved per device (store key 'townSkin'). 'plain' = the normal look.
@@ -301,7 +301,7 @@ function sentence(): string {
 function css() {
   if (document.getElementById('ua-town-css')) return;
   const st = document.createElement('style'); st.id = 'ua-town-css';
-  const TB = 'button[aria-label="Switch light or dark"]';
+  const TB = 'button[data-ua-skinbtn]'; /* the 🌓 look-picker button (components/shell.tsx) shows the town's icon */
   st.textContent = 'html.ua-town-dark:root{--u-paper:#0C1330;--u-card:#18224B;--u-ink:#EEF2FF;--u-muted:#9BA8D6;--u-line:#02050F;--u-shade:#02050F;--u-soft:#222E63;--u-good:#3DDC8E;--u-bad:#FF6B7B;color-scheme:dark}'
     + 'html.ua-town{background:transparent!important}html.ua-town body,html.ua-town .ua{background:transparent!important}'
     + `html.ua-town ${TB}{font-size:0!important;position:relative}html.ua-town ${TB}::after{content:var(--ua-ico);position:absolute;inset:0;display:grid;place-items:center;font-size:1.25rem;line-height:1;font-family:var(--u-emoji)}`
@@ -659,24 +659,13 @@ function route() {
 }
 function layout() { if (getSkin().id === 'plain') return; try { watchHeader(); planeTop(); sides(); placeClock(); if (window.innerWidth !== animW) { animWalkers(); flyPlane(); } } catch { /* ignore */ } }
 function ensure() { route(); music(); if (getSkin().id !== 'plain' && (!document.getElementById('ua-street') || !document.getElementById('ua-town-bg') || !clockEl)) render(); else layout(); }
-function toast(t: string) { document.querySelectorAll('.ua-toast').forEach(e => e.remove()); const d = document.createElement('div'); d.className = 'ua-toast'; d.textContent = t; document.body.appendChild(d); setTimeout(() => d.remove(), 1800); }
+export function toast(t: string) { document.querySelectorAll('.ua-toast').forEach(e => e.remove()); const d = document.createElement('div'); d.className = 'ua-toast'; d.textContent = t; document.body.appendChild(d); setTimeout(() => d.remove(), 1800); }
 
 export function setSkin(id: string) { store.set('townSkin', id); render(); }
 
-/* 🌓 button: Light → Dark → Sunny → Night → Snow → Sakura → Beach → Light (Lovable's own button, no new header DOM) */
-const isDark = () => { const t = document.documentElement.dataset['theme']; return t ? t === 'dark' : !!(window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches); };
-function themeClick(e: any) {
-  const b = e.target?.closest?.('button'); if (!b || b.getAttribute('aria-label') !== 'Switch light or dark' || !b.closest('.u-tools')) return;
-  const cur = getSkin().id;
-  if (cur === 'plain') {
-    if (!isDark()) { setTimeout(() => toast('🌑 Dark'), 0); return; } // Lovable: light → dark
-    setTimeout(() => { setSkin(ORDER[0]); toast(SKINS[1].icon + ' ' + SKINS[1].name + ' · ' + SKINS[1].ja); }, 0); return; // Lovable: dark → light, then Sunny Town
-  }
-  e.preventDefault(); e.stopImmediatePropagation(); e.stopPropagation();
-  const i = ORDER.indexOf(cur); const next = ORDER[i + 1];
-  if (next) { const s = SKINS.find(x => x.id === next)!; setSkin(next); toast(s.icon + ' ' + s.name + ' · ' + s.ja); }
-  else { setSkin('plain'); toast(isDark() ? '🌑 Dark' : '☀️ Light'); }
-}
+/* 🌓 21 Nov 2026: the 🌓 button opens a picker menu (components/shell.tsx: SkinPicker) instead of stepping through
+   every look one by one. These two let the menu read and set the town. */
+export function currentSkinId(): string { return getSkin().id; }
 
 let started = false;
 /** called from games/sentences.tsx (package.json has sideEffects:false, so a bare import would be dropped) */
@@ -684,7 +673,6 @@ export function startTown() {
   if (started || typeof window === 'undefined' || typeof document === 'undefined') return; started = true;
   const go = () => setTimeout(() => { render(); setInterval(ensure, 4000); setInterval(tick, 1000); }, 400);
   if (document.readyState === 'complete') go(); else window.addEventListener('load', go);
-  window.addEventListener('click', themeClick, true);
   window.addEventListener('hashchange', () => setTimeout(route, 60));
   let rz = 0; window.addEventListener('resize', () => { clearTimeout(rz); rz = setTimeout(layout, 150) as any; });
   try { (document as any).fonts?.ready?.then(() => layout()); } catch { /* ignore */ } setTimeout(layout, 1200); setTimeout(layout, 3500);

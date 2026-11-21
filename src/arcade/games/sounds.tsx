@@ -16,6 +16,7 @@ import { Zoomable, VMAP, MAP_VB, spotXY, VowelMapSVG, TongueSVG, VowelPanel, Vow
 import { SoundStory, GardenBlock, ForgeBlock, ConsonantGarden, VowelForge, BuzzSwitch, GapSlider, FeelItBox, PLACE_OF } from './soundstory';
 import { VocabularyEmoji } from '../components/vocabemoji';
 import { SchwaHeist } from './SchwaHeist';
+import { OnsetRime } from './onsetrime';
 
 export const TOOL_LINKS = {
   garden: { name: 'The Sound Garden', emoji: '🌸', url: 'https://renjithadhvaith.github.io/the-sound-garden/', desc: 'A talking vowel chart, Tongue Studio, Breezy’s voice tunnel, the Rooms (why size changes the note) and Kuu’s cave games.' },
@@ -1227,5 +1228,5 @@ export function soundNeed(id: string, pool: Item[]): string | null {
   return null;
 }
 export const SOUND_GAMES: Record<string, (p: { ctx: GameCtx }) => any> = {
-  vgarden: VowelGarden, pairs: ShipSheep, mouth: MouthDetective, stress: StressHop, beats: ClapBeats, mochi: MochiMap, tongue: TongueShapes, air: PopHissHum, ninja: SoundNinja, puff: PuffBalloons, bottles: BottleBand, ghost: GhostVowels, robot: RobotReal, shift: StressShift, heartbeat: BeatCatcher, soundlab: SoundLab,
+  vgarden: VowelGarden, pairs: ShipSheep, mouth: MouthDetective, stress: StressHop, beats: ClapBeats, mochi: MochiMap, tongue: TongueShapes, air: PopHissHum, ninja: SoundNinja, puff: PuffBalloons, bottles: BottleBand, ghost: GhostVowels, robot: RobotReal, shift: StressShift, heartbeat: BeatCatcher, onsetrime: OnsetRime, soundlab: SoundLab,
 };

@@ -149,3 +149,28 @@ describe('🌱 Little Number World (Baby-Only) & 🎒 Grade 3 Relocated Unit Act
     sc.unmount();
   });
 });
+
+describe('🚂 Number Train: tap a coach first, then its number (21 Nov 2026)', () => {
+  it('the tapped empty coach glows, a wrong number keeps it chosen, the right number fills it', () => {
+    render(<LittleNumberWorld force2D />);
+    fireEvent.click(screen.getByTestId('nw-act-baby_train'));
+    fireEvent.click(screen.getByTestId('nw-baby-train-len-5'));
+    fireEvent.click(screen.getByTestId('nw-baby-train-order-mode'));
+    const empty = screen.getAllByTestId(/^nw-train-slot-/).filter((el) => el.className.includes('is-empty'));
+    expect(empty.length).toBeGreaterThan(0);
+    const slot = empty[empty.length - 1]!;
+    const n = Number(slot.getAttribute('data-testid')!.replace('nw-train-slot-', ''));
+    fireEvent.click(slot);
+    expect(slot.className).toContain('is-picked');
+    const trayNums = screen.getAllByTestId(/^nw-tray-/).map((el) => Number(el.getAttribute('data-testid')!.replace('nw-tray-', '')));
+    const wrong = trayNums.find((x) => x !== n);
+    if (wrong !== undefined) {
+      fireEvent.click(screen.getByTestId('nw-tray-' + wrong));
+      expect(screen.getByTestId('nw-train-slot-' + n).className).toContain('is-picked');
+    }
+    fireEvent.click(screen.getByTestId('nw-tray-' + n));
+    const filled = screen.getByTestId('nw-train-slot-' + n);
+    expect(filled.className).toContain('is-filled');
+    expect(filled.className).not.toContain('is-picked');
+  });
+});

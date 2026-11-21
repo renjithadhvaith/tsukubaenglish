@@ -113,6 +113,7 @@ export const GAME_META: Meta[] = [
   { id: 'robot', name: 'Robot or Real?', emoji: '🤖', tab: 'Sounds', desc: 'Two voices say a word. Which one is real English?', modes: '📱📺', isNew: true, need: p => soundNeed('robot', p) },
   { id: 'shift', name: 'Stress Shift', emoji: '🔀', tab: 'Sounds', desc: 'Add an ending and the strong beat jumps! Noun or verb?', modes: '📱📺', isNew: true, need: () => null },
   { id: 'heartbeat', name: 'Beat Catcher', emoji: '💓', tab: 'Sounds', desc: 'Tap the words that carry the heartbeat of the sentence.', modes: '📱📺', isNew: true, need: () => null },
+  { id: 'onsetrime', name: 'Onset & Rime Rockets', emoji: '🚀', tab: 'Sounds', desc: 'Split words into onset + rime (st + op), build word families (cat, hat, flat) and find who rhymes.', modes: '📱📺', isNew: true, need: () => null },
   { id: 'soundlab', name: 'Sound Lab', emoji: '🔬', tab: 'Sounds', desc: 'Open The Sound Garden, The Sound Forge (with its mic arcade and battle zones) and StressScope.', modes: '📺📱', isNew: true, need: () => null },
   { id: 'quiz', name: 'Team Quiz', emoji: '🏆', tab: 'Team', desc: 'Teams take turns. Watch for chance cards!', modes: '📺', need: pics(3) },
   { id: 'wheel', name: 'Lucky Wheel', emoji: '🎡', tab: 'Team', desc: 'Spin for a word and a challenge.', modes: '📺', isNew: true, need: p => p.length ? null : 'No words.' },

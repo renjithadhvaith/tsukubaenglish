@@ -136,7 +136,42 @@ function playTone(freq: number, dur: number, type: OscillatorType, gainBase: num
   }
 }
 
+/** a soft puff of steam (filtered noise), for the choo-choo chuffs */
+function playChuff(gainBase: number, delay = 0, dur = 0.16): void {
+  const ac = sharedAudio();
+  const gVal = effectiveGain(gainBase);
+  if (!ac || gVal <= 0) return;
+  try {
+    if (ac.state !== 'running') void ac.resume().catch(() => {});
+    const t = ac.currentTime + delay;
+    const n = Math.max(1, Math.floor(ac.sampleRate * dur));
+    const buf = ac.createBuffer(1, n, ac.sampleRate);
+    const d = buf.getChannelData(0);
+    for (let i = 0; i < n; i++) d[i] = (Math.random() * 2 - 1) * (1 - i / n);
+    const src = ac.createBufferSource(); src.buffer = buf;
+    const bp = ac.createBiquadFilter(); bp.type = 'bandpass'; bp.frequency.value = 900; bp.Q.value = 0.8;
+    const g = ac.createGain();
+    g.gain.setValueAtTime(0.0001, t); g.gain.linearRampToValueAtTime(gVal, t + 0.02); g.gain.exponentialRampToValueAtTime(0.0001, t + dur);
+    src.connect(bp); bp.connect(g); g.connect(ac.destination);
+    src.start(t); src.stop(t + dur + 0.02);
+  } catch {
+    /* ignore */
+  }
+}
+
 export const nwSfx = {
+  /** 🚂 21 Nov 2026: "Choo-choo!" — a soft steam-whistle chord twice, then chuff-chuff-chuff as the train runs off */
+  chooChoo(): void {
+    if (!canTrigger(400)) return;
+    for (const [at, len] of [[0, 0.34], [0.42, 0.5]] as const) {
+      playTone(587.33, len, 'triangle', 0.12, at, 554.37);
+      playTone(739.99, len, 'triangle', 0.1, at, 698.46);
+      playTone(880, len, 'sine', 0.08, at, 830.61);
+    }
+    for (let i = 0; i < 6; i++) playChuff(0.22 - i * 0.025, 1.0 + i * 0.22);
+  },
+
+
   /** Cheerful, gentle wooden toy train whistle ("toot-toot!") when train starts */
   trainStart(): void {
     if (!canTrigger(320)) return;

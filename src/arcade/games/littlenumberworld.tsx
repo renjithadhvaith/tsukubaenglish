@@ -134,6 +134,8 @@ function NumberWorldCore({ ctx, mode, fixedActivity, defaultCategory, force2D = 
   const [revealed, setRevealed] = useState(false);
   const [rolesSwapped, setRolesSwapped] = useState(false);
   const [selectedTrainNum, setSelectedTrainNum] = useState<number | null>(null);
+  /* 👆 21 Nov 2026: a child can tap the empty coach first, then its number */
+  const [selectedTrainSlot, setSelectedTrainSlot] = useState<number | null>(null);
 
   // Warm Kokoro voice pack on mount & clean up audio/SFX on unmount
   useEffect(() => {
@@ -217,6 +219,7 @@ function NumberWorldCore({ ctx, mode, fixedActivity, defaultCategory, force2D = 
       setFeedback({ kind: 'idle', text: '' });
       setRevealed(false);
       setSelectedTrainNum(null);
+      setSelectedTrainSlot(null);
       window.setTimeout(() => speakRoundPrompt(next), 180);
     },
     [babyMax, babyOptions, g3Max, g3Options, category, difficulty, trainVariant, speakRoundPrompt],
@@ -395,9 +398,14 @@ function NumberWorldCore({ ctx, mode, fixedActivity, defaultCategory, force2D = 
   const handleTrainSlotClick = (slotIdx: number, directNum?: number) => {
     if (!round?.train) return;
     const numToPlace = directNum ?? selectedTrainNum;
-    if (numToPlace == null) return;
-    const expected = round.train.start + slotIdx;
     if (round.train.slots[slotIdx] !== null) return;
+    if (numToPlace == null) {
+      /* no number chosen yet: this coach waits (it glows) for the number tapped next; tap it again to let go */
+      setSelectedTrainSlot((cur) => (cur === slotIdx ? null : slotIdx));
+      nwSfx.coachBounce();
+      return;
+    }
+    const expected = round.train.start + slotIdx;
 
     if (numToPlace === expected) {
       nwSfx.trainChug();
@@ -409,6 +417,7 @@ function NumberWorldCore({ ctx, mode, fixedActivity, defaultCategory, force2D = 
       const updated = { ...round, train: nextTrain };
       setRound(updated);
       setSelectedTrainNum(null);
+      setSelectedTrainSlot(null);
       if (nextSlots.every((s) => s !== null)) {
         window.setTimeout(
           () => celebrateWin(updated, `Choo-choo! All ${nextTrain.length} coaches are in order! Well done!`),
@@ -416,6 +425,7 @@ function NumberWorldCore({ ctx, mode, fixedActivity, defaultCategory, force2D = 
         );
       }
     } else {
+      setSelectedTrainNum(null); /* the coach stays chosen, so the child just tries another number */
       gentleTryAgain(round, "Let's count the train coaches together!", 'きしゃの しゃりょうを いっしょにかぞえよう！');
     }
   };
@@ -885,6 +895,7 @@ function NumberWorldCore({ ctx, mode, fixedActivity, defaultCategory, force2D = 
                     if (audioOn) window.setTimeout(() => nwSpeakNumber(num, true), 90);
                   }}
                   onSlotPlace={(idx, directNum) => handleTrainSlotClick(idx, directNum)}
+                  selectedSlot={selectedTrainSlot}
                 />
               ) : (
                 <div className="nw-train-track">
@@ -895,7 +906,7 @@ function NumberWorldCore({ ctx, mode, fixedActivity, defaultCategory, force2D = 
                       <button
                         key={idx}
                         type="button"
-                        className={`nw-carriage${val === null ? ' is-empty' : ' is-filled'}`}
+                        className={`nw-carriage${val === null ? ' is-empty' : ' is-filled'}${val === null && selectedTrainSlot === idx ? ' is-picked' : ''}`}
                         data-testid={`nw-train-slot-${expected}`}
                         onDragOver={(e) => {
                           if (val === null) e.preventDefault();
@@ -940,8 +951,13 @@ function NumberWorldCore({ ctx, mode, fixedActivity, defaultCategory, force2D = 
                         }
                         data-testid={`nw-tray-${num}`}
                         onClick={() => {
-                          setSelectedTrainNum(num);
                           if (audioOn) nwSpeakNumber(num, isBaby);
+                          // 👆 a coach was tapped first: this number goes there
+                          if (selectedTrainSlot !== null && round.train!.slots[selectedTrainSlot] === null) {
+                            handleTrainSlotClick(selectedTrainSlot, num);
+                            return;
+                          }
+                          setSelectedTrainNum(num);
                           // Also auto-place if tapping the next expected slot in order
                           const firstBlank = round.train!.slots.findIndex((s) => s === null);
                           if (firstBlank >= 0 && round.train!.start + firstBlank === num) {

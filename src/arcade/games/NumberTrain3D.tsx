@@ -4,12 +4,20 @@
    - Large, crisp high-contrast numbers (1–10) rendered onto each 3D coach via CanvasTexture
    - Gentle unified chug-chug motion, rotating wheels, tap-to-bounce + Kokoro number speech
    - Smooth camera pan (◀ / ▶) when 5–10 coaches are active so coaches stay large on phones/tablets
-   - Automatic & toggleable 2D Clay Train fallback with full GPU/listener cleanup */
+   - Automatic & toggleable 2D Clay Train fallback with full GPU/listener cleanup
+   21 Nov 2026:
+   - 📐 the camera fits the whole train to the screen's shape (a phone turned sideways shows every coach);
+     ◀ ▶ pan buttons only appear when 10 coaches really do not fit (a phone held upright)
+   - 🎉 all coaches in order → "Choo-choo!": the train runs off the left of the screen and comes back in from the
+     right, round and round, with big steam puffs, swaying coaches and a whistle each lap, then parks again
+   - 👆 tap an empty coach first (it glows, with a bouncing arrow), then its number in the tray — or the other way round
+   - 😊 the engine has a smile, rosy cheeks and blinks */
 
 import React, { useEffect, useRef, useState } from 'react';
 import { loadThree, lowEnd } from './ride3d';
 import { makeKit, still, type ClayKit } from '../components/island/kit';
 import { coachColorFor, type TrainState } from './numberWorldEngine';
+import { nwSfx } from './numberWorldSfx';
 
 export interface NumberTrain3DProps {
   train: TrainState;
@@ -19,6 +27,8 @@ export interface NumberTrain3DProps {
   onCoachTap?: (num: number, slotIdx: number) => void;
   /** Called when the child taps or drops a piece onto an empty coach slot */
   onSlotPlace?: (slotIdx: number, directNum?: number) => void;
+  /** the empty coach the child tapped first (glows until a number is chosen) */
+  selectedSlot?: number | null;
 }
 
 /* eslint-disable @typescript-eslint/no-explicit-any */
@@ -60,7 +70,7 @@ function makeNumberTexture(T: any, label: string, bgHex: string, textHex: string
   return tex;
 }
 
-function buildLocomotive(T: any, kit: ClayKit): { group: any; wheels: any[]; puffs: any[] } {
+function buildLocomotive(T: any, kit: ClayKit): { group: any; wheels: any[]; puffs: any[]; eyes: any[] } {
   const g = new T.Group();
   const wheels: any[] = [];
   const puffs: any[] = [];
@@ -75,8 +85,14 @@ function buildLocomotive(T: any, kit: ClayKit): { group: any; wheels: any[]; puf
   cap.rotation.z = Math.PI / 2;
   kit.mesh(new T.SphereGeometry(0.22, 12, 10), kit.M(0xfff4b0, 0x665500), -1.16, 1.18, 0, g);
   // Cute friendly eyes on the front face
-  kit.mesh(new T.SphereGeometry(0.08, 8, 8), kit.M(0x1e2a3a), -1.16, 1.04, 0.22, g);
-  kit.mesh(new T.SphereGeometry(0.08, 8, 8), kit.M(0x1e2a3a), -1.16, 1.04, -0.22, g);
+  const eyes = [
+    kit.mesh(new T.SphereGeometry(0.09, 10, 8), kit.M(0x1e2a3a), -1.17, 1.06, 0.22, g),
+    kit.mesh(new T.SphereGeometry(0.09, 10, 8), kit.M(0x1e2a3a), -1.17, 1.06, -0.22, g),
+  ];
+  /* a smile and rosy cheeks on the face (it looks along -X, so the face is the YZ plane) */
+  const smile = kit.mesh(new T.TorusGeometry(0.16, 0.035, 8, 16, Math.PI), kit.M(0x1e2a3a), -1.17, 0.9, 0, g);
+  smile.rotation.y = Math.PI / 2; smile.rotation.z = Math.PI;
+  for (const z of [0.36, -0.36]) kit.mesh(new T.SphereGeometry(0.075, 8, 8), kit.M(0xff8fa3), -1.15, 0.92, z, g).scale.set(0.5, 0.8, 1);
   // Bright yellow cowcatcher bumper
   const bumper = kit.mesh(new T.ConeGeometry(0.55, 0.55, 4), kit.M(0xffbe3b), -1.36, 0.38, 0, g);
   bumper.rotation.z = Math.PI / 2;
@@ -91,8 +107,8 @@ function buildLocomotive(T: any, kit: ClayKit): { group: any; wheels: any[]; puf
   // Cute chunky chimney + 3 animated clay steam puffs
   kit.mesh(new T.CylinderGeometry(0.22, 0.15, 0.62, 10), kit.M(0x28364a), -0.7, 1.78, 0, g);
   kit.mesh(new T.TorusGeometry(0.22, 0.06, 8, 12), kit.M(0xffd23f), -0.7, 2.08, 0, g).rotation.x = Math.PI / 2;
-  for (let i = 0; i < 3; i++) {
-    const p = kit.mesh(new T.SphereGeometry(0.2 + i * 0.06, 10, 8), kit.M(0xffffff), -0.7 + i * 0.25, 2.45 + i * 0.38, 0, g);
+  for (let i = 0; i < 6; i++) {
+    const p = kit.mesh(new T.SphereGeometry(0.2 + (i % 3) * 0.06, 10, 8), kit.M(0xffffff), -0.7 + i * 0.25, 2.45 + i * 0.38, 0, g);
     puffs.push(p);
   }
 
@@ -111,7 +127,7 @@ function buildLocomotive(T: any, kit: ClayKit): { group: any; wheels: any[]; puf
     }
   }
 
-  return { group: g, wheels, puffs };
+  return { group: g, wheels, puffs, eyes };
 }
 
 function buildCoach(
@@ -172,11 +188,15 @@ export function NumberTrain3D({
   force2D = false,
   onCoachTap,
   onSlotPlace,
+  selectedSlot = null,
 }: NumberTrain3DProps) {
   const hostRef = useRef<HTMLDivElement | null>(null);
   const [webglFailed, setWebglFailed] = useState(false);
   const [bouncedIdx, setBouncedIdx] = useState<number | null>(null);
   const [panIndex, setPanIndex] = useState(0); // 0 = front (engine + coaches 1..5), 1 = back (coaches 6..10)
+  const [needPan, setNeedPan] = useState(false); // only when the whole train cannot fit (phone held upright)
+  const selRef = useRef<number | null>(selectedSlot);
+  selRef.current = selectedSlot;
 
   const coachTapRef = useRef(onCoachTap);
   coachTapRef.current = onCoachTap;
@@ -245,17 +265,21 @@ export function NumberTrain3D({
         scene.add(sun);
 
         // Long sunlit green meadow ground
-        kit.mesh(new T.BoxGeometry(56, 2, 18), kit.M(0x8bd97c), 8, -1, 0);
+        kit.mesh(new T.BoxGeometry(240, 2, 18), kit.M(0x8bd97c), 8, -1, 0); /* long: the joy run goes off screen */
 
         // Wooden toy train tracks (sleepers + twin rails)
-        kit.mesh(new T.BoxGeometry(46, 0.08, 0.14), kit.M(0x8b6b4f), 8, 0.04, 0.62);
-        kit.mesh(new T.BoxGeometry(46, 0.08, 0.14), kit.M(0x8b6b4f), 8, 0.04, -0.62);
-        for (let sx = -12; sx <= 28; sx += 0.9) {
-          kit.mesh(new T.BoxGeometry(0.28, 0.06, 1.65), kit.M(0xb88450), sx, 0.02, 0);
+        kit.mesh(new T.BoxGeometry(230, 0.08, 0.14), kit.M(0x8b6b4f), 8, 0.04, 0.62);
+        kit.mesh(new T.BoxGeometry(230, 0.08, 0.14), kit.M(0x8b6b4f), 8, 0.04, -0.62);
+        { /* sleepers: one shared geometry + material, drawn as a single instanced mesh */
+          const n = Math.ceil(220 / 0.9);
+          const sl = new T.InstancedMesh(kit.keep(new T.BoxGeometry(0.28, 0.06, 1.65)), kit.M(0xb88450), n);
+          const m4 = new T.Matrix4();
+          for (let k = 0; k < n; k++) { m4.makeTranslation(-102 + k * 0.9, 0.02, 0); sl.setMatrixAt(k, m4); }
+          scene.add(sl);
         }
 
         // Decorative pastel clay trees & fluffy clouds behind track
-        for (let tx = -10; tx <= 26; tx += 6) {
+        for (let tx = -46; tx <= 62; tx += 6) {
           kit.mesh(new T.CylinderGeometry(0.22, 0.28, 1.2, 7), kit.M(0x9a683a), tx, 0.6, -4.4);
           kit.mesh(kit.lumpy(new T.SphereGeometry(0.95, 10, 8), 0.1, tx * 3), kit.M(0x52b669), tx, 1.6, -4.4);
           kit.mesh(new T.SphereGeometry(0.85, 10, 8), kit.M(0xffffff), tx + 1.5, 5.2, -9);
@@ -291,24 +315,32 @@ export function NumberTrain3D({
           coachEntries.push({ slotIdx: idx, num: val, group: built.group, bounce: 0 });
         });
 
-        // Compute ideal camera target X & Z based on coach count + panIndex
+        // 👆 the glowing marker over the coach the child tapped first (21 Nov 2026)
+        const marker = new T.Group();
+        const arrow = kit.mesh(new T.ConeGeometry(0.34, 0.6, 14), kit.M(0xffc400, 0x664400), 0, 0, 0, marker);
+        arrow.rotation.z = Math.PI;
+        const halo = kit.mesh(new T.TorusGeometry(1.05, 0.07, 8, 32), kit.keep(new T.MeshBasicMaterial({ color: 0xffd23f, transparent: true, opacity: 0.85 })), 0, -1.55, 0, marker);
+        halo.rotation.x = Math.PI / 2;
+        marker.visible = false;
+        trainRoot.add(marker);
+
+        // 📐 fit the camera to the screen's shape: the whole train when it fits, else the front or back half
+        const TAN = Math.tan((40 / 2) * Math.PI / 180);
+        const noseX = -3.95;
+        const tailX = (train.length - 1) * spacing + 1.15;
+        const fit = (xa: number, xb: number, aspect: number) => {
+          const dW = ((xb - xa) / 2 + 0.7) / (TAN * aspect);
+          const dH = 2.9 / TAN; /* the train is about 2.4 high; keep sky and track in view */
+          const d = Math.max(dW, dH);
+          return { cx: (xa + xb) / 2, cz: d, cy: 2.4 + d * 0.11 };
+        };
+        const MAX_FIT = 22; /* farther than this and the numbers get too small to read */
+        const aspectNow = () => Math.max(0.4, (host.clientWidth || 640) / Math.max(1, host.clientHeight || 340));
+        const panNeeded = () => train.length > 5 && fit(noseX, tailX, aspectNow()).cz > MAX_FIT;
         const computeCamGoal = () => {
-          const isNarrow = (host.clientWidth || 640) < 620;
-          if (train.length <= 3) {
-            return { cx: 1.3, cz: isNarrow ? 11.4 : 8.8, cy: 3.1 };
-          }
-          if (train.length <= 5) {
-            return { cx: 3.5, cz: isNarrow ? 15.2 : 11.6, cy: 3.6 };
-          }
-          // 10 coaches: on desktop show all 10 clearly or smoothly pan between front (1–5) & back (6–10)
-          if (panRef.current === 1) {
-            return { cx: 14.8, cz: isNarrow ? 15.2 : 12.2, cy: 3.7 };
-          }
-          if (panRef.current === 0 && isNarrow) {
-            return { cx: 3.4, cz: 15.2, cy: 3.7 };
-          }
-          // Full 10-coach wide showcase on desktop (panIndex === 0)
-          return { cx: 9.6, cz: 20.2, cy: 4.9 };
+          const a = aspectNow();
+          if (!panNeeded()) return fit(noseX, tailX, a);
+          return panRef.current === 1 ? fit(5 * spacing - 1.3, tailX, a) : fit(noseX, 4 * spacing + 1.15, a);
         };
 
         let curCamX = computeCamGoal().cx;
@@ -348,6 +380,8 @@ export function NumberTrain3D({
           renderer.setSize(w, h, false);
           cam.aspect = w / h;
           cam.updateProjectionMatrix();
+          setNeedPan(panNeeded());
+          if (reduced) { const g0 = computeCamGoal(); curCamX = g0.cx; curCamY = g0.cy; curCamZ = g0.cz; cam.position.set(curCamX, curCamY, curCamZ); cam.lookAt(curCamX, 1.05, 0); }
           renderer.render(scene, cam);
         };
         resize();
@@ -356,38 +390,62 @@ export function NumberTrain3D({
 
         let raf = 0;
         let t = 0;
+        /* 🎉 the joy run: runX moves the whole train; it leaves on the left and comes back in on the right */
+        let runX = 0;
+        let wasCeleb = false;
+        let blinkAt = 2.5;
+        const timers: number[] = [];
+        const viewHalf = () => curCamZ * TAN * cam.aspect;
         const tick = () => {
           t += 0.016;
+          const celeb = celebRef.current;
+          if (celeb && !wasCeleb && !reduced) timers.push(window.setTimeout(() => nwSfx.chooChoo(), 650)); /* after the finish bell */
+          wasCeleb = celeb;
+          const running = !reduced && (celeb || Math.abs(runX) > 0.01);
           if (!reduced) {
-            // Natural connected toy-train gentle rolling & chug-chug bob
-            const chugSpeed = celebRef.current ? 4.5 : 1.8;
-            trainRoot.position.x = Math.sin(t * 0.7) * (celebRef.current ? 0.65 : 0.25);
-            loco.group.position.y = 0.04 + Math.abs(Math.sin(t * chugSpeed)) * 0.06;
-
-            // Rotate all wheels smoothly together
-            for (const w of allWheels) {
-              w.rotation.z += celebRef.current ? 0.14 : 0.045;
+            const chugSpeed = running ? 7.5 : 1.8;
+            if (running) {
+              if (celeb || runX < 0) {
+                runX -= 0.17;
+                const hw = viewHalf();
+                if (runX + tailX < curCamX - hw - 1.5) { /* gone off the left: come back in from the right */
+                  runX = curCamX + hw + 1.5 - noseX;
+                  if (celeb) nwSfx.chooChoo();
+                }
+              } else {
+                runX = runX > 0.02 ? Math.max(0, runX - Math.max(0.03, runX * 0.06)) : 0; /* the last lap: slow down and park */
+              }
+              trainRoot.position.x = runX;
+            } else {
+              trainRoot.position.x = Math.sin(t * 0.7) * 0.25;
             }
-            // Animated steam puffs rising from locomotive chimney
-            loco.puffs.forEach((p, i) => {
-              const phase = (t * 0.8 + i * 0.33) % 1;
-              p.position.y = 2.25 + phase * 1.45;
-              p.position.x = -0.7 + phase * 0.9;
-              const s = 0.55 + Math.sin(phase * Math.PI) * 0.75;
-              p.scale.setScalar(s);
-            });
+            loco.group.position.y = 0.04 + Math.abs(Math.sin(t * chugSpeed)) * (running ? 0.13 : 0.06);
+            loco.group.rotation.x = running ? Math.sin(t * chugSpeed) * 0.035 : 0;
 
-            // Per-coach tap bounce + gentle chug follow
+            for (const w of allWheels) w.rotation.z += running ? 0.32 : 0.045;
+            // steam: bigger, faster puffs on the run
+            loco.puffs.forEach((p, i) => {
+              const phase = (t * (running ? 1.9 : 0.8) + i / loco.puffs.length) % 1;
+              p.position.y = 2.25 + phase * (running ? 2.4 : 1.45);
+              p.position.x = -0.7 + phase * (running ? 2.6 : 0.9);
+              const s2 = (running ? 0.8 : 0.55) + Math.sin(phase * Math.PI) * (running ? 1.25 : 0.75);
+              p.scale.setScalar(s2);
+            });
+            // blink every few seconds
+            if (t > blinkAt) { const k = (t - blinkAt) / 0.14; const sy = k < 1 ? 1 - Math.sin(k * Math.PI) * 0.9 : 1; loco.eyes.forEach((e) => e.scale.set(1, sy, 1)); if (k >= 1) blinkAt = t + 2.2 + Math.random() * 3; }
+
             coachEntries.forEach((entry, i) => {
-              let y = 0.04 + Math.abs(Math.sin(t * chugSpeed - i * 0.35)) * 0.04;
+              let y = 0.04 + Math.abs(Math.sin(t * chugSpeed - i * 0.35)) * (running ? 0.1 : 0.04);
               if (entry.bounce > 0.01) {
                 y += Math.sin(entry.bounce * Math.PI) * 0.68;
                 entry.bounce = Math.max(0, entry.bounce - 0.055);
               }
+              const picked = selRef.current === entry.slotIdx && entry.num === null;
+              if (picked && !running) y += 0.18 + Math.sin(t * 5) * 0.08;
               entry.group.position.y = y;
+              entry.group.rotation.x = running ? Math.sin(t * chugSpeed - i * 0.6) * 0.05 : 0;
             });
 
-            // Smooth camera pan lerp
             const goal = computeCamGoal();
             curCamX += (goal.cx - curCamX) * 0.09;
             curCamY += (goal.cy - curCamY) * 0.09;
@@ -395,14 +453,23 @@ export function NumberTrain3D({
             cam.position.set(curCamX, curCamY, curCamZ);
             cam.lookAt(curCamX, 1.05, 0);
           }
+          // 👆 marker over the chosen empty coach
+          const sel = selRef.current;
+          const entry = sel == null ? undefined : coachEntries[sel];
+          if (entry && entry.num === null && !running) {
+            marker.visible = true;
+            marker.position.set(entry.group.position.x, 2.75 + (reduced ? 0 : Math.abs(Math.sin(t * 4)) * 0.35), 0);
+            halo.scale.setScalar(reduced ? 1 : 1 + Math.sin(t * 5) * 0.06);
+          } else marker.visible = false;
 
           renderer.render(scene, cam);
-          if (!reduced) raf = requestAnimationFrame(tick);
+          raf = requestAnimationFrame(tick);
         };
         tick();
 
         cleanupFn = () => {
           if (raf) cancelAnimationFrame(raf);
+          timers.forEach((x) => clearTimeout(x));
           ro?.disconnect();
           renderer.domElement.removeEventListener('pointerdown', onPointerDown);
           textures.forEach((tx) => tx.dispose());
@@ -427,6 +494,7 @@ export function NumberTrain3D({
   if (shouldUse2D) {
     return (
       <div className={`nw-train-2d-stage${celebrating ? ' is-celebrating' : ''}`} data-testid="nw-train-2d">
+        {celebrating && <div className="nw-choo" aria-hidden="true">Choo-choo! 🚂💨</div>}
         <div className="nw-train-scroll-row">
           <div className="nw-loco-2d" data-testid="nw-train-locomotive" aria-label="Friendly clay locomotive">
             <span className="nw-loco-steam" aria-hidden="true">💨</span>
@@ -442,7 +510,7 @@ export function NumberTrain3D({
                 <span className="nw-coach-link" aria-hidden="true" />
                 <button
                   type="button"
-                  className={`nw-coach-2d${isEmpty ? ' is-empty' : ' is-filled'}${bouncedIdx === idx ? ' is-bouncing' : ''}`}
+                  className={`nw-coach-2d${isEmpty ? ' is-empty' : ' is-filled'}${bouncedIdx === idx ? ' is-bouncing' : ''}${isEmpty && selectedSlot === idx ? ' is-picked' : ''}`}
                   style={
                     isEmpty
                       ? undefined
@@ -490,7 +558,8 @@ export function NumberTrain3D({
   return (
     <div className="nw-train-3d-wrap" data-testid="nw-train-3d">
       <div ref={hostRef} className="nw-stage-3d-host" />
-      {train.length > 5 && (
+      {celebrating && <div className="nw-choo" aria-hidden="true">Choo-choo! 🚂💨</div>}
+      {needPan && (
         <div className="nw-train-pan-bar">
           <button
             type="button"
@@ -511,7 +580,7 @@ export function NumberTrain3D({
         </div>
       )}
       <div className="nw-3d-hint" aria-hidden="true">
-        Tap any colourful coach to hear its number!
+        {selectedSlot != null ? '👆 Now tap its number below!' : 'Tap a coach, then its number. Tap a full coach to hear it!'}
       </div>
     </div>
   );
