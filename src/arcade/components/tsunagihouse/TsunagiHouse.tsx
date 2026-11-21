@@ -24,9 +24,9 @@ import { say, speakLine, stopSpeech } from '../../lib/speech';
 import { playCritter } from '../../lib/critters';
 import { sfx } from '../../lib/sfx';
 import { juiceOn } from '../../lib/juice';
+import { useTsuSrc, tsuReady, tsuIsReady } from '../../lib/tsutint';
 import { TSU_POSES, poseById, poseSrc, nextFromBag, RETIRED_POSES, type PoseCard } from '../../data/tsunagiPoses';
 import { useLocks } from '../../lib/locks';
-import { picReady, isPicReady } from '../../lib/picready'; /* 🖼️ Tsunagi first, then his bubble (Nov 2026) */
 import { LockOverlay } from '../shell'; /* 🔒 the TV can be locked by the teacher (Nov 2026) */
 import './tsunagihouse.css';
 
@@ -248,12 +248,13 @@ export function placePose(p: PoseCard) {
 }
 function HouseTsunagi({ pose, n, calm, onTap }) {
   const b = placePose(pose);
+  const src = useTsuSrc(poseSrc(pose.id)); /* 🎨 21 Nov 2026: the 🌓 skin's colour, like Home and the island */
   const enter = calm ? '' : pose.move === 'run' ? ' th-in-run' : pose.move === 'peek' ? ' th-in-peek' : ' th-in-pop';
   return (<g className="th-tap" role="button" tabIndex={0} aria-label={'Tsunagi: ' + pose.en} onClick={onTap} onKeyDown={(e) => (e.key === 'Enter' || e.key === ' ') && (e.preventDefault(), onTap())}>
     <ellipse cx={b.cx} cy={b.feet + 4} rx={Math.min(90, b.w * 0.36)} ry={11} fill="#3a2410" opacity={0.16} />
     <g key={n} className={'th-tsu' + enter}>
       <g className={calm ? '' : 'th-mv-' + pose.move}>
-        <image href={poseSrc(pose.id)} x={b.x} y={b.y} width={b.w} height={b.h} preserveAspectRatio="xMidYMax meet" />
+        {src && <image href={src} x={b.x} y={b.y} width={b.w} height={b.h} preserveAspectRatio="xMidYMax meet" />}
       </g>
     </g>
   </g>);
@@ -354,7 +355,7 @@ export default function TsunagiHouse({ onClose }) {
   const [bubble, setBubble] = useState(false);
   /* 🖼️ the scene whose picture is ready: Tsunagi and his bubble only show once his pose has downloaded, so the
      bubble can never float in an empty room on a slow connection */
-  const [shown, setShown] = useState(() => (isPicReady(poseSrc(scene.pose.id)) ? 0 : -1));
+  const [shown, setShown] = useState(() => (tsuIsReady(poseSrc(scene.pose.id)) ? 0 : -1));
   const bubT = useRef(0), idleT = useRef(0);
   const closeBtn = useRef<HTMLButtonElement | null>(null);
   const capT = useRef(0);
@@ -375,7 +376,7 @@ export default function TsunagiHouse({ onClose }) {
     setScene((s) => ({ pose, n: s.n + 1 }));
     if (cap) { setCap({ en: pose.en, ja: pose.ja }); clearTimeout(capT.current); capT.current = window.setTimeout(() => setCap(HOUSE_LINES.tv), 7000); }
   };
-  useEffect(() => { let on = true; void picReady(poseSrc(scene.pose.id), 6000).then(() => { if (on) setShown(scene.n); }); return () => { on = false; }; }, [scene.n]); // eslint-disable-line react-hooks/exhaustive-deps
+  useEffect(() => { let on = true; void tsuReady(poseSrc(scene.pose.id)).then(() => { if (on) setShown(scene.n); }); return () => { on = false; }; }, [scene.n]); // eslint-disable-line react-hooks/exhaustive-deps
   useEffect(() => {
     if (shown !== scene.n) return undefined;
     const first = scene.n === 0;
