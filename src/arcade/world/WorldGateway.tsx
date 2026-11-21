@@ -85,6 +85,47 @@ export function tapOnRiver(L: WorldLayout, fx: number, fy: number): boolean {
   return riverLine(L).dist(x, z) < 2.6 || Math.hypot((x - px) / 5.4, (z - pz) / 3.4) < 1;
 }
 
+/** Explicit readiness gate for the atomic papercraft reveal (no fixed reveal timer). */
+export type GatewayReadiness = {
+  imageReady: boolean;
+  cardsCompleted: number;
+  cardsTotal: number;
+  signboardsReady: boolean;
+  rendererReady: boolean;
+};
+
+export function isGatewayReady(r: GatewayReadiness): boolean {
+  return r.imageReady && r.cardsTotal > 0 && r.cardsCompleted >= r.cardsTotal && r.signboardsReady && r.rendererReady;
+}
+
+/** Load and decode an essential scene image using real browser readiness signals (onload + decode()). */
+export function loadImageReady(src: string): Promise<HTMLImageElement> {
+  return new Promise<HTMLImageElement>((resolve, reject) => {
+    const img = new Image();
+    img.decoding = 'async';
+    let settled = false;
+    const finish = async () => {
+      if (settled) return;
+      settled = true;
+      try {
+        if (typeof img.decode === 'function') await img.decode();
+        if (img.naturalWidth > 0 && img.naturalHeight > 0) resolve(img);
+        else reject(new Error(`Image decoded with zero dimensions: ${src}`));
+      } catch (err) {
+        reject(err instanceof Error ? err : new Error(`Image decode failed: ${src}`));
+      }
+    };
+    img.onload = () => { void finish(); };
+    img.onerror = () => {
+      if (settled) return;
+      settled = true;
+      reject(new Error(`Image failed to load: ${src}`));
+    };
+    img.src = src;
+    if (img.complete && img.naturalWidth > 0) void finish();
+  });
+}
+
 type Stage = any; // the canvas stage (./paper/stage2d.ts) and world (./tsukubaWorld.ts) are untyped drawing code
 type Walk = { pts: Pt[]; i: number; to: DestId; done: number; total: number };
 type Scene = { S: Stage; gama: any; lanterns: number[][]; walk: Walk | null; kick: () => void; draw: () => void; taps: { x: number; z: number; t: number }[]; dead: boolean };
@@ -136,6 +177,8 @@ export function WorldGateway({ universeStats = null }: { universeStats?: Gateway
   const [walking, setWalking] = useState(false);
   const [gamaPos, setGamaPos] = useState<Pt>(() => gamaSpot(LY, 'home'));
   const [ready, setReady] = useState(false);
+  const [assetError, setAssetError] = useState(false);
+  const [retryTick, setRetryTick] = useState(0);
   const [noCanvas, setNoCanvas] = useState(false);
   const btnRefs = useRef<Partial<Record<DestId, HTMLButtonElement | null>>>({});
   const panelRef = useRef<HTMLDivElement | null>(null);
@@ -162,36 +205,77 @@ export function WorldGateway({ universeStats = null }: { universeStats?: Gateway
   const walkWatchdogRef = useRef<number | null>(null);
   const navGuardRef = useRef<number>(0);
 
-  /* ---------- build the paper world (again only when the layout or light changes; lock updates apply in-place!) */
+  /* ---------- build the paper world (again only when the layout, light, or explicit retry changes; lock updates apply in-place!) */
   useEffect(() => {
     const cv = canvasRef.current; if (!cv) return undefined;
-    let dead = false; let raf = 0; let to = 0;
+    let dead = false; let revealed = false; let raf = 0; let readyRaf = 0; let to = 0;
     setReady(false);
+    setAssetError(false);
+
+    const allSignboardsMounted = () => DEST_IDS.every(id => {
+      const el = btnRefs.current[id];
+      return !!el && (el.textContent?.trim().length ?? 0) > 0;
+    });
+
+    const readiness: GatewayReadiness = {
+      imageReady: false,
+      cardsCompleted: 0,
+      cardsTotal: 0,
+      signboardsReady: false,
+      rendererReady: false,
+    };
+
     const start = async () => {
+      /* Load stage/world modules AND start fetching/decoding Tsunagi's cut-out in parallel (no arbitrary delay or timeout) */
       const [{ createStage }, { buildWorld, poseGama, PALETTE, TSUNAGI_POSE }] = await Promise.all([import('./paper/stage2d'), import('./tsukubaWorld')]);
       if (dead) return;
       const mood = dark ? 'dusk' : 'day', M = PALETTE[mood];
       /* no tilt-shift blur (maxBlur 0): a sharp map that reads on a phone; the paper layers and shadows stay */
       const S = createStage({ canvas: cv, aspect: LY.aspect, cssW: Math.max(280, rootRef.current?.clientWidth || width), dpr: Math.min(1.5, window.devicePixelRatio || 1),
         view: { across: LY.across, maxBlur: 0 }, ground: M.ground, shadow: M.shadow, grade: M.grade, kraft: '#c9a77c' });
-      if (!S) { setNoCanvas(true); setReady(true); return; }
-      /* Never block map startup for 4s on a slow network: 250ms budget for cached/fast Tsunagi cut-out */
-      const tsunagi = await new Promise<HTMLImageElement | null>((res) => {
-        const img = new Image(); const t = window.setTimeout(() => res(null), 250);
-        img.onload = () => { window.clearTimeout(t); res(img); }; img.onerror = () => { window.clearTimeout(t); res(null); };
-        img.src = TSUNAGI_POSE;
-      });
+      if (!S) {
+        setNoCanvas(true);
+        if (!dead && !revealed) { revealed = true; setReady(true); }
+        return;
+      }
+
+      /* Wait for Tsunagi's illustration to load AND decode. A failed/missing image must NOT trigger an incomplete reveal. */
+      let tsunagi: HTMLImageElement;
+      try {
+        tsunagi = await loadImageReady(TSUNAGI_POSE);
+      } catch {
+        if (!dead) setAssetError(true);
+        return;
+      }
       if (dead) return;
+      readiness.imageReady = true;
+
       const curLocked = lockedKeyRef.current;
       const locked = Object.fromEntries(DEST_IDS.map(id => [id, curLocked.split(',').includes(id)]));
       const W = buildWorld(S, LY, { mood, locked, tsunagi: tsunagi as any });
+      readiness.cardsTotal = W.tasks.length;
+      if (readiness.cardsTotal === 0) {
+        if (!dead) setAssetError(true);
+        return;
+      }
+
       /* build in small slices so the page never freezes (each step prints a few cards) */
       await new Promise<void>((res) => {
         let i = 0;
-        const slice = () => { if (dead) return res(); const t0 = performance.now(); while (i < W.tasks.length && performance.now() - t0 < 14) W.tasks[i++](); if (i < W.tasks.length) to = window.setTimeout(slice, 0); else res(); };
+        const slice = () => {
+          if (dead) return res();
+          const t0 = performance.now();
+          while (i < W.tasks.length && performance.now() - t0 < 14) {
+            W.tasks[i++]();
+            readiness.cardsCompleted = i;
+          }
+          if (i < W.tasks.length) to = window.setTimeout(slice, 0);
+          else res();
+        };
         slice();
       });
       if (dead) return;
+
       const [gx, gz] = gamaSpot(LY, gamaAt); Object.assign(W.gama, { x: gx, z: gz, want: 'front', view: 'front' });
       poseGama(W.gama, 0);
       /* a place that is not open lies folded flat: it has not popped up yet */
@@ -205,7 +289,7 @@ export function WorldGateway({ universeStats = null }: { universeStats?: Gateway
       };
       S.over = (g: CanvasRenderingContext2D) => { if (mood === 'dusk') drawGlow(S, g, scene.lanterns); };
       const hold = () => { for (const p of S.pieces) if (lockedIds.has(p.group)) { p.pending = false; p.spring.reset(0); } };
-      /* the whole world stands before it is shown: the reveal is one transition of the finished composition */
+      /* the whole world stands before it is shown: the reveal is one atomic transition of the finished composition */
       S.setOpen(true, { instant: true }); hold();
       S.sway = !calmRef.current;
       let last = performance.now(), lastDraw = 0, visible = true;
@@ -231,8 +315,23 @@ export function WorldGateway({ universeStats = null }: { universeStats?: Gateway
       scene.kick = () => { if (!raf && !dead) { last = performance.now(); raf = requestAnimationFrame(frame); } };
       document.addEventListener('visibilitychange', scene.kick);
       S.renderBase(); draw();
-      /* the renderer's readiness signal: the first finished frame is on the canvas now */
-      requestAnimationFrame(() => { if (!dead) { setReady(true); scene.kick(); } });
+
+      /* Explicit renderer readiness signal: commit atomic reveal once the first finished frame is painted AND every signboard is mounted */
+      const confirmReady = () => {
+        readyRaf = 0;
+        if (dead || revealed) return;
+        readiness.signboardsReady = allSignboardsMounted();
+        readiness.rendererReady = true;
+        if (isGatewayReady(readiness)) {
+          revealed = true;
+          setReady(true);
+          scene.kick();
+        } else {
+          readyRaf = requestAnimationFrame(confirmReady);
+        }
+      };
+      readyRaf = requestAnimationFrame(confirmReady);
+
       /* papercraft capture hook (process.md §5): restart(); step(T) gives the same frame every time */
       (window as any).__papercraft = {
         ready: true, pieces: S.pieces.length, buildMs: S.buildMs(), stage: S, scene,
@@ -243,9 +342,18 @@ export function WorldGateway({ universeStats = null }: { universeStats?: Gateway
       cleanupExtra = () => { io?.disconnect(); document.removeEventListener('visibilitychange', scene.kick); };
     };
     let cleanupExtra = () => {};
-    start().catch(() => { setNoCanvas(true); setReady(true); });
-    return () => { dead = true; if (raf) cancelAnimationFrame(raf); window.clearTimeout(to); if (walkWatchdogRef.current) window.clearTimeout(walkWatchdogRef.current); cleanupExtra(); if (sceneRef.current) sceneRef.current.dead = true; sceneRef.current = null; };
-  }, [layoutName, dark]); // eslint-disable-line react-hooks/exhaustive-deps
+    start().catch(() => { if (!dead) setAssetError(true); });
+    return () => {
+      dead = true;
+      if (raf) cancelAnimationFrame(raf);
+      if (readyRaf) cancelAnimationFrame(readyRaf);
+      window.clearTimeout(to);
+      if (walkWatchdogRef.current) window.clearTimeout(walkWatchdogRef.current);
+      cleanupExtra();
+      if (sceneRef.current) sceneRef.current.dead = true;
+      sceneRef.current = null;
+    };
+  }, [layoutName, dark, retryTick]); // eslint-disable-line react-hooks/exhaustive-deps
 
   /* Apply classroom lock changes in-place without tearing down & rebuilding the entire paper canvas */
   useEffect(() => {
@@ -413,16 +521,29 @@ export function WorldGateway({ universeStats = null }: { universeStats?: Gateway
     <section
       ref={rootRef}
       className={`wg-root wg-${layoutName}${projector ? ' wg-projector' : ''}${dark ? ' wg-dusk' : ''}${focusId ? ' has-focus' : ''}`}
-      data-testid="world-gateway" data-layout={layoutName} data-ready={ready ? '1' : '0'} aria-labelledby="wg-title" aria-busy={!ready}
+      data-testid="world-gateway" data-layout={layoutName} data-ready={ready ? '1' : '0'} data-asset-error={assetError ? '1' : '0'} aria-labelledby="wg-title" aria-busy={!ready && !assetError}
     >
-      {/* lightweight non-blocking indicator while the paper diorama prints — signboards stay interactive immediately */}
+      {/* Papercraft closed-book loading scene: conceals the entire Gateway (exact final dimensions, zero layout shift)
+          until Tsunagi is decoded, every card is printed, all signboards are mounted, and the first frame is painted. */}
       {!ready && (
-        <div className="wg-loading" role="status" data-testid="wg-loading">
-          <p className="wg-loading-text"><Bil t={{ en: 'Painting the map…', ja: '地図を描いています…' }} /></p>
+        <div className="wg-loading" role="status" data-testid="wg-loading" data-state={assetError ? 'error' : 'loading'}>
+          <div className="wg-loading-book" aria-hidden="true">
+            <span className="wg-loading-cover"><span className="wg-loading-peaks" /><span className="wg-loading-river" /></span>
+          </div>
+          {!assetError ? (
+            <p className="wg-loading-text"><Bil t={{ en: 'Opening the pop-up book…', ja: 'しかけ絵本をひらいています…' }} /></p>
+          ) : (
+            <div className="wg-loading-error" data-testid="wg-asset-error">
+              <p className="wg-loading-text"><Bil t={{ en: 'Could not load the map illustration.', ja: '地図のイラストを読み込めませんでした。' }} /></p>
+              <button type="button" className="u-btn wg-retry" data-testid="wg-retry" onClick={() => setRetryTick(t => t + 1)}>
+                🔄 <Bil t={{ en: 'Try again', ja: 'もう一度ためす' }} />
+              </button>
+            </div>
+          )}
         </div>
       )}
 
-      <div className="wg-scene">
+      <div className="wg-scene" data-testid="wg-scene" aria-hidden={!ready}>
         <header className="wg-head">
           <p className="wg-eyebrow"><span lang="en">🗺️ Tsukuba English World</span> <span lang="ja">つくばイングリッシュ・ワールド</span></p>
           <h2 id="wg-title" className="wg-title"><span lang="en">Where shall we explore?</span> <span lang="ja" className="wg-ja">どこをたんけんする？</span></h2>

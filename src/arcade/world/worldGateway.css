@@ -163,24 +163,41 @@
   .wg-links .u-btn { flex: 1 1 100%; justify-content: center; }
 }
 
-/* ---------- instant interactive entrance: signboards and board appear immediately (zero blocking overlay);
-   a lightweight non-blocking paper badge indicates while the canvas finishes printing behind them. */
-.wg-scene { visibility: visible; }
+/* ---------- one atomic papercraft entrance: a closed paper pop-up book stands in the exact final dimensions and
+   position of the Gateway while hidden (zero first-paint flash, zero layout shift). When the renderer explicitly
+   confirms all assets, cards, signboards and the first frame are ready, everything appears together in one transition. */
+.wg-scene { visibility: hidden; opacity: 0; pointer-events: none; }
+.wg-root[data-ready="1"] .wg-scene { visibility: visible; opacity: 1; pointer-events: auto; }
 .wg-loading {
-  position: absolute; top: 10px; right: 12px; z-index: 4; pointer-events: none;
-  display: inline-flex; align-items: center; gap: .4rem;
-  padding: .35rem .7rem; border-radius: 999px;
-  background: rgba(251, 246, 234, .94); border: 1px solid var(--wg-edge);
-  box-shadow: 0 4px 12px rgba(58, 30, 12, .16);
+  position: absolute; inset: 0; z-index: 4; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 1rem;
+  min-height: 260px; border-radius: 18px;
+  background: radial-gradient(120% 90% at 50% 38%, rgba(255, 246, 228, .96), rgba(239, 224, 194, .92));
 }
-.wg-loading-text { margin: 0; font-size: .8rem; font-weight: 800; color: var(--wg-ink); }
-.wg-loading-text [lang="ja"] { margin-left: .3rem; font-size: .9em; opacity: .82; }
+.wg-dusk .wg-loading {
+  background: radial-gradient(120% 90% at 50% 38%, rgba(56, 44, 72, .96), rgba(38, 30, 52, .94));
+}
+.wg-dusk .wg-loading-text { color: #f6ecd4; }
+.wg-loading-book { position: relative; width: min(46%, 320px); aspect-ratio: 1.45; perspective: 700px; }
+.wg-loading-cover {
+  position: absolute; inset: 0; border-radius: 6px 10px 10px 6px; overflow: hidden; transform-origin: 0 50%;
+  background: linear-gradient(170deg, #6a4a73, #4b3256);
+  box-shadow: inset 6px 0 0 rgba(0, 0, 0, .18), 0 0 0 1px var(--wg-edge), 6px 8px 0 -1px #efe5cc, 7px 10px 0 -1px #d7c8a6, 12px 18px 24px rgba(58, 30, 12, .35);
+}
+.wg-loading-peaks { position: absolute; left: 14%; right: 14%; bottom: 30%; height: 38%;
+  background: #a99fd2; clip-path: polygon(0 100%, 18% 46%, 30% 12%, 40% 4%, 50% 30%, 62% 0, 74% 14%, 86% 52%, 100% 100%);
+  box-shadow: inset 0 3px 0 rgba(255, 255, 255, .35); }
+.wg-loading-river { position: absolute; left: 47%; bottom: 0; width: 7%; height: 32%; background: #4f8cc6; border-radius: 40% 40% 0 0; }
+.wg-loading-text { margin: 0; font-weight: 800; text-align: center; color: var(--wg-ink); }
+.wg-loading-text [lang="ja"] { display: block; font-size: .85em; opacity: .82; }
+.wg-loading-error { display: flex; flex-direction: column; align-items: center; gap: .65rem; padding: 0 1rem; }
+.wg-retry { font-size: .92rem; }
 .wg-skip { font-size: .84rem; padding: .3rem .65rem; white-space: nowrap; }
 @media (prefers-reduced-motion: no-preference) {
   html.ua-juice .wg-loading-cover { animation: wg-cover 2.4s ease-in-out infinite; }
   html.ua-juice .wg-root[data-ready="1"] .wg-scene { animation: wg-open .75s var(--paper-up) both; transform-origin: 50% 0; }
 }
 @media (prefers-reduced-motion: reduce) {
+  .wg-loading-cover { animation: none; }
   .wg-root[data-ready="1"] .wg-scene { animation: wg-fade .3s ease-out both; }
 }
 html:not(.ua-juice) .wg-root[data-ready="1"] .wg-scene { animation: wg-fade .25s ease-out both; }
