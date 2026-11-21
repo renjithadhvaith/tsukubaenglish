@@ -91,7 +91,7 @@
 /* ---------- Gama-chan's speech bubble (a paper card over the picture) */
 .wg-bubble {
   --wg-bx: -50%;
-  position: absolute; transform: translate(var(--wg-bx), var(--wg-ty, calc(-100% - var(--wg-by, 0px)))); transform-origin: 50% 100%; padding: .28em .6em; border-radius: 6px 8px 7px 5px; white-space: nowrap; pointer-events: none;
+  position: absolute; transform: translate(var(--wg-bx), var(--wg-ty, calc(-100% - var(--wg-by, 0px)))); transform-origin: 50% 100%; padding: .28em .6em; border-radius: 6px 8px 7px 5px; white-space: normal; width: max-content; max-width: min(17em, 72%); overflow-wrap: anywhere; text-wrap: balance; pointer-events: none;
   background: var(--wg-core); color: var(--wg-ink); font-weight: 800; line-height: 1.12; text-align: center; font-size: clamp(11px, 1.2cqi, 16px);
   box-shadow: inset 1px 1px 0 #fff, 0 0 0 1px var(--wg-edge), 3px 4px 8px rgba(74, 44, 34, .3);
 }
@@ -192,6 +192,11 @@
 .wg-loading-error { display: flex; flex-direction: column; align-items: center; gap: .65rem; padding: 0 1rem; }
 .wg-retry { font-size: .92rem; }
 .wg-skip { font-size: .84rem; padding: .3rem .65rem; white-space: nowrap; }
+.wg-onway { margin: .6rem 0 0; font-weight: 700; opacity: .85; }
+.wg-board-in > :not(.wg-board-head):not(.wg-onway) { animation: wg-open-in .22s ease-out both; }   /* the board opens as he arrives */
+@keyframes wg-open-in { from { opacity: 0; transform: translateY(4px); } to { opacity: 1; transform: none; } }
+@media (prefers-reduced-motion: reduce) { .wg-board-in > * { animation: none !important; } }
+html:not(.ua-juice) .wg-board-in > * { animation: none !important; }
 @media (prefers-reduced-motion: no-preference) {
   html.ua-juice .wg-loading-cover { animation: wg-cover 2.4s ease-in-out infinite; }
   html.ua-juice .wg-root[data-ready="1"] .wg-scene { animation: wg-open .75s var(--paper-up) both; transform-origin: 50% 0; }
@@ -233,3 +238,9 @@ html:not(.ua-juice) .wg-root[data-ready="1"] .wg-scene { animation: wg-fade .25s
 .wg-tall .wg-snd-hint { margin-left: 0; width: 100%; }
 @media (max-width: 520px) { .wg-vol input { width: 90px; } .wg-snd { font-size: .85rem; padding: .3rem .55rem; } }
 .wg-projector .wg-snd { font-size: 1.05rem; }
+
+/* ---------- narrow phones (Pixel and smaller): give the map the width, not the margins. The book reaches into the
+   Learning Universe frame's padding a little, so the map, its signs and Gama-chan's bubble have room to breathe. */
+@media (max-width: 480px) {
+  .wg-tall .wg-book { margin-inline: -12px; padding: 5px; }
+}

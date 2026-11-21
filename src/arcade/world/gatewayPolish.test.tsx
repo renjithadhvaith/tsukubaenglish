@@ -12,7 +12,7 @@ vi.mock('../components/open', () => ({ openTsunagiPlanet: vi.fn() }));
 vi.mock('../games/funzone', () => ({ FunZone: () => null }));
 vi.mock('./paper/stage2d', () => ({ createStage: () => null }));
 
-import { WorldGateway, birdFlock, clearSpot, overlapsAny, stepWalk, tapOnRiver } from './WorldGateway';
+import { WorldGateway, birdFlock, bubbleSpot, bubbleTail, clearSpot, overlapsAny, stepWalk, tapOnRiver, walkDuration, walkProfile } from './WorldGateway';
 import { DEST_IDS } from './gatewayDestinations';
 import { LAYOUTS, LANDMARKS, fracOf, gamaSpot, gamaViewFor, landmarkAt, riverXAt, routeBetween, signAnchor, worldAt } from './worldLayout';
 import { PIECE } from './gatewaySound';
@@ -65,6 +65,34 @@ describe('🗺️ World Gateway polish: one map, signs on their buildings', () =
     expect(overlapsAny(box, [sign])).toBe(false);
     expect(box.l).toBeGreaterThanOrEqual(2); expect(box.r).toBeLessThanOrEqual(798);
   });
+
+  it('a label whose usual spot runs off the edge is slid back inside the map', () => {
+    const at = clearSpot(370, 300, 200, 40, 380, [])!;                    // Gama-chan near the right edge of a phone
+    expect(at).not.toBeNull();
+    expect(370 - at.p * 200 + 200).toBeLessThanOrEqual(378);
+  });
+
+  it('the speech bubble avoids the signs: above him if it can, else below his feet, never off the map', () => {
+    const W = 320, H = 420, w = 110, h = 29;
+    // nothing around: straight above his head, tail in the middle
+    expect(bubbleSpot(160, 200, 230, w, h, W, H, [])).toEqual({ p: 0.5, below: false, d: 0 });
+    // a sign right above his head: the bubble slides or hangs below, and covers no sign
+    const sign = { l: 100, t: 150, r: 220, b: 190 };
+    const at = bubbleSpot(160, 200, 230, w, h, W, H, [sign]);
+    const l = 160 - at.p * w, box = at.below ? { l, r: l + w, t: 238 + at.d, b: 238 + at.d + h + 6 } : { l, r: l + w, t: 200 - at.d - h - 6, b: 200 - at.d };
+    expect(overlapsAny(box, [sign])).toBe(false);
+    // at the right edge of a phone: it slides back inside
+    const e = bubbleSpot(310, 200, 230, w, h, W, H, []), el = 310 - e.p * w;
+    expect(el).toBeGreaterThanOrEqual(4); expect(el + w).toBeLessThanOrEqual(W - 4);
+  });
+
+  it('the speech bubble always stays inside the map, on a narrow phone too', () => {
+    for (const [ax, w, mapW] of [[360, 180, 372], [10, 180, 372], [186, 180, 372], [300, 200, 320]] as const) {
+      const p = bubbleTail(ax, w, mapW), l = ax - p * w;
+      if (w <= mapW - 8 && ax >= 0.08 * w && ax <= mapW - 0.08 * w) { expect(l).toBeGreaterThanOrEqual(4 - 1e-9); expect(l + w).toBeLessThanOrEqual(mapW - 4 + 1e-9); }
+      expect(p).toBeGreaterThanOrEqual(0.08); expect(p).toBeLessThanOrEqual(0.92);
+    }
+  });
 });
 
 describe('🐸 Gama-chan walks the right way round', () => {
@@ -76,24 +104,54 @@ describe('🐸 Gama-chan walks the right way round', () => {
     expect(gamaViewFor(-1, -0.3)).toBe('side');
   });
 
-  it('a walk eases in and out, faces the way it goes, and arrives exactly once', () => {
-    const L = LAYOUTS.wide, pts = [gamaSpot(L, 'discovery'), ...routeBetween(L, 'discovery', 'home'), gamaSpot(L, 'home')];
+  const trip = (from: 'discovery' | 'home', to: 'discovery' | 'home') => {
+    const L = LAYOUTS.wide, pts = [gamaSpot(L, from), ...routeBetween(L, from, to), gamaSpot(L, to)];
     const total = pts.reduce((s, p, i) => (i ? s + Math.hypot(p[0] - pts[i - 1]![0], p[1] - pts[i - 1]![1]) : 0), 0);
-    const gama = { x: pts[0]![0], z: pts[0]![1], want: 'front', face: 1, walked: 0, gait: 0 };
-    const sc: any = { gama, walk: { pts, i: 0, to: 'home', done: 0, total } };
+    const gama = { x: pts[0]![0], z: pts[0]![1], want: 'front', face: 1, walked: 0, gait: 0, step: 0.55 };
+    return { L, gama, total, sc: { gama, walk: { pts, i: 0, to, done: 0, total, t: 0, T: walkDuration(total) } } as any };
+  };
+
+  it('a walk eases in and out, faces the way it goes, and arrives on time, exactly once', () => {
+    const { L, gama, sc } = trip('discovery', 'home'); const T = sc.walk.T;
     const arrived: string[] = [], speeds: number[] = [], views = new Set<string>();
-    let last = [gama.x, gama.z];
-    for (let i = 0; i < 6000 && sc.walk; i++) {
+    let last = [gama.x, gama.z], n = 0;
+    for (; n < 6000 && sc.walk; n++) {
       stepWalk(sc, 1 / 60, id => arrived.push(id));
       speeds.push(Math.hypot(gama.x - last[0]!, gama.z - last[1]!) * 60); last = [gama.x, gama.z];
       views.add(gama.want);
     }
     expect(arrived).toEqual(['home']);
+    expect(n / 60).toBeCloseTo(T, 1);                                    // arrives when planned: no wait after the walk
     expect([gama.x, gama.z]).toEqual(gamaSpot(L, 'home'));
     const top = Math.max(...speeds);
-    expect(speeds[0]!).toBeLessThan(top * 0.6);                           // a smooth start
-    expect(speeds[speeds.length - 2]!).toBeLessThan(top * 0.6);           // and a smooth stop
+    expect(speeds[0]!).toBeLessThan(top * 0.2);                           // a smooth start
+    expect(speeds[speeds.length - 2]!).toBeLessThan(top * 0.2);           // and a smooth stop
     expect(views.has('back')).toBe(true);                                 // Discovery → Home is uphill, away from us
+  });
+
+  it('a slow frame never slows him down or throws him across the map', () => {
+    const { sc, total } = trip('home', 'discovery'); const T = sc.walk.T;
+    stepWalk(sc, T * 0.3, () => {});                                      // one long frame, a third of the trip
+    expect(sc.walk.done).toBeCloseTo(walkProfile(0.3).s * total, 6);      // exactly where the clock says he should be
+    let n = 0; while (sc.walk && n++ < 1000) stepWalk(sc, 1 / 30, () => {});
+    expect(sc.walk).toBeNull();
+  });
+
+  it('every trip takes between 0.9 and 2.4 seconds, however far', () => {
+    expect(walkDuration(1)).toBe(0.9);
+    expect(walkDuration(10)).toBeGreaterThan(0.9);
+    expect(walkDuration(200)).toBe(2.4);
+    for (let u = 0; u <= 1; u += 0.05) { const a = walkProfile(u).s, b = walkProfile(Math.min(1, u + 0.05)).s; expect(b).toBeGreaterThanOrEqual(a); }
+    expect(walkProfile(1).s).toBe(1);
+  });
+
+  it('he stops at his building (by its door or beside it), not out in the field', () => {
+    for (const L of [LAYOUTS.wide, LAYOUTS.tall]) for (const id of DEST_IDS) {
+      if (id === 'rivers') continue;
+      const [x, z] = landmarkAt(L, id), [gx, gz] = gamaSpot(L, id);
+      expect(Math.hypot(gx - x, gz - z)).toBeLessThan(3);
+      expect(gz).toBeGreaterThan(z);                                      // in front of it, so he is never hidden behind it
+    }
   });
 });
 
