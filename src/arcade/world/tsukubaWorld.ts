@@ -235,18 +235,17 @@ export function buildWorld(S, L, { mood = 'day', locked = {}, tsunagi = null } =
       if (river.dist(wx, wz) < 2.8 || wz < L.peaks.z + 2) return;   /* no grass on the water or on the far ranges */
       if (rnd() < 0.72) { x.strokeStyle = P2.rgba(rnd() < 0.5 ? '#6c7c4a' : '#8d9a58', 0.75); x.lineWidth = 0.07 * GQ; x.beginPath(); x.moveTo(px, py); x.lineTo(px + (rnd() - 0.5) * 0.15 * GQ, py - (0.25 + rnd() * 0.25) * GQ); x.stroke(); }
       else { x.fillStyle = rnd() < 0.6 ? '#f2cf45' : '#f3e6c8'; for (let q = 0; q < 4; q++) { const t = q / 4 * 6.283; x.beginPath(); x.arc(px + Math.cos(t) * 0.09 * GQ, py + Math.sin(t) * 0.09 * GQ, 0.07 * GQ, 0, 7); x.fill(); } }
-    }, { n: 16000 });
+    }, { n: 5000 });
   }, { seed: 31 }));
 
-  // ---- 2. Mount Tsukuba: nested sails along the far edge, the back one tallest and darkest -------------------------
+  // ---- 2. Mount Tsukuba: ONE recognizable twin-peak silhouette (Nantai west + Nyotai east) along the far edge -------
   const pk = L.peaks;
   add(() => {
     r = P2.rng(11);
     /* sized from the camera so both summits sit just inside the top edge; a broad base (Tsukuba is gentle, not spiky) */
-    const hB = heightToTop(L, pk.z - 1.2, 0.03), hF = heightToTop(L, pk.z + 0.6, 0.1);
-    const wB = Math.min(hB * 3.9, L.across * 1.05), wF = Math.min(hF * 3.7, L.across * 0.95);
-    place([twinPeaks(r, wB, hB), paintSail({ base: C.violetD, crest: C.violet, marks: 'hatch' })], pk.x, pk.z - 1.2);
-    place([twinPeaks(r, wF, hF, { saddle: 0.68 }), paintSail({ base: C.violet, crest: C.violetL, low: '#6f8f63', marks: 'dab' })], pk.x + 0.6, pk.z + 0.6);
+    const hB = heightToTop(L, pk.z - 1.2, 0.03);
+    const wB = Math.min(hB * 3.9, L.across * 1.05);
+    place([twinPeaks(r, wB, hB), paintSail({ base: C.violet, crest: C.violetL, low: '#6f8f63', marks: 'hatch' })], pk.x, pk.z - 1.2);
   });
   add(() => {
     r = P2.rng(12);

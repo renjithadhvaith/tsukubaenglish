@@ -20,6 +20,7 @@ import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } fr
 import { DATA, lockIdFor, store, unitsOf } from '../lib/core';
 import { useLocks } from '../lib/locks';
 import { go } from '../lib/router';
+import { prefetchRoute } from '../lib/prefetch';
 import { streakNow } from '../lib/rewards';
 import { universeForStudents, universeVisible } from '../lib/universeVis';
 import { useStudentPreview, visibleTo } from '../lib/view';
@@ -156,7 +157,12 @@ export function WorldGateway({ universeStats = null }: { universeStats?: Gateway
 
   useEffect(() => { setGamaPos(gamaSpot(LY, gamaAt)); }, [LY]); // eslint-disable-line react-hooks/exhaustive-deps
 
-  /* ---------- build the paper world (again only when the layout, the light or the locks change) */
+  const lockedKeyRef = useRef(lockedKey);
+  lockedKeyRef.current = lockedKey;
+  const walkWatchdogRef = useRef<number | null>(null);
+  const navGuardRef = useRef<number>(0);
+
+  /* ---------- build the paper world (again only when the layout or light changes; lock updates apply in-place!) */
   useEffect(() => {
     const cv = canvasRef.current; if (!cv) return undefined;
     let dead = false; let raf = 0; let to = 0;
@@ -169,13 +175,15 @@ export function WorldGateway({ universeStats = null }: { universeStats?: Gateway
       const S = createStage({ canvas: cv, aspect: LY.aspect, cssW: Math.max(280, rootRef.current?.clientWidth || width), dpr: Math.min(1.5, window.devicePixelRatio || 1),
         view: { across: LY.across, maxBlur: 0 }, ground: M.ground, shadow: M.shadow, grade: M.grade, kraft: '#c9a77c' });
       if (!S) { setNoCanvas(true); setReady(true); return; }
+      /* Never block map startup for 4s on a slow network: 250ms budget for cached/fast Tsunagi cut-out */
       const tsunagi = await new Promise<HTMLImageElement | null>((res) => {
-        const img = new Image(); const t = window.setTimeout(() => res(null), 4000);
+        const img = new Image(); const t = window.setTimeout(() => res(null), 250);
         img.onload = () => { window.clearTimeout(t); res(img); }; img.onerror = () => { window.clearTimeout(t); res(null); };
         img.src = TSUNAGI_POSE;
       });
       if (dead) return;
-      const locked = Object.fromEntries(DEST_IDS.map(id => [id, lockedKey.split(',').includes(id)]));
+      const curLocked = lockedKeyRef.current;
+      const locked = Object.fromEntries(DEST_IDS.map(id => [id, curLocked.split(',').includes(id)]));
       const W = buildWorld(S, LY, { mood, locked, tsunagi: tsunagi as any });
       /* build in small slices so the page never freezes (each step prints a few cards) */
       await new Promise<void>((res) => {
@@ -187,7 +195,7 @@ export function WorldGateway({ universeStats = null }: { universeStats?: Gateway
       const [gx, gz] = gamaSpot(LY, gamaAt); Object.assign(W.gama, { x: gx, z: gz, want: 'front', view: 'front' });
       poseGama(W.gama, 0);
       /* a place that is not open lies folded flat: it has not popped up yet */
-      const lockedIds = new Set(lockedKey.split(',').filter(Boolean));
+      const lockedIds = new Set(lockedKeyRef.current.split(',').filter(Boolean));
       const scene: Scene = { S, gama: W.gama, lanterns: W.lanterns, walk: null, kick: () => {}, draw: () => {}, taps: [], dead: false };
       sceneRef.current = scene;
       S.under = (g: CanvasRenderingContext2D) => drawGround(S, g, highlightRef.current);
@@ -236,8 +244,20 @@ export function WorldGateway({ universeStats = null }: { universeStats?: Gateway
     };
     let cleanupExtra = () => {};
     start().catch(() => { setNoCanvas(true); setReady(true); });
-    return () => { dead = true; if (raf) cancelAnimationFrame(raf); window.clearTimeout(to); cleanupExtra(); if (sceneRef.current) sceneRef.current.dead = true; sceneRef.current = null; };
-  }, [layoutName, dark, lockedKey]); // eslint-disable-line react-hooks/exhaustive-deps
+    return () => { dead = true; if (raf) cancelAnimationFrame(raf); window.clearTimeout(to); if (walkWatchdogRef.current) window.clearTimeout(walkWatchdogRef.current); cleanupExtra(); if (sceneRef.current) sceneRef.current.dead = true; sceneRef.current = null; };
+  }, [layoutName, dark]); // eslint-disable-line react-hooks/exhaustive-deps
+
+  /* Apply classroom lock changes in-place without tearing down & rebuilding the entire paper canvas */
+  useEffect(() => {
+    const sc = sceneRef.current; if (!sc) return;
+    const lockedIds = new Set(lockedKey.split(',').filter(Boolean));
+    for (const p of sc.S.pieces) {
+      if (!p.group || p.group === 'stones') continue;
+      if (lockedIds.has(p.group)) { p.pending = false; p.spring.reset(0); }
+      else if (p.spring.target === 0) { p.spring.reset(1); }
+    }
+    sc.S.invalidate(); sc.draw(); sc.kick();
+  }, [lockedKey]);
 
   /* keep the canvas sharp when the width changes within one layout (prints rescale, nothing is rebuilt) */
   useEffect(() => {
@@ -254,17 +274,38 @@ export function WorldGateway({ universeStats = null }: { universeStats?: Gateway
   }, [focusId, LY]);
 
   function arrive(id: DestId) {
+    if (walkWatchdogRef.current) { window.clearTimeout(walkWatchdogRef.current); walkWatchdogRef.current = null; }
     const d = byIdRef.current[id];
     setWalking(false); setGamaAt(id); setGamaPos(gamaSpot(LY, id));
     setLine(d?.locked ? CLOSED : destMeta(id).gama);
     const sc = sceneRef.current;
-    if (sc) sc.gama.want = 'front';                                      // he turns to say hello when he arrives
-    if (sc && !calmRef.current && !d?.locked) { sc.S.pop(id); sc.S.pop('stones', { depth: 0.12 }); sc.kick(); }
+    if (sc) {
+      sc.walk = null;
+      const [x, z] = gamaSpot(LY, id);
+      Object.assign(sc.gama, { x, z, want: 'front', view: 'front' });
+      if (!calmRef.current && !d?.locked) { sc.S.pop(id); sc.S.pop('stones', { depth: 0.12 }); }
+      sc.draw(); sc.kick();
+    }
   }
   const byIdRef = useRef(byId); byIdRef.current = byId;
 
+  const prefetchDest = useCallback((id: DestId) => {
+    const dest = byIdRef.current[id];
+    if (!dest || dest.locked) return;
+    for (const k of dest.links) {
+      if (k.action.kind === 'route') prefetchRoute(k.action.route);
+    }
+  }, []);
+
+  const skipWalk = useCallback(() => {
+    const target = sel ?? gamaAt;
+    arrive(target);
+  }, [sel, gamaAt]); // eslint-disable-line react-hooks/exhaustive-deps
+
   const choose = useCallback((id: DestId) => {
     setSel(id);
+    prefetchDest(id);
+    if (walkWatchdogRef.current) { window.clearTimeout(walkWatchdogRef.current); walkWatchdogRef.current = null; }
     const sc = sceneRef.current;
     if (id === gamaAt && !walking) { arrive(id); return; }
     const route = routeBetween(LY, gamaAt, id);
@@ -276,8 +317,10 @@ export function WorldGateway({ universeStats = null }: { universeStats?: Gateway
     sc.walk = { pts, i: 0, to: id, done: 0, total: pts.reduce((s, p, i) => (i ? s + Math.hypot(p[0] - (pts[i - 1] as Pt)[0], p[1] - (pts[i - 1] as Pt)[1]) : 0), 0) };
     setWalking(true); setLine({ en: '', ja: '' });
     sc.kick();
+    /* Watchdog: Gama-chan can NEVER stay stuck walking if RAF is paused/backgrounded */
+    walkWatchdogRef.current = window.setTimeout(() => { arrive(id); }, 2200);
     if (layoutName === 'tall') window.setTimeout(() => { try { panelRef.current?.scrollIntoView({ behavior: calmRef.current ? 'auto' : 'smooth', block: 'nearest' }); } catch { /* ignore */ } }, 60);
-  }, [LY, gamaAt, walking, layoutName]); // eslint-disable-line react-hooks/exhaustive-deps
+  }, [LY, gamaAt, walking, layoutName, prefetchDest]); // eslint-disable-line react-hooks/exhaustive-deps
 
   const onKey = (e: React.KeyboardEvent, id: DestId) => {
     const i = DEST_IDS.indexOf(id); let n = -1;
@@ -289,6 +332,13 @@ export function WorldGateway({ universeStats = null }: { universeStats?: Gateway
   };
 
   const run = (a: GatewayAction) => {
+    /* Deduplicate rapid double-taps while keeping navigation instantaneous */
+    const now = performance.now();
+    if (now - navGuardRef.current < 300) return;
+    navGuardRef.current = now;
+    if (walkWatchdogRef.current) { window.clearTimeout(walkWatchdogRef.current); walkWatchdogRef.current = null; }
+    if (sceneRef.current) sceneRef.current.walk = null;
+    setWalking(false);
     if (a.kind === 'route') { go(a.route); return; }
     if (a.kind === 'funzone') { requestFunZone(); go(''); return; }
     if (a.which === 'day') void openTsunagiDay(); else void openTsunagiPlanet();
@@ -365,17 +415,14 @@ export function WorldGateway({ universeStats = null }: { universeStats?: Gateway
       className={`wg-root wg-${layoutName}${projector ? ' wg-projector' : ''}${dark ? ' wg-dusk' : ''}${focusId ? ' has-focus' : ''}`}
       data-testid="world-gateway" data-layout={layoutName} data-ready={ready ? '1' : '0'} aria-labelledby="wg-title" aria-busy={!ready}
     >
-      {/* one intentional loading scene: a closed paper pop-up book, exactly where the world will open */}
+      {/* lightweight non-blocking indicator while the paper diorama prints — signboards stay interactive immediately */}
       {!ready && (
         <div className="wg-loading" role="status" data-testid="wg-loading">
-          <div className="wg-loading-book" aria-hidden="true">
-            <span className="wg-loading-cover"><span className="wg-loading-peaks" /><span className="wg-loading-river" /></span>
-          </div>
-          <p className="wg-loading-text"><Bil t={{ en: 'Opening the pop-up book…', ja: 'しかけ絵本をひらいています…' }} /></p>
+          <p className="wg-loading-text"><Bil t={{ en: 'Painting the map…', ja: '地図を描いています…' }} /></p>
         </div>
       )}
 
-      <div className="wg-scene" aria-hidden={!ready}>
+      <div className="wg-scene">
         <header className="wg-head">
           <p className="wg-eyebrow"><span lang="en">🗺️ Tsukuba English World</span> <span lang="ja">つくばイングリッシュ・ワールド</span></p>
           <h2 id="wg-title" className="wg-title"><span lang="en">Where shall we explore?</span> <span lang="ja" className="wg-ja">どこをたんけんする？</span></h2>
@@ -398,7 +445,7 @@ export function WorldGateway({ universeStats = null }: { universeStats?: Gateway
                     aria-label={`${d.en} (${d.ja})${d.locked ? ': not open yet, your teacher can open it' : ''}`}
                     data-testid={'wg-isle-' + id}
                     onClick={() => choose(id)} onKeyDown={e => onKey(e, id)}
-                    onPointerEnter={() => setHover(id)} onPointerLeave={() => setHover(null)} onFocus={() => setHover(id)} onBlur={() => setHover(null)}
+                    onPointerEnter={() => { setHover(id); prefetchDest(id); }} onPointerLeave={() => setHover(null)} onFocus={() => { setHover(id); prefetchDest(id); }} onBlur={() => setHover(null)}
                   >
                     <span className="wg-sign-board" aria-hidden="true">
                       <span className="wg-sign-em">{d.locked ? '🔒' : d.emoji}</span>
@@ -462,6 +509,11 @@ export function WorldGateway({ universeStats = null }: { universeStats?: Gateway
                   <h3 className="wg-board-title"><span lang="en">{D.en}</span> <span lang="ja" className="wg-ja">{D.ja}</span></h3>
                   <p className="wg-board-tag"><Bil t={D.tagline} /></p>
                 </div>
+                {walking && (
+                  <button type="button" className="u-btn wg-skip" data-testid="wg-skip-walk" onClick={skipWalk}>
+                    ⏩ <span lang="en">Skip walk</span>
+                  </button>
+                )}
                 <button type="button" className="u-btn wg-close" onClick={() => { setSel(null); setLine(HELLO); btnRefs.current[D.id]?.focus(); }} aria-label="Close the signboard">✕</button>
               </div>
               {D.locked && D.lockNote && <p className="wg-mistnote" data-testid="wg-mist-note">🔒 <Bil t={D.lockNote} /></p>}

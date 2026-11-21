@@ -5,8 +5,9 @@
    - Every game/unit launch opens a real existing Tsukuba English route via go(...)
    - Clearly distinguishes Curriculum Coverage, Mapping Status, and Student Mastery */
 
-import React, { useEffect, useMemo, useState } from 'react';
+import React, { Suspense, lazy, useEffect, useMemo, useState } from 'react';
 import { go } from '../lib/router';
+import { prefetchWorldGateway } from '../lib/prefetch';
 import {
   MAPPING_STATUS_META,
   PROVENANCE_LABEL,
@@ -20,9 +21,11 @@ import {
 } from './learningGraph';
 import { getDiscoveryById } from './hiddenEnglishData';
 import { HiddenEnglishLab } from './HiddenEnglishLab';
-import { WorldGateway } from '../world/WorldGateway'; /* 🗺️ the Universe's entrance: the paper World Gateway (Nov 2026) */
 import { LivingLearningRivers } from './LivingLearningRivers';
 import './universe.css';
+
+/* ⚡ Lazy-load the heavy 2D papercraft World Gateway so opening Hidden English or Curriculum Map stays fast */
+const WorldGateway = lazy(() => import('../world/WorldGateway').then((m) => ({ default: m.WorldGateway })));
 
 export type UniverseView = 'world' | 'universe' | 'network' | 'map' | 'microscope';
 
@@ -65,6 +68,14 @@ export function LearningUniversePage({
   const [selectedUnitKey, setSelectedUnitKey] = useState<string | null>(null);
   const [selectedSkillId, setSelectedSkillId] = useState<string | null>(null);
   const [selectedDiscoveryId, setSelectedDiscoveryId] = useState<string | null>(initialDiscoveryId);
+
+  /* Keep mounted LearningUniversePage synced when hash navigation changes between #/universe/* and #/microscope/* */
+  useEffect(() => {
+    setView(initialView);
+  }, [initialView]);
+  useEffect(() => {
+    if (initialDiscoveryId !== null) setSelectedDiscoveryId(initialDiscoveryId);
+  }, [initialDiscoveryId]);
 
   // Curriculum Map interactive filters & progressive-disclosure state
   const [mapMode, setMapMode] = useState<'units' | 'matrix'>('units');
@@ -166,6 +177,8 @@ export function LearningUniversePage({
             type="button"
             data-testid="lu-tab-world"
             className={`lu-tab lu-tab-world${view === 'world' ? ' is-active' : ''}`}
+            onPointerEnter={() => { void prefetchWorldGateway(); }}
+            onFocus={() => { void prefetchWorldGateway(); }}
             onClick={() => setView('world')}
           >
             🗺️ World Gateway <span lang="ja" className="lu-tab-ja">入口</span>
@@ -245,7 +258,9 @@ export function LearningUniversePage({
          ===================================================================== */}
       {view === 'world' && (
         <div className="lu-view-body" data-testid="lu-view-world">
-          <WorldGateway universeStats={{ rivers: universe.stats.riverCount, discoveries: universe.stats.discoveryCount, units: universe.stats.unitCount, skills: universe.stats.skillCount }} />
+          <Suspense fallback={<p role="status" className="u-center" style={{ padding: '2rem 1rem', opacity: 0.7, fontWeight: 700 }}>Opening World Gateway… 読み込み中</p>}>
+            <WorldGateway universeStats={{ rivers: universe.stats.riverCount, discoveries: universe.stats.discoveryCount, units: universe.stats.unitCount, skills: universe.stats.skillCount }} />
+          </Suspense>
         </div>
       )}
 

@@ -1,11 +1,12 @@
-import React, { useEffect, lazy, Suspense } from 'react';
+import React, { useEffect, useState, lazy, Suspense } from 'react';
 import './arcade.css';
 import { injectHomeStyles } from './homestyles';
 import { SettingsProvider } from './lib/settings';
 import { LocksProvider, useLocks } from './lib/locks';
 import { universeLanding, universeVisible } from './lib/universeVis';
 import { useStudentPreview } from './lib/view';
-import { useRoute } from './lib/router';
+import { go, useRoute } from './lib/router';
+import { prefetchOnIdle, prefetchPlay, prefetchUniverse } from './lib/prefetch';
 import { gradeOf } from './lib/core';
 import { Header, Footer } from './components/shell';
 import { Home, GradePage, UnitPage } from './pages/main';
@@ -19,7 +20,23 @@ const Account = lazy(() => import('./pages/account').then(m => ({ default: m.Acc
 const TeacherStats = lazy(() => import('./pages/stats').then(m => ({ default: m.TeacherStats })));
 const LittleNumberWorld = lazy(() => import('./games/littlenumberworld').then(m => ({ default: m.LittleNumberWorld })));
 const LearningUniversePage = lazy(() => import('./universe/LearningUniversePage').then(m => ({ default: m.LearningUniversePage })));
-const Loading = () => <p role="status" className="u-center" style={{ padding: '3rem 1rem', opacity: 0.6, fontWeight: 700 }}>Loading… 読み込み中</p>;
+function Loading() {
+  const [slow, setSlow] = useState(false);
+  useEffect(() => {
+    const t = window.setTimeout(() => setSlow(true), 4000);
+    return () => window.clearTimeout(t);
+  }, []);
+  return (
+    <div role="status" className="u-center" style={{ padding: '2.5rem 1rem', minHeight: '180px' }}>
+      <p style={{ opacity: 0.72, fontWeight: 700, margin: 0 }}>Loading… 読み込み中</p>
+      {slow && (
+        <p style={{ marginTop: '0.85rem' }}>
+          <button type="button" className="u-btn" onClick={() => go('')}>← Back to Home</button>
+        </p>
+      )}
+    </div>
+  );
+}
 import { TrophyReveal } from './components/trophy';
 import { startTown } from './games/townskin';
 import { startAppMode } from './games/appmode';
@@ -43,6 +60,11 @@ function UniverseGate({ children }: { children: React.ReactNode }) {
 function Shell() {
   const parts = useRoute(); const [a, b, c] = parts; const path = parts.join('/');
   useEffect(() => { window.scrollTo(0, 0); }, [path]);
+  /* ⚡ Warm the most common next destinations during browser idle time after Home paints */
+  useEffect(() => {
+    if (a) return undefined;
+    return prefetchOnIdle(() => { void prefetchPlay(); void prefetchUniverse(); }, 1200);
+  }, [a]);
   let page: React.ReactNode;
   if (!a) page = <Home />;
   else if (a === 'teacher') page = <Teacher />;
@@ -55,10 +77,12 @@ function Shell() {
   else if (a === 'daily' && b && gradeOf(b)) page = <Daily gid={b} />;
   else if (gradeOf(a)) page = !b ? <GradePage gid={a} /> : !c ? <UnitPage gid={a} uid={b} /> : <GamePage gid={a} uid={b} game={c} />;
   else page = <Home />;
+  /* Keep LearningUniversePage mounted across #/universe/* and #/microscope/* so switching views is instant */
+  const shellKey = (a === 'universe' || a === 'microscope') ? 'universe-shell' : path;
   return (
     <div className="ua">
       <Header parts={parts} />
-      <main className="u-main" key={path}><Suspense fallback={<Loading />}>{page}</Suspense></main>
+      <main className="u-main" key={shellKey}><Suspense fallback={<Loading />}>{page}</Suspense></main>
       <Footer />
       <TrophyReveal />
     </div>
