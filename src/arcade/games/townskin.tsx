@@ -97,29 +97,18 @@ const DESERT_SKY = (() => { let s = ''; const R = rng(51);
   for (let i = 0; i < 8; i++) s += `<line x1="${R() * 1000}" y1="${200 + R() * 25}" x2="${R() * 1000}" y2="${200 + R() * 25}" stroke="#F4D35E" stroke-width="1.5" opacity=".35"/>`;
   return s; })();
 
+/* 21 Nov 2026: only Light, Dark, Sunny Town, Snow Town, Deep Space, Starry Night and Desert Planet are kept
+   (Night, Sakura, Beach, Neon Galaxy and Alien Glow removed: too many looks). A saved removed look falls back to Plain. */
 export const SKINS: Skin[] = [
   { id: 'plain', icon: '⬜', name: 'Plain', ja: 'ふつう', sky: '', ground: '', road: '', scene: '', walkers: [] },
   { id: 'sunny', icon: '🌞', name: 'Sunny Town', ja: 'はれの町', sky: 'linear-gradient(#8FD3FF,#D9F2FF 70%)', ground: '#8BD46E', road: '#6B6F80',
     scene: `<circle cx="880" cy="80" r="46" fill="#FFD43B" stroke="${INK}" stroke-width="3"/>${cloud(160, 90, '#fff')}${cloud(520, 60, '#fff')}`,
     walkers: [['🐶', 'dog'], ['🐱', 'cat'], ['🚌', 'bus', 'roll'], ['🚲', 'bike', 'roll'], ['🚕', 'taxi', 'roll'], ['👦', 'boy'], ['👧', 'girl'], ['🐦', 'bird', 'fly'], ['🎈', 'balloon', 'fly'], ['⚽', 'soccer ball', 'roll']] },
-  { id: 'night', icon: '🌙', name: 'Night Town', ja: 'よるの町', sky: 'linear-gradient(#0B1640,#24336E 75%)', ground: '#1F3B2C', road: '#2B2E3D',
-    scene: `${stars()}<circle cx="850" cy="85" r="40" fill="#FFF1A8" stroke="${INK}" stroke-width="3"/><circle cx="868" cy="72" r="34" fill="#16245A"/>`,
-    walkers: [['🐱', 'cat'], ['🦊', 'fox'], ['🐭', 'mouse'], ['🚓', 'police car', 'roll'], ['🚒', 'fire engine', 'roll'], ['🐕', 'dog'], ['🌙', 'moon', 'fly'], ['⭐', 'star', 'fly'], ['🚀', 'rocket', 'fly']] },
   { id: 'snow', icon: '⛄', name: 'Snow Town', ja: 'ゆきの町', sky: 'linear-gradient(#BFD9F2,#F2F8FF 75%)', ground: '#FFFFFF', road: '#9AA6B8',
     scene: `${flakes()}${cloud(300, 70, '#F4F7FB')}${cloud(760, 100, '#F4F7FB')}`,
     walkers: [['⛄', 'snowman'], ['🐧', 'penguin'], ['🐻', 'bear'], ['🦌', 'deer'], ['🐰', 'rabbit'], ['🧤', 'gloves'], ['🎄', 'Christmas tree'], ['❄️', 'snow', 'fly'], ['🔔', 'bell', 'fly']] },
-  { id: 'sakura', icon: '🌸', name: 'Sakura Town', ja: 'さくらの町', sky: 'linear-gradient(#FFD9E6,#FFF4F8 75%)', ground: '#A8DD8A', road: '#8A7F86',
-    scene: `${petals()}<circle cx="120" cy="80" r="40" fill="#FFE066" stroke="${INK}" stroke-width="3"/>`,
-    walkers: [['🐰', 'rabbit'], ['🐸', 'frog'], ['🐢', 'turtle'], ['🐌', 'snail'], ['🚲', 'bike', 'roll'], ['🎒', 'school bag'], ['🦋', 'butterfly', 'fly'], ['🐦', 'bird', 'fly'], ['🌸', 'cherry blossom', 'fly']] },
-  { id: 'beach', icon: '🏖️', name: 'Beach Town', ja: 'うみの町', sky: 'linear-gradient(#7FD8F0,#E8FBFF 70%)', ground: '#F4DFA0', road: '#3FA9D6',
-    scene: `<circle cx="820" cy="90" r="44" fill="#FFB347" stroke="${INK}" stroke-width="3"/>${cloud(250, 80, '#fff')}`,
-    walkers: [['🦀', 'crab'], ['🐢', 'turtle'], ['🐬', 'dolphin'], ['🐳', 'whale'], ['🐙', 'octopus'], ['🍉', 'watermelon', 'roll'], ['🍦', 'ice cream'], ['🕊️', 'bird', 'fly'], ['☀️', 'sun', 'fly']] },
-  { id: 'neon', icon: '🌆', name: 'Neon Galaxy', ja: 'ネオン銀河', jhs: true, sky: 'linear-gradient(#0B0221,#2B0A4F 55%,#5A189A)', ground: '#14002E', road: '#1A0036', scene: NEON_SCENE, skyline: NEON_SKY,
-    walkers: [['🏎️', 'race car', 'roll'], ['🎸', 'guitar'], ['🎮', 'video game'], ['📱', 'smartphone'], ['🎤', 'microphone'], ['💻', 'computer'], ['🚀', 'rocket', 'fly'], ['✨', 'sparkle', 'fly'], ['🎶', 'music', 'fly']] },
   { id: 'deep', icon: '🕳️', name: 'Deep Space', ja: '深宇宙とブラックホール', jhs: true, sky: 'linear-gradient(#000004,#070726 60%,#14143D)', ground: '#23232F', road: '#15151F', scene: DEEP_SCENE, skyline: DEEP_SKY,
     walkers: [['🧑‍🚀', 'astronaut'], ['🚀', 'rocket', 'fly'], ['🌍', 'Earth', 'fly'], ['🌕', 'full moon', 'fly'], ['🌑', 'new moon', 'fly'], ['⭐', 'star', 'fly'], ['💎', 'diamond', 'roll'], ['🔮', 'crystal ball', 'roll'], ['🛫', 'airplane', 'fly']] },
-  { id: 'alien', icon: '🪼', name: 'Alien Glow', ja: '光る異星', jhs: true, sky: 'linear-gradient(#001014,#00303A 60%,#04695F)', ground: '#05302C', road: '#04221F', scene: ALIEN_SCENE, skyline: ALIEN_SKY,
-    walkers: [['🐙', 'octopus'], ['🍄', 'mushroom'], ['🐌', 'snail'], ['🪲', 'beetle'], ['🦋', 'butterfly', 'fly'], ['🐠', 'tropical fish', 'fly'], ['🐟', 'fish', 'fly'], ['🦈', 'shark', 'fly'], ['🐬', 'dolphin', 'fly']] },
   { id: 'starry', icon: '🌌', name: 'Starry Night', ja: '星月夜', jhs: true, sky: 'linear-gradient(#0B1D51,#1E3F8A 60%,#2C5BA8)', ground: '#1B3B2A', road: '#152B22', scene: STARRY_SCENE, skyline: STARRY_SKY,
     walkers: [['🎻', 'violin'], ['🎹', 'piano'], ['🎨', 'art'], ['🖌️', 'paintbrush'], ['🌻', 'sunflower'], ['🐱', 'cat'], ['🕊️', 'dove', 'fly'], ['🌙', 'moon', 'fly'], ['⭐', 'star', 'fly']] },
   { id: 'desert', icon: '🏜️', name: 'Desert Planet', ja: '砂の惑星', jhs: true, sky: 'linear-gradient(#2A1206,#9C3D10 55%,#F4A259)', ground: '#C46A2A', road: '#5C2E12', scene: DESERT_SCENE, skyline: DESERT_SKY,

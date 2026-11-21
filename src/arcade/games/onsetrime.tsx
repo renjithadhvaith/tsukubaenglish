@@ -135,7 +135,7 @@ export function OnsetRime({ ctx }: { ctx: GameCtx }) {
         <p className="or-demo"><Chunks w="stop" cut={2} big /> <span className="or-eq">=</span> <span className="or-lab on">onset<small lang="ja">はじまりの音</small></span> <span className="or-eq">+</span> <span className="or-lab ri">rime<small lang="ja">母音からあと</small></span></p>
         <p className="u-small">Swap the onset, keep the rime: <b><span className="or-on-t">c</span>at → <span className="or-on-t">h</span>at → <span className="or-on-t">fl</span>at</b>. <span lang="ja">はじまりだけ変えると、新しい単語が読めるよ！</span></p>
         <ol className="or-steps"><li>✂️ Split it <span lang="ja">わけよう</span></li><li>🚀 Rime rocket <span lang="ja">つくろう</span></li><li>🏠 Family house <span lang="ja">なかまさがし</span></li></ol>
-        <div className="u-row"><button className="u-btn u-main u-big-btn" onClick={() => { sfx.good(); say('stop'); next('split', 0); }}>🚀 Start</button></div>
+        <div className="u-row"><button className="u-btn u-main u-big-btn" onClick={() => { sfx.good(); next('split', 0); /* 21 Nov: no word read here (it said "stop" before the first word) */ }}>🚀 Start</button></div>
       </div>
     </div>
   );
