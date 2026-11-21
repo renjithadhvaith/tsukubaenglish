@@ -1,7 +1,7 @@
 /* ⚡ Home's 🎮 Fun Zone card and 🏆 Join live quiz bar, without the games behind them (speed audit, 15 Nov 2026).
    They look exactly as before; the Fun Zone (all its arcade games) and the live quiz player download when a child
    taps Play / Join, and start downloading in the background as soon as a finger touches the button. */
-import { lazy, Suspense, useState } from 'react';
+import { lazy, Suspense, useEffect, useState } from 'react';
 import { useLocks } from '../lib/locks';
 import { go } from '../lib/router';
 import { sectionOpenForClass } from '../lib/sections';
@@ -20,10 +20,38 @@ const JOIN_CSS = `.lq-joinbar{ margin:.6rem 0; }
 .lq-joinbtn{ width:100%; font-size:1.15rem!important; padding:.8rem 1rem!important; background:linear-gradient(90deg,#FFC83D,#FF8A3D)!important; color:#16203F!important; }
 .lq-joinbtn .u-small{ margin-left:.4rem; opacity:.85; }`;
 
+type FzLocks = { teacher: boolean; isOpen: (id: string) => boolean; rows: Record<string, any> };
+/** the grades whose Fun Zone this person may play now (teacher: all; students: open grade + open Fun section) */
+export const funZoneGrades = (L: FzLocks): [string, string][] => FZ_GRADES.filter(([g]) => L.teacher || (L.isOpen(g) && sectionOpenForClass(L as any, g, 'Fun')));
+
+/** 🗺️ World Gateway (Nov 2026): the Gateway lives in the Learning Universe, and the Fun Zone lives in this card on Home.
+   requestFunZone() leaves a one-shot note and the Gateway goes Home; this SAME card then opens itself once and comes
+   into view (never a second Fun Zone). Without the note Home looks and behaves exactly as before. */
+const FZ_REQUEST = 'ua.funzone.request';
+export function requestFunZone(): void {
+  void loadFZ();
+  try { sessionStorage.setItem(FZ_REQUEST, String(Date.now())); } catch { /* ignore */ }
+}
+function takeFunZoneRequest(): boolean {
+  try {
+    const v = sessionStorage.getItem(FZ_REQUEST); if (!v) return false;
+    sessionStorage.removeItem(FZ_REQUEST);
+    return Date.now() - Number(v) < 60_000;             /* a stale note (a minute or more) is ignored */
+  } catch { return false; }
+}
+
 /** 🎮 the Fun Zone card on Home */
 export function FunZoneCard() {
   const L = useLocks(); const [open, setOpen] = useState(false);
-  const grades = FZ_GRADES.filter(([g]) => L.teacher || (L.isOpen(g) && sectionOpenForClass(L, g, 'Fun')));
+  const grades = funZoneGrades(L);
+  useEffect(() => {
+    if (!L.ready || !takeFunZoneRequest()) return;
+    if (!grades.length) return;                            /* nothing to play: the card shows its usual "opens when…" note */
+    setOpen(true);
+    /* the Fun Zone renders in this card's place: bring it into view once it is there */
+    let n = 0; const find = () => { const el = document.querySelector('.fz-zone'); if (el) { try { el.scrollIntoView({ block: 'start' }); } catch { /* ignore */ } } else if (n++ < 40) window.setTimeout(find, 100); };
+    window.setTimeout(find, 100);
+  }, [L.ready]); // eslint-disable-line react-hooks/exhaustive-deps
   const card = (busy: boolean) => (
     <div className="fz-card"><div><b>🎮 Fun Zone</b> <span className="u-small">no code needed</span><p className="u-small">{FUN_GAME_COUNT} arcade games. Answer English questions to play! <span lang="ja">英語に答えてゲームで遊ぼう！</span></p></div><button className="u-btn u-main" onPointerDown={() => { void loadFZ(); }} onClick={() => setOpen(true)} disabled={busy}>{busy ? 'Loading…' : 'Play ▶'}</button></div>
   );

@@ -5,7 +5,7 @@
    - Every game/unit launch opens a real existing Tsukuba English route via go(...)
    - Clearly distinguishes Curriculum Coverage, Mapping Status, and Student Mastery */
 
-import React, { useMemo, useState } from 'react';
+import React, { useEffect, useMemo, useState } from 'react';
 import { go } from '../lib/router';
 import {
   MAPPING_STATUS_META,
@@ -20,14 +20,17 @@ import {
 } from './learningGraph';
 import { getDiscoveryById } from './hiddenEnglishData';
 import { HiddenEnglishLab } from './HiddenEnglishLab';
+import { WorldGateway } from '../world/WorldGateway'; /* 🗺️ the Universe's entrance: the paper World Gateway (Nov 2026) */
 import { LivingLearningRivers } from './LivingLearningRivers';
 import './universe.css';
 
-export type UniverseView = 'universe' | 'network' | 'map' | 'microscope';
+export type UniverseView = 'world' | 'universe' | 'network' | 'map' | 'microscope';
 
 export interface LearningUniversePageProps {
   initialView?: UniverseView;
   initialDiscoveryId?: string | null;
+  /** 🗺️ World Gateway (#/universe/rivers): scroll to the Living Learning Rivers once the page is open */
+  initialFocus?: 'rivers' | null;
 }
 
 const STAGE_BADGE: Record<CoverageStage, { short: string; label: string; cls: string }> = {
@@ -39,8 +42,22 @@ const STAGE_BADGE: Record<CoverageStage, { short: string; label: string; cls: st
 export function LearningUniversePage({
   initialView = 'universe',
   initialDiscoveryId = null,
+  initialFocus = null,
 }: LearningUniversePageProps) {
   const universe = useMemo(() => buildLearningUniverse(), []);
+
+  /* #/universe/rivers: bring the rivers into view (no smooth scroll under reduce motion) */
+  useEffect(() => {
+    if (initialFocus !== 'rivers') return undefined;
+    const t = window.setTimeout(() => {
+      const el = document.querySelector('[data-testid="lu-learning-rivers"]');
+      if (!el || typeof (el as HTMLElement).scrollIntoView !== 'function') return;
+      let calm = false;
+      try { calm = window.matchMedia('(prefers-reduced-motion: reduce)').matches; } catch { /* ignore */ }
+      (el as HTMLElement).scrollIntoView({ behavior: calm ? 'auto' : 'smooth', block: 'start' });
+    }, 120);
+    return () => window.clearTimeout(t);
+  }, [initialFocus]);
 
   // Shared selection state preserved across ALL views!
   const [view, setView] = useState<UniverseView>(initialView);
@@ -147,6 +164,14 @@ export function LearningUniversePage({
         <nav className="lu-tabs" aria-label="Learning Universe Views">
           <button
             type="button"
+            data-testid="lu-tab-world"
+            className={`lu-tab lu-tab-world${view === 'world' ? ' is-active' : ''}`}
+            onClick={() => setView('world')}
+          >
+            🗺️ World Gateway <span lang="ja" className="lu-tab-ja">入口</span>
+          </button>
+          <button
+            type="button"
             data-testid="lu-tab-universe"
             className={`lu-tab${view === 'universe' ? ' is-active' : ''}`}
             onClick={() => setView('universe')}
@@ -218,6 +243,12 @@ export function LearningUniversePage({
       {/* =====================================================================
           VIEW A: LEARNING UNIVERSE (5-LEVEL INTERACTIVE CLAY EXPLORATION)
          ===================================================================== */}
+      {view === 'world' && (
+        <div className="lu-view-body" data-testid="lu-view-world">
+          <WorldGateway universeStats={{ rivers: universe.stats.riverCount, discoveries: universe.stats.discoveryCount, units: universe.stats.unitCount, skills: universe.stats.skillCount }} />
+        </div>
+      )}
+
       {view === 'universe' && (
         <div className="lu-view-body" data-testid="lu-view-universe">
           {/* LEVEL 4 — SKILL EXPLORER */}

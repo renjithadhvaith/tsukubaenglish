@@ -1,0 +1,176 @@
+/* 🗺️ Tsukuba English World Gateway — the paper pop-up book and its paper signboards.
+   Paper UI rules (papercraft paper-ui.md / web-2d.md §5): cream not white, warm ink not black, the cut edge is a thin
+   dark-brown line with a pale highlight only on the lit (upper-left) side, shadows warm umber, corners slightly uneven,
+   motion = rotation about a crease. Motion only with html.ua-juice (Effects on) and no "reduce motion". */
+
+.wg-root {
+  --wg-ink: #3a2412; --wg-page: #efe0c2; --wg-core: #fbf6ea; --wg-edge: rgba(74, 44, 34, .82);
+  --wg-sign1: #f4e2bd; --wg-sign2: #e6c993; --wg-sel1: #ffe7a3; --wg-sel2: #f4c160;
+  --wg-desk1: #a77a52; --wg-desk2: #8a6040; --wg-cover: #5b3a5e;
+  --paper-up: linear(0, 0.024, 0.087, 0.18, 0.297, 0.431, 0.574, 0.72, 0.861, 0.993, 1.091, 1.124, 1.095, 1.032, 0.971, 0.936, 0.936, 0.964, 1.003, 1.033, 1.043, 1.032, 1.009, 0.986, 0.974, 0.975, 0.987, 1.002, 1.013, 1.016, 1.011, 1.003, 0.995, 0.992, 0.993, 0.996, 1, 1.002, 1.003, 1.002, 1);
+  position: relative;
+  margin: 0.4rem 0 1.4rem;
+  color: var(--u-ink, var(--wg-ink));
+  container-type: inline-size;
+}
+
+/* ---------- heading */
+.wg-head { text-align: center; margin: 0 auto 0.8rem; max-width: 48rem; }
+.wg-eyebrow { margin: 0; font-weight: 800; letter-spacing: .08em; text-transform: uppercase; font-size: .78rem; opacity: .75; }
+.wg-eyebrow [lang="ja"] { letter-spacing: .02em; margin-left: .3rem; }
+.wg-title { margin: .2rem 0 .3rem; font-size: clamp(1.35rem, 3.2cqi, 2.2rem); line-height: 1.15; font-weight: 900; }
+.wg-title .wg-ja, .wg-board-title .wg-ja { display: block; font-size: .58em; font-weight: 800; opacity: .78; margin-top: .15rem; }
+.wg-lead { margin: 0; font-size: clamp(.9rem, 1.6cqi, 1.05rem); opacity: .88; }
+.wg-lead [lang="ja"] { display: block; }
+.wg-ja { font-weight: 700; }
+
+/* ---------- the open pop-up book on a desk: board covers, a page block, a soft gutter */
+.wg-book {
+  position: relative; padding: clamp(8px, 1.4cqi, 18px); border-radius: 14px 18px 16px 12px;
+  background:
+    radial-gradient(120% 140% at 30% 0%, rgba(255, 240, 214, .18), rgba(255, 240, 214, 0) 60%),
+    linear-gradient(160deg, var(--wg-desk1), var(--wg-desk2));
+  box-shadow: inset 0 2px 0 rgba(255, 238, 210, .25), 0 18px 30px -18px rgba(58, 30, 12, .55);
+}
+.wg-book::before { /* the book's board cover peeking out round the page */
+  content: ''; position: absolute; inset: clamp(4px, .8cqi, 10px); border-radius: 10px 12px 11px 9px;
+  background: linear-gradient(180deg, color-mix(in srgb, var(--wg-cover) 92%, #000), var(--wg-cover));
+  box-shadow: 0 6px 12px -4px rgba(30, 14, 6, .6);
+}
+.wg-map {
+  position: relative; width: 100%; overflow: hidden; border-radius: 4px 6px 5px 3px;
+  background: #d9dabd;
+  box-shadow:
+    0 0 0 1px var(--wg-edge),                               /* the cut: thin dark-brown line */
+    0 3px 0 -1px #efe5cc, 0 5px 0 -1px #e3d6b8, 0 7px 0 -1px #d7c8a6,   /* the page block's edges */
+    0 10px 16px -6px rgba(42, 22, 8, .55);
+}
+.wg-map::after { /* the gutter: a faint shade down the middle of the spread, deeper on the side away from the key */
+  content: ''; position: absolute; top: 0; bottom: 0; left: 50%; width: 9%; transform: translateX(-35%); pointer-events: none;
+  background: linear-gradient(90deg, rgba(60, 34, 14, 0), rgba(60, 34, 14, .1) 45%, rgba(60, 34, 14, .05) 60%, rgba(60, 34, 14, 0));
+}
+.wg-tall .wg-map::after { display: none; }
+.wg-map.is-plain { background: linear-gradient(180deg, #cfc9de 0 14%, #d9dabd 14%), #d9dabd; }
+.wg-canvas { position: absolute; inset: 0; width: 100%; height: 100%; display: block; }
+.wg-unfold { position: absolute; left: 50%; top: 50%; transform: translate(-50%, -50%); margin: 0; padding: .6rem 1rem; text-align: center; font-weight: 800;
+  background: var(--wg-core); color: var(--wg-ink); border-radius: 4px 6px 5px 7px; box-shadow: 0 0 0 1px var(--wg-edge), 3px 4px 10px rgba(74, 44, 34, .3); }
+.wg-unfold [lang="ja"] { display: block; font-size: .85em; opacity: .8; }
+
+/* ---------- signboards: cut-paper cards on a little post, HTML buttons over the picture */
+.wg-hits { position: absolute; inset: 0; }
+.wg-sign {
+  position: absolute; transform: translate(-50%, -10%); padding: 0; margin: 0; border: 0; background: none; color: inherit; cursor: pointer;
+  min-width: 48px; min-height: 44px; display: flex; flex-direction: column; align-items: center; -webkit-tap-highlight-color: transparent;
+  transform-origin: 50% 100%;
+}
+.wg-sign::after { /* the post the board stands on (it rises from the page) */
+  content: ''; width: 5px; height: .55em; margin-top: -1px; border-radius: 0 0 2px 2px; background: #6b4526;
+  box-shadow: 1px 0 0 rgba(42, 22, 8, .5);
+}
+.wg-sign-board {
+  display: inline-flex; align-items: center; gap: .35em; white-space: nowrap;
+  padding: .28em .62em .3em .46em; border-radius: 4px 6px 5px 7px;
+  background: linear-gradient(170deg, var(--wg-sign1), var(--wg-sign2));
+  color: var(--wg-ink);
+  box-shadow:
+    inset 1.5px 1.5px 0 rgba(255, 248, 232, .85),             /* pale highlight on the lit (upper-left) edges only */
+    0 0 0 1px var(--wg-edge), 1px 1px 0 1px var(--wg-edge),    /* the cut, a hair wider on the shaded side */
+    2px 3px 2px rgba(74, 44, 34, .4), 8px 10px 16px rgba(74, 44, 34, .22);
+  font-size: clamp(11px, 1.3cqi, 17px); line-height: 1.1;
+  transition: transform .5s var(--paper-up);
+}
+.wg-sign-em { font-size: 1.3em; }
+.wg-sign-txt { display: flex; flex-direction: column; text-align: left; }
+.wg-sign-txt b { font-weight: 900; }
+.wg-sign-txt [lang="ja"] { font-size: .8em; font-weight: 700; opacity: .85; }
+.wg-sign:hover .wg-sign-board, .wg-sign:focus-visible .wg-sign-board { transform: translateY(-2px) rotate(-1deg); }
+.wg-sign.is-sel .wg-sign-board { background: linear-gradient(170deg, var(--wg-sel1), var(--wg-sel2)); }
+.wg-sign.is-locked .wg-sign-board { background: linear-gradient(170deg, #f2f1ee, #d8d8e2); color: #3c4566; }
+.wg-sign:focus-visible { outline: none; }
+.wg-sign:focus-visible .wg-sign-board { box-shadow: inset 1.5px 1.5px 0 rgba(255, 248, 232, .85), 0 0 0 1px var(--wg-edge), 0 0 0 4px #ffc83d, 0 0 0 7px rgba(176, 58, 36, .55), 8px 10px 16px rgba(74, 44, 34, .22); }
+.wg-tall .wg-sign-board { font-size: clamp(11px, 3.1cqi, 15px); }
+
+/* ---------- Gama-chan's speech bubble (a paper card over the picture) */
+.wg-bubble {
+  --wg-bx: -50%;
+  position: absolute; transform: translate(var(--wg-bx), -100%); transform-origin: 50% 100%; padding: .28em .6em; border-radius: 6px 8px 7px 5px; white-space: nowrap; pointer-events: none;
+  background: var(--wg-core); color: var(--wg-ink); font-weight: 800; line-height: 1.12; text-align: center; font-size: clamp(11px, 1.2cqi, 16px);
+  box-shadow: inset 1px 1px 0 #fff, 0 0 0 1px var(--wg-edge), 3px 4px 8px rgba(74, 44, 34, .3);
+}
+.wg-bubble::after { content: ''; position: absolute; left: 50%; top: 100%; transform: translateX(-50%); border: 6px solid transparent; border-top-color: var(--wg-core); }
+.wg-bubble [lang="ja"] { display: block; font-size: .82em; opacity: .8; }
+.wg-bubble-who { float: left; margin-right: .3em; font-size: 1.2em; }
+.wg-bubble.is-left { --wg-bx: -12%; } .wg-bubble.is-left::after { left: 12%; }
+.wg-bubble.is-right { --wg-bx: -88%; } .wg-bubble.is-right::after { left: 88%; }
+.wg-tall .wg-bubble { font-size: clamp(11px, 3cqi, 14px); }
+.wg-sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); }
+
+/* ---------- teacher note and the signboard sheet below the book */
+.wg-teachernote { margin: .9rem 0 0; padding: .55rem .8rem; border-radius: 4px 6px 5px 7px; font-size: .92rem; background: #fff1c6; color: #4a3a10;
+  box-shadow: inset 1px 1px 0 rgba(255, 255, 255, .8), 0 0 0 1px rgba(122, 90, 20, .5), 2px 3px 6px rgba(74, 44, 34, .2); }
+.wg-board {
+  margin-top: 1rem; padding: .95rem 1.05rem; border-radius: 4px 7px 5px 6px; background: var(--wg-core); color: var(--wg-ink);
+  box-shadow: inset 1.5px 1.5px 0 rgba(255, 255, 255, .9), 0 0 0 1px var(--wg-edge), 1px 1px 0 1px var(--wg-edge), 3px 4px 3px rgba(74, 44, 34, .3), 12px 16px 24px rgba(74, 44, 34, .16);
+  scroll-margin: 90px;
+}
+.wg-board-hint { margin: 0 0 .5rem; font-weight: 800; text-align: center; }
+.wg-legend { list-style: none; margin: 0; padding: 0; display: flex; flex-wrap: wrap; gap: .45rem 1.3rem; justify-content: center; font-size: .9rem; }
+.wg-legend li { display: inline-flex; align-items: center; gap: .45rem; }
+.wg-legend-sw { display: inline-block; flex: none; width: 34px; height: 12px; border-radius: 6px; }
+.wg-legend-river .wg-legend-sw { background: linear-gradient(90deg, #2f68a8, #4f8cc6 40%, #4f8cc6 60%, #2f68a8); box-shadow: 0 0 0 3px #efe4c6; }
+.wg-legend-path .wg-legend-sw { background: #efe0bd; box-shadow: 0 0 0 2px #b5b98c; }
+.wg-legend-stones .wg-legend-sw { background: radial-gradient(circle, #c3bba9 4px, transparent 4.5px) 0 50% / 12px 12px repeat-x, #4f8cc6; }
+.wg-board-head { display: flex; align-items: flex-start; gap: .8rem; }
+.wg-board-em { flex: none; display: grid; place-items: center; width: 3.1rem; height: 3.1rem; border-radius: 6px 8px 7px 5px; font-size: 1.8rem;
+  background: linear-gradient(170deg, var(--wg-sign1), var(--wg-sign2)); box-shadow: inset 1px 1px 0 rgba(255, 248, 232, .85), 0 0 0 1px var(--wg-edge), 2px 3px 5px rgba(74, 44, 34, .3); }
+.wg-board-head > div { flex: 1; min-width: 0; }
+.wg-board-title { margin: 0; font-size: 1.3rem; font-weight: 900; }
+.wg-board-tag { margin: .2rem 0 0; opacity: .9; }
+.wg-board-tag [lang="ja"], .wg-status [lang="ja"], .wg-mistnote [lang="ja"], .wg-conn-why [lang="ja"], .wg-board-hint [lang="ja"], .wg-teachernote [lang="ja"] { display: block; font-size: .9em; opacity: .85; }
+.wg-close { flex: none; }
+.wg-mistnote { margin: .7rem 0 0; padding: .6rem .8rem; border-radius: 5px 7px 6px 4px; background: linear-gradient(180deg, #f7f6f2, #e5e6ee); color: #33406a; font-weight: 700;
+  box-shadow: 0 0 0 1px rgba(60, 70, 110, .35); }
+.wg-mistnote.is-teacher { background: #fff1c6; color: #4a3a10; box-shadow: 0 0 0 1px rgba(122, 90, 20, .45); }
+.wg-status { margin: .6rem 0 0; font-weight: 700; }
+.wg-links { display: flex; flex-wrap: wrap; gap: .5rem; margin-top: .75rem; }
+.wg-link .wg-ja { font-size: .85em; opacity: .85; margin-left: .2rem; }
+.wg-conns { margin-top: .9rem; }
+.wg-conns h4 { margin: 0 0 .35rem; font-size: 1rem; }
+.wg-conns h4 .wg-ja { font-size: .85em; opacity: .75; margin-left: .3rem; }
+.wg-conns ul { list-style: none; margin: 0; padding: 0; display: grid; gap: .45rem; grid-template-columns: repeat(auto-fill, minmax(min(100%, 17rem), 1fr)); }
+.wg-conn-li { display: flex; gap: .5rem; padding: .5rem .6rem; border-radius: 5px 6px 4px 7px; background: #f4ead4; box-shadow: inset 0 2px 4px rgba(74, 44, 34, .12); }
+.wg-conn-ic { font-size: 1.2rem; }
+.wg-conn-kind { font-weight: 800; font-size: .85rem; opacity: .8; }
+.wg-conn-go { border: 0; background: none; padding: .15rem .1rem; font: inherit; font-weight: 900; color: inherit; text-decoration: underline; text-underline-offset: 3px; cursor: pointer; min-height: 32px; }
+.wg-conn-go:focus-visible { outline: 3px solid #ffc83d; border-radius: 4px; }
+.wg-conn-why { display: block; font-size: .9rem; margin-top: .1rem; }
+
+/* ---------- dusk (dark theme): the same paper under evening light */
+.wg-dusk { --wg-desk1: #4a3a50; --wg-desk2: #352a3e; --wg-cover: #2c2346; }
+.wg-dusk .wg-map { background: #a6a6bc; }
+
+/* ---------- classroom projector: bigger signs, bigger board */
+.wg-projector .wg-sign-board { font-size: clamp(14px, 1.65cqi, 26px); }
+.wg-projector .wg-bubble { font-size: clamp(14px, 1.45cqi, 22px); }
+.wg-projector .wg-board { font-size: 1.15rem; }
+.wg-projector .wg-board-title { font-size: 1.7rem; }
+.wg-projector .wg-title { font-size: clamp(1.7rem, 3.6cqi, 2.8rem); }
+
+/* ---------- motion: signboards pop up on their posts once (rotation about the crease, never a scale or a fade) */
+@media (prefers-reduced-motion: no-preference) {
+  html.ua-juice .wg-root[data-ready="1"] .wg-sign { animation: wg-sign-up 1s var(--paper-up) both; }
+  html.ua-juice .wg-root[data-ready="1"] .wg-sign:nth-child(2) { animation-delay: .08s; }
+  html.ua-juice .wg-root[data-ready="1"] .wg-sign:nth-child(3) { animation-delay: .16s; }
+  html.ua-juice .wg-root[data-ready="1"] .wg-sign:nth-child(4) { animation-delay: .24s; }
+  html.ua-juice .wg-root[data-ready="1"] .wg-sign:nth-child(5) { animation-delay: .32s; }
+  html.ua-juice .wg-root[data-ready="1"] .wg-sign:nth-child(6) { animation-delay: .40s; }
+  html.ua-juice .wg-bubble { animation: wg-bubble-up .7s var(--paper-up) both; }
+}
+@keyframes wg-sign-up { from { transform: translate(-50%, -10%) perspective(400px) rotateX(-88deg); } to { transform: translate(-50%, -10%) perspective(400px) rotateX(0deg); } }
+@keyframes wg-bubble-up { from { transform: translate(var(--wg-bx), -100%) perspective(300px) rotateX(-80deg); } to { transform: translate(var(--wg-bx), -100%) perspective(300px) rotateX(0deg); } }
+
+@media (max-width: 520px) {
+  .wg-board-head { gap: .55rem; }
+  .wg-board-em { width: 2.6rem; height: 2.6rem; font-size: 1.5rem; }
+  .wg-links .u-btn { flex: 1 1 100%; justify-content: center; }
+}

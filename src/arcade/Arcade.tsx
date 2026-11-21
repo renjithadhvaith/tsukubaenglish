@@ -3,7 +3,7 @@ import './arcade.css';
 import { injectHomeStyles } from './homestyles';
 import { SettingsProvider } from './lib/settings';
 import { LocksProvider, useLocks } from './lib/locks';
-import { universeVisible } from './lib/universeVis';
+import { universeLanding, universeVisible } from './lib/universeVis';
 import { useStudentPreview } from './lib/view';
 import { useRoute } from './lib/router';
 import { gradeOf } from './lib/core';
@@ -50,7 +50,7 @@ function Shell() {
   else if (a === 'account') page = <Account />;
   else if (a === 'stats') page = <TeacherStats />;
   else if (a === 'numbers') page = <LittleNumberWorld />;
-  else if (a === 'universe') page = <UniverseGate><LearningUniversePage initialView="universe" /></UniverseGate>;
+  else if (a === 'universe') { const land = universeLanding(b); page = <UniverseGate><LearningUniversePage initialView={land.view} initialFocus={land.focus} /></UniverseGate>; }
   else if (a === 'microscope') page = <UniverseGate><LearningUniversePage initialView="microscope" initialDiscoveryId={b || null} /></UniverseGate>;
   else if (a === 'daily' && b && gradeOf(b)) page = <Daily gid={b} />;
   else if (gradeOf(a)) page = !b ? <GradePage gid={a} /> : !c ? <UnitPage gid={a} uid={b} /> : <GamePage gid={a} uid={b} game={c} />;
