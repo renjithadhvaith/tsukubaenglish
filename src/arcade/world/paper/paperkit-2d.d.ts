@@ -1,0 +1,27 @@
+/* Types for the vendored papercraft 2D kit (paperkit-2d.js). Loose on purpose: the kit is plain JS drawing code. */
+export type Pt = [number, number];
+export function rng(seed?: number): () => number;
+export function toRGB(hex: string): [number, number, number];
+export function toHex(rgb: [number, number, number]): string;
+export function mix(a: string, b: string, t: number): string;
+export function shade(c: string, k: number): string;
+export function rgba(c: string, a: number): string;
+export function tileNoise(size: number, cells: number, r: () => number): Float32Array | number[];
+export function paperSheet(opts?: Record<string, any>): HTMLCanvasElement;
+export function roughen(pts: Pt[], r: () => number, opts?: Record<string, any>): Pt[];
+export function tracePath(g: CanvasRenderingContext2D, pts: Pt[]): void;
+export function printCard(pts: Pt[], opts?: Record<string, any>): { canvas: HTMLCanvasElement; box: any; pxPerUnit: number; mean?: string };
+export function fillLeaf(g: CanvasRenderingContext2D, x: number, y: number, L: number, a: number, wf?: number): void;
+export function fillLimb(g: CanvasRenderingContext2D, x0: number, y0: number, cx: number, cy: number, x1: number, y1: number, w0: number, w1: number, n?: number): any;
+export function spanAt(pts: Pt[], y: number): [number, number] | null;
+export function accentsFor(base: string): [string, string];
+export function scallopTiles(P: any, region: any, opts?: Record<string, any>): void;
+export function fromDrawing(draw: (g: CanvasRenderingContext2D) => void, opts?: Record<string, any>): Pt[];
+export function drawnPiece(draw: (g: CanvasRenderingContext2D, ink: (c: string, kind?: string) => string) => void, opts?: Record<string, any>): [Pt[], (P: any) => void];
+export function pathLine(ctrl: Pt[], opts?: Record<string, any>): { pts: Pt[]; dist: (x: number, z: number) => number };
+export function drawDeck2D(g: CanvasRenderingContext2D, proj: any, opts: Record<string, any>): void;
+export function drawSurface2D(g: CanvasRenderingContext2D, proj: any, opts: Record<string, any>): void;
+export function deckShadow2D(g: CanvasRenderingContext2D, proj: any, opts: Record<string, any>): void;
+export const shape: Record<string, (...a: any[]) => Pt[]>;
+export const draw2: Record<string, (...a: any[]) => void>;
+export const motif: Record<string, (...a: any[]) => void>;

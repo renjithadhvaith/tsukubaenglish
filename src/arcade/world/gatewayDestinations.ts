@@ -1,10 +1,12 @@
 /* 🗺️ Tsukuba English World Gateway — the destination registry (Nov 2026).
-   The Gateway is a map of what ALREADY exists, never a copy of it. This file is pure (no React, no DOM, no storage):
-   the map component hands it a snapshot of real facts (open grades, lock state, stars recorded on this device, the
-   Learning Universe's own counts) and gets back six destinations, each pointing at a real route or a real opener.
-   - Every route here is one Arcade.tsx's Shell already understands (tested in gatewayDestinations.test.ts).
-   - Locked rules come from the existing switches only: universeVisible() for the 🌌 islands, the grade/unit locks and
-     the Fun Zone's own grade rule for the rest. No new lock rows, no new settings.
+   The Gateway is the entrance view of the Learning Universe (#/universe): a paper pop-up map of what ALREADY exists,
+   never a copy of it. This file is pure (no React, no DOM, no storage): the map hands it a snapshot of real facts (open
+   grades, lock state, stars recorded on this device, the Learning Universe's own counts) and gets back six
+   destinations, each pointing at a real route or a real opener.
+   - Every route is one Arcade.tsx's Shell already understands (tested in gatewayDestinations.test.ts).
+   - Locks come from the existing switches only: universeVisible() (home#universe) for the three 🌌 places, the grade
+     and unit locks for the Library, the Fun Zone's own grade rule for the Fun Zone. No new lock rows or settings.
+   - A locked place is shown in the mist with a bilingual note and NO links (nothing inaccessible is exposed).
    - Status lines are counts of things that exist or were recorded on this device. They never claim mastery. */
 
 export type DestId = 'home' | 'library' | 'arcade' | 'rivers' | 'discovery' | 'map';
@@ -14,8 +16,7 @@ export type Bi = { en: string; ja: string };
 export type GatewayAction =
   | { kind: 'route'; route: string }
   | { kind: 'funzone' }
-  | { kind: 'comic'; which: 'day' | 'planet' }
-  | { kind: 'scroll'; target: 'island' | 'grades' };
+  | { kind: 'comic'; which: 'day' | 'planet' };
 
 export interface GatewayLink extends Bi {
   id: string;
@@ -36,8 +37,8 @@ export interface DestinationMeta extends Bi {
 
 export const DESTINATIONS: readonly DestinationMeta[] = [
   {
-    id: 'home', emoji: '⛰️', en: 'Home Island', ja: 'ホームの島', universe: false,
-    tagline: { en: "Tsunagi's island at the foot of Mount Tsukuba. Every journey starts here.", ja: 'つくば山のふもと、ツナギの島。ここから旅がはじまるよ。' },
+    id: 'home', emoji: '⛰️', en: 'Home Village', ja: 'ホームの村', universe: false,
+    tagline: { en: "Tsunagi's farmhouse at the foot of Mount Tsukuba, where every journey starts: back to the Home page.", ja: 'つくば山のふもと、ツナギの家。ホームにもどれるよ。' },
     gama: { en: 'Tsunagi says hello!', ja: 'ツナギがまってるよ！' },
   },
   {
@@ -46,7 +47,7 @@ export const DESTINATIONS: readonly DestinationMeta[] = [
     gama: { en: 'So many books!', ja: '本がいっぱい！' },
   },
   {
-    id: 'arcade', emoji: '🎮', en: 'Arcade Island', ja: 'ゲームの島', universe: false,
+    id: 'arcade', emoji: '🏮', en: 'Festival Arcade', ja: 'おまつりゲーム', universe: false,
     tagline: { en: 'Fun Zone games, The Schwa Heist and Little Number World, all built from your words.', ja: 'ファンゾーン、シュワ・ハイスト、リトル・ナンバー・ワールド。' },
     gama: { en: "Let's play!", ja: 'あそぼう！' },
   },
@@ -56,12 +57,12 @@ export const DESTINATIONS: readonly DestinationMeta[] = [
     gama: { en: 'This is my river!', ja: 'ぼくの川だよ！' },
   },
   {
-    id: 'discovery', emoji: '🔬', en: 'Discovery Island', ja: 'はっけんの島', universe: true,
+    id: 'discovery', emoji: '🔬', en: 'Discovery Hut', ja: 'はっけん小屋', universe: true,
     tagline: { en: 'Hidden English: the little mysteries inside everyday words.', ja: 'ことばにかくれた英語のふしぎを見つけよう。' },
     gama: { en: 'A mystery!', ja: 'ふしぎ発見！' },
   },
   {
-    id: 'map', emoji: '🧭', en: "Explorer's Map", ja: 'たんけん地図', universe: true,
+    id: 'map', emoji: '🧭', en: "Explorer's Lookout", ja: 'たんけん見はらし台', universe: true,
     tagline: { en: 'See the whole curriculum from above: every unit, every skill, how they link.', ja: 'カリキュラム全体を上から見よう。' },
     gama: { en: 'I can see everything!', ja: 'ぜんぶ見える！' },
   },
@@ -70,23 +71,23 @@ export const DESTINATIONS: readonly DestinationMeta[] = [
 export const DEST_IDS: readonly DestId[] = DESTINATIONS.map(d => d.id);
 export const destMeta = (id: DestId): DestinationMeta => DESTINATIONS.find(d => d.id === id) as DestinationMeta;
 
-/** How the experiences really connect (each one is true in the app today). The river on the map draws these. */
+/** How the experiences really connect (each one is true in the app today). The map draws the way between them. */
 export interface Connection extends Bi {
   from: DestId;
   to: DestId;
-  /** water = the river flows this way; bridge = a wooden bridge; trail = a footpath */
-  kind: 'water' | 'bridge' | 'trail';
+  /** river = they lie on the same water; path = a footpath (with stepping stones where it crosses the river) */
+  kind: 'river' | 'path';
 }
 export const CONNECTIONS: readonly Connection[] = [
-  { from: 'home', to: 'library', kind: 'water', en: 'Pick your grade on Home and you are in the Library.', ja: 'ホームで学年をえらぶと図書館へ。' },
-  { from: 'home', to: 'arcade', kind: 'water', en: 'The Fun Zone and Number World start from Home.', ja: 'ファンゾーンはホームから。' },
-  { from: 'library', to: 'arcade', kind: 'bridge', en: "Every unit's words become its games.", ja: 'ユニットのことばがゲームになるよ。' },
-  { from: 'library', to: 'rivers', kind: 'water', en: 'Units are the stepping stones of each river.', ja: 'ユニットは川のとび石。' },
-  { from: 'rivers', to: 'discovery', kind: 'trail', en: 'The units along each river hold Hidden English mysteries.', ja: '川ぞいのユニットにふしぎがかくれているよ。' },
-  { from: 'rivers', to: 'map', kind: 'water', en: 'Each river is one path across the Explorer\'s Map.', ja: '川は地図の上の一本の道。' },
-  { from: 'discovery', to: 'library', kind: 'trail', en: 'Each mystery links back to the unit where you met the words.', ja: 'ふしぎからユニットへもどれる。' },
-  { from: 'map', to: 'discovery', kind: 'trail', en: 'The map marks which units hide a mystery.', ja: '地図でふしぎのあるユニットがわかる。' },
-  { from: 'map', to: 'library', kind: 'bridge', en: 'Every unit on the map leads back to its real unit page.', ja: '地図のユニットから本物のユニットへ行けるよ。' },
+  { from: 'home', to: 'library', kind: 'path', en: 'Pick your grade on Home and you are in the Library.', ja: 'ホームで学年をえらぶと図書館へ。' },
+  { from: 'home', to: 'arcade', kind: 'path', en: 'The Fun Zone and Number World start from Home.', ja: 'ファンゾーンはホームから。' },
+  { from: 'library', to: 'arcade', kind: 'path', en: "Every unit's words become its games.", ja: 'ユニットのことばがゲームになるよ。' },
+  { from: 'library', to: 'rivers', kind: 'river', en: 'Units are the stepping stones of each river.', ja: 'ユニットは川のとび石。' },
+  { from: 'rivers', to: 'discovery', kind: 'path', en: 'The units along each river hold Hidden English mysteries.', ja: '川ぞいのユニットにふしぎがかくれているよ。' },
+  { from: 'rivers', to: 'map', kind: 'river', en: "Each river is one path across the Explorer's map.", ja: '川は地図の上の一本の道。' },
+  { from: 'discovery', to: 'library', kind: 'path', en: 'Each mystery links back to the unit where you met the words.', ja: 'ふしぎからユニットへもどれる。' },
+  { from: 'map', to: 'library', kind: 'path', en: 'Every unit on the map leads back to its real unit page.', ja: '地図のユニットから本物のユニットへ行けるよ。' },
+  { from: 'map', to: 'discovery', kind: 'path', en: 'The map marks which units hide a mystery.', ja: '地図でふしぎのあるユニットがわかる。' },
 ] as const;
 
 export const connectionsOf = (id: DestId): Connection[] => CONNECTIONS.filter(c => c.from === id || c.to === id);
@@ -103,19 +104,19 @@ export interface GatewayFacts {
   firstUnit: (gid: string) => string | null;
   /** the grade last played on this device ('' if none) */
   lastGrade: string;
-  /** number of open grades whose Fun Zone section is open (FunZoneCard's own rule) */
+  /** number of grades whose Fun Zone this person may play (FunZoneCard's own rule) */
   funGrades: number;
   funGameCount: number;
   /** units with at least one star recorded on this device */
   unitsWithStars: number;
   streak: number;
-  /** the Learning Universe's own counts, once loaded (null until then; never guessed) */
+  /** the Learning Universe's own counts (null until known; never guessed) */
   universe: null | { rivers: number; discoveries: number; units: number; skills: number };
 }
 
 export interface Destination extends DestinationMeta {
   locked: boolean;
-  /** a bilingual note on locked islands, else null */
+  /** a bilingual note on locked places, else null */
   lockNote: Bi | null;
   /** honest status (counts only) or null */
   status: Bi | null;
@@ -124,12 +125,16 @@ export interface Destination extends DestinationMeta {
 }
 
 export const MIST_NOTE: Bi = {
-  en: 'This island is still in the mist. Your teacher can open it for the class.',
+  en: 'This place is still in the mist. Your teacher can open it for the class.',
   ja: 'まだきりの中だよ。先生が開けてくれたら行けるよ。',
 };
+export const MIST_NOTE_LIBRARY: Bi = {
+  en: 'The Library is in the mist until your teacher opens a grade in class.',
+  ja: '先生が学年を開けると、図書館のきりがはれるよ。',
+};
 export const MIST_NOTE_TEACHER: Bi = {
-  en: 'Students see this island in the mist. Open it on the Teacher page → 🌌 Tsukuba Learning Universe.',
-  ja: '生徒にはきりの島に見えます。先生ページの 🌌 で開けられます。',
+  en: 'Students see this place in the mist. Open it on the Teacher page → 🌌 Tsukuba Learning Universe.',
+  ja: '生徒にはきりの中に見えます。先生ページの 🌌 で開けられます。',
 };
 
 const plural = (n: number, one: string, many: string) => `${n} ${n === 1 ? one : many}`;
@@ -145,10 +150,7 @@ export function pickGrade(f: Pick<GatewayFacts, 'grades' | 'lastGrade'>): string
 function linksFor(id: DestId, f: GatewayFacts): GatewayLink[] {
   switch (id) {
     case 'home': {
-      const out: GatewayLink[] = [
-        { id: 'island', emoji: '🐻', en: "Visit Tsunagi's island", ja: 'ツナギの島へ', action: { kind: 'scroll', target: 'island' } },
-        { id: 'grades', emoji: '📚', en: 'Pick your grade', ja: '学年をえらぶ', action: { kind: 'scroll', target: 'grades' } },
-      ];
+      const out: GatewayLink[] = [{ id: 'home', emoji: '🏠', en: "Back to Tsunagi's Home", ja: 'ホームへもどる', action: { kind: 'route', route: '' } }];
       const g = pickGrade(f);
       if (g) out.push({ id: 'daily', emoji: '🔥', en: 'Daily Challenge', ja: 'デイリーチャレンジ', action: { kind: 'route', route: 'daily/' + g } });
       out.push({ id: 'stickers', emoji: '⭐', en: 'Sticker Book', ja: 'シールちょう', action: { kind: 'route', route: 'stickers' } });
@@ -176,7 +178,7 @@ function linksFor(id: DestId, f: GatewayFacts): GatewayLink[] {
       return [
         { id: 'curriculum', emoji: '🗺️', en: 'Curriculum Map', ja: 'カリキュラム地図', action: { kind: 'route', route: 'universe/map' } },
         { id: 'network', emoji: '🕸️', en: 'Skill Network', ja: 'スキルのつながり', action: { kind: 'route', route: 'universe/network' } },
-        { id: 'overview', emoji: '🌌', en: 'All grades from above', ja: '全学年を上から', action: { kind: 'route', route: 'universe' } },
+        { id: 'overview', emoji: '🌌', en: 'All grades from above', ja: '全学年を上から', action: { kind: 'route', route: 'universe/explore' } },
       ];
   }
 }
@@ -187,7 +189,6 @@ function statusFor(id: DestId, f: GatewayFacts): Bi | null {
     case 'home':
       return f.streak > 0 ? { en: `🔥 Daily streak on this device: ${plural(f.streak, 'day', 'days')}`, ja: `🔥 この端末の連続記録：${f.streak}日` } : null;
     case 'library': {
-      if (!f.grades.length) return { en: 'No grade is open yet. Your teacher opens them in class.', ja: 'まだ学年が開いていないよ。' };
       const s = f.unitsWithStars > 0 ? ` · ⭐ stars recorded in ${plural(f.unitsWithStars, 'unit', 'units')} on this device` : '';
       const sj = f.unitsWithStars > 0 ? `・⭐ この端末で${f.unitsWithStars}ユニットに記録` : '';
       return { en: `${plural(f.grades.length, 'grade', 'grades')} open${s}`, ja: `${f.grades.length}学年ひらいているよ${sj}` };
@@ -205,19 +206,18 @@ function statusFor(id: DestId, f: GatewayFacts): Bi | null {
   }
 }
 
+/** is this place in the mist for this person right now? (the existing switches only) */
+function lockOf(meta: DestinationMeta, f: GatewayFacts): Bi | null {
+  if (meta.universe && !f.universeOpen) return MIST_NOTE;
+  if (meta.id === 'library' && !f.grades.length) return MIST_NOTE_LIBRARY;
+  return null;
+}
+
 /** the six destinations for this person, right now */
 export function buildGateway(f: GatewayFacts): Destination[] {
   return DESTINATIONS.map(meta => {
-    const locked = meta.universe && !f.universeOpen;
-    return {
-      ...meta,
-      locked,
-      lockNote: locked ? MIST_NOTE : null,
-      status: locked ? null : statusFor(meta.id, f),
-      links: locked ? [] : linksFor(meta.id, f),
-    };
+    const lockNote = lockOf(meta, f);
+    const locked = !!lockNote;
+    return { ...meta, locked, lockNote, status: locked ? null : statusFor(meta.id, f), links: locked ? [] : linksFor(meta.id, f) };
   });
 }
-
-/** for the teacher: is this island misty for students right now? (teacher sees it open, so we say so) */
-export const mistyForStudents = (meta: DestinationMeta, universeForStudents: boolean): boolean => meta.universe && !universeForStudents;

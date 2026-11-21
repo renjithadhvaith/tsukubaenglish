@@ -24,17 +24,20 @@ export function universeVisible(L: LocksLike, previewing: boolean): boolean {
   return universeForStudents(L);
 }
 
-/** 🗺️ World Gateway (Nov 2026): direct links into one view of the Learning Universe. Additive only:
-     #/universe          → the universe view, as before (and any unknown sub-path falls back to it)
-     #/universe/rivers   → the universe view, scrolled to the 🐸 Living Learning Rivers
+/** 🗺️ World Gateway (Nov 2026): the Learning Universe opens at its entrance, the paper World Gateway, and every
+   other view keeps a direct link:
+     #/universe          → 🗺️ World Gateway (the entrance; also where the Home card's "Explore" goes)
+     #/universe/explore  → 🌌 the grade islands overview (what #/universe showed before), with the rivers below it
+     #/universe/rivers   → the same overview, scrolled to the 🐸 Living Learning Rivers
      #/universe/map      → 🗺️ Curriculum Map
      #/universe/network  → 🕸️ Skill Network
-   (#/microscope[/id] is unchanged.) */
-export type UniverseLanding = { view: 'universe' | 'network' | 'map'; focus: 'rivers' | null };
-export const UNIVERSE_SUBROUTES = ['rivers', 'map', 'network'] as const;
+   Any unknown sub-path falls back to the entrance. #/microscope[/id] (🔬 Hidden English) is unchanged. */
+export type UniverseLanding = { view: 'world' | 'universe' | 'network' | 'map'; focus: 'rivers' | null };
+export const UNIVERSE_SUBROUTES = ['explore', 'rivers', 'map', 'network'] as const;
 export function universeLanding(sub?: string | null): UniverseLanding {
+  if (sub === 'explore') return { view: 'universe', focus: null };
   if (sub === 'map') return { view: 'map', focus: null };
   if (sub === 'network') return { view: 'network', focus: null };
   if (sub === 'rivers') return { view: 'universe', focus: 'rivers' };
-  return { view: 'universe', focus: null };
+  return { view: 'world', focus: null };
 }

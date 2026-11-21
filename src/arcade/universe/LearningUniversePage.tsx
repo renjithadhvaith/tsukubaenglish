@@ -20,10 +20,11 @@ import {
 } from './learningGraph';
 import { getDiscoveryById } from './hiddenEnglishData';
 import { HiddenEnglishLab } from './HiddenEnglishLab';
+import { WorldGateway } from '../world/WorldGateway'; /* 🗺️ the Universe's entrance: the paper World Gateway (Nov 2026) */
 import { LivingLearningRivers } from './LivingLearningRivers';
 import './universe.css';
 
-export type UniverseView = 'universe' | 'network' | 'map' | 'microscope';
+export type UniverseView = 'world' | 'universe' | 'network' | 'map' | 'microscope';
 
 export interface LearningUniversePageProps {
   initialView?: UniverseView;
@@ -163,6 +164,14 @@ export function LearningUniversePage({
         <nav className="lu-tabs" aria-label="Learning Universe Views">
           <button
             type="button"
+            data-testid="lu-tab-world"
+            className={`lu-tab lu-tab-world${view === 'world' ? ' is-active' : ''}`}
+            onClick={() => setView('world')}
+          >
+            🗺️ World Gateway <span lang="ja" className="lu-tab-ja">入口</span>
+          </button>
+          <button
+            type="button"
             data-testid="lu-tab-universe"
             className={`lu-tab${view === 'universe' ? ' is-active' : ''}`}
             onClick={() => setView('universe')}
@@ -234,6 +243,12 @@ export function LearningUniversePage({
       {/* =====================================================================
           VIEW A: LEARNING UNIVERSE (5-LEVEL INTERACTIVE CLAY EXPLORATION)
          ===================================================================== */}
+      {view === 'world' && (
+        <div className="lu-view-body" data-testid="lu-view-world">
+          <WorldGateway universeStats={{ rivers: universe.stats.riverCount, discoveries: universe.stats.discoveryCount, units: universe.stats.unitCount, skills: universe.stats.skillCount }} />
+        </div>
+      )}
+
       {view === 'universe' && (
         <div className="lu-view-body" data-testid="lu-view-universe">
           {/* LEVEL 4 — SKILL EXPLORER */}

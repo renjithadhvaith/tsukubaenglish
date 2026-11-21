@@ -1,4 +1,4 @@
-import { lazy, Suspense, useEffect, useMemo, useState } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 import { DATA, allItemsEverywhere, gradeOf, lockIdFor, parseText, resolveUnit, store, today, unitContent, unitLabel, unitsOf, unitStars, poolFrom, bestStars } from '../lib/core';
 import { useLocks } from '../lib/locks';
 import { useSettings } from '../lib/settings';
@@ -28,10 +28,6 @@ import { UnitArt } from '../components/unitart'; /* 🖼️ unit pictures in the
 import { usePicMode, PIC_MODE_LABEL } from '../lib/picmode';
 import './home.css';
 import { useHomeModern, PicStrip } from './homemodern'; /* ✨ modern Home: glass top bar, big headline, picture strip, calm reveal (Nov 2026) */
-/* 🗺️ Tsukuba English World Gateway (Nov 2026): the clay map below Tsunagi's island. Loaded on its own, after Home,
-   so Home's first screen is as light as before; the space is held so nothing jumps when it arrives. */
-const WorldGateway = lazy(() => import('../world/WorldGateway'));
-const GatewaySpace = () => <div className="wg-space" aria-hidden="true" style={{ minHeight: 'min(70vw, 640px)', margin: '1.1rem 0 1.4rem' }} />;
 
 /** Yellow bar shown to the teacher while previewing the student view. */
 export function PreviewBar() {
@@ -135,7 +131,6 @@ export function Home() {
       <BookletCard />
       <LiveJoinBar />
       <TsunagiHello teacher={L.teacher && !pv} />
-      <Suspense fallback={<GatewaySpace />}><WorldGateway /></Suspense>
       <FunZoneCard />
       <NumberWorldCard />
       <LearningUniverseCard />
