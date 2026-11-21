@@ -10,7 +10,8 @@ import { ShareBack } from '../lib/share';
 import { GAME_META } from '../games/meta';
 import { BuildInfo } from '../games/drawmode';
 import { useStudentPreview } from '../lib/view';
-import { TsunagiCheer } from './tsunagi'; /* v34: 🐻 Tsunagi cheers on the results screen */
+import { TsunagiCheer } from './tsunagi';
+import { SKINS, setSkin, currentSkinId } from '../games/townskin'; /* v34: 🐻 Tsunagi cheers on the results screen */
 
 function lockTitle(id: string) {
   const X: Record<string, string> = { 'xtra.tv': 'Renji’s English Show', 'xtra.album5': 'Grade 5 album', 'xtra.album6': 'Grade 6 album' };
@@ -114,10 +115,6 @@ export function Header({ parts }: { parts: string[] }) {
     if (b) { const R = resolveUnit(a, b); if (R) crumbs.push({ label: unitLabel(R.u), go: a + '/' + b }); }
     if (c) { const m = GAME_META.find(g => g.id === c); if (m) crumbs.push({ label: m.name, go: a + '/' + b + '/' + c }); }
   }
-  const theme = () => {
-    const cur = s.theme || (window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light');
-    update({ theme: cur === 'dark' ? 'light' : 'dark' });
-  };
   return (
     <header className="u-top">
       <button className="u-brand ua-brand" onClick={() => go('')} aria-label="Renjith's Learning Hub: Empowering Minds, One Lesson at a Time. Home">
@@ -128,8 +125,11 @@ export function Header({ parts }: { parts: string[] }) {
         {crumbs.map((cr, i) => (
           <React.Fragment key={i}>
             {i > 0 && <span className="u-sep" aria-hidden="true">/</span>}
-            {i === crumbs.length - 1 ? <span className="u-cur" aria-current="page">{cr.label}</span>
-              : <button className="u-crumb" onClick={() => go(cr.go)}>{cr.label}</button>}
+            {/* 🏠 21 Nov 2026: "Home" is always a button (on Home it was plain text that did nothing); on Home it scrolls to the top */}
+            {i === crumbs.length - 1 && i > 0 ? <span className="u-cur" aria-current="page">{cr.label}</span>
+              : <button className="u-crumb ua-homecrumb" aria-current={i === crumbs.length - 1 ? 'page' : undefined}
+                  onClick={() => { if (!cr.go && !a) { try { window.scrollTo({ top: 0, behavior: 'smooth' }); } catch { window.scrollTo(0, 0); } } else go(cr.go); }}>
+                  {i === 0 ? '🏠 ' : ''}{cr.label}</button>}
           </React.Fragment>
         ))}
       </nav>
@@ -139,9 +139,54 @@ export function Header({ parts }: { parts: string[] }) {
           title={s.mode === 'tv' ? 'Class TV mode' : lap ? 'Laptop mode' : 'Tablet / phone mode'}>{s.mode === 'tv' ? '📺' : lap ? '💻' : '📱'}</button>
         <button className={'u-icon' + (s.relax ? ' on' : '')} onClick={() => update({ relax: !s.relax })} aria-pressed={s.relax} aria-label="Relax mode: no timers" title="Relax mode (no timers)">🐢</button>
         <button className="u-icon" onClick={() => update({ sound: !s.sound })} aria-label={s.sound ? 'Sound on' : 'Sound off'}>{s.sound ? '🔊' : '🔇'}</button>
-        <button className="u-icon" onClick={theme} aria-label="Switch light or dark">🌓</button>
+        <SkinPicker />
       </div>
     </header>
+  );
+}
+
+/** 🌓 21 Nov 2026: one tap opens a menu of every look (Light, Dark and all the towns), so the teacher jumps straight
+    to the one they want instead of stepping through all of them. The button shows the town's icon (games/townskin.tsx). */
+function SkinPicker() {
+  const { s, update } = useSettings();
+  const [open, setOpen] = useState(false); const [cur, setCur] = useState(() => { try { return currentSkinId(); } catch { return 'plain'; } });
+  const wrap = React.useRef<HTMLDivElement>(null);
+  useEffect(() => {
+    if (!open) return;
+    const away = (e: Event) => { if (wrap.current && !wrap.current.contains(e.target as Node)) setOpen(false); };
+    const esc = (e: KeyboardEvent) => { if (e.key === 'Escape') setOpen(false); };
+    document.addEventListener('pointerdown', away, true); window.addEventListener('keydown', esc);
+    return () => { document.removeEventListener('pointerdown', away, true); window.removeEventListener('keydown', esc); };
+  }, [open]);
+  const dark = s.theme ? s.theme === 'dark' : !!(typeof window !== 'undefined' && window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches);
+  const now = cur === 'plain' ? (dark ? 'dark' : 'light') : cur;
+  const pick = (id: string) => {
+    if (id === 'light' || id === 'dark') { update({ theme: id }); setSkin('plain'); setCur('plain'); }
+    else { update({ theme: 'light' }); setSkin(id); setCur(id); } /* the towns bring their own colours (dark towns too) */
+    setOpen(false);
+  };
+  const opt = (id: string, icon: string, name: string, ja: string) => (
+    <button key={id} type="button" role="menuitemradio" aria-checked={now === id} className="ua-skinopt" onClick={() => pick(id)}>
+      <span className="ua-skinic" aria-hidden="true">{icon}</span><span>{name}<small lang="ja">{ja}</small></span>
+    </button>
+  );
+  const es = SKINS.filter(k => k.id !== 'plain' && !k.jhs); const jhs = SKINS.filter(k => k.jhs);
+  return (
+    <div className="ua-skinwrap" ref={wrap}>
+      <button className="u-icon" data-ua-skinbtn="1" aria-haspopup="menu" aria-expanded={open} onClick={() => setOpen(o => !o)}
+        aria-label="Choose a look: light, dark or a town" title="Choose a look">🌓</button>
+      {open && (
+        <div className="ua-skinmenu" role="menu" aria-label="Looks">
+          <h3>Basic · きほん</h3>
+          {opt('light', '☀️', 'Light', 'あかるい')}
+          {opt('dark', '🌑', 'Dark', 'くらい')}
+          <h3>Towns · 町</h3>
+          {es.map(k => opt(k.id, k.icon, k.name, k.ja))}
+          <h3>JHS worlds · 中学</h3>
+          {jhs.map(k => opt(k.id, k.icon, k.name, k.ja))}
+        </div>
+      )}
+    </div>
   );
 }
 

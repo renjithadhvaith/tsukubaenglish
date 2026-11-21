@@ -30,6 +30,8 @@ export type Card = {
   lines: Tok[][]; slots: Slot[];
   sample: { name: string; fill: Record<string, string> };
   pic: string; pic2?: string; map?: boolean;
+  /** the word whose picture goes on the album photo (Tsunagi's chest), when sample.fill[pic] would repeat another unit's photo */
+  cover?: string;
   chips: ChipGroup[];
   /** how to use the card with a friend (the textbook's flow: greeting → the card → closing) */
   talk: { start: string; end: string; ask: string };
@@ -85,7 +87,7 @@ export const UNITS: Unit[] = [
       lines: [['Hello! I’m ', { name: true }, '.'], ['I like ', { s: 'like1' }, '.'], ['I like ', { s: 'like2' }, ', too.'], ['I don’t like ', { s: 'dislike' }, '.']],
       slots: [{ id: 'like1', hint: '好きな教科', accept: ['subject'] }, { id: 'like2', hint: '好きなスポーツ', accept: ['sport'] }, { id: 'dislike', hint: '好きではないもの', accept: ['subject', 'sport', 'food5', 'animal5'] }],
       sample: { name: 'Tsunagi', fill: { like1: 'P.E.', like2: 'dodgeball', dislike: 'green peppers' } },
-      pic: 'like2', pic2: 'like1',
+      pic: 'like2', pic2: 'like1', cover: 'music', /* 21 Nov 2026: Unit 3 already shows dodgeball on the album page */
       chips: [SUBJECTS, SPORTS,
         { id: 'food5', kind: 'noun', label: 'Food', ja: '食べ物', words: [W('green peppers', '🫑', 'ピーマン'), W('tomatoes', '🍅', 'トマト'), W('carrots', '🥕', 'にんじん'), W('natto', '🫘', '納豆'), W('mushrooms', '🍄', 'きのこ'), W('onions', '🧅', '玉ねぎ'), W('fish', '🐟', '魚'), W('milk', '🥛', '牛乳')] },
         { id: 'animal5', kind: 'noun', label: 'Animals', ja: '動物', words: [W('snakes', '🐍', 'ヘビ'), W('spiders', '🕷️', 'クモ'), W('bugs', '🐛', '虫'), W('dogs', '🐶', '犬'), W('cats', '🐱', 'ねこ'), W('frogs', '🐸', 'カエル')] }],
@@ -197,7 +199,7 @@ export const UNITS: Unit[] = [
     card: {
       title: 'Town Guide Card', titleJa: 'オリジナルタウン案内カード', icon: '🗺️', color: '#43A047', nameLabel: 'Your name', nameJa: '自分の名前',
       lines: [['We have ', { a: 'adj' }, ' ', { s: 'adj' }, ' ', { s: 'place' }, '.'], ['Go straight for ', { s: 'blocks' }, '.'], ['Turn ', { s: 'turn' }, '.'], ['You can see it on your ', { s: 'side' }, '.'], ['We can ', { s: 'do' }, ' there.']],
-      slots: [{ id: 'adj', hint: 'ようす', accept: ['adj5'] }, { id: 'place', hint: 'しせつ', accept: ['place5'] }, { id: 'blocks', hint: '何ブロック', pick: ['one block', 'two blocks', 'three blocks'] }, { id: 'turn', hint: '右・左', pick: ['right', 'left'] }, { id: 'side', hint: '右・左', pick: ['right', 'left'] }, { id: 'do', hint: 'そこでできること', accept: ['do5'] }],
+      slots: [{ id: 'adj', hint: 'ようす', accept: ['adj5'] }, { id: 'place', hint: 'しせつ', accept: ['place5'] }, { id: 'blocks', hint: '何ブロック', pick: ['just a little bit', 'one block', 'two blocks', 'three blocks'] }, { id: 'turn', hint: '右・左', pick: ['right', 'left'] }, { id: 'side', hint: '右・左', pick: ['right', 'left'] }, { id: 'do', hint: 'そこでできること', accept: ['do5'] }],
       sample: { name: 'Tsunagi', fill: { adj: 'nice', place: 'park', blocks: 'one block', turn: 'right', side: 'left', do: 'walk dogs' } },
       pic: 'place', map: true,
       chips: [
@@ -556,6 +558,8 @@ export function wordsFor(card: Card, slotId: string): string[] {
   return out;
 }
 /** the chip (word + picture) for a word on this card, if any */
+/** the picture on a unit's album photo (21 Nov 2026: no two units of an album show the same picture) */
+export function coverWord(card: Card): string | undefined { return card.cover ?? card.sample.fill[card.pic]; }
 export function wordInfo(card: Card, w: string | undefined): Word | undefined {
   if (!w) return undefined;
   for (const g of card.chips) { const f = g.words.find((x) => x.w === w); if (f) return f; }

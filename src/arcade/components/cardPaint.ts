@@ -5,6 +5,7 @@
 import { f3dFor } from '../data/fluent3d';
 import { linePieces, wordInfo, faceById } from './ecData';
 import { poseSrc } from '../data/tsunagiPoses';
+import { tsuReady } from '../lib/tsutint'; /* 🎨 the downloaded card's Tsunagi in the 🌓 skin's colour too */
 
 const FONT = '"Fredoka", "Nunito", "M PLUS Rounded 1c", "Hiragino Maru Gothic ProN", "Arial Rounded MT Bold", system-ui, sans-serif';
 const EMOJI = '"Apple Color Emoji", "Segoe UI Emoji", "Noto Color Emoji", sans-serif';
@@ -24,11 +25,25 @@ async function picture(g, emoji, x, y, size) {
 }
 /** the little route map of the town card (same rules as TownMap in CardMaker.tsx) */
 export function routeOf(fill) {
-  const n = { 'one block': 1, 'two blocks': 2, 'three blocks': 3 }[fill.blocks] || 1;
+  /* 21 Nov 2026: "just a little bit" (the textbook's "Go straight for just a little bit.") turns at a short lane before the first block */
+  const n = { 'just a little bit': 0.5, 'one block': 1, 'two blocks': 2, 'three blocks': 3 }[fill.blocks] || 1;
   const east = fill.turn !== 'left';
   const y = 190 - 50 * n; const ex = east ? 160 : 40;
   const north = (east && fill.side !== 'right') || (!east && fill.side === 'right');
-  return { n, y, ex, dy: north ? -22 : 22 };
+  /* the pin's tip: just beside the street, on the student's left/right */
+  return { n, y, ex, dy: north ? -22 : 22, north, tipY: north ? y - 10 : y + 36 };
+}
+/** 📍 21 Nov 2026: a red map pin (like Google Maps) marks the place, instead of the place's picture in a circle
+    (the picture slid out of its circle on the iPad in landscape). Tip at (0,0); the head is a circle above it. */
+export const PIN_PATH = 'M0 0 C-3 -9 -12 -14 -12 -25 A12 12 0 1 1 12 -25 C12 -14 3 -9 0 0 Z';
+function pin(g, x, y, k) {
+  g.save(); g.translate(x, y); g.scale(k, k);
+  g.fillStyle = 'rgba(232,40,40,.28)'; g.beginPath(); g.ellipse(0, 0, 10, 4, 0, 0, Math.PI * 2); g.fill();
+  g.shadowColor = 'rgba(255,40,40,.9)'; g.shadowBlur = 14 * k;
+  g.fillStyle = '#E53935'; g.strokeStyle = '#A01818'; g.lineWidth = 1.6;
+  const p = new Path2D(PIN_PATH); g.fill(p); g.shadowBlur = 0; g.stroke(p);
+  g.fillStyle = '#FFFFFF'; g.beginPath(); g.arc(0, -25, 4.6, 0, Math.PI * 2); g.fill();
+  g.restore();
 }
 function map(g, fill, emoji, x, y, s) {
   const k = s / 200; const P = (a, b) => [x + a * k, y + b * k];
@@ -36,11 +51,13 @@ function map(g, fill, emoji, x, y, s) {
   g.strokeStyle = '#FFFFFF'; g.lineWidth = 18 * k; g.lineCap = 'round';
   g.beginPath(); g.moveTo(...P(100, 196)); g.lineTo(...P(100, 6)); for (const yy of [140, 90, 40]) { g.moveTo(...P(8, yy)); g.lineTo(...P(192, yy)); } g.stroke();
   const r = routeOf(fill);
+  if (r.n < 1) { g.lineWidth = 12 * k; g.beginPath(); g.moveTo(...P(8, r.y)); g.lineTo(...P(192, r.y)); g.stroke(); } /* the short lane */
   g.strokeStyle = '#E8554E'; g.lineWidth = 6 * k; g.setLineDash([12 * k, 9 * k]);
   g.beginPath(); g.moveTo(...P(100, 188)); g.lineTo(...P(100, r.y)); g.lineTo(...P(r.ex, r.y)); g.stroke(); g.setLineDash([]);
   g.fillStyle = '#2E3F73'; g.beginPath(); g.arc(...P(100, 188), 8 * k, 0, Math.PI * 2); g.fill();
   g.restore();
-  return picture(g, emoji, x + (r.ex - 22) * k, y + (r.y + r.dy - 22) * k, 44 * k);
+  if (fill.blocks && fill.turn && fill.side) pin(g, ...P(r.ex, r.tipY), k * 1.25);
+  return Promise.resolve();
 }
 function wrapLine(g, pieces, maxW, size) {
   /* split pieces into words that keep their style, then wrap */
@@ -80,7 +97,7 @@ export async function paintCard({ card, fill, name, color, face = '' }) {
   /* the chosen face (big) with the main word as a round badge; no face → the word's picture, as before */
   const badge = async (draw) => { g.fillStyle = '#FFFFFF'; g.beginPath(); g.arc(405, 705, 88, 0, Math.PI * 2); g.fill(); g.strokeStyle = color + '55'; g.lineWidth = 6; g.stroke(); await draw(340, 640, 130); };
   const drawFace = async (x, y, s) => {
-    if (face === 'tsu') { const im = await load(poseSrc('006-happy-cheeks')); if (im) { const r = Math.min(s / im.width, s / im.height); g.drawImage(im, x + (s - im.width * r) / 2, y + (s - im.height * r) / 2, im.width * r, im.height * r); } return; }
+    if (face === 'tsu') { const im = await load(await tsuReady(poseSrc('006-happy-cheeks'))); if (im) { const r = Math.min(s / im.width, s / im.height); g.drawImage(im, x + (s - im.width * r) / 2, y + (s - im.height * r) / 2, im.width * r, im.height * r); } return; }
     const f = faceById(face); if (f) await picture(g, f.e, x, y, s);
   };
   if (card.map) { await map(g, fill, main?.e, 80, 240, 400); if (face) await badge(drawFace); else if (second) await picture(g, second.e, 330, 640, 140); }

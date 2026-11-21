@@ -83,3 +83,15 @@ describe('🙂 faces and 🎙️ voice lines', () => {
     expect(planetVoiceLines(true)).toContain('pizza');
   });
 });
+
+import { coverWord } from './ecData';
+describe('📒 album photos (21 Nov 2026)', () => {
+  it('no two units of an album show the same picture', () => {
+    for (const g of [5, 6] as const) {
+      const ws = unitsOf(g).map(u => { const w = coverWord(u.card); const i = wordInfo(u.card, w); expect(i, u.id + ' cover ' + w).toBeTruthy(); return i!.w + '|' + i!.e; });
+      const words = ws.map(x => x.split('|')[0]); const pics = ws.map(x => x.split('|')[1]);
+      expect(new Set(words).size, 'grade ' + g + ' words ' + words.join(', ')).toBe(words.length);
+      expect(new Set(pics).size, 'grade ' + g + ' pictures ' + pics.join(' ')).toBe(pics.length);
+    }
+  });
+});

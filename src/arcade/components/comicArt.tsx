@@ -4,6 +4,7 @@
    own paper dolls (games/paperart.tsx); Tsunagi is his real clay picture (public/tsunagi/poses), whole, never redrawn. */
 import { P, rr, blob, cut, band, C, Alien, Animal, Star } from '../games/paperart';
 import { poseById, poseSrc } from '../data/tsunagiPoses';
+import { useTsuSrc } from '../lib/tsutint'; /* 🎨 21 Nov 2026: same colour as Home's Tsunagi (🌓 skin) */
 
 export const PW = 400, PH = 320, FLOOR = 302;
 
@@ -17,9 +18,10 @@ export function TsuPic({ x, y, h = 118, pose = '001-wave', flip = false, cls }) 
   const p = poseById(pose) || poseById('001-wave');
   const s = h / (p.foot - p.top);
   const cx = (p.x0 + p.x1) / 2;
+  const src = useTsuSrc(poseSrc(p.id));
   return (<g className={cls} transform={`translate(${x} ${y})${flip ? ' scale(-1 1)' : ''}`}>
     <ellipse cx={0} cy={1} rx={h * 0.36} ry={h * 0.05} fill="#3a2410" opacity={0.16} />
-    <image href={poseSrc(p.id)} x={-cx * s} y={-p.foot * s} width={p.w * s} height={p.h * s} preserveAspectRatio="xMidYMid meet" />
+    {src && <image href={src} x={-cx * s} y={-p.foot * s} width={p.w * s} height={p.h * s} preserveAspectRatio="xMidYMid meet" />}
   </g>);
 }
 

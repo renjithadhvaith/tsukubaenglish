@@ -11,7 +11,8 @@ import { useEffect, useMemo, useRef, useState } from 'react';
 import { linePieces, lineText, wordInfo, isDone, usesName, FACES, FACE_GROUPS, faceById } from './ecData';
 import { f3dFor } from '../data/fluent3d';
 import { poseSrc } from '../data/tsunagiPoses';
-import { paintCard, saveBlob, routeOf } from './cardPaint';
+import { useTsuSrc } from '../lib/tsutint';
+import { paintCard, saveBlob, routeOf, PIN_PATH } from './cardPaint';
 import { TsuPic, MOOD_POSE } from './comicArt';
 import { FullBtn } from './PlanetComic';
 import { speakLine, say, stopSpeech } from '../lib/speech';
@@ -23,14 +24,31 @@ const KEY = (id) => 'kizunaCard:' + id;
 export const SWATCHES = ['', '#F29A4A', '#E8554E', '#E0779B', '#8E6BB8', '#3E8ED0', '#26A69A', '#43A047', '#F6A93B'];
 
 /* 🗺️ the town card's little map: start ★, go up N blocks, turn, the place on your left/right */
-export function TownMap({ fill, emoji }) {
+export function TownMap({ fill }) { /* callers still pass emoji= (the place picture); the pin replaced it */
   const r = routeOf(fill);
+  const done = fill.blocks && fill.turn && fill.side;
+  /* 📍 21 Nov 2026: a glowing red pin (pure SVG, like Google Maps) marks the place. The place picture in a circle used an
+     HTML foreignObject, which iPad Safari misplaces after turning to landscape (it slid out of its circle). */
   return (<svg viewBox="0 0 200 200" className="tp-map" aria-hidden="true">
     <rect x={0} y={0} width={200} height={200} rx={16} fill="#E8F5E1" />
     <path d="M100 196V6M8 140H192M8 90H192M8 40H192" stroke="#FFFFFF" strokeWidth={18} strokeLinecap="round" />
+    {fill.blocks && r.n < 1 && <path d={`M8 ${r.y}H192`} stroke="#FFFFFF" strokeWidth={12} strokeLinecap="round" />}
     {fill.blocks && <path d={`M100 188V${r.y}${fill.turn ? `H${r.ex}` : ''}`} fill="none" stroke="#E8554E" strokeWidth={6} strokeDasharray="12 9" strokeLinecap="round" />}
     <circle cx={100} cy={188} r={8} fill="#2E3F73" /><text x={114} y={192} fontSize={11} fontWeight={800} fill="#2E3F73">START</text>
-    {fill.blocks && fill.turn && fill.side && <foreignObject x={r.ex - 22} y={r.y + r.dy - 22} width={44} height={44}><div className="tp-map-pic">{emoji ? <Pic p={emoji} /> : '⭐'}</div></foreignObject>}
+    {done && <g className="tp-pin" transform={`translate(${r.ex} ${r.tipY})`}>
+      <ellipse cx={0} cy={0} rx={10} ry={4} fill="#E53935" opacity={0.45}>
+        <animate attributeName="rx" values="6;16;6" dur="1.6s" repeatCount="indefinite" />
+        <animate attributeName="opacity" values=".55;.05;.55" dur="1.6s" repeatCount="indefinite" />
+      </ellipse>
+      <g transform="scale(1.25)">
+        <circle cx={0} cy={-25} r={15} fill="#FF3B30" opacity={0.35}>
+          <animate attributeName="r" values="13;19;13" dur="1.6s" repeatCount="indefinite" />
+          <animate attributeName="opacity" values=".45;.1;.45" dur="1.6s" repeatCount="indefinite" />
+        </circle>
+        <path d={PIN_PATH} fill="#E53935" stroke="#A01818" strokeWidth={1.6} />
+        <circle cx={0} cy={-25} r={4.6} fill="#FFFFFF" />
+      </g>
+    </g>}
   </svg>);
 }
 
@@ -41,8 +59,10 @@ export function Clay({ e, className = '' }) {
   return u && !bad ? <img className={'tp-clay ' + className} src={u} alt="" draggable={false} onError={() => setBad(true)} /> : <span className={'tp-clay tp-clay-emo ' + className} aria-hidden="true">{e}</span>;
 }
 export const TSU_FACE = '006-happy-cheeks';
+/** Tsunagi's face for a card, in the 🌓 skin's colour (21 Nov 2026) */
+function TsuFace({ className = '' }) { const src = useTsuSrc(poseSrc(TSU_FACE)); return src ? <img className={'tp-clay ' + className} src={src} alt="" draggable={false} /> : <span className={'tp-clay ' + className} aria-hidden="true" />; }
 export function FaceArt({ face, className = '' }) {
-  if (face === 'tsu') return <img className={'tp-clay ' + className} src={poseSrc(TSU_FACE)} alt="" draggable={false} />;
+  if (face === 'tsu') return <TsuFace className={className} />;
   const f = faceById(face); return f ? <Clay e={f.e} className={className} /> : null;
 }
 /** the face picker: boys and girls, family, funny ones */

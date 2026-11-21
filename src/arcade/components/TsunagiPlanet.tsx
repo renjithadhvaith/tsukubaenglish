@@ -18,7 +18,7 @@ import { stopSpeech } from '../lib/speech';
 import { juiceOn } from '../lib/juice';
 import { store } from '../lib/core';
 import { Pic } from './ui';
-import { wordInfo } from './ecData';
+import { wordInfo, coverWord } from './ecData';
 import '../games/papercomic.css';
 import { useLocks } from '../lib/locks';
 import { LockOverlay } from './shell'; /* 🔒 each album can be locked by the teacher (Nov 2026) */
@@ -155,7 +155,7 @@ function AlbumBook({ grade, onUnit, onBack, onOther }) {
     </div>
     <div className="tp-book-page tp-book-right">
       {units.map((u, i) => {
-        const pic = wordInfo(u.card, u.card.sample.fill[u.card.pic]);
+        const pic = wordInfo(u.card, coverWord(u.card));
         return (<button key={u.id} ref={i === 0 ? first : undefined} type="button" className="tp-photo" style={{ '--r': ((i * 37) % 7) - 3 + 'deg' }} onClick={() => onUnit(u.id)}>
           <span className="tp-photo-pic">{pic ? <Pic p={pic.e} w={pic.w} /> : u.card.icon}<i aria-hidden="true">{u.card.icon}</i></span>
           <b>Unit {u.n}</b><span>{u.title}</span><small lang="ja">{u.card.titleJa}</small>
