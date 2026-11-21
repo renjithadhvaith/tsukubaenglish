@@ -12,7 +12,7 @@ vi.mock('../components/open', () => ({ openTsunagiPlanet: vi.fn() }));
 vi.mock('../games/funzone', () => ({ FunZone: () => null }));
 vi.mock('./paper/stage2d', () => ({ createStage: () => null }));
 
-import { WorldGateway, birdFlock, bubbleSpot, bubbleTail, clearSpot, overlapsAny, stepWalk, tapOnRiver, walkDuration, walkProfile } from './WorldGateway';
+import { WorldGateway, birdFlock, bubbleSpot, pickHoppers, bubbleTail, clearSpot, overlapsAny, stepWalk, tapOnRiver, walkDuration, walkProfile } from './WorldGateway';
 import { DEST_IDS } from './gatewayDestinations';
 import { LAYOUTS, LANDMARKS, fracOf, gamaSpot, gamaViewFor, landmarkAt, riverXAt, routeBetween, signAnchor, worldAt } from './worldLayout';
 import { PIECE } from './gatewaySound';
@@ -161,6 +161,22 @@ describe('🐦 gentle life and 🌊 the river', () => {
     expect(birdFlock(3, L)).toEqual(birdFlock(3, L));
     expect(birdFlock(3, L).length).toBeGreaterThanOrEqual(2);
     expect(birdFlock(10, L)).toEqual([]);                                 // a quiet sky between flocks
+  });
+
+  it('only a few small plants hop: spread out, inside the picture, away from every place and anything in front', () => {
+    const L = LAYOUTS.wide, box = { x0: -1, x1: 1, y0: 0, y1: 1 };
+    const cands: any[] = [];
+    for (let x = -24; x <= 24; x += 3) for (let z = -10; z <= 20; z += 3) cands.push({ x, z, box });
+    const tall = { x: 0, z: 9.5, box: { x0: -2, x1: 2, y0: 0, y1: 6 } };   // a tall tree standing just in front of (0, 8)
+    const pick = pickHoppers(L, [...cands, tall], cands);
+    expect(pick.length).toBeGreaterThan(0); expect(pick.length).toBeLessThanOrEqual(6);
+    for (const p of pick) {
+      const [fx, fy] = fracOf(L, p.x, 0, p.z);
+      expect(fx).toBeGreaterThan(0.05); expect(fx).toBeLessThan(0.95); expect(fy).toBeGreaterThan(0.1); expect(fy).toBeLessThan(0.96);
+      for (const id of DEST_IDS) { const [x, z] = landmarkAt(L, id); expect(Math.hypot(p.x - x, p.z - z)).toBeGreaterThanOrEqual(6); }
+      expect(p.x === 0 && p.z === 8).toBe(false);
+    }
+    for (let i = 0; i < pick.length; i++) for (let j = i + 1; j < pick.length; j++) expect(Math.hypot(pick[i].x - pick[j].x, pick[i].z - pick[j].z)).toBeGreaterThanOrEqual(8);
   });
 
   it('a tap on the river counts, a tap on the grass does not', () => {

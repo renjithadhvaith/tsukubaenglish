@@ -159,6 +159,7 @@ export function buildWorld(S, L, { mood = 'day', locked = {}, tsunagi = null } =
   let r = P2.rng(71);
   const between = (a, b) => a + r() * (b - a), pick = (a) => a[Math.floor(r() * a.length)];
   const place = ([pts, paint], x, z, o = {}) => S.piece(pts, paint, { x, z, ...o });
+  const hopCands = [];
   const lanterns = [];   // world points of lit panes (they glow at dusk)
 
   /* rice paddies: a few FIELDS inside the visible page, each a small grid of skewed panels between grass levees */
@@ -492,7 +493,8 @@ export function buildWorld(S, L, { mood = 'day', locked = {}, tsunagi = null } =
           let k = pick(kinds); if ((used[k] || 0) >= (CAP[k] ?? 99)) k = 'bush'; used[k] = (used[k] || 0) + 1;
           const px = x + (i - (n - 1) / 2) * 2.2, pz = z + (i % 2) * 0.8;
           if (!freeSpot(L, px, pz, 0) || inPaddy(px, pz)) continue;
-          place(K[k](), px, pz, { yaw: (r() - 0.5) * 0.6, sway: ['bush', 'nanohana'].includes(k) ? 0.5 : 0 });
+          const pc = place(K[k](), px, pz, { yaw: (r() - 0.5) * 0.6, sway: ['bush', 'nanohana'].includes(k) ? 0.5 : 0 });
+          if (k === 'nanohana' || k === 'bush') hopCands.push(pc);   // small plants that may give a little hop now and then
         }
       }
     }
@@ -509,7 +511,9 @@ export function buildWorld(S, L, { mood = 'day', locked = {}, tsunagi = null } =
         const x = gx + (r() - 0.5) * 1.8, z = gz + (r() - 0.5) * 1.6;
         if (r() < 0.45 || !freeSpot(L, x, z, -0.6) || inPaddy(x, z, 0.3) || taken.some(([a, b]) => Math.hypot(x - a, z - b) < 1.9)) continue;
         taken.push([x, z]);
-        place(r() < 0.75 ? tuft() : pebble(), x, z, { yaw: (r() - 0.5) * 0.6, sway: 0.4 });
+        const isTuft = r() < 0.75;
+        const pc = place(isTuft ? tuft() : pebble(), x, z, { yaw: (r() - 0.5) * 0.6, sway: 0.4 });
+        if (isTuft) hopCands.push(pc);
       }
     }
   });
@@ -601,7 +605,7 @@ export function buildWorld(S, L, { mood = 'day', locked = {}, tsunagi = null } =
     gama.legs = [0, 1].map((i) => { const p = S.piece(...leg(), { x: 0, z: 0, sharp: true, float: true, seed: 4 + i, rim: 0.03, live: true }); p.rider = gama.body; return p; });
   });
 
-  return { tasks, gama, lanterns };
+  return { tasks, gama, lanterns, hopCands };
 }
 
 /**

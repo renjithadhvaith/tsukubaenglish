@@ -193,7 +193,7 @@
 .wg-retry { font-size: .92rem; }
 .wg-skip { font-size: .84rem; padding: .3rem .65rem; white-space: nowrap; }
 .wg-onway { margin: .6rem 0 0; font-weight: 700; opacity: .85; }
-.wg-board-in > :not(.wg-board-head):not(.wg-onway) { animation: wg-open-in .22s ease-out both; }   /* the board opens as he arrives */
+.wg-board-in > :not(.wg-board-head):not(.wg-onway) { animation: wg-open-in .14s ease-out both; }   /* the board opens as he arrives */
 @keyframes wg-open-in { from { opacity: 0; transform: translateY(4px); } to { opacity: 1; transform: none; } }
 @media (prefers-reduced-motion: reduce) { .wg-board-in > * { animation: none !important; } }
 html:not(.ua-juice) .wg-board-in > * { animation: none !important; }
@@ -210,8 +210,8 @@ html:not(.ua-juice) .wg-root[data-ready="1"] .wg-scene { animation: wg-fade .25s
 @keyframes wg-open { from { transform: perspective(1400px) rotateX(-9deg); opacity: 0; } to { transform: perspective(1400px) rotateX(0deg); opacity: 1; } }
 @keyframes wg-fade { from { opacity: 0; } to { opacity: 1; } }
 .wg-bubble { animation: none; }
-@media (prefers-reduced-motion: no-preference) { html.ua-juice .wg-root[data-ready="1"] .wg-bubble { animation: wg-bubble-up .6s var(--paper-up) both; } }
-@keyframes wg-bubble-up { from { transform: translate(var(--wg-bx), var(--wg-ty, calc(-100% - var(--wg-by, 0px)))) perspective(300px) rotateX(-80deg); } to { transform: translate(var(--wg-bx), var(--wg-ty, calc(-100% - var(--wg-by, 0px)))) perspective(300px) rotateX(0deg); } }
+@media (prefers-reduced-motion: no-preference) { html.ua-juice .wg-root[data-ready="1"] .wg-bubble { animation: wg-bubble-up .14s ease-out both; } }
+@keyframes wg-bubble-up { from { opacity: 0; } to { opacity: 1; } }   /* a quick fade: the words are there at once */
 
 /* ---------- the paper sound panel (below the map, inside the book) */
 .wg-sound {

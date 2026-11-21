@@ -33,7 +33,7 @@ import {
   type Bi, type DestId, type Destination, type GatewayAction, type GatewayFacts,
 } from './gatewayDestinations';
 import {
-  LAYOUTS, fracOf, gamaSpot, gamaViewFor, layoutFor, nodeAt, riverLine, routeBetween, signAnchor, worldAt,
+  LAYOUTS, fracOf, gamaSpot, gamaViewFor, landmarkAt, layoutFor, nodeAt, riverLine, routeBetween, signAnchor, worldAt,
   type LayoutName, type Pt, type WorldLayout,
 } from './worldLayout';
 import { GatewaySound, type SoundState } from './gatewaySound';
@@ -278,6 +278,11 @@ export function WorldGateway({ universeStats = null }: { universeStats?: Gateway
 
       const [gx, gz] = gamaSpot(LY, gamaAt); Object.assign(W.gama, { x: gx, z: gz, want: 'front', view: 'front' });
       poseGama(W.gama, 0);
+      /* a little life now and then: one small plant, well away from the places, gives a gentle hop. They are drawn
+         on the cheap live layer, so a hop never makes the whole map repaint. */
+      const hoppers = pickHoppers(LY, S.pieces, W.hopCands ?? []);
+      for (const p of hoppers) p.live = true;
+      let nextHop = 6 + Math.random() * 4, lastHop: any = null;
       /* a place that is not open lies folded flat: it has not popped up yet */
       const lockedIds = new Set(lockedKeyRef.current.split(',').filter(Boolean));
       const scene: Scene = { S, gama: W.gama, lanterns: W.lanterns, walk: null, kick: () => {}, draw: () => {}, taps: [], dead: false };
@@ -307,6 +312,11 @@ export function WorldGateway({ universeStats = null }: { universeStats?: Gateway
         if (moving || now - lastDraw > 33) {
           last = now; lastDraw = now;
           stepWalk(scene, Math.min(1, real), (id) => arrive(id));   // the walk keeps to the clock, even after a slow frame
+          if (!calmRef.current && !scene.walk && hoppers.length && S.t >= nextHop) {
+            const pool = hoppers.filter(h => h !== lastHop), h = pool[Math.floor(Math.random() * pool.length)] ?? hoppers[0];
+            h.spring.reset(0.84); h.spring.set(1); lastHop = h;              // a small dip and a springy hop back up
+            nextHop = S.t + 9 + Math.random() * 6;
+          }
           poseGama(scene.gama, dt);
           S.update(dt); draw();
         }
@@ -393,8 +403,7 @@ export function WorldGateway({ universeStats = null }: { universeStats?: Gateway
       sc.walk = null;
       const [x, z] = gamaSpot(LY, id);
       Object.assign(sc.gama, { x, z, want: 'front', view: 'front' });
-      if (!calmRef.current && !d?.locked) { sc.S.pop(id); sc.S.pop('stones', { depth: 0.12 }); }
-      sc.draw(); sc.kick();
+      sc.draw(); sc.kick();                                              // no pop on arrival: the map stays still and quick
     }
   }
   const byIdRef = useRef(byId); byIdRef.current = byId;
@@ -708,6 +717,25 @@ export function WorldGateway({ universeStats = null }: { universeStats?: Gateway
  * he goes (back when he walks away, front toward you, side across, mirrored for left).
  */
 export type Box = { l: number; t: number; r: number; b: number };
+/** the small plants that may hop: up to six, spread out, well clear of every place and of Gama-chan's stops, with
+ *  nothing standing just in front of them (they are drawn on the live layer, over the rest of the map) */
+export function pickHoppers(L: WorldLayout, pieces: any[], cands: any[], max = 6): any[] {
+  const keep: any[] = [];
+  const w = (p: any) => (p.box ? p.box.x1 - p.box.x0 : 3);
+  const busy: Pt[] = DEST_IDS.flatMap(id => [landmarkAt(L, id).slice(0, 2) as Pt, gamaSpot(L, id)]);
+  for (const c of cands) {
+    if (keep.length >= max) break;
+    const [fx, fy] = fracOf(L, c.x, 0, c.z);
+    if (fx < 0.06 || fx > 0.94 || fy < 0.12 || fy > 0.95) continue;     // inside the picture, where it can be seen
+    if (busy.some(([x, z]) => Math.hypot(c.x - x, c.z - z) < 6)) continue;
+    if (keep.some(k => Math.hypot(c.x - k.x, c.z - k.z) < 8)) continue;
+    /* seen from 40° above, a card in front reaches up over this one only if it is taller than ~0.83 × the gap */
+    const hidden = pieces.some(o => o !== c && !o.live && !o.rider && o.z > c.z && Math.abs(o.x - c.x) < (w(o) + w(c)) / 2
+      && (o.box ? o.box.y1 - o.box.y0 : 2) > 0.83 * (o.z - c.z));
+    if (!hidden) keep.push(c);
+  }
+  return keep;
+}
 /** where Gama-chan's speech bubble goes: above his head (raised by d px) or hung below his feet (lowered by d px), its
  *  tail at p (0..1) along it. It must stay inside the map; it should cover no signboard. Small moves first; if every
  *  spot covers a sign, the spot covering the least sign area. */
