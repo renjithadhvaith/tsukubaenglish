@@ -1,0 +1,45 @@
+# 🚀 Deploy to Netlify — the one button that updates the live site (21 Nov 2026).
+# Uploads to GitHub no longer rebuild the site by themselves (each Netlify production deploy costs 15 credits).
+# Upload all your files first, then: Actions → "🚀 Deploy to Netlify" → Run workflow → Run workflow.
+# It waits until "Voice list repair" has finished, then adds an empty "🚀 deploy" commit to main;
+# Netlify sees that message and builds everything uploaded so far, once.
+name: 🚀 Deploy to Netlify
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: write
+  actions: read
+
+concurrency:
+  group: netlify-deploy
+  cancel-in-progress: false
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Wait for Voice list repair to finish
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          for i in $(seq 1 40); do
+            busy=$(gh run list -R "$GITHUB_REPOSITORY" -w "Voice list repair" --json status -q '[.[] | select(.status != "completed")] | length')
+            if [ "$busy" = "0" ]; then echo "✅ Voice list repair is done."; exit 0; fi
+            echo "⏳ Voice list repair still running ($i)…"; sleep 15
+          done
+          echo "Voice list repair is taking long; deploying anyway."
+      - uses: actions/checkout@v4
+        with:
+          ref: main
+      - name: Ask Netlify to build (one deploy)
+        run: |
+          git config user.name "deploy-bot"
+          git config user.email "deploy-bot@users.noreply.github.com"
+          git commit --allow-empty -m "🚀 deploy: publish everything uploaded so far"
+          for try in 1 2 3 4 5; do
+            if git push origin HEAD:main; then echo "✅ Netlify is building now (about 3–5 minutes)."; exit 0; fi
+            sleep $((try * 5)); git pull --rebase origin main
+          done
+          exit 1
