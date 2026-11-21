@@ -15,6 +15,10 @@ const goSpy = vi.fn();
 vi.mock('../lib/router', async orig => ({ ...(await orig<typeof import('../lib/router')>()), go: (p: string) => goSpy(p) }));
 vi.mock('../components/tsunagiday/open', () => ({ openTsunagiDay: vi.fn() }));
 vi.mock('../components/open', () => ({ openTsunagiPlanet: vi.fn() }));
+/* No background downloads may outlive a test: CI (PR #30) failed once when the real Fun Zone (funzone → esQuiz →
+   jhsQuiz) was still loading after the test environment had been torn down. The stand-ins resolve at once. */
+vi.mock('../games/funzone', () => ({ FunZone: () => null }));
+vi.mock('./paper/stage2d', () => ({ createStage: () => null }));   /* jsdom has no canvas: the plain paper sheet */
 
 import { WorldGateway } from './WorldGateway';
 import { FunZoneCard, requestFunZone } from '../games/homecards';
@@ -97,7 +101,7 @@ describe('🗺️ World Gateway (the entrance of the Learning Universe)', () => 
   it('…and the Fun Zone card on Home opens itself once for that request, then never again', async () => {
     requestFunZone();
     const { unmount } = render(<FunZoneCard />);
-    expect(await screen.findByRole('button', { name: 'Loading…' })).toBeDisabled();
+    expect(await screen.findByRole('button', { name: 'Loading…' })).toBeDisabled();   /* the card switched to opening its Fun Zone */
     expect(sessionStorage.getItem('ua.funzone.request')).toBeNull();
     unmount();
     render(<FunZoneCard />);
