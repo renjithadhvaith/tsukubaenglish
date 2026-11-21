@@ -626,7 +626,7 @@ export function poseGama(gama, dt) {
   const phase = (u) => (u >= 1 ? 3 - 2 * u : 2 * (u * u * (3 - 2 * u)) - 1);
   gama.legs.forEach((p, i) => {
     if (side) {
-      const lx = phase((ph + i) % 2) * gama.step / 2 * gama.gait;
+      const lx = phase((ph + i) % 2) * Math.min(gama.step, 0.7) / 2 * gama.gait;   // a longer stride, never a split
       p.x = gama.x + ((i ? 0.32 : -0.32) + lx) * gama.flip; p.y = 0; p.flip = gama.flip;
     } else {
       p.x = gama.x + (i ? 0.34 : -0.34); p.flip = 1;
