@@ -23,3 +23,18 @@ export function universeVisible(L: LocksLike, previewing: boolean): boolean {
   if (L && L.teacher && !previewing) return true;
   return universeForStudents(L);
 }
+
+/** 🗺️ World Gateway (Nov 2026): direct links into one view of the Learning Universe. Additive only:
+     #/universe          → the universe view, as before (and any unknown sub-path falls back to it)
+     #/universe/rivers   → the universe view, scrolled to the 🐸 Living Learning Rivers
+     #/universe/map      → 🗺️ Curriculum Map
+     #/universe/network  → 🕸️ Skill Network
+   (#/microscope[/id] is unchanged.) */
+export type UniverseLanding = { view: 'universe' | 'network' | 'map'; focus: 'rivers' | null };
+export const UNIVERSE_SUBROUTES = ['rivers', 'map', 'network'] as const;
+export function universeLanding(sub?: string | null): UniverseLanding {
+  if (sub === 'map') return { view: 'map', focus: null };
+  if (sub === 'network') return { view: 'network', focus: null };
+  if (sub === 'rivers') return { view: 'universe', focus: 'rivers' };
+  return { view: 'universe', focus: null };
+}

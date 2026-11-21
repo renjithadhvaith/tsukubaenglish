@@ -1,0 +1,237 @@
+/* 🗺️ Tsukuba English World Gateway — styles. Clay rules from lib/clay.ts: raised clay = tappable, pressed-in = info.
+   Motion only with html.ua-juice (🎛️ Effects on) AND no "reduce motion". Scoped to .wg-root. */
+
+.wg-root {
+  /* palette (light) */
+  --wg-sky1: #cfe6ff; --wg-sky2: #f3f8ff;
+  --wg-mead1: #e9f5d6; --wg-mead2: #cfe7b5;
+  --wg-peak1: #a594e0; --wg-peak2: #6f5fb8; --wg-peaklit: rgba(255,255,255,.22); --wg-rock: #5a4b98;
+  --wg-for1: #7dbb6c; --wg-for2: #5c9a52;
+  --wg-wat1: #bfe8f8; --wg-wat2: #6fbfe2; --wg-flow: rgba(255,255,255,.85); --wg-bank: #9cc98a;
+  --wg-gr1: #c4ec9e; --wg-gr2: #94cf72; --wg-gr3: #6fae55;
+  --wg-earth1: #c9976a; --wg-earth2: #94653f;
+  --wg-tree1: #8fd27a; --wg-tree2: #4f9a46;
+  --wg-ink: #1d2350; --wg-paper: #fffdf6; --wg-wood: #b07a46; --wg-wood2: #7d522c; --wg-sand: #ecd9ad;
+  --wg-cloud: #ffffff; --wg-mist: #f4f7fb;
+  --wg-home: #3d5bd9; --wg-library: #e0902a; --wg-arcade: #ef5d7a; --wg-rivers: #3fa66a; --wg-discovery: #7b5cd6; --wg-map: #1f9ea1;
+  position: relative;
+  margin: 1.1rem 0 1.4rem;
+  padding: clamp(.8rem, 2.4vw, 1.4rem);
+  border-radius: 28px;
+  background: linear-gradient(180deg, color-mix(in srgb, var(--wg-sky2) 70%, transparent), color-mix(in srgb, var(--wg-mead1) 60%, transparent));
+  box-shadow: var(--clay-drop, 0 14px 26px -12px rgba(38,54,120,.38)), inset 0 4px 8px rgba(255,255,255,.7);
+  color: var(--u-ink, var(--wg-ink));
+  container-type: inline-size;
+}
+@media (prefers-color-scheme: dark) {
+  html:not([data-theme="light"]) .wg-root { --wg-sky1: #24306f; --wg-sky2: #3a3f86; --wg-mead1: #2f5a48; --wg-mead2: #21443a; --wg-peak1: #7c6cc4; --wg-peak2: #4a3f8e;
+    --wg-wat1: #4f8fc0; --wg-wat2: #2b5f92; --wg-bank: #3f6f52; --wg-gr1: #6fb06a; --wg-gr2: #4d8f4f; --wg-gr3: #376f3d; --wg-cloud: #c9d2f0; --wg-mist: #c8cfe6; --wg-paper: #fff8e6; }
+}
+html[data-theme="dark"] .wg-root { --wg-sky1: #24306f; --wg-sky2: #3a3f86; --wg-mead1: #2f5a48; --wg-mead2: #21443a; --wg-peak1: #7c6cc4; --wg-peak2: #4a3f8e;
+  --wg-wat1: #4f8fc0; --wg-wat2: #2b5f92; --wg-bank: #3f6f52; --wg-gr1: #6fb06a; --wg-gr2: #4d8f4f; --wg-gr3: #376f3d; --wg-cloud: #c9d2f0; --wg-mist: #c8cfe6; --wg-paper: #fff8e6; }
+
+/* ---------- heading */
+.wg-head { text-align: center; margin: 0 auto .6rem; max-width: 46rem; }
+.wg-eyebrow { margin: 0; font-weight: 800; letter-spacing: .08em; text-transform: uppercase; font-size: .78rem; opacity: .75; }
+.wg-eyebrow [lang="ja"] { letter-spacing: .02em; margin-left: .3rem; }
+.wg-title { margin: .2rem 0 .3rem; font-size: clamp(1.35rem, 3.4cqi, 2.3rem); line-height: 1.15; font-weight: 900; }
+.wg-title .wg-ja, .wg-board-title .wg-ja { display: block; font-size: .58em; font-weight: 800; opacity: .75; margin-top: .15rem; }
+.wg-lead { margin: 0; font-size: clamp(.9rem, 1.6cqi, 1.05rem); opacity: .85; }
+.wg-ja { font-weight: 700; }
+
+/* ---------- the map */
+.wg-map { position: relative; width: 100%; border-radius: 22px; overflow: hidden; box-shadow: var(--clay-well, inset 0 3px 8px rgba(38,54,120,.13)); background: var(--wg-mead2); }
+.wg-svg { position: absolute; inset: 0; width: 100%; height: 100%; display: block; }
+
+/* svg colours (classes so the palette above drives everything) */
+.wg-c-sky1 { stop-color: var(--wg-sky1); } .wg-c-sky2 { stop-color: var(--wg-sky2); }
+.wg-c-mead1 { stop-color: var(--wg-mead1); } .wg-c-mead2 { stop-color: var(--wg-mead2); }
+.wg-c-peak1 { stop-color: var(--wg-peak1); } .wg-c-peak2 { stop-color: var(--wg-peak2); }
+.wg-c-for1 { stop-color: var(--wg-for1); } .wg-c-for2 { stop-color: var(--wg-for2); }
+.wg-c-wat1 { stop-color: var(--wg-wat1); } .wg-c-wat2 { stop-color: var(--wg-wat2); }
+.wg-c-gr1 { stop-color: var(--wg-gr1); } .wg-c-gr2 { stop-color: var(--wg-gr2); } .wg-c-gr3 { stop-color: var(--wg-gr3); }
+.wg-c-earth1 { stop-color: var(--wg-earth1); } .wg-c-earth2 { stop-color: var(--wg-earth2); }
+.wg-c-tree1 { stop-color: var(--wg-tree1); } .wg-c-tree2 { stop-color: var(--wg-tree2); }
+.wg-f-cloud { fill: var(--wg-cloud); } .wg-f-cloudsh { fill: #1a2350; opacity: .06; }
+.wg-f-peaklit { fill: var(--wg-peaklit); } .wg-f-rock { fill: var(--wg-rock); opacity: .55; }
+.wg-f-forestbump { fill: var(--wg-for1); }
+.wg-s-rope { stroke: #4b3f7a; stroke-width: 1.2; opacity: .5; stroke-dasharray: 3 3; }
+.wg-f-shrine { fill: #c9463a; }
+.wg-f-paddy { fill: #a9d98a; } .wg-f-paddy2 { fill: #b9e29c; }
+.wg-s-paddyrow { stroke: #77b25e; stroke-width: 1.6; fill: none; stroke-linecap: round; opacity: .8; }
+
+/* water */
+.wg-s-bank, .wg-s-water, .wg-s-flow, .wg-s-glow, .wg-s-rail, .wg-s-plank, .wg-s-trailbed, .wg-s-stones, .wg-s-arch, .wg-s-archplank { fill: none; stroke-linecap: round; stroke-linejoin: round; }
+.wg-s-bank { stroke: var(--wg-bank); stroke-width: 34; }
+.wg-s-water { stroke: var(--wg-wat2); stroke-width: 24; }
+.wg-source .wg-s-bank { stroke-width: 22; } .wg-source .wg-s-water { stroke-width: 14; } .wg-source .wg-s-flow { stroke-width: 2.4; }
+.wg-s-flow { stroke: var(--wg-flow); stroke-width: 3.2; stroke-dasharray: 14 26; opacity: .8; }
+.wg-s-glow { stroke: #fff6b8; stroke-width: 46; opacity: 0; transition: opacity .3s; }
+/* bridges */
+.wg-s-rail { stroke: var(--wg-wood2); stroke-width: 18; }
+.wg-s-plank { stroke: var(--wg-wood); stroke-width: 13; stroke-dasharray: 5 2.4; stroke-linecap: butt; }
+.wg-s-arch { stroke: var(--wg-wood2); stroke-width: 15; }
+.wg-s-archplank { stroke: #d39a5f; stroke-width: 10; stroke-dasharray: 4 2; stroke-linecap: butt; }
+.wg-s-post { stroke: var(--wg-wood2); stroke-width: 3.2; stroke-linecap: round; }
+/* footpaths */
+.wg-s-trailbed { stroke: var(--wg-sand); stroke-width: 12; opacity: .55; }
+.wg-s-stones { stroke: #d8c08b; stroke-width: 9; stroke-dasharray: .1 17; }
+
+/* focus: the chosen island's links glow, the others fade back */
+.wg-conn { transition: opacity .3s; }
+.wg-conn.is-off { opacity: .32; }
+.wg-conn.is-on .wg-s-glow { opacity: .55; }
+.wg-conn.is-on .wg-s-stones { stroke: #b4874a; }
+
+/* trees, plants, islands */
+.wg-f-trunk { fill: #8a5a33; }
+.wg-f-crown { fill: url(#wg-tree); } .wg-f-pine { fill: #3f8a52; } .wg-f-sakura { fill: #f6b6cb; }
+.wg-s-reed { stroke: #4e8f45; stroke-width: 2; fill: none; stroke-linecap: round; } .wg-f-cattail { fill: #8a5a33; }
+.wg-s-poolrim { fill: none; stroke: rgba(255,255,255,.55); stroke-width: 2.4; }
+.wg-halo { fill: #fff6b8; opacity: 0; transition: opacity .25s; filter: url(#wg-glow); }
+.wg-island.is-active .wg-halo { opacity: .65; }
+.wg-f-wall { fill: var(--wg-paper); } .wg-f-door { fill: #8a5a33; } .wg-f-window { fill: #9fd4ff; }
+.wg-f-roofblue { fill: var(--wg-home); } .wg-f-cobalt { fill: var(--wg-home); }
+.wg-f-torii, .wg-f-toriitop { fill: #d9473a; }
+.wg-f-book1 { fill: #e0574a; } .wg-f-book2 { fill: #f0a93b; } .wg-f-book3 { fill: #3fa6a0; } .wg-f-book4 { fill: #5a73e0; }
+.wg-f-page { fill: #fffdf6; } .wg-s-spine { stroke: #c9a06a; stroke-width: 2; } .wg-s-lines { stroke: #d7c7a6; stroke-width: 1.4; fill: none; }
+.wg-f-tent1 { fill: #fff3e6; } .wg-f-tent2 { fill: var(--wg-arcade); } .wg-f-pennant { fill: #ffc83d; }
+.wg-f-ghost { fill: #ffffff; } .wg-f-eye { fill: #2a2350; }
+.wg-f-joybase { fill: #3a3f86; } .wg-f-joyball { fill: #ef5d7a; }
+.wg-f-lily { fill: #4fae58; } .wg-f-lotus { fill: #f7a6c4; } .wg-f-stone { fill: #c9c3b6; }
+.wg-f-dome { fill: var(--wg-discovery); } .wg-f-slit { fill: #2a2350; opacity: .55; }
+.wg-f-handle { fill: #8a5a33; } .wg-f-lensrim { fill: #4b3f7a; } .wg-f-lens { fill: #cfeeff; opacity: .9; } .wg-f-spark { fill: #ffd34d; }
+.wg-f-compassbg { fill: rgba(255,255,255,.55); } .wg-f-compass { fill: var(--wg-map); } .wg-f-compassn { fill: #e0574a; }
+.wg-s-tower { stroke: var(--wg-wood2); stroke-width: 4; stroke-linecap: round; fill: none; }
+.wg-f-deck { fill: var(--wg-wood); } .wg-f-towerroof { fill: var(--wg-map); } .wg-f-teal { fill: #ffc83d; }
+.wg-s-maproute { stroke: #e0574a; stroke-width: 1.6; fill: none; stroke-dasharray: 2 2; }
+/* each island's own tint on its grass */
+.wg-top-library { filter: hue-rotate(-14deg) saturate(1.05); }
+.wg-top-arcade { filter: hue-rotate(-24deg) saturate(1.1); }
+.wg-top-discovery { filter: hue-rotate(28deg) saturate(.9); }
+.wg-top-map { filter: hue-rotate(18deg); }
+/* mist */
+.wg-f-mist { fill: var(--wg-mist); opacity: .92; } .wg-f-mistpuff { fill: var(--wg-mist); opacity: .85; }
+.wg-island.is-locked .wg-landmark { opacity: .55; }
+
+/* ---------- the island buttons (HTML over the picture) */
+.wg-hits { position: absolute; inset: 0; }
+.wg-isle {
+  position: absolute; transform: translate(-50%, -62%); aspect-ratio: 1.9 / 1;
+  min-width: 64px; min-height: 48px; padding: 0; margin: 0; border: 0; border-radius: 50%;
+  background: transparent; cursor: pointer; color: inherit; -webkit-tap-highlight-color: transparent;
+}
+.wg-isle:focus-visible { outline: 4px solid #ffc83d; outline-offset: 2px; box-shadow: 0 0 0 8px rgba(255,200,61,.35); }
+.wg-sign { position: absolute; left: 50%; top: 100%; transform: translate(-50%, -6%); display: flex; flex-direction: column; align-items: center; pointer-events: none; }
+.wg-sign-board {
+  display: inline-flex; align-items: center; gap: .35em; white-space: nowrap;
+  padding: .28em .7em .3em .5em; border-radius: 12px;
+  background: linear-gradient(180deg, #e9b77c, #c88c52); color: #3a2410;
+  box-shadow: 0 4px 0 #8f5c2c, 0 8px 14px -6px rgba(40,20,0,.45), inset 0 2px 3px rgba(255,255,255,.45);
+  font-size: clamp(11px, 1.45cqi, 19px); line-height: 1.12; transition: transform .25s var(--ua-bounce, cubic-bezier(.3,1.6,.5,1));
+}
+.wg-sign-em { font-size: 1.35em; }
+.wg-sign-txt { display: flex; flex-direction: column; text-align: left; }
+.wg-sign-txt b { font-weight: 900; }
+.wg-sign-txt [lang="ja"] { font-size: .78em; font-weight: 700; opacity: .85; }
+.wg-sign-post { width: 6px; height: .55em; background: #8f5c2c; border-radius: 0 0 3px 3px; }
+.wg-isle:hover .wg-sign-board, .wg-isle:focus-visible .wg-sign-board, .wg-isle.is-sel .wg-sign-board { transform: translateY(-3px) scale(1.06); }
+.wg-isle.is-sel .wg-sign-board { background: linear-gradient(180deg, #ffe08a, #f2b544); box-shadow: 0 4px 0 #b9801f, 0 10px 18px -6px rgba(40,20,0,.5), inset 0 2px 3px rgba(255,255,255,.6); }
+.wg-isle.is-locked .wg-sign-board { background: linear-gradient(180deg, #eef1f7, #cdd4e3); color: #3c4566; box-shadow: 0 4px 0 #98a2bf, 0 8px 14px -6px rgba(20,30,60,.35), inset 0 2px 3px rgba(255,255,255,.7); }
+.wg-tall .wg-sign-board { font-size: clamp(12px, 3.3cqi, 17px); }
+
+/* ---------- Gama-chan */
+.wg-gama { position: absolute; transform: translate(-50%, -78%); pointer-events: none; z-index: 3; }
+.wg-gama .gc-rig { filter: drop-shadow(0 6px 6px rgba(20,40,20,.25)); }
+.wg-bubble {
+  position: absolute; bottom: 92%; left: 50%; transform: translateX(-50%);
+  background: #fff; color: #1d2350; border-radius: 14px; padding: .3em .6em; white-space: nowrap;
+  font-size: clamp(11px, 1.25cqi, 17px); font-weight: 800; line-height: 1.15; text-align: center;
+  box-shadow: 0 6px 14px -6px rgba(20,30,90,.4);
+}
+.wg-bubble::after { content: ''; position: absolute; left: 50%; top: 100%; transform: translateX(-50%); border: 7px solid transparent; border-top-color: #fff; }
+.wg-bubble [lang="ja"] { display: block; font-size: .82em; opacity: .8; }
+.wg-tall .wg-bubble { font-size: clamp(11px, 3cqi, 15px); }
+
+/* ---------- teacher note, signboard */
+.wg-teachernote { margin: .7rem 0 0; padding: .55rem .8rem; border-radius: 14px; font-size: .92rem; background: color-mix(in srgb, #ffc83d 22%, var(--u-card, #fff)); box-shadow: var(--clay-well, none); }
+.wg-board { margin-top: .9rem; padding: .9rem 1rem; border-radius: 20px; background: var(--u-card, #fff); box-shadow: var(--clay-well, inset 0 3px 8px rgba(38,54,120,.13)); scroll-margin: 90px; }
+.wg-board-hint { margin: 0 0 .4rem; font-weight: 800; text-align: center; }
+.wg-legend { list-style: none; margin: 0; padding: 0; display: flex; flex-wrap: wrap; gap: .4rem 1.2rem; justify-content: center; font-size: .9rem; }
+.wg-legend li { display: inline-flex; align-items: center; gap: .4rem; }
+.wg-legend-sw { display: inline-block; width: 34px; height: 10px; border-radius: 6px; }
+.wg-legend-water .wg-legend-sw { background: linear-gradient(90deg, #6fbfe2, #bfe8f8); box-shadow: 0 0 0 3px #9cc98a; }
+.wg-legend-bridge .wg-legend-sw { background: repeating-linear-gradient(90deg, #b07a46 0 5px, #7d522c 5px 7px); }
+.wg-legend-trail .wg-legend-sw { background: radial-gradient(circle, #d8c08b 3px, transparent 3.5px) 0 50% / 12px 10px repeat-x; }
+.wg-board-head { display: flex; align-items: flex-start; gap: .8rem; }
+.wg-board-em { flex: none; display: grid; place-items: center; width: 3.1rem; height: 3.1rem; border-radius: 16px; font-size: 1.8rem; background: color-mix(in srgb, var(--wg-c, #3d5bd9) 22%, #fff); box-shadow: var(--clay-drop, none); }
+.wg-board-home { --wg-c: var(--wg-home); } .wg-board-library { --wg-c: var(--wg-library); } .wg-board-arcade { --wg-c: var(--wg-arcade); }
+.wg-board-rivers { --wg-c: var(--wg-rivers); } .wg-board-discovery { --wg-c: var(--wg-discovery); } .wg-board-map { --wg-c: var(--wg-map); }
+.wg-board { border-top: 6px solid var(--wg-c, transparent); }
+.wg-board-head > div { flex: 1; min-width: 0; }
+.wg-board-title { margin: 0; font-size: 1.3rem; font-weight: 900; }
+.wg-board-tag { margin: .2rem 0 0; opacity: .88; }
+.wg-board-tag [lang="ja"], .wg-status [lang="ja"], .wg-mistnote [lang="ja"], .wg-conn-why [lang="ja"], .wg-board-hint [lang="ja"], .wg-teachernote [lang="ja"] { display: block; font-size: .9em; opacity: .85; }
+.wg-close { flex: none; }
+.wg-mistnote { margin: .7rem 0 0; padding: .6rem .8rem; border-radius: 14px; background: linear-gradient(180deg, #f4f7fb, #e3e9f4); color: #33406a; font-weight: 700; }
+.wg-mistnote.is-teacher { background: color-mix(in srgb, #ffc83d 20%, #fff); color: #4a3a10; }
+.wg-status { margin: .6rem 0 0; font-weight: 700; }
+.wg-links { display: flex; flex-wrap: wrap; gap: .5rem; margin-top: .75rem; }
+.wg-link .wg-ja { font-size: .85em; opacity: .85; margin-left: .2rem; }
+.wg-conns { margin-top: .9rem; }
+.wg-conns h4 { margin: 0 0 .35rem; font-size: 1rem; }
+.wg-conns h4 .wg-ja { font-size: .85em; opacity: .75; margin-left: .3rem; }
+.wg-conns ul { list-style: none; margin: 0; padding: 0; display: grid; gap: .45rem; grid-template-columns: repeat(auto-fill, minmax(min(100%, 17rem), 1fr)); }
+.wg-conn-li { display: flex; gap: .5rem; padding: .5rem .6rem; border-radius: 14px; background: color-mix(in srgb, var(--u-paper, #f5f7ff) 70%, transparent); box-shadow: var(--clay-well, none); }
+.wg-conn-ic { font-size: 1.2rem; }
+.wg-conn-kind { font-weight: 800; font-size: .85rem; opacity: .8; }
+.wg-conn-kind [lang="ja"] { display: none; }
+.wg-conn-go { border: 0; background: none; padding: .15rem .1rem; font: inherit; font-weight: 900; color: inherit; text-decoration: underline; text-underline-offset: 3px; cursor: pointer; min-height: 32px; }
+.wg-conn-go:focus-visible { outline: 3px solid #ffc83d; border-radius: 6px; }
+.wg-conn-why { display: block; font-size: .9rem; margin-top: .1rem; }
+
+/* ---------- classroom projector: bigger signs, bigger board, no hover-only info */
+.wg-projector .wg-sign-board { font-size: clamp(14px, 1.75cqi, 26px); }
+.wg-projector .wg-bubble { font-size: clamp(14px, 1.5cqi, 22px); }
+.wg-projector .wg-board { font-size: 1.15rem; }
+.wg-projector .wg-board-title { font-size: 1.7rem; }
+.wg-projector .wg-title { font-size: clamp(1.7rem, 3.6cqi, 2.8rem); }
+
+/* ---------- motion (Effects on and no reduce motion) */
+@media (prefers-reduced-motion: no-preference) {
+  html.ua-juice .wg-root:not(.wg-still) .wg-gama { transition: left .9s cubic-bezier(.45,.05,.3,1), top .9s cubic-bezier(.45,.05,.3,1); }
+  html.ua-juice .wg-root:not(.wg-still) .wg-s-flow { animation: wg-flow 2.8s linear infinite; }
+  html.ua-juice .wg-root:not(.wg-still) .wg-clouds { animation: wg-drift 18s ease-in-out infinite alternate; }
+  html.ua-juice .wg-root:not(.wg-still) .wg-mist-puffs { animation: wg-mist 7s ease-in-out infinite alternate; }
+  html.ua-juice .wg-root:not(.wg-still) .wg-sparkle { animation: wg-twinkle 2.4s ease-in-out infinite; transform-box: fill-box; transform-origin: center; }
+  html.ua-juice .wg-root:not(.wg-still) .wg-ghost { animation: wg-bob 3.2s ease-in-out infinite; }
+  html.ua-juice .wg-root:not(.wg-still) .wg-island.is-active .wg-landmark { animation: wg-hop .5s var(--ua-bounce, cubic-bezier(.3,1.6,.5,1)) 1; }
+  html.ua-juice .wg-root:not(.wg-still) .wg-bubble { animation: wg-pop .35s var(--ua-bounce, cubic-bezier(.3,1.6,.5,1)); }
+}
+@keyframes wg-flow { to { stroke-dashoffset: -40; } }
+@keyframes wg-drift { from { transform: translateX(-14px); } to { transform: translateX(14px); } }
+@keyframes wg-mist { from { transform: translateX(-6px); opacity: .75; } to { transform: translateX(6px); opacity: 1; } }
+@keyframes wg-twinkle { 0%, 100% { opacity: .5; transform: scale(.8); } 50% { opacity: 1; transform: scale(1.15); } }
+@keyframes wg-bob { 0%, 100% { transform: translate(46px, -22px); } 50% { transform: translate(46px, -28px); } }
+@keyframes wg-hop { 0% { transform: translateY(0); } 40% { transform: translateY(-8px); } 100% { transform: translateY(0); } }
+@keyframes wg-pop { from { transform: translateX(-50%) scale(.6); opacity: 0; } to { transform: translateX(-50%) scale(1); opacity: 1; } }
+/* Gama-chan holds still when the effects are off (his rig's own CSS already stops for reduce motion) */
+html:not(.ua-juice) .wg-gama .gc-rig *, .wg-still .wg-gama .gc-rig * { animation: none !important; }
+
+@media (max-width: 520px) {
+  .wg-root { border-radius: 22px; margin-inline: -.2rem; }
+  .wg-board-head { gap: .55rem; }
+  .wg-board-em { width: 2.6rem; height: 2.6rem; font-size: 1.5rem; }
+  .wg-links .u-btn { flex: 1 1 100%; justify-content: center; }
+}
+
+/* near the map's edges the bubble leans inwards, so it is never cut off */
+.wg-gama.is-left .wg-bubble { left: 0; transform: none; }
+.wg-gama.is-left .wg-bubble::after { left: 24px; }
+.wg-gama.is-right .wg-bubble { left: auto; right: 0; transform: none; }
+.wg-gama.is-right .wg-bubble::after { left: auto; right: 16px; transform: none; }
+@media (prefers-reduced-motion: no-preference) {
+  html.ua-juice .wg-root:not(.wg-still) .wg-gama.is-left .wg-bubble,
+  html.ua-juice .wg-root:not(.wg-still) .wg-gama.is-right .wg-bubble { animation-name: wg-pop-side; }
+}
+@keyframes wg-pop-side { from { transform: scale(.6); opacity: 0; } to { transform: scale(1); opacity: 1; } }

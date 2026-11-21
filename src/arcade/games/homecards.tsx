@@ -1,7 +1,7 @@
 /* ⚡ Home's 🎮 Fun Zone card and 🏆 Join live quiz bar, without the games behind them (speed audit, 15 Nov 2026).
    They look exactly as before; the Fun Zone (all its arcade games) and the live quiz player download when a child
    taps Play / Join, and start downloading in the background as soon as a finger touches the button. */
-import { lazy, Suspense, useState } from 'react';
+import { lazy, Suspense, useEffect, useState } from 'react';
 import { useLocks } from '../lib/locks';
 import { go } from '../lib/router';
 import { sectionOpenForClass } from '../lib/sections';
@@ -20,10 +20,27 @@ const JOIN_CSS = `.lq-joinbar{ margin:.6rem 0; }
 .lq-joinbtn{ width:100%; font-size:1.15rem!important; padding:.8rem 1rem!important; background:linear-gradient(90deg,#FFC83D,#FF8A3D)!important; color:#16203F!important; }
 .lq-joinbtn .u-small{ margin-left:.4rem; opacity:.85; }`;
 
+type FzLocks = { teacher: boolean; isOpen: (id: string) => boolean; rows: Record<string, any> };
+/** the grades whose Fun Zone this person may play now (teacher: all; students: open grade + open Fun section) */
+export const funZoneGrades = (L: FzLocks): [string, string][] => FZ_GRADES.filter(([g]) => L.teacher || (L.isOpen(g) && sectionOpenForClass(L as any, g, 'Fun')));
+
+/** 🗺️ World Gateway (Nov 2026): open the SAME Fun Zone this card opens, from elsewhere on Home (never a second copy) */
+export const OPEN_FUNZONE_EVENT = 'ua-open-funzone';
+export function openFunZone(): void {
+  void loadFZ();
+  try { window.dispatchEvent(new Event(OPEN_FUNZONE_EVENT)); } catch { /* ignore */ }
+}
+
 /** 🎮 the Fun Zone card on Home */
 export function FunZoneCard() {
   const L = useLocks(); const [open, setOpen] = useState(false);
-  const grades = FZ_GRADES.filter(([g]) => L.teacher || (L.isOpen(g) && sectionOpenForClass(L, g, 'Fun')));
+  const grades = funZoneGrades(L);
+  const canPlay = !L.ready || grades.length > 0;
+  useEffect(() => {
+    const f = () => { if (canPlay) setOpen(true); };
+    window.addEventListener(OPEN_FUNZONE_EVENT, f);
+    return () => window.removeEventListener(OPEN_FUNZONE_EVENT, f);
+  }, [canPlay]);
   const card = (busy: boolean) => (
     <div className="fz-card"><div><b>🎮 Fun Zone</b> <span className="u-small">no code needed</span><p className="u-small">{FUN_GAME_COUNT} arcade games. Answer English questions to play! <span lang="ja">英語に答えてゲームで遊ぼう！</span></p></div><button className="u-btn u-main" onPointerDown={() => { void loadFZ(); }} onClick={() => setOpen(true)} disabled={busy}>{busy ? 'Loading…' : 'Play ▶'}</button></div>
   );
