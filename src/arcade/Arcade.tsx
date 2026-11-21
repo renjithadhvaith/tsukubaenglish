@@ -2,7 +2,9 @@ import React, { useEffect, lazy, Suspense } from 'react';
 import './arcade.css';
 import { injectHomeStyles } from './homestyles';
 import { SettingsProvider } from './lib/settings';
-import { LocksProvider } from './lib/locks';
+import { LocksProvider, useLocks } from './lib/locks';
+import { universeVisible } from './lib/universeVis';
+import { useStudentPreview } from './lib/view';
 import { useRoute } from './lib/router';
 import { gradeOf } from './lib/core';
 import { Header, Footer } from './components/shell';
@@ -27,6 +29,17 @@ import { startJuice } from './lib/juice';
 injectHomeStyles(); /* 🎨 every stylesheet Home relied on, in the old order (homestyles.ts). Called, not just imported: package.json says sideEffects:false, so a bare import is dropped from the build. */
 startTown(); startAppMode(); startJuice();
 
+/** 🌌 21 Nov 2026: the Learning Universe is teacher-only unless the teacher opened it for everyone (a typed #/universe link too) */
+function UniverseGate({ children }: { children: React.ReactNode }) {
+  const L = useLocks(); const pv = useStudentPreview();
+  if (L && !L.ready) return <Loading />;
+  if (!universeVisible(L, pv)) return (
+    <section className="u-lock"><div className="u-lock-ic" aria-hidden="true">🌌</div><h1>Tsukuba Learning Universe</h1>
+      <p className="u-lead">Your teacher has not opened this yet.<br /><span lang="ja">先生がまだ開けていません。</span></p></section>
+  );
+  return <>{children}</>;
+}
+
 function Shell() {
   const parts = useRoute(); const [a, b, c] = parts; const path = parts.join('/');
   useEffect(() => { window.scrollTo(0, 0); }, [path]);
@@ -37,8 +50,8 @@ function Shell() {
   else if (a === 'account') page = <Account />;
   else if (a === 'stats') page = <TeacherStats />;
   else if (a === 'numbers') page = <LittleNumberWorld />;
-  else if (a === 'universe') page = <LearningUniversePage initialView="universe" />;
-  else if (a === 'microscope') page = <LearningUniversePage initialView="microscope" initialDiscoveryId={b || null} />;
+  else if (a === 'universe') page = <UniverseGate><LearningUniversePage initialView="universe" /></UniverseGate>;
+  else if (a === 'microscope') page = <UniverseGate><LearningUniversePage initialView="microscope" initialDiscoveryId={b || null} /></UniverseGate>;
   else if (a === 'daily' && b && gradeOf(b)) page = <Daily gid={b} />;
   else if (gradeOf(a)) page = !b ? <GradePage gid={a} /> : !c ? <UnitPage gid={a} uid={b} /> : <GamePage gid={a} uid={b} game={c} />;
   else page = <Home />;

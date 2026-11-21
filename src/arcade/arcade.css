@@ -416,3 +416,38 @@ html.ua-tv .u-opt{ min-height:7.5rem; }
    games/sentences.css `.u-btn.u-main{ margin:0 }`, which loaded later and pushed Start to the left. */
 .u-start.u-start > .u-btn.u-btn{ display:flex; width:fit-content; margin:1rem auto 0; justify-content:center; align-items:center; }
 .u-start.u-start > .u-row{ justify-content:center; }
+
+/* ===== 21 Nov 2026 fixes ===== */
+/* 🏠 "Home" in the top bar is a real button on every page (it was plain text on Home) */
+.u-top .u-crumbs .ua-homecrumb{ cursor:pointer; text-decoration:none; font-weight:800; color:var(--u-ink); background:color-mix(in srgb, var(--u-soft, #EEF3FF) 85%, transparent);
+  border:2px solid transparent; border-radius:999px; padding:.35rem .8rem; transition:transform .12s, background-color .15s; }
+.u-top .u-crumbs .ua-homecrumb:hover{ background:var(--u-soft, #EEF3FF); border-color:color-mix(in srgb, var(--u-ink) 25%, transparent); }
+.u-top .u-crumbs .ua-homecrumb:active{ transform:translateY(2px); }
+
+/* 🌓 dark themes: light tiles behind the moving picture strip, so dark icons (abc, ♫) stay visible */
+:root{ --ua-tilebg:var(--u-card); }
+@media (prefers-color-scheme: dark){ :root:not([data-theme="light"]){ --ua-tilebg:#E9EEFF; } }
+:root[data-theme="dark"], html.ua-town-dark{ --ua-tilebg:#E9EEFF; }
+html.ua-home .ua-pstrip-tile{ background:var(--ua-tilebg); }
+
+/* 📖 Word of the Day: the word sits on a white tile with dark text in every theme (it was white-on-grey in dark themes) */
+.u-wod .ua-wod-art{ background:#FFFFFF!important; box-shadow:inset 0 0 0 2px rgba(22,32,63,.08), 0 10px 22px -14px rgba(0,0,0,.55)!important; }
+.u-wod .ua-wod-art, .u-wod .ua-wod-art .u-pic, .u-wod .ua-wod-art .u-txt, .u-wod .ua-wod-art *{ color:#16203F!important; }
+
+/* 🔘 buttons on the bright gradient Home cards stay readable in dark themes (the 🔬 Mysteries button was dark-on-dark) */
+.fz-card .u-btn:not(.u-main){ background:#FFFFFF!important; color:#16203F!important; }
+.fz-card .u-btn:not(.u-main) *{ color:#16203F; }
+
+/* 🎨 the look picker (🌓 button): a menu to jump straight to any theme or town */
+.ua-skinwrap{ position:relative; display:inline-flex; }
+.ua-skinmenu{ position:absolute; right:0; top:calc(100% + 8px); z-index:2147482000; width:min(19rem, 92vw); max-height:min(70vh, 34rem); overflow:auto;
+  background:var(--u-card); color:var(--u-ink); border:3px solid var(--u-line); border-radius:18px; box-shadow:0 8px 0 var(--u-shade), 0 20px 40px -20px rgba(0,0,0,.5);
+  padding:.5rem; display:grid; grid-template-columns:1fr 1fr; gap:.35rem; }
+.ua-skinmenu h3{ grid-column:1 / -1; margin:.2rem .3rem .1rem; font:800 .8rem var(--u-body); letter-spacing:.06em; text-transform:uppercase; color:var(--u-muted); }
+.ua-skinopt{ font:700 .92rem var(--u-body); color:var(--u-ink); background:var(--u-soft, #EEF3FF); border:2px solid transparent; border-radius:12px; padding:.45rem .5rem;
+  display:flex; align-items:center; gap:.4rem; text-align:left; cursor:pointer; line-height:1.15; }
+.ua-skinopt .ua-skinic{ font-family:var(--u-emoji); font-size:1.3rem; flex:none; }
+.ua-skinopt small{ display:block; font-weight:600; font-size:.72rem; color:var(--u-muted); }
+.ua-skinopt:hover{ border-color:color-mix(in srgb, var(--u-ink) 30%, transparent); }
+.ua-skinopt[aria-checked="true"]{ border-color:#4C6EF5; background:color-mix(in srgb, #4C6EF5 18%, var(--u-card)); }
+html.ua-tv .ua-skinmenu{ width:min(26rem, 92vw); }
