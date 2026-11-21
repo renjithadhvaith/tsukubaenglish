@@ -3,7 +3,7 @@
    A. Baby Explorer 🐰 (ages 2–3, 1–10, gentle adaptive progression, zero timers/failure)
    B. Grade 3 English Explorer 🎒 ("How many? Let's count and play.", 1–20, classroom TV & pair practice) */
 
-import React, { useCallback, useEffect, useMemo, useState } from 'react';
+import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import type { GameCtx } from './types';
 import { go } from '../lib/router';
 import {
@@ -137,10 +137,25 @@ function NumberWorldCore({ ctx, mode, fixedActivity, defaultCategory, force2D = 
   /* 👆 21 Nov 2026: a child can tap the empty coach first, then its number */
   const [selectedTrainSlot, setSelectedTrainSlot] = useState<number | null>(null);
 
-  // Warm Kokoro voice pack on mount & clean up audio/SFX on unmount
+  /* Every delayed voice line or cheer of this screen goes through later(): all of them are cancelled when the screen
+     closes, so none runs on a page that is gone (CI, PR #35: a 180 ms round prompt fired after the test page had been
+     torn down and failed the run with "window is not defined"). */
+  const timersRef = useRef<Set<number>>(new Set());
+  const later = useCallback((fn: () => void, ms: number) => {
+    const id = window.setTimeout(() => {
+      timersRef.current.delete(id);
+      fn();
+    }, ms);
+    timersRef.current.add(id);
+  }, []);
+
+  // Warm Kokoro voice pack on mount & clean up timers/audio/SFX on unmount
   useEffect(() => {
     nwWarmVoicePack();
+    const timers = timersRef.current;
     return () => {
+      timers.forEach((id) => window.clearTimeout(id));
+      timers.clear();
       nwStopAudio();
       stopNwSfx();
     };
@@ -162,13 +177,13 @@ function NumberWorldCore({ ctx, mode, fixedActivity, defaultCategory, force2D = 
       if (r.activity === 'baby_train') {
         // Gentle train whistle first, then Kokoro train/coach prompt (NEVER speaks "stars"!)
         nwSfx.trainStart();
-        window.setTimeout(() => nwSpeakTrainStart(r.train?.variant ?? 'order', true), 420);
+        later(() => nwSpeakTrainStart(r.train?.variant ?? 'order', true), 420);
       } else if (r.activity === 'g3_train') {
         nwSfx.trainStart();
         if (r.train?.variant === 'listen' && r.train.listenTarget) {
-          window.setTimeout(() => nwSpeakNumber(r.train!.listenTarget!, false), 420);
+          later(() => nwSpeakNumber(r.train!.listenTarget!, false), 420);
         } else {
-          window.setTimeout(() => nwSpeakTrainStart(r.train?.variant ?? 'order', false), 420);
+          later(() => nwSpeakTrainStart(r.train?.variant ?? 'order', false), 420);
         }
       } else if (r.activity === 'how_many' || r.activity === 'shape_counter' || r.activity === 'qa_challenge') {
         nwSpeakHowMany(r.activity === 'qa_challenge' && !r.qaWithNoun ? undefined : r.targetKind, slow);
@@ -184,7 +199,7 @@ function NumberWorldCore({ ctx, mode, fixedActivity, defaultCategory, force2D = 
         nwSpeakHowMany(r.targetKind, slow);
       }
     },
-    [audioOn],
+    [audioOn, later],
   );
 
   const startNewRound = useCallback(
@@ -220,9 +235,9 @@ function NumberWorldCore({ ctx, mode, fixedActivity, defaultCategory, force2D = 
       setRevealed(false);
       setSelectedTrainNum(null);
       setSelectedTrainSlot(null);
-      window.setTimeout(() => speakRoundPrompt(next), 180);
+      later(() => speakRoundPrompt(next), 180);
     },
-    [babyMax, babyOptions, g3Max, g3Options, category, difficulty, trainVariant, speakRoundPrompt],
+    [babyMax, babyOptions, g3Max, g3Options, category, difficulty, trainVariant, speakRoundPrompt, later],
   );
 
   // Start initial round immediately on mount (Baby Explorer or relocated Grade 3 unit activity)
@@ -252,17 +267,17 @@ function NumberWorldCore({ ctx, mode, fixedActivity, defaultCategory, force2D = 
       nwSfx.trainFinish();
       if (audioOn) {
         // Space softly so the gentle bell finishes before Kokoro praise (NEVER speaks "stars"!)
-        window.setTimeout(() => nwSpeakTrainComplete(r.train?.length ?? r.targetCount, r.mode === 'baby'), 380);
+        later(() => nwSpeakTrainComplete(r.train?.length ?? r.targetCount, r.mode === 'baby'), 380);
       }
     } else if (r.activity === 'feed_animal' && r.animal) {
       nwSfx.animalHappy(r.animal);
       if (audioOn) {
-        window.setTimeout(() => nwSpeakQuantity(r.targetKind, r.targetCount, { slow: true, praise: true }), 420);
+        later(() => nwSpeakQuantity(r.targetKind, r.targetCount, { slow: true, praise: true }), 420);
       }
     } else {
       nwSfx.success();
       if (audioOn) {
-        window.setTimeout(() => nwSpeakQuantity(r.targetKind, r.targetCount, { slow: r.mode === 'baby', praise: true }), 260);
+        later(() => nwSpeakQuantity(r.targetKind, r.targetCount, { slow: r.mode === 'baby', praise: true }), 260);
       }
     }
     if (r.mode === 'baby') {
@@ -335,7 +350,7 @@ function NumberWorldCore({ ctx, mode, fixedActivity, defaultCategory, force2D = 
     }
 
     if (res.isComplete && (round.activity === 'count_together' || round.activity === 'pop_count' || round.activity === 'treasure_hunt')) {
-      window.setTimeout(() => {
+      later(() => {
         celebrateWin({ ...round, items: res.items }, `${formatQuantity(round.targetKind, round.targetCount)}! Well done!`);
       }, 420);
     }
@@ -409,7 +424,7 @@ function NumberWorldCore({ ctx, mode, fixedActivity, defaultCategory, force2D = 
 
     if (numToPlace === expected) {
       nwSfx.trainChug();
-      if (audioOn) window.setTimeout(() => nwSpeakNumber(numToPlace, round.mode === 'baby'), 140);
+      if (audioOn) later(() => nwSpeakNumber(numToPlace, round.mode === 'baby'), 140);
       const nextSlots = round.train.slots.slice();
       nextSlots[slotIdx] = numToPlace;
       const nextTray = round.train.tray.filter((x) => x !== numToPlace);
@@ -419,7 +434,7 @@ function NumberWorldCore({ ctx, mode, fixedActivity, defaultCategory, force2D = 
       setSelectedTrainNum(null);
       setSelectedTrainSlot(null);
       if (nextSlots.every((s) => s !== null)) {
-        window.setTimeout(
+        later(
           () => celebrateWin(updated, `Choo-choo! All ${nextTrain.length} coaches are in order! Well done!`),
           360,
         );
@@ -732,7 +747,7 @@ function NumberWorldCore({ ctx, mode, fixedActivity, defaultCategory, force2D = 
               onMascotTap={(animalKind) => {
                 nwSfx.animalHappy(animalKind);
                 if (audioOn) {
-                  window.setTimeout(() => nwSpeakSequence([animalKind], { rate: 0.86 }), 260);
+                  later(() => nwSpeakSequence([animalKind], { rate: 0.86 }), 260);
                 }
               }}
               classroom={classroomDisplay}
@@ -892,7 +907,7 @@ function NumberWorldCore({ ctx, mode, fixedActivity, defaultCategory, force2D = 
                   force2D={use2D}
                   onCoachTap={(num) => {
                     nwSfx.coachBounce();
-                    if (audioOn) window.setTimeout(() => nwSpeakNumber(num, true), 90);
+                    if (audioOn) later(() => nwSpeakNumber(num, true), 90);
                   }}
                   onSlotPlace={(idx, directNum) => handleTrainSlotClick(idx, directNum)}
                   selectedSlot={selectedTrainSlot}
