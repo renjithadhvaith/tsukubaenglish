@@ -4,7 +4,7 @@
    personal weaknesses; the skill page shows history and honest game evidence. */
 import { describe, expect, it, vi } from 'vitest';
 import { render, screen, fireEvent, cleanup } from '@testing-library/react';
-import { MasteryTab } from './RadarMastery';
+import { MasteryTab } from './RadarMastery.tsx'; /* 25 Nov 2026: explicit .tsx for Windows case-insensitive fs */
 import { loadBook, assess } from './radarMastery';
 
 vi.mock('../lib/speech', () => ({ say: () => {} }));

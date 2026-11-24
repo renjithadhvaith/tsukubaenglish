@@ -3,7 +3,7 @@
    session is recorded in the student's own namespace. Also: a student with recurring mistakes sees the honest assessment. */
 import { describe, expect, it, vi } from 'vitest';
 import { render, screen, fireEvent, within, cleanup } from '@testing-library/react';
-import { HeadCoachTab } from './RadarHeadCoach';
+import { HeadCoachTab } from './RadarHeadCoach.tsx'; /* 25 Nov 2026: explicit .tsx for Windows case-insensitive fs */
 import { loadCoach } from './radarHeadCoach';
 
 vi.mock('../lib/speech', () => ({ say: () => {} }));

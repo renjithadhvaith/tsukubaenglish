@@ -38,8 +38,9 @@ import { FamilyTree, RepeatNote } from './RadarTree';
 import { LabTab, ThreatTab, NemesisTab, ProgressTab } from './RadarGrow';
 import { syncSoon, syncOn, onSync } from './radarSync';
 import { buildRecords, saveRecords, logGame, archiveAdd, compactGame, pgnOf, today as todayStr } from './radarMemory';
-import { HeadCoachTab } from './RadarHeadCoach';
-import { MasteryTab } from './RadarMastery';
+/* 25 Nov 2026: explicit .tsx so Windows (case-insensitive) does not pick radarHeadCoach.ts / radarMastery.ts first */
+import { HeadCoachTab } from './RadarHeadCoach.tsx';
+import { MasteryTab } from './RadarMastery.tsx';
 import { loadCoach } from './radarHeadCoach';
 import { radarPrefix, profileOwner, COACH_KEYS, type LinkKind } from './radarHeadCoach';
 import { labelFor as labelOf } from './engine';

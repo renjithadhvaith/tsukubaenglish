@@ -10,7 +10,7 @@ import { Board, uci, sqName } from '../games/chess';
 import { RadarBoard } from '../games/RadarBoard';
 import { LABEL_INFO } from '../games/coach';
 import { analyseCandidate } from '../games/radarThink';
-import { TaskPlayer } from '../games/RadarHeadCoach';
+import { TaskPlayer } from '../games/RadarHeadCoach.tsx'; /* 25 Nov 2026: explicit .tsx for Windows case-insensitive fs */
 import { SKILL_BY_ID, STATUS_INFO, assess, loadBook } from '../games/radarMastery';
 import { say } from '../lib/speech';
 import { compile, type Compiled } from './lessonScript';
