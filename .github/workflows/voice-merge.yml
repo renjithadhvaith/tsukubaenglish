@@ -9,6 +9,7 @@ name: Voice list repair
 on:
   push:
     branches: [main]
+    paths: ['public/voice/**'] # 25 Nov 2026: only when voice files change (it ran on every upload)
   workflow_dispatch:
 
 permissions:
