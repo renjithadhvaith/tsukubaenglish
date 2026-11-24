@@ -26,7 +26,10 @@ import { openTsunagiDay } from '../components/tsunagiday/open';
 
 beforeEach(() => { who.teacher = false; who.universeRow = { enabled: false }; who.preview = false; who.open = ['g5', 'g5/u1']; });
 afterEach(() => { cleanup(); localStorage.clear(); sessionStorage.clear(); vi.clearAllMocks(); location.hash = ''; });
-/* the world is shown in one reveal once its first frame is ready (here: the plain paper sheet, as jsdom has no canvas) */
+/* 25 Nov 2026: Updated comment for pop-up book intro order — when a 2D canvas is present on the first visit in a
+   session, the world unfolds first (`data-intro="world"`) and the title/signs/bubble follow (`data-intro="words"` →
+   `"done"`). Here in jsdom (`createStage: () => null`, plain paper sheet), there is no canvas fold so `data-intro`
+   goes straight to `"done"` as soon as `data-ready="1"`. Full canvas intro order is tested in gatewayAtomicReveal.test.tsx. */
 const shown = () => waitFor(() => expect(screen.getByTestId('world-gateway').dataset['ready']).toBe('1'));
 
 describe('🗺️ World Gateway (the entrance of the Learning Universe)', () => {
@@ -155,10 +158,19 @@ describe('🗺️ World Gateway (the entrance of the Learning Universe)', () => 
     expect(screen.getByTestId('world-gateway').dataset['layout']).toBe('wide');
   });
 
-  it('dark theme re-lights the same world at dusk', () => {
+  it('dark theme re-lights the same world at dusk, and narrow screens switch to the tall phone layout', () => {
     document.documentElement.setAttribute('data-theme', 'dark');
-    const { container } = render(<WorldGateway />);
-    expect(container.querySelector('.wg-root')!.className).toContain('wg-dusk');
-    act(() => { document.documentElement.removeAttribute('data-theme'); });
+    const origClientWidth = Object.getOwnPropertyDescriptor(HTMLElement.prototype, 'clientWidth');
+    Object.defineProperty(HTMLElement.prototype, 'clientWidth', { configurable: true, get: () => 390 });
+    try {
+      const { container } = render(<WorldGateway />);
+      const root = screen.getByTestId('world-gateway');
+      expect(container.querySelector('.wg-root')!.className).toContain('wg-dusk');
+      expect(root.dataset['layout']).toBe('tall');
+    } finally {
+      if (origClientWidth) Object.defineProperty(HTMLElement.prototype, 'clientWidth', origClientWidth);
+      else delete (HTMLElement.prototype as any).clientWidth;
+      act(() => { document.documentElement.removeAttribute('data-theme'); });
+    }
   });
 });

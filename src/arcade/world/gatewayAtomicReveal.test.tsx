@@ -14,38 +14,88 @@ function defer<T>(): Deferred<T> {
 
 const mockState = {
   stageEnabled: true,
+  folding: true,
+  renderCalls: 0,
   renderBaseCalls: 0,
   renderLiveCalls: 0,
+  setOpenCalls: [] as Array<{ open: boolean; opts: any }>,
   tasksRun: 0,
   totalTasks: 3,
-  pauseLastTask: false,
-  lastTaskGate: null as Deferred<void> | null,
+  lockedIds: ['rivers', 'discovery', 'map'] as string[],
 };
 
-const createFakeStage = () => ({
-  pieces: [] as any[],
-  t: 0,
-  sway: false,
-  under: null as any,
-  live: null as any,
-  over: null as any,
-  setOpen: vi.fn(),
-  folding: () => false,
-  settled: () => true,
-  update: vi.fn(),
-  render: vi.fn(),
-  renderBase: vi.fn(() => { mockState.renderBaseCalls++; }),
-  renderLive: vi.fn(() => { mockState.renderLiveCalls++; }),
-  invalidate: vi.fn(),
-  resize: vi.fn(),
-  pop: vi.fn(),
-  buildMs: () => 12,
+const makeFakePiece = (group: string | null, z: number, live = false) => ({
+  group,
+  z,
+  x: 0,
+  y: 0,
+  yaw: 0,
+  cy: 1,
+  jit: 0,
+  live,
+  rider: null as any,
+  pending: false,
+  wait: 0,
+  spring: {
+    p: 0,
+    target: 0,
+    atRest: true,
+    reset(v: number) { this.p = v; this.target = v; this.atRest = true; },
+    set(v: number) { this.target = v; this.atRest = this.p === v; },
+    step() { this.p = this.target; this.atRest = true; },
+  },
 });
+
+const createFakeStage = () => {
+  const pieces = [
+    makeFakePiece(null, -18),
+    makeFakePiece('home', -10),
+    makeFakePiece('library', -4),
+    makeFakePiece('rivers', 6),
+  ];
+  return {
+    pieces,
+    t: 0,
+    sway: false,
+    under: null as any,
+    live: null as any,
+    over: null as any,
+    setOpen: vi.fn((open: boolean, opts: any = {}) => {
+      mockState.setOpenCalls.push({ open, opts });
+      for (const p of pieces) {
+        if (opts.instant) {
+          p.pending = false;
+          p.spring.reset(open ? 1 : 0);
+        } else {
+          p.pending = true;
+          mockState.folding = true;
+        }
+      }
+    }),
+    initFoldBase: vi.fn(),
+    stepSharpUpgrade: vi.fn(() => true),
+    folding: () => mockState.folding,
+    settled: () => !mockState.folding,
+    update: vi.fn((dt: number) => {
+      for (const p of pieces) {
+        if (p.pending) { p.pending = false; p.spring.reset(1); }
+      }
+      if (dt > 0) mockState.folding = false;
+    }),
+    render: vi.fn(() => { mockState.renderCalls++; }),
+    renderBase: vi.fn(() => { mockState.renderBaseCalls++; }),
+    renderLive: vi.fn(() => { mockState.renderLiveCalls++; }),
+    invalidate: vi.fn(),
+    resize: vi.fn(),
+    pop: vi.fn(),
+    buildMs: () => 12,
+  };
+};
 
 vi.mock('../lib/locks', () => ({
   useLocks: () => ({
     ready: true, teacher: false, online: false, cloud: true,
-    rows: { 'home#universe': { id: 'home#universe', enabled: false, open_until: null } },
+    rows: { 'home#universe': { id: 'home#universe', enabled: mockState.lockedIds.includes('rivers'), open_until: null } },
     isOpen: (id: string) => ['g5', 'g5/u1'].includes(id),
   }),
 }));
@@ -64,20 +114,29 @@ vi.mock('./tsukubaWorld', () => ({
     dusk: { ground: '#a6a6bc', shadow: '#2a2a64', grade: 'none' },
   },
   poseGama: vi.fn(),
-  buildWorld: (_S: any, _LY: any, opts: any) => {
+  buildWorld: (S: any, _LY: any, opts: any) => {
+    const tsunagi = S.piece ? null : { x: 1, z: -9.4, y: 0, yaw: 0.1, cy: Math.cos(0.1), live: true };
     const tasks = Array.from({ length: mockState.totalTasks }, (_, idx) => () => {
       mockState.tasksRun = idx + 1;
     });
     return {
       tasks,
-      gama: { x: 0, z: 0, want: 'front', view: 'front', face: 1, walked: 0, gait: 0 },
+      gama: { x: 0, z: 0, hopY: 0, want: 'front', view: 'front', face: 1, walked: 0, gait: 0 },
+      tsunagi,
       lanterns: [],
       tsunagiLoaded: !!opts?.tsunagi,
     };
   },
 }));
 
-import { WorldGateway, isGatewayReady } from './WorldGateway';
+import {
+  INTRO_DANCE_START,
+  INTRO_SEEN_KEY,
+  INTRO_TOTAL,
+  INTRO_WORDS_START,
+  WorldGateway,
+  isGatewayReady,
+} from './WorldGateway';
 import { DEST_IDS } from './gatewayDestinations';
 
 /* Controllable Image constructor so we can delay onload/decode or trigger onerror deterministically */
@@ -127,27 +186,47 @@ function installControllableImage() {
 
 beforeEach(() => {
   mockState.stageEnabled = true;
+  mockState.folding = false;
+  mockState.renderCalls = 0;
   mockState.renderBaseCalls = 0;
   mockState.renderLiveCalls = 0;
+  mockState.setOpenCalls = [];
   mockState.tasksRun = 0;
   mockState.totalTasks = 3;
+  mockState.lockedIds = [];
+  localStorage.clear();
+  sessionStorage.clear();
+  document.documentElement.classList.add('ua-juice');
   installControllableImage();
 });
 
 afterEach(() => {
   cleanup();
+  localStorage.clear();
+  sessionStorage.clear();
+  document.documentElement.removeAttribute('data-theme');
+  document.getElementById('ua-juice-css')?.remove();
   (globalThis as any).Image = OriginalImage;
+  delete (window as any).__papercraft;
   vi.clearAllMocks();
 });
 
-describe('📖 World Gateway — Atomic Papercraft Closed-Book Reveal', () => {
-  it('1, 3, 4: hides title, map, all signboards, Gama-chan and Tsunagi behind the closed book until Tsunagi loads+decodes and the renderer confirms readiness', async () => {
+/* 25 Nov 2026: Updated intentionally from the old "everything appears at once" reveal to the new pop-up book intro order:
+   1. Closed book still conceals everything until Tsunagi loads+decodes and every card is printed (zero flash/layout shift).
+   2. On first open in a session, the paper world unfolds first (`data-ready="1"`, `data-intro="world"`) with title,
+      signboards and Gama-chan's bubble kept hidden (mounted in the DOM, `tabIndex={-1}` so keyboard focus skips them).
+   3. Gama-chan frog-hops along the footpath & Tsunagi bounces beside her farmhouse, then words/signs/bubble pop in
+      (`data-intro="words"` -> `"done"`). Repeat opens in the session, tap-to-skip, and reduced motion / Effects off
+      skip straight to the standing world (`data-intro="done"`). */
+describe('📖 World Gateway — Closed-Book Readiness Gate & Pop-Up Intro Order', () => {
+  it('1, 3, 4: conceals everything behind the closed book until ready, then unfolds the world first (words hidden & unfocusable) before revealing signs and greeting bubble', async () => {
+    mockState.lockedIds = ['rivers'];
     render(<WorldGateway />);
 
     const root = screen.getByTestId('world-gateway');
     const scene = screen.getByTestId('wg-scene');
 
-    // Immediately on first mount: closed book is visible, entire scene is concealed atomically
+    // Immediately on first mount: closed book is visible, entire scene is concealed
     expect(root.dataset['ready']).toBe('0');
     expect(scene.getAttribute('aria-hidden')).toBe('true');
     expect(screen.getByTestId('wg-loading')).toBeInTheDocument();
@@ -158,7 +237,7 @@ describe('📖 World Gateway — Atomic Papercraft Closed-Book Reveal', () => {
     await waitFor(() => expect(createdImages.length).toBe(1));
     expect(createdImages[0]!.src).toBe('/tsunagi/poses/001-wave.webp');
 
-    // Still hidden while Tsunagi is loading
+    // Still hidden while Tsunagi is loading; signboards are real HTML buttons already mounted in the scene
     expect(root.dataset['ready']).toBe('0');
     expect(scene.getAttribute('aria-hidden')).toBe('true');
     for (const id of DEST_IDS) {
@@ -172,15 +251,147 @@ describe('📖 World Gateway — Atomic Papercraft Closed-Book Reveal', () => {
     expect(root.dataset['ready']).toBe('0');
     expect(scene.getAttribute('aria-hidden')).toBe('true');
 
-    // Once decode() completes, all cards build, initial frame renders, and rAF confirms -> atomic reveal!
+    // Once decode() completes, all cards print and the world opens FIRST (`data-intro="world"`, layered pop-up)
     await act(async () => { decodeGate.resolve(); await decodeGate.promise; });
     await waitFor(() => expect(root.dataset['ready']).toBe('1'));
 
     expect(scene.getAttribute('aria-hidden')).toBe('false');
     expect(screen.queryByTestId('wg-loading')).toBeNull();
     expect(mockState.tasksRun).toBe(mockState.totalTasks);
+    expect(root.dataset['intro']).toBe('world');
+    expect(sessionStorage.getItem(INTRO_SEEN_KEY)).toBe('1');
+    expect(mockState.setOpenCalls).toContainEqual({ open: true, opts: { layered: true } });
+    expect(mockState.renderCalls).toBeGreaterThanOrEqual(1);
+
+    // Locked places ('rivers') stay folded flat during the intro
+    const pc = (window as any).__papercraft;
+    const riversPiece = pc.stage.pieces.find((p: any) => p.group === 'rivers');
+    expect(riversPiece.pending).toBe(false);
+    expect(riversPiece.spring.p).toBe(0);
+
+    // Signboards stay mounted as real <button> elements, but keyboard focus cannot land on them while hidden
+    for (const id of DEST_IDS) {
+      const btn = screen.getByTestId('wg-isle-' + id) as HTMLButtonElement;
+      expect(btn.tagName).toBe('BUTTON');
+      expect(btn.tabIndex).toBe(-1);
+    }
+    expect(screen.getByTestId('wg-gama').getAttribute('aria-hidden')).toBe('true');
+
+    // Step into the character dance (2.85s): Gama-chan hops on the footpath and Tsunagi bounces, words still hidden
+    act(() => { pc.step(INTRO_DANCE_START + 0.7); });
+    expect(root.dataset['intro']).toBe('world');
+    expect(pc.scene.gama.hopY).toBeGreaterThan(0);
+    expect(pc.scene.tsunagi.y).toBeGreaterThan(0);
+
+    // Step past INTRO_WORDS_START (4.40s): title, signboards and greeting bubble reveal & signboards become focusable
+    act(() => { pc.step(INTRO_WORDS_START - (INTRO_DANCE_START + 0.7) + 0.05); });
+    expect(root.dataset['intro']).toBe('words');
+    for (const id of DEST_IDS) {
+      expect((screen.getByTestId('wg-isle-' + id) as HTMLButtonElement).tabIndex).toBe(0);
+    }
+    expect(screen.getByTestId('wg-gama').getAttribute('aria-hidden')).toBe('false');
+    expect(screen.getByTestId('wg-gama').textContent).toContain('Where shall we go?');
+
+    // Step to INTRO_TOTAL: intro finishes cleanly with locked places still folded flat
+    act(() => { pc.step(INTRO_TOTAL - INTRO_WORDS_START + 0.1); });
+    expect(root.dataset['intro']).toBe('done');
+    expect(riversPiece.spring.p).toBe(0);
+  });
+
+  it('1b: later visits in the same browser session open straight to the standing world (`data-intro="done"`)', async () => {
+    sessionStorage.setItem(INTRO_SEEN_KEY, '1');
+    render(<WorldGateway />);
+    await waitFor(() => expect(createdImages.length).toBe(1));
+    act(() => { createdImages[0]!.triggerLoad(); });
+
+    const root = screen.getByTestId('world-gateway');
+    await waitFor(() => expect(root.dataset['ready']).toBe('1'));
+    expect(root.dataset['intro']).toBe('done');
+    expect(mockState.setOpenCalls).toContainEqual({ open: true, opts: { instant: true } });
     expect(mockState.renderBaseCalls).toBe(1);
     expect(mockState.renderLiveCalls).toBeGreaterThanOrEqual(1);
+  });
+
+  it('1c: any tap during the intro skips immediately to the finished standing world with signs & bubble shown', async () => {
+    render(<WorldGateway />);
+    await waitFor(() => expect(createdImages.length).toBe(1));
+    act(() => { createdImages[0]!.triggerLoad(); });
+
+    const root = screen.getByTestId('world-gateway');
+    await waitFor(() => expect(root.dataset['ready']).toBe('1'));
+    expect(root.dataset['intro']).toBe('world');
+
+    fireEvent.click(root);
+    expect(root.dataset['intro']).toBe('done');
+    expect(root.dataset['introSkipped']).toBe('1');
+    for (const id of DEST_IDS) {
+      expect((screen.getByTestId('wg-isle-' + id) as HTMLButtonElement).tabIndex).toBe(0);
+    }
+    expect(screen.getByTestId('wg-gama').getAttribute('aria-hidden')).toBe('false');
+  });
+
+  it('1d: Effects off (`html:not(.ua-juice)`) skips the intro and shows the instant standing world', async () => {
+    const style = document.createElement('style');
+    style.id = 'ua-juice-css';
+    document.head.appendChild(style);
+    document.documentElement.classList.remove('ua-juice');
+
+    render(<WorldGateway />);
+    await waitFor(() => expect(createdImages.length).toBe(1));
+    act(() => { createdImages[0]!.triggerLoad(); });
+
+    const root = screen.getByTestId('world-gateway');
+    await waitFor(() => expect(root.dataset['ready']).toBe('1'));
+    expect(root.dataset['intro']).toBe('done');
+    expect(mockState.setOpenCalls).toContainEqual({ open: true, opts: { instant: true } });
+  });
+
+  it('1e: prefers-reduced-motion skips the intro, and tapping the river during an intro skips without starting river sound', async () => {
+    let audioContexts = 0;
+    const origAC = (window as any).AudioContext;
+    const origMM = window.matchMedia;
+    (window as any).AudioContext = function () { audioContexts++; return {}; };
+
+    try {
+      // First: verify tapping the canvas river coordinate during intro skips intro WITHOUT creating an AudioContext
+      render(<WorldGateway />);
+      await waitFor(() => expect(createdImages.length).toBe(1));
+      act(() => { createdImages[0]!.triggerLoad(); });
+      const root = screen.getByTestId('world-gateway');
+      await waitFor(() => expect(root.dataset['ready']).toBe('1'));
+      expect(root.dataset['intro']).toBe('world');
+      expect(audioContexts).toBe(0);
+
+      const canvas = document.querySelector('canvas.wg-canvas') as HTMLCanvasElement;
+      vi.spyOn(canvas, 'getBoundingClientRect').mockReturnValue({
+        left: 0, top: 0, width: 1000, height: 680, right: 1000, bottom: 680, x: 0, y: 0, toJSON: () => ({}),
+      } as DOMRect);
+      fireEvent.pointerUp(canvas, { clientX: 500, clientY: 340 });
+      expect(root.dataset['intro']).toBe('done');
+      expect(audioContexts).toBe(0);
+
+      cleanup();
+      sessionStorage.clear();
+
+      // Second: verify prefers-reduced-motion: reduce bypasses the intro immediately
+      window.matchMedia = vi.fn().mockImplementation((q: string) => ({
+        matches: q.includes('prefers-reduced-motion'),
+        media: q,
+        addEventListener: vi.fn(),
+        removeEventListener: vi.fn(),
+      })) as any;
+
+      render(<WorldGateway />);
+      await waitFor(() => expect(createdImages.length).toBe(2));
+      act(() => { createdImages[1]!.triggerLoad(); });
+      const root2 = screen.getByTestId('world-gateway');
+      await waitFor(() => expect(root2.dataset['ready']).toBe('1'));
+      expect(root2.dataset['intro']).toBe('done');
+    } finally {
+      window.matchMedia = origMM;
+      if (origAC) (window as any).AudioContext = origAC;
+      else delete (window as any).AudioContext;
+    }
   });
 
   it('2: readiness gate blocks reveal if even one required card is not rendered or any gate condition is false', () => {
@@ -197,16 +408,18 @@ describe('📖 World Gateway — Atomic Papercraft Closed-Book Reveal', () => {
     await waitFor(() => expect(createdImages.length).toBe(1));
     const root = screen.getByTestId('world-gateway');
 
-    // Simulate waiting 100ms with image still pending -> still NOT revealed
+    // Simulate waiting 80ms with image still pending -> still NOT revealed
     await act(async () => { await new Promise(r => setTimeout(r, 80)); });
     expect(root.dataset['ready']).toBe('0');
     expect(mockState.renderBaseCalls).toBe(0);
+    expect(mockState.renderCalls).toBe(0);
 
     // Unmount before image finishes -> resolving late image must not throw or render
     unmount();
     act(() => { createdImages[0]!.triggerLoad(); });
     await act(async () => { await new Promise(r => setTimeout(r, 30)); });
     expect(mockState.renderBaseCalls).toBe(0);
+    expect(mockState.renderCalls).toBe(0);
   });
 
   it('6: a failed Tsunagi image never exposes a partially rendered scene and offers deliberate retry recovery', async () => {
@@ -224,7 +437,7 @@ describe('📖 World Gateway — Atomic Papercraft Closed-Book Reveal', () => {
     expect(screen.getByTestId('wg-asset-error')).toBeInTheDocument();
     expect(mockState.renderBaseCalls).toBe(0);
 
-    // Clicking retry starts a fresh load and reveals atomically once it succeeds
+    // Clicking retry starts a fresh load and reveals once it succeeds
     fireEvent.click(screen.getByTestId('wg-retry'));
     await waitFor(() => expect(createdImages.length).toBe(2));
     act(() => { createdImages[1]!.triggerLoad(); });
@@ -235,13 +448,17 @@ describe('📖 World Gateway — Atomic Papercraft Closed-Book Reveal', () => {
     expect(screen.queryByTestId('wg-loading')).toBeNull();
   });
 
-  it('7, 8, 9: CSS enforces zero first-paint flash, identical layout dimensions, reduced-motion crossfade, and no fixed reveal timer', () => {
+  it('7, 8, 9: CSS enforces zero first-paint flash, world-first word concealment (visibility/opacity, not DOM removal), staggered sign pop, and no fixed reveal timer', () => {
     const css = readFileSync(resolve(__dirname, 'worldGateway.css'), 'utf8');
     const tsx = readFileSync(resolve(__dirname, 'WorldGateway.tsx'), 'utf8');
 
-    // First-paint concealment & atomic reveal
+    // First-paint concealment & scene readiness reveal
     expect(css).toMatch(/\.wg-scene\s*\{\s*visibility:\s*hidden;\s*opacity:\s*0;\s*pointer-events:\s*none;/);
     expect(css).toMatch(/\.wg-root\[data-ready="1"\]\s+\.wg-scene\s*\{\s*visibility:\s*visible;\s*opacity:\s*1;\s*pointer-events:\s*auto;/);
+
+    // 25 Nov 2026: During `data-intro="world"`, words/signs/bubble are hidden via visibility/opacity (no layout shift)
+    expect(css).toMatch(/\.wg-root\[data-intro="world"\]\s+\.wg-sign[\s\S]*?visibility:\s*hidden;\s*opacity:\s*0;\s*pointer-events:\s*none;/);
+    expect(css).toMatch(/wg-sign-pop/);
 
     // Closed book occupies exact final dimensions (absolute inset: 0 over normal-flow .wg-scene)
     expect(css).toMatch(/\.wg-loading\s*\{[^}]*position:\s*absolute;\s*inset:\s*0;/);

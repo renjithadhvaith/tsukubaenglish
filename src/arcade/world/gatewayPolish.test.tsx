@@ -12,7 +12,19 @@ vi.mock('../components/open', () => ({ openTsunagiPlanet: vi.fn() }));
 vi.mock('../games/funzone', () => ({ FunZone: () => null }));
 vi.mock('./paper/stage2d', () => ({ createStage: () => null }));
 
-import { WorldGateway, birdFlock, clearSpot, overlapsAny, stepWalk, tapOnRiver } from './WorldGateway';
+import {
+  INTRO_DANCE_START,
+  INTRO_TOGETHER_START,
+  INTRO_WORDS_START,
+  WorldGateway,
+  birdFlock,
+  buildIntroRoute,
+  clearSpot,
+  overlapsAny,
+  stepIntroDance,
+  stepWalk,
+  tapOnRiver,
+} from './WorldGateway';
 import { DEST_IDS } from './gatewayDestinations';
 import { LAYOUTS, LANDMARKS, fracOf, gamaSpot, gamaViewFor, landmarkAt, riverXAt, routeBetween, signAnchor, worldAt } from './worldLayout';
 import { PIECE } from './gatewaySound';
@@ -94,6 +106,39 @@ describe('🐸 Gama-chan walks the right way round', () => {
     expect(speeds[0]!).toBeLessThan(top * 0.6);                           // a smooth start
     expect(speeds[speeds.length - 2]!).toBeLessThan(top * 0.6);           // and a smooth stop
     expect(views.has('back')).toBe(true);                                 // Discovery → Home is uphill, away from us
+  });
+
+  /* 25 Nov 2026: Intro dance check — Gama-chan frog-hops along the printed footpath from x0 to Home while Tsunagi
+     bounces beside her farmhouse, ending with synchronized hops together before the words/signboards appear. */
+  it('during the pop-up intro dance, Gama-chan frog-hops along the footpath to Home and hops together with Tsunagi', () => {
+    for (const L of [LAYOUTS.wide, LAYOUTS.tall]) {
+      const route = buildIntroRoute(L);
+      const tsuBase: [number, number] = [L.at.home[0] + 1.0, L.at.home[1] + 0.6];
+      const gama: any = { x: 0, z: 0, hopY: 0, want: 'front', view: 'front', face: 1, walked: 0, gait: 0 };
+      const tsunagi: any = { x: tsuBase[0], z: tsuBase[1], y: 0, yaw: 0.1, cy: Math.cos(0.1) };
+
+      // Before dance starts (world still unfolding): heroes wait on the ground
+      stepIntroDance({ gama, tsunagi }, route, tsuBase, 1.0);
+      expect(gama.hopY).toBe(0);
+      expect(tsunagi.y).toBe(0);
+
+      // Mid footpath hop + farmhouse skip
+      stepIntroDance({ gama, tsunagi }, route, tsuBase, INTRO_DANCE_START + 0.73);
+      expect(gama.hopY).toBeGreaterThan(0.2);
+      expect(tsunagi.y).toBeGreaterThan(0.1);
+
+      // Synchronized happy hop together at Home
+      stepIntroDance({ gama, tsunagi }, route, tsuBase, INTRO_TOGETHER_START + 0.14);
+      expect(gama.hopY).toBeGreaterThan(0.4);
+      expect(tsunagi.y).toBeCloseTo(gama.hopY, 5);
+      expect([gama.x, gama.z]).toEqual(gamaSpot(L, 'home'));
+
+      // Settled when signboards & greeting bubble appear
+      stepIntroDance({ gama, tsunagi }, route, tsuBase, INTRO_WORDS_START + 0.05);
+      expect(gama.hopY).toBe(0);
+      expect(tsunagi.y).toBe(0);
+      expect([gama.x, gama.z]).toEqual(gamaSpot(L, 'home'));
+    }
   });
 });
 

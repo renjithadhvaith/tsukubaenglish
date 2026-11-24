@@ -205,8 +205,53 @@ html:not(.ua-juice) .wg-root[data-ready="1"] .wg-scene { animation: wg-fade .25s
 @keyframes wg-open { from { transform: perspective(1400px) rotateX(-9deg); opacity: 0; } to { transform: perspective(1400px) rotateX(0deg); opacity: 1; } }
 @keyframes wg-fade { from { opacity: 0; } to { opacity: 1; } }
 .wg-bubble { animation: none; }
-@media (prefers-reduced-motion: no-preference) { html.ua-juice .wg-root[data-ready="1"] .wg-bubble { animation: wg-bubble-up .6s var(--paper-up) both; } }
-@keyframes wg-bubble-up { from { transform: translate(var(--wg-bx), var(--wg-ty, calc(-100% - var(--wg-by, 0px)))) perspective(300px) rotateX(-80deg); } to { transform: translate(var(--wg-bx), var(--wg-ty, calc(-100% - var(--wg-by, 0px)))) perspective(300px) rotateX(0deg); } }
+@media (prefers-reduced-motion: no-preference) {
+  html.ua-juice .wg-root[data-ready="1"]:not([data-intro="world"]):not([data-intro-skipped="1"]) .wg-bubble {
+    animation: wg-bubble-up .48s var(--paper-up) var(--wg-bubble-delay, 0ms) both;
+  }
+}
+@keyframes wg-bubble-up {
+  from { opacity: 0; transform: translate(var(--wg-bx), var(--wg-ty, calc(-100% - var(--wg-by, 0px)))) perspective(300px) rotateX(-80deg) scale(.82); }
+  to { opacity: 1; transform: translate(var(--wg-bx), var(--wg-ty, calc(-100% - var(--wg-by, 0px)))) perspective(300px) rotateX(0deg) scale(1); }
+}
+
+/* ---------- 25 Nov 2026 pop-up book intro: world unfolds & characters hop first (no text/signs/bubble), then title,
+   signboards (one by one) and Gama-chan's greeting bubble pop in. Elements stay mounted (visibility/opacity only) so
+   layout never shifts and assistive tech / tests find them once revealed. */
+.wg-root[data-intro="world"] { cursor: pointer; }
+.wg-root[data-intro-animated="1"] { --wg-bubble-delay: 560ms; }
+.wg-root[data-intro="world"] .wg-head,
+.wg-root[data-intro="world"] .wg-hits,
+.wg-root[data-intro="world"] .wg-sign,
+.wg-root[data-intro="world"] .wg-bubble,
+.wg-root[data-intro="world"] .wg-sound,
+.wg-root[data-intro="world"] .wg-teachernote,
+.wg-root[data-intro="world"] .wg-board {
+  visibility: hidden;
+  opacity: 0;
+  pointer-events: none;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .wg-root[data-intro="words"]:not([data-intro-skipped="1"]) .wg-head {
+    animation: wg-head-pop .42s var(--paper-up) both;
+  }
+  .wg-root[data-intro="words"]:not([data-intro-skipped="1"]) .wg-sound,
+  .wg-root[data-intro="words"]:not([data-intro-skipped="1"]) .wg-teachernote,
+  .wg-root[data-intro="words"]:not([data-intro-skipped="1"]) .wg-board {
+    animation: wg-fade .35s ease-out .15s both;
+  }
+  .wg-root[data-intro="words"]:not([data-intro-skipped="1"]) .wg-sign {
+    animation: wg-sign-pop .38s var(--paper-up) calc(var(--wg-sign-i, 0) * 90ms) both;
+  }
+}
+@keyframes wg-head-pop {
+  from { opacity: 0; transform: translateY(8px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+@keyframes wg-sign-pop {
+  from { opacity: 0; transform: translate(var(--wg-sx, -50%), -100%) perspective(360px) rotateX(-75deg) scale(.72); }
+  to { opacity: 1; transform: translate(var(--wg-sx, -50%), -100%) perspective(360px) rotateX(0deg) scale(1); }
+}
 
 /* ---------- the paper sound panel (below the map, inside the book) */
 .wg-sound {

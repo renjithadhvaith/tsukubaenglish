@@ -245,13 +245,13 @@ export function buildWorld(S, L, { mood = 'day', locked = {}, tsunagi = null } =
     /* sized from the camera so both summits sit just inside the top edge; a broad base (Tsukuba is gentle, not spiky) */
     const hB = heightToTop(L, pk.z - 1.2, 0.03);
     const wB = Math.min(hB * 3.9, L.across * 1.05);
-    place([twinPeaks(r, wB, hB), paintSail({ base: C.violet, crest: C.violetL, low: '#6f8f63', marks: 'hatch' })], pk.x, pk.z - 1.2);
+    place([twinPeaks(r, wB, hB), paintSail({ base: C.violet, crest: C.violetL, low: '#6f8f63', marks: 'hatch' })], pk.x, pk.z - 1.2, { layer: 'mountains', orderBias: 0 });
   });
   add(() => {
     r = P2.rng(12);
     const hillW = L.across * 1.15;
-    place([P2.shape.hill(r, { w: hillW, h: 3.6 * pk.s, bumps: 5 }), paintSail({ base: C.forest, crest: C.forestL, marks: 'leaf', markColor: '#3f6b4c' })], pk.x - 2, pk.z + 2.4);
-    place([P2.shape.hill(r, { w: hillW * 0.9, h: 2.4 * pk.s, bumps: 4 }), paintSail({ base: C.forestL, crest: '#9cbb7c', marks: 'dab', markColor: '#5f8a5a' })], pk.x + 4, pk.z + 3.8);
+    place([P2.shape.hill(r, { w: hillW, h: 3.6 * pk.s, bumps: 5 }), paintSail({ base: C.forest, crest: C.forestL, marks: 'leaf', markColor: '#3f6b4c' })], pk.x - 2, pk.z + 2.4, { layer: 'mountains', orderBias: 0.1 });
+    place([P2.shape.hill(r, { w: hillW * 0.9, h: 2.4 * pk.s, bumps: 4 }), paintSail({ base: C.forestL, crest: '#9cbb7c', marks: 'dab', markColor: '#5f8a5a' })], pk.x + 4, pk.z + 3.8, { layer: 'mountains', orderBias: 0.18 });
   });
   // cedars at the mountain's foot, in two loose groves (kept clear of Home and the river)
   add(() => {
@@ -259,7 +259,7 @@ export function buildWorld(S, L, { mood = 'day', locked = {}, tsunagi = null } =
     for (let x0 = -half + 1; x0 < half; x0 += between(2.4, 3.4) * (pk.s < 1 ? 0.75 : 1)) {
       if (Math.abs(x0 - riverX0(L, z0)) < 4 || Math.abs(x0 - L.at.home[0]) < 6.5) continue;
       const h = between(4.2, 5.4) * (pk.s < 1 ? 0.75 : 1);
-      place([cedarShape(r, h * 0.42, h), paintCedar(pick([C.cedar, '#5a7238', '#465f34']))], x0, z0 + r() * 0.8, { sway: 0.3 });
+      place([cedarShape(r, h * 0.42, h), paintCedar(pick([C.cedar, '#5a7238', '#465f34']))], x0, z0 + r() * 0.8, { sway: 0.3, layer: 'mountains', orderBias: 0.24 });
     }
   });
 
@@ -268,6 +268,7 @@ export function buildWorld(S, L, { mood = 'day', locked = {}, tsunagi = null } =
   /** a place's main building stands exactly where LANDMARKS says (the signboards hang from the same point) */
   const LM = (id) => landmarkAt(L, id).slice(0, 2);
   const at = L.at;
+  let tsunagiPiece = null;
   // 🏠 Home: Tsunagi's thatched farmhouse, a little red torii, a persimmon tree, a scarecrow in the paddy, Tsunagi
   add(() => {
     r = P2.rng(21); const [hx, hz] = at.home;
@@ -281,14 +282,14 @@ export function buildWorld(S, L, { mood = 'day', locked = {}, tsunagi = null } =
       g.fillStyle = ink(C.thatchD); D.poly(g, [[-1.75, 3.5], [1.75, 3.5], [1.4, 4.05], [-1.4, 4.05]]);
       g.fillStyle = ink('#3b2a20'); D.rect(g, -1.5, 3.95, 3.0, 0.28, 0.1);
       g.fillStyle = ink(C.thatchD, 'print'); for (let k = 0; k < 9; k++) D.rect(g, -2.5 + k * 0.6, 1.95, 0.06, 1.4);
-    }, { w: 6, h: 4.4, name: 'farmhouse' }), ...LM('home'), { ...G('home'), yaw: -0.12 });
+    }, { w: 6, h: 4.4, name: 'farmhouse' }), ...LM('home'), { ...G('home'), yaw: -0.12, layer: 'buildings' });
     place(P2.drawnPiece((g, ink) => {
       g.fillStyle = ink(C.vermilion); D.rect(g, -1.05, 0, 0.26, 2.6, 0.06); D.rect(g, 0.79, 0, 0.26, 2.6, 0.06); D.rect(g, -1.2, 2.0, 2.4, 0.2, 0.04);
       g.fillStyle = ink('#2e2422'); D.poly(g, [[-1.55, 2.55], [1.55, 2.55], [1.7, 2.85], [0, 2.75], [-1.7, 2.85]]);
       g.fillStyle = ink(C.vermilion); D.rect(g, -1.4, 2.38, 2.8, 0.22, 0.04);
       g.fillStyle = ink('#2e2422'); D.rect(g, -1.1, 0, 0.36, 0.24, 0.04); D.rect(g, 0.74, 0, 0.36, 0.24, 0.04);
-    }, { w: 3.6, h: 3.0, name: 'torii' }), hx + 3.4, hz - 0.4, { ...G('home'), yaw: 0.3 });
-    place([crown(r, 4.6, 6), paintCrown({ leaf: C.leaf, accents: ['#5e8a52', '#9cbb6c'], fruit: C.persimmon })], hx - 5.6, hz - 0.2, { ...G('home'), sway: 0.6, slotted: true });
+    }, { w: 3.6, h: 3.0, name: 'torii' }), hx + 3.4, hz - 0.4, { ...G('home'), yaw: 0.3, layer: 'buildings' });
+    place([crown(r, 4.6, 6), paintCrown({ leaf: C.leaf, accents: ['#5e8a52', '#9cbb6c'], fruit: C.persimmon })], hx - 5.6, hz - 0.2, { ...G('home'), sway: 0.6, slotted: true, layer: 'trees' });
     place(P2.drawnPiece((g, ink) => {
       g.fillStyle = ink(C.bark); D.rect(g, -0.1, 0, 0.2, 2.2); D.rect(g, -0.95, 1.3, 1.9, 0.18);
       g.fillStyle = ink('#3d6aa8'); D.poly(g, [[-0.55, 0.6], [0.55, 0.6], [0.42, 1.5], [-0.42, 1.5]]);
@@ -296,14 +297,15 @@ export function buildWorld(S, L, { mood = 'day', locked = {}, tsunagi = null } =
       g.fillStyle = ink(C.thatch); D.poly(g, [[-0.85, 2.0], [0.85, 2.0], [0, 2.5]]);
       g.fillStyle = ink(C.ink, 'print'); D.ell(g, -0.11, 1.86, 0.04, 0.05); D.ell(g, 0.11, 1.86, 0.04, 0.05); D.rect(g, -0.1, 1.72, 0.2, 0.03);
       g.fillStyle = ink(C.vermilion, 'print'); D.rect(g, -0.55, 0.95, 1.1, 0.12);
-    }, { w: 2.0, h: 2.6, name: 'scarecrow' }), hx + 6.2, hz + 1.2, { ...G('home'), yaw: -0.3, sway: 0.2 });
+    }, { w: 2.0, h: 2.6, name: 'scarecrow' }), hx + 6.2, hz + 1.2, { ...G('home'), yaw: -0.3, sway: 0.2, layer: 'buildings' });
     if (tsunagi) {
       /* Tsunagi waving hello (his "001-wave" cut-out: one hand up, a big smile; badge and colours unchanged). The
-         picture has a little transparent margin under his feet (foot at 390 of 411 px): draw it lower so he stands. */
+         picture has a little transparent margin under his feet (foot at 390 of 411 px): draw it lower so he stands.
+         25 Nov 2026: marked `live: true` so Tsunagi can bounce happily beside the farmhouse during the pop-up intro. */
       const w = 2.5, h = w * (tsunagi.naturalHeight / tsunagi.naturalWidth || 1.04), drop = h * (1 - TSUNAGI_FOOT);
       const drawImg = (g) => { g.save(); g.scale(1, -1); g.drawImage(tsunagi, -w / 2, -h + drop, w, h); g.restore(); };
       const pts = P2.fromDrawing(drawImg, { w: w + 0.1, h: h + 0.1, res: 70, name: 'tsunagi' }).map(([a, b]) => [a, b < 0.04 ? 0 : b]);
-      place([pts, (P) => { P.fill('#2f55c8'); P.draw(drawImg); P.innerShade('#1a1a40', { alpha: 0.18, blurPx: 6 }); }], hx + 1.0, hz + 0.6, { ...G('home'), yaw: 0.1, sharp: true, seed: 5 });
+      tsunagiPiece = place([pts, (P) => { P.fill('#2f55c8'); P.draw(drawImg); P.innerShade('#1a1a40', { alpha: 0.18, blurPx: 6 }); }], hx + 1.0, hz + 0.6, { ...G('home'), yaw: 0.1, sharp: true, seed: 5, live: true, layer: 'heroes' });
     }
   });
 
@@ -320,17 +322,17 @@ export function buildWorld(S, L, { mood = 'day', locked = {}, tsunagi = null } =
       g.fillStyle = ink(C.tile); D.poly(g, [[-2.45, 3.2], [2.45, 3.2], [1.6, 4.1], [-1.6, 4.1]]);
       g.fillStyle = ink('#3a4462'); D.rect(g, -1.85, 4.0, 3.7, 0.24, 0.08); D.ell(g, -1.9, 4.18, 0.2, 0.16); D.ell(g, 1.9, 4.18, 0.2, 0.16);
       g.fillStyle = ink('#6b7898', 'print'); for (let k = 0; k < 4; k++) D.rect(g, -2.2 + k * 0.08, 3.3 + k * 0.2, 4.4 - k * 0.16, 0.05);
-    }, { w: 5.2, h: 4.5, name: 'kura library' }), ...LM('library'), { ...G('library'), yaw: 0.08 });
+    }, { w: 5.2, h: 4.5, name: 'kura library' }), ...LM('library'), { ...G('library'), yaw: 0.08, layer: 'buildings' });
     place(P2.drawnPiece((g, ink) => {   // an open book cart: shelves with books, two fat wheels
       g.fillStyle = ink('#9c6a3c'); D.rect(g, -1.1, 0.3, 2.2, 1.5, 0.06);
       g.fillStyle = ink('#6b4526', 'print'); D.rect(g, -1.0, 0.95, 2.0, 0.08);
       const sp = ['#5a73e0', '#c9452e', '#f2b544', '#3fa6a0', '#e8732c', '#7e6bbb', '#c9452e']; for (let k = 0; k < 7; k++) { g.fillStyle = ink(sp[k], 'print'); D.rect(g, -0.95 + k * 0.27, 1.05, 0.22, 0.6 - (k % 2) * 0.12, 0.03); D.rect(g, -0.95 + k * 0.27, 0.38, 0.22, 0.5 - (k % 3) * 0.08, 0.03); }
       g.fillStyle = ink('#3b2a20'); D.ell(g, -0.75, 0.3, 0.3, 0.3); D.ell(g, 0.75, 0.3, 0.3, 0.3);
-    }, { w: 2.5, h: 1.9, name: 'book cart' }), lx + 3.4, lz + 0.2, { ...G('library'), yaw: -0.4 });
+    }, { w: 2.5, h: 1.9, name: 'book cart' }), lx + 3.4, lz + 0.2, { ...G('library'), yaw: -0.4, layer: 'buildings' });
     place(P2.drawnPiece((g, ink) => {   // a stack of big books
       const cs = ['#c9452e', '#3fa6a0', '#f2b544', '#5a73e0']; for (let k = 0; k < 4; k++) { g.fillStyle = ink(cs[k]); D.rect(g, -0.7 + (k % 2) * 0.12, k * 0.32, 1.4, 0.32, 0.05); g.fillStyle = ink('#f6ecd4', 'print'); D.rect(g, -0.6 + (k % 2) * 0.12, k * 0.32 + 0.08, 1.2, 0.07); }
-    }, { w: 1.7, h: 1.4, name: 'books' }), lx - 3.4, lz + 0.6, { ...G('library'), yaw: 0.4 });
-    place([crown(r, 4.4, 6.4), paintCrown({ leaf: C.ginkgo, accents: ['#f4cd52', '#d99a2a'], bark: '#7a5534' })], lx - 5.8, lz - 0.6, { ...G('library'), sway: 0.6, slotted: true });
+    }, { w: 1.7, h: 1.4, name: 'books' }), lx - 3.4, lz + 0.6, { ...G('library'), yaw: 0.4, layer: 'props' });
+    place([crown(r, 4.4, 6.4), paintCrown({ leaf: C.ginkgo, accents: ['#f4cd52', '#d99a2a'], bark: '#7a5534' })], lx - 5.8, lz - 0.6, { ...G('library'), sway: 0.6, slotted: true, layer: 'trees' });
   });
 
   // 🏮 Festival Arcade: a yatai stall with a striped awning, a lantern line, a ghost lantern (the Schwa Heist), a goldfish tub
@@ -346,7 +348,7 @@ export function buildWorld(S, L, { mood = 'day', locked = {}, tsunagi = null } =
       g.fillStyle = ink(C.vermilion); for (let k = 0; k < 6; k++) D.ell(g, -2.2 + k * 0.88, 2.72, 0.24, 0.16);
       g.fillStyle = ink(C.lantern); D.ell(g, -1.1, 2.25, 0.28, 0.36); D.ell(g, 1.1, 2.25, 0.28, 0.36);
       g.fillStyle = ink('#2e2422', 'print'); D.rect(g, -1.28, 2.55, 0.36, 0.06); D.rect(g, -1.28, 1.93, 0.36, 0.06); D.rect(g, 0.92, 2.55, 0.36, 0.06); D.rect(g, 0.92, 1.93, 0.36, 0.06);
-    }, { w: 4.8, h: 3.7, name: 'yatai stall' }), ...LM('arcade'), { ...G('arcade'), yaw: -0.1 });
+    }, { w: 4.8, h: 3.7, name: 'yatai stall' }), ...LM('arcade'), { ...G('arcade'), yaw: -0.1, layer: 'buildings' });
     lanterns.push([ax - 1.7, 2.25, az - 1.5], [ax + 0.5, 2.25, az - 1.5]);
     place(P2.drawnPiece((g, ink) => {   // chōchin-obake: the paper-lantern ghost (Schwa Heist's sneaky vowel)
       g.fillStyle = ink('#f3ead6'); D.ell(g, 0, 1.25, 0.62, 0.78);
@@ -354,17 +356,17 @@ export function buildWorld(S, L, { mood = 'day', locked = {}, tsunagi = null } =
       g.fillStyle = ink('#c9b99a', 'print'); for (let k = 0; k < 5; k++) D.rect(g, -0.6, 0.75 + k * 0.22, 1.2, 0.04);
       g.fillStyle = ink('#2e2422', 'print'); D.ell(g, 0.12, 1.45, 0.17, 0.2); g.fillStyle = ink('#fff', 'print'); D.ell(g, 0.16, 1.5, 0.06, 0.07);
       g.fillStyle = ink('#c9452e'); D.ell(g, -0.05, 0.85, 0.24, 0.28);
-    }, { w: 1.5, h: 2.2, name: 'ghost lantern' }), ax + 3.2, az + 0.2, { ...G('arcade'), yaw: -0.3, sway: 0.4 });
+    }, { w: 1.5, h: 2.2, name: 'ghost lantern' }), ax + 3.2, az + 0.2, { ...G('arcade'), yaw: -0.3, sway: 0.4, layer: 'buildings' });
     place(P2.drawnPiece((g, ink) => {   // a goldfish tub
       g.fillStyle = ink('#5a8fb8'); D.rect(g, -1.1, 0, 2.2, 0.8, 0.3);
       g.fillStyle = ink('#9cc6dc'); D.ell(g, 0, 0.8, 1.1, 0.25);
       g.fillStyle = ink('#e8732c', 'print'); D.ell(g, -0.4, 0.82, 0.16, 0.07); D.ell(g, 0.3, 0.78, 0.16, 0.07); D.ell(g, 0.05, 0.9, 0.12, 0.05);
       g.fillStyle = ink('#f6ecd4', 'print'); D.rect(g, -1.1, 0.35, 2.2, 0.08);
-    }, { w: 2.4, h: 1.15, name: 'goldfish tub' }), ax - 3.4, az + 0.8, { ...G('arcade'), yaw: 0.35 });
+    }, { w: 2.4, h: 1.15, name: 'goldfish tub' }), ax - 3.4, az + 0.8, { ...G('arcade'), yaw: 0.35, layer: 'props' });
     place(P2.drawnPiece((g, ink) => {   // a line of lanterns between two poles
       g.fillStyle = ink(C.timber); D.rect(g, -2.1, 0, 0.18, 3.0); D.rect(g, 1.92, 0, 0.18, 3.0); D.rect(g, -2.1, 2.72, 4.2, 0.1);
       for (let k = 0; k < 4; k++) { g.fillStyle = ink(k % 2 ? C.lantern : '#f3ead6'); D.ell(g, -1.35 + k * 0.9, 2.3, 0.26, 0.34); g.fillStyle = ink('#2e2422', 'print'); D.rect(g, -1.52 + k * 0.9, 2.58, 0.34, 0.05); }
-    }, { w: 4.4, h: 3.1, name: 'lantern line' }), ax + 2.4, az - 3.4, { ...G('arcade'), yaw: 0.2 });
+    }, { w: 4.4, h: 3.1, name: 'lantern line' }), ax + 2.4, az - 3.4, { ...G('arcade'), yaw: 0.2, layer: 'buildings' });
     for (let k = 0; k < 4; k++) lanterns.push([ax + 2.4 - 1.35 + k * 0.9, 2.3, az - 3.4]);
   });
 
@@ -376,15 +378,15 @@ export function buildWorld(S, L, { mood = 'day', locked = {}, tsunagi = null } =
       P.layer((g) => { P2.fillLimb(g, 0, box.y0, 0.1, box.y0 + 2, 0, box.y0 + 3.4, 0.5, 0.2); }, C.bark, { lip: 0.7 });
       P.layer((g) => { for (let k = 0; k < 16; k++) { const x = box.x0 + box.w * (0.1 + 0.8 * rr()), y = box.y0 + box.h * (0.4 + 0.5 * rr()); g.fillStyle = k % 3 ? '#c7dd8e' : '#4f8040'; P2.fillLeaf(g, x, y, box.h * 0.32, -Math.PI / 2 + (rr() - 0.5) * 0.5, 0.16); } }, '#c7dd8e', { lip: 0.6 });
       P.innerShade('#2a3a18', { alpha: 0.3, blurPx: 8 });
-    }], rx + 4.6, rz - 2.6, { ...G('rivers'), sway: 0.8, slotted: true });
+    }], rx + 4.6, rz - 2.6, { ...G('rivers'), sway: 0.8, slotted: true, layer: 'trees' });
     const iris = () => P2.drawnPiece((g, ink) => {
       g.fillStyle = ink('#5e8a52'); for (const [x0, a] of [[-0.35, -0.3], [-0.1, 0.05], [0.15, 0.25], [0.4, 0.4]]) D.poly(g, [[x0 - 0.09, 0], [x0 + 0.09, 0], [x0 + Math.sin(a) * 1.4 + 0.04, 1.5], [x0 + Math.sin(a) * 1.4 - 0.04, 1.5]]);
       g.fillStyle = ink(C.iris); D.ell(g, -0.25, 1.35, 0.2, 0.15); D.ell(g, 0.35, 1.55, 0.2, 0.15);
       g.fillStyle = ink('#f2cf45', 'print'); D.ell(g, -0.25, 1.33, 0.05, 0.04); D.ell(g, 0.35, 1.53, 0.05, 0.04);
     }, { w: 1.4, h: 1.8, name: 'iris' });
-    place(iris(), rx - 4.4, rz - 1.4, { ...G('rivers'), sway: 0.9, live: true });   /* live: they sway over the cached world */
-    place(iris(), rx + 3.8, rz + 1.6, { ...G('rivers'), sway: 0.9, live: true });
-    place([mound(r, 2.6, 1.0, 9, 0.3), paintBush({ leaf: '#7f9a4a', flowers: 0 })], rx - 5.2, rz + 0.8, { ...G('rivers'), sway: 0.5 });
+    place(iris(), rx - 4.4, rz - 1.4, { ...G('rivers'), sway: 0.9, live: true, layer: 'water' });   /* live: they sway over the cached world */
+    place(iris(), rx + 3.8, rz + 1.6, { ...G('rivers'), sway: 0.9, live: true, layer: 'water' });
+    place([mound(r, 2.6, 1.0, 9, 0.3), paintBush({ leaf: '#7f9a4a', flowers: 0 })], rx - 5.2, rz + 0.8, { ...G('rivers'), sway: 0.5, layer: 'water' });
   });
 
   // 🔬 Discovery Hut: an observatory hut with a dome, a giant magnifying glass, a telescope, a fox, mushrooms
@@ -399,19 +401,19 @@ export function buildWorld(S, L, { mood = 'day', locked = {}, tsunagi = null } =
       g.fillStyle = ink('#2e2440', 'print'); D.poly(g, [[-0.16, 2.3], [0.16, 2.3], [0.12, 3.5], [-0.12, 3.5]]);
       g.fillStyle = ink('#9a88cf', 'print'); D.ell(g, -0.6, 2.95, 0.35, 0.18);
       g.fillStyle = ink('#c9b8ea'); D.rect(g, -1.75, 2.18, 3.5, 0.2, 0.06);
-    }, { w: 3.7, h: 3.7, name: 'observatory hut' }), ...LM('discovery'), { ...G('discovery') });
+    }, { w: 3.7, h: 3.7, name: 'observatory hut' }), ...LM('discovery'), { ...G('discovery'), layer: 'buildings' });
     place(P2.drawnPiece((g, ink) => {
       g.fillStyle = ink('#7a5534'); D.rect(g, -0.15, 0, 0.3, 1.5, 0.08); D.rect(g, -0.6, 0, 1.2, 0.22, 0.08);
       g.fillStyle = ink('#4b3f7a'); D.ell(g, 0, 2.3, 0.95, 0.95);
       g.fillStyle = ink('#cdeefb'); D.ell(g, 0, 2.3, 0.72, 0.72);
       g.fillStyle = ink('#ffffff', 'print'); D.ell(g, -0.25, 2.6, 0.22, 0.12);
       g.fillStyle = ink('#6a58b4', 'print'); D.ell(g, 0.1, 2.2, 0.12, 0.12);
-    }, { w: 2.0, h: 3.3, name: 'magnifier' }), dx + 3.2, dz - 0.2, { ...G('discovery'), yaw: -0.3 });
+    }, { w: 2.0, h: 3.3, name: 'magnifier' }), dx + 3.2, dz - 0.2, { ...G('discovery'), yaw: -0.3, layer: 'buildings' });
     place(P2.drawnPiece((g, ink) => {
       g.fillStyle = ink('#7a5534'); D.poly(g, [[-0.7, 0], [-0.5, 0], [0.05, 1.1], [-0.08, 1.15]]); D.poly(g, [[0.5, 0], [0.7, 0], [0.08, 1.15], [-0.05, 1.1]]);
       g.fillStyle = ink('#3e5f8a'); D.poly(g, [[-0.6, 1.05], [0.75, 1.65], [0.85, 1.42], [-0.5, 0.86]]);
       g.fillStyle = ink(C.gold); D.ell(g, 0.82, 1.54, 0.16, 0.18);
-    }, { w: 1.9, h: 1.9, name: 'telescope' }), dx - 3.4, dz + 0.6, { ...G('discovery'), yaw: 0.3 });
+    }, { w: 1.9, h: 1.9, name: 'telescope' }), dx - 3.4, dz + 0.6, { ...G('discovery'), yaw: 0.3, layer: 'buildings' });
     place(P2.drawnPiece((g, ink) => {   // a kitsune (fox)
       g.fillStyle = ink('#e08a3c'); D.ell(g, -0.55, 0.55, 0.42, 0.22, -0.6);
       g.fillStyle = ink('#f6ecd4'); D.ell(g, -0.85, 0.75, 0.16, 0.12);
@@ -419,7 +421,7 @@ export function buildWorld(S, L, { mood = 'day', locked = {}, tsunagi = null } =
       D.ell(g, 0.55, 0.95, 0.27, 0.24); D.poly(g, [[0.38, 1.1], [0.46, 1.42], [0.56, 1.12]]); D.poly(g, [[0.62, 1.12], [0.74, 1.4], [0.78, 1.06]]);
       g.fillStyle = ink('#f6ecd4'); D.ell(g, 0.72, 0.86, 0.14, 0.1);
       g.fillStyle = ink('#2e2422', 'print'); D.ell(g, 0.58, 1.0, 0.035, 0.045); D.ell(g, 0.84, 0.88, 0.035, 0.03);
-    }, { w: 1.9, h: 1.5, name: 'fox' }), dx + 1.8, dz + 1.6, { ...G('discovery'), yaw: -0.4 });
+    }, { w: 1.9, h: 1.5, name: 'fox' }), dx + 1.8, dz + 1.6, { ...G('discovery'), yaw: -0.4, layer: 'props' });
   });
 
   // 🧭 Explorer's Lookout: a wooden yagura lookout, a map board on posts, a pine, a signpost
@@ -433,7 +435,7 @@ export function buildWorld(S, L, { mood = 'day', locked = {}, tsunagi = null } =
       g.fillStyle = ink('#2f7d7a'); D.poly(g, [[-1.45, 4.65], [1.45, 4.65], [0, 5.55]]);
       g.fillStyle = ink(C.timber); D.rect(g, -0.04, 5.3, 0.1, 0.8);
       g.fillStyle = ink(C.gold); D.poly(g, [[0.06, 6.05], [0.75, 5.88], [0.06, 5.7]]);
-    }, { w: 3.2, h: 6.3, name: 'yagura lookout' }), ...LM('map'), { ...G('map') });
+    }, { w: 3.2, h: 6.3, name: 'yagura lookout' }), ...LM('map'), { ...G('map'), layer: 'buildings' });
     place(P2.drawnPiece((g, ink) => {   // the explorer's map board
       g.fillStyle = ink(C.timber); D.rect(g, -1.25, 0, 0.18, 1.2); D.rect(g, 1.07, 0, 0.18, 1.2);
       g.fillStyle = ink('#f0e2c0'); D.rect(g, -1.4, 0.95, 2.8, 1.65, 0.06);
@@ -441,13 +443,13 @@ export function buildWorld(S, L, { mood = 'day', locked = {}, tsunagi = null } =
       g.fillStyle = ink(C.violet, 'print'); D.poly(g, [[-1.2, 2.2], [-0.8, 2.5], [-0.55, 2.3], [-0.3, 2.55], [0, 2.2]]);
       g.fillStyle = ink(C.vermilion, 'print'); for (const [x, y] of [[-0.85, 1.8], [0.75, 1.9], [0.55, 1.25], [-0.75, 1.25]]) D.ell(g, x, y, 0.1, 0.1);
       g.fillStyle = ink('#9c6a3c'); D.rect(g, -1.45, 2.52, 2.9, 0.14, 0.04);
-    }, { w: 3.0, h: 2.75, name: 'map board' }), mx + 2.6, mz + 0.2, { ...G('map'), yaw: -0.25 });
-    place([crown(r, 4.2, 5.4, 0.36), paintCrown({ leaf: '#4f7a4a', accents: ['#3f6b4c', '#6f9a5a'], bark: '#5a3a24', leaves: 14 })], mx - 5.2, mz + 0.2, { ...G('map'), sway: 0.4, slotted: true });
+    }, { w: 3.0, h: 2.75, name: 'map board' }), mx + 2.6, mz + 0.2, { ...G('map'), yaw: -0.25, layer: 'buildings' });
+    place([crown(r, 4.2, 5.4, 0.36), paintCrown({ leaf: '#4f7a4a', accents: ['#3f6b4c', '#6f9a5a'], bark: '#5a3a24', leaves: 14 })], mx - 5.2, mz + 0.2, { ...G('map'), sway: 0.4, slotted: true, layer: 'trees' });
     place(P2.drawnPiece((g, ink) => {
       g.fillStyle = ink(C.timber); D.rect(g, -0.1, 0, 0.2, 1.9);
       g.fillStyle = ink('#c48a52'); D.poly(g, [[-0.9, 1.25], [0.75, 1.25], [1.0, 1.45], [0.75, 1.65], [-0.9, 1.65]]); D.poly(g, [[0.9, 0.7], [-0.75, 0.7], [-1.0, 0.9], [-0.75, 1.1], [0.9, 1.1]]);
       g.fillStyle = ink('#8a5a33', 'print'); D.rect(g, -0.7, 1.43, 1.2, 0.05); D.rect(g, -0.5, 0.88, 1.2, 0.05);
-    }, { w: 2.1, h: 2.0, name: 'signpost' }), mx + 4.8, mz - 2.2, { ...G('map'), yaw: 0.3 });
+    }, { w: 2.1, h: 2.0, name: 'signpost' }), mx + 4.8, mz - 2.2, { ...G('map'), yaw: 0.3, layer: 'buildings' });
   });
 
   // ---- 4. stepping stones where the paths meet the river, and across Gama-chan's pond --------------------------------
@@ -456,7 +458,7 @@ export function buildWorld(S, L, { mood = 'day', locked = {}, tsunagi = null } =
     const stonesOn = (pts, cx, cz, n, span) => {
       // the path's own points near the crossing, spaced along it
       const near = pts.filter(([x, z]) => Math.hypot(x - cx, z - cz) < span);
-      for (let k = 0; k < n; k++) { const p = near[Math.round((k + 0.5) / n * (near.length - 1))]; if (!p) continue; place([mound(r, between(1.7, 2.1), between(0.5, 0.62), 4, 0.1), paintRock('#c3bba9')], p[0] + (r() - 0.5) * 0.2, p[1], { group: 'stones' }); }
+      for (let k = 0; k < n; k++) { const p = near[Math.round((k + 0.5) / n * (near.length - 1))]; if (!p) continue; place([mound(r, between(1.7, 2.1), between(0.5, 0.62), 4, 0.1), paintRock('#c3bba9')], p[0] + (r() - 0.5) * 0.2, p[1], { group: 'stones', layer: 'water' }); }
     };
     L.crossZ.forEach((z, i) => { const [cx, cz] = nodeAt(L, 'x' + i); for (const p of paths) if (p.a === 'x' + i || p.b === 'x' + i) stonesOn(p.pts, cx, cz, 2, 3.0); });
     const [px, pz] = L.at.rivers; for (const p of paths) if (p.a === 'rivers' || p.b === 'rivers') stonesOn(p.pts, px, pz, 3, 4.6);
@@ -486,13 +488,13 @@ export function buildWorld(S, L, { mood = 'day', locked = {}, tsunagi = null } =
         const lush = 0.5 + 0.3 * Math.sin(x * 0.17 + 1.1) * Math.sin(z * 0.19 + 0.3) + 0.2 * Math.sin(x * 0.31 + z * 0.23);
         if (lush < 0.2) continue;
         pieces.push([x, z]);
-        if (lush > 0.62) { const k = pick(['tree', 'tree', 'sakura', 'cedar']); place(K[k](), x, z, { sway: 0.7, slotted: k !== 'cedar' }); continue; }
+        if (lush > 0.62) { const k = pick(['tree', 'tree', 'sakura', 'cedar']); place(K[k](), x, z, { sway: 0.7, slotted: k !== 'cedar', layer: 'trees' }); continue; }
         const n = 1 + Math.floor(r() * 2);
         for (let i = 0; i < n; i++) {
           let k = pick(kinds); if ((used[k] || 0) >= (CAP[k] ?? 99)) k = 'bush'; used[k] = (used[k] || 0) + 1;
           const px = x + (i - (n - 1) / 2) * 2.2, pz = z + (i % 2) * 0.8;
           if (!freeSpot(L, px, pz, 0) || inPaddy(px, pz)) continue;
-          place(K[k](), px, pz, { yaw: (r() - 0.5) * 0.6, sway: ['bush', 'nanohana'].includes(k) ? 0.5 : 0 });
+          place(K[k](), px, pz, { yaw: (r() - 0.5) * 0.6, sway: ['bush', 'nanohana'].includes(k) ? 0.5 : 0, layer: k === 'heron' ? 'water' : 'props' });
         }
       }
     }
@@ -509,7 +511,7 @@ export function buildWorld(S, L, { mood = 'day', locked = {}, tsunagi = null } =
         const x = gx + (r() - 0.5) * 1.8, z = gz + (r() - 0.5) * 1.6;
         if (r() < 0.45 || !freeSpot(L, x, z, -0.6) || inPaddy(x, z, 0.3) || taken.some(([a, b]) => Math.hypot(x - a, z - b) < 1.9)) continue;
         taken.push([x, z]);
-        place(r() < 0.75 ? tuft() : pebble(), x, z, { yaw: (r() - 0.5) * 0.6, sway: 0.4 });
+        place(r() < 0.75 ? tuft() : pebble(), x, z, { yaw: (r() - 0.5) * 0.6, sway: 0.4, layer: 'props' });
       }
     }
   });
@@ -518,9 +520,9 @@ export function buildWorld(S, L, { mood = 'day', locked = {}, tsunagi = null } =
     r = P2.rng(241); const z = S.zBot + 2.2, half = S.halfAt(z);
     for (const [fx, kind] of [[-0.78, 'cedar'], [-0.32, 'bush'], [0.36, 'bush'], [0.82, 'tree']]) {
       const x = fx * half;
-      if (kind === 'cedar') place([cedarShape(r, 3.2, 7.5), paintCedar('#4f6a36')], x, z, { sway: 0.3 });
-      else if (kind === 'tree') place([crown(r, 5, 6.6), paintCrown({ leaf: '#6f9a5a', accents: ['#5e8a52', '#c7dd8e'] })], x, z, { sway: 0.5, slotted: true });
-      else place([mound(r, 5.2, 2.2, 8, 0.2), paintBush({ leaf: '#5e8a52', flowers: 6, dots: ['#f2cf45', C.cream] })], x, z + 0.6, { sway: 0.4 });
+      if (kind === 'cedar') place([cedarShape(r, 3.2, 7.5), paintCedar('#4f6a36')], x, z, { sway: 0.3, layer: 'trees' });
+      else if (kind === 'tree') place([crown(r, 5, 6.6), paintCrown({ leaf: '#6f9a5a', accents: ['#5e8a52', '#c7dd8e'] })], x, z, { sway: 0.5, slotted: true, layer: 'trees' });
+      else place([mound(r, 5.2, 2.2, 8, 0.2), paintBush({ leaf: '#5e8a52', flowers: 6, dots: ['#f2cf45', C.cream] })], x, z + 0.6, { sway: 0.4, layer: 'props' });
     }
   });
 
@@ -542,14 +544,14 @@ export function buildWorld(S, L, { mood = 'day', locked = {}, tsunagi = null } =
     for (let k = 0, n = Math.min(4, trees.length); k < n; k++) {
       const t = trees[Math.floor(((k + 0.5) / n) * trees.length)];
       const side = k % 2 ? 1 : -1;
-      place(sparrow(k % 2 ? '#9a6a44' : '#7f5a3c'), t.x + side * between(1.6, 2.2), t.z + 0.6, { yaw: side * 0.3, seed: 700 + k });
+      place(sparrow(k % 2 ? '#9a6a44' : '#7f5a3c'), t.x + side * between(1.6, 2.2), t.z + 0.6, { yaw: side * 0.3, seed: 700 + k, layer: 'props' });
     }
   });
 
   // ---- 7. Gama-chan: a paper puppet seen from three sides, the world's guide -----------------------------------------
   // front (coming toward you), back (walking away), side (walking left or right; mirrored for left); two striding legs.
   // Only the view that fits the way he walks is drawn (WorldGateway.tsx picks it from his direction).
-  const gama = { bodies: {}, body: null, legs: [], view: 'front', want: 'front', wantT: 0, x: 0, z: 0, face: 1, flip: 1, walked: 0, gait: 0, step: 0.55 };
+  const gama = { bodies: {}, body: null, legs: [], view: 'front', want: 'front', wantT: 0, x: 0, z: 0, hopY: 0, face: 1, flip: 1, walked: 0, gait: 0, step: 0.55 };
   add(() => {
     const leaf = (g, ink, x0, y0) => { g.fillStyle = ink('#8cc35c'); D.poly(g, [[x0 - 0.05, y0], [x0 + 0.1, y0 + 0.02], [x0 + 0.62, y0 + 0.44], [x0 + 0.18, y0 + 0.37]]); g.fillStyle = ink('#5e8a3e', 'print'); D.rect(g, x0 + 0.05, y0 + 0.12, 0.4, 0.03); };
     const front = P2.drawnPiece((g, ink) => {
@@ -593,15 +595,15 @@ export function buildWorld(S, L, { mood = 'day', locked = {}, tsunagi = null } =
       g.fillStyle = ink('#2f5224', 'print'); D.rect(g, 0.5, 1.48, 0.28, 0.05, 0.02);
       leaf(g, ink, -0.25, 2.12);
     }, { w: 2.0, h: 2.75, name: 'gama-chan side' });
-    const opts = (seed) => ({ x: 0, z: 0, sharp: true, seed, rim: 0.04, live: true });
+    const opts = (seed) => ({ x: 0, z: 0, sharp: true, seed, rim: 0.04, live: true, layer: 'heroes' });
     gama.bodies = { front: S.piece(...front, opts(3)), back: S.piece(...back, opts(13)), side: S.piece(...side, opts(23)) };
     gama.body = gama.bodies.front;
     for (const v of ['back', 'side']) { gama.bodies[v].hidden = true; gama.bodies[v].rider = gama.body; }
     const leg = () => P2.drawnPiece((g, ink) => { g.fillStyle = ink(C.gamaD); D.rect(g, -0.13, 0.12, 0.26, 0.35, 0.08); g.fillStyle = ink('#528640'); D.ell(g, 0.05, 0.1, 0.26, 0.11); }, { w: 0.6, h: 0.5, name: 'gama leg' });
-    gama.legs = [0, 1].map((i) => { const p = S.piece(...leg(), { x: 0, z: 0, sharp: true, float: true, seed: 4 + i, rim: 0.03, live: true }); p.rider = gama.body; return p; });
+    gama.legs = [0, 1].map((i) => { const p = S.piece(...leg(), { x: 0, z: 0, sharp: true, float: true, seed: 4 + i, rim: 0.03, live: true, layer: 'heroes' }); p.rider = gama.body; return p; });
   });
 
-  return { tasks, gama, lanterns };
+  return { tasks, gama, tsunagi: tsunagiPiece, lanterns };
 }
 
 /**
@@ -618,7 +620,8 @@ export function poseGama(gama, dt) {
   gama.flip += (faceNow - gama.flip) * (1 - Math.exp(-dt * 16));
   if (Math.abs(gama.flip) < 0.3 && Math.sign(gama.flip) !== faceNow) gama.flip = 0.3 * faceNow;
   const ph = gama.walked / gama.step;
-  const bob = Math.abs(Math.sin(ph * Math.PI)) * 0.06 * gama.gait;
+  const hop = gama.hopY || 0;
+  const bob = Math.abs(Math.sin(ph * Math.PI)) * 0.06 * gama.gait + hop;
   for (const [v, p] of Object.entries(gama.bodies)) {
     p.hidden = v !== gama.view;
     p.x = gama.x; p.z = gama.z; p.y = bob; p.flip = side ? gama.flip : 1;
@@ -627,10 +630,10 @@ export function poseGama(gama, dt) {
   gama.legs.forEach((p, i) => {
     if (side) {
       const lx = phase((ph + i) % 2) * gama.step / 2 * gama.gait;
-      p.x = gama.x + ((i ? 0.32 : -0.32) + lx) * gama.flip; p.y = 0; p.flip = gama.flip;
+      p.x = gama.x + ((i ? 0.32 : -0.32) + lx) * gama.flip; p.y = hop; p.flip = gama.flip;
     } else {
       p.x = gama.x + (i ? 0.34 : -0.34); p.flip = 1;
-      p.y = Math.max(0, Math.sin((ph + i) * Math.PI)) * 0.16 * gama.gait;   // each foot lifts in turn
+      p.y = Math.max(0, Math.sin((ph + i) * Math.PI)) * 0.16 * gama.gait + hop;   // each foot lifts in turn
     }
     p.z = gama.z + 0.06 + i * 0.02;
   });
