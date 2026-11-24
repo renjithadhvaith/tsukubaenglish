@@ -62,19 +62,28 @@ export function createStage({ canvas, view = {}, aspect = 10 / 16, light = [-0.7
     };
     draw({ x, W, H, GQ, X, Z, GX0, GX1, GZ0, GZ1, rnd, washes, line, drifts });
     x.globalCompositeOperation = 'multiply'; x.fillStyle = x.createPattern(sheet, 'repeat'); x.fillRect(0, 0, W, H);
-    groundSheet = c; groundLayer = null;
+    x.globalCompositeOperation = 'source-over';
+    /* 25 Nov 2026 perf: bake colour `grade` once into `groundSheet` at build time so `buildGroundLayer()` never invokes
+       expensive full-canvas CSS filters during resizes or animation frames. */
+    if (grade && grade !== 'none') {
+      const graded = mk(W, H), gx = graded.getContext('2d');
+      gx.filter = grade; gx.drawImage(c, 0, 0); gx.filter = 'none';
+      groundSheet = graded;
+    } else {
+      groundSheet = c;
+    }
+    groundLayer = null;
   }
   function buildGroundLayer() {
     const c = mk(cv.width, cv.height), x = c.getContext('2d');
     x.fillStyle = ground; x.fillRect(0, 0, c.width, c.height);
     if (groundSheet) {
-      x.imageSmoothingQuality = 'medium'; x.filter = grade;
+      x.imageSmoothingQuality = 'low';
       const N = 160, dz = (GZ1 - GZ0) / N;
       for (let i = 0; i < N; i++) {
         const z0 = GZ0 + i * dz, z1 = z0 + dz, [, y0] = proj(0, 0, z0), [, , k] = proj(0, 0, (z0 + z1) / 2), [, y2] = proj(0, 0, z1);
         x.drawImage(groundSheet, 0, (z0 - GZ0) * GQ, groundSheet.width, dz * GQ, CX + GX0 * S * k, y0, (GX1 - GX0) * S * k, y2 - y0 + 0.75);
       }
-      x.filter = 'none';
     }
     if (VIEW.maxBlur > 0) {   /* App change: maxBlur 0 = no tilt-shift at all (a sharp map that reads on a phone) */
       const b = mk(cv.width, cv.height), bx = b.getContext('2d');
@@ -91,7 +100,7 @@ export function createStage({ canvas, view = {}, aspect = 10 / 16, light = [-0.7
   // ---- pieces --------------------------------------------------------------------------------------------------------
   const pieces = [];
   const decks = [];
-  function piece(pts, paint, { x = 0, z = 0, y = 0, seed = pieces.length * 7 + 3, sway = 0, yaw = 0, slotted = false, sharp = false, holes = null, float = false, group = null, rim = 0.05, live = false } = {}) {
+  function piece(pts, paint, { x = 0, z = 0, y = 0, seed = pieces.length * 7 + 3, sway = 0, yaw = 0, slotted = false, sharp = false, holes = null, float = false, group = null, rim = 0.05, live = false, layer = null, orderBias = 0 } = {}) {
     const pr = P2.printCard(pts, { pxPerUnit: Q, sheet, seed, holes, paint: (P) => {
       paint(P);
       P.draw((gg) => { const gr = gg.createLinearGradient(0, P.box.y0, 0, P.box.y0 + 0.4); gr.addColorStop(0, 'rgba(60,34,14,0.14)'); gr.addColorStop(1, 'rgba(60,34,14,0)'); gg.fillStyle = gr; gg.fillRect(P.box.x0 - 1, P.box.y0 - 1, P.box.w + 2, 1.4); });
@@ -100,26 +109,76 @@ export function createStage({ canvas, view = {}, aspect = 10 / 16, light = [-0.7
     const q = pr.pxPerUnit, box = pr.box, [, by0, k0] = proj(x, 0, z);
     const fy = (by0 - box.h * 0.5 * cosP * S0 * k0) / H0;
     const blur = sharp ? 0 : blurAt(fy) * q / (S0 * k0), pad = Math.ceil(blur * 2 + 4);
+    const cy = Math.cos(yaw);
+    const wrapInit = (d) => Math.max(0, (d + 0.3) / 1.3);
+    /* 25 Nov 2026 perf: pre-bake upright key-light shading + slotted cross-fin directly into `img`, and flat shading into
+       `back`, once when the card is printed. Avoids allocating 151 extra `dark` canvases and cuts per-card frame draws from
+       2–4 alpha-blended passes down to 1 axis-aligned drawImage. */
+    const nLUpright = L[2] * cy - Math.sin(yaw) * L[0];
+    const litUpright = Math.min(1, 0.62 + 0.3 * wrapInit(nLUpright) + 0.12 * Math.max(0, cosP));
+    const darkUpright = Math.min(0.9, (1 - litUpright) * 0.9);
     const img = mk(pr.canvas.width + 2 * pad, pr.canvas.height + 2 * pad);
-    { const c = img.getContext('2d'); c.filter = (blur > 0.4 ? `blur(${blur}px) ` : '') + grade; c.drawImage(pr.canvas, pad, pad); }
+    {
+      const c = img.getContext('2d');
+      c.filter = (blur > 0.4 ? `blur(${blur}px) ` : '') + grade;
+      c.drawImage(pr.canvas, pad, pad);
+      c.filter = 'none';
+      if (darkUpright > 0.005) {
+        c.globalCompositeOperation = 'source-atop';
+        c.fillStyle = `rgba(42,22,8,${darkUpright})`;
+        c.fillRect(0, 0, img.width, img.height);
+        c.globalCompositeOperation = 'source-over';
+      }
+      if (slotted) {
+        const fin = mk(img.width, img.height), fc = fin.getContext('2d');
+        const uCenter = pad - box.x0 * q;
+        fc.translate(uCenter, 0); fc.scale(0.16, 1); fc.translate(-uCenter, 0);
+        fc.filter = (blur > 0.4 ? `blur(${blur}px) ` : '') + grade;
+        fc.drawImage(pr.canvas, pad, pad);
+        fc.filter = 'none';
+        fc.setTransform(1, 0, 0, 1, 0, 0);
+        const darkFin = Math.min(0.9, darkUpright + 0.22);
+        fc.globalCompositeOperation = 'source-atop';
+        fc.fillStyle = `rgba(42,22,8,${darkFin})`;
+        fc.fillRect(0, 0, fin.width, fin.height);
+        c.drawImage(fin, 0, 0);
+      }
+    }
     const tint = (src, col) => { const c = mk(src.width, src.height), xx = c.getContext('2d'); xx.drawImage(src, 0, 0); xx.globalCompositeOperation = 'source-in'; xx.fillStyle = col; xx.fillRect(0, 0, c.width, c.height); return c; };
-    const dark = tint(img, '#2a1608');
     const back = tint(img, P2.mix(pr.mean || kraft, kraft, 0.6));
-    { const xx = back.getContext('2d'); xx.globalCompositeOperation = 'multiply'; xx.fillStyle = xx.createPattern(sheet, 'repeat'); xx.fillRect(0, 0, back.width, back.height); xx.globalCompositeOperation = 'destination-in'; xx.drawImage(img, 0, 0); }
+    {
+      const xx = back.getContext('2d');
+      xx.globalCompositeOperation = 'multiply'; xx.fillStyle = xx.createPattern(sheet, 'repeat'); xx.fillRect(0, 0, back.width, back.height);
+      xx.globalCompositeOperation = 'destination-in'; xx.drawImage(img, 0, 0);
+      const litFlat = Math.min(1, 0.62 + 0.3 * wrapInit(L[1]));
+      const darkFlat = Math.min(0.9, (1 - litFlat) * 0.9);
+      if (darkFlat > 0.005) {
+        xx.globalCompositeOperation = 'source-atop';
+        xx.fillStyle = `rgba(42,22,8,${darkFlat})`;
+        xx.fillRect(0, 0, back.width, back.height);
+      }
+      xx.globalCompositeOperation = 'source-over';
+    }
     const sb = Math.max(1.5, 0.05 * box.h * q / 2) + blur / 2, sp = Math.ceil(sb * 2 + 3);
     const shadowImg = mk(pr.canvas.width / 2 + 2 * sp, pr.canvas.height / 2 + 2 * sp);
     { const xx = shadowImg.getContext('2d'); xx.filter = `blur(${sb}px)`; xx.drawImage(pr.canvas, sp, sp, pr.canvas.width / 2, pr.canvas.height / 2); xx.filter = 'none'; xx.globalCompositeOperation = 'source-in'; xx.fillStyle = shadow; xx.fillRect(0, 0, shadowImg.width, shadowImg.height); }
     const jr = P2.rng(seed * 13 + 5);
-    const p = { id: pieces.length, x, z, y, box, q, pad, img, dark, back, shadow: shadowImg, sp, sway, slotted, yaw, float, group, live, cy: Math.cos(yaw), jit: jr() * 0.04,
+    const p = { id: pieces.length, x, z, y, box, q, pad, img, back, shadow: shadowImg, sp, sway, slotted, yaw, float, group, live, layer, orderBias, cy, jit: jr() * 0.04,
       spring: new FlapSpring({ p: 0, size: Math.min(1, box.h / 12) }), wait: 0, pending: false, flip: 1 };
     pieces.push(p);
     return p;
   }
 
-  // ---- drawing (harness-2d render(), unchanged in substance) ----------------------------------------------------------
+  // ---- drawing (25 Nov 2026: progressive standing cache + single-pass pre-baked cards for 60 fps pop-up folds) --------
   let t = 0;
-  const wrapL = (d) => Math.max(0, (d + 0.3) / 1.3);
+  const pitchRad = VIEW.pitch * Math.PI / 180;
   const pool = (() => { const c = mk(64, 64), x = c.getContext('2d'), gr = x.createRadialGradient(32, 32, 0, 32, 32, 32); gr.addColorStop(0, P2.rgba(shadow, 0.9)); gr.addColorStop(0.55, P2.rgba(shadow, 0.45)); gr.addColorStop(1, P2.rgba(shadow, 0)); x.fillStyle = gr; x.fillRect(0, 0, 64, 64); return c; })();
+  function stateOf(p, withSway) {
+    const sway = withSway && p.sway && swayOn ? windSway(t, p.x, p.z, { amp: 1.4 * p.sway, heroHeight: 3.2 }) : 0;
+    const phi = (1 - p.spring.p) * Math.PI / 2 + sway * Math.min(1, p.spring.p);
+    const [bx, by, pk] = proj(p.x, p.y || 0, p.z);
+    return { p, phi, k: Math.cos(phi + pitchRad), bx, by, s: S * pk };
+  }
   function drawShadow(s) {
     const { p, phi, bx, by } = s, open01 = Math.min(1, Math.max(0, p.spring.p)); if (open01 < 0.02) return;
     const a = -Math.cos(phi) * L[0] / L[1], bz = Math.sin(phi) - Math.cos(phi) * L[2] / L[1], qs = p.q / 2, sp = p.sp, { box } = p, Sk = s.s, f = p.flip ?? 1;
@@ -133,40 +192,155 @@ export function createStage({ canvas, view = {}, aspect = 10 / 16, light = [-0.7
     const w = s.p.box.w * s.s * s.p.cy * 0.52, h = Math.max(2, 0.4 * s.s * sinP), cx = s.bx + s.s * s.p.cy * (s.p.flip ?? 1) * (s.p.box.x0 + s.p.box.x1) / 2 + w * 0.1;
     g.setTransform(w, 0, 0, h, cx, s.by); g.globalAlpha = 0.82 * o; g.drawImage(pool, -1, -1, 2, 2);
   }
+  function drawCardBody(s) {
+    const { p, k, bx, by } = s, { box, q, pad } = p, Sk = s.s, sx = Sk * p.cy * (p.flip ?? 1);
+    if (Math.abs(k) < 0.004) return;
+    g.setTransform(sx / q, 0, 0, k * Sk / q, bx + sx * box.x0 - pad * sx / q, by - k * Sk * box.y1 - k * pad * Sk / q);
+    g.drawImage(k > 0 ? p.img : p.back, 0, 0);
+  }
   let under = null, over = null, live = null, swayOn = true;
-  /* ⚡ App change: a still world is drawn ONCE into a base image (every card except the `live` ones, e.g. Gama-chan);
-     each frame then shows the base, the live drawing (river ripples) and the live cards. Redrawing ~150 transformed
-     sprites every frame ran at ~4 fps on a GPU-less pane; folding cards still get full redraws while they move. */
+  /* ⚡ Static world cache (`baseCv`) when settled, plus a single opaque progressive standing cache (`foldBaseCv`) while
+     cards fold: ground + already-standing back-to-front cards are stamped ONCE onto `foldBaseCv`, so each fold frame is
+     1 opaque blit + only the few moving cards (25 Nov 2026). */
   const baseCv = mk(cv.width, cv.height); let baseOk = false;
-  function render() { paint({ list: pieces, target: g0, ground: true }); }
+  const foldBaseCv = mk(cv.width, cv.height);
+  let foldCount = -1, sortedStatic = [], sortedForLen = -1;
+  function getSortedStatic() {
+    if (sortedForLen !== pieces.length) {
+      sortedStatic = pieces.filter((p) => !p.live).sort((a, b) => a.z - b.z);
+      sortedForLen = pieces.length;
+    }
+    return sortedStatic;
+  }
+  function resetFoldCache() { foldCount = -1; }
+  function render() {
+    if (!folding()) { renderLive(); return; }
+    renderFold();
+  }
+  function initFoldBase() {
+    if (!groundLayer || groundLayer.width !== cv.width || groundLayer.height !== cv.height) buildGroundLayer();
+    if (foldBaseCv.width !== cv.width || foldBaseCv.height !== cv.height) {
+      foldBaseCv.width = cv.width; foldBaseCv.height = cv.height;
+    }
+    const fc = foldBaseCv.getContext('2d');
+    fc.setTransform(1, 0, 0, 1, 0, 0); fc.globalAlpha = 1; fc.imageSmoothingQuality = 'low';
+    fc.drawImage(groundLayer, 0, 0);
+    if (under) { g = fc; try { fc.save(); under(fc, t); fc.restore(); } finally { g = g0; } fc.setTransform(1, 0, 0, 1, 0, 0); fc.globalAlpha = 1; }
+    // Permanently flat locked cards lie directly on the ground underneath all standing cards
+    const stat = getSortedStatic();
+    const lockedFlat = [];
+    for (const p of stat) {
+      if (!p.hidden && !p.pending && p.spring.atRest && p.spring.p <= 0) lockedFlat.push(stateOf(p, false));
+    }
+    lockedFlat.sort((a, b) => b.p.z - a.p.z);
+    g = fc;
+    try {
+      fc.globalAlpha = 1;
+      for (const s of lockedFlat) drawCardBody(s);
+    } finally { g = g0; }
+    foldCount = 0;
+  }
+  function renderFold() {
+    if (foldCount < 0 || foldBaseCv.width !== cv.width || foldBaseCv.height !== cv.height) initFoldBase();
+    const stat = getSortedStatic();
+    const fc = foldBaseCv.getContext('2d');
+    // Stamp at most 2 newly-settled upright cards per frame so sheared shadows never spike a 4x-throttled frame
+    let bakedNow = 0;
+    g = fc;
+    try {
+      fc.imageSmoothingQuality = 'low';
+      while (foldCount < stat.length && bakedNow < 2) {
+        const p = stat[foldCount];
+        if (p.hidden || (!p.pending && p.spring.atRest && p.spring.p <= 0)) { foldCount++; continue; }
+        if (!p.pending && p.spring.atRest && p.spring.p >= 1) {
+          const s = stateOf(p, false);
+          if (!(p.y > 0.01) && !p.float) {
+            if (p.box.h >= 1.5) drawShadow(s);
+            drawContact(s);
+          }
+          fc.globalAlpha = 1;
+          drawCardBody(s);
+          foldCount++;
+          bakedNow++;
+          continue;
+        }
+        break;
+      }
+    } finally { g = g0; }
+
+    // If every static card is now stamped into foldBaseCv, reuse it directly as baseCv (zero end-of-fold hitch!)
+    if (foldCount >= stat.length && !folding()) {
+      if (baseCv.width !== cv.width || baseCv.height !== cv.height) { baseCv.width = cv.width; baseCv.height = cv.height; }
+      const bc = baseCv.getContext('2d');
+      bc.setTransform(1, 0, 0, 1, 0, 0); bc.globalAlpha = 1; bc.drawImage(foldBaseCv, 0, 0);
+      if (over) { g = bc; try { bc.save(); over(bc, t); bc.restore(); } finally { g = g0; } }
+      baseOk = true;
+    }
+
+    g = g0;
+    try {
+      g.imageSmoothingQuality = 'low';
+      g.setTransform(1, 0, 0, 1, 0, 0); g.globalAlpha = 1;
+      g.drawImage(foldBaseCv, 0, 0);
+
+      const flat = [], activeUp = [];
+      for (let i = foldCount; i < stat.length; i++) {
+        const p = stat[i];
+        if (p.hidden) continue;
+        const s = stateOf(p, false);
+        if (s.k <= 0) flat.push(s); else activeUp.push(s);
+      }
+      flat.sort((a, b) => b.p.z - a.p.z);
+      g.globalAlpha = 1;
+      for (const s of flat) drawCardBody(s);
+
+      for (const s of activeUp) if (!(s.p.y > 0.01) && !s.p.float) drawContact(s);
+      g.globalAlpha = 1;
+      for (const s of activeUp) {
+        if (s.p.y > 0.01 && !s.p.float) { drawContact(s); g.globalAlpha = 1; }
+        drawCardBody(s);
+      }
+
+      if (live) { g.setTransform(1, 0, 0, 1, 0, 0); g.globalAlpha = 1; g.save(); live(g, t); g.restore(); }
+      const liveSt = pieces.filter((p) => p.live && !p.hidden).map((p) => stateOf(p, false));
+      const liveFlat = liveSt.filter((s) => s.k <= 0).sort((a, b) => b.p.z - a.p.z);
+      const liveUp = liveSt.filter((s) => s.k > 0).sort((a, b) => a.p.z - b.p.z);
+      for (const s of liveUp) if (!(s.p.y > 0.01) && !s.p.float) drawContact(s);
+      g.globalAlpha = 1;
+      for (const s of liveFlat) drawCardBody(s);
+      for (const s of liveUp) {
+        if (s.p.y > 0.01 && !s.p.float) { drawContact(s); g.globalAlpha = 1; }
+        drawCardBody(s);
+      }
+      g.setTransform(1, 0, 0, 1, 0, 0); g.globalAlpha = 1;
+      if (over) { g.save(); over(g, t); g.restore(); g.setTransform(1, 0, 0, 1, 0, 0); g.globalAlpha = 1; }
+    } finally {
+      g = g0;
+    }
+  }
   function renderBase() {
     if (baseCv.width !== cv.width || baseCv.height !== cv.height) { baseCv.width = cv.width; baseCv.height = cv.height; }
-    paint({ list: pieces.filter((p) => !p.live), target: baseCv.getContext('2d'), ground: true }); baseOk = true;
+    paint({ list: pieces.filter((p) => !p.live), target: baseCv.getContext('2d'), ground: true, quality: 'medium' }); baseOk = true;
   }
   function renderLive() {
     if (!baseOk || baseCv.width !== cv.width) renderBase();
-    g0.setTransform(1, 0, 0, 1, 0, 0); g0.globalAlpha = 1; g0.drawImage(baseCv, 0, 0);
+    g0.setTransform(1, 0, 0, 1, 0, 0); g0.globalAlpha = 1; g0.imageSmoothingQuality = 'low'; g0.drawImage(baseCv, 0, 0);
     if (live) { g0.save(); live(g0, t); g0.restore(); g0.setTransform(1, 0, 0, 1, 0, 0); g0.globalAlpha = 1; }
-    paint({ list: pieces.filter((p) => p.live), target: g0, ground: false });
+    paint({ list: pieces.filter((p) => p.live), target: g0, ground: false, quality: 'low' });
   }
-  function paint({ list, target, ground }) {
+  function paint({ list, target, ground, quality = 'medium' }) {
     g = target;
-    try { paintNow(list, ground); } finally { g = g0; }
+    try { paintNow(list, ground, quality); } finally { g = g0; }
   }
-  function paintNow(list, ground) {
+  function paintNow(list, ground, quality = 'medium') {
     if (ground) {
       if (!groundLayer || groundLayer.width !== cv.width || groundLayer.height !== cv.height) buildGroundLayer();
-      g.setTransform(1, 0, 0, 1, 0, 0); g.globalAlpha = 1; g.imageSmoothingQuality = 'medium';
+      g.setTransform(1, 0, 0, 1, 0, 0); g.globalAlpha = 1; g.imageSmoothingQuality = quality;
       g.drawImage(groundLayer, 0, 0);
       if (under) { g.save(); under(g, t); g.restore(); g.setTransform(1, 0, 0, 1, 0, 0); g.globalAlpha = 1; }
     }
-    g.imageSmoothingQuality = 'medium';
-    const st = list.filter((p) => !p.hidden).map((p) => {   /* hidden: e.g. the Gama-chan views not in use */
-      const sway = p.sway && swayOn ? windSway(t, p.x, p.z, { amp: 1.4 * p.sway, heroHeight: 3.2 }) : 0;
-      const phi = (1 - p.spring.p) * Math.PI / 2 + sway * Math.min(1, p.spring.p);
-      const [bx, by, k] = proj(p.x, p.y || 0, p.z);
-      return { p, phi, k: Math.cos(phi + VIEW.pitch * Math.PI / 180), bx, by, s: S * k };
-    });
+    g.imageSmoothingQuality = quality;
+    const st = list.filter((p) => !p.hidden).map((p) => stateOf(p, true));
     for (const s of st) if (!(s.p.y > 0.01) && !s.p.float) drawShadow(s);
     for (const s of st) if (!(s.p.y > 0.01) && !s.p.float) drawContact(s);
     g.setTransform(1, 0, 0, 1, 0, 0); g.globalAlpha = 1;
@@ -177,17 +351,8 @@ export function createStage({ canvas, view = {}, aspect = 10 / 16, light = [-0.7
     for (const s of order) {
       if (s.deck) { g.save(); s.deck.draw(); g.restore(); g.setTransform(1, 0, 0, 1, 0, 0); g.globalAlpha = 1; continue; }
       if (s.p.y > 0.01 && !s.p.float) { drawShadow(s); drawContact(s); g.setTransform(1, 0, 0, 1, 0, 0); g.globalAlpha = 1; }
-      const { p, phi, k, bx, by } = s, { box, q, pad } = p, Sk = s.s, sx = Sk * p.cy * (p.flip ?? 1);
-      if (Math.abs(k) < 0.004) continue;
-      const front = k > 0, nL = front ? -Math.sin(phi) * L[1] + Math.cos(phi) * L[2] * p.cy - Math.sin(p.yaw) * L[0] : Math.sin(phi) * L[1] - Math.cos(phi) * L[2];
-      const lit = Math.min(1, 0.62 + 0.3 * wrapL(nL) + 0.12 * Math.max(0, k));
-      const draw = (scaleX, darkK) => {
-        g.setTransform(sx * scaleX / q, 0, 0, k * Sk / q, bx + sx * scaleX * box.x0 - pad * sx * scaleX / q, by - k * Sk * box.y1 - k * pad * Sk / q);
-        g.drawImage(front ? p.img : p.back, 0, 0);
-        const a = Math.min(0.9, (1 - lit) * 0.9 + darkK); if (a > 0.005) { g.globalAlpha = a; g.drawImage(p.dark, 0, 0); g.globalAlpha = 1; }
-      };
-      draw(1, 0);
-      if (p.slotted && front && k > 0.2) draw(0.16, 0.22);
+      g.globalAlpha = 1;
+      drawCardBody(s);
     }
     g.setTransform(1, 0, 0, 1, 0, 0); g.globalAlpha = 1;
     if (!ground) return;
@@ -198,19 +363,120 @@ export function createStage({ canvas, view = {}, aspect = 10 / 16, light = [-0.7
 
   // ---- motion: open / fold, the fixed-step clock, settled test -------------------------------------------------------
   let open = false;
-  function setOpen(o, { instant = false } = {}) {
-    open = o;
+  let hiUpgrade = null;
+  /* 25 Nov 2026: layered pop-up timing bands (mountains → river/paddies → village buildings → trees → small props → heroes) */
+  const LAYER_BAND = {
+    mountains: [0.04, 0.24],
+    water: [0.42, 0.30],
+    buildings: [0.78, 0.44],
+    trees: [1.26, 0.38],
+    props: [1.60, 0.36],
+    heroes: [1.88, 0.08],
+  };
+  function setOpen(o, { instant = false, layered = false } = {}) {
+    open = o; resetFoldCache(); baseOk = false; hiUpgrade = null;
     const zs = pieces.filter((p) => !p.rider).map((p) => p.z), zMin = Math.min(...zs), zMax = Math.max(...zs);
     for (const p of pieces) {
       if (p.rider) continue;
       if (instant) { p.spring.reset(o ? 1 : 0); p.pending = false; continue; }
       const k = (p.z - zMin) / Math.max(1e-6, zMax - zMin);   // forward folds: the farthest card lies on top, so it rises first
-      p.wait = 0.15 + (o ? k * 1.1 : (1 - k) * 0.6) + p.jit; p.pending = true;
+      if (layered && o && p.layer && LAYER_BAND[p.layer]) {
+        const [t0, span] = LAYER_BAND[p.layer];
+        p.wait = t0 + k * span + (p.orderBias || 0) + p.jit;
+      } else {
+        p.wait = 0.15 + (o ? k * 1.1 : (1 - k) * 0.6) + p.jit;
+      }
+      p.pending = true;
     }
-    if (instant) for (const p of pieces) if (p.rider) p.spring.p = p.rider.spring.p;   // riders stand with their card at once
+    if (instant) {
+      for (const p of pieces) if (p.rider) p.spring.p = p.rider.spring.p;   // riders stand with their card at once
+    } else {
+      for (const p of pieces) if (p.rider) p.spring.reset(o ? 0 : 1);
+    }
+  }
+  /** Upgrade canvas from DPR 1 to `targetDpr` across small background steps (~6 cards/frame) so post-intro sharpening never drops a frame. */
+  function stepSharpUpgrade(cssWidth, targetDpr) {
+    const r = Math.min(Math.max(1, targetDpr || 1), 2);
+    const wantW = Math.max(2, Math.round(cssWidth * r)), wantH = Math.max(2, Math.round(cssWidth * aspect * r));
+    if (cv.width === wantW && cv.height === wantH) { hiUpgrade = null; return true; }
+    if (!hiUpgrade || hiUpgrade.w !== wantW || hiUpgrade.h !== wantH) {
+      const targetCv = mk(wantW, wantH);
+      hiUpgrade = { w: wantW, h: wantH, cv: targetCv, step: -1, order: null };
+    }
+    const prevW = cv.width, prevH = cv.height, prevS = S, prevCX = CX, prevCY = CY, prevG = g;
+    try {
+      S = wantW / VIEW.across; CX = wantW / 2; CY = wantH / 2;
+      const hc = hiUpgrade.cv.getContext('2d');
+      g = hc;
+      if (hiUpgrade.step < 0) {
+        // Step -1: render crisp ground + under onto hiUpgrade.cv
+        hc.fillStyle = ground; hc.fillRect(0, 0, wantW, wantH);
+        if (groundSheet) {
+          hc.imageSmoothingQuality = 'medium';
+          const N = 160, dz = (GZ1 - GZ0) / N;
+          for (let i = 0; i < N; i++) {
+            const z0 = GZ0 + i * dz, z1 = z0 + dz, [, y0] = proj(0, 0, z0), [, , k] = proj(0, 0, (z0 + z1) / 2), [, y2] = proj(0, 0, z1);
+            hc.drawImage(groundSheet, 0, (z0 - GZ0) * GQ, groundSheet.width, dz * GQ, CX + GX0 * S * k, y0, (GX1 - GX0) * S * k, y2 - y0 + 0.75);
+          }
+        }
+        if (under) { hc.save(); under(hc, t); hc.restore(); hc.setTransform(1, 0, 0, 1, 0, 0); hc.globalAlpha = 1; }
+        const st = pieces.filter((p) => !p.live && !p.hidden).map((p) => stateOf(p, true));
+        const flat = st.filter((s) => s.k <= 0).sort((a, b) => b.p.z - a.p.z), up = st.filter((s) => s.k > 0).sort((a, b) => a.p.z - b.p.z);
+        hiUpgrade.st = st;
+        hiUpgrade.order = [...flat, ...up];
+        hiUpgrade.shadowIdx = 0;
+        hiUpgrade.step = 0;
+        return false;
+      }
+      hc.imageSmoothingQuality = 'medium';
+      // Phase A: cast + contact shadows in small batches of 8
+      if (hiUpgrade.shadowIdx < hiUpgrade.st.length) {
+        const end = Math.min(hiUpgrade.st.length, hiUpgrade.shadowIdx + 8);
+        for (let i = hiUpgrade.shadowIdx; i < end; i++) {
+          const s = hiUpgrade.st[i];
+          if (!(s.p.y > 0.01) && !s.p.float) { drawShadow(s); drawContact(s); }
+        }
+        hiUpgrade.shadowIdx = end;
+        return false;
+      }
+      // Phase B: card bodies in small batches of 12
+      if (hiUpgrade.step < hiUpgrade.order.length) {
+        const end = Math.min(hiUpgrade.order.length, hiUpgrade.step + 12);
+        for (let i = hiUpgrade.step; i < end; i++) {
+          const s = hiUpgrade.order[i];
+          if (s.p.y > 0.01 && !s.p.float) { drawShadow(s); drawContact(s); }
+          hc.globalAlpha = 1;
+          drawCardBody(s);
+        }
+        hiUpgrade.step = end;
+        return false;
+      }
+      // Phase C: finalize over + vignette, then swap atomically into cv & baseCv
+      hc.setTransform(1, 0, 0, 1, 0, 0); hc.globalAlpha = 1;
+      if (over) { hc.save(); over(hc, t); hc.restore(); hc.setTransform(1, 0, 0, 1, 0, 0); hc.globalAlpha = 1; }
+      const vg = hc.createRadialGradient(wantW / 2, wantH / 2, wantH * 0.45, wantW / 2, wantH / 2, Math.max(wantW, wantH) * 0.75);
+      vg.addColorStop(0, 'rgba(42,23,11,0)'); vg.addColorStop(1, 'rgba(42,23,11,0.05)'); hc.fillStyle = vg; hc.fillRect(0, 0, wantW, wantH);
+    } finally {
+      g = prevG;
+      if (hiUpgrade && hiUpgrade.step < (hiUpgrade.order ? hiUpgrade.order.length : 999999)) {
+        S = prevS; CX = prevCX; CY = prevCY;
+      }
+    }
+    // Commit finished sharp canvas!
+    cv.width = wantW; cv.height = wantH;
+    S = wantW / VIEW.across; CX = wantW / 2; CY = wantH / 2;
+    groundLayer = null;
+    baseCv.width = wantW; baseCv.height = wantH;
+    baseCv.getContext('2d').drawImage(hiUpgrade.cv, 0, 0);
+    baseOk = true;
+    resetFoldCache();
+    hiUpgrade = null;
+    renderLive();
+    return true;
   }
   /** one group (a destination's cards) folds down a little and springs up again: the "pop" when it is chosen */
   function pop(group, { depth = 0.35 } = {}) {
+    resetFoldCache(); baseOk = false; hiUpgrade = null;
     for (const p of pieces) if (p.group === group && !p.rider) { p.spring.reset(Math.max(0, 1 - depth)); p.spring.set(1); }
   }
   function update(dt) {
@@ -222,12 +488,13 @@ export function createStage({ canvas, view = {}, aspect = 10 / 16, light = [-0.7
     }
   }
   const settled = () => pieces.every((p) => p.rider || (!p.pending && p.spring.atRest));
-  /** are any cards other than the live ones moving (then the frame needs a full redraw)? */
+  /** are any cards other than the live ones moving (then the frame needs a fold redraw)? */
   const folding = () => pieces.some((p) => !p.live && !p.rider && (p.pending || !p.spring.atRest));
   const stage = { P2, g: g0, canvas: cv, proj, frac, view: VIEW, L, zTop, zBot, zAt, halfAt, sheet, Q, mk, grade, printGround, piece, decks, pieces,
-    render, renderBase, renderLive, invalidate: () => { baseOk = false; }, folding, update, setOpen, pop, settled,
-    resize: (w, d) => { resize(w, d); groundLayer = null; baseOk = false; },
-    set under(f) { under = f; baseOk = false; }, set over(f) { over = f; baseOk = false; }, set live(f) { live = f; }, set sway(v) { swayOn = v; },
+    render, renderBase, renderLive, renderFold, initFoldBase, stepSharpUpgrade,
+    invalidate: () => { baseOk = false; resetFoldCache(); hiUpgrade = null; }, folding, update, setOpen, pop, settled,
+    resize: (w, d) => { resize(w, d); groundLayer = null; baseOk = false; resetFoldCache(); hiUpgrade = null; },
+    set under(f) { under = f; baseOk = false; resetFoldCache(); hiUpgrade = null; }, set over(f) { over = f; baseOk = false; resetFoldCache(); hiUpgrade = null; }, set live(f) { live = f; }, set sway(v) { swayOn = v; },
     get t() { return t; }, buildMs: () => Math.round(performance.now() - T0) };
   return stage;
 }
