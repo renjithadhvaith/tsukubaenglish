@@ -19,3 +19,10 @@
   NODE_VERSION = "22"
   # Without this the project builds for Cloudflare (the Lovable default).
   NITRO_PRESET = "netlify"
+
+# 24 Nov 2026: school networks that block *.supabase.co still reach the cloud through the app's own address.
+[[redirects]]
+  from = "/sb/*"
+  to = "https://evtzpttsqccfazdgwyhu.supabase.co/:splat"
+  status = 200
+  force = true
