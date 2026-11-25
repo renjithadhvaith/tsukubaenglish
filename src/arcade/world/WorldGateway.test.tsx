@@ -20,7 +20,7 @@ vi.mock('../components/open', () => ({ openTsunagiPlanet: vi.fn() }));
 vi.mock('../games/funzone', () => ({ FunZone: () => null }));
 vi.mock('./paper/stage2d', () => ({ createStage: () => null }));   /* jsdom has no canvas: the plain paper sheet */
 
-import { WorldGateway } from './WorldGateway';
+import { SEASON_STORAGE_KEY, WorldGateway, advanceSeason, seasonForDate } from './WorldGateway';
 import { FunZoneCard, requestFunZone } from '../games/homecards';
 import { openTsunagiDay } from '../components/tsunagiday/open';
 
@@ -172,5 +172,60 @@ describe('🗺️ World Gateway (the entrance of the Learning Universe)', () => 
       else delete (HTMLElement.prototype as any).clientWidth;
       act(() => { document.documentElement.removeAttribute('data-theme'); });
     }
+  });
+
+  it('first visit uses real Japan season for the date, then cycles spring → summer → autumn → winter → spring in localStorage', () => {
+    expect(seasonForDate(new Date('2026-04-10T03:00:00Z'))).toBe('spring');
+    expect(seasonForDate(new Date('2026-07-20T03:00:00Z'))).toBe('summer');
+    expect(seasonForDate(new Date('2026-11-25T03:00:00Z'))).toBe('autumn');
+    expect(seasonForDate(new Date('2026-01-15T03:00:00Z'))).toBe('winter');
+
+    localStorage.clear();
+    expect(advanceSeason(new Date('2026-04-10T03:00:00Z'))).toBe('spring');
+    expect(localStorage.getItem(SEASON_STORAGE_KEY)).toBe('spring');
+    expect(advanceSeason()).toBe('summer');
+    expect(advanceSeason()).toBe('autumn');
+    expect(advanceSeason()).toBe('winter');
+    expect(advanceSeason()).toBe('spring');
+  });
+
+  it('teacher season picker is hidden from students (and student preview), and lets teachers show any season on purpose', async () => {
+    // 1. Student never sees the picker
+    who.teacher = false;
+    const { unmount } = render(<WorldGateway />);
+    await shown();
+    expect(screen.queryByTestId('wg-season-picker')).toBeNull();
+    unmount();
+
+    // 2. Teacher in Student Preview also never sees the picker
+    who.teacher = true;
+    who.preview = true;
+    const { unmount: unmountPv } = render(<WorldGateway />);
+    await shown();
+    expect(screen.queryByTestId('wg-season-picker')).toBeNull();
+    unmountPv();
+
+    // 3. Teacher sees 🌸 ☀️ 🍁 ⛄ + Auto and can switch seasons with bilingual seasonal greetings
+    who.teacher = true;
+    who.preview = false;
+    render(<WorldGateway />);
+    await shown();
+    const picker = screen.getByTestId('wg-season-picker');
+    expect(picker).toBeInTheDocument();
+    expect(screen.getByTestId('wg-season-auto').getAttribute('aria-pressed')).toBe('true');
+
+    fireEvent.click(screen.getByTestId('wg-season-winter'));
+    expect(screen.getByTestId('world-gateway').dataset['season']).toBe('winter');
+    expect(screen.getByTestId('wg-season-winter').getAttribute('aria-pressed')).toBe('true');
+    expect(screen.getByTestId('wg-gama').textContent).toContain("It's winter! Where shall we go?");
+    expect(screen.getByTestId('wg-gama').textContent).toContain('冬だね！どこへ行こうか？');
+
+    fireEvent.click(screen.getByTestId('wg-season-spring'));
+    expect(screen.getByTestId('world-gateway').dataset['season']).toBe('spring');
+    expect(screen.getByTestId('wg-gama').textContent).toContain("It's spring! Where shall we go?");
+    expect(screen.getByTestId('wg-gama').textContent).toContain('春だね！どこへ行こうか？');
+
+    fireEvent.click(screen.getByTestId('wg-season-auto'));
+    expect(screen.getByTestId('wg-season-auto').getAttribute('aria-pressed')).toBe('true');
   });
 });

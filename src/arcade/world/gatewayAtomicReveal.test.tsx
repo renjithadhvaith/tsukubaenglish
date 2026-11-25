@@ -113,6 +113,11 @@ vi.mock('./tsukubaWorld', () => ({
     day: { ground: '#d6dcae', shadow: '#5e2c10', grade: 'none' },
     dusk: { ground: '#a6a6bc', shadow: '#2a2a64', grade: 'none' },
   },
+  paletteFor: (_season: string, mood: string) => (
+    mood === 'dusk'
+      ? { ground: '#a6a6bc', shadow: '#2a2a64', grade: 'none' }
+      : { ground: '#d6dcae', shadow: '#5e2c10', grade: 'none' }
+  ),
   poseGama: vi.fn(),
   buildWorld: (S: any, _LY: any, opts: any) => {
     const tsunagi = S.piece ? null : { x: 1, z: -9.4, y: 0, yaw: 0.1, cy: Math.cos(0.1), live: true };
@@ -131,9 +136,9 @@ vi.mock('./tsukubaWorld', () => ({
 
 import {
   INTRO_DANCE_START,
-  INTRO_SEEN_KEY,
   INTRO_TOTAL,
   INTRO_WORDS_START,
+  SEASON_STORAGE_KEY,
   WorldGateway,
   isGatewayReady,
 } from './WorldGateway';
@@ -259,7 +264,7 @@ describe('📖 World Gateway — Closed-Book Readiness Gate & Pop-Up Intro Order
     expect(screen.queryByTestId('wg-loading')).toBeNull();
     expect(mockState.tasksRun).toBe(mockState.totalTasks);
     expect(root.dataset['intro']).toBe('world');
-    expect(sessionStorage.getItem(INTRO_SEEN_KEY)).toBe('1');
+    expect(localStorage.getItem(SEASON_STORAGE_KEY)).toBeTruthy();
     expect(mockState.setOpenCalls).toContainEqual({ open: true, opts: { layered: true } });
     expect(mockState.renderCalls).toBeGreaterThanOrEqual(1);
 
@@ -298,18 +303,73 @@ describe('📖 World Gateway — Closed-Book Readiness Gate & Pop-Up Intro Order
     expect(riversPiece.spring.p).toBe(0);
   });
 
-  it('1b: later visits in the same browser session open straight to the standing world (`data-intro="done"`)', async () => {
-    sessionStorage.setItem(INTRO_SEEN_KEY, '1');
-    render(<WorldGateway />);
+  it('1b: every reopen (unmount → mount) AND every tab return (visibilitychange) replays the pop-up intro and cycles spring → summer → autumn → winter → spring', async () => {
+    // Seed last season to winter so next open starts cleanly at spring
+    localStorage.setItem(SEASON_STORAGE_KEY, 'winter');
+
+    // Open #1 -> spring + full intro
+    const { unmount } = render(<WorldGateway />);
     await waitFor(() => expect(createdImages.length).toBe(1));
     act(() => { createdImages[0]!.triggerLoad(); });
-
-    const root = screen.getByTestId('world-gateway');
+    let root = screen.getByTestId('world-gateway');
     await waitFor(() => expect(root.dataset['ready']).toBe('1'));
+    expect(root.dataset['season']).toBe('spring');
+    expect(root.dataset['intro']).toBe('world');
+    fireEvent.click(root); // skip to end
     expect(root.dataset['intro']).toBe('done');
-    expect(mockState.setOpenCalls).toContainEqual({ open: true, opts: { instant: true } });
-    expect(mockState.renderBaseCalls).toBe(1);
-    expect(mockState.renderLiveCalls).toBeGreaterThanOrEqual(1);
+    expect(screen.getByTestId('wg-gama').textContent).toContain("It's spring! Where shall we go?");
+
+    // Navigate away and come back (re-mount) -> summer + full intro replays!
+    unmount();
+    render(<WorldGateway />);
+    await waitFor(() => expect(createdImages.length).toBe(2));
+    act(() => { createdImages[1]!.triggerLoad(); });
+    root = screen.getByTestId('world-gateway');
+    await waitFor(() => expect(root.dataset['ready']).toBe('1'));
+    expect(root.dataset['season']).toBe('summer');
+    expect(root.dataset['intro']).toBe('world');
+    fireEvent.click(root);
+    expect(root.dataset['intro']).toBe('done');
+    expect(screen.getByTestId('wg-gama').textContent).toContain("It's summer! Where shall we go?");
+
+    // Same-visit interactions (opening board, toggling dark theme) must NOT restart the intro
+    fireEvent.click(screen.getByTestId('wg-isle-library'));
+    expect(screen.getByTestId('wg-board-library')).toBeInTheDocument();
+    expect(root.dataset['intro']).toBe('done');
+    act(() => { document.documentElement.setAttribute('data-theme', 'dark'); });
+    await waitFor(() => expect((window as any).__papercraft.mood).toBe('dusk'));
+    expect(root.dataset['intro']).toBe('done');
+    expect(screen.getByTestId('wg-board-library')).toBeInTheDocument();
+
+    // Hide browser tab -> folds world flat while hidden; return to tab -> advances to autumn & replays intro!
+    const origHidden = Object.getOwnPropertyDescriptor(Document.prototype, 'hidden');
+    try {
+      Object.defineProperty(document, 'hidden', { configurable: true, get: () => true });
+      act(() => { document.dispatchEvent(new Event('visibilitychange')); });
+      expect(root.dataset['intro']).toBe('world');
+
+      Object.defineProperty(document, 'hidden', { configurable: true, get: () => false });
+      act(() => { document.dispatchEvent(new Event('visibilitychange')); });
+      await waitFor(() => expect(root.dataset['season']).toBe('autumn'));
+      expect(root.dataset['intro']).toBe('world');
+
+      fireEvent.click(root);
+      expect(root.dataset['intro']).toBe('done');
+      expect(screen.getByTestId('wg-gama').textContent).toContain("It's autumn! Where shall we go?");
+
+      // One more tab hide/return -> winter, then one more -> wraps back to spring!
+      Object.defineProperty(document, 'hidden', { configurable: true, get: () => true });
+      act(() => { document.dispatchEvent(new Event('visibilitychange')); });
+      Object.defineProperty(document, 'hidden', { configurable: true, get: () => false });
+      act(() => { document.dispatchEvent(new Event('visibilitychange')); });
+      await waitFor(() => expect(root.dataset['season']).toBe('winter'));
+      fireEvent.click(root);
+      expect(screen.getByTestId('wg-gama').textContent).toContain("It's winter! Where shall we go?");
+      expect(localStorage.getItem(SEASON_STORAGE_KEY)).toBe('winter');
+    } finally {
+      if (origHidden) Object.defineProperty(document, 'hidden', origHidden);
+      else delete (document as any).hidden;
+    }
   });
 
   it('1c: any tap during the intro skips immediately to the finished standing world with signs & bubble shown', async () => {

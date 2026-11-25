@@ -10,7 +10,7 @@
   --paper-up: linear(0, 0.024, 0.087, 0.18, 0.297, 0.431, 0.574, 0.72, 0.861, 0.993, 1.091, 1.124, 1.095, 1.032, 0.971, 0.936, 0.936, 0.964, 1.003, 1.033, 1.043, 1.032, 1.009, 0.986, 0.974, 0.975, 0.987, 1.002, 1.013, 1.016, 1.011, 1.003, 0.995, 0.992, 0.993, 0.996, 1, 1.002, 1.003, 1.002, 1);
   position: relative;
   margin: 0.4rem 0 1.4rem;
-  color: var(--u-ink, var(--wg-ink));
+  color: var(--lu-ink, var(--wg-ink));
   container-type: inline-size;
 }
 
@@ -145,9 +145,31 @@
 .wg-conn-go:focus-visible { outline: 3px solid #ffc83d; border-radius: 4px; }
 .wg-conn-why { display: block; font-size: .9rem; margin-top: .1rem; }
 
-/* ---------- dusk (dark theme): the same paper under evening light */
+/* ---------- dusk (dark theme) & seasonal paper grounds (incl. extra crisp contrast on winter white snow) */
+.wg-season-summer .wg-map { background: #bed685; }
+.wg-season-autumn .wg-map { background: #dfd09a; }
+.wg-season-winter .wg-map { background: #e7ebf0; }
 .wg-dusk { --wg-desk1: #4a3a50; --wg-desk2: #352a3e; --wg-cover: #2c2346; }
 .wg-dusk .wg-map { background: #a6a6bc; }
+.wg-dusk.wg-season-summer .wg-map { background: #8c96b2; }
+.wg-dusk.wg-season-autumn .wg-map { background: #ab9fb6; }
+.wg-dusk.wg-season-winter .wg-map { background: #adb5cd; }
+.wg-season-winter .wg-sign-board {
+  background: linear-gradient(170deg, #f6e4bc, #e6c68a);
+  box-shadow:
+    inset 1.5px 1.5px 0 rgba(255, 250, 236, .9),
+    0 0 0 1.5px rgba(58, 36, 18, .92), 1px 1px 0 1.5px rgba(58, 36, 18, .92),
+    2px 4px 4px rgba(45, 52, 78, .38), 6px 10px 18px rgba(45, 52, 78, .26);
+}
+.wg-season-winter .wg-sign.is-sel .wg-sign-board { background: linear-gradient(170deg, var(--wg-sel1), var(--wg-sel2)); }
+.wg-season-winter .wg-sign.is-locked .wg-sign-board { background: linear-gradient(170deg, #eef0f6, #cfd5e4); color: #2d3654; }
+.wg-season-winter .wg-bubble {
+  background: #fff9ec;
+  color: #2d1b0e;
+  box-shadow: inset 1px 1px 0 #fff, 0 0 0 1.5px rgba(58, 36, 18, .9), 3px 5px 12px rgba(45, 52, 78, .36);
+}
+.wg-season-winter .wg-bubble:not([data-below])::after { border-top-color: #fff9ec; filter: drop-shadow(0 1.5px 0 rgba(58, 36, 18, .85)); }
+.wg-season-winter .wg-bubble[data-below]::after { border-bottom-color: #fff9ec; filter: drop-shadow(0 -1.5px 0 rgba(58, 36, 18, .85)); }
 
 /* ---------- classroom projector: bigger signs, bigger board */
 .wg-projector .wg-sign-board { font-size: clamp(14px, 1.65cqi, 26px); }
@@ -225,6 +247,7 @@ html:not(.ua-juice) .wg-root[data-ready="1"] .wg-scene { animation: wg-fade .25s
 .wg-root[data-intro="world"] .wg-sign,
 .wg-root[data-intro="world"] .wg-bubble,
 .wg-root[data-intro="world"] .wg-sound,
+.wg-root[data-intro="world"] .wg-seasons,
 .wg-root[data-intro="world"] .wg-teachernote,
 .wg-root[data-intro="world"] .wg-board {
   visibility: hidden;
@@ -236,6 +259,7 @@ html:not(.ua-juice) .wg-root[data-ready="1"] .wg-scene { animation: wg-fade .25s
     animation: wg-head-pop .42s var(--paper-up) both;
   }
   .wg-root[data-intro="words"]:not([data-intro-skipped="1"]) .wg-sound,
+  .wg-root[data-intro="words"]:not([data-intro-skipped="1"]) .wg-seasons,
   .wg-root[data-intro="words"]:not([data-intro-skipped="1"]) .wg-teachernote,
   .wg-root[data-intro="words"]:not([data-intro-skipped="1"]) .wg-board {
     animation: wg-fade .35s ease-out .15s both;
@@ -274,7 +298,14 @@ html:not(.ua-juice) .wg-root[data-ready="1"] .wg-scene { animation: wg-fade .25s
 .wg-vol input { width: 110px; accent-color: #6b4526; min-height: 32px; }
 .wg-snd-hint { font-size: .8rem; opacity: .75; margin-left: auto; }
 .wg-snd-hint [lang="ja"] { margin-left: .25rem; }
-.wg-dusk .wg-sound { color: var(--wg-ink); }
+.wg-dusk .wg-sound, .wg-dusk .wg-seasons { color: var(--wg-ink); }
+.wg-seasons {
+  position: relative; display: flex; flex-wrap: wrap; align-items: center; gap: .4rem .5rem; margin-top: .55rem; padding: .45rem .65rem;
+  border-radius: 5px 7px 6px 4px; background: linear-gradient(170deg, #f9f0da, #efe0be); color: var(--wg-ink);
+  box-shadow: inset 1.5px 1.5px 0 rgba(255, 250, 238, .9), 0 0 0 1px var(--wg-edge), 2px 3px 3px rgba(42, 22, 8, .3);
+}
+.wg-seasons-lbl { font-weight: 900; font-size: .88rem; margin-right: .15rem; }
+.wg-season-btn.is-cur:not(.is-on) { box-shadow: inset 1px 1px 0 #fff, 0 0 0 1.5px rgba(176, 58, 36, .7), 1px 2px 2px rgba(74, 44, 34, .3); }
 .wg-tall .wg-snd-hint { margin-left: 0; width: 100%; }
 @media (max-width: 520px) { .wg-vol input { width: 90px; } .wg-snd { font-size: .85rem; padding: .3rem .55rem; } }
 .wg-projector .wg-snd { font-size: 1.05rem; }

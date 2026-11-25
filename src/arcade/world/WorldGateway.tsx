@@ -43,24 +43,72 @@ const KIND: Record<'river' | 'path', { icon: string; t: Bi }> = {
   river: { icon: '〰️', t: { en: 'River', ja: '川' } },
   path: { icon: '👣', t: { en: 'Footpath', ja: '小道' } },
 };
-const HELLO: Bi = { en: 'Where shall we go?', ja: 'どこへ行こうか？' };
 const CLOSED: Bi = { en: 'Not open yet. Ask your teacher!', ja: 'まだしまっているよ。先生にきいてね！' };
 const WALK_SPEED = 6.5;   // world units per second along the paths (at full stride)
 
-/* 25 Nov 2026: Pop-up book intro timeline (~5.25 s total on first visit per session; skipped on tap or reduced motion) */
-export const INTRO_SEEN_KEY = 'wg.introSeen';
+/* 25 Nov 2026: Four seasons (spring → summer → autumn → winter → spring…) + pop-up intro on every open & tab return */
+export type Season = 'spring' | 'summer' | 'autumn' | 'winter';
+export type SeasonMode = 'auto' | Season;
+export const SEASONS: readonly Season[] = ['spring', 'summer', 'autumn', 'winter'];
+export const SEASON_STORAGE_KEY = 'unitarcade.gatewaySeason';
+export const SEASON_MODE_KEY = 'unitarcade.gatewaySeasonMode';
+
+export const SEASON_META: Record<Season, { emoji: string; t: Bi; hello: Bi }> = {
+  spring: { emoji: '🌸', t: { en: 'Spring', ja: '春' }, hello: { en: "It's spring! Where shall we go?", ja: '春だね！どこへ行こうか？' } },
+  summer: { emoji: '☀️', t: { en: 'Summer', ja: '夏' }, hello: { en: "It's summer! Where shall we go?", ja: '夏だね！どこへ行こうか？' } },
+  autumn: { emoji: '🍁', t: { en: 'Autumn', ja: '秋' }, hello: { en: "It's autumn! Where shall we go?", ja: '秋だね！どこへ行こうか？' } },
+  winter: { emoji: '⛄', t: { en: 'Winter', ja: '冬' }, hello: { en: "It's winter! Where shall we go?", ja: '冬だね！どこへ行こうか？' } },
+};
+
+export function isSeason(v: unknown): v is Season {
+  return typeof v === 'string' && (SEASONS as readonly string[]).includes(v);
+}
+
+/** Real meteorological season for `d` in Japan (Asia/Tokyo: Mar–May spring, Jun–Aug summer, Sep–Nov autumn, Dec–Feb winter). */
+export function seasonForDate(d: Date = new Date()): Season {
+  let month = d.getMonth() + 1;
+  try {
+    const parts = new Intl.DateTimeFormat('en-US', { timeZone: 'Asia/Tokyo', month: 'numeric' }).formatToParts(d);
+    const mp = parts.find(p => p.type === 'month')?.value;
+    if (mp) month = Number(mp);
+  } catch { /* fallback to local month */ }
+  if (month >= 3 && month <= 5) return 'spring';
+  if (month >= 6 && month <= 8) return 'summer';
+  if (month >= 9 && month <= 11) return 'autumn';
+  return 'winter';
+}
+
+/** Pick today's Japan season on the very first visit ever, then cycle spring → summer → autumn → winter on every subsequent intro. */
+export function advanceSeason(now: Date = new Date()): Season {
+  let next: Season;
+  try {
+    const raw = typeof localStorage !== 'undefined' ? localStorage.getItem(SEASON_STORAGE_KEY) : null;
+    if (isSeason(raw)) {
+      next = SEASONS[(SEASONS.indexOf(raw) + 1) % SEASONS.length] as Season;
+    } else {
+      next = seasonForDate(now);
+    }
+    if (typeof localStorage !== 'undefined') localStorage.setItem(SEASON_STORAGE_KEY, next);
+  } catch {
+    next = seasonForDate(now);
+  }
+  return next;
+}
+
+function readSeasonMode(): SeasonMode {
+  try {
+    const raw = typeof localStorage !== 'undefined' ? localStorage.getItem(SEASON_MODE_KEY) : null;
+    if (raw === 'auto' || isSeason(raw)) return raw;
+  } catch { /* ignore */ }
+  return 'auto';
+}
+
 export const INTRO_DANCE_START = 2.15;     // s: mountains → river/paddies → buildings → trees → props finish popping up
 export const INTRO_TOGETHER_START = 3.80;  // s: Gama-chan reaches Home along the footpath; synchronized hops begin
 export const INTRO_WORDS_START = 4.35;     // s: hops land; title, signboards (one by one) & greeting bubble appear
 export const INTRO_TOTAL = 5.25;           // s: full intro settled
 export type IntroPhase = 'world' | 'words' | 'done';
 
-function sessionSeen(): boolean {
-  try { return typeof sessionStorage !== 'undefined' && sessionStorage.getItem(INTRO_SEEN_KEY) === '1'; } catch { return false; }
-}
-function markSessionSeen(): void {
-  try { if (typeof sessionStorage !== 'undefined') sessionStorage.setItem(INTRO_SEEN_KEY, '1'); } catch { /* ignore */ }
-}
 function isCalmMotion(): boolean {
   if (still()) return true;
   if (typeof document !== 'undefined' && document.getElementById('ua-juice-css') && !document.documentElement.classList.contains('ua-juice')) return true;
@@ -151,7 +199,7 @@ type Walk = { pts: Pt[]; i: number; to: DestId; done: number; total: number };
 type IntroState = { active: boolean; phase: IntroPhase; t: number };
 type Scene = {
   S: Stage; gama: any; tsunagi: any; lanterns: number[][]; walk: Walk | null;
-  intro: IntroState; skipIntro: () => void;
+  intro: IntroState; skipIntro: () => void; playIntro: () => void; foldFlat: () => void;
   kick: () => void; draw: () => void; taps: { x: number; z: number; t: number }[]; dead: boolean;
 };
 
@@ -194,20 +242,30 @@ export function WorldGateway({ universeStats = null }: { universeStats?: Gateway
   const layoutName: LayoutName = layoutFor(width, projector);
   const LY = LAYOUTS[layoutName];
 
-  /* ---------- selection, Gama-chan */
+  /* ---------- season cycling & selection, Gama-chan */
+  const initSeasonRef = useRef<{ season: Season; mode: SeasonMode } | null>(null);
+  if (!initSeasonRef.current) {
+    const mode = readSeasonMode();
+    const initial = teacherView && mode !== 'auto' ? mode : advanceSeason();
+    initSeasonRef.current = { season: initial, mode };
+  }
+  const [seasonMode, setSeasonMode] = useState<SeasonMode>(initSeasonRef.current.mode);
+  const [season, setSeason] = useState<Season>(initSeasonRef.current.season);
+  const seasonHello = SEASON_META[season].hello;
+
   const [sel, setSel] = useState<DestId | null>(null);
   const [hover, setHover] = useState<DestId | null>(null);
   const [gamaAt, setGamaAt] = useState<DestId>('home');
-  const [line, setLine] = useState<Bi>(HELLO);
+  const [line, setLine] = useState<Bi>(() => SEASON_META[initSeasonRef.current!.season].hello);
   const [walking, setWalking] = useState(false);
   const [gamaPos, setGamaPos] = useState<Pt>(() => gamaSpot(LY, 'home'));
   const [ready, setReady] = useState(false);
   const [assetError, setAssetError] = useState(false);
   const [retryTick, setRetryTick] = useState(0);
   const [noCanvas, setNoCanvas] = useState(false);
-  const [introPhase, setIntroPhase] = useState<IntroPhase>(() => (isCalmMotion() || sessionSeen() ? 'done' : 'world'));
+  const [introPhase, setIntroPhase] = useState<IntroPhase>(() => (isCalmMotion() ? 'done' : 'world'));
   const [introSkipped, setIntroSkipped] = useState(false);
-  const [introAnimated, setIntroAnimated] = useState(() => !(isCalmMotion() || sessionSeen()));
+  const [introAnimated, setIntroAnimated] = useState(() => !isCalmMotion());
   const btnRefs = useRef<Partial<Record<DestId, HTMLButtonElement | null>>>({});
   const panelRef = useRef<HTMLDivElement | null>(null);
   const focusId = sel ?? hover;
@@ -222,9 +280,20 @@ export function WorldGateway({ universeStats = null }: { universeStats?: Gateway
   /* the live scene, kept outside React state (it is drawn every frame) */
   const canvasRef = useRef<HTMLCanvasElement | null>(null);
   const sceneRef = useRef<Scene | null>(null);
+  const tsunagiImgRef = useRef<HTMLImageElement | null>(null);
+  const hasRevealedOnceRef = useRef(false);
+  const playIntroNextRef = useRef(!isCalmMotion());
+  const wasHiddenRef = useRef(false);
   const highlightRef = useRef<{ routes: Pt[][]; ring: Pt | null }>({ routes: [], ring: null });
   const calmRef = useRef(true);
   calmRef.current = calmNow;
+  const teacherViewRef = useRef(teacherView); teacherViewRef.current = teacherView;
+  const seasonModeRef = useRef(seasonMode); seasonModeRef.current = seasonMode;
+  const seasonRef = useRef(season); seasonRef.current = season;
+  const LYRef = useRef(LY); LYRef.current = LY;
+  const gamaAtRef = useRef(gamaAt); gamaAtRef.current = gamaAt;
+  const selRef = useRef(sel); selRef.current = sel;
+  const walkingRef = useRef(walking); walkingRef.current = walking;
 
   useEffect(() => { setGamaPos(gamaSpot(LY, gamaAt)); }, [LY]); // eslint-disable-line react-hooks/exhaustive-deps
 
@@ -233,11 +302,75 @@ export function WorldGateway({ universeStats = null }: { universeStats?: Gateway
   const walkWatchdogRef = useRef<number | null>(null);
   const navGuardRef = useRef<number>(0);
 
-  /* ---------- build the paper world (again only when the layout, light, or explicit retry changes; lock updates apply in-place!) */
+  /* Tab return: fold flat while the tab is hidden, then advance to the next season & replay the pop-up intro on return */
+  useEffect(() => {
+    if (typeof document === 'undefined') return undefined;
+    const onVis = () => {
+      if (document.hidden) {
+        wasHiddenRef.current = true;
+        if (walkWatchdogRef.current) { window.clearTimeout(walkWatchdogRef.current); walkWatchdogRef.current = null; }
+        if (sceneRef.current) sceneRef.current.walk = null;
+        setWalking(false);
+        setSel(null);
+        if (!calmRef.current) {
+          sceneRef.current?.foldFlat();
+          setIntroSkipped(false);
+          setIntroPhase('world');
+        }
+        return;
+      }
+      if (!wasHiddenRef.current) return;
+      wasHiddenRef.current = false;
+      const mode = teacherViewRef.current ? seasonModeRef.current : 'auto';
+      const nextSeason = mode !== 'auto' ? mode : advanceSeason();
+      setSel(null);
+      setWalking(false);
+      setGamaAt('home');
+      setGamaPos(gamaSpot(LYRef.current, 'home'));
+      setLine(SEASON_META[nextSeason].hello);
+      if (!calmRef.current) {
+        playIntroNextRef.current = true;
+        setIntroAnimated(true);
+        setIntroSkipped(false);
+        setIntroPhase('world');
+        if (nextSeason !== seasonRef.current) {
+          setSeason(nextSeason);
+        } else {
+          playIntroNextRef.current = false;
+          sceneRef.current?.playIntro();
+        }
+      } else {
+        playIntroNextRef.current = false;
+        setIntroAnimated(false);
+        setIntroPhase('done');
+        if (nextSeason !== seasonRef.current) setSeason(nextSeason);
+        else sceneRef.current?.skipIntro();
+      }
+    };
+    document.addEventListener('visibilitychange', onVis);
+    return () => document.removeEventListener('visibilitychange', onVis);
+  }, []);
+
+  /* Teacher-only season picker handler: switches season in-place without restarting the 5s intro or freezing the page */
+  const chooseSeasonMode = useCallback((mode: SeasonMode) => {
+    try { if (typeof localStorage !== 'undefined') localStorage.setItem(SEASON_MODE_KEY, mode); } catch { /* ignore */ }
+    setSeasonMode(mode);
+    if (mode !== 'auto') {
+      try { if (typeof localStorage !== 'undefined') localStorage.setItem(SEASON_STORAGE_KEY, mode); } catch { /* ignore */ }
+      playIntroNextRef.current = false;
+      setSeason(mode);
+      if (!selRef.current && !walkingRef.current) {
+        setLine(SEASON_META[mode].hello);
+      }
+    }
+  }, []);
+
+  /* ---------- build the paper world (when layout, light, season, or explicit retry changes; lock updates apply in-place!) */
   useEffect(() => {
     const cv = canvasRef.current; if (!cv) return undefined;
-    let dead = false; let revealed = false; let raf = 0; let readyRaf = 0; let to = 0;
-    setReady(false);
+    let dead = false; let revealed = hasRevealedOnceRef.current; let raf = 0; let readyRaf = 0; let to = 0;
+    const isInitialLoad = !hasRevealedOnceRef.current;
+    if (isInitialLoad) setReady(false);
     setAssetError(false);
 
     const allSignboardsMounted = () => DEST_IDS.every(id => {
@@ -255,49 +388,60 @@ export function WorldGateway({ universeStats = null }: { universeStats?: Gateway
 
     const start = async () => {
       /* Load stage/world modules AND start fetching/decoding Tsunagi's cut-out in parallel (no arbitrary delay or timeout) */
-      const [{ createStage }, { buildWorld, poseGama, PALETTE, TSUNAGI_POSE }] = await Promise.all([import('./paper/stage2d'), import('./tsukubaWorld')]);
+      const [{ createStage }, worldMod] = await Promise.all([import('./paper/stage2d'), import('./tsukubaWorld')]);
       if (dead) return;
-      const mood = dark ? 'dusk' : 'day', M = PALETTE[mood];
+      const { buildWorld, poseGama, PALETTE, TSUNAGI_POSE } = worldMod as any;
+      const mood = dark ? 'dusk' : 'day';
+      const M = typeof (worldMod as any).paletteFor === 'function' ? (worldMod as any).paletteFor(season, mood) : PALETTE[mood];
       const sharpDpr = () => Math.min(1.5, window.devicePixelRatio || 1);
-      const wantIntro = !calmRef.current && !sessionSeen();
-      const initialDpr = wantIntro ? 1 : sharpDpr();
-      /* no tilt-shift blur (maxBlur 0): a sharp map that reads on a phone; DPR 1 during the intro for 60 fps on school iPads */
+      const wantIntro = !calmRef.current && playIntroNextRef.current;
+      playIntroNextRef.current = false;
+      const initialDpr = 1;
+      /* no tilt-shift blur (maxBlur 0): a sharp map that reads on a phone; build & fold at DPR 1 for 60 fps on school iPads,
+         then sharpen to `sharpDpr()` across tiny background slices via `stepSharpUpgrade`! */
       const S = createStage({ canvas: cv, aspect: LY.aspect, cssW: Math.max(280, rootRef.current?.clientWidth || width), dpr: initialDpr,
-        view: { across: LY.across, maxBlur: 0 }, ground: M.ground, shadow: M.shadow, grade: M.grade, kraft: '#c9a77c' });
+        deferResize: !isInitialLoad,
+        view: { across: LY.across, maxBlur: 0 }, ground: M.ground, shadow: M.shadow, grade: M.grade, kraft: '#c9a77c' } as any);
       if (!S) {
         setNoCanvas(true);
         setIntroPhase('done');
+        hasRevealedOnceRef.current = true;
         if (!dead && !revealed) { revealed = true; setReady(true); }
         return;
       }
 
-      /* Wait for Tsunagi's illustration to load AND decode. A failed/missing image must NOT trigger an incomplete reveal. */
+      /* Wait for Tsunagi's illustration to load AND decode (cached across in-place season/theme rebuilds). */
       let tsunagi: HTMLImageElement;
-      try {
-        tsunagi = await loadImageReady(TSUNAGI_POSE);
-      } catch {
-        if (!dead) setAssetError(true);
-        return;
+      if (tsunagiImgRef.current) {
+        tsunagi = tsunagiImgRef.current;
+      } else {
+        try {
+          tsunagi = await loadImageReady(TSUNAGI_POSE);
+          tsunagiImgRef.current = tsunagi;
+        } catch {
+          if (!dead) setAssetError(true);
+          return;
+        }
       }
       if (dead) return;
       readiness.imageReady = true;
 
       const curLocked = lockedKeyRef.current;
       const locked = Object.fromEntries(DEST_IDS.map(id => [id, curLocked.split(',').includes(id)]));
-      const W = buildWorld(S, LY, { mood, locked, tsunagi: tsunagi as any });
+      const W = buildWorld(S, LY, { mood, season, locked, tsunagi: tsunagi as any });
       readiness.cardsTotal = W.tasks.length;
       if (readiness.cardsTotal === 0) {
         if (!dead) setAssetError(true);
         return;
       }
 
-      /* build in small slices so the page never freezes (each step prints a few cards) */
+      /* build in small slices (~6 ms budget) so switching seasons or opening the page never freezes a frame */
       await new Promise<void>((res) => {
         let i = 0;
         const slice = () => {
           if (dead) return res();
           const t0 = performance.now();
-          while (i < W.tasks.length && performance.now() - t0 < 14) {
+          while (i < W.tasks.length && performance.now() - t0 < 6) {
             W.tasks[i++]();
             readiness.cardsCompleted = i;
           }
@@ -310,7 +454,8 @@ export function WorldGateway({ universeStats = null }: { universeStats?: Gateway
 
       const introRoute = buildIntroRoute(LY);
       const tsuBase: Pt = [LY.at.home[0] + 1.0, LY.at.home[1] + 0.6];
-      const [gx, gz] = gamaSpot(LY, gamaAt);
+      const curGamaAt = wantIntro ? 'home' : gamaAtRef.current;
+      const [gx, gz] = gamaSpot(LY, curGamaAt);
       Object.assign(W.gama, { x: gx, z: gz, hopY: 0, want: 'front', view: 'front' });
       poseGama(W.gama, 0);
 
@@ -324,25 +469,30 @@ export function WorldGateway({ universeStats = null }: { universeStats?: Gateway
         }
       };
 
-      const playIntroNow = !calmRef.current && !sessionSeen();
+      const playIntroNow = wantIntro && !calmRef.current;
       const introState: IntroState = { active: playIntroNow, phase: playIntroNow ? 'world' : 'done', t: playIntroNow ? 0 : INTRO_TOTAL };
-      let sharpReady = !playIntroNow;
+      let sharpReady = sharpDpr() <= 1.01;
 
       const scene: Scene = {
         S, gama: W.gama, tsunagi: W.tsunagi ?? null, lanterns: W.lanterns, walk: null,
-        intro: introState, skipIntro: () => {},
+        intro: introState, skipIntro: () => {}, playIntro: () => {}, foldFlat: () => {},
         kick: () => {}, draw: () => {}, taps: [], dead: false,
       };
       sceneRef.current = scene;
       S.under = (g: CanvasRenderingContext2D) => drawGround(S, g, highlightRef.current);
       S.live = (g: CanvasRenderingContext2D, t: number) => {
-        if (!calmRef.current) { drawRipples(S, g, t, LY); drawBirds(S, g, t, LY); }
+        if (!calmRef.current) {
+          drawRipples(S, g, t, LY);
+          if (season !== 'winter') drawBirds(S, g, t, LY);
+          drawSeasonLife(S, g, t, LY, season, mood);
+        }
         drawTaps(S, g, t, scene);
       };
       S.over = (g: CanvasRenderingContext2D) => { if (mood === 'dusk') drawGlow(S, g, scene.lanterns); };
 
       const resetHeroesHome = () => {
-        const [hx, hz] = gamaSpot(LY, gamaAt);
+        const targetAt = gamaAtRef.current;
+        const [hx, hz] = gamaSpot(LY, targetAt);
         Object.assign(scene.gama, { x: hx, z: hz, hopY: 0, gait: 0, want: 'front', view: 'front', face: 1 });
         poseGama(scene.gama, 0);
         if (scene.tsunagi) {
@@ -362,15 +512,24 @@ export function WorldGateway({ universeStats = null }: { universeStats?: Gateway
       const draw = () => { const f = S.folding(); syncFoldDpr(f); if (f) S.render(); else S.renderLive(); };
       scene.draw = draw;
 
+      scene.foldFlat = () => {
+        introState.active = false;
+        introState.phase = 'world';
+        introState.t = 0;
+        S.setOpen(false, { instant: true });
+        hold();
+        S.initFoldBase?.();
+        S.render();
+      };
+
       scene.skipIntro = () => {
         if (!introState.active && introState.phase === 'done') return;
         introState.active = false;
         introState.phase = 'done';
         introState.t = INTRO_TOTAL;
-        markSessionSeen();
         S.setOpen(true, { instant: true }); hold();
         resetHeroesHome();
-        setGamaPos(gamaSpot(LY, gamaAt));
+        setGamaPos(gamaSpot(LY, gamaAtRef.current));
         setIntroAnimated(false);
         setIntroSkipped(true);
         setIntroPhase('done');
@@ -384,9 +543,10 @@ export function WorldGateway({ universeStats = null }: { universeStats?: Gateway
         introState.phase = 'world';
         introState.t = 0;
         sharpReady = false;
-        if (curDpr > 1.01) {
+        const cssW = Math.max(280, rootRef.current?.clientWidth || width);
+        if (curDpr > 1.01 || (S.canvas && S.canvas.width > Math.round(cssW) + 2)) {
           curDpr = 1;
-          S.resize(Math.max(280, rootRef.current?.clientWidth || width), 1);
+          S.resize(cssW, 1);
         }
         setIntroAnimated(true);
         setIntroSkipped(false);
@@ -398,9 +558,9 @@ export function WorldGateway({ universeStats = null }: { universeStats?: Gateway
         poseGama(scene.gama, 0);
         S.initFoldBase?.();
       };
+      scene.playIntro = () => { beginIntroFromStart(); draw(); scene.kick(); };
 
       if (playIntroNow) {
-        markSessionSeen();
         beginIntroFromStart();
         draw();
       } else {
@@ -464,26 +624,30 @@ export function WorldGateway({ universeStats = null }: { universeStats?: Gateway
       /* Explicit renderer readiness signal: commit reveal once the first frame is painted AND every signboard is mounted */
       const confirmReady = () => {
         readyRaf = 0;
-        if (dead || revealed) return;
+        if (dead) return;
+        if (revealed) { scene.kick(); return; }
         readiness.signboardsReady = allSignboardsMounted();
         readiness.rendererReady = true;
         if (isGatewayReady(readiness)) {
           revealed = true;
+          hasRevealedOnceRef.current = true;
           setReady(true);
           scene.kick();
         } else {
           readyRaf = requestAnimationFrame(confirmReady);
         }
       };
-      readyRaf = requestAnimationFrame(confirmReady);
+      if (revealed) scene.kick();
+      else readyRaf = requestAnimationFrame(confirmReady);
 
-      /* papercraft capture hook (process.md §5): restart() / playIntro(); step(T) gives the same frame every time */
+      /* papercraft capture hook (process.md §5): restart() / playIntro() / setSeason(); step(T) gives the same frame every time */
       (window as any).__papercraft = {
-        ready: true, pieces: S.pieces.length, buildMs: S.buildMs(), stage: S, scene,
+        ready: true, season, mood, pieces: S.pieces.length, buildMs: S.buildMs(), stage: S, scene,
         restart: () => { S.setOpen(false, { instant: true }); S.setOpen(true, { layered: true }); hold(); S.initFoldBase?.(); },
-        playIntro: () => { beginIntroFromStart(); draw(); scene.kick(); },
+        playIntro: () => scene.playIntro(),
         profileFold: () => { beginIntroFromStart(); scene.kick(); },
         skipIntro: () => scene.skipIntro(),
+        setSeason: (s: Season) => chooseSeasonMode(s),
         step: (sec: number) => {
           const steps = Math.round(sec * 60);
           for (let i = 0; i < steps; i++) {
@@ -512,7 +676,7 @@ export function WorldGateway({ universeStats = null }: { universeStats?: Gateway
       if (sceneRef.current) sceneRef.current.dead = true;
       sceneRef.current = null;
     };
-  }, [layoutName, dark, retryTick]); // eslint-disable-line react-hooks/exhaustive-deps
+  }, [layoutName, dark, season, retryTick]); // eslint-disable-line react-hooks/exhaustive-deps
 
   /* If reduced-motion or Effects off activates mid-intro, skip immediately to the calm standing world */
   useEffect(() => {
@@ -603,7 +767,7 @@ export function WorldGateway({ universeStats = null }: { universeStats?: Gateway
     const i = DEST_IDS.indexOf(id); let n = -1;
     if (e.key === 'ArrowRight' || e.key === 'ArrowDown') n = (i + 1) % DEST_IDS.length;
     else if (e.key === 'ArrowLeft' || e.key === 'ArrowUp') n = (i - 1 + DEST_IDS.length) % DEST_IDS.length;
-    else if (e.key === 'Escape') { setSel(null); setLine(HELLO); return; }
+    else if (e.key === 'Escape') { setSel(null); setLine(seasonHello); return; }
     if (n < 0) return;
     e.preventDefault(); btnRefs.current[DEST_IDS[n] as DestId]?.focus();
   };
@@ -722,8 +886,8 @@ export function WorldGateway({ universeStats = null }: { universeStats?: Gateway
   return (
     <section
       ref={rootRef}
-      className={`wg-root wg-${layoutName}${projector ? ' wg-projector' : ''}${dark ? ' wg-dusk' : ''}${focusId ? ' has-focus' : ''}`}
-      data-testid="world-gateway" data-layout={layoutName} data-ready={ready ? '1' : '0'} data-intro={introPhase} data-intro-animated={introAnimated ? '1' : '0'} data-intro-skipped={introSkipped ? '1' : '0'} data-asset-error={assetError ? '1' : '0'} aria-labelledby="wg-title" aria-busy={!ready && !assetError}
+      className={`wg-root wg-${layoutName} wg-season-${season}${projector ? ' wg-projector' : ''}${dark ? ' wg-dusk' : ''}${focusId ? ' has-focus' : ''}`}
+      data-testid="world-gateway" data-layout={layoutName} data-season={season} data-season-mode={teacherView ? seasonMode : 'auto'} data-ready={ready ? '1' : '0'} data-intro={introPhase} data-intro-animated={introAnimated ? '1' : '0'} data-intro-skipped={introSkipped ? '1' : '0'} data-asset-error={assetError ? '1' : '0'} aria-labelledby="wg-title" aria-busy={!ready && !assetError}
       onClickCapture={onRootClickCapture} onKeyDownCapture={onRootKeyCapture}
     >
       {/* Papercraft closed-book loading scene: conceals the entire Gateway (exact final dimensions, zero layout shift)
@@ -809,6 +973,35 @@ export function WorldGateway({ universeStats = null }: { universeStats?: Gateway
               <span className="wg-snd-hint" aria-hidden="true"><Bil t={{ en: 'Tip: tap the river to hear it.', ja: '川をタップすると音がするよ。' }} /></span>
             </div>
           )}
+
+          {/* 25 Nov 2026: Teacher-only season picker (hidden from students & student preview) for lessons on seasons */}
+          {teacherView && (
+            <div className="wg-seasons" role="group" aria-label="Season" data-testid="wg-season-picker" aria-hidden={wordsHidden}>
+              <span className="wg-seasons-lbl" aria-hidden="true">👩‍🏫 <Bil t={{ en: 'Season:', ja: '季節：' }} /></span>
+              <button
+                type="button" tabIndex={wordsHidden ? -1 : 0}
+                className={'wg-snd wg-season-btn' + (seasonMode === 'auto' ? ' is-on' : '')}
+                aria-pressed={seasonMode === 'auto'} data-testid="wg-season-auto"
+                onClick={() => chooseSeasonMode('auto')}
+              >
+                <span aria-hidden="true">🔄</span> <Bil t={{ en: 'Auto', ja: '自動' }} />
+              </button>
+              {SEASONS.map((s) => {
+                const m = SEASON_META[s];
+                const active = seasonMode === s || (seasonMode === 'auto' && season === s);
+                return (
+                  <button
+                    key={s} type="button" tabIndex={wordsHidden ? -1 : 0}
+                    className={'wg-snd wg-season-btn' + (seasonMode === s ? ' is-on' : '') + (active ? ' is-cur' : '')}
+                    aria-pressed={seasonMode === s} data-testid={'wg-season-' + s}
+                    onClick={() => chooseSeasonMode(s)}
+                  >
+                    <span aria-hidden="true">{m.emoji}</span> <Bil t={m.t} />
+                  </button>
+                );
+              })}
+            </div>
+          )}
         </div>
 
         {studentsSeeMist && (
@@ -839,7 +1032,7 @@ export function WorldGateway({ universeStats = null }: { universeStats?: Gateway
                     ⏩ <span lang="en">Skip walk</span>
                   </button>
                 )}
-                <button type="button" className="u-btn wg-close" onClick={() => { setSel(null); setLine(HELLO); btnRefs.current[D.id]?.focus(); }} aria-label="Close the signboard">✕</button>
+                <button type="button" className="u-btn wg-close" onClick={() => { setSel(null); setLine(seasonHello); btnRefs.current[D.id]?.focus(); }} aria-label="Close the signboard">✕</button>
               </div>
               {D.locked && D.lockNote && <p className="wg-mistnote" data-testid="wg-mist-note">🔒 <Bil t={D.lockNote} /></p>}
               {!D.locked && D.universe && studentsSeeMist && <p className="wg-mistnote is-teacher">👀 <Bil t={MIST_NOTE_TEACHER} /></p>}
@@ -1102,6 +1295,121 @@ function drawGlow(S: any, g: CanvasRenderingContext2D, lanterns: number[][]) {
     g.drawImage(spr, sx - r, sy - r, 2 * r, 2 * r);
   }
   g.globalCompositeOperation = 'source-over';
+}
+
+/* 25 Nov 2026: Deterministic, zero-allocation live seasonal atmosphere:
+   - Spring 🌸: pink sakura petals drifting on a gentle breeze
+   - Summer ☀️: warm golden-green fireflies pulsing at dusk; two white butterflies fluttering by day
+   - Autumn 🍁: red & golden maple/ginkgo leaves tumbling gently
+   - Winter ⛄: soft paper snowflakes drifting down */
+let fireflySprite: HTMLCanvasElement | null = null;
+function getFireflySprite(): HTMLCanvasElement {
+  if (fireflySprite) return fireflySprite;
+  const c = document.createElement('canvas'); c.width = 32; c.height = 32;
+  const x = c.getContext('2d');
+  if (x) {
+    const gr = x.createRadialGradient(16, 16, 0, 16, 16, 16);
+    gr.addColorStop(0, 'rgba(225,255,120,0.95)');
+    gr.addColorStop(0.32, 'rgba(186,242,72,0.55)');
+    gr.addColorStop(1, 'rgba(186,242,72,0)');
+    x.fillStyle = gr; x.fillRect(0, 0, 32, 32);
+  }
+  fireflySprite = c;
+  return c;
+}
+
+function hash01(n: number): number {
+  const s = Math.sin(n * 127.1 + 311.7) * 43758.5453;
+  return s - Math.floor(s);
+}
+
+function drawSeasonLife(S: any, g: CanvasRenderingContext2D, t: number, LY: any, season: Season, mood: string) {
+  const W = S.canvas.width, H = S.canvas.height;
+  const unit = W / S.view.across;
+
+  if (season === 'spring') {
+    for (let i = 0; i < 18; i++) {
+      const sp = 0.045 + hash01(i + 1) * 0.03;
+      const v = (hash01(i + 20) + t * sp) % 1;
+      const u = (hash01(i + 40) + t * (0.025 + hash01(i + 60) * 0.02) + Math.sin(t * 1.4 + i) * 0.025) % 1;
+      const sx = ((u + 1) % 1) * W, sy = v * H;
+      const r = Math.max(2.5, unit * (0.16 + hash01(i + 80) * 0.08));
+      const ang = t * 1.9 + i * 1.3, tilt = 0.45 + 0.55 * Math.abs(Math.cos(t * 2.4 + i));
+      g.save(); g.translate(sx, sy); g.rotate(ang); g.scale(1, tilt);
+      g.fillStyle = i % 3 === 0 ? '#fde0ea' : '#f4abc2';
+      g.beginPath(); g.ellipse(0, 0, r, r * 0.62, 0, 0, Math.PI * 2); g.fill();
+      g.restore();
+    }
+    return;
+  }
+
+  if (season === 'summer') {
+    if (mood === 'dusk') {
+      const spr = getFireflySprite();
+      g.save();
+      g.globalCompositeOperation = 'lighter';
+      for (let i = 0; i < 18; i++) {
+        const bx = (hash01(i + 5) * 2 - 1) * LY.across * 0.44;
+        const bz = -8 + hash01(i + 25) * 24;
+        const wx = bx + Math.sin(t * 0.85 + i * 2.1) * 1.8;
+        const wy = 0.8 + hash01(i + 45) * 2.2 + Math.sin(t * 1.3 + i) * 0.45;
+        const wz = bz + Math.cos(t * 0.7 + i * 1.7) * 1.3;
+        const [sx, sy, k] = S.proj(wx, wy, wz);
+        const pulse = Math.max(0.08, 0.5 + 0.5 * Math.sin(t * (2.1 + (i % 4) * 0.35) + i * 1.9));
+        const r = unit * k * (0.55 + 0.4 * pulse);
+        g.globalAlpha = 0.35 + 0.65 * pulse;
+        g.drawImage(spr, sx - r, sy - r, 2 * r, 2 * r);
+      }
+      g.restore();
+    } else {
+      // Daytime summer: two tiny white cabbage butterflies fluttering over the sunny fields
+      for (let i = 0; i < 3; i++) {
+        const bx = (hash01(i + 9) * 2 - 1) * LY.across * 0.36 + Math.sin(t * 0.7 + i * 2.4) * 3.5;
+        const bz = -4 + hash01(i + 19) * 18 + Math.cos(t * 0.55 + i * 1.8) * 2.4;
+        const [sx, sy, k] = S.proj(bx, 1.8 + Math.sin(t * 2.6 + i) * 0.35, bz);
+        const s = Math.max(2.5, unit * k * 0.24), wing = 0.35 + 0.65 * Math.abs(Math.sin(t * 11 + i));
+        g.save(); g.translate(sx, sy);
+        g.fillStyle = '#fffdf5'; g.strokeStyle = 'rgba(74,56,36,0.45)'; g.lineWidth = 1;
+        g.beginPath(); g.ellipse(-s * 0.55 * wing, 0, s * 0.6 * wing, s * 0.45, -0.3, 0, Math.PI * 2); g.fill(); g.stroke();
+        g.beginPath(); g.ellipse(s * 0.55 * wing, 0, s * 0.6 * wing, s * 0.45, 0.3, 0, Math.PI * 2); g.fill(); g.stroke();
+        g.restore();
+      }
+    }
+    return;
+  }
+
+  if (season === 'autumn') {
+    const cols = ['#df4c30', '#eb842c', '#f0be34', '#c93b28'];
+    for (let i = 0; i < 16; i++) {
+      const sp = 0.05 + hash01(i + 3) * 0.032;
+      const v = (hash01(i + 30) + t * sp) % 1;
+      const u = (hash01(i + 50) - t * 0.02 + Math.sin(t * 1.2 + i * 1.5) * 0.035) % 1;
+      const sx = ((u + 1) % 1) * W, sy = v * H;
+      const r = Math.max(3, unit * (0.19 + hash01(i + 70) * 0.09));
+      const ang = t * 1.6 + i * 2.1, tilt = 0.4 + 0.6 * Math.abs(Math.sin(t * 2.1 + i));
+      g.save(); g.translate(sx, sy); g.rotate(ang); g.scale(1, tilt);
+      g.fillStyle = cols[i % cols.length] as string;
+      g.beginPath();
+      g.moveTo(0, -r); g.lineTo(r * 0.75, -r * 0.15); g.lineTo(r * 0.35, r * 0.85);
+      g.lineTo(-r * 0.35, r * 0.85); g.lineTo(-r * 0.75, -r * 0.15); g.closePath();
+      g.fill();
+      g.restore();
+    }
+    return;
+  }
+
+  // Winter: gently falling paper snowflakes with subtle slate edge so they read over white snow & dark dusk alike
+  for (let i = 0; i < 24; i++) {
+    const sp = 0.042 + hash01(i + 7) * 0.028;
+    const v = (hash01(i + 33) + t * sp) % 1;
+    const u = (hash01(i + 55) + Math.sin(t * 0.9 + i * 1.7) * 0.022) % 1;
+    const sx = ((u + 1) % 1) * W, sy = v * H;
+    const r = Math.max(2.2, unit * (0.13 + hash01(i + 77) * 0.09));
+    g.fillStyle = '#ffffff';
+    g.strokeStyle = mood === 'dusk' ? 'rgba(180,198,238,0.45)' : 'rgba(68,84,122,0.38)';
+    g.lineWidth = 1;
+    g.beginPath(); g.arc(sx, sy, r, 0, Math.PI * 2); g.fill(); g.stroke();
+  }
 }
 
 export default WorldGateway;
