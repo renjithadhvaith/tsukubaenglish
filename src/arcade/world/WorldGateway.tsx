@@ -37,6 +37,11 @@ import {
   type LayoutName, type Pt, type WorldLayout,
 } from './worldLayout';
 import { GatewaySound, type SoundState } from './gatewaySound';
+import {
+  activeMoverCount, canTapVillageSpot, createVillageLife, drawVillageLife,
+  resetVillageLife, stepVillageLife, tapVillageWorld, tsunagiTapPoseState,
+  type TapOutcome, type VillageLifeState,
+} from './villageLife';
 import './worldGateway.css';
 
 const KIND: Record<'river' | 'path', { icon: string; t: Bi }> = {
@@ -198,8 +203,9 @@ type Stage = any; // the canvas stage (./paper/stage2d.ts) and world (./tsukubaW
 type Walk = { pts: Pt[]; i: number; to: DestId; done: number; total: number };
 type IntroState = { active: boolean; phase: IntroPhase; t: number };
 type Scene = {
-  S: Stage; gama: any; tsunagi: any; lanterns: number[][]; walk: Walk | null;
+  S: Stage; gama: any; tsunagi: any; lanterns: number[][]; walk: Walk | null; life: VillageLifeState;
   intro: IntroState; skipIntro: () => void; playIntro: () => void; foldFlat: () => void;
+  tapAt: (fx: number, fy: number) => TapOutcome | null; canTapAt: (fx: number, fy: number) => boolean;
   kick: () => void; draw: () => void; taps: { x: number; z: number; t: number }[]; dead: boolean;
 };
 
@@ -272,15 +278,20 @@ export function WorldGateway({ universeStats = null }: { universeStats?: Gateway
 
   /* ---------- sound: made on the first tap that asks for it; nothing plays by itself */
   const soundRef = useRef<GatewaySound | null>(null);
-  if (!soundRef.current && typeof window !== 'undefined') soundRef.current = new GatewaySound();
+  if (!soundRef.current && typeof window !== 'undefined') {
+    soundRef.current = new GatewaySound();
+    soundRef.current.setSeason(season);
+  }
   const [sound, setSound] = useState<SoundState>(() => soundRef.current?.state ?? { river: false, music: false, volume: 0.6, muted: false, unlocked: false });
   useEffect(() => { const s = soundRef.current; if (!s) return undefined; const off = s.on(setSound); return () => { off(); s.dispose(); }; }, []);
+  useEffect(() => { soundRef.current?.setSeason(season); }, [season]);
   const soundOk = !!soundRef.current?.supported;
 
   /* the live scene, kept outside React state (it is drawn every frame) */
   const canvasRef = useRef<HTMLCanvasElement | null>(null);
   const sceneRef = useRef<Scene | null>(null);
   const tsunagiImgRef = useRef<HTMLImageElement | null>(null);
+  const tsuAltImgsRef = useRef<Partial<Record<number, HTMLImageElement>>>({});
   const hasRevealedOnceRef = useRef(false);
   const playIntroNextRef = useRef(!isCalmMotion());
   const wasHiddenRef = useRef(false);
@@ -391,9 +402,18 @@ export function WorldGateway({ universeStats = null }: { universeStats?: Gateway
       const [{ createStage }, worldMod] = await Promise.all([import('./paper/stage2d'), import('./tsukubaWorld')]);
       if (dead) return;
       const { buildWorld, poseGama, PALETTE, TSUNAGI_POSE } = worldMod as any;
+      const TSUNAGI_TAP_POSES = 'TSUNAGI_TAP_POSES' in (worldMod as any) ? (worldMod as any).TSUNAGI_TAP_POSES : [];
+      const buildTsunagiPosePiece = 'buildTsunagiPosePiece' in (worldMod as any) ? (worldMod as any).buildTsunagiPosePiece : null;
       const mood = dark ? 'dusk' : 'day';
-      const M = typeof (worldMod as any).paletteFor === 'function' ? (worldMod as any).paletteFor(season, mood) : PALETTE[mood];
-      const sharpDpr = () => Math.min(1.5, window.devicePixelRatio || 1);
+      const M = 'paletteFor' in (worldMod as any) && typeof (worldMod as any).paletteFor === 'function' ? (worldMod as any).paletteFor(season, mood) : PALETTE[mood];
+      /* Cap sharp backing canvas at <= 1.0M pixels (< 4 MB RGBA) so school iPads & phones get crisp Retina lines
+         while large viewports stay inside L3/tile cache with zero > 33 ms frames even at 4x CPU slowdown. */
+      const sharpDprFor = (cssW: number) => {
+        const maxByArea = Math.sqrt(960_000 / Math.max(1, cssW * cssW * LY.aspect));
+        if (maxByArea < 1.12) return 1;
+        return Math.min(1.5, window.devicePixelRatio || 1, maxByArea);
+      };
+      const sharpDpr = () => sharpDprFor(Math.max(280, rootRef.current?.clientWidth || width));
       const wantIntro = !calmRef.current && playIntroNextRef.current;
       playIntroNextRef.current = false;
       const initialDpr = 1;
@@ -472,19 +492,64 @@ export function WorldGateway({ universeStats = null }: { universeStats?: Gateway
       const playIntroNow = wantIntro && !calmRef.current;
       const introState: IntroState = { active: playIntroNow, phase: playIntroNow ? 'world' : 'done', t: playIntroNow ? 0 : INTRO_TOTAL };
       let sharpReady = sharpDpr() <= 1.01;
+      const life = createVillageLife();
+      const tsuAltPieces: Partial<Record<number, any>> = {};
+      const stageZBot = S.zBot ?? 22;
+      const stageHalfAt = (z: number) => (S.halfAt ? S.halfAt(z) : LY.across / 2);
 
       const scene: Scene = {
-        S, gama: W.gama, tsunagi: W.tsunagi ?? null, lanterns: W.lanterns, walk: null,
+        S, gama: W.gama, tsunagi: W.tsunagi ?? null, lanterns: W.lanterns, walk: null, life,
         intro: introState, skipIntro: () => {}, playIntro: () => {}, foldFlat: () => {},
+        tapAt: () => null, canTapAt: () => false,
         kick: () => {}, draw: () => {}, taps: [], dead: false,
       };
       sceneRef.current = scene;
+
+      /* 25 Nov 2026: Tsunagi tap pose swap — switches to an existing clay pose with a springy paper bounce, then back
+         (nothing drawn over her picture; alternate poses are loaded lazily on first tap so mount image count stays 1). */
+      const hideTsuAlt = () => {
+        for (const p of Object.values(tsuAltPieces)) if (p) p.hidden = true;
+        if (scene.tsunagi) scene.tsunagi.hidden = false;
+      };
+      const syncTsunagiTapPose = () => {
+        if (!scene.tsunagi) return;
+        const { poseIdx, bounceY } = tsunagiTapPoseState(scene.life);
+        const altImg = poseIdx >= 0 ? tsuAltImgsRef.current[poseIdx] : undefined;
+        const meta = poseIdx >= 0 && Array.isArray(TSUNAGI_TAP_POSES) ? TSUNAGI_TAP_POSES[poseIdx] : undefined;
+        if (poseIdx >= 0 && altImg && meta && typeof buildTsunagiPosePiece === 'function') {
+          let alt = tsuAltPieces[poseIdx];
+          if (!alt) {
+            alt = buildTsunagiPosePiece(S, LY, altImg, meta.footRatio, 56 + poseIdx);
+            alt.rider = scene.tsunagi;
+            tsuAltPieces[poseIdx] = alt;
+          }
+          alt.spring.p = scene.tsunagi.spring.p;
+          scene.tsunagi.hidden = true;
+          for (const [k, p] of Object.entries(tsuAltPieces)) {
+            if (!p) continue;
+            if (Number(k) === poseIdx) {
+              p.hidden = false;
+              p.x = tsuBase[0]; p.z = tsuBase[1]; p.y = bounceY;
+              p.yaw = 0.1; p.cy = Math.cos(0.1);
+            } else {
+              p.hidden = true;
+            }
+          }
+        } else {
+          hideTsuAlt();
+          scene.tsunagi.x = tsuBase[0]; scene.tsunagi.z = tsuBase[1];
+          scene.tsunagi.y = bounceY;
+          scene.tsunagi.yaw = 0.1; scene.tsunagi.cy = Math.cos(0.1);
+        }
+      };
+
       S.under = (g: CanvasRenderingContext2D) => drawGround(S, g, highlightRef.current);
       S.live = (g: CanvasRenderingContext2D, t: number) => {
-        if (!calmRef.current) {
+        if (!calmRef.current && !S.folding()) {
           drawRipples(S, g, t, LY);
           if (season !== 'winter') drawBirds(S, g, t, LY);
           drawSeasonLife(S, g, t, LY, season, mood);
+          drawVillageLife(S, g, LY, scene.life, mood);
         }
         drawTaps(S, g, t, scene);
       };
@@ -495,6 +560,7 @@ export function WorldGateway({ universeStats = null }: { universeStats?: Gateway
         const [hx, hz] = gamaSpot(LY, targetAt);
         Object.assign(scene.gama, { x: hx, z: hz, hopY: 0, gait: 0, want: 'front', view: 'front', face: 1 });
         poseGama(scene.gama, 0);
+        hideTsuAlt();
         if (scene.tsunagi) {
           scene.tsunagi.x = tsuBase[0]; scene.tsunagi.z = tsuBase[1]; scene.tsunagi.y = 0;
           scene.tsunagi.yaw = 0.1; scene.tsunagi.cy = Math.cos(0.1);
@@ -512,10 +578,52 @@ export function WorldGateway({ universeStats = null }: { universeStats?: Gateway
       const draw = () => { const f = S.folding(); syncFoldDpr(f); if (f) S.render(); else S.renderLive(); };
       scene.draw = draw;
 
+      scene.tapAt = (fx: number, fy: number) => {
+        const out = tapVillageWorld(scene.life, {
+          calm: calmRef.current,
+          introActive: introState.active,
+          L: LY,
+          zBot: stageZBot,
+          halfAt: stageHalfAt,
+          fx,
+          fy,
+          lockedIds: getLockedIds(),
+          poseCount: Array.isArray(TSUNAGI_TAP_POSES) ? TSUNAGI_TAP_POSES.length : 0,
+        });
+        if (!out) return null;
+        if (out.triggered === 'tsunagi' && scene.life.tsunagi) {
+          const idx = scene.life.tsunagi.poseIdx;
+          const meta = Array.isArray(TSUNAGI_TAP_POSES) ? TSUNAGI_TAP_POSES[idx] : undefined;
+          if (meta && !tsuAltImgsRef.current[idx]) {
+            void loadImageReady(meta.src).then((img) => {
+              tsuAltImgsRef.current[idx] = img;
+              if (!scene.dead) { syncTsunagiTapPose(); scene.draw(); scene.kick(); }
+            }).catch(() => { /* keep default pose bounce if decode fails */ });
+          }
+          syncTsunagiTapPose();
+        }
+        soundRef.current?.playTapEffect(out.sound);
+        scene.draw();
+        scene.kick();
+        return out;
+      };
+      scene.canTapAt = (fx: number, fy: number) => {
+        if (calmRef.current || introState.active) return false;
+        return canTapVillageSpot(scene.life, LY, stageZBot, stageHalfAt, fx, fy, getLockedIds());
+      };
+
       scene.foldFlat = () => {
         introState.active = false;
         introState.phase = 'world';
         introState.t = 0;
+        resetVillageLife(scene.life);
+        hideTsuAlt();
+        const cssW = Math.max(280, rootRef.current?.clientWidth || width);
+        if (curDpr > 1.01 || (S.canvas && S.canvas.width > Math.round(cssW) + 2)) {
+          curDpr = 1;
+          sharpReady = false;
+          S.resize(cssW, 1);
+        }
         S.setOpen(false, { instant: true });
         hold();
         S.initFoldBase?.();
@@ -543,6 +651,8 @@ export function WorldGateway({ universeStats = null }: { universeStats?: Gateway
         introState.phase = 'world';
         introState.t = 0;
         sharpReady = false;
+        resetVillageLife(scene.life);
+        hideTsuAlt();
         const cssW = Math.max(280, rootRef.current?.clientWidth || width);
         if (curDpr > 1.01 || (S.canvas && S.canvas.width > Math.round(cssW) + 2)) {
           curDpr = 1;
@@ -575,6 +685,19 @@ export function WorldGateway({ universeStats = null }: { universeStats?: Gateway
       const io = typeof IntersectionObserver !== 'undefined' ? new IntersectionObserver((es) => { visible = es.some(e => e.isIntersecting); if (visible) scene.kick(); }) : null;
       io?.observe(cv);
 
+      const stepLife = (dt: number) => {
+        stepVillageLife(scene.life, dt, {
+          calm: calmRef.current,
+          introActive: introState.active,
+          L: LY,
+          zBot: stageZBot,
+          halfAt: stageHalfAt,
+          season,
+          mood,
+        });
+        if (!introState.active) syncTsunagiTapPose();
+      };
+
       const advanceIntro = (dt: number) => {
         if (!introState.active) return;
         if (calmRef.current) { scene.skipIntro(); return; }
@@ -597,7 +720,8 @@ export function WorldGateway({ universeStats = null }: { universeStats?: Gateway
         raf = 0; if (dead) return;
         const dt = Math.min(0.25, Math.max(0, (now - last) / 1000)); /* springs sub-step at 240 Hz: a slow device plays in real time */
         S.sway = !calmRef.current && !introState.active;
-        const moving = introState.active || S.folding() || !!scene.walk || scene.taps.length > 0;
+        const lifeMoving = !calmRef.current && !introState.active && activeMoverCount(scene.life) > 0;
+        const moving = introState.active || S.folding() || !!scene.walk || scene.taps.length > 0 || lifeMoving;
         /* while things move: every frame; when only the river and the birds drift: ~30 fps is plenty */
         if (moving || !sharpReady || now - lastDraw > 33) {
           last = now; lastDraw = now;
@@ -605,6 +729,7 @@ export function WorldGateway({ universeStats = null }: { universeStats?: Gateway
             advanceIntro(dt);
           } else {
             stepWalk(scene, dt, (id) => arrive(id));
+            stepLife(dt);
           }
           poseGama(scene.gama, dt);
           S.update(dt);
@@ -615,7 +740,7 @@ export function WorldGateway({ universeStats = null }: { universeStats?: Gateway
             else if (S.stepSharpUpgrade(Math.max(280, rootRef.current?.clientWidth || width), want)) { sharpReady = true; curDpr = want; }
           }
         }
-        const busy = introState.active || !S.settled() || !sharpReady || !!scene.walk || scene.taps.length > 0;
+        const busy = introState.active || !S.settled() || !sharpReady || !!scene.walk || scene.taps.length > 0 || lifeMoving;
         if (!document.hidden && visible && (busy || !calmRef.current)) raf = requestAnimationFrame(frame);
       };
       scene.kick = () => { if (!raf && !dead) { last = performance.now(); raf = requestAnimationFrame(frame); } };
@@ -642,18 +767,22 @@ export function WorldGateway({ universeStats = null }: { universeStats?: Gateway
 
       /* papercraft capture hook (process.md §5): restart() / playIntro() / setSeason(); step(T) gives the same frame every time */
       (window as any).__papercraft = {
-        ready: true, season, mood, pieces: S.pieces.length, buildMs: S.buildMs(), stage: S, scene,
+        ready: true, season, mood, pieces: S.pieces.length, buildMs: S.buildMs(), stage: S, scene, life: scene.life,
         restart: () => { S.setOpen(false, { instant: true }); S.setOpen(true, { layered: true }); hold(); S.initFoldBase?.(); },
         playIntro: () => scene.playIntro(),
         profileFold: () => { beginIntroFromStart(); scene.kick(); },
         skipIntro: () => scene.skipIntro(),
         setSeason: (s: Season) => chooseSeasonMode(s),
+        tapAt: (fx: number, fy: number) => scene.tapAt(fx, fy),
         step: (sec: number) => {
           const steps = Math.round(sec * 60);
           for (let i = 0; i < steps; i++) {
             const h = 1 / 60;
             if (introState.active) advanceIntro(h);
-            else stepWalk(scene, h, (id) => arrive(id));
+            else {
+              stepWalk(scene, h, (id) => arrive(id));
+              stepLife(h);
+            }
             poseGama(scene.gama, h);
             S.update(h);
           }
@@ -678,12 +807,19 @@ export function WorldGateway({ universeStats = null }: { universeStats?: Gateway
     };
   }, [layoutName, dark, season, retryTick]); // eslint-disable-line react-hooks/exhaustive-deps
 
-  /* If reduced-motion or Effects off activates mid-intro, skip immediately to the calm standing world */
+  /* If reduced-motion or Effects off activates mid-intro or during a surprise, settle immediately */
   useEffect(() => {
-    if (calmNow && introPhase !== 'done') {
-      sceneRef.current?.skipIntro();
-      setIntroSkipped(true);
-      setIntroPhase('done');
+    if (calmNow) {
+      if (introPhase !== 'done') {
+        sceneRef.current?.skipIntro();
+        setIntroSkipped(true);
+        setIntroPhase('done');
+      }
+      if (sceneRef.current) {
+        resetVillageLife(sceneRef.current.life);
+        sceneRef.current.taps.length = 0;
+        sceneRef.current.draw();
+      }
     }
   }, [calmNow, introPhase]);
 
@@ -702,9 +838,12 @@ export function WorldGateway({ universeStats = null }: { universeStats?: Gateway
   /* keep the canvas sharp when the width changes within one layout (prints rescale, nothing is rebuilt) */
   useEffect(() => {
     const sc = sceneRef.current; if (!sc) return;
-    const dpr = sc.intro.active || sc.S.folding() ? 1 : Math.min(1.5, window.devicePixelRatio || 1);
-    sc.S.resize(Math.max(280, width), dpr); sc.draw(); sc.kick();
-  }, [width]);
+    const cssW = Math.max(280, width);
+    const maxByArea = Math.sqrt(960_000 / Math.max(1, cssW * cssW * LY.aspect));
+    const targetDpr = maxByArea < 1.12 ? 1 : Math.min(1.5, window.devicePixelRatio || 1, maxByArea);
+    const dpr = sc.intro.active || sc.S.folding() ? 1 : targetDpr;
+    sc.S.resize(cssW, dpr); sc.draw(); sc.kick();
+  }, [width, LY.aspect]);
 
   /* the highlighted ways: every route from the chosen (or hovered) place to the places it connects with */
   useEffect(() => {
@@ -785,7 +924,8 @@ export function WorldGateway({ universeStats = null }: { universeStats?: Gateway
     if (a.which === 'day') void openTsunagiDay(); else void openTsunagiPlanet();
   };
 
-  /* tap the river: flowing water on / off (with a small ink ripple where the finger touched) */
+  /* 25 Nov 2026: Tap spots on the paper world for surprises (house smoke, paddy frog, torii bell, river carp,
+     mountain ropeway, Tsunagi pose bounce, or passing traveller). Never starts sound while sound switches are off! */
   const frameFrac = (e: React.PointerEvent): Pt | null => {
     const r = canvasRef.current?.getBoundingClientRect(); if (!r || !r.width) return null;
     return [(e.clientX - r.left) / r.width, (e.clientY - r.top) / r.height];
@@ -797,13 +937,21 @@ export function WorldGateway({ universeStats = null }: { universeStats?: Gateway
       setIntroPhase('done');
       return;
     }
-    const f = frameFrac(e); if (!f || !tapOnRiver(LY, f[0], f[1])) return;
-    soundRef.current?.toggleRiver();
-    const sc = sceneRef.current; if (sc) { const [x, z] = worldAt(LY, f[0], f[1]); sc.taps.push({ x, z, t: sc.S.t }); sc.kick(); }
+    if (calmRef.current) return;
+    const f = frameFrac(e); if (!f) return;
+    const sc = sceneRef.current; if (!sc) return;
+    const out = sc.tapAt(f[0], f[1]);
+    if (out?.triggered === 'river') {
+      const [x, z] = worldAt(LY, f[0], f[1]);
+      sc.taps.push({ x, z, t: sc.S.t });
+      sc.kick();
+    }
   };
   const onMapMove = (e: React.PointerEvent) => {
     const f = frameFrac(e); if (!f || !canvasRef.current) return;
-    canvasRef.current.style.cursor = introPhase !== 'done' || tapOnRiver(LY, f[0], f[1]) ? 'pointer' : '';
+    const sc = sceneRef.current;
+    const tappable = introPhase !== 'done' || (!!sc && sc.canTapAt(f[0], f[1]));
+    canvasRef.current.style.cursor = tappable ? 'pointer' : '';
   };
 
   /* Any tap or key press during the intro skips straight to the finished standing world with signs & bubble shown */
@@ -970,7 +1118,7 @@ export function WorldGateway({ universeStats = null }: { universeStats?: Gateway
               <button type="button" tabIndex={wordsHidden ? -1 : 0} className={'wg-snd wg-mute' + (S_.muted ? ' is-on' : '')} aria-pressed={S_.muted} data-testid="wg-snd-mute" onClick={() => soundRef.current?.setMuted(!S_.muted)}>
                 <span aria-hidden="true">{S_.muted ? '🔇' : '🔈'}</span> <Bil t={{ en: 'Mute all', ja: 'ぜんぶ消す' }} />
               </button>
-              <span className="wg-snd-hint" aria-hidden="true"><Bil t={{ en: 'Tip: tap the river to hear it.', ja: '川をタップすると音がするよ。' }} /></span>
+              <span className="wg-snd-hint" aria-hidden="true"><Bil t={{ en: 'Tip: tap the village, river or mountain for surprises.', ja: '村や川・山をタップすると小さな発見があるよ。' }} /></span>
             </div>
           )}
 
@@ -1192,17 +1340,25 @@ export function stepIntroDance(sc: Pick<Scene, 'gama' | 'tsunagi'>, route: Intro
   if (tsu) { tsu.x = tsuBase[0]; tsu.z = tsuBase[1]; tsu.y = 0; tsu.yaw = 0.1; tsu.cy = Math.cos(0.1); }
 }
 
-/** the live layer: cream ripple slivers drifting down the river (drawn over the cached world, ~30 fps) */
+/** the live layer: cream ripple slivers drifting down the river (batched into 3 alpha passes over the cached world, ~30 fps) */
+const RIPPLE_STYLES = ['rgba(246,238,216,0.30)', 'rgba(246,238,216,0.44)', 'rgba(246,238,216,0.57)'] as const;
 function drawRipples(S: any, g: CanvasRenderingContext2D, t: number, LY: any) {
-  const P = (x: number, z: number) => S.proj(x, 0.02, z);
   const pts: Pt[] = (S._river ||= riverLine(LY).pts);
+  const unit = S.canvas.width / S.view.across;
   g.lineCap = 'round';
-  for (let k = 0; k < 46; k++) {
-    const u = ((k * 0.618 + t * 0.035) % 1), i = Math.floor(u * (pts.length - 2)), [x, z] = pts[i] as Pt, [x2, z2] = pts[i + 1] as Pt;
-    const side = ((k * 37) % 7 - 3) * 0.42, [sx, sy, kk] = P(x + side, z), len = 0.55 * kk * S.canvas.width / S.view.across;
-    const a = Math.atan2((z2 - z) * 0.64, x2 - x), fade = Math.sin(u * Math.PI * 9 + k) * 0.5 + 0.5;
-    g.strokeStyle = `rgba(246,238,216,${0.25 + 0.35 * fade})`; g.lineWidth = Math.max(1, kk * S.canvas.width / S.view.across * 0.09);
-    g.beginPath(); g.moveTo(sx - Math.cos(a) * len / 2, sy - Math.sin(a) * len / 2); g.quadraticCurveTo(sx, sy - len * 0.12, sx + Math.cos(a) * len / 2, sy + Math.sin(a) * len / 2); g.stroke();
+  g.lineWidth = Math.max(1, unit * 0.09);
+  for (let b = 0; b < 3; b++) {
+    g.strokeStyle = RIPPLE_STYLES[b]!;
+    g.beginPath();
+    for (let k = b; k < 46; k += 3) {
+      const u = ((k * 0.618 + t * 0.035) % 1), i = Math.floor(u * (pts.length - 2));
+      const [x, z] = pts[i] as Pt, [x2, z2] = pts[i + 1] as Pt;
+      const side = ((k * 37) % 7 - 3) * 0.42, [sx, sy, kk] = S.proj(x + side, 0.02, z), len = 0.55 * kk * unit;
+      const a = Math.atan2((z2 - z) * 0.64, x2 - x), dx = Math.cos(a) * len / 2, dy = Math.sin(a) * len / 2;
+      g.moveTo(sx - dx, sy - dy);
+      g.quadraticCurveTo(sx, sy - len * 0.12, sx + dx, sy + dy);
+    }
+    g.stroke();
   }
 }
 
@@ -1328,17 +1484,21 @@ function drawSeasonLife(S: any, g: CanvasRenderingContext2D, t: number, LY: any,
   const unit = W / S.view.across;
 
   if (season === 'spring') {
-    for (let i = 0; i < 18; i++) {
-      const sp = 0.045 + hash01(i + 1) * 0.03;
-      const v = (hash01(i + 20) + t * sp) % 1;
-      const u = (hash01(i + 40) + t * (0.025 + hash01(i + 60) * 0.02) + Math.sin(t * 1.4 + i) * 0.025) % 1;
-      const sx = ((u + 1) % 1) * W, sy = v * H;
-      const r = Math.max(2.5, unit * (0.16 + hash01(i + 80) * 0.08));
-      const ang = t * 1.9 + i * 1.3, tilt = 0.45 + 0.55 * Math.abs(Math.cos(t * 2.4 + i));
-      g.save(); g.translate(sx, sy); g.rotate(ang); g.scale(1, tilt);
-      g.fillStyle = i % 3 === 0 ? '#fde0ea' : '#f4abc2';
-      g.beginPath(); g.ellipse(0, 0, r, r * 0.62, 0, 0, Math.PI * 2); g.fill();
-      g.restore();
+    for (const [rem, col] of [[0, '#fde0ea'], [1, '#f4abc2']] as const) {
+      g.fillStyle = col;
+      g.beginPath();
+      for (let i = 0; i < 18; i++) {
+        if ((i % 3 === 0 ? 0 : 1) !== rem) continue;
+        const sp = 0.045 + hash01(i + 1) * 0.03;
+        const v = (hash01(i + 20) + t * sp) % 1;
+        const u = (hash01(i + 40) + t * (0.025 + hash01(i + 60) * 0.02) + Math.sin(t * 1.4 + i) * 0.025) % 1;
+        const sx = ((u + 1) % 1) * W, sy = v * H;
+        const r = Math.max(2.5, unit * (0.16 + hash01(i + 80) * 0.08));
+        const ang = t * 1.9 + i * 1.3, tilt = 0.45 + 0.55 * Math.abs(Math.cos(t * 2.4 + i));
+        g.moveTo(sx + Math.cos(ang) * r, sy + Math.sin(ang) * r);
+        g.ellipse(sx, sy, r, r * 0.62 * tilt, ang, 0, Math.PI * 2);
+      }
+      g.fill();
     }
     return;
   }
@@ -1398,18 +1558,22 @@ function drawSeasonLife(S: any, g: CanvasRenderingContext2D, t: number, LY: any,
     return;
   }
 
-  // Winter: gently falling paper snowflakes with subtle slate edge so they read over white snow & dark dusk alike
+  // Winter: gently falling paper snowflakes batched into a single path for 60 fps on school iPads
+  g.fillStyle = '#ffffff';
+  g.strokeStyle = mood === 'dusk' ? 'rgba(180,198,238,0.45)' : 'rgba(68,84,122,0.38)';
+  g.lineWidth = 1;
+  g.beginPath();
   for (let i = 0; i < 24; i++) {
     const sp = 0.042 + hash01(i + 7) * 0.028;
     const v = (hash01(i + 33) + t * sp) % 1;
     const u = (hash01(i + 55) + Math.sin(t * 0.9 + i * 1.7) * 0.022) % 1;
     const sx = ((u + 1) % 1) * W, sy = v * H;
     const r = Math.max(2.2, unit * (0.13 + hash01(i + 77) * 0.09));
-    g.fillStyle = '#ffffff';
-    g.strokeStyle = mood === 'dusk' ? 'rgba(180,198,238,0.45)' : 'rgba(68,84,122,0.38)';
-    g.lineWidth = 1;
-    g.beginPath(); g.arc(sx, sy, r, 0, Math.PI * 2); g.fill(); g.stroke();
+    g.moveTo(sx + r, sy);
+    g.arc(sx, sy, r, 0, Math.PI * 2);
   }
+  g.fill();
+  g.stroke();
 }
 
 export default WorldGateway;

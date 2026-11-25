@@ -33,12 +33,34 @@ QA       wide 1280×794 and 1600×992, tall 375-wide phone, projector 1600, dark
 */
 import * as P2 from './paper/paperkit-2d.js';
 import { DEST_IDS } from './gatewayDestinations';
+import { computePaddies } from './villageLife';
 import { freeSpot, heightToTop, landmarkAt, nodeAt, pathLines, riverLine, riverXAt as riverX0 } from './worldLayout';
 
 const D = P2.draw2;
-/** Tsunagi's pose on the map: his "001-wave" cut-out (public/tsunagi/poses), feet at 390 of 411 px */
+/** Tsunagi's pose on the map: his "001-wave" cut-out (public/tsunagi/poses), feet at 390 of 411 px.
+ *  25 Nov 2026: Tapping Tsunagi briefly swaps to one of these existing clay poses (cheer / happy / peace), with
+ *  NO outfits and nothing drawn over Tsunagi's illustration. */
 export const TSUNAGI_POSE = '/tsunagi/poses/001-wave.webp';
 const TSUNAGI_FOOT = 390 / 411;
+export const TSUNAGI_TAP_POSES = [
+  { id: '004-cheer-fists', src: '/tsunagi/poses/004-cheer-fists.webp', footRatio: 387 / 408 },
+  { id: '006-happy-cheeks', src: '/tsunagi/poses/006-happy-cheeks.webp', footRatio: 363 / 384 },
+  { id: '002-peace-wink', src: '/tsunagi/poses/002-peace-wink.webp', footRatio: 396 / 414 },
+];
+
+/** Build a pure cut-out card for an existing Tsunagi pose image (nothing drawn over her picture). */
+export function buildTsunagiPosePiece(S, L, img, footRatio = TSUNAGI_FOOT, seed = 55) {
+  const [hx, hz] = L.at.home;
+  const w = 2.5, h = w * (img.naturalHeight / img.naturalWidth || 1.04), drop = h * (1 - footRatio);
+  const drawImg = (g) => { g.save(); g.scale(1, -1); g.drawImage(img, -w / 2, -h + drop, w, h); g.restore(); };
+  const pts = P2.fromDrawing(drawImg, { w: w + 0.1, h: h + 0.1, res: 70, name: 'tsunagi' }).map(([a, b]) => [a, b < 0.04 ? 0 : b]);
+  // Note: P.fill sets the card stock's backing colour behind transparent fringes, then P.draw paints ONLY Tsunagi's image on top.
+  return S.piece(pts, (P) => { P.fill('#2f55c8'); P.draw(drawImg); }, {
+    x: hx + 1.0, z: hz + 0.6, group: 'home', yaw: 0.1, sharp: true, seed, live: true, layer: 'heroes',
+  });
+}
+
+export { computePaddies };
 
 /* 25 Nov 2026: Four-season palettes (spring → summer → autumn → winter), each in day & dusk light.
    `PALETTE` remains exported as the spring palette so existing callers/tests keep working unchanged. */
@@ -256,22 +278,7 @@ export function buildWorld(S, L, { mood = 'day', season = 'spring', locked = {},
   const lanterns = [];   // world points of lit panes (they glow at dusk)
 
   /* rice paddies: a few FIELDS inside the visible page, each a small grid of skewed panels between grass levees */
-  const paddies = [];
-  {
-    const pr = P2.rng(17), fields = [];
-    for (let k = 0; k < 500 && fields.length < (L.name === 'wide' ? 6 : 4); k++) {
-      const cz = L.peaks.z + 7 + pr() * (S.zBot - L.peaks.z - 8), half = S.halfAt(cz), cx = (pr() * 2 - 1) * (half + 1);
-      if (!freeSpot(L, cx, cz, 1.4) || fields.some(([a, b]) => Math.hypot(a - cx, b - cz) < 12)) continue;
-      fields.push([cx, cz]);
-    }
-    for (const [fx, fz] of fields) {
-      const cols = 2 + Math.floor(pr() * 2), rows = 1 + Math.floor(pr() * 3), pw = 2.4 + pr() * 1.2, pd = 1.7 + pr() * 0.7, lean = (pr() - 0.5) * 0.5;
-      for (let i = 0; i < cols; i++) for (let j = 0; j < rows; j++) {
-        const w = pw * (0.85 + pr() * 0.3), cx = fx + (i - (cols - 1) / 2) * (pw + 0.35) + j * lean, cz = fz + (j - (rows - 1) / 2) * (pd + 0.35);
-        if (freeSpot(L, cx, cz, 0.4)) paddies.push([cx, cz, w, pd * (0.9 + pr() * 0.2)]);
-      }
-    }
-  }
+  const paddies = computePaddies(L, S.zBot, (z) => S.halfAt(z));
   const inPaddy = (x, z, m = 0.6) => paddies.some(([cx, cz, w, d]) => Math.abs(x - cx) < w / 2 + m && Math.abs(z - cz) < d / 2 + m);
 
   // ---- 1. the printed ground -----------------------------------------------------------------------------------------
@@ -536,13 +543,8 @@ export function buildWorld(S, L, { mood = 'day', season = 'spring', locked = {},
       place(snowmanPiece(), hx - 3.2, hz + 1.1, { ...G('home'), yaw: 0.18, layer: 'props' });
     }
     if (tsunagi) {
-      /* Tsunagi waving hello (his "001-wave" cut-out: one hand up, a big smile; badge and colours unchanged). The
-         picture has a little transparent margin under his feet (foot at 390 of 411 px): draw it lower so he stands.
-         25 Nov 2026: marked `live: true` so Tsunagi can bounce happily beside the farmhouse during the pop-up intro. */
-      const w = 2.5, h = w * (tsunagi.naturalHeight / tsunagi.naturalWidth || 1.04), drop = h * (1 - TSUNAGI_FOOT);
-      const drawImg = (g) => { g.save(); g.scale(1, -1); g.drawImage(tsunagi, -w / 2, -h + drop, w, h); g.restore(); };
-      const pts = P2.fromDrawing(drawImg, { w: w + 0.1, h: h + 0.1, res: 70, name: 'tsunagi' }).map(([a, b]) => [a, b < 0.04 ? 0 : b]);
-      tsunagiPiece = place([pts, (P) => { P.fill('#2f55c8'); P.draw(drawImg); P.innerShade('#1a1a40', { alpha: 0.18, blurPx: 6 }); }], hx + 1.0, hz + 0.6, { ...G('home'), yaw: 0.1, sharp: true, seed: 5, live: true, layer: 'heroes' });
+      /* Tsunagi waving hello (her "001-wave" cut-out: NO outfits and nothing drawn over her picture). */
+      tsunagiPiece = buildTsunagiPosePiece(S, L, tsunagi, TSUNAGI_FOOT, 5);
     }
   });
 
@@ -887,10 +889,44 @@ export function buildWorld(S, L, { mood = 'day', season = 'spring', locked = {},
 
   // ---- 7. Gama-chan: a paper puppet seen from three sides, the world's guide -----------------------------------------
   // front (coming toward you), back (walking away), side (walking left or right; mirrored for left); two striding legs.
-  // Only the view that fits the way he walks is drawn (WorldGateway.tsx picks it from his direction).
-  const gama = { bodies: {}, body: null, legs: [], view: 'front', want: 'front', wantT: 0, x: 0, z: 0, hopY: 0, face: 1, flip: 1, walked: 0, gait: 0, step: 0.55 };
+  // 25 Nov 2026: Gama-chan wears a tiny seasonal touch baked into his own card (spring sakura petal on head, summer straw
+  // hat, autumn maple leaf in hand, winter scarf & knit hat). Tsunagi never wears outfits.
+  const outfit = isSummer ? 'straw-hat' : isWinter ? 'scarf-hat' : isAutumn ? 'maple-leaf' : 'petal';
+  const gama = { bodies: {}, body: null, legs: [], outfit, view: 'front', want: 'front', wantT: 0, x: 0, z: 0, hopY: 0, face: 1, flip: 1, walked: 0, gait: 0, step: 0.55 };
   add(() => {
     const leaf = (g, ink, x0, y0) => { g.fillStyle = ink('#8cc35c'); D.poly(g, [[x0 - 0.05, y0], [x0 + 0.1, y0 + 0.02], [x0 + 0.62, y0 + 0.44], [x0 + 0.18, y0 + 0.37]]); g.fillStyle = ink('#5e8a3e', 'print'); D.rect(g, x0 + 0.05, y0 + 0.12, 0.4, 0.03); };
+    const springPetal = (g, ink, x0, y0) => {
+      g.fillStyle = ink('#f49ab6'); D.ell(g, x0, y0, 0.24, 0.14, 0.28);
+      g.fillStyle = ink('#fde0ea', 'print'); D.ell(g, x0 - 0.04, y0 + 0.02, 0.11, 0.06, 0.28);
+    };
+    const strawHat = (g, ink, cx, y0) => {
+      g.fillStyle = ink('#dfc058'); D.ell(g, cx, y0, 0.92, 0.17);
+      g.fillStyle = ink('#f2d87c'); D.poly(g, [[cx - 0.52, y0 + 0.04], [cx + 0.52, y0 + 0.04], [cx + 0.4, y0 + 0.42], [cx - 0.4, y0 + 0.42]]);
+      D.ell(g, cx, y0 + 0.42, 0.4, 0.11);
+      g.fillStyle = ink(C.vermilion, 'print'); D.rect(g, cx - 0.49, y0 + 0.06, 0.98, 0.1, 0.03);
+    };
+    const mapleInHand = (g, ink, hx0, hy0) => {
+      g.fillStyle = ink(C.bark); D.poly(g, [[hx0 - 0.08, hy0 - 0.22], [hx0 - 0.02, hy0 - 0.24], [hx0 + 0.06, hy0 + 0.04], [hx0, hy0 + 0.06]]);
+      g.fillStyle = ink('#df462c');
+      D.poly(g, [
+        [hx0 + 0.04, hy0 - 0.02], [hx0 - 0.24, hy0 + 0.08], [hx0 - 0.1, hy0 + 0.18],
+        [hx0 - 0.22, hy0 + 0.36], [hx0 - 0.02, hy0 + 0.28], [hx0 + 0.06, hy0 + 0.48],
+        [hx0 + 0.14, hy0 + 0.28], [hx0 + 0.32, hy0 + 0.34], [hx0 + 0.2, hy0 + 0.16],
+        [hx0 + 0.32, hy0 + 0.05],
+      ]);
+      g.fillStyle = ink('#f59e32', 'print'); D.ell(g, hx0 + 0.05, hy0 + 0.18, 0.06, 0.1);
+    };
+    const winterGear = (g, ink, cx, neckY, hatY, tailX) => {
+      // Cozy red & cream winter scarf
+      g.fillStyle = ink(C.vermilion); D.rect(g, cx - 0.62, neckY, 1.24, 0.2, 0.08);
+      D.poly(g, [[tailX, neckY + 0.04], [tailX + 0.24, neckY + 0.04], [tailX + 0.3, neckY - 0.42], [tailX + 0.06, neckY - 0.4]]);
+      g.fillStyle = ink('#f6ecd4', 'print'); D.rect(g, cx - 0.56, neckY + 0.07, 1.12, 0.045);
+      // Ribbed knit beanie + white pom-pom
+      g.fillStyle = ink(C.vermilion); g.beginPath(); g.ellipse(cx, hatY + 0.06, 0.56, 0.38, 0, 0, Math.PI); g.fill();
+      g.fillStyle = ink('#f6ecd4'); D.rect(g, cx - 0.6, hatY, 1.2, 0.15, 0.06);
+      g.fillStyle = ink('#faf8f4'); D.ell(g, cx, hatY + 0.46, 0.16, 0.15);
+    };
+    const cardDim = { w: 2.35, h: 3.0 };
     const front = P2.drawnPiece((g, ink) => {
       g.fillStyle = ink(C.gamaD); D.ell(g, -0.78, 0.95, 0.2, 0.32, 0.4);
       g.fillStyle = ink(C.gama); D.ell(g, 0, 0.9, 0.86, 0.78);
@@ -905,8 +941,14 @@ export function buildWorld(S, L, { mood = 'day', season = 'spring', locked = {},
       g.fillStyle = ink('#ffffff', 'print'); D.ell(g, -0.3, 2.16, 0.045, 0.045); D.ell(g, 0.46, 2.16, 0.045, 0.045);
       g.fillStyle = ink('#f59e8b', 'print'); D.ell(g, -0.52, 1.62, 0.14, 0.08); D.ell(g, 0.52, 1.62, 0.14, 0.08);
       g.fillStyle = ink('#2f5224', 'print'); D.rect(g, -0.18, 1.52, 0.36, 0.05, 0.02);
-      leaf(g, ink, -0.05, 2.18);
-    }, { w: 2.0, h: 2.75, name: 'gama-chan front' });
+      if (isSummer) strawHat(g, ink, 0, 2.32);
+      else if (isWinter) winterGear(g, ink, 0, 1.32, 2.28, 0.22);
+      else {
+        leaf(g, ink, -0.05, 2.18);
+        if (isSpring) springPetal(g, ink, -0.18, 2.34);
+        if (isAutumn) mapleInHand(g, ink, 0.86, 1.18);
+      }
+    }, { ...cardDim, name: 'gama-chan front' });
     const back = P2.drawnPiece((g, ink) => {          // seen from behind: no face, the satchel strap across his back
       g.fillStyle = ink(C.gamaD); D.ell(g, 0.78, 0.95, 0.2, 0.32, -0.4); D.ell(g, -0.78, 0.95, 0.2, 0.32, 0.4);
       g.fillStyle = ink(C.gama); D.ell(g, 0, 0.9, 0.86, 0.78);
@@ -915,8 +957,14 @@ export function buildWorld(S, L, { mood = 'day', season = 'spring', locked = {},
       g.fillStyle = ink(C.gama); D.ell(g, 0, 1.72, 0.8, 0.52);
       g.fillStyle = ink('#6ea858'); D.ell(g, -0.38, 2.12, 0.3, 0.3); D.ell(g, 0.38, 2.12, 0.3, 0.3);
       g.fillStyle = ink('#5f9a4a', 'print'); D.ell(g, -0.38, 2.08, 0.18, 0.14); D.ell(g, 0.38, 2.08, 0.18, 0.14);
-      leaf(g, ink, -0.05, 2.18);
-    }, { w: 2.0, h: 2.75, name: 'gama-chan back' });
+      if (isSummer) strawHat(g, ink, 0, 2.32);
+      else if (isWinter) winterGear(g, ink, 0, 1.32, 2.28, -0.36);
+      else {
+        leaf(g, ink, -0.05, 2.18);
+        if (isSpring) springPetal(g, ink, -0.18, 2.34);
+        if (isAutumn) mapleInHand(g, ink, 0.86, 1.18);
+      }
+    }, { ...cardDim, name: 'gama-chan back' });
     const side = P2.drawnPiece((g, ink) => {          // profile, facing right (mirrored to walk left)
       g.fillStyle = ink(C.gamaD); D.ell(g, -0.42, 0.95, 0.2, 0.3, 0.5);
       g.fillStyle = ink(C.gama); D.ell(g, -0.05, 0.88, 0.74, 0.74);
@@ -930,8 +978,14 @@ export function buildWorld(S, L, { mood = 'day', season = 'spring', locked = {},
       g.fillStyle = ink('#ffffff', 'print'); D.ell(g, 0.49, 2.14, 0.045, 0.045);
       g.fillStyle = ink('#f59e8b', 'print'); D.ell(g, 0.5, 1.6, 0.13, 0.08);
       g.fillStyle = ink('#2f5224', 'print'); D.rect(g, 0.5, 1.48, 0.28, 0.05, 0.02);
-      leaf(g, ink, -0.25, 2.12);
-    }, { w: 2.0, h: 2.75, name: 'gama-chan side' });
+      if (isSummer) strawHat(g, ink, 0.08, 2.28);
+      else if (isWinter) winterGear(g, ink, 0.08, 1.3, 2.24, -0.32);
+      else {
+        leaf(g, ink, -0.25, 2.12);
+        if (isSpring) springPetal(g, ink, 0.02, 2.32);
+        if (isAutumn) mapleInHand(g, ink, 0.56, 1.15);
+      }
+    }, { ...cardDim, name: 'gama-chan side' });
     const opts = (seed) => ({ x: 0, z: 0, sharp: true, seed, rim: 0.04, live: true, layer: 'heroes' });
     gama.bodies = { front: S.piece(...front, opts(3)), back: S.piece(...back, opts(13)), side: S.piece(...side, opts(23)) };
     gama.body = gama.bodies.front;

@@ -184,4 +184,22 @@ describe('🔈 the sound panel', () => {
     const saved = JSON.parse(localStorage.getItem('unitarcade.gatewaySound') ?? '{}');
     expect(saved).toEqual({ volume: expect.any(Number), muted: true });
   });
+
+  it('map canvas taps never start Web Audio while sound switches are off, and signboard taps still work', async () => {
+    render(<WorldGateway />);
+    await waitFor(() => expect(screen.getByTestId('world-gateway').dataset['ready']).toBe('1'));
+    const cv = document.querySelector('canvas.wg-canvas') as HTMLCanvasElement;
+    cv.getBoundingClientRect = () => ({ left: 0, top: 0, width: 800, height: 500, right: 800, bottom: 500, x: 0, y: 0, toJSON: () => ({}) } as DOMRect);
+
+    // Tap across river, house, mountain, and paddy while sound switches are off -> zero AudioContexts created
+    for (const [cx, cy] of [[400, 250], [200, 220], [400, 70], [160, 300]]) {
+      fireEvent.pointerUp(cv, { clientX: cx, clientY: cy });
+    }
+    expect(contexts).toBe(0);
+
+    // Signboard HTML button taps still open the destination board as before
+    fireEvent.click(screen.getByTestId('wg-isle-home'));
+    await waitFor(() => expect(screen.getByTestId('wg-board-home')).toBeTruthy());
+    expect(contexts).toBe(0);
+  });
 });

@@ -46,7 +46,7 @@ export function createStage({ canvas, view = {}, aspect = 10 / 16, light = [-0.7
 
   // ---- the printed ground ------------------------------------------------------------------------------------------
   const GX0 = -Math.ceil(halfAt(zTop) + 8), GX1 = -GX0, GZ0 = Math.floor(zTop - 8), GZ1 = Math.ceil(zBot + 6), GQ = Math.min(18, Q);
-  let groundSheet = null, groundLayer = null;
+  let groundSheet = null, groundLayer = null, groundLayerCache = new Map();
   function printGround(draw, { seed = 31 } = {}) {
     const rnd = P2.rng(seed);
     const c = mk((GX1 - GX0) * GQ, (GZ1 - GZ0) * GQ), x = c.getContext('2d'), W = c.width, H = c.height;
@@ -78,8 +78,12 @@ export function createStage({ canvas, view = {}, aspect = 10 / 16, light = [-0.7
       groundSheet = c;
     }
     groundLayer = null;
+    groundLayerCache.clear();
   }
   function buildGroundLayer() {
+    const key = cv.width + 'x' + cv.height;
+    const cached = groundLayerCache.get(key);
+    if (cached) { groundLayer = cached; return; }
     const c = mk(cv.width, cv.height), x = c.getContext('2d');
     x.fillStyle = ground; x.fillRect(0, 0, c.width, c.height);
     if (groundSheet) {
@@ -100,6 +104,8 @@ export function createStage({ canvas, view = {}, aspect = 10 / 16, light = [-0.7
       x.drawImage(b, 0, 0);
     }
     groundLayer = c;
+    if (groundLayerCache.size >= 3) groundLayerCache.clear();
+    groundLayerCache.set(key, c);
   }
 
   // ---- pieces --------------------------------------------------------------------------------------------------------
@@ -167,8 +173,30 @@ export function createStage({ canvas, view = {}, aspect = 10 / 16, light = [-0.7
     const sb = Math.max(1.5, 0.05 * box.h * q / 2) + blur / 2, sp = Math.ceil(sb * 2 + 3);
     const shadowImg = mk(pr.canvas.width / 2 + 2 * sp, pr.canvas.height / 2 + 2 * sp);
     { const xx = shadowImg.getContext('2d'); xx.filter = `blur(${sb}px)`; xx.drawImage(pr.canvas, sp, sp, pr.canvas.width / 2, pr.canvas.height / 2); xx.filter = 'none'; xx.globalCompositeOperation = 'source-in'; xx.fillStyle = shadow; xx.fillRect(0, 0, shadowImg.width, shadowImg.height); }
+    /* 25 Nov 2026 perf: pre-shear upright shadow (`shadowUp`) once at build time for live hero cards (`live && !float`)
+       so `renderLive()` uses the axis-aligned `drawImage` fast path without allocating extra canvases for static cards. */
+    let shadowUp = null;
+    if (live && !float) {
+      const qs = q / 2, aUp = -L[0] / L[1], bzUp = -L[2] / L[1];
+      const A0 = cy, C0 = -aUp, D0 = -sinP * bzUp;
+      const corners = [[0, 0], [shadowImg.width, 0], [0, shadowImg.height], [shadowImg.width, shadowImg.height]].map(([u, v]) => [
+        A0 * u + C0 * v,
+        D0 * v,
+      ]);
+      const ux0 = Math.floor(Math.min(...corners.map((c) => c[0]))) - 1;
+      const ux1 = Math.ceil(Math.max(...corners.map((c) => c[0]))) + 1;
+      const uy0 = Math.floor(Math.min(...corners.map((c) => c[1]))) - 1;
+      const uy1 = Math.ceil(Math.max(...corners.map((c) => c[1]))) + 1;
+      const su = mk(Math.max(2, ux1 - ux0), Math.max(2, uy1 - uy0)), sx = su.getContext('2d');
+      sx.globalAlpha = 0.58;
+      sx.setTransform(A0, 0, C0, D0, -ux0, -uy0);
+      sx.drawImage(shadowImg, 0, 0);
+      const baseOffX = (cy * box.x0 + aUp * box.y1) * qs - sp * A0 - sp * C0 + ux0;
+      const baseOffY = (sinP * bzUp * box.y1) * qs - sp * D0 + uy0;
+      shadowUp = { cv: su, qs, offX: baseOffX, offY: baseOffY };
+    }
     const jr = P2.rng(seed * 13 + 5);
-    const p = { id: pieces.length, x, z, y, box, q, pad, img, back, shadow: shadowImg, sp, sway, slotted, yaw, float, group, live, layer, orderBias, cy, jit: jr() * 0.04,
+    const p = { id: pieces.length, x, z, y, box, q, pad, img, back, shadow: shadowImg, shadowUp, sp, sway, slotted, yaw, float, group, live, layer, orderBias, cy, jit: jr() * 0.04,
       spring: new FlapSpring({ p: 0, size: Math.min(1, box.h / 12) }), wait: 0, pending: false, flip: 1 };
     pieces.push(p);
     return p;
@@ -186,7 +214,15 @@ export function createStage({ canvas, view = {}, aspect = 10 / 16, light = [-0.7
   }
   function drawShadow(s) {
     const { p, phi, bx, by } = s, open01 = Math.min(1, Math.max(0, p.spring.p)); if (open01 < 0.02) return;
-    const a = -Math.cos(phi) * L[0] / L[1], bz = Math.sin(phi) - Math.cos(phi) * L[2] / L[1], qs = p.q / 2, sp = p.sp, { box } = p, Sk = s.s, f = p.flip ?? 1;
+    const f = p.flip ?? 1;
+    if (p.shadowUp && Math.abs(phi) < 0.03 && Math.abs(f - 1) < 0.02) {
+      const su = p.shadowUp, k = s.s / su.qs;
+      g.setTransform(1, 0, 0, 1, 0, 0);
+      g.globalAlpha = open01;
+      g.drawImage(su.cv, bx + su.offX * k, by + su.offY * k, su.cv.width * k, su.cv.height * k);
+      return;
+    }
+    const a = -Math.cos(phi) * L[0] / L[1], bz = Math.sin(phi) - Math.cos(phi) * L[2] / L[1], qs = p.q / 2, sp = p.sp, { box } = p, Sk = s.s;
     const A = Sk * p.cy * f / qs, Cc = -Sk * a / qs, Dd = -Sk * sinP * bz / qs;
     g.globalAlpha = 0.58 * open01;
     g.setTransform(A, 0, Cc, Dd, bx + Sk * p.cy * f * box.x0 + Sk * a * box.y1 - sp * A - sp * Cc, by + Sk * sinP * bz * box.y1 - sp * Dd);
@@ -207,8 +243,11 @@ export function createStage({ canvas, view = {}, aspect = 10 / 16, light = [-0.7
   /* ⚡ Static world cache (`baseCv`) when settled, plus a single opaque progressive standing cache (`foldBaseCv`) while
      cards fold: ground + already-standing back-to-front cards are stamped ONCE onto `foldBaseCv`, so each fold frame is
      1 opaque blit + only the few moving cards (25 Nov 2026). */
-  const baseCv = mk(cv.width, cv.height); let baseOk = false;
+  const baseCv = mk(cv.width, cv.height); let baseOk = false, foldReadyForBase = false;
   const foldBaseCv = mk(cv.width, cv.height);
+  const FLAT_BANDS = ['props', 'trees', 'buildings'];
+  const bandCvs = { props: mk(cv.width, cv.height), trees: mk(cv.width, cv.height), buildings: mk(cv.width, cv.height) };
+  const bandSheets = {};
   let foldCount = -1, sortedStatic = [], sortedForLen = -1;
   function getSortedStatic() {
     if (sortedForLen !== pieces.length) {
@@ -217,7 +256,7 @@ export function createStage({ canvas, view = {}, aspect = 10 / 16, light = [-0.7
     }
     return sortedStatic;
   }
-  function resetFoldCache() { foldCount = -1; }
+  function resetFoldCache() { foldCount = -1; foldReadyForBase = false; }
   function render() {
     if (!folding()) { renderLive(); return; }
     renderFold();
@@ -244,6 +283,23 @@ export function createStage({ canvas, view = {}, aspect = 10 / 16, light = [-0.7
       fc.globalAlpha = 1;
       for (const s of lockedFlat) drawCardBody(s);
     } finally { g = g0; }
+    // Pre-bake stationary flat card-back sheets per layer band into reusable canvases ONCE before fold starts (zero GC!)
+    for (const band of FLAT_BANDS) {
+      const list = stat.filter((p) => !p.hidden && p.layer === band && p.pending && p.spring.p <= 0);
+      if (!list.length) { bandSheets[band] = null; continue; }
+      const sc = bandCvs[band];
+      if (sc.width !== cv.width || sc.height !== cv.height) { sc.width = cv.width; sc.height = cv.height; }
+      const sx = sc.getContext('2d');
+      sx.setTransform(1, 0, 0, 1, 0, 0);
+      sx.clearRect(0, 0, sc.width, sc.height);
+      sx.imageSmoothingQuality = 'low';
+      sx.globalAlpha = 1;
+      g = sx;
+      try {
+        for (let j = list.length - 1; j >= 0; j--) drawCardBody(stateOf(list[j], false));
+      } finally { g = g0; }
+      bandSheets[band] = { cv: sc, list };
+    }
     foldCount = 0;
   }
   function renderFold() {
@@ -251,36 +307,35 @@ export function createStage({ canvas, view = {}, aspect = 10 / 16, light = [-0.7
     if (foldCount < 0 || foldBaseCv.width !== cv.width || foldBaseCv.height !== cv.height) initFoldBase();
     const stat = getSortedStatic();
     const fc = foldBaseCv.getContext('2d');
-    // Stamp at most 2 newly-settled upright cards per frame so sheared shadows never spike a 4x-throttled frame
-    let bakedNow = 0;
+    // Stamp up to 3 small newly-settled cards (or 1 wide mountain/building card) per frame: zero spike & zero end-of-fold cliff
+    let bakedCost = 0;
     g = fc;
     try {
       fc.imageSmoothingQuality = 'low';
-      while (foldCount < stat.length && bakedNow < 2) {
+      while (foldCount < stat.length && bakedCost < 3) {
         const p = stat[foldCount];
         if (p.hidden || (!p.pending && p.spring.atRest && p.spring.p <= 0)) { foldCount++; continue; }
         if (!p.pending && p.spring.atRest && p.spring.p >= 1) {
+          const cost = p.box.w > 10 ? 3 : 1;
+          if (bakedCost > 0 && bakedCost + cost > 3) break;
           const s = stateOf(p, false);
           if (!(p.y > 0.01) && !p.float) {
-            if (p.box.h >= 1.5) drawShadow(s);
-            drawContact(s);
+            if (p.box.h >= 1.5 && p.layer !== 'mountains') drawShadow(s);
+            if (p.layer !== 'mountains') drawContact(s);
           }
           fc.globalAlpha = 1;
           drawCardBody(s);
           foldCount++;
-          bakedNow++;
+          bakedCost += cost;
           continue;
         }
         break;
       }
     } finally { g = g0; }
 
-    // If every static card is now stamped into foldBaseCv, reuse it directly as baseCv (zero end-of-fold hitch!)
-    if (foldCount >= stat.length && !folding()) {
-      if (baseCv.width !== cv.width || baseCv.height !== cv.height) { baseCv.width = cv.width; baseCv.height = cv.height; }
-      const bc = baseCv.getContext('2d');
-      bc.setTransform(1, 0, 0, 1, 0, 0); bc.globalAlpha = 1; bc.drawImage(foldBaseCv, 0, 0);
-      if (over) { g = bc; try { bc.save(); over(bc, t); bc.restore(); } finally { g = g0; } }
+    // Mark foldBaseCv ready to promote on the next renderLive() frame so the last fold frame never double-blits
+    if (foldCount >= stat.length && !pieces.some((p) => !p.live && !p.rider && (p.pending || !p.spring.atRest))) {
+      foldReadyForBase = true;
       baseOk = true;
     }
 
@@ -290,16 +345,26 @@ export function createStage({ canvas, view = {}, aspect = 10 / 16, light = [-0.7
       g.setTransform(1, 0, 0, 1, 0, 0); g.globalAlpha = 1;
       g.drawImage(foldBaseCv, 0, 0);
 
+      const skipBand = new Set();
+      g.setTransform(1, 0, 0, 1, 0, 0); g.globalAlpha = 1;
+      for (const band of FLAT_BANDS) {
+        const bs = bandSheets[band];
+        if (bs && bs.cv.width === cv.width && bs.list.every((p) => p.pending && p.spring.p <= 0)) {
+          g.drawImage(bs.cv, 0, 0);
+          skipBand.add(band);
+        }
+      }
+
       const flat = [], activeUp = [];
       for (let i = foldCount; i < stat.length; i++) {
         const p = stat[i];
-        if (p.hidden) continue;
+        if (p.hidden || skipBand.has(p.layer)) continue;
+        if (!p.pending && p.spring.atRest && p.spring.p <= 0) continue; // locked flat: already in foldBaseCv
         const s = stateOf(p, false);
         if (s.k <= 0) flat.push(s); else activeUp.push(s);
       }
-      flat.sort((a, b) => b.p.z - a.p.z);
       g.globalAlpha = 1;
-      for (const s of flat) drawCardBody(s);
+      for (let j = flat.length - 1; j >= 0; j--) drawCardBody(flat[j]);
 
       for (const s of activeUp) if (!(s.p.y > 0.01) && !s.p.float) drawContact(s);
       g.globalAlpha = 1;
@@ -332,7 +397,16 @@ export function createStage({ canvas, view = {}, aspect = 10 / 16, light = [-0.7
   }
   function renderLive() {
     ensureCanvas();
-    if (!baseOk || baseCv.width !== cv.width) renderBase();
+    if (foldReadyForBase && foldBaseCv.width === cv.width && foldBaseCv.height === cv.height) {
+      foldReadyForBase = false;
+      if (baseCv.width !== cv.width || baseCv.height !== cv.height) { baseCv.width = cv.width; baseCv.height = cv.height; }
+      const bc = baseCv.getContext('2d');
+      bc.setTransform(1, 0, 0, 1, 0, 0); bc.globalAlpha = 1; bc.drawImage(foldBaseCv, 0, 0);
+      if (over) { g = bc; try { bc.save(); over(bc, t); bc.restore(); } finally { g = g0; } }
+      baseOk = true;
+    } else if (!baseOk || baseCv.width !== cv.width) {
+      renderBase();
+    }
     g0.setTransform(1, 0, 0, 1, 0, 0); g0.globalAlpha = 1; g0.imageSmoothingQuality = 'low'; g0.drawImage(baseCv, 0, 0);
     if (live) { g0.save(); live(g0, t); g0.restore(); g0.setTransform(1, 0, 0, 1, 0, 0); g0.globalAlpha = 1; }
     paint({ list: pieces.filter((p) => p.live), target: g0, ground: false, quality: 'low' });
@@ -477,6 +551,8 @@ export function createStage({ canvas, view = {}, aspect = 10 / 16, light = [-0.7
     groundLayer = null;
     baseCv.width = wantW; baseCv.height = wantH;
     baseCv.getContext('2d').drawImage(hiUpgrade.cv, 0, 0);
+    // Deterministically release temporary offscreen backing store immediately (avoids delayed V8 GC spike on slow CPUs)
+    hiUpgrade.cv.width = 1; hiUpgrade.cv.height = 1;
     baseOk = true;
     resetFoldCache();
     hiUpgrade = null;
@@ -497,8 +573,8 @@ export function createStage({ canvas, view = {}, aspect = 10 / 16, light = [-0.7
     }
   }
   const settled = () => pieces.every((p) => p.rider || (!p.pending && p.spring.atRest));
-  /** are any cards other than the live ones moving (then the frame needs a fold redraw)? */
-  const folding = () => pieces.some((p) => !p.live && !p.rider && (p.pending || !p.spring.atRest));
+  /** are any cards other than the live ones moving, or still finishing progressive foldBaseCv stamping? */
+  const folding = () => pieces.some((p) => !p.live && !p.rider && (p.pending || !p.spring.atRest)) || (!baseOk && foldCount >= 0 && foldCount < getSortedStatic().length);
   const stage = { P2, g: g0, canvas: cv, proj, frac, view: VIEW, L, zTop, zBot, zAt, halfAt, sheet, Q, mk, grade, printGround, piece, decks, pieces,
     render, renderBase, renderLive, renderFold, initFoldBase, stepSharpUpgrade,
     invalidate: () => { baseOk = false; resetFoldCache(); hiUpgrade = null; }, folding, update, setOpen, pop, settled,
