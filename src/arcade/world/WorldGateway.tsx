@@ -33,19 +33,92 @@ import {
   type Bi, type DestId, type Destination, type GatewayAction, type GatewayFacts,
 } from './gatewayDestinations';
 import {
-  LAYOUTS, fracOf, gamaSpot, gamaViewFor, landmarkAt, layoutFor, nodeAt, riverLine, routeBetween, signAnchor, worldAt,
+  LAYOUTS, fracOf, gamaSpot, gamaViewFor, landmarkAt, layoutFor, nodeAt, pathLines, riverLine, routeBetween, signAnchor, worldAt,
   type LayoutName, type Pt, type WorldLayout,
 } from './worldLayout';
 import { GatewaySound, type SoundState } from './gatewaySound';
+import {
+  activeMoverCount, canTapVillageSpot, createVillageLife, drawVillageLife,
+  resetVillageLife, stepVillageLife, tapVillageWorld, tsunagiTapPoseState,
+  type TapOutcome, type VillageLifeState,
+} from './villageLife';
 import './worldGateway.css';
 
 const KIND: Record<'river' | 'path', { icon: string; t: Bi }> = {
   river: { icon: '〰️', t: { en: 'River', ja: '川' } },
   path: { icon: '👣', t: { en: 'Footpath', ja: '小道' } },
 };
-const HELLO: Bi = { en: 'Where shall we go?', ja: 'どこへ行こうか？' };
 const CLOSED: Bi = { en: 'Not open yet. Ask your teacher!', ja: 'まだしまっているよ。先生にきいてね！' };
 const WALK_SPEED = 6.5;   // world units per second along the paths (at full stride)
+
+/* 25 Nov 2026: Four seasons (spring → summer → autumn → winter → spring…) + pop-up intro on every open & tab return */
+export type Season = 'spring' | 'summer' | 'autumn' | 'winter';
+export type SeasonMode = 'auto' | Season;
+export const SEASONS: readonly Season[] = ['spring', 'summer', 'autumn', 'winter'];
+export const SEASON_STORAGE_KEY = 'unitarcade.gatewaySeason';
+export const SEASON_MODE_KEY = 'unitarcade.gatewaySeasonMode';
+
+export const SEASON_META: Record<Season, { emoji: string; t: Bi; hello: Bi }> = {
+  spring: { emoji: '🌸', t: { en: 'Spring', ja: '春' }, hello: { en: "It's spring! Where shall we go?", ja: '春だね！どこへ行こうか？' } },
+  summer: { emoji: '☀️', t: { en: 'Summer', ja: '夏' }, hello: { en: "It's summer! Where shall we go?", ja: '夏だね！どこへ行こうか？' } },
+  autumn: { emoji: '🍁', t: { en: 'Autumn', ja: '秋' }, hello: { en: "It's autumn! Where shall we go?", ja: '秋だね！どこへ行こうか？' } },
+  winter: { emoji: '⛄', t: { en: 'Winter', ja: '冬' }, hello: { en: "It's winter! Where shall we go?", ja: '冬だね！どこへ行こうか？' } },
+};
+
+export function isSeason(v: unknown): v is Season {
+  return typeof v === 'string' && (SEASONS as readonly string[]).includes(v);
+}
+
+/** Real meteorological season for `d` in Japan (Asia/Tokyo: Mar–May spring, Jun–Aug summer, Sep–Nov autumn, Dec–Feb winter). */
+export function seasonForDate(d: Date = new Date()): Season {
+  let month = d.getMonth() + 1;
+  try {
+    const parts = new Intl.DateTimeFormat('en-US', { timeZone: 'Asia/Tokyo', month: 'numeric' }).formatToParts(d);
+    const mp = parts.find(p => p.type === 'month')?.value;
+    if (mp) month = Number(mp);
+  } catch { /* fallback to local month */ }
+  if (month >= 3 && month <= 5) return 'spring';
+  if (month >= 6 && month <= 8) return 'summer';
+  if (month >= 9 && month <= 11) return 'autumn';
+  return 'winter';
+}
+
+/** Pick today's Japan season on the very first visit ever, then cycle spring → summer → autumn → winter on every subsequent intro. */
+export function advanceSeason(now: Date = new Date()): Season {
+  let next: Season;
+  try {
+    const raw = typeof localStorage !== 'undefined' ? localStorage.getItem(SEASON_STORAGE_KEY) : null;
+    if (isSeason(raw)) {
+      next = SEASONS[(SEASONS.indexOf(raw) + 1) % SEASONS.length] as Season;
+    } else {
+      next = seasonForDate(now);
+    }
+    if (typeof localStorage !== 'undefined') localStorage.setItem(SEASON_STORAGE_KEY, next);
+  } catch {
+    next = seasonForDate(now);
+  }
+  return next;
+}
+
+function readSeasonMode(): SeasonMode {
+  try {
+    const raw = typeof localStorage !== 'undefined' ? localStorage.getItem(SEASON_MODE_KEY) : null;
+    if (raw === 'auto' || isSeason(raw)) return raw;
+  } catch { /* ignore */ }
+  return 'auto';
+}
+
+export const INTRO_DANCE_START = 2.15;     // s: mountains → river/paddies → buildings → trees → props finish popping up
+export const INTRO_TOGETHER_START = 3.80;  // s: Gama-chan reaches Home along the footpath; synchronized hops begin
+export const INTRO_WORDS_START = 4.35;     // s: hops land; title, signboards (one by one) & greeting bubble appear
+export const INTRO_TOTAL = 5.25;           // s: full intro settled
+export type IntroPhase = 'world' | 'words' | 'done';
+
+function isCalmMotion(): boolean {
+  if (still()) return true;
+  if (typeof document !== 'undefined' && document.getElementById('ua-juice-css') && !document.documentElement.classList.contains('ua-juice')) return true;
+  return false;
+}
 
 /** 🔢 units with at least one star recorded on this device (real records only) */
 function unitsWithStars(): number {
@@ -128,13 +201,19 @@ export function loadImageReady(src: string): Promise<HTMLImageElement> {
 
 type Stage = any; // the canvas stage (./paper/stage2d.ts) and world (./tsukubaWorld.ts) are untyped drawing code
 type Walk = { pts: Pt[]; i: number; to: DestId; done: number; total: number; t: number; T: number };
-type Scene = { S: Stage; gama: any; lanterns: number[][]; walk: Walk | null; kick: () => void; draw: () => void; taps: { x: number; z: number; t: number }[]; dead: boolean };
+type IntroState = { active: boolean; phase: IntroPhase; t: number };
+type Scene = {
+  S: Stage; gama: any; tsunagi: any; lanterns: number[][]; walk: Walk | null; life: VillageLifeState;
+  intro: IntroState; skipIntro: () => void; playIntro: () => void; foldFlat: () => void;
+  tapAt: (fx: number, fy: number) => TapOutcome | null; canTapAt: (fx: number, fy: number) => boolean;
+  kick: () => void; draw: () => void; taps: { x: number; z: number; t: number }[]; dead: boolean;
+};
 
 export function WorldGateway({ universeStats = null }: { universeStats?: GatewayFacts['universe'] }) {
   const L = useLocks(); const pv = useStudentPreview();
   const tv = useHtmlState(() => document.documentElement.classList.contains('ua-tv'));
   const dark = useHtmlState(isDark);
-  const juice = useHtmlState(() => document.documentElement.classList.contains('ua-juice'));
+  const calmNow = useHtmlState(isCalmMotion);
   const projector = tv || projectorHash();
   const teacherView = !!L.teacher && !pv;
 
@@ -169,34 +248,63 @@ export function WorldGateway({ universeStats = null }: { universeStats?: Gateway
   const layoutName: LayoutName = layoutFor(width, projector);
   const LY = LAYOUTS[layoutName];
 
-  /* ---------- selection, Gama-chan */
+  /* ---------- season cycling & selection, Gama-chan */
+  const initSeasonRef = useRef<{ season: Season; mode: SeasonMode } | null>(null);
+  if (!initSeasonRef.current) {
+    const mode = readSeasonMode();
+    const initial = teacherView && mode !== 'auto' ? mode : advanceSeason();
+    initSeasonRef.current = { season: initial, mode };
+  }
+  const [seasonMode, setSeasonMode] = useState<SeasonMode>(initSeasonRef.current.mode);
+  const [season, setSeason] = useState<Season>(initSeasonRef.current.season);
+  const seasonHello = SEASON_META[season].hello;
+
   const [sel, setSel] = useState<DestId | null>(null);
   const [hover, setHover] = useState<DestId | null>(null);
   const [gamaAt, setGamaAt] = useState<DestId>('home');
-  const [line, setLine] = useState<Bi>(HELLO);
+  const [line, setLine] = useState<Bi>(() => SEASON_META[initSeasonRef.current!.season].hello);
   const [walking, setWalking] = useState(false);
   const [gamaPos, setGamaPos] = useState<Pt>(() => gamaSpot(LY, 'home'));
   const [ready, setReady] = useState(false);
   const [assetError, setAssetError] = useState(false);
   const [retryTick, setRetryTick] = useState(0);
   const [noCanvas, setNoCanvas] = useState(false);
+  const [introPhase, setIntroPhase] = useState<IntroPhase>(() => (isCalmMotion() ? 'done' : 'world'));
+  const [introSkipped, setIntroSkipped] = useState(false);
+  const [introAnimated, setIntroAnimated] = useState(() => !isCalmMotion());
   const btnRefs = useRef<Partial<Record<DestId, HTMLButtonElement | null>>>({});
   const panelRef = useRef<HTMLDivElement | null>(null);
   const focusId = sel ?? hover;
 
   /* ---------- sound: made on the first tap that asks for it; nothing plays by itself */
   const soundRef = useRef<GatewaySound | null>(null);
-  if (!soundRef.current && typeof window !== 'undefined') soundRef.current = new GatewaySound();
+  if (!soundRef.current && typeof window !== 'undefined') {
+    soundRef.current = new GatewaySound();
+    soundRef.current.setSeason(season);
+  }
   const [sound, setSound] = useState<SoundState>(() => soundRef.current?.state ?? { river: false, music: false, volume: 0.6, muted: false, unlocked: false });
   useEffect(() => { const s = soundRef.current; if (!s) return undefined; const off = s.on(setSound); return () => { off(); s.dispose(); }; }, []);
+  useEffect(() => { soundRef.current?.setSeason(season); }, [season]);
   const soundOk = !!soundRef.current?.supported;
 
   /* the live scene, kept outside React state (it is drawn every frame) */
   const canvasRef = useRef<HTMLCanvasElement | null>(null);
   const sceneRef = useRef<Scene | null>(null);
+  const tsunagiImgRef = useRef<HTMLImageElement | null>(null);
+  const tsuAltImgsRef = useRef<Partial<Record<number, HTMLImageElement>>>({});
+  const hasRevealedOnceRef = useRef(false);
+  const playIntroNextRef = useRef(!isCalmMotion());
+  const wasHiddenRef = useRef(false);
   const highlightRef = useRef<{ routes: Pt[][]; ring: Pt | null }>({ routes: [], ring: null });
   const calmRef = useRef(true);
-  calmRef.current = still() || !juice;
+  calmRef.current = calmNow;
+  const teacherViewRef = useRef(teacherView); teacherViewRef.current = teacherView;
+  const seasonModeRef = useRef(seasonMode); seasonModeRef.current = seasonMode;
+  const seasonRef = useRef(season); seasonRef.current = season;
+  const LYRef = useRef(LY); LYRef.current = LY;
+  const gamaAtRef = useRef(gamaAt); gamaAtRef.current = gamaAt;
+  const selRef = useRef(sel); selRef.current = sel;
+  const walkingRef = useRef(walking); walkingRef.current = walking;
 
   useEffect(() => { setGamaPos(gamaSpot(LY, gamaAt)); }, [LY]); // eslint-disable-line react-hooks/exhaustive-deps
 
@@ -205,11 +313,75 @@ export function WorldGateway({ universeStats = null }: { universeStats?: Gateway
   const walkWatchdogRef = useRef<number | null>(null);
   const navGuardRef = useRef<number>(0);
 
-  /* ---------- build the paper world (again only when the layout, light, or explicit retry changes; lock updates apply in-place!) */
+  /* Tab return: fold flat while the tab is hidden, then advance to the next season & replay the pop-up intro on return */
+  useEffect(() => {
+    if (typeof document === 'undefined') return undefined;
+    const onVis = () => {
+      if (document.hidden) {
+        wasHiddenRef.current = true;
+        if (walkWatchdogRef.current) { window.clearTimeout(walkWatchdogRef.current); walkWatchdogRef.current = null; }
+        if (sceneRef.current) sceneRef.current.walk = null;
+        setWalking(false);
+        setSel(null);
+        if (!calmRef.current) {
+          sceneRef.current?.foldFlat();
+          setIntroSkipped(false);
+          setIntroPhase('world');
+        }
+        return;
+      }
+      if (!wasHiddenRef.current) return;
+      wasHiddenRef.current = false;
+      const mode = teacherViewRef.current ? seasonModeRef.current : 'auto';
+      const nextSeason = mode !== 'auto' ? mode : advanceSeason();
+      setSel(null);
+      setWalking(false);
+      setGamaAt('home');
+      setGamaPos(gamaSpot(LYRef.current, 'home'));
+      setLine(SEASON_META[nextSeason].hello);
+      if (!calmRef.current) {
+        playIntroNextRef.current = true;
+        setIntroAnimated(true);
+        setIntroSkipped(false);
+        setIntroPhase('world');
+        if (nextSeason !== seasonRef.current) {
+          setSeason(nextSeason);
+        } else {
+          playIntroNextRef.current = false;
+          sceneRef.current?.playIntro();
+        }
+      } else {
+        playIntroNextRef.current = false;
+        setIntroAnimated(false);
+        setIntroPhase('done');
+        if (nextSeason !== seasonRef.current) setSeason(nextSeason);
+        else sceneRef.current?.skipIntro();
+      }
+    };
+    document.addEventListener('visibilitychange', onVis);
+    return () => document.removeEventListener('visibilitychange', onVis);
+  }, []);
+
+  /* Teacher-only season picker handler: switches season in-place without restarting the 5s intro or freezing the page */
+  const chooseSeasonMode = useCallback((mode: SeasonMode) => {
+    try { if (typeof localStorage !== 'undefined') localStorage.setItem(SEASON_MODE_KEY, mode); } catch { /* ignore */ }
+    setSeasonMode(mode);
+    if (mode !== 'auto') {
+      try { if (typeof localStorage !== 'undefined') localStorage.setItem(SEASON_STORAGE_KEY, mode); } catch { /* ignore */ }
+      playIntroNextRef.current = false;
+      setSeason(mode);
+      if (!selRef.current && !walkingRef.current) {
+        setLine(SEASON_META[mode].hello);
+      }
+    }
+  }, []);
+
+  /* ---------- build the paper world (when layout, light, season, or explicit retry changes; lock updates apply in-place!) */
   useEffect(() => {
     const cv = canvasRef.current; if (!cv) return undefined;
-    let dead = false; let revealed = false; let raf = 0; let readyRaf = 0; let to = 0;
-    setReady(false);
+    let dead = false; let revealed = hasRevealedOnceRef.current; let raf = 0; let readyRaf = 0; let to = 0;
+    const isInitialLoad = !hasRevealedOnceRef.current;
+    if (isInitialLoad) setReady(false);
     setAssetError(false);
 
     const allSignboardsMounted = () => DEST_IDS.every(id => {
@@ -227,45 +399,69 @@ export function WorldGateway({ universeStats = null }: { universeStats?: Gateway
 
     const start = async () => {
       /* Load stage/world modules AND start fetching/decoding Tsunagi's cut-out in parallel (no arbitrary delay or timeout) */
-      const [{ createStage }, { buildWorld, poseGama, PALETTE, TSUNAGI_POSE }] = await Promise.all([import('./paper/stage2d'), import('./tsukubaWorld')]);
+      const [{ createStage }, worldMod] = await Promise.all([import('./paper/stage2d'), import('./tsukubaWorld')]);
       if (dead) return;
-      const mood = dark ? 'dusk' : 'day', M = PALETTE[mood];
-      /* no tilt-shift blur (maxBlur 0): a sharp map that reads on a phone; the paper layers and shadows stay */
-      const S = createStage({ canvas: cv, aspect: LY.aspect, cssW: Math.max(280, rootRef.current?.clientWidth || width), dpr: Math.min(1.5, window.devicePixelRatio || 1),
-        view: { across: LY.across, maxBlur: 0 }, ground: M.ground, shadow: M.shadow, grade: M.grade, kraft: '#c9a77c' });
+      const { buildWorld, poseGama, PALETTE, TSUNAGI_POSE } = worldMod as any;
+      const TSUNAGI_TAP_POSES = 'TSUNAGI_TAP_POSES' in (worldMod as any) ? (worldMod as any).TSUNAGI_TAP_POSES : [];
+      const buildTsunagiPosePiece = 'buildTsunagiPosePiece' in (worldMod as any) ? (worldMod as any).buildTsunagiPosePiece : null;
+      const mood = dark ? 'dusk' : 'day';
+      const M = 'paletteFor' in (worldMod as any) && typeof (worldMod as any).paletteFor === 'function' ? (worldMod as any).paletteFor(season, mood) : PALETTE[mood];
+      /* Cap sharp backing canvas at <= 1.0M pixels (< 4 MB RGBA) so school iPads & phones get crisp Retina lines
+         while large viewports stay inside L3/tile cache with zero > 33 ms frames even at 4x CPU slowdown. */
+      const sharpDprFor = (cssW: number) => {
+        const maxByArea = Math.sqrt(960_000 / Math.max(1, cssW * cssW * LY.aspect));
+        if (maxByArea < 1.12) return 1;
+        return Math.min(1.5, window.devicePixelRatio || 1, maxByArea);
+      };
+      const sharpDpr = () => sharpDprFor(Math.max(280, rootRef.current?.clientWidth || width));
+      const wantIntro = !calmRef.current && playIntroNextRef.current;
+      playIntroNextRef.current = false;
+      const initialDpr = 1;
+      /* no tilt-shift blur (maxBlur 0): a sharp map that reads on a phone; build & fold at DPR 1 for 60 fps on school iPads,
+         then sharpen to `sharpDpr()` across tiny background slices via `stepSharpUpgrade`! */
+      const S = createStage({ canvas: cv, aspect: LY.aspect, cssW: Math.max(280, rootRef.current?.clientWidth || width), dpr: initialDpr,
+        deferResize: !isInitialLoad,
+        view: { across: LY.across, maxBlur: 0 }, ground: M.ground, shadow: M.shadow, grade: M.grade, kraft: '#c9a77c' } as any);
       if (!S) {
         setNoCanvas(true);
+        setIntroPhase('done');
+        hasRevealedOnceRef.current = true;
         if (!dead && !revealed) { revealed = true; setReady(true); }
         return;
       }
 
-      /* Wait for Tsunagi's illustration to load AND decode. A failed/missing image must NOT trigger an incomplete reveal. */
+      /* Wait for Tsunagi's illustration to load AND decode (cached across in-place season/theme rebuilds). */
       let tsunagi: HTMLImageElement;
-      try {
-        tsunagi = await loadImageReady(TSUNAGI_POSE);
-      } catch {
-        if (!dead) setAssetError(true);
-        return;
+      if (tsunagiImgRef.current) {
+        tsunagi = tsunagiImgRef.current;
+      } else {
+        try {
+          tsunagi = await loadImageReady(TSUNAGI_POSE);
+          tsunagiImgRef.current = tsunagi;
+        } catch {
+          if (!dead) setAssetError(true);
+          return;
+        }
       }
       if (dead) return;
       readiness.imageReady = true;
 
       const curLocked = lockedKeyRef.current;
       const locked = Object.fromEntries(DEST_IDS.map(id => [id, curLocked.split(',').includes(id)]));
-      const W = buildWorld(S, LY, { mood, locked, tsunagi: tsunagi as any });
+      const W = buildWorld(S, LY, { mood, season, locked, tsunagi: tsunagi as any });
       readiness.cardsTotal = W.tasks.length;
       if (readiness.cardsTotal === 0) {
         if (!dead) setAssetError(true);
         return;
       }
 
-      /* build in small slices so the page never freezes (each step prints a few cards) */
+      /* build in small slices (~6 ms budget) so switching seasons or opening the page never freezes a frame */
       await new Promise<void>((res) => {
         let i = 0;
         const slice = () => {
           if (dead) return res();
           const t0 = performance.now();
-          while (i < W.tasks.length && performance.now() - t0 < 14) {
+          while (i < W.tasks.length && performance.now() - t0 < 6) {
             W.tasks[i++]();
             readiness.cardsCompleted = i;
           }
@@ -276,7 +472,11 @@ export function WorldGateway({ universeStats = null }: { universeStats?: Gateway
       });
       if (dead) return;
 
-      const [gx, gz] = gamaSpot(LY, gamaAt); Object.assign(W.gama, { x: gx, z: gz, want: 'front', view: 'front' });
+      const introRoute = buildIntroRoute(LY);
+      const tsuBase: Pt = [LY.at.home[0] + 1.0, LY.at.home[1] + 0.6];
+      const curGamaAt = wantIntro ? 'home' : gamaAtRef.current;
+      const [gx, gz] = gamaSpot(LY, curGamaAt);
+      Object.assign(W.gama, { x: gx, z: gz, hopY: 0, want: 'front', view: 'front' });
       poseGama(W.gama, 0);
       /* a little life now and then: one small plant, well away from the places, gives a gentle hop. They are drawn
          on the cheap live layer, so a hop never makes the whole map repaint. */
@@ -284,70 +484,321 @@ export function WorldGateway({ universeStats = null }: { universeStats?: Gateway
       for (const p of hoppers) p.live = true;
       let nextHop = 6 + Math.random() * 4, lastHop: any = null;
       /* a place that is not open lies folded flat: it has not popped up yet */
-      const lockedIds = new Set(lockedKeyRef.current.split(',').filter(Boolean));
-      const scene: Scene = { S, gama: W.gama, lanterns: W.lanterns, walk: null, kick: () => {}, draw: () => {}, taps: [], dead: false };
+      const getLockedIds = () => new Set(lockedKeyRef.current.split(',').filter(Boolean));
+      const hold = () => {
+        const lockedIds = getLockedIds();
+        for (const p of S.pieces) {
+          if (lockedIds.has(p.group)) { p.pending = false; p.spring.reset(0); }
+          if (p.rider) p.spring.p = p.rider.spring.p;
+        }
+      };
+
+      const playIntroNow = wantIntro && !calmRef.current;
+      const introState: IntroState = { active: playIntroNow, phase: playIntroNow ? 'world' : 'done', t: playIntroNow ? 0 : INTRO_TOTAL };
+      let sharpReady = sharpDpr() <= 1.01;
+      const life = createVillageLife();
+      const tsuAltPieces: Partial<Record<number, any>> = {};
+      const stageZBot = S.zBot ?? 22;
+      const stageHalfAt = (z: number) => (S.halfAt ? S.halfAt(z) : LY.across / 2);
+
+      const scene: Scene = {
+        S, gama: W.gama, tsunagi: W.tsunagi ?? null, lanterns: W.lanterns, walk: null, life,
+        intro: introState, skipIntro: () => {}, playIntro: () => {}, foldFlat: () => {},
+        tapAt: () => null, canTapAt: () => false,
+        kick: () => {}, draw: () => {}, taps: [], dead: false,
+      };
       sceneRef.current = scene;
+
+      /* 25 Nov 2026: Tsunagi tap pose swap — switches to an existing clay pose with a springy paper bounce, then back
+         (nothing drawn over her picture; alternate poses are loaded lazily on first tap so mount image count stays 1). */
+      const hideTsuAlt = () => {
+        for (const p of Object.values(tsuAltPieces)) if (p) p.hidden = true;
+        if (scene.tsunagi) scene.tsunagi.hidden = false;
+      };
+      const syncTsunagiTapPose = () => {
+        if (!scene.tsunagi) return;
+        const { poseIdx, bounceY } = tsunagiTapPoseState(scene.life);
+        const altImg = poseIdx >= 0 ? tsuAltImgsRef.current[poseIdx] : undefined;
+        const meta = poseIdx >= 0 && Array.isArray(TSUNAGI_TAP_POSES) ? TSUNAGI_TAP_POSES[poseIdx] : undefined;
+        if (poseIdx >= 0 && altImg && meta && typeof buildTsunagiPosePiece === 'function') {
+          let alt = tsuAltPieces[poseIdx];
+          if (!alt) {
+            alt = buildTsunagiPosePiece(S, LY, altImg, meta.footRatio, 56 + poseIdx);
+            alt.rider = scene.tsunagi;
+            tsuAltPieces[poseIdx] = alt;
+          }
+          alt.spring.p = scene.tsunagi.spring.p;
+          scene.tsunagi.hidden = true;
+          for (const [k, p] of Object.entries(tsuAltPieces)) {
+            if (!p) continue;
+            if (Number(k) === poseIdx) {
+              p.hidden = false;
+              p.x = tsuBase[0]; p.z = tsuBase[1]; p.y = bounceY;
+              p.yaw = 0.1; p.cy = Math.cos(0.1);
+            } else {
+              p.hidden = true;
+            }
+          }
+        } else {
+          hideTsuAlt();
+          scene.tsunagi.x = tsuBase[0]; scene.tsunagi.z = tsuBase[1];
+          scene.tsunagi.y = bounceY;
+          scene.tsunagi.yaw = 0.1; scene.tsunagi.cy = Math.cos(0.1);
+        }
+      };
+
       S.under = (g: CanvasRenderingContext2D) => drawGround(S, g, highlightRef.current);
       S.live = (g: CanvasRenderingContext2D, t: number) => {
-        if (!calmRef.current) { drawRipples(S, g, t, LY); drawBirds(S, g, t, LY); }
+        if (!calmRef.current && !S.folding()) {
+          drawRipples(S, g, t, LY);
+          if (season !== 'winter') drawBirds(S, g, t, LY);
+          drawSeasonLife(S, g, t, LY, season, mood);
+          drawVillageLife(S, g, LY, scene.life, mood);
+        }
         drawTaps(S, g, t, scene);
       };
       S.over = (g: CanvasRenderingContext2D) => { if (mood === 'dusk') drawGlow(S, g, scene.lanterns); };
-      const hold = () => { for (const p of S.pieces) if (lockedIds.has(p.group)) { p.pending = false; p.spring.reset(0); } };
-      /* the whole world stands before it is shown: the reveal is one atomic transition of the finished composition */
-      S.setOpen(true, { instant: true }); hold();
+
+      const resetHeroesHome = () => {
+        const targetAt = gamaAtRef.current;
+        const [hx, hz] = gamaSpot(LY, targetAt);
+        Object.assign(scene.gama, { x: hx, z: hz, hopY: 0, gait: 0, want: 'front', view: 'front', face: 1 });
+        poseGama(scene.gama, 0);
+        hideTsuAlt();
+        if (scene.tsunagi) {
+          scene.tsunagi.x = tsuBase[0]; scene.tsunagi.z = tsuBase[1]; scene.tsunagi.y = 0;
+          scene.tsunagi.yaw = 0.1; scene.tsunagi.cy = Math.cos(0.1);
+        }
+      };
+
+      let curDpr = initialDpr;
+      const syncFoldDpr = (foldingNow: boolean) => {
+        if (foldingNow && curDpr > 1.01) {
+          curDpr = 1;
+          sharpReady = false;
+          S.resize(Math.max(280, rootRef.current?.clientWidth || width), 1);
+        }
+      };
+      const draw = () => { const f = S.folding(); syncFoldDpr(f); if (f) S.render(); else S.renderLive(); };
+      scene.draw = draw;
+
+      scene.tapAt = (fx: number, fy: number) => {
+        const out = tapVillageWorld(scene.life, {
+          calm: calmRef.current,
+          introActive: introState.active,
+          L: LY,
+          zBot: stageZBot,
+          halfAt: stageHalfAt,
+          fx,
+          fy,
+          lockedIds: getLockedIds(),
+          poseCount: Array.isArray(TSUNAGI_TAP_POSES) ? TSUNAGI_TAP_POSES.length : 0,
+        });
+        if (!out) return null;
+        if (out.triggered === 'tsunagi' && scene.life.tsunagi) {
+          const idx = scene.life.tsunagi.poseIdx;
+          const meta = Array.isArray(TSUNAGI_TAP_POSES) ? TSUNAGI_TAP_POSES[idx] : undefined;
+          if (meta && !tsuAltImgsRef.current[idx]) {
+            void loadImageReady(meta.src).then((img) => {
+              tsuAltImgsRef.current[idx] = img;
+              if (!scene.dead) { syncTsunagiTapPose(); scene.draw(); scene.kick(); }
+            }).catch(() => { /* keep default pose bounce if decode fails */ });
+          }
+          syncTsunagiTapPose();
+        }
+        soundRef.current?.playTapEffect(out.sound);
+        scene.draw();
+        scene.kick();
+        return out;
+      };
+      scene.canTapAt = (fx: number, fy: number) => {
+        if (calmRef.current || introState.active) return false;
+        return canTapVillageSpot(scene.life, LY, stageZBot, stageHalfAt, fx, fy, getLockedIds());
+      };
+
+      scene.foldFlat = () => {
+        introState.active = false;
+        introState.phase = 'world';
+        introState.t = 0;
+        resetVillageLife(scene.life);
+        hideTsuAlt();
+        const cssW = Math.max(280, rootRef.current?.clientWidth || width);
+        if (curDpr > 1.01 || (S.canvas && S.canvas.width > Math.round(cssW) + 2)) {
+          curDpr = 1;
+          sharpReady = false;
+          S.resize(cssW, 1);
+        }
+        S.setOpen(false, { instant: true });
+        hold();
+        S.initFoldBase?.();
+        S.render();
+      };
+
+      scene.skipIntro = () => {
+        if (!introState.active && introState.phase === 'done') return;
+        introState.active = false;
+        introState.phase = 'done';
+        introState.t = INTRO_TOTAL;
+        S.setOpen(true, { instant: true }); hold();
+        resetHeroesHome();
+        setGamaPos(gamaSpot(LY, gamaAtRef.current));
+        setIntroAnimated(false);
+        setIntroSkipped(true);
+        setIntroPhase('done');
+        S.invalidate();
+        draw();
+        scene.kick();
+      };
+
+      const beginIntroFromStart = () => {
+        introState.active = true;
+        introState.phase = 'world';
+        introState.t = 0;
+        sharpReady = false;
+        resetVillageLife(scene.life);
+        hideTsuAlt();
+        const cssW = Math.max(280, rootRef.current?.clientWidth || width);
+        if (curDpr > 1.01 || (S.canvas && S.canvas.width > Math.round(cssW) + 2)) {
+          curDpr = 1;
+          S.resize(cssW, 1);
+        }
+        setIntroAnimated(true);
+        setIntroSkipped(false);
+        setIntroPhase('world');
+        S.setOpen(false, { instant: true });
+        S.setOpen(true, { layered: true });
+        hold();
+        stepIntroDance(scene, introRoute, tsuBase, 0);
+        poseGama(scene.gama, 0);
+        S.initFoldBase?.();
+      };
+      scene.playIntro = () => { beginIntroFromStart(); draw(); scene.kick(); };
+
+      if (playIntroNow) {
+        beginIntroFromStart();
+        draw();
+      } else {
+        setIntroAnimated(false);
+        setIntroPhase('done');
+        S.setOpen(true, { instant: true }); hold();
+        S.renderBase(); draw();
+      }
+
       S.sway = !calmRef.current;
       let last = performance.now(), lastDraw = 0, visible = true;
-      const draw = () => { if (S.folding()) S.render(); else S.renderLive(); };
-      scene.draw = draw;
       const io = typeof IntersectionObserver !== 'undefined' ? new IntersectionObserver((es) => { visible = es.some(e => e.isIntersecting); if (visible) scene.kick(); }) : null;
       io?.observe(cv);
+
+      const stepLife = (dt: number) => {
+        stepVillageLife(scene.life, dt, {
+          calm: calmRef.current,
+          introActive: introState.active,
+          L: LY,
+          zBot: stageZBot,
+          halfAt: stageHalfAt,
+          season,
+          mood,
+        });
+        if (!introState.active) syncTsunagiTapPose();
+      };
+
+      const advanceIntro = (dt: number) => {
+        if (!introState.active) return;
+        if (calmRef.current) { scene.skipIntro(); return; }
+        introState.t += dt;
+        stepIntroDance(scene, introRoute, tsuBase, introState.t);
+        if (introState.t >= INTRO_WORDS_START && introState.phase === 'world') {
+          introState.phase = 'words';
+          setGamaPos(gamaSpot(LY, 'home'));
+          setIntroPhase('words');
+        }
+        if (introState.t >= INTRO_TOTAL) {
+          introState.active = false;
+          introState.phase = 'done';
+          resetHeroesHome();
+          setIntroPhase('done');
+        }
+      };
+
       const frame = (now: number) => {
         raf = 0; if (dead) return;
         const real = Math.max(0, (now - last) / 1000);
         const dt = Math.min(0.25, real); /* springs sub-step at 240 Hz: a slow device plays in real time */
-        S.sway = !calmRef.current;
-        const moving = S.folding() || !!scene.walk || scene.taps.length > 0;
+        S.sway = !calmRef.current && !introState.active;
+        const lifeMoving = !calmRef.current && !introState.active && activeMoverCount(scene.life) > 0;
+        const moving = introState.active || S.folding() || !!scene.walk || scene.taps.length > 0 || lifeMoving;
         /* while things move: every frame; when only the river and the birds drift: ~30 fps is plenty */
-        if (moving || now - lastDraw > 33) {
+        if (moving || !sharpReady || now - lastDraw > 33) {
           last = now; lastDraw = now;
-          stepWalk(scene, Math.min(1, real), (id) => arrive(id));   // the walk keeps to the clock, even after a slow frame
-          if (!calmRef.current && !scene.walk && hoppers.length && S.t >= nextHop) {
-            const pool = hoppers.filter(h => h !== lastHop), h = pool[Math.floor(Math.random() * pool.length)] ?? hoppers[0];
-            h.spring.reset(0.84); h.spring.set(1); lastHop = h;              // a small dip and a springy hop back up
-            nextHop = S.t + 9 + Math.random() * 6;
+          if (introState.active) {
+            advanceIntro(dt);
+          } else {
+            stepWalk(scene, Math.min(1, real), (id) => arrive(id));   // the walk keeps to the clock, even after a slow frame
+            stepLife(dt);
+            if (!calmRef.current && !scene.walk && activeMoverCount(scene.life) < 2 && hoppers.length && S.t >= nextHop) {
+              const pool = hoppers.filter(h => h !== lastHop), h = pool[Math.floor(Math.random() * pool.length)] ?? hoppers[0];
+              h.spring.reset(0.84); h.spring.set(1); lastHop = h;              // a small dip and a springy hop back up
+              nextHop = S.t + 9 + Math.random() * 6;
+            }
           }
           poseGama(scene.gama, dt);
-          S.update(dt); draw();
+          S.update(dt);
+          draw();
+          if (!moving && !sharpReady) {
+            const want = sharpDpr();
+            if (want <= 1.01 || !S.stepSharpUpgrade) { sharpReady = true; curDpr = want; }
+            else if (S.stepSharpUpgrade(Math.max(280, rootRef.current?.clientWidth || width), want)) { sharpReady = true; curDpr = want; }
+          }
         }
-        const busy = !S.settled() || !!scene.walk || scene.taps.length > 0;
+        const busy = introState.active || !S.settled() || !sharpReady || !!scene.walk || scene.taps.length > 0 || lifeMoving;
         if (!document.hidden && visible && (busy || !calmRef.current)) raf = requestAnimationFrame(frame);
       };
       scene.kick = () => { if (!raf && !dead) { last = performance.now(); raf = requestAnimationFrame(frame); } };
       document.addEventListener('visibilitychange', scene.kick);
-      S.renderBase(); draw();
 
-      /* Explicit renderer readiness signal: commit atomic reveal once the first finished frame is painted AND every signboard is mounted */
+      /* Explicit renderer readiness signal: commit reveal once the first frame is painted AND every signboard is mounted */
       const confirmReady = () => {
         readyRaf = 0;
-        if (dead || revealed) return;
+        if (dead) return;
+        if (revealed) { scene.kick(); return; }
         readiness.signboardsReady = allSignboardsMounted();
         readiness.rendererReady = true;
         if (isGatewayReady(readiness)) {
           revealed = true;
+          hasRevealedOnceRef.current = true;
           setReady(true);
           scene.kick();
         } else {
           readyRaf = requestAnimationFrame(confirmReady);
         }
       };
-      readyRaf = requestAnimationFrame(confirmReady);
+      if (revealed) scene.kick();
+      else readyRaf = requestAnimationFrame(confirmReady);
 
-      /* papercraft capture hook (process.md §5): restart(); step(T) gives the same frame every time */
+      /* papercraft capture hook (process.md §5): restart() / playIntro() / setSeason(); step(T) gives the same frame every time */
       (window as any).__papercraft = {
-        ready: true, pieces: S.pieces.length, buildMs: S.buildMs(), stage: S, scene,
-        restart: () => { S.setOpen(false, { instant: true }); S.setOpen(true); hold(); },
-        step: (sec: number) => { for (let i = 0; i < Math.round(sec * 60); i++) { stepWalk(scene, 1 / 60, (id) => arrive(id)); poseGama(scene.gama, 1 / 60); S.update(1 / 60); } S.invalidate(); S.render(); return S.t; },
+        ready: true, season, mood, pieces: S.pieces.length, buildMs: S.buildMs(), stage: S, scene, life: scene.life,
+        restart: () => { S.setOpen(false, { instant: true }); S.setOpen(true, { layered: true }); hold(); S.initFoldBase?.(); },
+        playIntro: () => scene.playIntro(),
+        profileFold: () => { beginIntroFromStart(); scene.kick(); },
+        skipIntro: () => scene.skipIntro(),
+        setSeason: (s: Season) => chooseSeasonMode(s),
+        tapAt: (fx: number, fy: number) => scene.tapAt(fx, fy),
+        step: (sec: number) => {
+          const steps = Math.round(sec * 60);
+          for (let i = 0; i < steps; i++) {
+            const h = 1 / 60;
+            if (introState.active) advanceIntro(h);
+            else {
+              stepWalk(scene, h, (id) => arrive(id));
+              stepLife(h);
+            }
+            poseGama(scene.gama, h);
+            S.update(h);
+          }
+          draw();
+          return S.t;
+        },
         resume: () => scene.kick(),
       };
       cleanupExtra = () => { io?.disconnect(); document.removeEventListener('visibilitychange', scene.kick); };
@@ -364,7 +815,23 @@ export function WorldGateway({ universeStats = null }: { universeStats?: Gateway
       if (sceneRef.current) sceneRef.current.dead = true;
       sceneRef.current = null;
     };
-  }, [layoutName, dark, retryTick]); // eslint-disable-line react-hooks/exhaustive-deps
+  }, [layoutName, dark, season, retryTick]); // eslint-disable-line react-hooks/exhaustive-deps
+
+  /* If reduced-motion or Effects off activates mid-intro or during a surprise, settle immediately */
+  useEffect(() => {
+    if (calmNow) {
+      if (introPhase !== 'done') {
+        sceneRef.current?.skipIntro();
+        setIntroSkipped(true);
+        setIntroPhase('done');
+      }
+      if (sceneRef.current) {
+        resetVillageLife(sceneRef.current.life);
+        sceneRef.current.taps.length = 0;
+        sceneRef.current.draw();
+      }
+    }
+  }, [calmNow, introPhase]);
 
   /* Apply classroom lock changes in-place without tearing down & rebuilding the entire paper canvas */
   useEffect(() => {
@@ -373,7 +840,7 @@ export function WorldGateway({ universeStats = null }: { universeStats?: Gateway
     for (const p of sc.S.pieces) {
       if (!p.group || p.group === 'stones') continue;
       if (lockedIds.has(p.group)) { p.pending = false; p.spring.reset(0); }
-      else if (p.spring.target === 0) { p.spring.reset(1); }
+      else if (!sc.intro.active && p.spring.target === 0) { p.spring.reset(1); }
     }
     sc.S.invalidate(); sc.draw(); sc.kick();
   }, [lockedKey]);
@@ -381,8 +848,12 @@ export function WorldGateway({ universeStats = null }: { universeStats?: Gateway
   /* keep the canvas sharp when the width changes within one layout (prints rescale, nothing is rebuilt) */
   useEffect(() => {
     const sc = sceneRef.current; if (!sc) return;
-    sc.S.resize(Math.max(280, width), Math.min(1.5, window.devicePixelRatio || 1)); sc.draw(); sc.kick();
-  }, [width]);
+    const cssW = Math.max(280, width);
+    const maxByArea = Math.sqrt(960_000 / Math.max(1, cssW * cssW * LY.aspect));
+    const targetDpr = maxByArea < 1.12 ? 1 : Math.min(1.5, window.devicePixelRatio || 1, maxByArea);
+    const dpr = sc.intro.active || sc.S.folding() ? 1 : targetDpr;
+    sc.S.resize(cssW, dpr); sc.draw(); sc.kick();
+  }, [width, LY.aspect]);
 
   /* the highlighted ways: every route from the chosen (or hovered) place to the places it connects with */
   useEffect(() => {
@@ -465,7 +936,7 @@ export function WorldGateway({ universeStats = null }: { universeStats?: Gateway
     const i = DEST_IDS.indexOf(id); let n = -1;
     if (e.key === 'ArrowRight' || e.key === 'ArrowDown') n = (i + 1) % DEST_IDS.length;
     else if (e.key === 'ArrowLeft' || e.key === 'ArrowUp') n = (i - 1 + DEST_IDS.length) % DEST_IDS.length;
-    else if (e.key === 'Escape') { setSel(null); setLine(HELLO); return; }
+    else if (e.key === 'Escape') { setSel(null); setLine(seasonHello); return; }
     if (n < 0) return;
     e.preventDefault(); btnRefs.current[DEST_IDS[n] as DestId]?.focus();
   };
@@ -483,19 +954,60 @@ export function WorldGateway({ universeStats = null }: { universeStats?: Gateway
     if (a.which === 'day') void openTsunagiDay(); else void openTsunagiPlanet();
   };
 
-  /* tap the river: flowing water on / off (with a small ink ripple where the finger touched) */
+  /* 25 Nov 2026: Tap spots on the paper world for surprises (house smoke, paddy frog, torii bell, river carp,
+     mountain ropeway, Tsunagi pose bounce, or passing traveller). Never starts sound while sound switches are off! */
   const frameFrac = (e: React.PointerEvent): Pt | null => {
     const r = canvasRef.current?.getBoundingClientRect(); if (!r || !r.width) return null;
     return [(e.clientX - r.left) / r.width, (e.clientY - r.top) / r.height];
   };
   const onMapTap = (e: React.PointerEvent) => {
-    const f = frameFrac(e); if (!f || !tapOnRiver(LY, f[0], f[1])) return;
-    soundRef.current?.toggleRiver();
-    const sc = sceneRef.current; if (sc) { const [x, z] = worldAt(LY, f[0], f[1]); sc.taps.push({ x, z, t: sc.S.t }); sc.kick(); }
+    if (sceneRef.current?.intro.active || introPhase !== 'done') {
+      sceneRef.current?.skipIntro();
+      setIntroSkipped(true);
+      setIntroPhase('done');
+      return;
+    }
+    if (calmRef.current) return;
+    const f = frameFrac(e); if (!f) return;
+    const sc = sceneRef.current; if (!sc) return;
+    const out = sc.tapAt(f[0], f[1]);
+    if (out?.triggered === 'river') {
+      const [x, z] = worldAt(LY, f[0], f[1]);
+      sc.taps.push({ x, z, t: sc.S.t });
+      sc.kick();
+    }
   };
   const onMapMove = (e: React.PointerEvent) => {
     const f = frameFrac(e); if (!f || !canvasRef.current) return;
-    canvasRef.current.style.cursor = tapOnRiver(LY, f[0], f[1]) ? 'pointer' : '';
+    const sc = sceneRef.current;
+    const tappable = introPhase !== 'done' || (!!sc && sc.canTapAt(f[0], f[1]));
+    canvasRef.current.style.cursor = tappable ? 'pointer' : '';
+  };
+
+  /* Any tap or key press during the intro skips straight to the finished standing world with signs & bubble shown */
+  const onRootClickCapture = (e: React.MouseEvent) => {
+    if (!ready || introPhase === 'done') return;
+    const wasWorld = introPhase === 'world';
+    sceneRef.current?.skipIntro();
+    setIntroSkipped(true);
+    setIntroPhase('done');
+    if (wasWorld) {
+      e.preventDefault();
+      e.stopPropagation();
+    }
+  };
+  const onRootKeyCapture = (e: React.KeyboardEvent) => {
+    if (!ready || introPhase === 'done') return;
+    if (e.key === 'Enter' || e.key === ' ' || e.key === 'Escape') {
+      const wasWorld = introPhase === 'world';
+      sceneRef.current?.skipIntro();
+      setIntroSkipped(true);
+      setIntroPhase('done');
+      if (wasWorld) {
+        e.preventDefault();
+        e.stopPropagation();
+      }
+    }
   };
 
   const D = sel ? byId[sel] : null;
@@ -542,14 +1054,16 @@ export function WorldGateway({ universeStats = null }: { universeStats?: Gateway
     const ro = new ResizeObserver(() => placeLabels.current());
     [map, ...map.querySelectorAll('.wg-sign, .wg-bubble')].forEach(e => ro.observe(e));
     return () => ro.disconnect();
-  }, [ready, line.en, walking, layoutName]);
+  }, [ready, introPhase, line.en, walking, layoutName]);
   const S_ = sound;
+  const wordsHidden = introPhase === 'world';
 
   return (
     <section
       ref={rootRef}
-      className={`wg-root wg-${layoutName}${projector ? ' wg-projector' : ''}${dark ? ' wg-dusk' : ''}${focusId ? ' has-focus' : ''}`}
-      data-testid="world-gateway" data-layout={layoutName} data-ready={ready ? '1' : '0'} data-asset-error={assetError ? '1' : '0'} aria-labelledby="wg-title" aria-busy={!ready && !assetError}
+      className={`wg-root wg-${layoutName} wg-season-${season}${projector ? ' wg-projector' : ''}${dark ? ' wg-dusk' : ''}${focusId ? ' has-focus' : ''}`}
+      data-testid="world-gateway" data-layout={layoutName} data-season={season} data-season-mode={teacherView ? seasonMode : 'auto'} data-ready={ready ? '1' : '0'} data-intro={introPhase} data-intro-animated={introAnimated ? '1' : '0'} data-intro-skipped={introSkipped ? '1' : '0'} data-asset-error={assetError ? '1' : '0'} aria-labelledby="wg-title" aria-busy={!ready && !assetError}
+      onClickCapture={onRootClickCapture} onKeyDownCapture={onRootKeyCapture}
     >
       {/* Papercraft closed-book loading scene: conceals the entire Gateway (exact final dimensions, zero layout shift)
           until Tsunagi is decoded, every card is printed, all signboards are mounted, and the first frame is painted. */}
@@ -582,14 +1096,15 @@ export function WorldGateway({ universeStats = null }: { universeStats?: Gateway
           <div className={'wg-map' + (noCanvas ? ' is-plain' : '')} style={{ aspectRatio: `1 / ${LY.aspect}` }}>
             <canvas ref={canvasRef} className="wg-canvas" aria-hidden="true" onPointerUp={onMapTap} onPointerMove={onMapMove} />
 
-            <div className="wg-hits" role="group" aria-label="Places in the Tsukuba English World">
-              {DEST_IDS.map(id => {
+            <div className="wg-hits" role="group" aria-label="Places in the Tsukuba English World" aria-hidden={wordsHidden}>
+              {DEST_IDS.map((id, idx) => {
                 const d = byId[id]; const [fx, fy] = signAnchor(LY, id);
                 return (
                   <button
                     key={id} type="button" ref={el => { btnRefs.current[id] = el; }}
+                    tabIndex={wordsHidden ? -1 : 0}
                     className={`wg-sign wg-sign-${id}${d.locked ? ' is-locked' : ''}${sel === id ? ' is-sel' : ''}`}
-                    style={{ left: pct(fx), top: pct(fy) }}
+                    style={{ left: pct(fx), top: pct(fy), ['--wg-sign-i' as any]: idx }}
                     aria-pressed={sel === id} aria-controls="wg-board"
                     aria-label={`${d.en} (${d.ja})${d.locked ? ': not open yet, your teacher can open it' : ''}`}
                     data-testid={'wg-isle-' + id}
@@ -606,7 +1121,7 @@ export function WorldGateway({ universeStats = null }: { universeStats?: Gateway
             </div>
 
             {line.en && !walking && (
-              <div ref={bubbleRef} className={'wg-bubble' + bubbleSide} style={{ left: pct(bubbleAt[0]), top: pct(bubbleAt[1]) }} data-testid="wg-gama" data-at={gamaAt}>
+              <div ref={bubbleRef} className={'wg-bubble' + bubbleSide} style={{ left: pct(bubbleAt[0]), top: pct(bubbleAt[1]) }} data-testid="wg-gama" data-at={gamaAt} aria-hidden={wordsHidden}>
                 <span className="wg-bubble-who" aria-hidden="true">🐸</span> <span role="status" aria-live="polite"><Bil t={line} /></span>
               </div>
             )}
@@ -615,22 +1130,51 @@ export function WorldGateway({ universeStats = null }: { universeStats?: Gateway
 
           {/* the paper sound panel: river and music on their own switches, one volume, one mute */}
           {soundOk && (
-            <div className="wg-sound" role="group" aria-label="Sound" data-testid="wg-sound">
-              <button type="button" className={'wg-snd' + (S_.river ? ' is-on' : '')} aria-pressed={S_.river} data-testid="wg-snd-river" onClick={() => soundRef.current?.toggleRiver()}>
+            <div className="wg-sound" role="group" aria-label="Sound" data-testid="wg-sound" aria-hidden={wordsHidden}>
+              <button type="button" tabIndex={wordsHidden ? -1 : 0} className={'wg-snd' + (S_.river ? ' is-on' : '')} aria-pressed={S_.river} data-testid="wg-snd-river" onClick={() => soundRef.current?.toggleRiver()}>
                 <span aria-hidden="true">🌊</span> <Bil t={{ en: 'River', ja: '川の音' }} />
               </button>
-              <button type="button" className={'wg-snd' + (S_.music ? ' is-on' : '')} aria-pressed={S_.music} data-testid="wg-snd-music" onClick={() => soundRef.current?.toggleMusic()}>
+              <button type="button" tabIndex={wordsHidden ? -1 : 0} className={'wg-snd' + (S_.music ? ' is-on' : '')} aria-pressed={S_.music} data-testid="wg-snd-music" onClick={() => soundRef.current?.toggleMusic()}>
                 <span aria-hidden="true">🎐</span> <Bil t={{ en: 'Koto music', ja: '琴の音楽' }} />
               </button>
               <label className="wg-vol">
                 <span className="wg-sr">Volume</span><span aria-hidden="true">🔉</span>
-                <input type="range" min={0} max={100} step={5} value={Math.round(S_.volume * 100)} data-testid="wg-snd-volume"
+                <input type="range" tabIndex={wordsHidden ? -1 : 0} min={0} max={100} step={5} value={Math.round(S_.volume * 100)} data-testid="wg-snd-volume"
                   onChange={e => soundRef.current?.setVolume(Number(e.target.value) / 100)} aria-label="Volume" />
               </label>
-              <button type="button" className={'wg-snd wg-mute' + (S_.muted ? ' is-on' : '')} aria-pressed={S_.muted} data-testid="wg-snd-mute" onClick={() => soundRef.current?.setMuted(!S_.muted)}>
+              <button type="button" tabIndex={wordsHidden ? -1 : 0} className={'wg-snd wg-mute' + (S_.muted ? ' is-on' : '')} aria-pressed={S_.muted} data-testid="wg-snd-mute" onClick={() => soundRef.current?.setMuted(!S_.muted)}>
                 <span aria-hidden="true">{S_.muted ? '🔇' : '🔈'}</span> <Bil t={{ en: 'Mute all', ja: 'ぜんぶ消す' }} />
               </button>
-              <span className="wg-snd-hint" aria-hidden="true"><Bil t={{ en: 'Tip: tap the river to hear it.', ja: '川をタップすると音がするよ。' }} /></span>
+              <span className="wg-snd-hint" aria-hidden="true"><Bil t={{ en: 'Tip: tap the village, river or mountain for surprises.', ja: '村や川・山をタップすると小さな発見があるよ。' }} /></span>
+            </div>
+          )}
+
+          {/* 25 Nov 2026: Teacher-only season picker (hidden from students & student preview) for lessons on seasons */}
+          {teacherView && (
+            <div className="wg-seasons" role="group" aria-label="Season" data-testid="wg-season-picker" aria-hidden={wordsHidden}>
+              <span className="wg-seasons-lbl" aria-hidden="true">👩‍🏫 <Bil t={{ en: 'Season:', ja: '季節：' }} /></span>
+              <button
+                type="button" tabIndex={wordsHidden ? -1 : 0}
+                className={'wg-snd wg-season-btn' + (seasonMode === 'auto' ? ' is-on' : '')}
+                aria-pressed={seasonMode === 'auto'} data-testid="wg-season-auto"
+                onClick={() => chooseSeasonMode('auto')}
+              >
+                <span aria-hidden="true">🔄</span> <Bil t={{ en: 'Auto', ja: '自動' }} />
+              </button>
+              {SEASONS.map((s) => {
+                const m = SEASON_META[s];
+                const active = seasonMode === s || (seasonMode === 'auto' && season === s);
+                return (
+                  <button
+                    key={s} type="button" tabIndex={wordsHidden ? -1 : 0}
+                    className={'wg-snd wg-season-btn' + (seasonMode === s ? ' is-on' : '') + (active ? ' is-cur' : '')}
+                    aria-pressed={seasonMode === s} data-testid={'wg-season-' + s}
+                    onClick={() => chooseSeasonMode(s)}
+                  >
+                    <span aria-hidden="true">{m.emoji}</span> <Bil t={m.t} />
+                  </button>
+                );
+              })}
             </div>
           )}
         </div>
@@ -663,7 +1207,7 @@ export function WorldGateway({ universeStats = null }: { universeStats?: Gateway
                     ⏩ <span lang="en">Skip walk</span>
                   </button>
                 )}
-                <button type="button" className="u-btn wg-close" onClick={() => { setSel(null); setLine(HELLO); btnRefs.current[D.id]?.focus(); }} aria-label="Close the signboard">✕</button>
+                <button type="button" className="u-btn wg-close" onClick={() => { setSel(null); setLine(seasonHello); btnRefs.current[D.id]?.focus(); }} aria-label="Close the signboard">✕</button>
               </div>
               {walking && (
                 <p className="wg-onway" data-testid="wg-on-the-way" role="status">
@@ -813,17 +1357,108 @@ export function stepWalk(sc: Pick<Scene, 'gama' | 'walk'>, dt: number, done: (id
   }
 }
 
-/** the live layer: cream ripple slivers drifting down the river (drawn over the cached world, ~30 fps) */
+/* 25 Nov 2026: Intro footpath route & happy frog-hop / Tsunagi-bounce dance between world pop-up and signboard reveal */
+export type IntroRoute = { pts: Pt[]; cum: number[]; total: number };
+export function buildIntroRoute(L: WorldLayout): IntroRoute {
+  const seg = pathLines(L).find(p => (p.a === 'home' && p.b === 'x0') || (p.a === 'x0' && p.b === 'home'));
+  const base = seg ? (seg.a === 'x0' ? seg.pts : [...seg.pts].reverse()) : [nodeAt(L, 'x0'), nodeAt(L, 'home')];
+  const pts: Pt[] = [...base, gamaSpot(L, 'home')];
+  const cum: number[] = [0];
+  let total = 0;
+  for (let i = 1; i < pts.length; i++) {
+    const a = pts[i - 1] as Pt, b = pts[i] as Pt;
+    total += Math.hypot(b[0] - a[0], b[1] - a[1]);
+    cum.push(total);
+  }
+  return { pts, cum, total: Math.max(0.01, total) };
+}
+
+function sampleIntroRoute(r: IntroRoute, dist: number): { x: number; z: number; dx: number; dz: number } {
+  const d = Math.max(0, Math.min(r.total, dist));
+  let i = 0;
+  while (i < r.cum.length - 2 && (r.cum[i + 1] ?? 0) < d) i++;
+  const a = r.pts[i] as Pt, b = r.pts[Math.min(r.pts.length - 1, i + 1)] as Pt;
+  const c0 = r.cum[i] ?? 0, c1 = r.cum[i + 1] ?? c0;
+  const f = c1 > c0 ? (d - c0) / (c1 - c0) : 0;
+  return { x: a[0] + (b[0] - a[0]) * f, z: a[1] + (b[1] - a[1]) * f, dx: b[0] - a[0], dz: b[1] - a[1] };
+}
+
+export function stepIntroDance(sc: Pick<Scene, 'gama' | 'tsunagi'>, route: IntroRoute, tsuBase: Pt, introT: number): void {
+  const g = sc.gama, tsu = sc.tsunagi;
+  if (introT < INTRO_DANCE_START) {
+    const s = sampleIntroRoute(route, 0);
+    g.x = s.x; g.z = s.z; g.hopY = 0; g.gait = 0;
+    if (Math.hypot(s.dx, s.dz) > 1e-6) {
+      g.want = gamaViewFor(s.dx, s.dz);
+      g.view = g.want;
+      if (Math.abs(s.dx) > 0.05) g.face = s.dx > 0 ? 1 : -1;
+    }
+    if (tsu) { tsu.x = tsuBase[0]; tsu.z = tsuBase[1]; tsu.y = 0; tsu.yaw = 0.1; tsu.cy = Math.cos(0.1); }
+    return;
+  }
+  if (introT < INTRO_TOGETHER_START) {
+    const u = Math.max(0, Math.min(1, (introT - INTRO_DANCE_START) / (INTRO_TOGETHER_START - INTRO_DANCE_START)));
+    // Gama-chan: 6 springy frog hops from the river stepping stones along the footpath to Home
+    const hops = 6, hp = u * hops, hIdx = Math.min(hops - 1, Math.floor(hp)), hf = hp - hIdx;
+    const uHop = (hIdx + 0.5 - 0.5 * Math.cos(hf * Math.PI)) / hops;
+    const s = sampleIntroRoute(route, uHop * route.total);
+    g.x = s.x; g.z = s.z;
+    g.hopY = Math.sin(hf * Math.PI) * 0.72;
+    g.walked = uHop * route.total;
+    g.gait = 1;
+    if (Math.hypot(s.dx, s.dz) > 1e-6) {
+      g.want = gamaViewFor(s.dx, s.dz);
+      if (Math.abs(s.dx) > 0.05) g.face = s.dx > 0 ? 1 : -1;
+    }
+    // Tsunagi: 5 happy skips & bounces beside her thatched farmhouse
+    if (tsu) {
+      const tp = u * 5, tf = tp - Math.floor(tp);
+      tsu.x = tsuBase[0] + Math.sin(u * Math.PI * 2) * 0.52;
+      tsu.z = tsuBase[1];
+      tsu.y = Math.sin(tf * Math.PI) * 0.62;
+      tsu.yaw = 0.1 + Math.sin(u * Math.PI * 4) * 0.14;
+      tsu.cy = Math.cos(tsu.yaw);
+    }
+    return;
+  }
+  if (introT < INTRO_WORDS_START) {
+    // Two synchronized happy hops together at Home Village facing the viewer!
+    const v = Math.max(0, Math.min(1, (introT - INTRO_TOGETHER_START) / (INTRO_WORDS_START - INTRO_TOGETHER_START)));
+    const hp = v * 2, hf = hp - Math.min(1, Math.floor(hp));
+    const syncY = Math.sin(hf * Math.PI) * 0.76 * (1 - 0.18 * v);
+    const endPt = route.pts[route.pts.length - 1] as Pt;
+    g.x = endPt[0]; g.z = endPt[1]; g.hopY = syncY;
+    g.want = 'front'; g.view = 'front'; g.face = 1; g.gait = 0.45; g.walked += 0.04;
+    if (tsu) {
+      tsu.x = tsuBase[0]; tsu.z = tsuBase[1]; tsu.y = syncY;
+      tsu.yaw = 0.1; tsu.cy = Math.cos(0.1);
+    }
+    return;
+  }
+  const endPt = route.pts[route.pts.length - 1] as Pt;
+  g.x = endPt[0]; g.z = endPt[1]; g.hopY = 0; g.gait = 0; g.want = 'front'; g.view = 'front'; g.face = 1;
+  if (tsu) { tsu.x = tsuBase[0]; tsu.z = tsuBase[1]; tsu.y = 0; tsu.yaw = 0.1; tsu.cy = Math.cos(0.1); }
+}
+
+/** the live layer: cream ripple slivers drifting down the river (batched into 3 alpha passes over the cached world, ~30 fps) */
+const RIPPLE_STYLES = ['rgba(246,238,216,0.30)', 'rgba(246,238,216,0.44)', 'rgba(246,238,216,0.57)'] as const;
 function drawRipples(S: any, g: CanvasRenderingContext2D, t: number, LY: any) {
-  const P = (x: number, z: number) => S.proj(x, 0.02, z);
   const pts: Pt[] = (S._river ||= riverLine(LY).pts);
+  const unit = S.canvas.width / S.view.across;
   g.lineCap = 'round';
-  for (let k = 0; k < 46; k++) {
-    const u = ((k * 0.618 + t * 0.035) % 1), i = Math.floor(u * (pts.length - 2)), [x, z] = pts[i] as Pt, [x2, z2] = pts[i + 1] as Pt;
-    const side = ((k * 37) % 7 - 3) * 0.42, [sx, sy, kk] = P(x + side, z), len = 0.55 * kk * S.canvas.width / S.view.across;
-    const a = Math.atan2((z2 - z) * 0.64, x2 - x), fade = Math.sin(u * Math.PI * 9 + k) * 0.5 + 0.5;
-    g.strokeStyle = `rgba(246,238,216,${0.25 + 0.35 * fade})`; g.lineWidth = Math.max(1, kk * S.canvas.width / S.view.across * 0.09);
-    g.beginPath(); g.moveTo(sx - Math.cos(a) * len / 2, sy - Math.sin(a) * len / 2); g.quadraticCurveTo(sx, sy - len * 0.12, sx + Math.cos(a) * len / 2, sy + Math.sin(a) * len / 2); g.stroke();
+  g.lineWidth = Math.max(1, unit * 0.09);
+  for (let b = 0; b < 3; b++) {
+    g.strokeStyle = RIPPLE_STYLES[b]!;
+    g.beginPath();
+    for (let k = b; k < 46; k += 3) {
+      const u = ((k * 0.618 + t * 0.035) % 1), i = Math.floor(u * (pts.length - 2));
+      const [x, z] = pts[i] as Pt, [x2, z2] = pts[i + 1] as Pt;
+      const side = ((k * 37) % 7 - 3) * 0.42, [sx, sy, kk] = S.proj(x + side, 0.02, z), len = 0.55 * kk * unit;
+      const a = Math.atan2((z2 - z) * 0.64, x2 - x), dx = Math.cos(a) * len / 2, dy = Math.sin(a) * len / 2;
+      g.moveTo(sx - dx, sy - dy);
+      g.quadraticCurveTo(sx, sy - len * 0.12, sx + dx, sy + dy);
+    }
+    g.stroke();
   }
 }
 
@@ -893,16 +1528,152 @@ function drawGround(S: any, g: CanvasRenderingContext2D, hl: { routes: Pt[][]; r
   }
 }
 
-/** at dusk the lanterns glow: a soft warm pool added over their panes ('lighter', as the 2D recipe says) */
+/** at dusk the lanterns glow: a soft warm pool added over their panes ('lighter', cached once on a 64x64 sprite) */
+let glowSprite: HTMLCanvasElement | null = null;
+function getGlowSprite(): HTMLCanvasElement {
+  if (glowSprite) return glowSprite;
+  const c = document.createElement('canvas'); c.width = 64; c.height = 64;
+  const x = c.getContext('2d');
+  if (x) {
+    const gr = x.createRadialGradient(32, 32, 0, 32, 32, 32);
+    gr.addColorStop(0, 'rgba(255,196,90,0.45)'); gr.addColorStop(1, 'rgba(255,196,90,0)');
+    x.fillStyle = gr; x.fillRect(0, 0, 64, 64);
+  }
+  glowSprite = c;
+  return c;
+}
 function drawGlow(S: any, g: CanvasRenderingContext2D, lanterns: number[][]) {
+  const spr = getGlowSprite();
   g.globalCompositeOperation = 'lighter';
   const unit = S.canvas.width / S.view.across;
   for (const [x, y, z] of lanterns) {
     const [sx, sy, k] = S.proj(x, y, z), r = unit * k * 1.1;
-    const gr = g.createRadialGradient(sx, sy, 0, sx, sy, r); gr.addColorStop(0, 'rgba(255,196,90,0.45)'); gr.addColorStop(1, 'rgba(255,196,90,0)');
-    g.fillStyle = gr; g.fillRect(sx - r, sy - r, 2 * r, 2 * r);
+    g.drawImage(spr, sx - r, sy - r, 2 * r, 2 * r);
   }
   g.globalCompositeOperation = 'source-over';
+}
+
+/* 25 Nov 2026: Deterministic, zero-allocation live seasonal atmosphere:
+   - Spring 🌸: pink sakura petals drifting on a gentle breeze
+   - Summer ☀️: warm golden-green fireflies pulsing at dusk; two white butterflies fluttering by day
+   - Autumn 🍁: red & golden maple/ginkgo leaves tumbling gently
+   - Winter ⛄: soft paper snowflakes drifting down */
+let fireflySprite: HTMLCanvasElement | null = null;
+function getFireflySprite(): HTMLCanvasElement {
+  if (fireflySprite) return fireflySprite;
+  const c = document.createElement('canvas'); c.width = 32; c.height = 32;
+  const x = c.getContext('2d');
+  if (x) {
+    const gr = x.createRadialGradient(16, 16, 0, 16, 16, 16);
+    gr.addColorStop(0, 'rgba(225,255,120,0.95)');
+    gr.addColorStop(0.32, 'rgba(186,242,72,0.55)');
+    gr.addColorStop(1, 'rgba(186,242,72,0)');
+    x.fillStyle = gr; x.fillRect(0, 0, 32, 32);
+  }
+  fireflySprite = c;
+  return c;
+}
+
+function hash01(n: number): number {
+  const s = Math.sin(n * 127.1 + 311.7) * 43758.5453;
+  return s - Math.floor(s);
+}
+
+function drawSeasonLife(S: any, g: CanvasRenderingContext2D, t: number, LY: any, season: Season, mood: string) {
+  const W = S.canvas.width, H = S.canvas.height;
+  const unit = W / S.view.across;
+
+  if (season === 'spring') {
+    for (const [rem, col] of [[0, '#fde0ea'], [1, '#f4abc2']] as const) {
+      g.fillStyle = col;
+      g.beginPath();
+      for (let i = 0; i < 18; i++) {
+        if ((i % 3 === 0 ? 0 : 1) !== rem) continue;
+        const sp = 0.045 + hash01(i + 1) * 0.03;
+        const v = (hash01(i + 20) + t * sp) % 1;
+        const u = (hash01(i + 40) + t * (0.025 + hash01(i + 60) * 0.02) + Math.sin(t * 1.4 + i) * 0.025) % 1;
+        const sx = ((u + 1) % 1) * W, sy = v * H;
+        const r = Math.max(2.5, unit * (0.16 + hash01(i + 80) * 0.08));
+        const ang = t * 1.9 + i * 1.3, tilt = 0.45 + 0.55 * Math.abs(Math.cos(t * 2.4 + i));
+        g.moveTo(sx + Math.cos(ang) * r, sy + Math.sin(ang) * r);
+        g.ellipse(sx, sy, r, r * 0.62 * tilt, ang, 0, Math.PI * 2);
+      }
+      g.fill();
+    }
+    return;
+  }
+
+  if (season === 'summer') {
+    if (mood === 'dusk') {
+      const spr = getFireflySprite();
+      g.save();
+      g.globalCompositeOperation = 'lighter';
+      for (let i = 0; i < 18; i++) {
+        const bx = (hash01(i + 5) * 2 - 1) * LY.across * 0.44;
+        const bz = -8 + hash01(i + 25) * 24;
+        const wx = bx + Math.sin(t * 0.85 + i * 2.1) * 1.8;
+        const wy = 0.8 + hash01(i + 45) * 2.2 + Math.sin(t * 1.3 + i) * 0.45;
+        const wz = bz + Math.cos(t * 0.7 + i * 1.7) * 1.3;
+        const [sx, sy, k] = S.proj(wx, wy, wz);
+        const pulse = Math.max(0.08, 0.5 + 0.5 * Math.sin(t * (2.1 + (i % 4) * 0.35) + i * 1.9));
+        const r = unit * k * (0.55 + 0.4 * pulse);
+        g.globalAlpha = 0.35 + 0.65 * pulse;
+        g.drawImage(spr, sx - r, sy - r, 2 * r, 2 * r);
+      }
+      g.restore();
+    } else {
+      // Daytime summer: two tiny white cabbage butterflies fluttering over the sunny fields
+      for (let i = 0; i < 3; i++) {
+        const bx = (hash01(i + 9) * 2 - 1) * LY.across * 0.36 + Math.sin(t * 0.7 + i * 2.4) * 3.5;
+        const bz = -4 + hash01(i + 19) * 18 + Math.cos(t * 0.55 + i * 1.8) * 2.4;
+        const [sx, sy, k] = S.proj(bx, 1.8 + Math.sin(t * 2.6 + i) * 0.35, bz);
+        const s = Math.max(2.5, unit * k * 0.24), wing = 0.35 + 0.65 * Math.abs(Math.sin(t * 11 + i));
+        g.save(); g.translate(sx, sy);
+        g.fillStyle = '#fffdf5'; g.strokeStyle = 'rgba(74,56,36,0.45)'; g.lineWidth = 1;
+        g.beginPath(); g.ellipse(-s * 0.55 * wing, 0, s * 0.6 * wing, s * 0.45, -0.3, 0, Math.PI * 2); g.fill(); g.stroke();
+        g.beginPath(); g.ellipse(s * 0.55 * wing, 0, s * 0.6 * wing, s * 0.45, 0.3, 0, Math.PI * 2); g.fill(); g.stroke();
+        g.restore();
+      }
+    }
+    return;
+  }
+
+  if (season === 'autumn') {
+    const cols = ['#df4c30', '#eb842c', '#f0be34', '#c93b28'];
+    for (let i = 0; i < 16; i++) {
+      const sp = 0.05 + hash01(i + 3) * 0.032;
+      const v = (hash01(i + 30) + t * sp) % 1;
+      const u = (hash01(i + 50) - t * 0.02 + Math.sin(t * 1.2 + i * 1.5) * 0.035) % 1;
+      const sx = ((u + 1) % 1) * W, sy = v * H;
+      const r = Math.max(3, unit * (0.19 + hash01(i + 70) * 0.09));
+      const ang = t * 1.6 + i * 2.1, tilt = 0.4 + 0.6 * Math.abs(Math.sin(t * 2.1 + i));
+      g.save(); g.translate(sx, sy); g.rotate(ang); g.scale(1, tilt);
+      g.fillStyle = cols[i % cols.length] as string;
+      g.beginPath();
+      g.moveTo(0, -r); g.lineTo(r * 0.75, -r * 0.15); g.lineTo(r * 0.35, r * 0.85);
+      g.lineTo(-r * 0.35, r * 0.85); g.lineTo(-r * 0.75, -r * 0.15); g.closePath();
+      g.fill();
+      g.restore();
+    }
+    return;
+  }
+
+  // Winter: gently falling paper snowflakes batched into a single path for 60 fps on school iPads
+  g.fillStyle = '#ffffff';
+  g.strokeStyle = mood === 'dusk' ? 'rgba(180,198,238,0.45)' : 'rgba(68,84,122,0.38)';
+  g.lineWidth = 1;
+  g.beginPath();
+  for (let i = 0; i < 24; i++) {
+    const sp = 0.042 + hash01(i + 7) * 0.028;
+    const v = (hash01(i + 33) + t * sp) % 1;
+    const u = (hash01(i + 55) + Math.sin(t * 0.9 + i * 1.7) * 0.022) % 1;
+    const sx = ((u + 1) % 1) * W, sy = v * H;
+    const r = Math.max(2.2, unit * (0.13 + hash01(i + 77) * 0.09));
+    g.moveTo(sx + r, sy);
+    g.arc(sx, sy, r, 0, Math.PI * 2);
+  }
+  g.fill();
+  g.stroke();
 }
 
 export default WorldGateway;

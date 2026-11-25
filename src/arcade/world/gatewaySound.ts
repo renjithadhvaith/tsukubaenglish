@@ -10,6 +10,7 @@
    - One AudioContext, made on the first tap (mobile browsers only allow sound after a gesture); one master volume and
      a mute. River and music each have their own fade, so they never double up. */
 import { store } from '../lib/core';
+import type { SeasonName, TapSoundKind } from './villageLife';
 
 export type SoundState = { river: boolean; music: boolean; volume: number; muted: boolean; unlocked: boolean };
 type Listener = (s: SoundState) => void;
@@ -71,6 +72,8 @@ export class GatewaySound {
   private master: GainNode | null = null;
   private river: { gain: GainNode; stop: () => void } | null = null;
   private music: { gain: GainNode; stop: () => void } | null = null;
+  private seasonName: SeasonName = 'spring';
+  private seasonVoice: { season: SeasonName; gain: GainNode; stop: () => void } | null = null;
   private notes = new Map<number, AudioBuffer>();
   private hall: ConvolverNode | null = null;
   private listeners = new Set<Listener>();
@@ -116,6 +119,7 @@ export class GatewaySound {
     this.state.river = on;
     if (on) { this.river?.stop(); this.river = this.makeRiver(ctx, this.master); if (this.state.muted) this.setMuted(false); }
     else { const r = this.river; this.river = null; r?.stop(); }
+    this.syncSeasonVoice();
     this.emit();
   }
   setMusic(on: boolean) {
@@ -124,11 +128,82 @@ export class GatewaySound {
     this.state.music = on;
     if (on) { this.music?.stop(); this.music = this.makeMusic(ctx); if (this.state.muted) this.setMuted(false); }
     else { const m = this.music; this.music = null; m?.stop(); }
+    this.syncSeasonVoice();
     this.emit();
   }
+
+  /** Current season voice playing underneath river/koto (`null` whenever sound switches are off). */
+  get activeSeasonSound(): SeasonName | null { return this.seasonVoice?.season ?? null; }
+  get isSoundOn(): boolean { return (this.state.river || this.state.music) && !this.state.muted; }
+
+  /** Update the active season; NEVER unlocks Web Audio or starts sound if both panel switches are off. */
+  setSeason(season: SeasonName) {
+    this.seasonName = season;
+    if (!this.state.river && !this.state.music) return;
+    this.syncSeasonVoice();
+  }
+
+  private syncSeasonVoice() {
+    const wantOn = this.state.river || this.state.music;
+    if (!wantOn || !this.ctx || !this.master) {
+      if (this.seasonVoice) { const old = this.seasonVoice; this.seasonVoice = null; old.stop(); }
+      return;
+    }
+    if (this.seasonVoice?.season === this.seasonName) return;
+    if (this.seasonVoice) { const old = this.seasonVoice; this.seasonVoice = null; old.stop(); }
+    this.seasonVoice = this.makeSeasonVoice(this.ctx, this.master, this.seasonName);
+  }
+
+  /** Play a tiny one-shot chime for a map tap ONLY when sound is already turned ON in the panel. */
+  playTapEffect(kind: TapSoundKind | null): boolean {
+    if (!kind || !this.isSoundOn || !this.ctx || !this.master) return false;
+    const ctx = this.ctx, t = ctx.currentTime;
+    const dest = this.master;
+    if (kind === 'torii-bell') {
+      // Soft Japanese shrine suzu bell (D6 + A6 partials)
+      for (const [f, amp, dur] of [[1174.7, 0.045, 0.48], [1760, 0.024, 0.34]] as const) {
+        const o = ctx.createOscillator(), g = ctx.createGain();
+        o.type = 'sine'; o.frequency.setValueAtTime(f, t);
+        g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(amp, t + 0.005);
+        g.gain.exponentialRampToValueAtTime(0.0001, t + dur);
+        o.connect(g); g.connect(dest); if (this.hall) g.connect(this.hall);
+        o.start(t); o.stop(t + dur + 0.03);
+      }
+      return true;
+    }
+    if (kind === 'bicycle-bell') {
+      for (const dt of [0, 0.095]) {
+        const o = ctx.createOscillator(), g = ctx.createGain();
+        o.type = 'sine'; o.frequency.setValueAtTime(1318.5, t + dt);
+        g.gain.setValueAtTime(0, t + dt); g.gain.linearRampToValueAtTime(0.036, t + dt + 0.004);
+        g.gain.exponentialRampToValueAtTime(0.0001, t + dt + 0.16);
+        o.connect(g).connect(dest); o.start(t + dt); o.stop(t + dt + 0.18);
+      }
+      return true;
+    }
+    if (kind === 'bus-beep') {
+      for (const dt of [0, 0.11]) {
+        const o = ctx.createOscillator(), g = ctx.createGain();
+        o.type = 'triangle'; o.frequency.setValueAtTime(440, t + dt);
+        g.gain.setValueAtTime(0, t + dt); g.gain.linearRampToValueAtTime(0.03, t + dt + 0.008);
+        g.gain.exponentialRampToValueAtTime(0.0001, t + dt + 0.085);
+        o.connect(g).connect(dest); o.start(t + dt); o.stop(t + dt + 0.1);
+      }
+      return true;
+    }
+    if (kind === 'splash') {
+      this.droplet(ctx, dest, t, 960);
+      return true;
+    }
+    // Gentle soft pop/whoosh for Tsunagi bounce, tractor puff, or kite loop
+    this.droplet(ctx, dest, t, kind === 'tsunagi-pop' ? 780 : 560);
+    return true;
+  }
+
   /** everything off and the context closed (leaving the Gateway) */
   dispose() {
-    this.river?.stop(); this.music?.stop(); this.river = this.music = null;
+    this.river?.stop(); this.music?.stop(); this.seasonVoice?.stop();
+    this.river = this.music = this.seasonVoice = null;
     this.state.river = this.state.music = false;
     const ctx = this.ctx; this.ctx = null; this.master = null; this.hall = null; this.notes.clear(); this.state.unlocked = false;
     if (ctx) window.setTimeout(() => { void ctx.close().catch(() => {}); }, 900);
@@ -215,6 +290,121 @@ export class GatewaySound {
     };
     let timer = window.setTimeout(tick, 0);
     return { gain, stop: () => { alive = false; window.clearTimeout(timer); const t = ctx.currentTime; gain.gain.cancelScheduledValues(t); gain.gain.setTargetAtTime(0, t, 0.3); window.setTimeout(() => { oscs.forEach((o) => { try { o.stop(); } catch { /* ignore */ } }); gain.disconnect(); }, 1800); } };
+  }
+
+  /* ---------- 25 Nov 2026: soft seasonal soundscapes (~1 s fade in/out, looping quietly under river & koto) */
+  private makeSeasonVoice(ctx: AudioContext, out: AudioNode, season: SeasonName) {
+    const gain = ctx.createGain();
+    gain.gain.value = 0;
+    gain.connect(out);
+    if (this.hall && (season === 'spring' || season === 'autumn')) gain.connect(this.hall);
+    // ~1 s smooth fade in (timeConstant 0.33 reaches ~95% in 1.0 s)
+    gain.gain.setTargetAtTime(0.85, ctx.currentTime, 0.33);
+
+    const r = rng(season === 'spring' ? 53 : season === 'summer' ? 67 : season === 'autumn' ? 79 : 89);
+    let alive = true;
+    let timer = 0;
+    const stoppables: { stop: () => void }[] = [];
+
+    if (season === 'spring') {
+      // Spring birdsong: gentle distant sparrow / bush-warbler chirps every 2.2–4.2 s
+      const phrase = () => {
+        if (!alive) return;
+        const t0 = ctx.currentTime + 0.05;
+        const chirps = 2 + Math.floor(r() * 3);
+        for (let k = 0; k < chirps; k++) {
+          const st = t0 + k * (0.11 + r() * 0.07);
+          const f0 = 2150 + r() * 750, f1 = f0 * (r() < 0.65 ? 1.24 : 0.84);
+          const o = ctx.createOscillator(), g = ctx.createGain();
+          o.type = 'sine';
+          o.frequency.setValueAtTime(f0, st);
+          o.frequency.exponentialRampToValueAtTime(f1, st + 0.075);
+          g.gain.setValueAtTime(0, st);
+          g.gain.linearRampToValueAtTime(0.022, st + 0.012);
+          g.gain.exponentialRampToValueAtTime(0.0001, st + 0.095);
+          o.connect(g).connect(gain);
+          o.start(st); o.stop(st + 0.11);
+        }
+        timer = window.setTimeout(phrase, 2200 + r() * 2000);
+      };
+      timer = window.setTimeout(phrase, 450);
+    } else if (season === 'summer') {
+      // Summer cicadas: soft distant bandpassed shimmer with gentle breathing swells
+      const src = ctx.createBufferSource(); src.buffer = this.noise(ctx, 4, false); src.loop = true;
+      const bp = ctx.createBiquadFilter(); bp.type = 'bandpass'; bp.frequency.value = 3700; bp.Q.value = 5.5;
+      const mod = ctx.createGain(); mod.gain.value = 0.012;
+      const lfo = ctx.createOscillator(), lfoG = ctx.createGain();
+      lfo.type = 'sine'; lfo.frequency.value = 14.5; lfoG.gain.value = 0.007;
+      lfo.connect(lfoG).connect(mod.gain);
+      const swell = ctx.createGain(); swell.gain.value = 0.4;
+      src.connect(bp).connect(mod).connect(swell).connect(gain);
+      src.start(); lfo.start();
+      stoppables.push(src, lfo);
+      const breathe = () => {
+        if (!alive) return;
+        const t = ctx.currentTime;
+        swell.gain.setTargetAtTime(0.28 + r() * 0.65, t, 0.85);
+        bp.frequency.setTargetAtTime(3450 + r() * 550, t, 0.7);
+        timer = window.setTimeout(breathe, 1800 + r() * 1400);
+      };
+      timer = window.setTimeout(breathe, 120);
+    } else if (season === 'autumn') {
+      // Autumn bell-crickets (suzumushi): twin soft 3.9 kHz trills every 1.7–3.1 s
+      const trill = () => {
+        if (!alive) return;
+        const t0 = ctx.currentTime + 0.05;
+        for (let pass = 0; pass < 2; pass++) {
+          const st = t0 + pass * 0.48;
+          const dur = 0.34;
+          const o = ctx.createOscillator(), env = ctx.createGain(), lfo = ctx.createOscillator(), lfoG = ctx.createGain();
+          o.type = 'sine'; o.frequency.setValueAtTime(3880 + (r() - 0.5) * 90, st);
+          env.gain.setValueAtTime(0, st);
+          env.gain.linearRampToValueAtTime(0.014, st + 0.04);
+          env.gain.setValueAtTime(0.014, st + dur - 0.06);
+          env.gain.exponentialRampToValueAtTime(0.0001, st + dur);
+          lfo.type = 'sine'; lfo.frequency.setValueAtTime(28, st);
+          lfoG.gain.setValueAtTime(0.007, st);
+          lfo.connect(lfoG).connect(env.gain);
+          o.connect(env).connect(gain);
+          o.start(st); o.stop(st + dur + 0.03);
+          lfo.start(st); lfo.stop(st + dur + 0.03);
+        }
+        timer = window.setTimeout(trill, 1700 + r() * 1400);
+      };
+      timer = window.setTimeout(trill, 380);
+    } else {
+      // Winter soft wind: seamless brown-noise breeze wandering gently across low frequencies
+      const src = ctx.createBufferSource(); src.buffer = this.noise(ctx, 5, true); src.loop = true;
+      const bp = ctx.createBiquadFilter(); bp.type = 'bandpass'; bp.frequency.value = 340; bp.Q.value = 2.4;
+      const wGain = ctx.createGain(); wGain.gain.value = 0.14;
+      src.connect(bp).connect(wGain).connect(gain);
+      src.start();
+      stoppables.push(src);
+      const gust = () => {
+        if (!alive) return;
+        const t = ctx.currentTime;
+        bp.frequency.setTargetAtTime(240 + r() * 260, t, 0.9);
+        wGain.gain.setTargetAtTime(0.08 + r() * 0.14, t, 0.8);
+        timer = window.setTimeout(gust, 1600 + r() * 1500);
+      };
+      timer = window.setTimeout(gust, 100);
+    }
+
+    return {
+      season,
+      gain,
+      stop: () => {
+        alive = false;
+        window.clearTimeout(timer);
+        const t = ctx.currentTime;
+        gain.gain.cancelScheduledValues(t);
+        gain.gain.setTargetAtTime(0, t, 0.33); // ~1 s smooth fade out
+        window.setTimeout(() => {
+          stoppables.forEach((s) => { try { s.stop(); } catch { /* ignore */ } });
+          gain.disconnect();
+        }, 1250);
+      },
+    };
   }
 }
 

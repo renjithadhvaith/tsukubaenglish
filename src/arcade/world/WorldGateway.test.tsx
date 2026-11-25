@@ -20,13 +20,16 @@ vi.mock('../components/open', () => ({ openTsunagiPlanet: vi.fn() }));
 vi.mock('../games/funzone', () => ({ FunZone: () => null }));
 vi.mock('./paper/stage2d', () => ({ createStage: () => null }));   /* jsdom has no canvas: the plain paper sheet */
 
-import { WorldGateway } from './WorldGateway';
+import { SEASON_STORAGE_KEY, WorldGateway, advanceSeason, seasonForDate } from './WorldGateway';
 import { FunZoneCard, requestFunZone } from '../games/homecards';
 import { openTsunagiDay } from '../components/tsunagiday/open';
 
 beforeEach(() => { who.teacher = false; who.universeRow = { enabled: false }; who.preview = false; who.open = ['g5', 'g5/u1']; });
 afterEach(() => { cleanup(); localStorage.clear(); sessionStorage.clear(); vi.clearAllMocks(); location.hash = ''; });
-/* the world is shown in one reveal once its first frame is ready (here: the plain paper sheet, as jsdom has no canvas) */
+/* 25 Nov 2026: Updated comment for pop-up book intro order — when a 2D canvas is present on the first visit in a
+   session, the world unfolds first (`data-intro="world"`) and the title/signs/bubble follow (`data-intro="words"` →
+   `"done"`). Here in jsdom (`createStage: () => null`, plain paper sheet), there is no canvas fold so `data-intro`
+   goes straight to `"done"` as soon as `data-ready="1"`. Full canvas intro order is tested in gatewayAtomicReveal.test.tsx. */
 const shown = () => waitFor(() => expect(screen.getByTestId('world-gateway').dataset['ready']).toBe('1'));
 
 describe('🗺️ World Gateway (the entrance of the Learning Universe)', () => {
@@ -155,10 +158,74 @@ describe('🗺️ World Gateway (the entrance of the Learning Universe)', () => 
     expect(screen.getByTestId('world-gateway').dataset['layout']).toBe('wide');
   });
 
-  it('dark theme re-lights the same world at dusk', () => {
+  it('dark theme re-lights the same world at dusk, and narrow screens switch to the tall phone layout', () => {
     document.documentElement.setAttribute('data-theme', 'dark');
-    const { container } = render(<WorldGateway />);
-    expect(container.querySelector('.wg-root')!.className).toContain('wg-dusk');
-    act(() => { document.documentElement.removeAttribute('data-theme'); });
+    const origClientWidth = Object.getOwnPropertyDescriptor(HTMLElement.prototype, 'clientWidth');
+    Object.defineProperty(HTMLElement.prototype, 'clientWidth', { configurable: true, get: () => 390 });
+    try {
+      const { container } = render(<WorldGateway />);
+      const root = screen.getByTestId('world-gateway');
+      expect(container.querySelector('.wg-root')!.className).toContain('wg-dusk');
+      expect(root.dataset['layout']).toBe('tall');
+    } finally {
+      if (origClientWidth) Object.defineProperty(HTMLElement.prototype, 'clientWidth', origClientWidth);
+      else delete (HTMLElement.prototype as any).clientWidth;
+      act(() => { document.documentElement.removeAttribute('data-theme'); });
+    }
+  });
+
+  it('first visit uses real Japan season for the date, then cycles spring → summer → autumn → winter → spring in localStorage', () => {
+    expect(seasonForDate(new Date('2026-04-10T03:00:00Z'))).toBe('spring');
+    expect(seasonForDate(new Date('2026-07-20T03:00:00Z'))).toBe('summer');
+    expect(seasonForDate(new Date('2026-11-25T03:00:00Z'))).toBe('autumn');
+    expect(seasonForDate(new Date('2026-01-15T03:00:00Z'))).toBe('winter');
+
+    localStorage.clear();
+    expect(advanceSeason(new Date('2026-04-10T03:00:00Z'))).toBe('spring');
+    expect(localStorage.getItem(SEASON_STORAGE_KEY)).toBe('spring');
+    expect(advanceSeason()).toBe('summer');
+    expect(advanceSeason()).toBe('autumn');
+    expect(advanceSeason()).toBe('winter');
+    expect(advanceSeason()).toBe('spring');
+  });
+
+  it('teacher season picker is hidden from students (and student preview), and lets teachers show any season on purpose', async () => {
+    // 1. Student never sees the picker
+    who.teacher = false;
+    const { unmount } = render(<WorldGateway />);
+    await shown();
+    expect(screen.queryByTestId('wg-season-picker')).toBeNull();
+    unmount();
+
+    // 2. Teacher in Student Preview also never sees the picker
+    who.teacher = true;
+    who.preview = true;
+    const { unmount: unmountPv } = render(<WorldGateway />);
+    await shown();
+    expect(screen.queryByTestId('wg-season-picker')).toBeNull();
+    unmountPv();
+
+    // 3. Teacher sees 🌸 ☀️ 🍁 ⛄ + Auto and can switch seasons with bilingual seasonal greetings
+    who.teacher = true;
+    who.preview = false;
+    render(<WorldGateway />);
+    await shown();
+    const picker = screen.getByTestId('wg-season-picker');
+    expect(picker).toBeInTheDocument();
+    expect(screen.getByTestId('wg-season-auto').getAttribute('aria-pressed')).toBe('true');
+
+    fireEvent.click(screen.getByTestId('wg-season-winter'));
+    expect(screen.getByTestId('world-gateway').dataset['season']).toBe('winter');
+    expect(screen.getByTestId('wg-season-winter').getAttribute('aria-pressed')).toBe('true');
+    expect(screen.getByTestId('wg-gama').textContent).toContain("It's winter! Where shall we go?");
+    expect(screen.getByTestId('wg-gama').textContent).toContain('冬だね！どこへ行こうか？');
+
+    fireEvent.click(screen.getByTestId('wg-season-spring'));
+    expect(screen.getByTestId('world-gateway').dataset['season']).toBe('spring');
+    expect(screen.getByTestId('wg-gama').textContent).toContain("It's spring! Where shall we go?");
+    expect(screen.getByTestId('wg-gama').textContent).toContain('春だね！どこへ行こうか？');
+
+    fireEvent.click(screen.getByTestId('wg-season-auto'));
+    expect(screen.getByTestId('wg-season-auto').getAttribute('aria-pressed')).toBe('true');
   });
 });

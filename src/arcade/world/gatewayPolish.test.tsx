@@ -12,7 +12,24 @@ vi.mock('../components/open', () => ({ openTsunagiPlanet: vi.fn() }));
 vi.mock('../games/funzone', () => ({ FunZone: () => null }));
 vi.mock('./paper/stage2d', () => ({ createStage: () => null }));
 
-import { WorldGateway, birdFlock, bubbleSpot, pickHoppers, bubbleTail, clearSpot, overlapsAny, stepWalk, tapOnRiver, walkDuration, walkProfile } from './WorldGateway';
+import {
+  INTRO_DANCE_START,
+  INTRO_TOGETHER_START,
+  INTRO_WORDS_START,
+  WorldGateway,
+  birdFlock,
+  bubbleSpot,
+  bubbleTail,
+  buildIntroRoute,
+  clearSpot,
+  overlapsAny,
+  pickHoppers,
+  stepIntroDance,
+  stepWalk,
+  tapOnRiver,
+  walkDuration,
+  walkProfile,
+} from './WorldGateway';
 import { DEST_IDS } from './gatewayDestinations';
 import { LAYOUTS, LANDMARKS, fracOf, gamaSpot, gamaViewFor, landmarkAt, riverXAt, routeBetween, signAnchor, worldAt } from './worldLayout';
 import { PIECE } from './gatewaySound';
@@ -153,6 +170,39 @@ describe('🐸 Gama-chan walks the right way round', () => {
       expect(gz).toBeGreaterThan(z);                                      // in front of it, so he is never hidden behind it
     }
   });
+
+  /* 25 Nov 2026: Intro dance check — Gama-chan frog-hops along the printed footpath from x0 to Home while Tsunagi
+     bounces beside her farmhouse, ending with synchronized hops together before the words/signboards appear. */
+  it('during the pop-up intro dance, Gama-chan frog-hops along the footpath to Home and hops together with Tsunagi', () => {
+    for (const L of [LAYOUTS.wide, LAYOUTS.tall]) {
+      const route = buildIntroRoute(L);
+      const tsuBase: [number, number] = [L.at.home[0] + 1.0, L.at.home[1] + 0.6];
+      const gama: any = { x: 0, z: 0, hopY: 0, want: 'front', view: 'front', face: 1, walked: 0, gait: 0 };
+      const tsunagi: any = { x: tsuBase[0], z: tsuBase[1], y: 0, yaw: 0.1, cy: Math.cos(0.1) };
+
+      // Before dance starts (world still unfolding): heroes wait on the ground
+      stepIntroDance({ gama, tsunagi }, route, tsuBase, 1.0);
+      expect(gama.hopY).toBe(0);
+      expect(tsunagi.y).toBe(0);
+
+      // Mid footpath hop + farmhouse skip
+      stepIntroDance({ gama, tsunagi }, route, tsuBase, INTRO_DANCE_START + 0.73);
+      expect(gama.hopY).toBeGreaterThan(0.2);
+      expect(tsunagi.y).toBeGreaterThan(0.1);
+
+      // Synchronized happy hop together at Home
+      stepIntroDance({ gama, tsunagi }, route, tsuBase, INTRO_TOGETHER_START + 0.14);
+      expect(gama.hopY).toBeGreaterThan(0.4);
+      expect(tsunagi.y).toBeCloseTo(gama.hopY, 5);
+      expect([gama.x, gama.z]).toEqual(gamaSpot(L, 'home'));
+
+      // Settled when signboards & greeting bubble appear
+      stepIntroDance({ gama, tsunagi }, route, tsuBase, INTRO_WORDS_START + 0.05);
+      expect(gama.hopY).toBe(0);
+      expect(tsunagi.y).toBe(0);
+      expect([gama.x, gama.z]).toEqual(gamaSpot(L, 'home'));
+    }
+  });
 });
 
 describe('🐦 gentle life and 🌊 the river', () => {
@@ -212,5 +262,23 @@ describe('🔈 the sound panel', () => {
     expect(contexts).toBe(1);                                             // still the one context
     const saved = JSON.parse(localStorage.getItem('unitarcade.gatewaySound') ?? '{}');
     expect(saved).toEqual({ volume: expect.any(Number), muted: true });
+  });
+
+  it('map canvas taps never start Web Audio while sound switches are off, and signboard taps still work', async () => {
+    render(<WorldGateway />);
+    await waitFor(() => expect(screen.getByTestId('world-gateway').dataset['ready']).toBe('1'));
+    const cv = document.querySelector('canvas.wg-canvas') as HTMLCanvasElement;
+    cv.getBoundingClientRect = () => ({ left: 0, top: 0, width: 800, height: 500, right: 800, bottom: 500, x: 0, y: 0, toJSON: () => ({}) } as DOMRect);
+
+    // Tap across river, house, mountain, and paddy while sound switches are off -> zero AudioContexts created
+    for (const [cx, cy] of [[400, 250], [200, 220], [400, 70], [160, 300]]) {
+      fireEvent.pointerUp(cv, { clientX: cx, clientY: cy });
+    }
+    expect(contexts).toBe(0);
+
+    // Signboard HTML button taps still open the destination board as before
+    fireEvent.click(screen.getByTestId('wg-isle-home'));
+    await waitFor(() => expect(screen.getByTestId('wg-board-home')).toBeTruthy());
+    expect(contexts).toBe(0);
   });
 });

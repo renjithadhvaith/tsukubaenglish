@@ -6,7 +6,8 @@
 import { useMemo, useState } from 'react';
 import { Board } from './chess';
 import { RadarBoard } from './RadarBoard';
-import { TaskPlayer } from './RadarHeadCoach';
+/* 25 Nov 2026: explicit .tsx so Windows (case-insensitive) does not pick radarHeadCoach.ts first */
+import { TaskPlayer } from './RadarHeadCoach.tsx';
 import { type SessionItem, type LinkKind, type Area } from './radarHeadCoach';
 import { SKILLS, SKILL_BY_ID, CATS, STATUS_INFO, CRITERIA, INTERVALS, skillsOfCat, loadBook, saveBook, evidenceFor, regressOnGames, overview, buildQueue, tasksFor, applyItems, exercisesFor, assess, eligible, independent, weaknessScores, DAY, type Book, type QueueItem, type SkillId, type Assessment, type GameEvidence } from './radarMastery';
 import { say } from '../lib/speech';
