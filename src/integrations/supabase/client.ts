@@ -62,12 +62,24 @@ function createSupabaseClient() {
     throw new Error(message);
   }
 
-  return createClient<Database>(SUPABASE_URL, SUPABASE_PUBLISHABLE_KEY, {
+  /* 24 Nov 2026: some school networks block *.supabase.co ("Failed to fetch"). In the browser on the live site, talk to
+     the cloud through our own address (/sb/… → Supabase, see netlify.toml), which schools do not block.
+     The session key stays the same, so nobody is signed out. */
+  let url = SUPABASE_URL;
+  try {
+    if (typeof window !== 'undefined' && /\.netlify\.app$/.test(location.hostname) && /\.supabase\.co\/?$/.test(SUPABASE_URL)) {
+      url = location.origin + '/sb';
+    }
+  } catch { /* keep the direct address */ }
+  const ref = SUPABASE_URL.replace(/^https?:\/\//, '').split('.')[0];
+
+  return createClient<Database>(url, SUPABASE_PUBLISHABLE_KEY, {
     global: {
-      fetch: createSupabaseFetch(SUPABASE_URL, SUPABASE_PUBLISHABLE_KEY),
+      fetch: createSupabaseFetch(url, SUPABASE_PUBLISHABLE_KEY),
     },
     auth: {
       storage: brokeredPreviewStorage(),
+      storageKey: `sb-${ref}-auth-token`,
       persistSession: true,
       autoRefreshToken: true,
     },

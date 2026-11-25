@@ -20,6 +20,13 @@
   # Without this the project builds for Cloudflare (the Lovable default).
   NITRO_PRESET = "netlify"
 
+# 24 Nov 2026: school networks that block *.supabase.co still reach the cloud through the app's own address.
+[[redirects]]
+  from = "/sb/*"
+  to = "https://evtzpttsqccfazdgwyhu.supabase.co/:splat"
+  status = 200
+  force = true
+
 # 25 Nov 2026: Cache-Control headers so 30 classroom iPads do not revalidate every picture and voice pack on every visit.
 # Hashed voice packs (MP3 + Opus copies) never change once created.
 [[headers]]

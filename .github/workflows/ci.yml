@@ -1,12 +1,12 @@
-# Runs on every push and pull request.
+# 25 Nov 2026: by hand only (Actions → CI → Run workflow). It ran on every upload and used ~1,600 of the
+# 2,000 free GitHub minutes a month. Run the same tests on the laptop for free: npm test
 # Two jobs side by side so one slow step cannot eat the whole run:
 #   checks = data check, lint, tests      build = the real vite build
 # Each step has its own time limit, so a run that is cut off tells you which step was slow.
 name: CI
 
 on:
-  push:
-  pull_request:
+  workflow_dispatch:
 
 permissions:
   contents: read

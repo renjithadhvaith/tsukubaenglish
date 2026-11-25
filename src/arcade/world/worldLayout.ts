@@ -129,9 +129,15 @@ export function routeBetween(L: WorldLayout, from: DestId, to: DestId): Pt[] {
 }
 
 /** where Gama-chan stands at a place: beside its front yard (on the stones in the pond for the river place) */
+/** where Gama-chan stands at a place, from its building: front-right by default; at Home left of Tsunagi, at the
+    Festival Arcade at its right side (the pond's willow stands tall in front of it) */
+const DOOR: Partial<Record<DestId, Pt>> = { home: [-0.2, 1.9], arcade: [2.6, 0.8] };
 export function gamaSpot(L: WorldLayout, id: DestId): Pt {
   const [x, z] = nodeAt(L, id);
-  return id === 'rivers' ? [x - 0.4, z + 0.3] : [x + 2.6, z + 0.8];
+  if (id === 'rivers') return [x - 0.4, z + 0.3];
+  const [lx, lz] = landmarkAt(L, id);            // in front of the building, by its door (not off in the field)
+  const [ox, oz] = DOOR[id] ?? [1.5, 1.5];
+  return [lx + ox, lz + oz];
 }
 
 /** how tall a card standing at depth z may be so that its top lands at frame fraction `top` (just inside the edge):

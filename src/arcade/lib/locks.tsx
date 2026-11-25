@@ -240,7 +240,9 @@ export function LocksProvider({ children }: { children: React.ReactNode }) {
   const isOpen = (id: string) => {
     if (teacher) return true;
     const r = rows[id];
-    if (!r) return ready && !away; /* cloud not reachable and no saved list: stay closed, do not open everything */
+    /* no saved row: open only when the lock list really loaded (or local mode). A blocked or failed cloud request
+       (school network blocking the cloud, 24 Nov 2026) must keep everything closed, never open every grade. */
+    if (!r) return ready && !away && online && (client === null || Object.keys(rows).length > 0);
     if (!r.enabled) return true;
     if (r.open_until && new Date(r.open_until).getTime() > Date.now()) return true;
     return unlocks[id] === r.version;
@@ -305,7 +307,7 @@ export function LocksProvider({ children }: { children: React.ReactNode }) {
 
   const auth = {
     session, email,
-    hasOwner: async () => { const c = clientRef.current; if (!c) return true; try { const r = await c.rpc('has_owner'); return !!r.data; } catch { return true; } },
+    hasOwner: async () => { const c = clientRef.current; if (!c) return true; try { const r = await c.rpc('has_owner'); if (r.error) return true; /* cloud unreachable: show Sign in, never Create account */ return !!r.data; } catch { return true; } },
     signIn: async (e: string, p: string) => {
       const c = clientRef.current; if (!c) return 'Cloud is not connected.';
       const { error } = await c.auth.signInWithPassword({ email: e, password: p });

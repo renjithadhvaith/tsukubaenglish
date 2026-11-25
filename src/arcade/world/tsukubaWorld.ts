@@ -275,6 +275,7 @@ export function buildWorld(S, L, { mood = 'day', season = 'spring', locked = {},
   let r = P2.rng(71);
   const between = (a, b) => a + r() * (b - a), pick = (a) => a[Math.floor(r() * a.length)];
   const place = ([pts, paint], x, z, o = {}) => S.piece(pts, paint, { x, z, ...o });
+  const hopCands = [];
   const lanterns = [];   // world points of lit panes (they glow at dusk)
 
   /* rice paddies: a few FIELDS inside the visible page, each a small grid of skewed panels between grass levees */
@@ -802,7 +803,10 @@ export function buildWorld(S, L, { mood = 'day', season = 'spring', locked = {},
           const px = x + (i - (n - 1) / 2) * 2.2, pz = z + (i % 2) * 0.8;
           if (!freeSpot(L, px, pz, 0) || inPaddy(px, pz)) continue;
           const yaw = (r() - 0.5) * 0.6;
-          fillJobs.push(() => place(K[k](), px, pz, { yaw, sway: ['bush', 'nanohana', 'sunflower'].includes(k) ? 0.5 : 0, layer: k === 'heron' ? 'water' : 'props' }));
+          fillJobs.push(() => {
+            const pc = place(K[k](), px, pz, { yaw, sway: ['bush', 'nanohana', 'sunflower'].includes(k) ? 0.5 : 0, layer: k === 'heron' ? 'water' : 'props' });
+            if (k === 'nanohana' || k === 'bush') hopCands.push(pc);   // small plants that may give a little hop now and then
+          });
         }
       }
     }
@@ -835,7 +839,10 @@ export function buildWorld(S, L, { mood = 'day', season = 'spring', locked = {},
         if (r() < 0.45 || !freeSpot(L, x, z, -0.6) || inPaddy(x, z, 0.3) || taken.some(([a, b]) => Math.hypot(x - a, z - b) < 1.9)) continue;
         taken.push([x, z]);
         const isTuft = r() < 0.75, yaw = (r() - 0.5) * 0.6;
-        lowJobs.push(() => place(isTuft ? tuft() : pebble(), x, z, { yaw, sway: 0.4, layer: 'props' }));
+        lowJobs.push(() => {
+          const pc = place(isTuft ? tuft() : pebble(), x, z, { yaw, sway: 0.4, layer: 'props' });
+          if (isTuft) hopCands.push(pc);
+        });
       }
     }
     lowSlices = lowJobs;
@@ -994,7 +1001,7 @@ export function buildWorld(S, L, { mood = 'day', season = 'spring', locked = {},
     gama.legs = [0, 1].map((i) => { const p = S.piece(...leg(), { x: 0, z: 0, sharp: true, float: true, seed: 4 + i, rim: 0.03, live: true, layer: 'heroes' }); p.rider = gama.body; return p; });
   });
 
-  return { tasks, gama, tsunagi: tsunagiPiece, lanterns };
+  return { tasks, gama, tsunagi: tsunagiPiece, lanterns, hopCands };
 }
 
 /**
@@ -1020,7 +1027,7 @@ export function poseGama(gama, dt) {
   const phase = (u) => (u >= 1 ? 3 - 2 * u : 2 * (u * u * (3 - 2 * u)) - 1);
   gama.legs.forEach((p, i) => {
     if (side) {
-      const lx = phase((ph + i) % 2) * gama.step / 2 * gama.gait;
+      const lx = phase((ph + i) % 2) * Math.min(gama.step, 0.7) / 2 * gama.gait;   // a longer stride, never a split
       p.x = gama.x + ((i ? 0.32 : -0.32) + lx) * gama.flip; p.y = hop; p.flip = gama.flip;
     } else {
       p.x = gama.x + (i ? 0.34 : -0.34); p.flip = 1;

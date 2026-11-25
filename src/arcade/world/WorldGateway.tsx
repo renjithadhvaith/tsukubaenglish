@@ -33,7 +33,7 @@ import {
   type Bi, type DestId, type Destination, type GatewayAction, type GatewayFacts,
 } from './gatewayDestinations';
 import {
-  LAYOUTS, fracOf, gamaSpot, gamaViewFor, layoutFor, nodeAt, pathLines, riverLine, routeBetween, signAnchor, worldAt,
+  LAYOUTS, fracOf, gamaSpot, gamaViewFor, landmarkAt, layoutFor, nodeAt, pathLines, riverLine, routeBetween, signAnchor, worldAt,
   type LayoutName, type Pt, type WorldLayout,
 } from './worldLayout';
 import { GatewaySound, type SoundState } from './gatewaySound';
@@ -200,7 +200,7 @@ export function loadImageReady(src: string): Promise<HTMLImageElement> {
 }
 
 type Stage = any; // the canvas stage (./paper/stage2d.ts) and world (./tsukubaWorld.ts) are untyped drawing code
-type Walk = { pts: Pt[]; i: number; to: DestId; done: number; total: number };
+type Walk = { pts: Pt[]; i: number; to: DestId; done: number; total: number; t: number; T: number };
 type IntroState = { active: boolean; phase: IntroPhase; t: number };
 type Scene = {
   S: Stage; gama: any; tsunagi: any; lanterns: number[][]; walk: Walk | null; life: VillageLifeState;
@@ -478,7 +478,11 @@ export function WorldGateway({ universeStats = null }: { universeStats?: Gateway
       const [gx, gz] = gamaSpot(LY, curGamaAt);
       Object.assign(W.gama, { x: gx, z: gz, hopY: 0, want: 'front', view: 'front' });
       poseGama(W.gama, 0);
-
+      /* a little life now and then: one small plant, well away from the places, gives a gentle hop. They are drawn
+         on the cheap live layer, so a hop never makes the whole map repaint. */
+      const hoppers = pickHoppers(LY, S.pieces, W.hopCands ?? []);
+      for (const p of hoppers) p.live = true;
+      let nextHop = 6 + Math.random() * 4, lastHop: any = null;
       /* a place that is not open lies folded flat: it has not popped up yet */
       const getLockedIds = () => new Set(lockedKeyRef.current.split(',').filter(Boolean));
       const hold = () => {
@@ -718,7 +722,8 @@ export function WorldGateway({ universeStats = null }: { universeStats?: Gateway
 
       const frame = (now: number) => {
         raf = 0; if (dead) return;
-        const dt = Math.min(0.25, Math.max(0, (now - last) / 1000)); /* springs sub-step at 240 Hz: a slow device plays in real time */
+        const real = Math.max(0, (now - last) / 1000);
+        const dt = Math.min(0.25, real); /* springs sub-step at 240 Hz: a slow device plays in real time */
         S.sway = !calmRef.current && !introState.active;
         const lifeMoving = !calmRef.current && !introState.active && activeMoverCount(scene.life) > 0;
         const moving = introState.active || S.folding() || !!scene.walk || scene.taps.length > 0 || lifeMoving;
@@ -728,8 +733,13 @@ export function WorldGateway({ universeStats = null }: { universeStats?: Gateway
           if (introState.active) {
             advanceIntro(dt);
           } else {
-            stepWalk(scene, dt, (id) => arrive(id));
+            stepWalk(scene, Math.min(1, real), (id) => arrive(id));   // the walk keeps to the clock, even after a slow frame
             stepLife(dt);
+            if (!calmRef.current && !scene.walk && activeMoverCount(scene.life) < 2 && hoppers.length && S.t >= nextHop) {
+              const pool = hoppers.filter(h => h !== lastHop), h = pool[Math.floor(Math.random() * pool.length)] ?? hoppers[0];
+              h.spring.reset(0.84); h.spring.set(1); lastHop = h;              // a small dip and a springy hop back up
+              nextHop = S.t + 9 + Math.random() * 6;
+            }
           }
           poseGama(scene.gama, dt);
           S.update(dt);
@@ -855,6 +865,7 @@ export function WorldGateway({ universeStats = null }: { universeStats?: Gateway
 
   function arrive(id: DestId) {
     if (walkWatchdogRef.current) { window.clearTimeout(walkWatchdogRef.current); walkWatchdogRef.current = null; }
+    arrivedRef.current = true;
     const d = byIdRef.current[id];
     setWalking(false); setGamaAt(id); setGamaPos(gamaSpot(LY, id));
     setLine(d?.locked ? CLOSED : destMeta(id).gama);
@@ -863,8 +874,7 @@ export function WorldGateway({ universeStats = null }: { universeStats?: Gateway
       sc.walk = null;
       const [x, z] = gamaSpot(LY, id);
       Object.assign(sc.gama, { x, z, want: 'front', view: 'front' });
-      if (!calmRef.current && !d?.locked) { sc.S.pop(id); sc.S.pop('stones', { depth: 0.12 }); }
-      sc.draw(); sc.kick();
+      sc.draw(); sc.kick();                                              // no pop on arrival: the map stays still and quick
     }
   }
   const byIdRef = useRef(byId); byIdRef.current = byId;
@@ -882,25 +892,45 @@ export function WorldGateway({ universeStats = null }: { universeStats?: Gateway
     arrive(target);
   }, [sel, gamaAt]); // eslint-disable-line react-hooks/exhaustive-deps
 
+  const lastTapRef = useRef<{ id: DestId | null; t: number }>({ id: null, t: 0 });
   const choose = useCallback((id: DestId) => {
+    const sc = sceneRef.current, now = performance.now();
+    /* one tap, one trip: tapping the sign he is already walking to (or a quick double tap) never restarts the walk */
+    if (sc?.walk?.to === id) return;
+    if (lastTapRef.current.id === id && now - lastTapRef.current.t < 350) return;
+    lastTapRef.current = { id, t: now };
     setSel(id);
-    prefetchDest(id);
+    prefetchDest(id);                                                    // the destination's screens load while he walks
     if (walkWatchdogRef.current) { window.clearTimeout(walkWatchdogRef.current); walkWatchdogRef.current = null; }
-    const sc = sceneRef.current;
-    if (id === gamaAt && !walking) { arrive(id); return; }
-    const route = routeBetween(LY, gamaAt, id);
+    if (id === gamaAt && !sc?.walk) { arrive(id); return; }
+    /* a new sign mid-walk: he turns from where he stands (from the place he was heading to once he is past half way) */
+    const from = sc?.walk && sc.walk.done > sc.walk.total / 2 ? sc.walk.to : gamaAt;
+    const route = routeBetween(LY, from, id);
     if (!sc || calmRef.current || route.length < 2) {
-      if (sc) { const [x, z] = gamaSpot(LY, id); Object.assign(sc.gama, { x, z, face: 1, want: 'front', view: 'front' }); sc.draw(); sc.kick(); }
+      if (sc) { const [x, z] = gamaSpot(LY, id); sc.walk = null; Object.assign(sc.gama, { x, z, face: 1, want: 'front', view: 'front' }); sc.draw(); sc.kick(); }
       arrive(id); return;
     }
     const pts: Pt[] = [[sc.gama.x, sc.gama.z], ...route, gamaSpot(LY, id)];
-    sc.walk = { pts, i: 0, to: id, done: 0, total: pts.reduce((s, p, i) => (i ? s + Math.hypot(p[0] - (pts[i - 1] as Pt)[0], p[1] - (pts[i - 1] as Pt)[1]) : 0), 0) };
+    const total = pts.reduce((s, p, i) => (i ? s + Math.hypot(p[0] - (pts[i - 1] as Pt)[0], p[1] - (pts[i - 1] as Pt)[1]) : 0), 0);
+    const T = walkDuration(total);
+    sc.walk = { pts, i: 0, to: id, done: 0, total, t: 0, T };
     setWalking(true); setLine({ en: '', ja: '' });
     sc.kick();
-    /* Watchdog: Gama-chan can NEVER stay stuck walking if RAF is paused/backgrounded */
-    walkWatchdogRef.current = window.setTimeout(() => { arrive(id); }, 2200);
-    if (layoutName === 'tall') window.setTimeout(() => { try { panelRef.current?.scrollIntoView({ behavior: calmRef.current ? 'auto' : 'smooth', block: 'nearest' }); } catch { /* ignore */ } }, 60);
-  }, [LY, gamaAt, walking, layoutName, prefetchDest]); // eslint-disable-line react-hooks/exhaustive-deps
+    /* only if the page stops drawing (a hidden tab, the map scrolled away): he still gets there, on time */
+    walkWatchdogRef.current = window.setTimeout(() => { if (sceneRef.current?.walk?.to === id) arrive(id); }, (T + 0.8) * 1000);
+  }, [LY, gamaAt, prefetchDest]); // eslint-disable-line react-hooks/exhaustive-deps
+
+  /* the moment he arrives the board opens: its buttons are brought into view (only as far as needed) */
+  const arrivedRef = useRef(false);
+  useEffect(() => {
+    if (walking || !arrivedRef.current) return;
+    arrivedRef.current = false;
+    const el = panelRef.current?.querySelector<HTMLElement>('.wg-links') ?? panelRef.current?.querySelector<HTMLElement>('.wg-board-head');
+    if (!el) return;
+    const r = el.getBoundingClientRect();
+    if (r.top >= 0 && r.bottom <= window.innerHeight) return;
+    try { el.scrollIntoView({ behavior: calmRef.current ? 'auto' : 'smooth', block: 'nearest' }); } catch { /* ignore */ }
+  }, [walking, gamaAt, sel]);
 
   const onKey = (e: React.KeyboardEvent, id: DestId) => {
     const i = DEST_IDS.indexOf(id); let n = -1;
@@ -1008,17 +1038,14 @@ export function WorldGateway({ universeStats = null }: { universeStats?: Gateway
     const ax = bubbleAt[0] * m.width, ay = bubbleAt[1] * m.height, w = b.offsetWidth, h = b.offsetHeight;
     const def = bubbleSide ? (bubbleSide === ' is-left' ? 0.12 : 0.88) : 0.5;
     const set = (p: number) => { b.style.setProperty('--wg-bx', `${-p * 100}%`); b.style.setProperty('--wg-tail', `${p * 100}%`); };
-    const up = clearSpot(ax, ay, w, h, m.width, signs, def, 6, [0, 8, 16, 26, 40]);
-    if (up) { set(up.p); b.style.setProperty('--wg-by', `${up.dy}px`); return; }
-    if (!overlapsAny({ l: ax - def * w, r: ax - def * w + w, t: ay - h - 6, b: ay }, signs)) return;
-    /* nowhere free above him (he stands right under a sign): hang the bubble below his feet, tail up */
-    const foot = fracOf(LY, gamaPos[0], 0, gamaPos[1])[1] * m.height + 8;
-    for (const q of [def, 0.35, 0.65, 0.2, 0.8, 0.1, 0.9]) {
-      const l = ax - q * w, box = { l, r: l + w, t: foot, b: foot + h + 6 };
-      if (l >= 2 && box.r <= m.width - 2 && box.b <= m.height - 2 && !overlapsAny(box, signs)) {
-        set(q); b.dataset['below'] = '1'; b.style.setProperty('--wg-ty', `${foot - ay + 6}px`); return;
-      }
-    }
+    const foot = fracOf(LY, gamaPos[0], 0, gamaPos[1])[1] * m.height;
+    /* the bubble keeps clear of what you see of each sign (its board), not of its whole tap area */
+    const boards = [...map.querySelectorAll('.wg-sign-board')].map(e => { const r = e.getBoundingClientRect(); return { l: r.left - m.left - 3, t: r.top - m.top - 3, r: r.right - m.left + 3, b: r.bottom - m.top + 3 }; });
+    const at = bubbleSpot(ax, ay, foot, w, h, m.width, m.height, boards.length ? boards : signs, def);
+    if (at.p === def && at.below === false && at.d === 0) return;
+    set(at.p);
+    if (at.below) { b.dataset['below'] = '1'; b.style.setProperty('--wg-ty', `${foot + 8 + at.d - ay + 6}px`); }
+    else b.style.setProperty('--wg-by', `${at.d}px`);
   };
   useLayoutEffect(() => { placeLabels.current(); });
   useEffect(() => {                                                      // again whenever the map, a sign or the bubble changes size (fonts, resize)
@@ -1182,6 +1209,12 @@ export function WorldGateway({ universeStats = null }: { universeStats?: Gateway
                 )}
                 <button type="button" className="u-btn wg-close" onClick={() => { setSel(null); setLine(seasonHello); btnRefs.current[D.id]?.focus(); }} aria-label="Close the signboard">✕</button>
               </div>
+              {walking && (
+                <p className="wg-onway" data-testid="wg-on-the-way" role="status">
+                  <span aria-hidden="true">🐸</span> <Bil t={{ en: `Gama-chan is on his way to ${D.en}…`, ja: `ガマちゃんが${D.ja}へむかっているよ…` }} />
+                </p>
+              )}
+              {!walking && (<>
               {D.locked && D.lockNote && <p className="wg-mistnote" data-testid="wg-mist-note">🔒 <Bil t={D.lockNote} /></p>}
               {!D.locked && D.universe && studentsSeeMist && <p className="wg-mistnote is-teacher">👀 <Bil t={MIST_NOTE_TEACHER} /></p>}
               {D.status && <p className="wg-status" data-testid="wg-status"><Bil t={D.status} /></p>}
@@ -1212,6 +1245,7 @@ export function WorldGateway({ universeStats = null }: { universeStats?: Gateway
                   })}
                 </ul>
               </div>
+              </>)}
             </div>
           )}
         </div>
@@ -1227,6 +1261,49 @@ export function WorldGateway({ universeStats = null }: { universeStats?: Gateway
  * he goes (back when he walks away, front toward you, side across, mirrored for left).
  */
 export type Box = { l: number; t: number; r: number; b: number };
+/** the small plants that may hop: up to six, spread out, well clear of every place and of Gama-chan's stops, with
+ *  nothing standing just in front of them (they are drawn on the live layer, over the rest of the map) */
+export function pickHoppers(L: WorldLayout, pieces: any[], cands: any[], max = 6): any[] {
+  const keep: any[] = [];
+  const w = (p: any) => (p.box ? p.box.x1 - p.box.x0 : 3);
+  const busy: Pt[] = DEST_IDS.flatMap(id => [landmarkAt(L, id).slice(0, 2) as Pt, gamaSpot(L, id)]);
+  for (const c of cands) {
+    if (keep.length >= max) break;
+    const [fx, fy] = fracOf(L, c.x, 0, c.z);
+    if (fx < 0.06 || fx > 0.94 || fy < 0.12 || fy > 0.95) continue;     // inside the picture, where it can be seen
+    if (busy.some(([x, z]) => Math.hypot(c.x - x, c.z - z) < 6)) continue;
+    if (keep.some(k => Math.hypot(c.x - k.x, c.z - k.z) < 8)) continue;
+    /* seen from 40° above, a card in front reaches up over this one only if it is taller than ~0.83 × the gap */
+    const hidden = pieces.some(o => o !== c && !o.live && !o.rider && o.z > c.z && Math.abs(o.x - c.x) < (w(o) + w(c)) / 2
+      && (o.box ? o.box.y1 - o.box.y0 : 2) > 0.83 * (o.z - c.z));
+    if (!hidden) keep.push(c);
+  }
+  return keep;
+}
+/** where Gama-chan's speech bubble goes: above his head (raised by d px) or hung below his feet (lowered by d px), its
+ *  tail at p (0..1) along it. It must stay inside the map; it should cover no signboard. Small moves first; if every
+ *  spot covers a sign, the spot covering the least sign area. */
+export function bubbleSpot(ax: number, head: number, foot: number, w: number, h: number, mapW: number, mapH: number,
+  signs: Box[], def = 0.5): { p: number; below: boolean; d: number } {
+  const ps = [def, ...Array.from({ length: 19 }, (_, i) => 0.05 + i * 0.05).sort((a, b) => Math.abs(a - def) - Math.abs(b - def))];
+  const area = (m: Box) => signs.reduce((s, q) => s + Math.max(0, Math.min(m.r, q.r) - Math.max(m.l, q.l)) * Math.max(0, Math.min(m.b, q.b) - Math.max(m.t, q.t)), 0);
+  let best: { p: number; below: boolean; d: number } | null = null, bestCost = Infinity;
+  const tries: [boolean, number][] = [[false, 0], [false, 8], [true, 0], [false, 16], [true, 10], [false, 26], [true, 22], [false, 40], [true, 36]];
+  for (const [below, d] of tries) for (const p of ps) {
+    const l = ax - p * w, m: Box = below ? { l, r: l + w, t: foot + 8 + d, b: foot + 8 + d + h + 6 } : { l, r: l + w, t: head - d - h - 6, b: head - d };
+    if (m.l < 4 || m.r > mapW - 4 || m.t < 2 || m.b > mapH - 2) continue;
+    const cost = area(m);
+    if (cost === 0) return { p, below, d };
+    const c = cost + Math.abs(p - def) * 10 + d;
+    if (c < bestCost) { bestCost = c; best = { p, below, d }; }
+  }
+  return best ?? { p: bubbleTail(ax, w, mapW, def), below: false, d: 0 };
+}
+/** where along a w-wide bubble its tail (at x = ax) can sit so the bubble stays 4 px inside a mapW-wide map */
+export function bubbleTail(ax: number, w: number, mapW: number, def = 0.5): number {
+  const lo = (ax + w - (mapW - 4)) / w, hi = (ax - 4) / w;               // l >= 4 and r <= mapW - 4
+  return Math.min(0.92, Math.max(0.08, Math.min(hi, Math.max(lo, def))));
+}
 export const overlapsAny = (m: Box, boxes: Box[]) => boxes.some(s => m.l < s.r && s.l < m.r && m.t < s.b && s.t < m.b);
 /** where to put a label (a signboard or the speech bubble) that stands on a post or tail at (ax, ay), so it covers
  *  none of the boxes already placed and stays inside the map: p = where along its width the post sits (0..1),
@@ -1236,25 +1313,48 @@ export function clearSpot(ax: number, ay: number, w: number, h: number, mapW: nu
   const box = (p: number, dy: number): Box => { const l = ax - p * w; return { l, r: l + w, t: ay - dy - h - gap, b: ay - dy }; };
   const hits = (p: number, dy: number) => overlapsAny(box(p, dy), boxes);
   const fits = (p: number, dy: number) => { const m = box(p, dy); return m.l >= 2 && m.r <= mapW - 2 && m.t >= 2; };
-  if (!hits(def, 0)) return null;
-  for (const dy of lifts) for (const p of [def, 0.35, 0.65, 0.2, 0.8, 0.1, 0.9]) if (fits(p, dy) && !hits(p, dy)) return { p, dy };
+  if (fits(def, 0) && !hits(def, 0)) return null;
+  const slid = Math.min(0.96, Math.max(0.04, Math.min((ax - 2) / w, Math.max((ax + w - (mapW - 2)) / w, def))));   // just inside the edge
+  for (const dy of lifts) for (const p of [def, slid, 0.35, 0.65, 0.2, 0.8, 0.1, 0.9]) if (fits(p, dy) && !hits(p, dy)) return { p, dy };
   return null;
 }
 
+/** how long a walk of `total` world units takes (s): short hops stay unhurried, long trips never drag on */
+export const walkDuration = (total: number) => Math.min(2.4, Math.max(0.9, 0.6 + total / 14));
+const ACC = 0.22;   // the first and last 22 % of the time: speeding up from a standstill and slowing to a stop
+/** distance fraction walked after time fraction u (a trapezoid speed profile: ease in, cruise, ease out) */
+export function walkProfile(u: number): { s: number; v: number } {
+  const k = 1 / (1 - ACC);
+  if (u <= 0) return { s: 0, v: 0 };
+  if (u >= 1) return { s: 1, v: 0 };
+  if (u < ACC) return { s: (u * u) / (2 * ACC) * k, v: (u / ACC) * k };
+  if (u > 1 - ACC) { const r = 1 - u; return { s: 1 - (r * r) / (2 * ACC) * k, v: (r / ACC) * k }; }
+  return { s: (u - ACC / 2) * k, v: k };
+}
+
+/** one step of the walk, driven by the clock (a dropped frame never slows him down or makes him jump) */
 export function stepWalk(sc: Pick<Scene, 'gama' | 'walk'>, dt: number, done: (id: DestId) => void) {
   const g = sc.gama, w = sc.walk;
   if (!w) { g.gait += (0 - g.gait) * (1 - Math.exp(-dt * 8)); return; }
-  const ease = Math.max(0.28, Math.min(1, (w.done + 0.35) / 1.6, (w.total - w.done + 0.25) / 1.4));
-  let left = WALK_SPEED * ease * dt;
-  while (left > 0 && w.i < w.pts.length - 1) {
+  if (w.t === 0) {                                                       // a longer stride when he hurries
+    const cruise = w.total / (w.T * (1 - ACC));
+    g.step = 0.55 * Math.min(1.8, Math.sqrt(Math.max(1, cruise / WALK_SPEED)));
+  }
+  w.t = Math.min(w.T, w.t + dt);
+  const { s, v } = walkProfile(w.t / w.T);
+  let left = s * w.total - w.done;
+  while (left > 1e-9 && w.i < w.pts.length - 1) {
     const [tx, tz] = w.pts[w.i + 1] as Pt, dx = tx - g.x, dz = tz - g.z, d = Math.hypot(dx, dz);
     if (d > 1e-6) { g.want = gamaViewFor(dx, dz); if (Math.abs(dx) > 0.05) g.face = dx > 0 ? 1 : -1; }
     if (d <= left) { g.x = tx; g.z = tz; left -= d; g.walked += d; w.done += d; w.i++; continue; }
     g.x += dx / d * left; g.z += dz / d * left; g.walked += left; w.done += left;
     left = 0;
   }
-  g.gait += (ease - g.gait) * (1 - Math.exp(-dt * 8));
-  if (w.i >= w.pts.length - 1) { sc.walk = null; done(w.to); }
+  g.gait += (Math.max(0.3, Math.min(1, v * (1 - ACC))) - g.gait) * (1 - Math.exp(-dt * 10));
+  if (w.t >= w.T) {
+    const end = w.pts[w.pts.length - 1] as Pt; g.x = end[0]; g.z = end[1];
+    sc.walk = null; g.step = 0.55; done(w.to);
+  }
 }
 
 /* 25 Nov 2026: Intro footpath route & happy frog-hop / Tsunagi-bounce dance between world pop-up and signboard reveal */
