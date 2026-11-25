@@ -12,23 +12,28 @@ import * as P2 from './paperkit-2d.js';
 import { FlapSpring, windSway } from './paper-motion.js';
 
 export function createStage({ canvas, view = {}, aspect = 10 / 16, light = [-0.7, 1.1, 0.4], grade = 'saturate(1.22) contrast(1.06)',
-  ground = '#cfc4a1', shadow = '#6e3010', kraft = '#c9a77c', cssW = 960, dpr = 1 }) {
+  ground = '#cfc4a1', shadow = '#6e3010', kraft = '#c9a77c', cssW = 960, dpr = 1, deferResize = false }) {
   const T0 = performance.now();
   const VIEW = { pitch: 40, dist: 70, across: 54, focus: 0.55, band: 0.3, ramp: 0.3, maxBlur: 9, ...view };
   const sinP = Math.sin(VIEW.pitch * Math.PI / 180), cosP = Math.cos(VIEW.pitch * Math.PI / 180);
   const L = (() => { const n = Math.hypot(...light); return light.map((v) => v / n); })();
   const cv = canvas, g0 = cv.getContext('2d'); let g = g0;
   if (!g0) return null;                                  // no canvas (tests, very old browsers): the caller shows its fallback
-  let S = 1, CX = 0, CY = 0;
-  function resize(w, d) {
-    const r = Math.min(Math.max(1, d || 1), 2);
-    cv.width = Math.max(2, Math.round(w * r)); cv.height = Math.max(2, Math.round(w * aspect * r));
-    S = cv.width / VIEW.across; CX = cv.width / 2; CY = cv.height / 2;
+  let S = 1, CX = 0, CY = 0, pendingW = 0, pendingH = 0;
+  function ensureCanvas() {
+    if (pendingW > 0) { cv.width = pendingW; cv.height = pendingH; pendingW = 0; pendingH = 0; }
   }
-  resize(cssW, dpr);
+  function resize(w, d, defer = false) {
+    const r = Math.min(Math.max(1, d || 1), 2);
+    const nw = Math.max(2, Math.round(w * r)), nh = Math.max(2, Math.round(w * aspect * r));
+    if (defer) { pendingW = nw; pendingH = nh; }
+    else { pendingW = 0; pendingH = 0; cv.width = nw; cv.height = nh; }
+    S = nw / VIEW.across; CX = nw / 2; CY = nh / 2;
+  }
+  resize(cssW, dpr, deferResize);
   const depthK = (z) => VIEW.dist / (VIEW.dist - z * cosP);
   const proj = (x, y, z) => { const k = depthK(z); return [CX + x * S * k, CY + (z * sinP - y * cosP) * S * k, k]; };
-  const S0 = S, H0 = cv.height;                         // prints and blurs are made once for this size; resizes rescale them
+  const S0 = S, H0 = pendingH || cv.height;              // prints and blurs are made once for this size; resizes rescale them
   const Q = Math.min(44, Math.max(14, S0 * 1.25));      // print px per unit: near the on-screen size (a big downscale rings into halos)
   const mk = (w, h) => { const c = document.createElement('canvas'); c.width = Math.max(1, Math.ceil(w)); c.height = Math.max(1, Math.ceil(h)); return c; };
   const blurAt = (fy) => { const d = Math.max(0, Math.abs(fy - VIEW.focus) - VIEW.band / 2); return VIEW.maxBlur * (H0 / 1080) * Math.min(1, d / VIEW.ramp); };
@@ -218,6 +223,7 @@ export function createStage({ canvas, view = {}, aspect = 10 / 16, light = [-0.7
     renderFold();
   }
   function initFoldBase() {
+    ensureCanvas();
     if (!groundLayer || groundLayer.width !== cv.width || groundLayer.height !== cv.height) buildGroundLayer();
     if (foldBaseCv.width !== cv.width || foldBaseCv.height !== cv.height) {
       foldBaseCv.width = cv.width; foldBaseCv.height = cv.height;
@@ -241,6 +247,7 @@ export function createStage({ canvas, view = {}, aspect = 10 / 16, light = [-0.7
     foldCount = 0;
   }
   function renderFold() {
+    ensureCanvas();
     if (foldCount < 0 || foldBaseCv.width !== cv.width || foldBaseCv.height !== cv.height) initFoldBase();
     const stat = getSortedStatic();
     const fc = foldBaseCv.getContext('2d');
@@ -319,10 +326,12 @@ export function createStage({ canvas, view = {}, aspect = 10 / 16, light = [-0.7
     }
   }
   function renderBase() {
+    ensureCanvas();
     if (baseCv.width !== cv.width || baseCv.height !== cv.height) { baseCv.width = cv.width; baseCv.height = cv.height; }
     paint({ list: pieces.filter((p) => !p.live), target: baseCv.getContext('2d'), ground: true, quality: 'medium' }); baseOk = true;
   }
   function renderLive() {
+    ensureCanvas();
     if (!baseOk || baseCv.width !== cv.width) renderBase();
     g0.setTransform(1, 0, 0, 1, 0, 0); g0.globalAlpha = 1; g0.imageSmoothingQuality = 'low'; g0.drawImage(baseCv, 0, 0);
     if (live) { g0.save(); live(g0, t); g0.restore(); g0.setTransform(1, 0, 0, 1, 0, 0); g0.globalAlpha = 1; }
