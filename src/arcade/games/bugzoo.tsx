@@ -11,6 +11,7 @@ import { sfx } from '../lib/sfx';
 import { store } from '../lib/core';
 import { HIDDEN_DISCOVERIES } from '../universe/hiddenEnglishData';
 import './bugzoo.css';
+import { BugHunt } from './bughunt';
 
 export type Bug = { id: string; e: string; name: string; ja: string; band: 'es' | 'jhs'; bad: string; good: string; wrong: string; spot: number[];
   kind: string; anchor: string; ask: string; box: number; mystery?: string };
@@ -65,9 +66,9 @@ function shuffle<T>(a: T[]): T[] { const r = a.slice(); for (let i = r.length - 
 export const mysteryOf = (b: Bug) => (b.mystery ? HIDDEN_DISCOVERIES.find(d => d.id === b.mystery) : undefined);
 export function nameOptions(b: Bug): string[] { return shuffle([b.kind, ...shuffle(BUGS.filter(x => x.id !== b.id && x.kind !== b.kind)).slice(0, 2).map(x => x.kind)]); }
 
-function Jar({ b, free, onOpen, big }: { b: Bug; free: boolean; onOpen?: () => void; big?: boolean }) {
+export function Jar({ b, free, onOpen, big, lit, style }: { b: Bug; free: boolean; onOpen?: () => void; big?: boolean; lit?: boolean; style?: any }) {
   return (
-    <button type="button" className={'bz-jar' + (free ? ' is-free' : '') + (big ? ' is-big' : '')} onClick={onOpen} aria-label={`${b.name}${free ? ' (free!)' : ''}: ${b.bad}`}>
+    <button type="button" style={style} className={'bz-jar' + (free ? ' is-free' : '') + (big ? ' is-big' : '') + (lit ? ' is-lit' : '')} onClick={onOpen} aria-label={`${b.name}${free ? ' (free!)' : ''}${lit ? ' (sniffed in your writing!)' : ''}: ${b.bad}`}>
       <span className="bz-lid" aria-hidden="true" />
       <span className="bz-glass" aria-hidden="true">{!free && <span className="bz-critter">{b.e}</span>}{free && <span className="bz-leaf">🌿</span>}</span>
       {free && <span className="bz-flyer" aria-hidden="true">{b.e}</span>}
@@ -77,7 +78,7 @@ function Jar({ b, free, onOpen, big }: { b: Bug; free: boolean; onOpen?: () => v
 }
 
 /* one bug: spot → name → fix → free */
-function Case({ b, ctx, onDone }: { b: Bug; ctx: GameCtx; onDone: (pts: number) => void }) {
+export function Case({ b, ctx, onDone }: { b: Bug; ctx: GameCtx; onDone: (pts: number) => void }) {
   const words = b.bad.split(' ');
   const [step, setStep] = useState<'spot' | 'name' | 'fix' | 'free'>('spot');
   const [tries, setTries] = useState(0); const [pts, setPts] = useState(0); const [miss, setMiss] = useState<number | string | null>(null); const [hint, setHint] = useState(false);
@@ -121,7 +122,9 @@ export function BugZoo({ ctx }: { ctx: GameCtx }) {
   const [free, setFree] = useState<string[]>(loadFree);
   const [open, setOpen] = useState<Bug | null>(null);
   const [score, setScore] = useState(0); const [done, setDone] = useState(0);
+  const [hunt, setHunt] = useState(false);
   const shown = BUGS.filter(b => b.band === band || (band === 'es' && b.id === 'MIS-19'));
+  if (hunt) return <BugHunt ctx={ctx} onBack={() => { setHunt(false); setFree(loadFree()); }} />;
   if (open) return <div className="bz-wrap"><Case key={open.id} b={open} ctx={ctx} onDone={p => { setScore(s => s + p); setDone(d => d + 1); setFree(loadFree()); setOpen(null); }} /></div>;
   const caught = shown.filter(b => !free.includes(b.id));
   return (
@@ -134,6 +137,7 @@ export function BugZoo({ ctx }: { ctx: GameCtx }) {
         <button type="button" className={'bz-tab' + (band === 'es' ? ' is-on' : '')} onClick={() => setBand('es')}>🎒 Elementary bugs</button>
         <button type="button" className={'bz-tab' + (band === 'jhs' ? ' is-on' : '')} onClick={() => setBand('jhs')}>🏫 Junior high bugs</button>
         {caught.length > 0 && <button type="button" className="bz-go" onClick={() => setOpen(shuffle(caught)[0])}>🎲 Catch a random bug</button>}
+        <button type="button" className="bz-go is-quiet" onClick={() => setHunt(true)}>🐽 Check my own writing</button>
         {done > 0 && <button type="button" className="bz-go is-quiet" onClick={() => ctx.finish(score, done * 3, { title: 'Bug Zoo' })}>Finish 🏁</button>}
       </div>
       <div className="bz-shelf">{shown.map(b => <Jar key={b.id} b={b} free={free.includes(b.id)} onOpen={() => { sfx.good(); setOpen(b); }} />)}</div>

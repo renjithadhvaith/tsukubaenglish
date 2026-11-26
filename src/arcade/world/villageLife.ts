@@ -223,6 +223,14 @@ export function spawnTraveller(
     dur = 8.4;
   }
 
+  /* 26 Nov 2026: the bicycle and the bus no longer pop into / out of the air in the middle of the map: they ride in from
+     the nearest edge of the page, follow their path, then ride on off the other edge, at the same speed as before */
+  if (kind === 'bicycle' || kind === 'bus') {
+    const speed = buildPolyline(rawPts).total / dur;
+    const offEdge = (q: Pt): Pt => { const h = halfAt(q[1]) + 4; return [q[0] < 0 ? -h : h, q[1]]; };
+    rawPts = [offEdge(rawPts[0] as Pt), ...rawPts, offEdge(rawPts[rawPts.length - 1] as Pt)];
+    dur = buildPolyline(rawPts).total / speed;
+  }
   const poly = buildPolyline(rawPts);
   const tr: ActiveTraveller = {
     kind,

@@ -13,6 +13,7 @@ import { sfx } from '../lib/sfx';
 import { ROOT_NODES, ROOT_EDGES, ROOT_WHY } from '../data/grammarRoots';
 import { ROOT_IDEA, ROOT_DEEP } from '../data/grammarRootsWhy';
 import './grammarroots.css';
+import { BuildTree } from './buildtree';
 
 /* ---------------- the tree ---------------- */
 export const NODE = new Map(ROOT_NODES.map(n => [n.id, n]));
@@ -298,7 +299,7 @@ function Quiz({ kind, ctx, onDone }: { kind: 'detective' | 'grow'; ctx: GameCtx;
 
 /* ---------------- the game ---------------- */
 export function GrammarRoots({ ctx }: { ctx: GameCtx }) {
-  const [mode, setMode] = useState<'intro' | 'explore' | 'detective' | 'grow' | 'end'>('intro');
+  const [mode, setMode] = useState<'intro' | 'explore' | 'detective' | 'grow' | 'build' | 'end'>('intro');
   const [res, setRes] = useState<[number, number]>([0, 0]);
   if (mode === 'intro') return (
     <div className="gr-wrap"><div className="gr-intro">
@@ -310,6 +311,7 @@ export function GrammarRoots({ ctx }: { ctx: GameCtx }) {
         <button type="button" onClick={() => { sfx.good(); setMode('explore'); }}><span>🌳</span><b>Explore the tree</b><small>Tap any leaf and shrink it to its root. Great on the TV.</small></button>
         <button type="button" onClick={() => { sfx.good(); setMode('detective'); }}><span>🔍</span><b>Root Detective</b><small>Which Grade 3 root does it grow from? 6 questions.</small></button>
         <button type="button" onClick={() => { sfx.good(); setMode('grow'); }}><span>🌱</span><b>Grow It</b><small>What can grow from this sentence? 6 questions.</small></button>
+        <button type="button" onClick={() => { sfx.good(); setMode('build'); }}><span>🌸</span><b>Build-a-Tree</b><small>Plant “I like cats.” and grow your own branch up to a JHS 3 sentence.</small></button>
       </div>
       <p className="gr-small">44 patterns · 59 branches · from Renjith’s Grammar Web</p>
     </div></div>
@@ -321,6 +323,9 @@ export function GrammarRoots({ ctx }: { ctx: GameCtx }) {
       <p className="gr-lead">All grammar grows from the same roots: <b>I am Ken. · I like cats. · Do you like cats? · What do you like? · The cat is cute.</b></p>
       <button type="button" className="gr-btn is-main" onClick={() => ctx.finish(res[0], Math.max(1, res[1]), { title: 'Grammar Roots' })}>See my score ➜</button>
     </div></div>
+  );
+  if (mode === 'build') return (
+    <div className="gr-wrap"><button type="button" className="gr-btn" onClick={() => setMode('intro')}>⬅ Grammar Roots</button><BuildTree ctx={ctx} /></div>
   );
   return (
     <div className="gr-wrap">
