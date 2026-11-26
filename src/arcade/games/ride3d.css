@@ -31,5 +31,9 @@
 .rd-stop { background: color-mix(in srgb, #e53935 16%, var(--u-card)); }
 .rd-tools { justify-content: center; flex-wrap: wrap; gap: 6px; }
 @media (max-width: 520px) { .rd-mini { width: 86px; height: 86px; } .rd-b span { font-size: 11px; } }
-@media (prefers-reduced-motion: reduce) { .rd-done { animation: none; } }
+/* ⭐ stars in one row, popping in one after another (26 Nov 2026: they used to stack vertically) */
+.rd-done .rd-stars { display: flex; flex-direction: row; gap: 6px; white-space: nowrap; line-height: 1; }
+.rd-done .rd-stars i { font-style: normal; display: inline-block; animation: rd-star .45s cubic-bezier(.3, 1.6, .5, 1) both; }
+@keyframes rd-star { from { transform: scale(0) rotate(-40deg); opacity: 0; } to { transform: scale(1) rotate(0); opacity: 1; } }
+@media (prefers-reduced-motion: reduce) { .rd-done { animation: none; } .rd-done .rd-stars i { animation: none; } }
 .rd-next { display: flex; justify-content: center; }

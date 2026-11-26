@@ -10,6 +10,7 @@ import { PHONICS_DISCOVERIES_PART2 } from './hiddenEnglishPhonicsDiscoveries2';
 import { DRIVE_DEEP_DISCOVERIES } from './hiddenEnglishDriveDeepDiscoveries';
 import { GRAMMAR_DISCOVERIES } from './hiddenEnglishGrammarDiscoveries';
 import { GRAMMAR_DISCOVERIES_2 } from './hiddenEnglishGrammarDiscoveries2';
+import { GRAMMAR_DISCOVERIES_3 } from './hiddenEnglishGrammarDiscoveries3';
 
 export type UsageVerdict =
   | 'grammatically_incorrect'
@@ -1062,6 +1063,7 @@ export const HIDDEN_DISCOVERIES: readonly HiddenDiscovery[] = [
   ...DRIVE_DEEP_DISCOVERIES,
   ...GRAMMAR_DISCOVERIES,
   ...GRAMMAR_DISCOVERIES_2,
+  ...GRAMMAR_DISCOVERIES_3,
 ];
 
 export function getDiscoveryById(id: string): HiddenDiscovery | undefined {

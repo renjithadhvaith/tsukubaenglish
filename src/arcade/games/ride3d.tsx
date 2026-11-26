@@ -639,7 +639,7 @@ export function Ride3D({ ctx }: { ctx: GameCtx }) {
         {err && <div className="rd-over">{err}<br /><button className="u-btn" onClick={() => { setErr(''); setStarted(false); setTimeout(() => setStarted(true), 50); }}>🔄 Try again</button></div>}
         <MiniMap town={town} pos={pos} star={mode === 'tell' ? goal : null} path={helpPath} />
         <div className="rd-cams"><button className="rd-chip" onClick={() => setCam(c => (c === 'chase' ? 'bird' : 'chase'))}>{cam === 'chase' ? '🛩️ Bird view' : '🚲 Bike view'}</button></div>
-        {phase === 'done' && <div className="rd-done">{'⭐'.repeat(stars)}<b>{goalPlace ? goalPlace.p + ' ' + goalPlace.w : ''}</b></div>}
+        {phase === 'done' && <div className="rd-done"><span className="rd-stars" aria-label={stars + ' stars'}>{Array.from({ length: stars }, (_, i) => <i key={i} style={{ animationDelay: i * 0.15 + 's' }}>⭐</i>)}</span><b>{goalPlace ? goalPlace.p + ' ' + goalPlace.w : ''}</b></div>}
       </div>
       <div className="rd-msg">{msg || '\u00a0'}</div>
       {phase === 'done'

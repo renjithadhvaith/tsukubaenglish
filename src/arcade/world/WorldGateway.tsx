@@ -248,6 +248,31 @@ export function WorldGateway({ universeStats = null }: { universeStats?: Gateway
   const layoutName: LayoutName = layoutFor(width, projector);
   const LY = LAYOUTS[layoutName];
 
+  /* ⛶ 26 Nov 2026: full screen. The browser's full screen where it exists (tablets, laptops, the classroom TV);
+     iPhones have no full screen for a page part, so there the map fills the window instead. Esc or ✕ closes it. */
+  const fsRef = useRef<HTMLDivElement | null>(null);
+  const [fs, setFs] = useState<'off' | 'real' | 'fake'>('off');
+  useEffect(() => {
+    const onChange = () => { const d: any = document; if (!(d.fullscreenElement || d.webkitFullscreenElement)) setFs(f => (f === 'real' ? 'off' : f)); };
+    document.addEventListener('fullscreenchange', onChange); document.addEventListener('webkitfullscreenchange', onChange as any);
+    return () => { document.removeEventListener('fullscreenchange', onChange); document.removeEventListener('webkitfullscreenchange', onChange as any); };
+  }, []);
+  useEffect(() => {
+    if (fs !== 'fake') return undefined;
+    const k = (e: KeyboardEvent) => { if (e.key === 'Escape') setFs('off'); };
+    window.addEventListener('keydown', k); document.documentElement.classList.add('wg-fs-lock');
+    return () => { window.removeEventListener('keydown', k); document.documentElement.classList.remove('wg-fs-lock'); };
+  }, [fs]);
+  const toggleFs = () => {
+    const el: any = fsRef.current, d: any = document;
+    if (fs === 'real') { try { (d.exitFullscreen || d.webkitExitFullscreen)?.call(d); } catch { /* ignore */ } setFs('off'); return; }
+    if (fs === 'fake') { setFs('off'); return; }
+    const req = el && (el.requestFullscreen || el.webkitRequestFullscreen);
+    if (req) {
+      try { const p = req.call(el); setFs('real'); if (p && p.catch) p.catch(() => setFs('fake')); } catch { setFs('fake'); }
+    } else setFs('fake');
+  };
+
   /* ---------- season cycling & selection, Gama-chan */
   const initSeasonRef = useRef<{ season: Season; mode: SeasonMode } | null>(null);
   if (!initSeasonRef.current) {
@@ -1059,6 +1084,8 @@ export function WorldGateway({ universeStats = null }: { universeStats?: Gateway
   const wordsHidden = introPhase === 'world';
 
   return (
+    <div ref={fsRef} className={'wg-fs' + (fs !== 'off' ? ' is-full' : '') + (fs === 'fake' ? ' is-fake' : '')} data-testid="wg-fs"
+      style={{ ['--wg-aspect' as any]: String(LY.aspect) }}>
     <section
       ref={rootRef}
       className={`wg-root wg-${layoutName} wg-season-${season}${projector ? ' wg-projector' : ''}${dark ? ' wg-dusk' : ''}${focusId ? ' has-focus' : ''}`}
@@ -1093,6 +1120,10 @@ export function WorldGateway({ universeStats = null }: { universeStats?: Gateway
         </header>
 
         <div className="wg-book">
+          <button type="button" className="wg-fsbtn" data-testid="wg-fullscreen" onClick={toggleFs} aria-pressed={fs !== 'off'}
+            aria-label={fs !== 'off' ? 'Close full screen' : 'Full screen'} title={fs !== 'off' ? 'Close full screen (Esc)' : 'Full screen'}>
+            <span aria-hidden="true">{fs !== 'off' ? '✕' : '⛶'}</span> <span className="wg-fsbtn-t">{fs !== 'off' ? <Bil t={{ en: 'Close', ja: 'もどる' }} /> : <Bil t={{ en: 'Full screen', ja: '全画面' }} />}</span>
+          </button>
           <div className={'wg-map' + (noCanvas ? ' is-plain' : '')} style={{ aspectRatio: `1 / ${LY.aspect}` }}>
             <canvas ref={canvasRef} className="wg-canvas" aria-hidden="true" onPointerUp={onMapTap} onPointerMove={onMapMove} />
 
@@ -1251,6 +1282,7 @@ export function WorldGateway({ universeStats = null }: { universeStats?: Gateway
         </div>
       </div>
     </section>
+    </div>
   );
 }
 
