@@ -40,6 +40,7 @@ startAppMode();
 import { startJuice } from '../lib/juice';
 startJuice(); /* ✨ Juice Pack + 🎛️ knob settings (guarded: does nothing on the server) */
 import { TYPE_GAMES } from './typegames';
+import { GRAMMAR_PLAY_GAMES } from './grammarplay';
 /* Fun Zone games are NOT copied in here: pages/play.tsx looks them up in FUN_UNIT_GAMES when a game opens.
    (Copying them while modules load gave an empty list in the published build → "Game not found", Nov 2026.) */
 import { CLASSIC_GAMES } from './classics';
@@ -1528,6 +1529,7 @@ export const SENTENCE_GAMES: Record<string, (p: { ctx: GameCtx }) => any> = {
   ...SLIP_GAMES,
   ...ACTIVITY_GAMES,
   ...TYPE_GAMES,
+  ...GRAMMAR_PLAY_GAMES,
   ...CLASSIC_GAMES,
   livequiz: LiveHost,
   trace: LetterTrace, bubbles: BubbleLetters, picletters: PictureLetters, showdown: LetterShowdown,
