@@ -8,6 +8,7 @@ import { DRIVE_HIDDEN_DISCOVERIES } from './hiddenEnglishDriveDiscoveries';
 import { PHONICS_DISCOVERIES_PART1 } from './hiddenEnglishPhonicsDiscoveries';
 import { PHONICS_DISCOVERIES_PART2 } from './hiddenEnglishPhonicsDiscoveries2';
 import { DRIVE_DEEP_DISCOVERIES } from './hiddenEnglishDriveDeepDiscoveries';
+import { GRAMMAR_DISCOVERIES } from './hiddenEnglishGrammarDiscoveries';
 
 export type UsageVerdict =
   | 'grammatically_incorrect'
@@ -50,7 +51,15 @@ export type HiddenTheme =
   | 'Onset & Rime'
   | 'Spelling Patterns'
   | 'Word Structure'
-  | 'Pronunciation & Listening';
+  | 'Pronunciation & Listening'
+  /* 26 Nov 2026: grammar expansion #85–#108 */
+  | 'Tense & Time'
+  | 'Modals & Certainty'
+  | 'Verb Patterns'
+  | 'Comparison & Adjectives'
+  | 'Passive & Doers'
+  | 'Clauses & Questions'
+  | 'Quantity & Time Words';
 
 export type ChallengeKind =
   | 'compare_natural'
@@ -1048,6 +1057,7 @@ export const HIDDEN_DISCOVERIES: readonly HiddenDiscovery[] = [
   ...PHONICS_DISCOVERIES_PART1,
   ...PHONICS_DISCOVERIES_PART2,
   ...DRIVE_DEEP_DISCOVERIES,
+  ...GRAMMAR_DISCOVERIES,
 ];
 
 export function getDiscoveryById(id: string): HiddenDiscovery | undefined {

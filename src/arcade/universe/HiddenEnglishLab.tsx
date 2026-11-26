@@ -45,6 +45,13 @@ const THEMES: Array<HiddenTheme | 'ALL'> = [
   'Context & Pragmatics',
   'Collocations & Verbs',
   'Regional Variation',
+  'Tense & Time',
+  'Modals & Certainty',
+  'Verb Patterns',
+  'Comparison & Adjectives',
+  'Passive & Doers',
+  'Clauses & Questions',
+  'Quantity & Time Words',
 ];
 
 const VERDICTS: Array<UsageVerdict | 'ALL'> = [
