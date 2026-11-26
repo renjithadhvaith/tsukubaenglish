@@ -349,3 +349,7 @@ html:not(.ua-juice) .wg-root[data-ready="1"] .wg-scene { animation: wg-fade .25s
 html.wg-fs-lock, html.wg-fs-lock body { overflow: hidden; }
 @media (max-width: 520px) { .wg-fsbtn-t { display: none; } }
 @media print { .wg-fsbtn { display: none; } }
+
+/* 💬 26 Nov 2026: Gama-chan's bubble is quiet until he talks (tap him, or choose a place); it simply fades, no flip */
+.wg-root .wg-bubble.is-quiet { visibility: hidden !important; opacity: 0 !important; pointer-events: none; }
+.wg-root .wg-bubble.is-talking, html.ua-juice .wg-root .wg-bubble.is-talking { animation: wg-bubble-up .22s ease-out both !important; }

@@ -33,7 +33,7 @@ import {
   type Bi, type DestId, type Destination, type GatewayAction, type GatewayFacts,
 } from './gatewayDestinations';
 import {
-  LAYOUTS, fallsZ, fracOf, riverXAt, gamaSpot, gamaViewFor, landmarkAt, layoutFor, nodeAt, pathLines, riverLine, routeBetween, signAnchor, worldAt,
+  LAYOUTS, fallsZ, fracOf, gamaSpot, gamaViewFor, landmarkAt, layoutFor, nodeAt, pathLines, riverLine, routeBetween, signAnchor, worldAt,
   type LayoutName, type Pt, type WorldLayout,
 } from './worldLayout';
 import { GatewaySound, type SoundState } from './gatewaySound';
@@ -209,6 +209,9 @@ type Scene = {
   kick: () => void; draw: () => void; taps: { x: number; z: number; t: number }[]; dead: boolean;
 };
 
+/** scratch layer for the masked river water (one per page) */
+let waterCv: HTMLCanvasElement | null = null;
+
 export function WorldGateway({ universeStats = null }: { universeStats?: GatewayFacts['universe'] }) {
   const L = useLocks(); const pv = useStudentPreview();
   const tv = useHtmlState(() => document.documentElement.classList.contains('ua-tv'));
@@ -285,6 +288,12 @@ export function WorldGateway({ universeStats = null }: { universeStats?: Gateway
   const seasonHello = SEASON_META[season].hello;
 
   const [sel, setSel] = useState<DestId | null>(null);
+  /* 💬 26 Nov 2026: Gama-chan's bubble is quiet until he has something to say: tap him (it fades in, then away after
+     ~8 s), or he talks about a place you chose. No flip pop. */
+  const [talk, setTalk] = useState(false);
+  const talkTimer = useRef<number | null>(null);
+  const sayNow = (ms = 0) => { setTalk(true); if (talkTimer.current) window.clearTimeout(talkTimer.current); talkTimer.current = ms ? window.setTimeout(() => setTalk(false), ms) : null; };
+  useEffect(() => () => { if (talkTimer.current) window.clearTimeout(talkTimer.current); }, []);
   const [hover, setHover] = useState<DestId | null>(null);
   const [gamaAt, setGamaAt] = useState<DestId>('home');
   const [line, setLine] = useState<Bi>(() => SEASON_META[initSeasonRef.current!.season].hello);
@@ -575,10 +584,20 @@ export function WorldGateway({ universeStats = null }: { universeStats?: Gateway
       S.under = (g: CanvasRenderingContext2D) => drawGround(S, g, highlightRef.current);
       S.live = (g: CanvasRenderingContext2D, t: number) => {
         if (!calmRef.current && !S.folding()) {
-          drawRipples(S, g, t, LY);
+          /* water (ripples, the koi) is drawn on a scratch layer and cut out wherever a house, tree or stone stands,
+             so it never shows through things in front of the river (26 Nov 2026) */
+          const mask = S.pieceMask ? S.pieceMask() : null;
+          if (mask) {
+            const sc2: HTMLCanvasElement = (waterCv ||= document.createElement('canvas'));
+            if (sc2.width !== g.canvas.width || sc2.height !== g.canvas.height) { sc2.width = g.canvas.width; sc2.height = g.canvas.height; }
+            const wg = sc2.getContext('2d')!; wg.setTransform(1, 0, 0, 1, 0, 0); wg.globalCompositeOperation = 'source-over'; wg.clearRect(0, 0, sc2.width, sc2.height);
+            drawRipples(S, wg, t, LY); drawKoi(S, wg, t, LY, season);
+            wg.globalCompositeOperation = 'destination-out'; wg.drawImage(mask, 0, 0); wg.globalCompositeOperation = 'source-over';
+            g.drawImage(sc2, 0, 0);
+          } else { drawRipples(S, g, t, LY); drawKoi(S, g, t, LY, season); }
           if (season !== 'winter') drawBirds(S, g, t, LY);
           drawSeasonLife(S, g, t, LY, season, mood);
-          drawWaterLife(S, g, t, LY, season, mood);
+          drawShootingStar(S, g, t, mood);
           drawVillageLife(S, g, LY, scene.life, mood);
         }
         drawTaps(S, g, t, scene);
@@ -894,7 +913,7 @@ export function WorldGateway({ universeStats = null }: { universeStats?: Gateway
     arrivedRef.current = true;
     const d = byIdRef.current[id];
     setWalking(false); setGamaAt(id); setGamaPos(gamaSpot(LY, id));
-    setLine(d?.locked ? CLOSED : destMeta(id).gama);
+    setLine(d?.locked ? CLOSED : destMeta(id).gama); sayNow();
     const sc = sceneRef.current;
     if (sc) {
       sc.walk = null;
@@ -962,7 +981,7 @@ export function WorldGateway({ universeStats = null }: { universeStats?: Gateway
     const i = DEST_IDS.indexOf(id); let n = -1;
     if (e.key === 'ArrowRight' || e.key === 'ArrowDown') n = (i + 1) % DEST_IDS.length;
     else if (e.key === 'ArrowLeft' || e.key === 'ArrowUp') n = (i - 1 + DEST_IDS.length) % DEST_IDS.length;
-    else if (e.key === 'Escape') { setSel(null); setLine(seasonHello); return; }
+    else if (e.key === 'Escape') { setSel(null); setLine(seasonHello); setTalk(false); return; }
     if (n < 0) return;
     e.preventDefault(); btnRefs.current[DEST_IDS[n] as DestId]?.focus();
   };
@@ -996,6 +1015,10 @@ export function WorldGateway({ universeStats = null }: { universeStats?: Gateway
     if (calmRef.current) return;
     const f = frameFrac(e); if (!f) return;
     const sc = sceneRef.current; if (!sc) return;
+    {
+      const gp = sc.gama ? [sc.gama.x, sc.gama.z] : gamaPos, at = fracOf(LY, gp[0], 1.1, gp[1]);
+      if (Math.abs(f[0] - at[0]) < 0.045 && Math.abs(f[1] - at[1]) < 0.075) { setLine(sel ? line : seasonHello); sayNow(8000); return; }
+    }
     const out = sc.tapAt(f[0], f[1]);
     if (out?.triggered === 'river') {
       const [x, z] = worldAt(LY, f[0], f[1]);
@@ -1153,7 +1176,7 @@ export function WorldGateway({ universeStats = null }: { universeStats?: Gateway
             </div>
 
             {line.en && !walking && (
-              <div ref={bubbleRef} className={'wg-bubble' + bubbleSide} style={{ left: pct(bubbleAt[0]), top: pct(bubbleAt[1]) }} data-testid="wg-gama" data-at={gamaAt} aria-hidden={wordsHidden}>
+              <div ref={bubbleRef} className={'wg-bubble' + bubbleSide + (talk ? ' is-talking' : ' is-quiet')} style={{ left: pct(bubbleAt[0]), top: pct(bubbleAt[1]) }} data-testid="wg-gama" data-at={gamaAt} aria-hidden={wordsHidden || !talk}>
                 <span className="wg-bubble-who" aria-hidden="true">🐸</span> <span role="status" aria-live="polite"><Bil t={line} /></span>
               </div>
             )}
@@ -1239,7 +1262,7 @@ export function WorldGateway({ universeStats = null }: { universeStats?: Gateway
                     ⏩ <span lang="en">Skip walk</span>
                   </button>
                 )}
-                <button type="button" className="u-btn wg-close" onClick={() => { setSel(null); setLine(seasonHello); btnRefs.current[D.id]?.focus(); }} aria-label="Close the signboard">✕</button>
+                <button type="button" className="u-btn wg-close" onClick={() => { setSel(null); setLine(seasonHello); setTalk(false); btnRefs.current[D.id]?.focus(); }} aria-label="Close the signboard">✕</button>
               </div>
               {walking && (
                 <p className="wg-onway" data-testid="wg-on-the-way" role="status">
@@ -1613,26 +1636,10 @@ function hash01(n: number): number {
   return s - Math.floor(s);
 }
 
-/**
- * 💧🐟🌠 26 Nov 2026, a little more life (all pure functions of t, ~30 strokes, nothing kept between frames):
- * drops stream down the waterfall and spray puffs at its foot; now and then a koi leaps out of the pond at Learning
- * Rivers with a splash (not in winter: the pond is icy); at dusk a shooting star sometimes crosses the sky.
- */
-function drawWaterLife(S: any, g: CanvasRenderingContext2D, t: number, LY: any, season: Season, mood: string) {
-  const W = S.canvas.width, H = S.canvas.height, unit = W / S.view.across;
-  /* the waterfall: falling streaks + spray */
-  const fz = fallsZ(LY), fx = riverXAt(LY, fz), h = 3.3 * LY.peaks.s + 0.6;
-  g.lineCap = 'round'; g.strokeStyle = 'rgba(255,255,255,0.75)'; g.lineWidth = Math.max(1, unit * 0.07);
-  g.beginPath();
-  for (let i = 0; i < 9; i++) {
-    const u = (hash01(i + 300) + t * (0.7 + hash01(i + 310) * 0.4)) % 1, x = fx + (hash01(i + 320) - 0.5) * 1.0, y = h - 0.75 - u * (h - 1.1);
-    const [ax, ay] = S.proj(x, y, fz), [bx, by] = S.proj(x, y - 0.38, fz); g.moveTo(ax, ay); g.lineTo(bx, by);
-  }
-  g.stroke();
-  for (let i = 0; i < 5; i++) {
-    const p = (hash01(i + 330) + t * 0.55) % 1, x = fx + (hash01(i + 340) - 0.5) * 1.6, [sx, sy, k] = S.proj(x, 0.25 + p * 0.55, fz + 0.2);
-    g.fillStyle = `rgba(255,255,255,${(0.45 * (1 - p)).toFixed(3)})`; g.beginPath(); g.arc(sx, sy, Math.max(1.5, unit * k * (0.18 + p * 0.3)), 0, Math.PI * 2); g.fill();
-  }
+/** 🐟 26 Nov 2026: now and then a koi leaps out of the pond at Learning Rivers with a splash (not in winter: the pond is
+ * icy). Pure function of t. Drawn on the water layer, so houses and stones in front hide it. */
+function drawKoi(S: any, g: CanvasRenderingContext2D, t: number, LY: any, season: Season) {
+  const unit = S.canvas.width / S.view.across;
   /* a koi leaps out of the pond (one jump about every 17 s, 1.3 s long) */
   if (season !== 'winter') {
     const period = 17, c = Math.floor(t / period), u = (t - c * period) / 1.3;
@@ -1650,6 +1657,11 @@ function drawWaterLife(S: any, g: CanvasRenderingContext2D, t: number, LY: any, 
       if (u < 0.35) ring(cx - 0.9 * dir, 1 - u / 0.35);
     } else if (u > 1 && u < 1.6) ring(cx + 0.9 * dir, 1 - (u - 1) / 0.6);
   }
+}
+
+/** 🌠 26 Nov 2026: at dusk a shooting star sometimes crosses the sky (about every 23 s, 0.9 s long). */
+function drawShootingStar(S: any, g: CanvasRenderingContext2D, t: number, mood: string) {
+  const W = S.canvas.width, H = S.canvas.height, unit = W / S.view.across;
   /* a shooting star at dusk (about every 23 s, 0.9 s long) */
   if (mood === 'dusk') {
     const period = 23, c = Math.floor(t / period), u = (t - c * period) / 0.9;

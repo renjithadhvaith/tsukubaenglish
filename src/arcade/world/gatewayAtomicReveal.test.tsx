@@ -294,7 +294,9 @@ describe('📖 World Gateway — Closed-Book Readiness Gate & Pop-Up Intro Order
     for (const id of DEST_IDS) {
       expect((screen.getByTestId('wg-isle-' + id) as HTMLButtonElement).tabIndex).toBe(0);
     }
-    expect(screen.getByTestId('wg-gama').getAttribute('aria-hidden')).toBe('false');
+    /* 26 Nov 2026: Gama-chan's bubble stays quiet after the intro; it appears when you tap him or choose a place */
+    expect(screen.getByTestId('wg-gama').getAttribute('aria-hidden')).toBe('true');
+    expect(screen.getByTestId('wg-gama').className).toContain('is-quiet');
     expect(screen.getByTestId('wg-gama').textContent).toContain('Where shall we go?');
 
     // Step to INTRO_TOTAL: intro finishes cleanly with locked places still folded flat
@@ -387,7 +389,9 @@ describe('📖 World Gateway — Closed-Book Readiness Gate & Pop-Up Intro Order
     for (const id of DEST_IDS) {
       expect((screen.getByTestId('wg-isle-' + id) as HTMLButtonElement).tabIndex).toBe(0);
     }
-    expect(screen.getByTestId('wg-gama').getAttribute('aria-hidden')).toBe('false');
+    /* 26 Nov 2026: Gama-chan's bubble stays quiet after the intro; it appears when you tap him or choose a place */
+    expect(screen.getByTestId('wg-gama').getAttribute('aria-hidden')).toBe('true');
+    expect(screen.getByTestId('wg-gama').className).toContain('is-quiet');
   });
 
   it('1d: Effects off (`html:not(.ua-juice)`) skips the intro and shows the instant standing world', async () => {
