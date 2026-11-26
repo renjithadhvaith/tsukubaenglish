@@ -688,7 +688,7 @@ export function Ride3D({ ctx }: { ctx: GameCtx }) {
       {phase === 'done'
         ? <div className="rd-next"><button className="u-btn u-main u-big-btn" onClick={nextRound}>{round + 1 >= ROUNDS ? '🏁 Finish' : '➡️ Next place'}</button></div>
         : side
-          ? <div className="rd-pad rd-side"><button className="u-btn rd-b" disabled={busy} onClick={() => chooseSide('left')}>👈 On my left</button><button className="u-btn rd-b" disabled={busy} onClick={() => chooseSide('right')}>On my right 👉</button></div>
+          ? <div className="rd-pad rd-side"><button className="u-btn rd-b" disabled={busy} onClick={() => chooseSide('left')}>👈<span>On my left</span></button><button className="u-btn rd-b" disabled={busy} onClick={() => chooseSide('right')}>👉<span>On my right</span></button></div>
           : <div className="rd-pad">
               <button className="u-btn rd-b" disabled={busy} onClick={() => doAct('L')}>⬅️<span>Turn left</span></button>
               <button className="u-btn rd-b rd-go" disabled={busy} onClick={() => doAct('S')}>⬆️<span>Go straight</span></button>

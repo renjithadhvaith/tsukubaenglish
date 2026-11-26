@@ -514,6 +514,12 @@ export function buildWorld(S, L, { mood = 'day', season = 'spring', locked = {},
   // 🏠 Home: Tsunagi's thatched farmhouse, a little red torii, a seasonal farmhouse tree, paddy scarecrow, Tsunagi
   add(() => {
     r = P2.rng(21); const [hx, hz] = at.home;
+    /* 26 Nov 2026: the farmhouse tree never stands in the river (on a phone the river runs close past the house):
+       keep its trunk clear of the water's rim, on the bank away from the house if there is no room beside it */
+    const htz = hz - 0.2, hrx = riverX0(L, htz), hfz = fallsZ(L);
+    const hClear = 2.7 * Math.max(0.28, Math.min(1, 0.28 + (htz - hfz) / 9)) + 1.2;
+    let htx = hx - 5.6;
+    if (Math.abs(htx - hrx) < hClear) htx = hrx + hClear <= hx - 3.4 && htx > hrx ? hrx + hClear : hrx - hClear;
     place(P2.drawnPiece((g, ink) => {
       g.fillStyle = ink(C.plaster); D.rect(g, -2.2, 0, 4.4, 1.9, 0.05);
       g.fillStyle = ink(C.timber); D.rect(g, -2.3, 0, 0.22, 2.0); D.rect(g, 2.08, 0, 0.22, 2.0); D.rect(g, -0.1, 0, 0.2, 1.9); D.rect(g, -2.3, 1.75, 4.6, 0.2);
@@ -537,14 +543,14 @@ export function buildWorld(S, L, { mood = 'day', season = 'spring', locked = {},
       if (isWinter) { g.fillStyle = ink('#faf8f4'); D.rect(g, -1.62, 2.76, 3.24, 0.16, 0.07); }
     }, { w: 3.6, h: 3.05, name: 'torii' }), hx + 3.4, hz - 0.4, { ...G('home'), yaw: 0.3, layer: 'buildings' });
     if (isWinter) {
-      place(bareTreePiece(r, 4.4, 5.8, { berries: C.persimmon }), hx - 5.6, hz - 0.2, { ...G('home'), sway: 0.35, layer: 'trees' });
+      place(bareTreePiece(r, 4.4, 5.8, { berries: C.persimmon }), htx, htz, { ...G('home'), sway: 0.35, layer: 'trees' });
     } else if (isSpring) {
-      place([crown(r, 4.6, 6), paintCrown({ leaf: '#f3b2c6', accents: ['#fcd7e3', '#e58aa8'], bark: '#5a3a2e' })], hx - 5.6, hz - 0.2, { ...G('home'), sway: 0.6, slotted: true, layer: 'trees' });
+      place([crown(r, 4.6, 6), paintCrown({ leaf: '#f3b2c6', accents: ['#fcd7e3', '#e58aa8'], bark: '#5a3a2e' })], htx, htz, { ...G('home'), sway: 0.6, slotted: true, layer: 'trees' });
     } else if (isSummer) {
-      place([crown(r, 4.6, 6), paintCrown({ leaf: '#4c8845', accents: ['#3a7236', '#6da858'] })], hx - 5.6, hz - 0.2, { ...G('home'), sway: 0.6, slotted: true, layer: 'trees' });
+      place([crown(r, 4.6, 6), paintCrown({ leaf: '#4c8845', accents: ['#3a7236', '#6da858'] })], htx, htz, { ...G('home'), sway: 0.6, slotted: true, layer: 'trees' });
     } else {
       // Autumn: persimmons ripe on the farmhouse tree
-      place([crown(r, 4.6, 6), paintCrown({ leaf: '#8a9446', accents: ['#6f7e3c', '#b4a248'], fruit: C.persimmon })], hx - 5.6, hz - 0.2, { ...G('home'), sway: 0.6, slotted: true, layer: 'trees' });
+      place([crown(r, 4.6, 6), paintCrown({ leaf: '#8a9446', accents: ['#6f7e3c', '#b4a248'], fruit: C.persimmon })], htx, htz, { ...G('home'), sway: 0.6, slotted: true, layer: 'trees' });
     }
     place(P2.drawnPiece((g, ink) => {
       g.fillStyle = ink(C.bark); D.rect(g, -0.1, 0, 0.2, 2.2); D.rect(g, -0.95, 1.3, 1.9, 0.18);
