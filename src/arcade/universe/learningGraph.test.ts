@@ -134,14 +134,14 @@ describe('🌌 Tsukuba Learning Universe — Learning Brain & Linguistic Validat
     expect(g5u6.activities.map((a) => a.gameId)).toContain('papercomic');
   });
 
-  it('expands Hidden English to 108 unique discoveries (14 core + 18 Drive + 36 Phonics + 16 Deep Drive + 24 Grammar) with full provenance, categories & preserved reviewStatus', () => {
-    expect(HIDDEN_DISCOVERIES.length).toBe(108);
+  it('expands Hidden English to 132 unique discoveries (14 core + 18 Drive + 36 Phonics + 16 Deep Drive + 48 Grammar) with full provenance, categories & preserved reviewStatus', () => {
+    expect(HIDDEN_DISCOVERIES.length).toBe(132);
 
-    // Unique IDs & numbers 1..108
+    // Unique IDs & numbers 1..132
     const ids = new Set(HIDDEN_DISCOVERIES.map((d) => d.id));
     const nums = new Set(HIDDEN_DISCOVERIES.map((d) => d.number));
-    expect(ids.size).toBe(108);
-    expect(nums.size).toBe(108);
+    expect(ids.size).toBe(132);
+    expect(nums.size).toBe(132);
 
     // All Explorer Categories are populated (zero empty categories)
     for (const cat of EXPLORER_CATEGORIES) {

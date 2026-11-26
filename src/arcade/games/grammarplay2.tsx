@@ -10,6 +10,7 @@ import type { GameCtx } from './types';
 import { say } from '../lib/speech';
 import { sfx } from '../lib/sfx';
 import { GRAMMAR_DISCOVERIES } from '../universe/hiddenEnglishGrammarDiscoveries';
+import { GRAMMAR_DISCOVERIES_2 } from '../universe/hiddenEnglishGrammarDiscoveries2';
 import './grammarplay.css';
 
 function shuffle<T>(a: T[]): T[] { const r = a.slice(); for (let i = r.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); const t = r[i]; r[i] = r[j]; r[j] = t; } return r; }
@@ -45,7 +46,7 @@ const optCls = (shown: boolean, best: boolean, mine: boolean) => 'gp-sent' + (sh
 
 /* ============================================================ 🕵️ Grammar Detective */
 export function detectiveCases(n = 4) {
-  const cases = GRAMMAR_DISCOVERIES.filter(d => d.thinkOptions?.some(o => o.isBest) && d.transferOptions?.some(o => o.isBest));
+  const cases = [...GRAMMAR_DISCOVERIES, ...GRAMMAR_DISCOVERIES_2].filter(d => d.thinkOptions?.some(o => o.isBest) && d.transferOptions?.some(o => o.isBest));
   const p = routeParts(); const here = (d: any) => (d.relatedUnits || []).some((u: any) => u.gid === p[0] && (!p[1] || u.uid === p[1]));
   const mine = shuffle(cases.filter(here)), rest = shuffle(cases.filter(d => !here(d)));
   return [...mine, ...rest].slice(0, n);
