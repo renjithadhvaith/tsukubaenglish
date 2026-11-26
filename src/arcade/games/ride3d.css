@@ -37,3 +37,8 @@
 @keyframes rd-star { from { transform: scale(0) rotate(-40deg); opacity: 0; } to { transform: scale(1) rotate(0); opacity: 1; } }
 @media (prefers-reduced-motion: reduce) { .rd-done { animation: none; } .rd-done .rd-stars i { animation: none; } }
 .rd-next { display: flex; justify-content: center; }
+
+/* 🎬 a soft fade between rides (26 Nov 2026) */
+.rd-blink canvas { animation: rd-blink .55s ease-out; }
+@keyframes rd-blink { 0% { opacity: 0; filter: blur(6px); } 100% { opacity: 1; filter: none; } }
+@media (prefers-reduced-motion: reduce) { .rd-blink canvas { animation: none; } }

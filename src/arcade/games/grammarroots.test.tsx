@@ -59,3 +59,12 @@ describe('🌳 the game', () => {
     fireEvent.click(screen.getByText(/See my score/)); expect(c.finish).toHaveBeenCalledWith(expect.any(Number), 6, { title: 'Grammar Roots' });
   });
 });
+
+describe('🧠 linguist notes', () => {
+  it('every pattern has a big idea and a picture, every branch has a note', async () => {
+    const { ROOT_IDEA, ROOT_DEEP } = await import('../data/grammarRootsWhy');
+    for (const n of ROOT_NODES) { expect(ROOT_IDEA[String(n.id)]?.idea.length, String(n.id)).toBeGreaterThan(60); expect(ROOT_IDEA[String(n.id)]?.pic.length).toBeGreaterThan(20); }
+    for (const [c, p] of ROOT_EDGES) expect(ROOT_DEEP[c + '>' + p]?.length, c + '>' + p).toBeGreaterThan(60);
+    expect(Object.keys(ROOT_DEEP)).toHaveLength(59);
+  });
+});

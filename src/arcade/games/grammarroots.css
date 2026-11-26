@@ -122,3 +122,12 @@
 @keyframes gr-fall { 0% { transform: translate(0, -10px) rotate(0); opacity: 0; } 15% { opacity: 1; } 100% { transform: translate(40px, 120px) rotate(200deg); opacity: 0; } }
 @media (prefers-reduced-motion: reduce) { .gr-wrap * { animation: none !important; transition: none !important; } .gr-wrap .gr-w.is-gone { display: none; } }
 @media (max-width: 600px) { .gr-wrap .gr-stage { position: static; } .gr-wrap .gr-why { margin-left: 12px; } .gr-wrap .gr-ladder li > button { grid-template-columns: 1fr; } .gr-wrap .gr-lg { grid-row: auto; } }
+
+/* 🧠 linguist's notes (26 Nov 2026) */
+.gr-wrap .gr-deep { margin: 6px 0; padding: 9px 12px; border-radius: 14px; background: #eef6ff; border-left: 5px solid #5b8fd6; font-size: 1rem; line-height: 1.5; animation: gr-fade .5s .45s both; }
+.gr-wrap .gr-idea { margin: 6px 0; padding: 6px 12px; border-radius: 14px; background: #f6f1ff; border: 2px solid #e3d8fb; }
+.gr-wrap .gr-idea summary { cursor: pointer; font-weight: 700; }
+.gr-wrap .gr-idea p { margin: 6px 0; line-height: 1.5; }
+.gr-wrap .gr-pic { font-style: italic; }
+.gr-wrap .gr-why p { margin: 2px 0; }
+.gr-wrap .gr-why .gr-deep { font-size: .9rem; animation: none; }
