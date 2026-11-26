@@ -68,6 +68,8 @@ const TALL: typeof WIDE = {
 
 /** the river as a smooth line ({ pts, dist }) */
 export const riverLine = (L: Pick<WorldLayout, 'riverCtrl'>) => pathLine(L.riverCtrl, { step: 0.4 });
+/** 💧 where the waterfall stands (26 Nov 2026): just in front of the near hills (peaks.z + 2.4 and + 3.8), on the river line. The river is born here. */
+export const fallsZ = (L: Pick<WorldLayout, 'peaks'>) => L.peaks.z + 4.3;
 
 /** the river's x at depth z (its points run down the page, so z rises along it) */
 export function riverXAt(L: Pick<WorldLayout, 'riverCtrl'>, z: number): number {

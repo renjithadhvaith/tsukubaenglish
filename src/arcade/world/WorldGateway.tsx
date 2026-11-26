@@ -33,7 +33,7 @@ import {
   type Bi, type DestId, type Destination, type GatewayAction, type GatewayFacts,
 } from './gatewayDestinations';
 import {
-  LAYOUTS, fracOf, gamaSpot, gamaViewFor, landmarkAt, layoutFor, nodeAt, pathLines, riverLine, routeBetween, signAnchor, worldAt,
+  LAYOUTS, fallsZ, fracOf, riverXAt, gamaSpot, gamaViewFor, landmarkAt, layoutFor, nodeAt, pathLines, riverLine, routeBetween, signAnchor, worldAt,
   type LayoutName, type Pt, type WorldLayout,
 } from './worldLayout';
 import { GatewaySound, type SoundState } from './gatewaySound';
@@ -578,6 +578,7 @@ export function WorldGateway({ universeStats = null }: { universeStats?: Gateway
           drawRipples(S, g, t, LY);
           if (season !== 'winter') drawBirds(S, g, t, LY);
           drawSeasonLife(S, g, t, LY, season, mood);
+          drawWaterLife(S, g, t, LY, season, mood);
           drawVillageLife(S, g, LY, scene.life, mood);
         }
         drawTaps(S, g, t, scene);
@@ -1475,7 +1476,8 @@ export function stepIntroDance(sc: Pick<Scene, 'gama' | 'tsunagi'>, route: Intro
 /** the live layer: cream ripple slivers drifting down the river (batched into 3 alpha passes over the cached world, ~30 fps) */
 const RIPPLE_STYLES = ['rgba(246,238,216,0.30)', 'rgba(246,238,216,0.44)', 'rgba(246,238,216,0.57)'] as const;
 function drawRipples(S: any, g: CanvasRenderingContext2D, t: number, LY: any) {
-  const pts: Pt[] = (S._river ||= riverLine(LY).pts);
+  /* 26 Nov 2026: ripples only below the waterfall, where the river is born (nothing flows on the hill above it) */
+  const pts: Pt[] = (S._river ||= riverLine(LY).pts.filter((p: Pt) => p[1] >= fallsZ(LY) + 0.6));
   const unit = S.canvas.width / S.view.across;
   g.lineCap = 'round';
   g.lineWidth = Math.max(1, unit * 0.09);
@@ -1609,6 +1611,55 @@ function getFireflySprite(): HTMLCanvasElement {
 function hash01(n: number): number {
   const s = Math.sin(n * 127.1 + 311.7) * 43758.5453;
   return s - Math.floor(s);
+}
+
+/**
+ * 💧🐟🌠 26 Nov 2026, a little more life (all pure functions of t, ~30 strokes, nothing kept between frames):
+ * drops stream down the waterfall and spray puffs at its foot; now and then a koi leaps out of the pond at Learning
+ * Rivers with a splash (not in winter: the pond is icy); at dusk a shooting star sometimes crosses the sky.
+ */
+function drawWaterLife(S: any, g: CanvasRenderingContext2D, t: number, LY: any, season: Season, mood: string) {
+  const W = S.canvas.width, H = S.canvas.height, unit = W / S.view.across;
+  /* the waterfall: falling streaks + spray */
+  const fz = fallsZ(LY), fx = riverXAt(LY, fz), h = 3.3 * LY.peaks.s + 0.6;
+  g.lineCap = 'round'; g.strokeStyle = 'rgba(255,255,255,0.75)'; g.lineWidth = Math.max(1, unit * 0.07);
+  g.beginPath();
+  for (let i = 0; i < 9; i++) {
+    const u = (hash01(i + 300) + t * (0.7 + hash01(i + 310) * 0.4)) % 1, x = fx + (hash01(i + 320) - 0.5) * 1.0, y = h - 0.75 - u * (h - 1.1);
+    const [ax, ay] = S.proj(x, y, fz), [bx, by] = S.proj(x, y - 0.38, fz); g.moveTo(ax, ay); g.lineTo(bx, by);
+  }
+  g.stroke();
+  for (let i = 0; i < 5; i++) {
+    const p = (hash01(i + 330) + t * 0.55) % 1, x = fx + (hash01(i + 340) - 0.5) * 1.6, [sx, sy, k] = S.proj(x, 0.25 + p * 0.55, fz + 0.2);
+    g.fillStyle = `rgba(255,255,255,${(0.45 * (1 - p)).toFixed(3)})`; g.beginPath(); g.arc(sx, sy, Math.max(1.5, unit * k * (0.18 + p * 0.3)), 0, Math.PI * 2); g.fill();
+  }
+  /* a koi leaps out of the pond (one jump about every 17 s, 1.3 s long) */
+  if (season !== 'winter') {
+    const period = 17, c = Math.floor(t / period), u = (t - c * period) / 1.3;
+    const r = (n: number) => hash01(c * 7 + n + 400);
+    const [px, pz] = LY.at.rivers, cx = px + (r(1) - 0.5) * 3, cz = pz + (r(2) - 0.5) * 1.4, dir = r(3) < 0.5 ? 1 : -1;
+    const ring = (rx: number, a: number) => { const [sx, sy, k] = S.proj(rx, 0.02, cz); g.strokeStyle = `rgba(255,255,255,${a.toFixed(3)})`; g.lineWidth = Math.max(1, unit * 0.06); g.beginPath(); g.ellipse(sx, sy, unit * k * (0.3 + (1 - a) * 0.9), unit * k * (0.12 + (1 - a) * 0.35), 0, 0, Math.PI * 2); g.stroke(); };
+    if (u >= 0 && u <= 1) {
+      const x = cx + (-0.9 + 1.8 * u) * dir, y = Math.sin(Math.PI * u) * 1.5, [sx, sy, k] = S.proj(x, y, cz);
+      const ang = Math.atan2(-Math.cos(Math.PI * u) * 1.5 * Math.PI, 1.8 * dir) * (dir > 0 ? 1 : 1), len = unit * k * 0.55;
+      g.save(); g.translate(sx, sy); g.rotate(dir > 0 ? ang : Math.PI - ang); g.scale(dir > 0 ? 1 : 1, dir > 0 ? 1 : -1);
+      g.fillStyle = '#f26b2c'; g.beginPath(); g.ellipse(0, 0, len, len * 0.38, 0, 0, Math.PI * 2); g.fill();
+      g.fillStyle = '#fff4e6'; g.beginPath(); g.ellipse(len * 0.25, -len * 0.08, len * 0.32, len * 0.16, 0, 0, Math.PI * 2); g.fill();
+      g.fillStyle = '#f26b2c'; g.beginPath(); g.moveTo(-len * 0.85, 0); g.lineTo(-len * 1.35, -len * 0.38); g.lineTo(-len * 1.35, len * 0.38); g.closePath(); g.fill();
+      g.restore();
+      if (u < 0.35) ring(cx - 0.9 * dir, 1 - u / 0.35);
+    } else if (u > 1 && u < 1.6) ring(cx + 0.9 * dir, 1 - (u - 1) / 0.6);
+  }
+  /* a shooting star at dusk (about every 23 s, 0.9 s long) */
+  if (mood === 'dusk') {
+    const period = 23, c = Math.floor(t / period), u = (t - c * period) / 0.9;
+    if (u >= 0 && u <= 1) {
+      const a = hash01(c + 500) * 0.6 + 0.1, x0 = W * a, y0 = H * (0.03 + hash01(c + 510) * 0.06), x1 = x0 + W * 0.22, y1 = y0 + H * 0.08;
+      const hx = x0 + (x1 - x0) * u, hy = y0 + (y1 - y0) * u, tx = x0 + (x1 - x0) * Math.max(0, u - 0.35), ty = y0 + (y1 - y0) * Math.max(0, u - 0.35);
+      const gr = g.createLinearGradient(tx, ty, hx, hy); gr.addColorStop(0, 'rgba(255,255,255,0)'); gr.addColorStop(1, `rgba(255,250,220,${(1 - u * 0.6).toFixed(3)})`);
+      g.strokeStyle = gr; g.lineWidth = Math.max(1.5, unit * 0.1); g.beginPath(); g.moveTo(tx, ty); g.lineTo(hx, hy); g.stroke();
+    }
+  }
 }
 
 function drawSeasonLife(S: any, g: CanvasRenderingContext2D, t: number, LY: any, season: Season, mood: string) {

@@ -34,7 +34,7 @@ QA       wide 1280×794 and 1600×992, tall 375-wide phone, projector 1600, dark
 import * as P2 from './paper/paperkit-2d.js';
 import { DEST_IDS } from './gatewayDestinations';
 import { computePaddies } from './villageLife';
-import { freeSpot, heightToTop, landmarkAt, nodeAt, pathLines, riverLine, riverXAt as riverX0 } from './worldLayout';
+import { fallsZ, freeSpot, heightToTop, landmarkAt, nodeAt, pathLines, riverLine, riverXAt as riverX0 } from './worldLayout';
 
 const D = P2.draw2;
 /** Tsunagi's pose on the map: his "001-wave" cut-out (public/tsunagi/poses), feet at 390 of 411 px.
@@ -61,9 +61,6 @@ export function buildTsunagiPosePiece(S, L, img, footRatio = TSUNAGI_FOOT, seed 
 }
 
 export { computePaddies };
-
-/** 💧 where the waterfall stands: just in front of the near hills (placed at peaks.z + 2.4 and + 3.8), on the river line */
-export function fallsZ(L) { return L.peaks.z + 4.3; }
 
 /* 25 Nov 2026: Four-season palettes (spring → summer → autumn → winter), each in day & dusk light.
    `PALETTE` remains exported as the spring palette so existing callers/tests keep working unchanged. */
@@ -350,7 +347,7 @@ export function buildWorld(S, L, { mood = 'day', season = 'spring', locked = {},
     const fz = fallsZ(L), fx = riverX0(L, fz);
     const widen = (wz) => Math.max(0.28, Math.min(1, 0.28 + (wz - fz) / 9));
     const tline = (pts, w, col) => { x.strokeStyle = col; x.lineCap = x.lineJoin = 'round';
-      for (let i = 1; i < pts.length; i++) { const [ax, az] = pts[i - 1], [bx, bz] = pts[i]; if (bz < fz - 0.4) continue; x.lineWidth = w * widen(bz) * GQ; x.beginPath(); x.moveTo(X(ax), Z(az)); x.lineTo(X(bx), Z(bz)); x.stroke(); } };
+      for (let i = 1; i < pts.length; i++) { const [ax, az] = pts[i - 1], [bx, bz] = pts[i]; if (bz < fz + 0.2) continue; x.lineWidth = w * widen(bz) * GQ; x.beginPath(); x.moveTo(X(ax), Z(az)); x.lineTo(X(bx), Z(bz)); x.stroke(); } };
     const pool = (rx, rz, col) => { x.fillStyle = col; x.beginPath(); x.ellipse(X(fx), Z(fz + 0.3), rx * GQ, rz * GQ, 0, 0, 7); x.fill(); };
     tline(river.pts, 5.4, P2.rgba(riverRim, 0.95)); pool(2.4, 1.2, P2.rgba(riverRim, 0.95));
     const ell = (rx, rz, col) => { x.fillStyle = col; x.beginPath(); x.ellipse(X(pond[0]), Z(pond[1]), rx * GQ, rz * GQ, 0, 0, 7); x.fill(); };

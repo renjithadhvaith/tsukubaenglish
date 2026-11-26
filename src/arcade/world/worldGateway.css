@@ -234,7 +234,7 @@ html:not(.ua-juice) .wg-root[data-ready="1"] .wg-scene { animation: wg-fade .25s
 .wg-bubble { animation: none; }
 @media (prefers-reduced-motion: no-preference) {
   html.ua-juice .wg-root[data-ready="1"][data-intro="words"]:not([data-intro-skipped="1"]) .wg-bubble {
-    animation: wg-bubble-pop .48s var(--paper-up) var(--wg-bubble-delay, 0ms) both;
+    animation: wg-bubble-pop .38s var(--paper-up) var(--wg-bubble-delay, 0ms) both;
   }
   html.ua-juice .wg-root[data-ready="1"][data-intro="done"] .wg-bubble {
     animation: wg-bubble-up .14s ease-out both;
@@ -250,7 +250,7 @@ html:not(.ua-juice) .wg-root[data-ready="1"] .wg-scene { animation: wg-fade .25s
    signboards (one by one) and Gama-chan's greeting bubble pop in. Elements stay mounted (visibility/opacity only) so
    layout never shifts and assistive tech / tests find them once revealed. */
 .wg-root[data-intro="world"] { cursor: pointer; }
-.wg-root[data-intro-animated="1"] { --wg-bubble-delay: 560ms; }
+.wg-root[data-intro-animated="1"] { --wg-bubble-delay: 0ms; }   /* 26 Nov 2026: the bubble flips WITH the signboards, not after them */
 .wg-root[data-intro="world"] .wg-head,
 .wg-root[data-intro="world"] .wg-hits,
 .wg-root[data-intro="world"] .wg-sign,
