@@ -3,8 +3,15 @@
    - a big, tight "Pick your grade" headline with more air around it (CSS only)
    - a slow, endless strip of unit pictures in the teacher's picture style (<PicStrip />)
    - a calm scroll reveal: sections below the first screen ease in once; what is already on screen never moves
+   - 🧈 26 Nov 2026: Lenis smooth scrolling on Home (mouse wheel / trackpad only; touch keeps the phone's own scroll;
+     off with reduced motion). Lenis is MIT (lenis.dev). Other pages keep normal scrolling.
+   - the top bar no longer changes height when you scroll: the slimmer padding made the page shorter, the browser
+     moved the scroll back above 12 px, the bar grew again… and it shook. Now only its shadow and glass change,
+     with a gap between "on" (past 40 px) and "off" (back above 8 px).
    Respects reduced motion (no strip motion, no reveal). Light: one scroll listener, one IntersectionObserver. */
 import { useEffect, useMemo } from 'react';
+import Lenis from 'lenis';
+import 'lenis/dist/lenis.css';
 import { DATA } from '../lib/core';
 import { UnitArt, unitShown } from '../components/unitart';
 import { usePicMode, type PicMode } from '../lib/picmode';
@@ -16,12 +23,27 @@ export function useHomeModern(): void {
     const root = document.documentElement;
     root.classList.add('ua-home');
     let raf = 0;
-    const onScroll = () => { if (raf) return; raf = requestAnimationFrame(() => { raf = 0; root.classList.toggle('ua-scrolled', window.scrollY > 12); }); };
+    const onScroll = () => { if (raf) return; raf = requestAnimationFrame(() => {
+      raf = 0; const y = window.scrollY, on = root.classList.contains('ua-scrolled');
+      if (!on && y > 40) root.classList.add('ua-scrolled'); else if (on && y < 8) root.classList.remove('ua-scrolled');
+    }); };
     onScroll(); window.addEventListener('scroll', onScroll, { passive: true });
 
     /* 🌤️ calm reveal: only sections that start below the first screen, each once */
     let io: IntersectionObserver | null = null; const hidden: Element[] = [];
     const still = (() => { try { return window.matchMedia('(prefers-reduced-motion: reduce)').matches; } catch { return true; } })();
+
+    /* 🧈 Lenis: smooth wheel scrolling on Home */
+    let lenis: Lenis | null = null, lraf = 0;
+    if (!still) {
+      try {
+        lenis = new Lenis({ lerp: 0.1, wheelMultiplier: 1, smoothWheel: true, syncTouch: false, allowNestedScroll: true,
+          prevent: (node: HTMLElement) => !!node.closest?.('[role="dialog"], [aria-modal="true"], [data-lenis-prevent]') });
+        const tick = (time: number) => { lenis?.raf(time); lraf = requestAnimationFrame(tick); };
+        lraf = requestAnimationFrame(tick);
+        (window as any).__uaLenis = lenis;
+      } catch { lenis = null; }
+    }
     const t = window.setTimeout(() => {
       if (still || typeof IntersectionObserver === 'undefined') return;
       const home = document.querySelector('.u-main > div'); if (!home) return;
@@ -33,6 +55,9 @@ export function useHomeModern(): void {
     }, 250);
     return () => {
       window.clearTimeout(t); window.removeEventListener('scroll', onScroll); if (raf) cancelAnimationFrame(raf);
+      if (lraf) cancelAnimationFrame(lraf);
+      try { lenis?.destroy(); } catch { /* ignore */ }
+      if ((window as any).__uaLenis === lenis) (window as any).__uaLenis = null;
       try { io?.disconnect(); } catch { /* ignore */ }
       hidden.forEach(el => el.classList.remove('ua-rv', 'ua-rv-in'));
       root.classList.remove('ua-home', 'ua-scrolled');
