@@ -4760,9 +4760,10 @@ def person(a, i, x=80, y=146, s=1.0, arms=((-24, -12), (24, -12)), eyes='happy',
     shadow(a, cx=x, cy=y + 2, rx=30 * s)
     Kid(x=x, y=y, s=s, shirt=sh, skin=sk, style=st, hair=hr, arms=arms, eyes=eyes, mouth=mouth, flip=flip).draw(a)
 
-def adult(a, x, y, s, shirt, skin, style, hair, arms=((-24, -12), (24, -12)), flip=False):
+def adult(a, x, y, s, shirt, skin, style, hair, arms=((-24, -12), (24, -12)), flip=False, mid=None):
     shadow(a, cx=x, cy=y + 2, rx=30 * s)
     k = Kid(x=x, y=y, s=s, shirt=shirt, skin=skin, style=style, hair=hair, arms=arms, eyes='happy', mouth='smile', flip=flip)
+    if mid: k.mid.append(mid)
     k.draw(a)
 
 @pic('people-i')
@@ -4806,8 +4807,9 @@ def _(a):
 
 @pic('people-man')
 def _(a):
-    adult(a, 80, 148, 1.12, '#5A6582', SKIN, 'short', HAIR)
-    a.add('<g transform="translate(80 148) scale(1.12)">'); path(a, 'M-4,-40 L4,-40 L3,-20 L0,-16 L-3,-20Z', RED); a.add('</g>')
+    # 26 Nov 2026: the tie is drawn between the body and the head (Kid.mid), so it starts under the chin, not on it
+    adult(a, 80, 148, 1.12, '#5A6582', SKIN, 'short', HAIR,
+          mid=lambda a: (path(a, 'M-7,-41 L0,-32 L7,-41Z', WHITE, flat=True), path(a, 'M-3,-38 L3,-38 L4.5,-18 L0,-13 L-4.5,-18Z', RED)))
 
 @pic('people-woman')
 def _(a):
