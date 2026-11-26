@@ -1,0 +1,360 @@
+key	pack	text	speech
+beach	game-tissue-flutter	beach	beach
+pea	game-tissue-flutter	pea	pea
+bee	game-tissue-flutter	bee	bee
+pin	game-tissue-flutter	pin	pin
+pack	game-tissue-flutter	pack	pack
+bark	game-tissue-flutter	bark	bark
+pat	game-tissue-flutter	pat	pat
+den	game-tissue-flutter	den	den
+tie	game-tissue-flutter	tie	tie
+die	game-tissue-flutter	die	die
+tear	game-tissue-flutter	tear	tear
+tip	game-tissue-flutter	tip	tip
+dip	game-tissue-flutter	dip	dip
+goat	game-tissue-flutter	goat	goat
+curl	game-tissue-flutter	curl	curl
+gap	game-tissue-flutter	gap	gap
+cave	game-tissue-flutter	cave	cave
+gave	game-tissue-flutter	gave	gave
+i know ken	game-statue-actor	I know Ken.	I know Ken.
+i like dogs	game-statue-actor	I like dogs.	I like dogs.
+she loves music	game-statue-actor	She loves music.	She loves music.
+we need some water	game-statue-actor	We need some water.	We need some water.
+i believe you	game-statue-actor	I believe you.	I believe you.
+i understand the question	game-statue-actor	I understand the question.	I understand the question.
+i remember his name	game-statue-actor	I remember his name.	I remember his name.
+this bag belongs to yui	game-statue-actor	This bag belongs to Yui.	This bag belongs to Yui.
+my cat hates rain	game-statue-actor	My cat hates rain.	My cat hates rain.
+i prefer tea	game-statue-actor	I prefer tea.	I prefer tea.
+what does this word mean?	game-statue-actor	What does this word mean?	What does this word mean?
+ken is running	game-statue-actor	Ken is running.	Ken is running.
+we are eating lunch	game-statue-actor	We are eating lunch.	We are eating lunch.
+she is swimming	game-statue-actor	She is swimming.	She is swimming.
+i am studying english	game-statue-actor	I am studying English.	I am studying English.
+dad is cooking curry	game-statue-actor	Dad is cooking curry.	Dad is cooking curry.
+they are dancing	game-statue-actor	They are dancing.	They are dancing.
+i am writing a letter	game-statue-actor	I am writing a letter.	I am writing a letter.
+mai is singing	game-statue-actor	Mai is singing.	Mai is singing.
+the boys are playing soccer	game-statue-actor	The boys are playing soccer.	The boys are playing soccer.
+we are walking to school	game-statue-actor	We are walking to school.	We are walking to school.
+i am listening to music	game-statue-actor	I am listening to music.	I am listening to music.
+i have a dog	game-statue-actor	I have a dog.	I have a dog.
+i am having lunch	game-statue-actor	I am having lunch.	I am having lunch.
+i think english is fun	game-statue-actor	I think English is fun.	I think English is fun.
+i am thinking about my answer	game-statue-actor	I am thinking about my answer.	I am thinking about my answer.
+this soup tastes good	game-statue-actor	This soup tastes good.	This soup tastes good.
+the chef is tasting the soup	game-statue-actor	The chef is tasting the soup.	The chef is tasting the soup.
+i see what you mean	game-statue-actor	I see what you mean.	I see what you mean.
+i am seeing the doctor at 3	game-statue-actor	I am seeing the doctor at 3.	I am seeing the doctor at 3.
+i know the answer	game-statue-actor	I know the answer.	I know the answer.
+she wants a cat	game-statue-actor	She wants a cat.	She wants a cat.
+this pen belongs to me	game-statue-actor	This pen belongs to me.	This pen belongs to me.
+he needs help	game-statue-actor	He needs help.	He needs help.
+make a mistake	game-chunk-dominoes	make a mistake	make a mistake
+make friends	game-chunk-dominoes	make friends	make friends
+make a wish	game-chunk-dominoes	make a wish	make a wish
+make a speech	game-chunk-dominoes	make a speech	make a speech
+take a photo	game-chunk-dominoes	take a photo	take a photo
+take a break	game-chunk-dominoes	take a break	take a break
+take the bus	game-chunk-dominoes	take the bus	take the bus
+do my best	game-chunk-dominoes	do my best	do my best
+do judo	game-chunk-dominoes	do judo	do judo
+do the dishes	game-chunk-dominoes	do the dishes	do the dishes
+go swimming	game-chunk-dominoes	go swimming	go swimming
+go camping	game-chunk-dominoes	go camping	go camping
+go fishing	game-chunk-dominoes	go fishing	go fishing
+go hiking	game-chunk-dominoes	go hiking	go hiking
+play cards	game-chunk-dominoes	play cards	play cards
+play baseball	game-chunk-dominoes	play baseball	play baseball
+go skiing	game-chunk-dominoes	go skiing	go skiing
+do karate	game-chunk-dominoes	do karate	do karate
+do kendo	game-chunk-dominoes	do kendo	do kendo
+he still doesn't have his key	game-grammar-detective	He still doesn’t have his key.	He still doesn’t have his key.
+he found it again an hour ago	game-grammar-detective	He found it again an hour ago.	He found it again an hour ago.
+i broke my arm last year	game-grammar-detective	I broke my arm last year.	I broke my arm last year.
+i've broken my arm last year	game-grammar-detective	I’ve broken my arm last year.	I’ve broken my arm last year.
+no he is in australia now	game-grammar-detective	No, he is in Australia now.	No, he is in Australia now.
+yes he is back	game-grammar-detective	Yes, he is back.	Yes, he is back.
+i've been to usj	game-grammar-detective	I’ve been to USJ.	I’ve been to USJ.
+i've gone to usj	game-grammar-detective	I’ve gone to USJ.	I’ve gone to USJ.
+since last monday	game-grammar-detective	since last Monday	since last Monday
+for last monday	game-grammar-detective	for last Monday	for last Monday
+my dog has been sick for three days	game-grammar-detective	My dog has been sick for three days.	My dog has been sick for three days.
+my dog has been sick since three days	game-grammar-detective	My dog has been sick since three days.	My dog has been sick since three days.
+i'm wanting a new bike	game-grammar-detective	I’m wanting a new bike.	I’m wanting a new bike.
+she's having lunch	game-grammar-detective	She’s having lunch.	She’s having lunch.
+she has lunch now	game-grammar-detective	She has lunch now.	She has lunch now.
+i'll lend you a pen	game-grammar-detective	I’ll lend you a pen.	I’ll lend you a pen.
+i'm going to lend you a pen	game-grammar-detective	I’m going to lend you a pen.	I’m going to lend you a pen.
+i'm going to go to a concert	game-grammar-detective	I’m going to go to a concert.	I’m going to go to a concert.
+i'll go to a concert	game-grammar-detective	I’ll go to a concert.	I’ll go to a concert.
+we have to wear indoor shoes at school	game-grammar-detective	We have to wear indoor shoes at school.	We have to wear indoor shoes at school.
+we must wear indoor shoes at school	game-grammar-detective	We must wear indoor shoes at school.	We must wear indoor shoes at school.
+i had to wait for 30 minutes	game-grammar-detective	I had to wait for 30 minutes.	I had to wait for 30 minutes.
+i musted wait for 30 minutes	game-grammar-detective	I musted wait for 30 minutes.	I musted wait for 30 minutes.
+put the camera away photos are not allowed	game-grammar-detective	Put the camera away: photos are not allowed.	Put the camera away: photos are not allowed.
+take photos only if you want	game-grammar-detective	Take photos only if you want.	Take photos only if you want.
+you don't have to do any homework	game-grammar-detective	You don’t have to do any homework.	You don’t have to do any homework.
+you must not do any homework	game-grammar-detective	You must not do any homework.	You must not do any homework.
+you must be tired	game-grammar-detective	You must be tired!	You must be tired!
+you have to be tired	game-grammar-detective	You have to be tired!	You have to be tired!
+it can't be mine	game-grammar-detective	It can’t be mine.	It can’t be mine.
+it mustn't be mine	game-grammar-detective	It mustn’t be mine.	It mustn’t be mine.
+i paused my walk so i could buy a drink	game-grammar-detective	I paused my walk so I could buy a drink.	I paused my walk so I could buy a drink.
+i quit buying drinks	game-grammar-detective	I quit buying drinks.	I quit buying drinks.
+please stop talking	game-grammar-detective	Please stop talking.	Please stop talking.
+please stop to talk	game-grammar-detective	Please stop to talk.	Please stop to talk.
+it's still on	game-grammar-detective	It’s still on.	It’s still on.
+it's off	game-grammar-detective	It’s off.	It’s off.
+i remember playing in the snow	game-grammar-detective	I remember playing in the snow.	I remember playing in the snow.
+i remember to play in the snow	game-grammar-detective	I remember to play in the snow.	I remember to play in the snow.
+it's easy to make onigiri	game-grammar-detective	It’s easy to make onigiri.	It’s easy to make onigiri.
+to make onigiri is easy	game-grammar-detective	To make onigiri is easy.	To make onigiri is easy.
+it's hard for me to get up at 5	game-grammar-detective	It’s hard for me to get up at 5.	It’s hard for me to get up at 5.
+for me to get up at 5 is hard	game-grammar-detective	For me to get up at 5 is hard.	For me to get up at 5 is hard.
+let me see your notebook	game-grammar-detective	Let me see your notebook.	Let me see your notebook.
+let me to see your notebook	game-grammar-detective	Let me to see your notebook.	Let me to see your notebook.
+the teacher told me to clean the board	game-grammar-detective	The teacher told me to clean the board.	The teacher told me to clean the board.
+the teacher told me clean the board	game-grammar-detective	The teacher told me clean the board.	The teacher told me clean the board.
+i gave her some flowers	game-grammar-detective	I gave her some flowers.	I gave her some flowers.
+i gave some flowers to her	game-grammar-detective	I gave some flowers to her.	I gave some flowers to her.
+please explain the rule to me	game-grammar-detective	Please explain the rule to me.	Please explain the rule to me.
+please explain me the rule	game-grammar-detective	Please explain me the rule.	Please explain me the rule.
+they taste delicious	game-grammar-detective	They taste delicious!	They taste delicious!
+they taste deliciously	game-grammar-detective	They taste deliciously!	They taste deliciously!
+she sings beautifully	game-grammar-detective	She sings beautifully.	She sings beautifully.
+she sings beautiful	game-grammar-detective	She sings beautiful.	She sings beautiful.
+a small white dog	game-grammar-detective	a small white dog	a small white dog
+a white small dog	game-grammar-detective	a white small dog	a white small dog
+a nice new blue bag	game-grammar-detective	a nice new blue bag	a nice new blue bag
+a blue new nice bag	game-grammar-detective	a blue new nice bag	a blue new nice bag
+soccer is more exciting than baseball	game-grammar-detective	Soccer is more exciting than baseball.	Soccer is more exciting than baseball.
+soccer is excitinger than baseball	game-grammar-detective	Soccer is excitinger than baseball.	Soccer is excitinger than baseball.
+english is easier than math for me	game-grammar-detective	English is easier than math for me.	English is easier than math for me.
+english is more easy than math for me	game-grammar-detective	English is more easy than math for me.	English is more easy than math for me.
+my cooking is not as good as my mom's	game-grammar-detective	My cooking is not as good as my mom’s.	My cooking is not as good as my mom’s.
+my cooking is worse than my mom's	game-grammar-detective	My cooking is worse than my mom’s.	My cooking is worse than my mom’s.
+yui is as tall as rin	game-grammar-detective	Yui is as tall as Rin.	Yui is as tall as Rin.
+yui is as taller as rin	game-grammar-detective	Yui is as taller as Rin.	Yui is as taller as Rin.
+the eaters are just people in general so we don't need to say it	game-grammar-detective	The eaters are just "people in general", so we don’t need to say it.	The eaters are just "people in general", so we don’t need to say it.
+because the sentence is wrong	game-grammar-detective	Because the sentence is wrong.	Because the sentence is wrong.
+my bike was stolen	game-grammar-detective	My bike was stolen.	My bike was stolen.
+someone stole by my bike	game-grammar-detective	Someone stole by my bike.	Someone stole by my bike.
+sake is made from rice	game-grammar-detective	Sake is made from rice.	Sake is made from rice.
+sake is made of rice	game-grammar-detective	Sake is made of rice.	Sake is made of rice.
+it's made of wood and was made in kyoto	game-grammar-detective	It’s made of wood and was made in Kyoto.	It’s made of wood and was made in Kyoto.
+it's made in wood and was made of kyoto	game-grammar-detective	It’s made in wood and was made of Kyoto.	It’s made in wood and was made of Kyoto.
+could you tell me where the library is?	game-grammar-detective	Could you tell me where the library is?	Could you tell me where the library is?
+could you tell me where is the library?	game-grammar-detective	Could you tell me where is the library?	Could you tell me where is the library?
+do you know what time the movie starts?	game-grammar-detective	Do you know what time the movie starts?	Do you know what time the movie starts?
+do you know what time does the movie start?	game-grammar-detective	Do you know what time does the movie start?	Do you know what time does the movie start?
+that or which the cake that my mom made	game-grammar-detective	"that" (or "which"): the cake that my mom made	"that" (or "which"): the cake that my mom made
+who is the cake who is my mom made	game-grammar-detective	"who is": the cake who is my mom made	"who is": the cake who is my mom made
+the woman lives in that house is a doctor	game-grammar-detective	The woman lives in that house is a doctor.	The woman lives in that house is a doctor.
+the woman i met yesterday is a doctor	game-grammar-detective	The woman I met yesterday is a doctor.	The woman I met yesterday is a doctor.
+yes it's almost empty	game-grammar-detective	Yes, it’s almost empty.	Yes, it’s almost empty.
+no there's enough	game-grammar-detective	No, there’s enough.	No, there’s enough.
+i made a few new friends	game-grammar-detective	I made a few new friends!	I made a few new friends!
+i made few new friends	game-grammar-detective	I made few new friends!	I made few new friends!
+my birthday is on may 5th	game-grammar-detective	My birthday is on May 5th.	My birthday is on May 5th.
+my birthday is in may 5th	game-grammar-detective	My birthday is in May 5th.	My birthday is in May 5th.
+i study in the evening usually at 8	game-grammar-detective	I study in the evening, usually at 8.	I study in the evening, usually at 8.
+i study on the evening usually in 8	game-grammar-detective	I study on the evening, usually in 8.	I study on the evening, usually in 8.
+would you like some chips?	game-grammar-detective	Would you like some chips?	Would you like some chips?
+would you like any chips?	game-grammar-detective	Would you like any chips?	Would you like any chips?
+do you have any questions?	game-grammar-detective	Do you have any questions?	Do you have any questions?
+do you have some questions?	game-grammar-detective	Do you have some questions?	Do you have some questions?
+i ate curry last night	game-tense-time-machine	I ate curry last night.	I ate curry last night.
+we went to tokyo yesterday	game-tense-time-machine	We went to Tokyo yesterday.	We went to Tokyo yesterday.
+i was sleeping at ten last night	game-tense-time-machine	I was sleeping at ten last night.	I was sleeping at ten last night.
+she visited kyoto two years ago	game-tense-time-machine	She visited Kyoto two years ago.	She visited Kyoto two years ago.
+i have just eaten lunch	game-tense-time-machine	I have just eaten lunch.	I have just eaten lunch.
+i have been to okinawa twice	game-tense-time-machine	I have been to Okinawa twice.	I have been to Okinawa twice.
+he has lived here since 2020	game-tense-time-machine	He has lived here since 2020.	He has lived here since 2020.
+i am eating breakfast now	game-tense-time-machine	I am eating breakfast now.	I am eating breakfast now.
+look it is snowing	game-tense-time-machine	Look! It is snowing.	Look! It is snowing.
+ken is talking on the phone	game-tense-time-machine	Ken is talking on the phone.	Ken is talking on the phone.
+i walk to school every day	game-tense-time-machine	I walk to school every day.	I walk to school every day.
+my father usually cooks dinner	game-tense-time-machine	My father usually cooks dinner.	My father usually cooks dinner.
+she plays the piano on sundays	game-tense-time-machine	She plays the piano on Sundays.	She plays the piano on Sundays.
+i will call you tomorrow	game-tense-time-machine	I will call you tomorrow.	I will call you tomorrow.
+we are going to visit grandma next week	game-tense-time-machine	We are going to visit Grandma next week.	We are going to visit Grandma next week.
+it will rain this afternoon	game-tense-time-machine	It will rain this afternoon.	It will rain this afternoon.
+give me water	game-polite-o-meter	Give me water.	Give me water.
+can i have some water please?	game-polite-o-meter	Can I have some water, please?	Can I have some water, please?
+could i have some water please?	game-polite-o-meter	Could I have some water, please?	Could I have some water, please?
+open the window	game-polite-o-meter	Open the window.	Open the window.
+open the window please	game-polite-o-meter	Open the window, please.	Open the window, please.
+would you mind opening the window?	game-polite-o-meter	Would you mind opening the window?	Would you mind opening the window?
+give me your pen	game-polite-o-meter	Give me your pen.	Give me your pen.
+may i borrow your pen please?	game-polite-o-meter	May I borrow your pen, please?	May I borrow your pen, please?
+what?	game-polite-o-meter	What?	What?
+say it again	game-polite-o-meter	Say it again.	Say it again.
+can you say that again please?	game-polite-o-meter	Can you say that again, please?	Can you say that again, please?
+could you say that again please?	game-polite-o-meter	Could you say that again, please?	Could you say that again, please?
+give me chips	game-polite-o-meter	Give me chips.	Give me chips.
+can i have some of your chips?	game-polite-o-meter	Can I have some of your chips?	Can I have some of your chips?
+would you mind if i possibly had some of your chips?	game-polite-o-meter	Would you mind if I possibly had some of your chips?	Would you mind if I possibly had some of your chips?
+sign this	game-polite-o-meter	Sign this.	Sign this.
+can you sign this?	game-polite-o-meter	Can you sign this?	Can you sign this?
+could you sign this paper please?	game-polite-o-meter	Could you sign this paper, please?	Could you sign this paper, please?
+i want hamburger	game-polite-o-meter	I want hamburger.	I want hamburger.
+could i have a hamburger please?	game-polite-o-meter	Could I have a hamburger, please?	Could I have a hamburger, please?
+tell me the way to the station	game-polite-o-meter	Tell me the way to the station.	Tell me the way to the station.
+excuse me could you tell me the way to the station?	game-polite-o-meter	Excuse me, could you tell me the way to the station?	Excuse me, could you tell me the way to the station?
+can you pass me the remote?	game-polite-o-meter	Can you pass me the remote?	Can you pass me the remote?
+would you be so kind as to pass me the remote?	game-polite-o-meter	Would you be so kind as to pass me the remote?	Would you be so kind as to pass me the remote?
+i would be grateful if you passed the remote	game-polite-o-meter	I would be grateful if you passed the remote.	I would be grateful if you passed the remote.
+the vase was broken at three o'clock	game-mystery-doer	The vase was broken at three o’clock.	The vase was broken at three o’clock.
+at three o'clock ken was seen at the park by his friends	game-mystery-doer	At three o’clock, Ken was seen at the park by his friends.	At three o’clock, Ken was seen at the park by his friends.
+yui was helped with her homework by mom from two to four	game-mystery-doer	Yui was helped with her homework by Mom from two to four.	Yui was helped with her homework by Mom from two to four.
+pochi was taken for a walk at three o'clock	game-mystery-doer	Pochi was taken for a walk at three o’clock.	Pochi was taken for a walk at three o’clock.
+cat hair was found next to the vase	game-mystery-doer	Cat hair was found next to the vase.	Cat hair was found next to the vase.
+the vase was broken by tama	game-mystery-doer	The vase was broken by Tama!	The vase was broken by Tama!
+the cake was eaten last night	game-mystery-doer	The cake was eaten last night.	The cake was eaten last night.
+grandma was driven home before dinner	game-mystery-doer	Grandma was driven home before dinner.	Grandma was driven home before dinner.
+pochi was kept in the garden all night	game-mystery-doer	Pochi was kept in the garden all night.	Pochi was kept in the garden all night.
+ken was put to bed at seven he had a cold	game-mystery-doer	Ken was put to bed at seven. He had a cold.	Ken was put to bed at seven. He had a cold.
+a fork with cream on it was found in dad's room	game-mystery-doer	A fork with cream on it was found in Dad’s room.	A fork with cream on it was found in Dad’s room.
+the cake was eaten by dad	game-mystery-doer	The cake was eaten by Dad!	The cake was eaten by Dad!
+the window was broken by a baseball	game-mystery-doer	The window was broken by a baseball.	The window was broken by a baseball.
+yui was taught the piano inside all afternoon	game-mystery-doer	Yui was taught the piano inside all afternoon.	Yui was taught the piano inside all afternoon.
+ken's ball was kept in his bag all day	game-mystery-doer	Ken’s ball was kept in his bag all day.	Ken’s ball was kept in his bag all day.
+mai was invited to a party in another town	game-mystery-doer	Mai was invited to a party in another town.	Mai was invited to a party in another town.
+a baseball with taro written on it was found in the room	game-mystery-doer	A baseball with “TARO” written on it was found in the room.	A baseball with “TARO” written on it was found in the room.
+the window was broken by taro	game-mystery-doer	The window was broken by Taro!	The window was broken by Taro!
+please bring the ball home	game-classroom-courier	Please bring the ball home.	Please bring the ball home.
+please bring the ball to school	game-classroom-courier	Please bring the ball to school.	Please bring the ball to school.
+please bring the ball to the library	game-classroom-courier	Please bring the ball to the library.	Please bring the ball to the library.
+please bring the ball to the park	game-classroom-courier	Please bring the ball to the park.	Please bring the ball to the park.
+please bring your recorder home	game-classroom-courier	Please bring your recorder home.	Please bring your recorder home.
+please bring your recorder to school	game-classroom-courier	Please bring your recorder to school.	Please bring your recorder to school.
+please bring your recorder to the library	game-classroom-courier	Please bring your recorder to the library.	Please bring your recorder to the library.
+please bring your recorder to the park	game-classroom-courier	Please bring your recorder to the park.	Please bring your recorder to the park.
+please bring your umbrella home	game-classroom-courier	Please bring your umbrella home.	Please bring your umbrella home.
+please bring your umbrella to school	game-classroom-courier	Please bring your umbrella to school.	Please bring your umbrella to school.
+please bring your umbrella to the library	game-classroom-courier	Please bring your umbrella to the library.	Please bring your umbrella to the library.
+please bring your umbrella to the park	game-classroom-courier	Please bring your umbrella to the park.	Please bring your umbrella to the park.
+please take a water bottle home	game-classroom-courier	Please take a water bottle home.	Please take a water bottle home.
+please take a water bottle to school	game-classroom-courier	Please take a water bottle to school.	Please take a water bottle to school.
+please take a water bottle to the library	game-classroom-courier	Please take a water bottle to the library.	Please take a water bottle to the library.
+please take a water bottle to the park	game-classroom-courier	Please take a water bottle to the park.	Please take a water bottle to the park.
+please take this book home	game-classroom-courier	Please take this book home.	Please take this book home.
+please take this book to school	game-classroom-courier	Please take this book to school.	Please take this book to school.
+please take this book to the library	game-classroom-courier	Please take this book to the library.	Please take this book to the library.
+please take this book to the park	game-classroom-courier	Please take this book to the park.	Please take this book to the park.
+please take your lunch home	game-classroom-courier	Please take your lunch home.	Please take your lunch home.
+please take your lunch to school	game-classroom-courier	Please take your lunch to school.	Please take your lunch to school.
+please take your lunch to the library	game-classroom-courier	Please take your lunch to the library.	Please take your lunch to the library.
+please take your lunch to the park	game-classroom-courier	Please take your lunch to the park.	Please take your lunch to the park.
+i lost my key	hidden-english-grammar	I lost my key.	I lost my key.
+i've lost my key	hidden-english-grammar	I’ve lost my key.	I’ve lost my key.
+i've lost my key can you help me find it?	hidden-english-grammar	I’ve lost my key. Can you help me find it?	I’ve lost my key. Can you help me find it?
+i lost my key last week but i found it	hidden-english-grammar	I lost my key last week, but I found it.	I lost my key last week, but I found it.
+have you seen my key?	hidden-english-grammar	Have you seen my key?	Have you seen my key?
+my mother has been to tokyo	hidden-english-grammar	My mother has been to Tokyo.	My mother has been to Tokyo.
+my mother has gone to tokyo	hidden-english-grammar	My mother has gone to Tokyo.	My mother has gone to Tokyo.
+have you ever been to okinawa?	hidden-english-grammar	Have you ever been to Okinawa?	Have you ever been to Okinawa?
+she's gone to tokyo she'll be back on sunday	hidden-english-grammar	She’s gone to Tokyo. She’ll be back on Sunday.	She’s gone to Tokyo. She’ll be back on Sunday.
+i've never been to hokkaido	hidden-english-grammar	I’ve never been to Hokkaido.	I’ve never been to Hokkaido.
+i have lived in tsukuba since two years	hidden-english-grammar	I have lived in Tsukuba since two years.	I have lived in Tsukuba since two years.
+i've lived in tsukuba for two years	hidden-english-grammar	I’ve lived in Tsukuba for two years.	I’ve lived in Tsukuba for two years.
+i've lived in tsukuba since 2024	hidden-english-grammar	I’ve lived in Tsukuba since 2024.	I’ve lived in Tsukuba since 2024.
+i've lived in tsukuba since i was ten	hidden-english-grammar	I’ve lived in Tsukuba since I was ten.	I’ve lived in Tsukuba since I was ten.
+i am knowing him	hidden-english-grammar	I am knowing him.	I am knowing him.
+i'm loving this pizza	hidden-english-grammar	I’m loving this pizza!	I’m loving this pizza!
+i know him	hidden-english-grammar	I know him.	I know him.
+i'm getting to know him	hidden-english-grammar	I’m getting to know him.	I’m getting to know him.
+i'm really enjoying this pizza	hidden-english-grammar	I’m really enjoying this pizza!	I’m really enjoying this pizza!
+i'm going to visit kyoto	hidden-english-grammar	I’m going to visit Kyoto.	I’m going to visit Kyoto.
+i'll visit kyoto	hidden-english-grammar	I’ll visit Kyoto.	I’ll visit Kyoto.
+i'll get it	hidden-english-grammar	I’ll get it!	I’ll get it!
+i'm going to visit kyoto this summer	hidden-english-grammar	I’m going to visit Kyoto this summer.	I’m going to visit Kyoto this summer.
+look at those clouds it's going to rain	hidden-english-grammar	Look at those clouds! It’s going to rain.	Look at those clouds! It’s going to rain.
+i must study	hidden-english-grammar	I must study.	I must study.
+i have to study	hidden-english-grammar	I have to study.	I have to study.
+i have to finish my homework	hidden-english-grammar	I have to finish my homework.	I have to finish my homework.
+you must wear a helmet	hidden-english-grammar	You must wear a helmet.	You must wear a helmet.
+i had to wait for an hour	hidden-english-grammar	I had to wait for an hour.	I had to wait for an hour.
+you don't have to wear a uniform	hidden-english-grammar	You don’t have to wear a uniform.	You don’t have to wear a uniform.
+you must not wear a uniform	hidden-english-grammar	You must not wear a uniform.	You must not wear a uniform.
+you don't need to bring lunch	hidden-english-grammar	You don’t need to bring lunch.	You don’t need to bring lunch.
+you can't smoke here	hidden-english-grammar	You can’t smoke here.	You can’t smoke here.
+you mustn't touch the stove	hidden-english-grammar	You mustn’t touch the stove!	You mustn’t touch the stove!
+it might be ken	hidden-english-grammar	It might be Ken.	It might be Ken.
+it must be ken	hidden-english-grammar	It must be Ken.	It must be Ken.
+it can't be ken	hidden-english-grammar	It can’t be Ken.	It can’t be Ken.
+it must be cold outside everyone has a coat	hidden-english-grammar	It must be cold outside. Everyone has a coat.	It must be cold outside. Everyone has a coat.
+she might be late	hidden-english-grammar	She might be late.	She might be late.
+that can't be true	hidden-english-grammar	That can’t be true!	That can’t be true!
+he stopped smoking	hidden-english-grammar	He stopped smoking.	He stopped smoking.
+he stopped to smoke	hidden-english-grammar	He stopped to smoke.	He stopped to smoke.
+i stopped eating snacks	hidden-english-grammar	I stopped eating snacks.	I stopped eating snacks.
+we stopped to take a photo	hidden-english-grammar	We stopped to take a photo.	We stopped to take a photo.
+stop talking please	hidden-english-grammar	Stop talking, please.	Stop talking, please.
+remember to call grandma	hidden-english-grammar	Remember to call Grandma.	Remember to call Grandma.
+i remember calling grandma	hidden-english-grammar	I remember calling Grandma.	I remember calling Grandma.
+don't forget to bring your textbook	hidden-english-grammar	Don’t forget to bring your textbook.	Don’t forget to bring your textbook.
+i remember visiting nikko as a child	hidden-english-grammar	I remember visiting Nikko as a child.	I remember visiting Nikko as a child.
+i forgot to do my homework	hidden-english-grammar	I forgot to do my homework!	I forgot to do my homework!
+to study english is fun	hidden-english-grammar	To study English is fun.	To study English is fun.
+it's fun to study english	hidden-english-grammar	It’s fun to study English.	It’s fun to study English.
+studying english is fun	hidden-english-grammar	Studying English is fun.	Studying English is fun.
+it's important for us to save water	hidden-english-grammar	It’s important for us to save water.	It’s important for us to save water.
+let me to go	hidden-english-grammar	Let me to go.	Let me to go.
+please help me to carry this	hidden-english-grammar	Please help me to carry this.	Please help me to carry this.
+let me help you	hidden-english-grammar	Let me help you.	Let me help you.
+the movie made me cry	hidden-english-grammar	The movie made me cry.	The movie made me cry.
+i want you to listen	hidden-english-grammar	I want you to listen.	I want you to listen.
+i gave ken a book	hidden-english-grammar	I gave Ken a book.	I gave Ken a book.
+i gave a book to ken	hidden-english-grammar	I gave a book to Ken.	I gave a book to Ken.
+can you give me some water?	hidden-english-grammar	Can you give me some water?	Can you give me some water?
+give it to me please	hidden-english-grammar	Give it to me, please.	Give it to me, please.
+i sent a letter to my grandma in kerala	hidden-english-grammar	I sent a letter to my grandma in Kerala.	I sent a letter to my grandma in Kerala.
+you look happily	hidden-english-grammar	You look happily.	You look happily.
+you look happy today	hidden-english-grammar	You look happy today!	You look happy today!
+this curry tastes great	hidden-english-grammar	This curry tastes great.	This curry tastes great.
+they are playing happily	hidden-english-grammar	They are playing happily.	They are playing happily.
+a red old big car	hidden-english-grammar	a red old big car	a red old big car
+a big old red car	hidden-english-grammar	a big old red car	a big old red car
+a beautiful little japanese garden	hidden-english-grammar	a beautiful little Japanese garden	a beautiful little Japanese garden
+a cute black cat	hidden-english-grammar	a cute black cat	a cute black cat
+this game is funner than that one	hidden-english-grammar	This game is funner than that one.	This game is funner than that one.
+this game is more fun than that one	hidden-english-grammar	This game is more fun than that one.	This game is more fun than that one.
+kyoto is more famous than tsukuba	hidden-english-grammar	Kyoto is more famous than Tsukuba.	Kyoto is more famous than Tsukuba.
+my brother is shorter than me	hidden-english-grammar	My brother is shorter than me.	My brother is shorter than me.
+my brother is not as tall as me	hidden-english-grammar	My brother is not as tall as me.	My brother is not as tall as me.
+my bag isn't as heavy as yours	hidden-english-grammar	My bag isn’t as heavy as yours.	My bag isn’t as heavy as yours.
+tsukuba is not as big as tokyo	hidden-english-grammar	Tsukuba is not as big as Tokyo.	Tsukuba is not as big as Tokyo.
+she is as old as my sister	hidden-english-grammar	She is as old as my sister.	She is as old as my sister.
+the window was broken	hidden-english-grammar	The window was broken.	The window was broken.
+ken broke the window	hidden-english-grammar	Ken broke the window.	Ken broke the window.
+english is spoken in many countries	hidden-english-grammar	English is spoken in many countries.	English is spoken in many countries.
+this song was written by taylor swift	hidden-english-grammar	This song was written by Taylor Swift.	This song was written by Taylor Swift.
+butter is made of milk	hidden-english-grammar	Butter is made of milk.	Butter is made of milk.
+this bag is made of leather	hidden-english-grammar	This bag is made of leather.	This bag is made of leather.
+natto is made from soybeans	hidden-english-grammar	Natto is made from soybeans.	Natto is made from soybeans.
+my watch was made in switzerland	hidden-english-grammar	My watch was made in Switzerland.	My watch was made in Switzerland.
+do you know where is the station?	hidden-english-grammar	Do you know where is the station?	Do you know where is the station?
+could you tell me what time the bus leaves?	hidden-english-grammar	Could you tell me what time the bus leaves?	Could you tell me what time the bus leaves?
+i wonder where my key is	hidden-english-grammar	I wonder where my key is.	I wonder where my key is.
+the boy playing soccer is ken	hidden-english-grammar	The boy playing soccer is Ken.	The boy playing soccer is Ken.
+the book i read was exciting	hidden-english-grammar	The book I read was exciting.	The book I read was exciting.
+the girl wearing a red hat is my sister	hidden-english-grammar	The girl wearing a red hat is my sister.	The girl wearing a red hat is my sister.
+this is a temple built in 1200	hidden-english-grammar	This is a temple built in 1200.	This is a temple built in 1200.
+the movie we saw was scary	hidden-english-grammar	The movie we saw was scary.	The movie we saw was scary.
+i have few friends	hidden-english-grammar	I have few friends.	I have few friends.
+i have a few friends	hidden-english-grammar	I have a few friends.	I have a few friends.
+i have a few questions	hidden-english-grammar	I have a few questions.	I have a few questions.
+there were not many people at the park	hidden-english-grammar	There were not many people at the park.	There were not many people at the park.
+we have a little time before class	hidden-english-grammar	We have a little time before class.	We have a little time before class.
+i get up in 7	hidden-english-grammar	I get up in 7.	I get up in 7.
+see you in monday	hidden-english-grammar	See you in Monday.	See you in Monday.
+let's meet at 3 30	hidden-english-grammar	Let’s meet at 3:30.	Let’s meet at 3:30.
+sports day is on october 10th	hidden-english-grammar	Sports Day is on October 10th.	Sports Day is on October 10th.
+we go skiing in winter	hidden-english-grammar	We go skiing in winter.	We go skiing in winter.
+do you want any tea?	hidden-english-grammar	Do you want any tea?	Do you want any tea?
+do you want some tea?	hidden-english-grammar	Do you want some tea?	Do you want some tea?
+would you like some more rice?	hidden-english-grammar	Would you like some more rice?	Would you like some more rice?
+could i have some help please?	hidden-english-grammar	Could I have some help, please?	Could I have some help, please?
