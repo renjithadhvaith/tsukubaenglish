@@ -11,6 +11,7 @@ import type { GameCtx } from './types';
 import { say } from '../lib/speech';
 import { sfx } from '../lib/sfx';
 import { ROOT_NODES, ROOT_EDGES, ROOT_WHY } from '../data/grammarRoots';
+import { ROOT_IDEA, ROOT_DEEP } from '../data/grammarRootsWhy';
 import './grammarroots.css';
 
 /* ---------------- the tree ---------------- */
@@ -28,6 +29,9 @@ export function routesFrom(id: number): number[][] {
 }
 export const rootsOf = (id: number) => [...new Set(routesFrom(id).map(r => r[r.length - 1]))];
 export const whyOf = (a: number, b: number) => ROOT_WHY[a + '>' + b] || '';
+/** the linguist's note for a branch: why the simpler pattern must come first */
+export const deepOf = (a: number, b: number) => ROOT_DEEP[a + '>' + b] || '';
+export const ideaOf = (id: number) => ROOT_IDEA[String(id)];
 
 const GRADES = [9, 8, 7, 6, 5, 4, 3];
 const GRADE_LABEL: Record<number, [string, string]> = {
@@ -164,7 +168,7 @@ function Ladder({ route, step, onJump }: { route: number[]; step: number; onJump
               <b>{n.ex}</b>
               <small>{n.name} · <span lang="ja">{n.ja}</span></small>
             </button>
-            {nxt != null && <p className="gr-why">⬇ {whyOf(id, nxt)}</p>}
+            {nxt != null && <div className="gr-why"><p>⬇ {whyOf(id, nxt)}</p>{deepOf(id, nxt) && <p className="gr-deep">🔬 {deepOf(id, nxt)}</p>}</div>}
           </li>
         );
       })}
@@ -208,6 +212,8 @@ function Explore({ ctx, onDone }: { ctx: GameCtx; onDone: (n: number) => void })
         </div>
         <Morph key={route.join('.') + '@' + step} from={prev} to={n.ex} />
         {step > 0 && <p className="gr-stepwhy" key={'w' + step}>🌿 {whyOf(route[step - 1], route[step])}</p>}
+        {step > 0 && deepOf(route[step - 1], route[step]) && <p className="gr-deep" key={'d' + step}>🔬 <b>Why this root comes first:</b> {deepOf(route[step - 1], route[step])}</p>}
+        {ideaOf(n.id) && <details className="gr-idea" key={'i' + n.id}><summary>🧠 The big idea of <b>{n.name}</b></summary><p>{ideaOf(n.id).idea}</p><p className="gr-pic">🖼️ {ideaOf(n.id).pic}</p></details>}
         {atRoot && route.length > 1 && <p className="gr-rooted" key={'r' + route.join('.')}>🌱 Root reached! <b>{NODE.get(route[0])!.ex}</b> grows from <b>{n.ex}</b> <span lang="ja">（小3の英語が根っこ！）</span></p>}
         {route.length === 1 && <p className="gr-stepwhy">🌱 This is a root: Grade 3 English. Tap a higher leaf to see what grows from it! <span lang="ja">上の葉っぱをタップ！</span></p>}
         <div className="gr-controls">
@@ -280,6 +286,7 @@ function Quiz({ kind, ctx, onDone }: { kind: 'detective' | 'grow'; ctx: GameCtx;
             </button>); })}
         </div>
         {ans != null && <>
+          {kind === 'grow' && deepOf(r.child, r.parent) && <p className="gr-deep">🔬 {deepOf(r.child, r.parent)}</p>}
           <p className="gr-msg">{correct(ans) ? '✅ Yes!' : '🤔 Not quite.'} {kind === 'grow' ? whyOf(r.child, r.parent) : `It grows from ${r.roots.map((x: number) => '“' + NODE.get(x)!.ex + '”').join(' and ')}`}</p>
           <Ladder route={route} step={route.length - 1} onJump={() => {}} />
           <div className="gr-center"><button type="button" className="gr-btn is-main" onClick={() => { setAns(null); if (i + 1 < rounds.length) setI(i + 1); else onDone(score, rounds.length); }}>{i + 1 < rounds.length ? 'Next ➜' : 'Finish 🏁'}</button></div>
