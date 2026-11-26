@@ -111,7 +111,7 @@ describe('🌌 Tsukuba Learning Universe & 🔬 Hidden English — UI & Navigati
 
   it('supports Discovery Explorer category pills, Elementary/JHS explanation toggle, Drive provenance & Classroom Reveal in Hidden English', () => {
     render(<LearningUniversePage initialView="microscope" />);
-    expect(screen.getByTestId('lu-disc-count').textContent).toContain('132');
+    expect(screen.getByTestId('lu-disc-count').textContent).toContain('150');
 
     // Filter by Sound Secrets category
     fireEvent.click(screen.getByTestId('lu-cat-Sound Secrets'));

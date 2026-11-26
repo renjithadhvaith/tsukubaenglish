@@ -270,7 +270,6 @@
 .sd-bal-boom small{ font-size:1rem; font-weight:900; color:#0b3d14; font-family:var(--u-display); }
 .sd-bal-in.fizz svg{ filter:grayscale(.7); opacity:.75; animation:u-shake .4s; }
 .sd-bal-fizz{ position:absolute; top:62%; left:0; right:0; text-align:center; font-weight:900; background:#fff; border-radius:999px; color:#5c0f0f; font-size:.85rem; }
-.sd-cannon{ position:absolute; left:50%; bottom:.3rem; transform:translateX(-50%); font-size:2.4rem; font-family:var(--u-emoji); }
 .sd-pmsg{ font-weight:800; min-height:1.6rem; }
 /* Bottle Band */
 .sd-band{ display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:.8rem; }

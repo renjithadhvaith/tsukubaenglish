@@ -282,3 +282,19 @@ describe('🔈 the sound panel', () => {
     expect(contexts).toBe(0);
   });
 });
+
+describe('⛶ World Gateway full screen', () => {
+  it('opens full screen (window-filling where the browser has no full screen for a page part) and closes with ✕ or Esc', () => {
+    render(<WorldGateway />);
+    const wrap = screen.getByTestId('wg-fs'), btn = screen.getByTestId('wg-fullscreen');
+    expect(wrap.className).not.toContain('is-full');
+    fireEvent.click(btn);
+    expect(wrap.className).toContain('is-full'); expect(wrap.className).toContain('is-fake');
+    expect(document.documentElement.classList.contains('wg-fs-lock')).toBe(true);
+    fireEvent.keyDown(window, { key: 'Escape' });
+    expect(wrap.className).not.toContain('is-full');
+    fireEvent.click(btn); fireEvent.click(btn);
+    expect(wrap.className).not.toContain('is-full');
+    expect(document.documentElement.classList.contains('wg-fs-lock')).toBe(false);
+  });
+});

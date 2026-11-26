@@ -3,8 +3,8 @@ import fs from 'node:fs';
 import { EXPLORER_CATEGORIES, HIDDEN_DISCOVERIES, searchDiscoveries } from './hiddenEnglishData';
 
 describe('🔬 Hidden English Phonics & Deep Drive Expansion (32 → 84) & Mount Tsukuba Single-Mountain Guard', () => {
-  it('contains 132 unique, contiguous discoveries (32 original + 36 phonics + 16 deep Drive + 48 grammar entries) with zero duplicates', () => {
-    expect(HIDDEN_DISCOVERIES).toHaveLength(132);
+  it('contains 150 unique, contiguous discoveries (32 original + 36 phonics + 16 deep Drive + 66 grammar entries) with zero duplicates', () => {
+    expect(HIDDEN_DISCOVERIES).toHaveLength(150);
 
     const ids = new Set<string>();
     const titles = new Set<string>();
@@ -22,7 +22,7 @@ describe('🔬 Hidden English Phonics & Deep Drive Expansion (32 → 84) & Mount
       expect(d.naturalAlternatives.length).toBeGreaterThanOrEqual(2);
     }
 
-    expect(numbers).toEqual(Array.from({ length: 132 }, (_, i) => i + 1));
+    expect(numbers).toEqual(Array.from({ length: 150 }, (_, i) => i + 1));
 
     // Every Deep Drive discovery (#69–#84) carries explicit traceable sourceProvenance + visualPattern
     const deepDrive = HIDDEN_DISCOVERIES.filter((d) => d.number >= 69 && d.number <= 84);
@@ -86,7 +86,7 @@ describe('🔬 Hidden English Phonics & Deep Drive Expansion (32 → 84) & Mount
   });
 
   it('adds 24 more junior-high mysteries (#109–#132): 8 conditionals & wishes plus core New Horizon grammar', () => {
-    const jhs = HIDDEN_DISCOVERIES.filter((d) => d.number >= 109);
+    const jhs = HIDDEN_DISCOVERIES.filter((d) => d.number >= 109 && d.number <= 132);
     expect(jhs).toHaveLength(24);
     expect(jhs.filter((d) => d.theme === 'Conditionals & Wishes')).toHaveLength(8);
     for (const d of jhs) {
@@ -98,5 +98,18 @@ describe('🔬 Hidden English Phonics & Deep Drive Expansion (32 → 84) & Mount
       expect(d.reviewStatus).toBe('needs_linguistic_review');
     }
     expect(searchDiscoveries({ query: 'unless' }).map((d) => d.id)).toContain('mystery-unless-if-not');
+  });
+
+  it('adds 18 more (#133–#150) with a perfect-tense focus', () => {
+    const p = HIDDEN_DISCOVERIES.filter((d) => d.number >= 133);
+    expect(p).toHaveLength(18);
+    expect(p.filter((d) => d.theme === 'Tense & Time').length).toBeGreaterThanOrEqual(14);
+    for (const d of p) {
+      expect(d.relatedUnits.length).toBeGreaterThan(0);
+      expect(d.thinkOptions.filter((o) => o.isBest)).toHaveLength(1);
+      expect(d.transferOptions.filter((o) => o.isBest)).toHaveLength(1);
+      expect(d.sourceProvenance?.sectionHeading.trim().length).toBeGreaterThan(0);
+    }
+    expect(searchDiscoveries({ query: 'already' }).map((d) => d.id)).toContain('mystery-already-yet-just');
   });
 });
