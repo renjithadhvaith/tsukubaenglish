@@ -308,7 +308,7 @@ export function PicToggle() {
         <button className={'u-chip' + (lk === 'bubbly' ? ' on' : '')} aria-pressed={lk === 'bubbly'} onClick={() => { setLook('bubbly'); setLk('bubbly'); }}>🫧 Bubbly</button>
         <button className={'u-chip' + (lk === 'classic' ? ' on' : '')} aria-pressed={lk === 'classic'} onClick={() => { setLook('classic'); setLk('classic'); }}>🖍️ Classic</button>
         <b className="ua-pm-gap">Button sounds:</b>
-        {([['scifi', '🛸 Sci-fi'], ['soft', '🔈 Soft click'], ['off', '🔇 Off']] as [ClickStyle, string][]).map(([v, l]) => <button key={v} className={'u-chip' + (clk === v ? ' on' : '')} aria-pressed={clk === v} onClick={() => { setClickStyle(v); setClk(v); }}>{l}</button>)}
+        {([['scifi', '💼 Professional'], ['soft', '🔈 Soft click'], ['off', '🔇 Off']] as [ClickStyle, string][]).map(([v, l]) => <button key={v} className={'u-chip' + (clk === v ? ' on' : '')} aria-pressed={clk === v} onClick={() => { setClickStyle(v); setClk(v); }}>{l}</button>)}
       </div>
       <div className="u-row left ua-pm-row">
         <b>Sound style:</b>

@@ -1,0 +1,71 @@
+/* 🕵️ Mystery on Tom's Street. Everything is scoped under .tc-wrap. The street is a CSS 3D scene: the camera
+   (the world's transform) glides to the house you visit; nothing heavy, no WebGL. */
+.tc-wrap { --tc-ink: #1e2536; max-width: 1100px; margin: 0 auto; padding: 10px; color: var(--tc-ink); }
+.tc-wrap button { font: inherit; color: inherit; cursor: pointer; border: 0; background: none; }
+.tc-wrap [lang="ja"] { opacity: .8; font-weight: 600; }
+.tc-wrap .tc-intro { text-align: center; padding: 24px 18px 28px; border-radius: 26px; background: linear-gradient(180deg, #ffe9c7, #fff8ec 60%); box-shadow: 0 12px 32px -16px rgba(60, 30, 10, .45); }
+.tc-wrap .tc-intro h2 { font-size: clamp(1.7rem, 5vw, 2.6rem); margin: 6px 0; }
+.tc-wrap .tc-introsky { font-size: 3rem; display: flex; justify-content: center; gap: 14px; }
+.tc-wrap .tc-introsky span:nth-child(3) { animation: tc-bob 2s ease-in-out infinite; }
+.tc-wrap .tc-lead { font-size: clamp(1rem, 2.4vw, 1.18rem); line-height: 1.55; max-width: 760px; margin: 8px auto; }
+.tc-wrap .tc-small { opacity: .75; font-size: .92rem; }
+.tc-wrap .tc-go { margin-top: 10px; padding: 12px 24px; border-radius: 999px; background: #ffb703; font-weight: 800; font-size: 1.08rem; box-shadow: 0 4px 0 #c98a00; }
+.tc-wrap .tc-go:active { transform: translateY(3px); box-shadow: none; }
+.tc-wrap .tc-bar { display: flex; justify-content: space-between; flex-wrap: wrap; gap: 8px; font-weight: 800; padding: 4px 6px 8px; }
+.tc-wrap .tc-what { text-align: center; margin: 0 0 10px; font-size: 1.08rem; }
+
+/* ---------- the 3D street ---------- */
+.tc-wrap .tc-street { position: relative; height: clamp(250px, 42vw, 380px); overflow: hidden; border-radius: 24px; perspective: 900px; perspective-origin: 50% 30%;
+  box-shadow: inset 0 0 0 3px rgba(0, 0, 0, .06), 0 12px 30px -16px rgba(20, 30, 60, .5); background: #bfe3ff; }
+.tc-wrap .tc-world { position: absolute; inset: 0; transform-style: preserve-3d; transform-origin: 50% 70%;
+  transform: rotateX(6deg) translateX(calc((1.5 - var(--at, 1.5)) * 0%)) scale(1); transition: transform 1s cubic-bezier(.45, .05, .25, 1); }
+.tc-wrap .tc-street.is-zoom .tc-world { transform: rotateX(4deg) translateZ(160px) translateX(calc((1.5 - var(--at)) * 22%)); }
+.tc-wrap .tc-sky { position: absolute; inset: 0 0 40% 0; background: linear-gradient(180deg, #8ecdf7, #d9f0ff); transform: translateZ(-200px) scale(2.4); }
+.tc-wrap .tc-sun { position: absolute; top: 8%; right: 10%; font-size: 3rem; }
+.tc-wrap .tc-cloud { position: absolute; top: 14%; left: -10%; font-size: 2.6rem; animation: tc-drift 40s linear infinite; }
+.tc-wrap .tc-c2 { top: 26%; animation-duration: 55s; animation-delay: -20s; font-size: 2rem; }
+.tc-wrap .tc-road { position: absolute; left: -60%; right: -60%; bottom: 0; height: 30%;
+  background: linear-gradient(180deg, #8cc66b 0 16%, #7a7e88 16% 22%, #6b6f7a 22% 84%, #8cc66b 84%), #6b6f7a;
+  box-shadow: inset 0 0 0 0 transparent; }
+.tc-wrap .tc-road::after { content: ''; position: absolute; left: 0; right: 0; top: 48%; height: 4%; background: repeating-linear-gradient(90deg, #fff 0 6%, transparent 6% 12%); opacity: .8; }
+.tc-wrap .tc-house { position: absolute; bottom: 31%; left: calc(6% + var(--k) * 23%); width: 19%; height: 52%; display: flex; flex-direction: column; align-items: center;
+  transform: translateZ(10px); transition: transform .5s, filter .5s; }
+.tc-wrap .tc-roof { width: 112%; height: 30%; background: var(--r); clip-path: polygon(50% 0, 100% 100%, 0 100%); }
+.tc-wrap .tc-walls { position: relative; width: 92%; flex: 1; background: var(--h); border-radius: 0 0 6px 6px; box-shadow: inset -10px 0 0 rgba(0, 0, 0, .08), 0 10px 14px -8px rgba(0, 0, 0, .35); }
+.tc-wrap .tc-win { position: absolute; top: 14%; width: 26%; height: 26%; background: #fff8d6; border: 3px solid rgba(0, 0, 0, .18); border-radius: 4px; }
+.tc-wrap .tc-win:first-child { left: 12%; } .tc-wrap .tc-win:nth-child(2) { right: 12%; }
+.tc-wrap .tc-door { position: absolute; bottom: 0; left: 50%; transform: translateX(-50%); width: 24%; height: 42%; background: rgba(60, 30, 10, .55); border-radius: 6px 6px 0 0; }
+.tc-wrap .tc-person { position: absolute; bottom: 2%; left: 50%; transform: translateX(-50%); font-size: clamp(2rem, 6vw, 3.4rem); filter: drop-shadow(0 6px 4px rgba(0, 0, 0, .25)); }
+.tc-wrap .tc-name { position: absolute; bottom: -24%; z-index: 2; left: 50%; transform: translateX(-50%); padding: 2px 10px; border-radius: 999px; background: #fff; font-weight: 800; font-size: .9rem; white-space: nowrap; box-shadow: 0 2px 0 rgba(0, 0, 0, .15); }
+.tc-wrap .tc-house:hover { transform: translateZ(10px) translateY(-6px); }
+.tc-wrap .tc-house.is-at { filter: drop-shadow(0 0 14px rgba(255, 200, 60, .9)); }
+.tc-wrap .tc-house.is-at .tc-person { animation: tc-bob 1.4s ease-in-out infinite; }
+.tc-wrap .tc-house.is-done .tc-name { background: #e7f7ee; }
+.tc-wrap .tc-house.is-liar .tc-name { background: #ffd6d6; }
+
+/* ---------- panels ---------- */
+.tc-wrap .tc-panel { margin-top: 12px; padding: 16px; border-radius: 22px; background: #fffaf0; box-shadow: 0 10px 26px -16px rgba(60, 30, 10, .45); animation: tc-in .4s both; text-align: center; }
+.tc-wrap .tc-alibi { display: flex; align-items: center; gap: 12px; text-align: left; max-width: 760px; margin: 0 auto; }
+.tc-wrap .tc-face { font-size: 3rem; }
+.tc-wrap .tc-alibi p { margin: 0; padding: 12px 16px; border-radius: 18px 18px 18px 4px; background: #fff; border: 3px solid #f0dcc0; font-size: clamp(1.05rem, 2.8vw, 1.35rem); }
+.tc-wrap .tc-mini { padding: 2px 8px; border-radius: 999px; background: #f4efe6; }
+.tc-wrap .tc-clue { display: inline-flex; gap: 10px; align-items: center; margin: 12px auto 6px; padding: 10px 16px; border-radius: 16px; background: #fff3cf; font-size: 1.1rem; animation: tc-in .4s both; }
+.tc-wrap .tc-clue span { font-size: 2rem; }
+.tc-wrap .tc-q { text-align: center; font-weight: 800; font-size: 1.12rem; }
+.tc-wrap .tc-opts { display: flex; flex-direction: column; gap: 8px; max-width: 620px; margin: 0 auto; }
+.tc-wrap .tc-opts.tc-row { flex-direction: row; flex-wrap: wrap; justify-content: center; }
+.tc-wrap .tc-opt { padding: 12px 16px; border-radius: 16px; background: #fff; border: 3px solid #eadfcf; font-size: 1.12rem; font-weight: 700; }
+.tc-wrap .tc-opt:hover { border-color: #ffb703; }
+.tc-wrap .tc-opt.is-ok { border-color: #2e9e5b; background: #e7f7ee; }
+.tc-wrap .tc-opt.is-no { border-color: #d64545; background: #fdeaea; }
+.tc-wrap .tc-opt.is-dim { opacity: .45; }
+.tc-wrap .tc-sus { display: flex; flex-direction: column; align-items: center; min-width: 110px; }
+.tc-wrap .tc-sus span { font-size: 2.4rem; }
+.tc-wrap .tc-msg { font-weight: 700; }
+.tc-wrap .tc-big { font-size: clamp(1.5rem, 4.5vw, 2.3rem); font-weight: 900; margin: 4px 0; }
+@keyframes tc-bob { 0%, 100% { transform: translate(-50%, 0); } 50% { transform: translate(-50%, -8px); } }
+.tc-wrap .tc-introsky span:nth-child(3) { display: inline-block; }
+@keyframes tc-drift { to { transform: translateX(130vw); } }
+@keyframes tc-in { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: none; } }
+@media (prefers-reduced-motion: reduce) { .tc-wrap * { animation: none !important; transition: none !important; } }
+@media (max-width: 560px) { .tc-wrap .tc-name { font-size: .72rem; } .tc-wrap .tc-alibi { flex-direction: column; text-align: center; } }

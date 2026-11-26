@@ -8,7 +8,7 @@
    so the clay press shows at once (the browser's own :active waits a moment on touch screens, and on iPad it often
    never shows). It is dropped as soon as the finger moves 10 px (a swipe or a scroll is not a press) and stays at
    least 80 ms after a very quick tap, so the press is always visible. Pages only, like the sound.
-   🛸 Sci-fi (Nov 2026, the default; the third choice beside Soft click and Off): a soft futuristic sound on a real TAP,
+   💼 Professional (was 🛸 Sci-fi; Nov 2026, the default; the third choice beside Soft click and Off): a soft futuristic sound on a real TAP,
    played when the finger lifts without sliding, so scrolling over unit cards stays silent. Panels (Pictures & look,
    Focus sounds …) slide open / shut, setting chips "select", grades, units, games and the carousel's middle card
    "warp", every other page button blips. Same rules: pages only, the voice first, follows volume and classroom quiet. */
@@ -16,7 +16,7 @@ import { store } from './core';
 import { sfx, type SciKind } from './sfx';
 
 export type ClickStyle = 'scifi' | 'soft' | 'off';
-/* a device that had chosen 🔈 Soft click keeps it; everyone else starts with 🛸 Sci-fi */
+/* a device that had chosen 🔈 Soft click keeps it; everyone else starts with 💼 Professional */
 let mode: ClickStyle = ((): ClickStyle => { const v = store.get<string>('ui.clickStyle', ''); if (v === 'scifi' || v === 'soft' || v === 'off') return v; return store.get<boolean>('ui.clicks', false) ? 'soft' : 'scifi'; })();
 let on = mode === 'soft';
 export const getClickStyle = (): ClickStyle => mode;
