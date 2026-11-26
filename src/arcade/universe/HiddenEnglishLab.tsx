@@ -45,6 +45,14 @@ const THEMES: Array<HiddenTheme | 'ALL'> = [
   'Context & Pragmatics',
   'Collocations & Verbs',
   'Regional Variation',
+  'Conditionals & Wishes',
+  'Tense & Time',
+  'Modals & Certainty',
+  'Verb Patterns',
+  'Comparison & Adjectives',
+  'Passive & Doers',
+  'Clauses & Questions',
+  'Quantity & Time Words',
 ];
 
 const VERDICTS: Array<UsageVerdict | 'ALL'> = [
@@ -57,7 +65,21 @@ const VERDICTS: Array<UsageVerdict | 'ALL'> = [
   'grammatically_incorrect',
 ];
 
+/* "I lost my key. / I’ve lost my key." holds two sentences: the voice pack records each one separately,
+   so each gets its own button (one lookup for the whole line would never find a clip). */
 function KokoroAudioButton({ phrase, compact = false }: { phrase: string; compact?: boolean }) {
+  const parts = phrase.split(/\s+\/\s+/).map((p) => p.trim()).filter(Boolean);
+  if (parts.length > 1) {
+    return (
+      <span className="lu-audio-parts">
+        {parts.map((p) => <KokoroAudioOne key={p} phrase={p} compact />)}
+      </span>
+    );
+  }
+  return <KokoroAudioOne phrase={phrase} compact={compact} />;
+}
+
+function KokoroAudioOne({ phrase, compact = false }: { phrase: string; compact?: boolean }) {
   const [playing, setPlaying] = useState(false);
   const hasClip = vpHas(phrase);
 

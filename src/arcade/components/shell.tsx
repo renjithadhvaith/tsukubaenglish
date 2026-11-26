@@ -128,7 +128,7 @@ export function Header({ parts }: { parts: string[] }) {
             {/* 🏠 21 Nov 2026: "Home" is always a button (on Home it was plain text that did nothing); on Home it scrolls to the top */}
             {i === crumbs.length - 1 && i > 0 ? <span className="u-cur" aria-current="page">{cr.label}</span>
               : <button className="u-crumb ua-homecrumb" aria-current={i === crumbs.length - 1 ? 'page' : undefined}
-                  onClick={() => { if (!cr.go && !a) { try { window.scrollTo({ top: 0, behavior: 'smooth' }); } catch { window.scrollTo(0, 0); } } else go(cr.go); }}>
+                  onClick={() => { if (!cr.go && !a) { const L = (window as any).__uaLenis; if (L) L.scrollTo(0); else { try { window.scrollTo({ top: 0, behavior: 'smooth' }); } catch { window.scrollTo(0, 0); } } } else go(cr.go); }}>
                   {i === 0 ? '🏠 ' : ''}{cr.label}</button>}
           </React.Fragment>
         ))}
