@@ -28,34 +28,41 @@ export const funZoneGrades = (L: FzLocks): [string, string][] => FZ_GRADES.filte
    requestFunZone() leaves a one-shot note and the Gateway goes Home; this SAME card then opens itself once and comes
    into view (never a second Fun Zone). Without the note Home looks and behaves exactly as before. */
 const FZ_REQUEST = 'ua.funzone.request';
-export function requestFunZone(): void {
+export function requestFunZone(game?: string): void {
   void loadFZ();
-  try { sessionStorage.setItem(FZ_REQUEST, String(Date.now())); } catch { /* ignore */ }
+  try { sessionStorage.setItem(FZ_REQUEST, String(Date.now()) + (game ? '|' + game : '')); } catch { /* ignore */ }
+  /* already on Home (e.g. the Home search): tell the card now, it will not remount */
+  try { window.setTimeout(() => window.dispatchEvent(new Event('ua:funzone')), 0); } catch { /* ignore */ }
 }
-function takeFunZoneRequest(): boolean {
+/** null = no request; '' = open the Fun Zone list; 'monkey' etc. = open that game (from the Home search, 27 Nov 2026) */
+function takeFunZoneRequest(): string | null {
   try {
-    const v = sessionStorage.getItem(FZ_REQUEST); if (!v) return false;
+    const v = sessionStorage.getItem(FZ_REQUEST); if (!v) return null;
     sessionStorage.removeItem(FZ_REQUEST);
-    return Date.now() - Number(v) < 60_000;             /* a stale note (a minute or more) is ignored */
-  } catch { return false; }
+    const [t, g] = v.split('|');
+    return Date.now() - Number(t) < 60_000 ? (g || '') : null; /* a stale note (a minute or more) is ignored */
+  } catch { return null; }
 }
 
 /** 🎮 the Fun Zone card on Home */
 export function FunZoneCard() {
-  const L = useLocks(); const [open, setOpen] = useState(false);
+  const L = useLocks(); const [open, setOpen] = useState(false); const [startGame, setStartGame] = useState<string | null>(null);
   const grades = funZoneGrades(L);
+  const [reqTick, setReqTick] = useState(0);
+  useEffect(() => { const f = () => setReqTick(n => n + 1); window.addEventListener('ua:funzone', f); return () => window.removeEventListener('ua:funzone', f); }, []);
   useEffect(() => {
-    if (!L.ready || !takeFunZoneRequest()) return;
-    if (!grades.length) return;                            /* nothing to play: the card shows its usual "opens when…" note */
+    if (!L.ready) return; const req = takeFunZoneRequest(); if (req === null) return;
+    if (!grades.length) return;
+    setStartGame(req || null);                            /* nothing to play: the card shows its usual "opens when…" note */
     setOpen(true);
     /* the Fun Zone renders in this card's place: bring it into view once it is there */
     let n = 0; const find = () => { const el = document.querySelector('.fz-zone'); if (el) { try { el.scrollIntoView({ block: 'start' }); } catch { /* ignore */ } } else if (n++ < 40) window.setTimeout(find, 100); };
     window.setTimeout(find, 100);
-  }, [L.ready]); // eslint-disable-line react-hooks/exhaustive-deps
+  }, [L.ready, reqTick]); // eslint-disable-line react-hooks/exhaustive-deps
   const card = (busy: boolean) => (
     <div className="fz-card"><div><b>🎮 Fun Zone</b> <span className="u-small">no code needed</span><p className="u-small">{FUN_GAME_COUNT} arcade games. Answer English questions to play! <span lang="ja">英語に答えてゲームで遊ぼう！</span></p></div><button className="u-btn u-main" onPointerDown={() => { void loadFZ(); }} onClick={() => setOpen(true)} disabled={busy}>{busy ? 'Loading…' : 'Play ▶'}</button></div>
   );
-  if (open) return <Suspense fallback={card(true)}><FunZone startOpen onClose={() => setOpen(false)} /></Suspense>;
+  if (open) return <Suspense fallback={card(true)}><FunZone key={startGame || "list"} startOpen startGame={startGame} onClose={() => { setOpen(false); setStartGame(null); }} /></Suspense>;
   if (L.ready && !grades.length) return <div className="fz-card"><div><b>🎮 Fun Zone</b><p className="u-small">Opens when your teacher opens a grade. <span lang="ja">先生が学年を開けると遊べるよ。</span></p></div></div>;
   return card(false);
 }

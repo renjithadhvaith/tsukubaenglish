@@ -1235,9 +1235,9 @@ export function FzTeacher({ id, gid, uid, scope, setScope, units }: { id: string
 
 /** Home-page Fun Zone: open for everyone. */
 /** startOpen / onClose: Home's light card (homecards.tsx) loads the Fun Zone when Play is tapped and opens it at once */
-export function FunZone({ startOpen = false, onClose }: { startOpen?: boolean; onClose?: () => void } = {}) {
+export function FunZone({ startOpen = false, startGame = null, onClose }: { startOpen?: boolean; startGame?: string | null; onClose?: () => void } = {}) {
   const L = useLocks(); const [open, setOpenS] = useState(startOpen);
-  const setOpen = (v: boolean) => { setOpenS(v); if (!v && onClose) onClose(); }; const [game, setGame] = useState<string | null>(null);
+  const setOpen = (v: boolean) => { setOpenS(v); if (!v && onClose) onClose(); }; const [game, setGame] = useState<string | null>(() => (startGame && FUN_GAMES[startGame] ? startGame : null));
   const [name, setName] = useState(() => store.get<string>('fun.name', '')); const [gid, setGid] = useState(() => store.get<string>('fun.grade', 'g5'));
   const [result, setResult] = useState<{ score: number; c: number; a: number; saved?: boolean } | null>(null); const [, bump] = useState(0); const [runKey, setRunKey] = useState(0);
   const [qv, setQv] = useState(customVersion()); const [topV, setTopV] = useState(0);

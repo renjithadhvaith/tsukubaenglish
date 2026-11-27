@@ -29,7 +29,7 @@ import { DESTINATIONS } from '../world/gatewayDestinations';
 
 export type RegistryOpenAction =
   | { kind: 'route'; route: string }
-  | { kind: 'funzone' }
+  | { kind: 'funzone'; game?: string }
   | { kind: 'modal'; modal: 'day' | 'planet' | 'house' | 'koi' | 'kakashi' | 'diary' };
 
 export interface RegistryEntry {
@@ -249,6 +249,30 @@ export function buildReachableRegistry(L0: LockSnapshot | null | undefined, pv =
       action: { kind: 'funzone' },
       searchBlob: makeBlob('Blunder Radar chess lichess lesson theatre game cinema チェス レーダー chesu'),
     });
+    /* 🎮 27 Nov 2026: every Fun Zone game by name (Monkey Escape, Lily Leap…), opening that game directly */
+    for (const g of [
+      { id: 'monkey', name: 'Monkey Escape', icon: '🐵', kw: 'モンキー エスケープ さる 脱出' },
+      { id: 'catapult', name: 'Catapult Critters', icon: '🐦', kw: 'カタパルト 鳥 とり' },
+      { id: 'slicer', name: 'Word Slicer', icon: '🍉', kw: 'ワードスライサー フルーツ 切る' },
+      { id: 'checkmate', name: 'Checkmate Quest', icon: '♟️', kw: 'チェックメイト チェス 詰め' },
+      { id: 'wave', name: 'Wave Rider', icon: '🌊', kw: 'ウェーブライダー 波 なみ' },
+      { id: 'skyfour', name: 'Sky Four', icon: '🛩️', kw: 'スカイフォー 飛行機 四目' },
+      { id: 'reels', name: 'Lucky Reels', icon: '🎰', kw: 'ラッキーリール スロット' },
+      { id: 'turtles', name: 'Turtle Dash', icon: '🐢', kw: 'タートルダッシュ かめ 亀' },
+      { id: 'lily', name: 'Lily Leap', icon: '🐸', kw: 'リリーリープ かえる カエル 蛙 frog' },
+      { id: 'swapsquad', name: 'Swap Squad', icon: '🔄', kw: 'スワップ 入れ替え' },
+      { id: 'firefly', name: 'Firefly Maze', icon: '✨', kw: 'ホタル 迷路 めいろ' },
+      { id: 'paint', name: 'Paint Splat', icon: '🎨', kw: 'ペイント 絵の具' },
+      { id: 'snowfort', name: 'Snowball Fort', icon: '❄️', kw: '雪合戦 ゆきがっせん' },
+      { id: 'blockquest', name: 'Block Quest', icon: '🧱', kw: 'ブロッククエスト' },
+      { id: 'keygrab', name: 'Keyword Grab', icon: '🔑', kw: 'キーワード' },
+    ]) {
+      entries.push({
+        id: 'fz:' + g.id, icon: g.icon, name: g.name, ja: g.kw.split(' ')[0] || '', where: 'Home · Fun Zone',
+        action: { kind: 'funzone', game: g.id },
+        searchBlob: makeBlob(g.name + ' fun zone game ' + g.kw + ' ' + (GAME_ALIASES[g.id] || '')),
+      });
+    }
   }
 
   // 3. Grades & Units (generated from DATA, respecting Grade & Unit locks)
@@ -594,7 +618,7 @@ export function openRegistryEntry(entry: RegistryEntry): void {
     return;
   }
   if (a.kind === 'funzone') {
-    requestFunZone();
+    requestFunZone(a.game);
     go('');
     return;
   }
