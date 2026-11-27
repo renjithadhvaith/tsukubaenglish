@@ -9,6 +9,7 @@
    - App feel: the phone's status bar colour follows the current world, and Chrome's
      "Install app" offer becomes a small 📲 chip on the Home page.
    Our own elements live directly in <body>; nothing is added to Lovable's header or footer. */
+import { takeReturn } from '../lib/returnTo';
 import { store } from '../lib/core';
 import { funGameLabels } from '../lib/trophies'; /* ⚡ the names the Fun Zone registers when it loads (no import of the whole Fun Zone) */
 import { fullText } from './drawmode';
@@ -41,6 +42,7 @@ function exitGame(home: boolean) {
     if (home) setTimeout(() => { back()?.click(); window.scrollTo(0, 0); }, 60); // list → closed
     return;
   }
+  if (!home) { const r = takeReturn(); if (r !== null) { location.hash = '#/' + r; return; } }
   const p = hash().replace(/^#\/?/, '').split('/');
   location.hash = '#/' + (home || daily() ? '' : p[0] + '/' + p[1]);
 }

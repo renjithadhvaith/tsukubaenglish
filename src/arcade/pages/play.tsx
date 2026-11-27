@@ -1,4 +1,5 @@
 import React, { useEffect, useMemo, useState } from 'react';
+import { takeReturn } from '../lib/returnTo';
 import { Item, gradeOf, lockIdFor, poolFrom, resolveUnit, saveStars, starsFor, store, unitsOf, unitContent, pickDistinct, shuffle, picWord, whatQ } from '../lib/core';
 import { useSettings } from '../lib/settings';
 import { useLocks } from '../lib/locks';
@@ -106,7 +107,7 @@ export function GamePage({ gid, uid, game }: { gid: string; uid: string; game: s
       <GameHelp id={game} />
       <div className="u-stage" style={{ ['--c' as any]: `var(--u-${gid})` }}>
         {problem ? <p className="u-msg">{problem} Choose “All words” above, or add more with Edit words.</p>
-          : res ? <Results {...res} onAgain={() => { setRes(null); setRun(r => r + 1); }} onBack={() => (activeShare() ? (setRes(null), setRun(r => r + 1)) : go(key))} />
+          : res ? <Results {...res} onAgain={() => { setRes(null); setRun(r => r + 1); }} onBack={() => (activeShare() ? (setRes(null), setRun(r => r + 1)) : go(takeReturn() ?? key))} />
             : <Comp key={run} ctx={ctx} />}
       </div>
       <DemoRibbon />
