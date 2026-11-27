@@ -33,3 +33,130 @@
 @media (max-width: 520px) { .rd-mini { width: 86px; height: 86px; } .rd-b span { font-size: 11px; } }
 @media (prefers-reduced-motion: reduce) { .rd-done { animation: none; } }
 .rd-next { display: flex; justify-content: center; }
+
+/* 🏫 Teacher Town Places Editor (Tsukuba 3D Ride + Teacher Panel) */
+.rd-edit-card {
+  max-width: 780px;
+  margin: 0.75rem auto;
+  padding: 0.95rem 1rem;
+  border-radius: 22px;
+  border: 3px solid var(--u-line);
+  background: var(--u-card);
+  color: var(--u-ink);
+  box-shadow: 0 6px 0 var(--u-shade, rgba(0, 0, 0, 0.2));
+  text-align: left;
+  display: flex;
+  flex-direction: column;
+  gap: 0.7rem;
+}
+.rd-edit-head {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 0.65rem;
+  flex-wrap: wrap;
+}
+.rd-edit-presets, .rd-edit-toolbar, .rd-edit-addrow, .rd-edit-newpreset {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.5rem;
+}
+.rd-edit-newpreset input,
+.rd-edit-search,
+.rd-edit-inputwrap input,
+.rd-edit-addrow input,
+.rd-edit-addrow select {
+  border: 2px solid var(--u-line);
+  border-radius: 12px;
+  padding: 0.38rem 0.65rem;
+  background: var(--u-soft);
+  color: var(--u-ink);
+  font: inherit;
+  min-width: 0;
+}
+.rd-edit-search { flex: 1 1 200px; }
+.rd-edit-addrow input { flex: 1 1 200px; }
+.rd-edit-list {
+  display: flex;
+  flex-direction: column;
+  gap: 0.42rem;
+  max-height: min(50vh, 380px);
+  overflow-y: auto;
+  padding-right: 0.2rem;
+}
+.rd-edit-row {
+  display: grid;
+  grid-template-columns: minmax(150px, 230px) minmax(0, 1fr);
+  align-items: center;
+  gap: 0.55rem;
+  padding: 0.42rem 0.6rem;
+  border-radius: 14px;
+  border: 2px solid var(--u-line);
+  background: var(--u-soft);
+  color: var(--u-ink);
+}
+.rd-edit-row.is-custom {
+  border-color: #ff8a1f;
+  background: color-mix(in srgb, #ff8a1f 10%, var(--u-soft));
+}
+.rd-edit-row.is-off { opacity: 0.52; }
+.rd-edit-base {
+  display: flex;
+  align-items: center;
+  gap: 0.4rem;
+  cursor: pointer;
+  min-width: 0;
+  font-size: 0.92rem;
+}
+.rd-edit-emo { font-size: 1.3rem; flex: 0 0 auto; }
+.rd-edit-inputwrap {
+  display: flex;
+  align-items: center;
+  gap: 0.35rem;
+  min-width: 0;
+}
+.rd-edit-inputwrap input { flex: 1 1 auto; width: 100%; background: var(--u-card); }
+.rd-edit-extra {
+  border-top: 2px dashed var(--u-line);
+  padding-top: 0.65rem;
+  display: flex;
+  flex-direction: column;
+  gap: 0.45rem;
+}
+.rd-edit-addedchips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.4rem;
+}
+.rd-edit-addedpill {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.3rem;
+  padding: 0.24rem 0.6rem;
+  border-radius: 999px;
+  border: 2px solid var(--u-line);
+  background: var(--u-soft);
+  color: var(--u-ink);
+  font-size: 0.88rem;
+}
+.rd-edit-addedpill button {
+  border: 0;
+  background: transparent;
+  color: inherit;
+  cursor: pointer;
+  font-weight: 900;
+  padding: 0 0.15rem;
+}
+.rd-edit-modal {
+  position: fixed;
+  inset: 0;
+  z-index: 980;
+  background: rgba(10, 14, 34, 0.72);
+  backdrop-filter: blur(4px);
+  overflow-y: auto;
+  padding: max(0.8rem, env(safe-area-inset-top)) 0.75rem max(1rem, env(safe-area-inset-bottom));
+}
+@media (max-width: 560px) {
+  .rd-edit-row { grid-template-columns: 1fr; }
+}

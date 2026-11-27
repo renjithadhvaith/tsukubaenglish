@@ -14,9 +14,10 @@ export const HOUSE_LINES: Record<string, { en: string; ja: string }> = {
   mikan: { en: 'Mikan oranges on the kotatsu. Yum!', ja: 'こたつの上にみかん。おいしい！' },
   books: { en: 'My picture books. I like reading in English.', ja: 'ぼくの絵本。英語で読むのが好き。' },
   photo: { en: 'A photo from Mr. Renji. This is Kerala, India: palm trees and a houseboat!', ja: 'レンジ先生からの写真。インドのケララ：ヤシの木とハウスボート！' },
+  diary: { en: 'My English Diary! Every unit unlocks a page — tap to help me fix my mistakes!', ja: 'ぼくの英語にっき！ユニットごとにページが増えるよ。まちがいを直してね！' },
   tv: { en: 'Renji’s English Show! Tap the TV.', ja: 'レンジ先生の英語番組！テレビをタップしてね。' },
 };
-export const TAP_SOUND: Record<string, string> = { tsunagi: 'boing', cat: 'kitten', clock: 'clock', lamp: 'switch', window: 'whoosh', mikan: 'yum', books: 'page', photo: 'camera' };
+export const TAP_SOUND: Record<string, string> = { tsunagi: 'boing', cat: 'kitten', clock: 'clock', lamp: 'switch', window: 'whoosh', mikan: 'yum', books: 'page', diary: 'page', photo: 'camera' };
 
 /* Mr. Renji's lines on the show (voice-pack lines; scripts list them for the notebook) */
 export const RENJI = {

@@ -54,12 +54,11 @@ export function KnobsButton({ teacher }: { teacher: boolean }) {
   if (!teacher) return null;
   const set = (k: string, v: unknown) => { store.set(k, v); applyKnobs(); tick(t => t + 1); };
   const scale = store.get<number>('playScale', 1);
-  const rate = store.get<number>('voiceRate', 1);
   const vol = !s.sound ? 0 : s.volume;
-  const changed = !near(scale, 1) || !near(rate, 1) || s.relax || !juiceOn() || (s.sound && !near(s.volume, 0.7));
+  const changed = !near(scale, 1) || s.relax || !juiceOn() || (s.sound && !near(s.volume, 0.7));
   return (
     <div className="kn" ref={box}>
-      <button className={'u-btn kn-btn' + (changed ? ' kn-changed' : '')} aria-expanded={open} aria-haspopup="dialog" onClick={() => setOpen(o => !o)} title="Teacher knobs: size, voice speed, sounds, timers, effects">🎛️ Knobs</button>
+      <button className={'u-btn kn-btn' + (changed ? ' kn-changed' : '')} aria-expanded={open} aria-haspopup="dialog" onClick={() => setOpen(o => !o)} title="Teacher knobs: size, voice, sounds, timers, effects">🎛️ Knobs</button>
       {open && (
         <div className="kn-pop" role="dialog" aria-label="Teacher knobs">
           <Row icon="🔤" label="Size" ja="大きさ" value={scale} onPick={v => { set('playScale', v); window.dispatchEvent(new Event('ua-refit')); }}
@@ -69,13 +68,11 @@ export function KnobsButton({ teacher }: { teacher: boolean }) {
             return <>
               <Row icon="🎙️" label="Voice" ja="声" value={mode} onPick={v => { setVoiceMode(v); tick(t => t + 1); setTimeout(() => speakLine(vpSampleLine() || 'Hello, everyone! Let’s enjoy English.'), 250); }} opts={opts} />
               <div className="kn-note">
-                {am.state === 'ok' ? (am.lines < 1500 ? '⚠️ American: only ' + am.lines.toLocaleString() + ' lines. The voice list looks cut short: on GitHub run Actions → “Voice list repair”.' : '✅ American: ' + am.lines.toLocaleString() + ' lines' + (am.made ? ' (' + am.made + ')' : '')) : am.state === 'loading' || am.state === 'idle' ? '… checking the American voice' : '⚠️ American voice not found at /voice/index.json'}
+                {am.state === 'ok' ? (am.lines < 1500 ? '⚠️ American: only ' + am.lines.toLocaleString() + ' lines. The voice list looks cut short: on GitHub run Actions → “Voice list repair”.' : '✅ American: ' + am.lines.toLocaleString() + ' lines · locked at 1.0× natural speed' + (am.made ? ' (' + am.made + ')' : '')) : am.state === 'loading' || am.state === 'idle' ? '… checking the American voice' : '⚠️ American voice not found at /voice/index.json'}
                 <VoiceTest />
-                <small>Tap a voice to hear a test line. A line the American voice doesn’t have yet is read by the tablet voice. Saved on this device only: set it on each tablet and on the TV.</small>
+                <small>Tap a voice to hear a test line. Pronunciation always plays at natural 1.0× speed and is never interrupted.</small>
               </div>
             </>; })()}
-          <Row icon="🗣️" label="Voice speed" ja="声の速さ" value={rate} onPick={v => { set('voiceRate', v); speakLine(v < 1 ? 'Slow and clear.' : v > 1 ? 'A little faster.' : 'Normal speed.'); }}
-            opts={[[0.8, '🐢 Slow'], [1, 'Normal'], [1.15, '🐇 Fast']]} />
           <Row icon="🔔" label="Game sounds" ja="効果音" value={vol === 0 ? 0 : vol < 0.5 ? 0.35 : 0.7}
             onPick={v => { update({ volume: v, ...(v > 0 ? { sound: true } : {}) }); setTimeout(() => sfx.good(), 60); tick(t => t + 1); }}
             opts={[[0, '🔇 Off'], [0.35, 'Soft'], [0.7, 'Normal']]} />

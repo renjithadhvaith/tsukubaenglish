@@ -1,0 +1,421 @@
+/* 🌟 Part B Classroom Suite Styles (Items 8–14)
+   Designed mobile-first (360px) + Classroom TV (html.ua-tv / 1920px),
+   using Fredoka display typography, gradient accents, and CSS skin variables across all 7 skins. */
+
+.pb-wrap {
+  max-width: 880px;
+  margin: 0 auto;
+  display: flex;
+  flex-direction: column;
+  gap: 0.85rem;
+}
+
+html.ua-tv .pb-wrap {
+  max-width: 1200px;
+}
+
+.pb-card {
+  background: var(--u-card);
+  color: var(--u-ink);
+  border: 3.5px solid var(--u-line);
+  border-radius: 26px;
+  padding: 1rem 1.15rem;
+  box-shadow: 0 8px 0 var(--u-shade, rgba(0, 0, 0, 0.24));
+}
+
+.pb-top {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.5rem;
+}
+
+.pb-pills {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.45rem;
+}
+
+.pb-pill {
+  border: 2.5px solid var(--u-line);
+  border-radius: 999px;
+  padding: 0.34rem 0.85rem;
+  font-family: var(--u-display, inherit);
+  font-weight: 800;
+  font-size: 0.9rem;
+  background: var(--u-soft);
+  color: var(--u-ink);
+  cursor: pointer;
+}
+
+.pb-pill.is-on {
+  background: var(--c, #5BD6A2);
+  color: #16203F;
+}
+
+/* 8. 🎙️ Voice Mirror */
+.vm-tracks {
+  display: grid;
+  gap: 0.65rem;
+  margin: 0.7rem 0;
+}
+
+.vm-track {
+  border: 2.5px solid var(--u-line);
+  border-radius: 18px;
+  padding: 0.6rem 0.75rem;
+  background: var(--u-soft);
+  color: var(--u-ink);
+}
+
+.vm-track-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.4rem;
+  font-size: 0.88rem;
+  font-weight: 800;
+  margin-bottom: 0.35rem;
+}
+
+.vm-wave-svg {
+  width: 100%;
+  height: 82px;
+  display: block;
+  border-radius: 12px;
+  background: rgba(15, 23, 42, 0.08);
+}
+
+html[data-theme='dark'] .vm-wave-svg,
+html.ua-town-dark .vm-wave-svg {
+  background: rgba(2, 6, 23, 0.38);
+}
+
+.vm-stress-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.4rem;
+  justify-content: center;
+  margin-top: 0.5rem;
+}
+
+.vm-syl {
+  padding: 0.28rem 0.68rem;
+  border-radius: 12px;
+  border: 2px solid var(--u-line);
+  background: var(--u-card);
+  color: var(--u-ink);
+  font-family: var(--u-display, inherit);
+  font-weight: 700;
+}
+
+.vm-syl.is-strong {
+  background: #FDE047;
+  color: #16203F;
+  font-weight: 900;
+  transform: translateY(-2px);
+}
+
+/* 9. 🧑‍🏫 Students Teach Tsunagi */
+.tt-stage {
+  display: grid;
+  gap: 0.8rem;
+  justify-items: center;
+  text-align: center;
+}
+
+.tt-bubble {
+  width: 100%;
+  max-width: 620px;
+  padding: 0.9rem 1.1rem;
+  border-radius: 22px;
+  border: 3.5px solid var(--u-line);
+  background: var(--u-soft);
+  color: var(--u-ink);
+  font-family: var(--u-display, inherit);
+  font-size: clamp(1.25rem, 4.4vw, 2rem);
+  font-weight: 800;
+}
+
+.tt-bubble.is-fixed {
+  background: #DCFCE7;
+  color: #14532D;
+  border-color: #15803D;
+}
+
+.tt-teach-btn {
+  font-size: clamp(1.15rem, 4vw, 1.55rem) !important;
+  padding: 0.75rem 1.5rem !important;
+}
+
+/* 10. 💎 Wrong Answers Are Treasure */
+.tj-layout {
+  display: grid;
+  grid-template-columns: minmax(180px, 240px) minmax(0, 1fr);
+  gap: 1rem;
+  align-items: center;
+}
+
+@media (max-width: 640px) {
+  .tj-layout {
+    grid-template-columns: 1fr;
+    justify-items: center;
+  }
+}
+
+.tj-jar-svg {
+  width: 100%;
+  max-width: 220px;
+  height: auto;
+  display: block;
+}
+
+.tj-mystery-box {
+  border: 3px solid var(--u-line);
+  border-radius: 20px;
+  padding: 0.95rem 1.05rem;
+  background: linear-gradient(155deg, rgba(254, 240, 138, 0.22), rgba(125, 211, 252, 0.16));
+}
+
+/* 11. 🤫 Silent English */
+.se-stage {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.85rem;
+  padding: 1.1rem 0.85rem;
+  text-align: center;
+}
+
+.se-visual-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  gap: 0.9rem;
+}
+
+.se-pic-card {
+  min-width: 6.2rem;
+  min-height: 6.2rem;
+  padding: 0.75rem;
+  border-radius: 24px;
+  border: 3.5px solid var(--u-line);
+  background: var(--u-soft);
+  display: grid;
+  place-items: center;
+  font-size: clamp(3.4rem, 11vw, 5.4rem);
+  box-shadow: 0 6px 0 var(--u-shade, rgba(0, 0, 0, 0.2));
+}
+
+.se-gesture {
+  font-size: clamp(2.8rem, 9vw, 4.4rem);
+  line-height: 1;
+}
+
+.se-tsu-pose {
+  width: clamp(6.5rem, 20vw, 9.5rem);
+  height: clamp(6.5rem, 20vw, 9.5rem);
+  object-fit: contain;
+}
+
+.se-answer-card {
+  width: 100%;
+  max-width: 620px;
+  padding: 1rem 1.15rem;
+  border-radius: 22px;
+  border: 3.5px solid #15803D;
+  background: #DCFCE7;
+  color: #14532D;
+  animation: pb-flip 260ms cubic-bezier(0.22, 1.3, 0.36, 1) both;
+}
+
+@keyframes pb-flip {
+  from { opacity: 0; transform: rotateX(-35deg) scale(0.92); }
+  to { opacity: 1; transform: rotateX(0) scale(1); }
+}
+
+/* 12. 🤥 Lie Detector */
+.ld-scene {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 0.7rem;
+  padding: 0.8rem;
+  border-radius: 20px;
+  background: var(--u-soft);
+  border: 2.5px solid var(--u-line);
+}
+
+.ld-scene-item {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.2rem;
+  padding: 0.5rem 0.7rem;
+  border-radius: 16px;
+  background: var(--u-card);
+  color: var(--u-ink);
+  border: 2px solid var(--u-line);
+  min-width: 4.8rem;
+}
+
+.ld-list {
+  display: grid;
+  gap: 0.55rem;
+  margin-top: 0.75rem;
+}
+
+.ld-stmt {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.6rem;
+  padding: 0.7rem 0.9rem;
+  border-radius: 18px;
+  border: 3px solid var(--u-line);
+  background: var(--u-soft);
+  color: var(--u-ink);
+}
+
+.ld-stmt.is-lie-found {
+  background: #DCFCE7;
+  color: #14532D;
+  border-color: #15803D;
+}
+
+.ld-stmt.is-truth-picked {
+  background: var(--u-card);
+  border-style: dashed;
+}
+
+/* 13. 👻 Invisible Student Tomo */
+.tm-desk-stage {
+  position: relative;
+  width: 100%;
+  max-width: 560px;
+  margin: 0 auto;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+}
+
+.tm-svg {
+  width: 100%;
+  max-width: 420px;
+  height: auto;
+  display: block;
+}
+
+.tm-meter {
+  width: 100%;
+  max-width: 440px;
+  height: 1.15rem;
+  border-radius: 999px;
+  border: 3px solid var(--u-line);
+  background: var(--u-soft);
+  overflow: hidden;
+}
+
+.tm-meter-fill {
+  height: 100%;
+  background: linear-gradient(90deg, #60A5FA, #A78BFA, #34D399);
+  transition: width 90ms linear;
+}
+
+/* 14. 📔 Tsunagi's Diary */
+.td-page {
+  position: relative;
+  border-radius: 24px;
+  border: 3.5px solid var(--u-line);
+  background: linear-gradient(180deg, var(--u-card), var(--u-soft));
+  color: var(--u-ink);
+  padding: 1.1rem 1.15rem;
+  box-shadow: 0 8px 0 var(--u-shade, rgba(0, 0, 0, 0.24));
+}
+
+.td-lines {
+  font-size: clamp(1.08rem, 3.6vw, 1.38rem);
+  line-height: 1.85;
+  font-weight: 700;
+}
+
+.td-tok {
+  display: inline-block;
+  margin: 0 0.14rem;
+  padding: 0.06rem 0.28rem;
+  border-radius: 8px;
+  border: 2px solid transparent;
+  background: transparent;
+  color: inherit;
+  font: inherit;
+  cursor: pointer;
+  transition: transform 100ms ease, background 120ms ease;
+}
+
+.td-tok:hover {
+  background: rgba(124, 108, 240, 0.16);
+}
+
+.td-tok.is-fixed {
+  background: #DCFCE7;
+  color: #14532D;
+  border-color: #15803D;
+  font-weight: 900;
+}
+
+.td-tok.is-active {
+  background: #FEF08A;
+  color: #16203F;
+  border-color: #CA8A04;
+}
+
+.td-fix-pop {
+  margin-top: 0.75rem;
+  padding: 0.75rem 0.9rem;
+  border-radius: 18px;
+  border: 3px solid var(--u-line);
+  background: var(--u-card);
+  color: var(--u-ink);
+}
+
+.td-book-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
+  gap: 0.65rem;
+}
+
+.td-book-card {
+  border: 2.5px solid var(--u-line);
+  border-radius: 18px;
+  padding: 0.7rem 0.8rem;
+  background: var(--u-soft);
+  color: var(--u-ink);
+  text-align: left;
+  cursor: pointer;
+  display: flex;
+  flex-direction: column;
+  gap: 0.25rem;
+}
+
+.td-book-card.is-done {
+  border-color: #15803D;
+  box-shadow: 0 4px 0 #15803D;
+}
+
+/* Modal host when Tsunagi's Diary is opened directly from Tsunagi's House or Home Search */
+.td-modal-back {
+  position: fixed;
+  inset: 0;
+  z-index: 2147482500;
+  background: rgba(10, 14, 34, 0.72);
+  backdrop-filter: blur(4px);
+  overflow-y: auto;
+  padding: max(0.8rem, env(safe-area-inset-top)) 0.75rem max(1rem, env(safe-area-inset-bottom));
+}
+
+@media (max-width: 420px) {
+  .pb-card, .td-page { padding: 0.85rem 0.8rem; }
+  .ld-stmt { flex-direction: column; align-items: stretch; }
+}

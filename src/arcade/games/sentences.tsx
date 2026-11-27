@@ -29,7 +29,20 @@ const NW_GAMES = {
   g3train: g3Act('g3_train'),
   g3qa: g3Act('qa_challenge'),
 };
-const CW_GAMES = { carwash: lazyGame(() => import('./carwash').then(m => m.CarWash)) }; /* 🚗 Colour Car Wash: toy cars + SVG art load only when it is opened */ /* ⚔️ Criss Cross Attack: loads only when a class opens it (rules: crisscross.ts) */ /* 🏮 the forest, its band and its drawings load only when a class opens it (the screen is ibarakiforest.tsx; ibaraki.ts is the rules) */
+const CW_GAMES = { carwash: lazyGame(() => import('./carwash').then(m => m.CarWash)) };
+const AUDIT_AND_PARTB_GAMES = {
+  grammarroots: lazyGame(() => import('./auditGames').then(m => m.GrammarRoots)),
+  tissue: lazyGame(() => import('./auditGames').then(m => m.TissueFlutterOlympics)),
+  statue: lazyGame(() => import('./auditGames').then(m => m.StatueVsActor)),
+  dominoes: lazyGame(() => import('./auditGames').then(m => m.ChunkDominoes)),
+  voicemirror: lazyGame(() => import('./voicemirror').then(m => m.VoiceMirror)),
+  teachtsunagi: lazyGame(() => import('./partbClassroom').then(m => m.StudentsTeachTsunagi)),
+  treasurejar: lazyGame(() => import('./treasurejar').then(m => m.TreasureJar)),
+  silentenglish: lazyGame(() => import('./partbClassroom').then(m => m.SilentEnglish)),
+  liedetector: lazyGame(() => import('./partbClassroom').then(m => m.LieDetector)),
+  tomo: lazyGame(() => import('./partbClassroom').then(m => m.InvisibleStudentTomo)),
+  diary: lazyGame(() => import('./tsunagidiary').then(m => m.TsunagiDiary)),
+};
 import { ACTIVITY_GAMES } from './activities';
 import './drawmode';
 import './topbar';
@@ -1543,4 +1556,5 @@ export const SENTENCE_GAMES: Record<string, (p: { ctx: GameCtx }) => any> = {
   ...ZO_GAMES,
   ...NW_GAMES,
   ...CW_GAMES,
+  ...AUDIT_AND_PARTB_GAMES,
 };

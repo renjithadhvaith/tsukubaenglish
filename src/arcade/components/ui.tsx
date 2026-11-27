@@ -1,5 +1,6 @@
 import { requiredAt } from '../lib/arrays';
 import React, { useEffect, useRef, useState } from 'react';
+import { AutoFitText } from '../lib/autofit';
 import { Item } from '../lib/core';
 import { sfx } from '../lib/sfx';
 import { VocabularyEmoji } from './vocabemoji';
@@ -52,7 +53,7 @@ export function Options({ items, mode, showWord, onPick, marks, cols }: {
       {items.map((it, i) => (
         <button key={it.w + i} className={'u-opt ' + (marks[i] || '')} onClick={() => onPick(it, i)} aria-label={mode === 'word' || showWord ? it.w : 'Answer ' + (i + 1)}>
           <span className="u-key" aria-hidden="true">{i + 1}</span>
-          {mode === 'word' ? <span className="u-ow">{it.w}</span> : <><Pic p={it.p} w={it.w} />{showWord && <span className="u-os">{it.w}</span>}</>}
+          {mode === 'word' ? <AutoFitText as="span" className="u-ow" text={it.w} minPx={12} /> : <><Pic p={it.p} w={it.w} />{showWord && <AutoFitText as="span" className="u-os" text={it.w} minPx={11} />}</>}
           {marks[i] === 'good' && <span className="u-mark" aria-hidden="true">✓</span>}
           {marks[i] === 'bad' && <span className="u-mark" aria-hidden="true">✗</span>}
         </button>

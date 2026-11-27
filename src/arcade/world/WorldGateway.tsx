@@ -951,7 +951,11 @@ export function WorldGateway({ universeStats = null }: { universeStats?: Gateway
     setWalking(false);
     if (a.kind === 'route') { go(a.route); return; }
     if (a.kind === 'funzone') { requestFunZone(); go(''); return; }
-    if (a.which === 'day') void openTsunagiDay(); else void openTsunagiPlanet();
+    if (a.which === 'day') void openTsunagiDay();
+    else if (a.which === 'planet') void openTsunagiPlanet();
+    else if (a.which === 'house') void import('../components/tsunagihouse/open').then(m => m.openTsunagiHouse());
+    else if (a.which === 'koi') void import('../components/koibook/open').then(m => m.openKoiBook());
+    else if (a.which === 'kakashi') void import('../components/kakashi/open').then(m => m.openKakashiFilm());
   };
 
   /* 25 Nov 2026: Tap spots on the paper world for surprises (house smoke, paddy frog, torii bell, river carp,

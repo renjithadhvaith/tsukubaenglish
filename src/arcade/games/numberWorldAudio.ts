@@ -139,9 +139,12 @@ export function nwSpeakSequence(
     opts?.onDone?.();
     return;
   }
-  nwStopAudio();
-  const token = queueToken;
-  const rate = opts?.rate ?? 0.92;
+  const token = ++queueToken;
+  if (queueTimer) {
+    clearTimeout(queueTimer);
+    queueTimer = 0;
+  }
+  const rate = 1.0;
   const gapMs = opts?.gapMs ?? 120;
 
   void loadVoiceIndex('natural').then(() => {

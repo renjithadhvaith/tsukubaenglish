@@ -5,8 +5,19 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
 import type { GameCtx } from './types';
 import type { Item } from '../lib/core';
+import { useLocks } from '../lib/locks';
+import {
+  countProfileCustomizations,
+  getActiveRideProfile,
+  placeWithArticle,
+  resolvePlaceName,
+  useRidePlaces,
+  type RideTownProfile,
+} from '../lib/ridePlaces';
 import { speakLine, stopSpeech } from '../lib/speech';
 import { sfx } from '../lib/sfx';
+import { useStudentPreview } from '../lib/view';
+import { RidePlacesEditor } from '../components/RidePlacesEditor';
 import './ride3d.css';
 
 /* ================= pure engine (no DOM) ================= */
@@ -72,34 +83,71 @@ export function runActs(acts: Act[]): Pos | null { let p: Pos | null = { ...STAR
 /* ---------- places ---------- */
 type Kind = 'station' | 'school' | 'hospital' | 'park' | 'library' | 'museum' | 'post' | 'police' | 'fire' | 'shop' | 'shrine' | 'temple' | 'castle'
   | 'church' | 'aquarium' | 'stadium' | 'zoo' | 'fun' | 'pool' | 'rocket' | 'dome' | 'house' | 'tower';
-export type Place = { w: string; p: string; kind: Kind; target: boolean };
-const KINDS: [RegExp, Kind][] = [[/station$/, 'station'], [/school/, 'school'], [/hospital/, 'hospital'], [/^park$/, 'park'], [/library/, 'library'],
+export type Place = { w: string; p: string; kind: Kind; target: boolean; baseW?: string };
+const KINDS: [RegExp, Kind][] = [[/station$/, 'station'], [/school|academy|gakuen/, 'school'], [/hospital/, 'hospital'], [/\bpark$/, 'park'], [/library/, 'library'],
   [/museum/, 'museum'], [/post office/, 'post'], [/police/, 'police'], [/fire station/, 'fire'], [/shrine/, 'shrine'], [/temple/, 'temple'],
   [/castle/, 'castle'], [/church/, 'church'], [/aquarium/, 'aquarium'], [/stadium|gym/, 'stadium'], [/zoo/, 'zoo'], [/amusement/, 'fun'], [/pool/, 'pool']];
 export function kindOf(w: string): Kind {
   const x = w.toLowerCase();
-  if (x === 'police station') return 'police'; if (x === 'fire station') return 'fire';
+  if (x.includes('police')) return 'police'; if (x.includes('fire station')) return 'fire';
   for (const [re, k] of KINDS) if (re.test(x)) return k;
   return 'shop';
 }
-const DEFAULT_PLACES: [string, string][] = [['park', '🌳'], ['school', '🏫'], ['station', '🚉'], ['hospital', '🏥'], ['library', '📚'], ['post office', '🏤'],
+const DEFAULT_PLACES: [string, string][] = [['park', '🌳'], ['elementary school', '🏫'], ['station', '🚉'], ['hospital', '🏥'], ['library', '📚'], ['post office', '🏤'],
   ['supermarket', '🛒'], ['bookstore', '📖'], ['restaurant', '🍴'], ['museum', '🏛️'], ['bakery', '🥖'], ['flower shop', '💐']];
 const SKIP = /^(house|bus stop|home)$/i;
-export function townPlaces(all: Item[]): Place[] {
+export function townPlaces(all: Item[], profile: RideTownProfile | null = getActiveRideProfile()): Place[] {
   const isPic = (p: string) => !!p && !p.startsWith('#') && !/^[A-Za-z]/.test(p);
-  const seen = new Set<string>(); const out: Place[] = [];
+  const seen = new Set<string>();
+  const rawBase: { w: string; p: string }[] = [];
   const src = all.filter(i => /town|places/i.test(i.group || '') && isPic(i.p) && !SKIP.test(i.w));
   for (const it of (src.length >= 6 ? src : DEFAULT_PLACES.map(([w, p]) => ({ w, p })))) {
-    const k = it.w.toLowerCase(); if (seen.has(k)) continue; seen.add(k);
-    out.push({ w: it.w, p: it.p, kind: kindOf(it.w), target: true });
+    const k = it.w.toLowerCase();
+    if (seen.has(k)) continue;
+    seen.add(k);
+    rawBase.push({ w: it.w, p: it.p });
+  }
+
+  const hiddenSet = new Set(profile?.hidden || []);
+  const visibleBase = rawBase.filter(it => !hiddenSet.has(it.w.toLowerCase()));
+  const activeBase = visibleBase.length + (profile?.added.length || 0) >= 4 ? visibleBase : rawBase;
+
+  const out: Place[] = activeBase.map(it => {
+    const renamed = resolvePlaceName(it.w, profile);
+    const baseKind = kindOf(it.w);
+    return {
+      w: renamed,
+      p: it.p,
+      kind: baseKind !== 'shop' ? baseKind : kindOf(renamed),
+      target: true,
+      baseW: it.w,
+    };
+  });
+
+  if (profile?.added?.length) {
+    for (const ad of profile.added) {
+      if (!ad.w.trim()) continue;
+      out.push({
+        w: ad.w.trim(),
+        p: ad.p || '🏫',
+        kind: kindOf(ad.w),
+        target: true,
+        baseW: ad.w.trim(),
+      });
+    }
   }
   return out;
 }
 /** 16 blocks: up to 12 lesson places + Tsukuba landmarks + houses */
-export function buildTown(places: Place[], rnd: () => number): Record<number, Place> {
+export function buildTown(places: Place[], rnd: () => number, profile: RideTownProfile | null = getActiveRideProfile()): Record<number, Place> {
   const pick = places.slice(); for (let i = pick.length - 1; i > 0; i--) { const j = Math.floor(rnd() * (i + 1)); const t = pick[i]; pick[i] = pick[j]; pick[j] = t; }
   const chosen = pick.slice(0, 12);
-  const extra: Place[] = [{ w: 'Space Center', p: '🚀', kind: 'rocket', target: false }, { w: 'Expo Center', p: '🔭', kind: 'dome', target: false }];
+  const spaceName = resolvePlaceName('Space Center', profile);
+  const expoName = resolvePlaceName('Expo Center', profile);
+  const extra: Place[] = [
+    { w: spaceName, p: '🚀', kind: 'rocket', target: false, baseW: 'Space Center' },
+    { w: expoName, p: '🔭', kind: 'dome', target: false, baseW: 'Expo Center' },
+  ];
   const cells = Array.from({ length: N * N }, (_v, i) => i); for (let i = cells.length - 1; i > 0; i--) { const j = Math.floor(rnd() * (i + 1)); const t = cells[i]; cells[i] = cells[j]; cells[j] = t; }
   const town: Record<number, Place> = {};
   [...chosen, ...extra].forEach((pl, k) => { if (k < cells.length) town[cells[k]] = pl; });
@@ -116,7 +164,10 @@ export function rideFixedLines(): string[] {
   [1, 2, 3, 4].forEach(n => ['left', 'right'].forEach(s => out.push('Turn ' + s + ' at the ' + ORD[n] + ' corner.')));
   return out;
 }
-export const placeLines = (w: string) => ['Let’s go to the ' + w + '.', 'This is the ' + w + '.', 'Where is the ' + w + '?'];
+export const placeLines = (w: string) => {
+  const np = placeWithArticle(w);
+  return ['Let’s go to ' + np + '.', 'This is ' + np + '.', 'Where is ' + np + '?'];
+};
 
 /* ================= three.js scene ================= */
 const THREE_URLS = ['https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.min.js', 'https://unpkg.com/three@0.170.0/build/three.module.min.js'];
@@ -253,22 +304,55 @@ export function makeScene(T: any, host: HTMLElement, town: Record<number, Place>
     }
   };
   const signTex = (pl: Place, withWord: boolean) => {
-    const cv = document.createElement('canvas'); cv.width = 512; cv.height = 192; const x = cv.getContext('2d')!;
-    x.fillStyle = 'rgba(255,255,255,0.94)'; x.strokeStyle = '#2b2b45'; x.lineWidth = 8;
-    const r = 40; x.beginPath(); x.moveTo(r, 6); x.arcTo(506, 6, 506, 186, r); x.arcTo(506, 186, 6, 186, r); x.arcTo(6, 186, 6, 6, r); x.arcTo(6, 6, 506, 6, r); x.closePath(); x.fill(); x.stroke();
+    const cv = document.createElement('canvas'); cv.width = 640; cv.height = 204; const x = cv.getContext('2d')!;
+    x.fillStyle = 'rgba(255,255,255,0.95)'; x.strokeStyle = '#2b2b45'; x.lineWidth = 8;
+    const r = 40; x.beginPath(); x.moveTo(r, 6); x.arcTo(634, 6, 634, 198, r); x.arcTo(634, 198, 6, 198, r); x.arcTo(6, 198, 6, 6, r); x.arcTo(6, 6, 634, 6, r); x.closePath(); x.fill(); x.stroke();
     x.textBaseline = 'middle'; x.textAlign = withWord ? 'left' : 'center';
-    x.font = '96px "Noto Color Emoji","Apple Color Emoji","Segoe UI Emoji",sans-serif'; x.fillText(pl.p, withWord ? 26 : 256, 100);
-    if (withWord) { x.fillStyle = '#2b2b45'; const fs = pl.w.length > 12 ? 50 : 64; x.font = 'bold ' + fs + 'px "Nunito","Fredoka",sans-serif'; x.fillText(pl.w, 150, 100, 340); }
+    x.font = '94px "Noto Color Emoji","Apple Color Emoji","Segoe UI Emoji",sans-serif'; x.fillText(pl.p, withWord ? 26 : 320, 102);
+    if (withWord) {
+      x.fillStyle = '#2b2b45';
+      const maxW = 462;
+      const wordsArr = pl.w.trim().split(/\s+/);
+      if (pl.w.length > 14 && wordsArr.length >= 2) {
+        /* Split long school/place names (e.g. "Midorino Elementary School") across 2 crisp balanced lines */
+        let bestIdx = 1;
+        let bestDiff = Infinity;
+        for (let s = 1; s < wordsArr.length; s++) {
+          const l1 = wordsArr.slice(0, s).join(' ');
+          const l2 = wordsArr.slice(s).join(' ');
+          const diff = Math.abs(l1.length - l2.length);
+          if (diff < bestDiff) { bestDiff = diff; bestIdx = s; }
+        }
+        const line1 = wordsArr.slice(0, bestIdx).join(' ');
+        const line2 = wordsArr.slice(bestIdx).join(' ');
+        let fs = 52;
+        x.font = 'bold ' + fs + 'px "Nunito","Fredoka",sans-serif';
+        while ((x.measureText(line1).width > maxW || x.measureText(line2).width > maxW) && fs > 28) {
+          fs -= 2;
+          x.font = 'bold ' + fs + 'px "Nunito","Fredoka",sans-serif';
+        }
+        x.fillText(line1, 152, 72, maxW);
+        x.fillText(line2, 152, 134, maxW);
+      } else {
+        let fs = 64;
+        x.font = 'bold ' + fs + 'px "Nunito","Fredoka",sans-serif';
+        while (x.measureText(pl.w).width > maxW && fs > 30) {
+          fs -= 3;
+          x.font = 'bold ' + fs + 'px "Nunito","Fredoka",sans-serif';
+        }
+        x.fillText(pl.w, 152, 102, maxW);
+      }
+    }
     const t = new T.CanvasTexture(cv); t.colorSpace = T.SRGBColorSpace; t.anisotropy = 2; return t;
   };
   const sprites: any[] = [];
   Object.keys(town).forEach(k => {
     const cell = +k; const pl = town[cell]; const cx = cell % N, cy = Math.floor(cell / N);
-    const g = new T.Group(); g.position.set(wx(cx + 0.5), 0, wz(cy + 0.5)); g.rotation.y = (hash(pl.w + cell) % 4) * Math.PI / 2 * (pl.kind === 'rocket' || pl.kind === 'house' || pl.kind === 'tower' || pl.kind === 'park' ? 1 : 0);
+    const g = new T.Group(); g.position.set(wx(cx + 0.5), 0, wz(cy + 0.5)); g.rotation.y = (hash((pl.baseW || pl.w) + cell) % 4) * Math.PI / 2 * (pl.kind === 'rocket' || pl.kind === 'house' || pl.kind === 'tower' || pl.kind === 'park' ? 1 : 0);
     buildOne(pl, g); g.scale.setScalar(BS); scene.add(g); groups[cell] = g; if (pl.kind === 'rocket') rocketG = g;
     if (pl.kind !== 'house' && pl.kind !== 'tower' && !opts.noSigns) {
       const sm = new T.SpriteMaterial({ map: signTex(pl, opts.words || !pl.target), depthTest: true }); const sp = new T.Sprite(sm);
-      sp.scale.set(5.6, 2.1, 1); /* signs sit just above the roofs, so the bike camera doesn't cut them off at the top */
+      sp.scale.set(6.2, 1.98, 1); /* signs sit just above the roofs, so the bike camera doesn't cut them off at the top */
       sp.position.set(wx(cx + 0.5), (pl.kind === 'rocket' ? 13 : pl.kind === 'castle' ? 11.5 : pl.kind === 'church' ? 12.5 : pl.kind === 'tower' ? 9 : 7.5) * BS + 0.8, wz(cy + 0.5));
       scene.add(sp); signs[cell] = sp; sprites.push(sm);
     }
@@ -454,7 +538,14 @@ function MiniMap({ town, pos, star, path }: { town: Record<number, Place>; pos: 
 /* ================= the game ================= */
 type Mode = 'do' | 'route' | 'tell';
 export function Ride3D({ ctx }: { ctx: GameCtx }) {
-  const places = useMemo(() => townPlaces(ctx.all && ctx.all.length ? ctx.all : ctx.pool), [ctx.all, ctx.pool]);
+  const L = useLocks();
+  const pv = useStudentPreview();
+  const isTeacher = !!(L?.teacher && !pv);
+  const { profile } = useRidePlaces();
+  const [editOpen, setEditOpen] = useState(false);
+
+  const unitSrc = ctx.all && ctx.all.length ? ctx.all : ctx.pool;
+  const places = useMemo(() => townPlaces(unitSrc, profile), [unitSrc, profile]);
   const [mode, setMode] = useState<Mode>(ctx.grade <= 4 ? 'do' : 'route');
   const [night, setNight] = useState(false);
   const [words, setWords] = useState(true);
@@ -467,7 +558,7 @@ export function Ride3D({ ctx }: { ctx: GameCtx }) {
   const [seed, setSeed] = useState(() => Math.floor(Math.random() * 1e9));
   const rnd = useMemo(() => { let s = seed >>> 0; return () => { s = (s * 1664525 + 1013904223) >>> 0; return s / 4294967296; }; }, [seed]);
   const used = useRef<Set<number>>(new Set());
-  const town = useMemo(() => { used.current = new Set(); return buildTown(places, rnd); }, [places, seed]);
+  const town = useMemo(() => { used.current = new Set(); return buildTown(places, rnd, profile); }, [places, seed, profile]);
   const targets = useMemo(() => targetsOf(town), [town]);
   const [route, setRoute] = useState<Route | null>(null);
   const [goal, setGoal] = useState<number | null>(null); /* Tell mode target cell */
@@ -497,7 +588,7 @@ export function Ride3D({ ctx }: { ctx: GameCtx }) {
       const go = () => { if (ended) return; ended = true; clearTimeout(guard); setTimeout(next, 280); };
       /* some tablet voices never send "end": move on anyway */
       const guard = setTimeout(go, 4000 + l.length * 90);
-      speakLine(l, 0.85, { onEnd: go });
+      speakLine(l, 1.0, { onEnd: go });
     };
     next();
   };
@@ -536,15 +627,16 @@ export function Ride3D({ ctx }: { ctx: GameCtx }) {
     setRoute(r); if (r) used.current.add(r.cell);
     if (!r) { setMsg('No route found. Tap ↻ New town.'); return; }
     const pl = town[r.cell];
-    if (mode === 'do') { setBusy(true); queue(['Let’s go to the ' + pl.w + '.', r.cmds[0].say], () => { if (alive.current) setBusy(false); }); setMsg('👂 Listen and press the button!'); }
-    else { setBusy(true); setMsg('👂 Listen to the way…'); queue(['Let’s go to the ' + pl.w + '.', ...r.lines], () => { if (alive.current) { setBusy(false); setMsg('🚲 Now ride! Then 🛑 Stop.'); } }); }
+    const goSentence = 'Let’s go to ' + placeWithArticle(pl.w) + '.';
+    if (mode === 'do') { setBusy(true); queue([goSentence, r.cmds[0].say], () => { if (alive.current) setBusy(false); }); setMsg('👂 Listen and press the button!'); }
+    else { setBusy(true); setMsg('👂 Listen to the way…'); queue([goSentence, ...r.lines], () => { if (alive.current) { setBusy(false); setMsg('🚲 Now ride! Then 🛑 Stop.'); } }); }
   };
   useEffect(() => { if (started && sceneId && !err && sc.current) newRound(); }, [round, sceneId, mode]); // eslint-disable-line react-hooks/exhaustive-deps
 
   const award = (n: number) => {
     setStars(n); setScore(s => s + n); setPhase('done'); sfx.win(); setMsg(n === 3 ? '🎉 You made it!' : '🙂 You made it!');
     const cell = route ? route.cell : goal; if (sc.current && cell != null) sc.current.celebrate(cell);
-    const pl = cell != null ? town[cell] : null; if (pl) speakLine('This is the ' + pl.w + '.');
+    const pl = cell != null ? town[cell] : null; if (pl) speakLine('This is ' + placeWithArticle(pl.w) + '.');
   };
   const nextRound = () => { if (round + 1 >= ROUNDS) { ctx.finish(score, ROUNDS * 3, { title: 'Great riding!' }); return; } setRound(r => r + 1); };
 
@@ -589,12 +681,12 @@ export function Ride3D({ ctx }: { ctx: GameCtx }) {
     setPhase('ride'); setMsg(t >= 2 && mode === 'route' ? '💡 Follow the yellow line on the map.' : 'Not here. 🔄 Listen again, or ride on!');
   };
   const restart = () => { if (busy) return; setPos(START); setActs([]); setPhase('ride'); if (sc.current) sc.current.reset(START); setMsg(''); };
-  const again = () => { if (busy) return; if (mode === 'do' && route && route.cmds[step]) { setBusy(true); queue([phase === 'side' ? 'It’s on your ' + route.side + '.' : route.cmds[step].say], () => alive.current && setBusy(false)); } else if (route) { setBusy(true); queue(['Let’s go to the ' + town[route.cell].w + '.', ...route.lines], () => alive.current && setBusy(false)); } };
+  const again = () => { if (busy) return; if (mode === 'do' && route && route.cmds[step]) { setBusy(true); queue([phase === 'side' ? 'It’s on your ' + route.side + '.' : route.cmds[step].say], () => alive.current && setBusy(false)); } else if (route) { setBusy(true); queue(['Let’s go to ' + placeWithArticle(town[route.cell].w) + '.', ...route.lines], () => alive.current && setBusy(false)); } };
 
   useEffect(() => {
-    if (!started) return;
+    if (!started || editOpen) return;
     const k = (e: KeyboardEvent) => {
-      if (e.target && /input|textarea/i.test((e.target as HTMLElement).tagName)) return;
+      if (e.target && /input|textarea|select/i.test((e.target as HTMLElement).tagName)) return;
       const m: Record<string, () => void> = { ArrowUp: () => doAct('S'), ArrowLeft: () => (phase === 'side' ? chooseSide('left') : doAct('L')), ArrowRight: () => (phase === 'side' ? chooseSide('right') : doAct('R')), ' ': () => doAct('STOP') };
       const f = m[e.key]; if (f) { e.preventDefault(); f(); }
     };
@@ -606,11 +698,14 @@ export function Ride3D({ ctx }: { ctx: GameCtx }) {
     const out: Pos[] = [{ ...START }]; let p: Pos | null = { ...START }; route.acts.forEach(a => { p = p && rideStep(p, a); if (p && a === 'S') out.push(p); }); return out;
   }, [mode, route, tries]);
 
+  const customCount = countProfileCustomizations(profile);
+  const spaceDisplay = resolvePlaceName('Space Center', profile);
+
   if (places.length < 4) return <div className="u-start"><div className="u-big">🚲</div><p>Tsukuba 3D Ride is for town units (Grade 4 Unit 8, Grade 5 Unit 5, Grade 6 Units 3–4).</p></div>;
   if (!started) return (
     <div className="u-start rd-start">
       <div className="u-big">🚲</div>
-      <p><b>Tsukuba 3D Ride</b>: ride your bike through a little Tsukuba. Mt. Tsukuba is behind the town, and there is a rocket at the Space Center!</p>
+      <p><b>Tsukuba 3D Ride</b>: ride your bike through a little Tsukuba. Mt. Tsukuba is behind the town, and there is a rocket at {placeWithArticle(spaceDisplay)}!</p>
       <div className="rd-modes">
         {([['do', '👂 Listen & Do', 'One command at a time: “Go straight.” “Turn right.”'], ['route', '🗺️ Listen to the way', 'Hear the whole way, then ride it.'], ['tell', '🗣️ Tell the way', 'A friend sees the ⭐ and gives directions.']] as [Mode, string, string][]).map(([m, t, d]) => (
           <button key={m} className={'rd-mode' + (mode === m ? ' on' : '')} onClick={() => setMode(m)}><b>{t}</b><span>{d}</span></button>
@@ -619,7 +714,20 @@ export function Ride3D({ ctx }: { ctx: GameCtx }) {
       <div className="u-row rd-opts">
         <button className={'rd-chip' + (night ? ' on' : '')} onClick={() => setNight(v => !v)}>{night ? '🌙 Night' : '☀️ Day'}</button>
         <button className={'rd-chip' + (words ? ' on' : '')} onClick={() => setWords(v => !v)}>{words ? '🔤 Signs: picture + word' : '🖼️ Signs: picture only'}</button>
+        {isTeacher && (
+          <button
+            type="button"
+            className={'rd-chip' + (editOpen || customCount > 0 ? ' on' : '')}
+            data-testid="ride-edit-places-btn"
+            onClick={() => setEditOpen(v => !v)}
+          >
+            🏫 Edit Places{profile.id !== 'default' ? ` (${profile.name})` : customCount > 0 ? ` (${customCount})` : ''}
+          </button>
+        )}
       </div>
+      {isTeacher && editOpen && (
+        <RidePlacesEditor unitItems={unitSrc} onClose={() => setEditOpen(false)} />
+      )}
       <p className="u-small">自転車でつくばの町を走ろう！英語の道案内を聞いて、目的地まで行こう。</p>
       <button className="u-btn u-main u-big-btn" onClick={() => setStarted(true)}>Start</button>
       <p className="u-small rd-credit">3D: three.js (MIT). Our own town and bike.</p>
@@ -657,7 +765,17 @@ export function Ride3D({ ctx }: { ctx: GameCtx }) {
         {mode !== 'do' && phase !== 'done' && <button className="u-btn" disabled={busy} onClick={restart}>↩️ Back to start</button>}
         {mode === 'tell' && ['Go straight.', 'Turn left.', 'Turn right.', 'Stop.', 'It’s on your left.', 'It’s on your right.'].map(s => <button key={s} className="rd-chip" onClick={() => speakLine(s)}>🔊 {s}</button>)}
         <button className="u-btn" disabled={busy} onClick={() => { stopSpeech(); setSeed(Math.floor(Math.random() * 1e9)); setRound(r => r); }}>↻ New town</button>
+        {isTeacher && (
+          <button type="button" className="u-btn" onClick={() => setEditOpen(v => !v)}>
+            🏫 Edit Places
+          </button>
+        )}
       </div>
+      {isTeacher && editOpen && (
+        <div className="rd-edit-modal" role="dialog" aria-modal="true" aria-label="Edit Tsukuba 3D Ride places">
+          <RidePlacesEditor unitItems={unitSrc} onClose={() => setEditOpen(false)} />
+        </div>
+      )}
     </div>
   );
 }

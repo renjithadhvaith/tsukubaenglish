@@ -12,6 +12,7 @@ import { dailyDoneToday, streakNow, isNewGame } from '../lib/rewards';
 import { GAME_META, TABS, useNeedsReady, loadNeeds } from '../games/meta';
 import type { Tab } from '../games/meta';
 import { sectionVisible, sectionTimer } from '../lib/sections';
+import { partbVisible, usePartBFlags } from '../lib/partbVis';
 import { setStudentPreview, useStudentPreview, visibleTo } from '../lib/view';
 import { BookletCard } from './booklet';
 import { ShareList, ShareBack, codesAllowed } from '../lib/share';
@@ -19,6 +20,8 @@ import { FocusPanel, FocusDock } from '../games/focus';
 import { FunZoneCard, LearningUniverseCard, LiveJoinBar, NumberWorldCard } from '../games/homecards'; /* ⚡ light cards: the games load when opened */
 import { PicToggle } from '../games/drawmode';
 import { LangToggle } from '../games/topbar';
+import { MinimizeAllToggle, useMinimizeAll } from '../lib/fold';
+import { HomeSearch } from '../components/HomeSearch';
 import { LessonLink } from '../games/lessonlink';
 
 import { TsunagiHello } from '../components/tsunagi'; /* v34: 🐻 Tsunagi greets on Home */
@@ -47,15 +50,16 @@ function CodeToggle({ on, set }: { on: boolean; set: (v: boolean) => void }) {
 
 const gc = (gid: string) => `var(--u-${gid})`;
 /** JHS-only activities are hidden on elementary unit pages. */
-const JHS_ONLY = new Set(['fsw', 'opinion', 'hotseat']);
+const JHS_ONLY = new Set(['fsw', 'opinion', 'hotseat', 'grammarmagic']);
 const HIDE_IF_UNUSED = new Set([
-  'monkey', 'trace', 'bubbles', 'picletters', 'showdown', 'papercomic',
+  'trace', 'bubbles', 'picletters', 'showdown', 'papercomic',
   'g3howmany', 'g3listenfind', 'g3train', 'g3missingnum', 'g3qa', 'g3fruitmarket', 'g3shapes', 'g3treasure',
 ]); // shown only in units it fits
 
 export function Home() {
   useHomeModern();
   const L = useLocks(); const { s } = useSettings();
+  const minAll = useMinimizeAll();
   /* ⚡ once Home is on screen, fetch the game checks in the background, so a unit page opens without waiting */
   useEffect(() => { const t = window.setTimeout(() => { void loadNeeds(); }, 1500); return () => window.clearTimeout(t); }, []);
   const all = useMemo(() => allItemsEverywhere(), []);
@@ -119,15 +123,16 @@ export function Home() {
     };
   });
   return (
-    <div>
+    <div className={minAll ? 'ua-home-min' : ''}>
       <PreviewBar />
+      <HomeSearch />
       {L.teacher && !pv && <div className="u-row left"><button className="u-btn" onClick={() => setStudentPreview(true)}>👀 Preview as student</button></div>}
       {L.teacher && !pv && <PicToggle />}
       {L.teacher && !pv && <FocusPanel />}
       {L.teacher && !pv && <LessonLink />}
       {L.teacher && !pv && <ShareList />}
       <ShareBack />
-      <div className="ua-langbar"><LangToggle /></div>
+      <div className="ua-langbar"><MinimizeAllToggle /><LangToggle /></div>
       <BookletCard />
       <LiveJoinBar />
       <TsunagiHello teacher={L.teacher && !pv} />
@@ -248,12 +253,16 @@ export function UnitPage({ gid, uid }: { gid: string; uid: string }) {
   const needsOK = useNeedsReady(); /* ⚡ the game checks load on demand (games/meta.ts) */
   const R = resolveUnit(gid, uid);
   const key = gid + '/' + uid;
+  const minAll = useMinimizeAll();
+  const [wordsOpen, setWordsOpen] = useState(false);
+  useEffect(() => { setWordsOpen(false); }, [key, minAll]);
   const [setIdx, setSetIdxS] = useState<number>(() => store.get<number>('sel.' + key, -1));
   const [tabPick, setTab] = useState<string>(() => store.get<string>('tab', 'Warm up'));
   const [edit, setEdit] = useState(false);
   const [allWords, setAllWords] = useState(false); /* "+N more" opens the full word list (11 Nov 2026: it was not a button) */
   const [card, setCard] = useState<number | null>(null); /* 🃏 tap a word: it opens as a big flashcard (13 Nov 2026) */
   const L = useLocks(); const pv = useStudentPreview();
+  usePartBFlags();
   const openTabs = TABS.filter(t => sectionVisible(L, gid, t, pv));
   const tab: string = openTabs.includes(tabPick as Tab) ? tabPick : (openTabs[0] ?? tabPick);
   const tmr = openTabs.reduce((m, t) => Math.max(m, sectionTimer(L, gid, t)), 0);
@@ -262,24 +271,36 @@ export function UnitPage({ gid, uid }: { gid: string; uid: string }) {
   const si = setIdx >= R.sets.length ? -1 : setIdx;
   const pool = poolFrom(R, si); const all = poolFrom(R, -1);
   const total = R.sets.reduce((a, x) => a + x.items.length, 0);
-  const games = GAME_META.filter(g => g.tab === tab && !((g.id === 'shop' || JHS_ONLY.has(g.id) || HIDE_IF_UNUSED.has(g.id)) && (!needsOK || g.need(pool, R.sents, all))));
+  const showWordGrid = !minAll || wordsOpen;
+  const pickWordTab = (n: number) => {
+    if (minAll) {
+      if (!wordsOpen) { setSetIdx(n); setWordsOpen(true); }
+      else if (si === n) { setWordsOpen(false); }
+      else { setSetIdx(n); }
+    } else {
+      setSetIdx(n);
+    }
+  };
+  const games = GAME_META.filter(g => g.tab === tab && partbVisible(g.id, L, pv) && !((g.id === 'shop' || JHS_ONLY.has(g.id) || HIDE_IF_UNUSED.has(g.id)) && (!needsOK || g.need(pool, R.sents, all))));
   return (
     <Gate ids={[gid, lockIdFor(gid, uid)]}>
       <PreviewBar />
-      <div className="ua-langbar"><LangToggle /></div>
+      <div className="ua-langbar"><MinimizeAllToggle /><LangToggle /></div>
       <FocusDock />
       <div className="u-pagehead"><h1>{R.u.title}</h1><span className="u-pill" style={{ ['--c' as any]: gc(gid) }}>{R.G.book}{R.mix ? '' : ', ' + unitLabel(R.u)}</span></div>
       <p className="u-goal">{R.u.goal}</p>
-      {R.sets.length > 1 && (
+      {(R.sets.length > 1 || minAll) && total > 0 && (
         <div className="u-chips" role="group" aria-label="Word groups">
-          <button className={'u-chip' + (si < 0 ? ' on' : '')} style={{ ['--c' as any]: gc(gid) }} onClick={() => setSetIdx(-1)}>All ({total})</button>
-          {R.sets.map((x, i) => <button key={i} className={'u-chip' + (si === i ? ' on' : '')} style={{ ['--c' as any]: gc(gid) }} onClick={() => setSetIdx(i)}>{x.name} ({x.items.length})</button>)}
+          <button className={'u-chip' + (si < 0 && showWordGrid ? ' on' : '')} aria-expanded={showWordGrid && si < 0} style={{ ['--c' as any]: gc(gid) }} onClick={() => pickWordTab(-1)}>All ({total})</button>
+          {R.sets.length > 1 && R.sets.map((x, i) => <button key={i} className={'u-chip' + (si === i && showWordGrid ? ' on' : '')} aria-expanded={showWordGrid && si === i} style={{ ['--c' as any]: gc(gid) }} onClick={() => pickWordTab(i)}>{x.name} ({x.items.length})</button>)}
         </div>
       )}
-      <div className="u-preview">
-        {(allWords ? pool : pool.slice(0, 18)).map((it, i) => <WordChip key={i} it={it} onOpen={() => setCard(i)} />)}
-        {pool.length > 18 && <button className="u-pv u-pv-more" style={{ fontWeight: 800 }} aria-expanded={allWords} onClick={() => setAllWords(x => !x)}>{allWords ? <>▲ Show fewer <span lang="ja">とじる</span></> : <>+{pool.length - 18} more <span lang="ja">もっと見る</span></>}</button>}
-      </div>
+      {showWordGrid && (
+        <div className="u-preview">
+          {(allWords ? pool : pool.slice(0, 18)).map((it, i) => <WordChip key={i} it={it} onOpen={() => setCard(i)} />)}
+          {pool.length > 18 && <button className="u-pv u-pv-more" style={{ fontWeight: 800 }} aria-expanded={allWords} onClick={() => setAllWords(x => !x)}>{allWords ? <>▲ Show fewer <span lang="ja">とじる</span></> : <>+{pool.length - 18} more <span lang="ja">もっと見る</span></>}</button>}
+        </div>
+      )}
       {card !== null && pool[card] && <WordCardViewer items={pool} index={card} onIndex={setCard} onClose={() => setCard(null)} />}
       <div className="u-tabs" role="tablist">
         {openTabs.map(t => <button key={t} role="tab" aria-selected={tab === t} className={'u-tab' + (tab === t ? ' on' : '')} style={{ ['--c' as any]: gc(gid) }} onClick={() => { setTab(t); store.set('tab', t); }}>{t}</button>)}

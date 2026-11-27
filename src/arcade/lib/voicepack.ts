@@ -241,53 +241,60 @@ export function vpKnows(text: string): boolean { return !!lineIn(V.natural, text
 export function voiceKeys(): string[] { const x = V.natural.idx; return x ? Object.keys(x.lines) : []; }
 
 /* ---------- play ---------- */
+/** Locked pronunciation rate: Kokoro American clips ALWAYS play at native 1.0x speed. */
+export const PRONUNCIATION_RATE = 1.0 as const;
 let tok = 0;
+let loadingTok = 0;
 let src: AudioBufferSourceNode | null = null;
-let el: HTMLAudioElement | null = null;
 let timers: number[] = [];
-/** is a voice-pack line playing right now? (lib/sfx.ts ✨ Premium keeps interface sounds out of the way of the voice) */
-export function vpBusy(): boolean { return !!(src || el); }
+/** is a voice-pack line playing or loading right now? */
+export function vpBusy(): boolean { return !!(src || (loadingTok !== 0 && loadingTok === tok)); }
 export function vpStop() {
   tok++;
+  loadingTok = 0;
   timers.forEach(t => clearTimeout(t)); timers = [];
   if (src) { try { src.onended = null; src.stop(); } catch { /* already stopped */ } src = null; }
-  if (el) { try { el.onended = null; el.pause(); } catch { /* ignore */ } el = null; }
 }
 
-function wavBlob(buf: AudioBuffer, offS: number, durS: number): Blob {
-  const rate = buf.sampleRate; const ch = buf.getChannelData(0);
-  const a = Math.max(0, Math.floor(offS * rate)); const b = Math.min(ch.length, a + Math.floor(durS * rate));
-  const n = Math.max(0, b - a);
-  const out = new DataView(new ArrayBuffer(44 + n * 2));
-  const str = (o: number, s: string) => { for (let i = 0; i < s.length; i++) out.setUint8(o + i, s.charCodeAt(i)); };
-  str(0, 'RIFF'); out.setUint32(4, 36 + n * 2, true); str(8, 'WAVE'); str(12, 'fmt ');
-  out.setUint32(16, 16, true); out.setUint16(20, 1, true); out.setUint16(22, 1, true);
-  out.setUint32(24, rate, true); out.setUint32(28, rate * 2, true); out.setUint16(32, 2, true); out.setUint16(34, 16, true);
-  str(36, 'data'); out.setUint32(40, n * 2, true);
-  for (let i = 0; i < n; i++) { const v = Math.max(-1, Math.min(1, ch[a + i] ?? 0)); out.setInt16(44 + i * 2, v < 0 ? v * 0x8000 : v * 0x7fff, true); }
-  return new Blob([out.buffer], { type: 'audio/wav' });
+/** Extract the raw PCM slice and word timings of a Kokoro line for Voice Mirror waveform / stress analysis. */
+export async function vpSlicePCM(text: string): Promise<{ sampleRate: number; pcm: Float32Array; durationMs: number; words: VWord[] | null } | null> {
+  if (typeof window === 'undefined') return null;
+  await loadVoiceIndex('natural');
+  const got = pick(text);
+  if (!got) return null;
+  const buf = await loadPack(got.v, got.L[0]);
+  if (!buf) return null;
+  const off = Math.max(0, got.L[1] / 1000);
+  const dur = Math.max(0.05, Math.min(got.L[2] / 1000, buf.duration - off));
+  const sr = buf.sampleRate;
+  const ch = buf.getChannelData(0);
+  const startIdx = Math.max(0, Math.floor(off * sr));
+  const endIdx = Math.min(ch.length, startIdx + Math.floor(dur * sr));
+  const pcm = ch.slice(startIdx, endIdx);
+  return { sampleRate: sr, pcm, durationMs: dur * 1000, words: vpWords(text) };
 }
 
-/** Play a line from the pack. Returns false when the pack can't do it (then use the tablet voice now).
+/** Play a line from the pack at locked 1.0 rate. Returns false when the pack can't do it (then use the tablet voice now).
     When it returns true, it may still call onFail later (pack failed or too slow): use the tablet voice then. */
-export function vpPlay(text: string, rate: number, h: VHandlers = {}): boolean {
+export function vpPlay(text: string, _rate: number = PRONUNCIATION_RATE, h: VHandlers = {}): boolean {
   if (typeof window === 'undefined') return false;
   const vs = chain(); if (!vs.length) return false;
   if (vs.some(v => v.state === 'idle')) vs.forEach(v => { void loadVoiceIndex(v.id); });
   const k = vkey(text); if (!k) return false;
-  return vpPlayNow(text, rate, h);
+  return vpPlayNow(text, h);
 }
-function vpPlayNow(text: string, rate: number, h: VHandlers): boolean {
+function vpPlayNow(text: string, h: VHandlers): boolean {
   const k = vkey(text); if (!k) return false;
   const got = pick(text);
   if (!got) { if (V.natural.state === 'ok') logMiss(k, String(text)); return false; }
   vpStop();
-  const my = ++tok; const t0 = Date.now();
+  const my = ++tok; loadingTok = my; const t0 = Date.now();
   playbackSession();
   const tryVoice = (g: { v: VState; L: Line }) => {
     void loadPack(g.v, g.L[0]).then(buf => {
       if (my !== tok) return;
-      if (buf && Date.now() - t0 <= WAIT_MS) { begin(buf, g.L, text, rate, my, h); return; }
+      loadingTok = 0;
+      if (buf && Date.now() - t0 <= WAIT_MS) { begin(buf, g.L, text, my, h); return; }
       if (h.onFail) h.onFail(); /* pack failed or too slow: the tablet voice speaks */
     });
   };
@@ -295,44 +302,28 @@ function vpPlayNow(text: string, rate: number, h: VHandlers): boolean {
   return true;
 }
 
-function begin(buf: AudioBuffer, L: Line, text: string, rate: number, my: number, h: VHandlers) {
+function begin(buf: AudioBuffer, L: Line, text: string, my: number, h: VHandlers) {
   const c = getAC();
   if (!c) { if (h.onFail) h.onFail(); return; }
   const off = Math.max(0, (L[1] - PRE) / 1000);
   const dur = Math.max(0.05, Math.min((L[2] + PRE + POST) / 1000, buf.duration - off));
   const words = h.onWord ? vpWords(text) : null;
-  const sched = (pr: number) => {
+  const sched = () => {
     const fn = h.onWord; if (!fn || !words) return;
-    words.forEach((w, i) => { timers.push(window.setTimeout(() => { if (my === tok) fn(i); }, (PRE + w.s) / pr)); });
+    words.forEach((w, i) => { timers.push(window.setTimeout(() => { if (my === tok) fn(i); }, PRE + w.s)); });
   };
-  const viaNode = () => {
+  if (my !== tok) return;
+  const go = () => {
     if (my !== tok) return;
-    const go = () => {
-      if (my !== tok) return;
-      try {
-        const s = c.createBufferSource(); s.buffer = buf; s.connect(c.destination);
-        s.onended = () => { if (my === tok) { src = null; if (h.onEnd) h.onEnd(); } };
-        src = s; s.start(0, off, dur); sched(1);
-      } catch { if (h.onFail) h.onFail(); }
-    };
-    if (c.state === 'running') go();
-    else c.resume().then(go).catch(() => { if (my === tok && h.onFail) h.onFail(); });
-  };
-  /* 🐢 slow / 🐇 fast: an <audio> copy of the clip that keeps the pitch (Web Audio would make it deep or squeaky) */
-  const want = rate / 0.85;
-  if (want < 0.88 || want > 1.1) {
     try {
-      const pr = Math.max(0.6, Math.min(1.3, want));
-      const url = URL.createObjectURL(wavBlob(buf, off, dur));
-      const a = new Audio(url);
-      const pa = a as HTMLAudioElement & { preservesPitch?: boolean; webkitPreservesPitch?: boolean; mozPreservesPitch?: boolean };
-      pa.preservesPitch = true; pa.webkitPreservesPitch = true; pa.mozPreservesPitch = true;
-      a.playbackRate = pr;
-      a.onended = () => { URL.revokeObjectURL(url); if (my === tok) { el = null; if (h.onEnd) h.onEnd(); } };
-      el = a;
-      a.play().then(() => { if (my === tok) sched(pr); }).catch(() => { URL.revokeObjectURL(url); if (my === tok) { el = null; viaNode(); } });
-      return;
-    } catch { /* fall through to normal speed */ }
-  }
-  viaNode();
+      const s = c.createBufferSource();
+      s.buffer = buf;
+      s.playbackRate.value = PRONUNCIATION_RATE; /* Locked 1.0 — never sped up or slowed down */
+      s.connect(c.destination);
+      s.onended = () => { if (my === tok) { src = null; if (h.onEnd) h.onEnd(); } };
+      src = s; s.start(0, off, dur); sched();
+    } catch { if (h.onFail) h.onFail(); }
+  };
+  if (c.state === 'running') go();
+  else c.resume().then(go).catch(() => { if (my === tok && h.onFail) h.onFail(); });
 }

@@ -27,6 +27,8 @@ import { juiceOn } from '../../lib/juice';
 import { useTsuSrc, tsuReady, tsuIsReady } from '../../lib/tsutint';
 import { TSU_POSES, poseById, poseSrc, nextFromBag, RETIRED_POSES, type PoseCard } from '../../data/tsunagiPoses';
 import { useLocks } from '../../lib/locks';
+import { partbVisible, usePartBFlags } from '../../lib/partbVis';
+import { useStudentPreview } from '../../lib/view';
 import { LockOverlay } from '../shell'; /* 🔒 the TV can be locked by the teacher (Nov 2026) */
 import './tsunagihouse.css';
 
@@ -162,11 +164,19 @@ function Plant() {
     {[-40, -15, 10, 35].map((a, i) => <P key={i} d={blob(63 + a * 0.6, 430 - Math.abs(a) * 0.3, 14, 30, 71010 + i)} c={i % 2 ? C.leaf : C.leaf2} />)}
   </g>);
 }
-function Kotatsu({ onMikan, calm }) {
+function Kotatsu({ onMikan, onDiary, showDiary, calm }) {
   return (<g>
     <P d={cut([[240, 585], [640, 585], [672, 690], [208, 690]], 71100, 0.6)} c="#C9543F" sh />
     {Array.from({ length: 9 }, (_, i) => <path key={i} d={`M${255 + i * 44} 590L${238 + i * 48} 686`} stroke="#E8C06A" strokeWidth={4} opacity={0.6} />)}
     <P d={rr(226, 560, 428, 30, 6, 71101, 0.4)} c={WOOD} sh />
+    {/* 📔 Tsunagi's Diary on the kotatsu */}
+    {showDiary && (
+      <g className="th-tap" role="button" tabIndex={0} aria-label="Tsunagi's Diary: tap to open" onClick={onDiary} onKeyDown={(e) => (e.key === 'Enter' || e.key === ' ') && (e.preventDefault(), onDiary())}>
+        <P d={rr(268, 536, 74, 30, 6, 71140, 0.35)} c="#7C6CF0" sh />
+        <rect x={274} y={541} width={62} height={20} rx={4} fill="#FEF9C3" />
+        <text x={305} y={556} textAnchor="middle" fontSize={14} fontWeight={800} fill="#16203F" fontFamily="Fredoka, Nunito, sans-serif">📔 Diary</text>
+      </g>
+    )}
     {/* mikan bowl */}
     <g className="th-tap" role="button" tabIndex={0} aria-label="Mikan oranges" onClick={onMikan} onKeyDown={(e) => (e.key === 'Enter' || e.key === ' ') && (e.preventDefault(), onMikan())}>
       <P d={cut([[380, 548], [460, 548], [450, 566], [390, 566]], 71110, 0.3)} c="#2E6EA6" sh />
@@ -401,10 +411,25 @@ export default function TsunagiHouse({ onClose }) {
     setCap(HOUSE_LINES[k]); clearTimeout(capT.current);
     capT.current = window.setTimeout(() => setCap(HOUSE_LINES.tv), 6000);
   };
+  const openDiary = () => {
+    void playCritter('page');
+    setCap(HOUSE_LINES.diary);
+    void import('../../games/tsunagidiary').then(m => m.openTsunagiDiary());
+  };
+  const pv = useStudentPreview();
+  usePartBFlags();
+  const diaryAllowed = partbVisible('diary', L || { teacher: false }, pv);
   return (<div className={'th' + (calm ? ' th-calm' : '')} role="dialog" aria-modal="true" aria-label="Tsunagi's House">
     <div className="th-top">
       <h2 className="th-title">🏠 Tsunagi’s House <span lang="ja">ツナギの家</span></h2>
-      <button ref={closeBtn} type="button" className="u-btn th-close" onClick={onClose} aria-label="Back to the island">✕ <span>Back</span></button>
+      <div style={{ display: 'flex', gap: '0.45rem', alignItems: 'center' }}>
+        {diaryAllowed && (
+          <button type="button" className="u-btn u-main" data-testid="house-open-diary" onClick={openDiary}>
+            📔 Tsunagi’s Diary
+          </button>
+        )}
+        <button ref={closeBtn} type="button" className="u-btn th-close" onClick={onClose} aria-label="Back to the island">✕ <span>Back</span></button>
+      </div>
     </div>
     <div className={'th-room' + (calm ? '' : ' pc-live')}>
       <svg viewBox="0 0 1200 750" className="th-svg" role="group" aria-label="Tsunagi's room">
@@ -418,7 +443,7 @@ export default function TsunagiHouse({ onClose }) {
         <Tatami />
         <Plant />
         <TV calm={calm} onTap={() => { if (L && !L.isOpen('xtra.tv')) { setTvLock(true); return; } void playCritter('switch'); setTv(true); }} />
-        <Kotatsu calm={calm} onMikan={tap('mikan')} />
+        <Kotatsu calm={calm} onMikan={tap('mikan')} onDiary={openDiary} showDiary={diaryAllowed} />
         <Cat calm={calm} onTap={tap('cat')} />
         {scene.pose.spot === 'kotatsu' && <P d={rr(650, 690, 140, 26, 10, 71500, 0.4)} c="#7FB6E0" sh />}
         {shown === scene.n && <HouseTsunagi pose={scene.pose} n={scene.n} calm={calm} onTap={tapTsunagi} />}

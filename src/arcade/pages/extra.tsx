@@ -14,6 +14,9 @@ import { HowToOpen } from './teacherhelp';
 import { BookletMaker } from './booklet';
 import { FoldH2, FoldAll } from '../lib/fold';
 import { UNIVERSE_LOCK, universeForStudents } from '../lib/universeVis';
+import { PARTB_LIST, setPartBFlag, usePartBFlags } from '../lib/partbVis';
+import { RidePlacesEditor } from '../components/RidePlacesEditor';
+import '../games/ride3d.css';
 
 export function Stickers() {
   const [b, setB] = useState(getBook());
@@ -117,9 +120,43 @@ function UniverseSwitch() {
             {busy ? '…' : on ? '👀 Everyone can see it · tap for teacher only' : '🔑 Teacher only · tap to show everyone'}
           </button>
         </div>
-        <p className="u-small">The Learning Universe card (🌌 Explore and 🔬 Mysteries) on Home. Teacher only: students do not see the card, and a typed link shows “not open yet”. <span lang="ja">オンにすると全員に表示されます。</span></p>
+        <p className="u-small">The Learning Universe card (🌌 Explore) on Home. Teacher only: students do not see the card, and a typed link shows “not open yet”. <span lang="ja">オンにすると全員に表示されます。</span></p>
       </> : <p className="u-small">The Learning Universe is shown to you (the teacher) only. To let students see it too, run <b>drizzle/migrations/0009_universe_switch.sql</b> once in Supabase → SQL Editor; this switch then appears here.</p>}
       {msg && <p className="u-msg">{msg}</p>}
+    </section>
+  );
+}
+
+/** 🌟 Classroom Suite switches (Part B features 8–14): turn any feature ON/OFF for students. */
+function PartBFeatureSwitches() {
+  const flags = usePartBFlags();
+  return (
+    <section className="u-gblock" data-testid="teacher-partb-switches">
+      <FoldH2 id="grade.partb">🌟 Classroom Activities (Voice Mirror, Tomo, Diary &amp; more)</FoldH2>
+      <p className="u-small">Turn each classroom feature ON or OFF for students (hidden from unit pages, Tsunagi’s House, and Home Search when OFF). <span lang="ja">生徒への表示をオン・オフできます。</span></p>
+      <div style={{ display: 'grid', gap: '0.45rem', marginTop: '0.45rem' }}>
+        {PARTB_LIST.map(f => {
+          const on = flags[f.id] !== false;
+          return (
+            <div key={f.id} style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: '0.6rem', flexWrap: 'wrap', padding: '0.45rem 0.65rem', borderRadius: '14px', background: 'var(--u-soft)' }}>
+              <div>
+                <b>{f.emoji} {f.name}</b> <span lang="ja" className="u-small">{f.ja}</span>
+                <div className="u-small">{f.desc}</div>
+              </div>
+              <button
+                type="button"
+                role="switch"
+                aria-checked={on}
+                data-testid={`partb-switch-${f.id}`}
+                className={'u-btn' + (on ? ' u-main' : '')}
+                onClick={() => { void setPartBFlag(f.id, !on); sfx.good(); }}
+              >
+                {on ? '✅ ON for class' : '🔒 OFF for students'}
+              </button>
+            </div>
+          );
+        })}
+      </div>
     </section>
   );
 }
@@ -257,6 +294,11 @@ export function Teacher() {
       {DATA.map((G: any) => <GradeBlock key={G.id} gid={G.id} />)}
       <TsunagiWorldLocks />
       <UniverseSwitch />
+      <PartBFeatureSwitches />
+      <section className="u-card u-gap">
+        <FoldH2 id="rideplaces">🚲 Tsukuba 3D Ride — Town &amp; School Places</FoldH2>
+        <RidePlacesEditor />
+      </section>
       <section className="u-card u-gap">
         <FoldH2 id="device">This device</FoldH2>
         <label className="u-sel"><input type="checkbox" checked={s.speech} onChange={e => update({ speech: e.target.checked })} disabled={!canRecognize()} /> Speech recognition (🎤 Say it!) {canRecognize() ? '' : '(not supported in this browser)'}</label>

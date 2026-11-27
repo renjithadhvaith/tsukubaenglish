@@ -20,6 +20,7 @@ function apply(list: QRow[]) {
   rows = list;
   const qs: EsQ[] = []; const hide: string[] = [];
   list.forEach(r => {
+    if (r.unit === '__diary' || r.unit === '__cfg') return;
     if (r.kind === 'hide') { hide.push(quizKey({ g: r.grade, u: r.unit, q: r.question, ...(r.pic ? { pic: r.pic } : {}) })); return; }
     const x = (r.wrong || []).filter(Boolean);
     if (!r.question || !r.answer || x.length < 2) return;

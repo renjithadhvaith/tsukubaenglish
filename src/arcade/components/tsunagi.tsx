@@ -146,6 +146,7 @@ export function TsunagiHello({ teacher = false }: { teacher?: boolean }) {
       <Tsunagi pose={pose} size={150} mood={mood} bubble={line[0]} ja={line[1]} onTap={tap} />
       <div className="tsu-hello-row">
         <button className="u-btn" onClick={tap}>🔊 Talk to Tsunagi</button>
+        <button className="u-btn" onClick={() => { void import('./tsunagihouse/open').then(m => m.openTsunagiHouse()); }}>🏡 Tsunagi’s House</button>
         <button className="u-btn" onClick={() => setStory(s => !s)}>{story ? '▴' : '❓'} Who is Tsunagi?</button>
         {teacher && <button className="u-btn" onClick={() => { tsuHush(); setTsuOff(true); }} title="Hide Tsunagi on this device">🙈 Hide</button>}
       </div>

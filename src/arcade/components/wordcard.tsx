@@ -7,6 +7,7 @@
    🔊, ◀ ▶ through the list, 🙈 hide the word for a quick quiz. Keyboard: ← → Space Esc. Swipe on tablets. */
 import { useEffect, useRef, useState, type KeyboardEvent as RKE } from 'react';
 import type { Item } from '../lib/core';
+import { AutoFitText } from '../lib/autofit';
 import { say } from '../lib/speech';
 import { Pic } from './ui';
 import './wordcard.css';
@@ -49,7 +50,7 @@ export function WordCardViewer({ items, index, onIndex, onClose }: { items: Item
         <div key={index} className={'wc-card k-' + picKind(it.p) + (form && !hide ? ' has-form' : '') + (dir > 0 ? ' in-r' : dir < 0 ? ' in-l' : '')}>
           <div className="wc-pic"><Pic p={it.p} w={it.w} /></div>
           {hide ? <button className="wc-guess" onClick={() => setHide(false)}>❓ <span>What is it? Tap to see.</span> <span lang="ja">なにかな？</span></button> : <>
-            <p className="wc-word">{it.w}</p>
+            <AutoFitText as="p" className="wc-word" text={it.w} minPx={15} />
             {form && <p className="wc-form">{sub} → <b>{it.w}</b></p>}
             {showJ && <p className="wc-ja" lang="ja">{it.j}</p>}
           </>}

@@ -301,6 +301,7 @@ export function checkQuiz(out: Issue[]): void {
     builtin.map((b) => [b.g, b.u, b.q, b.pic || ""].join("|")),
   );
   (TEACHER_QUIZ as Row[]).forEach((r) => {
+    if (r.unit === "__diary" || r.unit === "__cfg") return;
     if (r.id) {
       if (ids.has(r.id))
         out.push({

@@ -165,7 +165,7 @@ function onWin() {
 let origCoin: (() => void) | null = null; let origPop: (() => void) | null = null;
 /** apply the saved knobs (voice speed etc.) and switch the juice on */
 export function applyKnobs() {
-  try { setRateScale(store.get<number>('voiceRate', 1)); } catch { /* ignore */ }
+  try { setRateScale(1); } catch { /* locked 1.0 */ }
   try { document.documentElement.classList.toggle('ua-juice', juiceOn()); } catch { /* ignore */ }
 }
 export function startJuice() {

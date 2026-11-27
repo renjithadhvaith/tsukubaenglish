@@ -40,7 +40,7 @@ export function TeacherStats() {
       const [students, attempts, answers] = await Promise.all([
         fetchAll(cl, 'students', q => q),
         fetchAll(cl, 'attempts', q => q.gte('created_at', since).order('created_at', { ascending: true })),
-        fetchAll(cl, 'answers', q => q.gte('created_at', since).order('created_at', { ascending: true }), 40000),
+        fetchAll(cl, 'answers', q => q.gte('created_at', since).neq('game', '__diary').order('created_at', { ascending: true }), 40000),
       ]);
       setData({ students, attempts, answers, blocked });
     } catch (e: any) { setErr(e?.message || 'Could not load data.'); }
@@ -114,6 +114,7 @@ export function TeacherStats() {
         <label className="u-sel">Class <select value={fClass} onChange={e => setFClass(e.target.value)}><option value="">All</option>{S.classes.map(k => <option key={k}>{k}</option>)}</select></label>
         <label className="u-sel">Game <select value={fGame} onChange={e => setFGame(e.target.value)}><option value="">All</option>{S.gamesAvail.map(g => <option key={g} value={g}>{gameName(g)}</option>)}</select></label>
         <button className="u-btn" onClick={() => load(c)}>↻ Refresh</button>
+        <button className="u-btn u-main" onClick={() => { location.hash = `#/${fGrade || 'g5'}/${fUnit || 'u1'}/treasurejar`; }}>💎 Friday Treasure Reveal</button>
       </div>
       <div className="u-tabs" role="tablist">{(['overview', 'students', 'words', 'games', 'activity'] as const).map(t => <button key={t} role="tab" aria-selected={tab === t} className={'u-tab' + (tab === t ? ' on' : '')} onClick={() => { setTab(t); setSel(null); }}>{{ overview: 'Overview', students: 'Students', words: 'Words', games: 'Games & units', activity: 'Activity' }[t]}</button>)}</div>
 

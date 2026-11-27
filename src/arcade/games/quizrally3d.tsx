@@ -10,6 +10,7 @@ import { picQuestion } from '../data/quizFix';
 import { speakLine, stopSpeech } from '../lib/speech';
 import { sfx } from '../lib/sfx';
 import { loadThree, makeScene, lowEnd, townPlaces, buildTown, rideStep, START, N, type Pos } from './ride3d';
+import { useRidePlaces } from '../lib/ridePlaces';
 import './ride3d.css';
 import './quizrally3d.css';
 import { VocabularyEmoji } from '../components/vocabemoji';
@@ -37,10 +38,11 @@ export function rallyQuestions(ctx: { gid: string; pool: any[]; all: any[] }, n:
 const REL = [['L', 3, '⬅️', 'Left'], ['S', 0, '⬆️', 'Straight'], ['R', 1, '➡️', 'Right']] as const;
 
 export function QuizRally({ ctx }: { ctx: GameCtx }) {
+  const { profile } = useRidePlaces();
   const TOTAL = ctx.tv ? 6 : 8;
   const questions = useMemo(() => rallyQuestions(ctx as any, TOTAL), [ctx]);
-  const places = useMemo(() => townPlaces(ctx.all && ctx.all.length ? ctx.all : ctx.pool), [ctx]);
-  const town = useMemo(() => buildTown(places, Math.random), [places]);
+  const places = useMemo(() => townPlaces(ctx.all && ctx.all.length ? ctx.all : ctx.pool, profile), [ctx, profile]);
+  const town = useMemo(() => buildTown(places, Math.random, profile), [places, profile]);
   const [started, setStarted] = useState(false); const [night, setNight] = useState(false);
   const [err, setErr] = useState(''); const [sceneId, setSceneId] = useState(0);
   const [qi, setQi] = useState(0); const [opts, setOpts] = useState<{ d: number; rel: number; label: string; ok: boolean; out: boolean }[]>([]);

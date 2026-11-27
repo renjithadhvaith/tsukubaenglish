@@ -4,6 +4,7 @@ import { GameCtx } from './types';
 import { Item, pickDistinct, shuffle, rand, whatQ } from '../lib/core';
 const lowFirst = (s: string) => s.charAt(0).toLowerCase() + s.slice(1); /* "Red team, who is this?" */
 import { Options, Pic, Progress, Scoreboard, TEAM_NAMES, confetti, useAdaptive, useKey } from '../components/ui';
+import { AutoFitText } from '../lib/autofit';
 import { say, recognize } from '../lib/speech';
 import { sfx } from '../lib/sfx';
 import { SwipeCard } from './swipecard';
@@ -62,7 +63,7 @@ export function Flash({ ctx }: { ctx: GameCtx }) {
     <div className="u-fc-wrap">
       <SwipeCard cardKey={i + ':' + it.w} disabled={auto} onSwipe={swipe} onTap={() => (shown ? say(it.w) : reveal())} under={under ? <><div className="u-big"><Pic p={under.p} w={under.w} /></div><div className="u-hint">Tap to see the word</div></> : undefined}>
         <div className="u-big"><Pic p={it.p} w={it.w} /></div>
-        {shown ? <><div className="u-fw">{it.w}</div>{jp && it.j && <div className="u-fj">{it.j}</div>}</> : <div className="u-hint">Tap to see the word</div>}
+        {shown ? <><AutoFitText as="div" className="u-fw" text={it.w} minPx={15} />{jp && it.j && <div className="u-fj">{it.j}</div>}</> : <div className="u-hint">Tap to see the word</div>}
       </SwipeCard>
       {!auto && <p className="u-sw-hint">Swipe → <b>got it</b> · ← <b>again</b>{tally.got + tally.again > 0 ? `  ·  ✓ ${tally.got}  ↺ ${tally.again}` : ''}</p>}
       <div className="u-row"><button className="u-btn" onClick={prev}>Back</button><span className="u-cnt">{i + 1} / {items.length}</span><button className="u-btn" onClick={next}>Next</button></div>

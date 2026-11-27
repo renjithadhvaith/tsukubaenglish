@@ -14,6 +14,7 @@
    "warp", every other page button blips. Same rules: pages only, the voice first, follows volume and classroom quiet. */
 import { store } from './core';
 import { sfx, type SciKind } from './sfx';
+import { vpBusy } from './voicepack';
 
 export type ClickStyle = 'scifi' | 'soft' | 'off';
 /* a device that had chosen 🔈 Soft click keeps it; everyone else starts with 🛸 Sci-fi */
@@ -63,7 +64,7 @@ function onDown(e: PointerEvent) {
   if (mode === 'scifi') { const s = t.closest(SCI_TAPPABLE) as HTMLElement | null; if (s && !(s as HTMLButtonElement).disabled) tap = { el: s, x: e.clientX, y: e.clientY, t: Date.now() }; return; }
   if (!on) return;
   const b = t.closest(PRESSABLE) as HTMLElement | null; if (!b || (b as HTMLButtonElement).disabled) return;
-  try { if (window.speechSynthesis && window.speechSynthesis.speaking) return; } catch { /* no speech engine */ }
+  try { if (vpBusy() || (window.speechSynthesis && window.speechSynthesis.speaking)) return; } catch { /* no speech engine */ }
   const now = Date.now(); if (now - last < 60) return; last = now;
   sfx.press();
 }

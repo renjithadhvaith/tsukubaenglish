@@ -13,6 +13,7 @@ import { store } from '../lib/core';
 import { useLocks } from '../lib/locks';
 import { refreshCustom } from '../lib/quizbank';
 import { esQuizFor } from '../data/esQuiz';
+import { lazyGame } from './lazyGame';
 import { makeBank, Gate } from './funzone';
 import './classics.css';
 import { WordSnake } from './snake';
@@ -383,4 +384,5 @@ function MonkeyEscape({ ctx }) {
   );
 }
 
-export const CLASSIC_GAMES = { monkey: MonkeyEscape, snake: WordSnake, echo: EchoChain, sudoku: PicSudoku, n2048: Number2048 };
+const MonkeyEscapeLazy = lazyGame(() => import('./monkeyescape').then(m => m.MonkeyEscape));
+export const CLASSIC_GAMES = { monkey: MonkeyEscapeLazy, snake: WordSnake, echo: EchoChain, sudoku: PicSudoku, n2048: Number2048 };

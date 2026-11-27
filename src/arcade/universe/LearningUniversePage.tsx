@@ -167,9 +167,6 @@ export function LearningUniversePage({
             <div className="lu-eyebrow">🌌 TSUKUBA LEARNING UNIVERSE · GRADES 3–9</div>
             <h1 className="lu-title">Explore the Whole English Curriculum</h1>
           </div>
-          <button type="button" className="lu-pill" onClick={() => go('')}>
-            ← Home
-          </button>
         </div>
 
         <nav className="lu-tabs" aria-label="Learning Universe Views">
@@ -214,6 +211,18 @@ export function LearningUniversePage({
             onClick={() => setView('microscope')}
           >
             🔬 Hidden English ({universe.stats.discoveryCount})
+          </button>
+          <button
+            type="button"
+            data-testid="lu-tab-grammar-roots"
+            className="lu-tab"
+            onClick={() => {
+              const g = selectedGradeId || 'g5';
+              const u = selectedUnit?.uid || 'u1';
+              go(`${g}/${u}/grammarroots`);
+            }}
+          >
+            🌱 Grammar Roots <span lang="ja" className="lu-tab-ja">文法の根っこ</span>
           </button>
         </nav>
 

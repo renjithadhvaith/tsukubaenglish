@@ -1,8 +1,17 @@
-import { vpHas, vpPlay, vpStop, vpWords } from './voicepack';
+import { PRONUNCIATION_RATE, vpBusy, vpHas, vpPlay, vpStop, vpWords } from './voicepack';
 import { toPlainSpeech } from './pronounce';
+
+export { PRONUNCIATION_RATE };
+
 let enabled = true;
-let rateScale = 1; /* 🎛️ teacher knob: 0.8 slow · 1 normal · 1.15 fast */
-export function setRateScale(v: number) { rateScale = Math.max(0.6, Math.min(1.4, v || 1)); }
+/** Guard: pronunciation speed is locked to 1.0 globally and cannot be changed by settings or callers. */
+export function setRateScale(_v: number): number {
+  return PRONUNCIATION_RATE;
+}
+export function getRateScale(): number {
+  return PRONUNCIATION_RATE;
+}
+
 let voice: SpeechSynthesisVoice | null = null;
 export function setSpeechEnabled(v: boolean) { enabled = v; if (!v) stopSpeech(); }
 function pickVoice() {
@@ -16,7 +25,7 @@ if (typeof window !== 'undefined' && 'speechSynthesis' in window) {
   window.speechSynthesis.onvoiceschanged = pickVoice; pickVoice();
   /* Coming back from another app or tab: the browser leaves its speech engine paused or stuck, and on some
      tablets the old voice object stops working. Wake the engine and pick the voice again. */
-  const wake = () => { try { const ss = window.speechSynthesis; ss.cancel(); ss.resume(); pickVoice(); } catch { /* ignore */ } };
+  const wake = () => { try { const ss = window.speechSynthesis; if (ss.paused) ss.resume(); pickVoice(); } catch { /* ignore */ } };
   document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible') wake(); else stopSpeech(); });
   window.addEventListener('pageshow', wake);
   window.addEventListener('focus', () => { try { if (window.speechSynthesis.paused) window.speechSynthesis.resume(); } catch { /* ignore */ } });
@@ -28,6 +37,20 @@ function voiceAlive(): boolean {
 }
 /* keep the utterance alive: some browsers garbage-collect it and then never send "end" */
 let live: SpeechSynthesisUtterance | null = null;
+let activeText: string | null = null;
+let queued: { text: string; h?: LineHandlers } | null = null;
+let speakBusy = false;
+
+/** True while a Kokoro clip or tablet utterance is currently speaking. */
+export function isSpeaking(): boolean {
+  try {
+    if (speakBusy || vpBusy() || live) return true;
+    return typeof window !== 'undefined' && 'speechSynthesis' in window && !!(window.speechSynthesis.speaking || window.speechSynthesis.pending);
+  } catch {
+    return false;
+  }
+}
+
 /** blanks (___) must not be read out as "underscore underscore underscore": they become a short pause (a comma) */
 export function speakable(text: string): string {
   return String(text == null ? '' : text).replace(/[_＿]+/g, '§')
@@ -37,18 +60,26 @@ export function speakable(text: string): string {
     .replace(/\s{2,}/g, ' ').trim();
 }
 export type LineHandlers = { onWord?: (i: number) => void; onEnd?: () => void };
-/** The tablet's own voice. With handlers it also reports each word (for Read Along). */
-function tts(text: string, rate: number, h?: LineHandlers, retry = true) {
-  if (typeof window === 'undefined' || !('speechSynthesis' in window)) { if (h && h.onEnd) h.onEnd(); return; }
+
+/** The tablet's own voice, locked to rate 1.0. With handlers it also reports each word (for Read Along). */
+function tts(text: string, h?: LineHandlers, retry = true) {
+  if (
+    typeof window === 'undefined' ||
+    !('speechSynthesis' in window) ||
+    typeof SpeechSynthesisUtterance === 'undefined'
+  ) {
+    if (h && h.onEnd) h.onEnd();
+    return;
+  }
   try {
     const ss = window.speechSynthesis;
-    const stuck = ss.speaking || ss.pending;
-    ss.cancel();
     if (ss.paused) ss.resume();
     if (!voiceAlive()) { voice = null; pickVoice(); }
     const sp = speakable(toPlainSpeech(text)); /* Mt. → Mount, MEOW → Meow (same word count, so highlighting still lines up) */
     const u = new SpeechSynthesisUtterance(sp);
-    u.lang = 'en-US'; u.rate = rate; if (voice) u.voice = voice;
+    u.lang = 'en-US';
+    u.rate = PRONUNCIATION_RATE; /* Locked 1.0 */
+    if (voice) u.voice = voice;
     let started = false; let finished = false;
     const starts: number[] = []; const re = /\S+/g; let m: RegExpExecArray | null;
     while ((m = re.exec(sp))) starts.push(m.index);
@@ -57,8 +88,7 @@ function tts(text: string, rate: number, h?: LineHandlers, retry = true) {
     u.onstart = () => {
       started = true;
       if (!h || !h.onWord) return;
-      /* estimate first; real word events (if this voice sends them) take over */
-      const per = 60000 / (150 * Math.max(0.3, rate));
+      const per = 60000 / (150 * PRONUNCIATION_RATE);
       starts.forEach((_s, i) => { timers.push(window.setTimeout(() => { if (!heard) word(i); }, i * per)); });
     };
     u.onboundary = (e: SpeechSynthesisEvent) => {
@@ -70,17 +100,16 @@ function tts(text: string, rate: number, h?: LineHandlers, retry = true) {
     const done = () => { if (finished) return; finished = true; if (live === u) live = null; timers.forEach(t => clearTimeout(t)); timers = []; if (h && h.onEnd) h.onEnd(); };
     u.onend = done; u.onerror = done;
     live = u;
-    const go = () => { try { if (live === u) ss.speak(u); } catch { done(); } };
-    /* right after cancel() a stuck engine can drop the next line: give it a moment */
-    if (stuck) window.setTimeout(go, 80); else go();
+    try { ss.speak(u); } catch { done(); return; }
     /* watchdog: nothing started? wake the engine and try once more with a fresh voice */
     window.setTimeout(() => {
       if (started || finished || live !== u) return;
-      if (retry) { live = null; try { ss.cancel(); ss.resume(); } catch { /* ignore */ } voice = null; pickVoice(); tts(text, rate, h, false); }
+      if (retry) { live = null; try { ss.cancel(); ss.resume(); } catch { /* ignore */ } voice = null; pickVoice(); tts(text, h, false); }
       else done();
     }, 1800);
   } catch { if (h && h.onEnd) h.onEnd(); }
 }
+
 /** 🎵 tell the game music a word is coming, so it ducks for about this long (gamemusic.tsx listens) */
 function tellMusic(text: string) {
   try {
@@ -88,41 +117,116 @@ function tellMusic(text: string) {
     window.dispatchEvent(new CustomEvent('ua-speech', { detail: { sec: Math.min(5, 0.8 + words * 0.38) } }));
   } catch { /* fine */ }
 }
-/** Speak a line: the natural voice pack if it has this line, otherwise the tablet voice. */
-export function speakLine(text: string, rate0 = 0.85, h?: LineHandlers) {
-  if (!enabled || typeof window === 'undefined') { if (h && h.onEnd) h.onEnd(); return; }
-  const rate = rate0 * rateScale;
-  stopSpeech();
-  tellMusic(text);
-  const handlers = { onFail: () => tts(text, rate, h), ...(h && h.onWord ? { onWord: h.onWord } : {}), ...(h && h.onEnd ? { onEnd: h.onEnd } : {}) };
-  if (!vpPlay(text, rate, handlers)) tts(text, rate, h);
+
+function drainQueue() {
+  if (!queued) return;
+  const next = queued;
+  queued = null;
+  startSpeak(next.text, next.h);
 }
-export function say(text: string, rate = 0.85) { speakLine(text, rate); }
-/** 🎙️ Pack-only speech (2026-11, island Tsunagi): plays the American voice pack clip when one exists for exactly this
-    text, and NEVER falls back to the tablet voice. With no clip (or voice off, 🤖 Tablet chosen, pack still loading,
-    clip failed) nothing is heard: the caller shows the words, and onEnd comes after a reading time instead.
-    onEnd always comes exactly once (a watchdog ends a clip that never reports its end). Returns cancel(): stop now,
-    and onEnd will not come. Existing callers of speakLine are unchanged. */
-export function sayPackOnly(text: string, onEnd: () => void, rate = 0.85): () => void {
-  stopSpeech();
+
+function startSpeak(text: string, h?: LineHandlers) {
+  const normText = String(text || '').trim().toLowerCase();
+  speakBusy = true;
+  activeText = normText;
+  tellMusic(text);
+  let ended = false;
+  let guardTimer = 0;
+  const onDone = () => {
+    if (ended) return;
+    ended = true;
+    clearTimeout(guardTimer);
+    speakBusy = false;
+    activeText = null;
+    try { h?.onEnd?.(); } finally { drainQueue(); }
+  };
   const words = String(text).trim().split(/\s+/).filter(Boolean).length;
-  const readMs = 1200 + 350 * words; /* time to read the caption when there is no sound */
-  let done = false, timer = 0;
-  const finish = () => { if (done) return; done = true; clearTimeout(timer); onEnd(); };
+  guardTimer = window.setTimeout(onDone, Math.max(2600, 1200 + words * 450));
+  const handlers = {
+    onFail: () => tts(text, { ...(h?.onWord ? { onWord: h.onWord } : {}), onEnd: onDone }),
+    ...(h && h.onWord ? { onWord: h.onWord } : {}),
+    onEnd: onDone,
+  };
+  if (!vpPlay(text, PRONUNCIATION_RATE, handlers)) {
+    tts(text, { ...(h?.onWord ? { onWord: h.onWord } : {}), onEnd: onDone });
+  }
+}
+
+/** Speak a line at locked rate 1.0: American Kokoro pack if available, else tablet voice.
+    Pronunciation is NEVER interrupted mid-word: if already speaking, the latest line queues cleanly after onEnd. */
+export function speakLine(text: string, _rate0: number = PRONUNCIATION_RATE, h?: LineHandlers) {
+  if (!enabled || typeof window === 'undefined') { if (h && h.onEnd) h.onEnd(); return; }
+  const clean = String(text || '').trim();
+  if (!clean) { if (h && h.onEnd) h.onEnd(); return; }
+  if (isSpeaking()) {
+    /* Duplicate tap on the exact word already playing: let it finish undisturbed */
+    if (activeText === clean.toLowerCase() && !h?.onEnd && !h?.onWord) return;
+    if (queued?.h?.onEnd) {
+      try { queued.h.onEnd(); } catch { /* ignore */ }
+    }
+    queued = h ? { text: clean, h } : { text: clean };
+    return;
+  }
+  startSpeak(clean, h);
+}
+
+export function say(text: string, _rate: number = PRONUNCIATION_RATE) {
+  speakLine(text, PRONUNCIATION_RATE);
+}
+
+/** 🎙️ Pack-only speech (island Tsunagi & Hidden English): plays the American Kokoro clip at locked rate 1.0 when one
+    exists, NEVER falls back to tablet TTS, and NEVER chops an in-progress pronunciation mid-word. */
+export function sayPackOnly(text: string, onEnd: () => void, _rate: number = PRONUNCIATION_RATE): () => void {
+  const words = String(text).trim().split(/\s+/).filter(Boolean).length;
+  const readMs = 1200 + 350 * words;
+  let done = false, timer = 0, waitTimer = 0, startedClip = false;
+  const finish = () => { if (done) return; done = true; clearTimeout(timer); clearTimeout(waitTimer); onEnd(); };
   const wait = (ms: number) => { clearTimeout(timer); timer = window.setTimeout(finish, ms); };
   if (typeof window === 'undefined') { onEnd(); return () => { /* nothing */ }; }
-  if (enabled && vpHas(text)) {
-    tellMusic(text);
-    /* watchdog: a clip that never reports its end (e.g. another sound stopped it). Its length comes from the pack's own
-       word timings; ×1.6 leaves room for the slowest speaking speed, so a clip that is playing is never cut short. */
-    const ws = vpWords(text), clipMs = ws && ws.length ? ws[ws.length - 1]!.e : readMs;
-    wait(Math.max(readMs, clipMs * 1.6) + 600);
-    const ok = vpPlay(text, rate * rateScale, { onEnd: finish, onFail: () => wait(readMs) });
-    if (!ok) wait(readMs);
-  } else wait(readMs);
-  return () => { if (done) return; done = true; clearTimeout(timer); vpStop(); };
+
+  const launch = () => {
+    if (done) return;
+    if (enabled && vpHas(text)) {
+      tellMusic(text);
+      const ws = vpWords(text), clipMs = ws && ws.length ? ws[ws.length - 1]!.e : readMs;
+      wait(Math.max(readMs, clipMs * 1.4) + 600);
+      startedClip = vpPlay(text, PRONUNCIATION_RATE, { onEnd: finish, onFail: () => wait(readMs) });
+      if (!startedClip) wait(readMs);
+    } else {
+      wait(readMs);
+    }
+  };
+
+  if (isSpeaking() && enabled && vpHas(text)) {
+    let waited = 0;
+    const poll = () => {
+      if (done) return;
+      if (!isSpeaking() || waited >= 2400) { launch(); return; }
+      waited += 80;
+      waitTimer = window.setTimeout(poll, 80);
+    };
+    waitTimer = window.setTimeout(poll, 80);
+  } else {
+    launch();
+  }
+
+  return () => {
+    if (done) return;
+    done = true;
+    clearTimeout(timer);
+    clearTimeout(waitTimer);
+    if (startedClip) vpStop();
+  };
 }
-export function stopSpeech() { vpStop(); live = null; try { window.speechSynthesis.cancel(); } catch { /* ignore */ } }
+
+export function stopSpeech() {
+  queued = null;
+  speakBusy = false;
+  activeText = null;
+  vpStop();
+  live = null;
+  try { window.speechSynthesis.cancel(); } catch { /* ignore */ }
+}
 
 export function canRecognize(): boolean {
   const w: any = typeof window !== 'undefined' ? window : {};

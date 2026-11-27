@@ -60,7 +60,8 @@ describe('island creatures', () => {
     let moved = 0;
     for (let i = 0; i < 400; i++) scenery.critters.update(1000 + i * 83); /* ~33 s of the 12-a-second clock */
     actors.forEach((a, i) => {
-      const d = Math.hypot(a.root.position.x - start[i].x, a.root.position.z - start[i].z);
+      const s0 = start[i]!;
+      const d = Math.hypot(a.root.position.x - s0.x, a.root.position.z - s0.z);
       if (d > 0.05) moved++;
       expect(d).toBeLessThan(1.4);                       /* stays near the spot it was built on */
       expect(Math.hypot(a.root.position.x, a.root.position.z)).toBeLessThan(7.4); /* still on the island */
@@ -70,7 +71,7 @@ describe('island creatures', () => {
   });
 
   it('turns to the class and bobs when it is tapped', () => {
-    const a = actors[0]; const t = 50000;
+    const a = actors[0]!; const t = 50000;
     a.greet(t);
     for (let i = 0; i < 6; i++) scenery.critters.update(t + i * 83);
     const off = Math.abs(((a.root.rotation.y - Math.PI + Math.PI) % 6.2832 + 6.2832) % 6.2832 - Math.PI);
@@ -97,7 +98,7 @@ describe('island creatures', () => {
   });
 
   it('turns to face the camera even when the island has been turned round', () => {
-    const a = actors[1]; const t = 600000; const yaw = 2.5;
+    const a = actors[1]!; const t = 600000; const yaw = 2.5;
     a.greet(t);
     for (let i = 0; i < 10; i++) scenery.critters.update(t + i * 83, null, yaw);
     const want = (yaw + Math.PI) % 6.2832;

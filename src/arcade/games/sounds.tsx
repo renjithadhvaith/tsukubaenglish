@@ -62,11 +62,11 @@ function withInfo(pool: Item[], test: (f: Info, it: Item) => boolean): { it: Ite
   }
   return out;
 }
-function speakSeq(parts: string[], rate = 0.8, gap = 0) {
+function speakSeq(parts: string[], _rate = 1, gap = 0) {
   try {
-    const s = window.speechSynthesis; if (!s) return; s.cancel();
+    const s = window.speechSynthesis; if (!s) return;
     const vs = s.getVoices(); const v = vs.find(x => /^en[-_]US/i.test(x.lang)) || vs.find(x => /^en/i.test(x.lang));
-    parts.forEach((p, i) => { const u = new SpeechSynthesisUtterance(p); u.lang = 'en-US'; u.rate = rate; if (v) u.voice = v; if (gap && i) { const pause = new SpeechSynthesisUtterance(' '); pause.volume = 0; s.speak(pause); } s.speak(u); });
+    parts.forEach((p, i) => { const u = new SpeechSynthesisUtterance(p); u.lang = 'en-US'; u.rate = 1; if (v) u.voice = v; if (gap && i) { const pause = new SpeechSynthesisUtterance(' '); pause.volume = 0; pause.rate = 1; s.speak(pause); } s.speak(u); });
   } catch { /* ignore */ }
 }
 function burst() {

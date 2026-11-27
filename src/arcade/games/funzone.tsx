@@ -31,6 +31,8 @@ import { ShareButton } from '../lib/share';
 import { VocabularyEmoji } from '../components/vocabemoji';
 import { KnobsButton } from '../components/knobs'; /* v31: 🎛️ voice and other knobs in the Fun Zone too (teacher) */
 import { LilyLeap, HOPS } from './lilyleap'; /* v2 Lily Leap */
+const MonkeyEscapeLazyFZ = lazy(() => import('./monkeyescape').then(m => ({ default: m.MonkeyEscapeFZ })));
+function MonkeyFZ({ hooks }: { hooks: Hooks }) { return <Suspense fallback={<p className="u-center">🌴 Loading Monkey Escape…</p>}><MonkeyEscapeLazyFZ hooks={hooks} /></Suspense>; }
 /* 🛡️ Blunder Radar (Nov 2026): JHS chess trainer, loaded only when opened (its chess engine stays out of the main bundle) */
 const BlunderRadarLazy = lazy(() => import('./BlunderRadar'));
 function BlunderRadarFZ({ hooks }: { hooks: Hooks }) { return <Suspense fallback={<p className="u-center">📡 Loading Blunder Radar…</p>}><BlunderRadarLazy hooks={hooks} /></Suspense>; }
@@ -1149,6 +1151,7 @@ function FireflyMaze({ hooks }: { hooks: Hooks }) {
 
 export const FUN_GAMES: Record<string, { name: string; emoji: string; desc: string; C: (p: { hooks: Hooks }) => any }> = {
   radar: { name: 'Blunder Radar', emoji: '🛡️', desc: '🆕 Play Chess: Train Your Blunder Radar! Review YOUR chess.com / Lichess game and check threats before every move.', C: BlunderRadarFZ },
+  monkey: { name: 'Monkey Escape', emoji: '🐵', desc: '🆕 3-level Mt. Tsukuba jungle run! Vine swings, Banana Shields, Slow-Time Vines & Kong-Dōji Boss Chase!', C: MonkeyFZ },
   catapult: { name: 'Catapult Critters', emoji: '🐦', desc: 'Answer, then fling birds at the block towers!', C: Catapult },
   slicer: { name: 'Word Slicer', emoji: '🍉', desc: 'Swipe the fruit with the right answer. Avoid 💣!', C: Slicer },
   checkmate: { name: 'Checkmate Quest', emoji: '♟️', desc: 'A 3D chess board! Answer to unlock each mate-in-one puzzle. Drag to turn the board.', C: Chess3D },
@@ -1166,7 +1169,7 @@ export const FUN_GAMES: Record<string, { name: string; emoji: string; desc: stri
 };
 
 registerFunGames(FUN_GAMES);
-const FUN_JA: Record<string, string> = { radar: '自分のチェスの対局をふりかえろう。指す前にチェック・駒取り・狙い・守られていない駒を確認！', catapult: '問題に答えて、鳥を飛ばしてブロックをたおそう！', slicer: '正しい答えのフルーツを切ろう。ばくだんはダメ！', checkmate: '問題に答えると、1手詰めのチェスパズルが開くよ。', wave: 'おすと上、はなすと下。正しい答えの門を通ろう！', skyfour: '正解するとコマを落とせる。4つ並べたら勝ち！', reels: 'スピンして、正解でコインゲット！', turtles: '正しい答えのカメを浜に着く前にタップ！', lily: '正しい答えのハスの葉にジャンプして川をわたろう！', swapsquad: 'なかまを交代しながら⭐をめざすパズル。答えるとレベルが開くよ！', firefly: '暗いめいろの中のホタル。光る出口をさがそう。🪖でかげから身を守れるよ！', paint: 'ロボットより先にボードをピンクにぬろう！❓に正解するとペイントばくだん！', snowfort: '雪だるまをすばやくタップ！ペンギンには当てないで。問題に答えると雪玉がふえるよ。', blockquest: 'ほって、つんで、のぼろう！ほしにとどくか、宝石を3つ見つけよう。❓でスーパーつるはし！', keygrab: 'ツナギが単語を読むよ。キーワードが聞こえたら、だれよりも早く消しゴムをつかもう！' };
+const FUN_JA: Record<string, string> = { radar: '自分のチェスの対局をふりかえろう。指す前にチェック・駒取り・狙い・守られていない駒を確認！', monkey: '3レベルの筑波山ジャングル脱出！ツルでスイング、バナナシールド、ボスチェイス！', catapult: '問題に答えて、鳥を飛ばしてブロックをたおそう！', slicer: '正しい答えのフルーツを切ろう。ばくだんはダメ！', checkmate: '問題に答えると、1手詰めのチェスパズルが開くよ。', wave: 'おすと上、はなすと下。正しい答えの門を通ろう！', skyfour: '正解するとコマを落とせる。4つ並べたら勝ち！', reels: 'スピンして、正解でコインゲット！', turtles: '正しい答えのカメを浜に着く前にタップ！', lily: '正しい答えのハスの葉にジャンプして川をわたろう！', swapsquad: 'なかまを交代しながら⭐をめざすパズル。答えるとレベルが開くよ！', firefly: '暗いめいろの中のホタル。光る出口をさがそう。🪖でかげから身を守れるよ！', paint: 'ロボットより先にボードをピンクにぬろう！❓に正解するとペイントばくだん！', snowfort: '雪だるまをすばやくタップ！ペンギンには当てないで。問題に答えると雪玉がふえるよ。', blockquest: 'ほって、つんで、のぼろう！ほしにとどくか、宝石を3つ見つけよう。❓でスーパーつるはし！', keygrab: 'ツナギが単語を読むよ。キーワードが聞こえたら、だれよりも早く消しゴムをつかもう！' };
 /* ---------- leaderboard (this device) ---------- */
 type Best = { name: string; score: number; date: string };
 const bestKey = (g: string, gid: string) => `fun.best.${g}.${gid}`;
@@ -1191,6 +1194,7 @@ export const FZ_INFO: Record<string, [string, string]> = {
   radar: ['One chess game per review (from chess.com, Lichess, a PGN or a sample). Modes: 🧭 Guided, ⚡ Rapid, 🎯 Critical moments.', '3 questions open a review (5 for Critical), 2 more open the Blunder Report'],
   keygrab: ['3, 5 or 8 rounds. 📺 TV host (teams), 📱 Pair duel or 🙋 Solo (reaction time = points).', 'no quiz questions: a listening game with the words of this grade / unit'],
   blockquest: ['1 round = 90 s (choose 3, 5, 10 or 20 min on the start screen). A new world after each goal (⭐ / 💎 / 🌉 / 🏠).', '2 ❓ chests in each world', '🎓 Learn to play = 8 guided steps (about 1 minute), no timer'],
+  monkey: ['3 levels (Morning Canopy → Bamboo Gorge → Sunset Ridge) + end-of-level Boss Chase. 3 ❤️ + Banana Shield & Slow-Time Vine.', 'questions from the selected unit or grade'],
 };
 /** {PZ} / {SW} / {HOPS} → the real numbers (read when the card is drawn, never while modules load) */
 function fzNums(t: string): string { return String(t).replace(/\{PZ\}/g, String(PZ.length)).replace(/\{SW\}/g, String(SW_LEVELS.length)).replace(/\{HOPS\}/g, String(HOPS)); }

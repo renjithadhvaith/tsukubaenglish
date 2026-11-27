@@ -21,7 +21,13 @@ export function setQuiet(v: boolean) { quiet = !!v; store.set('sfx.quiet', quiet
 const QUIET_REST = 0.45;
 type Ch = 'ui' | 'learn' | 'game';
 /** this call's volume factor for a channel (1 = unchanged; 0 = skip) */
-function chMul(ch: Ch): number { return quiet ? (ch === 'ui' ? 0 : QUIET_REST) : 1; }
+function chMul(ch: Ch): number {
+  const base = quiet ? (ch === 'ui' ? 0 : QUIET_REST) : 1;
+  if (base <= 0) return 0;
+  /* Never drown out or interrupt active pronunciation even in Classic mode */
+  if (speaking()) return ch === 'ui' ? 0 : base * 0.45;
+  return base;
+}
 let cm = 1; /* the factor for the sound being made right now (set at the start of each sound below) */
 
 export function setSfxVolume(v: number) { vol = v; setCritterVolume(v * (quiet ? QUIET_REST : 1)); }

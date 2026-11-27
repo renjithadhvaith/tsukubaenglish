@@ -74,3 +74,30 @@ html.ua-jhs .ua :is(.u-big, .u-fc, .u-mys-pic, .sg-hcard, .sg-hintpic, .u-caller
 html.ua-jhs .ua .u-opt .u-pic.u-txt {
   font-size: clamp(1.15rem, 4.2vw, 1.9rem) !important;
 }
+/* Auto-fit safety on narrow 360px phones for big single-word stages (Heads Up, Living Words, Blink & Type) — shrink font, never break mid-word */
+.ua .sg-hcard,
+.ua .lw-stage,
+.ua .tg-stage {
+  container-type: inline-size;
+}
+.ua .sg-hword {
+  max-width: 100%;
+  font-size: clamp(1.35rem, min(9cqw, 8.5vw), 4.2rem);
+  word-break: normal;
+  overflow-wrap: normal;
+  hyphens: none;
+}
+.ua .lw-word {
+  max-width: 94%;
+  font-size: clamp(1.45rem, min(9.5cqw, 9.5vw), 6.2rem);
+  word-break: normal;
+  overflow-wrap: normal;
+}
+.ua .tg-word,
+.ua .tg-pv,
+.ua .tg-q {
+  max-width: 94%;
+  font-size: clamp(1.25rem, min(8cqw, 7.5vw), 4rem);
+  word-break: normal;
+  overflow-wrap: normal;
+}

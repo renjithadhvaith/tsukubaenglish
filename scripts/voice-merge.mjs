@@ -72,6 +72,10 @@ try {
 } catch { /* no history */ }
 const packTime = (name, fallback) => (added.has(name) ? added.get(name) : fallback);
 const isFix = name => /^(shortfix|redo)-/.test(name);
+/* Guard: shortfix-01d4b6d1.mp3 was generated before the trailing carrier period fix and crushed 6 short words
+   (frog 337ms, dog 337ms, bag 295ms, ball 316ms, pig 380ms, bird 401ms). Never let a rushed <420ms clip from that
+   pack beat a clean >=450ms recording on disk. */
+const isRushedFix = (name, dur) => name === 'shortfix-01d4b6d1.mp3' && Number(dur) < 420;
 const merged = {}; let newest = versions[versions.length - 1].j;
 for (const v of versions) {
   for (const [key, L] of Object.entries(v.j.lines)) {
@@ -80,8 +84,11 @@ for (const v of versions) {
     if (!name || !have(name)) continue;
     const prev = merged[key];
     if (prev && prev[0] !== name) {
-      if (isFix(prev[0]) && !isFix(name)) continue; /* keep the fixed short-word clip */
-      if (isFix(prev[0]) === isFix(name) && packTime(name, v.t) < packTime(prev[0], 0)) continue; /* an old list must not bring back an older recording */
+      if (isRushedFix(name, L[2]) && Number(prev[2]) >= 450) continue;
+      if (!isRushedFix(prev[0], prev[2])) {
+        if (isFix(prev[0]) && !isFix(name)) continue; /* keep the fixed short-word clip */
+        if (isFix(prev[0]) === isFix(name) && packTime(name, v.t) < packTime(prev[0], 0)) continue; /* an old list must not bring back an older recording */
+      }
     }
     merged[key] = [name, ...L.slice(1)];
   }

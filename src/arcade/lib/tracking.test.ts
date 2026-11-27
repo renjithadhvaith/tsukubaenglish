@@ -37,7 +37,7 @@ function fakeCloud(
   uid: string | null,
   opt: { failAnswers?: boolean; slowMs?: number; owner?: boolean } = {},
 ) {
-  const saved: Record<string, Row[]> = { attempts: [], answers: [] };
+  const saved: { attempts: Row[]; answers: Row[]; [k: string]: Row[] } = { attempts: [], answers: [] };
   let inserts = 0;
   const client = {
     auth: {
@@ -51,7 +51,7 @@ function fakeCloud(
       insert: async (rows: Row[]) => {
         inserts++;
         if (opt.slowMs) await new Promise((r) => setTimeout(r, opt.slowMs));
-        if (rows.some((r) => r.user_id !== uid))
+        if (rows.some((r) => r["user_id"] !== uid))
           return {
             error: { message: "new row violates row-level security policy" },
           };
@@ -81,9 +81,9 @@ describe("results queue", () => {
     ]);
     await flush();
     expect(cloud.saved.attempts).toHaveLength(1);
-    expect(cloud.saved.attempts![0]!.user_id).toBe("B");
+    expect(cloud.saved.attempts[0]!["user_id"]).toBe("B");
     expect(cloud.saved.answers).toHaveLength(1);
-    expect("t" in cloud.saved.attempts![0]!).toBe(
+    expect("t" in cloud.saved.attempts[0]!).toBe(
       false,
     ); /* the queue's own marker is not sent */
     /* A's events wait for A; B's are gone from the queue */
@@ -117,9 +117,9 @@ describe("results queue", () => {
     await new Promise((r) => setTimeout(r, 5));
     writeQ([...readQ(), attempt("B", "memory")]);
     await p;
-    expect(readQ().map((e) => e.game)).toEqual(["memory"]);
+    expect(readQ().map((e) => e["game"])).toEqual(["memory"]);
     await flush();
-    expect(cloud.saved.attempts!.map((r) => r.game)).toEqual([
+    expect(cloud.saved.attempts.map((r) => r["game"])).toEqual([
       "quiz",
       "memory",
     ]);

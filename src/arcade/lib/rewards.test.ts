@@ -20,19 +20,19 @@ beforeEach(() => {
 describe("srsRecord", () => {
   it("a right answer moves the word up one box and further away", () => {
     srsRecord("g7", "cat", true);
-    expect(srs().cat).toEqual({ b: 2, due: today() + 2 });
+    expect(srs()["cat"]).toEqual({ b: 2, due: today() + 2 });
     srsRecord("g7", "cat", true);
-    expect(srs().cat).toEqual({ b: 3, due: today() + 4 });
+    expect(srs()["cat"]).toEqual({ b: 3, due: today() + 4 });
   });
   it("a wrong answer sends the word back to box 1, due tomorrow", () => {
     srsRecord("g7", "cat", true);
     srsRecord("g7", "cat", true);
     srsRecord("g7", "cat", false);
-    expect(srs().cat).toEqual({ b: 1, due: today() + 1 });
+    expect(srs()["cat"]).toEqual({ b: 1, due: today() + 1 });
   });
   it("stops at box 5 (every 14 days)", () => {
     for (let i = 0; i < 9; i++) srsRecord("g7", "cat", true);
-    expect(srs().cat).toEqual({ b: 5, due: today() + 14 });
+    expect(srs()["cat"]).toEqual({ b: 5, due: today() + 14 });
   });
   it("grades do not share memory", () => {
     srsRecord("g7", "cat", true);

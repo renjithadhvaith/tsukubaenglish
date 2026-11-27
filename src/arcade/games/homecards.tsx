@@ -92,14 +92,9 @@ export function LearningUniverseCard() {
           <span lang="ja">全学年マップ・スキルつながり・英語のふしぎ発見ラボ</span>
         </p>
       </div>
-      <div style={{ display: 'flex', gap: '0.45rem', flexWrap: 'wrap' }}>
-        <button className="u-btn u-main" onClick={() => go('universe')}>
-          Explore 🌌
-        </button>
-        <button className="u-btn lu-mystbtn" onClick={() => go('microscope')}>
-          🔬 Mysteries
-        </button>
-      </div>
+      <button className="u-btn u-main" onClick={() => go('universe')}>
+        Explore 🌌
+      </button>
     </div>
   );
 }

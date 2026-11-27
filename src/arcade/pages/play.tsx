@@ -2,6 +2,8 @@ import React, { useEffect, useMemo, useState } from 'react';
 import { Item, gradeOf, lockIdFor, poolFrom, resolveUnit, saveStars, starsFor, store, unitsOf, unitContent, pickDistinct, shuffle, picWord, whatQ } from '../lib/core';
 import { useSettings } from '../lib/settings';
 import { useLocks } from '../lib/locks';
+import { partbVisible, usePartBFlags } from '../lib/partbVis';
+import { useStudentPreview } from '../lib/view';
 import { go } from '../lib/router';
 import { Gate, Results } from '../components/shell';
 import { SectionGate } from './sections';
@@ -58,7 +60,8 @@ function TeamBar() {
 }
 
 export function GamePage({ gid, uid, game }: { gid: string; uid: string; game: string }) {
-  const { s } = useSettings(); const L = useLocks();
+  const { s } = useSettings(); const L = useLocks(); const pv = useStudentPreview();
+  usePartBFlags();
   const R = resolveUnit(gid, uid); const meta = GAME_META.find(g => g.id === game); const Comp = GAMES[game] ?? SENTENCE_GAMES[game] ?? (FUN_UNIT_GAMES || {})[game];
   const key = gid + '/' + uid;
   const [setIdx, setSetIdxS] = useState<number>(() => store.get<number>('sel.' + key, -1));
@@ -82,6 +85,9 @@ export function GamePage({ gid, uid, game }: { gid: string; uid: string; game: s
   /* v30: download this unit's voice packs while the game starts, so the first lines are American, not the tablet voice */
   useEffect(() => { if (ctx) { const t = setTimeout(() => vpWarm([...ctx.pool.map(p => p.w), ...(ctx.sents || []).slice(0, 40).map((x: any) => (typeof x === 'string' ? x : (x && (x.en || x.s)) || ''))]), 300); return () => clearTimeout(t); } return undefined; }, [ctx]);
   if (!R || !meta || !Comp || !ctx) return <p className="u-msg">Game not found.</p>;
+  if (!partbVisible(game, L, pv)) {
+    return <p className="u-msg">This activity is not open right now. Your teacher can switch it on in 🔑 Teacher. <span lang="ja">この活動は今お休み中です。</span></p>;
+  }
   const problem = meta.need(ctx.pool, ctx.sents, ctx.all);
   const inner = (<>
       <div className="u-gamebar" style={{ ['--c' as any]: `var(--u-${gid})` }}>

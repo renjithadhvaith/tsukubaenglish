@@ -16,7 +16,7 @@ export type Bi = { en: string; ja: string };
 export type GatewayAction =
   | { kind: 'route'; route: string }
   | { kind: 'funzone' }
-  | { kind: 'comic'; which: 'day' | 'planet' };
+  | { kind: 'comic'; which: 'day' | 'planet' | 'house' | 'koi' | 'kakashi' };
 
 export interface GatewayLink extends Bi {
   id: string;
@@ -151,6 +151,7 @@ function linksFor(id: DestId, f: GatewayFacts): GatewayLink[] {
   switch (id) {
     case 'home': {
       const out: GatewayLink[] = [{ id: 'home', emoji: '🏠', en: "Back to Tsunagi's Home", ja: 'ホームへもどる', action: { kind: 'route', route: '' } }];
+      out.push({ id: 'house', emoji: '🏡', en: "Tsunagi's House & Diary", ja: 'ツナギの家とにっき', action: { kind: 'comic', which: 'house' } });
       const g = pickGrade(f);
       if (g) out.push({ id: 'daily', emoji: '🔥', en: 'Daily Challenge', ja: 'デイリーチャレンジ', action: { kind: 'route', route: 'daily/' + g } });
       out.push({ id: 'stickers', emoji: '⭐', en: 'Sticker Book', ja: 'シールちょう', action: { kind: 'route', route: 'stickers' } });
@@ -160,13 +161,18 @@ function linksFor(id: DestId, f: GatewayFacts): GatewayLink[] {
       const out: GatewayLink[] = f.grades.map(g => ({ id: 'grade-' + g.id, emoji: '📗', en: 'Grade ' + g.grade, ja: gradeJa(g.grade), action: { kind: 'route', route: g.id } as GatewayAction }));
       out.push({ id: 'day', emoji: '📖', en: "Tsunagi's Day comic", ja: 'ツナギの一日', action: { kind: 'comic', which: 'day' } });
       out.push({ id: 'planet', emoji: '🪐', en: "Tsunagi's Planet albums", ja: 'ツナギのわくせい', action: { kind: 'comic', which: 'planet' } });
+      out.push({ id: 'koi', emoji: '🎏', en: 'Tsunagi and the Koi', ja: 'ツナギとコイの物語', action: { kind: 'comic', which: 'koi' } });
+      out.push({ id: 'kakashi', emoji: '🌾', en: 'Kakashi 24-Hour Watch', ja: 'かかしの一日（映画）', action: { kind: 'comic', which: 'kakashi' } });
       return out;
     }
     case 'arcade': {
       const out: GatewayLink[] = [];
       if (f.teacher || f.funGrades > 0) out.push({ id: 'funzone', emoji: '🎮', en: 'Fun Zone', ja: 'ファンゾーン', action: { kind: 'funzone' } });
       const g = pickGrade(f); const u = g ? f.firstUnit(g) : null;
-      if (g && u) out.push({ id: 'schwa', emoji: '👻', en: 'The Schwa Heist', ja: 'シュワ・ハイスト', action: { kind: 'route', route: `${g}/${u}/ghost` } });
+      if (g && u) {
+        out.push({ id: 'schwa', emoji: '👻', en: 'The Schwa Heist', ja: 'シュワ・ハイスト', action: { kind: 'route', route: `${g}/${u}/ghost` } });
+        out.push({ id: 'grammarroots', emoji: '🌱', en: 'Grammar Roots', ja: '文法の根っこ', action: { kind: 'route', route: `${g}/${u}/grammarroots` } });
+      }
       out.push({ id: 'numbers', emoji: '🌱', en: 'Little Number World', ja: 'リトル・ナンバー・ワールド', action: { kind: 'route', route: 'numbers' } });
       return out;
     }

@@ -596,6 +596,13 @@ export function TsukubaStage({ tsu }: { tsu?: IsleTsu | undefined } = {}) {
           nothing from the 3D island, so it is always here. */}
       {!zoom && <button type="button" className={'u-btn tsu-day-btn' + (flat && !on3d ? ' is-flat' : '')} onClick={() => { void openTsunagiDay(); }}
         aria-label="Tsunagi's Day: read today's clay comic" title="📖 Tsunagi's Day · ツナギの一日"><span aria-hidden="true">📖</span></button>}
+      {flat && !on3d && !zoom && (
+        <div className="tsu-flat-doors" role="group" aria-label="Island places">
+          <button type="button" className="u-btn tsu-flat-door" onClick={() => { void openTsunagiHouse(); }} title="🏡 Tsunagi's House · ツナギの家">🏡</button>
+          <button type="button" className="u-btn tsu-flat-door" onClick={() => { void openKoiBook(); }} title="🎏 Tsunagi and the Koi · コイの物語">🎏</button>
+          <button type="button" className="u-btn tsu-flat-door" onClick={() => { openKakashiFilm(); }} title="🌾 Kakashi 24h Film · かかしの映画">🌾</button>
+        </div>
+      )}
       {on3d && !zoom && <button ref={zoomBtn} type="button" className="u-btn tsu-zoom-in" onClick={() => setZoom(true)}
         aria-label="Explore the island (zoom in)" title="Explore the island · 島を見てみよう"><span aria-hidden="true">🔍</span></button>}
       {zoom && <button ref={backBtn} type="button" className="u-btn tsu-zoom-out" onClick={() => setZoom(false)}
@@ -681,6 +688,8 @@ html.ua-clay .tsu-sun-hit:focus-visible{ outline:3px solid var(--u-gold,#f5b400)
 @keyframes tsuSunGlow{ 50%{ box-shadow:0 0 0 10px rgba(255,212,92,0); } }
 @media (prefers-reduced-motion: reduce){ html.ua-clay .tsu-sun-hit{ animation:none; } }
 html.ua-clay .tsu-day-btn.is-flat{ left:auto; top:auto; right:3%; bottom:2%; translate:none; }
+html.ua-clay .tsu-flat-doors{ position:absolute; left:3%; bottom:2%; z-index:4; display:flex; gap:.35rem; pointer-events:auto; }
+html.ua-clay .tsu-flat-door{ width:38px; height:38px; min-width:0; min-height:0; margin:0; padding:0!important; border-radius:50%!important; display:grid; place-items:center; font-size:1.05rem; line-height:1; }
 /* zoomed: the stage leaves the card and fills the screen over a dimmed page; the card keeps its size and place */
 html.ua-clay .tsu-hello.tsu-stage.tsu-zoom{ --tsu-mode:zoom; z-index:1000; contain:none; overflow:visible; }
 html.ua-clay .tsu-zoom > :not(.tsu-stage-3d){ visibility:hidden; }
