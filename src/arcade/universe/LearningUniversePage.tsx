@@ -219,10 +219,10 @@ export function LearningUniversePage({
             onClick={() => {
               const g = selectedGradeId || 'g5';
               const u = selectedUnit?.uid || 'u1';
-              go(`${g}/${u}/grammarroots`);
+              go(`${g}/${u}/roots`);
             }}
           >
-            🌱 Grammar Roots <span lang="ja" className="lu-tab-ja">文法の根っこ</span>
+            🌳 Grammar Roots <span lang="ja" className="lu-tab-ja">文法の根っこ</span>
           </button>
         </nav>
 

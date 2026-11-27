@@ -31,10 +31,6 @@ const NW_GAMES = {
 };
 const CW_GAMES = { carwash: lazyGame(() => import('./carwash').then(m => m.CarWash)) };
 const AUDIT_AND_PARTB_GAMES = {
-  grammarroots: lazyGame(() => import('./auditGames').then(m => m.GrammarRoots)),
-  tissue: lazyGame(() => import('./auditGames').then(m => m.TissueFlutterOlympics)),
-  statue: lazyGame(() => import('./auditGames').then(m => m.StatueVsActor)),
-  dominoes: lazyGame(() => import('./auditGames').then(m => m.ChunkDominoes)),
   voicemirror: lazyGame(() => import('./voicemirror').then(m => m.VoiceMirror)),
   teachtsunagi: lazyGame(() => import('./partbClassroom').then(m => m.StudentsTeachTsunagi)),
   treasurejar: lazyGame(() => import('./treasurejar').then(m => m.TreasureJar)),
@@ -53,6 +49,13 @@ startAppMode();
 import { startJuice } from '../lib/juice';
 startJuice(); /* ✨ Juice Pack + 🎛️ knob settings (guarded: does nothing on the server) */
 import { TYPE_GAMES } from './typegames';
+import { GRAMMAR_PLAY_GAMES } from './grammarplay';
+import { GRAMMAR_PLAY_GAMES_2 } from './grammarplay2';
+import { GRAMMAR_ROOTS_GAMES } from './grammarroots';
+import { BUG_ZOO_GAMES } from './bugzoo';
+import { BUILD_TREE_GAMES } from './buildtree';
+import { BUG_HUNT_GAMES } from './bughunt';
+import { TOM_GAMES } from './tomcase';
 /* Fun Zone games are NOT copied in here: pages/play.tsx looks them up in FUN_UNIT_GAMES when a game opens.
    (Copying them while modules load gave an empty list in the published build → "Game not found", Nov 2026.) */
 import { CLASSIC_GAMES } from './classics';
@@ -1541,6 +1544,13 @@ export const SENTENCE_GAMES: Record<string, (p: { ctx: GameCtx }) => any> = {
   ...SLIP_GAMES,
   ...ACTIVITY_GAMES,
   ...TYPE_GAMES,
+  ...GRAMMAR_PLAY_GAMES,
+  ...GRAMMAR_PLAY_GAMES_2,
+  ...GRAMMAR_ROOTS_GAMES,
+  ...BUG_ZOO_GAMES,
+  ...BUILD_TREE_GAMES,
+  ...BUG_HUNT_GAMES,
+  ...TOM_GAMES,
   ...CLASSIC_GAMES,
   livequiz: LiveHost,
   trace: LetterTrace, bubbles: BubbleLetters, picletters: PictureLetters, showdown: LetterShowdown,

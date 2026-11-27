@@ -34,7 +34,7 @@ QA       wide 1280×794 and 1600×992, tall 375-wide phone, projector 1600, dark
 import * as P2 from './paper/paperkit-2d.js';
 import { DEST_IDS } from './gatewayDestinations';
 import { computePaddies } from './villageLife';
-import { freeSpot, heightToTop, landmarkAt, nodeAt, pathLines, riverLine, riverXAt as riverX0 } from './worldLayout';
+import { fallsZ, freeSpot, heightToTop, landmarkAt, nodeAt, pathLines, riverLine, riverXAt as riverX0 } from './worldLayout';
 
 const D = P2.draw2;
 /** Tsunagi's pose on the map: his "001-wave" cut-out (public/tsunagi/poses), feet at 390 of 411 px.
@@ -342,12 +342,19 @@ export function buildWorld(S, L, { mood = 'day', season = 'spring', locked = {},
     }
     // the river: a torn cream/snow rim, the water, a deeper middle; the pond where the river widens at Gama-chan's place
     const pond = L.at.rivers, riverRim = isWinter ? '#f7f9fc' : C.rim;
-    line(river.pts, 5.4, P2.rgba(riverRim, 0.95));
+    /* 26 Nov 2026: the river is born at the foot of a waterfall on the hillside (a small plunge pool), starts as a narrow
+       stream and widens as it runs down the valley, instead of appearing full-width from under the hill */
+    const fz = fallsZ(L), fx = riverX0(L, fz);
+    const widen = (wz) => Math.max(0.28, Math.min(1, 0.28 + (wz - fz) / 9));
+    const tline = (pts, w, col) => { x.strokeStyle = col; x.lineCap = x.lineJoin = 'round';
+      for (let i = 1; i < pts.length; i++) { const [ax, az] = pts[i - 1], [bx, bz] = pts[i]; if (bz < fz + 0.2) continue; x.lineWidth = w * widen(bz) * GQ; x.beginPath(); x.moveTo(X(ax), Z(az)); x.lineTo(X(bx), Z(bz)); x.stroke(); } };
+    const pool = (rx, rz, col) => { x.fillStyle = col; x.beginPath(); x.ellipse(X(fx), Z(fz + 0.3), rx * GQ, rz * GQ, 0, 0, 7); x.fill(); };
+    tline(river.pts, 5.4, P2.rgba(riverRim, 0.95)); pool(2.4, 1.2, P2.rgba(riverRim, 0.95));
     const ell = (rx, rz, col) => { x.fillStyle = col; x.beginPath(); x.ellipse(X(pond[0]), Z(pond[1]), rx * GQ, rz * GQ, 0, 0, 7); x.fill(); };
     ell(5.6, 3.6, P2.rgba(riverRim, 0.95));
-    line(river.pts, 4.2, isWinter ? '#4a82bc' : C.river); ell(4.9, 3.0, isWinter ? '#4a82bc' : C.river);
-    line(river.pts, 1.9, P2.rgba(C.riverDeep, 0.6)); ell(2.6, 1.5, P2.rgba(C.riverDeep, 0.45));
-    for (let k = 0; k < 520; k++) { const i = Math.floor(rnd() * river.pts.length), [wx, wz] = river.pts[i], l = (0.3 + rnd() * 0.5) * GQ, ox = (rnd() - 0.5) * 3.2; x.strokeStyle = k % 4 ? P2.rgba(C.ripple, 0.75) : P2.rgba(C.riverDeep, 0.55); x.lineWidth = 0.1 * GQ; x.beginPath(); x.moveTo(X(wx + ox) - l / 2, Z(wz)); x.quadraticCurveTo(X(wx + ox), Z(wz) - 0.1 * GQ, X(wx + ox) + l / 2, Z(wz)); x.stroke(); }
+    tline(river.pts, 4.2, isWinter ? '#4a82bc' : C.river); ell(4.9, 3.0, isWinter ? '#4a82bc' : C.river); pool(1.9, 0.9, isWinter ? '#4a82bc' : C.river);
+    tline(river.pts, 1.9, P2.rgba(C.riverDeep, 0.6)); ell(2.6, 1.5, P2.rgba(C.riverDeep, 0.45)); pool(0.9, 0.45, P2.rgba(C.riverDeep, 0.5));
+    for (let k = 0; k < 520; k++) { const i = Math.floor(rnd() * river.pts.length), [wx, wz] = river.pts[i]; if (wz < fz) continue; const l = (0.3 + rnd() * 0.5) * GQ * widen(wz), ox = (rnd() - 0.5) * 3.2 * widen(wz); x.strokeStyle = k % 4 ? P2.rgba(C.ripple, 0.75) : P2.rgba(C.riverDeep, 0.55); x.lineWidth = 0.1 * GQ; x.beginPath(); x.moveTo(X(wx + ox) - l / 2, Z(wz)); x.quadraticCurveTo(X(wx + ox), Z(wz) - 0.1 * GQ, X(wx + ox) + l / 2, Z(wz)); x.stroke(); }
     for (let k = 0; k < 9; k++) {  // pond pads (spring/summer lotus, autumn bronze pads, winter thin ice crystals)
       const a = rnd() * 6.28, rr = 1.2 + rnd() * 2.8, px = X(pond[0] + Math.cos(a) * rr), py = Z(pond[1] + Math.sin(a) * rr * 0.6), s = (0.32 + rnd() * 0.18) * GQ;
       if (isWinter) {
@@ -417,6 +424,20 @@ export function buildWorld(S, L, { mood = 'day', season = 'spring', locked = {},
           : paintSail({ base: C.forestL, crest: '#9cbb7c', marks: 'dab', markColor: '#efa8be' });
     place([P2.shape.hill(r, { w: hillW, h: 3.6 * pk.s, bumps: 5 }), hill1], pk.x - 2, pk.z + 2.4, { layer: 'mountains', orderBias: 0.1 });
     place([P2.shape.hill(r, { w: hillW * 0.9, h: 2.4 * pk.s, bumps: 4 }), hill2], pk.x + 4, pk.z + 3.8, { layer: 'mountains', orderBias: 0.18 });
+  });
+  // 💧 26 Nov 2026: the waterfall where the river is born: water tumbles down the hillside over rocks into a small pool
+  add(() => {
+    r = P2.rng(17); const fz = fallsZ(L), fx = riverX0(L, fz), h = 3.3 * pk.s + 0.6;
+    const water = isWinter ? '#8fb8e0' : '#5a9fd8', foam = '#f7fbff', rock = isWinter ? '#8c929c' : '#7d7466';
+    place(P2.drawnPiece((g, ink) => {
+      g.fillStyle = ink(rock); D.poly(g, [[-1.5, h - 0.2], [-0.7, h + 0.25], [0.8, h + 0.2], [1.6, h - 0.3], [1.2, h - 0.9], [-1.1, h - 0.8]]);   // the rocky lip
+      if (isWinter) { g.fillStyle = ink('#fbfcff'); D.poly(g, [[-1.4, h - 0.15], [-0.7, h + 0.25], [0.8, h + 0.2], [1.5, h - 0.25], [0.6, h - 0.05], [-0.5, h]]); }
+      g.fillStyle = ink(rock); D.poly(g, [[-1.7, 0.2], [-1.2, h * 0.55], [-0.55, h - 0.7], [-0.55, 0.2]]); D.poly(g, [[0.55, 0.2], [0.55, h - 0.7], [1.25, h * 0.5], [1.8, 0.2]]);   // the rock walls either side
+      g.fillStyle = ink(water); D.poly(g, [[-0.6, h - 0.6], [0.6, h - 0.6], [0.75, 0.3], [-0.75, 0.3]]);                                         // the falling water
+      g.fillStyle = ink(foam, 'print'); for (let k = 0; k < 5; k++) { const xx = -0.45 + k * 0.22; D.rect(g, xx, 0.5 + (k % 2) * 0.3, 0.07, h - 1.4 - (k % 3) * 0.25, 0.03); }   // white streaks
+      g.fillStyle = ink(foam); D.ell(g, 0, 0.32, 1.05, 0.32); D.ell(g, -0.6, 0.45, 0.35, 0.22); D.ell(g, 0.6, 0.42, 0.38, 0.22); D.ell(g, 0, 0.62, 0.5, 0.2);   // foam at the foot
+      g.fillStyle = ink(rock, 'print'); D.ell(g, -1.35, 0.25, 0.45, 0.28); D.ell(g, 1.45, 0.22, 0.5, 0.26);
+    }, { w: 3.8, h: h + 0.5, name: 'waterfall' }), fx, fz, { layer: 'mountains', orderBias: 0.3 });
   });
   // cedars at the mountain's foot, in two loose groves (kept clear of Home and the river) — split into 4 micro-slices
   {
@@ -493,6 +514,12 @@ export function buildWorld(S, L, { mood = 'day', season = 'spring', locked = {},
   // 🏠 Home: Tsunagi's thatched farmhouse, a little red torii, a seasonal farmhouse tree, paddy scarecrow, Tsunagi
   add(() => {
     r = P2.rng(21); const [hx, hz] = at.home;
+    /* 26 Nov 2026: the farmhouse tree never stands in the river (on a phone the river runs close past the house):
+       keep its trunk clear of the water's rim, on the bank away from the house if there is no room beside it */
+    const htz = hz - 0.2, hrx = riverX0(L, htz), hfz = fallsZ(L);
+    const hClear = 2.7 * Math.max(0.28, Math.min(1, 0.28 + (htz - hfz) / 9)) + 1.2;
+    let htx = hx - 5.6;
+    if (Math.abs(htx - hrx) < hClear) htx = hrx + hClear <= hx - 3.4 && htx > hrx ? hrx + hClear : hrx - hClear;
     place(P2.drawnPiece((g, ink) => {
       g.fillStyle = ink(C.plaster); D.rect(g, -2.2, 0, 4.4, 1.9, 0.05);
       g.fillStyle = ink(C.timber); D.rect(g, -2.3, 0, 0.22, 2.0); D.rect(g, 2.08, 0, 0.22, 2.0); D.rect(g, -0.1, 0, 0.2, 1.9); D.rect(g, -2.3, 1.75, 4.6, 0.2);
@@ -516,14 +543,14 @@ export function buildWorld(S, L, { mood = 'day', season = 'spring', locked = {},
       if (isWinter) { g.fillStyle = ink('#faf8f4'); D.rect(g, -1.62, 2.76, 3.24, 0.16, 0.07); }
     }, { w: 3.6, h: 3.05, name: 'torii' }), hx + 3.4, hz - 0.4, { ...G('home'), yaw: 0.3, layer: 'buildings' });
     if (isWinter) {
-      place(bareTreePiece(r, 4.4, 5.8, { berries: C.persimmon }), hx - 5.6, hz - 0.2, { ...G('home'), sway: 0.35, layer: 'trees' });
+      place(bareTreePiece(r, 4.4, 5.8, { berries: C.persimmon }), htx, htz, { ...G('home'), sway: 0.35, layer: 'trees' });
     } else if (isSpring) {
-      place([crown(r, 4.6, 6), paintCrown({ leaf: '#f3b2c6', accents: ['#fcd7e3', '#e58aa8'], bark: '#5a3a2e' })], hx - 5.6, hz - 0.2, { ...G('home'), sway: 0.6, slotted: true, layer: 'trees' });
+      place([crown(r, 4.6, 6), paintCrown({ leaf: '#f3b2c6', accents: ['#fcd7e3', '#e58aa8'], bark: '#5a3a2e' })], htx, htz, { ...G('home'), sway: 0.6, slotted: true, layer: 'trees' });
     } else if (isSummer) {
-      place([crown(r, 4.6, 6), paintCrown({ leaf: '#4c8845', accents: ['#3a7236', '#6da858'] })], hx - 5.6, hz - 0.2, { ...G('home'), sway: 0.6, slotted: true, layer: 'trees' });
+      place([crown(r, 4.6, 6), paintCrown({ leaf: '#4c8845', accents: ['#3a7236', '#6da858'] })], htx, htz, { ...G('home'), sway: 0.6, slotted: true, layer: 'trees' });
     } else {
       // Autumn: persimmons ripe on the farmhouse tree
-      place([crown(r, 4.6, 6), paintCrown({ leaf: '#8a9446', accents: ['#6f7e3c', '#b4a248'], fruit: C.persimmon })], hx - 5.6, hz - 0.2, { ...G('home'), sway: 0.6, slotted: true, layer: 'trees' });
+      place([crown(r, 4.6, 6), paintCrown({ leaf: '#8a9446', accents: ['#6f7e3c', '#b4a248'], fruit: C.persimmon })], htx, htz, { ...G('home'), sway: 0.6, slotted: true, layer: 'trees' });
     }
     place(P2.drawnPiece((g, ink) => {
       g.fillStyle = ink(C.bark); D.rect(g, -0.1, 0, 0.2, 2.2); D.rect(g, -0.95, 1.3, 1.9, 0.18);
@@ -788,6 +815,9 @@ export function buildWorld(S, L, { mood = 'day', season = 'spring', locked = {},
       for (let gx = -half; gx <= half; gx += 3.6) {
         const x = gx + (r() - 0.5) * 2.4, z = gz + (r() - 0.5) * 2.2;
         if (z < L.peaks.z + 8 || !freeSpot(L, x, z, 0.3) || inPaddy(x, z, 0.8) || pieces.some(([a, b]) => Math.hypot(x - a, z - b) < 3.2)) continue;
+        /* 26 Nov 2026: keep the ground round Tsunagi clear (she stands at home + (1.0, 0.6)); a fill tree there made her look
+           as if she were sitting on top of it, in every season */
+        if (Math.hypot(x - (L.at.home[0] + 1.0), z - (L.at.home[1] + 0.6)) < 5.2) continue;
         const lush = 0.5 + 0.3 * Math.sin(x * 0.17 + 1.1) * Math.sin(z * 0.19 + 0.3) + 0.2 * Math.sin(x * 0.31 + z * 0.23);
         if (lush < 0.2) continue;
         pieces.push([x, z]);
@@ -801,7 +831,7 @@ export function buildWorld(S, L, { mood = 'day', season = 'spring', locked = {},
         for (let i = 0; i < n; i++) {
           let k = pick(kinds); if ((used[k] || 0) >= (CAP[k] ?? 99)) k = 'bush'; used[k] = (used[k] || 0) + 1;
           const px = x + (i - (n - 1) / 2) * 2.2, pz = z + (i % 2) * 0.8;
-          if (!freeSpot(L, px, pz, 0) || inPaddy(px, pz)) continue;
+          if (!freeSpot(L, px, pz, 0) || inPaddy(px, pz) || Math.hypot(px - (L.at.home[0] + 1.0), pz - (L.at.home[1] + 0.6)) < 3) continue;
           const yaw = (r() - 0.5) * 0.6;
           fillJobs.push(() => {
             const pc = place(K[k](), px, pz, { yaw, sway: ['bush', 'nanohana', 'sunflower'].includes(k) ? 0.5 : 0, layer: k === 'heron' ? 'water' : 'props' });

@@ -28,7 +28,7 @@ import { TreasureJar } from '../games/treasurejar';
 import { VoiceMirror } from '../games/voicemirror';
 import { TsunagiDiaryCore } from '../games/tsunagidiary';
 import { MonkeyEscape } from '../games/monkeyescape';
-import { GrammarRoots } from '../games/auditGames';
+import { GrammarRoots } from '../games/grammarroots';
 import { LearningUniverseCard } from '../games/homecards';
 import { HomeSearch } from '../components/HomeSearch';
 import { setSkin, stopTown } from '../games/townskin';

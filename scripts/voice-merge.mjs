@@ -72,10 +72,10 @@ try {
 } catch { /* no history */ }
 const packTime = (name, fallback) => (added.has(name) ? added.get(name) : fallback);
 const isFix = name => /^(shortfix|redo)-/.test(name);
-/* Guard: shortfix-01d4b6d1.mp3 was generated before the trailing carrier period fix and crushed 6 short words
-   (frog 337ms, dog 337ms, bag 295ms, ball 316ms, pig 380ms, bird 401ms). Never let a rushed <420ms clip from that
-   pack beat a clean >=450ms recording on disk. */
-const isRushedFix = (name, dur) => name === 'shortfix-01d4b6d1.mp3' && Number(dur) < 420;
+/* Guard: shortfix-01d4b6d1.mp3 (and its re-encoded copy shortfix-90f64315.mp3) was generated before the trailing
+   carrier period fix and crushed 6 short words (frog 337ms, dog 337ms, bag 295ms, ball 316ms, pig 380ms, bird 401ms).
+   Never let a rushed <420ms clip from those packs beat a clean >=450ms recording on disk (shortfix-a3a4568c.mp3). */
+const isRushedFix = (name, dur) => (name === 'shortfix-01d4b6d1.mp3' || name === 'shortfix-90f64315.mp3') && Number(dur) < 420;
 const merged = {}; let newest = versions[versions.length - 1].j;
 for (const v of versions) {
   for (const [key, L] of Object.entries(v.j.lines)) {

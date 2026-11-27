@@ -237,6 +237,24 @@ export function makeScene(T: any, host: HTMLElement, town: Record<number, Place>
     }
     scene.add(dm);
   }
+  /* 🏙️ 26 Nov 2026: a friendlier town (static, drawn only when the camera moves): a pavement round every block,
+     zebra crossings at the corners, street lamps by day too, flower beds and a few parked cars */
+  for (let i = 0; i < N; i++) for (let j = 0; j < N; j++) box(B - ROAD + 0.2, 0.12, B - ROAD + 0.2, opts.night ? 0x6f7680 : 0xd9dcd2, wx(i + 0.5), 0.0, wz(j + 0.5));
+  for (let i = 0; i < N; i++) for (let j = 0; j < N; j++) box(B - ROAD - 1.6, 0.14, B - ROAD - 1.6, opts.night ? 0x3d6b45 : 0x8fd18b, wx(i + 0.5), 0.01, wz(j + 0.5));
+  { const zg = new T.BoxGeometry(0.45, 0.09, 2.2); geos.push(zg); const zn = (N + 1) * (N + 1) * 4 * 5; const zm = new T.InstancedMesh(zg, mat(0xf7f7f7), zn); const o = new T.Object3D(); let n = 0;
+    for (let i = 0; i <= N; i++) for (let j = 0; j <= N; j++) for (let side = 0; side < 4; side++) for (let q = -2; q <= 2; q++) {
+      const horiz = side < 2, sg = side % 2 ? 1 : -1; const cx = wx(i) + (horiz ? q * 0.7 : sg * (ROAD / 2 + 1.4)), cz = wz(j) + (horiz ? sg * (ROAD / 2 + 1.4) : q * 0.7);
+      o.position.set(cx, 0.05, cz); o.rotation.set(0, horiz ? 0 : Math.PI / 2, 0); o.updateMatrix(); zm.setMatrixAt(n++, o.matrix); }
+    zm.count = n; scene.add(zm); }
+  if (!opts.night) for (let i = 0; i <= N; i++) for (let j = 0; j <= N; j++) if ((i + j) % 2 === 1) { cyl(0.09, 0.09, 4.4, 0x6b6f76, wx(i) - 3.3, 0, wz(j) - 3.3, scene, 6); ball(0.32, 0xfff3c8, wx(i) - 3.3, 4.6, wz(j) - 3.3); }
+  if (!opts.low) {
+    const fl = [0xff7aa8, 0xffd23f, 0xb084ff, 0xff8f4a];
+    for (let i = 0; i < N; i++) for (let j = 0; j < N; j++) { const c = fl[(i * 3 + j) % 4]; const x = wx(i + 0.5) - (B - ROAD) / 2 + 1.1, z = wz(j + 0.5) + (B - ROAD) / 2 - 1.1;
+      box(1.4, 0.35, 1.4, 0x7a5232, x, 0.1, z); ball(0.32, c, x - 0.3, 0.65, z); ball(0.3, c, x + 0.35, 0.62, z + 0.2); ball(0.28, 0x4caf50, x, 0.6, z - 0.35); }
+    const car = (x: number, z: number, ry: number, c: number) => { const g = new T.Group(); g.position.set(x, 0, z); g.rotation.y = ry; box(1.6, 0.8, 3.2, c, 0, 0.3, 0, g); box(1.4, 0.7, 1.7, 0xd8eefc, 0, 1.1, -0.2, g);
+      for (const [a, b] of [[-0.8, 1], [0.8, 1], [-0.8, -1], [0.8, -1]]) { const w = cyl(0.38, 0.38, 0.3, 0x222222, a, 0.05, b, g, 10); w.rotation.z = Math.PI / 2; w.position.y = 0.38; } scene.add(g); };
+    [[1, 0.25, 0xe53935], [3, 0.7, 0x1e88e5], [0, 2.3, 0xfdd835], [4, 1.6, 0x43a047], [2, 3.7, 0x8e24aa]].forEach(([i, j, c]) => car(wx(i) + (i === 4 ? -2.6 : 2.6), wz(j), 0, c));
+  }
   /* start: home + "START" stripes */
   for (let q = -1; q <= 1; q++) box(0.5, 0.1, 1.6, 0xffffff, wx(2) + q, 0.02, wz(0) + 5);
   /* Mt. Tsukuba: two peaks (Nantai-san and Nyotai-san) to the north */
@@ -314,7 +332,6 @@ export function makeScene(T: any, host: HTMLElement, town: Record<number, Place>
       const maxW = 462;
       const wordsArr = pl.w.trim().split(/\s+/);
       if (pl.w.length > 14 && wordsArr.length >= 2) {
-        /* Split long school/place names (e.g. "Midorino Elementary School") across 2 crisp balanced lines */
         let bestIdx = 1;
         let bestDiff = Infinity;
         for (let s = 1; s < wordsArr.length; s++) {
@@ -351,10 +368,10 @@ export function makeScene(T: any, host: HTMLElement, town: Record<number, Place>
     const g = new T.Group(); g.position.set(wx(cx + 0.5), 0, wz(cy + 0.5)); g.rotation.y = (hash((pl.baseW || pl.w) + cell) % 4) * Math.PI / 2 * (pl.kind === 'rocket' || pl.kind === 'house' || pl.kind === 'tower' || pl.kind === 'park' ? 1 : 0);
     buildOne(pl, g); g.scale.setScalar(BS); scene.add(g); groups[cell] = g; if (pl.kind === 'rocket') rocketG = g;
     if (pl.kind !== 'house' && pl.kind !== 'tower' && !opts.noSigns) {
-      const sm = new T.SpriteMaterial({ map: signTex(pl, opts.words || !pl.target), depthTest: true }); const sp = new T.Sprite(sm);
+      const sm = new T.SpriteMaterial({ map: signTex(pl, opts.words || !pl.target), depthTest: false }); const sp = new T.Sprite(sm); sp.renderOrder = 5; /* 26 Nov 2026: signs are always visible (like map labels) */
       sp.scale.set(6.2, 1.98, 1); /* signs sit just above the roofs, so the bike camera doesn't cut them off at the top */
       sp.position.set(wx(cx + 0.5), (pl.kind === 'rocket' ? 13 : pl.kind === 'castle' ? 11.5 : pl.kind === 'church' ? 12.5 : pl.kind === 'tower' ? 9 : 7.5) * BS + 0.8, wz(cy + 0.5));
-      scene.add(sp); signs[cell] = sp; sprites.push(sm);
+      sp.userData.y0 = sp.position.y; scene.add(sp); signs[cell] = sp; sprites.push(sm);
     }
   });
   /* the bike (faces -Z) */
@@ -373,20 +390,30 @@ export function makeScene(T: any, host: HTMLElement, town: Record<number, Place>
 
   /* animation: render only while something moves */
   const tweens: { t0: number; dur: number; fn: (k: number) => void; res: () => void }[] = [];
-  let bursts: any[] = []; let shells: any[] = []; let flameGlow: any = null; let raf = 0; let alive = true; let camMode: 'chase' | 'bird' | 'rocket' = 'chase'; let shake = 0;
+  let bursts: any[] = []; let shells: any[] = []; let flameGlow: any = null; let raf = 0; let alive = true; let camMode: 'chase' | 'bird' | 'rocket' | 'arrive' = 'chase'; let userCam: 'chase' | 'bird' = 'chase'; let arriveAt = { x: 0, z: 0 }; let shake = 0;
   let flame: any = null; const choiceSprites: any[] = [];
   const heading = { x: wx(START.x), z: wz(START.y), ry: yaw(START.d) };
   const placeBike = () => { bike.position.set(heading.x, 0, heading.z); bike.rotation.y = heading.ry; };
   const camTarget = () => {
     const fx = -Math.sin(heading.ry), fz = -Math.cos(heading.ry); /* forward of a model facing -Z */
     if (camMode === 'bird') return { px: 0, py: 68, pz: 40, lx: 0, ly: 0, lz: -3 }; /* the whole town, north at the top (like the mini map) */
+    if (camMode === 'arrive') { /* 🎬 swing round to show the rider in front of the place, with its sign */
+      let ux = arriveAt.x - heading.x, uz = arriveAt.z - heading.z; const l = Math.hypot(ux, uz) || 1; ux /= l; uz /= l;
+      return { px: heading.x - ux * 10 + uz * 4, py: 6, pz: heading.z - uz * 10 - ux * 4, lx: arriveAt.x, ly: 4, lz: arriveAt.z }; }
     if (camMode === 'rocket' && rocketG) { const p = rocketG.position; return { px: p.x + 22, py: 9 + p.y * 0.55, pz: p.z + 26, lx: p.x, ly: 6 + p.y, lz: p.z }; }
     return { px: heading.x - fx * 8, py: 7.5, pz: heading.z - fz * 8, lx: heading.x + fx * 10, ly: 2.2, lz: heading.z + fz * 10 };
   };
   const look = { x: 0, y: 0, z: 0 };
   const snapCam = () => { const c = camTarget(); cam.position.set(c.px, c.py, c.pz); look.x = c.lx; look.y = c.ly; look.z = c.lz; cam.lookAt(look.x, look.y, look.z); };
   const resize = () => { const w = host.clientWidth || 600, h = host.clientHeight || 360; renderer.setSize(w, h, false); cam.aspect = w / h; cam.fov = w / h < 1 ? 72 : w / h < 1.4 ? 62 : 55; cam.updateProjectionMatrix(); render(); }; /* phones (portrait) get a wider view */
-  const render = () => { renderer.render(scene, cam); };
+  /* 🪧 keep every sign inside the picture: a sign that would poke out of the top slides down until it fits */
+  const vtmp = new T.Vector3();
+  const fitSigns = () => {
+    cam.updateMatrixWorld(); const tanH = Math.tan(cam.fov * Math.PI / 360);
+    for (const k in signs) { const sp = signs[k]; const y0 = sp.userData.y0; sp.position.y = y0; vtmp.copy(sp.position).project(cam);
+      if (vtmp.z < 1 && vtmp.y > 0.72) { const dist = cam.position.distanceTo(sp.position); sp.position.y = Math.max(2.6, y0 - (vtmp.y - 0.72) * dist * tanH * 1.15); } }
+  };
+  const render = () => { fitSigns(); renderer.render(scene, cam); };
   const frame = (now: number) => {
     raf = 0; if (!alive) return;
     for (let i = tweens.length - 1; i >= 0; i--) { const tw = tweens[i]; const k = Math.min(1, (now - tw.t0) / tw.dur); tw.fn(k); if (k >= 1) { tweens.splice(i, 1); tw.res(); } }
@@ -433,7 +460,22 @@ export function makeScene(T: any, host: HTMLElement, town: Record<number, Place>
     const sp = halo(0xfff1c4, 1.8, x, y0, z, 0.9); shells.push({ sp, x, z, y0, y1, t0: performance.now(), dur: 650 + Math.random() * 250, n, speed, pal }); kick();
   }
   const api = {
-    reset(p: Pos) { heading.x = wx(p.x); heading.z = wz(p.y); heading.ry = yaw(p.d); placeBike(); snapCam(); render(); },
+    reset(p: Pos) {
+      /* a soft fade instead of the rider jumping back to the start in plain view */
+      try { host.classList.remove('rd-blink'); void host.offsetWidth; host.classList.add('rd-blink'); } catch { /* ignore */ }
+      tweens.length = 0; /* stop an arrival still playing */
+      camMode = userCam; rider.position.y = 0; arms.rotation.z = 0; heading.x = wx(p.x); heading.z = wz(p.y); heading.ry = yaw(p.d); placeBike(); snapCam(); render(); },
+    /** 🏁 the rider turns to the place, rolls up to it and hops off with a wave; the camera swings round to show it */
+    async arrive(cell: number) {
+      const bx = wx(cell % N + 0.5), bz = wz(Math.floor(cell / N) + 0.5); arriveAt = { x: bx, z: bz };
+      const dx = bx - heading.x, dz = bz - heading.z, len = Math.hypot(dx, dz) || 1;
+      const r0 = heading.ry; let d = Math.atan2(-dx, -dz) - r0; while (d > Math.PI) d -= Math.PI * 2; while (d < -Math.PI) d += Math.PI * 2;
+      const x0 = heading.x, z0 = heading.z, roll = Math.max(0, Math.min(3.4, len - 4.5));
+      camMode = 'arrive';
+      await tween(800, k => { heading.ry = r0 + d * ease(Math.min(1, k * 1.5)); const e = ease(k); heading.x = x0 + (dx / len) * roll * e; heading.z = z0 + (dz / len) * roll * e; wheels.forEach(w => { w.rotation.x = -k * 6; }); });
+      await tween(1000, k => { rider.position.y = Math.abs(Math.sin(k * Math.PI * 2)) * 0.7; arms.rotation.z = Math.sin(k * Math.PI * 6) * 0.7; });
+      rider.position.y = 0; arms.rotation.z = 0;
+    },
     async move(from: Pos, to: Pos) {
       const x0 = wx(from.x), z0 = wz(from.y), x1 = wx(to.x), z1 = wz(to.y);
       await tween(850, k => { const e = ease(k); heading.x = x0 + (x1 - x0) * e; heading.z = z0 + (z1 - z0) * e; wheels.forEach(w => { w.rotation.x = -k * 10; }); rider.position.y = Math.abs(Math.sin(k * Math.PI * 4)) * 0.05; });
@@ -456,7 +498,7 @@ export function makeScene(T: any, host: HTMLElement, town: Record<number, Place>
     /** a sky full of fireworks over the town (finale) */
     fireworks(count = 5) { for (let k = 0; k < count; k++) setTimeout(() => { if (!alive) return; const a = Math.random() * Math.PI * 2, r = 6 + Math.random() * 18; shell(Math.cos(a) * r, Math.sin(a) * r - 6, 0, 22 + Math.random() * 12, 220, 12 + Math.random() * 4); }, k * 380); },
     showStar(cell: number | null) { star.visible = cell != null; if (cell != null) star.position.set(wx(cell % N + 0.5), 12, wz(Math.floor(cell / N) + 0.5)); kick(); },
-    setCam(m: 'chase' | 'bird' | 'rocket') { camMode = m; kick(); },
+    setCam(m: 'chase' | 'bird' | 'rocket') { camMode = m; if (m !== 'rocket') userCam = m; kick(); },
     /** answer signs over the roads leaving a corner: opts = [{ d: absolute direction 0–3, label }] */
     choices(p: Pos, opts: { d: number; label: string }[]) {
       api.clearChoices();
@@ -635,7 +677,7 @@ export function Ride3D({ ctx }: { ctx: GameCtx }) {
 
   const award = (n: number) => {
     setStars(n); setScore(s => s + n); setPhase('done'); sfx.win(); setMsg(n === 3 ? '🎉 You made it!' : '🙂 You made it!');
-    const cell = route ? route.cell : goal; if (sc.current && cell != null) sc.current.celebrate(cell);
+    const cell = route ? route.cell : goal; if (sc.current && cell != null) { const s3 = sc.current; s3.celebrate(cell); void s3.arrive(cell); }
     const pl = cell != null ? town[cell] : null; if (pl) speakLine('This is ' + placeWithArticle(pl.w) + '.');
   };
   const nextRound = () => { if (round + 1 >= ROUNDS) { ctx.finish(score, ROUNDS * 3, { title: 'Great riding!' }); return; } setRound(r => r + 1); };
@@ -747,13 +789,13 @@ export function Ride3D({ ctx }: { ctx: GameCtx }) {
         {err && <div className="rd-over">{err}<br /><button className="u-btn" onClick={() => { setErr(''); setStarted(false); setTimeout(() => setStarted(true), 50); }}>🔄 Try again</button></div>}
         <MiniMap town={town} pos={pos} star={mode === 'tell' ? goal : null} path={helpPath} />
         <div className="rd-cams"><button className="rd-chip" onClick={() => setCam(c => (c === 'chase' ? 'bird' : 'chase'))}>{cam === 'chase' ? '🛩️ Bird view' : '🚲 Bike view'}</button></div>
-        {phase === 'done' && <div className="rd-done">{'⭐'.repeat(stars)}<b>{goalPlace ? goalPlace.p + ' ' + goalPlace.w : ''}</b></div>}
+        {phase === 'done' && <div className="rd-done"><span className="rd-stars" aria-label={stars + ' stars'}>{Array.from({ length: stars }, (_, i) => <i key={i} style={{ animationDelay: i * 0.15 + 's' }}>⭐</i>)}</span><b>{goalPlace ? goalPlace.p + ' ' + goalPlace.w : ''}</b></div>}
       </div>
       <div className="rd-msg">{msg || '\u00a0'}</div>
       {phase === 'done'
         ? <div className="rd-next"><button className="u-btn u-main u-big-btn" onClick={nextRound}>{round + 1 >= ROUNDS ? '🏁 Finish' : '➡️ Next place'}</button></div>
         : side
-          ? <div className="rd-pad rd-side"><button className="u-btn rd-b" disabled={busy} onClick={() => chooseSide('left')}>👈 On my left</button><button className="u-btn rd-b" disabled={busy} onClick={() => chooseSide('right')}>On my right 👉</button></div>
+          ? <div className="rd-pad rd-side"><button className="u-btn rd-b" disabled={busy} onClick={() => chooseSide('left')}>👈<span>On my left</span></button><button className="u-btn rd-b" disabled={busy} onClick={() => chooseSide('right')}>👉<span>On my right</span></button></div>
           : <div className="rd-pad">
               <button className="u-btn rd-b" disabled={busy} onClick={() => doAct('L')}>⬅️<span>Turn left</span></button>
               <button className="u-btn rd-b rd-go" disabled={busy} onClick={() => doAct('S')}>⬆️<span>Go straight</span></button>

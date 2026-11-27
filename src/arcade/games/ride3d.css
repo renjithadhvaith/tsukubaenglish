@@ -27,12 +27,22 @@
 .rd-b { display: flex; flex-direction: column; align-items: center; gap: 2px; font-size: clamp(22px, 4.6vw, 34px); padding: 10px 4px; color: var(--u-ink); }
 .rd-b span { font-size: 13px; font-weight: 700; }
 .rd-side .rd-b { font-size: clamp(18px, 3.6vw, 26px); }
+.rd-side .rd-b span { font-size: inherit; font-weight: 800; } /* 26 Nov 2026: both side buttons = hand on top, words under it */
 .rd-go { background: color-mix(in srgb, #3fae49 18%, var(--u-card)); }
 .rd-stop { background: color-mix(in srgb, #e53935 16%, var(--u-card)); }
 .rd-tools { justify-content: center; flex-wrap: wrap; gap: 6px; }
 @media (max-width: 520px) { .rd-mini { width: 86px; height: 86px; } .rd-b span { font-size: 11px; } }
-@media (prefers-reduced-motion: reduce) { .rd-done { animation: none; } }
+/* ⭐ stars in one row, popping in one after another (26 Nov 2026: they used to stack vertically) */
+.rd-done .rd-stars { display: flex; flex-direction: row; gap: 6px; white-space: nowrap; line-height: 1; }
+.rd-done .rd-stars i { font-style: normal; display: inline-block; animation: rd-star .45s cubic-bezier(.3, 1.6, .5, 1) both; }
+@keyframes rd-star { from { transform: scale(0) rotate(-40deg); opacity: 0; } to { transform: scale(1) rotate(0); opacity: 1; } }
+@media (prefers-reduced-motion: reduce) { .rd-done { animation: none; } .rd-done .rd-stars i { animation: none; } }
 .rd-next { display: flex; justify-content: center; }
+
+/* 🎬 a soft fade between rides (26 Nov 2026) */
+.rd-blink canvas { animation: rd-blink .55s ease-out; }
+@keyframes rd-blink { 0% { opacity: 0; filter: blur(6px); } 100% { opacity: 1; filter: none; } }
+@media (prefers-reduced-motion: reduce) { .rd-blink canvas { animation: none; } }
 
 /* 🏫 Teacher Town Places Editor (Tsukuba 3D Ride + Teacher Panel) */
 .rd-edit-card {

@@ -10,10 +10,10 @@ html.ua-home .u-top{
   -webkit-backdrop-filter:blur(18px) saturate(1.6); backdrop-filter:blur(18px) saturate(1.6);
   border:1px solid color-mix(in srgb, var(--u-card) 80%, transparent);
   box-shadow:0 10px 30px -14px rgba(22,32,63,.22);
-  transition:padding .25s ease, box-shadow .25s ease, background-color .25s ease;
+  transition:box-shadow .25s ease, background-color .25s ease;
 }
+/* only the look changes when scrolled, never the size (a size change made the bar shake) */
 html.ua-home.ua-scrolled .u-top{
-  padding-top:.4rem; padding-bottom:.4rem;
   background:color-mix(in srgb, var(--u-card) 78%, transparent);
   box-shadow:0 16px 40px -16px rgba(22,32,63,.34);
 }

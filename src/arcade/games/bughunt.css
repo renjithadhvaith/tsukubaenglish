@@ -1,0 +1,62 @@
+/* 🐽 Bug Hunt. Builds on the Bug Zoo styles (.bz-wrap); everything extra is scoped under .bh-wrap. */
+.bh-wrap .bh-head { background: linear-gradient(135deg, #fff2e6, #eaf3ff); }
+.bh-wrap .bh-box { margin: 14px 0; padding: 14px 16px; border-radius: 22px; background: #fff; box-shadow: 0 10px 26px -18px rgba(30, 40, 80, .5); }
+.bh-wrap .bh-label { display: block; font-weight: 800; margin-bottom: 6px; }
+.bh-wrap .bh-text { width: 100%; box-sizing: border-box; min-height: 110px; padding: 12px 14px; border-radius: 16px; border: 3px solid #dfe6f2; background: #fbfdff;
+  font: inherit; font-size: clamp(1.1rem, 3vw, 1.35rem); line-height: 1.55; color: var(--bz-ink); resize: vertical; }
+.bh-wrap .bh-text:focus { outline: none; border-color: #ffb703; box-shadow: 0 0 0 4px rgba(255, 183, 3, .25); }
+.bh-wrap .bh-row { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; margin-top: 10px; }
+.bh-wrap .bh-sniff { font-size: 1.15rem; padding: 12px 26px; }
+.bh-wrap .bh-sniff:disabled { opacity: .5; cursor: default; }
+.bh-wrap .bh-private { margin-left: auto; font-size: .85rem; opacity: .7; }
+.bh-wrap .bh-try { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; margin-top: 10px; font-size: .9rem; }
+.bh-wrap .bh-try > span { font-weight: 800; opacity: .75; }
+.bh-wrap .bh-ex { padding: 5px 10px; border-radius: 10px; background: #f4f6fb; border: 2px dashed #d6ddea !important; text-align: left; }
+.bh-wrap .bh-ex:hover { border-color: #ffb703 !important; }
+
+.bh-wrap .bh-sum { font-weight: 800; font-size: 1.1rem; text-align: center; }
+.bh-wrap .bh-sents { display: flex; flex-direction: column; gap: 8px; padding: 12px 16px; border-radius: 18px; background: #fffdf6; border: 2px solid #f0e6c8; }
+.bh-wrap .bh-sent { margin: 0; font-size: clamp(1.1rem, 3.2vw, 1.4rem); line-height: 1.7; }
+.bh-wrap .bh-sent.is-ok { opacity: .7; }
+.bh-wrap .bh-mark { position: relative; padding: 1px 4px; border-radius: 8px; background: #ffe3dc; color: inherit; text-decoration: wavy underline #e0664d; text-underline-offset: 5px;
+  animation: bh-glow 1.6s ease-in-out 2; }
+.bh-wrap .bh-mark sup { margin-left: 2px; font-size: .75em; }
+
+.bh-wrap .bh-cards { display: grid; grid-template-columns: repeat(auto-fill, minmax(280px, 1fr)); gap: 12px; margin: 14px 0; }
+.bh-wrap .bh-card { padding: 14px; border-radius: 20px; background: #fff; border: 3px solid #ffd3c7; box-shadow: 0 6px 0 #ffe6de; animation: bz-pop .45s both; scroll-margin: 80px; }
+.bh-wrap .bh-cardhead { display: flex; gap: 10px; align-items: center; }
+.bh-wrap .bh-cardhead small { display: block; opacity: .55; font-size: .75rem; }
+.bh-wrap .bh-critter { font-size: 2.4rem; animation: bz-wiggle 2.4s ease-in-out infinite; }
+.bh-wrap .bh-card p { margin: 8px 0; line-height: 1.5; }
+.bh-wrap .bh-smell q { font-weight: 800; background: #ffe3dc; padding: 0 4px; border-radius: 6px; }
+.bh-wrap .bh-tip { padding: 6px 10px; border-radius: 10px; background: #e9f8ee; }
+.bh-wrap .bh-ask { padding: 6px 10px; border-radius: 10px; background: #f1f5ff; }
+.bh-wrap .bh-more summary { cursor: pointer; font-weight: 800; margin: 4px 0 8px; }
+.bh-wrap .bh-ex2 { font-weight: 700; }
+.bh-wrap .bh-note { text-align: center; font-size: .92rem; opacity: .8; max-width: 760px; margin: 6px auto 0; }
+
+.bh-wrap .bh-clean { margin: 14px 0; padding: 18px; border-radius: 22px; text-align: center; background: linear-gradient(135deg, #e9fbef, #fff8dc); animation: bz-pop .5s both; }
+.bh-wrap .bh-big { font-size: clamp(1.3rem, 3.6vw, 1.8rem); font-weight: 900; margin: 0 0 6px; }
+.bh-wrap .bh-gone { text-align: center; font-weight: 900; font-size: 1.2rem; padding: 10px; border-radius: 16px; background: #e7f7ee; animation: bz-pop .5s both; }
+
+.bh-wrap .bh-shelfh { margin: 22px 4px 0; }
+.bh-wrap .bh-shelf { grid-template-columns: repeat(auto-fill, minmax(120px, 1fr)); gap: 22px 10px; background: linear-gradient(180deg, #fbf4e6, #f4e7cf); }
+.bh-wrap .bh-shelf .bz-jar::after { content: ''; position: absolute; left: 4%; right: 4%; bottom: -10px; height: 8px; border-radius: 4px; background: linear-gradient(180deg, #b98a5a, #8d6339); }
+.bh-wrap .bh-shelf .bz-glass { width: 82px; height: 94px; }
+.bh-wrap .bh-shelf .bz-lid { width: 62px; }
+.bh-wrap .bh-shelf .bz-critter { font-size: 2.4rem; }
+.bh-wrap .bh-shelf .bz-jar { opacity: .8; }
+/* a jar whose bug was sniffed glows and jumps */
+.bh-wrap .bz-jar.is-lit { opacity: 1; }
+.bh-wrap .bz-jar.is-lit .bz-glass { border-color: #ff8a3d; background: radial-gradient(circle, rgba(255, 220, 120, .95), rgba(255, 170, 80, .55)); box-shadow: 0 0 0 4px rgba(255, 160, 60, .35), 0 0 26px 6px rgba(255, 170, 60, .65); }
+.bh-wrap .bz-jar.is-lit .bz-critter { animation: bh-jump .7s ease-in-out infinite alternate; }
+.bh-wrap .bz-jar.is-lit .bz-tag { background: #ffe9cc; border-color: #ff9d4d; }
+/* while sniffing, every jar takes a sniff in turn */
+.bh-wrap.is-sniffing .bz-jar { animation: bh-sniff .5s ease-in-out both; animation-delay: calc(var(--k, 0) * 45ms); }
+.bh-wrap.is-sniffing .bz-critter { animation: bh-jump .25s ease-in-out infinite alternate; }
+
+@keyframes bh-glow { 0%, 100% { box-shadow: none; } 50% { box-shadow: 0 0 0 4px rgba(255, 140, 80, .45); } }
+@keyframes bh-jump { from { transform: translateY(2px) scale(1); } to { transform: translateY(-8px) scale(1.12) rotate(-6deg); } }
+@keyframes bh-sniff { 0%, 100% { transform: none; } 40% { transform: translateY(-8px) rotate(-3deg); } 70% { transform: translateY(0) rotate(2deg); } }
+@media (max-width: 560px) { .bh-wrap .bh-private { margin-left: 0; width: 100%; } }
+@media (prefers-reduced-motion: reduce) { .bh-wrap * { animation: none !important; } }

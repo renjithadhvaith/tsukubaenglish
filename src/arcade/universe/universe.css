@@ -1592,3 +1592,6 @@
 .lu-vp-tile.is-silent { background: #f3f4f6; border-style: dashed; border-color: #9ca3af; color: #6b7280; }
 .lu-vp-tile.is-schwa { background: #f3e8ff; border-color: #a855f7; color: #581c87; }
 .lu-vp-tile.is-stress { background: #ffe4e6; border-color: #fb7185; color: #881337; }
+
+/* two-sentence examples ("A. / B."): one 🔊 button per sentence */
+.lu-audio-parts { display: inline-flex; flex-wrap: wrap; gap: 6px; align-items: center; }

@@ -93,15 +93,25 @@ export function romajiToHira(input: string): string {
 }
 
 const GAME_ALIASES: Record<string, string> = {
-  grammarroots: 'grammar roots tree syntax sentence order 文法 ぶんぽう bunpou 根っこ ねっこ 語順',
+  roots: 'grammar roots tree syntax sentence order 文法 ぶんぽう bunpou 根っこ ねっこ 語順',
+  buildtree: 'build a tree grammar roots grow forest 文法の木 育てる 文法 bunpou',
+  bugzoo: 'bug zoo grammar bugs jars mistakes まちがい虫 虫の動物園 文法',
+  bughunt: 'bug hunt writing check sniff 作文チェック まちがい探し',
+  tomstreet: "mystery on tom's street present perfect continuous トム 探偵 アリバイ",
+  detective: 'grammar detective hidden english case 文法探偵 なぞ',
+  timetrain: 'tense time machine timeline train 時制 電車 タイムマシン',
+  politemeter: 'polite-o-meter polite requests ていねい 丁寧 依頼',
+  doer: 'mystery doer passive voice 受け身 犯人探し',
+  courier: 'classroom courier bring take 配達',
   grammarmagic: 'grammar magic video jhs 文法 マジック ぶんぽう bunpou',
-  tissue: 'tissue flutter olympics puff aspiration p t k ティッシュ てぃっしゅ オリンピック 発音 息',
+  flutter: 'tissue flutter olympics puff aspiration p t k ティッシュ てぃっしゅ オリンピック 発音 息',
   statue: 'statue vs actor stative dynamic verb ing スタチュー アクター 状態動詞 動作動詞 どうし',
   dominoes: 'chunk dominoes phrase chain チャンク ドミノ どみの 文のかたまり',
   monkey: 'monkey escape jungle boss chase vine さる サル モンキー 脱出 ジャングル saru',
   crisscross: 'criss cross attack stand sit row column クリスクロス たてよこ チーム',
   radar: 'blunder radar chess lichess checkmate チェス ぶらんざー レーダー ミス',
   soundlab: 'sound lab sound garden sound forge stressscope 発音ラボ サウンドガーデン ストレススコープ アクセント',
+  ride3d: 'tsukuba 3d ride town directions bike places school つくば3Dライド 道案内 自転車 町',
   voicemirror: 'voice mirror waveform race slow motion stress 声のミラー ボイスミラー 録音 波形 アクセント koe rokuga',
   teachtsunagi: 'students teach tsunagi mistake correction ツナギに教えよう 先生 まちがい探し oshieru',
   treasurejar: 'wrong answers are treasure friday reveal gem jar まちがいは宝もの 宝石 金曜リビール takara houseki',
@@ -125,7 +135,11 @@ function makeBlob(...parts: Array<string | undefined>): string {
   return out;
 }
 
-const JHS_ONLY_IDS = new Set(['fsw', 'opinion', 'hotseat', 'grammarmagic', 'radar']);
+const JHS_ONLY_IDS = new Set([
+  'fsw', 'opinion', 'hotseat', 'grammarmagic', 'radar',
+  'statue', 'tomstreet', 'detective', 'timetrain', 'doer',
+]);
+const G5_PLUS_IDS = new Set(['dominoes', 'politemeter', 'courier']);
 
 function pickOpenTargetForGame(
   gameId: string,
@@ -172,6 +186,7 @@ function pickOpenTargetForGame(
 
   for (const G of orderedGrades) {
     if (JHS_ONLY_IDS.has(gameId) && G.grade < 7) continue;
+    if (G5_PLUS_IDS.has(gameId) && G.grade < 5) continue;
     if (gameId === 'carwash' && G.grade > 6) continue;
     if (!visibleTo(L as any, G.id, pv)) continue;
     if (!sectionVisible(L as any, G.id, tab as any, pv)) continue;

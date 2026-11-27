@@ -240,6 +240,7 @@ export function createStage({ canvas, view = {}, aspect = 10 / 16, light = [-0.7
     g.drawImage(k > 0 ? p.img : p.back, 0, 0);
   }
   let under = null, over = null, live = null, swayOn = true;
+  let baseVer = 0;
   /* ⚡ Static world cache (`baseCv`) when settled, plus a single opaque progressive standing cache (`foldBaseCv`) while
      cards fold: ground + already-standing back-to-front cards are stamped ONCE onto `foldBaseCv`, so each fold frame is
      1 opaque blit + only the few moving cards (25 Nov 2026). */
@@ -336,7 +337,7 @@ export function createStage({ canvas, view = {}, aspect = 10 / 16, light = [-0.7
     // Mark foldBaseCv ready to promote on the next renderLive() frame so the last fold frame never double-blits
     if (foldCount >= stat.length && !pieces.some((p) => !p.live && !p.rider && (p.pending || !p.spring.atRest))) {
       foldReadyForBase = true;
-      baseOk = true;
+      baseOk = true; baseVer++;
     }
 
     g = g0;
@@ -393,7 +394,7 @@ export function createStage({ canvas, view = {}, aspect = 10 / 16, light = [-0.7
   function renderBase() {
     ensureCanvas();
     if (baseCv.width !== cv.width || baseCv.height !== cv.height) { baseCv.width = cv.width; baseCv.height = cv.height; }
-    paint({ list: pieces.filter((p) => !p.live), target: baseCv.getContext('2d'), ground: true, quality: 'medium' }); baseOk = true;
+    paint({ list: pieces.filter((p) => !p.live), target: baseCv.getContext('2d'), ground: true, quality: 'medium' }); baseOk = true; baseVer++;
   }
   function renderLive() {
     ensureCanvas();
@@ -403,7 +404,7 @@ export function createStage({ canvas, view = {}, aspect = 10 / 16, light = [-0.7
       const bc = baseCv.getContext('2d');
       bc.setTransform(1, 0, 0, 1, 0, 0); bc.globalAlpha = 1; bc.drawImage(foldBaseCv, 0, 0);
       if (over) { g = bc; try { bc.save(); over(bc, t); bc.restore(); } finally { g = g0; } }
-      baseOk = true;
+      baseOk = true; baseVer++;
     } else if (!baseOk || baseCv.width !== cv.width) {
       renderBase();
     }
@@ -553,7 +554,7 @@ export function createStage({ canvas, view = {}, aspect = 10 / 16, light = [-0.7
     baseCv.getContext('2d').drawImage(hiUpgrade.cv, 0, 0);
     // Deterministically release temporary offscreen backing store immediately (avoids delayed V8 GC spike on slow CPUs)
     hiUpgrade.cv.width = 1; hiUpgrade.cv.height = 1;
-    baseOk = true;
+    baseOk = true; baseVer++;
     resetFoldCache();
     hiUpgrade = null;
     renderLive();
@@ -575,7 +576,22 @@ export function createStage({ canvas, view = {}, aspect = 10 / 16, light = [-0.7
   const settled = () => pieces.every((p) => p.rider || (!p.pending && p.spring.atRest));
   /** are any cards other than the live ones moving, or still finishing progressive foldBaseCv stamping? */
   const folding = () => pieces.some((p) => !p.live && !p.rider && (p.pending || !p.spring.atRest)) || (!baseOk && foldCount >= 0 && foldCount < getSortedStatic().length);
-  const stage = { P2, g: g0, canvas: cv, proj, frac, view: VIEW, L, zTop, zBot, zAt, halfAt, sheet, Q, mk, grade, printGround, piece, decks, pieces,
+  /* 🎭 26 Nov 2026: a silhouette of every standing card (houses, trees, stones…), redrawn whenever the cached base is.
+     The live layer erases its water ripples / koi wherever a card stands, so moving water never shows through things
+     that are in front of the river. */
+  let maskCv = null, maskVer = -1;
+  function pieceMask() {
+    if (!baseOk) return null;
+    if (!maskCv) maskCv = document.createElement('canvas');
+    if (maskVer !== baseVer || maskCv.width !== cv.width || maskCv.height !== cv.height) {
+      if (maskCv.width !== cv.width || maskCv.height !== cv.height) { maskCv.width = cv.width; maskCv.height = cv.height; }
+      const mc = maskCv.getContext('2d'); mc.setTransform(1, 0, 0, 1, 0, 0); mc.clearRect(0, 0, maskCv.width, maskCv.height);
+      paint({ list: pieces.filter((p) => !p.live && !p.hidden), target: mc, ground: false, quality: 'low' });
+      maskVer = baseVer;
+    }
+    return maskCv;
+  }
+  const stage = { P2, g: g0, canvas: cv, pieceMask, proj, frac, view: VIEW, L, zTop, zBot, zAt, halfAt, sheet, Q, mk, grade, printGround, piece, decks, pieces,
     render, renderBase, renderLive, renderFold, initFoldBase, stepSharpUpgrade,
     invalidate: () => { baseOk = false; resetFoldCache(); hiUpgrade = null; }, folding, update, setOpen, pop, settled,
     resize: (w, d) => { resize(w, d); groundLayer = null; baseOk = false; resetFoldCache(); hiUpgrade = null; },

@@ -938,7 +938,6 @@ export function PuffBalloons({ ctx }: { ctx: GameCtx }) {
             </button>
           </div>
         ))}
-        <div className="sd-cannon" aria-hidden="true">💨</div>
       </div>
       <p className="u-center sd-pmsg" aria-live="polite">{msg || 'Tap a balloon to say it. Pop only p, t, k words! 💨'}</p>
     </div>

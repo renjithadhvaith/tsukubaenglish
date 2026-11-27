@@ -1,0 +1,133 @@
+/* 🌳 Grammar Roots. Everything is scoped under .gr-wrap. Its own warm "garden" palette works on light and dark pages. */
+.gr-wrap { --gr-ink: #1f2d1f; --gr-paper: #fffdf5; --gr-leaf: #4f9d4a; --gr-gold: #f2b631; --gr-soil: #6b4529;
+  max-width: 1180px; margin: 0 auto; padding: 10px; color: var(--gr-ink); font-family: inherit; }
+.gr-wrap button { font: inherit; color: inherit; cursor: pointer; border: 0; }
+.gr-wrap [lang="ja"] { font-weight: 600; opacity: .8; }
+.gr-wrap .gr-small { font-size: .9rem; opacity: .75; }
+.gr-wrap .gr-center { text-align: center; }
+
+/* ---------- intro ---------- */
+.gr-wrap .gr-intro { text-align: center; padding: 26px 18px 30px; border-radius: 28px;
+  background: radial-gradient(120% 90% at 50% 0%, #e9f8dc 0%, #fffdf5 55%), var(--gr-paper); box-shadow: 0 14px 40px -18px rgba(30, 60, 20, .45); }
+.gr-wrap .gr-intro h2 { font-size: clamp(2rem, 6vw, 3.2rem); margin: 4px 0 8px; letter-spacing: -.02em; }
+.gr-wrap .gr-lead { font-size: clamp(1rem, 2.4vw, 1.2rem); line-height: 1.55; max-width: 760px; margin: 6px auto; }
+.gr-wrap .gr-hero { position: relative; height: 120px; }
+.gr-wrap .gr-hero span { position: absolute; left: 50%; font-size: 92px; line-height: 1; }
+.gr-wrap .gr-h1 { transform: translateX(-50%); animation: gr-sway 5s ease-in-out infinite; transform-origin: 50% 100%; }
+.gr-wrap .gr-h2 { font-size: 40px !important; top: 82px; margin-left: 50px; animation: gr-pop .9s .3s both; }
+.gr-wrap .gr-h3 { font-size: 28px !important; top: 6px; margin-left: -110px; animation: gr-fall 6s 1s ease-in infinite; }
+.gr-wrap .gr-h4 { font-size: 24px !important; top: 0; margin-left: 80px; animation: gr-fall 7s 3s ease-in infinite; }
+.gr-wrap .gr-modes { display: grid; grid-template-columns: repeat(auto-fit, minmax(210px, 1fr)); gap: 14px; margin: 20px auto 10px; max-width: 860px; }
+.gr-wrap .gr-modes button { display: flex; flex-direction: column; align-items: center; gap: 4px; padding: 18px 14px; border-radius: 22px;
+  background: #fff; border: 3px solid #cfe5c4; box-shadow: 0 6px 0 #b6d8a6; transition: transform .15s, box-shadow .15s; }
+.gr-wrap .gr-modes button:hover { transform: translateY(-3px); box-shadow: 0 9px 0 #b6d8a6; }
+.gr-wrap .gr-modes button:active { transform: translateY(3px); box-shadow: 0 2px 0 #b6d8a6; }
+.gr-wrap .gr-modes span { font-size: 2.6rem; }
+.gr-wrap .gr-modes b { font-size: 1.2rem; }
+.gr-wrap .gr-modes small { opacity: .75; line-height: 1.35; }
+
+/* ---------- buttons & chips ---------- */
+.gr-wrap .gr-btn { padding: 10px 18px; border-radius: 999px; background: #fff; border: 2px solid #cfe5c4; font-weight: 800; box-shadow: 0 3px 0 #b6d8a6; }
+.gr-wrap .gr-btn.is-main { background: var(--gr-gold); border-color: #d99a12; box-shadow: 0 4px 0 #c08510; font-size: 1.08rem; }
+.gr-wrap .gr-btn.is-quiet { background: transparent; box-shadow: none; opacity: .75; }
+.gr-wrap .gr-btn:active { transform: translateY(2px); box-shadow: none; }
+.gr-wrap .gr-chip { display: inline-flex; gap: .3rem; align-items: center; padding: 4px 12px; border-radius: 999px; font-weight: 800;
+  background: color-mix(in srgb, var(--c, #4f9d4a) 18%, #fff); color: color-mix(in srgb, var(--c, #4f9d4a) 70%, #000); border: 2px solid color-mix(in srgb, var(--c, #4f9d4a) 45%, #fff); }
+.gr-wrap .gr-chip.is-grade { --c: #7a5232; }
+.gr-wrap .gr-formula { padding: 3px 10px; border-radius: 8px; background: #f3efe3; font-size: .95rem; }
+
+/* ---------- the stage: the sentence that shrinks ---------- */
+.gr-wrap .gr-stage { position: sticky; top: 8px; z-index: 5; padding: 14px 16px 12px; border-radius: 22px; margin-bottom: 10px;
+  background: rgba(255, 253, 245, .96); box-shadow: 0 10px 28px -14px rgba(30, 60, 20, .5); border: 2px solid #e2efd8; }
+.gr-wrap .gr-stagehead { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+.gr-wrap .gr-sent { font-size: clamp(1.5rem, 4.4vw, 2.6rem); font-weight: 900; margin: 10px 0 6px; line-height: 1.25; letter-spacing: -.01em;
+  display: flex; flex-wrap: wrap; gap: .1em .32em; align-items: baseline; min-height: 1.3em; }
+.gr-wrap .gr-w { display: inline-block; }
+.gr-wrap .gr-w.is-new { color: #2f7d2b; animation: gr-grow .5s cubic-bezier(.3, 1.5, .5, 1) both; }
+.gr-wrap .gr-w.is-keep { color: var(--gr-ink); }
+.gr-wrap .gr-w.is-gone { color: #b3402d; text-decoration: line-through; text-decoration-thickness: 3px; animation: gr-gone .9s ease-in .25s forwards; overflow: hidden; white-space: nowrap; }
+.gr-wrap .gr-stepwhy { margin: 4px 0; font-size: 1.05rem; line-height: 1.45; animation: gr-fade .5s .3s both; }
+.gr-wrap .gr-rooted { margin: 6px 0; padding: 8px 12px; border-radius: 14px; background: #e6f6da; font-size: 1.05rem; animation: gr-pop .6s both; }
+.gr-wrap .gr-controls { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 8px; }
+
+/* ---------- the tree ---------- */
+.gr-wrap .gr-treewrap { overflow-x: auto; overscroll-behavior-x: contain; border-radius: 26px; box-shadow: inset 0 0 0 2px #d8ead0; -webkit-overflow-scrolling: touch; }
+.gr-wrap .gr-tree { position: relative; min-width: 900px; width: 100%;
+  background: linear-gradient(180deg, #d8f0ff 0%, #ecf8ff 30%, #f6fbe9 62%, #f6fbe9 100%); }
+.gr-wrap .gr-svg { position: absolute; inset: 0; width: 100%; height: 100%; }
+.gr-wrap .gr-branch { fill: none; stroke: #8a6240; stroke-width: 5; stroke-linecap: round; opacity: .55; transition: opacity .3s, stroke .3s; }
+.gr-wrap .gr-branch.is-near { opacity: .95; stroke: #6e9b3f; stroke-width: 6; }
+.gr-wrap .gr-branch.is-lit { opacity: 1; stroke: var(--gr-gold); stroke-width: 9; }
+.gr-wrap .gr-branch.is-hot { stroke-dasharray: 14 10; animation: gr-flow .6s linear infinite; }
+.gr-wrap .gr-sap { fill: #fff3a8; stroke: #e0a10e; stroke-width: 3; }
+.gr-wrap .gr-glabel { position: absolute; left: 10px; transform: translateY(-50%); display: flex; flex-direction: column; font-size: .8rem; line-height: 1.15;
+  padding: 4px 8px; border-radius: 10px; background: rgba(255, 255, 255, .78); pointer-events: none; }
+.gr-wrap .gr-glabel b { font-size: .86rem; }
+.gr-wrap .gr-glabel.is-here { background: #fff1b8; box-shadow: 0 0 0 2px #f2b631; }
+.gr-wrap .gr-glabel i { font-style: normal; font-weight: 800; color: #b06e00; }
+.gr-wrap .gr-node { position: absolute; transform: translate(-50%, -50%); display: flex; flex-direction: column; align-items: center; gap: 1px;
+  width: 94px; padding: 6px 3px 7px; border-radius: 18px 18px 18px 6px; text-align: center; line-height: 1.1;
+  background: color-mix(in srgb, var(--c) 16%, #fff); border: 3px solid color-mix(in srgb, var(--c) 70%, #fff);
+  box-shadow: 0 4px 0 color-mix(in srgb, var(--c) 45%, #fff); transition: transform .2s, box-shadow .2s, background .2s; }
+.gr-wrap .gr-node:hover { transform: translate(-50%, -56%) rotate(-2deg); }
+.gr-wrap .gr-node .gr-ne { font-size: 1.15rem; }
+.gr-wrap .gr-node .gr-nn { font-size: .72rem; font-weight: 800; overflow-wrap: anywhere; }
+.gr-wrap .gr-node.is-root { border-radius: 20px; background: #f4e3c8; border-color: #8a6240; box-shadow: 0 4px 0 #5a3c22; }
+.gr-wrap .gr-node.is-near { box-shadow: 0 0 0 4px rgba(111, 170, 70, .45), 0 4px 0 color-mix(in srgb, var(--c) 45%, #fff); }
+.gr-wrap .gr-node.is-sel { background: #fff; }
+.gr-wrap .gr-node.is-on { background: #fff6d6; border-color: var(--gr-gold); box-shadow: 0 4px 0 #c08510; }
+.gr-wrap .gr-node.is-cur { transform: translate(-50%, -50%) scale(1.22); z-index: 3; background: #fff1a8; border-color: #e39a00;
+  box-shadow: 0 0 0 6px rgba(242, 182, 49, .35), 0 8px 22px rgba(160, 110, 0, .45); animation: gr-bob 1.6s ease-in-out infinite; }
+.gr-wrap .gr-node.is-cur.is-root { animation: gr-rootglow 1.2s ease-in-out infinite; }
+.gr-wrap .gr-legend { display: flex; flex-wrap: wrap; gap: 6px 12px; margin: 10px 4px; font-size: .82rem; }
+.gr-wrap .gr-legend span { padding: 2px 10px; border-radius: 999px; background: color-mix(in srgb, var(--c) 14%, #fff); border: 2px solid color-mix(in srgb, var(--c) 45%, #fff); }
+
+/* ---------- the ladder ---------- */
+.gr-wrap .gr-ladderbox { margin-top: 10px; border-radius: 18px; background: #fffdf5; border: 2px solid #e2efd8; padding: 8px 12px; }
+.gr-wrap .gr-ladderbox summary { cursor: pointer; font-weight: 800; padding: 4px 0; }
+.gr-wrap .gr-ladder { list-style: none; margin: 6px 0; padding: 0; display: flex; flex-direction: column; gap: 2px; }
+.gr-wrap .gr-ladder li > button { width: 100%; display: grid; grid-template-columns: 78px 1fr; grid-template-rows: auto auto; column-gap: 10px; text-align: left;
+  padding: 8px 12px; border-radius: 14px; background: #fff; border: 2px solid #e7eadf; }
+.gr-wrap .gr-ladder li > button b { font-size: 1.12rem; }
+.gr-wrap .gr-ladder li > button small { grid-column: 2; opacity: .75; }
+.gr-wrap .gr-lg { grid-row: span 2; align-self: center; font-size: .78rem; font-weight: 800; color: #7a5232; }
+.gr-wrap .gr-ladder li.is-cur > button { border-color: var(--gr-gold); background: #fff6d6; }
+.gr-wrap .gr-ladder li.is-done > button { opacity: .72; }
+.gr-wrap .gr-ladder li.is-root > button { background: #f4e3c8; }
+.gr-wrap .gr-why { margin: 2px 0 2px 92px; font-size: .92rem; opacity: .85; }
+
+/* ---------- quiz ---------- */
+.gr-wrap .gr-bar { display: flex; justify-content: space-between; font-weight: 800; padding: 4px 8px 10px; }
+.gr-wrap .gr-card { padding: 18px 16px; border-radius: 24px; background: var(--gr-paper); box-shadow: 0 12px 30px -16px rgba(30, 60, 20, .5); }
+.gr-wrap .gr-q { font-weight: 800; font-size: 1.15rem; text-align: center; margin: 0; }
+.gr-wrap .gr-big { font-size: clamp(1.4rem, 4vw, 2.3rem); font-weight: 900; text-align: center; margin: 10px 0 2px; }
+.gr-wrap .gr-card > .gr-small { text-align: center; margin: 0 0 10px; }
+.gr-wrap .gr-opts { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 10px; }
+.gr-wrap .gr-opt { display: flex; flex-direction: column; align-items: center; gap: 2px; padding: 12px; border-radius: 18px; background: #fff; border: 3px solid #dfe8d6; }
+.gr-wrap .gr-opt b { font-size: 1.1rem; }
+.gr-wrap .gr-opt small { opacity: .7; }
+.gr-wrap .gr-opt.is-ok { border-color: #2e9e5b; background: #e7f7ee; }
+.gr-wrap .gr-opt.is-no { border-color: #d64545; background: #fdeaea; }
+.gr-wrap .gr-opt.is-dim { opacity: .45; }
+.gr-wrap .gr-msg { font-weight: 700; font-size: 1.05rem; margin: 12px 0 4px; }
+
+@keyframes gr-grow { from { transform: scale(.2) translateY(10px); opacity: 0; } to { transform: none; opacity: 1; } }
+@keyframes gr-gone { 0% { opacity: 1; max-width: 12em; } 60% { opacity: .25; max-width: 12em; } 100% { opacity: 0; max-width: 0; margin: 0; padding: 0; } }
+@keyframes gr-fade { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: none; } }
+@keyframes gr-pop { from { transform: scale(.4); opacity: 0; } 70% { transform: scale(1.08); } to { transform: scale(1); opacity: 1; } }
+@keyframes gr-flow { to { stroke-dashoffset: -24; } }
+@keyframes gr-bob { 0%, 100% { transform: translate(-50%, -50%) scale(1.22); } 50% { transform: translate(-50%, -58%) scale(1.22); } }
+@keyframes gr-rootglow { 0%, 100% { box-shadow: 0 0 0 6px rgba(120, 190, 80, .35), 0 8px 22px rgba(80, 140, 40, .4); } 50% { box-shadow: 0 0 0 14px rgba(120, 190, 80, .15), 0 8px 22px rgba(80, 140, 40, .4); } }
+@keyframes gr-sway { 0%, 100% { transform: translateX(-50%) rotate(-3deg); } 50% { transform: translateX(-50%) rotate(3deg); } }
+@keyframes gr-fall { 0% { transform: translate(0, -10px) rotate(0); opacity: 0; } 15% { opacity: 1; } 100% { transform: translate(40px, 120px) rotate(200deg); opacity: 0; } }
+@media (prefers-reduced-motion: reduce) { .gr-wrap * { animation: none !important; transition: none !important; } .gr-wrap .gr-w.is-gone { display: none; } }
+@media (max-width: 600px) { .gr-wrap .gr-stage { position: static; } .gr-wrap .gr-why { margin-left: 12px; } .gr-wrap .gr-ladder li > button { grid-template-columns: 1fr; } .gr-wrap .gr-lg { grid-row: auto; } }
+
+/* 🧠 linguist's notes (26 Nov 2026) */
+.gr-wrap .gr-deep { margin: 6px 0; padding: 9px 12px; border-radius: 14px; background: #eef6ff; border-left: 5px solid #5b8fd6; font-size: 1rem; line-height: 1.5; animation: gr-fade .5s .45s both; }
+.gr-wrap .gr-idea { margin: 6px 0; padding: 6px 12px; border-radius: 14px; background: #f6f1ff; border: 2px solid #e3d8fb; }
+.gr-wrap .gr-idea summary { cursor: pointer; font-weight: 700; }
+.gr-wrap .gr-idea p { margin: 6px 0; line-height: 1.5; }
+.gr-wrap .gr-pic { font-style: italic; }
+.gr-wrap .gr-why p { margin: 2px 0; }
+.gr-wrap .gr-why .gr-deep { font-size: .9rem; animation: none; }
