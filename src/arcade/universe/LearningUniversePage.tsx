@@ -5,6 +5,7 @@
    - Every game/unit launch opens a real existing Tsukuba English route via go(...)
    - Clearly distinguishes Curriculum Coverage, Mapping Status, and Student Mastery */
 
+import { openWithReturn } from '../lib/returnTo';
 import React, { Suspense, lazy, useEffect, useMemo, useState } from 'react';
 import { go } from '../lib/router';
 import { prefetchWorldGateway } from '../lib/prefetch';
@@ -219,7 +220,7 @@ export function LearningUniversePage({
             onClick={() => {
               const g = selectedGradeId || 'g5';
               const u = selectedUnit?.uid || 'u1';
-              go(`${g}/${u}/roots`);
+              openWithReturn(`${g}/${u}/roots`);
             }}
           >
             🌳 Grammar Roots <span lang="ja" className="lu-tab-ja">文法の根っこ</span>

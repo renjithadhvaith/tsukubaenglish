@@ -99,7 +99,9 @@ function getAC(): AudioContext | null {
     const w = window as unknown as { AudioContext?: typeof AudioContext; webkitAudioContext?: typeof AudioContext };
     const C = w.AudioContext || w.webkitAudioContext;
     if (!C) return null;
-    try { ac = new C({ sampleRate: 24000 }); } catch { ac = new C(); } /* 24 kHz = half the memory of 48 kHz */
+    /* 🛠️ 27 Nov 2026: use the device's own sample rate. A forced 24 kHz context makes iPhone/iPad Safari play the
+       voice clips too fast and high (the "fast frog" bug), especially after the mic or another sound used the audio. */
+    ac = new C();
   } catch { ac = null; }
   return ac;
 }

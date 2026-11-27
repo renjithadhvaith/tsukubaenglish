@@ -127,8 +127,15 @@ function notify() {
   });
 }
 
+/* 🛠️ 27 Nov 2026 fix: return the SAME object until the saved data really changes. A fresh object on every
+   render made Tsukuba 3D Ride think the town had changed, rebuild it, re-render, and freeze after Start. */
+let lastRaw: string | null = null;
 export function getRidePlacesState(): RidePlacesState {
-  currentState = sanitizeState(store.get<unknown>(STORE_KEY, currentState));
+  const raw = store.get<unknown>(STORE_KEY, currentState);
+  let key: string; try { key = JSON.stringify(raw); } catch { key = ''; }
+  if (key && key === lastRaw) return currentState;
+  currentState = sanitizeState(raw);
+  lastRaw = key || null;
   return currentState;
 }
 
