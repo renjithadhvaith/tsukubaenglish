@@ -104,7 +104,9 @@ const MIN_CSS = `
 .ua-home-min .tsu-hello .tsu-bubble,
 .ua-home-min .tsu-hello .tsu-story{ display:none!important; }
 .ua-home-min .ua-pstrip{ display:none!important; }
-.ua-home-min .u-daily{ padding:.6rem .95rem!important; display:flex!important; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:.55rem; }
+.ua-home-min .u-daily{ padding:.6rem .95rem!important; display:flex!important; flex-wrap:wrap; align-items:center; justify-content:flex-start; gap:.55rem; }
+.ua-home-min .u-daily .u-flame{ font-size:1.6rem!important; line-height:1; }
+.ua-home-min .u-daily .u-row{ flex-basis:100%; margin-top:.1rem; }
 .ua-home-min .u-daily p{ display:none!important; }
 .ua-home-min .u-daily h2{ margin:0!important; font-size:1.15rem!important; }
 .ua-home-min .u-wod{ padding:.55rem .95rem!important; flex-direction:row!important; align-items:center!important; justify-content:space-between!important; gap:.6rem!important; min-height:0!important; }
