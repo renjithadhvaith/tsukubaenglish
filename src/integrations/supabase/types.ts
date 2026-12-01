@@ -245,6 +245,27 @@ export type Database = {
         }
         Relationships: []
       }
+      radar_backups: {
+        Row: {
+          data: Json
+          key: string
+          profile: string
+          updated_at: string
+        }
+        Insert: {
+          data: Json
+          key: string
+          profile?: string
+          updated_at?: string
+        }
+        Update: {
+          data?: Json
+          key?: string
+          profile?: string
+          updated_at?: string
+        }
+        Relationships: []
+      }
       share_links: {
         Row: {
           closed: boolean
@@ -317,12 +338,31 @@ export type Database = {
         }
         Relationships: []
       }
+      student_blocks: {
+        Row: {
+          created_at: string
+          reason: string
+          user_id: string
+        }
+        Insert: {
+          created_at?: string
+          reason?: string
+          user_id: string
+        }
+        Update: {
+          created_at?: string
+          reason?: string
+          user_id?: string
+        }
+        Relationships: []
+      }
       students: {
         Row: {
           class_name: string
           created_at: string
           grade: number | null
           nickname: string
+          seat: number | null
           user_id: string
         }
         Insert: {
@@ -330,6 +370,7 @@ export type Database = {
           created_at?: string
           grade?: number | null
           nickname: string
+          seat?: number | null
           user_id: string
         }
         Update: {
@@ -337,6 +378,7 @@ export type Database = {
           created_at?: string
           grade?: number | null
           nickname?: string
+          seat?: number | null
           user_id?: string
         }
         Relationships: []
@@ -379,6 +421,14 @@ export type Database = {
       [_ in never]: never
     }
     Functions: {
+      blocked_list: {
+        Args: never
+        Returns: {
+          created_at: string
+          reason: string
+          user_id: string
+        }[]
+      }
       claim_owner: { Args: never; Returns: boolean }
       claim_trophy: {
         Args: {
@@ -403,7 +453,9 @@ export type Database = {
         }[]
       }
       has_owner: { Args: never; Returns: boolean }
+      is_blocked: { Args: { uid: string }; Returns: boolean }
       is_owner: { Args: never; Returns: boolean }
+      is_owner_user: { Args: { uid: string }; Returns: boolean }
       lock_status: {
         Args: never
         Returns: {
@@ -413,6 +465,18 @@ export type Database = {
           open_until: string
           version: number
         }[]
+      }
+      my_block: { Args: never; Returns: string }
+      radar_backup_get: {
+        Args: { p_key: string }
+        Returns: {
+          data: Json
+          updated_at: string
+        }[]
+      }
+      radar_backup_put: {
+        Args: { p_data: Json; p_key: string; p_profile: string }
+        Returns: string
       }
       share_close: { Args: { p_id: string }; Returns: boolean }
       share_create: {
@@ -459,7 +523,16 @@ export type Database = {
           status: string
         }[]
       }
+      teacher_block: {
+        Args: { target: string; why?: string }
+        Returns: undefined
+      }
       teacher_clear_tries: { Args: { lock_ids: string[] }; Returns: undefined }
+      teacher_set_nickname: {
+        Args: { new_nick: string; target: string }
+        Returns: undefined
+      }
+      teacher_unblock: { Args: { target: string }; Returns: undefined }
       teacher_update: {
         Args: {
           lock_ids: string[]
