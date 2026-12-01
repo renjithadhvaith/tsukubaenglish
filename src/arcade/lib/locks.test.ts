@@ -3,7 +3,7 @@
 import { describe, expect, it } from "vitest";
 import { CLOUD_AWAY, isDownloadError, loadClient } from "./locks";
 
-const KEY = "/src/integrations/supabase/client.ts";
+const KEY = "/src/lib/appSupabase.ts";
 const good = { auth: {}, rpc: () => ({}) };
 const never = () => false;
 const before = () => true;

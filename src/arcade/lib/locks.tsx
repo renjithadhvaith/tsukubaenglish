@@ -2,9 +2,9 @@ import React, { createContext, useCallback, useContext, useEffect, useRef, useSt
 import { allLockIds, store } from './core';
 import { go } from './router';
 
-/* Lovable Cloud creates src/integrations/supabase/client.ts. If it is missing,
+/* The app uses its own Supabase client. If it is missing,
    the app still runs and keeps locks on this device only ("local mode"). */
-const found = import.meta.glob('/src/integrations/supabase/client.ts');
+const found = import.meta.glob('/src/lib/appSupabase.ts');
 async function bounded<T>(work: PromiseLike<T>): Promise<T> {
   let timer: ReturnType<typeof setTimeout> | undefined;
   try {

@@ -9,7 +9,7 @@
    one query read every backup, one update overwrote them all. Nobody reaches the table now; these two functions take
    the key as an argument and touch that one row only (audit/proposed/0011_radar_backup_rpc.sql).
    Needs the table from radar-backup.sql plus 0011 (both run once in Lovable). No table / no cloud → clear error. */
-const found = import.meta.glob('/src/integrations/supabase/client.ts');
+const found = import.meta.glob('/src/lib/appSupabase.ts');
 
 export async function backupKey(passphrase: string): Promise<string> {
   const data = new TextEncoder().encode('blunder-radar:' + passphrase.normalize('NFKC').trim());
@@ -17,7 +17,7 @@ export async function backupKey(passphrase: string): Promise<string> {
   return [...new Uint8Array(h)].map(b => b.toString(16).padStart(2, '0')).join('');
 }
 async function client(): Promise<any> {
-  const path = '/src/integrations/supabase/client.ts';
+  const path = '/src/lib/appSupabase.ts';
   if (!found[path]) throw new Error('This build has no Lovable Cloud connection.');
   const mod: any = await found[path]();
   const c = mod.supabase || mod.default; if (!c) throw new Error('The cloud client could not be loaded.');

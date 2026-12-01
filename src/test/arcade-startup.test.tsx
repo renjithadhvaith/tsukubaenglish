@@ -5,7 +5,7 @@ import App from '@/App';
 import { LocksProvider, useLocks } from '@/arcade/lib/locks';
 import { DATA } from '@/arcade/lib/core';
 
-vi.mock('@/integrations/supabase/client', () => {
+vi.mock('@/lib/appSupabase', () => {
   throw new Error('Cloud configuration unavailable');
 });
 

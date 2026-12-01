@@ -1,6 +1,6 @@
 /* Records results for signed-in students (Lovable Cloud). Guests and the teacher are not recorded.
    Events wait in a small queue on the device and are sent when online. */
-const found = import.meta.glob('/src/integrations/supabase/client.ts');
+const found = import.meta.glob('/src/lib/appSupabase.ts');
 let clientP: Promise<any> | null = null;
 export function getClient(): Promise<any> {
   if (!clientP) clientP = (async () => {
