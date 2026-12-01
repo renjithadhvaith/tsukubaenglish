@@ -72,6 +72,22 @@ async function sha(s: string): Promise<string> {
     return Array.from(new Uint8Array(b)).map(x => x.toString(16).padStart(2, '0')).join('');
   } catch { return 'plain:' + s; }
 }
+export const LOCAL_TEACHER_DEFAULT = '000000';
+export const LOCAL_TEACHER_DIGITS = 6;
+export const validTeacherCode = (code: string): boolean => /^[0-9]{6}$/.test(code);
+type TeacherCode = { digits: 6; hash: string };
+async function localTeacherHash(): Promise<string> {
+  const saved = store.get<unknown>('local.teacher', null);
+  if (saved && typeof saved === 'object' && 'digits' in saved && saved.digits === 6 &&
+      'hash' in saved && typeof saved.hash === 'string' &&
+      (/^[a-f0-9]{64}$/.test(saved.hash) || /^plain:[0-9]{6}$/.test(saved.hash))) return saved.hash;
+  // Legacy hashes cannot establish the code's length. Reset those and invalid values.
+  const code = typeof saved === 'string' && validTeacherCode(saved) ? saved : LOCAL_TEACHER_DEFAULT;
+  const hash = await sha(code);
+  store.set('local.teacher', { digits: LOCAL_TEACHER_DIGITS, hash } satisfies TeacherCode);
+  sessionStorage.removeItem('ua.localTeacher');
+  return hash;
+}
 function localRows(): Record<string, LocalRow> {
   const m = store.get<Record<string, LocalRow>>('local.locks', {});
   let changed = false;
@@ -181,6 +197,7 @@ export function LocksProvider({ children }: { children: React.ReactNode }) {
     const c = clientRef.current;
     if (c === undefined) return;
     if (c === null) {
+      await localTeacherHash();
       setRows(localRows()); setOnline(true); setReady(true);
       setTeacher(sessionStorage.getItem('ua.localTeacher') === '1');
       return;
@@ -340,12 +357,16 @@ export function LocksProvider({ children }: { children: React.ReactNode }) {
     endRecovery: () => { try { sessionStorage.removeItem(RECOVERY_KEY); } catch { /* ignore */ } setRecovery(false); },
     localTeacher: async (code: string) => {
       if (awayRef.current || clientRef.current) return false; /* the local teacher code is for local mode only */
-      const saved = store.get<string | null>('local.teacher', null);
-      const ok = saved === null ? code === '0000' : saved === (await sha(code));
+      if (!validTeacherCode(code)) return false;
+      const saved = await localTeacherHash();
+      const ok = saved === (await sha(code));
       if (ok) { sessionStorage.setItem('ua.localTeacher', '1'); setTeacher(true); }
       return ok;
     },
-    setLocalTeacherCode: async (code: string) => { store.set('local.teacher', await sha(code)); },
+    setLocalTeacherCode: async (code: string) => {
+      if (!validTeacherCode(code)) return;
+      store.set('local.teacher', { digits: LOCAL_TEACHER_DIGITS, hash: await sha(code) } satisfies TeacherCode);
+    },
     endLocalTeacher: () => { sessionStorage.removeItem('ua.localTeacher'); setTeacher(false); },
   };
 

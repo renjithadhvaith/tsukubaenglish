@@ -13,3 +13,4 @@
 - Use requiredAt for game-array entries whose existence is guaranteed by game setup; retain strict compiler checks and explicit guards for optional entries.
 - Fall back to device-local locks only when the cloud client cannot initialize; cloud request failures must not replace existing classroom locks with default local codes.
 - App browser connections and bearer attachment use the lazy app-owned client in src/lib/appSupabase.ts, not generated clients; this keeps the external connection independent of managed environment bindings and SSR storage access.
+- Local teacher credentials store a hash with validated digit-count metadata; unversioned hashes reset because their original code length cannot be established.

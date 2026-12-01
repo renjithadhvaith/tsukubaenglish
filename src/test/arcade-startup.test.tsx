@@ -1,12 +1,68 @@
-import { render, screen, waitFor, cleanup, act } from '@testing-library/react';
+import { render, screen, waitFor, cleanup, act, fireEvent } from '@testing-library/react';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import Arcade from '@/arcade/Arcade';
 import App from '@/App';
 import { LocksProvider, useLocks } from '@/arcade/lib/locks';
 import { DATA } from '@/arcade/lib/core';
+import { Keypad } from '@/arcade/components/ui';
 
 vi.mock('@/lib/appSupabase', () => {
   throw new Error('Cloud configuration unavailable');
+});
+
+async function localAuth() {
+  let api: ReturnType<typeof useLocks> | undefined;
+  function Probe() { api = useLocks(); return <span>{api.ready ? 'ready' : 'waiting'}</span>; }
+  render(<LocksProvider><Probe /></LocksProvider>);
+  await screen.findByText('ready');
+  if (!api) throw new Error('Local locks did not initialize');
+  return api.auth;
+}
+
+describe('six-digit local teacher codes', () => {
+  it('uses 000000 for first-time sign-in and refuses 0000', async () => {
+    const auth = await localAuth();
+    expect(await auth.localTeacher('0000')).toBe(false);
+    await act(async () => { expect(await auth.localTeacher('000000')).toBe(true); });
+  });
+
+  it.each(['0000', '12345', '1234567', 'abcdef', 'a'.repeat(64)])('resets incompatible stored code %s to 000000', async saved => {
+    localStorage.setItem('unitarcade.local.teacher', JSON.stringify(saved));
+    const auth = await localAuth();
+    await act(async () => { expect(await auth.localTeacher('000000')).toBe(true); });
+    expect(JSON.parse(localStorage.getItem('unitarcade.local.teacher') || '{}').digits).toBe(6);
+  });
+
+  it('preserves a saved six-digit code and rejects invalid replacements', async () => {
+    localStorage.setItem('unitarcade.local.teacher', JSON.stringify('123456'));
+    const auth = await localAuth();
+    expect(await auth.localTeacher('000000')).toBe(false);
+    await act(async () => { expect(await auth.localTeacher('123456')).toBe(true); });
+    const saved = localStorage.getItem('unitarcade.local.teacher');
+    await auth.setLocalTeacherCode('1234');
+    expect(localStorage.getItem('unitarcade.local.teacher')).toBe(saved);
+    await auth.setLocalTeacherCode('654321');
+    await act(async () => { expect(await auth.localTeacher('654321')).toBe(true); });
+    cleanup();
+    const reloaded = await localAuth();
+    await act(async () => { expect(await reloaded.localTeacher('654321')).toBe(true); });
+  });
+
+  it('submits the teacher keypad only after exactly six digits, including Enter', () => {
+    const onOk = vi.fn();
+    const onChange = vi.fn();
+    const view = render(<Keypad value="0000" onChange={onChange} onOk={onOk} shake={false} len={6} requireComplete />);
+    fireEvent.keyDown(window, { key: 'Enter' });
+    expect(onOk).not.toHaveBeenCalled();
+    view.rerender(<Keypad value="000000" onChange={onChange} onOk={onOk} shake={false} len={6} requireComplete />);
+    fireEvent.keyDown(window, { key: '7' });
+    expect(onChange).not.toHaveBeenCalled();
+    fireEvent.click(screen.getByRole('button', { name: /^OK$/ }));
+    expect(onOk).toHaveBeenCalledTimes(1);
+    view.rerender(<Keypad value="0000000" onChange={onChange} onOk={onOk} shake={false} len={6} requireComplete />);
+    fireEvent.keyDown(window, { key: 'Enter' });
+    expect(onOk).toHaveBeenCalledTimes(1);
+  });
 });
 
 afterEach(() => { cleanup(); localStorage.clear(); sessionStorage.clear(); });

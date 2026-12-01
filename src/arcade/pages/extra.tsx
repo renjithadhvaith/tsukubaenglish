@@ -1,7 +1,7 @@
 import { useEffect, useMemo, useState, type FormEvent } from 'react';
 import { TrophyShelf } from '../components/trophy';
 import { DATA, lockIdFor, resolveUnit, unitLabel, unitsOf } from '../lib/core';
-import { useLocks, EXTRA_LOCKS } from '../lib/locks';
+import { useLocks, EXTRA_LOCKS, LOCAL_TEACHER_DEFAULT, LOCAL_TEACHER_DIGITS, validTeacherCode } from '../lib/locks';
 import { useSettings } from '../lib/settings';
 import { THEMES, getBook, buySticker, rarityOf } from '../lib/rewards';
 import { sfx } from '../lib/sfx';
@@ -245,8 +245,8 @@ export function Teacher() {
     if (!L.cloud) return (
       <section className="u-lock">
         <h1>🔑 Teacher</h1>
-        <p className="u-msg">Lovable Cloud is not connected yet, so codes only work on this device. Enter the teacher code (first time: 0000).</p>
-        <Keypad value={pin} onChange={setPin} shake={shake} onOk={async () => { if (!(await L.auth.localTeacher(pin))) { setShake(true); sfx.bad(); setTimeout(() => setShake(false), 450); setPin(''); } }} />
+        <p className="u-msg">Lovable Cloud is not connected yet, so codes only work on this device. Enter the teacher code (first time: {LOCAL_TEACHER_DEFAULT}).</p>
+        <Keypad value={pin} onChange={setPin} shake={shake} len={LOCAL_TEACHER_DIGITS} requireComplete onOk={async () => { if (!validTeacherCode(pin)) return; if (!(await L.auth.localTeacher(pin))) { setShake(true); sfx.bad(); setTimeout(() => setShake(false), 450); setPin(''); } }} />
       </section>
     );
     if (L.auth.session) return (
@@ -306,7 +306,7 @@ export function Teacher() {
         <label className="u-sel"><input type="checkbox" checked={s.relax} onChange={e => update({ relax: e.target.checked })} /> Relax mode (no timers)</label>
         <label className="u-sel">Volume <input type="range" min={0} max={1} step={0.1} value={s.volume} onChange={e => update({ volume: +e.target.value })} /></label>
         <label className="u-sel">Class size for “Who answers?” <input type="number" min={2} max={45} value={s.classSize} onChange={e => update({ classSize: +e.target.value || 30 })} /></label>
-        {!L.cloud && <div className="u-row left"><input inputMode="numeric" maxLength={6} placeholder="New teacher code (6 numbers)" value={newPin} onChange={e => setNewPin(e.target.value.replace(/\D/g, ''))} /><button className="u-btn" disabled={newPin.length !== 6} onClick={async () => { await L.auth.setLocalTeacherCode(newPin); setNewPin(''); sfx.good(); }}>Change teacher code</button></div>}
+        {!L.cloud && <div className="u-row left"><input inputMode="numeric" maxLength={LOCAL_TEACHER_DIGITS} placeholder="New teacher code (6 numbers)" value={newPin} onChange={e => setNewPin(e.target.value.replace(/\D/g, '').slice(0, LOCAL_TEACHER_DIGITS))} /><button className="u-btn" disabled={!validTeacherCode(newPin)} onClick={async () => { await L.auth.setLocalTeacherCode(newPin); setNewPin(''); sfx.good(); }}>Change teacher code</button></div>}
         <div className="u-row left">{L.cloud ? <button className="u-btn" onClick={() => L.auth.signOut()}>Sign out</button> : <button className="u-btn" onClick={() => L.auth.endLocalTeacher()}>Leave teacher mode</button>}</div>
       </section>
     </div>

@@ -7,3 +7,4 @@
 - [x] quiz-to-github: file pushed to supabase/functions/quiz-to-github/index.ts, deployed as written, GITHUB_TOKEN saved; teacher sign-in read 878 questions and the repo copy matched (unchanged).
 - [x] Fix build break: restore the missing MiniBox export in src/arcade/games/drawmode.tsx (imported by focus.tsx and voicepicker.tsx); build OK, tests pass, remember-open panels verified in Preview.
 - [x] Switch app connection imports to the external app-owned client and verify Teacher email/password login without database or Cloud changes; 10 regression tests pass, preview has no page errors, build OK.
+- [x] Require six-digit local teacher codes and reset incompatible saved codes; browser verifies four digits rejected and 000000 opens Teacher, with no page errors; intentional public quiz-read warning retained without database changes.

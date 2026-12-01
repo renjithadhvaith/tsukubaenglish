@@ -101,15 +101,17 @@ export function Scoreboard({ scores, turn, onTap }: { scores: number[]; turn?: n
   );
 }
 
-export function Keypad({ value, onChange, onOk, shake, len = 6 }: { value: string; onChange: (v: string) => void; onOk: () => void; shake: boolean; len?: number }) {
+export function Keypad({ value, onChange, onOk, shake, len = 6, requireComplete = false }: { value: string; onChange: (v: string) => void; onOk: () => void; shake: boolean; len?: number; requireComplete?: boolean }) {
+  const complete = value.length === len && /^[0-9]+$/.test(value);
+  const submit = () => { if (!requireComplete || complete) onOk(); };
   useKey(e => {
     if (/^[0-9]$/.test(e.key) && value.length < len) onChange(value + e.key);
     else if (e.key === 'Backspace') onChange(value.slice(0, -1));
-    else if (e.key === 'Enter') onOk();
-  }, [value, len]);
+    else if (e.key === 'Enter') submit();
+  }, [value, len, requireComplete]);
   const press = (k: string) => {
     sfx.tick();
-    if (k === '⌫') onChange(value.slice(0, -1)); else if (k === 'OK') onOk(); else if (value.length < len) onChange(value + k);
+    if (k === '⌫') onChange(value.slice(0, -1)); else if (k === 'OK') submit(); else if (value.length < len) onChange(value + k);
   };
   return (
     <div className={'u-keypad' + (shake ? ' u-shake' : '')}>
@@ -118,7 +120,7 @@ export function Keypad({ value, onChange, onOk, shake, len = 6 }: { value: strin
       </div>
       <div className="u-keys">
         {['1', '2', '3', '4', '5', '6', '7', '8', '9', '⌫', '0', 'OK'].map(k => (
-          <button key={k} className={'u-k' + (k === 'OK' ? ' ok' : '')} onClick={() => press(k)} aria-label={k === '⌫' ? 'Delete' : k}>{k}</button>
+          <button key={k} className={'u-k' + (k === 'OK' ? ' ok' : '')} disabled={k === 'OK' && requireComplete && !complete} onClick={() => press(k)} aria-label={k === '⌫' ? 'Delete' : k}>{k}</button>
         ))}
       </div>
     </div>
