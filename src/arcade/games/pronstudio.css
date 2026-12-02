@@ -160,7 +160,7 @@
 .ps-top .ps-h { background: none; padding: 0; color: #fff; font-size: clamp(1.3rem, 3.2vw, 1.9rem); }
 .ps-sub { display: block; font-size: .85rem; opacity: .9; font-weight: 600; }
 .ps-top .ps-pick { border-color: #ffffff88; }
-.ps-top .ps-btn { background: #ffffffee; box-shadow: 0 3px 0 #0002; }
+.ps-top .ps-btn { background: #ffffffee; color: var(--ps-ink); box-shadow: 0 3px 0 #0002; }
 .ps-rooms { gap: 0; background: #ffffffcc; border-radius: 20px; padding: 6px; margin: 10px 0; box-shadow: 0 4px 14px #0001; display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); }
 .ps-rooms button { flex-direction: row; justify-content: center; gap: 6px; background: transparent; box-shadow: none; border-radius: 14px; padding: 8px 6px; text-align: left; min-width: 0; }
 .ps-rooms button.on { background: var(--ps-grad); color: #fff; box-shadow: 0 4px 12px #3a7bd555; }

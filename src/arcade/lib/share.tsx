@@ -89,7 +89,7 @@ async function closeLink(id: string, load: () => void) {
 export function ShareButton({ gid, uid, game, title }: { gid: string; uid: string; game: string; title: string }) {
   const L = useLocks(); const [open, setOpen] = useState(false);
   if (!L.teacher) return null;
-  return <><button className="u-btn sh-btn" onClick={() => setOpen(true)} title="Share this game with students for a short time">🔗 Share</button>
+  return <><button className="u-btn u-sharebtn" onClick={() => setOpen(true)} title="Share this game with students for a short time">🔗 Share</button>
     {open && <ShareDialog gid={gid} uid={uid} game={game} title={title} onClose={() => setOpen(false)} />}</>;
 }
 function ShareDialog({ gid, uid, game, title, onClose }: { gid: string; uid: string; game: string; title: string; onClose: () => void }) {

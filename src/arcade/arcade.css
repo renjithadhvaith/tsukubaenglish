@@ -469,3 +469,5 @@ html.ua-tv .ua-skinmenu{ width:min(26rem, 92vw); }
   html:not(.ua-tv) .u-games > .u-game > p{ grid-area:desc; align-self:start; }
   html:not(.ua-tv) .u-games > .u-game > .u-gmeta{ grid-area:meta; align-self:end; }
 }
+/* 🔗 Share button: its own class (the old "sh-btn" clashed with Schwa Heist's white buttons, so the text vanished) */
+.u-sharebtn{ color:var(--u-ink, #1f2a44)!important; white-space:nowrap; }
