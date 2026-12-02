@@ -23,6 +23,7 @@ import { useLocks } from '../lib/locks';
 import { store } from '../lib/core';
 import { tokens, splitSentences, syllables, parseFix, fixString, KATAKANA, moraCount, ghostRisk, type Tok, type Syl } from '../lib/syllables';
 import { localSets, fetchSets, saveSet, deleteSet, newId, type PronSet } from '../lib/pronsets';
+import { vpPrefetch, vpWarm } from '../lib/voicepack';
 import './pronstudio.css';
 
 const uidNow = () => { try { return window.location.hash.replace(/^#\/?/, '').split('?')[0].split('/')[1] || 'u1'; } catch { return 'u1'; } };
@@ -128,18 +129,18 @@ function Editor({ g, u, init, unitSents, onDone }: { g: string; u: string; init:
 /* ====================================================== 🔢 Beat Count */
 function BeatCount({ set, ctx, look }: { set: PronSet; ctx: GameCtx; look: Look }) {
   const rows = useMemo(() => set.lines.map(l => tokens(l, set.fix)), [set]);
-  const [ans, setAns] = useState<Record<string, number>>({}); const [checked, setChecked] = useState(false);
+  const [ans, setAns] = useState<Record<string, number>>({}); const [checked, setChecked] = useState(false); const [down, setDown] = useState(false);
   const keyOf = (r: number, i: number) => r + ':' + i;
   const all = rows.flatMap((ts, r) => ts.map((t, i) => ({ t, k: keyOf(r, i), r }))).filter(x => x.t.syl);
   const done = all.filter(x => ans[x.k]).length;
   const right = all.filter(x => ans[x.k] === x.t.syl.n).length;
-  const tap = (k: string) => { if (checked) return; sfx.tap ? sfx.tap() : sfx.coin(); setAns(a => ({ ...a, [k]: ((a[k] || 0) % 6) + 1 })); };
+  const tap = (k: string) => { if (checked) return; sfx.tap ? sfx.tap() : sfx.coin(); setAns(a => { const v = a[k] || 0; const n = down ? Math.max(0, v - 1) : (v % 6) + 1; const o = { ...a }; if (n) o[k] = n; else delete o[k]; return o; }); };
   const check = () => { setChecked(true); all.forEach(x => ctx.record(x.t.word.toLowerCase(), ans[x.k] === x.t.syl.n)); right === all.length ? sfx.win() : sfx.good(); };
   const missed = all.filter(x => checked && ans[x.k] !== x.t.syl.n);
   const hidden: Look = { ...look, style: 'dot', stress: false, rhythm: false, traps: false };
   return (
     <div className="ps-card">
-      <p className="ps-q">How many beats (syllables) in each word? <b>Tap a word</b> to count up: 1 → 2 → 3… <span lang="ja">それぞれの単語は何拍？ タップして数えよう。</span></p>
+      <p className="ps-q">How many beats (syllables) in each word? <b>Tap a word</b> to count up: 1 → 2 → 3… (➖ to count down) <span lang="ja">それぞれの単語は何拍？ タップして数えよう。</span></p>
       {rows.map((ts, r) => (
         <div key={r} className="ps-line">
           <button type="button" className="ps-play" onClick={() => speakLine(set.lines[r])}>🔊</button>
@@ -158,6 +159,10 @@ function BeatCount({ set, ctx, look }: { set: PronSet; ctx: GameCtx; look: Look 
           {checked && <span className="ps-linescore">{ts.filter((t, i) => t.syl && ans[keyOf(r, i)] === t.syl.n).length}/{ts.filter(t => t.syl).length}</span>}
         </div>
       ))}
+      {!checked && <div className="ps-row">
+        <button type="button" className={'ps-tog' + (down ? ' on' : '')} onClick={() => setDown(!down)}>{down ? '➖ Counting down (tap to go back to ➕)' : '➖ Count down / undo'}</button>
+        <button type="button" className="ps-btn" disabled={!done} onClick={() => { setAns({}); setDown(false); }}>↺ Reset all</button>
+      </div>}
       {!checked ? <div className="ps-row"><span className="ps-small">{done} / {all.length} words counted</span><button type="button" className="ps-btn ps-main" disabled={done < all.length} onClick={check}>✓ Check all</button>{done < all.length && <button type="button" className="ps-btn" onClick={() => setAns(Object.fromEntries(all.map(x => [x.k, ans[x.k] || 1])))}>Fill the rest with 1</button>}</div>
         : <div className="ps-result">
           <div className="ps-big">{right} / {all.length}</div>
@@ -252,7 +257,8 @@ export const MARKS = [
 ];
 type Tally = Record<string, Record<string, number>>; // "line:word" → mark → count
 type Round = { speaker: string; tally: Tally; votes: Record<string, number>; stars: string; wish: string; names: string; at: number };
-const emptyRound = (): Round => ({ speaker: '', tally: {}, votes: {}, stars: '', wish: '', names: '', at: Date.now() });
+const WHOLE = 'Whole class 全員';
+const emptyRound = (): Round => ({ speaker: WHOLE, tally: {}, votes: {}, stars: '', wish: '', names: '', at: Date.now() });
 export function topWords(set: PronSet, tally: Tally, n = 3) {
   const words = set.lines.map(l => tokens(l, set.fix));
   return Object.entries(tally).map(([k, m]) => { const [r, i] = k.split(':').map(Number); const sum = Object.values(m).reduce((a, b) => a + b, 0); return { k, word: words[r]?.[i]?.word || '?', sum, m }; }).filter(x => x.sum > 0).sort((a, b) => b.sum - a.sum).slice(0, n);
@@ -261,7 +267,7 @@ function PeerListen({ set, ctx }: { set: PronSet; ctx: GameCtx }) {
   const skey = 'pron.peer.' + set.g + '.' + set.u + '.' + set.id;
   const [rounds, setRounds] = useState<Round[]>(() => { const r = store.get<Round[]>(skey, []); return Array.isArray(r) && r.length ? r : [emptyRound()]; });
   const [cur, setCur] = useState(() => Math.max(0, rounds.length - 1));
-  const [mark, setMark] = useState('miss'); const [undo, setUndo] = useState(false); const [stage, setStage] = useState<'who' | 'listen' | 'talk'>(() => (rounds[rounds.length - 1]?.speaker ? 'listen' : 'who'));
+  const [mark, setMark] = useState('miss'); const [undo, setUndo] = useState(false); const [stage, setStage] = useState<'who' | 'listen' | 'talk'>('who');
   useEffect(() => { store.set(skey, rounds); }, [rounds]); // eslint-disable-line
   const R = rounds[cur] || emptyRound();
   const upd = (p: Partial<Round>) => setRounds(rs => rs.map((x, i) => (i === cur ? { ...x, ...p } : x)));
@@ -275,9 +281,13 @@ function PeerListen({ set, ctx }: { set: PronSet; ctx: GameCtx }) {
   if (stage === 'who') return (
     <div className="ps-card ps-center">
       <h3>👂 Peer Listen</h3>
-      <p className="ps-lead">One student reads the sentences. Everyone else listens and <b>taps each word that was missed or changed</b>. Tap again when another listener heard it too: 1, 2, 3… <span lang="ja">聞き手は、言えていなかった単語をタップ。ほかの人も気づいたらもう一度タップ！</span></p>
+      <p className="ps-lead">The whole class (or one student) reads the sentences. Everyone else listens and <b>taps each word that was missed or changed</b>. Tap again when another listener heard it too: 1, 2, 3… <span lang="ja">聞き手は、言えていなかった単語をタップ。ほかの人も気づいたらもう一度タップ！</span></p>
       <p className="ps-small">Listen for <b>being understood</b> first, not a perfect accent. 「伝わるか」がいちばん大事。</p>
-      <label className="ps-lab">Speaker (name or number) <input value={R.speaker} onChange={e => upd({ speaker: e.target.value })} placeholder="e.g. No. 12 Haruto" /></label>
+      <div className="ps-lab">Speaker <span className="ps-seg" style={{ marginLeft: 8 }}>
+        <button type="button" className={R.speaker === WHOLE ? 'on' : ''} onClick={() => upd({ speaker: WHOLE })}>👥 Whole class</button>
+        <button type="button" className={R.speaker !== WHOLE ? 'on' : ''} onClick={() => upd({ speaker: R.speaker === WHOLE ? '' : R.speaker })}>🙋 One student</button></span>
+        {R.speaker !== WHOLE && <input value={R.speaker} onChange={e => upd({ speaker: e.target.value })} placeholder="Name or number, e.g. No. 12 Haruto" autoFocus />}
+      </div>
       <label className="ps-lab">Listeners <input value={R.names} onChange={e => upd({ names: e.target.value })} placeholder="e.g. Group 3: Yui, Ren, Sota" /></label>
       <button type="button" className="ps-btn ps-main" disabled={!R.speaker.trim()} onClick={() => setStage('listen')}>▶ Start listening</button>
     </div>
@@ -376,6 +386,7 @@ export function PronStudio({ ctx }: { ctx: GameCtx }) {
   const fallback: PronSet | null = unitSents.length ? { id: '_unit', g, u, title: 'This unit’s key sentences', lines: unitSents.slice(0, 5), fix: {}, at: 0 } : null;
   const list = sets.length ? sets : fallback ? [fallback] : [];
   const set = list.find(s => s.id === cur) || list[list.length - 1] || null;
+  useEffect(() => { if (!set) return; try { const w = [...set.lines, ...set.lines.flatMap(l => tokens(l, set.fix).map(t => t.word).filter(Boolean))]; vpPrefetch(w); vpWarm(w); } catch { /* ignore */ } }, [set?.id, set?.at]); // eslint-disable-line
 
   if (editing) return <div className="ps-wrap"><Editor g={g} u={u} init={editing === 'new' ? null : editing} unitSents={unitSents} onDone={(s, m) => { setEditing(null); if (m) setMsg(m); if (s) { setSets(localSets(g, u)); setCur(s.id); store.set('pron.cur.' + g + u, s.id); } }} /></div>;
   return (

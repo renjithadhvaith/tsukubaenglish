@@ -53,6 +53,18 @@ describe('🗣️ Studio', () => {
     expect(screen.getByText(/correct beat counts/)).toBeInTheDocument();
     expect(c.record).toHaveBeenCalled();
   });
+  it('beat count can count down and reset; peer listen starts with the whole class', () => {
+    window.location.hash = '#/g7/u3/pron';
+    render(<PronStudio ctx={ctx()} />);
+    fireEvent.click(screen.getByText(/Beat Count/));
+    const w = document.querySelectorAll('.ps-count')[0];
+    fireEvent.click(w); fireEvent.click(w); expect(w.textContent).toContain('2');
+    fireEvent.click(screen.getByText(/Count down/)); fireEvent.click(w); expect(w.textContent).toContain('1');
+    fireEvent.click(screen.getByText(/Reset all/)); expect(w.textContent).toContain('?');
+    fireEvent.click(screen.getByText(/Peer Listen/));
+    expect(screen.getByText(/Whole class/).className).toContain('on');
+    expect(screen.getByText(/Start listening/)).not.toBeDisabled();
+  });
   it('report lists taps and fix-first words', () => {
     const set = { id: 'a', g: 'g7', u: 'u3', title: 'T', lines: ['I played tennis.'], fix: {}, at: 0 };
     const rounds = [{ speaker: 'No. 5', tally: { '0:1': { ends: 2 } }, votes: { '😀': 3 }, stars: 'Clear voice', wish: 'played', names: 'Yui', at: 0 }];

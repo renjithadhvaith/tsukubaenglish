@@ -12,6 +12,9 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
 import type { GameCtx } from './types';
 import { say, stopSpeech } from '../lib/speech';
+import { vpPrefetch, vpWarm } from '../lib/voicepack';
+/** load the American voice clips while the intro screen is showing, so the first tap plays at once */
+function useWarm(words: string[]) { useEffect(() => { try { vpPrefetch(words); vpWarm(words); } catch { /* ignore */ } try { window.speechSynthesis?.getVoices?.(); } catch { /* ignore */ } }, []); } // eslint-disable-line react-hooks/exhaustive-deps
 import { sfx } from '../lib/sfx';
 import { moraCount, syllables } from '../lib/syllables';
 import './pronstudio.css';
@@ -22,7 +25,7 @@ function useTimers() { const t = useRef<any[]>([]); useEffect(() => () => t.curr
 export function sayJa(kata: string, romaji: string) {
   try {
     const ss = window.speechSynthesis; const v = ss?.getVoices?.().find(x => /^ja/i.test(x.lang));
-    if (ss && v) { stopSpeech(); ss.cancel(); const u = new SpeechSynthesisUtterance(kata); u.voice = v; u.lang = v.lang; ss.speak(u); return; }
+    if (ss && v) { stopSpeech(); if (ss.speaking || ss.pending) ss.cancel(); const u = new SpeechSynthesisUtterance(kata); u.voice = v; u.lang = v.lang; ss.speak(u); return; }
   } catch { /* ignore */ }
   say(romaji);
 }
@@ -56,6 +59,7 @@ export function ghostTiles(g: string): { c: string; ghost: boolean }[] {
 }
 export function GhostBusters({ ctx }: { ctx: GameCtx }) {
   const rounds = useMemo(() => shuffle(GHOSTS).slice(0, 8), []);
+  useWarm(rounds.map(r => r.w));
   const [stage, setStage] = useState<'intro' | 'play' | 'end'>('intro');
   const [i, setI] = useState(0); const [busted, setBusted] = useState<Set<number>>(new Set()); const [oops, setOops] = useState(-1); const [miss, setMiss] = useState(0); const [score, setScore] = useState(0);
   const later = useTimers();
@@ -112,6 +116,7 @@ export const CUSTOMS: { en: string; k: string; ro: string; syl: string; e: strin
 ];
 export function KatakanaCustoms({ ctx }: { ctx: GameCtx }) {
   const rounds = useMemo(() => shuffle(CUSTOMS).slice(0, 8).map(c => ({ c, engFirst: Math.random() < .5 })), []);
+  useWarm(rounds.map(r => r.c.en));
   const [stage, setStage] = useState<'intro' | 'play' | 'end'>('intro');
   const [i, setI] = useState(0); const [sel, setSel] = useState(-1); const [stamped, setStamped] = useState(false); const [score, setScore] = useState(0);
   const r = rounds[i];
@@ -181,6 +186,7 @@ export function sushiRounds(n = 10) {
 }
 export function SushiTrain({ ctx }: { ctx: GameCtx }) {
   const rounds = useMemo(() => sushiRounds(10), []);
+  useWarm(['sea', 'she', ...rounds.flatMap(r => [r.p.a, r.p.b])]);
   const [stage, setStage] = useState<'intro' | 'play' | 'end'>('intro');
   const [i, setI] = useState(0); const [pick, setPick] = useState(''); const [score, setScore] = useState(0);
   const later = useTimers(); const r = rounds[i];
