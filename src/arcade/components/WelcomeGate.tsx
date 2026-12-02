@@ -37,12 +37,12 @@ export function WelcomeGate({ onEnter }: { onEnter: () => void }) {
     <div className={'wg' + (leaving ? ' out' : '')} style={{ '--acc': accent }} onKeyDown={onKey} role="dialog" aria-label="Welcome — Word of the Day">
       <div className="wg-bg" aria-hidden="true"><i className="s1" /><i className="s2" /><i className="s3" /><i className="s4" /><i className="s5" /><i className="s6" /></div>
       <div className="wg-inner">
-        <header className="wg-top"><span className="wg-chip">🎞️ WORD OF THE DAY · <span lang="ja">今日の単語</span></span><span className="wg-count">{MATCH_SETS.length} words · real museum treasures</span></header>
+        <header className="wg-top"><span className="wg-chip">🎞️ WORD OF THE DAY · <span lang="ja">今日の単語</span></span></header>
         <div className="wg-main">
           <div className="wg-stagewrap">
             <button className="wg-arrow l" onClick={() => setSi(s => s - 1)} aria-label="Previous word">‹</button>
             <button className="wg-stage" onClick={() => speak(set.w)} aria-label={'Hear the word ' + set.w}>
-              {prev && <img className="wg-prev" src={mcUrl(prev.f, 400)} alt="" draggable={false} style={frameStyle(prev, .74)} />}
+              {prev && <img key={"p" + pk + "-" + i} className="wg-prev" src={mcUrl(prev.f, 400)} alt="" draggable={false} style={frameStyle(prev, .74)} />}
               {it ? <img key={set.w + k + '-' + i} src={mcUrl(it.f, 400)} alt="" draggable={false} style={{ ...frameStyle(it, .74), animation: still ? 'none' : undefined }} />
                 : <span className="wg-emoji">{set.e}</span>}
               <span className="wg-tap"><svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true"><path d="M4 9h4l5-4v14l-5-4H4z" fill="currentColor"/><path d="M16 8.5a5 5 0 0 1 0 7M18.5 6a8.5 8.5 0 0 1 0 12" stroke="currentColor" stroke-width="2" fill="none" stroke-linecap="round"/></svg>tap to hear</span>

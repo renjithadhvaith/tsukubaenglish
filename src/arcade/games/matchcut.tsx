@@ -8,7 +8,7 @@
    After each round: Time Travel — every object with its age ("This cat is from Egypt. It is 2,600 years old!"). */
 import { useEffect, useMemo, useRef, useState } from 'react';
 import type { GameCtx } from './types';
-import { say } from '../lib/speech';
+import { say, speakLine } from '../lib/speech';
 import { sfx } from '../lib/sfx';
 import { confetti } from '../components/ui';
 import { MATCH_SETS, mcUrl, mcPage, frameStyle, type MCSet } from '../data/matchcut';
@@ -17,6 +17,7 @@ import './matchcut.css';
 function shuffle<T>(a: T[]): T[] { const b = a.slice(); for (let i = b.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [b[i], b[j]] = [b[j], b[i]]; } return b; }
 const NUM = ['zero', 'one', 'two', 'three', 'four', 'five', 'six', 'seven', 'eight', 'nine', 'ten', 'eleven', 'twelve'];
 export const plural = (w: string, n: number) => (n === 1 ? w : w + (/(s|x|ch|sh)$/.test(w) ? 'es' : 's'));
+export const aN = (w: string) => (/^[aeiou]/.test(w) ? 'an ' : 'a ') + w;
 export const thereAre = (w: string, n: number) => (n === 1 ? `There is one ${w}.` : `There are ${NUM[n] || n} ${plural(w, n)}.`);
 function preload(urls: string[]) { urls.forEach(u => { const i = new Image(); i.src = u; }); }
 
@@ -74,15 +75,15 @@ export function MatchCut({ ctx }: { ctx: GameCtx }) {
     if (picked) return; setPicked(w); clearTimeout(timer.current); const ok = w === set.w; ctx.record(set.w, ok); setTotal(t => t + 1);
     const pts = ok ? Math.max(20, 120 - Math.min(f, 10) * 10) : 0; setGain(pts);
     if (ok) { setScore(s => s + pts); sfx.win(); confetti(40); } else sfx.bad();
-    setPhase('reveal'); setTimeout(() => say(`It’s a ${set.w}!`), 300);
+    setPhase('reveal'); setTimeout(() => say(`It’s ${aN(set.w)}!`), 300);
   };
   const stop = () => {
     if (picked || phase !== 'play') return; clearTimeout(timer.current); const on = f === imp.at || f === imp.at + 1; // a little grace after the cut
     setPicked(on ? 'hit' : f < imp.at ? 'early' : 'late'); ctx.record(imp.o.w, on); setTotal(t => t + 1);
     if (on) { const pts = f === imp.at ? 120 : 80; setGain(pts); setScore(s => s + pts); sfx.win(); confetti(40); } else sfx.bad();
-    setPhase('reveal'); setTimeout(() => say(`That was a ${imp.o.w}, not a ${set.w}!`), 300);
+    setPhase('reveal'); setTimeout(() => say(`That was ${aN(imp.o.w)}!`), 300);
   };
-  const checkBeat = () => { const ok = askA === beat.a && askB === beat.b; ctx.record(set.w, ok); setTotal(t => t + 1); setPicked(ok ? 'hit' : 'miss'); if (ok) { setScore(s => s + 100); setGain(100); sfx.win(); confetti(50); } else { setGain(0); sfx.bad(); } setPhase('reveal'); setTimeout(() => say(thereAre(set.w, beat.a) + ' ' + thereAre(beat.o.w, beat.b)), 300); };
+  const checkBeat = () => { const ok = askA === beat.a && askB === beat.b; ctx.record(set.w, ok); setTotal(t => t + 1); setPicked(ok ? 'hit' : 'miss'); if (ok) { setScore(s => s + 100); setGain(100); sfx.win(); confetti(50); } else { setGain(0); sfx.bad(); } setPhase('reveal'); setTimeout(() => speakLine(thereAre(set.w, beat.a), undefined, { onEnd: () => alive.current && say(thereAre(beat.o.w, beat.b)) }), 300); };
 
   if (mode === 'menu') return (
     <div className="mc-wrap"><div className="mc-card0">
@@ -127,8 +128,8 @@ export function MatchCut({ ctx }: { ctx: GameCtx }) {
       </div>}
       {mode === 'mystery' && phase === 'answer' && <p className="mc-q">Time’s up! Guess now. <span lang="ja">さあ、答えて！</span></p>}
       {phase === 'reveal' && <div className="mc-reveal">
-        {mode === 'mystery' && <p className="mc-big">{picked === set.w ? '🎉' : '🙈'} It’s a <b>{set.w}</b>! {set.e}</p>}
-        {mode === 'imposter' && <p className="mc-big">{picked === 'hit' ? '🕵️ Caught it!' : picked === 'early' ? '⏪ Too early!' : '⏩ Too late!'} That was a <b>{imp.o.w}</b> {imp.o.e}, not a {set.w}!</p>}
+        {mode === 'mystery' && <p className="mc-big">{picked === set.w ? '🎉' : '🙈'} It’s {aN(set.w).split(' ')[0]} <b>{set.w}</b>! {set.e}</p>}
+        {mode === 'imposter' && <p className="mc-big">{picked === 'hit' ? '🕵️ Caught it!' : picked === 'early' ? '⏪ Too early!' : '⏩ Too late!'} That was {aN(imp.o.w).split(' ')[0]} <b>{imp.o.w}</b> {imp.o.e}, not {aN(set.w)}!</p>}
         {mode === 'beat' && <p className="mc-big">{picked === 'hit' ? '🎯 Perfect count!' : '🤔 Not quite.'} {thereAre(set.w, beat.a)} {thereAre(beat.o.w, beat.b)}</p>}
         <TimeTravel set={mode === 'imposter' ? imp.o : set} />
         <button className="mc-go" onClick={next}>Next cut ➜</button>
