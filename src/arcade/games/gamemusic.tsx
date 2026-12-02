@@ -119,7 +119,7 @@ export const GAME_TUNE = {
   /* 🔉 Sounds tab: gentle, quiet tunes under careful listening */
   vgarden: 'beach', pairs: 'puzzle', mouth: 'puzzle', stress: 'festival', beats: 'festival', mochi: 'beach',
   tongue: 'puzzle', air: 'puzzle', ninja: 'sneaky', puff: 'bubbles', bottles: 'winter', ghost: 'sneaky',
-  robot: 'space', shift: 'puzzle', heartbeat: 'beach', onsetrime: 'space', flutter: 'beach', pron: 'beach', chintap: 'space', echorunner: 'sneaky', directions: 'beach', ghostbust: 'sneaky', customs: 'puzzle', sushi: 'beach', statue: 'puzzle', dominoes: 'puzzle', roots: 'beach', buildtree: 'beach', bugzoo: 'sneaky', bughunt: 'sneaky', tomstreet: 'sneaky', detective: 'sneaky', timetrain: 'space', politemeter: 'puzzle', doer: 'sneaky', courier: 'beach', soundlab: 'space',
+  robot: 'space', shift: 'puzzle', heartbeat: 'beach', onsetrime: 'space', flutter: 'beach', pron: 'beach', chintap: 'space', echorunner: 'sneaky', oops: 'puzzle', directions: 'beach', ghostbust: 'sneaky', customs: 'puzzle', sushi: 'beach', statue: 'puzzle', dominoes: 'puzzle', roots: 'beach', buildtree: 'beach', bugzoo: 'sneaky', bughunt: 'sneaky', tomstreet: 'sneaky', detective: 'sneaky', timetrain: 'space', politemeter: 'puzzle', doer: 'sneaky', courier: 'beach', soundlab: 'space',
 };
 const TAB_TUNE = { 'Warm up': 'sunny', 'Listen': 'sunny', 'Sounds': 'puzzle', 'Speak': 'beach', 'Read & Write': 'puzzle', 'Sentences': 'sunny', 'Think!': 'puzzle', 'Team': 'hero', 'Activities': 'sunny', 'Fun': 'race' };
 export function tuneFor(game, tab) {

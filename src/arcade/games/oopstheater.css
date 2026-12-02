@@ -1,0 +1,76 @@
+/* 🎭 Oops! Theater — scoped under .ot-wrap */
+.ot-wrap { --ink: #1f2a44; --velvet: #9b1c31; --gold: #ffcf4d; max-width: 900px; margin: 0 auto; padding: 8px; color: var(--ink); }
+:where(.ot-wrap) button { font: inherit; cursor: pointer; color: inherit; }
+.ot-card { background: #fffdf7; border-radius: 26px; padding: 18px; box-shadow: 0 12px 34px #0002; border: 4px solid #3b1d1d; }
+.ot-center { text-align: center; }
+.ot-marquee { text-align: center; font-weight: 900; font-size: clamp(1.6rem, 5vw, 2.6rem); letter-spacing: .06em; color: var(--gold); background: radial-gradient(circle at 50% 0, #c0392b, #5c0f1d); border-radius: 18px; padding: 10px; text-shadow: 0 3px 0 #3b0a12; box-shadow: inset 0 0 0 4px var(--gold), inset 0 0 0 7px #5c0f1d, inset 0 0 0 9px var(--gold); position: relative; }
+.ot-marquee::before, .ot-marquee::after { content: '● ● ● ● ● ● ● ●'; display: block; font-size: .35em; letter-spacing: .6em; color: #fff3bf; animation: ot-bulbs 1s steps(2) infinite; }
+.ot-marquee span { display: block; font-size: .45em; color: #fff; }
+.ot-lead { text-align: center; font-size: 1.05rem; margin: 12px 0; }
+.ot-sets { display: flex; flex-wrap: wrap; gap: 8px; justify-content: center; }
+.ot-set { border: 3px solid var(--ink); background: #fff; border-radius: 16px; padding: 6px 12px; display: flex; flex-direction: column; align-items: center; min-width: 92px; opacity: .55; }
+.ot-set.on { opacity: 1; background: #fff3bf; box-shadow: 0 4px 0 var(--ink); }
+.ot-set small { opacity: .7; } .ot-set span { font-size: .72rem; opacity: .7; }
+.ot-modes { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 12px; margin-top: 14px; }
+.ot-mode { border: 0; border-radius: 22px; padding: 16px; color: #fff; background: linear-gradient(135deg, #845ef7, #5f3dc4); box-shadow: 0 6px 0 #3b2a7a; display: flex; flex-direction: column; align-items: center; gap: 4px; text-align: center; }
+.ot-mode.duel { background: linear-gradient(135deg, #ff6b6b, #c92a2a); box-shadow: 0 6px 0 #7a0f0f; }
+.ot-mode span { font-size: 2.6rem; } .ot-mode b { font-size: 1.25rem; } .ot-mode small { opacity: .9; }
+.ot-mode:active { transform: translateY(5px); box-shadow: none; }
+.ot-hud { display: flex; flex-wrap: wrap; gap: 8px; justify-content: center; margin-bottom: 8px; }
+.ot-hud span { background: #fff; border: 3px solid var(--ink); border-radius: 999px; padding: 2px 12px; font-weight: 900; }
+.ot-sup { background: #e7f5ff !important; }
+.ot-speaker { font-size: 3rem; display: inline-flex; flex-direction: column; align-items: center; animation: ot-talk .25s ease-in-out 6 alternate; }
+.ot-speaker span { font-size: .8rem; font-weight: 800; }
+.ot-play { display: block; margin: 6px auto; border: 0; border-radius: 999px; padding: 12px 24px; font-weight: 900; font-size: 1.1rem; color: #fff; background: linear-gradient(180deg, #4dabf7, #1971c2); box-shadow: 0 5px 0 #0b4a85; }
+.ot-q { font-size: clamp(1.05rem, 2.8vw, 1.35rem); margin: 6px 0; }
+.ot-choices { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 12px; margin: 8px 0; }
+.ot-choice { border: 4px solid var(--ink); background: #fff; border-radius: 22px; padding: 8px; display: flex; flex-direction: column; gap: 6px; align-items: center; box-shadow: 0 6px 0 var(--ink); transition: transform .15s; }
+.ot-choice:hover { transform: translateY(-3px); }
+.ot-choice b { font-size: 1.5rem; } .ot-choice small { opacity: .8; }
+.ot-choice.ok { border-color: #2e9e5b; box-shadow: 0 6px 0 #2e9e5b, 0 0 24px #51cf6699; }
+.ot-choice.no { border-color: #e03131; box-shadow: 0 6px 0 #e03131; }
+.ot-choice.dim { opacity: .6; }
+.ot-hint { display: inline-block; font-size: 1.1em; animation: ot-wiggle 1.2s ease-in-out infinite; }
+/* the little stage */
+.ot-stage { position: relative; width: 100%; aspect-ratio: 16 / 10; border-radius: 16px; overflow: hidden; background: radial-gradient(ellipse at 50% 110%, #ffe8a3 0 18%, transparent 19%), linear-gradient(#2b1640, #4a2560 70%, #6b3b1f 70%, #3d2210); }
+.ot-stage::after { content: ''; position: absolute; inset: 0; background: radial-gradient(circle at 50% 30%, #fff8 0, transparent 45%); opacity: 0; transition: opacity .5s; pointer-events: none; }
+.ot-stage.play::after { opacity: 1; }
+.ot-curtain { position: absolute; top: 0; bottom: 0; width: 52%; background: repeating-linear-gradient(90deg, #8b1a2b 0 14px, #b0263b 14px 28px); z-index: 3; transition: transform .9s cubic-bezier(.6, .1, .3, 1); box-shadow: inset 0 -10px 0 #5c0f1d; }
+.ot-curtain.l { left: 0; transform: translateX(-62%); } .ot-curtain.r { right: 0; transform: translateX(62%); }
+.ot-stage:not(.play) .ot-curtain.l { transform: translateX(-80%); } .ot-stage:not(.play) .ot-curtain.r { transform: translateX(80%); }
+.ot-stage.play .ot-curtain.l { animation: ot-openL 1s both; } .ot-stage.play .ot-curtain.r { animation: ot-openR 1s both; }
+.ot-layers { position: absolute; inset: 0; z-index: 2; }
+.ot-l { position: absolute; bottom: 24%; font-size: clamp(2rem, 7vw, 3.4rem); transform-origin: 50% 100%; filter: drop-shadow(0 6px 4px #0006); }
+.ot-l.rise { animation: ot-rise 1.2s cubic-bezier(.3, 1.6, .5, 1) both; } .ot-l.fall { animation: ot-fall .9s cubic-bezier(.5, 0, .7, 1.4) both; }
+.ot-l.zoom { animation: ot-zoom .8s cubic-bezier(.3, 1.6, .5, 1) both; } .ot-l.shake { animation: ot-shake .3s 6 both; }
+.ot-l.float { animation: ot-float 1.6s ease-in-out infinite alternate both; } .ot-l.spin { animation: ot-spin 1.2s linear infinite both; }
+.ot-l.run { animation: ot-run 1.6s ease-in-out infinite alternate both; } .ot-l.splash { animation: ot-splash 1s ease-out infinite both; }
+.ot-l.grow { animation: ot-grow 1s cubic-bezier(.3, 1.6, .5, 1) both; } .ot-l.wobble { animation: ot-wobble 1s ease-in-out infinite both; }
+.ot-l.fly { animation: ot-fly 1.8s ease-in-out infinite both; } .ot-l.sink { animation: ot-sink 1.8s ease-in both; }
+.ot-say { font-size: 1.25rem; font-weight: 900; margin: 6px 0; }
+.ot-small { font-size: .9rem; opacity: .85; }
+.ot-row { display: flex; gap: 8px; justify-content: center; flex-wrap: wrap; margin-top: 8px; }
+.ot-btn { border: 3px solid var(--ink); background: #fff; border-radius: 999px; padding: 8px 14px; font-weight: 800; }
+.ot-go { border: 0; border-radius: 999px; padding: 12px 24px; font-weight: 900; font-size: 1.1rem; background: linear-gradient(180deg, #ffd43b, #fab005); box-shadow: 0 5px 0 #c98a00; }
+.ot-go:active { transform: translateY(4px); box-shadow: 0 1px 0 #c98a00; }
+.ot-line { font-size: clamp(1.4rem, 4vw, 2rem); font-weight: 900; margin: 8px 0; }
+.ot-secret .ot-stage { max-width: 460px; margin: 0 auto; }
+.ot-pass { padding: 30px 0; }
+@keyframes ot-bulbs { 50% { color: #ffcf4d; } }
+@keyframes ot-talk { to { transform: translateY(-4px) rotate(3deg); } }
+@keyframes ot-wiggle { 50% { transform: rotate(12deg) scale(1.15); } }
+@keyframes ot-openL { from { transform: translateX(0); } to { transform: translateX(-92%); } }
+@keyframes ot-openR { from { transform: translateX(0); } to { transform: translateX(92%); } }
+@keyframes ot-rise { from { transform: translateY(120%) scale(.4); opacity: 0; } 70% { transform: translateY(-20%) scale(1.5); } to { transform: translateY(-10%) scale(1.35); opacity: 1; } }
+@keyframes ot-fall { from { transform: translateY(-260%) rotate(-40deg); } to { transform: none; } }
+@keyframes ot-zoom { from { transform: scale(0); } to { transform: scale(1.2); } }
+@keyframes ot-shake { 25% { transform: translateX(-8px) rotate(-6deg); } 75% { transform: translateX(8px) rotate(6deg); } }
+@keyframes ot-float { to { transform: translateY(-12px); } }
+@keyframes ot-spin { to { transform: rotate(360deg); } }
+@keyframes ot-run { from { transform: translateX(-40px) scaleX(-1); } to { transform: translateX(40px); } }
+@keyframes ot-splash { from { transform: translateY(0) scale(.6); opacity: 1; } to { transform: translateY(-70px) scale(1.4); opacity: 0; } }
+@keyframes ot-grow { from { transform: scale(.2); } to { transform: scale(1.25); } }
+@keyframes ot-wobble { 50% { transform: rotate(-10deg) translateY(-4px); } }
+@keyframes ot-fly { 0% { transform: translate(0, 0); } 33% { transform: translate(40px, -50px) rotate(20deg); } 66% { transform: translate(-30px, -80px) rotate(-20deg); } 100% { transform: translate(0, 0); } }
+@keyframes ot-sink { to { transform: translateY(90%) rotate(25deg); opacity: .3; } }
+@media (prefers-reduced-motion: reduce) { .ot-wrap * { animation-duration: .01ms !important; animation-iteration-count: 1 !important; } }
