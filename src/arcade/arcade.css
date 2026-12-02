@@ -459,3 +459,13 @@ html.ua-home .ua-pstrip-tile{ background:var(--ua-tilebg); }
 .ua-skinopt:hover{ border-color:color-mix(in srgb, var(--u-ink) 30%, transparent); }
 .ua-skinopt[aria-checked="true"]{ border-color:#4C6EF5; background:color-mix(in srgb, #4C6EF5 18%, var(--u-card)); }
 html.ua-tv .ua-skinmenu{ width:min(26rem, 92vw); }
+/* 💻 Dec 2026: on laptops the unit game cards came out uneven (icon floating mid-card, title alone at the top,
+   description squeezed). From 700px up (not TV mode): icon + title as a header row, description full width under it,
+   stars/modes pinned to the bottom, so every card in a row lines up. Phones and the TV keep their layout. */
+@media (min-width:700px){
+  html:not(.ua-tv) .u-games > .u-game{ grid-template-columns:auto 1fr; grid-template-rows:auto 1fr auto; grid-template-areas:"icon title" "desc desc" "meta meta"; align-items:center; align-content:start; row-gap:.6rem; }
+  html:not(.ua-tv) .u-games > .u-game > .u-ge{ grid-area:icon; grid-row:auto; width:3.6rem; height:3.6rem; font-size:2.3rem; }
+  html:not(.ua-tv) .u-games > .u-game > h3{ grid-area:title; margin:0; align-self:center; }
+  html:not(.ua-tv) .u-games > .u-game > p{ grid-area:desc; align-self:start; }
+  html:not(.ua-tv) .u-games > .u-game > .u-gmeta{ grid-area:meta; align-self:end; }
+}

@@ -1,6 +1,6 @@
 /* 🧭 Monkey Directions — living town. Everything scoped under .md-wrap. */
 .md-wrap { --md-ink: #1f2a44; display: flex; flex-direction: column; align-items: center; gap: .5rem; padding: .3rem 0 1rem; color: var(--md-ink); }
-.md-wrap button { font: inherit; cursor: pointer; color: inherit; }
+:where(.md-wrap) button { font: inherit; cursor: pointer; color: inherit; }
 .md-hud { display: flex; gap: .5rem; flex-wrap: wrap; justify-content: center; }
 .md-chip { background: #ffffffe6; border: 3px solid var(--md-ink); border-radius: 999px; padding: .15rem .8rem; font-weight: 800; box-shadow: 0 3px 0 var(--md-ink); }
 .md-score { background: #fff3bf; }
@@ -12,7 +12,7 @@
 .md-mode:active { transform: translateY(3px); box-shadow: none; }
 .md-mode:disabled { opacity: .6; cursor: default; }
 /* world + ring road with traffic */
-.md-world { width: min(94vw, 58vh, 36rem); display: flex; flex-direction: column; }
+.md-world { width: min(94vw, 58vh, 36rem); display: flex; flex-direction: column; overflow: hidden; border-radius: 14px; }
 .md-ringroad { position: relative; height: 26px; background: #6c757d; overflow: hidden; border: 3px solid var(--md-ink); }
 .md-ringroad.top { border-radius: 14px 14px 0 0; border-bottom: 0; } .md-ringroad.bottom { border-radius: 0 0 14px 14px; border-top: 0; }
 .md-ringroad::after { content: ''; position: absolute; left: 0; right: 0; top: 50%; border-top: 2px dashed #fff8; }
@@ -53,7 +53,7 @@
 .md-clouds i { position: absolute; width: 45%; height: 30%; border-radius: 50%; background: radial-gradient(ellipse, #0002, transparent 70%); animation: md-cloud 28s linear infinite; }
 .md-clouds i:nth-child(2) { top: 55%; animation-duration: 40s; animation-delay: -18s; }
 /* actors */
-.md-actor { position: absolute; width: 20%; height: 20%; display: grid; place-items: center; overflow: visible; transition: left .36s ease-in-out, top .36s ease-in-out; pointer-events: none; z-index: 3; }
+.md-actor { position: absolute; width: 13%; height: 13%; transform: translate(-50%, -58%); display: grid; place-items: center; overflow: visible; transition: left .5s ease-in-out, top .5s ease-in-out; pointer-events: none; z-index: 3; }
 .md-mon { position: relative; width: 78%; height: 78%; }
 .md-monkey { position: absolute; inset: 0; width: 100%; height: 100%; filter: drop-shadow(0 4px 0 #0004); transition: transform .25s; }
 .md-monkey.flip { transform: scaleX(-1); }
@@ -69,7 +69,7 @@
 .md-jeep { font-size: clamp(1.4rem, 6vw, 2.4rem); }
 .md-jeep span { display: inline-block; animation: md-step .25s infinite alternate; }
 .md-siren { position: absolute; top: 14%; left: 50%; width: 12px; height: 12px; margin-left: -6px; border-radius: 50%; animation: md-siren .5s steps(2) infinite; }
-.md-pop { position: absolute; width: 20%; text-align: center; font-weight: 900; font-size: 1.3rem; color: #f59f00; -webkit-text-stroke: 1.5px var(--md-ink); z-index: 4; pointer-events: none; animation: md-float 1.3s ease-out forwards; }
+.md-pop { position: absolute; width: 20%; transform: translate(-50%, -100%); text-align: center; font-weight: 900; font-size: 1.3rem; color: #f59f00; -webkit-text-stroke: 1.5px var(--md-ink); z-index: 4; pointer-events: none; animation: md-float 1.3s ease-out forwards; }
 .md-msg { min-height: 1.6em; text-align: center; font-weight: 800; margin: .2rem .5rem; }
 /* card strip + deck */
 .md-strip { display: flex; flex-wrap: wrap; gap: .35rem; justify-content: center; max-width: 36rem; }
@@ -109,3 +109,20 @@
   .md-wrap *, .md-wrap *::before, .md-wrap *::after { animation-duration: .01ms !important; animation-iteration-count: 1 !important; }
   .md-board { transition: none; }
 }
+
+/* 🏙️ city grid (Dec 2026 (2)): streets between crossings, blocks with houses/places at their corners */
+.md-roads .md-curbs line { stroke: #e3e6ea; stroke-width: 10.5; stroke-linecap: square; }
+.md-roads .md-asph line { stroke: #7d858e; stroke-width: 8; stroke-linecap: square; }
+.md-roads .md-lane line { stroke: #ffffffd9; stroke-width: .7; stroke-dasharray: 2.2 1.8; }
+.md-block { position: absolute; border-radius: 10%; background: radial-gradient(circle at 30% 30%, #a3dd84, #86c866); box-shadow: inset 0 0 0 3px #6fb24f55; animation: md-drop .5s cubic-bezier(.3, 1.6, .5, 1) both; }
+.md-slot { position: absolute; width: 48%; height: 48%; display: flex; flex-direction: column; align-items: center; justify-content: center; border: 0; padding: 0; background: transparent; font-size: clamp(1.1rem, 4.6vw, 2.1rem); line-height: 1; }
+.md-slot.c00 { left: 1%; top: 1%; } .md-slot.c10 { right: 1%; top: 1%; } .md-slot.c01 { left: 1%; bottom: 1%; } .md-slot.c11 { right: 1%; bottom: 1%; }
+.md-slot .u-pic { font-size: inherit; filter: drop-shadow(0 3px 0 #0003); }
+.md-slot.place { background: #fffaf0; border-radius: 14px; box-shadow: 0 0 0 3px #4dabf7, 0 4px 0 #0002; z-index: 1; overflow: visible; }
+.md-slot.place:not(:disabled) { cursor: pointer; } .md-slot.place:not(:disabled):hover { transform: translateY(-3px); }
+.md-slot.place .md-sign { position: absolute; bottom: -9px; left: 50%; transform: translateX(-50%); max-width: none; font-size: clamp(.5rem, 1.8vw, .72rem); }
+.md-slot.target { box-shadow: 0 0 0 4px #fab005, 0 0 18px 6px #fab005aa; animation: md-glow2 1s ease-in-out infinite alternate; }
+.md-slot.party { animation: md-party .6s ease-in-out 3; z-index: 3; }
+.md-gate { position: absolute; top: 0; height: 8%; transform: translateX(-50%); display: flex; align-items: center; gap: 2px; font-size: clamp(.9rem, 3.5vw, 1.6rem); z-index: 2; }
+.md-deck.small .md-dcard { min-width: 9rem; font-size: .85rem; } .md-deck.small .md-dcard b { font-size: 1.3rem; }
+@keyframes md-glow2 { to { box-shadow: 0 0 0 4px #fab005, 0 0 28px 10px #fab005cc; } }
