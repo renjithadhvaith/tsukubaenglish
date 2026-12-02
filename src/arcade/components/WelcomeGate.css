@@ -19,9 +19,10 @@
 .wg-stagewrap { display: flex; align-items: center; gap: 6px; }
 .wg-stage { position: relative; width: min(74vw, 46vh, 380px); aspect-ratio: 1; border-radius: 50%; overflow: hidden; padding: 0; border: 5px solid var(--ink); background: radial-gradient(circle at 50% 42%, #fff, #e9e2d3 70%); box-shadow: 12px 12px 0 var(--acc), 12px 12px 0 5px var(--ink); transition: box-shadow .3s; }
 .wg-stage:active { transform: translate(4px, 4px); box-shadow: 6px 6px 0 var(--acc), 6px 6px 0 5px var(--ink); }
-.wg-stage img { position: absolute; user-select: none; animation: wg-cut .24s ease-out; -webkit-mask-image: radial-gradient(circle, #000 52%, transparent 72%); mask-image: radial-gradient(circle, #000 52%, transparent 72%); }
+.wg-stage img { position: absolute; max-width: none; z-index: 1; user-select: none; animation: wg-cut .24s ease-out; -webkit-mask-image: radial-gradient(circle, #000 52%, transparent 72%); mask-image: radial-gradient(circle, #000 52%, transparent 72%); }
 .wg-emoji { position: absolute; inset: 0; display: grid; place-items: center; font-size: 7rem; }
-.wg-tap { position: absolute; left: 50%; bottom: 8%; transform: translateX(-50%); background: #fff; border: 3px solid var(--ink); border-radius: 999px; padding: 1px 10px; font-weight: 900; font-size: .8rem; }
+.wg-stage img.wg-prev { z-index: 0; animation: none; }
+.wg-tap { z-index: 2; display: inline-flex; align-items: center; gap: 5px; white-space: nowrap; position: absolute; left: 50%; bottom: 8%; transform: translateX(-50%); background: #fff; border: 3px solid var(--ink); border-radius: 999px; padding: 1px 10px; font-weight: 900; font-size: .8rem; }
 .wg-arrow { width: 44px; height: 44px; flex: 0 0 auto; border-radius: 50%; border: 3px solid var(--ink); background: #fff; font-size: 1.8rem; font-weight: 900; line-height: 1; box-shadow: 3px 3px 0 var(--ink); }
 .wg-arrow:active { transform: translate(3px, 3px); box-shadow: none; }
 .wg-word { display: flex; flex-direction: column; align-items: center; max-width: 380px; }
@@ -36,7 +37,7 @@
 .wg-enter:active { transform: translate(5px, 5px); box-shadow: 1px 1px 0 var(--ink); }
 .wg-enter:focus-visible { outline: 4px dashed var(--ink); outline-offset: 6px; }
 .wg-credit { margin: 0; font-size: .7rem; opacity: .6; text-align: center; }
-@keyframes wg-cut { from { transform: scale(1.15); filter: brightness(1.3); } }
+@keyframes wg-cut { from { transform: scale(1.12); filter: brightness(1.3); opacity: 0; } 40% { opacity: 1; } }
 @keyframes wg-pop { from { transform: scale(.4) rotate(-6deg); opacity: 0; } }
 @keyframes wg-bob { 50% { transform: scaleX(-1) translateY(-6px) rotate(-3deg); } }
 @keyframes wg-breathe { 50% { transform: scale(1.05); } }

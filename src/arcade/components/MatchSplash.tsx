@@ -11,7 +11,7 @@ export function MatchSplash({ label = 'Loading… 読み込み中' }: { label?: 
   const [ready, setReady] = useState<number[]>([]); const [i, setI] = useState(0);
   const still = (() => { try { return matchMedia('(prefers-reduced-motion: reduce)').matches; } catch { return false; } })();
   useEffect(() => { set.items.forEach((it, k) => { const im = new Image(); im.onload = () => setReady(r => (r.includes(k) ? r : [...r, k].sort((a, b) => a - b))); im.src = mcUrl(it.f, 330); }); }, [set]);
-  useEffect(() => { if (still || ready.length < 2) return undefined; const t = setInterval(() => setI(x => x + 1), 520); return () => clearInterval(t); }, [ready.length, still]);
+  useEffect(() => { if (still || ready.length < 2) return undefined; const t = setInterval(() => setI(x => x + 1), 1000); return () => clearInterval(t); }, [ready.length, still]);
   const k = ready.length ? ready[i % ready.length] : -1; const it = k >= 0 ? set.items[k] : null;
   return (
     <div role="status" aria-live="polite" style={{ display: 'flex', flexDirection: 'column', alignItems: 'center', gap: 10, padding: '2.2rem 1rem', minHeight: 260 }}>

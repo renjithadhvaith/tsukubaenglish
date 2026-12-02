@@ -58,7 +58,7 @@ export function MatchCut({ ctx }: { ctx: GameCtx }) {
   const beat = useMemo(() => { const o = shuffle(MATCH_SETS.filter(s => s.w !== set.w))[0]; const a = 3 + Math.floor(Math.random() * 3), b = 2 + Math.floor(Math.random() * 3); return { o, a, b }; }, [set, mode]);
   const [askA, setAskA] = useState(0); const [askB, setAskB] = useState(0);
 
-  const speed = mode === 'mystery' ? 650 - r * 50 : mode === 'imposter' ? 620 - r * 50 : 900;
+  const speed = mode === 'mystery' ? 950 - r * 60 : mode === 'imposter' ? 850 - r * 60 : 1150;
   useEffect(() => {
     if (phase !== 'play' || mode === 'menu' || mode === 'end') return undefined;
     const lim = mode === 'imposter' ? IMP_LEN : mode === 'beat' ? beat.a + beat.b : 14;

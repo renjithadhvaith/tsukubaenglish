@@ -202,6 +202,42 @@ export const MATCH_SETS: MCSet[] = [
     I("Mummy Mask MET 19.2.6 04.jpg", 0.71, [0.1, 0.029, 0.832, 0.903], "A.D. 60–70 (Egypt)"),
     I("Mummy Mask MET EG71.jpg", 0.71, [0.204, 0.107, 0.612, 0.805], "A.D. 60–70 (Egypt)"),
   ] },
+  { w: 'jug', ja: 'みずさし', e: '🫗', items: [
+    I("Jug MET sf30-115-15s1.jpg", 0.71, [0, 0.048, 0.996, 0.881], "600s"),
+    I("Jug MET Cop0156s2.jpg", 0.71, [0, 0.088, 0.836, 0.9], "4th–7th century"),
+    I("Jug MET Cop0161s1.jpg", 0.56, [0, 0.058, 0.84, 0.911], "4th–7th century"),
+    I("Jug MET Cop0163s1.jpg", 0.78, [0, 0.087, 0.924, 0.91], "4th–7th century"),
+    I("Jug MET Cop0167s2.jpg", 0.79, [0, 0.091, 0.936, 0.883], "4th–7th century"),
+    I("Jug MET Cop0169s2.jpg", 0.85, [0, 0.072, 0.876, 0.887], "4th–7th century"),
+  ] },
+  { w: 'cow', ja: 'うし', e: '🐄', items: [
+    I("Recumbant cow MET 230849.jpg", 1.28, [0.068, 0.092, 0.928, 0.892], "1849–52"),
+    I("Cow MET 150877.jpg", 1.23, [0, 0, 0.94, 0.995], "about 1750"),
+    I("Two-headed cow figure MET vs51 125 8.jpg", 1.25, [0.064, 0.305, 0.792, 0.66], "very old! (two heads!)"),
+    I("Votive cow plaque MET 23.3.101 EGDP013623.jpg", 1.25, [0.22, 0.13, 0.6, 0.72], "about 1479 B.C. (Egypt)"),
+    I("Votive cow plaque MET 23.3.101 EGDP013624.jpg", 1.25, [0.208, 0.155, 0.596, 0.72], "about 1479 B.C. (Egypt)"),
+  ] },
+  { w: 'candlestick', ja: 'ろうそく立て', e: '🕯️', items: [
+    I("Chamber candlestick MET 146456.jpg", 1.47, [0.028, 0.041, 0.9, 0.847], "1740–41"),
+    I("Pricket Candlestick with a Naked Youth Fighting a Dragon MET 131106.jpg", 0.76, [0.088, 0.042, 0.808, 0.927], "about 1140"),
+    I("Candlestick MET sf41-100-179s1.jpg", 0.75, [0, 0.096, 0.908, 0.829], "1400s"),
+    I("Candlestick, Pricket MET sf41-190-120d1.jpg", 0.75, [0, 0, 0.996, 0.868], "1400s"),
+    I("Candlestick, Pricket MET sf41-190-121d1.jpg", 0.75, [0, 0, 0.996, 0.844], "1400s"),
+  ] },
+  { w: 'helmet', ja: 'かぶと', e: '⛑️', items: [
+    I("Helmet MET DP153237.jpg", 0.81, [0.164, 0.111, 0.636, 0.886], "about 1515"),
+    I("Prototype for Helmet Model No. 2 MET DP701188.jpg", 1.32, [0.148, 0.084, 0.708, 0.911], "1917"),
+    I("Helmet with Talismanic Inscriptions MET wb-91.1.179c.jpeg", 0.69, [0, 0, 0.996, 0.997], "1700s"),
+    I("Helmet with Talismanic Inscriptions MET wb-91.1.179d.jpeg", 0.37, [0, 0.013, 0.996, 0.985], "1700s"),
+    I("Helmet with Talismanic Inscriptions MET wb-91.1.179f.jpeg", 0.35, [0, 0.01, 0.948, 0.989], "1700s"),
+  ] },
+  { w: 'comb', ja: 'くし', e: '🪮', items: [
+    I("Woman's Comb MET DP156569.jpg", 1.34, [0.148, 0.176, 0.712, 0.652], "1400s–1500s"),
+    I("Comb MET sf31-8-39s1.jpg", 1.09, [0.048, 0.039, 0.948, 0.917], "300s"),
+    I("Double-Sided Comb MET sf17-191-258s2.jpg", 1.5, [0.032, 0.096, 0.904, 0.808], "600s"),
+    I("Double-Sided Comb MET sf17-191-258s3.jpg", 1.49, [0.06, 0.095, 0.896, 0.804], "600s"),
+    I("One Edged Comb MET sf17-193-115s3.jpg", 1.82, [0.052, 0.234, 0.884, 0.438], "600s"),
+  ] },
 ];
 /** a 500px copy straight from Wikimedia Commons */
 export const mcUrl = (f: string, w = 500) => 'https://commons.wikimedia.org/wiki/Special:FilePath/' + encodeURIComponent(f.replace(/ /g, '_')) + '?width=' + w;

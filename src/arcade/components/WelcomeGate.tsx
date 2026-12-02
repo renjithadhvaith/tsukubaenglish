@@ -5,13 +5,15 @@
    ‹ › to try other words. Shown once per browser tab session; "reduce motion" gets one still picture. */
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { MATCH_SETS, wordOfTheDay, mcUrl, frameStyle } from '../data/matchcut';
+import { say } from '../lib/speech';
 import './WelcomeGate.css';
 
 const KEY = 'hub.gate.seen';
 export const gateSeen = () => { try { return sessionStorage.getItem(KEY) === '1'; } catch { return false; } };
 const COLORS = ['#ff5a36', '#ffb800', '#00a6a6', '#3d5afe', '#ff4f9a', '#7bc043'];
 
-function speak(w: string) { try { const u = new SpeechSynthesisUtterance(w); u.lang = 'en-US'; u.rate = .85; speechSynthesis.cancel(); speechSynthesis.speak(u); } catch { /* no voice */ } }
+/** American voice: the app's Kokoro voice pack (falls back to an en-US device voice) */
+function speak(w: string) { try { say(w); } catch { /* no voice */ } }
 
 export function WelcomeGate({ onEnter }: { onEnter: () => void }) {
   const today = useMemo(() => MATCH_SETS.indexOf(wordOfTheDay()), []);
@@ -25,8 +27,9 @@ export function WelcomeGate({ onEnter }: { onEnter: () => void }) {
     set.items.forEach((it, k) => { const im = new Image(); im.onload = () => live && setReady(r => (r.includes(k) ? r : [...r, k].sort((a, b) => a - b))); im.src = mcUrl(it.f, 400); });
     return () => { live = false; };
   }, [set]);
-  useEffect(() => { if (still || ready.length < 2) return undefined; const t = setInterval(() => setI(x => x + 1), 650); return () => clearInterval(t); }, [ready.length, still]);
+  useEffect(() => { if (still || ready.length < 2) return undefined; const t = setInterval(() => setI(x => x + 1), 1300); return () => clearInterval(t); }, [ready.length, still]);
   const k = ready.length ? ready[i % ready.length] : -1; const it = k >= 0 ? set.items[k] : null;
+  const pk = ready.length > 1 ? ready[(i - 1 + ready.length) % ready.length] : -1; const prev = pk >= 0 && pk !== k ? set.items[pk] : null;
   const accent = COLORS[(si % COLORS.length + COLORS.length) % COLORS.length];
   const enter = () => { if (leaving) return; setLeaving(true); try { sessionStorage.setItem(KEY, '1'); } catch { /* private mode */ } setTimeout(onEnter, still ? 0 : 420); };
   const onKey = (e: any) => { if (e.key === 'ArrowRight') setSi(s => s + 1); else if (e.key === 'ArrowLeft') setSi(s => s - 1); };
@@ -39,9 +42,10 @@ export function WelcomeGate({ onEnter }: { onEnter: () => void }) {
           <div className="wg-stagewrap">
             <button className="wg-arrow l" onClick={() => setSi(s => s - 1)} aria-label="Previous word">‹</button>
             <button className="wg-stage" onClick={() => speak(set.w)} aria-label={'Hear the word ' + set.w}>
+              {prev && <img className="wg-prev" src={mcUrl(prev.f, 400)} alt="" draggable={false} style={frameStyle(prev, .74)} />}
               {it ? <img key={set.w + k + '-' + i} src={mcUrl(it.f, 400)} alt="" draggable={false} style={{ ...frameStyle(it, .74), animation: still ? 'none' : undefined }} />
                 : <span className="wg-emoji">{set.e}</span>}
-              <span className="wg-tap">🔊 tap</span>
+              <span className="wg-tap"><svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true"><path d="M4 9h4l5-4v14l-5-4H4z" fill="currentColor"/><path d="M16 8.5a5 5 0 0 1 0 7M18.5 6a8.5 8.5 0 0 1 0 12" stroke="currentColor" stroke-width="2" fill="none" stroke-linecap="round"/></svg>tap to hear</span>
             </button>
             <button className="wg-arrow r" onClick={() => setSi(s => s + 1)} aria-label="Next word">›</button>
           </div>
