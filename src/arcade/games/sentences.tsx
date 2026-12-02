@@ -54,6 +54,7 @@ import { GRAMMAR_PLAY_GAMES } from './grammarplay';
 import { GRAMMAR_PLAY_GAMES_2 } from './grammarplay2';
 import { PRON_GAMES } from './pronstudio';
 import { KATAKANA_TRAP_GAMES } from './katakanatraps';
+import { CHIN_TAP_GAMES } from './chintap';
 import { GRAMMAR_ROOTS_GAMES } from './grammarroots';
 import { BUG_ZOO_GAMES } from './bugzoo';
 import { BUILD_TREE_GAMES } from './buildtree';
@@ -1559,6 +1560,7 @@ export const SENTENCE_GAMES: Record<string, (p: { ctx: GameCtx }) => any> = {
   ...GRAMMAR_PLAY_GAMES_2,
   ...PRON_GAMES,
   ...KATAKANA_TRAP_GAMES,
+  ...CHIN_TAP_GAMES,
   ...GRAMMAR_ROOTS_GAMES,
   ...BUG_ZOO_GAMES,
   ...BUILD_TREE_GAMES,
