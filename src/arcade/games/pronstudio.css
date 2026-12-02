@@ -151,3 +151,42 @@
 .ps-chip2 { background: #e9f0ff; font-weight: 700; }
 .ps-found { background: #fff; border-radius: 14px; padding: 10px; box-shadow: 0 3px 10px #0001; }
 .ps-facts { display: flex; flex-wrap: wrap; gap: 8px 14px; align-items: center; margin: 6px 0; }
+
+/* ✨ Studio design pass (Dec 2026): brand header, numbered room path, numbered sentence cards, setup form */
+.ps-wrap { --ps-grad: linear-gradient(135deg, #6c63ff 0%, #3a7bd5 55%, #22b8cf 100%); }
+.ps-top { background: var(--ps-grad); border-radius: 24px; padding: 12px 16px; color: #fff; box-shadow: 0 8px 24px #3a7bd544; }
+.ps-brand { display: flex; align-items: center; gap: 12px; }
+.ps-logo { font-size: 2.2rem; width: 3.4rem; height: 3.4rem; display: grid; place-items: center; background: #ffffff33; border-radius: 18px; box-shadow: inset 0 0 0 2px #ffffff55; }
+.ps-top .ps-h { background: none; padding: 0; color: #fff; font-size: clamp(1.3rem, 3.2vw, 1.9rem); }
+.ps-sub { display: block; font-size: .85rem; opacity: .9; font-weight: 600; }
+.ps-top .ps-pick { border-color: #ffffff88; }
+.ps-top .ps-btn { background: #ffffffee; box-shadow: 0 3px 0 #0002; }
+.ps-rooms { gap: 0; background: #ffffffcc; border-radius: 20px; padding: 6px; margin: 10px 0; box-shadow: 0 4px 14px #0001; display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); }
+.ps-rooms button { flex-direction: row; justify-content: center; gap: 6px; background: transparent; box-shadow: none; border-radius: 14px; padding: 8px 6px; text-align: left; min-width: 0; }
+.ps-rooms button.on { background: var(--ps-grad); color: #fff; box-shadow: 0 4px 12px #3a7bd555; }
+.ps-step { width: 1.4rem; height: 1.4rem; border-radius: 50%; display: grid; place-items: center; font-size: .75rem; font-weight: 900; background: #1f2a4422; flex: none; }
+.ps-rooms button.on .ps-step { background: #ffffff44; }
+.ps-remoji { font-size: 1.3rem; }
+.ps-rtxt { display: flex; flex-direction: column; line-height: 1.1; min-width: 0; overflow: hidden; text-overflow: ellipsis; }
+@media (max-width: 640px) { .ps-rooms { grid-template-columns: repeat(5, 1fr); } .ps-rtxt small, .ps-step { display: none; } .ps-rooms button { flex-direction: column; font-size: .72rem; text-align: center; } }
+.ps-card { border-radius: 24px; box-shadow: 0 10px 30px #1f2a4414; }
+/* numbered sentence cards */
+.ps-study { counter-reset: ps-line; }
+.ps-study .ps-line { counter-increment: ps-line; background: #f8faff; border: 0; border-radius: 18px; margin: 8px 0; padding: 12px 12px 12px 8px; position: relative; }
+.ps-study .ps-line::before { content: counter(ps-line); position: absolute; left: -6px; top: -6px; width: 1.6rem; height: 1.6rem; border-radius: 50%; background: var(--ps-grad); color: #fff; font-weight: 900; font-size: .85rem; display: grid; place-items: center; box-shadow: 0 3px 8px #3a7bd555; }
+.ps-play { background: var(--ps-grad); color: #fff; box-shadow: 0 4px 10px #3a7bd544; transition: transform .1s; }
+.ps-play:active { transform: scale(.92); }
+.ps-lookbar { border-radius: 18px; box-shadow: 0 4px 14px #0001; margin: 0 0 6px; }
+/* peer listen setup */
+.ps-setup { text-align: left; }
+.ps-hero { display: flex; gap: 14px; align-items: flex-start; background: linear-gradient(135deg, #fff7e6, #ffeef5); border-radius: 18px; padding: 12px 14px; }
+.ps-hero h3 small { font-weight: 600; opacity: .6; font-size: .8em; }
+.ps-heroicon { font-size: 2.4rem; }
+.ps-setgrid { display: grid; gap: 12px; margin: 14px 0; }
+.ps-field { display: flex; flex-direction: column; gap: 6px; }
+.ps-flab { font-weight: 800; font-size: .95rem; }
+.ps-field .ps-seg { align-self: flex-start; }
+.ps-input { font: inherit; padding: 10px 12px; border-radius: 14px; border: 2px solid #c9d3e6; background: #fff; color: var(--ps-ink); }
+.ps-input:focus, .ps-lab input:focus, .ps-lab textarea:focus { outline: 3px solid #6c63ff55; border-color: #6c63ff; }
+.ps-bigbtn { font-size: 1.15rem; padding: 12px 26px; }
+.ps-peerhead { background: linear-gradient(135deg, #fff7e6, #ffeef5); border-radius: 14px; padding: 8px 12px; }

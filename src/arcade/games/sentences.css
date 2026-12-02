@@ -258,3 +258,11 @@ button.u-main.u-big-btn, .u-btn.u-main.u-big-btn{ padding:.7rem 1.6rem; }
 .sg-omikuji.shake{ animation:u-shake .15s infinite; }
 .sg-fortune{ background:#FFFDF6; color:#16203F; border:4px solid #C2272D; border-radius:18px; padding:1rem; margin:1rem auto; max-width:640px; text-align:center; box-shadow:0 6px 0 var(--u-shade); animation:u-popin .4s; }
 .sg-fortune b{ font-family:var(--u-display); font-size:1.6rem; color:#C2272D; }
+/* 🐈‍⬛ Pin the Tail 3D room (Dec 2026) */
+.pt3-host{ position:relative; width:min(96vw, 820px); aspect-ratio:16/11; max-height:62vh; margin:.5rem auto; border-radius:22px; overflow:hidden; border:4px solid var(--u-line); background:#2b2045; box-shadow:0 10px 30px #0004; }
+.pt3-canvas{ display:block; width:100%!important; height:100%!important; }
+.pt3-load{ position:absolute; inset:0; display:grid; place-items:center; color:#fff; font-weight:800; font-size:1.2rem; }
+.pt3-bubble{ width:max-content; max-width:90vw; margin:-.2rem auto .4rem; background:#fff; color:#1f1b33; border:3px solid var(--u-line); border-radius:999px; padding:.3rem 1rem; font-weight:800; animation:pt-pop .45s cubic-bezier(.3,1.5,.5,1) both; }
+.sg-viewsw{ display:inline-flex; border:3px solid var(--u-line); border-radius:999px; overflow:hidden; }
+.sg-viewsw button{ border:0!important; border-radius:0!important; background:var(--u-card)!important; padding:.35rem .9rem!important; font-weight:800; color:var(--u-ink)!important; box-shadow:none!important; }
+.sg-viewsw button.on{ background:#6c63ff!important; color:#fff!important; }

@@ -1,9 +1,10 @@
 // @ts-nocheck -- checked by Unit Arcade tests; skip strict type rules for this game file
 /* Unit Arcade: sentence and thinking games (key sentences from the October sheet).
    Self-contained on purpose: only uses the GameCtx passed in, speech and sound. */
-import { useEffect, useMemo, useRef, useState } from 'react';
+import { Suspense, lazy, useEffect, useMemo, useRef, useState } from 'react';
 import type { GameCtx } from './types';
 import type { Item } from '../lib/core';
+import { store } from '../lib/core';
 import { KEY_SENTENCES, KEY_PAIRS } from '../data/keySentences';
 import { say } from '../lib/speech';
 import { vpWarm, vpPrefetch } from '../lib/voicepack';
@@ -1308,11 +1309,14 @@ function CatTail({ cls, style }: { cls: string; style?: any }) {
     </svg>
   );
 }
+const PinTail3DLazy = lazy(() => import('./pintail3d').then(m => ({ default: m.PinTail3D })));
 export function PinTail({ ctx }: { ctx: GameCtx }) {
   const G = 7; const START = { r: G - 1, c: 3 };
   const [teams, setTeams] = useState(0); const [turn, setTurn] = useState(0); const [scores, setScores] = useState([0, 0, 0, 0]); const [round, setRound] = useState(0);
   const [phase, setPhase] = useState<'ready' | 'spin' | 'move' | 'pinned'>('ready'); const [me, setMe] = useState({ r: START.r, c: START.c, d: 0 }); const [bumps, setBumps] = useState(0); const [last, setLast] = useState('');
   const [peek, setPeek] = useState(false);
+  const [view3d, setView3d] = useState<boolean>(() => store.get<boolean>('pt.3d', true)); const [bumpKey, setBumpKey] = useState(0); const [hit, setHit] = useState(-1);
+  const set3d = (v: boolean) => { setView3d(v); store.set('pt.3d', v); };
   const timers = useRef<any[]>([]); const later = (fn: () => void, ms: number) => { timers.current.push(setTimeout(fn, ms)); };
   useEffect(() => () => { timers.current.forEach(clearTimeout); }, []);
   const target = useMemo(() => { const opts: { r: number; c: number }[] = []; for (let r = 0; r < 3; r++) for (let c = 0; c < G; c++) opts.push({ r, c }); return rand(opts); }, [round]); // eslint-disable-line react-hooks/exhaustive-deps
@@ -1326,8 +1330,8 @@ export function PinTail({ ctx }: { ctx: GameCtx }) {
     if (a === 'pin') { setPhase('pinned'); return pinIt(); }
     if (a === 'go') {
       const nr = me.r + DIRS[me.d]![0], nc = me.c + DIRS[me.d]![1];
-      if (nr < 0 || nc < 0 || nr >= G || nc >= G) { sfx.bad(); setLast('Bump! That’s the wall.'); say('Oops!'); return; }
-      if (pumpkins.has(nr * G + nc)) { sfx.boing(); setBumps(b => b + 1); setLast('🎃 Bump! You hit a pumpkin. Try another way!'); say('Oops! A pumpkin!'); return; }
+      if (nr < 0 || nc < 0 || nr >= G || nc >= G) { sfx.bad(); setHit(-1); setBumpKey(k => k + 1); setLast('Bump! That’s the wall.'); say('Oops!'); return; }
+      if (pumpkins.has(nr * G + nc)) { sfx.boing(); setHit(nr * G + nc); setBumpKey(k => k + 1); setBumps(b => b + 1); setLast('🎃 Bump! You hit a pumpkin. Try another way!'); say('Oops! A pumpkin!'); return; }
       setMe({ ...me, r: nr, c: nc }); sfx.tick(); setLast('Go straight.'); say('Go straight.', 1);
     } else { setMe({ ...me, d: (me.d + (a === 'right' ? 1 : 3)) % 4 }); sfx.flip(); setLast(a === 'right' ? 'Turn right.' : 'Turn left.'); say(a === 'right' ? 'Turn right.' : 'Turn left.', 1); }
   };
@@ -1361,7 +1365,12 @@ export function PinTail({ ctx }: { ctx: GameCtx }) {
     <div>
       <div className="sg-bids">{Array.from({ length: teams }, (_, t) => <div key={t} className={'sg-bid' + (t === turn ? ' sg-on' : '')} style={{ borderColor: TEAM_COL[t] }}><b style={{ color: TEAM_COL[t] }}>{TEAM_NM[t]}</b><span className="sg-bidv">{scores[t]}</span></div>)}</div>
       <p className="u-center u-q">{phase === 'ready' ? `${TEAM_NM[turn]} team: choose your mover!` : phase === 'spin' ? '🌀 Spin around 3 times…' : phase === 'move' ? `${TEAM_NM[turn]} team: guide the tail to the cat!` : last}</p>
-      <div className={'sg-cat' + (blind ? ' blind' : '')} style={{ gridTemplateColumns: `repeat(${G},minmax(0,1fr))` }}>
+      <div className="u-row"><span className="sg-viewsw"><button className={view3d ? 'on' : ''} onClick={() => set3d(true)}>🧊 3D room</button><button className={!view3d ? 'on' : ''} onClick={() => set3d(false)}>🟪 2D board</button></span></div>
+      {view3d && <Suspense fallback={<div className="pt3-host"><div className="pt3-load">🐈‍⬛ Building the party room…</div></div>}>
+        <PinTail3DLazy G={G} me={me} target={target} pumpkins={pumpkins} phase={phase} blind={blind} round={round} bumpKey={bumpKey} hit={hit} dist={Math.abs(me.r - target.r) + Math.abs(me.c - target.c)} onFail={() => set3d(false)} />
+        {(phase === 'ready' || phase === 'spin' || phase === 'pinned') && <p className="pt3-bubble" key={phase + round}>🐈‍⬛ {phase === 'pinned' ? 'Meow! I am happy.' : 'I lost my tail.'}</p>}
+      </Suspense>}
+      {!view3d && <div className={'sg-cat' + (blind ? ' blind' : '')} style={{ gridTemplateColumns: `repeat(${G},minmax(0,1fr))` }}>
         {Array.from({ length: G * G }, (_, i) => {
           const r = Math.floor(i / G), c = i % G; const here = me.r === r && me.c === c && phase !== 'ready';
           const isT = target.r === r && target.c === c;
@@ -1377,7 +1386,7 @@ export function PinTail({ ctx }: { ctx: GameCtx }) {
             {!here && !isT && pumpkins.has(i) ? '🎃' : null}
           </div>;
         })}
-      </div>
+      </div>}
       {last && phase === 'move' && <p className="u-center sg-last">{last}</p>}
       <div className="u-row">
         {phase === 'ready' && <button className="u-btn u-main u-big-btn" onClick={spin}>🌀 Spin the mover!</button>}

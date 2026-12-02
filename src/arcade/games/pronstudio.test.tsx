@@ -63,7 +63,7 @@ describe('🗣️ Studio', () => {
     fireEvent.click(screen.getByText(/Reset all/)); expect(w.textContent).toContain('?');
     fireEvent.click(screen.getByText(/Peer Listen/));
     expect(screen.getByText(/Whole class/).className).toContain('on');
-    expect(screen.getByText(/Start listening/)).not.toBeDisabled();
+    expect(screen.getByText(/Start the presentation/)).not.toBeDisabled(); expect(screen.getByText(/Presentation/, { selector: 'button' }).className).toContain('on');
   });
   it('word lookup shows beats and stress and writes a feedback sentence', () => {
     const set = { id: 'a', g: 'g7', u: 'u3', title: 'T', lines: ['We watched beautiful sunsets.'], fix: {}, at: 0 };

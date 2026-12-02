@@ -261,9 +261,9 @@ export const MARKS = [
   { id: 'other', e: '❓', en: 'Other / unclear', ja: 'その他', c: '#7f8c8d' },
 ];
 type Tally = Record<string, Record<string, number>>; // "line:word" → mark → count
-type Round = { speaker: string; tally: Tally; votes: Record<string, number>; stars: string; wish: string; names: string; at: number };
+type Round = { kind?: 'present' | 'read'; speaker: string; tally: Tally; votes: Record<string, number>; stars: string; wish: string; names: string; at: number };
 const WHOLE = 'Whole class 全員';
-const emptyRound = (): Round => ({ speaker: WHOLE, tally: {}, votes: {}, stars: '', wish: '', names: '', at: Date.now() });
+const emptyRound = (): Round => ({ kind: 'present', speaker: WHOLE, tally: {}, votes: {}, stars: '', wish: '', names: '', at: Date.now() });
 export function topWords(set: PronSet, tally: Tally, n = 3) {
   const words = set.lines.map(l => tokens(l, set.fix));
   return Object.entries(tally).map(([k, m]) => { const [r, i] = k.split(':').map(Number); const sum = Object.values(m).reduce((a, b) => a + b, 0); return { k, word: words[r]?.[i]?.word || '?', sum, m }; }).filter(x => x.sum > 0).sort((a, b) => b.sum - a.sum).slice(0, n);
@@ -283,23 +283,31 @@ function PeerListen({ set, ctx }: { set: PronSet; ctx: GameCtx }) {
   };
   const total = (k: string) => Object.values(R.tally[k] || {}).reduce((a, b) => a + b, 0);
   const plainLook: Look = { style: 'dot', stress: false, rhythm: false, traps: false };
+  const pres = (R.kind || 'present') === 'present';
+  const who = R.speaker === WHOLE ? 'the whole class' : R.speaker || 'the speaker';
   if (stage === 'who') return (
-    <div className="ps-card ps-center">
-      <h3>👂 Peer Listen</h3>
-      <p className="ps-lead">The whole class (or one student) reads the sentences. Everyone else listens and <b>taps each word that was missed or changed</b>. Tap again when another listener heard it too: 1, 2, 3… <span lang="ja">聞き手は、言えていなかった単語をタップ。ほかの人も気づいたらもう一度タップ！</span></p>
-      <p className="ps-small">Listen for <b>being understood</b> first, not a perfect accent. 「伝わるか」がいちばん大事。</p>
-      <div className="ps-lab">Speaker <span className="ps-seg" style={{ marginLeft: 8 }}>
-        <button type="button" className={R.speaker === WHOLE ? 'on' : ''} onClick={() => upd({ speaker: WHOLE })}>👥 Whole class</button>
-        <button type="button" className={R.speaker !== WHOLE ? 'on' : ''} onClick={() => upd({ speaker: R.speaker === WHOLE ? '' : R.speaker })}>🙋 One student</button></span>
-        {R.speaker !== WHOLE && <input value={R.speaker} onChange={e => upd({ speaker: e.target.value })} placeholder="Name or number, e.g. No. 12 Haruto" autoFocus />}
+    <div className="ps-card ps-setup">
+      <div className="ps-hero"><span className="ps-heroicon">{pres ? '🎤' : '📖'}</span><div>
+        <h3>👂 Peer Listen <small>聞き合い</small></h3>
+        <p className="ps-lead">{pres ? <>Students <b>give a presentation</b> using these sentences. While they present, the listeners <b>take notes</b>: tap each word that was missed or changed.</> : <>Students <b>read the sentences aloud</b>. The listeners tap each word that was missed or changed.</>} When another listener heard it too, tap it again: 1, 2, 3… <span lang="ja">{pres ? '発表を聞きながらメモ！言えていなかった単語をタップしよう。' : '音読を聞いて、言えていなかった単語をタップ。'}ほかの人も気づいたらもう一度タップ！</span></p>
+      </div></div>
+      <div className="ps-setgrid">
+        <div className="ps-field"><span className="ps-flab">What do they do?</span><span className="ps-seg">
+          <button type="button" className={pres ? 'on' : ''} onClick={() => upd({ kind: 'present' })}>🎤 Presentation</button>
+          <button type="button" className={!pres ? 'on' : ''} onClick={() => upd({ kind: 'read' })}>📖 Reading aloud</button></span></div>
+        <div className="ps-field"><span className="ps-flab">{pres ? 'Presenter' : 'Reader'}</span><span className="ps-seg">
+          <button type="button" className={R.speaker === WHOLE ? 'on' : ''} onClick={() => upd({ speaker: WHOLE })}>👥 Whole class</button>
+          <button type="button" className={R.speaker !== WHOLE ? 'on' : ''} onClick={() => upd({ speaker: R.speaker === WHOLE ? '' : R.speaker })}>🙋 A student / group</button></span>
+          {R.speaker !== WHOLE && <input className="ps-input" value={R.speaker} onChange={e => upd({ speaker: e.target.value })} placeholder="Name, number or group, e.g. No. 12 Haruto / Group 2" autoFocus />}</div>
+        <label className="ps-field"><span className="ps-flab">Listeners (note takers)</span><input className="ps-input" value={R.names} onChange={e => upd({ names: e.target.value })} placeholder="e.g. Group 3: Yui, Ren, Sota" /></label>
       </div>
-      <label className="ps-lab">Listeners <input value={R.names} onChange={e => upd({ names: e.target.value })} placeholder="e.g. Group 3: Yui, Ren, Sota" /></label>
-      <button type="button" className="ps-btn ps-main" disabled={!R.speaker.trim()} onClick={() => setStage('listen')}>▶ Start listening</button>
+      <p className="ps-small ps-center">💡 Listen for <b>being understood</b> first, not a perfect accent. 「伝わるか」がいちばん大事。</p>
+      <div className="ps-row"><button type="button" className="ps-btn ps-main ps-bigbtn" disabled={!R.speaker.trim()} onClick={() => setStage('listen')}>{pres ? '▶ Start the presentation' : '▶ Start listening'}</button></div>
     </div>
   );
   if (stage === 'listen') return (
     <div className="ps-card">
-      <div className="ps-peerhead"><b>🎙️ {R.speaker}</b><span className="ps-small">Tap a mistake type, then tap the word. まちがいの種類 → 単語</span></div>
+      <div className="ps-peerhead"><b>{pres ? '🎤 Presentation' : '📖 Reading'}: {R.speaker}</b><span className="ps-small">📝 Take notes while {who} {pres ? 'presents' : 'reads'}: pick a mistake type, then tap the word. まちがいの種類 → 単語</span></div>
       <div className="ps-marks">{MARKS.map(m => <button key={m.id} type="button" className={'ps-mark' + (mark === m.id ? ' on' : '')} style={{ ['--mc' as any]: m.c }} onClick={() => { setMark(m.id); setUndo(false); }}>{m.e} {m.en} <small lang="ja">{m.ja}</small></button>)}
         <button type="button" className={'ps-mark ps-undo' + (undo ? ' on' : '')} onClick={() => setUndo(!undo)}>➖ Undo taps</button></div>
       {set.lines.map((l, r) => <Line key={r} s={l} fix={set.fix} look={plainLook}
@@ -317,7 +325,7 @@ function PeerListen({ set, ctx }: { set: PronSet; ctx: GameCtx }) {
   const byMark = MARKS.map(m => ({ ...m, n: Object.values(R.tally).reduce((a, x) => a + (x[m.id] || 0), 0) })).filter(m => m.n);
   return (
     <div className="ps-card">
-      <h3>💬 Talk it over — {R.speaker}</h3>
+      <h3>💬 Talk it over — {pres ? 'presentation by' : 'reading by'} {R.speaker}</h3>
       {top.length ? <div className="ps-fixfirst"><b>🎯 Fix first</b> (most taps): {top.map(t => <button key={t.k} type="button" className="ps-chip" onClick={() => say(t.word)}>{t.word} ×{t.sum}</button>)}</div> : <p>🎉 No taps at all. Great reading!</p>}
       {byMark.length > 0 && <p className="ps-small">{byMark.map(m => `${m.e} ${m.en}: ${m.n}`).join(' · ')}</p>}
       <p className="ps-small">Talk: Which word was hardest to understand? Say it together slowly, then at normal speed. いちばん伝わりにくかった単語は？ いっしょに言ってみよう。</p>
@@ -385,7 +393,7 @@ export function reportHtml(set: PronSet, rounds: Round[]): string {
     const sums = MARKS.map(m => `<td style="border:1px solid #999;padding:4px 8px">${m.e} ${esc(m.en)}<br><b>${Object.values(R.tally).reduce((a, x) => a + (x[m.id] || 0), 0)}</b></td>`).join('');
     const top = topWords(set, R.tally).map(t => `${esc(t.word)} (×${t.sum})`).join(', ') || '—';
     const votes = ['😀', '🙂', '😐'].map(f => `${f} ${R.votes[f] || 0}`).join('　');
-    return `<h2 style="font-size:16pt;margin-top:18pt">🎙️ Speaker: ${esc(R.speaker || '—')}</h2><p>Listeners: ${esc(R.names || '—')}</p>
+    return `<h2 style="font-size:16pt;margin-top:18pt">${(R.kind || 'present') === 'present' ? '🎤 Presentation' : '📖 Reading'}: ${esc(R.speaker || '—')}</h2><p>Listeners: ${esc(R.names || '—')}</p>
       <ol>${lines}</ol><table style="border-collapse:collapse;margin:8px 0"><tr>${sums}</tr></table>
       <p><b>Easy to understand?</b> ${votes}</p><p><b>🎯 Fix first:</b> ${top}</p>
       <p><b>⭐⭐ Two stars:</b> ${esc(R.stars) || '—'}</p><p><b>🌠 A wish:</b> ${esc(R.wish) || '—'}</p><hr>`;
@@ -435,7 +443,8 @@ export function PronStudio({ ctx }: { ctx: GameCtx }) {
   return (
     <div className="ps-wrap">
       <div className="ps-top">
-        <h2 className="ps-h">🗣️ Pronunciation Studio</h2>
+        <div className="ps-brand"><span className="ps-logo" aria-hidden="true">🗣️</span><div><h2 className="ps-h">Pronunciation Studio</h2>
+          <span className="ps-sub">{g.toUpperCase().replace('G', 'Grade ')} · {u.replace('u', 'Unit ')}{set ? ' · ' + set.title : ''}{set ? ` · ${set.lines.length} sentences` : ''}</span></div></div>
         {list.length > 1 && <select className="ps-pick" value={set?.id} onChange={e => { setCur(e.target.value); store.set('pron.cur.' + g + u, e.target.value); }}>{list.map(s => <option key={s.id} value={s.id}>{s.title}</option>)}</select>}
         {teacher && <span className="ps-teach">
           <button type="button" className="ps-btn" onClick={() => setEditing('new')}>➕ New sentences</button>
@@ -445,9 +454,9 @@ export function PronStudio({ ctx }: { ctx: GameCtx }) {
       </div>
       {msg && <p className="ps-note" onClick={() => setMsg('')}>{msg}</p>}
       {!set ? <div className="ps-card ps-center"><p>No sentences yet for this unit. {teacher ? 'Tap ➕ New sentences and paste them from the textbook.' : 'Your teacher will add them soon. 先生が文を追加します。'}</p></div> : <>
-        <nav className="ps-rooms">{ROOMS.map(r => <button key={r.id} type="button" className={room === r.id ? 'on' : ''} onClick={() => { stopSpeech(); setRoom(r.id); }}>{r.e} {r.en}<small lang="ja">{r.ja}</small></button>)}</nav>
+        <nav className="ps-rooms" aria-label="Rooms">{ROOMS.map((r, i) => <button key={r.id} type="button" className={room === r.id ? 'on' : ''} aria-current={room === r.id ? 'page' : undefined} onClick={() => { stopSpeech(); setRoom(r.id); }}><span className="ps-step">{i + 1}</span><span className="ps-remoji">{r.e}</span><span className="ps-rtxt">{r.en}<small lang="ja">{r.ja}</small></span></button>)}</nav>
         {(room === 'study' || room === 'echo') && <LookBar look={look} set={setLook} />}
-        {room === 'study' && <div className="ps-card">
+        {room === 'study' && <div className="ps-card ps-study">
           {set.lines.map((l, k) => <Line key={k} s={l} fix={set.fix} look={look} />)}
           <p className="ps-small">Tap a word to hear it. 🔊 reads the sentence. 💪 = the strong beat, 🥁 big dot = say it longer and louder, small dots = quick and soft. 👻 = Japanese often adds a vowel here: don't! <span lang="ja">単語をタップすると聞けるよ。</span></p>
         </div>}
