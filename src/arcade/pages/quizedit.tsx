@@ -175,7 +175,7 @@ export function QuizEditor() {
   /* lists for "See questions" */
   const rows = customRows();
   const mine = rows.filter(r => r.kind === 'q' && r.grade === g && (!u || r.unit === u));
-  const hides = rows.filter(r => r.kind === 'hide' && r.grade === g && r.unit !== '__diary' && r.unit !== '__cfg');
+  const hides = rows.filter(r => r.kind === 'hide' && r.grade === g && r.unit !== '__diary' && r.unit !== '__cfg' && r.unit !== '__pron');
   const hiddenKeys = new Set(hides.map(r => quizKey({ g: r.grade, u: r.unit, q: r.question, pic: r.pic || undefined })));
   const built = builtinQuiz().filter(x => x.g === g && (!u || x.u === u));
   const f = find.trim().toLowerCase(); const fit = (t: string) => !f || t.toLowerCase().includes(f);
@@ -326,7 +326,7 @@ export function QuizEditor() {
 /** 📊 how many questions each unit has (built-in that are not hidden + yours), so the teacher can fill the gaps */
 function CountTable({ rows, onPick }: { rows: any[]; onPick: (g: string, u: string) => void }) {
   const [gSel, setGSel] = useState('all');
-  const all = allEsQuiz(); const hiddenN = rows.filter(r => r.kind === 'hide' && r.unit !== '__diary' && r.unit !== '__cfg').length;
+  const all = allEsQuiz(); const hiddenN = rows.filter(r => r.kind === 'hide' && r.unit !== '__diary' && r.unit !== '__cfg' && r.unit !== '__pron').length;
   const grades = GR.filter(([id]) => gSel === 'all' || id === gSel);
   const count = (g: string, u: string, mine: boolean) => all.filter(x => x.g === g && (x.u || '') === u && !!x.id === mine).length;
   const cls = (n: number) => (n < 5 ? 'low' : n < 10 ? 'mid' : 'ok');
