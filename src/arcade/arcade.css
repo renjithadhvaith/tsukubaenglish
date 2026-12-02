@@ -111,6 +111,8 @@ html body{ background:var(--u-paper)!important; color:var(--u-ink); margin:0; }
 .u-game:active{ transform:translateY(4px); box-shadow:0 2px 0 var(--u-shade); }
 .u-ge{ grid-row:span 3; font-size:2.6rem; width:4rem; height:4rem; display:grid; place-items:center; background:var(--c); border:3px solid var(--u-line); border-radius:16px; font-family:var(--u-emoji); }
 .u-game h3{ font-size:1.35rem; } .u-game p{ margin:0; font-size:.92rem; color:var(--u-muted); font-weight:600; }
+/* Dec 2026: long one-word titles (Pronunciation) stayed on one line and ran out of the card */
+.u-game > *{ min-width:0; } .u-game h3{ overflow-wrap:break-word; hyphens:auto; -webkit-hyphens:auto; line-height:1.15; } .u-game h3, .u-game p{ max-width:100%; }
 .u-gmeta{ display:flex; gap:.6rem; align-items:center; }
 .u-gmeta .u-pill{ background:var(--u-soft); color:var(--u-ink); font-family:var(--u-emoji); }
 .u-gstars{ color:var(--u-gold); font-size:1.05rem; letter-spacing:1px; } .u-gstars i{ color:var(--u-soft); font-style:normal; }

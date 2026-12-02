@@ -133,3 +133,14 @@
 @keyframes kt-belt { from { left: 100%; } to { left: -130px; } }
 .kt-merge { font-size: 1.1rem; background: #f3ecff; border-radius: 12px; padding: 8px 12px; display: inline-block; }
 @media (prefers-reduced-motion: reduce) { .kt-plate { animation-duration: 18s !important; } .kt-tile, .ps-sdot { transition: none; } }
+
+/* Beat Count tools stay on top while scrolling (Dec 2026) */
+.ps-toolbar { position: sticky; top: 0; z-index: 3; display: flex; flex-wrap: wrap; gap: 8px; align-items: center; justify-content: center;
+  background: #ffffffee; backdrop-filter: blur(4px); border-radius: 16px; padding: 8px; margin: 0 0 8px; box-shadow: 0 4px 12px #0001; }
+.ps-seg button.ps-downon { background: var(--ps-no); color: #fff; }
+.ps-prog { position: relative; min-width: 120px; height: 28px; border-radius: 999px; background: #e9eef8; overflow: hidden; display: inline-flex; align-items: center; justify-content: center; }
+.ps-prog i { position: absolute; left: 0; top: 0; bottom: 0; background: #b7e4c7; transition: width .2s; }
+.ps-prog b { position: relative; font-size: .9rem; }
+/* long words and Japanese notes never leave their boxes */
+.ps-card, .kt-card { overflow-wrap: anywhere; }
+.ps-words { min-width: 0; }

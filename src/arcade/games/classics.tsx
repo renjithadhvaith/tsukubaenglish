@@ -7,7 +7,7 @@
    🔢 Number 2048 (2048)          → Think!: slide and join tiles; the tiles are English number words. */
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { Pic } from '../components/ui';
-import { say } from '../lib/speech';
+import { say, speakLine } from '../lib/speech';
 import { sfx } from '../lib/sfx';
 import { store } from '../lib/core';
 import { useLocks } from '../lib/locks';
@@ -254,7 +254,12 @@ function Number2048({ ctx }) {
    🐵 Monkey Escape — directions (Go straight / Turn left / Turn right / Stop)
    👂 Listen: hear the directions, then tap where the monkey ends up.
    🧭 Guide: tap direction cards to lead the monkey to the jungle gate before the zookeeper catches it.
+   🗣️ Tell the way (Dec 2026): a place lights up; build the directions with cards (say each one!), then ▶ Go.
+   Dec 2026: back in the grade units as 🧭 Monkey Directions (the 🐵 Monkey Escape name went to the Fun Zone jungle run);
+   every line now waits until the voice has finished, so the next round never starts while the answer is still being said.
    ===================================================================== */
+/** speak a line and resolve when it has finished (or after a safety timeout) */
+const sayDone = (t: string, max = 5000) => new Promise<void>(res => { let d = false; const f = () => { if (!d) { d = true; res(); } }; try { speakLine(t, undefined, { onEnd: f }); } catch { f(); } setTimeout(f, max); });
 const MN = 5;
 const FACE = ['u', 'r', 'd', 'l']; // clockwise
 const FV = { u: [0, -1], r: [1, 0], d: [0, 1], l: [-1, 0] };
@@ -307,19 +312,23 @@ function MonkeyEscape({ ctx }) {
   const [mode, setMode] = useState('listen'); const [round, setRound] = useState(0); const ROUNDS = 5;
   const [map, setMap] = useState(() => makeMap(places)); const [mon, setMon] = useState({ x: 2, y: 4, f: 'u' }); const [keeper, setKeeper] = useState(null);
   const [cmds, setCmds] = useState([]); const [target, setTarget] = useState(null); const [log, setLog] = useState([]);
-  const [msg, setMsg] = useState(''); const [score, setScore] = useState(0); const [stats, setStats] = useState({ c: 0, a: 0 }); const [busy, setBusy] = useState(false); const [showText, setShowText] = useState(false); const [answered, setAnswered] = useState(false);
+  const [msg, setMsg] = useState(''); const [score, setScore] = useState(0); const [stats, setStats] = useState({ c: 0, a: 0 }); const [busy, setBusy] = useState(false); const [showText, setShowText] = useState(false); const [answered, setAnswered] = useState(false); const [plan, setPlan] = useState([]);
   const alive = useRef(true); useEffect(() => () => { alive.current = false; }, []);
   const wait = (ms) => new Promise(r => setTimeout(r, ms));
   const newRound = (m = mode, r = round) => {
     const mp = makeMap(places); setMap(mp); setMon({ x: mp.start[0], y: mp.start[1], f: 'u' }); setLog([]); setBusy(false); setShowText(false); setAnswered(false);
-    if (m === 'listen') {
+    if (m === 'tell') {
+      const t = mp.spots[rnd(mp.spots.length)]; setTarget(t); setCmds(toCommands(bfs(mp.walls, mp.start, [t.x, t.y]))); setKeeper(null); setPlan([]);
+      setMsg('🗣️ Tell the monkey the way to the ' + t.w + '! Tap the cards and say them out loud, then ▶ Go.');
+      setTimeout(() => alive.current && say('Tell me the way to the ' + t.w + '.'), 400);
+    } else if (m === 'listen') {
       const t = mp.spots[rnd(mp.spots.length)]; const c = toCommands(bfs(mp.walls, mp.start, [t.x, t.y]));
       setTarget(t); setCmds(c); setKeeper(null); setMsg('👂 Listen to the directions. Where does the monkey go?');
       setTimeout(() => alive.current && speakAll(c), 500);
     } else { setTarget(null); setCmds([]); { const c = [[0, MN - 1], [MN - 1, MN - 1], [0, MN - 2], [MN - 1, MN - 2]].find(([x, y]) => !mp.walls.has(key(x, y)) && bfs(mp.walls, [x, y], mp.start)) || [0, MN - 1]; setKeeper({ x: c[0], y: c[1], wait: 3 }); } setMsg('🧭 Lead the monkey to the 🌴 jungle gate! The zookeeper starts chasing after 3 moves.'); }
   };
   useEffect(() => { newRound(mode, 0); }, []); // eslint-disable-line react-hooks/exhaustive-deps
-  const speakAll = async (c) => { setBusy(true); for (const x of c) { if (!alive.current) return; say(sayCmd(x), 0.85); await wait(1700 + (x.startsWith('Go') ? 400 : 0)); } if (alive.current) { say('Stop. Where are you?', 0.9); setBusy(false); } };
+  const speakAll = async (c) => { setBusy(true); for (const x of c) { if (!alive.current) return; await sayDone(sayCmd(x)); await wait(450); } if (alive.current) { await sayDone('Stop. Where are you?'); if (alive.current) setBusy(false); } };
   const animate = async (c) => {
     let m = { x: map.start[0], y: map.start[1], f: 'u' }; setMon(m);
     for (const x of c) { if (!alive.current) return; await wait(350);
@@ -327,12 +336,27 @@ function MonkeyEscape({ ctx }) {
       else { const n = +x.split(' ')[2]; for (let i = 0; i < n; i++) { m = { ...m, x: m.x + FV[m.f][0], y: m.y + FV[m.f][1] }; setMon(m); await wait(320); } }
       setMon(m); }
   };
-  const next = () => { const r = round + 1; if (r >= ROUNDS) { ctx.finish(stats.c, Math.max(1, stats.a), { title: '🐵 Monkey Escape: ' + score + ' points' }); return; } setRound(r); newRound(mode, r); };
+  const next = () => { const r = round + 1; if (r >= ROUNDS) { ctx.finish(stats.c, Math.max(1, stats.a), { title: '🧭 Monkey Directions: ' + score + ' points' }); return; } setRound(r); newRound(mode, r); };
   const pickPlace = async (s) => {
     if (mode !== 'listen' || busy || !target) return; setBusy(true); const ok = s.w === target.w;
     ctx.record(target.w, ok); setStats(st => ({ c: st.c + (ok ? 1 : 0), a: st.a + 1 })); setShowText(true); setAnswered(true);
     if (ok) { sfx.good(); setScore(x => x + 100); setMsg('✅ Yes! The ' + target.w + '. Watch the monkey…'); } else { sfx.bad(); setMsg('❌ Not the ' + s.w + '. It was the ' + target.w + '. Watch…'); }
-    await animate(cmds); say('It’s the ' + target.w + '.', 0.95); await wait(1200); if (alive.current) next();
+    await animate(cmds); await sayDone('It’s the ' + target.w + '.'); await wait(700); if (alive.current) next();
+  };
+  /* 🗣️ Tell the way */
+  const addPlan = (c) => { if (busy) return; sfx.tick(); say(c.startsWith('Go') ? 'Go straight.' : c + '.'); setPlan(pl => { const last = pl[pl.length - 1]; if (c === 'Go straight 1' && last && last.startsWith('Go straight')) { const n = Math.min(4, +last.split(' ')[2] + 1); return [...pl.slice(0, -1), 'Go straight ' + n]; } return [...pl, c]; }); };
+  const runPlan = async () => {
+    if (busy || !plan.length || !target) return; setBusy(true);
+    for (const x of plan) { if (!alive.current) return; await sayDone(sayCmd(x)); }
+    let m = { x: map.start[0], y: map.start[1], f: 'u' }; let bump = false; setMon(m);
+    for (const x of plan) { if (!alive.current) return; await wait(300);
+      if (x === 'Turn right') m = { ...m, f: FACE[(FACE.indexOf(m.f) + 1) % 4] }; else if (x === 'Turn left') m = { ...m, f: FACE[(FACE.indexOf(m.f) + 3) % 4] };
+      else { const n = +x.split(' ')[2]; for (let i = 0; i < n; i++) { const nx = m.x + FV[m.f][0], ny = m.y + FV[m.f][1]; if (nx < 0 || ny < 0 || nx >= MN || ny >= MN || map.walls.has(key(nx, ny))) { bump = true; break; } m = { ...m, x: nx, y: ny }; setMon(m); await wait(300); } }
+      setMon(m); if (bump) break; }
+    const ok = !bump && m.x === target.x && m.y === target.y; ctx.record('directions', ok); setStats(st => ({ c: st.c + (ok ? 1 : 0), a: st.a + 1 })); setAnswered(true);
+    if (ok) { sfx.win(); const pts = Math.max(50, 150 - Math.max(0, plan.length - cmds.length) * 20); setScore(x => x + pts); setMsg('🎉 You told the way! +' + pts); await sayDone('Stop. Here is the ' + target.w + '. Thank you!'); }
+    else { sfx.bad(); setMsg(bump ? '💥 Bump! The monkey hit a building. One good way: ' + cmds.map(sayCmd).join(' ') : '🤔 Not the ' + target.w + '. One good way: ' + cmds.map(sayCmd).join(' ')); await sayDone('Oops! Not here.'); await wait(2400); }
+    if (alive.current) next();
   };
   /* Guide mode */
   const doCmd = async (c) => {
@@ -341,7 +365,7 @@ function MonkeyEscape({ ctx }) {
     if (c === 'Turn right') m.f = FACE[(FACE.indexOf(m.f) + 1) % 4]; else if (c === 'Turn left') m.f = FACE[(FACE.indexOf(m.f) + 3) % 4];
     else { const nx = m.x + FV[m.f][0], ny = m.y + FV[m.f][1]; if (nx < 0 || ny < 0 || nx >= MN || ny >= MN || map.walls.has(key(nx, ny))) { sfx.bad(); setMsg('💥 Bump! You can’t go straight here. Turn left or right.'); ctx.record('Go straight', false); setStats(st => ({ ...st, a: st.a + 1 })); } else { m.x = nx; m.y = ny; sfx.tick(); } }
     setMon(m);
-    if (m.x === map.gate[0] && m.y === map.gate[1]) { setBusy(true); sfx.win(); const pts = Math.max(30, 200 - log.length * 10); setScore(x => x + pts); ctx.record('Go straight', true); setStats(st => ({ c: st.c + 1, a: st.a + 1 })); setMsg('🌴 Escaped! +' + pts + ' (' + (log.length + 1) + ' moves)'); say('Stop! You escaped!', 1); await wait(1600); if (alive.current) next(); return; }
+    if (m.x === map.gate[0] && m.y === map.gate[1]) { setBusy(true); sfx.win(); const pts = Math.max(30, 200 - log.length * 10); setScore(x => x + pts); ctx.record('Go straight', true); setStats(st => ({ c: st.c + 1, a: st.a + 1 })); setMsg('🌴 Escaped! +' + pts + ' (' + (log.length + 1) + ' moves)'); await sayDone('Stop! You escaped!'); await wait(600); if (alive.current) next(); return; }
     // zookeeper
     setKeeper(k => {
       if (!k) return k; if (k.wait > 0) return { ...k, wait: k.wait - 1 };
@@ -356,11 +380,11 @@ function MonkeyEscape({ ctx }) {
   return (
     <div className="cl-wrap">
       <div className="cl-hud"><span>Round {round + 1}/{ROUNDS}</span><span>⭐ {score}</span>{mode === 'guide' && <span>Moves {log.length}</span>}</div>
-      <div className="u-row"><button className={'u-chip' + (mode === 'listen' ? ' on' : '')} disabled={busy} onClick={() => { setMode('listen'); setRound(0); newRound('listen', 0); }}>👂 Listen & find</button><button className={'u-chip' + (mode === 'guide' ? ' on' : '')} disabled={busy} onClick={() => { setMode('guide'); setRound(0); newRound('guide', 0); }}>🧭 Guide the monkey</button></div>
+      <div className="u-row"><button className={'u-chip' + (mode === 'listen' ? ' on' : '')} disabled={busy} onClick={() => { setMode('listen'); setRound(0); newRound('listen', 0); }}>👂 Listen & find</button><button className={'u-chip' + (mode === 'guide' ? ' on' : '')} disabled={busy} onClick={() => { setMode('guide'); setRound(0); newRound('guide', 0); }}>🧭 Guide the monkey</button><button className={'u-chip' + (mode === 'tell' ? ' on' : '')} disabled={busy} onClick={() => { setMode('tell'); setRound(0); newRound('tell', 0); }}>🗣️ Tell the way</button></div>
       <div className="cl-town" role="grid" aria-label="Town map">
         {Array.from({ length: MN * MN }, (_, i) => { const x = i % MN, y = Math.floor(i / MN); const k = key(x, y); const s = spotAt(x, y); const isM = mon.x === x && mon.y === y; const isK = keeper && keeper.x === x && keeper.y === y; const isG = mode === 'guide' && map.gate[0] === x && map.gate[1] === y;
           return (
-            <button key={k} className={'cl-tc' + (map.walls.has(k) ? ' wall' : '') + (s ? ' spot' : '') + (isG ? ' gate' : '') + (answered && target && s && s.w === target.w ? ' good' : '')} disabled={!s || mode !== 'listen' || busy || !target} onClick={() => s && pickPlace(s)} aria-label={s ? s.w : map.walls.has(k) ? 'building' : 'road'}>
+            <button key={k} className={'cl-tc' + (map.walls.has(k) ? ' wall' : '') + (s ? ' spot' : '') + (isG ? ' gate' : '') + ((answered || mode === 'tell') && target && s && s.w === target.w ? ' good' : '')} disabled={!s || mode !== 'listen' || busy || !target} onClick={() => s && pickPlace(s)} aria-label={s ? s.w : map.walls.has(k) ? 'building' : 'road'}>
               {map.walls.has(k) ? <span aria-hidden="true">🏠</span> : isG ? <span aria-hidden="true">🌴</span> : s ? <><Pic p={s.p} w={s.w} /><small>{s.w}</small></> : null}
               {isM && <span className="cl-mon" aria-label="monkey">🐵<i style={{ transform: 'rotate(' + ROT[mon.f] + 'deg)' }}>▲</i></span>}
               {isK && <span className="cl-keep" aria-label="zookeeper">🧑‍🌾</span>}
@@ -378,11 +402,20 @@ function MonkeyEscape({ ctx }) {
         <button className="u-btn u-main" disabled={busy} onClick={() => doCmd('Go straight')}>⬆️ Go straight</button>
         <button className="u-btn" disabled={busy} onClick={() => doCmd('Turn right')}>➡️ Turn right</button>
       </div>}
+      {mode === 'tell' && <>
+        <div className="cl-cards">
+          <button className="u-btn" disabled={busy} onClick={() => addPlan('Turn left')}>⬅️ Turn left</button>
+          <button className="u-btn u-main" disabled={busy} onClick={() => addPlan('Go straight 1')}>⬆️ Go straight (+1 block)</button>
+          <button className="u-btn" disabled={busy} onClick={() => addPlan('Turn right')}>➡️ Turn right</button>
+        </div>
+        <ol className="cl-dirs">{plan.map((c, i) => <li key={i}>{sayCmd(c)}</li>)}{plan.length > 0 && <li>Stop.</li>}</ol>
+        <div className="u-row"><button className="u-btn" disabled={busy || !plan.length} onClick={() => setPlan(p => p.slice(0, -1))}>↩️ Undo</button><button className="u-btn" disabled={busy || !plan.length} onClick={() => setPlan([])}>🗑️ Clear</button><button className="u-btn u-main" disabled={busy || !plan.length} onClick={runPlan}>▶ Go!</button></div>
+      </>}
       {mode === 'guide' && log.length > 0 && <p className="u-small u-center">{log.map(c => c + '.').join(' ')}</p>}
-      <p className="u-small u-center">{mode === 'listen' ? 'The monkey starts at the bottom, facing up (▲). Listen, follow the way in your head, then tap the place.' : 'The ▲ shows where the monkey is facing. “Turn” only changes the direction. Say each card out loud!'} <span lang="ja">{mode === 'listen' ? 'サルは下から上向きにスタート。道案内を聞いて、着いた場所をタップ！' : '▲がサルの向き。カードを声に出して言いながら、ジャングルの門まで連れて行こう！'}</span></p>
+      <p className="u-small u-center">{mode === 'tell' ? 'The monkey starts at the bottom, facing up (▲). Tap the cards in order to give directions to the shining place. Tap ⬆️ again to add more blocks.' : mode === 'listen' ? 'The monkey starts at the bottom, facing up (▲). Listen, follow the way in your head, then tap the place.' : 'The ▲ shows where the monkey is facing. “Turn” only changes the direction. Say each card out loud!'} <span lang="ja">{mode === 'tell' ? '光っている場所まで、カードで道案内しよう。声に出してね！' : mode === 'listen' ? 'サルは下から上向きにスタート。道案内を聞いて、着いた場所をタップ！' : '▲がサルの向き。カードを声に出して言いながら、ジャングルの門まで連れて行こう！'}</span></p>
     </div>
   );
 }
 
 const MonkeyEscapeLazy = lazyGame(() => import('./monkeyescape').then(m => m.MonkeyEscape));
-export const CLASSIC_GAMES = { monkey: MonkeyEscapeLazy, snake: WordSnake, echo: EchoChain, sudoku: PicSudoku, n2048: Number2048 };
+export const CLASSIC_GAMES = { monkey: MonkeyEscapeLazy, directions: MonkeyEscape, snake: WordSnake, echo: EchoChain, sudoku: PicSudoku, n2048: Number2048 };

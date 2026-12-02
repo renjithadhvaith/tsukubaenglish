@@ -3,7 +3,7 @@ import { requiredAt } from '../lib/arrays';
 import { shuffle, store, type Item } from '../lib/core';
 import { playCritter } from '../lib/critters';
 import { refreshCustom } from '../lib/quizbank';
-import { say } from '../lib/speech';
+import { say, speakLine } from '../lib/speech';
 import { sfx } from '../lib/sfx';
 import { AutoFitText } from '../lib/autofit';
 import { Pic, confetti } from '../components/ui';
@@ -510,6 +510,8 @@ function MonkeyEscapeRunner({ askNext, onRecord, onFinish, unitItems = [] }: Run
     if (ok) statsRef.current.correct += 1;
     onRecord(q.word || q.answer, ok);
 
+    /* Dec 2026: the next question waits until the answer has been said (it used to appear while the answer was still speaking) */
+    let answerSaid: Promise<void> = Promise.resolve();
     const out = resolveMonkeyAnswer({
       ok,
       combo,
@@ -559,7 +561,7 @@ function MonkeyEscapeRunner({ askNext, onRecord, onFinish, unitItems = [] }: Run
           ? `⚡ Perfect Leap! +${out.scoreGain} pts${out.awardPowerUp ? (out.awardPowerUp === 'shield' ? ' · +🍌 Banana Shield!' : ' · +🌿 Slow Vine!') : ''}`
           : `✅ Nice! “${q.answer}” (+${out.scoreGain})`,
       );
-      say(q.answer);
+      answerSaid = new Promise<void>(res => { let done = false; const fin = () => { if (!done) { done = true; res(); } }; try { speakLine(q.answer, undefined, { onEnd: fin }); } catch { fin(); } window.setTimeout(fin, 4000); });
     } else {
       sfx.bad();
       simRef.current.state = 'stumble';
@@ -583,8 +585,9 @@ function MonkeyEscapeRunner({ askNext, onRecord, onFinish, unitItems = [] }: Run
       }
     }
 
-    // Advance checkpoint -> Boss Chase -> Next Level / Final Escape!
-    window.setTimeout(() => {
+    // Advance checkpoint -> Boss Chase -> Next Level / Final Escape! (after the answer is said, at least 780 ms)
+    const advance = (fn: () => void) => { void Promise.all([answerSaid, new Promise(r => window.setTimeout(r, 780))]).then(() => window.setTimeout(fn, 250)); };
+    advance(() => {
       setPickedOpt(null);
       if (!ok && !out.shieldUsed) {
         setQ(askNext());
@@ -634,7 +637,7 @@ function MonkeyEscapeRunner({ askNext, onRecord, onFinish, unitItems = [] }: Run
           setQ(askNext());
         }
       }
-    }, 780);
+    });
   };
 
   // Pick a unit picture item to show on the trail collectible badge (respects active Emoji / Drawings / 3D Clay mode!)
@@ -771,19 +774,48 @@ function MonkeyEscapeRunner({ askNext, onRecord, onFinish, unitItems = [] }: Run
 
           {/* Kong-Dōji Boss Chase Rig (Big Gorilla / Ibaraki-dōji horned jungle boss) */}
           <g ref={bossGroupRef} style={{ opacity: 0 }}>
-            <ellipse cx="0" cy="82" rx="48" ry="11" fill="rgba(0,0,0,0.32)" />
-            {/* Muscular back & shoulders */}
-            <ellipse cx="0" cy="24" rx="48" ry="44" fill="#312E81" stroke="#16203F" strokeWidth="4" />
-            <circle cx="14" cy="-16" r="28" fill="#4338CA" stroke="#16203F" strokeWidth="4" />
-            {/* Oni golden horns */}
-            <path d="M4 -38 L-8 -64 L12 -42 Z" fill="#FACC15" stroke="#16203F" strokeWidth="3" />
-            <path d="M24 -38 L38 -64 L18 -42 Z" fill="#FACC15" stroke="#16203F" strokeWidth="3" />
-            {/* Fierce playful eyes */}
-            <circle cx="24" cy="-18" r="5" fill="#FEF08A" />
-            <circle cx="26" cy="-18" r="2.2" fill="#16203F" />
-            {/* Giant arms */}
-            <path d="M22 12 Q52 28 42 74" fill="none" stroke="#312E81" strokeWidth="22" strokeLinecap="round" />
-            <path d="M-24 18 Q-46 42 -32 76" fill="none" stroke="#1E1B4B" strokeWidth="20" strokeLinecap="round" />
+            {/* Dec 2026 redraw: Kong-Dōji, a horned oni-gorilla RUNNING to the right after the monkey (legs, swinging arms, face) */}
+            <g className={'mk-boss' + (inBoss && !calm ? ' is-run' : '')}>
+              <ellipse cx="4" cy="84" rx="46" ry="9" fill="rgba(0,0,0,0.3)" />
+              {/* back leg + back arm (darker, behind the body) */}
+              <g className="mk-boss-legB" style={{ transformOrigin: '-8px 44px' }}>
+                <path d="M-8 44 L-16 78" stroke="#1E1B4B" strokeWidth="17" strokeLinecap="round" />
+                <ellipse cx="-12" cy="80" rx="13" ry="6" fill="#1E1B4B" />
+              </g>
+              <g className="mk-boss-armB" style={{ transformOrigin: '-6px 4px' }}>
+                <path d="M-6 4 Q-30 22 -26 46" fill="none" stroke="#1E1B4B" strokeWidth="14" strokeLinecap="round" />
+                <circle cx="-26" cy="48" r="8" fill="#1E1B4B" />
+              </g>
+              {/* body leaning forward */}
+              <ellipse cx="2" cy="16" rx="32" ry="34" fill="#4338CA" stroke="#16203F" strokeWidth="4" transform="rotate(14 2 16)" />
+              <ellipse cx="12" cy="20" rx="17" ry="20" fill="#818CF8" opacity=".55" transform="rotate(14 12 20)" />
+              {/* oni tiger-stripe pants */}
+              <path d="M-24 34 Q2 50 28 40 L24 54 Q0 62 -22 50 Z" fill="#FACC15" stroke="#16203F" strokeWidth="3" />
+              <path d="M-14 40 l4 14 M0 44 l2 14 M14 43 l-1 13" stroke="#16203F" strokeWidth="3" strokeLinecap="round" />
+              {/* front leg */}
+              <g className="mk-boss-legF" style={{ transformOrigin: '10px 46px' }}>
+                <path d="M10 46 L20 78" stroke="#3730A3" strokeWidth="18" strokeLinecap="round" />
+                <ellipse cx="24" cy="80" rx="14" ry="6.5" fill="#312E81" stroke="#16203F" strokeWidth="2" />
+              </g>
+              {/* head, facing right */}
+              <g transform="translate(30 -22)">
+                <path d="M-12 -14 L-20 -40 L-2 -20 Z" fill="#FACC15" stroke="#16203F" strokeWidth="3" strokeLinejoin="round" />
+                <path d="M8 -16 L16 -42 L18 -16 Z" fill="#FACC15" stroke="#16203F" strokeWidth="3" strokeLinejoin="round" />
+                <circle cx="0" cy="0" r="22" fill="#4F46E5" stroke="#16203F" strokeWidth="4" />
+                <ellipse cx="9" cy="8" rx="13" ry="10" fill="#A5B4FC" />
+                <circle cx="2" cy="-4" r="5.5" fill="#FEF9C3" stroke="#16203F" strokeWidth="2" />
+                <circle cx="14" cy="-4" r="5.5" fill="#FEF9C3" stroke="#16203F" strokeWidth="2" />
+                <circle cx="4" cy="-3.5" r="2.4" fill="#16203F" /><circle cx="16" cy="-3.5" r="2.4" fill="#16203F" />
+                <path d="M-4 -12 L7 -8 M20 -12 L10 -8" stroke="#16203F" strokeWidth="3.2" strokeLinecap="round" />
+                <path d="M2 12 Q11 20 20 11" fill="#7F1D1D" stroke="#16203F" strokeWidth="2.5" />
+                <path d="M5 13 l2 4 l2 -3 M14 13.5 l2 4 l2 -4" fill="#FFFFFF" stroke="#16203F" strokeWidth="1" />
+              </g>
+              {/* front arm reaching for the monkey */}
+              <g className="mk-boss-armF" style={{ transformOrigin: '16px 4px' }}>
+                <path d="M16 4 Q40 6 52 22" fill="none" stroke="#3730A3" strokeWidth="15" strokeLinecap="round" />
+                <circle cx="54" cy="24" r="9" fill="#4338CA" stroke="#16203F" strokeWidth="3" />
+              </g>
+            </g>
           </g>
 
           {/* Ground Shadow under Monkey */}

@@ -59,7 +59,7 @@ describe('🗣️ Studio', () => {
     fireEvent.click(screen.getByText(/Beat Count/));
     const w = document.querySelectorAll('.ps-count')[0];
     fireEvent.click(w); fireEvent.click(w); expect(w.textContent).toContain('2');
-    fireEvent.click(screen.getByText(/Count down/)); fireEvent.click(w); expect(w.textContent).toContain('1');
+    fireEvent.click(screen.getByRole('button', { name: /Count down/ })); fireEvent.click(w); expect(w.textContent).toContain('1');
     fireEvent.click(screen.getByText(/Reset all/)); expect(w.textContent).toContain('?');
     fireEvent.click(screen.getByText(/Peer Listen/));
     expect(screen.getByText(/Whole class/).className).toContain('on');

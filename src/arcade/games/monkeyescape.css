@@ -320,3 +320,10 @@
 @media (prefers-reduced-motion: reduce) {
   .mk-tsu-cheer, .mk-qcard { animation: none; transition: none; }
 }
+
+/* 🦍 Kong-Dōji running cycle (Dec 2026): legs and arms swing in opposite pairs while the boss chases */
+.mk-boss.is-run .mk-boss-legF, .mk-boss.is-run .mk-boss-armB { animation: mk-boss-swingA .42s ease-in-out infinite alternate; }
+.mk-boss.is-run .mk-boss-legB, .mk-boss.is-run .mk-boss-armF { animation: mk-boss-swingB .42s ease-in-out infinite alternate; }
+@keyframes mk-boss-swingA { from { transform: rotate(-26deg); } to { transform: rotate(24deg); } }
+@keyframes mk-boss-swingB { from { transform: rotate(24deg); } to { transform: rotate(-26deg); } }
+@media (prefers-reduced-motion: reduce) { .mk-boss.is-run * { animation: none !important; } }

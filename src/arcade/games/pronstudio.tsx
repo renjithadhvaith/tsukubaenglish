@@ -134,13 +134,22 @@ function BeatCount({ set, ctx, look }: { set: PronSet; ctx: GameCtx; look: Look 
   const all = rows.flatMap((ts, r) => ts.map((t, i) => ({ t, k: keyOf(r, i), r }))).filter(x => x.t.syl);
   const done = all.filter(x => ans[x.k]).length;
   const right = all.filter(x => ans[x.k] === x.t.syl.n).length;
-  const tap = (k: string) => { if (checked) return; sfx.tap ? sfx.tap() : sfx.coin(); setAns(a => { const v = a[k] || 0; const n = down ? Math.max(0, v - 1) : (v % 6) + 1; const o = { ...a }; if (n) o[k] = n; else delete o[k]; return o; }); };
+  const tap = (k: string, minus = false) => { if (checked) return; const dn = down !== minus; sfx.tap ? sfx.tap() : sfx.coin(); setAns(a => { const v = a[k] || 0; const n = dn ? Math.max(0, v - 1) : (v % 6) + 1; const o = { ...a }; if (n) o[k] = n; else delete o[k]; return o; }); };
   const check = () => { setChecked(true); all.forEach(x => ctx.record(x.t.word.toLowerCase(), ans[x.k] === x.t.syl.n)); right === all.length ? sfx.win() : sfx.good(); };
   const missed = all.filter(x => checked && ans[x.k] !== x.t.syl.n);
   const hidden: Look = { ...look, style: 'dot', stress: false, rhythm: false, traps: false };
   return (
     <div className="ps-card">
-      <p className="ps-q">How many beats (syllables) in each word? <b>Tap a word</b> to count up: 1 → 2 → 3… (➖ to count down) <span lang="ja">それぞれの単語は何拍？ タップして数えよう。</span></p>
+      <p className="ps-q">How many beats (syllables) in each word? <b>Tap a word</b> to count. <span lang="ja">それぞれの単語は何拍？ タップして数えよう。</span></p>
+      {!checked && <div className="ps-toolbar" role="toolbar" aria-label="Beat Count tools">
+        <span className="ps-seg">
+          <button type="button" className={!down ? 'on' : ''} onClick={() => setDown(false)}>➕ Count up</button>
+          <button type="button" className={down ? 'on ps-downon' : ''} onClick={() => setDown(true)}>➖ Count down</button>
+        </span>
+        <button type="button" className="ps-btn" disabled={!done} onClick={() => { setAns({}); setDown(false); }}>↺ Reset all</button>
+        <span className="ps-prog" aria-label={done + ' of ' + all.length + ' counted'}><i style={{ width: (100 * done / Math.max(1, all.length)) + '%' }} /><b>{done} / {all.length}</b></span>
+        <button type="button" className="ps-btn ps-main" disabled={done < all.length} onClick={check}>✓ Check</button>
+      </div>}
       {rows.map((ts, r) => (
         <div key={r} className="ps-line">
           <button type="button" className="ps-play" onClick={() => speakLine(set.lines[r])}>🔊</button>
@@ -149,7 +158,7 @@ function BeatCount({ set, ctx, look }: { set: PronSet; ctx: GameCtx; look: Look 
             const k = keyOf(r, i); const v = ans[k] || 0; const ok = v === t.syl.n;
             return (
               <span key={i} className="ps-word">
-                <button type="button" className={'ps-count' + (checked ? (ok ? ' is-ok' : ' is-no') : v ? ' is-set' : '')} onClick={() => tap(k)} aria-label={t.word + ' beats ' + v}>
+                <button type="button" className={'ps-count' + (checked ? (ok ? ' is-ok' : ' is-no') : v ? ' is-set' : '')} onClick={() => tap(k)} onContextMenu={e => { e.preventDefault(); tap(k, true); }} aria-label={t.word + ' beats ' + v}>
                   <span className="ps-letters">{checked ? <SylWord t={{ ...t, pre: '', post: '' }} look={{ ...hidden, stress: true }} onTap={() => say(t.word)} /> : t.word}</span>
                   <span className="ps-badge">{v || '?'}{checked && !ok ? ' → ' + t.syl.n : ''}</span>
                 </button>{t.post && <span className="ps-punct">{t.post}</span>}
@@ -159,11 +168,7 @@ function BeatCount({ set, ctx, look }: { set: PronSet; ctx: GameCtx; look: Look 
           {checked && <span className="ps-linescore">{ts.filter((t, i) => t.syl && ans[keyOf(r, i)] === t.syl.n).length}/{ts.filter(t => t.syl).length}</span>}
         </div>
       ))}
-      {!checked && <div className="ps-row">
-        <button type="button" className={'ps-tog' + (down ? ' on' : '')} onClick={() => setDown(!down)}>{down ? '➖ Counting down (tap to go back to ➕)' : '➖ Count down / undo'}</button>
-        <button type="button" className="ps-btn" disabled={!done} onClick={() => { setAns({}); setDown(false); }}>↺ Reset all</button>
-      </div>}
-      {!checked ? <div className="ps-row"><span className="ps-small">{done} / {all.length} words counted</span><button type="button" className="ps-btn ps-main" disabled={done < all.length} onClick={check}>✓ Check all</button>{done < all.length && <button type="button" className="ps-btn" onClick={() => setAns(Object.fromEntries(all.map(x => [x.k, ans[x.k] || 1])))}>Fill the rest with 1</button>}</div>
+      {!checked ? <div className="ps-row"><span className="ps-small">{done} / {all.length} words counted · right-click (or long-press) a word to count down</span><button type="button" className="ps-btn ps-main" disabled={done < all.length} onClick={check}>✓ Check all</button>{done < all.length && <button type="button" className="ps-btn" onClick={() => setAns(Object.fromEntries(all.map(x => [x.k, ans[x.k] || 1])))}>Fill the rest with 1</button>}</div>
         : <div className="ps-result">
           <div className="ps-big">{right} / {all.length}</div>
           <p>correct beat counts · {Math.round(100 * right / Math.max(1, all.length))}%</p>
