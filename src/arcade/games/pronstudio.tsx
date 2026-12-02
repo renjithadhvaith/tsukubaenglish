@@ -321,6 +321,7 @@ function PeerListen({ set, ctx }: { set: PronSet; ctx: GameCtx }) {
       {top.length ? <div className="ps-fixfirst"><b>🎯 Fix first</b> (most taps): {top.map(t => <button key={t.k} type="button" className="ps-chip" onClick={() => say(t.word)}>{t.word} ×{t.sum}</button>)}</div> : <p>🎉 No taps at all. Great reading!</p>}
       {byMark.length > 0 && <p className="ps-small">{byMark.map(m => `${m.e} ${m.en}: ${m.n}`).join(' · ')}</p>}
       <p className="ps-small">Talk: Which word was hardest to understand? Say it together slowly, then at normal speed. いちばん伝わりにくかった単語は？ いっしょに言ってみよう。</p>
+      <WordLookup set={set} tally={R.tally} onAdd={(where, text) => upd(where === 'wish' ? { wish: (R.wish ? R.wish.trim() + ' ' : '') + text } : { stars: (R.stars ? R.stars.trim() + ' ' : '') + text })} />
       <label className="ps-lab">⭐⭐ Two stars: what was good? (いいところ 2つ)<textarea rows={2} value={R.stars} onChange={e => upd({ stars: e.target.value })} placeholder="Your voice was clear. You said “played” well." /></label>
       <label className="ps-lab">🌠 A wish: one thing to practise (練習すること 1つ)<textarea rows={2} value={R.wish} onChange={e => upd({ wish: e.target.value })} placeholder="Please don't add a vowel to “friends”." /></label>
       <div className="ps-row">
@@ -333,6 +334,43 @@ function PeerListen({ set, ctx }: { set: PronSet; ctx: GameCtx }) {
     </div>
   );
 }
+
+/* 🔎 Word lookup (Talk it over): find any word, see its beats + strong beat + katakana trap, hear it,
+   and drop a ready sentence into the stars or the wish, so the written feedback is specific and correct. */
+export function WordLookup({ set, tally, onAdd }: { set: PronSet; tally: Tally; onAdd: (where: 'stars' | 'wish', text: string) => void }) {
+  const words = useMemo(() => { const seen = new Set<string>(); const out: string[] = []; set.lines.forEach(l => tokens(l, set.fix).forEach(t => { if (t.syl && !seen.has(t.key)) { seen.add(t.key); out.push(t.word); } })); return out; }, [set]);
+  const tapped = topWords(set, tally, 6).map(t => t.word);
+  const [q, setQ] = useState('');
+  const w = q.trim().replace(/[^A-Za-z'’-]/g, '');
+  const syl = w ? syllables(w, set.fix) : null;
+  const t: Tok | null = syl ? { pre: '', word: w, post: '', key: w.toLowerCase(), syl, fn: false } : null;
+  const sugg = q.trim() ? words.filter(x => x.toLowerCase().startsWith(q.trim().toLowerCase()) && x.toLowerCase() !== w.toLowerCase()).slice(0, 8) : [];
+  const kata = t ? KATAKANA[t.key] : '';
+  const strongTxt = syl && syl.n > 1 && syl.stress >= 0 ? syl.parts.map((p, i) => (i === syl.stress ? p.toUpperCase() : p.toLowerCase())).join('-') : w.toLowerCase();
+  const tip = !syl ? '' : `Say “${w}” as ${strongTxt}: ${syl.n} beat${syl.n > 1 ? 's' : ''}${syl.n > 1 && syl.stress >= 0 ? `, strong on “${syl.parts[syl.stress]}”` : ''}${kata || ghostRisk(w) ? ', with no extra vowel at the end' : ''}.`;
+  return (
+    <div className="ps-lookup">
+      <label className="ps-lab">🔎 Look up a word (beats, strong beat, katakana trap) <span lang="ja">単語をしらべよう</span>
+        <input type="search" value={q} onChange={e => setQ(e.target.value)} placeholder="Type a word, e.g. beautiful" autoComplete="off" spellCheck={false} />
+      </label>
+      <div className="ps-row ps-left">{(sugg.length ? sugg : q.trim() ? [] : (tapped.length ? tapped : words.slice(0, 8))).map(x => <button key={x} type="button" className="ps-chip ps-chip2" onClick={() => setQ(x)}>{x}</button>)}</div>
+      {t && syl && <div className="ps-found">
+        <div className="ps-words"><SylWord t={t} look={{ style: 'slash', stress: true, rhythm: true, traps: true }} onTap={() => say(w)} /></div>
+        <div className="ps-facts">
+          <span>🥁 <b>{syl.n}</b> beat{syl.n > 1 ? 's' : ''}</span>
+          {syl.n > 1 && syl.stress >= 0 && <span>💪 strong: <b>{syl.parts[syl.stress]}</b></span>}
+          {kata && <span lang="ja">👻 {kata} = {moraCount(kata)} 拍 → {syl.n}</span>}
+          {syl.src === 'rule' && <span className="ps-small">🤔 not in the dictionary: a best guess</span>}
+          <button type="button" className="ps-btn" onClick={() => say(w)}>🔊 Hear it</button>
+        </div>
+        <p className="ps-small">“{tip}”</p>
+        <div className="ps-row ps-left"><button type="button" className="ps-btn" onClick={() => onAdd('wish', tip)}>🌠 Add to the wish</button><button type="button" className="ps-btn" onClick={() => onAdd('stars', `You said “${w}” well (${strongTxt}).`)}>⭐ Add to the stars</button></div>
+      </div>}
+      {w && !syl && <p className="ps-small">No English letters to check.</p>}
+    </div>
+  );
+}
+
 function confirmClear(): boolean { return true; } /* no browser dialogs (they freeze the classroom TV); the button is small and clear */
 
 /* ---------- report (Word = HTML that Word opens; PDF = the print dialog's “Save as PDF”) ---------- */

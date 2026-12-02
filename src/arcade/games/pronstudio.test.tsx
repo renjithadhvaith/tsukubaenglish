@@ -3,7 +3,7 @@
 import { describe, it, expect, vi } from 'vitest';
 import { render, screen, fireEvent } from '@testing-library/react';
 import { syllables, tokens, splitSentences, parseFix, moraCount, ruleCount } from '../lib/syllables';
-import { PronStudio, reportHtml, topWords } from './pronstudio';
+import { PronStudio, reportHtml, topWords, WordLookup } from './pronstudio';
 import { GhostBusters, ghostTiles, GHOSTS, CUSTOMS, SUSHI, sushiRounds, KatakanaCustoms, SushiTrain } from './katakanatraps';
 import { GAME_META } from './meta';
 import { SENTENCE_GAMES } from './sentences';
@@ -64,6 +64,14 @@ describe('🗣️ Studio', () => {
     fireEvent.click(screen.getByText(/Peer Listen/));
     expect(screen.getByText(/Whole class/).className).toContain('on');
     expect(screen.getByText(/Start listening/)).not.toBeDisabled();
+  });
+  it('word lookup shows beats and stress and writes a feedback sentence', () => {
+    const set = { id: 'a', g: 'g7', u: 'u3', title: 'T', lines: ['We watched beautiful sunsets.'], fix: {}, at: 0 };
+    const onAdd = vi.fn(); render(<WordLookup set={set} tally={{}} onAdd={onAdd} />);
+    fireEvent.change(screen.getByPlaceholderText(/Type a word/), { target: { value: 'beautiful' } });
+    expect(screen.getByText(/strong:/)).toBeInTheDocument();
+    fireEvent.click(screen.getByText(/Add to the wish/));
+    expect(onAdd).toHaveBeenCalledWith('wish', expect.stringContaining('BEAU-ti-ful: 3 beats'));
   });
   it('report lists taps and fix-first words', () => {
     const set = { id: 'a', g: 'g7', u: 'u3', title: 'T', lines: ['I played tennis.'], fix: {}, at: 0 };

@@ -21,11 +21,11 @@ export const N = 4; // crossings per side → 3 × 3 city blocks
 const FACE = ['u', 'r', 'd', 'l'];
 const FV = { u: [0, -1], r: [1, 0], d: [0, 1], l: [-1, 0] };
 const ANG = { u: 0, r: 90, d: 180, l: 270 };
-const DEF_PLACES = [{ w: 'post office', p: '🏤' }, { w: 'bank', p: '🏦' }, { w: 'park', p: '🌳' }, { w: 'station', p: '🚉' }, { w: 'bakery', p: '🥖' }, { w: 'school', p: '🏫' }, { w: 'hospital', p: '🏥' }, { w: 'shrine', p: '⛩️' }, { w: 'library', p: '📚' }, { w: 'supermarket', p: '🛒' }];
-const PLACE_RE = /^(park|station|post office|supermarket|convenience store|bank|gym|pool|swimming pool|shrine|temple|flower shop|bakery|restaurant|fire station|police box|police station|hospital|school|library|museum|zoo|aquarium|castle|hotel|department store|bookstore|book store|stadium|amusement park|city hall|bus stop|hamburger shop|cafe|café|fish shop|shoe shop|toy shop|clothes shop|drugstore|playground|garden|river|bridge|beach|mountain|farm|gas station|theater|movie theater|tower)$/i;
+export const DEF_PLACES = [{ w: 'post office', p: '🏤' }, { w: 'bank', p: '🏦' }, { w: 'park', p: '🌳' }, { w: 'station', p: '🚉' }, { w: 'bakery', p: '🥖' }, { w: 'school', p: '🏫' }, { w: 'hospital', p: '🏥' }, { w: 'shrine', p: '⛩️' }, { w: 'library', p: '📚' }, { w: 'supermarket', p: '🛒' }];
+export const PLACE_RE = /^(park|station|post office|supermarket|convenience store|bank|gym|pool|swimming pool|shrine|temple|flower shop|bakery|restaurant|fire station|police box|police station|hospital|school|library|museum|zoo|aquarium|castle|hotel|department store|bookstore|book store|stadium|amusement park|city hall|bus stop|hamburger shop|cafe|café|fish shop|shoe shop|toy shop|clothes shop|drugstore|playground|garden|river|bridge|beach|mountain|farm|gas station|theater|movie theater|tower)$/i;
 const NUMW = ['zero', 'one', 'two', 'three', 'four', 'five'];
 const HOUSES = ['🏠', '🏡', '🏢', '🌳', '🏬', '🏠', '🌲', ''];
-const PARCELS = [{ e: '🍞', w: 'some bread' }, { e: '💐', w: 'some flowers' }, { e: '📦', w: 'a box' }, { e: '✉️', w: 'a letter' }, { e: '🍙', w: 'a rice ball' }, { e: '🎁', w: 'a present' }];
+export const PARCELS = [{ e: '🍞', w: 'some bread' }, { e: '💐', w: 'some flowers' }, { e: '📦', w: 'a box' }, { e: '✉️', w: 'a letter' }, { e: '🍙', w: 'a rice ball' }, { e: '🎁', w: 'a present' }];
 const ROUNDS = 5;
 /** % position of crossing i (streets on the edge too, with a grass margin outside) */
 export const POS = (i: number) => 12 + (i * 76) / (N - 1);
@@ -199,7 +199,7 @@ export function MonkeyDirections({ ctx }) {
     ctx.record(target.w, ok); setStats(st => ({ c: st.c + (ok ? 1 : 0), a: st.a + 1 }));
     if (ok) { const cb = combo + 1; setCombo(cb); reward(100 + (cb > 1 ? 20 * (cb - 1) : 0), target.node[0], target.node[1]); setMsg('✅ Yes! The ' + target.w + '. Watch the monkey…'); } else { setCombo(0); sfx.bad(); setMsg('❌ Not the ' + s.w + '. It was the ' + target.w + '. Watch…'); }
     await walk(cmds); if (!alive.current) return;
-    if (ok) await celebrate(target); else setParty(spotKey(target)); await sayDone('It’s the ' + target.w + '. You can see it on your ' + side + '.'); await wait(500); if (alive.current) next();
+    if (ok) await celebrate(target); else setParty(spotKey(target)); await sayDone('It’s the ' + target.w + '.'); await wait(500); if (alive.current) next();
   };
   /* 🗣️ tell / 📦 deliver: build the plan */
   const addPlan = (c: string) => { if (busy) return; sfx.tick(); say(c.startsWith('Go') ? 'Go straight.' : sayCmd(c)); setPlan(pl => { const base = pl.filter(x => !x.startsWith('see')); if (c.startsWith('see')) return [...base, c]; const last = base[base.length - 1]; if (c === 'Go straight 1' && last && last.startsWith('Go straight')) return [...base.slice(0, -1), 'Go straight ' + Math.min(N - 1, +last.split(' ')[2] + 1)]; return [...base, c]; }); };
@@ -211,7 +211,7 @@ export function MonkeyDirections({ ctx }) {
     if (ok) { const cb = combo + 1; setCombo(cb); const sideOk = said === 'see ' + realSide; const moves = plan.filter(x => !x.startsWith('see')).length;
       const pts = Math.max(50, 150 - Math.max(0, moves - cmds.length) * 20) + (sideOk ? 50 : 0) + (mode === 'deliver' ? left * 5 : 0); reward(pts, m.x, m.y); await celebrate(target);
       setMsg((mode === 'deliver' ? `🎉 Delivered! +${pts}` : '🎉 You told the way! +' + pts) + (sideOk ? ' (👌 +50: you said the right side!)' : ` · Tip: end with “You can see it on your ${realSide}.”`));
-      await sayDone('Stop. You can see it on your ' + realSide + '.'); }
+      await wait(900); /* Dec 2026: no repeat of the last sentence after a success */ }
     else { setCombo(0); sfx.bad(); setParty(spotKey(target)); setMsg((bump ? '💥 Bonk! That is the edge of the town.' : '🤔 Not at the ' + target.w + '.') + ' One good way: ' + [...cmds, 'see ' + side].map(sayCmd).join(' ')); await sayDone('Oops! Not here.'); await wait(2800); }
     if (alive.current) next();
   };

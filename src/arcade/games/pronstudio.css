@@ -144,3 +144,10 @@
 /* long words and Japanese notes never leave their boxes */
 .ps-card, .kt-card { overflow-wrap: anywhere; }
 .ps-words { min-width: 0; }
+
+/* 🔎 word lookup in Talk it over */
+.ps-lookup { background: #f3f7ff; border-radius: 16px; padding: 10px 12px; margin: 10px 0; }
+.ps-left { justify-content: flex-start; margin: 6px 0; }
+.ps-chip2 { background: #e9f0ff; font-weight: 700; }
+.ps-found { background: #fff; border-radius: 14px; padding: 10px; box-shadow: 0 3px 10px #0001; }
+.ps-facts { display: flex; flex-wrap: wrap; gap: 8px 14px; align-items: center; margin: 6px 0; }
