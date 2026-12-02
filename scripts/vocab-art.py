@@ -1637,10 +1637,11 @@ def _(a):  # 🎼 is sheet music: a harmonica with its little holes, and notes
 
 @pic('obj-dragonfly')
 def _(a):  # 🪰 is a fly: a dragonfly with four long wings
-    for (dx, dy, rot) in ((-1, -1, -20), (-1, 1, 14), (1, -1, 20), (1, 1, -14)):
+    # mirrored wings (Dec 2026 fix: the right pair used to tilt the same way as the left pair)
+    for (dx, dy, ang) in ((-1, -1, 20), (-1, 1, -14), (1, -1, 20), (1, 1, -14)):
         cx, cy = 80 + dx * 34, 62 + dy * 12
-        a.add(f'<ellipse cx="{cx}" cy="{cy}" rx="34" ry="11" fill="#CFEFFF" opacity=".85" transform="rotate({rot * dx} {cx} {cy})"/>')
-        a.add(f'<ellipse cx="{cx}" cy="{cy}" rx="34" ry="11" fill="none" stroke="#7FB8D8" stroke-width="2" transform="rotate({rot * dx} {cx} {cy})"/>')
+        a.add(f'<ellipse cx="{cx}" cy="{cy}" rx="34" ry="11" fill="#CFEFFF" opacity=".85" transform="rotate({ang * -dx} {cx} {cy})"/>')
+        a.add(f'<ellipse cx="{cx}" cy="{cy}" rx="34" ry="11" fill="none" stroke="#7FB8D8" stroke-width="2" transform="rotate({ang * -dx} {cx} {cy})"/>')
     for i in range(8): ell(a, 80, 80 + i * 8, 5.5 - i * .25, 5, TEAL, shine=False)
     ell(a, 80, 64, 9, 11, '#2E8F8A')
     circ(a, 80, 46, 11, TEAL); circ(a, 73, 43, 6, '#3A4A9A'); circ(a, 87, 43, 6, '#3A4A9A')
