@@ -1,3 +1,4 @@
+import { MatchSplash } from '@/arcade/components/MatchSplash';
 import { ClientOnly, createFileRoute } from "@tanstack/react-router";
 import Arcade from "@/arcade/Arcade";
 
@@ -14,5 +15,5 @@ export const Route = createFileRoute("/")({
 });
 
 function Index() {
-  return <ClientOnly fallback={<p role="status" style={{ textAlign: "center", padding: "3rem 1rem", opacity: 0.6, fontWeight: 700 }}>Loading… 読み込み中</p>}><Arcade /></ClientOnly>;
+  return <ClientOnly fallback={<MatchSplash />}><Arcade /></ClientOnly>;
 }

@@ -56,7 +56,7 @@ import { PRON_GAMES } from './pronstudio';
 import { KATAKANA_TRAP_GAMES } from './katakanatraps';
 import { CHIN_TAP_GAMES } from './chintap';
 import { lazyGame as lazyEcho } from './lazyGame';
-const ECHO_GAMES = { echorunner: lazyEcho(() => import('./echorunner').then(m => m.EchoRunner)), oops: lazyEcho(() => import('./oopstheater').then(m => m.OopsTheater)), soundcheck: lazyEcho(() => import('./soundcheck').then(m => m.SoundCheck)) };
+const ECHO_GAMES = { echorunner: lazyEcho(() => import('./echorunner').then(m => m.EchoRunner)), oops: lazyEcho(() => import('./oopstheater').then(m => m.OopsTheater)), soundcheck: lazyEcho(() => import('./soundcheck').then(m => m.SoundCheck)), matchcut: lazyEcho(() => import('./matchcut').then(m => m.MatchCut)) };
 import { GRAMMAR_ROOTS_GAMES } from './grammarroots';
 import { BUG_ZOO_GAMES } from './bugzoo';
 import { BUILD_TREE_GAMES } from './buildtree';
