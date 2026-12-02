@@ -190,3 +190,6 @@
 .ps-input:focus, .ps-lab input:focus, .ps-lab textarea:focus { outline: 3px solid #6c63ff55; border-color: #6c63ff; }
 .ps-bigbtn { font-size: 1.15rem; padding: 12px 26px; }
 .ps-peerhead { background: linear-gradient(135deg, #fff7e6, #ffeef5); border-radius: 14px; padding: 8px 12px; }
+
+.ps-chipgrp { display: inline-flex; gap: 4px; align-items: center; }
+.ps-partner { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; justify-content: center; margin: 8px 0; }

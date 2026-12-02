@@ -13,6 +13,7 @@ import { sfx } from '../lib/sfx';
 import { store } from '../lib/core';
 import { syllables, KATAKANA, moraCount, ghostRisk } from '../lib/syllables';
 import { vpPrefetch, vpWarm } from '../lib/voicepack';
+import { HelpMeButton } from '../components/HelpMe';
 import './chintap.css';
 
 const ROUNDS = 8;
@@ -122,7 +123,7 @@ export function ChinTap({ ctx }: { ctx: GameCtx }) {
           {res === 'ok' ? <><b>🚀 LIFT-OFF!</b> {w.n === 1 ? 'One clean tap.' : `${w.n} beats, ${w.n} taps.`}</>
             : res === 'over' ? <><b>💥 SYSTEM OVERLOAD!</b> {taps} taps for {w.n} beat{w.n > 1 ? 's' : ''}. Extra vowel?{kata ? <> Not <span lang="ja">{kata}</span> ({moraCount(kata)})!</> : ''}</>
             : <><b>💨 Fizzle…</b> Only {taps} tap{taps > 1 ? 's' : ''}. Say every beat: {w.parts.join(' · ')}</>}
-          <div className="ct-row"><button className="ct-btn" onClick={() => say(w.w)}>🔊 {w.w}</button>{res !== 'ok' && <button className="ct-btn" onClick={retry}>↺ Try again</button>}<button className="ct-btn main" onClick={next}>Next ➜</button></div>
+          <div className="ct-row"><button className="ct-btn" onClick={() => say(w.w)}>🔊 {w.w}</button>{res !== 'ok' && <HelpMeButton word={w.w} hint={res === 'over' ? 'ghost' : 'stress'} onDone={retry} />}{res !== 'ok' && <button className="ct-btn" onClick={retry}>↺ Try again</button>}<button className="ct-btn main" onClick={next}>Next ➜</button></div>
         </div>}
       </div>
       <button className={'ct-launch' + (down ? ' down' : '') + (res ? ' off' : '')} onPointerDown={press} onPointerUp={lift} onPointerCancel={lift} onPointerLeave={lift} onContextMenu={e => e.preventDefault()} aria-label="Launch button">

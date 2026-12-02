@@ -15,6 +15,7 @@ import { sfx } from '../lib/sfx';
 import { store } from '../lib/core';
 import { KEY_SENTENCES } from '../data/keySentences';
 import { syllables, KATAKANA, FUNCTION_WORDS } from '../lib/syllables';
+import { HelpMeButton, JudgeBar } from '../components/HelpMe';
 import './echorunner.css';
 
 export type Kind = 'red' | 'blue' | 'green';
@@ -22,7 +23,7 @@ type W = { w: string; post: string; kind: Kind | null; n: number; parts: string[
 const GRADES = ['g3', 'g4', 'g5', 'g6', 'g7', 'g8', 'g9'];
 const STEP_MS = 520;
 const QUIET_MS = 900;
-const SAY_MAX_MS = 4200;
+const SAY_MAX_MS = 4200; // (judge mode waits for the judge)
 
 /* ---------- which words are obstacles ---------- */
 const CLUSTER = /^(spl|spr|str|scr|squ|thr|shr|[bcfgps]l|[bcdfgpt]r|s[cklmnptw]|tw)/i;
@@ -109,7 +110,7 @@ export function EchoRunner({ ctx }: { ctx: GameCtx }) {
   const uid = (() => { try { return location.hash.split('/')[2] || 'u1'; } catch { return 'u1'; } })();
   const lv = useMemo(() => levelSentences(ctx.gid, uid, ctx.sents, ctx.pool?.length ? ctx.pool : ctx.all || []), [ctx]); // eslint-disable-line
   const levels = useMemo(() => [...lv.unit.map(s => ({ s, boss: false })), ...lv.boss.map(s => ({ s, boss: true }))], [lv]);
-  const [mode, setMode] = useState<'tap' | 'mic'>(() => store.get('er.mode', 'tap'));
+  const [mode, setMode] = useState<'tap' | 'mic' | 'judge'>(() => store.get('er.mode', 'tap'));
   const [tissue, setTissue] = useState<boolean>(() => store.get('er.tissue', !!ctx.tv));
   const [stage, setStage] = useState<'intro' | 'preview' | 'run' | 'say' | 'judge' | 'result' | 'warp' | 'end'>('intro');
   const [li, setLi] = useState(0); const [wi, setWi] = useState(0); const [beats, setBeats] = useState(0);
@@ -135,7 +136,7 @@ export function EchoRunner({ ctx }: { ctx: GameCtx }) {
   const openSay = () => {
     beatsRef.current = 0; setBeats(0); setAct('ready');
     if (mode === 'mic' && mic.current) { mic.current.onBeat = n => { beatsRef.current = n; setBeats(n); sfx.tick(); clearTimeout(quiet.current); quiet.current = setTimeout(closeSay, QUIET_MS); }; mic.current.arm(); }
-    clearTimeout(maxT.current); maxT.current = setTimeout(closeSay, SAY_MAX_MS);
+    clearTimeout(maxT.current); if (mode !== 'judge') maxT.current = setTimeout(closeSay, SAY_MAX_MS);
   };
   const tapBeat = (e?: any) => {
     if (e) { try { e.preventDefault(); } catch { /* ignore */ } }
@@ -179,7 +180,7 @@ export function EchoRunner({ ctx }: { ctx: GameCtx }) {
       <p className="er-lead">The sentence <b>is</b> the level. Read it as you run. Coloured words are obstacles: say them with clean English beats!</p>
       <div className="er-legend">{(['red', 'blue', 'green'] as Kind[]).map(k => <div key={k} className={'er-leg ' + k}><b>{OBST[k].e} {OBST[k].move}</b><span>{k === 'red' ? 'desk · cat · bed' : k === 'blue' ? 'park · pen · ten' : 'street · play · green'}</span><small>{OBST[k].hint} <span lang="ja">{OBST[k].ja}</span></small></div>)}</div>
       <div className="er-opts">
-        <span className="er-seg"><button className={mode === 'tap' ? 'on' : ''} onClick={() => { setMode('tap'); store.set('er.mode', 'tap'); }}>👆 Tap each beat (or Space)</button><button className={mode === 'mic' ? 'on' : ''} onClick={() => { setMode('mic'); store.set('er.mode', 'mic'); }}>🎤 Voice beat counter</button></span>
+        <span className="er-seg"><button className={mode === 'tap' ? 'on' : ''} onClick={() => { setMode('tap'); store.set('er.mode', 'tap'); }}>👆 Tap each beat (or Space)</button><button className={mode === 'mic' ? 'on' : ''} onClick={() => { setMode('mic'); store.set('er.mode', 'mic'); }}>🎤 Voice beat counter</button><button className={mode === 'judge' ? 'on' : ''} onClick={() => { setMode('judge'); store.set('er.mode', 'judge'); }}>👩‍🏫 Teacher / partner judges</button></span>
         <label className="er-check"><input type="checkbox" checked={tissue} onChange={e => { setTissue(e.target.checked); store.set('er.tissue', e.target.checked); }} /> 🧻 Tissue check for blue words (the class judges the puff)</label>
       </div>
       {mode === 'mic' && <p className="er-small">🎤 The tablet listens for loud bursts (one per beat). Nothing is recorded or sent. Works best one speaker at a time in a quiet moment.</p>}
@@ -242,7 +243,7 @@ export function EchoRunner({ ctx }: { ctx: GameCtx }) {
           <p className="er-q">{OBST[cur.kind].e} <b>{OBST[cur.kind].move}!</b> Say <b className="er-big">{cur.w}</b> <span className="er-need">{cur.n} beat{cur.n > 1 ? 's' : ''}</span></p>
           <p className="er-small">{OBST[cur.kind].hint} <span lang="ja">{OBST[cur.kind].ja}</span></p>
           <div className="er-beats">{Array.from({ length: Math.max(beats, cur.n) }, (_, k) => <span key={k} className={k < beats ? (k < cur.n ? 'hit' : 'extra') : ''} />)}</div>
-          {mode === 'tap' ? <button className="er-tap" onPointerDown={tapBeat} onContextMenu={e => e.preventDefault()}>👆 Tap once per beat <small>(or Space)</small></button> : <p className="er-listen">🎤 Listening… say it now!</p>}
+          {mode === 'tap' ? <button className="er-tap" onPointerDown={tapBeat} onContextMenu={e => e.preventDefault()}>👆 Tap once per beat <small>(or Space)</small></button> : mode === 'judge' ? <JudgeBar onJudge={ok => { clearTimeout(maxT.current); if (ok && cur.kind === 'blue' && tissue) setStage('judge'); else resolve(ok, ok ? cur.n : cur.n + 1); }} /> : <p className="er-listen">🎤 Listening… say it now!</p>}
           <button className="er-link" onClick={() => say(cur.w)}>🔊 hear “{cur.w}”</button>
         </> : <p className="er-karaoke">{T.map((w, i) => <span key={i} className={(i < wi ? 'past' : i === wi ? 'now' : '') + (w.kind ? ' ' + w.kind : '')}>{w.w}{w.post} </span>)}</p>}
       </div>}
@@ -251,10 +252,10 @@ export function EchoRunner({ ctx }: { ctx: GameCtx }) {
         <div className="er-row"><button className="er-go" onClick={() => resolve(true, cur.n)}>✅ Yes, a big puff!</button><button className="er-btn" onClick={() => resolve(false, cur.n, true)}>❌ No puff</button></div>
       </div>}
       {stage === 'result' && out && !out.ok && <div className="er-panel fail">
-        {out.puffFail ? <p className="er-q">😮‍💨 Just a tiny burp of wind… the hero got singed! Push a big puff on <b>{cur.w[0]}</b>.</p>
+        {mode === 'judge' && !out.puffFail ? <p className="er-q">🔁 Not yet! Listen and try “{out.w.w}” again: <b>{out.w.parts.join(' · ')}</b></p> : out.puffFail ? <p className="er-q">😮‍💨 Just a tiny burp of wind… the hero got singed! Push a big puff on <b>{cur.w[0]}</b>.</p>
           : out.n > out.w.n ? <><p className="er-q">💥 SPLAT! {out.n} beats for {out.w.n}.</p><div className="er-replay">{out.split.map((p: string, k: number) => <span key={k} style={{ animationDelay: k * .25 + 's' }}>[{p.toUpperCase()}]</span>)}<b>= SPLAT!</b></div><p className="er-small">English: <b>{out.w.parts.join(' · ')}</b> = {out.w.n} beat{out.w.n > 1 ? 's' : ''}. No extra vowel!</p></>
           : <><p className="er-q">💨 Fizzle… only {out.n} beat{out.n > 1 ? 's' : ''}.</p><p className="er-small">Say every beat: <b>{out.w.parts.join(' · ')}</b></p></>}
-        <div className="er-row"><button className="er-btn" onClick={() => say(out.w.w)}>🔊 {out.w.w}</button><button className="er-go" onClick={retry}>↺ Try again</button><button className="er-btn" onClick={skip}>Skip ➜</button></div>
+        <div className="er-row"><button className="er-btn" onClick={() => say(out.w.w)}>🔊 {out.w.w}</button><HelpMeButton word={out.w.w} hint={out.w.kind === 'red' ? 'ghost' : out.w.kind === 'green' ? 'cluster' : undefined} onDone={retry} /><button className="er-go" onClick={retry}>↺ Try again</button><button className="er-btn" onClick={skip}>Skip ➜</button></div>
       </div>}
     </div>
   );

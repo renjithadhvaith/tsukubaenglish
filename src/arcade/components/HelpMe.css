@@ -1,0 +1,32 @@
+/* 🆘 Help me pop-up + ✅ / 🔁 judge buttons */
+.hm-help { border: 3px solid #e8590c; background: #fff4e6; color: #a33b00; border-radius: 999px; padding: 6px 14px; font: inherit; font-weight: 900; cursor: pointer; box-shadow: 0 3px 0 #e8590c; }
+.hm-help:active { transform: translateY(3px); box-shadow: none; }
+.hm-back { position: fixed; inset: 0; z-index: 9999; background: #1f2a44aa; display: grid; place-items: center; padding: 12px; animation: hm-fade .2s; }
+.hm-card { position: relative; width: min(520px, 100%); max-height: 92vh; overflow: auto; background: #fffdf7; color: #1f2a44; border-radius: 26px; padding: 18px; box-shadow: 0 20px 50px #0006; text-align: center; animation: hm-pop .35s cubic-bezier(.3, 1.5, .5, 1); }
+.hm-card h3 { margin: 4px 0; font-size: 1.6rem; } .hm-card h3 small { font-size: .6em; opacity: .7; }
+.hm-steps { display: flex; gap: 6px; justify-content: center; flex-wrap: wrap; margin-bottom: 8px; }
+.hm-steps span { font-size: .78rem; font-weight: 800; padding: 3px 10px; border-radius: 999px; background: #eef1f6; }
+.hm-steps span.on { background: #ffb703; } .hm-steps span.done { background: #d3f9d8; }
+.hm-mouth { font-size: 4.2rem; animation: hm-bob 1.2s ease-in-out infinite alternate; }
+.hm-ja { opacity: .75; font-size: .9rem; margin-top: -6px; }
+.hm-beats { display: flex; gap: 6px; justify-content: center; align-items: baseline; flex-wrap: wrap; font-size: 1.3rem; }
+.hm-beats b { background: #e7f5ff; border-radius: 999px; padding: 0 10px; } .hm-beats b.st { background: #ffd8a8; color: #c92a2a; text-transform: uppercase; } .hm-beats span { font-size: .8rem; opacity: .75; }
+.hm-q { font-weight: 700; }
+.hm-word { display: flex; align-items: center; justify-content: space-between; gap: 8px; flex-wrap: wrap; background: #f3f7ff; border-radius: 16px; padding: 8px 10px; margin: 8px 0; border: 3px solid transparent; }
+.hm-word.ok { border-color: #2f9e44; background: #ebfbee; } .hm-word.no { border-color: #e8590c; }
+.hm-big { border: 0; background: #fff; border-radius: 14px; padding: 8px 14px; font: inherit; font-size: 1.4rem; font-weight: 900; cursor: pointer; box-shadow: 0 3px 0 #c9d3e6; }
+.hm-tick { font-size: 1.6rem; }
+.hm-row { display: flex; gap: 8px; justify-content: center; flex-wrap: wrap; margin-top: 10px; }
+.hm-btn { border: 3px solid #1f2a44; background: #fff; border-radius: 999px; padding: 6px 14px; font: inherit; font-weight: 800; cursor: pointer; }
+.hm-go { border: 0; border-radius: 999px; padding: 10px 22px; font: inherit; font-weight: 900; background: linear-gradient(180deg, #ffd43b, #fab005); box-shadow: 0 4px 0 #c98a00; cursor: pointer; }
+.hm-go:disabled { opacity: .5; cursor: default; }
+.hm-link { border: 0; background: none; text-decoration: underline; font: inherit; cursor: pointer; opacity: .7; }
+.hm-x { position: absolute; top: 8px; right: 10px; border: 0; background: #eef1f6; border-radius: 50%; width: 34px; height: 34px; font-size: 1rem; cursor: pointer; }
+.hm-judge { display: inline-flex; gap: 8px; flex-wrap: wrap; justify-content: center; }
+.hm-judge button { border: 0; border-radius: 999px; padding: 10px 16px; font: inherit; font-weight: 900; cursor: pointer; }
+.hm-judge.small button { padding: 6px 12px; font-size: .9rem; }
+.hm-ok { background: #d3f9d8; box-shadow: 0 3px 0 #2f9e44; color: #1b5e20; } .hm-not { background: #fff4e6; box-shadow: 0 3px 0 #e8590c; color: #a33b00; }
+@keyframes hm-fade { from { opacity: 0; } }
+@keyframes hm-pop { from { transform: scale(.7); opacity: 0; } }
+@keyframes hm-bob { to { transform: translateY(-6px) rotate(4deg); } }
+@media (prefers-reduced-motion: reduce) { .hm-back, .hm-card, .hm-mouth { animation: none; } }

@@ -15,6 +15,7 @@ import type { GameCtx } from './types';
 import { say } from '../lib/speech';
 import { sfx } from '../lib/sfx';
 import { store } from '../lib/core';
+import { HelpMeButton } from '../components/HelpMe';
 import './oopstheater.css';
 
 type Side = { w: string; line: string; scene: string[]; cap: string };
@@ -81,7 +82,7 @@ function Stage({ side, play, k }: { side: Side; play: boolean; k: number }) {
 
 export function OopsTheater({ ctx }: { ctx: GameCtx }) {
   const [stage, setStage] = useState<'menu' | 'listen' | 'duel' | 'end'>('menu');
-  const [setIds, setSetIds] = useState<string[]>(() => store.get('ot.sets', ['ssh', 'lr']));
+  const [setIds, setSetIds] = useState<string[]>(() => { try { const r = store.get<any>('soundcheck.' + ctx.gid, null); if (r) { const weak = Object.entries(r.by || {}).filter(([, v]: any) => v[1] && v[0] / v[1] < .75).map(([k]) => k); if (weak.length) return weak; } } catch { /* ignore */ } return store.get('ot.sets', ['ssh', 'lr']); });
   const deck = useMemo(() => shuffle(allPairs().filter(p => setIds.includes(p.set.id))).slice(0, 10), [setIds, stage]); // eslint-disable-line
   const [i, setI] = useState(0); const [pick, setPick] = useState<'a' | 'b' | null>(null); const [score, setScore] = useState(0); const [streak, setStreak] = useState(0);
   const [support, setSupport] = useState(2); // 2 = hint + stretched sound, 1 = hint only, 0 = nothing (fades with success, comes back after a miss)
@@ -139,7 +140,7 @@ export function OopsTheater({ ctx }: { ctx: GameCtx }) {
         {pick && <>
           <p className="ot-say">{pick === which ? '🎉 Right! ' : '🙈 Oops! '}They said: “{P[which].line}”</p>
           <p className="ot-small">{P.set.tip}</p>
-          <div className="ot-row"><button className="ot-btn" onClick={() => speakVaried(P.a.line, voice)}>🔊 {P.a.w}</button><button className="ot-btn" onClick={() => speakVaried(P.b.line, voice)}>🔊 {P.b.w}</button><button className="ot-go" onClick={next}>Next scene ➜</button></div>
+          <div className="ot-row">{pick !== which && <HelpMeButton word={P[which].w} hint={({ ssh: /^sh/.test(P[which].w) ? 'sh' : 's', lr: /l/.test(P[which].w) ? 'l' : 'r', th: /th/.test(P[which].w) ? 'th' : 's', vb: 'v', fh: 'f' } as any)[P.set.id]} />}<button className="ot-btn" onClick={() => speakVaried(P.a.line, voice)}>🔊 {P.a.w}</button><button className="ot-btn" onClick={() => speakVaried(P.b.line, voice)}>🔊 {P.b.w}</button><button className="ot-go" onClick={next}>Next scene ➜</button></div>
         </>}
       </div>
     </div>

@@ -24,6 +24,7 @@ import { store } from '../lib/core';
 import { tokens, splitSentences, syllables, parseFix, fixString, KATAKANA, moraCount, ghostRisk, type Tok, type Syl } from '../lib/syllables';
 import { localSets, fetchSets, saveSet, deleteSet, newId, type PronSet } from '../lib/pronsets';
 import { vpPrefetch, vpWarm } from '../lib/voicepack';
+import { HelpMeButton, JudgeBar } from '../components/HelpMe';
 import './pronstudio.css';
 
 const uidNow = () => { try { return window.location.hash.replace(/^#\/?/, '').split('?')[0].split('/')[1] || 'u1'; } catch { return 'u1'; } };
@@ -172,7 +173,7 @@ function BeatCount({ set, ctx, look }: { set: PronSet; ctx: GameCtx; look: Look 
         : <div className="ps-result">
           <div className="ps-big">{right} / {all.length}</div>
           <p>correct beat counts · {Math.round(100 * right / Math.max(1, all.length))}%</p>
-          {missed.length > 0 && <div className="ps-missed"><b>Listen and clap again:</b> {missed.map(x => { const k = KATAKANA[x.t.key]; return <button key={x.k} type="button" className="ps-chip" onClick={() => say(x.t.word)}>{x.t.syl.parts.join('·')} = {x.t.syl.n}{k ? <span lang="ja"> (not {k} {moraCount(k)})</span> : ''}</button>; })}</div>}
+          {missed.length > 0 && <div className="ps-missed"><b>Listen and clap again:</b> {missed.map(x => { const k = KATAKANA[x.t.key]; return <span key={x.k} className="ps-chipgrp"><button type="button" className="ps-chip" onClick={() => say(x.t.word)}>{x.t.syl.parts.join('·')} = {x.t.syl.n}{k ? <span lang="ja"> (not {k} {moraCount(k)})</span> : ''}</button><HelpMeButton word={x.t.word} hint={(ans[x.k] || 0) > x.t.syl.n ? 'ghost' : 'stress'} label="🆘" /></span>; })}</div>}
           {missed.some(x => (ans[x.k] || 0) > x.t.syl.n) && <p className="ps-tip">👻 Too many beats? That is the katakana habit: Japanese adds a vowel after most consonants (desk → de-su-ku). In English the consonant ends the beat. <span lang="ja">英語は子音で終わってOK！母音を足さないでね。</span></p>}
           <div className="ps-row"><button type="button" className="ps-btn" onClick={() => { setChecked(false); setAns(a => Object.fromEntries(Object.entries(a).filter(([k]) => !missed.some(m => m.k === k)))); }}>↺ Try the red ones again</button>
             <button type="button" className="ps-btn ps-main" onClick={() => ctx.finish(right, all.length, { title: 'Beat Count' })}>See my score ➜</button></div>
@@ -200,7 +201,7 @@ function StressSpot({ set, ctx }: { set: PronSet; ctx: GameCtx }) {
           <span className="ps-sdot" style={{ width: pick >= 0 && k === t.syl.stress ? 34 : 16, height: pick >= 0 && k === t.syl.stress ? 34 : 16 }} />{p}
         </button>))}</div>
       {pick >= 0 && <p className="ps-msg">{t.syl.parts.map((p, k) => (k === t.syl.stress ? p.toUpperCase() : p.toLowerCase())).join('-')} {KATAKANA[t.key] ? <span lang="ja">(カタカナ {KATAKANA[t.key]} は平らに言いがち)</span> : ''}</p>}
-      {pick >= 0 && <button type="button" className="ps-btn ps-main" onClick={() => { setPick(-1); setI(i + 1); }}>Next ➜</button>}
+      {pick >= 0 && <div className="ps-row">{pick !== t.syl.stress && <HelpMeButton word={t.word} hint="stress" />}<button type="button" className="ps-btn ps-main" onClick={() => { setPick(-1); setI(i + 1); }}>Next ➜</button></div>}
     </div>
   );
 }
@@ -240,6 +241,7 @@ function Echo({ set, look }: { set: PronSet; look: Look }) {
       <div className="ps-self">
         <p className="ps-q">Could a friend understand you? <span lang="ja">友だちに伝わるかな？</span></p>
         <div className="ps-row">{['😀', '🙂', '😐'].map(f => <button key={f} type="button" className={'ps-face' + (mine.face === f ? ' on' : '')} onClick={() => setSelf({ ...self, [k]: { ...mine, face: f } })}>{f}</button>)}</div>
+        <div className="ps-partner"><span className="ps-flab">👫 Partner check <span lang="ja">友だちチェック</span>:</span> {mine.partner === undefined ? <JudgeBar small onJudge={ok => setSelf({ ...self, [k]: { ...mine, partner: ok } })} /> : <b>{mine.partner ? '✅ Said it right' : '🔁 Not yet'} <button type="button" className="ps-linkbtn" onClick={() => setSelf({ ...self, [k]: { ...mine, partner: undefined } })}>change</button></b>}</div>
         <div className="ps-checks">{SELF.map(c => <label key={c.id} className="ps-check"><input type="checkbox" checked={!!mine[c.id]} onChange={e => setSelf({ ...self, [k]: { ...mine, [c.id]: e.target.checked } })} /> {c.en} <span lang="ja">{c.ja}</span></label>)}</div>
       </div>
       <div className="ps-row">

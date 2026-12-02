@@ -1,0 +1,24 @@
+/* 🩺 Sound Check — calm on purpose (no timer, no points while checking) */
+.sc-wrap { max-width: 720px; margin: 0 auto; padding: 8px; color: #1f2a44; }
+:where(.sc-wrap) button { font: inherit; cursor: pointer; color: inherit; }
+.sc-card { background: #fffdf7; border-radius: 26px; padding: 20px; box-shadow: 0 10px 30px #0002; }
+.sc-center { text-align: center; }
+.sc-h { margin: 0 0 8px; text-align: center; font-size: clamp(1.5rem, 4vw, 2.1rem); } .sc-h small { display: block; font-size: .5em; opacity: .65; }
+.sc-prev { background: #e7f5ff; border-radius: 14px; padding: 8px 12px; }
+.sc-go { display: block; margin: 12px auto 0; border: 0; border-radius: 999px; padding: 12px 28px; font-weight: 900; font-size: 1.15rem; background: linear-gradient(180deg, #96f2d7, #38d9a9); box-shadow: 0 5px 0 #099268; }
+.sc-btn { border: 3px solid #1f2a44; background: #fff; border-radius: 999px; padding: 10px 16px; font-weight: 800; }
+.sc-row { display: flex; gap: 10px; justify-content: center; flex-wrap: wrap; align-items: center; } .sc-row .sc-go { margin: 0; }
+.sc-prog { height: 10px; border-radius: 999px; background: #e9ecef; overflow: hidden; } .sc-prog i { display: block; height: 100%; background: #38d9a9; transition: width .3s; }
+.sc-small { opacity: .7; font-size: .85rem; }
+.sc-play { border: 0; border-radius: 999px; padding: 12px 24px; font-weight: 900; color: #fff; background: linear-gradient(180deg, #74c0fc, #1c7ed6); box-shadow: 0 5px 0 #0b4a85; }
+.sc-choices { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; margin-top: 16px; }
+.sc-choice { border: 4px solid #1f2a44; background: #fff; border-radius: 22px; padding: 16px 8px; display: flex; flex-direction: column; align-items: center; gap: 4px; box-shadow: 0 6px 0 #1f2a44; }
+.sc-choice span { font-size: 3rem; } .sc-choice b { font-size: 1.6rem; }
+.sc-choice:active { transform: translateY(5px); box-shadow: none; }
+.sc-bars { display: flex; flex-direction: column; gap: 8px; margin: 10px 0; }
+.sc-bar { display: grid; grid-template-columns: 9rem 1fr 2.6rem auto; gap: 8px; align-items: center; padding: 6px 10px; border-radius: 14px; background: #f8f9fa; }
+.sc-bar.weak { background: #fff4e6; }
+.sc-name small { opacity: .6; font-size: .75em; }
+.sc-track { height: 14px; border-radius: 999px; background: #e9ecef; overflow: hidden; } .sc-track i { display: block; height: 100%; background: linear-gradient(90deg, #38d9a9, #20c997); }
+.sc-bar.weak .sc-track i { background: linear-gradient(90deg, #ffa94d, #fd7e14); }
+@media (max-width: 520px) { .sc-bar { grid-template-columns: 1fr 2.4rem auto; } .sc-track { grid-column: 1 / -1; grid-row: 2; } }
