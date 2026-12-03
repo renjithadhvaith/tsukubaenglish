@@ -22,22 +22,34 @@ export function WelcomeGate({ onEnter }: { onEnter: () => void }) {
   const still = (() => { try { return matchMedia('(prefers-reduced-motion: reduce)').matches; } catch { return false; } })();
   const btn = useRef<HTMLButtonElement>(null);
   useEffect(() => { btn.current?.focus(); }, []);
+  /* Smooth cycle (Dec 2026): wait until the pictures are decoded (or 2.5 s with at least 2), then fix the order once
+     and run ONE steady timer. Pictures that arrive later join at the end, so nothing jumps or repeats. */
   useEffect(() => {
-    setReady([]); setI(0); let live = true;
-    set.items.forEach((it, k) => { const im = new Image(); im.onload = () => live && setReady(r => (r.includes(k) ? r : [...r, k].sort((a, b) => a - b))); im.src = mcUrl(it.f, 400); });
-    return () => { live = false; };
+    setReady([]); setI(0); let live = true; let started = false; const got: number[] = [];
+    const commit = () => { if (live && got.length >= 2) { started = true; setReady([...got]); } };
+    set.items.forEach((it, k) => {
+      const im = new Image(); im.src = mcUrl(it.f, 400);
+      (im.decode ? im.decode() : new Promise(r => { im.onload = r; })).then(() => {
+        if (!live) return; got.push(k);
+        if (started) setReady(r => (r.includes(k) ? r : [...r, k])); else if (got.length === set.items.length) commit();
+      }).catch(() => { /* skip a picture that fails */ });
+    });
+    const t = setTimeout(() => { if (!started) commit(); }, 2500);
+    return () => { live = false; clearTimeout(t); };
   }, [set]);
-  useEffect(() => { if (still || ready.length < 2) return undefined; const t = setInterval(() => setI(x => x + 1), 1300); return () => clearInterval(t); }, [ready.length, still]);
+  const lenRef = useRef(0); lenRef.current = ready.length;
+  const hasPics = ready.length >= 2;
+  useEffect(() => { if (still || !hasPics) return undefined; const t = setInterval(() => setI(x => (x + 1) % Math.max(1, lenRef.current)), 1300); return () => clearInterval(t); }, [hasPics, still, set]);
   const k = ready.length ? ready[i % ready.length] : -1; const it = k >= 0 ? set.items[k] : null;
   const pk = ready.length > 1 ? ready[(i - 1 + ready.length) % ready.length] : -1; const prev = pk >= 0 && pk !== k ? set.items[pk] : null;
   const accent = COLORS[(si % COLORS.length + COLORS.length) % COLORS.length];
   const enter = () => { if (leaving) return; setLeaving(true); try { sessionStorage.setItem(KEY, '1'); } catch { /* private mode */ } setTimeout(onEnter, still ? 0 : 420); };
   const onKey = (e: any) => { if (e.key === 'ArrowRight') setSi(s => s + 1); else if (e.key === 'ArrowLeft') setSi(s => s - 1); };
   return (
-    <div className={'wg' + (leaving ? ' out' : '')} style={{ '--acc': accent }} onKeyDown={onKey} role="dialog" aria-label="Welcome — Word of the Day">
+    <div className={'wg' + (leaving ? ' out' : '')} style={{ '--acc': accent }} onKeyDown={onKey} role="dialog" aria-label="Welcome — museum time travel">
       <div className="wg-bg" aria-hidden="true"><i className="s1" /><i className="s2" /><i className="s3" /><i className="s4" /><i className="s5" /><i className="s6" /></div>
       <div className="wg-inner">
-        <header className="wg-top"><span className="wg-chip">🎞️ WORD OF THE DAY · <span lang="ja">今日の単語</span></span></header>
+        <header className="wg-top"><span className="wg-chip">🏛️ MUSEUM TIME TRAVEL · <span lang="ja">博物館のタイムトラベル</span></span></header>
         <div className="wg-main">
           <div className="wg-stagewrap">
             <button className="wg-arrow l" onClick={() => setSi(s => s - 1)} aria-label="Previous word">‹</button>
