@@ -6,7 +6,7 @@
 import React, { useCallback, useEffect, useRef, useState } from 'react';
 import { say, stopSpeech } from '../lib/speech';
 import { requiredAt } from '../lib/arrays';
-import { playVehicleSfx, startExplorerMusic, stopExplorerMusic, type VehicleId } from './vehicleAudio';
+import { MUSIC_TRACKS, playVehicleSfx, startExplorerMusic, stopExplorerMusic, type VehicleId } from './vehicleAudio';
 import './vehicleworld.css';
 
 export type VehicleSpec = {
@@ -325,7 +325,7 @@ export function VehicleGarage() {
   const [idx, setIdx] = useState(0);
   const [acting, setActing] = useState(false);
   const [zooming, setZooming] = useState(false);
-  const [musicOn, setMusicOn] = useState(false);
+  const [musicIdx, setMusicIdx] = useState(-1); // -1 = off, 0..2 = MUSIC_TRACKS
   const [burstKey, setBurstKey] = useState(0);
 
   const actTimer = useRef<number | null>(null);
@@ -378,14 +378,15 @@ export function VehicleGarage() {
   };
 
   const toggleMusic = () => {
-    if (musicOn) {
+    const nextIdx = musicIdx + 1 >= MUSIC_TRACKS.length ? -1 : musicIdx + 1;
+    setMusicIdx(nextIdx);
+    if (nextIdx < 0) {
       stopExplorerMusic();
-      setMusicOn(false);
     } else {
-      startExplorerMusic();
-      setMusicOn(true);
+      startExplorerMusic(requiredAt(MUSIC_TRACKS, nextIdx).id);
     }
   };
+  const curTrack = musicIdx >= 0 ? requiredAt(MUSIC_TRACKS, musicIdx) : null;
 
   const moveClass = acting
     ? cur.motion === 'fly'
@@ -413,14 +414,14 @@ export function VehicleGarage() {
           <div className={`vg-dashes${acting || zooming ? ' is-fast' : ''}`} />
         </div>
 
-        {/* Music toggle floating top-right */}
+        {/* 3-Track Music Jukebox toggle floating top-right */}
         <button
           type="button"
-          className={`vg-music-btn${musicOn ? ' is-on' : ''}`}
+          className={`vg-music-btn${curTrack ? ' is-on' : ''}`}
           onClick={toggleMusic}
-          aria-pressed={musicOn}
+          aria-pressed={Boolean(curTrack)}
         >
-          {musicOn ? '🎵 Music ON' : '🎵 Music'}
+          {curTrack ? `${curTrack.emoji} ${curTrack.label}` : '🎵 Music'}
         </button>
 
         {/* Giant tappable vehicle — drives, flies, or blasts off when clicked! */}
