@@ -66,6 +66,10 @@ export function vkey(text: string): string {
     .replace(/[^a-z0-9'?]+/g, ' ').replace(/\s+\?/g, '?').replace(/\s+/g, ' ').trim();
 }
 
+/* ✂️ Dec 2026: some short clips start with a click left over from the carrier word "Next." ("t-hotel").
+   trims.json says how many ms to skip; it applies only while the line is still at the same pack + offset. */
+let TRIMS: Record<string, [number, number, number]> = {};
+export function trimOf(text: string, L: Line): number { const t = TRIMS[vkey(text)]; return t && t[0] === L[0] && t[1] === L[1] ? t[2] : 0; }
 export function loadVoiceIndex(id: PackId = 'natural'): Promise<Index | null> {
   if (typeof window === 'undefined' || typeof fetch === 'undefined') return Promise.resolve(null);
   const v = V[id];
@@ -76,6 +80,7 @@ export function loadVoiceIndex(id: PackId = 'natural'): Promise<Index | null> {
     .then((j: unknown) => {
       const x = j as Index | null;
       if (x && typeof x === 'object' && x.lines && Array.isArray(x.packs)) { v.idx = x; v.state = 'ok'; } else v.state = 'none';
+      if (v.state === 'ok') void fetch(v.base + 'trims.json', { cache: 'no-cache' }).then(r => (r.ok ? r.json() : null)).then((t: any) => { if (t && t.trims) TRIMS = t.trims; }).catch(() => { /* no trims */ });
       emit(); return v.idx;
     })
     .catch(() => { v.state = 'none'; emit(); return null; });
@@ -266,8 +271,9 @@ export async function vpSlicePCM(text: string): Promise<{ sampleRate: number; pc
   if (!got) return null;
   const buf = await loadPack(got.v, got.L[0]);
   if (!buf) return null;
-  const off = Math.max(0, got.L[1] / 1000);
-  const dur = Math.max(0.05, Math.min(got.L[2] / 1000, buf.duration - off));
+  const cut = trimOf(text, got.L);
+  const off = Math.max(0, (got.L[1] + cut) / 1000);
+  const dur = Math.max(0.05, Math.min((got.L[2] - cut) / 1000, buf.duration - off));
   const sr = buf.sampleRate;
   const ch = buf.getChannelData(0);
   const startIdx = Math.max(0, Math.floor(off * sr));
@@ -307,12 +313,13 @@ function vpPlayNow(text: string, h: VHandlers): boolean {
 function begin(buf: AudioBuffer, L: Line, text: string, my: number, h: VHandlers) {
   const c = getAC();
   if (!c) { if (h.onFail) h.onFail(); return; }
-  const off = Math.max(0, (L[1] - PRE) / 1000);
-  const dur = Math.max(0.05, Math.min((L[2] + PRE + POST) / 1000, buf.duration - off));
+  const cut = trimOf(text, L); /* a trimmed clip starts after the click, after the same PRE pause, with a short fade-in */
+  const off = cut ? (L[1] + cut) / 1000 : Math.max(0, (L[1] - PRE) / 1000);
+  const dur = Math.max(0.05, Math.min((L[2] - cut + (cut ? 0 : PRE) + POST) / 1000, buf.duration - off));
   const words = h.onWord ? vpWords(text) : null;
   const sched = () => {
     const fn = h.onWord; if (!fn || !words) return;
-    words.forEach((w, i) => { timers.push(window.setTimeout(() => { if (my === tok) fn(i); }, PRE + w.s)); });
+    words.forEach((w, i) => { timers.push(window.setTimeout(() => { if (my === tok) fn(i); }, PRE + Math.max(0, w.s - cut))); });
   };
   if (my !== tok) return;
   const go = () => {
@@ -321,9 +328,10 @@ function begin(buf: AudioBuffer, L: Line, text: string, my: number, h: VHandlers
       const s = c.createBufferSource();
       s.buffer = buf;
       s.playbackRate.value = PRONUNCIATION_RATE; /* Locked 1.0 — never sped up or slowed down */
-      s.connect(c.destination);
+      if (cut) { const g = c.createGain(); const t0 = c.currentTime + PRE / 1000; g.gain.setValueAtTime(0, t0); g.gain.linearRampToValueAtTime(1, t0 + .008); s.connect(g); g.connect(c.destination); }
+      else s.connect(c.destination);
       s.onended = () => { if (my === tok) { src = null; if (h.onEnd) h.onEnd(); } };
-      src = s; s.start(0, off, dur); sched();
+      src = s; if (cut) s.start(c.currentTime + PRE / 1000, off, dur); else s.start(0, off, dur); sched();
     } catch { if (h.onFail) h.onFail(); }
   };
   if (c.state === 'running') go();

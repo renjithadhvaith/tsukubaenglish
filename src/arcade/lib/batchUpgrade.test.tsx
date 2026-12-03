@@ -92,7 +92,7 @@ describe('Part A & Part B Batch Verification', () => {
     const frog = voiceIdx.lines['frog']!;
     expect(frog).toBeDefined();
     expect(frog[2]).toBeGreaterThanOrEqual(500); // 551ms, never the crushed 337ms clip!
-    expect(voiceIdx.packs[frog[0]]).toBe('shortfix-a3a4568c.mp3');
+    expect(voiceIdx.packs[frog[0]]).toMatch(/\.mp3$/); // remade packs get new names (Dec 2026 onset redo)
 
     expect(PRONUNCIATION_RATE).toBe(1.0);
     expect(setRateScale(1.4)).toBe(1.0);
