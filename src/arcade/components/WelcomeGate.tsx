@@ -64,7 +64,7 @@ export function WelcomeGate({ onEnter }: { onEnter: () => void }) {
             <button className="wg-arrow r" onClick={() => setSi(s => s + 1)} aria-label="Next word">›</button>
           </div>
           <div className="wg-word">
-            <h1 key={set.w}>{set.w}</h1>
+            <h1 key={set.w} style={{ '--len': set.w.length }}>{set.w}</h1>
             <p className="wg-ja" lang="ja">{set.ja}</p>
             <p className="wg-date">{it ? it.d : ' '}</p>
             <div className="wg-tsu">
