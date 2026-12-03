@@ -625,16 +625,16 @@ html.wg-open .ua-toast {
   display: none;
 }
 
-/* Mobile phone (<= 640px): CTA fixed cleanly to bottom safe area, zero scroll on 390×844 */
+/* Mobile phone (<= 640px): CTA lifted slightly above gesture bar, zero scroll on 390×844 & Pixel */
 @media (max-width: 640px) {
   .wg-shell {
     justify-content: flex-start;
-    padding: max(12px, env(safe-area-inset-top)) 16px calc(106px + env(safe-area-inset-bottom));
+    padding: max(14px, env(safe-area-inset-top)) 16px calc(128px + env(safe-area-inset-bottom));
     gap: 10px;
   }
   .wg-body {
     justify-content: center;
-    gap: 12px;
+    gap: 14px;
   }
   .wg-dock {
     position: fixed;
@@ -642,9 +642,9 @@ html.wg-open .ua-toast {
     right: 0;
     bottom: 0;
     z-index: 10;
-    padding: 10px 18px max(12px, env(safe-area-inset-bottom));
-    background: linear-gradient(to top, var(--wg-paper) 78%, transparent);
-    gap: 7px;
+    padding: 12px 18px max(28px, calc(20px + env(safe-area-inset-bottom)));
+    background: linear-gradient(to top, var(--wg-paper) 82%, transparent);
+    gap: 10px;
   }
   .wg-dock .wg-enter {
     max-width: 358px;
@@ -662,6 +662,13 @@ html.wg-open .ua-toast {
 
 /* Very short phone viewports (e.g. mobile Safari with bottom bar visible) */
 @media (max-width: 640px) and (max-height: 740px) {
+  .wg-shell {
+    padding-bottom: calc(108px + env(safe-area-inset-bottom));
+  }
+  .wg-dock {
+    padding: 8px 18px max(14px, env(safe-area-inset-bottom));
+    gap: 6px;
+  }
   .wg-frame {
     max-height: 27dvh;
   }
