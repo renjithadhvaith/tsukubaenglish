@@ -39,9 +39,12 @@ export function WelcomeGate({ onEnter }: { onEnter: () => void }) {
   }, [set]);
   const [ticked, setTicked] = useState(false); useEffect(() => { setTicked(false); }, [set]);
   const lenRef = useRef(0); lenRef.current = ready.length;
-  const hasPics = ready.length >= 2;
-  useEffect(() => { if (still || !hasPics) return undefined; const t = setInterval(() => { setTicked(true); setI(x => (x + 1) % Math.max(1, lenRef.current)); }, 1300); return () => clearInterval(t); }, [hasPics, still, set]);
-  const k = ready.length ? ready[i % ready.length] : -1; const it = k >= 0 ? set.items[k] : null;
+  /* the icon shows alone for 3 s on each word, then the pictures start */
+  const [hold, setHold] = useState(true);
+  useEffect(() => { setHold(true); const t = setTimeout(() => setHold(false), 3000); return () => clearTimeout(t); }, [set]);
+  const hasPics = ready.length >= 2 && !hold;
+  useEffect(() => { if (!hasPics) return undefined; setI(0); if (still) return undefined; const t = setInterval(() => { setTicked(true); setI(x => (x + 1) % Math.max(1, lenRef.current)); }, 1300); return () => clearInterval(t); }, [hasPics, still, set]);
+  const k = hasPics ? ready[i % ready.length] : -1; const it = k >= 0 ? set.items[k] : null;
   const pk = ticked && ready.length > 1 ? ready[(i - 1 + ready.length) % ready.length] : -1; const prev = pk >= 0 && pk !== k ? set.items[pk] : null;
   const accent = COLORS[(si % COLORS.length + COLORS.length) % COLORS.length];
   const enter = () => { if (leaving) return; setLeaving(true); try { sessionStorage.setItem(KEY, '1'); } catch { /* private mode */ } setTimeout(onEnter, still ? 0 : 420); };
