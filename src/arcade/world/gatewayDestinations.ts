@@ -173,7 +173,7 @@ function linksFor(id: DestId, f: GatewayFacts): GatewayLink[] {
         out.push({ id: 'schwa', emoji: '👻', en: 'The Schwa Heist', ja: 'シュワ・ハイスト', action: { kind: 'route', route: `${g}/${u}/ghost` } });
         out.push({ id: 'roots', emoji: '🌳', en: 'Grammar Roots', ja: '文法の根っこ', action: { kind: 'route', route: `${g}/${u}/roots` } });
       }
-      out.push({ id: 'numbers', emoji: '🌱', en: 'Little Number World', ja: 'リトル・ナンバー・ワールド', action: { kind: 'route', route: 'numbers' } });
+      out.push({ id: 'numbers', emoji: '🚛', en: 'Little Explorer World', ja: 'リトル・エクスプローラー・ワールド', action: { kind: 'route', route: 'numbers' } });
       return out;
     }
     case 'rivers':

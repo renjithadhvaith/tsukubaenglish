@@ -51,6 +51,8 @@ import {
 import { getNwSfxVolume, nwSfx, setNwSfxEnabled, setNwSfxVolume, stopNwSfx } from './numberWorldSfx';
 import { NumberWorldScene3D } from './NumberWorldScene3D';
 import { NumberTrain3D } from './NumberTrain3D';
+import { VehicleGarage } from './VehicleGarage';
+import { VehicleABC } from './VehicleABC';
 import './littlenumberworld.css';
 
 export interface LittleNumberWorldProps {
@@ -102,6 +104,10 @@ function NumberWorldCore({ ctx, mode, fixedActivity, defaultCategory, force2D = 
 
   const [activity, setActivity] = useState<NwActivityId>(
     isBaby ? 'count_together' : (fixedActivity ?? 'how_many'),
+  );
+  // Real browser visits to Baby Explorer open straight into the lively Truck Garage; force2D tests start in counting
+  const [explorerMode, setExplorerMode] = useState<'vehicles' | 'abc' | 'numbers'>(
+    isBaby && !force2D ? 'vehicles' : 'numbers',
   );
 
   // Parent & Teacher Settings
@@ -486,7 +492,7 @@ function NumberWorldCore({ ctx, mode, fixedActivity, defaultCategory, force2D = 
           )}
           <span className="nw-world-badge">
             {isBaby
-              ? '🌱 Little Number World · Baby Explorer 🐰'
+              ? '🚛 Little Explorer World · Trucks, Train, 1–10 & ABC'
               : `${currentMeta?.emoji ?? '🎒'} ${currentMeta?.title ?? 'Grade 3 Activity'}`}
           </span>
         </div>
@@ -529,14 +535,41 @@ function NumberWorldCore({ ctx, mode, fixedActivity, defaultCategory, force2D = 
 
       {/* Activity Picker Ribbon (Baby Explorer ONLY — Grade 3 launches each activity directly from its unit!) */}
       {isBaby && (
-        <nav className="nw-act-bar" aria-label="Baby Explorer Activities">
+        <nav className="nw-act-bar" aria-label="Little Explorer Activities">
+          <button
+            type="button"
+            data-testid="nw-act-vehicles"
+            className={`nw-act-chip${explorerMode === 'vehicles' ? ' is-active' : ''}`}
+            onClick={() => {
+              nwStopAudio();
+              setExplorerMode('vehicles');
+            }}
+          >
+            <span aria-hidden="true">🚛</span>
+            <span>Truck Garage</span>
+          </button>
+          <button
+            type="button"
+            data-testid="nw-act-abc"
+            className={`nw-act-chip${explorerMode === 'abc' ? ' is-active' : ''}`}
+            onClick={() => {
+              nwStopAudio();
+              setExplorerMode('abc');
+            }}
+          >
+            <span aria-hidden="true">🔤</span>
+            <span>ABC Parade</span>
+          </button>
           {BABY_ACTIVITIES.map((a) => (
             <button
               key={a.id}
               type="button"
               data-testid={`nw-act-${a.id}`}
-              className={`nw-act-chip${activity === a.id ? ' is-active' : ''}`}
-              onClick={() => switchActivity(a.id)}
+              className={`nw-act-chip${explorerMode === 'numbers' && activity === a.id ? ' is-active' : ''}`}
+              onClick={() => {
+                setExplorerMode('numbers');
+                switchActivity(a.id);
+              }}
             >
               <span aria-hidden="true">{a.emoji}</span>
               <span>{a.title}</span>
@@ -544,6 +577,10 @@ function NumberWorldCore({ ctx, mode, fixedActivity, defaultCategory, force2D = 
           ))}
         </nav>
       )}
+
+      {/* 🚛 Truck Garage & 🔤 ABC Parade (Baby Explorer) */}
+      {isBaby && explorerMode === 'vehicles' && <VehicleGarage />}
+      {isBaby && explorerMode === 'abc' && <VehicleABC />}
 
       {/* Grade 3 Teacher Classroom Controls Strip */}
       {!isBaby && (
@@ -661,8 +698,8 @@ function NumberWorldCore({ ctx, mode, fixedActivity, defaultCategory, force2D = 
         </section>
       )}
 
-      {/* Main Prompt Banner */}
-      {round && (
+      {/* Main Prompt Banner (Counting & Train modes) */}
+      {(!isBaby || explorerMode === 'numbers') && round && (
         <section className="nw-prompt-card" data-testid="nw-prompt-card">
           <div className="nw-prompt-text">
             <h2>
@@ -696,7 +733,7 @@ function NumberWorldCore({ ctx, mode, fixedActivity, defaultCategory, force2D = 
       )}
 
       {/* Celebration / Gentle Encouragement Banner */}
-      {feedback.kind !== 'idle' && (
+      {(!isBaby || explorerMode === 'numbers') && feedback.kind !== 'idle' && (
         <div
           className={`nw-feedback nw-fb-${feedback.kind}`}
           data-testid="nw-feedback"
@@ -729,7 +766,7 @@ function NumberWorldCore({ ctx, mode, fixedActivity, defaultCategory, force2D = 
       )}
 
       {/* ================= STAGE AREA PER ACTIVITY ================= */}
-      {round && (
+      {(!isBaby || explorerMode === 'numbers') && round && (
         <main className="nw-play-area">
           {/* A. 3D / 2D Interactive Garden Stage */}
           {round.items.length > 0 && (

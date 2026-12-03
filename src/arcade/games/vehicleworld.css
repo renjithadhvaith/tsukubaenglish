@@ -1,0 +1,204 @@
+/* 🚛🔤 Little Explorer World — Vehicle Garage & ABC Parade Styles (Dec 2026) */
+
+.vg-wrap {
+  width: 100%;
+  max-width: 960px;
+  margin: 0 auto;
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+
+.vg-stage {
+  position: relative;
+  border-radius: 28px;
+  overflow: hidden;
+  border: 4px solid var(--u-line, #16203F);
+  background: linear-gradient(180deg, #7DD3FC 0%, #BAE6FD 54%, #86EFAC 54%, #4ADE80 74%, #475569 74%, #334155 100%);
+  box-shadow: 0 10px 0 rgba(22, 32, 63, 0.14);
+  padding: 18px 16px 16px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 8px;
+  min-height: 360px;
+}
+
+.vg-sky { position: absolute; inset: 0 0 46% 0; pointer-events: none; overflow: hidden; }
+.vg-sun {
+  position: absolute; top: 18px; left: 24px; width: 58px; height: 58px; border-radius: 50%;
+  background: #FDE047; box-shadow: 0 0 0 12px rgba(253, 224, 71, 0.28);
+}
+.vg-cloud {
+  position: absolute; height: 26px; border-radius: 999px; background: rgba(255, 255, 255, 0.88);
+  animation: vg-cloud 24s linear infinite;
+}
+.vg-cloud.c1 { width: 92px; top: 28px; left: 18%; }
+.vg-cloud.c2 { width: 72px; top: 58px; left: 68%; animation-delay: -11s; }
+@keyframes vg-cloud { 0% { transform: translateX(-20px); } 50% { transform: translateX(35px); } 100% { transform: translateX(-20px); } }
+
+.vg-road {
+  position: absolute; left: 0; right: 0; bottom: 0; height: 26%; pointer-events: none; overflow: hidden;
+  display: flex; align-items: center;
+}
+.vg-dashes {
+  width: 200%; height: 8px;
+  background-image: repeating-linear-gradient(90deg, #FEF08A 0 38px, transparent 38px 74px);
+  opacity: 0.9;
+  animation: vg-road 4s linear infinite;
+}
+.vg-dashes.is-fast { animation-duration: 0.7s; }
+@keyframes vg-road { to { transform: translateX(-74px); } }
+
+.vg-music-btn {
+  position: absolute; top: 12px; right: 12px; z-index: 3;
+  border: 3px solid #16203F; border-radius: 999px;
+  background: #FFFFFF; color: #16203F;
+  padding: 6px 14px; font-weight: 800; font-size: 0.9rem;
+  box-shadow: 0 3px 0 #16203F; cursor: pointer;
+}
+.vg-music-btn.is-on { background: #FDE047; }
+.vg-music-btn:active { transform: translateY(2px); box-shadow: 0 1px 0 #16203F; }
+
+.vg-car-btn {
+  position: relative; z-index: 2;
+  background: none; border: 0; padding: 0; margin-top: 12px;
+  width: min(88%, 370px);
+  cursor: pointer; -webkit-tap-highlight-color: transparent;
+  transition: transform 0.65s cubic-bezier(0.32, 0, 0.2, 1);
+}
+.vg-car-btn.is-zoom { transform: translateX(135%) rotate(-3deg); }
+
+.vg-svg, .vg-custom-img {
+  width: 100%; height: auto; display: block;
+  filter: drop-shadow(0 10px 16px rgba(15, 23, 42, 0.2));
+}
+.vg-custom-img { max-height: 220px; object-fit: contain; }
+.vg-custom-img.is-act { animation: vg-bounce 0.55s cubic-bezier(0.3, 1.5, 0.5, 1); }
+
+/* Vehicle idle + lively action animations */
+.vg-svg .vg-body { animation: vg-idle 1.4s ease-in-out infinite; transform-origin: 50% 85%; }
+.vg-svg.is-act .vg-body { animation: vg-bounce 0.55s cubic-bezier(0.3, 1.5, 0.5, 1) 2; }
+.vg-svg.is-act .vg-wheel { animation: vg-spin 0.45s linear infinite; }
+.vg-svg.is-act .vg-dump-bed { transform-origin: 76px 136px; animation: vg-dump 0.85s ease-in-out; }
+.vg-svg.is-act .vg-rock { animation: vg-tumble 0.7s ease-out; }
+.vg-svg.is-act .vg-blade { transform-origin: 258px 134px; animation: vg-blade 0.6s ease-in-out; }
+.vg-svg.is-act .vg-siren-red { animation: vg-flash 0.22s steps(2) infinite; }
+.vg-svg.is-act .vg-siren-blue { animation: vg-flash 0.22s steps(2) 0.11s infinite; }
+.vg-svg.is-act .vg-siren-glow { animation: vg-flash 0.22s steps(2) infinite; }
+.vg-svg.is-act .vg-monster-jump { animation: vg-bigjump 0.72s cubic-bezier(0.22, 1, 0.36, 1); }
+.vg-svg.is-act .vg-crane-boom { transform-origin: 152px 114px; animation: vg-crane 0.85s ease-in-out; }
+.vg-svg.is-act .vg-tow-arm { transform-origin: 168px 128px; animation: vg-crane 0.75s ease-in-out; }
+.vg-svg .vg-puff { animation: vg-puff 1.6s ease-out infinite; }
+.vg-svg .vg-puff.p2 { animation-delay: 0.5s; }
+
+@keyframes vg-idle { 50% { transform: translateY(-2.5px); } }
+@keyframes vg-bounce { 0%, 100% { transform: scale(1) translateY(0); } 35% { transform: scale(1.06, 0.94) translateY(-12px); } 70% { transform: scale(0.98, 1.03) translateY(-3px); } }
+@keyframes vg-bigjump { 0%, 100% { transform: translateY(0) rotate(0); } 45% { transform: translateY(-34px) rotate(-8deg); } }
+@keyframes vg-spin { to { transform: rotate(360deg); } }
+@keyframes vg-dump { 0%, 100% { transform: rotate(0); } 45% { transform: rotate(-36deg); } }
+@keyframes vg-tumble { 0% { opacity: 1; transform: translate(0, 0); } 100% { opacity: 0; transform: translate(-48px, 34px); } }
+@keyframes vg-blade { 0%, 100% { transform: translateX(0); } 50% { transform: translateX(16px) rotate(-8deg); } }
+@keyframes vg-crane { 0%, 100% { transform: rotate(0); } 50% { transform: rotate(14deg); } }
+@keyframes vg-flash { 0%, 100% { opacity: 1; } 50% { opacity: 0.2; } }
+@keyframes vg-puff { 0% { opacity: 0.9; transform: translate(0, 0) scale(0.7); } 100% { opacity: 0; transform: translate(-26px, -24px) scale(1.45); } }
+
+.vg-burst {
+  position: absolute; inset: 0; pointer-events: none; display: flex; justify-content: space-around; align-items: flex-start;
+  font-size: 2rem; animation: vg-burst 0.8s ease-out forwards;
+}
+@keyframes vg-burst { 0% { opacity: 1; transform: translateY(20px) scale(0.6); } 100% { opacity: 0; transform: translateY(-44px) scale(1.25); } }
+
+.vg-label {
+  position: relative; z-index: 2;
+  background: rgba(255, 255, 255, 0.94); color: #16203F;
+  border: 3px solid #16203F; border-radius: 18px;
+  padding: 6px 18px; text-align: center;
+  box-shadow: 0 4px 0 rgba(22, 32, 63, 0.2);
+}
+.vg-label h2 { margin: 0; font-size: clamp(1.4rem, 4vw, 2rem); line-height: 1.15; }
+.vg-label p { margin: 2px 0 0; font-size: 0.95rem; font-weight: 700; color: #334155; }
+
+.vg-actions {
+  position: relative; z-index: 2;
+  display: flex; flex-wrap: wrap; justify-content: center; gap: 10px; margin-top: 4px;
+}
+.vg-big-btn {
+  min-height: 50px; padding: 10px 22px; border-radius: 999px;
+  border: 3px solid #16203F; font-weight: 900; font-size: 1.05rem;
+  box-shadow: 0 4px 0 #16203F; cursor: pointer;
+  transition: transform 0.12s ease, box-shadow 0.12s ease;
+}
+.vg-big-btn:active { transform: translateY(3px); box-shadow: 0 1px 0 #16203F; }
+.vg-honk { background: #FDE047; color: #16203F; }
+.vg-go { background: #2563EB; color: #FFFFFF; }
+
+.vg-picker {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(104px, 1fr));
+  gap: 8px;
+}
+.vg-card {
+  display: flex; flex-direction: column; align-items: center; gap: 2px;
+  padding: 10px 6px; border-radius: 18px;
+  border: 3px solid #CBD5E1; background: var(--u-card, #FFFFFF); color: var(--u-ink, #16203F);
+  cursor: pointer; text-align: center;
+  transition: transform 0.14s ease, border-color 0.14s ease, background-color 0.14s ease;
+}
+.vg-card.is-on {
+  border-color: var(--vc, #2563EB);
+  background: var(--vbg, #DBEAFE);
+  color: #16203F;
+  transform: translateY(-2px);
+  box-shadow: 0 4px 0 var(--vc, #2563EB);
+}
+.vg-card-e { font-size: 2rem; line-height: 1.1; }
+.vg-card b { font-size: 0.82rem; line-height: 1.15; }
+.vg-card small { font-size: 0.68rem; opacity: 0.78; }
+
+/* 🔤 ABC Vehicle Parade */
+.vabc-wrap {
+  width: 100%; max-width: 960px; margin: 0 auto;
+  display: flex; flex-direction: column; gap: 14px;
+}
+.vabc-hero {
+  display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px;
+  background: var(--u-card, #FFFFFF); border: 4px solid var(--ac, #2563EB);
+  border-radius: 26px; padding: 14px 18px;
+  box-shadow: 0 6px 0 var(--ac, #2563EB);
+}
+.vabc-hero-btn {
+  display: flex; align-items: center; gap: 14px; flex: 1 1 220px;
+  background: none; border: 0; padding: 0; text-align: left; cursor: pointer; color: inherit;
+}
+.vabc-big-letter {
+  width: 72px; height: 72px; border-radius: 20px;
+  background: var(--ac, #2563EB); color: #FFFFFF;
+  display: grid; place-items: center; font-size: 2.8rem; font-weight: 900; flex: 0 0 auto;
+}
+.vabc-big-emoji { font-size: 3rem; line-height: 1; }
+.vabc-big-word { display: flex; flex-direction: column; }
+.vabc-big-word strong { font-size: clamp(1.3rem, 3.6vw, 1.9rem); line-height: 1.1; }
+.vabc-big-word small { font-size: 0.9rem; opacity: 0.78; }
+.vabc-song-btn { background: #FDE047; color: #16203F; }
+.vabc-song-btn.is-on { background: #EF4444; color: #FFFFFF; }
+
+.vabc-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(66px, 1fr));
+  gap: 8px;
+}
+.vabc-tile {
+  display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px;
+  min-height: 68px; border-radius: 16px;
+  border: 3px solid var(--tc, #2563EB); background: var(--u-card, #FFFFFF); color: var(--u-ink, #16203F);
+  cursor: pointer; box-shadow: 0 3px 0 var(--tc, #2563EB);
+  transition: transform 0.12s ease;
+}
+.vabc-tile.is-on { background: var(--tc, #2563EB); color: #FFFFFF; transform: scale(1.06); }
+.vabc-tile b { font-size: 1.35rem; line-height: 1; }
+.vabc-tile span { font-size: 1.3rem; line-height: 1; }
+
+@media (prefers-reduced-motion: reduce) {
+  .vg-wrap *, .vabc-wrap * { animation: none !important; transition: none !important; }
+}

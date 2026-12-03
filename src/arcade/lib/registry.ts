@@ -217,15 +217,15 @@ export function buildReachableRegistry(L0: LockSnapshot | null | undefined, pv =
   const entries: RegistryEntry[] = [];
   const isTeacherView = L.teacher && !pv;
 
-  // 1. Little Number World (always reachable from Home)
+  // 1. Little Explorer World (formerly Little Number World — always reachable from Home)
   entries.push({
     id: 'hub:numbers',
-    icon: '🌱',
-    name: 'Little Number World',
-    ja: 'リトル・ナンバー・ワールド（かずの庭 1〜10）',
-    where: 'Home · Number World',
+    icon: '🚛',
+    name: 'Little Explorer World',
+    ja: 'リトル・エクスプローラー・ワールド（のりもの・かず・ABC）',
+    where: 'Home · Little Explorer World',
     action: { kind: 'route', route: 'numbers' },
-    searchBlob: makeBlob('Little Number World baby counting 1-10 train numbers かず 数字 電車 リトルナンバーワールド kazu suuji'),
+    searchBlob: makeBlob('Little Explorer World Little Number World baby toddler trucks vehicles dump truck bulldozer ambulance police car monster truck crane tow truck train abc alphabet counting 1-10 numbers のりもの かず 数字 電車 リトルナンバーワールド kazu suuji'),
   });
 
   // 2. Fun Zone Hub + Fun Zone Games (when teacher or at least 1 grade's Fun tab is open)

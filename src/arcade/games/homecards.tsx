@@ -67,15 +67,15 @@ export function FunZoneCard() {
   return card(false);
 }
 
-/** 🌱 Little Number World card on Home (Baby / Toddler 3D Counting Garden; lazy-loaded at #/numbers) */
+/** 🚛 Little Explorer World card on Home (Toddlers: Trucks, Train, 1–10 & ABCs; lazy-loaded at #/numbers) */
 export function NumberWorldCard() {
   return (
     <div className="fz-card" data-testid="home-number-world-card">
       <div>
-        <b>🌱 Little Number World</b> <span className="u-small">Baby Explorer · 1–10</span>
+        <b>🚛 Little Explorer World</b> <span className="u-small">Trucks · Train · 1–10 · ABC</span>
         <p className="u-small">
-          Gentle 3D counting garden for toddlers: apples, friendly animals, balloons &amp; 10-coach Number Train.{' '}
-          <span lang="ja">幼児向け3Dかずのぼうけん（1〜10）</span>
+          Bouncy dump trucks, sirens, music, 10-coach Number Train &amp; ABC Parade for little learners!{' '}
+          <span lang="ja">幼児向け のりもの・でんしゃ・かず・ABCワールド</span>
         </p>
       </div>
       <button className="u-btn u-main" onClick={() => go('numbers')}>
