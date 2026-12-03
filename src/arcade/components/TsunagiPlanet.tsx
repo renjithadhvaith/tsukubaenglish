@@ -132,7 +132,12 @@ export default function TsunagiPlanet({ onClose }) {
           <SurfaceArt tall={tall} />
         </div>
       )}
-      {phase === 'explore' && <PlanetExplore360 onEnterHouse={() => { stopSpeech(); setSpotNote(null); setPhase('albums'); }} />}
+      {phase === 'explore' && (
+        <PlanetExplore360
+          onEnterHouse={() => { stopSpeech(); setSpotNote(null); setPhase('albums'); }}
+          onGoHome={() => { stopSpeech(); onClose(); }}
+        />
+      )}
       {inRoom && <div className={'tp-scene tp-room tp-room-' + phase}><RoomArt tall={tall} open={phase !== 'room'} tsuPose={phase === 'room' ? MOOD_POSE.point : phase === 'open' ? MOOD_POSE.jump : MOOD_POSE.wink} /></div>}
     </div>
 

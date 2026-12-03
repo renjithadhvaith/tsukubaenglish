@@ -95,17 +95,32 @@ describe('a comic', () => {
     expect(document.querySelector('.tp-blend-cue')).toBeTruthy();
     cleanup();
 
-    // Interactive 360° Planet Surface explore mode
-    render(<TsunagiPlanet onClose={() => {}} />);
+    // Interactive 360° Planet Surface explore mode + rotatable Telescope + Earth flies home
+    vi.useFakeTimers();
+    const goHome = vi.fn();
+    render(<TsunagiPlanet onClose={goHome} />);
     fireEvent.click(screen.getByRole('button', { name: /Skip/ }));
     fireEvent.click(screen.getByRole('button', { name: /Explore 360/ }));
     expect(screen.getByText(/🧭 20°/)).toBeTruthy();
     fireEvent.click(screen.getByRole('button', { name: /Turn right 360/i }));
     expect(screen.getByText(/🧭 60°/)).toBeTruthy();
+
+    // Tapping Rocket triggers blastoff reaction and awards 1 star
     const rocket = screen.getByRole('button', { name: /Tap the Kizuna rocket/i });
     fireEvent.click(rocket);
     expect(screen.getByText(/Ready for blastoff/)).toBeTruthy();
     expect(screen.getByText(/1 \/ 9 found/)).toBeTruthy();
+
+    // Tapping Telescope opens the rotatable Sky Telescope dialog; rotating to 270° reveals Earth -> flies home
+    fireEvent.click(screen.getByRole('button', { name: /Tap the sky telescope/i }));
+    expect(screen.getByRole('dialog', { name: 'Sky Telescope' })).toBeTruthy();
+    fireEvent.click(screen.getByRole('button', { name: 'Turn telescope left' }));
+    const flyBtn = screen.getByRole('button', { name: 'Fly home to Earth Island' });
+    fireEvent.click(flyBtn);
+    act(() => {
+      vi.advanceTimersByTime(900);
+    });
+    expect(goHome).toHaveBeenCalledTimes(1);
   });
 });
 
