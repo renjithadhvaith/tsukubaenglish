@@ -356,12 +356,15 @@
 .tp-360:active{ cursor:grabbing; }
 .tp-360-track{
   position:absolute; top:0; bottom:0; left:0;
-  width:max(4800px, 600vw);
+  /* Exact 2× aspect-locked width (2 tiles × 2400/750 = 6.4 × viewport height) so characters never stretch! */
+  width:max(640dvh, 200vw);
   display:flex; will-change:transform;
   background-size:50% 100%; background-repeat:repeat-x;
 }
 .tp-360-tile{ flex:0 0 50%; width:50%; height:100%; position:relative; }
 .tp-pano-svg{ display:block; width:100%; height:100%; }
+.tp-spot-tag{ transition:transform .16s ease; transform-box:fill-box; transform-origin:center; }
+.tp-spot:hover .tp-spot-tag, .tp-spot:focus-visible .tp-spot-tag{ transform:scale(1.1); }
 .tp-360-hud{
   position:absolute; z-index:4; top:calc(max(.5rem, env(safe-area-inset-top)) + 3.4rem); left:50%; translate:-50% 0;
   display:flex; align-items:center; gap:.45rem; pointer-events:none;
