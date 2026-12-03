@@ -91,10 +91,10 @@ export function OopsTheater({ ctx }: { ctx: GameCtx }) {
   const t = useRef<any[]>([]); const later = (f: () => void, ms: number) => { t.current.push(setTimeout(f, ms)); };
   useEffect(() => { englishVoices(); try { window.speechSynthesis.onvoiceschanged = () => englishVoices(); } catch { /* ignore */ } return () => t.current.forEach(clearTimeout); }, []);
   const P = deck[i];
-  const newTrial = (idx: number) => { const w = Math.random() < .5 ? 'a' : 'b'; setWhich(w); setPick(null); setShowWrong(false); const vs = englishVoices(); setVoice(vs.length ? Math.floor(Math.random() * (vs.length + 1)) - 1 : -1); return w; };
-  useEffect(() => { if (stage === 'listen' && P) { const w = newTrial(i); later(() => playLine(w), 600); } if (stage === 'duel' && P) { newTrial(i); setSecret(false); } }, [stage, i]); // eslint-disable-line
+  const newTrial = (idx: number) => { const w = Math.random() < .5 ? 'a' : 'b'; setWhich(w); setPick(null); setShowWrong(false); const vs = englishVoices(); const v = vs.length ? Math.floor(Math.random() * (vs.length + 1)) - 1 : -1; setVoice(v); return { w, v }; };
+  useEffect(() => { if (stage === 'listen' && P) { const { w, v } = newTrial(i); later(() => playLine(w, v), 600); /* pass this round's voice: the state is not updated yet */ } if (stage === 'duel' && P) { newTrial(i); setSecret(false); } }, [stage, i]); // eslint-disable-line
   const stretch = (line: string, w: string) => (support >= 2 ? line.replace(new RegExp('\\b' + w + '\\b', 'i'), m => m.replace(/^(sh|th|s|f|v|b|l|r|h|y)/i, x => x + x.slice(-1) + x.slice(-1))) : line);
-  const playLine = (w = which) => { if (!P) return; const side = P[w]; speakVaried(support >= 2 ? stretch(side.line, side.w) : side.line, voice, support >= 2); };
+  const playLine = (w = which, v = voice) => { if (!P) return; const side = P[w]; speakVaried(support >= 2 ? stretch(side.line, side.w) : side.line, v, support >= 2); };
   const choose = (c: 'a' | 'b') => {
     if (pick) return; setPick(c); const ok = c === which; ctx.record(P[which].w, ok);
     if (ok) { sfx.good(); setScore(s => s + 1); const st = streak + 1; setStreak(st); if (st >= 3) setSupport(s => Math.max(0, s - 1)); if (st >= 3) setStreak(0); }

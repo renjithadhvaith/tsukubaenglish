@@ -1,0 +1,37 @@
+/* 💡 Tsunagi's pronunciation tip of the day (Dec 2026): one short tip on the welcome screen, a new one each day.
+   say = what the voice reads (kept short so the American voice pack can hold it). */
+export type Tip = { en: string; ja: string; say: string };
+export const TIPS: Tip[] = [
+  { en: 'Desk, not de-su-ku!', ja: '「デスク」じゃなくて desk。最後に「ウ」をつけないで。', say: 'desk' },
+  { en: 'Dog, not do-gu!', ja: '「ドッグ」の最後の「グ」は言わないよ。g で止める。', say: 'dog' },
+  { en: 'Milk, not mi-ru-ku!', ja: '「ミルク」は1拍。milk。', say: 'milk' },
+  { en: 'Bed, not bed-do!', ja: '最後の d は、舌をつけて止めるだけ。', say: 'bed' },
+  { en: 'Cat, not kya-tto!', ja: 'cat の t は小さく止める。', say: 'cat' },
+  { en: 'Sea is not she!', ja: 'sea は「スィー」。「シー」だと she（彼女）になるよ。', say: 'sea' },
+  { en: 'Sit is not shit!', ja: 'sit は「スィット」。気をつけよう！', say: 'sit' },
+  { en: 'Light or right? Tongue up for L!', ja: 'L は舌の先を上の歯の裏につける。', say: 'light' },
+  { en: 'Rice, not lice!', ja: 'R は舌をどこにもつけないで、くちびるを丸く。', say: 'rice' },
+  { en: 'Think, not sink!', ja: 'th は舌を歯ではさんで息を出す。', say: 'think' },
+  { en: 'Very, not berry!', ja: 'v は上の歯で下くちびるをかむ。', say: 'very' },
+  { en: 'Food, not hood!', ja: 'f も上の歯で下くちびる。フーではないよ。', say: 'food' },
+  { en: 'Strong: one beat, not five!', ja: 'strong は1拍。「ス・ト・ロ・ン・グ」じゃない。', say: 'strong' },
+  { en: 'Street: one beat!', ja: 'str をひと息で。street。', say: 'street' },
+  { en: 'Pen: puff of air on P!', ja: 'p・t・k は息を「パッ」と強く出す。', say: 'pen' },
+  { en: 'Ba-NA-na: stress the middle!', ja: 'バナナは「ナ」を強く長く。', say: 'banana' },
+  { en: 'TO-ma-to? No: to-MA-to!', ja: 'tomato は真ん中を強く。', say: 'tomato' },
+  { en: 'Hotel: ho-TEL!', ja: 'ホテルは後ろを強く。', say: 'hotel' },
+  { en: 'Camera: CA-me-ra!', ja: 'camera は最初を強く。「カメラ」は平らすぎ。', say: 'camera' },
+  { en: 'Bus, not ba-su!', ja: '最後の s は「スー」と息だけ。', say: 'bus' },
+  { en: 'Hat, not hut!', ja: 'hat の a は口を横に大きく開ける。', say: 'hat' },
+  { en: 'Cup, not cap!', ja: 'cup の u は口を少しだけ開けて「ア」。', say: 'cup' },
+  { en: 'Walk, not work!', ja: 'walk は口を縦に開ける。work は口を小さく。', say: 'walk' },
+  { en: 'Girl: one beat!', ja: 'girl は「ガール」ではなく、ひと息で。', say: 'girl' },
+  { en: 'Ship or sheep? Short i!', ja: 'ship は短く、sheep は長く。', say: 'ship' },
+  { en: 'Box, not bo-kku-su!', ja: 'box は1拍。ks をひと息で。', say: 'box' },
+  { en: 'Spoon: s-p together!', ja: 'sp の間に「ウ」を入れない。', say: 'spoon' },
+  { en: 'Help, not he-ru-pu!', ja: 'help は1拍。最後の p は口を閉じるだけ。', say: 'help' },
+  { en: 'Water: WA-ter, soft t!', ja: 'アメリカ英語の water の t はやわらかく「ラ」みたいに。', say: 'water' },
+  { en: 'Clock: c-l together!', ja: 'cl の間に「ウ」を入れない。clock。', say: 'clock' },
+  { en: 'Thank you: tongue out!', ja: 'th の舌を出して thank you。', say: 'thank you' },
+];
+export const tipOfTheDay = (d = new Date()) => TIPS[(Math.floor(d.getTime() / 864e5 + 9 / 24) + 7) % TIPS.length];

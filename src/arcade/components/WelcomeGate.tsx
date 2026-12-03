@@ -6,6 +6,7 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { MATCH_SETS, wordOfTheDay, mcUrl, frameStyle } from '../data/matchcut';
 import { say } from '../lib/speech';
+import { tipOfTheDay } from '../data/tsunagitips';
 import './WelcomeGate.css';
 
 const KEY = 'hub.gate.seen';
@@ -16,6 +17,7 @@ const COLORS = ['#ff5a36', '#ffb800', '#00a6a6', '#3d5afe', '#ff4f9a', '#7bc043'
 function speak(w: string) { try { say(w); } catch { /* no voice */ } }
 
 export function WelcomeGate({ onEnter }: { onEnter: () => void }) {
+  const tip = useMemo(() => tipOfTheDay(), []);
   const today = useMemo(() => MATCH_SETS.indexOf(wordOfTheDay()), []);
   const [si, setSi] = useState(today); const set = MATCH_SETS[(si + MATCH_SETS.length) % MATCH_SETS.length];
   const [ready, setReady] = useState<number[]>([]); const [i, setI] = useState(0); const [leaving, setLeaving] = useState(false);
@@ -76,6 +78,10 @@ export function WelcomeGate({ onEnter }: { onEnter: () => void }) {
             </div>
           </div>
         </div>
+        <button className="wg-tip" onClick={() => speak(tip.say)} aria-label={"Tsunagi's tip: " + tip.en}>
+          <img src="/tsunagi/poses/110-idea-bulb.webp" alt="" />
+          <span><b>💡 Tsunagi’s tip of the day</b><strong>{tip.en}</strong><small lang="ja">{tip.ja}</small></span>
+        </button>
         <button ref={btn} className="wg-enter" onClick={enter}>Let’s go! <span lang="ja">はじめる</span> ➜</button>
         <p className="wg-credit">Pictures: The Metropolitan Museum of Art (public domain), via Wikimedia Commons</p>
       </div>
