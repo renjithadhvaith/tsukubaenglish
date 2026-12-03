@@ -9,7 +9,7 @@ import { WhenPicsReady } from '../lib/picready'; /* 🖼️ bubbles wait for Tsu
 import { speakLine, say, stopSpeech } from '../lib/speech';
 import { sfx } from '../lib/sfx';
 import { store } from '../lib/core';
-import { cleanWord, isSightWord, phonicsTiles, soundForTile } from '../lib/phonicsBlend';
+import { cleanWord, isSightWord, phonicsTiles, cueForTile } from '../lib/phonicsBlend';
 
 /* ⛶ Full screen (2026-11-14): the whole page goes full screen (the planet covers it), on every planet screen.
    Hidden where the browser cannot do it (iPhone Safari). Leaving the planet also leaves full screen. */
@@ -84,6 +84,7 @@ export default function PlanetComic({ unit, onBack, onCard }) {
   const [blendOpen, setBlendOpen] = useState(false);
   const [blendIdx, setBlendIdx] = useState(0);
   const [litTiles, setLitTiles] = useState([]);
+  const [activeCue, setActiveCue] = useState(null);
   const run = useRef(0);
   const hitTimer = useRef(null);
   const top = useRef(null);
@@ -143,17 +144,21 @@ export default function PlanetComic({ unit, onBack, onCard }) {
   };
   const toggleJa = () => { const v = !ja; setJa(v); store.set('kizunaJa', v); };
   const toggleSlow = () => { const v = !slow; setSlow(v); slowR.current = v; store.set('kizunaSlow', v); sfx.pop(); };
-  const pickBlend = (idx) => { setBlendIdx(idx); setLitTiles([]); sfx.pop(); };
+  const pickBlend = (idx) => { setBlendIdx(idx); setLitTiles([]); setActiveCue(null); sfx.pop(); };
   const tapTile = (ti, tile) => {
+    const cue = cueForTile(tile);
     setLitTiles((prev) => (prev.includes(ti) ? prev : [...prev, ti]));
+    setActiveCue({ tile, ...cue });
     sfx.pop();
-    speakLine(soundForTile(tile), 0.78);
+    /* Speak the verified American Kokoro anchor word (never robotic "n-n-n") */
+    say(cue.anchor, rate());
   };
   const blendAll = () => {
     if (!curBlend) return;
     setLitTiles(curTiles.map((_, idx) => idx));
+    setActiveCue(null);
     sfx.good();
-    say(curBlend.w);
+    say(curBlend.w, rate());
   };
   const done = step >= panels.length;
 
@@ -223,8 +228,8 @@ export default function PlanetComic({ unit, onBack, onCard }) {
         <div className="tp-blend-row">
           <div className="tp-blend-tiles">
             {curTiles.map((tile, ti) => (
-              <button key={ti} type="button" className={'tp-btile' + (litTiles.includes(ti) ? ' on' : '')} onClick={() => tapTile(ti, tile)} aria-label={'Sound ' + tile}>
-                {tile}
+              <button key={ti} type="button" className={'tp-btile' + (litTiles.includes(ti) ? ' on' : '')} onClick={() => tapTile(ti, tile)} aria-label={'Phonics tile ' + tile}>
+                {tile.replace('_e', '·e')}
               </button>
             ))}
           </div>
@@ -232,6 +237,11 @@ export default function PlanetComic({ unit, onBack, onCard }) {
             🔊 Blend: <b>{curBlend.w}</b> {curBlend.ja ? <span lang="ja">({curBlend.ja})</span> : null}
           </button>
         </div>
+        {activeCue && (
+          <p className="tp-blend-cue" role="status" aria-live="polite">
+            <b>{activeCue.tile.replace('_e', '_e')}</b>: {activeCue.ruleEn} · <span lang="ja">{activeCue.ruleJa}</span>
+          </p>
+        )}
       </section>
     )}
 

@@ -8,6 +8,7 @@
    open chest. ✕, Esc or "Back to the island" closes; Esc inside a comic or card goes back one step. */
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { SpaceArt, SurfaceArt, RoomArt } from './planetArt';
+import PlanetExplore360 from './PlanetExplore360';
 import { TsuPic, MOOD_POSE } from './comicArt';
 import { unitsOf, unitById } from './ecData';
 import PlanetComic, { FullBtn, setFull } from './PlanetComic';
@@ -126,11 +127,12 @@ export default function TsunagiPlanet({ onClose }) {
     {/* ---------- the pictures ---------- */}
     <div className="tp-stage" aria-hidden={!trip && !inRoom && phase !== 'explore'}>
       {phase === 'fly' && <div className="tp-scene tp-space"><SpaceArt /><div className="tp-flash" /></div>}
-      {(phase === 'land' || phase === 'zoom' || phase === 'explore') && (
+      {(phase === 'land' || phase === 'zoom') && (
         <div className={'tp-scene tp-surface' + (phase === 'zoom' ? ' is-zoom' : '')}>
-          <SurfaceArt tall={tall} tsuPose={spotNote?.pose || '001-wave'} onTap={phase === 'explore' ? tapSpot : null} />
+          <SurfaceArt tall={tall} />
         </div>
       )}
+      {phase === 'explore' && <PlanetExplore360 onEnterHouse={() => { stopSpeech(); setSpotNote(null); setPhase('albums'); }} />}
       {inRoom && <div className={'tp-scene tp-room tp-room-' + phase}><RoomArt tall={tall} open={phase !== 'room'} tsuPose={phase === 'room' ? MOOD_POSE.point : phase === 'open' ? MOOD_POSE.jump : MOOD_POSE.wink} /></div>}
     </div>
 
@@ -139,15 +141,15 @@ export default function TsunagiPlanet({ onClose }) {
       <h2 className="tp-title">🪐 Tsunagi’s Planet <span lang="ja">ツナギの星</span></h2>
       <div className="tp-top-btns">
         {trip && <button type="button" className="u-btn tp-skip" onClick={toAlbums}>⏩ <span>Skip</span></button>}
-        {phase === 'albums' && <button type="button" className="u-btn tp-skip" onClick={enterExplore}>🌍 <span>Explore</span></button>}
+        {phase === 'albums' && <button type="button" className="u-btn tp-skip" onClick={enterExplore}>🌍 <span>Explore 360°</span></button>}
         {phase === 'explore' && <button type="button" className="u-btn tp-skip" onClick={() => { stopSpeech(); setSpotNote(null); setPhase('albums'); }}>🏠 <span>Inside</span></button>}
         <FullBtn />
         <button ref={closeBtn} type="button" className="u-btn tp-close" onClick={onClose} aria-label="Back to the island">✕ <span>Island</span></button>
       </div>
     </div>
 
-    {/* ---------- captions during the trip & explore ---------- */}
-    {cap && (trip || phase === 'albums' || phase === 'explore') && <div className="tp-cap" role="status" aria-live="polite" key={phase + (spotNote?.en || '')}><b>{cap.en}</b><span lang="ja">{cap.ja}</span></div>}
+    {/* ---------- captions during the trip & albums ---------- */}
+    {cap && (trip || phase === 'albums') && <div className="tp-cap" role="status" aria-live="polite" key={phase}><b>{cap.en}</b><span lang="ja">{cap.ja}</span></div>}
 
     {/* ---------- the two albums ---------- */}
     {(phase === 'open' || phase === 'albums') && <div className={'tp-albums' + (phase === 'albums' ? ' is-ready' : '')}>

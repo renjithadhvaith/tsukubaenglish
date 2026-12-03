@@ -14,7 +14,7 @@ import TsunagiPlanet from './TsunagiPlanet';
 import CardMaker from './CardMaker';
 import PlanetComic, { bubbleLayout } from './PlanetComic';
 import { unitById, UNITS } from './ecData';
-import { phonicsTiles, isSightWord } from '../lib/phonicsBlend';
+import { phonicsTiles, isSightWord, cueForTile } from '../lib/phonicsBlend';
 
 /* jsdom has no PointerEvent: a MouseEvent that carries a pointerId is enough here */
 class PE extends MouseEvent { constructor(t, p = {}) { super(t, p); this.pointerId = p.pointerId ?? 1; } }
@@ -68,9 +68,12 @@ describe('a comic', () => {
       expect(b.left).toBeGreaterThanOrEqual(0); expect(b.left + b.width).toBeLessThanOrEqual(100); expect(b.top).toBeLessThan(60);
     }
   });
-  it('supports sight-word underlines, tap-to-blend sound tiles, speed toggle, and planet explore mode', () => {
+  it('supports sight-word underlines, phonics rules + Kokoro anchor sounds, speed toggle, and 360 planet explore mode', () => {
     expect(phonicsTiles('chair')).toEqual(['ch', 'air']);
     expect(phonicsTiles('cat')).toEqual(['c', 'a', 't']);
+    expect(phonicsTiles('cake')).toEqual(['c', 'a_e', 'k']);
+    expect(cueForTile('n').anchor).toBe('nose');
+    expect(cueForTile('a_e').anchor).toBe('cake');
     expect(isSightWord('the.')).toBe(true);
     expect(isSightWord('banana')).toBe(false);
 
@@ -80,22 +83,29 @@ describe('a comic', () => {
     fireEvent.click(spd);
     expect(screen.getByRole('button', { name: /Slow speed 0\.75x/i })).toBeTruthy();
 
-    // 🔤 Blend drawer opens and blends a unit word
+    // 🔤 Blend drawer opens, speaks verified Kokoro anchor word, and shows phonics rule cue
     const blendBtn = screen.getByRole('button', { name: /Blend/i });
     fireEvent.click(blendBtn);
     const tiles = document.querySelectorAll('.tp-btile');
     expect(tiles.length).toBeGreaterThan(0);
+    said.length = 0;
     fireEvent.click(tiles[0]);
     expect(tiles[0].className).toContain('on');
+    expect(said.length).toBeGreaterThan(0);
+    expect(document.querySelector('.tp-blend-cue')).toBeTruthy();
     cleanup();
 
-    // Interactive Planet Surface explore mode
+    // Interactive 360° Planet Surface explore mode
     render(<TsunagiPlanet onClose={() => {}} />);
     fireEvent.click(screen.getByRole('button', { name: /Skip/ }));
-    fireEvent.click(screen.getByRole('button', { name: /Explore/ }));
-    const crystal = screen.getByRole('button', { name: /Tap the glowing crystals/i });
-    fireEvent.click(crystal);
-    expect(screen.getByText(/Look at the glowing crystals!/)).toBeTruthy();
+    fireEvent.click(screen.getByRole('button', { name: /Explore 360/ }));
+    expect(screen.getByText(/🧭 20°/)).toBeTruthy();
+    fireEvent.click(screen.getByRole('button', { name: /Turn right 360/i }));
+    expect(screen.getByText(/🧭 60°/)).toBeTruthy();
+    const rocket = screen.getByRole('button', { name: /Tap the Kizuna rocket/i });
+    fireEvent.click(rocket);
+    expect(screen.getByText(/Ready for blastoff/)).toBeTruthy();
+    expect(screen.getByText(/1 \/ 9 found/)).toBeTruthy();
   });
 });
 
