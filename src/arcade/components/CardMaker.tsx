@@ -138,6 +138,7 @@ export default function CardMaker({ unit, onBack, onComic }) {
   const [name, setName] = useState(() => (saved && saved.name) || '');
   const [color, setColor] = useState(() => (saved && saved.color) || '');
   const [face, setFace] = useState(() => (saved && saved.face) || '');
+  const [printUrl, setPrintUrl] = useState('');
   const [faces, setFaces] = useState(false);
   const [sel, setSel] = useState(null);         /* tapped chip: { g, w } */
   const [pick, setPick] = useState(null);       /* open ▾ list: slot id */
@@ -223,6 +224,17 @@ export default function CardMaker({ unit, onBack, onComic }) {
     } catch { tell('Sorry, the download did not work on this device.', 'ごめんね、この機械ではダウンロードできなかったよ。'); }
     setBusy(false);
   };
+  const printCard = async () => {
+    if (busy) return; setBusy(true);
+    try {
+      const blob = await paintCard({ card, fill, name, color: color || card.color, face });
+      const url = URL.createObjectURL(blob);
+      setPrintUrl((old) => { if (old) URL.revokeObjectURL(old); return url; });
+      window.setTimeout(() => { try { window.print(); } catch { /* ignore */ } }, 180);
+    } catch { tell('Sorry, printing did not work on this device.', 'ごめんね、この機械では印刷できなかったよ。'); }
+    setBusy(false);
+  };
+  useEffect(() => () => { if (printUrl) URL.revokeObjectURL(printUrl); }, [printUrl]);
   const clear = () => { setFill({}); setSel(null); setPick(null); sfx.whoosh(); };
   const hot = drag ? drag.g : sel ? sel.g : null;
   const pickSlot = pick ? card.slots.find((s) => s.id === pick) : null;
@@ -279,17 +291,26 @@ export default function CardMaker({ unit, onBack, onComic }) {
       <button type="button" className="u-btn" onClick={clear}>🧽 <span>Clear</span></button>
       <button type="button" className="u-btn tp-go" disabled={!done} onClick={() => { setShow(true); sfx.win(); }}>✨ <span>Show friends</span></button>
       <button type="button" className="u-btn tp-go" disabled={!done || busy} onClick={download}>⬇️ <span>{busy ? '…' : 'Download'}</span></button>
+      <button type="button" className="u-btn tp-go" disabled={!done || busy} onClick={printCard}>🖨️ <span>Print</span></button>
     </div>
+    {printUrl && (
+      <div className="tp-print-sheet" aria-hidden="true">
+        <h2>Renjith’s Learning Hub · My Kizuna Card <span lang="ja">きずなカード</span></h2>
+        <p>Unit {unit.n} — {unit.title}</p>
+        <img src={printUrl} alt="" />
+        <div className="tp-print-meta"><span>Class: ____________</span><span>Name: ________________________</span></div>
+      </div>
+    )}
     {drag && <div ref={ghost} className={'tp-ghost k-' + (card.chips.find((g) => g.id === drag.g)?.kind || 'noun')} style={{ transform: `translate(${drag.x}px, ${drag.y}px) translate(-50%, -60%)` }} aria-hidden="true"><Pic p={drag.e} w={drag.w} className="tp-chip-pic" /><span>{drag.w}</span></div>}
     {faces && <FacePicker current={face} onPick={(f) => { setFace(f); setFaces(false); sfx.pop(); }} onClose={() => setFaces(false)} />}
-    {show && <ShowFriends unit={unit} fill={fill} name={name} color={color} face={face} onClose={() => { stopSpeech(); setShow(false); }} onDownload={download} busy={busy} talk={talk} />}
+    {show && <ShowFriends unit={unit} fill={fill} name={name} color={color} face={face} onClose={() => { stopSpeech(); setShow(false); }} onDownload={download} onPrint={printCard} busy={busy} talk={talk} />}
   </div>);
 }
 
 function TsuMini() { return <svg viewBox="-40 -100 80 104" className="tp-tsu-mini" aria-hidden="true"><TsuPic x={0} y={0} h={92} pose={MOOD_POSE.point} /></svg>; }
 
 /** ✨ the card big, ready to show a friend, with the conversation steps to follow */
-function ShowFriends({ unit, fill, name, color, face, onClose, onDownload, busy }) {
+function ShowFriends({ unit, fill, name, color, face, onClose, onDownload, onPrint, busy }) {
   const card = unit.card;
   const steps = [
     { n: '1', en: card.talk.start, ja: 'はじめのあいさつ' },
@@ -311,6 +332,9 @@ function ShowFriends({ unit, fill, name, color, face, onClose, onDownload, busy 
     <ol className="tp-steps">
       {steps.map((s) => <li key={s.n}><button type="button" onClick={() => speakLine(s.en, 0.85)}><i>{s.n}</i><span><b>{s.card ? '🪪 ' : ''}{s.card ? 'Read your card' : s.en}</b><span lang="ja">{s.ja}</span></span><em aria-hidden="true">🔊</em></button></li>)}
     </ol>
-    <div className="tp-show-act"><button type="button" className="u-btn tp-go" disabled={busy} onClick={onDownload}>⬇️ <span>Download my card</span></button></div>
+    <div className="tp-show-act">
+      <button type="button" className="u-btn tp-go" disabled={busy} onClick={onDownload}>⬇️ <span>Download my card</span></button>
+      <button type="button" className="u-btn tp-go" disabled={busy} onClick={onPrint}>🖨️ <span>Print / PDF</span></button>
+    </div>
   </div>);
 }

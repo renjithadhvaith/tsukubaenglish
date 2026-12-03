@@ -324,3 +324,48 @@
 .tp-face:hover, .tp-face:focus-visible{ border-color:#F5B400; transform:translateY(-2px); outline:none; }
 .tp-face.on{ border-color:#43A047; background:#EAF7EA; }
 .tp-face-none{ margin-top:.8rem; }
+
+/* 🐢/🐇 speed toggle, tap-to-read word tokens, dotted sight-word underline, and 🔤 phonics blend bar */
+.tp-spd{ flex:none; padding:.3rem .65rem !important; font-size:.82rem; background:var(--tp-paper) !important; color:var(--tp-ink) !important; white-space:nowrap; }
+.tp-spd.on{ background:#FFE89A !important; border-color:#E5A800 !important; }
+.tp-sight-hint{ font-size:.78em; opacity:.78; font-weight:600; }
+.tp-wtok{ display:inline-block; padding:0 .12em; border-radius:6px; transition:background-color .15s ease, transform .15s ease; }
+.tp-wtok:hover{ background:rgba(253,224,71,.45); }
+.tp-wtok.is-hit{ background:#FDE047; color:#0F172A; transform:scale(1.08); }
+.tp-sight{ text-decoration:underline; text-decoration-style:dotted; text-decoration-color:#4F46E5; text-decoration-thickness:2px; text-underline-offset:3px; }
+
+.tp-blend{ max-width:min(1100px, 100%); margin:.6rem auto .2rem; padding:.65rem .85rem; border-radius:18px; background:var(--tp-paper); box-shadow:0 4px 0 rgba(0,0,0,.22); display:flex; flex-direction:column; gap:.55rem; }
+.tp-blend-head{ display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:.45rem; }
+.tp-blend-head b{ font:800 .95rem/1.2 var(--tp-display); }
+.tp-blend-head [lang=ja]{ font-size:.8em; opacity:.72; margin-left:.25rem; }
+.tp-blend-words{ display:flex; flex-wrap:wrap; gap:.3rem; }
+.tp-blend-pick{ border:2px solid #D5CBE8; background:#fff; color:var(--tp-ink); border-radius:999px; padding:.2rem .65rem; font:700 .82rem/1.2 var(--tp-body); cursor:pointer; }
+.tp-blend-pick.on{ background:#4F46E5; border-color:#4F46E5; color:#fff; }
+.tp-blend-row{ display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:.6rem; }
+.tp-blend-tiles{ display:flex; flex-wrap:wrap; gap:.4rem; }
+.tp-btile{ min-width:44px; min-height:44px; padding:.3rem .65rem; border:2.5px solid #2B2320; border-radius:12px; background:#fff; color:#1E2A4A; font:800 1.15rem/1 var(--tp-display); box-shadow:0 3px 0 #2B2320; cursor:pointer; transition:transform .12s ease, background-color .15s ease; }
+.tp-btile:active{ transform:translateY(2px); box-shadow:0 1px 0 #2B2320; }
+.tp-btile.on{ background:#FFE89A; border-color:#C78900; }
+.tp-blend-go{ background:#4F46E5 !important; color:#fff !important; border-color:#2E2699 !important; }
+.tp-blend-btn.on{ background:#FFE89A !important; }
+
+/* 🌍 Interactive Planet Surface hotspots */
+.tp-spot{ cursor:pointer; outline:none; }
+.tp-spot-dot{ fill:#FFF7D6; opacity:.55; stroke:#FFFFFF; stroke-width:3; transition:opacity .18s ease, transform .18s ease; transform-box:fill-box; transform-origin:center; animation:tp-glowpulse 2.2s ease-in-out infinite; }
+.tp-spot:hover .tp-spot-dot, .tp-spot:focus-visible .tp-spot-dot{ opacity:.95; transform:scale(1.35); stroke:#FFE89A; }
+
+/* 🖨️ Printable Kizuna Card keepsake (hidden on screen, clean full-page handout on print) */
+.tp-print-sheet{ display:none; }
+.tp-show-act{ gap:.6rem; flex-wrap:wrap; }
+@media print{
+  body *{ visibility:hidden !important; }
+  .tp-print-sheet, .tp-print-sheet *{ visibility:visible !important; }
+  .tp-print-sheet{
+    display:flex !important; flex-direction:column; align-items:center; justify-content:center; gap:14px;
+    position:fixed; inset:0; background:#FFFFFF !important; color:#16203F !important; padding:24px; text-align:center;
+  }
+  .tp-print-sheet h2{ margin:0; font-size:20pt; }
+  .tp-print-sheet p{ margin:0; font-size:12pt; opacity:.75; }
+  .tp-print-sheet img{ max-width:90%; max-height:70vh; object-fit:contain; border:1px solid #CBD5E1; border-radius:16px; }
+  .tp-print-meta{ display:flex; gap:32px; margin-top:8px; font-size:12pt; font-weight:700; }
+}

@@ -14,7 +14,7 @@ import PlanetComic, { FullBtn, setFull } from './PlanetComic';
 import CardMaker from './CardMaker';
 import { sfx } from '../lib/sfx';
 import { playCritter } from '../lib/critters';
-import { stopSpeech } from '../lib/speech';
+import { speakLine, stopSpeech } from '../lib/speech';
 import { juiceOn } from '../lib/juice';
 import { store } from '../lib/core';
 import { Pic } from './ui';
@@ -34,9 +34,17 @@ export const TRIP = {
 const CAPS = {
   fly: { en: 'Whoosh! The sun is a door to space!', ja: 'ビューン！太陽は宇宙へのとびらだった！' },
   land: { en: 'Welcome to Planet Kizuna! This is my house!', ja: 'きずな星へようこそ！ここがぼくの家だよ！' },
+  explore: { en: 'Tap Tsunagi, crystals, flowers, or the door!', ja: 'ツナギやクリスタル、花、ドアをタップしてみてね！' },
   room: { en: 'This is my room. Look! My treasure chest!', ja: 'ここはぼくの部屋。見て！ぼくの宝箱！' },
   open: { en: 'Ta-da! My two albums!', ja: 'じゃーん！ぼくのアルバムが2さつ！' },
   albums: { en: 'Pick an album. 5th grade or 6th grade?', ja: 'アルバムをえらんでね。5年生？6年生？' },
+};
+const SPOTS = {
+  tsu: { en: 'Hi! Welcome to Planet Kizuna!', ja: 'やあ！きずな星へようこそ！', pose: '001-wave' },
+  crystal: { en: 'Look at the glowing crystals!', ja: '光るクリスタルを見て！', pose: '043-star' },
+  flower: { en: 'These star flowers shine at night!', ja: '星の花は夜に光るんだよ！', pose: '006-happy-cheeks' },
+  earth: { en: 'Look! That’s Earth, far away!', ja: '見て！遠くに地球が見えるよ！', pose: '085-pointing' },
+  door: { en: 'Let’s go inside my house!', ja: 'おうちの中に入ろう！', pose: '112-cheer-jump' },
 };
 const ALBUMS = [
   { g: 5, title: 'Planet Kizuna Album', ja: 'きずな星アルバム', sub: 'Grade 5 · Enjoy Communication', who: 'Tsunagi + Zib, Pip & Blorp', cls: 'g5' },
@@ -49,6 +57,7 @@ export default function TsunagiPlanet({ onClose }) {
   const [phase, setPhase] = useState(calm ? 'albums' : 'fly'); /* fly · land · zoom · room · open · albums · album · comic · card */
   const [grade, setGrade] = useState(() => store.get('kizunaGrade', 5));
   const [unitId, setUnitId] = useState(null);
+  const [spotNote, setSpotNote] = useState(null);
   const timers = useRef([]);
   const closeBtn = useRef(null);
   const phaseR = useRef(phase); phaseR.current = phase;
@@ -82,7 +91,7 @@ export default function TsunagiPlanet({ onClose }) {
       e.preventDefault();
       const p = phaseR.current;
       if (p === 'card' || p === 'comic') { stopSpeech(); setPhase('album'); }
-      else if (p === 'album') setPhase('albums');
+      else if (p === 'album' || p === 'explore') { stopSpeech(); setSpotNote(null); setPhase('albums'); }
       else onClose();
     };
     document.addEventListener('keydown', onKey);
@@ -91,18 +100,37 @@ export default function TsunagiPlanet({ onClose }) {
 
   const trip = ['fly', 'land', 'zoom', 'room', 'open'].includes(phase);
   const inRoom = ['room', 'open', 'albums', 'album'].includes(phase);
-  const cap = CAPS[phase === 'zoom' ? 'land' : phase] || null;
+  const cap = phase === 'explore' && spotNote ? spotNote : CAPS[phase === 'zoom' ? 'land' : phase] || null;
   const unit = unitId ? unitById(unitId) : null;
   const L = useLocks(); const [lockG, setLockG] = useState(0);
   const showAlbum = (g) => { setGrade(g); store.set('kizunaGrade', g); setPhase('album'); void playCritter('page').then((ok) => { if (!ok) sfx.flip(); }); };
   const openAlbum = (g) => { if (L && !L.isOpen('xtra.album' + g)) { setLockG(g); return; } showAlbum(g); };
   const openUnit = (id) => { setUnitId(id); setPhase('comic'); sfx.flip(); };
+  const enterExplore = () => { clearTimers(); stopSpeech(); setSpotNote(null); setPhase('explore'); sfx.whoosh(); };
+  const tapSpot = (id) => {
+    const sp = SPOTS[id];
+    if (!sp) return;
+    stopSpeech();
+    setSpotNote(sp);
+    if (id === 'door') {
+      sfx.win();
+      speakLine(sp.en, 0.9);
+      after(750, () => { setSpotNote(null); setPhase('albums'); });
+    } else {
+      sfx.coin();
+      speakLine(sp.en, 0.9);
+    }
+  };
 
   return (<div className={'tp' + (calm ? ' tp-calm' : '') + (tall ? ' tp-tall' : '') + ' tp-at-' + phase} role="dialog" aria-modal="true" aria-label="Tsunagi's Planet">
     {/* ---------- the pictures ---------- */}
-    <div className="tp-stage" aria-hidden={!trip && !inRoom}>
+    <div className="tp-stage" aria-hidden={!trip && !inRoom && phase !== 'explore'}>
       {phase === 'fly' && <div className="tp-scene tp-space"><SpaceArt /><div className="tp-flash" /></div>}
-      {(phase === 'land' || phase === 'zoom') && <div className={'tp-scene tp-surface' + (phase === 'zoom' ? ' is-zoom' : '')}><SurfaceArt tall={tall} /></div>}
+      {(phase === 'land' || phase === 'zoom' || phase === 'explore') && (
+        <div className={'tp-scene tp-surface' + (phase === 'zoom' ? ' is-zoom' : '')}>
+          <SurfaceArt tall={tall} tsuPose={spotNote?.pose || '001-wave'} onTap={phase === 'explore' ? tapSpot : null} />
+        </div>
+      )}
       {inRoom && <div className={'tp-scene tp-room tp-room-' + phase}><RoomArt tall={tall} open={phase !== 'room'} tsuPose={phase === 'room' ? MOOD_POSE.point : phase === 'open' ? MOOD_POSE.jump : MOOD_POSE.wink} /></div>}
     </div>
 
@@ -111,13 +139,15 @@ export default function TsunagiPlanet({ onClose }) {
       <h2 className="tp-title">🪐 Tsunagi’s Planet <span lang="ja">ツナギの星</span></h2>
       <div className="tp-top-btns">
         {trip && <button type="button" className="u-btn tp-skip" onClick={toAlbums}>⏩ <span>Skip</span></button>}
+        {phase === 'albums' && <button type="button" className="u-btn tp-skip" onClick={enterExplore}>🌍 <span>Explore</span></button>}
+        {phase === 'explore' && <button type="button" className="u-btn tp-skip" onClick={() => { stopSpeech(); setSpotNote(null); setPhase('albums'); }}>🏠 <span>Inside</span></button>}
         <FullBtn />
         <button ref={closeBtn} type="button" className="u-btn tp-close" onClick={onClose} aria-label="Back to the island">✕ <span>Island</span></button>
       </div>
     </div>
 
-    {/* ---------- captions during the trip ---------- */}
-    {cap && (trip || phase === 'albums') && <div className="tp-cap" role="status" aria-live="polite" key={phase}><b>{cap.en}</b><span lang="ja">{cap.ja}</span></div>}
+    {/* ---------- captions during the trip & explore ---------- */}
+    {cap && (trip || phase === 'albums' || phase === 'explore') && <div className="tp-cap" role="status" aria-live="polite" key={phase + (spotNote?.en || '')}><b>{cap.en}</b><span lang="ja">{cap.ja}</span></div>}
 
     {/* ---------- the two albums ---------- */}
     {(phase === 'open' || phase === 'albums') && <div className={'tp-albums' + (phase === 'albums' ? ' is-ready' : '')}>

@@ -104,8 +104,22 @@ export function House({ x, y, s = 1, lit = true }) {
 }
 /** on a tall (portrait) phone the wide pictures are framed tighter, so the house / the chest stay in view */
 export const CROP = { surface: '330 180 640 570', room: '400 200 700 550' };
-export function SurfaceArt({ tsuPose = '001-wave', tsuOn = true, tall = false }) {
-  return (<svg viewBox={tall ? CROP.surface : '0 0 1200 750'} className="tp-svg" aria-hidden="true" focusable="false" preserveAspectRatio={tall ? 'xMidYMid meet' : 'xMidYMid slice'}>
+export function SurfaceArt({ tsuPose = '001-wave', tsuOn = true, tall = false, onTap = null }) {
+  const spot = (id, label, x, y, r) => onTap ? (
+    <g
+      key={id}
+      className="tp-spot"
+      role="button"
+      tabIndex={0}
+      aria-label={label}
+      onClick={() => onTap(id)}
+      onKeyDown={(e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); onTap(id); } }}
+    >
+      <circle cx={x} cy={y} r={r} fill="transparent" />
+      <circle cx={x} cy={y} r={14} className="tp-spot-dot" />
+    </g>
+  ) : null;
+  return (<svg viewBox={tall ? CROP.surface : '0 0 1200 750'} className="tp-svg" aria-hidden={!onTap} focusable={onTap ? undefined : 'false'} preserveAspectRatio={tall ? 'xMidYMid meet' : 'xMidYMid slice'}>
     <defs>
       <linearGradient id="tpSky" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stopColor="#6F5BD0" /><stop offset="55%" stopColor="#B49BEA" /><stop offset="100%" stopColor="#FFC9C2" /></linearGradient>
       <linearGradient id="tpAurA" x1="0" y1="0" x2="1" y2="0"><stop offset="0%" stopColor="#8ED8C6" stopOpacity="0" /><stop offset="35%" stopColor="#8EF2C9" stopOpacity=".5" /><stop offset="70%" stopColor="#9BE3F2" stopOpacity=".42" /><stop offset="100%" stopColor="#9BE3F2" stopOpacity="0" /></linearGradient>
@@ -141,6 +155,12 @@ export function SurfaceArt({ tsuPose = '001-wave', tsuOn = true, tall = false })
     {[[320, 560, 1], [900, 520, 2], [560, 500, 3], [1060, 660, 4]].map(([fx, fy, k]) => <g key={k} className={'tp-fly tp-fly' + k} transform={`translate(${fx} ${fy})`}><circle r={10} fill="#FFF3C4" opacity={0.25} /><circle r={4} fill="#FFF7D6" /><circle cx={-1.4} cy={-1.4} r={1.5} fill="#FFFFFF" /></g>)}
     {[[425, 680, 0], [885, 690, 1], [255, 710, 2], [1145, 690, 3], [475, 710, 4]].map(([mx, my, i]) => <circle key={i} className="tp-mote" style={{ animationDelay: (i * 1.1) + 's' }} cx={mx} cy={my} r={3.4} fill="#FFF7D6" opacity={0.9} />)}
     {tsuOn && <TsuPic x={480} y={650} h={138} pose={tsuPose} cls="tp-hop" />}
+    {/* ✨ interactive planet surface hotspots (active in Explore mode) */}
+    {spot('tsu', 'Tap Tsunagi', 480, 585, 76)}
+    {spot('door', 'Tap the house door to go inside', 720, 560, 62)}
+    {spot('crystal', 'Tap the glowing crystals', 955, 575, 58)}
+    {spot('flower', 'Tap the star flowers', 445, 695, 54)}
+    {!tall && spot('earth', 'Tap Earth in the sky', 1010, 120, 54)}
   </svg>);
 }
 

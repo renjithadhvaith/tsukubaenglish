@@ -14,6 +14,7 @@ import TsunagiPlanet from './TsunagiPlanet';
 import CardMaker from './CardMaker';
 import PlanetComic, { bubbleLayout } from './PlanetComic';
 import { unitById, UNITS } from './ecData';
+import { phonicsTiles, isSightWord } from '../lib/phonicsBlend';
 
 /* jsdom has no PointerEvent: a MouseEvent that carries a pointerId is enough here */
 class PE extends MouseEvent { constructor(t, p = {}) { super(t, p); this.pointerId = p.pointerId ?? 1; } }
@@ -66,6 +67,35 @@ describe('a comic', () => {
     for (const u of UNITS) for (const p of u.comic.panels) for (const b of bubbleLayout(p)) {
       expect(b.left).toBeGreaterThanOrEqual(0); expect(b.left + b.width).toBeLessThanOrEqual(100); expect(b.top).toBeLessThan(60);
     }
+  });
+  it('supports sight-word underlines, tap-to-blend sound tiles, speed toggle, and planet explore mode', () => {
+    expect(phonicsTiles('chair')).toEqual(['ch', 'air']);
+    expect(phonicsTiles('cat')).toEqual(['c', 'a', 't']);
+    expect(isSightWord('the.')).toBe(true);
+    expect(isSightWord('banana')).toBe(false);
+
+    render(<PlanetComic unit={unitById('g5u1')} onBack={() => {}} onCard={() => {}} />);
+    // 🐢/🐇 speed toggle
+    const spd = screen.getByRole('button', { name: /Normal speed 1\.0x/i });
+    fireEvent.click(spd);
+    expect(screen.getByRole('button', { name: /Slow speed 0\.75x/i })).toBeTruthy();
+
+    // 🔤 Blend drawer opens and blends a unit word
+    const blendBtn = screen.getByRole('button', { name: /Blend/i });
+    fireEvent.click(blendBtn);
+    const tiles = document.querySelectorAll('.tp-btile');
+    expect(tiles.length).toBeGreaterThan(0);
+    fireEvent.click(tiles[0]);
+    expect(tiles[0].className).toContain('on');
+    cleanup();
+
+    // Interactive Planet Surface explore mode
+    render(<TsunagiPlanet onClose={() => {}} />);
+    fireEvent.click(screen.getByRole('button', { name: /Skip/ }));
+    fireEvent.click(screen.getByRole('button', { name: /Explore/ }));
+    const crystal = screen.getByRole('button', { name: /Tap the glowing crystals/i });
+    fireEvent.click(crystal);
+    expect(screen.getByText(/Look at the glowing crystals!/)).toBeTruthy();
   });
 });
 
