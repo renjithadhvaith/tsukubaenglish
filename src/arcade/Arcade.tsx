@@ -1,5 +1,4 @@
 import React, { useEffect, useState, lazy, Suspense } from 'react';
-import { MatchSplash } from './components/MatchSplash';
 import './arcade.css';
 import { injectHomeStyles } from './homestyles';
 import { SettingsProvider } from './lib/settings';
@@ -29,7 +28,7 @@ function Loading() {
   }, []);
   return (
     <div role="status" className="u-center" style={{ padding: '2.5rem 1rem', minHeight: '180px' }}>
-      <MatchSplash />
+      <p style={{ opacity: 0.72, fontWeight: 700, margin: 0 }}>Loading… 読み込み中</p>
       {slow && (
         <p style={{ marginTop: '0.85rem' }}>
           <button type="button" className="u-btn" onClick={() => go('')}>← Back to Home</button>

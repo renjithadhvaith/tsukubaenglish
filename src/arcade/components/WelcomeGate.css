@@ -28,6 +28,7 @@
 .wg-stage img.wg-prev { z-index: 0; animation: wg-out .3s ease-out forwards; }
 .wg-tap { z-index: 2; display: inline-flex; align-items: center; gap: 5px; white-space: nowrap; position: absolute; left: 50%; bottom: 8%; transform: translateX(-50%); background: #fff; border: 3px solid var(--ink); border-radius: 999px; padding: 1px 10px; font-weight: 900; font-size: .8rem; }
 .wg-arrow { width: 44px; height: 44px; flex: 0 0 auto; border-radius: 50%; border: 3px solid var(--ink); background: #fff; font-size: 1.8rem; font-weight: 900; line-height: 1; box-shadow: 3px 3px 0 var(--ink); }
+.wg-arrow.r { margin-left: 17px; }
 .wg-arrow:active { transform: translate(3px, 3px); box-shadow: none; }
 .wg-word { --wbox: min(92vw, 400px); position: relative; z-index: 2; width: var(--wbox); display: flex; flex-direction: column; align-items: center; text-align: center; }
 .wg-word h1 { margin: 0; max-width: 100%; white-space: nowrap; font-size: min(6.5rem, 13vw, calc(var(--wbox) / (var(--len, 5) * .7))); line-height: 1.12; padding-bottom: .06em; font-weight: 900; letter-spacing: -.02em; color: #fff; -webkit-text-stroke: max(2px, .035em) var(--ink); paint-order: stroke fill; text-shadow: .06em .06em 0 var(--acc); animation: wg-pop .45s cubic-bezier(.3, 1.6, .5, 1); }

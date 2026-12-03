@@ -1,5 +1,4 @@
 import { useState } from 'react';
-import { MatchSplash } from '@/arcade/components/MatchSplash';
 import { WelcomeGate, gateSeen } from '@/arcade/components/WelcomeGate';
 import { ClientOnly, createFileRoute } from "@tanstack/react-router";
 import Arcade from "@/arcade/Arcade";
@@ -17,7 +16,7 @@ export const Route = createFileRoute("/")({
 });
 
 function Index() {
-  return <ClientOnly fallback={<MatchSplash />}><Gated /></ClientOnly>;
+  return <ClientOnly fallback={<div aria-busy="true" style={{ position: 'fixed', inset: 0, background: 'var(--u-paper, #EEF4FF)' }} />}><Gated /></ClientOnly>;
 }
 /** the app loads underneath while the Word of the Day gate is showing, so entering is instant */
 function Gated() {
