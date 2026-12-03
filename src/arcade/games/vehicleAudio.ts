@@ -10,7 +10,13 @@ export type VehicleId =
   | 'monster-truck'
   | 'crane'
   | 'tow-truck'
-  | 'train';
+  | 'train'
+  | 'fire-truck'
+  | 'excavator'
+  | 'garbage-truck'
+  | 'school-bus'
+  | 'helicopter'
+  | 'rocket';
 
 let ctx: AudioContext | null = null;
 function getCtx(): AudioContext | null {
@@ -108,6 +114,44 @@ export function playVehicleSfx(id: VehicleId): void {
       tone(ac, 'triangle', 554, 554, t, 0.26, 0.1);
       tone(ac, 'triangle', 440, 440, t + 0.34, 0.36, 0.13);
       tone(ac, 'triangle', 554, 554, t + 0.34, 0.36, 0.1);
+      break;
+    case 'fire-truck':
+      // Sweeping fire siren + bright bell chimes
+      tone(ac, 'sine', 600, 1280, t, 0.32, 0.14);
+      tone(ac, 'sine', 1280, 620, t + 0.32, 0.32, 0.13);
+      tone(ac, 'triangle', 1480, 1480, t + 0.1, 0.12, 0.1);
+      tone(ac, 'triangle', 1480, 1480, t + 0.42, 0.12, 0.1);
+      break;
+    case 'excavator':
+      // Hydraulic scoop down + heavy digger chug + scoop up
+      tone(ac, 'triangle', 340, 160, t, 0.26, 0.12);
+      tone(ac, 'sawtooth', 82, 118, t + 0.26, 0.24, 0.11);
+      tone(ac, 'triangle', 180, 420, t + 0.5, 0.24, 0.11);
+      break;
+    case 'garbage-truck':
+      // Compactor crunch + triple backing beep!
+      tone(ac, 'sawtooth', 95, 68, t, 0.24, 0.1);
+      tone(ac, 'sine', 1040, 1040, t + 0.28, 0.11, 0.11);
+      tone(ac, 'sine', 1040, 1040, t + 0.44, 0.11, 0.11);
+      tone(ac, 'sine', 1040, 1040, t + 0.6, 0.11, 0.11);
+      break;
+    case 'school-bus':
+      // Cheerful dual-tone bus horn beep-beep!
+      tone(ac, 'triangle', 420, 420, t, 0.16, 0.14);
+      tone(ac, 'triangle', 525, 525, t, 0.16, 0.12);
+      tone(ac, 'triangle', 420, 420, t + 0.22, 0.22, 0.14);
+      tone(ac, 'triangle', 525, 525, t + 0.22, 0.22, 0.12);
+      break;
+    case 'helicopter':
+      // Rhythmic chopper rotor whup-whup-whup-whup!
+      for (let i = 0; i < 6; i++) {
+        tone(ac, 'triangle', 120 + i * 14, 78, t + i * 0.1, 0.08, 0.13);
+      }
+      break;
+    case 'rocket':
+      // Exciting ascending countdown whoosh + high chime!
+      tone(ac, 'sawtooth', 90, 420, t, 0.55, 0.11);
+      tone(ac, 'sine', 523, 1046, t + 0.3, 0.42, 0.12);
       break;
   }
 }

@@ -52,6 +52,7 @@ import { getNwSfxVolume, nwSfx, setNwSfxEnabled, setNwSfxVolume, stopNwSfx } fro
 import { NumberWorldScene3D } from './NumberWorldScene3D';
 import { NumberTrain3D } from './NumberTrain3D';
 import { VehicleGarage } from './VehicleGarage';
+import { VehicleGames } from './VehicleGames';
 import { VehicleABC } from './VehicleABC';
 import './littlenumberworld.css';
 
@@ -106,7 +107,7 @@ function NumberWorldCore({ ctx, mode, fixedActivity, defaultCategory, force2D = 
     isBaby ? 'count_together' : (fixedActivity ?? 'how_many'),
   );
   // Real browser visits to Baby Explorer open straight into the lively Truck Garage; force2D tests start in counting
-  const [explorerMode, setExplorerMode] = useState<'vehicles' | 'abc' | 'numbers'>(
+  const [explorerMode, setExplorerMode] = useState<'vehicles' | 'games' | 'abc' | 'numbers'>(
     isBaby && !force2D ? 'vehicles' : 'numbers',
   );
 
@@ -550,6 +551,18 @@ function NumberWorldCore({ ctx, mode, fixedActivity, defaultCategory, force2D = 
           </button>
           <button
             type="button"
+            data-testid="nw-act-games"
+            className={`nw-act-chip${explorerMode === 'games' ? ' is-active' : ''}`}
+            onClick={() => {
+              nwStopAudio();
+              setExplorerMode('games');
+            }}
+          >
+            <span aria-hidden="true">🧩</span>
+            <span>Truck Play</span>
+          </button>
+          <button
+            type="button"
             data-testid="nw-act-abc"
             className={`nw-act-chip${explorerMode === 'abc' ? ' is-active' : ''}`}
             onClick={() => {
@@ -578,8 +591,9 @@ function NumberWorldCore({ ctx, mode, fixedActivity, defaultCategory, force2D = 
         </nav>
       )}
 
-      {/* 🚛 Truck Garage & 🔤 ABC Parade (Baby Explorer) */}
+      {/* 🚛 Truck Garage, 🧩 Truck Play & 🔤 ABC Parade (Baby Explorer) */}
       {isBaby && explorerMode === 'vehicles' && <VehicleGarage />}
+      {isBaby && explorerMode === 'games' && <VehicleGames />}
       {isBaby && explorerMode === 'abc' && <VehicleABC />}
 
       {/* Grade 3 Teacher Classroom Controls Strip */}
