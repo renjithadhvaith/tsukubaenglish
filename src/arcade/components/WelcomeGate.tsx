@@ -2,12 +2,23 @@
    Shows today's Word of the Day as a match cut (Met museum objects aligned in the same spot),
    Tsunagi with one alternating speech bubble (word prompt ↔ pronunciation tip of the day),
    and one primary button into the app while <Arcade /> loads underneath. */
-import { useCallback, useEffect, useMemo, useRef, useState, type CSSProperties } from 'react';
+import {
+  useCallback,
+  useEffect,
+  useMemo,
+  useRef,
+  useState,
+  type CSSProperties,
+  type TouchEvent,
+} from 'react';
 import { MATCH_SETS, wordOfTheDay, mcUrl, frameStyle, type MCItem } from '../data/matchcut';
 import { say } from '../lib/speech';
 import { TIPS, tipOfTheDay } from '../data/tsunagitips';
 import { requiredAt } from '../lib/arrays';
 import './WelcomeGate.css';
+
+const TSU_STILL = '/tsunagi/poses/082-teacher-pointer.webp';
+const TSU_MOTION = '/tsunagi/motion/teacher-pointer.webm';
 
 /** Show the welcome gate on every page load unless ?nogate is present in the URL. */
 export function shouldShowGate(search?: string): boolean {
@@ -16,7 +27,7 @@ export function shouldShowGate(search?: string): boolean {
 }
 
 /** Speak using the app's American Kokoro voice pack (falls back to en-US device voice). */
-function speak(word: string) {
+function speakAudio(word: string) {
   try {
     say(word);
   } catch {
@@ -24,12 +35,27 @@ function speak(word: string) {
   }
 }
 
-function SpeakerIcon() {
+function SpeakerIcon({ active }: { active: boolean }) {
   return (
-    <svg viewBox="0 0 24 24" width="14" height="14" aria-hidden="true" className="wg-ic">
+    <svg
+      viewBox="0 0 24 24"
+      width="14"
+      height="14"
+      aria-hidden="true"
+      className={'wg-ic' + (active ? ' is-active' : '')}
+    >
       <path d="M4 9.5h4l5-4.5v14l-5-4.5H4z" fill="currentColor" />
       <path
-        d="M16 8.8a4.6 4.6 0 0 1 0 6.4M18.6 6.2a8.2 8.2 0 0 1 0 11.6"
+        className="wg-arc-1"
+        d="M16 8.8a4.6 4.6 0 0 1 0 6.4"
+        stroke="currentColor"
+        strokeWidth="2"
+        fill="none"
+        strokeLinecap="round"
+      />
+      <path
+        className="wg-arc-2"
+        d="M18.6 6.2a8.2 8.2 0 0 1 0 11.6"
         stroke="currentColor"
         strokeWidth="2"
         fill="none"
@@ -74,6 +100,9 @@ export function WelcomeGate({ onEnter }: { onEnter: () => void }) {
   const [hold, setHold] = useState(true);
   const [leaving, setLeaving] = useState(false);
   const [bubbleMode, setBubbleMode] = useState<'word' | 'tip'>('word');
+  const [speaking, setSpeaking] = useState(false);
+  const [tsuPop, setTsuPop] = useState(false);
+  const [videoFailed, setVideoFailed] = useState(false);
 
   const still = useMemo(() => {
     try {
@@ -86,6 +115,28 @@ export function WelcomeGate({ onEnter }: { onEnter: () => void }) {
   const btn = useRef<HTMLButtonElement>(null);
   const lenRef = useRef(0);
   lenRef.current = ready.length;
+
+  const speakTimer = useRef<number | null>(null);
+  const popTimer = useRef<number | null>(null);
+  const touchStart = useRef<{ x: number; y: number } | null>(null);
+  const swipedRef = useRef(false);
+
+  const speak = useCallback((text: string) => {
+    speakAudio(text);
+    setSpeaking(true);
+    if (speakTimer.current !== null) window.clearTimeout(speakTimer.current);
+    speakTimer.current = window.setTimeout(() => {
+      setSpeaking(false);
+      speakTimer.current = null;
+    }, 950);
+  }, []);
+
+  useEffect(() => {
+    return () => {
+      if (speakTimer.current !== null) window.clearTimeout(speakTimer.current);
+      if (popTimer.current !== null) window.clearTimeout(popTimer.current);
+    };
+  }, []);
 
   /* Focus primary button on load; mark html.wg-open so underlying floating chrome stays hidden. */
   useEffect(() => {
@@ -198,6 +249,54 @@ export function WelcomeGate({ onEnter }: { onEnter: () => void }) {
     return () => window.removeEventListener('keydown', onKeyDown);
   }, [stepWord]);
 
+  /* Touch swipe left/right on the exhibit frame */
+  const onFrameTouchStart = useCallback((e: TouchEvent<HTMLDivElement>) => {
+    const t = e.touches[0];
+    if (!t) return;
+    touchStart.current = { x: t.clientX, y: t.clientY };
+    swipedRef.current = false;
+  }, []);
+
+  const onFrameTouchEnd = useCallback(
+    (e: TouchEvent<HTMLDivElement>) => {
+      const start = touchStart.current;
+      touchStart.current = null;
+      const t = e.changedTouches[0];
+      if (!start || !t) return;
+      const dx = t.clientX - start.x;
+      const dy = t.clientY - start.y;
+      if (Math.abs(dx) > 42 && Math.abs(dx) > Math.abs(dy) * 1.3) {
+        swipedRef.current = true;
+        stepWord(dx < 0 ? 1 : -1);
+      }
+    },
+    [stepWord],
+  );
+
+  const onStageClick = useCallback(() => {
+    if (swipedRef.current) {
+      swipedRef.current = false;
+      return;
+    }
+    speak(set.w);
+  }, [set.w, speak]);
+
+  /* Tap Tsunagi for a gentle nod + immediate toggle between word prompt and tip of the day */
+  const tapTsunagi = useCallback(() => {
+    setTsuPop(false);
+    window.requestAnimationFrame(() => setTsuPop(true));
+    if (popTimer.current !== null) window.clearTimeout(popTimer.current);
+    popTimer.current = window.setTimeout(() => {
+      setTsuPop(false);
+      popTimer.current = null;
+    }, 380);
+    setBubbleMode(prev => {
+      const next = prev === 'word' ? 'tip' : 'word';
+      speak(next === 'word' ? set.w : tip.say);
+      return next;
+    });
+  }, [set.w, tip.say, speak]);
+
   const enter = useCallback(() => {
     if (leaving) return;
     setLeaving(true);
@@ -224,7 +323,7 @@ export function WelcomeGate({ onEnter }: { onEnter: () => void }) {
       aria-modal="true"
       aria-label="Welcome to Renjith’s Learning Hub"
     >
-      {/* Subtle, calm edge shapes (2–3 max) */}
+      {/* Subtle, calm edge shapes (3 max) */}
       <div className="wg-bg" aria-hidden="true">
         <span className="wg-orb wg-orb-a" />
         <span className="wg-orb wg-orb-b" />
@@ -247,14 +346,18 @@ export function WelcomeGate({ onEnter }: { onEnter: () => void }) {
         <main className="wg-body">
           {/* 2. The Exhibit Card */}
           <section className="wg-card" aria-label={`Word of the day: ${set.w}`}>
-            <div className="wg-frame">
+            <div
+              className="wg-frame"
+              onTouchStart={onFrameTouchStart}
+              onTouchEnd={onFrameTouchEnd}
+            >
               <div className="wg-sprocket wg-sprocket-l" aria-hidden="true" />
               <div className="wg-sprocket wg-sprocket-r" aria-hidden="true" />
 
               <button
                 type="button"
                 className="wg-stage"
-                onClick={() => speak(set.w)}
+                onClick={onStageClick}
                 aria-label={`Hear the word ${set.w}`}
               >
                 {prev && (
@@ -347,31 +450,62 @@ export function WelcomeGate({ onEnter }: { onEnter: () => void }) {
                 </p>
                 <button
                   type="button"
-                  className="wg-hear"
+                  className={'wg-hear' + (speaking ? ' is-speaking' : '')}
                   onClick={() => speak(set.w)}
                   aria-label={`Tap to hear ${set.w}`}
                 >
-                  <SpeakerIcon />
+                  <SpeakerIcon active={speaking} />
                   <span>tap to hear</span>
                 </button>
               </div>
 
-              <p className="wg-date">{it ? it.d : '\u00A0'}</p>
+              <p className="wg-date">
+                <span key={it ? it.d : 'empty'} className={it ? 'wg-date-tick' : undefined}>
+                  {it ? it.d : '\u00A0'}
+                </span>
+              </p>
             </div>
           </section>
 
           {/* Right/lower column: Tsunagi + Primary CTA */}
           <div className="wg-side">
-            {/* 3. ONE Tsunagi + ONE alternating speech bubble */}
+            {/* 3. ONE Tsunagi (interactive tap + Phase 2 motion loop with crisp still fallback) + ONE speech bubble */}
             <div className="wg-tsu">
-              <img
-                className="wg-tsu-img"
-                src="/tsunagi/poses/082-teacher-pointer.webp"
-                alt="Tsunagi"
-                width={96}
-                height={98}
-                draggable={false}
-              />
+              <button
+                type="button"
+                className={'wg-tsu-btn' + (tsuPop ? ' is-pop' : '')}
+                onClick={tapTsunagi}
+                aria-label={
+                  bubbleMode === 'word'
+                    ? 'Tap Tsunagi to hear today’s pronunciation tip'
+                    : `Tap Tsunagi to hear the word ${set.w}`
+                }
+              >
+                {!still && !videoFailed ? (
+                  <video
+                    className="wg-tsu-img"
+                    src={TSU_MOTION}
+                    poster={TSU_STILL}
+                    autoPlay
+                    muted
+                    loop
+                    playsInline
+                    width={96}
+                    height={98}
+                    onError={() => setVideoFailed(true)}
+                  />
+                ) : (
+                  <img
+                    className="wg-tsu-img"
+                    src={TSU_STILL}
+                    alt="Tsunagi"
+                    width={96}
+                    height={98}
+                    draggable={false}
+                  />
+                )}
+              </button>
+
               <button
                 type="button"
                 className="wg-bubble"
@@ -407,7 +541,7 @@ export function WelcomeGate({ onEnter }: { onEnter: () => void }) {
               </button>
             </div>
 
-            {/* 4. Primary CTA (docked to bottom safe area on phones) */}
+            {/* 4. Primary CTA (docked above bottom gesture bar on phones) */}
             <div className="wg-dock">
               <button ref={btn} type="button" className="wg-enter" onClick={enter}>
                 <span className="wg-enter-label">

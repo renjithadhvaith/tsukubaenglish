@@ -8,7 +8,7 @@ afterEach(() => {
 });
 
 describe('welcome gate', () => {
-  it('shows a word, changes it with arrows and keyboard, and enters once', () => {
+  it('shows a word, changes it with arrows, keyboard, and swipe, and enters once', () => {
     vi.useFakeTimers();
     const onEnter = vi.fn();
     const r = render(<WelcomeGate onEnter={onEnter} />);
@@ -30,6 +30,13 @@ describe('welcome gate', () => {
     fireEvent.keyDown(window, { key: 'ArrowRight' });
     expect(heading()).toBe(w2);
 
+    // Touch swipe right returns to w1
+    const frame = r.container.querySelector('.wg-frame');
+    expect(frame).toBeTruthy();
+    fireEvent.touchStart(frame!, { touches: [{ clientX: 80, clientY: 200 }] });
+    fireEvent.touchEnd(frame!, { changedTouches: [{ clientX: 200, clientY: 205 }] });
+    expect(heading()).toBe(w1);
+
     // Primary button is focused on load; clicking twice still calls onEnter only once
     const enterBtn = r.getByRole('button', { name: /Let’s go!/i });
     fireEvent.click(enterBtn);
@@ -50,14 +57,30 @@ describe('welcome gate', () => {
     sessionStorage.clear();
   });
 
-  it('alternates Tsunagi speech bubble between the word prompt and tip of the day', () => {
+  it('alternates Tsunagi speech bubble automatically and immediately when Tsunagi is tapped', () => {
     vi.useFakeTimers();
     const r = render(<WelcomeGate onEnter={vi.fn()} />);
     expect(r.container.textContent).toContain('Every picture is a');
 
+    // Tap Tsunagi to immediately switch to the pronunciation tip
+    fireEvent.click(r.getByLabelText(/Tap Tsunagi/i));
+    expect(r.container.textContent).not.toContain('Every picture is a');
+
+    // Auto-cycle switches back after 6 s
     act(() => {
       vi.advanceTimersByTime(6100);
     });
-    expect(r.container.textContent).not.toContain('Every picture is a');
+    expect(r.container.textContent).toContain('Every picture is a');
+  });
+
+  it('falls back to the still Tsunagi pose when the Phase 2 motion video is not yet present', () => {
+    const r = render(<WelcomeGate onEnter={vi.fn()} />);
+    const video = r.container.querySelector('video.wg-tsu-img');
+    expect(video).toBeTruthy();
+    fireEvent.error(video!);
+    expect(r.container.querySelector('video.wg-tsu-img')).toBeNull();
+    const img = r.container.querySelector('img.wg-tsu-img');
+    expect(img).toBeTruthy();
+    expect(img?.getAttribute('src')).toBe('/tsunagi/poses/082-teacher-pointer.webp');
   });
 });
