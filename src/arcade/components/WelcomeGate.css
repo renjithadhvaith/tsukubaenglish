@@ -518,6 +518,9 @@ html.wg-open .ua-toast {
   filter: drop-shadow(0 8px 14px rgba(15, 23, 56, 0.14));
   animation: wg-tsu-idle 4.2s ease-in-out infinite;
 }
+.wg-tsu-video {
+  animation: none;
+}
 .wg-bubble {
   position: relative;
   flex: 1 1 auto;

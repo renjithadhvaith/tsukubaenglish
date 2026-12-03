@@ -18,7 +18,25 @@ import { requiredAt } from '../lib/arrays';
 import './WelcomeGate.css';
 
 const TSU_STILL = '/tsunagi/poses/082-teacher-pointer.webp';
+const TSU_POSTER = '/tsunagi/motion/teacher-pointer-poster.webp';
 const TSU_MOTION = '/tsunagi/motion/teacher-pointer.webm';
+
+/** Detect browsers that render VP9 WebM alpha (yuva420p) transparently; Safari uses the crisp still pose. */
+function supportsWebmAlpha(): boolean {
+  try {
+    if (typeof navigator !== 'undefined') {
+      const ua = navigator.userAgent;
+      const isSafari = /Safari/i.test(ua) && !/Chrome|Chromium|Android|CriOS|Edg|OPR|Firefox/i.test(ua);
+      const isIOS = /iPad|iPhone|iPod/i.test(ua);
+      if (isSafari || isIOS) return false;
+    }
+    if (typeof document === 'undefined') return false;
+    const v = document.createElement('video');
+    return typeof v.canPlayType === 'function' ? v.canPlayType('video/webm; codecs="vp9"') !== '' : true;
+  } catch {
+    return false;
+  }
+}
 
 /** Show the welcome gate on every page load unless ?nogate is present in the URL. */
 export function shouldShowGate(search?: string): boolean {
@@ -111,6 +129,8 @@ export function WelcomeGate({ onEnter }: { onEnter: () => void }) {
       return false;
     }
   }, []);
+
+  const canPlayMotion = useMemo(() => !still && supportsWebmAlpha(), [still]);
 
   const btn = useRef<HTMLButtonElement>(null);
   const lenRef = useRef(0);
@@ -481,17 +501,17 @@ export function WelcomeGate({ onEnter }: { onEnter: () => void }) {
                     : `Tap Tsunagi to hear the word ${set.w}`
                 }
               >
-                {!still && !videoFailed ? (
+                {canPlayMotion && !videoFailed ? (
                   <video
-                    className="wg-tsu-img"
+                    className="wg-tsu-img wg-tsu-video"
                     src={TSU_MOTION}
-                    poster={TSU_STILL}
+                    poster={TSU_POSTER}
                     autoPlay
                     muted
                     loop
                     playsInline
                     width={96}
-                    height={98}
+                    height={96}
                     onError={() => setVideoFailed(true)}
                   />
                 ) : (

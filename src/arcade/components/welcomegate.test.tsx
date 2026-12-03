@@ -73,14 +73,19 @@ describe('welcome gate', () => {
     expect(r.container.textContent).toContain('Every picture is a');
   });
 
-  it('falls back to the still Tsunagi pose when the Phase 2 motion video is not yet present', () => {
-    const r = render(<WelcomeGate onEnter={vi.fn()} />);
-    const video = r.container.querySelector('video.wg-tsu-img');
-    expect(video).toBeTruthy();
-    fireEvent.error(video!);
-    expect(r.container.querySelector('video.wg-tsu-img')).toBeNull();
-    const img = r.container.querySelector('img.wg-tsu-img');
-    expect(img).toBeTruthy();
-    expect(img?.getAttribute('src')).toBe('/tsunagi/poses/082-teacher-pointer.webp');
+  it('falls back to the still Tsunagi pose when the Phase 2 motion video fails to load', () => {
+    const spy = vi.spyOn(HTMLMediaElement.prototype, 'canPlayType').mockReturnValue('probably');
+    try {
+      const r = render(<WelcomeGate onEnter={vi.fn()} />);
+      const video = r.container.querySelector('video.wg-tsu-img');
+      expect(video).toBeTruthy();
+      fireEvent.error(video!);
+      expect(r.container.querySelector('video.wg-tsu-img')).toBeNull();
+      const img = r.container.querySelector('img.wg-tsu-img');
+      expect(img).toBeTruthy();
+      expect(img?.getAttribute('src')).toBe('/tsunagi/poses/082-teacher-pointer.webp');
+    } finally {
+      spy.mockRestore();
+    }
   });
 });
