@@ -1,91 +1,438 @@
-// @ts-nocheck -- opening screen; checked by welcomegate.test.tsx
-/* 🎞️ Welcome gate (Dec 2026). The first thing students see on each visit: the Word of the Day as a match cut
-   (museum objects lined up in the same spot), Tsunagi pointing at it with her teacher pointer, and a big Enter
-   button. The whole app loads underneath meanwhile, so entering is instant. Tap the picture to hear the word,
-   ‹ › to try other words. Shown once per browser tab session; "reduce motion" gets one still picture. */
-import { useEffect, useMemo, useRef, useState } from 'react';
-import { MATCH_SETS, wordOfTheDay, mcUrl, frameStyle } from '../data/matchcut';
+/* 🎞️ Welcome gate: elegant museum-poster first moment on every visit.
+   Shows today's Word of the Day as a match cut (Met museum objects aligned in the same spot),
+   Tsunagi with one alternating speech bubble (word prompt ↔ pronunciation tip of the day),
+   and one primary button into the app while <Arcade /> loads underneath. */
+import { useCallback, useEffect, useMemo, useRef, useState, type CSSProperties } from 'react';
+import { MATCH_SETS, wordOfTheDay, mcUrl, frameStyle, type MCItem } from '../data/matchcut';
 import { say } from '../lib/speech';
-import { tipOfTheDay } from '../data/tsunagitips';
+import { TIPS, tipOfTheDay } from '../data/tsunagitips';
+import { requiredAt } from '../lib/arrays';
 import './WelcomeGate.css';
 
-const KEY = 'hub.gate.seen';
-export const gateSeen = () => { try { return sessionStorage.getItem(KEY) === '1'; } catch { return false; } };
-const COLORS = ['#ff5a36', '#ffb800', '#00a6a6', '#3d5afe', '#ff4f9a', '#7bc043'];
+/** Show the welcome gate on every page load unless ?nogate is present in the URL. */
+export function shouldShowGate(search?: string): boolean {
+  const s = search ?? (typeof location !== 'undefined' ? location.search : '');
+  return !/[?&]nogate(?:=|&|$)/.test(s);
+}
 
-/** American voice: the app's Kokoro voice pack (falls back to an en-US device voice) */
-function speak(w: string) { try { say(w); } catch { /* no voice */ } }
+/** Speak using the app's American Kokoro voice pack (falls back to en-US device voice). */
+function speak(word: string) {
+  try {
+    say(word);
+  } catch {
+    /* ignore if audio unavailable */
+  }
+}
+
+function SpeakerIcon() {
+  return (
+    <svg viewBox="0 0 24 24" width="14" height="14" aria-hidden="true" className="wg-ic">
+      <path d="M4 9.5h4l5-4.5v14l-5-4.5H4z" fill="currentColor" />
+      <path
+        d="M16 8.8a4.6 4.6 0 0 1 0 6.4M18.6 6.2a8.2 8.2 0 0 1 0 11.6"
+        stroke="currentColor"
+        strokeWidth="2"
+        fill="none"
+        strokeLinecap="round"
+      />
+    </svg>
+  );
+}
+
+function BulbIcon() {
+  return (
+    <svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true" className="wg-bulb-ic">
+      <path
+        d="M9 18h6m-5 3h4M12 3a6 6 0 0 0-3.8 10.6c.7.6 1.3 1.4 1.5 2.4h4.6c.2-1 .8-1.8 1.5-2.4A6 6 0 0 0 12 3z"
+        fill="none"
+        stroke="currentColor"
+        strokeWidth="2"
+        strokeLinecap="round"
+        strokeLinejoin="round"
+      />
+    </svg>
+  );
+}
 
 export function WelcomeGate({ onEnter }: { onEnter: () => void }) {
-  const tip = useMemo(() => tipOfTheDay(), []);
-  const today = useMemo(() => MATCH_SETS.indexOf(wordOfTheDay()), []);
-  const [si, setSi] = useState(today); const set = MATCH_SETS[(si + MATCH_SETS.length) % MATCH_SETS.length];
-  const [ready, setReady] = useState<number[]>([]); const [i, setI] = useState(0); const [leaving, setLeaving] = useState(false);
-  const still = (() => { try { return matchMedia('(prefers-reduced-motion: reduce)').matches; } catch { return false; } })();
-  const btn = useRef<HTMLButtonElement>(null);
-  useEffect(() => { btn.current?.focus(); }, []);
-  /* Smooth cycle (Dec 2026): wait until the pictures are decoded (or 2.5 s with at least 2), then fix the order once
-     and run ONE steady timer. Pictures that arrive later join at the end, so nothing jumps or repeats. */
-  useEffect(() => {
-    setReady([]); setI(0); let live = true; let started = false; const got: number[] = [];
-    const commit = () => { if (live && got.length >= 2) { started = true; setReady([...got]); } };
-    set.items.forEach((it, k) => {
-      const im = new Image(); im.src = mcUrl(it.f, 400);
-      (im.decode ? im.decode() : new Promise(r => { im.onload = r; })).then(() => {
-        if (!live) return; got.push(k);
-        if (started) setReady(r => (r.includes(k) ? r : [...r, k])); else if (got.length === set.items.length) commit();
-      }).catch(() => { /* skip a picture that fails */ });
-    });
-    const t = setTimeout(() => { if (!started) commit(); }, 2500);
-    return () => { live = false; clearTimeout(t); };
-  }, [set]);
-  const [ticked, setTicked] = useState(false); useEffect(() => { setTicked(false); }, [set]);
-  const lenRef = useRef(0); lenRef.current = ready.length;
-  /* the icon shows alone for 3 s on each word, then the pictures start */
+  const tip = useMemo(() => tipOfTheDay() ?? requiredAt(TIPS, 0), []);
+  const todayIndex = useMemo(() => {
+    const wotd = wordOfTheDay();
+    const idx = wotd ? MATCH_SETS.indexOf(wotd) : 0;
+    return idx >= 0 ? idx : 0;
+  }, []);
+
+  const [si, setSi] = useState(todayIndex);
+  const set = requiredAt(
+    MATCH_SETS,
+    ((si % MATCH_SETS.length) + MATCH_SETS.length) % MATCH_SETS.length,
+  );
+
+  const [ready, setReady] = useState<number[]>([]);
+  const [i, setI] = useState(0);
+  const [ticked, setTicked] = useState(false);
   const [hold, setHold] = useState(true);
-  useEffect(() => { setHold(true); const t = setTimeout(() => setHold(false), 3000); return () => clearTimeout(t); }, [set]);
-  const hasPics = ready.length >= 2 && !hold;
-  useEffect(() => { if (!hasPics) return undefined; setI(0); if (still) return undefined; const t = setInterval(() => { setTicked(true); setI(x => (x + 1) % Math.max(1, lenRef.current)); }, 1300); return () => clearInterval(t); }, [hasPics, still, set]);
-  const k = hasPics ? ready[i % ready.length] : -1; const it = k >= 0 ? set.items[k] : null;
-  const pk = ticked && ready.length > 1 ? ready[(i - 1 + ready.length) % ready.length] : -1; const prev = pk >= 0 && pk !== k ? set.items[pk] : null;
-  const accent = COLORS[(si % COLORS.length + COLORS.length) % COLORS.length];
-  const enter = () => { if (leaving) return; setLeaving(true); try { sessionStorage.setItem(KEY, '1'); } catch { /* private mode */ } setTimeout(onEnter, still ? 0 : 420); };
-  const onKey = (e: any) => { if (e.key === 'ArrowRight') setSi(s => s + 1); else if (e.key === 'ArrowLeft') setSi(s => s - 1); };
+  const [leaving, setLeaving] = useState(false);
+  const [bubbleMode, setBubbleMode] = useState<'word' | 'tip'>('word');
+
+  const still = useMemo(() => {
+    try {
+      return typeof matchMedia !== 'undefined' && matchMedia('(prefers-reduced-motion: reduce)').matches;
+    } catch {
+      return false;
+    }
+  }, []);
+
+  const btn = useRef<HTMLButtonElement>(null);
+  const lenRef = useRef(0);
+  lenRef.current = ready.length;
+
+  /* Focus primary button on load; mark html.wg-open so underlying floating chrome stays hidden. */
+  useEffect(() => {
+    btn.current?.focus();
+    const root = document.documentElement;
+    root.classList.add('wg-open');
+    return () => {
+      root.classList.remove('wg-open');
+    };
+  }, []);
+
+  /* Smooth match-cut decode queue: wait until all images decode (or 2.5 s with ≥ 2),
+     then fix the order once; late pictures join at the end with no repeats or skips. */
+  useEffect(() => {
+    setReady([]);
+    setI(0);
+    setTicked(false);
+    let live = true;
+    let started = false;
+    const got: number[] = [];
+    const minNeeded = still ? 1 : 2;
+
+    const commit = () => {
+      if (live && got.length >= minNeeded) {
+        started = true;
+        setReady([...got]);
+      }
+    };
+
+    set.items.forEach((it, k) => {
+      const im = new Image();
+      im.src = mcUrl(it.f, 400);
+      const loaded = im.decode
+        ? im.decode()
+        : new Promise<void>((res, rej) => {
+            im.onload = () => res();
+            im.onerror = () => rej(new Error('load'));
+          });
+      loaded
+        .then(() => {
+          if (!live) return;
+          got.push(k);
+          if (started) {
+            setReady(r => (r.includes(k) ? r : [...r, k]));
+          } else if (got.length === set.items.length) {
+            commit();
+          }
+        })
+        .catch(() => {
+          /* skip pictures that fail or are blocked offline */
+        });
+    });
+
+    const t = window.setTimeout(() => {
+      if (!started) commit();
+    }, 2500);
+
+    return () => {
+      live = false;
+      window.clearTimeout(t);
+    };
+  }, [set, still]);
+
+  /* 3 s hold on the word's icon before museum pictures begin */
+  useEffect(() => {
+    setHold(true);
+    const t = window.setTimeout(() => setHold(false), 3000);
+    return () => window.clearTimeout(t);
+  }, [set]);
+
+  const hasPics = (still ? ready.length >= 1 : ready.length >= 2) && !hold;
+
+  /* Steady 1.3 s match-cut timer */
+  useEffect(() => {
+    if (!hasPics) return undefined;
+    setI(0);
+    if (still) return undefined;
+    const t = window.setInterval(() => {
+      setTicked(true);
+      setI(x => (x + 1) % Math.max(1, lenRef.current));
+    }, 1300);
+    return () => window.clearInterval(t);
+  }, [hasPics, still, set]);
+
+  /* Gently alternate Tsunagi's single speech bubble every 6 s; reset to word when word changes */
+  useEffect(() => {
+    setBubbleMode('word');
+    const t = window.setInterval(() => {
+      setBubbleMode(m => (m === 'word' ? 'tip' : 'word'));
+    }, 6000);
+    return () => window.clearInterval(t);
+  }, [set]);
+
+  const stepWord = useCallback((delta: number) => {
+    setSi(s => s + delta);
+  }, []);
+
+  /* Global arrow-key navigation while the gate is open */
+  useEffect(() => {
+    const onKeyDown = (e: KeyboardEvent) => {
+      if (e.key === 'ArrowRight') {
+        e.preventDefault();
+        stepWord(1);
+      } else if (e.key === 'ArrowLeft') {
+        e.preventDefault();
+        stepWord(-1);
+      }
+    };
+    window.addEventListener('keydown', onKeyDown);
+    return () => window.removeEventListener('keydown', onKeyDown);
+  }, [stepWord]);
+
+  const enter = useCallback(() => {
+    if (leaving) return;
+    setLeaving(true);
+    window.setTimeout(onEnter, still ? 0 : 400);
+  }, [leaving, onEnter, still]);
+
+  const activeIdx = hasPics ? i % ready.length : -1;
+  const k = activeIdx >= 0 ? (ready[activeIdx] ?? -1) : -1;
+  const it: MCItem | null = k >= 0 ? (set.items[k] ?? null) : null;
+
+  const pk =
+    hasPics && ticked && ready.length > 1
+      ? (ready[(i - 1 + ready.length) % ready.length] ?? -1)
+      : -1;
+  const prev: MCItem | null = pk >= 0 && pk !== k ? (set.items[pk] ?? null) : null;
+
+  const dotCount = hasPics ? ready.length : set.items.length;
+
   return (
-    <div className={'wg' + (leaving ? ' out' : '')} style={{ '--acc': accent }} onKeyDown={onKey} role="dialog" aria-label="Welcome — museum time travel">
-      <div className="wg-bg" aria-hidden="true"><i className="s1" /><i className="s2" /><i className="s3" /><i className="s4" /><i className="s5" /><i className="s6" /></div>
-      <div className="wg-inner">
-        <header className="wg-top"><span className="wg-chip">🏛️ MUSEUM TIME TRAVEL · <span lang="ja">博物館のタイムトラベル</span></span></header>
-        <div className="wg-main">
-          <div className="wg-stagewrap">
-            <button className="wg-arrow l" onClick={() => setSi(s => s - 1)} aria-label="Previous word">‹</button>
-            <button className="wg-stage" onClick={() => speak(set.w)} aria-label={'Hear the word ' + set.w}>
-              {prev && <img key={"p" + pk + "-" + i} className="wg-prev" src={mcUrl(prev.f, 400)} alt="" draggable={false} style={frameStyle(prev, .74)} />}
-              {/* the emoji stays in place and fades away as the first picture fades in (no pop) */}
-              <span key={'e' + set.w} className={'wg-emoji' + (it ? ' gone' : '')} aria-hidden="true">{set.e}</span>
-              {it && <img key={set.w + k + '-' + i} className={prev ? '' : 'first'} src={mcUrl(it.f, 400)} alt="" draggable={false} style={{ ...frameStyle(it, .74), animation: still ? 'none' : undefined }} />}
-              <span className="wg-tap"><svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true"><path d="M4 9h4l5-4v14l-5-4H4z" fill="currentColor"/><path d="M16 8.5a5 5 0 0 1 0 7M18.5 6a8.5 8.5 0 0 1 0 12" stroke="currentColor" stroke-width="2" fill="none" stroke-linecap="round"/></svg>tap to hear</span>
-            </button>
-            <button className="wg-arrow r" onClick={() => setSi(s => s + 1)} aria-label="Next word">›</button>
+    <div
+      className={'wg' + (leaving ? ' is-leaving' : '')}
+      data-no3d="1"
+      role="dialog"
+      aria-modal="true"
+      aria-label="Welcome to Renjith’s Learning Hub"
+    >
+      {/* Subtle, calm edge shapes (2–3 max) */}
+      <div className="wg-bg" aria-hidden="true">
+        <span className="wg-orb wg-orb-a" />
+        <span className="wg-orb wg-orb-b" />
+        <span className="wg-orb wg-orb-c" />
+      </div>
+
+      <div className="wg-shell">
+        {/* 1. Brand row */}
+        <header className="wg-brand">
+          <div className="wg-wordmark">
+            <span className="wg-mark-dot" aria-hidden="true" />
+            <span>Renjith’s Learning Hub</span>
           </div>
-          <div className="wg-word">
-            <h1 key={set.w} style={{ '--len': set.w.length }}>{set.w}</h1>
-            <p className="wg-ja" lang="ja">{set.ja}</p>
-            <p className="wg-date">{it ? it.d : ' '}</p>
+          <p className="wg-tagline">
+            English games for Tsukuba classrooms · <span lang="ja">つくばの英語ゲーム</span>
+          </p>
+        </header>
+
+        {/* Main spread: Exhibit card + Tsunagi & CTA (stacked on mobile, 2-col on desktop/TV) */}
+        <main className="wg-body">
+          {/* 2. The Exhibit Card */}
+          <section className="wg-card" aria-label={`Word of the day: ${set.w}`}>
+            <div className="wg-frame">
+              <div className="wg-sprocket wg-sprocket-l" aria-hidden="true" />
+              <div className="wg-sprocket wg-sprocket-r" aria-hidden="true" />
+
+              <button
+                type="button"
+                className="wg-stage"
+                onClick={() => speak(set.w)}
+                aria-label={`Hear the word ${set.w}`}
+              >
+                {prev && (
+                  <img
+                    key={'p' + pk + '-' + i}
+                    className="wg-photo wg-prev"
+                    src={mcUrl(prev.f, 400)}
+                    alt=""
+                    draggable={false}
+                    style={frameStyle(prev, 0.74)}
+                  />
+                )}
+                <span
+                  key={'e' + set.w}
+                  className={'wg-emoji' + (it ? ' is-gone' : '')}
+                  aria-hidden="true"
+                >
+                  {set.e}
+                </span>
+                {it && (
+                  <img
+                    key={set.w + k + '-' + i}
+                    className={'wg-photo' + (prev ? '' : ' is-first')}
+                    src={mcUrl(it.f, 400)}
+                    alt=""
+                    draggable={false}
+                    style={{
+                      ...frameStyle(it, 0.74),
+                      animation: still ? 'none' : undefined,
+                    }}
+                  />
+                )}
+              </button>
+
+              <button
+                type="button"
+                className="wg-arrow wg-arrow-l"
+                onClick={() => stepWord(-1)}
+                aria-label="Previous word"
+              >
+                <span aria-hidden="true">‹</span>
+              </button>
+              <button
+                type="button"
+                className="wg-arrow wg-arrow-r"
+                onClick={() => stepWord(1)}
+                aria-label="Next word"
+              >
+                <span aria-hidden="true">›</span>
+              </button>
+            </div>
+
+            {/* Progress dots */}
+            <div className="wg-dots" aria-hidden="true">
+              {Array.from({ length: dotCount }, (_, idx) => (
+                <span
+                  key={idx}
+                  className={
+                    'wg-dot' +
+                    (hasPics && idx === activeIdx
+                      ? ' is-active'
+                      : hasPics && idx < activeIdx
+                        ? ' is-done'
+                        : '')
+                  }
+                />
+              ))}
+            </div>
+
+            {/* Word, Japanese, object date & tap-to-hear affordance */}
+            <div className="wg-caption">
+              <button
+                type="button"
+                className="wg-word-btn"
+                onClick={() => speak(set.w)}
+                aria-label={`Hear ${set.w}`}
+              >
+                <h1
+                  key={set.w}
+                  className="wg-word"
+                  style={{ '--len': set.w.length } as CSSProperties}
+                >
+                  {set.w}
+                </h1>
+              </button>
+
+              <div className="wg-meta-row">
+                <p className="wg-ja" lang="ja">
+                  {set.ja}
+                </p>
+                <button
+                  type="button"
+                  className="wg-hear"
+                  onClick={() => speak(set.w)}
+                  aria-label={`Tap to hear ${set.w}`}
+                >
+                  <SpeakerIcon />
+                  <span>tap to hear</span>
+                </button>
+              </div>
+
+              <p className="wg-date">{it ? it.d : '\u00A0'}</p>
+            </div>
+          </section>
+
+          {/* Right/lower column: Tsunagi + Primary CTA */}
+          <div className="wg-side">
+            {/* 3. ONE Tsunagi + ONE alternating speech bubble */}
             <div className="wg-tsu">
-              <img src="/tsunagi/poses/082-teacher-pointer.webp" alt="Tsunagi pointing" />
-              <p className="wg-bubble">Look! Every picture is a <b>{set.w}</b>. Can you say it?<br /><span lang="ja">ぜんぶ「{set.w}」だよ。言ってみよう！</span></p>
+              <img
+                className="wg-tsu-img"
+                src="/tsunagi/poses/082-teacher-pointer.webp"
+                alt="Tsunagi"
+                width={96}
+                height={98}
+                draggable={false}
+              />
+              <button
+                type="button"
+                className="wg-bubble"
+                onClick={() => speak(bubbleMode === 'word' ? set.w : tip.say)}
+                aria-label={
+                  bubbleMode === 'word'
+                    ? `Hear the word ${set.w}`
+                    : `Hear pronunciation tip: ${tip.en}`
+                }
+              >
+                <span key={bubbleMode + '-' + set.w} className="wg-bub-inner">
+                  {bubbleMode === 'word' ? (
+                    <>
+                      <span className="wg-bub-en">
+                        Every picture is a <strong>{set.w}</strong>! Can you say it?
+                      </span>
+                      <span className="wg-bub-ja" lang="ja">
+                        ぜんぶ「{set.w}」！言ってみよう！
+                      </span>
+                    </>
+                  ) : (
+                    <>
+                      <span className="wg-bub-en wg-bub-tip">
+                        <BulbIcon />
+                        <strong>{tip.en}</strong>
+                      </span>
+                      <span className="wg-bub-ja" lang="ja">
+                        {tip.ja}
+                      </span>
+                    </>
+                  )}
+                </span>
+              </button>
+            </div>
+
+            {/* 4. Primary CTA (docked to bottom safe area on phones) */}
+            <div className="wg-dock">
+              <button ref={btn} type="button" className="wg-enter" onClick={enter}>
+                <span className="wg-enter-label">
+                  Let’s go! <span lang="ja">はじめる</span>
+                </span>
+                <span className="wg-enter-arrow" aria-hidden="true">
+                  →
+                </span>
+              </button>
+              <p className="wg-credit wg-credit-mobile">
+                Made in Tsukuba · Pictures: The Met (public domain) via Wikimedia Commons
+              </p>
             </div>
           </div>
-        </div>
-        <button className="wg-tip" onClick={() => speak(tip.say)} aria-label={"Tsunagi's tip: " + tip.en}>
-          <img src="/tsunagi/poses/110-idea-bulb.webp" alt="" />
-          <span><b>💡 Tsunagi’s tip of the day</b><strong>{tip.en}</strong><small lang="ja">{tip.ja}</small></span>
-        </button>
-        <button ref={btn} className="wg-enter" onClick={enter}>Let’s go! <span lang="ja">はじめる</span> ➜</button>
-        <p className="wg-credit">Pictures: The Metropolitan Museum of Art (public domain), via Wikimedia Commons</p>
+        </main>
+
+        {/* 5. Footer credit (desktop/tablet) */}
+        <footer className="wg-footer">
+          <p className="wg-credit">
+            Made in Tsukuba · Pictures: The Met (public domain) via Wikimedia Commons
+          </p>
+        </footer>
       </div>
     </div>
   );
 }
+
 export default WelcomeGate;

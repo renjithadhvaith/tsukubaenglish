@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { WelcomeGate, gateSeen } from '@/arcade/components/WelcomeGate';
+import { WelcomeGate, shouldShowGate } from '@/arcade/components/WelcomeGate';
 import { ClientOnly, createFileRoute } from "@tanstack/react-router";
 import Arcade from "@/arcade/Arcade";
 
@@ -20,6 +20,6 @@ function Index() {
 }
 /** the app loads underneath while the Word of the Day gate is showing, so entering is instant */
 function Gated() {
-  const [gate, setGate] = useState(() => !gateSeen() && !/[?&]nogate/.test(location.search));
+  const [gate, setGate] = useState(() => shouldShowGate());
   return <><Arcade />{gate && <WelcomeGate onEnter={() => setGate(false)} />}</>;
 }
