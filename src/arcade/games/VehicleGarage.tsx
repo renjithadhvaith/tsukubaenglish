@@ -7,6 +7,7 @@ import React, { useCallback, useEffect, useRef, useState } from 'react';
 import { say, stopSpeech } from '../lib/speech';
 import { requiredAt } from '../lib/arrays';
 import { MUSIC_TRACKS, playVehicleSfx, startExplorerMusic, stopExplorerMusic, type VehicleId } from './vehicleAudio';
+import { VEHICLE_SPRITES, useVehicleArtMode, type VehicleArtMode } from './vehicleSprites';
 import './vehicleworld.css';
 
 export type VehicleSpec = {
@@ -37,36 +38,35 @@ export const VEHICLES: VehicleSpec[] = [
   { id: 'rocket', name: 'Rocket', ja: 'ロケット', emoji: '🚀', soundWord: '3, 2, 1, Blastoff!', color: '#E11D48', bg: '#FFE4E6', motion: 'blast' },
 ];
 
-/** Chunky, joyful animated SVG vehicles (each with moving parts on tap!) */
+/** Chunky, joyful animated vehicles — bundled Colab 3D clay sprites + toggleable SVG cartoon fallback */
 export function VehicleArt({
   id,
   acting = false,
   className = '',
+  artMode,
 }: {
   id: VehicleId;
   acting?: boolean;
   className?: string;
+  artMode?: VehicleArtMode;
 }) {
-  const [customSrc, setCustomSrc] = useState<string | null>(null);
+  const [sharedMode] = useVehicleArtMode();
+  const mode = artMode ?? sharedMode;
+  const [imgFailed, setImgFailed] = useState(false);
 
   useEffect(() => {
-    let live = true;
-    setCustomSrc(null);
-    const url = `/tsunagi/vehicles/${id}.webp`;
-    const im = new Image();
-    im.onload = () => { if (live) setCustomSrc(url); };
-    im.onerror = () => { if (live) setCustomSrc(null); };
-    im.src = url;
-    return () => { live = false; };
-  }, [id]);
+    setImgFailed(false);
+  }, [id, mode]);
 
-  if (customSrc) {
+  if (mode === 'studio' && !imgFailed) {
     return (
       <img
-        src={customSrc}
+        src={VEHICLE_SPRITES[id]}
         alt=""
         className={`vg-custom-img${acting ? ' is-act' : ''}${className ? ` ${className}` : ''}`}
         draggable={false}
+        decoding="async"
+        onError={() => setImgFailed(true)}
       />
     );
   }
@@ -327,6 +327,7 @@ export function VehicleGarage() {
   const [zooming, setZooming] = useState(false);
   const [musicIdx, setMusicIdx] = useState(-1); // -1 = off, 0..2 = MUSIC_TRACKS
   const [burstKey, setBurstKey] = useState(0);
+  const [artMode, toggleArtMode] = useVehicleArtMode();
 
   const actTimer = useRef<number | null>(null);
   const zoomTimer = useRef<number | null>(null);
@@ -414,6 +415,17 @@ export function VehicleGarage() {
           <div className={`vg-dashes${acting || zooming ? ' is-fast' : ''}`} />
         </div>
 
+        {/* 3D Trucks / Cartoon style toggle top-left */}
+        <button
+          type="button"
+          data-testid="vg-style-btn"
+          className={`vg-style-btn${artMode === 'studio' ? ' is-on' : ''}`}
+          onClick={toggleArtMode}
+          aria-pressed={artMode === 'studio'}
+        >
+          {artMode === 'studio' ? '✨ 3D Trucks' : '🎨 Cartoon'}
+        </button>
+
         {/* 3-Track Music Jukebox toggle floating top-right */}
         <button
           type="button"
@@ -431,7 +443,7 @@ export function VehicleGarage() {
           onClick={() => triggerAction(cur)}
           aria-label={`Tap ${cur.name}`}
         >
-          <VehicleArt id={cur.id} acting={acting} />
+          <VehicleArt id={cur.id} acting={acting} artMode={artMode} />
           {burstKey > 0 && acting && (
             <span key={burstKey} className="vg-burst" aria-hidden="true">
               <span>⭐</span><span>✨</span><span>🌟</span><span>🎶</span>
@@ -470,7 +482,9 @@ export function VehicleGarage() {
             style={{ '--vc': v.color, '--vbg': v.bg } as React.CSSProperties}
             onClick={() => pickVehicle(i)}
           >
-            <span className="vg-card-e" aria-hidden="true">{v.emoji}</span>
+            <span className="vg-card-thumb" data-no3d="1" aria-hidden="true">
+              <VehicleArt id={v.id} artMode={artMode} className="vg-thumb-art" />
+            </span>
             <b>{v.name}</b>
             <small lang="ja">{v.ja}</small>
           </button>

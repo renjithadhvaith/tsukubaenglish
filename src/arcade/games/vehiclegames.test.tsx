@@ -2,6 +2,7 @@ import { describe, expect, it, vi, afterEach } from 'vitest';
 import { render, screen, fireEvent, cleanup, act } from '@testing-library/react';
 import { VehicleGarage, VEHICLES } from './VehicleGarage';
 import { VehicleGames } from './VehicleGames';
+import { setVehicleArtMode } from './vehicleSprites';
 
 vi.mock('../lib/speech', () => ({
   say: vi.fn(),
@@ -11,15 +12,31 @@ vi.mock('../lib/speech', () => ({
 
 afterEach(() => {
   cleanup();
+  setVehicleArtMode('studio');
   vi.useRealTimers();
 });
 
 describe('🚛 Little Explorer World — VehicleGarage & VehicleGames', () => {
-  it('lists all 14 vehicles and triggers movement on tap', () => {
+  it('lists all 14 vehicles, renders bundled 3D sprites by default, toggles Cartoon SVGs, and moves on tap', () => {
     vi.useFakeTimers();
-    render(<VehicleGarage />);
+    const { container } = render(<VehicleGarage />);
     expect(VEHICLES.length).toBe(14);
     expect(screen.getAllByRole('tab').length).toBe(14);
+
+    // Defaults to bundled 3D sprites on the main stage + inside all 14 picker cards (15 total)
+    expect(container.querySelectorAll('img.vg-custom-img').length).toBe(15);
+    const styleBtn = screen.getByTestId('vg-style-btn');
+    expect(styleBtn.textContent).toContain('3D Trucks');
+
+    // Toggle to Cartoon SVG mode and back to 3D Trucks
+    fireEvent.click(styleBtn);
+    expect(styleBtn.textContent).toContain('Cartoon');
+    expect(container.querySelectorAll('svg.vg-svg').length).toBe(15);
+    expect(container.querySelectorAll('img.vg-custom-img').length).toBe(0);
+
+    fireEvent.click(styleBtn);
+    expect(styleBtn.textContent).toContain('3D Trucks');
+    expect(container.querySelectorAll('img.vg-custom-img').length).toBe(15);
 
     // Switch to Rocket and tap it to trigger blast-off movement
     fireEvent.click(screen.getByRole('tab', { name: /Rocket/i }));
@@ -31,9 +48,17 @@ describe('🚛 Little Explorer World — VehicleGarage & VehicleGames', () => {
     expect(mainCar.className).toContain('is-blast');
   });
 
-  it('supports all 8 toddler logic games and cycles the 3-track Music Jukebox', () => {
+  it('supports all 8 toddler logic games, toggles 3D/Cartoon style, and cycles the 3-track Music Jukebox', () => {
     vi.useFakeTimers();
     render(<VehicleGames />);
+
+    // Toggle shared 3D / Cartoon style from the mini-games HUD
+    const styleBtn = screen.getByTestId('vgm-style-btn');
+    expect(styleBtn.textContent).toContain('3D');
+    fireEvent.click(styleBtn);
+    expect(styleBtn.textContent).toContain('Cartoon');
+    fireEvent.click(styleBtn);
+    expect(styleBtn.textContent).toContain('3D');
 
     // Cycle 3-track Music Jukebox: Off -> Sunny Parade -> Truck Bounce -> Starlight -> Off
     const musicBtn = screen.getByTestId('vgm-music-btn');

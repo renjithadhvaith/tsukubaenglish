@@ -130,7 +130,7 @@ function e3dText(tn: Text) {
   const own: Node[] = [];
   parts.forEach(x => {
     if (typeof x === 'string') { const tx = document.createTextNode(x); (tx as any).__uaMine = 1; own.push(tx); }
-    else { const im = document.createElement('img'); im.className = 'ua-e3d'; im.src = x.u; im.alt = x.e; im.draggable = false; im.decoding = 'async'; im.setAttribute('aria-label', x.e); own.push(im); }
+    else { const im = document.createElement('img'); im.className = 'ua-e3d'; im.src = x.u; im.alt = x.e; im.draggable = false; im.decoding = 'async'; im.setAttribute('aria-label', x.e); im.onerror = () => { try { const fb = document.createTextNode(x.e); (fb as any).__uaMine = 1; im.replaceWith(fb); } catch { /* ignore */ } }; own.push(im); }
   });
   /* the last text piece stays in React's own node; everything before it is ours */
   let tail = '';

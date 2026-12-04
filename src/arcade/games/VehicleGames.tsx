@@ -5,6 +5,7 @@ import { say, stopSpeech } from '../lib/speech';
 import { requiredAt } from '../lib/arrays';
 import { sfx } from '../lib/sfx';
 import { VEHICLES, VehicleArt, type VehicleSpec } from './VehicleGarage';
+import { useVehicleArtMode } from './vehicleSprites';
 import {
   MUSIC_TRACKS,
   playVehicleSfx,
@@ -150,6 +151,7 @@ export function VehicleGames() {
   const [status, setStatus] = useState<'idle' | 'win' | 'try'>('idle');
   const [badId, setBadId] = useState<string | null>(null);
   const [musicIdx, setMusicIdx] = useState<number>(-1); // -1 = off, 0..2 = MUSIC_TRACKS
+  const [artMode, toggleArtMode] = useVehicleArtMode();
 
   const nextTimer = useRef<number | null>(null);
   const round = pickRound(seed);
@@ -293,6 +295,15 @@ export function VehicleGames() {
           ))}
         </div>
         <div className="vgm-hud">
+          <button
+            type="button"
+            data-testid="vgm-style-btn"
+            className={`vgm-music-btn${artMode === 'studio' ? ' is-on' : ''}`}
+            onClick={toggleArtMode}
+            aria-pressed={artMode === 'studio'}
+          >
+            {artMode === 'studio' ? '✨ 3D' : '🎨 Cartoon'}
+          </button>
           <button
             type="button"
             data-testid="vgm-music-btn"
