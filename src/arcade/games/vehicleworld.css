@@ -96,13 +96,34 @@
   100% { transform: translateY(0) scale(1); }
 }
 
+.vg-art-slot {
+  position: relative;
+  width: 100%;
+  aspect-ratio: 4 / 3;
+  display: grid;
+  place-items: center;
+}
+.vg-art-placeholder {
+  width: 100%;
+  height: auto;
+}
 .vg-svg, .vg-custom-img {
   width: 100%; height: auto; display: block;
   filter: drop-shadow(0 10px 16px rgba(15, 23, 42, 0.2));
 }
 .vg-custom-img {
   max-height: 215px; width: auto; max-width: 100%; margin: 0 auto; object-fit: contain;
+  opacity: 0;
+  transition: opacity 0.22s ease;
   animation: vg-idle 1.8s ease-in-out infinite;
+}
+.vg-custom-img.is-ready { opacity: 1; }
+.vg-art-slot.is-overlay .vg-custom-img {
+  position: absolute;
+  inset: 0;
+  margin: auto;
+  max-height: 100%;
+  max-width: 100%;
 }
 .vg-custom-img.is-act { animation: vg-bounce 0.55s cubic-bezier(0.3, 1.5, 0.5, 1); }
 

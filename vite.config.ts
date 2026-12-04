@@ -12,4 +12,10 @@ export default defineConfig({
     // nitro/vite builds from this
     server: { entry: "server" },
   },
+  vite: {
+    build: {
+      // Never base64-inline sprites or thumbnails into JS chunks
+      assetsInlineLimit: 0,
+    },
+  },
 });

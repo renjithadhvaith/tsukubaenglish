@@ -61,13 +61,16 @@ describe("netlify.toml Cache-Control headers", () => {
     expect(headerFor(rules, "/f3d/1f004.webp")).toBe(expected);
     expect(headerFor(rules, "/f3d/a/sample.webp")).toBe(expected);
     expect(headerFor(rules, "/tsunagi/poses/001-wave.webp")).toBe(expected);
+    expect(headerFor(rules, "/tsunagi/vehicles/dump-truck.webp")).toBe(expected);
+    expect(headerFor(rules, "/tsunagi/vehicles/thumb/dump-truck.webp")).toBe(expected);
     expect(headerFor(rules, "/vocab/act-buy.svg")).toBe(expected);
     expect(headerFor(rules, "/sfx/critters/chirp.mp3")).toBe(expected);
   });
 
-  it("caches Vite hashed JS/CSS chunks for 1 year as immutable", () => {
+  it("caches Vite hashed JS/CSS chunks and sprites for 1 year as immutable", () => {
     expect(headerFor(rules, "/assets/main-Ab12Cd34.js")).toBe("public, max-age=31536000, immutable");
     expect(headerFor(rules, "/assets/styles-BhUK_Rbt.css")).toBe("public, max-age=31536000, immutable");
+    expect(headerFor(rules, "/assets/dump-truck-Dd1oBOgp.webp")).toBe("public, max-age=31536000, immutable");
   });
 
   it("sets no-cache on / and /index.html so new deploys arrive immediately", () => {

@@ -2,7 +2,7 @@ import { describe, expect, it, vi, afterEach } from 'vitest';
 import { render, screen, fireEvent, cleanup, act } from '@testing-library/react';
 import { VehicleGarage, VEHICLES } from './VehicleGarage';
 import { VehicleGames } from './VehicleGames';
-import { setVehicleArtMode } from './vehicleSprites';
+import { VEHICLE_SPRITES, VEHICLE_THUMBS, loadedSpriteUrls, setVehicleArtMode } from './vehicleSprites';
 
 vi.mock('../lib/speech', () => ({
   say: vi.fn(),
@@ -12,19 +12,41 @@ vi.mock('../lib/speech', () => ({
 
 afterEach(() => {
   cleanup();
+  loadedSpriteUrls.clear();
   setVehicleArtMode('studio');
   vi.useRealTimers();
 });
 
 describe('🚛 Little Explorer World — VehicleGarage & VehicleGames', () => {
-  it('lists all 14 vehicles, renders bundled 3D sprites by default, toggles Cartoon SVGs, and moves on tap', () => {
+  it('lists all 14 vehicles, shows SVG placeholders until thumbs/stage load, toggles Cartoon SVGs, and moves on tap', () => {
     vi.useFakeTimers();
     const { container } = render(<VehicleGarage />);
     expect(VEHICLES.length).toBe(14);
     expect(screen.getAllByRole('tab').length).toBe(14);
 
-    // Defaults to bundled 3D sprites on the main stage + inside all 14 picker cards (15 total)
-    expect(container.querySelectorAll('img.vg-custom-img').length).toBe(15);
+    // Stage uses full sprite (480x360 eager fetchpriority=high), cards use light thumbs (200x150 lazy)
+    const imgs = Array.from(container.querySelectorAll('img.vg-custom-img')) as HTMLImageElement[];
+    expect(imgs.length).toBe(15);
+    const stageImg = imgs[0]!;
+    expect(stageImg.getAttribute('src')).toBe(VEHICLE_SPRITES['dump-truck']);
+    expect(stageImg.getAttribute('loading')).toBe('eager');
+    expect(stageImg.getAttribute('fetchpriority')).toBe('high');
+    expect(stageImg.getAttribute('width')).toBe('480');
+    expect(stageImg.getAttribute('height')).toBe('360');
+
+    const thumbImg = imgs[1]!;
+    expect(thumbImg.getAttribute('src')).toBe(VEHICLE_THUMBS['dump-truck']);
+    expect(thumbImg.getAttribute('loading')).toBe('lazy');
+    expect(thumbImg.getAttribute('decoding')).toBe('async');
+    expect(thumbImg.getAttribute('width')).toBe('200');
+    expect(thumbImg.getAttribute('height')).toBe('150');
+
+    // Placeholder SVG renders immediately so zero cards are blank before images finish loading
+    expect(container.querySelectorAll('svg.vg-art-placeholder').length).toBe(15);
+    fireEvent.load(stageImg);
+    expect(stageImg.className).toContain('is-ready');
+    expect(container.querySelectorAll('svg.vg-art-placeholder').length).toBe(14);
+
     const styleBtn = screen.getByTestId('vg-style-btn');
     expect(styleBtn.textContent).toContain('3D Trucks');
 

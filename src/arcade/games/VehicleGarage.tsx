@@ -7,7 +7,15 @@ import React, { useCallback, useEffect, useRef, useState } from 'react';
 import { say, stopSpeech } from '../lib/speech';
 import { requiredAt } from '../lib/arrays';
 import { MUSIC_TRACKS, playVehicleSfx, startExplorerMusic, stopExplorerMusic, type VehicleId } from './vehicleAudio';
-import { VEHICLE_SPRITES, useVehicleArtMode, type VehicleArtMode } from './vehicleSprites';
+import {
+  VEHICLE_SPRITES,
+  VEHICLE_THUMBS,
+  loadedSpriteUrls,
+  markSpriteLoaded,
+  preloadVehicleSprite,
+  useVehicleArtMode,
+  type VehicleArtMode,
+} from './vehicleSprites';
 import './vehicleworld.css';
 
 export type VehicleSpec = {
@@ -38,39 +46,82 @@ export const VEHICLES: VehicleSpec[] = [
   { id: 'rocket', name: 'Rocket', ja: 'ロケット', emoji: '🚀', soundWord: '3, 2, 1, Blastoff!', color: '#E11D48', bg: '#FFE4E6', motion: 'blast' },
 ];
 
-/** Chunky, joyful animated vehicles — bundled Colab 3D clay sprites + toggleable SVG cartoon fallback */
+/** Chunky, joyful animated vehicles — instant SVG cartoon placeholder fading smoothly to bundled Colab 3D sprites */
 export function VehicleArt({
   id,
   acting = false,
   className = '',
   artMode,
+  size = 'stage',
+  onSpriteLoad,
 }: {
   id: VehicleId;
   acting?: boolean;
   className?: string;
-  artMode?: VehicleArtMode;
+  artMode?: VehicleArtMode | undefined;
+  size?: 'stage' | 'thumb' | undefined;
+  onSpriteLoad?: (() => void) | undefined;
 }) {
   const [sharedMode] = useVehicleArtMode();
   const mode = artMode ?? sharedMode;
+  const src = size === 'thumb' ? VEHICLE_THUMBS[id] : VEHICLE_SPRITES[id];
+  const w = size === 'thumb' ? 200 : 480;
+  const h = size === 'thumb' ? 150 : 360;
+  const imgRef = useRef<HTMLImageElement | null>(null);
   const [imgFailed, setImgFailed] = useState(false);
+  const [loaded, setLoaded] = useState(() => loadedSpriteUrls.has(src));
 
   useEffect(() => {
     setImgFailed(false);
-  }, [id, mode]);
+    const already = loadedSpriteUrls.has(src) || Boolean(imgRef.current?.complete && imgRef.current.naturalWidth > 0);
+    if (already) markSpriteLoaded(src);
+    setLoaded(already);
+  }, [src, mode]);
 
   if (mode === 'studio' && !imgFailed) {
     return (
-      <img
-        src={VEHICLE_SPRITES[id]}
-        alt=""
-        className={`vg-custom-img${acting ? ' is-act' : ''}${className ? ` ${className}` : ''}`}
-        draggable={false}
-        decoding="async"
-        onError={() => setImgFailed(true)}
-      />
+      <span className={`vg-art-slot${!loaded ? ' is-overlay' : ''}`}>
+        {!loaded && (
+          <CartoonVehicleSvg
+            id={id}
+            acting={acting}
+            className={`vg-art-placeholder${className ? ` ${className}` : ''}`}
+          />
+        )}
+        <img
+          ref={imgRef}
+          src={src}
+          alt=""
+          width={w}
+          height={h}
+          loading={size === 'thumb' ? 'lazy' : 'eager'}
+          decoding="async"
+          fetchPriority={size === 'stage' ? 'high' : 'auto'}
+          onLoad={() => {
+            markSpriteLoaded(src);
+            setLoaded(true);
+            onSpriteLoad?.();
+          }}
+          onError={() => setImgFailed(true)}
+          className={`vg-custom-img${loaded ? ' is-ready' : ''}${acting ? ' is-act' : ''}${className ? ` ${className}` : ''}`}
+          draggable={false}
+        />
+      </span>
     );
   }
 
+  return <CartoonVehicleSvg id={id} acting={acting} className={className} />;
+}
+
+function CartoonVehicleSvg({
+  id,
+  acting = false,
+  className = '',
+}: {
+  id: VehicleId;
+  acting?: boolean;
+  className?: string;
+}) {
   return (
     <svg
       viewBox="0 0 360 220"
@@ -335,6 +386,13 @@ export function VehicleGarage() {
   const cur = requiredAt(VEHICLES, idx);
 
   useEffect(() => {
+    if (artMode === 'studio' && loadedSpriteUrls.has(VEHICLE_SPRITES[cur.id])) {
+      const nextV = VEHICLES[(idx + 1) % VEHICLES.length];
+      if (nextV) preloadVehicleSprite(nextV.id);
+    }
+  }, [idx, cur.id, artMode]);
+
+  useEffect(() => {
     return () => {
       if (actTimer.current !== null) window.clearTimeout(actTimer.current);
       if (zoomTimer.current !== null) window.clearTimeout(zoomTimer.current);
@@ -443,7 +501,16 @@ export function VehicleGarage() {
           onClick={() => triggerAction(cur)}
           aria-label={`Tap ${cur.name}`}
         >
-          <VehicleArt id={cur.id} acting={acting} artMode={artMode} />
+          <VehicleArt
+            id={cur.id}
+            acting={acting}
+            artMode={artMode}
+            size="stage"
+            onSpriteLoad={() => {
+              const nextV = VEHICLES[(idx + 1) % VEHICLES.length];
+              if (nextV) preloadVehicleSprite(nextV.id);
+            }}
+          />
           {burstKey > 0 && acting && (
             <span key={burstKey} className="vg-burst" aria-hidden="true">
               <span>⭐</span><span>✨</span><span>🌟</span><span>🎶</span>
@@ -483,7 +550,7 @@ export function VehicleGarage() {
             onClick={() => pickVehicle(i)}
           >
             <span className="vg-card-thumb" data-no3d="1" aria-hidden="true">
-              <VehicleArt id={v.id} artMode={artMode} className="vg-thumb-art" />
+              <VehicleArt id={v.id} artMode={artMode} size="thumb" className="vg-thumb-art" />
             </span>
             <b>{v.name}</b>
             <small lang="ja">{v.ja}</small>

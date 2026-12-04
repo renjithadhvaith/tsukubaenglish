@@ -1,4 +1,4 @@
-/* 🚛 Statically bundled Colab 3D vehicle sprites + shared ✨ 3D Trucks / 🎨 Cartoon toggle store */
+/* 🚛 Statically bundled Colab 3D vehicle sprites + lightweight card thumbs + ✨ 3D Trucks / 🎨 Cartoon toggle */
 import { useEffect, useState } from 'react';
 import type { VehicleId } from './vehicleAudio';
 
@@ -17,6 +17,21 @@ import train from '../assets/vehicles/train.webp';
 import helicopter from '../assets/vehicles/helicopter.webp';
 import rocket from '../assets/vehicles/rocket.webp';
 
+import dumpTruckThumb from '../assets/vehicles/thumb/dump-truck.webp';
+import bulldozerThumb from '../assets/vehicles/thumb/bulldozer.webp';
+import fireTruckThumb from '../assets/vehicles/thumb/fire-truck.webp';
+import ambulanceThumb from '../assets/vehicles/thumb/ambulance.webp';
+import policeCarThumb from '../assets/vehicles/thumb/police-car.webp';
+import monsterTruckThumb from '../assets/vehicles/thumb/monster-truck.webp';
+import excavatorThumb from '../assets/vehicles/thumb/excavator.webp';
+import craneThumb from '../assets/vehicles/thumb/crane.webp';
+import towTruckThumb from '../assets/vehicles/thumb/tow-truck.webp';
+import garbageTruckThumb from '../assets/vehicles/thumb/garbage-truck.webp';
+import schoolBusThumb from '../assets/vehicles/thumb/school-bus.webp';
+import trainThumb from '../assets/vehicles/thumb/train.webp';
+import helicopterThumb from '../assets/vehicles/thumb/helicopter.webp';
+import rocketThumb from '../assets/vehicles/thumb/rocket.webp';
+
 export const VEHICLE_SPRITES: Record<VehicleId, string> = {
   'dump-truck': dumpTruck,
   bulldozer,
@@ -33,6 +48,54 @@ export const VEHICLE_SPRITES: Record<VehicleId, string> = {
   helicopter,
   rocket,
 };
+
+export const VEHICLE_THUMBS: Record<VehicleId, string> = {
+  'dump-truck': dumpTruckThumb,
+  bulldozer: bulldozerThumb,
+  'fire-truck': fireTruckThumb,
+  ambulance: ambulanceThumb,
+  'police-car': policeCarThumb,
+  'monster-truck': monsterTruckThumb,
+  excavator: excavatorThumb,
+  crane: craneThumb,
+  'tow-truck': towTruckThumb,
+  'garbage-truck': garbageTruckThumb,
+  'school-bus': schoolBusThumb,
+  train: trainThumb,
+  helicopter: helicopterThumb,
+  rocket: rocketThumb,
+};
+
+export const loadedSpriteUrls = new Set<string>();
+const preloadedIds = new Set<VehicleId>();
+
+export function markSpriteLoaded(url: string): void {
+  loadedSpriteUrls.add(url);
+}
+
+/** Idle-preload a vehicle's big stage sprite so clicking Drive Next swaps instantaneously. */
+export function preloadVehicleSprite(id: VehicleId): void {
+  if (typeof window === 'undefined' || preloadedIds.has(id)) return;
+  const src = VEHICLE_SPRITES[id];
+  if (loadedSpriteUrls.has(src)) {
+    preloadedIds.add(id);
+    return;
+  }
+  preloadedIds.add(id);
+  const run = () => {
+    try {
+      const im = new Image();
+      im.onload = () => markSpriteLoaded(src);
+      im.src = src;
+    } catch { /* ignore */ }
+  };
+  const ric = (window as unknown as { requestIdleCallback?: (cb: () => void, opts?: { timeout: number }) => number }).requestIdleCallback;
+  if (typeof ric === 'function') {
+    ric(run, { timeout: 600 });
+  } else {
+    window.setTimeout(run, 50);
+  }
+}
 
 export type VehicleArtMode = 'studio' | 'cartoon';
 

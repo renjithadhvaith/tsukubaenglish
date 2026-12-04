@@ -339,7 +339,7 @@ export function VehicleGames() {
                     onClick={() => tapCountTruck(idx)}
                     aria-label={`${round.target.name} ${idx + 1}`}
                   >
-                    <VehicleArt id={round.target.id} acting={status === 'win'} />
+                    <VehicleArt id={round.target.id} size="thumb" acting={status === 'win'} />
                     {isLit && <span className="vgm-count-badge">{litPos + 1}</span>}
                   </button>
                 );
@@ -383,7 +383,7 @@ export function VehicleGames() {
                   className={`vgm-choice${badId === c.id ? ' is-bad' : ''}${status === 'win' && c.id === round.target.id ? ' is-win' : ''}`}
                   onClick={() => pickVehicleChoice(c, round.target.id)}
                 >
-                  <VehicleArt id={c.id} acting={status === 'win' && c.id === round.target.id} />
+                  <VehicleArt id={c.id} size="thumb" acting={status === 'win' && c.id === round.target.id} />
                   <b>{c.name}</b>
                 </button>
               ))}
@@ -398,11 +398,11 @@ export function VehicleGames() {
               <p lang="ja">つぎに くる のりものは どれかな？</p>
             </div>
             <div className="vgm-pattern-row" aria-label="Vehicle pattern sequence">
-              <div className="vgm-pat-slot"><VehicleArt id={round.partner.id} /></div>
-              <div className="vgm-pat-slot"><VehicleArt id={round.target.id} /></div>
-              <div className="vgm-pat-slot"><VehicleArt id={round.partner.id} /></div>
+              <div className="vgm-pat-slot"><VehicleArt id={round.partner.id} size="thumb" /></div>
+              <div className="vgm-pat-slot"><VehicleArt id={round.target.id} size="thumb" /></div>
+              <div className="vgm-pat-slot"><VehicleArt id={round.partner.id} size="thumb" /></div>
               <div className="vgm-pat-slot is-q">
-                {status === 'win' ? <VehicleArt id={round.target.id} acting /> : '?'}
+                {status === 'win' ? <VehicleArt id={round.target.id} size="thumb" acting /> : '?'}
               </div>
             </div>
             <div className="vgm-choices">
@@ -414,7 +414,7 @@ export function VehicleGames() {
                   className={`vgm-choice${badId === c.id ? ' is-bad' : ''}${status === 'win' && c.id === round.target.id ? ' is-win' : ''}`}
                   onClick={() => pickVehicleChoice(c, round.target.id)}
                 >
-                  <VehicleArt id={c.id} acting={status === 'win' && c.id === round.target.id} />
+                  <VehicleArt id={c.id} size="thumb" acting={status === 'win' && c.id === round.target.id} />
                   <b>{c.name}</b>
                 </button>
               ))}
@@ -448,7 +448,7 @@ export function VehicleGames() {
                   className={`vgm-choice${badId === c.id ? ' is-bad' : ''}${status === 'win' && c.id === round.target.id ? ' is-win' : ''}`}
                   onClick={() => pickVehicleChoice(c, round.target.id)}
                 >
-                  <VehicleArt id={c.id} acting={status === 'win' && c.id === round.target.id} />
+                  <VehicleArt id={c.id} size="thumb" acting={status === 'win' && c.id === round.target.id} />
                   <b>{c.name}</b>
                 </button>
               ))}
@@ -481,7 +481,7 @@ export function VehicleGames() {
                   }}
                 >
                   <div className="vgm-size-box" style={{ transform: `scale(${opt.scale})` }}>
-                    <VehicleArt id={round.target.id} acting={status === 'win' && opt.id === sizeAnswerId} />
+                    <VehicleArt id={round.target.id} size="thumb" acting={status === 'win' && opt.id === sizeAnswerId} />
                   </div>
                 </button>
               ))}
@@ -507,7 +507,7 @@ export function VehicleGames() {
                   className={`vgm-choice${badId === c.id ? ' is-bad' : ''}${status === 'win' && c.id === jobRound.answer ? ' is-win' : ''}`}
                   onClick={() => pickVehicleChoice(c, jobRound.answer)}
                 >
-                  <VehicleArt id={c.id} acting={status === 'win' && c.id === jobRound.answer} />
+                  <VehicleArt id={c.id} size="thumb" acting={status === 'win' && c.id === jobRound.answer} />
                   <b>{c.name}</b>
                 </button>
               ))}
@@ -536,7 +536,7 @@ export function VehicleGames() {
                   className={`vgm-choice${badId === c.id ? ' is-bad' : ''}${status === 'win' && c.id === colorRound.match ? ' is-win' : ''}`}
                   onClick={() => pickVehicleChoice(c, colorRound.match)}
                 >
-                  <VehicleArt id={c.id} acting={status === 'win' && c.id === colorRound.match} />
+                  <VehicleArt id={c.id} size="thumb" acting={status === 'win' && c.id === colorRound.match} />
                   <b>{c.name}</b>
                 </button>
               ))}
@@ -561,7 +561,7 @@ export function VehicleGames() {
                   className={`vgm-choice${badId === c.id ? ' is-bad' : ''}${status === 'win' && c.id === oddRound.answer ? ' is-win' : ''}`}
                   onClick={() => pickVehicleChoice(c, oddRound.answer)}
                 >
-                  <VehicleArt id={c.id} acting={status === 'win' && c.id === oddRound.answer} />
+                  <VehicleArt id={c.id} size="thumb" acting={status === 'win' && c.id === oddRound.answer} />
                   <b>{c.name}</b>
                 </button>
               ))}
