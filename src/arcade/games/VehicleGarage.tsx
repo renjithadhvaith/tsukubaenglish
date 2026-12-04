@@ -42,7 +42,7 @@ export const VEHICLES: VehicleSpec[] = [
   { id: 'garbage-truck', name: 'Garbage Truck', ja: 'ごみしゅうしゅうしゃ', emoji: '🚛', soundWord: 'Beep beep! Crunch!', color: '#16A34A', bg: '#DCFCE7', motion: 'drive' },
   { id: 'school-bus', name: 'School Bus', ja: 'スクールバス', emoji: '🚌', soundWord: 'Beep beep! All aboard!', color: '#CA8A04', bg: '#FEF9C3', motion: 'drive' },
   { id: 'train', name: 'Train', ja: 'でんしゃ', emoji: '🚂', soundWord: 'Choo-choo!', color: '#B91C1C', bg: '#FFE4E6', motion: 'drive' },
-  { id: 'helicopter', name: 'Helicopter', ja: 'ヘリコプター', emoji: '🚁', soundWord: 'Whup-whup! Fly!', color: '#0284C7', bg: '#E0F2FE', motion: 'fly' },
+  { id: 'helicopter', name: 'Helicopter', ja: 'ヘリコプター', emoji: '🚁', soundWord: 'Whup-whup! Fly!', color: '#D97706', bg: '#FEF3C7', motion: 'fly' },
   { id: 'rocket', name: 'Rocket', ja: 'ロケット', emoji: '🚀', soundWord: '3, 2, 1, Blastoff!', color: '#E11D48', bg: '#FFE4E6', motion: 'blast' },
 ];
 
