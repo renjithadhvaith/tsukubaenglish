@@ -190,3 +190,33 @@ describe('🚂 Number Train: tap a coach first, then its number (21 Nov 2026)', 
     expect(filled.className).not.toContain('is-picked');
   });
 });
+
+describe('🧭 Little Explorer World landing Hub (no auto-open Garage, no entry questions)', () => {
+  it('opens on the Activity Hub with zero auto-opened Truck Garage and zero spoken counting timers', () => {
+    vi.useFakeTimers({ toFake: ['setTimeout', 'clearTimeout'] });
+    try {
+      const { unmount } = render(<LittleNumberWorld />);
+
+      expect(screen.getByTestId('nw-explorer-hub')).toBeInTheDocument();
+      expect(screen.queryByRole('button', { name: 'Tap Dump Truck' })).toBeNull();
+      expect(screen.queryByTestId('nw-prompt-card')).toBeNull();
+      expect(screen.queryByTestId('nw-repeat-audio-btn')).toBeNull();
+      expect(vi.getTimerCount()).toBe(0);
+
+      fireEvent.click(screen.getByTestId('nw-hub-vehicles'));
+      expect(screen.getByRole('button', { name: 'Tap Dump Truck' })).toBeInTheDocument();
+      expect(screen.queryByTestId('nw-prompt-card')).toBeNull();
+
+      fireEvent.click(screen.getByTestId('nw-back-hub-btn'));
+      expect(screen.getByTestId('nw-explorer-hub')).toBeInTheDocument();
+
+      fireEvent.click(screen.getByTestId('nw-hub-count_together'));
+      expect(screen.getByTestId('nw-prompt-card')).toBeInTheDocument();
+      expect(screen.getByTestId('nw-stage-2d')).toBeInTheDocument();
+
+      unmount();
+    } finally {
+      vi.useRealTimers();
+    }
+  });
+});

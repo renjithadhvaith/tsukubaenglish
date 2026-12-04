@@ -1390,3 +1390,139 @@
 @media (prefers-reduced-motion: reduce) {
   .nw-choo, .nw-train-2d-stage.is-celebrating .nw-train-scroll-row, .nw-coach-2d.is-picked, .nw-carriage.is-picked, .nw-2d-animal.is-happy .nw-2d-animal-emoji { animation: none !important; }
 }
+
+/* ===== Dec 2026: Little Explorer World Activity Hub & 3D Pixar-Clay Sprites ===== */
+.nw-hub {
+  background: rgba(255, 255, 255, 0.72);
+  border: 3px solid rgba(255, 255, 255, 0.95);
+  border-radius: 28px;
+  padding: 1.2rem 1rem 1.4rem;
+  box-shadow: var(--nw-shadow);
+}
+.nw-hub-head {
+  text-align: center;
+  margin-bottom: 1rem;
+}
+.nw-hub-head h2 {
+  margin: 0;
+  font-size: clamp(1.35rem, 3.6vw, 2rem);
+  font-weight: 900;
+  color: #19324a;
+}
+.nw-hub-head p {
+  margin: 0.2rem 0 0;
+  font-size: 0.96rem;
+  font-weight: 800;
+  color: var(--nw-muted);
+}
+.nw-hub-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 0.85rem;
+}
+@media (max-width: 720px) {
+  .nw-hub-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+.nw-hub-card {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 0.35rem;
+  padding: 0.95rem 0.75rem;
+  border-radius: 24px;
+  border: 3px solid rgba(22, 32, 63, 0.14);
+  background: #ffffff;
+  color: #16203f;
+  font-family: inherit;
+  cursor: pointer;
+  box-shadow: 0 6px 0 rgba(30, 42, 58, 0.12);
+  transition: transform 0.15s ease, box-shadow 0.15s ease;
+}
+.nw-hub-card:hover,
+.nw-hub-card:focus-visible {
+  transform: translateY(-4px) scale(1.02);
+  box-shadow: 0 10px 18px rgba(30, 42, 58, 0.16);
+}
+.nw-hub-card strong {
+  font-size: clamp(1rem, 2.3vw, 1.18rem);
+  font-weight: 900;
+  line-height: 1.15;
+}
+.nw-hub-card span[lang='ja'] {
+  font-size: 0.82rem;
+  font-weight: 700;
+  color: #475569;
+}
+.nw-hub-img {
+  width: 88px;
+  height: 76px;
+  object-fit: contain;
+  display: block;
+}
+.nw-hub-emerald { background: linear-gradient(160deg, #ecfdf5, #d1fae5); border-color: #34d399; }
+.nw-hub-sky { background: linear-gradient(160deg, #eff6ff, #dbeafe); border-color: #60a5fa; }
+.nw-hub-amber { background: linear-gradient(160deg, #fffbeb, #fef3c7); border-color: #fbbf24; }
+.nw-hub-rose { background: linear-gradient(160deg, #fff1f2, #ffe4e6); border-color: #fb7185; }
+.nw-hub-violet { background: linear-gradient(160deg, #f5f3ff, #ede9fe); border-color: #a78bfa; }
+.nw-hub-coral { background: linear-gradient(160deg, #fff7ed, #ffedd5); border-color: #fb923c; }
+.nw-hub-sun { background: linear-gradient(160deg, #fefce8, #fef9c3); border-color: #facc15; }
+.nw-hub-mint { background: linear-gradient(160deg, #f0fdfa, #ccfbf1); border-color: #2dd4bf; }
+.nw-hub-indigo { background: linear-gradient(160deg, #eef2ff, #e0e7ff); border-color: #818cf8; }
+
+.nw-exp-art-slot {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 100%;
+  height: 100%;
+}
+.nw-exp-placeholder {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-items: center;
+}
+.nw-exp-img {
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  display: block;
+  opacity: 0;
+  transition: opacity 0.18s ease;
+}
+.nw-exp-img.is-ready {
+  opacity: 1;
+}
+.nw-clay-emoji {
+  width: 72px;
+  height: 72px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+}
+.nw-2d-grid.is-dense .nw-clay-emoji {
+  width: 54px;
+  height: 54px;
+}
+.nw-2d-animal-btn {
+  border: none;
+  background: transparent;
+  padding: 0;
+  width: 82px;
+  height: 82px;
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+}
+.nw-group-emoji {
+  width: clamp(46px, 6vw, 66px);
+  height: clamp(46px, 6vw, 66px);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+}

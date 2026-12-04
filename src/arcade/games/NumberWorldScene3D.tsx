@@ -8,6 +8,7 @@ import { loadThree, lowEnd } from './ride3d';
 import { makeKit, still, type ClayKit } from '../components/island/kit';
 import { NW_OBJECT_MAP, type NwObjectKind, type SceneItem } from './numberWorldEngine';
 import { clonePackObject, disposeObject3D, loadGlbAsset, loadObjectsPack } from './numberWorldGltf';
+import { ExplorerArt } from './explorerSprites';
 
 export interface NumberWorldSceneProps {
   items: readonly SceneItem[];
@@ -133,6 +134,32 @@ function buildClayObject(T: any, kit: ClayKit, kind: NwObjectKind, tintHex?: num
     kit.mesh(new T.SphereGeometry(0.38, 10, 10), kit.M(accent), 0, 0.82, 0, g);
     kit.mesh(new T.SphereGeometry(0.28, 12, 10), kit.M(primary), 0, 0.82, 0.1, g);
     kit.mesh(new T.SphereGeometry(0.06, 6, 6), kit.M(0x6b3e26), 0, 0.8, 0.36, g);
+  } else if (kind === 'grape') {
+    for (const [gx, gy, gz] of [[-0.18, 0.64, 0], [0.18, 0.64, 0], [0, 0.42, 0.08], [-0.14, 0.24, 0], [0.14, 0.24, 0]] as const) {
+      kit.mesh(new T.SphereGeometry(0.2, 10, 8), kit.M(primary), gx, gy, gz, g);
+    }
+    kit.mesh(new T.SphereGeometry(0.14, 8, 6), kit.M(accent), 0.14, 0.9, 0, g).scale.set(1.3, 0.45, 0.8);
+  } else if (kind === 'orange') {
+    kit.mesh(new T.SphereGeometry(0.45, 14, 12), kit.M(primary), 0, 0.45, 0, g);
+    kit.mesh(new T.SphereGeometry(0.15, 8, 6), kit.M(accent), 0.15, 0.92, 0, g).scale.set(1.3, 0.45, 0.8);
+  } else if (kind === 'cat') {
+    kit.mesh(new T.SphereGeometry(0.34, 12, 10), kit.M(primary), 0, 0.34, 0, g);
+    kit.mesh(new T.SphereGeometry(0.28, 12, 10), kit.M(primary), 0, 0.74, 0.04, g);
+    kit.mesh(new T.ConeGeometry(0.12, 0.22, 6), kit.M(primary), -0.18, 1.04, 0.04, g);
+    kit.mesh(new T.ConeGeometry(0.12, 0.22, 6), kit.M(primary), 0.18, 1.04, 0.04, g);
+  } else if (kind === 'panda') {
+    kit.mesh(new T.SphereGeometry(0.38, 12, 10), kit.M(accent), 0, 0.38, 0, g);
+    kit.mesh(new T.SphereGeometry(0.3, 12, 10), kit.M(accent), 0, 0.8, 0.04, g);
+    kit.mesh(new T.SphereGeometry(0.11, 8, 8), kit.M(primary), -0.22, 1.06, 0, g);
+    kit.mesh(new T.SphereGeometry(0.11, 8, 8), kit.M(primary), 0.22, 1.06, 0, g);
+  } else if (kind === 'giraffe') {
+    kit.mesh(new T.SphereGeometry(0.34, 12, 10), kit.M(primary), 0, 0.34, 0, g);
+    kit.mesh(new T.CylinderGeometry(0.14, 0.18, 0.56, 8), kit.M(primary), 0, 0.78, 0.04, g);
+    kit.mesh(new T.SphereGeometry(0.22, 10, 8), kit.M(primary), 0, 1.12, 0.1, g);
+  } else if (kind === 'penguin') {
+    kit.mesh(new T.CapsuleGeometry(0.32, 0.38, 6, 10), kit.M(primary), 0, 0.52, 0, g);
+    kit.mesh(new T.SphereGeometry(0.24, 10, 8), kit.M(0xffffff), 0, 0.45, 0.16, g);
+    kit.mesh(new T.ConeGeometry(0.08, 0.16, 6), kit.M(accent), 0, 0.72, 0.34, g).rotation.x = Math.PI / 2;
   } else if (kind === 'circle') {
     const disc = kit.mesh(new T.CylinderGeometry(0.46, 0.46, 0.2, 20), kit.M(primary), 0, 0.48, 0, g);
     disc.rotation.x = Math.PI / 2;
@@ -789,9 +816,19 @@ export function NumberWorldScene3D({
               setDragItemId(null);
             }}
           >
-            <div className="nw-2d-animal-emoji" aria-hidden="true">
-              {animal === 'rabbit' ? '🐰' : animal === 'lion' ? '🦁' : '🐘'}
-            </div>
+            <button
+              type="button"
+              className="nw-2d-animal-emoji nw-2d-animal-btn"
+              onClick={() => onMascotTap?.(animal)}
+              aria-label={animal}
+            >
+              <ExplorerArt
+                kind={animal}
+                fallbackEmoji={animal === 'rabbit' ? '🐰' : animal === 'lion' ? '🦁' : '🐘'}
+                className="nw-2d-animal-sprite"
+                eager
+              />
+            </button>
             <div className="nw-2d-basket">
               <span className="nw-basket-icon" aria-hidden="true">🧺</span>
               <span className="nw-basket-count" data-testid="nw-basket-count">
@@ -836,7 +873,7 @@ export function NumberWorldScene3D({
                 aria-label={`${def.singular} ${idx + 1}${item.counted ? ', counted' : ''}${item.inBasket ? ', in basket' : ''}`}
               >
                 <span className="nw-clay-emoji" aria-hidden="true">
-                  {isPopped ? '✨' : def.emoji}
+                  {isPopped ? '✨' : <ExplorerArt kind={item.kind} fallbackEmoji={def.emoji} className="nw-clay-sprite" />}
                 </span>
                 {item.counted && !isPopped && <span className="nw-counted-check" aria-hidden="true">✓</span>}
                 {item.inBasket && <span className="nw-counted-check" aria-hidden="true">🧺</span>}

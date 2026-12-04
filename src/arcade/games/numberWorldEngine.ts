@@ -34,6 +34,8 @@ export type NwObjectKind =
   | 'banana'
   | 'strawberry'
   | 'carrot'
+  | 'grape'
+  | 'orange'
   | 'pencil'
   | 'eraser'
   | 'ruler'
@@ -47,6 +49,10 @@ export type NwObjectKind =
   | 'rabbit'
   | 'elephant'
   | 'lion'
+  | 'cat'
+  | 'panda'
+  | 'giraffe'
+  | 'penguin'
   | 'circle'
   | 'triangle'
   | 'square';
@@ -102,6 +108,8 @@ export const NW_OBJECTS: readonly NwObjectDef[] = [
   { id: 'banana', singular: 'banana', plural: 'bananas', ja: 'バナナ', emoji: '🍌', category: 'fruit', color: 0xf7cf47, accent: 0x9b6b2f, cssColor: '#f7cf47', babyFriendly: true },
   { id: 'strawberry', singular: 'strawberry', plural: 'strawberries', ja: 'いちご', emoji: '🍓', category: 'fruit', color: 0xef4b6c, accent: 0x49a653, cssColor: '#ef4b6c', babyFriendly: true },
   { id: 'carrot', singular: 'carrot', plural: 'carrots', ja: 'にんじん', emoji: '🥕', category: 'fruit', color: 0xf4822e, accent: 0x4ca954, cssColor: '#f4822e', babyFriendly: true },
+  { id: 'grape', singular: 'grape', plural: 'grapes', ja: 'ぶどう', emoji: '🍇', category: 'fruit', color: 0x8b5cf6, accent: 0x4ca954, cssColor: '#8b5cf6', babyFriendly: true },
+  { id: 'orange', singular: 'orange', plural: 'oranges', ja: 'オレンジ', emoji: '🍊', category: 'fruit', color: 0xf97316, accent: 0x4ca954, cssColor: '#f97316', babyFriendly: true },
   { id: 'pencil', singular: 'pencil', plural: 'pencils', ja: 'えんぴつ', emoji: '✏️', category: 'classroom', color: 0xf6c344, accent: 0xf29db5, cssColor: '#f6c344', babyFriendly: false },
   { id: 'eraser', singular: 'eraser', plural: 'erasers', ja: 'けしごむ', emoji: '🧽', category: 'classroom', color: 0x6cb8f7, accent: 0xf6f6f6, cssColor: '#6cb8f7', babyFriendly: false },
   { id: 'ruler', singular: 'ruler', plural: 'rulers', ja: 'じょうぎ', emoji: '📏', category: 'classroom', color: 0xe6b57c, accent: 0x7b5630, cssColor: '#e6b57c', babyFriendly: false },
@@ -115,6 +123,10 @@ export const NW_OBJECTS: readonly NwObjectDef[] = [
   { id: 'rabbit', singular: 'rabbit', plural: 'rabbits', ja: 'うさぎ', emoji: '🐰', category: 'animals', color: 0xfff5ec, accent: 0xff9bb3, cssColor: '#ffe8f0', babyFriendly: true },
   { id: 'elephant', singular: 'elephant', plural: 'elephants', ja: 'ぞう', emoji: '🐘', category: 'animals', color: 0x8ec5f8, accent: 0xb9dcff, cssColor: '#8ec5f8', babyFriendly: true },
   { id: 'lion', singular: 'lion', plural: 'lions', ja: 'ライオン', emoji: '🦁', category: 'animals', color: 0xf7c35c, accent: 0xd47e36, cssColor: '#f7c35c', babyFriendly: true },
+  { id: 'cat', singular: 'cat', plural: 'cats', ja: 'ねこ', emoji: '🐱', category: 'animals', color: 0xf59e0b, accent: 0xfde68a, cssColor: '#f59e0b', babyFriendly: true },
+  { id: 'panda', singular: 'panda', plural: 'pandas', ja: 'パンダ', emoji: '🐼', category: 'animals', color: 0x334155, accent: 0xf8fafc, cssColor: '#e2e8f0', babyFriendly: true },
+  { id: 'giraffe', singular: 'giraffe', plural: 'giraffes', ja: 'キリン', emoji: '🦒', category: 'animals', color: 0xeab308, accent: 0xb45309, cssColor: '#eab308', babyFriendly: true },
+  { id: 'penguin', singular: 'penguin', plural: 'penguins', ja: 'ペンギン', emoji: '🐧', category: 'animals', color: 0x2563eb, accent: 0xf97316, cssColor: '#3b82f6', babyFriendly: true },
   { id: 'circle', singular: 'circle', plural: 'circles', ja: 'まる', emoji: '🔵', category: 'shapes', color: 0x4ea3f5, accent: 0x9cd0ff, cssColor: '#4ea3f5', babyFriendly: true },
   { id: 'triangle', singular: 'triangle', plural: 'triangles', ja: 'さんかく', emoji: '🔺', category: 'shapes', color: 0xff7058, accent: 0xffb3a6, cssColor: '#ff7058', babyFriendly: false },
   { id: 'square', singular: 'square', plural: 'squares', ja: 'しかく', emoji: '🟩', category: 'shapes', color: 0x56c271, accent: 0xa2e5b2, cssColor: '#56c271', babyFriendly: false },

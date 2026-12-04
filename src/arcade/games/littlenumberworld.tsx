@@ -54,6 +54,8 @@ import { NumberTrain3D } from './NumberTrain3D';
 import { VehicleGarage } from './VehicleGarage';
 import { VehicleGames } from './VehicleGames';
 import { VehicleABC } from './VehicleABC';
+import { EXPLORER_SPRITES, ExplorerArt } from './explorerSprites';
+import { VEHICLE_THUMBS } from './vehicleSprites';
 import './littlenumberworld.css';
 
 export interface LittleNumberWorldProps {
@@ -106,9 +108,9 @@ function NumberWorldCore({ ctx, mode, fixedActivity, defaultCategory, force2D = 
   const [activity, setActivity] = useState<NwActivityId>(
     isBaby ? 'count_together' : (fixedActivity ?? 'how_many'),
   );
-  // Real browser visits to Baby Explorer open straight into the lively Truck Garage; force2D tests start in counting
-  const [explorerMode, setExplorerMode] = useState<'vehicles' | 'games' | 'abc' | 'numbers'>(
-    isBaby && !force2D ? 'vehicles' : 'numbers',
+  // Real browser visits to Baby Explorer land on the visual Activity Hub (never auto-open Truck Garage)
+  const [explorerMode, setExplorerMode] = useState<'hub' | 'vehicles' | 'games' | 'abc' | 'numbers'>(
+    isBaby && !force2D ? 'hub' : 'numbers',
   );
 
   // Parent & Teacher Settings
@@ -123,7 +125,8 @@ function NumberWorldCore({ ctx, mode, fixedActivity, defaultCategory, force2D = 
   const [difficulty, setDifficulty] = useState<NwDifficulty>('gentle');
   const [audioOn, setAudioOn] = useState(true);
   const [sfxVol, setSfxVol] = useState<number>(() => getNwSfxVolume());
-  const [use2D, setUse2D] = useState(force2D);
+  // Baby Explorer defaults to Illustrated Clay (2D sprites + cute characters); Grade 3 uses Three.js 3D unless force2D
+  const [use2D, setUse2D] = useState(force2D || isBaby);
   const [classroomDisplay, setClassroomDisplay] = useState(Boolean(ctx?.tv));
   const [settingsOpen, setSettingsOpen] = useState(false);
   const [trainVariant, setTrainVariant] = useState<'order' | 'missing' | 'mixed' | 'listen'>('order');
@@ -154,6 +157,13 @@ function NumberWorldCore({ ctx, mode, fixedActivity, defaultCategory, force2D = 
       fn();
     }, ms);
     timersRef.current.add(id);
+  }, []);
+
+  const cancelPendingTimers = useCallback(() => {
+    timersRef.current.forEach((id) => window.clearTimeout(id));
+    timersRef.current.clear();
+    nwStopAudio();
+    stopNwSfx();
   }, []);
 
   // Warm Kokoro voice pack on mount & clean up timers/audio/SFX on unmount
@@ -247,8 +257,9 @@ function NumberWorldCore({ ctx, mode, fixedActivity, defaultCategory, force2D = 
     [babyMax, babyOptions, g3Max, g3Options, category, difficulty, trainVariant, speakRoundPrompt, later],
   );
 
-  // Start initial round immediately on mount (Baby Explorer or relocated Grade 3 unit activity)
+  // Only start an initial counting round automatically in Grade 3 or force2D mode (never speak over Baby Hub entry!)
   useEffect(() => {
+    if (isBaby && !force2D) return;
     startNewRound(mode, activity, {
       maxNumber: isBaby ? babyMax : g3Max,
       optionCount: isBaby ? babyOptions : g3Options,
@@ -483,31 +494,45 @@ function NumberWorldCore({ ctx, mode, fixedActivity, defaultCategory, force2D = 
               className="nw-pill-btn"
               data-testid="nw-back-home-btn"
               onClick={() => {
-                nwStopAudio();
-                stopNwSfx();
+                cancelPendingTimers();
                 go('');
               }}
             >
               ← Home
             </button>
           )}
+          {isBaby && explorerMode !== 'hub' && (
+            <button
+              type="button"
+              className="nw-pill-btn"
+              data-testid="nw-back-hub-btn"
+              onClick={() => {
+                cancelPendingTimers();
+                setExplorerMode('hub');
+              }}
+            >
+              ← Activities
+            </button>
+          )}
           <span className="nw-world-badge">
             {isBaby
-              ? '🚛 Little Explorer World · Trucks, Train, 1–10 & ABC'
+              ? '🚛 Little Explorer World · Trucks, Animals, 1–10 & ABC'
               : `${currentMeta?.emoji ?? '🎒'} ${currentMeta?.title ?? 'Grade 3 Activity'}`}
           </span>
         </div>
 
         <div className="nw-topbar-right">
-          <button
-            type="button"
-            className="nw-pill-btn nw-audio-btn"
-            data-testid="nw-repeat-audio-btn"
-            onClick={() => round && speakRoundPrompt(round)}
-            aria-label="Repeat spoken question"
-          >
-            🔊 {isBaby ? 'Listen' : 'Repeat'}
-          </button>
+          {(!isBaby || explorerMode === 'numbers') && (
+            <button
+              type="button"
+              className="nw-pill-btn nw-audio-btn"
+              data-testid="nw-repeat-audio-btn"
+              onClick={() => round && speakRoundPrompt(round)}
+              aria-label="Repeat spoken question"
+            >
+              🔊 {isBaby ? 'Listen' : 'Repeat'}
+            </button>
+          )}
           {!isBaby && (
             <button
               type="button"
@@ -534,15 +559,15 @@ function NumberWorldCore({ ctx, mode, fixedActivity, defaultCategory, force2D = 
         </div>
       </header>
 
-      {/* Activity Picker Ribbon (Baby Explorer ONLY — Grade 3 launches each activity directly from its unit!) */}
-      {isBaby && (
+      {/* Activity Picker Ribbon (shown inside Baby Explorer activities for quick switching) */}
+      {isBaby && explorerMode !== 'hub' && (
         <nav className="nw-act-bar" aria-label="Little Explorer Activities">
           <button
             type="button"
             data-testid="nw-act-vehicles"
             className={`nw-act-chip${explorerMode === 'vehicles' ? ' is-active' : ''}`}
             onClick={() => {
-              nwStopAudio();
+              cancelPendingTimers();
               setExplorerMode('vehicles');
             }}
           >
@@ -554,7 +579,7 @@ function NumberWorldCore({ ctx, mode, fixedActivity, defaultCategory, force2D = 
             data-testid="nw-act-games"
             className={`nw-act-chip${explorerMode === 'games' ? ' is-active' : ''}`}
             onClick={() => {
-              nwStopAudio();
+              cancelPendingTimers();
               setExplorerMode('games');
             }}
           >
@@ -566,7 +591,7 @@ function NumberWorldCore({ ctx, mode, fixedActivity, defaultCategory, force2D = 
             data-testid="nw-act-abc"
             className={`nw-act-chip${explorerMode === 'abc' ? ' is-active' : ''}`}
             onClick={() => {
-              nwStopAudio();
+              cancelPendingTimers();
               setExplorerMode('abc');
             }}
           >
@@ -589,6 +614,135 @@ function NumberWorldCore({ ctx, mode, fixedActivity, defaultCategory, force2D = 
             </button>
           ))}
         </nav>
+      )}
+
+      {/* Illustrated Activity Hub (Baby Explorer landing — tap a card to open!) */}
+      {isBaby && explorerMode === 'hub' && (
+        <section className="nw-hub" data-testid="nw-explorer-hub" aria-label="Pick an activity">
+          <div className="nw-hub-head">
+            <h2>Pick a fun game to play!</h2>
+            <p lang="ja">あそびを えらぼう！</p>
+          </div>
+          <div className="nw-hub-grid">
+            <button
+              type="button"
+              className="nw-hub-card nw-hub-emerald"
+              data-testid="nw-hub-vehicles"
+              onClick={() => {
+                cancelPendingTimers();
+                setExplorerMode('vehicles');
+              }}
+            >
+              <img src={VEHICLE_THUMBS['dump-truck']} alt="" className="nw-hub-img" width={200} height={150} decoding="async" draggable={false} />
+              <strong>Truck Garage</strong>
+              <span lang="ja">トラック・ガレージ</span>
+            </button>
+            <button
+              type="button"
+              className="nw-hub-card nw-hub-sky"
+              data-testid="nw-hub-games"
+              onClick={() => {
+                cancelPendingTimers();
+                setExplorerMode('games');
+              }}
+            >
+              <img src={VEHICLE_THUMBS['monster-truck']} alt="" className="nw-hub-img" width={200} height={150} decoding="async" draggable={false} />
+              <strong>Truck Play</strong>
+              <span lang="ja">ロジック・ゲーム</span>
+            </button>
+            <button
+              type="button"
+              className="nw-hub-card nw-hub-amber"
+              data-testid="nw-hub-abc"
+              onClick={() => {
+                cancelPendingTimers();
+                setExplorerMode('abc');
+              }}
+            >
+              <img src={EXPLORER_SPRITES.lion} alt="" className="nw-hub-img" width={240} height={240} decoding="async" draggable={false} />
+              <strong>ABC Parade</strong>
+              <span lang="ja">ＡＢＣパレード</span>
+            </button>
+            <button
+              type="button"
+              className="nw-hub-card nw-hub-rose"
+              data-testid="nw-hub-count_together"
+              onClick={() => {
+                setExplorerMode('numbers');
+                switchActivity('count_together');
+              }}
+            >
+              <img src={EXPLORER_SPRITES.strawberry} alt="" className="nw-hub-img" width={240} height={240} decoding="async" draggable={false} />
+              <strong>Count Together</strong>
+              <span lang="ja">いっしょにかぞえよう</span>
+            </button>
+            <button
+              type="button"
+              className="nw-hub-card nw-hub-violet"
+              data-testid="nw-hub-feed_animal"
+              onClick={() => {
+                setExplorerMode('numbers');
+                switchActivity('feed_animal');
+              }}
+            >
+              <img src={EXPLORER_SPRITES.elephant} alt="" className="nw-hub-img" width={240} height={240} decoding="async" draggable={false} />
+              <strong>Feed the Animal</strong>
+              <span lang="ja">どうぶつにごはん</span>
+            </button>
+            <button
+              type="button"
+              className="nw-hub-card nw-hub-coral"
+              data-testid="nw-hub-find_number"
+              onClick={() => {
+                setExplorerMode('numbers');
+                switchActivity('find_number');
+              }}
+            >
+              <img src={EXPLORER_SPRITES.apple} alt="" className="nw-hub-img" width={240} height={240} decoding="async" draggable={false} />
+              <strong>Find the Number</strong>
+              <span lang="ja">おなじかずをみつけよう</span>
+            </button>
+            <button
+              type="button"
+              className="nw-hub-card nw-hub-sun"
+              data-testid="nw-hub-quantity_match"
+              onClick={() => {
+                setExplorerMode('numbers');
+                switchActivity('quantity_match');
+              }}
+            >
+              <img src={EXPLORER_SPRITES.star} alt="" className="nw-hub-img" width={240} height={240} decoding="async" draggable={false} />
+              <strong>Number &amp; Stars</strong>
+              <span lang="ja">かずとすうじマッチ</span>
+            </button>
+            <button
+              type="button"
+              className="nw-hub-card nw-hub-mint"
+              data-testid="nw-hub-pop_count"
+              onClick={() => {
+                setExplorerMode('numbers');
+                switchActivity('pop_count');
+              }}
+            >
+              <img src={EXPLORER_SPRITES.balloon} alt="" className="nw-hub-img" width={240} height={240} decoding="async" draggable={false} />
+              <strong>Pop &amp; Count</strong>
+              <span lang="ja">ふうせんパチン！</span>
+            </button>
+            <button
+              type="button"
+              className="nw-hub-card nw-hub-indigo"
+              data-testid="nw-hub-baby_train"
+              onClick={() => {
+                setExplorerMode('numbers');
+                switchActivity('baby_train');
+              }}
+            >
+              <img src={VEHICLE_THUMBS['train']} alt="" className="nw-hub-img" width={200} height={150} decoding="async" draggable={false} />
+              <strong>Little Number Train</strong>
+              <span lang="ja">すうじのきしゃ</span>
+            </button>
+          </div>
+        </section>
       )}
 
       {/* 🚛 Truck Garage, 🧩 Truck Play & 🔤 ABC Parade (Baby Explorer) */}
@@ -841,7 +995,7 @@ function NumberWorldCore({ ctx, mode, fixedActivity, defaultCategory, force2D = 
                     <div className="nw-group-items" aria-hidden="true">
                       {Array.from({ length: grp.count }).map((_, i) => (
                         <span key={i} className="nw-group-emoji">
-                          {def.emoji}
+                          <ExplorerArt kind={grp.kind} fallbackEmoji={def.emoji} className="nw-group-sprite" />
                         </span>
                       ))}
                     </div>
@@ -1161,7 +1315,7 @@ function NumberWorldCore({ ctx, mode, fixedActivity, defaultCategory, force2D = 
                           className={babyMax === n ? 'is-active' : ''}
                           onClick={() => {
                             setBabyMax(n);
-                            startNewRound('baby', activity, { maxNumber: n });
+                            if (explorerMode === 'numbers') startNewRound('baby', activity, { maxNumber: n });
                           }}
                         >
                           1–{n}
@@ -1179,7 +1333,7 @@ function NumberWorldCore({ ctx, mode, fixedActivity, defaultCategory, force2D = 
                           className={babyOptions === n ? 'is-active' : ''}
                           onClick={() => {
                             setBabyOptions(n);
-                            startNewRound('baby', activity, { optionCount: n });
+                            if (explorerMode === 'numbers') startNewRound('baby', activity, { optionCount: n });
                           }}
                         >
                           {n}

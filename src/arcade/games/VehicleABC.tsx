@@ -3,31 +3,41 @@
 import React, { useEffect, useRef, useState } from 'react';
 import { say, stopSpeech } from '../lib/speech';
 import { playXyloNote } from './vehicleAudio';
+import { VEHICLE_SPRITES, VEHICLE_THUMBS } from './vehicleSprites';
+import { EXPLORER_SPRITES } from './explorerSprites';
 import './vehicleworld.css';
 
-type AbcItem = { l: string; word: string; ja: string; emoji: string; color: string };
+type AbcItem = {
+  l: string;
+  word: string;
+  ja: string;
+  emoji: string;
+  color: string;
+  thumb?: string | undefined;
+  hero?: string | undefined;
+};
 
 const ABC_ITEMS: AbcItem[] = [
-  { l: 'A', word: 'Ambulance', ja: 'きゅうきゅうしゃ', emoji: '🚑', color: '#EF4444' },
-  { l: 'B', word: 'Bulldozer', ja: 'ブルドーザー', emoji: '🚜', color: '#F59E0B' },
-  { l: 'C', word: 'Crane', ja: 'クレーンしゃ', emoji: '🏗️', color: '#EA580C' },
-  { l: 'D', word: 'Dump Truck', ja: 'ダンプカー', emoji: '🚚', color: '#D97706' },
-  { l: 'E', word: 'Elephant', ja: 'ぞう', emoji: '🐘', color: '#6366F1' },
-  { l: 'F', word: 'Fire Truck', ja: 'しょうぼうしゃ', emoji: '🚒', color: '#DC2626' },
-  { l: 'G', word: 'Garbage Truck', ja: 'ごみしゅうしゅうしゃ', emoji: '🚛', color: '#16A34A' },
-  { l: 'H', word: 'Helicopter', ja: 'ヘリコプター', emoji: '🚁', color: '#0284C7' },
+  { l: 'A', word: 'Ambulance', ja: 'きゅうきゅうしゃ', emoji: '🚑', color: '#EF4444', thumb: VEHICLE_THUMBS['ambulance'], hero: VEHICLE_SPRITES['ambulance'] },
+  { l: 'B', word: 'Bulldozer', ja: 'ブルドーザー', emoji: '🚜', color: '#F59E0B', thumb: VEHICLE_THUMBS['bulldozer'], hero: VEHICLE_SPRITES['bulldozer'] },
+  { l: 'C', word: 'Crane', ja: 'クレーンしゃ', emoji: '🏗️', color: '#EA580C', thumb: VEHICLE_THUMBS['crane'], hero: VEHICLE_SPRITES['crane'] },
+  { l: 'D', word: 'Dump Truck', ja: 'ダンプカー', emoji: '🚚', color: '#D97706', thumb: VEHICLE_THUMBS['dump-truck'], hero: VEHICLE_SPRITES['dump-truck'] },
+  { l: 'E', word: 'Elephant', ja: 'ぞう', emoji: '🐘', color: '#6366F1', thumb: EXPLORER_SPRITES.elephant, hero: EXPLORER_SPRITES.elephant },
+  { l: 'F', word: 'Fire Truck', ja: 'しょうぼうしゃ', emoji: '🚒', color: '#DC2626', thumb: VEHICLE_THUMBS['fire-truck'], hero: VEHICLE_SPRITES['fire-truck'] },
+  { l: 'G', word: 'Garbage Truck', ja: 'ごみしゅうしゅうしゃ', emoji: '🚛', color: '#16A34A', thumb: VEHICLE_THUMBS['garbage-truck'], hero: VEHICLE_SPRITES['garbage-truck'] },
+  { l: 'H', word: 'Helicopter', ja: 'ヘリコプター', emoji: '🚁', color: '#0284C7', thumb: VEHICLE_THUMBS['helicopter'], hero: VEHICLE_SPRITES['helicopter'] },
   { l: 'I', word: 'Ice Cream', ja: 'アイスクリーム', emoji: '🍦', color: '#EC4899' },
   { l: 'J', word: 'Jeep', ja: 'ジープ', emoji: '🚙', color: '#059669' },
   { l: 'K', word: 'Kangaroo', ja: 'カンガルー', emoji: '🦘', color: '#B45309' },
-  { l: 'L', word: 'Lion', ja: 'ライオン', emoji: '🦁', color: '#D97706' },
-  { l: 'M', word: 'Monster Truck', ja: 'モンスタートラック', emoji: '🚙', color: '#9333EA' },
-  { l: 'N', word: 'Night Star', ja: 'ほし', emoji: '⭐', color: '#4F46E5' },
+  { l: 'L', word: 'Lion', ja: 'ライオン', emoji: '🦁', color: '#D97706', thumb: EXPLORER_SPRITES.lion, hero: EXPLORER_SPRITES.lion },
+  { l: 'M', word: 'Monster Truck', ja: 'モンスタートラック', emoji: '🚙', color: '#9333EA', thumb: VEHICLE_THUMBS['monster-truck'], hero: VEHICLE_SPRITES['monster-truck'] },
+  { l: 'N', word: 'Night Star', ja: 'ほし', emoji: '⭐', color: '#4F46E5', thumb: EXPLORER_SPRITES.star, hero: EXPLORER_SPRITES.star },
   { l: 'O', word: 'Octopus', ja: 'たこ', emoji: '🐙', color: '#E11D48' },
-  { l: 'P', word: 'Police Car', ja: 'パトカー', emoji: '🚓', color: '#2563EB' },
+  { l: 'P', word: 'Police Car', ja: 'パトカー', emoji: '🚓', color: '#2563EB', thumb: VEHICLE_THUMBS['police-car'], hero: VEHICLE_SPRITES['police-car'] },
   { l: 'Q', word: 'Queen', ja: 'じょおう', emoji: '👑', color: '#CA8A04' },
-  { l: 'R', word: 'Rocket', ja: 'ロケット', emoji: '🚀', color: '#DC2626' },
-  { l: 'S', word: 'School Bus', ja: 'スクールバス', emoji: '🚌', color: '#EAB308' },
-  { l: 'T', word: 'Train', ja: 'でんしゃ', emoji: '🚂', color: '#0D9488' },
+  { l: 'R', word: 'Rocket', ja: 'ロケット', emoji: '🚀', color: '#DC2626', thumb: VEHICLE_THUMBS['rocket'], hero: VEHICLE_SPRITES['rocket'] },
+  { l: 'S', word: 'School Bus', ja: 'スクールバス', emoji: '🚌', color: '#EAB308', thumb: VEHICLE_THUMBS['school-bus'], hero: VEHICLE_SPRITES['school-bus'] },
+  { l: 'T', word: 'Train', ja: 'でんしゃ', emoji: '🚂', color: '#0D9488', thumb: VEHICLE_THUMBS['train'], hero: VEHICLE_SPRITES['train'] },
   { l: 'U', word: 'Umbrella', ja: 'かさ', emoji: '☂️', color: '#7C3AED' },
   { l: 'V', word: 'Van', ja: 'バン', emoji: '🚐', color: '#0284C7' },
   { l: 'W', word: 'Whale', ja: 'くじら', emoji: '🐳', color: '#0369A1' },
@@ -92,7 +102,13 @@ export function VehicleABC() {
       <div className="vabc-hero" style={{ '--ac': cur.color } as React.CSSProperties}>
         <button type="button" className="vabc-hero-btn" onClick={() => tapLetter(active)} aria-label={`${cur.l} for ${cur.word}`}>
           <span className="vabc-big-letter">{cur.l}</span>
-          <span className="vabc-big-emoji" aria-hidden="true">{cur.emoji}</span>
+          <span className="vabc-big-emoji" aria-hidden="true">
+            {cur.hero ? (
+              <img src={cur.hero} alt="" className="vabc-hero-img" width={96} height={76} decoding="async" draggable={false} />
+            ) : (
+              cur.emoji
+            )}
+          </span>
           <span className="vabc-big-word">
             <strong>{cur.word}</strong>
             <small lang="ja">{cur.ja}</small>
@@ -115,7 +131,13 @@ export function VehicleABC() {
             aria-label={`${item.l}, ${item.word}`}
           >
             <b>{item.l}</b>
-            <span aria-hidden="true">{item.emoji}</span>
+            <span aria-hidden="true">
+              {item.thumb ? (
+                <img src={item.thumb} alt="" className="vabc-tile-img" width={36} height={30} loading="lazy" decoding="async" draggable={false} />
+              ) : (
+                item.emoji
+              )}
+            </span>
           </button>
         ))}
       </div>
