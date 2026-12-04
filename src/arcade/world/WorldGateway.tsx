@@ -443,9 +443,9 @@ export function WorldGateway({ universeStats = null }: { universeStats?: Gateway
       /* Cap sharp backing canvas at <= 1.0M pixels (< 4 MB RGBA) so school iPads & phones get crisp Retina lines
          while large viewports stay inside L3/tile cache with zero > 33 ms frames even at 4x CPU slowdown. */
       const sharpDprFor = (cssW: number) => {
-        const maxByArea = Math.sqrt(960_000 / Math.max(1, cssW * cssW * LY.aspect));
+        const maxByArea = Math.sqrt(2_400_000 / Math.max(1, cssW * cssW * LY.aspect));
         if (maxByArea < 1.12) return 1;
-        return Math.min(1.5, window.devicePixelRatio || 1, maxByArea);
+        return Math.min(2, window.devicePixelRatio || 1, maxByArea);
       };
       const sharpDpr = () => sharpDprFor(Math.max(280, rootRef.current?.clientWidth || width));
       const wantIntro = !calmRef.current && playIntroNextRef.current;
@@ -894,8 +894,8 @@ export function WorldGateway({ universeStats = null }: { universeStats?: Gateway
   useEffect(() => {
     const sc = sceneRef.current; if (!sc) return;
     const cssW = Math.max(280, width);
-    const maxByArea = Math.sqrt(960_000 / Math.max(1, cssW * cssW * LY.aspect));
-    const targetDpr = maxByArea < 1.12 ? 1 : Math.min(1.5, window.devicePixelRatio || 1, maxByArea);
+    const maxByArea = Math.sqrt(2_400_000 / Math.max(1, cssW * cssW * LY.aspect));
+    const targetDpr = maxByArea < 1.12 ? 1 : Math.min(2, window.devicePixelRatio || 1, maxByArea);
     const dpr = sc.intro.active || sc.S.folding() ? 1 : targetDpr;
     sc.S.resize(cssW, dpr); sc.draw(); sc.kick();
   }, [width, LY.aspect]);

@@ -111,8 +111,11 @@ export function createStage({ canvas, view = {}, aspect = 10 / 16, light = [-0.7
   // ---- pieces --------------------------------------------------------------------------------------------------------
   const pieces = [];
   const decks = [];
-  function piece(pts, paint, { x = 0, z = 0, y = 0, seed = pieces.length * 7 + 3, sway = 0, yaw = 0, slotted = false, sharp = false, holes = null, float = false, group = null, rim = 0.05, live = false, layer = null, orderBias = 0 } = {}) {
-    const pr = P2.printCard(pts, { pxPerUnit: Q, sheet, seed, holes, paint: (P) => {
+  function piece(pts, paint, { x = 0, z = 0, y = 0, seed = pieces.length * 7 + 3, sway = 0, yaw = 0, slotted = false, sharp = false, holes = null, float = false, group = null, rim = 0.05, live = false, layer = null, orderBias = 0, hiRes = 1, clay = false } = {}) {
+    /* hiRes: print this card at hiRes x the map's usual px-per-unit. Hero characters (Tsunagi, Gama-chan) are small on screen, so at
+       the shared Q (<= 44) they were baked ~100 px wide and then stretched on retina screens, which looked pixelated whatever
+       the source picture's quality. clay: a real clay picture (Tsunagi) prints with no paper fibres or tooth laid over it. */
+    const pr = P2.printCard(pts, { pxPerUnit: Q * Math.max(1, hiRes), sheet: clay ? null : sheet, tooth: clay ? 0 : 0.45, seed, holes, paint: (P) => {
       paint(P);
       P.draw((gg) => { const gr = gg.createLinearGradient(0, P.box.y0, 0, P.box.y0 + 0.4); gr.addColorStop(0, 'rgba(60,34,14,0.14)'); gr.addColorStop(1, 'rgba(60,34,14,0)'); gg.fillStyle = gr; gg.fillRect(P.box.x0 - 1, P.box.y0 - 1, P.box.w + 2, 1.4); });
       P.rim({ width: rim, skip: (x0, y0, x1, y1) => Math.abs(y0 - P.box.y0) < 1e-6 && Math.abs(y1 - P.box.y0) < 1e-6 });

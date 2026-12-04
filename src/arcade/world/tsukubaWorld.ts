@@ -53,10 +53,10 @@ export function buildTsunagiPosePiece(S, L, img, footRatio = TSUNAGI_FOOT, seed 
   const [hx, hz] = L.at.home;
   const w = 2.5, h = w * (img.naturalHeight / img.naturalWidth || 1.04), drop = h * (1 - footRatio);
   const drawImg = (g) => { g.save(); g.scale(1, -1); g.drawImage(img, -w / 2, -h + drop, w, h); g.restore(); };
-  const pts = P2.fromDrawing(drawImg, { w: w + 0.1, h: h + 0.1, res: 70, name: 'tsunagi' }).map(([a, b]) => [a, b < 0.04 ? 0 : b]);
+  const pts = P2.fromDrawing(drawImg, { w: w + 0.1, h: h + 0.1, res: 160, name: 'tsunagi' }).map(([a, b]) => [a, b < 0.04 ? 0 : b]);
   // Note: P.fill sets the card stock's backing colour behind transparent fringes, then P.draw paints ONLY Tsunagi's image on top.
   return S.piece(pts, (P) => { P.fill('#2f55c8'); P.draw(drawImg); }, {
-    x: hx + 1.0, z: hz + 0.6, group: 'home', yaw: 0.1, sharp: true, seed, live: true, layer: 'heroes',
+    x: hx + 1.0, z: hz + 0.6, group: 'home', yaw: 0.1, sharp: true, seed, live: true, layer: 'heroes', hiRes: 3, clay: true,
   });
 }
 
@@ -1023,12 +1023,12 @@ export function buildWorld(S, L, { mood = 'day', season = 'spring', locked = {},
         if (isAutumn) mapleInHand(g, ink, 0.56, 1.15);
       }
     }, { ...cardDim, name: 'gama-chan side' });
-    const opts = (seed) => ({ x: 0, z: 0, sharp: true, seed, rim: 0.04, live: true, layer: 'heroes' });
+    const opts = (seed) => ({ x: 0, z: 0, sharp: true, seed, rim: 0.04, live: true, layer: 'heroes', hiRes: 2 });
     gama.bodies = { front: S.piece(...front, opts(3)), back: S.piece(...back, opts(13)), side: S.piece(...side, opts(23)) };
     gama.body = gama.bodies.front;
     for (const v of ['back', 'side']) { gama.bodies[v].hidden = true; gama.bodies[v].rider = gama.body; }
     const leg = () => P2.drawnPiece((g, ink) => { g.fillStyle = ink(C.gamaD); D.rect(g, -0.13, 0.12, 0.26, 0.35, 0.08); g.fillStyle = ink('#528640'); D.ell(g, 0.05, 0.1, 0.26, 0.11); }, { w: 0.6, h: 0.5, name: 'gama leg' });
-    gama.legs = [0, 1].map((i) => { const p = S.piece(...leg(), { x: 0, z: 0, sharp: true, float: true, seed: 4 + i, rim: 0.03, live: true, layer: 'heroes' }); p.rider = gama.body; return p; });
+    gama.legs = [0, 1].map((i) => { const p = S.piece(...leg(), { x: 0, z: 0, sharp: true, float: true, seed: 4 + i, rim: 0.03, live: true, layer: 'heroes', hiRes: 2 }); p.rider = gama.body; return p; });
   });
 
   return { tasks, gama, tsunagi: tsunagiPiece, lanterns, hopCands };
