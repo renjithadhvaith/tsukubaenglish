@@ -15,6 +15,7 @@ import {
   type VehicleId,
 } from './vehicleAudio';
 import './vehicleworld.css';
+import { CarTrackTrail } from './CarTrackTrail';
 
 export type MiniGameMode =
   | 'count'
@@ -277,6 +278,7 @@ export function VehicleGames() {
 
   return (
     <section className="vgm-wrap" aria-label="Truck Learning Games">
+      <CarTrackTrail />
       {/* Mode switcher + Music Jukebox + Star score */}
       <div className="vgm-bar">
         <div className="vgm-modes" role="tablist" aria-label="Choose learning game">

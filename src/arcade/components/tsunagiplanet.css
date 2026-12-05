@@ -362,6 +362,11 @@
   background-size:50% 100%; background-repeat:repeat-x;
 }
 .tp-360-tile{ flex:0 0 50%; width:50%; height:100%; position:relative; }
+/* 🧸 Tsunagi's sharp picture over the panorama: a box the same shape as the SVG's 2400×750 "slice" view */
+.tp-360-tile{ container-type:size; }
+.tp-360-art{ position:absolute; left:50%; top:50%; width:max(100cqw, 320cqh); height:max(100cqh, 31.25cqw); transform:translate(-50%,-50%); pointer-events:none; }
+.tp-360-tsu{ position:absolute; display:block; max-width:none; pointer-events:none; user-select:none; will-change:transform; transform:translateZ(0); }
+.tp-360-tsu.tp-hop{ transform-origin:50% 100%; }
 .tp-pano-svg{ display:block; width:100%; height:100%; }
 .tp-spot-pill{ transition:transform .16s ease; transform-box:fill-box; transform-origin:center; }
 .tp-spot:hover .tp-spot-pill, .tp-spot:focus-visible .tp-spot-pill{ transform:scale(1.08); }
@@ -460,3 +465,13 @@
   .tp-print-sheet img{ max-width:90%; max-height:70vh; object-fit:contain; border:1px solid #CBD5E1; border-radius:16px; }
   .tp-print-meta{ display:flex; gap:32px; margin-top:8px; font-size:12pt; font-weight:700; }
 }
+
+/* 🌕🌙 Twin Moons in the telescope (Dec 5 2026): they bob in turn, like they're giggling together */
+.tp-twin{ width:min(64%, 230px); height:auto; filter:drop-shadow(0 6px 16px rgba(255,232,154,.45)); }
+.tp-twin-a{ animation:tp-twin-bob 1.6s ease-in-out infinite; transform-box:fill-box; transform-origin:50% 100%; }
+.tp-twin-b{ animation:tp-twin-bob 1.6s ease-in-out .8s infinite; transform-box:fill-box; transform-origin:50% 100%; }
+.tp-twin-spark{ animation:tp-twin-spark 1.2s ease-in-out infinite; transform-box:fill-box; transform-origin:center; }
+@keyframes tp-twin-bob{ 0%,100%{ transform:translateY(0) rotate(0); } 30%{ transform:translateY(-7px) rotate(-4deg); } 60%{ transform:translateY(0) rotate(3deg); } }
+@keyframes tp-twin-spark{ 0%,100%{ transform:scale(.6); opacity:.5; } 50%{ transform:scale(1.2); opacity:1; } }
+.tp-calm .tp-twin-a, .tp-calm .tp-twin-b, .tp-calm .tp-twin-spark{ animation:none; }
+@media (prefers-reduced-motion: reduce){ .tp-twin-a, .tp-twin-b, .tp-twin-spark{ animation:none; } }

@@ -17,6 +17,7 @@ import {
   type VehicleArtMode,
 } from './vehicleSprites';
 import './vehicleworld.css';
+import { CarTrackTrail } from './CarTrackTrail';
 
 export type VehicleSpec = {
   id: VehicleId;
@@ -80,7 +81,7 @@ export function VehicleArt({
 
   if (mode === 'studio' && !imgFailed) {
     return (
-      <span className={`vg-art-slot${!loaded ? ' is-overlay' : ''}`}>
+      <span className={`vg-art-slot${size === 'thumb' ? ' is-thumb' : ''}${!loaded ? ' is-overlay' : ''}`}>
         {!loaded && (
           <CartoonVehicleSvg
             id={id}
@@ -461,6 +462,7 @@ export function VehicleGarage() {
       aria-label="Truck and Vehicle Garage"
       style={{ '--vg-c': cur.color, '--vg-bg': cur.bg } as React.CSSProperties}
     >
+      <CarTrackTrail />
       {/* Sunny interactive road stage */}
       <div className="vg-stage">
         <div className="vg-sky" aria-hidden="true">

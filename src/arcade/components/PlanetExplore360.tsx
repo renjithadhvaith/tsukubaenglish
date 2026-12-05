@@ -5,7 +5,8 @@
 import { useCallback, useEffect, useRef, useState, type PointerEvent } from 'react';
 import { P, rr, blob, cut, C, Star, Alien } from '../games/paperart';
 import { House } from './planetArt';
-import { TsuPic } from './comicArt';
+import { poseById, poseSrc } from '../data/tsunagiPoses';
+import { useTsuSrc } from '../lib/tsutint';
 import { speakLine, stopSpeech } from '../lib/speech';
 import { sfx } from '../lib/sfx';
 import { playCritter } from '../lib/critters';
@@ -53,7 +54,7 @@ type SkyTarget = {
 };
 
 const SKY_TARGETS: SkyTarget[] = [
-  { id: 'moons', deg: 0, icon: '🌙', title: 'Twin Moons', en: 'Two glowing moons shine over Planet Kizuna!', ja: 'きずな星のふたつの月だよ！' },
+  { id: 'moons', deg: 0, icon: '🌙', title: 'Twin Moons', en: 'Two silly moons! Big Mochi is laughing, and little Pico is winking!', ja: 'ふたつの月！大きいモチは笑っていて、小さいピコはウインクしてるよ！' },
   { id: 'comet', deg: 90, icon: '☄️', title: 'Shooting Comet', en: 'Make a wish! A sparkling comet!', ja: '流れ星だ！お願いごとをしよう！' },
   { id: 'rings', deg: 180, icon: '🪐', title: 'Golden Star Rings', en: 'Look at the shimmering star rings!', ja: 'きらきら光る星のリングだよ！' },
   { id: 'earth', deg: 270, icon: '🌍', title: 'Earth (Tsukuba!)', en: 'There’s Earth! Tap Earth to fly home to the island!', ja: '地球が見えたよ！タップしてお家に帰ろう！' },
@@ -139,6 +140,32 @@ function PanoTelescope({ x, y, tiltDeg, active }: { x: number; y: number; tiltDe
   );
 }
 
+/** 🧸 Tsunagi on the 360° planet (Dec 5 2026). She used to be an SVG <image> inside the huge panorama, which the
+    browser paints in low-resolution tiles first (and again on every hop), so she looked grainy right after
+    arriving. Now she is her own HTML picture on her own layer, placed exactly where the SVG put her (same
+    2400 × 750 "slice" box), so she is sharp from the first frame and her hop costs nothing to repaint. */
+function PanoTsu({ pose }: { pose: string }) {
+  const p = poseById(pose) ?? poseById('001-wave');
+  const src = useTsuSrc(poseSrc(p?.id ?? '001-wave'));
+  if (!p) return null;
+  const X = 160;
+  const Y = 655;
+  const H = 136;
+  const s = H / (p.foot - p.top);
+  const cx = (p.x0 + p.x1) / 2;
+  const style = {
+    left: `${((X - cx * s) / PANO_W) * 100}%`,
+    top: `${((Y - p.foot * s) / PANO_H) * 100}%`,
+    width: `${((p.w * s) / PANO_W) * 100}%`,
+    height: `${((p.h * s) / PANO_H) * 100}%`,
+  };
+  return (
+    <div className="tp-360-art" aria-hidden="true">
+      {src && <img key={p.id} className="tp-360-tsu tp-hop" src={src} alt="" style={style} draggable={false} decoding="async" />}
+    </div>
+  );
+}
+
 function PanoStrip({
   copyIdx,
   tsuPose,
@@ -213,7 +240,8 @@ function PanoStrip({
 
       {/* Interactive landmarks placed cleanly around the 360° horizon */}
       <House x={390} y={605} s={0.92} />
-      <TsuPic x={160} y={655} h={136} pose={tsuPose} cls="tp-hop" />
+      {/* Tsunagi herself is drawn as a sharp HTML picture on top (PanoTsu); her ground shadow stays here */}
+      <ellipse cx={160} cy={656} rx={49} ry={7} fill="#3a2410" opacity={0.16} />
 
       {/* Crystal Grove (~96°) */}
       <g className={reactSpot === 'crystal' ? 'tp-act-sparkle' : undefined}>
@@ -324,6 +352,40 @@ function PanoStrip({
   );
 }
 
+/** 🌕🌙 The Twin Moons in the telescope (Dec 5 2026): a big sleepy-happy full moon "Mochi" and a small
+    pink crescent "Pico" who winks and sticks her tongue out — they bob up and down like they're giggling. */
+function TwinMoons() {
+  return (
+    <svg className="tp-twin" viewBox="0 0 220 150" aria-hidden="true">
+      <g className="tp-twin-a">
+        <circle cx={78} cy={80} r={52} fill="#FFE89A" />
+        <circle cx={78} cy={80} r={52} fill="none" stroke="#F6C84C" strokeWidth={4} />
+        <circle cx={58} cy={58} r={9} fill="#F6D774" />
+        <circle cx={102} cy={104} r={7} fill="#F6D774" />
+        <circle cx={96} cy={52} r={5} fill="#F6D774" />
+        {/* happy closed eyes ^ ^ */}
+        <path d="M54 80 q8 -10 16 0" stroke="#5B3A1A" strokeWidth={4} fill="none" strokeLinecap="round" />
+        <path d="M86 80 q8 -10 16 0" stroke="#5B3A1A" strokeWidth={4} fill="none" strokeLinecap="round" />
+        <ellipse cx={50} cy={94} rx={8} ry={5} fill="#FFB3B3" opacity={0.8} />
+        <ellipse cx={106} cy={94} rx={8} ry={5} fill="#FFB3B3" opacity={0.8} />
+        <path d="M66 96 q12 14 24 0 z" fill="#7A2E2E" />
+        <path d="M71 101 q7 6 14 0" fill="#FF8FA3" />
+      </g>
+      <g className="tp-twin-b">
+        {/* crescent: a pink circle with a bite taken out */}
+        <path d="M176 30 a34 34 0 1 0 22 60 a28 28 0 1 1 -22 -60 z" fill="#FFC1DC" stroke="#F072A8" strokeWidth={3.5} strokeLinejoin="round" />
+        <circle cx={166} cy={58} r={4.5} fill="#5B1A3A" />
+        <path d="M158 72 q6 3 12 -1" stroke="#5B1A3A" strokeWidth={3} fill="none" strokeLinecap="round" />
+        {/* wink */}
+        <path d="M160 49 l8 4" stroke="#5B1A3A" strokeWidth={3} strokeLinecap="round" />
+        <path d="M164 74 q3 8 7 1" fill="#FF5C8A" />
+        <circle cx={155} cy={66} r={4} fill="#FF8FB8" opacity={0.8} />
+        <path d="M196 26 l3 7 7 3 -7 3 -3 7 -3 -7 -7 -3 7 -3z" fill="#FFF7D6" className="tp-twin-spark" />
+      </g>
+    </svg>
+  );
+}
+
 /** 🔭 Rotatable Sky Telescope Eyepiece Dialog */
 function TelescopeModal({
   aim,
@@ -409,7 +471,7 @@ function TelescopeModal({
             </button>
           ) : (
             <div className="tp-scope-view">
-              <span className="tp-scope-big" aria-hidden="true">{target.icon}</span>
+              {target.id === 'moons' ? <TwinMoons /> : <span className="tp-scope-big" aria-hidden="true">{target.icon}</span>}
               <strong>{target.title}</strong>
             </div>
           )}
@@ -621,6 +683,7 @@ export default function PlanetExplore360({
             scopeTilt={scopeTilt}
             onSpot={handleSpot}
           />
+          <PanoTsu pose={active?.pose || '001-wave'} />
         </div>
         <div className="tp-360-tile">
           <PanoStrip
@@ -632,6 +695,7 @@ export default function PlanetExplore360({
             scopeTilt={scopeTilt}
             onSpot={handleSpot}
           />
+          <PanoTsu pose={active?.pose || '001-wave'} />
         </div>
       </div>
 

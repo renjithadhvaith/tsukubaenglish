@@ -126,6 +126,16 @@
   max-width: 100%;
 }
 .vg-custom-img.is-act { animation: vg-bounce 0.55s cubic-bezier(0.3, 1.5, 0.5, 1); }
+/* 📦 Dec 5 2026: thumbnails always sit fully inside their 4:3 box (tall pictures like the rocket and crane
+   used to grow past the top and bottom of the Pattern Train slots) */
+.vg-art-slot.is-thumb { overflow: visible; }
+.vg-art-slot.is-thumb .vg-custom-img {
+  position: absolute; inset: 6%; margin: auto;
+  width: 88%; height: 88%; max-width: 88%; max-height: 88%;
+  object-fit: contain;
+  filter: drop-shadow(0 4px 6px rgba(15, 23, 42, 0.18));
+}
+.vg-art-slot.is-thumb .vg-art-placeholder { width: 88%; height: 88%; }
 
 /* Vehicle idle + lively action animations */
 .vg-svg .vg-body { animation: vg-idle 1.4s ease-in-out infinite; transform-origin: 50% 85%; }
@@ -354,7 +364,9 @@
 .vgm-pat-slot {
   width: 112px; height: 84px; border-radius: 18px; border: 3px solid #CBD5E1;
   background: #F8FAFC; display: grid; place-items: center; padding: 4px;
+  overflow: hidden; /* the picture never pokes out of its box */
 }
+.vgm-pat-slot > .vg-art-slot, .vgm-pat-slot > .vg-svg { width: 100%; height: 100%; aspect-ratio: auto; }
 .vgm-pat-slot.is-q {
   border-style: dashed; border-color: #2563EB; background: #DBEAFE;
   font-size: 2.2rem; font-weight: 900; color: #1E3A8A;
@@ -401,4 +413,11 @@
 
 @media (prefers-reduced-motion: reduce) {
   .vg-wrap *, .vabc-wrap *, .vgm-wrap * { animation: none !important; transition: none !important; }
+}
+
+/* 🚗💨 Car Track Trail (Dec 5 2026): a see-through layer over Truck Garage and Truck Play; never catches taps */
+.vg-wrap, .vgm-wrap { position: relative; }
+.ctt-layer {
+  position: absolute; inset: 0; width: 100%; height: 100%;
+  pointer-events: none; z-index: 6;
 }

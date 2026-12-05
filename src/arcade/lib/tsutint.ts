@@ -40,7 +40,10 @@ export function tintedSrc(src: string, color: string): Promise<string> {
             a[i] = r + (Math.min(255, tr * sh) - r) * t; a[i + 1] = gg + (Math.min(255, tg * sh) - gg) * t; a[i + 2] = b + (Math.min(255, tb * sh) - b) * t;
           }
           g.putImageData(d, 0, 0);
-          resolve(cv.toDataURL('image/webp', 0.9));
+          /* 🔍 Dec 5 2026: kept lossless (PNG) — the old WebP 0.9 copy added grain to her felt and badge */
+          if (typeof cv.toBlob === 'function' && typeof URL !== 'undefined' && typeof URL.createObjectURL === 'function') {
+            cv.toBlob(b => { try { resolve(b ? URL.createObjectURL(b) : cv.toDataURL('image/png')); } catch { resolve(src); } }, 'image/png');
+          } else resolve(cv.toDataURL('image/png'));
         } catch { resolve(src); }
       };
       img.onerror = () => resolve(src);
