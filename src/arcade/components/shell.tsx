@@ -158,7 +158,7 @@ function SkinPicker() {
     document.addEventListener('pointerdown', away, true); window.addEventListener('keydown', esc);
     return () => { document.removeEventListener('pointerdown', away, true); window.removeEventListener('keydown', esc); };
   }, [open]);
-  const dark = s.theme ? s.theme === 'dark' : !!(typeof window !== 'undefined' && window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches);
+  const dark = s.theme === 'dark';   // light unless chosen (the device's dark mode no longer decides)
   const now = cur === 'plain' ? (dark ? 'dark' : 'light') : cur;
   const pick = (id: string) => {
     if (id === 'light' || id === 'dark') { update({ theme: id }); setSkin('plain'); setCur('plain'); }

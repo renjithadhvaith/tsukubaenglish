@@ -14,8 +14,8 @@ export type SkySettings = {
   phonics: boolean; japanese: boolean; ambient: boolean; volume: number;
   surprises: 'off' | 'normal' | 'often'; tv: boolean; reducedMotion: boolean;
 };
-export const SKY_DEFAULTS: SkySettings = { words: 'unit', phonics: true, japanese: true, ambient: true, volume: 0.9, surprises: 'normal', tv: false, reducedMotion: false };
-const KEY = 'sky.settings';
+export const SKY_DEFAULTS: SkySettings = { words: 'unit', phonics: false, japanese: true, ambient: true, volume: 0.9, surprises: 'normal', tv: false, reducedMotion: false };
+const KEY = 'sky.settings.v2';   // v2 (6 Dec 2026): letter sounds now start off
 
 /** unit words that fit on lanterns: one word, 2–5 letters, letters only (each letter is one lantern) */
 export function lanternWords(pool: Item[]): [string, string][] {
@@ -85,19 +85,20 @@ export function SkyLantern({ ctx }: { ctx: GameCtx }) {
       {panel && L.teacher && <div className="sky-panel" role="dialog" aria-label="Sky Lantern Night settings" data-testid="sky-panel">
         <h3>🏮 Sky Lantern Night · Teacher</h3>
         <fieldset><legend>Words</legend>
-          <label><input type="radio" name="skyw" checked={st.words === 'unit'} onChange={() => save({ words: 'unit' })} /> This unit’s words {unitWords.length < 3 && <em>(only {unitWords.length} short words here: the starter list is used)</em>}</label>
-          <label><input type="radio" name="skyw" checked={st.words === 'starter'} onChange={() => save({ words: 'starter' })} /> Phonics starter words (cat, dog, sun …)</label>
-          <label><input type="radio" name="skyw" checked={st.words === 'free'} onChange={() => save({ words: 'free' })} /> Free play: lanterns and music, no letters</label>
+          <label><input type="radio" name="skyw" checked={st.words === 'unit'} onChange={() => save({ words: 'unit' })} /><span>This unit’s words {unitWords.length < 3 && <em>(only {unitWords.length} short words here: the starter list is used)</em>}</span></label>
+          <label><input type="radio" name="skyw" checked={st.words === 'starter'} onChange={() => save({ words: 'starter' })} /><span>Phonics starter words (cat, dog, sun …)</span></label>
+          <label><input type="radio" name="skyw" checked={st.words === 'free'} onChange={() => save({ words: 'free' })} /><span>Free play: lanterns and music, no letters</span></label>
           <p className="sky-note">{listName}</p>
         </fieldset>
-        <label className="sky-row"><input type="checkbox" checked={st.phonics} onChange={e => save({ phonics: e.target.checked })} /> Letter sounds first: /h/ … /æ/ … /t/ … hat! <small>(words that sound out simply; others are said whole)</small></label>
-        <label className="sky-row"><input type="checkbox" checked={st.japanese} onChange={e => save({ japanese: e.target.checked })} /> Show the Japanese meaning</label>
-        <label className="sky-row"><input type="checkbox" checked={st.ambient} onChange={e => save({ ambient: e.target.checked })} /> Night sounds (crickets, breeze) <small>off = quiet classroom</small></label>
+        <label className="sky-row"><input type="checkbox" checked={st.phonics} onChange={e => save({ phonics: e.target.checked })} /><span>Letter sounds first: /h/ … /æ/ … /t/ … hat! <small>(words that sound out simply; others are said whole)</small></span></label>
+        <label className="sky-row"><input type="checkbox" checked={st.japanese} onChange={e => save({ japanese: e.target.checked })} /><span>Show the Japanese meaning</span></label>
+        <label className="sky-row"><input type="checkbox" checked={st.ambient} onChange={e => save({ ambient: e.target.checked })} /><span>Night sounds (crickets, breeze) <small>off = quiet classroom</small></span></label>
         <label className="sky-row">Volume <input type="range" min={0.2} max={1} step={0.05} value={st.volume} onChange={e => save({ volume: +e.target.value })} /></label>
         <label className="sky-row">Surprises <select value={st.surprises} onChange={e => save({ surprises: e.target.value as SkySettings['surprises'] })}>
-          <option value="off">Off</option><option value="normal">Normal (Tsunagi every 3 words, fireworks every 5)</option><option value="often">Often</option></select></label>
-        <label className="sky-row"><input type="checkbox" checked={st.tv} onChange={e => save({ tv: e.target.checked })} /> TV mode: bigger lanterns and words</label>
-        <label className="sky-row"><input type="checkbox" checked={st.reducedMotion} onChange={e => save({ reducedMotion: e.target.checked })} /> Calmer motion (no twinkling, shooting stars or moons)</label>
+          <option value="off">Off</option><option value="normal">Normal</option><option value="often">Often</option></select></label>
+        <p className="sky-note">Normal: Tsunagi visits every 3 words, fireworks every 5. Often: twice as many.</p>
+        <label className="sky-row"><input type="checkbox" checked={st.tv} onChange={e => save({ tv: e.target.checked })} /><span>TV mode: bigger lanterns and words</span></label>
+        <label className="sky-row"><input type="checkbox" checked={st.reducedMotion} onChange={e => save({ reducedMotion: e.target.checked })} /><span>Calmer motion (no twinkling, shooting stars or moon)</span></label>
         <p className="sky-note">Long-press the sky for a wish lantern with a whole word. Every finger works at once on the TV.</p>
         <button type="button" className="u-btn" onClick={() => setPanel(false)}>Done</button>
       </div>}
@@ -123,7 +124,11 @@ const CSS = `
 .sky-panel h3{ margin:0 0 8px; font-size:16px; }
 .sky-panel fieldset{ border:1px solid var(--u-line, #d8dbe6); border-radius:12px; margin:0 0 8px; padding:6px 10px 8px; }
 .sky-panel legend{ font-weight:700; padding:0 4px; }
-.sky-panel label{ display:flex; gap:8px; align-items:center; flex-wrap:wrap; margin:6px 0; }
+.sky-panel label{ display:flex; gap:10px; align-items:flex-start; flex-wrap:nowrap; margin:8px 0; line-height:1.35; }
+.sky-panel label > input[type=checkbox], .sky-panel label > input[type=radio]{ flex:none; width:20px; height:20px; margin:1px 0 0; }
+.sky-panel label > span{ flex:1 1 auto; min-width:0; }
+.sky-panel label > input[type=range], .sky-panel label > select{ flex:1 1 auto; min-width:0; }
+.sky-panel label.sky-row:has(select), .sky-panel label.sky-row:has(input[type=range]){ align-items:center; }
 .sky-panel small, .sky-panel em{ opacity:.7; font-size:12.5px; }
 .sky-note{ margin:4px 0 8px; font-size:12.5px; opacity:.75; }
 .sky-panel select{ font:inherit; max-width:100%; }

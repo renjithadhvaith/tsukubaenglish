@@ -24,7 +24,9 @@ const PRE = 80; /* ms of the silent gap played before a clip (covers mp3 decoder
 const POST = 120;
 const MAX_PACKS = 4; /* decoded packs kept in memory (per voice; each ≈ 7 MB) */
 const MAX_RAW = 24; /* v30: downloaded (still compressed) packs kept too (each ≈ 0.5 MB), so a pack is downloaded once, not again and again */
-const WAIT_MS = 2500; /* a pack slower than this: the tablet voice speaks this time */
+/* a pack slower than this: the tablet voice speaks this time. 6 Dec 2026: 2.5 s → 6 s, because on iPad (school Wi-Fi + slower decoding)
+   the iPad's own voice kept cutting in for words the American voice has. */
+export const WAIT_MS = 6000;
 
 type VState = { id: PackId; base: string; idx: Index | null; state: 'idle' | 'loading' | 'ok' | 'none'; p: Promise<Index | null> | null;
   bufs: Map<number, AudioBuffer>; order: number[]; pending: Map<number, Promise<AudioBuffer | null>>;
@@ -289,6 +291,17 @@ export function vpPlay(text: string, _rate: number = PRONUNCIATION_RATE, h: VHan
   const vs = chain(); if (!vs.length) return false;
   if (vs.some(v => v.state === 'idle')) vs.forEach(v => { void loadVoiceIndex(v.id); });
   const k = vkey(text); if (!k) return false;
+  /* the list is still loading (the first taps after opening): wait for it, rather than letting the tablet voice speak */
+  const nat = V.natural;
+  if (!pick(text) && (nat.state === 'idle' || nat.state === 'loading') && nat.p) {
+    const my = ++tok; loadingTok = my; const t0 = Date.now();
+    void nat.p.then(() => {
+      if (my !== tok) return;
+      loadingTok = 0;
+      if (Date.now() - t0 > WAIT_MS || !vpPlayNow(text, h)) { if (h.onFail) h.onFail(); }
+    });
+    return true;
+  }
   return vpPlayNow(text, h);
 }
 function vpPlayNow(text: string, h: VHandlers): boolean {
@@ -335,5 +348,11 @@ function begin(buf: AudioBuffer, L: Line, text: string, my: number, h: VHandlers
     } catch { if (h.onFail) h.onFail(); }
   };
   if (c.state === 'running') go();
-  else c.resume().then(go).catch(() => { if (my === tok && h.onFail) h.onFail(); });
+  else {
+    /* iPad: a context "interrupted" by another app can leave resume() pending for ever, so the word was silent; give it 1.5 s */
+    let settled = false;
+    const fail = () => { if (settled) return; settled = true; if (my === tok && h.onFail) h.onFail(); };
+    const t = window.setTimeout(() => { if (c.state === 'running') { settled = true; go(); } else fail(); }, 1500);
+    c.resume().then(() => { if (settled) return; settled = true; clearTimeout(t); go(); }).catch(() => { clearTimeout(t); fail(); });
+  }
 }

@@ -1,4 +1,4 @@
-import { PRONUNCIATION_RATE, vpBusy, vpHas, vpPlay, vpStop, vpWords } from './voicepack';
+import { PRONUNCIATION_RATE, vpBusy, vpHas, vpPlay, vpStop, vpWords, WAIT_MS } from './voicepack';
 import { toPlainSpeech } from './pronounce';
 
 export { PRONUNCIATION_RATE };
@@ -141,7 +141,7 @@ function startSpeak(text: string, h?: LineHandlers) {
     try { h?.onEnd?.(); } finally { drainQueue(); }
   };
   const words = String(text).trim().split(/\s+/).filter(Boolean).length;
-  guardTimer = window.setTimeout(onDone, Math.max(2600, 1200 + words * 450));
+  guardTimer = window.setTimeout(onDone, Math.max(WAIT_MS + 1500, 1200 + words * 450));   // long enough for a slow pack (iPad)
   const handlers = {
     onFail: () => tts(text, { ...(h?.onWord ? { onWord: h.onWord } : {}), onEnd: onDone }),
     ...(h && h.onWord ? { onWord: h.onWord } : {}),

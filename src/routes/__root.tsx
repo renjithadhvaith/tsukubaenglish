@@ -120,8 +120,10 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
 
 function RootShell({ children }: { children: ReactNode }) {
   return (
-    <html lang="en" suppressHydrationWarning>
+    <html lang="en" data-theme="light" suppressHydrationWarning>
       <head>
+        {/* Light unless the teacher chose Dark in the menu (6 Dec 2026: an iPad set to dark mode made the whole hub dark). Runs before paint. */}
+        <script dangerouslySetInnerHTML={{ __html: "try{var s=JSON.parse(localStorage.getItem('unitarcade.settings')||'{}');document.documentElement.setAttribute('data-theme',s.theme==='dark'?'dark':'light')}catch(e){}" }} />
         <HeadContent />
       </head>
       <body>
