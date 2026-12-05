@@ -16,8 +16,12 @@ import {
 } from './vehicleAudio';
 import './vehicleworld.css';
 import { CarTrackTrail } from './CarTrackTrail';
+import { CatchTheTruck, StopAndGo, TunnelGuess } from './MovingTruckGames';
 
 export type MiniGameMode =
+  | 'catch'
+  | 'stopgo'
+  | 'tunnel'
   | 'count'
   | 'shadow'
   | 'pattern'
@@ -28,6 +32,9 @@ export type MiniGameMode =
   | 'odd';
 
 const MODES: { id: MiniGameMode; label: string; emoji: string }[] = [
+  { id: 'catch', emoji: '🛣️', label: 'Catch the Truck' },
+  { id: 'stopgo', emoji: '🚦', label: 'Stop & Go' },
+  { id: 'tunnel', emoji: '🕳️', label: 'Tunnel Guess' },
   { id: 'count', emoji: '🔢', label: 'Count Trucks' },
   { id: 'shadow', emoji: '🔍', label: 'Shadow Match' },
   { id: 'pattern', emoji: '🚂', label: 'Pattern Train' },
@@ -323,6 +330,11 @@ export function VehicleGames() {
 
       {/* Main Activity Card */}
       <div className="vgm-board">
+        {/* 🛣️ Moving-truck games (Dec 5 2026) */}
+        {mode === 'catch' && <CatchTheTruck seed={seed} onWin={(t, id) => celebrate(t, id)} />}
+        {mode === 'stopgo' && <StopAndGo seed={seed} onWin={(t, id) => celebrate(t, id)} />}
+        {mode === 'tunnel' && <TunnelGuess seed={seed} onWin={(t, id) => celebrate(t, id)} />}
+
         {mode === 'count' && (
           <>
             <div className="vgm-prompt">
@@ -573,7 +585,7 @@ export function VehicleGames() {
 
         {status !== 'idle' && (
           <div className={`vgm-fb${status === 'win' ? ' is-win' : ''}`} role="status" aria-live="polite">
-            {status === 'win' ? `🌟 Awesome! ${activeAnswerName}!` : '💛 Good try! Tap another one!'}
+            {status === 'win' ? (mode === 'catch' || mode === 'stopgo' || mode === 'tunnel' ? '🌟 Awesome! ⭐ +1' : `🌟 Awesome! ${activeAnswerName}!`) : '💛 Good try! Tap another one!'}
           </div>
         )}
       </div>

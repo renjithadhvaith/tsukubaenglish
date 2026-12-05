@@ -421,3 +421,70 @@
   position: absolute; inset: 0; width: 100%; height: 100%;
   pointer-events: none; z-index: 6;
 }
+
+/* 🛣️ Moving-truck games (Dec 5 2026): Catch the Truck, Stop & Go, Tunnel Guess */
+.mtg-road {
+  position: relative; width: min(100%, 720px); height: clamp(220px, 34vw, 290px);
+  border-radius: 22px; overflow: hidden; border: 3px solid #16203F;
+  background: linear-gradient(#BFE6FF 0%, #E8F7FF 55%, #8BD17C 55%);
+  background-size: cover; background-position: center bottom;
+}
+.mtg-road.has-pic { background-color: #BFE6FF; background-position: center 30%; }
+.mtg-drawn > span { position: absolute; display: block; }
+.mtg-sun { width: 54px; height: 54px; border-radius: 50%; background: #FDE047; top: 14px; right: 26px; box-shadow: 0 0 0 10px rgba(253, 224, 71, 0.3); }
+.mtg-cloud { width: 90px; height: 30px; border-radius: 30px; background: #fff; top: 30px; opacity: 0.95; }
+.mtg-cloud.c1 { left: 12%; } .mtg-cloud.c2 { left: 52%; top: 52px; width: 70px; }
+.mtg-hill { bottom: 28%; width: 60%; height: 40%; border-radius: 50% 50% 0 0; background: #6CC46B; }
+.mtg-hill.h1 { left: -10%; } .mtg-hill.h2 { right: -15%; background: #5DB65F; height: 34%; }
+.mtg-asphalt { left: 0; right: 0; bottom: 0; height: 30%; background: #6B7280; border-top: 6px solid #A3A3A3; }
+.mtg-lines { position: absolute; left: 0; right: 0; top: 46%; height: 6px; background: repeating-linear-gradient(90deg, #FDE047 0 34px, transparent 34px 64px); }
+/* cars sit on the road; the picture road has its lane near the bottom too */
+.mtg-car, .mtg-mover { position: absolute; bottom: 4%; width: clamp(110px, 20vw, 150px); }
+.mtg-car {
+  left: -170px; padding: 0; border: 0; background: transparent; cursor: pointer;
+  animation: mtg-drive 9s linear infinite; touch-action: manipulation;
+}
+.mtg-car:focus-visible { outline: 4px solid #2563EB; outline-offset: 2px; border-radius: 16px; }
+@keyframes mtg-drive { from { left: -170px; } to { left: calc(100% + 20px); } }
+.mtg-car.is-caught { animation-play-state: paused; filter: drop-shadow(0 0 12px #FDE047); transform: scale(1.12); transition: transform 0.2s ease; }
+.mtg-car.is-gone { opacity: 0.35; }
+.mtg-car.is-nope { animation-play-state: paused; }
+.mtg-car.is-nope .vg-art-slot { animation: vgm-wobble 0.35s ease 2; }
+.mtg-car .vg-art-slot, .mtg-mover .vg-art-slot { animation: mtg-bump 0.5s ease-in-out infinite; }
+@keyframes mtg-bump { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-3px); } }
+/* Stop & Go */
+.mtg-mover { left: 0; transform: translateX(-10%); transition: left 0.05s linear; pointer-events: none; }
+.mtg-mover:not(.is-going) .vg-art-slot { animation: none; }
+.mtg-house { position: absolute; right: 1%; bottom: 14%; width: clamp(90px, 18vw, 140px); }
+.mtg-house img { width: 100%; display: block; }
+.mtg-house-drawn { font-size: clamp(64px, 12vw, 96px); line-height: 1; display: block; text-align: center; }
+.mtg-crossing { position: absolute; left: 52%; bottom: 0; width: 46px; height: 30%; background: repeating-linear-gradient(0deg, #fff 0 10px, transparent 10px 20px); opacity: 0.85; }
+.mtg-ducks { position: absolute; left: 50%; bottom: 22%; display: flex; gap: 2px; font-size: clamp(26px, 5vw, 38px); }
+.mtg-ducks.is-crossing { animation: mtg-ducks 3.2s linear forwards; }
+@keyframes mtg-ducks { from { transform: translateY(0); } to { transform: translateY(70%); opacity: 0; } }
+.mtg-ducks span { display: inline-block; animation: mtg-waddle 0.4s ease-in-out infinite alternate; }
+@keyframes mtg-waddle { from { transform: rotate(-8deg); } to { transform: rotate(8deg); } }
+.mtg-light {
+  position: absolute; left: 12px; top: 12px; width: 58px; padding: 8px 0; border-radius: 16px;
+  background: #1F2937; border: 3px solid #0B1220; display: flex; flex-direction: column; align-items: center; gap: 6px;
+  cursor: pointer; box-shadow: 0 5px 0 #0B1220;
+}
+.mtg-light:active { transform: translateY(3px); box-shadow: 0 2px 0 #0B1220; }
+.mtg-light span { width: 36px; height: 36px; border-radius: 50%; background: #374151; transition: background 0.15s ease, box-shadow 0.15s ease; }
+.mtg-light.is-red .l-red { background: #EF4444; box-shadow: 0 0 16px #EF4444; }
+.mtg-light.is-yellow .l-yellow { background: #FACC15; box-shadow: 0 0 16px #FACC15; }
+.mtg-light.is-green .l-green { background: #22C55E; box-shadow: 0 0 16px #22C55E; }
+/* Tunnel Guess */
+.mtg-tunnel-hill { position: absolute; left: 50%; bottom: 6%; transform: translateX(-50%); width: clamp(200px, 42vw, 300px); }
+.mtg-tunnel-hill img { width: 100%; display: block; }
+.mtg-tunnel-drawn { display: block; height: clamp(150px, 24vw, 200px); border-radius: 50% 50% 0 0; background: #4FAF5A; position: relative; }
+.mtg-arch { position: absolute; left: 50%; bottom: 0; transform: translateX(-50%); width: 46%; height: 58%; border-radius: 50% 50% 0 0; background: #1F2937; border: 8px solid #A8A29E; border-bottom: 0; }
+.mtg-notes { position: absolute; left: 50%; top: 18%; font-size: 34px; animation: mtg-notes 1.2s ease-in-out infinite; }
+@keyframes mtg-notes { 0%, 100% { transform: translate(-50%, 0) rotate(-10deg); opacity: 0.5; } 50% { transform: translate(-50%, -12px) rotate(10deg); opacity: 1; } }
+.mtg-mover.is-out { left: auto; animation: mtg-out 1.4s ease-out forwards; }
+@keyframes mtg-out { from { left: 45%; opacity: 0; } 20% { opacity: 1; } to { left: 72%; opacity: 1; } }
+.mtg-listen { position: absolute; left: 10px; top: 10px; min-height: 40px; }
+@media (prefers-reduced-motion: reduce) {
+  .mtg-car { animation-duration: 16s; }
+  .mtg-car .vg-art-slot, .mtg-mover .vg-art-slot, .mtg-ducks span, .mtg-notes { animation: none; }
+}
