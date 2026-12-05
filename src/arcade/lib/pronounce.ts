@@ -46,6 +46,8 @@ function interjection(core: string): string | null {
 /** sound words that are real English words. misaki already reads a known word in CAPITALS as the word, only with extra
     stress, so this is a light touch: an even "Meow!" for new lines and for the tablet voice (some tablets spell capitals).
     It never needs existing audio to be remade (see needsRedo). */
+/** words on the games' big buttons, written in capitals in the lines (Tap GO!, Tap STOP!) */
+const BUTTON_WORDS = new Set(['GO', 'STOP']);
 const SOUND_WORDS = new Set(('meow woof moo oink quack ribbit tweet baa neigh roar buzz hiss purr growl hoot cluck squeak ' +
   'boing splat splash pop bang boom crash ding dong beep honk achoo yum wow yay oops ouch zoom knock tick tock munch crunch ' +
   'ha haha hahaha hahahaha hehehe heehee hohoho hooray whoosh thud bonk zap').split(' '));
@@ -104,8 +106,9 @@ function plainRules(ts: Tok[]) {
     if (t.core === 'Mt' && t.trail.startsWith('.') && !ELLIPSIS.test(t.trail) && next && /^[A-Z]/.test(next.lead + next.core)) {
       t.core = 'Mount'; t.trail = t.trail.slice(1);
     }
-    /* MEOW! → Meow!  (USA, UFO… are not sound words and stay as they are) */
-    if (t.core.length >= 2 && t.core === t.core.toUpperCase() && SOUND_WORDS.has(t.core.toLowerCase())) {
+    /* MEOW! → Meow!  (USA, UFO… are not sound words and stay as they are). Tap GO! → Tap go!: Kokoro spelled a
+       capital GO as the letters "G. O." (Dec 2026 Whisper check), so button words in capitals are said as words. */
+    if (t.core.length >= 2 && t.core === t.core.toUpperCase() && (SOUND_WORDS.has(t.core.toLowerCase()) || BUTTON_WORDS.has(t.core))) {
       const w = t.core.toLowerCase();
       t.core = sentenceStart(ts, i) ? w.charAt(0).toUpperCase() + w.slice(1) : w;
     }

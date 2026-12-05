@@ -127,3 +127,11 @@ describe('letters read one by one (P.E. was read as “pea”)', () => {
     expect(toPlainSpeech('I like P.E.')).toBe('I like P.E.');
   });
 });
+
+describe('button words in capitals (Dec 2026 Whisper check)', () => {
+  it('says GO as a word, not the letters G. O.', () => {
+    expect(toSpeech('Help the Dump Truck get home! Tap GO!')).toBe('Help the Dump Truck get home! Tap go!');
+    expect(toSpeech('GO!')).toBe('Go!');
+    expect(toSpeech('Tap STOP!')).toBe('Tap stop!');
+  });
+});
