@@ -80,13 +80,14 @@ type ColorRound = {
   others: [VehicleId, VehicleId];
 };
 
-const COLOR_ROUNDS: ColorRound[] = [
+export const COLOR_ROUNDS: ColorRound[] = [
   { colorName: 'Red', ja: 'あか', hex: '#DC2626', bg: '#FEE2E2', match: 'fire-truck', others: ['school-bus', 'garbage-truck'] },
-  { colorName: 'Yellow', ja: 'きいろ', hex: '#EAB308', bg: '#FEF9C3', match: 'school-bus', others: ['police-car', 'monster-truck'] },
+  { colorName: 'Yellow', ja: 'きいろ', hex: '#EAB308', bg: '#FEF9C3', match: 'school-bus', others: ['police-car', 'fire-truck'] },
   { colorName: 'Blue', ja: 'あお', hex: '#0284C7', bg: '#E0F2FE', match: 'police-car', others: ['dump-truck', 'fire-truck'] },
   { colorName: 'Green', ja: 'みどり', hex: '#16A34A', bg: '#DCFCE7', match: 'garbage-truck', others: ['ambulance', 'bulldozer'] },
-  { colorName: 'Purple', ja: 'むらさき', hex: '#9333EA', bg: '#F3E8FF', match: 'monster-truck', others: ['tow-truck', 'crane'] },
-  { colorName: 'Orange', ja: 'オレンジ', hex: '#EA580C', bg: '#FFEDD5', match: 'crane', others: ['police-car', 'train'] },
+  /* Dec 2026: the Monster Truck picture is orange now (it used to be purple), and no vehicle is purple any more */
+  { colorName: 'Orange', ja: 'オレンジ', hex: '#EA580C', bg: '#FFEDD5', match: 'monster-truck', others: ['police-car', 'garbage-truck'] },
+  { colorName: 'White', ja: 'しろ', hex: '#94A3B8', bg: '#F8FAFC', match: 'ambulance', others: ['fire-truck', 'garbage-truck'] },
 ];
 
 type OddRound = {

@@ -130,3 +130,15 @@ describe('🚛 Little Explorer World — VehicleGarage & VehicleGames', () => {
     expect(document.querySelector('.vgm-odd-banner')).toBeTruthy();
   });
 });
+
+describe('Color Garage colours match the pictures (Dec 2026)', () => {
+  it('tags the Monster Truck orange, not purple, and gives each round one right answer', async () => {
+    const { COLOR_ROUNDS } = await import('./VehicleGames');
+    expect(COLOR_ROUNDS.find((r) => r.match === 'monster-truck')?.colorName).toBe('Orange');
+    expect(COLOR_ROUNDS.some((r) => r.colorName === 'Purple')).toBe(false);
+    for (const r of COLOR_ROUNDS) expect(r.others).not.toContain(r.match);
+    /* orange vehicles never sit beside the orange answer (crane, dump truck, bulldozer, excavator, helicopter, school bus) */
+    const orange = COLOR_ROUNDS.find((r) => r.colorName === 'Orange')!;
+    expect(orange.others.some((o) => ['crane', 'dump-truck', 'bulldozer', 'excavator', 'helicopter', 'school-bus'].includes(o))).toBe(false);
+  });
+});

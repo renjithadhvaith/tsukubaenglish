@@ -526,11 +526,3 @@
 .mtg-wash.is-clean { animation: mtg-shine 0.8s ease 2; }
 @keyframes mtg-shine { 50% { filter: brightness(1.15) saturate(1.2); } }
 .mtg-sparkle { position: absolute; right: 14%; top: 10%; font-size: 48px; animation: mtg-notes 1s ease-in-out infinite; }
-
-/* 🔄 Vehicle 360 (Dec 5 2026) */
-.v360 { position: relative; width: min(78%, 440px); margin: 0 auto; cursor: grab; touch-action: pan-y; user-select: none; z-index: 2; }
-.v360:active { cursor: grabbing; }
-.v360-pic { width: 100%; background-repeat: no-repeat; filter: drop-shadow(0 10px 16px rgba(15, 23, 42, 0.22)); }
-.v360-hint { position: absolute; left: 50%; bottom: -6px; transform: translateX(-50%); padding: 2px 10px; border-radius: 999px; background: rgba(255, 255, 255, 0.85); font-size: 0.8rem; font-weight: 800; color: #16203F; white-space: nowrap; }
-.vg-big-btn.vg-spin { background: #EDE9FE; color: #4C1D95; }
-.vg-big-btn.vg-spin.is-on { background: #7C3AED; color: #fff; }

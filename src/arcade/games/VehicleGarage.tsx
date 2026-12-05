@@ -18,7 +18,6 @@ import {
 } from './vehicleSprites';
 import './vehicleworld.css';
 import { CarTrackTrail } from './CarTrackTrail';
-import { Vehicle360, useHasSpin } from './Vehicle360';
 
 export type VehicleSpec = {
   id: VehicleId;
@@ -37,7 +36,7 @@ export const VEHICLES: VehicleSpec[] = [
   { id: 'fire-truck', name: 'Fire Truck', ja: 'しょうぼうしゃ', emoji: '🚒', soundWord: 'Woo-ooo! Splash!', color: '#DC2626', bg: '#FEE2E2', motion: 'drive' },
   { id: 'ambulance', name: 'Ambulance', ja: 'きゅうきゅうしゃ', emoji: '🚑', soundWord: 'Wee-ooo! Wee-ooo!', color: '#EF4444', bg: '#FEE2E2', motion: 'drive' },
   { id: 'police-car', name: 'Police Car', ja: 'パトカー', emoji: '🚓', soundWord: 'Whoop! Whoop!', color: '#2563EB', bg: '#DBEAFE', motion: 'drive' },
-  { id: 'monster-truck', name: 'Monster Truck', ja: 'モンスタートラック', emoji: '🚙', soundWord: 'VROOOOM! Jump!', color: '#9333EA', bg: '#F3E8FF', motion: 'drive' },
+  { id: 'monster-truck', name: 'Monster Truck', ja: 'モンスタートラック', emoji: '🚙', soundWord: 'VROOOOM! Jump!', color: '#EA580C', bg: '#FFEDD5', motion: 'drive' },
   { id: 'excavator', name: 'Excavator', ja: 'ショベルカー', emoji: '🦾', soundWord: 'Dig dig! Scoop!', color: '#D97706', bg: '#FEF3C7', motion: 'drive' },
   { id: 'crane', name: 'Crane', ja: 'クレーンしゃ', emoji: '🏗️', soundWord: 'Up, up, up!', color: '#EA580C', bg: '#FFEDD5', motion: 'drive' },
   { id: 'tow-truck', name: 'Tow Truck', ja: 'レッカーしゃ', emoji: '🛻', soundWord: 'Honk honk! Pull!', color: '#059669', bg: '#D1FAE5', motion: 'drive' },
@@ -222,7 +221,7 @@ function CartoonVehicleSvg({
       {id === 'monster-truck' && (
         <g className="vg-body vg-monster-jump">
           <path d="M108 128 V150 M252 128 V150" stroke="#FACC15" strokeWidth="10" strokeDasharray="6 4" />
-          <path d="M68 126 V90 H136 L166 56 H244 L268 88 H302 V126 Z" fill="#9333EA" stroke="#1E293B" strokeWidth="6" strokeLinejoin="round" />
+          <path d="M68 126 V90 H136 L166 56 H244 L268 88 H302 V126 Z" fill="#F97316" stroke="#1E293B" strokeWidth="6" strokeLinejoin="round" />
           <path d="M168 68 H236 L252 90 H154 Z" fill="#BAE6FD" stroke="#1E293B" strokeWidth="5" />
           <path d="M84 114 L118 98 L112 110 L146 98 L116 118 L122 108 Z" fill="#FACC15" />
           <g className="vg-wheel" style={{ transformOrigin: '108px 158px' }}><circle cx="108" cy="158" r="38" fill="#1E293B" stroke="#0F172A" strokeWidth="6" strokeDasharray="14 6" /><circle cx="108" cy="158" r="17" fill="#FACC15" /><circle cx="108" cy="158" r="7" fill="#1E293B" /></g>
@@ -386,8 +385,6 @@ export function VehicleGarage() {
   const zoomTimer = useRef<number | null>(null);
 
   const cur = requiredAt(VEHICLES, idx);
-  const [spin, setSpin] = useState(false); /* 🔄 360° view (Dec 5 2026) */
-  const hasSpin = useHasSpin(cur.id);
 
   useEffect(() => {
     if (artMode === 'studio' && loadedSpriteUrls.has(VEHICLE_SPRITES[cur.id])) {
@@ -499,11 +496,8 @@ export function VehicleGarage() {
           {curTrack ? `${curTrack.emoji} ${curTrack.label}` : '🎵 Music'}
         </button>
 
-        {/* 🔄 360°: the vehicle turns all the way round (drag to turn) */}
-        {spin && hasSpin && <Vehicle360 id={cur.id} name={cur.name} />}
-
         {/* Giant tappable vehicle — drives, flies, or blasts off when clicked! */}
-        {!(spin && hasSpin) && <button
+        <button
           type="button"
           className={`vg-car-btn${zooming ? ' is-zoom' : ''}${moveClass}`}
           onClick={() => triggerAction(cur)}
@@ -524,7 +518,7 @@ export function VehicleGarage() {
               <span>⭐</span><span>✨</span><span>🌟</span><span>🎶</span>
             </span>
           )}
-        </button>}
+        </button>
 
         {/* Big friendly title & sound word */}
         <div className="vg-label">
@@ -539,17 +533,6 @@ export function VehicleGarage() {
           <button type="button" className="vg-big-btn vg-honk" onClick={() => triggerAction(cur)}>
             🔊 {cur.soundWord}
           </button>
-          {hasSpin && (
-            <button
-              type="button"
-              data-testid="vg-spin-btn"
-              className={`vg-big-btn vg-spin${spin ? ' is-on' : ''}`}
-              onClick={() => setSpin((v) => !v)}
-              aria-pressed={spin}
-            >
-              🔄 360°
-            </button>
-          )}
           <button type="button" className="vg-big-btn vg-go" onClick={driveNext}>
             💨 Drive Next ▶
           </button>

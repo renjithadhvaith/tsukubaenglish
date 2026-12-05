@@ -30,7 +30,7 @@ export const ABC_ITEMS: AbcItem[] = [
   { l: 'J', word: 'Jeep', ja: 'ジープ', emoji: '🚙', color: '#059669' },
   { l: 'K', word: 'Kangaroo', ja: 'カンガルー', emoji: '🦘', color: '#B45309' },
   { l: 'L', word: 'Lion', ja: 'ライオン', emoji: '🦁', color: '#D97706', thumb: EXPLORER_SPRITES.lion, hero: EXPLORER_SPRITES.lion },
-  { l: 'M', word: 'Monster Truck', ja: 'モンスタートラック', emoji: '🚙', color: '#9333EA', thumb: VEHICLE_THUMBS['monster-truck'], hero: VEHICLE_SPRITES['monster-truck'] },
+  { l: 'M', word: 'Monster Truck', ja: 'モンスタートラック', emoji: '🚙', color: '#EA580C', thumb: VEHICLE_THUMBS['monster-truck'], hero: VEHICLE_SPRITES['monster-truck'] },
   { l: 'N', word: 'Night Star', ja: 'ほし', emoji: '⭐', color: '#4F46E5', thumb: EXPLORER_SPRITES.star, hero: EXPLORER_SPRITES.star },
   { l: 'O', word: 'Octopus', ja: 'たこ', emoji: '🐙', color: '#E11D48' },
   { l: 'P', word: 'Police Car', ja: 'パトカー', emoji: '🚓', color: '#2563EB', thumb: VEHICLE_THUMBS['police-car'], hero: VEHICLE_SPRITES['police-car'] },
