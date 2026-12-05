@@ -32,6 +32,13 @@ jobs:
           node-version: 22
       - name: Merge all voice lines
         run: node scripts/voice-merge.mjs
+      # 5 Dec 2026: the click trims are tied to pack number + offset, so they went stale when packs were added
+      # (all 398 stopped working). Rebuild them every time the voice list changes.
+      - name: Rebuild the click trims
+        run: |
+          sudo apt-get update -qq && sudo apt-get install -y -qq ffmpeg >/dev/null
+          pip install -q numpy
+          python3 scripts/voice-trims.py
       - name: Save the repaired list
         run: |
           git config user.name "voice-list-bot"
@@ -47,7 +54,7 @@ jobs:
             if git push origin HEAD:main; then echo "✅ Saved."; exit 0; fi
             echo "Someone uploaded meanwhile — pulling their files in and trying again ($try/5)…"
             sleep $((try * 5))
-            git pull --rebase origin main || { git rebase --abort; git reset --hard origin/main; node scripts/voice-merge.mjs; git add -A; git commit -m "🎙️ Voice list repair: merge all voice lines" || exit 0; }
+            git pull --rebase origin main || { git rebase --abort; git reset --hard origin/main; node scripts/voice-merge.mjs; python3 scripts/voice-trims.py; git add -A; git commit -m "🎙️ Voice list repair: merge all voice lines" || exit 0; }
           done
           echo "Could not save after 5 tries. Use Actions → Voice list repair → Run workflow."
           exit 1

@@ -460,8 +460,17 @@ function clip(buf, delay, level) {                       // the app's own Americ
   src.connect(g); g.connect(dry); const sendR = ac.createGain(); sendR.gain.value = 0.12; g.connect(sendR); sendR.connect(bus);
   src.start(ac.currentTime + (delay || 0)); return buf.duration;
 }
+/* one voice at a time: a word that finishes while another is being sounded out waits its turn (its lanterns hold and glow),
+   so sounds never pile up. Bells are music and may overlap; voices queue. voiceFree is in sky time (T). */
+let voiceFree = 0;
+const GAP = 0.35;
+const nextVoice = (delay) => Math.max(delay || 0, voiceFree - T + GAP);
+function sayLine(buf, delay, level) {                   // a whole line (praise) in the queue; returns when it starts
+  const t = nextVoice(delay); if (!buf) return t;
+  clip(buf, t, level); voiceFree = T + t + buf.duration; return t;
+}
 function say(word, delay, g, wholeOnly) {
-  let t = delay || 0;
+  let t = nextVoice(delay);
   if (soundMode && !wholeOnly && decodable(word) && [...word].every(ch => PH[SOUND_OF[ch] || ch])) {
     [...word].forEach((ch, i) => {                       // each lantern lights up as its sound is said
       const d = PH[SOUND_OF[ch] || ch]; clip(d, t, 0.95);
@@ -471,9 +480,24 @@ function say(word, delay, g, wholeOnly) {
     t += 0.25;                                           // a breath, then the blended word
   }
   clip(VOICE[word], t, 1.1);
+  voiceFree = T + t + (VOICE[word] ? VOICE[word].duration : 0.7);
   return t;
 }
 let PH = {};
+/** what Tsunagi says when she visits: a different line each time (all in the app's voice pack), never the same twice running */
+const PRAISE = [['well done everyone', 'Well done, everyone!'], ['great job everyone', 'Great job, everyone!'], ['good job everyone', 'Good job, everyone!'],
+  ['wonderful', 'Wonderful!'], ['fantastic', 'Fantastic!'], ['brilliant', 'Brilliant!'], ['excellent', 'Excellent!'], ['you did it', 'You did it!'],
+  ['way to go', 'Way to go!'], ['beautiful', 'Beautiful!'], ['superb', 'Superb!'], ['terrific', 'Terrific!'], ['keep going', 'Keep going!'],
+  ['marvelous', 'Marvelous!'], ['outstanding', 'Outstanding!'], ['splendid', 'Splendid!'], ['awesome', 'Awesome!'], ['perfect', 'Perfect!'],
+  ['nice work', 'Nice work!'], ['incredible', 'Incredible!']];
+let praiseDeck = [], lastPraise = '';
+function nextPraise() {
+  for (let n = 0; n < PRAISE.length * 2; n++) {
+    if (!praiseDeck.length) praiseDeck = shuffle(PRAISE.slice());
+    const p = praiseDeck.pop(); if (p[0] !== lastPraise && (VOICE[p[0]] || !ac)) { lastPraise = p[0]; return p; }
+  }
+  return PRAISE[1];
+}
 /** a word's clip: the app's own voice pack (OPT.getWord), or a file beside the page */
 function loadWord(key, text) {
   if (!ac || VOICE[key]) return;
@@ -517,7 +541,7 @@ function audio() {
   dry = comp;
   for (const ph of 'aeioubdfghkmnpstx') fetch(`${OPT.base}voice/phonics/${ph}.mp3`).then(r => r.arrayBuffer()).then(b => ac.decodeAudioData(b)).then(buf => { PH[ph] = buf; }).catch(() => {});
   for (const [w] of WORDS) loadWord(w);
-  loadWord('amazing', 'Amazing!'); loadWord('great-job-everyone', 'Great job everyone!');
+  loadWord('amazing', 'Amazing!'); for (const [k, txt] of PRAISE) loadWord(k, txt);
   noiseBuf = ac.createBuffer(1, ac.sampleRate * 2, ac.sampleRate); const nd = noiseBuf.getChannelData(0); for (let i = 0; i < nd.length; i++) nd[i] = Math.random() * 2 - 1;
   ambBus = ac.createGain(); ambBus.gain.value = 0; ambBus.connect(bus);
   ambient();
@@ -904,7 +928,7 @@ function stepFireworks(dt) {
       for (const [px, py] of pts) fwP.push({ x: cx, y: cy, tx: cx + px, ty: cy + py, t0: T, life: 4.2, col: FWC[(Math.random() * 3) | 0], size: rnd(3, 5) * K, word: true });
       for (let i = 0; i < 40; i++) { const a = rnd(0, 6.28), v = rnd(80, 260) * K; fwP.push({ x: cx, y: cy, vx: Math.cos(a) * v, vy: Math.sin(a) * v, life: rnd(0.8, 1.4), col: '#fff3d6', size: 3 * K }); }
       thump(0.22); [0, 2, 4, 7].forEach((k, i) => bell(cx, cy, 0.16, 0, NOTES[Math.min(NOTES.length - 1, k + 3)], 0.05 + i * 0.12));
-      clip(VOICE['amazing'], 1.1, 1.0); fw.done = true;
+      sayLine(VOICE['amazing'], 1.1, 1.0); fw.done = true;
     }
     if (fw.done && t > 9) fw = null;
   }
@@ -952,13 +976,16 @@ function drawVisitor() {
   if (!visitor || T < visitor.t0 || !ART.tsu) return;
   if (tsuStars === null) tsuStars = traceTsunagi(ART.tsu) || false;
   if (!tsuStars) { visitor = null; return; }
-  const t = T - visitor.t0, D = 11; if (t > D) { visitor = null; return; }
+  const t = T - visitor.t0, D = visitor.lineAt ? Math.max(11, visitor.lineAt - visitor.t0 + 4.5) : 11; if (t > D) { visitor = null; return; }   // she stays until her words are said
   const size = clamp(Math.min(W, H) * 0.3, 140, 320);
-  if (!visitor.x) { visitor.x = (Math.random() < 0.5 ? 0.24 : 0.76) * W; visitor.y = MTN.y ? Math.min(H * 0.34, MTN.y - size * 0.35) : H * 0.3; }
+  if (!visitor.x) {                                       // the emptier side of the sky, away from the star pictures
+    const busy = (side) => blooms.filter(b => (b.cx < W / 2) === side).length + lanterns.filter(l => (l.x < W / 2) === side).length * 0.3;
+    const leftSide = busy(true) === busy(false) ? Math.random() < 0.5 : busy(true) < busy(false);
+    visitor.x = (leftSide ? 0.2 : 0.8) * W; visitor.y = MTN.y ? Math.min(H * 0.34, MTN.y - size * 0.35) : H * 0.3; }
   const cx = visitor.x, cy = visitor.y + Math.sin(t * 0.8) * 4 * K, fade = clamp((D - t) / 2, 0, 1);
   const P = (p) => [cx + p[0] * size, cy + p[1] * size];
   const all = [...tsuStars.ring, ...tsuStars.inner], nR = tsuStars.ring.length;
-  if (!visitor.said && t > 3.2) { visitor.said = true; clip(VOICE['great-job-everyone'], 0, 1.0); bell(cx, cy, 0.12, -0.3, NOTES[7]); bell(cx, cy, 0.12, -0.3, NOTES[9], 0.12); bell(cx, cy, 0.1, -0.3, NOTES[11] || NOTES[9], 0.26); }
+  if (!visitor.said && t > 3.2) { visitor.said = true; const pr = nextPraise(); visitor.line = pr[1]; visitor.lineAt = T + sayLine(VOICE[pr[0]], 0, 1.0); bell(cx, cy, 0.12, -0.3, NOTES[7]); bell(cx, cy, 0.12, -0.3, NOTES[9], 0.12); bell(cx, cy, 0.1, -0.3, NOTES[11] || NOTES[9], 0.26); }
   // a faint nebula where she appears
   X.globalCompositeOperation = 'lighter';
   X.globalAlpha = 0.16 * clamp(t / 2, 0, 1) * fade; const gz = size * 1.7; X.drawImage(S.glow, cx - gz / 2, cy - gz / 2, gz, gz);
@@ -979,6 +1006,12 @@ function drawVisitor() {
     X.fillStyle = inner ? '#fff4d6' : '#eef3ff'; X.beginPath(); X.arc(x, y, r, 0, Math.PI * 2); X.fill();
   }
   X.globalCompositeOperation = 'source-over'; X.globalAlpha = 1;
+  if (visitor.line && T > visitor.lineAt - 0.1) {           // her words, written in starlight under her
+    const la = clamp((T - visitor.lineAt + 0.1) / 0.6, 0, 1) * fade, fs = Math.round(clamp(size * 0.13, 20, 40) * TVS());
+    X.save(); X.globalAlpha = la; X.font = `600 ${fs}px Fredoka, Nunito, sans-serif`; X.textAlign = 'center'; X.textBaseline = 'top';
+    X.shadowColor = 'rgba(200,215,255,.9)'; X.shadowBlur = 14 * K; X.fillStyle = '#f4f1ff';
+    X.fillText(visitor.line, cx, cy + size * tsuStars.aspect * 0.5 + 10 * K); X.restore();
+  }
   if (!RM && t > 3 && t < 7 && Math.random() < 0.25) { const p = P(all[(Math.random() * all.length) | 0]); sparks.push({ x: p[0], y: p[1], vx: rnd(-8, 8) * K, vy: rnd(-14, -4) * K, life: 0.8, max: 1, s: 3 * K }); }
 }
 
