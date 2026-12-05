@@ -57,3 +57,11 @@ describe('SkyLantern screen', () => {
     expect(JSON.parse(localStorage.getItem(Object.keys(localStorage).find(k => k.includes('sky.settings'))!)!).words).toBe('free');
   });
 });
+
+describe('letter sounds', () => {
+  it('has a sound file for every letter (c uses /k/)', async () => {
+    const fs = await import('node:fs');
+    const have = new Set(fs.readdirSync('public/voice/phonics').map((f: string) => f.replace('.mp3', '')));
+    expect([...'abdefghijklmnopqrstuvwxyz'].filter(c => !have.has(c))).toEqual([]);
+  });
+});

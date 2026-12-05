@@ -22,7 +22,7 @@ const easeOutBack = (t) => { const c1 = 1.70158, c3 = c1 + 1; return 1 + c3 * Ma
 const easeOutCubic = (t) => 1 - Math.pow(1 - t, 3);
 let W = 0, H = 0, DPR = 1, Q = 1, T = 0, K = 1;          // size, pixel ratio, quality, time, scale
 let L = {};                                              // pre-rendered layers
-let stars = [], clouds = [], windows = [], sasa = [], beacons = [];
+let stars = [], clouds = [], windows = [], sasa = [], beacons = [], spots = [], townX = 0;
 let lanterns = [], sparks = [], ripples = [], meteors = [];
 let wash = 0, nextMeteor = 9, px = 0, pxTarget = 0, tapped = false;
 
@@ -156,19 +156,19 @@ function build() {
   });
 
   /* --- the sleeping town: roofs with curved eaves, trees, a little torii, Tanabata bamboo --- */
-  windows = []; sasa = [];
+  windows = []; sasa = []; spots = [];
   const gy = (x) => H * 0.968 - Math.sin(x * 0.004 + 1) * H * 0.012;
   L.town = layer(W + 80, H, g => {
     const gr = g.createLinearGradient(0, H * 0.7, 0, H); gr.addColorStop(0, '#15102e'); gr.addColorStop(0.75, '#110c26'); gr.addColorStop(1, '#09071a'); g.fillStyle = gr;
     let x = -20, toriiAt = W * 0.3 + 40, toriiDone = false, sasaAt = [W * 0.17 + 40, W * 0.74 + 40];
     while (x < W + 100) {
-      if (!toriiDone && x > toriiAt) { torii(g, x + 14 * K, gy(x), K); x += 64 * K; toriiDone = true; continue; }
-      if (sasaAt.length && x > sasaAt[0]) { sasa.push(makeSasa(x + 8 * K, gy(x) - 30 * K)); sasaAt.shift(); }
+      if (!toriiDone && x > toriiAt) { torii(g, x + 14 * K, gy(x), K); spots.push({ x0: x + 4 * K, x1: x + 52 * K, y0: gy(x) - 44 * K, y1: gy(x) + 6 * K }); x += 64 * K; toriiDone = true; continue; }
+      if (sasaAt.length && x > sasaAt[0]) { const sb = makeSasa(x + 8 * K, gy(x) - 30 * K); sasa.push(sb); spots.push({ x0: sb.x - 26 * K, x1: sb.x + 34 * K, y0: sb.base - sb.h, y1: sb.base + 34 * K }); sasaAt.shift(); }
       const r = Math.random();
-      if (r < 0.24) { tree(g, x, gy(x), K); x += rnd(22, 40) * K; continue; }
+      if (r < 0.24) { tree(g, x, gy(x), K); spots.push({ x0: x - 8 * K, x1: x + 36 * K, y0: gy(x) - 46 * K, y1: gy(x) + 6 * K }); x += rnd(22, 40) * K; continue; }
       if (r < 0.3) { x += rnd(6, 16) * K; continue; }
       const w = rnd(44, 92) * K, base = gy(x + w / 2), wall = rnd(17, 28) * K, two = Math.random() < 0.3;
-      house(g, x, base, w, wall, rnd(11, 18) * K);
+      const rh = rnd(11, 18) * K; house(g, x, base, w, wall, rh); spots.push({ x0: x - 4 * K, x1: x + w + 4 * K, y0: base - wall - rh - (two ? wall : 0), y1: base + 6 * K, house: true });
       if (two) house(g, x + w * 0.14, base - wall, w * 0.7, wall * 0.8, rnd(9, 14) * K);
       const nwin = 1 + ((Math.random() * 2.4) | 0);
       for (let k = 0; k < nwin; k++) {
@@ -505,7 +505,7 @@ function loadWord(key, text) {
   Promise.resolve(p).then(buf => { if (buf) VOICE[key] = buf; }).catch(() => {});
 }
 /** phonics mode only for words that sound out simply: every letter has a sound, one short vowel, no silent e */
-const DECODE = new Set('abcdefghikmnopstux');
+const DECODE = new Set('abcdefghijklmnoprstuvwxyz');   // every letter now has its sound (6 Dec 2026: j l r v w y z added)
 function decodable(w) { return w.length <= 5 && [...w].every(c => DECODE.has(c)) && (w.match(/[aeiou]/g) || []).length === 1 && !(w.length > 3 && w.endsWith('e')); }
 function startHum(g) {                                   // a half-made word hums softly, waiting for its last letter
   if (!ac || !sndOn || g.hum) return;
@@ -539,7 +539,7 @@ function audio() {
   bus.connect(comp); bus.connect(pre); pre.connect(rev); rev.connect(tone); tone.connect(wet); wet.connect(comp);
   comp.connect(lim); lim.connect(master); master.connect(ac.destination);
   dry = comp;
-  for (const ph of 'aeioubdfghkmnpstx') fetch(`${OPT.base}voice/phonics/${ph}.mp3`).then(r => r.arrayBuffer()).then(b => ac.decodeAudioData(b)).then(buf => { PH[ph] = buf; }).catch(() => {});
+  for (const ph of 'aeioubdfghkmnpstxjlrvwyzq') fetch(`${OPT.base}voice/phonics/${ph}.mp3`).then(r => r.arrayBuffer()).then(b => ac.decodeAudioData(b)).then(buf => { PH[ph] = buf; }).catch(() => {});
   for (const [w] of WORDS) loadWord(w);
   loadWord('amazing', 'Amazing!'); for (const [k, txt] of PRAISE) loadWord(k, txt);
   noiseBuf = ac.createBuffer(1, ac.sampleRate * 2, ac.sampleRate); const nd = noiseBuf.getChannelData(0); for (let i = 0; i < nd.length; i++) nd[i] = Math.random() * 2 - 1;
@@ -646,7 +646,7 @@ function frame(now) {
   X.drawImage(L.far, -40 - ox * 7, 0, W + 80, H);
   for (const b of beacons) { const a = 0.25 + 0.55 * Math.max(0, Math.sin(T * 1.1)); X.globalCompositeOperation = 'lighter'; X.globalAlpha = a; X.drawImage(S.spark, b.x - 40 - ox * 7 - 4, b.y - 4, 8, 8); X.globalAlpha = 1; X.globalCompositeOperation = 'source-over'; }
 
-  const tx = -40 - ox * 15;
+  const tx = -40 - ox * 15; townX = tx;
   for (const s of sasa) {                                                                // Tanabata bamboo with wish papers
     const sway = RM ? 0 : Math.sin(T * 0.8 + s.p) * 0.6 + Math.sin(T * 1.9 + s.p) * 0.25;
     const bx = s.x + tx, tipX = bx + sway * 10 * K, tipY = s.base - s.h;
@@ -685,6 +685,7 @@ function frame(now) {
   for (const r of ripples) if (r.age < 0.4) { const a = 1 - r.age / 0.4, z = 90 * K * easeOutCubic(r.age / 0.4); X.globalAlpha = a * 0.8; X.drawImage(S.core, r.x - z / 2, r.y - z / 2 + 10 * K, z, z); }  // ignition flash
   X.globalAlpha = 1; X.globalCompositeOperation = 'source-over';
   X.drawImage(L.vig, 0, 0, W, H);
+  drawCard();
   rafId = requestAnimationFrame(frame);
 }
 
@@ -1087,6 +1088,62 @@ const BATCH3 = {
 };
 Object.assign(BATCH3, { pilot: 'plane', telephone: 'phone', kids: 'boy' });
 Object.assign(MORE_PICS, BATCH3);
+/* ⭐ Word pictures, batch 4 (6 Dec 2026) */
+const BATCH4 = {
+  fan: { a: 'spin', s: [...[0, 120, 240].map(d => { const r = d * Math.PI / 180; return { p: [[50, 44], [50 + 24 * Math.cos(r - 0.35), 44 + 24 * Math.sin(r - 0.35)], [50 + 28 * Math.cos(r + 0.15), 44 + 28 * Math.sin(r + 0.15)], [50, 44]] }; }), { p: C(50, 44, 4, 4, 8) }] },
+  bath: { a: 'steam', s: [{ p: [[12, 50], [88, 50], [82, 72], [18, 72], [12, 50]] }, { p: [[24, 72], [22, 80]] }, { p: [[76, 72], [78, 80]] }, { p: [[80, 50], [80, 28], [72, 24], [66, 30]] },
+    { p: C(36, 46, 5, 5, 8) }, { p: C(48, 42, 4, 4, 8) }, { p: C(58, 46, 6, 6, 8) }, { p: [[40, 36], [36, 26], [42, 18]], t: 'steam' }, { p: [[56, 34], [52, 24], [58, 16]], t: 'steam2' }] },
+  plate: { a: 'spin', s: [{ p: C(50, 50, 34, 34, 20) }, { p: C(50, 50, 22, 22, 14) }] },
+  fork: { a: 'wobble', s: [{ p: [[50, 86], [50, 44]] }, { p: [[38, 14], [38, 36], [44, 44], [56, 44], [62, 36], [62, 14]] }, { p: [[46, 14], [46, 36]] }, { p: [[54, 14], [54, 36]] }] },
+  spoon: { a: 'wobble', s: [{ p: C(50, 30, 12, 18, 14) }, { p: [[50, 48], [50, 88]] }] },
+  pot: { a: 'steam', s: [{ p: [[24, 46], [76, 46], [72, 80], [28, 80], [24, 46]] }, { p: [[24, 52], [14, 52]] }, { p: [[76, 52], [86, 52]] }, { p: [[22, 46], [50, 38], [78, 46]] }, { p: [[46, 38], [54, 38]] },
+    { p: [[40, 32], [36, 24], [42, 16]], t: 'steam' }, { p: [[60, 32], [56, 24], [62, 16]], t: 'steam2' }] },
+  bell: { a: 'swing', s: [{ p: [[50, 20], [36, 30], [32, 58], [22, 70], [78, 70], [68, 58], [64, 30], [50, 20]] }, { p: [[50, 20], [50, 12]] }, { p: C(50, 76, 5, 5, 8), t: 'legA' }] },
+  coin: { a: 'spin', s: [{ p: C(50, 50, 28, 28, 18) }, { p: C(50, 50, 22, 22, 14) }, { p: C(50, 50, 6, 6, 8) }] },
+  money: { a: 'float', s: [{ p: [[16, 34], [84, 34], [84, 66], [16, 66], [16, 34]] }, { p: C(50, 50, 10, 10, 10) }, { p: [[24, 42], [30, 42]] }, { p: [[70, 58], [76, 58]] }, { p: [[46, 46], [50, 52], [54, 46]] }, { p: [[50, 52], [50, 58]] }] },
+  van: { a: 'drive', s: [{ p: [[10, 64], [10, 30], [70, 30], [84, 44], [90, 48], [90, 64], [10, 64]] }, { p: [[70, 34], [80, 46], [70, 46], [70, 34]] }, { p: [[18, 36], [62, 36], [62, 48], [18, 48], [18, 36]] },
+    { p: C(26, 66, 8, 8, 8), t: 'wheel' }, { p: [[26, 58], [26, 74]], t: 'wheel' }, { p: C(72, 66, 8, 8, 8), t: 'wheel2' }, { p: [[72, 58], [72, 74]], t: 'wheel2' }] },
+  truck: { a: 'drive', s: [{ p: [[6, 64], [6, 30], [60, 30], [60, 64]] }, { p: [[60, 40], [78, 40], [90, 52], [90, 64], [6, 64]] }, { p: [[66, 44], [76, 44], [84, 52], [66, 52], [66, 44]] },
+    { p: C(22, 66, 8, 8, 8), t: 'wheel' }, { p: [[22, 58], [22, 74]], t: 'wheel' }, { p: C(76, 66, 8, 8, 8), t: 'wheel2' }, { p: [[76, 58], [76, 74]], t: 'wheel2' }] },
+  jet: { a: 'fly', s: [{ p: [[8, 50], [76, 46], [94, 50], [76, 54], [8, 50]] }, { p: [[40, 48], [30, 24], [50, 48]], t: 'wingA' }, { p: [[40, 52], [30, 76], [50, 52]], t: 'wingB' }, { p: [[12, 50], [6, 38], [18, 48]] }] },
+  doll: { a: 'sway', s: [{ p: C(50, 26, 12, 12, 12) }, { p: [[44, 24]], t: 'eye' }, { p: [[56, 24]], t: 'eye' }, { p: C(50, 30, 4, 2, 6, 0, 180) }, { p: [[38, 22], [36, 12], [50, 8], [64, 12], [62, 22]] },
+    { p: [[50, 38], [34, 80], [66, 80], [50, 38]] }, { p: [[40, 50], [28, 60]] }, { p: [[60, 50], [72, 60]] }, { p: [[44, 80], [44, 90]] }, { p: [[56, 80], [56, 90]] }] },
+  block: { a: 'wobble', s: [{ p: [[24, 40], [60, 40], [60, 80], [24, 80], [24, 40]] }, { p: [[24, 40], [38, 28], [74, 28], [60, 40]] }, { p: [[74, 28], [74, 68], [60, 80]] }, { p: [[36, 52], [48, 52], [42, 66], [36, 52]] }] },
+  hen: { a: 'walk', s: [{ p: [[30, 56], [36, 42], [54, 40], [64, 30], [62, 20], [70, 16], [76, 22], [84, 26], [76, 30], [74, 44], [68, 60], [52, 68], [36, 66], [30, 56]] }, { p: [[70, 14], [72, 8], [76, 12]] },
+    { p: [[72, 22]], t: 'eye' }, { p: [[30, 56], [20, 44], [24, 58]] }, { p: [[44, 52], [52, 56], [58, 50]] }, { p: [[46, 68], [44, 82]], t: 'legA' }, { p: [[56, 66], [58, 82]], t: 'legB' }] },
+  goat: { a: 'walk', s: [{ p: [[70, 36], [80, 30], [90, 36], [86, 46], [76, 48], [70, 40]] }, { p: [[74, 32], [70, 20], [62, 18]] }, { p: [[82, 31], [80, 18]] }, { p: [[82, 38]], t: 'eye' }, { p: [[80, 48], [78, 56]] },
+    { p: [[70, 42], [30, 42], [24, 50], [28, 62], [68, 62], [72, 50]] }, ...legs4(62, 82, [30, 40, 58, 66]), { p: [[24, 46], [18, 40]], t: 'tail' }] },
+  deer: { a: 'leap', s: [{ p: [[70, 34], [82, 30], [92, 36], [84, 42], [72, 42]] }, { p: [[76, 30], [70, 14], [64, 10]] }, { p: [[72, 20], [80, 12]] }, { p: [[84, 30], [88, 14], [96, 10]] }, { p: [[86, 34]], t: 'eye' },
+    { p: [[70, 40], [32, 40], [26, 48], [30, 60], [68, 60], [72, 48]] }, ...legs4(60, 84, [32, 40, 60, 68]), { p: C(44, 48, 2, 2, 4) }, { p: C(54, 46, 2, 2, 4) }] },
+  wolf: { a: 'walk', s: [{ p: [[70, 36], [72, 22], [78, 30], [84, 22], [86, 34], [96, 42], [86, 46], [74, 44]] }, { p: [[84, 34]], t: 'eye' }, { p: [[96, 42], [98, 44]] },
+    { p: [[72, 44], [64, 40], [32, 40], [24, 48], [28, 60], [66, 60], [72, 52]] }, ...legs4(60, 80, [30, 40, 58, 66]), { p: [[24, 46], [14, 52], [8, 62], [16, 58]], t: 'tail' }] },
+  seal: { a: 'swim', s: [{ p: [[20, 70], [34, 60], [56, 56], [70, 44], [74, 30], [82, 28], [88, 36], [84, 46], [78, 60], [64, 70], [20, 70]] }, { p: [[82, 34]], t: 'eye' }, { p: [[88, 38], [94, 40]] },
+    { p: [[20, 70], [8, 62], [10, 76], [20, 70]], t: 'tail' }, { p: [[56, 66], [50, 78], [62, 72]] }, { p: C(82, 14, 6, 6, 10), t: 'ray' }] },
+  swan: { a: 'swim', s: [{ p: [[20, 60], [30, 50], [56, 50], [62, 40], [60, 24], [64, 16], [72, 16], [80, 20], [72, 22], [68, 30], [70, 44], [74, 58], [64, 68], [30, 68], [20, 60]] }, { p: [[69, 18]], t: 'eye' },
+    { p: [[30, 52], [40, 40], [54, 52]] }, { p: [[8, 74], [20, 70], [32, 74], [44, 70], [56, 74], [68, 70], [80, 74], [92, 70]], t: 'gust' }] },
+  snail: { a: 'walk', s: [{ p: C(46, 48, 20, 20, 16) }, { p: [[46, 48], [52, 44], [52, 52], [42, 54], [38, 44], [48, 36], [60, 42], [62, 54]] }, { p: [[16, 68], [74, 68], [84, 62], [80, 56], [66, 60]] },
+    { p: [[78, 58], [80, 42]] }, { p: [[82, 58], [88, 44]] }, { p: [[80, 42]], t: 'eye' }, { p: [[88, 44]], t: 'eye' }] },
+  worm: { a: 'slither', s: [{ p: [[14, 62], [24, 54], [34, 62], [44, 54], [54, 62], [64, 54], [74, 60], [82, 56]], t: 'body' }, { p: [[14, 68], [24, 60], [34, 68], [44, 60], [54, 68], [64, 60], [74, 66], [86, 62]], t: 'body' },
+    { p: [[82, 56], [88, 58], [86, 62]], t: 'body' }, { p: [[84, 57]], t: 'eye' }] },
+  nest: { a: 'wobble', s: [{ p: [[14, 54], [86, 54], [76, 72], [24, 72], [14, 54]] }, { p: [[18, 60], [82, 62]] }, { p: [[22, 66], [78, 64]] }, { p: C(38, 50, 8, 10, 10, 180, 360) }, { p: C(56, 48, 8, 11, 10, 180, 360) }] },
+  jam: { a: 'wobble', s: [{ p: [[30, 34], [70, 34], [74, 46], [74, 80], [26, 80], [26, 46], [30, 34]] }, { p: [[28, 26], [72, 26], [72, 34], [28, 34], [28, 26]] }, { p: [[26, 46], [74, 46]] }, { p: [[38, 58], [44, 54], [50, 58], [44, 68], [38, 58]] }, { p: [[56, 62], [62, 58], [64, 66]] }] },
+  tofu: { a: 'wobble', s: [{ p: [[22, 50], [62, 50], [62, 76], [22, 76], [22, 50]] }, { p: [[22, 50], [36, 38], [76, 38], [62, 50]] }, { p: [[76, 38], [76, 64], [62, 76]] }] },
+  dango: { a: 'sway', s: [{ p: [[50, 92], [50, 10]] }, { p: C(50, 26, 11, 11, 12) }, { p: C(50, 48, 11, 11, 12) }, { p: C(50, 70, 11, 11, 12) }] },
+  mochi: { a: 'wobble', s: [{ p: C(50, 60, 26, 16, 16) }, { p: C(50, 42, 18, 12, 14) }, { p: [[46, 30], [50, 24], [56, 28]] }, { p: [[16, 76], [84, 76]] }] },
+  skate: { a: 'drive', s: [{ p: [[24, 20], [44, 20], [46, 52], [72, 58], [76, 66], [24, 66], [24, 20]] }, { p: [[28, 30], [42, 30]] }, { p: [[28, 40], [42, 40]] }, { p: [[18, 74], [82, 74]] },
+    { p: C(30, 70, 4, 4, 6), t: 'wheel' }, { p: C(66, 70, 4, 4, 6), t: 'wheel2' }] },
+  ski: { a: 'blow', s: [{ p: [[10, 74], [88, 60], [94, 54]] }, { p: [[10, 84], [88, 70], [94, 64]] }, { p: [[30, 18], [44, 72]] }, { p: [[60, 14], [64, 66]] }, ...[[24, 30], [70, 24], [52, 40]].map(([x, y]) => ({ p: [[x - 3, y], [x + 3, y]], t: 'gust' }))] },
+  hot: { a: 'twinkle', s: [{ p: [[44, 16], [56, 16], [56, 62], [62, 70], [62, 80], [56, 86], [44, 86], [38, 80], [38, 70], [44, 62], [44, 16]] }, { p: [[50, 30], [50, 76]] }, { p: [[58, 28], [64, 28]] }, { p: [[58, 40], [64, 40]] }, { p: [[58, 52], [64, 52]] },
+    { p: [[74, 24], [80, 18]] }, { p: [[78, 34], [86, 34]] }] },
+  warm: { a: 'steam', s: [{ p: C(50, 56, 20, 14, 12, 0, 180) }, { p: [[30, 56], [70, 56]] }, { p: [[70, 58], [80, 58], [80, 66], [68, 68]] }, { p: [[40, 48], [36, 40], [42, 32], [38, 24]], t: 'steam' }, { p: [[58, 48], [54, 40], [60, 32], [56, 24]], t: 'steam2' }] },
+  king: { a: 'wave', s: [...PERSON({ hy: 34 }), { p: [[40, 24], [38, 10], [45, 18], [50, 8], [55, 18], [62, 10], [60, 24], [40, 24]] }] },
+  queen: { a: 'wave', s: [...PERSON({ hy: 34 }), { p: [[42, 24], [42, 14], [50, 18], [58, 14], [58, 24]] }, { p: [[50, 70], [36, 92], [64, 92], [50, 70]] }] },
+  man: { a: 'wave', s: [...PERSON(), { p: [[42, 18], [50, 15], [58, 18]] }] },
+  woman: { a: 'wave', s: [...PERSON(), { p: [[41, 24], [38, 36]] }, { p: [[59, 24], [62, 36]] }, { p: [[42, 18], [50, 14], [58, 18]] }] },
+};
+Object.assign(BATCH4, { home: 'house', rain: 'rainy', snow: 'snowy', wind: 'windy', read: 'book', cook: 'chef', sleep: 'bed', dad: 'man', mom: 'woman', mother: 'woman', father: 'man', cat_: 'cat' });
+delete BATCH4.cat_;
+Object.assign(MORE_PICS, BATCH4);
 for (const [k, v] of Object.entries(MORE_PICS)) if (!PICS[k] && typeof v !== 'string') PICS[k] = v;
 for (const [k, v] of Object.entries(MORE_PICS)) if (!PICS[k] && typeof v === 'string') PICS[k] = PICS[v];
 let blooms = [], petals = [], fw = null, fwP = [], visitor = null, moon = null, nextMoon = 24, completed = 0, nextGolden = false, lastBless = -99, press = null, MTN = { x: 0, y: 0, hy: 0 };
@@ -1100,7 +1157,7 @@ loadImg('mochi', 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent('<svg 
 /* ---- the bloom: lanterns open, their sparks fly together into a picture, which comes alive ---- */
 function startBloom(g) {
   if (g.bloomed) return; g.bloomed = true;
-  const word = g.fam.word, pic = PICS[word] || starWord(word); completed++;
+  const word = g.fam.word, pic = PICS[word] || starWord(word); completed++; madeList.push([word, g.fam.ja || '']);
   const cx0 = g.m.reduce((s, l) => s + l.x, 0) / g.m.length, cy0 = g.m.reduce((s, l) => s + l.y, 0) / g.m.length;
   const SZ = clamp(Math.min(W, H) * 0.36, 150, 380);
   let cx = clamp(cx0, SZ * 0.6, W - SZ * 0.6), cy = clamp(cy0 - SZ * 0.15, SZ * 0.55, H * 0.6);
@@ -1149,6 +1206,10 @@ const MEET = [
   ['bus', 'park', 'driveTo', 'The bus goes to the park.'], ['train', 'park', 'driveTo', 'The train goes to the park.'],
   ['rainy', 'frog', 'over', 'The frog loves the rain!'], ['rainy', 'duck', 'over', 'The duck loves the rain!'], ['rainy', 'plant', 'over', 'The rain helps the plant.'],
   ['snowy', 'bear', 'over', 'Snow falls on the bear.'], ['snowy', 'house', 'over', 'It is snowy at home.'], ['cloud', 'sun', 'cover', 'The cloud covers the sun.'],
+  ['sheep', 'wolf', 'chase', 'Run, sheep, run!'], ['jet', 'cloud', 'across', 'The jet flies through the clouds.'], ['swan', 'lake', 'onto', 'The swan swims on the lake.'],
+  ['king', 'queen', 'together', 'The king and the queen.'], ['man', 'woman', 'together', 'My family!'], ['hen', 'nest', 'together', 'The hen sits on her nest.'],
+  ['chef', 'pot', 'together', 'The chef cooks dinner.'], ['seal', 'ball', 'together', 'The seal plays with the ball.'], ['bird', 'nest', 'flyTo', 'The bird flies to its nest.'],
+  ['snail', 'leaf', 'together', 'The snail eats the leaf.'], ['van', 'house', 'driveTo', 'The van comes to the house.'], ['truck', 'shop', 'driveTo', 'The truck comes to the shop.'],
   ['pen', 'book', 'write', 'The pen writes in the book.'], ['pen', 'note', 'write', 'The pen writes a note.'], ['clock', 'bed', 'alarm', 'Wake up!'],
 ];
 const ALIAS = {}; for (const [k, v] of Object.entries(MORE_PICS)) if (typeof v === 'string') ALIAS[k] = v;
@@ -1159,7 +1220,7 @@ const LEGS = (pic) => pic.s.some(st => st.t === 'legA');
 /** an actor's own motion (or another), then moved by the story */
 function actPose(b, anim, u) { const px = { S: b.S, pic: { ...b.pic, a: anim || b.pic.a } }; const p = bloomPose(px, u); if (px.pivotY != null) b.pivotY = px.pivotY; return p; }
 function place(p, dx, dy, sc) { p.g.dx = dx; p.g.dy = (p.g.dy || 0) * 0.4 + dy; if (sc) { p.g.sx *= sc; p.g.sy *= sc; } return p; }
-const LAND = { tree: [0.0, -0.36], park: [-0.16, -0.28], rose: [0.0, -0.22] };
+const LAND = { tree: [0.0, -0.36], park: [-0.16, -0.28], rose: [0.0, -0.22], nest: [0.0, -0.12] };
 const SMALL = { mouse: 0.55, ball: 0.5, bird: 0.55, fish: 0.6, cup: 0.7, milk: 0.7, gift: 0.75, star: 0.6, kite: 0.75 };   // small things stay small next to big ones
 function meetScript(how, role, b, other) {
   const S = b.S, mover = role === 'm';
@@ -1264,7 +1325,7 @@ function drawBlooms(dt) {
     const t = T - b.t0, u = Math.max(0, t - 1.9), pose = b.script ? b.script(u) : bloomPose(b, u), SZ = b.S, life = b.life || 8.2;
     const fade = t < life - 1.6 ? 1 : clamp(1 - (t - (life - 1.6)) / 1.2, 0, 1);
     if (!b.pic) continue;
-    const centre = picPoint(b, { p: [[50, 50]] }, [50, 50], pose);
+    const centre = picPoint(b, { p: [[50, 50]] }, [50, 50], pose); b.at = [centre[0], centre[1], SZ * (pose.g.sx || 1) * 0.45, fade];
     X.globalAlpha = 0.22 * fade * clamp((t - 0.9) / 0.8, 0, 1); const z = SZ * (b.pic.a === 'rise' ? 1.9 : 1.3); X.drawImage(S_glow(), centre[0] - z / 2, centre[1] - z / 2, z, z);
     const draw = clamp((t - 1.0) / 0.9, 0, 1);                                            // the lines draw themselves between the stars
     for (const st of b.pic.s) {
@@ -1462,11 +1523,97 @@ function wishLantern(x, y) {
   [0, 2, 4].forEach((k, i) => bell(x, y, 0.2, null, NOTES[k + 2], i * 0.07));
 }
 
+/* ================= 🏠 a word comes out of the town (6 Dec 2026) ================= */
+/* Tap a house, a tree, the torii, the bamboo or a star picture: a word made tonight comes out as letter tiles.
+   Tap a letter → its sound (/k/ … /æ/ … /t/). Tap the speaker → the whole word. Tap the sky → the tiles float away. */
+const madeList = [], shownAt = {};
+let card = null;
+const VOWEL = (c) => 'aeiou'.includes(c);
+function pickWord(pref) {
+  if (pref) return pref;
+  const pool = madeList.length ? madeList : WORDS.map(w => [w[0], w[1] || '']);
+  const fresh = pool.filter(([w]) => !(T - (shownAt[w] ?? -1e9) < 25));
+  const list = fresh.length ? fresh : pool; return list[(Math.random() * list.length) | 0];
+}
+function openCard(x, y, pref) {
+  const [word, ja] = pickWord(pref); if (!word) return; shownAt[word] = T;
+  const n = word.length, tile = clamp(Math.min(W, H) * 0.085 * TVS(), 40, 104), gap = tile * 0.16, spk = tile * 0.9;
+  const width = n * tile + (n - 1) * gap + gap * 2 + spk;
+  const cx = clamp(x, width / 2 + 14, W - width / 2 - 14), cy = clamp(y - tile * 1.7, tile * 0.95, H * 0.74);
+  const left = cx - width / 2;
+  card = { word, ja, t0: T, last: T, ox: x, oy: y, cx, cy, tile, gap, width, closing: 0,
+    tiles: [...word].map((c, i) => ({ c, x: left + i * (tile + gap) + tile / 2, pop: -9, d: i * 0.09 })),
+    spk: { x: left + n * (tile + gap) + gap + spk / 2, r: spk / 2, pop: -9 } };
+  bell(x, y, 0.08, (x / W - 0.5) * 1.2, NOTES[8] || 660); bell(x, y, 0.06, (x / W - 0.5) * 1.2, NOTES[11] || 880, 0.1);
+  for (let i = 0; i < 14; i++) { const a = rnd(-2.8, -0.3), v = rnd(40, 130) * K; sparks.push({ x, y, vx: Math.cos(a) * v, vy: Math.sin(a) * v, life: rnd(0.5, 1), max: 1, s: rnd(4, 8) * K }); }
+  say(word, 0.9 + n * 0.09, null, true);                   // the word once as it arrives; then the letters are theirs to tap
+}
+function tapLetter(t) {
+  t.pop = T; card.last = T; const k = SOUND_OF[t.c] || t.c;
+  if (PH[k]) clip(PH[k], 0, 1.0); else bell(t.x, card.cy, 0.1, 0, NOTES[5]);
+  for (let i = 0; i < 8; i++) { const a = rnd(0, 6.28), v = rnd(30, 90) * K; sparks.push({ x: t.x, y: card.cy, vx: Math.cos(a) * v, vy: Math.sin(a) * v, life: rnd(0.4, 0.8), max: 1, s: rnd(4, 7) * K }); }
+}
+/** a tap: true when the card or the town took it (no lantern then) */
+function cardTap(x, y) {
+  if (card && !card.closing) {
+    const c = card, h = c.tile * 0.62;
+    for (const t of c.tiles) if (Math.abs(x - t.x) < c.tile / 2 + c.gap / 2 && Math.abs(y - c.cy) < h) { tapLetter(t); return true; }
+    if (Math.hypot(x - c.spk.x, y - c.cy) < c.spk.r * 1.25) { c.spk.pop = T; c.last = T; say(c.word, 0, null, true); return true; }
+    if (Math.abs(x - c.cx) < c.width / 2 + 10 && Math.abs(y - c.cy) < h + 18 * K) return true;
+    c.closing = T;                                         // a tap anywhere else: the tiles float away, and the sky works as usual
+  }
+  for (const b of blooms) if (b.at && b.at[3] > 0.5 && T - b.t0 > 2.2 && Math.hypot(x - b.at[0], y - b.at[1]) < b.at[2]) {   // a star picture
+    openCard(x, y, [b.word, b.ja || (madeList.find(m => m[0] === b.word) || [])[1] || '']); return true; }
+  const lx = x - townX;
+  for (const sp of spots) if (lx > sp.x0 && lx < sp.x1 && y > sp.y0 && y < sp.y1) {
+    for (const w of windows) if (w.x > sp.x0 && w.x < sp.x1) { w.on = 1; w.t = rnd(20, 40); }   // its windows light up
+    openCard(x, y); return true;
+  }
+  return false;
+}
+function drawCard() {
+  const c = card; if (!c) return;
+  const life = c.closing ? T - c.closing : 0, gone = clamp(life / 0.9, 0, 1);
+  if (!c.closing && T - c.last > 14) c.closing = T;
+  if (c.closing && gone >= 1) { card = null; return; }
+  const tile = c.tile, r = tile * 0.22;
+  X.save();
+  for (const t of c.tiles) {
+    const k = clamp((T - c.t0 - t.d) / 0.55, 0, 1), e = easeOutBack(k);           // each tile flies out of the house
+    if (k <= 0) continue;
+    const x = c.ox + (t.x - c.ox) * e, y0 = c.oy + (c.cy - c.oy) * e - gone * tile * 1.5;
+    const pp = clamp((T - t.pop) / 0.45, 0, 1), sc = (0.4 + 0.6 * k) * (1 + 0.28 * Math.sin(pp * Math.PI)), w = tile * sc, h = tile * 1.16 * sc;
+    const y = y0 - Math.sin(pp * Math.PI) * tile * 0.18;
+    X.globalAlpha = (1 - gone) * 0.55; X.globalCompositeOperation = 'lighter'; const gz = tile * (2.2 + 0.8 * Math.sin(pp * Math.PI)); X.drawImage(S.glow, x - gz / 2, y - gz / 2, gz, gz);
+    X.globalCompositeOperation = 'source-over'; X.globalAlpha = 1 - gone;
+    const gr = X.createLinearGradient(0, y - h / 2, 0, y + h / 2); gr.addColorStop(0, '#fff4d8'); gr.addColorStop(1, pp > 0 && pp < 1 ? '#ffd98a' : '#f6d9a4');
+    X.fillStyle = gr; X.beginPath(); X.roundRect(x - w / 2, y - h / 2, w, h, r * sc); X.fill();
+    X.strokeStyle = 'rgba(160,90,40,.55)'; X.lineWidth = Math.max(1, 1.5 * K); X.stroke();
+    X.fillStyle = VOWEL(t.c) ? '#c4372b' : '#24306b';                                // vowels red, consonants blue (the phonics colours)
+    X.font = `700 ${Math.round(tile * 0.78 * sc)}px Fredoka, Nunito, sans-serif`; X.textAlign = 'center'; X.textBaseline = 'middle'; X.fillText(t.c, x, y + tile * 0.03 * sc);
+  }
+  const k = clamp((T - c.t0 - c.tiles.length * 0.09) / 0.5, 0, 1);
+  if (k > 0) {                                                                     // the speaker: the whole word
+    const pp = clamp((T - c.spk.pop) / 0.45, 0, 1), rr = c.spk.r * easeOutBack(k) * (1 + 0.2 * Math.sin(pp * Math.PI)), x = c.spk.x, y = c.cy - gone * tile * 1.5;
+    X.globalAlpha = 1 - gone; X.fillStyle = 'rgba(255,244,216,.92)'; X.beginPath(); X.arc(x, y, rr, 0, 6.29); X.fill();
+    X.strokeStyle = 'rgba(160,90,40,.55)'; X.lineWidth = Math.max(1, 1.5 * K); X.stroke();
+    X.fillStyle = '#24306b'; X.strokeStyle = '#24306b'; X.lineWidth = Math.max(1.5, rr * 0.11); X.lineCap = 'round';
+    X.beginPath(); X.moveTo(x - rr * 0.5, y - rr * 0.2); X.lineTo(x - rr * 0.25, y - rr * 0.2); X.lineTo(x + rr * 0.05, y - rr * 0.48); X.lineTo(x + rr * 0.05, y + rr * 0.48); X.lineTo(x - rr * 0.25, y + rr * 0.2); X.lineTo(x - rr * 0.5, y + rr * 0.2); X.closePath(); X.fill();
+    X.beginPath(); X.arc(x + rr * 0.12, y, rr * 0.32, -0.8, 0.8); X.stroke(); X.beginPath(); X.arc(x + rr * 0.12, y, rr * 0.56, -0.8, 0.8); X.stroke();
+  }
+  if (OPT.japanese && c.ja && k > 0) {                                             // the meaning, small, under the tiles
+    X.globalAlpha = (1 - gone) * k * 0.9; X.fillStyle = '#fff6e0'; X.font = `500 ${Math.round(tile * 0.3)}px "Hiragino Maru Gothic ProN", "Yu Gothic", sans-serif`;
+    X.textAlign = 'center'; X.textBaseline = 'top'; X.shadowColor = 'rgba(0,0,0,.6)'; X.shadowBlur = 6; X.fillText(c.ja, c.cx - c.spk.r, c.cy + tile * 0.72 - gone * tile * 1.5);
+  }
+  X.restore();
+}
+
 /* ================= input ================= */
 const presses = new Map();
 const pos = (e) => { const r = cv.getBoundingClientRect(); return [e.clientX - r.left, e.clientY - r.top]; };
 const onDown = (e) => {
   e.preventDefault(); audio(); const [x, y] = pos(e);
+  if (cardTap(x, y)) { if (!tapped) { tapped = true; OPT.onFirstTap && OPT.onFirstTap(); } return; }
   const l = spawn(x, y);
   presses.set(e.pointerId, { x, y, t: T, l, done: false });
   if (!tapped) { tapped = true; OPT.onFirstTap && OPT.onFirstTap(); }
@@ -1478,7 +1625,7 @@ cv.addEventListener('pointermove', onMove); addEventListener('pointerup', onUp);
 let rt = 0; const ro = typeof ResizeObserver !== 'undefined' ? new ResizeObserver(() => { clearTimeout(rt); rt = setTimeout(() => { if (!alive) return; build(); lanterns.forEach(sprite); }, 150); }) : null;
 ro && ro.observe(cv);
 const debugState = () => ({ B: blooms.map(b => b.word), done: completed, fw: !!fw, vis: !!visitor, moon: moon && moon.img, L: lanterns.map(l => ({ ch: l.letter, w: l.fam ? l.fam.word : (l.wish ? 'wish:' + l.wish.word : ''), x: Math.round(l.x), y: Math.round(l.y), g: l.grp ? l.grp.m.length : 0, age: +l.age.toFixed(1), leave: l.leave })), G: groups.length });  // for automated checks only
-const debugTest = { bloom: (w) => { blooms = []; completed = 0; fw = null; visitor = null; const fam = { word: w, ja: '' }; startBloom({ fam, m: [{ x: W / 2, y: H * 0.5, note: 440, paper: PAPER[0], w: 50, h: 60 }] }); }, visit: () => { visitor = { t0: T, said: false }; }, fireworks: (w) => { fw = { t0: T, word: w || 'cat', done: false, fired: [] }; }, moon: () => { nextMoon = T; }, wish: (x, y) => wishLantern(x, y), gold: () => { nextGolden = true; } };   // for automated checks only
+const debugTest = { card: (x, y, w) => { openCard(x, y, w ? [w, ''] : undefined); }, tapCard: (x, y) => cardTap(x, y), cardState: () => card && { word: card.word, tiles: card.tiles.map(t => [t.c, Math.round(t.x), Math.round(card.cy)]), spk: [Math.round(card.spk.x), Math.round(card.cy)] }, spots: () => spots.map(s => ({ ...s, x0: s.x0 + townX, x1: s.x1 + townX })), bloom: (w) => { blooms = []; completed = 0; fw = null; visitor = null; const fam = { word: w, ja: '' }; startBloom({ fam, m: [{ x: W / 2, y: H * 0.5, note: 440, paper: PAPER[0], w: 50, h: 60 }] }); }, visit: () => { visitor = { t0: T, said: false }; }, fireworks: (w) => { fw = { t0: T, word: w || 'cat', done: false, fired: [] }; }, moon: () => { nextMoon = T; }, wish: (x, y) => wishLantern(x, y), gold: () => { nextGolden = true; } };   // for automated checks only
 build(); rafId = requestAnimationFrame(t => { last = t; rafId = requestAnimationFrame(frame); });
 return {
   /** change settings while it runs (teacher panel) */
