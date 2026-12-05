@@ -993,7 +993,102 @@ const MORE_PICS = {
 };
 /* the same picture for a few words that mean the same thing in class */
 Object.assign(MORE_PICS, { puppy: 'dog', mug: 'cup', tea: 'cup', sunny: 'sun', kitty: 'cat', soda: 'juice' });
-for (const [k, v] of Object.entries(MORE_PICS)) if (!PICS[k]) PICS[k] = typeof v === 'string' ? (PICS[v] || MORE_PICS[v]) : v;
+/* ⭐ Word pictures, batch 3 (6 Dec 2026). People are star-figures: PERSON(…) gives a head, body, arms and legs. */
+const PERSON = (o = {}) => { const x = o.x ?? 50, hy = o.hy ?? 26, s = [
+  { p: C(x, hy, 9, 9, 12) }, { p: [[x, hy + 9], [x, hy + 36]] },
+  { p: [[x, hy + 16], [x - 16, hy + (o.armsUp ? 2 : 28)]], t: 'armA' }, { p: [[x, hy + 16], [x + 16, hy + (o.armsUp ? 2 : 28)]], t: 'armB' },
+  { p: [[x, hy + 36], [x - 10, hy + 58]], t: 'legA' }, { p: [[x, hy + 36], [x + 10, hy + 58]], t: 'legB' },
+  { p: [[x - 3, hy - 2]], t: 'eye' }, { p: [[x + 3, hy - 2]], t: 'eye' }, { p: C(x, hy + 2, 3.5, 2.5, 6, 20, 160) }]; return s; };
+const BATCH3 = {
+  kiwi: { a: 'wobble', s: [{ p: C(50, 52, 28, 24, 18) }, { p: C(50, 52, 20, 17, 14) }, { p: C(50, 52, 6, 5, 8) },
+    ...Array.from({ length: 10 }, (_, i) => { const a = i / 10 * 6.283; return { p: [[50 + 10 * Math.cos(a), 52 + 9 * Math.sin(a)]] }; })] },
+  onion: { a: 'wobble', s: [{ p: [[50, 20], [38, 40], [26, 58], [32, 76], [50, 82], [68, 76], [74, 58], [62, 40], [50, 20]] }, { p: [[50, 20], [44, 52], [50, 82]] }, { p: [[50, 20], [58, 52], [50, 82]] }, { p: [[44, 82], [42, 88]] }, { p: [[56, 82], [58, 88]] }] },
+  corn: { a: 'sway', s: [{ p: [[50, 14], [40, 30], [38, 60], [50, 72], [62, 60], [60, 30], [50, 14]] }, { p: [[42, 36], [58, 36]] }, { p: [[40, 48], [60, 48]] }, { p: [[42, 60], [58, 60]] }, { p: [[50, 18], [50, 70]] },
+    { p: [[50, 72], [30, 56], [24, 34], [40, 62]] }, { p: [[50, 72], [70, 56], [76, 34], [60, 62]] }, { p: [[50, 72], [50, 86]] }] },
+  pear: { a: 'wobble', s: [{ p: [[50, 22], [42, 26], [38, 40], [28, 56], [28, 72], [40, 82], [60, 82], [72, 72], [72, 56], [62, 40], [58, 26], [50, 22]] }, { p: [[50, 22], [52, 12]] }, { p: [[52, 16], [62, 12], [58, 20]] }] },
+  grape: { a: 'sway', s: [...[[38, 34], [50, 34], [62, 34], [44, 46], [56, 46], [38, 58], [50, 58], [62, 58], [44, 70], [56, 70], [50, 82]].map(([x, y]) => ({ p: C(x, y, 6, 6, 8) })), { p: [[50, 28], [50, 16], [58, 10]] }, { p: [[50, 20], [64, 18], [70, 24], [58, 24]] }] },
+  steak: { a: 'steam', s: [{ p: C(50, 62, 36, 14, 18) }, { p: [[24, 58], [34, 50], [54, 48], [70, 54], [72, 64], [58, 70], [36, 70], [24, 58]] }, { p: C(60, 58, 5, 4, 8) }, { p: [[38, 56], [46, 64]] },
+    { p: [[40, 40], [36, 32], [42, 24], [38, 16]], t: 'steam' }, { p: [[60, 40], [56, 32], [62, 24], [58, 16]], t: 'steam2' }] },
+  ramen: { a: 'steam', s: [{ p: [[14, 50], [86, 50], [78, 68], [62, 78], [38, 78], [22, 68], [14, 50]] }, { p: [[40, 78], [38, 84], [62, 84], [60, 78]] },
+    { p: [[24, 56], [32, 52], [40, 56], [48, 52], [56, 56], [64, 52], [72, 56]] }, { p: C(64, 46, 6, 4, 8) }, { p: [[58, 46], [82, 16]] }, { p: [[64, 48], [90, 22]] },
+    { p: [[34, 44], [30, 36], [36, 28], [32, 20]], t: 'steam' }, { p: [[46, 44], [42, 36], [48, 28], [44, 20]], t: 'steam2' }] },
+  curry: { a: 'steam', s: [{ p: C(50, 62, 38, 16, 18) }, { p: [[16, 62], [22, 52], [40, 48], [50, 52]] }, { p: [[50, 52], [60, 48], [76, 50], [84, 60]] }, { p: [[50, 48], [50, 76]] },
+    { p: C(64, 58, 4, 3, 6) }, { p: C(72, 64, 4, 3, 6) }, { p: [[84, 48], [96, 40]] }, { p: [[34, 40], [30, 32], [36, 24], [32, 16]], t: 'steam' }, { p: [[66, 40], [62, 32], [68, 24], [64, 16]], t: 'steam2' }] },
+  salad: { a: 'wobble', s: [{ p: [[14, 54], [86, 54], [78, 72], [62, 80], [38, 80], [22, 72], [14, 54]] }, { p: [[20, 54], [24, 42], [34, 38], [40, 46], [46, 36], [58, 36], [62, 44], [70, 38], [80, 44], [80, 54]] },
+    { p: C(36, 48, 5, 5, 8) }, { p: C(62, 48, 5, 5, 8) }, { p: [[48, 44], [52, 50]] }] },
+  glue: { a: 'wobble', s: [{ p: [[36, 40], [64, 40], [64, 84], [36, 84], [36, 40]] }, { p: [[40, 40], [44, 26], [56, 26], [60, 40]] }, { p: [[46, 26], [50, 14], [54, 26]] }, { p: [[36, 56], [64, 56]] }, { p: [[50, 10], [50, 6]], t: 'drop' }] },
+  note: { a: 'float', s: [{ p: [[24, 18], [70, 18], [80, 28], [80, 84], [24, 84], [24, 18]] }, { p: [[70, 18], [70, 28], [80, 28]] }, ...[34, 46, 58, 70].map(y => ({ p: [[32, y], [72, y]] }))] },
+  cards: { a: 'wobble', s: [{ p: [[20, 30], [52, 22], [62, 70], [30, 78], [20, 30]] }, { p: [[46, 24], [76, 26], [72, 74], [42, 72]] }, { p: [[36, 44], [42, 52], [36, 60], [30, 52], [36, 44]] }, { p: [[62, 42], [58, 48], [62, 56], [66, 48], [62, 42]] }] },
+  tv: { a: 'twinkle', s: [{ p: [[14, 30], [86, 30], [86, 74], [14, 74], [14, 30]] }, { p: [[20, 36], [72, 36], [72, 68], [20, 68], [20, 36]] }, { p: C(80, 44, 2.5, 2.5, 6) }, { p: C(80, 54, 2.5, 2.5, 6) },
+    { p: [[36, 30], [26, 16]] }, { p: [[58, 30], [68, 16]] }, { p: [[30, 74], [26, 82]] }, { p: [[70, 74], [74, 82]] }, { p: [[40, 46], [52, 52], [40, 58], [40, 46]] }] },
+  phone: { a: 'wobble', s: [{ p: [[34, 14], [66, 14], [66, 86], [34, 86], [34, 14]] }, { p: [[38, 24], [62, 24], [62, 72], [38, 72], [38, 24]] }, { p: C(50, 79, 3, 3, 6) }, { p: [[46, 19], [54, 19]] }] },
+  car: { a: 'drive', s: [{ p: [[10, 64], [10, 52], [26, 48], [36, 36], [62, 36], [74, 48], [90, 52], [90, 64], [10, 64]] }, { p: [[38, 40], [48, 40], [48, 48], [30, 48], [38, 40]] }, { p: [[54, 40], [62, 40], [70, 48], [54, 48], [54, 40]] },
+    { p: C(28, 66, 8, 8, 8), t: 'wheel' }, { p: [[28, 58], [28, 74]], t: 'wheel' }, { p: C(72, 66, 8, 8, 8), t: 'wheel2' }, { p: [[72, 58], [72, 74]], t: 'wheel2' }, { p: [[90, 56], [94, 56]] }] },
+  boat: { a: 'swim', s: [{ p: [[14, 60], [86, 60], [74, 74], [26, 74], [14, 60]] }, { p: [[50, 60], [50, 16]] }, { p: [[50, 18], [76, 54], [50, 54]] }, { p: [[48, 22], [28, 54], [48, 54]] },
+    { p: [[6, 80], [18, 76], [30, 80], [42, 76], [54, 80], [66, 76], [78, 80], [94, 76]], t: 'gust' }] },
+  ship: { a: 'swim', s: [{ p: [[10, 58], [90, 58], [80, 76], [20, 76], [10, 58]] }, { p: [[26, 58], [26, 44], [70, 44], [70, 58]] }, { p: [[40, 44], [40, 32], [52, 32], [52, 44]] },
+    { p: C(36, 51, 3, 3, 6) }, { p: C(50, 51, 3, 3, 6) }, { p: C(64, 51, 3, 3, 6) }, { p: [[46, 28], [42, 20], [48, 12]], t: 'steam' }] },
+  plane: { a: 'fly', s: [{ p: [[10, 50], [20, 44], [80, 44], [92, 50], [80, 56], [20, 56], [10, 50]] }, { p: [[44, 44], [36, 20], [46, 20], [58, 44]], t: 'wingA' }, { p: [[44, 56], [36, 80], [46, 80], [58, 56]], t: 'wingB' },
+    { p: [[16, 46], [10, 30], [18, 30], [26, 44]] }, { p: [[72, 47], [78, 47]] }, { p: [[64, 47], [68, 47]] }] },
+  kite: { a: 'sway', s: [{ p: [[50, 10], [76, 34], [50, 64], [24, 34], [50, 10]] }, { p: [[50, 10], [50, 64]] }, { p: [[24, 34], [76, 34]] },
+    { p: [[50, 64], [44, 72], [52, 80], [44, 88], [50, 96]], t: 'tail' }, { p: [[46, 72], [42, 70]] }, { p: [[48, 84], [44, 82]] }] },
+  robot: { a: 'wave', s: [{ p: [[34, 16], [66, 16], [66, 40], [34, 40], [34, 16]] }, { p: [[50, 16], [50, 8]] }, { p: C(50, 6, 2.5, 2.5, 6) }, { p: [[42, 26]], t: 'eye' }, { p: [[58, 26]], t: 'eye' }, { p: [[42, 34], [58, 34]] },
+    { p: [[30, 44], [70, 44], [70, 72], [30, 72], [30, 44]] }, { p: C(50, 56, 5, 5, 8) }, { p: [[30, 50], [18, 40], [14, 30]] }, { p: [[70, 50], [82, 62]] },
+    { p: [[40, 72], [40, 88], [34, 88]] }, { p: [[60, 72], [60, 88], [66, 88]] }] },
+  lake: { a: 'blow', s: [{ p: C(50, 58, 40, 16, 20) }, { p: [[24, 56], [36, 52], [48, 56]], t: 'gust' }, { p: [[52, 62], [64, 58], [76, 62]], t: 'gust' },
+    { p: [[10, 52], [16, 36], [22, 52]] }, { p: [[16, 52], [16, 30]] }, { p: [[80, 48], [86, 40], [92, 48]] }] },
+  sea: { a: 'blow', s: [{ p: [[4, 40], [16, 32], [28, 40], [40, 32], [52, 40], [64, 32], [76, 40], [88, 32], [98, 40]], t: 'gust' },
+    { p: [[4, 56], [16, 48], [28, 56], [40, 48], [52, 56], [64, 48], [76, 56], [88, 48], [98, 56]], t: 'gust' }, { p: [[4, 72], [16, 64], [28, 72], [40, 64], [52, 72], [64, 64], [76, 72], [88, 64], [98, 72]], t: 'gust' },
+    { p: C(78, 18, 8, 8, 10) }] },
+  pool: { a: 'blow', s: [{ p: [[10, 48], [90, 48], [90, 82], [10, 82], [10, 48]] }, { p: [[18, 60], [30, 56], [42, 60], [54, 56], [66, 60], [78, 56]], t: 'gust' }, { p: [[18, 72], [30, 68], [42, 72], [54, 68], [66, 72], [78, 68]], t: 'gust' },
+    { p: [[74, 48], [74, 22], [82, 16]] }, { p: [[84, 48], [84, 22], [92, 16]] }, { p: [[74, 30], [84, 30]] }, { p: [[74, 40], [84, 40]] }] },
+  shop: { a: 'sway', s: [{ p: [[14, 40], [86, 40], [86, 84], [14, 84], [14, 40]] }, { p: [[10, 40], [18, 26], [82, 26], [90, 40]] }, { p: [[18, 40], [26, 48], [34, 40], [42, 48], [50, 40], [58, 48], [66, 40], [74, 48], [82, 40]] },
+    { p: [[24, 56], [46, 56], [46, 74], [24, 74], [24, 56]] }, { p: [[58, 56], [74, 56], [74, 84], [58, 84], [58, 56]] }, { p: [[30, 26], [30, 14], [70, 14], [70, 26]] }] },
+  fire: { a: 'steam', s: [{ p: [[50, 16], [40, 34], [30, 50], [32, 68], [44, 78], [56, 78], [68, 68], [70, 50], [62, 38], [58, 46], [50, 16]] }, { p: [[50, 44], [42, 60], [46, 74], [54, 74], [58, 60], [50, 44]] },
+    { p: [[24, 84], [76, 76]] }, { p: [[24, 76], [76, 84]] }, { p: [[40, 12], [38, 6]], t: 'steam' }, { p: [[60, 12], [62, 6]], t: 'steam2' }] },
+  tree: { a: 'sway', s: [{ p: [[44, 86], [44, 58], [56, 58], [56, 86]] }, { p: [[50, 58], [26, 56], [16, 42], [24, 26], [38, 16], [56, 12], [72, 20], [84, 34], [80, 50], [68, 58], [50, 58]] },
+    { p: [[44, 66], [34, 54]] }, { p: [[56, 64], [66, 52]] }, { p: [[10, 86], [90, 86]] }] },
+  rose: { a: 'sway', s: [{ p: C(50, 30, 14, 12, 12) }, { p: [[42, 30], [50, 22], [58, 30], [50, 36], [44, 30]] }, { p: [[50, 42], [50, 86]] },
+    { p: [[50, 62], [36, 54], [30, 60], [42, 64], [50, 62]] }, { p: [[50, 72], [64, 64], [70, 70], [58, 74], [50, 72]] }] },
+  duck: { a: 'swim', s: [{ p: [[24, 58], [30, 50], [56, 50], [62, 40], [62, 28], [72, 22], [80, 28], [78, 36], [88, 40], [78, 44], [70, 48], [74, 58], [64, 68], [34, 68], [24, 58]] },
+    { p: [[72, 30]], t: 'eye' }, { p: [[38, 56], [50, 58], [58, 54]] }, { p: [[8, 72], [20, 68], [32, 72], [44, 68], [56, 72], [68, 68], [80, 72], [92, 68]], t: 'gust' }] },
+  owl: { a: 'sway', s: [{ p: [[30, 26], [36, 34], [64, 34], [70, 26], [70, 40], [72, 62], [62, 78], [38, 78], [28, 62], [30, 40], [30, 26]] },
+    { p: C(42, 44, 8, 8, 10) }, { p: C(58, 44, 8, 8, 10) }, { p: [[42, 44]], t: 'eye' }, { p: [[58, 44]], t: 'eye' }, { p: [[48, 52], [50, 58], [52, 52]] },
+    { p: [[40, 64], [44, 68], [48, 64]] }, { p: [[52, 64], [56, 68], [60, 64]] }, { p: [[20, 82], [80, 82]] }, { p: [[42, 78], [42, 84]] }, { p: [[58, 78], [58, 84]] }] },
+  bee: { a: 'fly', s: [{ p: C(50, 56, 18, 12, 14) }, { p: [[42, 45], [42, 67]] }, { p: [[52, 44], [52, 68]] }, { p: C(72, 54, 7, 7, 10) }, { p: [[74, 52]], t: 'eye' },
+    { p: [[32, 56], [26, 56]] }, { p: [[46, 46], [36, 28], [52, 32], [50, 46]], t: 'wingA' }, { p: [[56, 45], [62, 28], [72, 36], [60, 46]], t: 'wingB' }, { p: [[74, 47], [76, 38]] }] },
+  hand: { a: 'wave', s: [{ p: [[34, 86], [32, 56], [22, 44], [26, 40], [36, 50], [36, 22], [42, 20], [44, 46], [46, 16], [52, 16], [52, 46], [56, 20], [62, 22], [60, 48], [66, 28], [72, 30], [68, 58], [64, 86]] }] },
+  face: { a: 'beat', s: [{ p: C(50, 52, 28, 32, 18) }, { p: [[40, 46]], t: 'eye' }, { p: [[60, 46]], t: 'eye' }, { p: [[50, 50], [48, 58], [52, 58]] }, { p: C(50, 64, 10, 6, 8, 20, 160) },
+    { p: [[24, 40], [30, 22], [50, 16], [70, 22], [76, 40]] }, { p: C(22, 52, 4, 7, 8) }, { p: C(78, 52, 4, 7, 8) }] },
+  eye: { a: 'beat', s: [{ p: [[10, 50], [30, 32], [50, 28], [70, 32], [90, 50], [70, 68], [50, 72], [30, 68], [10, 50]] }, { p: C(50, 50, 14, 14, 12) }, { p: C(50, 50, 5, 5, 8) }, { p: [[45, 45]], t: 'eye' },
+    { p: [[28, 30], [24, 22]] }, { p: [[42, 26], [40, 18]] }, { p: [[58, 26], [60, 18]] }, { p: [[72, 30], [76, 22]] }] },
+  ear: { a: 'wobble', s: [{ p: [[44, 20], [62, 16], [74, 28], [74, 46], [64, 58], [58, 72], [50, 82], [40, 78], [42, 68]] }, { p: [[52, 36], [60, 30], [64, 40], [56, 50], [54, 58]] },
+    { p: [[22, 40], [16, 50], [22, 60]], t: 'gust' }, { p: [[12, 34], [4, 50], [12, 66]], t: 'gust' }] },
+  nose: { a: 'wobble', s: [{ p: [[50, 14], [46, 40], [36, 62], [40, 72], [48, 70], [50, 74], [52, 70], [60, 72], [64, 62], [54, 40], [50, 14]] }, { p: C(43, 66, 3, 2, 6) }, { p: C(57, 66, 3, 2, 6) }] },
+  mouth: { a: 'beat', s: [{ p: [[16, 50], [30, 40], [42, 44], [50, 40], [58, 44], [70, 40], [84, 50], [66, 66], [50, 70], [34, 66], [16, 50]] }, { p: [[16, 50], [50, 54], [84, 50]] }, { p: [[30, 50], [30, 54]] }, { p: [[40, 52], [40, 56]] }, { p: [[60, 52], [60, 56]] }, { p: [[70, 50], [70, 54]] }] },
+  sing: { a: 'float', s: [...PERSON({ x: 34 }), { p: C(70, 40, 4, 3, 8) }, { p: [[74, 40], [74, 20], [84, 24]] }, { p: C(84, 60, 4, 3, 8) }, { p: [[88, 60], [88, 42]] }] },
+  jump: { a: 'hop', s: PERSON({ armsUp: true, hy: 22 }) },
+  boy: { a: 'wave', s: [...PERSON(), { p: [[42, 20], [46, 14], [52, 16], [58, 14], [58, 22]] }] },
+  girl: { a: 'wave', s: [...PERSON(), { p: [[41, 24], [36, 34], [34, 42]] }, { p: [[59, 24], [64, 34], [66, 42]] }, { p: [[42, 20], [50, 14], [58, 20]] }, { p: [[50, 52], [38, 68], [62, 68], [50, 52]] }] },
+  baby: { a: 'sway', s: [{ p: C(50, 34, 14, 14, 14) }, { p: [[45, 32]], t: 'eye' }, { p: [[55, 32]], t: 'eye' }, { p: C(50, 40, 3, 2, 6) }, { p: [[50, 20], [48, 14], [54, 16]] },
+    { p: [[36, 50], [64, 50], [70, 70], [62, 82], [38, 82], [30, 70], [36, 50]] }, { p: [[36, 56], [26, 64]], t: 'armA' }, { p: [[64, 56], [74, 64]], t: 'armB' }] },
+  chef: { a: 'wave', s: [...PERSON({ hy: 34 }), { p: [[40, 26], [36, 16], [42, 8], [50, 12], [58, 8], [64, 16], [60, 26], [40, 26]] }] },
+  nurse: { a: 'wave', s: [...PERSON({ hy: 30 }), { p: [[40, 22], [42, 14], [58, 14], [60, 22]] }, { p: [[48, 18], [52, 18]] }, { p: [[50, 16], [50, 20]] }] },
+  angry: { a: 'wobble', s: [{ p: C(50, 52, 30, 30, 18) }, { p: [[32, 36], [44, 42]] }, { p: [[68, 36], [56, 42]] }, { p: [[40, 46]], t: 'eye' }, { p: [[60, 46]], t: 'eye' }, { p: C(50, 70, 12, 7, 8, 200, 340) },
+    { p: [[76, 20], [82, 26]] }, { p: [[84, 18], [80, 28]] }] },
+  tired: { a: 'sleep', s: [{ p: C(50, 52, 30, 30, 18) }, { p: [[34, 46], [44, 46]] }, { p: [[56, 46], [66, 46]] }, { p: C(50, 66, 5, 5, 8) }, { p: [[66, 22], [74, 22], [66, 30], [74, 30]] }] },
+  funny: { a: 'bounce', s: [{ p: C(50, 50, 30, 30, 18) }, { p: [[36, 40], [42, 36], [48, 40]] }, { p: [[52, 40], [58, 36], [64, 40]] }, { p: C(50, 56, 16, 14, 10, 0, 180) }, { p: [[34, 56], [66, 56]] }, { p: C(56, 66, 5, 4, 6, 0, 180) }] },
+  coat: { a: 'swing', s: [{ p: [[38, 18], [20, 30], [16, 62], [26, 64], [30, 40], [30, 84], [70, 84], [70, 40], [74, 64], [84, 62], [80, 30], [62, 18], [50, 30], [38, 18]] },
+    { p: [[50, 30], [50, 84]] }, { p: [[46, 44]] }, { p: [[46, 58]] }, { p: [[46, 72]] }, { p: [[36, 66], [44, 66]] }] },
+  socks: { a: 'swing', s: [{ p: [[30, 14], [44, 14], [44, 60], [50, 70], [44, 80], [26, 78], [22, 70], [30, 62], [30, 14]] }, { p: [[30, 22], [44, 22]] },
+    { p: [[58, 20], [72, 20], [72, 66], [78, 76], [72, 86], [54, 84], [50, 76], [58, 68], [58, 20]] }, { p: [[58, 28], [72, 28]] }] },
+  jeans: { a: 'swing', s: [{ p: [[30, 14], [70, 14], [76, 86], [56, 86], [50, 40], [44, 86], [24, 86], [30, 14]] }, { p: [[30, 22], [70, 22]] }, { p: [[50, 22], [50, 40]] }, { p: [[36, 30], [44, 30]] }] },
+  rugby: { a: 'spin', s: [{ p: C(50, 50, 34, 20, 18) }, { p: [[30, 50], [70, 50]] }, ...[38, 46, 54, 62].map(x => ({ p: [[x, 46], [x, 54]] })), { p: C(50, 50, 22, 20, 8, 250, 290) }] },
+};
+Object.assign(BATCH3, { pilot: 'plane', telephone: 'phone', kids: 'boy' });
+Object.assign(MORE_PICS, BATCH3);
+for (const [k, v] of Object.entries(MORE_PICS)) if (!PICS[k] && typeof v !== 'string') PICS[k] = v;
+for (const [k, v] of Object.entries(MORE_PICS)) if (!PICS[k] && typeof v === 'string') PICS[k] = PICS[v];
 let blooms = [], petals = [], fw = null, fwP = [], visitor = null, moon = null, nextMoon = 24, completed = 0, nextGolden = false, lastBless = -99, press = null, MTN = { x: 0, y: 0, hy: 0 };
 const GOLD = ['#fffbe2', '#ffd65c', '#b98315'];
 const ART = {}; const loadImg = (k, src) => { const i = new Image(); i.onload = () => { ART[k] = i; }; i.src = src; };
@@ -1010,7 +1105,7 @@ function startBloom(g) {
   const SZ = clamp(Math.min(W, H) * 0.36, 150, 380);
   let cx = clamp(cx0, SZ * 0.6, W - SZ * 0.6), cy = clamp(cy0 - SZ * 0.15, SZ * 0.55, H * 0.6);
   if (pic && pic.a === 'rise') { cx = clamp(MTN.x, SZ * 0.6, W - SZ * 0.6); cy = MTN.y - SZ * 0.42; }
-  if (pic && ['walk', 'run', 'drive', 'leap', 'trot', 'write'].includes(pic.a)) cx = clamp(cx, SZ * 0.6, W - SZ * 1.5);   // room to travel
+  if (pic && ['walk', 'run', 'drive', 'leap', 'trot', 'write', 'fly', 'hop', 'swim', 'slither'].includes(pic.a)) cx = clamp(cx, SZ * 0.6, W - SZ * 1.5);   // room to travel
   const b = { word, ja: g.fam.ja, pic, cx, cy, S: SZ, t0: T, g: { dx: 0, dy: 0, r: 0, sx: 1, sy: 1 }, sparks: [], trail: [], zs: [] };
   const from = g.m.map(l => [l.x, l.y]);
   if (pic) {
@@ -1023,7 +1118,7 @@ function startBloom(g) {
     for (let i = 0; i < 8; i++) { const a = rnd(0, 6.28), v = rnd(40, 120) * K; petals.push({ x: l.x, y: l.y, vx: Math.cos(a) * v, vy: Math.sin(a) * v - 20 * K, r: rnd(0, 6), vr: rnd(-6, 6), c: l.paper[1], life: rnd(0.9, 1.5), w: l.w * rnd(0.18, 0.3), h: l.h * rnd(0.12, 0.2) }); }
     for (let i = 0; i < 12; i++) { const a = rnd(0, 6.28), v = rnd(30, 140) * K; sparks.push({ x: l.x, y: l.y, vx: Math.cos(a) * v, vy: Math.sin(a) * v, life: rnd(0.4, 1), max: 1, s: rnd(4, 9) * K }); }
   }
-  blooms.push(b); g.bloom = b;
+  blooms.push(b); g.bloom = b; meet(b);
   const root = Math.min(...g.m.map(l => l.note));
   [1, 1.5, 2, 2.25, 3].forEach((r, i) => bell(cx, cy, 0.1, clamp(cx / W * 1.6 - 0.8, -0.7, 0.7), Math.min(2300, root * r), 0.25 + i * 0.16));   // a shimmer as the stars gather
   const sur = SUR(); OPT.onWord && OPT.onWord(word, completed);
@@ -1031,6 +1126,79 @@ function startBloom(g) {
   else if (sur && completed % (sur === 2 ? 2 : 3) === 0 && !visitor) visitor = { t0: T + 7.6, said: false };       // Tsunagi comes to say well done
 }
 const legSwing = (t, sp, off) => 0.38 * Math.sin(t * sp + off);
+
+/* 🤝 Pictures that meet (6 Dec 2026): when a word blooms and a partner word bloomed earlier in the lesson, the partner
+   comes back from the stars and the two act out a tiny story, with the sentence written in starlight.
+   [mover, other, how, sentence]. "how" decides who moves where (see meetScript). */
+const MEET = [
+  ['mouse', 'cat', 'chase', 'The cat chases the mouse!'], ['ball', 'dog', 'chase', 'The dog runs after the ball!'],
+  ['fish', 'shark', 'chase', 'Swim, fish, swim!'], ['zebra', 'lion', 'chase', 'The lion runs after the zebra!'],
+  ['bird', 'cat', 'chase', 'The bird flies away from the cat!'], ['ball', 'boy', 'chase', 'Kick the ball!'], ['ball', 'girl', 'chase', 'Kick the ball!'],
+  ['fish', 'whale', 'together', 'The fish and the whale swim together.'], ['boy', 'girl', 'together', 'We are friends!'],
+  ['cup', 'cake', 'together', 'Tea and cake!'], ['milk', 'cow', 'together', 'The cow gives us milk.'], ['moon', 'star', 'together', 'The moon and the stars.'],
+  ['gift', 'cake', 'together', 'Happy birthday!'], ['chef', 'ramen', 'together', 'The chef makes ramen.'], ['chef', 'curry', 'together', 'The chef makes curry.'],
+  ['chef', 'pizza', 'together', 'The chef makes pizza.'], ['chef', 'cake', 'together', 'The chef makes a cake.'], ['koala', 'tree', 'together', 'The koala lives in a tree.'],
+  ['kite', 'windy', 'together', 'The kite flies in the wind!'], ['fire', 'tent', 'together', 'A camping night!'], ['panda', 'bear', 'together', 'Two bears!'],
+  ['duck', 'lake', 'onto', 'The duck swims on the lake.'], ['boat', 'sea', 'onto', 'The boat sails on the sea.'], ['ship', 'sea', 'onto', 'The ship sails on the sea.'],
+  ['duck', 'pool', 'onto', 'The duck swims in the pool.'],
+  ['bird', 'tree', 'flyTo', 'The bird flies to the tree.'], ['bird', 'park', 'flyTo', 'The bird flies to the park.'], ['bee', 'rose', 'flyTo', 'The bee visits the rose.'],
+  ['owl', 'tree', 'flyTo', 'The owl sits in the tree.'], ['bat', 'moon', 'across', 'The bat flies across the moon.'], ['plane', 'cloud', 'across', 'The plane flies through the clouds.'],
+  ['bird', 'moon', 'across', 'The bird flies past the moon.'],
+  ['bus', 'house', 'driveTo', 'The bus comes to the house.'], ['car', 'house', 'driveTo', 'The car comes home.'], ['taxi', 'house', 'driveTo', 'The taxi comes to the house.'],
+  ['bike', 'park', 'driveTo', 'Let’s ride to the park!'], ['bus', 'zoo', 'driveTo', 'The bus goes to the zoo.'], ['car', 'shop', 'driveTo', 'The car goes to the shop.'],
+  ['bus', 'park', 'driveTo', 'The bus goes to the park.'], ['train', 'park', 'driveTo', 'The train goes to the park.'],
+  ['rainy', 'frog', 'over', 'The frog loves the rain!'], ['rainy', 'duck', 'over', 'The duck loves the rain!'], ['rainy', 'plant', 'over', 'The rain helps the plant.'],
+  ['snowy', 'bear', 'over', 'Snow falls on the bear.'], ['snowy', 'house', 'over', 'It is snowy at home.'], ['cloud', 'sun', 'cover', 'The cloud covers the sun.'],
+  ['pen', 'book', 'write', 'The pen writes in the book.'], ['pen', 'note', 'write', 'The pen writes a note.'], ['clock', 'bed', 'alarm', 'Wake up!'],
+];
+const ALIAS = {}; for (const [k, v] of Object.entries(MORE_PICS)) if (typeof v === 'string') ALIAS[k] = v;
+const canon = (w) => ALIAS[w] || w;
+const madeAt = {}, lastMeet = {};
+const MOVING = new Set(['walk', 'trot', 'run', 'swim', 'fly', 'hop', 'drive', 'leap', 'slither', 'scuttle']);
+const LEGS = (pic) => pic.s.some(st => st.t === 'legA');
+/** an actor's own motion (or another), then moved by the story */
+function actPose(b, anim, u) { const px = { S: b.S, pic: { ...b.pic, a: anim || b.pic.a } }; const p = bloomPose(px, u); if (px.pivotY != null) b.pivotY = px.pivotY; return p; }
+function place(p, dx, dy, sc) { p.g.dx = dx; p.g.dy = (p.g.dy || 0) * 0.4 + dy; if (sc) { p.g.sx *= sc; p.g.sy *= sc; } return p; }
+const LAND = { tree: [0.0, -0.36], park: [-0.16, -0.28], rose: [0.0, -0.22] };
+const SMALL = { mouse: 0.55, ball: 0.5, bird: 0.55, fish: 0.6, cup: 0.7, milk: 0.7, gift: 0.75, star: 0.6, kite: 0.75 };   // small things stay small next to big ones
+function meetScript(how, role, b, other) {
+  const S = b.S, mover = role === 'm';
+  const sm = SMALL[canon(b.word)] || 1;
+  if (how === 'chase') return mover ? (u) => place(actPose(b, null, u), S * 0.55 + u * S * 0.4, S * 0.25 * (1 - sm), sm) : (u) => place(actPose(b, LEGS(b.pic) ? 'run' : null, u), -S * 0.6 + u * S * 0.38, 0);
+  if (how === 'together') return (u) => { const p = actPose(b, null, u); return place(p, (mover ? -1 : 1) * S * 0.58 + (MOVING.has(b.pic.a) ? u * S * 0.06 : 0), S * 0.25 * (1 - sm), 0.85 * sm); };
+  if (how === 'onto') return mover ? (u) => place(actPose(b, null, u), -S * 0.25 + u * S * 0.08, -S * 0.1 + Math.sin(u * 2) * S * 0.02, 0.55) : (u) => place(actPose(b, null, u), 0, 0);
+  if (how === 'flyTo') {
+    const L = LAND[canon(other.word)] || [0, -0.3];
+    return mover ? (u) => { const k = easeOutCubic(clamp(u / 3, 0, 1)), p = actPose(b, k < 1 ? 'fly' : 'sway', u); if (k >= 1) { p.tag.wingA = { r: 0 }; p.tag.wingB = { r: 0 }; }
+      return place(p, -S * 1.1 + (S * 1.1 + S * 0.35 + L[0] * S) * k, -S * 0.5 * (1 - k) + L[1] * S * k + Math.sin(k * Math.PI) * -S * 0.15, 0.45); }
+      : (u) => place(actPose(b, null, u), S * 0.35, 0);
+  }
+  if (how === 'across') return mover ? (u) => place(actPose(b, null, u), -S * 1.0 + u * S * 0.42, -S * 0.08, 0.5) : (u) => place(actPose(b, null, u), 0, 0);
+  if (how === 'driveTo') return mover ? (u) => { const k = easeOutCubic(clamp(u / 3.5, 0, 1)), p = actPose(b, 'drive', Math.min(u, 3.5)); return place(p, -S * 1.5 + S * 1.35 * k, S * 0.18, 0.6); }
+    : (u) => place(actPose(b, null, u), S * 0.6, 0);
+  if (how === 'over') return mover ? (u) => place(actPose(b, null, u), 0, -S * 0.62, 0.75) : (u) => { const p = actPose(b, null, u); return place(p, Math.sin(u) * S * 0.05, S * 0.12, 0.85); };
+  if (how === 'cover') return mover ? (u) => place(actPose(b, null, u), -S * 1.0 + u * S * 0.32, -S * 0.05, 0.85) : (u) => place(actPose(b, 'float', u), 0, 0);
+  if (how === 'write') return mover ? (u) => { const p = actPose(b, 'write', u); return place(p, -S * 0.45 + p.g.dx * 0.6, -S * 0.05, 0.55); } : (u) => place(actPose(b, 'float', u), 0, 0);
+  if (how === 'alarm') return mover ? (u) => { const p = place(actPose(b, null, u), -S * 0.55, -S * 0.2, 0.7); p.g.r = u > 1 && u < 3.5 ? 0.18 * Math.sin(u * 40) : 0; return p; }
+    : (u) => { const p = place(actPose(b, 'sleep', u), S * 0.45, 0, 0.85); if (u > 3.5 && u < 4.3) p.g.dy -= Math.sin((u - 3.5) / 0.8 * Math.PI) * S * 0.15; return p; };
+  return null;
+}
+function meet(b) {
+  const w = canon(b.word); madeAt[w] = T; if (!b.pic || !SUR()) return;
+  const found = MEET.find(([m, o]) => (m === w || o === w) && PICS[m] && PICS[o] && madeAt[m === w ? o : m] != null && T - madeAt[m === w ? o : m] < 180 && !(T - (lastMeet[m + o] ?? -1e9) < 90));
+  if (!found) return;
+  const [m, o, how, caption] = found, partner = m === w ? o : m; lastMeet[m + o] = T;
+  const pic = PICS[partner], SZ = b.S;
+  const wide = ['chase', 'across', 'driveTo'].includes(how);
+  b.cx = wide ? clamp(W * 0.36, SZ * 1.1, W - SZ * 1.6) : clamp(b.cx, SZ * 1.2, W - SZ * 1.2); b.cy = clamp(b.cy, SZ * 0.75, H * 0.5);
+  const ghost = { word: partner, ja: '', pic, cx: b.cx, cy: b.cy, S: SZ, t0: T, g: { dx: 0, dy: 0, r: 0, sx: 1, sy: 1 }, sparks: [], trail: [], zs: [], life: 11 };
+  pic.s.forEach((st, si) => st.p.forEach((pt, pi) => { if (pi % 2 === 0 || st.p.length < 4 || pi === st.p.length - 1)
+    ghost.sparks.push({ si, pi, x0: rnd(0, W), y0: rnd(0, H * 0.45), bend: rnd(-0.4, 0.4), d: rnd(0.2, 0.7) }); }));   // the partner gathers from the stars
+  b.life = 11; b.caption = caption; b.capX = b.cx + (wide ? SZ * 0.6 : 0); loadWord(caption, caption);
+  b.script = meetScript(how, m === w ? 'm' : 'o', b, ghost); ghost.script = meetScript(how, m === w ? 'o' : 'm', ghost, b);
+  if (!b.script || !ghost.script) { b.script = ghost.script = null; b.life = undefined; b.caption = null; return; }
+  blooms.push(ghost);
+}
 function bloomPose(b, u) {                                // the picture's movement, u = seconds since it finished drawing
   const S = b.S, g = { dx: 0, dy: 0, r: 0, sx: 1, sy: 1 }, tag = {};   // (S here is the picture size)
   const a = b.pic ? b.pic.a : '';
@@ -1056,7 +1224,7 @@ function bloomPose(b, u) {                                // the picture's movem
   else if (a === 'write') { g.dx = clamp(u / 3.6, 0, 1) * S * 0.9; g.dy = Math.sin(u * 7) * S * 0.07; g.r = 0.12 * Math.sin(u * 7); }
   /* the motions for the pictures added on 6 Dec 2026 */
   else if (a === 'fly') { g.dx = u * S * 0.22; g.dy = -u * S * 0.04 + Math.sin(u * 3) * S * 0.03; const f = Math.abs(Math.sin(u * 9)); tag.wingA = { r: -0.6 * f }; tag.wingB = { r: 0.5 * f }; }
-  else if (a === 'hop') { const n = Math.floor(u / 1.2), ph = (u % 1.2) / 1.2; g.dx = (n + easeOutCubic(ph)) * S * 0.12; g.dy = -Math.sin(ph * Math.PI) * S * 0.18; const k = Math.sin(ph * Math.PI); tag.legA = { r: 0.7 * k }; tag.legB = { r: -0.7 * k }; }
+  else if (a === 'hop') { const n = Math.floor(u / 1.2), ph = (u % 1.2) / 1.2; g.dx = (n + easeOutCubic(ph)) * S * 0.12; g.dy = -Math.sin(ph * Math.PI) * S * 0.18; const k = Math.sin(ph * Math.PI); tag.legA = { r: 0.7 * k }; tag.legB = { r: -0.7 * k }; tag.armA = { r: 0.5 * k }; tag.armB = { r: -0.5 * k }; }
   else if (a === 'swim') { g.dx = u * S * 0.16; g.dy = Math.sin(u * 2.4) * S * 0.03; g.r = 0.05 * Math.sin(u * 2.4); tag.tail = { r: 0.35 * Math.sin(u * 8) }; tag.steam = { wave: u }; tag.steam2 = { wave: u + 1.3 }; }
   else if (a === 'slither') { g.dx = u * S * 0.12; tag.body = { sw: u }; }
   else if (a === 'spin') { g.r = u * 0.9; }
@@ -1070,7 +1238,7 @@ function bloomPose(b, u) {                                // the picture's movem
   else if (a === 'sway') { g.r = 0.1 * Math.sin(u * 1.8); b.pivotY = 85; tag.drop = { fall: u, speed: 12, span: 20 }; }
   else if (a === 'wobble') { g.r = 0.16 * Math.sin(u * 7) * Math.exp(-u * 0.6); b.pivotY = 82; }
   else if (a === 'scuttle') { g.dx = Math.sin(u * 1.4) * S * 0.18; tag.legA = { r: legSwing(u, 10, 0) }; tag.legB = { r: legSwing(u, 10, Math.PI) }; }
-  else if (a === 'wave') { g.r = 0.22 * Math.sin(u * 5); b.pivotY = 85; }
+  else if (a === 'wave') { if (b.pic.s.some(st => st.t === 'armB')) { tag.armB = { r: -0.9 + 0.5 * Math.sin(u * 6) }; g.r = 0.04 * Math.sin(u * 2); } else { g.r = 0.22 * Math.sin(u * 5); b.pivotY = 85; } }
   if (tag.eye === undefined) tag.eye = { blink: (u % 2.4) > 2.25 };
   return { g, tag };
 }
@@ -1090,11 +1258,11 @@ function picPoint(b, st, pt, pose) {                      // picture grid → sc
   return [b.cx + g.dx + (lx * c - ly * s) * b.S / 100, b.cy + g.dy + ((oy - 50) + lx * s + ly * c) * b.S / 100];
 }
 function drawBlooms(dt) {
-  blooms = blooms.filter(b => T - b.t0 < 8.2);
+  blooms = blooms.filter(b => T - b.t0 < (b.life || 8.2));
   X.globalCompositeOperation = 'lighter';
   for (const b of blooms) {
-    const t = T - b.t0, u = Math.max(0, t - 1.9), pose = bloomPose(b, u), SZ = b.S;
-    const fade = t < 6.6 ? 1 : clamp(1 - (t - 6.6) / 1.2, 0, 1);
+    const t = T - b.t0, u = Math.max(0, t - 1.9), pose = b.script ? b.script(u) : bloomPose(b, u), SZ = b.S, life = b.life || 8.2;
+    const fade = t < life - 1.6 ? 1 : clamp(1 - (t - (life - 1.6)) / 1.2, 0, 1);
     if (!b.pic) continue;
     const centre = picPoint(b, { p: [[50, 50]] }, [50, 50], pose);
     X.globalAlpha = 0.22 * fade * clamp((t - 0.9) / 0.8, 0, 1); const z = SZ * (b.pic.a === 'rise' ? 1.9 : 1.3); X.drawImage(S_glow(), centre[0] - z / 2, centre[1] - z / 2, z, z);
@@ -1137,7 +1305,14 @@ function drawBlooms(dt) {
       const tip = picPoint(b, b.pic.s[2], b.pic.s[2].p[0], pose); b.trail.push([tip[0], tip[1], T]);
       for (const [x, y, tt] of b.trail) { const a = 1 - (T - tt) / 2.5; if (a <= 0) continue; X.globalAlpha = a * fade * 0.8; X.drawImage(S.spark, x - 3 * K, y - 3 * K, 6 * K, 6 * K); }
     }
-    if (t > 7.6 && !b.left) {                                                             // it settles into a few new stars
+    if (b.caption && t > 3.4) {                                                           // the two pictures' little sentence, in starlight
+      if (!b.said) { b.said = true; if (VOICE[b.caption]) sayLine(VOICE[b.caption], 0, 1.0); }
+      const fs = Math.round(clamp(SZ * 0.12, 20, 38) * TVS());
+      X.save(); X.globalCompositeOperation = 'source-over'; X.globalAlpha = fade * clamp((t - 3.4) / 0.7, 0, 1);
+      X.font = `600 ${fs}px Fredoka, Nunito, sans-serif`; X.textAlign = 'center'; X.textBaseline = 'top'; X.shadowColor = 'rgba(255,214,140,.85)'; X.shadowBlur = 14 * K; X.fillStyle = '#fff6e0';
+      X.fillText(b.caption, clamp(b.capX, fs * 4, W - fs * 4), Math.min(H * 0.82, b.cy + SZ * 0.62)); X.restore();
+    }
+    if (t > life - 0.6 && !b.left) {                                                             // it settles into a few new stars
       b.left = true;
       b.sparks.filter((_, i) => i % Math.max(1, Math.floor(b.sparks.length / 4)) === 0).slice(0, 4).forEach(sp => { const st = b.pic.s[sp.si], q = picPoint(b, st, st.p[sp.pi], pose);
         if (q[1] < H * 0.8) stars.push({ x: q[0], y: q[1], r: rnd(1.2, 1.9), a: 0.95, f: rnd(0.4, 1), p: rnd(0, 6), c: S.star[2], b: 1, d: 1, born: T }); });
