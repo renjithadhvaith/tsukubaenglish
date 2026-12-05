@@ -136,7 +136,8 @@ const RECOVERY_KEY = 'ua.recovery';
 function noteRecovery(): boolean {
   try {
     if (typeof location === 'undefined') return false;
-    const hit = /(^|[?&])reset=1(&|$)/.test(location.search) || /type=recovery/.test(location.hash);
+    /* the marker alone is not enough: the link must also carry the cloud's own reset token */
+    const hit = /type=recovery/.test(location.hash) || (/(^|[?&])reset=1(&|$)/.test(location.search) && /(^|[?&])code=[^&]+/.test(location.search));
     if (hit) sessionStorage.setItem(RECOVERY_KEY, '1');
     return sessionStorage.getItem(RECOVERY_KEY) === '1';
   } catch { return false; }

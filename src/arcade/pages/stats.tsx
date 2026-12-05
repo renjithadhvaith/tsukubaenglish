@@ -11,7 +11,7 @@ const unitName = (g: string, u: string) => `Grade ${g.replace('g', '')} ${u === 
 const pctOf = (a: any) => (a.score / Math.max(1, a.total)) * 100;
 const r0 = (x: number) => Math.round(x);
 const fmtDate = (s: string) => new Date(s).toLocaleDateString([], { month: 'short', day: 'numeric' });
-function csv(rows: any[][]) { return rows.map(r => r.map(v => `"${String(v ?? '').replace(/"/g, '""')}"`).join(',')).join('\n'); }
+function csv(rows: any[][]) { return rows.map(r => r.map(v => { let t = String(v ?? ''); if (/^[=+\-@\t\r]/.test(t)) t = "'" + t; return `"${t.replace(/"/g, '""')}"`; }).join(',')).join('\n'); }
 function download(name: string, text: string) { try { const b = new Blob(['\ufeff' + text], { type: 'text/csv' }); const a = document.createElement('a'); a.href = URL.createObjectURL(b); a.download = name; a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 1000); } catch { /* ignore */ } }
 
 function useSort<T>(rows: T[], init: keyof T, desc = true) {
