@@ -1100,3 +1100,18 @@ export function recordGrade3Outcome(
     numbersPractised: nums,
   };
 }
+
+/** 🎲 Dec 5 2026: a new round whose number is not one of the last ones asked (children heard "three… three…
+    three" because each round was rolled on its own). Tries hard to avoid the last two numbers, then at least
+    the last one; with a single possible number it gives up gracefully. */
+export function generateFreshRound(cfg: RoundConfig, recent: readonly number[]): NwRound {
+  const last1 = recent.length ? recent[recent.length - 1] : undefined;
+  const last2 = recent.slice(-2);
+  let fallback: NwRound | null = null;
+  for (let i = 0; i < 24; i++) {
+    const r = generateRound({ ...cfg, seed: Math.floor(Math.random() * 1e9) });
+    if (!last2.includes(r.targetCount)) return r;
+    if (!fallback && r.targetCount !== last1) fallback = r;
+  }
+  return fallback ?? generateRound({ ...cfg, seed: Math.floor(Math.random() * 1e9) });
+}

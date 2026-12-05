@@ -115,121 +115,162 @@ export function CatchTheTruck({ seed, onWin }: { seed: number; onWin: Win }) {
 }
 
 /* ---------------------------------------------------------------- 🚦 Stop & Go */
+/* Dec 5 2026 (v2, after classroom feedback "is it automatic? how does the truck go?"): two big buttons,
+   🟢 GO and 🔴 STOP, under the road (the traffic light on the road shows the same colour and can be tapped too).
+   A pulsing hint always shows which button to press next, with a line of words to read.
+   Steps: GO → the truck drives → ducks come → STOP → the ducks cross → GO → the truck parks at the house → ⭐.
+   Never stuck: if a child keeps driving, the truck brakes by itself before the ducks and the light turns red. */
 const DELIVER: VehicleId[] = ['dump-truck', 'school-bus', 'garbage-truck', 'fire-truck', 'tow-truck', 'police-car', 'ambulance', 'monster-truck'];
 type Light = 'red' | 'yellow' | 'green';
+type Step = 'start' | 'driving' | 'ducks' | 'crossing' | 'safe' | 'home';
+/* positions are the truck's FRONT bumper, in % of the road (the truck is drawn to the left of it) */
+const START_AT = 24;
+const DUCKS_AT = 33; /* the ducks step out when the front passes here */
+const CROSS_AT = 53; /* stop line, just before the zebra crossing */
+const HOME_AT = 80; /* parked at the house */
+
+const STEP_TEXT: Record<Step, [string, string]> = {
+  start: ['Tap 🟢 GO to drive!', '🟢 GO を タップして はしろう！'],
+  driving: ['Vroom! Green means GO!', 'あお は すすめ！'],
+  ducks: ['Ducks! Tap 🔴 STOP!', 'アヒルさん！ 🔴 STOP を タップ！'],
+  crossing: ['Red means STOP. The ducks are crossing…', 'あか は とまれ。アヒルさんが わたっているよ'],
+  safe: ['The ducks are safe! Tap 🟢 GO!', 'わたれたね！ 🟢 GO で しゅっぱつ！'],
+  home: ['Home! Great driving!', 'おうちに ついた！ じょうず！'],
+};
 
 export function StopAndGo({ seed, onWin }: { seed: number; onWin: Win }) {
   const id = requiredAt(DELIVER, seed % DELIVER.length);
   const v = byId(id);
   const house = usePic('house.webp');
   const [light, setLight] = useState<Light>('red');
-  const [x, setX] = useState(0); /* 0 … 100: how far along the road */
-  const [ducks, setDucks] = useState<'none' | 'waiting' | 'crossing' | 'gone'>('none');
-  const [done, setDone] = useState(false);
-  const st = useRef({ light, x, ducks, done, braked: false });
-  st.current = { ...st.current, light, x, ducks, done: st.current.done || done };
+  const [x, setX] = useState(START_AT); /* front bumper, % along the road */
+  const [step, setStep] = useState<Step>('start');
+  const st = useRef({ light, x, step });
+  st.current = { light, x, step };
   const winRef = useRef(onWin);
   winRef.current = onWin;
+  const timers = useRef<number[]>([]);
+  const later = (ms: number, f: () => void) => { timers.current.push(window.setTimeout(f, ms)); };
+  const talk = (t: string) => { try { say(t); } catch { /* ignore */ } };
 
   useEffect(() => {
-    setLight('red'); setX(0); setDucks('none'); setDone(false); st.current.braked = false; st.current.done = false;
-    const t = window.setTimeout(() => { try { say(`Help the ${v.name} get home! Green means go!`); } catch { /* ignore */ } }, 300);
-    return () => window.clearTimeout(t);
-  }, [seed, v.name]);
+    setLight('red'); setX(START_AT); setStep('start');
+    later(300, () => talk(`Help the ${v.name} get home! Tap GO!`));
+    return () => { timers.current.forEach((t) => window.clearTimeout(t)); timers.current = []; };
+  }, [seed, v.name]); // eslint-disable-line react-hooks/exhaustive-deps
+
+  /* the duck family crosses: 3 s, then the road is clear */
+  const ducksCross = () => {
+    setStep('crossing');
+    talk('Quack quack! Thank you for stopping!');
+    later(3200, () => { setStep('safe'); talk('The ducks are safe. Tap GO!'); });
+  };
+
+  const go = () => {
+    const s = st.current;
+    if (s.step === 'home' || s.step === 'crossing' || s.light === 'green') return;
+    if (s.step === 'ducks') { talk('Wait! The ducks! Tap STOP!'); sfx.bad(); return; }
+    sfx.pop();
+    setLight('green');
+    setStep('driving');
+    talk('Go!');
+    playVehicleSfx(id);
+  };
+  const stop = () => {
+    const s = st.current;
+    if (s.step === 'home' || s.light !== 'green') return;
+    sfx.pop();
+    setLight('yellow');
+    later(500, () => setLight('red'));
+    if (s.step === 'ducks') ducksCross();
+    else talk('Stop!');
+  };
+  const tapLight = () => (st.current.light === 'green' ? stop() : go());
 
   useEffect(() => {
     let raf = 0;
     let last = performance.now();
+    let braked = 0;
     const tick = (now: number) => {
       const dt = Math.min(0.05, (now - last) / 1000);
       last = now;
       const s = st.current;
-      if (!s.done) {
-        /* the ducks walk out when the truck is about a third of the way */
-        if (s.ducks === 'none' && s.x > 22) {
-          setDucks('waiting');
-          sfx.pop();
-          try { say('Oh! Ducks! Tap red to stop!'); } catch { /* ignore */ }
-        }
-        const speed = s.light === 'green' ? 13 : s.light === 'yellow' ? 6 : 0;
+      const moving = s.light === 'green' || s.light === 'yellow';
+      if (moving && s.step !== 'home' && s.step !== 'crossing') {
+        const speed = s.light === 'green' ? 11 : 4;
         let nx = s.x + speed * dt;
-        /* never run into the ducks: brake gently just before the crossing */
-        if ((s.ducks === 'waiting' || s.ducks === 'crossing') && nx > 40) {
-          nx = Math.min(nx, 40);
-          if (s.light !== 'red' && !s.braked) {
-            st.current.braked = true;
-            try { say('Stop! Red means stop!'); } catch { /* ignore */ }
+        /* the ducks step out when the truck is a little way along */
+        if (s.step === 'driving' && nx > DUCKS_AT && nx < CROSS_AT - 2) {
+          st.current.step = 'ducks';
+          setStep('ducks');
+          sfx.pop();
+          talk('Oh! Ducks! Tap STOP!');
+        }
+        if (s.step === 'ducks' || st.current.step === 'ducks') {
+          nx = Math.min(nx, CROSS_AT);
+          if (nx >= CROSS_AT) {
+            braked += dt;
+            /* still green after waiting: the truck stops itself, and the light turns red */
+            if (braked > 2.2) { braked = 0; setLight('red'); talk('Red means stop!'); ducksCross(); }
           }
         }
-        if (nx !== s.x) setX(nx);
-        if (nx >= 92) {
-          st.current.done = true;
-          setDone(true);
+        if (nx >= HOME_AT) {
+          nx = HOME_AT;
+          st.current.step = 'home';
+          setStep('home');
+          setLight('red');
           winRef.current(`Home! Great driving, ${v.name}!`, id);
         }
-      }
+        if (nx !== s.x) setX(nx);
+      } else braked = 0;
       raf = requestAnimationFrame(tick);
     };
     raf = requestAnimationFrame(tick);
     return () => cancelAnimationFrame(raf);
-  }, [id, v.name]);
+  }, [id, v.name]); // eslint-disable-line react-hooks/exhaustive-deps
 
-  /* the ducks cross once the truck has stopped (red), then waddle off */
-  useEffect(() => {
-    if (ducks === 'waiting' && light === 'red') {
-      setDucks('crossing');
-      try { say('Quack quack! Thank you for stopping!'); } catch { /* ignore */ }
-      const t = window.setTimeout(() => {
-        setDucks('gone');
-        try { say('The ducks are safe. Green means go!'); } catch { /* ignore */ }
-      }, 3200);
-      return () => window.clearTimeout(t);
-    }
-    return undefined;
-  }, [ducks, light]);
-
-  const tapLight = () => {
-    if (done) return;
-    sfx.pop();
-    if (light === 'red') {
-      setLight('green');
-      try { say('Go!'); } catch { /* ignore */ }
-    } else {
-      setLight('yellow');
-      try { say('Slow down… stop!'); } catch { /* ignore */ }
-      window.setTimeout(() => setLight((l) => (l === 'yellow' ? 'red' : l)), 900);
-    }
-  };
-
+  const want: 'go' | 'stop' | null = step === 'start' || step === 'safe' ? 'go' : step === 'ducks' ? 'stop' : null;
+  const [en, ja] = STEP_TEXT[step];
   return (
     <>
       <div className="vgm-prompt">
         <h2>🚦 Stop &amp; Go! Drive the {v.name} home</h2>
-        <p lang="ja">しんごうを タップ！ あお＝すすめ、あか＝とまれ</p>
+        <p lang="ja">{v.ja} を おうちまで うんてんしよう！</p>
       </div>
       <Road className="mtg-stopgo">
         <div className={`mtg-house${house ? ' has-pic' : ''}`} aria-hidden="true">
           {house ? <img src={house} alt="" draggable={false} /> : <span className="mtg-house-drawn">🏠</span>}
         </div>
         <div className="mtg-crossing" aria-hidden="true" />
-        {(ducks === 'waiting' || ducks === 'crossing') && (
-          <div className={`mtg-ducks${ducks === 'crossing' ? ' is-crossing' : ''}`} aria-hidden="true">
+        {(step === 'ducks' || step === 'crossing') && (
+          <div className={`mtg-ducks${step === 'crossing' ? ' is-crossing' : ''}`} aria-hidden="true">
             <span>🦆</span><span>🐥</span><span>🐥</span>
           </div>
         )}
-        <div className={`mtg-mover${light === 'green' ? ' is-going' : ''}`} style={{ left: `${x}%` }}>
-          <VehicleArt id={id} size="thumb" acting={done} />
+        <div className={`mtg-mover${light !== 'red' && step !== 'home' ? ' is-going' : ''}`} style={{ left: `${x}%` }}>
+          <VehicleArt id={id} size="thumb" acting={step === 'home'} />
         </div>
         <button
           type="button"
           data-testid="mtg-light"
           className={`mtg-light is-${light}`}
           onClick={tapLight}
-          aria-label={`Traffic light: ${light}. Tap to change`}
+          aria-label={`Traffic light: ${light}`}
         >
           <span className="l-red" /><span className="l-yellow" /><span className="l-green" />
         </button>
       </Road>
+      <p className={`mtg-hint is-${step}`} role="status" aria-live="polite" data-testid="mtg-hint">
+        <b>{en}</b> <span lang="ja">{ja}</span>
+      </p>
+      <div className="mtg-pedals">
+        <button type="button" data-testid="mtg-go" className={`mtg-pedal is-go${want === 'go' ? ' is-want' : ''}`} onClick={go}>
+          <span aria-hidden="true">🟢</span> GO <small lang="ja">すすめ</small>
+        </button>
+        <button type="button" data-testid="mtg-stop" className={`mtg-pedal is-stop${want === 'stop' ? ' is-want' : ''}`} onClick={stop}>
+          <span aria-hidden="true">🔴</span> STOP <small lang="ja">とまれ</small>
+        </button>
+      </div>
     </>
   );
 }
@@ -312,6 +353,87 @@ export function TunnelGuess({ seed, onWin }: { seed: number; onWin: Win }) {
           </button>
         ))}
       </div>
+    </>
+  );
+}
+
+/* ---------------------------------------------------------------- 🫧 Car Wash */
+/* Dec 5 2026: a muddy truck drives in; tap (or rub) each mud spot to scrub it off with bubbles, counting out loud
+   "One! Two! Three!…" — English numbers with every scrub. All clean: it sparkles, honks and drives off. */
+const WASH: VehicleId[] = ['monster-truck', 'dump-truck', 'garbage-truck', 'school-bus', 'fire-truck', 'tow-truck', 'police-car', 'excavator', 'ambulance', 'bulldozer'];
+const NUM_WORDS = ['One', 'Two', 'Three', 'Four', 'Five', 'Six', 'Seven', 'Eight'];
+/* how many mud spots: shuffled so the same number never comes twice in a row */
+const MUD_COUNTS = [4, 2, 5, 3, 6, 2, 4, 3, 5, 2, 6, 3, 4, 5, 3, 6];
+
+export function CarWash({ seed, onWin }: { seed: number; onWin: Win }) {
+  const id = requiredAt(WASH, seed % WASH.length);
+  const v = byId(id);
+  const n = requiredAt(MUD_COUNTS, seed % MUD_COUNTS.length);
+  /* spots spread over the truck's body (seeded, so a round looks the same until it is won) */
+  const spots = Array.from({ length: n }, (_, i) => {
+    const a = Math.sin(seed * 12.9898 + i * 78.233) * 43758.5453;
+    const r = a - Math.floor(a);
+    const col = i % 3;
+    return { left: 28 + col * 21 + r * 7, top: 36 + Math.floor(i / 3) * 24 + ((r * 100) % 8), size: 22 + (r * 100 % 10) }; /* on the truck's body */
+  });
+  const [clean, setClean] = useState<number[]>([]);
+  const [down, setDown] = useState(false);
+  const done = clean.length >= n;
+  const winRef = useRef(onWin);
+  winRef.current = onWin;
+
+  useEffect(() => {
+    setClean([]);
+    const t = window.setTimeout(() => { try { say(`Oh no! The ${v.name} is muddy! Let's wash it!`); } catch { /* ignore */ } }, 300);
+    return () => window.clearTimeout(t);
+  }, [seed, v.name]);
+
+  const scrub = (i: number) => {
+    if (clean.includes(i) || done) return;
+    const next = [...clean, i];
+    setClean(next);
+    sfx.pop();
+    try { say(requiredAt(NUM_WORDS, next.length - 1) + '!'); } catch { /* ignore */ }
+    if (next.length >= n) {
+      window.setTimeout(() => winRef.current(`${n} spots! Squeaky clean ${v.name}!`, id), 700);
+    }
+  };
+
+  return (
+    <>
+      <div className="vgm-prompt">
+        <h2>🫧 Car Wash! Scrub the mud and count!</h2>
+        <p lang="ja">どろを タップして あらおう！ かぞえてね</p>
+      </div>
+      <div
+        className={`mtg-wash${done ? ' is-clean' : ''}`}
+        onPointerDown={() => setDown(true)}
+        onPointerUp={() => setDown(false)}
+        onPointerLeave={() => setDown(false)}
+      >
+        <div className="mtg-wash-truck">
+          <VehicleArt id={id} acting={done} />
+          {spots.map((p, i) => (
+            <button
+              key={i + '-' + seed}
+              type="button"
+              data-testid={`mtg-mud-${i}`}
+              className={`mtg-mud${clean.includes(i) ? ' is-clean' : ''}`}
+              style={{ left: `${p.left}%`, top: `${p.top}%`, width: p.size * 2, height: p.size * 1.6 }}
+              onClick={() => scrub(i)}
+              onPointerEnter={() => { if (down) scrub(i); }}
+              aria-label={`Mud spot ${i + 1}`}
+              disabled={clean.includes(i)}
+            >
+              {clean.includes(i) && <span className="mtg-bubbles" aria-hidden="true">🫧</span>}
+            </button>
+          ))}
+        </div>
+        {done && <span className="mtg-sparkle" aria-hidden="true">✨</span>}
+      </div>
+      <p className="mtg-hint" role="status" aria-live="polite">
+        <b>{done ? `Squeaky clean! ${n} spots!` : `${clean.length} / ${n}`}</b>
+      </p>
     </>
   );
 }

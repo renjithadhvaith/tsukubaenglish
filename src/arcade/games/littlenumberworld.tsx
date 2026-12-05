@@ -17,6 +17,7 @@ import {
   emptyGrade3Stats,
   formatQuantity,
   generateRound,
+  generateFreshRound,
   loadBabyProgress,
   markItemCounted,
   numberToWord,
@@ -151,6 +152,7 @@ function NumberWorldCore({ ctx, mode, fixedActivity, defaultCategory, force2D = 
      closes, so none runs on a page that is gone (CI, PR #35: a 180 ms round prompt fired after the test page had been
      torn down and failed the run with "window is not defined"). */
   const timersRef = useRef<Set<number>>(new Set());
+  const recentRef = useRef<{ act: string; nums: number[] }>({ act: '', nums: [] });
   const later = useCallback((fn: () => void, ms: number) => {
     const id = window.setTimeout(() => {
       timersRef.current.delete(id);
@@ -237,7 +239,9 @@ function NumberWorldCore({ ctx, mode, fixedActivity, defaultCategory, force2D = 
       const cat = overrides?.category ?? category;
       const diff = overrides?.difficulty ?? difficulty;
       const tv = overrides?.trainVariant ?? trainVariant;
-      const next = generateRound({
+      /* 🎲 never the same number twice in a row (nor the one before, when there are enough numbers) */
+      if (recentRef.current.act !== nextActivity) recentRef.current = { act: nextActivity, nums: [] };
+      const next = generateFreshRound({
         mode: nextMode,
         activity: nextActivity,
         maxNumber,
@@ -245,7 +249,8 @@ function NumberWorldCore({ ctx, mode, fixedActivity, defaultCategory, force2D = 
         category: cat,
         difficulty: diff,
         trainVariant: tv,
-      });
+      }, recentRef.current.nums);
+      recentRef.current.nums = [...recentRef.current.nums, next.targetCount].slice(-3);
       setRound(next);
       setCountedNow(0);
       setFeedback({ kind: 'idle', text: '' });

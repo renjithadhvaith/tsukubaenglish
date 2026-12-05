@@ -16,12 +16,13 @@ import {
 } from './vehicleAudio';
 import './vehicleworld.css';
 import { CarTrackTrail } from './CarTrackTrail';
-import { CatchTheTruck, StopAndGo, TunnelGuess } from './MovingTruckGames';
+import { CarWash, CatchTheTruck, StopAndGo, TunnelGuess } from './MovingTruckGames';
 
 export type MiniGameMode =
   | 'catch'
   | 'stopgo'
   | 'tunnel'
+  | 'wash'
   | 'count'
   | 'shadow'
   | 'pattern'
@@ -35,6 +36,7 @@ const MODES: { id: MiniGameMode; label: string; emoji: string }[] = [
   { id: 'catch', emoji: '🛣️', label: 'Catch the Truck' },
   { id: 'stopgo', emoji: '🚦', label: 'Stop & Go' },
   { id: 'tunnel', emoji: '🕳️', label: 'Tunnel Guess' },
+  { id: 'wash', emoji: '🫧', label: 'Car Wash' },
   { id: 'count', emoji: '🔢', label: 'Count Trucks' },
   { id: 'shadow', emoji: '🔍', label: 'Shadow Match' },
   { id: 'pattern', emoji: '🚂', label: 'Pattern Train' },
@@ -103,6 +105,9 @@ const ODD_ROUNDS: OddRound[] = [
   { en: 'Which one has GIANT monster wheels?', ja: 'すごく 大きな タイヤは どれ？', answer: 'monster-truck', others: ['police-car', 'school-bus'] },
 ];
 
+/** 🎲 Dec 5 2026: how many trucks to count, shuffled (it used to go 1, 2, 3, 4, 5 in order); never the same twice in a row */
+const COUNT_ORDER = [3, 1, 4, 2, 5, 1, 3, 5, 2, 4, 1, 5, 3, 2, 4, 5, 1, 4, 3, 2];
+
 function byId(id: VehicleId): VehicleSpec {
   return VEHICLES.find((v) => v.id === id) ?? requiredAt(VEHICLES, 0);
 }
@@ -147,7 +152,7 @@ function pickRound(seed: number): RoundState {
     target,
     partner: d1,
     choices: rotate3([target, d1, d2], seed),
-    countTarget: (seed % 5) + 1,
+    countTarget: requiredAt(COUNT_ORDER, seed % COUNT_ORDER.length),
   };
 }
 
@@ -334,6 +339,7 @@ export function VehicleGames() {
         {mode === 'catch' && <CatchTheTruck seed={seed} onWin={(t, id) => celebrate(t, id)} />}
         {mode === 'stopgo' && <StopAndGo seed={seed} onWin={(t, id) => celebrate(t, id)} />}
         {mode === 'tunnel' && <TunnelGuess seed={seed} onWin={(t, id) => celebrate(t, id)} />}
+        {mode === 'wash' && <CarWash seed={seed} onWin={(t, id) => celebrate(t, id)} />}
 
         {mode === 'count' && (
           <>
@@ -585,7 +591,7 @@ export function VehicleGames() {
 
         {status !== 'idle' && (
           <div className={`vgm-fb${status === 'win' ? ' is-win' : ''}`} role="status" aria-live="polite">
-            {status === 'win' ? (mode === 'catch' || mode === 'stopgo' || mode === 'tunnel' ? '🌟 Awesome! ⭐ +1' : `🌟 Awesome! ${activeAnswerName}!`) : '💛 Good try! Tap another one!'}
+            {status === 'win' ? (mode === 'catch' || mode === 'stopgo' || mode === 'tunnel' || mode === 'wash' ? '🌟 Awesome! ⭐ +1' : `🌟 Awesome! ${activeAnswerName}!`) : '💛 Good try! Tap another one!'}
           </div>
         )}
       </div>

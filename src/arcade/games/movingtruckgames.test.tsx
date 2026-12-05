@@ -22,18 +22,35 @@ describe('🛣️ Moving-truck games in Truck Play', () => {
     expect(screen.getByTestId('vgm-stars').textContent).toContain('1');
   });
 
-  it('Stop & Go: the light starts red and turns green when tapped, red again after a tap', () => {
+  it('Stop & Go: starts on red with GO pulsing; GO turns the light green; STOP turns it red', () => {
     vi.useFakeTimers();
     render(<VehicleGames />);
     fireEvent.click(screen.getByTestId('vgm-mode-stopgo'));
     const light = screen.getByTestId('mtg-light');
     expect(light.className).toContain('is-red');
+    expect(screen.getByTestId('mtg-go').className).toContain('is-want');
+    expect(screen.getByTestId('mtg-hint').textContent).toContain('Tap');
+    fireEvent.click(screen.getByTestId('mtg-go'));
+    expect(light.className).toContain('is-green');
+    expect(screen.getByTestId('mtg-go').className).not.toContain('is-want');
+    fireEvent.click(screen.getByTestId('mtg-stop'));
+    expect(light.className).toContain('is-yellow');
+    act(() => { vi.advanceTimersByTime(600); });
+    expect(light.className).toContain('is-red');
+    // tapping the traffic light itself also works
     fireEvent.click(light);
     expect(light.className).toContain('is-green');
-    fireEvent.click(light);
-    expect(light.className).toContain('is-yellow');
-    act(() => { vi.advanceTimersByTime(1000); });
-    expect(light.className).toContain('is-red');
+  });
+
+  it('Car Wash: scrubbing every mud spot wins a star', () => {
+    vi.useFakeTimers();
+    render(<VehicleGames />);
+    fireEvent.click(screen.getByTestId('vgm-mode-wash'));
+    const spots = screen.getAllByTestId(/^mtg-mud-/);
+    expect(spots.length).toBeGreaterThanOrEqual(2);
+    for (const sp of spots) fireEvent.click(sp);
+    act(() => { vi.advanceTimersByTime(800); });
+    expect(screen.getByTestId('vgm-stars').textContent).toContain('1');
   });
 
   it('Tunnel Guess: has a listen button and three choices; the right one wins a star', () => {
