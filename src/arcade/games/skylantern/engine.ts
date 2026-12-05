@@ -921,26 +921,65 @@ function stepFireworks(dt) {
   fwP = fwP.filter(p => p.life > 0); X.globalAlpha = 1; X.globalCompositeOperation = 'source-over';
 }
 
-/* ---- Tsunagi floats by with a little lantern and says well done ---- */
-let tsuLantern = null;
+/* ---- Tsunagi visits as a constellation: stars traced from her own picture (outline, eyes, L nose, badge), so her design stays hers ---- */
+let tsuStars = null;
+function traceTsunagi(img) {
+  const w = 150, h = Math.round(w * img.height / img.width), c = document.createElement('canvas'); c.width = w; c.height = h;
+  const g = c.getContext('2d', { willReadFrequently: true }); g.drawImage(img, 0, 0, w, h);
+  let d; try { d = g.getImageData(0, 0, w, h).data; } catch (e) { return null; }
+  const A = (x, y) => (x < 0 || y < 0 || x >= w || y >= h ? 0 : d[(y * w + x) * 4 + 3]);
+  const Lm = (x, y) => { const k = (y * w + x) * 4; return 0.3 * d[k] + 0.59 * d[k + 1] + 0.11 * d[k + 2]; };
+  const edge = [], feat = [];
+  for (let y = 1; y < h - 1; y++) for (let x = 1; x < w - 1; x++) {
+    if (A(x, y) < 128) continue;
+    if (A(x - 1, y) < 128 || A(x + 1, y) < 128 || A(x, y - 1) < 128 || A(x, y + 1) < 128) { edge.push([x, y]); continue; }
+    if (A(x - 2, y) < 128 || A(x + 2, y) < 128 || A(x, y - 2) < 128 || A(x, y + 2) < 128) continue;   // inside only: eyes, nose, badge, arm lines
+    const gx = Lm(x + 1, y) - Lm(x - 1, y), gy = Lm(x, y + 1) - Lm(x, y - 1);
+    if (Lm(x, y) < 60 || Math.hypot(gx, gy) > 150) feat.push([x, y]);
+  }
+  const pick = (pts, gap) => { const out = []; for (const p of shuffle(pts.slice())) if (out.every(q => Math.hypot(p[0] - q[0], p[1] - q[1]) >= gap)) out.push(p); return out; };
+  const ring = pick(edge, 8.5), inner = pick(feat, 5.5).filter(p => ring.every(q => Math.hypot(p[0] - q[0], p[1] - q[1]) > 5));
+  // order the outline into a chain (nearest neighbour), so the lines follow her silhouette
+  const chain = []; const left = ring.slice(); let cur = left.sort((a, b) => a[1] - b[1])[0]; left.splice(left.indexOf(cur), 1); chain.push(cur);
+  while (left.length) { let bi = 0, bd = 1e9; for (let k = 0; k < left.length; k++) { const dd = Math.hypot(left[k][0] - cur[0], left[k][1] - cur[1]); if (dd < bd) { bd = dd; bi = k; } } cur = left.splice(bi, 1)[0]; chain.push(cur); }
+  const lines = [];
+  for (let k = 0; k < chain.length; k++) { const a = chain[k], b = chain[(k + 1) % chain.length]; if (Math.hypot(a[0] - b[0], a[1] - b[1]) < 19) lines.push([a, b]); }
+  for (const a of inner) { let b = null, bd = 9; for (const q of inner) { const dd = Math.hypot(q[0] - a[0], q[1] - a[1]); if (q !== a && dd < bd) { bd = dd; b = q; } } if (b && a[0] < b[0]) lines.push([a, b]); }
+  const n = (p) => [p[0] / w - 0.5, p[1] / w - 0.5 * h / w];
+  return { ring: chain.map(n), inner: inner.map(n), lines: lines.map(([a, b]) => [n(a), n(b)]), aspect: h / w, tw: [...chain, ...inner].map(() => rnd(0, 6.28)) };
+}
 function drawVisitor() {
   if (!visitor || T < visitor.t0 || !ART.tsu) return;
-  const t = T - visitor.t0, D = 10.5; if (t > D) { visitor = null; return; }
-  const size = clamp(Math.min(W, H) * 0.14, 70, 150), a = clamp(t / 0.8, 0, 1) * clamp((D - t) / 1, 0, 1);
-  const inK = easeOutCubic(clamp(t / 3, 0, 1)), outK = clamp((t - 7) / 3.5, 0, 1);
-  const x = -size + (W * 0.3 + size) * inK + outK * outK * W * 0.6, y = H * 0.42 + Math.sin(t * 1.6) * 8 * K - outK * outK * H * 0.35;
-  const tilt = (t > 3 && t < 7 ? 0.1 * Math.sin((t - 3) * 5) : 0.04 * Math.sin(t * 1.3));
-  if (!visitor.said && t > 3.4) { visitor.said = true; clip(VOICE['great-job-everyone'], 0, 1.0); bell(x, y, 0.12, -0.3, NOTES[7]); bell(x, y, 0.12, -0.3, NOTES[9], 0.12); }
-  if (!tsuLantern) { const w = size * 0.26; tsuLantern = { w, h: w * 1.22, spr: lanternSprite(w, w * 1.22, GOLD, '', null) }; }
-  X.save(); X.translate(x, y); X.rotate(tilt); X.globalAlpha = a;
-  X.drawImage(ART.tsu, -size / 2, -size / 2, size, size * ART.tsu.height / ART.tsu.width);
-  const hx = size * 0.39, hy0 = size * 0.1, lx = hx + Math.sin(t * 2) * 3 * K, ly = hy0 + size * 0.42;   // her right hand holds the string
-  X.strokeStyle = 'rgba(60,30,15,.9)'; X.lineWidth = 1.2; X.beginPath(); X.moveTo(hx, hy0); X.lineTo(lx, ly - tsuLantern.h / 2); X.stroke();
-  X.globalCompositeOperation = 'lighter'; X.globalAlpha = a * 0.5; const gz = tsuLantern.w * 3.2; X.drawImage(S.glow, lx - gz / 2, ly - gz / 2, gz, gz); X.globalCompositeOperation = 'source-over'; X.globalAlpha = a;
-  X.drawImage(tsuLantern.spr.c, lx - tsuLantern.spr.sw / 2, ly - tsuLantern.spr.sh / 2, tsuLantern.spr.sw, tsuLantern.spr.sh);
-  if (ART.badge) { const bz = tsuLantern.w * 0.62; X.globalAlpha = a * 0.85; X.drawImage(ART.badge, lx - bz / 2, ly - bz / 2, bz, bz); X.globalAlpha = a; }   // the Learning Hub emblem glows through the paper
-  X.restore(); X.globalAlpha = 1;
-  if (Math.random() < 0.3) sparks.push({ x: x - size * 0.3, y: y + size * 0.2, vx: rnd(-30, -10) * K, vy: rnd(-10, 10) * K, life: 0.7, max: 1, s: 4 * K });
+  if (tsuStars === null) tsuStars = traceTsunagi(ART.tsu) || false;
+  if (!tsuStars) { visitor = null; return; }
+  const t = T - visitor.t0, D = 11; if (t > D) { visitor = null; return; }
+  const size = clamp(Math.min(W, H) * 0.3, 140, 320);
+  if (!visitor.x) { visitor.x = (Math.random() < 0.5 ? 0.24 : 0.76) * W; visitor.y = MTN.y ? Math.min(H * 0.34, MTN.y - size * 0.35) : H * 0.3; }
+  const cx = visitor.x, cy = visitor.y + Math.sin(t * 0.8) * 4 * K, fade = clamp((D - t) / 2, 0, 1);
+  const P = (p) => [cx + p[0] * size, cy + p[1] * size];
+  const all = [...tsuStars.ring, ...tsuStars.inner], nR = tsuStars.ring.length;
+  if (!visitor.said && t > 3.2) { visitor.said = true; clip(VOICE['great-job-everyone'], 0, 1.0); bell(cx, cy, 0.12, -0.3, NOTES[7]); bell(cx, cy, 0.12, -0.3, NOTES[9], 0.12); bell(cx, cy, 0.1, -0.3, NOTES[11] || NOTES[9], 0.26); }
+  // a faint nebula where she appears
+  X.globalCompositeOperation = 'lighter';
+  X.globalAlpha = 0.16 * clamp(t / 2, 0, 1) * fade; const gz = size * 1.7; X.drawImage(S.glow, cx - gz / 2, cy - gz / 2, gz, gz);
+  // the lines draw in after the stars, like a star map
+  const lk = clamp((t - 1.6) / 1.6, 0, 1);
+  X.globalAlpha = 0.38 * lk * fade; X.strokeStyle = 'rgba(190,210,255,1)'; X.lineWidth = Math.max(0.8, 1 * K); X.beginPath();
+  const nl = Math.floor(tsuStars.lines.length * lk);
+  for (let k = 0; k < nl; k++) { const [a, b] = tsuStars.lines[k]; const pa = P(a), pb = P(b); X.moveTo(pa[0], pa[1]); X.lineTo(pb[0], pb[1]); }
+  X.stroke();
+  // the stars light up one by one: outline first, then her face and badge
+  for (let k = 0; k < all.length; k++) {
+    const at = k < nR ? (k / nR) * 1.6 : 1.6 + ((k - nR) / Math.max(1, all.length - nR)) * 1.2;
+    const on = clamp((t - at) / 0.35, 0, 1); if (!on) continue;
+    const inner = k >= nR, tw = RM ? 1 : 0.75 + 0.25 * Math.sin(T * 2.2 + tsuStars.tw[k]);
+    const wave = t > 3 && t < 6 ? Math.max(0, Math.sin((t - 3) * 3 - (all[k][0] + 0.5) * 6)) * 0.6 : 0;   // a shimmer sweeps across as she says well done
+    const [x, y] = P(all[k]), r = (inner ? 1.7 : 1.35) * K * (1 + wave * 0.6) * (on < 1 ? 1 + (1 - on) * 1.5 : 1);
+    X.globalAlpha = fade * on * tw; const g2 = r * 7; X.drawImage(S.glow, x - g2 / 2, y - g2 / 2, g2, g2);
+    X.fillStyle = inner ? '#fff4d6' : '#eef3ff'; X.beginPath(); X.arc(x, y, r, 0, Math.PI * 2); X.fill();
+  }
+  X.globalCompositeOperation = 'source-over'; X.globalAlpha = 1;
+  if (!RM && t > 3 && t < 7 && Math.random() < 0.25) { const p = P(all[(Math.random() * all.length) | 0]); sparks.push({ x: p[0], y: p[1], vx: rnd(-8, 8) * K, vy: rnd(-14, -4) * K, life: 0.8, max: 1, s: 3 * K }); }
 }
 
 /* ---- the twin moons peek over the far hills now and then ---- */
