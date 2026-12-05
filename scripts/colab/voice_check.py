@@ -19,7 +19,7 @@ def words(s):
     s = re.sub(r"[^a-z0-9' ]", ' ', s)
     return [NUM.get(w, w) for w in s.split() if w not in ('hmm', 'hm', 'mm', 'mmm', 'um', 'uh')]
 
-model = WhisperModel('small.en', device='cuda', compute_type='float16')
+model = WhisperModel('small.en', device='cpu', compute_type='int8')  # CPU: Colab's CUDA libraries don't match faster-whisper's (libcublas.so.12)
 cache, bad, ok = {}, [], 0
 for k, text in want.items():
     e = idx['lines'].get(k)
