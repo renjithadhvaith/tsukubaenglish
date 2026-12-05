@@ -16,6 +16,7 @@ function drawCar(g: CanvasRenderingContext2D, x: number, y: number, a: number, b
   g.translate(x, y);
   g.rotate(a);
   g.translate(0, bob);
+  g.scale(1.3, 1.3); /* a bit bigger, easy for little eyes to follow */
   /* shadow */
   g.fillStyle = 'rgba(15,23,42,0.18)';
   g.beginPath();
@@ -131,8 +132,8 @@ export function CarTrackTrail() {
         g.translate(m.x, m.y);
         g.rotate(m.a);
         g.fillStyle = `rgba(51,65,85,${0.32 * k})`;
-        g.fillRect(-14, -14, 5, 4);
-        g.fillRect(-14, 10, 5, 4);
+        g.fillRect(-18, -18, 6, 5);
+        g.fillRect(-18, 13, 6, 5);
         g.restore();
       }
       /* dust puffs */

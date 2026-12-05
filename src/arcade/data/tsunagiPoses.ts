@@ -1,5 +1,5 @@
 /* 🧸 Tsunagi's poses (2026-11-10): 66 cut-outs from Renjith's pose sheets (never redrawn, mirrored or stretched):
-   the 50 he approved (cleaned with remove.bg) and 16 more with props (ukulele, trophy, gift, teddy…), all upscaled 3× (alpha-safe Lanczos + a light sharpen) to
+   the 50 he approved (cleaned with remove.bg) and 16 more with props (ukulele, trophy, gift, teddy…), all upscaled 3× (Dec 5 2026: redone on a Colab GPU with gentle Real-ESRGAN, scripts/colab/Tsunagi_HD.ipynb — the old Lanczos + sharpen copies looked grainy) to
    public/tsunagi/poses/<id>.webp. Used by 🏠 Tsunagi's House (a different pose and line every visit) and by the island's
    Tsunagi (a pose for each stop: look, wave, admire, nap, rest under the tree, the summit, waking up, the talk).
    Measured from the pictures (px, alpha > 24): w/h = picture size, x0/x1 = the figure's left/right edge, top/foot = its
