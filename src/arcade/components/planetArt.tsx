@@ -154,9 +154,9 @@ export function SurfaceArt({ tsuPose = '001-wave', tsuOn = true, tall = false, o
     {/* ✨ star-flies (little glowing wanderers) and sparks rising from the glow flowers */}
     {[[320, 560, 1], [900, 520, 2], [560, 500, 3], [1060, 660, 4]].map(([fx, fy, k]) => <g key={k} className={'tp-fly tp-fly' + k} transform={`translate(${fx} ${fy})`}><circle r={10} fill="#FFF3C4" opacity={0.25} /><circle r={4} fill="#FFF7D6" /><circle cx={-1.4} cy={-1.4} r={1.5} fill="#FFFFFF" /></g>)}
     {[[425, 680, 0], [885, 690, 1], [255, 710, 2], [1145, 690, 3], [475, 710, 4]].map(([mx, my, i]) => <circle key={i} className="tp-mote" style={{ animationDelay: (i * 1.1) + 's' }} cx={mx} cy={my} r={3.4} fill="#FFF7D6" opacity={0.9} />)}
-    {tsuOn && <TsuPic x={480} y={650} h={138} pose={tsuPose} cls="tp-hop" />}
+    {tsuOn && <TsuPic x={480} y={650} h={114} pose={tsuPose} cls="tp-hop" />}
     {/* ✨ interactive planet surface hotspots (active in Explore mode) */}
-    {spot('tsu', 'Tap Tsunagi', 480, 585, 76)}
+    {spot('tsu', 'Tap Tsunagi', 480, 595, 66)}
     {spot('door', 'Tap the house door to go inside', 720, 560, 62)}
     {spot('crystal', 'Tap the glowing crystals', 955, 575, 58)}
     {spot('flower', 'Tap the star flowers', 445, 695, 54)}
@@ -228,6 +228,6 @@ export function RoomArt({ open, tsuPose = '085-pointing', tall = false }) {
       {[-90, -40, 10, 60].map((sx, i) => <Star key={i} x={sx} y={18} r={7} seed={11477 + i} />)}</g>
     {/* the treasure chest */}
     <g transform="translate(830 640)"><Chest open={open} /></g>
-    <TsuPic x={575} y={660} h={150} pose={tsuPose} cls="tp-hop" />
+    <TsuPic x={575} y={660} h={128} pose={tsuPose} cls="tp-hop" />
   </svg>);
 }

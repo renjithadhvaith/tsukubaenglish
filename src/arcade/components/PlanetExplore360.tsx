@@ -33,7 +33,7 @@ export type ExploreSpot = {
 };
 
 export const EXPLORE_SPOTS: ExploreSpot[] = [
-  { id: 'tsu', deg: 18, x: 160, y: 585, r: 85, badgeX: 160, badgeY: 488, icon: '👋', name: 'Tsunagi', label: 'Tap Tsunagi', en: 'Hi! Welcome to Planet Kizuna!', ja: 'やあ！きずな星へようこそ！', pose: '001-wave', sound: 'coin' },
+  { id: 'tsu', deg: 18, x: 160, y: 600, r: 75, badgeX: 160, badgeY: 515, icon: '👋', name: 'Tsunagi', label: 'Tap Tsunagi', en: 'Hi! Welcome to Planet Kizuna!', ja: 'やあ！きずな星へようこそ！', pose: '001-wave', sound: 'coin' },
   { id: 'door', deg: 48, x: 390, y: 545, r: 95, badgeX: 390, badgeY: 430, icon: '🏠', name: 'Go Inside', label: 'Tap the house door to go inside', en: 'Let’s go inside my house!', ja: 'おうちの中に入ろう！', pose: '112-cheer-jump', sound: 'win' },
   { id: 'crystal', deg: 96, x: 675, y: 600, r: 80, badgeX: 675, badgeY: 505, icon: '💎', name: 'Crystals', label: 'Tap the glowing crystals', en: 'Look at the glowing crystals!', ja: '光るクリスタルを見て！', pose: '043-star', sound: 'coin' },
   { id: 'flower', deg: 138, x: 930, y: 665, r: 78, badgeX: 930, badgeY: 585, icon: '🌸', name: 'Flowers', label: 'Tap the star flowers', en: 'These star flowers shine at night!', ja: '星の花は夜に光るんだよ！', pose: '006-happy-cheeks', sound: 'coin' },
@@ -150,7 +150,7 @@ function PanoTsu({ pose }: { pose: string }) {
   if (!p) return null;
   const X = 160;
   const Y = 655;
-  const H = 136;
+  const H = 112; /* Dec 5 2026: a little smaller (was 136) — clearer and cuter */
   const s = H / (p.foot - p.top);
   const cx = (p.x0 + p.x1) / 2;
   const style = {
@@ -241,7 +241,7 @@ function PanoStrip({
       {/* Interactive landmarks placed cleanly around the 360° horizon */}
       <House x={390} y={605} s={0.92} />
       {/* Tsunagi herself is drawn as a sharp HTML picture on top (PanoTsu); her ground shadow stays here */}
-      <ellipse cx={160} cy={656} rx={49} ry={7} fill="#3a2410" opacity={0.16} />
+      <ellipse cx={160} cy={656} rx={40} ry={6} fill="#3a2410" opacity={0.16} />
 
       {/* Crystal Grove (~96°) */}
       <g className={reactSpot === 'crystal' ? 'tp-act-sparkle' : undefined}>
