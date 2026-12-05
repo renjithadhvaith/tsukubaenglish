@@ -4,14 +4,19 @@
    Server: drizzle/migrations/0007_share_links.sql (share_create / share_close / share_list / share_status / share_open).
    Student link: <site>/?s=<id>#/<grade>/<unit>/<game>. The student types the password once (this tab only);
    the page checks every 20 s whether the link is still open, so Close now reaches every tablet quickly.
-   Opening any teacher link on a device also shows the study-code box and the 🔑 I have a code button there. */
+   Opening any teacher link on a device also shows the study-code box and the 🔑 I have a code button there.
+   v2 (Dec 2026, drizzle/migrations/0010_share_links_v2.sql): links can stay open up to 120 days (1 day, 1 week,
+   end of term) so other teachers can use one game; each link has a name ("who is it for"), an open count and a QR
+   code. Links always point to the Lovable address, so other schools' traffic never uses the Netlify credits. */
 import { useEffect, useState } from 'react';
 import { store } from './core';
 import { getClient } from './tracking';
 import { useLocks } from './locks';
 import { go } from './router';
 
-const DB_PROMPT = 'Run the SQL file drizzle/migrations/0007_share_links.sql on the database. Database only — do not change any app code.';
+const DB_PROMPT = 'Run the SQL files drizzle/migrations/0007_share_links.sql and then 0010_share_links_v2.sql on the database. Database only — do not change any app code.';
+/** share links always open on the Lovable address (free hosting for visitors), never on Netlify */
+export const SHARE_BASE = 'https://tsukubaenglish.lovable.app/';
 const SKEY = 'ua.share';
 const WORDS = ['Cat', 'Dog', 'Frog', 'Bear', 'Fox', 'Lion', 'Duck', 'Owl', 'Star', 'Moon', 'Sun', 'Kiwi', 'Lemon', 'Panda', 'Tiger', 'Rocket', 'Robot', 'Apple', 'Cake', 'Ship'];
 const SYMS = '!?#$%&*+=@';
@@ -26,8 +31,30 @@ function deviceId(): string { // the same device id the locks use
   if (!d || d.length < 8) { d = 'd' + Math.random().toString(36).slice(2, 12) + Date.now().toString(36); store.set('device.id', d); }
   return d;
 }
-const fmt = (t: number) => new Date(t).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
-const left = (t: number) => { const m = Math.max(0, Math.round((t - Date.now()) / 60000)); return m >= 60 ? `${Math.floor(m / 60)} h ${m % 60} min` : `${m} min`; };
+/** "14:30" today, "Dec 12, 14:30" on another day */
+export const fmt = (t: number) => {
+  const d = new Date(t); const hm = d.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
+  return d.toDateString() === new Date().toDateString() ? hm : d.toLocaleDateString('en-US', { month: 'short', day: 'numeric' }) + ', ' + hm;
+};
+export const left = (t: number) => {
+  const m = Math.max(0, Math.round((t - Date.now()) / 60000));
+  if (m >= 2880) return `${Math.round(m / 1440)} days`;
+  return m >= 60 ? `${Math.floor(m / 60)} h ${m % 60} min` : `${m} min`;
+};
+/** Japanese school terms end around Jul 20, Dec 24 and Mar 24. Returns the next end (23:59 local time). */
+export function termEnd(now: Date = new Date()): Date {
+  const y = now.getFullYear();
+  const ends = [new Date(y, 2, 24, 23, 59), new Date(y, 6, 20, 23, 59), new Date(y, 11, 24, 23, 59), new Date(y + 1, 2, 24, 23, 59)];
+  return ends.find(e => e.getTime() > now.getTime()) as Date;
+}
+const TERM = -1; /* the "until the end of term" choice */
+/** minutes for a choice (TERM → minutes until the end of term; at least 1 day, at most 120 days) */
+export function choiceMinutes(v: number, now: Date = new Date()): number {
+  if (v !== TERM) return v;
+  return Math.min(172800, Math.max(1440, Math.ceil((termEnd(now).getTime() - now.getTime()) / 60000)));
+}
+const CHOICES: [number, string][] = [[10, '10 minutes'], [15, '15 minutes'], [20, '20 minutes'], [30, '30 minutes'], [45, '45 minutes'], [60, '1 hour'],
+  [90, '1.5 hours'], [120, '2 hours'], [180, '3 hours'], [240, '4 hours'], [1440, '1 day'], [4320, '3 days'], [10080, '1 week'], [20160, '2 weeks'], [TERM, 'Until the end of term']];
 
 /* ---------- which devices see the code boxes ---------- */
 /** true on a device that opened a teacher link (study-code link, class link, share link) */
@@ -54,8 +81,21 @@ const where = (g: string, u: string) => (GR[g] || g) + ' · ' + (u === 'mix' ? '
 
 /* ============================== teacher ============================== */
 export function shareLink(id: string, g: string, u: string, game: string): string {
-  const base = typeof window !== 'undefined' ? window.location.origin + window.location.pathname : 'https://tsukubaenglish.lovable.app/';
-  return `${base}?s=${id}#/${g}/${u}/${game}`;
+  return `${SHARE_BASE}?s=${id}#/${g}/${u}/${game}`;
+}
+/** ▦ QR code for a link (the QR maker loads only when a QR is shown) */
+export function QrBox({ text, size = 180 }: { text: string; size?: number }) {
+  const [svg, setSvg] = useState('');
+  useEffect(() => {
+    let alive = true;
+    void import('./vendor/qrcode-generator').then(m => {
+      const q = m.default(0, 'M'); q.addData(text); q.make();
+      const cell = Math.max(2, Math.floor(size / (q.getModuleCount() + 8)));
+      if (alive) setSvg(q.createSvgTag(cell, cell * 4));
+    });
+    return () => { alive = false; };
+  }, [text, size]);
+  return <div className="sh-qr" aria-label="QR code for the link" dangerouslySetInnerHTML={{ __html: svg }} />;
 }
 async function copy(text: string): Promise<boolean> {
   try { await navigator.clipboard.writeText(text); return true; } catch { /* fall back */ }
@@ -74,12 +114,20 @@ function useShareList(open: boolean) {
 function MissingBox() {
   return <div className="u-msg sh-missing">⚠️ Share links need one database step first. In Lovable, send this one prompt (database only):<br /><code>{DB_PROMPT}</code> <button className="u-btn" onClick={() => void copy(DB_PROMPT)}>📋 Copy prompt</button></div>;
 }
+/** 👀 "12 opens · last Dec 12, 14:30" (only when the database has the open count) */
+export function opensText(r: { opens?: number | null; last_open?: string | null }): string {
+  if (typeof r.opens !== 'number') return '';
+  if (!r.opens) return '👀 not opened yet';
+  return `👀 ${r.opens} open${r.opens === 1 ? '' : 's'}` + (r.last_open ? ` · last ${fmt(new Date(r.last_open).getTime())}` : '');
+}
 function ShareRows({ rows, onClose, only }: { rows: any[]; onClose: (id: string) => void; only?: string }) {
+  const [qr, setQr] = useState('');
   const live = rows.filter(r => !r.closed && new Date(r.open_until).getTime() > Date.now() && (!only || only === `${r.grade}/${r.unit}/${r.game}`));
   if (!live.length) return <p className="u-small">No open links{only ? ' for this game' : ''} right now.</p>;
-  return <ul className="sh-rows">{live.map(r => { const t = new Date(r.open_until).getTime(); return (
-    <li key={r.id}><span><b>{r.title || r.game}</b> · {where(r.grade, r.unit)} · ⏱️ until {fmt(t)} ({left(t)} left)</span>
-      <span className="sh-rowbtns"><button className="u-btn" onClick={() => void copy(shareLink(r.id, r.grade, r.unit, r.game))}>📋 Link</button><button className="u-btn sh-stop" onClick={() => onClose(r.id)}>⛔ Close now</button></span></li>); })}</ul>;
+  return <ul className="sh-rows">{live.map(r => { const t = new Date(r.open_until).getTime(); const link = shareLink(r.id, r.grade, r.unit, r.game); return (
+    <li key={r.id}><span>{r.label ? <><b className="sh-who">👤 {r.label}</b> · </> : null}<b>{r.title || r.game}</b> · {where(r.grade, r.unit)} · ⏱️ until {fmt(t)} ({left(t)} left){opensText(r) ? <> · <span className="sh-opens">{opensText(r)}</span></> : null}</span>
+      <span className="sh-rowbtns"><button className="u-btn" onClick={() => void copy(link)}>📋 Link</button><button className="u-btn" aria-pressed={qr === r.id} onClick={() => setQr(q => (q === r.id ? '' : r.id))}>▦ QR</button><button className="u-btn sh-stop" onClick={() => onClose(r.id)}>⛔ Close now</button></span>
+      {qr === r.id && <QrBox text={link} />}</li>); })}</ul>;
 }
 async function closeLink(id: string, load: () => void) {
   const c = await getClient(); if (!c) return;
@@ -94,17 +142,21 @@ export function ShareButton({ gid, uid, game, title }: { gid: string; uid: strin
 }
 function ShareDialog({ gid, uid, game, title, onClose }: { gid: string; uid: string; game: string; title: string; onClose: () => void }) {
   const [mins, setMins] = useState(() => store.get<number>('share.mins', 30)); const [pw, setPw] = useState(makePw);
-  const [busy, setBusy] = useState(false); const [err, setErr] = useState(''); const [made, setMade] = useState<{ link: string; pw: string; until: number } | null>(null); const [copied, setCopied] = useState('');
+  const [label, setLabel] = useState('');
+  const [busy, setBusy] = useState(false); const [err, setErr] = useState(''); const [made, setMade] = useState<{ link: string; pw: string; until: number; label: string } | null>(null); const [copied, setCopied] = useState('');
   const { rows, err: lerr, load } = useShareList(true);
   const pwOk = pw.trim().length >= 4 && pw.trim().length <= 24;
   const create = async () => {
     setErr(''); if (!pwOk) { setErr('The password needs 4 to 24 characters.'); return; }
     const c = await getClient(); if (!c) { setErr('Lovable Cloud is not connected.'); return; }
     setBusy(true); store.set('share.mins', mins);
-    const r = await c.rpc('share_create', { p_grade: gid, p_unit: uid, p_game: game, p_title: title, p_code: pw.trim(), p_minutes: mins });
+    const m = choiceMinutes(mins); const who = label.trim().slice(0, 60);
+    let r = await c.rpc('share_create', { p_grade: gid, p_unit: uid, p_game: game, p_title: title, p_code: pw.trim(), p_minutes: m, p_label: who });
+    if (r.error && isMissing(r.error) && m <= 240) /* database still on 0007: make a short link without the name */
+      r = await c.rpc('share_create', { p_grade: gid, p_unit: uid, p_game: game, p_title: title, p_code: pw.trim(), p_minutes: m });
     setBusy(false);
-    if (r.error) { setErr(isMissing(r.error) ? 'missing' : r.error.message); return; }
-    setMade({ link: shareLink(String(r.data), gid, uid, game), pw: pw.trim(), until: Date.now() + mins * 60000 }); void load();
+    if (r.error) { setErr(isMissing(r.error) ? (m > 240 ? 'Links longer than 4 hours need the database update 0010_share_links_v2.sql.' : 'missing') : r.error.message); return; }
+    setMade({ link: shareLink(String(r.data), gid, uid, game), pw: pw.trim(), until: Date.now() + m * 60000, label: who }); setLabel(''); void load();
   };
   const cp = async (what: string, text: string) => { if (await copy(text)) { setCopied(what); setTimeout(() => setCopied(''), 1800); } };
   return (
@@ -112,18 +164,20 @@ function ShareDialog({ gid, uid, game, title, onClose }: { gid: string; uid: str
       <div className="u-dlg sh-dlg" role="dialog" aria-label="Share this game">
         <style>{CSS}</style>
         <h2>🔗 Share “{title}”</h2>
-        <p className="u-small">Students open the link, type the password, and can play <b>only this game</b> until the time is up or you press ⛔ Close now.</p>
+        <p className="u-small">Students (or another teacher’s class) open the link, type the password, and can play <b>only this game</b> until the time is up or you press ⛔ Close now. Nothing else in the Learning Hub opens.</p>
         {(err === 'missing' || lerr === 'missing') ? <MissingBox /> : <>
           {!made && <>
-            <label className="u-sel">⏱️ Open for <select value={mins} onChange={e => setMins(+e.target.value)}>{[10, 15, 20, 30, 45, 60, 90, 120, 180, 240].map(m => <option key={m} value={m}>{m < 60 ? m + ' minutes' : (m / 60) + (m === 60 ? ' hour' : ' hours')}</option>)}</select></label>
+            <label className="u-sel">⏱️ Open for <select value={mins} onChange={e => setMins(+e.target.value)}>{CHOICES.map(([v, t]) => <option key={v} value={v}>{v === TERM ? `${t} (${fmt(termEnd().getTime())})` : t}</option>)}</select></label>
+            <label className="u-sel sh-label">👤 Who is it for? <input value={label} maxLength={60} onChange={e => setLabel(e.target.value)} placeholder="optional · e.g. Tanaka-sensei, Higashi ES" spellCheck={false} /></label>
             <label className="u-sel sh-pw">🔑 Password <input value={pw} maxLength={24} onChange={e => setPw(e.target.value)} spellCheck={false} autoComplete="off" /><button className="u-btn" onClick={() => setPw(makePw())} title="Make a new password">🔄</button></label>
             <p className="u-small">Letters, numbers and symbols are all fine (4–24). Capital letters don’t matter. <span lang="ja">大文字・小文字はどちらでもOK。</span></p>
             <div className="u-row"><button className="u-btn u-main" disabled={busy || !pwOk} onClick={create}>{busy ? '…' : '🔗 Make the link'}</button><button className="u-btn" onClick={onClose}>Cancel</button></div>
           </>}
           {made && <div className="sh-made">
-            <p><b>✅ Link ready</b> · open until <b>{fmt(made.until)}</b></p>
+            <p><b>✅ Link ready</b>{made.label ? <> for <b>{made.label}</b></> : null} · open until <b>{fmt(made.until)}</b></p>
+            <QrBox text={made.link} />
             <div className="sh-box"><code className="sh-link">{made.link}</code><button className="u-btn" onClick={() => cp('link', made.link)}>{copied === 'link' ? '✅ Copied' : '📋 Copy link'}</button></div>
-            <div className="sh-box"><span>Password: <b className="sh-pwshow">{made.pw}</b></span><button className="u-btn" onClick={() => cp('both', `${title}\n${made.link}\nPassword: ${made.pw}`)}>{copied === 'both' ? '✅ Copied' : '📋 Copy link + password'}</button></div>
+            <div className="sh-box"><span>Password: <b className="sh-pwshow">{made.pw}</b></span><button className="u-btn" onClick={() => cp('both', `${title}\n${made.link}\nPassword: ${made.pw}\nOpen until: ${fmt(made.until)}`)}>{copied === 'both' ? '✅ Copied' : '📋 Copy link + password'}</button></div>
             <div className="u-row"><button className="u-btn" onClick={() => { setMade(null); setPw(makePw()); }}>➕ Another link</button><button className="u-btn u-main" onClick={onClose}>Done</button></div>
           </div>}
           {err && err !== 'missing' && <p className="u-msg">⚠️ {err}</p>}
@@ -236,4 +290,7 @@ const CSS = `
 .sh-pwin input{ font:inherit; font-size:1.6rem; text-align:center; letter-spacing:.06em; padding:.45rem; border:3px solid var(--u-line); border-radius:14px; color:var(--u-ink); background:var(--u-card); }
 .sh-go{ font-size:1.3rem; padding:.55rem 1.6rem; }
 .sh-bar{ margin:.1rem 0!important; } .sh-home{ margin:.5rem 0; }
+.sh-label input{ font:inherit; padding:.3rem .5rem; border:2px solid var(--u-line); border-radius:10px; min-width:min(18rem,70vw); color:var(--u-ink); background:var(--u-card); }
+.sh-qr{ display:flex; justify-content:center; margin:.4rem auto; width:100%; } .sh-qr svg{ background:#fff; border-radius:10px; max-width:220px; height:auto; }
+.sh-rows li .sh-qr{ flex-basis:100%; } .sh-opens{ font-weight:700; } .sh-who{ color:var(--u-ink); }
 `;
