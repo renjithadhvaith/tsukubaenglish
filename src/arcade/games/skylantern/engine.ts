@@ -5,10 +5,13 @@
    Options: words [[word, japanese]], audio (the app's AudioContext), getWord(text, ac) → AudioBuffer (the voice pack),
    sound, ambient, phonics, japanese, surprises ('off' | 'normal' | 'often'), tv, reducedMotion, volume, base,
    onWord(word, count), onFirstTap(). */
+import { skyTonight, altAz } from './realsky';
+import { STARS, LINES } from './realsky-data';
+
 export function startSky(cv, opts = {}) {
 /* ================= basics ================= */
 const X = cv.getContext('2d');
-const OPT = { base: '/', sound: true, ambient: true, phonics: false, japanese: true, surprises: 'normal', tv: false, reducedMotion: false, volume: 0.9, ...opts };
+const OPT = { base: '/', sound: true, ambient: true, realSky: true, dusk: true, tilt: false, phonics: false, japanese: true, surprises: 'normal', tv: false, reducedMotion: false, volume: 0.9, ...opts };
 let RM = !!OPT.reducedMotion || (typeof matchMedia !== 'undefined' && matchMedia('(prefers-reduced-motion: reduce)').matches);
 let alive = true, rafId = 0; const timers = new Set(), ambNodes = [];
 const later = (fn, ms) => { const id = setTimeout(() => { timers.delete(id); if (alive) fn(); }, ms); timers.add(id); return id; };
@@ -18,13 +21,17 @@ const rnd = (a, b) => a + Math.random() * (b - a);
 const clamp = (v, a, b) => (v < a ? a : v > b ? b : v);
 const mk = (w, h) => { const c = document.createElement('canvas'); c.width = Math.max(1, Math.ceil(w)); c.height = Math.max(1, Math.ceil(h)); return c; };
 const gauss = () => (Math.random() + Math.random() + Math.random() - 1.5) / 1.5;
+const easeInOut = (t) => t * t * (3 - 2 * t);
 const easeOutBack = (t) => { const c1 = 1.70158, c3 = c1 + 1; return 1 + c3 * Math.pow(t - 1, 3) + c1 * Math.pow(t - 1, 2); };
 const easeOutCubic = (t) => 1 - Math.pow(1 - t, 3);
 let W = 0, H = 0, DPR = 1, Q = 1, T = 0, K = 1;          // size, pixel ratio, quality, time, scale
 let L = {};                                              // pre-rendered layers
 let stars = [], clouds = [], windows = [], sasa = [], beacons = [], spots = [], townX = 0;
 let lanterns = [], sparks = [], ripples = [], meteors = [];
-let wash = 0, nextMeteor = 9, px = 0, pxTarget = 0, tapped = false;
+let wash = 0, nextMeteor = 9, px = 0, pxTarget = 0, py = 0, pyTarget = 0, tapped = false;
+/* 🌙 tonight's real sky: 8 pm over Tsukuba, looking north toward Mt. Tsukuba (worked out once, when the sky opens) */
+let SKY = null, realLines = [], realMoon = null;
+const nightAt = () => (OPT.dusk === false ? 1 : RM ? clamp(T / 3, 0, 1) : easeInOut(clamp((T - 0.6) / 18, 0, 1)));   // 0 = sunset, 1 = night
 
 /* ================= small cached sprites ================= */
 function radial(size, stops) {
@@ -95,11 +102,36 @@ function build() {
     }
   });
 
-  const n = clamp(Math.round(W * H / 3600), 160, 420);
+  const real = OPT.realSky !== false;
+  const n = clamp(Math.round(W * H / 3600), 160, 420) * (real ? 0.55 : 1);
   stars = [];
+  if (real) {                                                                 // the real stars, where they will be at 8 pm tonight
+    if (!SKY) SKY = skyTonight(OPT.now ? new Date(OPT.now) : new Date());
+    const hz = H * 0.86, ppd = Math.max(W / 110, hz / 64);
+    const proj = (alt, az) => { const daz = ((az - (OPT.viewAz || 0)) % 360 + 540) % 360 - 180; return [W / 2 + daz * ppd, hz - alt * ppd]; };
+    const inView = ([x, y]) => x > -30 && x < W + 30 && y > -30 && y < hz;
+    for (const [ra, dec, m, bv] of STARS) {
+      const [alt, az] = altAz(ra, dec, SKY.lst); if (alt < 0) continue;
+      const q = proj(alt, az); if (!inView(q)) continue;
+      stars.push({ x: q[0], y: q[1], r: clamp(3.1 - 0.46 * m, 0.7, 3.8), a: clamp(1.3 - 0.15 * m, 0.45, 1), f: rnd(0.25, 1.2), p: rnd(0, 6.28),
+        c: S.star[bv < 0 ? 0 : bv < 0.5 ? 1 : bv < 1.1 ? 2 : 3], b: 0, d: 1, born: 0, mag: m });
+    }
+    realLines = [];
+    for (const ln of LINES) {
+      const pts = ln.map(([ra, dec]) => { const [alt, az] = altAz(ra, dec, SKY.lst); return alt > -3 ? proj(alt, az) : null; });
+      for (let i = 0; i < pts.length - 1; i++) if (pts[i] && pts[i + 1] && (inView(pts[i]) || inView(pts[i + 1])) && Math.abs(pts[i][0] - pts[i + 1][0]) < W * 0.5) realLines.push([pts[i], pts[i + 1]]);
+    }
+    const [malt, maz] = SKY.moonAltAz;
+    realMoon = null;
+    if (malt > 1) {                                       // the Moon travels the southern sky, so facing north it is rarely in view:
+      const q = proj(malt, maz);                          // then it waits at the edge on its real side (east right, west left) at its real height
+      if (!inView(q)) { const daz = ((maz - (OPT.viewAz || 0)) % 360 + 540) % 360 - 180; q[0] = daz > 0 ? W * 0.93 : W * 0.07; q[1] = clamp(q[1], H * 0.08, hz - H * 0.18); }
+      const sq = proj(SKY.sunAltAz[0], SKY.sunAltAz[1]); realMoon = { x: q[0], y: q[1], lit: SKY.lit, ang: Math.atan2(sq[1] - q[1], sq[0] - q[0]), side: !inView(proj(malt, maz)) };
+    }
+  }
   for (let i = 0; i < n; i++) {
-    const big = Math.random() < 0.07;
-    stars.push({ x: Math.random() * W, y: Math.pow(Math.random(), 1.25) * H * 0.84, r: big ? rnd(1.4, 2.3) : rnd(0.45, 1.25), a: rnd(0.35, 0.95),
+    const big = !real && Math.random() < 0.07;
+    stars.push({ x: Math.random() * W, y: Math.pow(Math.random(), 1.25) * H * 0.84, r: big ? rnd(1.4, 2.3) : rnd(0.45, real ? 0.9 : 1.25), a: real ? rnd(0.15, 0.5) : rnd(0.35, 0.95),
       f: rnd(0.25, 1.6), p: rnd(0, 6.28), c: S.star[Math.random() < 0.55 ? 1 : (Math.random() * 4) | 0], b: 0, d: rnd(0.6, 1.4), born: 0 });
   }
 
@@ -174,7 +206,7 @@ function build() {
       for (let k = 0; k < nwin; k++) {
         const ww = rnd(5, 8) * K, wh = rnd(4, 6) * K, wx = x + w * (0.2 + 0.6 * (k + 0.5) / Math.max(1, nwin)) - ww / 2;
         const wy = (two && Math.random() < 0.5 ? base - wall - wall * 0.45 : base - wall * 0.55) - wh / 2;
-        windows.push({ x: wx, y: wy, w: ww, h: wh, on: Math.random() < 0.6 ? 1 : 0, lv: 0, t: rnd(8, 40) });
+        windows.push({ x: wx, y: wy, w: ww, h: wh, on: T < 1 && OPT.dusk !== false ? 0 : Math.random() < 0.6 ? 1 : 0, lv: 0, t: T < 1 && OPT.dusk !== false ? (Math.random() < 0.7 ? rnd(1.5, 18) : rnd(20, 40)) : rnd(8, 40) });   // at dusk the town lights up one window at a time
       }
       x += w + rnd(2, 10) * K;
     }
@@ -205,6 +237,13 @@ function build() {
     return { x, base, h, strips, p: rnd(0, 6.28) };
   }
 
+  /* dusk: the sun has just set behind you (west is on the left when you face Mt. Tsukuba) */
+  L.dusk = layer(W, H, g => {
+    const gr = g.createLinearGradient(0, 0, 0, H); gr.addColorStop(0, '#22336e'); gr.addColorStop(0.45, '#5a5596'); gr.addColorStop(0.72, '#c77b84'); gr.addColorStop(0.86, '#f1a66e'); gr.addColorStop(1, '#f6c27e');
+    g.fillStyle = gr; g.fillRect(0, 0, W, H);
+    const rg = g.createRadialGradient(-W * 0.05, H * 0.9, 0, -W * 0.05, H * 0.9, W * 0.8); rg.addColorStop(0, 'rgba(255,170,90,.75)'); rg.addColorStop(0.5, 'rgba(240,120,90,.25)'); rg.addColorStop(1, 'rgba(240,120,90,0)');
+    g.fillStyle = rg; g.fillRect(0, 0, W, H);
+  });
   L.vig = layer(W, H, g => {
     const gr = g.createRadialGradient(W / 2, H * 0.45, Math.min(W, H) * 0.35, W / 2, H * 0.5, Math.hypot(W, H) * 0.62);
     gr.addColorStop(0, 'rgba(4,3,16,0)'); gr.addColorStop(1, 'rgba(4,3,16,.55)'); g.fillStyle = gr; g.fillRect(0, 0, W, H);
@@ -603,12 +642,12 @@ function frame(now) {
   const dt = Math.min(0.05, (now - last) / 1000); last = now; T += dt;
   if (dt > 0.026) slow += dt; else slow = Math.max(0, slow - dt * 0.5);                   // tablets that struggle get a lighter sky
   if (slow > 2.5 && Q > 0.66) { Q = 0.66; slow = 0; const keep = lanterns.map(l => { l.spr = null; return l; }); build(); keep.forEach(sprite); }
-  px += (pxTarget - px) * Math.min(1, dt * 1.5);
-  const drift = RM ? 0 : Math.sin(T * 0.05) * 0.25, ox = (px + drift);
+  px += (pxTarget - px) * Math.min(1, dt * (tiltOn ? 4 : 1.5)); py += (pyTarget - py) * Math.min(1, dt * 4);
+  const drift = RM || tiltOn ? 0 : Math.sin(T * 0.05) * 0.25, ox = (px + drift), oy = py, night = nightAt();
   wash *= Math.exp(-dt * 0.55);
 
   X.drawImage(L.sky, 0, 0, W, H);
-  X.globalAlpha = 0.95; X.drawImage(L.milky, -40 + ox * -6 + (RM ? 0 : Math.sin(T * 0.017) * 10), -40 + (RM ? 0 : Math.cos(T * 0.013) * 6), W + 80, H + 80); X.globalAlpha = 1;
+  X.globalAlpha = 0.95 * night * night; X.drawImage(L.milky, -40 + ox * -6 + (RM ? 0 : Math.sin(T * 0.017) * 10), -40 + oy * 6 + (RM ? 0 : Math.cos(T * 0.013) * 6), W + 80, H + 80); X.globalAlpha = 1;
 
   for (const r of ripples) r.age = T - r.t0;
   ripples = ripples.filter(r => r.age < 1.5);
@@ -617,13 +656,21 @@ function frame(now) {
     for (const r of ripples) { const d = Math.hypot(s.x - r.x, s.y - r.y), rad = r.age * 430 * K; if (Math.abs(d - rad) < 26 * K) s.b = Math.max(s.b, 0.9 * (1 - r.age / 1.5)); }
     s.b *= Math.exp(-dt * 2.2);
     const tw = RM ? 1 : 0.68 + 0.32 * Math.sin(T * s.f + s.p);
-    const a = clamp(s.a * tw + s.b, 0, 1), z = s.r * 4 * (1 + s.b * 0.8);
-    X.globalAlpha = a; X.drawImage(s.c, s.x - z / 2 - ox * 2 * s.d, s.y - z / 2, z, z);
+    const vis = s.mag != null ? clamp((night * 7.5 - 1.2 - s.mag) / 1.2, 0, 1) : s.born ? 1 : night * night;   // at dusk the brightest stars come out first
+    if (vis <= 0) continue;
+    const a = clamp(s.a * tw * vis + s.b, 0, 1), z = s.r * 4 * (1 + s.b * 0.8);
+    X.globalAlpha = a; X.drawImage(s.c, s.x - z / 2 - ox * 2 * s.d, s.y - z / 2 + oy * 3 * s.d, z, z);
   }
   X.globalAlpha = 1;
+  if (realLines.length && night > 0.6) {                                          // the constellations, drawn very faintly
+    X.globalAlpha = 0.05 * (night - 0.6) / 0.4; X.strokeStyle = '#c8d4ff'; X.lineWidth = Math.max(0.6, 0.8 * K); X.beginPath();
+    for (const [a, b] of realLines) { X.moveTo(a[0] - ox * 2, a[1] + oy * 3); X.lineTo(b[0] - ox * 2, b[1] + oy * 3); }
+    X.stroke(); X.globalAlpha = 1;
+  }
+  if (realMoon) drawRealMoon(realMoon, ox, oy, night);
   for (const r of ripples) { X.strokeStyle = `rgba(255,226,170,${(0.07 * (1 - r.age / 1.5)).toFixed(3)})`; X.lineWidth = 1.4; X.beginPath(); X.arc(r.x, r.y, r.age * 430 * K, 0, 6.29); X.stroke(); }
 
-  if (!RM && T > nextMeteor) { const dir = Math.random() < 0.5 ? 1 : -1; meteors.push({ x: rnd(W * 0.15, W * 0.85), y: rnd(H * 0.04, H * 0.3), vx: dir * rnd(520, 760) * K, vy: rnd(190, 300) * K, life: 0 }); nextMeteor = T + rnd(14, 32); }
+  if (!RM && night > 0.9 && T > nextMeteor) { const dir = Math.random() < 0.5 ? 1 : -1; meteors.push({ x: rnd(W * 0.15, W * 0.85), y: rnd(H * 0.04, H * 0.3), vx: dir * rnd(520, 760) * K, vy: rnd(190, 300) * K, life: 0 }); nextMeteor = T + rnd(14, 32); }
   for (const m of meteors) {
     m.life += dt; m.x += m.vx * dt; m.y += m.vy * dt;
     const a = Math.sin(clamp(m.life / 0.9, 0, 1) * Math.PI), tl = 0.22;
@@ -641,6 +688,12 @@ function frame(now) {
     if (wash > 0.01) { X.globalAlpha = wash * 0.55 * c.d; X.drawImage(c.warm, cx, c.y, c.w, c.h); }  // the clouds catch the lantern light
   }
   X.globalAlpha = 1;
+  if (night < 1) {                                                               // dusk: the sunset fades into night behind the stars
+    X.globalAlpha = (1 - night) * 0.92; X.drawImage(L.dusk, 0, 0, W, H);
+    X.globalCompositeOperation = 'lighter';
+    for (const c of clouds) { X.globalAlpha = (1 - night) * 0.7; X.drawImage(c.warm, c.x - ox * 8 * c.d, c.y + oy * 4, c.w, c.h); }    // pink sunset clouds
+    X.globalCompositeOperation = 'source-over'; X.globalAlpha = 1;
+  }
 
   drawMoon();
   X.drawImage(L.far, -40 - ox * 7, 0, W + 80, H);
@@ -1496,8 +1549,22 @@ function drawVisitor() {
 }
 
 /* ---- the twin moons peek over the far hills now and then ---- */
+/** the real Moon with tonight's phase: lit on the side facing the (set) Sun */
+function drawRealMoon(m, ox, oy, night) {
+  const R = clamp(Math.min(W, H) * 0.028, 13, 30), x = m.x - ox * 3, y = m.y + oy * 4, k = m.lit;
+  X.save(); X.translate(x, y);
+  X.globalCompositeOperation = 'lighter'; X.globalAlpha = (0.15 + 0.35 * k) * (0.4 + 0.6 * night); const gz = R * 9; X.drawImage(S.glow, -gz / 2, -gz / 2, gz, gz);
+  X.globalCompositeOperation = 'source-over'; X.rotate(m.ang);
+  X.globalAlpha = 0.35; X.fillStyle = '#2b3056'; X.beginPath(); X.arc(0, 0, R, 0, 6.29); X.fill();             // the dark part, faint earthshine
+  X.globalAlpha = 0.95; X.fillStyle = '#fff4d6'; X.beginPath();
+  X.arc(0, 0, R, -Math.PI / 2, Math.PI / 2, false);                                                          // the lit half faces the Sun (+x)
+  X.ellipse(0, 0, Math.max(0.01, R * Math.abs(1 - 2 * k)), R, 0, Math.PI / 2, -Math.PI / 2, k < 0.5);         // the terminator
+  X.closePath(); X.fill();
+  X.globalAlpha = 0.12; X.fillStyle = '#b9a98a'; X.beginPath(); X.arc(R * 0.25, -R * 0.2, R * 0.22, 0, 6.29); X.arc(-R * 0.15, R * 0.3, R * 0.16, 0, 6.29); X.fill();   // seas
+  X.restore(); X.globalAlpha = 1;
+}
 function drawMoon() {
-  if (!moon && T > nextMoon && ART.mochi && !RM && SUR()) {
+  if (!moon && !realMoon && T > nextMoon && ART.mochi && !RM && SUR() && nightAt() > 0.95) {
     const left = Math.random() < 0.5, img = 'mochi';
     moon = { img, x: left ? rnd(W * 0.06, W * 0.24) : rnd(W * 0.8, W * 0.95), t0: T, size: clamp(Math.min(W, H) * 0.09, 40, 90) };
   }
@@ -1608,6 +1675,25 @@ function drawCard() {
   X.restore();
 }
 
+/* ================= 📱 tilt to look around (6 Dec 2026) ================= */
+/* The iPad's tilt moves the sky, mountain and town at different depths, like looking through a window.
+   The first reading is "straight ahead", and that slowly follows the hands. (iPad asks once; the screen's button does that.) */
+let tiltOn = false, tiltBase = null;
+const onTilt = (e) => {
+  if (e.gamma == null || e.beta == null) return;
+  const ang = (screen.orientation && screen.orientation.angle) ?? (window.orientation || 0);
+  const lr = ang === 90 ? e.beta : ang === 270 || ang === -90 ? -e.beta : ang === 180 ? -e.gamma : e.gamma;
+  const ud = ang === 90 ? -e.gamma : ang === 270 || ang === -90 ? e.gamma : ang === 180 ? -e.beta : e.beta;
+  if (!tiltBase) tiltBase = [lr, ud];
+  tiltBase[0] += (lr - tiltBase[0]) * 0.004; tiltBase[1] += (ud - tiltBase[1]) * 0.004;
+  pxTarget = clamp((lr - tiltBase[0]) / 14, -1.8, 1.8); pyTarget = clamp((ud - tiltBase[1]) / 16, -1.4, 1.4);
+};
+function setTilt(on) {
+  if (on === tiltOn) return; tiltOn = on; tiltBase = null;
+  if (on) addEventListener('deviceorientation', onTilt); else { removeEventListener('deviceorientation', onTilt); pxTarget = 0; pyTarget = 0; }
+}
+setTilt(!!OPT.tilt);
+
 /* ================= input ================= */
 const presses = new Map();
 const pos = (e) => { const r = cv.getBoundingClientRect(); return [e.clientX - r.left, e.clientY - r.top]; };
@@ -1618,14 +1704,14 @@ const onDown = (e) => {
   presses.set(e.pointerId, { x, y, t: T, l, done: false });
   if (!tapped) { tapped = true; OPT.onFirstTap && OPT.onFirstTap(); }
 };
-const onMove = (e) => { const [x, y] = pos(e); pxTarget = (x / W - 0.5); const p = presses.get(e.pointerId); if (p && Math.hypot(x - p.x, y - p.y) > 18) presses.delete(e.pointerId); };
+const onMove = (e) => { const [x, y] = pos(e); if (!tiltOn) pxTarget = (x / W - 0.5); const p = presses.get(e.pointerId); if (p && Math.hypot(x - p.x, y - p.y) > 18) presses.delete(e.pointerId); };
 const onUp = (e) => { presses.delete(e.pointerId); };
 cv.addEventListener('pointerdown', onDown, { passive: false });
 cv.addEventListener('pointermove', onMove); addEventListener('pointerup', onUp); addEventListener('pointercancel', onUp);
 let rt = 0; const ro = typeof ResizeObserver !== 'undefined' ? new ResizeObserver(() => { clearTimeout(rt); rt = setTimeout(() => { if (!alive) return; build(); lanterns.forEach(sprite); }, 150); }) : null;
 ro && ro.observe(cv);
 const debugState = () => ({ B: blooms.map(b => b.word), done: completed, fw: !!fw, vis: !!visitor, moon: moon && moon.img, L: lanterns.map(l => ({ ch: l.letter, w: l.fam ? l.fam.word : (l.wish ? 'wish:' + l.wish.word : ''), x: Math.round(l.x), y: Math.round(l.y), g: l.grp ? l.grp.m.length : 0, age: +l.age.toFixed(1), leave: l.leave })), G: groups.length });  // for automated checks only
-const debugTest = { card: (x, y, w) => { openCard(x, y, w ? [w, ''] : undefined); }, tapCard: (x, y) => cardTap(x, y), cardState: () => card && { word: card.word, tiles: card.tiles.map(t => [t.c, Math.round(t.x), Math.round(card.cy)]), spk: [Math.round(card.spk.x), Math.round(card.cy)] }, spots: () => spots.map(s => ({ ...s, x0: s.x0 + townX, x1: s.x1 + townX })), bloom: (w) => { blooms = []; completed = 0; fw = null; visitor = null; const fam = { word: w, ja: '' }; startBloom({ fam, m: [{ x: W / 2, y: H * 0.5, note: 440, paper: PAPER[0], w: 50, h: 60 }] }); }, visit: () => { visitor = { t0: T, said: false }; }, fireworks: (w) => { fw = { t0: T, word: w || 'cat', done: false, fired: [] }; }, moon: () => { nextMoon = T; }, wish: (x, y) => wishLantern(x, y), gold: () => { nextGolden = true; } };   // for automated checks only
+const debugTest = { sky: () => ({ stars: stars.filter(s => s.mag != null).length, lines: realLines.length, moon: realMoon, lit: SKY && SKY.lit, night: nightAt() }), tilt: (lr, ud) => { tiltOn = true; pxTarget = lr; pyTarget = ud; }, card: (x, y, w) => { openCard(x, y, w ? [w, ''] : undefined); }, tapCard: (x, y) => cardTap(x, y), cardState: () => card && { word: card.word, tiles: card.tiles.map(t => [t.c, Math.round(t.x), Math.round(card.cy)]), spk: [Math.round(card.spk.x), Math.round(card.cy)] }, spots: () => spots.map(s => ({ ...s, x0: s.x0 + townX, x1: s.x1 + townX })), bloom: (w) => { blooms = []; completed = 0; fw = null; visitor = null; const fam = { word: w, ja: '' }; startBloom({ fam, m: [{ x: W / 2, y: H * 0.5, note: 440, paper: PAPER[0], w: 50, h: 60 }] }); }, visit: () => { visitor = { t0: T, said: false }; }, fireworks: (w) => { fw = { t0: T, word: w || 'cat', done: false, fired: [] }; }, moon: () => { nextMoon = T; }, wish: (x, y) => wishLantern(x, y), gold: () => { nextGolden = true; } };   // for automated checks only
 build(); rafId = requestAnimationFrame(t => { last = t; rafId = requestAnimationFrame(frame); });
 return {
   /** change settings while it runs (teacher panel) */
@@ -1638,14 +1724,15 @@ return {
     if ('words' in o) { WORDS = o.words && o.words.length >= 3 ? o.words : STARTER; deck = []; if (ac) for (const [w] of WORDS) loadWord(w); }
     if (ac && ambBus) ambBus.gain.setTargetAtTime(sndOn && ambOn ? 1 : 0, ac.currentTime, 0.4);
     if (master && 'volume' in o) master.gain.setTargetAtTime(o.volume, ac.currentTime, 0.1);
-    if ('tv' in o) { build(); lanterns.forEach(sprite); }
+    if ('tv' in o || 'realSky' in o) { build(); lanterns.forEach(sprite); }
+    if ('tilt' in o) setTilt(!!o.tilt);
   },
   wordsMade: () => completed,
   state: debugState, test: debugTest,
   destroy() {
     alive = false; cancelAnimationFrame(rafId); timers.forEach(id => { clearTimeout(id); clearInterval(id); }); timers.clear(); clearTimeout(rt);
     cv.removeEventListener('pointerdown', onDown); cv.removeEventListener('pointermove', onMove); removeEventListener('pointerup', onUp); removeEventListener('pointercancel', onUp);
-    ro && ro.disconnect();
+    ro && ro.disconnect(); setTilt(false);
     for (const g of groups) stopHum(g);
     ambNodes.forEach(n => { try { n.stop(); } catch (e) { /* already stopped */ } });
     try { master && master.disconnect(); } catch (e) { /* ignore */ }

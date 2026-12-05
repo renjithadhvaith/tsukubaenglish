@@ -12,9 +12,9 @@ import { startSky } from './engine';
 export type SkySettings = {
   words: 'unit' | 'starter' | 'free';
   phonics: boolean; japanese: boolean; ambient: boolean; volume: number;
-  surprises: 'off' | 'normal' | 'often'; tv: boolean; reducedMotion: boolean;
+  surprises: 'off' | 'normal' | 'often'; tv: boolean; reducedMotion: boolean; realSky: boolean;
 };
-export const SKY_DEFAULTS: SkySettings = { words: 'unit', phonics: false, japanese: true, ambient: true, volume: 0.9, surprises: 'normal', tv: false, reducedMotion: false };
+export const SKY_DEFAULTS: SkySettings = { words: 'unit', phonics: false, japanese: true, ambient: true, volume: 0.9, surprises: 'normal', tv: false, reducedMotion: false, realSky: true };
 const KEY = 'sky.settings.v2';   // v2 (6 Dec 2026): letter sounds now start off
 
 /** unit words that fit on lanterns: one word, 2–5 letters, letters only (each letter is one lantern) */
@@ -42,7 +42,7 @@ export function SkyLantern({ ctx }: { ctx: GameCtx }) {
   const unitWords = useMemo(() => lanternWords(ctx.pool.length ? ctx.pool : ctx.all), [ctx.pool, ctx.all]);
   const words = st.words === 'unit' && unitWords.length >= 3 ? unitWords : undefined;   // undefined → the phonics starter list
   const save = (o: Partial<SkySettings>) => setSt(s => { const n = { ...s, ...o }; store.set(KEY, n); return n; });
-  const engineOpts = () => ({ words, free: st.words === 'free', phonics: st.phonics, japanese: st.japanese, ambient: st.ambient, volume: st.volume,
+  const engineOpts = () => ({ words, free: st.words === 'free', phonics: st.phonics, japanese: st.japanese, ambient: st.ambient, volume: st.volume, realSky: st.realSky,
     surprises: st.surprises, tv: ctx.tv || st.tv, reducedMotion: st.reducedMotion, sound });
 
   useEffect(() => {
@@ -62,17 +62,59 @@ export function SkyLantern({ ctx }: { ctx: GameCtx }) {
   }, []); // eslint-disable-line react-hooks/exhaustive-deps
   useEffect(() => { sky.current?.set(engineOpts()); }, [st, sound, words, ctx.tv]); // eslint-disable-line react-hooks/exhaustive-deps
 
-  const full = () => { const el = wrap.current; if (!el) return; try { document.fullscreenElement ? void document.exitFullscreen() : void el.requestFullscreen?.(); } catch { /* not allowed here */ } };
+  /* full screen that is really full: element full screen (iPad Safari uses the webkit name); where a tablet has none
+     (iPhone), the sky covers the page instead. */
+  const [pseudo, setPseudo] = useState(false);
+  const full = () => {
+    const el = wrap.current as (HTMLDivElement & { webkitRequestFullscreen?: () => void }) | null; if (!el) return;
+    const d = document as Document & { webkitFullscreenElement?: Element; webkitExitFullscreen?: () => void };
+    if (pseudo) { setPseudo(false); return; }
+    if (d.fullscreenElement || d.webkitFullscreenElement) { try { if (d.exitFullscreen) void d.exitFullscreen(); else d.webkitExitFullscreen?.(); } catch { /* ignore */ } return; }
+    try {
+      if (el.requestFullscreen) void el.requestFullscreen({ navigationUI: 'hide' }).catch(() => setPseudo(true));
+      else if (el.webkitRequestFullscreen) el.webkitRequestFullscreen();
+      else setPseudo(true);
+    } catch { setPseudo(true); }
+  };
+  /* tilt to look around: Android just works; iPad asks once, from this button */
+  const [tilt, setTilt] = useState<'none' | 'ask' | 'on'>('none');
+  useEffect(() => {
+    if (typeof window === 'undefined' || !('DeviceOrientationEvent' in window) || !(navigator.maxTouchPoints > 0)) return;
+    const DOE = window.DeviceOrientationEvent as unknown as { requestPermission?: () => Promise<string> };
+    if (typeof DOE.requestPermission === 'function') setTilt('ask'); else { setTilt('on'); sky.current?.set({ tilt: true }); }
+  }, []);
+  const askTilt = async () => {
+    if (tilt === 'on') { setTilt('ask'); sky.current?.set({ tilt: false }); return; }
+    const DOE = window.DeviceOrientationEvent as unknown as { requestPermission?: () => Promise<string> };
+    try { const r = DOE.requestPermission ? await DOE.requestPermission() : 'granted'; if (r === 'granted') { setTilt('on'); sky.current?.set({ tilt: true }); } } catch { /* the tablet said no */ }
+  };
+  /* 🌆 dusk and dawn: entering dims the whole hub like a cinema (and turns Safari's bar to night); leaving brings a short dawn */
+  useEffect(() => {
+    const meta = document.querySelector('meta[name="theme-color"]') as HTMLMetaElement | null, was = meta?.content;
+    const m = meta || Object.assign(document.createElement('meta'), { name: 'theme-color' }); if (!meta) document.head.appendChild(m); m.content = '#0a0922';
+    const veil = document.createElement('div'); veil.className = 'sky-veil'; document.body.appendChild(veil);
+    document.documentElement.classList.add('sky-night');
+    requestAnimationFrame(() => veil.classList.add('on'));
+    return () => {
+      document.documentElement.classList.remove('sky-night');
+      if (meta && was != null) meta.content = was; else if (!meta) m.remove();
+      veil.classList.remove('on'); veil.classList.add('dawn');                 // the night lifts like morning
+      window.setTimeout(() => veil.remove(), 1700);
+    };
+  }, []);
   const listName = st.words === 'free' ? 'Free play: lanterns and music' : words ? `This unit: ${words.map(w => w[0]).join(', ')}` : 'Phonics starter words (cat, dog, sun, pig, hat …)';
 
   return (
-    <div className={`sky-wrap${ctx.tv || st.tv ? ' is-tv' : ''}`} ref={wrap} data-testid="sky-lantern">
+    <div className={`sky-wrap${ctx.tv || st.tv ? ' is-tv' : ''}${pseudo ? ' is-pseudo' : ''}`} ref={wrap} data-testid="sky-lantern">
       <style>{CSS}</style>
       <canvas ref={cvs} className="sky-cv" role="img" aria-label="A starry night sky over Tsukuba. Tap anywhere to release a glowing paper lantern with a letter on it." />
       <div className="sky-ctrl">
         <button type="button" aria-pressed={sound} aria-label="Sound" title="Sound" onClick={() => setSound(v => !v)}>
           <Ico d={sound ? 'M4 9h4l5-4v14l-5-4H4zM16.5 8.5a5 5 0 0 1 0 7M19 6a8.5 8.5 0 0 1 0 12' : 'M4 9h4l5-4v14l-5-4H4zM17 9l5 6M22 9l-5 6'} />
         </button>
+        {tilt !== 'none' && <button type="button" aria-pressed={tilt === 'on'} aria-label="Tilt to look around" title="Tilt to look around" className={tilt === 'ask' ? 'sky-ask' : ''} onClick={() => void askTilt()}>
+          <Ico d="M8 3h8a1 1 0 0 1 1 1v16a1 1 0 0 1-1 1H8a1 1 0 0 1-1-1V4a1 1 0 0 1 1-1zM11 18h2M3 9a9 9 0 0 0 0 6M21 9a9 9 0 0 1 0 6" />
+        </button>}
         <button type="button" aria-label="Full screen" title="Full screen" onClick={full}><Ico d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5" /></button>
         {L.teacher && <button type="button" aria-label="Teacher settings" title="Teacher settings" aria-expanded={panel} data-testid="sky-gear" onClick={() => setPanel(v => !v)}>
           <Ico d="M12 15.5a3.5 3.5 0 1 0 0-7 3.5 3.5 0 0 0 0 7zM19.4 15a1.6 1.6 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.6 1.6 0 0 0-2.7 1.1V21a2 2 0 1 1-4 0v-.1A1.6 1.6 0 0 0 7.3 19l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.6 1.6 0 0 0-1.1-2.7H3a2 2 0 1 1 0-4h.1A1.6 1.6 0 0 0 5 7.3l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.6 1.6 0 0 0 2.7-1.1V3a2 2 0 1 1 4 0v.1a1.6 1.6 0 0 0 2.7 1.1l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.6 1.6 0 0 0 1.1 2.7H21a2 2 0 1 1 0 4h-.1a1.6 1.6 0 0 0-1.5 1z" />
@@ -97,6 +139,7 @@ export function SkyLantern({ ctx }: { ctx: GameCtx }) {
         <label className="sky-row">Surprises <select value={st.surprises} onChange={e => save({ surprises: e.target.value as SkySettings['surprises'] })}>
           <option value="off">Off</option><option value="normal">Normal</option><option value="often">Often</option></select></label>
         <p className="sky-note">Normal: Tsunagi visits every 3 words, fireworks every 5. Often: twice as many.</p>
+        <label className="sky-row"><input type="checkbox" checked={st.realSky} onChange={e => save({ realSky: e.target.checked })} /><span>Tonight’s real sky over Tsukuba <small>(the stars at 8 pm facing Mt. Tsukuba, and tonight’s Moon on its real side and height)</small></span></label>
         <label className="sky-row"><input type="checkbox" checked={st.tv} onChange={e => save({ tv: e.target.checked })} /><span>TV mode: bigger lanterns and words</span></label>
         <label className="sky-row"><input type="checkbox" checked={st.reducedMotion} onChange={e => save({ reducedMotion: e.target.checked })} /><span>Calmer motion (no twinkling, shooting stars or moon)</span></label>
         <p className="sky-note">Long-press the sky for a wish lantern with a whole word. Every finger works at once on the TV.</p>
@@ -108,7 +151,20 @@ export function SkyLantern({ ctx }: { ctx: GameCtx }) {
 
 const CSS = `
 .sky-wrap{ position:relative; width:100%; height:clamp(420px, 78vh, 1000px); border-radius:18px; overflow:hidden; background:#0a0922; touch-action:none; user-select:none; -webkit-user-select:none; }
-.sky-wrap:fullscreen{ border-radius:0; height:100vh; }
+.sky-wrap:fullscreen, .sky-wrap:-webkit-full-screen{ width:100vw !important; max-width:none; height:100vh; height:100dvh; border-radius:0; background:#0a0922; margin:0; }
+.sky-wrap::backdrop{ background:#0a0922; }
+.sky-wrap.is-pseudo{ position:fixed; inset:0; z-index:2147483000; width:100vw; height:100vh; height:100dvh; border-radius:0; }
+.sky-wrap:fullscreen .sky-ctrl, .sky-wrap:-webkit-full-screen .sky-ctrl, .sky-wrap.is-pseudo .sky-ctrl{ top:max(10px, env(safe-area-inset-top)); right:max(10px, env(safe-area-inset-right)); }
+.sky-ctrl button.sky-ask{ animation:skyAsk 2.4s ease-in-out 3; opacity:.9; }
+@keyframes skyAsk{ 50%{ box-shadow:0 0 0 6px rgba(243,227,195,.25); } }
+/* 🌆 the hub dims like a cinema while the sky is open; leaving, a short dawn */
+html.sky-night, html.sky-night body{ background:#0a0922 !important; }
+.sky-veil{ position:fixed; inset:0; z-index:5; pointer-events:none; opacity:0; transition:opacity 2s ease; background:radial-gradient(120% 90% at 50% 100%, #1d1640 0%, #0a0922 60%, #06051a 100%); }
+.sky-veil.on{ opacity:.86; }
+.sky-veil.dawn{ opacity:0; transition:opacity 1.6s ease; background:linear-gradient(180deg, #8fb2e6 0%, #f7c6a3 70%, #ffe6c4 100%); }
+.sky-wrap{ z-index:6; }
+html.sky-night .u-top, html.sky-night .u-gamebar{ position:relative; z-index:6; opacity:.5; transition:opacity .6s; }
+html.sky-night .u-top:hover, html.sky-night .u-gamebar:hover, html.sky-night .u-top:focus-within, html.sky-night .u-gamebar:focus-within{ opacity:1; }
 .sky-cv{ position:absolute; inset:0; width:100%; height:100%; display:block; cursor:pointer; touch-action:none; }
 .sky-ctrl{ position:absolute; top:10px; right:10px; display:flex; gap:8px; z-index:2; }
 .sky-ctrl button{ width:44px; height:44px; border-radius:50%; border:1px solid rgba(243,227,195,.2); background:rgba(20,16,52,.4); color:#f3e3c3; display:grid; place-items:center; padding:0; cursor:pointer; opacity:.6; }
@@ -132,5 +188,5 @@ const CSS = `
 .sky-panel small, .sky-panel em{ opacity:.7; font-size:12.5px; }
 .sky-note{ margin:4px 0 8px; font-size:12.5px; opacity:.75; }
 .sky-panel select{ font:inherit; max-width:100%; }
-@media (prefers-reduced-motion: reduce){ .sky-hint{ animation:none; opacity:.85; } }
+@media (prefers-reduced-motion: reduce){ .sky-hint{ animation:none; opacity:.85; } .sky-veil{ transition:none; } }
 `;
