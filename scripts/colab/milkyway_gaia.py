@@ -13,11 +13,21 @@ from PIL import Image
 from astroquery.gaia import Gaia
 
 LEVEL, SAMPLE = 7, 36_000_000           # healpix order 7 (nside 128); random_index < 36M ≈ 2% of the catalogue
-Q = f"""SELECT GAIA_HEALPIX_INDEX({LEVEL}, source_id) AS hpx, COUNT(*) AS n,
+# The archive answers at most 50,000 rows, and level 7 has 196,608 cells: ask for the sky in 4 quarters of 49,152 cells.
+# A Gaia source_id holds its level-12 HEALPix cell × 2^35, so a level-7 cell c covers source_id [c·2^45, (c+1)·2^45).
+STEP = 49_152 * 2 ** 45
+parts = []
+t0 = time.time()
+for q in range(4):
+    Q = f"""SELECT GAIA_HEALPIX_INDEX({LEVEL}, source_id) AS hpx, COUNT(*) AS n,
   SUM(phot_g_mean_flux) AS g, SUM(phot_bp_mean_flux) AS bp, SUM(phot_rp_mean_flux) AS rp
-FROM gaiadr3.gaia_source WHERE random_index < {SAMPLE} AND phot_g_mean_mag > 10 GROUP BY hpx"""
-t0 = time.time(); print("asking the Gaia archive (a few minutes)…")
-job = Gaia.launch_job_async(Q); T = job.get_results()
+FROM gaiadr3.gaia_source WHERE source_id >= {q * STEP} AND source_id < {(q + 1) * STEP}
+  AND random_index < {SAMPLE} AND phot_g_mean_mag > 10 GROUP BY hpx"""
+    print(f"asking the Gaia archive, quarter {q + 1} of 4…")
+    parts.append(Gaia.launch_job_async(Q).get_results())
+from astropy.table import vstack
+T = vstack(parts)
+assert len(T) > 150_000, f"only {len(T)} sky cells came back"
 print(f"✅ {len(T)} sky cells from {int(np.sum(T['n'])):,} stars in {time.time() - t0:.0f} s")
 nside = 2 ** LEVEL; npix = hp.nside2npix(nside)
 g = np.zeros(npix); bp = np.zeros(npix); rp = np.zeros(npix)
