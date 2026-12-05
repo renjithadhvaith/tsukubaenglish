@@ -291,6 +291,8 @@ html.wg-open .ua-toast {
 }
 .wg-photo.wg-prev {
   z-index: 0;
+  mix-blend-mode: normal;   /* 6 Dec 2026: the outgoing photo fades without a blend mode (Android left a ghost of it) */
+  will-change: opacity;
   animation: wg-fade-out 0.3s ease-out forwards;
 }
 

@@ -52,7 +52,10 @@ const Play = () => <svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="
 function reducedMotion(): boolean { try { return window.matchMedia('(prefers-reduced-motion: reduce)').matches; } catch { return false; } }
 function appleTouch(): boolean { try { const n: any = navigator; return /iPad|iPhone|iPod/.test(String(n.userAgent || '')) || (n.platform === 'MacIntel' && (n.maxTouchPoints || 0) > 1); } catch { return false; } }
 /** v50: light look on Apple touch devices and slow tablets; ?lite=1 / ?lite=0 in the address wins */
-function liteLook(): boolean { try { const q = new URLSearchParams(location.search).get('lite'); if (q === '1') return true; if (q === '0') return false; } catch { /* ignore */ } return appleTouch() || lowEnd(); }
+function liteLook(): boolean { try { const q = new URLSearchParams(location.search).get('lite'); if (q === '1') return true; if (q === '0') return false; } catch { /* ignore */ } return appleTouch() || lowEnd() || touchPhone(); }
+/** 6 Dec 2026 (ghosting on a Pixel phone): Android phones get the light look too. The blend-mode sheen, the per-frame
+    lean and the live blurs left faint trails of the moving cards on phone GPUs. Touch screens without a mouse only. */
+function touchPhone(): boolean { try { return matchMedia('(pointer: coarse)').matches && !matchMedia('(any-pointer: fine)').matches; } catch { return false; } }
 function lowEnd(): boolean { try { const n: any = navigator; return (n.hardwareConcurrency || 8) <= 4 || (n.deviceMemory || 8) <= 3; } catch { return false; } }
 
 type Dims = { cw: number; ch: number; sp: number; stageH: number };

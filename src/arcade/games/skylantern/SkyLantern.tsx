@@ -76,17 +76,29 @@ export function SkyLantern({ ctx }: { ctx: GameCtx }) {
       else setPseudo(true);
     } catch { setPseudo(true); }
   };
-  /* tilt to look around: Android just works; iPad asks once, from this button */
-  const [tilt, setTilt] = useState<'none' | 'ask' | 'on'>('none');
+  /* tilt to look around (fixed 6 Dec 2026). iPad: the button asks once for motion access. Android: the button shows only
+     when a tilt sensor really answers, starts ON, and says so. Every tap says what happened. */
+  const [tilt, setTilt] = useState<'none' | 'ask' | 'on' | 'off'>('none');
+  const [toast, setToast] = useState('');
+  const say = (t: string) => { setToast(t); window.setTimeout(() => setToast(x => (x === t ? '' : x)), 3200); };
+  const tiltOn = (on: boolean, msg?: string) => { setTilt(on ? 'on' : 'off'); sky.current?.set({ tilt: on }); if (msg) say(msg); };
   useEffect(() => {
-    if (typeof window === 'undefined' || !('DeviceOrientationEvent' in window) || !(navigator.maxTouchPoints > 0)) return;
+    if (typeof window === 'undefined' || !('DeviceOrientationEvent' in window) || !(navigator.maxTouchPoints > 0)) return undefined;
     const DOE = window.DeviceOrientationEvent as unknown as { requestPermission?: () => Promise<string> };
-    if (typeof DOE.requestPermission === 'function') setTilt('ask'); else { setTilt('on'); sky.current?.set({ tilt: true }); }
-  }, []);
+    if (typeof DOE.requestPermission === 'function') { setTilt('ask'); return undefined; }
+    const probe = (e: DeviceOrientationEvent) => { if (e.gamma != null) { window.removeEventListener('deviceorientation', probe); tiltOn(true, 'Tilt the tablet to look around 🌌'); } };
+    window.addEventListener('deviceorientation', probe);
+    return () => window.removeEventListener('deviceorientation', probe);
+  }, []); // eslint-disable-line react-hooks/exhaustive-deps
   const askTilt = async () => {
-    if (tilt === 'on') { setTilt('ask'); sky.current?.set({ tilt: false }); return; }
+    if (tilt === 'on') { tiltOn(false, 'Tilt is off'); return; }
+    if (tilt === 'off') { tiltOn(true, 'Tilt the tablet to look around 🌌'); return; }
     const DOE = window.DeviceOrientationEvent as unknown as { requestPermission?: () => Promise<string> };
-    try { const r = DOE.requestPermission ? await DOE.requestPermission() : 'granted'; if (r === 'granted') { setTilt('on'); sky.current?.set({ tilt: true }); } } catch { /* the tablet said no */ }
+    try {
+      const r = DOE.requestPermission ? await DOE.requestPermission() : 'granted';
+      if (r === 'granted') tiltOn(true, 'Tilt the tablet to look around 🌌');
+      else say('Motion access is off. iPad: Settings → Apps → Safari → Motion & Orientation Access');
+    } catch { say('This tablet did not allow motion access.'); }
   };
   /* 🌆 dusk and dawn: entering dims the whole hub like a cinema (and turns Safari's bar to night); leaving brings a short dawn */
   useEffect(() => {
@@ -112,7 +124,7 @@ export function SkyLantern({ ctx }: { ctx: GameCtx }) {
         <button type="button" aria-pressed={sound} aria-label="Sound" title="Sound" onClick={() => setSound(v => !v)}>
           <Ico d={sound ? 'M4 9h4l5-4v14l-5-4H4zM16.5 8.5a5 5 0 0 1 0 7M19 6a8.5 8.5 0 0 1 0 12' : 'M4 9h4l5-4v14l-5-4H4zM17 9l5 6M22 9l-5 6'} />
         </button>
-        {tilt !== 'none' && <button type="button" aria-pressed={tilt === 'on'} aria-label="Tilt to look around" title="Tilt to look around" className={tilt === 'ask' ? 'sky-ask' : ''} onClick={() => void askTilt()}>
+        {tilt !== 'none' && <button type="button" aria-pressed={tilt === 'on'} aria-label="Tilt to look around" title="Tilt to look around" className={tilt === 'ask' ? 'sky-ask' : tilt === 'on' ? 'sky-on' : ''} onClick={() => void askTilt()}>
           <Ico d="M8 3h8a1 1 0 0 1 1 1v16a1 1 0 0 1-1 1H8a1 1 0 0 1-1-1V4a1 1 0 0 1 1-1zM11 18h2M3 9a9 9 0 0 0 0 6M21 9a9 9 0 0 1 0 6" />
         </button>}
         <button type="button" aria-label="Full screen" title="Full screen" onClick={full}><Ico d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5" /></button>
@@ -120,6 +132,7 @@ export function SkyLantern({ ctx }: { ctx: GameCtx }) {
           <Ico d="M12 15.5a3.5 3.5 0 1 0 0-7 3.5 3.5 0 0 0 0 7zM19.4 15a1.6 1.6 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.6 1.6 0 0 0-2.7 1.1V21a2 2 0 1 1-4 0v-.1A1.6 1.6 0 0 0 7.3 19l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.6 1.6 0 0 0-1.1-2.7H3a2 2 0 1 1 0-4h.1A1.6 1.6 0 0 0 5 7.3l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.6 1.6 0 0 0 2.7-1.1V3a2 2 0 1 1 4 0v.1a1.6 1.6 0 0 0 2.7 1.1l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.6 1.6 0 0 0 1.1 2.7H21a2 2 0 1 1 0 4h-.1a1.6 1.6 0 0 0-1.5 1z" />
         </button>}
       </div>
+      {toast && <p className="sky-toast" role="status">{toast}</p>}
       {hint && <p className="sky-hint">Tap the night sky. Lanterns that belong together will find each other.<span lang="ja">そらを タップしてね。なかまの ちょうちんが あつまるよ</span></p>}
       {made.length > 0 && <div className="sky-made" aria-label={`Words made: ${made.join(', ')}`} title={made.join(', ')}>
         {made.slice(-12).map((w, i) => <i key={i + w} className="sky-dot" />)}{made.length > 12 && <b>+{made.length - 12}</b>}
@@ -156,6 +169,8 @@ const CSS = `
 .sky-wrap.is-pseudo{ position:fixed; inset:0; z-index:2147483000; width:100vw; height:100vh; height:100dvh; border-radius:0; }
 .sky-wrap:fullscreen .sky-ctrl, .sky-wrap:-webkit-full-screen .sky-ctrl, .sky-wrap.is-pseudo .sky-ctrl{ top:max(10px, env(safe-area-inset-top)); right:max(10px, env(safe-area-inset-right)); }
 .sky-ctrl button.sky-ask{ animation:skyAsk 2.4s ease-in-out 3; opacity:.9; }
+.sky-ctrl button.sky-on{ opacity:1; background:rgba(243,227,195,.28); box-shadow:0 0 0 2px rgba(243,227,195,.55); }
+.sky-toast{ position:absolute; left:50%; top:62px; transform:translateX(-50%); z-index:3; margin:0; max-width:min(90%, 520px); padding:8px 16px; border-radius:16px; background:rgba(10,8,30,.78); color:#f3e3c3; font-size:14.5px; text-align:center; pointer-events:none; animation:skyHint .3s ease both; }
 @keyframes skyAsk{ 50%{ box-shadow:0 0 0 6px rgba(243,227,195,.25); } }
 /* 🌆 the hub dims like a cinema while the sky is open; leaving, a short dawn */
 html.sky-night, html.sky-night body{ background:#0a0922 !important; }

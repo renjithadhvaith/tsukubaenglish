@@ -29,8 +29,11 @@ let L = {};                                              // pre-rendered layers
 let stars = [], clouds = [], windows = [], sasa = [], beacons = [], spots = [], townX = 0;
 let lanterns = [], sparks = [], ripples = [], meteors = [];
 let wash = 0, nextMeteor = 9, px = 0, pxTarget = 0, py = 0, pyTarget = 0, tapped = false;
+/* 6 Dec 2026: room at the edges for real depth when the tablet tilts. Every wide layer is W + 2·MG and drawn at −MG;
+   GAIN is how far each depth moves per unit of tilt (stars least, the town most), like looking through a window. */
+const MG = 130, GAIN = { star: 11, milky: 13, moon: 12, cloud: 18, far: 30, town: 55, vy: 20 };
 /* 🌙 tonight's real sky: 8 pm over Tsukuba, looking north toward Mt. Tsukuba (worked out once, when the sky opens) */
-let SKY = null, realLines = [], realMoon = null, PROJ = null, MW = null;
+let SKY = null, realLines = [], realMoon = null, PROJ = null, MW = null, realMW = false;
 /* 🌌 the real Milky Way: a whole-sky map made from ESA's Gaia DR3 survey (scripts/colab/milkyway_gaia.py), RA across, Dec down */
 function loadMilkyWay() {
   if (MW || OPT.realSky === false) return; MW = 'loading';
@@ -43,29 +46,45 @@ function loadMilkyWay() {
 /** paint the part of the Milky Way that is above Mt. Tsukuba at 8 pm tonight, at half size (it is a soft glow) */
 function buildMilky() {
   if (!MW || MW === 'loading' || !PROJ || !SKY) return;
-  const { hz, ppd } = PROJ, cw = Math.ceil((W + 80) / 2), ch = Math.ceil((H + 80) / 2);
+  const { hz, ppd } = PROJ, cw = Math.ceil((W + 2 * MG) / 2), ch = Math.ceil((H + 80) / 2);
   const c = document.createElement('canvas'); c.width = cw; c.height = ch; const g = c.getContext('2d'), im = g.createImageData(cw, ch), o = im.data;
+  const val = new Float32Array(cw * ch), tint = new Float32Array(cw * ch * 3);
   for (let y = 0; y < ch; y++) {
     const alt = (hz - (y * 2 - 40)) / ppd; if (alt < -1) continue;
-    const fadeH = clamp(alt / 14, 0, 1); const fh = fadeH * fadeH * (3 - 2 * fadeH);          // haze near the horizon
+    const fadeH = clamp(alt / 14, 0, 1), fh = fadeH * fadeH * (3 - 2 * fadeH);          // haze near the horizon
     for (let x = 0; x < cw; x++) {
-      const az = (OPT.viewAz || 0) + ((x * 2 - 40) - W / 2) / ppd;
+      const az = (OPT.viewAz || 0) + ((x * 2 - MG) - W / 2) / ppd;
       const [ra, dec] = raDec(alt, az, SKY.lst);
       const u = Math.min(MW.w - 1, Math.floor(ra / 360 * MW.w)), v = Math.min(MW.h - 1, Math.max(0, Math.floor((90 - dec) / 180 * MW.h))), k = (v * MW.w + u) * 4;
-      const r = MW.d[k], gg = MW.d[k + 1], b = MW.d[k + 2], m = Math.max(r, gg, b);
-      if (m < 3) continue;
-      const j = (y * cw + x) * 4; o[j] = Math.min(255, r * 255 / m); o[j + 1] = Math.min(255, gg * 255 / m); o[j + 2] = Math.min(255, b * 255 / m); o[j + 3] = Math.min(170, m * 0.5 * fh);   // a delicate glow, not a cloud
+      const r = MW.d[k], gg = MW.d[k + 1], b = MW.d[k + 2], m = Math.max(r, gg, b), i = y * cw + x;
+      val[i] = (m / 255) * fh; if (m < 3) continue;
+      tint[i * 3] = r / m; tint[i * 3 + 1] = gg / m; tint[i * 3 + 2] = b / m;
     }
   }
-  g.putImageData(im, 0, 0); L.milky = c;
+  /* 🎚️ a mix of both (6 Dec 2026): Gaia's true shape and place, with the brightness and colours of the old painted band.
+     Auto-exposure: the brightest part in view is as bright as the painted band, so a faint winter Milky Way still glows. */
+  const sorted = Array.from(val).filter(v => v > 0.004).sort((p, q) => p - q);
+  const top = sorted.length ? sorted[Math.floor(sorted.length * 0.985)] : 1, gain = clamp(0.92 / Math.max(top, 0.02), 1, 6);
+  const LAV = [205, 190, 255], BLUE = [160, 176, 255], WARM = [255, 222, 200];          // the painted band's colours
+  for (let i = 0; i < val.length; i++) {
+    const v = Math.pow(clamp((val[i] * gain - 0.1) / 0.9, 0, 1), 1.55); if (v < 0.012) continue;   // the bright band glows, faint haze stays faint
+    const pal = v < 0.5 ? BLUE.map((c0, j) => c0 + (LAV[j] - c0) * (v / 0.5)) : LAV.map((c0, j) => c0 + (WARM[j] - c0) * ((v - 0.5) / 0.5));
+    const j = i * 4;
+    for (let ch2 = 0; ch2 < 3; ch2++) o[j + ch2] = Math.min(255, pal[ch2] * 0.6 + tint[i * 3 + ch2] * 255 * 0.4);
+    o[j + 3] = Math.min(205, v * 205);
+  }
+  g.putImageData(im, 0, 0);
+  const soft = document.createElement('canvas'); soft.width = cw; soft.height = ch; const sg = soft.getContext('2d');   // soft, like the painted band
+  sg.filter = 'blur(2px)'; sg.drawImage(c, 0, 0); sg.filter = 'none'; sg.globalAlpha = 0.45; sg.drawImage(c, 0, 0);
+  L.milky = soft; realMW = true;
   /* the river of faint stars: star dust whose density follows the Gaia map, so the band is made of stars, not fog */
   stars = stars.filter(st => !st.dust);
   const want = Math.round(clamp(W * H / 260, 1200, 4200));
   for (let n = 0, tries = 0; n < want && tries < want * 40; tries++) {
-    const x = Math.random() * cw, y = Math.random() * ch, k = ((y | 0) * cw + (x | 0)) * 4, a = o[k + 3] / 170;
+    const x = Math.random() * cw, y = Math.random() * ch, k = ((y | 0) * cw + (x | 0)) * 4, a = o[k + 3] / 205;
     if (Math.random() > a * a * 1.6 + 0.004) continue;
     n++;
-    stars.push({ x: x * 2 - 40, y: y * 2 - 40, r: rnd(0.28, 0.62) + a * 0.25, a: rnd(0.25, 0.65) * (0.5 + a), f: rnd(0.3, 1.4), p: rnd(0, 6.28),
+    stars.push({ x: x * 2 - MG, y: y * 2 - 40, r: rnd(0.28, 0.62) + a * 0.25, a: rnd(0.25, 0.65) * (0.5 + a), f: rnd(0.3, 1.4), p: rnd(0, 6.28),
       c: S.star[o[k + 2] > o[k] ? 0 : (o[k] > o[k + 2] + 20 ? 2 : 1)], b: 0, d: 1, born: 0, dust: true });
   }
 }
@@ -118,8 +137,9 @@ function build() {
     g.fillStyle = hz; g.fillRect(0, 0, W, H);
   });
 
-  L.milky = layer(W + 80, H + 80, g => {                 // a diagonal band of dust, colour and dark rifts
-    g.translate((W + 80) / 2, (H + 80) / 2); g.rotate(-0.52);
+  realMW = false;
+  L.milky = layer(W + 2 * MG, H + 80, g => {                 // a diagonal band of dust, colour and dark rifts
+    g.translate((W + 2 * MG) / 2, (H + 80) / 2); g.rotate(-0.52);
     const len = Math.hypot(W, H) * 0.62, band = Math.min(W, H) * 0.16;
     g.globalCompositeOperation = 'lighter';
     const cols = ['120,110,220', '170,120,210', '110,150,230', '220,150,190'];
@@ -147,7 +167,7 @@ function build() {
     if (!SKY) SKY = skyTonight(OPT.now ? new Date(OPT.now) : new Date());
     const hz = H * 0.86, ppd = Math.max(W / 132, hz / 76); PROJ = { hz, ppd };   // a wide lens: from Cygnus (NW) to Capella (NE), up to Cassiopeia
     const proj = (alt, az) => { const daz = ((az - (OPT.viewAz || 0)) % 360 + 540) % 360 - 180; return [W / 2 + daz * ppd, hz - alt * ppd]; };
-    const inView = ([x, y]) => x > -30 && x < W + 30 && y > -30 && y < hz;
+    const inView = ([x, y]) => x > -MG && x < W + MG && y > -60 && y < hz;
     for (const [ra, dec, m, bv] of STARS) {
       const [alt, az] = altAz(ra, dec, SKY.lst); if (alt < 0) continue;
       const q = proj(alt, az); if (!inView(q)) continue;
@@ -170,7 +190,7 @@ function build() {
   }
   for (let i = 0; i < n; i++) {
     const big = !real && Math.random() < 0.07;
-    stars.push({ x: Math.random() * W, y: Math.pow(Math.random(), 1.25) * H * 0.84, r: big ? rnd(1.4, 2.3) : rnd(0.45, real ? 0.9 : 1.25), a: real ? rnd(0.15, 0.5) : rnd(0.35, 0.95),
+    stars.push({ x: rnd(-MG * 0.5, W + MG * 0.5), y: Math.pow(Math.random(), 1.25) * H * 0.84, r: big ? rnd(1.4, 2.3) : rnd(0.45, real ? 0.9 : 1.25), a: real ? rnd(0.15, 0.5) : rnd(0.35, 0.95),
       f: rnd(0.25, 1.6), p: rnd(0, 6.28), c: S.star[Math.random() < 0.55 ? 1 : (Math.random() * 4) | 0], b: 0, d: rnd(0.6, 1.4), born: 0 });
   }
 
@@ -192,25 +212,25 @@ function build() {
   /* --- Mount Tsukuba, traced from a photo of the real mountain (121 heights, left to right): the lower, rounded Nantai,
      the saddle, then the taller, pointed Nyotai with the weather station on top, and its long eastern slope --- */
   const MT = [0.066,0.063,0.051,0.048,0.055,0.059,0.06,0.07,0.087,0.105,0.115,0.129,0.134,0.144,0.155,0.169,0.182,0.195,0.211,0.224,0.236,0.251,0.257,0.269,0.284,0.3,0.304,0.307,0.316,0.33,0.356,0.383,0.406,0.432,0.465,0.494,0.518,0.542,0.572,0.598,0.629,0.652,0.674,0.695,0.717,0.732,0.724,0.705,0.695,0.701,0.71,0.718,0.726,0.733,0.741,0.749,0.757,0.767,0.782,0.786,0.793,0.81,0.838,0.866,0.892,0.918,0.954,0.99,1,1,0.974,0.938,0.912,0.871,0.84,0.809,0.785,0.755,0.727,0.699,0.669,0.646,0.623,0.601,0.572,0.544,0.51,0.472,0.442,0.418,0.397,0.376,0.352,0.324,0.298,0.282,0.265,0.248,0.24,0.224,0.21,0.194,0.187,0.175,0.153,0.136,0.117,0.097,0.086,0.074,0.064,0.056,0.048,0.042,0.033,0.031,0.03,0.019,0.011,0.003,0];
-  const hy = H * 0.885, mw = Math.max(W * 1.08, 700 * K), mx0 = W * 0.52 + 40 - mw * 0.56, ph = Math.min(H * 0.3, mw * 0.155);
+  const hy = H * 0.885, mw = Math.max(W * 1.08, 700 * K), mx0 = W * 0.52 + MG - mw * 0.56, ph = Math.min(H * 0.3, mw * 0.155);
   const prof = (x) => { const u = (x - mx0) / mw; if (u <= 0 || u >= 1) return -0.24 * Math.min(1, (u <= 0 ? -u : u - 1) * 3); const f = u * 120, i = Math.floor(f); return MT[i] + (MT[Math.min(120, i + 1)] - MT[i]) * (f - i); };
   const front = (x) => { const u = (x - mx0) / mw; if (u < 0.26 || u > 0.62) return 0; const v = (u - 0.26) / 0.36; return Math.pow(Math.sin(Math.PI * Math.pow(v, 0.75)), 1.6) * 0.3; };  // the forested foothill in front
   const peakX = mx0 + mw * 0.567;
   beacons = [{ x: peakX, y: hy - ph - 6 * K }];
-  MTN = { x: peakX - 40, y: hy - ph, hy };
-  L.far = layer(W + 80, H, g => {
+  MTN = { x: peakX - MG, y: hy - ph, hy };
+  L.far = layer(W + 2 * MG, H, g => {
     g.fillStyle = 'rgba(70,52,120,.55)'; g.beginPath(); g.moveTo(0, hy);     // farther low ridge
-    for (let x = 0; x <= W + 80; x += 8) g.lineTo(x, hy - H * 0.035 - Math.sin(x * 0.006) * H * 0.012 - Math.sin(x * 0.017 + 2) * H * 0.006);
-    g.lineTo(W + 80, H); g.lineTo(0, H); g.fill();
-    const body = () => { g.beginPath(); g.moveTo(0, H); for (let x = 0; x <= W + 80; x += 2) g.lineTo(x, hy - prof(x) * ph); g.lineTo(W + 80, H); g.closePath(); };
+    for (let x = 0; x <= W + 2 * MG; x += 8) g.lineTo(x, hy - H * 0.035 - Math.sin(x * 0.006) * H * 0.012 - Math.sin(x * 0.017 + 2) * H * 0.006);
+    g.lineTo(W + 2 * MG, H); g.lineTo(0, H); g.fill();
+    const body = () => { g.beginPath(); g.moveTo(0, H); for (let x = 0; x <= W + 2 * MG; x += 2) g.lineTo(x, hy - prof(x) * ph); g.lineTo(W + 2 * MG, H); g.closePath(); };
     const gr = g.createLinearGradient(0, hy - ph, 0, hy); gr.addColorStop(0, '#2d2358'); gr.addColorStop(1, '#1c1742');
     g.fillStyle = gr; body(); g.fill();
     g.save(); body(); g.clip();
     const moon = g.createLinearGradient(mx0, 0, mx0 + mw, 0);                             // moonlight from the west: the left faces are lit
     moon.addColorStop(0, 'rgba(150,140,220,.10)'); moon.addColorStop(0.45, 'rgba(150,140,220,.05)'); moon.addColorStop(0.7, 'rgba(8,6,24,.08)'); moon.addColorStop(1, 'rgba(8,6,24,.16)');
-    g.fillStyle = moon; g.fillRect(0, hy - ph, W + 80, ph + H);
+    g.fillStyle = moon; g.fillRect(0, hy - ph, W + 2 * MG, ph + H);
     for (let i = 0; i < 2600 * K; i++) {                                                // forest texture: tiny tree crowns catching the moon
-      const x = Math.random() * (W + 80), top = hy - prof(x) * ph, y = top + Math.random() * (hy - top + 10);
+      const x = Math.random() * (W + 2 * MG), top = hy - prof(x) * ph, y = top + Math.random() * (hy - top + 10);
       g.fillStyle = Math.random() < 0.5 ? 'rgba(140,130,210,.05)' : 'rgba(6,5,20,.09)'; g.beginPath(); g.arc(x, y, rnd(0.8, 2.2) * K, 0, 6.29); g.fill();
     }
     g.restore();
@@ -223,16 +243,16 @@ function build() {
     g.fillRect(peakX - st * 2.2, hy - ph - st * 1.1, st * 1.6, st * 1.3); g.fillRect(peakX + st * 0.2, hy - ph - st * 1.6, st * 1.2, st * 1.8);
     g.beginPath(); g.arc(peakX + st * 0.8, hy - ph - st * 1.8, st * 0.6, Math.PI, 0); g.fill();
     const hz = g.createLinearGradient(0, hy - ph * 0.45, 0, H); hz.addColorStop(0, 'rgba(120,86,160,0)'); hz.addColorStop(1, 'rgba(120,86,160,.38)');
-    g.fillStyle = hz; g.fillRect(0, hy - ph * 0.45, W + 80, H);
+    g.fillStyle = hz; g.fillRect(0, hy - ph * 0.45, W + 2 * MG, H);
   });
 
   /* --- the sleeping town: roofs with curved eaves, trees, a little torii, Tanabata bamboo --- */
   windows = []; sasa = []; spots = [];
   const gy = (x) => H * 0.968 - Math.sin(x * 0.004 + 1) * H * 0.012;
-  L.town = layer(W + 80, H, g => {
+  L.town = layer(W + 2 * MG, H, g => {
     const gr = g.createLinearGradient(0, H * 0.7, 0, H); gr.addColorStop(0, '#15102e'); gr.addColorStop(0.75, '#110c26'); gr.addColorStop(1, '#09071a'); g.fillStyle = gr;
-    let x = -20, toriiAt = W * 0.3 + 40, toriiDone = false, sasaAt = [W * 0.17 + 40, W * 0.74 + 40];
-    while (x < W + 100) {
+    let x = -20, toriiAt = W * 0.3 + MG, toriiDone = false, sasaAt = [W * 0.17 + MG, W * 0.74 + MG];
+    while (x < W + 2 * MG + 20) {
       if (!toriiDone && x > toriiAt) { torii(g, x + 14 * K, gy(x), K); spots.push({ x0: x + 4 * K, x1: x + 52 * K, y0: gy(x) - 44 * K, y1: gy(x) + 6 * K }); x += 64 * K; toriiDone = true; continue; }
       if (sasaAt.length && x > sasaAt[0]) { const sb = makeSasa(x + 8 * K, gy(x) - 30 * K); sasa.push(sb); spots.push({ x0: sb.x - 26 * K, x1: sb.x + 34 * K, y0: sb.base - sb.h, y1: sb.base + 34 * K }); sasaAt.shift(); }
       const r = Math.random();
@@ -249,7 +269,7 @@ function build() {
       }
       x += w + rnd(2, 10) * K;
     }
-    g.fillRect(0, H * 0.955, W + 80, H);
+    g.fillRect(0, H * 0.955, W + 2 * MG, H);
     function house(g, x, base, w, wall, rh) {
       const ov = 5 * K; g.fillRect(x, base - wall, w, wall + 2);
       g.beginPath(); g.moveTo(x - ov, base - wall + 1);
@@ -693,7 +713,8 @@ function frame(now) {
   wash *= Math.exp(-dt * 0.55);
 
   X.drawImage(L.sky, 0, 0, W, H);
-  X.globalAlpha = 0.95 * night * night; X.drawImage(L.milky, -40 + ox * -6 + (RM ? 0 : Math.sin(T * 0.017) * 10), -40 + oy * 6 + (RM ? 0 : Math.cos(T * 0.013) * 6), W + 80, H + 80); X.globalAlpha = 1;
+  const mwDrift = RM || realMW ? 0 : 1;                                                   // the real Milky Way stays fixed among its stars
+  X.globalAlpha = 0.95 * night * night; X.drawImage(L.milky, -MG - ox * GAIN.milky + mwDrift * Math.sin(T * 0.017) * 10, -40 + oy * GAIN.vy + mwDrift * Math.cos(T * 0.013) * 6, W + 2 * MG, H + 80); X.globalAlpha = 1;
 
   for (const r of ripples) r.age = T - r.t0;
   ripples = ripples.filter(r => r.age < 1.5);
@@ -705,12 +726,12 @@ function frame(now) {
     const vis = s.mag != null ? clamp((night * 7.5 - 1.2 - s.mag) / 1.2, 0, 1) : s.born ? 1 : night * night;   // at dusk the brightest stars come out first
     if (vis <= 0) continue;
     const a = clamp(s.a * tw * vis + s.b, 0, 1), z = s.r * 4 * (1 + s.b * 0.8);
-    X.globalAlpha = a; X.drawImage(s.c, s.x - z / 2 - ox * 2 * s.d, s.y - z / 2 + oy * 3 * s.d, z, z);
+    X.globalAlpha = a; X.drawImage(s.c, s.x - z / 2 - ox * GAIN.star * s.d, s.y - z / 2 + oy * GAIN.vy * s.d, z, z);
   }
   X.globalAlpha = 1;
   if (realLines.length && night > 0.6) {                                          // the constellations, drawn very faintly
     X.globalAlpha = 0.05 * (night - 0.6) / 0.4; X.strokeStyle = '#c8d4ff'; X.lineWidth = Math.max(0.6, 0.8 * K); X.beginPath();
-    for (const [a, b] of realLines) { X.moveTo(a[0] - ox * 2, a[1] + oy * 3); X.lineTo(b[0] - ox * 2, b[1] + oy * 3); }
+    for (const [a, b] of realLines) { X.moveTo(a[0] - ox * GAIN.star, a[1] + oy * GAIN.vy); X.lineTo(b[0] - ox * GAIN.star, b[1] + oy * GAIN.vy); }
     X.stroke(); X.globalAlpha = 1;
   }
   if (realMoon) drawRealMoon(realMoon, ox, oy, night);
@@ -729,7 +750,7 @@ function frame(now) {
 
   for (const c of clouds) {
     if (!RM) c.x += c.v * dt; if (c.x > W + 40) c.x = -c.w - 40;
-    const cx = c.x - ox * 8 * c.d;
+    const cx = c.x - ox * GAIN.cloud * c.d;
     X.globalAlpha = 0.75 + 0.25 * c.d; X.drawImage(c.img, cx, c.y, c.w, c.h);
     if (wash > 0.01) { X.globalAlpha = wash * 0.55 * c.d; X.drawImage(c.warm, cx, c.y, c.w, c.h); }  // the clouds catch the lantern light
   }
@@ -737,15 +758,15 @@ function frame(now) {
   if (night < 1) {                                                               // dusk: the sunset fades into night behind the stars
     X.globalAlpha = (1 - night) * 0.92; X.drawImage(L.dusk, 0, 0, W, H);
     X.globalCompositeOperation = 'lighter';
-    for (const c of clouds) { X.globalAlpha = (1 - night) * 0.7; X.drawImage(c.warm, c.x - ox * 8 * c.d, c.y + oy * 4, c.w, c.h); }    // pink sunset clouds
+    for (const c of clouds) { X.globalAlpha = (1 - night) * 0.7; X.drawImage(c.warm, c.x - ox * GAIN.cloud * c.d, c.y + oy * GAIN.vy * 0.6, c.w, c.h); }    // pink sunset clouds
     X.globalCompositeOperation = 'source-over'; X.globalAlpha = 1;
   }
 
   drawMoon();
-  X.drawImage(L.far, -40 - ox * 7, 0, W + 80, H);
-  for (const b of beacons) { const a = 0.25 + 0.55 * Math.max(0, Math.sin(T * 1.1)); X.globalCompositeOperation = 'lighter'; X.globalAlpha = a; X.drawImage(S.spark, b.x - 40 - ox * 7 - 4, b.y - 4, 8, 8); X.globalAlpha = 1; X.globalCompositeOperation = 'source-over'; }
+  X.drawImage(L.far, -MG - ox * GAIN.far, 0, W + 2 * MG, H);
+  for (const b of beacons) { const a = 0.25 + 0.55 * Math.max(0, Math.sin(T * 1.1)); X.globalCompositeOperation = 'lighter'; X.globalAlpha = a; X.drawImage(S.spark, b.x - MG - ox * GAIN.far - 4, b.y - 4, 8, 8); X.globalAlpha = 1; X.globalCompositeOperation = 'source-over'; }
 
-  const tx = -40 - ox * 15; townX = tx;
+  const tx = -MG - ox * GAIN.town; townX = tx;
   for (const s of sasa) {                                                                // Tanabata bamboo with wish papers
     const sway = RM ? 0 : Math.sin(T * 0.8 + s.p) * 0.6 + Math.sin(T * 1.9 + s.p) * 0.25;
     const bx = s.x + tx, tipX = bx + sway * 10 * K, tipY = s.base - s.h;
@@ -758,7 +779,7 @@ function frame(now) {
     }
     X.globalAlpha = 1;
   }
-  X.drawImage(L.town, tx, 0, W + 80, H);
+  X.drawImage(L.town, tx, 0, W + 2 * MG, H);
   for (const w of windows) {                                                             // the town goes to sleep and wakes, one window at a time
     w.t -= dt; if (w.t < 0) { w.on = w.on ? 0 : 1; w.t = rnd(12, 50); }
     w.lv += (w.on - w.lv) * Math.min(1, dt * 0.8);
@@ -1597,7 +1618,7 @@ function drawVisitor() {
 /* ---- the twin moons peek over the far hills now and then ---- */
 /** the real Moon with tonight's phase: lit on the side facing the (set) Sun */
 function drawRealMoon(m, ox, oy, night) {
-  const R = clamp(Math.min(W, H) * 0.028, 13, 30), x = m.x - ox * 3, y = m.y + oy * 4, k = m.lit;
+  const R = clamp(Math.min(W, H) * 0.028, 13, 30), x = m.x - ox * GAIN.moon, y = m.y + oy * GAIN.vy, k = m.lit;
   X.save(); X.translate(x, y);
   X.globalCompositeOperation = 'lighter'; X.globalAlpha = (0.15 + 0.35 * k) * (0.4 + 0.6 * night); const gz = R * 9; X.drawImage(S.glow, -gz / 2, -gz / 2, gz, gz);
   X.globalCompositeOperation = 'source-over'; X.rotate(m.ang);
@@ -1724,7 +1745,7 @@ function drawCard() {
 /* ================= 📱 tilt to look around (6 Dec 2026) ================= */
 /* The iPad's tilt moves the sky, mountain and town at different depths, like looking through a window.
    The first reading is "straight ahead", and that slowly follows the hands. (iPad asks once; the screen's button does that.) */
-let tiltOn = false, tiltBase = null;
+let tiltOn = false, tiltBase = null, tiltSeen = false;
 const onTilt = (e) => {
   if (e.gamma == null || e.beta == null) return;
   const ang = (screen.orientation && screen.orientation.angle) ?? (window.orientation || 0);
@@ -1732,7 +1753,7 @@ const onTilt = (e) => {
   const ud = ang === 90 ? -e.gamma : ang === 270 || ang === -90 ? e.gamma : ang === 180 ? -e.beta : e.beta;
   if (!tiltBase) tiltBase = [lr, ud];
   tiltBase[0] += (lr - tiltBase[0]) * 0.004; tiltBase[1] += (ud - tiltBase[1]) * 0.004;
-  pxTarget = clamp((lr - tiltBase[0]) / 14, -1.8, 1.8); pyTarget = clamp((ud - tiltBase[1]) / 16, -1.4, 1.4);
+  pxTarget = clamp((lr - tiltBase[0]) / 11, -2.1, 2.1); pyTarget = clamp((ud - tiltBase[1]) / 12, -1.4, 1.4); tiltSeen = true;
 };
 function setTilt(on) {
   if (on === tiltOn) return; tiltOn = on; tiltBase = null;
@@ -1750,7 +1771,7 @@ const onDown = (e) => {
   presses.set(e.pointerId, { x, y, t: T, l, done: false });
   if (!tapped) { tapped = true; OPT.onFirstTap && OPT.onFirstTap(); }
 };
-const onMove = (e) => { const [x, y] = pos(e); if (!tiltOn) pxTarget = (x / W - 0.5); const p = presses.get(e.pointerId); if (p && Math.hypot(x - p.x, y - p.y) > 18) presses.delete(e.pointerId); };
+const onMove = (e) => { const [x, y] = pos(e); if (!tiltOn) pxTarget = (x / W - 0.5) * 0.45; const p = presses.get(e.pointerId); if (p && Math.hypot(x - p.x, y - p.y) > 18) presses.delete(e.pointerId); };
 const onUp = (e) => { presses.delete(e.pointerId); };
 cv.addEventListener('pointerdown', onDown, { passive: false });
 cv.addEventListener('pointermove', onMove); addEventListener('pointerup', onUp); addEventListener('pointercancel', onUp);

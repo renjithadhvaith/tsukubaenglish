@@ -115,6 +115,10 @@ export function WelcomeGate({ onEnter }: { onEnter: () => void }) {
   const [ready, setReady] = useState<number[]>([]);
   const [i, setI] = useState(0);
   const [ticked, setTicked] = useState(false);
+  /* 6 Dec 2026 (ghosting on Android phones): the outgoing photo used to stay on the page at opacity 0 after its 0.3 s fade.
+     With its blend mode and soft-edge masks, Chrome on Android sometimes left the last fade frame painted, a faint ghost.
+     Now the old photo is removed as soon as the fade has finished. */
+  const [prevOn, setPrevOn] = useState(false);
   const [hold, setHold] = useState(true);
   const [leaving, setLeaving] = useState(false);
   const [bubbleMode, setBubbleMode] = useState<'word' | 'tip'>('word');
@@ -331,7 +335,13 @@ export function WelcomeGate({ onEnter }: { onEnter: () => void }) {
     hasPics && ticked && ready.length > 1
       ? (ready[(i - 1 + ready.length) % ready.length] ?? -1)
       : -1;
-  const prev: MCItem | null = pk >= 0 && pk !== k ? (set.items[pk] ?? null) : null;
+  const prev: MCItem | null = prevOn && !still && pk >= 0 && pk !== k ? (set.items[pk] ?? null) : null;
+
+  useEffect(() => {
+    setPrevOn(true);
+    const t = window.setTimeout(() => setPrevOn(false), 380);
+    return () => window.clearTimeout(t);
+  }, [i]);
 
   const dotCount = hasPics ? ready.length : set.items.length;
 
