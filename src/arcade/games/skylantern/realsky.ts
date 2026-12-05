@@ -64,3 +64,10 @@ export function skyTonight(now: Date = new Date()) {
   const when = tonight(now), L = lst(when), sm = sunMoon(when);
   return { when, lst: L, ...sm, moonAltAz: altAz(sm.moonRa, sm.moonDec, L), sunAltAz: altAz(sm.sunRa, sm.sunDec, L) };
 }
+
+/** the reverse of altAz: which sky position (RA, Dec in degrees) is at this altitude and azimuth */
+export function raDec(alt: number, az: number, lstDeg: number, lat = TSUKUBA.lat): [number, number] {
+  const dec = Math.asin(sin(lat) * sin(alt) + cos(lat) * cos(alt) * cos(az)) / RAD;
+  const H = Math.atan2(-sin(az) * cos(alt), cos(lat) * sin(alt) - sin(lat) * cos(alt) * cos(az)) / RAD;
+  return [norm(lstDeg - H), dec];
+}

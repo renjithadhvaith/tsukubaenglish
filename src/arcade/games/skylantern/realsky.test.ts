@@ -17,3 +17,14 @@ describe('tonight’s real sky', () => {
     expect(tonight(new Date('2026-12-05T16:00:00Z')).toISOString()).toBe('2026-12-06T11:00:00.000Z');   // 1 am JST, the same day
   });
 });
+
+describe('raDec', () => {
+  it('turns altitude and azimuth back into the same star', async () => {
+    const { raDec } = await import('./realsky');
+    const L = lst(new Date('2026-12-06T11:00:00Z'));
+    for (const [ra, dec] of [[37.95, 89.26], [88.79, 7.41], [279.23, 38.78], [165.93, 61.75]] as [number, number][]) {
+      const [alt, az] = altAz(ra, dec, L); const [r2, d2] = raDec(alt, az, L);
+      expect(Math.abs(((r2 - ra + 540) % 360) - 180)).toBeLessThan(0.01); expect(d2).toBeCloseTo(dec, 2);
+    }
+  });
+});

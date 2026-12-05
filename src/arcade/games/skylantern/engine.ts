@@ -5,7 +5,7 @@
    Options: words [[word, japanese]], audio (the app's AudioContext), getWord(text, ac) → AudioBuffer (the voice pack),
    sound, ambient, phonics, japanese, surprises ('off' | 'normal' | 'often'), tv, reducedMotion, volume, base,
    onWord(word, count), onFirstTap(). */
-import { skyTonight, altAz } from './realsky';
+import { skyTonight, altAz, raDec } from './realsky';
 import { STARS, LINES } from './realsky-data';
 
 export function startSky(cv, opts = {}) {
@@ -30,7 +30,45 @@ let stars = [], clouds = [], windows = [], sasa = [], beacons = [], spots = [], 
 let lanterns = [], sparks = [], ripples = [], meteors = [];
 let wash = 0, nextMeteor = 9, px = 0, pxTarget = 0, py = 0, pyTarget = 0, tapped = false;
 /* 🌙 tonight's real sky: 8 pm over Tsukuba, looking north toward Mt. Tsukuba (worked out once, when the sky opens) */
-let SKY = null, realLines = [], realMoon = null;
+let SKY = null, realLines = [], realMoon = null, PROJ = null, MW = null;
+/* 🌌 the real Milky Way: a whole-sky map made from ESA's Gaia DR3 survey (scripts/colab/milkyway_gaia.py), RA across, Dec down */
+function loadMilkyWay() {
+  if (MW || OPT.realSky === false) return; MW = 'loading';
+  const img = new Image(); img.crossOrigin = 'anonymous';
+  img.onload = () => { try { const c = document.createElement('canvas'); c.width = img.width; c.height = img.height; const g = c.getContext('2d', { willReadFrequently: true });
+    g.drawImage(img, 0, 0); MW = { w: img.width, h: img.height, d: g.getImageData(0, 0, img.width, img.height).data }; if (alive) buildMilky(); } catch (e) { MW = null; } };
+  img.onerror = () => { MW = null; };
+  img.src = OPT.milkyWay || `${OPT.base}sky/milkyway.webp`;
+}
+/** paint the part of the Milky Way that is above Mt. Tsukuba at 8 pm tonight, at half size (it is a soft glow) */
+function buildMilky() {
+  if (!MW || MW === 'loading' || !PROJ || !SKY) return;
+  const { hz, ppd } = PROJ, cw = Math.ceil((W + 80) / 2), ch = Math.ceil((H + 80) / 2);
+  const c = document.createElement('canvas'); c.width = cw; c.height = ch; const g = c.getContext('2d'), im = g.createImageData(cw, ch), o = im.data;
+  for (let y = 0; y < ch; y++) {
+    const alt = (hz - (y * 2 - 40)) / ppd; if (alt < -1) continue;
+    const fadeH = clamp(alt / 14, 0, 1); const fh = fadeH * fadeH * (3 - 2 * fadeH);          // haze near the horizon
+    for (let x = 0; x < cw; x++) {
+      const az = (OPT.viewAz || 0) + ((x * 2 - 40) - W / 2) / ppd;
+      const [ra, dec] = raDec(alt, az, SKY.lst);
+      const u = Math.min(MW.w - 1, Math.floor(ra / 360 * MW.w)), v = Math.min(MW.h - 1, Math.max(0, Math.floor((90 - dec) / 180 * MW.h))), k = (v * MW.w + u) * 4;
+      const r = MW.d[k], gg = MW.d[k + 1], b = MW.d[k + 2], m = Math.max(r, gg, b);
+      if (m < 3) continue;
+      const j = (y * cw + x) * 4; o[j] = Math.min(255, r * 255 / m); o[j + 1] = Math.min(255, gg * 255 / m); o[j + 2] = Math.min(255, b * 255 / m); o[j + 3] = Math.min(170, m * 0.5 * fh);   // a delicate glow, not a cloud
+    }
+  }
+  g.putImageData(im, 0, 0); L.milky = c;
+  /* the river of faint stars: star dust whose density follows the Gaia map, so the band is made of stars, not fog */
+  stars = stars.filter(st => !st.dust);
+  const want = Math.round(clamp(W * H / 260, 1200, 4200));
+  for (let n = 0, tries = 0; n < want && tries < want * 40; tries++) {
+    const x = Math.random() * cw, y = Math.random() * ch, k = ((y | 0) * cw + (x | 0)) * 4, a = o[k + 3] / 170;
+    if (Math.random() > a * a * 1.6 + 0.004) continue;
+    n++;
+    stars.push({ x: x * 2 - 40, y: y * 2 - 40, r: rnd(0.28, 0.62) + a * 0.25, a: rnd(0.25, 0.65) * (0.5 + a), f: rnd(0.3, 1.4), p: rnd(0, 6.28),
+      c: S.star[o[k + 2] > o[k] ? 0 : (o[k] > o[k + 2] + 20 ? 2 : 1)], b: 0, d: 1, born: 0, dust: true });
+  }
+}
 const nightAt = () => (OPT.dusk === false ? 1 : RM ? clamp(T / 3, 0, 1) : easeInOut(clamp((T - 0.6) / 18, 0, 1)));   // 0 = sunset, 1 = night
 
 /* ================= small cached sprites ================= */
@@ -107,7 +145,7 @@ function build() {
   stars = [];
   if (real) {                                                                 // the real stars, where they will be at 8 pm tonight
     if (!SKY) SKY = skyTonight(OPT.now ? new Date(OPT.now) : new Date());
-    const hz = H * 0.86, ppd = Math.max(W / 110, hz / 64);
+    const hz = H * 0.86, ppd = Math.max(W / 132, hz / 76); PROJ = { hz, ppd };   // a wide lens: from Cygnus (NW) to Capella (NE), up to Cassiopeia
     const proj = (alt, az) => { const daz = ((az - (OPT.viewAz || 0)) % 360 + 540) % 360 - 180; return [W / 2 + daz * ppd, hz - alt * ppd]; };
     const inView = ([x, y]) => x > -30 && x < W + 30 && y > -30 && y < hz;
     for (const [ra, dec, m, bv] of STARS) {
@@ -128,6 +166,7 @@ function build() {
       if (!inView(q)) { const daz = ((maz - (OPT.viewAz || 0)) % 360 + 540) % 360 - 180; q[0] = daz > 0 ? W * 0.93 : W * 0.07; q[1] = clamp(q[1], H * 0.08, hz - H * 0.18); }
       const sq = proj(SKY.sunAltAz[0], SKY.sunAltAz[1]); realMoon = { x: q[0], y: q[1], lit: SKY.lit, ang: Math.atan2(sq[1] - q[1], sq[0] - q[0]), side: !inView(proj(malt, maz)) };
     }
+    if (MW && MW !== 'loading') buildMilky(); else loadMilkyWay();   // the real band replaces the painted one
   }
   for (let i = 0; i < n; i++) {
     const big = !real && Math.random() < 0.07;
