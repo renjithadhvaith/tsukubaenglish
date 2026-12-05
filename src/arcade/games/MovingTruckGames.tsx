@@ -52,7 +52,7 @@ function Road({ children, className = '' }: { children: React.ReactNode; classNa
 }
 
 /* ---------------------------------------------------------------- 🛣️ Catch the Truck */
-const CATCH_SETS: [VehicleId, VehicleId, VehicleId][] = [
+export const CATCH_SETS: [VehicleId, VehicleId, VehicleId][] = [
   ['fire-truck', 'school-bus', 'garbage-truck'],
   ['police-car', 'dump-truck', 'tow-truck'],
   ['ambulance', 'monster-truck', 'school-bus'],
@@ -120,7 +120,7 @@ export function CatchTheTruck({ seed, onWin }: { seed: number; onWin: Win }) {
    A pulsing hint always shows which button to press next, with a line of words to read.
    Steps: GO → the truck drives → ducks come → STOP → the ducks cross → GO → the truck parks at the house → ⭐.
    Never stuck: if a child keeps driving, the truck brakes by itself before the ducks and the light turns red. */
-const DELIVER: VehicleId[] = ['dump-truck', 'school-bus', 'garbage-truck', 'fire-truck', 'tow-truck', 'police-car', 'ambulance', 'monster-truck'];
+export const DELIVER: VehicleId[] = ['dump-truck', 'school-bus', 'garbage-truck', 'fire-truck', 'tow-truck', 'police-car', 'ambulance', 'monster-truck'];
 type Light = 'red' | 'yellow' | 'green';
 type Step = 'start' | 'driving' | 'ducks' | 'crossing' | 'safe' | 'home';
 /* positions are the truck's FRONT bumper, in % of the road (the truck is drawn to the left of it) */
@@ -129,7 +129,7 @@ const DUCKS_AT = 33; /* the ducks step out when the front passes here */
 const CROSS_AT = 53; /* stop line, just before the zebra crossing */
 const HOME_AT = 80; /* parked at the house */
 
-const STEP_TEXT: Record<Step, [string, string]> = {
+export const STEP_TEXT: Record<Step, [string, string]> = {
   start: ['Tap 🟢 GO to drive!', '🟢 GO を タップして はしろう！'],
   driving: ['Vroom! Green means GO!', 'あお は すすめ！'],
   ducks: ['Ducks! Tap 🔴 STOP!', 'アヒルさん！ 🔴 STOP を タップ！'],
@@ -277,7 +277,7 @@ export function StopAndGo({ seed, onWin }: { seed: number; onWin: Win }) {
 
 /* ---------------------------------------------------------------- 🕳️ Tunnel Guess */
 /* three vehicles with very different sounds in every round */
-const TUNNEL_SETS: [VehicleId, VehicleId, VehicleId][] = [
+export const TUNNEL_SETS: [VehicleId, VehicleId, VehicleId][] = [
   ['police-car', 'train', 'garbage-truck'],
   ['ambulance', 'monster-truck', 'crane'],
   ['fire-truck', 'school-bus', 'helicopter'],
@@ -360,10 +360,10 @@ export function TunnelGuess({ seed, onWin }: { seed: number; onWin: Win }) {
 /* ---------------------------------------------------------------- 🫧 Car Wash */
 /* Dec 5 2026: a muddy truck drives in; tap (or rub) each mud spot to scrub it off with bubbles, counting out loud
    "One! Two! Three!…" — English numbers with every scrub. All clean: it sparkles, honks and drives off. */
-const WASH: VehicleId[] = ['monster-truck', 'dump-truck', 'garbage-truck', 'school-bus', 'fire-truck', 'tow-truck', 'police-car', 'excavator', 'ambulance', 'bulldozer'];
-const NUM_WORDS = ['One', 'Two', 'Three', 'Four', 'Five', 'Six', 'Seven', 'Eight'];
+export const WASH: VehicleId[] = ['monster-truck', 'dump-truck', 'garbage-truck', 'school-bus', 'fire-truck', 'tow-truck', 'police-car', 'excavator', 'ambulance', 'bulldozer'];
+export const NUM_WORDS = ['One', 'Two', 'Three', 'Four', 'Five', 'Six', 'Seven', 'Eight'];
 /* how many mud spots: shuffled so the same number never comes twice in a row */
-const MUD_COUNTS = [4, 2, 5, 3, 6, 2, 4, 3, 5, 2, 6, 3, 4, 5, 3, 6];
+export const MUD_COUNTS = [4, 2, 5, 3, 6, 2, 4, 3, 5, 2, 6, 3, 4, 5, 3, 6];
 
 export function CarWash({ seed, onWin }: { seed: number; onWin: Win }) {
   const id = requiredAt(WASH, seed % WASH.length);
@@ -395,7 +395,7 @@ export function CarWash({ seed, onWin }: { seed: number; onWin: Win }) {
     sfx.pop();
     try { say(requiredAt(NUM_WORDS, next.length - 1) + '!'); } catch { /* ignore */ }
     if (next.length >= n) {
-      window.setTimeout(() => winRef.current(`${n} spots! Squeaky clean ${v.name}!`, id), 700);
+      window.setTimeout(() => winRef.current(`Squeaky clean ${v.name}!`, id), 700);
     }
   };
 

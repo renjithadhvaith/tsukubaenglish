@@ -108,6 +108,14 @@ const ODD_ROUNDS: OddRound[] = [
 /** 🎲 Dec 5 2026: how many trucks to count, shuffled (it used to go 1, 2, 3, 4, 5 in order); never the same twice in a row */
 const COUNT_ORDER = [3, 1, 4, 2, 5, 1, 3, 5, 2, 4, 1, 5, 3, 2, 4, 5, 1, 4, 3, 2];
 
+/** "1 Dump Truck", "3 Dump Trucks", "2 School Buses" (the voice line and the clip key) */
+export function pluralName(name: string): string {
+  return /(s|sh|ch|x)$/i.test(name) ? name + 'es' : name + 's';
+}
+export function countPhrase(n: number, name: string): string {
+  return n === 1 ? `1 ${name}` : `${n} ${pluralName(name)}`;
+}
+
 function byId(id: VehicleId): VehicleSpec {
   return VEHICLES.find((v) => v.id === id) ?? requiredAt(VEHICLES, 0);
 }
@@ -227,7 +235,7 @@ export function VehicleGames() {
   const pickNumber = (n: number) => {
     if (status === 'win') return;
     if (n === round.countTarget) {
-      celebrate(`${n} ${round.target.name}`, round.target.id);
+      celebrate(countPhrase(n, round.target.name), round.target.id);
     } else {
       sfx.bad();
       setStatus('try');
@@ -344,7 +352,7 @@ export function VehicleGames() {
         {mode === 'count' && (
           <>
             <div className="vgm-prompt">
-              <h2>🔢 Tap &amp; count the {round.target.name}s!</h2>
+              <h2>🔢 Tap &amp; count the {pluralName(round.target.name)}!</h2>
               <p lang="ja">{round.target.ja} をタップしてかぞえよう！</p>
             </div>
             <div className="vgm-count-row">

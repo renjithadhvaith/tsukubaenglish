@@ -1,0 +1,208 @@
+dump truck	trucks	Dump Truck	Dump Truck
+bulldozer	trucks	Bulldozer	Bulldozer
+fire truck	trucks	Fire Truck	Fire Truck
+ambulance	trucks	Ambulance	Ambulance
+monster truck	trucks	Monster Truck	Monster Truck
+excavator	trucks	Excavator	Excavator
+crane	trucks	Crane	Crane
+tow truck	trucks	Tow Truck	Tow Truck
+garbage truck	trucks	Garbage Truck	Garbage Truck
+school bus	trucks	School Bus	School Bus
+helicopter	trucks	Helicopter	Helicopter
+1	trucks	1	1
+2	trucks	2	2
+3	trucks	3	3
+4	trucks	4	4
+5	trucks	5	5
+1 dump truck	trucks	1 Dump Truck	1 Dump Truck
+2 dump trucks	trucks	2 Dump Trucks	2 Dump Trucks
+3 dump trucks	trucks	3 Dump Trucks	3 Dump Trucks
+4 dump trucks	trucks	4 Dump Trucks	4 Dump Trucks
+5 dump trucks	trucks	5 Dump Trucks	5 Dump Trucks
+1 bulldozer	trucks	1 Bulldozer	1 Bulldozer
+2 bulldozers	trucks	2 Bulldozers	2 Bulldozers
+3 bulldozers	trucks	3 Bulldozers	3 Bulldozers
+4 bulldozers	trucks	4 Bulldozers	4 Bulldozers
+5 bulldozers	trucks	5 Bulldozers	5 Bulldozers
+1 fire truck	trucks	1 Fire Truck	1 Fire Truck
+2 fire trucks	trucks	2 Fire Trucks	2 Fire Trucks
+3 fire trucks	trucks	3 Fire Trucks	3 Fire Trucks
+4 fire trucks	trucks	4 Fire Trucks	4 Fire Trucks
+5 fire trucks	trucks	5 Fire Trucks	5 Fire Trucks
+1 ambulance	trucks	1 Ambulance	1 Ambulance
+2 ambulances	trucks	2 Ambulances	2 Ambulances
+3 ambulances	trucks	3 Ambulances	3 Ambulances
+4 ambulances	trucks	4 Ambulances	4 Ambulances
+5 ambulances	trucks	5 Ambulances	5 Ambulances
+1 police car	trucks	1 Police Car	1 Police Car
+2 police cars	trucks	2 Police Cars	2 Police Cars
+3 police cars	trucks	3 Police Cars	3 Police Cars
+4 police cars	trucks	4 Police Cars	4 Police Cars
+5 police cars	trucks	5 Police Cars	5 Police Cars
+1 monster truck	trucks	1 Monster Truck	1 Monster Truck
+2 monster trucks	trucks	2 Monster Trucks	2 Monster Trucks
+3 monster trucks	trucks	3 Monster Trucks	3 Monster Trucks
+4 monster trucks	trucks	4 Monster Trucks	4 Monster Trucks
+5 monster trucks	trucks	5 Monster Trucks	5 Monster Trucks
+1 excavator	trucks	1 Excavator	1 Excavator
+2 excavators	trucks	2 Excavators	2 Excavators
+3 excavators	trucks	3 Excavators	3 Excavators
+4 excavators	trucks	4 Excavators	4 Excavators
+5 excavators	trucks	5 Excavators	5 Excavators
+1 crane	trucks	1 Crane	1 Crane
+2 cranes	trucks	2 Cranes	2 Cranes
+3 cranes	trucks	3 Cranes	3 Cranes
+4 cranes	trucks	4 Cranes	4 Cranes
+5 cranes	trucks	5 Cranes	5 Cranes
+1 tow truck	trucks	1 Tow Truck	1 Tow Truck
+2 tow trucks	trucks	2 Tow Trucks	2 Tow Trucks
+3 tow trucks	trucks	3 Tow Trucks	3 Tow Trucks
+4 tow trucks	trucks	4 Tow Trucks	4 Tow Trucks
+5 tow trucks	trucks	5 Tow Trucks	5 Tow Trucks
+1 garbage truck	trucks	1 Garbage Truck	1 Garbage Truck
+2 garbage trucks	trucks	2 Garbage Trucks	2 Garbage Trucks
+3 garbage trucks	trucks	3 Garbage Trucks	3 Garbage Trucks
+4 garbage trucks	trucks	4 Garbage Trucks	4 Garbage Trucks
+5 garbage trucks	trucks	5 Garbage Trucks	5 Garbage Trucks
+1 school bus	trucks	1 School Bus	1 School Bus
+2 school buses	trucks	2 School Buses	2 School Buses
+3 school buses	trucks	3 School Buses	3 School Buses
+4 school buses	trucks	4 School Buses	4 School Buses
+5 school buses	trucks	5 School Buses	5 School Buses
+1 train	trucks	1 Train	1 Train
+2 trains	trucks	2 Trains	2 Trains
+3 trains	trucks	3 Trains	3 Trains
+4 trains	trucks	4 Trains	4 Trains
+5 trains	trucks	5 Trains	5 Trains
+1 helicopter	trucks	1 Helicopter	1 Helicopter
+2 helicopters	trucks	2 Helicopters	2 Helicopters
+3 helicopters	trucks	3 Helicopters	3 Helicopters
+4 helicopters	trucks	4 Helicopters	4 Helicopters
+5 helicopters	trucks	5 Helicopters	5 Helicopters
+1 rocket	trucks	1 Rocket	1 Rocket
+2 rockets	trucks	2 Rockets	2 Rockets
+3 rockets	trucks	3 Rockets	3 Rockets
+4 rockets	trucks	4 Rockets	4 Rockets
+5 rockets	trucks	5 Rockets	5 Rockets
+big dump truck	trucks	Big Dump Truck	Big Dump Truck
+small dump truck	trucks	Small Dump Truck	Small Dump Truck
+big bulldozer	trucks	Big Bulldozer	Big Bulldozer
+small bulldozer	trucks	Small Bulldozer	Small Bulldozer
+big fire truck	trucks	Big Fire Truck	Big Fire Truck
+small fire truck	trucks	Small Fire Truck	Small Fire Truck
+big ambulance	trucks	Big Ambulance	Big Ambulance
+small ambulance	trucks	Small Ambulance	Small Ambulance
+big police car	trucks	Big Police Car	Big Police Car
+small police car	trucks	Small Police Car	Small Police Car
+big monster truck	trucks	Big Monster Truck	Big Monster Truck
+small monster truck	trucks	Small Monster Truck	Small Monster Truck
+big excavator	trucks	Big Excavator	Big Excavator
+small excavator	trucks	Small Excavator	Small Excavator
+big crane	trucks	Big Crane	Big Crane
+small crane	trucks	Small Crane	Small Crane
+big tow truck	trucks	Big Tow Truck	Big Tow Truck
+small tow truck	trucks	Small Tow Truck	Small Tow Truck
+big garbage truck	trucks	Big Garbage Truck	Big Garbage Truck
+small garbage truck	trucks	Small Garbage Truck	Small Garbage Truck
+big school bus	trucks	Big School Bus	Big School Bus
+small school bus	trucks	Small School Bus	Small School Bus
+big train	trucks	Big Train	Big Train
+small train	trucks	Small Train	Small Train
+big helicopter	trucks	Big Helicopter	Big Helicopter
+small helicopter	trucks	Small Helicopter	Small Helicopter
+big rocket	trucks	Big Rocket	Big Rocket
+small rocket	trucks	Small Rocket	Small Rocket
+jeep	trucks	Jeep	Jeep
+night star	trucks	Night Star	Night Star
+yellow taxi	trucks	Yellow Taxi	Yellow Taxi
+tap the fire truck	truck-moving	Tap the Fire Truck!	Tap the Fire Truck!
+you caught the fire truck	truck-moving	You caught the Fire Truck!	You caught the Fire Truck!
+that's the fire truck	truck-moving	That's the Fire Truck!	That's the Fire Truck!
+that's the school bus	truck-moving	That's the School Bus!	That's the School Bus!
+that's the garbage truck	truck-moving	That's the Garbage Truck!	That's the Garbage Truck!
+tap the police car	truck-moving	Tap the Police Car!	Tap the Police Car!
+you caught the police car	truck-moving	You caught the Police Car!	You caught the Police Car!
+that's the police car	truck-moving	That's the Police Car!	That's the Police Car!
+that's the dump truck	truck-moving	That's the Dump Truck!	That's the Dump Truck!
+that's the tow truck	truck-moving	That's the Tow Truck!	That's the Tow Truck!
+tap the ambulance	truck-moving	Tap the Ambulance!	Tap the Ambulance!
+you caught the ambulance	truck-moving	You caught the Ambulance!	You caught the Ambulance!
+that's the ambulance	truck-moving	That's the Ambulance!	That's the Ambulance!
+that's the monster truck	truck-moving	That's the Monster Truck!	That's the Monster Truck!
+tap the garbage truck	truck-moving	Tap the Garbage Truck!	Tap the Garbage Truck!
+you caught the garbage truck	truck-moving	You caught the Garbage Truck!	You caught the Garbage Truck!
+that's the excavator	truck-moving	That's the Excavator!	That's the Excavator!
+tap the school bus	truck-moving	Tap the School Bus!	Tap the School Bus!
+you caught the school bus	truck-moving	You caught the School Bus!	You caught the School Bus!
+that's the bulldozer	truck-moving	That's the Bulldozer!	That's the Bulldozer!
+tap the monster truck	truck-moving	Tap the Monster Truck!	Tap the Monster Truck!
+you caught the monster truck	truck-moving	You caught the Monster Truck!	You caught the Monster Truck!
+that's the crane	truck-moving	That's the Crane!	That's the Crane!
+tap the tow truck	truck-moving	Tap the Tow Truck!	Tap the Tow Truck!
+you caught the tow truck	truck-moving	You caught the Tow Truck!	You caught the Tow Truck!
+tap the dump truck	truck-moving	Tap the Dump Truck!	Tap the Dump Truck!
+you caught the dump truck	truck-moving	You caught the Dump Truck!	You caught the Dump Truck!
+help the dump truck get home tap go	truck-moving	Help the Dump Truck get home! Tap GO!	Help the Dump Truck get home! Tap GO!
+home great driving dump truck	truck-moving	Home! Great driving, Dump Truck!	Home! Great driving, Dump Truck!
+help the school bus get home tap go	truck-moving	Help the School Bus get home! Tap GO!	Help the School Bus get home! Tap GO!
+home great driving school bus	truck-moving	Home! Great driving, School Bus!	Home! Great driving, School Bus!
+help the garbage truck get home tap go	truck-moving	Help the Garbage Truck get home! Tap GO!	Help the Garbage Truck get home! Tap GO!
+home great driving garbage truck	truck-moving	Home! Great driving, Garbage Truck!	Home! Great driving, Garbage Truck!
+help the fire truck get home tap go	truck-moving	Help the Fire Truck get home! Tap GO!	Help the Fire Truck get home! Tap GO!
+home great driving fire truck	truck-moving	Home! Great driving, Fire Truck!	Home! Great driving, Fire Truck!
+help the tow truck get home tap go	truck-moving	Help the Tow Truck get home! Tap GO!	Help the Tow Truck get home! Tap GO!
+home great driving tow truck	truck-moving	Home! Great driving, Tow Truck!	Home! Great driving, Tow Truck!
+help the police car get home tap go	truck-moving	Help the Police Car get home! Tap GO!	Help the Police Car get home! Tap GO!
+home great driving police car	truck-moving	Home! Great driving, Police Car!	Home! Great driving, Police Car!
+help the ambulance get home tap go	truck-moving	Help the Ambulance get home! Tap GO!	Help the Ambulance get home! Tap GO!
+home great driving ambulance	truck-moving	Home! Great driving, Ambulance!	Home! Great driving, Ambulance!
+help the monster truck get home tap go	truck-moving	Help the Monster Truck get home! Tap GO!	Help the Monster Truck get home! Tap GO!
+home great driving monster truck	truck-moving	Home! Great driving, Monster Truck!	Home! Great driving, Monster Truck!
+oh ducks tap stop	truck-moving	Oh! Ducks! Tap STOP!	Oh! Ducks! Tap STOP!
+wait the ducks tap stop	truck-moving	Wait! The ducks! Tap STOP!	Wait! The ducks! Tap STOP!
+red means stop	truck-moving	Red means stop!	Red means stop!
+quack quack thank you for stopping	truck-moving	Quack quack! Thank you for stopping!	Quack quack! Thank you for stopping!
+the ducks are safe tap go	truck-moving	The ducks are safe. Tap GO!	The ducks are safe. Tap GO!
+who is in the tunnel? listen	truck-moving	Who is in the tunnel? Listen!	Who is in the tunnel? Listen!
+hmm listen again	truck-moving	Hmm, listen again!	[Hmm](/hmmm/), listen again!
+yes it's the police car	truck-moving	Yes! It's the Police Car!	Yes! It's the Police Car!
+yes it's the ambulance	truck-moving	Yes! It's the Ambulance!	Yes! It's the Ambulance!
+yes it's the fire truck	truck-moving	Yes! It's the Fire Truck!	Yes! It's the Fire Truck!
+yes it's the train	truck-moving	Yes! It's the Train!	Yes! It's the Train!
+yes it's the garbage truck	truck-moving	Yes! It's the Garbage Truck!	Yes! It's the Garbage Truck!
+yes it's the school bus	truck-moving	Yes! It's the School Bus!	Yes! It's the School Bus!
+yes it's the tow truck	truck-moving	Yes! It's the Tow Truck!	Yes! It's the Tow Truck!
+yes it's the helicopter	truck-moving	Yes! It's the Helicopter!	Yes! It's the Helicopter!
+oh no the monster truck is muddy let's wash it	truck-moving	Oh no! The Monster Truck is muddy! Let's wash it!	Oh no! The Monster Truck is muddy! Let's wash it!
+squeaky clean monster truck	truck-moving	Squeaky clean Monster Truck!	Squeaky clean Monster Truck!
+oh no the dump truck is muddy let's wash it	truck-moving	Oh no! The Dump Truck is muddy! Let's wash it!	Oh no! The Dump Truck is muddy! Let's wash it!
+squeaky clean dump truck	truck-moving	Squeaky clean Dump Truck!	Squeaky clean Dump Truck!
+oh no the garbage truck is muddy let's wash it	truck-moving	Oh no! The Garbage Truck is muddy! Let's wash it!	Oh no! The Garbage Truck is muddy! Let's wash it!
+squeaky clean garbage truck	truck-moving	Squeaky clean Garbage Truck!	Squeaky clean Garbage Truck!
+oh no the school bus is muddy let's wash it	truck-moving	Oh no! The School Bus is muddy! Let's wash it!	Oh no! The School Bus is muddy! Let's wash it!
+squeaky clean school bus	truck-moving	Squeaky clean School Bus!	Squeaky clean School Bus!
+oh no the fire truck is muddy let's wash it	truck-moving	Oh no! The Fire Truck is muddy! Let's wash it!	Oh no! The Fire Truck is muddy! Let's wash it!
+squeaky clean fire truck	truck-moving	Squeaky clean Fire Truck!	Squeaky clean Fire Truck!
+oh no the tow truck is muddy let's wash it	truck-moving	Oh no! The Tow Truck is muddy! Let's wash it!	Oh no! The Tow Truck is muddy! Let's wash it!
+squeaky clean tow truck	truck-moving	Squeaky clean Tow Truck!	Squeaky clean Tow Truck!
+oh no the police car is muddy let's wash it	truck-moving	Oh no! The Police Car is muddy! Let's wash it!	Oh no! The Police Car is muddy! Let's wash it!
+squeaky clean police car	truck-moving	Squeaky clean Police Car!	Squeaky clean Police Car!
+oh no the excavator is muddy let's wash it	truck-moving	Oh no! The Excavator is muddy! Let's wash it!	Oh no! The Excavator is muddy! Let's wash it!
+squeaky clean excavator	truck-moving	Squeaky clean Excavator!	Squeaky clean Excavator!
+oh no the ambulance is muddy let's wash it	truck-moving	Oh no! The Ambulance is muddy! Let's wash it!	Oh no! The Ambulance is muddy! Let's wash it!
+squeaky clean ambulance	truck-moving	Squeaky clean Ambulance!	Squeaky clean Ambulance!
+oh no the bulldozer is muddy let's wash it	truck-moving	Oh no! The Bulldozer is muddy! Let's wash it!	Oh no! The Bulldozer is muddy! Let's wash it!
+squeaky clean bulldozer	truck-moving	Squeaky clean Bulldozer!	Squeaky clean Bulldozer!
+hi welcome to planet kizuna	planet	Hi! Welcome to Planet Kizuna!	Hi! Welcome to Planet Kizuna!
+let's go inside my house	planet	Let’s go inside my house!	Let’s go inside my house!
+look at the glowing crystals	planet	Look at the glowing crystals!	Look at the glowing crystals!
+these star flowers shine at night	planet	These star flowers shine at night!	These star flowers shine at night!
+ready for blastoff? three two one	planet	Ready for blastoff? Three, two, one!	Ready for blastoff? Three, two, one!
+bounce these mushrooms are huge	planet	Bounce! These mushrooms are huge!	Bounce! These mushrooms are huge!
+hello we are zib and pip nice to meet you	planet	Hello! We are Zib and Pip. Nice to meet you!	Hello! We are Zib and Pip. Nice to meet you!
+turn the telescope to find earth	planet	Turn the telescope to find Earth!	Turn the telescope to find Earth!
+flying home to tsukuba island	planet	Flying home to Tsukuba Island!	Flying home to Tsukuba Island!
+two silly moons big mochi is laughing and little pico is winking	planet	Two silly moons! Big Mochi is laughing, and little Pico is winking!	Two silly moons! Big Mochi is laughing, and little Pico is winking!
+make a wish a sparkling comet	planet	Make a wish! A sparkling comet!	Make a wish! A sparkling comet!
+look at the shimmering star rings	planet	Look at the shimmering star rings!	Look at the shimmering star rings!
+there's earth tap earth to fly home to the island	planet	There’s Earth! Tap Earth to fly home to the island!	There’s Earth! Tap Earth to fly home to the island!

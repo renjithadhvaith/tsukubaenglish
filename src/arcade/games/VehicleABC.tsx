@@ -17,7 +17,7 @@ type AbcItem = {
   hero?: string | undefined;
 };
 
-const ABC_ITEMS: AbcItem[] = [
+export const ABC_ITEMS: AbcItem[] = [
   { l: 'A', word: 'Ambulance', ja: 'きゅうきゅうしゃ', emoji: '🚑', color: '#EF4444', thumb: VEHICLE_THUMBS['ambulance'], hero: VEHICLE_SPRITES['ambulance'] },
   { l: 'B', word: 'Bulldozer', ja: 'ブルドーザー', emoji: '🚜', color: '#F59E0B', thumb: VEHICLE_THUMBS['bulldozer'], hero: VEHICLE_SPRITES['bulldozer'] },
   { l: 'C', word: 'Crane', ja: 'クレーンしゃ', emoji: '🏗️', color: '#EA580C', thumb: VEHICLE_THUMBS['crane'], hero: VEHICLE_SPRITES['crane'] },

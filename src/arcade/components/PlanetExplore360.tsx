@@ -53,7 +53,7 @@ type SkyTarget = {
   ja: string;
 };
 
-const SKY_TARGETS: SkyTarget[] = [
+export const SKY_TARGETS: SkyTarget[] = [
   { id: 'moons', deg: 0, icon: '🌙', title: 'Twin Moons', en: 'Two silly moons! Big Mochi is laughing, and little Pico is winking!', ja: 'ふたつの月！大きいモチは笑っていて、小さいピコはウインクしてるよ！' },
   { id: 'comet', deg: 90, icon: '☄️', title: 'Shooting Comet', en: 'Make a wish! A sparkling comet!', ja: '流れ星だ！お願いごとをしよう！' },
   { id: 'rings', deg: 180, icon: '🪐', title: 'Golden Star Rings', en: 'Look at the shimmering star rings!', ja: 'きらきら光る星のリングだよ！' },

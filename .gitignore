@@ -37,3 +37,4 @@ voice-lines-*.tsv
 
 # Netlify build output
 .netlify
+__pycache__/
