@@ -1,0 +1,131 @@
+/* 🏮 Sky Lantern Night (Dec 2026) — the unit game. The magic lives in engine.ts (canvas + Web Audio); this file is the
+   frame around it: the unit's words, the app's American voice clips, the teacher's ⚙️ settings (kept outside the sky),
+   a gentle class progress row, and full screen for the classroom TV. */
+import { useEffect, useMemo, useRef, useState } from 'react';
+import type { GameCtx } from '../types';
+import type { Item } from '../../lib/core';
+import { store } from '../../lib/core';
+import { useLocks } from '../../lib/locks';
+import { sharedAudio, vpSlicePCM } from '../../lib/voicepack';
+import { startSky } from './engine';
+
+export type SkySettings = {
+  words: 'unit' | 'starter' | 'free';
+  phonics: boolean; japanese: boolean; ambient: boolean; volume: number;
+  surprises: 'off' | 'normal' | 'often'; tv: boolean; reducedMotion: boolean;
+};
+export const SKY_DEFAULTS: SkySettings = { words: 'unit', phonics: true, japanese: true, ambient: true, volume: 0.9, surprises: 'normal', tv: false, reducedMotion: false };
+const KEY = 'sky.settings';
+
+/** unit words that fit on lanterns: one word, 2–5 letters, letters only (each letter is one lantern) */
+export function lanternWords(pool: Item[]): [string, string][] {
+  const seen = new Set<string>(), out: [string, string][] = [];
+  for (const it of pool) {
+    const w = String(it.w || '').trim().toLowerCase();
+    if (!/^[a-z]{2,5}$/.test(w) || seen.has(w)) continue;
+    seen.add(w); out.push([w, String(it.j || '').trim()]);
+  }
+  return out;
+}
+
+const Ico = ({ d }: { d: string }) => <svg viewBox="0 0 24 24" aria-hidden="true"><path d={d} /></svg>;
+
+export function SkyLantern({ ctx }: { ctx: GameCtx }) {
+  const L = useLocks();
+  const wrap = useRef<HTMLDivElement>(null), cvs = useRef<HTMLCanvasElement>(null);
+  const sky = useRef<ReturnType<typeof startSky> | null>(null);
+  const [st, setSt] = useState<SkySettings>(() => ({ ...SKY_DEFAULTS, ...store.get<Partial<SkySettings>>(KEY, {}) }));
+  const [sound, setSound] = useState(true);
+  const [made, setMade] = useState<string[]>([]);
+  const [panel, setPanel] = useState(false);
+  const [hint, setHint] = useState(true);
+  const unitWords = useMemo(() => lanternWords(ctx.pool.length ? ctx.pool : ctx.all), [ctx.pool, ctx.all]);
+  const words = st.words === 'unit' && unitWords.length >= 3 ? unitWords : undefined;   // undefined → the phonics starter list
+  const save = (o: Partial<SkySettings>) => setSt(s => { const n = { ...s, ...o }; store.set(KEY, n); return n; });
+  const engineOpts = () => ({ words, free: st.words === 'free', phonics: st.phonics, japanese: st.japanese, ambient: st.ambient, volume: st.volume,
+    surprises: st.surprises, tv: ctx.tv || st.tv, reducedMotion: st.reducedMotion, sound });
+
+  useEffect(() => {
+    const c = cvs.current; if (!c) return undefined;
+    const s = startSky(c, {
+      ...engineOpts(),
+      audio: sharedAudio() || undefined,
+      getWord: async (text: string, ac: AudioContext) => {           // the unit word, from the app's own voice pack
+        const r = await vpSlicePCM(text); if (!r || !r.pcm.length) return null;
+        const b = ac.createBuffer(1, r.pcm.length, r.sampleRate); b.copyToChannel(r.pcm as Float32Array<ArrayBuffer>, 0); return b;
+      },
+      onWord: (w: string) => { setMade(m => [...m, w]); try { ctx.record(w, true); } catch { /* stats are optional */ } },
+      onFirstTap: () => setHint(false),
+    });
+    sky.current = s;
+    return () => { s.destroy(); sky.current = null; };
+  }, []); // eslint-disable-line react-hooks/exhaustive-deps
+  useEffect(() => { sky.current?.set(engineOpts()); }, [st, sound, words, ctx.tv]); // eslint-disable-line react-hooks/exhaustive-deps
+
+  const full = () => { const el = wrap.current; if (!el) return; try { document.fullscreenElement ? void document.exitFullscreen() : void el.requestFullscreen?.(); } catch { /* not allowed here */ } };
+  const listName = st.words === 'free' ? 'Free play: lanterns and music' : words ? `This unit: ${words.map(w => w[0]).join(', ')}` : 'Phonics starter words (cat, dog, sun, pig, hat …)';
+
+  return (
+    <div className={`sky-wrap${ctx.tv || st.tv ? ' is-tv' : ''}`} ref={wrap} data-testid="sky-lantern">
+      <style>{CSS}</style>
+      <canvas ref={cvs} className="sky-cv" role="img" aria-label="A starry night sky over Tsukuba. Tap anywhere to release a glowing paper lantern with a letter on it." />
+      <div className="sky-ctrl">
+        <button type="button" aria-pressed={sound} aria-label="Sound" title="Sound" onClick={() => setSound(v => !v)}>
+          <Ico d={sound ? 'M4 9h4l5-4v14l-5-4H4zM16.5 8.5a5 5 0 0 1 0 7M19 6a8.5 8.5 0 0 1 0 12' : 'M4 9h4l5-4v14l-5-4H4zM17 9l5 6M22 9l-5 6'} />
+        </button>
+        <button type="button" aria-label="Full screen" title="Full screen" onClick={full}><Ico d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5" /></button>
+        {L.teacher && <button type="button" aria-label="Teacher settings" title="Teacher settings" aria-expanded={panel} data-testid="sky-gear" onClick={() => setPanel(v => !v)}>
+          <Ico d="M12 15.5a3.5 3.5 0 1 0 0-7 3.5 3.5 0 0 0 0 7zM19.4 15a1.6 1.6 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.6 1.6 0 0 0-2.7 1.1V21a2 2 0 1 1-4 0v-.1A1.6 1.6 0 0 0 7.3 19l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.6 1.6 0 0 0-1.1-2.7H3a2 2 0 1 1 0-4h.1A1.6 1.6 0 0 0 5 7.3l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.6 1.6 0 0 0 2.7-1.1V3a2 2 0 1 1 4 0v.1a1.6 1.6 0 0 0 2.7 1.1l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.6 1.6 0 0 0 1.1 2.7H21a2 2 0 1 1 0 4h-.1a1.6 1.6 0 0 0-1.5 1z" />
+        </button>}
+      </div>
+      {hint && <p className="sky-hint">Tap the night sky. Lanterns that belong together will find each other.<span lang="ja">そらを タップしてね。なかまの ちょうちんが あつまるよ</span></p>}
+      {made.length > 0 && <div className="sky-made" aria-label={`Words made: ${made.join(', ')}`} title={made.join(', ')}>
+        {made.slice(-12).map((w, i) => <i key={i + w} className="sky-dot" />)}{made.length > 12 && <b>+{made.length - 12}</b>}
+      </div>}
+      {panel && L.teacher && <div className="sky-panel" role="dialog" aria-label="Sky Lantern Night settings" data-testid="sky-panel">
+        <h3>🏮 Sky Lantern Night · Teacher</h3>
+        <fieldset><legend>Words</legend>
+          <label><input type="radio" name="skyw" checked={st.words === 'unit'} onChange={() => save({ words: 'unit' })} /> This unit’s words {unitWords.length < 3 && <em>(only {unitWords.length} short words here: the starter list is used)</em>}</label>
+          <label><input type="radio" name="skyw" checked={st.words === 'starter'} onChange={() => save({ words: 'starter' })} /> Phonics starter words (cat, dog, sun …)</label>
+          <label><input type="radio" name="skyw" checked={st.words === 'free'} onChange={() => save({ words: 'free' })} /> Free play: lanterns and music, no letters</label>
+          <p className="sky-note">{listName}</p>
+        </fieldset>
+        <label className="sky-row"><input type="checkbox" checked={st.phonics} onChange={e => save({ phonics: e.target.checked })} /> Letter sounds first: /h/ … /æ/ … /t/ … hat! <small>(words that sound out simply; others are said whole)</small></label>
+        <label className="sky-row"><input type="checkbox" checked={st.japanese} onChange={e => save({ japanese: e.target.checked })} /> Show the Japanese meaning</label>
+        <label className="sky-row"><input type="checkbox" checked={st.ambient} onChange={e => save({ ambient: e.target.checked })} /> Night sounds (crickets, breeze) <small>off = quiet classroom</small></label>
+        <label className="sky-row">Volume <input type="range" min={0.2} max={1} step={0.05} value={st.volume} onChange={e => save({ volume: +e.target.value })} /></label>
+        <label className="sky-row">Surprises <select value={st.surprises} onChange={e => save({ surprises: e.target.value as SkySettings['surprises'] })}>
+          <option value="off">Off</option><option value="normal">Normal (Tsunagi every 3 words, fireworks every 5)</option><option value="often">Often</option></select></label>
+        <label className="sky-row"><input type="checkbox" checked={st.tv} onChange={e => save({ tv: e.target.checked })} /> TV mode: bigger lanterns and words</label>
+        <label className="sky-row"><input type="checkbox" checked={st.reducedMotion} onChange={e => save({ reducedMotion: e.target.checked })} /> Calmer motion (no twinkling, shooting stars or moons)</label>
+        <p className="sky-note">Long-press the sky for a wish lantern with a whole word. Every finger works at once on the TV.</p>
+        <button type="button" className="u-btn" onClick={() => setPanel(false)}>Done</button>
+      </div>}
+    </div>
+  );
+}
+
+const CSS = `
+.sky-wrap{ position:relative; width:100%; height:clamp(420px, 78vh, 1000px); border-radius:18px; overflow:hidden; background:#0a0922; touch-action:none; user-select:none; -webkit-user-select:none; }
+.sky-wrap:fullscreen{ border-radius:0; height:100vh; }
+.sky-cv{ position:absolute; inset:0; width:100%; height:100%; display:block; cursor:pointer; touch-action:none; }
+.sky-ctrl{ position:absolute; top:10px; right:10px; display:flex; gap:8px; z-index:2; }
+.sky-ctrl button{ width:44px; height:44px; border-radius:50%; border:1px solid rgba(243,227,195,.2); background:rgba(20,16,52,.4); color:#f3e3c3; display:grid; place-items:center; padding:0; cursor:pointer; opacity:.6; }
+.sky-ctrl button:hover, .sky-ctrl button:focus-visible{ opacity:1; outline:none; box-shadow:0 0 0 2px rgba(243,227,195,.5); }
+.sky-ctrl svg{ width:20px; height:20px; fill:none; stroke:currentColor; stroke-width:1.6; stroke-linecap:round; stroke-linejoin:round; }
+.sky-hint{ position:absolute; left:50%; bottom:14px; transform:translateX(-50%); width:max-content; max-width:min(92%, 560px); margin:0; padding:8px 16px; border-radius:18px; background:rgba(10,8,30,.6); color:#f3e3c3; text-align:center; font-size:15px; line-height:1.4; pointer-events:none; animation:skyHint 1.2s ease 1.5s both; }
+.sky-hint span{ display:block; font-size:12.5px; opacity:.8; }
+@keyframes skyHint{ from{ opacity:0 } to{ opacity:.85 } }
+.sky-made{ position:absolute; left:14px; bottom:12px; display:flex; gap:5px; align-items:center; z-index:1; pointer-events:none; color:#f3e3c3; font-size:13px; }
+.sky-dot{ width:9px; height:12px; border-radius:4px 4px 5px 5px; background:radial-gradient(circle at 50% 60%, #fff3c4, #f2a64a 70%); box-shadow:0 0 8px rgba(255,180,90,.8); }
+.is-tv .sky-dot{ width:13px; height:17px; }
+.sky-panel{ position:absolute; top:62px; right:10px; z-index:3; width:min(380px, calc(100% - 20px)); max-height:calc(100% - 74px); overflow:auto; padding:14px 16px; border-radius:16px; background:var(--u-card, #fff); color:var(--u-ink, #16203f); box-shadow:0 10px 40px rgba(0,0,0,.45); text-align:left; font-size:14.5px; }
+.sky-panel h3{ margin:0 0 8px; font-size:16px; }
+.sky-panel fieldset{ border:1px solid var(--u-line, #d8dbe6); border-radius:12px; margin:0 0 8px; padding:6px 10px 8px; }
+.sky-panel legend{ font-weight:700; padding:0 4px; }
+.sky-panel label{ display:flex; gap:8px; align-items:center; flex-wrap:wrap; margin:6px 0; }
+.sky-panel small, .sky-panel em{ opacity:.7; font-size:12.5px; }
+.sky-note{ margin:4px 0 8px; font-size:12.5px; opacity:.75; }
+.sky-panel select{ font:inherit; max-width:100%; }
+@media (prefers-reduced-motion: reduce){ .sky-hint{ animation:none; opacity:.85; } }
+`;
