@@ -441,11 +441,18 @@ function drawLanterns() {
   }
   X.globalAlpha = 1; X.globalCompositeOperation = 'source-over';
   for (const l of lanterns) if (l.golden && Math.random() < 0.25) sparks.push({ x: l.x + rnd(-l.w / 2, l.w / 2), y: l.y + rnd(-l.h / 2, l.h / 2), vx: rnd(-8, 8) * K, vy: rnd(-15, 5) * K, life: rnd(0.3, 0.7), max: 1, s: rnd(3, 6) * K });
+  const liveL = new Set(lanterns);                                                       // 6 Dec 2026: a thread whose lanterns had left the sky
+  for (const g of groups) if (!g.m.some(l => liveL.has(l))) stopHum(g);                  // stayed hanging there ("a diamond necklace"); now it goes with them
+  groups = groups.filter(g => g.m.some(l => liveL.has(l)));
   for (const g of groups) {                                                              // the paper thread between joined lanterns
     const m = g.m.slice().sort((p, q) => p.x - q.x);
     for (let i = 0; i < m.length - 1; i++) {
-      const a = m[i], b = m[i + 1], ax = a.x + a.w * 0.42, bx = b.x - b.w * 0.42, ay = a.y - a.h * 0.05, by = b.y - b.h * 0.05, sag = 7 * K + Math.sin(T * 2 + i) * 1.5 * K;
-      X.globalAlpha = Math.min(a.alpha, b.alpha); X.strokeStyle = 'rgba(236,190,110,.9)'; X.lineWidth = 1.3 * K;
+      const a = m[i], b = m[i + 1];
+      if (!liveL.has(a) || !liveL.has(b)) continue;
+      const vis = (l) => l.alpha * clamp(l.age / 0.22, 0, 1), shr = (l) => (l.y < l.fade ? 0.45 + 0.55 * l.alpha : 1);   // exactly as the lantern is drawn
+      const al = Math.min(vis(a), vis(b)); if (al < 0.03 || Math.abs(b.x - a.x) > (a.w + b.w) * 1.6) continue;
+      const ax = a.x + a.w * 0.42 * shr(a), bx = b.x - b.w * 0.42 * shr(b), ay = a.y - a.h * 0.05 * shr(a), by = b.y - b.h * 0.05 * shr(b), sag = (7 * K + Math.sin(T * 2 + i) * 1.5 * K) * Math.min(shr(a), shr(b));
+      X.globalAlpha = al; X.strokeStyle = 'rgba(236,190,110,.9)'; X.lineWidth = 1.3 * K;
       X.beginPath(); X.moveTo(ax, ay); X.quadraticCurveTo((ax + bx) / 2, (ay + by) / 2 + sag, bx, by); X.stroke();
       const mx = (ax + bx) / 2, my = (ay + by) / 2 + sag / 2 + 2 * K;
       X.save(); X.translate(mx, my); X.rotate(Math.sin(T * 2.4 + i) * 0.25); X.fillStyle = '#f6ead0'; X.beginPath(); X.moveTo(0, 0); X.lineTo(3 * K, 5 * K); X.lineTo(0, 10 * K); X.lineTo(-3 * K, 5 * K); X.closePath(); X.fill(); X.restore();
