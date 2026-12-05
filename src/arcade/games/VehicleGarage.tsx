@@ -18,6 +18,7 @@ import {
 } from './vehicleSprites';
 import './vehicleworld.css';
 import { CarTrackTrail } from './CarTrackTrail';
+import { Vehicle360, useHasSpin } from './Vehicle360';
 
 export type VehicleSpec = {
   id: VehicleId;
@@ -385,6 +386,8 @@ export function VehicleGarage() {
   const zoomTimer = useRef<number | null>(null);
 
   const cur = requiredAt(VEHICLES, idx);
+  const [spin, setSpin] = useState(false); /* 🔄 360° view (Dec 5 2026) */
+  const hasSpin = useHasSpin(cur.id);
 
   useEffect(() => {
     if (artMode === 'studio' && loadedSpriteUrls.has(VEHICLE_SPRITES[cur.id])) {
@@ -496,8 +499,11 @@ export function VehicleGarage() {
           {curTrack ? `${curTrack.emoji} ${curTrack.label}` : '🎵 Music'}
         </button>
 
+        {/* 🔄 360°: the vehicle turns all the way round (drag to turn) */}
+        {spin && hasSpin && <Vehicle360 id={cur.id} name={cur.name} />}
+
         {/* Giant tappable vehicle — drives, flies, or blasts off when clicked! */}
-        <button
+        {!(spin && hasSpin) && <button
           type="button"
           className={`vg-car-btn${zooming ? ' is-zoom' : ''}${moveClass}`}
           onClick={() => triggerAction(cur)}
@@ -518,7 +524,7 @@ export function VehicleGarage() {
               <span>⭐</span><span>✨</span><span>🌟</span><span>🎶</span>
             </span>
           )}
-        </button>
+        </button>}
 
         {/* Big friendly title & sound word */}
         <div className="vg-label">
@@ -533,6 +539,17 @@ export function VehicleGarage() {
           <button type="button" className="vg-big-btn vg-honk" onClick={() => triggerAction(cur)}>
             🔊 {cur.soundWord}
           </button>
+          {hasSpin && (
+            <button
+              type="button"
+              data-testid="vg-spin-btn"
+              className={`vg-big-btn vg-spin${spin ? ' is-on' : ''}`}
+              onClick={() => setSpin((v) => !v)}
+              aria-pressed={spin}
+            >
+              🔄 360°
+            </button>
+          )}
           <button type="button" className="vg-big-btn vg-go" onClick={driveNext}>
             💨 Drive Next ▶
           </button>
