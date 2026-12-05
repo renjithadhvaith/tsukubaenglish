@@ -152,7 +152,7 @@ export function SkyLantern({ ctx }: { ctx: GameCtx }) {
         <label className="sky-row">Surprises <select value={st.surprises} onChange={e => save({ surprises: e.target.value as SkySettings['surprises'] })}>
           <option value="off">Off</option><option value="normal">Normal</option><option value="often">Often</option></select></label>
         <p className="sky-note">Normal: Tsunagi visits every 3 words, fireworks every 5. Often: twice as many.</p>
-        <label className="sky-row"><input type="checkbox" checked={st.realSky} onChange={e => save({ realSky: e.target.checked })} /><span>Tonight’s real sky over Tsukuba <small>(the stars and the Milky Way at 8 pm facing Mt. Tsukuba, and tonight’s Moon on its real side and height. Milky Way from ESA’s Gaia DR3 survey, ESA/Gaia/DPAC; stars from d3-celestial)</small></span></label>
+        <label className="sky-row"><input type="checkbox" checked={st.realSky} onChange={e => save({ realSky: e.target.checked })} /><span>Tonight’s real sky over Tsukuba <small>(the stars at 8 pm facing Mt. Tsukuba, and tonight’s Moon on its real side and height; stars from d3-celestial)</small></span></label>
         <label className="sky-row"><input type="checkbox" checked={st.tv} onChange={e => save({ tv: e.target.checked })} /><span>TV mode: bigger lanterns and words</span></label>
         <label className="sky-row"><input type="checkbox" checked={st.reducedMotion} onChange={e => save({ reducedMotion: e.target.checked })} /><span>Calmer motion (no twinkling, shooting stars or moon)</span></label>
         <p className="sky-note">Long-press the sky for a wish lantern with a whole word. Every finger works at once on the TV.</p>

@@ -36,7 +36,8 @@ const MG = 130, GAIN = { star: 11, milky: 13, moon: 12, cloud: 18, far: 30, town
 let SKY = null, realLines = [], realMoon = null, PROJ = null, MW = null, realMW = false;
 /* 🌌 the real Milky Way: a whole-sky map made from ESA's Gaia DR3 survey (scripts/colab/milkyway_gaia.py), RA across, Dec down */
 function loadMilkyWay() {
-  if (MW || OPT.realSky === false) return; MW = 'loading';
+  /* 6 Dec 2026: Renjith preferred the soft painted band, so the Gaia map is off. Pass gaiaMW: true to bring it back. */
+  if (MW || OPT.realSky === false || OPT.gaiaMW !== true) return; MW = 'loading';
   const img = new Image(); img.crossOrigin = 'anonymous';
   img.onload = () => { try { const c = document.createElement('canvas'); c.width = img.width; c.height = img.height; const g = c.getContext('2d', { willReadFrequently: true });
     g.drawImage(img, 0, 0); MW = { w: img.width, h: img.height, d: g.getImageData(0, 0, img.width, img.height).data }; if (alive) buildMilky(); } catch (e) { MW = null; } };
