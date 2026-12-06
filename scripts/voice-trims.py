@@ -48,7 +48,7 @@ for k, L in D.items():
                 else: cut = (end + 13) * 2
     if cut: trims[k] = [L[0], L[1], cut]
 # Checked by hand (the click is too soft for the rules): word → ms
-MANUAL = {"house": 20, "hello": 36}
+MANUAL = {"house": 20, "hello": 36, "green light go": 40, "watch the parade": 12}  # Dec 6 2026: Truck Play lines
 for k, ms in MANUAL.items():
     if k in D: trims[k] = [D[k][0], D[k][1], ms]
 json.dump({"about": "Dec 2026: ms to skip at the start of a clip (a click left from the carrier word 'Next.'). Used only while the line still sits at the same pack + offset, so a remade line ignores its old trim. Made by scripts/voice-trims.py.", "trims": trims},

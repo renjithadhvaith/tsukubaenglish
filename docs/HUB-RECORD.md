@@ -164,7 +164,7 @@ Checks before pushing (in a clone):
   2 rounds of a visit, after a wrong pick ("Let's watch again!") and from 👀 Watch the parade; ▶ Play skips it.
   Voice lines: `scripts/voice-trucks.ts` (5 new Kokoro lines, batch `trucks-dec6-2026.tsv`, pack
   `truck-moving-551ef2eb.mp3`; hand trims in trims.json for "Green light! Go!" 40 ms and "Watch the parade!" 12 ms —
-  the carrier click; voice-trims.py skips g- words). Colab note: the zip from Step 7 lands in Downloads by itself
+  the carrier click; set in MANUAL in voice-trims.py, since the voice-list bot remakes trims.json). Colab note: the zip from Step 7 lands in Downloads by itself
   (files.download works now); the Downloads folder is connected, so stage it from there.
 
 ---
