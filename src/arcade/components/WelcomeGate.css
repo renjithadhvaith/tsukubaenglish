@@ -288,7 +288,8 @@ html.wg-open .ua-toast {
   visibility: hidden;
   transform: scale(1.03);
   z-index: 0;
-  transition: opacity 0.3s ease-out, transform 0.3s ease-out, visibility 0s linear 0.3s;
+  /* the outgoing photo waits until the new one is mostly in, so the two never dip below full together */
+  transition: opacity 0.22s ease-in 0.18s, transform 0.3s ease-out, visibility 0s linear 0.42s;
   -webkit-mask-image:
     linear-gradient(to right, transparent, #000 8%, #000 92%, transparent),
     linear-gradient(to bottom, transparent, #000 8%, #000 92%, transparent);
