@@ -9,6 +9,7 @@ import { useLocks } from '../lib/locks';
 import { useStudentPreview } from '../lib/view';
 import { PAPERS, RS_THEMES, buildPrompt } from '../data/researchSpark';
 import type { Paper } from '../data/researchSpark';
+import { SparkRefresh } from './sparkrefresh';
 
 const SEEN_KEY = 'rspark.seen';
 
@@ -72,6 +73,7 @@ export function ResearchSpark() {
           {msg && <p className="u-small" role="status">{msg}</p>}
           {manual && <textarea readOnly aria-label="Prompt for Claude" value={buildPrompt(paper)} rows={10} style={{ width: '100%', fontSize: '.85rem' }} onFocus={e => e.currentTarget.select()} />}
         </div>}
+        <SparkRefresh what="papers" />
       </>}
     </div>
   );

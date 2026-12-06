@@ -12,6 +12,7 @@ import type { Question } from '../data/questionSpark';
 import { loadLive, buildLivePrompt, LIVE_SITES } from '../data/liveQuestions';
 import type { LiveQ } from '../data/liveQuestions';
 import { pickNext } from './researchspark';
+import { SparkRefresh } from './sparkrefresh';
 
 const SEEN_KEY = 'qspark.seen';
 const LIVE_SEEN_KEY = 'qspark.live.seen';
@@ -114,6 +115,7 @@ export function QuestionSpark() {
           <div className="u-row left u-small" style={{ marginBottom: '.4rem' }}>📄 <a href={live.url} target="_blank" rel="noopener noreferrer">Open the thread</a></div>
           {actions}
         </div>}
+        {mode === 'curated' && <SparkRefresh what="questions" />}
       </>}
     </div>
   );
