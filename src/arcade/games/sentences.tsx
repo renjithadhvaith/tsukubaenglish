@@ -30,7 +30,7 @@ const NW_GAMES = {
   g3train: g3Act('g3_train'),
   g3qa: g3Act('qa_challenge'),
 };
-const CW_GAMES = { carwash: lazyGame(() => import('./carwash').then(m => m.CarWash)) };
+const CW_GAMES = { carwash: lazyGame(() => import('./carwash').then(m => m.CarWash)), arena: lazyGame(() => import('./arena/Arena').then(m => m.Arena)) };
 const AUDIT_AND_PARTB_GAMES = {
   voicemirror: lazyGame(() => import('./voicemirror').then(m => m.VoiceMirror)),
   teachtsunagi: lazyGame(() => import('./partbClassroom').then(m => m.StudentsTeachTsunagi)),

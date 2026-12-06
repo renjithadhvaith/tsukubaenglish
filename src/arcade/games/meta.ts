@@ -52,6 +52,7 @@ export const GAME_META: Meta[] = [
   { id: 'g3treasure', name: 'Classroom Treasure Hunt', emoji: '✏️', tab: 'Listen', desc: 'Find and count hidden pencils, erasers, rulers, crayons and books among up to 20 objects!', modes: '📺📱', isNew: true, need: g3Units(['u8'], 'Classroom Treasure Hunt') },
   { id: 'balloon', name: 'Balloon Pop', emoji: '🎈', tab: 'Listen', desc: 'Pop the balloon you hear before it flies away.', modes: '📱📺', isNew: true, need: pics(4) },
   { id: 'whack', name: 'Whack-a-Word', emoji: '🔨', tab: 'Listen', desc: 'Moles pop up. Whack the one you hear!', modes: '📱📺', isNew: true, need: pics(4) },
+  { id: 'arena', name: 'Tsunagi Arena', emoji: '⚔️', tab: 'Fun', desc: 'Two players, one screen: answer your own word questions as fast as you can. Right answers attack, 3 in a row = ⚡ Special. Play a friend or the computer!', modes: '📺📱', isNew: true, need: pics(4) },
   { id: 'karuta', name: 'Karuta Duel', emoji: '🎴', tab: 'Listen', desc: 'Two players. Be first to touch the card!', modes: '📱📺', isNew: true, need: pics(4) },
   { id: 'bingo', name: 'Bingo', emoji: '🎯', tab: 'Listen', desc: 'Call words aloud and mark the card.', modes: '📺📱', need: pics(4) },
   { id: 'bomb', name: 'Bomb Pass', emoji: '💣', tab: 'Speak', desc: 'Say the word and pass it on before it goes POP!', modes: '📺📱', isNew: true, need: p => p.length ? null : 'No words.' },

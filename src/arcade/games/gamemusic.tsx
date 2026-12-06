@@ -104,7 +104,7 @@ export const GAME_TUNE = {
   /* 🎮 Fun Zone + big games */
   carwash: 'bubbles', lily: 'bubbles', wave: 'bubbles', turtles: 'beach', shop: 'beach', orderup: 'beach',
   snake: 'race', monkey: 'race', quizrally: 'space', ride3d: 'race', firefly: 'space', skyfour: 'hero',
-  catapult: 'hero', slicer: 'race', paint: 'race', snowfort: 'winter', swapsquad: 'puzzle', checkmate: 'puzzle',
+  catapult: 'hero', arena: 'hero', slicer: 'race', paint: 'race', snowfort: 'winter', swapsquad: 'puzzle', checkmate: 'puzzle',
   radar: 'puzzle', n2048: 'puzzle', sudoku: 'puzzle', reels: 'festival', wheel: 'festival', gacha: 'festival',
   fortune: 'festival', corners: 'festival', bomb: 'race', karuta: 'festival', bingo: 'sunny', whack: 'race',
   balloon: 'bubbles', mystery: 'sneaky', secret: 'sneaky', riddle: 'sneaky', guesswho: 'sneaky', spyfall: 'sneaky',
