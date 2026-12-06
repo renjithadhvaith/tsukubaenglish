@@ -485,34 +485,43 @@
 .mtg-house img { width: 100%; display: block; }
 .mtg-house-drawn { font-size: clamp(64px, 12vw, 96px); line-height: 1; display: block; text-align: center; }
 .mtg-crossing { position: absolute; left: 56%; bottom: 0; width: 46px; height: 30%; background: repeating-linear-gradient(0deg, #fff 0 10px, transparent 10px 20px); opacity: 0.85; }
-/* 🦆 Dec 6 2026: the duck family waits on the grass above the zebra crossing (pacing, then hopping at the kerb)
-   and walks DOWN the crossing one by one only after STOP. The box spans grass + road, so `top` % walks them across. */
+/* 🦆 Dec 6 2026 (v4): the duck family waits on the grass above the zebra crossing (walking back and forth, then hopping
+   at the kerb) and walks DOWN the crossing one by one only after STOP. Drawn ducks (DuckArt) with stepping legs.
+   They sit BEHIND the vehicle (z-index 1 < .mtg-mover 2). The box spans grass + road, so `top` % walks them across. */
+.mtg-stopgo .mtg-mover { z-index: 2; }
 .mtg-ducks {
-  position: absolute; left: calc(56% - 6px); bottom: 0; width: 150px; height: 46%;
-  font-size: clamp(26px, 5vw, 38px); line-height: 1; pointer-events: none; z-index: 2;
+  position: absolute; left: calc(56% - 8px); bottom: 0; width: 160px; height: 50%;
+  font-size: clamp(26px, 5vw, 38px); line-height: 1; pointer-events: none; z-index: 1;
 }
-.mtg-duck { position: absolute; top: 0; left: calc(var(--i) * 1.05em); display: block; }
-.mtg-duck i { display: block; font-style: normal; animation: mtg-waddle 0.36s ease-in-out infinite alternate; filter: drop-shadow(0 3px 2px rgba(0, 0, 0, 0.25)); }
-@keyframes mtg-waddle { from { transform: rotate(-9deg) translateY(0); } to { transform: rotate(9deg) translateY(-2px); } }
-/* waiting: the family walks back and forth along the grass, turning round at each end */
-.mtg-ducks.is-pacing .mtg-duck { animation: mtg-pace 4.4s linear infinite; animation-delay: calc(var(--i) * -0.18s); }
+.mtg-duck { position: absolute; top: 0; left: var(--x); display: block; }
+.mtg-duck-svg { display: block; width: 1.45em; height: 1.45em; filter: drop-shadow(0 3px 2px rgba(0, 0, 0, 0.28)); }
+.mtg-duck.is-chick .mtg-duck-svg { width: 1em; height: 1em; margin-top: 0.45em; }
+.mtg-leg { transform-box: fill-box; transform-origin: 50% 0; }
+/* walking: legs swing in turn and the body bobs */
+.mtg-ducks.is-pacing .mtg-leg, .mtg-ducks.is-crossing .mtg-leg { animation: mtg-leg 0.32s ease-in-out infinite alternate; }
+.mtg-ducks.is-pacing .mtg-leg.l2, .mtg-ducks.is-crossing .mtg-leg.l2 { animation-direction: alternate-reverse; }
+@keyframes mtg-leg { from { transform: rotate(-24deg); } to { transform: rotate(24deg); } }
+.mtg-ducks.is-pacing .mtg-duck-svg, .mtg-ducks.is-crossing .mtg-duck-svg { animation: mtg-bob 0.32s ease-in-out infinite alternate; }
+@keyframes mtg-bob { from { transform: translateY(0) rotate(-3deg); } to { transform: translateY(-2px) rotate(3deg); } }
+/* waiting: the family walks back and forth along the grass, turning round at each end (the drawing faces right) */
+.mtg-ducks.is-pacing .mtg-duck { animation: mtg-pace 4.4s linear infinite; }
 @keyframes mtg-pace {
-  0% { transform: translateX(-0.8em) scaleX(-1); } 48% { transform: translateX(1.6em) scaleX(-1); }
-  50% { transform: translateX(1.6em) scaleX(1); } 98% { transform: translateX(-0.8em) scaleX(1); } 100% { transform: translateX(-0.8em) scaleX(-1); }
+  0% { transform: translateX(-0.8em) scaleX(1); } 48% { transform: translateX(1.4em) scaleX(1); }
+  50% { transform: translateX(1.4em) scaleX(-1); } 98% { transform: translateX(-0.8em) scaleX(-1); } 100% { transform: translateX(-0.8em) scaleX(1); }
 }
-/* the truck is coming: they stop at the kerb and hop, waiting for STOP */
-.mtg-ducks.is-waiting .mtg-duck i { animation: mtg-hop 0.42s ease-in-out infinite alternate; animation-delay: calc(var(--i) * 0.12s); }
-@keyframes mtg-hop { from { transform: translateY(0) rotate(-4deg); } to { transform: translateY(-9px) rotate(4deg); } }
-/* red light: mother duck first, the chicks behind her, each walks to the crossing and straight down across the road */
+/* the vehicle is coming: they stop at the kerb and hop, waiting for STOP */
+.mtg-ducks.is-waiting .mtg-duck-svg { animation: mtg-hop 0.42s ease-in-out infinite alternate; }
+.mtg-ducks.is-waiting .mtg-duck:nth-child(2) .mtg-duck-svg { animation-delay: 0.14s; }
+.mtg-ducks.is-waiting .mtg-duck:nth-child(3) .mtg-duck-svg { animation-delay: 0.28s; }
+@keyframes mtg-hop { from { transform: translateY(0); } to { transform: translateY(-9px); } }
+/* red light: mother duck first, the ducklings behind her; each steps onto the crossing and walks down across the road */
 .mtg-ducks.is-crossing .mtg-duck { animation: mtg-cross 3s linear forwards; animation-delay: calc(var(--i) * 0.5s); }
 @keyframes mtg-cross {
-  0% { left: calc(var(--i) * 1.05em); top: 0; }
-  18% { left: 4px; top: 4%; }
-  100% { left: 4px; top: 112%; }
+  0% { left: var(--x); top: 0; }
+  18% { left: 2px; top: 4%; }
+  100% { left: 2px; top: 115%; }
 }
-/* GO is wanted: the green lamp glows softly; GO tapped too early: the red lamp flashes */
-.mtg-light.want-go .l-green { animation: mtg-lamp 1s ease-in-out infinite; }
-@keyframes mtg-lamp { 0%, 100% { background: #374151; box-shadow: none; } 50% { background: #166534; box-shadow: 0 0 10px #22C55E; } }
+/* GO tapped too early: the red lamp flashes */
 .mtg-light.is-nudge.is-red .l-red { animation: mtg-nudge 0.25s ease-in-out 4 alternate; }
 @keyframes mtg-nudge { from { transform: scale(1); } to { transform: scale(1.25); background: #FCA5A5; } }
 .mtg-light {
@@ -537,7 +546,7 @@
 .mtg-listen { position: absolute; left: 10px; top: 10px; min-height: 40px; }
 @media (prefers-reduced-motion: reduce) {
   .mtg-car { animation-duration: 16s; }
-  .mtg-car .vg-art-slot, .mtg-mover .vg-art-slot, .mtg-duck i, .mtg-ducks.is-pacing .mtg-duck, .mtg-notes, .mtg-light span { animation: none; }
+  .mtg-car .vg-art-slot, .mtg-mover .vg-art-slot, .mtg-ducks.is-pacing .mtg-duck, .mtg-ducks:not(.is-crossing) .mtg-leg, .mtg-ducks:not(.is-crossing) .mtg-duck-svg, .mtg-notes, .mtg-light span { animation: none; }
 }
 /* 🚦 Stop & Go v2 (Dec 5 2026): big GO / STOP buttons and a hint that always says what to do next */
 .mtg-hint { margin: 0; text-align: center; font-size: clamp(1rem, 2.8vw, 1.25rem); line-height: 1.35; }

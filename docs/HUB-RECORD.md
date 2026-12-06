@@ -162,6 +162,11 @@ Checks before pushing (in a clone):
   Pattern Train: before the puzzle a parade shows A B A B A B (each vehicle 3 times, one car at a time, names spoken,
   each A-B pair framed as one carriage), then "What comes next?" and the short A B A ? puzzle. It plays for the first
   2 rounds of a visit, after a wrong pick ("Let's watch again!") and from 👀 Watch the parade; ▶ Play skips it.
+  6 Dec evening (v4, after "light pulses green instead of turning green; ducks come back and walk over the truck; the
+  duck has no legs"): the light shows ONLY its real colour (the soft green glow hint is gone; the pulsing GO button is
+  the hint). The ducks cross once per round (`ducksGone`): they used to reappear on the drive home, and if STOP was
+  tapped before the stop line they were triggered a second time. Ducks are drawn (`DuckArt` SVG: mallard mother + two
+  ducklings) with stepping legs, behind the vehicle (z-index). Two whole-round tests (with and without STOP).
   Voice lines: `scripts/voice-trucks.ts` (5 new Kokoro lines, batch `trucks-dec6-2026.tsv`, pack
   `truck-moving-551ef2eb.mp3`; hand trims in trims.json for "Green light! Go!" 40 ms and "Watch the parade!" 12 ms —
   the carrier click; set in MANUAL in voice-trims.py, since the voice-list bot remakes trims.json). Colab note: the zip from Step 7 lands in Downloads by itself

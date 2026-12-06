@@ -123,7 +123,11 @@ export function CatchTheTruck({ seed, onWin }: { seed: number; onWin: Win }) {
    Dec 6 2026 (v3, after "GO didn't turn the light green" + "the ducks crossed before STOP"): the duck family is on the
    grass from the start, waddling back and forth by the zebra crossing; when the truck comes they hop at the kerb and WAIT;
    only after STOP (red light) do they walk across one by one. The light's green lamp glows softly while GO is wanted,
-   GO always says "Green light! Go!", and GO while the ducks are still crossing says "Wait!" and flashes the red lamp. */
+   GO always says "Green light! Go!", and GO while the ducks are still crossing says "Wait!" and flashes the red lamp.
+   Dec 6 2026 evening (v4, classroom check): the traffic light shows ONLY its real colour (the soft "green glow" hint read as
+   green while the light was red: removed; the pulsing GO button is the hint). Once the ducks have crossed they are gone
+   for the rest of the round (they used to come back on the grass and sit over the truck on the drive home). The ducks
+   are drawn (SVG) with orange legs that really walk; they sit behind the truck. */
 export const DELIVER: VehicleId[] = ['dump-truck', 'school-bus', 'garbage-truck', 'fire-truck', 'tow-truck', 'police-car', 'ambulance', 'monster-truck'];
 type Light = 'red' | 'yellow' | 'green';
 type Step = 'start' | 'driving' | 'ducks' | 'crossing' | 'safe' | 'home';
@@ -143,6 +147,42 @@ export const STEP_TEXT: Record<Step, [string, string]> = {
   home: ['Home! Great driving!', 'おうちに ついた！ じょうず！'],
 };
 
+/* 🦆 a mother duck and two ducklings, side view facing right, with legs that step (CSS mtg-leg) */
+const DUCK_LINE: { kind: 'mother' | 'chick'; x: string }[] = [
+  { kind: 'mother', x: '0em' },
+  { kind: 'chick', x: '1.5em' },
+  { kind: 'chick', x: '2.45em' },
+];
+export function DuckArt({ kind }: { kind: 'mother' | 'chick' }) {
+  const m = kind === 'mother';
+  const g = `duck-${kind}`;
+  return (
+    <svg className="mtg-duck-svg" viewBox="0 0 64 64" aria-hidden="true">
+      <defs>
+        <radialGradient id={`${g}-body`} cx="40%" cy="35%" r="70%">
+          <stop offset="0%" stopColor={m ? '#F5F0E6' : '#FFF59D'} />
+          <stop offset="100%" stopColor={m ? '#B9A58C' : '#F5B700'} />
+        </radialGradient>
+        <radialGradient id={`${g}-head`} cx="40%" cy="30%" r="70%">
+          <stop offset="0%" stopColor={m ? '#4ADE80' : '#FFF59D'} />
+          <stop offset="100%" stopColor={m ? '#166534' : '#F5B700'} />
+        </radialGradient>
+      </defs>
+      {/* legs first, so the body sits on top; each leg swings from the hip */}
+      <g className="mtg-leg l1"><path d="M27 46 L26 57" stroke="#EA7A0C" strokeWidth="3.2" strokeLinecap="round" /><path d="M21 58 Q26 55 31 58 Z" fill="#F59E0B" stroke="#EA7A0C" strokeWidth="1.5" strokeLinejoin="round" /></g>
+      <g className="mtg-leg l2"><path d="M35 46 L34 57" stroke="#EA7A0C" strokeWidth="3.2" strokeLinecap="round" /><path d="M29 58 Q34 55 39 58 Z" fill="#F59E0B" stroke="#EA7A0C" strokeWidth="1.5" strokeLinejoin="round" /></g>
+      <path d="M10 33 L3 26 L8 38 Z" fill={m ? '#8B7355' : '#F5B700'} />
+      <ellipse cx="29" cy="38" rx="21" ry="13" fill={`url(#${g}-body)`} />
+      {m && <path d="M38 30 Q46 33 47 42 Q42 46 37 42 Z" fill="#8B5A3C" opacity="0.9" />}
+      <ellipse cx="26" cy="37" rx="11" ry="7" fill={m ? '#9C8466' : '#F2A900'} transform="rotate(-12 26 37)" />
+      {m && <ellipse cx="45" cy="29" rx="6.5" ry="2" fill="#fff" />}
+      <circle cx="46" cy="21" r="10" fill={`url(#${g}-head)`} />
+      <ellipse cx="57" cy="23.5" rx="6.5" ry="3.2" fill="#F59E0B" stroke="#EA7A0C" strokeWidth="1" />
+      <circle cx="49" cy="18.5" r="2.4" fill="#1F2937" /><circle cx="49.8" cy="17.7" r="0.8" fill="#fff" />
+    </svg>
+  );
+}
+
 export function StopAndGo({ seed, onWin }: { seed: number; onWin: Win }) {
   const id = requiredAt(DELIVER, seed % DELIVER.length);
   const v = byId(id);
@@ -150,8 +190,10 @@ export function StopAndGo({ seed, onWin }: { seed: number; onWin: Win }) {
   const [light, setLight] = useState<Light>('red');
   const [x, setX] = useState(START_AT); /* front bumper, % along the road */
   const [step, setStep] = useState<Step>('start');
-  const st = useRef({ light, x, step });
-  st.current = { light, x, step };
+  const [nudge, setNudge] = useState(0); /* flashes the red lamp when GO is tapped too early */
+  const [ducksGone, setDucksGone] = useState(false); /* true once the family has crossed: they never come back this round */
+  const st = useRef({ light, x, step, ducksGone });
+  st.current = { light, x, step, ducksGone };
   const winRef = useRef(onWin);
   winRef.current = onWin;
   const timers = useRef<number[]>([]);
@@ -159,23 +201,23 @@ export function StopAndGo({ seed, onWin }: { seed: number; onWin: Win }) {
   const talk = (t: string) => { try { say(t); } catch { /* ignore */ } };
 
   useEffect(() => {
-    setLight('red'); setX(START_AT); setStep('start');
+    setLight('red'); setX(START_AT); setStep('start'); setDucksGone(false); setNudge(0);
     later(300, () => talk(`Help the ${v.name} get home! Tap GO!`));
     return () => { timers.current.forEach((t) => window.clearTimeout(t)); timers.current = []; };
   }, [seed, v.name]); // eslint-disable-line react-hooks/exhaustive-deps
 
   /* the duck family walks across the zebra crossing one by one (~4 s), then the road is clear */
   const ducksCross = () => {
+    st.current.step = 'crossing';
     setStep('crossing');
     later(700, () => talk('Quack quack! Thank you for stopping!'));
-    later(CROSS_MS, () => { setStep('safe'); talk('The ducks are safe. Tap GO!'); });
+    later(CROSS_MS, () => { st.current.ducksGone = true; setDucksGone(true); setStep('safe'); talk('The ducks are safe. Tap GO!'); });
   };
-  const [nudge, setNudge] = useState(0); /* flashes the red lamp when GO is tapped too early */
 
   const go = () => {
     const s = st.current;
     if (s.step === 'home' || s.light === 'green') return;
-    if (s.step === 'crossing') { talk('Wait! The ducks are still crossing.'); sfx.bad(); setNudge((n) => n + 1); return; }
+    if (s.step === 'crossing') { talk('Wait! The ducks are still crossing.'); sfx.bad(); setNudge((n) => n + 1); later(1100, () => setNudge(0)); return; }
     if (s.step === 'ducks') { talk('Wait! The ducks! Tap STOP!'); sfx.bad(); return; }
     sfx.pop();
     setLight('green');
@@ -207,7 +249,7 @@ export function StopAndGo({ seed, onWin }: { seed: number; onWin: Win }) {
         const speed = s.light === 'green' ? 11 : 4;
         let nx = s.x + speed * dt;
         /* the ducks step out when the truck is a little way along */
-        if (s.step === 'driving' && nx > DUCKS_AT && nx < CROSS_AT - 2) {
+        if (s.step === 'driving' && !s.ducksGone && nx > DUCKS_AT && nx < CROSS_AT - 2) {
           st.current.step = 'ducks';
           setStep('ducks');
           sfx.pop();
@@ -249,14 +291,16 @@ export function StopAndGo({ seed, onWin }: { seed: number; onWin: Win }) {
           {house ? <img src={house} alt="" draggable={false} /> : <span className="mtg-house-drawn">🏠</span>}
         </div>
         <div className="mtg-crossing" aria-hidden="true" />
-        {(step === 'start' || step === 'driving' || step === 'ducks' || step === 'crossing') && (
+        {!ducksGone && step !== 'home' && step !== 'safe' && (
           <div
             data-testid="mtg-ducks"
             className={`mtg-ducks ${step === 'crossing' ? 'is-crossing' : step === 'ducks' ? 'is-waiting' : 'is-pacing'}`}
             aria-hidden="true"
           >
-            {['🦆', '🐥', '🐥'].map((d, i) => (
-              <span key={i} className="mtg-duck" style={{ '--i': i } as CSSProperties}><i>{d}</i></span>
+            {DUCK_LINE.map((d, i) => (
+              <span key={i} className={`mtg-duck is-${d.kind}`} style={{ '--i': i, '--x': d.x } as CSSProperties}>
+                <DuckArt kind={d.kind} />
+              </span>
             ))}
           </div>
         )}
@@ -267,7 +311,7 @@ export function StopAndGo({ seed, onWin }: { seed: number; onWin: Win }) {
           type="button"
           data-testid="mtg-light"
           key={`light-${nudge}`}
-          className={`mtg-light is-${light}${want === 'go' ? ' want-go' : ''}${nudge ? ' is-nudge' : ''}`}
+          className={`mtg-light is-${light}${nudge ? ' is-nudge' : ''}`}
           onClick={tapLight}
           aria-label={`Traffic light: ${light}`}
         >
