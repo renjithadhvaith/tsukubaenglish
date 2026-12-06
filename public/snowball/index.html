@@ -1,0 +1,604 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no">
+  
+  <title>Snowball Sentence — Tsukuba Winter English</title>
+  <!-- ❄️ Snowball Sentence (Dec 2026, Learning Hub · Fun Zone). Made in Google Labs Pillowfort (Three.js 0.186.1 MIT, Howler MIT,
+       fonts OFL), made self-contained for the Hub: everything bundled into game.js, WebP textures, MP3 sounds, sentences read in
+       the Hub's American voice (../voice/). Source + build: tools/snowball/README.md -->
+  <style>
+    @font-face {
+      font-family: 'LilitaOne';
+      src: url('assets/fonts/LilitaOne-Regular.ttf') format('truetype');
+      font-weight: 400;
+      font-style: normal;
+      font-display: swap;
+    }
+    @font-face {
+      font-family: 'VarelaRound';
+      src: url('assets/fonts/VarelaRound-Regular.ttf') format('truetype');
+      font-weight: 400;
+      font-style: normal;
+      font-display: swap;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      -webkit-tap-highlight-color: transparent;
+      user-select: none;
+    }
+
+    html, body {
+      width: 100vw;
+      height: 100dvh;
+      overflow: hidden;
+      background: #f5d8b8;
+      font-family: 'VarelaRound', 'Hiragino Maru Gothic ProN', 'Yu Gothic', 'Meiryo', sans-serif;
+      color: #243447;
+    }
+
+    #game-canvas {
+      position: fixed;
+      inset: 0;
+      width: 100vw;
+      height: 100dvh;
+      display: block;
+      touch-action: none;
+    }
+
+    /* Full-viewport non-blocking HUD root */
+    #ui-layer {
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      padding: 16px 20px;
+      z-index: 10;
+    }
+
+    /* --- TOP BAR (Playing & Complete) --- */
+    .top-bar {
+      display: grid;
+      grid-template-columns: 1fr auto 1fr;
+      align-items: start;
+      gap: 12px;
+      width: 100%;
+    }
+
+    .top-left {
+      grid-column: 1;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .top-right {
+      grid-column: 3;
+      display: flex;
+      justify-content: flex-end;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .frost-pill {
+      background: rgba(255, 250, 242, 0.90);
+      border: 3px solid rgba(255, 255, 255, 0.95);
+      box-shadow: 0 6px 20px rgba(72, 52, 38, 0.16), inset 0 2px 0 rgba(255, 255, 255, 0.9);
+      border-radius: 999px;
+      padding: 8px 18px;
+      color: #22354d;
+      font-weight: 700;
+    }
+
+    .round-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      font-size: clamp(15px, 2vw, 20px);
+      letter-spacing: 0.02em;
+    }
+
+    .round-badge .snow-dot {
+      width: 14px;
+      height: 14px;
+      border-radius: 50%;
+      background: radial-gradient(circle at 35% 30%, #ffffff, #cde6ff);
+      border: 2px solid #7ab3e8;
+      display: inline-block;
+    }
+
+    .ja-hint-pill {
+      grid-column: 2;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      padding: 8px 26px;
+      background: rgba(255, 251, 244, 0.94);
+      border: 3px solid #f5cf9c;
+      box-shadow: 0 8px 24px rgba(84, 52, 30, 0.18);
+      border-radius: 999px;
+      max-width: min(560px, 68vw);
+      text-align: center;
+    }
+
+    .ja-hint-label {
+      font-size: 11px;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      color: #c2653b;
+      font-weight: 700;
+      margin-bottom: 2px;
+    }
+
+    .ja-hint-text {
+      font-size: clamp(16px, 2.3vw, 24px);
+      color: #1f334a;
+      line-height: 1.25;
+      font-weight: 700;
+    }
+
+    .icon-btn {
+      pointer-events: auto;
+      cursor: pointer;
+      border: 3px solid rgba(255, 255, 255, 0.95);
+      background: rgba(255, 250, 242, 0.92);
+      color: #243447;
+      border-radius: 999px;
+      width: 46px;
+      height: 46px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 20px;
+      box-shadow: 0 6px 16px rgba(72, 52, 38, 0.16);
+      transition: transform 0.14s ease, background 0.14s ease;
+    }
+
+    .icon-btn:hover {
+      transform: scale(1.07);
+      background: #ffffff;
+    }
+
+    .icon-btn:active {
+      transform: scale(0.95);
+    }
+
+    /* --- BOTTOM PROGRESS TRAY (Playing) --- */
+    .bottom-hud {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 10px;
+      width: 100%;
+    }
+
+    .control-tip {
+      background: rgba(34, 53, 77, 0.72);
+      color: #fff9ef;
+      padding: 6px 16px;
+      border-radius: 999px;
+      font-size: clamp(12px, 1.5vw, 15px);
+      letter-spacing: 0.02em;
+      transition: opacity 0.6s ease;
+    }
+
+    .control-tip.faded {
+      opacity: 0;
+    }
+
+    .sentence-tray {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: center;
+      align-items: center;
+      gap: 10px;
+      background: rgba(255, 250, 242, 0.88);
+      border: 3px solid rgba(255, 255, 255, 0.95);
+      border-radius: 26px;
+      padding: 10px 18px;
+      box-shadow: 0 8px 24px rgba(64, 46, 34, 0.18);
+      max-width: min(92vw, 860px);
+    }
+
+    .tray-slot {
+      min-width: 72px;
+      padding: 7px 16px;
+      border-radius: 16px;
+      font-size: clamp(16px, 2.2vw, 24px);
+      font-weight: 700;
+      text-align: center;
+      transition: transform 0.22s cubic-bezier(0.34, 1.56, 0.64, 1), background 0.22s ease;
+    }
+
+    .tray-slot.empty {
+      background: rgba(178, 212, 244, 0.34);
+      border: 2px dashed #7aaad8;
+      color: #7aaad8;
+    }
+
+    .tray-slot.filled {
+      background: linear-gradient(180deg, #fffdf9 0%, #eaf5ff 100%);
+      border: 2px solid #4a90d9;
+      color: #1c3554;
+      box-shadow: 0 3px 10px rgba(46, 102, 166, 0.18);
+      animation: slotPop 0.35s cubic-bezier(0.34, 1.56, 0.64, 1);
+    }
+
+    @keyframes slotPop {
+      0% { transform: scale(0.7); }
+      65% { transform: scale(1.12); }
+      100% { transform: scale(1); }
+    }
+
+    /* --- TITLE SCREEN OVERLAY --- */
+    .title-overlay {
+      position: fixed;
+      inset: 0;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: space-between;
+      padding: clamp(24px, 5vh, 54px) 20px clamp(28px, 6vh, 62px);
+      pointer-events: none;
+      z-index: 20;
+      background: radial-gradient(circle at 50% 45%, rgba(255, 246, 232, 0.05), rgba(42, 32, 26, 0.18));
+      transition: opacity 0.4s ease;
+    }
+
+    .title-header {
+      text-align: center;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .title-badge {
+      display: inline-block;
+      background: rgba(255, 250, 242, 0.90);
+      border: 2px solid #f4c88c;
+      color: #b8532c;
+      padding: 5px 18px;
+      border-radius: 999px;
+      font-size: clamp(13px, 1.6vw, 16px);
+      font-weight: 700;
+      letter-spacing: 0.04em;
+      box-shadow: 0 4px 12px rgba(84, 52, 30, 0.14);
+    }
+
+    .game-title {
+      font-family: 'LilitaOne', 'VarelaRound', sans-serif;
+      font-size: clamp(44px, 7.5vw, 84px);
+      line-height: 1.02;
+      color: #fffdf8;
+      letter-spacing: 0.02em;
+      text-shadow:
+        0 4px 0 #c9593e,
+        0 8px 0 rgba(126, 52, 36, 0.45),
+        0 14px 28px rgba(45, 32, 24, 0.35);
+    }
+
+    .title-subtitle {
+      font-size: clamp(15px, 2vw, 22px);
+      color: #fffaf0;
+      font-weight: 700;
+      text-shadow: 0 2px 8px rgba(46, 36, 30, 0.65);
+    }
+
+    .title-actions {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 12px;
+      pointer-events: auto;
+    }
+
+    .primary-btn {
+      pointer-events: auto;
+      cursor: pointer;
+      font-family: 'LilitaOne', 'VarelaRound', sans-serif;
+      font-size: clamp(22px, 3vw, 32px);
+      letter-spacing: 0.03em;
+      color: #fffdf9;
+      background: linear-gradient(180deg, #ef6d52 0%, #d44d34 100%);
+      border: 4px solid #fff8ee;
+      border-radius: 999px;
+      padding: 14px 48px;
+      box-shadow: 0 6px 0 #9f3320, 0 12px 26px rgba(66, 28, 20, 0.32);
+      transition: transform 0.14s ease, box-shadow 0.14s ease;
+    }
+
+    .primary-btn:hover {
+      transform: translateY(-2px) scale(1.03);
+      box-shadow: 0 8px 0 #9f3320, 0 16px 32px rgba(66, 28, 20, 0.36);
+    }
+
+    .primary-btn:active {
+      transform: translateY(3px) scale(0.98);
+      box-shadow: 0 3px 0 #9f3320, 0 6px 14px rgba(66, 28, 20, 0.28);
+    }
+
+    .secondary-btn {
+      pointer-events: auto;
+      cursor: pointer;
+      font-family: 'VarelaRound', sans-serif;
+      font-size: clamp(16px, 2.2vw, 22px);
+      font-weight: 700;
+      color: #1f3b5c;
+      background: linear-gradient(180deg, #ffffff 0%, #e7f3ff 100%);
+      border: 3px solid #7ab5ea;
+      border-radius: 999px;
+      padding: 12px 26px;
+      box-shadow: 0 5px 0 #5a94cb, 0 10px 20px rgba(36, 62, 92, 0.22);
+      display: inline-flex;
+      align-items: center;
+      gap: 10px;
+      transition: transform 0.14s ease, box-shadow 0.14s ease;
+    }
+
+    .secondary-btn:hover {
+      transform: translateY(-2px) scale(1.03);
+    }
+
+    .secondary-btn:active {
+      transform: translateY(2px) scale(0.98);
+    }
+
+    .title-hint {
+      background: rgba(255, 250, 242, 0.88);
+      color: #2c4159;
+      padding: 7px 18px;
+      border-radius: 999px;
+      font-size: clamp(12px, 1.5vw, 15px);
+      font-weight: 700;
+      box-shadow: 0 4px 12px rgba(54, 38, 28, 0.15);
+    }
+
+    /* --- SENTENCE COMPLETE BANNER --- */
+    .complete-panel {
+      position: fixed;
+      left: 50%;
+      bottom: clamp(16px, 4vh, 34px);
+      transform: translateX(-50%);
+      width: min(92vw, 760px);
+      background: rgba(255, 251, 245, 0.95);
+      border: 4px solid #ffffff;
+      border-radius: 30px;
+      padding: clamp(16px, 2.5vh, 24px) clamp(20px, 3vw, 34px);
+      box-shadow: 0 14px 36px rgba(56, 40, 28, 0.26);
+      text-align: center;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 12px;
+      pointer-events: auto;
+      z-index: 15;
+      animation: panelRise 0.42s cubic-bezier(0.34, 1.45, 0.64, 1);
+    }
+
+    @keyframes panelRise {
+      0% { opacity: 0; transform: translate(-50%, 28px) scale(0.94); }
+      100% { opacity: 1; transform: translate(-50%, 0) scale(1); }
+    }
+
+    .complete-sentence {
+      font-family: 'LilitaOne', 'VarelaRound', sans-serif;
+      font-size: clamp(26px, 4.2vw, 46px);
+      color: #1b3656;
+      line-height: 1.15;
+      letter-spacing: 0.01em;
+    }
+
+    .complete-ja {
+      font-size: clamp(15px, 2vw, 20px);
+      color: #7c5840;
+      font-weight: 700;
+    }
+
+    .complete-buttons {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: center;
+      gap: 14px;
+      margin-top: 4px;
+    }
+
+    .complete-buttons .primary-btn {
+      font-size: clamp(18px, 2.4vw, 24px);
+      padding: 12px 34px;
+    }
+
+    /* --- HAPPY ENDING OVERLAY --- */
+    .ending-overlay {
+      position: fixed;
+      inset: 0;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      align-items: center;
+      padding: 18px 20px 22px;
+      pointer-events: none;
+      z-index: 18;
+    }
+
+    .ending-header {
+      background: rgba(255, 251, 244, 0.93);
+      border: 4px solid #ffffff;
+      border-radius: 999px;
+      padding: 10px 30px;
+      text-align: center;
+      box-shadow: 0 10px 28px rgba(56, 40, 28, 0.22);
+    }
+
+    .ending-title {
+      font-family: 'LilitaOne', 'VarelaRound', sans-serif;
+      font-size: clamp(24px, 3.8vw, 42px);
+      color: #d65137;
+      line-height: 1.1;
+    }
+
+    .ending-sub {
+      font-size: clamp(13px, 1.7vw, 17px);
+      color: #36506e;
+      font-weight: 700;
+      margin-top: 2px;
+    }
+
+    .ending-footer {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 12px;
+      width: 100%;
+      max-width: 980px;
+      pointer-events: auto;
+    }
+
+    .ending-sentences {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: center;
+      gap: 8px;
+      width: 100%;
+    }
+
+    .ending-pill {
+      cursor: pointer;
+      background: rgba(255, 251, 244, 0.94);
+      border: 2px solid #8fc1ee;
+      border-radius: 16px;
+      padding: 7px 14px;
+      font-family: 'VarelaRound', sans-serif;
+      font-size: clamp(13px, 1.45vw, 16px);
+      font-weight: 700;
+      color: #1c3554;
+      box-shadow: 0 4px 12px rgba(42, 62, 86, 0.16);
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      transition: transform 0.14s ease, background 0.14s ease;
+    }
+
+    .ending-pill:hover {
+      transform: translateY(-2px);
+      background: #ffffff;
+      border-color: #ef6d52;
+    }
+
+    /* --- TOUCH / MOUSE DRAG STEER INDICATOR --- */
+    #drag-indicator {
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      z-index: 8;
+      display: none;
+    }
+
+    .drag-base {
+      position: absolute;
+      width: 84px;
+      height: 84px;
+      margin-left: -42px;
+      margin-top: -42px;
+      border-radius: 50%;
+      border: 3px solid rgba(255, 255, 255, 0.78);
+      background: rgba(255, 250, 242, 0.22);
+      box-shadow: 0 4px 16px rgba(44, 62, 88, 0.2);
+    }
+
+    .drag-knob {
+      position: absolute;
+      width: 34px;
+      height: 34px;
+      margin-left: -17px;
+      margin-top: -17px;
+      border-radius: 50%;
+      background: radial-gradient(circle at 35% 30%, #ffffff, #d9ecff);
+      border: 3px solid #ffffff;
+      box-shadow: 0 3px 10px rgba(44, 62, 88, 0.28);
+    }
+
+    .hidden {
+      display: none !important;
+    }
+  </style>
+</head>
+<body>
+  <canvas id="game-canvas"></canvas>
+
+  <!-- Subtle virtual tilt ring when dragging/swiping -->
+  <div id="drag-indicator">
+    <div id="drag-base" class="drag-base"></div>
+    <div id="drag-knob" class="drag-knob"></div>
+  </div>
+
+  <!-- Title Overlay (over live animated 3D Tsukuba scene) -->
+  <div id="title-overlay" class="title-overlay">
+    <div class="title-header">
+      <div class="title-badge">Tsukuba Winter English</div>
+      <h1 class="game-title">Snowball Sentence</h1>
+      <div class="title-subtitle">雪だまをころがして英語の文をつくろう！</div>
+    </div>
+    <div class="title-actions">
+      <button id="start-btn" class="primary-btn" type="button">Play!</button>
+      <div class="title-hint">Drag anywhere or use Arrow Keys to roll</div>
+    </div>
+  </div>
+
+  <!-- Gameplay HUD -->
+  <div id="ui-layer" class="hidden">
+    <div class="top-bar">
+      <div class="top-left">
+        <div id="round-badge" class="frost-pill round-badge">
+          <span class="snow-dot"></span>
+          <span id="round-text">1 / 6</span>
+        </div>
+      </div>
+
+      <div id="ja-hint-box" class="ja-hint-pill">
+        <span class="ja-hint-label">Hint / ヒント</span>
+        <span id="ja-hint-text" class="ja-hint-text">京都に行きたい</span>
+      </div>
+
+      <div class="top-right">
+        <button id="mute-btn" class="icon-btn" type="button" aria-label="Toggle Sound" title="Toggle Sound">🔊</button>
+      </div>
+    </div>
+
+    <div id="bottom-hud" class="bottom-hud">
+      <div id="control-tip" class="control-tip">Drag anywhere or use Arrow Keys to roll in order!</div>
+      <div id="sentence-tray" class="sentence-tray"></div>
+    </div>
+  </div>
+
+  <!-- Sentence Complete Banner -->
+  <div id="complete-panel" class="complete-panel hidden">
+    <div id="complete-sentence" class="complete-sentence">I want to go to Kyoto.</div>
+    <div id="complete-ja" class="complete-ja">京都に行きたい</div>
+    <div class="complete-buttons">
+      <button id="replay-voice-btn" class="secondary-btn" type="button">🔊 Listen Again</button>
+      <button id="next-sentence-btn" class="primary-btn" type="button">Next →</button>
+    </div>
+  </div>
+
+  <!-- Happy Ending Overlay (all 6 snowmen + snowflake fireworks) -->
+  <div id="ending-overlay" class="ending-overlay hidden">
+    <div class="ending-header">
+      <div class="ending-title">Wonderful! 6 Snowmen!</div>
+      <div class="ending-sub">ぜんぶの文ができたよ！Tap any sentence to hear it again</div>
+    </div>
+    <div class="ending-footer">
+      <div id="ending-sentences" class="ending-sentences"></div>
+      <button id="play-again-btn" class="primary-btn" type="button">Play Again</button>
+    </div>
+  </div>
+
+  <script src="game.js"></script>
+</body>
+</html>

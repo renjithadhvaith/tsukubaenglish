@@ -139,13 +139,22 @@ Checks before pushing (in a clone):
 - Deploy in batches (one Publish for many changes); Netlify by hand only.
 
 ## 6. Recent features worth knowing
+- **❄️ Snowball Sentence** (7 Dec 2026, Fun Zone): second Pillowfort game (Three.js 3D). Drag to roll a snowball over word
+  chunks in order (Japanese hint on top); wrong chunks bounce away, no lives lost; each finished sentence becomes a snowman and
+  is read in the Hub voice; 6 sentences, then the snowmen line up. Page `public/snowball/` (all code in `game.js`, 1.5 MB),
+  source `tools/snowball/`, voice batch `scripts/colab/voice-batches/snowball.tsv`.
+- **Getting Pillowfort / Colab files out of the desktop app's browser pane** (7 Dec 2026): pane downloads never reach the
+  computer. Pillowfort: hook `URL.createObjectURL` in the page, press Download project (.zip), unzip in the page, re-encode
+  (PNG→WebP, WAV→22 kHz mono), and read it out in ~240k-character base64 chunks. Built game code goes in `game.js`, never
+  in a `dist/` folder (`.gitignore` drops those). Colab voice batches: `scripts/colab/run-batch.py` runs the notebook in one
+  cell (`BATCH = "<name>"`); its zip still has to be saved by hand from Colab's Files panel.
 - **⛵ Paper Boat River** (7 Dec 2026, Fun Zone): first game made in **Google Labs Pillowfort** (labs.google/pillowfort,
   account renbol2025, Standard engine = Phaser 4.2.1; free promo until 14 Dec 2026, weekly limits). Night river near Mt. Tsukuba;
   you never touch the boat: swipe the water for currents, tap for ripples. 7 single missions (under the bridge, through the
   torii gate, next to the frog, between the two rocks, around the island, to the lantern, follow the koi) in a new order each
   voyage + one two-step mission + "Go home to the dock." → sky lanterns. No timer, no penalty. Page: `public/paperboat/`
   (Phaser vendored, WebP pictures, MP3 sounds, 2.6 MB; Pillowfort storage + CDN scripts removed); source + build in
-  `tools/paperboat/`. Export route: avatar menu → Download project (.zip) (stop play first with Ctrl+P). Voice: Hub pack per
+  `tools/paperboat/`; built game `public/paperboat/game.js`. Export route: avatar menu → Download project (.zip) (stop play first with Ctrl+P). Voice: Hub pack per
   sentence, tablet voice until `scripts/colab/voice-batches/paperboat.tsv` (16 lines, `scripts/voice-paperboat.ts`) is recorded.
 - **🪟 Window Town** (6 Dec 2026, Fun Zone): street + 9 window clips made in Google Flow (Nano Banana 2.1 picture;
   Omni 1.2 Flash 8 s clips, Frames mode with the same picture as start AND end frame → seamless loop; 24 credits a
