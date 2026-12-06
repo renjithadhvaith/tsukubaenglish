@@ -15,7 +15,7 @@ import {
   newSide, onCorrect, onWrong, onSpecial, canSpecial, cpuPlan, keyToAction,
 } from './engine';
 import type { Mode, Length, Question, Side, CpuLevel, Deck } from './engine';
-import { FIGHTERS, artUrl, f3dUrl, ARENA_BG } from './fighters';
+import { FIGHTERS, artUrl, f3dUrl, cardUrl, ARENA_BG } from './fighters';
 import type { Fighter } from './fighters';
 import './arena.css';
 
@@ -32,6 +32,12 @@ export function FighterImg({ f, className = '' }: { f: Fighter; className?: stri
   const [src, setSrc] = useState(artUrl(f));
   useEffect(() => setSrc(artUrl(f)), [f]);
   return <img className={'ar-fimg ' + className + (src === f3dUrl(f) ? ' is-emoji' : '')} src={src} alt={f.name + ' the ' + f.animal} draggable={false} onError={() => { if (src !== f3dUrl(f)) setSrc(f3dUrl(f)); }} />;
+}
+
+/** Select-screen card (with its painted background + name banner); falls back to the cut-out / emoji. */
+function CardImg({ f }: { f: Fighter }) {
+  const [bad, setBad] = useState(false);
+  return bad ? <FighterImg f={f} /> : <img className="ar-card" src={cardUrl(f)} alt={f.name} draggable={false} onError={() => setBad(true)} />;
 }
 
 export function Arena({ ctx }: { ctx: GameCtx }) {
@@ -97,14 +103,15 @@ export function Arena({ ctx }: { ctx: GameCtx }) {
     setPhase('count'); setCount(3); sfx.tick();
     later(() => { setCount(2); sfx.tick(); }, 800); later(() => { setCount(1); sfx.tick(); }, 1600);
     later(() => {
-      setCount(0); sfx.win(); setPhase('fight');
+      setCount(0); sfx.win(); say('Fight!'); setPhase('fight');
       if (listen) nextRound(); else { nextFor(0); nextFor(1); }
     }, 2400);
   };
 
   const ko = (winner: 0 | 1) => {
     setPhase('ko'); sfx.boom(); setShake(!reduce); later(() => setShake(false), 500);
-    later(() => { sfx.win(); say(pick[winner].win); }, 900);
+    later(() => say('K.O.!'), 250);
+    later(() => { sfx.win(); say(pick[winner].win); }, 1500);
   };
 
   const hit = (me: 0 | 1, special = false, bonus = 0) => {
@@ -211,7 +218,7 @@ export function Arena({ ctx }: { ctx: GameCtx }) {
         <div key={s} className={'ar-pickside ar-s' + s}>
           <div className="ar-picktitle">{s === 1 && cpu ? '🤖 Computer' : 'Player ' + (s + 1)} · {TEAM[s]}</div>
           <div className="ar-hero"><FighterImg f={pick[s]} /><div><b>{pick[s].name}</b><span>⚡ {pick[s].move}</span></div></div>
-          <div className="ar-grid">{FIGHTERS.map(f => <button key={f.id} className={'ar-chip' + (pick[s].id === f.id ? ' on' : '')} aria-pressed={pick[s].id === f.id} style={{ '--fc': f.color } as any} onClick={() => { const p = pick.slice() as [Fighter, Fighter]; p[s] = f; setPick(p); sfx.flip(); }}><FighterImg f={f} /><span>{f.name}</span></button>)}</div>
+          <div className="ar-grid">{FIGHTERS.map(f => <button key={f.id} className={'ar-chip' + (pick[s].id === f.id ? ' on' : '')} aria-pressed={pick[s].id === f.id} style={{ '--fc': f.color } as any} onClick={() => { const p = pick.slice() as [Fighter, Fighter]; p[s] = f; setPick(p); sfx.flip(); say(f.name + '!'); }}><CardImg f={f} /><span>{f.name}</span></button>)}</div>
         </div>
       ))}
       <div className="ar-pickbar"><button className="u-btn" onClick={() => setPhase('setup')}>← Back</button><button className="u-btn u-main u-big-btn" onClick={start}>FIGHT! ⚔️</button></div>
@@ -257,7 +264,7 @@ export function Arena({ ctx }: { ctx: GameCtx }) {
       <div className="ar-hud">
         {[0, 1].map(s => (
           <div key={s} className={'ar-hp ar-s' + s}>
-            <FighterImg f={pick[s]} className="ar-face" />
+            <span className="ar-face"><FighterImg f={pick[s]} /></span>
             <div className="ar-hpbox"><div className="ar-hpname"><b>{pick[s].name}</b><span>{sides[s].hp} / {sides[s].max}</span></div>
               <div className="ar-bar"><i className="ar-ghost" style={{ width: (100 * sides[s].hp / sides[s].max) + '%' }} /><i className="ar-fill" style={{ width: (100 * sides[s].hp / sides[s].max) + '%' }} /></div>
               <div className="ar-pips">{Array.from({ length: CHARGE_FULL }, (_, k) => <i key={k} className={k < sides[s].charge ? 'on' : ''} />)}</div>
