@@ -1,0 +1,353 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Window Town</title>
+<!-- 🪟 Window Town (Dec 2026, Learning Hub · Fun Zone). Street + 9 window clips made in Google Flow (Nano Banana 2.1 + Omni 1.2 Flash);
+     shadows = rembg u2net masks of each clip. Voice = the Hub's Kokoro pack (/voice/); lines listed in #wt-data (scripts/voice-windowtown.ts). -->
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@400;500;600;700&family=M+PLUS+Rounded+1c:wght@500;700&display=swap" rel="stylesheet">
+<style>
+/* VOICE: a hushed, magical snowy night; warm and playful, never noisy.
+   IDEA: a street of paper shoji windows; tap one and a shadow play begins.
+   PICTURE: the Flow-painted street fills the screen; every window has a live moving shadow.
+   COLOUR and TYPE: night indigo #0f1638 ground, lamp amber #ffc46b, paper cream #ffe9c2; Fredoka.
+   LAYOUT: one full-screen stage; slim top bar; Tsunagi under the lamp; the peek view opens over the street. */
+:root{color-scheme:dark;--bg:#0b1130;--ink:#fff6e6;--amber:#ffc46b;--paper:#ffe9c2;--wood:#5a3517;--glass:rgba(16,22,58,.72)}
+*{box-sizing:border-box;min-width:0}
+html,body{height:100%}
+body{margin:0;background:radial-gradient(120% 80% at 50% 0%,#1b2560 0%,var(--bg) 60%);color:var(--ink);font:16px/1.45 Fredoka,"M PLUS Rounded 1c",system-ui,sans-serif;overflow:hidden;-webkit-tap-highlight-color:transparent;user-select:none}
+button{font:inherit;color:inherit;cursor:pointer}
+:focus-visible{outline:3px solid var(--amber);outline-offset:3px;border-radius:10px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<style>
+#app{position:fixed;inset:0;display:grid;place-items:center}
+#bar{position:fixed;top:0;left:0;right:0;z-index:30;display:flex;gap:10px;align-items:center;justify-content:space-between;padding:10px max(12px,2vw);pointer-events:none}
+#bar>*{pointer-events:auto}
+.brand{display:flex;align-items:baseline;gap:10px;background:var(--glass);backdrop-filter:blur(8px);padding:8px 16px;border-radius:999px;border:1px solid rgba(255,228,180,.18)}
+.embed .brand{display:none}
+.brand b{font-size:20px;font-weight:700;letter-spacing:.2px}.brand span{font-size:14px;opacity:.75}
+#dots{display:flex;gap:6px;background:var(--glass);backdrop-filter:blur(8px);padding:9px 12px;border-radius:999px;border:1px solid rgba(255,228,180,.18)}
+#dots i{width:16px;height:14px;border-radius:3px;background:#2b335f;border:2px solid #4b3a2a;transition:.5s}
+#dots i.on{background:linear-gradient(#ffe6a8,#ffb44d);box-shadow:0 0 10px #ffb44d;border-color:#7a4a20}
+#dots i.out{background:#121733;box-shadow:none}
+.tools{display:flex;gap:6px;align-items:center;background:var(--glass);backdrop-filter:blur(8px);padding:5px;border-radius:999px;border:1px solid rgba(255,228,180,.18)}
+.seg{display:flex;background:rgba(0,0,0,.25);border-radius:999px;padding:2px}
+.seg button{border:0;background:none;padding:7px 12px;border-radius:999px;font-size:14px;min-height:36px}
+.seg button[aria-pressed=true]{background:var(--amber);color:#3a2205;font-weight:600}
+.ico{border:0;background:none;width:40px;height:40px;border-radius:50%;display:grid;place-items:center}
+.ico[aria-pressed=false]{opacity:.45}
+.ico svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.ico.jp{font:700 14px "M PLUS Rounded 1c",sans-serif;width:auto;padding:0 10px}
+@media(max-width:760px){.brand span{display:none}#dots{display:none}.seg button{padding:6px 9px;font-size:13px}}
+@media(max-width:520px){.brand{display:none}#bar{justify-content:center}.ico{width:36px;height:36px}}
+.ico.jp{white-space:nowrap}
+#turn{display:none;position:fixed;left:50%;bottom:14vh;transform:translateX(-50%);background:var(--glass);padding:10px 18px;border-radius:999px;font-size:15px;white-space:nowrap}
+@media(orientation:portrait) and (max-width:820px){#turn{display:block}#say{font-size:12px;padding:8px 12px;max-width:75%}}
+</style>
+<header id="bar">
+  <div class="brand"><b>Window Town</b><span>What is he doing?</span></div>
+  <div id="dots" aria-label="Windows found"></div>
+  <div class="tools">
+    <div class="seg" role="group" aria-label="How windows open">
+      <button data-mode="choices" aria-pressed="true" title="Shadow first, then tap a guess">Guess</button>
+      <button data-mode="shadow" aria-pressed="false" title="Shadow only: the class says it, then you open">Shadow</button>
+      <button data-mode="open" aria-pressed="false" title="Open straight away">Open</button>
+    </div>
+    <button class="ico jp" id="jp" aria-pressed="false" title="Show Japanese">日本語</button>
+    <button class="ico" id="snd" aria-pressed="true" title="Sound" aria-label="Sound"><svg viewBox="0 0 24 24"><path d="M4 9h4l5-4v14l-5-4H4zM16.5 8.5a5 5 0 0 1 0 7M19 6a8.5 8.5 0 0 1 0 12"/></svg></button>
+    <button class="ico" id="fs" title="Full screen" aria-label="Full screen"><svg viewBox="0 0 24 24"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg></button>
+  </div>
+</header>
+
+<style>
+#stage{position:relative;width:min(100vw,calc(100vh*2752/1536));aspect-ratio:2752/1536;transform-origin:50% 50%;transition:transform .9s cubic-bezier(.6,0,.2,1),filter .9s}
+#stage.zoom{filter:blur(3px) brightness(.55)}
+#street{position:absolute;inset:0;width:100%;height:100%;display:block;border-radius:6px}
+#snow{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;z-index:5}
+.win{position:absolute;padding:0;border:0;background:none;overflow:hidden;border-radius:2px;z-index:3}
+.win video{position:absolute;pointer-events:none}
+.win .sh{mix-blend-mode:multiply;opacity:.62;filter:blur(1.4px);transition:opacity 1s}
+.win .col{opacity:0;transition:opacity 1.2s}
+.win::after{content:"";position:absolute;inset:-2px;border-radius:3px;box-shadow:inset 0 0 0 0 rgba(255,210,120,0);transition:box-shadow .3s}
+.win:hover::after,.win:focus-visible::after{box-shadow:inset 0 0 0 4px rgba(255,220,140,.75),0 0 18px rgba(255,190,90,.6)}
+.win .glow{position:absolute;inset:0;background:radial-gradient(closest-side,rgba(255,214,140,.35),transparent);animation:breathe 3.2s ease-in-out infinite;pointer-events:none}
+.win.done .sh{opacity:0}.win.done .col{opacity:1}.win.done .glow{display:none}
+.win .dark{position:absolute;inset:0;background:#0b1030;opacity:0;transition:opacity 1.4s;pointer-events:none}
+.win.out .dark{opacity:.9}
+.win .zz{position:absolute;right:8%;top:6%;font-weight:700;color:#cfd8ff;opacity:0;transition:opacity 1s 1s;font-size:clamp(10px,1.4vw,20px)}
+.win.out .zz{opacity:1;animation:zz 2.4s ease-in-out infinite 1s}
+.win.ready{animation:nudge 1.6s ease-in-out infinite}
+@keyframes breathe{50%{opacity:.35}}
+@keyframes zz{50%{transform:translateY(-6px)}}
+@keyframes nudge{50%{filter:brightness(1.25) drop-shadow(0 0 10px #ffcf7a)}}
+.lan{position:absolute;width:1.1%;aspect-ratio:3/4;border-radius:40% 40% 30% 30%;background:radial-gradient(circle at 50% 60%,#fff2c4,#ffad4d 55%,#d0612a);box-shadow:0 0 14px 4px rgba(255,170,80,.55);z-index:2;animation:rise linear infinite;opacity:0}
+@keyframes rise{0%{transform:translate(0,0);opacity:0}10%{opacity:.95}90%{opacity:.8}100%{transform:translate(var(--dx),-34vh);opacity:0}}
+#tsu{position:absolute;left:.6%;bottom:6.5%;width:10.5%;z-index:6;border:0;background:none;padding:0;animation:bob 3s ease-in-out infinite}
+#tsu img{width:100%;display:block;filter:drop-shadow(0 6px 6px rgba(0,0,0,.45))}
+#tsu.cheer{animation:hop .5s ease-in-out 3}
+@keyframes bob{50%{transform:translateY(-4%)}}
+@keyframes hop{50%{transform:translateY(-22%) rotate(-6deg)}}
+#say{position:absolute;left:11.5%;bottom:2.5%;z-index:7;pointer-events:none;max-width:min(62%,620px);background:#fff8ea;color:#3a2410;border-radius:22px 22px 22px 6px;padding:12px 18px;font-size:clamp(14px,1.6vw,22px);font-weight:500;box-shadow:0 8px 26px rgba(0,0,0,.35);transition:opacity .4s,transform .4s}
+#say.hide{opacity:0;transform:translateY(8px) scale(.96)}
+#say small{display:block;font:500 .72em "M PLUS Rounded 1c",sans-serif;color:#8a5a2b;margin-top:2px}
+#again{position:absolute;left:50%;top:46%;transform:translate(-50%,-50%);z-index:8;border:0;border-radius:999px;padding:16px 30px;background:linear-gradient(#ffd98a,#ffab3d);color:#3a2205;font-weight:700;font-size:clamp(16px,2vw,26px);box-shadow:0 0 40px rgba(255,180,80,.6);display:none}
+</style>
+<main id="app">
+  <div id="stage">
+    <img id="street" src="street.jpg" alt="A snowy street in Tsukuba at night with nine glowing paper windows">
+    <canvas id="snow"></canvas>
+    <div id="wins"></div>
+    <button id="tsu" aria-label="Tsunagi"><img src="tsunagi.png" alt=""></button>
+    <div id="say" class="hide" aria-live="polite"></div>
+    <button id="again">Play again</button>
+  </div>
+  <p id="turn">Turn your tablet sideways for a bigger town</p>
+</main>
+
+<style>
+#peek{position:fixed;inset:0;z-index:40;display:grid;place-items:center;padding:64px 12px 12px;background:rgba(5,8,24,.35);opacity:0;pointer-events:none;transition:opacity .5s}
+#peek.open{opacity:1;pointer-events:auto}
+.pv{position:relative;width:min(94vw,calc((100vh - 270px)*16/9),1280px);transform:scale(.92);transition:transform .6s cubic-bezier(.2,.8,.2,1)}
+#peek.open .pv{transform:none}
+.frame{position:relative;aspect-ratio:16/9;border-radius:14px;overflow:hidden;box-shadow:0 30px 80px rgba(0,0,0,.6),0 0 0 3px #3a2412}
+.frame>video{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.door{position:absolute;top:5%;height:79%;width:20.8%;transition:transform 1.25s cubic-bezier(.65,0,.25,1)}
+.door canvas{width:100%;height:100%;display:block}
+.door.l{left:30%}.door.r{left:50.8%}
+.frame.opened .door.l{transform:translateX(-101%)}.frame.opened .door.r{transform:translateX(101%)}
+.frame.peeking .door{opacity:.14;transition:opacity .15s}
+.spark{position:absolute;width:10px;height:10px;border-radius:50%;background:#fff3c0;box-shadow:0 0 12px 4px #ffcf6a;pointer-events:none;animation:pop 1.2s ease-out forwards}
+@keyframes pop{to{transform:translate(var(--x),var(--y)) scale(.2);opacity:0}}
+.cap{display:flex;flex-wrap:wrap;gap:10px 14px;align-items:center;justify-content:center;margin-top:14px;text-align:center}
+.q{font-size:clamp(20px,2.6vw,34px);font-weight:600;text-shadow:0 2px 8px rgba(0,0,0,.6);display:flex;align-items:center;gap:10px}
+.q em{font-style:normal;color:var(--amber);text-decoration:underline 3px rgba(255,196,107,.5);text-underline-offset:6px}
+.q small{display:block;font:500 .6em "M PLUS Rounded 1c",sans-serif;color:#ffe0b0;opacity:.9}
+.say{border:0;width:44px;height:44px;border-radius:50%;background:rgba(255,255,255,.12);display:grid;place-items:center;flex:none}
+.say svg{width:22px;height:22px;fill:none;stroke:#fff;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.chips{display:flex;flex-wrap:wrap;gap:10px;justify-content:center;width:100%}
+.chip{border:0;border-radius:999px;padding:10px 20px;min-height:48px;font-size:clamp(16px,1.9vw,24px);font-weight:600;background:#fff3dc;color:#3a2410;box-shadow:0 4px 0 #c88a3c;transition:transform .12s,box-shadow .12s,opacity .4s}
+.chip:active{transform:translateY(4px);box-shadow:0 0 0 #c88a3c}
+.chip.no{opacity:.35;text-decoration:line-through;pointer-events:none}
+.chip.yes{background:var(--amber)}
+.act{border:0;border-radius:999px;padding:10px 22px;min-height:48px;font-weight:600;font-size:clamp(15px,1.7vw,22px);background:rgba(255,255,255,.14);border:1px solid rgba(255,230,190,.3)}
+.act.main{background:linear-gradient(#ffd98a,#ffab3d);color:#3a2205;border:0;box-shadow:0 4px 0 #b26a1c}
+#x{position:absolute;top:-14px;right:-14px;z-index:3;width:48px;height:48px;border-radius:50%;border:0;background:#fff3dc;color:#3a2410;font-size:26px;font-weight:700;box-shadow:0 6px 18px rgba(0,0,0,.4)}
+.shake{animation:shake .5s}
+@keyframes shake{25%{transform:translateX(-1.2%)}75%{transform:translateX(1.2%)}}
+</style>
+<section id="peek" aria-modal="true" role="dialog" aria-label="Window">
+  <div class="pv">
+    <button id="x" aria-label="Close">×</button>
+    <div class="frame" id="frame">
+      <video id="vid" muted loop playsinline preload="auto"></video>
+      <div class="door l"><canvas id="cl"></canvas></div>
+      <div class="door r"><canvas id="cr"></canvas></div>
+    </div>
+    <div class="cap" id="cap"></div>
+  </div>
+</section>
+
+<script type="application/json" id="wt-data">
+{"windows":[
+ {"id":"reading", "x":13.66,"y":34.24,"w":9.16,"h":14.06, "who":"she","sub":"she","name":"Yui","v":"reading","full":"She is reading a book.","ja":"本を読んでいます。"},
+ {"id":"guitar",  "x":26.64,"y":34.24,"w":9.19,"h":14.06, "who":"he","sub":"he","name":"Sota","v":"playing the guitar","full":"He is playing the guitar.","ja":"ギターをひいています。"},
+ {"id":"homework","x":45.09,"y":34.24,"w":9.16,"h":14.06, "who":"he","sub":"he","name":"Ren","v":"doing homework","full":"He is doing his homework.","ja":"宿題をしています。"},
+ {"id":"sleeping","x":58.07,"y":34.24,"w":9.16,"h":14.06, "who":"Tama","sub":"she","name":"Tama","v":"sleeping","full":"She is sleeping.","ja":"ねています。"},
+ {"id":"piano",   "x":76.60,"y":34.24,"w":9.16,"h":14.06, "who":"Pon","sub":"he","name":"Pon","v":"playing the piano","full":"He is playing the piano.","ja":"ピアノをひいています。"},
+ {"id":"karaoke", "x":89.57,"y":34.24,"w":9.16,"h":14.06, "who":"Gama","sub":"he","name":"Gama","v":"singing","full":"He is singing.","ja":"歌っています。"},
+ {"id":"cooking", "x":13.15,"y":62.04,"w":13.99,"h":14.32,"who":"he","sub":"he","name":"Grandpa","v":"cooking curry","full":"He is cooking curry.","ja":"カレーを作っています。"},
+ {"id":"tv",      "x":44.95,"y":61.98,"w":13.95,"h":14.39,"who":"she","sub":"she","name":"Grandma","v":"watching TV","full":"She is watching TV.","ja":"テレビを見ています。"},
+ {"id":"bath",    "x":76.24,"y":62.04,"w":13.95,"h":14.32,"who":"Pochi","sub":"he","name":"Pochi","v":"taking a bath","full":"He is taking a bath.","ja":"おふろに入っています。"}
+],
+"tsunagi":["Welcome to Window Town! Tap a window. Look at the shadow!","Tap a window. Look at the shadow!","It's ten o'clock. Time for bed! Tap a window and say, good night!","Good night, Window Town!","All done!"]}
+</script>
+<script>
+{
+if(/[?&]embed\b/.test(location.search))document.documentElement.classList.add('embed');
+const DATA=JSON.parse(document.getElementById('wt-data').textContent), W=DATA.windows, TS=DATA.tsunagi;
+const IN={x0:.30,x1:.716,y0:.05,y1:.84}; /* the room opening inside every clip */
+const $=s=>document.querySelector(s), stage=$('#stage'), wins=$('#wins'), say=$('#say'), cap=$('#cap'), frame=$('#frame'), vid=$('#vid');
+const S={mode:'choices',jp:false,sound:true,found:new Set(),night:false,out:new Set(),cur:null};
+try{Object.assign(S,JSON.parse(localStorage.getItem('wt-prefs')||'{}'));S.found=new Set();S.out=new Set()}catch(e){}
+const save=()=>{try{localStorage.setItem('wt-prefs',JSON.stringify({mode:S.mode,jp:S.jp,sound:S.sound}))}catch(e){}};
+const Q=w=>`What is ${w.who} doing?`;
+const YN=(w,verb)=>`Is ${w.who} ${verb}?`;
+const YES=w=>`Yes, ${w.sub} is!`, NO=w=>`No, ${w.sub} isn't.`;
+const cap1=s=>s[0].toUpperCase()+s.slice(1);
+
+/* ---------- sound ---------- */
+let ac=null,master=null;
+function audio(){if(!ac){try{ac=new (window.AudioContext||window.webkitAudioContext)();master=ac.createGain();master.gain.value=.7;const c=ac.createDynamicsCompressor();master.connect(c);c.connect(ac.destination);wind()}catch(e){}}if(ac&&ac.state==='suspended')ac.resume();return ac}
+function noiseBuf(sec){const b=ac.createBuffer(1,ac.sampleRate*sec,ac.sampleRate),d=b.getChannelData(0);for(let i=0;i<d.length;i++)d[i]=Math.random()*2-1;return b}
+function env(g,t,a,peak,d){g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(peak,t+a);g.gain.exponentialRampToValueAtTime(.0001,t+a+d)}
+function tone(f,t,d,peak,type='sine'){const o=ac.createOscillator(),g=ac.createGain();o.type=type;o.frequency.value=f;env(g,t,.008,peak,d);o.connect(g);g.connect(master);o.start(t);o.stop(t+d+.1)}
+function bell(f,t,peak=.22){[1,2.76,5.4,8.93].forEach((m,i)=>tone(f*m,t,2.4/(i+1),peak/(i*1.8+1)))}
+const SFX={
+ knock(){if(!S.sound||!audio())return;const t=ac.currentTime;[0,.16].forEach(o=>{tone(190,t+o,.12,.5,'triangle');tone(95,t+o,.18,.35)})},
+ slide(){if(!S.sound||!audio())return;const t=ac.currentTime,n=ac.createBufferSource(),f=ac.createBiquadFilter(),g=ac.createGain();n.buffer=noiseBuf(1.4);f.type='bandpass';f.Q.value=.8;f.frequency.setValueAtTime(500,t);f.frequency.linearRampToValueAtTime(1600,t+1.1);env(g,t,.15,.35,1.1);n.connect(f);f.connect(g);g.connect(master);n.start(t)},
+ yes(){if(!S.sound||!audio())return;const t=ac.currentTime;[523.25,659.25,783.99,1046.5].forEach((f,i)=>bell(f,t+.55+i*.12,.16))},
+ no(){if(!S.sound||!audio())return;const t=ac.currentTime;tone(330,t,.25,.18,'triangle');tone(262,t+.18,.35,.18,'triangle')},
+ off(){if(!S.sound||!audio())return;const t=ac.currentTime;tone(1800,t,.03,.15,'square');tone(220,t+.04,.6,.12)},
+ night(){if(!S.sound||!audio())return;const t=ac.currentTime;[392,329.63,293.66,261.63,196].forEach((f,i)=>bell(f,t+i*.42,.18))}
+};
+function wind(){const n=ac.createBufferSource(),f=ac.createBiquadFilter(),g=ac.createGain(),l=ac.createOscillator(),lg=ac.createGain();n.buffer=noiseBuf(4);n.loop=true;f.type='lowpass';f.frequency.value=380;g.gain.value=.035;l.frequency.value=.07;lg.gain.value=.02;l.connect(lg);lg.connect(g.gain);n.connect(f);f.connect(g);g.connect(master);n.start();l.start()}
+
+/* ---------- voice: the Learning Hub's American voice (Kokoro af_heart) from /voice/, the tablet voice for anything missing ---------- */
+const VBASE='../voice/';let VIDX=null,vip=null;const PACKS=new Map();let vtok=0,vsrc=null;
+const vkey=t=>{t=String(t||'').trim();if(/^[A-Za-z][.!]?$/.test(t))return 'letter:'+t[0].toUpperCase();return t.replace(/[\u2018\u2019\u02BC`]/g,"'").replace(/[\u201C\u201D"]/g,'').toLowerCase().replace(/[^a-z0-9'?]+/g,' ').replace(/\s+\?/g,'?').replace(/\s+/g,' ').trim()};
+function vindex(){if(!vip)vip=fetch(VBASE+'index.json',{cache:'no-cache'}).then(r=>r.ok?r.json():null).then(j=>(VIDX=j&&j.lines?j:null)).catch(()=>null);return vip}
+vindex();
+function vpack(i){if(!PACKS.has(i))PACKS.set(i,fetch(VBASE+VIDX.packs[i]).then(r=>r.arrayBuffer()).then(b=>new Promise((ok,no)=>audio().decodeAudioData(b,ok,no))).catch(()=>null));return PACKS.get(i)}
+let voice=null;
+function pickVoice(){try{const vs=speechSynthesis.getVoices().filter(v=>/en-US/i.test(v.lang));voice=vs.find(v=>/Aria|Jenny|Samantha|Google US/i.test(v.name))||vs[0]||null}catch(e){}}
+try{pickVoice();speechSynthesis.onvoiceschanged=pickVoice}catch(e){}
+function tablet(t){return new Promise(ok=>{try{const u=new SpeechSynthesisUtterance(t);if(voice)u.voice=voice;u.lang='en-US';u.rate=.88;u.onend=ok;u.onerror=ok;speechSynthesis.speak(u);setTimeout(ok,6000)}catch(e){ok()}})}
+async function one(t,my){
+  await vindex();const L=VIDX&&VIDX.lines[vkey(t)];
+  if(L&&audio()){const buf=await Promise.race([vpack(L[0]),new Promise(r=>setTimeout(()=>r(null),6000))]);
+    if(my!==vtok)return;
+    if(buf){return new Promise(ok=>{const src=ac.createBufferSource(),g=ac.createGain();src.buffer=buf;g.gain.value=1.15;src.connect(g);g.connect(master);
+      const st=Math.max(0,(L[1]-80)/1000),du=(L[2]+200)/1000;src.onended=ok;vsrc=src;src.start(0,st,du)})}}
+  if(my!==vtok)return;return tablet(t)}
+function stopVoice(){vtok++;try{vsrc&&vsrc.stop()}catch(e){}vsrc=null;try{speechSynthesis.cancel()}catch(e){}}
+/** say one line or several in a row (each a separate clip) */
+function speak(t,delay=0){if(!S.sound)return Promise.resolve();stopVoice();const my=vtok,list=[].concat(t);
+  return new Promise(r=>setTimeout(r,delay)).then(async()=>{for(const x of list){if(my!==vtok)return;await one(x,my);await new Promise(r=>setTimeout(r,180))}})}
+
+/* ---------- Tsunagi ---------- */
+let sayT=0;
+function tsu(en,ja,ms=5200){say.innerHTML=en+(S.jp&&ja?`<small>${ja}</small>`:'');say.classList.remove('hide');clearTimeout(sayT);if(ms)sayT=setTimeout(()=>say.classList.add('hide'),ms)}
+function cheer(){const t=$('#tsu');t.classList.remove('cheer');void t.offsetWidth;t.classList.add('cheer')}
+
+/* ---------- windows on the street ---------- */
+function fit(box,v){ /* make the clip's room fill the window */
+  const bw=box.clientWidth,bh=box.clientHeight,iw=(IN.x1-IN.x0)*1280,ih=(IN.y1-IN.y0)*720,s=Math.max(bw/iw,bh/ih)*1.04;
+  Object.assign(v.style,{width:1280*s+'px',height:720*s+'px',left:bw/2-(IN.x0+IN.x1)/2*1280*s+'px',top:bh/2-(IN.y0+IN.y1)/2*720*s+'px'})}
+W.forEach((w,i)=>{
+  const b=document.createElement('button');b.className='win';b.dataset.i=i;b.setAttribute('aria-label',`Window ${i+1}`);
+  Object.assign(b.style,{left:w.x+'%',top:w.y+'%',width:w.w+'%',height:w.h+'%'});
+  b.innerHTML=`<video class="sh" src="m/${w.id}.mp4" muted loop playsinline autoplay preload="auto"></video><video class="col" muted loop playsinline preload="none"></video><span class="glow"></span><span class="dark"></span><span class="zz">z z</span>`;
+  b.addEventListener('click',()=>tap(i));wins.append(b);w.el=b;
+  const sh=b.querySelector('.sh');sh.playbackRate=.9;sh.currentTime=Math.random()*6;
+});
+document.querySelector('#dots').innerHTML=W.map(()=>'<i></i>').join('');
+function layout(){W.forEach(w=>w.el.querySelectorAll('video').forEach(v=>fit(w.el,v)))}
+new ResizeObserver(layout).observe(stage);
+function dots(){[...document.querySelectorAll('#dots i')].forEach((d,i)=>{d.className=S.out.has(i)?'out':S.found.has(i)?'on':''})}
+
+/* ---------- the paper screen: lamplit shoji with a live shadow ---------- */
+const mask=document.createElement('video');mask.muted=true;mask.loop=true;mask.playsInline=true;
+const off=document.createElement('canvas'),ox=off.getContext('2d'),cl=$('#cl'),cr=$('#cr'),lx=cl.getContext('2d'),rx=cr.getContext('2d');
+const fib=document.createElement('canvas');fib.width=fib.height=256;{const f=fib.getContext('2d'),d=f.createImageData(256,256);for(let i=0;i<d.data.length;i+=4){const n=200+Math.random()*55;d.data[i]=d.data[i+1]=d.data[i+2]=n;d.data[i+3]=255}f.putImageData(d,0,0)}
+let raf=0,t0=0;
+function sizeDoors(){const r=cl.getBoundingClientRect(),dpr=Math.min(2,devicePixelRatio||1);[cl,cr].forEach(c=>{c.width=Math.max(2,r.width*dpr);c.height=Math.max(2,r.height*dpr)});off.width=cl.width*2;off.height=cl.height}
+function paint(t,bare){
+  const w=off.width,h=off.height,c=ox;if(!w)return;
+  c.globalCompositeOperation='source-over';c.filter='none';c.globalAlpha=1;
+  const flick=.96+.04*Math.sin(t/180)+.02*Math.sin(t/53);
+  const g=c.createRadialGradient(w*.5,h*.22,h*.05,w*.5,h*.45,h*.95);g.addColorStop(0,`rgba(255,240,200,${flick})`);g.addColorStop(.45,'#ffc979');g.addColorStop(1,'#b8682c');
+  c.fillStyle=g;c.fillRect(0,0,w,h);
+  c.globalCompositeOperation='multiply';c.globalAlpha=.16;c.fillStyle=c.createPattern(fib,'repeat');c.fillRect(0,0,w,h);
+  if(!bare&&mask.readyState>=2){const mw=mask.videoWidth,mh=mask.videoHeight,sway=Math.sin(t/900)*w*.004;
+    c.globalAlpha=.8;c.filter=`blur(${Math.max(2,w*.006)}px)`;
+    c.drawImage(mask,IN.x0*mw,IN.y0*mh,(IN.x1-IN.x0)*mw,(IN.y1-IN.y0)*mh,w*.015+sway,h*.012,w*1.02,h*1.02);c.filter='none'}
+  c.globalCompositeOperation='source-over';c.globalAlpha=1;
+  const lw=Math.max(2,w*.007),cols=6,rows=5;c.strokeStyle='rgba(92,56,26,.9)';c.lineWidth=lw;c.beginPath();
+  for(let i=1;i<cols;i++){const x=w*i/cols;c.moveTo(x,0);c.lineTo(x,h)}for(let j=1;j<rows;j++){const y=h*j/rows;c.moveTo(0,y);c.lineTo(w,y)}c.stroke();
+  c.lineWidth=w*.022;c.strokeStyle='#4a2b12';c.strokeRect(0,0,w/2,h);c.strokeRect(w/2,0,w/2,h);
+  lx.drawImage(off,0,0,w/2,h,0,0,cl.width,cl.height);rx.drawImage(off,w/2,0,w/2,h,0,0,cr.width,cr.height)}
+function loop(t){paint(t);if(!frame.classList.contains('opened'))raf=requestAnimationFrame(loop)}
+
+/* ---------- open a window ---------- */
+function tap(i){
+  audio();const w=W[i];
+  if(S.night){ if(!S.found.has(i)||S.out.has(i))return; goodnight(i);return }
+  S.cur=i;SFX.knock();
+  stage.style.transformOrigin=`${w.x+w.w/2}% ${w.y+w.h/2}%`;stage.style.transform='scale(2.4)';stage.classList.add('zoom');
+  vid.src=`v/${w.id}.mp4`;vid.poster=`p/${w.id}.jpg`;vid.play().catch(()=>{});
+  mask.src=`m/${w.id}.mp4`;mask.play().catch(()=>{});
+  frame.classList.remove('opened','peeking');
+  const solved=S.found.has(i)||S.mode==='open';
+  setTimeout(()=>{$('#peek').classList.add('open');sizeDoors();cancelAnimationFrame(raf);raf=requestAnimationFrame(loop);
+    if(solved)setTimeout(()=>reveal(true),450);else ask()},380);
+}
+function ask(){
+  const w=W[S.cur];
+  let h=`<div class="q"><span>${Q(w)}${S.jp?`<small>なにをしているかな？</small>`:''}</span><button class="say" id="sq" aria-label="Say it again"><svg viewBox="0 0 24 24"><path d="M4 9h4l5-4v14l-5-4H4zM16.5 8.5a5 5 0 0 1 0 7"/></svg></button></div>`;
+  if(S.mode==='choices'){const others=W.filter(o=>o!==w).sort(()=>Math.random()-.5).slice(0,2).map(o=>o.v);
+    const opts=[w.v,...others].sort(()=>Math.random()-.5);
+    h+=`<div class="chips">${opts.map(o=>`<button class="chip" data-v="${o}">${o}</button>`).join('')}</div>`}
+  h+=`<div class="chips"><button class="act" id="hold">Hold to peek</button>${S.mode==='shadow'?'<button class="act main" id="op">Open the screen</button>':''}</div>`;
+  cap.innerHTML=h;speak(Q(w),700);
+  $('#sq').onclick=()=>speak(Q(w));
+  cap.querySelectorAll('.chip').forEach(b=>b.onclick=()=>guess(b));
+  const hold=$('#hold'),on=e=>{e.preventDefault();frame.classList.add('peeking')},offp=()=>frame.classList.remove('peeking');
+  hold.addEventListener('pointerdown',on);['pointerup','pointerleave','pointercancel'].forEach(ev=>hold.addEventListener(ev,offp));
+  if($('#op'))$('#op').onclick=()=>reveal(false);
+}
+function guess(b){
+  const w=W[S.cur],v=b.dataset.v;cap.querySelectorAll('.chip').forEach(c=>c.disabled=true);
+  if(v===w.v){b.classList.add('yes');speak([YN(w,v),YES(w)]).then(()=>{if(S.cur===null)return;reveal(false,true);speak(w.full,700)})}
+  else speak([YN(w,v),NO(w)]).then(()=>{if(S.cur===null)return;SFX.no();b.classList.add('no');cap.querySelectorAll('.chip').forEach(c=>c.disabled=false);frame.classList.remove('shake');void frame.offsetWidth;frame.classList.add('shake')});
+}
+function reveal(quiet,spoken){
+  const i=S.cur,w=W[i];cancelAnimationFrame(raf);paint(performance.now(),true);SFX.slide();frame.classList.add('opened');
+  if(!quiet){SFX.yes();burst();cheer()}
+  const verb=w.full.replace(w.v.split(' ')[0],`<em>${w.v.split(' ')[0]}</em>`);
+  cap.innerHTML=`<div class="q"><span>${verb}${S.jp?`<small>${w.ja}</small>`:''}</span><button class="say" id="sa" aria-label="Say it again"><svg viewBox="0 0 24 24"><path d="M4 9h4l5-4v14l-5-4H4zM16.5 8.5a5 5 0 0 1 0 7"/></svg></button></div><div class="chips"><button class="act main" id="back">Back to the street</button></div>`;
+  if(!spoken)speak(w.full,quiet?300:900);
+  $('#sa').onclick=()=>speak(w.full);$('#back').onclick=close;
+  if(!S.found.has(i)){S.found.add(i);const el=w.el,c=el.querySelector('.col');c.src=`s/${w.id}.mp4`;c.preload='auto';c.play().catch(()=>{});el.classList.add('done');dots()}
+}
+function burst(){const r=frame.getBoundingClientRect();for(let k=0;k<26;k++){const s=document.createElement('i');s.className='spark';s.style.left=r.width*.5+'px';s.style.top=r.height*.45+'px';const a=Math.random()*6.28,d=80+Math.random()*r.width*.35;s.style.setProperty('--x',Math.cos(a)*d+'px');s.style.setProperty('--y',Math.sin(a)*d+'px');frame.append(s);setTimeout(()=>s.remove(),1300)}}
+function close(){
+  $('#peek').classList.remove('open');cancelAnimationFrame(raf);stage.style.transform='';stage.classList.remove('zoom');
+  setTimeout(()=>{vid.pause();mask.pause()},600);try{stopVoice()}catch(e){}
+  S.cur=null;
+  if(S.found.size===W.length&&!S.night)setTimeout(bedtime,1100);
+  else if(S.found.size)tsu(`${S.found.size} of ${W.length} windows! Tap another one.`,`あと ${W.length-S.found.size} こ！`,3600);
+}
+
+/* ---------- good night ---------- */
+function bedtime(){S.night=true;W.forEach(w=>w.el.classList.add('ready'));tsu("It's ten o'clock. Time for bed! Tap a window and say good night.","10時だよ。ねる時間！まどをタップして Good night!",0);speak(TS[2],200);cheer()}
+function goodnight(i){const w=W[i],who=w.name;S.out.add(i);w.el.classList.remove('ready');w.el.classList.add('out');SFX.off();speak(`Good night, ${who}!`);
+  tsu(`Good night, ${who}!`,'おやすみ！',2600);dots();setTimeout(()=>{const c=w.el.querySelector('.col');c.pause()},1500);
+  if(S.out.size===W.length)setTimeout(finale,1600)}
+function finale(){SFX.night();tsu('Good night, Window Town!','おやすみ、まどの町！',0);speak(TS[3],600);cheer();for(let k=0;k<14;k++)lantern(k*380);setTimeout(()=>$('#again').style.display='block',3200)}
+$('#again').onclick=()=>{S.found.clear();S.out.clear();S.night=false;W.forEach(w=>{w.el.classList.remove('done','out','ready');const c=w.el.querySelector('.col');c.pause();c.removeAttribute('src')});$('#again').style.display='none';dots();tsu('Tap a window. Look at the shadow!','まどをタップしてね。',4200)};
+
+/* ---------- snow and lanterns ---------- */
+const sn=$('#snow'),sx=sn.getContext('2d');let flakes=[];
+function snowSize(){const r=sn.getBoundingClientRect(),d=Math.min(2,devicePixelRatio||1);sn.width=r.width*d;sn.height=r.height*d;flakes=Array.from({length:Math.round(r.width/9)},()=>({x:Math.random(),y:Math.random(),r:.6+Math.random()*2.2,s:.0006+Math.random()*.0012,p:Math.random()*6}))}
+new ResizeObserver(snowSize).observe(stage);
+const still=matchMedia('(prefers-reduced-motion: reduce)').matches;
+function snow(t){const w=sn.width,h=sn.height,d=w/1000;sx.clearRect(0,0,w,h);sx.fillStyle='rgba(255,255,255,.85)';
+  for(const f of flakes){if(!still){f.y+=f.s;f.x+=Math.sin(t/1400+f.p)*.0004;if(f.y>1.02){f.y=-.02;f.x=Math.random()}}sx.beginPath();sx.arc(f.x*w,f.y*h,f.r*d*1.2,0,6.29);sx.fill()}
+  requestAnimationFrame(snow)}
+requestAnimationFrame(snow);
+function lantern(delay){setTimeout(()=>{const l=document.createElement('i');l.className='lan';l.style.left=(18+Math.random()*64)+'%';l.style.top=(28+Math.random()*10)+'%';l.style.setProperty('--dx',(Math.random()*8-4)+'vw');l.style.animationDuration=(9+Math.random()*6)+'s';stage.append(l);setTimeout(()=>l.remove(),16000)},delay)}
+setInterval(()=>{if(!document.hidden&&!still)lantern(0)},6500);lantern(500);
+
+/* ---------- controls ---------- */
+function syncBar(){document.querySelectorAll('.seg button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.mode===S.mode));$('#jp').setAttribute('aria-pressed',S.jp);$('#snd').setAttribute('aria-pressed',S.sound)}
+document.querySelectorAll('.seg button').forEach(b=>b.onclick=()=>{S.mode=b.dataset.mode;save();syncBar()});
+$('#jp').onclick=()=>{S.jp=!S.jp;save();syncBar()};
+$('#snd').onclick=()=>{S.sound=!S.sound;save();syncBar();if(!S.sound)stopVoice();audio();if(master)master.gain.value=S.sound?.7:0};
+$('#fs').onclick=()=>{try{document.fullscreenElement?document.exitFullscreen():document.documentElement.requestFullscreen().catch(()=>{})}catch(e){}};
+$('#x').onclick=close;
+$('#peek').addEventListener('click',e=>{if(e.target.id==='peek')close()});
+addEventListener('keydown',e=>{if(e.key==='Escape'&&S.cur!==null)close()});
+addEventListener('resize',()=>{if(S.cur!==null)sizeDoors()});
+$('#tsu').onclick=()=>{audio();if(S.night)tsu('Tap a window and say good night!','まどをタップしておやすみ！');else{const left=W.length-S.found.size;tsu(left?'Tap a window. Look at the shadow. What is he doing?':'All done!','まどをタップしてね。かげを見て！');speak(left?TS[1]:TS[4])};cheer()};
+syncBar();dots();
+setTimeout(()=>tsu(TS[0],'まどをタップしてね。かげを見て！',6000),900);
+addEventListener('pointerdown',function first(){removeEventListener('pointerdown',first);audio()},{once:true});
+}
+</script>
+</body>
+</html>
