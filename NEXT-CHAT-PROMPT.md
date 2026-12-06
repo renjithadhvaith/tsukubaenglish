@@ -1,3 +1,5 @@
+> 📒 **Start with `docs/HUB-RECORD.md`**: map of all records, how changes go live, all audio/voice essentials, the rules, and every change by date.
+
 # 📋 Prompt for the next Claude chat (copy-paste the part between the lines)
 
 ---------------------------------------------------------------

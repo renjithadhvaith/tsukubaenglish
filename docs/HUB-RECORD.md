@@ -1,0 +1,1431 @@
+# 📒 Learning Hub record — one place for everything
+
+**For Renjith and for any AI working on this repo: read this file first.** It says where every other record is,
+how a change reaches the live app, everything about sound and voice in one section, the rules that must not be
+broken, and (at the bottom) a dated list of **every change ever made** to the Hub.
+
+- Live app: https://tsukubaenglish.lovable.app (Lovable). Repo: `renjithadhvaith/tsukubaenglish`, branch `main`.
+- Keep it up to date: add a line to the right section when a rule or a process changes, and run
+  `node scripts/hub-record.mjs` to refresh the change log at the bottom (needs the full git history:
+  `git fetch --unshallow` or a full clone).
+
+---
+
+## 1. Where the other records are
+
+| File | What is in it |
+|---|---|
+| `docs/HUB-RECORD.md` | **this file**: map, processes, audio essentials, rules, full change log |
+| `NEXT-CHAT-PROMPT.md` | the prompt to start the next AI chat ("our database") |
+| `NEXT-CHAT-PROMPT-ADD.md` | long hand-off notes, feature by feature (Blunder Radar, cinema, theatre…) |
+| `VOICE-PRONUNCIATION.md` | how the American voice is made to say things right (pronounce.ts rules, redo, short words) |
+| `CRITTER-SOUNDS.md` | the 186 tap-to-hear character sounds and how to change them |
+| `docs/PICTURE-STYLE-GUIDE.md` | the three picture families (emoji / drawings / 3D clay) and their style specs |
+| `docs/PRONUNCIATION-STUDIO.md`, `docs/hidden-english-audio-production-list.md` | pronunciation section, Hidden English audio list |
+| `public/tsunagi/poses/README.md` | Tsunagi's poses: where they came from, the L-nose fix, new poses |
+| `QUIZ-PICTURE-AUDIT.md` | the quiz picture audit |
+| `AGENTS.md` | hard rules for any AI (Lovable sync, no force push, client rules) |
+| Claude project "VS CODE" → `claude/*.md` | Claude's own hand-offs (window-town, tsunagi-arena, kakashi-film, game-cinema…) |
+
+---
+
+## 2. How a change reaches the live app
+
+1. Code goes to GitHub `main` (upload in the browser, or a push). **Never force-push or rewrite pushed history**
+   (Lovable keeps its own copy of the history).
+2. Lovable syncs `main` by itself within a minute (the commit shows in the Lovable chat panel).
+3. In Lovable: **Publish → Publish changes**. The update takes about 3–6 minutes ("Updating…"), then the live site
+   has it. No Lovable AI prompt is needed (saves credits).
+4. Netlify (`.github/workflows/deploy.yml`) deploys **only when started by hand** ("Deploy to Netlify"), so a push
+   does not spend Netlify credits. The backend is Renjith's own Supabase project.
+5. GitHub Actions on push: only **Voice list repair** (when `public/voice/**` changes, ~1 min). CI is manual.
+
+Checks before pushing (in a clone):
+- `npm install --no-save --no-package-lock` (the `bun.lock` points at Lovable's private npm cache, which an
+  outside machine cannot reach; this installs from npm without touching the lock file).
+- `npx vitest run <the tests near what you changed>`, `npx tsc --noEmit` (no NEW errors), `npx vite build`.
+- Pages: check in a real browser (Chromium/Playwright) at TV size and 390 px phone size.
+
+---
+
+## 3. 🔊 Audio essentials (everything about sound, in one place)
+
+### 3.1 The American voice (the one voice of the app)
+- **Voice**: Kokoro-82M, voice `af_heart` (Apache-2.0), made in Google Colab. Default everywhere, including the
+  Fun Zone, with a teacher voice switch (🎙️ American ↔ 📱 tablet voice). The "Mr. Renjith" voice pack was removed in v28.
+- **Files**: `public/voice/index.json` + `public/voice/<pack>-<hash>.mp3` (287 packs, 9,094 lines on 6 Dec 2026),
+  `public/voice/trims.json` (ms to skip at the start of a clip: a click left by the carrier word "Next."; made by
+  `scripts/voice-trims.py`), `public/voice/phonics/*.mp3` (letter sounds).
+- **index.json**: `{ v, voice, made, packs: [file names], lines: { key: [packIndex, startMs, durMs, words?] } }`;
+  `words` = flat triples `[start, end, stress]` in ms from the clip start (stress −1 = weak word) for karaoke highlighting.
+- **The key**: `vkey(visible text)` in `src/arcade/lib/voicepack.ts` — lower case, curly quotes straightened, every
+  character except letters, digits, `'` and `?` becomes a space ("Yes, she is!" → `yes she is`). A single letter → `letter:A`.
+- **Playing**: `say()` in `src/arcade/lib/speech.ts` → `vpPlay` (voicepack.ts): plays 80 ms before and 120 ms after
+  the clip, keeps at most 4 decoded packs in memory, rate is locked to 1.0. A missing line, pack or any error → the
+  tablet's en-US voice. While a word is spoken, speech.ts sends `ua-speech`, so game music ducks and interface
+  sounds wait (pronunciation is never interrupted).
+- **Pages outside React** (e.g. `public/windowtown/index.html`) read the same `../voice/index.json` and packs with a
+  small copy of the player (same `vkey`, same 80/200 ms padding), tablet voice for anything missing.
+
+### 3.2 Making new voice lines (the whole route, as done for Window Town on 6 Dec 2026)
+1. **List the lines** with a script: `bun scripts/voice-<feature>.ts <out.tsv>` (they read the lines from the
+   game's own data, so nothing is missed, and skip lines the pack already has). Row = `key ⇥ pack ⇥ visible ⇥ speech`
+   (`voiceRow()` in `src/arcade/lib/pronounce.ts`).
+2. **Put the TSV where Colab can fetch it**: `scripts/colab/voice-batches/<name>.tsv`, push to `main`.
+   ⚠️ Do not name it `voice-lines-*.tsv`: `.gitignore` drops those.
+3. **Open the notebook fresh from the repo** (old copies undo pronunciation fixes):
+   `https://colab.research.google.com/github/renjithadhvaith/tsukubaenglish/blob/main/scripts/colab/Learning_Hub_Voices.ipynb`
+   Runtime → T4 GPU. Run: Step 1 (keep ONLY_NEW_LINES and SHORT_LINE_FIX on) → the `%%writefile` cell → Step 2
+   (install, ~2 min) → Step 6 with **LINES_URL** = the raw.githubusercontent.com link of the TSV → Step 6b (shows each
+   pronunciation fix with its phonemes; saves nothing) → Step 7 (82 lines ≈ 40 s on a T4).
+   Step 6c mounts Google Drive (needs an "Allow"); to skip it, run a cell `OUT='/content/out'; import os; os.makedirs(OUT, exist_ok=True)` instead.
+4. **Getting the zip out**: in the Claude desktop app's browser pane, Colab's own downloads (notebook and Files
+   panel) are blocked. Serve `/content` from the runtime instead: a cell
+   `subprocess.Popen(['python3','-m','http.server','8000','--directory','/content'])` +
+   `print(eval_js('google.colab.kernel.proxyPort(8000)'))`, open that link, and save the zip from that page.
+5. **Merge** into `public/voice/`: copy the new `<pack>.mp3` files, append their names to `packs`, and add each new
+   line with its pack number shifted by the old pack count (never overwrite an existing key). Run the voice script
+   again: it must say "0 to record".
+6. Push. **Voice list repair** (`scripts/voice-merge.mjs`, Action) then re-merges all versions of the list and
+   commits "🎙️ Voice list repair" — normal, expected.
+
+### 3.3 Pronunciation (what Kokoro reads)
+- Visible text never changes for the voice; `toSpeech()` in `pronounce.ts` makes the speech text; the clip is still
+  found by the visible text. Details: `VOICE-PRONUNCIATION.md`.
+- Misaki inline phonemes work: `[word](/phonemes/)` (one word stays one word, so highlighting still fits).
+  Japanese names in Window Town: Yui `jˈui`, Sota `sˈOtə`, Tama `tˈɑmə`, Gama `ɡˈɑmə`, Pochi `pˈOʧi`, Pon `pˈɔn`.
+- 1–3-word lines are made inside a carrier ("Next. <line>") and cut (SHORT_LINE_FIX); `WORD_PHONEMES` fixes
+  live/read; remake old lines with `bun scripts/voice-redo.ts` + REDO_UPLOADED. Never tick START_OVER.
+
+### 3.4 Sound effects and music
+- `src/arcade/lib/sfx.ts`: interface + learning sounds, teacher switch 🎻 Classic (default) / ✨ Premium (soft keys,
+  guard times, voice first). Game sounds (boom, croak, splash…) are the same in both.
+- `src/arcade/lib/critters.ts` + `public/sfx/critters/` (186 clips): word → character sound (`CRITTER-SOUNDS.md`).
+- `src/arcade/games/gamemusic.tsx`: a live Web Audio band for every game (no files), starts after the first tap,
+  pauses when the tab is hidden, ducks for speech. Games with their own sound are in `OWN_MUSIC`
+  (beat, ibaraki, blockquest, recrev, lanterns, arena, windowtown).
+- Own-sound pages: Sky Lantern Night (pentatonic bell lanterns), Kakashi film (scored from its own schedule),
+  Window Town (knock, shoji slide, bells, soft wind, light-off click — all Web Audio in the page).
+- Phonics letter sounds: `public/voice/phonics/` (cut by `scripts/phonics_cut*.py`).
+
+### 3.5 Sound rules (Renjith's decisions)
+- American voice by default everywhere; the tablet voice only as a fallback or a teacher choice.
+- Voice first: pronunciation is never interrupted; music and interface sounds duck or wait.
+- Sound starts only after the first tap (tablet autoplay rules); teacher volume and a classroom quiet mode exist.
+- Tsunagi reacts to success only (3 / 5 / 10 in a row), never to wrong answers.
+
+### 3.6 Voice scripts (scripts/)
+`voice-arena.ts` · `voice-audit.ts` · `voice-dec2026.ts` · `voice-kakashi.ts` · `voice-matchcut.ts` ·
+`voice-numberworld.ts` · `voice-planet.ts` · `voice-redo.ts` · `voice-redo-onsets.ts` · `voice-short.ts` ·
+`voice-skylantern.ts` · `voice-trucks.ts` · `voice-tsunagi.ts` · `voice-windowtown.ts` · `voice-merge.mjs` (Action) ·
+`voice-trims.py` · notebook `scripts/colab/Learning_Hub_Voices.ipynb` · line batches `scripts/colab/voice-batches/`.
+
+---
+
+## 4. Pictures and Tsunagi (rules)
+- Tsunagi (she) is Renjith's clay mascot. Her pictures are **never redrawn, mirrored or stretched**; every part
+  (body, L-shaped nose, chest badge) is baked into the picture, nothing laid over it at run time. No AI-generated
+  Tsunagi in videos (Window Town uses her clay picture).
+- Poses: `public/tsunagi/poses/<id>.webp` + `src/arcade/data/tsunagiPoses.ts` (67 poses; 114-thinking-chin added
+  6 Dec 2026). Her colour may follow the app skin.
+- Three picture families, never mixed on one screen: 😀 Emoji / ✏️ Drawings / 🧊 3D clay (`docs/PICTURE-STYLE-GUIDE.md`).
+- Skins: Light, Dark, Sunny Town, Snowy Town, Deep Space, Starry Night, Desert Planet; text readable on every skin.
+- Keep the current interface (Home layout, grade cards, Fredoka, palette, navigation); new ideas are enhancements.
+
+## 5. Other standing decisions
+- Teacher code: 6 digits, cloud locks (Supabase); students see only open grades/units; code-only student sign-in.
+- Grade/unit pickers: carousel by default, grid switch. Full-screen games show only the game and its controls.
+- Share links (not the whole site) for other teachers; the Lovable site is "anyone with the link".
+- Deploy in batches (one Publish for many changes); Netlify by hand only.
+
+## 6. Recent features worth knowing
+- **🪟 Window Town** (6 Dec 2026, Fun Zone): street + 9 window clips made in Google Flow (Nano Banana 2.1 picture;
+  Omni 1.2 Flash 8 s clips, Frames mode with the same picture as start AND end frame → seamless loop; 24 credits a
+  clip, pictures free). Shadows = rembg u2net masks of each clip (crop the room first; the bath needed a tighter crop).
+  Page: `public/windowtown/` (index.html + v/ s/ m/ p/ street.jpg tsunagi.png); 87 voice lines. Flow downloads take
+  1–2 min to prepare and are cancelled if you leave the page; right-click a tile → Download works.
+- **🎞️ Welcome gate photo slider** (6 Dec 2026, evening): every photo of the word stays mounted and only crossfades
+  (class `is-on`); the multiply blend is on one wrapper; ready photos and the 3 s hold belong to one word. This ended
+  the flicker (earlier: rebuilt `<img>` every 1.3 s, blend switch on the outgoing photo, a class flip 0.38 s after
+  each cut, and a jump when a late photo finished loading). Heading "Renjith's Learning Hub", subheading
+  "English activities and games for Tsukuba classrooms".
+
+---
+
+## 7. Every change, by date (newest first)
+
+<!-- LOG:START — made by scripts/hub-record.mjs; do not edit by hand -->
+
+_1185 changes from 2026-10-16 to 2026-12-06. Each line = commit id + its title; `git show <id>` shows the full note and the files._
+
+### 2026-12-06 (27)
+- `9d2ea45` 🎞️ Welcome gate: flicker-free photo slider; 🧸 pose 114 thinking-chin; 🪟 Window Town: small thinking Tsunagi
+- `cf08338` 🎞️ Welcome gate: heading back to Renjith’s Learning Hub; subheading 'English activities and games for Tsukuba classrooms'
+- `56e4905` 🎞️ Welcome gate: stop the photo flicker; title 'English Activities and Games'
+- `e14579b` 🎙️ Voice list repair: merge all voice lines
+- `8416f5d` 🪟 Window Town in the Fun Zone (Google Flow street + 9 window clips, shadow play, Kokoro voice)
+- `a5aabb5` 🪟 Window Town: voice lines for the American voice (82 new lines)
+- `32c72ff` ⚔️ Tsunagi Arena: 2 big choices by default, bigger pictures, smaller text, shorter stage
+- `efa3fa6` ⚔️ Arena test: the game bar player steps aside for the arena's own music
+- `d015430` ⚔️ Tsunagi Arena: phone layout + its own soundtrack
+- `1db2846` 🎙️ Voice list repair: merge all voice lines
+- `423d5bc` 🎙️ Tsunagi Arena voices: 16 Kokoro lines (names, K.O.!, win lines)
+- `ede68df` 🎙️ Tsunagi Arena voice lines (16) for the Colab voice notebook
+- `5fcac15` ⚔️ Tsunagi Arena: Renjith's chibi animal-ninja fighters + select cards + voice calls
+- `8e58a54` ⚔️ Tsunagi Arena: two-player word battle (Fun tab)
+- `da7ad7c` 🔄 Spark refresh: teacher button shows a prompt to add new papers/questions
+- `45aa642` 🌐 Question Spark: Live mode — real recent Stack Exchange questions
+- `a997e98` 💬 Question Spark: teacher-only card — English puzzle + article prompt
+- `5c56556` 🔬 Research Spark: teacher-only card — random real paper + ready Claude prompt
+- `05d307c` Sky Lantern: back to the soft painted Milky Way (Gaia map off by default)
+- `217f20a` Sky Lantern: Milky Way mix, tilt button fix, deeper parallax; phone carousel ghosting fix
+- `32671f4` Sky Lantern: the stories are spoken, and the real Milky Way from ESA's Gaia survey
+- `62b2e27` Milky Way script: ask Gaia in four quarters (the archive answers at most 50,000 rows)
+- `563f949` Sky Lantern: the lantern thread leaves with its lanterns; voice list for the stories; Gaia Milky Way script
+- `689ea81` Sky Lantern: dusk and dawn, a truly full screen, tonight's real sky over Tsukuba, tilt to look around
+- `84e399f` Sky Lantern: tap the town for a word with tappable letter sounds; 8 new letter sounds; 35 more pictures
+- `d0b2952` Sky Lantern: pictures that meet, and 50 more word pictures
+- `1a2d780` Sky Lantern: 70+ new word pictures, clearer Tsunagi constellation, letter sounds off, one moon; light theme by default; iPad keeps the American voice
+
+### 2026-12-05 (29)
+- `8989987` 🎙️ Voice list repair: merge all voice lines
+- `0432433` Voices: fix 'mask' (d-mask) and restore all click trims; Sky Lantern: one voice at a time, varied praise
+- `d62e29c` Sky Lantern Night: Tsunagi visits as a constellation
+- `c9df009` Sky Lantern Night in the Learning Hub (Sounds tab)
+- `9838726` Phonics sounds: 17 single letter sounds in the American voice
+- `e81ac8c` phonics_sounds v2: cut every sound at edges found in the audio
+- `a9c8c27` Colab: phonics_sounds.py — single letter sounds in the American voice
+- `73d2722` Share links v2: up to end of term, who-is-it-for name, open count, QR code
+- `57d3775` Remove the unused 360° viewer and its 14 picture strips (about 1.8 MB)
+- `33ce001` Truck Garage: remove the 360° view; Color Garage: Monster Truck is orange
+- `5bb5733` 🎙️ Voice list repair: merge all voice lines
+- `70c3870` Voice: the 9 'Tap GO!' truck lines, remade as 'Tap go!' (Whisper: 9/9 exact)
+- `e37b23f` 🎙️ Voice list repair: merge all voice lines
+- `412648e` American voice for the truck games: 199 Whisper-checked clips
+- `284c836` Truck Garage: 360° turntable view for every vehicle
+- `7906fd7` voice_check: run Whisper on the CPU (Colab CUDA libs mismatch)
+- `7cd4a58` Colab: voice_check.py — Whisper listens to every new clip and flags any that differ from their line
+- `b5c0c37` Vehicle 360 Studio: install onnxruntime and pin transformers 4.46.3 (TripoSR checkpoint layer names)
+- `603823c` Voices + 360: line list for the truck games, URL option in the voice notebook, Vehicle 360 Studio
+- `02ffe3a` Little Explorer: no repeated numbers; Stop & Go made clear; new Car Wash counting game
+- `dba461c` Truck Play: three moving-truck games with clay scenery from Colab Pro
+- `94724a4` Colab: lighter cut-out step for Truck Town Studio
+- `e2742a1` Tsunagi: intact chest emblem on 52 poses + gate video; a little smaller on the planet
+- `450eab6` Tsunagi HD: all 66 pose pictures redone on a Colab GPU (gentle Real-ESRGAN)
+- `f615bbd` Colab: gentler Tsunagi HD script (realesr-general-x4v3 + denoise mix, keeps felt and badge)
+- `56d76a2` Security: neutralise formulas in result CSVs; require a real reset link before changing a password
+- `8ea1934` Little Explorer: tidy Pattern Train boxes, funny vehicle sounds, car-track trail; planet: twin moons, sharper Tsunagi
+- `1b83119` Make Tsunagi and Gama-chan crisp on the World Gateway map
+- `52c301b` Update Tsunagi pose cut-outs and Pixar clay monster truck sprites
+
+### 2026-12-04 (15)
+- `befce8e` Add Little Explorer Activity Hub, silence entry auto-audio, remove garbage bin, and add 19 Pixar clay animal/fruit/toy sprites
+- `9516ed9` Update remaining 11 vehicle sprites to cohesive Pixar clay style
+- `4582e52` Update Tow Truck and Crane to Pixar clay sprites matching reference shapes
+- `2597736` Round 2 clay vehicle sprites, lightweight thumbs, SVG placeholders, and idle preloading
+- `4e314af` Bundle Colab 3D vehicle sprites, add 3D/Cartoon toggle, fix missing card icons
+- `c6c3934` Regenerate 8 right-facing vehicle sprites and upgrade Little_Explorer_Studio.ipynb
+- `884f6c9` Add Little Explorer Colab GPU vehicle sprites, MusicGen loops, and AudioLDM SFX
+- `101fba3` feat(explorer): 8 toddler vehicle logic games, 3-track kids music jukebox, and full-GPU Colab Pro Studio
+- `b216a07` fix(planet360): fix runaway SVG tag hover, add landmark animations and rotatable telescope to Earth
+- `29d1e58` feat(explorer): expand to 14 moving vehicles + add Count, Shadow Logic, Pattern & ABC Truck Play games
+- `551a7e6` fix(planet360): remove hill seam wedge, replace blobs with floating tags, lock aspect ratio, and fix drag-then-click
+- `843aded` feat(explorer): rename to Little Explorer World with animated Truck Garage, ABC Parade, music, and Colab GPU Studio
+- `812f79d` feat(kizuna): 360 rotatable Planet Explore + Colab 360 generator + Kokoro phonics rules & anchor audio
+- `32ec38e` feat(kizuna): add phonics blend tiles, sight-word underlines, comic speed/word tap, planet explore mode, and printable Kizuna card
+- `98ea140` fix(planet): keep Tsunagi's Planet top bar title and Island button unclipped on phones
+
+### 2026-12-03 (29)
+- `3d42321` fix(scroll): remove Lenis wheel hijack on Home to eliminate Surface scroll ghosting; harden Colab notebook
+- `ab731fb` fix(colab): fetch poses from live site and use ungated SVD-XT model
+- `e4bb402` feat(welcome): ship Phase 2 alpha VP9 Tsunagi loop, poster, and Safari-safe guard
+- `1b352a7` feat(welcome): add swipe, soundwave, date tick, Tsunagi tap, and Phase 2 motion loop + Colab notebook
+- `7f63ecf` style(welcome): lift mobile Let's go button above bottom gesture bar
+- `ea47d87` feat(welcome): redesign WelcomeGate as calm museum-poster launch screen
+- `e6e63c2` 🎙️ Voice list repair: merge all voice lines
+- `6ca8ca8` Add files via upload
+- `c0db65a` Voices: also skip the softer 't' click a few ms in (t-help, t-house) on clips remade with carrier2
+- `5e1df90` Voices: skip the carrier click ('t-hotel') on 232 short clips; notebook carrier3 cuts at the end of the silence
+- `d397108` 🎙️ Voice list repair: merge all voice lines
+- `a14b11a` Add files via upload
+- `ce32b8c` Colab Step 2: install spaCy from ready-made wheels (building it from source failed, so kokoro never installed)
+- `c96454a` Voices: fix cut-off first sounds (hotel → otel) and spelled-out words in Oops! Theater
+- `33507d8` Oops! Theater: first play uses the same voice as Listen again; Tsunagi's tip of the day on the welcome screen
+- `eb2f2d7` Opening: no word flash before the welcome screen; right arrow spaced like the left
+- `25d64ea` Welcome gate: the icon shows alone for 3 s on each word before the pictures start
+- `2687a89` Welcome gate: words sized to fit (no overlap with picture or Japanese), soft photo edges, one-line header on phones
+- `c7bd105` Welcome gate: emoji crossfades into the first picture; no stray previous frame on the first cut
+- `f666454` 🎙️ Voice list repair: merge all voice lines
+- `3e9e39b` Add files via upload
+- `ba128bc` Welcome gate: steady picture cycle, new header; Colab Step 2 safety checks
+- `fe76b77` Welcome gate: clean crossfade, home-screen background, rounded-square stage, crisp smaller Tsunagi; match-cut voice script
+- `5450832` Welcome gate: slower cuts, no blank frames, clear tap badge, American voice; 31 words
+- `3d8e062` Welcome gate: Word of the Day with Tsunagi before entering; 26 match-cut words
+- `7abc5de` Match-Cut: Word of the Day opening screen + Match-Cut Mystery game
+- `d92ac40` Help me repair loop, person-judged Said it right / Not yet, and Sound Check
+- `004c8e2` Oops! Theater: funny disaster scenes for s/sh, l/r, th/s, v/b, f/h, ear/year
+- `dc5c67f` Echo Runner game; fix invisible Share and New sentences button text
+
+### 2026-12-02 (11)
+- `55fa75b` Chin-Tap Rocket: touchscreen beat counter for every grade
+- `9af2d27` Peer Listen for presentations, Studio design pass, Pin the Tail 3D room
+- `3d2b372` 🎙️ Voice list repair: merge all voice lines
+- `caab788` Add files via upload
+- `4b81557` Monkey Directions: no repeated last line after success; Peer Listen word lookup; voice lines script
+- `08a1514` Monkey Directions: real city blocks; laptop game cards line up
+- `36b91ad` Monkey Directions video-game makeover + Delivery mode
+- `9dded8e` Dragonfly drawing redraw, Beat Count top toolbar, card titles wrap, Monkey Escape boss + answer timing, Monkey Directions back in units
+- `a91e358` Faster voices in Katakana games, Beat Count undo/reset, Peer Listen whole-class default
+- `cc0e30d` Fix dragonfly drawing: mirror the right-hand wings
+- `19d6739` Pronunciation Studio, katakana trap games, fixed 3D dragonfly
+
+### 2026-12-01 (8)
+- `68d1e65` Home 'Minimize all': keep Daily Challenge flame next to its title, grade buttons on their own row
+- `bee94cc` 🎙️ Voice list repair: merge all voice lines
+- `139b435` Add files via upload
+- `d78830e` Require six-digit local teacher codes and reset incompatible saved credentials
+- `ecedba1` Use the existing external project through an app-owned Supabase client
+- `d9629f5` Add project north star
+- `8a48fbb` Update @lovable.dev/vite-tanstack-config to 2.28.0
+- `1527f9d` Work in progress
+
+### 2026-11-27 (6)
+- `e563a0f` 🚀 deploy: fix 3D Ride freeze, Grammar Roots return, fast iPhone voice, Fun Zone games in search [deploy]
+- `41e4bb0` Audit fixes: fast voice on iPhone, Fun Zone games in Home search
+- `fdce3d5` Fix Tsukuba 3D Ride freeze after Start; Grammar Roots Exit returns to Learning Universe
+- `ea1a63f` 🚀 deploy: publish everything uploaded so far
+- `f00d2ec` 🚀 deploy: Part A fixes, 60fps Monkey Escape, Part B classroom suite, Home search & Tsukuba 3D Ride place editor [deploy]
+- `a611557` 🚀 deploy: Part A fixes, 60fps Monkey Escape, Part B classroom suite, Home search & Tsukuba 3D Ride place editor [deploy]
+
+### 2026-11-26 (44)
+- `789bfb3` 🎙️ Voice list repair: merge all voice lines
+- `500df69` 🚀 deploy: PR #43 — clean 'Go straight' voice, World Gateway water/tree/bubble fixes, ride side buttons, man's tie, new games Build-a-Tree + Bug Hunt
+- `1a6ed63` New games: 🌸 Build-a-Tree (Grammar Roots in reverse: grow "I like cats." piece by piece up to a JHS 3 sentence; free grow + 🎯 target; forest of JHS 3 flowers) and 🐽 Bug Hunt Writing Check (the 20 Bug Zoo creatures sniff your own writing, jars light up, tips, fixed bugs fly away, practise in the zoo)
+- `8084d8e` [deploy] preview
+- `61acb53` Pictures: the man's tie now starts under his chin (drawn between body and head like the boss picture), with a small white collar
+- `b1c7d11` [deploy] preview
+- `eb1cc75` Gateway: the farmhouse tree keeps its trunk on the river bank (it stood in the water on phones); 3D Ride: both side buttons show the hand first, then the words
+- `2abdb51` [deploy] preview
+- `a6e8e47` Voice: silence the leftover "t" inside 21 short-fix packs (the player plays 80 ms before each clip, so the earlier trim still caught it); Gateway: water masked behind houses, trees and stones, waterfall drops removed; Gama-chan's bubble only when tapped or on arrival
+- `7bba371` [deploy] preview: voice trim + gateway life
+- `04a55e8` Voice: trim the leftover carrier 't' from 47 short clips ('go straight' no longer sounds like 'to go straight'); Gateway: river born only at the waterfall (ripples too), bicycle and bus ride in and out past the edges, Gama-chan's bubble flips with the signboards; living waterfall, jumping koi, dusk shooting stars
+- `8159eec` 🚀 deploy: Ride signs + arrival, Gateway waterfall + Tsunagi fix, Grammar Roots linguist notes
+- `3358541` [deploy] preview for review: ride, gateway, Grammar Roots notes
+- `e8d0109` Ride: signs always visible, arrival + soft fade, friendlier town; Gateway: Tsunagi off the tree, waterfall river source; Grammar Roots: linguist notes for all 44 patterns and 59 branches
+- `b71f0ed` 🎙️ Voice list repair: merge all voice lines
+- `d75ebeb` Add files via upload
+- `e3e059b` 🚀 deploy: Grammar Roots, Bug Zoo, Mystery on Tom's Street, Hidden English 150, World Gateway full screen, professional button sounds
+- `e190028` [deploy] preview: Grammar Roots, Bug Zoo, Tom's Street
+- `2602666` Grammar Roots, Bug Zoo, Mystery on Tom's Street; Professional button sounds; no centre puff in Puff Balloons
+- `ae9d377` Merge remote-tracking branch 'origin/main' into more-hidden
+- `9be0d0c` 🎙️ Voice list repair: merge all voice lines
+- `664c6b5` Add files via upload
+- `56053d6` [deploy] preview: gateway full screen, ride stars, Hidden English 150
+- `25bb6cd` World Gateway full screen; Tsukuba ride stars in a row; Hidden English 150 (+18, perfect-tense focus); Colab list
+- `0cf17ba` 🚀 deploy: 8 new games, Hidden English 132 (conditionals & JHS grammar), smooth Home scroll, steady top bar
+- `b8bddfb` [deploy] preview: merge main (new Kokoro clips) into hidden-grammar
+- `515a284` 🎙️ Voice list repair: merge all voice lines
+- `a6bd65d` Add files via upload
+- `8ca4d13` [deploy] preview: smooth Home scroll + steady top bar
+- `f9d3305` Home: Lenis smooth scrolling (wheel only, off for reduced motion); stop the top bar shaking (no size change on scroll, on/off gap)
+- `4902c29` [deploy] preview: Hidden English 132 + 8 new games
+- `ad294ab` Hidden English: 24 more junior-high mysteries (#109–#132, 8 on conditionals & wishes); one 🔊 button per sentence; combined Colab voice list
+- `a6c3928` [deploy] preview of Hidden English grammar + 8 new games
+- `c8705db` Five more games: Grammar Detective, Tense Time Machine, Polite-o-Meter, Mystery Doer, Classroom Courier; one combined Colab voice list
+- `a1aba32` Voice list for Colab: 3 new games + Hidden English grammar (183 new lines)
+- `191983d` [deploy] preview of Hidden English grammar + 3 new games
+- `61796a5` Three new games: Tissue Flutter Olympics, Statue vs Actor, Chunk Dominoes
+- `34a62f0` [deploy] preview of Hidden English grammar
+- `995f94f` Hidden English: 24 grammar mysteries (#85–#108)
+- `2b6dd54` 🚀 deploy: World Gateway seasons, intro, village life and faster loading
+- `23aeb05` Merge pull request #39 from renjithadhvaith/world-seasons
+- `8860d90` chore(world): merge origin/main into world-seasons
+- `e8ec580` [deploy] preview of world village life
+- `1eb92db` feat(world): add tap surprises, village travellers, Gama-chan outfits, and seasonal sounds
+
+### 2026-11-25 (10)
+- `6f403dd` [deploy] preview of world seasons
+- `a786058` feat(world): replay pop-up intro on open & tab return, cycle seasons, and add teacher picker
+- `2a03d98` feat(world): add four seasonal palettes, paper props, and chunked build slices
+- `b7096b2` [deploy] preview of world intro
+- `d672cba` feat(world): add pop-up book intro, Gama-chan & Tsunagi hop dance, and staggered sign reveal
+- `bc733f3` perf(world): cache pre-lit paper cards and progressive standing layer for 60fps folds
+- `bced07b` perf(cache): add Netlify Cache-Control headers and SSR HTML no-cache
+- `04cd8fd` fix(build): use explicit .tsx for RadarHeadCoach and RadarMastery on Windows
+- `285b302` Merge pull request #37 from renjithadhvaith/actions-save
+- `725c23c` Save GitHub Actions minutes: CI by hand only, voice repair only for voice uploads
+
+### 2026-11-24 (4)
+- `f282959` 🚀 deploy: publish everything uploaded so far
+- `931b3dc` Add files via upload
+- `d7418e8` Add files via upload
+- `b424e6d` Add files via upload
+
+### 2026-11-21 (26)
+- `968c22f` 🚀 deploy: publish everything uploaded so far
+- `68653d5` 🚀 deploy: publish everything uploaded so far
+- `9d1ecf4` 🚀 deploy: publish everything uploaded so far
+- `115ed25` fix(gateway): restore atomic papercraft closed-book reveal with decode & readiness gate
+- `bbf5f71` 🚀 deploy: publish everything uploaded so far
+- `dae529c` Merge pull request #32 from renjithadhvaith/feat/perf-gateway-hidden-english
+- `97446f1` feat: integrate Hidden English Kokoro voices, expand to 84 discoveries, optimize World Gateway
+- `0b83b93` 🚀 deploy: publish everything uploaded so far
+- `5bc5ed3` Merge pull request #31 from renjithadhvaith/feat/world-gateway
+- `8aa0325` Polish the World Gateway: one reveal, a sharp map, anchored signs, Gama-chan's walk, life and sound
+- `f91f7ad` 🚀 deploy: publish everything uploaded so far
+- `31e276c` Merge pull request #30 from renjithadhvaith/feat/world-gateway
+- `c72afb0` Stop the World Gateway tests from loading the real Fun Zone
+- `9b50ddf` Move the World Gateway into the Learning Universe as a paper pop-up world
+- `3ef96dc` Add the Tsukuba English World Gateway map below Tsunagi's island
+- `a4636d5` 🚀 deploy: publish everything uploaded so far
+- `688f615` Merge pull request #29 from renjithadhvaith/ci-netlify-fix
+- `bc49939` Fewer skins, fixed short-word voices, readable buttons, Onset & Rime start
+- `ede022f` Deploy only when asked; fix CI and the code-zip storage
+- `ba495ee` Add files via upload
+- `709a139` Add files via upload
+- `a0e249a` Add files via upload
+- `fe4ca32` Add files via upload
+- `b9885ef` Add files via upload
+- `458057f` Add files via upload
+- `14890ce` Add files via upload
+
+### 2026-11-22 (8)
+- `e73bdb0` Merge pull request #36 from renjithadhvaith/fix/littlenumberworld-late-timers
+- `360b33e` Little Number World: cancel delayed voice lines when the screen closes
+- `23e206a` Merge pull request #35 from renjithadhvaith/fix/gateway-calm-arrival
+- `82e3202` World Gateway: a calm, quick arrival and small signs of life
+- `d32d10b` Merge pull request #34 from renjithadhvaith/fix/gateway-smooth-nav
+- `49c35f7` World Gateway: smooth navigation, Gama-chan at the door, a bubble that fits on phones
+- `91018b6` Merge pull request #33 from renjithadhvaith/feat/perf-gateway-hidden-english
+- `7e75eda` fix(townskin): track and dispose pending timers on teardown to prevent post-unmount document access
+
+### 2026-11-20 (6)
+- `c78ccbd` Merge branch 'feat/schwa-heist'
+- `512d415` feat(release): combined Schwa Heist, Living Learning Rivers (Gama-chan), and 107 Hidden English Kokoro voice lines
+- `7b88920` Add files via upload
+- `15f5c05` Add files via upload
+- `fa8f4ad` Merge pull request #28 from renjithadhvaith/feat/hidden-english-discovery-expansion
+- `96e08a7` feat(universe): expand Hidden English from 14 to 32 discoveries via Google Drive research, Explorer categories, Elementary/JHS levels & Kokoro-only audio
+
+### 2026-11-19 (35)
+- `215ebd3` Merge pull request #27 from renjithadhvaith/feat/curriculum-intelligence-expansion
+- `4e94287` feat(universe): Grade 7 depth (keySentences + supplementary), g8/u0 verified bridge, 6-stage skill progression & river validation
+- `6fdfe6d` fix(universe): satisfy exactOptionalPropertyTypes for UnitActivityLink.isSpecial
+- `98f5eb2` test(universe): add DAG cycle, mapping status, comic matching & Curriculum Map filter tests
+- `ae1e327` feat(universe): upgrade Teacher Curriculum Map with filters, status badges & progressive-disclosure evidence drawer
+- `a60c750` feat(universe): expand skill taxonomy (12->22), map 61/63 units with status & provenance, fix comic matching
+- `a542b6b` Merge pull request #26 from renjithadhvaith/feat/tsukuba-learning-universe
+- `cc11163` feat(universe): add Tsukuba Learning Universe (Grades 3–9) and English Under the Microscope
+- `1f661c6` Merge pull request #25 from renjithadhvaith/feat/numberworld-elephant-prototype
+- `35ac75c` feat(number-world): upgrade full 3D cast to sculpted Blender GLBs and fix hollow basket placement
+- `09c22cc` feat(number-world): add sculpted & animated Blender 4.5 Elephant GLB prototype
+- `5a2fd6d` Merge pull request #24 from renjithadhvaith/feat/little-number-world
+- `e0888e1` chore(voice): merge uploaded Kokoro af_heart voice packs from main into feat/little-number-world
+- `288cc23` 🎙️ Voice list repair: merge all voice lines
+- `d7e473a` Add files via upload
+- `5d1391f` refactor(number-world): make Little Number World baby-only, relocate Grade 3 activities to units & add voice audit
+- `b33fb9d` fix(number-world): remove 'stars' from train audio, add gentle SFX & Colab voice extractor
+- `225f360` feat(number-world): upgrade Baby Little Number Train with 3D locomotive and 10 distinct colourful coaches
+- `a3c6958` feat(number-world): add Little Number World 3D counting adventure for Baby Explorer and Grade 3
+- `1986f13` Merge branch 'feat/zombie-how-to-play-guide' into main
+- `162169f` feat(zombie): expand bilingual How to Play into 5-section student game guide
+- `c82f06b` Merge branch 'feat/zombie-powerup-guide' into main
+- `acea1c7` feat(zombie): separate Power-Up Shop instructions from full-width bilingual Power-Up Guide
+- `c647670` Merge branch 'fix/fullscreen-clipping-audit' into main
+- `c01abe6` fix(arcade): fix Tsunagi Escape full-screen clipping and Karuta/Memory viewport fit
+- `056fba1` Merge branch 'feat/zombie-outbreak' into main (Tsunagi Escape UI, Zombie projector & Power-Up Shop guide)
+- `a733bec` fix(arcade): polish Tsunagi Escape cards, fix Zombie projector window & add Power-Up Shop guide
+- `06b3f05` Merge branch 'feat/zombie-outbreak' into main (fix Glass Carousel Grade 9 flip flash)
+- `37ee6dd` fix(carousel): prevent off-screen Grade 9 flashing during card flip
+- `ee2b2fe` Merge pull request #23 from renjithadhvaith/feat/zombie-outbreak
+- `03d6785` feat(arcade): add Glass Carousel unit flip, Zombie Outbreak timer & bilingual instructions
+- `90283ca` feat(arcade): improve Zombie Outbreak mobile UX and home transitions
+- `cec3846` chore: ignore .env and stop tracking it in Git
+- `fd7829a` Merge pull request #22 from renjithadhvaith/feat/zombie-outbreak
+- `b1125b0` feat(arcade): add Zombie Outbreak classroom game
+
+### 2026-11-18 (5)
+- `ec7f3ec` Merge pull request #20 from renjithadhvaith/netlify-setup
+- `f6f59d0` Rebuild preview against the new Supabase project
+- `4fb2107` Trigger Netlify branch deploy
+- `0003446` Netlify: install with --legacy-peer-deps (clean npm install fails without it)
+- `5cbbbee` Add Netlify config (SSR build via Nitro netlify preset)
+
+### 2026-11-16 (2)
+- `b1691f4` Merge pull request #19 from renjithadhvaith/fix/align-buttons-clock
+- `3fa9245` Align header buttons, clock and Start buttons
+
+### 2026-11-15 (56)
+- `53a9154` Add files via upload
+- `4e7d035` Add files via upload
+- `8f42708` Add files via upload
+- `53e0b76` Add files via upload
+- `5067896` Add files via upload
+- `77742c1` Add files via upload
+- `980b48f` Add files via upload
+- `7b3c9d1` Add files via upload
+- `1f19473` Add files via upload
+- `9641698` Add files via upload
+- `8a26b70` Add files via upload
+- `0b085aa` Add files via upload
+- `016b6c5` Add files via upload
+- `5caa6b9` Add files via upload
+- `f9efeed` Add files via upload
+- `109b1b7` Add files via upload
+- `5881a06` Add files via upload
+- `2ca4530` Add files via upload
+- `157d960` Add files via upload
+- `a559de4` Add files via upload
+- `3dcde82` Add files via upload
+- `da156b5` Add files via upload
+- `3b397b5` Add files via upload
+- `c622253` Add files via upload
+- `6829ec1` Add files via upload
+- `c7881ef` Add files via upload
+- `8205f41` Add files via upload
+- `87d9098` Add files via upload
+- `f9cbbe2` Add files via upload
+- `7a29c1c` Add files via upload
+- `14030c2` Merge pull request #18 from renjithadhvaith/design/picture-system
+- `79b41b7` Fix flaky Criss Cross test: find the answer whether the question shows an emoji, a clay picture or a colour swatch
+- `6ff8e69` Merge pull request #17 from renjithadhvaith/design/picture-system
+- `66d372c` Batch 16: clay pictures for the last 3D groups (talk tools, people, world, landmarks, saving nature, town, school places, sports, events, food, clothes, bugs) and JHS past forms
+- `e4c4cf4` Merge pull request #16 from renjithadhvaith/design/picture-system
+- `f8334d4` 🖼️ Batch 15: seven small groups all clay in 3D
+- `d880e02` Merge pull request #15 from renjithadhvaith/design/picture-system
+- `47cd5e8` 🖼️ Batch 14: Grade 5 Food, Japanese food and Personality
+- `39eba42` 🎈 Balloon Pop: a colour word is a balloon of that colour
+- `5c02f93` Merge pull request #14 from renjithadhvaith/design/picture-system
+- `d490e89` 🖼️ Batch 13: Size and speed (Grade 5) and Directions (Grades 4–5)
+- `f4bea85` Merge pull request #13 from renjithadhvaith/design/picture-system
+- `e51b45f` 🖼️ Batch 12: School supplies (Grade 4) and School events (Grade 6)
+- `a130457` Merge pull request #12 from renjithadhvaith/design/picture-system
+- `e6133a6` 🖼️ Batch 11: Body and Fun and play (Grade 5)
+- `b530fc7` 🖼️ Batch 10: My things (Grade 5) and Places (Grade 4)
+- `51445fa` Merge pull request #11 from renjithadhvaith/design/picture-system
+- `5c86855` 🖼️ Batch 9: Action words (Grades 5–6) all clay in 3D
+- `245c595` 🖼️ Batch 8: Jobs as one set in 3D and drawings
+- `e647f2a` Merge pull request #10 from renjithadhvaith/design/picture-system
+- `e403b71` 🖼️ Batch 7: "How was it?" (感想・様子) as one character in 3D and drawings
+- `2f0d76d` Merge pull request #9 from renjithadhvaith/design/picture-system
+- `25e9301` 🖼️ Picture system: one style at a time, the Feelings set, Home picture strips, gallery
+- `b89a04e` Add files via upload
+- `35af98f` Add files via upload
+- `b69c634` Add files via upload
+
+### 2026-11-14 (55)
+- `b819cc0` 🎙️ Voice list repair: merge all voice lines
+- `98cea97` 🎙️ Voice list repair: merge all voice lines
+- `64f18be` Add files via upload
+- `d8877be` 🎙️ Voice list repair: merge all voice lines
+- `32a4b64` Add files via upload
+- `790ecd4` 🎙️ Voice list repair: merge all voice lines
+- `5c2034f` Add files via upload
+- `65774c8` 🎙️ Voice list repair: merge all voice lines
+- `1dd1b20` Add files via upload
+- `4283cdc` Remove pictures uploaded to the wrong folder
+- `64d61a0` Add files via upload
+- `c87319c` Add files via upload
+- `6e5cabf` Add files via upload
+- `4ef9933` Add files via upload
+- `3a7f3d6` Add files via upload
+- `063f9fb` Add files via upload
+- `9eaf36c` Add files via upload
+- `1a873c1` Add files via upload
+- `bebae94` Add files via upload
+- `b7b5496` Add files via upload
+- `d620ae0` 🎙️ Voice list repair: merge all voice lines
+- `98bef11` Add files via upload
+- `647d72b` Add files via upload
+- `57582fa` Add files via upload
+- `bd0d453` Add files via upload
+- `a8f82bf` Add files via upload
+- `6025b74` Add files via upload
+- `fe4ad8b` Add files via upload
+- `393cb2c` Add files via upload
+- `e52e11c` Add files via upload
+- `ea4996d` Add files via upload
+- `69b61ec` Add files via upload
+- `9519333` Add files via upload
+- `00fc4d1` Add files via upload
+- `c89766d` Add files via upload
+- `ee6edd7` Add files via upload
+- `32dcdc2` Add files via upload
+- `4411088` Add files via upload
+- `1dda711` Add files via upload
+- `453f4c5` 🎙️ Voice list repair: merge all voice lines
+- `b6d3c6b` Add files via upload
+- `7b4e085` Add files via upload
+- `dc7ab88` Add files via upload
+- `77041d9` Add files via upload
+- `be3c97f` Add files via upload
+- `1b13c3c` Add files via upload
+- `f87df37` Add files via upload
+- `d314c69` Add files via upload
+- `8f4ecad` Add files via upload
+- `b6d2c6d` Add files via upload
+- `49ce5a4` Add files via upload
+- `379e909` Add files via upload
+- `b232989` Add files via upload
+- `8462656` Add files via upload
+- `eef8d35` Add files via upload
+
+### 2026-11-13 (23)
+- `c30b82b` Add files via upload
+- `07dd5b7` Add files via upload
+- `bba2dde` Add files via upload
+- `59e619c` Add files via upload
+- `f52eec7` Add files via upload
+- `ae3f541` Add files via upload
+- `f4d27cc` Add files via upload
+- `c01d997` Add files via upload
+- `3d401ba` Add files via upload
+- `1856630` Add files via upload
+- `cdcc4aa` Add files via upload
+- `4ffa654` Add files via upload
+- `df876eb` Add files via upload
+- `0b227b5` Add files via upload
+- `9d9a3a3` Add files via upload
+- `f49938f` Add files via upload
+- `3954b8f` Add files via upload
+- `69d1452` Add files via upload
+- `5ab3d1f` Add files via upload
+- `704e327` Add files via upload
+- `4c2d5bc` Add files via upload
+- `17a80e0` Add files via upload
+- `6a664bc` Add files via upload
+
+### 2026-11-12 (22)
+- `59011a9` Add files via upload
+- `94f0d6f` Add files via upload
+- `de3ff63` Add files via upload
+- `f5d511a` Add files via upload
+- `697d885` Add files via upload
+- `7026f11` 🎙️ Voice list repair: merge all voice lines
+- `ee51f98` Add files via upload
+- `4a4443d` Add files via upload
+- `e6247c6` Add files via upload
+- `ccbc913` Add files via upload
+- `9a1c620` Add files via upload
+- `e87fab5` Delete src/arcade/games/ibaraki.tsx
+- `a532ed4` Add files via upload
+- `bc3cbfd` Add files via upload
+- `db2cd94` Add files via upload
+- `7b28486` Add files via upload
+- `8ce4f15` Add files via upload
+- `61a64a2` Add files via upload
+- `a598a3a` Add files via upload
+- `b9250bf` Add files via upload
+- `b2e5b14` Add files via upload
+- `7b3d23c` Add files via upload
+
+### 2026-11-11 (37)
+- `d5aeb0c` Add files via upload
+- `f014b78` Add files via upload
+- `f399d6b` Add files via upload
+- `42fdc15` Add files via upload
+- `799560b` Add files via upload
+- `7361202` Add files via upload
+- `a4466e3` Add files via upload
+- `978547b` Add files via upload
+- `0461223` Add files via upload
+- `bc2c365` Add files via upload
+- `22b4124` Add files via upload
+- `5bc5492` Add files via upload
+- `d8f6a2b` Add files via upload
+- `439c69b` Add imports check step to CI workflow
+- `4df5ab3` Add files via upload
+- `d613776` Add files via upload
+- `e917126` Add files via upload
+- `d6139fb` chore: remove stray root copies
+- `faa4a1e` Add files via upload
+- `14dc067` Refactor CI workflow with improved job definitions
+- `a973110` Add CI workflow for data checks, linting, and tests
+- `dbb1fe2` Add files via upload
+- `74b4f29` Add files via upload
+- `9f713b9` Add files via upload
+- `0f613b1` Add files via upload
+- `1e15e00` Add files via upload
+- `0d1b8ac` Add files via upload
+- `6248a76` Add files via upload
+- `59d03c7` Add files via upload
+- `107bfef` Add files via upload
+- `0bf960e` Add files via upload
+- `1ea4447` Add files via upload
+- `92e1245` Add files via upload
+- `3f4c827` Add files via upload
+- `a4b557f` Add files via upload
+- `78490d6` Add files via upload
+- `8755424` Add files via upload
+
+### 2026-11-10 (31)
+- `9da5c83` Add files via upload
+- `f338845` Add files via upload
+- `4cfac70` Add files via upload
+- `fd7a22b` Add files via upload
+- `7500789` Add files via upload
+- `1d43ad8` Add files via upload
+- `9da72c0` Add files via upload
+- `11ddf3f` Add files via upload
+- `5b528fa` Add files via upload
+- `f74692f` Add files via upload
+- `a56e52a` Add files via upload
+- `d3b7a71` Add files via upload
+- `62c694a` Add files via upload
+- `06bcc59` Add files via upload
+- `f2a1026` Add files via upload
+- `eb77819` Add files via upload
+- `9b02911` Add files via upload
+- `5ccd5a2` Add files via upload
+- `fb95c5c` Add files via upload
+- `6c0d874` Add files via upload
+- `09327bf` Add files via upload
+- `9c899a2` Add files via upload
+- `0036023` Add files via upload
+- `04cb2d9` Add files via upload
+- `7993d36` Add files via upload
+- `54a9f84` Add files via upload
+- `85ffcc5` Add files via upload
+- `5c6508b` Add files via upload
+- `5584e02` Add files via upload
+- `34bb62b` Add files via upload
+- `24dd057` Add files via upload
+
+### 2026-11-09 (66)
+- `b1f16e0` 🎙️ Voice list repair: merge all voice lines
+- `4330c0c` 🎙️ Voice list repair: merge all voice lines
+- `1934ef2` Add files via upload
+- `2af2ae1` Add files via upload
+- `f4494b1` Quiz: fix questions where a wrong option was also right (textbook/notebook and 26 more)
+- `0bee314` Add files via upload
+- `5e92564` Add files via upload
+- `c9980f9` 🎙️ Voice list repair: merge all voice lines
+- `2e8e104` Add files via upload
+- `10120c1` Test: no arm poking out behind the back
+- `20a1ce6` Paper Peek: no arm twisted behind the back (Mr. Renji at table tennis + 15 more panels)
+- `7252a56` Add files via upload
+- `b94d7d5` Add files via upload
+- `74d4bf1` Add files via upload
+- `52f2ec4` Add files via upload
+- `1f65822` Add files via upload
+- `b4e9fb7` Add files via upload
+- `dd02e91` Paper Peek: natural arms (no arm through the name tag, no hand on the tummy)
+- `9747229` Tsukuba Stage: tap Tsunagi's house twice to go inside
+- `96404f8` Island: dragons fly one way; Tsunagi's house (blue door) is tappable
+- `4acbb67` Storybook: dragons and sparrows fly the same way
+- `0c6ba5c` Tsunagi's House: paper-cut room with a view of Mt. Tsukuba + Renji's English Show TV
+- `99b1d15` Paper Peek: every character shows both hands (back arm swings out, never hidden)
+- `3780fbd` Tsunagi's House: Renji's English Show data + tests
+- `75323d1` 🎙️ Voice list repair: merge all voice lines
+- `e7a1634` Add files via upload
+- `3dbfb67` Tsukuba Stage: tap a flying dragon
+- `55f2d6a` Island: dragons are tappable (barrel roll + tale)
+- `3257f6c` Storybook: The Purple Dragons tale (dragonPic, bigCloud)
+- `34d5721` Fun Zone, Quiz Rally, Classic: picture questions by word type; names are written, not meant
+- `80eb766` Picture questions: Who / What color / What sport … (whatQ uses quizFix)
+- `14021c2` Quiz wording fixes (quizFix) + dragon tale data
+- `d6d5892` Add files via upload
+- `96a0eac` Add files via upload
+- `44380a4` Add files via upload
+- `3e2a793` Add files via upload
+- `74b91df` Add files via upload
+- `24b4fca` 🎙️ Voice list repair: merge all voice lines
+- `3385044` Add files via upload
+- `123d08d` Add files via upload
+- `28bf75f` Add files via upload
+- `6d19c0e` Add files via upload
+- `8171098` Add files via upload
+- `26c6bbe` 🎙️ Voice list repair: merge all voice lines
+- `f9b6451` Add files via upload
+- `25a7f3c` Merge pull request #6 from renjithadhvaith/feat/kokoro-pronunciation
+- `78b5fd7` Add files via upload
+- `a18a5e2` Add files via upload
+- `0cbd0d7` Add files via upload
+- `8d18de0` Add files via upload
+- `4d29575` Add files via upload
+- `9131d5d` 🎙️ Voice list repair: merge all voice lines
+- `01520d1` Update index.json
+- `cdf4e02` 🎙️ Voice list repair: merge all voice lines
+- `4dce8f6` Add files via upload
+- `0bebeb5` Add files via upload
+- `65f1165` 🎙️ Voice list repair: merge all voice lines
+- `77b1192` Add files via upload
+- `36d51a6` Add files via upload
+- `33ea7f3` Add files via upload
+- `eaf4857` Add files via upload
+- `8a34585` Add files via upload
+- `a01f8fd` Add files via upload
+- `caa2fb1` Add files via upload
+- `e6242ea` Add files via upload
+- `20af85f` Add files via upload
+
+### 2026-11-08 (28)
+- `fdd3574` Add files via upload
+- `1619313` Add files via upload
+- `e330bc2` Add files via upload
+- `38dccc8` Add files via upload
+- `c264812` Add files via upload
+- `3488b03` Add files via upload
+- `7bd0f74` Add files via upload
+- `7a38da6` 🎙️ Voice list repair: merge all voice lines
+- `060a42a` Add files via upload
+- `79baf7a` Add files via upload
+- `cb3384f` Delete src/arcade/components/tsunagiday/TsunagiDay_1.tsx
+- `bf93d1c` Add files via upload
+- `2420fd3` Add files via upload
+- `8a94ef6` 🎙️ Voice list repair: merge all voice lines
+- `ea91ab0` Add files via upload
+- `7e920d7` Add files via upload
+- `133444b` Add files via upload
+- `37b1737` Add files via upload
+- `82d9c5a` Add files via upload
+- `b478a3c` Add files via upload
+- `56042b0` Add files via upload
+- `4b5cef5` Add files via upload
+- `417c1ef` Merge pull request #8 from renjithadhvaith/feat/tsunagi-island
+- `3bbe987` Finish the "Two Tsunagis" clay comic with Blender-rendered panels and its voice
+- `e653aa8` Merge main (the new tsunagi-day voice pack) into feat/tsunagi-island
+- `dd703a2` 🎙️ Voice list repair: merge all voice lines
+- `3e0d3fa` Add files via upload
+- `9430831` Bring Tsunagi to life on the island and add the pilot clay comic "Two Tsunagis"
+
+### 2026-11-07 (32)
+- `111695b` Merge pull request #7 from renjithadhvaith/feat/clay-vocabulary-visuals
+- `ce6166e` Add 90 custom clay vocabulary illustrations
+- `4645410` 🎙️ Voice list repair: merge all voice lines
+- `2d60571` Add files via upload
+- `21f46a1` Make notebook step 6 read the 4-column redo file reliably
+- `a655ca2` Merge pull request #5 from renjithadhvaith/feat/kokoro-pronunciation
+- `114ec9d` Tighten the voice redo list and the Read Along copy format
+- `3a043d0` Fix natural-voice pronunciation of abbreviations, phonics and sound words
+- `b96edf9` Merge pull request #4 from renjithadhvaith/fix/dark-skin-panels
+- `486a0b2` Make the Daily Challenge streak readable in dark town skins
+- `9c717a6` Make panels and controls readable in dark town skins
+- `765cf8b` Merge pull request #3 from renjithadhvaith/fix/tsunagi-bubble-dark-skins
+- `ee65441` Make Tsunagi's speech bubble readable in dark skins
+- `1ac690a` Merge pull request #2 from renjithadhvaith/fix/tsukuba-stage-layout
+- `e10a0e4` Fix speech box overlapping island and reshape Mount Tsukuba
+- `dbb2a31` Merge pull request #1 from renjithadhvaith/fix/clay-production-build
+- `0f95d3d` Update startup test for default grade carousel
+- `632a665` Fix clay look missing from production build
+- `6bf6944` Add files via upload
+- `785f963` Add files via upload
+- `2f2f05a` Add files via upload
+- `76520cd` Add files via upload
+- `d244a81` Add files via upload
+- `bb91eb8` Add files via upload
+- `ea84e63` Add files via upload
+- `439d913` Add files via upload
+- `721c727` Add files via upload
+- `924c887` Add files via upload
+- `06e3c5b` Add files via upload
+- `036d529` Add files via upload
+- `cc2cf2e` Add files via upload
+- `5e2ca3f` Add files via upload
+
+### 2026-11-06 (69)
+- `b560769` Add files via upload
+- `ed16f6a` Add files via upload
+- `f4db6ca` 🎙️ Voice list repair: merge all voice lines
+- `707e1ed` Add files via upload
+- `7d1743a` Add files via upload
+- `ea962f3` Add files via upload
+- `3e0a79b` 🎙️ Voice list repair: merge all voice lines
+- `e9f85a6` Add files via upload
+- `3176ba2` Add files via upload
+- `cf4461a` Add files via upload
+- `23e0826` 🎙️ Voice list repair: merge all voice lines
+- `c29a162` Add files via upload
+- `fe91452` Add files via upload
+- `d74bf01` Add files via upload
+- `dfbec83` 🎙️ Voice list repair: merge all voice lines
+- `d566566` Add files via upload
+- `b11b425` Add files via upload
+- `9999e7c` Add files via upload
+- `5a8c2b3` 🎙️ Voice list repair: merge all voice lines
+- `63562a6` Add files via upload
+- `4617d1b` Add files via upload
+- `b95e749` Add files via upload
+- `19f6347` 🎙️ Voice list repair: merge all voice lines
+- `23ad76d` Add files via upload
+- `51bb586` Add files via upload
+- `7f18f32` Add files via upload
+- `dbbc471` 🎙️ Voice list repair: merge all voice lines
+- `679c534` Add files via upload
+- `b778c5d` Add files via upload
+- `91939b7` 🎙️ Voice list repair: merge all voice lines
+- `22a6158` Add files via upload
+- `2932c5b` Add files via upload
+- `1c25510` Add files via upload
+- `3a14db3` 🎙️ Voice list repair: merge all voice lines
+- `91e75dd` Add files via upload
+- `310919f` Add files via upload
+- `22c905c` Add files via upload
+- `0c9bdd3` 🎙️ Voice list repair: merge all voice lines
+- `deb3e5a` Add files via upload
+- `d3d230a` Add files via upload
+- `1d44667` Add files via upload
+- `1101a6b` 🎙️ Voice list repair: merge all voice lines
+- `834eafb` Add files via upload
+- `d34db02` Add files via upload
+- `b9b1775` Add files via upload
+- `0d632d7` Add files via upload
+- `7d3201d` Add files via upload
+- `e97bed4` Add files via upload
+- `b62c3ac` Add files via upload
+- `c182dbe` Add files via upload
+- `00006c2` Add files via upload
+- `8b01a6d` Add files via upload
+- `c32ec4e` Add files via upload
+- `57d0615` Add files via upload
+- `e681270` Add files via upload
+- `c7e7c57` Add files via upload
+- `2c3e068` Add files via upload
+- `2f709eb` Add files via upload
+- `b0f3c01` Add files via upload
+- `a0ff18c` Add files via upload
+- `020da6f` Add files via upload
+- `49e103a` Add files via upload
+- `2c51245` Add files via upload
+- `54831ba` Add files via upload
+- `ac2755d` Add files via upload
+- `54ce8d4` Add files via upload
+- `9284eef` Add files via upload
+- `ac732f7` Add files via upload
+- `8e1372b` Add files via upload
+
+### 2026-11-05 (42)
+- `57657e6` 🎙️ Voice list repair: merge all voice lines
+- `6686ff7` 🎙️ Voice list repair: merge all voice lines
+- `31d83c7` 🎙️ Voice list repair: merge all voice lines
+- `bb2e6df` 🎙️ Voice list repair: merge all voice lines
+- `477012e` 🎙️ Voice list repair: merge all voice lines
+- `214b761` 🎙️ Voice list repair: merge all voice lines
+- `48ce2af` 🎙️ Voice list repair: merge all voice lines
+- `37f7619` 🎙️ Voice list repair: merge all voice lines
+- `92eb1a6` Add files via upload
+- `0bd34b7` Add files via upload
+- `a9f950e` Add files via upload
+- `a09e72a` 🎙️ Voice list repair: merge all voice lines
+- `cd28959` Add files via upload
+- `a80f26a` Add files via upload
+- `98a51c3` Add files via upload
+- `a067d28` 🎙️ Voice list repair: merge all voice lines
+- `8c52ace` Add files via upload
+- `cb04381` Add files via upload
+- `b29ea0d` Add files via upload
+- `1845dc6` 🎙️ Voice list repair: merge all voice lines
+- `0c694ce` Add files via upload
+- `f7fa88e` Add files via upload
+- `ce799b9` Add files via upload
+- `222b3ef` 🎙️ Voice list repair: merge all voice lines
+- `b94574d` Add files via upload
+- `da2fd1c` Add files via upload
+- `aa09e62` Add files via upload
+- `62bee32` 🎙️ Voice list repair: merge all voice lines
+- `8c9dd86` Add files via upload
+- `90bfd87` Add files via upload
+- `9fe7196` Add files via upload
+- `52fbcae` Add files via upload
+- `4e61e85` Add files via upload
+- `92e4458` Add files via upload
+- `416b2b1` Add files via upload
+- `2574c33` Add files via upload
+- `6e3cf46` Add files via upload
+- `395c8e2` Add files via upload
+- `49768da` Add files via upload
+- `2f59970` Add files via upload
+- `8eeae95` Add files via upload
+- `984c6de` Add files via upload
+
+### 2026-11-04 (48)
+- `34b3165` 🎙️ Voice list repair: merge all voice lines
+- `a5ac4d4` 🎙️ Voice list repair: merge all voice lines
+- `ecea41a` 🎙️ Voice list repair: merge all voice lines
+- `0d43d4d` 🎙️ Voice list repair: merge all voice lines
+- `1a76bbe` Update print statement from 'Hello' to 'Goodbye'
+- `f926f41` 🎙️ Voice list repair: merge all voice lines
+- `5facd34` Add files via upload
+- `be15e09` 🎙️ Voice list repair: merge all voice lines
+- `ad40775` Update index.json
+- `4afa7db` 🎙️ Voice list repair: merge all voice lines
+- `f88532a` Update index.json
+- `f3ae813` 🎙️ Voice list repair: merge all voice lines
+- `abb4468` Update index.json
+- `316f8f1` 🎙️ Voice list repair: merge all voice lines
+- `d9b9b98` Update index.json
+- `91a9a14` 🎙️ Voice list repair: merge all voice lines
+- `1f93a62` Add files via upload
+- `85f0e89` 🎙️ Voice list repair: merge all voice lines
+- `bff35a4` Add files via upload
+- `2c4d054` Add files via upload
+- `6a9b46b` Add files via upload
+- `c81111a` 🎙️ Voice list repair: merge all voice lines
+- `835ec88` Add files via upload
+- `67f3be0` Add files via upload
+- `78c336d` Add files via upload
+- `218a36f` 🎙️ Voice list repair: merge all voice lines
+- `03ae917` Add files via upload
+- `e5606c2` Add files via upload
+- `d029f25` Add files via upload
+- `8c6b960` Add files via upload
+- `6961fd5` Add files via upload
+- `be206c1` Add files via upload
+- `be863b5` Add files via upload
+- `92f54d1` 🎙️ Voice list repair: merge all voice lines
+- `b559a24` Add files via upload
+- `37e6c46` Add files via upload
+- `263f760` Add files via upload
+- `dc6a51f` 🎙️ Voice list repair: merge all voice lines
+- `f42d603` Add files via upload
+- `d905c0e` Add files via upload
+- `f345820` Add files via upload
+- `34335fa` Add files via upload
+- `720c2e7` Add files via upload
+- `c027452` Add files via upload
+- `beeeada` Add files via upload
+- `db474f5` Add files via upload
+- `b992aa4` Add files via upload
+- `c6aaa1c` Add files via upload
+
+### 2026-11-03 (40)
+- `4a6e2fb` 🎙️ Voice list repair: merge all voice lines
+- `718e2b4` 🎙️ Voice list repair: merge all voice lines
+- `c69fca6` 🎙️ Voice list repair: merge all voice lines
+- `315ffdd` Add files via upload
+- `a67e8f6` Add files via upload
+- `2b47601` Add files via upload
+- `80fa9f5` Add files via upload
+- `aa3c067` Add files via upload
+- `dae650c` 🎙️ Voice list repair: merge all voice lines
+- `e8486b1` Add files via upload
+- `3a1ac99` Add files via upload
+- `e3e3178` Add files via upload
+- `6cb04e1` Add files via upload
+- `c4c0eba` Add files via upload
+- `0ce3f31` Add files via upload
+- `e45e062` Add files via upload
+- `24feff7` Add files via upload
+- `1aac748` Add files via upload
+- `24b57fc` Add files via upload
+- `7a5b276` Delete public/plan.webp
+- `0e6100b` Delete public/plan-m.webp
+- `6fcfc12` Delete public/lanyard.webp
+- `ae72180` Delete public/lanyard-m.webp
+- `444f7b7` Delete public/hero.webp
+- `85a8bed` Delete public/hero-m.webp
+- `ed964ee` Delete public/globe.webp
+- `67d7954` Delete public/globe-m.webp
+- `1d3c8df` Delete public/chalk.webp
+- `56e19ff` Delete public/chalk-m.webp
+- `81feafa` Delete public/teacher-m.webp
+- `5830dd3` Delete public/teacher.webp
+- `39e17b0` Delete public/tote-m.webp
+- `794839b` Delete public/tote.webp
+- `babefc3` Add files via upload
+- `d6a64bd` Add README.md for Tsunagi pictures
+- `dc643d2` Add files via upload
+- `d982bb0` Add files via upload
+- `c865f57` Add files via upload
+- `78e2c3d` Add files via upload
+- `ae0cb7e` Add files via upload
+
+### 2026-11-02 (91)
+- `7093572` 🎙️ Voice list repair: merge all voice lines
+- `41ad2c5` Add files via upload
+- `50532b5` Add files via upload
+- `49b1a74` 🎙️ Voice list repair: merge all voice lines
+- `9c6168c` Add files via upload
+- `8574e63` Add files via upload
+- `5c66c8f` Add files via upload
+- `71ba178` Add files via upload
+- `edd6efa` Add files via upload
+- `8f148d7` Add files via upload
+- `e6bb523` Add files via upload
+- `efbcb21` 🎙️ Voice list repair: merge all voice lines
+- `9ead20e` Create voice-merge.yml
+- `02db8b8` Add files via upload
+- `24f0eb5` Add files via upload
+- `dda04f6` Add files via upload
+- `6d13f95` Add files via upload
+- `7093903` Add files via upload
+- `577d40d` Add files via upload
+- `47ea128` Add files via upload
+- `7f5f3d7` Fixed missing panel utils
+- `31ee676` Changes
+- `0e8dbda` Changes
+- `90e3c64` Delete public/g9-quiz-opt-575b4b76.mp3
+- `10c2c0a` Delete public/g9-quiz-098f4287.mp3
+- `ae06dc8` Delete public/g7-quiz-972af529.mp3
+- `880c580` Delete public/g8-quiz-ecc5a400.mp3
+- `ae4f3b7` Delete public/g7-quiz-fa9bd5dd.mp3
+- `0715fff` Delete public/g9-quiz-opt-4865d0ce.mp3
+- `4af9fd7` Delete public/g7-quiz-7455cd20.mp3
+- `eb6fec9` Delete public/g7-u3-60239c74.mp3
+- `aafb73e` Delete public/g9-quiz-59e4c471.mp3
+- `acd502e` Delete public/g8-quiz-opt-78312152.mp3
+- `d584bf2` Delete public/g8-quiz-opt-973b5edb.mp3
+- `cd6b3f0` Delete public/g7-u8-6cde6a15.mp3
+- `76b5f74` Delete public/g8-quiz-52f7e067.mp3
+- `11425f6` Delete public/g9-quiz-08f3c5da.mp3
+- `eebbf95` Delete public/g7-quiz-opt-fa2ccbad.mp3
+- `a3b0d93` Delete public/g8-u3-4493fd7e.mp3
+- `9226ce5` Delete public/g8-quiz-opt-b836d475.mp3
+- `49a743c` Delete public/g7-quiz-opt-a73427ea.mp3
+- `e22a7f1` Delete public/g7-quiz-opt-5f947313.mp3
+- `7dd2776` Delete public/g7-quiz-fd713fd0.mp3
+- `1582737` Delete public/g9-quiz-opt-494b7daf.mp3
+- `a58b554` Delete public/g6-u3-6ddec006.mp3
+- `c2e628b` Delete public/g6-quiz-opt-839e4e9e.mp3
+- `f4b3592` Delete public/g6-quiz-opt-71211c0b.mp3
+- `064b3d0` Delete public/g6-quiz-opt-3c070986.mp3
+- `5d857a4` Delete public/g6-quiz-9ea01941.mp3
+- `b502a57` Delete public/g6-quiz-14684c47.mp3
+- `dc3503b` Delete public/g5-u6-8e63918c.mp3
+- `723272e` Delete public/g5-u3-bd0442c3.mp3
+- `6976163` Delete public/g5-quiz-opt-55019452.mp3
+- `e4801b7` Delete public/g5-quiz-249cc200.mp3
+- `7816466` Delete public/g9-u1-8c6c31bd.mp3
+- `721fbb5` Delete public/g4-u3-ea35f7e5.mp3
+- `e55f2a0` Delete public/g4-quiz-4c5cf7af.mp3
+- `13c78bf` Delete public/g3-u1-b26e68ba.mp3
+- `65f057f` Delete public/app-26a73761.mp3
+- `982095b` Delete public/g3-quiz-opt-4b1be5c3.mp3
+- `85e3aaa` Add files via upload
+- `95d5942` Delete public/voice-me directory
+- `3b9f64b` Add files via upload
+- `0cf6b1d` Add files via upload
+- `4c15c29` Add files via upload
+- `d704a90` Add files via upload
+- `8d57c6d` Add files via upload
+- `8e04e03` Add files via upload
+- `f5c5064` Add files via upload
+- `b5aea25` Add files via upload
+- `b72d42e` Add files via upload
+- `1d2cec4` Add files via upload
+- `7bef00b` Add files via upload
+- `b50e25d` Add files via upload
+- `86f5c46` Add files via upload
+- `f2dc3f1` Add files via upload
+- `358e05b` Add files via upload
+- `62be4be` Add files via upload
+- `c3872d4` Add files via upload
+- `982436d` Add files via upload
+- `f59f537` Add files via upload
+- `d8f4a84` Add code-only zip workflow for GitHub Actions
+- `92b3bd7` Add files via upload
+- `7545e88` Add files via upload
+- `49e966e` Add files via upload
+- `4bba537` Add files via upload
+- `ec45ac1` Add files via upload
+- `8bd4bf1` Add files via upload
+- `66d729e` Add files via upload
+- `33908b2` Add files via upload
+- `323c8ce` Add files via upload
+
+### 2026-11-01 (59)
+- `51e833d` Added trophy scores & stickers
+- `4a640db` Changes
+- `3b79430` Changes
+- `f101937` Add files via upload
+- `2c118aa` Add files via upload
+- `deda484` Add files via upload
+- `69bb98e` Add files via upload
+- `fa43815` Add files via upload
+- `e8fe297` Add files via upload
+- `0313fc8` Add files via upload
+- `67793b1` Delete public/voice directory
+- `f9ca508` Add files via upload
+- `75cface` Add files via upload
+- `ea1dd7c` Add files via upload
+- `9a2472c` Add files via upload
+- `8b7de8e` Delete public/g9-it-to.mp4
+- `97941c3` Delete public/g9-have-done.mp4
+- `c1e2599` Delete public/g8-when-if.mp4
+- `553304d` Delete public/g8-passive.mp4
+- `69c4bcb` Delete public/g8-going-to.mp4
+- `545483f` Delete public/g8-compare.mp4
+- `46efdd6` Delete public/g7-past-did.mp4
+- `fed9d5f` Delete public/g7-is-question.mp4
+- `4612d64` Delete public/g7-ing-now.mp4
+- `3ffda37` Delete public/g9-know-where.mp4
+- `eb5d624` Delete public/g7-he-plays.mp4
+- `496bd61` Delete public/g7-do-question.mp4
+- `3be68eb` Add files via upload
+- `5e2652d` Add files via upload
+- `29f70aa` Add files via upload
+- `8287152` Add files via upload
+- `89fb417` Add files via upload
+- `bdf72ed` Add files via upload
+- `b3a4915` Add files via upload
+- `911ae6e` Add files via upload
+- `485c1e6` Delete sfx.ts
+- `494c4e0` Delete sentences.tsx
+- `ca7e2a8` Delete ride3d.tsx
+- `0e88b74` Delete ride3d.css
+- `83dbb47` Delete readalong.tsx
+- `a14241b` Delete readalong.css
+- `3e76b8d` Delete play.tsx
+- `596005c` Delete meta.ts
+- `1ddefa9` Delete knobs.tsx
+- `d54a59e` Delete knobs.css
+- `4cc5cea` Delete speech.ts
+- `078f5b3` Delete voicepack.ts
+- `0505c04` Delete juice.ts
+- `a17edd8` Delete help.tsx
+- `a3bb44c` Delete appmode.tsx
+- `8e41ce6` Add files via upload
+- `507f894` Add files via upload
+- `c33adbd` Add files via upload
+- `1e0cf46` Add files via upload
+- `7c4d486` Add files via upload
+- `b19c657` Add files via upload
+- `9c2358e` Add files via upload
+- `e213b46` Add files via upload
+- `929c638` Add files via upload
+
+### 2026-10-31 (8)
+- `bfaa1e0` Add files via upload
+- `e672680` Add files via upload
+- `82e5be6` Add files via upload
+- `5fabb03` Add files via upload
+- `5b92846` Add files via upload
+- `f60211d` Add files via upload
+- `45aceeb` Add files via upload
+- `d29d59f` Add files via upload
+
+### 2026-10-30 (13)
+- `ee79013` Add files via upload
+- `c402949` Add files via upload
+- `4b66ff5` Add files via upload
+- `c5e4227` Add files via upload
+- `50c6187` Add files via upload
+- `5d65439` Add files via upload
+- `03e8a17` Add files via upload
+- `546b8cd` Add files via upload
+- `a9fbd46` Add files via upload
+- `46dfd02` Add files via upload
+- `76e2931` Add files via upload
+- `95f4fa8` Add files via upload
+- `90d23b0` Add files via upload
+
+### 2026-10-29 (45)
+- `946453c` Add files via upload
+- `225a65e` Add files via upload
+- `ed5f26d` Add files via upload
+- `f3483fe` Add files via upload
+- `abeb69b` Add files via upload
+- `a9ad260` Add files via upload
+- `d41bccc` Add files via upload
+- `d33340d` Add files via upload
+- `5554ef1` Add files via upload
+- `69cadd9` Add files via upload
+- `38f19bd` Add files via upload
+- `158aab4` Add files via upload
+- `aabb732` Add files via upload
+- `d2d8f1d` Add files via upload
+- `a88cf9b` Add files via upload
+- `9616d6e` Add files via upload
+- `4e041c5` Add files via upload
+- `569e3a5` Add files via upload
+- `69e0649` Add files via upload
+- `e679f18` Add files via upload
+- `98952c6` Add files via upload
+- `d7a6cfd` Add files via upload
+- `6ecd253` Add files via upload
+- `f48d509` Add files via upload
+- `506ddd2` Add files via upload
+- `9ba780f` Add files via upload
+- `e56ae02` Add files via upload
+- `dc07bf1` Add files via upload
+- `e6b479b` Add files via upload
+- `a714553` Add files via upload
+- `9b79a40` Add files via upload
+- `cb1bc96` Add files via upload
+- `ac11687` Add files via upload
+- `5b06806` Add files via upload
+- `b0c277d` Add files via upload
+- `b0d79bd` 🧠 Teacher questions: 878 (saved from the app)
+- `1806b12` Implement quiz-to-GitHub function for teacher questions
+- `4165a07` Moved quiz-to-github to correct path
+- `0de66ca` Changes
+- `8ff42c8` Add files via upload
+- `b90f620` Add files via upload
+- `5a5898e` Add files via upload
+- `f49d5d8` Add files via upload
+- `92a133c` Add files via upload
+- `a8adba0` Add files via upload
+
+### 2026-10-28 (33)
+- `1b30d00` Add files via upload
+- `b139ee7` Add files via upload
+- `bbd32b5` Add files via upload
+- `0b4d74f` Add files via upload
+- `8536a97` Add files via upload
+- `977976c` Create README.md
+- `16a84f8` Add files via upload
+- `6188b65` Add files via upload
+- `239e9f6` Add files via upload
+- `3a86573` Add files via upload
+- `2522c9e` Add files via upload
+- `2ef8052` Add files via upload
+- `7c40875` Add files via upload
+- `2ba0e36` Add files via upload
+- `daf4920` Add files via upload
+- `d2e7353` Add README for Fluent Emoji 3D pictures
+- `174d807` Add files via upload
+- `366bae4` Add files via upload
+- `db31aca` Add files via upload
+- `fe43b87` Add files via upload
+- `af7a462` Add files via upload
+- `dbb6eac` Add files via upload
+- `17f473a` Add files via upload
+- `dfd3590` Add files via upload
+- `ca186a4` Add files via upload
+- `d70cbb5` Add files via upload
+- `2120ccb` Add files via upload
+- `d8018a0` Add files via upload
+- `f005066` Add files via upload
+- `c8255b0` Add files via upload
+- `5ac6d1a` Add files via upload
+- `519f10b` Add files via upload
+- `fa15af2` Add files via upload
+
+### 2026-10-27 (11)
+- `e6ec329` Applied SQL migrations
+- `c7ac0cb` Changes
+- `dd6b6d9` Changes
+- `6e2a065` Changes
+- `23c698e` Add files via upload
+- `c2a9e75` Add files via upload
+- `40c8125` Add files via upload
+- `0b4aa73` Add files via upload
+- `b9d856b` Add files via upload
+- `64ad6da` Add files via upload
+- `03fd908` Add files via upload
+
+### 2026-10-26 (11)
+- `73a0c2e` Add files via upload
+- `662ca52` Add files via upload
+- `cceb75f` Add files via upload
+- `952e7a0` Add files via upload
+- `e39a00a` Add files via upload
+- `f3043d5` Add files via upload
+- `643ef26` Add files via upload
+- `bd46ea9` Add files via upload
+- `720178a` Add files via upload
+- `499f3df` Add files via upload
+- `82da869` Add files via upload
+
+### 2026-10-25 (37)
+- `02b8730` Added quiz questions table
+- `684e741` Changes
+- `7e939c1` Changes
+- `c5860e0` Changes
+- `7a96734` Changes
+- `4965b07` Changes
+- `7106eab` Changes
+- `acfbcbe` Changes
+- `5af0287` Changes
+- `da5b18d` Changes
+- `5926feb` Changes
+- `08356ca` Changes
+- `070f1ac` Changes
+- `e799a8a` Changes
+- `eee2881` Add files via upload
+- `ff4a6fc` Delete public/3 - upload into public directory
+- `dd7a063` Add files via upload
+- `ba15b61` Delete src/routes/2 - upload into src-routes directory
+- `e5f05d2` Add files via upload
+- `b08d018` Delete src/arcade/games/1 - upload into src-arcade-games directory
+- `8ba172e` Add files via upload
+- `141fcf3` Add files via upload
+- `35c7853` Add files via upload
+- `21f9eb1` Delete src/src directory
+- `e8990ff` Add files via upload
+- `bc7ab88` Add files via upload
+- `0eef748` Add files via upload
+- `c23424d` Add files via upload
+- `88ba90e` Add files via upload
+- `b6cd9a1` Add files via upload
+- `b87e4d3` Add files via upload
+- `4a65e7b` Add files via upload
+- `229c4ee` Add files via upload
+- `56e8883` Add files via upload
+- `b492b78` Add files via upload
+- `d9b5f68` Add files via upload
+- `f55b045` Add files via upload
+
+### 2026-10-24 (20)
+- `595d754` Add files via upload
+- `4a7b91c` Add files via upload
+- `976b4d9` Add files via upload
+- `284a1a2` Applied 0004 sections migration
+- `78bf6d5` Changes
+- `e8bba82` Add files via upload
+- `cadeb92` Add files via upload
+- `288af64` Add files via upload
+- `6a06a26` Add files via upload
+- `ed60be8` Add files via upload
+- `372b87a` Fixed build errors
+- `f98da1f` Changes
+- `15a1f4e` Add files via upload
+- `d1065ec` Add files via upload
+- `d606c36` Add files via upload
+- `d198572` Add files via upload
+- `bb67bbf` Add files via upload
+- `9c0be1a` Add files via upload
+- `1e163b9` Add files via upload
+- `b4eea3a` Add files via upload
+
+### 2026-10-23 (10)
+- `5c78ea3` Add files via upload
+- `b97c35c` Add files via upload
+- `eb095c6` Add files via upload
+- `fb17e20` Delete src/unit-arcade-slowmo-mouth/arcade directory
+- `e264091` Add files via upload
+- `1d0215e` Add files via upload
+- `188efb0` Add files via upload
+- `ef59884` Add files via upload
+- `79c45c2` Add files via upload
+- `2719806` Add files via upload
+
+### 2026-10-22 (13)
+- `2b6a88c` Add files via upload
+- `1e11f49` Add files via upload
+- `eb5fb15` Add files via upload
+- `f37d634` Add files via upload
+- `08ce041` Delete src/unit-arcade-jhs directory
+- `c58083b` Add files via upload
+- `543ec6b` Fixed new files type errors
+- `e668f8a` Changes
+- `09e6230` Changes
+- `48f25eb` Changes
+- `1f11268` Changes
+- `cbffee7` Changes
+- `0161afb` Add files via upload
+
+### 2026-10-21 (19)
+- `fd6a5f9` Wired up new tracking files
+- `5d9b598` Changes
+- `009554a` Changes
+- `67944a5` Changes
+- `2f022cf` Work in progress
+- `146ea8d` Fixed preview routing and build
+- `2cd45c8` Changes
+- `d57e810` Changes
+- `e02a2ea` Changes
+- `9c83a2e` Changes
+- `631d223` Changes
+- `e257140` Changes
+- `a2d1e2b` Add files via upload
+- `3c1573c` Add project README
+- `5882517` Added email/password auth
+- `4d38b71` Changes
+- `63ab03c` Changes
+- `fb8933f` Changes
+- `34baccb` Work in progress
+
+### 2026-10-16 (1)
+- `dad00cb` template: tanstack_start_ts_current-3341755609d5
+<!-- LOG:END -->
