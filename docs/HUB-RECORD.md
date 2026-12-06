@@ -173,9 +173,12 @@ Checks before pushing (in a clone):
 
 <!-- LOG:START — made by scripts/hub-record.mjs; do not edit by hand -->
 
-_1189 changes from 2026-10-16 to 2026-12-06. Each line = commit id + its title; `git show <id>` shows the full note and the files._
+_1192 changes from 2026-10-16 to 2026-12-06. Each line = commit id + its title; `git show <id>` shows the full note and the files._
 
-### 2026-12-06 (31)
+### 2026-12-06 (34)
+- `27359df` 🎙️ Truck Play voices: 5 Kokoro lines (Green light! Go!, ducks still crossing, parade intro) + record notes
+- `f31fa01` 🚦 Stop & Go: ducks wait until STOP, then cross; green lamp glows for GO · 🚂 Pattern Train parade intro (each vehicle ×3)
+- `1c3d947` 📒 HUB-RECORD: log refreshed
 - `c884799` 🪟 Window Town: screens cover the whole window (no tail in colour), firmer shadows, dark windows when asleep, Tsunagi yawns then sleeps
 - `d03e29f` 📒 HUB-RECORD: log refreshed
 - `8a78d23` 🎞️ Welcome gate: the outgoing photo waits until the new one is mostly in (no dip in brightness during a cut)
