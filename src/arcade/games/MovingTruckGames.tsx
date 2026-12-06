@@ -127,10 +127,16 @@ export function CatchTheTruck({ seed, onWin }: { seed: number; onWin: Win }) {
    Dec 6 2026 evening (v4, classroom check): the traffic light shows ONLY its real colour (the soft "green glow" hint read as
    green while the light was red: removed; the pulsing GO button is the hint). Once the ducks have crossed they are gone
    for the rest of the round (they used to come back on the grass and sit over the truck on the drive home). The ducks
-   are drawn (SVG) with orange legs that really walk; they sit behind the truck. */
+   are drawn (SVG) with orange legs that really walk; they sit behind the truck.
+   Dec 6 2026 night (v5, Renjith: "when the light is red, how can a vehicle go? It should turn green, then you press GO"):
+   the TRAFFIC LIGHT LEADS and the child follows it, like a real road. The child never changes the light.
+     start: red → turns GREEN by itself → "Tap GO" → GO drives → the ducks come → the light turns YELLOW, then RED, and the
+     vehicle brakes by itself at the stop line (tapping STOP is welcome, not needed) → the ducks cross → the light turns
+     GREEN again → GO → home ⭐.  GO on red only says "Red means stop!" (or "Wait! The ducks…") and flashes the red lamp;
+     STOP while driving on green just stops the vehicle (GO goes on). */
 export const DELIVER: VehicleId[] = ['dump-truck', 'school-bus', 'garbage-truck', 'fire-truck', 'tow-truck', 'police-car', 'ambulance', 'monster-truck'];
 type Light = 'red' | 'yellow' | 'green';
-type Step = 'start' | 'driving' | 'ducks' | 'crossing' | 'safe' | 'home';
+type Step = 'start' | 'ready' | 'driving' | 'paused' | 'braking' | 'crossing' | 'safe' | 'home';
 /* positions are the truck's FRONT bumper, in % of the road (the truck is drawn to the left of it) */
 const START_AT = 24;
 const DUCKS_AT = 33; /* the ducks step out when the front passes here */
@@ -139,11 +145,13 @@ const HOME_AT = 80; /* parked at the house */
 const CROSS_MS = 4200; /* the three ducks' walk across (CSS: 3 s each, 0.5 s apart) + a moment */
 
 export const STEP_TEXT: Record<Step, [string, string]> = {
-  start: ['Tap 🟢 GO to drive!', '🟢 GO を タップして はしろう！'],
+  start: ['Wait for the green light…', 'あお に なるまで まってね…'],
+  ready: ['Green light! Tap 🟢 GO!', 'あお！ 🟢 GO を タップ！'],
   driving: ['Vroom! Green means GO!', 'あお は すすめ！'],
-  ducks: ['The ducks want to cross! Tap 🔴 STOP!', 'アヒルさんが わたりたいよ！ 🔴 STOP を タップ！'],
+  paused: ['You stopped. Green light: tap 🟢 GO!', 'とまったね。あお だよ。🟢 GO を タップ！'],
+  braking: ['Ducks! Red light: STOP!', 'アヒルさん！ あか は とまれ！'],
   crossing: ['Red means STOP. The ducks are crossing…', 'あか は とまれ。アヒルさんが わたっているよ'],
-  safe: ['The ducks are safe! Tap 🟢 GO!', 'わたれたね！ 🟢 GO で しゅっぱつ！'],
+  safe: ['Green light again! Tap 🟢 GO!', 'また あお に なったよ！ 🟢 GO を タップ！'],
   home: ['Home! Great driving!', 'おうちに ついた！ じょうず！'],
 };
 
@@ -190,95 +198,98 @@ export function StopAndGo({ seed, onWin }: { seed: number; onWin: Win }) {
   const [light, setLight] = useState<Light>('red');
   const [x, setX] = useState(START_AT); /* front bumper, % along the road */
   const [step, setStep] = useState<Step>('start');
-  const [nudge, setNudge] = useState(0); /* flashes the red lamp when GO is tapped too early */
+  const [nudge, setNudge] = useState(0); /* flashes the red lamp when GO is tapped on red */
   const [ducksGone, setDucksGone] = useState(false); /* true once the family has crossed: they never come back this round */
-  const st = useRef({ light, x, step, ducksGone });
-  st.current = { light, x, step, ducksGone };
+  /* the game's own state, kept in step with React state by the setters below (the animation frame reads it) */
+  const st = useRef({ light: 'red' as Light, x: START_AT, step: 'start' as Step, ducksGone: false, crossing: false });
   const winRef = useRef(onWin);
   winRef.current = onWin;
   const timers = useRef<number[]>([]);
   const later = (ms: number, f: () => void) => { timers.current.push(window.setTimeout(f, ms)); };
   const talk = (t: string) => { try { say(t); } catch { /* ignore */ } };
+  const toStep = (s2: Step) => { st.current.step = s2; setStep(s2); };
+  const toLight = (l: Light) => { st.current.light = l; setLight(l); };
 
   useEffect(() => {
+    st.current = { light: 'red', x: START_AT, step: 'start', ducksGone: false, crossing: false };
     setLight('red'); setX(START_AT); setStep('start'); setDucksGone(false); setNudge(0);
-    later(300, () => talk(`Help the ${v.name} get home! Tap GO!`));
+    /* the light turns green by itself; only then is the child asked to tap GO */
+    later(1200, () => { toLight('green'); toStep('ready'); sfx.pop(); talk(`Help the ${v.name} get home! Tap GO!`); });
     return () => { timers.current.forEach((t) => window.clearTimeout(t)); timers.current = []; };
   }, [seed, v.name]); // eslint-disable-line react-hooks/exhaustive-deps
 
-  /* the duck family walks across the zebra crossing one by one (~4 s), then the road is clear */
+  /* the vehicle has stopped at the line on red: the duck family walks across one by one (~4 s), then green again */
   const ducksCross = () => {
-    st.current.step = 'crossing';
-    setStep('crossing');
+    st.current.crossing = true;
+    toStep('crossing');
     later(700, () => talk('Quack quack! Thank you for stopping!'));
-    later(CROSS_MS, () => { st.current.ducksGone = true; setDucksGone(true); setStep('safe'); talk('The ducks are safe. Tap GO!'); });
+    later(CROSS_MS, () => {
+      st.current.ducksGone = true; setDucksGone(true);
+      toLight('green'); toStep('safe'); sfx.pop();
+      talk('The ducks are safe. Tap GO!');
+    });
   };
 
   const go = () => {
     const s = st.current;
-    if (s.step === 'home' || s.light === 'green') return;
-    if (s.step === 'crossing') { talk('Wait! The ducks are still crossing.'); sfx.bad(); setNudge((n) => n + 1); later(1100, () => setNudge(0)); return; }
-    if (s.step === 'ducks') { talk('Wait! The ducks! Tap STOP!'); sfx.bad(); return; }
+    if (s.step === 'home' || s.step === 'driving') return;
+    if (s.light !== 'green') {
+      /* a vehicle never goes on red (or yellow) */
+      talk(s.step === 'crossing' ? 'Wait! The ducks are still crossing.' : 'Red means stop!');
+      sfx.bad(); setNudge((n) => n + 1); later(1100, () => setNudge(0));
+      return;
+    }
     sfx.pop();
-    setLight('green');
-    setStep('driving');
+    toStep('driving');
     talk('Green light! Go!');
     playVehicleSfx(id);
   };
   const stop = () => {
     const s = st.current;
-    if (s.step === 'home' || s.light !== 'green') return;
-    sfx.pop();
-    setLight('yellow');
-    later(500, () => setLight('red'));
-    if (s.step === 'ducks') ducksCross();
-    else talk('Stop!');
+    if (s.step === 'driving') { sfx.pop(); toStep('paused'); talk('Stop!'); return; }
+    if (s.step === 'braking') { sfx.pop(); talk('Stop!'); }
   };
-  const tapLight = () => (st.current.light === 'green' ? stop() : go());
 
   useEffect(() => {
     let raf = 0;
     let last = performance.now();
-    let braked = 0;
+    let stoppedFor = 0;
     const tick = (now: number) => {
       const dt = Math.min(0.05, (now - last) / 1000);
       last = now;
       const s = st.current;
-      const moving = s.light === 'green' || s.light === 'yellow';
-      if (moving && s.step !== 'home' && s.step !== 'crossing') {
-        const speed = s.light === 'green' ? 11 : 4;
-        let nx = s.x + speed * dt;
-        /* the ducks step out when the truck is a little way along */
-        if (s.step === 'driving' && !s.ducksGone && nx > DUCKS_AT && nx < CROSS_AT - 2) {
-          st.current.step = 'ducks';
-          setStep('ducks');
-          sfx.pop();
+      let nx = s.x;
+      if (s.step === 'driving') {
+        nx = s.x + 11 * dt;
+        /* the ducks come to the kerb: the light goes yellow, then red, and the vehicle brakes by itself */
+        if (!s.ducksGone && nx > DUCKS_AT && nx < CROSS_AT - 2) {
+          toStep('braking'); toLight('yellow'); sfx.pop();
           talk('Oh! Ducks! Tap STOP!');
-        }
-        if (s.step === 'ducks' || st.current.step === 'ducks') {
-          nx = Math.min(nx, CROSS_AT);
-          if (nx >= CROSS_AT) {
-            braked += dt;
-            /* still green after waiting: the truck stops itself, and the light turns red */
-            if (braked > 2.2) { braked = 0; setLight('red'); talk('Red means stop!'); ducksCross(); }
-          }
+          later(900, () => toLight('red'));
         }
         if (nx >= HOME_AT) {
           nx = HOME_AT;
-          st.current.step = 'home';
-          setStep('home');
-          setLight('red');
+          toStep('home');
           winRef.current(`Home! Great driving, ${v.name}!`, id);
         }
-        if (nx !== s.x) setX(nx);
-      } else braked = 0;
+      } else if (s.step === 'braking') {
+        /* slow down smoothly and stop exactly at the line before the zebra crossing */
+        const speed = Math.max(3, Math.min(11, 3 * (CROSS_AT - s.x)));
+        nx = Math.min(CROSS_AT, s.x + speed * dt);
+        if (nx >= CROSS_AT && s.light === 'red' && !s.crossing) {
+          stoppedFor += dt;
+          if (stoppedFor > 0.35) { stoppedFor = 0; ducksCross(); }
+        }
+      } else stoppedFor = 0;
+      if (nx !== s.x) { st.current.x = nx; setX(nx); }
       raf = requestAnimationFrame(tick);
     };
     raf = requestAnimationFrame(tick);
     return () => cancelAnimationFrame(raf);
   }, [id, v.name]); // eslint-disable-line react-hooks/exhaustive-deps
 
-  const want: 'go' | 'stop' | null = step === 'start' || step === 'safe' ? 'go' : step === 'ducks' ? 'stop' : null;
+  const want: 'go' | 'stop' | null =
+    step === 'ready' || step === 'paused' || step === 'safe' ? 'go' : step === 'braking' ? 'stop' : null;
   const [en, ja] = STEP_TEXT[step];
   return (
     <>
@@ -291,10 +302,10 @@ export function StopAndGo({ seed, onWin }: { seed: number; onWin: Win }) {
           {house ? <img src={house} alt="" draggable={false} /> : <span className="mtg-house-drawn">🏠</span>}
         </div>
         <div className="mtg-crossing" aria-hidden="true" />
-        {!ducksGone && step !== 'home' && step !== 'safe' && (
+        {!ducksGone && (
           <div
             data-testid="mtg-ducks"
-            className={`mtg-ducks ${step === 'crossing' ? 'is-crossing' : step === 'ducks' ? 'is-waiting' : 'is-pacing'}`}
+            className={`mtg-ducks ${step === 'crossing' ? 'is-crossing' : step === 'braking' ? 'is-waiting' : 'is-pacing'}`}
             aria-hidden="true"
           >
             {DUCK_LINE.map((d, i) => (
@@ -304,19 +315,18 @@ export function StopAndGo({ seed, onWin }: { seed: number; onWin: Win }) {
             ))}
           </div>
         )}
-        <div className={`mtg-mover${light !== 'red' && step !== 'home' ? ' is-going' : ''}`} style={{ left: `${x}%` }}>
+        <div className={`mtg-mover${step === 'driving' || step === 'braking' ? ' is-going' : ''}`} style={{ left: `${x}%` }}>
           <VehicleArt id={id} size="thumb" acting={step === 'home'} />
         </div>
-        <button
-          type="button"
+        <div
           data-testid="mtg-light"
           key={`light-${nudge}`}
           className={`mtg-light is-${light}${nudge ? ' is-nudge' : ''}`}
-          onClick={tapLight}
+          role="img"
           aria-label={`Traffic light: ${light}`}
         >
           <span className="l-red" /><span className="l-yellow" /><span className="l-green" />
-        </button>
+        </div>
       </Road>
       <p className={`mtg-hint is-${step}`} role="status" aria-live="polite" data-testid="mtg-hint">
         <b>{en}</b> <span lang="ja">{ja}</span>

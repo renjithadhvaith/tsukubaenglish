@@ -22,90 +22,90 @@ describe('🛣️ Moving-truck games in Truck Play', () => {
     expect(screen.getByTestId('vgm-stars').textContent).toContain('1');
   });
 
-  it('Stop & Go: starts on red with GO pulsing; GO turns the light green; STOP turns it red', () => {
-    vi.useFakeTimers();
+  const FAKE = { toFake: ['setTimeout', 'clearTimeout', 'setInterval', 'clearInterval', 'requestAnimationFrame', 'cancelAnimationFrame', 'performance', 'Date'] } as const;
+  const frames = (n: number) => { for (let f = 0; f < n; f++) act(() => { vi.advanceTimersByTime(16); }); };
+  const lightOf = () => screen.getByTestId('mtg-light').className;
+  const left = () => parseFloat((document.querySelector('.mtg-mover') as HTMLElement).style.left);
+
+  it('Stop & Go: the light leads — red at first (GO does nothing), it turns green by itself, then GO drives', () => {
+    vi.useFakeTimers(FAKE as never);
     render(<VehicleGames />);
     fireEvent.click(screen.getByTestId('vgm-mode-stopgo'));
-    const light = screen.getByTestId('mtg-light');
-    expect(light.className).toContain('is-red');
+    expect(lightOf()).toBe('mtg-light is-red');
+    expect(screen.getByTestId('mtg-hint').textContent).toContain('Wait for the green light');
+    fireEvent.click(screen.getByTestId('mtg-go')); // on red: nothing moves
+    frames(30);
+    expect(left()).toBe(24);
+    expect(lightOf()).toContain('is-nudge');
+    act(() => { vi.advanceTimersByTime(1300); });
+    expect(lightOf()).toBe('mtg-light is-green'); // green by itself, no tap needed
     expect(screen.getByTestId('mtg-go').className).toContain('is-want');
-    expect(screen.getByTestId('mtg-hint').textContent).toContain('Tap');
+    expect(screen.getByTestId('mtg-hint').textContent).toContain('Green light! Tap');
     fireEvent.click(screen.getByTestId('mtg-go'));
-    expect(light.className).toContain('is-green');
-    expect(screen.getByTestId('mtg-go').className).not.toContain('is-want');
+    frames(20);
+    expect(left()).toBeGreaterThan(24);
+    expect(lightOf()).toBe('mtg-light is-green');
+    // the light is a signal, not a button: tapping it changes nothing
+    fireEvent.click(screen.getByTestId('mtg-light'));
+    expect(lightOf()).toBe('mtg-light is-green');
+    // STOP on green just stops the vehicle; the light stays green and GO goes on
     fireEvent.click(screen.getByTestId('mtg-stop'));
-    expect(light.className).toContain('is-yellow');
-    act(() => { vi.advanceTimersByTime(600); });
-    expect(light.className).toContain('is-red');
-    // tapping the traffic light itself also works
-    fireEvent.click(light);
-    expect(light.className).toContain('is-green');
+    const at = left(); frames(20);
+    expect(left()).toBe(at);
+    expect(lightOf()).toBe('mtg-light is-green');
+    fireEvent.click(screen.getByTestId('mtg-go'));
+    frames(10);
+    expect(left()).toBeGreaterThan(at);
   });
 
-  it('Stop & Go: the ducks wait (pacing, then hopping) until STOP, and only then cross; GO while they cross says wait', () => {
-    vi.useFakeTimers({ toFake: ['setTimeout', 'clearTimeout', 'setInterval', 'clearInterval', 'requestAnimationFrame', 'cancelAnimationFrame', 'performance', 'Date'] });
+  it('Stop & Go: a whole round — ducks → yellow → red, the vehicle brakes by itself at the line, ducks cross, green again, GO, home', () => {
+    vi.useFakeTimers(FAKE as never);
     render(<VehicleGames />);
     fireEvent.click(screen.getByTestId('vgm-mode-stopgo'));
-    const ducks = () => screen.getByTestId('mtg-ducks');
-    expect(ducks().className).toContain('is-pacing');
-    // the light shows only its real colour: red, with no green glow hint
-    expect(screen.getByTestId('mtg-light').className).toBe('mtg-light is-red');
-    expect(document.querySelectorAll('.mtg-duck-svg').length).toBe(3); // drawn ducks (with legs), not emoji
+    expect(document.querySelectorAll('.mtg-duck-svg').length).toBe(3); // drawn ducks with legs
     expect(document.querySelectorAll('.mtg-leg').length).toBe(6);
+    expect(screen.getByTestId('mtg-ducks').className).toContain('is-pacing');
+    act(() => { vi.advanceTimersByTime(1300); });
     fireEvent.click(screen.getByTestId('mtg-go'));
-    expect(screen.getByTestId('mtg-light').className).toContain('is-green');
-    // drive until the ducks are reached: they wait at the kerb, they do NOT cross yet
-    // (one frame per act, so React re-renders between frames like a real browser)
-    for (let f = 0; f < 80; f++) act(() => { vi.advanceTimersByTime(16); });
-    expect(ducks().className).toContain('is-waiting');
-    expect(ducks().className).not.toContain('is-crossing');
-    fireEvent.click(screen.getByTestId('mtg-stop'));
-    expect(ducks().className).toContain('is-crossing');
-    // GO too early: still red, and the hint keeps saying the ducks are crossing
-    fireEvent.click(screen.getByTestId('mtg-go'));
-    act(() => { vi.advanceTimersByTime(600); });
-    expect(screen.getByTestId('mtg-light').className).toContain('is-red');
-    act(() => { vi.advanceTimersByTime(4000); });
+    frames(70); // passes the duck spot
+    expect(lightOf()).toBe('mtg-light is-yellow');
+    expect(screen.getByTestId('mtg-ducks').className).toContain('is-waiting');
+    expect(screen.getByTestId('mtg-stop').className).toContain('is-want');
+    frames(60);
+    expect(lightOf()).toBe('mtg-light is-red');
+    fireEvent.click(screen.getByTestId('mtg-go')); // GO on red: nothing
+    frames(300); // brakes to the line, waits a moment, the ducks start across
+    expect(left()).toBeLessThanOrEqual(53);
+    expect(left()).toBeGreaterThan(52.5);
+    expect(screen.getByTestId('mtg-ducks').className).toContain('is-crossing');
+    expect(lightOf()).toContain('is-red');
+    act(() => { vi.advanceTimersByTime(4300); });
     expect(screen.queryByTestId('mtg-ducks')).toBeNull();
+    expect(lightOf()).toBe('mtg-light is-green'); // green again by itself
     expect(screen.getByTestId('mtg-go').className).toContain('is-want');
-    expect(screen.getByTestId('mtg-light').className).toBe('mtg-light is-red');
-    // GO again: the light is plainly green, and the ducks do NOT come back on the drive home
     fireEvent.click(screen.getByTestId('mtg-go'));
-    expect(screen.getByTestId('mtg-light').className).toBe('mtg-light is-green');
     for (let f = 0; f < 400 && !screen.getByTestId('vgm-stars').textContent?.includes('1'); f++) {
       act(() => { vi.advanceTimersByTime(16); });
-      expect(screen.queryByTestId('mtg-ducks')).toBeNull();
+      expect(screen.queryByTestId('mtg-ducks')).toBeNull(); // the ducks never come back
     }
     expect(screen.getByTestId('vgm-stars').textContent).toContain('1');
     expect(screen.getByTestId('mtg-hint').textContent).toContain('Home');
-    // the next round starts fresh: red light, ducks back on the grass
-    act(() => { vi.advanceTimersByTime(1400); });
-    expect(screen.getByTestId('mtg-light').className).toBe('mtg-light is-red');
+    act(() => { vi.advanceTimersByTime(1400); }); // next round: red again, ducks back on the grass
+    expect(lightOf()).toBe('mtg-light is-red');
     expect(screen.getByTestId('mtg-ducks').className).toContain('is-pacing');
   });
 
-  it('Stop & Go: a child who never taps STOP — the truck brakes at the line, the light turns red, ducks cross, then home', () => {
-    vi.useFakeTimers({ toFake: ['setTimeout', 'clearTimeout', 'setInterval', 'clearInterval', 'requestAnimationFrame', 'cancelAnimationFrame', 'performance', 'Date'] });
+  it('Stop & Go: a child who taps STOP when the ducks come gets the same safe stop', () => {
+    vi.useFakeTimers(FAKE as never);
     render(<VehicleGames />);
     fireEvent.click(screen.getByTestId('vgm-mode-stopgo'));
-    const frames = (n: number) => { for (let f = 0; f < n; f++) act(() => { vi.advanceTimersByTime(16); }); };
+    act(() => { vi.advanceTimersByTime(1300); });
     fireEvent.click(screen.getByTestId('mtg-go'));
-    frames(160); // ~2.6 s: reaches the stop line, still green, ducks waiting
-    expect(screen.getByTestId('mtg-ducks').className).toContain('is-waiting');
-    const left = parseFloat((document.querySelector('.mtg-mover') as HTMLElement).style.left);
-    expect(left).toBeLessThanOrEqual(53); // never drives onto the crossing
-    frames(200); // brakes by itself after waiting: red, and the ducks cross
-    expect(screen.getByTestId('mtg-light').className).toBe('mtg-light is-red');
+    frames(70);
+    fireEvent.click(screen.getByTestId('mtg-stop'));
+    frames(300);
     expect(screen.getByTestId('mtg-ducks').className).toContain('is-crossing');
-    act(() => { vi.advanceTimersByTime(4300); });
-    expect(screen.queryByTestId('mtg-ducks')).toBeNull();
-    fireEvent.click(screen.getByTestId('mtg-go'));
-    expect(screen.getByTestId('mtg-light').className).toBe('mtg-light is-green');
-    for (let f = 0; f < 400 && !screen.getByTestId('vgm-stars').textContent?.includes('1'); f++) {
-      act(() => { vi.advanceTimersByTime(16); });
-      expect(screen.queryByTestId('mtg-ducks')).toBeNull();
-    }
-    expect(screen.getByTestId('vgm-stars').textContent).toContain('1');
+    expect(left()).toBeLessThanOrEqual(53);
   });
 
   it('Pattern Train: the parade shows each vehicle 3 times first, then the short puzzle; a wrong pick replays it', () => {

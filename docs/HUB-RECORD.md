@@ -167,6 +167,11 @@ Checks before pushing (in a clone):
   the hint). The ducks cross once per round (`ducksGone`): they used to reappear on the drive home, and if STOP was
   tapped before the stop line they were triggered a second time. Ducks are drawn (`DuckArt` SVG: mallard mother + two
   ducklings) with stepping legs, behind the vehicle (z-index). Two whole-round tests (with and without STOP).
+  6 Dec night (v5, Renjith: "when the light is red, how can a vehicle go? It should turn green, then you press GO"):
+  THE LIGHT LEADS, the child follows it; the child never changes the light (it is a signal, no longer a button).
+  Round: red → green by itself (1.2 s) → GO drives → ducks come → yellow → red, the vehicle brakes by itself at the
+  stop line (STOP welcome, not needed) → ducks cross → green by itself → GO → home ⭐. GO on red/yellow only says
+  "Red means stop!" (or "Wait! The ducks are still crossing.") + red flash. STOP on green pauses; GO goes on.
   Voice lines: `scripts/voice-trucks.ts` (5 new Kokoro lines, batch `trucks-dec6-2026.tsv`, pack
   `truck-moving-551ef2eb.mp3`; hand trims in trims.json for "Green light! Go!" 40 ms and "Watch the parade!" 12 ms —
   the carrier click; set in MANUAL in voice-trims.py, since the voice-list bot remakes trims.json). Colab note: the zip from Step 7 lands in Downloads by itself
