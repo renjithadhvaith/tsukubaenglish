@@ -139,6 +139,14 @@ Checks before pushing (in a clone):
 - Deploy in batches (one Publish for many changes); Netlify by hand only.
 
 ## 6. Recent features worth knowing
+- **⛵ Paper Boat River** (7 Dec 2026, Fun Zone): first game made in **Google Labs Pillowfort** (labs.google/pillowfort,
+  account renbol2025, Standard engine = Phaser 4.2.1; free promo until 14 Dec 2026, weekly limits). Night river near Mt. Tsukuba;
+  you never touch the boat: swipe the water for currents, tap for ripples. 7 single missions (under the bridge, through the
+  torii gate, next to the frog, between the two rocks, around the island, to the lantern, follow the koi) in a new order each
+  voyage + one two-step mission + "Go home to the dock." → sky lanterns. No timer, no penalty. Page: `public/paperboat/`
+  (Phaser vendored, WebP pictures, MP3 sounds, 2.6 MB; Pillowfort storage + CDN scripts removed); source + build in
+  `tools/paperboat/`. Export route: avatar menu → Download project (.zip) (stop play first with Ctrl+P). Voice: Hub pack per
+  sentence, tablet voice until `scripts/colab/voice-batches/paperboat.tsv` (16 lines, `scripts/voice-paperboat.ts`) is recorded.
 - **🪟 Window Town** (6 Dec 2026, Fun Zone): street + 9 window clips made in Google Flow (Nano Banana 2.1 picture;
   Omni 1.2 Flash 8 s clips, Frames mode with the same picture as start AND end frame → seamless loop; 24 credits a
   clip, pictures free). Shadows = rembg u2net masks of each clip (crop the room first; the bath needed a tighter crop).

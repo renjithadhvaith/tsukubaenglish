@@ -251,6 +251,7 @@ export function buildReachableRegistry(L0: LockSnapshot | null | undefined, pv =
     });
     /* 🎮 27 Nov 2026: every Fun Zone game by name (Monkey Escape, Lily Leap…), opening that game directly */
     for (const g of [
+      { id: 'paperboat', name: 'Paper Boat River', icon: '⛵', kw: 'かみぶね 紙 船 ふね 川 かわ boat river directions prepositions under through next to between around pillowfort' },
       { id: 'windowtown', name: 'Window Town', icon: '🪟', kw: 'まど 窓 かげ 影 shadow present progressive ing what is he doing' },
       { id: 'monkey', name: 'Monkey Escape', icon: '🐵', kw: 'モンキー エスケープ さる 脱出' },
       { id: 'catapult', name: 'Catapult Critters', icon: '🐦', kw: 'カタパルト 鳥 とり' },
