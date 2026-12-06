@@ -351,7 +351,7 @@ export function WelcomeGate({ onEnter }: { onEnter: () => void }) {
       data-no3d="1"
       role="dialog"
       aria-modal="true"
-      aria-label="English Activities and Games"
+      aria-label="Welcome to Renjith’s Learning Hub"
     >
       {/* Subtle, calm edge shapes (3 max) */}
       <div className="wg-bg" aria-hidden="true">
@@ -365,10 +365,10 @@ export function WelcomeGate({ onEnter }: { onEnter: () => void }) {
         <header className="wg-brand">
           <div className="wg-wordmark">
             <span className="wg-mark-dot" aria-hidden="true" />
-            <span>English Activities and Games</span>
+            <span>Renjith’s Learning Hub</span>
           </div>
           <p className="wg-tagline">
-            English games for Tsukuba classrooms · <span lang="ja">つくばの英語ゲーム</span>
+            English activities and games for Tsukuba classrooms · <span lang="ja">つくばの英語アクティビティとゲーム</span>
           </p>
         </header>
 
