@@ -178,9 +178,13 @@ Checks before pushing (in a clone):
 
 <!-- LOG:START — made by scripts/hub-record.mjs; do not edit by hand -->
 
-_1194 changes from 2026-10-16 to 2026-12-06. Each line = commit id + its title; `git show <id>` shows the full note and the files._
+_1198 changes from 2026-10-16 to 2026-12-06. Each line = commit id + its title; `git show <id>` shows the full note and the files._
 
-### 2026-12-06 (36)
+### 2026-12-06 (40)
+- `ff75bb8` 🚦 Stop & Go v4: light shows only its real colour; ducks cross once (never back on the drive home); drawn ducks with walking legs
+- `b91886d` ✂️ Voice trims: keep the carrier-click trims for 'Green light! Go!' and 'Watch the parade!' (MANUAL list)
+- `a5a9bf0` 🎙️ Voice list: date 2026-12-06 (re-sync the list so the Truck Play lines go live)
+- `f3b90b5` 📒 HUB-RECORD: log refreshed
 - `2a15dc0` 🎙️ Voice list repair: merge all voice lines
 - `48db130` 📒 HUB-RECORD: log refreshed
 - `27359df` 🎙️ Truck Play voices: 5 Kokoro lines (Green light! Go!, ducks still crossing, parade intro) + record notes
