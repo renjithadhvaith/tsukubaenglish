@@ -161,9 +161,11 @@ Checks before pushing (in a clone):
 
 <!-- LOG:START — made by scripts/hub-record.mjs; do not edit by hand -->
 
-_1187 changes from 2026-10-16 to 2026-12-06. Each line = commit id + its title; `git show <id>` shows the full note and the files._
+_1189 changes from 2026-10-16 to 2026-12-06. Each line = commit id + its title; `git show <id>` shows the full note and the files._
 
-### 2026-12-06 (29)
+### 2026-12-06 (31)
+- `c884799` 🪟 Window Town: screens cover the whole window (no tail in colour), firmer shadows, dark windows when asleep, Tsunagi yawns then sleeps
+- `d03e29f` 📒 HUB-RECORD: log refreshed
 - `8a78d23` 🎞️ Welcome gate: the outgoing photo waits until the new one is mostly in (no dip in brightness during a cut)
 - `7adbadf` 📒 docs/HUB-RECORD.md: one record for everything (map of records, how changes go live, audio essentials, rules, every change by date) + scripts/hub-record.mjs to refresh the log
 - `9d2ea45` 🎞️ Welcome gate: flicker-free photo slider; 🧸 pose 114 thinking-chin; 🪟 Window Town: small thinking Tsunagi
