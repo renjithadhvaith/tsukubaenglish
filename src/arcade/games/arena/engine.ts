@@ -52,12 +52,13 @@ export function availableModes(pool: Item[], sents: string[]): Mode[] {
 
 function shuffleWith<T>(a: T[], rnd: () => number): T[] { const b = a.slice(); for (let i = b.length - 1; i > 0; i--) { const j = Math.floor(rnd() * (i + 1)); [b[i], b[j]] = [b[j], b[i]]; } return b; }
 
-/** Build one question with 4 distinct choices (by word AND picture) including the target. */
-export function makeQuestion(pool: Item[], mode: Mode, target: Item, rnd: () => number = Math.random, gaps?: { it: Item; text: string }[]): Question {
+/** Build one question with n (2 or 4) distinct choices (by word AND picture) including the target. */
+/** n = how many choices (2 or 4; default 4). */
+export function makeQuestion(pool: Item[], mode: Mode, target: Item, rnd: () => number = Math.random, gaps?: { it: Item; text: string }[], n = 4): Question {
   const seenW = new Set([norm(target.w)]); const seenP = new Set([target.p]);
   const others: Item[] = [];
   for (const x of shuffleWith(pool, rnd)) {
-    if (others.length >= 3) break;
+    if (others.length >= Math.max(1, n - 1)) break;
     if (seenW.has(norm(x.w)) || seenP.has(x.p)) continue;
     seenW.add(norm(x.w)); seenP.add(x.p); others.push(x);
   }

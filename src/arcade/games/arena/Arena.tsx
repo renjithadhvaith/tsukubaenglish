@@ -21,7 +21,7 @@ import type { Fighter } from './fighters';
 import './arena.css';
 
 type Opp = 'friend' | CpuLevel;
-type Settings = { mode: Mode; length: Length; secs: number; opp: Opp; heal: boolean };
+type Settings = { mode: Mode; length: Length; secs: number; opp: Opp; heal: boolean; choices: 2 | 4 };
 type Fx = { id: number; kind: 'orb' | 'special' | 'num' | 'miss'; from: 0 | 1; text?: string };
 const SKEY = 'arena.settings';
 const TEAM = ['Red', 'Blue'];
@@ -47,7 +47,7 @@ export function Arena({ ctx }: { ctx: GameCtx }) {
   const gaps = useMemo(() => gapCandidates(pool, ctx.sents), [pool, ctx.sents]);
   const [set, setSet] = useState<Settings>(() => {
     const s = store.get<Partial<Settings>>(SKEY, {});
-    return { mode: s.mode && modes.includes(s.mode) ? s.mode : (ctx.grade <= 4 ? 'listen' : 'pic2word'), length: s.length || 'standard', secs: s.secs ?? 10, opp: s.opp || 'friend', heal: !!s.heal };
+    return { mode: s.mode && modes.includes(s.mode) ? s.mode : (ctx.grade <= 4 ? 'listen' : 'pic2word'), length: s.length || 'standard', secs: s.secs ?? 10, opp: s.opp || 'friend', heal: !!s.heal, choices: s.choices === 4 ? 4 : 2 };
   });
   const save = (p: Partial<Settings>) => { const n = { ...set, ...p }; setSet(n); store.set(SKEY, n); };
   const [phase, setPhase] = useState<'setup' | 'pick' | 'count' | 'fight' | 'ko'>('setup');
@@ -98,14 +98,14 @@ export function Arena({ ctx }: { ctx: GameCtx }) {
   const nextFor = (side: 0 | 1, avoid?: Item) => {
     const r = drawTarget(decks.current[side], pool, Math.random, avoid);
     decks.current[side] = r.deck;
-    const q = makeQuestion(pool, set.mode, r.it, Math.random, gaps);
+    const q = makeQuestion(pool, set.mode, r.it, Math.random, gaps, set.choices);
     setQs(a => { const b = a.slice() as [Question | null, Question | null]; b[side] = q; return b; });
     qStart.current[side] = Date.now();
   };
   const nextRound = () => { // listen mode: same word for both, own choice order
     const r = drawTarget(decks.current[0], pool, Math.random, live.current.qs[0]?.target);
     decks.current[0] = r.deck;
-    const a = makeQuestion(pool, 'listen', r.it), b = makeQuestion(pool, 'listen', r.it);
+    const a = makeQuestion(pool, 'listen', r.it, Math.random, undefined, set.choices), b = makeQuestion(pool, 'listen', r.it, Math.random, undefined, set.choices);
     setQs([a, b]); setDone([false, false]); qStart.current = [Date.now(), Date.now()];
     later(() => say(r.it.w), 250);
   };
@@ -218,6 +218,7 @@ export function Arena({ ctx }: { ctx: GameCtx }) {
       <p className="u-small">Two players, one screen. Answer YOUR questions as fast as you can. Right answers attack! 3 in a row = ⚡ Special. <span lang="ja">二人で対戦！自分の問題にどんどん答えよう。</span></p>
       <div className="ar-opts">
         <fieldset><legend>Question type</legend>{MODES.map(m => <button key={m.id} disabled={!modes.includes(m.id)} className={'u-chip' + (set.mode === m.id ? ' on' : '')} aria-pressed={set.mode === m.id} onClick={() => save({ mode: m.id })} title={!modes.includes(m.id) ? 'Not enough words or sentences in this unit' : m.ja}>{m.label}</button>)}</fieldset>
+        <fieldset><legend>Choices</legend>{([2, 4] as const).map(n => <button key={n} className={'u-chip' + (set.choices === n ? ' on' : '')} aria-pressed={set.choices === n} onClick={() => save({ choices: n })}>{n === 2 ? '✌️ 2 (big & fast)' : '🔢 4 (harder)'}</button>)}</fieldset>
         <fieldset><legend>Match</legend>{(['short', 'standard', 'long'] as Length[]).map(l => <button key={l} className={'u-chip' + (set.length === l ? ' on' : '')} aria-pressed={set.length === l} onClick={() => save({ length: l })}>{l === 'short' ? '⚡ Short' : l === 'standard' ? '⚔️ Standard' : '🏆 Long'}</button>)}</fieldset>
         <fieldset><legend>Time per question</legend>{[5, 8, 10, 15, 0].map(s => <button key={s} className={'u-chip' + (set.secs === s ? ' on' : '')} aria-pressed={set.secs === s} onClick={() => save({ secs: s })}>{s ? s + ' s' : '∞'}</button>)}</fieldset>
         <fieldset><legend>Opponent</legend>{(['friend', 'easy', 'normal', 'hard'] as Opp[]).map(o => <button key={o} className={'u-chip' + (set.opp === o ? ' on' : '')} aria-pressed={set.opp === o} onClick={() => save({ opp: o })}>{o === 'friend' ? '🧑‍🤝‍🧑 Friend' : '🤖 ' + o[0].toUpperCase() + o.slice(1)}</button>)}</fieldset>
@@ -259,8 +260,8 @@ export function Arena({ ctx }: { ctx: GameCtx }) {
             : q.prompt.kind === 'sentence' ? <span className="ar-psent">{q.prompt.text}</span>
             : <span className="ar-pword">{q.prompt.text}</span>}
         </div>
-        <div className="ar-choices">
-          {(q?.choices || [null, null, null, null]).map((c, i) => (
+        <div className={'ar-choices n' + set.choices + (wordChoices ? ' words' : ' pics')}>
+          {(q?.choices || Array.from({ length: set.choices }, () => null)).map((c, i) => (
             <button key={i} className="ar-choice" disabled={!c || phase !== 'fight' || isCpu} onClick={() => answer(s, i)} aria-label={c ? c.w : 'choice'}>
               <kbd>{KEYS[s][i] === ';' ? ';' : KEYS[s][i].toUpperCase()}</kbd>
               {c && (wordChoices ? <span className="ar-cw">{c.w}</span> : <Pic p={c.p} w={c.w} />)}

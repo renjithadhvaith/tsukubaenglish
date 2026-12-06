@@ -20,6 +20,8 @@ describe('Arena rules', () => {
       expect(q.choices).toHaveLength(4); expect(new Set(q.choices.map(c => c.w)).size).toBe(4); expect(q.choices[q.answer]).toBe(it6[k % 6]);
     }
     expect(makeQuestion(it6, 'ja2en', it6[0]).prompt).toEqual({ kind: 'ja', text: 'ねこ' });
+    const two = makeQuestion(it6, 'pic2word', it6[2], Math.random, undefined, 2);
+    expect(two.choices).toHaveLength(2); expect(two.choices[two.answer]).toBe(it6[2]);
   });
   it('gap mode only when the unit has sentences with its words', () => {
     expect(availableModes(it6, [])).not.toContain('gap');
