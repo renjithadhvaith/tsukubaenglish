@@ -19,7 +19,7 @@ describe('Paper Boat River', () => {
     for (const m of html.matchAll(/src="([^"]+)"/g)) expect(existsSync(DIR + m[1])).toBe(true);
   });
   it('has every picture and sound the bundle asks for', () => {
-    const js = readFileSync(DIR + 'dist/bundle.js', 'utf8');
+    const js = readFileSync(DIR + 'game.js', 'utf8');
     const files = [...js.matchAll(/assets\/[a-z]+\/[a-z0-9_]+\.(?:webp|mp3)/g)].map(m => m[0]);
     expect(files.length).toBeGreaterThan(15);
     for (const f of files) expect(existsSync(DIR + f), f).toBe(true);

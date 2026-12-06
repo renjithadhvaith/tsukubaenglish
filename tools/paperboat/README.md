@@ -13,5 +13,5 @@ Build (Phaser stays a global from `public/paperboat/vendor/phaser.min.js`):
 
 ```
 cd tools/paperboat && npm i --no-save phaser@4.2.1 esbuild
-npx esbuild src/main.ts --bundle --format=iife --target=es2019 --alias:phaser=./shim/phaser.ts --minify --outfile=../../public/paperboat/dist/bundle.js
+npx esbuild src/main.ts --bundle --format=iife --target=es2019 --alias:phaser=./shim/phaser.ts --minify --outfile=../../public/paperboat/game.js
 ```
