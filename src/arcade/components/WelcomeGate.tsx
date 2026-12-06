@@ -10,6 +10,7 @@ import {
   useState,
   type CSSProperties,
   type TouchEvent,
+  type TransitionEvent,
 } from 'react';
 import { MATCH_SETS, wordOfTheDay, mcUrl, frameStyle, type MCItem } from '../data/matchcut';
 import { say } from '../lib/speech';
@@ -118,13 +119,13 @@ export function WelcomeGate({ onEnter }: { onEnter: () => void }) {
      instead of one frame later (that one frame used to flash the new word's unloaded photos). */
   const [readyFor, setReadyFor] = useState<{ w: string; list: number[] }>({ w: '', list: [] });
   const [heldFor, setHeldFor] = useState('');
-  /* 6 Dec 2026 (evening) — flicker-free slider, rebuilt:
-     • every ready photo of the word stays mounted (key = the photo, never the tick), so a cut never rebuilds an <img>;
-     • a cut only moves the "is-on" class: CSS crossfades opacity, then hides the old photo with visibility (not painted at all,
-       so Android cannot leave a ghost of it);
-     • the multiply blend sits on ONE wrapper (.wg-pics), so no photo ever switches blend mode while it fades;
-     • "cur" is the photo itself, not a counter modulo the ready count, so a late photo joining never makes the slider jump. */
-  const [cur, setCur] = useState(-1);
+  /* 7 Dec 2026 — the photos ROLL like a film reel (idea: obsidianui "Parallax Slider"): they sit side by side on one strip
+     that slides one frame left every few seconds; the picture inside each frame moves a little slower (parallax).
+     Only the strip's and pictures' transforms animate, so the phone just slides finished layers along — the old
+     crossfade made Android repaint the masked, blended photos every frame, which is why it never looked smooth.
+     The strip ends with a copy of the first photo, so the loop jumps back to it invisibly. */
+  const [pos, setPos] = useState(0);
+  const [jump, setJump] = useState(false);
   const [leaving, setLeaving] = useState(false);
   const [bubbleMode, setBubbleMode] = useState<'word' | 'tip'>('word');
   const [speaking, setSpeaking] = useState(false);
@@ -181,7 +182,7 @@ export function WelcomeGate({ onEnter }: { onEnter: () => void }) {
      then fix the order once; late pictures join at the end with no repeats or skips. */
   useEffect(() => {
     const w = set.w;
-    setCur(-1);
+    setPos(0);
     let live = true;
     let started = false;
     const got: number[] = [];
@@ -239,21 +240,27 @@ export function WelcomeGate({ onEnter }: { onEnter: () => void }) {
   const hold = heldFor !== set.w;
   const hasPics = (still ? ready.length >= 1 : ready.length >= 2) && !hold;
 
-  /* Steady 1.3 s match-cut timer */
+  /* The reel: one frame every 2.4 s (a 0.9 s slide, then a 1.5 s look) */
   useEffect(() => {
-    if (!hasPics) return undefined;
-    setCur(readyRef.current[0] ?? -1);
-    if (still) return undefined;
+    setPos(0);
+    setJump(false);
+    if (!hasPics || still) return undefined;
     const t = window.setInterval(() => {
-      setCur(c => {
-        const r = readyRef.current;
-        if (!r.length) return -1;
-        const at = r.indexOf(c);
-        return r[(at + 1) % r.length] ?? -1;
-      });
-    }, 1300);
+      const n = readyRef.current.length;
+      /* if the tab was hidden and the slide back never finished, start again from the first frame without a slide */
+      setPos(p => (p >= n ? 0 : p + 1));
+    }, 2400);
     return () => window.clearInterval(t);
   }, [hasPics, still, set]);
+
+  /* reaching the copy of the first photo: jump back to the real first one with no slide (it looks the same) */
+  const onReelEnd = useCallback((e: TransitionEvent<HTMLSpanElement>) => {
+    if (e.target !== e.currentTarget || e.propertyName !== 'transform') return;
+    if (pos < readyRef.current.length) return;
+    setJump(true);
+    setPos(0);
+    requestAnimationFrame(() => requestAnimationFrame(() => setJump(false)));
+  }, [pos]);
 
   /* Gently alternate Tsunagi's single speech bubble every 6 s; reset to word when word changes */
   useEffect(() => {
@@ -337,7 +344,9 @@ export function WelcomeGate({ onEnter }: { onEnter: () => void }) {
     window.setTimeout(onEnter, still ? 0 : 400);
   }, [leaving, onEnter, still]);
 
-  const k = hasPics && cur >= 0 && ready.includes(cur) ? cur : -1;
+  const reel = hasPics ? (ready.length >= 2 && !still ? [...ready, requiredAt(ready, 0)] : ready.slice(0, 1)) : NONE;
+  const at = reel.length ? Math.min(pos, reel.length - 1) : -1;
+  const k = at >= 0 ? (reel[at] ?? -1) : -1;
   const activeIdx = k >= 0 ? ready.indexOf(k) : -1;
   const it: MCItem | null = k >= 0 ? (set.items[k] ?? null) : null;
 
@@ -366,7 +375,9 @@ export function WelcomeGate({ onEnter }: { onEnter: () => void }) {
             <span>Renjith’s Learning Hub</span>
           </div>
           <p className="wg-tagline">
-            English activities and games for Tsukuba classrooms · <span lang="ja">つくばの英語アクティビティとゲーム</span>
+            <span className="wg-tag-en">English activities and games for Tsukuba classrooms</span>
+            <span className="wg-tag-sep" aria-hidden="true"> · </span>
+            <span className="wg-tag-ja" lang="ja">つくばの英語アクティビティとゲーム</span>
           </p>
         </header>
 
@@ -396,22 +407,32 @@ export function WelcomeGate({ onEnter }: { onEnter: () => void }) {
                   {set.e}
                 </span>
                 <span className={'wg-pics' + (still ? ' is-still' : '')} aria-hidden="true">
-                  {hasPics &&
-                    ready.map(rk => {
-                      const p = set.items[rk];
-                      if (!p) return null;
-                      return (
-                        <img
-                          key={set.w + '#' + rk}
-                          className={'wg-photo' + (rk === k ? ' is-on' : '')}
-                          src={mcUrl(p.f, 400)}
-                          alt=""
-                          draggable={false}
-                          decoding="sync"
-                          style={frameStyle(p, 0.74)}
-                        />
-                      );
-                    })}
+                  {reel.length > 0 && (
+                    <span
+                      key={'reel-' + set.w}
+                      className={'wg-reel' + (jump ? ' is-jump' : '')}
+                      style={{ '--pos': at } as CSSProperties}
+                      onTransitionEnd={onReelEnd}
+                      data-testid="wg-reel"
+                    >
+                      {reel.map((rk, i) => {
+                        const p = set.items[rk];
+                        if (!p) return null;
+                        return (
+                          <span key={i} className={'wg-slot' + (i === at ? ' is-on' : '')} style={{ '--i': i } as CSSProperties}>
+                            <img
+                              className="wg-photo"
+                              src={mcUrl(p.f, 400)}
+                              alt=""
+                              draggable={false}
+                              decoding="async"
+                              style={frameStyle(p, 0.74)}
+                            />
+                          </span>
+                        );
+                      })}
+                    </span>
+                  )}
                 </span>
               </button>
 

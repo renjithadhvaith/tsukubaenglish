@@ -89,3 +89,40 @@ describe('welcome gate', () => {
     }
   });
 });
+
+describe('welcome gate photo reel (7 Dec 2026)', () => {
+  it('rolls the photos along one strip (one frame each step), loops back invisibly, and never cuts off the subheading', async () => {
+    vi.useFakeTimers();
+    /* jsdom never loads pictures: pretend every picture decodes at once */
+    const RealImage = globalThis.Image;
+    class FakeImage { src = ''; decode() { return Promise.resolve(); } }
+    (globalThis as unknown as { Image: unknown }).Image = FakeImage;
+    try {
+      const r = render(<WelcomeGate onEnter={() => {}} />);
+      await act(async () => { await Promise.resolve(); await Promise.resolve(); });
+      act(() => { vi.advanceTimersByTime(3100); }); // the 3 s word icon, then the reel
+      const reel = () => r.container.querySelector('.wg-reel') as HTMLElement | null;
+      expect(reel()).toBeTruthy();
+      const slots = r.container.querySelectorAll('.wg-slot').length;
+      expect(slots).toBeGreaterThanOrEqual(3); // the photos + a copy of the first for the loop
+      expect(reel()!.style.getPropertyValue('--pos')).toBe('0');
+      // no crossfade/blend tricks any more: the photos are never hidden, they slide
+      expect(r.container.querySelector('.wg-photo.is-on')).toBeNull();
+      act(() => { vi.advanceTimersByTime(2400); });
+      expect(reel()!.style.getPropertyValue('--pos')).toBe('1');
+      // run to the copy of the first photo; when its slide ends, the strip jumps back to 0 with no slide
+      for (let i = 2; i < slots; i++) act(() => { vi.advanceTimersByTime(2400); });
+      expect(reel()!.style.getPropertyValue('--pos')).toBe(String(slots - 1));
+      const ev = new Event('transitionend', { bubbles: true }) as Event & { propertyName?: string };
+      Object.defineProperty(ev, 'propertyName', { value: 'transform' });
+      act(() => { reel()!.dispatchEvent(ev); });
+      expect(reel()!.style.getPropertyValue('--pos')).toBe('0');
+      expect(reel()!.className).toContain('is-jump');
+      // subheading: English and Japanese are separate pieces (each its own line on a phone), never one long cut-off line
+      expect(r.container.querySelector('.wg-tag-en')?.textContent).toBe('English activities and games for Tsukuba classrooms');
+      expect(r.container.querySelector('.wg-tag-ja')?.textContent).toBe('つくばの英語アクティビティとゲーム');
+    } finally {
+      (globalThis as unknown as { Image: unknown }).Image = RealImage;
+    }
+  });
+});

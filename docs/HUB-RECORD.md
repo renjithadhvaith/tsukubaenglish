@@ -154,6 +154,15 @@ Checks before pushing (in a clone):
   the flicker (earlier: rebuilt `<img>` every 1.3 s, blend switch on the outgoing photo, a class flip 0.38 s after
   each cut, and a jump when a late photo finished loading). Heading "Renjith's Learning Hub", subheading
   "English activities and games for Tsukuba classrooms".
+- **🎞️ Welcome gate: rolling photo reel** (7 Dec 2026, replaces the crossfade above; Renjith: "photos aren't rolling
+  smoothly… we tried many times"). Why the crossfade never looked smooth on his Pixel: each fade made Android repaint
+  masked photos inside a `mix-blend-mode: multiply` layer every frame, and a 0.3 s fade every 1.3 s reads as blinking.
+  Now (idea: obsidianui.dev "Parallax Slider"): the word's photos sit side by side on one strip (`.wg-reel`) that slides
+  one frame left every 2.4 s (0.9 s ease); each picture trails its frame a little (parallax, `--i - --pos`); the strip
+  ends with a copy of photo 1 and jumps back invisibly on `transitionend` (`is-jump`). Only transforms animate (one
+  composited layer, rasterised once); no blend mode; still edge fades on `.wg-pics::after`. Reduced motion: one still
+  photo. Subheading: English and Japanese are separate spans and each gets its own line under 700 px (it was one
+  `nowrap` line, cut off on the Pixel). Test: `welcomegate.test.tsx` "photo reel".
 - **🚦 Stop & Go v3 + 🚂 Pattern Train parade** (6 Dec 2026, Little Explorer → Truck Play, after Renjith's son played):
   the duck family is on the grass from the start, waddling back and forth by the zebra crossing; when the truck comes
   they hop at the kerb and WAIT; only STOP (red light) lets them walk down the crossing one by one (CSS `mtg-pace`,
