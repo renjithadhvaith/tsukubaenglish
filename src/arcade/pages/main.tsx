@@ -23,6 +23,7 @@ import { LangToggle } from '../games/topbar';
 import { MinimizeAllToggle, useMinimizeAll } from '../lib/fold';
 import { HomeSearch } from '../components/HomeSearch';
 import { LessonLink } from '../games/lessonlink';
+import { QuestionSpark } from '../games/questionspark'; /* 💬 teacher-only: English puzzle → article prompt (Dec 2026) */
 import { ResearchSpark } from '../games/researchspark'; /* 🔬 teacher-only: real paper → Claude prompt (Dec 2026) */
 
 import { TsunagiHello } from '../components/tsunagi'; /* v34: 🐻 Tsunagi greets on Home */
@@ -132,6 +133,7 @@ export function Home() {
       {L.teacher && !pv && <FocusPanel />}
       {L.teacher && !pv && <LessonLink />}
       {L.teacher && !pv && <ResearchSpark />}
+      {L.teacher && !pv && <QuestionSpark />}
       {L.teacher && !pv && <ShareList />}
       <ShareBack />
       <div className="ua-langbar"><MinimizeAllToggle /><LangToggle /></div>
