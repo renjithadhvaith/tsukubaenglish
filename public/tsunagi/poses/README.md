@@ -8,3 +8,8 @@ Used by 🏠 Tsunagi's House (a new pose every visit) and the island's Tsunagi (
 turned with the eye line, and tinted to that pose's own blue. Nothing is overlaid at run time, so the nose and the body
 always arrive together (unlike the chest-badge overlay in the comic panels). Left as they were: 009-watching-tv (seen
 from behind) and 095-sleeping-on-pillow (face on the pillow). Tool: scratch script, not kept in the repo.
+
+2026-12-06 — 114-thinking-chin added (67 poses). Renjith's own 3D render of Tsunagi thinking, finger on her chin. The
+picture came with a checkerboard drawn into it (not real transparency); it was cut out with rembg (isnet-general-use),
+edges checked on a dark background, nothing redrawn. Its nose is the modelled nose of the new render (kept as it is).
+Also used, small, in 🪟 Window Town (public/windowtown/tsunagi.png).

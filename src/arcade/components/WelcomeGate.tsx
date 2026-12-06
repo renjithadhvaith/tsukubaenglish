@@ -98,6 +98,8 @@ function BulbIcon() {
   );
 }
 
+const NONE: number[] = [];
+
 export function WelcomeGate({ onEnter }: { onEnter: () => void }) {
   const tip = useMemo(() => tipOfTheDay() ?? requiredAt(TIPS, 0), []);
   const todayIndex = useMemo(() => {
@@ -112,14 +114,17 @@ export function WelcomeGate({ onEnter }: { onEnter: () => void }) {
     ((si % MATCH_SETS.length) + MATCH_SETS.length) % MATCH_SETS.length,
   );
 
-  const [ready, setReady] = useState<number[]>([]);
-  const [i, setI] = useState(0);
-  const [ticked, setTicked] = useState(false);
-  /* 6 Dec 2026 (ghosting on Android phones): the outgoing photo used to stay on the page at opacity 0 after its 0.3 s fade.
-     With its blend mode and soft-edge masks, Chrome on Android sometimes left the last fade frame painted, a faint ghost.
-     Now the old photo is removed as soon as the fade has finished. */
-  const [prevOn, setPrevOn] = useState(false);
-  const [hold, setHold] = useState(true);
+  /* Ready photos and the 3 s hold belong to ONE word: when the word changes they are ignored at once, in the same frame,
+     instead of one frame later (that one frame used to flash the new word's unloaded photos). */
+  const [readyFor, setReadyFor] = useState<{ w: string; list: number[] }>({ w: '', list: [] });
+  const [heldFor, setHeldFor] = useState('');
+  /* 6 Dec 2026 (evening) — flicker-free slider, rebuilt:
+     • every ready photo of the word stays mounted (key = the photo, never the tick), so a cut never rebuilds an <img>;
+     • a cut only moves the "is-on" class: CSS crossfades opacity, then hides the old photo with visibility (not painted at all,
+       so Android cannot leave a ghost of it);
+     • the multiply blend sits on ONE wrapper (.wg-pics), so no photo ever switches blend mode while it fades;
+     • "cur" is the photo itself, not a counter modulo the ready count, so a late photo joining never makes the slider jump. */
+  const [cur, setCur] = useState(-1);
   const [leaving, setLeaving] = useState(false);
   const [bubbleMode, setBubbleMode] = useState<'word' | 'tip'>('word');
   const [speaking, setSpeaking] = useState(false);
@@ -137,8 +142,8 @@ export function WelcomeGate({ onEnter }: { onEnter: () => void }) {
   const canPlayMotion = useMemo(() => !still && supportsWebmAlpha(), [still]);
 
   const btn = useRef<HTMLButtonElement>(null);
-  const lenRef = useRef(0);
-  lenRef.current = ready.length;
+  const readyRef = useRef<number[]>([]);
+  readyRef.current = readyFor.w === set.w ? readyFor.list : NONE;
 
   const speakTimer = useRef<number | null>(null);
   const popTimer = useRef<number | null>(null);
@@ -175,9 +180,8 @@ export function WelcomeGate({ onEnter }: { onEnter: () => void }) {
   /* Smooth match-cut decode queue: wait until all images decode (or 2.5 s with ≥ 2),
      then fix the order once; late pictures join at the end with no repeats or skips. */
   useEffect(() => {
-    setReady([]);
-    setI(0);
-    setTicked(false);
+    const w = set.w;
+    setCur(-1);
     let live = true;
     let started = false;
     const got: number[] = [];
@@ -186,7 +190,7 @@ export function WelcomeGate({ onEnter }: { onEnter: () => void }) {
     const commit = () => {
       if (live && got.length >= minNeeded) {
         started = true;
-        setReady([...got]);
+        setReadyFor({ w, list: [...got] });
       }
     };
 
@@ -204,7 +208,7 @@ export function WelcomeGate({ onEnter }: { onEnter: () => void }) {
           if (!live) return;
           got.push(k);
           if (started) {
-            setReady(r => (r.includes(k) ? r : [...r, k]));
+            setReadyFor(r => (r.w !== w || r.list.includes(k) ? r : { w, list: [...r.list, k] }));
           } else if (got.length === set.items.length) {
             commit();
           }
@@ -226,21 +230,27 @@ export function WelcomeGate({ onEnter }: { onEnter: () => void }) {
 
   /* 3 s hold on the word's icon before museum pictures begin */
   useEffect(() => {
-    setHold(true);
-    const t = window.setTimeout(() => setHold(false), 3000);
+    const w = set.w;
+    const t = window.setTimeout(() => setHeldFor(w), 3000);
     return () => window.clearTimeout(t);
   }, [set]);
 
+  const ready = readyFor.w === set.w ? readyFor.list : NONE;
+  const hold = heldFor !== set.w;
   const hasPics = (still ? ready.length >= 1 : ready.length >= 2) && !hold;
 
   /* Steady 1.3 s match-cut timer */
   useEffect(() => {
     if (!hasPics) return undefined;
-    setI(0);
+    setCur(readyRef.current[0] ?? -1);
     if (still) return undefined;
     const t = window.setInterval(() => {
-      setTicked(true);
-      setI(x => (x + 1) % Math.max(1, lenRef.current));
+      setCur(c => {
+        const r = readyRef.current;
+        if (!r.length) return -1;
+        const at = r.indexOf(c);
+        return r[(at + 1) % r.length] ?? -1;
+      });
     }, 1300);
     return () => window.clearInterval(t);
   }, [hasPics, still, set]);
@@ -327,21 +337,9 @@ export function WelcomeGate({ onEnter }: { onEnter: () => void }) {
     window.setTimeout(onEnter, still ? 0 : 400);
   }, [leaving, onEnter, still]);
 
-  const activeIdx = hasPics ? i % ready.length : -1;
-  const k = activeIdx >= 0 ? (ready[activeIdx] ?? -1) : -1;
+  const k = hasPics && cur >= 0 && ready.includes(cur) ? cur : -1;
+  const activeIdx = k >= 0 ? ready.indexOf(k) : -1;
   const it: MCItem | null = k >= 0 ? (set.items[k] ?? null) : null;
-
-  const pk =
-    hasPics && ticked && ready.length > 1
-      ? (ready[(i - 1 + ready.length) % ready.length] ?? -1)
-      : -1;
-  const prev: MCItem | null = prevOn && !still && pk >= 0 && pk !== k ? (set.items[pk] ?? null) : null;
-
-  useEffect(() => {
-    setPrevOn(true);
-    const t = window.setTimeout(() => setPrevOn(false), 380);
-    return () => window.clearTimeout(t);
-  }, [i]);
 
   const dotCount = hasPics ? ready.length : set.items.length;
 
@@ -390,16 +388,6 @@ export function WelcomeGate({ onEnter }: { onEnter: () => void }) {
                 onClick={onStageClick}
                 aria-label={`Hear the word ${set.w}`}
               >
-                {prev && (
-                  <img
-                    key={'p' + pk + '-' + i}
-                    className="wg-photo wg-prev"
-                    src={mcUrl(prev.f, 400)}
-                    alt=""
-                    draggable={false}
-                    style={frameStyle(prev, 0.74)}
-                  />
-                )}
                 <span
                   key={'e' + set.w}
                   className={'wg-emoji' + (it ? ' is-gone' : '')}
@@ -407,21 +395,24 @@ export function WelcomeGate({ onEnter }: { onEnter: () => void }) {
                 >
                   {set.e}
                 </span>
-                {it && (
-                  <img
-                    key={set.w + k + '-' + i}
-                    /* 6 Dec 2026 (flicker fix): "first" means no photo came before it, NOT "the old photo is still on screen".
-                       Tying it to prev switched the animation 0.38 s after every cut, so each photo blinked out and faded in again. */
-                    className={'wg-photo' + (pk >= 0 && pk !== k ? '' : ' is-first')}
-                    src={mcUrl(it.f, 400)}
-                    alt=""
-                    draggable={false}
-                    style={{
-                      ...frameStyle(it, 0.74),
-                      animation: still ? 'none' : undefined,
-                    }}
-                  />
-                )}
+                <span className={'wg-pics' + (still ? ' is-still' : '')} aria-hidden="true">
+                  {hasPics &&
+                    ready.map(rk => {
+                      const p = set.items[rk];
+                      if (!p) return null;
+                      return (
+                        <img
+                          key={set.w + '#' + rk}
+                          className={'wg-photo' + (rk === k ? ' is-on' : '')}
+                          src={mcUrl(p.f, 400)}
+                          alt=""
+                          draggable={false}
+                          decoding="sync"
+                          style={frameStyle(p, 0.74)}
+                        />
+                      );
+                    })}
+                </span>
               </button>
 
               <button

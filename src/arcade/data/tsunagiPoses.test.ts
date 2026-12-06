@@ -9,9 +9,9 @@ import { placePose } from '../components/tsunagihouse/TsunagiHouse';
 const critterSrc = readFileSync(resolve(process.cwd(), 'src/arcade/lib/critters.ts'), 'utf8');
 
 describe("Tsunagi's poses", () => {
-  it('has all 66 poses, each with its picture, a line in English and Japanese, and a sound', () => {
-    expect(TSU_POSES.length).toBe(66);
-    expect(new Set(TSU_POSES.map((p) => p.id)).size).toBe(66);
+  it('has all 67 poses, each with its picture, a line in English and Japanese, and a sound', () => {
+    expect(TSU_POSES.length).toBe(67);
+    expect(new Set(TSU_POSES.map((p) => p.id)).size).toBe(67);
     TSU_POSES.forEach((p) => {
       expect(existsSync(resolve(process.cwd(), 'public' + poseSrc(p.id))), p.id).toBe(true);
       expect(p.en.length, p.id).toBeGreaterThan(8);

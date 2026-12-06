@@ -154,6 +154,11 @@ export const TSU_POSES: TsuPose[] = [
     en: "Hooray! It's Saturday!", ja: "やったー！土曜日だ！", sound: 'cheer', move: 'bounce', spot: 'kotatsu', isle: ['summit', 'wave'] },
   { id: '113-peeking-wall', w: 321, h: 432, x0: 20, x1: 300, top: 21, foot: 409, fig: 364,
     en: "Peekaboo! I see you!", ja: "いないいない…ばあ！見つけた！", sound: 'giggle', move: 'peek', spot: 'edge', isle: [] },
+  /* 114 (Dec 6 2026): Renjith's thinking pose (finger on chin), from his own picture; its checkerboard background removed
+     with rembg (isnet), never redrawn. A newer 3D render than the sheet poses, so fig = its own standing height. Also used
+     small in 🪟 Window Town. */
+  { id: '114-thinking-chin', w: 339, h: 364, x0: 20, x1: 318, top: 20, foot: 343, fig: 323,
+    en: "Hmm… What should we do today?", ja: "うーん…今日は何をしようかな？", sound: 'blink', move: 'tilt', spot: 'front', isle: ['look'] },
 ];
 export const poseById = (id: string) => TSU_POSES.find((p) => p.id === id);
 /** the poses the island can show for one kind of stop */
