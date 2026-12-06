@@ -192,9 +192,12 @@ Checks before pushing (in a clone):
 
 <!-- LOG:START — made by scripts/hub-record.mjs; do not edit by hand -->
 
-_1198 changes from 2026-10-16 to 2026-12-06. Each line = commit id + its title; `git show <id>` shows the full note and the files._
+_1201 changes from 2026-10-16 to 2026-12-06. Each line = commit id + its title; `git show <id>` shows the full note and the files._
 
-### 2026-12-06 (40)
+### 2026-12-06 (43)
+- `29de5c5` 🎞️ Welcome gate: photos roll on a film reel (smooth slide + parallax) instead of crossfading; subheading never cut off on phones
+- `7246513` 🚦 Stop & Go v5: the traffic light leads — it turns green by itself, then GO drives; red at the ducks brakes the vehicle; green again, GO, home
+- `e7175fb` 📒 HUB-RECORD: log refreshed
 - `ff75bb8` 🚦 Stop & Go v4: light shows only its real colour; ducks cross once (never back on the drive home); drawn ducks with walking legs
 - `b91886d` ✂️ Voice trims: keep the carrier-click trims for 'Green light! Go!' and 'Watch the parade!' (MANUAL list)
 - `a5a9bf0` 🎙️ Voice list: date 2026-12-06 (re-sync the list so the Truck Play lines go live)
