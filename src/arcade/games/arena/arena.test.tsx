@@ -104,7 +104,7 @@ describe('Arena soundtrack', () => {
   it('has its own three tunes and plays them itself', () => {
     for (const id of ['arenaMenu', 'arena', 'arenaFinal']) expect(typeof (TUNES as any)[id]?.play).toBe('function');
     expect(OWN_MUSIC.has('arena')).toBe(true);
-    expect(tuneFor('arena', 'Fun')).toBe('arena');
+    expect(tuneFor('arena', 'Fun')).toBeNull(); // the top-bar player steps aside: the game plays its own tunes
   });
   it('every step of every arena bar runs without errors', () => {
     const V = { tone: vi.fn(), tick: vi.fn(), kick: vi.fn(), snare: vi.fn(), hat: vi.fn() };
