@@ -1,6 +1,6 @@
 import { describe, expect, it, vi, afterEach } from 'vitest';
 import { render, screen, fireEvent, cleanup, act } from '@testing-library/react';
-import { VehicleGames } from './VehicleGames';
+import { PARADE_TOTAL_MS, VehicleGames } from './VehicleGames';
 
 vi.mock('../lib/speech', () => ({ say: vi.fn(), speakLine: vi.fn(), stopSpeech: vi.fn() }));
 
@@ -40,6 +40,57 @@ describe('🛣️ Moving-truck games in Truck Play', () => {
     // tapping the traffic light itself also works
     fireEvent.click(light);
     expect(light.className).toContain('is-green');
+  });
+
+  it('Stop & Go: the ducks wait (pacing, then hopping) until STOP, and only then cross; GO while they cross says wait', () => {
+    vi.useFakeTimers({ toFake: ['setTimeout', 'clearTimeout', 'setInterval', 'clearInterval', 'requestAnimationFrame', 'cancelAnimationFrame', 'performance', 'Date'] });
+    render(<VehicleGames />);
+    fireEvent.click(screen.getByTestId('vgm-mode-stopgo'));
+    const ducks = () => screen.getByTestId('mtg-ducks');
+    expect(ducks().className).toContain('is-pacing');
+    expect(screen.getByTestId('mtg-light').className).toContain('want-go');
+    fireEvent.click(screen.getByTestId('mtg-go'));
+    expect(screen.getByTestId('mtg-light').className).toContain('is-green');
+    // drive until the ducks are reached: they wait at the kerb, they do NOT cross yet
+    // (one frame per act, so React re-renders between frames like a real browser)
+    for (let f = 0; f < 80; f++) act(() => { vi.advanceTimersByTime(16); });
+    expect(ducks().className).toContain('is-waiting');
+    expect(ducks().className).not.toContain('is-crossing');
+    fireEvent.click(screen.getByTestId('mtg-stop'));
+    expect(ducks().className).toContain('is-crossing');
+    // GO too early: still red, and the hint keeps saying the ducks are crossing
+    fireEvent.click(screen.getByTestId('mtg-go'));
+    act(() => { vi.advanceTimersByTime(600); });
+    expect(screen.getByTestId('mtg-light').className).toContain('is-red');
+    act(() => { vi.advanceTimersByTime(4000); });
+    expect(screen.queryByTestId('mtg-ducks')).toBeNull();
+    expect(screen.getByTestId('mtg-go').className).toContain('is-want');
+  });
+
+  it('Pattern Train: the parade shows each vehicle 3 times first, then the short puzzle; a wrong pick replays it', () => {
+    vi.useFakeTimers();
+    render(<VehicleGames />);
+    fireEvent.click(screen.getByTestId('vgm-mode-pattern'));
+    expect(screen.getByTestId('vgm-parade')).toBeTruthy();
+    expect(screen.queryByTestId('vgm-pattern-row')).toBeNull();
+    act(() => { vi.advanceTimersByTime(PARADE_TOTAL_MS + 50); });
+    const parade = screen.queryByTestId('vgm-parade');
+    expect(parade).toBeNull();
+    const row = screen.getByTestId('vgm-pattern-row');
+    expect(row.querySelectorAll('.vgm-pat-slot').length).toBe(4);
+    // a wrong answer brings the parade back
+    const h = row.querySelectorAll('.vgm-pat-slot');
+    expect(h.length).toBe(4);
+    const choices = screen.getAllByTestId(/^vgm-choice-/);
+    const target = row.querySelector('.vgm-pair:nth-child(1) .vgm-pat-slot:nth-child(2)')?.getAttribute('data-v');
+    expect(target).toBeTruthy();
+    const wrong = choices.find((c) => c.getAttribute('data-testid') !== `vgm-choice-${target}`)!;
+    fireEvent.click(wrong);
+    act(() => { vi.advanceTimersByTime(1000); });
+    expect(screen.getByTestId('vgm-parade')).toBeTruthy();
+    // the Play button skips straight to the puzzle
+    fireEvent.click(screen.getByTestId('vgm-parade-skip'));
+    expect(screen.getByTestId('vgm-pattern-row')).toBeTruthy();
   });
 
   it('Car Wash: scrubbing every mud spot wins a star', () => {

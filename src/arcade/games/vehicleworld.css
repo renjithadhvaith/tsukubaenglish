@@ -367,6 +367,32 @@
   overflow: hidden; /* the picture never pokes out of its box */
 }
 .vgm-pat-slot > .vg-art-slot, .vgm-pat-slot > .vg-svg { width: 100%; height: 100%; aspect-ratio: auto; }
+/* 🚂 Dec 6 2026: each A-B pair is one train carriage, so the repeating part is easy to see */
+.vgm-pair {
+  display: flex; gap: 6px; padding: 6px; border-radius: 20px; background: #FEF3C7; border: 3px solid #F59E0B;
+  position: relative;
+}
+.vgm-pair::before, .vgm-pair::after {
+  content: ''; position: absolute; bottom: -9px; width: 16px; height: 16px; border-radius: 50%; background: #16203F;
+}
+.vgm-pair::before { left: 18%; } .vgm-pair::after { right: 18%; }
+.vgm-parade {
+  display: flex; align-items: center; justify-content: center; gap: 10px; flex-wrap: wrap; padding: 4px 0 12px;
+}
+.vgm-parade .vgm-pair { opacity: 0.35; transition: opacity 0.3s ease; }
+.vgm-parade .vgm-pair.is-in { opacity: 1; }
+.vgm-parade .vgm-pat-slot { width: 92px; height: 70px; }
+.vgm-parade .vgm-pat-slot:not(.is-shown) { border-style: dashed; }
+.vgm-parade .vgm-pat-slot.is-now { border-color: #2563EB; box-shadow: 0 0 0 4px #BFDBFE; animation: vgm-pop-in 0.35s ease-out; }
+@keyframes vgm-pop-in { from { transform: translateY(-14px) scale(0.85); } to { transform: none; } }
+.vgm-parade-engine { font-size: 2.6rem; line-height: 1; }
+.vgm-parade-skip {
+  flex-basis: 100%; max-width: 160px; margin: 8px auto 0; min-height: 44px; border-radius: 999px; border: 3px solid #16203F;
+  background: #fff; font-weight: 900; font-size: 1rem; cursor: pointer;
+}
+.vgm-parade-skip small { font-size: 0.75em; opacity: 0.8; }
+.vgm-watch small { font-size: 0.75em; opacity: 0.8; margin-left: 4px; }
+@media (prefers-reduced-motion: reduce) { .vgm-parade .vgm-pat-slot.is-now { animation: none; } }
 .vgm-pat-slot.is-q {
   border-style: dashed; border-color: #2563EB; background: #DBEAFE;
   font-size: 2.2rem; font-weight: 900; color: #1E3A8A;
@@ -459,11 +485,36 @@
 .mtg-house img { width: 100%; display: block; }
 .mtg-house-drawn { font-size: clamp(64px, 12vw, 96px); line-height: 1; display: block; text-align: center; }
 .mtg-crossing { position: absolute; left: 56%; bottom: 0; width: 46px; height: 30%; background: repeating-linear-gradient(0deg, #fff 0 10px, transparent 10px 20px); opacity: 0.85; }
-.mtg-ducks { position: absolute; left: 55%; bottom: 22%; display: flex; gap: 2px; font-size: clamp(26px, 5vw, 38px); }
-.mtg-ducks.is-crossing { animation: mtg-ducks 3.2s linear forwards; }
-@keyframes mtg-ducks { from { transform: translateY(0); } to { transform: translateY(70%); opacity: 0; } }
-.mtg-ducks span { display: inline-block; animation: mtg-waddle 0.4s ease-in-out infinite alternate; }
-@keyframes mtg-waddle { from { transform: rotate(-8deg); } to { transform: rotate(8deg); } }
+/* 🦆 Dec 6 2026: the duck family waits on the grass above the zebra crossing (pacing, then hopping at the kerb)
+   and walks DOWN the crossing one by one only after STOP. The box spans grass + road, so `top` % walks them across. */
+.mtg-ducks {
+  position: absolute; left: calc(56% - 6px); bottom: 0; width: 150px; height: 46%;
+  font-size: clamp(26px, 5vw, 38px); line-height: 1; pointer-events: none; z-index: 2;
+}
+.mtg-duck { position: absolute; top: 0; left: calc(var(--i) * 1.05em); display: block; }
+.mtg-duck i { display: block; font-style: normal; animation: mtg-waddle 0.36s ease-in-out infinite alternate; filter: drop-shadow(0 3px 2px rgba(0, 0, 0, 0.25)); }
+@keyframes mtg-waddle { from { transform: rotate(-9deg) translateY(0); } to { transform: rotate(9deg) translateY(-2px); } }
+/* waiting: the family walks back and forth along the grass, turning round at each end */
+.mtg-ducks.is-pacing .mtg-duck { animation: mtg-pace 4.4s linear infinite; animation-delay: calc(var(--i) * -0.18s); }
+@keyframes mtg-pace {
+  0% { transform: translateX(-0.8em) scaleX(-1); } 48% { transform: translateX(1.6em) scaleX(-1); }
+  50% { transform: translateX(1.6em) scaleX(1); } 98% { transform: translateX(-0.8em) scaleX(1); } 100% { transform: translateX(-0.8em) scaleX(-1); }
+}
+/* the truck is coming: they stop at the kerb and hop, waiting for STOP */
+.mtg-ducks.is-waiting .mtg-duck i { animation: mtg-hop 0.42s ease-in-out infinite alternate; animation-delay: calc(var(--i) * 0.12s); }
+@keyframes mtg-hop { from { transform: translateY(0) rotate(-4deg); } to { transform: translateY(-9px) rotate(4deg); } }
+/* red light: mother duck first, the chicks behind her, each walks to the crossing and straight down across the road */
+.mtg-ducks.is-crossing .mtg-duck { animation: mtg-cross 3s linear forwards; animation-delay: calc(var(--i) * 0.5s); }
+@keyframes mtg-cross {
+  0% { left: calc(var(--i) * 1.05em); top: 0; }
+  18% { left: 4px; top: 4%; }
+  100% { left: 4px; top: 112%; }
+}
+/* GO is wanted: the green lamp glows softly; GO tapped too early: the red lamp flashes */
+.mtg-light.want-go .l-green { animation: mtg-lamp 1s ease-in-out infinite; }
+@keyframes mtg-lamp { 0%, 100% { background: #374151; box-shadow: none; } 50% { background: #166534; box-shadow: 0 0 10px #22C55E; } }
+.mtg-light.is-nudge.is-red .l-red { animation: mtg-nudge 0.25s ease-in-out 4 alternate; }
+@keyframes mtg-nudge { from { transform: scale(1); } to { transform: scale(1.25); background: #FCA5A5; } }
 .mtg-light {
   position: absolute; left: 12px; top: 12px; width: 58px; padding: 8px 0; border-radius: 16px;
   background: #1F2937; border: 3px solid #0B1220; display: flex; flex-direction: column; align-items: center; gap: 6px;
@@ -486,7 +537,7 @@
 .mtg-listen { position: absolute; left: 10px; top: 10px; min-height: 40px; }
 @media (prefers-reduced-motion: reduce) {
   .mtg-car { animation-duration: 16s; }
-  .mtg-car .vg-art-slot, .mtg-mover .vg-art-slot, .mtg-ducks span, .mtg-notes { animation: none; }
+  .mtg-car .vg-art-slot, .mtg-mover .vg-art-slot, .mtg-duck i, .mtg-ducks.is-pacing .mtg-duck, .mtg-notes, .mtg-light span { animation: none; }
 }
 /* 🚦 Stop & Go v2 (Dec 5 2026): big GO / STOP buttons and a hint that always says what to do next */
 .mtg-hint { margin: 0; text-align: center; font-size: clamp(1rem, 2.8vw, 1.25rem); line-height: 1.35; }

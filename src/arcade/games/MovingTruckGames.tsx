@@ -4,7 +4,7 @@
    🕳️ Tunnel Guess: someone is in the tunnel — listen to the sound and pick who it is; it drives out to say hi.
    Scenery: clay pictures from scripts/colab/Truck_Town_Studio.ipynb (public/tsunagi/vehicles/town/*.webp) when
    present; a simple drawn road, tunnel and house otherwise. */
-import { useEffect, useRef, useState } from 'react';
+import { useEffect, useRef, useState, type CSSProperties } from 'react';
 import { say } from '../lib/speech';
 import { sfx } from '../lib/sfx';
 import { requiredAt } from '../lib/arrays';
@@ -119,7 +119,11 @@ export function CatchTheTruck({ seed, onWin }: { seed: number; onWin: Win }) {
    🟢 GO and 🔴 STOP, under the road (the traffic light on the road shows the same colour and can be tapped too).
    A pulsing hint always shows which button to press next, with a line of words to read.
    Steps: GO → the truck drives → ducks come → STOP → the ducks cross → GO → the truck parks at the house → ⭐.
-   Never stuck: if a child keeps driving, the truck brakes by itself before the ducks and the light turns red. */
+   Never stuck: if a child keeps driving, the truck brakes by itself before the ducks and the light turns red.
+   Dec 6 2026 (v3, after "GO didn't turn the light green" + "the ducks crossed before STOP"): the duck family is on the
+   grass from the start, waddling back and forth by the zebra crossing; when the truck comes they hop at the kerb and WAIT;
+   only after STOP (red light) do they walk across one by one. The light's green lamp glows softly while GO is wanted,
+   GO always says "Green light! Go!", and GO while the ducks are still crossing says "Wait!" and flashes the red lamp. */
 export const DELIVER: VehicleId[] = ['dump-truck', 'school-bus', 'garbage-truck', 'fire-truck', 'tow-truck', 'police-car', 'ambulance', 'monster-truck'];
 type Light = 'red' | 'yellow' | 'green';
 type Step = 'start' | 'driving' | 'ducks' | 'crossing' | 'safe' | 'home';
@@ -128,11 +132,12 @@ const START_AT = 24;
 const DUCKS_AT = 33; /* the ducks step out when the front passes here */
 const CROSS_AT = 53; /* stop line, just before the zebra crossing */
 const HOME_AT = 80; /* parked at the house */
+const CROSS_MS = 4200; /* the three ducks' walk across (CSS: 3 s each, 0.5 s apart) + a moment */
 
 export const STEP_TEXT: Record<Step, [string, string]> = {
   start: ['Tap 🟢 GO to drive!', '🟢 GO を タップして はしろう！'],
   driving: ['Vroom! Green means GO!', 'あお は すすめ！'],
-  ducks: ['Ducks! Tap 🔴 STOP!', 'アヒルさん！ 🔴 STOP を タップ！'],
+  ducks: ['The ducks want to cross! Tap 🔴 STOP!', 'アヒルさんが わたりたいよ！ 🔴 STOP を タップ！'],
   crossing: ['Red means STOP. The ducks are crossing…', 'あか は とまれ。アヒルさんが わたっているよ'],
   safe: ['The ducks are safe! Tap 🟢 GO!', 'わたれたね！ 🟢 GO で しゅっぱつ！'],
   home: ['Home! Great driving!', 'おうちに ついた！ じょうず！'],
@@ -159,21 +164,23 @@ export function StopAndGo({ seed, onWin }: { seed: number; onWin: Win }) {
     return () => { timers.current.forEach((t) => window.clearTimeout(t)); timers.current = []; };
   }, [seed, v.name]); // eslint-disable-line react-hooks/exhaustive-deps
 
-  /* the duck family crosses: 3 s, then the road is clear */
+  /* the duck family walks across the zebra crossing one by one (~4 s), then the road is clear */
   const ducksCross = () => {
     setStep('crossing');
-    talk('Quack quack! Thank you for stopping!');
-    later(3200, () => { setStep('safe'); talk('The ducks are safe. Tap GO!'); });
+    later(700, () => talk('Quack quack! Thank you for stopping!'));
+    later(CROSS_MS, () => { setStep('safe'); talk('The ducks are safe. Tap GO!'); });
   };
+  const [nudge, setNudge] = useState(0); /* flashes the red lamp when GO is tapped too early */
 
   const go = () => {
     const s = st.current;
-    if (s.step === 'home' || s.step === 'crossing' || s.light === 'green') return;
+    if (s.step === 'home' || s.light === 'green') return;
+    if (s.step === 'crossing') { talk('Wait! The ducks are still crossing.'); sfx.bad(); setNudge((n) => n + 1); return; }
     if (s.step === 'ducks') { talk('Wait! The ducks! Tap STOP!'); sfx.bad(); return; }
     sfx.pop();
     setLight('green');
     setStep('driving');
-    talk('Go!');
+    talk('Green light! Go!');
     playVehicleSfx(id);
   };
   const stop = () => {
@@ -242,9 +249,15 @@ export function StopAndGo({ seed, onWin }: { seed: number; onWin: Win }) {
           {house ? <img src={house} alt="" draggable={false} /> : <span className="mtg-house-drawn">🏠</span>}
         </div>
         <div className="mtg-crossing" aria-hidden="true" />
-        {(step === 'ducks' || step === 'crossing') && (
-          <div className={`mtg-ducks${step === 'crossing' ? ' is-crossing' : ''}`} aria-hidden="true">
-            <span>🦆</span><span>🐥</span><span>🐥</span>
+        {(step === 'start' || step === 'driving' || step === 'ducks' || step === 'crossing') && (
+          <div
+            data-testid="mtg-ducks"
+            className={`mtg-ducks ${step === 'crossing' ? 'is-crossing' : step === 'ducks' ? 'is-waiting' : 'is-pacing'}`}
+            aria-hidden="true"
+          >
+            {['🦆', '🐥', '🐥'].map((d, i) => (
+              <span key={i} className="mtg-duck" style={{ '--i': i } as CSSProperties}><i>{d}</i></span>
+            ))}
           </div>
         )}
         <div className={`mtg-mover${light !== 'red' && step !== 'home' ? ' is-going' : ''}`} style={{ left: `${x}%` }}>
@@ -253,7 +266,8 @@ export function StopAndGo({ seed, onWin }: { seed: number; onWin: Win }) {
         <button
           type="button"
           data-testid="mtg-light"
-          className={`mtg-light is-${light}`}
+          key={`light-${nudge}`}
+          className={`mtg-light is-${light}${want === 'go' ? ' want-go' : ''}${nudge ? ' is-nudge' : ''}`}
           onClick={tapLight}
           aria-label={`Traffic light: ${light}`}
         >

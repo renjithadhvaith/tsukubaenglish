@@ -32,7 +32,11 @@ add("truck-moving", ...CATCH_SETS.flatMap(([t, ...o]) => [`Tap the ${name(t)}!`,
 /* 🚦 Stop & Go */
 add("truck-moving", ...DELIVER.flatMap((d) => [`Help the ${name(d)} get home! Tap GO!`, `Home! Great driving, ${name(d)}!`]),
   "Go!", "Stop!", "Oh! Ducks! Tap STOP!", "Wait! The ducks! Tap STOP!", "Red means stop!",
-  "Quack quack! Thank you for stopping!", "The ducks are safe. Tap GO!");
+  "Quack quack! Thank you for stopping!", "The ducks are safe. Tap GO!",
+  /* Dec 6 2026 (v3): GO turns the light green; GO while the ducks are still crossing */
+  "Green light! Go!", "Wait! The ducks are still crossing.");
+/* 🚂 Pattern Train parade intro (Dec 6 2026) */
+add("trucks", "Watch the parade!", "Let's watch again!", "What comes next?");
 /* 🕳️ Tunnel Guess */
 add("truck-moving", "Who is in the tunnel? Listen!", "Hmm, listen again!", ...TUNNEL_SETS.map(([h]) => `Yes! It's the ${name(h)}!`));
 /* 🫧 Car Wash */

@@ -165,6 +165,55 @@ function pickRound(seed: number): RoundState {
   };
 }
 
+/* 🚂 Dec 6 2026 (classroom feedback: "with just three pictures he could not see the logic"): before the puzzle the
+   parade rolls in with each vehicle THREE times (A B A B A B), one car at a time, every name spoken, each A-B pair
+   framed as one train carriage so the repeating part is easy to see. Then "What comes next?" and the short puzzle
+   (A B A ?) as before. It plays for the first two Pattern Train rounds of a visit, after a wrong answer
+   ("Let's watch again!"), and whenever the 👀 Watch button is tapped. */
+const PARADE_STEP_MS = 950;
+const PARADE_LEAD_MS = 1100;
+export const PARADE_TOTAL_MS = PARADE_LEAD_MS + 6 * PARADE_STEP_MS + 1500;
+
+function PatternParade({ a, b, again, onDone }: { a: VehicleSpec; b: VehicleSpec; again: boolean; onDone: () => void }) {
+  const [shown, setShown] = useState(0);
+  const doneRef = useRef(onDone);
+  doneRef.current = onDone;
+  useEffect(() => {
+    setShown(0);
+    const ts: number[] = [];
+    const at = (ms: number, f: () => void) => { ts.push(window.setTimeout(f, ms)); };
+    const talk = (t: string) => { try { say(t); } catch { /* ignore */ } };
+    at(0, () => talk(again ? "Let's watch again!" : 'Watch the parade!'));
+    for (let i = 0; i < 6; i++) {
+      const v = i % 2 === 0 ? a : b;
+      at(PARADE_LEAD_MS + i * PARADE_STEP_MS, () => { setShown(i + 1); playXyloNote(i % 2 === 0 ? 0 : 4); talk(v.name); });
+    }
+    at(PARADE_LEAD_MS + 6 * PARADE_STEP_MS + 150, () => talk('What comes next?'));
+    at(PARADE_TOTAL_MS, () => doneRef.current());
+    return () => ts.forEach((t) => window.clearTimeout(t));
+  }, [a, b, again]);
+  return (
+    <div className="vgm-parade" data-testid="vgm-parade" aria-label={`${a.name}, ${b.name}, ${a.name}, ${b.name}, ${a.name}, ${b.name}`}>
+      <span className="vgm-parade-engine" aria-hidden="true">🚂</span>
+      {[0, 1, 2].map((p) => (
+        <div key={p} className={`vgm-pair${shown > p * 2 ? ' is-in' : ''}`}>
+          {[a, b].map((v, k) => {
+            const i = p * 2 + k;
+            return (
+              <div key={k} className={`vgm-pat-slot${i < shown ? ' is-shown' : ''}${i === shown - 1 ? ' is-now' : ''}`}>
+                {i < shown && <VehicleArt id={v.id} size="thumb" acting={i === shown - 1} />}
+              </div>
+            );
+          })}
+        </div>
+      ))}
+      <button type="button" className="vgm-parade-skip" data-testid="vgm-parade-skip" onClick={() => doneRef.current()}>
+        ▶ Play <small lang="ja">あそぶ</small>
+      </button>
+    </div>
+  );
+}
+
 export function VehicleGames() {
   const [mode, setMode] = useState<MiniGameMode>('count');
   const [seed, setSeed] = useState(1);
@@ -177,6 +226,19 @@ export function VehicleGames() {
 
   const nextTimer = useRef<number | null>(null);
   const round = pickRound(seed);
+  /* Pattern Train's parade intro: 0 = off, otherwise a play counter (a new number replays it) */
+  const [parade, setParade] = useState<{ n: number; again: boolean }>({ n: 0, again: false });
+  const paradeAuto = useRef(0);
+  const paradeTimer = useRef<number | null>(null);
+  useEffect(() => {
+    if (mode !== 'pattern') { setParade({ n: 0, again: false }); return; }
+    if (paradeAuto.current < 2) {
+      paradeAuto.current += 1;
+      setParade((p) => ({ n: p.n + 1, again: false }));
+    } else setParade((p) => ({ ...p, n: 0 }));
+  }, [mode, seed]);
+  useEffect(() => () => { if (paradeTimer.current !== null) window.clearTimeout(paradeTimer.current); }, []);
+  const watchParade = (again: boolean) => setParade((p) => ({ n: Math.abs(p.n) + 1, again }));
 
   useEffect(() => {
     return () => {
@@ -252,6 +314,10 @@ export function VehicleGames() {
       sfx.bad();
       setStatus('try');
       setBadId(v.id);
+      if (mode === 'pattern') {
+        if (paradeTimer.current !== null) window.clearTimeout(paradeTimer.current);
+        paradeTimer.current = window.setTimeout(() => { setBadId(null); setStatus('idle'); watchParade(true); }, 900);
+      }
     }
   };
 
@@ -426,14 +492,31 @@ export function VehicleGames() {
               <h2>🚂 What comes next in the parade?</h2>
               <p lang="ja">つぎに くる のりものは どれかな？</p>
             </div>
-            <div className="vgm-pattern-row" aria-label="Vehicle pattern sequence">
-              <div className="vgm-pat-slot"><VehicleArt id={round.partner.id} size="thumb" /></div>
-              <div className="vgm-pat-slot"><VehicleArt id={round.target.id} size="thumb" /></div>
-              <div className="vgm-pat-slot"><VehicleArt id={round.partner.id} size="thumb" /></div>
-              <div className="vgm-pat-slot is-q">
-                {status === 'win' ? <VehicleArt id={round.target.id} size="thumb" acting /> : '?'}
+            {parade.n > 0 ? (
+              <PatternParade
+                key={parade.n}
+                a={round.partner}
+                b={round.target}
+                again={parade.again}
+                onDone={() => setParade((p) => ({ ...p, n: 0 }))}
+              />
+            ) : (
+            <>
+            <div className="vgm-pattern-row" aria-label="Vehicle pattern sequence" data-testid="vgm-pattern-row">
+              <div className="vgm-pair is-in">
+                <div className="vgm-pat-slot" data-v={round.partner.id}><VehicleArt id={round.partner.id} size="thumb" /></div>
+                <div className="vgm-pat-slot" data-v={round.target.id}><VehicleArt id={round.target.id} size="thumb" /></div>
+              </div>
+              <div className="vgm-pair is-in">
+                <div className="vgm-pat-slot"><VehicleArt id={round.partner.id} size="thumb" /></div>
+                <div className="vgm-pat-slot is-q">
+                  {status === 'win' ? <VehicleArt id={round.target.id} size="thumb" acting /> : '?'}
+                </div>
               </div>
             </div>
+            <button type="button" className="vgm-music-btn vgm-watch" data-testid="vgm-watch" onClick={() => watchParade(false)}>
+              👀 Watch the parade <small lang="ja">もういちど みる</small>
+            </button>
             <div className="vgm-choices">
               {round.choices.map((c) => (
                 <button
@@ -448,6 +531,8 @@ export function VehicleGames() {
                 </button>
               ))}
             </div>
+            </>
+            )}
           </>
         )}
 
