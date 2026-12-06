@@ -251,6 +251,7 @@ export function buildReachableRegistry(L0: LockSnapshot | null | undefined, pv =
     });
     /* 🎮 27 Nov 2026: every Fun Zone game by name (Monkey Escape, Lily Leap…), opening that game directly */
     for (const g of [
+      { id: 'foodstall', name: "Tsunagi's Wobbly Food Stall", icon: '🏮', kw: 'やたい 屋台 まつり 祭り food stall what would you like i\'d like takoyaki numbers 注文 pillowfort' },
       { id: 'snowball', name: 'Snowball Sentence', icon: '❄️', kw: 'ゆきだま 雪だま 雪だるま snowman word order 語順 chunks sentence pillowfort' },
       { id: 'paperboat', name: 'Paper Boat River', icon: '⛵', kw: 'かみぶね 紙 船 ふね 川 かわ boat river directions prepositions under through next to between around pillowfort' },
       { id: 'windowtown', name: 'Window Town', icon: '🪟', kw: 'まど 窓 かげ 影 shadow present progressive ing what is he doing' },

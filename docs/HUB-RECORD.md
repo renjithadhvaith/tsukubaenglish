@@ -139,6 +139,10 @@ Checks before pushing (in a clone):
 - Deploy in batches (one Publish for many changes); Netlify by hand only.
 
 ## 6. Recent features worth knowing
+- **🏮 Tsunagi's Wobbly Food Stall** (7 Dec 2026, Fun Zone): third Pillowfort game (Phaser + Matter.js). Festival stall; the
+  8 customers are Renjith's chibi ninja art (Gama, Kitsune, Usagi, Hoot, Tora, Pan, Kame, Shiba). Hear "I'd like two takoyaki,
+  please.", drag food onto a springy wobbly tray; too much topples (no penalty); 8 orders (1 → 2 items → up to 5), then
+  fireworks. Page `public/foodstall/`, source `tools/foodstall/`, voice batch `scripts/colab/voice-batches/foodstall.tsv`.
 - **❄️ Snowball Sentence** (7 Dec 2026, Fun Zone): second Pillowfort game (Three.js 3D). Drag to roll a snowball over word
   chunks in order (Japanese hint on top); wrong chunks bounce away, no lives lost; each finished sentence becomes a snowman and
   is read in the Hub voice; 6 sentences, then the snowmen line up. Page `public/snowball/` (all code in `game.js`, 1.5 MB),

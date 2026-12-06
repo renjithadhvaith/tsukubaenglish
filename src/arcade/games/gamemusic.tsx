@@ -16,7 +16,7 @@ import { store } from '../lib/core';
 import { sharedAudio } from '../lib/voicepack';
 
 /* ---------- which games already make their own music (do not touch them) ---------- */
-export const OWN_MUSIC = new Set(['beat', 'ibaraki', 'blockquest', 'recrev', 'lanterns', 'arena', 'windowtown', 'paperboat', 'snowball']);
+export const OWN_MUSIC = new Set(['beat', 'ibaraki', 'blockquest', 'recrev', 'lanterns', 'arena', 'windowtown', 'paperboat', 'snowball', 'foodstall']);
 
 const mtof = (m) => 440 * Math.pow(2, (m - 69) / 12);
 
