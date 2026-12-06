@@ -154,6 +154,18 @@ Checks before pushing (in a clone):
   the flicker (earlier: rebuilt `<img>` every 1.3 s, blend switch on the outgoing photo, a class flip 0.38 s after
   each cut, and a jump when a late photo finished loading). Heading "Renjith's Learning Hub", subheading
   "English activities and games for Tsukuba classrooms".
+- **🚦 Stop & Go v3 + 🚂 Pattern Train parade** (6 Dec 2026, Little Explorer → Truck Play, after Renjith's son played):
+  the duck family is on the grass from the start, waddling back and forth by the zebra crossing; when the truck comes
+  they hop at the kerb and WAIT; only STOP (red light) lets them walk down the crossing one by one (CSS `mtg-pace`,
+  `mtg-hop`, `mtg-cross`; `CROSS_MS` 4.2 s). The light's green lamp glows while GO is wanted, GO says "Green light!
+  Go!", GO during the crossing says "Wait! The ducks are still crossing." and flashes the red lamp.
+  Pattern Train: before the puzzle a parade shows A B A B A B (each vehicle 3 times, one car at a time, names spoken,
+  each A-B pair framed as one carriage), then "What comes next?" and the short A B A ? puzzle. It plays for the first
+  2 rounds of a visit, after a wrong pick ("Let's watch again!") and from 👀 Watch the parade; ▶ Play skips it.
+  Voice lines: `scripts/voice-trucks.ts` (5 new Kokoro lines, batch `trucks-dec6-2026.tsv`, pack
+  `truck-moving-551ef2eb.mp3`; hand trims in trims.json for "Green light! Go!" 40 ms and "Watch the parade!" 12 ms —
+  the carrier click; voice-trims.py skips g- words). Colab note: the zip from Step 7 lands in Downloads by itself
+  (files.download works now); the Downloads folder is connected, so stage it from there.
 
 ---
 
