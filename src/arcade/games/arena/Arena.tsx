@@ -10,6 +10,7 @@ import { Pic, useKey } from '../../components/ui';
 import { say } from '../../lib/speech';
 import { sfx } from '../../lib/sfx';
 import { store } from '../../lib/core';
+import { musicPlay, musicStop } from '../gamemusic';
 import {
   MODES, LENGTHS, CHARGE_FULL, KEYS, SPECIAL_KEYS, availableModes, gapCandidates, makeQuestion, newDeck, drawTarget, missed,
   newSide, onCorrect, onWrong, onSpecial, canSpecial, cpuPlan, keyToAction,
@@ -52,6 +53,11 @@ export function Arena({ ctx }: { ctx: GameCtx }) {
   const [phase, setPhase] = useState<'setup' | 'pick' | 'count' | 'fight' | 'ko'>('setup');
   const [pick, setPick] = useState<[Fighter, Fighter]>([FIGHTERS[0], FIGHTERS[1]]);
 
+  /* ── 🎵 the arena's own soundtrack: select theme → battle → final round (someone under 30% HP) → quiet at K.O. ── */
+  const [musicOn, setMusicOn] = useState(() => store.get('gm.on', true));
+  const [armed, setArmed] = useState(false); // tablets only allow sound after the first tap
+  useEffect(() => { const arm = () => setArmed(true); window.addEventListener('pointerdown', arm, { once: true, capture: true }); return () => { window.removeEventListener('pointerdown', arm, true); musicStop(); }; }, []);
+
   /* ── match state ── */
   const [sides, setSides] = useState<[Side, Side]>([newSide(1000), newSide(1000)]);
   const [qs, setQs] = useState<[Question | null, Question | null]>([null, null]);
@@ -74,6 +80,14 @@ export function Arena({ ctx }: { ctx: GameCtx }) {
   const later = (fn: () => void, ms: number) => { const t = window.setTimeout(fn, ms); timers.current.push(t); return t; };
   useEffect(() => () => timers.current.forEach(t => clearTimeout(t)), []);
   const cpu = set.opp !== 'friend';
+  const lowHp = sides.some(s => s.hp > 0 && s.hp < s.max * 0.3);
+  const tune = phase === 'setup' || phase === 'pick' ? 'arenaMenu' : phase === 'ko' ? '' : lowHp ? 'arenaFinal' : 'arena';
+  useEffect(() => {
+    if (!armed || !musicOn || !tune || (typeof document !== 'undefined' && document.hidden)) { musicStop(); return; }
+    musicPlay(tune, store.get('gm.vol', 0.5));
+  }, [armed, musicOn, tune]);
+  useEffect(() => { const vis = () => { if (document.hidden) musicStop(); else if (armed && musicOn && tune) musicPlay(tune, store.get('gm.vol', 0.5)); }; document.addEventListener('visibilitychange', vis); return () => document.removeEventListener('visibilitychange', vis); }, [armed, musicOn, tune]);
+  const musicBtn = <button className="ar-music" aria-pressed={musicOn} aria-label={musicOn ? 'Music off' : 'Music on'} onClick={() => { const v = !musicOn; setMusicOn(v); store.set('gm.on', v); }}>{musicOn ? '🎵' : '🔇'}</button>;
   const listen = set.mode === 'listen';
   const reduce = typeof window !== 'undefined' && window.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
 
@@ -199,6 +213,7 @@ export function Arena({ ctx }: { ctx: GameCtx }) {
 
   if (phase === 'setup') return (
     <div className="ar-setup">
+      <div className="ar-topright">{musicBtn}</div>
       <h2 className="ar-title">⚔️ Tsunagi Arena</h2>
       <p className="u-small">Two players, one screen. Answer YOUR questions as fast as you can. Right answers attack! 3 in a row = ⚡ Special. <span lang="ja">二人で対戦！自分の問題にどんどん答えよう。</span></p>
       <div className="ar-opts">
@@ -221,7 +236,7 @@ export function Arena({ ctx }: { ctx: GameCtx }) {
           <div className="ar-grid">{FIGHTERS.map(f => <button key={f.id} className={'ar-chip' + (pick[s].id === f.id ? ' on' : '')} aria-pressed={pick[s].id === f.id} style={{ '--fc': f.color } as any} onClick={() => { const p = pick.slice() as [Fighter, Fighter]; p[s] = f; setPick(p); sfx.flip(); say(f.name + '!'); }}><CardImg f={f} /><span>{f.name}</span></button>)}</div>
         </div>
       ))}
-      <div className="ar-pickbar"><button className="u-btn" onClick={() => setPhase('setup')}>← Back</button><button className="u-btn u-main u-big-btn" onClick={start}>FIGHT! ⚔️</button></div>
+      <div className="ar-pickbar"><button className="u-btn" onClick={() => setPhase('setup')}>← Back</button>{musicBtn}<button className="u-btn u-main u-big-btn" onClick={start}>FIGHT! ⚔️</button></div>
     </div>
   );
 
@@ -272,6 +287,7 @@ export function Arena({ ctx }: { ctx: GameCtx }) {
           </div>
         ))}
         <div className="ar-vs">VS</div>
+        <div className="ar-hudmusic">{musicBtn}</div>
       </div>
       <div className={'ar-stage' + (bgArt ? ' has-art' : '')}>
         <svg className="ar-sky" viewBox="0 0 1600 600" preserveAspectRatio="xMidYMax slice" aria-hidden="true">

@@ -16,7 +16,7 @@ import { store } from '../lib/core';
 import { sharedAudio } from '../lib/voicepack';
 
 /* ---------- which games already make their own music (do not touch them) ---------- */
-export const OWN_MUSIC = new Set(['beat', 'ibaraki', 'blockquest', 'recrev', 'lanterns']);
+export const OWN_MUSIC = new Set(['beat', 'ibaraki', 'blockquest', 'recrev', 'lanterns', 'arena']);
 
 const mtof = (m) => 440 * Math.pow(2, (m - 69) / 12);
 
@@ -97,6 +97,30 @@ export const TUNES = {
     if (st % 4 === 0) V.tone(mtof(c[0] - 12), t, sd * 1.8, 'triangle', 0.13, 800);
     if (st === 0 || st === 4) V.kick(t); if (st === 2 || st === 6) V.snare(t, 0.055); if (st % 2 === 1) V.hat(t, 0.015);
   } },
+  /* ⚔️ Tsunagi Arena (Dec 2026): its own three-part soundtrack (the game plays these itself, see OWN_MUSIC) */
+  arenaMenu: { label: '⚔️ Arena: Choose Your Fighter', bpm: 112, play(st, bar, t, sd, V) { // Am F C G: cool, ready, a little dramatic
+    const c = [[45, 48, 52], [41, 45, 48], [48, 52, 55], [43, 47, 50]][bar % 4];
+    const arp = [c[0] + 24, c[1] + 24, c[2] + 24, c[1] + 24, c[0] + 36, c[2] + 24, c[1] + 24, c[2] + 24];
+    V.tone(mtof(arp[st]), t, sd * 0.9, 'triangle', 0.03, 3600, 0.35);
+    if (st === 0) V.tone(mtof(c[0] - 12), t, sd * 7, 'sawtooth', 0.05, 500);
+    if (st === 0 || st === 5) V.kick(t); if (st === 4) V.snare(t, 0.04); if (st % 2 === 1) V.hat(t, 0.012);
+  } },
+  arena: { label: '⚔️ Arena: Battle', bpm: 150, play(st, bar, t, sd, V) { // Em C D B: driving fighting-game riff
+    const r = [40, 36, 38, 35][bar % 4];
+    const bass = [0, 12, 0, 0, 12, 0, 7, 12]; V.tone(mtof(r + bass[st]), t, sd * 0.85, 'sawtooth', st % 2 ? 0.05 : 0.08, 650);
+    const riff = [[76, 0, 79, 76, 83, 0, 81, 79], [79, 0, 76, 0, 72, 74, 76, 0], [78, 0, 81, 78, 86, 0, 83, 81], [83, 0, 81, 0, 78, 0, 75, 0],
+      [76, 76, 0, 79, 0, 83, 84, 83], [79, 0, 0, 76, 0, 72, 74, 76], [78, 0, 81, 0, 86, 0, 88, 86], [87, 0, 86, 83, 81, 78, 75, 0]][bar % 8];
+    const n = riff[st]; if (n) { V.tone(mtof(n), t, sd * 1.1, 'square', 0.03, 3000, 0.15); V.tone(mtof(n + 7), t, sd * 0.9, 'square', 0.012, 2600); }
+    if (st === 0 || st === 3 || st === 4) V.kick(t); if (st === 2 || st === 6) V.snare(t, 0.07); V.hat(t, st % 2 ? 0.022 : 0.012);
+    if (st === 7 && bar % 4 === 3) V.snare(t + sd / 2, 0.05); /* fill into the next phrase */
+  } },
+  arenaFinal: { label: '⚔️ Arena: Final Round!', bpm: 166, play(st, bar, t, sd, V) { // Fm Db Eb C: one step up, faster, urgent
+    const r = [41, 37, 39, 36][bar % 4];
+    V.tone(mtof(r + (st % 2 ? 12 : 0)), t, sd * 0.8, 'sawtooth', 0.085, 760);
+    const riff = [[84, 0, 80, 84, 87, 84, 80, 0], [85, 0, 82, 80, 77, 0, 80, 82], [87, 0, 82, 87, 91, 87, 82, 0], [88, 0, 84, 0, 79, 0, 76, 79]][bar % 4];
+    const n = riff[st]; if (n) V.tone(mtof(n), t, sd * 0.9, 'square', 0.03, 3400, 0.12);
+    V.kick(t); if (st === 2 || st === 6) V.snare(t, 0.08); V.hat(t, 0.02); V.hat(t + sd / 2, 0.012);
+  } },
 };
 
 /* ---------- which tune for which game: by id first, then by its tab ---------- */
@@ -104,7 +128,7 @@ export const GAME_TUNE = {
   /* 🎮 Fun Zone + big games */
   carwash: 'bubbles', lily: 'bubbles', wave: 'bubbles', turtles: 'beach', shop: 'beach', orderup: 'beach',
   snake: 'race', monkey: 'race', quizrally: 'space', ride3d: 'race', firefly: 'space', skyfour: 'hero',
-  catapult: 'hero', arena: 'hero', slicer: 'race', paint: 'race', snowfort: 'winter', swapsquad: 'puzzle', checkmate: 'puzzle',
+  catapult: 'hero', arena: 'arena', slicer: 'race', paint: 'race', snowfort: 'winter', swapsquad: 'puzzle', checkmate: 'puzzle',
   radar: 'puzzle', n2048: 'puzzle', sudoku: 'puzzle', reels: 'festival', wheel: 'festival', gacha: 'festival',
   fortune: 'festival', corners: 'festival', bomb: 'race', karuta: 'festival', bingo: 'sunny', whack: 'race',
   balloon: 'bubbles', mystery: 'sneaky', secret: 'sneaky', riddle: 'sneaky', guesswho: 'sneaky', spyfall: 'sneaky',

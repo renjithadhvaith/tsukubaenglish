@@ -98,3 +98,17 @@ describe('<Arena /> play-through', () => {
     expect(screen.getAllByText('1000 / 1000')).toHaveLength(2);
   });
 });
+
+import { TUNES, OWN_MUSIC, tuneFor } from '../gamemusic';
+describe('Arena soundtrack', () => {
+  it('has its own three tunes and plays them itself', () => {
+    for (const id of ['arenaMenu', 'arena', 'arenaFinal']) expect(typeof (TUNES as any)[id]?.play).toBe('function');
+    expect(OWN_MUSIC.has('arena')).toBe(true);
+    expect(tuneFor('arena', 'Fun')).toBe('arena');
+  });
+  it('every step of every arena bar runs without errors', () => {
+    const V = { tone: vi.fn(), tick: vi.fn(), kick: vi.fn(), snare: vi.fn(), hat: vi.fn() };
+    for (const id of ['arenaMenu', 'arena', 'arenaFinal']) for (let bar = 0; bar < 8; bar++) for (let st = 0; st < 8; st++) (TUNES as any)[id].play(st, bar, 1, 0.2, V);
+    expect(V.tone).toHaveBeenCalled(); expect(V.kick).toHaveBeenCalled();
+  });
+});
