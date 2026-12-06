@@ -351,7 +351,7 @@ export function WelcomeGate({ onEnter }: { onEnter: () => void }) {
       data-no3d="1"
       role="dialog"
       aria-modal="true"
-      aria-label="Welcome to Renjith’s Learning Hub"
+      aria-label="English Activities and Games"
     >
       {/* Subtle, calm edge shapes (3 max) */}
       <div className="wg-bg" aria-hidden="true">
@@ -365,7 +365,7 @@ export function WelcomeGate({ onEnter }: { onEnter: () => void }) {
         <header className="wg-brand">
           <div className="wg-wordmark">
             <span className="wg-mark-dot" aria-hidden="true" />
-            <span>Renjith’s Learning Hub</span>
+            <span>English Activities and Games</span>
           </div>
           <p className="wg-tagline">
             English games for Tsukuba classrooms · <span lang="ja">つくばの英語ゲーム</span>
@@ -410,7 +410,9 @@ export function WelcomeGate({ onEnter }: { onEnter: () => void }) {
                 {it && (
                   <img
                     key={set.w + k + '-' + i}
-                    className={'wg-photo' + (prev ? '' : ' is-first')}
+                    /* 6 Dec 2026 (flicker fix): "first" means no photo came before it, NOT "the old photo is still on screen".
+                       Tying it to prev switched the animation 0.38 s after every cut, so each photo blinked out and faded in again. */
+                    className={'wg-photo' + (pk >= 0 && pk !== k ? '' : ' is-first')}
                     src={mcUrl(it.f, 400)}
                     alt=""
                     draggable={false}
