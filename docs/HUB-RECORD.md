@@ -144,6 +144,11 @@ Checks before pushing (in a clone):
   clip, pictures free). Shadows = rembg u2net masks of each clip (crop the room first; the bath needed a tighter crop).
   Page: `public/windowtown/` (index.html + v/ s/ m/ p/ street.jpg tsunagi.png); 87 voice lines. Flow downloads take
   1–2 min to prepare and are cancelled if you leave the page; right-click a tile → Download works.
+  6 Dec evening: the paper screens cover the WHOLE window (room + side panels, `DOOR` in the page), so nothing shows
+  in colour beside them (the tanuki's tail did). Shadows remade (`m/*.mp4`): u2net on the room + anything that is not
+  paper on the side panels (compared with that panel's usual look over the loop) + a bridge over the wooden bar,
+  smoothed over 3 frames (the clip loops, so it wraps round), firm edges. Asleep windows hide the picture completely.
+  Tsunagi: thinking (114) → yawning at bedtime (008) → asleep on her pillow at the end (095), from the Hub's pose list.
 - **🎞️ Welcome gate photo slider** (6 Dec 2026, evening): every photo of the word stays mounted and only crossfades
   (class `is-on`); the multiply blend is on one wrapper; ready photos and the 3 s hold belong to one word. This ended
   the flicker (earlier: rebuilt `<img>` every 1.3 s, blend switch on the outgoing photo, a class flip 0.38 s after
