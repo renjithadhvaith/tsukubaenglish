@@ -21,31 +21,35 @@ function clamp(v: number, min: number, max: number): number {
 }
 
 /**
- * Computes responsive 16:10-friendly landscape layout metrics so that:
+ * Computes responsive 16:10-friendly and phone-landscape layout metrics so that:
  * - Top HUD bar stays compact and never clips on narrow/short screens
- * - Train cars always fit cleanly in the middle band
+ * - Train locomotive and lantern cars are big and the hero of the screen
+ *   (accounting for transparent sprite padding so visible cars fill the mid band)
  * - The huge Taiko drum sits below the track and NEVER covers the train even on 360px-tall phones
  */
 export function computeLayout(width: number, height: number): LayoutMetrics {
   const isShortScreen = height < 460;
-  const topBarH = Math.round(clamp(height * 0.115, 48, 66));
+  const topBarH = Math.round(clamp(height * 0.105, 44, 62));
   const safeMargin = Math.round(clamp(width * 0.018, 12, 24));
-  const lanternWireY = Math.round(topBarH + clamp(height * 0.025, 6, 20));
+  const lanternWireY = Math.round(topBarH + clamp(height * 0.018, 4, 14));
 
-  // Track sits cleanly at ~63% height; drum sits centered at ~83.5% height
-  const trackY = Math.round(height * 0.635);
-  const drumY = Math.round(height * 0.838);
-  const maxDrumByTrackGap = Math.max(88, (drumY - trackY - 6) * 2);
+  // Track sits cleanly at ~65.5% height; drum sits centered at ~84.5% height
+  const trackY = Math.round(height * 0.655);
+  const drumY = Math.round(height * 0.845);
+  const maxDrumByTrackGap = Math.max(88, (drumY - trackY - 5) * 2);
   const drumSize = Math.round(
-    Math.min(clamp(height * 0.285, 100, 206), maxDrumByTrackGap)
+    Math.min(clamp(height * 0.285, 98, 200), maxDrumByTrackGap)
   );
 
-  // Train car height fits comfortably between lanterns and track
-  const carDisplayH = Math.round(clamp(height * 0.3, 94, 204));
-  const locoDisplayH = Math.round(carDisplayH * 1.12);
+  // Train cars are 512x512 with ~45% top alpha padding; scale generously so the
+  // visible locomotive and lantern cars are the unmistakable hero of the screen,
+  // especially on phone-landscape viewports, while staying below the banner.
+  const carRatio = isShortScreen ? 0.455 : 0.435;
+  const carDisplayH = Math.round(clamp(height * carRatio, 148, 306));
+  const locoDisplayH = Math.round(carDisplayH * 1.14);
 
   const hudFontSize = Math.round(clamp(height * 0.032, 14, 21));
-  const wordFontSize = Math.round(clamp(carDisplayH * 0.22, 18, 36));
+  const wordFontSize = Math.round(clamp(carDisplayH * 0.16, 18, 38));
 
   return {
     width,
