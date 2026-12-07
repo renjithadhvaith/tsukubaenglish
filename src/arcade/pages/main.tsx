@@ -16,15 +16,11 @@ import { partbVisible, usePartBFlags } from '../lib/partbVis';
 import { setStudentPreview, useStudentPreview, visibleTo } from '../lib/view';
 import { BookletCard } from './booklet';
 import { ShareList, ShareBack, codesAllowed } from '../lib/share';
-import { FocusPanel, FocusDock } from '../games/focus';
+import { FocusDock } from '../games/focus';
 import { FunZoneCard, LearningUniverseCard, LiveJoinBar, NumberWorldCard } from '../games/homecards'; /* ⚡ light cards: the games load when opened */
-import { PicToggle } from '../games/drawmode';
 import { LangToggle } from '../games/topbar';
 import { MinimizeAllToggle, useMinimizeAll } from '../lib/fold';
 import { HomeSearch } from '../components/HomeSearch';
-import { LessonLink } from '../games/lessonlink';
-import { QuestionSpark } from '../games/questionspark'; /* 💬 teacher-only: English puzzle → article prompt (Dec 2026) */
-import { ResearchSpark } from '../games/researchspark'; /* 🔬 teacher-only: real paper → Claude prompt (Dec 2026) */
 
 import { TsunagiHello } from '../components/tsunagi'; /* v34: 🐻 Tsunagi greets on Home */
 import { GlassCarousel, ViewSwitch, usePickView } from '../components/glasscarousel'; /* v36: 🎠 glass carousel (default) / 🔲 grid */
@@ -129,11 +125,8 @@ export function Home() {
       <PreviewBar />
       <HomeSearch />
       {L.teacher && !pv && <div className="u-row left"><button className="u-btn" onClick={() => setStudentPreview(true)}>👀 Preview as student</button></div>}
-      {L.teacher && !pv && <PicToggle />}
-      {L.teacher && !pv && <FocusPanel />}
-      {L.teacher && !pv && <LessonLink />}
-      {L.teacher && !pv && <ResearchSpark />}
-      {L.teacher && !pv && <QuestionSpark />}
+      {/* 7 Dec 2026 (Renjith): 🖼️ Pictures & look, 🎧 Focus sounds, 🔗 Class link, 🔬 Research Spark and 💬 Question Spark
+          moved off Home into the 🔑 Teacher panel (pages/extra.tsx → TeacherTools) */}
       {L.teacher && !pv && <ShareList />}
       <ShareBack />
       <div className="ua-langbar"><MinimizeAllToggle /><LangToggle /></div>

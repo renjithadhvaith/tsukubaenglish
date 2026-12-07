@@ -17,6 +17,11 @@ import { UNIVERSE_LOCK, universeForStudents } from '../lib/universeVis';
 import { PARTB_LIST, setPartBFlag, usePartBFlags } from '../lib/partbVis';
 import { RidePlacesEditor } from '../components/RidePlacesEditor';
 import '../games/ride3d.css';
+import { PicToggle } from '../games/drawmode';
+import { FocusPanel } from '../games/focus';
+import { LessonLink } from '../games/lessonlink';
+import { ResearchSpark } from '../games/researchspark';
+import { QuestionSpark } from '../games/questionspark';
 
 export function Stickers() {
   const [b, setB] = useState(getBook());
@@ -231,6 +236,21 @@ function NewPassword() {
   );
 }
 
+/** ⚙️ Teacher tools & settings (7 Dec 2026, Renjith: "move all these to teacher settings instead of home screen"):
+    pictures & look, focus sounds, the class link that expires, Research Spark and Question Spark used to sit on Home. */
+function TeacherTools() {
+  return (
+    <section className="u-card u-gap ua-teachtools">
+      <FoldH2 id="teachtools">⚙️ Teacher tools &amp; settings</FoldH2>
+      <PicToggle />
+      <FocusPanel />
+      <LessonLink />
+      <ResearchSpark />
+      <QuestionSpark />
+    </section>
+  );
+}
+
 export function Teacher() {
   const L = useLocks(); const { s, update } = useSettings();
   const [owner, setOwner] = useState<boolean | null>(null); const [pin, setPin] = useState(''); const [shake, setShake] = useState(false); const [newPin, setNewPin] = useState('');
@@ -272,6 +292,7 @@ export function Teacher() {
       {anyDefault && <p className="u-banner">⚠️ Some locks still use the starting code 0000. Set your own codes below.</p>}
       <p className="u-lead">On this device you are the teacher, so everything is open here. Students need the code, or press “Open for lesson”.</p>
       <FoldAll />
+      <TeacherTools />
       <HowToOpen />
       <MasterSwitch />
       <SectionControl />

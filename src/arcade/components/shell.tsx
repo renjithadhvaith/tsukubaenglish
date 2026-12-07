@@ -200,7 +200,7 @@ export function Footer() {
       <button className="u-btn" onClick={() => go('teacher')} aria-label="Teacher page">🔑 Teacher</button>
       {/* audit C1: this used to say nothing was saved, which was not true once a student signed in */}
       <span className="u-small">Not signed in: nothing is saved online. Signed in: your class, number, nickname and scores are saved for your teacher. No names, no email addresses.</span>
-      {/* ℹ️ build info stays down here, closed (v32); 🖼️ picture settings moved to the top of the Home page */}
+      {/* ℹ️ build info stays down here, closed (v32); 🖼️ picture settings now live in 🔑 Teacher → ⚙️ Teacher tools & settings (7 Dec 2026) */}
       {L.teacher && !pv && <BuildInfo />}
     </footer>
   );
