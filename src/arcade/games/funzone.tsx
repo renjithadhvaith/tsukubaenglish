@@ -46,50 +46,58 @@ function WindowTownFZ() {
     <button className="u-btn" onClick={full} style={{ position: 'absolute', right: 10, bottom: 10 }} aria-label="Full screen">⛶ Full screen</button>
   </div>;
 }
-/* ⛵ Paper Boat River (Dec 2026): a night river near Mt. Tsukuba made in Google Labs Pillowfort. You never touch the boat:
-   swipe the water to make currents, tap for ripples, and follow spoken directions ("Go under the bridge.", "Stop next to
-   the frog."). Its own page (public/paperboat/), shown in a frame like Window Town. No question gates: listening IS the English. */
-function PaperBoatFZ() {
+/* 🎬 Pillowfort games (Dec 2026): each is its own page in public/<dir>/, shown in a frame like Window Town.
+   ⛵ Paper Boat River: steer a paper boat by swiping the water; follow spoken directions (Turn left. Go straight. Go under the bridge.)
+   ❄️ Snowball Sentence: roll a snowball over word chunks in order; each sentence becomes a snowman.
+   🏮 Tsunagi's Wobbly Food Stall: hear the ninja animals' orders and stack the food on a wobbly tray.
+   🌊 Sound Wave Surf: stressed syllables are big waves; tap their crests (I WANT to GO to ky-O-to).
+   📱 Phones (Dec 2026): a small screen shows a ▶ Play cover; the game then fills the whole screen (fixed layer + fullscreen
+   where the browser allows it, landscape lock where allowed) with a ✕ to come back. Each page also asks to turn a phone sideways. */
+const FRAME_PHONE_Q = '(max-width: 900px) and (pointer: coarse), (max-height: 500px) and (pointer: coarse)';
+function FramedGame({ title, dir, bg, emoji }: { title: string; dir: string; bg: string; emoji: string }) {
   const box = useRef<HTMLDivElement>(null);
-  const full = () => { try { const el: any = box.current; if (document.fullscreenElement) void document.exitFullscreen(); else if (el?.requestFullscreen) void el.requestFullscreen().catch(() => {}); } catch { /* ignore */ } };
-  return <div className="fz-wt" ref={box} style={{ position: 'relative', width: '100%', aspectRatio: '16 / 10', maxHeight: '82vh', borderRadius: 14, overflow: 'hidden', background: '#071226' }}>
-    <iframe title="Paper Boat River" src={((import.meta as any).env?.BASE_URL || '/') + 'paperboat/index.html?embed=1'} allow="autoplay; fullscreen" style={{ border: 0, width: '100%', height: '100%', display: 'block', touchAction: 'none' }} />
-    <button className="u-btn" onClick={full} style={{ position: 'absolute', right: 10, bottom: 10 }} aria-label="Full screen">⛶ Full screen</button>
+  const [phone] = useState(() => { try { return window.matchMedia(FRAME_PHONE_Q).matches; } catch { return false; } });
+  const [max, setMax] = useState(false);
+  const src = ((import.meta as any).env?.BASE_URL || '/') + dir + '/index.html?embed=1';
+  const goFull = () => {
+    try {
+      const el: any = box.current;
+      if (document.fullscreenElement) { void document.exitFullscreen(); return; }
+      const p = el?.requestFullscreen ? el.requestFullscreen() : el?.webkitRequestFullscreen?.();
+      Promise.resolve(p).then(() => { try { void (screen.orientation as any)?.lock?.('landscape')?.catch?.(() => {}); } catch { /* ignore */ } }).catch(() => {});
+    } catch { /* ignore */ }
+  };
+  const open = () => { setMax(true); goFull(); };
+  const close = () => { setMax(false); try { if (document.fullscreenElement) void document.exitFullscreen(); } catch { /* ignore */ } };
+  useEffect(() => {
+    if (!max) return;
+    const prev = document.body.style.overflow; document.body.style.overflow = 'hidden';
+    const onFs = () => { if (!document.fullscreenElement && phone) { /* left browser fullscreen: keep the fixed layer */ } };
+    document.addEventListener('fullscreenchange', onFs);
+    return () => { document.body.style.overflow = prev; document.removeEventListener('fullscreenchange', onFs); };
+  }, [max, phone]);
+  if (phone && !max) {
+    return <button className="fz-wt" onClick={open} style={{ position: 'relative', width: '100%', aspectRatio: '16 / 10', maxHeight: '72vh', borderRadius: 14, overflow: 'hidden', background: bg, border: 0, color: '#fff', display: 'flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'center', gap: 8, fontFamily: 'inherit', cursor: 'pointer' }} aria-label={'Play ' + title}>
+      <span style={{ fontSize: 54, lineHeight: 1 }}>{emoji}</span>
+      <b style={{ fontSize: 22 }}>{title}</b>
+      <span style={{ background: '#FFB238', color: '#2a1700', fontWeight: 900, fontSize: 20, padding: '10px 26px', borderRadius: 999 }}>▶ Play</span>
+      <span style={{ fontSize: 13, opacity: 0.9 }}>📱↻ Full screen · turn your phone sideways <span lang="ja">横向きにしてね</span></span>
+    </button>;
+  }
+  const fixed = phone && max;
+  return <div className="fz-wt" ref={box} style={fixed
+    ? { position: 'fixed', inset: 0, zIndex: 9999, background: bg, width: '100vw', height: '100dvh' }
+    : { position: 'relative', width: '100%', aspectRatio: '16 / 10', maxHeight: '82vh', borderRadius: 14, overflow: 'hidden', background: bg }}>
+    <iframe title={title} src={src} allow="autoplay; fullscreen" style={{ border: 0, width: '100%', height: '100%', display: 'block', touchAction: 'none' }} />
+    {fixed
+      ? <button className="u-btn" onClick={close} style={{ position: 'absolute', left: 8, bottom: 8, padding: '4px 10px', opacity: 0.8 }} aria-label="Close">✕</button>
+      : <button className="u-btn" onClick={goFull} style={{ position: 'absolute', right: 10, bottom: 10 }} aria-label="Full screen">⛶ Full screen</button>}
   </div>;
 }
-/* ❄️ Snowball Sentence (Dec 2026): a snowy Tsukuba field in 3D, made in Google Labs Pillowfort. Drag to roll a snowball over
-   the word chunks in the right order (Japanese hint at the top); a finished sentence becomes a snowman and is read aloud.
-   Its own page (public/snowball/), shown in a frame like Window Town and Paper Boat River. */
-function SnowballFZ() {
-  const box = useRef<HTMLDivElement>(null);
-  const full = () => { try { const el: any = box.current; if (document.fullscreenElement) void document.exitFullscreen(); else if (el?.requestFullscreen) void el.requestFullscreen().catch(() => {}); } catch { /* ignore */ } };
-  return <div className="fz-wt" ref={box} style={{ position: 'relative', width: '100%', aspectRatio: '16 / 10', maxHeight: '82vh', borderRadius: 14, overflow: 'hidden', background: '#f3efe9' }}>
-    <iframe title="Snowball Sentence" src={((import.meta as any).env?.BASE_URL || '/') + 'snowball/index.html?embed=1'} allow="autoplay; fullscreen" style={{ border: 0, width: '100%', height: '100%', display: 'block', touchAction: 'none' }} />
-    <button className="u-btn" onClick={full} style={{ position: 'absolute', right: 10, bottom: 10 }} aria-label="Full screen">⛶ Full screen</button>
-  </div>;
-}
-/* 🏮 Tsunagi's Wobbly Food Stall (Dec 2026): a summer-festival stall made in Google Labs Pillowfort, with Renjith's own
-   chibi animal-ninja art as the customers. Hear "I'd like two takoyaki, please.", drag the food onto a wobbly tray
-   (real physics: too much and it topples). Its own page (public/foodstall/), shown in a frame like Window Town. */
-function FoodStallFZ() {
-  const box = useRef<HTMLDivElement>(null);
-  const full = () => { try { const el: any = box.current; if (document.fullscreenElement) void document.exitFullscreen(); else if (el?.requestFullscreen) void el.requestFullscreen().catch(() => {}); } catch { /* ignore */ } };
-  return <div className="fz-wt" ref={box} style={{ position: 'relative', width: '100%', aspectRatio: '16 / 10', maxHeight: '82vh', borderRadius: 14, overflow: 'hidden', background: '#261830' }}>
-    <iframe title="Tsunagi's Wobbly Food Stall" src={((import.meta as any).env?.BASE_URL || '/') + 'foodstall/index.html?embed=1'} allow="autoplay; fullscreen" style={{ border: 0, width: '100%', height: '100%', display: 'block', touchAction: 'none' }} />
-    <button className="u-btn" onClick={full} style={{ position: 'absolute', right: 10, bottom: 10 }} aria-label="Full screen">⛶ Full screen</button>
-  </div>;
-}
-/* 🌊 Sound Wave Surf (Dec 2026): a sunset-to-night ocean made in Google Labs Pillowfort. Each sentence becomes the sea:
-   stressed syllables are big glowing waves, weak ones small ripples. Listen first, then tap on the crest of every BIG
-   wave (I WANT to GO to ky-O-to). Trains English stress and rhythm. Its own page (public/surf/), in a frame. */
-function SurfFZ() {
-  const box = useRef<HTMLDivElement>(null);
-  const full = () => { try { const el: any = box.current; if (document.fullscreenElement) void document.exitFullscreen(); else if (el?.requestFullscreen) void el.requestFullscreen().catch(() => {}); } catch { /* ignore */ } };
-  return <div className="fz-wt" ref={box} style={{ position: 'relative', width: '100%', aspectRatio: '16 / 10', maxHeight: '82vh', borderRadius: 14, overflow: 'hidden', background: '#2a1d3d' }}>
-    <iframe title="Sound Wave Surf" src={((import.meta as any).env?.BASE_URL || '/') + 'surf/index.html?embed=1'} allow="autoplay; fullscreen" style={{ border: 0, width: '100%', height: '100%', display: 'block', touchAction: 'none' }} />
-    <button className="u-btn" onClick={full} style={{ position: 'absolute', right: 10, bottom: 10 }} aria-label="Full screen">⛶ Full screen</button>
-  </div>;
-}
+const PaperBoatFZ = () => <FramedGame title="Paper Boat River" dir="paperboat" bg="#071226" emoji="⛵" />;
+const SnowballFZ = () => <FramedGame title="Snowball Sentence" dir="snowball" bg="#f3efe9" emoji="❄️" />;
+const FoodStallFZ = () => <FramedGame title="Tsunagi's Wobbly Food Stall" dir="foodstall" bg="#261830" emoji="🏮" />;
+const SurfFZ = () => <FramedGame title="Sound Wave Surf" dir="surf" bg="#2a1d3d" emoji="🌊" />;
 function BlunderRadarFZ({ hooks }: { hooks: Hooks }) { return <Suspense fallback={<p className="u-center">📡 Loading Blunder Radar…</p>}><BlunderRadarLazy hooks={hooks} /></Suspense>; }
 
 function shuffle<T>(a: T[]): T[] { const r = a.slice(); for (let i = r.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); const t = r[i]; r[i] = r[j]; r[j] = t; } return r; }
@@ -1209,7 +1217,7 @@ export const FUN_GAMES: Record<string, { name: string; emoji: string; desc: stri
   surf: { name: 'Sound Wave Surf', emoji: '🌊', desc: '🆕 Surf the sentence! Big waves are the STRESSED syllables: tap on their crest, glide over the small ones. I WANT to GO to ky-O-to!', C: SurfFZ },
   foodstall: { name: "Tsunagi's Wobbly Food Stall", emoji: '🏮', desc: '🆕 Festival food stall! The ninja animals order: "I\'d like two takoyaki, please." Drag the food onto the wobbly tray, but not too much!', C: FoodStallFZ },
   snowball: { name: 'Snowball Sentence', emoji: '❄️', desc: '🆕 Roll a snowball over the word chunks in the right order. Every finished sentence becomes a snowman!', C: SnowballFZ },
-  paperboat: { name: 'Paper Boat River', emoji: '⛵', desc: '🆕 A night river near Mt. Tsukuba. Swipe the water to steer a paper boat: Go under the bridge! Stop next to the frog!', C: PaperBoatFZ },
+  paperboat: { name: 'Paper Boat River', emoji: '⛵', desc: '🆕 A night river near Mt. Tsukuba. Swipe the water to steer a paper boat: Turn left! Go straight! Go under the bridge!', C: PaperBoatFZ },
   windowtown: { name: 'Window Town', emoji: '🪟', desc: '🆕 A snowy night street. Each window shows a shadow: What is he doing? Guess, then the screen slides open!', C: WindowTownFZ },
   monkey: { name: 'Monkey Escape', emoji: '🐵', desc: '🆕 3-level Mt. Tsukuba jungle run! Vine swings, Banana Shields, Slow-Time Vines & Kong-Dōji Boss Chase!', C: MonkeyFZ },
   catapult: { name: 'Catapult Critters', emoji: '🐦', desc: 'Answer, then fling birds at the block towers!', C: Catapult },
@@ -1229,7 +1237,7 @@ export const FUN_GAMES: Record<string, { name: string; emoji: string; desc: stri
 };
 
 registerFunGames(FUN_GAMES);
-const FUN_JA: Record<string, string> = { surf: '文が波になるよ！強く言う音節は大きな波。まず聞いて、大きな波のてっぺんでタップ。英語の強弱リズムを体で覚えよう。', foodstall: 'お祭りの屋台！忍者どうぶつの注文「I\'d like two takoyaki, please.」を聞いて、食べ物をぐらぐらトレーにのせよう。のせすぎると落ちちゃう！', snowball: '雪だまをころがして、英語のチャンクを正しい順番に集めよう。文ができたら雪だるまに！', paperboat: '夜の川で紙の船をうごかそう。水をスワイプして流れを作るよ。「Go under the bridge.」英語の道あんないを聞いて、その場所へ！', windowtown: '雪の夜の町。まどにかげが見えるよ。「What is he doing?」当てたら、しょうじが開く！', radar: '自分のチェスの対局をふりかえろう。指す前にチェック・駒取り・狙い・守られていない駒を確認！', monkey: '3レベルの筑波山ジャングル脱出！ツルでスイング、バナナシールド、ボスチェイス！', catapult: '問題に答えて、鳥を飛ばしてブロックをたおそう！', slicer: '正しい答えのフルーツを切ろう。ばくだんはダメ！', checkmate: '問題に答えると、1手詰めのチェスパズルが開くよ。', wave: 'おすと上、はなすと下。正しい答えの門を通ろう！', skyfour: '正解するとコマを落とせる。4つ並べたら勝ち！', reels: 'スピンして、正解でコインゲット！', turtles: '正しい答えのカメを浜に着く前にタップ！', lily: '正しい答えのハスの葉にジャンプして川をわたろう！', swapsquad: 'なかまを交代しながら⭐をめざすパズル。答えるとレベルが開くよ！', firefly: '暗いめいろの中のホタル。光る出口をさがそう。🪖でかげから身を守れるよ！', paint: 'ロボットより先にボードをピンクにぬろう！❓に正解するとペイントばくだん！', snowfort: '雪だるまをすばやくタップ！ペンギンには当てないで。問題に答えると雪玉がふえるよ。', blockquest: 'ほって、つんで、のぼろう！ほしにとどくか、宝石を3つ見つけよう。❓でスーパーつるはし！', keygrab: 'ツナギが単語を読むよ。キーワードが聞こえたら、だれよりも早く消しゴムをつかもう！' };
+const FUN_JA: Record<string, string> = { surf: '文が波になるよ！強く言う音節は大きな波。まず聞いて、大きな波のてっぺんでタップ。英語の強弱リズムを体で覚えよう。', foodstall: 'お祭りの屋台！忍者どうぶつの注文「I\'d like two takoyaki, please.」を聞いて、食べ物をぐらぐらトレーにのせよう。のせすぎると落ちちゃう！', snowball: '雪だまをころがして、英語のチャンクを正しい順番に集めよう。文ができたら雪だるまに！', paperboat: '夜の川で紙の船をうごかそう。水をスワイプして流れを作るよ。「Turn left.」「Go straight.」「Go under the bridge.」英語の道あんないを聞いて、その通りに！', windowtown: '雪の夜の町。まどにかげが見えるよ。「What is he doing?」当てたら、しょうじが開く！', radar: '自分のチェスの対局をふりかえろう。指す前にチェック・駒取り・狙い・守られていない駒を確認！', monkey: '3レベルの筑波山ジャングル脱出！ツルでスイング、バナナシールド、ボスチェイス！', catapult: '問題に答えて、鳥を飛ばしてブロックをたおそう！', slicer: '正しい答えのフルーツを切ろう。ばくだんはダメ！', checkmate: '問題に答えると、1手詰めのチェスパズルが開くよ。', wave: 'おすと上、はなすと下。正しい答えの門を通ろう！', skyfour: '正解するとコマを落とせる。4つ並べたら勝ち！', reels: 'スピンして、正解でコインゲット！', turtles: '正しい答えのカメを浜に着く前にタップ！', lily: '正しい答えのハスの葉にジャンプして川をわたろう！', swapsquad: 'なかまを交代しながら⭐をめざすパズル。答えるとレベルが開くよ！', firefly: '暗いめいろの中のホタル。光る出口をさがそう。🪖でかげから身を守れるよ！', paint: 'ロボットより先にボードをピンクにぬろう！❓に正解するとペイントばくだん！', snowfort: '雪だるまをすばやくタップ！ペンギンには当てないで。問題に答えると雪玉がふえるよ。', blockquest: 'ほって、つんで、のぼろう！ほしにとどくか、宝石を3つ見つけよう。❓でスーパーつるはし！', keygrab: 'ツナギが単語を読むよ。キーワードが聞こえたら、だれよりも早く消しゴムをつかもう！' };
 /* ---------- leaderboard (this device) ---------- */
 type Best = { name: string; score: number; date: string };
 const bestKey = (g: string, gid: string) => `fun.best.${g}.${gid}`;
@@ -1242,7 +1250,7 @@ export const FZ_INFO: Record<string, [string, string]> = {
   surf: ['8 sentences (slow → a little faster), then a night finale with fireworks. A mistimed tap is just a splash.', 'no quiz questions: the stress rhythm IS the English (capitals = stressed; sentences in tools/surf/src/sentences.ts)'],
   foodstall: ['8 customers (1 item → 2 items → numbers up to 5), then festival fireworks. A toppled tray just means try again.', 'no quiz questions: listening to the order IS the English (What would you like? / I\'d like …; orders in tools/foodstall/src/orders.ts)'],
   snowball: ['6 sentences, then all the snowmen line up. Wrong chunks just bounce away (no lives lost).', 'no quiz questions: the word order IS the English (Japanese hint at the top; sentences in tools/snowball/src/sentences.ts)'],
-  paperboat: ['8 missions, then Go home to the dock (two-step directions in later rounds). No timer, nothing lost for a wrong place.', 'no quiz questions: following the spoken directions is the English (under, through, next to, between, around, to)'],
+  paperboat: ['10 missions, then Go home to the dock: Go straight / Turn left / Turn right (the boat\'s own left and right, shown as L / R signs on the boat) mixed with places, and two-step missions. The word to do now glows. No timer, nothing lost.', 'no quiz questions: following the spoken directions is the English (straight, left, right, under, through, next to, between, around)'],
   windowtown: ['9 windows, then 🌙 good night (tap each window). Modes: Guess (3 choices), Shadow (the class says it), Open.', 'no quiz questions: the guessing is the English (present progressive: What is he doing? Is she reading?)'],
   catapult: ['Levels keep coming (a new tower each time). 3 🐦 per level.', '1 question before each level'],
   slicer: ['Endless, a little faster each level. 3 ❤️.', '1 question per fruit wave'],

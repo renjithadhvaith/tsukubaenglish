@@ -148,6 +148,13 @@ Checks before pushing (in a clone):
   8 customers are Renjith's chibi ninja art (Gama, Kitsune, Usagi, Hoot, Tora, Pan, Kame, Shiba). Hear "I'd like two takoyaki,
   please.", drag food onto a springy wobbly tray; too much topples (no penalty); 8 orders (1 → 2 items → up to 5), then
   fireworks. Page `public/foodstall/`, source `tools/foodstall/`, voice batch `scripts/colab/voice-batches/foodstall.tsv`.
+- **📱 Pillowfort games on phones + fixes** (7 Dec 2026): one `FramedGame` frame for all four (funzone.tsx). On a phone
+  (coarse pointer, small screen) it shows a ▶ Play cover; Play fills the screen (fixed layer + fullscreen and landscape lock
+  where allowed) with ✕ bottom-left. Every game page has a "Turn your phone sideways / 横向きにしてね" screen (Play anyway).
+  Sound Wave Surf: overlays now use visibility:hidden too (Renjith saw the title card stay on top, hiding the summary card,
+  so only "I want to go to Kyoto." ever played). Hub voice v2 (`tools/*/src/hubvoice.ts`): unlocks on any tap, a still-
+  suspended audio context means tablet voice, clips always finish. Paper Boat River: Go straight / Turn left / Turn right
+  missions (the boat's own left/right, L/R signs on the boat), 10 missions + home, the word to do now glows in the instruction.
 - **❄️ Snowball Sentence** (7 Dec 2026, Fun Zone): second Pillowfort game (Three.js 3D). Drag to roll a snowball over word
   chunks in order (Japanese hint on top); wrong chunks bounce away, no lives lost; each finished sentence becomes a snowman and
   is read in the Hub voice; 6 sentences, then the snowmen line up. Page `public/snowball/` (all code in `game.js`, 1.5 MB),

@@ -8,7 +8,10 @@ export type MissionStepType =
   | 'around_island'
   | 'to_lantern'
   | 'follow_koi'
-  | 'home_dock';
+  | 'home_dock'
+  | 'go_straight'
+  | 'turn_left'
+  | 'turn_right';
 
 export interface MissionDef {
   /** Exact English sentence shown at the top and spoken aloud with en-US speech synthesis. */

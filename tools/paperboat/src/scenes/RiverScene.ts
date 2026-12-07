@@ -1,6 +1,6 @@
 import Phaser from 'phaser';
 import { AudioController } from '../audio';
-import { buildVoyageList } from '../missions';
+import { buildVoyageList, KEY_WORDS } from '../missions';
 import { MissionTracker } from '../missionTracker';
 import {
   LANDMARKS,
@@ -92,6 +92,12 @@ export class RiverScene extends Phaser.Scene {
   private elapsedTime = 0;
   private missionProgress = 0;
   private activeStep: MissionStepType | null = null;
+  // Learning Hub (Dec 2026): the instruction is drawn word-group by word-group so the destination word can glow,
+  // and the boat wears small L / R signs while a direction word is the job
+  private sentenceRow!: Phaser.GameObjects.Container;
+  private glowTween: Phaser.Tweens.Tween | null = null;
+  private sideL!: Phaser.GameObjects.Container;
+  private sideR!: Phaser.GameObjects.Container;
   private pointerTracks = new Map<number, PointerTrack>();
 
   // HUD / UI containers (scrollFactor 0, positioned in screen coordinates)
@@ -417,6 +423,14 @@ export class RiverScene extends Phaser.Scene {
     this.boatGlow = this.add.image(this.physicsSim.boat.x, this.physicsSim.boat.y, 'soft_glow').setDepth(36);
     this.boatGlow.setScale(0.65).setBlendMode(Phaser.BlendModes.ADD).setAlpha(0.18);
     this.boatSprite = this.add.image(this.physicsSim.boat.x, this.physicsSim.boat.y, 'paper_boat').setDepth(37);
+    const mkSide = (t: string, c: number) => {
+      const k = this.add.container(0, 0).setDepth(39).setVisible(false);
+      k.add([this.add.circle(0, 0, 15, c, 0.92).setStrokeStyle(2, 0xffffff, 0.9),
+        this.add.text(0, 1, t, { fontFamily: 'VarelaRound, sans-serif', fontSize: '18px', color: '#ffffff', fontStyle: 'bold' }).setOrigin(0.5)]);
+      return k;
+    };
+    this.sideL = mkSide('L', 0x2f7de1);
+    this.sideR = mkSide('R', 0xe1572f);
     // Elongated origami hull proportion pointing cleanly in direction of travel
     this.boatSprite.setScale(0.29, 0.19);
 
@@ -525,7 +539,9 @@ export class RiverScene extends Phaser.Scene {
     // Tiny glowing lantern progress dots beneath the banner
     this.progressDotsGfx = this.add.graphics();
 
-    this.missionContainer.add([this.missionPillBg, this.missionText, this.speakerBtn, this.progressDotsGfx]);
+    this.sentenceRow = this.add.container(0, 0);
+    this.missionText.setVisible(false); // kept only to measure; the row below draws the words
+    this.missionContainer.add([this.missionPillBg, this.missionText, this.sentenceRow, this.speakerBtn, this.progressDotsGfx]);
 
     // 3. Top-right small Mute icon button
     this.muteBtn = this.add.container(0, 0).setDepth(105);
@@ -683,12 +699,62 @@ export class RiverScene extends Phaser.Scene {
     this.layoutMissionBanner();
   }
 
+  /** Draws the instruction with its destination / direction word glowing (the job now), done words soft green. */
+  private drawSentenceRow(sentence: string, steps: MissionStepType[], stepIndex: number): number {
+    if (this.glowTween) { this.glowTween.stop(); this.glowTween = null; }
+    this.sentenceRow.removeAll(true);
+    type Seg = { t: string; kind: 'plain' | 'active' | 'done' | 'later' };
+    const segs: Seg[] = [];
+    let cursor = 0;
+    const low = sentence.toLowerCase();
+    steps.forEach((st, i) => {
+      const key = KEY_WORDS[st];
+      if (!key) return;
+      const at = low.indexOf(key, cursor);
+      if (at < 0) return;
+      if (at > cursor) segs.push({ t: sentence.slice(cursor, at), kind: 'plain' });
+      segs.push({ t: sentence.slice(at, at + key.length), kind: i < stepIndex ? 'done' : i === stepIndex ? 'active' : 'later' });
+      cursor = at + key.length;
+    });
+    if (cursor < sentence.length) segs.push({ t: sentence.slice(cursor), kind: 'plain' });
+    let x = 0;
+    for (const sg of segs) {
+      const style: Phaser.Types.GameObjects.Text.TextStyle = {
+        fontFamily: 'VarelaRound, sans-serif', fontSize: '32px',
+        color: sg.kind === 'active' ? '#FFF1B8' : sg.kind === 'done' ? '#9BE7A8' : sg.kind === 'later' ? '#F3D9A0' : '#fff9eb',
+        fontStyle: sg.kind === 'active' ? 'bold' : 'normal',
+        shadow: sg.kind === 'active'
+          ? { offsetX: 0, offsetY: 0, color: '#FFB238', blur: 16, fill: true, stroke: true }
+          : { offsetX: 0, offsetY: 2, color: '#050c1a', blur: 4, fill: true },
+      };
+      if (sg.kind === 'active') x += 6;
+      const tx = this.add.text(x, 0, sg.t, style).setOrigin(0, 0.5);
+      if (sg.kind === 'active') {
+        // a warm glowing lozenge behind the word, breathing with it
+        const pad = 5, w = tx.width + pad * 2, h = tx.height + 2;
+        const halo = this.add.graphics();
+        halo.fillStyle(0xffb238, 0.28).fillRoundedRect(-w / 2, -h / 2, w, h, h / 2);
+        halo.lineStyle(2, 0xffd86b, 0.9).strokeRoundedRect(-w / 2, -h / 2, w, h, h / 2);
+        halo.setPosition(x + tx.width / 2, 0);
+        this.sentenceRow.add(halo);
+        this.sentenceRow.add(tx);
+        tx.setOrigin(0.5, 0.5).setX(x + tx.width / 2);
+        this.glowTween = this.tweens.add({ targets: [tx, halo], scale: { from: 1, to: 1.07 }, duration: 650, yoyo: true, repeat: -1, ease: 'Sine.easeInOut' });
+      } else {
+        this.sentenceRow.add(tx);
+      }
+      x += tx.width + (sg.kind === 'active' ? 6 : 0);
+    }
+    return x;
+  }
+
   private layoutMissionBanner(): void {
     const m = this.tracker.getCurrentMission();
     const sentence = m ? m.sentence : '';
     this.missionText.setText(sentence);
+    const rowW = this.drawSentenceRow(m ? m.sentence : '', m ? m.steps : [], this.tracker.stepIndex);
 
-    const textW = Math.max(220, this.missionText.width);
+    const textW = Math.max(220, rowW);
     const speakerSpace = 68;
     const padX = 30;
     const pillW = textW + speakerSpace + padX * 2;
@@ -701,6 +767,7 @@ export class RiverScene extends Phaser.Scene {
     this.missionPillBg.strokeRoundedRect(-pillW / 2, -pillH / 2, pillW, pillH, pillH / 2);
 
     this.missionText.setPosition(-speakerSpace / 2 + 4, 0);
+    this.sentenceRow.setPosition(-speakerSpace / 2 + 4 - rowW / 2, 0);
     this.speakerBtn.setPosition(pillW / 2 - 42, 0);
 
     // Draw tiny glowing lantern voyage progress beads cleanly below the pill
@@ -923,6 +990,17 @@ export class RiverScene extends Phaser.Scene {
     this.boatShadow.setPosition(boat.x + 3, boat.y + 6 + bobOffsetY * 0.4);
     this.boatShadow.setRotation(boat.angle);
 
+    const dirStep = this.screen === 'playing' && (this.activeStep === 'turn_left' || this.activeStep === 'turn_right' || this.activeStep === 'go_straight');
+    this.sideL.setVisible(dirStep); this.sideR.setVisible(dirStep);
+    if (dirStep) { // the boat's own left / right (screen y points down)
+      const lx = Math.sin(boat.angle), ly = -Math.cos(boat.angle);
+      this.sideL.setPosition(boat.x + lx * 36, boat.y + ly * 36 + bobOffsetY);
+      this.sideR.setPosition(boat.x - lx * 36, boat.y - ly * 36 + bobOffsetY);
+      const pl = this.activeStep === 'turn_left' ? 1.15 + Math.sin(this.elapsedTime * 6) * 0.12 : 1;
+      const pr = this.activeStep === 'turn_right' ? 1.15 + Math.sin(this.elapsedTime * 6) * 0.12 : 1;
+      this.sideL.setScale(pl).setAlpha(this.activeStep === 'turn_right' ? 0.55 : 1);
+      this.sideR.setScale(pr).setAlpha(this.activeStep === 'turn_left' ? 0.55 : 1);
+    }
     this.boatGlow.setPosition(boat.x, boat.y);
     if (boat.glowTimer > 0) {
       const pulse = 0.55 + Math.sin(this.elapsedTime * 10) * 0.2;
@@ -961,6 +1039,7 @@ export class RiverScene extends Phaser.Scene {
         } else {
           // First part of a 2-step mission completed!
           this.audio.playSfx('step');
+          this.layoutMissionBanner(); // the next word starts to glow
         }
       }
     }

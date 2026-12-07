@@ -1,4 +1,4 @@
-import { hubSay, hubStop } from './hubvoice';
+import { hubSay, hubStop, hubUnlock } from './hubvoice';
 /**
  * Synthesized Web Audio API soundtrack, rhythm percussion, SFX, and
  * en-US SpeechSynthesis voice controller for Sound Wave Surf.
@@ -32,6 +32,7 @@ export class SoundEngine {
   private speechFallbackTimer: number | null = null;
 
   public unlock(): void {
+    hubUnlock(); // Learning Hub voice: wake its audio inside the tap
     if (this.unlocked && this.ctx) {
       if (this.ctx.state === 'suspended') {
         this.ctx.resume().catch(() => {});

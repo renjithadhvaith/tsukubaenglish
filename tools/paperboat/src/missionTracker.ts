@@ -45,6 +45,11 @@ export class MissionTracker {
   private islandAngleSum = 0;
   private lastIslandAngle: number | null = null;
   private cooldownTimer = 0;
+  // direction steps (Learning Hub): heading change while moving, and distance sailed straight
+  private turnSum = 0;
+  private lastHeading: number | null = null;
+  private straightStart: number | null = null;
+  private straightDist = 0;
 
   constructor(missions: MissionDef[]) {
     this.missions = missions;
@@ -65,6 +70,10 @@ export class MissionTracker {
     this.koiFollowTimer = 0;
     this.islandAngleSum = 0;
     this.lastIslandAngle = null;
+    this.turnSum = 0;
+    this.lastHeading = null;
+    this.straightStart = null;
+    this.straightDist = 0;
   }
 
   public getCurrentMission(): MissionDef | null {
@@ -201,6 +210,41 @@ export class MissionTracker {
         if (this.koiFollowTimer >= needed) {
           done = true;
         }
+        break;
+      }
+
+      /* Learning Hub (Dec 2026): direction words. Screen y points down, so a LEFT turn (counter-clockwise on
+         screen, from the boat's own view) makes the heading angle smaller. Wrong-way turns just start again. */
+      case 'turn_left':
+      case 'turn_right': {
+        const want = step === 'turn_left' ? -1 : 1;
+        if (speed > 22) {
+          if (this.lastHeading !== null) this.turnSum += wrapAngle(boat.angle - this.lastHeading);
+          this.lastHeading = boat.angle;
+        } else {
+          this.lastHeading = speed > 8 ? boat.angle : null;
+        }
+        if (this.turnSum * want < -1.05) this.turnSum = 0; // turned the other way a lot: start again
+        const target = 1.2; // about 70 degrees
+        progress = Math.max(0, Math.min(1, (this.turnSum * want) / target));
+        if (this.turnSum * want >= target) done = true;
+        break;
+      }
+
+      case 'go_straight': {
+        if (speed > 22) {
+          if (this.straightStart === null) this.straightStart = boat.angle;
+          const off = Math.abs(wrapAngle(boat.angle - this.straightStart));
+          if (off > 0.55) { // more than ~30 degrees off the line: a new straight line starts here
+            this.straightStart = boat.angle;
+            this.straightDist = 0;
+          } else {
+            this.straightDist += Math.hypot(currPos.x - prevPos.x, currPos.y - prevPos.y);
+          }
+        }
+        const need = 230;
+        progress = Math.min(1, this.straightDist / need);
+        if (this.straightDist >= need) done = true;
         break;
       }
 

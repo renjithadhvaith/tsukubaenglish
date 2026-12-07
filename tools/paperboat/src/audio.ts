@@ -163,15 +163,20 @@ export class AudioController {
     await this.voiceIndex();
     const L = this.vIdx && this.vIdx.lines[this.vkey(t)];
     const ac = this.ctx();
-    if (L && ac) {
+    if (L && ac && ac.state !== 'running') {
+      await Promise.race([ac.resume().catch(() => {}), new Promise((r) => setTimeout(r, 400))]);
+    }
+    if (L && ac && ac.state === 'running') {
       const buf = await Promise.race([this.pack(L[0]), new Promise<null>((r) => setTimeout(() => r(null), 6000))]);
       if (my !== this.vTok) return;
       if (buf) {
         return new Promise<void>((ok) => {
           const src = ac.createBufferSource(), g = ac.createGain();
           src.buffer = buf; g.gain.value = 1.15; src.connect(g); g.connect(ac.destination);
-          src.onended = () => ok(); this.vSrc = src;
+          let fin = false; const end = () => { if (!fin) { fin = true; ok(); } };
+          src.onended = end; this.vSrc = src;
           src.start(0, Math.max(0, (L[1] - 80) / 1000), (L[2] + 200) / 1000);
+          setTimeout(end, L[2] + 1400); // never hang if the end is not reported
         });
       }
     }

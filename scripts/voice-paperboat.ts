@@ -11,6 +11,7 @@ export const PAPERBOAT_LINES = [
   "Go around the island.", "Go to the lantern.", "Follow the koi.", "Go home to the dock.",
   "Then stop next to the frog.", "Then go under the bridge.", "Then go through the torii gate.", "Then go between the two rocks.",
   "Then go around the island.", "Then go to the lantern.", "Then follow the koi.",
+  "Go straight.", "Turn left.", "Turn right.", "Then go straight.", "Then turn left.", "Then turn right.",
   "Great job!", "Well done!", "Nice sailing!", "You did it!",
 ];
 const have = new Set(existsSync("public/voice/index.json") ? Object.keys(JSON.parse(readFileSync("public/voice/index.json", "utf8")).lines) : []);
