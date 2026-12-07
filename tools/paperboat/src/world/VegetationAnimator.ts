@@ -1,6 +1,6 @@
 import Phaser from 'phaser';
-import { LANDMARKS, WORLD_W, getRiverNorthY, getRiverSouthY } from '../riverLayout';
-import { ISO_DEPTH, isoDepth } from './IsometricDepthSorter';
+import { LANDMARKS, getRiverNorthY, getRiverSouthY } from '../riverLayout';
+import { isoDepth } from './IsometricDepthSorter';
 
 interface SwayNode {
   obj: Phaser.GameObjects.Image;
@@ -96,39 +96,6 @@ export class VegetationAnimator {
         tex.refresh();
       }
     }
-
-    // 3. Soft weeping-willow hanging frond for storybook corner framing (96x192)
-    if (!this.scene.textures.exists('iso_willow_frond')) {
-      const tex = this.scene.textures.createCanvas('iso_willow_frond', 96, 192);
-      if (tex) {
-        const ctx = tex.getContext();
-        ctx.clearRect(0, 0, 96, 192);
-        const strands = [
-          { x: 26, len: 145, sway: -8 },
-          { x: 48, len: 176, sway: 2 },
-          { x: 70, len: 132, sway: 10 },
-        ];
-        for (const st of strands) {
-          ctx.strokeStyle = 'rgba(26, 68, 48, 0.85)';
-          ctx.lineWidth = 2.4;
-          ctx.beginPath();
-          ctx.moveTo(st.x, 0);
-          ctx.quadraticCurveTo(st.x + st.sway * 0.5, st.len * 0.5, st.x + st.sway, st.len);
-          ctx.stroke();
-
-          for (let y = 18; y < st.len - 8; y += 16) {
-            const t = y / st.len;
-            const lx = st.x + st.sway * t;
-            ctx.fillStyle = y % 32 === 18 ? 'rgba(46, 110, 68, 0.88)' : 'rgba(28, 76, 52, 0.82)';
-            ctx.beginPath();
-            ctx.ellipse(lx - 7, y, 7, 3, -0.5, 0, Math.PI * 2);
-            ctx.ellipse(lx + 7, y + 4, 7, 3, 0.5, 0, Math.PI * 2);
-            ctx.fill();
-          }
-        }
-        tex.refresh();
-      }
-    }
   }
 
   public build(): void {
@@ -194,30 +161,6 @@ export class VegetationAnimator {
         phase: 2.2 + idx * 1.4,
         speed: 1.55 + idx * 0.22,
         amp: 0.065,
-      });
-    });
-
-    // 4. Soft corner weeping-willow fronds (subtle diorama framing)
-    const willows = [
-      { x: 42, y: -12, scale: 1.15, flip: false },
-      { x: 112, y: -20, scale: 0.88, flip: false },
-      { x: WORLD_W - 42, y: -12, scale: 1.15, flip: true },
-      { x: WORLD_W - 115, y: -22, scale: 0.86, flip: true },
-    ];
-    willows.forEach((w, idx) => {
-      const img = this.scene.add
-        .image(w.x, w.y, 'iso_willow_frond')
-        .setOrigin(0.5, 0)
-        .setScale(w.scale)
-        .setFlipX(w.flip)
-        .setAlpha(0.84)
-        .setDepth(ISO_DEPTH.FOREGROUND_FRAME);
-      this.nodes.push({
-        obj: img,
-        baseRot: 0,
-        phase: idx * 1.65,
-        speed: 0.85 + idx * 0.14,
-        amp: 0.045,
       });
     });
   }
