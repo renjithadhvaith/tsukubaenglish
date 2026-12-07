@@ -452,7 +452,22 @@ export class WaterRenderer {
       }
     }
 
-    // 7. Gentle diegetic mission progress rings
+    // 7. Gentle diegetic mission beacons & progress rings
+    if (screen === 'playing' && activeStep === 'lantern') {
+      const lt = LANDMARKS.stoneLantern;
+      const pulse = (elapsed * 0.85) % 1;
+      const pulse2 = (elapsed * 0.85 + 0.5) % 1;
+      // Brighten warm golden water reflection pool beneath the Stone Lantern
+      this.lanternPoolGlow
+        .setScale(1.75 + Math.sin(elapsed * 4.5) * 0.25, 1.0 + Math.sin(elapsed * 4.5) * 0.14)
+        .setAlpha(0.68 + Math.sin(elapsed * 5.2) * 0.18);
+      // Two expanding golden target rings on the water right in front of the Stone Lantern
+      g.lineStyle(3.8, 0xffe07d, (1 - pulse) * 0.88);
+      g.strokeEllipse(lt.targetX, lt.targetY, (28 + pulse * 68) * 2, (18 + pulse * 44) * 2);
+      g.lineStyle(2.6, 0xfff4bd, (1 - pulse2) * 0.72);
+      g.strokeEllipse(lt.targetX, lt.targetY, (28 + pulse2 * 68) * 2, (18 + pulse2 * 44) * 2);
+    }
+
     if (screen === 'playing' && missionProgress > 0.02) {
       if (activeStep === 'stop_frog') {
         const f = LANDMARKS.frog;

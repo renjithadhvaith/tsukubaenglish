@@ -15,7 +15,7 @@ import { isoDepth } from './IsometricDepthSorter';
  */
 export class MechanicalObjectAnimator {
   private scene: Phaser.Scene;
-  private wheelSprite!: Phaser.GameObjects.Image;
+  private wheelGfx!: Phaser.GameObjects.Graphics;
   private gaugeNeedle!: Phaser.GameObjects.Rectangle;
   private pumpLampGlow!: Phaser.GameObjects.Image;
   private sluiceLampGlow!: Phaser.GameObjects.Image;
@@ -28,12 +28,18 @@ export class MechanicalObjectAnimator {
 
   public readonly pumpX = 258;
   public readonly pumpY: number;
+  public readonly wheelX: number;
+  public readonly wheelY: number;
   public readonly sluiceX = 1345;
   public readonly sluiceY: number;
 
   constructor(scene: Phaser.Scene) {
     this.scene = scene;
-    this.pumpY = getRiverNorthY(this.pumpX) - 10;
+    const northY = getRiverNorthY(this.pumpX);
+    this.pumpY = northY - 10;
+    // Waterwheel sits directly in the river below the cliff edge so paddles dip into the water!
+    this.wheelX = this.pumpX + 42;
+    this.wheelY = northY + 18;
     this.sluiceY = getRiverNorthY(this.sluiceX) - 10;
     this.reducedMotion =
       typeof window !== 'undefined' &&
@@ -230,17 +236,15 @@ export class MechanicalObjectAnimator {
   }
 
   public build(): void {
-    // 1. NW Bank Blender Cycles 3D Red-Enamel Boiler Pump Station + Rotating 3D Water Wheel
+    // 1. NW Bank Blender Cycles 3D Red-Enamel Boiler Pump Station
     const baseDepth = isoDepth(this.pumpY, 0.55);
     const northY = getRiverNorthY(this.pumpX);
     this.scene.add
       .image(this.pumpX, northY - 50, 'mech_pump_3d')
       .setDepth(baseDepth);
 
-    // Rotating 3D 8-blade water wheel mounted on the water-facing side of the pump station
-    this.wheelSprite = this.scene.add
-      .image(this.pumpX + 46, northY - 16, 'mech_wheel_3d')
-      .setDepth(baseDepth + 0.2);
+    // True in-water vertical paddle wheel (drawn smoothly in update without wobbling!)
+    this.wheelGfx = this.scene.add.graphics().setDepth(isoDepth(this.wheelY, 0.45));
 
     // Subtle animated gauge indicator needle on the boiler front
     this.gaugeNeedle = this.scene.add
@@ -291,9 +295,64 @@ export class MechanicalObjectAnimator {
     const motionScale = this.reducedMotion ? 0.25 : 1.0;
     const boostMult = this.boostTimer > 0 ? 2.4 : 1.0;
 
-    // 1. Rotate water wheel smoothly
-    this.wheelAngle += dt * 1.15 * boostMult * motionScale;
-    this.wheelSprite.setRotation(this.wheelAngle);
+    // 1. Draw grounded vertical water wheel dipping right into the turquoise river
+    this.wheelAngle += dt * 1.45 * boostMult * motionScale;
+    const wg = this.wheelGfx;
+    wg.clear();
+    const wx = this.wheelX;
+    const wy = this.wheelY;
+    const rx = 14;
+    const ry = 21;
+
+    // Dark brushed-steel drive shaft connecting cliffside pump down to the waterwheel axle
+    wg.lineStyle(5, 0x263240, 0.95);
+    wg.beginPath();
+    wg.moveTo(this.pumpX + 20, this.pumpY - 22);
+    wg.lineTo(wx, wy - 4);
+    wg.strokePath();
+    wg.lineStyle(2, 0x9ab4ca, 0.85);
+    wg.beginPath();
+    wg.moveTo(this.pumpX + 20, this.pumpY - 23);
+    wg.lineTo(wx, wy - 5);
+    wg.strokePath();
+
+    // Waterline shadow beneath the wheel
+    wg.fillStyle(0x062034, 0.42);
+    wg.fillEllipse(wx, wy + 13, 38, 13);
+
+    // Back half of the 8 wooden paddles (turning vertically through the water)
+    for (let i = 0; i < 8; i++) {
+      const a = this.wheelAngle + (i * Math.PI) / 4;
+      const py = wy + Math.sin(a) * ry;
+      const px = wx + Math.cos(a) * rx;
+      // Clip bottom submerged paddles right at waterline (wy + 12)
+      if (py > wy + 12) continue;
+      const isFront = Math.sin(a) > 0;
+      wg.lineStyle(3.2, isFront ? 0x8f4e27 : 0x5c3118, 0.96);
+      wg.beginPath();
+      wg.moveTo(wx, wy);
+      wg.lineTo(px, py);
+      wg.strokePath();
+
+      // Wooden paddle blade tip
+      wg.fillStyle(isFront ? 0xc2763e : 0x7d4522, 0.96);
+      wg.fillEllipse(px, py, 9, 4.5);
+    }
+
+    // Stationary crimson-enamel wheel rim (upper arc above waterline)
+    wg.lineStyle(3.6, 0xc93628, 0.96);
+    wg.strokeEllipse(wx, wy, rx * 1.75, ry * 1.75);
+    // Brass center hub
+    wg.fillStyle(0xe5b24c, 1);
+    wg.fillCircle(wx, wy, 5.2);
+    wg.lineStyle(1.5, 0x3b2412, 0.9);
+    wg.strokeCircle(wx, wy, 5.2);
+
+    // Soft turquoise water surface lip & white churning foam right where blades enter the water
+    wg.fillStyle(0x1f7e9c, 0.62);
+    wg.fillEllipse(wx, wy + 14, 34, 9);
+    wg.lineStyle(2.2, 0xe4fbff, 0.72 + Math.sin(elapsed * 5) * 0.15);
+    wg.strokeEllipse(wx, wy + 13, 32 + Math.sin(elapsed * 4) * 3, 8);
 
     // 2. Pressure gauge needle responds gently to boost & ambient pulse
     const needleTarget =
@@ -312,15 +371,13 @@ export class MechanicalObjectAnimator {
     // 4. Subtle animated water-wheel foam spray where paddles dip into the river
     const g = this.splashGfx;
     g.clear();
-    const wx = this.pumpX + 46;
-    const wy = this.pumpY + 8;
-    const sprayCount = this.boostTimer > 0 ? 6 : 3;
+    const sprayCount = this.boostTimer > 0 ? 7 : 4;
     for (let i = 0; i < sprayCount; i++) {
-      const t = ((elapsed * (1.8 * boostMult) + i * 0.33) % 1);
-      const sx = wx - 12 + t * 28;
-      const sy = wy - Math.sin(t * Math.PI) * (8 + (this.boostTimer > 0 ? 6 : 0));
-      g.fillStyle(0xdcf8ff, (1 - t) * 0.72);
-      g.fillCircle(sx, sy, 2.2 + (1 - t) * 1.6);
+      const t = (elapsed * (1.8 * boostMult) + i * 0.25) % 1;
+      const sx = wx - 14 + t * 28;
+      const sy = wy + 12 - Math.sin(t * Math.PI) * (9 + (this.boostTimer > 0 ? 6 : 0));
+      g.fillStyle(0xe4fbff, (1 - t) * 0.78);
+      g.fillCircle(sx, sy, 2.0 + (1 - t) * 1.6);
     }
   }
 }

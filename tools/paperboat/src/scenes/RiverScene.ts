@@ -78,6 +78,7 @@ export class RiverScene extends Phaser.Scene {
   private atmosphereGfx!: Phaser.GameObjects.Graphics;
   private frogSprite!: Phaser.GameObjects.Image;
   private koiSprite!: Phaser.GameObjects.Sprite;
+  private stoneLanternGlow!: Phaser.GameObjects.Image;
   private bankLanternGlows: Phaser.GameObjects.Image[] = [];
 
   // Ambient / celebration state
@@ -268,14 +269,13 @@ export class RiverScene extends Phaser.Scene {
       .image(LANDMARKS.rocks.rockB.x, LANDMARKS.rocks.rockB.y - 6, 'rock_b_3d')
       .setDepth(isoDepth(LANDMARKS.rocks.rockB.y, 0.5));
 
-    // Carved 3D Stone Lantern (Toro) on north cliff promontory
-    const lanternBankGlow = this.add
+    // Carved 3D Stone Lantern (Toro) on north cliff promontory (brightens dramatically during "lantern" mission!)
+    this.stoneLanternGlow = this.add
       .image(LANDMARKS.stoneLantern.x, LANDMARKS.stoneLantern.y - 26, 'soft_glow')
-      .setDepth(isoDepth(LANDMARKS.stoneLantern.y, 0.6))
-      .setScale(0.50)
+      .setDepth(isoDepth(LANDMARKS.stoneLantern.y, 0.85))
+      .setScale(0.65)
       .setBlendMode(Phaser.BlendModes.ADD)
-      .setAlpha(0.22);
-    this.bankLanternGlows.push(lanternBankGlow);
+      .setAlpha(0.32);
 
     this.add
       .image(LANDMARKS.stoneLantern.x, LANDMARKS.stoneLantern.y - 42, 'stone_lantern_3d')
@@ -512,6 +512,17 @@ export class RiverScene extends Phaser.Scene {
     for (let i = 0; i < this.bankLanternGlows.length; i++) {
       const g = this.bankLanternGlows[i];
       g.setAlpha(0.16 + Math.sin(this.elapsedTime * 2.6 + i * 1.7) * 0.06);
+    }
+
+    // 3b. Stone Lantern glows brightly & pulses unmistakably when "Go to the lantern" is active!
+    const isLanternMission = this.screen === 'playing' && this.activeStep === 'lantern';
+    if (isLanternMission) {
+      const pulse = 0.5 + 0.5 * Math.sin(this.elapsedTime * 5.2);
+      this.stoneLanternGlow.setScale(1.15 + pulse * 0.55);
+      this.stoneLanternGlow.setAlpha(0.68 + pulse * 0.28);
+    } else {
+      this.stoneLanternGlow.setScale(0.62);
+      this.stoneLanternGlow.setAlpha(0.26 + Math.sin(this.elapsedTime * 2.4) * 0.08);
     }
 
     // 4. Step water & paper boat physics
