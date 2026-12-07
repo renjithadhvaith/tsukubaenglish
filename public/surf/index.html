@@ -1,0 +1,535 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+  <title>Sound Wave Surf</title>
+  <style>
+    @font-face {
+      font-family: 'Lilita One';
+      src: url('assets/fonts/LilitaOne-Regular.ttf') format('truetype');
+      font-weight: 400;
+      font-style: normal;
+      font-display: swap;
+    }
+    @font-face {
+      font-family: 'Varela Round';
+      src: url('assets/fonts/VarelaRound-Regular.ttf') format('truetype');
+      font-weight: 400;
+      font-style: normal;
+      font-display: swap;
+    }
+
+    :root {
+      --font-display: 'Lilita One', 'Fredoka', 'Nunito', ui-rounded, 'Hiragino Maru Gothic ProN', sans-serif;
+      --font-body: 'Varela Round', 'Nunito', 'Quicksand', ui-rounded, sans-serif;
+      --gold: #ffd966;
+      --coral: #ff7b6b;
+      --cyan: #48f5ff;
+      --cream: #fff9f0;
+      --glass-bg: rgba(18, 16, 44, 0.52);
+      --glass-border: rgba(255, 240, 214, 0.28);
+      --shadow-deep: 0 12px 36px rgba(10, 8, 28, 0.45);
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      -webkit-tap-highlight-color: transparent;
+      user-select: none;
+    }
+
+    html, body {
+      width: 100%;
+      height: 100%;
+      overflow: hidden;
+      background: #14122e;
+      font-family: var(--font-body);
+      color: var(--cream);
+    }
+
+    #game-root {
+      position: relative;
+      width: 100vw;
+      height: 100dvh;
+      overflow: hidden;
+    }
+
+    #game-canvas {
+      display: block;
+      width: 100%;
+      height: 100%;
+      touch-action: none;
+      cursor: pointer;
+    }
+
+    /* Diegetic HUD & Overlay Container */
+    #ui-layer {
+      position: absolute;
+      inset: 0;
+      pointer-events: none;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      padding: clamp(12px, 2vw, 22px);
+      z-index: 10;
+    }
+
+    /* Top HUD Bar */
+    #top-hud {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      width: 100%;
+      transition: opacity 0.35s ease, transform 0.35s ease;
+    }
+
+    #top-hud.hidden {
+      opacity: 0;
+      transform: translateY(-16px);
+      pointer-events: none;
+    }
+
+    .hud-group {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    .hud-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 8px 16px;
+      border-radius: 999px;
+      background: var(--glass-bg);
+      border: 1.5px solid var(--glass-border);
+      backdrop-filter: blur(10px);
+      -webkit-backdrop-filter: blur(10px);
+      box-shadow: 0 6px 20px rgba(8, 6, 24, 0.32);
+      font-family: var(--font-body);
+      font-size: clamp(14px, 1.8vw, 18px);
+      font-weight: 700;
+      color: var(--cream);
+      text-shadow: 0 2px 4px rgba(0, 0, 0, 0.55);
+      white-space: nowrap;
+    }
+
+    .hud-pill .accent {
+      font-family: var(--font-display);
+      color: var(--gold);
+      letter-spacing: 0.03em;
+    }
+
+    #phase-banner {
+      padding: 9px 22px;
+      border-radius: 999px;
+      background: linear-gradient(135deg, rgba(255, 138, 101, 0.88), rgba(255, 196, 92, 0.88));
+      border: 2px solid rgba(255, 255, 255, 0.55);
+      box-shadow: 0 8px 26px rgba(255, 118, 92, 0.35);
+      font-family: var(--font-display);
+      font-size: clamp(16px, 2.2vw, 24px);
+      letter-spacing: 0.04em;
+      color: #26142e;
+      text-shadow: 0 1px 0 rgba(255, 255, 255, 0.45);
+      transition: background 0.4s ease, transform 0.25s ease, opacity 0.25s ease;
+    }
+
+    #phase-banner.listen {
+      background: linear-gradient(135deg, rgba(72, 245, 255, 0.9), rgba(124, 195, 255, 0.92));
+      box-shadow: 0 8px 26px rgba(72, 245, 255, 0.32);
+      color: #0e1c38;
+    }
+
+    #phase-banner.surf {
+      background: linear-gradient(135deg, rgba(255, 217, 102, 0.94), rgba(255, 132, 107, 0.94));
+      box-shadow: 0 8px 26px rgba(255, 160, 96, 0.4);
+      color: #27132b;
+    }
+
+    .hud-btn {
+      pointer-events: auto;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      padding: 9px 18px;
+      border-radius: 999px;
+      border: 2px solid rgba(255, 245, 225, 0.45);
+      background: rgba(24, 22, 58, 0.68);
+      backdrop-filter: blur(10px);
+      -webkit-backdrop-filter: blur(10px);
+      color: var(--cream);
+      font-family: var(--font-display);
+      font-size: clamp(15px, 1.8vw, 19px);
+      letter-spacing: 0.03em;
+      cursor: pointer;
+      box-shadow: 0 6px 18px rgba(8, 6, 24, 0.35);
+      transition: transform 0.14s ease, background 0.2s ease, box-shadow 0.2s ease;
+      text-shadow: 0 2px 4px rgba(0, 0, 0, 0.45);
+    }
+
+    .hud-btn:hover {
+      transform: translateY(-2px) scale(1.03);
+      background: rgba(44, 38, 92, 0.85);
+      box-shadow: 0 10px 24px rgba(8, 6, 24, 0.48);
+    }
+
+    .hud-btn:active {
+      transform: translateY(1px) scale(0.97);
+    }
+
+    .hud-btn.speaker-btn {
+      background: linear-gradient(135deg, rgba(45, 178, 224, 0.88), rgba(59, 128, 232, 0.88));
+      border-color: rgba(190, 248, 255, 0.72);
+    }
+
+    .hud-btn.speaker-btn.speaking {
+      animation: pulseSpeak 0.7s ease-in-out infinite alternate;
+    }
+
+    @keyframes pulseSpeak {
+      from { transform: scale(1); box-shadow: 0 0 12px rgba(72, 245, 255, 0.5); }
+      to { transform: scale(1.06); box-shadow: 0 0 24px rgba(72, 245, 255, 0.9); }
+    }
+
+    /* Bottom Hint Pill during Surf */
+    #bottom-hint {
+      align-self: center;
+      padding: 8px 20px;
+      border-radius: 999px;
+      background: rgba(16, 14, 40, 0.52);
+      border: 1.5px solid rgba(255, 240, 214, 0.25);
+      backdrop-filter: blur(8px);
+      -webkit-backdrop-filter: blur(8px);
+      font-size: clamp(14px, 1.7vw, 18px);
+      color: rgba(255, 249, 240, 0.95);
+      text-shadow: 0 2px 4px rgba(0, 0, 0, 0.65);
+      transition: opacity 0.3s ease;
+    }
+
+    #bottom-hint.hidden {
+      opacity: 0;
+    }
+
+    /* Full-Screen Modal Overlays (Title, Summary, Finale) */
+    .overlay-screen {
+      position: absolute;
+      inset: 0;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: clamp(14px, 3vw, 28px);
+      pointer-events: none;
+      opacity: 0;
+      transition: opacity 0.35s ease;
+      z-index: 20;
+    }
+
+    .overlay-screen.active {
+      opacity: 1;
+      pointer-events: auto;
+    }
+
+    /* Title Overlay — floats gracefully over live sunset ocean */
+    #title-screen {
+      flex-direction: column;
+      justify-content: center;
+      gap: clamp(14px, 2.4vh, 24px);
+      background: radial-gradient(circle at 50% 42%, rgba(28, 16, 48, 0.22), rgba(14, 10, 32, 0.45));
+      text-align: center;
+    }
+
+    .title-badge {
+      display: inline-block;
+      padding: 6px 18px;
+      border-radius: 999px;
+      background: rgba(255, 217, 102, 0.22);
+      border: 1.5px solid rgba(255, 217, 102, 0.68);
+      font-family: var(--font-body);
+      font-size: clamp(13px, 1.6vw, 17px);
+      letter-spacing: 0.12em;
+      text-transform: uppercase;
+      color: #ffe8a3;
+      text-shadow: 0 2px 6px rgba(0, 0, 0, 0.55);
+    }
+
+    .game-title {
+      font-family: var(--font-display);
+      font-size: clamp(46px, 8.2vw, 94px);
+      line-height: 1.02;
+      letter-spacing: 0.03em;
+      background: linear-gradient(180deg, #fffdf4 0%, #ffe38e 48%, #ff9973 100%);
+      -webkit-background-clip: text;
+      background-clip: text;
+      color: transparent;
+      filter: drop-shadow(0 6px 0 rgba(48, 18, 56, 0.72)) drop-shadow(0 14px 28px rgba(255, 118, 92, 0.45));
+    }
+
+    .game-subtitle {
+      max-width: 640px;
+      font-size: clamp(16px, 2.2vw, 24px);
+      line-height: 1.4;
+      color: #fff6ea;
+      text-shadow: 0 2px 10px rgba(18, 10, 34, 0.82);
+      padding: 0 12px;
+    }
+
+    .cta-btn {
+      pointer-events: auto;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 12px;
+      padding: clamp(14px, 2vh, 18px) clamp(32px, 4.6vw, 52px);
+      border-radius: 999px;
+      border: 3px solid rgba(255, 255, 255, 0.78);
+      background: linear-gradient(135deg, #ff7b6b 0%, #ffb347 55%, #ffd966 100%);
+      color: #29132e;
+      font-family: var(--font-display);
+      font-size: clamp(22px, 3vw, 32px);
+      letter-spacing: 0.04em;
+      cursor: pointer;
+      box-shadow: 0 10px 0 rgba(140, 44, 58, 0.65), 0 18px 40px rgba(255, 128, 86, 0.55);
+      transition: transform 0.14s ease, box-shadow 0.14s ease, filter 0.2s ease;
+    }
+
+    .cta-btn:hover {
+      transform: translateY(-3px) scale(1.04);
+      filter: brightness(1.06);
+      box-shadow: 0 13px 0 rgba(140, 44, 58, 0.65), 0 24px 46px rgba(255, 150, 92, 0.68);
+    }
+
+    .cta-btn:active {
+      transform: translateY(4px) scale(0.98);
+      box-shadow: 0 5px 0 rgba(140, 44, 58, 0.65), 0 10px 20px rgba(255, 128, 86, 0.45);
+    }
+
+    .cta-btn.cyan {
+      background: linear-gradient(135deg, #48f5ff 0%, #58b8ff 55%, #8f94ff 100%);
+      color: #10193a;
+      box-shadow: 0 10px 0 rgba(28, 66, 134, 0.7), 0 18px 40px rgba(72, 245, 255, 0.45);
+    }
+
+    .cta-btn.cyan:hover {
+      box-shadow: 0 13px 0 rgba(28, 66, 134, 0.7), 0 24px 46px rgba(72, 245, 255, 0.65);
+    }
+
+    .title-howto {
+      display: flex;
+      gap: 14px;
+      flex-wrap: wrap;
+      justify-content: center;
+      margin-top: 4px;
+    }
+
+    .howto-chip {
+      padding: 8px 16px;
+      border-radius: 16px;
+      background: rgba(20, 16, 46, 0.62);
+      border: 1.5px solid rgba(255, 232, 198, 0.32);
+      backdrop-filter: blur(8px);
+      font-size: clamp(13px, 1.5vw, 17px);
+      color: #fff3e4;
+      text-shadow: 0 1px 4px rgba(0, 0, 0, 0.6);
+    }
+
+    .howto-chip strong {
+      color: var(--gold);
+      font-family: var(--font-display);
+      font-weight: 400;
+      letter-spacing: 0.03em;
+    }
+
+    /* Celebratory Card (Summary & Finale) */
+    .wave-card {
+      width: min(820px, 92vw);
+      padding: clamp(20px, 3.4vw, 36px) clamp(22px, 4vw, 44px);
+      border-radius: 32px;
+      background: linear-gradient(160deg, rgba(24, 22, 62, 0.86), rgba(38, 22, 68, 0.88));
+      border: 2.5px solid rgba(255, 232, 184, 0.45);
+      backdrop-filter: blur(16px);
+      -webkit-backdrop-filter: blur(16px);
+      box-shadow: var(--shadow-deep), 0 0 60px rgba(255, 162, 102, 0.22);
+      text-align: center;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: clamp(12px, 2vh, 22px);
+      transform: scale(0.94);
+      transition: transform 0.35s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    .overlay-screen.active .wave-card {
+      transform: scale(1);
+    }
+
+    #finale-screen .wave-card {
+      background: linear-gradient(160deg, rgba(10, 22, 54, 0.72), rgba(22, 18, 62, 0.78));
+      border-color: rgba(72, 245, 255, 0.55);
+      box-shadow: var(--shadow-deep), 0 0 70px rgba(72, 245, 255, 0.28);
+    }
+
+    .card-kicker {
+      font-family: var(--font-display);
+      font-size: clamp(18px, 2.4vw, 26px);
+      color: var(--cyan);
+      letter-spacing: 0.05em;
+      text-shadow: 0 2px 10px rgba(72, 245, 255, 0.45);
+    }
+
+    .star-row {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: clamp(10px, 2vw, 18px);
+      font-size: clamp(38px, 6vw, 62px);
+      line-height: 1;
+    }
+
+    .star-icon {
+      display: inline-block;
+      color: rgba(255, 255, 255, 0.18);
+      text-shadow: none;
+      transform: scale(0.85);
+      transition: transform 0.4s cubic-bezier(0.34, 1.56, 0.64, 1), color 0.3s ease;
+    }
+
+    .star-icon.lit {
+      color: #ffd94a;
+      text-shadow: 0 0 22px rgba(255, 217, 74, 0.85), 0 4px 0 #b86e14;
+      transform: scale(1.1);
+    }
+
+    .stress-sentence-display {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: baseline;
+      justify-content: center;
+      gap: 0.22em 0.32em;
+      padding: clamp(14px, 2.2vh, 22px) clamp(16px, 2.6vw, 28px);
+      border-radius: 22px;
+      background: rgba(10, 10, 32, 0.45);
+      border: 1.5px solid rgba(255, 255, 255, 0.16);
+      width: 100%;
+      line-height: 1.35;
+    }
+
+    .word-group {
+      display: inline-flex;
+      align-items: baseline;
+      white-space: nowrap;
+    }
+
+    .syl-stressed {
+      font-family: var(--font-display);
+      font-size: clamp(28px, 4.4vw, 50px);
+      color: #ffe066;
+      letter-spacing: 0.03em;
+      text-shadow: 0 3px 0 rgba(128, 42, 46, 0.75), 0 0 18px rgba(255, 210, 84, 0.55);
+    }
+
+    .syl-weak {
+      font-family: var(--font-body);
+      font-size: clamp(18px, 2.4vw, 28px);
+      color: rgba(236, 240, 255, 0.72);
+    }
+
+    .card-actions {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 14px;
+      flex-wrap: wrap;
+      margin-top: 4px;
+    }
+
+    .finale-score {
+      font-family: var(--font-display);
+      font-size: clamp(32px, 5vw, 54px);
+      color: var(--gold);
+      text-shadow: 0 4px 0 rgba(92, 48, 12, 0.7), 0 0 26px rgba(255, 217, 102, 0.6);
+    }
+
+    .finale-sub {
+      font-size: clamp(16px, 2.1vw, 22px);
+      color: #e2f9ff;
+      max-width: 560px;
+      line-height: 1.45;
+    }
+  </style>
+<!-- 🌊 Sound Wave Surf (Dec 2026, Learning Hub · Fun Zone). Made in Google Labs Pillowfort (canvas + Web Audio; fonts OFL).
+     Stress marks checked against English dictionary stress (ky-O-to, pi-A-no, ta-ko-YA-ki); sentences read in the Hub voice.
+     Source + build: tools/surf/README.md --></head>
+<body>
+  <div id="game-root">
+    <canvas id="game-canvas"></canvas>
+
+    <div id="ui-layer">
+      <div id="top-hud" class="hidden">
+        <div class="hud-group">
+          <div class="hud-pill" id="wave-counter">Wave <span class="accent">1 / 8</span></div>
+          <div class="hud-pill" id="star-counter">★ <span class="accent">0</span></div>
+        </div>
+
+        <div id="phase-banner" class="listen">LISTEN FIRST</div>
+
+        <div class="hud-group">
+          <button type="button" class="hud-btn speaker-btn" id="btn-replay" title="Hear this sentence again">🔊 Listen</button>
+          <button type="button" class="hud-btn" id="btn-mute" title="Toggle music and sound">🎵 On</button>
+        </div>
+      </div>
+
+      <div id="bottom-hint" class="hidden">Tap or press Space on BIG waves — glide over small ones!</div>
+    </div>
+
+    <!-- Title Overlay -->
+    <div id="title-screen" class="overlay-screen active">
+      <div class="title-badge">English Rhythm &amp; Stress Adventure</div>
+      <h1 class="game-title">SOUND WAVE SURF</h1>
+      <p class="game-subtitle">Ride the rhythm of English! Jump on the <strong>BIG</strong> stressed waves and glide softly over the small ripples.</p>
+      <button type="button" class="cta-btn" id="btn-start">SURF!</button>
+      <div class="title-howto">
+        <div class="howto-chip">🔊 <strong>1. Listen</strong> to the sentence</div>
+        <div class="howto-chip">🌊 <strong>2. Tap / Space</strong> on BIG waves</div>
+        <div class="howto-chip">✨ <strong>3. Glide</strong> on small waves</div>
+      </div>
+    </div>
+
+    <!-- Sentence Summary Overlay -->
+    <div id="summary-screen" class="overlay-screen">
+      <div class="wave-card">
+        <div class="card-kicker" id="summary-kicker">AWESOME RHYTHM!</div>
+        <div class="star-row" id="summary-stars">
+          <span class="star-icon">★</span>
+          <span class="star-icon">★</span>
+          <span class="star-icon">★</span>
+        </div>
+        <div class="stress-sentence-display" id="summary-sentence"></div>
+        <div class="card-actions">
+          <button type="button" class="hud-btn speaker-btn" id="btn-summary-replay">🔊 Hear Again</button>
+          <button type="button" class="cta-btn" id="btn-next-wave">Next Wave →</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Night Finale Overlay -->
+    <div id="finale-screen" class="overlay-screen">
+      <div class="wave-card">
+        <div class="card-kicker">BIOLUMINESCENT NIGHT FINALE</div>
+        <h2 class="game-title" style="font-size: clamp(36px, 6vw, 68px);">AMAZING SURFING!</h2>
+        <div class="finale-score" id="finale-stars">★ 24 / 24 Stars</div>
+        <p class="finale-sub">You surfed every English rhythm wave from golden sunset to glowing starlight!</p>
+        <div class="card-actions">
+          <button type="button" class="cta-btn cyan" id="btn-play-again">Play Again</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script src="game.js"></script>
+</body>
+</html>

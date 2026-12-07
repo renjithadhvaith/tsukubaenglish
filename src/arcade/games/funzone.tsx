@@ -79,6 +79,17 @@ function FoodStallFZ() {
     <button className="u-btn" onClick={full} style={{ position: 'absolute', right: 10, bottom: 10 }} aria-label="Full screen">⛶ Full screen</button>
   </div>;
 }
+/* 🌊 Sound Wave Surf (Dec 2026): a sunset-to-night ocean made in Google Labs Pillowfort. Each sentence becomes the sea:
+   stressed syllables are big glowing waves, weak ones small ripples. Listen first, then tap on the crest of every BIG
+   wave (I WANT to GO to ky-O-to). Trains English stress and rhythm. Its own page (public/surf/), in a frame. */
+function SurfFZ() {
+  const box = useRef<HTMLDivElement>(null);
+  const full = () => { try { const el: any = box.current; if (document.fullscreenElement) void document.exitFullscreen(); else if (el?.requestFullscreen) void el.requestFullscreen().catch(() => {}); } catch { /* ignore */ } };
+  return <div className="fz-wt" ref={box} style={{ position: 'relative', width: '100%', aspectRatio: '16 / 10', maxHeight: '82vh', borderRadius: 14, overflow: 'hidden', background: '#2a1d3d' }}>
+    <iframe title="Sound Wave Surf" src={((import.meta as any).env?.BASE_URL || '/') + 'surf/index.html?embed=1'} allow="autoplay; fullscreen" style={{ border: 0, width: '100%', height: '100%', display: 'block', touchAction: 'none' }} />
+    <button className="u-btn" onClick={full} style={{ position: 'absolute', right: 10, bottom: 10 }} aria-label="Full screen">⛶ Full screen</button>
+  </div>;
+}
 function BlunderRadarFZ({ hooks }: { hooks: Hooks }) { return <Suspense fallback={<p className="u-center">📡 Loading Blunder Radar…</p>}><BlunderRadarLazy hooks={hooks} /></Suspense>; }
 
 function shuffle<T>(a: T[]): T[] { const r = a.slice(); for (let i = r.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); const t = r[i]; r[i] = r[j]; r[j] = t; } return r; }
@@ -1195,6 +1206,7 @@ function FireflyMaze({ hooks }: { hooks: Hooks }) {
 
 export const FUN_GAMES: Record<string, { name: string; emoji: string; desc: string; C: (p: { hooks: Hooks }) => any }> = {
   radar: { name: 'Blunder Radar', emoji: '🛡️', desc: '🆕 Play Chess: Train Your Blunder Radar! Review YOUR chess.com / Lichess game and check threats before every move.', C: BlunderRadarFZ },
+  surf: { name: 'Sound Wave Surf', emoji: '🌊', desc: '🆕 Surf the sentence! Big waves are the STRESSED syllables: tap on their crest, glide over the small ones. I WANT to GO to ky-O-to!', C: SurfFZ },
   foodstall: { name: "Tsunagi's Wobbly Food Stall", emoji: '🏮', desc: '🆕 Festival food stall! The ninja animals order: "I\'d like two takoyaki, please." Drag the food onto the wobbly tray, but not too much!', C: FoodStallFZ },
   snowball: { name: 'Snowball Sentence', emoji: '❄️', desc: '🆕 Roll a snowball over the word chunks in the right order. Every finished sentence becomes a snowman!', C: SnowballFZ },
   paperboat: { name: 'Paper Boat River', emoji: '⛵', desc: '🆕 A night river near Mt. Tsukuba. Swipe the water to steer a paper boat: Go under the bridge! Stop next to the frog!', C: PaperBoatFZ },
@@ -1217,7 +1229,7 @@ export const FUN_GAMES: Record<string, { name: string; emoji: string; desc: stri
 };
 
 registerFunGames(FUN_GAMES);
-const FUN_JA: Record<string, string> = { foodstall: 'お祭りの屋台！忍者どうぶつの注文「I\'d like two takoyaki, please.」を聞いて、食べ物をぐらぐらトレーにのせよう。のせすぎると落ちちゃう！', snowball: '雪だまをころがして、英語のチャンクを正しい順番に集めよう。文ができたら雪だるまに！', paperboat: '夜の川で紙の船をうごかそう。水をスワイプして流れを作るよ。「Go under the bridge.」英語の道あんないを聞いて、その場所へ！', windowtown: '雪の夜の町。まどにかげが見えるよ。「What is he doing?」当てたら、しょうじが開く！', radar: '自分のチェスの対局をふりかえろう。指す前にチェック・駒取り・狙い・守られていない駒を確認！', monkey: '3レベルの筑波山ジャングル脱出！ツルでスイング、バナナシールド、ボスチェイス！', catapult: '問題に答えて、鳥を飛ばしてブロックをたおそう！', slicer: '正しい答えのフルーツを切ろう。ばくだんはダメ！', checkmate: '問題に答えると、1手詰めのチェスパズルが開くよ。', wave: 'おすと上、はなすと下。正しい答えの門を通ろう！', skyfour: '正解するとコマを落とせる。4つ並べたら勝ち！', reels: 'スピンして、正解でコインゲット！', turtles: '正しい答えのカメを浜に着く前にタップ！', lily: '正しい答えのハスの葉にジャンプして川をわたろう！', swapsquad: 'なかまを交代しながら⭐をめざすパズル。答えるとレベルが開くよ！', firefly: '暗いめいろの中のホタル。光る出口をさがそう。🪖でかげから身を守れるよ！', paint: 'ロボットより先にボードをピンクにぬろう！❓に正解するとペイントばくだん！', snowfort: '雪だるまをすばやくタップ！ペンギンには当てないで。問題に答えると雪玉がふえるよ。', blockquest: 'ほって、つんで、のぼろう！ほしにとどくか、宝石を3つ見つけよう。❓でスーパーつるはし！', keygrab: 'ツナギが単語を読むよ。キーワードが聞こえたら、だれよりも早く消しゴムをつかもう！' };
+const FUN_JA: Record<string, string> = { surf: '文が波になるよ！強く言う音節は大きな波。まず聞いて、大きな波のてっぺんでタップ。英語の強弱リズムを体で覚えよう。', foodstall: 'お祭りの屋台！忍者どうぶつの注文「I\'d like two takoyaki, please.」を聞いて、食べ物をぐらぐらトレーにのせよう。のせすぎると落ちちゃう！', snowball: '雪だまをころがして、英語のチャンクを正しい順番に集めよう。文ができたら雪だるまに！', paperboat: '夜の川で紙の船をうごかそう。水をスワイプして流れを作るよ。「Go under the bridge.」英語の道あんないを聞いて、その場所へ！', windowtown: '雪の夜の町。まどにかげが見えるよ。「What is he doing?」当てたら、しょうじが開く！', radar: '自分のチェスの対局をふりかえろう。指す前にチェック・駒取り・狙い・守られていない駒を確認！', monkey: '3レベルの筑波山ジャングル脱出！ツルでスイング、バナナシールド、ボスチェイス！', catapult: '問題に答えて、鳥を飛ばしてブロックをたおそう！', slicer: '正しい答えのフルーツを切ろう。ばくだんはダメ！', checkmate: '問題に答えると、1手詰めのチェスパズルが開くよ。', wave: 'おすと上、はなすと下。正しい答えの門を通ろう！', skyfour: '正解するとコマを落とせる。4つ並べたら勝ち！', reels: 'スピンして、正解でコインゲット！', turtles: '正しい答えのカメを浜に着く前にタップ！', lily: '正しい答えのハスの葉にジャンプして川をわたろう！', swapsquad: 'なかまを交代しながら⭐をめざすパズル。答えるとレベルが開くよ！', firefly: '暗いめいろの中のホタル。光る出口をさがそう。🪖でかげから身を守れるよ！', paint: 'ロボットより先にボードをピンクにぬろう！❓に正解するとペイントばくだん！', snowfort: '雪だるまをすばやくタップ！ペンギンには当てないで。問題に答えると雪玉がふえるよ。', blockquest: 'ほって、つんで、のぼろう！ほしにとどくか、宝石を3つ見つけよう。❓でスーパーつるはし！', keygrab: 'ツナギが単語を読むよ。キーワードが聞こえたら、だれよりも早く消しゴムをつかもう！' };
 /* ---------- leaderboard (this device) ---------- */
 type Best = { name: string; score: number; date: string };
 const bestKey = (g: string, gid: string) => `fun.best.${g}.${gid}`;
@@ -1227,6 +1239,7 @@ function saveBest(g: string, gid: string, name: string, score: number) { const l
 
 /* 🧑‍🏫 teacher card facts: levels / round length and how many questions each game asks */
 export const FZ_INFO: Record<string, [string, string]> = {
+  surf: ['8 sentences (slow → a little faster), then a night finale with fireworks. A mistimed tap is just a splash.', 'no quiz questions: the stress rhythm IS the English (capitals = stressed; sentences in tools/surf/src/sentences.ts)'],
   foodstall: ['8 customers (1 item → 2 items → numbers up to 5), then festival fireworks. A toppled tray just means try again.', 'no quiz questions: listening to the order IS the English (What would you like? / I\'d like …; orders in tools/foodstall/src/orders.ts)'],
   snowball: ['6 sentences, then all the snowmen line up. Wrong chunks just bounce away (no lives lost).', 'no quiz questions: the word order IS the English (Japanese hint at the top; sentences in tools/snowball/src/sentences.ts)'],
   paperboat: ['8 missions, then Go home to the dock (two-step directions in later rounds). No timer, nothing lost for a wrong place.', 'no quiz questions: following the spoken directions is the English (under, through, next to, between, around, to)'],

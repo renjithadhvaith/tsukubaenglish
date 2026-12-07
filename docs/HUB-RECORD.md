@@ -139,6 +139,11 @@ Checks before pushing (in a clone):
 - Deploy in batches (one Publish for many changes); Netlify by hand only.
 
 ## 6. Recent features worth knowing
+- **🌊 Sound Wave Surf** (7 Dec 2026, Fun Zone): fourth Pillowfort game. Each sentence becomes the sea: stressed syllables
+  are big glowing waves, weak ones small ripples; listen first (Hub voice), then tap on each BIG crest. Sunset → night
+  finale. Pillowfort's start list had Japanese-style stress (KYO-to, PI-a-no, TA-ko-YA-ki); fixed to English dictionary
+  stress (ky-O-to, pi-A-no, ta-ko-YA-ki) and a single capital syllable now counts as stressed (only the pronoun I stays weak).
+  Page `public/surf/` (300 KB), source `tools/surf/`, voice batch `scripts/colab/voice-batches/surf.tsv`.
 - **🏮 Tsunagi's Wobbly Food Stall** (7 Dec 2026, Fun Zone): third Pillowfort game (Phaser + Matter.js). Festival stall; the
   8 customers are Renjith's chibi ninja art (Gama, Kitsune, Usagi, Hoot, Tora, Pan, Kame, Shiba). Hear "I'd like two takoyaki,
   please.", drag food onto a springy wobbly tray; too much topples (no penalty); 8 orders (1 → 2 items → up to 5), then
