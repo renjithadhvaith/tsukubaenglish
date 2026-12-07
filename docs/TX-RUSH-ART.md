@@ -1,6 +1,8 @@
 # 🚆 Tsukuba Express Rush — painted art (Google Flow)
 
-The game runs today with drawn stand-ins. Each painting below replaces one of them. Put the finished files in
+**Done 8 Dec 2026:** all 13 slots are painted and in the game (made in Flow from these prompts). To redo one, make it again, cut it out the same way, overwrite the file.
+
+The game started with drawn stand-ins. Each painting below replaces one of them. Put the finished files in
 `public/txrush/art/` with **exactly these names**, then add the slot name to `ART_HAVE` at the top of the script
 in `public/txrush/index.html` (or ask Claude to do it and check it).
 
