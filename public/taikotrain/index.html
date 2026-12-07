@@ -1,0 +1,80 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no">
+    <title>Taiko Festival Train — つながる音は、くっつけよう!</title>
+  <style>
+    @font-face {
+      font-family: 'LilitaOne';
+      src: url('assets/fonts/LilitaOne-Regular.ttf') format('truetype');
+      font-weight: 400;
+      font-style: normal;
+      font-display: swap;
+    }
+    @font-face {
+      font-family: 'VarelaRound';
+      src: url('assets/fonts/VarelaRound-Regular.ttf') format('truetype');
+      font-weight: 400;
+      font-style: normal;
+      font-display: swap;
+    }
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      -webkit-tap-highlight-color: transparent;
+      user-select: none;
+      -webkit-user-select: none;
+    }
+    html, body {
+      width: 100vw;
+      height: 100dvh;
+      overflow: hidden;
+      background-color: #0b1026;
+      font-family: 'VarelaRound', 'Hiragino Maru Gothic ProN', 'Yu Gothic', sans-serif;
+    }
+    #game-container {
+      width: 100vw;
+      height: 100dvh;
+      position: relative;
+      overflow: hidden;
+      touch-action: none;
+    }
+    #game-container canvas {
+      display: block;
+      width: 100% !important;
+      height: 100% !important;
+      touch-action: none;
+    }
+  </style>
+  <!-- 🥁 Taiko Festival Train (Dec 2026, Learning Hub · Fun Zone). Made in Google Labs Pillowfort (Phaser 4.2.1 MIT, fonts OFL),
+       made self-contained for the Hub: game.js bundle, WebP pictures, phrases read in the Hub's recorded voice (../voice/).
+       Source + build: tools/taikotrain/README.md -->
+  <script src="vendor/phaser.min.js"></script>
+</head>
+<body>
+  <div id="game-container"></div>
+  <script src="game.js"></script>
+<!-- 📱 Learning Hub (Dec 2026): on a phone held upright, ask to turn it sideways (the game is made for landscape). -->
+<style>
+  #hub-rotate { display: none; }
+  @media (orientation: portrait) and (max-width: 760px) {
+    #hub-rotate:not(.off) { display: flex; position: fixed; inset: 0; z-index: 2147483000; align-items: center; justify-content: center;
+      background: rgba(8, 12, 32, 0.93); color: #fff; font-family: 'Varela Round', 'Fredoka', system-ui, sans-serif; text-align: center; padding: 24px; }
+  }
+  #hub-rotate .ph { font-size: 64px; display: inline-block; animation: hubTurn 1.8s ease-in-out infinite; }
+  @keyframes hubTurn { 0%, 30% { transform: rotate(0deg); } 60%, 100% { transform: rotate(-90deg); } }
+  #hub-rotate b { display: block; font-size: 24px; margin: 14px 0 4px; }
+  #hub-rotate small { display: block; font-size: 17px; opacity: 0.9; }
+  #hub-rotate button { margin-top: 22px; font: inherit; font-size: 15px; color: #fff; background: rgba(255,255,255,0.14);
+    border: 1px solid rgba(255,255,255,0.35); border-radius: 999px; padding: 8px 18px; }
+</style>
+<div id="hub-rotate" role="dialog" aria-label="Turn your phone sideways"><div>
+  <span class="ph">📱</span>
+  <b>Turn your phone sideways</b>
+  <small lang="ja">スマホを横向きにしてね</small>
+  <button type="button" onclick="document.getElementById('hub-rotate').classList.add('off')">Play anyway</button>
+</div></div>
+</body>
+</html>

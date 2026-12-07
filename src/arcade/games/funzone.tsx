@@ -52,6 +52,8 @@ function WindowTownFZ() {
    ❄️ Snowball Sentence: roll a snowball over word chunks in order; each sentence becomes a snowman.
    🏮 Tsunagi's Wobbly Food Stall: hear the ninja animals' orders and stack the food on a wobbly tray.
    🌊 Sound Wave Surf: stressed syllables are big waves; tap their crests (I WANT to GO to ky-O-to).
+   🌾 Firefly Rice Fields: hear light or right (b/v, s/th, si/shi, f/h too) and catch the firefly with that word.
+   🥁 Taiko Festival Train: words are train cars; hit the taiko when two words link (Check‿it‿out!) and leave them apart when they don't.
    📱 Phones (Dec 2026): a small screen shows a ▶ Play cover; the game then fills the whole screen (fixed layer + fullscreen
    where the browser allows it, landscape lock where allowed) with a ✕ to come back. Each page also asks to turn a phone sideways. */
 const FRAME_PHONE_Q = '(max-width: 900px) and (pointer: coarse), (max-height: 500px) and (pointer: coarse)';
@@ -102,6 +104,8 @@ function SnowballFZ({ sents = [] }: { sents?: string[] }) {
   return <FramedGame title="Snowball Sentence" dir="snowball" bg="#f3efe9" emoji="❄️" hash={hash} />;
 }
 const FoodStallFZ = () => <FramedGame title="Tsunagi's Wobbly Food Stall" dir="foodstall" bg="#261830" emoji="🏮" />;
+const FirefliesFZ = () => <FramedGame title="Firefly Rice Fields" dir="fireflies" bg="#091326" emoji="🌾" />;
+const TaikoTrainFZ = () => <FramedGame title="Taiko Festival Train" dir="taikotrain" bg="#1b1033" emoji="🥁" />;
 function SurfFZ({ sents = [] }: { sents?: string[] }) {
   const key = sents.join("\n"); const hash = useMemo(() => hashFor(surfData(key ? key.split("\n") : [])), [key]);
   return <FramedGame title="Sound Wave Surf" dir="surf" bg="#2a1d3d" emoji="🌊" hash={hash} />;
@@ -1228,6 +1232,8 @@ function FireflyMaze({ hooks }: { hooks: Hooks }) {
 
 export const FUN_GAMES: Record<string, { name: string; emoji: string; desc: string; C: (p: { hooks: Hooks }) => any }> = {
   radar: { name: 'Blunder Radar', emoji: '🛡️', desc: '🆕 Play Chess: Train Your Blunder Radar! Review YOUR chess.com / Lichess game and check threats before every move.', C: BlunderRadarFZ },
+  fireflies: { name: 'Firefly Rice Fields', emoji: '🌾', desc: '🆕 Summer night in the rice fields. Listen: light or right? boat or vote? Catch the firefly with the word you hear!', C: FirefliesFZ },
+  taikotrain: { name: 'Taiko Festival Train', emoji: '🥁', desc: '🆕 Words that join ride together! Hit the taiko drum when two words link (Check‿it‿out!), and leave them apart when they don\'t.', C: TaikoTrainFZ },
   surf: { name: 'Sound Wave Surf', emoji: '🌊', desc: '🆕 Surf the sentence! Big waves are the STRESSED syllables: tap on their crest, glide over the small ones. I WANT to GO to ky-O-to!', C: SurfFZ },
   foodstall: { name: "Tsunagi's Wobbly Food Stall", emoji: '🏮', desc: '🆕 Festival food stall! The ninja animals order: "I\'d like two takoyaki, please." Drag the food onto the wobbly tray, but not too much!', C: FoodStallFZ },
   snowball: { name: 'Snowball Sentence', emoji: '❄️', desc: '🆕 Roll a snowball over the word chunks in the right order. Every finished sentence becomes a snowman!', C: SnowballFZ },
@@ -1251,7 +1257,7 @@ export const FUN_GAMES: Record<string, { name: string; emoji: string; desc: stri
 };
 
 registerFunGames(FUN_GAMES);
-const FUN_JA: Record<string, string> = { surf: '文が波になるよ！強く言う音節は大きな波。まず聞いて、大きな波のてっぺんでタップ。英語の強弱リズムを体で覚えよう。', foodstall: 'お祭りの屋台！忍者どうぶつの注文「I\'d like two takoyaki, please.」を聞いて、食べ物をぐらぐらトレーにのせよう。のせすぎると落ちちゃう！', snowball: '雪だまをころがして、英語のチャンクを正しい順番に集めよう。文ができたら雪だるまに！', paperboat: '夜の川で紙の船をうごかそう。水をスワイプして流れを作るよ。「Turn left.」「Go straight.」「Go under the bridge.」英語の道あんないを聞いて、その通りに！', windowtown: '雪の夜の町。まどにかげが見えるよ。「What is he doing?」当てたら、しょうじが開く！', radar: '自分のチェスの対局をふりかえろう。指す前にチェック・駒取り・狙い・守られていない駒を確認！', monkey: '3レベルの筑波山ジャングル脱出！ツルでスイング、バナナシールド、ボスチェイス！', catapult: '問題に答えて、鳥を飛ばしてブロックをたおそう！', slicer: '正しい答えのフルーツを切ろう。ばくだんはダメ！', checkmate: '問題に答えると、1手詰めのチェスパズルが開くよ。', wave: 'おすと上、はなすと下。正しい答えの門を通ろう！', skyfour: '正解するとコマを落とせる。4つ並べたら勝ち！', reels: 'スピンして、正解でコインゲット！', turtles: '正しい答えのカメを浜に着く前にタップ！', lily: '正しい答えのハスの葉にジャンプして川をわたろう！', swapsquad: 'なかまを交代しながら⭐をめざすパズル。答えるとレベルが開くよ！', firefly: '暗いめいろの中のホタル。光る出口をさがそう。🪖でかげから身を守れるよ！', paint: 'ロボットより先にボードをピンクにぬろう！❓に正解するとペイントばくだん！', snowfort: '雪だるまをすばやくタップ！ペンギンには当てないで。問題に答えると雪玉がふえるよ。', blockquest: 'ほって、つんで、のぼろう！ほしにとどくか、宝石を3つ見つけよう。❓でスーパーつるはし！', keygrab: 'ツナギが単語を読むよ。キーワードが聞こえたら、だれよりも早く消しゴムをつかもう！' };
+const FUN_JA: Record<string, string> = { fireflies: '夏の夜の田んぼ。「light」？「right」？聞こえた単語のホタルをつかまえよう。L/R、B/V、S/TH など日本人が苦手な音を耳で覚えよう！', taikotrain: 'お祭りの汽車！単語が車両になってやってくるよ。音がつながる所（Check it out → チェキラウ）で太鼓をドン！つながらない所はそのまま。', surf: '文が波になるよ！強く言う音節は大きな波。まず聞いて、大きな波のてっぺんでタップ。英語の強弱リズムを体で覚えよう。', foodstall: 'お祭りの屋台！忍者どうぶつの注文「I\'d like two takoyaki, please.」を聞いて、食べ物をぐらぐらトレーにのせよう。のせすぎると落ちちゃう！', snowball: '雪だまをころがして、英語のチャンクを正しい順番に集めよう。文ができたら雪だるまに！', paperboat: '夜の川で紙の船をうごかそう。水をスワイプして流れを作るよ。「Turn left.」「Go straight.」「Go under the bridge.」英語の道あんないを聞いて、その通りに！', windowtown: '雪の夜の町。まどにかげが見えるよ。「What is he doing?」当てたら、しょうじが開く！', radar: '自分のチェスの対局をふりかえろう。指す前にチェック・駒取り・狙い・守られていない駒を確認！', monkey: '3レベルの筑波山ジャングル脱出！ツルでスイング、バナナシールド、ボスチェイス！', catapult: '問題に答えて、鳥を飛ばしてブロックをたおそう！', slicer: '正しい答えのフルーツを切ろう。ばくだんはダメ！', checkmate: '問題に答えると、1手詰めのチェスパズルが開くよ。', wave: 'おすと上、はなすと下。正しい答えの門を通ろう！', skyfour: '正解するとコマを落とせる。4つ並べたら勝ち！', reels: 'スピンして、正解でコインゲット！', turtles: '正しい答えのカメを浜に着く前にタップ！', lily: '正しい答えのハスの葉にジャンプして川をわたろう！', swapsquad: 'なかまを交代しながら⭐をめざすパズル。答えるとレベルが開くよ！', firefly: '暗いめいろの中のホタル。光る出口をさがそう。🪖でかげから身を守れるよ！', paint: 'ロボットより先にボードをピンクにぬろう！❓に正解するとペイントばくだん！', snowfort: '雪だるまをすばやくタップ！ペンギンには当てないで。問題に答えると雪玉がふえるよ。', blockquest: 'ほって、つんで、のぼろう！ほしにとどくか、宝石を3つ見つけよう。❓でスーパーつるはし！', keygrab: 'ツナギが単語を読むよ。キーワードが聞こえたら、だれよりも早く消しゴムをつかもう！' };
 /* ---------- leaderboard (this device) ---------- */
 type Best = { name: string; score: number; date: string };
 const bestKey = (g: string, gid: string) => `fun.best.${g}.${gid}`;
@@ -1261,6 +1267,8 @@ function saveBest(g: string, gid: string, name: string, score: number) { const l
 
 /* 🧑‍🏫 teacher card facts: levels / round length and how many questions each game asks */
 export const FZ_INFO: Record<string, [string, string]> = {
+  fireflies: ['10 words (every sound pair at least once; fireflies drift faster later), then a firefly light show. A wrong catch just floats away.', 'no quiz questions: hearing the difference IS the English (L/R, B/V, S/TH, SI/SHI, F/H; pairs in tools/fireflies/src/data/wordPairs.ts)'],
+  taikotrain: ['10 phrases from 22 (a new mix each game, the beat gets faster), then a parade with fireworks. A wrong hit just wobbles the car.', 'no quiz questions: linking IS the English (consonant + vowel join: Check‿it‿out; phrases in tools/taikotrain/src/data/phrases.ts)'],
   surf: ['8 sentences (slow → a little faster), then a night finale with fireworks. A mistimed tap is just a splash.', 'no quiz questions: the stress rhythm IS the English (capitals = stressed; sentences in tools/surf/src/sentences.ts)'],
   foodstall: ['8 customers (1 item → 2 items → numbers up to 5), then festival fireworks. A toppled tray just means try again.', 'no quiz questions: listening to the order IS the English (What would you like? / I\'d like …; orders in tools/foodstall/src/orders.ts)'],
   snowball: ['6 sentences, then all the snowmen line up. Wrong chunks just bounce away (no lives lost).', 'no quiz questions: the word order IS the English (Japanese hint at the top; sentences in tools/snowball/src/sentences.ts)'],

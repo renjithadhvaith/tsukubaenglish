@@ -251,6 +251,8 @@ export function buildReachableRegistry(L0: LockSnapshot | null | undefined, pv =
     });
     /* 🎮 27 Nov 2026: every Fun Zone game by name (Monkey Escape, Lily Leap…), opening that game directly */
     for (const g of [
+      { id: 'fireflies', name: 'Firefly Rice Fields', icon: '🌾', kw: 'ホタル 蛍 田んぼ 棚田 minimal pairs L R light right b v th 発音 聞き取り listening pronunciation pillowfort' },
+      { id: 'taikotrain', name: 'Taiko Festival Train', icon: '🥁', kw: 'たいこ 太鼓 まつり 祭り 汽車 電車 train linking 音のつながり リンキング connected speech pronunciation 発音 pillowfort' },
       { id: 'surf', name: 'Sound Wave Surf', icon: '🌊', kw: 'サーフィン なみ 波 stress rhythm アクセント 強弱 リズム syllable pronunciation 発音 pillowfort' },
       { id: 'foodstall', name: "Tsunagi's Wobbly Food Stall", icon: '🏮', kw: 'やたい 屋台 まつり 祭り food stall what would you like i\'d like takoyaki numbers 注文 pillowfort' },
       { id: 'snowball', name: 'Snowball Sentence', icon: '❄️', kw: 'ゆきだま 雪だま 雪だるま snowman word order 語順 chunks sentence pillowfort' },

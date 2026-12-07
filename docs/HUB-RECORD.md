@@ -1518,3 +1518,8 @@ _1201 changes from 2026-10-16 to 2026-12-06. Each line = commit id + its title; 
 ## Dec 2026 — Snowball Sentence + Sound Wave Surf follow the Fun Zone's grade / unit
 - `src/arcade/lib/pillowData.ts` turns the picked grade's (all units + key sentences) or unit's sentences into Snowball chunks and Surf stress (dictionary stress, little words weak, STRESS_FIXES for loan words). FunZone passes them to the iframe as `#s=<json>`; each game's `fromHub()` reads it, else falls back to its built-in list.
 - Snowball: no Japanese for Hub sentences → hint pill says "🔊 Listen! 聞いてみよう", reads the sentence, tap to replay. On short screens (max-height 520px) the chunk tray sits under the hint so it does not cover the snowball.
+
+## Dec 2026 — 🌾 Firefly Rice Fields + 🥁 Taiko Festival Train (Pillowfort)
+- Two pronunciation games made in Pillowfort, packaged like the other four (tools/fireflies, tools/taikotrain READMEs). Fun Zone ids `fireflies` and `taikotrain` (`firefly` is the older maze game). FUN_GAME_COUNT 23.
+- Firefly: minimal pairs L/R, B/V, S/TH, SI/SHI, F/H; every word already has a Hub voice clip.
+- Taiko: linking; 22 phrases, 10 per game. 12 phrases have no voice clip yet (tablet voice until recorded).
