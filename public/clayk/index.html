@@ -1,0 +1,1107 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
+<title>Clay Kitchen: Order Up!</title>
+<meta name="claude:search" content="A stop-motion claymation English diner game: original clay customers waddle in and order food and drinks aloud. Students pinch hand-made clay food out of jars onto a tray and ring a clay bell. Five levels from single foods to numbers, yen prices, and listening-only mode.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Zen+Maru+Gothic:wght@700&display=swap" rel="stylesheet">
+<style>
+/* VOICE: handmade stop-motion claymation (Mary and Max mood), warm-melancholic roadside diner
+   COLOUR: muted browns, mustard (#c99c46), dusty teal (#5c8789), terracotta (#b5654f), cream (#efe3cc)
+   TYPE: Fredoka pressed into clay; Zen Maru Gothic for Japanese */
+:root{--ink:#2e1f17;--paper:#efe3cc;--rust:#b5654f;--mustard:#c99c46;--teal:#5c8789}
+*{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
+html,body{width:100%;height:100%;overflow:hidden;background:#3a2b22;color:var(--ink);font-family:Fredoka,ui-rounded,"Hiragino Maru Gothic ProN",system-ui,sans-serif;user-select:none;-webkit-user-select:none}
+canvas#c{position:fixed;inset:0;width:100vw;height:100dvh;display:block;touch-action:none}
+.ja{font-family:"Zen Maru Gothic","Hiragino Maru Gothic ProN",sans-serif;font-weight:700}
+.hide{display:none!important}
+button{font:inherit;color:inherit;border:0;cursor:pointer}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+
+#hud{position:fixed;inset:0;pointer-events:none;z-index:5}
+.clay{background:#e9dcc2;border-radius:22px 26px 20px 24px;box-shadow:inset -4px -6px 0 rgba(90,60,40,.18),inset 4px 4px 0 rgba(255,250,235,.55),0 7px 0 rgba(40,25,15,.25),0 14px 22px rgba(20,10,5,.3);color:var(--ink)}
+#badge{position:absolute;left:max(14px,env(safe-area-inset-left));top:max(12px,env(safe-area-inset-top));padding:8px 16px;font-weight:700;font-size:clamp(14px,1.7vw,19px);display:flex;gap:12px;align-items:center}
+#badge .lv{background:#5c8789;color:#fff8ec;padding:2px 10px;border-radius:999px;font-size:.86em}
+#ctl{position:absolute;right:max(14px,env(safe-area-inset-right));top:max(12px,env(safe-area-inset-top));display:flex;gap:10px;pointer-events:auto}
+.round{width:54px;height:54px;border-radius:50% 46% 52% 48%;display:grid;place-items:center;font-size:23px;transition:transform .12s}
+.round:active{transform:translateY(4px) scale(.94)}
+.round:focus-visible,.big:focus-visible,.opt:focus-visible{outline:3px solid var(--mustard);outline-offset:3px}
+
+.ov{position:fixed;inset:0;z-index:20;display:grid;place-items:center;padding:18px;background:radial-gradient(ellipse at 50% 55%,rgba(30,20,12,.12),rgba(24,15,9,.64))}
+.sheet{width:min(600px,95vw);max-height:92dvh;overflow:auto;padding:clamp(18px,3vh,28px) clamp(18px,3vw,30px);text-align:center;border-radius:34px 30px 36px 28px}
+.sheet h1{font-size:clamp(28px,4.5vw,44px);line-height:1.05;color:#4a2f22;text-wrap:balance}
+.sheet h1 em{font-style:normal;color:var(--rust)}
+.sheet p{font-size:clamp(14px,1.7vw,17px);margin:8px 0}
+.sheet .ja{color:#6b5545;font-size:.9em}
+.steps{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin:14px 0}
+.steps div{background:#f6eedd;border-radius:18px 14px 20px 16px;padding:10px 8px;font-size:13.5px;line-height:1.25;box-shadow:inset -2px -3px 0 rgba(90,60,40,.12)}
+.steps b{display:block;font-size:24px;margin-bottom:2px}
+.lvgrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(102px,1fr));gap:8px;margin:12px 0}
+.lvbtn{background:#f6eedd;border-radius:16px;padding:8px 6px;font-size:13.5px;line-height:1.2;font-weight:700;min-height:54px;box-shadow:inset -2px -3px 0 rgba(90,60,40,.14);transition:transform .1s}
+.lvbtn[aria-pressed=true]{background:#5c8789;color:#fff8ec;box-shadow:inset -2px -3px 0 rgba(20,40,42,.3)}
+.lvbtn span{display:block;font-weight:500;font-size:11.5px;opacity:.82}
+.big{display:inline-flex;align-items:center;justify-content:center;gap:10px;min-height:56px;padding:0 32px;border-radius:30px 26px 32px 24px;background:#b5654f;color:#fff8ec;font-weight:700;font-size:clamp(18px,2.2vw,23px);box-shadow:inset -4px -6px 0 rgba(80,30,15,.3),inset 4px 4px 0 rgba(255,220,190,.35),0 7px 0 #7a3f2c,0 14px 22px rgba(0,0,0,.3);transition:transform .1s}
+.big:active{transform:translateY(5px)}
+.big.alt{background:#e9dcc2;color:var(--ink);box-shadow:inset -4px -6px 0 rgba(90,60,40,.18),0 7px 0 #a08a6a}
+.row{display:flex;gap:12px;justify-content:center;flex-wrap:wrap;margin-top:14px}
+.stars{font-size:44px;letter-spacing:6px;margin:6px 0}
+.opts{display:flex;flex-wrap:wrap;gap:8px;justify-content:center;margin:8px 0}
+.opt{background:#f6eedd;border-radius:999px;padding:8px 14px;font-size:15px;min-height:42px;font-weight:600}
+.opt[aria-pressed=true]{background:#4a2f22;color:#fff8ec}
+#rot{position:fixed;inset:auto 0 0 0;z-index:30;text-align:center;padding:8px;font-size:14px;color:#fff;background:rgba(30,20,12,.76)}
+@media (orientation:landscape),(min-width:700px){#rot{display:none}}
+</style>
+</head>
+<body>
+<canvas id="c" aria-label="Clay Kitchen diner"></canvas>
+
+<div id="hud">
+  <div id="badge" class="clay">
+    <span class="lv" id="lvTag">Lv 1</span>
+    <span>🍔 <b id="ordN">0</b> / <b id="ordT">6</b></span>
+    <span>🪙 <b id="scoreN">0</b></span>
+  </div>
+  <div id="ctl">
+    <button class="round clay" id="btnAudio" aria-label="Toggle sound">🔊</button>
+    <button class="round clay" id="btnHear" aria-label="Hear the order again">👂</button>
+    <button class="round clay" id="btnPause" aria-label="Pause and settings">⏸</button>
+  </div>
+</div>
+
+<div class="ov" id="start">
+  <div class="sheet clay">
+    <h1>Clay Kitchen: <em>Order Up!</em></h1>
+    <p>Pinch clay food from the jars onto the tray, then ring the bell!</p>
+    <p class="ja">ねんどのレストラン！注文を聞いて、びんから食べ物をつまんでトレーにのせて、ベルを鳴らそう！</p>
+    <div class="steps">
+      <div><b>👂</b>Listen to the order</div>
+      <div><b>🤏</b>Pinch food onto the tray</div>
+      <div><b>🔔</b>Ring the bell (Space/Enter)</div>
+    </div>
+    <div class="lvgrid" id="lvGrid"></div>
+    <div class="row"><button class="big" id="btnStart">Open the Diner 🍔</button></div>
+  </div>
+</div>
+
+<div class="ov hide" id="pause">
+  <div class="sheet clay">
+    <h1>Kitchen <em>Paused</em></h1>
+    <p class="ja">ちょっと休憩。レベルや音を変えられるよ。</p>
+    <div class="lvgrid" id="lvGridPause"></div>
+    <div class="opts" id="optVoice"></div>
+    <div class="opts" id="optMusic"></div>
+    <div class="row">
+      <button class="big" id="btnResume">Resume ▶</button>
+      <button class="big alt" id="btnRestart">🔁 Restart Level</button>
+    </div>
+  </div>
+</div>
+
+<div class="ov hide" id="end">
+  <div class="sheet clay">
+    <h1 id="endTitle">Order <em>Up!</em></h1>
+    <div class="stars" id="endStars">⭐⭐⭐</div>
+    <p id="endP">You served 6 happy customers!</p>
+    <p class="ja" id="endJa">6人のお客さんみんな大よろこび！</p>
+    <div class="row">
+      <button class="big" id="btnNext">Next Level ➜</button>
+      <button class="big alt" id="btnAgain">🔁 Play Again</button>
+    </div>
+  </div>
+</div>
+
+<div id="rot">📱↻ Turn your phone sideways · <span class="ja">横向きにしてね</span></div>
+
+<script>
+{
+/* ---------- art: painted diner backdrop (Google Flow); cozy clay stand-in if missing ---------- */
+const BG = new Image(); let bgOk = false; BG.onload = () => { bgOk = true; }; BG.src = 'art/diner.webp';
+
+/* ---------- built-in clay food & drink menu ---------- */
+const FOODS = [
+  { id: 'hamburger', label: 'hamburger', plural: 'hamburgers', art: 'a', price: 300, col: '#c68856', jarCol: '#c68856', aliases: ['hamburger', 'burger', 'hamburgers', 'burgers', 'cheeseburger'] },
+  { id: 'fries', label: 'fries', plural: 'fries', art: '', price: 200, col: '#d4ab53', jarCol: '#b5654f', aliases: ['fries', 'french fries', 'chips'] },
+  { id: 'pizza', label: 'pizza', plural: 'pizzas', art: 'a', price: 400, col: '#cc8d4e', jarCol: '#c9785c', aliases: ['pizza', 'pizzas'] },
+  { id: 'onigiri', label: 'onigiri', plural: 'onigiri', art: 'an', price: 150, col: '#ebe0cc', jarCol: '#738275', aliases: ['onigiri', 'rice ball', 'rice balls'] },
+  { id: 'ramen', label: 'ramen', plural: 'ramen', art: 'a', price: 500, col: '#5c8789', jarCol: '#5c8789', aliases: ['ramen', 'noodles', 'noodle'] },
+  { id: 'curry', label: 'curry', plural: 'curries', art: 'a', price: 500, col: '#8e5735', jarCol: '#9e6a3b', aliases: ['curry', 'curry and rice', 'curry rice'] },
+  { id: 'ice cream', label: 'ice cream', plural: 'ice creams', art: 'an', price: 200, col: '#e7d5be', jarCol: '#c6939a', aliases: ['ice cream', 'icecream', 'ice creams'] },
+  { id: 'cake', label: 'cake', plural: 'cakes', art: 'a', price: 350, col: '#ead7b9', jarCol: '#c98b74', aliases: ['cake', 'cakes', 'shortcake'] },
+  { id: 'orange juice', label: 'orange juice', plural: 'orange juices', art: 'an', price: 150, col: '#d4863f', jarCol: '#d4863f', aliases: ['orange juice', 'juice', 'orange juices', 'juices'] },
+  { id: 'milk', label: 'milk', plural: 'milks', art: 'a', price: 100, col: '#efe7d8', jarCol: '#8fa5b6', aliases: ['milk', 'milks'] },
+  { id: 'tea', label: 'tea', plural: 'teas', art: 'a', price: 100, col: '#7d9268', jarCol: '#7d9268', aliases: ['tea', 'green tea', 'teas'] },
+  { id: 'apple', label: 'apple', plural: 'apples', art: 'an', price: 100, col: '#b64b3e', jarCol: '#b64b3e', aliases: ['apple', 'apples'] },
+  { id: 'banana', label: 'banana', plural: 'bananas', art: 'a', price: 100, col: '#d4b34f', jarCol: '#d4b34f', aliases: ['banana', 'bananas'] },
+  { id: 'salad', label: 'salad', plural: 'salads', art: 'a', price: 250, col: '#7b9963', jarCol: '#7b9963', aliases: ['salad', 'salads'] }
+];
+const FOOD_BY_ID = Object.fromEntries(FOODS.map(f => [f.id, f]));
+const ALIAS_MAP = {};
+for (const f of FOODS) for (const a of f.aliases) ALIAS_MAP[a.toLowerCase()] = f.id;
+
+function matchFoodId(raw) {
+  const s = String(raw || '').toLowerCase().replace(/[^a-z ]/g, ' ').replace(/\s+/g, ' ').trim();
+  if (!s) return null;
+  if (ALIAS_MAP[s]) return ALIAS_MAP[s];
+  for (const [k, id] of Object.entries(ALIAS_MAP)) if (s.includes(k)) return id;
+  return null;
+}
+
+/* ---------- read #s= from the Hub (use matching foods when >= 6, else built-in list) ---------- */
+function parseHubFoods(hashStr) {
+  try {
+    const m = String(hashStr || '').match(/[#&]s=([^&]+)/);
+    if (!m) return [];
+    const arr = JSON.parse(decodeURIComponent(m[1]));
+    if (!Array.isArray(arr)) return [];
+    const seen = new Set();
+    const out = [];
+    for (const x of arr) {
+      const w = typeof x === 'string' ? x : (x && (x.w || x.id || x.label));
+      const id = matchFoodId(w);
+      if (id && !seen.has(id)) { seen.add(id); out.push(FOOD_BY_ID[id]); }
+    }
+    return out;
+  } catch (e) { return []; }
+}
+const HUB_FOODS = parseHubFoods(location.hash);
+const ACTIVE_MENU = HUB_FOODS.length >= 6 ? HUB_FOODS : FOODS;
+
+/* ---------- levels & pure order checker ---------- */
+const LEVELS = [
+  { id: 1, name: 'Level 1', desc: 'One food', ja: '1つ注文' },
+  { id: 2, name: 'Level 2', desc: 'Two foods', ja: '2つ注文' },
+  { id: 3, name: 'Level 3', desc: 'Numbers', ja: '数 (2・3)' },
+  { id: 4, name: 'Level 4', desc: 'How much?', ja: 'いくら？' },
+  { id: 5, name: 'Level 5', desc: 'Listen only', ja: '耳だけ！' }
+];
+const NUM_WORD = { 1: 'one', 2: 'two', 3: 'three', 4: 'four' };
+
+function phraseForItem(f, qty) {
+  if (qty === 1) return f.art ? `${f.art} ${f.label}` : f.label;
+  return `${NUM_WORD[qty] || qty} ${f.plural}`;
+}
+function orderSentence(items, style) {
+  const parts = items.map(it => phraseForItem(FOOD_BY_ID[it.id], it.qty));
+  const body = parts.length === 1 ? parts[0] : `${parts[0]} and ${parts[1]}`;
+  if (style === 0) return `I'd like ${body}, please.`;
+  if (style === 1) return `Can I have ${body}, please?`;
+  const cap = body[0].toUpperCase() + body.slice(1);
+  return `${cap}, please.`;
+}
+function checkTray(orderItems, trayIds) {
+  const want = {};
+  for (const it of orderItems) want[it.id] = (want[it.id] || 0) + it.qty;
+  const got = {};
+  for (const id of trayIds) got[id] = (got[id] || 0) + 1;
+  const keys = new Set([...Object.keys(want), ...Object.keys(got)]);
+  for (const k of keys) {
+    const w = want[k] || 0, g = got[k] || 0;
+    if (w !== g) {
+      const f = FOOD_BY_ID[k];
+      if (w > 0 && g === 0) return { ok: false, hint: `Hmm… I'd like ${phraseForItem(f, w)}, please.` };
+      if (w > 0 && g < w) return { ok: false, hint: `Hmm… I said ${phraseForItem(f, w)}.` };
+      if (w > 0 && g > w) return { ok: false, hint: `Oops! Too many ${f.plural}. I said ${phraseForItem(f, w)}.` };
+      return { ok: false, hint: `Hmm… I didn't order ${f.label}.` };
+    }
+  }
+  return { ok: true, hint: '' };
+}
+function orderTotal(orderItems) {
+  return orderItems.reduce((s, it) => s + FOOD_BY_ID[it.id].price * it.qty, 0);
+}
+
+/* ---------- 5 original stop-motion clay customers ---------- */
+const CUSTOMERS = [
+  { id: 'salaryman', name: 'Mr. Sato', bodyCol: '#697278', skinCol: '#dfc5a8', accentCol: '#c99c46', hairCol: '#3f352e' },
+  { id: 'grandma', name: 'Grandma', bodyCol: '#5c8789', skinCol: '#e4cbb0', accentCol: '#c98b74', hairCol: '#c8c0b4' },
+  { id: 'kid', name: 'Ken', bodyCol: '#8a6b54', skinCol: '#e6c9a8', accentCol: '#d9b24c', hairCol: '#3c2b21' },
+  { id: 'tanuki', name: 'Poko', bodyCol: '#7d5b42', skinCol: '#c9a684', accentCol: '#6d8b58', hairCol: '#4a3425' },
+  { id: 'robot', name: 'Beeps', bodyCol: '#6b8c91', skinCol: '#9eb3b5', accentCol: '#d4a246', hairCol: '#b5654f' }
+];
+
+/* ---------- persistence & settings ---------- */
+const store = {
+  get(k, d) { try { const v = localStorage.getItem('clayk.' + k); return v == null ? d : JSON.parse(v); } catch (e) { return d; } },
+  set(k, v) { try { localStorage.setItem('clayk.' + k, JSON.stringify(v)); } catch (e) {} }
+};
+const cfg = { voice: store.get('voice', 'on'), music: store.get('music', 'on') };
+
+/* ---------- WebAudio: soft clay SFX + gentle melancholic music-box loop ---------- */
+let AC = null, master = null, musicG = null;
+function audio() {
+  if (AC) return AC;
+  try {
+    AC = new (window.AudioContext || window.webkitAudioContext)();
+    master = AC.createGain(); master.gain.value = 0.82; master.connect(AC.destination);
+    musicG = AC.createGain(); musicG.gain.value = 1; musicG.connect(master);
+  } catch (e) { AC = null; }
+  return AC;
+}
+function tone(f, t0, dur, type = 'sine', g = 0.18, f2, dest) {
+  if (!AC) return;
+  const o = AC.createOscillator(), v = AC.createGain();
+  o.type = type; o.frequency.setValueAtTime(f, t0);
+  if (f2) o.frequency.exponentialRampToValueAtTime(f2, t0 + dur);
+  v.gain.setValueAtTime(0.0001, t0);
+  v.gain.exponentialRampToValueAtTime(Math.max(0.0002, g), t0 + 0.012);
+  v.gain.exponentialRampToValueAtTime(0.0001, t0 + dur);
+  o.connect(v); v.connect(dest || master); o.start(t0); o.stop(t0 + dur + 0.05);
+}
+function noise(t0, dur, g = 0.14, freq = 700, q = 1.4) {
+  if (!AC) return;
+  const len = Math.max(1, Math.floor(AC.sampleRate * dur));
+  const b = AC.createBuffer(1, len, AC.sampleRate), d = b.getChannelData(0);
+  for (let i = 0; i < len; i++) d[i] = (Math.random() * 2 - 1) * Math.pow(1 - i / len, 2);
+  const s = AC.createBufferSource(); s.buffer = b;
+  const f = AC.createBiquadFilter(); f.type = 'bandpass'; f.frequency.value = freq; f.Q.value = q;
+  const v = AC.createGain(); v.gain.value = g;
+  s.connect(f); f.connect(v); v.connect(master); s.start(t0);
+}
+const sfx = {
+  stretch(p) { if (!AC) return; noise(AC.currentTime, 0.05, 0.03 + p * 0.05, 320 + p * 420, 3.5); },
+  plop() { if (!AC) return; const t = AC.currentTime; tone(480, t, 0.14, 'sine', 0.22, 170); noise(t, 0.07, 0.12, 580, 2); },
+  squish() { if (!AC) return; const t = AC.currentTime; noise(t, 0.13, 0.17, 360, 1.5); tone(150, t, 0.11, 'sine', 0.13, 88); },
+  bell() { if (!AC) return; const t = AC.currentTime; tone(1318, t, 0.75, 'sine', 0.22); tone(2637, t, 0.45, 'sine', 0.09); tone(3951, t, 0.22, 'triangle', 0.04); },
+  coin() { if (!AC) return; const t = AC.currentTime; tone(987, t, 0.16, 'sine', 0.16); tone(1318, t + 0.08, 0.34, 'sine', 0.18); },
+  chomp() { if (!AC) return; const t = AC.currentTime; [0, 0.16, 0.32].forEach(d => { noise(t + d, 0.08, 0.16, 480, 1.2); tone(220, t + d, 0.08, 'triangle', 0.12, 110); }); },
+  boing() { if (!AC) return; const t = AC.currentTime; tone(280, t, 0.26, 'triangle', 0.16, 170); tone(210, t + 0.12, 0.24, 'sine', 0.11, 140); },
+  cheer() { if (!AC) return; const t = AC.currentTime; [523, 659, 784, 1047].forEach((f, i) => tone(f, t + i * 0.09, 0.5, 'triangle', 0.11)); }
+};
+
+/* ---------- Hub voice player (Kokoro af_heart from ../voice/, exact vkey rule + tablet fallback) ---------- */
+const VBASE = '../voice/'; let VIDX = null, vip = null, VTRIMS = {}; const VPACKS = new Map(); let vtok = 0, vsrc = null;
+const vkey = t => { t = String(t || '').trim(); if (/^[A-Za-z][.!]?$/.test(t)) return 'letter:' + t[0].toUpperCase(); return t.replace(/[‘’ʼ`]/g, "'").replace(/[“”"]/g, '').toLowerCase().replace(/[^a-z0-9'?]+/g, ' ').replace(/\s+\?/g, '?').replace(/\s+/g, ' ').trim(); };
+function vindex() {
+  if (!vip) {
+    vip = fetch(VBASE + 'index.json', { cache: 'no-cache' }).then(r => r.ok ? r.json() : null).then(j => (VIDX = j && j.lines ? j : null)).catch(() => null);
+    fetch(VBASE + 'trims.json', { cache: 'no-cache' }).then(r => r.ok ? r.json() : null).then(t => { if (t && t.trims) VTRIMS = t.trims; }).catch(() => null);
+  }
+  return vip;
+}
+vindex();
+function vpack(i) {
+  if (!VPACKS.has(i)) VPACKS.set(i, fetch(VBASE + VIDX.packs[i]).then(r => r.arrayBuffer()).then(b => new Promise((ok, no) => audio().decodeAudioData(b, ok, no))).catch(() => null));
+  return VPACKS.get(i);
+}
+function duckMusic(sec = 2.0) {
+  if (!AC || !musicG) return;
+  const t = AC.currentTime;
+  musicG.gain.cancelScheduledValues(t);
+  musicG.gain.setTargetAtTime(0.22, t, 0.05);
+  musicG.gain.setTargetAtTime(1.0, t + sec, 0.35);
+}
+function tabletSay(text, rate = 0.88) {
+  try {
+    const u = new SpeechSynthesisUtterance(text); u.lang = 'en-US'; u.rate = rate;
+    const v = speechSynthesis.getVoices().find(v => /en-US/i.test(v.lang));
+    if (v) u.voice = v;
+    speechSynthesis.cancel(); speechSynthesis.speak(u);
+  } catch (e) {}
+}
+async function hubSay(text, rate = 0.88) {
+  const my = ++vtok;
+  try { vsrc && vsrc.stop(); } catch (e) {} vsrc = null;
+  try { speechSynthesis.cancel(); } catch (e) {}
+  duckMusic(2.1);
+  await vindex();
+  const L = VIDX && VIDX.lines[vkey(text)];
+  if (L && audio()) {
+    const buf = await Promise.race([vpack(L[0]), new Promise(r => setTimeout(() => r(null), 4000))]);
+    if (my !== vtok) return;
+    if (buf) {
+      const src = AC.createBufferSource(), g = AC.createGain();
+      src.buffer = buf; src.connect(g); g.connect(master); vsrc = src;
+      const tr = VTRIMS[vkey(text)], cut = tr && tr[0] === L[0] && tr[1] === L[1] ? tr[2] : 0;
+      if (cut) { const t0 = AC.currentTime + 0.06; g.gain.setValueAtTime(0, t0); g.gain.linearRampToValueAtTime(1.15, t0 + 0.008); src.start(t0, (L[1] + cut) / 1000, (L[2] - cut + 200) / 1000); }
+      else { g.gain.value = 1.15; src.start(0, Math.max(0, (L[1] - 80) / 1000), (L[2] + 200) / 1000); }
+      return;
+    }
+  }
+  if (my === vtok) tabletSay(text, rate);
+}
+const speak = (text, rate = 0.88) => { if (cfg.voice !== 'on') return; audio(); hubSay(text, rate); };
+
+/* gentle roadside-diner music box (3/4, D minor → F → Bb → A) */
+const TUNE = [
+  [62, 1], [65, 1], [69, 1], [67, 2], [65, 1], [64, 1], [65, 1], [67, 1], [62, 3],
+  [65, 1], [69, 1], [72, 1], [70, 2], [69, 1], [67, 1], [65, 1], [64, 1], [69, 3],
+  [70, 1], [69, 1], [67, 1], [65, 2], [62, 1], [64, 1], [65, 1], [64, 1], [62, 3]
+];
+let musicT = 0, musicI = 0, musicOn = false;
+function musicTick() {
+  if (!AC || !musicOn || cfg.music !== 'on' || paused) return;
+  while (musicT < AC.currentTime + 0.4) {
+    const [n, d] = TUNE[musicI % TUNE.length], f = 440 * Math.pow(2, (n - 69) / 12), beat = 0.44;
+    tone(f * 2, musicT, d * beat * 1.5, 'sine', 0.032, null, musicG);
+    tone(f * 4, musicT, d * beat * 0.8, 'sine', 0.007, null, musicG);
+    if (musicI % 3 === 0) tone(f / 2, musicT, beat * 2.4, 'triangle', 0.018, null, musicG);
+    musicT += d * beat; musicI++;
+  }
+}
+setInterval(musicTick, 120);
+
+/* ---------- canvas 1280x720 ---------- */
+const cv = document.getElementById('c'), cx = cv.getContext('2d');
+let W = 0, H = 0, DPR = 1, K = 1, OX = 0, OY = 0;
+const DW = 1280, DH = 720, COUNTER_Y = 438;
+function resize() {
+  DPR = Math.min(2, devicePixelRatio || 1); W = innerWidth; H = innerHeight;
+  cv.width = Math.round(W * DPR); cv.height = Math.round(H * DPR);
+  K = Math.min(W / DW, H / DH); OX = (W - DW * K) / 2; OY = (H - DH * K) / 2;
+}
+addEventListener('resize', resize); resize();
+const clamp = (v, a, b) => v < a ? a : v > b ? b : v;
+const lerp = (a, b, t) => a + (b - a) * t;
+function rng(seed) { let s = (seed * 2654435761 + 1) >>> 0; return () => { s ^= s << 13; s >>>= 0; s ^= s >> 17; s ^= s << 5; s >>>= 0; return s / 4294967296; }; }
+function mk(w, h, fn) { const c = document.createElement('canvas'); c.width = Math.ceil(w); c.height = Math.ceil(h); fn(c.getContext('2d'), w, h); return c; }
+
+/* ---------- handmade clay renderer (blobPath + clayFinish + 3-frame boil) ---------- */
+const SPRITES = new Map(), SS = 2;
+function blobPath(w, h, r, seed, b) {
+  const R = rng(seed * 31 + b * 7), pts = [], n = 36, p = new Path2D();
+  const rr = Math.min(r, w * 0.48, h * 0.48);
+  for (let i = 0; i < n; i++) {
+    const t = i / n, per = 2 * (w + h - 4 * rr) + 2 * Math.PI * rr; let d = t * per, x, y;
+    const segs = [w - 2 * rr, Math.PI * rr / 2, h - 2 * rr, Math.PI * rr / 2, w - 2 * rr, Math.PI * rr / 2, h - 2 * rr, Math.PI * rr / 2];
+    let k = 0; while (k < 7 && d > segs[k]) { d -= segs[k]; k++; }
+    const arc = (cx0, cy0, a0) => { const a = a0 + d / Math.max(1, rr); return [cx0 + Math.cos(a) * rr, cy0 + Math.sin(a) * rr]; };
+    if (k === 0) [x, y] = [rr + d, 0]; else if (k === 1) [x, y] = arc(w - rr, rr, -Math.PI / 2); else if (k === 2) [x, y] = [w, rr + d]; else if (k === 3) [x, y] = arc(w - rr, h - rr, 0);
+    else if (k === 4) [x, y] = [w - rr - d, h]; else if (k === 5) [x, y] = arc(rr, h - rr, Math.PI / 2); else if (k === 6) [x, y] = [0, h - rr - d]; else [x, y] = arc(rr, rr, Math.PI);
+    const j = (R() - 0.5) * 3.0, dx = x - w / 2, dy = y - h / 2, L = Math.hypot(dx, dy) || 1;
+    pts.push([x + dx / L * j, y + dy / L * j]);
+  }
+  p.moveTo((pts[0][0] + pts[n - 1][0]) / 2, (pts[0][1] + pts[n - 1][1]) / 2);
+  for (let i = 0; i < n; i++) { const a = pts[i], c = pts[(i + 1) % n]; p.quadraticCurveTo(a[0], a[1], (a[0] + c[0]) / 2, (a[1] + c[1]) / 2); }
+  p.closePath(); return p;
+}
+function clayFinish(g, path, w, h, col, seed) {
+  const R = rng(seed + 99);
+  g.fillStyle = col; g.fill(path);
+  g.save(); g.clip(path);
+  const lg = g.createLinearGradient(0, 0, 0, h);
+  lg.addColorStop(0, 'rgba(255,244,226,.36)'); lg.addColorStop(0.45, 'rgba(255,255,255,0)'); lg.addColorStop(1, 'rgba(46,24,12,.38)');
+  g.fillStyle = lg; g.fillRect(0, 0, w, h);
+  const rg = g.createRadialGradient(w * 0.28, h * 0.22, 2, w * 0.28, h * 0.22, Math.max(w, h) * 0.55);
+  rg.addColorStop(0, 'rgba(255,250,236,.32)'); rg.addColorStop(1, 'rgba(255,250,236,0)');
+  g.fillStyle = rg; g.fillRect(0, 0, w, h);
+  // fingerprint ridges
+  for (let f = 0; f < 2 + Math.floor(w / 140); f++) {
+    const fx = R() * w, fy = R() * h, a0 = R() * 6;
+    g.strokeStyle = 'rgba(60,30,15,.08)'; g.lineWidth = 1.1 * SS;
+    for (let k = 1; k < 8; k++) { g.beginPath(); g.ellipse(fx, fy, k * 3.0 * SS, k * 2.2 * SS, a0, 0.3, 2.5); g.stroke(); }
+  }
+  // clay specks
+  for (let i = 0; i < Math.min(80, w * h / 950); i++) {
+    g.fillStyle = R() < 0.5 ? 'rgba(60,30,15,.12)' : 'rgba(255,248,230,.16)';
+    g.beginPath(); g.arc(R() * w, R() * h, (0.6 + R() * 1.3) * SS, 0, 7); g.fill();
+  }
+  g.strokeStyle = 'rgba(40,20,10,.28)'; g.lineWidth = 4.5 * SS; g.stroke(path);
+  g.restore();
+}
+function clayRect(w, h, col, seed, b, rr) {
+  const key = ['rect', w, h, col, seed, b, rr].join('|');
+  if (SPRITES.has(key)) return SPRITES.get(key);
+  const s = mk((w + 12) * SS, (h + 12) * SS, g => {
+    g.translate(6 * SS, 6 * SS);
+    const p = blobPath(w * SS, h * SS, (rr || Math.min(18, h * 0.4)) * SS, seed, b);
+    clayFinish(g, p, w * SS, h * SS, col, seed);
+  });
+  SPRITES.set(key, s); if (SPRITES.size > 480) SPRITES.delete(SPRITES.keys().next().value); return s;
+}
+function clayBall(r, col, seed, b) {
+  return clayRect(r * 2, r * 2, col, seed, b, r * 0.98);
+}
+const spr = (s, x, y, w, h) => cx.drawImage(s, x - 6, y - 6, w + 12, h + 12);
+
+/* ---------- hand-sculpted 3-frame clay food sprites ---------- */
+function foodSprite(id, b) {
+  const key = ['food', id, b].join('|');
+  if (SPRITES.has(key)) return SPRITES.get(key);
+  const sz = 96, pad = 10;
+  const s = mk((sz + pad * 2) * SS, (sz + pad * 2) * SS, g => {
+    g.translate(pad * SS, pad * SS);
+    g.scale(SS, SS);
+    const R = rng((id.charCodeAt(0) * 97 + id.length * 13) + b * 11);
+    const j = () => (R() - 0.5) * 2.4;
+    const blob = (x, y, w, h, r, col, sd) => {
+      g.save(); g.translate(x, y);
+      const p = blobPath(w, h, r, sd, b);
+      g.fillStyle = col; g.fill(p);
+      g.save(); g.clip(p);
+      const lg = g.createLinearGradient(0, 0, 0, h);
+      lg.addColorStop(0, 'rgba(255,246,228,.35)'); lg.addColorStop(0.5, 'rgba(255,255,255,0)'); lg.addColorStop(1, 'rgba(42,20,8,.38)');
+      g.fillStyle = lg; g.fillRect(0, 0, w, h);
+      // tiny fingerprint swirl on food
+      g.strokeStyle = 'rgba(50,25,10,.09)'; g.lineWidth = 1;
+      for (let k = 1; k <= 4; k++) { g.beginPath(); g.ellipse(w * 0.45, h * 0.45, k * 4, k * 2.8, 0.5, 0.2, 2.4); g.stroke(); }
+      g.strokeStyle = 'rgba(40,20,10,.32)'; g.lineWidth = 2.6; g.stroke(p);
+      g.restore(); g.restore();
+    };
+    if (id === 'hamburger') {
+      blob(14, 62, 68, 22, 10, '#c68856', 11);
+      blob(12, 48, 72, 18, 9, '#693c28', 12);
+      blob(16, 42, 64, 12, 6, '#7a9c5a', 13);
+      blob(18, 39, 60, 10, 4, '#d9ab43', 14);
+      blob(14, 16, 68, 30, 18, '#cf915a', 15);
+      g.fillStyle = '#f2e6cf';
+      [[34, 24], [48, 22], [62, 26], [42, 31], [56, 32]].forEach(([x, y]) => { g.beginPath(); g.ellipse(x + j(), y + j(), 3.2, 1.8, 0.3, 0, 7); g.fill(); });
+    } else if (id === 'fries') {
+      for (let i = 0; i < 6; i++) blob(22 + i * 9, 14 + (i % 2) * 5, 11, 44, 4, '#d9b252', 20 + i);
+      blob(18, 42, 60, 44, 10, '#b55644', 29);
+      blob(34, 54, 28, 16, 8, '#d4ab53', 30);
+    } else if (id === 'pizza') {
+      g.save();
+      const p = new Path2D(); p.moveTo(48 + j(), 12 + j()); p.lineTo(84 + j(), 76 + j()); p.quadraticCurveTo(48, 86 + j(), 12 + j(), 76 + j()); p.closePath();
+      g.fillStyle = '#d9b05c'; g.fill(p); g.strokeStyle = 'rgba(40,20,10,.32)'; g.lineWidth = 3; g.stroke(p);
+      blob(12, 66, 72, 16, 8, '#c68856', 32);
+      [[48, 38], [36, 54], [60, 56]].forEach(([x, y], i) => blob(x - 7, y - 7, 14, 14, 7, '#a84738', 35 + i));
+      g.restore();
+    } else if (id === 'onigiri') {
+      g.save();
+      const p = new Path2D(); p.moveTo(48 + j(), 12 + j()); p.quadraticCurveTo(84, 52, 80 + j(), 78 + j()); p.quadraticCurveTo(48, 86, 16 + j(), 78 + j()); p.quadraticCurveTo(12, 52, 48 + j(), 12 + j()); p.closePath();
+      g.fillStyle = '#efe5d1'; g.fill(p); g.strokeStyle = 'rgba(40,20,10,.3)'; g.lineWidth = 3; g.stroke(p);
+      blob(30, 56, 36, 26, 5, '#343b34', 41);
+      g.restore();
+    } else if (id === 'ramen') {
+      blob(12, 36, 72, 46, 20, '#5c8789', 51);
+      blob(18, 30, 60, 24, 12, '#c89b54', 52);
+      g.strokeStyle = '#e5cf8e'; g.lineWidth = 3.5;
+      for (let i = 0; i < 3; i++) { g.beginPath(); g.moveTo(26, 40 + i * 5); g.quadraticCurveTo(48, 34 + i * 5, 70, 42 + i * 5); g.stroke(); }
+      blob(52, 24, 20, 20, 10, '#f1e6d2', 53); blob(58, 30, 8, 8, 4, '#d99c43', 54);
+      blob(24, 24, 18, 18, 9, '#d89898', 55);
+    } else if (id === 'curry') {
+      blob(10, 32, 76, 50, 24, '#e5d8c0', 61);
+      blob(16, 38, 38, 36, 16, '#efe6d4', 62);
+      blob(44, 38, 36, 36, 16, '#874f2c', 63);
+      blob(54, 48, 11, 10, 4, '#c97848', 64); blob(63, 56, 10, 9, 4, '#d9b56c', 65);
+    } else if (id === 'ice cream') {
+      g.save(); const p = new Path2D(); p.moveTo(30, 44); p.lineTo(66, 44); p.lineTo(48 + j(), 88 + j()); p.closePath();
+      g.fillStyle = '#c48f56'; g.fill(p); g.strokeStyle = 'rgba(40,20,10,.3)'; g.lineWidth = 2.6; g.stroke(p); g.restore();
+      blob(22, 18, 52, 34, 17, '#efe2cc', 71);
+      blob(40, 10, 16, 16, 8, '#b64b3e', 72);
+    } else if (id === 'cake') {
+      blob(16, 40, 64, 42, 8, '#eddcc0', 81);
+      blob(16, 54, 64, 10, 4, '#c97a7a', 82);
+      blob(14, 32, 68, 14, 7, '#f5ecd9', 83);
+      blob(39, 14, 18, 22, 9, '#b64b3e', 84);
+      blob(42, 12, 12, 6, 3, '#6c8d58', 85);
+    } else if (id === 'orange juice') {
+      blob(26, 24, 44, 60, 10, '#d98a3b', 91);
+      blob(24, 22, 48, 12, 6, '#efe5d1', 92);
+      g.strokeStyle = '#b55644'; g.lineWidth = 6; g.lineCap = 'round'; g.beginPath(); g.moveTo(54, 28); g.lineTo(66, 8); g.stroke();
+    } else if (id === 'milk') {
+      blob(28, 30, 40, 56, 12, '#f0e8d8', 101);
+      blob(34, 14, 28, 20, 6, '#f0e8d8', 102);
+      blob(32, 10, 32, 10, 5, '#5c8789', 103);
+      blob(32, 50, 32, 16, 4, '#8fa5b6', 104);
+    } else if (id === 'tea') {
+      blob(22, 32, 52, 52, 14, '#8a735e', 111);
+      blob(26, 30, 44, 14, 7, '#75915b', 112);
+      g.strokeStyle = 'rgba(240,232,216,.55)'; g.lineWidth = 3; g.lineCap = 'round';
+      g.beginPath(); g.moveTo(40, 24); g.quadraticCurveTo(36, 14, 42, 8); g.moveTo(54, 22); g.quadraticCurveTo(58, 12, 52, 6); g.stroke();
+    } else if (id === 'apple') {
+      blob(18, 24, 60, 58, 26, '#b54a3d', 121);
+      g.strokeStyle = '#5c3c28'; g.lineWidth = 5; g.lineCap = 'round'; g.beginPath(); g.moveTo(48, 26); g.lineTo(52, 12); g.stroke();
+      blob(50, 12, 20, 11, 5, '#6d8d54', 122);
+    } else if (id === 'banana') {
+      g.save();
+      const p = new Path2D(); p.moveTo(22, 26); p.quadraticCurveTo(18, 74, 78, 72); p.quadraticCurveTo(52, 58, 38, 22); p.closePath();
+      g.fillStyle = '#d9b54a'; g.fill(p); g.strokeStyle = 'rgba(40,20,10,.3)'; g.lineWidth = 3; g.stroke(p);
+      blob(18, 20, 12, 10, 4, '#5e432c', 131); blob(74, 66, 10, 10, 4, '#5e432c', 132);
+      g.restore();
+    } else { // salad
+      blob(14, 44, 68, 38, 18, '#c7b59a', 141);
+      blob(18, 26, 30, 26, 12, '#6f9458', 142); blob(44, 24, 32, 28, 13, '#84a664', 143); blob(32, 32, 30, 24, 12, '#60824b', 144);
+      blob(28, 34, 13, 13, 6, '#bd4e42', 145); blob(56, 36, 13, 13, 6, '#bd4e42', 146);
+    }
+  });
+  SPRITES.set(key, s); return s;
+}
+
+/* ---------- game state ---------- */
+let level = 1, paused = false, phase = 'title'; // title | enter | order | pay | eat | end
+let custIdx = 0, score = 0, perfects = 0, cust = null, orderItems = [], orderText = '', orderHint = '';
+let tray = []; // { id, x, y, vx, vy, sq, rot }
+let jars = []; // { id, x, y, w, h, sq }
+let drag = null; // { id, fromJar, x, y, ox, oy, stretch }
+let coins = [], crumbs = [], priceCards = [], correctPrice = 0, hearTaps = 0, bubbleShown = true;
+let bell = { x: 1125, y: 500, r: 58, press: 0, ring: 0 };
+const TRAY = { x: 640, y: 505, w: 390, h: 118 };
+let ptr = [640, 320];
+
+function pickMenuForOrder(items) {
+  const must = items.map(it => it.id);
+  const rest = ACTIVE_MENU.map(f => f.id).filter(id => !must.includes(id));
+  for (let i = rest.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [rest[i], rest[j]] = [rest[j], rest[i]]; }
+  const chosen = [...must, ...rest].slice(0, 6);
+  for (let i = chosen.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [chosen[i], chosen[j]] = [chosen[j], chosen[i]]; }
+  const jarW = 148, jarH = 112, gap = 22, startX = (DW - (chosen.length * jarW + (chosen.length - 1) * gap)) / 2;
+  jars = chosen.map((id, i) => ({ id, x: startX + i * (jarW + gap) + jarW / 2, y: 636, w: jarW, h: jarH, sq: 0 }));
+}
+
+function makeOrder(lv) {
+  const pool = ACTIVE_MENU.slice();
+  for (let i = pool.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [pool[i], pool[j]] = [pool[j], pool[i]]; }
+  const style = Math.floor(Math.random() * 3);
+  let items = [];
+  if (lv === 1) items = [{ id: pool[0].id, qty: 1 }];
+  else if (lv === 2) items = [{ id: pool[0].id, qty: 1 }, { id: pool[1].id, qty: 1 }];
+  else if (lv === 3) {
+    const q1 = Math.random() < 0.55 ? 2 : 3;
+    items = Math.random() < 0.45 ? [{ id: pool[0].id, qty: q1 }] : [{ id: pool[0].id, qty: 1 }, { id: pool[1].id, qty: 2 }];
+  } else if (lv === 4) {
+    items = Math.random() < 0.5 ? [{ id: pool[0].id, qty: 1 }, { id: pool[1].id, qty: 1 }] : [{ id: pool[0].id, qty: 2 }];
+  } else { // lv 5 listening only
+    items = Math.random() < 0.5 ? [{ id: pool[0].id, qty: 1 }, { id: pool[1].id, qty: 1 }] : [{ id: pool[0].id, qty: 2 }];
+  }
+  return { items, text: orderSentence(items, style) };
+}
+
+function nextCustomer() {
+  if (custIdx >= 6) { finishLevel(); return; }
+  const def = CUSTOMERS[(custIdx + level) % CUSTOMERS.length];
+  const ord = makeOrder(level);
+  orderItems = ord.items; orderText = ord.text; orderHint = '';
+  tray = []; coins = []; priceCards = []; hearTaps = 0; bubbleShown = level !== 5;
+  pickMenuForOrder(orderItems);
+  cust = {
+    def, x: -160, tx: 640, shownX: -160, y: 278, step: 0,
+    mood: 'neutral', talk: 0, blink: 0, eatT: 0, tries: 0, frownT: 0, seed: 200 + custIdx * 31 + level * 7
+  };
+  phase = 'enter';
+  updateHud();
+}
+
+function startLevel(lv) {
+  level = lv || level; paused = false; custIdx = 0; score = 0; perfects = 0;
+  audio(); if (AC && AC.state === 'suspended') AC.resume();
+  musicOn = true; musicT = AC ? AC.currentTime + 0.15 : 0;
+  $('start').classList.add('hide'); $('pause').classList.add('hide'); $('end').classList.add('hide');
+  nextCustomer();
+}
+
+function buildPriceCards(total) {
+  const opts = new Set([total]);
+  const deltas = [-150, -100, -50, 50, 100, 150, 200];
+  while (opts.size < 3) {
+    const v = total + deltas[Math.floor(Math.random() * deltas.length)];
+    if (v >= 100 && v <= 1500) opts.add(v);
+  }
+  const arr = [...opts].sort(() => Math.random() - 0.5);
+  priceCards = arr.map((val, i) => ({ val, x: 400 + i * 240, y: 505, w: 206, h: 86, sq: 0 }));
+  // Drop clay ¥100 and ¥10 coins onto the counter
+  coins = [];
+  let rem = total;
+  while (rem >= 100) { coins.push({ val: 100, x: 250 + coins.length * 32, y: 380 - Math.random() * 90, ty: 446 + (coins.length % 2) * 16, vy: 0 }); rem -= 100; }
+  while (rem >= 10) { coins.push({ val: 10, x: 250 + coins.length * 28, y: 380 - Math.random() * 90, ty: 454 + (coins.length % 2) * 14, vy: 0 }); rem -= 10; }
+}
+
+function ringBell() {
+  if (phase !== 'order' || paused) return;
+  audio(); bell.press = 1; bell.ring = 0.6; sfx.bell();
+  const res = checkTray(orderItems, tray.map(t => t.id));
+  if (res.ok) {
+    if (cust.tries === 0) perfects++;
+    orderHint = '';
+    if (level === 4) {
+      phase = 'pay'; correctPrice = orderTotal(orderItems);
+      buildPriceCards(correctPrice);
+      cust.talk = 1.4; sfx.coin();
+      speak('How much is it?');
+    } else {
+      serveHappy();
+    }
+  } else {
+    cust.tries++; cust.mood = 'frown'; cust.frownT = 2.6; cust.talk = 1.6;
+    orderHint = res.hint; sfx.boing(); speak(res.hint);
+  }
+}
+
+function choosePrice(card) {
+  if (phase !== 'pay' || paused) return;
+  card.sq = 0.45;
+  if (card.val === correctPrice) {
+    sfx.coin(); speak(`It's ${card.val} yen.`);
+    setTimeout(() => { if (phase === 'pay') serveHappy(); }, 950);
+  } else {
+    cust.mood = 'frown'; cust.frownT = 1.6; sfx.boing();
+    orderHint = `Count the coins! It's not ${card.val} yen.`;
+    speak('Try again!');
+  }
+}
+
+function serveHappy() {
+  phase = 'eat'; cust.mood = 'happy'; cust.eatT = 0; cust.talk = 1.2;
+  score += cust.tries === 0 ? 100 : 70;
+  sfx.coin(); speak('Thank you!');
+  coins.push({ val: 100, x: 960, y: 260, ty: 492, vy: 0 });
+  setTimeout(() => { if (phase === 'eat') sfx.chomp(); }, 550);
+  updateHud();
+}
+
+function finishLevel() {
+  phase = 'end'; sfx.cheer();
+  const stars = perfects >= 5 ? 3 : perfects >= 3 ? 2 : 1;
+  $('endStars').textContent = '⭐'.repeat(stars) + '☆'.repeat(3 - stars);
+  $('endTitle').innerHTML = level < 5 ? `Level ${level} <em>Complete!</em>` : `Master <em>Chef!</em>`;
+  $('endP').textContent = `Score: ${score} · ${perfects}/6 first-try orders!`;
+  $('endJa').textContent = `スコア ${score}点！6人のお客さんみんな大よろこび！`;
+  $('btnNext').classList.toggle('hide', level >= 5);
+  $('end').classList.remove('hide');
+  try { window.parent && window.parent.postMessage({ type: 'clayk-done', score, stars, correct: perfects, total: 6 }, '*'); } catch (e) {}
+}
+
+/* ---------- HUD & overlays ---------- */
+const $ = id => document.getElementById(id);
+function updateHud() {
+  $('lvTag').textContent = `Lv ${level}`;
+  $('ordN').textContent = Math.min(6, custIdx + (phase === 'eat' ? 1 : 0));
+  $('ordT').textContent = '6';
+  $('scoreN').textContent = score;
+  $('btnAudio').textContent = (cfg.voice === 'on' || cfg.music === 'on') ? '🔊' : '🔇';
+}
+function renderLevelPickers() {
+  for (const gid of ['lvGrid', 'lvGridPause']) {
+    const box = $(gid); box.innerHTML = '';
+    for (const lv of LEVELS) {
+      const b = document.createElement('button');
+      b.className = 'lvbtn'; b.setAttribute('aria-pressed', String(level === lv.id));
+      b.innerHTML = `${lv.name}<span>${lv.desc} · ${lv.ja}</span>`;
+      b.onclick = () => { level = lv.id; renderLevelPickers(); if (gid === 'lvGridPause') startLevel(level); };
+      box.appendChild(b);
+    }
+  }
+}
+function renderSettings() {
+  const mkOpts = (id, key, list) => {
+    const box = $(id); box.innerHTML = '';
+    list.forEach(([v, lbl]) => {
+      const b = document.createElement('button'); b.className = 'opt'; b.textContent = lbl;
+      b.setAttribute('aria-pressed', String(cfg[key] === v));
+      b.onclick = () => { cfg[key] = v; store.set(key, v); renderSettings(); updateHud(); };
+      box.appendChild(b);
+    });
+  };
+  mkOpts('optVoice', 'voice', [['on', '🗣️ Voice On'], ['off', '🔇 Voice Off']]);
+  mkOpts('optMusic', 'music', [['on', '🎶 Music Box On'], ['off', '🔇 Music Off']]);
+}
+renderLevelPickers(); renderSettings(); updateHud();
+
+$('btnStart').onclick = () => startLevel(level);
+$('btnAgain').onclick = () => startLevel(level);
+$('btnNext').onclick = () => startLevel(Math.min(5, level + 1));
+$('btnRestart').onclick = () => startLevel(level);
+$('btnResume').onclick = () => { paused = false; $('pause').classList.add('hide'); };
+$('btnPause').onclick = () => { if (phase === 'title' || phase === 'end') return; paused = !paused; renderLevelPickers(); renderSettings(); $('pause').classList.toggle('hide', !paused); };
+$('btnAudio').onclick = () => {
+  const on = cfg.voice === 'on' || cfg.music === 'on';
+  cfg.voice = on ? 'off' : 'on'; cfg.music = on ? 'off' : 'on';
+  store.set('voice', cfg.voice); store.set('music', cfg.music);
+  updateHud();
+};
+$('btnHear').onclick = () => {
+  audio();
+  if (phase === 'order') {
+    hearTaps++;
+    if (level === 5 && hearTaps >= 2) bubbleShown = true;
+    cust.talk = 1.5; speak(orderText);
+  } else if (phase === 'pay') {
+    cust.talk = 1.2; speak('How much is it?');
+  }
+};
+
+/* ---------- pointer & keyboard input (generous touch hitboxes >= 64px) ---------- */
+function toD(e) { const r = cv.getBoundingClientRect(); return [(e.clientX - r.left - OX) / K, (e.clientY - r.top - OY) / K]; }
+const onBell = (x, y) => Math.hypot(x - bell.x, y - bell.y) <= bell.r + 18;
+const onTray = (x, y) => Math.abs(x - TRAY.x) <= TRAY.w / 2 + 24 && Math.abs(y - TRAY.y) <= TRAY.h / 2 + 36;
+
+cv.addEventListener('pointerdown', e => {
+  audio(); const [x, y] = toD(e); ptr = [x, y];
+  if (paused || phase === 'title' || phase === 'end') return;
+  if (phase === 'pay') {
+    for (const c of priceCards) {
+      if (Math.abs(x - c.x) <= c.w / 2 + 6 && Math.abs(y - c.y) <= c.h / 2 + 6) { choosePrice(c); return; }
+    }
+    return;
+  }
+  if (phase !== 'order') return;
+  if (onBell(x, y)) { ringBell(); return; }
+  // Pinch out of a clay jar
+  for (const j of jars) {
+    if (Math.abs(x - j.x) <= j.w / 2 + 6 && Math.abs(y - j.y) <= j.h / 2 + 12) {
+      j.sq = 0.45; sfx.plop(); speak(FOOD_BY_ID[j.id].label, 0.94);
+      drag = { id: j.id, jar: j, x, y, x0: x, y0: y, stretch: 0 };
+      cv.setPointerCapture(e.pointerId);
+      return;
+    }
+  }
+  // Tap an item already on the tray to remove it
+  for (let i = tray.length - 1; i >= 0; i--) {
+    const it = tray[i];
+    if (Math.hypot(x - it.x, y - it.y) <= 46) {
+      tray.splice(i, 1); sfx.plop();
+      for (let k = 0; k < 6; k++) crumbs.push({ x: it.x, y: it.y, vx: (Math.random() - 0.5) * 6, vy: -3 - Math.random() * 4, r: 4, col: FOOD_BY_ID[it.id].col, life: 1 });
+      return;
+    }
+  }
+});
+cv.addEventListener('pointermove', e => {
+  const [x, y] = toD(e); ptr = [x, y];
+  if (drag) {
+    drag.x = x; drag.y = y;
+    drag.stretch = clamp(Math.hypot(x - drag.jar.x, y - drag.jar.y) / 140, 0, 1);
+    if (Math.random() < 0.14) sfx.stretch(drag.stretch);
+    cv.style.cursor = 'grabbing';
+    return;
+  }
+  const overJar = phase === 'order' && jars.some(j => Math.abs(x - j.x) <= j.w / 2 + 6 && Math.abs(y - j.y) <= j.h / 2 + 12);
+  const overCard = phase === 'pay' && priceCards.some(c => Math.abs(x - c.x) <= c.w / 2 + 6 && Math.abs(y - c.y) <= c.h / 2 + 6);
+  cv.style.cursor = (phase === 'order' && (onBell(x, y) || overJar)) || overCard ? 'pointer' : 'default';
+});
+function endDrag() {
+  cv.style.cursor = 'default';
+  if (!drag) return;
+  const d = drag; drag = null;
+  if (onTray(d.x, d.y) && tray.length < 8) {
+    const tx = clamp(d.x, TRAY.x - TRAY.w / 2 + 44, TRAY.x + TRAY.w / 2 - 44);
+    const ty = clamp(d.y, TRAY.y - 26, TRAY.y + 20);
+    tray.push({ id: d.id, x: tx, y: ty, sq: 0.55, rot: (Math.random() - 0.5) * 0.18 });
+    sfx.squish();
+    for (let k = 0; k < 7; k++) crumbs.push({ x: tx, y: ty + 18, vx: (Math.random() - 0.5) * 5, vy: -2 - Math.random() * 4, r: 3.5, col: FOOD_BY_ID[d.id].col, life: 1 });
+  } else {
+    sfx.boing();
+  }
+}
+cv.addEventListener('pointerup', endDrag); cv.addEventListener('pointercancel', endDrag);
+addEventListener('keydown', e => {
+  if ((e.key === 'Enter' || e.key === ' ') && phase === 'order' && !paused) { e.preventDefault(); ringBell(); }
+});
+
+/* ---------- update (snappy stop-motion feel) ---------- */
+let stepClock = 0;
+function update(dt) {
+  if (paused) return;
+  bell.press = Math.max(0, bell.press - dt * 4.5);
+  bell.ring = Math.max(0, bell.ring - dt);
+  for (const j of jars) j.sq = Math.max(0, j.sq - dt * 2.8);
+  for (const t of tray) t.sq = Math.max(0, t.sq - dt * 2.5);
+  for (const c of priceCards) c.sq = Math.max(0, c.sq - dt * 2.6);
+  for (const co of coins) { co.vy += 1200 * dt; co.y += co.vy * dt; if (co.y > co.ty) { co.y = co.ty; co.vy *= -0.25; } }
+  for (let i = crumbs.length - 1; i >= 0; i--) { const c = crumbs[i]; c.vy += 22 * dt; c.x += c.vx; c.y += c.vy; c.life -= dt * 1.1; if (c.life <= 0) crumbs.splice(i, 1); }
+
+  if (!cust) return;
+  cust.blink = cust.blink > 0 ? cust.blink - dt : (Math.random() < dt * 0.25 ? 0.14 : 0);
+  cust.talk = Math.max(0, cust.talk - dt);
+  if (cust.frownT > 0) { cust.frownT -= dt; if (cust.frownT <= 0 && cust.mood === 'frown') cust.mood = 'neutral'; }
+
+  stepClock += dt;
+  const stepped = stepClock >= 1 / 12;
+  if (stepped) stepClock = 0;
+
+  if (phase === 'enter') {
+    cust.x += 340 * dt;
+    cust.step += dt * 7;
+    if (stepped) cust.shownX = cust.x;
+    if (cust.x >= cust.tx) {
+      cust.x = cust.shownX = cust.tx; phase = 'order';
+      cust.talk = 1.6; speak(orderText);
+    }
+  } else if (phase === 'eat') {
+    cust.eatT += dt;
+    // Tray items hop into customer's mouth
+    if (cust.eatT > 0.35 && cust.eatT < 1.25) {
+      for (const it of tray) { it.x = lerp(it.x, cust.shownX, dt * 5); it.y = lerp(it.y, cust.y - 25, dt * 5); it.sq = 0.4; }
+    }
+    if (cust.eatT >= 1.25 && tray.length) {
+      for (const it of tray) for (let k = 0; k < 5; k++) crumbs.push({ x: cust.shownX, y: cust.y - 24, vx: (Math.random() - 0.5) * 8, vy: -Math.random() * 6, r: 4, col: FOOD_BY_ID[it.id].col, life: 1 });
+      tray = [];
+    }
+    if (cust.eatT > 1.55) {
+      cust.x += 420 * dt; cust.step += dt * 9;
+      if (stepped) cust.shownX = cust.x;
+      if (cust.x > DW + 180) { custIdx++; nextCustomer(); }
+    }
+  }
+}
+
+/* ---------- draw ---------- */
+const GRAIN = mk(256, 256, (g, w, h) => {
+  const r = rng(7); g.fillStyle = '#808080'; g.fillRect(0, 0, w, h);
+  for (let i = 0; i < 4200; i++) { const v = 90 + r() * 76 | 0; g.fillStyle = `rgba(${v},${v},${v},.55)`; g.fillRect(r() * w, r() * h, 1.4, 1.4); }
+});
+let grainPat = null;
+
+function drawDinerFallback(b) {
+  // Muted cozy Japanese roadside diner wall
+  const wg = cx.createLinearGradient(0, 0, 0, COUNTER_Y);
+  wg.addColorStop(0, '#5a493c'); wg.addColorStop(1, '#755f4d');
+  cx.fillStyle = wg; cx.fillRect(0, 0, DW, COUNTER_Y);
+  // Dusty-teal tiled backsplash
+  cx.fillStyle = '#4c686a'; cx.fillRect(0, 290, DW, 150);
+  cx.strokeStyle = 'rgba(40,28,20,.25)'; cx.lineWidth = 2;
+  for (let x = 0; x < DW; x += 64) { cx.beginPath(); cx.moveTo(x, 290); cx.lineTo(x, 440); cx.stroke(); }
+  for (let y = 290; y < 440; y += 48) { cx.beginPath(); cx.moveTo(0, y); cx.lineTo(DW, y); cx.stroke(); }
+  // Cozy dusk window on the left
+  spr(clayRect(240, 175, '#4b3729', 901, b, 16), 72, 92, 240, 175);
+  cx.fillStyle = '#536c78'; cx.fillRect(88, 108, 208, 143);
+  cx.fillStyle = 'rgba(230,196,134,.22)'; cx.fillRect(88, 185, 208, 66);
+  cx.strokeStyle = '#4b3729'; cx.lineWidth = 8; cx.beginPath(); cx.moveTo(192, 108); cx.lineTo(192, 251); cx.moveTo(88, 180); cx.lineTo(296, 180); cx.stroke();
+  // Hanging warm shade lamp
+  cx.strokeStyle = '#33241a'; cx.lineWidth = 5; cx.beginPath(); cx.moveTo(640, 0); cx.lineTo(640, 74); cx.stroke();
+  spr(clayRect(130, 44, '#c99c46', 902, b, 22), 575, 62, 130, 44);
+  // Wooden shelf on right with little clay bottles
+  spr(clayRect(250, 20, '#5a4130', 903, b, 8), 950, 228, 250, 20);
+  spr(clayRect(34, 54, '#b5654f', 904, b, 10), 982, 176, 34, 54);
+  spr(clayRect(38, 62, '#c99c46', 905, b, 12), 1036, 168, 38, 62);
+  spr(clayRect(32, 48, '#7b9268', 906, b, 10), 1094, 182, 32, 48);
+  // Warm wooden counter surface
+  const cg = cx.createLinearGradient(0, COUNTER_Y, 0, DH);
+  cg.addColorStop(0, '#8a694e'); cg.addColorStop(0.18, '#73553e'); cg.addColorStop(1, '#4c3627');
+  cx.fillStyle = cg; cx.fillRect(0, COUNTER_Y, DW, DH - COUNTER_Y);
+  cx.fillStyle = 'rgba(255,235,200,.14)'; cx.fillRect(0, COUNTER_Y, DW, 8);
+}
+
+function drawCustomer(b, t) {
+  if (!cust) return;
+  const d = cust.def, x = cust.shownX, waddle = (phase === 'enter' || (phase === 'eat' && cust.eatT > 1.55)) ? Math.abs(Math.sin(cust.step)) * 14 : 0;
+  const squish = phase === 'eat' && cust.eatT < 1.5 ? Math.sin(t * 22) * 0.08 : Math.sin(t * 2.2) * 0.015;
+  const y = cust.y - waddle;
+  cx.save(); cx.translate(x, y + 150); cx.scale(1 + squish, 1 - squish); cx.translate(-x, -(y + 150));
+
+  // Torso
+  spr(clayRect(190, 160, d.bodyCol, cust.seed + 1, b, 52), x - 95, y + 24, 190, 160);
+  // Character accent (tie / scarf / collar)
+  if (d.id === 'salaryman') spr(clayRect(26, 78, d.accentCol, cust.seed + 2, b, 8), x - 13, y + 54, 26, 78);
+  else if (d.id === 'grandma') spr(clayRect(120, 28, d.accentCol, cust.seed + 2, b, 14), x - 60, y + 40, 120, 28);
+  else if (d.id === 'robot') spr(clayRect(80, 44, '#4b6367', cust.seed + 2, b, 10), x - 40, y + 66, 80, 44);
+
+  // Head
+  const headR = d.id === 'robot' ? 24 : 58;
+  spr(clayRect(142, 134, d.skinCol, cust.seed + 4, b, headR), x - 71, y - 92, 142, 134);
+
+  // Ears / Hat / Hair
+  if (d.id === 'tanuki') {
+    spr(clayBall(22, d.bodyCol, cust.seed + 5, b), x - 72, y - 102, 44, 44);
+    spr(clayBall(22, d.bodyCol, cust.seed + 6, b), x + 28, y - 102, 44, 44);
+    spr(clayRect(36, 20, d.accentCol, cust.seed + 7, b, 10), x - 18, y - 106, 36, 20); // leaf on head
+    // dark eye mask patches
+    spr(clayBall(24, d.hairCol, cust.seed + 8, b), x - 48, y - 54, 48, 42);
+    spr(clayBall(24, d.hairCol, cust.seed + 9, b), x + 2, y - 54, 48, 42);
+  } else if (d.id === 'kid') {
+    spr(clayRect(148, 48, d.accentCol, cust.seed + 5, b, 24), x - 74, y - 108, 148, 48); // school hat
+    spr(clayRect(166, 18, '#b58d35', cust.seed + 6, b, 9), x - 83, y - 70, 166, 18);
+  } else if (d.id === 'grandma') {
+    spr(clayBall(32, d.hairCol, cust.seed + 5, b), x - 32, y - 134, 64, 54); // bun
+    spr(clayRect(144, 34, d.hairCol, cust.seed + 6, b, 18), x - 72, y - 98, 144, 34);
+  } else if (d.id === 'robot') {
+    cx.strokeStyle = '#3d2c21'; cx.lineWidth = 5; cx.beginPath(); cx.moveTo(x, y - 92); cx.lineTo(x + 8, y - 126); cx.stroke();
+    spr(clayBall(13, d.hairCol, cust.seed + 5, b), x - 4, y - 138, 26, 26);
+  } else {
+    spr(clayRect(138, 34, d.hairCol, cust.seed + 5, b, 16), x - 69, y - 98, 138, 34);
+  }
+
+  // Expressive clay eyes tracking the finger
+  const lookX = clamp((ptr[0] - x) / 360, -1, 1), lookY = clamp((ptr[1] - (y - 34)) / 360, -1, 1);
+  for (const [ex, ey, er] of [[x - 27, y - 34, 18], [x + 27, y - 32, 16]]) {
+    if (cust.mood === 'happy' && phase === 'eat') {
+      cx.strokeStyle = '#2e1f17'; cx.lineWidth = 4; cx.lineCap = 'round';
+      cx.beginPath(); cx.arc(ex, ey + 4, er * 0.6, Math.PI * 1.15, Math.PI * 1.85); cx.stroke();
+    } else {
+      spr(clayBall(er, d.id === 'robot' ? '#f3d98b' : '#f4ebda', cust.seed + ex | 0, b), ex - er, ey - er, er * 2, er * 2);
+      if (cust.blink > 0) { cx.fillStyle = d.skinCol; cx.fillRect(ex - er - 2, ey - er - 2, er * 2 + 4, er * 1.3); }
+      else {
+        cx.fillStyle = '#221712'; cx.beginPath(); cx.arc(ex + lookX * er * 0.34, ey + lookY * er * 0.34, er * 0.42, 0, 7); cx.fill();
+        cx.fillStyle = 'rgba(255,255,255,.78)'; cx.beginPath(); cx.arc(ex + lookX * er * 0.34 - 3, ey + lookY * er * 0.34 - 3, 3, 0, 7); cx.fill();
+      }
+      if (d.id === 'salaryman') { cx.fillStyle = d.skinCol; cx.fillRect(ex - er, ey - er, er * 2, er * 0.55); } // tired eyelids
+      if (d.id === 'grandma') { cx.strokeStyle = '#4a3a2f'; cx.lineWidth = 2.6; cx.beginPath(); cx.arc(ex, ey, er + 3, 0, 7); cx.stroke(); }
+    }
+  }
+  // Clay nose
+  spr(clayBall(8, d.id === 'tanuki' ? '#2e1f17' : '#c9886e', cust.seed + 15, b), x - 8, y - 16, 16, 16);
+
+  // Mouth (talking / happy / friendly frown)
+  cx.strokeStyle = '#3b251c'; cx.fillStyle = '#4c261c'; cx.lineWidth = 4; cx.lineCap = 'round';
+  if (cust.talk > 0 || (phase === 'eat' && cust.eatT < 1.3)) {
+    const o = 6 + Math.abs(Math.sin(t * 16)) * 10;
+    cx.beginPath(); cx.ellipse(x, y + 12, 13, o, 0, 0, 7); cx.fill();
+  } else if (cust.mood === 'frown') {
+    cx.beginPath(); cx.arc(x, y + 24, 15, Math.PI * 1.18, Math.PI * 1.82); cx.stroke();
+  } else if (cust.mood === 'happy') {
+    cx.beginPath(); cx.arc(x, y + 6, 18, 0.2, Math.PI - 0.2); cx.stroke();
+  } else {
+    cx.beginPath(); cx.moveTo(x - 14, y + 14); cx.quadraticCurveTo(x, y + 18, x + 14, y + 13); cx.stroke();
+  }
+  cx.restore();
+}
+
+function drawSpeechBubble(b) {
+  if (!cust || phase === 'enter' || phase === 'title' || phase === 'end') return;
+  let text = '';
+  if (phase === 'order') {
+    text = orderHint || (bubbleShown ? orderText : '👂 Tap 👂 twice to see the order');
+  } else if (phase === 'pay') {
+    text = orderHint || 'How much is it?';
+  } else if (phase === 'eat') {
+    text = 'Thank you! Yum!';
+  }
+  if (!text) return;
+  cx.font = '700 25px Fredoka, sans-serif';
+  const mw = Math.min(620, Math.max(280, cx.measureText(text).width + 64));
+  const bx = clamp(cust.shownX - mw / 2, 170, DW - mw - 170), by = 74, bh = 74;
+  spr(clayRect(mw, bh, orderHint ? '#f4d9c6' : '#f3ead7', 401, b, 28), bx, by, mw, bh);
+  // tail pointing to customer
+  cx.fillStyle = orderHint ? '#f4d9c6' : '#f3ead7';
+  cx.beginPath(); cx.moveTo(cust.shownX - 16, by + bh - 4); cx.lineTo(cust.shownX + 12, by + bh - 4); cx.lineTo(cust.shownX - 2, by + bh + 20); cx.closePath(); cx.fill();
+  cx.fillStyle = '#2e1f17'; cx.textAlign = 'center'; cx.textBaseline = 'middle';
+  cx.fillText(text, bx + mw / 2, by + bh / 2 + 1, mw - 36);
+  cx.textBaseline = 'alphabetic';
+}
+
+function drawTrayAndBell(b, t) {
+  // Center clay serving tray
+  cx.fillStyle = 'rgba(26,14,8,.34)';
+  cx.beginPath(); cx.ellipse(TRAY.x, TRAY.y + 42, TRAY.w * 0.52, 24, 0, 0, 7); cx.fill();
+  spr(clayRect(TRAY.w, TRAY.h, '#d6c4a3', 501, b, 34), TRAY.x - TRAY.w / 2, TRAY.y - TRAY.h / 2, TRAY.w, TRAY.h);
+  spr(clayRect(TRAY.w - 30, TRAY.h - 28, '#e8dac0', 502, b, 24), TRAY.x - (TRAY.w - 30) / 2, TRAY.y - (TRAY.h - 28) / 2, TRAY.w - 30, TRAY.h - 28);
+  if (phase === 'order' && tray.length === 0) {
+    cx.fillStyle = 'rgba(46,31,23,.42)'; cx.font = '700 22px Fredoka, sans-serif'; cx.textAlign = 'center';
+    cx.fillText('Drop food here', TRAY.x, TRAY.y + 6);
+  }
+
+  // Tray items
+  for (const it of tray) {
+    const wob = Math.sin(t * 28) * it.sq;
+    cx.save(); cx.translate(it.x, it.y); cx.rotate(it.rot); cx.scale(1 + wob * 0.22, 1 - wob * 0.22);
+    cx.drawImage(foodSprite(it.id, b), -52, -52, 104, 104);
+    cx.restore();
+  }
+
+  // Clay ¥100 / ¥10 coins on counter
+  for (const co of coins) {
+    const r = co.val === 100 ? 22 : 18;
+    spr(clayBall(r, co.val === 100 ? '#d8d2c5' : '#b8764a', 550 + co.val, b), co.x - r, co.y - r, r * 2, r * 2);
+    cx.fillStyle = '#2e1f17'; cx.font = '700 13px Fredoka, sans-serif'; cx.textAlign = 'center'; cx.textBaseline = 'middle';
+    cx.fillText('¥' + co.val, co.x, co.y + 1); cx.textBaseline = 'alphabetic';
+  }
+
+  // Big clay service bell on right side of counter
+  const bx = bell.x, by = bell.y, sh = bell.ring > 0 ? Math.sin(t * 70) * bell.ring * 6 : 0;
+  cx.save(); cx.translate(sh, 0);
+  cx.fillStyle = 'rgba(26,14,8,.34)'; cx.beginPath(); cx.ellipse(bx, by + 34, 62, 18, 0, 0, 7); cx.fill();
+  spr(clayRect(116, 30, '#4f3a2c', 601, b, 14), bx - 58, by + 12, 116, 30);
+  spr(clayRect(100, 68, '#d2a246', 602, b, 46), bx - 50, by - 42, 100, 68);
+  spr(clayBall(15, '#b5654f', 603, b), bx - 15, by - 58 + bell.press * 11, 30, 30);
+  cx.fillStyle = '#2e1f17'; cx.font = '700 18px Fredoka, sans-serif'; cx.textAlign = 'center';
+  cx.fillText('ORDER UP!', bx, by + 33);
+  cx.restore();
+}
+
+function drawJars(b, t) {
+  for (const j of jars) {
+    const f = FOOD_BY_ID[j.id], wob = Math.sin(t * 24) * j.sq;
+    cx.save(); cx.translate(j.x, j.y + j.h / 2); cx.scale(1 + wob * 0.16, 1 - wob * 0.16); cx.translate(-j.x, -(j.y + j.h / 2));
+    // Clay jar body
+    spr(clayRect(j.w, j.h, '#dfd1b6', 700 + j.id.charCodeAt(0), b, 22), j.x - j.w / 2, j.y - j.h / 2, j.w, j.h);
+    // Jar rim
+    spr(clayRect(j.w - 16, 18, f.jarCol, 750 + j.id.charCodeAt(0), b, 9), j.x - (j.w - 16) / 2, j.y - j.h / 2 - 8, j.w - 16, 18);
+    // Food peeking inside
+    cx.drawImage(foodSprite(j.id, b), j.x - 36, j.y - 44, 72, 72);
+    // Label pressed on front
+    cx.fillStyle = '#2e1f17'; cx.font = '700 16px Fredoka, sans-serif'; cx.textAlign = 'center';
+    cx.fillText(f.label, j.x, j.y + 44, j.w - 16);
+    if (level === 4) {
+      cx.fillStyle = '#6b4e38'; cx.font = '600 13px Fredoka, sans-serif';
+      cx.fillText(`¥${f.price}`, j.x + j.w / 2 - 28, j.y - j.h / 2 + 24);
+    }
+    cx.restore();
+  }
+}
+
+function drawPriceCards(b) {
+  if (phase !== 'pay') return;
+  for (const c of priceCards) {
+    spr(clayRect(c.w, c.h, '#efe3cc', 810 + c.val, b, 24), c.x - c.w / 2, c.y - c.h / 2, c.w, c.h);
+    cx.fillStyle = '#2e1f17'; cx.font = '700 24px Fredoka, sans-serif'; cx.textAlign = 'center'; cx.textBaseline = 'middle';
+    cx.fillText(`It's ${c.val} yen.`, c.x, c.y + 1);
+    cx.textBaseline = 'alphabetic';
+  }
+}
+
+function draw(t) {
+  cx.setTransform(DPR, 0, 0, DPR, 0, 0);
+  cx.fillStyle = '#3a2b22'; cx.fillRect(0, 0, W, H);
+  cx.setTransform(DPR * K, 0, 0, DPR * K, DPR * OX, DPR * OY);
+  const b = Math.floor(t * 8) % 3; // 8 fps clay boil
+
+  if (bgOk) {
+    const s = Math.max(DW / BG.width, DH / BG.height);
+    cx.drawImage(BG, (DW - BG.width * s) / 2, (DH - BG.height * s) / 2, BG.width * s, BG.height * s);
+  } else {
+    drawDinerFallback(b);
+  }
+
+  // Soft warm diner lamp pool + 12 fps stop-motion exposure flicker
+  const fl = 1 + (rng(Math.floor(t * 12))() - 0.5) * 0.04;
+  const lamp = cx.createRadialGradient(640, 120, 20, 640, 260, 680);
+  lamp.addColorStop(0, `rgba(255,214,150,${0.17 * fl})`); lamp.addColorStop(1, 'rgba(255,214,150,0)');
+  cx.globalCompositeOperation = 'soft-light'; cx.fillStyle = lamp; cx.fillRect(0, 0, DW, DH); cx.globalCompositeOperation = 'source-over';
+
+  drawCustomer(b, t);
+  drawTrayAndBell(b, t);
+  drawJars(b, t);
+  drawPriceCards(b);
+  drawSpeechBubble(b);
+
+  // Stretchy pinched clay tether & dragged food
+  if (drag) {
+    const f = FOOD_BY_ID[drag.id];
+    if (drag.stretch < 0.95) {
+      const lw = lerp(24, 5, drag.stretch);
+      cx.strokeStyle = f.col; cx.lineWidth = lw; cx.lineCap = 'round';
+      cx.beginPath(); cx.moveTo(drag.jar.x, drag.jar.y - 16);
+      cx.quadraticCurveTo((drag.jar.x + drag.x) / 2, (drag.jar.y + drag.y) / 2 + 22, drag.x, drag.y);
+      cx.stroke();
+    }
+    cx.save(); cx.shadowColor = 'rgba(20,10,5,.36)'; cx.shadowBlur = 20; cx.shadowOffsetY = 14;
+    cx.drawImage(foodSprite(drag.id, b), drag.x - 54, drag.y - 54, 108, 108);
+    cx.restore();
+  }
+
+  for (const c of crumbs) { cx.globalAlpha = Math.min(1, c.life * 1.8); spr(clayBall(c.r, c.col, 99, b), c.x - c.r, c.y - c.r, c.r * 2, c.r * 2); }
+  cx.globalAlpha = 1;
+
+  // Warm stop-motion film grade, grain & vignette
+  cx.setTransform(DPR, 0, 0, DPR, 0, 0);
+  cx.globalCompositeOperation = 'saturation'; cx.globalAlpha = 0.22; cx.fillStyle = 'hsl(30,0%,50%)'; cx.fillRect(0, 0, W, H);
+  cx.globalCompositeOperation = 'soft-light'; cx.globalAlpha = 0.28; cx.fillStyle = '#9e7852'; cx.fillRect(0, 0, W, H);
+  cx.globalAlpha = 1; cx.globalCompositeOperation = 'source-over';
+  if (!grainPat) grainPat = cx.createPattern(GRAIN, 'repeat');
+  cx.save(); cx.translate((Math.floor(t * 12) * 37) % 256, (Math.floor(t * 12) * 53) % 256);
+  cx.globalCompositeOperation = 'overlay'; cx.globalAlpha = 0.19; cx.fillStyle = grainPat; cx.fillRect(-256, -256, W + 512, H + 512); cx.restore();
+  const vg = cx.createRadialGradient(W / 2, H * 0.55, H * 0.3, W / 2, H * 0.55, Math.max(W, H) * 0.78);
+  vg.addColorStop(0, 'rgba(0,0,0,0)'); vg.addColorStop(1, 'rgba(22,12,6,.48)'); cx.fillStyle = vg; cx.fillRect(0, 0, W, H);
+}
+
+/* ---------- main loop & test hooks ---------- */
+let last = performance.now();
+function frame(now) {
+  const dt = Math.min(0.05, (now - last) / 1000); last = now;
+  update(dt); draw(now / 1000);
+  requestAnimationFrame(frame);
+}
+requestAnimationFrame(frame);
+
+window.__ck = {
+  FOODS, checkTray, parseHubFoods, orderSentence, orderTotal, vkey,
+  get phase() { return phase; }, get level() { return level; }, get tray() { return tray; },
+  get orderItems() { return orderItems; }, get score() { return score; },
+  startLevel, ringBell,
+  sim(sec) { for (let i = 0; i < sec * 30; i++) update(1 / 30); }
+};
+}
+</script>
+</body>
+</html>

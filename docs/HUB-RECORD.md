@@ -64,7 +64,7 @@ Checks before pushing (in a clone):
   the clip, keeps at most 4 decoded packs in memory, rate is locked to 1.0. A missing line, pack or any error → the
   tablet's en-US voice. While a word is spoken, speech.ts sends `ua-speech`, so game music ducks and interface
   sounds wait (pronunciation is never interrupted).
-- **Pages outside React** (e.g. `public/windowtown/index.html`, `public/txrush/`, `public/sentmachine/`) read the same `../voice/index.json` and packs with a
+- **Pages outside React** (e.g. `public/windowtown/index.html`, `public/txrush/`, `public/sentmachine/`, `public/clayk/`) read the same `../voice/index.json` and packs with a
   small copy of the player (same `vkey`, same 80/200 ms padding), tablet voice for anything missing.
 
 ### 3.2 Making new voice lines (the whole route, as done for Window Town on 6 Dec 2026)
@@ -100,7 +100,7 @@ Checks before pushing (in a clone):
   version and every voice fix is listed in `VOICE-PRONUNCIATION.md` → **Voice fix log** — add a line there for each fix.
 - Game pages outside React (Pillowfort games, Window Town) use small copies of the player; since 7 Dec they read
   `trims.json` too. Change all copies together: `tools/*/src/hubvoice.ts` (shared source), `tools/paperboat/src/audio.ts`,
-  `public/windowtown/index.html`, `public/txrush/index.html`, `public/sentmachine/index.html`.
+  `public/windowtown/index.html`, `public/txrush/index.html`, `public/sentmachine/index.html`, `public/clayk/index.html`.
 
 ### 3.4 Sound effects and music
 - `src/arcade/lib/sfx.ts`: interface + learning sounds, teacher switch 🎻 Classic (default) / ✨ Premium (soft keys,
@@ -1565,3 +1565,8 @@ _1201 changes from 2026-10-16 to 2026-12-06. Each line = commit id + its title; 
 - Students only see open units; locked units drop out of a saved mix. With nothing ticked, the whole grade is used. While a game is open, a small tag shows the units (e.g. "Unit 3 + Unit 5").
 - The teacher card uses the same picker and shows "These units" counts. A mixed set's 🔗 Share link opens the Grade Mix page.
 - Tests: src/arcade/games/funzonemix.test.tsx.
+
+## Dec 2026 — 🍔 Clay Kitchen: Order Up! (Fun Zone game 27)
+- 8 Dec: `public/clayk/index.html`, stop-motion claymation English diner game in a warm-melancholic plasticine style (browns, mustard, dusty teal, cream; 3-frame 8 fps clay boil, fingerprints, gentle WebAudio music box). Five original clay customers (tired salaryman, grandma, kid in school hat, tanuki, robot) waddle in and order food aloud via `hubSay` (Hub Kokoro voice with tablet fallback).
+- Gameplay: pinch hand-sculpted clay foods (14 items: hamburger, fries, pizza, onigiri, ramen, curry, ice cream, cake, orange juice, milk, tea, apple, banana, salad) out of counter jars onto the tray and ring the clay bell (or press Space/Enter). 5 levels (6 customers each): 1 food → 2 foods → numbers (`two`/`three`) → `How much is it?` with ¥100/¥10 clay coins & price cards → listening-only (tap 👂 twice to peek). Wrong trays give a friendly hint; no one fails.
+- Hub wiring & voice: `ClayKitchenFZ` in `funzone.tsx` filters `itemsForScope(gid, dsc)` to matching clay foods via `hashFor` (falls back to built-in menu when < 6 match), `FUN_GAME_COUNT = 27`, `'clayk'` in `OWN_MUSIC`, registry search entry (ねんど/レストラン/注文), Colab voice batch `scripts/colab/voice-batches/clayk.tsv` (180 lines), optional painted backdrop slot `public/clayk/art/diner.webp` (with drawn fallback), and tests in `src/arcade/games/clayk/clayk.test.ts`.
