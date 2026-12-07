@@ -222,35 +222,20 @@ export class RiverScene extends Phaser.Scene {
     this.mechanicalAnimator = new MechanicalObjectAnimator(this);
     this.mechanicalAnimator.build();
 
-    // 5. Subtle breathing lantern halos (the 3D wooden lanterns are sculpted & lit in banks_3d.webp!)
-    for (const pos of LANDMARKS.bankLanterns) {
-      const glow = this.add
-        .image(pos.x, pos.y - 26, 'soft_glow')
-        .setDepth(isoDepth(pos.y, 0.75))
-        .setScale(0.36)
-        .setBlendMode(Phaser.BlendModes.ADD)
-        .setAlpha(0.18);
-      this.bankLanternGlows.push(glow);
-    }
+    // 5. No competing glowing bulbs along the banks — the Hero Stone Lantern at (760, 236)
+    // is the ONE unmistakable glowing lantern on land!
 
     // 6. Unified Blender Cycles 3D Isometric Japanese River Landmarks (1:1 world pixel alignment)
     // Wooden Dock (Start & Home)
     const dock = this.add
       .image(LANDMARKS.dock.x, LANDMARKS.dock.y - 18, 'dock_3d')
       .setDepth(isoDepth(LANDMARKS.dock.y, 0.4));
-    const dockGlow = this.add
-      .image(LANDMARKS.dock.x + 56, LANDMARKS.dock.y - 54, 'soft_glow')
-      .setDepth(isoDepth(LANDMARKS.dock.y, 0.6))
-      .setScale(0.32)
-      .setBlendMode(Phaser.BlendModes.ADD)
-      .setAlpha(0.18);
-    this.bankLanternGlows.push(dockGlow);
     void dock;
 
-    // Frog on blooming 3D pink lotus lily pad
+    // Frog on blooming 3D pink lotus lily pad (bold & prominent!)
     this.frogSprite = this.add
-      .image(LANDMARKS.frog.x, LANDMARKS.frog.y - 8, 'frog_lotus_3d')
-      .setDepth(isoDepth(LANDMARKS.frog.y, 0.45));
+      .image(LANDMARKS.frog.x, LANDMARKS.frog.y - 10, 'frog_lotus_3d')
+      .setDepth(isoDepth(LANDMARKS.frog.y, 0.55));
 
     // Orange Koi Fish (animated spritesheet)
     const koiStart = sampleKoiPosition(0);
@@ -271,14 +256,14 @@ export class RiverScene extends Phaser.Scene {
 
     // Carved 3D Stone Lantern (Toro) on north cliff promontory (brightens dramatically during "lantern" mission!)
     this.stoneLanternGlow = this.add
-      .image(LANDMARKS.stoneLantern.x, LANDMARKS.stoneLantern.y - 26, 'soft_glow')
+      .image(LANDMARKS.stoneLantern.x, LANDMARKS.stoneLantern.y - 34, 'soft_glow')
       .setDepth(isoDepth(LANDMARKS.stoneLantern.y, 0.85))
-      .setScale(0.65)
+      .setScale(0.82)
       .setBlendMode(Phaser.BlendModes.ADD)
-      .setAlpha(0.32);
+      .setAlpha(0.45);
 
     this.add
-      .image(LANDMARKS.stoneLantern.x, LANDMARKS.stoneLantern.y - 42, 'stone_lantern_3d')
+      .image(LANDMARKS.stoneLantern.x, LANDMARKS.stoneLantern.y - 46, 'stone_lantern_3d')
       .setDepth(isoDepth(LANDMARKS.stoneLantern.y, 0.7));
 
     // 7. Hero 3D Candle-Lit Origami Paper Boat
@@ -501,11 +486,15 @@ export class RiverScene extends Phaser.Scene {
       .setRotation(this.koi.angle)
       .setDepth(isoDepth(this.koi.y, 0.3));
 
-    // 2. Frog gently bobbing on its blooming lotus pad
+    // 2. Frog gently bobbing on its blooming lotus pad (hops happily when "Stop by the frog" is active!)
+    const isFrogMission = this.screen === 'playing' && this.activeStep === 'stop_frog';
+    const frogHop = isFrogMission ? Math.abs(Math.sin(this.elapsedTime * 5.2)) * 10 : 0;
+    const frogPulse = isFrogMission ? 1.06 + Math.sin(this.elapsedTime * 5.2) * 0.05 : 1.0;
     this.frogSprite.setPosition(
-      LANDMARKS.frog.x + Math.sin(this.elapsedTime * 1.1) * 2.2,
-      LANDMARKS.frog.y + Math.cos(this.elapsedTime * 1.4) * 1.8
+      LANDMARKS.frog.x + Math.sin(this.elapsedTime * 1.1) * 2.0,
+      LANDMARKS.frog.y - 10 + Math.cos(this.elapsedTime * 1.4) * 1.6 - frogHop
     );
+    this.frogSprite.setScale(frogPulse);
     this.frogSprite.setRotation(Math.sin(this.elapsedTime * 0.8) * 0.05);
 
     // 3. Flicker riverside lanterns softly (gentle warm pulse over Cycles-baked lantern glow)

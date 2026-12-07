@@ -359,12 +359,9 @@ export class MechanicalObjectAnimator {
       -0.6 + Math.sin(elapsed * 2.8) * 0.28 + (this.boostTimer > 0 ? 0.95 : 0);
     this.gaugeNeedle.setRotation(needleTarget);
 
-    // 3. Indicator lamps flicker & brighten on celebration
-    const lampPulse = 0.18 + Math.sin(elapsed * 3.4) * 0.06 + (this.boostTimer > 0 ? 0.22 : 0);
-    this.pumpLampGlow.setAlpha(Math.min(0.55, lampPulse));
-    this.pumpLampGlow.setScale(this.boostTimer > 0 ? 0.45 : 0.30);
-
-    this.sluiceLampGlow.setAlpha(Math.min(0.45, 0.16 + missionProgressRatio * 0.18 + Math.sin(elapsed * 2.6) * 0.05));
+    // 3. Keep mechanical stations subtle (no competing glowing bulbs — only subtle warm celebration glint!)
+    this.pumpLampGlow.setAlpha(this.boostTimer > 0 ? 0.35 : 0.0);
+    this.sluiceLampGlow.setAlpha(this.boostTimer > 0 ? 0.30 : 0.0);
     // Sluice gate opens gently as voyage progresses
     this.sluiceGateBar.setY(this.sluiceY - 12 - missionProgressRatio * 10);
 

@@ -386,16 +386,13 @@ export class WaterRenderer {
       g.strokeEllipse(rk.x, rk.y + 10, (rk.radius + 8 + foamPulse * 3) * 2, (rk.radius * 0.58 + 5 + foamPulse * 2) * 2);
     }
 
-    // 2. Shimmering golden lantern water-reflection ribbons under riverside lanterns
-    for (let i = 0; i < LANDMARKS.bankLanterns.length; i++) {
-      const lp = LANDMARKS.bankLanterns[i];
-      const ry = lp.y < 500 ? lp.y + 42 : lp.y - 34;
-      for (let k = 0; k < 3; k++) {
-        const sway = Math.sin(elapsed * 2.6 + i * 1.4 + k * 1.2) * 5;
-        const rw = (22 - k * 5) * (0.85 + 0.15 * Math.sin(elapsed * 3.1 + k));
-        g.fillStyle(0xffda7b, 0.24 - k * 0.05);
-        g.fillEllipse(lp.x + sway, ry + k * 7, rw, 3.6);
-      }
+    // 2. Shimmering golden water-reflection ribbons ONLY under the Hero Stone Lantern
+    const ltPos = LANDMARKS.stoneLantern;
+    for (let k = 0; k < 4; k++) {
+      const sway = Math.sin(elapsed * 2.6 + k * 1.1) * 6;
+      const rw = (36 - k * 6) * (0.88 + 0.14 * Math.sin(elapsed * 3.1 + k));
+      g.fillStyle(0xffda7b, 0.36 - k * 0.06);
+      g.fillEllipse(ltPos.x + sway, ltPos.y + 46 + k * 8, rw, 4.5);
     }
 
     // 3. Twinkling moonlight sparkles on the aquamarine river
@@ -457,15 +454,21 @@ export class WaterRenderer {
       const lt = LANDMARKS.stoneLantern;
       const pulse = (elapsed * 0.85) % 1;
       const pulse2 = (elapsed * 0.85 + 0.5) % 1;
-      // Brighten warm golden water reflection pool beneath the Stone Lantern
       this.lanternPoolGlow
-        .setScale(1.75 + Math.sin(elapsed * 4.5) * 0.25, 1.0 + Math.sin(elapsed * 4.5) * 0.14)
-        .setAlpha(0.68 + Math.sin(elapsed * 5.2) * 0.18);
-      // Two expanding golden target rings on the water right in front of the Stone Lantern
-      g.lineStyle(3.8, 0xffe07d, (1 - pulse) * 0.88);
+        .setScale(1.85 + Math.sin(elapsed * 4.5) * 0.28, 1.05 + Math.sin(elapsed * 4.5) * 0.16)
+        .setAlpha(0.74 + Math.sin(elapsed * 5.2) * 0.18);
+      g.lineStyle(4.2, 0xffe07d, (1 - pulse) * 0.92);
       g.strokeEllipse(lt.targetX, lt.targetY, (28 + pulse * 68) * 2, (18 + pulse * 44) * 2);
-      g.lineStyle(2.6, 0xfff4bd, (1 - pulse2) * 0.72);
+      g.lineStyle(2.8, 0xfff4bd, (1 - pulse2) * 0.78);
       g.strokeEllipse(lt.targetX, lt.targetY, (28 + pulse2 * 68) * 2, (18 + pulse2 * 44) * 2);
+    } else if (screen === 'playing' && activeStep === 'stop_frog') {
+      const f = LANDMARKS.frog;
+      const pulse = (elapsed * 0.9) % 1;
+      const pulse2 = (elapsed * 0.9 + 0.5) % 1;
+      g.lineStyle(4.2, 0xb8ff7a, (1 - pulse) * 0.90);
+      g.strokeEllipse(f.x, f.y, (38 + pulse * 64) * 2, (24 + pulse * 42) * 2);
+      g.lineStyle(2.8, 0xfff4bd, (1 - pulse2) * 0.75);
+      g.strokeEllipse(f.x, f.y, (38 + pulse2 * 64) * 2, (24 + pulse2 * 42) * 2);
     }
 
     if (screen === 'playing' && missionProgress > 0.02) {

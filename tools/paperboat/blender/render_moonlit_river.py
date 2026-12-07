@@ -904,10 +904,8 @@ def build_banks_layer(col, col_lights, mats):
             mats["boulder"],
         )
 
-    # 8 Warm Riverside Lanterns casting real Cycles light onto the banks & water!
-    for idx, (lx, ly) in enumerate(LANDMARKS["bank_lanterns"]):
-        z = 0.66 if ly < 500 else 0.56
-        add_mini_bank_lantern(col, col_lights, f"BankLantern_{idx}", world_to_blender(lx, ly, z), mats["dark_wood"], mats["lantern_glow"])
+    # Keep north/south banks peaceful and natural — NO competing glowing bulbs on land
+    # so the Hero Stone Lantern at (760, 236) is the ONE unmistakable glowing lantern!
 
 
 def build_central_island(col, mats):
@@ -1174,47 +1172,48 @@ def build_wooden_dock(col, col_lights, mats):
 
 
 def build_stone_lantern(col, col_lights, mats):
+    """Hero Japanese Stone Lantern (Toro) — scaled up 1.35x with unmistakable glowing golden firebox."""
     base = world_to_blender(*LANDMARKS["stone_lantern"], 0.55)
     # Carved stone pedestal & pillar
-    bpy.ops.mesh.primitive_cylinder_add(vertices=6, radius=0.28, depth=0.16)
+    bpy.ops.mesh.primitive_cylinder_add(vertices=6, radius=0.36, depth=0.20)
     p1 = bpy.context.active_object
     p1.name = "ToroBase"
-    p1.location = base + Vector((0, 0, 0.08))
+    p1.location = base + Vector((0, 0, 0.10))
     p1.data.materials.append(mats["cliff"])
     link_obj(p1, col)
 
-    bpy.ops.mesh.primitive_cylinder_add(vertices=6, radius=0.13, depth=0.42)
+    bpy.ops.mesh.primitive_cylinder_add(vertices=6, radius=0.17, depth=0.48)
     p2 = bpy.context.active_object
     p2.name = "ToroShaft"
-    p2.location = base + Vector((0, 0, 0.34))
+    p2.location = base + Vector((0, 0, 0.40))
     p2.data.materials.append(mats["cliff"])
     link_obj(p2, col)
 
-    # Glowing warm firebox chamber (wider & clearly visible beneath pagoda eaves!)
-    bpy.ops.mesh.primitive_cylinder_add(vertices=6, radius=0.24, depth=0.32)
+    # Glowing warm golden-amber firebox chamber (unmistakable hero lantern!)
+    bpy.ops.mesh.primitive_cylinder_add(vertices=6, radius=0.32, depth=0.42)
     box = bpy.context.active_object
     box.name = "ToroFirebox"
-    box.location = base + Vector((0, 0, 0.66))
+    box.location = base + Vector((0, 0, 0.80))
     box.data.materials.append(mats["lantern_glow"])
     link_obj(box, col)
 
-    # Compact curved pagoda stone roof cap + lotus finial so golden firebox shines out!
-    bpy.ops.mesh.primitive_cone_add(vertices=6, radius1=0.34, radius2=0.06, depth=0.20)
+    # Wide traditional pagoda stone roof cap + lotus finial
+    bpy.ops.mesh.primitive_cone_add(vertices=6, radius1=0.48, radius2=0.08, depth=0.24)
     roof = bpy.context.active_object
     roof.name = "ToroRoof"
-    roof.location = base + Vector((0, 0, 0.92))
+    roof.location = base + Vector((0, 0, 1.12))
     roof.data.materials.append(mats["cliff"])
     link_obj(roof, col)
-    add_bevel(roof, width=0.02, segments=1)
+    add_bevel(roof, width=0.025, segments=1)
 
-    bpy.ops.mesh.primitive_uv_sphere_add(segments=10, ring_count=8, radius=0.07)
+    bpy.ops.mesh.primitive_uv_sphere_add(segments=10, ring_count=8, radius=0.095)
     fin = bpy.context.active_object
     fin.name = "ToroFinial"
-    fin.location = base + Vector((0, 0, 1.06))
+    fin.location = base + Vector((0, 0, 1.28))
     fin.data.materials.append(mats["cliff"])
     link_obj(fin, col)
 
-    add_warm_lantern_light(col_lights, "StoneLanternLight", base + Vector((0, 0, 0.72)), energy=62.0, radius=0.30)
+    add_warm_lantern_light(col_lights, "StoneLanternLight", base + Vector((0, 0, 0.84)), energy=85.0, radius=0.36)
 
 
 def build_river_rocks(col, mats):
@@ -1269,30 +1268,68 @@ def build_frog_and_lotus(col, mats):
     core.data.materials.append(mats["flower_gold"])
     link_obj(core, col)
 
-    # Cute stylized round Ghibli green frog sitting on lily pad!
-    fpos = base + Vector((-0.08, -0.04, 0.14))
-    bpy.ops.mesh.primitive_uv_sphere_add(segments=14, ring_count=10, radius=0.16)
+    # Cute, unmistakable stylized Ghibli frog sitting prominently on the lily pad!
+    fpos = base + Vector((-0.06, -0.02, 0.22))
+    bpy.ops.mesh.primitive_uv_sphere_add(segments=16, ring_count=12, radius=0.25)
     body = bpy.context.active_object
     body.name = "FrogBody"
-    body.scale = (1.15, 0.95, 0.78)
+    body.scale = (1.18, 1.02, 0.84)
     body.location = fpos
-    body.data.materials.append(mats["foliage_bright"])
+    body.data.materials.append(mats["frog_lime"])
     link_obj(body, col)
     set_smooth(body)
 
+    # Cute creamy belly / chin
+    bpy.ops.mesh.primitive_uv_sphere_add(segments=12, ring_count=8, radius=0.16)
+    belly = bpy.context.active_object
+    belly.name = "FrogBelly"
+    belly.location = fpos + Vector((0.12, 0.0, -0.04))
+    belly.data.materials.append(mats["flower_cream"])
+    link_obj(belly, col)
+    set_smooth(belly)
+
+    # Big cute cartoon eyes + rosy pink cheeks so students spot the frog immediately!
     for s in [-1, 1]:
-        bpy.ops.mesh.primitive_uv_sphere_add(segments=10, ring_count=8, radius=0.055)
+        # Eye bump
+        bpy.ops.mesh.primitive_uv_sphere_add(segments=12, ring_count=8, radius=0.105)
+        eyeb = bpy.context.active_object
+        eyeb.name = f"FrogEyeBump_{s}"
+        eyeb.location = fpos + Vector((0.10, s * 0.13, 0.19))
+        eyeb.data.materials.append(mats["frog_lime"])
+        link_obj(eyeb, col)
+        set_smooth(eyeb)
+
+        bpy.ops.mesh.primitive_uv_sphere_add(segments=10, ring_count=8, radius=0.082)
         eye = bpy.context.active_object
         eye.name = f"FrogEye_{s}"
-        eye.location = fpos + Vector((0.09, s * 0.08, 0.12))
+        eye.location = fpos + Vector((0.15, s * 0.13, 0.21))
         eye.data.materials.append(mats["flower_cream"])
         link_obj(eye, col)
-        bpy.ops.mesh.primitive_uv_sphere_add(segments=8, ring_count=6, radius=0.03)
+
+        bpy.ops.mesh.primitive_uv_sphere_add(segments=8, ring_count=6, radius=0.046)
         pup = bpy.context.active_object
         pup.name = f"FrogPupil_{s}"
-        pup.location = fpos + Vector((0.12, s * 0.085, 0.13))
+        pup.location = fpos + Vector((0.20, s * 0.135, 0.22))
         pup.data.materials.append(mats["dark_iron"])
         link_obj(pup, col)
+
+        # Rosy pink cheek dot
+        bpy.ops.mesh.primitive_uv_sphere_add(segments=8, ring_count=6, radius=0.045)
+        cheek = bpy.context.active_object
+        cheek.name = f"FrogCheek_{s}"
+        cheek.location = fpos + Vector((0.16, s * 0.17, 0.04))
+        cheek.data.materials.append(mats["flower_pink"])
+        link_obj(cheek, col)
+
+        # Little back frog legs tucked on the lily pad
+        bpy.ops.mesh.primitive_uv_sphere_add(segments=10, ring_count=8, radius=0.12)
+        leg = bpy.context.active_object
+        leg.name = f"FrogLeg_{s}"
+        leg.scale = (1.1, 0.65, 0.6)
+        leg.location = fpos + Vector((-0.14, s * 0.20, -0.08))
+        leg.data.materials.append(mats["frog_lime"])
+        link_obj(leg, col)
+        set_smooth(leg)
 
 
 def build_mechanical_pump(col, col_wheel, col_lights, mats):
@@ -1338,15 +1375,14 @@ def build_mechanical_pump(col, col_wheel, col_lights, mats):
         link_obj(band, col)
         set_smooth(band)
 
-    # Warm glowing glass lantern beacon on top
-    bpy.ops.mesh.primitive_uv_sphere_add(segments=12, ring_count=8, radius=0.10)
+    # Soft brass cap on top of boiler (no competing white glowing bulb!)
+    bpy.ops.mesh.primitive_uv_sphere_add(segments=12, ring_count=8, radius=0.09)
     lamp = bpy.context.active_object
     lamp.name = "PumpLamp"
-    lamp.location = base + Vector((-0.14, 0.02, 0.78))
-    lamp.data.materials.append(mats["lantern_glow"])
+    lamp.location = base + Vector((-0.14, 0.02, 0.74))
+    lamp.data.materials.append(mats["brass"])
     link_obj(lamp, col)
     set_smooth(lamp)
-    add_warm_lantern_light(col_lights, "PumpLampLight", base + Vector((-0.14, 0.02, 0.84)), energy=30.0, radius=0.2)
 
     # Brushed-steel pipe + cobalt-blue valve collar leading toward water wheel
     bpy.ops.mesh.primitive_cylinder_add(vertices=12, radius=0.06, depth=0.44)
@@ -1438,13 +1474,12 @@ def build_mechanical_sluice(col, col_lights, mats):
     wh.data.materials.append(mats["cobalt"])
     link_obj(wh, col)
 
-    bpy.ops.mesh.primitive_uv_sphere_add(segments=12, ring_count=8, radius=0.095)
+    bpy.ops.mesh.primitive_uv_sphere_add(segments=12, ring_count=8, radius=0.085)
     lamp = bpy.context.active_object
     lamp.name = "SluiceBeacon"
-    lamp.location = base + Vector((0.0, 0.0, 0.84))
-    lamp.data.materials.append(mats["lantern_glow"])
+    lamp.location = base + Vector((0.0, 0.0, 0.82))
+    lamp.data.materials.append(mats["brass"])
     link_obj(lamp, col)
-    add_warm_lantern_light(col_lights, "SluiceLampLight", base + Vector((0.0, 0.0, 0.88)), energy=26.0, radius=0.2)
 
 
 def build_paper_boat(col, col_lights, mats):
@@ -1587,6 +1622,7 @@ def main():
         "foliage_dark": make_simple_pbr("Mat_FoliageDark", (0.04, 0.22, 0.08, 1.0), roughness=0.76, bump_strength=0.18),
         "foliage_mid": make_simple_pbr("Mat_FoliageMid", (0.09, 0.38, 0.11, 1.0), roughness=0.72, bump_strength=0.16),
         "foliage_bright": make_simple_pbr("Mat_FoliageBright", (0.20, 0.56, 0.14, 1.0), roughness=0.68, bump_strength=0.14),
+        "frog_lime": make_simple_pbr("Mat_FrogLime", (0.42, 0.84, 0.16, 1.0), roughness=0.38, emission=(0.35, 0.72, 0.12, 1.0), emission_strength=0.16, bump_strength=0.04),
         "flower_cream": make_simple_pbr("Mat_FlowerCream", (1.0, 0.96, 0.82, 1.0), roughness=0.55, emission=(1.0, 0.95, 0.78, 1.0), emission_strength=0.15),
         "flower_pink": make_simple_pbr("Mat_FlowerPink", (0.98, 0.46, 0.62, 1.0), roughness=0.52, emission=(1.0, 0.55, 0.68, 1.0), emission_strength=0.18),
         "flower_gold": make_simple_pbr("Mat_FlowerGold", (1.0, 0.78, 0.20, 1.0), roughness=0.48, emission=(1.0, 0.8, 0.25, 1.0), emission_strength=0.22),
@@ -1615,6 +1651,21 @@ def main():
         set_collections_visibility(all_cols)
         scene.render.filepath = os.path.join(OUT_DIR, "test_frame_composite.png")
         bpy.ops.render.render(write_still=True)
+
+    if MODE == "fix_clarity":
+        # Fast targeted re-render of ONLY the 6 updated assets (no competing bank bulbs + bold Hero Frog & Stone Lantern!)
+        set_collections_visibility({"Lights", "Banks"})
+        scene.render.filepath = os.path.join(OUT_DIR, "banks_3d.png")
+        bpy.ops.render.render(write_still=True)
+
+        sprites = [
+            ("stone_lantern_3d.png", LANDMARKS["stone_lantern"][0], LANDMARKS["stone_lantern"][1] - 46, 180, 210, {"Lights", "StoneLantern"}),
+            ("frog_lotus_3d.png", LANDMARKS["frog"][0], LANDMARKS["frog"][1] - 10, 180, 170, {"Lights", "Frog"}),
+            ("mech_pump_3d.png", LANDMARKS["pump"][0], LANDMARKS["pump"][1] - 32, 180, 180, {"Lights", "MechPump"}),
+            ("mech_sluice_3d.png", LANDMARKS["sluice"][0], LANDMARKS["sluice"][1] - 34, 170, 180, {"Lights", "MechSluice"}),
+        ]
+        for fname, cx, cy, w, h, vis in sprites:
+            render_cropped_sprite(scene, cam_obj, os.path.join(OUT_DIR, fname), cx, cy, w, h, vis, samples=SAMPLES)
 
     if MODE in ("layers", "all"):
         # Full-scene transparent water base (1600x900) WITH real Cycles cast shadows & reflections
