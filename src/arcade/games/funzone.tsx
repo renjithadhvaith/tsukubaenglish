@@ -92,7 +92,7 @@ function FramedGame({ title, dir, bg, emoji, hash = '' }: { title: string; dir: 
   return <div className="fz-wt" ref={box} style={fixed
     ? { position: 'fixed', inset: 0, zIndex: 9999, background: bg, width: '100vw', height: '100dvh' }
     : { position: 'relative', width: '100%', aspectRatio: '16 / 10', maxHeight: '82vh', borderRadius: 14, overflow: 'hidden', background: bg }}>
-    <iframe key={src} title={title} src={src} allow="autoplay; fullscreen" style={{ border: 0, width: '100%', height: '100%', display: 'block', touchAction: 'none' }} />
+    <iframe key={src} title={title} src={src} allow="autoplay; fullscreen; microphone" style={{ border: 0, width: '100%', height: '100%', display: 'block', touchAction: 'none' }} />
     {fixed
       ? <button className="u-btn" onClick={close} style={{ position: 'absolute', left: 8, bottom: 8, padding: '4px 10px', opacity: 0.8 }} aria-label="Close">✕</button>
       : <button className="u-btn" onClick={goFull} style={{ position: 'absolute', right: 10, bottom: 10 }} aria-label="Full screen">⛶ Full screen</button>}
@@ -106,6 +106,18 @@ function SnowballFZ({ sents = [] }: { sents?: string[] }) {
 }
 const FoodStallFZ = () => <FramedGame title="Tsunagi's Wobbly Food Stall" dir="foodstall" bg="#261830" emoji="🏮" />;
 const FirefliesFZ = () => <FramedGame title="Firefly Rice Fields" dir="fireflies" bg="#091326" emoji="🌾" />;
+/* 🚆 Tsukuba Express Rush (Dec 2026): read one of three words aloud and the train switches to that track; it gets the
+   picked grade's / unit's WORDS (items) in the #s=… hash, short words and phrases only */
+function TxRushFZ({ items = [] }: { items?: { w: string }[] }) {
+  const key = items.map(i => i.w).join('\n');
+  const hash = useMemo(() => {
+    const seen = new Set<string>();
+    const ws = (key ? key.split('\n') : []).map(w => w.trim()).filter(w => /^[A-Za-z][A-Za-z' .-]*$/.test(w) && w.length <= 18 && w.split(' ').length <= 3 && !seen.has(w.toLowerCase()) && (seen.add(w.toLowerCase()), true));
+    for (let i = ws.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [ws[i], ws[j]] = [ws[j]!, ws[i]!]; }
+    return ws.length >= 6 ? hashFor(ws.slice(0, 45)) : '';
+  }, [key]);
+  return <FramedGame title="Tsukuba Express Rush" dir="txrush" bg="#5aa9e6" emoji="🚆" hash={hash} />;
+}
 const TaikoTrainFZ = () => <FramedGame title="Taiko Festival Train" dir="taikotrain" bg="#1b1033" emoji="🥁" />;
 function MoonlightFZ({ sents = [] }: { sents?: string[] }) {
   const key = sents.join("\n"); const hash = useMemo(() => hashFor(surfData(key ? key.split("\n") : [])), [key]);
@@ -1237,6 +1249,7 @@ function FireflyMaze({ hooks }: { hooks: Hooks }) {
 
 export const FUN_GAMES: Record<string, { name: string; emoji: string; desc: string; C: (p: { hooks: Hooks }) => any }> = {
   radar: { name: 'Blunder Radar', emoji: '🛡️', desc: '🆕 Play Chess: Train Your Blunder Radar! Review YOUR chess.com / Lichess game and check threats before every move.', C: BlunderRadarFZ },
+  txrush: { name: 'Tsukuba Express Rush', emoji: '🚆', desc: '🆕 Read a word out loud and the train switches to that track! Hard words = ⚡ NITRO. Ride from Tsukuba to Akihabara before the timetable train.', C: TxRushFZ },
   moonlight: { name: 'Moonlight Encore', emoji: '🎸', desc: '🆕 A musical journey through a moonlit sky garden! Cosmic creatures sing a line; play your crystal guitar on the BIG (stressed) beats to open the path to the Melody Castle.', C: MoonlightFZ },
   fireflies: { name: 'Firefly Rice Fields', emoji: '🌾', desc: '🆕 Summer night in the rice fields. Listen: light or right? boat or vote? Catch the firefly with the word you hear!', C: FirefliesFZ },
   taikotrain: { name: 'Taiko Festival Train', emoji: '🥁', desc: '🆕 Words that join ride together! Hit the taiko drum when two words link (Check‿it‿out!), and leave them apart when they don\'t.', C: TaikoTrainFZ },
@@ -1263,7 +1276,7 @@ export const FUN_GAMES: Record<string, { name: string; emoji: string; desc: stri
 };
 
 registerFunGames(FUN_GAMES);
-const FUN_JA: Record<string, string> = { moonlight: '月夜の空の庭を旅する音楽アドベンチャー！ふしぎな生きものが英語を歌うよ。強く言う音（大きな丸）でギターを鳴らして、道をひらこう。最後はメロディのお城でコンサート！', fireflies: '夏の夜の田んぼ。「light」？「right」？聞こえた単語のホタルをつかまえよう。L/R、B/V、S/TH など日本人が苦手な音を耳で覚えよう！', taikotrain: 'お祭りの汽車！単語が車両になってやってくるよ。音がつながる所（Check it out → チェキラウ）で太鼓をドン！つながらない所はそのまま。', surf: '文が波になるよ！強く言う音節は大きな波。まず聞いて、大きな波のてっぺんでタップ。英語の強弱リズムを体で覚えよう。', foodstall: 'お祭りの屋台！忍者どうぶつの注文「I\'d like two takoyaki, please.」を聞いて、食べ物をぐらぐらトレーにのせよう。のせすぎると落ちちゃう！', snowball: '雪だまをころがして、英語のチャンクを正しい順番に集めよう。文ができたら雪だるまに！', paperboat: '夜の川で紙の船をうごかそう。水をスワイプして流れを作るよ。「Turn left.」「Go straight.」「Go under the bridge.」英語の道あんないを聞いて、その通りに！', windowtown: '雪の夜の町。まどにかげが見えるよ。「What is he doing?」当てたら、しょうじが開く！', radar: '自分のチェスの対局をふりかえろう。指す前にチェック・駒取り・狙い・守られていない駒を確認！', monkey: '3レベルの筑波山ジャングル脱出！ツルでスイング、バナナシールド、ボスチェイス！', catapult: '問題に答えて、鳥を飛ばしてブロックをたおそう！', slicer: '正しい答えのフルーツを切ろう。ばくだんはダメ！', checkmate: '問題に答えると、1手詰めのチェスパズルが開くよ。', wave: 'おすと上、はなすと下。正しい答えの門を通ろう！', skyfour: '正解するとコマを落とせる。4つ並べたら勝ち！', reels: 'スピンして、正解でコインゲット！', turtles: '正しい答えのカメを浜に着く前にタップ！', lily: '正しい答えのハスの葉にジャンプして川をわたろう！', swapsquad: 'なかまを交代しながら⭐をめざすパズル。答えるとレベルが開くよ！', firefly: '暗いめいろの中のホタル。光る出口をさがそう。🪖でかげから身を守れるよ！', paint: 'ロボットより先にボードをピンクにぬろう！❓に正解するとペイントばくだん！', snowfort: '雪だるまをすばやくタップ！ペンギンには当てないで。問題に答えると雪玉がふえるよ。', blockquest: 'ほって、つんで、のぼろう！ほしにとどくか、宝石を3つ見つけよう。❓でスーパーつるはし！', keygrab: 'ツナギが単語を読むよ。キーワードが聞こえたら、だれよりも早く消しゴムをつかもう！' };
+const FUN_JA: Record<string, string> = { txrush: '看板の英語を声に出して読むと、電車がその線路に切りかわるよ！むずかしい単語はニトロでスピードアップ。つくばから秋葉原まで、時刻表の電車より早く着こう！', moonlight: '月夜の空の庭を旅する音楽アドベンチャー！ふしぎな生きものが英語を歌うよ。強く言う音（大きな丸）でギターを鳴らして、道をひらこう。最後はメロディのお城でコンサート！', fireflies: '夏の夜の田んぼ。「light」？「right」？聞こえた単語のホタルをつかまえよう。L/R、B/V、S/TH など日本人が苦手な音を耳で覚えよう！', taikotrain: 'お祭りの汽車！単語が車両になってやってくるよ。音がつながる所（Check it out → チェキラウ）で太鼓をドン！つながらない所はそのまま。', surf: '文が波になるよ！強く言う音節は大きな波。まず聞いて、大きな波のてっぺんでタップ。英語の強弱リズムを体で覚えよう。', foodstall: 'お祭りの屋台！忍者どうぶつの注文「I\'d like two takoyaki, please.」を聞いて、食べ物をぐらぐらトレーにのせよう。のせすぎると落ちちゃう！', snowball: '雪だまをころがして、英語のチャンクを正しい順番に集めよう。文ができたら雪だるまに！', paperboat: '夜の川で紙の船をうごかそう。水をスワイプして流れを作るよ。「Turn left.」「Go straight.」「Go under the bridge.」英語の道あんないを聞いて、その通りに！', windowtown: '雪の夜の町。まどにかげが見えるよ。「What is he doing?」当てたら、しょうじが開く！', radar: '自分のチェスの対局をふりかえろう。指す前にチェック・駒取り・狙い・守られていない駒を確認！', monkey: '3レベルの筑波山ジャングル脱出！ツルでスイング、バナナシールド、ボスチェイス！', catapult: '問題に答えて、鳥を飛ばしてブロックをたおそう！', slicer: '正しい答えのフルーツを切ろう。ばくだんはダメ！', checkmate: '問題に答えると、1手詰めのチェスパズルが開くよ。', wave: 'おすと上、はなすと下。正しい答えの門を通ろう！', skyfour: '正解するとコマを落とせる。4つ並べたら勝ち！', reels: 'スピンして、正解でコインゲット！', turtles: '正しい答えのカメを浜に着く前にタップ！', lily: '正しい答えのハスの葉にジャンプして川をわたろう！', swapsquad: 'なかまを交代しながら⭐をめざすパズル。答えるとレベルが開くよ！', firefly: '暗いめいろの中のホタル。光る出口をさがそう。🪖でかげから身を守れるよ！', paint: 'ロボットより先にボードをピンクにぬろう！❓に正解するとペイントばくだん！', snowfort: '雪だるまをすばやくタップ！ペンギンには当てないで。問題に答えると雪玉がふえるよ。', blockquest: 'ほって、つんで、のぼろう！ほしにとどくか、宝石を3つ見つけよう。❓でスーパーつるはし！', keygrab: 'ツナギが単語を読むよ。キーワードが聞こえたら、だれよりも早く消しゴムをつかもう！' };
 /* ---------- leaderboard (this device) ---------- */
 type Best = { name: string; score: number; date: string };
 const bestKey = (g: string, gid: string) => `fun.best.${g}.${gid}`;
@@ -1273,6 +1286,7 @@ function saveBest(g: string, gid: string, name: string, score: number) { const l
 
 /* 🧑‍🏫 teacher card facts: levels / round length and how many questions each game asks */
 export const FZ_INFO: Record<string, [string, string]> = {
+  txrush: ['4 stations, 15 signal gantries (3 words each: ⚡ hardest, ✓ middle, 🐢 easiest), then stars against the timetable train. Nothing is ever wrong: an unread sign just means no boost.', 'no quiz questions: reading the words aloud IS the English (mic in Chrome / iPad Safari, or tap mode in ⚙️). Uses the grade / unit words picked here'],
   moonlight: ['8 creatures, one sentence each (sing → play back the stressed beats; 2 tries, then the path opens anyway), then a concert at the Melody Castle.', 'no quiz questions: the stress rhythm IS the English. Uses the grade / unit sentences picked here (stress marked by the Hub); built-in list in tools/moonlight/src/sentences.ts'],
   fireflies: ['10 words (every sound pair at least once; fireflies drift faster later), then a firefly light show. A wrong catch just floats away.', 'no quiz questions: hearing the difference IS the English (L/R, B/V, S/TH, SI/SHI, F/H; pairs in tools/fireflies/src/data/wordPairs.ts)'],
   taikotrain: ['10 phrases from 22 (a new mix each game, the beat gets faster), then a parade with fireworks. A wrong hit just wobbles the car.', 'no quiz questions: linking IS the English (consonant + vowel join: Check‿it‿out; phrases in tools/taikotrain/src/data/phrases.ts)'],
@@ -1373,7 +1387,7 @@ export function FunZone({ startOpen = false, startGame = null, onClose }: { star
       {G && <><GameMusic game={game!} tab="Fun" /><FzTeacher id={game!} gid={gid} uid="" scope={sc} setScope={setScope} units={fzUnits} /></>}
       <DemoRibbon />
       {!G && <div className="fz-list">{Object.entries(FUN_GAMES).map(([id, x]) => <button key={id} className="fz-pick" onClick={() => { setGame(id); setResult(null); setRunKey(k => k + 1); }}><span className="fz-emo">{x.emoji}</span><b>{x.name}</b><span className="u-small">{x.desc}</span><span className="u-small" lang="ja">{FUN_JA[id]}</span><span className="u-small">🏆 best: {bestOf(id, gid)[0] ? `${bestOf(id, gid)[0].score} (${bestOf(id, gid)[0].name})` : '—'}</span></button>)}</div>}
-      {G && !result && (bank.ok ? <G.C key={runKey} hooks={hooks} grade={+gid.slice(1)} {...(game === 'keygrab' ? { items: sc === 'grade' ? gradeItems(gid) : unitItemsFor(gid, sc), sents: sc === 'grade' ? gradeSents(gid) : unitSentsFor(gid, sc) } : {})} {...(game === 'snowball' || game === 'surf' || game === 'moonlight' ? { sents: sc === 'grade' ? allSentsFor(gid) : unitSentsFor(gid, sc) } : {})} /> : <p className="u-msg">Not enough words for this grade yet.</p>)}
+      {G && !result && (bank.ok ? <G.C key={runKey} hooks={hooks} grade={+gid.slice(1)} {...(game === 'keygrab' ? { items: sc === 'grade' ? gradeItems(gid) : unitItemsFor(gid, sc), sents: sc === 'grade' ? gradeSents(gid) : unitSentsFor(gid, sc) } : {})} {...(game === 'txrush' ? { items: sc === 'grade' ? gradeItems(gid) : unitItemsFor(gid, sc) } : {})} {...(game === 'snowball' || game === 'surf' || game === 'moonlight' ? { sents: sc === 'grade' ? allSentsFor(gid) : unitSentsFor(gid, sc) } : {})} /> : <p className="u-msg">Not enough words for this grade yet.</p>)}
       {G && result && <div className="fz-res"><TsunagiCheer stars={result.a ? (result.c / Math.max(1, result.a) >= 0.9 ? 3 : result.c / Math.max(1, result.a) >= 0.7 ? 2 : result.c ? 1 : 0) : 2} /><p className="act-report">🎉 {G.name}: {result.score} points</p><p>Questions: {result.c} / {result.a} correct. <span lang="ja">（正解数）</span></p>{demo && <p className="u-small">🧪 Demo: this score was not saved.</p>}{!result.saved && !demo && <p className="u-small">✍️ No name, so this score was not saved to Best scores. <span lang="ja">名前がないのでベストスコアには残りません。</span></p>}<div className="u-row"><button className="u-btn u-main" onClick={() => { setResult(null); setRunKey(k => k + 1); }}>🔄 Play again</button></div></div>}
       {G && <div className="fz-top"><h3>🏆 Best scores · {G.name} · {(GRADES.find(x => x[0] === gid) || [])[1]}</h3>{top.length ? <ol>{top.map((t, i) => <li key={i}><b>{t.name}</b> {t.score} <span className="u-small">{t.date}</span></li>)}</ol> : <p className="u-small">No scores yet. Be the first!</p>}<p className="u-small">Scores are kept on this device. Signed-in students’ results also go to the teacher’s statistics. <span lang="ja">スコアはこの端末に保存されます。</span></p>{L.teacher && <div className="u-row left"><button className="u-btn" onClick={() => { if (window.confirm('Delete the best scores for this game and grade?')) { store.set(`fun.best.${game}.${gid}`, []); bump(x => x + 1); } }}>🗑️ Clear these scores</button><button className="u-btn" onClick={() => { if (window.confirm('Delete ALL Fun Zone best scores on this device?')) { Object.keys(FUN_GAMES).forEach(g2 => GRADES.forEach(([g3]) => store.set(`fun.best.${g2}.${g3}`, []))); bump(x => x + 1); } }}>🗑️ Clear all Fun Zone scores</button></div>}</div>}
       {G && !demo && <WeekTop3 game={game!} grade={gid} refresh={topV} />}
