@@ -884,7 +884,9 @@ export class GameScene extends Phaser.Scene {
     // Layer 7: Top purple-violet blossom canopy + top-left/top-right corner framing
     this.canopyScale = Math.min(0.46, (this.viewH * 0.21) / 300);
     this.bgTopCanopy.setPosition(0, -Math.round(14 * this.canopyScale));
-    this.bgTopCanopy.setSize(this.viewW, Math.ceil(512 * this.canopyScale));
+    // Stop 4 texture rows short of the bottom: with hardware REPEAT the last screen row
+    // otherwise samples the canopy's opaque top row and draws a thin line across the sky.
+    this.bgTopCanopy.setSize(this.viewW, Math.floor(508 * this.canopyScale));
     this.bgTopCanopy.setTileScale(this.canopyScale, this.canopyScale);
 
     const wisteriaScale = (isShortPhone ? 0.34 : 0.48) * this.uiScale;
