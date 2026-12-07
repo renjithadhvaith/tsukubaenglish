@@ -53,7 +53,7 @@ Checks before pushing (in a clone):
 ### 3.1 The American voice (the one voice of the app)
 - **Voice**: Kokoro-82M, voice `af_heart` (Apache-2.0), made in Google Colab. Default everywhere, including the
   Fun Zone, with a teacher voice switch (🎙️ American ↔ 📱 tablet voice). The "Mr. Renjith" voice pack was removed in v28.
-- **Files**: `public/voice/index.json` + `public/voice/<pack>-<hash>.mp3` (287 packs, 9,094 lines on 6 Dec 2026),
+- **Files**: `public/voice/index.json` + `public/voice/<pack>-<hash>.mp3` (307 packs, 9,578 lines on 8 Dec 2026),
   `public/voice/trims.json` (ms to skip at the start of a clip: a click left by the carrier word "Next."; made by
   `scripts/voice-trims.py`), `public/voice/phonics/*.mp3` (letter sounds).
 - **index.json**: `{ v, voice, made, packs: [file names], lines: { key: [packIndex, startMs, durMs, words?] } }`;
@@ -64,7 +64,7 @@ Checks before pushing (in a clone):
   the clip, keeps at most 4 decoded packs in memory, rate is locked to 1.0. A missing line, pack or any error → the
   tablet's en-US voice. While a word is spoken, speech.ts sends `ua-speech`, so game music ducks and interface
   sounds wait (pronunciation is never interrupted).
-- **Pages outside React** (e.g. `public/windowtown/index.html`) read the same `../voice/index.json` and packs with a
+- **Pages outside React** (e.g. `public/windowtown/index.html`, `public/txrush/`, `public/sentmachine/`) read the same `../voice/index.json` and packs with a
   small copy of the player (same `vkey`, same 80/200 ms padding), tablet voice for anything missing.
 
 ### 3.2 Making new voice lines (the whole route, as done for Window Town on 6 Dec 2026)
@@ -100,7 +100,7 @@ Checks before pushing (in a clone):
   version and every voice fix is listed in `VOICE-PRONUNCIATION.md` → **Voice fix log** — add a line there for each fix.
 - Game pages outside React (Pillowfort games, Window Town) use small copies of the player; since 7 Dec they read
   `trims.json` too. Change all copies together: `tools/*/src/hubvoice.ts` (shared source), `tools/paperboat/src/audio.ts`,
-  `public/windowtown/index.html`.
+  `public/windowtown/index.html`, `public/txrush/index.html`, `public/sentmachine/index.html`.
 
 ### 3.4 Sound effects and music
 - `src/arcade/lib/sfx.ts`: interface + learning sounds, teacher switch 🎻 Classic (default) / ✨ Premium (soft keys,
@@ -1547,3 +1547,7 @@ _1201 changes from 2026-10-16 to 2026-12-06. Each line = commit id + its title; 
 - 8 Dec: `public/sentmachine/index.html`, claymation word-order game in a handmade stop-motion style (muted sepia/grey, original designs). A lumpy clay machine with big eyes (they follow your finger) rolls in carrying a sentence made of chunk parts. Pull each part off (it stretches on a clay string, then pops and says its chunk), the parts land shuffled on the bench, snap them back in order (wrong place = boing back; after 2 tries the socket glows), then pull the clay lever and it drives off saying the sentence. Workshop sentences have spare parts to swap in (to Italy → to Kenya, He → She…).
 - Sentences: the Fun Zone's grade / unit sentences as Snowball chunks (`snowballData` → `#s=`), else 10 built-in Grade 5–6 sentences. 6 machines a game, then a list to tap and hear. Teacher ⚙️: source, voice, music box.
 - Look: clay drawn in code (fingerprints, specks, 3-frame "boil" at 8 fps, machine moves on twos at 12 fps, exposure flicker, sepia grade); the workshop is a Google Flow painting (`art/workshop.webp`, bench front edge pinned to design y 609). Sounds made in Web Audio (plop, squish, thunk, boing, lever, putt-putt) plus an original music-box waltz. Tsunagi only cheers.
+
+## Dec 2026 — 🎙️ Kokoro voice for TX Rush + Sentence Machine
+- 8 Dec: `scripts/voice-dec8-games.ts` lists every line both games can say (TX Rush word sets + station calls + every grade/unit word the Fun Zone can send; Sentence Machine chunks, whole sentences and swap results, built-in and for every grade's Hub sentences). 428 new lines (batch `scripts/colab/voice-batches/dec8-games.tsv`), made on Renjith's Colab Pro T4 (notebook fresh from the repo, steps 1→2→6→7 run from one cell, Drive step skipped), zip fetched through the runtime's port-8000 page, merged into `public/voice/` (8 packs: `txrush-*`, `sentmachine-hub-*`), `voice-trims.py` re-run (+29 trims). Script now reports 0 to record.
+- Both pages got the small Hub voice player (same `vkey`, 80/200 ms padding, trims.json; tablet voice only for a missing line). Checked in Chrome: sentences, words and the station call play from the packs.
