@@ -12,18 +12,21 @@ I am Renjith, an ALT (assistant English teacher) at junior high and elementary s
 
 Raise the art of every game to the level of the games best known for their art: hand-painted, illustrated, storybook-quality worlds where every frame could be a poster. Think of the craft in *Everdell*, *Wingspan*, *Dixit*, *Root*, *Ori and the Will of the Wisps*, *Hollow Knight*, *Gris*, *Okami*, *Spiritfarer* and *The Artful Escape*: one strong art direction per game, a deliberate colour palette, depth through layered parallax, soft light and glow, and small living details (wind, sparkles, birds, water) that make the world breathe.
 
-The benchmark inside this repo is **Moonlight Encore** (`public/moonlight`, source `tools/moonlight/src`) and **Sound Wave Surf** (`public/surf`). Every game should end up at that level or better.
+**No game in this repo is the benchmark yet.** Moonlight Encore (`public/moonlight`) is only about 60% of what I want, so treat it as a starting point to beat, not a target. Aim for the games named above.
+
+What I do like, and want more of: the **sentence animation in Snowball** (`public/snowball`, source `tools/snowball/src`). The way the word chunks fly, bounce and snap into place is the feel I want for words, sentences and answers in every game. Study how it is done and bring that motion to the other games.
 
 ## Games to upgrade (do them one at a time, in this order)
 
 Phaser 3 games (source in `tools/<name>/src`, built output in `public/<name>/`):
-1. `fireflies`: Firefly Rice Fields
-2. `taikotrain`: Taiko Festival Train
-3. `foodstall`: festival food stall
-4. `snowball`: snowball sentence builder
-5. `paperboat`: paper boat directions
-6. `surf`: Sound Wave Surf (polish only; it is already strong)
-7. `public/windowtown/index.html`: Window Town
+1. `paperboat`: **Paper Boat river game — start here.** Students steer a paper boat with Go straight / Turn left / Turn right. It needs to feel smooth: the boat should glide and turn on curved, eased paths, the water should flow and ripple around it, and nothing should jump or stutter.
+2. `fireflies`: Firefly Rice Fields
+3. `taikotrain`: Taiko Festival Train
+4. `foodstall`: festival food stall
+5. `surf`: Sound Wave Surf
+6. `snowball`: snowball sentence builder (keep its sentence animation; upgrade the world around it)
+7. `moonlight`: Moonlight Encore (take it from 60% to 100%)
+8. `public/windowtown/index.html`: Window Town
 
 React/canvas Fun Zone games (in `src/arcade/games/`, listed in `FUN_GAMES` in `funzone.tsx`): catapult, slicer, wave, skyfour, reels, turtles, lily, swapsquad, firefly (maze), paint, snowfort.
 
@@ -38,12 +41,22 @@ Before you change any code, write a short **art bible** for the game in `tools/<
 
 Then generate a concept frame with your image tool (Nano Banana / Imagen, if available in this workspace) and show it to me **before you build**. Japanese settings fit the students: rice fields, festivals, shrines, snowy towns, seasons in Tsukuba (Mt. Tsukuba, cherry blossom, autumn leaves).
 
+## Use agent skills from GitHub first
+
+Before you start, look on GitHub for agent skills (folders with a `SKILL.md`) that will make this work smoother, and install the useful ones into `.agent/skills/` in this workspace. Antigravity reads skills from there. Good places to start:
+- the official Phaser skills in the `phaserjs/phaser` repo (particles, tweens, render textures, cameras, input, performance). They are written for Phaser 4. **This repo uses Phaser 3**, so use the ideas that apply to Phaser 3 and do not upgrade Phaser without asking me.
+- web game and game development skills, e.g. `vudovn/antigravity-kit` (web-games, game-development) and `sickn33/antigravity-awesome-skills`
+- skills for image generation, animation and game feel, front-end design, and browser testing (Chrome DevTools / Playwright) to check fps and take screenshots
+
+Read each skill before installing it. Install only skills from repos with real use (stars and recent updates), and none that run unknown scripts or ask for keys. Tell me which skills you installed and why. Commit the `.agent/skills/` folder so the next session has them.
+
 ## Technical ways to get there
 
 - **Painted assets**: 2048×1024 backgrounds per parallax layer, with transparent edges where a layer must show the one behind. Characters as sprite sheets (idle, run, react) with a consistent outline and lighting. Export as WebP: quality 80–82 for backgrounds, 90 for sprites, at native size. Audio as MP3 112k.
 - **Depth**: at least 5 parallax layers. Darker, bluer and blurrier further back, plus atmospheric haze between layers.
 - **Light**: Phaser 3.80+ WebGL FX (`preFX` / `postFX`): Bloom, Glow on interactive objects, a soft Vignette, colour-grading tints between scenes; additive-blend glow sprites for lamps, moons and fireflies; optionally Light2D with normal maps for torch light on stone.
 - **Life**: particle emitters (petals, snow, embers, dust motes, fireflies), tweened sway on plants, idle "breathing" on characters, water shimmer from scrolling tile offsets.
+- **Smooth motion**: move everything with tweens and easing curves (sine, cubic, back), never with jumps. Turns follow curves (Bézier or spline paths), and speed changes ease in and out. Use delta-time in update loops so motion is the same at 30, 60 or 120 fps.
 - **Feel (juice)**: squash and stretch on taps, hit-stop for 60–80 ms on a correct answer, a small camera shake, a burst of particles, sound for every touch, an eased UI with soft shadows and rounded glassy panels.
 - **Typography**: one display font per game for titles, and the Hub's rounded UI font for English and Japanese text. Japanese text must render correctly (kana and kanji, no tofu boxes).
 
@@ -69,4 +82,4 @@ For each game, one at a time:
 5. Show me before/after side by side, and list what changed and the asset size.
 6. When I approve, merge to `main` and push. Do not deploy. I will publish in Lovable.
 
-Start with **Firefly Rice Fields**: read it, take the before screenshots and show me its art bible and concept frame.
+First, find and install the GitHub skills (see above) and tell me which ones you chose. Then start with **Paper Boat**: read it, play it, take the before screenshots and show me its art bible and concept frame.
