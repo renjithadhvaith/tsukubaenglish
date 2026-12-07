@@ -3,17 +3,9 @@ import { SoundManager } from '../audio';
 import { buildRoundDeck, TOTAL_ROUNDS } from '../data/wordPairs';
 import { loadPrefs, savePrefs } from '../platform';
 import type { GameScreen, GameStateSnapshot, LayoutMetrics, RoundSpec, WordOption } from '../types';
-
-interface AmbientFirefly {
-  dot: Phaser.GameObjects.Image;
-  baseX: number;
-  baseY: number;
-  phase: number;
-  speedX: number;
-  speedY: number;
-  ampX: number;
-  ampY: number;
-}
+import { ChildKeeper } from '../visuals/ChildKeeper';
+import { LivingWorldRenderer, type FireflyLightSource } from '../visuals/LivingWorldRenderer';
+import { PooledVfx } from '../visuals/PooledVfx';
 
 interface FrogActor {
   sprite: Phaser.GameObjects.Image;
@@ -27,22 +19,14 @@ interface FrogActor {
   bobPhase: number;
 }
 
-interface SwayingRiceCluster {
-  sprite: Phaser.GameObjects.Image;
-  nx: number;
-  ny: number;
-  baseAngle: number;
-  angleOffset: number;
-  angleVel: number;
-  windPhase: number;
-}
-
 interface WordFireflyEntity {
   slot: 0 | 1;
   option: WordOption;
   isCorrect: boolean;
   container: Phaser.GameObjects.Container;
+  outerBloom: Phaser.GameObjects.Image;
   glow: Phaser.GameObjects.Image;
+  coreGlow: Phaser.GameObjects.Image;
   halo: Phaser.GameObjects.Graphics;
   sprite: Phaser.GameObjects.Sprite;
   plaqueBg: Phaser.GameObjects.Graphics;
@@ -50,6 +34,7 @@ interface WordFireflyEntity {
   anchorX: number;
   anchorY: number;
   phase: number;
+  blinkPhase: number;
   freqX: number;
   freqY: number;
   ampX: number;
@@ -79,11 +64,15 @@ interface FinaleSpirit {
   core: Phaser.GameObjects.Image;
   x: number;
   y: number;
-  vx: number;
-  vy: number;
+  startX: number;
+  startY: number;
+  targetX: number;
+  targetY: number;
+  heartAngle: number;
   swirlPhase: number;
   swirlAmp: number;
-  life: number;
+  age: number;
+  arriveDuration: number;
   trailAccum: number;
 }
 
@@ -100,19 +89,24 @@ export class RiceFieldScene extends Phaser.Scene {
   private roundLocked = false;
   private elapsedTime = 0;
 
-  // Parallax & environment
-  private bgImage!: Phaser.GameObjects.Image;
-  private bgCoverScale = 1;
+  // Visual systems (layered living painting, pooled zero-alloc VFX, cute clay child)
+  private world!: LivingWorldRenderer;
+  private vfx!: PooledVfx;
+  private keeper!: ChildKeeper;
+
+  // Parallax & environment actors
   private parallaxTargetX = 0;
   private parallaxTargetY = 0;
-  private parallaxX = 0;
-  private parallaxY = 0;
-  private stars: Array<{ obj: Phaser.GameObjects.Image; phase: number; speed: number; nx: number; ny: number }> = [];
-  private lanternGlows: Array<{ obj: Phaser.GameObjects.Image; nx: number; ny: number; baseScale: number; phase: number }> = [];
-  private moonShimmer!: Phaser.GameObjects.Graphics;
-  private ambientFireflies: AmbientFirefly[] = [];
-  private riceClusters: SwayingRiceCluster[] = [];
   private frogs: FrogActor[] = [];
+  private pointerX = 0;
+  private pointerY = 0;
+  private pointerSeen = false;
+
+  // Pre-allocated firefly light source descriptors (zero per-frame allocations)
+  private fireflyLightSources: FireflyLightSource[] = [
+    { x: 0, y: 0, intensity: 1, active: false },
+    { x: 0, y: 0, intensity: 1, active: false },
+  ];
 
   // Interactive Glass Jar
   private jarContainer!: Phaser.GameObjects.Container;
@@ -129,8 +123,12 @@ export class RiceFieldScene extends Phaser.Scene {
   private activeGrabbedFirefly: WordFireflyEntity | null = null;
   private pendingRoundTimer: Phaser.Time.TimerEvent | null = null;
 
-  // Finale spirits
+  // Finale spirits & constellation lines
   private finaleSpirits: FinaleSpirit[] = [];
+  private constellationGfx!: Phaser.GameObjects.Graphics;
+  private finaleTimer = 0;
+  private finaleFireworkCooldown = 0;
+  private finalePetalCooldown = 0;
 
   // HUD
   private hudContainer!: Phaser.GameObjects.Container;
@@ -149,7 +147,6 @@ export class RiceFieldScene extends Phaser.Scene {
   private finaleOverlay!: Phaser.GameObjects.Container;
 
   // Input state
-  private resizeBound = false;
   private unsubscribeSpeak: (() => void) | null = null;
   private prevGamepadButtons: boolean[] = [];
 
@@ -169,21 +166,19 @@ export class RiceFieldScene extends Phaser.Scene {
     this.activeGrabbedFirefly = null;
     this.jarOrbs = [];
     this.finaleSpirits = [];
-    this.stars = [];
-    this.lanternGlows = [];
-    this.ambientFireflies = [];
-    this.riceClusters = [];
     this.frogs = [];
     this.jarDragging = false;
     this.jarWobble = 0;
     this.jarWobbleVel = 0;
     this.parallaxTargetX = 0;
     this.parallaxTargetY = 0;
-    this.parallaxX = 0;
-    this.parallaxY = 0;
+    this.pointerSeen = false;
     this.speakingPulse = false;
     this.prevGamepadButtons = [];
     this.pendingRoundTimer = null;
+    this.finaleTimer = 0;
+    this.finaleFireworkCooldown = 0;
+    this.finalePetalCooldown = 0;
 
     this.soundMgr = new SoundManager();
     this.unsubscribeSpeak = this.soundMgr.onSpeakingChange((speaking) => {
@@ -199,8 +194,14 @@ export class RiceFieldScene extends Phaser.Scene {
 
     this.layout = this.computeLayout(this.scale.width, this.scale.height);
 
-    this.buildEnvironment();
+    // Build layered living world, pooled VFX, frogs, clay child keeper, jar, HUD, overlays
+    this.world = new LivingWorldRenderer(this);
+    this.world.setSkyTargetProgress(0.12, true); // Warm late-sunset / magic-hour title screen
+    this.vfx = new PooledVfx(this);
+    this.buildFrogs();
+    this.keeper = new ChildKeeper(this);
     this.buildGlassJar();
+    this.constellationGfx = this.add.graphics().setDepth(29);
     this.buildTopHud();
     this.buildTitleOverlay();
     this.buildFinaleOverlay();
@@ -272,77 +273,8 @@ export class RiceFieldScene extends Phaser.Scene {
     this.applyLayout();
   }
 
-  private buildEnvironment(): void {
-    // 1. Background landscape
-    this.bgImage = this.add.image(0, 0, 'paddy_bg').setOrigin(0.5, 0.5).setDepth(0);
-
-    // 2. Moon water shimmer graphic
-    this.moonShimmer = this.add.graphics().setDepth(2);
-
-    // 3. Twinkling sky stars
-    const starPositions = [
-      [0.12, 0.11], [0.22, 0.08], [0.31, 0.15], [0.64, 0.09],
-      [0.73, 0.14], [0.81, 0.08], [0.91, 0.12], [0.16, 0.21],
-      [0.37, 0.07], [0.59, 0.17],
-    ];
-    for (const [nx, ny] of starPositions) {
-      const star = this.add
-        .image(0, 0, 'sparkle_dot')
-        .setBlendMode(Phaser.BlendModes.ADD)
-        .setDepth(2)
-        .setScale(0.28 + Math.random() * 0.25);
-      this.stars.push({
-        obj: star,
-        phase: Math.random() * Math.PI * 2,
-        speed: 1.2 + Math.random() * 1.4,
-        nx,
-        ny,
-      });
-    }
-
-    // 4. Shrine lantern warm glows + reflections in right paddy
-    const lanternDefs = [
-      { nx: 0.858, ny: 0.273, scale: 0.55 },
-      { nx: 0.898, ny: 0.270, scale: 0.52 },
-      { nx: 0.858, ny: 0.515, scale: 0.42 },
-      { nx: 0.898, ny: 0.515, scale: 0.40 },
-    ];
-    for (const def of lanternDefs) {
-      const glow = this.add
-        .image(0, 0, 'glow_soft')
-        .setBlendMode(Phaser.BlendModes.ADD)
-        .setDepth(3)
-        .setAlpha(0.55);
-      this.lanternGlows.push({
-        obj: glow,
-        nx: def.nx,
-        ny: def.ny,
-        baseScale: def.scale,
-        phase: Math.random() * Math.PI * 2,
-      });
-    }
-
-    // 5. Ambient distant bioluminescent fireflies
-    for (let i = 0; i < 16; i++) {
-      const dot = this.add
-        .image(0, 0, 'sparkle_dot')
-        .setBlendMode(Phaser.BlendModes.ADD)
-        .setDepth(4)
-        .setScale(0.24 + Math.random() * 0.28)
-        .setAlpha(0.6);
-      this.ambientFireflies.push({
-        dot,
-        baseX: 0.08 + Math.random() * 0.84,
-        baseY: 0.26 + Math.random() * 0.56,
-        phase: Math.random() * Math.PI * 2,
-        speedX: 0.35 + Math.random() * 0.45,
-        speedY: 0.45 + Math.random() * 0.55,
-        ampX: 16 + Math.random() * 28,
-        ampY: 10 + Math.random() * 20,
-      });
-    }
-
-    // 6. Three adorable paddy tree frogs
+  private buildFrogs(): void {
+    // Three adorable paddy tree frogs along the dikes
     const frogConfigs = [
       { nx: 0.16, ny: 0.72, facingLeft: false, scaleMul: 0.28 },
       { nx: 0.78, ny: 0.61, facingLeft: true, scaleMul: 0.24 },
@@ -352,7 +284,7 @@ export class RiceFieldScene extends Phaser.Scene {
       const sprite = this.add
         .image(0, 0, 'frog')
         .setOrigin(0.5, 0.85)
-        .setDepth(6)
+        .setDepth(6.2)
         .setFlipX(cfg.facingLeft);
       this.frogs.push({
         sprite,
@@ -366,32 +298,6 @@ export class RiceFieldScene extends Phaser.Scene {
         bobPhase: Math.random() * Math.PI * 2,
       });
     }
-
-    // 7. Interactive foreground swaying rice clusters along bottom-left & bottom-right banks
-    const riceDefs = [
-      { nx: 0.05, ny: 1.03, angle: -4 },
-      { nx: 0.16, ny: 1.05, angle: 3 },
-      { nx: 0.27, ny: 1.07, angle: -2 },
-      { nx: 0.73, ny: 1.07, angle: 2 },
-      { nx: 0.84, ny: 1.05, angle: -3 },
-      { nx: 0.95, ny: 1.03, angle: 4 },
-    ];
-    for (const def of riceDefs) {
-      const cluster = this.add
-        .image(0, 0, 'rice_fg')
-        .setOrigin(0.5, 1.0)
-        .setDepth(8)
-        .setAlpha(0.92);
-      this.riceClusters.push({
-        sprite: cluster,
-        nx: def.nx,
-        ny: def.ny,
-        baseAngle: def.angle,
-        angleOffset: 0,
-        angleVel: 0,
-        windPhase: Math.random() * Math.PI * 2,
-      });
-    }
   }
 
   private buildGlassJar(): void {
@@ -400,8 +306,8 @@ export class RiceFieldScene extends Phaser.Scene {
     this.jarGlow = this.add
       .image(0, 12, 'glow_soft')
       .setBlendMode(Phaser.BlendModes.ADD)
-      .setAlpha(0.32)
-      .setScale(1.1);
+      .setAlpha(0.35)
+      .setScale(1.15);
 
     this.jarSprite = this.add.image(0, 0, 'glass_jar').setOrigin(0.5, 0.5);
 
@@ -414,11 +320,13 @@ export class RiceFieldScene extends Phaser.Scene {
     this.jarHitZone.on('pointerdown', (pointer: Phaser.Input.Pointer) => {
       if (this.screenState !== 'playing') {
         this.wobbleJar(12);
+        this.keeper.triggerNudge();
         this.soundMgr.playJarClink();
         return;
       }
       this.jarDragging = true;
       this.wobbleJar(10);
+      this.keeper.triggerNudge();
       this.soundMgr.playJarClink();
       this.soundMgr.vibrate(12);
       this.jarContainer.setPosition(pointer.x, pointer.y);
@@ -500,7 +408,7 @@ export class RiceFieldScene extends Phaser.Scene {
     this.musicBtnContainer = this.add.container(0, 0);
     const musicBg = this.add.graphics().setName('musicBg');
     this.musicBtnLabel = this.add
-      .text(0, 0, '🎵', {
+      .text(0, 0, '♪', {
         fontFamily: 'VarelaWord, sans-serif',
         fontSize: '26px',
         color: '#FFF9EB',
@@ -590,7 +498,7 @@ export class RiceFieldScene extends Phaser.Scene {
       .setOrigin(0.5, 0.5)
       .setName('instructionText');
 
-    // Big golden Start button (248x68 — well over 64px)
+    // Big golden Start button (256x68 — well over 64px)
     const startBtn = this.add.container(0, 96).setName('startBtn');
     const btnBg = this.add.graphics().setName('startBtnBg');
     this.drawGoldenButton(btnBg, 256, 68, false);
@@ -705,18 +613,8 @@ export class RiceFieldScene extends Phaser.Scene {
   private applyLayout(): void {
     const { width, height, safePad, topBarHeight, jarX, jarY, jarScale, isShort } = this.layout;
 
-    // Cover background with slight margin for parallax
-    this.bgCoverScale = Math.max((width + 28) / 2048, (height + 24) / 1024);
-    this.bgImage.setScale(this.bgCoverScale).setPosition(width * 0.5, height * 0.5);
-
-    // Stars & lanterns
-    for (const s of this.stars) {
-      s.obj.setPosition(width * s.nx, height * s.ny);
-    }
-    for (const l of this.lanternGlows) {
-      l.obj.setPosition(width * l.nx, height * l.ny);
-      l.obj.setScale(l.baseScale * (height / 720));
-    }
+    // Living world layered layout
+    this.world.applyLayout(this.layout);
 
     // Frogs
     const frogRefScale = Math.min(width / 1280, height / 720);
@@ -730,21 +628,14 @@ export class RiceFieldScene extends Phaser.Scene {
       }
     }
 
-    // Foreground swaying rice clusters (low along bottom corners so water stays open)
-    const riceScaleX = Phaser.Math.Clamp(width / 5200, 0.16, 0.32);
-    const riceScaleY = Phaser.Math.Clamp(height / 3600, 0.14, 0.28);
-    for (const r of this.riceClusters) {
-      r.sprite.setScale(riceScaleX, riceScaleY);
-      r.sprite.setPosition(width * r.nx, height * r.ny);
-    }
-
-    // Glass jar
+    // Cute clay child keeper + glass jar
+    this.keeper.applyLayout(this.layout);
     this.jarContainer.setScale(jarScale);
     if (!this.jarDragging) {
       this.jarContainer.setPosition(jarX, jarY);
     }
 
-    // Top HUD layout
+    // Top HUD layout (strictly preserved positions)
     const pillH = isShort ? 48 : 54;
     const centerY = safePad + pillH * 0.5;
 
@@ -777,7 +668,7 @@ export class RiceFieldScene extends Phaser.Scene {
       .setFontSize(isShort ? '20px' : '22px')
       .setPosition(jarPillX + 46, centerY);
 
-    // Right side: Music button (64x64) + Listen button (≥136x64 touch target)
+    // Right side: Music button (64x64) + Listen button (≥128x64 touch target)
     const musicW = 64;
     const musicH = Math.max(54, Math.min(64, topBarHeight - safePad));
     const musicX = width - safePad - musicW * 0.5;
@@ -808,19 +699,19 @@ export class RiceFieldScene extends Phaser.Scene {
     this.titleOverlay.setPosition(width * 0.5, height * 0.48).setScale(titleScale);
     const titlePanel = this.titleOverlay.getByName('titlePanel') as Phaser.GameObjects.Graphics;
     titlePanel.clear();
-    titlePanel.fillStyle(0x081327, 0.76);
+    titlePanel.fillStyle(0x081327, 0.72);
     titlePanel.fillRoundedRect(-300, -148, 600, 308, 28);
-    titlePanel.lineStyle(2, 0xf2cf66, 0.6);
+    titlePanel.lineStyle(2, 0xf2cf66, 0.65);
     titlePanel.strokeRoundedRect(-300, -148, 600, 308, 28);
 
-    // Finale overlay framing
-    const finaleScale = Phaser.Math.Clamp(Math.min(width / 740, height / 460), 0.7, 1.05);
-    this.finaleOverlay.setPosition(width * 0.5, height * 0.48).setScale(finaleScale);
+    // Finale overlay framing (positioned slightly lower so the glowing constellation heart shines above!)
+    const finaleScale = Phaser.Math.Clamp(Math.min(width / 740, height / 460), 0.68, 1.02);
+    this.finaleOverlay.setPosition(width * 0.5, height * 0.56).setScale(finaleScale);
     const finalePanel = this.finaleOverlay.getByName('finalePanel') as Phaser.GameObjects.Graphics;
     finalePanel.clear();
-    finalePanel.fillStyle(0x081327, 0.82);
+    finalePanel.fillStyle(0x081327, 0.78);
     finalePanel.fillRoundedRect(-270, -140, 540, 294, 28);
-    finalePanel.lineStyle(2, 0xffe066, 0.72);
+    finalePanel.lineStyle(2, 0xffe066, 0.75);
     finalePanel.strokeRoundedRect(-270, -140, 540, 294, 28);
 
     // Reposition active fireflies inside updated safe play zone
@@ -843,15 +734,22 @@ export class RiceFieldScene extends Phaser.Scene {
   }
 
   private bindInputs(): void {
-    // Global pointer move: subtle parallax + firefly drag + jar drag + rice sway
+    // Global pointer move: parallax + firefly drag + jar drag + wind/finger rice sway
     this.input.on('pointermove', (pointer: Phaser.Input.Pointer) => {
+      this.pointerX = pointer.x;
+      this.pointerY = pointer.y;
+      this.pointerSeen = true;
+
       const nx = (pointer.x / Math.max(1, this.layout.width) - 0.5) * 2;
       const ny = (pointer.y / Math.max(1, this.layout.height) - 0.5) * 2;
-      this.parallaxTargetX = -nx * 10;
-      this.parallaxTargetY = -ny * 6;
+      this.parallaxTargetX = -nx * 16;
+      this.parallaxTargetY = -ny * 8;
 
       if (pointer.isDown) {
-        this.nudgeRiceNear(pointer.x, pointer.y, false);
+        const nudged = this.world.nudgeRiceNear(pointer.x, pointer.y);
+        if (nudged && Math.random() < 0.35) {
+          this.vfx.spawnTrailMote(pointer.x + Phaser.Math.Between(-12, 12), pointer.y - 8, 0.32);
+        }
       }
 
       if (this.jarDragging) {
@@ -862,23 +760,30 @@ export class RiceFieldScene extends Phaser.Scene {
 
     // Background tactile touch (water ripples + frog jump + rice sway)
     this.input.on('pointerdown', (pointer: Phaser.Input.Pointer, currentlyOver: Phaser.GameObjects.GameObject[]) => {
-      // If user clicked directly on a button, firefly, or jar, let that handler run
+      this.pointerX = pointer.x;
+      this.pointerY = pointer.y;
+      this.pointerSeen = true;
+
       if (currentlyOver.length > 0) return;
 
       this.soundMgr.unlock();
 
       // Check rice touch near bottom banks
-      const touchedRice = this.nudgeRiceNear(pointer.x, pointer.y, true);
+      const touchedRice = this.world.nudgeRiceNear(pointer.x, pointer.y);
+      if (touchedRice) {
+        this.soundMgr.playRiceRustle();
+        this.vfx.spawnTrailMote(pointer.x, pointer.y - 10, 0.38);
+      }
 
       // Check water touch
       if (pointer.y >= this.layout.waterLineY) {
-        this.spawnWaterRipple(pointer.x, pointer.y);
+        this.vfx.spawnWaterRipple(pointer.x, pointer.y, 2);
         this.soundMgr.playWaterPlop();
         this.soundMgr.vibrate(10);
         this.jumpNearestFrog(pointer.x, pointer.y);
       } else if (!touchedRice) {
         // Gentle night sparkle tap in the sky
-        this.spawnSparkleBurst(pointer.x, pointer.y, 4);
+        this.vfx.spawnSparkBurst(pointer.x, pointer.y, 5, 0xfff0b0, 0.7);
       }
     });
 
@@ -887,7 +792,6 @@ export class RiceFieldScene extends Phaser.Scene {
       if (this.jarDragging) {
         this.jarDragging = false;
         this.checkJarScoopCollision();
-        // Spring jar smoothly back home
         this.tweens.add({
           targets: this.jarContainer,
           x: this.layout.jarX,
@@ -963,6 +867,7 @@ export class RiceFieldScene extends Phaser.Scene {
     this.clearWordFireflies();
     this.clearFinaleSpirits();
     this.clearJarOrbs();
+    this.constellationGfx.clear();
 
     this.deck = buildRoundDeck(TOTAL_ROUNDS);
     this.roundIndex = 0;
@@ -970,11 +875,16 @@ export class RiceFieldScene extends Phaser.Scene {
     this.roundLocked = false;
     this.screenState = 'playing';
 
+    // Round 1 begins at warm late sunset (0.0) and smoothly journeys to deep starry night (1.0)
+    this.world.setSkyTargetProgress(0.0, false);
+    this.world.setJarGlowStrength(0.32);
+
     this.titleOverlay.setVisible(false);
     this.finaleOverlay.setVisible(false);
     this.hudContainer.setVisible(true);
     this.jarContainer.setVisible(true);
-    this.jarGlow.setAlpha(0.32);
+    this.keeper.setVisible(true);
+    this.jarGlow.setAlpha(0.34).setScale(1.15);
 
     this.updateHudCounters();
     this.startCurrentRound();
@@ -1032,6 +942,10 @@ export class RiceFieldScene extends Phaser.Scene {
       return;
     }
 
+    // Smoothly advance the sky from late sunset (0.0) -> blue twilight (0.45) -> deep starry night (1.0)
+    const skyT = this.roundIndex / Math.max(1, TOTAL_ROUNDS - 1);
+    this.world.setSkyTargetProgress(skyT, false);
+
     this.updateHudCounters();
 
     const { playLeft, playRight, playTop, playBottom } = this.layout;
@@ -1040,7 +954,7 @@ export class RiceFieldScene extends Phaser.Scene {
     const halfSpanX = Math.max(44, (playRight - playLeft) * 0.25);
 
     // Faster drift in later rounds (gentle progression from 1.0x to 1.85x)
-    const speedFactor = 1 + (this.roundIndex / Math.max(1, TOTAL_ROUNDS - 1)) * 0.85;
+    const speedFactor = 1 + skyT * 0.85;
 
     const leftFf = this.createWordFirefly(
       0,
@@ -1082,11 +996,29 @@ export class RiceFieldScene extends Phaser.Scene {
     container.setAlpha(0);
     container.setScale(0.6);
 
-    const glow = this.add
-      .image(0, -14, 'glow_soft')
+    // Wide atmospheric additive bloom halo
+    const outerBloom = this.add
+      .image(0, -16, 'glow_soft')
       .setBlendMode(Phaser.BlendModes.ADD)
-      .setScale(isShort ? 1.25 : 1.55)
-      .setAlpha(0.75);
+      .setTint(0xffcf5c)
+      .setScale(isShort ? 1.85 : 2.25)
+      .setAlpha(0.36);
+
+    // Inner warm firefly glow
+    const glow = this.add
+      .image(0, -16, 'glow_soft')
+      .setBlendMode(Phaser.BlendModes.ADD)
+      .setTint(0xffe988)
+      .setScale(isShort ? 1.2 : 1.48)
+      .setAlpha(0.78);
+
+    // Hot luminous bioluminescent core
+    const coreGlow = this.add
+      .image(0, -12, 'sparkle_dot')
+      .setBlendMode(Phaser.BlendModes.ADD)
+      .setTint(0xfffff0)
+      .setScale(isShort ? 0.95 : 1.15)
+      .setAlpha(0.92);
 
     const halo = this.add.graphics();
 
@@ -1156,7 +1088,7 @@ export class RiceFieldScene extends Phaser.Scene {
       .zone(0, 12, hitW, hitH)
       .setInteractive({ useHandCursor: true });
 
-    container.add([glow, halo, sprite, plaqueBg, tPre, tHigh, tSuf, hitZone]);
+    container.add([outerBloom, glow, halo, sprite, coreGlow, plaqueBg, tPre, tHigh, tSuf, hitZone]);
 
     const halfSpanX = Math.max(40, (playRight - playLeft) * 0.25);
     const entity: WordFireflyEntity = {
@@ -1164,7 +1096,9 @@ export class RiceFieldScene extends Phaser.Scene {
       option,
       isCorrect,
       container,
+      outerBloom,
       glow,
+      coreGlow,
       halo,
       sprite,
       plaqueBg,
@@ -1172,6 +1106,7 @@ export class RiceFieldScene extends Phaser.Scene {
       anchorX,
       anchorY,
       phase: slot === 0 ? 0.4 : 2.9,
+      blinkPhase: slot === 0 ? 0 : 1.7,
       freqX: (0.75 + Math.random() * 0.25) * speedFactor,
       freqY: (1.05 + Math.random() * 0.3) * speedFactor,
       ampX: Math.min(62, halfSpanX * 0.42),
@@ -1197,10 +1132,10 @@ export class RiceFieldScene extends Phaser.Scene {
       entity.pointerDownX = pointer.x;
       entity.pointerDownY = pointer.y;
       entity.pointerDownTime = this.time.now;
-      entity.squashVel = 7.5; // Tactile squash-stretch wobble on grab
+      entity.squashVel = 7.5;
       this.activeGrabbedFirefly = entity;
       this.soundMgr.vibrate(10);
-      this.spawnSparkleBurst(container.x, container.y - 10, 5);
+      this.vfx.spawnSparkBurst(container.x, container.y - 10, 6, 0xffe985, 0.75);
     });
 
     // Gentle entrance pop
@@ -1272,6 +1207,11 @@ export class RiceFieldScene extends Phaser.Scene {
     this.soundMgr.playCorrectChime();
     this.soundMgr.vibrate([22, 28, 42]);
 
+    // Immediate burst of sparks at catch location!
+    const startX = chosen.container.x;
+    const startY = chosen.container.y;
+    this.vfx.spawnSparkBurst(startX, startY - 10, 14, 0xffe97d, 1.15);
+
     // Fade out the other firefly peacefully
     if (other) {
       other.active = false;
@@ -1284,13 +1224,11 @@ export class RiceFieldScene extends Phaser.Scene {
       });
     }
 
-    // Swirl the caught firefly into the glass jar with a sparkle trail
-    const startX = chosen.container.x;
-    const startY = chosen.container.y;
+    // Swirl the caught firefly in a luminous spiral into the glass jar!
     const targetX = this.layout.jarX;
     const targetY = this.layout.jarY - 12;
-    const ctrlX = (startX + targetX) * 0.5 + (startX < targetX ? -90 : 90);
-    const ctrlY = Math.min(startY, targetY) - 70;
+    const ctrlX = (startX + targetX) * 0.5 + (startX < targetX ? -105 : 105);
+    const ctrlY = Math.min(startY, targetY) - 75;
 
     const progress = { t: 0 };
     let lastTrail = 0;
@@ -1303,36 +1241,56 @@ export class RiceFieldScene extends Phaser.Scene {
       onUpdate: () => {
         const t = progress.t;
         const inv = 1 - t;
-        const x = inv * inv * startX + 2 * inv * t * ctrlX + t * t * targetX;
-        const y = inv * inv * startY + 2 * inv * t * ctrlY + t * t * targetY;
+        const bx = inv * inv * startX + 2 * inv * t * ctrlX + t * t * targetX;
+        const by = inv * inv * startY + 2 * inv * t * ctrlY + t * t * targetY;
+        // Add tightening spiral ribbon around the flight path
+        const spiralRad = Math.sin(t * Math.PI) * 34 * (1 - t * 0.5);
+        const spiralAngle = t * Math.PI * 4.5;
+        const x = bx + Math.cos(spiralAngle) * spiralRad;
+        const y = by + Math.sin(spiralAngle) * spiralRad * 0.65;
+
         chosen.container.setPosition(x, y);
         chosen.container.setScale(1 - t * 0.72);
-        chosen.container.setRotation(t * Math.PI * 1.4);
+        chosen.container.setRotation(t * Math.PI * 1.6);
 
-        if (t - lastTrail > 0.06) {
+        if (t - lastTrail > 0.035) {
           lastTrail = t;
-          this.spawnSparkleMote(x, y, 0.55);
+          this.vfx.spawnTrailMote(x, y, 0.52, 0xfff0a0, 27);
+          // Second counter-spiraling light mote
+          const sx2 = bx - Math.cos(spiralAngle) * spiralRad * 0.85;
+          const sy2 = by - Math.sin(spiralAngle) * spiralRad * 0.55;
+          this.vfx.spawnTrailMote(sx2, sy2, 0.34, 0xffd266, 27);
         }
       },
       onComplete: () => {
         chosen.container.setVisible(false);
-        this.wobbleJar(16);
+        this.wobbleJar(18);
         this.soundMgr.playJarClink();
         this.addOrbToJar();
-        this.spawnSparkleBurst(targetX, targetY, 12);
 
-        // Brighten jar glow with every catch
-        const targetAlpha = Math.min(0.95, 0.34 + this.score * 0.065);
+        // Burst of golden sparks at the jar!
+        this.vfx.spawnSparkBurst(targetX, targetY, 18, 0xffe478, 1.1);
+
+        // Ring of light pulses out over the rice field!
+        this.vfx.spawnFieldLightRing(targetX, targetY + 18, 4.2, 0xffe98a);
+
+        // Cute clay child cheers!
+        this.keeper.triggerCheer(1.3);
+
+        // Brighten jar glow & ground light pool with every catch
+        const targetAlpha = Math.min(0.98, 0.36 + this.score * 0.065);
+        this.world.setJarGlowStrength(0.35 + this.score * 0.065);
         this.tweens.add({
           targets: this.jarGlow,
           alpha: targetAlpha,
-          scaleX: 1.15 + this.score * 0.05,
-          scaleY: 1.15 + this.score * 0.05,
+          scaleX: 1.2 + this.score * 0.055,
+          scaleY: 1.2 + this.score * 0.055,
           duration: 300,
         });
 
-        // Happy frog croak + leap
+        // Happy frogs hop!
         this.jumpRandomFrog();
+        this.time.delayedCall(150, () => this.jumpRandomFrog());
 
         // Rice field lights up along a glowing path toward the shrine!
         this.triggerRiceFieldLightPath();
@@ -1348,14 +1306,22 @@ export class RiceFieldScene extends Phaser.Scene {
     this.soundMgr.playWrongSoft();
     this.soundMgr.vibrate(14);
 
-    // Wrong firefly gently blinks out and floats away peacefully
+    // Cute clay child looks worried
+    this.keeper.triggerWorried(1.55);
+
+    // Wrong firefly dims softly and drifts up like a sigh with soft blue mist!
+    chosen.outerBloom.setTint(0x7ab4e8);
+    chosen.glow.setTint(0x8bc2f5);
+    chosen.coreGlow.setTint(0xb6dcff);
+    this.vfx.spawnBlueMistSigh(chosen.container.x, chosen.container.y - 10, 9);
+
     this.tweens.add({
       targets: chosen.container,
       alpha: 0,
-      y: chosen.container.y - 75,
-      scaleX: 0.75,
-      scaleY: 0.75,
-      duration: 680,
+      y: chosen.container.y - 90,
+      scaleX: 0.72,
+      scaleY: 0.72,
+      duration: 780,
       ease: 'Sine.easeInOut',
     });
 
@@ -1376,7 +1342,7 @@ export class RiceFieldScene extends Phaser.Scene {
         ease: 'Sine.easeInOut',
       });
 
-      this.spawnSparkleBurst(correctFf.container.x, correctFf.container.y - 12, 8);
+      this.vfx.spawnSparkBurst(correctFf.container.x, correctFf.container.y - 12, 8, 0xffe680, 0.8);
     }
 
     // Re-speak the target word gently so the student hears it clearly
@@ -1408,6 +1374,12 @@ export class RiceFieldScene extends Phaser.Scene {
     this.screenState = 'gameover';
     this.roundLocked = true;
     this.hudContainer.setVisible(false);
+    this.finaleTimer = 0;
+    this.finaleFireworkCooldown = 0.55;
+    this.finalePetalCooldown = 0.2;
+
+    // Deepest starry night for the grand finale
+    this.world.setSkyTargetProgress(1.0, false);
 
     if (this.score > this.bestScore) {
       this.bestScore = this.score;
@@ -1417,16 +1389,23 @@ export class RiceFieldScene extends Phaser.Scene {
     this.soundMgr.playFinaleSparkle();
     this.wobbleJar(18);
     this.soundMgr.playJarClink();
+    this.keeper.triggerCheer(3.0);
+    this.vfx.spawnFieldLightRing(this.jarContainer.x, this.jarContainer.y, 4.8, 0xffe98a);
 
-    // Release all caught fireflies (minimum 6 magical spirits so the night sky always shines)
-    const releaseCount = Math.max(6, this.score * 2);
+    // Release all caught fireflies into a glowing constellation HEART in the starry sky!
+    const releaseCount = Math.max(16, this.score * 2 + 6);
     this.clearJarOrbs();
     for (let i = 0; i < releaseCount; i++) {
-      this.time.delayedCall(i * 95, () => {
+      const idx = i;
+      this.time.delayedCall(idx * 65, () => {
         if (this.screenState !== 'gameover') return;
-        this.spawnFinaleSpirit();
+        this.spawnFinaleSpirit(idx, releaseCount);
       });
     }
+
+    // Celebratory frog chorus
+    this.jumpRandomFrog();
+    this.time.delayedCall(280, () => this.jumpRandomFrog());
 
     // Populate star rating and encouraging bilingual message
     const starCount = this.score >= 9 ? 3 : this.score >= 6 ? 2 : 1;
@@ -1446,41 +1425,63 @@ export class RiceFieldScene extends Phaser.Scene {
     scoreText.setText(`${this.score} / ${TOTAL_ROUNDS} Fireflies!`);
     praiseText.setText(praise);
 
+    // Let the fireflies swirl up into the constellation first, then smoothly reveal star rating
     this.finaleOverlay.setVisible(true).setAlpha(0);
     this.tweens.add({
       targets: this.finaleOverlay,
       alpha: 1,
-      duration: 600,
-      delay: 450,
+      duration: 680,
+      delay: 1150,
       ease: 'Sine.easeOut',
     });
   }
 
-  private spawnFinaleSpirit(): void {
-    const startX = this.jarContainer.x + Phaser.Math.Between(-18, 18);
+  private spawnFinaleSpirit(index: number, total: number): void {
+    const startX = this.jarContainer.x + Phaser.Math.Between(-16, 16);
     const startY = this.jarContainer.y - 26;
+
+    // Parametric heart constellation in the upper sky
+    const t = (index / total) * Math.PI * 2;
+    const heartX = 16 * Math.pow(Math.sin(t), 3);
+    const heartY = -(13 * Math.cos(t) - 5 * Math.cos(2 * t) - 2 * Math.cos(3 * t) - Math.cos(4 * t));
+    const heartScale = Math.min(this.layout.width, this.layout.height) * 0.0115;
+    const centerX = this.layout.width * 0.5;
+    const centerY = this.layout.height * 0.27;
+
+    const targetX = centerX + heartX * heartScale;
+    const targetY = centerY + heartY * heartScale;
+
+    const tintPalette = [0xffe785, 0xfff3b8, 0xffd2e5, 0xc8ebff];
+    const tint = tintPalette[index % tintPalette.length];
+
     const dot = this.add
       .image(startX, startY, 'glow_soft')
       .setBlendMode(Phaser.BlendModes.ADD)
+      .setTint(tint)
       .setDepth(30)
-      .setScale(0.45 + Math.random() * 0.35)
-      .setAlpha(0.9);
+      .setScale(0.46 + (index % 3) * 0.14)
+      .setAlpha(0.92);
     const core = this.add
       .image(startX, startY, 'sparkle_dot')
       .setBlendMode(Phaser.BlendModes.ADD)
+      .setTint(0xffffff)
       .setDepth(31)
-      .setScale(0.48);
+      .setScale(0.5);
 
     this.finaleSpirits.push({
       dot,
       core,
       x: startX,
       y: startY,
-      vx: Phaser.Math.FloatBetween(-55, 55),
-      vy: Phaser.Math.FloatBetween(-125, -75),
-      swirlPhase: Math.random() * Math.PI * 2,
-      swirlAmp: 35 + Math.random() * 55,
-      life: 0,
+      startX,
+      startY,
+      targetX,
+      targetY,
+      heartAngle: t,
+      swirlPhase: index * 0.7,
+      swirlAmp: 36 + (index % 4) * 14,
+      age: 0,
+      arriveDuration: 1.05 + (index % 5) * 0.12,
       trailAccum: 0,
     });
   }
@@ -1489,7 +1490,7 @@ export class RiceFieldScene extends Phaser.Scene {
     const dot = this.add
       .image(0, 18, 'sparkle_dot')
       .setBlendMode(Phaser.BlendModes.ADD)
-      .setScale(0.65);
+      .setScale(0.68);
     this.jarContainer.add(dot);
     this.jarOrbs.push({
       dot,
@@ -1543,47 +1544,10 @@ export class RiceFieldScene extends Phaser.Scene {
       this.time.delayedCall(idx * 85, () => {
         const px = width * nx;
         const py = height * ny;
-        const glow = this.add
-          .image(px, py, 'glow_soft')
-          .setBlendMode(Phaser.BlendModes.ADD)
-          .setDepth(5)
-          .setScale(0.2)
-          .setAlpha(0);
-
-        this.tweens.add({
-          targets: glow,
-          alpha: 0.78,
-          scaleX: 1.25,
-          scaleY: 0.72,
-          duration: 320,
-          yoyo: true,
-          ease: 'Sine.easeInOut',
-          onComplete: () => glow.destroy(),
-        });
-        this.spawnSparkleMote(px, py, 0.48);
+        this.vfx.spawnSparkBurst(px, py, 4, 0xffe680, 0.55);
+        this.vfx.spawnTrailMote(px, py, 0.52, 0xfff0a8, 12);
       });
     });
-  }
-
-  private spawnWaterRipple(x: number, y: number): void {
-    for (let i = 0; i < 2; i++) {
-      const ring = this.add
-        .image(x, y, 'water_ring')
-        .setDepth(5)
-        .setScale(0.18 + i * 0.08)
-        .setAlpha(0.75 - i * 0.2);
-
-      this.tweens.add({
-        targets: ring,
-        scaleX: 1.35 + i * 0.45,
-        scaleY: 1.2 + i * 0.35,
-        alpha: 0,
-        duration: 750 + i * 180,
-        delay: i * 110,
-        ease: 'Quad.easeOut',
-        onComplete: () => ring.destroy(),
-      });
-    }
   }
 
   private jumpNearestFrog(x: number, y: number): void {
@@ -1612,7 +1576,7 @@ export class RiceFieldScene extends Phaser.Scene {
   private triggerFrogJump(frog: FrogActor): void {
     frog.jumping = true;
     this.soundMgr.playFrogCroak();
-    this.spawnWaterRipple(frog.baseX, frog.baseY);
+    this.vfx.spawnWaterRipple(frog.baseX, frog.baseY, 1);
 
     const startX = frog.baseX;
     const startY = frog.baseY;
@@ -1637,74 +1601,9 @@ export class RiceFieldScene extends Phaser.Scene {
         const sc = Math.abs(frog.sprite.scaleX);
         frog.sprite.setScale(sc, sc);
         frog.jumping = false;
-        this.spawnWaterRipple(startX, startY);
+        this.vfx.spawnWaterRipple(startX, startY, 1);
       },
     });
-  }
-
-  private nudgeRiceNear(x: number, y: number, playSound: boolean): boolean {
-    let nudged = false;
-    for (const r of this.riceClusters) {
-      const rx = r.sprite.x;
-      const ry = r.sprite.y - r.sprite.displayHeight * 0.45;
-      const dist = Phaser.Math.Distance.Between(x, y, rx, ry);
-      if (dist < 150) {
-        const dir = x < rx ? 1 : -1;
-        r.angleVel += dir * 18;
-        nudged = true;
-        if (Math.random() < 0.45) {
-          this.spawnSparkleMote(x + Phaser.Math.Between(-14, 14), y - 8, 0.35);
-        }
-      }
-    }
-    if (nudged && playSound) {
-      this.soundMgr.playRiceRustle();
-    }
-    return nudged;
-  }
-
-  private spawnSparkleMote(x: number, y: number, scale: number): void {
-    const mote = this.add
-      .image(x, y, 'sparkle_dot')
-      .setBlendMode(Phaser.BlendModes.ADD)
-      .setDepth(28)
-      .setScale(scale)
-      .setAlpha(0.95);
-    this.tweens.add({
-      targets: mote,
-      y: y - Phaser.Math.Between(18, 42),
-      x: x + Phaser.Math.Between(-16, 16),
-      alpha: 0,
-      scaleX: 0.05,
-      scaleY: 0.05,
-      duration: 520 + Math.random() * 240,
-      ease: 'Quad.easeOut',
-      onComplete: () => mote.destroy(),
-    });
-  }
-
-  private spawnSparkleBurst(x: number, y: number, count: number): void {
-    for (let i = 0; i < count; i++) {
-      const angle = (Math.PI * 2 * i) / count + Math.random() * 0.4;
-      const speed = 26 + Math.random() * 44;
-      const mote = this.add
-        .image(x, y, 'sparkle_dot')
-        .setBlendMode(Phaser.BlendModes.ADD)
-        .setDepth(28)
-        .setScale(0.42 + Math.random() * 0.25);
-
-      this.tweens.add({
-        targets: mote,
-        x: x + Math.cos(angle) * speed,
-        y: y + Math.sin(angle) * speed - 12,
-        alpha: 0,
-        scaleX: 0.04,
-        scaleY: 0.04,
-        duration: 460 + Math.random() * 260,
-        ease: 'Cubic.easeOut',
-        onComplete: () => mote.destroy(),
-      });
-    }
   }
 
   private pollHardwareGamepad(): void {
@@ -1721,9 +1620,9 @@ export class RiceFieldScene extends Phaser.Scene {
         this.startGame();
       }
     } else if (this.screenState === 'playing') {
-      if (justPressed(14) || justPressed(2) || (pad.axes[0] ?? 0) < -0.7 && !this.prevGamepadButtons[20]) {
+      if (justPressed(14) || justPressed(2) || ((pad.axes[0] ?? 0) < -0.7 && !this.prevGamepadButtons[20])) {
         this.pickFireflyBySide('left');
-      } else if (justPressed(15) || justPressed(1) || (pad.axes[0] ?? 0) > 0.7 && !this.prevGamepadButtons[21]) {
+      } else if (justPressed(15) || justPressed(1) || ((pad.axes[0] ?? 0) > 0.7 && !this.prevGamepadButtons[21])) {
         this.pickFireflyBySide('right');
       } else if (justPressed(0) || justPressed(3)) {
         this.replayCurrentWord();
@@ -1739,63 +1638,97 @@ export class RiceFieldScene extends Phaser.Scene {
     const dt = Math.min(0.05, Math.max(0.001, dtSec));
     this.elapsedTime += dt;
     const t = this.elapsedTime;
-    const { width, height } = this.layout;
+    const { width, height, playLeft, playRight, playTop, playBottom, waterLineY } = this.layout;
 
-    // 1. Subtle parallax smoothing
-    this.parallaxX += (this.parallaxTargetX - this.parallaxX) * Math.min(1, dt * 4);
-    this.parallaxY += (this.parallaxTargetY - this.parallaxY) * Math.min(1, dt * 4);
-    this.bgImage.setPosition(width * 0.5 + this.parallaxX, height * 0.5 + this.parallaxY);
-
-    // 2. Twinkling sky stars
-    for (const s of this.stars) {
-      s.obj.setAlpha(0.35 + 0.55 * (0.5 + 0.5 * Math.sin(t * s.speed + s.phase)));
+    // 1. Active word fireflies drift + tactile grab + pulsing blink + soft light trails
+    const pointer = this.input.activePointer;
+    for (let i = 0; i < this.fireflyLightSources.length; i++) {
+      this.fireflyLightSources[i].active = false;
     }
 
-    // 3. Flickering shrine lantern glows
-    for (const l of this.lanternGlows) {
-      const flicker = 0.85 + 0.15 * Math.sin(t * 5.2 + l.phase) * Math.cos(t * 2.3 + l.phase);
-      l.obj.setAlpha(0.5 * flicker);
-    }
+    for (let i = 0; i < this.wordFireflies.length; i++) {
+      const ff = this.wordFireflies[i];
+      if (!ff.active) continue;
 
-    // 4. Gentle moonlit water shimmer lines
-    this.moonShimmer.clear();
-    const moonX = width * 0.49 + this.parallaxX * 0.8;
-    for (let i = 0; i < 6; i++) {
-      const sy = height * (0.54 + i * 0.052);
-      const wave = Math.sin(t * 1.6 + i * 1.1) * 14;
-      const lineW = (42 + i * 14) * (0.85 + 0.15 * Math.cos(t * 1.2 + i));
-      this.moonShimmer.fillStyle(0xdff4ff, 0.12 + 0.05 * Math.sin(t * 2 + i));
-      this.moonShimmer.fillRoundedRect(moonX - lineW * 0.5 + wave, sy, lineW, 2.5, 2);
-    }
+      // Elastic squash-stretch spring
+      const sqForce = -ff.squash * 120 - ff.squashVel * 9.5;
+      ff.squashVel += sqForce * dt;
+      ff.squash += ff.squashVel * dt;
+      const sx = 1 + ff.squash * 0.14;
+      const sy = 1 - ff.squash * 0.14;
+      ff.container.setScale(sx, sy);
 
-    // 5. Ambient distant fireflies
-    for (const af of this.ambientFireflies) {
-      const ax = width * af.baseX + Math.sin(t * af.speedX + af.phase) * af.ampX;
-      const ay = height * af.baseY + Math.cos(t * af.speedY + af.phase * 1.3) * af.ampY;
-      af.dot.setPosition(ax, ay);
-      af.dot.setAlpha(0.22 + 0.58 * (0.5 + 0.5 * Math.sin(t * 2.4 + af.phase)));
-    }
+      // Organic bioluminescent firefly pulse rhythm
+      const pulse = 0.55 + 0.45 * Math.pow(0.5 + 0.5 * Math.sin(t * 2.8 + ff.blinkPhase), 1.4);
+      ff.outerBloom.setAlpha(0.24 + 0.24 * pulse);
+      ff.glow.setAlpha(0.55 + 0.36 * pulse);
+      ff.coreGlow.setAlpha(0.65 + 0.35 * pulse);
 
-    // 6. Gentle breathing bob for idle frogs
-    for (const f of this.frogs) {
-      if (!f.jumping) {
-        const bob = Math.sin(t * 2.1 + f.bobPhase) * 1.8;
-        f.sprite.setPosition(f.baseX + this.parallaxX * 0.6, f.baseY + bob);
+      if (ff.grabbed && pointer) {
+        const targetX = Phaser.Math.Clamp(pointer.x + ff.grabOffsetX * 0.4, 52, width - 52);
+        const targetY = Phaser.Math.Clamp(pointer.y + ff.grabOffsetY * 0.4, playTop - 20, height - 48);
+        ff.container.x += (targetX - ff.container.x) * Math.min(1, dt * 14);
+        ff.container.y += (targetY - ff.container.y) * Math.min(1, dt * 14);
+        ff.sprite.setAngle(Phaser.Math.Clamp((targetX - ff.container.x) * 0.35, -18, 18));
+
+        ff.trailTimer += dt;
+        if (ff.trailTimer > 0.055) {
+          ff.trailTimer = 0;
+          this.vfx.spawnTrailMote(ff.container.x, ff.container.y - 10, 0.38, 0xfff0a0, 19);
+        }
+      } else {
+        const dx = Math.sin(t * ff.freqX + ff.phase) * ff.ampX;
+        const dy = Math.cos(t * ff.freqY + ff.phase * 1.4) * ff.ampY;
+        const targetX = Phaser.Math.Clamp(ff.anchorX + dx, playLeft, playRight);
+        const targetY = Phaser.Math.Clamp(ff.anchorY + dy, playTop, playBottom);
+        ff.container.x += (targetX - ff.container.x) * Math.min(1, dt * 6);
+        ff.container.y += (targetY - ff.container.y) * Math.min(1, dt * 6);
+        ff.sprite.setAngle(Math.sin(t * ff.freqX + ff.phase) * 7);
+
+        // Soft fading trail while drifting gently through the night air
+        ff.trailTimer += dt;
+        if (ff.trailTimer > 0.14) {
+          ff.trailTimer = 0;
+          this.vfx.spawnTrailMote(ff.container.x, ff.container.y - 12, 0.28, 0xffe478, 19);
+        }
+      }
+
+      if (i < this.fireflyLightSources.length) {
+        const src = this.fireflyLightSources[i];
+        src.x = ff.container.x;
+        src.y = ff.container.y - 12;
+        src.intensity = pulse;
+        src.active = true;
       }
     }
 
-    // 7. Wind + touch spring sway for foreground rice clusters
-    for (const r of this.riceClusters) {
-      const wind = Math.sin(t * 1.45 + r.windPhase) * 3.2;
-      // Spring back toward 0
-      const springForce = -r.angleOffset * 28 - r.angleVel * 4.5;
-      r.angleVel += springForce * dt;
-      r.angleOffset += r.angleVel * dt;
-      r.angleOffset = Phaser.Math.Clamp(r.angleOffset, -24, 24);
-      r.sprite.setAngle(r.baseAngle + wind + r.angleOffset);
+    // 2. Update pooled VFX (sparks, trails, ripples, rings, blue mist, petals, shooting stars)
+    this.vfx.update(dt, t, width, waterLineY, this.world.getStarAlpha());
+
+    // 3. Update layered living painting (sky, clouds, mountains, water reflections, wind rice, vignette)
+    this.world.update(
+      dt,
+      t,
+      this.parallaxTargetX,
+      this.parallaxTargetY,
+      this.pointerX,
+      this.pointerY,
+      this.pointerSeen,
+      this.jarContainer.x,
+      this.jarContainer.y,
+      this.fireflyLightSources,
+      this.vfx.getRipples()
+    );
+
+    // 4. Gentle breathing bob for idle frogs
+    for (const f of this.frogs) {
+      if (!f.jumping) {
+        const bob = Math.sin(t * 2.1 + f.bobPhase) * 1.8;
+        f.sprite.setPosition(f.baseX, f.baseY + bob);
+      }
     }
 
-    // 8. Glass jar spring wobble + orbiting caught fireflies inside
+    // 5. Glass jar spring wobble + orbiting caught fireflies inside
     const jarSpring = -this.jarWobble * 95 - this.jarWobbleVel * 7.5;
     this.jarWobbleVel += jarSpring * dt;
     this.jarWobble += this.jarWobbleVel * dt;
@@ -1808,7 +1741,10 @@ export class RiceFieldScene extends Phaser.Scene {
       orb.dot.setAlpha(0.55 + 0.45 * Math.sin(t * 3.5 + orb.phase));
     }
 
-    // 9. Listen button sound-wave pulse when speaking
+    // 6. Cute clay child keeper animation
+    this.keeper.update(dt, t, this.jarContainer.x, this.jarContainer.y, this.screenState === 'gameover');
+
+    // 7. Listen button sound-wave pulse when speaking
     this.listenRing.clear();
     if (this.speakingPulse && this.screenState === 'playing') {
       const pulse = (t * 2.2) % 1;
@@ -1818,69 +1754,69 @@ export class RiceFieldScene extends Phaser.Scene {
       this.listenRing.strokeRoundedRect(-rw / 2, -rh / 2, rw, rh, 22);
     }
 
-    // 10. Active word fireflies drift + tactile grab follow & squash-stretch
-    const pointer = this.input.activePointer;
-    const { playLeft, playRight, playTop, playBottom } = this.layout;
+    // 8. Finale glowing constellation heart, fireworks bursts & floating petals
+    this.constellationGfx.clear();
+    if (this.screenState === 'gameover' && this.finaleSpirits.length > 0) {
+      this.finaleTimer += dt;
 
-    for (const ff of this.wordFireflies) {
-      if (!ff.active) continue;
+      let settledCount = 0;
+      for (let i = 0; i < this.finaleSpirits.length; i++) {
+        const sp = this.finaleSpirits[i];
+        sp.age += dt;
+        const u = Math.min(1, sp.age / sp.arriveDuration);
+        const ease = 1 - Math.pow(1 - u, 3);
 
-      // Elastic squash-stretch spring
-      const sqForce = -ff.squash * 120 - ff.squashVel * 9.5;
-      ff.squashVel += sqForce * dt;
-      ff.squash += ff.squashVel * dt;
-      const sx = 1 + ff.squash * 0.14;
-      const sy = 1 - ff.squash * 0.14;
-      ff.container.setScale(sx, sy);
+        // Swirl up from jar into the heart constellation
+        const swirl = (1 - ease) * sp.swirlAmp * Math.sin(sp.age * 4.5 + sp.swirlPhase);
+        const gentleFloatX = ease * Math.sin(t * 1.4 + sp.swirlPhase) * 4.5;
+        const gentleFloatY = ease * Math.cos(t * 1.8 + sp.swirlPhase) * 4.5;
 
-      // Gentle glow breathing
-      ff.glow.setAlpha(0.62 + 0.24 * Math.sin(t * 3.2 + ff.phase));
+        sp.x = sp.startX + (sp.targetX - sp.startX) * ease + swirl + gentleFloatX;
+        sp.y = sp.startY + (sp.targetY - sp.startY) * ease + gentleFloatY;
 
-      if (ff.grabbed && pointer) {
-        // Softly follow the finger/pointer with tactile spring feel
-        const targetX = Phaser.Math.Clamp(pointer.x + ff.grabOffsetX * 0.4, 52, width - 52);
-        const targetY = Phaser.Math.Clamp(pointer.y + ff.grabOffsetY * 0.4, playTop - 20, height - 48);
-        ff.container.x += (targetX - ff.container.x) * Math.min(1, dt * 14);
-        ff.container.y += (targetY - ff.container.y) * Math.min(1, dt * 14);
-        ff.sprite.setAngle(Phaser.Math.Clamp((targetX - ff.container.x) * 0.35, -18, 18));
+        sp.dot.setPosition(sp.x, sp.y);
+        sp.core.setPosition(sp.x, sp.y);
+        const pulse = 0.72 + 0.28 * Math.sin(t * 4.2 + sp.swirlPhase);
+        sp.dot.setAlpha(pulse * 0.9);
+        sp.core.setAlpha(pulse);
 
-        ff.trailTimer += dt;
-        if (ff.trailTimer > 0.07) {
-          ff.trailTimer = 0;
-          this.spawnSparkleMote(ff.container.x, ff.container.y - 8, 0.36);
+        if (u >= 0.88) settledCount++;
+
+        sp.trailAccum += dt;
+        if (u < 0.95 && sp.trailAccum > 0.08) {
+          sp.trailAccum = 0;
+          this.vfx.spawnTrailMote(sp.x, sp.y, 0.3, 0xffe999, 28);
         }
-      } else {
-        const dx = Math.sin(t * ff.freqX + ff.phase) * ff.ampX;
-        const dy = Math.cos(t * ff.freqY + ff.phase * 1.4) * ff.ampY;
-        const targetX = Phaser.Math.Clamp(ff.anchorX + dx, playLeft, playRight);
-        const targetY = Phaser.Math.Clamp(ff.anchorY + dy, playTop, playBottom);
-        ff.container.x += (targetX - ff.container.x) * Math.min(1, dt * 6);
-        ff.container.y += (targetY - ff.container.y) * Math.min(1, dt * 6);
-        ff.sprite.setAngle(Math.sin(t * ff.freqX + ff.phase) * 7);
       }
-    }
 
-    // 11. Finale released firefly light show
-    for (let i = this.finaleSpirits.length - 1; i >= 0; i--) {
-      const sp = this.finaleSpirits[i];
-      sp.life += dt;
-      sp.y += sp.vy * dt;
-      sp.x += (sp.vx + Math.sin(sp.life * 2.6 + sp.swirlPhase) * sp.swirlAmp) * dt;
-
-      // Wrap gently once floating above top so the light show stays magical forever
-      if (sp.y < -40) {
-        sp.y = height * 0.85;
-        sp.x = width * (0.2 + Math.random() * 0.6);
+      // Draw delicate golden constellation lines connecting the heart stars once formed
+      if (settledCount >= 4 && this.finaleSpirits.length > 2) {
+        const lineAlpha = Math.min(0.45, (settledCount / this.finaleSpirits.length) * 0.45);
+        this.constellationGfx.lineStyle(1.6, 0xffe89e, lineAlpha);
+        this.constellationGfx.beginPath();
+        const first = this.finaleSpirits[0];
+        this.constellationGfx.moveTo(first.x, first.y);
+        for (let i = 1; i < this.finaleSpirits.length; i++) {
+          this.constellationGfx.lineTo(this.finaleSpirits[i].x, this.finaleSpirits[i].y);
+        }
+        this.constellationGfx.closePath();
+        this.constellationGfx.strokePath();
       }
-      sp.dot.setPosition(sp.x, sp.y);
-      sp.core.setPosition(sp.x, sp.y);
-      const pulse = 0.72 + 0.28 * Math.sin(sp.life * 4.5 + sp.swirlPhase);
-      sp.dot.setAlpha(pulse * 0.85);
 
-      sp.trailAccum += dt;
-      if (sp.trailAccum > 0.18) {
-        sp.trailAccum = 0;
-        this.spawnSparkleMote(sp.x, sp.y, 0.28);
+      // Periodic celebratory light bursts around the constellation
+      this.finaleFireworkCooldown -= dt;
+      if (this.finaleFireworkCooldown <= 0) {
+        this.finaleFireworkCooldown = 0.9 + Math.random() * 0.9;
+        const fx = width * (0.18 + Math.random() * 0.64);
+        const fy = height * (0.12 + Math.random() * 0.32);
+        this.vfx.spawnFireworkBurst(fx, fy, 16);
+      }
+
+      // Floating glowing petals / light motes
+      this.finalePetalCooldown -= dt;
+      if (this.finalePetalCooldown <= 0) {
+        this.finalePetalCooldown = 0.22;
+        this.vfx.spawnPetal(width * (0.08 + Math.random() * 0.84), -12);
       }
     }
   }

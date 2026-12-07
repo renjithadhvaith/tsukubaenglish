@@ -1527,5 +1527,6 @@ _1201 changes from 2026-10-16 to 2026-12-06. Each line = commit id + its title; 
 ## Dec 2026 — 🌾 Firefly Rice Fields + 🥁 Taiko Festival Train (Pillowfort)
 - Two pronunciation games made in Pillowfort, packaged like the other four (tools/fireflies, tools/taikotrain READMEs). Fun Zone ids `fireflies` and `taikotrain` (`firefly` is the older maze game). FUN_GAME_COUNT 23.
 - Firefly: minimal pairs L/R, B/V, S/TH, SI/SHI, F/H; every word already has a Hub voice clip.
+- 7 Dec (evening): visual upgrade of both games in Pillowfort (Renjith: "not as great as Sound Wave Surf"). Firefly: sunset → night sky, layered parallax, water reflections, child in yukata, heart finale. Taiko: firework sky, cheering crowd, bigger train with steam, spotlit drum with shockwave. Merged 3-way so the Hub fixes stay (tools/*/README.md). Lesson: keep Pillowfort backgrounds at their native 2048×1024 when converting to WebP (Taiko tiles them by height / 1024).
 - 7 Dec: voice fix "t-hall" → see VOICE-PRONUNCIATION.md (h-breath carrier, 61 short h-clips remade, game players read trims.json).
 - Taiko: linking; 22 phrases, 10 per game, all in the Hub voice (12 recorded Dec 7 with Kokoro af_heart, pack taikotrain-3d030fc1). Stall banners redrawn by Pillowfort with correct kana.
