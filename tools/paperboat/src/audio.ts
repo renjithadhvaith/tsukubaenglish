@@ -121,6 +121,9 @@ export class AudioController {
   private vSrc: AudioBufferSourceNode | null = null;
   private vTok = 0;
 
+  /* 7 Dec 2026: ../voice/trims.json, as in the Hub's player (skip a carrier click at the start of a short clip) */
+  private vTrims: Record<string, number[]> = {};
+  private vTrimsAsked = false;
   private vkey(t: string): string {
     t = String(t || '').trim();
     return t.replace(/[\u2018\u2019\u02BC`]/g, "'").replace(/[\u201C\u201D"]/g, '').toLowerCase()
@@ -129,6 +132,11 @@ export class AudioController {
   private voiceIndex(): Promise<unknown> {
     if (!this.vIdxP) this.vIdxP = fetch('../voice/index.json', { cache: 'no-cache' })
       .then((r) => (r.ok ? r.json() : null)).then((j) => { this.vIdx = j && j.lines ? j : null; }).catch(() => null);
+    if (!this.vTrimsAsked) {
+      this.vTrimsAsked = true;
+      void fetch('../voice/trims.json', { cache: 'no-cache' }).then((r) => (r.ok ? r.json() : null))
+        .then((t) => { if (t && t.trims) this.vTrims = t.trims; }).catch(() => null);
+    }
     return this.vIdxP;
   }
   private ctx(): AudioContext | null {
@@ -172,10 +180,19 @@ export class AudioController {
       if (buf) {
         return new Promise<void>((ok) => {
           const src = ac.createBufferSource(), g = ac.createGain();
-          src.buffer = buf; g.gain.value = 1.15; src.connect(g); g.connect(ac.destination);
+          src.buffer = buf; src.connect(g); g.connect(ac.destination);
           let fin = false; const end = () => { if (!fin) { fin = true; ok(); } };
           src.onended = end; this.vSrc = src;
-          src.start(0, Math.max(0, (L[1] - 80) / 1000), (L[2] + 200) / 1000);
+          const tr = this.vTrims[this.vkey(t)];
+          const cut = tr && tr[0] === L[0] && tr[1] === L[1] ? tr[2] : 0;
+          if (cut) {
+            const t0 = ac.currentTime + 0.08;
+            g.gain.setValueAtTime(0, t0); g.gain.linearRampToValueAtTime(1.15, t0 + 0.008);
+            src.start(t0, (L[1] + cut) / 1000, (L[2] - cut + 200) / 1000);
+          } else {
+            g.gain.value = 1.15;
+            src.start(0, Math.max(0, (L[1] - 80) / 1000), (L[2] + 200) / 1000);
+          }
           setTimeout(end, L[2] + 1400); // never hang if the end is not reported
         });
       }

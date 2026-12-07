@@ -43,3 +43,36 @@ bends the word. Longer sentences were fine.
 - Step 5 now plays green, peach, you, I, H, Tokyo, beef bowl, fifth and live first: listen to them before step 7.
 - Not verified here: no Kokoro run was possible in this sandbox (the model download is blocked), so the carrier was
   tested only on a synthetic signal. Listen in step 5/6b before making the whole list.
+
+## Carrier versions (what each one did)
+- **carrier1** (14 Nov): cut at the quietest 10 ms between "Next." and the word. Could cut inside a breathy h/f/s ("hotel" → "otel").
+- **carrier2** (3 Dec): cut 80 ms earlier. Kept the h, but often also the t of "Next" ("t-hotel"). Lines remade then are in `redo-onsets-*` packs.
+- **carrier3** (5 Dec): cut where the real silence after "Next." ends. `public/voice/trims.json` (`scripts/voice-trims.py`) skips a click
+  still left at the start of a clip; the Hub player and (since 7 Dec) every game page read it.
+- **carrier3h / h-breath** (7 Dec, below): short lines that start with an h sound are said after "Oh," instead of "Next.".
+
+## Short h-words: "hall" heard as "t-hall" (7 Dec 2026)
+Renjith heard **hall** start with a "t" in a game. Measured: after "Next." Kokoro runs the t of Next into the h, so the clip
+opened with a short sharp burst (about 8 ms of noise, louder than the vowel) instead of a breath. Remaking it with carrier3 gave
+the same sound: the cut was not the problem, the carrier word was.
+- **The fix is in the notebook** (`american_h` in step 2): a 1–3-word line that starts with an h sound (h…, who…; not hour,
+  honest, honour, heir, herb) is said as `Oh, <line>`. After a vowel Kokoro makes a real breathy h (40–60 ms). The clip is cut
+  where that breath starts (first 2 ms frame, from 40 ms before the word, with zero-crossing rate above 0.2) with a 4 ms fade-in.
+  It is kept only if the clip really opens with a breath (5 of its first 15 frames noisy and audible); otherwise the normal
+  "Next." carrier is used and the notebook prints `(h-breath: no clear breath …)`. Remade lines are tagged `|carrier3h`.
+- **Done on 7 Dec**: `bun scripts/voice-redo-hbreath.ts` listed all 225 short h-lines → batch `redo-hbreath`. 61 came back with a
+  clearly better breath and replaced the old clips (packs `redo-hbreath-*`): hall, help, happy, he, her, here, hi, how, who, home,
+  hotel, hungry, hamburger, ham … (full list in the 7 Dec log line of docs/HUB-RECORD.md). The other 164 kept their clips (Kokoro
+  says words like hat, hit, hot, house with a voiced h either way). `scripts/voice-trims.py` re-run: no trims on the new clips.
+- **Game pages**: the small players in `tools/*/src/hubvoice.ts`, `tools/paperboat/src/audio.ts` and `public/windowtown/index.html`
+  ignored `trims.json` before 7 Dec, so a trimmed click could still be heard in the Pillowfort games. They now read it like the Hub.
+- **Colab note**: raw.githubusercontent.com caches a pushed file for a few minutes, and a Colab session skips lines it already
+  made. After changing the notebook, wait ~5 minutes (or add `?t=<time>` to the URL) and clear `/content/out` before remaking.
+
+## Voice fix log (add a line for every pronunciation fix)
+| Date | Heard | Cause | Fix |
+|---|---|---|---|
+| 14 Nov 2026 | "a green", "uo", "lee" for H | short lines alone | carrier1 ("Next.") |
+| 3 Dec 2026 | "otel" for hotel | carrier1 cut inside the h | carrier2 (`redo-onsets-*`) |
+| 5 Dec 2026 | "t-hotel", "d-mask" | carrier2 kept the t of Next | carrier3 + trims.json |
+| 7 Dec 2026 | "t-hall" | Kokoro joins Next's t to an h | "Oh," carrier for h-words (61 clips remade); games read trims.json |

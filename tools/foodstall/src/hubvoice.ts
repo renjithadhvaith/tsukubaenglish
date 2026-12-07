@@ -3,6 +3,9 @@
    game uses the tablet voice instead. v2: the audio is unlocked on the first tap (hubUnlock), a context that is still
    suspended counts as "no clip" (tablet voice), and every clip resolves even if the browser never reports its end. */
 type Idx = { packs: string[]; lines: Record<string, number[]> };
+/* v3 (7 Dec 2026): reads ../voice/trims.json like the Hub's own player: a short clip that starts with a click left by the
+   carrier word "Next." skips those ms (only while the line is at the same pack + offset) and fades in over 8 ms. */
+let trims: Record<string, number[]> = {};
 let idx: Idx | null = null;
 let idxP: Promise<unknown> | null = null;
 let ctx: AudioContext | null = null;
@@ -16,6 +19,8 @@ export const vkey = (t: string): string =>
 function index(): Promise<unknown> {
   if (!idxP) idxP = fetch('../voice/index.json', { cache: 'no-cache' }).then((r) => (r.ok ? r.json() : null))
     .then((j) => { idx = j && j.lines ? j : null; }).catch(() => null);
+  void fetch('../voice/trims.json', { cache: 'no-cache' }).then((r) => (r.ok ? r.json() : null))
+    .then((t) => { if (t && t.trims) trims = t.trims; }).catch(() => null);
   return idxP;
 }
 void index();
@@ -70,8 +75,18 @@ export async function hubSay(text: string): Promise<boolean> {
     const end = (v: boolean) => { if (settled) return; settled = true; if (doneNow === end) doneNow = null; ok(v); };
     doneNow = end;
     const s = a.createBufferSource(), g = a.createGain();
-    s.buffer = buf; g.gain.value = 1.15; s.connect(g); g.connect(a.destination);
+    const t = trims[vkey(text)];
+    const cut = t && t[0] === L[0] && t[1] === L[1] ? t[2]! : 0;
+    s.buffer = buf; s.connect(g); g.connect(a.destination);
     s.onended = () => end(true); src = s;
+    if (cut) { // skip the click; the 80 ms lead-in becomes a short wait, then an 8 ms fade-in
+      const t0 = a.currentTime + 0.08, dur = (L[2]! - cut + 200) / 1000;
+      g.gain.setValueAtTime(0, t0); g.gain.linearRampToValueAtTime(1.15, t0 + 0.008);
+      s.start(t0, (L[1]! + cut) / 1000, dur);
+      setTimeout(() => end(true), (dur + 0.08) * 1000 + 1200);
+      return;
+    }
+    g.gain.value = 1.15;
     const dur = (L[2]! + 200) / 1000;
     s.start(0, Math.max(0, (L[1]! - 80) / 1000), dur);
     setTimeout(() => end(true), dur * 1000 + 1200); // never hang if "ended" is not reported

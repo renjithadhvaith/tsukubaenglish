@@ -96,6 +96,11 @@ Checks before pushing (in a clone):
   Japanese names in Window Town: Yui `jˈui`, Sota `sˈOtə`, Tama `tˈɑmə`, Gama `ɡˈɑmə`, Pochi `pˈOʧi`, Pon `pˈɔn`.
 - 1–3-word lines are made inside a carrier ("Next. <line>") and cut (SHORT_LINE_FIX); `WORD_PHONEMES` fixes
   live/read; remake old lines with `bun scripts/voice-redo.ts` + REDO_UPLOADED. Never tick START_OVER.
+- Short lines that start with an h sound use "Oh, <line>" instead (7 Dec 2026: "hall" sounded like "t-hall"). Every carrier
+  version and every voice fix is listed in `VOICE-PRONUNCIATION.md` → **Voice fix log** — add a line there for each fix.
+- Game pages outside React (Pillowfort games, Window Town) use small copies of the player; since 7 Dec they read
+  `trims.json` too. Change all copies together: `tools/*/src/hubvoice.ts` (shared source), `tools/paperboat/src/audio.ts`,
+  `public/windowtown/index.html`.
 
 ### 3.4 Sound effects and music
 - `src/arcade/lib/sfx.ts`: interface + learning sounds, teacher switch 🎻 Classic (default) / ✨ Premium (soft keys,
@@ -1522,4 +1527,5 @@ _1201 changes from 2026-10-16 to 2026-12-06. Each line = commit id + its title; 
 ## Dec 2026 — 🌾 Firefly Rice Fields + 🥁 Taiko Festival Train (Pillowfort)
 - Two pronunciation games made in Pillowfort, packaged like the other four (tools/fireflies, tools/taikotrain READMEs). Fun Zone ids `fireflies` and `taikotrain` (`firefly` is the older maze game). FUN_GAME_COUNT 23.
 - Firefly: minimal pairs L/R, B/V, S/TH, SI/SHI, F/H; every word already has a Hub voice clip.
+- 7 Dec: voice fix "t-hall" → see VOICE-PRONUNCIATION.md (h-breath carrier, 61 short h-clips remade, game players read trims.json).
 - Taiko: linking; 22 phrases, 10 per game, all in the Hub voice (12 recorded Dec 7 with Kokoro af_heart, pack taikotrain-3d030fc1). Stall banners redrawn by Pillowfort with correct kana.
