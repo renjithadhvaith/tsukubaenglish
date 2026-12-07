@@ -1514,3 +1514,7 @@ _1201 changes from 2026-10-16 to 2026-12-06. Each line = commit id + its title; 
 ### 2026-10-16 (1)
 - `dad00cb` template: tanstack_start_ts_current-3341755609d5
 <!-- LOG:END -->
+
+## Dec 2026 — Snowball Sentence + Sound Wave Surf follow the Fun Zone's grade / unit
+- `src/arcade/lib/pillowData.ts` turns the picked grade's (all units + key sentences) or unit's sentences into Snowball chunks and Surf stress (dictionary stress, little words weak, STRESS_FIXES for loan words). FunZone passes them to the iframe as `#s=<json>`; each game's `fromHub()` reads it, else falls back to its built-in list.
+- Snowball: no Japanese for Hub sentences → hint pill says "🔊 Listen! 聞いてみよう", reads the sentence, tap to replay. On short screens (max-height 520px) the chunk tray sits under the hint so it does not cover the snowball.

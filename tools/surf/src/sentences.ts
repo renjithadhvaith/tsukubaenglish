@@ -6,7 +6,7 @@ import { ParsedSentence, ParsedSyllable, SentenceConfig } from './types';
 // words. Example: { text: "I want to go to Kyoto.", stress: "I WANT to GO to ky-O-to." }
 // English stress (dictionary), not Japanese: ky-O-to, pi-A-no, ta-ko-YA-ki. A capital "I" alone is the pronoun (weak).
 // ============================================================================
-export const SENTENCES: SentenceConfig[] = [
+const BUILT_IN: SentenceConfig[] = [
   { text: "I want to go to Kyoto.", stress: "I WANT to GO to ky-O-to." },
   { text: "What do you want for your birthday?", stress: "WHAT do you WANT for your BIRTH-day?" },
   { text: "I can play the piano.", stress: "I can PLAY the pi-A-no." },
@@ -16,6 +16,23 @@ export const SENTENCES: SentenceConfig[] = [
   { text: "Where is the station?", stress: "WHERE is the STA-tion?" },
   { text: "I'd like some takoyaki, please.", stress: "I'd LIKE some ta-ko-YA-ki, PLEASE." },
 ];
+
+/** Learning Hub (Dec 2026): the Fun Zone sends the grade's / unit's sentences in the page hash (#s=[{text, stress}, …]),
+    stress marked by the Hub (dictionary stress, little words weak). Too few → the built-in list above. */
+function fromHub(): SentenceConfig[] | null {
+  try {
+    const m = /[#&]s=([^&]+)/.exec(window.location.hash);
+    if (!m) return null;
+    const a = JSON.parse(decodeURIComponent(m[1]!));
+    if (!Array.isArray(a)) return null;
+    const ok = a.filter((x: any) => x && typeof x.text === 'string' && typeof x.stress === 'string' && x.stress.trim())
+      .map((x: any) => ({ text: x.text as string, stress: x.stress as string }));
+    return ok.length >= 3 ? ok.slice(0, 8) : null;
+  } catch {
+    return null;
+  }
+}
+export const SENTENCES: SentenceConfig[] = fromHub() ?? BUILT_IN;
 
 export const LEAD_IN_BEATS = 2.0;
 export const LEAD_OUT_BEATS = 1.6;
@@ -45,7 +62,8 @@ export function parseSentence(config: SentenceConfig): ParsedSentence {
   words.forEach((word, wordIndex) => {
     const parts = word.split('-').filter(Boolean);
     parts.forEach((part, partIdx) => {
-      const stressed = isSyllableStressed(part);
+      // the article "A" written alone at the start of a sentence is weak, like the pronoun I
+      const stressed = isSyllableStressed(part) && !(parts.length === 1 && part.replace(/[^A-Za-z]/g, '') === 'A');
       const isWordStart = partIdx === 0;
       const isWordEnd = partIdx === parts.length - 1;
 

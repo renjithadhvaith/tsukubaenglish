@@ -7,7 +7,7 @@
   <title>Snowball Sentence — Tsukuba Winter English</title>
   <!-- ❄️ Snowball Sentence (Dec 2026, Learning Hub · Fun Zone). Made in Google Labs Pillowfort (Three.js 0.186.1 MIT, Howler MIT,
        fonts OFL), made self-contained for the Hub: everything bundled into game.js, WebP textures, MP3 sounds, sentences read in
-       the Hub's American voice (../voice/). Source + build: tools/snowball/README.md -->
+       the Hub's American voice (../voice/). The Fun Zone sends its grade / unit sentences in #s=…  Source + build: tools/snowball/README.md -->
   <style>
     @font-face {
       font-family: 'LilitaOne';
@@ -527,6 +527,18 @@
     .hidden {
       display: none !important;
     }
+  /* 📱 Learning Hub (Dec 2026): short screens (phones held sideways): the chunk tray moves up under the hint so it never
+       covers the snowball, and the long tip line is hidden */
+    @media (max-height: 520px) {
+      .bottom-hud { position: fixed; top: 64px; left: 50%; transform: translateX(-50%); width: auto; gap: 0; }
+      .control-tip { display: none; }
+      .sentence-tray { padding: 4px 10px; gap: 6px; border-radius: 16px; border-width: 2px; }
+      .tray-slot { min-width: 42px; padding: 3px 9px; border-radius: 11px; font-size: 14px; }
+      .ja-hint-pill { padding: 4px 14px !important; }
+      .ja-hint-label { display: none; }
+      .ja-hint-text { font-size: 16px !important; }
+    }
+  
   </style>
 </head>
 <body>

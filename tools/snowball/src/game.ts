@@ -172,6 +172,14 @@ export class SnowballGame {
       void saveSetting('snowball_muted', muted ? '1' : '0');
     });
 
+    // tap the hint pill to hear the sentence (all sentences)
+    this.jaHintBox.style.cursor = 'pointer';
+    this.jaHintBox.addEventListener('click', () => {
+      this.audio.unlock();
+      const item = SENTENCES[this.sentenceIndex];
+      if (item) this.audio.speakEnglish(formatSentence(item.chunks));
+    });
+
     this.replayVoiceBtn.addEventListener('click', () => {
       this.audio.unlock();
       this.audio.playClick();
@@ -274,7 +282,9 @@ export class SnowballGame {
 
     const item = SENTENCES[index];
     this.roundText.textContent = `${index + 1} / ${SENTENCES.length}`;
-    this.jaHintText.textContent = item.ja;
+    // Learning Hub: sentences from the Fun Zone have no Japanese → the hint is to listen (tap the pill to hear it again)
+    this.jaHintText.textContent = item.ja || '🔊 Listen! 聞いてみよう';
+    if (!item.ja) window.setTimeout(() => { if (this.sentenceIndex === index) this.audio.speakEnglish(formatSentence(item.chunks)); }, 700);
     this.jaHintBox.classList.remove('hidden');
     this.bottomHud.classList.remove('hidden');
     this.completePanel.classList.add('hidden');
@@ -412,6 +422,7 @@ export class SnowballGame {
     const fullText = formatSentence(item.chunks);
     this.completeSentenceEl.textContent = fullText;
     this.completeJaEl.textContent = item.ja;
+    this.completeJaEl.style.display = item.ja ? '' : 'none';
     this.nextSentenceBtn.textContent =
       this.sentenceIndex + 1 < SENTENCES.length ? 'Next →' : 'See All Snowmen! →';
 
