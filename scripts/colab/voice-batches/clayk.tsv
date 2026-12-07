@@ -25,157 +25,1367 @@ it's 1050 yen	clayk	It's 1050 yen.	It's 1050 yen.
 it's 1100 yen	clayk	It's 1100 yen.	It's 1100 yen.
 it's 1150 yen	clayk	It's 1150 yen.	It's 1150 yen.
 it's 1200 yen	clayk	It's 1200 yen.	It's 1200 yen.
+it's 1250 yen	clayk	It's 1250 yen.	It's 1250 yen.
+it's 1300 yen	clayk	It's 1300 yen.	It's 1300 yen.
+it's 1350 yen	clayk	It's 1350 yen.	It's 1350 yen.
+it's 1400 yen	clayk	It's 1400 yen.	It's 1400 yen.
+it's 1450 yen	clayk	It's 1450 yen.	It's 1450 yen.
+it's 1500 yen	clayk	It's 1500 yen.	It's 1500 yen.
 hamburger	clayk	hamburger	hamburger
-a hamburger please	clayk	A hamburger, please.	A hamburger, please.
+fries	clayk	fries	fries
+pizza	clayk	pizza	pizza
+onigiri	clayk	onigiri	onigiri
+ramen	clayk	ramen	ramen
+curry	clayk	curry	curry
+ice cream	clayk	ice cream	ice cream
+cake	clayk	cake	cake
+orange juice	clayk	orange juice	orange juice
+milk	clayk	milk	milk
+tea	clayk	tea	tea
+apple	clayk	apple	apple
+banana	clayk	banana	banana
+salad	clayk	salad	salad
 i'd like a hamburger please	clayk	I'd like a hamburger, please.	I'd like a hamburger, please.
 can i have a hamburger please?	clayk	Can I have a hamburger, please?	Can I have a hamburger, please?
+a hamburger please	clayk	A hamburger, please.	A hamburger, please.
 i'd like two hamburgers please	clayk	I'd like two hamburgers, please.	I'd like two hamburgers, please.
 can i have two hamburgers please?	clayk	Can I have two hamburgers, please?	Can I have two hamburgers, please?
+two hamburgers please	clayk	Two hamburgers, please.	Two hamburgers, please.
 i'd like three hamburgers please	clayk	I'd like three hamburgers, please.	I'd like three hamburgers, please.
 can i have three hamburgers please?	clayk	Can I have three hamburgers, please?	Can I have three hamburgers, please?
-hmm i'd like a hamburger please	clayk	Hmm... I'd like a hamburger, please.	Hmm... I'd like a hamburger, please.
-hmm i said two hamburgers	clayk	Hmm... I said two hamburgers.	Hmm... I said two hamburgers.
-hmm i said three hamburgers	clayk	Hmm... I said three hamburgers.	Hmm... I said three hamburgers.
-fries	clayk	fries	fries
-fries please	clayk	Fries, please.	Fries, please.
+three hamburgers please	clayk	Three hamburgers, please.	Three hamburgers, please.
+i'd like a hamburger and fries please	clayk	I'd like a hamburger and fries, please.	I'd like a hamburger and fries, please.
+can i have a hamburger and fries please?	clayk	Can I have a hamburger and fries, please?	Can I have a hamburger and fries, please?
+a hamburger and fries please	clayk	A hamburger and fries, please.	A hamburger and fries, please.
+i'd like a hamburger and two fries please	clayk	I'd like a hamburger and two fries, please.	I'd like a hamburger and two fries, please.
+can i have a hamburger and two fries please?	clayk	Can I have a hamburger and two fries, please?	Can I have a hamburger and two fries, please?
+a hamburger and two fries please	clayk	A hamburger and two fries, please.	A hamburger and two fries, please.
+i'd like a hamburger and a pizza please	clayk	I'd like a hamburger and a pizza, please.	I'd like a hamburger and a pizza, please.
+can i have a hamburger and a pizza please?	clayk	Can I have a hamburger and a pizza, please?	Can I have a hamburger and a pizza, please?
+a hamburger and a pizza please	clayk	A hamburger and a pizza, please.	A hamburger and a pizza, please.
+i'd like a hamburger and two pizzas please	clayk	I'd like a hamburger and two pizzas, please.	I'd like a hamburger and two pizzas, please.
+can i have a hamburger and two pizzas please?	clayk	Can I have a hamburger and two pizzas, please?	Can I have a hamburger and two pizzas, please?
+a hamburger and two pizzas please	clayk	A hamburger and two pizzas, please.	A hamburger and two pizzas, please.
+i'd like a hamburger and an onigiri please	clayk	I'd like a hamburger and an onigiri, please.	I'd like a hamburger and an onigiri, please.
+can i have a hamburger and an onigiri please?	clayk	Can I have a hamburger and an onigiri, please?	Can I have a hamburger and an onigiri, please?
+a hamburger and an onigiri please	clayk	A hamburger and an onigiri, please.	A hamburger and an onigiri, please.
+i'd like a hamburger and two onigiri please	clayk	I'd like a hamburger and two onigiri, please.	I'd like a hamburger and two onigiri, please.
+can i have a hamburger and two onigiri please?	clayk	Can I have a hamburger and two onigiri, please?	Can I have a hamburger and two onigiri, please?
+a hamburger and two onigiri please	clayk	A hamburger and two onigiri, please.	A hamburger and two onigiri, please.
+i'd like a hamburger and a ramen please	clayk	I'd like a hamburger and a ramen, please.	I'd like a hamburger and a ramen, please.
+can i have a hamburger and a ramen please?	clayk	Can I have a hamburger and a ramen, please?	Can I have a hamburger and a ramen, please?
+a hamburger and a ramen please	clayk	A hamburger and a ramen, please.	A hamburger and a ramen, please.
+i'd like a hamburger and two ramen please	clayk	I'd like a hamburger and two ramen, please.	I'd like a hamburger and two ramen, please.
+can i have a hamburger and two ramen please?	clayk	Can I have a hamburger and two ramen, please?	Can I have a hamburger and two ramen, please?
+a hamburger and two ramen please	clayk	A hamburger and two ramen, please.	A hamburger and two ramen, please.
+i'd like a hamburger and a curry please	clayk	I'd like a hamburger and a curry, please.	I'd like a hamburger and a curry, please.
+can i have a hamburger and a curry please?	clayk	Can I have a hamburger and a curry, please?	Can I have a hamburger and a curry, please?
+a hamburger and a curry please	clayk	A hamburger and a curry, please.	A hamburger and a curry, please.
+i'd like a hamburger and two curries please	clayk	I'd like a hamburger and two curries, please.	I'd like a hamburger and two curries, please.
+can i have a hamburger and two curries please?	clayk	Can I have a hamburger and two curries, please?	Can I have a hamburger and two curries, please?
+a hamburger and two curries please	clayk	A hamburger and two curries, please.	A hamburger and two curries, please.
+i'd like a hamburger and an ice cream please	clayk	I'd like a hamburger and an ice cream, please.	I'd like a hamburger and an ice cream, please.
+can i have a hamburger and an ice cream please?	clayk	Can I have a hamburger and an ice cream, please?	Can I have a hamburger and an ice cream, please?
+a hamburger and an ice cream please	clayk	A hamburger and an ice cream, please.	A hamburger and an ice cream, please.
+i'd like a hamburger and two ice creams please	clayk	I'd like a hamburger and two ice creams, please.	I'd like a hamburger and two ice creams, please.
+can i have a hamburger and two ice creams please?	clayk	Can I have a hamburger and two ice creams, please?	Can I have a hamburger and two ice creams, please?
+a hamburger and two ice creams please	clayk	A hamburger and two ice creams, please.	A hamburger and two ice creams, please.
+i'd like a hamburger and a cake please	clayk	I'd like a hamburger and a cake, please.	I'd like a hamburger and a cake, please.
+can i have a hamburger and a cake please?	clayk	Can I have a hamburger and a cake, please?	Can I have a hamburger and a cake, please?
+a hamburger and a cake please	clayk	A hamburger and a cake, please.	A hamburger and a cake, please.
+i'd like a hamburger and two cakes please	clayk	I'd like a hamburger and two cakes, please.	I'd like a hamburger and two cakes, please.
+can i have a hamburger and two cakes please?	clayk	Can I have a hamburger and two cakes, please?	Can I have a hamburger and two cakes, please?
+a hamburger and two cakes please	clayk	A hamburger and two cakes, please.	A hamburger and two cakes, please.
+i'd like a hamburger and an orange juice please	clayk	I'd like a hamburger and an orange juice, please.	I'd like a hamburger and an orange juice, please.
+can i have a hamburger and an orange juice please?	clayk	Can I have a hamburger and an orange juice, please?	Can I have a hamburger and an orange juice, please?
+a hamburger and an orange juice please	clayk	A hamburger and an orange juice, please.	A hamburger and an orange juice, please.
+i'd like a hamburger and two orange juices please	clayk	I'd like a hamburger and two orange juices, please.	I'd like a hamburger and two orange juices, please.
+can i have a hamburger and two orange juices please?	clayk	Can I have a hamburger and two orange juices, please?	Can I have a hamburger and two orange juices, please?
+a hamburger and two orange juices please	clayk	A hamburger and two orange juices, please.	A hamburger and two orange juices, please.
+i'd like a hamburger and a milk please	clayk	I'd like a hamburger and a milk, please.	I'd like a hamburger and a milk, please.
+can i have a hamburger and a milk please?	clayk	Can I have a hamburger and a milk, please?	Can I have a hamburger and a milk, please?
+a hamburger and a milk please	clayk	A hamburger and a milk, please.	A hamburger and a milk, please.
+i'd like a hamburger and two milks please	clayk	I'd like a hamburger and two milks, please.	I'd like a hamburger and two milks, please.
+can i have a hamburger and two milks please?	clayk	Can I have a hamburger and two milks, please?	Can I have a hamburger and two milks, please?
+a hamburger and two milks please	clayk	A hamburger and two milks, please.	A hamburger and two milks, please.
+i'd like a hamburger and a tea please	clayk	I'd like a hamburger and a tea, please.	I'd like a hamburger and a tea, please.
+can i have a hamburger and a tea please?	clayk	Can I have a hamburger and a tea, please?	Can I have a hamburger and a tea, please?
+a hamburger and a tea please	clayk	A hamburger and a tea, please.	A hamburger and a tea, please.
+i'd like a hamburger and two teas please	clayk	I'd like a hamburger and two teas, please.	I'd like a hamburger and two teas, please.
+can i have a hamburger and two teas please?	clayk	Can I have a hamburger and two teas, please?	Can I have a hamburger and two teas, please?
+a hamburger and two teas please	clayk	A hamburger and two teas, please.	A hamburger and two teas, please.
+i'd like a hamburger and an apple please	clayk	I'd like a hamburger and an apple, please.	I'd like a hamburger and an apple, please.
+can i have a hamburger and an apple please?	clayk	Can I have a hamburger and an apple, please?	Can I have a hamburger and an apple, please?
+a hamburger and an apple please	clayk	A hamburger and an apple, please.	A hamburger and an apple, please.
+i'd like a hamburger and two apples please	clayk	I'd like a hamburger and two apples, please.	I'd like a hamburger and two apples, please.
+can i have a hamburger and two apples please?	clayk	Can I have a hamburger and two apples, please?	Can I have a hamburger and two apples, please?
+a hamburger and two apples please	clayk	A hamburger and two apples, please.	A hamburger and two apples, please.
+i'd like a hamburger and a banana please	clayk	I'd like a hamburger and a banana, please.	I'd like a hamburger and a banana, please.
+can i have a hamburger and a banana please?	clayk	Can I have a hamburger and a banana, please?	Can I have a hamburger and a banana, please?
+a hamburger and a banana please	clayk	A hamburger and a banana, please.	A hamburger and a banana, please.
+i'd like a hamburger and two bananas please	clayk	I'd like a hamburger and two bananas, please.	I'd like a hamburger and two bananas, please.
+can i have a hamburger and two bananas please?	clayk	Can I have a hamburger and two bananas, please?	Can I have a hamburger and two bananas, please?
+a hamburger and two bananas please	clayk	A hamburger and two bananas, please.	A hamburger and two bananas, please.
+i'd like a hamburger and a salad please	clayk	I'd like a hamburger and a salad, please.	I'd like a hamburger and a salad, please.
+can i have a hamburger and a salad please?	clayk	Can I have a hamburger and a salad, please?	Can I have a hamburger and a salad, please?
+a hamburger and a salad please	clayk	A hamburger and a salad, please.	A hamburger and a salad, please.
+i'd like a hamburger and two salads please	clayk	I'd like a hamburger and two salads, please.	I'd like a hamburger and two salads, please.
+can i have a hamburger and two salads please?	clayk	Can I have a hamburger and two salads, please?	Can I have a hamburger and two salads, please?
+a hamburger and two salads please	clayk	A hamburger and two salads, please.	A hamburger and two salads, please.
 i'd like fries please	clayk	I'd like fries, please.	I'd like fries, please.
 can i have fries please?	clayk	Can I have fries, please?	Can I have fries, please?
+fries please	clayk	Fries, please.	Fries, please.
 i'd like two fries please	clayk	I'd like two fries, please.	I'd like two fries, please.
 can i have two fries please?	clayk	Can I have two fries, please?	Can I have two fries, please?
+two fries please	clayk	Two fries, please.	Two fries, please.
 i'd like three fries please	clayk	I'd like three fries, please.	I'd like three fries, please.
 can i have three fries please?	clayk	Can I have three fries, please?	Can I have three fries, please?
-hmm i'd like fries please	clayk	Hmm... I'd like fries, please.	Hmm... I'd like fries, please.
-hmm i said two fries	clayk	Hmm... I said two fries.	Hmm... I said two fries.
-hmm i said three fries	clayk	Hmm... I said three fries.	Hmm... I said three fries.
-pizza	clayk	pizza	pizza
-a pizza please	clayk	A pizza, please.	A pizza, please.
+three fries please	clayk	Three fries, please.	Three fries, please.
+i'd like fries and a hamburger please	clayk	I'd like fries and a hamburger, please.	I'd like fries and a hamburger, please.
+can i have fries and a hamburger please?	clayk	Can I have fries and a hamburger, please?	Can I have fries and a hamburger, please?
+fries and a hamburger please	clayk	Fries and a hamburger, please.	Fries and a hamburger, please.
+i'd like fries and two hamburgers please	clayk	I'd like fries and two hamburgers, please.	I'd like fries and two hamburgers, please.
+can i have fries and two hamburgers please?	clayk	Can I have fries and two hamburgers, please?	Can I have fries and two hamburgers, please?
+fries and two hamburgers please	clayk	Fries and two hamburgers, please.	Fries and two hamburgers, please.
+i'd like fries and a pizza please	clayk	I'd like fries and a pizza, please.	I'd like fries and a pizza, please.
+can i have fries and a pizza please?	clayk	Can I have fries and a pizza, please?	Can I have fries and a pizza, please?
+fries and a pizza please	clayk	Fries and a pizza, please.	Fries and a pizza, please.
+i'd like fries and two pizzas please	clayk	I'd like fries and two pizzas, please.	I'd like fries and two pizzas, please.
+can i have fries and two pizzas please?	clayk	Can I have fries and two pizzas, please?	Can I have fries and two pizzas, please?
+fries and two pizzas please	clayk	Fries and two pizzas, please.	Fries and two pizzas, please.
+i'd like fries and an onigiri please	clayk	I'd like fries and an onigiri, please.	I'd like fries and an onigiri, please.
+can i have fries and an onigiri please?	clayk	Can I have fries and an onigiri, please?	Can I have fries and an onigiri, please?
+fries and an onigiri please	clayk	Fries and an onigiri, please.	Fries and an onigiri, please.
+i'd like fries and two onigiri please	clayk	I'd like fries and two onigiri, please.	I'd like fries and two onigiri, please.
+can i have fries and two onigiri please?	clayk	Can I have fries and two onigiri, please?	Can I have fries and two onigiri, please?
+fries and two onigiri please	clayk	Fries and two onigiri, please.	Fries and two onigiri, please.
+i'd like fries and a ramen please	clayk	I'd like fries and a ramen, please.	I'd like fries and a ramen, please.
+can i have fries and a ramen please?	clayk	Can I have fries and a ramen, please?	Can I have fries and a ramen, please?
+fries and a ramen please	clayk	Fries and a ramen, please.	Fries and a ramen, please.
+i'd like fries and two ramen please	clayk	I'd like fries and two ramen, please.	I'd like fries and two ramen, please.
+can i have fries and two ramen please?	clayk	Can I have fries and two ramen, please?	Can I have fries and two ramen, please?
+fries and two ramen please	clayk	Fries and two ramen, please.	Fries and two ramen, please.
+i'd like fries and a curry please	clayk	I'd like fries and a curry, please.	I'd like fries and a curry, please.
+can i have fries and a curry please?	clayk	Can I have fries and a curry, please?	Can I have fries and a curry, please?
+fries and a curry please	clayk	Fries and a curry, please.	Fries and a curry, please.
+i'd like fries and two curries please	clayk	I'd like fries and two curries, please.	I'd like fries and two curries, please.
+can i have fries and two curries please?	clayk	Can I have fries and two curries, please?	Can I have fries and two curries, please?
+fries and two curries please	clayk	Fries and two curries, please.	Fries and two curries, please.
+i'd like fries and an ice cream please	clayk	I'd like fries and an ice cream, please.	I'd like fries and an ice cream, please.
+can i have fries and an ice cream please?	clayk	Can I have fries and an ice cream, please?	Can I have fries and an ice cream, please?
+fries and an ice cream please	clayk	Fries and an ice cream, please.	Fries and an ice cream, please.
+i'd like fries and two ice creams please	clayk	I'd like fries and two ice creams, please.	I'd like fries and two ice creams, please.
+can i have fries and two ice creams please?	clayk	Can I have fries and two ice creams, please?	Can I have fries and two ice creams, please?
+fries and two ice creams please	clayk	Fries and two ice creams, please.	Fries and two ice creams, please.
+i'd like fries and a cake please	clayk	I'd like fries and a cake, please.	I'd like fries and a cake, please.
+can i have fries and a cake please?	clayk	Can I have fries and a cake, please?	Can I have fries and a cake, please?
+fries and a cake please	clayk	Fries and a cake, please.	Fries and a cake, please.
+i'd like fries and two cakes please	clayk	I'd like fries and two cakes, please.	I'd like fries and two cakes, please.
+can i have fries and two cakes please?	clayk	Can I have fries and two cakes, please?	Can I have fries and two cakes, please?
+fries and two cakes please	clayk	Fries and two cakes, please.	Fries and two cakes, please.
+i'd like fries and an orange juice please	clayk	I'd like fries and an orange juice, please.	I'd like fries and an orange juice, please.
+can i have fries and an orange juice please?	clayk	Can I have fries and an orange juice, please?	Can I have fries and an orange juice, please?
+fries and an orange juice please	clayk	Fries and an orange juice, please.	Fries and an orange juice, please.
+i'd like fries and two orange juices please	clayk	I'd like fries and two orange juices, please.	I'd like fries and two orange juices, please.
+can i have fries and two orange juices please?	clayk	Can I have fries and two orange juices, please?	Can I have fries and two orange juices, please?
+fries and two orange juices please	clayk	Fries and two orange juices, please.	Fries and two orange juices, please.
+i'd like fries and a milk please	clayk	I'd like fries and a milk, please.	I'd like fries and a milk, please.
+can i have fries and a milk please?	clayk	Can I have fries and a milk, please?	Can I have fries and a milk, please?
+fries and a milk please	clayk	Fries and a milk, please.	Fries and a milk, please.
+i'd like fries and two milks please	clayk	I'd like fries and two milks, please.	I'd like fries and two milks, please.
+can i have fries and two milks please?	clayk	Can I have fries and two milks, please?	Can I have fries and two milks, please?
+fries and two milks please	clayk	Fries and two milks, please.	Fries and two milks, please.
+i'd like fries and a tea please	clayk	I'd like fries and a tea, please.	I'd like fries and a tea, please.
+can i have fries and a tea please?	clayk	Can I have fries and a tea, please?	Can I have fries and a tea, please?
+fries and a tea please	clayk	Fries and a tea, please.	Fries and a tea, please.
+i'd like fries and two teas please	clayk	I'd like fries and two teas, please.	I'd like fries and two teas, please.
+can i have fries and two teas please?	clayk	Can I have fries and two teas, please?	Can I have fries and two teas, please?
+fries and two teas please	clayk	Fries and two teas, please.	Fries and two teas, please.
+i'd like fries and an apple please	clayk	I'd like fries and an apple, please.	I'd like fries and an apple, please.
+can i have fries and an apple please?	clayk	Can I have fries and an apple, please?	Can I have fries and an apple, please?
+fries and an apple please	clayk	Fries and an apple, please.	Fries and an apple, please.
+i'd like fries and two apples please	clayk	I'd like fries and two apples, please.	I'd like fries and two apples, please.
+can i have fries and two apples please?	clayk	Can I have fries and two apples, please?	Can I have fries and two apples, please?
+fries and two apples please	clayk	Fries and two apples, please.	Fries and two apples, please.
+i'd like fries and a banana please	clayk	I'd like fries and a banana, please.	I'd like fries and a banana, please.
+can i have fries and a banana please?	clayk	Can I have fries and a banana, please?	Can I have fries and a banana, please?
+fries and a banana please	clayk	Fries and a banana, please.	Fries and a banana, please.
+i'd like fries and two bananas please	clayk	I'd like fries and two bananas, please.	I'd like fries and two bananas, please.
+can i have fries and two bananas please?	clayk	Can I have fries and two bananas, please?	Can I have fries and two bananas, please?
+fries and two bananas please	clayk	Fries and two bananas, please.	Fries and two bananas, please.
+i'd like fries and a salad please	clayk	I'd like fries and a salad, please.	I'd like fries and a salad, please.
+can i have fries and a salad please?	clayk	Can I have fries and a salad, please?	Can I have fries and a salad, please?
+fries and a salad please	clayk	Fries and a salad, please.	Fries and a salad, please.
+i'd like fries and two salads please	clayk	I'd like fries and two salads, please.	I'd like fries and two salads, please.
+can i have fries and two salads please?	clayk	Can I have fries and two salads, please?	Can I have fries and two salads, please?
+fries and two salads please	clayk	Fries and two salads, please.	Fries and two salads, please.
 i'd like a pizza please	clayk	I'd like a pizza, please.	I'd like a pizza, please.
 can i have a pizza please?	clayk	Can I have a pizza, please?	Can I have a pizza, please?
+a pizza please	clayk	A pizza, please.	A pizza, please.
 i'd like two pizzas please	clayk	I'd like two pizzas, please.	I'd like two pizzas, please.
 can i have two pizzas please?	clayk	Can I have two pizzas, please?	Can I have two pizzas, please?
+two pizzas please	clayk	Two pizzas, please.	Two pizzas, please.
 i'd like three pizzas please	clayk	I'd like three pizzas, please.	I'd like three pizzas, please.
 can i have three pizzas please?	clayk	Can I have three pizzas, please?	Can I have three pizzas, please?
-hmm i'd like a pizza please	clayk	Hmm... I'd like a pizza, please.	Hmm... I'd like a pizza, please.
-hmm i said two pizzas	clayk	Hmm... I said two pizzas.	Hmm... I said two pizzas.
-hmm i said three pizzas	clayk	Hmm... I said three pizzas.	Hmm... I said three pizzas.
-onigiri	clayk	onigiri	onigiri
-an onigiri please	clayk	An onigiri, please.	An onigiri, please.
+three pizzas please	clayk	Three pizzas, please.	Three pizzas, please.
+i'd like a pizza and a hamburger please	clayk	I'd like a pizza and a hamburger, please.	I'd like a pizza and a hamburger, please.
+can i have a pizza and a hamburger please?	clayk	Can I have a pizza and a hamburger, please?	Can I have a pizza and a hamburger, please?
+a pizza and a hamburger please	clayk	A pizza and a hamburger, please.	A pizza and a hamburger, please.
+i'd like a pizza and two hamburgers please	clayk	I'd like a pizza and two hamburgers, please.	I'd like a pizza and two hamburgers, please.
+can i have a pizza and two hamburgers please?	clayk	Can I have a pizza and two hamburgers, please?	Can I have a pizza and two hamburgers, please?
+a pizza and two hamburgers please	clayk	A pizza and two hamburgers, please.	A pizza and two hamburgers, please.
+i'd like a pizza and fries please	clayk	I'd like a pizza and fries, please.	I'd like a pizza and fries, please.
+can i have a pizza and fries please?	clayk	Can I have a pizza and fries, please?	Can I have a pizza and fries, please?
+a pizza and fries please	clayk	A pizza and fries, please.	A pizza and fries, please.
+i'd like a pizza and two fries please	clayk	I'd like a pizza and two fries, please.	I'd like a pizza and two fries, please.
+can i have a pizza and two fries please?	clayk	Can I have a pizza and two fries, please?	Can I have a pizza and two fries, please?
+a pizza and two fries please	clayk	A pizza and two fries, please.	A pizza and two fries, please.
+i'd like a pizza and an onigiri please	clayk	I'd like a pizza and an onigiri, please.	I'd like a pizza and an onigiri, please.
+can i have a pizza and an onigiri please?	clayk	Can I have a pizza and an onigiri, please?	Can I have a pizza and an onigiri, please?
+a pizza and an onigiri please	clayk	A pizza and an onigiri, please.	A pizza and an onigiri, please.
+i'd like a pizza and two onigiri please	clayk	I'd like a pizza and two onigiri, please.	I'd like a pizza and two onigiri, please.
+can i have a pizza and two onigiri please?	clayk	Can I have a pizza and two onigiri, please?	Can I have a pizza and two onigiri, please?
+a pizza and two onigiri please	clayk	A pizza and two onigiri, please.	A pizza and two onigiri, please.
+i'd like a pizza and a ramen please	clayk	I'd like a pizza and a ramen, please.	I'd like a pizza and a ramen, please.
+can i have a pizza and a ramen please?	clayk	Can I have a pizza and a ramen, please?	Can I have a pizza and a ramen, please?
+a pizza and a ramen please	clayk	A pizza and a ramen, please.	A pizza and a ramen, please.
+i'd like a pizza and two ramen please	clayk	I'd like a pizza and two ramen, please.	I'd like a pizza and two ramen, please.
+can i have a pizza and two ramen please?	clayk	Can I have a pizza and two ramen, please?	Can I have a pizza and two ramen, please?
+a pizza and two ramen please	clayk	A pizza and two ramen, please.	A pizza and two ramen, please.
+i'd like a pizza and a curry please	clayk	I'd like a pizza and a curry, please.	I'd like a pizza and a curry, please.
+can i have a pizza and a curry please?	clayk	Can I have a pizza and a curry, please?	Can I have a pizza and a curry, please?
+a pizza and a curry please	clayk	A pizza and a curry, please.	A pizza and a curry, please.
+i'd like a pizza and two curries please	clayk	I'd like a pizza and two curries, please.	I'd like a pizza and two curries, please.
+can i have a pizza and two curries please?	clayk	Can I have a pizza and two curries, please?	Can I have a pizza and two curries, please?
+a pizza and two curries please	clayk	A pizza and two curries, please.	A pizza and two curries, please.
+i'd like a pizza and an ice cream please	clayk	I'd like a pizza and an ice cream, please.	I'd like a pizza and an ice cream, please.
+can i have a pizza and an ice cream please?	clayk	Can I have a pizza and an ice cream, please?	Can I have a pizza and an ice cream, please?
+a pizza and an ice cream please	clayk	A pizza and an ice cream, please.	A pizza and an ice cream, please.
+i'd like a pizza and two ice creams please	clayk	I'd like a pizza and two ice creams, please.	I'd like a pizza and two ice creams, please.
+can i have a pizza and two ice creams please?	clayk	Can I have a pizza and two ice creams, please?	Can I have a pizza and two ice creams, please?
+a pizza and two ice creams please	clayk	A pizza and two ice creams, please.	A pizza and two ice creams, please.
+i'd like a pizza and a cake please	clayk	I'd like a pizza and a cake, please.	I'd like a pizza and a cake, please.
+can i have a pizza and a cake please?	clayk	Can I have a pizza and a cake, please?	Can I have a pizza and a cake, please?
+a pizza and a cake please	clayk	A pizza and a cake, please.	A pizza and a cake, please.
+i'd like a pizza and two cakes please	clayk	I'd like a pizza and two cakes, please.	I'd like a pizza and two cakes, please.
+can i have a pizza and two cakes please?	clayk	Can I have a pizza and two cakes, please?	Can I have a pizza and two cakes, please?
+a pizza and two cakes please	clayk	A pizza and two cakes, please.	A pizza and two cakes, please.
+i'd like a pizza and an orange juice please	clayk	I'd like a pizza and an orange juice, please.	I'd like a pizza and an orange juice, please.
+can i have a pizza and an orange juice please?	clayk	Can I have a pizza and an orange juice, please?	Can I have a pizza and an orange juice, please?
+a pizza and an orange juice please	clayk	A pizza and an orange juice, please.	A pizza and an orange juice, please.
+i'd like a pizza and two orange juices please	clayk	I'd like a pizza and two orange juices, please.	I'd like a pizza and two orange juices, please.
+can i have a pizza and two orange juices please?	clayk	Can I have a pizza and two orange juices, please?	Can I have a pizza and two orange juices, please?
+a pizza and two orange juices please	clayk	A pizza and two orange juices, please.	A pizza and two orange juices, please.
+i'd like a pizza and a milk please	clayk	I'd like a pizza and a milk, please.	I'd like a pizza and a milk, please.
+can i have a pizza and a milk please?	clayk	Can I have a pizza and a milk, please?	Can I have a pizza and a milk, please?
+a pizza and a milk please	clayk	A pizza and a milk, please.	A pizza and a milk, please.
+i'd like a pizza and two milks please	clayk	I'd like a pizza and two milks, please.	I'd like a pizza and two milks, please.
+can i have a pizza and two milks please?	clayk	Can I have a pizza and two milks, please?	Can I have a pizza and two milks, please?
+a pizza and two milks please	clayk	A pizza and two milks, please.	A pizza and two milks, please.
+i'd like a pizza and a tea please	clayk	I'd like a pizza and a tea, please.	I'd like a pizza and a tea, please.
+can i have a pizza and a tea please?	clayk	Can I have a pizza and a tea, please?	Can I have a pizza and a tea, please?
+a pizza and a tea please	clayk	A pizza and a tea, please.	A pizza and a tea, please.
+i'd like a pizza and two teas please	clayk	I'd like a pizza and two teas, please.	I'd like a pizza and two teas, please.
+can i have a pizza and two teas please?	clayk	Can I have a pizza and two teas, please?	Can I have a pizza and two teas, please?
+a pizza and two teas please	clayk	A pizza and two teas, please.	A pizza and two teas, please.
+i'd like a pizza and an apple please	clayk	I'd like a pizza and an apple, please.	I'd like a pizza and an apple, please.
+can i have a pizza and an apple please?	clayk	Can I have a pizza and an apple, please?	Can I have a pizza and an apple, please?
+a pizza and an apple please	clayk	A pizza and an apple, please.	A pizza and an apple, please.
+i'd like a pizza and two apples please	clayk	I'd like a pizza and two apples, please.	I'd like a pizza and two apples, please.
+can i have a pizza and two apples please?	clayk	Can I have a pizza and two apples, please?	Can I have a pizza and two apples, please?
+a pizza and two apples please	clayk	A pizza and two apples, please.	A pizza and two apples, please.
+i'd like a pizza and a banana please	clayk	I'd like a pizza and a banana, please.	I'd like a pizza and a banana, please.
+can i have a pizza and a banana please?	clayk	Can I have a pizza and a banana, please?	Can I have a pizza and a banana, please?
+a pizza and a banana please	clayk	A pizza and a banana, please.	A pizza and a banana, please.
+i'd like a pizza and two bananas please	clayk	I'd like a pizza and two bananas, please.	I'd like a pizza and two bananas, please.
+can i have a pizza and two bananas please?	clayk	Can I have a pizza and two bananas, please?	Can I have a pizza and two bananas, please?
+a pizza and two bananas please	clayk	A pizza and two bananas, please.	A pizza and two bananas, please.
+i'd like a pizza and a salad please	clayk	I'd like a pizza and a salad, please.	I'd like a pizza and a salad, please.
+can i have a pizza and a salad please?	clayk	Can I have a pizza and a salad, please?	Can I have a pizza and a salad, please?
+a pizza and a salad please	clayk	A pizza and a salad, please.	A pizza and a salad, please.
+i'd like a pizza and two salads please	clayk	I'd like a pizza and two salads, please.	I'd like a pizza and two salads, please.
+can i have a pizza and two salads please?	clayk	Can I have a pizza and two salads, please?	Can I have a pizza and two salads, please?
+a pizza and two salads please	clayk	A pizza and two salads, please.	A pizza and two salads, please.
 i'd like an onigiri please	clayk	I'd like an onigiri, please.	I'd like an onigiri, please.
 can i have an onigiri please?	clayk	Can I have an onigiri, please?	Can I have an onigiri, please?
+an onigiri please	clayk	An onigiri, please.	An onigiri, please.
 i'd like two onigiri please	clayk	I'd like two onigiri, please.	I'd like two onigiri, please.
 can i have two onigiri please?	clayk	Can I have two onigiri, please?	Can I have two onigiri, please?
+two onigiri please	clayk	Two onigiri, please.	Two onigiri, please.
 i'd like three onigiri please	clayk	I'd like three onigiri, please.	I'd like three onigiri, please.
 can i have three onigiri please?	clayk	Can I have three onigiri, please?	Can I have three onigiri, please?
-hmm i'd like an onigiri please	clayk	Hmm... I'd like an onigiri, please.	Hmm... I'd like an onigiri, please.
-hmm i said two onigiri	clayk	Hmm... I said two onigiri.	Hmm... I said two onigiri.
-hmm i said three onigiri	clayk	Hmm... I said three onigiri.	Hmm... I said three onigiri.
-ramen	clayk	ramen	ramen
-a ramen please	clayk	A ramen, please.	A ramen, please.
+three onigiri please	clayk	Three onigiri, please.	Three onigiri, please.
+i'd like an onigiri and a hamburger please	clayk	I'd like an onigiri and a hamburger, please.	I'd like an onigiri and a hamburger, please.
+can i have an onigiri and a hamburger please?	clayk	Can I have an onigiri and a hamburger, please?	Can I have an onigiri and a hamburger, please?
+an onigiri and a hamburger please	clayk	An onigiri and a hamburger, please.	An onigiri and a hamburger, please.
+i'd like an onigiri and two hamburgers please	clayk	I'd like an onigiri and two hamburgers, please.	I'd like an onigiri and two hamburgers, please.
+can i have an onigiri and two hamburgers please?	clayk	Can I have an onigiri and two hamburgers, please?	Can I have an onigiri and two hamburgers, please?
+an onigiri and two hamburgers please	clayk	An onigiri and two hamburgers, please.	An onigiri and two hamburgers, please.
+i'd like an onigiri and fries please	clayk	I'd like an onigiri and fries, please.	I'd like an onigiri and fries, please.
+can i have an onigiri and fries please?	clayk	Can I have an onigiri and fries, please?	Can I have an onigiri and fries, please?
+an onigiri and fries please	clayk	An onigiri and fries, please.	An onigiri and fries, please.
+i'd like an onigiri and two fries please	clayk	I'd like an onigiri and two fries, please.	I'd like an onigiri and two fries, please.
+can i have an onigiri and two fries please?	clayk	Can I have an onigiri and two fries, please?	Can I have an onigiri and two fries, please?
+an onigiri and two fries please	clayk	An onigiri and two fries, please.	An onigiri and two fries, please.
+i'd like an onigiri and a pizza please	clayk	I'd like an onigiri and a pizza, please.	I'd like an onigiri and a pizza, please.
+can i have an onigiri and a pizza please?	clayk	Can I have an onigiri and a pizza, please?	Can I have an onigiri and a pizza, please?
+an onigiri and a pizza please	clayk	An onigiri and a pizza, please.	An onigiri and a pizza, please.
+i'd like an onigiri and two pizzas please	clayk	I'd like an onigiri and two pizzas, please.	I'd like an onigiri and two pizzas, please.
+can i have an onigiri and two pizzas please?	clayk	Can I have an onigiri and two pizzas, please?	Can I have an onigiri and two pizzas, please?
+an onigiri and two pizzas please	clayk	An onigiri and two pizzas, please.	An onigiri and two pizzas, please.
+i'd like an onigiri and a ramen please	clayk	I'd like an onigiri and a ramen, please.	I'd like an onigiri and a ramen, please.
+can i have an onigiri and a ramen please?	clayk	Can I have an onigiri and a ramen, please?	Can I have an onigiri and a ramen, please?
+an onigiri and a ramen please	clayk	An onigiri and a ramen, please.	An onigiri and a ramen, please.
+i'd like an onigiri and two ramen please	clayk	I'd like an onigiri and two ramen, please.	I'd like an onigiri and two ramen, please.
+can i have an onigiri and two ramen please?	clayk	Can I have an onigiri and two ramen, please?	Can I have an onigiri and two ramen, please?
+an onigiri and two ramen please	clayk	An onigiri and two ramen, please.	An onigiri and two ramen, please.
+i'd like an onigiri and a curry please	clayk	I'd like an onigiri and a curry, please.	I'd like an onigiri and a curry, please.
+can i have an onigiri and a curry please?	clayk	Can I have an onigiri and a curry, please?	Can I have an onigiri and a curry, please?
+an onigiri and a curry please	clayk	An onigiri and a curry, please.	An onigiri and a curry, please.
+i'd like an onigiri and two curries please	clayk	I'd like an onigiri and two curries, please.	I'd like an onigiri and two curries, please.
+can i have an onigiri and two curries please?	clayk	Can I have an onigiri and two curries, please?	Can I have an onigiri and two curries, please?
+an onigiri and two curries please	clayk	An onigiri and two curries, please.	An onigiri and two curries, please.
+i'd like an onigiri and an ice cream please	clayk	I'd like an onigiri and an ice cream, please.	I'd like an onigiri and an ice cream, please.
+can i have an onigiri and an ice cream please?	clayk	Can I have an onigiri and an ice cream, please?	Can I have an onigiri and an ice cream, please?
+an onigiri and an ice cream please	clayk	An onigiri and an ice cream, please.	An onigiri and an ice cream, please.
+i'd like an onigiri and two ice creams please	clayk	I'd like an onigiri and two ice creams, please.	I'd like an onigiri and two ice creams, please.
+can i have an onigiri and two ice creams please?	clayk	Can I have an onigiri and two ice creams, please?	Can I have an onigiri and two ice creams, please?
+an onigiri and two ice creams please	clayk	An onigiri and two ice creams, please.	An onigiri and two ice creams, please.
+i'd like an onigiri and a cake please	clayk	I'd like an onigiri and a cake, please.	I'd like an onigiri and a cake, please.
+can i have an onigiri and a cake please?	clayk	Can I have an onigiri and a cake, please?	Can I have an onigiri and a cake, please?
+an onigiri and a cake please	clayk	An onigiri and a cake, please.	An onigiri and a cake, please.
+i'd like an onigiri and two cakes please	clayk	I'd like an onigiri and two cakes, please.	I'd like an onigiri and two cakes, please.
+can i have an onigiri and two cakes please?	clayk	Can I have an onigiri and two cakes, please?	Can I have an onigiri and two cakes, please?
+an onigiri and two cakes please	clayk	An onigiri and two cakes, please.	An onigiri and two cakes, please.
+i'd like an onigiri and an orange juice please	clayk	I'd like an onigiri and an orange juice, please.	I'd like an onigiri and an orange juice, please.
+can i have an onigiri and an orange juice please?	clayk	Can I have an onigiri and an orange juice, please?	Can I have an onigiri and an orange juice, please?
+an onigiri and an orange juice please	clayk	An onigiri and an orange juice, please.	An onigiri and an orange juice, please.
+i'd like an onigiri and two orange juices please	clayk	I'd like an onigiri and two orange juices, please.	I'd like an onigiri and two orange juices, please.
+can i have an onigiri and two orange juices please?	clayk	Can I have an onigiri and two orange juices, please?	Can I have an onigiri and two orange juices, please?
+an onigiri and two orange juices please	clayk	An onigiri and two orange juices, please.	An onigiri and two orange juices, please.
+i'd like an onigiri and a milk please	clayk	I'd like an onigiri and a milk, please.	I'd like an onigiri and a milk, please.
+can i have an onigiri and a milk please?	clayk	Can I have an onigiri and a milk, please?	Can I have an onigiri and a milk, please?
+an onigiri and a milk please	clayk	An onigiri and a milk, please.	An onigiri and a milk, please.
+i'd like an onigiri and two milks please	clayk	I'd like an onigiri and two milks, please.	I'd like an onigiri and two milks, please.
+can i have an onigiri and two milks please?	clayk	Can I have an onigiri and two milks, please?	Can I have an onigiri and two milks, please?
+an onigiri and two milks please	clayk	An onigiri and two milks, please.	An onigiri and two milks, please.
+i'd like an onigiri and a tea please	clayk	I'd like an onigiri and a tea, please.	I'd like an onigiri and a tea, please.
+can i have an onigiri and a tea please?	clayk	Can I have an onigiri and a tea, please?	Can I have an onigiri and a tea, please?
+an onigiri and a tea please	clayk	An onigiri and a tea, please.	An onigiri and a tea, please.
+i'd like an onigiri and two teas please	clayk	I'd like an onigiri and two teas, please.	I'd like an onigiri and two teas, please.
+can i have an onigiri and two teas please?	clayk	Can I have an onigiri and two teas, please?	Can I have an onigiri and two teas, please?
+an onigiri and two teas please	clayk	An onigiri and two teas, please.	An onigiri and two teas, please.
+i'd like an onigiri and an apple please	clayk	I'd like an onigiri and an apple, please.	I'd like an onigiri and an apple, please.
+can i have an onigiri and an apple please?	clayk	Can I have an onigiri and an apple, please?	Can I have an onigiri and an apple, please?
+an onigiri and an apple please	clayk	An onigiri and an apple, please.	An onigiri and an apple, please.
+i'd like an onigiri and two apples please	clayk	I'd like an onigiri and two apples, please.	I'd like an onigiri and two apples, please.
+can i have an onigiri and two apples please?	clayk	Can I have an onigiri and two apples, please?	Can I have an onigiri and two apples, please?
+an onigiri and two apples please	clayk	An onigiri and two apples, please.	An onigiri and two apples, please.
+i'd like an onigiri and a banana please	clayk	I'd like an onigiri and a banana, please.	I'd like an onigiri and a banana, please.
+can i have an onigiri and a banana please?	clayk	Can I have an onigiri and a banana, please?	Can I have an onigiri and a banana, please?
+an onigiri and a banana please	clayk	An onigiri and a banana, please.	An onigiri and a banana, please.
+i'd like an onigiri and two bananas please	clayk	I'd like an onigiri and two bananas, please.	I'd like an onigiri and two bananas, please.
+can i have an onigiri and two bananas please?	clayk	Can I have an onigiri and two bananas, please?	Can I have an onigiri and two bananas, please?
+an onigiri and two bananas please	clayk	An onigiri and two bananas, please.	An onigiri and two bananas, please.
+i'd like an onigiri and a salad please	clayk	I'd like an onigiri and a salad, please.	I'd like an onigiri and a salad, please.
+can i have an onigiri and a salad please?	clayk	Can I have an onigiri and a salad, please?	Can I have an onigiri and a salad, please?
+an onigiri and a salad please	clayk	An onigiri and a salad, please.	An onigiri and a salad, please.
+i'd like an onigiri and two salads please	clayk	I'd like an onigiri and two salads, please.	I'd like an onigiri and two salads, please.
+can i have an onigiri and two salads please?	clayk	Can I have an onigiri and two salads, please?	Can I have an onigiri and two salads, please?
+an onigiri and two salads please	clayk	An onigiri and two salads, please.	An onigiri and two salads, please.
 i'd like a ramen please	clayk	I'd like a ramen, please.	I'd like a ramen, please.
 can i have a ramen please?	clayk	Can I have a ramen, please?	Can I have a ramen, please?
+a ramen please	clayk	A ramen, please.	A ramen, please.
 i'd like two ramen please	clayk	I'd like two ramen, please.	I'd like two ramen, please.
 can i have two ramen please?	clayk	Can I have two ramen, please?	Can I have two ramen, please?
+two ramen please	clayk	Two ramen, please.	Two ramen, please.
 i'd like three ramen please	clayk	I'd like three ramen, please.	I'd like three ramen, please.
 can i have three ramen please?	clayk	Can I have three ramen, please?	Can I have three ramen, please?
-hmm i'd like a ramen please	clayk	Hmm... I'd like a ramen, please.	Hmm... I'd like a ramen, please.
-hmm i said two ramen	clayk	Hmm... I said two ramen.	Hmm... I said two ramen.
-hmm i said three ramen	clayk	Hmm... I said three ramen.	Hmm... I said three ramen.
-curry	clayk	curry	curry
-a curry please	clayk	A curry, please.	A curry, please.
+three ramen please	clayk	Three ramen, please.	Three ramen, please.
+i'd like a ramen and a hamburger please	clayk	I'd like a ramen and a hamburger, please.	I'd like a ramen and a hamburger, please.
+can i have a ramen and a hamburger please?	clayk	Can I have a ramen and a hamburger, please?	Can I have a ramen and a hamburger, please?
+a ramen and a hamburger please	clayk	A ramen and a hamburger, please.	A ramen and a hamburger, please.
+i'd like a ramen and two hamburgers please	clayk	I'd like a ramen and two hamburgers, please.	I'd like a ramen and two hamburgers, please.
+can i have a ramen and two hamburgers please?	clayk	Can I have a ramen and two hamburgers, please?	Can I have a ramen and two hamburgers, please?
+a ramen and two hamburgers please	clayk	A ramen and two hamburgers, please.	A ramen and two hamburgers, please.
+i'd like a ramen and fries please	clayk	I'd like a ramen and fries, please.	I'd like a ramen and fries, please.
+can i have a ramen and fries please?	clayk	Can I have a ramen and fries, please?	Can I have a ramen and fries, please?
+a ramen and fries please	clayk	A ramen and fries, please.	A ramen and fries, please.
+i'd like a ramen and two fries please	clayk	I'd like a ramen and two fries, please.	I'd like a ramen and two fries, please.
+can i have a ramen and two fries please?	clayk	Can I have a ramen and two fries, please?	Can I have a ramen and two fries, please?
+a ramen and two fries please	clayk	A ramen and two fries, please.	A ramen and two fries, please.
+i'd like a ramen and a pizza please	clayk	I'd like a ramen and a pizza, please.	I'd like a ramen and a pizza, please.
+can i have a ramen and a pizza please?	clayk	Can I have a ramen and a pizza, please?	Can I have a ramen and a pizza, please?
+a ramen and a pizza please	clayk	A ramen and a pizza, please.	A ramen and a pizza, please.
+i'd like a ramen and two pizzas please	clayk	I'd like a ramen and two pizzas, please.	I'd like a ramen and two pizzas, please.
+can i have a ramen and two pizzas please?	clayk	Can I have a ramen and two pizzas, please?	Can I have a ramen and two pizzas, please?
+a ramen and two pizzas please	clayk	A ramen and two pizzas, please.	A ramen and two pizzas, please.
+i'd like a ramen and an onigiri please	clayk	I'd like a ramen and an onigiri, please.	I'd like a ramen and an onigiri, please.
+can i have a ramen and an onigiri please?	clayk	Can I have a ramen and an onigiri, please?	Can I have a ramen and an onigiri, please?
+a ramen and an onigiri please	clayk	A ramen and an onigiri, please.	A ramen and an onigiri, please.
+i'd like a ramen and two onigiri please	clayk	I'd like a ramen and two onigiri, please.	I'd like a ramen and two onigiri, please.
+can i have a ramen and two onigiri please?	clayk	Can I have a ramen and two onigiri, please?	Can I have a ramen and two onigiri, please?
+a ramen and two onigiri please	clayk	A ramen and two onigiri, please.	A ramen and two onigiri, please.
+i'd like a ramen and a curry please	clayk	I'd like a ramen and a curry, please.	I'd like a ramen and a curry, please.
+can i have a ramen and a curry please?	clayk	Can I have a ramen and a curry, please?	Can I have a ramen and a curry, please?
+a ramen and a curry please	clayk	A ramen and a curry, please.	A ramen and a curry, please.
+i'd like a ramen and two curries please	clayk	I'd like a ramen and two curries, please.	I'd like a ramen and two curries, please.
+can i have a ramen and two curries please?	clayk	Can I have a ramen and two curries, please?	Can I have a ramen and two curries, please?
+a ramen and two curries please	clayk	A ramen and two curries, please.	A ramen and two curries, please.
+i'd like a ramen and an ice cream please	clayk	I'd like a ramen and an ice cream, please.	I'd like a ramen and an ice cream, please.
+can i have a ramen and an ice cream please?	clayk	Can I have a ramen and an ice cream, please?	Can I have a ramen and an ice cream, please?
+a ramen and an ice cream please	clayk	A ramen and an ice cream, please.	A ramen and an ice cream, please.
+i'd like a ramen and two ice creams please	clayk	I'd like a ramen and two ice creams, please.	I'd like a ramen and two ice creams, please.
+can i have a ramen and two ice creams please?	clayk	Can I have a ramen and two ice creams, please?	Can I have a ramen and two ice creams, please?
+a ramen and two ice creams please	clayk	A ramen and two ice creams, please.	A ramen and two ice creams, please.
+i'd like a ramen and a cake please	clayk	I'd like a ramen and a cake, please.	I'd like a ramen and a cake, please.
+can i have a ramen and a cake please?	clayk	Can I have a ramen and a cake, please?	Can I have a ramen and a cake, please?
+a ramen and a cake please	clayk	A ramen and a cake, please.	A ramen and a cake, please.
+i'd like a ramen and two cakes please	clayk	I'd like a ramen and two cakes, please.	I'd like a ramen and two cakes, please.
+can i have a ramen and two cakes please?	clayk	Can I have a ramen and two cakes, please?	Can I have a ramen and two cakes, please?
+a ramen and two cakes please	clayk	A ramen and two cakes, please.	A ramen and two cakes, please.
+i'd like a ramen and an orange juice please	clayk	I'd like a ramen and an orange juice, please.	I'd like a ramen and an orange juice, please.
+can i have a ramen and an orange juice please?	clayk	Can I have a ramen and an orange juice, please?	Can I have a ramen and an orange juice, please?
+a ramen and an orange juice please	clayk	A ramen and an orange juice, please.	A ramen and an orange juice, please.
+i'd like a ramen and two orange juices please	clayk	I'd like a ramen and two orange juices, please.	I'd like a ramen and two orange juices, please.
+can i have a ramen and two orange juices please?	clayk	Can I have a ramen and two orange juices, please?	Can I have a ramen and two orange juices, please?
+a ramen and two orange juices please	clayk	A ramen and two orange juices, please.	A ramen and two orange juices, please.
+i'd like a ramen and a milk please	clayk	I'd like a ramen and a milk, please.	I'd like a ramen and a milk, please.
+can i have a ramen and a milk please?	clayk	Can I have a ramen and a milk, please?	Can I have a ramen and a milk, please?
+a ramen and a milk please	clayk	A ramen and a milk, please.	A ramen and a milk, please.
+i'd like a ramen and two milks please	clayk	I'd like a ramen and two milks, please.	I'd like a ramen and two milks, please.
+can i have a ramen and two milks please?	clayk	Can I have a ramen and two milks, please?	Can I have a ramen and two milks, please?
+a ramen and two milks please	clayk	A ramen and two milks, please.	A ramen and two milks, please.
+i'd like a ramen and a tea please	clayk	I'd like a ramen and a tea, please.	I'd like a ramen and a tea, please.
+can i have a ramen and a tea please?	clayk	Can I have a ramen and a tea, please?	Can I have a ramen and a tea, please?
+a ramen and a tea please	clayk	A ramen and a tea, please.	A ramen and a tea, please.
+i'd like a ramen and two teas please	clayk	I'd like a ramen and two teas, please.	I'd like a ramen and two teas, please.
+can i have a ramen and two teas please?	clayk	Can I have a ramen and two teas, please?	Can I have a ramen and two teas, please?
+a ramen and two teas please	clayk	A ramen and two teas, please.	A ramen and two teas, please.
+i'd like a ramen and an apple please	clayk	I'd like a ramen and an apple, please.	I'd like a ramen and an apple, please.
+can i have a ramen and an apple please?	clayk	Can I have a ramen and an apple, please?	Can I have a ramen and an apple, please?
+a ramen and an apple please	clayk	A ramen and an apple, please.	A ramen and an apple, please.
+i'd like a ramen and two apples please	clayk	I'd like a ramen and two apples, please.	I'd like a ramen and two apples, please.
+can i have a ramen and two apples please?	clayk	Can I have a ramen and two apples, please?	Can I have a ramen and two apples, please?
+a ramen and two apples please	clayk	A ramen and two apples, please.	A ramen and two apples, please.
+i'd like a ramen and a banana please	clayk	I'd like a ramen and a banana, please.	I'd like a ramen and a banana, please.
+can i have a ramen and a banana please?	clayk	Can I have a ramen and a banana, please?	Can I have a ramen and a banana, please?
+a ramen and a banana please	clayk	A ramen and a banana, please.	A ramen and a banana, please.
+i'd like a ramen and two bananas please	clayk	I'd like a ramen and two bananas, please.	I'd like a ramen and two bananas, please.
+can i have a ramen and two bananas please?	clayk	Can I have a ramen and two bananas, please?	Can I have a ramen and two bananas, please?
+a ramen and two bananas please	clayk	A ramen and two bananas, please.	A ramen and two bananas, please.
+i'd like a ramen and a salad please	clayk	I'd like a ramen and a salad, please.	I'd like a ramen and a salad, please.
+can i have a ramen and a salad please?	clayk	Can I have a ramen and a salad, please?	Can I have a ramen and a salad, please?
+a ramen and a salad please	clayk	A ramen and a salad, please.	A ramen and a salad, please.
+i'd like a ramen and two salads please	clayk	I'd like a ramen and two salads, please.	I'd like a ramen and two salads, please.
+can i have a ramen and two salads please?	clayk	Can I have a ramen and two salads, please?	Can I have a ramen and two salads, please?
+a ramen and two salads please	clayk	A ramen and two salads, please.	A ramen and two salads, please.
 i'd like a curry please	clayk	I'd like a curry, please.	I'd like a curry, please.
 can i have a curry please?	clayk	Can I have a curry, please?	Can I have a curry, please?
+a curry please	clayk	A curry, please.	A curry, please.
 i'd like two curries please	clayk	I'd like two curries, please.	I'd like two curries, please.
 can i have two curries please?	clayk	Can I have two curries, please?	Can I have two curries, please?
+two curries please	clayk	Two curries, please.	Two curries, please.
 i'd like three curries please	clayk	I'd like three curries, please.	I'd like three curries, please.
 can i have three curries please?	clayk	Can I have three curries, please?	Can I have three curries, please?
-hmm i'd like a curry please	clayk	Hmm... I'd like a curry, please.	Hmm... I'd like a curry, please.
-hmm i said two curries	clayk	Hmm... I said two curries.	Hmm... I said two curries.
-hmm i said three curries	clayk	Hmm... I said three curries.	Hmm... I said three curries.
-ice cream	clayk	ice cream	ice cream
-an ice cream please	clayk	An ice cream, please.	An ice cream, please.
+three curries please	clayk	Three curries, please.	Three curries, please.
+i'd like a curry and a hamburger please	clayk	I'd like a curry and a hamburger, please.	I'd like a curry and a hamburger, please.
+can i have a curry and a hamburger please?	clayk	Can I have a curry and a hamburger, please?	Can I have a curry and a hamburger, please?
+a curry and a hamburger please	clayk	A curry and a hamburger, please.	A curry and a hamburger, please.
+i'd like a curry and two hamburgers please	clayk	I'd like a curry and two hamburgers, please.	I'd like a curry and two hamburgers, please.
+can i have a curry and two hamburgers please?	clayk	Can I have a curry and two hamburgers, please?	Can I have a curry and two hamburgers, please?
+a curry and two hamburgers please	clayk	A curry and two hamburgers, please.	A curry and two hamburgers, please.
+i'd like a curry and fries please	clayk	I'd like a curry and fries, please.	I'd like a curry and fries, please.
+can i have a curry and fries please?	clayk	Can I have a curry and fries, please?	Can I have a curry and fries, please?
+a curry and fries please	clayk	A curry and fries, please.	A curry and fries, please.
+i'd like a curry and two fries please	clayk	I'd like a curry and two fries, please.	I'd like a curry and two fries, please.
+can i have a curry and two fries please?	clayk	Can I have a curry and two fries, please?	Can I have a curry and two fries, please?
+a curry and two fries please	clayk	A curry and two fries, please.	A curry and two fries, please.
+i'd like a curry and a pizza please	clayk	I'd like a curry and a pizza, please.	I'd like a curry and a pizza, please.
+can i have a curry and a pizza please?	clayk	Can I have a curry and a pizza, please?	Can I have a curry and a pizza, please?
+a curry and a pizza please	clayk	A curry and a pizza, please.	A curry and a pizza, please.
+i'd like a curry and two pizzas please	clayk	I'd like a curry and two pizzas, please.	I'd like a curry and two pizzas, please.
+can i have a curry and two pizzas please?	clayk	Can I have a curry and two pizzas, please?	Can I have a curry and two pizzas, please?
+a curry and two pizzas please	clayk	A curry and two pizzas, please.	A curry and two pizzas, please.
+i'd like a curry and an onigiri please	clayk	I'd like a curry and an onigiri, please.	I'd like a curry and an onigiri, please.
+can i have a curry and an onigiri please?	clayk	Can I have a curry and an onigiri, please?	Can I have a curry and an onigiri, please?
+a curry and an onigiri please	clayk	A curry and an onigiri, please.	A curry and an onigiri, please.
+i'd like a curry and two onigiri please	clayk	I'd like a curry and two onigiri, please.	I'd like a curry and two onigiri, please.
+can i have a curry and two onigiri please?	clayk	Can I have a curry and two onigiri, please?	Can I have a curry and two onigiri, please?
+a curry and two onigiri please	clayk	A curry and two onigiri, please.	A curry and two onigiri, please.
+i'd like a curry and a ramen please	clayk	I'd like a curry and a ramen, please.	I'd like a curry and a ramen, please.
+can i have a curry and a ramen please?	clayk	Can I have a curry and a ramen, please?	Can I have a curry and a ramen, please?
+a curry and a ramen please	clayk	A curry and a ramen, please.	A curry and a ramen, please.
+i'd like a curry and two ramen please	clayk	I'd like a curry and two ramen, please.	I'd like a curry and two ramen, please.
+can i have a curry and two ramen please?	clayk	Can I have a curry and two ramen, please?	Can I have a curry and two ramen, please?
+a curry and two ramen please	clayk	A curry and two ramen, please.	A curry and two ramen, please.
+i'd like a curry and an ice cream please	clayk	I'd like a curry and an ice cream, please.	I'd like a curry and an ice cream, please.
+can i have a curry and an ice cream please?	clayk	Can I have a curry and an ice cream, please?	Can I have a curry and an ice cream, please?
+a curry and an ice cream please	clayk	A curry and an ice cream, please.	A curry and an ice cream, please.
+i'd like a curry and two ice creams please	clayk	I'd like a curry and two ice creams, please.	I'd like a curry and two ice creams, please.
+can i have a curry and two ice creams please?	clayk	Can I have a curry and two ice creams, please?	Can I have a curry and two ice creams, please?
+a curry and two ice creams please	clayk	A curry and two ice creams, please.	A curry and two ice creams, please.
+i'd like a curry and a cake please	clayk	I'd like a curry and a cake, please.	I'd like a curry and a cake, please.
+can i have a curry and a cake please?	clayk	Can I have a curry and a cake, please?	Can I have a curry and a cake, please?
+a curry and a cake please	clayk	A curry and a cake, please.	A curry and a cake, please.
+i'd like a curry and two cakes please	clayk	I'd like a curry and two cakes, please.	I'd like a curry and two cakes, please.
+can i have a curry and two cakes please?	clayk	Can I have a curry and two cakes, please?	Can I have a curry and two cakes, please?
+a curry and two cakes please	clayk	A curry and two cakes, please.	A curry and two cakes, please.
+i'd like a curry and an orange juice please	clayk	I'd like a curry and an orange juice, please.	I'd like a curry and an orange juice, please.
+can i have a curry and an orange juice please?	clayk	Can I have a curry and an orange juice, please?	Can I have a curry and an orange juice, please?
+a curry and an orange juice please	clayk	A curry and an orange juice, please.	A curry and an orange juice, please.
+i'd like a curry and two orange juices please	clayk	I'd like a curry and two orange juices, please.	I'd like a curry and two orange juices, please.
+can i have a curry and two orange juices please?	clayk	Can I have a curry and two orange juices, please?	Can I have a curry and two orange juices, please?
+a curry and two orange juices please	clayk	A curry and two orange juices, please.	A curry and two orange juices, please.
+i'd like a curry and a milk please	clayk	I'd like a curry and a milk, please.	I'd like a curry and a milk, please.
+can i have a curry and a milk please?	clayk	Can I have a curry and a milk, please?	Can I have a curry and a milk, please?
+a curry and a milk please	clayk	A curry and a milk, please.	A curry and a milk, please.
+i'd like a curry and two milks please	clayk	I'd like a curry and two milks, please.	I'd like a curry and two milks, please.
+can i have a curry and two milks please?	clayk	Can I have a curry and two milks, please?	Can I have a curry and two milks, please?
+a curry and two milks please	clayk	A curry and two milks, please.	A curry and two milks, please.
+i'd like a curry and a tea please	clayk	I'd like a curry and a tea, please.	I'd like a curry and a tea, please.
+can i have a curry and a tea please?	clayk	Can I have a curry and a tea, please?	Can I have a curry and a tea, please?
+a curry and a tea please	clayk	A curry and a tea, please.	A curry and a tea, please.
+i'd like a curry and two teas please	clayk	I'd like a curry and two teas, please.	I'd like a curry and two teas, please.
+can i have a curry and two teas please?	clayk	Can I have a curry and two teas, please?	Can I have a curry and two teas, please?
+a curry and two teas please	clayk	A curry and two teas, please.	A curry and two teas, please.
+i'd like a curry and an apple please	clayk	I'd like a curry and an apple, please.	I'd like a curry and an apple, please.
+can i have a curry and an apple please?	clayk	Can I have a curry and an apple, please?	Can I have a curry and an apple, please?
+a curry and an apple please	clayk	A curry and an apple, please.	A curry and an apple, please.
+i'd like a curry and two apples please	clayk	I'd like a curry and two apples, please.	I'd like a curry and two apples, please.
+can i have a curry and two apples please?	clayk	Can I have a curry and two apples, please?	Can I have a curry and two apples, please?
+a curry and two apples please	clayk	A curry and two apples, please.	A curry and two apples, please.
+i'd like a curry and a banana please	clayk	I'd like a curry and a banana, please.	I'd like a curry and a banana, please.
+can i have a curry and a banana please?	clayk	Can I have a curry and a banana, please?	Can I have a curry and a banana, please?
+a curry and a banana please	clayk	A curry and a banana, please.	A curry and a banana, please.
+i'd like a curry and two bananas please	clayk	I'd like a curry and two bananas, please.	I'd like a curry and two bananas, please.
+can i have a curry and two bananas please?	clayk	Can I have a curry and two bananas, please?	Can I have a curry and two bananas, please?
+a curry and two bananas please	clayk	A curry and two bananas, please.	A curry and two bananas, please.
+i'd like a curry and a salad please	clayk	I'd like a curry and a salad, please.	I'd like a curry and a salad, please.
+can i have a curry and a salad please?	clayk	Can I have a curry and a salad, please?	Can I have a curry and a salad, please?
+a curry and a salad please	clayk	A curry and a salad, please.	A curry and a salad, please.
+i'd like a curry and two salads please	clayk	I'd like a curry and two salads, please.	I'd like a curry and two salads, please.
+can i have a curry and two salads please?	clayk	Can I have a curry and two salads, please?	Can I have a curry and two salads, please?
+a curry and two salads please	clayk	A curry and two salads, please.	A curry and two salads, please.
 i'd like an ice cream please	clayk	I'd like an ice cream, please.	I'd like an ice cream, please.
 can i have an ice cream please?	clayk	Can I have an ice cream, please?	Can I have an ice cream, please?
+an ice cream please	clayk	An ice cream, please.	An ice cream, please.
 i'd like two ice creams please	clayk	I'd like two ice creams, please.	I'd like two ice creams, please.
 can i have two ice creams please?	clayk	Can I have two ice creams, please?	Can I have two ice creams, please?
+two ice creams please	clayk	Two ice creams, please.	Two ice creams, please.
 i'd like three ice creams please	clayk	I'd like three ice creams, please.	I'd like three ice creams, please.
 can i have three ice creams please?	clayk	Can I have three ice creams, please?	Can I have three ice creams, please?
-hmm i'd like an ice cream please	clayk	Hmm... I'd like an ice cream, please.	Hmm... I'd like an ice cream, please.
-hmm i said two ice creams	clayk	Hmm... I said two ice creams.	Hmm... I said two ice creams.
-hmm i said three ice creams	clayk	Hmm... I said three ice creams.	Hmm... I said three ice creams.
-cake	clayk	cake	cake
-a cake please	clayk	A cake, please.	A cake, please.
+three ice creams please	clayk	Three ice creams, please.	Three ice creams, please.
+i'd like an ice cream and a hamburger please	clayk	I'd like an ice cream and a hamburger, please.	I'd like an ice cream and a hamburger, please.
+can i have an ice cream and a hamburger please?	clayk	Can I have an ice cream and a hamburger, please?	Can I have an ice cream and a hamburger, please?
+an ice cream and a hamburger please	clayk	An ice cream and a hamburger, please.	An ice cream and a hamburger, please.
+i'd like an ice cream and two hamburgers please	clayk	I'd like an ice cream and two hamburgers, please.	I'd like an ice cream and two hamburgers, please.
+can i have an ice cream and two hamburgers please?	clayk	Can I have an ice cream and two hamburgers, please?	Can I have an ice cream and two hamburgers, please?
+an ice cream and two hamburgers please	clayk	An ice cream and two hamburgers, please.	An ice cream and two hamburgers, please.
+i'd like an ice cream and fries please	clayk	I'd like an ice cream and fries, please.	I'd like an ice cream and fries, please.
+can i have an ice cream and fries please?	clayk	Can I have an ice cream and fries, please?	Can I have an ice cream and fries, please?
+an ice cream and fries please	clayk	An ice cream and fries, please.	An ice cream and fries, please.
+i'd like an ice cream and two fries please	clayk	I'd like an ice cream and two fries, please.	I'd like an ice cream and two fries, please.
+can i have an ice cream and two fries please?	clayk	Can I have an ice cream and two fries, please?	Can I have an ice cream and two fries, please?
+an ice cream and two fries please	clayk	An ice cream and two fries, please.	An ice cream and two fries, please.
+i'd like an ice cream and a pizza please	clayk	I'd like an ice cream and a pizza, please.	I'd like an ice cream and a pizza, please.
+can i have an ice cream and a pizza please?	clayk	Can I have an ice cream and a pizza, please?	Can I have an ice cream and a pizza, please?
+an ice cream and a pizza please	clayk	An ice cream and a pizza, please.	An ice cream and a pizza, please.
+i'd like an ice cream and two pizzas please	clayk	I'd like an ice cream and two pizzas, please.	I'd like an ice cream and two pizzas, please.
+can i have an ice cream and two pizzas please?	clayk	Can I have an ice cream and two pizzas, please?	Can I have an ice cream and two pizzas, please?
+an ice cream and two pizzas please	clayk	An ice cream and two pizzas, please.	An ice cream and two pizzas, please.
+i'd like an ice cream and an onigiri please	clayk	I'd like an ice cream and an onigiri, please.	I'd like an ice cream and an onigiri, please.
+can i have an ice cream and an onigiri please?	clayk	Can I have an ice cream and an onigiri, please?	Can I have an ice cream and an onigiri, please?
+an ice cream and an onigiri please	clayk	An ice cream and an onigiri, please.	An ice cream and an onigiri, please.
+i'd like an ice cream and two onigiri please	clayk	I'd like an ice cream and two onigiri, please.	I'd like an ice cream and two onigiri, please.
+can i have an ice cream and two onigiri please?	clayk	Can I have an ice cream and two onigiri, please?	Can I have an ice cream and two onigiri, please?
+an ice cream and two onigiri please	clayk	An ice cream and two onigiri, please.	An ice cream and two onigiri, please.
+i'd like an ice cream and a ramen please	clayk	I'd like an ice cream and a ramen, please.	I'd like an ice cream and a ramen, please.
+can i have an ice cream and a ramen please?	clayk	Can I have an ice cream and a ramen, please?	Can I have an ice cream and a ramen, please?
+an ice cream and a ramen please	clayk	An ice cream and a ramen, please.	An ice cream and a ramen, please.
+i'd like an ice cream and two ramen please	clayk	I'd like an ice cream and two ramen, please.	I'd like an ice cream and two ramen, please.
+can i have an ice cream and two ramen please?	clayk	Can I have an ice cream and two ramen, please?	Can I have an ice cream and two ramen, please?
+an ice cream and two ramen please	clayk	An ice cream and two ramen, please.	An ice cream and two ramen, please.
+i'd like an ice cream and a curry please	clayk	I'd like an ice cream and a curry, please.	I'd like an ice cream and a curry, please.
+can i have an ice cream and a curry please?	clayk	Can I have an ice cream and a curry, please?	Can I have an ice cream and a curry, please?
+an ice cream and a curry please	clayk	An ice cream and a curry, please.	An ice cream and a curry, please.
+i'd like an ice cream and two curries please	clayk	I'd like an ice cream and two curries, please.	I'd like an ice cream and two curries, please.
+can i have an ice cream and two curries please?	clayk	Can I have an ice cream and two curries, please?	Can I have an ice cream and two curries, please?
+an ice cream and two curries please	clayk	An ice cream and two curries, please.	An ice cream and two curries, please.
+i'd like an ice cream and a cake please	clayk	I'd like an ice cream and a cake, please.	I'd like an ice cream and a cake, please.
+can i have an ice cream and a cake please?	clayk	Can I have an ice cream and a cake, please?	Can I have an ice cream and a cake, please?
+an ice cream and a cake please	clayk	An ice cream and a cake, please.	An ice cream and a cake, please.
+i'd like an ice cream and two cakes please	clayk	I'd like an ice cream and two cakes, please.	I'd like an ice cream and two cakes, please.
+can i have an ice cream and two cakes please?	clayk	Can I have an ice cream and two cakes, please?	Can I have an ice cream and two cakes, please?
+an ice cream and two cakes please	clayk	An ice cream and two cakes, please.	An ice cream and two cakes, please.
+i'd like an ice cream and an orange juice please	clayk	I'd like an ice cream and an orange juice, please.	I'd like an ice cream and an orange juice, please.
+can i have an ice cream and an orange juice please?	clayk	Can I have an ice cream and an orange juice, please?	Can I have an ice cream and an orange juice, please?
+an ice cream and an orange juice please	clayk	An ice cream and an orange juice, please.	An ice cream and an orange juice, please.
+i'd like an ice cream and two orange juices please	clayk	I'd like an ice cream and two orange juices, please.	I'd like an ice cream and two orange juices, please.
+can i have an ice cream and two orange juices please?	clayk	Can I have an ice cream and two orange juices, please?	Can I have an ice cream and two orange juices, please?
+an ice cream and two orange juices please	clayk	An ice cream and two orange juices, please.	An ice cream and two orange juices, please.
+i'd like an ice cream and a milk please	clayk	I'd like an ice cream and a milk, please.	I'd like an ice cream and a milk, please.
+can i have an ice cream and a milk please?	clayk	Can I have an ice cream and a milk, please?	Can I have an ice cream and a milk, please?
+an ice cream and a milk please	clayk	An ice cream and a milk, please.	An ice cream and a milk, please.
+i'd like an ice cream and two milks please	clayk	I'd like an ice cream and two milks, please.	I'd like an ice cream and two milks, please.
+can i have an ice cream and two milks please?	clayk	Can I have an ice cream and two milks, please?	Can I have an ice cream and two milks, please?
+an ice cream and two milks please	clayk	An ice cream and two milks, please.	An ice cream and two milks, please.
+i'd like an ice cream and a tea please	clayk	I'd like an ice cream and a tea, please.	I'd like an ice cream and a tea, please.
+can i have an ice cream and a tea please?	clayk	Can I have an ice cream and a tea, please?	Can I have an ice cream and a tea, please?
+an ice cream and a tea please	clayk	An ice cream and a tea, please.	An ice cream and a tea, please.
+i'd like an ice cream and two teas please	clayk	I'd like an ice cream and two teas, please.	I'd like an ice cream and two teas, please.
+can i have an ice cream and two teas please?	clayk	Can I have an ice cream and two teas, please?	Can I have an ice cream and two teas, please?
+an ice cream and two teas please	clayk	An ice cream and two teas, please.	An ice cream and two teas, please.
+i'd like an ice cream and an apple please	clayk	I'd like an ice cream and an apple, please.	I'd like an ice cream and an apple, please.
+can i have an ice cream and an apple please?	clayk	Can I have an ice cream and an apple, please?	Can I have an ice cream and an apple, please?
+an ice cream and an apple please	clayk	An ice cream and an apple, please.	An ice cream and an apple, please.
+i'd like an ice cream and two apples please	clayk	I'd like an ice cream and two apples, please.	I'd like an ice cream and two apples, please.
+can i have an ice cream and two apples please?	clayk	Can I have an ice cream and two apples, please?	Can I have an ice cream and two apples, please?
+an ice cream and two apples please	clayk	An ice cream and two apples, please.	An ice cream and two apples, please.
+i'd like an ice cream and a banana please	clayk	I'd like an ice cream and a banana, please.	I'd like an ice cream and a banana, please.
+can i have an ice cream and a banana please?	clayk	Can I have an ice cream and a banana, please?	Can I have an ice cream and a banana, please?
+an ice cream and a banana please	clayk	An ice cream and a banana, please.	An ice cream and a banana, please.
+i'd like an ice cream and two bananas please	clayk	I'd like an ice cream and two bananas, please.	I'd like an ice cream and two bananas, please.
+can i have an ice cream and two bananas please?	clayk	Can I have an ice cream and two bananas, please?	Can I have an ice cream and two bananas, please?
+an ice cream and two bananas please	clayk	An ice cream and two bananas, please.	An ice cream and two bananas, please.
+i'd like an ice cream and a salad please	clayk	I'd like an ice cream and a salad, please.	I'd like an ice cream and a salad, please.
+can i have an ice cream and a salad please?	clayk	Can I have an ice cream and a salad, please?	Can I have an ice cream and a salad, please?
+an ice cream and a salad please	clayk	An ice cream and a salad, please.	An ice cream and a salad, please.
+i'd like an ice cream and two salads please	clayk	I'd like an ice cream and two salads, please.	I'd like an ice cream and two salads, please.
+can i have an ice cream and two salads please?	clayk	Can I have an ice cream and two salads, please?	Can I have an ice cream and two salads, please?
+an ice cream and two salads please	clayk	An ice cream and two salads, please.	An ice cream and two salads, please.
 i'd like a cake please	clayk	I'd like a cake, please.	I'd like a cake, please.
 can i have a cake please?	clayk	Can I have a cake, please?	Can I have a cake, please?
+a cake please	clayk	A cake, please.	A cake, please.
 i'd like two cakes please	clayk	I'd like two cakes, please.	I'd like two cakes, please.
 can i have two cakes please?	clayk	Can I have two cakes, please?	Can I have two cakes, please?
+two cakes please	clayk	Two cakes, please.	Two cakes, please.
 i'd like three cakes please	clayk	I'd like three cakes, please.	I'd like three cakes, please.
 can i have three cakes please?	clayk	Can I have three cakes, please?	Can I have three cakes, please?
-hmm i'd like a cake please	clayk	Hmm... I'd like a cake, please.	Hmm... I'd like a cake, please.
-hmm i said two cakes	clayk	Hmm... I said two cakes.	Hmm... I said two cakes.
-hmm i said three cakes	clayk	Hmm... I said three cakes.	Hmm... I said three cakes.
-orange juice	clayk	orange juice	orange juice
-an orange juice please	clayk	An orange juice, please.	An orange juice, please.
+three cakes please	clayk	Three cakes, please.	Three cakes, please.
+i'd like a cake and a hamburger please	clayk	I'd like a cake and a hamburger, please.	I'd like a cake and a hamburger, please.
+can i have a cake and a hamburger please?	clayk	Can I have a cake and a hamburger, please?	Can I have a cake and a hamburger, please?
+a cake and a hamburger please	clayk	A cake and a hamburger, please.	A cake and a hamburger, please.
+i'd like a cake and two hamburgers please	clayk	I'd like a cake and two hamburgers, please.	I'd like a cake and two hamburgers, please.
+can i have a cake and two hamburgers please?	clayk	Can I have a cake and two hamburgers, please?	Can I have a cake and two hamburgers, please?
+a cake and two hamburgers please	clayk	A cake and two hamburgers, please.	A cake and two hamburgers, please.
+i'd like a cake and fries please	clayk	I'd like a cake and fries, please.	I'd like a cake and fries, please.
+can i have a cake and fries please?	clayk	Can I have a cake and fries, please?	Can I have a cake and fries, please?
+a cake and fries please	clayk	A cake and fries, please.	A cake and fries, please.
+i'd like a cake and two fries please	clayk	I'd like a cake and two fries, please.	I'd like a cake and two fries, please.
+can i have a cake and two fries please?	clayk	Can I have a cake and two fries, please?	Can I have a cake and two fries, please?
+a cake and two fries please	clayk	A cake and two fries, please.	A cake and two fries, please.
+i'd like a cake and a pizza please	clayk	I'd like a cake and a pizza, please.	I'd like a cake and a pizza, please.
+can i have a cake and a pizza please?	clayk	Can I have a cake and a pizza, please?	Can I have a cake and a pizza, please?
+a cake and a pizza please	clayk	A cake and a pizza, please.	A cake and a pizza, please.
+i'd like a cake and two pizzas please	clayk	I'd like a cake and two pizzas, please.	I'd like a cake and two pizzas, please.
+can i have a cake and two pizzas please?	clayk	Can I have a cake and two pizzas, please?	Can I have a cake and two pizzas, please?
+a cake and two pizzas please	clayk	A cake and two pizzas, please.	A cake and two pizzas, please.
+i'd like a cake and an onigiri please	clayk	I'd like a cake and an onigiri, please.	I'd like a cake and an onigiri, please.
+can i have a cake and an onigiri please?	clayk	Can I have a cake and an onigiri, please?	Can I have a cake and an onigiri, please?
+a cake and an onigiri please	clayk	A cake and an onigiri, please.	A cake and an onigiri, please.
+i'd like a cake and two onigiri please	clayk	I'd like a cake and two onigiri, please.	I'd like a cake and two onigiri, please.
+can i have a cake and two onigiri please?	clayk	Can I have a cake and two onigiri, please?	Can I have a cake and two onigiri, please?
+a cake and two onigiri please	clayk	A cake and two onigiri, please.	A cake and two onigiri, please.
+i'd like a cake and a ramen please	clayk	I'd like a cake and a ramen, please.	I'd like a cake and a ramen, please.
+can i have a cake and a ramen please?	clayk	Can I have a cake and a ramen, please?	Can I have a cake and a ramen, please?
+a cake and a ramen please	clayk	A cake and a ramen, please.	A cake and a ramen, please.
+i'd like a cake and two ramen please	clayk	I'd like a cake and two ramen, please.	I'd like a cake and two ramen, please.
+can i have a cake and two ramen please?	clayk	Can I have a cake and two ramen, please?	Can I have a cake and two ramen, please?
+a cake and two ramen please	clayk	A cake and two ramen, please.	A cake and two ramen, please.
+i'd like a cake and a curry please	clayk	I'd like a cake and a curry, please.	I'd like a cake and a curry, please.
+can i have a cake and a curry please?	clayk	Can I have a cake and a curry, please?	Can I have a cake and a curry, please?
+a cake and a curry please	clayk	A cake and a curry, please.	A cake and a curry, please.
+i'd like a cake and two curries please	clayk	I'd like a cake and two curries, please.	I'd like a cake and two curries, please.
+can i have a cake and two curries please?	clayk	Can I have a cake and two curries, please?	Can I have a cake and two curries, please?
+a cake and two curries please	clayk	A cake and two curries, please.	A cake and two curries, please.
+i'd like a cake and an ice cream please	clayk	I'd like a cake and an ice cream, please.	I'd like a cake and an ice cream, please.
+can i have a cake and an ice cream please?	clayk	Can I have a cake and an ice cream, please?	Can I have a cake and an ice cream, please?
+a cake and an ice cream please	clayk	A cake and an ice cream, please.	A cake and an ice cream, please.
+i'd like a cake and two ice creams please	clayk	I'd like a cake and two ice creams, please.	I'd like a cake and two ice creams, please.
+can i have a cake and two ice creams please?	clayk	Can I have a cake and two ice creams, please?	Can I have a cake and two ice creams, please?
+a cake and two ice creams please	clayk	A cake and two ice creams, please.	A cake and two ice creams, please.
+i'd like a cake and an orange juice please	clayk	I'd like a cake and an orange juice, please.	I'd like a cake and an orange juice, please.
+can i have a cake and an orange juice please?	clayk	Can I have a cake and an orange juice, please?	Can I have a cake and an orange juice, please?
+a cake and an orange juice please	clayk	A cake and an orange juice, please.	A cake and an orange juice, please.
+i'd like a cake and two orange juices please	clayk	I'd like a cake and two orange juices, please.	I'd like a cake and two orange juices, please.
+can i have a cake and two orange juices please?	clayk	Can I have a cake and two orange juices, please?	Can I have a cake and two orange juices, please?
+a cake and two orange juices please	clayk	A cake and two orange juices, please.	A cake and two orange juices, please.
+i'd like a cake and a milk please	clayk	I'd like a cake and a milk, please.	I'd like a cake and a milk, please.
+can i have a cake and a milk please?	clayk	Can I have a cake and a milk, please?	Can I have a cake and a milk, please?
+a cake and a milk please	clayk	A cake and a milk, please.	A cake and a milk, please.
+i'd like a cake and two milks please	clayk	I'd like a cake and two milks, please.	I'd like a cake and two milks, please.
+can i have a cake and two milks please?	clayk	Can I have a cake and two milks, please?	Can I have a cake and two milks, please?
+a cake and two milks please	clayk	A cake and two milks, please.	A cake and two milks, please.
+i'd like a cake and a tea please	clayk	I'd like a cake and a tea, please.	I'd like a cake and a tea, please.
+can i have a cake and a tea please?	clayk	Can I have a cake and a tea, please?	Can I have a cake and a tea, please?
+a cake and a tea please	clayk	A cake and a tea, please.	A cake and a tea, please.
+i'd like a cake and two teas please	clayk	I'd like a cake and two teas, please.	I'd like a cake and two teas, please.
+can i have a cake and two teas please?	clayk	Can I have a cake and two teas, please?	Can I have a cake and two teas, please?
+a cake and two teas please	clayk	A cake and two teas, please.	A cake and two teas, please.
+i'd like a cake and an apple please	clayk	I'd like a cake and an apple, please.	I'd like a cake and an apple, please.
+can i have a cake and an apple please?	clayk	Can I have a cake and an apple, please?	Can I have a cake and an apple, please?
+a cake and an apple please	clayk	A cake and an apple, please.	A cake and an apple, please.
+i'd like a cake and two apples please	clayk	I'd like a cake and two apples, please.	I'd like a cake and two apples, please.
+can i have a cake and two apples please?	clayk	Can I have a cake and two apples, please?	Can I have a cake and two apples, please?
+a cake and two apples please	clayk	A cake and two apples, please.	A cake and two apples, please.
+i'd like a cake and a banana please	clayk	I'd like a cake and a banana, please.	I'd like a cake and a banana, please.
+can i have a cake and a banana please?	clayk	Can I have a cake and a banana, please?	Can I have a cake and a banana, please?
+a cake and a banana please	clayk	A cake and a banana, please.	A cake and a banana, please.
+i'd like a cake and two bananas please	clayk	I'd like a cake and two bananas, please.	I'd like a cake and two bananas, please.
+can i have a cake and two bananas please?	clayk	Can I have a cake and two bananas, please?	Can I have a cake and two bananas, please?
+a cake and two bananas please	clayk	A cake and two bananas, please.	A cake and two bananas, please.
+i'd like a cake and a salad please	clayk	I'd like a cake and a salad, please.	I'd like a cake and a salad, please.
+can i have a cake and a salad please?	clayk	Can I have a cake and a salad, please?	Can I have a cake and a salad, please?
+a cake and a salad please	clayk	A cake and a salad, please.	A cake and a salad, please.
+i'd like a cake and two salads please	clayk	I'd like a cake and two salads, please.	I'd like a cake and two salads, please.
+can i have a cake and two salads please?	clayk	Can I have a cake and two salads, please?	Can I have a cake and two salads, please?
+a cake and two salads please	clayk	A cake and two salads, please.	A cake and two salads, please.
 i'd like an orange juice please	clayk	I'd like an orange juice, please.	I'd like an orange juice, please.
 can i have an orange juice please?	clayk	Can I have an orange juice, please?	Can I have an orange juice, please?
+an orange juice please	clayk	An orange juice, please.	An orange juice, please.
 i'd like two orange juices please	clayk	I'd like two orange juices, please.	I'd like two orange juices, please.
 can i have two orange juices please?	clayk	Can I have two orange juices, please?	Can I have two orange juices, please?
+two orange juices please	clayk	Two orange juices, please.	Two orange juices, please.
 i'd like three orange juices please	clayk	I'd like three orange juices, please.	I'd like three orange juices, please.
 can i have three orange juices please?	clayk	Can I have three orange juices, please?	Can I have three orange juices, please?
-hmm i'd like an orange juice please	clayk	Hmm... I'd like an orange juice, please.	Hmm... I'd like an orange juice, please.
-hmm i said two orange juices	clayk	Hmm... I said two orange juices.	Hmm... I said two orange juices.
-hmm i said three orange juices	clayk	Hmm... I said three orange juices.	Hmm... I said three orange juices.
-milk	clayk	milk	milk
-a milk please	clayk	A milk, please.	A milk, please.
+three orange juices please	clayk	Three orange juices, please.	Three orange juices, please.
+i'd like an orange juice and a hamburger please	clayk	I'd like an orange juice and a hamburger, please.	I'd like an orange juice and a hamburger, please.
+can i have an orange juice and a hamburger please?	clayk	Can I have an orange juice and a hamburger, please?	Can I have an orange juice and a hamburger, please?
+an orange juice and a hamburger please	clayk	An orange juice and a hamburger, please.	An orange juice and a hamburger, please.
+i'd like an orange juice and two hamburgers please	clayk	I'd like an orange juice and two hamburgers, please.	I'd like an orange juice and two hamburgers, please.
+can i have an orange juice and two hamburgers please?	clayk	Can I have an orange juice and two hamburgers, please?	Can I have an orange juice and two hamburgers, please?
+an orange juice and two hamburgers please	clayk	An orange juice and two hamburgers, please.	An orange juice and two hamburgers, please.
+i'd like an orange juice and fries please	clayk	I'd like an orange juice and fries, please.	I'd like an orange juice and fries, please.
+can i have an orange juice and fries please?	clayk	Can I have an orange juice and fries, please?	Can I have an orange juice and fries, please?
+an orange juice and fries please	clayk	An orange juice and fries, please.	An orange juice and fries, please.
+i'd like an orange juice and two fries please	clayk	I'd like an orange juice and two fries, please.	I'd like an orange juice and two fries, please.
+can i have an orange juice and two fries please?	clayk	Can I have an orange juice and two fries, please?	Can I have an orange juice and two fries, please?
+an orange juice and two fries please	clayk	An orange juice and two fries, please.	An orange juice and two fries, please.
+i'd like an orange juice and a pizza please	clayk	I'd like an orange juice and a pizza, please.	I'd like an orange juice and a pizza, please.
+can i have an orange juice and a pizza please?	clayk	Can I have an orange juice and a pizza, please?	Can I have an orange juice and a pizza, please?
+an orange juice and a pizza please	clayk	An orange juice and a pizza, please.	An orange juice and a pizza, please.
+i'd like an orange juice and two pizzas please	clayk	I'd like an orange juice and two pizzas, please.	I'd like an orange juice and two pizzas, please.
+can i have an orange juice and two pizzas please?	clayk	Can I have an orange juice and two pizzas, please?	Can I have an orange juice and two pizzas, please?
+an orange juice and two pizzas please	clayk	An orange juice and two pizzas, please.	An orange juice and two pizzas, please.
+i'd like an orange juice and an onigiri please	clayk	I'd like an orange juice and an onigiri, please.	I'd like an orange juice and an onigiri, please.
+can i have an orange juice and an onigiri please?	clayk	Can I have an orange juice and an onigiri, please?	Can I have an orange juice and an onigiri, please?
+an orange juice and an onigiri please	clayk	An orange juice and an onigiri, please.	An orange juice and an onigiri, please.
+i'd like an orange juice and two onigiri please	clayk	I'd like an orange juice and two onigiri, please.	I'd like an orange juice and two onigiri, please.
+can i have an orange juice and two onigiri please?	clayk	Can I have an orange juice and two onigiri, please?	Can I have an orange juice and two onigiri, please?
+an orange juice and two onigiri please	clayk	An orange juice and two onigiri, please.	An orange juice and two onigiri, please.
+i'd like an orange juice and a ramen please	clayk	I'd like an orange juice and a ramen, please.	I'd like an orange juice and a ramen, please.
+can i have an orange juice and a ramen please?	clayk	Can I have an orange juice and a ramen, please?	Can I have an orange juice and a ramen, please?
+an orange juice and a ramen please	clayk	An orange juice and a ramen, please.	An orange juice and a ramen, please.
+i'd like an orange juice and two ramen please	clayk	I'd like an orange juice and two ramen, please.	I'd like an orange juice and two ramen, please.
+can i have an orange juice and two ramen please?	clayk	Can I have an orange juice and two ramen, please?	Can I have an orange juice and two ramen, please?
+an orange juice and two ramen please	clayk	An orange juice and two ramen, please.	An orange juice and two ramen, please.
+i'd like an orange juice and a curry please	clayk	I'd like an orange juice and a curry, please.	I'd like an orange juice and a curry, please.
+can i have an orange juice and a curry please?	clayk	Can I have an orange juice and a curry, please?	Can I have an orange juice and a curry, please?
+an orange juice and a curry please	clayk	An orange juice and a curry, please.	An orange juice and a curry, please.
+i'd like an orange juice and two curries please	clayk	I'd like an orange juice and two curries, please.	I'd like an orange juice and two curries, please.
+can i have an orange juice and two curries please?	clayk	Can I have an orange juice and two curries, please?	Can I have an orange juice and two curries, please?
+an orange juice and two curries please	clayk	An orange juice and two curries, please.	An orange juice and two curries, please.
+i'd like an orange juice and an ice cream please	clayk	I'd like an orange juice and an ice cream, please.	I'd like an orange juice and an ice cream, please.
+can i have an orange juice and an ice cream please?	clayk	Can I have an orange juice and an ice cream, please?	Can I have an orange juice and an ice cream, please?
+an orange juice and an ice cream please	clayk	An orange juice and an ice cream, please.	An orange juice and an ice cream, please.
+i'd like an orange juice and two ice creams please	clayk	I'd like an orange juice and two ice creams, please.	I'd like an orange juice and two ice creams, please.
+can i have an orange juice and two ice creams please?	clayk	Can I have an orange juice and two ice creams, please?	Can I have an orange juice and two ice creams, please?
+an orange juice and two ice creams please	clayk	An orange juice and two ice creams, please.	An orange juice and two ice creams, please.
+i'd like an orange juice and a cake please	clayk	I'd like an orange juice and a cake, please.	I'd like an orange juice and a cake, please.
+can i have an orange juice and a cake please?	clayk	Can I have an orange juice and a cake, please?	Can I have an orange juice and a cake, please?
+an orange juice and a cake please	clayk	An orange juice and a cake, please.	An orange juice and a cake, please.
+i'd like an orange juice and two cakes please	clayk	I'd like an orange juice and two cakes, please.	I'd like an orange juice and two cakes, please.
+can i have an orange juice and two cakes please?	clayk	Can I have an orange juice and two cakes, please?	Can I have an orange juice and two cakes, please?
+an orange juice and two cakes please	clayk	An orange juice and two cakes, please.	An orange juice and two cakes, please.
+i'd like an orange juice and a milk please	clayk	I'd like an orange juice and a milk, please.	I'd like an orange juice and a milk, please.
+can i have an orange juice and a milk please?	clayk	Can I have an orange juice and a milk, please?	Can I have an orange juice and a milk, please?
+an orange juice and a milk please	clayk	An orange juice and a milk, please.	An orange juice and a milk, please.
+i'd like an orange juice and two milks please	clayk	I'd like an orange juice and two milks, please.	I'd like an orange juice and two milks, please.
+can i have an orange juice and two milks please?	clayk	Can I have an orange juice and two milks, please?	Can I have an orange juice and two milks, please?
+an orange juice and two milks please	clayk	An orange juice and two milks, please.	An orange juice and two milks, please.
+i'd like an orange juice and a tea please	clayk	I'd like an orange juice and a tea, please.	I'd like an orange juice and a tea, please.
+can i have an orange juice and a tea please?	clayk	Can I have an orange juice and a tea, please?	Can I have an orange juice and a tea, please?
+an orange juice and a tea please	clayk	An orange juice and a tea, please.	An orange juice and a tea, please.
+i'd like an orange juice and two teas please	clayk	I'd like an orange juice and two teas, please.	I'd like an orange juice and two teas, please.
+can i have an orange juice and two teas please?	clayk	Can I have an orange juice and two teas, please?	Can I have an orange juice and two teas, please?
+an orange juice and two teas please	clayk	An orange juice and two teas, please.	An orange juice and two teas, please.
+i'd like an orange juice and an apple please	clayk	I'd like an orange juice and an apple, please.	I'd like an orange juice and an apple, please.
+can i have an orange juice and an apple please?	clayk	Can I have an orange juice and an apple, please?	Can I have an orange juice and an apple, please?
+an orange juice and an apple please	clayk	An orange juice and an apple, please.	An orange juice and an apple, please.
+i'd like an orange juice and two apples please	clayk	I'd like an orange juice and two apples, please.	I'd like an orange juice and two apples, please.
+can i have an orange juice and two apples please?	clayk	Can I have an orange juice and two apples, please?	Can I have an orange juice and two apples, please?
+an orange juice and two apples please	clayk	An orange juice and two apples, please.	An orange juice and two apples, please.
+i'd like an orange juice and a banana please	clayk	I'd like an orange juice and a banana, please.	I'd like an orange juice and a banana, please.
+can i have an orange juice and a banana please?	clayk	Can I have an orange juice and a banana, please?	Can I have an orange juice and a banana, please?
+an orange juice and a banana please	clayk	An orange juice and a banana, please.	An orange juice and a banana, please.
+i'd like an orange juice and two bananas please	clayk	I'd like an orange juice and two bananas, please.	I'd like an orange juice and two bananas, please.
+can i have an orange juice and two bananas please?	clayk	Can I have an orange juice and two bananas, please?	Can I have an orange juice and two bananas, please?
+an orange juice and two bananas please	clayk	An orange juice and two bananas, please.	An orange juice and two bananas, please.
+i'd like an orange juice and a salad please	clayk	I'd like an orange juice and a salad, please.	I'd like an orange juice and a salad, please.
+can i have an orange juice and a salad please?	clayk	Can I have an orange juice and a salad, please?	Can I have an orange juice and a salad, please?
+an orange juice and a salad please	clayk	An orange juice and a salad, please.	An orange juice and a salad, please.
+i'd like an orange juice and two salads please	clayk	I'd like an orange juice and two salads, please.	I'd like an orange juice and two salads, please.
+can i have an orange juice and two salads please?	clayk	Can I have an orange juice and two salads, please?	Can I have an orange juice and two salads, please?
+an orange juice and two salads please	clayk	An orange juice and two salads, please.	An orange juice and two salads, please.
 i'd like a milk please	clayk	I'd like a milk, please.	I'd like a milk, please.
 can i have a milk please?	clayk	Can I have a milk, please?	Can I have a milk, please?
+a milk please	clayk	A milk, please.	A milk, please.
 i'd like two milks please	clayk	I'd like two milks, please.	I'd like two milks, please.
 can i have two milks please?	clayk	Can I have two milks, please?	Can I have two milks, please?
+two milks please	clayk	Two milks, please.	Two milks, please.
 i'd like three milks please	clayk	I'd like three milks, please.	I'd like three milks, please.
 can i have three milks please?	clayk	Can I have three milks, please?	Can I have three milks, please?
-hmm i'd like a milk please	clayk	Hmm... I'd like a milk, please.	Hmm... I'd like a milk, please.
-hmm i said two milks	clayk	Hmm... I said two milks.	Hmm... I said two milks.
-hmm i said three milks	clayk	Hmm... I said three milks.	Hmm... I said three milks.
-tea	clayk	tea	tea
-a tea please	clayk	A tea, please.	A tea, please.
+three milks please	clayk	Three milks, please.	Three milks, please.
+i'd like a milk and a hamburger please	clayk	I'd like a milk and a hamburger, please.	I'd like a milk and a hamburger, please.
+can i have a milk and a hamburger please?	clayk	Can I have a milk and a hamburger, please?	Can I have a milk and a hamburger, please?
+a milk and a hamburger please	clayk	A milk and a hamburger, please.	A milk and a hamburger, please.
+i'd like a milk and two hamburgers please	clayk	I'd like a milk and two hamburgers, please.	I'd like a milk and two hamburgers, please.
+can i have a milk and two hamburgers please?	clayk	Can I have a milk and two hamburgers, please?	Can I have a milk and two hamburgers, please?
+a milk and two hamburgers please	clayk	A milk and two hamburgers, please.	A milk and two hamburgers, please.
+i'd like a milk and fries please	clayk	I'd like a milk and fries, please.	I'd like a milk and fries, please.
+can i have a milk and fries please?	clayk	Can I have a milk and fries, please?	Can I have a milk and fries, please?
+a milk and fries please	clayk	A milk and fries, please.	A milk and fries, please.
+i'd like a milk and two fries please	clayk	I'd like a milk and two fries, please.	I'd like a milk and two fries, please.
+can i have a milk and two fries please?	clayk	Can I have a milk and two fries, please?	Can I have a milk and two fries, please?
+a milk and two fries please	clayk	A milk and two fries, please.	A milk and two fries, please.
+i'd like a milk and a pizza please	clayk	I'd like a milk and a pizza, please.	I'd like a milk and a pizza, please.
+can i have a milk and a pizza please?	clayk	Can I have a milk and a pizza, please?	Can I have a milk and a pizza, please?
+a milk and a pizza please	clayk	A milk and a pizza, please.	A milk and a pizza, please.
+i'd like a milk and two pizzas please	clayk	I'd like a milk and two pizzas, please.	I'd like a milk and two pizzas, please.
+can i have a milk and two pizzas please?	clayk	Can I have a milk and two pizzas, please?	Can I have a milk and two pizzas, please?
+a milk and two pizzas please	clayk	A milk and two pizzas, please.	A milk and two pizzas, please.
+i'd like a milk and an onigiri please	clayk	I'd like a milk and an onigiri, please.	I'd like a milk and an onigiri, please.
+can i have a milk and an onigiri please?	clayk	Can I have a milk and an onigiri, please?	Can I have a milk and an onigiri, please?
+a milk and an onigiri please	clayk	A milk and an onigiri, please.	A milk and an onigiri, please.
+i'd like a milk and two onigiri please	clayk	I'd like a milk and two onigiri, please.	I'd like a milk and two onigiri, please.
+can i have a milk and two onigiri please?	clayk	Can I have a milk and two onigiri, please?	Can I have a milk and two onigiri, please?
+a milk and two onigiri please	clayk	A milk and two onigiri, please.	A milk and two onigiri, please.
+i'd like a milk and a ramen please	clayk	I'd like a milk and a ramen, please.	I'd like a milk and a ramen, please.
+can i have a milk and a ramen please?	clayk	Can I have a milk and a ramen, please?	Can I have a milk and a ramen, please?
+a milk and a ramen please	clayk	A milk and a ramen, please.	A milk and a ramen, please.
+i'd like a milk and two ramen please	clayk	I'd like a milk and two ramen, please.	I'd like a milk and two ramen, please.
+can i have a milk and two ramen please?	clayk	Can I have a milk and two ramen, please?	Can I have a milk and two ramen, please?
+a milk and two ramen please	clayk	A milk and two ramen, please.	A milk and two ramen, please.
+i'd like a milk and a curry please	clayk	I'd like a milk and a curry, please.	I'd like a milk and a curry, please.
+can i have a milk and a curry please?	clayk	Can I have a milk and a curry, please?	Can I have a milk and a curry, please?
+a milk and a curry please	clayk	A milk and a curry, please.	A milk and a curry, please.
+i'd like a milk and two curries please	clayk	I'd like a milk and two curries, please.	I'd like a milk and two curries, please.
+can i have a milk and two curries please?	clayk	Can I have a milk and two curries, please?	Can I have a milk and two curries, please?
+a milk and two curries please	clayk	A milk and two curries, please.	A milk and two curries, please.
+i'd like a milk and an ice cream please	clayk	I'd like a milk and an ice cream, please.	I'd like a milk and an ice cream, please.
+can i have a milk and an ice cream please?	clayk	Can I have a milk and an ice cream, please?	Can I have a milk and an ice cream, please?
+a milk and an ice cream please	clayk	A milk and an ice cream, please.	A milk and an ice cream, please.
+i'd like a milk and two ice creams please	clayk	I'd like a milk and two ice creams, please.	I'd like a milk and two ice creams, please.
+can i have a milk and two ice creams please?	clayk	Can I have a milk and two ice creams, please?	Can I have a milk and two ice creams, please?
+a milk and two ice creams please	clayk	A milk and two ice creams, please.	A milk and two ice creams, please.
+i'd like a milk and a cake please	clayk	I'd like a milk and a cake, please.	I'd like a milk and a cake, please.
+can i have a milk and a cake please?	clayk	Can I have a milk and a cake, please?	Can I have a milk and a cake, please?
+a milk and a cake please	clayk	A milk and a cake, please.	A milk and a cake, please.
+i'd like a milk and two cakes please	clayk	I'd like a milk and two cakes, please.	I'd like a milk and two cakes, please.
+can i have a milk and two cakes please?	clayk	Can I have a milk and two cakes, please?	Can I have a milk and two cakes, please?
+a milk and two cakes please	clayk	A milk and two cakes, please.	A milk and two cakes, please.
+i'd like a milk and an orange juice please	clayk	I'd like a milk and an orange juice, please.	I'd like a milk and an orange juice, please.
+can i have a milk and an orange juice please?	clayk	Can I have a milk and an orange juice, please?	Can I have a milk and an orange juice, please?
+a milk and an orange juice please	clayk	A milk and an orange juice, please.	A milk and an orange juice, please.
+i'd like a milk and two orange juices please	clayk	I'd like a milk and two orange juices, please.	I'd like a milk and two orange juices, please.
+can i have a milk and two orange juices please?	clayk	Can I have a milk and two orange juices, please?	Can I have a milk and two orange juices, please?
+a milk and two orange juices please	clayk	A milk and two orange juices, please.	A milk and two orange juices, please.
+i'd like a milk and a tea please	clayk	I'd like a milk and a tea, please.	I'd like a milk and a tea, please.
+can i have a milk and a tea please?	clayk	Can I have a milk and a tea, please?	Can I have a milk and a tea, please?
+a milk and a tea please	clayk	A milk and a tea, please.	A milk and a tea, please.
+i'd like a milk and two teas please	clayk	I'd like a milk and two teas, please.	I'd like a milk and two teas, please.
+can i have a milk and two teas please?	clayk	Can I have a milk and two teas, please?	Can I have a milk and two teas, please?
+a milk and two teas please	clayk	A milk and two teas, please.	A milk and two teas, please.
+i'd like a milk and an apple please	clayk	I'd like a milk and an apple, please.	I'd like a milk and an apple, please.
+can i have a milk and an apple please?	clayk	Can I have a milk and an apple, please?	Can I have a milk and an apple, please?
+a milk and an apple please	clayk	A milk and an apple, please.	A milk and an apple, please.
+i'd like a milk and two apples please	clayk	I'd like a milk and two apples, please.	I'd like a milk and two apples, please.
+can i have a milk and two apples please?	clayk	Can I have a milk and two apples, please?	Can I have a milk and two apples, please?
+a milk and two apples please	clayk	A milk and two apples, please.	A milk and two apples, please.
+i'd like a milk and a banana please	clayk	I'd like a milk and a banana, please.	I'd like a milk and a banana, please.
+can i have a milk and a banana please?	clayk	Can I have a milk and a banana, please?	Can I have a milk and a banana, please?
+a milk and a banana please	clayk	A milk and a banana, please.	A milk and a banana, please.
+i'd like a milk and two bananas please	clayk	I'd like a milk and two bananas, please.	I'd like a milk and two bananas, please.
+can i have a milk and two bananas please?	clayk	Can I have a milk and two bananas, please?	Can I have a milk and two bananas, please?
+a milk and two bananas please	clayk	A milk and two bananas, please.	A milk and two bananas, please.
+i'd like a milk and a salad please	clayk	I'd like a milk and a salad, please.	I'd like a milk and a salad, please.
+can i have a milk and a salad please?	clayk	Can I have a milk and a salad, please?	Can I have a milk and a salad, please?
+a milk and a salad please	clayk	A milk and a salad, please.	A milk and a salad, please.
+i'd like a milk and two salads please	clayk	I'd like a milk and two salads, please.	I'd like a milk and two salads, please.
+can i have a milk and two salads please?	clayk	Can I have a milk and two salads, please?	Can I have a milk and two salads, please?
+a milk and two salads please	clayk	A milk and two salads, please.	A milk and two salads, please.
 i'd like a tea please	clayk	I'd like a tea, please.	I'd like a tea, please.
 can i have a tea please?	clayk	Can I have a tea, please?	Can I have a tea, please?
+a tea please	clayk	A tea, please.	A tea, please.
 i'd like two teas please	clayk	I'd like two teas, please.	I'd like two teas, please.
 can i have two teas please?	clayk	Can I have two teas, please?	Can I have two teas, please?
+two teas please	clayk	Two teas, please.	Two teas, please.
 i'd like three teas please	clayk	I'd like three teas, please.	I'd like three teas, please.
 can i have three teas please?	clayk	Can I have three teas, please?	Can I have three teas, please?
-hmm i'd like a tea please	clayk	Hmm... I'd like a tea, please.	Hmm... I'd like a tea, please.
-hmm i said two teas	clayk	Hmm... I said two teas.	Hmm... I said two teas.
-hmm i said three teas	clayk	Hmm... I said three teas.	Hmm... I said three teas.
-apple	clayk	apple	apple
-an apple please	clayk	An apple, please.	An apple, please.
+three teas please	clayk	Three teas, please.	Three teas, please.
+i'd like a tea and a hamburger please	clayk	I'd like a tea and a hamburger, please.	I'd like a tea and a hamburger, please.
+can i have a tea and a hamburger please?	clayk	Can I have a tea and a hamburger, please?	Can I have a tea and a hamburger, please?
+a tea and a hamburger please	clayk	A tea and a hamburger, please.	A tea and a hamburger, please.
+i'd like a tea and two hamburgers please	clayk	I'd like a tea and two hamburgers, please.	I'd like a tea and two hamburgers, please.
+can i have a tea and two hamburgers please?	clayk	Can I have a tea and two hamburgers, please?	Can I have a tea and two hamburgers, please?
+a tea and two hamburgers please	clayk	A tea and two hamburgers, please.	A tea and two hamburgers, please.
+i'd like a tea and fries please	clayk	I'd like a tea and fries, please.	I'd like a tea and fries, please.
+can i have a tea and fries please?	clayk	Can I have a tea and fries, please?	Can I have a tea and fries, please?
+a tea and fries please	clayk	A tea and fries, please.	A tea and fries, please.
+i'd like a tea and two fries please	clayk	I'd like a tea and two fries, please.	I'd like a tea and two fries, please.
+can i have a tea and two fries please?	clayk	Can I have a tea and two fries, please?	Can I have a tea and two fries, please?
+a tea and two fries please	clayk	A tea and two fries, please.	A tea and two fries, please.
+i'd like a tea and a pizza please	clayk	I'd like a tea and a pizza, please.	I'd like a tea and a pizza, please.
+can i have a tea and a pizza please?	clayk	Can I have a tea and a pizza, please?	Can I have a tea and a pizza, please?
+a tea and a pizza please	clayk	A tea and a pizza, please.	A tea and a pizza, please.
+i'd like a tea and two pizzas please	clayk	I'd like a tea and two pizzas, please.	I'd like a tea and two pizzas, please.
+can i have a tea and two pizzas please?	clayk	Can I have a tea and two pizzas, please?	Can I have a tea and two pizzas, please?
+a tea and two pizzas please	clayk	A tea and two pizzas, please.	A tea and two pizzas, please.
+i'd like a tea and an onigiri please	clayk	I'd like a tea and an onigiri, please.	I'd like a tea and an onigiri, please.
+can i have a tea and an onigiri please?	clayk	Can I have a tea and an onigiri, please?	Can I have a tea and an onigiri, please?
+a tea and an onigiri please	clayk	A tea and an onigiri, please.	A tea and an onigiri, please.
+i'd like a tea and two onigiri please	clayk	I'd like a tea and two onigiri, please.	I'd like a tea and two onigiri, please.
+can i have a tea and two onigiri please?	clayk	Can I have a tea and two onigiri, please?	Can I have a tea and two onigiri, please?
+a tea and two onigiri please	clayk	A tea and two onigiri, please.	A tea and two onigiri, please.
+i'd like a tea and a ramen please	clayk	I'd like a tea and a ramen, please.	I'd like a tea and a ramen, please.
+can i have a tea and a ramen please?	clayk	Can I have a tea and a ramen, please?	Can I have a tea and a ramen, please?
+a tea and a ramen please	clayk	A tea and a ramen, please.	A tea and a ramen, please.
+i'd like a tea and two ramen please	clayk	I'd like a tea and two ramen, please.	I'd like a tea and two ramen, please.
+can i have a tea and two ramen please?	clayk	Can I have a tea and two ramen, please?	Can I have a tea and two ramen, please?
+a tea and two ramen please	clayk	A tea and two ramen, please.	A tea and two ramen, please.
+i'd like a tea and a curry please	clayk	I'd like a tea and a curry, please.	I'd like a tea and a curry, please.
+can i have a tea and a curry please?	clayk	Can I have a tea and a curry, please?	Can I have a tea and a curry, please?
+a tea and a curry please	clayk	A tea and a curry, please.	A tea and a curry, please.
+i'd like a tea and two curries please	clayk	I'd like a tea and two curries, please.	I'd like a tea and two curries, please.
+can i have a tea and two curries please?	clayk	Can I have a tea and two curries, please?	Can I have a tea and two curries, please?
+a tea and two curries please	clayk	A tea and two curries, please.	A tea and two curries, please.
+i'd like a tea and an ice cream please	clayk	I'd like a tea and an ice cream, please.	I'd like a tea and an ice cream, please.
+can i have a tea and an ice cream please?	clayk	Can I have a tea and an ice cream, please?	Can I have a tea and an ice cream, please?
+a tea and an ice cream please	clayk	A tea and an ice cream, please.	A tea and an ice cream, please.
+i'd like a tea and two ice creams please	clayk	I'd like a tea and two ice creams, please.	I'd like a tea and two ice creams, please.
+can i have a tea and two ice creams please?	clayk	Can I have a tea and two ice creams, please?	Can I have a tea and two ice creams, please?
+a tea and two ice creams please	clayk	A tea and two ice creams, please.	A tea and two ice creams, please.
+i'd like a tea and a cake please	clayk	I'd like a tea and a cake, please.	I'd like a tea and a cake, please.
+can i have a tea and a cake please?	clayk	Can I have a tea and a cake, please?	Can I have a tea and a cake, please?
+a tea and a cake please	clayk	A tea and a cake, please.	A tea and a cake, please.
+i'd like a tea and two cakes please	clayk	I'd like a tea and two cakes, please.	I'd like a tea and two cakes, please.
+can i have a tea and two cakes please?	clayk	Can I have a tea and two cakes, please?	Can I have a tea and two cakes, please?
+a tea and two cakes please	clayk	A tea and two cakes, please.	A tea and two cakes, please.
+i'd like a tea and an orange juice please	clayk	I'd like a tea and an orange juice, please.	I'd like a tea and an orange juice, please.
+can i have a tea and an orange juice please?	clayk	Can I have a tea and an orange juice, please?	Can I have a tea and an orange juice, please?
+a tea and an orange juice please	clayk	A tea and an orange juice, please.	A tea and an orange juice, please.
+i'd like a tea and two orange juices please	clayk	I'd like a tea and two orange juices, please.	I'd like a tea and two orange juices, please.
+can i have a tea and two orange juices please?	clayk	Can I have a tea and two orange juices, please?	Can I have a tea and two orange juices, please?
+a tea and two orange juices please	clayk	A tea and two orange juices, please.	A tea and two orange juices, please.
+i'd like a tea and a milk please	clayk	I'd like a tea and a milk, please.	I'd like a tea and a milk, please.
+can i have a tea and a milk please?	clayk	Can I have a tea and a milk, please?	Can I have a tea and a milk, please?
+a tea and a milk please	clayk	A tea and a milk, please.	A tea and a milk, please.
+i'd like a tea and two milks please	clayk	I'd like a tea and two milks, please.	I'd like a tea and two milks, please.
+can i have a tea and two milks please?	clayk	Can I have a tea and two milks, please?	Can I have a tea and two milks, please?
+a tea and two milks please	clayk	A tea and two milks, please.	A tea and two milks, please.
+i'd like a tea and an apple please	clayk	I'd like a tea and an apple, please.	I'd like a tea and an apple, please.
+can i have a tea and an apple please?	clayk	Can I have a tea and an apple, please?	Can I have a tea and an apple, please?
+a tea and an apple please	clayk	A tea and an apple, please.	A tea and an apple, please.
+i'd like a tea and two apples please	clayk	I'd like a tea and two apples, please.	I'd like a tea and two apples, please.
+can i have a tea and two apples please?	clayk	Can I have a tea and two apples, please?	Can I have a tea and two apples, please?
+a tea and two apples please	clayk	A tea and two apples, please.	A tea and two apples, please.
+i'd like a tea and a banana please	clayk	I'd like a tea and a banana, please.	I'd like a tea and a banana, please.
+can i have a tea and a banana please?	clayk	Can I have a tea and a banana, please?	Can I have a tea and a banana, please?
+a tea and a banana please	clayk	A tea and a banana, please.	A tea and a banana, please.
+i'd like a tea and two bananas please	clayk	I'd like a tea and two bananas, please.	I'd like a tea and two bananas, please.
+can i have a tea and two bananas please?	clayk	Can I have a tea and two bananas, please?	Can I have a tea and two bananas, please?
+a tea and two bananas please	clayk	A tea and two bananas, please.	A tea and two bananas, please.
+i'd like a tea and a salad please	clayk	I'd like a tea and a salad, please.	I'd like a tea and a salad, please.
+can i have a tea and a salad please?	clayk	Can I have a tea and a salad, please?	Can I have a tea and a salad, please?
+a tea and a salad please	clayk	A tea and a salad, please.	A tea and a salad, please.
+i'd like a tea and two salads please	clayk	I'd like a tea and two salads, please.	I'd like a tea and two salads, please.
+can i have a tea and two salads please?	clayk	Can I have a tea and two salads, please?	Can I have a tea and two salads, please?
+a tea and two salads please	clayk	A tea and two salads, please.	A tea and two salads, please.
 i'd like an apple please	clayk	I'd like an apple, please.	I'd like an apple, please.
 can i have an apple please?	clayk	Can I have an apple, please?	Can I have an apple, please?
+an apple please	clayk	An apple, please.	An apple, please.
 i'd like two apples please	clayk	I'd like two apples, please.	I'd like two apples, please.
 can i have two apples please?	clayk	Can I have two apples, please?	Can I have two apples, please?
+two apples please	clayk	Two apples, please.	Two apples, please.
 i'd like three apples please	clayk	I'd like three apples, please.	I'd like three apples, please.
 can i have three apples please?	clayk	Can I have three apples, please?	Can I have three apples, please?
-hmm i'd like an apple please	clayk	Hmm... I'd like an apple, please.	Hmm... I'd like an apple, please.
-hmm i said two apples	clayk	Hmm... I said two apples.	Hmm... I said two apples.
-hmm i said three apples	clayk	Hmm... I said three apples.	Hmm... I said three apples.
-banana	clayk	banana	banana
-a banana please	clayk	A banana, please.	A banana, please.
+three apples please	clayk	Three apples, please.	Three apples, please.
+i'd like an apple and a hamburger please	clayk	I'd like an apple and a hamburger, please.	I'd like an apple and a hamburger, please.
+can i have an apple and a hamburger please?	clayk	Can I have an apple and a hamburger, please?	Can I have an apple and a hamburger, please?
+an apple and a hamburger please	clayk	An apple and a hamburger, please.	An apple and a hamburger, please.
+i'd like an apple and two hamburgers please	clayk	I'd like an apple and two hamburgers, please.	I'd like an apple and two hamburgers, please.
+can i have an apple and two hamburgers please?	clayk	Can I have an apple and two hamburgers, please?	Can I have an apple and two hamburgers, please?
+an apple and two hamburgers please	clayk	An apple and two hamburgers, please.	An apple and two hamburgers, please.
+i'd like an apple and fries please	clayk	I'd like an apple and fries, please.	I'd like an apple and fries, please.
+can i have an apple and fries please?	clayk	Can I have an apple and fries, please?	Can I have an apple and fries, please?
+an apple and fries please	clayk	An apple and fries, please.	An apple and fries, please.
+i'd like an apple and two fries please	clayk	I'd like an apple and two fries, please.	I'd like an apple and two fries, please.
+can i have an apple and two fries please?	clayk	Can I have an apple and two fries, please?	Can I have an apple and two fries, please?
+an apple and two fries please	clayk	An apple and two fries, please.	An apple and two fries, please.
+i'd like an apple and a pizza please	clayk	I'd like an apple and a pizza, please.	I'd like an apple and a pizza, please.
+can i have an apple and a pizza please?	clayk	Can I have an apple and a pizza, please?	Can I have an apple and a pizza, please?
+an apple and a pizza please	clayk	An apple and a pizza, please.	An apple and a pizza, please.
+i'd like an apple and two pizzas please	clayk	I'd like an apple and two pizzas, please.	I'd like an apple and two pizzas, please.
+can i have an apple and two pizzas please?	clayk	Can I have an apple and two pizzas, please?	Can I have an apple and two pizzas, please?
+an apple and two pizzas please	clayk	An apple and two pizzas, please.	An apple and two pizzas, please.
+i'd like an apple and an onigiri please	clayk	I'd like an apple and an onigiri, please.	I'd like an apple and an onigiri, please.
+can i have an apple and an onigiri please?	clayk	Can I have an apple and an onigiri, please?	Can I have an apple and an onigiri, please?
+an apple and an onigiri please	clayk	An apple and an onigiri, please.	An apple and an onigiri, please.
+i'd like an apple and two onigiri please	clayk	I'd like an apple and two onigiri, please.	I'd like an apple and two onigiri, please.
+can i have an apple and two onigiri please?	clayk	Can I have an apple and two onigiri, please?	Can I have an apple and two onigiri, please?
+an apple and two onigiri please	clayk	An apple and two onigiri, please.	An apple and two onigiri, please.
+i'd like an apple and a ramen please	clayk	I'd like an apple and a ramen, please.	I'd like an apple and a ramen, please.
+can i have an apple and a ramen please?	clayk	Can I have an apple and a ramen, please?	Can I have an apple and a ramen, please?
+an apple and a ramen please	clayk	An apple and a ramen, please.	An apple and a ramen, please.
+i'd like an apple and two ramen please	clayk	I'd like an apple and two ramen, please.	I'd like an apple and two ramen, please.
+can i have an apple and two ramen please?	clayk	Can I have an apple and two ramen, please?	Can I have an apple and two ramen, please?
+an apple and two ramen please	clayk	An apple and two ramen, please.	An apple and two ramen, please.
+i'd like an apple and a curry please	clayk	I'd like an apple and a curry, please.	I'd like an apple and a curry, please.
+can i have an apple and a curry please?	clayk	Can I have an apple and a curry, please?	Can I have an apple and a curry, please?
+an apple and a curry please	clayk	An apple and a curry, please.	An apple and a curry, please.
+i'd like an apple and two curries please	clayk	I'd like an apple and two curries, please.	I'd like an apple and two curries, please.
+can i have an apple and two curries please?	clayk	Can I have an apple and two curries, please?	Can I have an apple and two curries, please?
+an apple and two curries please	clayk	An apple and two curries, please.	An apple and two curries, please.
+i'd like an apple and an ice cream please	clayk	I'd like an apple and an ice cream, please.	I'd like an apple and an ice cream, please.
+can i have an apple and an ice cream please?	clayk	Can I have an apple and an ice cream, please?	Can I have an apple and an ice cream, please?
+an apple and an ice cream please	clayk	An apple and an ice cream, please.	An apple and an ice cream, please.
+i'd like an apple and two ice creams please	clayk	I'd like an apple and two ice creams, please.	I'd like an apple and two ice creams, please.
+can i have an apple and two ice creams please?	clayk	Can I have an apple and two ice creams, please?	Can I have an apple and two ice creams, please?
+an apple and two ice creams please	clayk	An apple and two ice creams, please.	An apple and two ice creams, please.
+i'd like an apple and a cake please	clayk	I'd like an apple and a cake, please.	I'd like an apple and a cake, please.
+can i have an apple and a cake please?	clayk	Can I have an apple and a cake, please?	Can I have an apple and a cake, please?
+an apple and a cake please	clayk	An apple and a cake, please.	An apple and a cake, please.
+i'd like an apple and two cakes please	clayk	I'd like an apple and two cakes, please.	I'd like an apple and two cakes, please.
+can i have an apple and two cakes please?	clayk	Can I have an apple and two cakes, please?	Can I have an apple and two cakes, please?
+an apple and two cakes please	clayk	An apple and two cakes, please.	An apple and two cakes, please.
+i'd like an apple and an orange juice please	clayk	I'd like an apple and an orange juice, please.	I'd like an apple and an orange juice, please.
+can i have an apple and an orange juice please?	clayk	Can I have an apple and an orange juice, please?	Can I have an apple and an orange juice, please?
+an apple and an orange juice please	clayk	An apple and an orange juice, please.	An apple and an orange juice, please.
+i'd like an apple and two orange juices please	clayk	I'd like an apple and two orange juices, please.	I'd like an apple and two orange juices, please.
+can i have an apple and two orange juices please?	clayk	Can I have an apple and two orange juices, please?	Can I have an apple and two orange juices, please?
+an apple and two orange juices please	clayk	An apple and two orange juices, please.	An apple and two orange juices, please.
+i'd like an apple and a milk please	clayk	I'd like an apple and a milk, please.	I'd like an apple and a milk, please.
+can i have an apple and a milk please?	clayk	Can I have an apple and a milk, please?	Can I have an apple and a milk, please?
+an apple and a milk please	clayk	An apple and a milk, please.	An apple and a milk, please.
+i'd like an apple and two milks please	clayk	I'd like an apple and two milks, please.	I'd like an apple and two milks, please.
+can i have an apple and two milks please?	clayk	Can I have an apple and two milks, please?	Can I have an apple and two milks, please?
+an apple and two milks please	clayk	An apple and two milks, please.	An apple and two milks, please.
+i'd like an apple and a tea please	clayk	I'd like an apple and a tea, please.	I'd like an apple and a tea, please.
+can i have an apple and a tea please?	clayk	Can I have an apple and a tea, please?	Can I have an apple and a tea, please?
+an apple and a tea please	clayk	An apple and a tea, please.	An apple and a tea, please.
+i'd like an apple and two teas please	clayk	I'd like an apple and two teas, please.	I'd like an apple and two teas, please.
+can i have an apple and two teas please?	clayk	Can I have an apple and two teas, please?	Can I have an apple and two teas, please?
+an apple and two teas please	clayk	An apple and two teas, please.	An apple and two teas, please.
+i'd like an apple and a banana please	clayk	I'd like an apple and a banana, please.	I'd like an apple and a banana, please.
+can i have an apple and a banana please?	clayk	Can I have an apple and a banana, please?	Can I have an apple and a banana, please?
+an apple and a banana please	clayk	An apple and a banana, please.	An apple and a banana, please.
+i'd like an apple and two bananas please	clayk	I'd like an apple and two bananas, please.	I'd like an apple and two bananas, please.
+can i have an apple and two bananas please?	clayk	Can I have an apple and two bananas, please?	Can I have an apple and two bananas, please?
+an apple and two bananas please	clayk	An apple and two bananas, please.	An apple and two bananas, please.
+i'd like an apple and a salad please	clayk	I'd like an apple and a salad, please.	I'd like an apple and a salad, please.
+can i have an apple and a salad please?	clayk	Can I have an apple and a salad, please?	Can I have an apple and a salad, please?
+an apple and a salad please	clayk	An apple and a salad, please.	An apple and a salad, please.
+i'd like an apple and two salads please	clayk	I'd like an apple and two salads, please.	I'd like an apple and two salads, please.
+can i have an apple and two salads please?	clayk	Can I have an apple and two salads, please?	Can I have an apple and two salads, please?
+an apple and two salads please	clayk	An apple and two salads, please.	An apple and two salads, please.
 i'd like a banana please	clayk	I'd like a banana, please.	I'd like a banana, please.
 can i have a banana please?	clayk	Can I have a banana, please?	Can I have a banana, please?
+a banana please	clayk	A banana, please.	A banana, please.
 i'd like two bananas please	clayk	I'd like two bananas, please.	I'd like two bananas, please.
 can i have two bananas please?	clayk	Can I have two bananas, please?	Can I have two bananas, please?
+two bananas please	clayk	Two bananas, please.	Two bananas, please.
 i'd like three bananas please	clayk	I'd like three bananas, please.	I'd like three bananas, please.
 can i have three bananas please?	clayk	Can I have three bananas, please?	Can I have three bananas, please?
-hmm i'd like a banana please	clayk	Hmm... I'd like a banana, please.	Hmm... I'd like a banana, please.
-hmm i said two bananas	clayk	Hmm... I said two bananas.	Hmm... I said two bananas.
-hmm i said three bananas	clayk	Hmm... I said three bananas.	Hmm... I said three bananas.
-salad	clayk	salad	salad
-a salad please	clayk	A salad, please.	A salad, please.
+three bananas please	clayk	Three bananas, please.	Three bananas, please.
+i'd like a banana and a hamburger please	clayk	I'd like a banana and a hamburger, please.	I'd like a banana and a hamburger, please.
+can i have a banana and a hamburger please?	clayk	Can I have a banana and a hamburger, please?	Can I have a banana and a hamburger, please?
+a banana and a hamburger please	clayk	A banana and a hamburger, please.	A banana and a hamburger, please.
+i'd like a banana and two hamburgers please	clayk	I'd like a banana and two hamburgers, please.	I'd like a banana and two hamburgers, please.
+can i have a banana and two hamburgers please?	clayk	Can I have a banana and two hamburgers, please?	Can I have a banana and two hamburgers, please?
+a banana and two hamburgers please	clayk	A banana and two hamburgers, please.	A banana and two hamburgers, please.
+i'd like a banana and fries please	clayk	I'd like a banana and fries, please.	I'd like a banana and fries, please.
+can i have a banana and fries please?	clayk	Can I have a banana and fries, please?	Can I have a banana and fries, please?
+a banana and fries please	clayk	A banana and fries, please.	A banana and fries, please.
+i'd like a banana and two fries please	clayk	I'd like a banana and two fries, please.	I'd like a banana and two fries, please.
+can i have a banana and two fries please?	clayk	Can I have a banana and two fries, please?	Can I have a banana and two fries, please?
+a banana and two fries please	clayk	A banana and two fries, please.	A banana and two fries, please.
+i'd like a banana and a pizza please	clayk	I'd like a banana and a pizza, please.	I'd like a banana and a pizza, please.
+can i have a banana and a pizza please?	clayk	Can I have a banana and a pizza, please?	Can I have a banana and a pizza, please?
+a banana and a pizza please	clayk	A banana and a pizza, please.	A banana and a pizza, please.
+i'd like a banana and two pizzas please	clayk	I'd like a banana and two pizzas, please.	I'd like a banana and two pizzas, please.
+can i have a banana and two pizzas please?	clayk	Can I have a banana and two pizzas, please?	Can I have a banana and two pizzas, please?
+a banana and two pizzas please	clayk	A banana and two pizzas, please.	A banana and two pizzas, please.
+i'd like a banana and an onigiri please	clayk	I'd like a banana and an onigiri, please.	I'd like a banana and an onigiri, please.
+can i have a banana and an onigiri please?	clayk	Can I have a banana and an onigiri, please?	Can I have a banana and an onigiri, please?
+a banana and an onigiri please	clayk	A banana and an onigiri, please.	A banana and an onigiri, please.
+i'd like a banana and two onigiri please	clayk	I'd like a banana and two onigiri, please.	I'd like a banana and two onigiri, please.
+can i have a banana and two onigiri please?	clayk	Can I have a banana and two onigiri, please?	Can I have a banana and two onigiri, please?
+a banana and two onigiri please	clayk	A banana and two onigiri, please.	A banana and two onigiri, please.
+i'd like a banana and a ramen please	clayk	I'd like a banana and a ramen, please.	I'd like a banana and a ramen, please.
+can i have a banana and a ramen please?	clayk	Can I have a banana and a ramen, please?	Can I have a banana and a ramen, please?
+a banana and a ramen please	clayk	A banana and a ramen, please.	A banana and a ramen, please.
+i'd like a banana and two ramen please	clayk	I'd like a banana and two ramen, please.	I'd like a banana and two ramen, please.
+can i have a banana and two ramen please?	clayk	Can I have a banana and two ramen, please?	Can I have a banana and two ramen, please?
+a banana and two ramen please	clayk	A banana and two ramen, please.	A banana and two ramen, please.
+i'd like a banana and a curry please	clayk	I'd like a banana and a curry, please.	I'd like a banana and a curry, please.
+can i have a banana and a curry please?	clayk	Can I have a banana and a curry, please?	Can I have a banana and a curry, please?
+a banana and a curry please	clayk	A banana and a curry, please.	A banana and a curry, please.
+i'd like a banana and two curries please	clayk	I'd like a banana and two curries, please.	I'd like a banana and two curries, please.
+can i have a banana and two curries please?	clayk	Can I have a banana and two curries, please?	Can I have a banana and two curries, please?
+a banana and two curries please	clayk	A banana and two curries, please.	A banana and two curries, please.
+i'd like a banana and an ice cream please	clayk	I'd like a banana and an ice cream, please.	I'd like a banana and an ice cream, please.
+can i have a banana and an ice cream please?	clayk	Can I have a banana and an ice cream, please?	Can I have a banana and an ice cream, please?
+a banana and an ice cream please	clayk	A banana and an ice cream, please.	A banana and an ice cream, please.
+i'd like a banana and two ice creams please	clayk	I'd like a banana and two ice creams, please.	I'd like a banana and two ice creams, please.
+can i have a banana and two ice creams please?	clayk	Can I have a banana and two ice creams, please?	Can I have a banana and two ice creams, please?
+a banana and two ice creams please	clayk	A banana and two ice creams, please.	A banana and two ice creams, please.
+i'd like a banana and a cake please	clayk	I'd like a banana and a cake, please.	I'd like a banana and a cake, please.
+can i have a banana and a cake please?	clayk	Can I have a banana and a cake, please?	Can I have a banana and a cake, please?
+a banana and a cake please	clayk	A banana and a cake, please.	A banana and a cake, please.
+i'd like a banana and two cakes please	clayk	I'd like a banana and two cakes, please.	I'd like a banana and two cakes, please.
+can i have a banana and two cakes please?	clayk	Can I have a banana and two cakes, please?	Can I have a banana and two cakes, please?
+a banana and two cakes please	clayk	A banana and two cakes, please.	A banana and two cakes, please.
+i'd like a banana and an orange juice please	clayk	I'd like a banana and an orange juice, please.	I'd like a banana and an orange juice, please.
+can i have a banana and an orange juice please?	clayk	Can I have a banana and an orange juice, please?	Can I have a banana and an orange juice, please?
+a banana and an orange juice please	clayk	A banana and an orange juice, please.	A banana and an orange juice, please.
+i'd like a banana and two orange juices please	clayk	I'd like a banana and two orange juices, please.	I'd like a banana and two orange juices, please.
+can i have a banana and two orange juices please?	clayk	Can I have a banana and two orange juices, please?	Can I have a banana and two orange juices, please?
+a banana and two orange juices please	clayk	A banana and two orange juices, please.	A banana and two orange juices, please.
+i'd like a banana and a milk please	clayk	I'd like a banana and a milk, please.	I'd like a banana and a milk, please.
+can i have a banana and a milk please?	clayk	Can I have a banana and a milk, please?	Can I have a banana and a milk, please?
+a banana and a milk please	clayk	A banana and a milk, please.	A banana and a milk, please.
+i'd like a banana and two milks please	clayk	I'd like a banana and two milks, please.	I'd like a banana and two milks, please.
+can i have a banana and two milks please?	clayk	Can I have a banana and two milks, please?	Can I have a banana and two milks, please?
+a banana and two milks please	clayk	A banana and two milks, please.	A banana and two milks, please.
+i'd like a banana and a tea please	clayk	I'd like a banana and a tea, please.	I'd like a banana and a tea, please.
+can i have a banana and a tea please?	clayk	Can I have a banana and a tea, please?	Can I have a banana and a tea, please?
+a banana and a tea please	clayk	A banana and a tea, please.	A banana and a tea, please.
+i'd like a banana and two teas please	clayk	I'd like a banana and two teas, please.	I'd like a banana and two teas, please.
+can i have a banana and two teas please?	clayk	Can I have a banana and two teas, please?	Can I have a banana and two teas, please?
+a banana and two teas please	clayk	A banana and two teas, please.	A banana and two teas, please.
+i'd like a banana and an apple please	clayk	I'd like a banana and an apple, please.	I'd like a banana and an apple, please.
+can i have a banana and an apple please?	clayk	Can I have a banana and an apple, please?	Can I have a banana and an apple, please?
+a banana and an apple please	clayk	A banana and an apple, please.	A banana and an apple, please.
+i'd like a banana and two apples please	clayk	I'd like a banana and two apples, please.	I'd like a banana and two apples, please.
+can i have a banana and two apples please?	clayk	Can I have a banana and two apples, please?	Can I have a banana and two apples, please?
+a banana and two apples please	clayk	A banana and two apples, please.	A banana and two apples, please.
+i'd like a banana and a salad please	clayk	I'd like a banana and a salad, please.	I'd like a banana and a salad, please.
+can i have a banana and a salad please?	clayk	Can I have a banana and a salad, please?	Can I have a banana and a salad, please?
+a banana and a salad please	clayk	A banana and a salad, please.	A banana and a salad, please.
+i'd like a banana and two salads please	clayk	I'd like a banana and two salads, please.	I'd like a banana and two salads, please.
+can i have a banana and two salads please?	clayk	Can I have a banana and two salads, please?	Can I have a banana and two salads, please?
+a banana and two salads please	clayk	A banana and two salads, please.	A banana and two salads, please.
 i'd like a salad please	clayk	I'd like a salad, please.	I'd like a salad, please.
 can i have a salad please?	clayk	Can I have a salad, please?	Can I have a salad, please?
+a salad please	clayk	A salad, please.	A salad, please.
 i'd like two salads please	clayk	I'd like two salads, please.	I'd like two salads, please.
 can i have two salads please?	clayk	Can I have two salads, please?	Can I have two salads, please?
+two salads please	clayk	Two salads, please.	Two salads, please.
 i'd like three salads please	clayk	I'd like three salads, please.	I'd like three salads, please.
 can i have three salads please?	clayk	Can I have three salads, please?	Can I have three salads, please?
-hmm i'd like a salad please	clayk	Hmm... I'd like a salad, please.	Hmm... I'd like a salad, please.
-hmm i said two salads	clayk	Hmm... I said two salads.	Hmm... I said two salads.
-hmm i said three salads	clayk	Hmm... I said three salads.	Hmm... I said three salads.
+three salads please	clayk	Three salads, please.	Three salads, please.
+i'd like a salad and a hamburger please	clayk	I'd like a salad and a hamburger, please.	I'd like a salad and a hamburger, please.
+can i have a salad and a hamburger please?	clayk	Can I have a salad and a hamburger, please?	Can I have a salad and a hamburger, please?
+a salad and a hamburger please	clayk	A salad and a hamburger, please.	A salad and a hamburger, please.
+i'd like a salad and two hamburgers please	clayk	I'd like a salad and two hamburgers, please.	I'd like a salad and two hamburgers, please.
+can i have a salad and two hamburgers please?	clayk	Can I have a salad and two hamburgers, please?	Can I have a salad and two hamburgers, please?
+a salad and two hamburgers please	clayk	A salad and two hamburgers, please.	A salad and two hamburgers, please.
+i'd like a salad and fries please	clayk	I'd like a salad and fries, please.	I'd like a salad and fries, please.
+can i have a salad and fries please?	clayk	Can I have a salad and fries, please?	Can I have a salad and fries, please?
+a salad and fries please	clayk	A salad and fries, please.	A salad and fries, please.
+i'd like a salad and two fries please	clayk	I'd like a salad and two fries, please.	I'd like a salad and two fries, please.
+can i have a salad and two fries please?	clayk	Can I have a salad and two fries, please?	Can I have a salad and two fries, please?
+a salad and two fries please	clayk	A salad and two fries, please.	A salad and two fries, please.
+i'd like a salad and a pizza please	clayk	I'd like a salad and a pizza, please.	I'd like a salad and a pizza, please.
+can i have a salad and a pizza please?	clayk	Can I have a salad and a pizza, please?	Can I have a salad and a pizza, please?
+a salad and a pizza please	clayk	A salad and a pizza, please.	A salad and a pizza, please.
+i'd like a salad and two pizzas please	clayk	I'd like a salad and two pizzas, please.	I'd like a salad and two pizzas, please.
+can i have a salad and two pizzas please?	clayk	Can I have a salad and two pizzas, please?	Can I have a salad and two pizzas, please?
+a salad and two pizzas please	clayk	A salad and two pizzas, please.	A salad and two pizzas, please.
+i'd like a salad and an onigiri please	clayk	I'd like a salad and an onigiri, please.	I'd like a salad and an onigiri, please.
+can i have a salad and an onigiri please?	clayk	Can I have a salad and an onigiri, please?	Can I have a salad and an onigiri, please?
+a salad and an onigiri please	clayk	A salad and an onigiri, please.	A salad and an onigiri, please.
+i'd like a salad and two onigiri please	clayk	I'd like a salad and two onigiri, please.	I'd like a salad and two onigiri, please.
+can i have a salad and two onigiri please?	clayk	Can I have a salad and two onigiri, please?	Can I have a salad and two onigiri, please?
+a salad and two onigiri please	clayk	A salad and two onigiri, please.	A salad and two onigiri, please.
+i'd like a salad and a ramen please	clayk	I'd like a salad and a ramen, please.	I'd like a salad and a ramen, please.
+can i have a salad and a ramen please?	clayk	Can I have a salad and a ramen, please?	Can I have a salad and a ramen, please?
+a salad and a ramen please	clayk	A salad and a ramen, please.	A salad and a ramen, please.
+i'd like a salad and two ramen please	clayk	I'd like a salad and two ramen, please.	I'd like a salad and two ramen, please.
+can i have a salad and two ramen please?	clayk	Can I have a salad and two ramen, please?	Can I have a salad and two ramen, please?
+a salad and two ramen please	clayk	A salad and two ramen, please.	A salad and two ramen, please.
+i'd like a salad and a curry please	clayk	I'd like a salad and a curry, please.	I'd like a salad and a curry, please.
+can i have a salad and a curry please?	clayk	Can I have a salad and a curry, please?	Can I have a salad and a curry, please?
+a salad and a curry please	clayk	A salad and a curry, please.	A salad and a curry, please.
+i'd like a salad and two curries please	clayk	I'd like a salad and two curries, please.	I'd like a salad and two curries, please.
+can i have a salad and two curries please?	clayk	Can I have a salad and two curries, please?	Can I have a salad and two curries, please?
+a salad and two curries please	clayk	A salad and two curries, please.	A salad and two curries, please.
+i'd like a salad and an ice cream please	clayk	I'd like a salad and an ice cream, please.	I'd like a salad and an ice cream, please.
+can i have a salad and an ice cream please?	clayk	Can I have a salad and an ice cream, please?	Can I have a salad and an ice cream, please?
+a salad and an ice cream please	clayk	A salad and an ice cream, please.	A salad and an ice cream, please.
+i'd like a salad and two ice creams please	clayk	I'd like a salad and two ice creams, please.	I'd like a salad and two ice creams, please.
+can i have a salad and two ice creams please?	clayk	Can I have a salad and two ice creams, please?	Can I have a salad and two ice creams, please?
+a salad and two ice creams please	clayk	A salad and two ice creams, please.	A salad and two ice creams, please.
+i'd like a salad and a cake please	clayk	I'd like a salad and a cake, please.	I'd like a salad and a cake, please.
+can i have a salad and a cake please?	clayk	Can I have a salad and a cake, please?	Can I have a salad and a cake, please?
+a salad and a cake please	clayk	A salad and a cake, please.	A salad and a cake, please.
+i'd like a salad and two cakes please	clayk	I'd like a salad and two cakes, please.	I'd like a salad and two cakes, please.
+can i have a salad and two cakes please?	clayk	Can I have a salad and two cakes, please?	Can I have a salad and two cakes, please?
+a salad and two cakes please	clayk	A salad and two cakes, please.	A salad and two cakes, please.
+i'd like a salad and an orange juice please	clayk	I'd like a salad and an orange juice, please.	I'd like a salad and an orange juice, please.
+can i have a salad and an orange juice please?	clayk	Can I have a salad and an orange juice, please?	Can I have a salad and an orange juice, please?
+a salad and an orange juice please	clayk	A salad and an orange juice, please.	A salad and an orange juice, please.
+i'd like a salad and two orange juices please	clayk	I'd like a salad and two orange juices, please.	I'd like a salad and two orange juices, please.
+can i have a salad and two orange juices please?	clayk	Can I have a salad and two orange juices, please?	Can I have a salad and two orange juices, please?
+a salad and two orange juices please	clayk	A salad and two orange juices, please.	A salad and two orange juices, please.
+i'd like a salad and a milk please	clayk	I'd like a salad and a milk, please.	I'd like a salad and a milk, please.
+can i have a salad and a milk please?	clayk	Can I have a salad and a milk, please?	Can I have a salad and a milk, please?
+a salad and a milk please	clayk	A salad and a milk, please.	A salad and a milk, please.
+i'd like a salad and two milks please	clayk	I'd like a salad and two milks, please.	I'd like a salad and two milks, please.
+can i have a salad and two milks please?	clayk	Can I have a salad and two milks, please?	Can I have a salad and two milks, please?
+a salad and two milks please	clayk	A salad and two milks, please.	A salad and two milks, please.
+i'd like a salad and a tea please	clayk	I'd like a salad and a tea, please.	I'd like a salad and a tea, please.
+can i have a salad and a tea please?	clayk	Can I have a salad and a tea, please?	Can I have a salad and a tea, please?
+a salad and a tea please	clayk	A salad and a tea, please.	A salad and a tea, please.
+i'd like a salad and two teas please	clayk	I'd like a salad and two teas, please.	I'd like a salad and two teas, please.
+can i have a salad and two teas please?	clayk	Can I have a salad and two teas, please?	Can I have a salad and two teas, please?
+a salad and two teas please	clayk	A salad and two teas, please.	A salad and two teas, please.
+i'd like a salad and an apple please	clayk	I'd like a salad and an apple, please.	I'd like a salad and an apple, please.
+can i have a salad and an apple please?	clayk	Can I have a salad and an apple, please?	Can I have a salad and an apple, please?
+a salad and an apple please	clayk	A salad and an apple, please.	A salad and an apple, please.
+i'd like a salad and two apples please	clayk	I'd like a salad and two apples, please.	I'd like a salad and two apples, please.
+can i have a salad and two apples please?	clayk	Can I have a salad and two apples, please?	Can I have a salad and two apples, please?
+a salad and two apples please	clayk	A salad and two apples, please.	A salad and two apples, please.
+i'd like a salad and a banana please	clayk	I'd like a salad and a banana, please.	I'd like a salad and a banana, please.
+can i have a salad and a banana please?	clayk	Can I have a salad and a banana, please?	Can I have a salad and a banana, please?
+a salad and a banana please	clayk	A salad and a banana, please.	A salad and a banana, please.
+i'd like a salad and two bananas please	clayk	I'd like a salad and two bananas, please.	I'd like a salad and two bananas, please.
+can i have a salad and two bananas please?	clayk	Can I have a salad and two bananas, please?	Can I have a salad and two bananas, please?
+a salad and two bananas please	clayk	A salad and two bananas, please.	A salad and two bananas, please.
+hmm i didn't order hamburger	clayk	Hmm… I didn't order hamburger.	Hmm... I didn't order hamburger.
+hmm i'd like a hamburger please	clayk	Hmm… I'd like a hamburger, please.	Hmm... I'd like a hamburger, please.
+oops too many hamburgers i said a hamburger	clayk	Oops! Too many hamburgers. I said a hamburger.	Oops! Too many hamburgers. I said a hamburger.
+hmm i'd like two hamburgers please	clayk	Hmm… I'd like two hamburgers, please.	Hmm... I'd like two hamburgers, please.
+hmm i said two hamburgers	clayk	Hmm… I said two hamburgers.	Hmm... I said two hamburgers.
+oops too many hamburgers i said two hamburgers	clayk	Oops! Too many hamburgers. I said two hamburgers.	Oops! Too many hamburgers. I said two hamburgers.
+hmm i'd like three hamburgers please	clayk	Hmm… I'd like three hamburgers, please.	Hmm... I'd like three hamburgers, please.
+hmm i said three hamburgers	clayk	Hmm… I said three hamburgers.	Hmm... I said three hamburgers.
+oops too many hamburgers i said three hamburgers	clayk	Oops! Too many hamburgers. I said three hamburgers.	Oops! Too many hamburgers. I said three hamburgers.
+hmm i didn't order fries	clayk	Hmm… I didn't order fries.	Hmm... I didn't order fries.
+hmm i'd like fries please	clayk	Hmm… I'd like fries, please.	Hmm... I'd like fries, please.
+oops too many fries i said fries	clayk	Oops! Too many fries. I said fries.	Oops! Too many fries. I said fries.
+hmm i'd like two fries please	clayk	Hmm… I'd like two fries, please.	Hmm... I'd like two fries, please.
+hmm i said two fries	clayk	Hmm… I said two fries.	Hmm... I said two fries.
+oops too many fries i said two fries	clayk	Oops! Too many fries. I said two fries.	Oops! Too many fries. I said two fries.
+hmm i'd like three fries please	clayk	Hmm… I'd like three fries, please.	Hmm... I'd like three fries, please.
+hmm i said three fries	clayk	Hmm… I said three fries.	Hmm... I said three fries.
+oops too many fries i said three fries	clayk	Oops! Too many fries. I said three fries.	Oops! Too many fries. I said three fries.
+hmm i didn't order pizza	clayk	Hmm… I didn't order pizza.	Hmm... I didn't order pizza.
+hmm i'd like a pizza please	clayk	Hmm… I'd like a pizza, please.	Hmm... I'd like a pizza, please.
+oops too many pizzas i said a pizza	clayk	Oops! Too many pizzas. I said a pizza.	Oops! Too many pizzas. I said a pizza.
+hmm i'd like two pizzas please	clayk	Hmm… I'd like two pizzas, please.	Hmm... I'd like two pizzas, please.
+hmm i said two pizzas	clayk	Hmm… I said two pizzas.	Hmm... I said two pizzas.
+oops too many pizzas i said two pizzas	clayk	Oops! Too many pizzas. I said two pizzas.	Oops! Too many pizzas. I said two pizzas.
+hmm i'd like three pizzas please	clayk	Hmm… I'd like three pizzas, please.	Hmm... I'd like three pizzas, please.
+hmm i said three pizzas	clayk	Hmm… I said three pizzas.	Hmm... I said three pizzas.
+oops too many pizzas i said three pizzas	clayk	Oops! Too many pizzas. I said three pizzas.	Oops! Too many pizzas. I said three pizzas.
+hmm i didn't order onigiri	clayk	Hmm… I didn't order onigiri.	Hmm... I didn't order onigiri.
+hmm i'd like an onigiri please	clayk	Hmm… I'd like an onigiri, please.	Hmm... I'd like an onigiri, please.
+oops too many onigiri i said an onigiri	clayk	Oops! Too many onigiri. I said an onigiri.	Oops! Too many onigiri. I said an onigiri.
+hmm i'd like two onigiri please	clayk	Hmm… I'd like two onigiri, please.	Hmm... I'd like two onigiri, please.
+hmm i said two onigiri	clayk	Hmm… I said two onigiri.	Hmm... I said two onigiri.
+oops too many onigiri i said two onigiri	clayk	Oops! Too many onigiri. I said two onigiri.	Oops! Too many onigiri. I said two onigiri.
+hmm i'd like three onigiri please	clayk	Hmm… I'd like three onigiri, please.	Hmm... I'd like three onigiri, please.
+hmm i said three onigiri	clayk	Hmm… I said three onigiri.	Hmm... I said three onigiri.
+oops too many onigiri i said three onigiri	clayk	Oops! Too many onigiri. I said three onigiri.	Oops! Too many onigiri. I said three onigiri.
+hmm i didn't order ramen	clayk	Hmm… I didn't order ramen.	Hmm... I didn't order ramen.
+hmm i'd like a ramen please	clayk	Hmm… I'd like a ramen, please.	Hmm... I'd like a ramen, please.
+oops too many ramen i said a ramen	clayk	Oops! Too many ramen. I said a ramen.	Oops! Too many ramen. I said a ramen.
+hmm i'd like two ramen please	clayk	Hmm… I'd like two ramen, please.	Hmm... I'd like two ramen, please.
+hmm i said two ramen	clayk	Hmm… I said two ramen.	Hmm... I said two ramen.
+oops too many ramen i said two ramen	clayk	Oops! Too many ramen. I said two ramen.	Oops! Too many ramen. I said two ramen.
+hmm i'd like three ramen please	clayk	Hmm… I'd like three ramen, please.	Hmm... I'd like three ramen, please.
+hmm i said three ramen	clayk	Hmm… I said three ramen.	Hmm... I said three ramen.
+oops too many ramen i said three ramen	clayk	Oops! Too many ramen. I said three ramen.	Oops! Too many ramen. I said three ramen.
+hmm i didn't order curry	clayk	Hmm… I didn't order curry.	Hmm... I didn't order curry.
+hmm i'd like a curry please	clayk	Hmm… I'd like a curry, please.	Hmm... I'd like a curry, please.
+oops too many curries i said a curry	clayk	Oops! Too many curries. I said a curry.	Oops! Too many curries. I said a curry.
+hmm i'd like two curries please	clayk	Hmm… I'd like two curries, please.	Hmm... I'd like two curries, please.
+hmm i said two curries	clayk	Hmm… I said two curries.	Hmm... I said two curries.
+oops too many curries i said two curries	clayk	Oops! Too many curries. I said two curries.	Oops! Too many curries. I said two curries.
+hmm i'd like three curries please	clayk	Hmm… I'd like three curries, please.	Hmm... I'd like three curries, please.
+hmm i said three curries	clayk	Hmm… I said three curries.	Hmm... I said three curries.
+oops too many curries i said three curries	clayk	Oops! Too many curries. I said three curries.	Oops! Too many curries. I said three curries.
+hmm i didn't order ice cream	clayk	Hmm… I didn't order ice cream.	Hmm... I didn't order ice cream.
+hmm i'd like an ice cream please	clayk	Hmm… I'd like an ice cream, please.	Hmm... I'd like an ice cream, please.
+oops too many ice creams i said an ice cream	clayk	Oops! Too many ice creams. I said an ice cream.	Oops! Too many ice creams. I said an ice cream.
+hmm i'd like two ice creams please	clayk	Hmm… I'd like two ice creams, please.	Hmm... I'd like two ice creams, please.
+hmm i said two ice creams	clayk	Hmm… I said two ice creams.	Hmm... I said two ice creams.
+oops too many ice creams i said two ice creams	clayk	Oops! Too many ice creams. I said two ice creams.	Oops! Too many ice creams. I said two ice creams.
+hmm i'd like three ice creams please	clayk	Hmm… I'd like three ice creams, please.	Hmm... I'd like three ice creams, please.
+hmm i said three ice creams	clayk	Hmm… I said three ice creams.	Hmm... I said three ice creams.
+oops too many ice creams i said three ice creams	clayk	Oops! Too many ice creams. I said three ice creams.	Oops! Too many ice creams. I said three ice creams.
+hmm i didn't order cake	clayk	Hmm… I didn't order cake.	Hmm... I didn't order cake.
+hmm i'd like a cake please	clayk	Hmm… I'd like a cake, please.	Hmm... I'd like a cake, please.
+oops too many cakes i said a cake	clayk	Oops! Too many cakes. I said a cake.	Oops! Too many cakes. I said a cake.
+hmm i'd like two cakes please	clayk	Hmm… I'd like two cakes, please.	Hmm... I'd like two cakes, please.
+hmm i said two cakes	clayk	Hmm… I said two cakes.	Hmm... I said two cakes.
+oops too many cakes i said two cakes	clayk	Oops! Too many cakes. I said two cakes.	Oops! Too many cakes. I said two cakes.
+hmm i'd like three cakes please	clayk	Hmm… I'd like three cakes, please.	Hmm... I'd like three cakes, please.
+hmm i said three cakes	clayk	Hmm… I said three cakes.	Hmm... I said three cakes.
+oops too many cakes i said three cakes	clayk	Oops! Too many cakes. I said three cakes.	Oops! Too many cakes. I said three cakes.
+hmm i didn't order orange juice	clayk	Hmm… I didn't order orange juice.	Hmm... I didn't order orange juice.
+hmm i'd like an orange juice please	clayk	Hmm… I'd like an orange juice, please.	Hmm... I'd like an orange juice, please.
+oops too many orange juices i said an orange juice	clayk	Oops! Too many orange juices. I said an orange juice.	Oops! Too many orange juices. I said an orange juice.
+hmm i'd like two orange juices please	clayk	Hmm… I'd like two orange juices, please.	Hmm... I'd like two orange juices, please.
+hmm i said two orange juices	clayk	Hmm… I said two orange juices.	Hmm... I said two orange juices.
+oops too many orange juices i said two orange juices	clayk	Oops! Too many orange juices. I said two orange juices.	Oops! Too many orange juices. I said two orange juices.
+hmm i'd like three orange juices please	clayk	Hmm… I'd like three orange juices, please.	Hmm... I'd like three orange juices, please.
+hmm i said three orange juices	clayk	Hmm… I said three orange juices.	Hmm... I said three orange juices.
+oops too many orange juices i said three orange juices	clayk	Oops! Too many orange juices. I said three orange juices.	Oops! Too many orange juices. I said three orange juices.
+hmm i didn't order milk	clayk	Hmm… I didn't order milk.	Hmm... I didn't order milk.
+hmm i'd like a milk please	clayk	Hmm… I'd like a milk, please.	Hmm... I'd like a milk, please.
+oops too many milks i said a milk	clayk	Oops! Too many milks. I said a milk.	Oops! Too many milks. I said a milk.
+hmm i'd like two milks please	clayk	Hmm… I'd like two milks, please.	Hmm... I'd like two milks, please.
+hmm i said two milks	clayk	Hmm… I said two milks.	Hmm... I said two milks.
+oops too many milks i said two milks	clayk	Oops! Too many milks. I said two milks.	Oops! Too many milks. I said two milks.
+hmm i'd like three milks please	clayk	Hmm… I'd like three milks, please.	Hmm... I'd like three milks, please.
+hmm i said three milks	clayk	Hmm… I said three milks.	Hmm... I said three milks.
+oops too many milks i said three milks	clayk	Oops! Too many milks. I said three milks.	Oops! Too many milks. I said three milks.
+hmm i didn't order tea	clayk	Hmm… I didn't order tea.	Hmm... I didn't order tea.
+hmm i'd like a tea please	clayk	Hmm… I'd like a tea, please.	Hmm... I'd like a tea, please.
+oops too many teas i said a tea	clayk	Oops! Too many teas. I said a tea.	Oops! Too many teas. I said a tea.
+hmm i'd like two teas please	clayk	Hmm… I'd like two teas, please.	Hmm... I'd like two teas, please.
+hmm i said two teas	clayk	Hmm… I said two teas.	Hmm... I said two teas.
+oops too many teas i said two teas	clayk	Oops! Too many teas. I said two teas.	Oops! Too many teas. I said two teas.
+hmm i'd like three teas please	clayk	Hmm… I'd like three teas, please.	Hmm... I'd like three teas, please.
+hmm i said three teas	clayk	Hmm… I said three teas.	Hmm... I said three teas.
+oops too many teas i said three teas	clayk	Oops! Too many teas. I said three teas.	Oops! Too many teas. I said three teas.
+hmm i didn't order apple	clayk	Hmm… I didn't order apple.	Hmm... I didn't order apple.
+hmm i'd like an apple please	clayk	Hmm… I'd like an apple, please.	Hmm... I'd like an apple, please.
+oops too many apples i said an apple	clayk	Oops! Too many apples. I said an apple.	Oops! Too many apples. I said an apple.
+hmm i'd like two apples please	clayk	Hmm… I'd like two apples, please.	Hmm... I'd like two apples, please.
+hmm i said two apples	clayk	Hmm… I said two apples.	Hmm... I said two apples.
+oops too many apples i said two apples	clayk	Oops! Too many apples. I said two apples.	Oops! Too many apples. I said two apples.
+hmm i'd like three apples please	clayk	Hmm… I'd like three apples, please.	Hmm... I'd like three apples, please.
+hmm i said three apples	clayk	Hmm… I said three apples.	Hmm... I said three apples.
+oops too many apples i said three apples	clayk	Oops! Too many apples. I said three apples.	Oops! Too many apples. I said three apples.
+hmm i didn't order banana	clayk	Hmm… I didn't order banana.	Hmm... I didn't order banana.
+hmm i'd like a banana please	clayk	Hmm… I'd like a banana, please.	Hmm... I'd like a banana, please.
+oops too many bananas i said a banana	clayk	Oops! Too many bananas. I said a banana.	Oops! Too many bananas. I said a banana.
+hmm i'd like two bananas please	clayk	Hmm… I'd like two bananas, please.	Hmm... I'd like two bananas, please.
+hmm i said two bananas	clayk	Hmm… I said two bananas.	Hmm... I said two bananas.
+oops too many bananas i said two bananas	clayk	Oops! Too many bananas. I said two bananas.	Oops! Too many bananas. I said two bananas.
+hmm i'd like three bananas please	clayk	Hmm… I'd like three bananas, please.	Hmm... I'd like three bananas, please.
+hmm i said three bananas	clayk	Hmm… I said three bananas.	Hmm... I said three bananas.
+oops too many bananas i said three bananas	clayk	Oops! Too many bananas. I said three bananas.	Oops! Too many bananas. I said three bananas.
+hmm i didn't order salad	clayk	Hmm… I didn't order salad.	Hmm... I didn't order salad.
+hmm i'd like a salad please	clayk	Hmm… I'd like a salad, please.	Hmm... I'd like a salad, please.
+oops too many salads i said a salad	clayk	Oops! Too many salads. I said a salad.	Oops! Too many salads. I said a salad.
+hmm i'd like two salads please	clayk	Hmm… I'd like two salads, please.	Hmm... I'd like two salads, please.
+hmm i said two salads	clayk	Hmm… I said two salads.	Hmm... I said two salads.
+oops too many salads i said two salads	clayk	Oops! Too many salads. I said two salads.	Oops! Too many salads. I said two salads.
+hmm i'd like three salads please	clayk	Hmm… I'd like three salads, please.	Hmm... I'd like three salads, please.
+hmm i said three salads	clayk	Hmm… I said three salads.	Hmm... I said three salads.
+oops too many salads i said three salads	clayk	Oops! Too many salads. I said three salads.	Oops! Too many salads. I said three salads.
