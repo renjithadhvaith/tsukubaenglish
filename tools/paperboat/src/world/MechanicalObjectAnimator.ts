@@ -1,0 +1,330 @@
+import Phaser from 'phaser';
+import { getRiverNorthY } from '../riverLayout';
+import { isoDepth } from './IsometricDepthSorter';
+
+/**
+ * Interactive miniature mechanical landmarks adapted to Moonlit River:
+ * 1. Painted-red-metal & brushed-steel Lantern Water-Wheel + Pump Station (NW bank)
+ *    - Independently rotating 8-blade water wheel
+ *    - Oscillating blue-rimmed pressure gauge needle
+ *    - Warm glowing lantern indicator lamp + water spray droplets
+ * 2. Companion Red/Steel Channel Sluice Gate (NE bank)
+ *    - Indicator light brightens and gate rises smoothly as missions progress
+ *
+ * Reacts to mission/step completions with a joyful speed boost & warm glow surge.
+ */
+export class MechanicalObjectAnimator {
+  private scene: Phaser.Scene;
+  private wheelSprite!: Phaser.GameObjects.Image;
+  private gaugeNeedle!: Phaser.GameObjects.Rectangle;
+  private pumpLampGlow!: Phaser.GameObjects.Image;
+  private sluiceLampGlow!: Phaser.GameObjects.Image;
+  private sluiceGateBar!: Phaser.GameObjects.Rectangle;
+  private splashGfx!: Phaser.GameObjects.Graphics;
+
+  private wheelAngle = 0;
+  private boostTimer = 0;
+  private reducedMotion = false;
+
+  public readonly pumpX = 258;
+  public readonly pumpY: number;
+  public readonly sluiceX = 1345;
+  public readonly sluiceY: number;
+
+  constructor(scene: Phaser.Scene) {
+    this.scene = scene;
+    this.pumpY = getRiverNorthY(this.pumpX) - 10;
+    this.sluiceY = getRiverNorthY(this.sluiceX) - 10;
+    this.reducedMotion =
+      typeof window !== 'undefined' &&
+      window.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
+  }
+
+  public ensureTextures(): void {
+    // 1. Stylized 3D isometric red-metal & brushed-steel pump station housing (140x120)
+    if (!this.scene.textures.exists('iso_mech_pump_base')) {
+      const tex = this.scene.textures.createCanvas('iso_mech_pump_base', 140, 120);
+      if (tex) {
+        const ctx = tex.getContext();
+        ctx.clearRect(0, 0, 140, 120);
+
+        // Ground ambient occlusion shadow
+        ctx.fillStyle = 'rgba(10, 22, 34, 0.45)';
+        ctx.beginPath();
+        ctx.ellipse(68, 96, 52, 20, 0, 0, Math.PI * 2);
+        ctx.fill();
+
+        // Dark iron base plinth (isometric slab)
+        ctx.fillStyle = '#232c38';
+        ctx.beginPath();
+        ctx.roundRect(24, 72, 86, 24, 6);
+        ctx.fill();
+        ctx.strokeStyle = '#4c5f73';
+        ctx.lineWidth = 2;
+        ctx.stroke();
+
+        // Painted red-metal boiler/pump housing (Ponyo / Fujimoto glossy red enamel with warm ink outline)
+        const redGrad = ctx.createLinearGradient(34, 30, 86, 78);
+        redGrad.addColorStop(0, '#f46b54');
+        redGrad.addColorStop(0.5, '#d63e2e');
+        redGrad.addColorStop(1, '#8c2219');
+        ctx.fillStyle = redGrad;
+        ctx.beginPath();
+        ctx.roundRect(34, 34, 52, 44, 12);
+        ctx.fill();
+        ctx.strokeStyle = '#2a1e24';
+        ctx.lineWidth = 2.8;
+        ctx.stroke();
+
+        // Warm brass rivet band across red enamel boiler
+        ctx.fillStyle = '#f0be59';
+        for (const rx of [40, 50, 70, 80]) {
+          ctx.beginPath();
+          ctx.arc(rx, 41, 2.1, 0, Math.PI * 2);
+          ctx.arc(rx, 71, 2.1, 0, Math.PI * 2);
+          ctx.fill();
+        }
+
+        // Crisp anime cream-white gouache specular highlight on red metal
+        ctx.fillStyle = 'rgba(255, 240, 224, 0.45)';
+        ctx.beginPath();
+        ctx.roundRect(40, 44, 9, 22, 4);
+        ctx.fill();
+
+        // Brushed steel & brass intake/outflow pipe curving toward the river
+        ctx.strokeStyle = '#2a1e24';
+        ctx.lineWidth = 11;
+        ctx.lineCap = 'round';
+        ctx.beginPath();
+        ctx.moveTo(86, 54);
+        ctx.lineTo(106, 54);
+        ctx.lineTo(106, 86);
+        ctx.stroke();
+        ctx.strokeStyle = '#b4cadc';
+        ctx.lineWidth = 7.5;
+        ctx.beginPath();
+        ctx.moveTo(86, 54);
+        ctx.lineTo(106, 54);
+        ctx.lineTo(106, 86);
+        ctx.stroke();
+        ctx.strokeStyle = '#eef7ff';
+        ctx.lineWidth = 2.4;
+        ctx.beginPath();
+        ctx.moveTo(86, 52);
+        ctx.lineTo(104, 52);
+        ctx.stroke();
+
+        // Cerulean enamel valve collar with brass rim
+        ctx.fillStyle = '#3a8ee6';
+        ctx.beginPath();
+        ctx.roundRect(95, 61, 22, 11, 5);
+        ctx.fill();
+        ctx.strokeStyle = '#f0be59';
+        ctx.lineWidth = 1.8;
+        ctx.stroke();
+
+        // Circular pressure gauge face on front of red boiler
+        ctx.fillStyle = '#2f7de1';
+        ctx.beginPath();
+        ctx.arc(60, 56, 12, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.fillStyle = '#f4f9ff';
+        ctx.beginPath();
+        ctx.arc(60, 56, 8.5, 0, Math.PI * 2);
+        ctx.fill();
+
+        // Warm lantern indicator dome on top
+        ctx.fillStyle = '#232c38';
+        ctx.fillRect(54, 24, 12, 10);
+        ctx.fillStyle = '#ffd166';
+        ctx.beginPath();
+        ctx.arc(60, 22, 7.5, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.strokeStyle = '#fff5cc';
+        ctx.lineWidth = 1.5;
+        ctx.stroke();
+
+        tex.refresh();
+      }
+    }
+
+    // 2. Rotating 8-blade red-and-steel water wheel (80x80)
+    if (!this.scene.textures.exists('iso_mech_wheel')) {
+      const tex = this.scene.textures.createCanvas('iso_mech_wheel', 80, 80);
+      if (tex) {
+        const ctx = tex.getContext();
+        const cx = 40;
+        const cy = 40;
+        ctx.clearRect(0, 0, 80, 80);
+
+        // 8 paddles
+        for (let i = 0; i < 8; i++) {
+          const ang = (i * Math.PI) / 4;
+          ctx.save();
+          ctx.translate(cx, cy);
+          ctx.rotate(ang);
+          ctx.fillStyle = '#364454';
+          ctx.fillRect(-2.5, -34, 5, 68);
+          // Blue-trimmed red paddle tip
+          ctx.fillStyle = '#d13d2e';
+          ctx.beginPath();
+          ctx.roundRect(-6, -36, 12, 11, 2);
+          ctx.fill();
+          ctx.fillStyle = '#3b8ef0';
+          ctx.fillRect(-5, -28, 10, 3);
+          ctx.restore();
+        }
+
+        // Brushed steel outer rim
+        ctx.strokeStyle = '#b4c6d6';
+        ctx.lineWidth = 4;
+        ctx.beginPath();
+        ctx.arc(cx, cy, 25, 0, Math.PI * 2);
+        ctx.stroke();
+
+        // Dark iron center hub + gold bolt
+        ctx.fillStyle = '#232c38';
+        ctx.beginPath();
+        ctx.arc(cx, cy, 9, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.fillStyle = '#ffd166';
+        ctx.beginPath();
+        ctx.arc(cx, cy, 3.5, 0, Math.PI * 2);
+        ctx.fill();
+
+        tex.refresh();
+      }
+    }
+
+    // 3. Companion miniature channel sluice frame (96x96)
+    if (!this.scene.textures.exists('iso_mech_sluice')) {
+      const tex = this.scene.textures.createCanvas('iso_mech_sluice', 96, 96);
+      if (tex) {
+        const ctx = tex.getContext();
+        ctx.clearRect(0, 0, 96, 96);
+
+        // Twin red-metal & dark-iron vertical stanchions
+        ctx.fillStyle = '#232c38';
+        ctx.fillRect(18, 22, 12, 58);
+        ctx.fillRect(66, 22, 12, 58);
+
+        ctx.fillStyle = '#cc392b';
+        ctx.beginPath();
+        ctx.roundRect(14, 16, 68, 14, 5);
+        ctx.fill();
+        ctx.strokeStyle = '#232c38';
+        ctx.lineWidth = 2;
+        ctx.stroke();
+
+        // Blue steel cross-cap & indicator light
+        ctx.fillStyle = '#2f7de1';
+        ctx.fillRect(36, 18, 24, 10);
+        ctx.fillStyle = '#ffd166';
+        ctx.beginPath();
+        ctx.arc(48, 13, 5.5, 0, Math.PI * 2);
+        ctx.fill();
+
+        tex.refresh();
+      }
+    }
+  }
+
+  public build(): void {
+    this.ensureTextures();
+
+    // 1. NW Bank Lantern Water-Wheel & Pump Station
+    const baseDepth = isoDepth(this.pumpY, 0.55);
+    this.scene.add
+      .image(this.pumpX, this.pumpY - 22, 'iso_mech_pump_base')
+      .setScale(0.76)
+      .setDepth(baseDepth);
+
+    // Rotating wheel mounted on the water-facing side of the pump station
+    this.wheelSprite = this.scene.add
+      .image(this.pumpX - 30, this.pumpY - 4, 'iso_mech_wheel')
+      .setScale(0.72)
+      .setDepth(baseDepth + 0.2);
+
+    // Oscillating pressure gauge needle
+    this.gaugeNeedle = this.scene.add
+      .rectangle(this.pumpX - 7.5, this.pumpY - 25, 2, 7, 0xd13d2e)
+      .setOrigin(0.5, 0.85)
+      .setDepth(baseDepth + 0.3);
+
+    // Warm glowing indicator lamp halo
+    this.pumpLampGlow = this.scene.add
+      .image(this.pumpX - 7.5, this.pumpY - 51, 'soft_glow')
+      .setScale(0.45)
+      .setBlendMode(Phaser.BlendModes.ADD)
+      .setAlpha(0.65)
+      .setDepth(baseDepth + 0.4);
+
+    // 2. NE Bank Companion Red/Steel Channel Sluice Gate
+    const sDepth = isoDepth(this.sluiceY, 0.5);
+    this.sluiceGateBar = this.scene.add
+      .rectangle(this.sluiceX, this.sluiceY - 12, 34, 24, 0x3b8ef0, 0.78)
+      .setStrokeStyle(2, 0xb8d4e8, 0.9)
+      .setDepth(sDepth - 0.05);
+
+    this.scene.add
+      .image(this.sluiceX, this.sluiceY - 20, 'iso_mech_sluice')
+      .setScale(0.72)
+      .setDepth(sDepth);
+
+    this.sluiceLampGlow = this.scene.add
+      .image(this.sluiceX, this.sluiceY - 46, 'soft_glow')
+      .setScale(0.38)
+      .setBlendMode(Phaser.BlendModes.ADD)
+      .setAlpha(0.55)
+      .setDepth(sDepth + 0.2);
+
+    // Water splash droplets kicked up by the turning water wheel
+    this.splashGfx = this.scene.add.graphics().setDepth(baseDepth + 0.35);
+  }
+
+  /** Called when the student completes a step or mission so the world celebrates mechanically! */
+  public triggerCelebrationBoost(duration = 2.4): void {
+    this.boostTimer = Math.max(this.boostTimer, duration);
+  }
+
+  public update(dt: number, elapsed: number, missionProgressRatio: number): void {
+    if (this.boostTimer > 0) {
+      this.boostTimer = Math.max(0, this.boostTimer - dt);
+    }
+
+    const motionScale = this.reducedMotion ? 0.25 : 1.0;
+    const boostMult = this.boostTimer > 0 ? 2.4 : 1.0;
+
+    // 1. Rotate water wheel smoothly
+    this.wheelAngle += dt * 1.15 * boostMult * motionScale;
+    this.wheelSprite.setRotation(this.wheelAngle);
+
+    // 2. Pressure gauge needle responds gently to boost & ambient pulse
+    const needleTarget =
+      -0.6 + Math.sin(elapsed * 2.8) * 0.28 + (this.boostTimer > 0 ? 0.95 : 0);
+    this.gaugeNeedle.setRotation(needleTarget);
+
+    // 3. Indicator lamps flicker & brighten on celebration
+    const lampPulse = 0.58 + Math.sin(elapsed * 3.4) * 0.14 + (this.boostTimer > 0 ? 0.35 : 0);
+    this.pumpLampGlow.setAlpha(Math.min(1, lampPulse));
+    this.pumpLampGlow.setScale(this.boostTimer > 0 ? 0.65 : 0.45);
+
+    this.sluiceLampGlow.setAlpha(Math.min(1, 0.45 + missionProgressRatio * 0.4 + Math.sin(elapsed * 2.6) * 0.1));
+    // Sluice gate opens gently as voyage progresses
+    this.sluiceGateBar.setY(this.sluiceY - 12 - missionProgressRatio * 10);
+
+    // 4. Subtle animated water-wheel foam spray where paddles dip into the river
+    const g = this.splashGfx;
+    g.clear();
+    const wx = this.pumpX - 30;
+    const wy = this.pumpY + 14;
+    const sprayCount = this.boostTimer > 0 ? 6 : 3;
+    for (let i = 0; i < sprayCount; i++) {
+      const t = ((elapsed * (1.8 * boostMult) + i * 0.33) % 1);
+      const sx = wx - 12 + t * 28;
+      const sy = wy - Math.sin(t * Math.PI) * (8 + (this.boostTimer > 0 ? 6 : 0));
+      g.fillStyle(0xdcf8ff, (1 - t) * 0.72);
+      g.fillCircle(sx, sy, 2.2 + (1 - t) * 1.6);
+    }
+  }
+}
