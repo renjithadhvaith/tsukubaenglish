@@ -1,0 +1,429 @@
+key	pack	text	speech
+noodles	txrush	noodles	noodles
+mexico	txrush	Mexico	Mexico
+skating	txrush	skating	skating
+karate	txrush	karate	karate
+florist	txrush	florist	florist
+kenkyu gakuen	txrush	Kenkyu gakuen.	Kenkyu gakuen.
+moriya	txrush	Moriya.	Moriya.
+akihabara this is the last stop	txrush	Akihabara. This is the last stop.	Akihabara. This is the last stop.
+want to go	sentmachine	want to go	want to go
+to italy	sentmachine	to Italy	to Italy
+to kenya	sentmachine	to Kenya	to Kenya
+i want to go to kenya	sentmachine	I want to go to Kenya.	I want to go to Kenya.
+to brazil	sentmachine	to Brazil	to Brazil
+i want to go to brazil	sentmachine	I want to go to Brazil.	I want to go to Brazil.
+to france	sentmachine	to France	to France
+can play	sentmachine	can play	can play
+i can play the drums	sentmachine	I can play the drums.	I can play the drums.
+i can play the recorder	sentmachine	I can play the recorder.	I can play the recorder.
+my summer vacation	sentmachine	My summer vacation	My summer vacation
+my summer vacation was fun	sentmachine	My summer vacation was fun.	My summer vacation was fun.
+my summer vacation was great	sentmachine	My summer vacation was great.	My summer vacation was great.
+my summer vacation was exciting	sentmachine	My summer vacation was exciting.	My summer vacation was exciting.
+my summer vacation was relaxing	sentmachine	My summer vacation was relaxing.	My summer vacation was relaxing.
+went to	sentmachine	went to	went to
+i went to the mountains	sentmachine	I went to the mountains.	I went to the mountains.
+i went to hokkaido	sentmachine	I went to Hokkaido.	I went to Hokkaido.
+is good at	sentmachine	is good at	is good at
+she is good at singing	sentmachine	She is good at singing.	She is good at singing.
+she is good at drawing	sentmachine	She is good at drawing.	She is good at drawing.
+usually eat	sentmachine	usually eat	usually eat
+for breakfast	sentmachine	for breakfast	for breakfast
+i usually eat rice for breakfast	sentmachine	I usually eat rice for breakfast.	I usually eat rice for breakfast.
+i usually eat bread for breakfast	sentmachine	I usually eat bread for breakfast.	I usually eat bread for breakfast.
+i usually eat natto for breakfast	sentmachine	I usually eat natto for breakfast.	I usually eat natto for breakfast.
+cereal	sentmachine	cereal	cereal
+i usually eat cereal for breakfast	sentmachine	I usually eat cereal for breakfast.	I usually eat cereal for breakfast.
+the station?	sentmachine	the station?	the station?
+the library?	sentmachine	the library?	the library?
+the park?	sentmachine	the park?	the park?
+the post office?	sentmachine	the post office?	the post office?
+do you want	sentmachine	do you want	do you want
+to be?	sentmachine	to be?	to be?
+my hero	sentmachine	my hero	my hero
+he is my hero	sentmachine	He is my hero.	He is my hero.
+she is my hero	sentmachine	She is my hero.	She is my hero.
+let's	sentmachine	Let’s	Let’s
+go to	sentmachine	go to	go to
+the festival	sentmachine	the festival	the festival
+let's go to the festival	sentmachine	Let’s go to the festival.	Let’s go to the festival.
+you?	sentmachine-hub	you?	you?
+ken	sentmachine-hub	Ken	Ken
+mia	sentmachine-hub	Mia	Mia
+to meet	sentmachine-hub	to meet	to meet
+hungry?	sentmachine-hub	hungry?	hungry?
+dogs?	sentmachine-hub	dogs?	dogs?
+pencils?	sentmachine-hub	pencils?	pencils?
+apples?	sentmachine-hub	apples?	apples?
+yellow?	sentmachine-hub	yellow?	yellow?
+blue?	sentmachine-hub	blue?	blue?
+like?	sentmachine-hub	like?	like?
+pizza?	sentmachine-hub	pizza?	pizza?
+shape	sentmachine-hub	shape	shape
+is it?	sentmachine-hub	is it?	is it?
+a red	sentmachine-hub	a red	a red
+an	sentmachine-hub	an	an
+book?	sentmachine-hub	book?	book?
+rabbit?	sentmachine-hub	rabbit?	rabbit?
+dog?	sentmachine-hub	dog?	dog?
+want?	sentmachine-hub	want?	want?
+from japan	sentmachine-hub	from Japan	from Japan
+from brazil	sentmachine-hub	from Brazil	from Brazil
+from?	sentmachine-hub	from?	from?
+how's	sentmachine-hub	How's	How's
+the	sentmachine-hub	the	the
+weather?	sentmachine-hub	weather?	weather?
+mondays	sentmachine-hub	Mondays	Mondays
+have math	sentmachine-hub	have math	have math
+on tuesday	sentmachine-hub	on Tuesday	on Tuesday
+pen?	sentmachine-hub	pen?	pen?
+at the letter	sentmachine-hub	at the letter	at the letter
+is a small	sentmachine-hub	is a small	is a small
+is a big	sentmachine-hub	is a big	is a big
+can write	sentmachine-hub	can write	can write
+the letter	sentmachine-hub	the letter	the letter
+a pizza	sentmachine-hub	a pizza	a pizza
+a banana	sentmachine-hub	a banana	a banana
+at the corner	sentmachine-hub	at the corner	at the corner
+station?	sentmachine-hub	station?	station?
+to the park	sentmachine-hub	to the park	to the park
+is the music	sentmachine-hub	is the music	is the music
+room	sentmachine-hub	room	room
+is my favorite	sentmachine-hub	is my favorite	is my favorite
+at seven	sentmachine-hub	at seven	at seven
+to school	sentmachine-hub	to school	to school
+at eight	sentmachine-hub	at eight	at eight
+to bed	sentmachine-hub	to bed	to bed
+at nine	sentmachine-hub	at nine	at nine
+do you spell	sentmachine-hub	do you spell	do you spell
+your name?	sentmachine-hub	your name?	your name?
+initials?	sentmachine-hub	initials?	initials?
+birthday?	sentmachine-hub	birthday?	birthday?
+for your birthday?	sentmachine-hub	for your birthday?	for your birthday?
+is my present	sentmachine-hub	is my present	is my present
+for you	sentmachine-hub	for you	for you
+it?	sentmachine-hub	it?	it?
+blossoms	sentmachine-hub	blossoms	blossoms
+your birthday	sentmachine-hub	your birthday	your birthday
+and i love	sentmachine-hub	And I love	And I love
+presents	sentmachine-hub	presents	presents
+is christmas	sentmachine-hub	is Christmas	is Christmas
+day?	sentmachine-hub	Day?	Day?
+so what	sentmachine-hub	So, what	So, what
+for christmas?	sentmachine-hub	for Christmas?	for Christmas?
+have the festival	sentmachine-hub	have the festival	have the festival
+at school	sentmachine-hub	at school	at school
+is the star	sentmachine-hub	is the star	is the star
+festival?	sentmachine-hub	festival?	festival?
+dodgeball?	sentmachine-hub	dodgeball?	dodgeball?
+this?	sentmachine-hub	this?	this?
+do you have in your town?	sentmachine-hub	do you have in your town?	do you have in your town?
+can see	sentmachine-hub	can see	can see
+on your left	sentmachine-hub	on your left	on your left
+is it today?	sentmachine-hub	is it today?	is it today?
+for coming	sentmachine-hub	for coming	for coming
+again	sentmachine-hub	again	again
+am so sleepy	sentmachine-hub	am so sleepy	am so sleepy
+is the menu	sentmachine-hub	is the menu	is the menu
+from the restaurant	sentmachine-hub	from the restaurant	from the restaurant
+today	sentmachine-hub	today	today
+mild	sentmachine-hub	mild	mild
+can eat	sentmachine-hub	can eat	can eat
+boiled	sentmachine-hub	boiled	boiled
+on rice	sentmachine-hub	on rice	on rice
+i know	sentmachine-hub	I know	I know
+a good	sentmachine-hub	a good	a good
+thai	sentmachine-hub	Thai	Thai
+to go?	sentmachine-hub	to go?	to go?
+to the onsen	sentmachine-hub	to the onsen	to the onsen
+to the kanto	sentmachine-hub	to the Kanto	to the Kanto
+in japan?	sentmachine-hub	in Japan?	in Japan?
+is cold	sentmachine-hub	is cold	is cold
+have summer	sentmachine-hub	have summer	have summer
+to do?	sentmachine-hub	to do?	to do?
+is a circle	sentmachine-hub	is a circle,	is a circle,
+right?	sentmachine-hub	right?	right?
+have many	sentmachine-hub	have many	have many
+in the classroom	sentmachine-hub	in the classroom	in the classroom
+can you find	sentmachine-hub	Can you find	Can you find
+in the classroom?	sentmachine-hub	in the classroom?	in the classroom?
+to do in okinawa?	sentmachine-hub	to do in Okinawa?	to do in Okinawa?
+hero?	sentmachine-hub	hero?	hero?
+cannot	sentmachine-hub	cannot	cannot
+you're	sentmachine-hub	you're	you're
+a hero	sentmachine-hub	a hero	a hero
+have a nice	sentmachine-hub	have a nice	have a nice
+let's talk	sentmachine-hub	let's talk	let's talk
+the characters	sentmachine-hub	the characters	the characters
+in the textbook	sentmachine-hub	in the textbook	in the textbook
+to you	sentmachine-hub	to you	to you
+bears	sentmachine-hub	bears	bears
+my birthday	sentmachine-hub	My birthday	My birthday
+is june	sentmachine-hub	is June	is June
+a new	sentmachine-hub	a new	a new
+big?	sentmachine-hub	big?	big?
+recorder?	sentmachine-hub	recorder?	recorder?
+can sing	sentmachine-hub	can sing	can sing
+can swim	sentmachine-hub	can swim	can swim
+swim?	sentmachine-hub	swim?	swim?
+is my friend	sentmachine-hub	is my friend,	is my friend,
+jessica	sentmachine-hub	Jessica	Jessica
+is a good	sentmachine-hub	is a good	is a good
+player	sentmachine-hub	player	player
+carlos?	sentmachine-hub	Carlos?	Carlos?
+is a soccer	sentmachine-hub	is a soccer	is a soccer
+can kick	sentmachine-hub	can kick	can kick
+is the post	sentmachine-hub	is the post	is the post
+office?	sentmachine-hub	office?	office?
+for two	sentmachine-hub	for two	for two
+blocks	sentmachine-hub	blocks	blocks
+a beef	sentmachine-hub	a beef	a beef
+and orange	sentmachine-hub	and orange	and orange
+is 980	sentmachine-hub	is 980	is 980
+i'd	sentmachine-hub	I'd	I'd
+to hirosaki	sentmachine-hub	to Hirosaki	to Hirosaki
+in spring	sentmachine-hub	in spring	in spring
+to hirosaki?	sentmachine-hub	to Hirosaki?	to Hirosaki?
+i want	sentmachine-hub	I want	I want
+to see	sentmachine-hub	to see	to see
+the cherry	sentmachine-hub	the Cherry	the Cherry
+blossom	sentmachine-hub	Blossom	Blossom
+festival	sentmachine-hub	Festival	Festival
+is famous	sentmachine-hub	is famous	is famous
+for its castle	sentmachine-hub	for its castle	for its castle
+is a smart	sentmachine-hub	is a smart	is a smart
+is good	sentmachine-hub	is good	is good
+at cooking	sentmachine-hub	at cooking	at cooking
+is very	sentmachine-hub	is very	is very
+can cook	sentmachine-hub	can cook	can cook
+what's	sentmachine-hub	What's	What's
+name?	sentmachine-hub	name?	name?
+are you good	sentmachine-hub	are you good	are you good
+at?	sentmachine-hub	at?	at?
+treasure?	sentmachine-hub	treasure?	treasure?
+at 6	sentmachine-hub	at 6	at 6
+do you get	sentmachine-hub	do you get	do you get
+up?	sentmachine-hub	up?	up?
+do you do your homework?	sentmachine-hub	do you do your homework?	do you do your homework?
+do you go	sentmachine-hub	do you go	do you go
+to bed?	sentmachine-hub	to bed?	to bed?
+is it in new	sentmachine-hub	is it in New	is it in New
+york?	sentmachine-hub	York?	York?
+the dishes	sentmachine-hub	the dishes	the dishes
+do you help	sentmachine-hub	do you help	do you help
+with?	sentmachine-hub	with?	with?
+me about	sentmachine-hub	me about	me about
+your daily	sentmachine-hub	your daily	your daily
+schedule	sentmachine-hub	schedule	schedule
+with my friends	sentmachine-hub	with my friends	with my friends
+go?	sentmachine-hub	go?	go?
+eat?	sentmachine-hub	eat?	eat?
+play?	sentmachine-hub	play?	play?
+weekend?	sentmachine-hub	weekend?	weekend?
+do you do on weekends?	sentmachine-hub	do you do on weekends?	do you do on weekends?
+did you do last	sentmachine-hub	did you do last	did you do last
+the eiffel	sentmachine-hub	the Eiffel	the Eiffel
+tower	sentmachine-hub	Tower	Tower
+to australia	sentmachine-hub	to Australia	to Australia
+is from new	sentmachine-hub	is from New	is from New
+zealand	sentmachine-hub	Zealand	Zealand
+these?	sentmachine-hub	these?	these?
+problem	sentmachine-hub	problem	problem
+must we protect	sentmachine-hub	must we protect	must we protect
+them?	sentmachine-hub	them?	them?
+can we do to help	sentmachine-hub	can we do to help	can we do to help
+animals?	sentmachine-hub	animals?	animals?
+can we save	sentmachine-hub	can we save	can we save
+your best	sentmachine-hub	your best	your best
+memory?	sentmachine-hub	memory?	memory?
+do?	sentmachine-hub	do?	do?
+feel?	sentmachine-hub	feel?	feel?
+to work	sentmachine-hub	to work	to work
+in australia	sentmachine-hub	in Australia	in Australia
+to join	sentmachine-hub	to join	to join
+the english	sentmachine-hub	the English	the English
+to be an international	sentmachine-hub	to be an international	to be an international
+businessperson	sentmachine-hub	businessperson	businessperson
+will you do in the future?	sentmachine-hub	will you do in the future?	will you do in the future?
+dream?	sentmachine-hub	dream?	dream?
+the alphabet	sentmachine-hub	the alphabet	the alphabet
+nadia	sentmachine-hub	Nadia	Nadia
+swahili	sentmachine-hub	Swahili	Swahili
+and english	sentmachine-hub	and English	and English
+from my friends	sentmachine-hub	from my friends	from my friends
+in kenya	sentmachine-hub	in Kenya	in Kenya
+i usually	sentmachine-hub	I usually	I usually
+at 3	sentmachine-hub	at 3	at 3
+tv at 8	sentmachine-hub	TV at 8	[TV](/tˌi vˈi/) at 8
+at 10	sentmachine-hub	at 10	at 10
+my dog	sentmachine-hub	my dog	my dog
+to the stadium	sentmachine-hub	to the stadium	to the stadium
+a rugby	sentmachine-hub	a rugby	a rugby
+a hamburger	sentmachine-hub	a hamburger	a hamburger
+to america	sentmachine-hub	to America	to America
+in america	sentmachine-hub	in America	in America
+the golden	sentmachine-hub	the Golden	the Golden
+gate	sentmachine-hub	Gate	Gate
+you can visit	sentmachine-hub	You can visit	You can visit
+the computer	sentmachine-hub	the Computer	the Computer
+in california	sentmachine-hub	in California	in California
+from new	sentmachine-hub	from New	from New
+is new	sentmachine-hub	is New	is New
+zealand?	sentmachine-hub	Zealand?	Zealand?
+is in oceania	sentmachine-hub	is in Oceania	is in Oceania
+is a beautiful	sentmachine-hub	is a beautiful	is a beautiful
+is from australia	sentmachine-hub	is from Australia	is from Australia
+the tigers	sentmachine-hub	the tigers	the tigers
+in forests	sentmachine-hub	in forests	in forests
+loss	sentmachine-hub	loss	loss
+can we do for the tigers?	sentmachine-hub	can we do for the tigers?	can we do for the tigers?
+can start	sentmachine-hub	can start	can start
+from the 4rs	sentmachine-hub	from the 4Rs	from the 4Rs
+camels	sentmachine-hub	Camels	Camels
+butterflies	sentmachine-hub	butterflies	butterflies
+my best	sentmachine-hub	My best	My best
+is our school	sentmachine-hub	is our school	is our school
+to kyoto	sentmachine-hub	to Kyoto	to Kyoto
+our field	sentmachine-hub	Our field	Our field
+was interesting	sentmachine-hub	was interesting	was interesting
+to join?	sentmachine-hub	to join?	to join?
+to be an artist	sentmachine-hub	to be an artist	to be an artist
+the brass	sentmachine-hub	the brass	the brass
+band	sentmachine-hub	band	band
+do not	sentmachine-hub	do not	do not
+is not	sentmachine-hub	is not	is not
+do you come	sentmachine-hub	do you come	do you come
+to school?	sentmachine-hub	to school?	to school?
+sports	sentmachine-hub	sports	sports
+do you play?	sentmachine-hub	do you play?	do you play?
+does not	sentmachine-hub	does not	does not
+her?	sentmachine-hub	her?	her?
+did not	sentmachine-hub	did not	did not
+was not	sentmachine-hub	was not	was not
+is there a park	sentmachine-hub	Is there a park	Is there a park
+your house?	sentmachine-hub	your house?	your house?
+are you going	sentmachine-hub	Are you going	Are you going
+tomorrow?	sentmachine-hub	tomorrow?	tomorrow?
+will make	sentmachine-hub	will make	will make
+a reservation	sentmachine-hub	a reservation	a reservation
+will show	sentmachine-hub	will show	will show
+some pictures	sentmachine-hub	some pictures	some pictures
+call this	sentmachine-hub	call this	call this
+if you have time	sentmachine-hub	If you have time,	If you have time,
+can come	sentmachine-hub	can come	can come
+sapporo ramen	sentmachine-hub	Sapporo ramen	Sapporo ramen
+the soup	sentmachine-hub	the soup	the soup
+is thick	sentmachine-hub	is thick	is thick
+i think	sentmachine-hub	I think	I think
+that food	sentmachine-hub	that food	that food
+travels	sentmachine-hub	travels	travels
+the world	sentmachine-hub	the world	the world
+a computer	sentmachine-hub	a computer	a computer
+am happy	sentmachine-hub	am happy	am happy
+has a lot	sentmachine-hub	has a lot	has a lot
+of work	sentmachine-hub	of work	of work
+is important	sentmachine-hub	is important	is important
+at the children's	sentmachine-hub	at the children's	at the children's
+faces	sentmachine-hub	faces	faces
+have to speak	sentmachine-hub	have to speak	have to speak
+must save	sentmachine-hub	must save	must save
+showers	sentmachine-hub	showers	showers
+these products	sentmachine-hub	these products	these products
+can show	sentmachine-hub	can show	can show
+you how	sentmachine-hub	you how	you how
+i am sure	sentmachine-hub	I am sure	I am sure
+these ideas	sentmachine-hub	these ideas	these ideas
+help many	sentmachine-hub	help many	help many
+a volleyball	sentmachine-hub	A volleyball	A volleyball
+is smaller	sentmachine-hub	is smaller	is smaller
+than a basketball	sentmachine-hub	than a basketball	than a basketball
+is the smallest	sentmachine-hub	is the smallest	is the smallest
+of the three	sentmachine-hub	of the three	of the three
+is more	sentmachine-hub	is more	is more
+than that one	sentmachine-hub	than that one	than that one
+this sport	sentmachine-hub	This sport	This sport
+of all	sentmachine-hub	of all	of all
+of them like	sentmachine-hub	of them like	of them like
+the best	sentmachine-hub	the best	the best
+is as popular	sentmachine-hub	is as popular	is as popular
+as tennis	sentmachine-hub	as tennis	as tennis
+this place	sentmachine-hub	This place	This place
+is selected	sentmachine-hub	is selected	is selected
+as a world	sentmachine-hub	as a World	as a World
+is called	sentmachine-hub	is called	is called
+the cape	sentmachine-hub	the Cape	the Cape
+is it called	sentmachine-hub	Is it called	Is it called
+region?	sentmachine-hub	Region?	Region?
+the taj	sentmachine-hub	The Taj	The Taj
+mahal	sentmachine-hub	Mahal	Mahal
+by many	sentmachine-hub	by many	by many
+have watched	sentmachine-hub	have watched	have watched
+twice	sentmachine-hub	twice	twice
+eddy	sentmachine-hub	Eddy	Eddy
+has never	sentmachine-hub	has never	has never
+have you ever	sentmachine-hub	Have you ever	Have you ever
+been to an anime	sentmachine-hub	been to an anime	been to an anime
+event?	sentmachine-hub	event?	event?
+have not	sentmachine-hub	have not	have not
+happy?	sentmachine-hub	happy?	happy?
+songs	sentmachine-hub	songs	songs
+me happy	sentmachine-hub	me happy	me happy
+did the story	sentmachine-hub	did the story	did the story
+did you learn	sentmachine-hub	did you learn	did you learn
+from the story?	sentmachine-hub	from the story?	from the story?
+have just finished	sentmachine-hub	have just finished	have just finished
+my homework	sentmachine-hub	my homework	my homework
+have you finished	sentmachine-hub	Have you finished	Have you finished
+your homework	sentmachine-hub	your homework	your homework
+yet?	sentmachine-hub	yet?	yet?
+have already	sentmachine-hub	have already	have already
+have lived	sentmachine-hub	have lived	have lived
+in japan	sentmachine-hub	in Japan	in Japan
+for five	sentmachine-hub	for five	for five
+have you lived	sentmachine-hub	have you lived	have you lived
+have been reading	sentmachine-hub	have been reading	have been reading
+a book	sentmachine-hub	a book	a book
+since four	sentmachine-hub	since four	since four
+for us to understand	sentmachine-hub	for us to understand	for us to understand
+to know	sentmachine-hub	to know	to know
+about this	sentmachine-hub	about this	about this
+helped sea	sentmachine-hub	helped sea	helped sea
+otters	sentmachine-hub	otters	otters
+us tell	sentmachine-hub	us tell	us tell
+you about	sentmachine-hub	you about	you about
+the local	sentmachine-hub	the local	the local
+do you know	sentmachine-hub	Do you know	Do you know
+is?	sentmachine-hub	is?	is?
+me what	sentmachine-hub	me what	me what
+have done	sentmachine-hub	have done	have done
+is this woman	sentmachine-hub	is this woman	is this woman
+in the picture?	sentmachine-hub	in the picture?	in the picture?
+the woman	sentmachine-hub	The woman	The woman
+smiling	sentmachine-hub	smiling	smiling
+in a kimono	sentmachine-hub	in a kimono	in a kimono
+is taylor	sentmachine-hub	is Taylor	is Taylor
+any good	sentmachine-hub	any good	any good
+movies?	sentmachine-hub	movies?	movies?
+movie?	sentmachine-hub	movie?	movie?
+there is a movie	sentmachine-hub	There is a movie	There is a movie
+your dream	sentmachine-hub	Your Dream	Your Dream
+did you find	sentmachine-hub	did you find	did you find
+picture?	sentmachine-hub	picture?	picture?
+is a picture	sentmachine-hub	is a picture	is a picture
+gandhi?	sentmachine-hub	Gandhi?	Gandhi?
+is a person	sentmachine-hub	is a person	is a person
+has influenced	sentmachine-hub	has influenced	has influenced
+many people?	sentmachine-hub	many people?	many people?
+of movie	sentmachine-hub	of movie	of movie
+is this movie	sentmachine-hub	is this movie	is this movie
+is a movie	sentmachine-hub	is a movie	is a movie
+that makes	sentmachine-hub	that makes	that makes
+do you wish	sentmachine-hub	do you wish	do you wish
+could do?	sentmachine-hub	could do?	could do?
+wish?	sentmachine-hub	wish?	wish?
+could go	sentmachine-hub	could go	could go
+had pens	sentmachine-hub	had pens	had pens
+and notebooks	sentmachine-hub	and notebooks	and notebooks
+would you do if you were me?	sentmachine-hub	would you do if you were me?	would you do if you were me?
+should	sentmachine-hub	should	should
