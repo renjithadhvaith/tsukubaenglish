@@ -1558,3 +1558,10 @@ _1201 changes from 2026-10-16 to 2026-12-06. Each line = commit id + its title; 
 - 🟤 Answer blob: after a question machine is built, a clay blob pops up in front of the bench and says an answer; its last part can be changed for another answer (What did you eat? → I ate fried chicken ↔ a hamburger). Statements also get spare parts from sibling sentences (I went | to the stadium ↔ to the park).
 - Data (`sentMachineAll` / `sentMachineData` in `lib/pillowData.ts`): only REAL sentences of the list are used, so every swap is textbook English. A question's answer comes from the one-blank key-sentence template next to it that shares a real word with it (eat↔ate, go↔went, like…), filled by the unit's real sentences; "Why/How" questions are skipped; "What sport…?" keeps only sports. The game now gets `smSentsFor()` (unit sentences + key sentences in order, blanks kept). 14 built-in sentences (6 questions with answers).
 - Taps: a part says itself, the machine's face giggles and reads the sentence, the blob repeats its answer. Voice: batch `dec8b-games.tsv` (101 lines) for every answer / swap line.
+
+### 🧩 Fun Zone: Mix units (8 Dec 2026)
+- The Fun Zone "Questions" menu now offers **Whole grade · one unit · 🧩 Mix units…**. Mix opens tickable unit chips with **Last 2 / Last 3 / All / Clear**.
+- The scope is stored per grade (`fun.scope.<gid>`) as `grade` | `<uid>` | `mix:u3,u5,u6`. Helpers in funzone.tsx (`mixUnits`, `itemsForScope`, `sentsForScope`, `quizForScope`, `smSentsFor`) join each ticked unit's data and remove duplicates, so every game (quiz bank, Key Grab, Snowball, Surf, Moonlight, TX Rush, Sentence Machine) uses the mix. The Sentence Machine still pairs questions with answers inside each unit.
+- Students only see open units; locked units drop out of a saved mix. With nothing ticked, the whole grade is used. While a game is open, a small tag shows the units (e.g. "Unit 3 + Unit 5").
+- The teacher card uses the same picker and shows "These units" counts. A mixed set's 🔗 Share link opens the Grade Mix page.
+- Tests: src/arcade/games/funzonemix.test.tsx.

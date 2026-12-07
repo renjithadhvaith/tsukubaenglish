@@ -170,7 +170,7 @@ function allSentsFor(gid: string): string[] {
     question can find its answer template next to it ("I ate ___." · "What did you eat?"); pillowData filters the rest */
 export function smSentsFor(gid: string, scope: string): string[] {
   const all = unitsOf(gid).filter((u: any) => u.id !== 'mix' && !u.review);
-  let us = scope === 'grade' ? all : all.filter((u: any) => u.id === scope); if (!us.length) us = all;
+  const m = mixUnits(scope); let us = scope === 'grade' ? all : all.filter((u: any) => (m ? m.includes(u.id) : u.id === scope)); if (!us.length) us = all;
   return us.flatMap((u: any) => { let a: string[] = []; try { a = (unitContent(gid, u).sents || []).slice(); } catch { /* ignore */ } return a.concat(KEY_SENTENCES[gid + '/' + u.id] || []); });
 }
 function unitSentsFor(gid: string, uid: string): string[] {
@@ -178,10 +178,19 @@ function unitSentsFor(gid: string, uid: string): string[] {
   let a: string[] = []; try { a = (unitContent(gid, u).sents || []).slice(); } catch { /* ignore */ }
   return a.concat(KEY_SENTENCES[gid + '/' + uid] || []).filter(x => !x.includes('___') && x.split(' ').length >= 3 && x.split(' ').length <= 9);
 }
+/* 🧩 Mixed units (8 Dec 2026): the Fun Zone's "Questions" can be the whole grade, one unit, or several units together,
+   stored as "grade" | "<unit id>" | "mix:u3,u5,u6". These helpers turn any of them into the words, sentences and quiz
+   questions the games use (each unit's own data, joined, duplicates removed). */
+export const mixUnits = (sc: string): string[] | null => (sc.startsWith('mix:') ? sc.slice(4).split(',').filter(Boolean) : null);
+const dedupItems = (l: Item[]) => { const seen = new Set<string>(); return l.filter(i => !seen.has(i.w.toLowerCase()) && (seen.add(i.w.toLowerCase()), true)); };
+export function itemsForScope(gid: string, sc: string): Item[] { const m = mixUnits(sc); return sc === 'grade' ? gradeItems(gid) : m ? dedupItems(m.flatMap(u => unitItemsFor(gid, u))) : unitItemsFor(gid, sc); }
+export function sentsForScope(gid: string, sc: string): string[] { const m = mixUnits(sc); return sc === 'grade' ? gradeSents(gid) : m ? [...new Set(m.flatMap(u => unitSentsFor(gid, u)))] : unitSentsFor(gid, sc); }
+function allSentsForScope(gid: string, sc: string): string[] { const m = mixUnits(sc); return sc === 'grade' ? allSentsFor(gid) : m ? [...new Set(m.flatMap(u => unitSentsFor(gid, u)))] : unitSentsFor(gid, sc); }
+export function quizForScope(gid: string, sc: string): EsQ[] { const m = mixUnits(sc); if (sc === 'grade') return esQuizFor(gid); if (!m) return esQuizFor(gid, sc); const seen = new Set<string>(); return m.flatMap(u => esQuizFor(gid, u)).filter(q => { const k = JSON.stringify(q); return !seen.has(k) && (seen.add(k), true); }); }
 /** how many questions a game can ask: hand-written quiz questions + word questions (each word once before repeats) */
 export function fzCounts(gid: string, uid: string) {
   const w = (l: Item[]) => l.filter(i => i.w.split(' ').length <= 3).length;
-  const one = uid && uid !== 'mix' ? { quiz: esQuizFor(gid, uid).length, words: w(unitItemsFor(gid, uid)) } : null;
+  const one = uid && uid !== 'mix' ? { quiz: quizForScope(gid, uid).length, words: w(itemsForScope(gid, uid)) } : null;
   return { unit: one, grade: { quiz: esQuizFor(gid).length, words: w(gradeItems(gid)) } };
 }
 export function makeBank(items: Item[], sents: string[], jhs: boolean, extra: EsQ[] = []) {
@@ -1334,6 +1343,30 @@ export const FZ_INFO: Record<string, [string, string]> = {
 };
 /** {PZ} / {SW} / {HOPS} → the real numbers (read when the card is drawn, never while modules load) */
 function fzNums(t: string): string { return String(t).replace(/\{PZ\}/g, String(PZ.length)).replace(/\{SW\}/g, String(SW_LEVELS.length)).replace(/\{HOPS\}/g, String(HOPS)); }
+/** 🧩 the "Questions" picker: Whole grade · one unit · Mix units… (tick several units as chips; Last 2 / Last 3 / All / Clear) */
+export function ScopePicker({ units, value, onChange, label = 'Questions' }: { units: { id: string; label: string }[]; value: string; onChange: (v: string) => void; label?: string }) {
+  const m = mixUnits(value); const short = (l: string) => l.split(':')[0]!.trim();
+  const ids = units.map(u => u.id), pick = (list: string[]) => onChange('mix:' + ids.filter(i => list.includes(i)).join(','));
+  const toggle = (id: string) => { const cur = m || []; pick(cur.includes(id) ? cur.filter(x => x !== id) : [...cur, id]); };
+  const sel = m ? '__mix' : value;
+  return <span className="fz-scope">
+    <label className="u-sel">{label} <select value={sel} onChange={e => { const v = e.target.value; if (v === '__mix') pick(m || (value !== 'grade' && ids.includes(value) ? [value] : ids.slice(-2))); else onChange(v); }}>
+      <option value="grade">Whole grade</option>
+      {units.map(u => <option key={u.id} value={u.id}>{u.label}</option>)}
+      <option value="__mix">{m && m.length ? '🧩 Mixed: ' + units.filter(u => m.includes(u.id)).map(u => short(u.label)).join(' + ') : '🧩 Mix units…'}</option>
+    </select></label>
+    {m && <span className="fz-mix" role="group" aria-label="Units to mix">
+      {units.map(u => <button key={u.id} type="button" className="fz-chip" aria-pressed={m.includes(u.id)} title={u.label} onClick={() => toggle(u.id)}>{m.includes(u.id) ? '✓ ' : ''}{short(u.label)}</button>)}
+      <span className="fz-mixq">
+        <button type="button" className="u-btn" onClick={() => pick(ids.slice(-2))}>Last 2</button>
+        <button type="button" className="u-btn" onClick={() => pick(ids.slice(-3))}>Last 3</button>
+        <button type="button" className="u-btn" onClick={() => pick(ids)}>All</button>
+        <button type="button" className="u-btn" onClick={() => pick([])}>Clear</button>
+      </span>
+      {!m.length && <span className="u-small">Tick the units to mix (none ticked = whole grade). <span lang="ja">まぜる単元をえらんでね。</span></span>}
+    </span>}
+  </span>;
+}
 /** the small teacher card above a Fun Zone game (students never see it, and it hides in 🧪 Demo) */
 export function FzTeacher({ id, gid, uid, scope, setScope, units }: { id: string; gid: string; uid: string; scope: string; setScope: (v: string) => void; units?: { id: string; label: string }[] }) {
   const L = useLocks(); const demo = useDemo(); const [open, setOpen] = useState(false);
@@ -1341,7 +1374,7 @@ export function FzTeacher({ id, gid, uid, scope, setScope, units }: { id: string
   if (!L.teacher || demo) return null;
   const h = HELP[id]; const inf = (FZ_INFO[id] || ['', '']).map(fzNums); /* v33: counts come from the games themselves */ const cnt = fzCounts(gid, scope === 'grade' ? '' : scope === 'unit' ? uid : scope);
   const gname = 'Whole ' + ((GRADES.find(x => x[0] === gid) || [])[1] || gid) + (gid === 'g3' || gid === 'g7' ? '' : ' (with easier grades)');
-  const shareUid = scope === 'grade' ? 'mix' : scope === 'unit' ? uid : scope; // whole grade = the Grade Mix page
+  const shareUid = scope === 'grade' || mixUnits(scope) ? 'mix' : scope === 'unit' ? uid : scope; // whole grade or mixed units = the Grade Mix page
   const share = <ShareButton gid={gid} uid={shareUid || 'mix'} game={id} title={(FUN_GAMES[id] ? FUN_GAMES[id].emoji + ' ' + FUN_GAMES[id].name : id)} />;
   const n = (c: { quiz: number; words: number }) => `${c.quiz + c.words} (${c.quiz} quiz + ${c.words} word)`;
   return (
@@ -1350,11 +1383,9 @@ export function FzTeacher({ id, gid, uid, scope, setScope, units }: { id: string
       {more && <div className="fz-teachrow">
         <b>🧑‍🏫 Teacher</b>
         <span>🔢 {inf[0]}</span>
-        <span>🧠 {cnt.unit ? <>This unit: <b>{n(cnt.unit)}</b> · </> : null}{gname}: <b>{n(cnt.grade)}</b></span>
-        <label className="u-sel">Questions from <select value={scope} onChange={e => setScope(e.target.value)}>
-          {units ? <><option value="grade">Whole grade</option>{units.map(u => <option key={u.id} value={u.id}>{u.label}</option>)}</>
-            : <><option value="unit">This unit</option><option value="grade">Whole grade</option></>}
-        </select></label>
+        <span>🧠 {cnt.unit ? <>{mixUnits(scope) ? 'These units' : 'This unit'}: <b>{n(cnt.unit)}</b> · </> : null}{gname}: <b>{n(cnt.grade)}</b></span>
+        {units ? <ScopePicker units={units} value={scope} onChange={setScope} label="Questions from" />
+          : <label className="u-sel">Questions from <select value={scope} onChange={e => setScope(e.target.value)}><option value="unit">This unit</option><option value="grade">Whole grade</option></select></label>}
         <button className="u-btn" onClick={() => setOpen(o => !o)} aria-expanded={open}>{open ? '✕ Close' : '❓ How to play'}</button>
         <DemoButton teacher={L.teacher} />{units && <KnobsButton teacher={L.teacher} />}{share}
       </div>}
@@ -1384,11 +1415,12 @@ export function FunZone({ startOpen = false, startGame = null, onClose }: { star
   const fzUnits = unitsOf(gid).filter((u: any) => u.id !== 'mix' && !u.review && (L.teacher || L.isOpen(lockIdFor(gid, u.id)))).map((u: any) => ({ id: u.id, label: unitLabel(u) + (u.title ? ': ' + u.title : '') }));
   const [scope, setScopeS] = useState<string>(() => store.get<string>('fun.scope.' + gid, 'grade'));
   useEffect(() => { setScopeS(store.get<string>('fun.scope.' + gid, 'grade')); }, [gid]);
-  const sc = scope !== 'grade' && fzUnits.some(u => u.id === scope) ? scope : 'grade';
+  const sc = (() => { const m = mixUnits(scope); if (m) { const ok = m.filter(u => fzUnits.some(x => x.id === u)); return ok.length > 1 ? 'mix:' + ok.join(',') : ok.length === 1 ? ok[0]! : scope === 'mix:' ? 'mix:' : 'grade'; }
+    return scope !== 'grade' && fzUnits.some(u => u.id === scope) ? scope : 'grade'; })(); /* only units open to this class count */
+  const dsc = sc === 'mix:' ? 'grade' : sc; /* nothing ticked yet = whole grade */
   const setScope = (v: string) => { setScopeS(v); store.set('fun.scope.' + gid, v); setResult(null); setRunKey(k => k + 1); };
   useEffect(() => { if (grades.length && !grades.some(x => x[0] === gid)) setGid(grades[0][0]); }, [grades.length]); // eslint-disable-line react-hooks/exhaustive-deps
-  const bank = useMemo(() => sc === 'grade' ? makeBank(gradeItems(gid), gradeSents(gid), /^g[789]$/.test(gid), esQuizFor(gid))
-    : makeBank(unitItemsFor(gid, sc), unitSentsFor(gid, sc), /^g[789]$/.test(gid), esQuizFor(gid, sc)), [gid, qv, sc]);
+  const bank = useMemo(() => makeBank(itemsForScope(gid, dsc), sentsForScope(gid, dsc), /^g[789]$/.test(gid), quizForScope(gid, dsc)), [gid, qv, dsc]);
   const hooks: Hooks = { ask: (short?: boolean) => bank.next(!!short), record: (w, ok) => { if (isDemo()) return; try { void logAnswer(w, ok, { grade: gid, unit: 'fun', game: game || '' }); } catch { /* ignore */ } }, done: (score, c, a) => { const tot = Math.max(1, a); if (isDemo()) { setResult({ score, c, a, saved: false }); return; } const stars = c / tot >= 0.9 ? 3 : c / tot >= 0.7 ? 2 : c ? 1 : 0; try { void logAttempt({ score: c, total: tot, stars, grade: gid, unit: 'fun', game: game || '' }); } catch { /* ignore */ } const nm = (store.get<string>('fun.name', '') || '').trim(); if (nm) saveBest(game, gid, nm, score); setResult({ score, c, a, saved: !!nm }); if (game) void submitFunScore(game, gid, score, FUN_GAMES[game]).then(() => setTopV(v => v + 1)); } };
   if (L.ready && !grades.length) return <div className="fz-card"><div><b>🎮 Fun Zone</b><p className="u-small">Opens when your teacher opens a grade. <span lang="ja">先生が学年を開けると遊べるよ。</span></p></div></div>;
   if (!open) return (
@@ -1402,12 +1434,13 @@ export function FunZone({ startOpen = false, startGame = null, onClose }: { star
         <label className="u-sel">Name <input value={name} maxLength={16} placeholder="your name" onChange={e => { setName(e.target.value); store.set('fun.name', e.target.value); }} /></label>
         {!name.trim() && <span className="u-small">✍️ Write your name to save your best score. <span lang="ja">名前を書くとベストスコアが残るよ。</span></span>}
         <label className="u-sel">Grade <select value={gid} onChange={e => { setGid(e.target.value); store.set('fun.grade', e.target.value); setResult(null); }}>{grades.map(([g, l]) => <option key={g} value={g}>{l}</option>)}</select></label>
-        {!G && fzUnits.length > 0 && <label className="u-sel">Questions <select value={sc} onChange={e => setScope(e.target.value)}><option value="grade">Whole grade</option>{fzUnits.map(u => <option key={u.id} value={u.id}>{u.label}</option>)}</select></label>}
+        {!G && fzUnits.length > 0 && <ScopePicker units={fzUnits} value={sc} onChange={setScope} />}
+        {G && sc !== 'grade' && <span className="u-small fz-scopetag">🧠 {(() => { const m = mixUnits(dsc); const ls = fzUnits.filter(u => (m ? m.includes(u.id) : u.id === dsc)).map(u => u.label.split(':')[0]); return ls.length ? ls.join(' + ') : 'Whole grade'; })()}</span>}
       </div>
       {G && <><GameMusic game={game!} tab="Fun" /><FzTeacher id={game!} gid={gid} uid="" scope={sc} setScope={setScope} units={fzUnits} /></>}
       <DemoRibbon />
       {!G && <div className="fz-list">{Object.entries(FUN_GAMES).map(([id, x]) => <button key={id} className="fz-pick" onClick={() => { setGame(id); setResult(null); setRunKey(k => k + 1); }}><span className="fz-emo">{x.emoji}</span><b>{x.name}</b><span className="u-small">{x.desc}</span><span className="u-small" lang="ja">{FUN_JA[id]}</span><span className="u-small">🏆 best: {bestOf(id, gid)[0] ? `${bestOf(id, gid)[0].score} (${bestOf(id, gid)[0].name})` : '—'}</span></button>)}</div>}
-      {G && !result && (bank.ok ? <G.C key={runKey} hooks={hooks} grade={+gid.slice(1)} {...(game === 'keygrab' ? { items: sc === 'grade' ? gradeItems(gid) : unitItemsFor(gid, sc), sents: sc === 'grade' ? gradeSents(gid) : unitSentsFor(gid, sc) } : {})} {...(game === 'txrush' ? { items: sc === 'grade' ? gradeItems(gid) : unitItemsFor(gid, sc) } : {})} {...(game === 'sentmachine' ? { sents: smSentsFor(gid, sc) } : {})} {...(game === 'snowball' || game === 'surf' || game === 'moonlight' ? { sents: sc === 'grade' ? allSentsFor(gid) : unitSentsFor(gid, sc) } : {})} /> : <p className="u-msg">Not enough words for this grade yet.</p>)}
+      {G && !result && (bank.ok ? <G.C key={runKey} hooks={hooks} grade={+gid.slice(1)} {...(game === 'keygrab' ? { items: itemsForScope(gid, dsc), sents: sentsForScope(gid, dsc) } : {})} {...(game === 'txrush' ? { items: itemsForScope(gid, dsc) } : {})} {...(game === 'sentmachine' ? { sents: smSentsFor(gid, dsc) } : {})} {...(game === 'snowball' || game === 'surf' || game === 'moonlight' ? { sents: allSentsForScope(gid, dsc) } : {})} /> : <p className="u-msg">Not enough words for this grade yet.</p>)}
       {G && result && <div className="fz-res"><TsunagiCheer stars={result.a ? (result.c / Math.max(1, result.a) >= 0.9 ? 3 : result.c / Math.max(1, result.a) >= 0.7 ? 2 : result.c ? 1 : 0) : 2} /><p className="act-report">🎉 {G.name}: {result.score} points</p><p>Questions: {result.c} / {result.a} correct. <span lang="ja">（正解数）</span></p>{demo && <p className="u-small">🧪 Demo: this score was not saved.</p>}{!result.saved && !demo && <p className="u-small">✍️ No name, so this score was not saved to Best scores. <span lang="ja">名前がないのでベストスコアには残りません。</span></p>}<div className="u-row"><button className="u-btn u-main" onClick={() => { setResult(null); setRunKey(k => k + 1); }}>🔄 Play again</button></div></div>}
       {G && <div className="fz-top"><h3>🏆 Best scores · {G.name} · {(GRADES.find(x => x[0] === gid) || [])[1]}</h3>{top.length ? <ol>{top.map((t, i) => <li key={i}><b>{t.name}</b> {t.score} <span className="u-small">{t.date}</span></li>)}</ol> : <p className="u-small">No scores yet. Be the first!</p>}<p className="u-small">Scores are kept on this device. Signed-in students’ results also go to the teacher’s statistics. <span lang="ja">スコアはこの端末に保存されます。</span></p>{L.teacher && <div className="u-row left"><button className="u-btn" onClick={() => { if (window.confirm('Delete the best scores for this game and grade?')) { store.set(`fun.best.${game}.${gid}`, []); bump(x => x + 1); } }}>🗑️ Clear these scores</button><button className="u-btn" onClick={() => { if (window.confirm('Delete ALL Fun Zone best scores on this device?')) { Object.keys(FUN_GAMES).forEach(g2 => GRADES.forEach(([g3]) => store.set(`fun.best.${g2}.${g3}`, []))); bump(x => x + 1); } }}>🗑️ Clear all Fun Zone scores</button></div>}</div>}
       {G && !demo && <WeekTop3 game={game!} grade={gid} refresh={topV} />}
