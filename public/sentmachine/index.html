@@ -35,8 +35,9 @@ button{font:inherit;color:inherit;border:0;cursor:pointer}
 #task.pop{animation:wob .5s}
 @keyframes wob{30%{transform:translateX(-50%) rotate(2deg) scale(1.08)}60%{transform:translateX(-50%) rotate(-2deg) scale(.97)}}
 #gears{position:absolute;right:max(14px,env(safe-area-inset-right));top:max(12px,env(safe-area-inset-top));padding:8px 14px;font-weight:700;font-size:clamp(15px,1.8vw,20px)}
-.ctl{position:absolute;bottom:max(12px,env(safe-area-inset-bottom));display:flex;gap:10px;pointer-events:auto}
-#ctlL{left:max(12px,env(safe-area-inset-left))}#ctlR{right:max(12px,env(safe-area-inset-right))}
+.ctl{position:absolute;top:calc(max(12px,env(safe-area-inset-top)) + 58px);display:flex;gap:10px;pointer-events:auto}
+#ctlL{right:calc(max(12px,env(safe-area-inset-right)) + 64px)}#ctlR{right:max(12px,env(safe-area-inset-right))}
+.ctl .round{width:48px;height:48px;font-size:21px}
 .round{width:54px;height:54px;border-radius:50% 46% 52% 48%;display:grid;place-items:center;font-size:24px;transition:transform .12s}
 .round:active{transform:translateY(4px) scale(.95)}
 .round:focus-visible,.big:focus-visible,.opt:focus-visible{outline:3px solid var(--mustard);outline-offset:3px}
@@ -129,13 +130,21 @@ const BUILTIN = [
   { chunks: ['I', 'went to', 'the beach'], swap: { i: 2, opts: ['the zoo', 'the mountains', 'Hokkaido'] } },
   { chunks: ['She', 'is good at', 'cooking'], swap: { i: 2, opts: ['singing', 'swimming', 'drawing'] } },
   { chunks: ['I', 'usually eat', 'rice', 'for breakfast'], swap: { i: 2, opts: ['bread', 'natto', 'cereal'] } },
-  { chunks: ['Where', 'is', 'the station?'], swap: { i: 2, opts: ['the library?', 'the park?', 'the post office?'] } },
-  { chunks: ['What', 'do you want', 'to be?'] },
   { chunks: ['He', 'is', 'my hero'], swap: { i: 0, opts: ['She'] } },
-  { chunks: ['Let’s', 'go to', 'the festival'], swap: { i: 2, opts: ['the aquarium', 'the library', 'the park'] } }
+  { chunks: ['Let’s', 'go to', 'the festival'], swap: { i: 2, opts: ['the aquarium', 'the library', 'the park'] } },
+  { chunks: ['Where', 'is', 'the station?'], answer: { chunks: ['It’s', 'next to', 'the park'], swap: { i: 2, opts: ['the library', 'the school', 'the hospital'] } } },
+  { chunks: ['What', 'do you want', 'to be?'], answer: { chunks: ['I', 'want to be', 'a doctor'], swap: { i: 2, opts: ['a teacher', 'an astronaut', 'a pilot'] } } },
+  { chunks: ['What', 'did you eat', 'for dinner?'], answer: { chunks: ['I', 'ate', 'curry and rice'], swap: { i: 2, opts: ['sushi', 'spaghetti', 'fried chicken'] } } },
+  { chunks: ['What sport', 'do you', 'like?'], answer: { chunks: ['I', 'like', 'soccer'], swap: { i: 2, opts: ['tennis', 'baseball', 'swimming'] } } },
+  { chunks: ['Where', 'do you want', 'to go?'], answer: { chunks: ['I', 'want to go', 'to Italy'], swap: { i: 2, opts: ['to Egypt', 'to Canada', 'to India'] } } },
+  { chunks: ['When', 'is', 'your birthday?'], answer: { chunks: ['My birthday', 'is', 'in May'], swap: { i: 2, opts: ['in July', 'in October', 'in January'] } } }
 ];
 let hub = [];
-try { const m = location.hash.match(/[#&]s=([^&]+)/); if (m) { const a = JSON.parse(decodeURIComponent(m[1])); hub = (Array.isArray(a) ? a : []).map(x => ({ chunks: (x && Array.isArray(x.chunks) ? x.chunks : []).map(c => String(c).trim()).filter(Boolean) })).filter(x => x.chunks.length >= 2 && x.chunks.length <= 6 && x.chunks.every(c => c.length <= 28)); } } catch (e) { hub = []; }
+{ const okCh = a => Array.isArray(a) && a.length >= 2 && a.length <= 6 && a.every(c => typeof c === 'string' && c.trim() && c.length <= 32);
+  const okSw = (w, n) => { if (!w || !Number.isInteger(w.i) || w.i < 0 || w.i >= n || !Array.isArray(w.opts)) return undefined; const o = w.opts.filter(x => typeof x === 'string' && x.trim() && x.length <= 32).slice(0, 3); return o.length ? { i: w.i, opts: o } : undefined; };
+  try { const m = location.hash.match(/[#&]s=([^&]+)/); if (m) { const a = JSON.parse(decodeURIComponent(m[1]));
+    hub = (Array.isArray(a) ? a : []).map(x => { if (!x || !okCh(x.chunks)) return null; const it = { chunks: x.chunks.map(c => c.trim()) }; const sw = okSw(x.swap, it.chunks.length); if (sw) it.swap = sw;
+      if (x.answer && okCh(x.answer.chunks)) { it.answer = { chunks: x.answer.chunks.map(c => c.trim()) }; const as = okSw(x.answer.swap, it.answer.chunks.length); if (as) it.answer.swap = as; } return it; }).filter(Boolean); } } catch (e) { hub = []; } }
 const store = { get(k, d) { try { const v = localStorage.getItem('sentmachine.' + k); return v == null ? d : JSON.parse(v); } catch (e) { return d; } }, set(k, v) { try { localStorage.setItem('sentmachine.' + k, JSON.stringify(v)); } catch (e) {} } };
 const cfg = { src: hub.length >= 3 ? 'hub' : 'builtin', voice: store.get('voice', 'on'), music: store.get('music', 'on') };
 function pickMachines() {
@@ -158,6 +167,7 @@ const sfx = {
   boing() { if (!AC) return; const t = AC.currentTime; const o = AC.createOscillator(), v = AC.createGain(), l = AC.createOscillator(), lg = AC.createGain(); o.frequency.value = 300; l.frequency.value = 18; lg.gain.value = 40; l.connect(lg); lg.connect(o.frequency); v.gain.setValueAtTime(0.16, t); v.gain.exponentialRampToValueAtTime(0.001, t + 0.45); o.connect(v); v.connect(master); o.start(t); l.start(t); o.stop(t + 0.5); l.stop(t + 0.5); },
   lever() { if (!AC) return; const t = AC.currentTime; noise(t, 0.12, 0.25, 700, 1); tone(110, t + 0.05, 0.3, 'triangle', 0.3, 70); },
   putt(t) { if (!AC) return; tone(70 + Math.random() * 10, t, 0.09, 'triangle', 0.18, 50); noise(t, 0.06, 0.06, 400, 1); },
+  giggle() { if (!AC) return; const t = AC.currentTime; [0, 0.11, 0.2, 0.28].forEach((d, i) => tone(620 + i * 70, t + d, 0.09, 'sine', 0.12, 520 + i * 60)); },
   cheer() { if (!AC) return; const t = AC.currentTime; [523, 659, 784, 1047].forEach((f, i) => tone(f, t + i * 0.09, 0.5, 'triangle', 0.1)); }
 };
 const speak = (text, rate = 0.85) => { if (cfg.voice !== 'on') return; audio(); hubSay(text, rate); };
@@ -267,7 +277,7 @@ function clayRect(w, h, col, seed, b, rr) {
 const spr = (s, x, y, w, h) => cx.drawImage(s, x - 6, y - 6, w + 12, h + 12); // sprites carry a 6px pad (10 for parts)
 
 /* ---------- the machine ---------- */
-let machines = [], mi = 0, M = null, parts = [], spares = [], phase = 'title', drag = null, built = [], gears = 0, crumbs = [], puffs = [];
+let machines = [], mi = 0, M = null, A = null, parts = [], spares = [], phase = 'title', drag = null, built = [], gears = 0, crumbs = [], puffs = [];
 const PH = 98, GAP = 14, CAB = 170;
 function measure(text, fs) { cx.font = `700 ${fs}px Fredoka, sans-serif`; return cx.measureText(text).width; }
 function newMachine(def, n) {
@@ -275,9 +285,9 @@ function newMachine(def, n) {
   for (; fs >= 22; fs -= 2) { widths = def.chunks.map(c => Math.max(104, measure(c, fs) + 50)); if (widths.reduce((a, b) => a + b, 0) + GAP * (widths.length - 1) + CAB + 40 < 1180) break; }
   const total = widths.reduce((a, b) => a + b, 0) + GAP * (widths.length - 1);
   const colOff = Math.floor(Math.random() * CLAYS.length);
-  M = { def, chunks: def.chunks.slice(), fs, widths, total, x: -total - CAB - 60, tx: (DW - total - CAB) / 2, shown: -total - CAB - 60, seed: 1000 + n * 17, eye: [0, 0], blink: 0, wheel: 0, shake: 0, swapUsed: false };
+  M = { def, chunks: def.chunks.slice(), fs, widths, total, giggle: 0, x: -total - CAB - 60, tx: (DW - total - CAB) / 2, shown: -total - CAB - 60, seed: 1000 + n * 17, eye: [0, 0], blink: 0, wheel: 0, shake: 0, swapUsed: false };
   parts = def.chunks.map((c, i) => ({ i, text: c, w: widths[i], h: PH, col: CLAYS[(colOff + i) % CLAYS.length], seed: n * 50 + i, state: 'on', x: 0, y: 0, vx: 0, vy: 0, sq: 0, rot: 0, tries: 0 }));
-  spares = [];
+  spares = []; A = null;
   phase = 'enter'; setTask('A machine is coming…', 'マシンがやってくるよ…');
 }
 function socketX(i) { let x = M.shown; for (let k = 0; k < i; k++) x += M.widths[k] + GAP; return x + M.widths[i] / 2; }
@@ -303,20 +313,38 @@ function allOff() {
   let x = 70; order.forEach(p => { p.rest = clamp(x + p.w / 2, p.w / 2 + 20, DW - p.w / 2 - 20); x += p.w + 26; });
   if (x > DW - 40) { const k = (DW - 120) / x; order.forEach(p => { p.rest = 60 + (p.rest - 60) * k; }); }
 }
+const READY = ['swap', 'answer', 'lever'];
+const ANSY = 664, ANSX0 = 196, BLOBX = 112;
+function spareParts(sw, fs, rig, k0) { return sw.opts.slice(0, 3).map((t, k) => ({ i: sw.i, text: t, fs, w: Math.max(96, measure(t, fs) + 46), h: rig === 'ans' ? 80 : PH, col: CLAYS[(k + k0) % CLAYS.length], seed: 900 + mi * 9 + k + k0 * 31, state: 'free', spare: true, rig, x: 0, y: 0, vx: 0, vy: 0, sq: 0, rot: 0 })); }
 function allIn() {
   sfx.cheer(); M.shake = 0.6; speak(sentenceOf(M.chunks));
-  if (M.def.swap && !M.swapUsed) {
+  if (M.def.answer) setTimeout(startAnswer, 1500);
+  else if (M.def.swap && !M.swapUsed) {
     phase = 'swap'; setTask('It works! Try a spare part, or pull the lever', '動いた！ほかの部品もためしてみよう。レバーで出発！');
-    const sw = M.def.swap; spares = sw.opts.slice(0, 3).map((t, k) => ({ i: sw.i, text: t, w: Math.max(104, measure(t, M.fs) + 50), h: PH, col: CLAYS[(k + 3) % CLAYS.length], seed: 900 + mi * 9 + k, state: 'free', spare: true, x: 0, y: 0, vx: 0, vy: 0, sq: 0, rot: 0 }));
-    let x = 60; spares.forEach(p => { p.x = p.rest = x + p.w / 2; x += p.w + 22; p.y = -80 - Math.random() * 60; parts.push(p); });
+    let x = 60; spareParts(M.def.swap, M.fs, 'm', 3).forEach(p => { p.x = p.rest = x + p.w / 2; x += p.w + 22; p.y = -80 - Math.random() * 60; parts.push(p); });
   } else { phase = 'lever'; setTask('Pull the lever!', 'レバーを引いて出発！'); }
   driver(gears % 2 ? '004-cheer-fists' : '003-thumbs-up', 1800);
 }
+/* 🟤 a clay blob pops up in front of the bench with the answer; its last part can be changed for another real answer */
+function startAnswer() {
+  if (!M || phase === 'leave') return;
+  const def = M.def.answer; let fs = Math.max(22, M.fs - 4), widths;
+  for (; fs >= 20; fs -= 2) { widths = def.chunks.map(c => Math.max(96, measure(c, fs) + 46)); if (ANSX0 + widths.reduce((a, b) => a + b, 0) + GAP * widths.length < (def.swap ? 820 : 1060)) break; }
+  A = { chunks: def.chunks.slice(), widths, fs, up: 0, talk: 0, eye: [0, 0], blink: 0, seed: 4000 + mi, swapped: false, leaving: false, col: ['#d6a35e', '#c98b74', '#a3b38a', '#9aa8c4'][mi % 4] };
+  def.chunks.forEach((c, i) => parts.push({ rig: 'ans', i, text: c, fs, w: widths[i], h: 80, col: CLAYS[(i + 2 + mi) % CLAYS.length], seed: 700 + mi * 13 + i, state: 'ans', x: ansX(i), y: ANSY + 200, vx: 0, vy: 0, sq: 0, rot: 0 }));
+  if (def.swap) { let x = Math.max(ansX(def.chunks.length - 1) + widths[widths.length - 1] / 2 + 40, 840); spareParts(def.swap, fs, 'ans', 4).forEach(p => { p.restY = ANSY; p.x = p.rest = Math.min(x + p.w / 2, DW - p.w / 2 - 8); x += p.w + 16; p.y = ANSY - 260 - Math.random() * 80; parts.push(p); }); }
+  phase = 'answer'; sfx.plop(); setTimeout(() => { sayAnswer(); }, 500);
+  if (def.swap) setTask('Here’s an answer! Change the last part, then pull the lever', '答えがきたよ！最後の部品をかえてみよう。レバーで出発！');
+  else setTask('Here’s an answer! Tap the blob to hear it, then pull the lever', '答えがきたよ！タップして聞こう。レバーで出発！');
+}
+function ansX(i) { let x = ANSX0; for (let k = 0; k < i; k++) x += A.widths[k] + GAP; return x + A.widths[i] / 2; }
+function sayAnswer() { if (!A) return; A.talk = 1.6; speak(sentenceOf(A.chunks)); }
 function go() {
-  if (phase !== 'swap' && phase !== 'lever') return;
-  sfx.lever(); phase = 'leave'; lever.pull = 1;
-  parts = parts.filter(p => !p.spare || p.state === 'in'); spares = [];
-  built.push({ text: sentenceOf(M.chunks), swapped: M.swapUsed });
+  if (!READY.includes(phase)) return;
+  sfx.lever(); phase = 'leave'; lever.pull = 1; lever.auto = false;
+  parts = parts.filter(p => !p.spare || p.state === 'in' || p.state === 'ans'); spares = [];
+  if (A) A.leaving = true;
+  built.push({ text: sentenceOf(M.chunks), ans: A ? sentenceOf(A.chunks) : '', swapped: M.swapUsed || (A && A.swapped) });
   speak(sentenceOf(M.chunks)); setTask(sentenceOf(M.chunks), 'しゅっぱつ！');
 }
 function nextMachine() {
@@ -328,30 +356,45 @@ function finale() {
   sfx.cheer(); driver('076-trophy', 4000); setTask('Workshop closed. Great job!', 'おつかれさま！');
   $('endP').textContent = `You built ${built.length} sentence machines.`;
   $('endList').innerHTML = built.map((b, i) => `<button class="${b.swapped ? 'sw' : ''}" data-i="${i}"></button>`).join('');
-  [...$('endList').children].forEach((el, i) => { el.textContent = (built[i].swapped ? '🔧 ' : '⚙️ ') + built[i].text; el.onclick = () => { const v = cfg.voice; cfg.voice = 'on'; speak(built[i].text); cfg.voice = v; }; });
+  [...$('endList').children].forEach((el, i) => { const b = built[i]; el.textContent = (b.swapped ? '🔧 ' : '⚙️ ') + b.text + (b.ans ? '  →  ' + b.ans : ''); el.onclick = () => { const v = cfg.voice; cfg.voice = 'on'; speak(b.text); if (b.ans) setTimeout(() => speak(b.ans), 1900); cfg.voice = v; }; });
   setTimeout(() => $('end').classList.remove('hide'), 900);
 }
 
-/* ---------- pointer: pull, drag, snap ---------- */
-const lever = { x: 1196, y: 548, pull: 0, drag: false };
+/* ---------- pointer: pull, drag, snap, tap ---------- */
+const lever = { x: 1196, y: 548, pull: 0, drag: false, auto: false };
+const onLever = (x, y) => READY.includes(phase) && Math.abs(x - lever.x) < 85 && y > lever.y - 175 && y < lever.y + 85;
 function toD(e) { const r = cv.getBoundingClientRect(); return [(e.clientX - r.left - OX) / K, (e.clientY - r.top - OY) / K]; }
 let ptr = [DW / 2, 300];
 function hit(p, x, y) { return Math.abs(x - p.x) < p.w / 2 + 6 && Math.abs(y - p.y) < p.h / 2 + 8; }
+const cabBox = () => M && { x: M.shown + M.total + GAP, y: BASE - 26 - 196, w: CAB, h: 196 };
+const blobAt = () => A && { x: BLOBX, y: ANSY + 30 - 70 + (1 - easeOut(A.up)) * 260, r: 66 };
+const easeOut = t => 1 - Math.pow(1 - clamp(t, 0, 1), 3);
+const draggable = p => (phase === 'build' && p.state === 'free') || (phase === 'swap' && p.state === 'free' && p.rig !== 'ans') || (phase === 'answer' && p.state === 'free' && p.rig === 'ans');
 cv.addEventListener('pointerdown', e => {
   audio(); const [x, y] = toD(e); ptr = [x, y];
-  if ((phase === 'swap' || phase === 'lever') && Math.hypot(x - lever.x, y - (lever.y - 70)) < 70) { lever.drag = true; drag = { lever: true, y0: y }; cv.setPointerCapture(e.pointerId); return; }
+  if (onLever(x, y)) { lever.drag = true; drag = { lever: true, x0: x, y0: y, moved: false }; cv.setPointerCapture(e.pointerId); return; }
   for (let k = parts.length - 1; k >= 0; k--) {
     const p = parts[k];
     if (!hit(p, x, y)) continue;
     if (phase === 'apart' && p.state === 'on') { drag = { p, ox: 0, oy: 0, pull: true, ax: p.x, ay: p.y, x0: x, y0: y }; }
-    else if ((phase === 'build' || phase === 'swap') && (p.state === 'free' || (phase === 'swap' && p.state === 'in' && p.i === M.def.swap.i && false))) { drag = { p, ox: p.x - x, oy: p.y - y }; p.state = 'drag'; parts.splice(k, 1); parts.push(p); sfx.squish(); }
-    else if (phase === 'build' && p.state === 'in') { M.shake = 0.15; }
+    else if (draggable(p)) { drag = { p, ox: p.x - x, oy: p.y - y, x0: x, y0: y, moved: false }; p.state = 'drag'; parts.splice(k, 1); parts.push(p); sfx.squish(); }
+    else if (p.state === 'in' || p.state === 'ans' || (p.state === 'free' && !draggable(p))) { p.sq = 0.4; sfx.squish(); speak(p.text, 0.9); return; } // tap a part: it squishes and says itself
     if (drag) { cv.setPointerCapture(e.pointerId); break; }
   }
+  if (drag) return;
+  const c = cabBox(); if (c && phase !== 'enter' && phase !== 'leave' && x > c.x && x < c.x + c.w && y > c.y && y < c.y + c.h) { M.giggle = 0.7; M.shake = 0.3; sfx.giggle(); setTimeout(() => speak(sentenceOf(M.chunks)), 250); return; }
+  const bl = blobAt(); if (bl && Math.hypot(x - bl.x, y - bl.y) < bl.r) { A.up = Math.min(A.up, 0.9); sfx.squish(); sayAnswer(); }
 });
 cv.addEventListener('pointermove', e => {
-  const [x, y] = toD(e); ptr = [x, y]; if (!drag) return;
-  if (drag.lever) { lever.pull = clamp((y - drag.y0) / 90, 0, 1); if (lever.pull >= 0.95) { lever.drag = false; drag = null; go(); } return; }
+  const [x, y] = toD(e); ptr = [x, y];
+  if (!drag) { // the pointer shows what can be grabbed
+    const over = parts.some(p => hit(p, x, y) && ((phase === 'apart' && p.state === 'on') || draggable(p)));
+    const c = cabBox(), bl = blobAt();
+    cv.style.cursor = onLever(x, y) || over ? 'grab' : (c && x > c.x && x < c.x + c.w && y > c.y && y < c.y + c.h) || (bl && Math.hypot(x - bl.x, y - bl.y) < bl.r) || parts.some(p => hit(p, x, y)) ? 'pointer' : 'default';
+    return;
+  }
+  cv.style.cursor = 'grabbing';
+  if (drag.lever) { const dy = y - drag.y0; if (Math.abs(dy) > 4 || Math.abs(x - drag.x0) > 4) drag.moved = true; lever.pull = clamp(dy / 55, 0, 1); if (lever.pull >= 0.9) { lever.drag = false; drag = null; go(); } return; }
   const p = drag.p;
   if (drag.pull) {
     const dx = x - drag.x0, dy = y - drag.y0, d = Math.hypot(dx, dy);
@@ -360,26 +403,37 @@ cv.addEventListener('pointermove', e => {
     if (d > 150) { // pop!
       p.state = 'free'; p.pullx = p.pully = 0; p.stretch = 0; p.x = x; p.y = y; p.vx = dx * 0.05; p.vy = -6; p.sq = 0.5; sfx.plop(); speak(p.text, 0.9);
       for (let i = 0; i < 10; i++) crumbs.push({ x: socketX(p.i), y: socketY(), vx: (Math.random() - 0.5) * 7, vy: -Math.random() * 7, r: 3 + Math.random() * 4, col: p.col, life: 1 });
-      drag = { p, ox: 0, oy: 0 }; p.state = 'drag'; parts.splice(parts.indexOf(p), 1); parts.push(p);
-      if (parts.every(q => q.state !== 'on')) { /* all off; finish when dropped */ }
+      drag = { p, ox: 0, oy: 0, moved: true }; p.state = 'drag'; parts.splice(parts.indexOf(p), 1); parts.push(p);
     }
     return;
   }
+  if (Math.hypot(x - drag.x0, y - drag.y0) > 6) drag.moved = true;
   const nx = x + drag.ox, ny = y + drag.oy; p.vx = (nx - p.x) * 0.5; p.vy = (ny - p.y) * 0.5; p.x = nx; p.y = ny; p.rot = clamp(p.vx * 0.01, -0.25, 0.25);
 });
 function endDrag(e) {
+  cv.style.cursor = 'default';
   if (!drag) return; const d = drag; drag = null;
-  if (d.lever) { lever.drag = false; if (lever.pull < 0.95) lever.pull = 0; return; }
+  if (d.lever) { lever.drag = false; if (!d.moved || lever.pull >= 0.3) lever.auto = true; return; } // a click, or half a pull, finishes the pull by itself
   const p = d.p;
   if (d.pull) { p.pullx = p.pully = 0; p.stretch = 0; p.sq = 0.35; sfx.squish(); return; }
   p.state = 'free';
+  if (!d.moved) { p.sq = 0.4; speak(p.text, 0.9); return; } // a tap: hear the part
   if (phase === 'apart' && parts.every(q => q.state !== 'on')) { allOff(); return; }
+  if (phase === 'answer' && p.rig === 'ans') { // change the blob's last part
+    const i = A.chunks.length - 1, sx = ansX(i);
+    if (Math.hypot(p.x - sx, p.y - ANSY) < 100 && A && M.def.answer.swap && p.i === i) {
+      const old = parts.find(q => q.rig === 'ans' && q.state === 'ans' && q.i === i);
+      if (old) { old.state = 'free'; old.spare = true; old.restY = ANSY; old.rest = p.rest; old.vy = -9; old.vx = 4; old.sq = 0.4; old.x = sx; old.y = ANSY; }
+      p.state = 'ans'; p.spare = false; p.sq = 0.45; A.chunks[i] = p.text; A.widths[i] = p.w; A.swapped = true; sfx.thunk(); A.up = 0.85; setTimeout(sayAnswer, 300); return;
+    }
+    p.vy = -10; p.vx = -6; p.sq = 0.5; sfx.boing(); return;
+  }
   if (phase !== 'build' && phase !== 'swap') return;
   // which socket is near?
   let best = -1, bd = 1e9; for (let i = 0; i < M.chunks.length; i++) { const dd = Math.hypot(p.x - socketX(i), p.y - socketY()); if (dd < bd) { bd = dd; best = i; } }
   if (bd > 95) return;
-  const occupied = parts.find(q => q.state === 'in' && q.i === best && !q.leaving);
-  if (phase === 'build' && best === p.i && !occupied) { snap(p, best); if (parts.filter(q => !q.spare).every(q => q.state === 'in')) setTimeout(allIn, 450); return; }
+  const occupied = parts.find(q => q.state === 'in' && q.i === best && q.rig !== 'ans');
+  if (phase === 'build' && best === p.i && !occupied) { snap(p, best); if (parts.filter(q => !q.spare && q.rig !== 'ans').every(q => q.state === 'in')) setTimeout(allIn, 450); return; }
   if (phase === 'swap' && p.spare && best === M.def.swap.i) { // swap a spare in, the old part pops out onto the bench
     if (occupied) { occupied.state = 'free'; occupied.spare = true; occupied.x = socketX(best); occupied.y = socketY(); occupied.vy = -9; occupied.vx = 4; occupied.sq = 0.4; occupied.rest = p.rest; sfx.plop(); }
     p.spare = false; snap(p, best); M.chunks[best] = p.text; M.widths[best] = p.w; M.swapUsed = true; setTimeout(() => speak(sentenceOf(M.chunks)), 350); return;
@@ -389,6 +443,7 @@ function endDrag(e) {
   if (!p.spare) { p.tries = (p.tries || 0) + 1; if (p.tries >= 2) p.hint = 2.5; }
 }
 cv.addEventListener('pointerup', endDrag); cv.addEventListener('pointercancel', endDrag);
+addEventListener('keydown', e => { if ((e.key === 'Enter' || e.key === ' ' || e.key === 'ArrowDown') && READY.includes(phase)) { e.preventDefault(); lever.auto = true; } });
 function snap(p, i) { p.state = 'in'; p.i = i; p.sq = 0.45; sfx.thunk(); speak(p.text, 0.9); M.shake = 0.2; for (let k = 0; k < 6; k++) crumbs.push({ x: socketX(i), y: socketY() + PH / 2, vx: (Math.random() - 0.5) * 5, vy: -Math.random() * 4, r: 2 + Math.random() * 3, col: p.col, life: 1 }); }
 
 /* ---------- update ---------- */
@@ -396,20 +451,24 @@ let stepClock = 0;
 function update(dt, t) {
   if (!M) return;
   M.blink = M.blink > 0 ? M.blink - dt : (Math.random() < dt * 0.25 ? 0.15 : 0);
-  M.shake = Math.max(0, M.shake - dt);
+  M.shake = Math.max(0, M.shake - dt); M.giggle = Math.max(0, (M.giggle || 0) - dt);
+  if (lever.auto) { lever.pull = Math.min(1, lever.pull + dt * 6); if (lever.pull >= 1) go(); }
+  if (A) { A.up = A.leaving ? A.up - dt * 1.6 : Math.min(1, A.up + dt * 1.8); A.talk = Math.max(0, A.talk - dt); A.blink = A.blink > 0 ? A.blink - dt : (Math.random() < dt * 0.3 ? 0.14 : 0);
+    const bl = blobAt(); A.eye = [clamp((ptr[0] - bl.x) / 300, -1, 1), clamp((ptr[1] - bl.y) / 300, -1, 1)]; }
   if (phase === 'enter') { M.x += (M.tx - M.x) * Math.min(1, dt * 2.2) + 60 * dt; if (M.x >= M.tx) { M.x = M.tx; arrived(); } M.wheel += dt * 6; }
   if (phase === 'leave') { M.x += (120 + (M.x - M.tx) * 2.2) * dt; M.wheel += dt * 9; if (M.x > DW + 80) nextMachine(); }
   // stop-motion: the machine is photographed 12 times a second
   stepClock += dt; if (stepClock >= 1 / 12) { stepClock = 0; M.shown = M.x; if (phase === 'enter' || phase === 'leave') { sfx.putt(AC ? AC.currentTime : 0); if (Math.random() < 0.6) puffs.push({ x: M.shown + M.total + CAB * 0.3, y: BASE - PH - 120, r: 8 + Math.random() * 6, life: 1, seed: Math.floor(Math.random() * 9) }); } }
   // eyes follow the finger
   const ex = M.shown + M.total + GAP + CAB * 0.5, ey = BASE - 150; M.eye = [clamp((ptr[0] - ex) / 300, -1, 1), clamp((ptr[1] - ey) / 300, -1, 1)];
-  if (lever.pull > 0 && !lever.drag && phase !== 'leave') lever.pull = Math.max(0, lever.pull - dt * 4);
+  if (lever.pull > 0 && !lever.drag && !lever.auto && phase !== 'leave') lever.pull = Math.max(0, lever.pull - dt * 4);
   if (phase === 'leave') lever.pull = Math.max(0, lever.pull - dt * 2);
   for (const p of parts) {
     if (p.state === 'on' || p.state === 'in') { const tx = socketX(p.i) + (p.pullx || 0), ty = socketY() + (p.pully || 0); if (p.state === 'in' && (Math.abs(p.x - tx) > 1 || Math.abs(p.y - ty) > 1) && phase !== 'enter' && phase !== 'leave') { p.x += (tx - p.x) * Math.min(1, dt * 14); p.y += (ty - p.y) * Math.min(1, dt * 14); } else { p.x = tx; p.y = ty; } }
+    else if (p.state === 'ans' && A) { const tx = ansX(p.i), ty = ANSY + (1 - easeOut(A.up)) * 260; p.x += (tx - p.x) * Math.min(1, dt * 12); p.y = ty; }
     else if (p.state === 'free') {
       p.vy += 1500 * dt; p.y += p.vy * dt * 1; p.x += p.vx * dt * 60; p.vx *= Math.pow(0.02, dt);
-      const ry = BENCH - p.h / 2 + 34; if (p.y > ry) { if (p.vy > 300) { p.sq = Math.min(0.6, p.vy / 1600); sfx.squish(); } p.y = ry; p.vy = -p.vy * 0.18; if (Math.abs(p.vy) < 40) p.vy = 0; }
+      const ry = p.restY != null ? p.restY : BENCH - p.h / 2 + 34; if (p.y > ry) { if (p.vy > 300) { p.sq = Math.min(0.6, p.vy / 1600); sfx.squish(); } p.y = ry; p.vy = -p.vy * 0.18; if (Math.abs(p.vy) < 40) p.vy = 0; }
       if (p.rest != null && p.y >= ry - 1) p.x += (p.rest - p.x) * Math.min(1, dt * 3);
       p.x = clamp(p.x, p.w / 2 + 6, DW - p.w / 2 - 6); p.rot *= Math.pow(0.01, dt);
     }
@@ -437,9 +496,10 @@ function draw(t) {
   cx.setTransform(DPR * K, 0, 0, DPR * K, DPR * OX, DPR * OY);
   const b = Math.floor(t * 8) % 3; // clay "boil": three hand-made frames
   if (M) drawMachine(b, t);
-  if (phase === 'swap' || phase === 'lever' || phase === 'leave') drawLever(b, t);
+  if (READY.includes(phase) || phase === 'leave') drawLever(b, t);
+  if (A) drawBlob(b, t);
   // loose parts (bench shadows first)
-  for (const p of parts) if (p.state !== 'on' && p.state !== 'in') { cx.fillStyle = 'rgba(30,15,5,.3)'; const sh = clamp(1 - (BENCH + 34 - p.y - p.h / 2) / 300, 0.3, 1); cx.beginPath(); cx.ellipse(p.x, BENCH + 36, p.w * 0.48 * sh, 9 * sh, 0, 0, 7); cx.fill(); }
+  for (const p of parts) if (p.state === 'free' || p.state === 'drag') { cx.fillStyle = 'rgba(30,15,5,.3)'; const sh = clamp(1 - (BENCH + 34 - p.y - p.h / 2) / 300, 0.3, 1); cx.beginPath(); cx.ellipse(p.x, (p.restY != null ? p.restY + p.h / 2 + 2 : BENCH + 36), p.w * 0.48 * sh, 9 * sh, 0, 0, 7); cx.fill(); }
   for (const p of parts) if (p.state === 'free' || p.state === 'drag') drawPart(p, b, t);
   for (const c of crumbs) { cx.globalAlpha = Math.min(1, c.life * 2); spr(clayBall(4, c.col, 3, b), c.x - c.r, c.y - c.r, c.r * 2, c.r * 2); } cx.globalAlpha = 1;
   // hints
@@ -457,7 +517,7 @@ function draw(t) {
 const GRAIN = mk(256, 256, (g, w, h) => { const r = rng(4); g.fillStyle = '#808080'; g.fillRect(0, 0, w, h); for (let i = 0; i < 5000; i++) { const v = 90 + r() * 76 | 0; g.fillStyle = `rgba(${v},${v},${v},.6)`; g.fillRect(r() * w, r() * h, 1 + r() * 1.5, 1 + r() * 1.5); } });
 let grainPat = null;
 function drawPart(p, b, t) {
-  const s = partSprite(p.text, p.w, p.h, p.col, p.seed, b, M ? M.fs : 34), sq = p.sq || 0, wob = Math.sin(t * 30) * sq;
+  const s = partSprite(p.text, p.w, p.h, p.col, p.seed, b, p.fs || (M ? M.fs : 34)), sq = p.sq || 0, wob = Math.sin(t * 30) * sq;
   const sx = 1 + wob * 0.18 + (p.stretch || 0) * 0.06, sy = 1 - wob * 0.18 - (p.stretch || 0) * 0.04;
   cx.save(); cx.translate(p.x, p.y + p.h / 2); cx.rotate(p.rot || 0); cx.scale(sx, sy);
   if (p.state === 'drag') { cx.shadowColor = 'rgba(20,10,5,.35)'; cx.shadowBlur = 24; cx.shadowOffsetY = 18; }
@@ -484,11 +544,11 @@ function drawMachine(b, t) {
   const cy0 = Y - 26 - 196;
   spr(clayRect(36, 54, '#6c5d55', M.seed + 11, b, 10), cabX + CAB * 0.62, cy0 - 40, 36, 54);
   spr(clayRect(CAB, 196, '#8a9aa5', M.seed + 7, b, 44), cabX, cy0, CAB, 196);
-  const eye = (ex, ey, r) => { spr(clayBall(r, '#efe6d6', M.seed + ex | 0, b), ex - r, ey - r, r * 2, r * 2); if (M.blink > 0) { cx.fillStyle = '#8a9aa5'; cx.fillRect(ex - r - 2, ey - r - 2, r * 2 + 4, r * 1.2 + 2); } else { cx.fillStyle = '#1e1612'; cx.beginPath(); cx.arc(ex + M.eye[0] * r * 0.38, ey + M.eye[1] * r * 0.38, r * 0.42, 0, 7); cx.fill(); cx.fillStyle = 'rgba(255,255,255,.8)'; cx.beginPath(); cx.arc(ex + M.eye[0] * r * 0.38 - r * 0.15, ey + M.eye[1] * r * 0.38 - r * 0.15, r * 0.12, 0, 7); cx.fill(); } };
+  const eye = (ex, ey, r) => { if (M.giggle > 0) { cx.strokeStyle = '#1e1612'; cx.lineWidth = 4; cx.lineCap = 'round'; cx.beginPath(); cx.arc(ex, ey + 4, r * 0.55, Math.PI * 1.15, Math.PI * 1.85); cx.stroke(); return; } spr(clayBall(r, '#efe6d6', M.seed + ex | 0, b), ex - r, ey - r, r * 2, r * 2); if (M.blink > 0) { cx.fillStyle = '#8a9aa5'; cx.fillRect(ex - r - 2, ey - r - 2, r * 2 + 4, r * 1.2 + 2); } else { cx.fillStyle = '#1e1612'; cx.beginPath(); cx.arc(ex + M.eye[0] * r * 0.38, ey + M.eye[1] * r * 0.38, r * 0.42, 0, 7); cx.fill(); cx.fillStyle = 'rgba(255,255,255,.8)'; cx.beginPath(); cx.arc(ex + M.eye[0] * r * 0.38 - r * 0.15, ey + M.eye[1] * r * 0.38 - r * 0.15, r * 0.12, 0, 7); cx.fill(); } };
   eye(cabX + CAB * 0.33, cy0 + 70, 31); eye(cabX + CAB * 0.72, cy0 + 75, 26);
   spr(clayBall(9, '#b5654f', M.seed + 21, b), cabX + CAB * 0.52 - 10, cy0 + 106, 20, 20);
   cx.strokeStyle = '#3b2a22'; cx.lineWidth = 3.5; cx.lineCap = 'round'; cx.beginPath();
-  const happy = phase === 'swap' || phase === 'lever' || phase === 'leave';
+  const happy = READY.includes(phase) || phase === 'leave' || M.giggle > 0;
   if (happy) { cx.arc(cabX + CAB * 0.52, cy0 + 128, 18, 0.2, Math.PI - 0.2); } else { cx.moveTo(cabX + CAB * 0.38, cy0 + 146); cx.quadraticCurveTo(cabX + CAB * 0.52, cy0 + 142 + (phase === 'build' ? 4 : 0), cabX + CAB * 0.66, cy0 + 144); }
   cx.stroke();
   // pulled parts: a stretchy clay string back to the socket
@@ -497,11 +557,33 @@ function drawMachine(b, t) {
   cx.restore();
   for (const p of puffs) { cx.globalAlpha = p.life * 0.85; spr(clayBall(12, '#a7a19a', p.seed, b), p.x - p.r, p.y - p.r, p.r * 2, p.r * 2); } cx.globalAlpha = 1;
 }
+function drawBlob(b, t) {
+  const bl = blobAt(); if (!bl || A.up <= 0) return; const r = bl.r, x = bl.x, y = bl.y, sq = A.talk > 0 ? Math.sin(t * 16) * 0.04 : Math.sin(t * 2.4) * 0.02;
+  cx.save(); cx.translate(x, y + r); cx.scale(1 + sq, 1 - sq); cx.translate(-x, -(y + r));
+  spr(clayRect(r * 2, r * 2.05, A.col, A.seed, b, r * 0.95), x - r, y - r, r * 2, r * 2.05);
+  // little arms holding the answer rail (one waves goodbye)
+  const wave = A.leaving ? Math.sin(t * 14) * 18 : 0;
+  spr(clayBall(13, A.col, A.seed + 2, b), x + r - 16, y + r * 0.55 - wave, 26, 26); spr(clayBall(13, A.col, A.seed + 3, b), x - r - 8, y + r * 0.45, 26, 26);
+  // eyes and mouth
+  const e1 = [x - r * 0.33, y - r * 0.18], e2 = [x + r * 0.3, y - r * 0.22];
+  for (const [ex, ey, er] of [[...e1, 17], [...e2, 15]]) { spr(clayBall(er, '#efe6d6', A.seed + er, b), ex - er, ey - er, er * 2, er * 2);
+    if (A.blink > 0) { cx.fillStyle = A.col; cx.fillRect(ex - er - 2, ey - er - 2, er * 2 + 4, er * 1.2); } else { cx.fillStyle = '#1e1612'; cx.beginPath(); cx.arc(ex + A.eye[0] * er * 0.38, ey + A.eye[1] * er * 0.38, er * 0.45, 0, 7); cx.fill(); } }
+  cx.fillStyle = '#3b2a22';
+  if (A.talk > 0) { const o = 6 + Math.abs(Math.sin(t * 14)) * 10; cx.beginPath(); cx.ellipse(x, y + r * 0.32, 12, o, 0, 0, 7); cx.fill(); }
+  else { cx.strokeStyle = '#3b2a22'; cx.lineWidth = 3.5; cx.lineCap = 'round'; cx.beginPath(); cx.arc(x, y + r * 0.22, 14, 0.25, Math.PI - 0.25); cx.stroke(); }
+  cx.restore();
+  // the answer rail it carries
+  const last = ansX(A.chunks.length - 1) + A.widths[A.widths.length - 1] / 2, yy = ANSY + (1 - easeOut(A.up)) * 260 + 40;
+  spr(clayRect(last - ANSX0 + 40, 16, '#5e4a3d', A.seed + 9, b, 8), ANSX0 - 20, yy, last - ANSX0 + 40, 16);
+  for (const p of parts) if (p.state === 'ans') drawPart(p, b, t);
+  if (phase === 'answer' && M.def.answer.swap && !A.swapped) { const i = A.chunks.length - 1, sx = ansX(i); cx.strokeStyle = `rgba(255,236,170,${0.45 + 0.35 * Math.sin(t * 6)})`; cx.lineWidth = 4; cx.setLineDash([9, 9]); roundRect(sx - A.widths[i] / 2 - 6, ANSY - 46, A.widths[i] + 12, 92, 22); cx.stroke(); cx.setLineDash([]); }
+}
 function drawLever(b, t) {
   const x = lever.x, y = lever.y, a = -0.6 + lever.pull * 1.2;
   spr(clayRect(90, 40, '#6c5d55', 71, b, 14), x - 45, y + 20, 90, 40);
   cx.save(); cx.translate(x, y + 30); cx.rotate(a); spr(clayRect(20, 110, '#8a7362', 72, b, 9), -10, -110, 20, 110); spr(clayBall(26, '#b5654f', 73, b), -26, -136, 52, 52); cx.restore();
-  if (lever.pull < 0.1 && phase !== 'leave') { const k = (t * 1.3) % 1; cx.globalAlpha = 1 - k; cx.font = '700 40px Fredoka'; cx.textAlign = 'center'; cx.fillText('👇', x + 60, y - 70 + k * 50); cx.globalAlpha = 1; cx.font = '700 20px Fredoka'; cx.fillStyle = '#f3e6cc'; cx.fillText('GO!', x, y + 84); }
+  if (lever.pull < 0.1 && phase !== 'leave') { const k = (t * 1.3) % 1; cx.globalAlpha = 1 - k; cx.font = '700 40px Fredoka'; cx.textAlign = 'center'; cx.fillText('👇', x + 60, y - 70 + k * 50); cx.globalAlpha = 1; }
+  cx.font = '700 18px Fredoka'; cx.textAlign = 'center'; cx.fillStyle = 'rgba(46,31,23,.8)'; cx.fillText('GO!', x, y + 48);
 }
 function roundRect(x, y, w, h, r) { cx.beginPath(); cx.moveTo(x + r, y); cx.arcTo(x + w, y, x + w, y + h, r); cx.arcTo(x + w, y + h, x, y + h, r); cx.arcTo(x, y + h, x, y, r); cx.arcTo(x, y, x + w, y, r); cx.closePath(); }
 

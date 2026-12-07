@@ -10,7 +10,7 @@ import { voiceRow } from "../src/arcade/lib/pronounce";
 import { vkey } from "../src/arcade/lib/voicepack";
 import { DATA, unitContent, unitsOf } from "../src/arcade/lib/core";
 import { KEY_SENTENCES } from "../src/arcade/data/keySentences";
-import { chunkSentence } from "../src/arcade/lib/pillowData";
+import { chunkSentence, sentMachineAll, type SMItem } from "../src/arcade/lib/pillowData";
 
 const OUT = process.argv[2] || "voice-lines-dec8.tsv";
 const INDEX = "public/voice/index.json";
@@ -32,18 +32,19 @@ for (const G of DATA as any[]) for (const u of G.units) { if (u.id === "mix" || 
 
 /* ---------- 🔧 Sentence Machine ---------- */
 const sentenceOf = (ch: string[]) => { let s = ch.join(" ").replace(/\s+([?.!,])/g, "$1"); s = s[0]!.toUpperCase() + s.slice(1); return /[?.!]$/.test(s) ? s : s + "."; };
-const BUILTIN = grab("public/sentmachine/index.html", "BUILTIN") as { chunks: string[]; swap?: { i: number; opts: string[] } }[];
-for (const b of BUILTIN) {
-  add("sentmachine", ...b.chunks, sentenceOf(b.chunks));
-  if (b.swap) for (const o of b.swap.opts) { const c = b.chunks.slice(); c[b.swap.i] = o; add("sentmachine", o, sentenceOf(c)); }
-}
-// what the Fun Zone sends: grade sentences (key sentences + unit sentences), filtered like gameSentences, chunked like Snowball
-const fit = (s: string) => { s = String(s || "").replace(/[‘’]/g, "'").replace(/\s+/g, " ").trim(); const n = s.split(" ").length;
-  return s && !/_{2,}|\(|\)|\//.test(s) && /^[A-Za-z]/.test(s) && n >= 3 && n <= 9 && (s.match(/[.!?](\s|$)/g) || []).length <= 1 ? s : ""; };
+const BUILTIN = grab("public/sentmachine/index.html", "BUILTIN") as SMItem[];
+/** every line one machine can say: its chunks, the sentence, each spare part and the sentence with it, and the same for its answer */
+const machineLines = (pack: string, b: SMItem) => {
+  add(pack, ...b.chunks, sentenceOf(b.chunks));
+  if (b.swap) for (const o of b.swap.opts) { const c = b.chunks.slice(); c[b.swap.i] = o; add(pack, o, sentenceOf(c)); }
+  if (b.answer) { const a = b.answer; add(pack, ...a.chunks, sentenceOf(a.chunks)); if (a.swap) for (const o of a.swap.opts) { const c = a.chunks.slice(); c[a.swap.i] = o; add(pack, o, sentenceOf(c)); } }
+};
+for (const b of BUILTIN) machineLines("sentmachine", b);
+// what the Fun Zone sends (smSentsFor in funzone.tsx: unit sentences + key sentences in order, for the whole grade and for each unit)
 for (const G of DATA as any[]) {
-  const sents: string[] = Object.keys(KEY_SENTENCES).filter(k => k.startsWith(G.id + "/")).flatMap(k => (KEY_SENTENCES as any)[k]);
-  for (const u of unitsOf(G.id) as any[]) { if (u.id === "mix" || u.review) continue; try { sents.push(...(unitContent(G.id, u).sents || [])); } catch { /* ignore */ } }
-  for (const s0 of sents) { const s = fit(s0); if (!s) continue; const ch = chunkSentence(s); if (ch.length < 2 || ch.length > 6) continue; add("sentmachine-hub", ...ch, sentenceOf(ch)); }
+  const us = (unitsOf(G.id) as any[]).filter(u => u.id !== "mix" && !u.review);
+  const listOf = (list: any[]) => list.flatMap((u: any) => { let a: string[] = []; try { a = (unitContent(G.id, u).sents || []).slice(); } catch { /* ignore */ } return a.concat((KEY_SENTENCES as any)[G.id + "/" + u.id] || []); });
+  for (const list of [listOf(us), ...us.map(u => listOf([u]))]) for (const b of sentMachineAll(list)) machineLines("sentmachine-hub", b);
 }
 
 const seen = new Set<string>(); const rows: string[] = []; let skipped = 0; const per: Record<string, number> = {};

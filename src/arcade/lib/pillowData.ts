@@ -65,3 +65,82 @@ export const surfData = (list: string[]): SurfItem[] => gameSentences(list, 8).m
   .filter(x => /[A-Z]{2,}|-[A-Z]/.test(x.stress.replace(/\bI\b/g, '')));
 /** the frame's hash: #s=<json> (empty when there is too little to play, so the game keeps its own list) */
 export const hashFor = (items: unknown[]): string => (items.length >= 3 ? '#s=' + encodeURIComponent(JSON.stringify(items)) : '');
+
+/* 🔧 Sentence Machine Workshop (8 Dec 2026): each machine is one sentence as chunks. Swaps and answers only come from
+   REAL sentences of the same list, so every swapped sentence is one the textbook already uses (natural English):
+   - a statement's last chunk can be swapped for the last chunk of another sentence that is the same up to it
+     ("I went to | the stadium" ↔ "I went to | the park");
+   - a question gets an answer from the key-sentence template next to it ("What did you eat?" ↔ "I ate ___.") filled
+     with a real sentence of the unit ("I ate fried chicken."); the other real fills are the answer's spare nouns.
+   Deterministic, so the voice script (scripts/voice-dec8-games.ts) can list every line the game can say. */
+export type SMSwap = { i: number; opts: string[] };
+export type SMItem = { chunks: string[]; swap?: SMSwap; answer?: { chunks: string[]; swap?: SMSwap } };
+const smNorm = (s: string) => String(s || '').replace(/[‘’]/g, "'").replace(/\s+/g, ' ').trim();
+const smOk = (s: string) => { const n = s.split(' ').length; return !!s && !/_{2,}|\(|\)|\//.test(s) && /^[A-Za-z]/.test(s) && n >= 3 && n <= 9 && (s.match(/[.!?](\s|$)/g) || []).length <= 1; };
+const smKey = (s: string) => s.toLowerCase().replace(/[^a-z' ]/g, '').trim();
+const smEnd = (c: string) => c.replace(/[.!]$/, '');
+const SM_STOP = new Set(['what', 'where', 'when', 'who', 'which', 'do', 'does', 'did', 'you', 'your', 'i', 'is', 'are', 'am', 'was', 'were', 'the', 'a', 'an', 'to', 'it', 'my', 'me', 's', 'm', 'in', 'on', 'at', 'of', 'for', 'and']);
+const SM_PAST: Record<string, string> = { ate: 'eat', went: 'go', saw: 'see', had: 'have', made: 'make', bought: 'buy', got: 'get', took: 'take', wrote: 'write', read: 'read', met: 'meet', sang: 'sing', swam: 'swim', ran: 'run', drank: 'drink', came: 'come', gave: 'give', felt: 'feel', found: 'find', played: 'play', enjoyed: 'enjoy', visited: 'visit', watched: 'watch', stayed: 'stay', liked: 'like', wanted: 'want', studied: 'study', 'it\'s': 'it', "i'm": 'i', "what's": 'what', "where's": 'where' };
+const smWords = (s: string) => s.toLowerCase().replace(/[^a-z' ]/g, ' ').split(/\s+/).map(w => SM_PAST[w] || w).flatMap(w => w.split("'")).filter(w => w && !SM_STOP.has(w));
+const SM_KIND: Record<string, RegExp> = {
+  sport: /\b(soccer|baseball|basketball|tennis|volleyball|badminton|swimming|dancing|rugby|judo|kendo|karate|sumo|skiing|skating|softball|dodgeball|table tennis|track and field|golf|running|cycling|surfing|gymnastics|wheelchair)\b/i,
+  color: /\b(red|blue|green|yellow|pink|purple|orange|black|white|brown|gray|grey|gold|silver)\b/i,
+  colour: /\b(red|blue|green|yellow|pink|purple|orange|black|white|brown|gray|grey|gold|silver)\b/i,
+  season: /\b(spring|summer|fall|autumn|winter)\b/i,
+  subject: /\b(English|Japanese|math|science|music|P\.?E\.?|art|social studies|home economics|calligraphy|history|moral education)\b/i };
+const SM_LEAN = new Set(['to', 'a', 'an', 'the', 'at', 'in', 'on', 'for', 'with', 'my', 'your', 'his', 'her', 'our', 'some']);
+/** head words → chunks, tail = one swappable chunk; little words at the end of the head lean on the tail ("to | the park" → "to the park") */
+function smSplit(head: string[], tail: string): string[] {
+  const h = head.slice(); let t = tail;
+  while (h.length > 1 && SM_LEAN.has(h[h.length - 1]!.toLowerCase())) t = h.pop() + ' ' + t;
+  const hc = h.length <= 3 ? h : chunkSentence(h.join(' ') + '.').map(smEnd);
+  return [...hc, t];
+}
+export function sentMachineAll(list: string[]): SMItem[] {
+  const L = list.map(smNorm).filter(Boolean);
+  const concrete: string[] = []; const seen = new Set<string>();
+  for (const s of L) if (smOk(s) && !seen.has(smKey(s))) { seen.add(smKey(s)); concrete.push(s); }
+  const words = (s: string) => s.replace(/[.!]$/, '').split(' ');
+  const statements = concrete.filter(c => !/\?$/.test(c));
+  const out: SMItem[] = [];
+  for (const s of concrete) {
+    const w = words(s); let item: SMItem | null = null;
+    if (!/\?$/.test(s)) { // statement: siblings with the same opening (2+ words) and a short different ending
+      let best = 0, sibs: string[][] = [];
+      for (const o of statements) { if (o === s) continue; const ow = words(o); let k = 0; while (k < w.length && k < ow.length && w[k]!.toLowerCase() === ow[k]!.toLowerCase()) k++;
+        if (k >= 2 && w.length - k >= 1 && w.length - k <= 4 && ow.length - k >= 1 && ow.length - k <= 4) { if (k > best) { best = k; sibs = []; } if (k === best) sibs.push(ow); } }
+      if (best) {
+        const ch = smSplit(w.slice(0, best), w.slice(best).join(' '));
+        const lean = ch[ch.length - 1]!.split(' ').length - (w.length - best); // little words moved into the tail
+        const opts = sibs.map(ow => ow.slice(best - lean).join(' ')).filter((o, k, a) => o.toLowerCase() !== ch[ch.length - 1]!.toLowerCase() && a.findIndex(x => x.toLowerCase() === o.toLowerCase()) === k).slice(0, 3);
+        if (ch.length >= 2 && ch.length <= 6) { item = { chunks: ch }; if (opts.length) item.swap = { i: ch.length - 1, opts }; }
+      }
+    } else if (!/^(why|how)\b/i.test(s)) { // question: a one-blank template next to it that shares a real word, filled by the unit's real sentences
+      const at = L.indexOf(s), qw = smWords(s);
+      const near = [L[at - 1], L[at + 1], L[at - 2], L[at + 2]].filter((t): t is string => !!t && /_{2,}/.test(t) && !/\?\s*$/.test(t) && (t.match(/_{2,}/g) || []).length === 1 && smWords(t).some(x => qw.includes(x)));
+      for (const t of near) {
+        const [pre, post] = t.split(/_{2,}/) as [string, string];
+        if (!pre.trim() || !/^\s*[.!]?\s*$/.test(post)) continue; // the blank must be the end of the answer
+        const pw = pre.trim().split(' ');
+        const fills = statements.map(c => words(c)).filter(cw => cw.length > pw.length && cw.length - pw.length <= 4 && pw.every((x, k) => x.toLowerCase() === cw[k]!.toLowerCase())).map(cw => cw.slice(pw.length).join(' '))
+          .filter((f, k, a) => a.findIndex(y => y.toLowerCase() === f.toLowerCase()) === k);
+        const cat = Object.keys(SM_KIND).find(k => new RegExp('\\b' + k + '\\b', 'i').test(s)); // "What sport…?" keeps only sports
+        if (cat) { const ok = fills.filter(f => SM_KIND[cat]!.test(f)); fills.splice(0, fills.length, ...ok); }
+        if (!fills.length) continue;
+        const ach = smSplit(pw, fills[0]!), lean = ach[ach.length - 1]!.split(' ').length - fills[0]!.split(' ').length, leanWords = pw.slice(pw.length - lean).join(' ');
+        item = { chunks: chunkSentence(s).map(smEnd), answer: { chunks: ach } };
+        const opts = fills.slice(1, 4).map(f => (leanWords ? leanWords + ' ' : '') + f);
+        if (opts.length) item.answer!.swap = { i: ach.length - 1, opts };
+        break;
+      }
+    }
+    if (!item) { const ch = chunkSentence(s).map(smEnd); if (ch.length >= 2 && ch.length <= 6) item = { chunks: ch }; }
+    if (item) out.push(item);
+  }
+  return out;
+}
+/** the game's list: questions with an answer and sentences with spare parts first, a new mix each game */
+export const sentMachineData = (list: string[], max = 6, seed = Math.random): SMItem[] => {
+  const all = sentMachineAll(list).map(x => ({ x, r: seed() + (x.answer ? -0.6 : 0) + (x.swap ? -0.3 : 0) }));
+  return all.sort((a, b) => a.r - b.r).slice(0, max).map(a => a.x);
+};

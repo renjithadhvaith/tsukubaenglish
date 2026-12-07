@@ -5,7 +5,7 @@ import { describe, it, expect } from 'vitest';
 import { readFileSync, existsSync } from 'node:fs';
 import { FUN_GAMES, FZ_INFO } from '../funzone';
 import { OWN_MUSIC } from '../gamemusic';
-import { snowballData } from '../../lib/pillowData';
+import { snowballData, sentMachineAll } from '../../lib/pillowData';
 
 const DIR = 'public/sentmachine/';
 describe('Sentence Machine Workshop', () => {
@@ -24,5 +24,16 @@ describe('Sentence Machine Workshop', () => {
     const d = snowballData(['I want to go to Kyoto.', 'She can play the piano.', 'What do you want to be?']);
     expect(d.length).toBeGreaterThan(0);
     for (const x of d) { expect(x.chunks.length).toBeGreaterThanOrEqual(2); expect(x.chunks.length).toBeLessThanOrEqual(6); }
+  });
+  it('questions get a real answer from the list, swaps only use real sentences', () => {
+    const d = sentMachineAll(['I went to the stadium.', 'I ate fried chicken.', 'I ate a hamburger.', 'I ate ___.', 'What did you eat?', "I'm ___.", "What's your name?", 'I like soccer.', 'I like apples.', 'I like ___.', 'What sport do you like?']);
+    const eat = d.find(x => x.chunks.join(' ') === 'What did you eat?');
+    expect(eat?.answer?.chunks).toEqual(['I', 'ate', 'fried chicken']);
+    expect(eat?.answer?.swap?.opts).toEqual(['a hamburger']);
+    expect(d.find(x => x.chunks[0] === "What's")?.answer).toBeUndefined(); // no shared word with "I'm ___."
+    const sport = d.find(x => /sport/.test(x.chunks.join(' ')));
+    expect(sport?.answer?.chunks.join(' ')).toBe('I like soccer');
+    expect(sport?.answer?.swap).toBeUndefined(); // "apples" is not a sport
+    expect(d.find(x => x.chunks.join(' ') === 'I ate fried chicken')?.swap?.opts).toEqual(['a hamburger']);
   });
 });

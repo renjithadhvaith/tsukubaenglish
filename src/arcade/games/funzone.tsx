@@ -7,7 +7,7 @@ import { lazy, Suspense, useEffect, useMemo, useRef, useState } from 'react';
 import type { GameCtx } from './types';
 import { DATA, unitContent, store, unitsOf, unitLabel, lockIdFor } from '../lib/core';
 import { KEY_SENTENCES } from '../data/keySentences';
-import { hashFor, snowballData, surfData } from '../lib/pillowData';
+import { hashFor, snowballData, surfData, sentMachineData } from '../lib/pillowData';
 import { esQuizFor, type EsQ } from '../data/esQuiz';
 import { picQuestion, meaningQuestion } from '../data/quizFix';
 import { refreshCustom, customVersion, onCustomChange } from '../lib/quizbank';
@@ -62,6 +62,8 @@ function FramedGame({ title, dir, bg, emoji, hash = '' }: { title: string; dir: 
   const box = useRef<HTMLDivElement>(null);
   const [phone] = useState(() => { try { return window.matchMedia(FRAME_PHONE_Q).matches; } catch { return false; } });
   const [max, setMax] = useState(false);
+  const [fs, setFs] = useState(false);
+  useEffect(() => { const on = () => setFs(!!document.fullscreenElement && document.fullscreenElement === box.current); document.addEventListener('fullscreenchange', on); return () => document.removeEventListener('fullscreenchange', on); }, []);
   const src = ((import.meta as any).env?.BASE_URL || '/') + dir + '/index.html?embed=1' + hash;
   const goFull = () => {
     try {
@@ -89,14 +91,18 @@ function FramedGame({ title, dir, bg, emoji, hash = '' }: { title: string; dir: 
     </button>;
   }
   const fixed = phone && max;
-  return <div className="fz-wt" ref={box} style={fixed
+  /* 8 Dec 2026: the ⛶ button sits under the frame, not on top of the game (it covered games' own corner buttons);
+     in browser full screen a small ✕ in the top-left corner leaves it */
+  return <><div className="fz-wt" ref={box} style={fixed
     ? { position: 'fixed', inset: 0, zIndex: 9999, background: bg, width: '100vw', height: '100dvh' }
     : { position: 'relative', width: '100%', aspectRatio: '16 / 10', maxHeight: '82vh', borderRadius: 14, overflow: 'hidden', background: bg }}>
     <iframe key={src} title={title} src={src} allow="autoplay; fullscreen; microphone" style={{ border: 0, width: '100%', height: '100%', display: 'block', touchAction: 'none' }} />
     {fixed
       ? <button className="u-btn" onClick={close} style={{ position: 'absolute', left: 8, bottom: 8, padding: '4px 10px', opacity: 0.8 }} aria-label="Close">✕</button>
-      : <button className="u-btn" onClick={goFull} style={{ position: 'absolute', right: 10, bottom: 10 }} aria-label="Full screen">⛶ Full screen</button>}
-  </div>;
+      : fs && <button onClick={goFull} aria-label="Leave full screen" style={{ position: 'absolute', left: 6, top: 6, width: 34, height: 34, borderRadius: '50%', border: 0, background: 'rgba(0,0,0,.35)', color: '#fff', fontSize: 16, lineHeight: '34px', cursor: 'pointer', opacity: 0.7 }}>✕</button>}
+  </div>
+  {!fixed && <div style={{ display: 'flex', justifyContent: 'flex-end', marginTop: 6 }}><button className="u-btn" onClick={goFull} aria-label="Full screen">⛶ Full screen</button></div>}
+  </>;
 }
 const PaperBoatFZ = () => <FramedGame title="Paper Boat River" dir="paperboat" bg="#071226" emoji="⛵" />;
 /* ❄️ / 🌊 play the key sentences of the grade or unit picked in the Fun Zone (lib/pillowData.ts); a new list each run */
@@ -110,7 +116,7 @@ const FirefliesFZ = () => <FramedGame title="Firefly Rice Fields" dir="fireflies
    picked grade's / unit's WORDS (items) in the #s=… hash, short words and phrases only */
 /* 🔧 Sentence Machine Workshop (Dec 2026): clay machines made of the grade's / unit's sentence chunks (same chunks as Snowball) */
 function SentMachineFZ({ sents = [] }: { sents?: string[] }) {
-  const key = sents.join("\n"); const hash = useMemo(() => hashFor(snowballData(key ? key.split("\n") : [])), [key]);
+  const key = sents.join("\n"); const hash = useMemo(() => hashFor(sentMachineData(key ? key.split("\n") : [])), [key]); /* questions bring an answer, some sentences spare parts */
   return <FramedGame title="Sentence Machine Workshop" dir="sentmachine" bg="#3d2c21" emoji="🔧" hash={hash} />;
 }
 function TxRushFZ({ items = [] }: { items?: { w: string }[] }) {
@@ -159,6 +165,13 @@ function allSentsFor(gid: string): string[] {
   const a = gradeSents(gid).slice();
   unitsOf(gid).forEach((u: any) => { if (u.id === 'mix' || u.review) return; try { a.push(...(unitContent(gid, u).sents || [])); } catch { /* ignore */ } });
   return a;
+}
+/** 🔧 Sentence Machine: the unit's (or every unit's) sentences AND key sentences in their order, blanks kept, so a
+    question can find its answer template next to it ("I ate ___." · "What did you eat?"); pillowData filters the rest */
+export function smSentsFor(gid: string, scope: string): string[] {
+  const all = unitsOf(gid).filter((u: any) => u.id !== 'mix' && !u.review);
+  let us = scope === 'grade' ? all : all.filter((u: any) => u.id === scope); if (!us.length) us = all;
+  return us.flatMap((u: any) => { let a: string[] = []; try { a = (unitContent(gid, u).sents || []).slice(); } catch { /* ignore */ } return a.concat(KEY_SENTENCES[gid + '/' + u.id] || []); });
 }
 function unitSentsFor(gid: string, uid: string): string[] {
   const u = unitsOf(gid).find((x: any) => x.id === uid); if (!u || u.id === 'mix' || u.review) return gradeSents(gid);
@@ -1394,7 +1407,7 @@ export function FunZone({ startOpen = false, startGame = null, onClose }: { star
       {G && <><GameMusic game={game!} tab="Fun" /><FzTeacher id={game!} gid={gid} uid="" scope={sc} setScope={setScope} units={fzUnits} /></>}
       <DemoRibbon />
       {!G && <div className="fz-list">{Object.entries(FUN_GAMES).map(([id, x]) => <button key={id} className="fz-pick" onClick={() => { setGame(id); setResult(null); setRunKey(k => k + 1); }}><span className="fz-emo">{x.emoji}</span><b>{x.name}</b><span className="u-small">{x.desc}</span><span className="u-small" lang="ja">{FUN_JA[id]}</span><span className="u-small">🏆 best: {bestOf(id, gid)[0] ? `${bestOf(id, gid)[0].score} (${bestOf(id, gid)[0].name})` : '—'}</span></button>)}</div>}
-      {G && !result && (bank.ok ? <G.C key={runKey} hooks={hooks} grade={+gid.slice(1)} {...(game === 'keygrab' ? { items: sc === 'grade' ? gradeItems(gid) : unitItemsFor(gid, sc), sents: sc === 'grade' ? gradeSents(gid) : unitSentsFor(gid, sc) } : {})} {...(game === 'txrush' ? { items: sc === 'grade' ? gradeItems(gid) : unitItemsFor(gid, sc) } : {})} {...(game === 'snowball' || game === 'surf' || game === 'moonlight' || game === 'sentmachine' ? { sents: sc === 'grade' ? allSentsFor(gid) : unitSentsFor(gid, sc) } : {})} /> : <p className="u-msg">Not enough words for this grade yet.</p>)}
+      {G && !result && (bank.ok ? <G.C key={runKey} hooks={hooks} grade={+gid.slice(1)} {...(game === 'keygrab' ? { items: sc === 'grade' ? gradeItems(gid) : unitItemsFor(gid, sc), sents: sc === 'grade' ? gradeSents(gid) : unitSentsFor(gid, sc) } : {})} {...(game === 'txrush' ? { items: sc === 'grade' ? gradeItems(gid) : unitItemsFor(gid, sc) } : {})} {...(game === 'sentmachine' ? { sents: smSentsFor(gid, sc) } : {})} {...(game === 'snowball' || game === 'surf' || game === 'moonlight' ? { sents: sc === 'grade' ? allSentsFor(gid) : unitSentsFor(gid, sc) } : {})} /> : <p className="u-msg">Not enough words for this grade yet.</p>)}
       {G && result && <div className="fz-res"><TsunagiCheer stars={result.a ? (result.c / Math.max(1, result.a) >= 0.9 ? 3 : result.c / Math.max(1, result.a) >= 0.7 ? 2 : result.c ? 1 : 0) : 2} /><p className="act-report">🎉 {G.name}: {result.score} points</p><p>Questions: {result.c} / {result.a} correct. <span lang="ja">（正解数）</span></p>{demo && <p className="u-small">🧪 Demo: this score was not saved.</p>}{!result.saved && !demo && <p className="u-small">✍️ No name, so this score was not saved to Best scores. <span lang="ja">名前がないのでベストスコアには残りません。</span></p>}<div className="u-row"><button className="u-btn u-main" onClick={() => { setResult(null); setRunKey(k => k + 1); }}>🔄 Play again</button></div></div>}
       {G && <div className="fz-top"><h3>🏆 Best scores · {G.name} · {(GRADES.find(x => x[0] === gid) || [])[1]}</h3>{top.length ? <ol>{top.map((t, i) => <li key={i}><b>{t.name}</b> {t.score} <span className="u-small">{t.date}</span></li>)}</ol> : <p className="u-small">No scores yet. Be the first!</p>}<p className="u-small">Scores are kept on this device. Signed-in students’ results also go to the teacher’s statistics. <span lang="ja">スコアはこの端末に保存されます。</span></p>{L.teacher && <div className="u-row left"><button className="u-btn" onClick={() => { if (window.confirm('Delete the best scores for this game and grade?')) { store.set(`fun.best.${game}.${gid}`, []); bump(x => x + 1); } }}>🗑️ Clear these scores</button><button className="u-btn" onClick={() => { if (window.confirm('Delete ALL Fun Zone best scores on this device?')) { Object.keys(FUN_GAMES).forEach(g2 => GRADES.forEach(([g3]) => store.set(`fun.best.${g2}.${g3}`, []))); bump(x => x + 1); } }}>🗑️ Clear all Fun Zone scores</button></div>}</div>}
       {G && !demo && <WeekTop3 game={game!} grade={gid} refresh={topV} />}
