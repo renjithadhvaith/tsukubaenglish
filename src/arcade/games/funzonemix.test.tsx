@@ -2,7 +2,7 @@
 /* 🧩 Fun Zone "Mix units": several units' words, sentences and quiz questions together, in every game */
 import { describe, it, expect, vi } from 'vitest';
 import { render, screen, fireEvent } from '@testing-library/react';
-import { mixUnits, itemsForScope, sentsForScope, quizForScope, unitItemsFor, smSentsFor, fzCounts, ScopePicker } from './funzone';
+import { mixUnits, itemsForScope, sentsForScope, quizForScope, unitItemsFor, smSentsFor, fzCounts, ScopePicker, validScope } from './funzone';
 import { unitsOf } from '../lib/core';
 
 const units = (gid: string) => unitsOf(gid).filter((u: any) => u.id !== 'mix' && !u.review).map((u: any) => u.id);
@@ -10,6 +10,17 @@ describe('Fun Zone mixed units', () => {
   it('reads the scope', () => {
     expect(mixUnits('grade')).toBeNull(); expect(mixUnits('u3')).toBeNull();
     expect(mixUnits('mix:u3,u5')).toEqual(['u3', 'u5']); expect(mixUnits('mix:')).toEqual([]);
+  });
+  it('a mix stays open with one unit ticked, and drops locked units', () => {
+    expect(validScope('mix:u3', ['u1', 'u3'])).toBe('mix:u3');
+    expect(validScope('mix:u2,u3', ['u1', 'u3'])).toBe('mix:u3');
+    expect(validScope('mix:u9', ['u1'])).toBe('grade');
+    expect(validScope('mix:', ['u1'])).toBe('mix:');
+    expect(validScope('u3', ['u3'])).toBe('u3'); expect(validScope('u9', ['u3'])).toBe('grade');
+  });
+  it('picker: choosing Mix from one unit ticks that unit', () => {
+    const on = vi.fn(); render(<ScopePicker units={[{ id: 'u1', label: 'Unit 1' }, { id: 'u2', label: 'Unit 2' }]} value="u1" onChange={on} />);
+    fireEvent.change(screen.getAllByRole('combobox').at(-1), { target: { value: '__mix' } }); expect(on).toHaveBeenLastCalledWith('mix:u1');
   });
   it('joins two units without duplicates', () => {
     const [a, b] = units('g7').slice(0, 2);

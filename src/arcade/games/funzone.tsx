@@ -187,6 +187,12 @@ export function itemsForScope(gid: string, sc: string): Item[] { const m = mixUn
 export function sentsForScope(gid: string, sc: string): string[] { const m = mixUnits(sc); return sc === 'grade' ? gradeSents(gid) : m ? [...new Set(m.flatMap(u => unitSentsFor(gid, u)))] : unitSentsFor(gid, sc); }
 function allSentsForScope(gid: string, sc: string): string[] { const m = mixUnits(sc); return sc === 'grade' ? allSentsFor(gid) : m ? [...new Set(m.flatMap(u => unitSentsFor(gid, u)))] : unitSentsFor(gid, sc); }
 export function quizForScope(gid: string, sc: string): EsQ[] { const m = mixUnits(sc); if (sc === 'grade') return esQuizFor(gid); if (!m) return esQuizFor(gid, sc); const seen = new Set<string>(); return m.flatMap(u => esQuizFor(gid, u)).filter(q => { const k = JSON.stringify(q); return !seen.has(k) && (seen.add(k), true); }); }
+/** a saved scope checked against the units this class can see. A mix stays a mix even with one unit ticked (so the chips stay open). */
+export function validScope(scope: string, ids: string[]): string {
+  const m = mixUnits(scope);
+  if (m) { if (!m.length) return 'mix:'; const ok = m.filter(u => ids.includes(u)); return ok.length ? 'mix:' + ok.join(',') : 'grade'; }
+  return scope !== 'grade' && ids.includes(scope) ? scope : 'grade';
+}
 /** how many questions a game can ask: hand-written quiz questions + word questions (each word once before repeats) */
 export function fzCounts(gid: string, uid: string) {
   const w = (l: Item[]) => l.filter(i => i.w.split(' ').length <= 3).length;
@@ -1415,8 +1421,7 @@ export function FunZone({ startOpen = false, startGame = null, onClose }: { star
   const fzUnits = unitsOf(gid).filter((u: any) => u.id !== 'mix' && !u.review && (L.teacher || L.isOpen(lockIdFor(gid, u.id)))).map((u: any) => ({ id: u.id, label: unitLabel(u) + (u.title ? ': ' + u.title : '') }));
   const [scope, setScopeS] = useState<string>(() => store.get<string>('fun.scope.' + gid, 'grade'));
   useEffect(() => { setScopeS(store.get<string>('fun.scope.' + gid, 'grade')); }, [gid]);
-  const sc = (() => { const m = mixUnits(scope); if (m) { const ok = m.filter(u => fzUnits.some(x => x.id === u)); return ok.length > 1 ? 'mix:' + ok.join(',') : ok.length === 1 ? ok[0]! : scope === 'mix:' ? 'mix:' : 'grade'; }
-    return scope !== 'grade' && fzUnits.some(u => u.id === scope) ? scope : 'grade'; })(); /* only units open to this class count */
+  const sc = validScope(scope, fzUnits.map(u => u.id)); /* only units open to this class count */
   const dsc = sc === 'mix:' ? 'grade' : sc; /* nothing ticked yet = whole grade */
   const setScope = (v: string) => { setScopeS(v); store.set('fun.scope.' + gid, v); setResult(null); setRunKey(k => k + 1); };
   useEffect(() => { if (grades.length && !grades.some(x => x[0] === gid)) setGid(grades[0][0]); }, [grades.length]); // eslint-disable-line react-hooks/exhaustive-deps
