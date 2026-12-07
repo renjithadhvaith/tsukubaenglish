@@ -251,6 +251,7 @@ export function buildReachableRegistry(L0: LockSnapshot | null | undefined, pv =
     });
     /* 🎮 27 Nov 2026: every Fun Zone game by name (Monkey Escape, Lily Leap…), opening that game directly */
     for (const g of [
+      { id: 'claymuseum', name: 'Night at the Clay Museum', icon: '🖼️', kw: 'ねんど 粘土 クレイ 美術館 博物館 絵 名画 アライグマ 前置詞 場所 on under in behind in front of next to between where is it museum painting art van gogh hokusai monet mona lisa' },
       { id: 'clayk', name: 'Clay Kitchen: Order Up!', icon: '🍔', kw: 'ねんど 粘土 クレイ キッチン レストラン 注文 食べ物 飲み物 food order diner i\'d like can i have how much yen clay kitchen' },
       { id: 'sentmachine', name: 'Sentence Machine Workshop', icon: '🔧', kw: 'ねんど 粘土 クレイ マシン 機械 工房 語順 ならべかえ 並べ替え word order sentence chunks clay machine workshop build' },
       { id: 'txrush', name: 'Tsukuba Express Rush', icon: '🚆', kw: 'つくばエクスプレス TX 電車 でんしゃ 線路 秋葉原 音読 読む reading aloud read out loud voice microphone マイク train race readrash' },

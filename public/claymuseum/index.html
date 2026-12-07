@@ -1,0 +1,550 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
+<title>Night at the Clay Museum</title>
+<meta name="claude:search" content="A claymation night-museum game for English prepositions: a cheeky clay raccoon has stolen pieces of famous paintings (Hokusai, Van Gogh, Vermeer, Leonardo, Monet) and hidden them in sacks on, under, in, behind, in front of, next to and between things. Listen to the clue, find the right sack and put the piece back so the painting comes alive.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Zen+Maru+Gothic:wght@700&display=swap" rel="stylesheet">
+<style>
+/* VOICE: a quiet, magical night in a clay museum; cosy, a little mysterious, never scary
+   IDEA: famous paintings remade in plasticine; a clay raccoon steals one piece of each and hides it
+   PICTURE: the painted gallery hall (Google Flow) at night, one masterpiece on the lit wall, clay props on the floor
+   COLOUR: deep teal, plum, mustard, brown; warm gold frame; moonlight blue
+   TYPE: Fredoka pressed into clay; Zen Maru Gothic for Japanese */
+:root{--ink:#2b2030;--paper:#efe3cc;--plum:#7a4b6e;--gold:#d2a64a;--teal:#2f6f73}
+*{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
+html,body{width:100%;height:100%;overflow:hidden;background:#0d0f18;color:var(--ink);font-family:Fredoka,ui-rounded,"Hiragino Maru Gothic ProN",system-ui,sans-serif;user-select:none;-webkit-user-select:none}
+canvas#c{position:fixed;inset:0;width:100vw;height:100dvh;display:block;touch-action:none}
+.ja{font-family:"Zen Maru Gothic","Hiragino Maru Gothic ProN",sans-serif;font-weight:700}
+.hide{display:none!important}
+button{font:inherit;color:inherit;border:0;cursor:pointer}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+#hud{position:fixed;inset:0;pointer-events:none;z-index:5}
+.clay{background:#ece0c8;border-radius:22px 26px 20px 24px;box-shadow:inset -4px -6px 0 rgba(90,60,70,.18),inset 4px 4px 0 rgba(255,250,235,.55),0 8px 0 rgba(30,20,30,.3),0 14px 24px rgba(5,5,15,.45)}
+#task{position:absolute;left:50%;top:max(10px,env(safe-area-inset-top));transform:translateX(-50%) rotate(-1deg);padding:8px 24px 10px;text-align:center;max-width:62vw;pointer-events:auto;cursor:pointer}
+#task b{display:block;font-size:clamp(19px,2.7vw,32px);line-height:1.1}
+#task b em{font-style:normal;color:#b0436a;text-decoration:underline wavy rgba(176,67,106,.45) 2px;text-underline-offset:5px}
+#task span{font-size:clamp(12px,1.4vw,15px);opacity:.75}
+#task.pop{animation:wob .5s}
+@keyframes wob{30%{transform:translateX(-50%) rotate(2deg) scale(1.08)}60%{transform:translateX(-50%) rotate(-2deg) scale(.97)}}
+#count{position:absolute;right:max(14px,env(safe-area-inset-right));top:max(10px,env(safe-area-inset-top));padding:8px 14px;font-weight:700;font-size:clamp(15px,1.8vw,20px)}
+.ctl{position:absolute;top:calc(max(10px,env(safe-area-inset-top)) + 58px);display:flex;gap:10px;pointer-events:auto}
+#ctlL{right:calc(max(12px,env(safe-area-inset-right)) + 64px)}#ctlR{right:max(12px,env(safe-area-inset-right))}
+.round{width:50px;height:50px;border-radius:50% 46% 52% 48%;display:grid;place-items:center;font-size:22px;transition:transform .12s}
+.round:active{transform:translateY(4px) scale(.95)}
+.round:focus-visible,.big:focus-visible,.opt:focus-visible{outline:3px solid var(--gold);outline-offset:3px}
+#plaque{position:absolute;left:50%;bottom:max(10px,env(safe-area-inset-bottom));transform:translateX(-50%);padding:6px 18px;font-size:clamp(13px,1.6vw,17px);opacity:0;transition:opacity .5s;background:#d9b866;border-radius:10px 12px 9px 11px;font-weight:700;color:#3a2a10}
+#plaque.on{opacity:1}
+.ov{position:fixed;inset:0;z-index:20;display:grid;place-items:center;padding:20px;background:radial-gradient(ellipse at 50% 50%,rgba(10,10,25,.2),rgba(5,5,15,.78))}
+.sheet{width:min(600px,94vw);max-height:92dvh;overflow:auto;padding:clamp(18px,3vh,30px) clamp(18px,3vw,32px);text-align:center;border-radius:34px 30px 36px 28px}
+.sheet h1{font-size:clamp(28px,4.6vw,46px);line-height:1.04;color:#3b2440;text-wrap:balance}
+.sheet h1 em{font-style:normal;color:var(--plum)}
+.sheet p{font-size:clamp(15px,1.8vw,18px);margin:8px 0}
+.sheet .ja{color:#6b5560;font-size:.92em}
+.steps{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin:14px 0}
+.steps div{background:#f6eedd;border-radius:18px 14px 20px 16px;padding:10px 8px;font-size:14px;line-height:1.25;box-shadow:inset -2px -3px 0 rgba(90,60,40,.12)}
+.steps b{display:block;font-size:26px}
+.levels{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin-top:12px}
+.lv{background:#f6eedd;border-radius:20px 16px 22px 18px;padding:10px 10px 12px;text-align:left;min-height:64px;box-shadow:inset -3px -4px 0 rgba(90,60,40,.14),0 5px 0 #b7a184;transition:transform .1s}
+.lv:active{transform:translateY(4px)}
+.lv b{display:block;font-size:18px}.lv span{font-size:13px;opacity:.8}.lv i{font-style:normal;float:right;font-size:14px}
+.big{display:inline-flex;align-items:center;justify-content:center;gap:10px;min-height:58px;padding:0 34px;border-radius:30px 26px 32px 24px;background:var(--plum);color:#fff8ec;font-weight:700;font-size:clamp(19px,2.3vw,24px);box-shadow:inset -4px -6px 0 rgba(40,15,35,.3),inset 4px 4px 0 rgba(255,220,240,.3),0 7px 0 #4a2843,0 14px 22px rgba(0,0,0,.3);transition:transform .1s}
+.big:active{transform:translateY(5px)}
+.big.alt{background:#e9dcc2;color:var(--ink);box-shadow:inset -4px -6px 0 rgba(90,60,40,.18),0 7px 0 #a08a6a}
+.row{display:flex;gap:12px;justify-content:center;flex-wrap:wrap;margin-top:14px}
+.list{text-align:left;margin:10px auto 0;max-height:32vh;overflow:auto;display:grid;gap:6px}
+.list button{background:#f6eedd;border-radius:14px;padding:8px 12px;font-size:16px;text-align:left;box-shadow:inset -2px -3px 0 rgba(90,60,40,.12)}
+#set .sheet{text-align:left}
+#set h2{font-size:26px;color:#3b2440;margin-bottom:6px}
+#set label.h{display:block;font-weight:700;margin:14px 0 6px;font-size:15px}
+.opts{display:flex;flex-wrap:wrap;gap:6px}
+.opt{background:#f6eedd;border-radius:999px;padding:8px 14px;font-size:15px;min-height:40px}
+.opt[aria-pressed=true]{background:#3b2440;color:#fff}
+#rot{position:fixed;inset:auto 0 0 0;z-index:30;text-align:center;padding:8px;font-size:14px;color:#fff;background:rgba(10,10,20,.7)}
+@media (orientation:landscape),(min-width:700px){#rot{display:none}}
+</style>
+</head>
+<body>
+<canvas id="c" aria-label="A clay museum gallery at night"></canvas>
+<div id="hud">
+  <div id="task" class="clay" role="button" aria-label="Hear the clue again"><b id="taskEn">Night at the Clay Museum</b><span class="ja" id="taskJa">夜のねんど美術館</span></div>
+  <div id="count" class="clay">🖼️ <span id="cN">0</span> / <span id="cT">6</span></div>
+  <div class="ctl" id="ctlL"><button class="round clay" id="btnHear" aria-label="Hear the clue again">👂</button></div>
+  <div class="ctl" id="ctlR"><button class="round clay" id="btnGear" aria-label="Settings">⚙️</button></div>
+  <div id="plaque"></div>
+</div>
+<div class="ov" id="start">
+  <div class="sheet clay">
+    <h1>Night at the <em>Clay</em> Museum</h1>
+    <p>A cheeky clay raccoon took a piece of every painting and hid it in a sack. Listen, find it and put it back!</p>
+    <p class="ja">いたずらアライグマが絵の一部をぬすんで、ふくろにかくしたよ。ヒントを聞いて見つけよう！</p>
+    <div class="steps">
+      <div><b>👂</b>Listen: “It’s <u>under</u> the bench.”</div>
+      <div><b>🔦</b>Tap the right sack</div>
+      <div><b>🖼️</b>Put the piece back</div>
+    </div>
+    <div class="levels" id="levels"></div>
+  </div>
+</div>
+<div class="ov hide" id="end">
+  <div class="sheet clay">
+    <h1 id="endH">Good night, <em>museum!</em></h1>
+    <p id="endP">You found all 6 pieces.</p>
+    <p class="ja">ぜんぶの絵がもとにもどったよ！タップするともう一度聞けるよ。</p>
+    <div class="list" id="endList"></div>
+    <div class="row"><button class="big" id="btnAgain">🔁 Play again</button><button class="big alt" id="btnLevels">🗺️ Levels</button></div>
+  </div>
+</div>
+<div class="ov hide" id="set">
+  <div class="sheet clay">
+    <h2>Settings</h2>
+    <label class="h">Voice</label><div class="opts" id="optVoice"></div>
+    <label class="h">Music box</label><div class="opts" id="optMusic"></div>
+    <label class="h">Flashlight (dark room)</label><div class="opts" id="optDark"></div>
+    <div class="row"><button class="big" id="btnSetOk">Done</button></div>
+  </div>
+</div>
+<div id="rot">📱↻ Turn your phone sideways · <span class="ja">横向きにしてね</span></div>
+
+<script>
+{
+/* ---------- the museum: paintings (clay remakes painted in Google Flow) and the stolen piece of each ---------- */
+const PAINTINGS = [
+  { id: 'wave', title: 'The Great Wave', by: 'Hokusai', piece: 'the boat', hole: [0.585, 0.875, 0.235, 0.115], fx: 'wave', ja: '神奈川沖浪裏（北斎）' },
+  { id: 'starry', title: 'The Starry Night', by: 'Van Gogh', piece: 'the moon', hole: [0.875, 0.16, 0.105, 0.19], fx: 'stars', ja: '星月夜（ゴッホ）' },
+  { id: 'pearl', title: 'Girl with a Pearl Earring', by: 'Vermeer', piece: 'the pearl earring', hole: [0.569, 0.551, 0.05, 0.09], fx: 'shine', ja: '真珠の耳飾りの少女（フェルメール）' },
+  { id: 'sunflowers', title: 'Sunflowers', by: 'Van Gogh', piece: 'the vase', hole: [0.5, 0.8, 0.105, 0.2], fx: 'petals', ja: 'ひまわり（ゴッホ）' },
+  { id: 'mona', title: 'the Mona Lisa', by: 'Leonardo da Vinci', piece: 'her smile', hole: [0.491, 0.335, 0.055, 0.05], fx: 'shine', ja: 'モナ・リザ（レオナルド・ダ・ヴィンチ）' },
+  { id: 'monet', title: 'The Water Lily Pond', by: 'Monet', piece: 'the bridge', hole: [0.5, 0.31, 0.29, 0.14], fx: 'ripples', ja: '睡蓮の池（モネ）' }
+];
+const cap = s => s[0].toUpperCase() + s.slice(1);
+const introLine = P => `This is ${P.title} by ${P.by}.`;
+const lostLine = P => `Oh no! Where is ${P.piece}?`;
+const backLine = P => `${cap(P.piece)} is back!`;
+/* hiding places on the gallery floor (design space 1280×720); layer: drawn behind / inside the prop */
+const SPOTS = {
+  'on the bench': { x: 452, y: 590, prep: 'on' },
+  'under the bench': { x: 452, y: 668, prep: 'under', layer: 'under' },
+  'in the vase': { x: 885, y: 586, prep: 'in', layer: 'in' },
+  'on the box': { x: 664, y: 590, prep: 'on' },
+  'behind the plant': { x: 292, y: 610, prep: 'behind', layer: 'behind' },
+  'in front of the box': { x: 664, y: 688, prep: 'in front of' },
+  'next to the statue': { x: 1160, y: 668, prep: 'next to' },
+  'between the bench and the box': { x: 558, y: 672, prep: 'between' }
+};
+const clueLine = s => `It's ${s}.`;
+const DECOYS = [['a sock', 'sock'], ['a banana', 'banana'], ['a rubber duck', 'duck'], ['a cookie', 'cookie'], ['a toothbrush', 'brush']];
+const decoyLine = d => `Oh, it's ${d}!`;
+const LEVELS = [
+  { name: 'On · Under · In', ja: 'on・under・in', sacks: 3, spots: ['on the bench', 'under the bench', 'in the vase', 'on the box'] },
+  { name: 'Behind · In front of · Next to', ja: 'behind・in front of・next to', sacks: 4, spots: ['behind the plant', 'in front of the box', 'next to the statue', 'on the bench', 'under the bench', 'in the vase'] },
+  { name: 'Between and all', ja: 'between とぜんぶ', sacks: 4, spots: Object.keys(SPOTS) },
+  { name: 'Listen only', ja: '耳だけ！', sacks: 4, spots: Object.keys(SPOTS), listen: true }
+];
+/** every line the game can say (for the Hub's recorded voice; see scripts/voice-claymuseum.mjs) */
+const ALL_LINES = () => [...PAINTINGS.flatMap(P => [introLine(P), lostLine(P), backLine(P)]), ...Object.keys(SPOTS).map(clueLine), ...DECOYS.map(d => decoyLine(d[0])),
+  'Here it is!', 'Try again!', 'Wonderful!', 'Good night, museum!', 'You caught the raccoon!', 'Listen!'];
+
+const store = { get(k, d) { try { const v = localStorage.getItem('claymuseum.' + k); return v == null ? d : JSON.parse(v); } catch (e) { return d; } }, set(k, v) { try { localStorage.setItem('claymuseum.' + k, JSON.stringify(v)); } catch (e) {} } };
+const cfg = { voice: store.get('voice', 'on'), music: store.get('music', 'on'), dark: store.get('dark', 'on') };
+
+/* ---------- art ---------- */
+const IMG = {}; const imgOk = id => IMG[id] && IMG[id].complete && IMG[id].naturalWidth > 0;
+['gallery', ...PAINTINGS.map(p => p.id)].forEach(id => { const im = new Image(); im.src = 'art/' + id + '.webp'; IMG[id] = im; });
+
+/* ---------- sound: soft clay noises + a music box + the Hub's voice ---------- */
+let AC = null, master = null;
+function audio() { if (AC) return AC; try { AC = new (window.AudioContext || window.webkitAudioContext)(); master = AC.createGain(); master.gain.value = 0.8; master.connect(AC.destination); } catch (e) { AC = null; } return AC; }
+function tone(f, t0, dur, type = 'sine', g = 0.2, f2) { if (!AC) return; const o = AC.createOscillator(), v = AC.createGain(); o.type = type; o.frequency.setValueAtTime(f, t0); if (f2) o.frequency.exponentialRampToValueAtTime(f2, t0 + dur); v.gain.setValueAtTime(0.0001, t0); v.gain.exponentialRampToValueAtTime(g, t0 + 0.01); v.gain.exponentialRampToValueAtTime(0.0001, t0 + dur); o.connect(v); v.connect(master); o.start(t0); o.stop(t0 + dur + 0.05); }
+function noise(t0, dur, g = 0.15, freq = 900, q = 1) { if (!AC) return; const len = Math.max(1, Math.floor(AC.sampleRate * dur)), b = AC.createBuffer(1, len, AC.sampleRate), d = b.getChannelData(0); for (let i = 0; i < len; i++) d[i] = (Math.random() * 2 - 1) * Math.pow(1 - i / len, 2); const s = AC.createBufferSource(); s.buffer = b; const f = AC.createBiquadFilter(); f.type = 'bandpass'; f.frequency.value = freq; f.Q.value = q; const v = AC.createGain(); v.gain.value = g; s.connect(f); f.connect(v); v.connect(master); s.start(t0); }
+const sfx = {
+  stretch(p) { if (!AC) return; noise(AC.currentTime, 0.05, 0.03 + p * 0.05, 300 + p * 500, 4); },
+  plop() { if (!AC) return; const t = AC.currentTime; tone(520, t, 0.16, 'sine', 0.25, 160); noise(t, 0.08, 0.15, 600, 2); },
+  squish() { if (!AC) return; const t = AC.currentTime; noise(t, 0.14, 0.18, 380, 1.5); tone(140, t, 0.12, 'sine', 0.12, 90); },
+  thunk() { if (!AC) return; const t = AC.currentTime; tone(180, t, 0.18, 'triangle', 0.3, 80); noise(t, 0.05, 0.2, 1500, 1); tone(880, t + 0.06, 0.25, 'sine', 0.06); },
+  boing() { if (!AC) return; const t = AC.currentTime; const o = AC.createOscillator(), v = AC.createGain(), l = AC.createOscillator(), lg = AC.createGain(); o.frequency.value = 300; l.frequency.value = 18; lg.gain.value = 40; l.connect(lg); lg.connect(o.frequency); v.gain.setValueAtTime(0.16, t); v.gain.exponentialRampToValueAtTime(0.001, t + 0.45); o.connect(v); v.connect(master); o.start(t); l.start(t); o.stop(t + 0.5); l.stop(t + 0.5); },
+  lever() { if (!AC) return; const t = AC.currentTime; noise(t, 0.12, 0.25, 700, 1); tone(110, t + 0.05, 0.3, 'triangle', 0.3, 70); },
+  putt(t) { if (!AC) return; tone(70 + Math.random() * 10, t, 0.09, 'triangle', 0.18, 50); noise(t, 0.06, 0.06, 400, 1); },
+  giggle() { if (!AC) return; const t = AC.currentTime; [0, 0.11, 0.2, 0.28].forEach((d, i) => tone(620 + i * 70, t + d, 0.09, 'sine', 0.12, 520 + i * 60)); },
+  cheer() { if (!AC) return; const t = AC.currentTime; [523, 659, 784, 1047].forEach((f, i) => tone(f, t + i * 0.09, 0.5, 'triangle', 0.1)); }
+};
+const speak = (text, rate = 0.85) => { if (cfg.voice !== 'on') return; audio(); hubSay(text, rate); };
+
+/* ---------- the Learning Hub's American voice (Kokoro af_heart) from ../voice/, same key and padding as the Hub's player; tablet voice for anything missing ---------- */
+const VBASE = '../voice/'; let VIDX = null, vip = null, VTRIMS = {}; const VPACKS = new Map(); let vtok = 0, vsrc = null;
+const vkey = t => { t = String(t || '').trim(); if (/^[A-Za-z][.!]?$/.test(t)) return 'letter:' + t[0].toUpperCase(); return t.replace(/[‘’ʼ`]/g, "'").replace(/[“”"]/g, '').toLowerCase().replace(/[^a-z0-9'?]+/g, ' ').replace(/\s+\?/g, '?').replace(/\s+/g, ' ').trim(); };
+function vindex() { if (!vip) { vip = fetch(VBASE + 'index.json', { cache: 'no-cache' }).then(r => r.ok ? r.json() : null).then(j => (VIDX = j && j.lines ? j : null)).catch(() => null); fetch(VBASE + 'trims.json', { cache: 'no-cache' }).then(r => r.ok ? r.json() : null).then(t => { if (t && t.trims) VTRIMS = t.trims; }).catch(() => null); } return vip; }
+vindex();
+function vpack(i) { if (!VPACKS.has(i)) VPACKS.set(i, fetch(VBASE + VIDX.packs[i]).then(r => r.arrayBuffer()).then(b => new Promise((ok, no) => audio().decodeAudioData(b, ok, no))).catch(() => null)); return VPACKS.get(i); }
+function tabletSay(text, rate) { try { const u = new SpeechSynthesisUtterance(text); u.lang = 'en-US'; u.rate = rate; const v = speechSynthesis.getVoices().find(v => /en-US/i.test(v.lang)); if (v) u.voice = v; speechSynthesis.cancel(); speechSynthesis.speak(u); } catch (e) {} }
+async function hubSay(text, rate) {
+  const my = ++vtok; try { vsrc && vsrc.stop(); } catch (e) {} vsrc = null; try { speechSynthesis.cancel(); } catch (e) {}
+  await vindex(); const L = VIDX && VIDX.lines[vkey(text)];
+  if (L && audio()) {
+    const buf = await Promise.race([vpack(L[0]), new Promise(r => setTimeout(() => r(null), 4000))]); if (my !== vtok) return;
+    if (buf) { const src = AC.createBufferSource(), g = AC.createGain(); src.buffer = buf; src.connect(g); g.connect(master); vsrc = src;
+      const tr = VTRIMS[vkey(text)], cut = tr && tr[0] === L[0] && tr[1] === L[1] ? tr[2] : 0;
+      if (cut) { const t0 = AC.currentTime + 0.08; g.gain.setValueAtTime(0, t0); g.gain.linearRampToValueAtTime(1.15, t0 + 0.008); src.start(t0, (L[1] + cut) / 1000, (L[2] - cut + 200) / 1000); }
+      else { g.gain.value = 1.15; src.start(0, Math.max(0, (L[1] - 80) / 1000), (L[2] + 200) / 1000); }
+      return; }
+  }
+  if (my === vtok) tabletSay(text, rate);
+}
+/* an original little nocturne for the music box (3/4, D minor → F) */
+const TUNE = [[74, 2], [77, 1], [76, 2], [72, 1], [74, 3], [69, 3], [70, 2], [72, 1], [74, 2], [77, 1], [76, 3], [72, 3], [77, 2], [79, 1], [81, 2], [77, 1], [79, 2], [76, 1], [74, 3], [72, 2], [74, 1], [69, 3], [74, 6]];
+let musicT = 0, musicI = 0, musicOn = false;
+function musicTick() {
+  if (!AC || !musicOn || cfg.music !== 'on') return;
+  while (musicT < AC.currentTime + 0.4) {
+    const [n, d] = TUNE[musicI % TUNE.length], f = 440 * Math.pow(2, (n - 69) / 12), beat = 0.45;
+    tone(f * 2, musicT, d * beat * 1.5, 'sine', 0.03); tone(f * 4, musicT, d * beat * 0.8, 'sine', 0.006);
+    if (musicI % 3 === 0) tone(f / 2, musicT, beat * 2.6, 'triangle', 0.018);
+    musicT += d * beat; musicI++;
+  }
+}
+setInterval(musicTick, 120);
+const sfx2 = {
+  rustle() { if (!AC) return; const t = AC.currentTime; noise(t, 0.22, 0.12, 1800, 0.8); noise(t + 0.08, 0.18, 0.08, 1200, 0.8); },
+  twinkle() { if (!AC) return; const t = AC.currentTime; [1047, 1319, 1568, 2093, 2637].forEach((f, i) => tone(f, t + i * 0.07, 0.6, 'sine', 0.07)); },
+  click() { if (!AC) return; tone(900, AC.currentTime, 0.05, 'square', 0.03); }
+};
+
+/* ---------- canvas, design space 1280×720 ---------- */
+const cv = document.getElementById('c'), cx = cv.getContext('2d');
+let W = 0, H = 0, DPR = 1, K = 1, OX = 0, OY = 0;
+const DW = 1280, DH = 720;
+const PX = 400, PY = 214, PW = 480, PH = 270; // the painting on the lit wall
+function resize() {
+  DPR = Math.min(2, devicePixelRatio || 1); W = innerWidth; H = innerHeight; cv.width = Math.round(W * DPR); cv.height = Math.round(H * DPR);
+  K = Math.max(Math.min(W / DW, H / DH), Math.min(W / DW * 1.12, H / DH * 1.12, Math.max(W / DW, H / DH))); OX = (W - DW * K) / 2; OY = (H - DH * K) / 2;
+  darkC = null;
+}
+let darkC = null;
+addEventListener('resize', resize);
+const clamp = (v, a, b) => v < a ? a : v > b ? b : v, lerp = (a, b, t) => a + (b - a) * t;
+function rng(seed) { let s = (seed * 2654435761 + 1) >>> 0; return () => { s ^= s << 13; s >>>= 0; s ^= s >> 17; s ^= s << 5; s >>>= 0; return s / 4294967296; }; }
+function mk(w, h, fn) { const c = document.createElement('canvas'); c.width = Math.ceil(w); c.height = Math.ceil(h); fn(c.getContext('2d'), w, h); return c; }
+const hex = h => [0, 2, 4].map(i => parseInt(h.replace('#', '').slice(i, i + 2), 16)), rgb = (c, a = 1) => `rgba(${c[0] | 0},${c[1] | 0},${c[2] | 0},${a})`, mix = (a, b, t) => a.map((v, i) => v + (b[i] - v) * t);
+
+/* ---------- clay ---------- */
+const CLAYS = ['#c98b74', '#d4b162', '#a3b38a', '#8fa5b6', '#e3d2b0', '#b59aae', '#cf9f80'];
+const SPRITES = new Map(), SS = 2; // sprite supersampling
+function blobPath(w, h, r, seed, b) {
+  const R = rng(seed * 31 + b * 7), pts = [], n = 44, p = new Path2D();
+  for (let i = 0; i < n; i++) {
+    const t = i / n, per = 2 * (w + h - 4 * r) + 2 * Math.PI * r; let d = t * per, x, y;
+    const segs = [w - 2 * r, Math.PI * r / 2, h - 2 * r, Math.PI * r / 2, w - 2 * r, Math.PI * r / 2, h - 2 * r, Math.PI * r / 2];
+    let k = 0; while (k < 7 && d > segs[k]) { d -= segs[k]; k++; }
+    const arc = (cx0, cy0, a0) => { const a = a0 + d / r; return [cx0 + Math.cos(a) * r, cy0 + Math.sin(a) * r]; };
+    if (k === 0) [x, y] = [r + d, 0]; else if (k === 1) [x, y] = arc(w - r, r, -Math.PI / 2); else if (k === 2) [x, y] = [w, r + d]; else if (k === 3) [x, y] = arc(w - r, h - r, 0);
+    else if (k === 4) [x, y] = [w - r - d, h]; else if (k === 5) [x, y] = arc(r, h - r, Math.PI / 2); else if (k === 6) [x, y] = [0, h - r - d]; else [x, y] = arc(r, r, Math.PI);
+    const j = (R() - 0.5) * 3.2, cxp = w / 2, cyp = h / 2, dx = x - cxp, dy = y - cyp, L = Math.hypot(dx, dy) || 1;
+    pts.push([x + dx / L * j, y + dy / L * j]);
+  }
+  p.moveTo((pts[0][0] + pts[n - 1][0]) / 2, (pts[0][1] + pts[n - 1][1]) / 2);
+  for (let i = 0; i < n; i++) { const a = pts[i], c = pts[(i + 1) % n]; p.quadraticCurveTo(a[0], a[1], (a[0] + c[0]) / 2, (a[1] + c[1]) / 2); }
+  p.closePath(); return p;
+}
+function clayFinish(g, path, w, h, col, seed) {
+  const R = rng(seed + 99);
+  g.fillStyle = col; g.fill(path);
+  g.save(); g.clip(path);
+  const lg = g.createLinearGradient(0, 0, 0, h); lg.addColorStop(0, 'rgba(255,244,226,.38)'); lg.addColorStop(0.45, 'rgba(255,255,255,0)'); lg.addColorStop(1, 'rgba(50,25,12,.38)'); g.fillStyle = lg; g.fillRect(0, 0, w, h);
+  const rg = g.createRadialGradient(w * 0.28, h * 0.22, 2, w * 0.28, h * 0.22, Math.max(w, h) * 0.55); rg.addColorStop(0, 'rgba(255,250,236,.35)'); rg.addColorStop(1, 'rgba(255,250,236,0)'); g.fillStyle = rg; g.fillRect(0, 0, w, h);
+  // fingerprints
+  for (let f = 0; f < 2 + Math.floor(w / 120); f++) { const fx = R() * w, fy = R() * h, a0 = R() * 6; g.strokeStyle = 'rgba(60,30,15,.07)'; g.lineWidth = 1.1 * SS; for (let k = 1; k < 9; k++) { g.beginPath(); g.ellipse(fx, fy, k * 3.2 * SS, k * 2.4 * SS, a0, 0.3, 2.6); g.stroke(); } }
+  // tool marks and specks
+  for (let i = 0; i < w * h / 900; i++) { g.fillStyle = R() < 0.5 ? 'rgba(60,30,15,.12)' : 'rgba(255,248,230,.18)'; g.beginPath(); g.arc(R() * w, R() * h, (0.6 + R() * 1.4) * SS, 0, 7); g.fill(); }
+  g.strokeStyle = 'rgba(40,20,10,.28)'; g.lineWidth = 5 * SS; g.stroke(path);
+  g.restore();
+}
+resize();
+
+/* clay sprites drawn in code: a list of [path builder, colour] parts, finished like plasticine, cached */
+function claySprite(key, w, h, parts) {
+  if (SPRITES.has(key)) return SPRITES.get(key);
+  const pad = 12, s = mk((w + pad * 2) * SS, (h + pad * 2) * SS, g => {
+    g.translate(pad * SS, pad * SS); g.scale(SS, SS);
+    parts.forEach(([build, col, seed], i) => { const p = build(); g.save(); g.scale(1 / SS, 1 / SS); const P2 = new Path2D(); P2.addPath(p, new DOMMatrix([SS, 0, 0, SS, 0, 0])); clayFinish(g, P2, w * SS, h * SS, col, (seed || 7) + i * 13); g.restore(); });
+  });
+  const o = { c: s, w: w + pad * 2, h: h + pad * 2, pad }; SPRITES.set(key, o); return o;
+}
+const P = (f) => () => { const p = new Path2D(); f(p); return p; };
+const ell = (x, y, rx, ry) => P(p => p.ellipse(x, y, rx, ry, 0, 0, Math.PI * 2));
+const rr = (x, y, w, h, r) => P(p => p.roundRect(x, y, w, h, r));
+const blob = (x, y, w, h, r, seed) => () => { const b = blobPath(w, h, r, seed, 0), p = new Path2D(); p.addPath(b, new DOMMatrix([1, 0, 0, 1, x, y])); return p; };
+function drawSprite(o, x, y, sx = 1, sy = 1, rot = 0, alpha = 1) { // x,y = bottom centre
+  cx.save(); cx.globalAlpha = alpha; cx.translate(x, y); cx.rotate(rot); cx.scale(sx, sy); cx.drawImage(o.c, -o.w / 2, -o.h + o.pad, o.w, o.h); cx.restore();
+}
+const boil = t => Math.floor(t * 8) % 3; // three hand-made frames, like stop-motion
+
+/* props on the floor (bottom-centre anchored) */
+const PROPS = {
+  plant: { x: 238, y: 690, sp: b => claySprite('plant' + b, 170, 240, [
+    [leaf(85, 165, -1.0, 95, 26), '#3f6b46'], [leaf(85, 165, 1.0, 95, 26), '#3f6b46'], [leaf(85, 165, -0.55, 130, 28), '#4f7d4f'], [leaf(85, 165, 0.55, 125, 28), '#4f7d4f'], [leaf(85, 165, -0.12, 150, 30), '#5f8f58'], [leaf(85, 165, 0.2, 140, 28), '#5a8853'],
+    [blob(45, 160, 80, 80, 16, 2 + b), '#9c4f3c'], [blob(40, 156, 90, 18, 8, 4 + b), '#b5654f']]) },
+  bench: { x: 452, y: 690, sp: b => claySprite('bench' + b, 250, 104, [
+    [blob(18, 30, 26, 74, 8, 4 + b), '#4a2f22'], [blob(206, 30, 26, 74, 8, 6 + b), '#4a2f22'], [blob(0, 0, 250, 38, 14, 8 + b), '#7a4a30'], [rr(8, 8, 234, 6, 3), '#9a6646']]) },
+  box: { x: 664, y: 676, sp: b => claySprite('box' + b, 150, 90, [[blob(0, 0, 150, 90, 12, 11 + b), '#a87a4a'], [rr(10, 40, 130, 8, 3), '#8a5e35']]) },
+  vase: { x: 885, y: 690, sp: b => claySprite('vase' + b, 130, 160, [[blob(6, 40, 118, 120, 50, 13 + b), '#3f6f8f'], [blob(30, 18, 70, 40, 12, 17 + b), '#3a6585'], [blob(18, 0, 94, 24, 11, 19 + b), '#4c7fa0'], [blob(14, 92, 102, 14, 6, 21 + b), '#d8c27a'], [ell(65, 12, 36, 7), '#1c2c3a']]) },
+  statue: { x: 1060, y: 690, sp: b => claySprite('statue' + b, 130, 270, [[blob(14, 150, 102, 120, 10, 21 + b), '#a99f90'], [blob(6, 140, 118, 20, 6, 22 + b), '#c2b8a8'], [blob(22, 76, 86, 72, 34, 23 + b), '#cfc6b6'], [blob(46, 58, 38, 30, 12, 25 + b), '#cbc2b2'], [blob(38, 0, 56, 70, 26, 29 + b), '#d8d0c1'], [ell(56, 32, 4, 3), '#8a8072'], [ell(76, 32, 4, 3), '#8a8072'], [P(p => { p.moveTo(60, 50); p.quadraticCurveTo(66, 55, 72, 50); p.lineTo(72, 52); p.quadraticCurveTo(66, 57, 60, 52); }), '#8a8072']]) }
+};
+function leaf(x, y, a, len, w) { return P(p => { const dx = Math.sin(a), dy = -Math.cos(a), nx = -dy, ny = dx; p.moveTo(x, y); p.quadraticCurveTo(x + dx * len * 0.5 + nx * w, y + dy * len * 0.5 + ny * w, x + dx * len, y + dy * len); p.quadraticCurveTo(x + dx * len * 0.5 - nx * w, y + dy * len * 0.5 - ny * w, x, y); }); }
+const sackSprite = b => claySprite('sack' + b, 76, 84, [[blob(6, 14, 64, 70, 28, 31 + b), '#b89568'], [blob(22, 0, 32, 22, 9, 37 + b), '#a5845a'], [rr(20, 18, 36, 6, 3), '#6b4a2c']]);
+const DECOY_SP = {
+  sock: b => claySprite('sock' + b, 60, 70, [[blob(14, 0, 28, 52, 12, 41 + b), '#d36b6b'], [blob(14, 36, 46, 26, 13, 43 + b), '#d36b6b'], [rr(14, 4, 28, 10, 4), '#f2e6d0']]),
+  banana: b => claySprite('banana' + b, 70, 50, [[P(p => { p.moveTo(4, 14); p.quadraticCurveTo(35, 56, 66, 10); p.quadraticCurveTo(36, 36, 4, 14); }), '#e6c14a']]),
+  duck: b => claySprite('duck' + b, 64, 60, [[blob(0, 22, 58, 38, 18, 47 + b), '#f0c93a'], [blob(28, 0, 30, 30, 14, 49 + b), '#f0c93a'], [blob(52, 12, 14, 10, 4, 51 + b), '#e07a3a']]),
+  cookie: b => claySprite('cookie' + b, 56, 56, [[ell(28, 28, 27, 27), '#b98450'], [ell(18, 20, 5, 5), '#4a2c1c'], [ell(36, 34, 5, 5), '#4a2c1c'], [ell(32, 16, 4, 4), '#4a2c1c']]),
+  brush: b => claySprite('brush' + b, 74, 30, [[blob(0, 10, 56, 12, 6, 53 + b), '#5aa0c8'], [blob(52, 2, 22, 16, 4, 57 + b), '#f4f1ea']])
+};
+const FRAME = () => { if (SPRITES.has('frame2')) return SPRITES.get('frame2'); const o = claySprite('frame', PW + 48, PH + 48, [[rr(0, 0, PW + 48, PH + 48, 14), '#c7973f'], [rr(12, 12, PW + 24, PH + 24, 8), '#b3832f'], [rr(18, 18, PW + 12, PH + 12, 6), '#d9ad55']]);
+  const g = o.c.getContext('2d'); g.save(); g.setTransform(1, 0, 0, 1, 0, 0); g.globalCompositeOperation = 'destination-out'; g.fillRect((o.pad + 24) * SS, (o.pad + 24) * SS, PW * SS, PH * SS); g.restore(); SPRITES.set('frame2', o); return o; };
+
+/* ---------- the raccoon (clay, drawn live so it can giggle and run) ---------- */
+function drawRaccoon(x, y, s, t, mood) {
+  const b = boil(t), j = (b - 1) * 0.6; cx.save(); cx.translate(x, y); cx.scale(s, s);
+  const sh = cx.createRadialGradient(0, 4, 2, 0, 4, 60); sh.addColorStop(0, 'rgba(0,0,0,.35)'); sh.addColorStop(1, 'rgba(0,0,0,0)'); cx.fillStyle = sh; cx.fillRect(-70, -10, 140, 30);
+  const wag = Math.sin(t * (mood === 'run' ? 18 : 5)) * 0.3;
+  cx.save(); cx.translate(-38, -30); cx.rotate(-0.6 + wag); for (let i = 0; i < 5; i++) { cx.fillStyle = i % 2 ? '#3b3640' : '#9a93a0'; cx.beginPath(); cx.ellipse(-i * 11, 0, 9 + j, 12, 0.2, 0, 7); cx.fill(); } cx.restore();
+  cx.fillStyle = '#8d8794'; cx.beginPath(); cx.ellipse(0, -34, 40 + j, 32, 0, 0, 7); cx.fill();
+  cx.fillStyle = '#7a3e5a'; cx.beginPath(); cx.ellipse(0, -30, 30, 14, 0, 0, 7); cx.fill(); // tiny striped shirt
+  cx.strokeStyle = '#e9dccb'; cx.lineWidth = 4; for (let i = -1; i <= 1; i++) { cx.beginPath(); cx.moveTo(-26, -30 + i * 8); cx.lineTo(26, -30 + i * 8); cx.stroke(); }
+  const hy = -78 + (mood === 'giggle' ? Math.sin(t * 24) * 3 : 0);
+  cx.fillStyle = '#9b95a2'; cx.beginPath(); cx.ellipse(0, hy, 34 + j, 28, 0, 0, 7); cx.fill();
+  [[-24, hy - 22], [24, hy - 22]].forEach(([ex, ey]) => { cx.fillStyle = '#5a5460'; cx.beginPath(); cx.ellipse(ex, ey, 11, 13, 0, 0, 7); cx.fill(); });
+  cx.fillStyle = '#2f2a35'; cx.beginPath(); cx.ellipse(0, hy - 2, 30, 10, 0, 0, 7); cx.fill(); // the bandit mask
+  cx.fillStyle = '#efe7dc'; cx.beginPath(); cx.ellipse(0, hy + 12, 16, 11, 0, 0, 7); cx.fill();
+  const blink = (t % 3.2) < 0.12; cx.fillStyle = '#fff'; [-12, 12].forEach(ex => { cx.beginPath(); cx.ellipse(ex, hy - 2, 6, blink ? 1 : 6, 0, 0, 7); cx.fill(); });
+  cx.fillStyle = '#1b1820'; [-12, 12].forEach(ex => { cx.beginPath(); cx.arc(ex + (mood === 'run' ? 2 : 0), hy - 1, blink ? 1 : 3, 0, 7); cx.fill(); });
+  cx.fillStyle = '#2a2530'; cx.beginPath(); cx.ellipse(0, hy + 7, 5, 4, 0, 0, 7); cx.fill();
+  if (mood === 'giggle') { cx.strokeStyle = '#2a2530'; cx.lineWidth = 2.5; cx.beginPath(); cx.arc(0, hy + 12, 7, 0.2, Math.PI - 0.2); cx.stroke(); }
+  cx.restore();
+}
+
+/* ---------- game state ---------- */
+let level = 0, order = [], room = -1, phase = 'idle', firstTry = true, found = 0, results = [];
+let sacks = [], piece = null, clue = '', fxT = 0, holeA = 1, plaqueT = 0, introT = 0;
+let racc = { x: 60, y: 640, mood: 'peek', t: 0, vis: 0 }; let ptr = { x: 640, y: 520, on: false };
+const parts = []; // sparkles etc.
+const $ = id => document.getElementById(id);
+const shuffle = a => { a = a.slice(); for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; };
+function setTask(en, ja) { $('taskEn').innerHTML = en; $('taskJa').textContent = ja || ''; const t = $('task'); t.classList.remove('pop'); void t.offsetWidth; t.classList.add('pop'); }
+const clueHtml = s => { const sp = SPOTS[s]; return 'It’s ' + s.replace(sp.prep, '<em>' + sp.prep + '</em>') + '.'; };
+function sayClue() { if (!clue) return; speak(clueLine(clue)); }
+
+function startLevel(lv) {
+  level = lv; order = shuffle(PAINTINGS.map((_, i) => i)); room = -1; found = 0; results = [];
+  ['start', 'end'].forEach(id => $(id).classList.add('hide')); audio(); if (AC && AC.state === 'suspended') AC.resume(); musicOn = true; if (AC) musicT = AC.currentTime + 0.1;
+  $('cT').textContent = order.length; nextRoom();
+}
+function nextRoom() {
+  room++; $('cN').textContent = found;
+  if (room >= order.length) { finish(); return; }
+  const Pn = PAINTINGS[order[room]], L = LEVELS[level];
+  const spots = shuffle(L.spots), right = spots[0], others = spots.slice(1, L.sacks);
+  clue = right; firstTry = true; holeA = 1; fxT = 0; piece = null;
+  const decoys = shuffle(DECOYS);
+  sacks = shuffle([right, ...others]).map((s, i) => ({ spot: s, ...SPOTS[s], right: s === right, open: 0, opened: false, wob: 0, decoy: s === right ? null : decoys[i % decoys.length], seed: i }));
+  phase = 'intro'; introT = 0; plaqueT = 4.5;
+  $('plaque').textContent = '“' + cap(Pn.title.replace(/^the /, '')) + '” · ' + Pn.by; $('plaque').classList.add('on');
+  setTask('Oh no! Where is ' + Pn.piece + '?', Pn.ja);
+  speak(introLine(Pn));
+  setTimeout(() => { if (phase === 'intro' && PAINTINGS[order[room]] === Pn) speak(lostLine(Pn)); }, 2300);
+  setTimeout(() => { if (phase === 'intro' && PAINTINGS[order[room]] === Pn) { phase = 'search'; showClue(); } }, 4300);
+  racc = { x: -80, y: 640, mood: 'run', t: 0, vis: 1, run: 1 }; // the raccoon dashes past with the piece
+}
+function showClue() {
+  if (LEVELS[level].listen) setTask('👂 Listen! Where is it?', 'よく聞いて、ふくろをタップ！');
+  else setTask(clueHtml(clue), 'ヒントのふくろをタップしよう');
+  sayClue();
+}
+function tapSack(s) {
+  if (phase !== 'search' || s.opened) return;
+  s.opened = true; s.wob = 1; sfx2.rustle();
+  if (s.right) {
+    phase = 'carry'; const Pn = PAINTINGS[order[room]];
+    piece = { x: s.x, y: s.y - 40, tx: s.x, ty: s.y - 120, drag: false, t: 0, home: false };
+    setTask('Here it is! Put ' + Pn.piece + ' back.', '絵にもどそう！ドラッグかタップ');
+    sfx.plop(); speak('Here it is!'); burst(s.x, s.y - 60, '#ffe7a0', 18);
+    racc.mood = 'shock';
+  } else {
+    firstTry = false; sfx.boing(); speak(decoyLine(s.decoy[0]));
+    racc = { ...racc, x: 70, y: 640, mood: 'giggle', t: 0, vis: 1, run: 0 }; sfx.giggle();
+    setTimeout(() => { if (phase === 'search') { speak('Try again!'); } }, 1500);
+  }
+}
+const holeC = Pn => ({ x: PX + Pn.hole[0] * PW, y: PY + Pn.hole[1] * PH, rx: Pn.hole[2] * PW, ry: Pn.hole[3] * PH });
+function placePiece() {
+  if (phase !== 'carry' || !piece) return;
+  const Pn = PAINTINGS[order[room]], h = holeC(Pn);
+  piece.home = true; piece.tx = h.x; piece.ty = h.y; piece.drag = false; phase = 'fly';
+}
+function landed() {
+  const Pn = PAINTINGS[order[room]]; phase = 'alive'; fxT = 0; found++; $('cN').textContent = found; results.push({ P: Pn, first: firstTry });
+  sfx.thunk(); sfx2.twinkle(); speak(backLine(Pn)); const h = holeC(Pn); burst(h.x, h.y, '#fff3c4', 30);
+  setTask(cap(Pn.piece) + ' is back! ' + (firstTry ? '⭐' : ''), '絵が生き返った！');
+  racc = { x: racc.x < 640 ? 120 : 1160, y: 640, mood: 'run', t: 0, vis: 1, run: -1 };
+  setTimeout(() => { if (phase === 'alive') speak('Wonderful!'); }, 1700);
+  setTimeout(() => { if (phase === 'alive') nextRoom(); }, 4300);
+}
+function finish() {
+  phase = 'done'; const stars = results.filter(r => r.first).length;
+  $('endH').innerHTML = 'Good night, <em>museum!</em>'; $('endP').textContent = `You found all ${results.length} pieces · ${stars} on the first try ⭐`;
+  const list = $('endList'); list.replaceChildren();
+  results.forEach(r => { const b = document.createElement('button'); b.textContent = (r.first ? '⭐ ' : '🖼️ ') + cap(r.P.title) + ' — ' + r.P.by; b.onclick = () => speak(introLine(r.P)); list.appendChild(b); });
+  speak('You caught the raccoon!'); setTimeout(() => speak('Good night, museum!'), 2200);
+  const best = store.get('best' + level, 0); if (stars > best) store.set('best' + level, stars);
+  setTimeout(() => $('end').classList.remove('hide'), 900); buildLevels();
+}
+function burst(x, y, col, n) { for (let i = 0; i < n; i++) { const a = Math.random() * 7, v = 60 + Math.random() * 180; parts.push({ x, y, vx: Math.cos(a) * v, vy: Math.sin(a) * v - 60, life: 1, col, r: 3 + Math.random() * 4 }); } }
+
+/* ---------- input ---------- */
+function toD(e) { return { x: (e.clientX - OX) / K, y: (e.clientY - OY) / K }; }
+let down = null;
+cv.addEventListener('pointerdown', e => {
+  audio(); if (AC && AC.state === 'suspended') AC.resume(); const p = toD(e); ptr = { ...p, on: true }; down = { ...p, t: performance.now() };
+  if (phase === 'carry' && piece && Math.hypot(p.x - piece.x, p.y - piece.y) < 95) { piece.drag = true; piece.ox = piece.x - p.x; piece.oy = piece.y - p.y; cv.setPointerCapture(e.pointerId); return; }
+  if (phase === 'search') { let best = null, bd = 1e9; sacks.forEach(s => { const d = Math.hypot(p.x - s.x, p.y - (s.y - 30)); if (d < 78 && d < bd && !s.opened) { best = s; bd = d; } }); if (best) tapSack(best); }
+  if (phase === 'search' || phase === 'carry') { const Pn = PAINTINGS[order[room]], h = holeC(Pn); if (phase === 'carry' && Math.hypot(p.x - h.x, p.y - h.y) < Math.max(70, h.rx)) placePiece(); }
+});
+cv.addEventListener('pointermove', e => { const p = toD(e); ptr = { ...p, on: true }; if (piece && piece.drag) { piece.x = p.x + piece.ox; piece.y = p.y + piece.oy; piece.tx = piece.x; piece.ty = piece.y; } });
+cv.addEventListener('pointerup', e => {
+  const p = toD(e); if (!piece || !piece.drag) return; piece.drag = false;
+  const Pn = PAINTINGS[order[room]], h = holeC(Pn), moved = down ? Math.hypot(p.x - down.x, p.y - down.y) : 0;
+  if (moved < 12 || Math.hypot(piece.x - h.x, piece.y - h.y) < 120 || piece.y < PY + PH + 30) placePiece(); // a tap, or close enough: it flies home
+});
+cv.addEventListener('pointerleave', () => { ptr.on = false; });
+addEventListener('keydown', e => {
+  if (e.key === 'Enter' || e.key === ' ') { if (phase === 'carry') { placePiece(); e.preventDefault(); } }
+  const n = parseInt(e.key, 10); if (phase === 'search' && n >= 1 && n <= sacks.length) { const s = sacks.slice().sort((a, b) => a.x - b.x)[n - 1]; tapSack(s); }
+});
+$('btnHear').onclick = () => { audio(); if (phase === 'search') sayClue(); else if (room >= 0 && room < order.length) speak(lostLine(PAINTINGS[order[room]])); };
+$('task').onclick = $('btnHear').onclick;
+
+/* ---------- update & draw ---------- */
+function update(dt, t) {
+  if (phase === 'intro') introT += dt;
+  if (plaqueT > 0) { plaqueT -= dt; if (plaqueT <= 0) $('plaque').classList.remove('on'); }
+  sacks.forEach(s => { s.wob = Math.max(0, s.wob - dt * 1.6); if (s.opened) s.open = Math.min(1, s.open + dt * 3); });
+  if (piece) {
+    piece.t += dt;
+    if (!piece.drag) { const k = phase === 'fly' ? 7 : 4; piece.x = lerp(piece.x, piece.tx, Math.min(1, dt * k)); piece.y = lerp(piece.y, piece.ty + (phase === 'carry' ? Math.sin(piece.t * 3) * 6 : 0), Math.min(1, dt * k)); }
+    if (phase === 'fly' && Math.hypot(piece.x - piece.tx, piece.y - piece.ty) < 3) { landed(); }
+  }
+  if (phase === 'alive' || phase === 'done') { fxT += dt; holeA = Math.max(0, holeA - dt * 3); }
+  racc.t += dt;
+  if (racc.run === 1) { racc.x += dt * 900; if (racc.x > 1400) { racc.run = 0; racc.x = 70; racc.mood = 'peek'; } }
+  if (racc.run === -1) { racc.x += (racc.x < 640 ? -1 : 1) * dt * 700; if (racc.x < -120 || racc.x > 1400) { racc.run = 0; racc.vis = 0; } }
+  if (racc.mood === 'giggle' && racc.t > 1.6) racc.mood = 'peek';
+  for (let i = parts.length - 1; i >= 0; i--) { const q = parts[i]; q.x += q.vx * dt; q.y += q.vy * dt; q.vy += 160 * dt; q.life -= dt * 0.9; if (q.life <= 0) parts.splice(i, 1); }
+}
+function pieceCanvas(Pn) { // the stolen bit of the painting, cut out with a clay rim
+  const key = 'piece-' + Pn.id; if (SPRITES.has(key)) return SPRITES.get(key); const im = IMG[Pn.id]; if (!imgOk(Pn.id)) return null;
+  const h = holeC(Pn), w = h.rx * 2 + 16, hh = h.ry * 2 + 16;
+  const c = mk(w * 2, hh * 2, g => { g.scale(2, 2); const path = blobPath(w - 8, hh - 8, Math.min(w, hh) * 0.45, 61, 0); g.save(); g.translate(4, 4); g.clip(path);
+    g.drawImage(im, (h.x - PX - h.rx - 4) / PW * im.naturalWidth, (h.y - PY - h.ry - 4) / PH * im.naturalHeight, (w - 8) / PW * im.naturalWidth, (hh - 8) / PH * im.naturalHeight, 0, 0, w - 8, hh - 8);
+    g.restore(); g.translate(4, 4); g.strokeStyle = '#e8d3a0'; g.lineWidth = 5; g.stroke(path); g.strokeStyle = 'rgba(60,40,20,.35)'; g.lineWidth = 1.5; g.stroke(path); });
+  const o = { c, w, h: hh }; SPRITES.set(key, o); return o;
+}
+function drawPainting(t) {
+  const Pn = room >= 0 && room < order.length ? PAINTINGS[order[room]] : (results.length ? results[results.length - 1].P : PAINTINGS[0]); const im = IMG[Pn.id];
+  const alive = phase === 'alive' || phase === 'done' ? Math.max(0, 1 - Math.max(0, fxT - 2.6) / 1.2) : 0;
+  const breathe = 1 + alive * 0.012 * Math.sin(fxT * 4);
+  cx.save(); cx.translate(PX + PW / 2, PY + PH / 2); cx.scale(breathe, breathe); cx.translate(-(PX + PW / 2), -(PY + PH / 2));
+  cx.fillStyle = 'rgba(0,0,0,.45)'; cx.fillRect(PX - 14, PY + 6, PW + 40, PH + 34);
+  if (imgOk(Pn.id)) {
+    if (alive > 0 && Pn.fx === 'wave') { // the sea rolls
+      const n = 24; for (let i = 0; i < n; i++) { const sx = i / n, off = Math.sin(fxT * 3 + i * 0.6) * 4 * alive; cx.drawImage(im, sx * im.naturalWidth, 0, im.naturalWidth / n + 1, im.naturalHeight, PX + sx * PW, PY + off, PW / n + 1, PH); }
+    } else cx.drawImage(im, PX, PY, PW, PH);
+  } else { const g = cx.createLinearGradient(PX, PY, PX, PY + PH); g.addColorStop(0, '#3b5f8a'); g.addColorStop(1, '#c9a56a'); cx.fillStyle = g; cx.fillRect(PX, PY, PW, PH); }
+  // the hole where the raccoon took the piece
+  if (holeA > 0 && phase !== 'idle') {
+    const h = holeC(Pn), hp = blobPath(h.rx * 2, h.ry * 2, Math.min(h.rx, h.ry) * 0.9, 71 + boil(t), 0);
+    cx.save(); cx.globalAlpha = holeA; cx.translate(h.x - h.rx, h.y - h.ry); cx.fillStyle = '#2a2233'; cx.fill(hp);
+    const ig = cx.createRadialGradient(h.rx, h.ry, 2, h.rx, h.ry, Math.max(h.rx, h.ry)); ig.addColorStop(0, 'rgba(0,0,0,.0)'); ig.addColorStop(1, 'rgba(0,0,0,.45)'); cx.fillStyle = ig; cx.fill(hp);
+    cx.setLineDash([7, 6]); cx.lineDashOffset = -t * 12; cx.strokeStyle = 'rgba(255,236,180,.85)'; cx.lineWidth = 2.5; cx.stroke(hp); cx.setLineDash([]);
+    cx.fillStyle = 'rgba(255,236,180,.9)'; cx.font = `700 ${Math.max(14, Math.min(34, h.ry * 1.2))}px Fredoka, sans-serif`; cx.textAlign = 'center'; cx.textBaseline = 'middle'; cx.fillText('?', h.rx, h.ry + 1);
+    cx.restore();
+  }
+  // the painting comes alive
+  if (alive > 0) {
+    cx.save(); cx.beginPath(); cx.rect(PX, PY, PW, PH); cx.clip(); const R = rng(5);
+    if (Pn.fx === 'stars') for (let i = 0; i < 26; i++) { const a = fxT * (0.6 + R()) + R() * 7, r = 20 + R() * 120, ox = PX + 120 + R() * 300, oy = PY + 40 + R() * 100; cx.fillStyle = `rgba(255,${220 + R() * 30 | 0},120,${0.7 * alive})`; cx.beginPath(); cx.arc(ox + Math.cos(a) * r * 0.4, oy + Math.sin(a) * r * 0.2, 2 + R() * 3, 0, 7); cx.fill(); }
+    if (Pn.fx === 'petals') for (let i = 0; i < 22; i++) { const y = PY + ((fxT * (30 + R() * 40) + R() * PH) % PH), x = PX + R() * PW + Math.sin(fxT * 2 + i) * 12; cx.fillStyle = `rgba(240,${170 + R() * 60 | 0},40,${alive})`; cx.beginPath(); cx.ellipse(x, y, 6, 3, fxT * 3 + i, 0, 7); cx.fill(); }
+    if (Pn.fx === 'ripples') for (let i = 0; i < 6; i++) { const k = ((fxT * 0.7 + i / 6) % 1), x = PX + 80 + R() * 320, y = PY + 160 + R() * 90; cx.strokeStyle = `rgba(230,250,255,${(1 - k) * 0.7 * alive})`; cx.lineWidth = 2; cx.beginPath(); cx.ellipse(x, y, 8 + k * 40, 3 + k * 12, 0, 0, 7); cx.stroke(); }
+    if (Pn.fx === 'wave') for (let i = 0; i < 16; i++) { const k = ((fxT * 0.9 + R()) % 1), x = PX + 60 + R() * 200, y = PY + 60 + R() * 80 - k * 40; cx.fillStyle = `rgba(255,255,255,${(1 - k) * alive})`; cx.beginPath(); cx.arc(x, y, 2 + R() * 3, 0, 7); cx.fill(); }
+    if (Pn.fx === 'shine' || true) { const h = holeC(Pn); for (let i = 0; i < 8; i++) { const a = fxT * 2 + i * 0.8, r = h.rx + 14 + Math.sin(fxT * 5 + i) * 8; star(h.x + Math.cos(a) * r, h.y + Math.sin(a) * (h.ry + 14), 6 + 3 * Math.sin(fxT * 6 + i), `rgba(255,246,200,${alive})`); } }
+    cx.restore();
+  }
+  cx.restore();
+  const F = FRAME(); cx.drawImage(F.c, PX - 24 - F.pad, PY - 24 - F.pad, F.w, F.h);
+}
+function star(x, y, r, col) { cx.fillStyle = col; cx.beginPath(); for (let i = 0; i < 10; i++) { const a = i * Math.PI / 5 - Math.PI / 2, rr2 = i % 2 ? r * 0.42 : r; cx.lineTo(x + Math.cos(a) * rr2, y + Math.sin(a) * rr2); } cx.closePath(); cx.fill(); }
+function drawSack(s, t) {
+  const b = boil(t + s.seed * 0.13), w = s.wob, sq = 1 + Math.sin(w * 20) * w * 0.12;
+  if (!s.opened) { drawSprite(sackSprite(b), s.x, s.y, sq, 2 - sq, Math.sin(t * 1.5 + s.seed) * 0.03); return; }
+  // opened: a flat sack with what was inside
+  drawSprite(sackSprite(b), s.x, s.y, 1 + s.open * 0.25, 1 - s.open * 0.45);
+  if (!s.right && s.decoy) { const d = DECOY_SP[s.decoy[1]](b); drawSprite(d, s.x + 4, s.y - 30 - s.open * 26, 1, 1, Math.sin(t * 2) * 0.1); }
+}
+function drawProp(name, t) { const pr = PROPS[name]; drawSprite(pr.sp(boil(t + name.length * 0.1)), pr.x, pr.y); }
+function drawShadow(x, y, w) { const g = cx.createRadialGradient(x, y, 2, x, y, w); g.addColorStop(0, 'rgba(0,0,0,.4)'); g.addColorStop(1, 'rgba(0,0,0,0)'); cx.fillStyle = g; cx.save(); cx.translate(x, y); cx.scale(1, 0.25); cx.translate(-x, -y); cx.beginPath(); cx.arc(x, y, w, 0, 7); cx.fill(); cx.restore(); }
+function draw(t) {
+  cx.setTransform(DPR, 0, 0, DPR, 0, 0); cx.fillStyle = '#0d0f18'; cx.fillRect(0, 0, W, H);
+  cx.setTransform(DPR * K, 0, 0, DPR * K, DPR * OX, DPR * OY);
+  if (imgOk('gallery')) cx.drawImage(IMG.gallery, 0, 0, DW, DH); else { cx.fillStyle = '#1d3a44'; cx.fillRect(0, 0, DW, 530); cx.fillStyle = '#4a3226'; cx.fillRect(0, 530, DW, 190); }
+  drawPainting(t);
+  ['plant', 'bench', 'box', 'vase', 'statue'].forEach(n => drawShadow(PROPS[n].x, PROPS[n].y - 2, n === 'bench' ? 130 : 70));
+  const S = n => sacks.filter(s => s.spot === n || (n === '*' && !['behind the plant', 'under the bench', 'in the vase'].includes(s.spot)));
+  S('behind the plant').forEach(s => drawSack(s, t)); drawProp('plant', t);
+  S('under the bench').forEach(s => drawSack(s, t)); drawProp('bench', t); drawProp('box', t);
+  S('in the vase').forEach(s => drawSack(s, t)); drawProp('vase', t); drawProp('statue', t);
+  S('*').sort((a, b) => a.y - b.y).forEach(s => drawSack(s, t));
+  if (racc.vis) drawRaccoon(racc.x, racc.y, racc.run ? 0.8 : 0.9, t, racc.mood === 'shock' ? 'peek' : racc.mood);
+  // the flashlight: the room is dark except the lit painting and where you shine
+  if (cfg.dark === 'on' && phase !== 'idle') {
+    if (!darkC) darkC = mk(DW / 2, DH / 2, () => {}); const g = darkC.getContext('2d'); g.clearRect(0, 0, DW / 2, DH / 2);
+    g.fillStyle = 'rgba(4,6,18,.62)'; g.fillRect(0, 0, DW / 2, DH / 2); g.globalCompositeOperation = 'destination-out';
+    const hole = (x, y, r, a) => { const rg = g.createRadialGradient(x / 2, y / 2, r * 0.15, x / 2, y / 2, r / 2); rg.addColorStop(0, `rgba(0,0,0,${a})`); rg.addColorStop(1, 'rgba(0,0,0,0)'); g.fillStyle = rg; g.fillRect(0, 0, DW / 2, DH / 2); };
+    hole(PX + PW / 2, PY + PH / 2, 560, 0.95); if (ptr.on) hole(ptr.x, ptr.y, 360, 0.9);
+    if (piece) hole(piece.x, piece.y, 220, 0.9); sacks.forEach(s => { if (s.opened) hole(s.x, s.y - 30, 160, 0.7); });
+    g.globalCompositeOperation = 'source-over'; cx.drawImage(darkC, 0, 0, DW, DH);
+  }
+  if (piece && phase !== 'alive' && phase !== 'done') {
+    const pc = pieceCanvas(PAINTINGS[order[room]]); const sc = phase === 'fly' ? 1 : 1.15 + Math.sin(piece.t * 4) * 0.04;
+    cx.save(); cx.shadowColor = 'rgba(255,230,150,.8)'; cx.shadowBlur = 24; if (pc) cx.drawImage(pc.c, piece.x - pc.w / 2 * sc, piece.y - pc.h / 2 * sc, pc.w * sc, pc.h * sc); else { cx.fillStyle = '#ffe7a0'; cx.beginPath(); cx.arc(piece.x, piece.y, 26, 0, 7); cx.fill(); } cx.restore();
+    if (phase === 'carry' && !piece.drag) { const h = holeC(PAINTINGS[order[room]]); cx.save(); cx.setLineDash([10, 10]); cx.lineDashOffset = -t * 30; cx.strokeStyle = 'rgba(255,236,180,.55)'; cx.lineWidth = 4; cx.beginPath(); cx.moveTo(piece.x, piece.y - 30); cx.quadraticCurveTo((piece.x + h.x) / 2, Math.min(piece.y, h.y) - 80, h.x, h.y + h.ry + 8); cx.stroke(); cx.restore(); }
+  }
+  parts.forEach(q => { cx.globalAlpha = Math.max(0, q.life); star(q.x, q.y, q.r, q.col); }); cx.globalAlpha = 1;
+  if (ptr.on && phase === 'search') { cx.strokeStyle = 'rgba(255,240,200,.35)'; cx.lineWidth = 2; cx.beginPath(); cx.arc(ptr.x, ptr.y, 26, 0, 7); cx.stroke(); }
+  const hov = phase === 'search' && sacks.some(s => !s.opened && Math.hypot(ptr.x - s.x, ptr.y - (s.y - 30)) < 78);
+  cv.style.cursor = (phase === 'carry' && piece && Math.hypot(ptr.x - piece.x, ptr.y - piece.y) < 95) ? (piece.drag ? 'grabbing' : 'grab') : hov ? 'pointer' : 'default';
+}
+let last = performance.now();
+function frame(now) { const dt = Math.min(0.05, (now - last) / 1000); last = now; update(dt, now / 1000); draw(now / 1000); requestAnimationFrame(frame); }
+requestAnimationFrame(frame);
+
+/* ---------- menus ---------- */
+function buildLevels() {
+  const box = $('levels'); box.replaceChildren();
+  LEVELS.forEach((L, i) => { const b = document.createElement('button'); b.className = 'lv'; const best = store.get('best' + i, 0);
+    b.innerHTML = `<i>${best ? '⭐'.repeat(Math.min(3, Math.ceil(best / 2))) : ''}</i><b>${i + 1}. ${L.name}</b><span class="ja">${L.ja}</span>`;
+    b.onclick = () => startLevel(i); box.appendChild(b); });
+}
+buildLevels();
+$('btnAgain').onclick = () => startLevel(level);
+$('btnLevels').onclick = () => { $('end').classList.add('hide'); $('start').classList.remove('hide'); };
+function opts(id, key, list) { const box = $(id); box.replaceChildren(); list.forEach(([v, l]) => { const b = document.createElement('button'); b.className = 'opt'; b.textContent = l; b.setAttribute('aria-pressed', cfg[key] === v); b.onclick = () => { cfg[key] = v; store.set(key, v); opts(id, key, list); if (key === 'music' && AC) musicT = AC.currentTime + 0.1; }; box.appendChild(b); }); }
+$('btnGear').onclick = () => { opts('optVoice', 'voice', [['on', '🔊 On'], ['off', '🔇 Off']]); opts('optMusic', 'music', [['on', '🎵 On'], ['off', 'Off']]); opts('optDark', 'dark', [['on', '🔦 Dark room'], ['off', '💡 Lights on']]); $('set').classList.remove('hide'); };
+$('btnSetOk').onclick = () => $('set').classList.add('hide');
+
+/* test hooks */
+window.__cm = { get phase() { return phase; }, get sacks() { return sacks; }, get clue() { return clue; }, get room() { return room; }, get found() { return found; }, get painting() { return PAINTINGS[order[room]]; },
+  PAINTINGS, SPOTS, LEVELS, ALL_LINES, startLevel, tapSack, placePiece, holeC, sim(sec) { for (let i = 0; i < sec * 30; i++) update(1 / 30, performance.now() / 1000); } };
+}
+</script>
+</body>
+</html>
