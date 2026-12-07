@@ -251,6 +251,7 @@ export function buildReachableRegistry(L0: LockSnapshot | null | undefined, pv =
     });
     /* 🎮 27 Nov 2026: every Fun Zone game by name (Monkey Escape, Lily Leap…), opening that game directly */
     for (const g of [
+      { id: 'moonlight', name: 'Moonlight Encore', icon: '🎸', kw: 'ムーンライト ギター 音楽 ミュージック 冒険 リズム 強弱 アクセント stress rhythm music guitar journey pillowfort' },
       { id: 'fireflies', name: 'Firefly Rice Fields', icon: '🌾', kw: 'ホタル 蛍 田んぼ 棚田 minimal pairs L R light right b v th 発音 聞き取り listening pronunciation pillowfort' },
       { id: 'taikotrain', name: 'Taiko Festival Train', icon: '🥁', kw: 'たいこ 太鼓 まつり 祭り 汽車 電車 train linking 音のつながり リンキング connected speech pronunciation 発音 pillowfort' },
       { id: 'surf', name: 'Sound Wave Surf', icon: '🌊', kw: 'サーフィン なみ 波 stress rhythm アクセント 強弱 リズム syllable pronunciation 発音 pillowfort' },
