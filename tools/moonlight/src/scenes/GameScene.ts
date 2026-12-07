@@ -27,7 +27,7 @@ interface BloomInstance {
 
 interface LanternInstance {
   sprite: Phaser.GameObjects.Image;
-  glow: Phaser.GameObjects.Arc;
+  glow: Phaser.GameObjects.Image;
   worldX: number;
 }
 
@@ -111,26 +111,37 @@ export class GameScene extends Phaser.Scene {
   private bgSkyGarden!: Phaser.GameObjects.TileSprite;
   private bgCosmos!: Phaser.GameObjects.TileSprite;
   private bgFinaleCastle!: Phaser.GameObjects.Image;
-  private bgFarBamboo!: Phaser.GameObjects.TileSprite;
-  private bgMidBamboo!: Phaser.GameObjects.TileSprite;
-  private bgGroundFlowers!: Phaser.GameObjects.TileSprite;
-  private auroraGfx!: Phaser.GameObjects.Graphics;
+  private planetGlow!: Phaser.GameObjects.Image;
+  private bgFarIslands!: Phaser.GameObjects.TileSprite;
+  private bgMidIslands!: Phaser.GameObjects.TileSprite;
+  private bgGroundCliff!: Phaser.GameObjects.TileSprite;
+  private bgTopCanopy!: Phaser.GameObjects.TileSprite;
   private worldOverlayGfx!: Phaser.GameObjects.Graphics;
+  private shadowGfx!: Phaser.GameObjects.Graphics;
   private colorWashRect!: Phaser.GameObjects.Rectangle;
   private wisteriaLeft!: Phaser.GameObjects.Image;
   private wisteriaRight!: Phaser.GameObjects.Image;
   private bgKoiSprites: { sprite: Phaser.GameObjects.Image; x: number; yFrac: number; speed: number; phase: number }[] = [];
 
+  // Cached parallax tile scales for exact world-locked scrolling
+  private skyScale = 0.7;
+  private farScale = 0.7;
+  private midScale = 0.7;
+  private groundScale = 0.55;
+  private canopyScale = 0.42;
+
   private islands: IslandInstance[] = [];
+  private cliffPerches = new Map<number, Phaser.GameObjects.Image>();
   private blooms: BloomInstance[] = [];
   private lanterns: LanternInstance[] = [];
   private creatureSprites: Phaser.GameObjects.Image[] = [];
-  private creatureAuras: Phaser.GameObjects.Arc[] = [];
+  private creatureAuras: Phaser.GameObjects.Image[] = [];
 
   // Hero Rin
   private rinSprite!: Phaser.GameObjects.Sprite;
-  private rinAura!: Phaser.GameObjects.Arc;
-  private rinBaseScale = 0.42;
+  private rinAura!: Phaser.GameObjects.Image;
+  private rinGuitarGlow!: Phaser.GameObjects.Image;
+  private rinBaseScale = 0.46;
   private rinIsRunningAnim = false;
 
   // Speech bubble & rhythm track UI
@@ -202,20 +213,22 @@ export class GameScene extends Phaser.Scene {
   }
 
   public preload(): void {
-    this.load.image('sky_garden_bg', 'assets/backgrounds/sky_garden_bg.webp');
+    this.load.image('sky_planet_bg', 'assets/backgrounds/sky_planet_bg.webp');
     this.load.image('sky_cosmos', 'assets/backgrounds/sky_cosmos.webp');
     this.load.image('finale_castle', 'assets/backgrounds/finale_castle.webp');
-    this.load.image('far_bamboo', 'assets/backgrounds/far_bamboo.webp');
-    this.load.image('mid_bamboo', 'assets/backgrounds/mid_bamboo.webp');
-    this.load.image('ground_flowers', 'assets/backgrounds/ground_flowers.webp');
+    this.load.image('far_islands_layer', 'assets/backgrounds/far_islands_layer.webp');
+    this.load.image('mid_islands_layer', 'assets/backgrounds/mid_islands_layer.webp');
+    this.load.image('cliff_path_ground', 'assets/backgrounds/cliff_path_ground.webp');
+    this.load.image('top_blossom_canopy', 'assets/backgrounds/top_blossom_canopy.webp');
 
-    this.load.image('rin_idle', 'assets/sprites/rin_idle.webp');
-    this.load.spritesheet('rin_run', 'assets/sprites/rin_run_new_8x4.webp', {
+    this.load.image('rin_hero_idle', 'assets/sprites/rin_hero_idle.webp');
+    this.load.spritesheet('rin_hero_run', 'assets/sprites/rin_hero_run_8x4.webp', {
       frameWidth: 512,
       frameHeight: 512,
     });
 
-    this.load.image('creature_owl', 'assets/sprites/creature_owl.webp');
+    this.load.image('moon_owl_idle', 'assets/sprites/moon_owl_idle.webp');
+    this.load.image('moon_owl_sing', 'assets/sprites/moon_owl_sing.webp');
     this.load.image('creature_deer', 'assets/sprites/creature_deer.webp');
     this.load.image('creature_fox', 'assets/sprites/creature_fox.webp');
     this.load.image('creature_whale', 'assets/sprites/creature_whale.webp');
@@ -224,10 +237,9 @@ export class GameScene extends Phaser.Scene {
     this.load.image('creature_koi', 'assets/sprites/creature_koi.webp');
     this.load.image('creature_moth', 'assets/sprites/creature_moth.webp');
 
-    this.load.image('island_archway', 'assets/sprites/island_archway.webp');
-    this.load.image('floating_island', 'assets/sprites/floating_island.webp');
     this.load.image('wisteria_corner', 'assets/sprites/wisteria_corner.webp');
-    this.load.image('stone_lantern', 'assets/sprites/stone_lantern.webp');
+    this.load.image('pedestal_lantern', 'assets/sprites/pedestal_lantern.webp');
+    this.load.image('cliff_perch', 'assets/sprites/cliff_perch.webp');
     this.load.image('prop_bloom', 'assets/sprites/prop_bloom.webp');
   }
 
@@ -256,20 +268,22 @@ export class GameScene extends Phaser.Scene {
     this.bubbleTokenRenders = [];
     this.trackOrbPositions = [];
     this.islands = [];
+    this.cliffPerches = new Map();
     this.blooms = [];
     this.lanterns = [];
     this.creatureSprites = [];
     this.creatureAuras = [];
     this.bgKoiSprites = [];
+    this.rinIsRunningAnim = false;
 
     this.viewW = this.scale.width || 1280;
     this.viewH = this.scale.height || 800;
 
-    // Create Rin run animation (seamless mid-cycle frames 4..17 at 12 FPS)
+    // Create Rin run animation (smooth mid-cycle frames 2..25 at 12 FPS)
     if (!this.anims.exists('rin_run_loop')) {
       this.anims.create({
         key: 'rin_run_loop',
-        frames: this.anims.generateFrameNumbers('rin_run', { start: 4, end: 17 }),
+        frames: this.anims.generateFrameNumbers('rin_hero_run', { start: 2, end: 25 }),
         frameRate: 12,
         repeat: -1,
       });
@@ -281,7 +295,8 @@ export class GameScene extends Phaser.Scene {
     this.buildHudAndOverlays();
     this.setupInput();
     this.layoutAll(this.viewW, this.viewH);
-    this.fx.initScarf(this.rinScreenX - 18, this.groundY - 92);
+    const rinH = 504 * this.rinBaseScale;
+    this.fx.initScarf(this.rinScreenX - rinH * 0.08, this.groundY - rinH * 0.72);
 
     // Load saved music preference asynchronously without blocking boot
     loadSetting('musicEnabled', '1').then((val) => {
@@ -306,16 +321,38 @@ export class GameScene extends Phaser.Scene {
     this.registerWindowHandle();
   }
 
+  private ensureSoftGlowTexture(): void {
+    if (this.textures.exists('soft_glow')) return;
+    const canvasTex = this.textures.createCanvas('soft_glow', 128, 128);
+    if (!canvasTex) return;
+    const ctx = canvasTex.getContext();
+    const grad = ctx.createRadialGradient(64, 64, 2, 64, 64, 64);
+    grad.addColorStop(0, 'rgba(255, 255, 255, 1)');
+    grad.addColorStop(0.28, 'rgba(255, 255, 255, 0.55)');
+    grad.addColorStop(0.62, 'rgba(255, 255, 255, 0.16)');
+    grad.addColorStop(1, 'rgba(255, 255, 255, 0)');
+    ctx.fillStyle = grad;
+    ctx.fillRect(0, 0, 128, 128);
+    canvasTex.refresh();
+  }
+
   private buildWorldLayers(): void {
-    // Layer 1: Sky Garden Planet-Moon backdrop
-    this.bgSkyGarden = this.add.tileSprite(0, 0, this.viewW, this.viewH, 'sky_garden_bg').setOrigin(0, 0).setDepth(1);
+    this.ensureSoftGlowTexture();
+
+    // Layer 1: Starry night sky + purple clouds + huge teal-blue planet
+    this.bgSkyGarden = this.add.tileSprite(0, 0, this.viewW, this.viewH, 'sky_planet_bg').setOrigin(0, 0).setDepth(1);
     // Layer 2: Cosmic nebula sky (fades in smoothly in Zone 2 & 3)
     this.bgCosmos = this.add.tileSprite(0, 0, this.viewW, this.viewH, 'sky_cosmos').setOrigin(0, 0).setDepth(2).setAlpha(0);
     // Layer 3: World 2 Finale Castle backdrop (fades in at the cosmic concert destination)
     this.bgFinaleCastle = this.add.image(this.viewW / 2, this.viewH / 2, 'finale_castle').setDepth(3).setAlpha(0);
 
-    // Procedural aurora ribbons & light shafts & finale treble-clef staff ribbon
-    this.auroraGfx = this.add.graphics().setDepth(6);
+    // Soft cyan-teal planetary bloom halo (localized radial gradient over the planet)
+    this.planetGlow = this.add
+      .image(this.viewW * 0.28, this.viewH * 0.46, 'soft_glow')
+      .setTint(0x45e3e8)
+      .setAlpha(0.26)
+      .setDepth(4)
+      .setBlendMode(Phaser.BlendModes.ADD);
 
     // Slow-moving giant cosmic koi in upper sky (visible in Zone 2 & 3)
     for (let i = 0; i < 3; i++) {
@@ -329,75 +366,106 @@ export class GameScene extends Phaser.Scene {
       });
     }
 
-    // Layer 4: Far bamboo & misty mountains
-    this.bgFarBamboo = this.add.tileSprite(0, 0, this.viewW, this.viewH, 'far_bamboo').setOrigin(0, 0).setDepth(10).setAlpha(0.55);
+    // Layer 4: Far floating rock islands with pine trees (subtle pre-baked DOF blur)
+    this.bgFarIslands = this.add
+      .tileSprite(0, 0, this.viewW, this.viewH, 'far_islands_layer')
+      .setOrigin(0, 0)
+      .setDepth(10)
+      .setAlpha(0.92);
 
-    // Layer 5: Floating islands with moss, pines, wooden archway & waterfall
-    for (const def of FLOATING_ISLANDS) {
-      const key = def.hasArchway ? 'island_archway' : 'floating_island';
-      const spr = this.add.image(0, 0, key).setDepth(14).setOrigin(0.5, 0.5);
-      this.islands.push({
-        sprite: spr,
-        worldX: def.x,
-        yOffset: def.yOffset,
-        bobPhase: Math.random() * Math.PI * 2,
-      });
-    }
+    // Layer 5: Mid floating islands (vermilion wooden archway + glowing flowers + cliff waterfall)
+    this.bgMidIslands = this.add
+      .tileSprite(0, 0, this.viewW, this.viewH, 'mid_islands_layer')
+      .setOrigin(0, 0)
+      .setDepth(14)
+      .setAlpha(1);
 
-    // Layer 6: Mid bamboo & glowing lanterns
-    this.bgMidBamboo = this.add.tileSprite(0, 0, this.viewW, this.viewH, 'mid_bamboo').setOrigin(0, 0).setDepth(16).setAlpha(0.32);
-
-    // World reactive effects (neon bamboo rings, light bridges, star waterfalls, treble-clef gateway)
+    // World reactive effects (light bridges, star waterfalls, finale musical staff & treble-clef gateway)
     this.worldOverlayGfx = this.add.graphics().setDepth(24);
 
-    // Layer 7: Foreground grassy flower cliff path
-    this.bgGroundFlowers = this.add.tileSprite(0, 0, this.viewW, 300, 'ground_flowers').setOrigin(0, 0).setDepth(28);
+    // Layer 6: Solid foreground mossy stone cliff-top path with glowing flowers, vines & cliff face
+    this.bgGroundCliff = this.add
+      .tileSprite(0, 0, this.viewW, 420, 'cliff_path_ground')
+      .setOrigin(0, 0)
+      .setDepth(28);
 
-    // Color wash overlay (reacts when Rin plays crystal guitar)
+    // Ground contact shadows under Rin, standing creatures, and stone pedestal lanterns
+    this.shadowGfx = this.add.graphics().setDepth(32);
+
+    // Subtle localized chord impact flash (strictly capped low so colors stay deep & saturated)
     this.colorWashRect = this.add
-      .rectangle(0, 0, this.viewW, this.viewH, 0x6cf2ff, 0)
+      .rectangle(0, 0, this.viewW, this.viewH, 0x8b5cf6, 0)
       .setOrigin(0, 0)
       .setDepth(32)
       .setBlendMode(Phaser.BlendModes.ADD);
 
-    // Top-corner glowing purple wisteria canopies (framing the Sky Garden)
+    // Layer 7: Top purple-violet blossom canopy & corner wisteria framing
+    this.bgTopCanopy = this.add
+      .tileSprite(0, 0, this.viewW, 180, 'top_blossom_canopy')
+      .setOrigin(0, 0)
+      .setDepth(65);
     this.wisteriaLeft = this.add.image(0, 0, 'wisteria_corner').setOrigin(0, 0).setDepth(66);
     this.wisteriaRight = this.add.image(this.viewW, 0, 'wisteria_corner').setOrigin(1, 0).setFlipX(true).setDepth(66);
   }
 
   private buildEntities(): void {
-    // Interactive glowing flower/mushroom blooms along the path
-    for (let x = 220; x < FINALE_WORLD_X; x += 310) {
+    // Interactive glowing flower blooms nestled along the cliff-top path
+    for (let x = 220; x < FINALE_WORLD_X; x += 340) {
       const spr = this.add.image(0, 0, 'prop_bloom').setOrigin(0.5, 1).setDepth(35);
       this.blooms.push({
         sprite: spr,
         worldX: x + (Math.random() - 0.5) * 70,
         bloomLevel: 0,
-        baseScale: 0.24 + Math.random() * 0.1,
+        baseScale: 0.22 + Math.random() * 0.08,
       });
     }
 
-    // Warm-lit stone garden lanterns on the right of each encounter cliff
+    // Warm orange-lit stone pedestal lanterns planted on the right of each encounter cliff
     for (let i = 0; i < CREATURES.length; i++) {
       const c = CREATURES[i];
       const lx = c.worldX + 185;
-      const glow = this.add.circle(0, 0, 56, 0xff9e2c, 0.24).setDepth(33).setBlendMode(Phaser.BlendModes.ADD);
-      const spr = this.add.image(0, 0, 'stone_lantern').setOrigin(0.5, 1).setDepth(34);
+      const glow = this.add
+        .image(0, 0, 'soft_glow')
+        .setTint(0xff9e2c)
+        .setAlpha(0.75)
+        .setDepth(35)
+        .setBlendMode(Phaser.BlendModes.ADD);
+      const spr = this.add.image(0, 0, 'pedestal_lantern').setOrigin(0.5, 1).setDepth(34);
       this.lanterns.push({ sprite: spr, glow, worldX: lx });
     }
 
-    // 8 Giant Cosmic Creatures
+    // 8 Giant Cosmic Creatures (+ mossy cliff perch for perched creatures like Moon Owl)
     for (let i = 0; i < CREATURES.length; i++) {
       const c = CREATURES[i];
-      const aura = this.add.circle(0, 0, 115, c.glowColor, 0.18).setDepth(37).setBlendMode(Phaser.BlendModes.ADD);
+      if (c.usePerch) {
+        const perch = this.add.image(0, 0, 'cliff_perch').setOrigin(0.5, 0.24).setDepth(31);
+        this.cliffPerches.set(i, perch);
+      }
+      const aura = this.add
+        .image(0, 0, 'soft_glow')
+        .setTint(c.glowColor)
+        .setAlpha(0.42)
+        .setDepth(37)
+        .setBlendMode(Phaser.BlendModes.ADD);
       const spr = this.add.image(0, 0, c.textureKey).setOrigin(0.5, 1).setDepth(39);
       this.creatureAuras.push(aura);
       this.creatureSprites.push(spr);
     }
 
-    // Hero Rin
-    this.rinAura = this.add.circle(0, 0, 62, 0x6cf2ff, 0.15).setDepth(41).setBlendMode(Phaser.BlendModes.ADD);
-    this.rinSprite = this.add.sprite(0, 0, 'rin_idle').setOrigin(0.5, 1).setDepth(45);
+    // Hero Rin (origin 0.5, 1 at her boots so feet rest solidly on the cliff-top path)
+    this.rinAura = this.add
+      .image(0, 0, 'soft_glow')
+      .setTint(0x9b7bff)
+      .setAlpha(0.32)
+      .setDepth(41)
+      .setBlendMode(Phaser.BlendModes.ADD);
+    this.rinSprite = this.add.sprite(0, 0, 'rin_hero_idle').setOrigin(0.5, 1).setDepth(45);
+    this.rinGuitarGlow = this.add
+      .image(0, 0, 'soft_glow')
+      .setTint(0x6cf2ff)
+      .setAlpha(0.65)
+      .setDepth(46)
+      .setBlendMode(Phaser.BlendModes.ADD);
   }
 
   private buildHudAndOverlays(): void {
@@ -419,7 +487,7 @@ export class GameScene extends Phaser.Scene {
     this.bubbleContainer = this.add.container(0, 0).setDepth(75).setVisible(false);
     this.bubbleGfx = this.add.graphics();
     this.bubblePortraitRing = this.add.circle(0, 0, 28, 0x262c5e, 1).setStrokeStyle(3, 0x8be9fd, 0.95);
-    this.bubblePortrait = this.add.image(0, 0, 'creature_owl').setOrigin(0.5, 0.5);
+    this.bubblePortrait = this.add.image(0, 0, 'moon_owl_idle').setOrigin(0.5, 0.5);
     this.bubblePromptText = this.add
       .text(0, 0, '', {
         fontFamily: 'VarelaUI, "Hiragino Maru Gothic ProN", "Yu Gothic", sans-serif',
@@ -767,47 +835,65 @@ export class GameScene extends Phaser.Scene {
     // Keep clear vertical bands:
     // Top HUD: 0..64
     // Speech bubble: ~16%..34%
-    // Characters (Rin & Creature) standing on groundY (~80%-82% height)
-    // Bottom rhythm track: height - 48
-    this.groundY = Math.round(this.viewH * (isShortPhone ? 0.77 : 0.79));
+    // Characters (Rin & Creature) standing firmly on groundY (~80% height)
+    // Solid cliff face & bottom rhythm track: groundY..viewH
+    this.groundY = Math.round(this.viewH * (isShortPhone ? 0.78 : 0.80));
     this.rinScreenX = Math.round(this.viewW * 0.24);
     this.creatureScreenX = Math.round(this.viewW * 0.74);
 
-    // Resize TileSprites & backgrounds
+    // Layer 1 & 2: Starry Sky + Huge Teal Planet & Cosmic Nebula
+    this.skyScale = Math.max(this.viewW / 2048, this.viewH / 1024);
     this.bgSkyGarden.setSize(this.viewW, this.viewH);
-    const skyScale = Math.max(this.viewW / 2048, this.viewH / 1024);
-    this.bgSkyGarden.setTileScale(skyScale, skyScale);
+    this.bgSkyGarden.setTileScale(this.skyScale, this.skyScale);
 
     this.bgCosmos.setSize(this.viewW, this.viewH);
-    this.bgCosmos.setTileScale(skyScale, skyScale);
+    this.bgCosmos.setTileScale(this.skyScale, this.skyScale);
 
     this.bgFinaleCastle.setPosition(this.viewW / 2, this.viewH / 2);
-    const finaleScale = Math.max(this.viewW / 2048, this.viewH / 1024);
-    this.bgFinaleCastle.setScale(finaleScale);
+    this.bgFinaleCastle.setScale(this.skyScale);
 
-    this.bgFarBamboo.setSize(this.viewW, this.viewH);
-    this.bgFarBamboo.setTileScale(skyScale, skyScale);
+    // Localized soft cyan halo behind the teal planet
+    const planetGlowSize = Math.round(this.viewH * 0.72);
+    this.planetGlow.setPosition(this.viewW * 0.30, this.viewH * 0.45).setDisplaySize(planetGlowSize, planetGlowSize);
 
-    this.bgMidBamboo.setSize(this.viewW, this.viewH);
-    this.bgMidBamboo.setTileScale(skyScale, skyScale);
+    // Layer 4: Far floating rock islands (subtle DOF blur, positioned in mid-upper sky)
+    this.farScale = Math.max(this.viewW / 2048, this.viewH / 1024);
+    this.bgFarIslands.setPosition(0, -Math.round(this.viewH * 0.04));
+    this.bgFarIslands.setSize(this.viewW, this.viewH);
+    this.bgFarIslands.setTileScale(this.farScale, this.farScale);
 
-    // Flower cliff ground strip: position top grassy edge right under Rin's boots
-    const groundScale = Math.max(0.55, (this.viewH * 0.36) / 512);
-    const groundH = Math.max(180, this.viewH - this.groundY + 70);
-    this.bgGroundFlowers.setPosition(0, this.groundY - 46 * groundScale);
-    this.bgGroundFlowers.setSize(this.viewW, groundH);
-    this.bgGroundFlowers.setTileScale(groundScale, groundScale);
+    // Layer 5: Mid floating islands (vermilion wooden archway + glowing flowers + cliff waterfall)
+    this.midScale = Math.max(this.viewW / 2048, (this.viewH * 0.90) / 1024);
+    const midH = Math.ceil(1024 * this.midScale);
+    const midY = Math.round(this.groundY - midH * 0.78);
+    this.bgMidIslands.setPosition(0, midY);
+    this.bgMidIslands.setSize(this.viewW, midH);
+    this.bgMidIslands.setTileScale(this.midScale, this.midScale);
+
+    // Layer 6: Solid walkable mossy stone cliff-top path with glowing flowers & stone cliff face
+    // In cliff_path_ground.png (2048x1024), the flat walkable mossy cobblestone top sits at y=570
+    // and solid craggy stone cliff face extends 454px down to y=1024.
+    this.groundScale = Math.max(0.42, (this.viewH - this.groundY + 18) / 454);
+    const groundDrawH = Math.ceil(1024 * this.groundScale);
+    this.bgGroundCliff.setPosition(0, Math.round(this.groundY - 570 * this.groundScale));
+    this.bgGroundCliff.setSize(this.viewW, groundDrawH);
+    this.bgGroundCliff.setTileScale(this.groundScale, this.groundScale);
 
     this.colorWashRect.setSize(this.viewW, this.viewH);
 
-    // Wisteria top-corner framing (offset top transparent margin y0=189 so foliage hangs flush from top corners)
-    const wisteriaScale = (isShortPhone ? 0.36 : 0.56) * this.uiScale;
-    const wisteriaTopY = -Math.round(189 * wisteriaScale) - 4;
+    // Layer 7: Top purple-violet blossom canopy + top-left/top-right corner framing
+    this.canopyScale = Math.min(0.46, (this.viewH * 0.21) / 300);
+    this.bgTopCanopy.setPosition(0, -Math.round(14 * this.canopyScale));
+    this.bgTopCanopy.setSize(this.viewW, Math.ceil(512 * this.canopyScale));
+    this.bgTopCanopy.setTileScale(this.canopyScale, this.canopyScale);
+
+    const wisteriaScale = (isShortPhone ? 0.34 : 0.48) * this.uiScale;
+    const wisteriaTopY = -Math.round(189 * wisteriaScale) - 8;
     this.wisteriaLeft.setPosition(-24, wisteriaTopY).setScale(wisteriaScale);
     this.wisteriaRight.setPosition(this.viewW + 24, wisteriaTopY).setScale(wisteriaScale);
 
-    // Rin uniform base scale (opaque height ~338px -> target ~160px on 720p, ~105px on 375p phone)
-    this.rinBaseScale = Phaser.Math.Clamp((this.viewH * 0.28) / 338, 0.28, 0.54);
+    // Rin uniform base scale (~30.5% of screen height; rin_hero_idle opaque height = 504px)
+    this.rinBaseScale = Phaser.Math.Clamp((this.viewH * 0.305) / 504, 0.22, 0.65);
     this.rinSprite.setScale(this.rinBaseScale);
 
     // Top HUD pills
@@ -1647,30 +1733,37 @@ export class GameScene extends Phaser.Scene {
     const progress = Phaser.Math.Clamp(this.worldX / FINALE_WORLD_X, 0, 1);
     const inFinale = this.phase === 'finale' || this.phase === 'results';
 
-    // Parallax scrolling
-    this.bgSkyGarden.tilePositionX += scrollDx * 0.05;
-    this.bgCosmos.tilePositionX += scrollDx * 0.08;
-    this.bgFarBamboo.tilePositionX += scrollDx * 0.18;
-    this.bgMidBamboo.tilePositionX += scrollDx * 0.42;
-    this.bgGroundFlowers.tilePositionX += scrollDx * 1.0;
+    // Multi-depth parallax scrolling (exact 1:1 world-pixel lock on foreground cliff path)
+    this.bgSkyGarden.tilePositionX += (scrollDx * 0.03) / Math.max(0.1, this.skyScale);
+    this.bgCosmos.tilePositionX += (scrollDx * 0.05) / Math.max(0.1, this.skyScale);
+    this.bgFarIslands.tilePositionX += (scrollDx * 0.14) / Math.max(0.1, this.farScale);
+    this.bgMidIslands.tilePositionX += (scrollDx * 0.36) / Math.max(0.1, this.midScale);
+    this.bgGroundCliff.tilePositionX += scrollDx / Math.max(0.1, this.groundScale);
+    this.bgTopCanopy.tilePositionX += (scrollDx * 1.12) / Math.max(0.1, this.canopyScale);
 
     // Smooth crossfade from Sky Garden -> Cosmos -> World 2 Finale Castle
-    const cosmosAlpha = inFinale ? 0 : Phaser.Math.Clamp((progress - 0.35) / 0.45, 0, 0.78);
+    const cosmosAlpha = inFinale ? 0 : Phaser.Math.Clamp((progress - 0.42) / 0.45, 0, 0.72);
     this.bgCosmos.setAlpha(cosmosAlpha);
     this.bgFinaleCastle.setAlpha(inFinale ? 1 : 0);
 
-    const bambooFade = inFinale ? 0 : Phaser.Math.Clamp(1 - (progress - 0.25) / 0.45, 0, 1);
-    this.bgFarBamboo.setAlpha(0.52 * bambooFade);
-    this.bgMidBamboo.setAlpha(0.3 * bambooFade);
-    this.bgGroundFlowers.setAlpha(inFinale ? 0.18 : 1);
+    // Soft planetary bloom pulse
+    const planetPulse = 0.11 + 0.04 * Math.sin(this.elapsed * 1.4);
+    this.planetGlow.setAlpha(inFinale ? 0 : planetPulse * (1 - cosmosAlpha * 0.7));
+
+    // Keep far & mid islands crisp and saturated (only fading out cleanly in Finale)
+    const islandsAlpha = inFinale ? 0 : Phaser.Math.Clamp(1 - (progress - 0.65) / 0.35, 0.25, 1);
+    this.bgFarIslands.setAlpha(0.9 * islandsAlpha);
+    this.bgMidIslands.setAlpha(islandsAlpha);
+    this.bgGroundCliff.setAlpha(inFinale ? 0.24 : 1);
+    this.bgTopCanopy.setAlpha(inFinale ? 0.45 : 0.96);
 
     // Gentle breeze sway on top-corner purple wisteria canopies
-    const sway = Math.sin(this.elapsed * 1.4) * 0.025;
+    const sway = Math.sin(this.elapsed * 1.4) * 0.022;
     this.wisteriaLeft.setRotation(sway);
     this.wisteriaRight.setRotation(-sway);
 
     // Giant slow-moving cosmic koi in upper sky (Zone 2 & 3)
-    const koiAlpha = inFinale ? 0.65 : Phaser.Math.Clamp((progress - 0.3) / 0.35, 0, 0.52);
+    const koiAlpha = inFinale ? 0.65 : Phaser.Math.Clamp((progress - 0.32) / 0.35, 0, 0.52);
     for (const k of this.bgKoiSprites) {
       k.x += k.speed * dtSec;
       if (k.x > this.viewW + 220) k.x = -220;
@@ -1679,19 +1772,11 @@ export class GameScene extends Phaser.Scene {
       k.sprite.setAlpha(koiAlpha);
     }
 
-    // Floating islands with moss, pines, archway & waterfall
-    for (const isl of this.islands) {
-      const sx = isl.worldX - this.worldX + this.rinScreenX + 260;
-      const visible = !inFinale && sx > -320 && sx < this.viewW + 320;
-      isl.sprite.setVisible(visible);
-      if (visible) {
-        const bob = Math.sin(this.elapsed * 1.2 + isl.bobPhase) * 9;
-        isl.sprite.setPosition(sx, this.groundY + isl.yOffset * this.uiScale - 125 * this.uiScale + bob);
-        isl.sprite.setScale(0.46 * this.uiScale);
-      }
-    }
+    // Clear ground contact shadows before redrawing for all grounded actors & props
+    const sg = this.shadowGfx;
+    sg.clear();
 
-    // Interactive blooming flowers & mushrooms around Rin
+    // Interactive glowing flower blooms nestled along the cliff-top path
     for (const b of this.blooms) {
       const sx = b.worldX - this.worldX + this.rinScreenX;
       const visible = !inFinale && sx > -120 && sx < this.viewW + 120;
@@ -1701,24 +1786,32 @@ export class GameScene extends Phaser.Scene {
         if (dist < 220 && (this.isHoldingPlay || this.guitarGlowAmount > 0.3)) {
           b.bloomLevel = Math.min(1, b.bloomLevel + dtSec * 2.5);
         }
-        const sc = b.baseScale * this.uiScale * (0.78 + 0.44 * b.bloomLevel);
-        b.sprite.setPosition(sx, this.groundY + 34 * this.uiScale);
+        const sc = b.baseScale * this.uiScale * (0.8 + 0.38 * b.bloomLevel);
+        b.sprite.setPosition(sx, this.groundY + 12 * this.uiScale);
         b.sprite.setScale(sc);
-        b.sprite.setAlpha(0.75 + 0.25 * b.bloomLevel);
+        b.sprite.setAlpha(0.84 + 0.16 * b.bloomLevel);
       }
     }
 
-    // Warm-lit stone garden lanterns on right of each creature
+    // Warm orange stone pedestal lanterns planted solidly on the right of each encounter cliff
     for (const l of this.lanterns) {
       const sx = l.worldX - this.worldX + this.rinScreenX;
       const visible = !inFinale && sx > -140 && sx < this.viewW + 140;
       l.sprite.setVisible(visible);
       l.glow.setVisible(visible);
       if (visible) {
-        const lanternScale = 0.46 * this.uiScale;
-        l.sprite.setPosition(sx, this.groundY + 18).setScale(lanternScale);
-        const flicker = 0.22 + 0.08 * Math.sin(this.elapsed * 5.2 + l.worldX);
-        l.glow.setPosition(sx, this.groundY - 56 * this.uiScale).setAlpha(flicker).setScale(this.uiScale);
+        const lanternScale = Phaser.Math.Clamp((this.viewH * 0.21) / 384, 0.26, 0.56);
+        const lanternBaseY = this.groundY + Math.round(4 * lanternScale);
+        l.sprite.setPosition(sx, lanternBaseY).setScale(lanternScale);
+
+        // Ground contact shadow under lantern pedestal
+        sg.fillStyle(0x09071d, 0.45);
+        sg.fillEllipse(sx, this.groundY + 2, 54 * lanternScale * 2.2, 12 * lanternScale * 2);
+
+        // Warm flickering orange-amber bloom right over the lantern flame chamber
+        const flicker = 0.32 + 0.1 * Math.sin(this.elapsed * 5.2 + l.worldX);
+        const chamberY = lanternBaseY - 265 * lanternScale;
+        l.glow.setPosition(sx, chamberY).setAlpha(flicker).setScale(lanternScale * 2.1);
       }
     }
 
@@ -1727,16 +1820,21 @@ export class GameScene extends Phaser.Scene {
       const c = CREATURES[i];
       const spr = this.creatureSprites[i];
       const aura = this.creatureAuras[i];
+      const perch = this.cliffPerches.get(i);
 
       if (inFinale) {
+        if (perch) perch.setVisible(false);
         // All 8 creatures gather in a radiant cosmic semicircle around the Castle!
         const angle = Math.PI * (0.14 + (i / (CREATURES.length - 1)) * 0.72);
         const rx = this.viewW * 0.4;
         const ry = this.viewH * 0.3;
         const cx = this.viewW * 0.5 + Math.cos(Math.PI - angle) * rx;
         const cy = this.viewH * 0.62 - Math.sin(angle) * ry + Math.sin(this.elapsed * 2.2 + i) * 10;
-        const baseScale = (this.viewH * 0.24) / Math.max(spr.width, spr.height);
-        const pulse = 1 + 0.14 * Math.abs(Math.sin(this.elapsed * 3.1 + i * 0.7)) + this.creaturePulse * 0.12;
+        if (c.id === 'owl') {
+          spr.setTexture('moon_owl_sing');
+        }
+        const baseScale = (this.viewH * 0.24) / Math.max(c.opaqueHeight ?? spr.height, 256);
+        const pulse = 1 + 0.12 * Math.abs(Math.sin(this.elapsed * 3.1 + i * 0.7)) + this.creaturePulse * 0.1;
         spr.setVisible(true).setPosition(cx, cy + 55).setScale(baseScale * pulse);
         spr.setFlipX(cx < this.viewW * 0.5);
         aura.setVisible(true).setPosition(cx, cy).setScale(0.75 * this.uiScale * pulse);
@@ -1744,66 +1842,80 @@ export class GameScene extends Phaser.Scene {
       }
 
       const sx = c.worldX - this.worldX + this.rinScreenX;
-      const visible = sx > -260 && sx < this.viewW + 260;
+      const visible = sx > -280 && sx < this.viewW + 280;
       spr.setVisible(visible);
       aura.setVisible(visible);
+      if (perch) perch.setVisible(visible);
+
       if (visible) {
         const isCurrent = i === this.creatureIndex;
-        const bob = Math.sin(this.elapsed * 2.1 + i) * 8;
-        const targetH = this.viewH * 0.36;
-        const baseScale = targetH / Math.max(spr.height, 256);
-        const pulseMult = isCurrent ? 1 + this.creaturePulse * 0.24 : 1;
-        const cy = this.groundY + c.floatOffsetY * this.uiScale + bob;
+        const isSinging =
+          isCurrent && (this.phase === 'listen' || this.phase === 'transform' || this.creaturePulse > 0.22);
 
-        spr.setFlipX(false);
-        spr.setPosition(sx, cy + 12).setScale(baseScale * pulseMult);
-        aura
-          .setPosition(sx, cy - targetH * 0.45)
-          .setScale(this.uiScale * (0.85 + (isCurrent ? this.creaturePulse * 0.4 : 0)))
-          .setAlpha(0.18 + (isCurrent ? this.creaturePulse * 0.28 : 0));
+        // Moon Owl spreads wings wide open when singing!
+        if (c.id === 'owl') {
+          const desiredKey = isSinging ? 'moon_owl_sing' : 'moon_owl_idle';
+          if (spr.texture.key !== desiredKey) {
+            spr.setTexture(desiredKey);
+          }
+        }
+
+        // Moon Owl is ~40% of screen height; other standing creatures ~38%; aerial creatures ~34%
+        const heightFrac = c.id === 'owl' ? 0.4 : c.grounded ? 0.38 : 0.34;
+        const targetH = this.viewH * heightFrac;
+        const opaqueH = c.opaqueHeight ?? Math.max(spr.height, 256);
+        const baseScale = targetH / opaqueH;
+        const pulseMult = isCurrent ? 1 + this.creaturePulse * 0.1 : 1;
+
+        let feetY = this.groundY;
+        if (c.usePerch && perch) {
+          // Place solid mossy stone cliff ledge on the right so Moon Owl perches firmly on top
+          const perchScale = Phaser.Math.Clamp((this.viewW * 0.22) / 504, 0.34, 0.68);
+          const perchTopY = this.groundY - Math.round(16 * this.uiScale);
+          perch.setPosition(sx, perchTopY).setScale(perchScale);
+          feetY = perchTopY + Math.round(6 * perchScale);
+        }
+
+        if (c.grounded) {
+          // Grounded creatures stay firmly planted with feet/talons on the surface (zero floating bob!)
+          const groundedY = feetY + Math.round(4 * baseScale);
+          spr.setFlipX(false);
+          spr.setPosition(sx, groundedY).setScale(baseScale * pulseMult);
+
+          // Ground contact shadow right under talons/hooves/paws
+          sg.fillStyle(0x09071d, 0.48);
+          sg.fillEllipse(sx, feetY + 2, targetH * 0.56, Math.max(10, targetH * 0.08));
+
+          // Glowing aura centered on chest gem / body
+          const auraY = feetY - targetH * (c.id === 'owl' ? 0.52 : 0.48);
+          aura
+            .setPosition(sx - (c.id === 'owl' ? targetH * 0.06 : 0), auraY)
+            .setScale(this.uiScale * (0.78 + (isSinging ? 0.32 : 0) + (isCurrent ? this.creaturePulse * 0.35 : 0)))
+            .setAlpha(0.2 + (isSinging ? 0.18 : 0) + (isCurrent ? this.creaturePulse * 0.24 : 0));
+        } else {
+          // Flying / swimming creatures hover smoothly in the sky
+          const bob = Math.sin(this.elapsed * 2.1 + i) * 9;
+          const cy = this.groundY + c.floatOffsetY * this.uiScale + bob;
+          spr.setFlipX(false);
+          spr.setPosition(sx, cy).setScale(baseScale * pulseMult);
+          aura
+            .setPosition(sx, cy - targetH * 0.45)
+            .setScale(this.uiScale * (0.82 + (isCurrent ? this.creaturePulse * 0.35 : 0)))
+            .setAlpha(0.18 + (isCurrent ? this.creaturePulse * 0.26 : 0));
+        }
       }
     }
 
-    // Draw procedural aurora ribbons, neon bamboo rings, world transformations, & finale musical staff path
+    // Draw world transformations & finale musical staff path (no hazy full-screen streaks)
     this.renderAtmosphericEffects(progress, inFinale);
 
-    // Color wash overlay
-    this.colorWashRect.setFillStyle(this.colorWashTint, this.colorWashAlpha);
+    // Keep color wash ultra-subtle (never washes out the rich deep violet-indigo palette)
+    this.colorWashRect.setFillStyle(this.colorWashTint, Math.min(0.06, this.colorWashAlpha * 0.22));
   }
 
-  private renderAtmosphericEffects(progress: number, inFinale: boolean): void {
-    const ag = this.auroraGfx;
-    ag.clear();
-
-    // Soft aurora ribbons across the upper sky (brighter as you climb & when playing guitar)
-    const auroraAlpha = inFinale ? 0.42 : 0.14 + progress * 0.24 + this.guitarGlowAmount * 0.14;
-    const ribbonColors = [0x5eead4, 0xa78bfa, 0xff7ae5];
-    for (let r = 0; r < 3; r++) {
-      ag.lineStyle(18 * this.uiScale, ribbonColors[r], auroraAlpha * 0.45);
-      ag.beginPath();
-      for (let x = 0; x <= this.viewW; x += 48) {
-        const y =
-          this.viewH * (0.14 + r * 0.08) +
-          Math.sin(x * 0.0045 + this.elapsed * (0.7 + r * 0.25) + r) * (24 * this.uiScale);
-        if (x === 0) ag.moveTo(x, y);
-        else ag.lineTo(x, y);
-      }
-      ag.strokePath();
-    }
-
+  private renderAtmosphericEffects(_progress: number, inFinale: boolean): void {
     const wg = this.worldOverlayGfx;
     wg.clear();
-
-    // Reactive neon rings lighting up bamboo stalks when Rin plays guitar!
-    if (!inFinale && this.guitarGlowAmount > 0.15) {
-      const ringAlpha = this.guitarGlowAmount * 0.55;
-      for (let i = 0; i < 6; i++) {
-        const rx = ((i * 230 - (this.worldX * 0.42) % 230) + this.viewW) % this.viewW;
-        const ry = this.groundY - 90 - (i % 3) * 75;
-        wg.lineStyle(3, i % 2 === 0 ? 0x6cf2ff : 0xff7ae5, ringAlpha);
-        wg.strokeEllipse(rx, ry, 28, 10);
-      }
-    }
 
     // Creature World Transformation VFX (bridge of light / star waterfall / aurora bloom)
     if (this.phase === 'transform') {
@@ -1846,7 +1958,11 @@ export class GameScene extends Phaser.Scene {
         for (let step = 0; step <= 40; step++) {
           const t = step / 40;
           const px = this.viewW * 0.08 + t * (cx - this.viewW * 0.08);
-          const py = this.viewH * 0.88 - t * (this.viewH * 0.36) + Math.sin(t * Math.PI * 2.2 - this.elapsed * 1.4) * 24 + line * 6;
+          const py =
+            this.viewH * 0.88 -
+            t * (this.viewH * 0.36) +
+            Math.sin(t * Math.PI * 2.2 - this.elapsed * 1.4) * 24 +
+            line * 6;
           if (step === 0) wg.moveTo(px, py);
           else wg.lineTo(px, py);
         }
@@ -1882,7 +1998,7 @@ export class GameScene extends Phaser.Scene {
     } else if ((!isMoving || !this.onGround) && this.rinIsRunningAnim) {
       this.rinIsRunningAnim = false;
       this.rinSprite.stop();
-      this.rinSprite.setTexture('rin_idle');
+      this.rinSprite.setTexture('rin_hero_idle');
     }
 
     // Expressive squash & stretch + joyful spin!
@@ -1893,46 +2009,63 @@ export class GameScene extends Phaser.Scene {
     if (this.spinTimer > 0) {
       this.spinTimer = Math.max(0, this.spinTimer - dtSec * 1.4);
       sx = Math.cos(this.spinTimer * Math.PI * 2);
-      sy = 1.08;
+      sy = 1.06;
     } else if (!this.onGround) {
-      const stretch = Phaser.Math.Clamp(-this.playerVy / 1400, -0.14, 0.18);
-      sx = 1 - stretch * 0.6;
+      const stretch = Phaser.Math.Clamp(-this.playerVy / 1400, -0.12, 0.16);
+      sx = 1 - stretch * 0.55;
       sy = 1 + stretch;
-      rot = Phaser.Math.Clamp(this.playerVy / 3500, -0.12, 0.12);
+      rot = Phaser.Math.Clamp(this.playerVy / 3500, -0.1, 0.1);
     } else if (isMoving) {
-      const bounce = Math.sin(this.elapsed * 14) * 0.04;
+      const bounce = Math.sin(this.elapsed * 14) * 0.028;
       sx = 1 + bounce;
       sy = 1 - bounce;
-      rot = this.isHoldingPlay ? 0.06 : 0.03;
+      rot = this.isHoldingPlay ? 0.05 : 0.025;
     } else {
-      // Gentle idle sway
-      const breath = Math.sin(this.elapsed * 3.1) * 0.025;
+      // Gentle idle breathing
+      const breath = Math.sin(this.elapsed * 3.0) * 0.018;
       sx = 1 + breath;
       sy = 1 - breath;
-      rot = Math.sin(this.elapsed * 1.9) * 0.02;
+      rot = Math.sin(this.elapsed * 1.8) * 0.015;
     }
 
     const rinX = inFinale ? this.viewW * 0.5 : this.rinScreenX;
-    const rinY = (inFinale ? this.viewH * 0.78 : this.groundY) + this.playerY + 10;
+    const baseGroundY = inFinale ? this.viewH * 0.8 : this.groundY;
+    // Offset +4*scale compensates for the 4px bottom alpha margin so boots sit pixel-exact on groundY
+    const rinY = baseGroundY + this.playerY + Math.round(4 * this.rinBaseScale);
+    const rinH = 504 * this.rinBaseScale;
 
     this.rinSprite.setPosition(rinX, rinY);
     this.rinSprite.setScale(this.rinBaseScale * sx, this.rinBaseScale * sy);
     this.rinSprite.setRotation(rot);
 
-    // Crystal guitar radiant glow aura
-    const auraAlpha = 0.16 + this.guitarGlowAmount * 0.34;
-    this.rinAura
-      .setPosition(rinX + 18 * this.uiScale, rinY - 68 * this.uiScale)
-      .setScale(this.uiScale * (0.8 + this.guitarGlowAmount * 0.55))
-      .setAlpha(auraAlpha);
+    // Soft ground contact shadow right beneath Rin's boots (shrinks/fades as she jumps)
+    const jumpFactor = Phaser.Math.Clamp(1 + this.playerY / 260, 0.35, 1);
+    this.shadowGfx.fillStyle(0x09071d, 0.52 * jumpFactor);
+    this.shadowGfx.fillEllipse(rinX, baseGroundY + 2, rinH * 0.42 * jumpFactor, Math.max(9, rinH * 0.075 * jumpFactor));
 
-    // Dynamic long flowing yellow-orange comet-tail scarf
-    const scarfAnchorX = rinX - 10 * this.uiScale;
-    const scarfAnchorY = rinY - 94 * this.uiScale;
+    // Soft violet-cyan rim light halo behind Rin
+    const rimAlpha = 0.14 + this.guitarGlowAmount * 0.2;
+    this.rinAura
+      .setPosition(rinX, rinY - rinH * 0.52)
+      .setScale((rinH / 200) * (0.95 + this.guitarGlowAmount * 0.25))
+      .setAlpha(rimAlpha);
+
+    // Radiant blue-violet crystal guitar bloom right over the guitar body
+    const guitarX = rinX + rinH * 0.14;
+    const guitarY = rinY - rinH * 0.48;
+    const gPulse = 0.24 + 0.08 * Math.sin(this.elapsed * 4.5) + this.guitarGlowAmount * 0.36;
+    this.rinGuitarGlow
+      .setPosition(guitarX, guitarY)
+      .setScale((rinH / 210) * (0.82 + this.guitarGlowAmount * 0.55))
+      .setAlpha(gPulse);
+
+    // Dynamic long flowing yellow-orange comet-tail scarf anchored at Rin's neck
+    const scarfAnchorX = rinX - rinH * 0.08;
+    const scarfAnchorY = rinY - rinH * 0.72;
     this.fx.updateScarf(
       scarfAnchorX,
       scarfAnchorY,
-      Math.max(40, Math.abs(scrollDx) / Math.max(0.008, dtSec)),
+      Math.max(48, Math.abs(scrollDx) / Math.max(0.008, dtSec)),
       this.isHoldingPlay || this.guitarGlowAmount > 0.35,
       dtSec
     );

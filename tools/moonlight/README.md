@@ -16,3 +16,6 @@ but with original characters. Art direction: Renjith's own concept paintings (`d
 Build: copy `src/` next to `shim/phaser.ts` (`export default (globalThis as any).Phaser;`), then
 `npx esbuild src/main.ts --bundle --format=iife --target=es2020 --minify --alias:phaser=./shim/phaser.ts --outfile=out/game.js`
 and copy `out/game.js` to `public/moonlight/game.js`. `index.html.pillowfort` is the original page.
+
+## v2 (7 Dec)
+New Pillowfort export redrawn from the concept art: layers sky_planet_bg, far/mid_islands_layer, cliff_path_ground, top_blossom_canopy; sprites rin_hero_idle/run_8x4, moon_owl_idle/sing, cliff_perch, pedestal_lantern. Rin's feet sit on the cliff path. Merged 3-way with the Hub edits; unused v1 assets removed.

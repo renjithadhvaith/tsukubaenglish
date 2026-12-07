@@ -40,6 +40,9 @@ export interface CreatureDef {
   accentColor: number;
   glowColor: number;
   transformType: 'bridge' | 'waterfall' | 'sky';
+  grounded?: boolean;
+  usePerch?: boolean;
+  opaqueHeight?: number;
 }
 
 export interface GameStateSnapshot {
