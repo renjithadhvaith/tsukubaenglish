@@ -41,8 +41,8 @@ export class PaperBoatController {
       .setDepth(isoDepth(initialBoat.y, 1.0));
 
     this.boatSprite = this.scene.add
-      .image(initialBoat.x, initialBoat.y, 'paper_boat')
-      .setScale(0.30, 0.20)
+      .image(initialBoat.x, initialBoat.y, 'paper_boat_3d')
+      .setScale(0.92, 0.86)
       .setDepth(isoDepth(initialBoat.y, 1.15));
 
     // Tiny warm candle flame tucked inside the origami center peak
@@ -104,7 +104,7 @@ export class PaperBoatController {
     this.boatSprite
       .setPosition(boat.x, boat.y + bobOffsetY)
       .setRotation(boat.angle + this.smoothedBank * 0.25)
-      .setScale(0.30 * bobScale, 0.20 * bobScale * bankSquashY)
+      .setScale(0.92 * bobScale, 0.86 * bobScale * bankSquashY)
       .setDepth(baseD + 0.15);
 
     // Warm inner candle flicker

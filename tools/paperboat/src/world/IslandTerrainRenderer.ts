@@ -389,22 +389,35 @@ export class IslandTerrainRenderer {
       this.mistBands.push({ img, baseX: m.x, speed: m.speed, amp: m.amp });
     }
 
-    // 4. Ponyo gouache north & south floating island banks with layered cliffs
+    // 4. Blender Cycles 3D sculpted floating-island banks, rocky cliffs, shrubs, wildflowers & warm lanterns
+    // Seamless mirrored edge extensions on left, right, and bottom for ultra-wide phones & tall iPads!
     this.scene.add
-      .image(WORLD_W / 2, (WORLD_H + 220) / 2, 'iso_archipelago_banks')
-      .setDepth(ISO_DEPTH.WATER_FOAM + 3);
+      .image(-WORLD_W / 2, WORLD_H / 2, 'banks_3d')
+      .setFlipX(true)
+      .setDepth(ISO_DEPTH.WATER_FOAM + 3.0);
+    this.scene.add
+      .image(WORLD_W * 1.5, WORLD_H / 2, 'banks_3d')
+      .setFlipX(true)
+      .setDepth(ISO_DEPTH.WATER_FOAM + 3.0);
+    // Soft deep-moss foreground apron extending seamlessly below y=900 on 4:3 / iPad screens
+    this.scene.add
+      .rectangle(WORLD_W / 2, WORLD_H + 160, WORLD_W * 3, 340, 0x2f5331)
+      .setDepth(ISO_DEPTH.WATER_FOAM + 2.8);
+    this.scene.add
+      .image(WORLD_W / 2, WORLD_H + 100, 'banks_3d')
+      .setCrop(0, 820, 1600, 80)
+      .setDisplaySize(WORLD_W, 240)
+      .setFlipY(true)
+      .setDepth(ISO_DEPTH.WATER_FOAM + 2.9);
+    this.scene.add
+      .image(WORLD_W / 2, WORLD_H / 2, 'banks_3d')
+      .setDepth(ISO_DEPTH.WATER_FOAM + 3.2);
 
-    // 5. Hero Central Bonsai Sanctuary Floating Island
+    // 5. Hero Blender Cycles 3D Central Bonsai Sanctuary Island (rocky pedestal + meadow + pine tree)
     const isl = LANDMARKS.island;
     this.scene.add
-      .image(isl.x, isl.y + 8, 'iso_bonsai_island')
-      .setScale(0.86)
-      .setDepth(isoDepth(isl.y, -0.4));
-
-    this.scene.add
-      .image(isl.x, isl.y - 16, 'island_pine')
-      .setScale(0.54)
-      .setDepth(isoDepth(isl.y, 0.6));
+      .image(isl.x, isl.y - 42, 'island_bonsai_3d')
+      .setDepth(isoDepth(isl.y, 0.55));
   }
 
   public update(elapsed: number): void {

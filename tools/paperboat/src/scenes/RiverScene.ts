@@ -105,15 +105,22 @@ export class RiverScene extends Phaser.Scene {
     this.load.image('ponyo_tsukuba_sky', 'assets/backgrounds/ponyo_tsukuba_sky.webp');
     this.load.image('water_tile', 'assets/backgrounds/water_tile.webp');
     this.load.image('bank_tile', 'assets/backgrounds/bank_tile.webp');
+    this.load.image('water_3d_base', 'assets/backgrounds/water_3d_base.webp');
+    this.load.image('banks_3d', 'assets/backgrounds/banks_3d.webp');
 
     this.load.image('paper_boat', 'assets/sprites/paper_boat.webp');
-    this.load.image('bridge', 'assets/sprites/bridge.webp');
-    this.load.image('torii_gate', 'assets/sprites/torii_gate.webp');
-    this.load.image('island_pine', 'assets/sprites/island_pine.webp');
-    this.load.image('river_rock', 'assets/sprites/river_rock.webp');
-    this.load.image('frog_lilypad', 'assets/sprites/frog_lilypad.webp');
-    this.load.image('stone_lantern', 'assets/sprites/stone_lantern.webp');
-    this.load.image('wooden_dock', 'assets/sprites/wooden_dock.webp');
+    this.load.image('paper_boat_3d', 'assets/sprites/paper_boat_3d.webp');
+    this.load.image('bridge_3d', 'assets/sprites/bridge_3d.webp');
+    this.load.image('torii_3d', 'assets/sprites/torii_3d.webp');
+    this.load.image('island_bonsai_3d', 'assets/sprites/island_bonsai_3d.webp');
+    this.load.image('rock_a_3d', 'assets/sprites/rock_a_3d.webp');
+    this.load.image('rock_b_3d', 'assets/sprites/rock_b_3d.webp');
+    this.load.image('frog_lotus_3d', 'assets/sprites/frog_lotus_3d.webp');
+    this.load.image('stone_lantern_3d', 'assets/sprites/stone_lantern_3d.webp');
+    this.load.image('dock_3d', 'assets/sprites/dock_3d.webp');
+    this.load.image('mech_pump_3d', 'assets/sprites/mech_pump_3d.webp');
+    this.load.image('mech_wheel_3d', 'assets/sprites/mech_wheel_3d.webp');
+    this.load.image('mech_sluice_3d', 'assets/sprites/mech_sluice_3d.webp');
     this.load.image('sky_lantern', 'assets/sprites/sky_lantern.webp');
 
     this.load.spritesheet('koi_fish_swim', 'assets/sprites/koi_fish_swim_8x4.webp', {
@@ -214,50 +221,35 @@ export class RiverScene extends Phaser.Scene {
     this.mechanicalAnimator = new MechanicalObjectAnimator(this);
     this.mechanicalAnimator.build();
 
-    // 5. Warm riverside paper lanterns + shimmering water reflections
+    // 5. Subtle breathing lantern halos (the 3D wooden lanterns are sculpted & lit in banks_3d.webp!)
     for (const pos of LANDMARKS.bankLanterns) {
       const glow = this.add
-        .image(pos.x, pos.y - 4, 'soft_glow')
+        .image(pos.x, pos.y - 26, 'soft_glow')
         .setDepth(isoDepth(pos.y, 0.75))
-        .setScale(0.76)
+        .setScale(0.36)
         .setBlendMode(Phaser.BlendModes.ADD)
-        .setAlpha(0.56);
+        .setAlpha(0.18);
       this.bankLanternGlows.push(glow);
-
-      const reflectY = pos.y < 500 ? pos.y + 48 : pos.y - 38;
-      this.add
-        .image(pos.x, reflectY, 'soft_glow')
-        .setDepth(ISO_DEPTH.WATER_REFLECTIONS)
-        .setScale(0.7, 0.28)
-        .setBlendMode(Phaser.BlendModes.ADD)
-        .setAlpha(0.32);
-
-      this.add
-        .image(pos.x, pos.y - 4, 'sky_lantern')
-        .setDepth(isoDepth(pos.y, 0.8))
-        .setScale(0.13);
     }
 
-    // 6. Japanese River Landmarks (Y-sorted in 3/4 isometric perspective)
+    // 6. Unified Blender Cycles 3D Isometric Japanese River Landmarks (1:1 world pixel alignment)
     // Wooden Dock (Start & Home)
     const dock = this.add
-      .image(LANDMARKS.dock.x, LANDMARKS.dock.y, 'wooden_dock')
-      .setDepth(isoDepth(LANDMARKS.dock.y, 0.4))
-      .setScale(0.47);
+      .image(LANDMARKS.dock.x, LANDMARKS.dock.y - 18, 'dock_3d')
+      .setDepth(isoDepth(LANDMARKS.dock.y, 0.4));
     const dockGlow = this.add
-      .image(LANDMARKS.dock.x + 62, LANDMARKS.dock.y - 26, 'soft_glow')
+      .image(LANDMARKS.dock.x + 56, LANDMARKS.dock.y - 54, 'soft_glow')
       .setDepth(isoDepth(LANDMARKS.dock.y, 0.6))
-      .setScale(0.56)
+      .setScale(0.32)
       .setBlendMode(Phaser.BlendModes.ADD)
-      .setAlpha(0.58);
+      .setAlpha(0.18);
     this.bankLanternGlows.push(dockGlow);
     void dock;
 
-    // Frog on blooming lotus lily pad
+    // Frog on blooming 3D pink lotus lily pad
     this.frogSprite = this.add
-      .image(LANDMARKS.frog.x, LANDMARKS.frog.y, 'frog_lilypad')
-      .setDepth(isoDepth(LANDMARKS.frog.y, 0.45))
-      .setScale(0.37);
+      .image(LANDMARKS.frog.x, LANDMARKS.frog.y - 8, 'frog_lotus_3d')
+      .setDepth(isoDepth(LANDMARKS.frog.y, 0.45));
 
     // Orange Koi Fish (animated spritesheet)
     const koiStart = sampleKoiPosition(0);
@@ -268,46 +260,38 @@ export class RiverScene extends Phaser.Scene {
       .setScale(0.24);
     this.koiSprite.play('koi_swim');
 
-    // Two Big Mossy River Rocks
+    // Two Distinct Sculpted 3D Mossy River Boulders
     this.add
-      .image(LANDMARKS.rocks.rockA.x, LANDMARKS.rocks.rockA.y, 'river_rock')
-      .setDepth(isoDepth(LANDMARKS.rocks.rockA.y, 0.5))
-      .setScale(0.38)
-      .setRotation(-0.18);
+      .image(LANDMARKS.rocks.rockA.x, LANDMARKS.rocks.rockA.y - 6, 'rock_a_3d')
+      .setDepth(isoDepth(LANDMARKS.rocks.rockA.y, 0.5));
     this.add
-      .image(LANDMARKS.rocks.rockB.x, LANDMARKS.rocks.rockB.y, 'river_rock')
-      .setDepth(isoDepth(LANDMARKS.rocks.rockB.y, 0.5))
-      .setScale(0.4)
-      .setRotation(0.52);
+      .image(LANDMARKS.rocks.rockB.x, LANDMARKS.rocks.rockB.y - 6, 'rock_b_3d')
+      .setDepth(isoDepth(LANDMARKS.rocks.rockB.y, 0.5));
 
-    // Carved Stone Lantern on north cliff promontory
+    // Carved 3D Stone Lantern (Toro) on north cliff promontory
     const lanternBankGlow = this.add
-      .image(LANDMARKS.stoneLantern.x, LANDMARKS.stoneLantern.y - 8, 'soft_glow')
+      .image(LANDMARKS.stoneLantern.x, LANDMARKS.stoneLantern.y - 26, 'soft_glow')
       .setDepth(isoDepth(LANDMARKS.stoneLantern.y, 0.6))
-      .setScale(1.0)
+      .setScale(0.50)
       .setBlendMode(Phaser.BlendModes.ADD)
-      .setAlpha(0.62);
+      .setAlpha(0.22);
     this.bankLanternGlows.push(lanternBankGlow);
 
     this.add
-      .image(LANDMARKS.stoneLantern.x, LANDMARKS.stoneLantern.y - 6, 'stone_lantern')
-      .setDepth(isoDepth(LANDMARKS.stoneLantern.y, 0.7))
-      .setScale(0.44);
+      .image(LANDMARKS.stoneLantern.x, LANDMARKS.stoneLantern.y - 42, 'stone_lantern_3d')
+      .setDepth(isoDepth(LANDMARKS.stoneLantern.y, 0.7));
 
-    // 7. Hero Candle-Lit Origami Paper Boat
+    // 7. Hero 3D Candle-Lit Origami Paper Boat
     this.boatController = new PaperBoatController(this);
     this.boatController.build(this.physicsSim.boat);
 
-    // 8. Overhead Vermilion Bridge & Standing Water Torii (boat passes underneath/through!)
+    // 8. Overhead 3D Vermilion Arched Bridge & Standing Water Torii (boat passes underneath/through!)
     this.add
-      .image(LANDMARKS.bridge.x, LANDMARKS.bridge.y, 'bridge')
-      .setDisplaySize(156, 468)
+      .image(LANDMARKS.bridge.x, LANDMARKS.bridge.y - 28, 'bridge_3d')
       .setDepth(ISO_DEPTH.OVERHEAD_ARCH);
 
     this.add
-      .image(LANDMARKS.torii.x, LANDMARKS.torii.y - 24, 'torii_gate')
-      .setScale(0.65)
-      .setRotation(-0.14)
+      .image(LANDMARKS.torii.x, LANDMARKS.torii.y - 48, 'torii_3d')
       .setDepth(ISO_DEPTH.OVERHEAD_ARCH);
 
     // 9. Atmospheric fireflies & celebration sparkles
@@ -524,10 +508,10 @@ export class RiverScene extends Phaser.Scene {
     );
     this.frogSprite.setRotation(Math.sin(this.elapsedTime * 0.8) * 0.05);
 
-    // 3. Flicker riverside lanterns softly
+    // 3. Flicker riverside lanterns softly (gentle warm pulse over Cycles-baked lantern glow)
     for (let i = 0; i < this.bankLanternGlows.length; i++) {
       const g = this.bankLanternGlows[i];
-      g.setAlpha(0.48 + Math.sin(this.elapsedTime * 2.6 + i * 1.7) * 0.1);
+      g.setAlpha(0.16 + Math.sin(this.elapsedTime * 2.6 + i * 1.7) * 0.06);
     }
 
     // 4. Step water & paper boat physics

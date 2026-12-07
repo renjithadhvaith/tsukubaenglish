@@ -230,52 +230,48 @@ export class MechanicalObjectAnimator {
   }
 
   public build(): void {
-    this.ensureTextures();
-
-    // 1. NW Bank Lantern Water-Wheel & Pump Station
+    // 1. NW Bank Blender Cycles 3D Red-Enamel Boiler Pump Station + Rotating 3D Water Wheel
     const baseDepth = isoDepth(this.pumpY, 0.55);
+    const northY = getRiverNorthY(this.pumpX);
     this.scene.add
-      .image(this.pumpX, this.pumpY - 22, 'iso_mech_pump_base')
-      .setScale(0.76)
+      .image(this.pumpX, northY - 50, 'mech_pump_3d')
       .setDepth(baseDepth);
 
-    // Rotating wheel mounted on the water-facing side of the pump station
+    // Rotating 3D 8-blade water wheel mounted on the water-facing side of the pump station
     this.wheelSprite = this.scene.add
-      .image(this.pumpX - 30, this.pumpY - 4, 'iso_mech_wheel')
-      .setScale(0.72)
+      .image(this.pumpX + 46, northY - 16, 'mech_wheel_3d')
       .setDepth(baseDepth + 0.2);
 
-    // Oscillating pressure gauge needle
+    // Subtle animated gauge indicator needle on the boiler front
     this.gaugeNeedle = this.scene.add
-      .rectangle(this.pumpX - 7.5, this.pumpY - 25, 2, 7, 0xd13d2e)
+      .rectangle(this.pumpX - 14, northY - 36, 2, 7, 0xffd166)
       .setOrigin(0.5, 0.85)
       .setDepth(baseDepth + 0.3);
 
     // Warm glowing indicator lamp halo
     this.pumpLampGlow = this.scene.add
-      .image(this.pumpX - 7.5, this.pumpY - 51, 'soft_glow')
-      .setScale(0.45)
+      .image(this.pumpX - 14, northY - 64, 'soft_glow')
+      .setScale(0.30)
       .setBlendMode(Phaser.BlendModes.ADD)
-      .setAlpha(0.65)
+      .setAlpha(0.22)
       .setDepth(baseDepth + 0.4);
 
-    // 2. NE Bank Companion Red/Steel Channel Sluice Gate
+    // 2. NE Bank Companion Blender Cycles 3D Red/Steel Channel Sluice Gate
     const sDepth = isoDepth(this.sluiceY, 0.5);
+    const sNorthY = getRiverNorthY(this.sluiceX);
     this.sluiceGateBar = this.scene.add
-      .rectangle(this.sluiceX, this.sluiceY - 12, 34, 24, 0x3b8ef0, 0.78)
-      .setStrokeStyle(2, 0xb8d4e8, 0.9)
-      .setDepth(sDepth - 0.05);
+      .rectangle(this.sluiceX, sNorthY - 46, 30, 14, 0x3b8ef0, 0.0)
+      .setDepth(sDepth - 0.1);
 
     this.scene.add
-      .image(this.sluiceX, this.sluiceY - 20, 'iso_mech_sluice')
-      .setScale(0.72)
+      .image(this.sluiceX, sNorthY - 52, 'mech_sluice_3d')
       .setDepth(sDepth);
 
     this.sluiceLampGlow = this.scene.add
-      .image(this.sluiceX, this.sluiceY - 46, 'soft_glow')
-      .setScale(0.38)
+      .image(this.sluiceX, sNorthY - 76, 'soft_glow')
+      .setScale(0.28)
       .setBlendMode(Phaser.BlendModes.ADD)
-      .setAlpha(0.55)
+      .setAlpha(0.20)
       .setDepth(sDepth + 0.2);
 
     // Water splash droplets kicked up by the turning water wheel
@@ -305,19 +301,19 @@ export class MechanicalObjectAnimator {
     this.gaugeNeedle.setRotation(needleTarget);
 
     // 3. Indicator lamps flicker & brighten on celebration
-    const lampPulse = 0.58 + Math.sin(elapsed * 3.4) * 0.14 + (this.boostTimer > 0 ? 0.35 : 0);
-    this.pumpLampGlow.setAlpha(Math.min(1, lampPulse));
-    this.pumpLampGlow.setScale(this.boostTimer > 0 ? 0.65 : 0.45);
+    const lampPulse = 0.18 + Math.sin(elapsed * 3.4) * 0.06 + (this.boostTimer > 0 ? 0.22 : 0);
+    this.pumpLampGlow.setAlpha(Math.min(0.55, lampPulse));
+    this.pumpLampGlow.setScale(this.boostTimer > 0 ? 0.45 : 0.30);
 
-    this.sluiceLampGlow.setAlpha(Math.min(1, 0.45 + missionProgressRatio * 0.4 + Math.sin(elapsed * 2.6) * 0.1));
+    this.sluiceLampGlow.setAlpha(Math.min(0.45, 0.16 + missionProgressRatio * 0.18 + Math.sin(elapsed * 2.6) * 0.05));
     // Sluice gate opens gently as voyage progresses
     this.sluiceGateBar.setY(this.sluiceY - 12 - missionProgressRatio * 10);
 
     // 4. Subtle animated water-wheel foam spray where paddles dip into the river
     const g = this.splashGfx;
     g.clear();
-    const wx = this.pumpX - 30;
-    const wy = this.pumpY + 14;
+    const wx = this.pumpX + 46;
+    const wy = this.pumpY + 8;
     const sprayCount = this.boostTimer > 0 ? 6 : 3;
     for (let i = 0; i < sprayCount; i++) {
       const t = ((elapsed * (1.8 * boostMult) + i * 0.33) % 1);

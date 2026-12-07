@@ -188,66 +188,61 @@ export class WaterRenderer {
     const waterH = WORLD_H - waterTop + 320;
     const waterCenterY = waterTop + waterH / 2;
 
-    // 1. Full-bleed luminous Ponyo aquamarine-sapphire depth bed
+    // 1. Full-bleed luminous Ponyo aquamarine-sapphire depth bed for ultra-wide viewports
     this.scene.add
       .image(WORLD_W / 2, waterCenterY, 'iso_water_gradient')
       .setDisplaySize(WORLD_W + 960, waterH)
       .setDepth(ISO_DEPTH.WATER_BASE)
       .setAlpha(0.99);
 
-    // 2. Subtle painted brushwork texture underneath
+    // 2. Blender Cycles 3D turquoise Voronoi-caustic water surface with real cast shadows & lantern reflections
+    // Mirrored left/right extensions ensure zero vertical seam on ultra-wide phone screens!
+    this.scene.add
+      .image(-WORLD_W / 2, WORLD_H / 2, 'water_3d_base')
+      .setFlipX(true)
+      .setDepth(ISO_DEPTH.WATER_BASE + 1);
+    this.scene.add
+      .image(WORLD_W * 1.5, WORLD_H / 2, 'water_3d_base')
+      .setFlipX(true)
+      .setDepth(ISO_DEPTH.WATER_BASE + 1);
+    this.scene.add
+      .image(WORLD_W / 2, WORLD_H / 2, 'water_3d_base')
+      .setDepth(ISO_DEPTH.WATER_BASE + 1.1);
+
+    // 2b. Subtle drifting surface shimmer texture across full-bleed margins
     this.waterTile = this.scene.add
       .tileSprite(WORLD_W / 2, waterCenterY, WORLD_W + 960, waterH, 'water_tile')
-      .setDepth(ISO_DEPTH.WATER_BASE + 1)
+      .setDepth(ISO_DEPTH.WATER_BASE + 2)
       .setTileScale(0.75, 0.6)
-      .setAlpha(0.32)
-      .setTint(0x52cee3);
+      .setAlpha(0.14)
+      .setTint(0x6ae4f2);
 
-    // 3. Translucent submerged mossy stepping stones & river depth shadows
-    const underGfx = this.scene.add.graphics().setDepth(ISO_DEPTH.WATER_UNDERWATER);
-    const submergedStones = [
-      { x: 520, y: 472, rx: 40, ry: 20 },
-      { x: 645, y: 622, rx: 48, ry: 22 },
-      { x: 985, y: 438, rx: 44, ry: 19 },
-      { x: 1068, y: 542, rx: 52, ry: 24 },
-      { x: 1218, y: 668, rx: 44, ry: 20 },
-      { x: 312, y: 642, rx: 38, ry: 18 },
-    ];
-    for (const st of submergedStones) {
-      underGfx.fillStyle(0x0b3148, 0.30);
-      underGfx.fillEllipse(st.x + 4, st.y + 5, st.rx * 2.1, st.ry * 2.0);
-      underGfx.fillStyle(0x69bcc0, 0.24);
-      underGfx.fillEllipse(st.x, st.y, st.rx * 1.75, st.ry * 1.6);
-      underGfx.fillStyle(0x9be6e4, 0.12);
-      underGfx.fillEllipse(st.x - 4, st.y - 3, st.rx * 1.1, st.ry * 0.9);
-    }
-
-    // 4. Dual-layer scrolling Ponyo hand-painted gouache water ribbons
+    // 3. Gentle animated Ponyo gouache water shimmer ribbons gliding over the Cycles caustics
     this.rippleLayerA = this.scene.add
       .tileSprite(WORLD_W / 2, waterCenterY, WORLD_W + 960, waterH, 'ponyo_water_ribbons')
       .setDepth(ISO_DEPTH.WATER_CAUSTICS)
-      .setTileScale(0.72, 0.62)
+      .setTileScale(0.78, 0.66)
       .setBlendMode(Phaser.BlendModes.ADD)
-      .setAlpha(0.55);
+      .setAlpha(0.24);
 
     this.rippleLayerB = this.scene.add
       .tileSprite(WORLD_W / 2, waterCenterY, WORLD_W + 960, waterH, 'ponyo_water_ribbons')
       .setDepth(ISO_DEPTH.WATER_CAUSTICS + 1)
-      .setTileScale(1.05, 0.88)
+      .setTileScale(1.1, 0.92)
       .setBlendMode(Phaser.BlendModes.ADD)
-      .setAlpha(0.32);
+      .setAlpha(0.14);
 
-    // 5. Stone lantern warm golden reflection pool
+    // 4. Stone lantern warm golden reflection pool (pulses softly in update)
     this.lanternPoolGlow = this.scene.add
-      .image(LANDMARKS.stoneLantern.targetX, LANDMARKS.stoneLantern.targetY, 'soft_glow')
+      .image(LANDMARKS.stoneLantern.targetX, LANDMARKS.stoneLantern.targetY - 12, 'soft_glow')
       .setDepth(ISO_DEPTH.WATER_REFLECTIONS)
-      .setScale(1.65, 0.88)
+      .setScale(1.35, 0.72)
       .setBlendMode(Phaser.BlendModes.ADD)
-      .setAlpha(0.50);
+      .setAlpha(0.36);
 
-    // 6. Bridge shadow & Torii warm vermilion water reflection
+    // 5. Subtle bridge/torii shimmer accents (main shadows are raytraced in water_3d_base.webp!)
     this.scene.add
-      .ellipse(LANDMARKS.bridge.x + 12, LANDMARKS.bridge.y + 10, 134, 430, 0x06192c, 0.30)
+      .ellipse(LANDMARKS.bridge.x + 12, LANDMARKS.bridge.y + 10, 120, 410, 0x06192c, 0.04)
       .setDepth(ISO_DEPTH.BRIDGE_SHADOW)
       .setRotation(0.02);
 
