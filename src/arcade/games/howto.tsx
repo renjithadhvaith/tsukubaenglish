@@ -1,0 +1,123 @@
+/* 🧸 How to play + sample round (Dec 2026, Activities phase 4, ES grades).
+   - HowTo: three clay picture steps in easy Japanese (mostly hiragana) + one short English line each. Shown for grades 3–6
+     (open the first time an activity is used on this device, then folded to one tap), and for any grade on demand.
+   - SampleRound: a 20–30 second clay "comic" of one round: each frame shows a clay picture and a speech bubble, the line is
+     spoken (Kokoro pack when it exists, else the tablet voice), then the next frame comes. Tap to skip, ✕ to close.
+   Pictures live in public/clayart/ (guide/, feel/, spy/, gacha/, weather/, reveal/); every one falls back to its emoji. */
+import { useEffect, useRef, useState } from 'react';
+import { speakLine } from '../lib/speech';
+import { sfx } from '../lib/sfx';
+import { CLAY, ClayImg } from './clayart';
+
+export type Step = [img: string, e: string, ja: string, en: string];
+export type Frame = { img: string; e: string; who: string; en: string; ja: string; say?: string };
+export type Guide = { steps: Step[]; demo: Frame[] };
+const G = (n: string) => `${CLAY}guide/${n}.webp`;
+export const IMG = {
+  feel: (k: string) => `${CLAY}feel/${k.replace(/\s+/g, '-')}.webp`,
+  weather: (k: string) => `${CLAY}weather/${k}.webp`,
+  spy: (k: string) => `${CLAY}spy/${k.replace(/\s+/g, '-')}.webp`,
+  gacha: (k: string) => `${CLAY}gacha/${k}.webp`,
+  reveal: (k: string) => `${CLAY}reveal/${k}.webp`,
+};
+
+export const GUIDES: Record<string, Guide> = {
+  sayitlike: {
+    steps: [[G('act'), '🎭', 'えんぎする人が、ひみつの きもちカードを こっそり見るよ。', 'The actor peeks at a secret feeling.'],
+      [IMG.feel('sad'), '😢', 'おなじ ことばを、その きもちで 言ってみよう！', 'Say the same words in that feeling.'],
+      [G('hand'), '🙋', 'みんなは きもちを あてよう。「Are you sad?」', 'Everyone guesses the feeling.']],
+    demo: [{ img: G('act'), e: '🎭', who: '🧑‍🏫', en: 'Let’s play Say It Like!', ja: '「Say It Like」をやってみよう！' },
+      { img: IMG.feel('sad'), e: '😢', who: 'A', en: '(in a sad voice) Really?', say: 'Really?', ja: 'かなしい声で「Really?」' },
+      { img: G('hand'), e: '🙋', who: 'B', en: 'Are you sad?', ja: 'かなしいの？' },
+      { img: IMG.feel('sad'), e: '😢', who: 'A', en: 'Yes! I’m sad.', ja: 'あたり！かなしい！' },
+      { img: G('hand'), e: '🙋', who: 'B', en: 'Your voice was low and slow!', ja: '声が ひくくて ゆっくりだったから！' },
+      { img: G('win'), e: '🎉', who: '🧑‍🏫', en: 'Great job! Next actor!', ja: 'すごい！つぎの人！' }],
+  },
+  reveal: {
+    steps: [[IMG.reveal('gift-closed'), '🎁', 'カードが 1まい、プレゼントの中に かくれているよ。', 'One card is hidden.'],
+      [G('hand'), '🙋', 'しつもんして、どれかな？と よそうしよう。', 'Ask the question and guess.'],
+      [IMG.reveal('gift-open'), '🎉', 'あけて たしかめたら、じぶんの ことばで はんのう！', 'Open it and react in your own words!']],
+    demo: [{ img: IMG.reveal('gift-closed'), e: '🎁', who: '🧑‍🏫', en: 'How’s the weather?', ja: 'てんきは どうかな？' },
+      { img: G('hand'), e: '🙋', who: 'A', en: 'Is it sunny?', ja: 'はれかな？' },
+      { img: G('hand'), e: '🙋', who: 'B', en: 'Is it rainy?', ja: 'あめかな？' },
+      { img: IMG.reveal('gift-open'), e: '🎉', who: '🧑‍🏫', en: 'Let’s see!', ja: 'あけてみよう！' },
+      { img: IMG.weather('rainy'), e: '☔', who: '🧑‍🏫', en: 'It’s rainy!', ja: 'あめでした！' },
+      { img: G('talk'), e: '🗣️', who: 'B', en: 'Yes! Let’s play cards!', ja: 'やった！トランプしよう！' }],
+  },
+  flashcount: {
+    steps: [[`${CLAY}picnic.webp`, '🧺', 'えが いっしゅんだけ 出るよ。よく見てね！', 'Pictures flash for a moment. Watch!'],
+      [G('count'), '🤔', 'いくつ あったかな？ チームで そうだん！', 'How many? Talk with your team.'],
+      [G('team'), '🤝', 'みんなで かぞえて、「たりる？たりない？」を きめよう。', 'Count together, then decide: enough?']],
+    demo: [{ img: `${CLAY}picnic.webp`, e: '🧺', who: '🧑‍🏫', en: 'Look! … How many apples?', ja: 'よく見て！りんごは いくつ？' },
+      { img: G('count'), e: '🤔', who: 'A', en: 'Five apples!', ja: '5こ！' },
+      { img: G('hand'), e: '🙋', who: 'B', en: 'Six apples!', ja: '6こ！' },
+      { img: G('count'), e: '🔢', who: '🧑‍🏫', en: 'Let’s count! One, two, three, four, five, six!', ja: 'いっしょに かぞえよう！' },
+      { img: G('win'), e: '🎉', who: '🧑‍🏫', en: 'Six! Team B gets a point!', ja: '6こ！Bチームに 1ポイント！' },
+      { img: G('team'), e: '🤝', who: 'A', en: 'We have five friends. Six apples is enough!', ja: '友だちは5人。6こなら たりるね！' }],
+  },
+  gacha: {
+    steps: [[G('gacha'), '🎰', 'チームの だれかが ガチャを まわすよ。', 'Pull a capsule for your team.'],
+      [G('talk'), '🗣️', 'カプセルの ミッションを、ほかの チームの 人と やろう。', 'Do the mission with a partner from another team.'],
+      [G('report'), '📣', 'パートナーが クラスに ほうこくできたら ポイント！', 'Your partner tells the class. Points!']],
+    demo: [{ img: G('gacha'), e: '🎰', who: '🧑‍🏫', en: 'Team 1, pull the gacha!', ja: '1チーム、ガチャを まわして！' },
+      { img: IMG.gacha('rare'), e: '🔵', who: '🧑‍🏫', en: 'Rare! Find one thing you both like.', ja: 'レア！2人とも すきな ものを さがそう。' },
+      { img: G('talk'), e: '🗣️', who: 'A', en: 'Do you like cats?', ja: 'ねこは すき？' },
+      { img: G('talk'), e: '🗣️', who: 'B', en: 'Yes, I do! I like cats.', ja: 'うん、すき！' },
+      { img: G('report'), e: '📣', who: 'B', en: 'We both like cats!', ja: '2人とも ねこが すき！' },
+      { img: G('win'), e: '🎉', who: '🧑‍🏫', en: 'Three points for Team 1!', ja: '1チームに 3ポイント！' }],
+  },
+  spyfall: {
+    steps: [[G('peek'), '🤫', 'じゅんばんに タブレットを こっそり見て、つぎの人に わたそう。', 'Peek at the secret place, then pass it on.'],
+      [IMG.spy('spy'), '🕵️', '1人だけ スパイ！ スパイには 場所（ばしょ）が わからないよ。', 'One player is the spy. The spy doesn’t know the place.'],
+      [G('point'), '👉', 'しつもんしあって、だれが スパイか 見つけよう！', 'Ask questions and find the spy!']],
+    demo: [{ img: IMG.spy('zoo'), e: '🦁', who: '🧑‍🏫', en: 'The secret place is the zoo!', ja: 'ひみつの 場所は どうぶつえん！' },
+      { img: IMG.spy('spy'), e: '🕵️', who: '🧑‍🏫', en: 'But the spy doesn’t know!', ja: 'でも スパイは しらないよ！' },
+      { img: G('talk'), e: '🗣️', who: 'A', en: 'What can you see there?', ja: 'そこで 何が 見える？' },
+      { img: G('talk'), e: '🗣️', who: 'B', en: 'Hmm… I can see noodles!', ja: 'えっと…ラーメンが 見える！' },
+      { img: G('point'), e: '👉', who: 'C', en: 'Noodles? I think you are the spy!', ja: 'ラーメン？ きみが スパイだ！' },
+      { img: IMG.spy('zoo'), e: '🦁', who: '🧑‍🏫', en: 'Yes! It’s the zoo. Spy caught!', ja: 'せいかい！どうぶつえんでした。スパイ みつけた！' }],
+  },
+};
+
+/** the clay comic of one round */
+export function SampleRound({ frames, onClose }: { frames: Frame[]; onClose: () => void }) {
+  const [i, setI] = useState(0); const alive = useRef(true); const f = frames[Math.min(i, frames.length - 1)]!;
+  useEffect(() => () => { alive.current = false; }, []);
+  useEffect(() => {
+    if (i >= frames.length) return;
+    let gone = false; const t = window.setTimeout(() => { if (!gone && alive.current) setI(x => x + 1); }, 9000); /* never stuck */
+    speakLine(f.say || f.en.replace(/^\([^)]*\)\s*/, ''), 1, { onEnd: () => { window.setTimeout(() => { if (!gone && alive.current) setI(x => Math.max(x, i + 1)); }, 900); } });
+    return () => { gone = true; clearTimeout(t); };
+  }, [i]); // eslint-disable-line react-hooks/exhaustive-deps
+  const done = i >= frames.length;
+  return (
+    <div className="ht-demo" role="dialog" aria-label="Sample round">
+      <div className="ht-demo-card">
+        <button className="ht-x" onClick={onClose} aria-label="Close">✕</button>
+        <div className="ht-stage" key={i} onClick={() => { if (!done) { sfx.tick(); setI(x => x + 1); } }}>
+          <ClayImg className="ht-big" src={f.img} e={f.e} />
+          {!done && <div className={'ht-bubble ' + (f.who === '🧑‍🏫' ? 'tch' : 'kid')}><b>{f.who === '🧑‍🏫' ? '🧑‍🏫' : '🧒 ' + f.who}</b> {f.en}<small>{f.ja}</small></div>}
+          {done && <div className="ht-bubble tch"><b>✨</b> Now you try! <small>やってみよう！</small></div>}
+        </div>
+        <div className="ht-dots">{frames.map((_, k) => <i key={k} className={k < i ? 'on' : k === i ? 'now' : ''} />)}</div>
+        <div className="u-row">{done ? <><button className="u-btn" onClick={() => setI(0)}>🔁 Watch again</button><button className="u-btn u-main" onClick={onClose}>▶ Let’s play!</button></> : <button className="u-btn" onClick={() => setI(x => x + 1)}>⏭ Next</button>}</div>
+      </div>
+    </div>
+  );
+}
+
+/** the three clay steps + the sample round button (ES grades open it the first time) */
+export function HowTo({ id, grade }: { id: string; grade: number }) {
+  const g = GUIDES[id]; const key = 'howto.' + id;
+  const [open, setOpen] = useState(() => { if (grade > 6) return false; try { return !localStorage.getItem(key); } catch { return true; } });
+  const [demo, setDemo] = useState(false);
+  useEffect(() => { if (open) try { localStorage.setItem(key, '1'); } catch { /* private mode */ } }, [open, key]);
+  if (!g) return null;
+  return (
+    <div className="ht">
+      <div className="u-row"><button className="u-btn" onClick={() => setOpen(o => !o)}>{open ? '🔼 あそびかた をとじる' : '🧸 あそびかた (How to play)'}</button><button className="u-btn u-main" onClick={() => { setDemo(true); sfx.flip(); }}>▶ おためし (Sample round)</button></div>
+      {open && <ol className="ht-steps">{g.steps.map(([img, e, ja, en], k) => <li key={k} className="ht-step"><span className="ht-n">{k + 1}</span><ClayImg className="ht-img" src={img} e={e} /><p className="ht-ja">{ja}</p><p className="ht-en">{en}</p></li>)}</ol>}
+      {demo && <SampleRound frames={g.demo} onClose={() => setDemo(false)} />}
+    </div>
+  );
+}

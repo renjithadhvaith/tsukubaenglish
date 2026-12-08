@@ -4,6 +4,7 @@
    Original ideas: Secret Attack & Janken Stealers & When/If Psychology Test (jiggswalsh), Gachapon, Typhoon/mystery box,
    Family Feud survey, Nanja Monja, Burger Time, "Late for school – If I were you". All new implementations. */
 import { CLAY, CLAY_MONSTERS, ClayImg, monsterUrl } from './clayart';
+import { HowTo, IMG } from './howto';
 import { useEffect, useMemo, useRef, useState } from 'react';
 import type { GameCtx } from './types';
 import type { Item } from '../lib/core';
@@ -129,11 +130,12 @@ export function GachaTalk({ ctx }: { ctx: GameCtx }) {
   return (
     <div className="u-sent act-wrap">
       <Plan title="Gacha Talk" plan={{ goals: ['A team member pulls a gacha capsule: a talk mission. They do it with a partner from ANOTHER team.', 'The partner must report one new fact to the class to bank the points.'], tips: ['Common ⚪ = 1 point, rare 🔵 = 3, legendary 🌈 = 5. Legendary missions are harder.', 'Points only count when the partner reports something they learned: listening matters.', 'Let students pull for their team in turns (rows).', 'Idea: ALTopedia “Gachapon!”, changed into personal talk missions.'], steps: [['Pull', '10 s', 'A student pulls a capsule.'], ['Talk', '30–60 s', 'They do the mission with a partner from another team.'], ['Report', '20 s', 'The partner reports: “Ken told me…”'], ['Bank', '—', 'Correct report → tap +points for the puller’s team.']] }} />
+      <HowTo id="gacha" grade={ctx.grade} />
       <Criteria purpose="Collect the most capsule points." gap="The partner doesn’t know what the speaker will say." build="Missions are about the student’s own life and opinions." />
       <div className="u-row"><Teams n={n} setN={setN} /></div>
       <div className="al-teams">{pts.slice(0, n).map((v, i) => <button key={i} className={'al-team' + (i === team ? ' turn' : '')} style={{ borderColor: TEAM_C[i] }} onClick={() => setTeam(i)}><b style={{ color: TEAM_C[i] }}>Team {i + 1}</b><span className="al-big">{v}</span></button>)}</div>
-      <div className="al-gacha"><div className={'al-machine' + (spin ? ' spin' : '')}>🎰<span>{spin ? '⚪🔵🌈' : 'GACHA'}</span></div>
-        {cur && <div className={'al-cap ' + cur.r}><b>{cur.r === 'legend' ? '🌈 LEGENDARY (5)' : cur.r === 'rare' ? '🔵 RARE (3)' : '⚪ COMMON (1)'}</b><p>{cur.t}</p></div>}</div>
+      <div className="al-gacha"><div className={'al-machine clay' + (spin ? ' spin' : '')}><ClayImg className="gc-machine" src={IMG.gacha('machine')} e="🎰" /></div>
+        {cur && <div className={'al-cap ' + cur.r}><ClayImg className="gc-cap" src={IMG.gacha(cur.r === 'legend' ? 'legend' : cur.r === 'rare' ? 'rare' : 'common')} e={cur.r === 'legend' ? '🌈' : cur.r === 'rare' ? '🔵' : '⚪'} /><b>{cur.r === 'legend' ? '🌈 LEGENDARY (5)' : cur.r === 'rare' ? '🔵 RARE (3)' : '⚪ COMMON (1)'}</b><p>{cur.t}</p></div>}</div>
       <div className="u-row"><button className="u-btn u-main u-big-btn" disabled={spin} onClick={pull}>🎰 Pull for Team {team + 1}</button>{cur && <button className="u-btn" onClick={go}>⏱️ {left ? left + 's' : 'Start timer'}</button>}{cur && <button className="u-btn u-main" onClick={() => { setPts(p => p.map((v, i) => (i === team ? v + cur.pts : v))); setCur(null); setTeam(x => (x + 1) % n); sfx.win(); }}>✅ Partner reported! +{cur.pts}</button>}</div>
       <div className="u-row"><button className="u-btn" disabled={!pts.some(Boolean)} onClick={() => { const m = Math.max(...pts.slice(0, n)); ctx.finish(Math.min(m, 10), 10, { title: 'Team ' + (pts.indexOf(m) + 1) + ' wins!' }); }}>Finish</button></div>
     </div>

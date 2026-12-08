@@ -1683,3 +1683,26 @@ _1201 changes from 2026-10-16 to 2026-12-06. Each line = commit id + its title; 
     the order and the served plate as two clay plates.
 - Tests: `src/arcade/games/activities/phase3.test.ts` (eye/leg counts, every clay file exists, plate positions, lazy load).
 
+
+### Activities phase 4: picture guides and sample rounds (8 Dec 2026)
+Five activities that ES classes found hard to start now explain themselves with clay pictures.
+- **🧸 あそびかた (How to play)** — `src/arcade/games/howto.tsx` (`GUIDES`, `HowTo`, `SampleRound`, `IMG`). Three numbered clay
+  picture steps in easy Japanese (hiragana-first) with a short English line under each. Opens by itself the first time on a device
+  for grades 3–6 (`localStorage howto.<id>`); a button opens and closes it any time.
+- **▶ おためし (Sample round)** — a 6-frame clay comic of one real round: speech bubble (who says it, the English, the Japanese),
+  each line spoken (Kokoro pack, else the browser voice), auto-advances after the line ends, dots, ⏭ Next, Watch again /
+  Let's play. Good for the TV before the class plays.
+- **😢 Say It Like:** 8 clay feeling faces of one kid (angry, surprised, sad, sleepy, excited, scared, very happy, bored) on the
+  cards and on the actor's secret peek; on Reveal the other cards dim.
+- **🎁 Mystery Reveal:** the hidden card is a clay gift that shakes on Spin and bursts open on Reveal; weather units show 5 clay
+  weather scenes (sunny, rainy, cloudy, snowy, windy) on the reveal and in the options.
+- **⚡ Flash Count:** pictures flash on a clay picnic blanket (with a light veil so they stay easy to count).
+- **🎰 Gacha Talk:** clay gachapon machine; the capsule shows a clay common / rare / legendary capsule.
+- **🕵️ Spyfall:** clay detective spy card; 16 clay place dioramas (school cafeteria … music room) on the peek card and the
+  "Possible places" grid. Unit mode keeps the unit's own pictures.
+- Pictures: `public/clayart/{guide,feel,weather,reveal,gacha,spy}/` + `picnic.webp` (~1.1 MB, 640 px webp), Google Flow project
+  "Dec 08 - 18:45" (renbol2025 Pro, Nano Banana 2.1, 0 credits). Every picture falls back to its emoji.
+- Checked in a Playwright harness (all 5 render, guides open, sample round plays, peek / pull / spin / reveal / flash work, no
+  page errors). Tests: `src/arcade/games/phase4.test.ts` (5 guides × 3 steps, every picture exists, all 16 Spyfall places,
+  HowTo wired into all 5).
+- Next batch suggestion: Secret Number, Find Your Twin, Class Spectrum.

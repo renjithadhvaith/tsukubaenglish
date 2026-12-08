@@ -2,6 +2,8 @@
 /* Unit Arcade: genuine LANGUAGE ACTIVITIES (言語活動), built to the "Language Activities" brief.
    Every activity passes the three-criteria test: real purpose, information gap, genuine construction.
    All are shared-screen facilitators (one TV or one tablet), driven by the teacher or a student. */
+import { CLAY, ClayImg } from './clayart';
+import { HowTo, IMG } from './howto';
 import { useEffect, useMemo, useRef, useState } from 'react';
 import type { GameCtx } from './types';
 import type { Item } from '../lib/core';
@@ -123,6 +125,8 @@ function Best({ ctx, id }: { ctx: GameCtx; id: string }) { return (BEST[unitKey(
 /* =====================================================================
    1. 🎁 Mystery Reveal: hidden value → guess from the visible set → react / decide
    ===================================================================== */
+/** clay weather scenes (Google Flow) for the weather words */
+const WX = new Set(['sunny', 'rainy', 'cloudy', 'snowy', 'windy']);
 export function MysteryReveal({ ctx }: { ctx: GameCtx }) {
   const items = useMemo(() => { const s = new Set<string>(); return ctx.pool.filter(i => { if (s.has(i.p)) return false; s.add(i.p); return true; }).slice(0, 16); }, [ctx]);
   const wItems = useMemo(() => items.filter(i => /weather/i.test(i.group)), [items]); const dItems = useMemo(() => items.filter(i => /^days?$/i.test(i.group)), [items]);
@@ -138,15 +142,16 @@ export function MysteryReveal({ ctx }: { ctx: GameCtx }) {
     <div className="u-sent act-wrap">
       <Plan title="Mystery Reveal" plan={{ goals: ['Students ask the unit question for a real reason: nobody knows the answer yet.', 'After the reveal, each student reacts or decides something with their own words.'], tips: ['Show all options first, so guesses are real reasoning, not random shouting.', 'For bare-fact grammar (day, weather) the construction is the reaction or the next step: “Oh, swimming day!”, “Let’s ___!”.', 'Let a student be the revealer after a few rounds.'], steps: [['Model', '2 min', 'ALT and T1 model the dialogue below with numbered turns.'], ['Hide', '1 min', 'Press Spin. Nobody knows the hidden card.'], ['Ask & guess', '3 min', 'The class asks the question. Students guess from the visible set; tap a card to count each guess.'], ['Reveal & react', '3 min', 'Reveal. Pairs react and say their next step / opinion.'], ['Repeat', '5 min', 'Students take turns as revealer.']] }} />
       <Best ctx={ctx} id="reveal" />
+      <HowTo id="reveal" grade={ctx.grade} />
       <Criteria purpose={weather ? 'The weather decides which game we invite friends to play.' : 'Find the hidden card, then decide what to do or say about it.'} gap="Nobody can see the hidden card until it is revealed." build={weather ? 'Each student chooses which activity to invite with, and the partner accepts or declines.' : 'Each student reacts and gives their own opinion or next step.'} />
       <Dialogue lines={weather ? [['A', 'How’s the weather?'], ['B', 'It’s sunny.'], ['A', 'Let’s play soccer!'], ['B', 'Yes, let’s! / Sorry. (I don’t like soccer.)']] : day ? [['A', 'What day is it?'], ['B', 'It’s Monday.'], ['A', 'Oh, swimming day!'], ['B', 'I like Mondays!']] : [['A', q], ['B', 'Is it ___?'], ['A', 'Let’s see… (reveal!)'], ['B', 'Oh, ___! I like ___.']]} />
       <div className="la-stage">
         <p className="la-q">{q} <button className="u-btn" onClick={() => say(q)}>🔊</button></p>
-        <div className={'la-box' + (spin ? ' spin' : '') + (shown ? ' open' : '')} aria-live="polite">{shown && hid ? <><Pic p={hid.p} w={hid.w} big /><b>{hid.w}</b></> : <span className="la-qm">{spin ? '🎲' : '❓'}</span>}</div>
+        <div className={'la-box' + (spin ? ' spin' : '') + (shown ? ' open' : '')} aria-live="polite">{shown && hid ? <>{weather && WX.has(hid.w.toLowerCase()) ? <ClayImg className="rv-wx" src={IMG.weather(hid.w.toLowerCase())} e={hid.p} /> : <><ClayImg className="rv-burst" src={IMG.reveal('gift-open')} e="" /><Pic p={hid.p} w={hid.w} big /></>}<b>{hid.w}</b></> : <ClayImg className={'rv-gift' + (spin ? ' shake' : '')} src={IMG.reveal('gift-closed')} e={spin ? '🎲' : '❓'} />}</div>
         <div className="u-row">{!hid || shown ? <button className="u-btn u-main u-big-btn" onClick={go}>🎲 {hid ? 'New mystery' : 'Spin'}</button> : <button className="u-btn u-main u-big-btn" onClick={reveal}>🎁 Reveal!</button>}</div>
       </div>
       <h3 className="u-center">All the options: tap to count guesses</h3>
-      <div className="la-grid">{hideFrom.map(it => <button key={it.w} className={'la-opt' + (shown && hid?.w === it.w ? ' hit' : '')} onClick={() => { if (!shown) { setGuess(g => ({ ...g, [it.w]: (g[it.w] || 0) + 1 })); sfx.tick(); } else say(it.w); }}><Pic p={it.p} w={it.w} /><span>{it.w}</span>{guess[it.w] ? <i>{guess[it.w]}</i> : null}</button>)}</div>
+      <div className="la-grid">{hideFrom.map(it => <button key={it.w} className={'la-opt' + (shown && hid?.w === it.w ? ' hit' : '')} onClick={() => { if (!shown) { setGuess(g => ({ ...g, [it.w]: (g[it.w] || 0) + 1 })); sfx.tick(); } else say(it.w); }}>{weather && WX.has(it.w.toLowerCase()) ? <ClayImg className="la-pic rv-wxs" src={IMG.weather(it.w.toLowerCase())} e={it.p} /> : <Pic p={it.p} w={it.w} />}<span>{it.w}</span>{guess[it.w] ? <i>{guess[it.w]}</i> : null}</button>)}</div>
       {shown && hid && (
         <div className="la-layer">
           <h3>🧠 Now you: react and decide! 自分の言葉で！</h3>
@@ -280,9 +285,10 @@ export function FlashCount({ ctx }: { ctx: GameCtx }) {
     <div className="u-sent act-wrap">
       <Plan title="Flash Count" plan={{ goals: ['Teams answer “How many ~?” from memory to win a point.', 'Then decide together: is it enough? (the attached layer for a bare-fact answer)'], tips: ['The numbers have one right answer, so the construction lives in the decision and the reaction.', 'Teams talk in English: “I think ten.” “No, twelve!”', 'Relax mode (🐢) shows the picture longer.'], steps: [['Model', '1 min', 'ALT: “How many apples?” T1: “I think seven.”'], ['Flash', '2 s', 'Everybody watches. Then it hides.'], ['Answer', '30 s', 'Each team agrees on a number. Tap it for Team A and Team B.'], ['Count', '20 s', '“Let’s count together!” One, two, three…'], ['Decide', '1 min', 'We need __ for the party. Enough or not enough? Why?']] }} />
       <Best ctx={ctx} id="flashcount" />
+      <HowTo id="flashcount" grade={ctx.grade} />
       <Criteria purpose="Win the point, then decide if there is enough for the party." gap="The picture flashes and hides: nobody can check it again." build="Teams agree on their own number and decide “enough / not enough” with a reason." />
       <div className="la-score"><span>🔴 Team A: {score[0]}</span><span>🔵 Team B: {score[1]}</span></div>
-      <div className={'la-flash ' + phase}>
+      <div className={'la-flash fc-picnic ' + phase} style={{ backgroundImage: `radial-gradient(ellipse at center, rgba(255,255,255,.55) 0%, rgba(255,255,255,.35) 60%, rgba(255,255,255,.1) 100%), url("${CLAY}picnic.webp")` }}>
         {(phase === 'flash' || phase === 'count' || phase === 'decide') && it ? pos.map((p, i) => <VocabularyEmoji key={i} word={it.w} p={it.p} className={'la-fl' + (phase === 'count' && i <= k ? ' c' : '')} style={{ left: p.x + '%', top: p.y + '%' }} />) : <span className="la-qm">{phase === 'answer' ? '🙈' : '⚡'}</span>}
       </div>
       {phase === 'ready' && <div className="u-row"><button className="u-btn u-main u-big-btn" onClick={go}>⚡ Flash!</button></div>}
