@@ -46,6 +46,9 @@ button{font:inherit;color:inherit;border:0;cursor:pointer}
 .steps{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin:14px 0}
 .steps div{background:#f6eedd;border-radius:18px 14px 20px 16px;padding:10px 8px;font-size:14px;line-height:1.25;box-shadow:inset -2px -3px 0 rgba(90,60,40,.12)}
 .steps b{display:block;font-size:26px}
+.pick{font-size:14px!important;opacity:.75;margin-top:14px!important}
+@media (max-height:520px){.steps,#start .ja{display:none}.sheet h1{font-size:30px}.sheet p{margin:4px 0}}
+.lv[aria-current=true]{outline:3px solid var(--plum)}
 .levels{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin-top:12px}
 .lv{background:#f6eedd;border-radius:20px 16px 22px 18px;padding:10px 10px 12px;text-align:left;min-height:64px;box-shadow:inset -3px -4px 0 rgba(90,60,40,.14),0 5px 0 #b7a184;transition:transform .1s}
 .lv:active{transform:translateY(4px)}
@@ -85,6 +88,8 @@ button{font:inherit;color:inherit;border:0;cursor:pointer}
       <div><b>🔦</b>Tap the right sack</div>
       <div><b>🖼️</b>Put the piece back</div>
     </div>
+    <div class="row"><button class="big" id="btnGo">▶ Start · <span id="goLv">Level 1</span></button></div>
+    <p class="pick">or choose a level · <span class="ja">レベルをえらぶ</span></p>
     <div class="levels" id="levels"></div>
   </div>
 </div>
@@ -336,7 +341,7 @@ const clueHtml = s => { const sp = SPOTS[s]; return 'It’s ' + s.replace(sp.pre
 function sayClue() { if (!clue) return; speak(clueLine(clue)); }
 
 function startLevel(lv) {
-  level = lv; order = shuffle(PAINTINGS.map((_, i) => i)); room = -1; found = 0; results = [];
+  level = lv; store.set('lv', lv); order = shuffle(PAINTINGS.map((_, i) => i)); room = -1; found = 0; results = [];
   ['start', 'end'].forEach(id => $(id).classList.add('hide')); audio(); if (AC && AC.state === 'suspended') AC.resume(); musicOn = true; if (AC) musicT = AC.currentTime + 0.1;
   $('cT').textContent = order.length; nextRoom();
 }
@@ -532,8 +537,11 @@ function buildLevels() {
   const box = $('levels'); box.replaceChildren();
   LEVELS.forEach((L, i) => { const b = document.createElement('button'); b.className = 'lv'; const best = store.get('best' + i, 0);
     b.innerHTML = `<i>${best ? '⭐'.repeat(Math.min(3, Math.ceil(best / 2))) : ''}</i><b>${i + 1}. ${L.name}</b><span class="ja">${L.ja}</span>`;
+    if (i === store.get('lv', 0)) b.setAttribute('aria-current', 'true');
     b.onclick = () => startLevel(i); box.appendChild(b); });
+  $('goLv').textContent = 'Level ' + (store.get('lv', 0) + 1);
 }
+$('btnGo').onclick = () => startLevel(store.get('lv', 0));
 buildLevels();
 $('btnAgain').onclick = () => startLevel(level);
 $('btnLevels').onclick = () => { $('end').classList.add('hide'); $('start').classList.remove('hide'); };

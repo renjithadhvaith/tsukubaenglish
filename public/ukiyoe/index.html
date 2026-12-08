@@ -1,0 +1,468 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
+<title>Ukiyo-e Express</title>
+<meta name="claude:search" content="A claymation train ride through Japanese ukiyo-e landscapes (Red Fuji, a rainy bridge, cherry blossoms, a snowy village, Mt. Tsukuba). At every station a clay traveller in Edo clothes shows a picture or a Japanese word; give them the right English ticket so they can board. Uses the words of any grade or unit from the Learning Hub.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Zen+Maru+Gothic:wght@700&display=swap" rel="stylesheet">
+<style>
+/* VOICE: a gentle, bright journey through old Japan; handmade, proud, calm
+   IDEA: famous ukiyo-e views remade in plasticine; a clay steam train; every traveller needs the right English ticket
+   PICTURE: one painted ukiyo-e clay landscape at a time, the train on the ground strip, a traveller on the platform
+   COLOUR: Prussian blue (#1f3d6b), vermilion (#c8452c), cream paper (#f1e6cc), pine green, ink black
+   TYPE: Fredoka pressed into clay; Zen Maru Gothic for Japanese */
+:root{--ink:#1d1b24;--paper:#f1e6cc;--ai:#1f3d6b;--shu:#c8452c;--pine:#3f6b46}
+*{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
+html,body{width:100%;height:100%;overflow:hidden;background:#141a26;color:var(--ink);font-family:Fredoka,ui-rounded,"Hiragino Maru Gothic ProN",system-ui,sans-serif;user-select:none;-webkit-user-select:none}
+canvas#c{position:fixed;inset:0;width:100vw;height:100dvh;display:block;touch-action:none}
+.ja{font-family:"Zen Maru Gothic","Hiragino Maru Gothic ProN",sans-serif;font-weight:700}
+.hide{display:none!important}
+button{font:inherit;color:inherit;border:0;cursor:pointer}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+#hud{position:fixed;inset:0;pointer-events:none;z-index:5}
+.clay{background:#f1e6cc;border-radius:22px 26px 20px 24px;box-shadow:inset -4px -6px 0 rgba(90,60,40,.18),inset 4px 4px 0 rgba(255,250,235,.55),0 8px 0 rgba(30,20,20,.3),0 14px 24px rgba(5,5,15,.35)}
+#task{position:absolute;left:max(12px,env(safe-area-inset-left));top:max(10px,env(safe-area-inset-top));transform:rotate(-1deg);padding:8px 20px 10px;max-width:56vw}
+#task b{display:block;font-size:clamp(17px,2.3vw,26px);line-height:1.1}
+#task span{font-size:clamp(12px,1.4vw,15px);opacity:.75}
+#task.pop{animation:wob .5s}
+@keyframes wob{30%{transform:rotate(2deg) scale(1.06)}60%{transform:rotate(-2deg) scale(.98)}}
+#count{position:absolute;right:max(14px,env(safe-area-inset-right));top:max(10px,env(safe-area-inset-top));padding:8px 14px;font-weight:700;font-size:clamp(15px,1.8vw,20px)}
+.ctl{position:absolute;top:calc(max(10px,env(safe-area-inset-top)) + 58px);display:flex;gap:10px;pointer-events:auto}
+#ctlL{right:calc(max(12px,env(safe-area-inset-right)) + 64px)}#ctlR{right:max(12px,env(safe-area-inset-right))}
+.round{width:50px;height:50px;border-radius:50% 46% 52% 48%;display:grid;place-items:center;font-size:22px;transition:transform .12s}
+.round:active{transform:translateY(4px) scale(.95)}
+.round:focus-visible,.big:focus-visible,.opt:focus-visible{outline:3px solid var(--shu);outline-offset:3px}
+.ov{position:fixed;inset:0;z-index:20;display:grid;place-items:center;padding:20px;background:radial-gradient(ellipse at 50% 50%,rgba(20,20,35,.15),rgba(10,10,20,.7))}
+.sheet{width:min(600px,94vw);max-height:92dvh;overflow:auto;padding:clamp(18px,3vh,30px) clamp(18px,3vw,32px);text-align:center;border-radius:34px 30px 36px 28px}
+.sheet h1{font-size:clamp(28px,4.6vw,46px);line-height:1.04;color:var(--ai);text-wrap:balance}
+.sheet h1 em{font-style:normal;color:var(--shu)}
+.sheet p{font-size:clamp(15px,1.8vw,18px);margin:8px 0}
+.sheet .ja{color:#6b5545;font-size:.92em}
+.steps{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin:14px 0}
+.steps div{background:#f8f0de;border-radius:18px 14px 20px 16px;padding:10px 8px;font-size:14px;line-height:1.25;box-shadow:inset -2px -3px 0 rgba(90,60,40,.12)}
+.steps b{display:block;font-size:26px}
+@media (max-height:520px){.steps,#start .ja{display:none}.sheet h1{font-size:30px}.sheet p{margin:4px 0}}
+.big{display:inline-flex;align-items:center;justify-content:center;gap:10px;min-height:58px;padding:0 34px;border-radius:30px 26px 32px 24px;background:var(--shu);color:#fff8ec;font-weight:700;font-size:clamp(19px,2.3vw,24px);box-shadow:inset -4px -6px 0 rgba(80,20,10,.3),inset 4px 4px 0 rgba(255,220,190,.35),0 7px 0 #7a2a1a,0 14px 22px rgba(0,0,0,.3);transition:transform .1s}
+.big:active{transform:translateY(5px)}
+.big.alt{background:#e9dcc2;color:var(--ink);box-shadow:inset -4px -6px 0 rgba(90,60,40,.18),0 7px 0 #a08a6a}
+.row{display:flex;gap:12px;justify-content:center;flex-wrap:wrap;margin-top:14px}
+.list{text-align:left;margin:10px auto 0;max-height:32vh;overflow:auto;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px}
+.list button{background:#f8f0de;border-radius:14px;padding:8px 12px;font-size:16px;text-align:left;box-shadow:inset -2px -3px 0 rgba(90,60,40,.12)}
+#set .sheet{text-align:left}
+#set h2{font-size:26px;color:var(--ai);margin-bottom:6px}
+#set label.h{display:block;font-weight:700;margin:14px 0 6px;font-size:15px}
+.opts{display:flex;flex-wrap:wrap;gap:6px}
+.opt{background:#f8f0de;border-radius:999px;padding:8px 14px;font-size:15px;min-height:40px}
+.opt[aria-pressed=true]{background:var(--ai);color:#fff}
+#rot{position:fixed;inset:auto 0 0 0;z-index:30;text-align:center;padding:8px;font-size:14px;color:#fff;background:rgba(10,10,20,.7)}
+@media (orientation:landscape),(min-width:700px){#rot{display:none}}
+</style>
+</head>
+<body>
+<canvas id="c" aria-label="A clay train in a Japanese woodblock-print landscape"></canvas>
+<div id="hud">
+  <div id="task" class="clay"><b id="taskEn">Ukiyo-e Express</b><span class="ja" id="taskJa">浮世絵エクスプレス</span></div>
+  <div id="count" class="clay">🎫 <span id="cN">0</span> / <span id="cT">8</span></div>
+  <div class="ctl" id="ctlL"><button class="round clay" id="btnHear" aria-label="Hear the word">👂</button></div>
+  <div class="ctl" id="ctlR"><button class="round clay" id="btnGear" aria-label="Settings">⚙️</button></div>
+</div>
+<div class="ov" id="start">
+  <div class="sheet clay">
+    <h1>Ukiyo-e <em>Express</em></h1>
+    <p>Ride a clay train through old Japan! Every traveller needs the right English ticket.</p>
+    <p class="ja">ねんどの汽車で浮世絵の旅へ！お客さんに正しい英語のきっぷをわたそう。</p>
+    <div class="steps">
+      <div><b>👘</b>Look and listen</div>
+      <div><b>🎫</b>Give the right ticket</div>
+      <div><b>🚂</b>All aboard!</div>
+    </div>
+    <p id="srcP" class="ja"></p>
+    <div class="row"><button class="big" id="btnGo">▶ Start the journey</button></div>
+  </div>
+</div>
+<div class="ov hide" id="end">
+  <div class="sheet clay">
+    <h1>Journey <em>complete!</em></h1>
+    <p id="endP"></p>
+    <p class="ja">旅はおしまい！ことばをタップするともう一度聞けるよ。</p>
+    <div class="list" id="endList"></div>
+    <div class="row"><button class="big" id="btnAgain">🚂 New journey</button></div>
+  </div>
+</div>
+<div class="ov hide" id="set">
+  <div class="sheet clay">
+    <h2>Settings</h2>
+    <label class="h">Stations per journey</label><div class="opts" id="optLen"></div>
+    <label class="h">Hints</label><div class="opts" id="optSay"></div>
+    <label class="h">Voice</label><div class="opts" id="optVoice"></div>
+    <label class="h">Music</label><div class="opts" id="optMusic"></div>
+    <div class="row"><button class="big" id="btnSetOk">Done</button></div>
+  </div>
+</div>
+<div id="rot">📱↻ Turn your phone sideways · <span class="ja">横向きにしてね</span></div>
+
+<script>
+{
+/* ---------- the views (clay ukiyo-e, painted in Google Flow) ---------- */
+const SCENES = [
+  { id: 'redfuji', name: 'Red Fuji', ja: '赤富士' },
+  { id: 'shower', name: 'Rainy Bridge', ja: '雨の大はし', rain: true },
+  { id: 'sakura', name: 'Cherry River', ja: '桜の川' },
+  { id: 'snow', name: 'Snow Village', ja: '雪の村', snow: true },
+  { id: 'tsukuba', name: 'Mt. Tsukuba', ja: '筑波山' }
+];
+/* words: from the Hub (#s= [{w, p, g}] = word, picture or Japanese meaning, word group; &g= grade) or a built-in set */
+const BUILTIN = [
+  ['train', '🚂', 'travel'], ['station', '🚉', 'travel'], ['ticket', '🎫', 'travel'], ['mountain', '⛰️', 'nature'], ['river', '🏞️', 'nature'], ['bridge', '🌉', 'travel'],
+  ['snow', '❄️', 'weather'], ['rain', '🌧️', 'weather'], ['sun', '☀️', 'weather'], ['cherry blossom', '🌸', 'nature'], ['boat', '⛵', 'travel'], ['sea', '🌊', 'nature'],
+  ['umbrella', '☂️', 'things'], ['rice ball', '🍙', 'food'], ['tea', '🍵', 'food'], ['fish', '🐟', 'animals'], ['cat', '🐈', 'animals'], ['fox', '🦊', 'animals'],
+  ['bird', '🐦', 'animals'], ['moon', '🌙', 'nature'], ['tree', '🌳', 'nature'], ['house', '🏠', 'things'], ['hat', '👒', 'things'], ['bag', '👜', 'things']
+].map(([w, p, g]) => ({ w, p, g }));
+const isEmoji = p => !!p && !/[A-Za-z0-9぀-ヿ一-龯]/.test(p);
+let HUB = [], GRADE = 0;
+try {
+  const m = location.hash.match(/[#&]s=([^&]+)/); if (m) { const a = JSON.parse(decodeURIComponent(m[1]));
+    const seen = new Set(); HUB = (Array.isArray(a) ? a : []).filter(x => x && typeof x.w === 'string' && x.w.trim() && x.w.length <= 24 && typeof x.p === 'string' && x.p.trim() && !seen.has(x.w.toLowerCase()) && seen.add(x.w.toLowerCase()))
+      .map(x => ({ w: x.w.trim(), p: x.p.trim().slice(0, 40), g: String(x.g || '') })); }
+  const g = location.hash.match(/[#&]g=(\d+)/); if (g) GRADE = +g[1];
+} catch (e) { HUB = []; }
+const WORDS = HUB.length >= 6 ? HUB : BUILTIN;
+const store = { get(k, d) { try { const v = localStorage.getItem('ukiyoe.' + k); return v == null ? d : JSON.parse(v); } catch (e) { return d; } }, set(k, v) { try { localStorage.setItem('ukiyoe.' + k, JSON.stringify(v)); } catch (e) {} } };
+/* younger grades (and pictures) hear the word first; junior high reads the Japanese meaning and hears the word after */
+const sayFirstDefault = GRADE ? GRADE <= 6 : WORDS.every(x => isEmoji(x.p));
+const cfg = { len: store.get('len', 8), say: store.get('say' + GRADE, sayFirstDefault ? 'first' : 'after'), voice: store.get('voice', 'on'), music: store.get('music', 'on') };
+const LINES = ['All aboard!', 'Next stop!', 'Thank you!', 'Try again!', 'Welcome to the Ukiyo-e Express!', 'Journey complete!', ...SCENES.map(s => `Next stop, ${s.name}!`)];
+
+/* ---------- art ---------- */
+const IMG = {}; const imgOk = id => IMG[id] && IMG[id].complete && IMG[id].naturalWidth > 0;
+SCENES.forEach(s => { const im = new Image(); im.src = 'art/' + s.id + '.webp'; IMG[s.id] = im; });
+
+/* ---------- sound ---------- */
+let AC = null, master = null;
+function audio() { if (AC) return AC; try { AC = new (window.AudioContext || window.webkitAudioContext)(); master = AC.createGain(); master.gain.value = 0.8; master.connect(AC.destination); } catch (e) { AC = null; } return AC; }
+function tone(f, t0, dur, type = 'sine', g = 0.2, f2) { if (!AC) return; const o = AC.createOscillator(), v = AC.createGain(); o.type = type; o.frequency.setValueAtTime(f, t0); if (f2) o.frequency.exponentialRampToValueAtTime(f2, t0 + dur); v.gain.setValueAtTime(0.0001, t0); v.gain.exponentialRampToValueAtTime(g, t0 + 0.01); v.gain.exponentialRampToValueAtTime(0.0001, t0 + dur); o.connect(v); v.connect(master); o.start(t0); o.stop(t0 + dur + 0.05); }
+function noise(t0, dur, g = 0.15, freq = 900, q = 1) { if (!AC) return; const len = Math.max(1, Math.floor(AC.sampleRate * dur)), b = AC.createBuffer(1, len, AC.sampleRate), d = b.getChannelData(0); for (let i = 0; i < len; i++) d[i] = (Math.random() * 2 - 1) * Math.pow(1 - i / len, 2); const s = AC.createBufferSource(); s.buffer = b; const f = AC.createBiquadFilter(); f.type = 'bandpass'; f.frequency.value = freq; f.Q.value = q; const v = AC.createGain(); v.gain.value = g; s.connect(f); f.connect(v); v.connect(master); s.start(t0); }
+const sfx = {
+  stretch(p) { if (!AC) return; noise(AC.currentTime, 0.05, 0.03 + p * 0.05, 300 + p * 500, 4); },
+  plop() { if (!AC) return; const t = AC.currentTime; tone(520, t, 0.16, 'sine', 0.25, 160); noise(t, 0.08, 0.15, 600, 2); },
+  squish() { if (!AC) return; const t = AC.currentTime; noise(t, 0.14, 0.18, 380, 1.5); tone(140, t, 0.12, 'sine', 0.12, 90); },
+  thunk() { if (!AC) return; const t = AC.currentTime; tone(180, t, 0.18, 'triangle', 0.3, 80); noise(t, 0.05, 0.2, 1500, 1); tone(880, t + 0.06, 0.25, 'sine', 0.06); },
+  boing() { if (!AC) return; const t = AC.currentTime; const o = AC.createOscillator(), v = AC.createGain(), l = AC.createOscillator(), lg = AC.createGain(); o.frequency.value = 300; l.frequency.value = 18; lg.gain.value = 40; l.connect(lg); lg.connect(o.frequency); v.gain.setValueAtTime(0.16, t); v.gain.exponentialRampToValueAtTime(0.001, t + 0.45); o.connect(v); v.connect(master); o.start(t); l.start(t); o.stop(t + 0.5); l.stop(t + 0.5); },
+  lever() { if (!AC) return; const t = AC.currentTime; noise(t, 0.12, 0.25, 700, 1); tone(110, t + 0.05, 0.3, 'triangle', 0.3, 70); },
+  putt(t) { if (!AC) return; tone(70 + Math.random() * 10, t, 0.09, 'triangle', 0.18, 50); noise(t, 0.06, 0.06, 400, 1); },
+  giggle() { if (!AC) return; const t = AC.currentTime; [0, 0.11, 0.2, 0.28].forEach((d, i) => tone(620 + i * 70, t + d, 0.09, 'sine', 0.12, 520 + i * 60)); },
+  cheer() { if (!AC) return; const t = AC.currentTime; [523, 659, 784, 1047].forEach((f, i) => tone(f, t + i * 0.09, 0.5, 'triangle', 0.1)); }
+};
+const speak = (text, rate = 0.85) => { if (cfg.voice !== 'on') return; audio(); hubSay(text, rate); };
+
+/* ---------- the Learning Hub's American voice (Kokoro af_heart) from ../voice/, same key and padding as the Hub's player; tablet voice for anything missing ---------- */
+const VBASE = '../voice/'; let VIDX = null, vip = null, VTRIMS = {}; const VPACKS = new Map(); let vtok = 0, vsrc = null;
+const vkey = t => { t = String(t || '').trim(); if (/^[A-Za-z][.!]?$/.test(t)) return 'letter:' + t[0].toUpperCase(); return t.replace(/[‘’ʼ`]/g, "'").replace(/[“”"]/g, '').toLowerCase().replace(/[^a-z0-9'?]+/g, ' ').replace(/\s+\?/g, '?').replace(/\s+/g, ' ').trim(); };
+function vindex() { if (!vip) { vip = fetch(VBASE + 'index.json', { cache: 'no-cache' }).then(r => r.ok ? r.json() : null).then(j => (VIDX = j && j.lines ? j : null)).catch(() => null); fetch(VBASE + 'trims.json', { cache: 'no-cache' }).then(r => r.ok ? r.json() : null).then(t => { if (t && t.trims) VTRIMS = t.trims; }).catch(() => null); } return vip; }
+vindex();
+function vpack(i) { if (!VPACKS.has(i)) VPACKS.set(i, fetch(VBASE + VIDX.packs[i]).then(r => r.arrayBuffer()).then(b => new Promise((ok, no) => audio().decodeAudioData(b, ok, no))).catch(() => null)); return VPACKS.get(i); }
+function tabletSay(text, rate) { try { const u = new SpeechSynthesisUtterance(text); u.lang = 'en-US'; u.rate = rate; const v = speechSynthesis.getVoices().find(v => /en-US/i.test(v.lang)); if (v) u.voice = v; speechSynthesis.cancel(); speechSynthesis.speak(u); } catch (e) {} }
+async function hubSay(text, rate) {
+  const my = ++vtok; try { vsrc && vsrc.stop(); } catch (e) {} vsrc = null; try { speechSynthesis.cancel(); } catch (e) {}
+  await vindex(); const L = VIDX && VIDX.lines[vkey(text)];
+  if (L && audio()) {
+    const buf = await Promise.race([vpack(L[0]), new Promise(r => setTimeout(() => r(null), 4000))]); if (my !== vtok) return;
+    if (buf) { const src = AC.createBufferSource(), g = AC.createGain(); src.buffer = buf; src.connect(g); g.connect(master); vsrc = src;
+      const tr = VTRIMS[vkey(text)], cut = tr && tr[0] === L[0] && tr[1] === L[1] ? tr[2] : 0;
+      if (cut) { const t0 = AC.currentTime + 0.08; g.gain.setValueAtTime(0, t0); g.gain.linearRampToValueAtTime(1.15, t0 + 0.008); src.start(t0, (L[1] + cut) / 1000, (L[2] - cut + 200) / 1000); }
+      else { g.gain.value = 1.15; src.start(0, Math.max(0, (L[1] - 80) / 1000), (L[2] + 200) / 1000); }
+      return; }
+  }
+  if (my === vtok) tabletSay(text, rate);
+}
+/* an original pentatonic travelling tune (yo scale, like a festival flute over a train rhythm) */
+const TUNE = [[74, 1], [76, 1], [79, 2], [81, 1], [79, 1], [76, 2], [74, 1], [71, 1], [74, 2], [76, 4], [79, 1], [81, 1], [83, 2], [81, 1], [79, 1], [76, 2], [79, 1], [76, 1], [74, 4]];
+let musicT = 0, musicI = 0, musicOn = false, chug = 0;
+function musicTick() {
+  if (!AC || !musicOn || cfg.music !== 'on') return;
+  while (musicT < AC.currentTime + 0.4) {
+    const [n, d] = TUNE[musicI % TUNE.length], f = 440 * Math.pow(2, (n - 69) / 12), beat = 0.28;
+    tone(f * 2, musicT, d * beat * 1.3, 'triangle', 0.022); tone(f, musicT, d * beat * 0.6, 'sine', 0.012);
+    if (musicI % 2 === 0) tone(f / 4, musicT, beat * 1.5, 'triangle', 0.02);
+    musicT += d * beat; musicI++;
+  }
+}
+setInterval(musicTick, 120);
+const sfx2 = {
+  whistle() { if (!AC) return; const t = AC.currentTime; tone(880, t, 0.5, 'sine', 0.09, 840); tone(1108, t, 0.5, 'sine', 0.06, 1060); tone(880, t + 0.6, 0.9, 'sine', 0.09, 820); tone(1108, t + 0.6, 0.9, 'sine', 0.06, 1040); },
+  chuff(g) { if (!AC) return; noise(AC.currentTime, 0.12, 0.05 * g, 500, 0.8); },
+  stamp() { if (!AC) return; const t = AC.currentTime; tone(160, t, 0.15, 'triangle', 0.3, 70); noise(t, 0.06, 0.2, 900, 1); },
+  bell() { if (!AC) return; const t = AC.currentTime; [1318, 1760].forEach((f, i) => tone(f, t + i * 0.12, 0.8, 'sine', 0.07)); }
+};
+
+/* ---------- canvas, design space 1280×720 ---------- */
+const cv = document.getElementById('c'), cx = cv.getContext('2d');
+let W = 0, H = 0, DPR = 1, K = 1, OX = 0, OY = 0;
+const DW = 1280, DH = 720, RAIL = 596, BAND = 612; // rail line; the ticket band starts below it
+function resize() {
+  DPR = Math.min(2, devicePixelRatio || 1); W = innerWidth; H = innerHeight; cv.width = Math.round(W * DPR); cv.height = Math.round(H * DPR);
+  K = Math.min(W / DW, H / DH); OX = (W - DW * K) / 2; OY = (H - DH * K) / 2;
+}
+addEventListener('resize', resize);
+const clamp = (v, a, b) => v < a ? a : v > b ? b : v, lerp = (a, b, t) => a + (b - a) * t;
+function rng(seed) { let s = (seed * 2654435761 + 1) >>> 0; return () => { s ^= s << 13; s >>>= 0; s ^= s >> 17; s ^= s << 5; s >>>= 0; return s / 4294967296; }; }
+function mk(w, h, fn) { const c = document.createElement('canvas'); c.width = Math.ceil(w); c.height = Math.ceil(h); fn(c.getContext('2d'), w, h); return c; }
+const hex = h => [0, 2, 4].map(i => parseInt(h.replace('#', '').slice(i, i + 2), 16)), rgb = (c, a = 1) => `rgba(${c[0] | 0},${c[1] | 0},${c[2] | 0},${a})`, mix = (a, b, t) => a.map((v, i) => v + (b[i] - v) * t);
+
+/* ---------- clay ---------- */
+const CLAYS = ['#c98b74', '#d4b162', '#a3b38a', '#8fa5b6', '#e3d2b0', '#b59aae', '#cf9f80'];
+const SPRITES = new Map(), SS = 2; // sprite supersampling
+function blobPath(w, h, r, seed, b) {
+  const R = rng(seed * 31 + b * 7), pts = [], n = 44, p = new Path2D();
+  for (let i = 0; i < n; i++) {
+    const t = i / n, per = 2 * (w + h - 4 * r) + 2 * Math.PI * r; let d = t * per, x, y;
+    const segs = [w - 2 * r, Math.PI * r / 2, h - 2 * r, Math.PI * r / 2, w - 2 * r, Math.PI * r / 2, h - 2 * r, Math.PI * r / 2];
+    let k = 0; while (k < 7 && d > segs[k]) { d -= segs[k]; k++; }
+    const arc = (cx0, cy0, a0) => { const a = a0 + d / r; return [cx0 + Math.cos(a) * r, cy0 + Math.sin(a) * r]; };
+    if (k === 0) [x, y] = [r + d, 0]; else if (k === 1) [x, y] = arc(w - r, r, -Math.PI / 2); else if (k === 2) [x, y] = [w, r + d]; else if (k === 3) [x, y] = arc(w - r, h - r, 0);
+    else if (k === 4) [x, y] = [w - r - d, h]; else if (k === 5) [x, y] = arc(r, h - r, Math.PI / 2); else if (k === 6) [x, y] = [0, h - r - d]; else [x, y] = arc(r, r, Math.PI);
+    const j = (R() - 0.5) * 3.2, cxp = w / 2, cyp = h / 2, dx = x - cxp, dy = y - cyp, L = Math.hypot(dx, dy) || 1;
+    pts.push([x + dx / L * j, y + dy / L * j]);
+  }
+  p.moveTo((pts[0][0] + pts[n - 1][0]) / 2, (pts[0][1] + pts[n - 1][1]) / 2);
+  for (let i = 0; i < n; i++) { const a = pts[i], c = pts[(i + 1) % n]; p.quadraticCurveTo(a[0], a[1], (a[0] + c[0]) / 2, (a[1] + c[1]) / 2); }
+  p.closePath(); return p;
+}
+function clayFinish(g, path, w, h, col, seed) {
+  const R = rng(seed + 99);
+  g.fillStyle = col; g.fill(path);
+  g.save(); g.clip(path);
+  const lg = g.createLinearGradient(0, 0, 0, h); lg.addColorStop(0, 'rgba(255,244,226,.38)'); lg.addColorStop(0.45, 'rgba(255,255,255,0)'); lg.addColorStop(1, 'rgba(50,25,12,.38)'); g.fillStyle = lg; g.fillRect(0, 0, w, h);
+  const rg = g.createRadialGradient(w * 0.28, h * 0.22, 2, w * 0.28, h * 0.22, Math.max(w, h) * 0.55); rg.addColorStop(0, 'rgba(255,250,236,.35)'); rg.addColorStop(1, 'rgba(255,250,236,0)'); g.fillStyle = rg; g.fillRect(0, 0, w, h);
+  // fingerprints
+  for (let f = 0; f < 2 + Math.floor(w / 120); f++) { const fx = R() * w, fy = R() * h, a0 = R() * 6; g.strokeStyle = 'rgba(60,30,15,.07)'; g.lineWidth = 1.1 * SS; for (let k = 1; k < 9; k++) { g.beginPath(); g.ellipse(fx, fy, k * 3.2 * SS, k * 2.4 * SS, a0, 0.3, 2.6); g.stroke(); } }
+  // tool marks and specks
+  for (let i = 0; i < w * h / 900; i++) { g.fillStyle = R() < 0.5 ? 'rgba(60,30,15,.12)' : 'rgba(255,248,230,.18)'; g.beginPath(); g.arc(R() * w, R() * h, (0.6 + R() * 1.4) * SS, 0, 7); g.fill(); }
+  g.strokeStyle = 'rgba(40,20,10,.28)'; g.lineWidth = 5 * SS; g.stroke(path);
+  g.restore();
+}
+resize();
+/* clay sprites drawn in code: a list of [path builder, colour] parts, finished like plasticine, cached */
+function claySprite(key, w, h, parts) {
+  if (SPRITES.has(key)) return SPRITES.get(key);
+  const pad = 12, s = mk((w + pad * 2) * SS, (h + pad * 2) * SS, g => {
+    g.translate(pad * SS, pad * SS); g.scale(SS, SS);
+    parts.forEach(([build, col, seed], i) => { const p = build(); g.save(); g.scale(1 / SS, 1 / SS); const P2 = new Path2D(); P2.addPath(p, new DOMMatrix([SS, 0, 0, SS, 0, 0])); clayFinish(g, P2, w * SS, h * SS, col, (seed || 7) + i * 13); g.restore(); });
+  });
+  const o = { c: s, w: w + pad * 2, h: h + pad * 2, pad }; SPRITES.set(key, o); return o;
+}
+const P = (f) => () => { const p = new Path2D(); f(p); return p; };
+const ell = (x, y, rx, ry) => P(p => p.ellipse(x, y, rx, ry, 0, 0, Math.PI * 2));
+const rr = (x, y, w, h, r) => P(p => p.roundRect(x, y, w, h, r));
+const blob = (x, y, w, h, r, seed) => () => { const b = blobPath(w, h, r, seed, 0), p = new Path2D(); p.addPath(b, new DOMMatrix([1, 0, 0, 1, x, y])); return p; };
+function drawSprite(o, x, y, sx = 1, sy = 1, rot = 0, alpha = 1) { // x,y = bottom centre
+  cx.save(); cx.globalAlpha = alpha; cx.translate(x, y); cx.rotate(rot); cx.scale(sx, sy); cx.drawImage(o.c, -o.w / 2, -o.h + o.pad, o.w, o.h); cx.restore();
+}
+const boil = t => Math.floor(t * 8) % 3; // three hand-made frames, like stop-motion
+
+/* ---------- clay pieces drawn in code ---------- */
+const CAR_W = 210, LOCO_W = 250;
+function wheel(x, y, r, a) {
+  cx.save(); cx.translate(x, y); cx.fillStyle = '#2a2730'; cx.beginPath(); cx.arc(0, 0, r, 0, 7); cx.fill();
+  cx.strokeStyle = '#c8452c'; cx.lineWidth = r * 0.18; cx.beginPath(); cx.arc(0, 0, r * 0.72, 0, 7); cx.stroke();
+  cx.rotate(a); cx.strokeStyle = '#d9c9a8'; cx.lineWidth = 3; for (let i = 0; i < 4; i++) { cx.rotate(Math.PI / 4); cx.beginPath(); cx.moveTo(-r * 0.7, 0); cx.lineTo(r * 0.7, 0); cx.stroke(); }
+  cx.fillStyle = '#d9c9a8'; cx.beginPath(); cx.arc(0, 0, r * 0.18, 0, 7); cx.fill(); cx.restore();
+}
+const locoSprite = b => claySprite('loco' + b, LOCO_W, 150, [ // cab at the back (next to the cars), boiler and chimney at the front
+  [blob(50, 40, 176, 82, 26, 3 + b), '#1f3d6b'], [blob(0, 0, 72, 108, 14, 5 + b), '#1f3d6b'], [blob(176, 8, 36, 46, 10, 7 + b), '#2a2730'],
+  [blob(10, 14, 50, 40, 8, 9 + b), '#f1e6cc'], [blob(214, 92, 36, 30, 10, 11 + b), '#c8452c'], [blob(0, 106, 240, 22, 8, 13 + b), '#2a2730'], [rr(84, 62, 110, 10, 5), '#d2a64a'], [ell(222, 70, 9, 9), '#f7d36b']]);
+const carSprite = (b, col) => claySprite('car' + b + col, CAR_W, 118, [[blob(0, 8, CAR_W, 96, 18, 21 + b), col], [blob(-4, 0, CAR_W + 8, 20, 10, 23 + b), '#2a2730'],
+  [rr(18, 30, 46, 38, 8), '#f1e6cc'], [rr(82, 30, 46, 38, 8), '#f1e6cc'], [rr(146, 30, 46, 38, 8), '#f1e6cc'], [blob(4, 96, CAR_W - 8, 20, 8, 25 + b), '#2a2730']]);
+/* travellers in Edo clothes; heads drawn live so they can nod, shake and smile */
+const PEOPLE = [
+  { kimono: '#3f6b46', obi: '#d2a64a', hat: 'kasa', skin: '#f0cfae' }, { kimono: '#c8452c', obi: '#1f3d6b', hat: 'bun', skin: '#f2d4b6' },
+  { kimono: '#7a5a8c', obi: '#f1e6cc', hat: 'none', skin: '#e9c4a0' }, { kimono: '#1f3d6b', obi: '#c8452c', hat: 'kasa', skin: '#eac7a3' },
+  { kimono: '#a0602f', obi: '#3f6b46', hat: 'tenugui', skin: '#f0cfae' }, { kimono: '#d98a9a', obi: '#7a5a8c', hat: 'bun', skin: '#f6dcc4' },
+  { kimono: '#556b7d', obi: '#d2a64a', hat: 'cat', skin: '#e8e2d6' }, { kimono: '#8b2f2f', obi: '#f1e6cc', hat: 'kasa', skin: '#e3b994' }
+];
+function drawPerson(pp, x, y, s, t, mood, look) {
+  const b = boil(t), j = (b - 1) * 0.6; cx.save(); cx.translate(x, y); cx.scale(s, s);
+  const sh = cx.createRadialGradient(0, 2, 2, 0, 2, 50); sh.addColorStop(0, 'rgba(0,0,0,.3)'); sh.addColorStop(1, 'rgba(0,0,0,0)'); cx.fillStyle = sh; cx.fillRect(-60, -10, 120, 24);
+  cx.fillStyle = pp.kimono; cx.beginPath(); cx.moveTo(-36 - j, 0); cx.quadraticCurveTo(-40, -70, -22, -104); cx.lineTo(22, -104); cx.quadraticCurveTo(40, -70, 36 + j, 0); cx.closePath(); cx.fill();
+  cx.fillStyle = 'rgba(255,255,255,.12)'; cx.beginPath(); cx.moveTo(-20, -100); cx.lineTo(0, -60); cx.lineTo(4, -104); cx.fill();
+  cx.fillStyle = pp.obi; cx.fillRect(-30, -66, 60, 14);
+  cx.fillStyle = '#2a2730'; cx.fillRect(-20, -3, 14, 5); cx.fillRect(6, -3, 14, 5);
+  const nod = mood === 'yes' ? Math.sin(t * 14) * 4 : 0, shake = mood === 'no' ? Math.sin(t * 22) * 5 : 0;
+  const hx = shake + (look || 0) * 3, hy = -126 + nod;
+  cx.fillStyle = pp.hat === 'cat' ? '#e8e2d6' : '#2a2730'; if (pp.hat !== 'kasa' && pp.hat !== 'cat') { cx.beginPath(); cx.ellipse(hx, hy - 6, 25, 24, 0, 0, 7); cx.fill(); }
+  if (pp.hat === 'bun') { cx.beginPath(); cx.ellipse(hx, hy - 30, 13, 10, 0, 0, 7); cx.fill(); cx.fillStyle = '#c8452c'; cx.fillRect(hx - 18, hy - 32, 36, 3); }
+  cx.fillStyle = pp.skin; cx.beginPath(); cx.ellipse(hx, hy, 22 + j, 23, 0, 0, 7); cx.fill();
+  if (pp.hat === 'cat') { cx.fillStyle = '#e8e2d6'; [[-15, -20], [15, -20]].forEach(([ex, ey]) => { cx.beginPath(); cx.moveTo(hx + ex - 8, hy + ey + 6); cx.lineTo(hx + ex, hy + ey - 10); cx.lineTo(hx + ex + 8, hy + ey + 6); cx.fill(); }); cx.strokeStyle = '#8a8072'; cx.lineWidth = 1.5; [-1, 1].forEach(k => { cx.beginPath(); cx.moveTo(hx + k * 8, hy + 6); cx.lineTo(hx + k * 26, hy + 3); cx.stroke(); }); }
+  if (pp.hat === 'tenugui') { cx.fillStyle = '#5a7fb0'; cx.fillRect(hx - 24, hy - 14, 48, 9); }
+  const blink = (t % 3.6) < 0.12; cx.fillStyle = '#1d1b24';
+  [-8, 8].forEach(ex => { cx.beginPath(); if (mood === 'yes') { cx.lineWidth = 2.5; cx.strokeStyle = '#1d1b24'; cx.arc(hx + ex, hy, 4, Math.PI * 1.1, Math.PI * 1.9); cx.stroke(); } else cx.ellipse(hx + ex, hy - 1, 3, blink ? 0.6 : 3.4, 0, 0, 7); cx.fill(); });
+  cx.fillStyle = 'rgba(220,110,100,.35)'; [-13, 13].forEach(ex => { cx.beginPath(); cx.arc(hx + ex, hy + 8, 4.5, 0, 7); cx.fill(); });
+  cx.strokeStyle = '#7a3030'; cx.lineWidth = 2; cx.beginPath(); if (mood === 'no') { cx.moveTo(hx - 5, hy + 12); cx.lineTo(hx + 5, hy + 12); } else cx.arc(hx, hy + 8, 6, 0.3, Math.PI - 0.3); cx.stroke();
+  if (pp.hat === 'kasa') { cx.fillStyle = '#c9a45c'; cx.beginPath(); cx.moveTo(hx - 42, hy - 8); cx.quadraticCurveTo(hx, hy - 46, hx + 42, hy - 8); cx.closePath(); cx.fill(); cx.strokeStyle = 'rgba(80,50,20,.4)'; cx.lineWidth = 1.5; for (let i = -3; i <= 3; i++) { cx.beginPath(); cx.moveTo(hx, hy - 30); cx.lineTo(hx + i * 12, hy - 10); cx.stroke(); } }
+  cx.restore();
+}
+
+/* ---------- game state ---------- */
+let journey = [], st = -1, phase = 'idle', tries = 0, results = [], scroll = 0, scrollFrom = 0, scrollT = 0, sceneA = 0, sceneB = 0;
+let tickets = [], person = null, boarded = [], trainX = 140, wheelA = 0, steam = [], parts = [], ptr = { x: 0, y: 0, on: false }, flyTicket = null, stamp = 0, revealT = 0;
+const $ = id => document.getElementById(id);
+const shuffle = a => { a = a.slice(); for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; };
+function setTask(en, ja) { $('taskEn').textContent = en; $('taskJa').textContent = ja || ''; const t = $('task'); t.classList.remove('pop'); void t.offsetWidth; t.classList.add('pop'); }
+function pickDistractors(item, n) {
+  const pool = WORDS.filter(x => x !== item && x.w.toLowerCase() !== item.w.toLowerCase() && x.p !== item.p);
+  const same = shuffle(pool.filter(x => x.g && x.g === item.g)), other = shuffle(pool.filter(x => !x.g || x.g !== item.g));
+  return [...same, ...other].slice(0, n);
+}
+function startJourney() {
+  ['start', 'end'].forEach(id => $(id).classList.add('hide')); audio(); if (AC && AC.state === 'suspended') AC.resume(); musicOn = true; if (AC) musicT = AC.currentTime + 0.1;
+  const n = Math.min(cfg.len, WORDS.length); journey = shuffle(WORDS).slice(0, n); st = -1; results = []; boarded = []; $('cT').textContent = n; $('cN').textContent = 0;
+  sceneA = Math.floor(Math.random() * SCENES.length); sceneB = sceneA; speak('Welcome to the Ukiyo-e Express!'); sfx2.whistle();
+  setTimeout(() => nextStation(), 900);
+}
+function nextStation() {
+  st++; if (st >= journey.length) { finish(); return; }
+  // ride to the next view
+  sceneB = (sceneA + 1) % SCENES.length; phase = 'ride'; scrollT = 0; tickets = []; person = null; flyTicket = null;
+  setTask('Next stop, ' + SCENES[sceneB].name + '!', 'つぎは ' + SCENES[sceneB].ja + '！');
+  if (st > 0) speak(`Next stop, ${SCENES[sceneB].name}!`); sfx2.whistle();
+}
+function arrive() {
+  sceneA = sceneB; phase = 'ask'; tries = 0; stamp = 0; revealT = 0;
+  const item = journey[st], opts = shuffle([item, ...pickDistractors(item, 2)]);
+  person = { pp: PEOPLE[(st * 3 + sceneA) % PEOPLE.length], item, x: 1120, mood: 'idle', t: 0 };
+  tickets = opts.map((o, i) => ({ o, x: 330 + i * 310, y: 668, w: 270, h: 78, sq: 0, wrong: 0, glow: 0 }));
+  setTask('Which ticket? Give the right one!', 'どのきっぷかな？正しいきっぷをわたそう');
+  sfx2.bell(); if (cfg.say === 'first') setTimeout(() => { if (phase === 'ask') speak(item.w); }, 500);
+}
+function choose(tk) {
+  if (phase !== 'ask' || flyTicket) return; const item = person.item; tk.sq = 1;
+  if (tk.o === item) {
+    flyTicket = { tk, x: tk.x, y: tk.y, t: 0 }; phase = 'give'; sfx.plop();
+  } else {
+    tries++; tk.wrong = 1; sfx.boing(); person.mood = 'no'; person.t = 0; speak('Try again!');
+    if (tries >= 2) tickets.forEach(t => { if (t.o === item) t.glow = 1; });
+  }
+}
+function given() {
+  const item = person.item; results.push({ item, first: tries === 0 }); stamp = 1; sfx2.stamp(); person.mood = 'yes'; person.t = 0; $('cN').textContent = results.length;
+  speak(item.w); setTimeout(() => speak('Thank you!'), 1100); burst(person.x, 380, '#f7d36b', 22);
+  setTask(item.w + ' ✓', isEmoji(item.p) ? '' : item.p);
+  setTimeout(() => { if (phase === 'give') { phase = 'board'; person.boardT = 0; } }, 2000);
+}
+function finish() {
+  phase = 'done'; musicOn = true; const first = results.filter(r => r.first).length;
+  $('endP').textContent = `${results.length} travellers got on the train · ${first} with the first ticket ⭐`;
+  const list = $('endList'); list.replaceChildren();
+  results.forEach(r => { const b = document.createElement('button'); b.textContent = (r.first ? '⭐ ' : '🎫 ') + r.item.w + (isEmoji(r.item.p) ? ' ' + r.item.p : ' · ' + r.item.p); b.onclick = () => speak(r.item.w); list.appendChild(b); });
+  speak('Journey complete!'); setTimeout(() => $('end').classList.remove('hide'), 900);
+}
+function burst(x, y, col, n) { for (let i = 0; i < n; i++) { const a = Math.random() * 7, v = 60 + Math.random() * 200; parts.push({ x, y, vx: Math.cos(a) * v, vy: Math.sin(a) * v - 80, life: 1, col, r: 3 + Math.random() * 4 }); } }
+
+/* ---------- input ---------- */
+function toD(e) { return { x: (e.clientX - OX) / K, y: (e.clientY - OY) / K }; }
+const hitTicket = p => tickets.find(t => Math.abs(p.x - t.x) < t.w / 2 + 10 && Math.abs(p.y - t.y) < t.h / 2 + 14);
+cv.addEventListener('pointerdown', e => { audio(); if (AC && AC.state === 'suspended') AC.resume(); const p = toD(e); ptr = { ...p, on: true };
+  if (phase === 'ask') { const t = hitTicket(p); if (t) choose(t); else if (person && Math.abs(p.x - person.x) < 90 && p.y > 200 && p.y < RAIL) speak(person.item.w); } });
+cv.addEventListener('pointermove', e => { ptr = { ...toD(e), on: true }; });
+cv.addEventListener('pointerleave', () => { ptr.on = false; });
+addEventListener('keydown', e => { const n = parseInt(e.key, 10); if (phase === 'ask' && n >= 1 && n <= tickets.length) choose(tickets[n - 1]); });
+$('btnHear').onclick = () => { audio(); if (person) speak(person.item.w); };
+
+/* ---------- update & draw ---------- */
+function update(dt, t) {
+  if (phase === 'ride') { scrollT += dt / 2.6; wheelA += dt * 14; chug += dt; if (chug > 0.24) { chug = 0; sfx2.chuff(1); puff(); } if (scrollT >= 1) { scrollT = 1; arrive(); } }
+  if (person) { person.t += dt; if (person.mood !== 'idle' && person.t > 1.4 && phase === 'ask') person.mood = 'idle'; }
+  if (phase === 'board' && person) { person.boardT += dt; person.x = lerp(person.x, 860, Math.min(1, dt * 3)); if (person.boardT > 0.9) { boarded.push(person.pp); person = null; tickets = []; flyTicket = null; speak('All aboard!'); setTimeout(() => nextStation(), 900); phase = 'wait'; } }
+  if (flyTicket && person) { flyTicket.t += dt * 2.2; const k = Math.min(1, flyTicket.t), e2 = 1 - Math.pow(1 - k, 3); flyTicket.x = lerp(flyTicket.tk.x, person.x - 40, e2); flyTicket.y = lerp(flyTicket.tk.y, 440, e2) - Math.sin(k * Math.PI) * 120; if (k >= 1 && phase === 'give' && !stamp) given(); }
+  tickets.forEach(tk => { tk.sq = Math.max(0, tk.sq - dt * 4); tk.wrong = Math.max(0, tk.wrong - dt * 1.5); });
+  stamp = stamp ? Math.min(2, stamp + dt * 2) : 0;
+  for (let i = steam.length - 1; i >= 0; i--) { const s = steam[i]; s.x += s.vx * dt; s.y += s.vy * dt; s.r += dt * 18; s.life -= dt * 0.55; if (s.life <= 0) steam.splice(i, 1); }
+  for (let i = parts.length - 1; i >= 0; i--) { const q = parts[i]; q.x += q.vx * dt; q.y += q.vy * dt; q.vy += 200 * dt; q.life -= dt * 0.9; if (q.life <= 0) parts.splice(i, 1); }
+  if (phase !== 'ride' && Math.random() < dt * 0.8) puff(0.5);
+}
+function puff(g = 1) { const lx = trainX + boardedCars() * CAR_W + LOCO_W - 20; steam.push({ x: lx + 194, y: RAIL - 156, vx: -40 - Math.random() * 40 - (phase === 'ride' ? 160 : 0), vy: -50 - Math.random() * 30, r: 14 * g + 6, life: 1 }); }
+const boardedCars = () => 2;
+function drawScene(t) {
+  const ease = k => k < 0.5 ? 2 * k * k : 1 - Math.pow(-2 * k + 2, 2) / 2;
+  const off = phase === 'ride' ? ease(scrollT) * DW : 0;
+  const draw1 = (id, x) => { if (imgOk(id)) cx.drawImage(IMG[id], x, 0, DW, DH); else { const g = cx.createLinearGradient(0, 0, 0, DH); g.addColorStop(0, '#9cc3d8'); g.addColorStop(0.7, '#f1e6cc'); g.addColorStop(1, '#b08a5a'); cx.fillStyle = g; cx.fillRect(x, 0, DW, DH); } };
+  draw1(SCENES[sceneA].id, -off); if (phase === 'ride') draw1(SCENES[sceneB].id, DW - off);
+  const S = SCENES[phase === 'ride' && scrollT > 0.5 ? sceneB : sceneA];
+  if (S.rain) { cx.strokeStyle = 'rgba(200,210,225,.28)'; cx.lineWidth = 1.5; const R = rng(9); for (let i = 0; i < 50; i++) { const x = (R() * DW + t * 260) % DW, y = (R() * 600 + t * 700) % 600; cx.beginPath(); cx.moveTo(x, y); cx.lineTo(x - 8, y + 26); cx.stroke(); } }
+  if (S.snow) { cx.fillStyle = 'rgba(255,255,255,.85)'; const R = rng(4); for (let i = 0; i < 40; i++) { const x = (R() * DW + Math.sin(t + i) * 20) % DW, y = (R() * 620 + t * (30 + R() * 30)) % 620; cx.beginPath(); cx.arc(x, y, 1.5 + R() * 2.5, 0, 7); cx.fill(); } }
+  // rails and sleepers (clay)
+  const so = (off + t * (phase === 'ride' ? 0 : 0)) % 46;
+  cx.fillStyle = '#6b4a2c'; for (let x = -so; x < DW + 46; x += 46) { cx.fillRect(x, RAIL - 2, 30, 12); }
+  cx.fillStyle = '#4a4650'; cx.fillRect(0, RAIL - 6, DW, 5); cx.fillStyle = '#7d7886'; cx.fillRect(0, RAIL - 7, DW, 2);
+  // platform on the right when stopped
+  if (phase !== 'ride') { cx.fillStyle = '#b9a586'; cx.fillRect(900, RAIL + 2, 380, 14); cx.fillStyle = '#8a7656'; cx.fillRect(900, RAIL + 14, 380, 6);
+    const sg = claySprite('sign', 180, 56, [[blob(0, 0, 180, 56, 14, 61), '#f1e6cc']]); drawSprite(sg, 880, 250 + 56);
+    cx.fillStyle = '#5a4030'; cx.fillRect(874, 306, 8, RAIL - 306);
+    cx.fillStyle = '#1f3d6b'; cx.font = '700 22px Fredoka, sans-serif'; cx.textAlign = 'center'; cx.textBaseline = 'middle'; cx.fillText(SCENES[sceneA].name, 880, 270); cx.fillStyle = '#6b5545'; cx.font = '700 14px "Zen Maru Gothic", sans-serif'; cx.fillText(SCENES[sceneA].ja + ' 駅', 880, 292); }
+}
+function drawTrain(t) {
+  const b = boil(t), bob = phase === 'ride' ? Math.sin(t * 20) * 1.5 : 0, y = RAIL - 14 + bob;
+  for (let i = 0; i < 2; i++) { const x = trainX + i * CAR_W; const cs = carSprite(b, i ? '#c8452c' : '#3f6b46'); drawSprite(cs, x + CAR_W / 2, y);
+    for (let k = 0; k < 3; k++) { const pp = boarded[(i * 3 + k)]; if (pp) { cx.save(); cx.beginPath(); cx.rect(x + 18 + k * 64, y - 118 + 30, 46, 38); cx.clip(); drawPerson(pp, x + 41 + k * 64, y - 118 + 30 + 62, 0.42, t + k, 'idle'); cx.restore(); } }
+    wheel(x + 44, y + 6, 15, wheelA); wheel(x + CAR_W - 44, y + 6, 15, wheelA); }
+  const lx = trainX + 2 * CAR_W; drawSprite(locoSprite(b), lx + LOCO_W / 2, y); wheel(lx + 70, y + 2, 22, wheelA); wheel(lx + 130, y + 2, 22, wheelA); wheel(lx + 200, y + 8, 14, wheelA);
+  cx.strokeStyle = '#d2a64a'; cx.lineWidth = 5; cx.beginPath(); cx.moveTo(lx + 70 + Math.cos(wheelA) * 12, y + 2 + Math.sin(wheelA) * 12); cx.lineTo(lx + 130 + Math.cos(wheelA) * 12, y + 2 + Math.sin(wheelA) * 12); cx.stroke();
+  cx.fillStyle = '#c8452c'; cx.font = '700 15px Fredoka, sans-serif'; cx.textAlign = 'center'; cx.fillText('浮世絵', lx + 140, y - 70);
+  steam.forEach(s => { cx.fillStyle = `rgba(250,246,236,${s.life * 0.85})`; cx.beginPath(); cx.arc(s.x, s.y, s.r, 0, 7); cx.fill(); });
+}
+function ticketSprite(tk, b) {
+  const key = 'tk|' + tk.o.w + '|' + b; if (SPRITES.has(key)) return SPRITES.get(key);
+  const o = claySprite(key, tk.w, tk.h, [[blob(0, 0, tk.w, tk.h, 16, tk.o.w.length + b), '#f6ecd4'], [rr(10, 8, 14, tk.h - 16, 6), '#c8452c']]);
+  const g = o.c.getContext('2d'); g.save(); g.setTransform(SS, 0, 0, SS, o.pad * SS, o.pad * SS);
+  let fs = 34; g.font = `700 ${fs}px Fredoka, sans-serif`; while (g.measureText(tk.o.w).width > tk.w - 56 && fs > 16) { fs -= 2; g.font = `700 ${fs}px Fredoka, sans-serif`; }
+  g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillStyle = 'rgba(255,255,255,.6)'; g.fillText(tk.o.w, tk.w / 2 + 9, tk.h / 2 + 2); g.fillStyle = '#1d1b24'; g.fillText(tk.o.w, tk.w / 2 + 8, tk.h / 2); g.restore(); return o;
+}
+function drawCard(t) {
+  if (!person) return; const item = person.item, emo = isEmoji(item.p);
+  const x = person.x - 150, y = 168, w = 300, h = 170, b = boil(t);
+  const o = claySprite('card' + b, w, h, [[blob(0, 0, w, h, 26, 71 + b), '#f6ecd4']]); drawSprite(o, x + w / 2, y + h);
+  cx.fillStyle = '#f6ecd4'; cx.beginPath(); cx.moveTo(x + w / 2 + 40, y + h - 4); cx.lineTo(person.x + 10, y + h + 38); cx.lineTo(x + w / 2 + 80, y + h - 4); cx.fill();
+  cx.textAlign = 'center'; cx.textBaseline = 'middle';
+  if (emo) { cx.font = '86px "Apple Color Emoji","Segoe UI Emoji","Noto Color Emoji",sans-serif'; cx.fillStyle = '#000'; cx.fillText(item.p, x + w / 2, y + h / 2 + 4); }
+  else { let fs = 40; cx.font = `700 ${fs}px "Zen Maru Gothic", sans-serif`; while (cx.measureText(item.p).width > w - 30 && fs > 16) { fs -= 2; cx.font = `700 ${fs}px "Zen Maru Gothic", sans-serif`; } cx.fillStyle = '#1d1b24'; cx.fillText(item.p, x + w / 2, y + h / 2); }
+  if (stamp) { const s = Math.min(1, stamp * 2), k = 1.6 - 0.6 * s; cx.save(); cx.translate(x + w - 44, y + 40); cx.rotate(-0.25); cx.scale(k, k); cx.globalAlpha = Math.min(1, stamp * 3) * 0.9; cx.strokeStyle = '#c8452c'; cx.lineWidth = 4; cx.beginPath(); cx.arc(0, 0, 30, 0, 7); cx.stroke(); cx.fillStyle = '#c8452c'; cx.font = '700 22px "Zen Maru Gothic", sans-serif'; cx.fillText('乗車', 0, 1); cx.restore(); }
+}
+function draw(t) {
+  cx.setTransform(DPR, 0, 0, DPR, 0, 0); cx.fillStyle = '#141a26'; cx.fillRect(0, 0, W, H);
+  cx.setTransform(DPR * K, 0, 0, DPR * K, DPR * OX, DPR * OY);
+  drawScene(t); drawTrain(t);
+  if (person) { drawPerson(person.pp, person.x, RAIL + 2, 1, person.t + st, person.mood, phase === 'ask' && ptr.on ? Math.sign(ptr.x - person.x) : 0); if (phase === 'ask' || phase === 'give') drawCard(t); }
+  // the ticket band: a clay counter along the bottom
+  if (tickets.length) {
+    cx.fillStyle = 'rgba(40,30,25,.55)'; cx.fillRect(0, BAND, DW, DH - BAND);
+    tickets.forEach((tk, i) => { if (flyTicket && flyTicket.tk === tk) return; const hov = ptr.on && hitTicket(ptr) === tk && phase === 'ask';
+      const dx = tk.wrong ? Math.sin(tk.wrong * 30) * 8 * tk.wrong : 0, s = 1 + (hov ? 0.05 : 0) - tk.sq * 0.08;
+      if (tk.glow) { cx.save(); cx.shadowColor = 'rgba(255,220,120,.95)'; cx.shadowBlur = 26 + Math.sin(t * 6) * 8; }
+      drawSprite(ticketSprite(tk, boil(t + i * 0.2)), tk.x + dx, tk.y + tk.h / 2, s, s, tk.wrong ? 0 : Math.sin(t * 1.3 + i) * 0.015, tk.wrong ? 0.75 : 1);
+      if (tk.glow) cx.restore();
+      cx.fillStyle = 'rgba(255,255,255,.55)'; cx.font = '700 13px Fredoka, sans-serif'; cx.textAlign = 'center'; cx.fillText(String(i + 1), tk.x - tk.w / 2 + 18, tk.y - tk.h / 2 + 14); });
+  }
+  if (flyTicket) { const tk = flyTicket.tk; drawSprite(ticketSprite(tk, boil(t)), flyTicket.x, flyTicket.y + tk.h / 2, 0.8, 0.8, flyTicket.t * 0.5); }
+  parts.forEach(q => { cx.globalAlpha = Math.max(0, q.life); cx.fillStyle = q.col; cx.beginPath(); cx.arc(q.x, q.y, q.r, 0, 7); cx.fill(); }); cx.globalAlpha = 1;
+  cv.style.cursor = phase === 'ask' && ptr.on && hitTicket(ptr) ? 'pointer' : 'default';
+}
+let last = performance.now();
+function frame(now) { const dt = Math.min(0.05, (now - last) / 1000); last = now; update(dt, now / 1000); draw(now / 1000); requestAnimationFrame(frame); }
+requestAnimationFrame(frame);
+
+/* ---------- menus ---------- */
+$('srcP').textContent = HUB.length >= 6 ? `🎒 ${HUB.length} words from your class` + (GRADE ? ` (${GRADE <= 6 ? 'Grade ' + GRADE : '中' + (GRADE - 6)})` : '') : '🎒 travel words (open it from the Fun Zone to use your class words)';
+$('btnGo').onclick = startJourney; $('btnAgain').onclick = startJourney;
+function opts(id, key, list, sk) { const box = $(id); box.replaceChildren(); list.forEach(([v, l]) => { const b = document.createElement('button'); b.className = 'opt'; b.textContent = l; b.setAttribute('aria-pressed', cfg[key] === v); b.onclick = () => { cfg[key] = v; store.set(sk || key, v); opts(id, key, list, sk); if (key === 'music' && AC) musicT = AC.currentTime + 0.1; }; box.appendChild(b); }); }
+$('btnGear').onclick = () => { opts('optLen', 'len', [[6, '6'], [8, '8'], [12, '12']]); opts('optSay', 'say', [['first', '👂 Say the word first (listening)'], ['after', '👀 Read first, hear it after']], 'say' + GRADE); opts('optVoice', 'voice', [['on', '🔊 On'], ['off', '🔇 Off']]); opts('optMusic', 'music', [['on', '🎵 On'], ['off', 'Off']]); $('set').classList.remove('hide'); };
+$('btnSetOk').onclick = () => $('set').classList.add('hide');
+
+/* test hooks */
+window.__uk = { get phase() { return phase; }, get tickets() { return tickets; }, get person() { return person; }, get st() { return st; }, get results() { return results; },
+  WORDS, SCENES, LINES, GRADE, startJourney, choose, sim(sec) { for (let i = 0; i < sec * 30; i++) update(1 / 30, performance.now() / 1000); } };
+}
+</script>
+</body>
+</html>

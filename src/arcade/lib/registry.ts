@@ -251,6 +251,7 @@ export function buildReachableRegistry(L0: LockSnapshot | null | undefined, pv =
     });
     /* 🎮 27 Nov 2026: every Fun Zone game by name (Monkey Escape, Lily Leap…), opening that game directly */
     for (const g of [
+      { id: 'ukiyoe', name: 'Ukiyo-e Express', icon: '🚂', kw: '浮世絵 うきよえ 汽車 電車 列車 旅 きっぷ 切符 富士山 筑波山 北斎 広重 ねんど 粘土 クレイ train ticket journey travel fuji tsukuba hokusai hiroshige vocabulary words' },
       { id: 'claymuseum', name: 'Night at the Clay Museum', icon: '🖼️', kw: 'ねんど 粘土 クレイ 美術館 博物館 絵 名画 アライグマ 前置詞 場所 on under in behind in front of next to between where is it museum painting art van gogh hokusai monet mona lisa' },
       { id: 'clayk', name: 'Clay Kitchen: Order Up!', icon: '🍔', kw: 'ねんど 粘土 クレイ キッチン レストラン 注文 食べ物 飲み物 food order diner i\'d like can i have how much yen clay kitchen' },
       { id: 'sentmachine', name: 'Sentence Machine Workshop', icon: '🔧', kw: 'ねんど 粘土 クレイ マシン 機械 工房 語順 ならべかえ 並べ替え word order sentence chunks clay machine workshop build' },
