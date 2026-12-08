@@ -16,7 +16,7 @@ export const CREATURES: CreatureDef[] = [
     glowColor: 0x6cf2ff,
     transformType: 'bridge',
     grounded: true,
-    usePerch: true,
+    usePerch: false, // Dec 8 2026: the owl stands on the painted path (the flat perch did not match the new art)
     opaqueHeight: 504,
   },
   {

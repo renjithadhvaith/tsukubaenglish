@@ -19,3 +19,9 @@ and copy `out/game.js` to `public/moonlight/game.js`. `index.html.pillowfort` is
 
 ## v2 (7 Dec)
 New Pillowfort export redrawn from the concept art: layers sky_planet_bg, far/mid_islands_layer, cliff_path_ground, top_blossom_canopy; sprites rin_hero_idle/run_8x4, moon_owl_idle/sing, cliff_perch, pedestal_lantern. Rin's feet sit on the cliff path. Merged 3-way with the Hub edits; unused v1 assets removed.
+
+## v3 (8 Dec, painted world)
+Backgrounds redrawn in Google Flow from the concept-art brief (see docs/HUB-RECORD.md, 8 Dec late night). Sizes: skies and castle
+2376×1008 (opaque), far islands 3200×794, mid islands 3096×768, cliff path 4080×506 (walkable grass row 178), canopy 4080×506
+(flowers reach row ~404), all transparent WebP cut from a green screen with `scripts/chroma-key.py`. `layoutAll()` reads each
+texture's own size. New: `fog.webp` (two mist bands, SCREEN blend), `ray.webp` (moonbeams), twinkling stars, vignette.

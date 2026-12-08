@@ -225,6 +225,15 @@ const CUSTOMERS = [
   { id: 'tanuki', name: 'Poko', bodyCol: '#7d5b42', skinCol: '#c9a684', accentCol: '#6d8b58', hairCol: '#4a3425' },
   { id: 'robot', name: 'Beeps', bodyCol: '#6b8c91', skinCol: '#9eb3b5', accentCol: '#d4a246', hairCol: '#b5654f' }
 ];
+/* Dec 8 2026: every customer now has clay legs, shoes and arms, and walks in on the floor behind the counter */
+const LIMBS = {
+  salaryman: { leg: '#3c4247', shoe: '#231a15', hand: '#dfc5a8' },
+  grandma: { leg: '#e4cbb0', shoe: '#7a3d35', hand: '#e4cbb0', skirt: '#4b6f71' },
+  kid: { leg: '#e6c9a8', shoe: '#c0463a', hand: '#e6c9a8', shorts: '#2f2a28', sock: '#f3ead7' },
+  tanuki: { leg: '#6a4b36', shoe: '#2e1f17', hand: '#2e1f17' },
+  robot: { leg: '#8aa3a6', shoe: '#4b6367', hand: '#d4a246' }
+};
+const FEET_Y = 432, CUST_S = 0.76; // feet on the diner floor just behind the counter edge; model drawn at 76%
 
 /* ---------- persistence & settings ---------- */
 const store = {
@@ -825,10 +834,10 @@ function update(dt) {
     cust.eatT += dt;
     // Tray items hop into customer's mouth
     if (cust.eatT > 0.35 && cust.eatT < 1.25) {
-      for (const it of tray) { it.x = lerp(it.x, cust.shownX, dt * 5); it.y = lerp(it.y, cust.y - 25, dt * 5); it.sq = 0.4; }
+      for (const it of tray) { it.x = lerp(it.x, cust.shownX, dt * 5); it.y = lerp(it.y, FEET_Y - (262 - 12) * CUST_S, dt * 5); it.sq = 0.4; }
     }
     if (cust.eatT >= 1.25 && tray.length) {
-      for (const it of tray) for (let k = 0; k < 5; k++) crumbs.push({ x: cust.shownX, y: cust.y - 24, vx: (Math.random() - 0.5) * 8, vy: -Math.random() * 6, r: 4, col: FOOD_BY_ID[it.id].col, life: 1 });
+      for (const it of tray) for (let k = 0; k < 5; k++) crumbs.push({ x: cust.shownX, y: FEET_Y - (262 - 12) * CUST_S, vx: (Math.random() - 0.5) * 8, vy: -Math.random() * 6, r: 4, col: FOOD_BY_ID[it.id].col, life: 1 });
       tray = [];
     }
     if (cust.eatT > 1.55) {
@@ -852,10 +861,15 @@ function drawDinerFallback(b) {
   wg.addColorStop(0, '#5a493c'); wg.addColorStop(1, '#755f4d');
   cx.fillStyle = wg; cx.fillRect(0, 0, DW, COUNTER_Y);
   // Dusty-teal tiled backsplash
-  cx.fillStyle = '#4c686a'; cx.fillRect(0, 290, DW, 150);
+  cx.fillStyle = '#4c686a'; cx.fillRect(0, 262, DW, 112);
   cx.strokeStyle = 'rgba(40,28,20,.25)'; cx.lineWidth = 2;
-  for (let x = 0; x < DW; x += 64) { cx.beginPath(); cx.moveTo(x, 290); cx.lineTo(x, 440); cx.stroke(); }
-  for (let y = 290; y < 440; y += 48) { cx.beginPath(); cx.moveTo(0, y); cx.lineTo(DW, y); cx.stroke(); }
+  for (let x = 0; x < DW; x += 64) { cx.beginPath(); cx.moveTo(x, 262); cx.lineTo(x, 374); cx.stroke(); }
+  for (let y = 262; y < 374; y += 37) { cx.beginPath(); cx.moveTo(0, y); cx.lineTo(DW, y); cx.stroke(); }
+  // clay skirting board + a checker floor where the customers stand
+  cx.fillStyle = '#5a4130'; cx.fillRect(0, 370, DW, 10);
+  for (let r = 0; r < 4; r++) { const y0 = 380 + r * 15, h = 15; for (let c = -1; c < DW / 56 + 1; c++) { cx.fillStyle = (r + c) % 2 ? '#cbbd9f' : '#94564a'; cx.fillRect(c * 56 + (r % 2) * 0, y0, 56, h); } }
+  const fg = cx.createLinearGradient(0, 380, 0, COUNTER_Y); fg.addColorStop(0, 'rgba(40,25,15,.45)'); fg.addColorStop(1, 'rgba(40,25,15,.1)');
+  cx.fillStyle = fg; cx.fillRect(0, 380, DW, COUNTER_Y - 380);
   // Cozy dusk window on the left
   spr(clayRect(240, 175, '#4b3729', 901, b, 16), 72, 92, 240, 175);
   cx.fillStyle = '#536c78'; cx.fillRect(88, 108, 208, 143);
@@ -880,8 +894,40 @@ function drawCustomer(b, t) {
   if (!cust) return;
   const d = cust.def, x = cust.shownX, waddle = (phase === 'enter' || (phase === 'eat' && cust.eatT > 1.55)) ? Math.abs(Math.sin(cust.step)) * 14 : 0;
   const squish = phase === 'eat' && cust.eatT < 1.5 ? Math.sin(t * 22) * 0.08 : Math.sin(t * 2.2) * 0.015;
-  const y = cust.y - waddle;
-  cx.save(); cx.translate(x, y + 150); cx.scale(1 + squish, 1 - squish); cx.translate(-x, -(y + 150));
+  const y = cust.y - waddle * 0.5;
+  const walking = phase === 'enter' || (phase === 'eat' && cust.eatT > 1.55);
+  // the model is drawn around cust.y; its feet (cust.y + 262) stand on the floor at FEET_Y, scaled to CUST_S
+  const feetM = cust.y + 262;
+  cx.save(); cx.translate(x, FEET_Y); cx.scale(CUST_S, CUST_S); cx.translate(-x, -feetM);
+  // soft floor shadow
+  { const sh = cx.createRadialGradient(x, feetM, 4, x, feetM, 120); sh.addColorStop(0, 'rgba(25,14,8,.42)'); sh.addColorStop(1, 'rgba(25,14,8,0)');
+    cx.save(); cx.fillStyle = sh; cx.translate(x, feetM); cx.scale(1, 0.22); cx.beginPath(); cx.arc(0, 0, 120, 0, 7); cx.fill(); cx.restore(); }
+  // legs + shoes (walk cycle while entering / leaving)
+  const L = LIMBS[d.id] || LIMBS.salaryman, sw = walking ? Math.sin(cust.step) : 0;
+  for (const side of [-1, 1]) {
+    const lift = walking ? Math.max(0, Math.sin(cust.step) * side) * 22 : 0, kx = side * 30 + (walking ? sw * side * 10 : 0);
+    const legTop = y + 168, legH = feetM - lift - 18 - legTop;
+    if (d.id === 'kid') {
+      spr(clayRect(30, legH, L.leg, cust.seed + 60 + side, b, 14), x + kx - 15, legTop, 30, legH);
+      spr(clayRect(32, 22, L.sock, cust.seed + 62 + side, b, 8), x + kx - 16, feetM - lift - 36, 32, 22);
+    } else spr(clayRect(36, legH, L.leg, cust.seed + 60 + side, b, 16), x + kx - 18, legTop, 36, legH);
+    spr(clayRect(58, 30, L.shoe, cust.seed + 64 + side, b, 15), x + kx - 29 + side * 6, feetM - lift - 26, 58, 30);
+  }
+  if (L.shorts) spr(clayRect(150, 46, L.shorts, cust.seed + 66, b, 18), x - 75, y + 160, 150, 46);
+  if (L.skirt) spr(clayRect(176, 62, L.skirt, cust.seed + 66, b, 26), x - 88, y + 150, 176, 62);
+  // arms: swing while walking, wave when talking, cheer when eating
+  const talkWave = cust.talk > 0 ? Math.sin(t * 9) * 0.35 : 0, cheer = phase === 'eat' && cust.eatT < 1.5 && cust.mood === 'happy';
+  for (const side of [-1, 1]) {
+    let ang = side * 0.18 + (walking ? -sw * side * 0.4 : 0);
+    if (side === 1 && cust.talk > 0) ang = -2.2 + talkWave; // right arm waves while ordering
+    if (cheer) ang = side * -2.5 + Math.sin(t * 14) * 0.2;
+    if (cust.mood === 'frown' && !cheer) ang = side * 0.55;
+    cx.save(); cx.translate(x + side * 92, y + 52); cx.rotate(ang);
+    spr(clayRect(34, 96, d.bodyCol, cust.seed + 70 + side, b, 16), -17, -6, 34, 96);
+    spr(clayBall(18, L.hand, cust.seed + 72 + side, b), -18, 80, 36, 36);
+    cx.restore();
+  }
+  cx.translate(x, y + 150); cx.scale(1 + squish, 1 - squish); cx.translate(-x, -(y + 150));
 
   // Torso
   spr(clayRect(190, 160, d.bodyCol, cust.seed + 1, b, 52), x - 95, y + 24, 190, 160);

@@ -1731,3 +1731,27 @@ Six more speaking activities now have clay picture guides (`🧸 あそびかた
   `howto-2b7677cc.mp3`, merged into `public/voice/index.json` (12,335 lines), `voice-trims.py` re-run. Every sample-round line of
   all 16 guides now has a natural voice clip (checked by a test that looks up each line's `vkey`). No word timing (not needed in
   the sample rounds).
+
+## 8 Dec 2026 (late night): legs, cuter clay, and a painted Moonlight Encore
+Google Flow project "Dec 08 - 23:03" on renbol2025 Pro (Nano Banana 2.1, 0 credits).
+- **Legs for the clay kid:** Class Spectrum `public/clayart/spectrum/{always,cant,love,no,sorry,yes}.webp` and Secret Number
+  `secretnum/{higher,lower}.webp` were half-body figures sitting on the floor. Remade full body (hat to red shoes), same kid
+  (round peach face, yellow school hat, blue sweater, black shorts), same background colours, 640×640.
+- **Night at the Clay Museum:** the drawn props and raccoon are now Flow clay photos cut out of a green screen
+  (`public/claymuseum/art/props/`): a colourful painted vase, wooden bench, honey box, potted plant, smiling bust statue, burlap
+  sacks, and a cuter baby raccoon in three poses (run with the sack, giggle, caught/surprised). `drawPhoto()` draws them;
+  the old drawn clay versions stay as a fallback if a picture fails to load.
+- **Clay Kitchen: Order Up!:** every customer now has clay legs, shoes (kid: socks + red shoes, grandma: skirt) and arms; they
+  walk in with a walk cycle, wave while ordering and cheer when served. They stand on a new checker floor behind the counter
+  (`FEET_Y = 432`, drawn at `CUST_S = 0.76`).
+- **🎸 Moonlight Encore world rebuilt from paintings:** new layers in `public/moonlight/assets/backgrounds/`: moonlit sky with a
+  giant turquoise moon and milky way, cosmic aurora sky, Melody Castle finale, hazy far islands, mid islands (torii, shrine
+  lantern, waterfalls), mossy stone cliff path (grass line at row 178 of 506) and a wisteria + cherry blossom canopy with paper
+  lanterns. Added drifting mist (`fog.webp`), moonbeams (`ray.webp`) and twinkling stars, a soft vignette; the halo follows the
+  painted moon. Layer sizes are read from each texture (`texSize()`), so new paintings can be swapped in. The owl now stands on
+  the path (the flat perch sprite is off) and the flat corner wisteria is hidden. Ground and canopy are mirror-tiled (≤ 4096 px).
+  Test hook `window.game.peekWorld(x, finale)` moves the view for screenshots.
+- How the pictures came in: Flow downloads worked at first (1K via an in-page fetch + link, 2K via Download → 2K Upscaled),
+  then the browser pane stopped saving downloads, so the last three were captured as 800-px PNG zoom screenshots at native size
+  and stitched (`ml_sky`, `ml_mid`, `ml_ground`). Green-screen cut-outs: `scripts/chroma-key.py` (screen colour unmixed from
+  soft edges, then despill).

@@ -72,6 +72,7 @@ export interface GameHandle {
   resume: () => void;
   replaySentence: () => void;
   toggleMusic: () => void;
+  peekWorld?: (x: number, finale?: boolean) => void;
 }
 
 declare global {

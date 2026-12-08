@@ -122,6 +122,12 @@ export class GameScene extends Phaser.Scene {
   private wisteriaLeft!: Phaser.GameObjects.Image;
   private wisteriaRight!: Phaser.GameObjects.Image;
   private bgKoiSprites: { sprite: Phaser.GameObjects.Image; x: number; yFrac: number; speed: number; phase: number }[] = [];
+  // Dec 8 2026 painted world (Google Flow): atmosphere layers
+  private fogFar!: Phaser.GameObjects.TileSprite;
+  private fogNear!: Phaser.GameObjects.TileSprite;
+  private moonRays: { img: Phaser.GameObjects.Image; ang: number; phase: number }[] = [];
+  private twinkles: { img: Phaser.GameObjects.Image; fx: number; fy: number; phase: number; speed: number }[] = [];
+  private vignette!: Phaser.GameObjects.Image;
 
   // Cached parallax tile scales for exact world-locked scrolling
   private skyScale = 0.7;
@@ -220,6 +226,8 @@ export class GameScene extends Phaser.Scene {
     this.load.image('mid_islands_layer', 'assets/backgrounds/mid_islands_layer.webp');
     this.load.image('cliff_path_ground', 'assets/backgrounds/cliff_path_ground.webp');
     this.load.image('top_blossom_canopy', 'assets/backgrounds/top_blossom_canopy.webp');
+    this.load.image('ml_fog', 'assets/backgrounds/fog.webp');
+    this.load.image('ml_ray', 'assets/backgrounds/ray.webp');
 
     this.load.image('rin_hero_idle', 'assets/sprites/rin_hero_idle.webp');
     this.load.spritesheet('rin_hero_run', 'assets/sprites/rin_hero_run_8x4.webp', {
@@ -354,6 +362,16 @@ export class GameScene extends Phaser.Scene {
       .setDepth(4)
       .setBlendMode(Phaser.BlendModes.ADD);
 
+    // Soft moonbeams fanning out from the painted moon, and twinkling stars over the painted sky
+    for (let i = 0; i < 5; i++) {
+      const img = this.add.image(0, 0, 'ml_ray').setOrigin(0.5, 0).setDepth(4).setBlendMode(Phaser.BlendModes.ADD).setTint(0xbff6ff).setAlpha(0);
+      this.moonRays.push({ img, ang: -0.95 + i * 0.42, phase: i * 1.7 });
+    }
+    for (let i = 0; i < 46; i++) {
+      const img = this.add.image(0, 0, 'soft_glow').setDepth(4).setBlendMode(Phaser.BlendModes.ADD).setTint(i % 3 ? 0xffffff : 0xd8c8ff);
+      this.twinkles.push({ img, fx: Math.random(), fy: Math.random() * 0.55, phase: Math.random() * 6.28, speed: 0.8 + Math.random() * 2.2 });
+    }
+
     // Slow-moving giant cosmic koi in upper sky (visible in Zone 2 & 3)
     for (let i = 0; i < 3; i++) {
       const koi = this.add.image(200 + i * 460, 160 + i * 55, 'creature_koi').setDepth(8).setAlpha(0).setFlipX(true);
@@ -380,6 +398,9 @@ export class GameScene extends Phaser.Scene {
       .setDepth(14)
       .setAlpha(1);
 
+    // Drifting moonlit mist between the islands and the cliff path
+    this.fogFar = this.add.tileSprite(0, 0, this.viewW, 320, 'ml_fog').setOrigin(0, 0).setDepth(20).setBlendMode(Phaser.BlendModes.SCREEN).setAlpha(0.3);
+
     // World reactive effects (light bridges, star waterfalls, finale musical staff & treble-clef gateway)
     this.worldOverlayGfx = this.add.graphics().setDepth(24);
 
@@ -388,6 +409,7 @@ export class GameScene extends Phaser.Scene {
       .tileSprite(0, 0, this.viewW, 420, 'cliff_path_ground')
       .setOrigin(0, 0)
       .setDepth(28);
+    this.fogNear = this.add.tileSprite(0, 0, this.viewW, 320, 'ml_fog').setOrigin(0, 0).setDepth(29).setBlendMode(Phaser.BlendModes.SCREEN).setAlpha(0.22).setTint(0xc9b8ff);
 
     // Ground contact shadows under Rin, standing creatures, and stone pedestal lanterns
     this.shadowGfx = this.add.graphics().setDepth(32);
@@ -406,6 +428,37 @@ export class GameScene extends Phaser.Scene {
       .setDepth(65);
     this.wisteriaLeft = this.add.image(0, 0, 'wisteria_corner').setOrigin(0, 0).setDepth(66);
     this.wisteriaRight = this.add.image(this.viewW, 0, 'wisteria_corner').setOrigin(1, 0).setFlipX(true).setDepth(66);
+    // the painted canopy now frames the top, so the old flat corner sprites stay hidden
+    this.wisteriaLeft.setVisible(false);
+    this.wisteriaRight.setVisible(false);
+
+    // Cinematic vignette (soft dark edges) under the HUD
+    const vk = 'ml_vignette';
+    if (!this.textures.exists(vk)) {
+      const ct = this.textures.createCanvas(vk, 256, 256)!;
+      const g = ct.getContext();
+      const rg = g.createRadialGradient(128, 118, 60, 128, 128, 190);
+      rg.addColorStop(0, 'rgba(8,4,30,0)'); rg.addColorStop(0.7, 'rgba(8,4,30,0.18)'); rg.addColorStop(1, 'rgba(6,2,24,0.62)');
+      g.fillStyle = rg; g.fillRect(0, 0, 256, 256); ct.refresh();
+    }
+    this.vignette = this.add.image(0, 0, vk).setOrigin(0, 0).setDepth(67);
+  }
+
+  /** keep the halo and the moonbeams on the painted moon as the sky drifts */
+  private placeMoonGlow(): void {
+    if (!this.planetGlow || !this.bgSkyGarden) return;
+    const T = this.texSize('sky_planet_bg');
+    const mx = (T.w * 0.265 - this.bgSkyGarden.tilePositionX) * this.skyScale;
+    const my = (T.h * 0.61 - this.bgSkyGarden.tilePositionY) * this.skyScale;
+    this.planetGlow.setPosition(mx, my);
+    const len = this.viewH * 1.25;
+    for (const r of this.moonRays) r.img.setPosition(mx, my).setDisplaySize(this.viewH * 0.22, len);
+  }
+
+  /** pixel size of a loaded texture (the Dec 8 painted layers have their own sizes) */
+  private texSize(key: string): { w: number; h: number } {
+    const src = this.textures.get(key).getSourceImage() as { width: number; height: number };
+    return { w: src.width || 2048, h: src.height || 1024 };
   }
 
   private buildEntities(): void {
@@ -841,53 +894,67 @@ export class GameScene extends Phaser.Scene {
     this.rinScreenX = Math.round(this.viewW * 0.24);
     this.creatureScreenX = Math.round(this.viewW * 0.74);
 
-    // Layer 1 & 2: Starry Sky + Huge Teal Planet & Cosmic Nebula
-    this.skyScale = Math.max(this.viewW / 2048, this.viewH / 1024);
+    // Layer 1 & 2: painted moonlit sky + cosmic sky (Google Flow, Dec 8 2026). Cover the screen and leave room for the slow
+    // parallax drift so the picture never repeats.
+    const skyT = this.texSize('sky_planet_bg');
+    this.skyScale = Math.max(this.viewH / skyT.h, (this.viewW + FINALE_WORLD_X * 0.05 + 80) / skyT.w);
     this.bgSkyGarden.setSize(this.viewW, this.viewH);
     this.bgSkyGarden.setTileScale(this.skyScale, this.skyScale);
+    this.bgSkyGarden.tilePositionY = Math.max(0, skyT.h - this.viewH / this.skyScale) * 0.55;
 
     this.bgCosmos.setSize(this.viewW, this.viewH);
     this.bgCosmos.setTileScale(this.skyScale, this.skyScale);
+    this.bgCosmos.tilePositionY = this.bgSkyGarden.tilePositionY;
 
+    const castleT = this.texSize('finale_castle');
     this.bgFinaleCastle.setPosition(this.viewW / 2, this.viewH / 2);
-    this.bgFinaleCastle.setScale(this.skyScale);
+    this.bgFinaleCastle.setScale(Math.max(this.viewW / castleT.w, this.viewH / castleT.h));
 
-    // Localized soft cyan halo behind the teal planet
-    const planetGlowSize = Math.round(this.viewH * 0.72);
-    this.planetGlow.setPosition(this.viewW * 0.30, this.viewH * 0.45).setDisplaySize(planetGlowSize, planetGlowSize);
+    // Halo over the painted moon (moon centre ≈ 26.5% across, 61% down the sky picture)
+    const planetGlowSize = Math.round(this.viewH * 0.8);
+    this.planetGlow.setDisplaySize(planetGlowSize, planetGlowSize);
+    this.placeMoonGlow();
 
-    // Layer 4: Far floating rock islands (subtle DOF blur, positioned in mid-upper sky)
-    this.farScale = Math.max(this.viewW / 2048, this.viewH / 1024);
-    this.bgFarIslands.setPosition(0, -Math.round(this.viewH * 0.04));
-    this.bgFarIslands.setSize(this.viewW, this.viewH);
+    // Layer 4: far floating islands (hazy, upper-middle sky)
+    const farT = this.texSize('far_islands_layer');
+    this.farScale = (this.viewH * 0.5) / farT.h;
+    this.bgFarIslands.setPosition(0, Math.round(this.viewH * 0.15));
+    this.bgFarIslands.setSize(this.viewW, Math.ceil(farT.h * this.farScale) - 2);
     this.bgFarIslands.setTileScale(this.farScale, this.farScale);
 
-    // Layer 5: Mid floating islands (vermilion wooden archway + glowing flowers + cliff waterfall)
-    this.midScale = Math.max(this.viewW / 2048, (this.viewH * 0.90) / 1024);
-    const midH = Math.ceil(1024 * this.midScale);
-    const midY = Math.round(this.groundY - midH * 0.78);
-    this.bgMidIslands.setPosition(0, midY);
-    this.bgMidIslands.setSize(this.viewW, midH);
+    // Layer 5: mid floating islands (torii, shrine lantern, waterfalls), floating just above the cliff path
+    const midT = this.texSize('mid_islands_layer');
+    this.midScale = (this.viewH * 0.5) / midT.h;
+    const midH = Math.ceil(midT.h * this.midScale);
+    this.bgMidIslands.setPosition(0, Math.round(this.groundY - midH * 0.92));
+    this.bgMidIslands.setSize(this.viewW, midH - 2);
     this.bgMidIslands.setTileScale(this.midScale, this.midScale);
 
-    // Layer 6: Solid walkable mossy stone cliff-top path with glowing flowers & stone cliff face
-    // In cliff_path_ground.png (2048x1024), the flat walkable mossy cobblestone top sits at y=570
-    // and solid craggy stone cliff face extends 454px down to y=1024.
-    this.groundScale = Math.max(0.42, (this.viewH - this.groundY + 18) / 454);
-    const groundDrawH = Math.ceil(1024 * this.groundScale);
-    this.bgGroundCliff.setPosition(0, Math.round(this.groundY - 570 * this.groundScale));
-    this.bgGroundCliff.setSize(this.viewW, groundDrawH);
+    // Mist bands
+    this.fogFar.setPosition(0, Math.round(this.groundY - this.viewH * 0.36)).setSize(this.viewW, 320).setTileScale(1, this.viewH / 720);
+    this.fogNear.setPosition(0, Math.round(this.groundY - this.viewH * 0.06)).setSize(this.viewW, 320).setTileScale(1.4, this.viewH / 900);
+
+    // Layer 6: painted mossy cliff path. In cliff_path_ground.webp (4080×506) the walkable grass line is row 178.
+    const groundT = this.texSize('cliff_path_ground');
+    const PATH_TOP = 178;
+    this.groundScale = Math.max(0.3, (this.viewH - this.groundY + 14) / (groundT.h - PATH_TOP));
+    this.bgGroundCliff.setPosition(0, Math.round(this.groundY - PATH_TOP * this.groundScale));
+    this.bgGroundCliff.setSize(this.viewW, Math.ceil(groundT.h * this.groundScale));
     this.bgGroundCliff.setTileScale(this.groundScale, this.groundScale);
 
     this.colorWashRect.setSize(this.viewW, this.viewH);
 
-    // Layer 7: Top purple-violet blossom canopy + top-left/top-right corner framing
-    this.canopyScale = Math.min(0.46, (this.viewH * 0.21) / 300);
-    this.bgTopCanopy.setPosition(0, -Math.round(14 * this.canopyScale));
+    // Layer 7: painted wisteria + cherry blossom canopy with paper lanterns (flowers reach row ~404 of 506)
+    const canT = this.texSize('top_blossom_canopy');
+    this.canopyScale = (this.viewH * (isShortPhone ? 0.24 : 0.3)) / 404;
+    this.bgTopCanopy.setPosition(0, -Math.round(6 * this.canopyScale));
     // Stop 4 texture rows short of the bottom: with hardware REPEAT the last screen row
     // otherwise samples the canopy's opaque top row and draws a thin line across the sky.
-    this.bgTopCanopy.setSize(this.viewW, Math.floor(508 * this.canopyScale));
+    this.bgTopCanopy.setSize(this.viewW, Math.floor((canT.h - 4) * this.canopyScale));
     this.bgTopCanopy.setTileScale(this.canopyScale, this.canopyScale);
+
+    this.vignette.setDisplaySize(this.viewW, this.viewH);
+    for (const t of this.twinkles) t.img.setPosition(t.fx * this.viewW, t.fy * this.viewH);
 
     const wisteriaScale = (isShortPhone ? 0.34 : 0.48) * this.uiScale;
     const wisteriaTopY = -Math.round(189 * wisteriaScale) - 8;
@@ -1742,6 +1809,9 @@ export class GameScene extends Phaser.Scene {
     this.bgMidIslands.tilePositionX += (scrollDx * 0.36) / Math.max(0.1, this.midScale);
     this.bgGroundCliff.tilePositionX += scrollDx / Math.max(0.1, this.groundScale);
     this.bgTopCanopy.tilePositionX += (scrollDx * 1.12) / Math.max(0.1, this.canopyScale);
+    this.fogFar.tilePositionX += scrollDx * 0.5 + dtSec * 9;
+    this.fogNear.tilePositionX += (scrollDx * 1.25 + dtSec * 16) / 1.4;
+    this.placeMoonGlow();
 
     // Smooth crossfade from Sky Garden -> Cosmos -> World 2 Finale Castle
     const cosmosAlpha = inFinale ? 0 : Phaser.Math.Clamp((progress - 0.42) / 0.45, 0, 0.72);
@@ -1751,6 +1821,19 @@ export class GameScene extends Phaser.Scene {
     // Soft planetary bloom pulse
     const planetPulse = 0.11 + 0.04 * Math.sin(this.elapsed * 1.4);
     this.planetGlow.setAlpha(inFinale ? 0 : planetPulse * (1 - cosmosAlpha * 0.7));
+
+    // Moonbeams breathe slowly; stars twinkle; mist thins out in the finale
+    const skyVis = inFinale ? 0 : 1 - cosmosAlpha * 0.9;
+    for (const r of this.moonRays) {
+      const a = (0.05 + 0.035 * Math.sin(this.elapsed * 0.6 + r.phase)) * skyVis;
+      r.img.setAlpha(a).setRotation(r.ang + Math.sin(this.elapsed * 0.15 + r.phase) * 0.03);
+    }
+    for (const t of this.twinkles) {
+      const tw = Math.max(0, Math.sin(this.elapsed * t.speed + t.phase));
+      t.img.setAlpha(tw * tw * 0.75).setScale((0.035 + tw * 0.05) * this.uiScale);
+    }
+    this.fogFar.setAlpha(inFinale ? 0.14 : 0.3);
+    this.fogNear.setAlpha(inFinale ? 0.08 : 0.22);
 
     // Keep far & mid islands crisp and saturated (only fading out cleanly in Finale)
     const islandsAlpha = inFinale ? 0 : Phaser.Math.Clamp(1 - (progress - 0.65) / 0.35, 0.25, 1);
@@ -2123,6 +2206,13 @@ export class GameScene extends Phaser.Scene {
         for (let i = 0; i < steps; i++) {
           self.stepSimulation(dt);
         }
+      },
+      peekWorld: (x: number, finale = false) => {
+        // test helper for screenshots: move the camera along the journey without playing
+        const dx = x - self.worldX;
+        self.worldX = x;
+        if (finale) self.phase = 'finale';
+        self.updateVisualLayers(0, dx);
       },
       pause: () => {
         self.scene.pause();
