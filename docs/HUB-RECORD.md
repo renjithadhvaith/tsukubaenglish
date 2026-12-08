@@ -1755,3 +1755,22 @@ Google Flow project "Dec 08 - 23:03" on renbol2025 Pro (Nano Banana 2.1, 0 credi
   then the browser pane stopped saving downloads, so the last three were captured as 800-px PNG zoom screenshots at native size
   and stitched (`ml_sky`, `ml_mid`, `ml_ground`). Green-screen cut-outs: `scripts/chroma-key.py` (screen colour unmixed from
   soft edges, then despill).
+
+## 9 Dec 2026 (morning): face vase, cinematic Moonlight cast, storybook Firefly, painted Monkey Escape
+Google Flow project "Dec 09 - 06:22" on renbol2025 Pro (Nano Banana 2.1, 0 credits). Pictures were brought in as native-size
+zoom screenshots of the Flow image URL (`…=s0` gives the original size; downloads from the browser pane need the user's
+"allow downloads" prompt).
+- **Night at the Clay Museum:** the vase is now a clay face vase with little arms (sleepy eyes, lavender lips), modelled on the
+  photo Renjith sent (`claymuseum/art/props/vase.webp`, drawn 172 wide); the "in the vase" sack sits 20 px higher so it peeks out.
+- **🎸 Moonlight Encore cast:** Rin and all creatures repainted in a cinematic, realistic fantasy-film style: Rin playing
+  (`rin_hero_idle.webp`) and a new 6-frame painted run cycle (`rin_hero_run_6x1.webp`, 512×512 cells, 11 fps; the old 8×4 sheet
+  was removed), moon owl idle + singing, crystal-antler stag, nine-tailed fox, star-spotted sky whale, coiled sky dragon,
+  red-crowned crane, opal fantail koi, moon moth. `world.ts` opaqueHeight values match the new pictures.
+- **🌾 Firefly Rice Fields:** hand-painted storybook night (swirly clouds, big moon, mirror paddies, lantern shrine) as one backdrop
+  (`paddy_painted.webp`, depth 5.35 over the drawn sky/water/dikes; live fireflies, frogs, rice, jar stay above it), new painted
+  rice foreground, a straw-hat yukata child (4 poses in `child_keeper_sheet_4x1.webp`) and a smiling frog on a lily pad.
+- **🐒 Monkey Escape:** each level is a painted panorama (`public/monkeyescape/bg-1..3.webp`: morning jungle, sunlit bamboo gorge,
+  sunset Mt. Tsukuba ridge; picture + mirror = seamless strip, own scroll counter so it never jumps), a painted jungle trail
+  (`trail.webp`), a 3D-film-style monkey with run / leap / swing / cheer pictures switched by the game state, and Kong-Dōji
+  painted running (`boss-run.webp`). The dashed yellow ring around the monkey was the **Banana Shield**; it is now a soft golden
+  glow with a 🍌 badge (×n when more than one).

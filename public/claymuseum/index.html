@@ -132,7 +132,7 @@ const backLine = P => `${cap(P.piece)} is back!`;
 const SPOTS = {
   'on the bench': { x: 452, y: 590, prep: 'on' },
   'under the bench': { x: 452, y: 668, prep: 'under', layer: 'under' },
-  'in the vase': { x: 885, y: 586, prep: 'in', layer: 'in' },
+  'in the vase': { x: 885, y: 566, prep: 'in', layer: 'in' },
   'on the box': { x: 664, y: 590, prep: 'on' },
   'behind the plant': { x: 292, y: 610, prep: 'behind', layer: 'behind' },
   'in front of the box': { x: 664, y: 688, prep: 'in front of' },
@@ -161,7 +161,7 @@ const IMG = {}; const imgOk = id => IMG[id] && IMG[id].complete && IMG[id].natur
 /* Dec 8 2026: Google Flow clay photos for the props and a cuter raccoon (cut out of a green screen); the drawn clay versions stay as a fallback */
 const PIMG = {}; const pOk = id => PIMG[id] && PIMG[id].complete && PIMG[id].naturalWidth > 0;
 ['plant', 'bench', 'box', 'vase', 'statue', 'sack', 'racc-run', 'racc-giggle', 'racc-shock'].forEach(id => { const im = new Image(); im.src = 'art/props/' + id + '.webp'; PIMG[id] = im; });
-const PSIZE = { plant: 178, bench: 262, box: 166, vase: 156, statue: 104, sack: 80 }; // drawn width (design px)
+const PSIZE = { plant: 178, bench: 262, box: 166, vase: 172, statue: 104, sack: 80 }; // drawn width (design px)
 function drawPhoto(id, x, y, w, sx = 1, sy = 1, rot = 0, flip = false) { // x,y = bottom centre
   const im = PIMG[id], h = w * im.naturalHeight / im.naturalWidth;
   cx.save(); cx.translate(x, y); cx.rotate(rot); cx.scale(sx * (flip ? -1 : 1), sy); cx.drawImage(im, -w / 2, -h, w, h); cx.restore();

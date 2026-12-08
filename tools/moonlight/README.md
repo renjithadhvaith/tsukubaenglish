@@ -25,3 +25,6 @@ Backgrounds redrawn in Google Flow from the concept-art brief (see docs/HUB-RECO
 2376×1008 (opaque), far islands 3200×794, mid islands 3096×768, cliff path 4080×506 (walkable grass row 178), canopy 4080×506
 (flowers reach row ~404), all transparent WebP cut from a green screen with `scripts/chroma-key.py`. `layoutAll()` reads each
 texture's own size. New: `fog.webp` (two mist bands, SCREEN blend), `ray.webp` (moonbeams), twinkling stars, vignette.
+
+## v4 (9 Dec, cinematic cast)
+Rin (`rin_hero_idle.webp`, `rin_hero_run_6x1.webp` 6×512 cells) and every creature repainted in Google Flow and cut from a green screen; `opaqueHeight` in `world.ts` = each new picture's height.

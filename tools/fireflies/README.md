@@ -19,3 +19,6 @@ sunset to starry night over the 10 rounds (`src/visuals/SkyPalette.ts`), layered
 (`ChildKeeper.ts`, `child_keeper_sheet_4x1`). Finale: the fireflies make a heart of light.
 Merged 3-way onto the Hub version (base = first export, mine = Hub changes, theirs = upgrade): Hub voice, fit/hit pair and
 browser-only saves are kept. Backgrounds stay 2048×1024 (WebP): the code sizes layers from the picture size.
+
+## Storybook paint-over (9 Dec 2026)
+`paddy_painted.webp` (Google Flow, 1376×768) is drawn by `LivingWorldRenderer` at depth 5.35, cover-fit, over the procedural sky, water, mountains, shrine and dikes. New `rice_foreground.webp`, `child_keeper_sheet_4x1.webp` (same 4 frame meanings) and `frog.webp`.

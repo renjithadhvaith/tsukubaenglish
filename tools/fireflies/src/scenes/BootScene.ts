@@ -9,6 +9,8 @@ export class BootScene extends Phaser.Scene {
     // Existing assets (kept intact)
     this.load.image('paddy_bg', 'assets/backgrounds/paddy_night_bg.webp');
     this.load.image('rice_fg', 'assets/backgrounds/rice_foreground.webp');
+    // Dec 9 2026: hand-painted storybook night (Google Flow) laid over the drawn sky, water and paddies
+    this.load.image('paddy_painted', 'assets/backgrounds/paddy_painted.webp');
     this.load.image('glass_jar', 'assets/sprites/glass_jar.webp');
     this.load.image('firefly_static', 'assets/sprites/firefly.webp');
     this.load.image('frog', 'assets/sprites/frog.webp');

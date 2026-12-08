@@ -148,6 +148,7 @@ export class LivingWorldRenderer {
   private riceStalks: RiceStalkNode[] = [];
 
   // Post-processing overlays (vignette + subtle color grade)
+  private paintedBackdrop: Phaser.GameObjects.Image | null = null;
   private vignetteSprite: Phaser.GameObjects.Image;
   private colorGradeRect: Phaser.GameObjects.Rectangle;
 
@@ -313,6 +314,11 @@ export class LivingWorldRenderer {
     }
 
     this.waterRippleGfx = scene.add.graphics().setDepth(4.6);
+    // Painted storybook backdrop (moon, stars, mountains, shrine hill and mirror paddies in one picture).
+    // It sits above the drawn sky/water/dikes (depth < 5.35) and below the live fireflies, frogs, rice and jar.
+    if (scene.textures.exists('paddy_painted')) {
+      this.paintedBackdrop = scene.add.image(0, 0, 'paddy_painted').setOrigin(0.5, 0.5).setDepth(5.35);
+    }
 
     // 9. Shrine hill layer + flickering paper lanterns
     // Anchor right-bottom grass line (y=785/1024 = 0.765) cleanly onto the horizon
@@ -544,6 +550,13 @@ export class LivingWorldRenderer {
       const sc = targetH / 256;
       st.sprite.setScale(sc);
       st.sprite.setPosition(this.width * st.nx, this.height * st.ny);
+    }
+
+    if (this.paintedBackdrop) {
+      const src = this.paintedBackdrop.texture.getSourceImage() as { width: number; height: number };
+      const k = Math.max(this.width / src.width, this.height / src.height);
+      // keep the moon in view: anchor a little above centre when the screen is wider than the picture
+      this.paintedBackdrop.setScale(k).setPosition(this.width / 2, Math.min(this.height / 2, (src.height * k) / 2 - (src.height * k - this.height) * 0.35));
     }
 
     // Post-processing overlays

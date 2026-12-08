@@ -23,6 +23,13 @@ import {
 } from './monkeyEngine';
 import './monkeyescape.css';
 
+/* Dec 9 2026 painted art (public/monkeyescape/): a 16:9 painting per level + its mirror = one seamless strip,
+   and a painted jungle trail (path line at row 232 of 397). */
+const PAINT_W = 2752 * (450 / 768);
+const TRAIL_PATH = 232;
+const TRAIL_S = 0.6;
+const TRAIL_W = 3200 * TRAIL_S;
+
 interface Particle {
   x: number;
   y: number;
@@ -165,6 +172,11 @@ function MonkeyEscapeRunner({ askNext, onRecord, onFinish, unitItems = [] }: Run
   const midTreesRef = useRef<SVGGElement | null>(null);
   const nearLeavesRef = useRef<SVGGElement | null>(null);
   const fgFernsRef = useRef<SVGGElement | null>(null);
+  const mkRunRef = useRef<SVGImageElement | null>(null);
+  const mkLeapRef = useRef<SVGImageElement | null>(null);
+  const mkSwingRef = useRef<SVGImageElement | null>(null);
+  const mkCheerRef = useRef<SVGImageElement | null>(null);
+  const paintXRef = useRef(0);
   const vineGroupRef = useRef<SVGGElement | null>(null);
   const monkeyWrapRef = useRef<SVGGElement | null>(null);
   const monkeyBodyRef = useRef<SVGGElement | null>(null);
@@ -331,18 +343,20 @@ function MonkeyEscapeRunner({ askNext, onRecord, onFinish, unitItems = [] }: Run
       const moveFactor = S.state === 'stumble' ? 0.3 : S.state === 'victory' ? 0.15 : 1;
       const speed = (calm ? lvl.speed * 0.35 : lvl.speed) * moveFactor;
       S.scrollX = (S.scrollX + speed * dt) % 1600;
+      paintXRef.current += speed * dt;
 
       // 4-Layer Parallax (transform: translate3d only!)
       const sx = S.scrollX;
       if (farMtRef.current) {
-        farMtRef.current.style.transform = `translate3d(${-((sx * 0.12) % 800).toFixed(1)}px, 0, 0)`;
+        farMtRef.current.style.transform = `translate3d(${-((paintXRef.current * 0.12) % PAINT_W).toFixed(1)}px, 0, 0)`;
       }
       if (midTreesRef.current) {
         midTreesRef.current.style.transform = `translate3d(${-((sx * 0.38) % 800).toFixed(1)}px, 0, 0)`;
       }
       if (nearLeavesRef.current) {
         const sway = calm ? 0 : Math.sin(S.t * 2.2) * 4;
-        nearLeavesRef.current.style.transform = `translate3d(${-((sx * 0.72) % 800).toFixed(1)}px, ${sway.toFixed(1)}px, 0)`;
+        void sway;
+        nearLeavesRef.current.style.transform = `translate3d(${-((paintXRef.current * 0.72) % TRAIL_W).toFixed(1)}px, 0, 0)`;
       }
       if (fgFernsRef.current) {
         fgFernsRef.current.style.transform = calm
@@ -362,6 +376,11 @@ function MonkeyEscapeRunner({ askNext, onRecord, onFinish, unitItems = [] }: Run
       const swingDx = S.state === 'swing' ? Math.sin(S.pendulum.angle) * 52 : 0;
       if (monkeyWrapRef.current) {
         monkeyWrapRef.current.style.transform = `translate3d(${(295 + swingDx).toFixed(1)}px, ${(308 + rig.yOffset).toFixed(1)}px, 0)`;
+      }
+      {
+        const st = S.state;
+        const pose = st === 'jump' ? mkLeapRef : st === 'swing' ? mkSwingRef : st === 'victory' ? mkCheerRef : mkRunRef;
+        for (const r of [mkRunRef, mkLeapRef, mkSwingRef, mkCheerRef]) if (r.current) r.current.style.display = r === pose ? '' : 'none';
       }
       if (monkeyBodyRef.current) {
         monkeyBodyRef.current.style.transform = `scale(${rig.squashX.toFixed(3)}, ${rig.squashY.toFixed(3)}) rotate(${rig.bodyTilt.toFixed(1)}deg)`;
@@ -705,6 +724,11 @@ function MonkeyEscapeRunner({ askNext, onRecord, onFinish, unitItems = [] }: Run
               <stop offset="58%" stopColor={lvl.skyMid} />
               <stop offset="100%" stopColor={lvl.skyHorizon} />
             </linearGradient>
+            <radialGradient id="mk-shield">
+              <stop offset="0%" stopColor="rgba(254,240,138,0.0)" />
+              <stop offset="70%" stopColor="rgba(250,204,21,0.18)" />
+              <stop offset="100%" stopColor="rgba(250,204,21,0)" />
+            </radialGradient>
             <linearGradient id="mk-beam" x1="0" y1="0" x2="0.4" y2="1">
               <stop offset="0%" stopColor={lvl.sunBeam} />
               <stop offset="100%" stopColor="rgba(255,255,255,0)" />
@@ -713,19 +737,12 @@ function MonkeyEscapeRunner({ askNext, onRecord, onFinish, unitItems = [] }: Run
 
           {/* Sky backdrop (Day -> Golden -> Sunset shift across Levels 1-3) */}
           <rect x="0" y="0" width="800" height="450" fill={`url(#mk-sky-${lvl.level})`} />
-          <circle cx={lvl.level === 1 ? 640 : lvl.level === 2 ? 540 : 440} cy={lvl.level === 3 ? 215 : 95} r={lvl.level === 3 ? 54 : 38} fill="#FEF08A" opacity="0.82" />
 
           {/* LAYER 1 (FAR): Twin-peaked Mount Tsukuba silhouette (tiled 2x800 for seamless wrap) */}
           <g ref={farMtRef}>
-            {[0, 800].map(ox => (
-              <g key={ox} transform={`translate(${ox}, 0)`}>
-                <path
-                  d="M0 330 L140 245 L245 148 L305 198 L372 138 L485 255 L630 225 L800 330 Z"
-                  fill={lvl.mtFar}
-                  opacity="0.78"
-                />
-                <path d="M0 340 Q200 295 400 332 T800 335 L800 450 L0 450 Z" fill="#1E3A2F" opacity="0.55" />
-              </g>
+            {/* Dec 9 2026: painted Google Flow panorama for this level (picture + its mirror image = one seamless strip) */}
+            {[0, PAINT_W].map(ox => (
+              <image key={ox} href={`/monkeyescape/bg-${lvl.level}.webp`} x={ox} y="0" width={PAINT_W} height="450" preserveAspectRatio="none" />
             ))}
           </g>
 
@@ -738,31 +755,13 @@ function MonkeyEscapeRunner({ askNext, onRecord, onFinish, unitItems = [] }: Run
           )}
 
           {/* LAYER 2 (MID): Cedar & Jungle Trees */}
-          <g ref={midTreesRef}>
-            {[0, 800].map(ox => (
-              <g key={ox} transform={`translate(${ox}, 0)`}>
-                {[60, 210, 360, 520, 680].map((tx, idx) => (
-                  <g key={tx} transform={`translate(${tx}, 0)`}>
-                    <rect x="-10" y="130" width="20" height="230" fill="#3F2718" opacity="0.85" />
-                    <circle cx="0" cy={125 + (idx % 2) * 18} r="62" fill={lvl.canopyMid} />
-                    <circle cx="-36" cy={145 + (idx % 2) * 12} r="44" fill={lvl.canopyMid} opacity="0.9" />
-                    <circle cx="38" cy={148 + (idx % 2) * 12} r="44" fill={lvl.canopyMid} opacity="0.9" />
-                  </g>
-                ))}
-              </g>
-            ))}
-          </g>
+          <g ref={midTreesRef} />
 
           {/* LAYER 3 (NEAR): Swaying Canopy Leaves + Ground Trail */}
           <g ref={nearLeavesRef}>
-            {[0, 800].map(ox => (
-              <g key={ox} transform={`translate(${ox}, 0)`}>
-                <rect x="0" y="346" width="800" height="104" fill="#15803D" />
-                <rect x="0" y="352" width="800" height="32" fill="#A16207" />
-                {[40, 180, 320, 470, 620, 750].map(lx => (
-                  <path key={lx} d={`M${lx} 0 Q${lx + 24} 52 ${lx - 8} 96 Q${lx - 28} 48 ${lx} 0 Z`} fill="#22C55E" opacity="0.88" />
-                ))}
-              </g>
+            {/* painted jungle trail; its path line sits under the monkey's feet (y ≈ 355) */}
+            {[0, TRAIL_W].map(ox => (
+              <image key={ox} href="/monkeyescape/trail.webp" x={ox} y={355 - TRAIL_PATH * TRAIL_S} width={TRAIL_W} height={397 * TRAIL_S} preserveAspectRatio="none" />
             ))}
           </g>
 
@@ -776,45 +775,9 @@ function MonkeyEscapeRunner({ askNext, onRecord, onFinish, unitItems = [] }: Run
           <g ref={bossGroupRef} style={{ opacity: 0 }}>
             {/* Dec 2026 redraw: Kong-Dōji, a horned oni-gorilla RUNNING to the right after the monkey (legs, swinging arms, face) */}
             <g className={'mk-boss' + (inBoss && !calm ? ' is-run' : '')}>
-              <ellipse cx="4" cy="84" rx="46" ry="9" fill="rgba(0,0,0,0.3)" />
-              {/* back leg + back arm (darker, behind the body) */}
-              <g className="mk-boss-legB" style={{ transformOrigin: '-8px 44px' }}>
-                <path d="M-8 44 L-16 78" stroke="#1E1B4B" strokeWidth="17" strokeLinecap="round" />
-                <ellipse cx="-12" cy="80" rx="13" ry="6" fill="#1E1B4B" />
-              </g>
-              <g className="mk-boss-armB" style={{ transformOrigin: '-6px 4px' }}>
-                <path d="M-6 4 Q-30 22 -26 46" fill="none" stroke="#1E1B4B" strokeWidth="14" strokeLinecap="round" />
-                <circle cx="-26" cy="48" r="8" fill="#1E1B4B" />
-              </g>
-              {/* body leaning forward */}
-              <ellipse cx="2" cy="16" rx="32" ry="34" fill="#4338CA" stroke="#16203F" strokeWidth="4" transform="rotate(14 2 16)" />
-              <ellipse cx="12" cy="20" rx="17" ry="20" fill="#818CF8" opacity=".55" transform="rotate(14 12 20)" />
-              {/* oni tiger-stripe pants */}
-              <path d="M-24 34 Q2 50 28 40 L24 54 Q0 62 -22 50 Z" fill="#FACC15" stroke="#16203F" strokeWidth="3" />
-              <path d="M-14 40 l4 14 M0 44 l2 14 M14 43 l-1 13" stroke="#16203F" strokeWidth="3" strokeLinecap="round" />
-              {/* front leg */}
-              <g className="mk-boss-legF" style={{ transformOrigin: '10px 46px' }}>
-                <path d="M10 46 L20 78" stroke="#3730A3" strokeWidth="18" strokeLinecap="round" />
-                <ellipse cx="24" cy="80" rx="14" ry="6.5" fill="#312E81" stroke="#16203F" strokeWidth="2" />
-              </g>
-              {/* head, facing right */}
-              <g transform="translate(30 -22)">
-                <path d="M-12 -14 L-20 -40 L-2 -20 Z" fill="#FACC15" stroke="#16203F" strokeWidth="3" strokeLinejoin="round" />
-                <path d="M8 -16 L16 -42 L18 -16 Z" fill="#FACC15" stroke="#16203F" strokeWidth="3" strokeLinejoin="round" />
-                <circle cx="0" cy="0" r="22" fill="#4F46E5" stroke="#16203F" strokeWidth="4" />
-                <ellipse cx="9" cy="8" rx="13" ry="10" fill="#A5B4FC" />
-                <circle cx="2" cy="-4" r="5.5" fill="#FEF9C3" stroke="#16203F" strokeWidth="2" />
-                <circle cx="14" cy="-4" r="5.5" fill="#FEF9C3" stroke="#16203F" strokeWidth="2" />
-                <circle cx="4" cy="-3.5" r="2.4" fill="#16203F" /><circle cx="16" cy="-3.5" r="2.4" fill="#16203F" />
-                <path d="M-4 -12 L7 -8 M20 -12 L10 -8" stroke="#16203F" strokeWidth="3.2" strokeLinecap="round" />
-                <path d="M2 12 Q11 20 20 11" fill="#7F1D1D" stroke="#16203F" strokeWidth="2.5" />
-                <path d="M5 13 l2 4 l2 -3 M14 13.5 l2 4 l2 -4" fill="#FFFFFF" stroke="#16203F" strokeWidth="1" />
-              </g>
-              {/* front arm reaching for the monkey */}
-              <g className="mk-boss-armF" style={{ transformOrigin: '16px 4px' }}>
-                <path d="M16 4 Q40 6 52 22" fill="none" stroke="#3730A3" strokeWidth="15" strokeLinecap="round" />
-                <circle cx="54" cy="24" r="9" fill="#4338CA" stroke="#16203F" strokeWidth="3" />
-              </g>
+              <ellipse cx="4" cy="84" rx="56" ry="10" fill="rgba(0,0,0,0.32)" />
+              {/* Dec 9 2026: Kong-Dōji painted in Google Flow, running after the monkey */}
+              <image href="/monkeyescape/boss-run.webp" x="-80" y="-58" width="166" height="142" />
             </g>
           </g>
 
@@ -823,57 +786,19 @@ function MonkeyEscapeRunner({ askNext, onRecord, onFinish, unitItems = [] }: Run
 
           {/* ARTICULATED MONKEY RIG (60fps overlap on arms, legs, S-curve tail & blinking eyes) */}
           <g ref={monkeyWrapRef}>
-            {/* Banana Shield Golden Orbit */}
+            {/* Banana Shield: a soft golden glow + a little 🍌 badge (was a dashed ring) */}
             {shields > 0 && (
-              <circle cx="0" cy="-6" r="46" fill="rgba(250, 204, 21, 0.14)" stroke="#FACC15" strokeWidth="3" strokeDasharray="9 6" />
+              <g pointerEvents="none">
+                <circle cx="0" cy="0" r="58" fill="url(#mk-shield)" />
+                <text x="50" y="-56" fontSize="18" textAnchor="middle">🍌{shields > 1 ? '×' + shields : ''}</text>
+              </g>
             )}
-            <g ref={monkeyBodyRef} style={{ transformOrigin: '0px 10px' }}>
-              {/* S-curve Overlapping Tail (Base + Tip) */}
-              <g ref={tailBaseRef} transform="translate(-18, 12)" style={{ transformOrigin: '-18px 12px' }}>
-                <path d="M-18 12 Q-46 2 -50 -20" fill="none" stroke="#92400E" strokeWidth="8" strokeLinecap="round" />
-                <g ref={tailTipRef} style={{ transformOrigin: '-50px -20px' }}>
-                  <path d="M-50 -20 Q-56 -42 -38 -46" fill="none" stroke="#92400E" strokeWidth="7" strokeLinecap="round" />
-                </g>
-              </g>
-
-              {/* Back Arm & Back Leg */}
-              <g ref={legBackRef} style={{ transformOrigin: '-6px 22px' }}>
-                <path d="M-6 22 L-14 44 L-4 46" fill="none" stroke="#78350F" strokeWidth="10" strokeLinecap="round" strokeLinejoin="round" />
-              </g>
-              <g ref={armBackRef} style={{ transformOrigin: '-4px -4px' }}>
-                <path d="M-4 -4 L-16 18 L-6 26" fill="none" stroke="#78350F" strokeWidth="9" strokeLinecap="round" strokeLinejoin="round" />
-              </g>
-
-              {/* Torso & Belly */}
-              <ellipse cx="0" cy="8" rx="20" ry="24" fill="#B45309" stroke="#16203F" strokeWidth="3.5" />
-              <ellipse cx="5" cy="10" rx="12" ry="16" fill="#FDE68A" />
-
-              {/* Head, Ears & Face */}
-              <g transform="translate(8, -24)">
-                <circle cx="-14" cy="0" r="8" fill="#B45309" stroke="#16203F" strokeWidth="3" />
-                <circle cx="-14" cy="0" r="4" fill="#FDE68A" />
-                <circle cx="0" cy="0" r="19" fill="#B45309" stroke="#16203F" strokeWidth="3.5" />
-                <ellipse cx="6" cy="4" rx="13" ry="11" fill="#FDE68A" />
-                {/* Blinking & Look-Ahead Eyes */}
-                <g ref={eyeGroupRef} style={{ transformOrigin: '6px -3px' }}>
-                  <circle cx="2" cy="-3" r="4.3" fill="#FFFFFF" />
-                  <circle cx="12" cy="-3" r="4.3" fill="#FFFFFF" />
-                  <g ref={pupilGroupRef}>
-                    <circle cx="2.5" cy="-3" r="2.3" fill="#16203F" />
-                    <circle cx="12.5" cy="-3" r="2.3" fill="#16203F" />
-                  </g>
-                </g>
-                {/* Happy smile */}
-                <path d="M3 7 Q8 12 13 7" fill="none" stroke="#16203F" strokeWidth="2.6" strokeLinecap="round" />
-              </g>
-
-              {/* Front Leg & Front Arm */}
-              <g ref={legFrontRef} style={{ transformOrigin: '6px 22px' }}>
-                <path d="M6 22 L14 44 L24 44" fill="none" stroke="#B45309" strokeWidth="10" strokeLinecap="round" strokeLinejoin="round" />
-              </g>
-              <g ref={armFrontRef} style={{ transformOrigin: '8px -4px' }}>
-                <path d="M8 -4 L22 16 L28 10" fill="none" stroke="#B45309" strokeWidth="9.5" strokeLinecap="round" strokeLinejoin="round" />
-              </g>
+            <g ref={monkeyBodyRef} style={{ transformOrigin: '0px 40px' }}>
+              {/* Dec 9 2026: the monkey is painted in Google Flow; one picture per move (run / leap / swing / cheer) */}
+              <image ref={mkRunRef} href="/monkeyescape/monkey-run.webp" x="-52" y="-46" width="104" height="94" />
+              <image ref={mkLeapRef} href="/monkeyescape/monkey-leap.webp" x="-56" y="-38" width="112" height="83" style={{ display: 'none' }} />
+              <image ref={mkSwingRef} href="/monkeyescape/monkey-swing.webp" x="-36" y="-52" width="81" height="108" style={{ display: 'none' }} />
+              <image ref={mkCheerRef} href="/monkeyescape/monkey-cheer.webp" x="-34" y="-54" width="69" height="100" style={{ display: 'none' }} />
             </g>
           </g>
 

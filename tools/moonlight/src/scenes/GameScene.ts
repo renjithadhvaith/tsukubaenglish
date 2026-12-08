@@ -230,7 +230,8 @@ export class GameScene extends Phaser.Scene {
     this.load.image('ml_ray', 'assets/backgrounds/ray.webp');
 
     this.load.image('rin_hero_idle', 'assets/sprites/rin_hero_idle.webp');
-    this.load.spritesheet('rin_hero_run', 'assets/sprites/rin_hero_run_8x4.webp', {
+    // Dec 9 2026: cinematic painted Rin (Google Flow) — a 6-frame run cycle, 512×512 cells
+    this.load.spritesheet('rin_hero_run', 'assets/sprites/rin_hero_run_6x1.webp', {
       frameWidth: 512,
       frameHeight: 512,
     });
@@ -291,8 +292,8 @@ export class GameScene extends Phaser.Scene {
     if (!this.anims.exists('rin_run_loop')) {
       this.anims.create({
         key: 'rin_run_loop',
-        frames: this.anims.generateFrameNumbers('rin_hero_run', { start: 2, end: 25 }),
-        frameRate: 12,
+        frames: this.anims.generateFrameNumbers('rin_hero_run', { start: 0, end: 5 }),
+        frameRate: 11,
         repeat: -1,
       });
     }

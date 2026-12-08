@@ -17,7 +17,7 @@ export const CREATURES: CreatureDef[] = [
     transformType: 'bridge',
     grounded: true,
     usePerch: false, // Dec 8 2026: the owl stands on the painted path (the flat perch did not match the new art)
-    opaqueHeight: 504,
+    opaqueHeight: 640,
   },
   {
     id: 'deer',
@@ -31,7 +31,7 @@ export const CREATURES: CreatureDef[] = [
     glowColor: 0xa78bfa,
     transformType: 'waterfall',
     grounded: true,
-    opaqueHeight: 394,
+    opaqueHeight: 640,
   },
   {
     id: 'fox',
@@ -45,7 +45,7 @@ export const CREATURES: CreatureDef[] = [
     glowColor: 0x8b5cf6,
     transformType: 'sky',
     grounded: true,
-    opaqueHeight: 325,
+    opaqueHeight: 559,
   },
   {
     id: 'whale',
@@ -58,7 +58,7 @@ export const CREATURES: CreatureDef[] = [
     accentColor: 0xffb703,
     glowColor: 0x6cf2ff,
     transformType: 'bridge',
-    opaqueHeight: 246,
+    opaqueHeight: 257,
   },
   {
     id: 'dragon',
@@ -71,7 +71,7 @@ export const CREATURES: CreatureDef[] = [
     accentColor: 0x5eead4,
     glowColor: 0xb18cff,
     transformType: 'waterfall',
-    opaqueHeight: 304,
+    opaqueHeight: 640,
   },
   {
     id: 'crane',
@@ -84,7 +84,7 @@ export const CREATURES: CreatureDef[] = [
     accentColor: 0xc084fc,
     glowColor: 0x6cf2ff,
     transformType: 'sky',
-    opaqueHeight: 322,
+    opaqueHeight: 640,
   },
   {
     id: 'koi',
@@ -97,7 +97,7 @@ export const CREATURES: CreatureDef[] = [
     accentColor: 0xff7ae5,
     glowColor: 0x5eead4,
     transformType: 'bridge',
-    opaqueHeight: 240,
+    opaqueHeight: 434,
   },
   {
     id: 'moth',
@@ -110,7 +110,7 @@ export const CREATURES: CreatureDef[] = [
     accentColor: 0xffd166,
     glowColor: 0xff7ae5,
     transformType: 'sky',
-    opaqueHeight: 372,
+    opaqueHeight: 543,
   },
 ];
 
