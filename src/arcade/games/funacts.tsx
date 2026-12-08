@@ -2,7 +2,9 @@
 /* Unit Arcade: creative, lateral-thinking LANGUAGE ACTIVITIES (ES + JHS).
    Alibi, Find Your Twin, Desert Island, Escape Room, Fortunately/Unfortunately.
    All pass the brief's test (real purpose, information gap, genuine construction) and run on ONE shared screen. */
-import { useEffect, useMemo, useRef, useState } from 'react';
+import { lazy, Suspense, useEffect, useMemo, useRef, useState } from 'react';
+const Escape3D = lazy(() => import('./escape3d')); /* 🔐🧊 the 3D room loads only when shown (Dec 2026) */
+const has3D = () => { try { const c = document.createElement('canvas'); return !!(c.getContext('webgl2') || c.getContext('webgl')); } catch { return false; } };
 import type { GameCtx } from './types';
 import { store } from '../lib/core';
 import type { Item } from '../lib/core';
@@ -218,6 +220,7 @@ export function EscapeRoom({ ctx }: { ctx: GameCtx }) {
   const [pz, setPz] = useState<Puzzle>(() => makePuzzle(ctx)); const [peek, setPeek] = useState(-1); const [seen, setSeen] = useState<Record<number, boolean>>({}); const [ga, setGa] = useState<Record<number, number>>({}); const [gb, setGb] = useState<Record<number, number>>({}); const [state, setState] = useState<'' | 'wrong' | 'open'>(''); const [tries, setTries] = useState(0); const T = useTimer(); const t0 = useRef(Date.now()); const tm = useRef<any>(null);
   useEffect(() => () => clearTimeout(tm.current), []);
   const n = pz.names.length; const L = lvl(ctx);
+  const [view3d, setView3d] = useState(() => { try { const v = localStorage.getItem('escape.view'); return v ? v === '3d' : has3D(); } catch { return has3D(); } });
   const look = (i: number) => { setPeek(i); setSeen(s => ({ ...s, [i]: true })); sfx.flip(); clearTimeout(tm.current); tm.current = setTimeout(() => setPeek(-1), ctx.relax ? 12000 : 8000); };
   const unlock = () => { const ok = pz.names.every((_, p) => ga[p] === pz.sol[p] && (!pz.B || gb[p] === pz.solB[p])); setTries(x => x + 1); if (ok) { setState('open'); sfx.win(); say('Click! The door is open!'); } else { setState('wrong'); sfx.bad(); setTimeout(() => setState(''), 1400); } };
   const fresh = () => { setPz(makePuzzle(ctx)); setPeek(-1); setSeen({}); setGa({}); setGb({}); setState(''); setTries(0); t0.current = Date.now(); };
@@ -229,6 +232,8 @@ export function EscapeRoom({ ctx }: { ctx: GameCtx }) {
       <Criteria purpose="Escape the room by unlocking the door." gap="Each clue is seen by only one student (jigsaw)." build="Students explain their clue and build the reasoning together: “…so…, because…”." />
       <Dialogue lines={[['A', 'What’s your clue?'], ['B', pz.clues[0] || 'Ken likes apples.'], ['A', 'OK. My clue: ' + (pz.clues[1] || 'Mia doesn’t like bananas.')], ['B', 'So… ' + pz.names[0] + ' … Let’s try!']]} />
       <div className="jh-crime"><span className="la-pic big">{state === 'open' ? '🚪✨' : '🔒'}</span><div><p className="la-q">{state === 'open' ? `You escaped in ${mmss(secs)}! 🎉` : 'You are locked in! Share the clues to open the door.'}</p>{state === 'wrong' && <p className="u-msg">❌ The lock didn’t open. Check each clue again!</p>}</div></div>
+      <div className="u-row"><button className="u-btn" onClick={() => setView3d(v => { const x = !v; try { localStorage.setItem('escape.view', x ? '3d' : 'classic'); } catch { /* ignore */ } return x; })}>{view3d ? '📋 Classic view' : '🧊 3D room'}</button></div>
+      {view3d && <Suspense fallback={<p className="u-center u-muted">🧊 Building the room…</p>}><Escape3D n={pz.clues.length} seen={seen} peek={peek} state={state} clue={peek >= 0 ? pz.clues[peek] : ''} onPeek={look} /></Suspense>}
       <h3 className="u-center">🗝️ Clue holders (one person each)</h3>
       <div className="jh-ops">{pz.clues.map((c, i) => <button key={i} className={'jh-op' + (seen[i] ? ' done' : '')} onClick={() => look(i)}><b>{peek === i ? c : `🃏 Clue ${i + 1}`}</b><span>{peek === i ? '👀 Remember it!' : seen[i] ? 'Seen ✓ (tap to peek again)' : 'Holder only: tap to peek'}</span></button>)}</div>
       <div className="la-layer">

@@ -173,3 +173,7 @@
 @media (prefers-reduced-motion: reduce){ .pp-hero, .pp-boo, .pp-main.ghost .pp-hero{ animation:none; } .pp-layer, .pp-art{ transition:none; } }
 .pp-ground{ position:absolute; left:-10%; right:-10%; bottom:-38%; height:62%; border-radius:50%; background:color-mix(in srgb, var(--sky2) 55%, #2b4a2e); box-shadow:0 -4px 0 #f4ead8, 0 -9px 14px rgba(0,0,0,.35); z-index:1; }
 .pp-main{ z-index:1; }
+
+/* 🔐🧊 Escape Room 3D (Dec 2026) */
+.es3{ background:#2a2230; }
+.es3-card{ position:absolute; left:50%; bottom:6%; transform:translateX(-50%) rotate(-1deg); max-width:80%; margin:0; padding:.7rem 1rem; background:#fbf3dc; color:#3a2a1a; border-radius:6px; font-family:var(--u-display); font-size:clamp(1rem,2.6vw,1.4rem); box-shadow:0 6px 14px rgba(0,0,0,.45); text-align:center; }

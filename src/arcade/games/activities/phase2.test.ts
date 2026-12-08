@@ -25,3 +25,15 @@ describe('Activities phase 2', () => {
     for (const id of ids) expect(paper).toContain(id + ': {');
   });
 });
+
+import { notePos } from '../escape3d';
+describe('Escape Room 3D', () => {
+  it('notes never overlap on the cork board', () => {
+    for (let n = 2; n <= 9; n++) { const p = Array.from({ length: n }, (_, i) => notePos(i, n));
+      for (let i = 0; i < n; i++) for (let j = i + 1; j < n; j++) expect(Math.hypot(p[i][0] - p[j][0], p[i][1] - p[j][1])).toBeGreaterThan(1.1); }
+  });
+  it('the 3D room loads lazily in Escape Room with a classic view', () => {
+    const f = readFileSync('src/arcade/games/funacts.tsx', 'utf8');
+    expect(f).toMatch(/lazy\(\(\) => import\('\.\/escape3d'\)\)/); expect(f).toMatch(/Classic view/);
+  });
+});

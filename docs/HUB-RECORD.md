@@ -1648,3 +1648,10 @@ _1201 changes from 2026-10-16 to 2026-12-06. Each line = commit id + its title; 
   zombie, curry, cat, attic, end; 16:9) appears behind the cut-outs automatically.
 - Checked in Chromium (WebGL via SwiftShader): all 24 piece × preposition spots show Mewo; doors readable; tests in
   `src/arcade/games/activities/phase2.test.ts`.
+- **🔐🧊 Escape Room in 3D** (`src/arcade/games/escape3d.tsx`, lazy; shared clay helpers moved to `src/arcade/games/clay3d.ts`):
+  a small clay room with a locked wooden door (golden padlock), a cork board where every clue is a numbered paper note, a table
+  with books and a warm lamp. Tap a note (in 3D or its button) to peek: the camera leans in, the note lifts and the clue shows on
+  a paper card (holder only, as before); seen notes get a green tick. Wrong unlock: the padlock shakes. Right: the padlock drops,
+  the door swings open on a bright room. 3D by default when WebGL works (`escape.view`), 📋 Classic view kept.
+- **Google Flow paintings for Haunted House:** started in a new Flow project ("Dec 08 - 17:20"), but Flow's assistant stalls
+  while the desktop app's browser pane is hidden; to be finished with the pane showing.
