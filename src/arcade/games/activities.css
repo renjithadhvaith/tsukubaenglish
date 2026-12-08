@@ -137,3 +137,39 @@
 .ua-focus-dock select{ font:inherit; }
 /* Dark-mode: light-coloured cards keep dark text */
 .jh-rc.diff,.jh-step.goal,.jh-step.fail,.sg-reel,.sg-heads.ok .sg-hcard,.sg-heads.pass .sg-hcard,.sg-person.found,.sg-yes,.sg-no,.sg-tt.lie,.sg-tt.truth,.sg-scard.shark,.sg-scard.tornado,.sg-mcard.q,.sg-mcell.place,.sg-mcell.hit,.sg-pin,.sg-bcell.hit,.sg-bcell.miss,.sg-omikuji,.u-banner,.la-best,.u-pill.on,.jh-turn{ color:#16203F!important; }
+
+/* 🐱🧊 Where's Mewo? 3D room (Dec 2026) */
+.mw3{ position:relative; width:100%; aspect-ratio:16/9; max-height:62vh; border-radius:22px; overflow:hidden; background:#f3e6d3; box-shadow:0 8px 24px rgba(60,40,20,.18), inset 0 0 0 3px rgba(255,255,255,.6); margin:.6rem 0; touch-action:pan-y; }
+.mw3-canvas{ display:block; width:100%; height:100%; cursor:grab; }
+.mw3 .u-msg{ position:absolute; inset:auto 1rem 1rem 1rem; }
+
+/* 🏚️📜 Haunted House papercraft diorama (Dec 2026) */
+.pp-stage{ position:relative; aspect-ratio:16/9; max-height:60vh; width:100%; overflow:hidden; border-radius:22px; margin:.4rem 0 .6rem;
+  background:radial-gradient(120% 90% at 50% 10%, var(--sky1), var(--sky2)); box-shadow:0 10px 0 #0c0a16, inset 0 0 0 6px #f4ead8, inset 0 0 0 9px #c9b28c;
+  perspective:900px; user-select:none; }
+.pp-stage::after{ content:''; position:absolute; inset:0; pointer-events:none; opacity:.18; mix-blend-mode:multiply;
+  background-image:repeating-linear-gradient(35deg, rgba(0,0,0,.25) 0 1px, transparent 1px 4px), repeating-linear-gradient(-35deg, rgba(0,0,0,.15) 0 1px, transparent 1px 5px); }
+.pp-art{ position:absolute; inset:-4%; width:108%; height:108%; object-fit:cover; transition:transform .25s ease-out; }
+.pp-layer{ position:absolute; left:0; right:0; display:flex; justify-content:space-around; align-items:flex-end; transition:transform .25s ease-out; pointer-events:none; }
+.pp-back{ top:6%; font-size:clamp(2.2rem,8vw,4.4rem); opacity:.92; }
+.pp-main{ top:22%; justify-content:center; font-size:clamp(4rem,16vw,8.5rem); }
+.pp-front{ bottom:1%; z-index:2; font-size:clamp(2.6rem,9vw,5.2rem); }
+.pp-cut{ display:inline-block; transform:rotate(var(--r,0deg)); line-height:1;
+  filter:drop-shadow(0 0 0 #fff) drop-shadow(2px 0 0 #fff) drop-shadow(-2px 0 0 #fff) drop-shadow(0 2px 0 #fff) drop-shadow(0 -2px 0 #fff) drop-shadow(4px 7px 4px rgba(0,0,0,.45)); }
+.pp-hero{ animation:ppSway 4s ease-in-out infinite; }
+.pp-boo{ position:absolute; left:58%; top:-6%; font-size:.6em; animation:ppFloat 2.6s ease-in-out infinite; }
+.pp-main.ghost .pp-hero{ animation:ppShake .5s ease-in-out infinite; }
+@keyframes ppSway{ 50%{ transform:rotate(-3deg) translateY(-4px); } }
+@keyframes ppFloat{ 0%,100%{ transform:translate(0,0) rotate(-6deg); } 50%{ transform:translate(-14px,-12px) rotate(6deg); } }
+@keyframes ppShake{ 0%,100%{ transform:rotate(-2deg); } 50%{ transform:rotate(2deg); } }
+.pp-curtain{ position:absolute; inset:0; background:#0c0a16; opacity:0; transition:opacity .55s ease .2s; pointer-events:none; }
+.pp-stage.opening .pp-curtain{ opacity:.95; }
+.pp-stage.opening .pp-main{ transform:scale(1.25) !important; transition:transform .7s ease-in; }
+.pp-text{ position:relative; margin:-.2rem 3% .6rem; padding:.55rem .9rem; border-radius:14px; background:rgba(250,244,230,.94); color:#2a1d12;
+  font-family:var(--u-display); font-size:clamp(.95rem,2.4vw,1.25rem); box-shadow:0 3px 0 #b49a74; text-align:center; }
+.act-wrap .pp-doors .pp-door{ transform-origin:left center; transition:transform .7s cubic-bezier(.3,.7,.3,1), box-shadow .3s; background:linear-gradient(#8a5a3c,#6b4329) !important; color:#fff4e0 !important; border-color:#4a2e1c !important; }
+.act-wrap .pp-doors .pp-door b, .act-wrap .pp-doors .pp-door span{ color:#ffe9c4; }
+.act-wrap .pp-doors .pp-door.open{ transform:perspective(700px) rotateY(-75deg); box-shadow:12px 0 24px rgba(0,0,0,.5); }
+@media (prefers-reduced-motion: reduce){ .pp-hero, .pp-boo, .pp-main.ghost .pp-hero{ animation:none; } .pp-layer, .pp-art{ transition:none; } }
+.pp-ground{ position:absolute; left:-10%; right:-10%; bottom:-38%; height:62%; border-radius:50%; background:color-mix(in srgb, var(--sky2) 55%, #2b4a2e); box-shadow:0 -4px 0 #f4ead8, 0 -9px 14px rgba(0,0,0,.35); z-index:1; }
+.pp-main{ z-index:1; }

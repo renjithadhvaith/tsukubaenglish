@@ -2,7 +2,10 @@
 /* Unit Arcade: ALTopedia's highest-rated ES/JHS ideas, rebuilt as LANGUAGE ACTIVITIES.
    Spyfall, The Game of Saying "Huh", Prepositions with Mewo / Where are the Pokemon, Draw My Dream Friend /
    Badly Drawn Animals, MRI Quiz, Haunted House (Choose Your Own Adventure). New implementations, credited in each plan. */
-import { useEffect, useMemo, useRef, useState } from 'react';
+import { lazy, Suspense, useEffect, useMemo, useRef, useState } from 'react';
+const Mewo3D = lazy(() => import('./mewo3d')); /* 🧊 the 3D clay room loads only when shown (Dec 2026) */
+const reduced = () => { try { return matchMedia('(prefers-reduced-motion: reduce)').matches; } catch { return false; } };
+const has3D = () => { try { const c = document.createElement('canvas'); return !!(c.getContext('webgl2') || c.getContext('webgl')); } catch { return false; } };
 import type { GameCtx } from './types';
 import type { Item } from '../lib/core';
 import { say } from '../lib/speech';
@@ -100,13 +103,15 @@ export const mewoNo = (L: number) => (L <= 0 ? 'No, it isn’t.' : L === 1 ? 'No
 export function WheresMewo({ ctx }: { ctx: GameCtx }) {
   const L = lvl(ctx);
   const [room, setRoom] = useState(() => shuffle(FURN).slice(0, 6)); const [hide, setHide] = useState<[number, string] | null>(null); const [hiding, setHiding] = useState(true); const [tried, setTried] = useState<Record<string, boolean>>({}); const [found, setFound] = useState(false); const [n, setN] = useState(2); const [team, setTeam] = useState(0); const [pts, setPts] = useState([0, 0, 0, 0]); const [rounds, setRounds] = useState(0);
+  const [view3d, setView3d] = useState(() => { try { const v = localStorage.getItem('mewo.view'); return v ? v === '3d' : has3D(); } catch { return has3D(); } });
+  const [lastAsk, setLastAsk] = useState<any>(null);
   const q = (o: string, p: string) => (L <= -1 ? `Is it ${p} the ${o}?` : L <= 0 ? `Is Mewo ${p} the ${o}?` : L === 1 ? `Is Mewo sleeping ${p} the ${o}?` : L === 2 ? `Was Mewo hiding ${p} the ${o}?` : `Has Mewo been ${p} the ${o} all day?`);
   const ask = (i: number, p: string) => {
     if (hiding || found || tried[i + p]) return; const hit = hide && hide[0] === i && hide[1] === p; say(q(room[i][0], p));
-    setTried(t => ({ ...t, [i + p]: true }));
+    setTried(t => ({ ...t, [i + p]: true })); setLastAsk({ i, p, hit: !!hit, seq: Date.now() });
     setTimeout(() => { if (hit) { setFound(true); setPts(s => s.map((v, k) => (k === team ? v + Math.max(1, 6 - Object.keys(tried).length) : v))); sfx.win(); say(L <= 0 ? 'Yes, it is!' : 'Yes! You found Mewo!'); } else { sfx.bad(); say(mewoNo(L)); setTeam(t => (t + 1) % n); } }, 900);
   };
-  const reset = () => { setRoom(shuffle(FURN).slice(0, 6)); setHide(null); setHiding(true); setTried({}); setFound(false); setRounds(r => r + 1); };
+  const reset = () => { setLastAsk(null); setRoom(shuffle(FURN).slice(0, 6)); setHide(null); setHiding(true); setTried({}); setFound(false); setRounds(r => r + 1); };
   return (
     <div className="u-sent act-wrap">
       <Plan title="Where’s Mewo?" plan={{ goals: ['One student secretly hides Mewo the cat (in / on / under / by something). Teams ask questions to find it.', 'Real questions with prepositions; the answer is hidden information.'], tips: ['The hider taps a spot while the class looks away, then presses “Hidden!”.', 'Teams take turns: one question each. Fewer questions = more points.', 'The hider answers aloud: “No, it isn’t.” / “Yes, it is!”', L >= 1 ? 'JHS frames add grammar: “Is Mewo sleeping under the bed?”, “Was Mewo hiding…?”' : 'ES: “Where is Mewo? Is it on the desk?”', 'Ideas: ALTopedia “Prepositions with Mewo”, “Where are the Pokemon?!” and “Find Mr. Alien!” (ES top 25).'], steps: [['Hide', '20 s', 'The hider chooses a place.'], ['Ask', '3 min', 'Teams ask in turns. Tap the spot asked.'], ['Found!', '20 s', 'The finder says the full sentence: “Mewo is under the piano!”']] }} />
@@ -114,6 +119,8 @@ export function WheresMewo({ ctx }: { ctx: GameCtx }) {
       <Dialogue lines={[['A', L <= 0 ? 'Where is Mewo?' : 'Where is Mewo hiding?'], ['B', q('bed', 'under')], ['A', mewoNo(L)], ['B', q('box', 'in')], ['A', 'Yes! You found Mewo!']]} />
       <div className="u-row"><label className="u-sel">Teams <select value={n} onChange={e => setN(+e.target.value)}>{[2, 3, 4].map(x => <option key={x}>{x}</option>)}</select></label>{pts.slice(0, n).map((v, i) => <span key={i} className={'u-pill' + (i === team && !hiding ? ' on' : '')}>Team {i + 1}: {v}</span>)}</div>
       <p className="la-q">{hiding ? (hide ? '🐱 Hidden spot chosen. Press “Hidden!”' : '🙈 Hider: tap a spot for Mewo (others look away!)') : found ? '🎉 Found Mewo!' : `Team ${team + 1}: ask a question!`}</p>
+      <div className="u-row"><button className="u-btn" onClick={() => setView3d(v => { const n = !v; try { localStorage.setItem('mewo.view', n ? '3d' : 'classic'); } catch { /* ignore */ } return n; })}>{view3d ? '📋 Classic view' : '🧊 3D room'}</button></div>
+      {view3d && <Suspense fallback={<p className="u-center u-muted">🧊 Building the room…</p>}><Mewo3D room={room} hide={hide} hiding={hiding} found={found} ask={lastAsk} /></Suspense>}
       <div className="mw-room">{room.map(([o, e], i) => <div key={o} className="mw-obj"><span className="mw-e">{e}</span><b>{o}</b><div className="mw-preps">{PREP.map(p => { const k = i + p; const isHide = hide && hide[0] === i && hide[1] === p; return <button key={p} className={'u-chip' + (tried[k] ? (isHide ? ' on' : ' crossed') : '') + (hiding && isHide ? ' on' : '')} onClick={() => (hiding ? setHide([i, p]) : ask(i, p))}>{p}{(found || (hiding && hide)) && isHide ? ' 🐱' : ''}</button>; })}</div></div>)}</div>
       <div className="u-row">{hiding ? <button className="u-btn u-main u-big-btn" disabled={!hide} onClick={() => { setHiding(false); sfx.flip(); }}>🤫 Hidden!</button> : found ? <><p className="act-report">Mewo is {hide && `${hide[1]} the ${room[hide[0]][0]}`}!</p><button className="u-btn u-main" onClick={reset}>🔄 Next hider</button></> : <span className="u-small">Questions asked: {Object.keys(tried).length}</span>}</div>
       <div className="u-row"><button className="u-btn" disabled={!rounds && !found} onClick={() => ctx.finish(Math.min(rounds + (found ? 1 : 0), 5), 5, { title: 'Mewo found ' + (rounds + (found ? 1 : 0)) + ' times!' })}>Finish</button></div>
@@ -200,21 +207,58 @@ const HOUSE: Record<string, Node> = {
   attic: { e: '🧰', t: 'You are in the attic. There is a treasure box with a lock. On the lock, it says: “Tell me three things you can do, and I will open.”', ghost: true, c: [['(Done!) Open the box.', 'end'], ['Go back down.', 'hall']] },
   end: { e: '💎', t: 'The box opens… it’s full of treasure (and some old candy)! You escaped from the haunted house!', end: 'win' },
 };
+/* 📜 Papercraft diorama for each scene (Dec 2026, Activities phase 2): paper cut-outs in three layers that move with the
+   pointer, a sky colour per room, and a slot for a Google Flow painting at public/haunted/<scene>.webp (shown behind the
+   cut-outs when the file exists). */
+const PAPER: Record<string, { sky: [string, string]; back: string[]; front: string[] }> = {
+  start: { sky: ['#1b2450', '#3b2d5c'], back: ['🌕', '🌲', '🌲'], front: ['🌿', '🪦', '🍂', '🌿'] },
+  hall: { sky: ['#3a2a22', '#1e1612'], back: ['🖼️', '🕯️', '🪞'], front: ['🕸️', '🪜', '🕯️'] },
+  garden: { sky: ['#14284a', '#2a3f3a'], back: ['🌙', '🌳', '🦉'], front: ['🌿', '🍄', '🌿'] },
+  music: { sky: ['#2c1b4a', '#4a2a5e'], back: ['🎼', '🕯️', '🎶'], front: ['🕸️', '🎵', '🕸️'] },
+  kitchen: { sky: ['#5a3a22', '#2e1d12'], back: ['🍳', '🫖', '🧄'], front: ['🐈‍⬛', '🍛', '🥄'] },
+  well: { sky: ['#0f1d38', '#26364f'], back: ['🌙', '🌲', '🌲'], front: ['✋', '🔑', '🌿'] },
+  shed: { sky: ['#1c2a26', '#33402f'], back: ['🛖', '🪓', '🌙'], front: ['🗺️', '💤', '🌿'] },
+  zombie: { sky: ['#1f3a2a', '#3d2a3a'], back: ['🛖', '⚡', '🌙'], front: ['📚', '❗', '🌿'] },
+  curry: { sky: ['#4a3a6a', '#1e2a4a'], back: ['💫', '🌙', '💫'], front: ['🍛', '💤', '🌿'] },
+  cat: { sky: ['#3d2a1e', '#1a120c'], back: ['🧊', '🚪', '✨'], front: ['🐾', '🐾', '🐾'] },
+  attic: { sky: ['#2e2433', '#14101a'], back: ['🕸️', '💡', '📦'], front: ['🔒', '🕷️', '📦'] },
+  end: { sky: ['#ffcf6b', '#ff8fa3'], back: ['✨', '🎉', '✨'], front: ['🍬', '💰', '🍭'] },
+};
+function PaperScene({ id, node, open }: { id: string; node: Node; open: number }) {
+  const P = PAPER[id] || PAPER.start; const [m, setM] = useState({ x: 0, y: 0 }); const [art, setArt] = useState(true);
+  useEffect(() => setArt(true), [id]);
+  const par = (k: number) => ({ transform: `translate(${m.x * k}px, ${m.y * k * 0.5}px)` });
+  return (
+    <><div className={'pp-stage' + (open >= 0 ? ' opening' : '')} style={{ ['--sky1' as any]: P.sky[0], ['--sky2' as any]: P.sky[1] }}
+      onPointerMove={e => { const r = e.currentTarget.getBoundingClientRect(); setM({ x: ((e.clientX - r.left) / r.width - 0.5) * 24, y: ((e.clientY - r.top) / r.height - 0.5) * 24 }); }} onPointerLeave={() => setM({ x: 0, y: 0 })}>
+      {art && <img className="pp-art" src={`/haunted/${id}.webp`} alt="" onError={() => setArt(false)} style={par(-0.3)} />}
+      <div className="pp-layer pp-back" style={par(-0.4)}>{P.back.map((e, i) => <span key={i} className="pp-cut" style={{ ['--r' as any]: `${(i - 1) * 5}deg` }}>{e}</span>)}</div>
+      <div className={'pp-layer pp-main' + (node.ghost ? ' ghost' : '')} style={par(0.25)}><span className="pp-cut pp-hero">{node.e}</span>{node.ghost && <span className="pp-cut pp-boo">👻</span>}</div>
+      <div className="pp-layer pp-front" style={par(0.9)}>{P.front.map((e, i) => <span key={i} className="pp-cut" style={{ ['--r' as any]: `${(i % 2 ? 1 : -1) * 7}deg` }}>{e}</span>)}</div>
+      <div className="pp-ground" />
+      <div className="pp-curtain" />
+    </div>
+    <p className="pp-text">{node.t}</p></>
+  );
+}
 const GHOST_Q: Record<number, string[]> = { [-1]: ['What color do you like?', 'How are you?', 'What animal do you like?'], 0: ['What do you want to be?', 'What can you do?', 'Where do you want to go?', 'What did you eat for breakfast?'], 1: ['What do you usually do on Sundays?', 'What are you doing now?', 'What did you do last night?'], 2: ['What are you going to do tomorrow?', 'What do you have to do at home?', 'What is the most important thing for you?'], 3: ['Have you ever seen a ghost?', 'What would you do if you saw a ghost?', 'How long have you lived in your town?'] };
 export function HauntedHouse({ ctx }: { ctx: GameCtx }) {
   const L = lvl(ctx);
   const [at, setAt] = useState('start'); const [votes, setVotes] = useState<number[]>([]); const [steps, setSteps] = useState(0); const [gq, setGq] = useState(() => rand(GHOST_Q[L] || GHOST_Q[0])); const [reasons, setReasons] = useState(0);
   const N = HOUSE[at];
-  const go = (to: string) => { setAt(to); setVotes([]); setSteps(s => s + 1); setGq(rand(GHOST_Q[L] || GHOST_Q[0])); setReasons(0); to === 'end' ? sfx.win() : HOUSE[to].ghost ? sfx.boom() : sfx.flip(); setTimeout(() => say(HOUSE[to].t.replace(/[“”]/g, '')), 400); };
+  const [opening, setOpening] = useState(-1);
+  const go0 = (to: string) => { setAt(to); setVotes([]); setSteps(s => s + 1); setGq(rand(GHOST_Q[L] || GHOST_Q[0])); setReasons(0); to === 'end' ? sfx.win() : HOUSE[to].ghost ? sfx.boom() : sfx.flip(); setTimeout(() => say(HOUSE[to].t.replace(/[“”]/g, '')), 400); };
+  const go = (to: string) => { const i = N.c ? N.c.findIndex(c => c[1] === to) : 0; setOpening(i); sfx.whoosh(); setTimeout(() => { setOpening(-1); go0(to); }, reduced() ? 0 : 750); };
   const frame = L <= 0 ? 'Let’s ___! / I want to ___.' : L === 1 ? 'Let’s ___ because ___.' : L === 2 ? 'I think we should ___ because ___.' : 'If we ___, we might ___.';
   return (
     <div className="u-sent act-wrap">
       <Plan title="Haunted House" plan={{ goals: ['The class explores a haunted house together. At each choice, groups must give a reason in English before the class votes.', 'Ghosts block the way: a volunteer must answer a REAL personal question to pass, and the class reacts.'], tips: ['Read each scene aloud (🔊) and act it out: lights off for extra fun!', 'Before voting, at least two groups give a reason with the frame. Tap “Reason given”.', 'Ghost questions have no right answer: the volunteer answers about themselves.', 'Choices change the ending; play twice to explore other paths.', 'Idea: ALTopedia “Haunted House – Choose Your Own Adventure” (JHS top 10); new story.'], steps: [['Read', '30 s', 'Read the scene together.'], ['Reasons', '1 min', 'Groups say which way and why.'], ['Vote', '20 s', 'Tap votes; the most votes wins.'], ['Ghost!', '1 min', 'A volunteer answers the ghost’s question; the class reacts.']] }} />
       <Criteria purpose="Escape from the haunted house with the treasure." gap="Nobody knows what is behind each door, or how a volunteer will answer the ghost." build="Groups build reasons for their choices; volunteers answer about their own lives." />
-      <div className="hh-scene"><span className="la-pic big">{N.e}</span><p>{N.t}</p><button className="u-btn" onClick={() => say(N.t.replace(/[“”]/g, ''))}>🔊 Read it</button></div>
+      <PaperScene id={at} node={N} open={opening} />
+      <div className="u-row"><button className="u-btn" onClick={() => say(N.t.replace(/[“”]/g, ''))}>🔊 Read it</button></div>
       {N.ghost && <div className="la-layer hh-ghost"><p className="la-q">👻 “{gq}”</p><p className="u-center">A volunteer answers truthfully. The class reacts: “Really? Me too!” 😱</p><div className="u-row"><button className="u-btn" onClick={() => say(gq)}>🔊</button><button className="u-btn" onClick={() => setGq(rand(GHOST_Q[L] || GHOST_Q[0]))}>🔀 Another question</button></div></div>}
       {N.c && <><p className="u-center"><b>Frame:</b> {frame} <span className="u-pill">Reasons given: {reasons}</span> <button className="u-btn" onClick={() => { setReasons(r => r + 1); sfx.coin(); }}>💬 +1 reason</button></p>
-        <div className="jh-ops">{N.c.map(([t, to], i) => <button key={i} className="jh-op" onClick={() => { const v = N.c.map((_, k) => votes[k] || 0); v[i]++; setVotes(v); sfx.tick(); }}><b>{t}</b><span>🗳️ {votes[i] || 0}</span></button>)}</div>
+        <div className="jh-ops pp-doors">{N.c.map(([t, to], i) => <button key={i} className={'jh-op pp-door' + (opening === i ? ' open' : '')} onClick={() => { const v = N.c.map((_, k) => votes[k] || 0); v[i]++; setVotes(v); sfx.tick(); }}><b>{t}</b><span>🗳️ {votes[i] || 0}</span></button>)}</div>
         <div className="u-row"><button className="u-btn u-main u-big-btn" disabled={!votes.some(Boolean) || (N.c.length > 1 && reasons < 1)} onClick={() => go(N.c[votes.indexOf(Math.max(...votes))][1])}>➡️ Go!</button></div>
         {N.c.length > 1 && reasons < 1 && <p className="u-center u-small">Give at least one reason first!</p>}</>}
       {N.end && <div className="u-row"><p className="act-report">🎉 You escaped in {steps} steps!</p><button className="u-btn u-main" onClick={() => { setAt('start'); setSteps(0); setVotes([]); }}>🔄 Play again (try another path!)</button></div>}

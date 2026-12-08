@@ -1630,3 +1630,21 @@ _1201 changes from 2026-10-16 to 2026-12-06. Each line = commit id + its title; 
   questions, ghost questions, Magic Stick calls) in `scripts/colab/voice-batches/activities-dec8b.tsv`, made with `checked.py`.
 - **Lowercase "i" at the start of a sentence:** reported in "some games"; not found in any built-in data (≈39,000 strings and
   every grade's sentences scanned). Waiting for the game name / a screenshot.
+
+## 8 Dec 2026 — 🧊📜 Activities phase 2: Where's Mewo? in 3D, Haunted House papercraft
+- **🐱🧊 Where's Mewo? 3D room** (`src/arcade/games/mewo3d.tsx`, loaded lazily; three.js 0.170 from the same CDNs as
+  Tsukuba 3D Ride, so no new dependency). A soft clay room (plank floor, rug, window, picture) with the round's six pieces
+  built from rounded clay shapes (bed, desk, box, sofa, piano, bag, potted tree, toy car, big cup). Mewo is a cream clay cat
+  with ginger patches. The hider's tap shows Mewo at that spot; "Hidden!" hides her. Each question glides the camera to the
+  piece: wrong → the piece wobbles and a ring puffs where the class asked; right → Mewo pops up with a spin. "Under" a solid
+  thing (box, bag, cup, car, sofa, bed) puts her half out from the front edge so she is always visible when found. Drag to
+  pan a little. 3D is the default when WebGL works (remembered per device, `mewo.view`); 📋 Classic view keeps the old
+  chips-only screen, and the chips stay the controls in both. Reduced-motion: no idle sway or bounce.
+- **🏚️📜 Haunted House papercraft diorama** (`PaperScene` in `topacts.tsx`, CSS `.pp-*` in `activities.css`): each of the
+  12 scenes is a framed paper diorama: a sky gradient per room, three layers of white-edged paper cut-outs that move with the
+  pointer (parallax), a paper ground strip, a swaying main cut-out (ghost scenes shake and get a floating 👻), the scene text
+  on a paper card below. The choices are wooden doors; the chosen door swings open and the stage darkens before the next
+  scene. **Google Flow slot:** a painting at `public/haunted/<scene>.webp` (start, hall, garden, music, kitchen, well, shed,
+  zombie, curry, cat, attic, end; 16:9) appears behind the cut-outs automatically.
+- Checked in Chromium (WebGL via SwiftShader): all 24 piece × preposition spots show Mewo; doors readable; tests in
+  `src/arcade/games/activities/phase2.test.ts`.
