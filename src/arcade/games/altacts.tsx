@@ -86,7 +86,7 @@ export function SecretStrike({ ctx }: { ctx: GameCtx }) {
    2. ✊ JANKEN STEAL (from “Janken Stealers”): ask a classmate, report it, janken to steal
    ===================================================================== */
 export function JankenSteal({ ctx }: { ctx: GameCtx }) {
-  const qs = useMemo(() => unitQuestions(ctx), [ctx]);
+  const L = lvl(ctx); const qs = useMemo(() => unitQuestions(ctx), [ctx]);
   const [n, setN] = useState(5); const [pts, setPts] = useState<number[]>([10, 10, 10, 10, 10, 10]); const [q, setQ] = useState(1); const [asker, setAsker] = useState(0); const [target, setTarget] = useState(-1); const [cur, setCur] = useState(() => rand(qs)); const [step, setStep] = useState<'ask' | 'report' | 'janken'>('ask');
   const next = () => { setQ(x => x + 1); setAsker(a => (a + 1) % n); setTarget(-1); setCur(rand(qs)); setStep('ask'); };
   const steal = (win: boolean) => { if (win) { setPts(p => p.map((v, i) => (i === asker ? v + q : i === target ? Math.max(0, v - q) : v))); sfx.coin(); say('Steal!'); } else sfx.bad(); next(); };
@@ -94,13 +94,13 @@ export function JankenSteal({ ctx }: { ctx: GameCtx }) {
     <div className="u-sent act-wrap">
       <Plan title="Janken Steal" plan={{ goals: ['A student asks a classmate from another team a real question, then their teammate REPORTS the answer to the class (third person).', 'Only a correct report earns the janken chance to steal points: everyone must listen.'], tips: ['Points to steal go up every question (1, 2, 3…), so the game stays exciting to the end.', 'The answer must be true. The reporter must not ask again: listen the first time!', 'Rotate askers by rows so everyone takes part.', 'Only the asking team can steal (if they lose janken, nothing happens).', 'Idea: ALTopedia “Janken Stealers!” (jiggswalsh), changed into an interview + report activity.'], steps: [['Ask', '30 s', 'Team asker chooses a student from another team and asks the question.'], ['Answer', '15 s', 'The student answers truthfully.'], ['Report', '15 s', 'The asker’s teammate reports: “Ken likes cats.” The answerer says “That’s right!”'], ['Janken', '10 s', 'Correct report → janken with that team. Win = steal points.']] }} />
       <Criteria purpose="Steal points from other teams." gap="Only the answering student knows their answer." build="The answer is about the student’s own life; the reporter builds a new third-person sentence." />
-      <Dialogue lines={[['A', cur.replace('___', 'something')], ['B', '(true answer) I like…'], ['A', '(teammate to the class) He / She likes…'], ['B', 'That’s right! Janken, pon!']]} />
+      <Dialogue lines={[['A', cur.replace('___', '…')], ['B', '(true answer) I like…'], ['A', L < 1 ? '(teammate to the class) Ken’s answer is “cats”!' : '(teammate to the class) He / She likes…'], ['B', 'That’s right! Janken, pon!']]} />
       <div className="u-row"><Teams n={n} setN={setN} /><span className="u-pill">Question {q}: steal {q} {q === 1 ? 'point' : 'points'}</span></div>
       <div className="al-teams">{pts.slice(0, n).map((v, i) => <button key={i} className={'al-team' + (i === asker ? ' turn' : '') + (i === target ? ' tgt' : '')} style={{ borderColor: TEAM_C[i] }} disabled={i === asker || step !== 'ask'} onClick={() => setTarget(i)}><b style={{ color: TEAM_C[i] }}>Team {i + 1}</b><span className="al-big">{v}</span>{i === asker && <em>asking</em>}</button>)}</div>
-      <p className="la-q">{cur} <button className="u-btn" onClick={() => say(cur.replace('___', 'something'))}>🔊</button></p>
+      <p className="la-q">{cur} <button className="u-btn" onClick={() => say(cur.replace(/\s*___\s*/g, '… '))}>🔊</button></p>
       {cur.includes('___') && <p className="u-center u-small">___ = the asker chooses the word.</p>}
       {step === 'ask' && <div className="u-row"><button className="u-btn" onClick={() => setCur(rand(qs))}>🔀 Other question</button><button className="u-btn u-main u-big-btn" disabled={target < 0} onClick={() => setStep('report')}>{target < 0 ? 'Tap the team you will ask' : `Asked Team ${target + 1} ✓ → Report`}</button></div>}
-      {step === 'report' && <div className="la-layer"><p>Teammate, report to the class: <b>“He / She ___.”</b> Is it right?</p><div className="u-row"><button className="u-btn u-main u-big-btn" onClick={() => { setStep('janken'); sfx.good(); }}>✅ “That’s right!”</button><button className="u-btn" onClick={() => { sfx.bad(); next(); }}>❌ Wrong report</button></div></div>}
+      {step === 'report' && <div className="la-layer"><p>Teammate, report to the class: <b>{L < 1 ? '“Ken’s answer is ___.”' : '“He / She ___.”'}</b> Is it right?</p><div className="u-row"><button className="u-btn u-main u-big-btn" onClick={() => { setStep('janken'); sfx.good(); }}>✅ “That’s right!”</button><button className="u-btn" onClick={() => { sfx.bad(); next(); }}>❌ Wrong report</button></div></div>}
       {step === 'janken' && <div className="la-layer"><p className="la-q">✊✌️✋ Janken: Team {asker + 1} vs Team {target + 1}!</p><div className="u-row"><button className="u-btn u-main u-big-btn" onClick={() => steal(true)}>🏆 Team {asker + 1} wins: steal {q}!</button><button className="u-btn" onClick={() => steal(false)}>Lost janken</button></div></div>}
       <div className="u-row"><button className="u-btn" disabled={q < 2} onClick={() => { const m = Math.max(...pts.slice(0, n)); ctx.finish(Math.min(q - 1, 8), 8, { title: 'Team ' + (pts.indexOf(m) + 1) + ' wins with ' + m + '!' }); }}>Finish</button></div>
     </div>
@@ -177,6 +177,8 @@ export function PsychTest({ ctx }: { ctx: GameCtx }) {
 /* =====================================================================
    5. ☎️ ADVICE HOTLINE (from “Late for school – If I were you…”): a problem + a SECRET condition
    ===================================================================== */
+const PROBLEMS_JA = ['学校におくれそう！', 'ねこがしゅくだいを食べちゃった！', 'イオンモールで自転車のかぎをなくした！', '庭にクマがいる！', '明日テストなのにゲームがしたい。', '友だちのたんじょう日をわすれた！', '雨なのにかさがない。', '授業中におなかがすいた！', '弟がゲームをこわした。', '転校生と話したいけど、はずかしい。'];
+const SECRETS_JA = ['お金がない。', '今日は走れない（足がいたい）。', 'スマホがない。', 'とてもねむい。', 'お母さんがとてもきびしい。', '犬がこわい。', '5分しかない。', '声が出ない（のどがいたい）。書くだけ。'];
 const PROBLEMS = ['I’m late for school!', 'My cat ate my homework!', 'I lost my bike key at Aeon Mall!', 'There is a bear in my garden!', 'I have a test tomorrow, but I want to play games.', 'I forgot my friend’s birthday!', 'It’s raining and I have no umbrella.', 'I’m so hungry in class!', 'My little brother broke my game.', 'I want to talk to the new student, but I’m shy.'];
 const SECRETS = ['You have no money. 💸', 'You can’t run today (your leg hurts). 🦵', 'You have no phone. 📵', 'You are very, very sleepy. 😴', 'Your mom is very strict. 👩', 'You are scared of dogs. 🐕', 'You have only 5 minutes. ⏱️', 'You can’t speak (you have a sore throat), only write. ✍️'];
 export function AdviceHotline({ ctx }: { ctx: GameCtx }) {
@@ -189,7 +191,7 @@ export function AdviceHotline({ ctx }: { ctx: GameCtx }) {
       <Plan title="Advice Hotline" plan={{ goals: ['A “caller” has a problem AND a secret condition (e.g. “You have no money”). The class gives advice; the caller must refuse advice that breaks the secret and explain why.', 'Advisers listen to the refusals and work out the secret, so their next advice fits.'], tips: ['Only the caller peeks at the secret.', 'Caller: accept or refuse each idea: “Sorry, I can’t. I have no money.” / “Great idea! I will…”', 'The team whose advice the caller accepts gets a point; guessing the secret = bonus point.', L >= 3 ? 'Target: If I were you, I would…' : L === 2 ? 'Target: You should… / You have to…' : 'Target: You can… / Let’s…', 'Idea: ALTopedia “Late for school – If I were you, I would…”, with a secret condition added for the information gap.'], steps: [['Call', '30 s', 'Caller peeks at the secret, then says the problem.'], ['Advice', '3 min', 'Teams give advice with the frame. Caller accepts or refuses with a reason.'], ['Secret', '1 min', 'Teams guess the secret: “Do you have no money?”'], ['Thanks', '30 s', 'Caller: “Thanks! I will ___.”']] }} />
       <Criteria purpose="Help the caller solve the problem (and win points)." gap="Only the caller knows the secret condition." build="Advisers invent advice; the caller decides and explains refusals in their own words." />
       <Dialogue lines={[['A', '(caller) Hello! ' + prob], ['B', frame.split(' / ')[0].replace('___', 'take a taxi')], ['A', 'Sorry, I can’t. I have no money!'], ['B', 'Oh! Then ' + (L >= 3 ? 'I would ask your friend for help.' : 'you can ask your friend.')], ['A', 'Great idea! Thank you!']]} />
-      <div className="jh-crime"><span className="la-pic big">☎️</span><div><p className="la-q">“{prob}”</p><div className="u-row"><button className="u-btn" onClick={() => setPeek(p => !p)}>{peek ? '🙈 Hide secret' : '🤫 Caller: peek at your secret'}</button></div>{peek && <p className="act-report">🤫 {sec}</p>}</div></div>
+      <div className="jh-crime"><span className="la-pic big">☎️</span><div><p className="la-q">“{prob}”</p>{L <= 0 && <p className="u-small" lang="ja">{PROBLEMS_JA[PROBLEMS.indexOf(prob)]}</p>}<div className="u-row"><button className="u-btn" onClick={() => setPeek(p => !p)}>{peek ? '🙈 Hide secret' : '🤫 Caller: peek at your secret'}</button></div>{peek && <p className="act-report">🤫 {sec}{L <= 0 && <><br /><span className="u-small" lang="ja">{SECRETS_JA[SECRETS.indexOf(sec)]}</span></>}</p>}</div></div>
       <p className="u-center"><b>Frame:</b> {frame}</p>
       <div className="u-row"><Teams n={n} setN={setN} /><span className="u-pill">Refusals: {noes}</span><button className="u-btn" onClick={() => { setNoes(x => x + 1); sfx.bad(); say('Sorry, I can’t.'); }}>🙅 “Sorry, I can’t…”</button></div>
       <div className="al-teams">{pts.slice(0, n).map((v, i) => <button key={i} className="al-team" style={{ borderColor: TEAM_C[i] }} onClick={() => { setPts(p => p.map((x, j) => (j === i ? x + 1 : x))); sfx.coin(); say('Great idea! Thank you!'); }}><b style={{ color: TEAM_C[i] }}>Team {i + 1}</b><span className="al-big">{v}</span><em>✅ accepted +1</em></button>)}</div>
@@ -211,7 +213,7 @@ export function NameMonster({ ctx }: { ctx: GameCtx }) {
   const [k, setK] = useState(-1); const [names, setNames] = useState<Record<number, string>>({}); const [txt, setTxt] = useState(''); const [pile, setPile] = useState(0); const [n, setN] = useState(4); const [pts, setPts] = useState<number[]>([0, 0, 0, 0, 0, 0]);
   const cur = deck[k]; const known = cur && names[cur.id];
   const flip = () => { setK(x => x + 1); setPile(p => p + 1); setTxt(''); sfx.flip(); };
-  const frame = L <= 0 ? 'This is ___. ___ likes ___.' : L === 1 ? 'This is ___. ___ can ___, but ___ can’t ___.' : L === 2 ? 'This is ___. ___ is going to ___ tomorrow.' : 'This is ___, a monster who ___.';
+  const frame = L <= 0 ? 'This is ___. It’s ___ and ___.' : L === 1 ? 'This is ___. ___ can ___, but ___ can’t ___.' : L === 2 ? 'This is ___. ___ is going to ___ tomorrow.' : 'This is ___, a monster who ___.';
   const done = k >= deck.length - 1;
   return (
     <div className="u-sent act-wrap">
@@ -232,20 +234,20 @@ export function NameMonster({ ctx }: { ctx: GameCtx }) {
 /* =====================================================================
    7. 🍔 ORDER UP! (from “Burger Time!”): the customer’s order is secret; the waiter builds it by listening
    ===================================================================== */
-const MENU: [string, string, string][] = [['bun', '🍞', 'base'], ['beef patty', '🥩', 'main'], ['fish', '🐟', 'main'], ['chicken', '🍗', 'main'], ['cheese', '🧀', 'top'], ['lettuce', '🥬', 'top'], ['tomato', '🍅', 'top'], ['egg', '🍳', 'top'], ['onion', '🧅', 'top'], ['pickles', '🥒', 'top'], ['bacon', '🥓', 'top'], ['French fries', '🍟', 'side'], ['salad', '🥗', 'side'], ['orange juice', '🧃', 'drink'], ['cola', '🥤', 'drink'], ['milk', '🥛', 'drink'], ['ice cream', '🍦', 'dessert'], ['cake', '🍰', 'dessert']];
+const MENU: [string, string, string][] = [['bun', '🍞', 'base'], ['beef patty', '🥩', 'main'], ['fish', '🐟', 'main'], ['chicken', '🍗', 'main'], ['cheese', '🧀', 'top'], ['lettuce', '🥬', 'top'], ['tomato', '🍅', 'top'], ['egg', '🍳', 'top'], ['onion', '🧅', 'top'], ['pickles', '🥒', 'top'], ['bacon', '🥓', 'top'], ['fries', '🍟', 'side'], ['salad', '🥗', 'side'], ['orange juice', '🧃', 'drink'], ['cola', '🥤', 'drink'], ['milk', '🥛', 'drink'], ['ice cream', '🍦', 'dessert'], ['cake', '🍰', 'dessert']];
 export function OrderUp({ ctx }: { ctx: GameCtx }) {
   const L = lvl(ctx);
   const items = useMemo(() => { const u = picWords(ctx, /food|drink|dessert|sweets|fruit|meal|japanese food|ingredient/i).slice(0, 6).map(i => [i.w, i.p, 'unit'] as [string, string, string]); const m = [...u, ...MENU].filter((x, i, a) => a.findIndex(y => y[0] === x[0]) === i); return m.slice(0, 16); }, [ctx]);
   const [phase, setPhase] = useState<'order' | 'serve' | 'check'>('order'); const [secret, setSecret] = useState<string[]>([]); const [plate, setPlate] = useState<string[]>([]); const [peek, setPeek] = useState(true); const [served, setServed] = useState(0); const [perfect, setPerfect] = useState(0);
   const tog = (arr: string[], set: (x: string[]) => void, w: string) => set(arr.includes(w) ? arr.filter(x => x !== w) : arr.length >= 6 ? arr : [...arr, w]);
   const ok = secret.filter(w => plate.includes(w)).length; const extra = plate.filter(w => !secret.includes(w)).length;
-  const q = L <= 0 ? 'What do you want?' : L === 1 ? 'What would you like?' : 'What would you like? Would you like a drink?';
-  const a = L <= 0 ? 'I want ___, please.' : 'I’d like ___, please. That’s all.';
+  const q = L < 0 ? 'What do you want?' : L <= 1 ? 'What would you like?' : 'What would you like? Would you like a drink?';
+  const a = L < 0 ? 'I want ___, please.' : 'I’d like ___, please. That’s all.';
   return (
     <div className="u-sent act-wrap">
       <Plan title="Order Up!" plan={{ goals: ['The customer secretly builds an order; the waiter must build the same order by listening only.', 'Natural restaurant talk with checking: “Anything else?” “Do you want cheese?”'], tips: ['Customer taps their order while the waiter looks away, then presses Hide.', 'The waiter may ask questions but may not look at the customer’s notes.', 'Swap roles each round. With a TV, two volunteers + class helps the waiter.', 'Idea: ALTopedia “Burger Time!”, changed into an information-gap ordering task.'], steps: [['Order', '30 s', 'Customer secretly taps up to 6 items, then Hide.'], ['Serve', '2 min', 'Waiter: “What would you like?” Customer orders. Waiter builds the plate.'], ['Check', '30 s', 'Check: perfect order? The customer reacts: “Perfect! Thank you!”']] }} />
       <Criteria purpose="Get the customer’s order exactly right." gap="The waiter can’t see the order: only the customer knows it." build="The customer chooses their own order; the waiter asks their own checking questions." />
-      <Dialogue lines={[['A', q], ['B', a.replace('___', 'a fish burger with cheese')], ['A', 'Anything else?'], ['B', L <= 0 ? 'Orange juice, please.' : 'I’d like orange juice, too. That’s all.'], ['A', 'Here you are!'], ['B', 'Thank you!']]} />
+      <Dialogue lines={[['A', q], ['B', a.replace('___', 'a fish burger with cheese')], ['A', 'Anything else?'], ['B', L < 0 ? 'Orange juice, please.' : 'I’d like a glass of orange juice, too. That’s all.'], ['A', 'Here you are!'], ['B', 'Thank you!']]} />
       <div className="la-chips">{(['order', 'serve', 'check'] as const).map((p, i) => <span key={p} className={'u-pill' + (phase === p ? ' on' : '')}>{i + 1}. {{ order: '🤫 Customer orders', serve: '🧑‍🍳 Waiter serves', check: '✅ Check' }[p]}</span>)}</div>
       {phase === 'order' && <div className="la-layer"><h3>🤫 Customer: tap your order (waiter, look away!)</h3>{peek ? <div className="la-grid">{items.map(([w, p]) => <button key={w} className={'la-opt' + (secret.includes(w) ? ' hit' : '')} onClick={() => tog(secret, setSecret, w)}><VocabularyEmoji word={w} p={p} className="la-pic" /><span>{w}</span></button>)}</div> : <p className="la-q">🙈 Order hidden</p>}
         <div className="u-row"><button className="u-btn u-main u-big-btn" disabled={!secret.length} onClick={() => { setPeek(false); setPhase('serve'); sfx.flip(); }}>🙈 Hide my order</button></div></div>}
@@ -269,11 +271,23 @@ const FEUD_BANK: [string, string[]][] = [
   ['What pet do you want?', ['dog', 'cat', 'rabbit', 'hamster', 'fish']],
   ['Where do you want to go?', ['Tokyo Disneyland', 'Okinawa', 'Hokkaido', 'abroad', 'Mt. Tsukuba']],
 ];
+/** Dec 8 2026: the survey question for a word group, or null when the group can't make one ("My things", "Size and speed", "People") */
+export function feudQ(group: string): string | null {
+  const g = group.toLowerCase();
+  const M: [RegExp, string][] = [[/japanese food/, 'Which Japanese food do you like the best?'], [/fruit and veg/, 'Which fruit or vegetable do you like the best?'], [/fruit/, 'Which fruit do you like the best?'],
+    [/vegetable/, 'Which vegetable do you like the best?'], [/^food|food$|meals?/, 'Which food do you like the best?'], [/drink/, 'Which drink do you like the best?'], [/dessert|sweets/, 'Which dessert do you like the best?'],
+    [/animal|zoo/, 'Which animal do you like the best?'], [/sea/, 'Which sea animal do you like the best?'], [/bug|insect/, 'Which bug do you like the best?'], [/^sports?$/, 'Which sport do you like the best?'],
+    [/subject/, 'Which subject do you like the best?'], [/season/, 'Which season do you like the best?'], [/color|colour/, 'Which color do you like the best?'], [/instrument/, 'Which instrument do you like the best?'],
+    [/countr|world/, 'Which country do you want to visit the most?'], [/^jobs?$/, 'Which job do you want the most?'], [/event/, 'Which school event do you like the best?'], [/school places|^places?$|town/, 'Which place do you like the best?'],
+    [/vehicle/, 'Which vehicle do you like the best?'], [/action|fun and play/, 'What do you like doing the best?']];
+  for (const [re, q] of M) if (re.test(g)) return q;
+  return null;
+}
 export function ClassFeud({ ctx }: { ctx: GameCtx }) {
   const L = lvl(ctx);
   const sets = useMemo(() => {
     const w = picWords(ctx); const byG: Record<string, Item[]> = {}; w.forEach(i => { (byG[i.group] = byG[i.group] || []).push(i); });
-    const u = Object.entries(byG).filter(([, v]) => v.length >= 4).slice(0, 2).map(([g, v]) => [`Which ${g.toLowerCase().replace(/ies$/, 'y').replace(/s$/, '')} do you like the best?`, shuffle(v).slice(0, 5).map(i => i.w)] as [string, string[]]);
+    const u = Object.entries(byG).filter(([g, v]) => v.length >= 4 && feudQ(g)).slice(0, 2).map(([g, v]) => [feudQ(g)!, shuffle(v).slice(0, 5).map(i => i.w)] as [string, string[]]);
     return [...u, ...shuffle(FEUD_BANK)];
   }, [ctx]);
   const [si, setSi] = useState(0); const [cnt, setCnt] = useState<number[]>([]); const [phase, setPhase] = useState<'survey' | 'feud'>('survey'); const [open, setOpen] = useState<Record<number, boolean>>({}); const [strikes, setStrikes] = useState(0); const [team, setTeam] = useState(0); const [pts, setPts] = useState([0, 0]);
@@ -291,7 +305,7 @@ export function ClassFeud({ ctx }: { ctx: GameCtx }) {
         <p className="u-center"><b>Frame:</b> {frame}</p>
         <div className="la-chips">{O.map((o, i) => <button key={o} className="u-chip" onClick={() => guess(i)}>{o}</button>)}</div>
         <div className="u-row"><button className="u-btn" onClick={() => setOpen({ 0: true, 1: true, 2: true })}>👀 Show all</button><button className="u-btn u-main" onClick={() => { setSi(x => x + 1); setCnt([]); setOpen({}); setStrikes(0); setPhase('survey'); }}>Next question ➜</button></div></>}
-      <div className="u-row"><button className="u-btn" disabled={phase !== 'feud'} onClick={() => ctx.finish(Math.max(...pts) ? 1 : 0, 1, { title: pts[0] === pts[1] ? 'A tie!' : pts[0] > pts[1] ? 'Team A wins!' : 'Team B wins!' })}>Finish</button></div>
+      <div className="u-row"><button className="u-btn" disabled={phase !== 'feud'} onClick={() => ctx.finish(Math.max(...pts), Math.max(1, pts[0] + pts[1]), { title: pts[0] === pts[1] ? 'A tie!' : pts[0] > pts[1] ? 'Team A wins!' : 'Team B wins!' })}>Finish</button></div>
     </div>
   );
 }

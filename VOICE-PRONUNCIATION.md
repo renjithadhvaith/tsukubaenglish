@@ -69,6 +69,22 @@ the same sound: the cut was not the problem, the carrier word was.
 - **Colab note**: raw.githubusercontent.com caches a pushed file for a few minutes, and a Colab session skips lines it already
   made. After changing the notebook, wait ~5 minutes (or add `?t=<time>` to the URL) and clear `/content/out` before remaking.
 
+## Vowel-start short lines: "A pizza, please." heard as "sta pizza" (8 Dec 2026)
+Renjith heard "sta pizza, please" in 🍔 Clay Kitchen. Whisper (speech recognition, run on every Clay Kitchen clip) heard
+"Next, a pizza please", "Next, a salad, please", "Next, and Oni Gary, please" and "Bull please" (for "An apple, please.").
+**Cause:** a 1–3-word line is made as "Next. <line>". Before a vowel Kokoro links the words ("Nex-ta pizza"), so there is no
+silence to cut at and the clip keeps the t (or all of "Next"). The same happens before l and h: "Lower!" came out as "Blower",
+"Higher!" as "tire".
+- **Fix (new tool):** `scripts/voice-onnx/checked.py` makes every line with a listening check. Whisper (base.en via sherpa-onnx,
+  downloaded from GitHub) hears each take; a short line is tried with the "Next." carrier, then without it; the take heard best
+  is kept, and a take with "next" in it loses. `--audit` listens to the clips the site already has.
+- **"Okay." carrier** for single l/h words that still fail: "Okay. Lower!" has a 175 ms pause, cut there → clean "Lower"
+  (`redo-lower-*`, `redo-higher-*` packs).
+- **Done on 8 Dec:** all 1,390 Clay Kitchen lines checked; 30 flagged: 28 remade, 2 kept (ramen, tea: their `shortfix` clips are
+  fine, Whisper just writes "Raman" / "T"). Whisper also writes "Oni Gary" for onigiri and "Some" for "Hmm": not clip faults.
+- **Next step (not done):** run `python3 scripts/voice-onnx/checked.py --audit` over all 4,713 short lines of the Hub (≈80 min)
+  to find other vowel / l / h words with the same fault.
+
 ## Voice fix log (add a line for every pronunciation fix)
 | Date | Heard | Cause | Fix |
 |---|---|---|---|
@@ -76,3 +92,4 @@ the same sound: the cut was not the problem, the carrier word was.
 | 3 Dec 2026 | "otel" for hotel | carrier1 cut inside the h | carrier2 (`redo-onsets-*`) |
 | 5 Dec 2026 | "t-hotel", "d-mask" | carrier2 kept the t of Next | carrier3 + trims.json |
 | 7 Dec 2026 | "t-hall" | Kokoro joins Next's t to an h | "Oh," carrier for h-words (61 clips remade); games read trims.json |
+| 8 Dec 2026 | "sta pizza", "Next, a salad", "Blower" for Lower | "Next." links into a vowel / l / h | Whisper-checked takes (`checked.py`), no carrier when it fails; "Okay." carrier for Lower/Higher; 28 Clay Kitchen clips remade |

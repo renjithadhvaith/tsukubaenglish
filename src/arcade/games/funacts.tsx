@@ -10,6 +10,7 @@ import { say } from '../lib/speech';
 import { sfx } from '../lib/sfx';
 import { Criteria, Dialogue, Plan } from './langacts';
 import './activities.css';
+import { UNCOUNTABLE } from './langacts';
 import { VocabularyEmoji } from '../components/vocabemoji';
 
 function shuffle<T>(a: T[]): T[] { const r = a.slice(); for (let i = r.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); const t = r[i]; r[i] = r[j]; r[j] = t; } return r; }
@@ -173,6 +174,15 @@ function verbFor(g: string, L: number): Verb | null {
   const many = /fruit|animal|bug|vegetable|vehicle/i.test(g);
   return { pos: 'likes', neg: 'doesn’t like', f: (w: string) => (/s$/.test(w) ? w : many || COUNT_FOOD.test(w) ? plural(w) : w) };
 }
+const FIRST: [string, string][] = [['doesn’t want to go to', 'don’t want to go to'], ['wants to go to', 'want to go to'], ['doesn’t want to be', 'don’t want to be'], ['wants to be', 'want to be'], ['doesn’t like', 'don’t like'], ['doesn’t have', 'don’t have'], ['likes', 'like'], ['has', 'have'], ['isn’t', 'am not'], ['is', 'am']];
+export const firstVerb = (v: string) => (FIRST.find(([a]) => a === v)?.[1] ?? v);
+/** "Ken likes apples." → "Ken: I like apples." */
+export function firstPerson(t: string, names: string[]): string {
+  const n = names.find(x => t.startsWith(x + ' ')); if (!n) return t;
+  let rest = t.slice(n.length + 1);
+  for (const [a, b] of FIRST) if (rest.startsWith(a + ' ')) { rest = b + rest.slice(a.length); break; }
+  return `${n}: “I ${rest.replace(/^am not /, '’m not ').replace(/^am /, '’m ')}”`.replace('I ’m', 'I’m');
+}
 function makePuzzle(ctx: GameCtx): Puzzle {
   const L = lvl(ctx); const n = L >= 2 ? 4 : 3; const two = L >= 1;
   const w = picWords(ctx); const byG: Record<string, Item[]> = {}; w.forEach(i => { const v = verbFor(i.group, L); if (!v || (v.ok && !v.ok(i.w))) return; (byG[i.group] = byG[i.group] || []).push(i); });
@@ -201,7 +211,8 @@ function makePuzzle(ctx: GameCtx): Puzzle {
   // greedy: add random clues until unique, then try to drop redundant ones
   let chosen: C[] = []; for (const c of shuffle(cands)) { chosen.push(c); if (count(chosen) === 1) break; }
   for (const c of chosen.slice()) { const rest = chosen.filter(x => x !== c); if (rest.length >= 3 && count(rest) === 1) chosen = rest; }
-  return { names, A, B, sol, solB, clues: shuffle(chosen).map(c => c.t), verbA: vA.pos, verbB: vB ? vB.pos : '' };
+  const es = L <= 0; /* elementary: “Ken: I like apples.” (third-person -s is 中1 grammar; 8 Dec 2026) */
+  return { names, A, B, sol, solB, clues: shuffle(chosen).map(c => (es ? firstPerson(c.t, names) : c.t)), verbA: es ? firstVerb(vA.pos) : vA.pos, verbB: vB ? (es ? firstVerb(vB.pos) : vB.pos) : '' };
 }
 export function EscapeRoom({ ctx }: { ctx: GameCtx }) {
   const [pz, setPz] = useState<Puzzle>(() => makePuzzle(ctx)); const [peek, setPeek] = useState(-1); const [seen, setSeen] = useState<Record<number, boolean>>({}); const [ga, setGa] = useState<Record<number, number>>({}); const [gb, setGb] = useState<Record<number, number>>({}); const [state, setState] = useState<'' | 'wrong' | 'open'>(''); const [tries, setTries] = useState(0); const T = useTimer(); const t0 = useRef(Date.now()); const tm = useRef<any>(null);
@@ -216,13 +227,13 @@ export function EscapeRoom({ ctx }: { ctx: GameCtx }) {
     <div className="u-sent act-wrap">
       <Plan title="Escape Room" plan={{ goals: ['Each clue is seen by ONE student only; the group must share clues in English and reason together to unlock the door.', L <= 0 ? 'Target: likes / doesn’t like, can / can’t, has / doesn’t have.' : 'JHS: two categories and “the person who…” clues (relative clauses preview) make real reasoning necessary.'], tips: ['Clue holders peek while the others look away, then memorize. No writing for the holder!', 'Others ask: “What’s your clue?” “Can you say it again?” “So Ken likes…?”', 'Reasoning phrases: “Ken doesn’t like apples, so he likes…”, “That’s not possible because…”.', 'Groups of 3–4 with one tablet, or the whole class on TV with 4 volunteer holders.', 'Every puzzle is new and always has exactly one answer.'], steps: [['Peek', '2 min', 'Each clue holder peeks at their clue (8 seconds) and remembers it.'], ['Share', '4 min', 'Holders say their clues; the group reasons and fills the lock.'], ['Unlock', '1 min', 'Press Unlock. Wrong? Explain your thinking again!'], ['Explain', '2 min', 'One student explains the solution step by step in English.']] }} />
       <Criteria purpose="Escape the room by unlocking the door." gap="Each clue is seen by only one student (jigsaw)." build="Students explain their clue and build the reasoning together: “…so…, because…”." />
-      <Dialogue lines={[['A', 'What’s your clue?'], ['B', pz.clues[0] || 'Ken likes apples.'], ['A', 'OK. My clue says ' + (pz.clues[1] || 'Mia doesn’t like bananas.').replace(/\.$/, '') + '.'], ['B', 'So… ' + pz.names[0] + ' … Let’s try!']]} />
+      <Dialogue lines={[['A', 'What’s your clue?'], ['B', pz.clues[0] || 'Ken likes apples.'], ['A', 'OK. My clue: ' + (pz.clues[1] || 'Mia doesn’t like bananas.')], ['B', 'So… ' + pz.names[0] + ' … Let’s try!']]} />
       <div className="jh-crime"><span className="la-pic big">{state === 'open' ? '🚪✨' : '🔒'}</span><div><p className="la-q">{state === 'open' ? `You escaped in ${mmss(secs)}! 🎉` : 'You are locked in! Share the clues to open the door.'}</p>{state === 'wrong' && <p className="u-msg">❌ The lock didn’t open. Check each clue again!</p>}</div></div>
       <h3 className="u-center">🗝️ Clue holders (one person each)</h3>
       <div className="jh-ops">{pz.clues.map((c, i) => <button key={i} className={'jh-op' + (seen[i] ? ' done' : '')} onClick={() => look(i)}><b>{peek === i ? c : `🃏 Clue ${i + 1}`}</b><span>{peek === i ? '👀 Remember it!' : seen[i] ? 'Seen ✓ (tap to peek again)' : 'Holder only: tap to peek'}</span></button>)}</div>
       <div className="la-layer">
         <h3>🔐 The lock</h3>
-        {pz.names.map((nm, p) => <div key={p} className="jh-lockrow"><b>{nm}</b> {pz.verbA}…{pickRow(pz.A, ga, setGa, p)}{pz.B && <>…and {pz.verbB}…{pickRow(pz.B, gb, setGb, p)}</>}</div>)}
+        {pz.names.map((nm, p) => <div key={p} className="jh-lockrow"><b>{nm}</b> {L <= 0 ? '(I ' + pz.verbA + ')' : pz.verbA}…{pickRow(pz.A, ga, setGa, p)}{pz.B && <>…and {pz.verbB}…{pickRow(pz.B, gb, setGb, p)}</>}</div>)}
         <div className="u-row">{state === 'open' ? <button className="u-btn u-main u-big-btn" onClick={fresh}>🆕 Next room</button> : <button className="u-btn u-main u-big-btn" disabled={Object.keys(ga).length < n || (pz.B && Object.keys(gb).length < n)} onClick={unlock}>🔓 Unlock!</button>}<button className="u-btn" onClick={fresh}>🔄 New puzzle</button></div>
         {state === 'open' && <p className="u-center">Now explain: “{pz.names[0]} {pz.verbA} ___ because…” (tries: {tries})</p>}
       </div>
@@ -236,10 +247,10 @@ export function EscapeRoom({ ctx }: { ctx: GameCtx }) {
    ===================================================================== */
 const HEROES = [['our ALT', '🧑‍🏫'], ['a brave cat', '🐈'], ['a tiny robot', '🤖'], ['a ninja penguin', '🐧'], ['Grandma Tanaka', '👵'], ['a lost alien', '👽']];
 const GOALS = ['get to the school festival on time', 'find the lost treasure on Mt. Tsukuba', 'deliver a birthday cake', 'win the sports day race', 'get home before dinner', 'save the last melon pan'];
-const STORY_BANK = [['banana', '🍌'], ['bike', '🚲'], ['rain', '🌧️'], ['dog', '🐕'], ['bus', '🚌'], ['map', '🗺️'], ['phone', '📱'], ['river', '🏞️'], ['ghost', '👻'], ['pizza', '🍕'], ['balloon', '🎈'], ['key', '🔑']];
+const STORY_BANK = [['banana', '🍌'], ['bike', '🚲'], ['robot', '🤖'], ['dog', '🐕'], ['bus', '🚌'], ['map', '🗺️'], ['phone', '📱'], ['river', '🏞️'], ['ghost', '👻'], ['pizza', '🍕'], ['balloon', '🎈'], ['key', '🔑']];
 export function FortunatelyGame({ ctx }: { ctx: GameCtx }) {
   const L = lvl(ctx);
-  const cards = useMemo(() => { const u = picWords(ctx).map(i => [i.w, i.p] as [string, string]); return shuffle(u.length >= 6 ? u : [...u, ...STORY_BANK]); }, [ctx]);
+  const cards = useMemo(() => { const u = picWords(ctx).filter(i => !UNCOUNTABLE.test(i.w) && !/s$/.test(i.w)).map(i => [i.w, i.p] as [string, string]); return shuffle(u.length >= 6 ? u : [...u, ...STORY_BANK]); }, [ctx]);
   const [hero, setHero] = useState(() => rand(HEROES)); const [goal, setGoal] = useState(() => rand(GOALS)); const [pos, setPos] = useState(0); const [turn, setTurn] = useState(0); const [card, setCard] = useState<[string, string] | null>(null); const [log, setLog] = useState<{ team: number; w: string; p: string }[]>([]); const [end, setEnd] = useState<'' | 'win' | 'lose'>('');
   const MAX = 10; const GOAL = 4; const team = turn % 2; // 0 = Fortunately team, 1 = Unfortunately team
   const draw = () => { setCard(cards[log.length % cards.length]); sfx.flip(); };

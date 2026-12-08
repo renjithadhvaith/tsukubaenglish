@@ -1592,3 +1592,41 @@ _1201 changes from 2026-10-16 to 2026-12-06. Each line = commit id + its title; 
 - **Home toolbar spacing.** 👀 Preview as student sits on its own row (`.ua-pvrow`), and ▾ Expand all and あ 日本語 now have a 0.6–0.7 rem gap, wrap neatly, and keep 0.75 rem from the rows above and below.
 - **🎮 The Fun Zone opens on its own page**, like 🚛 Little Explorer World and 🌌 the Learning Universe, instead of growing inside Home. The address is `#/funzone`, and each game is `#/funzone/<game>`, so a phone's back gesture goes from a game to the list, then Home. Play ▶ on Home, the World Gateway's Fun Zone button and the Home search all go there (`requestFunZone(game)` now just changes the address). ← Close goes Home. Students still see "Opens when your teacher opens a grade" when nothing is open. Code: `FunZonePage` in `games/homecards.tsx`, route in `Arcade.tsx`, prefetch in `lib/prefetch.ts`, `FunZone({ onGame })` in `games/funzone.tsx`.
 - **Speed audit.** The script Home downloads before it can run went from **2.3 MB to 1.4 MB (−39 %)**. The Home search box imported the whole search index, and with it every Hidden English discovery (≈600 KB), all the comics (≈180 KB) and the quiz bank (≈90 KB). `HomeSearch` now loads the index when the box is touched or typed in, or quietly 4 s after Home appears, so search still answers at once. What Home still loads first: React and the router (≈330 KB), Home itself (≈260 KB), the shared game UI (≈225 KB), core data (≈115 KB) and Tsunagi (≈100 KB). The next candidates are the town-ride skin (`ride3d`, `townskin`, ≈95 KB together, only needed when a ride skin is on) and the drawing layer (`drawmode`, ≈45 KB).
+
+## 8 Dec 2026 — 🚂🍔 Ukiyo-e steam, Clay Kitchen voice and English, Activities review
+- **🚂 Ukiyo-e Express: steam came out far in front of the engine.** `puff()` added `LOCO_W − 20` (230 px) to the engine's left
+  edge and then the chimney's own offset too. Steam now starts at the chimney (194 px into the engine sprite) and drifts back.
+- **🍔 Clay Kitchen: the mouth moved before the voice.** `cust.talk` was set when the line was asked for, but the clip starts
+  only after the voice index and pack load. Now `custSay()` keeps the mouth shut until `hubSay` really starts the clip
+  (`onStart`, also for the tablet voice) and moves it for the clip's length. Checked in Chromium: mouth opens 0.1 s after the voice.
+- **🍔 Uncountable foods take a container** (`unit` in `FOODS`): a bowl of ramen, a plate of curry (Japanese curry rice is
+  served on a plate), a glass of milk / orange juice, a cup of tea, a piece of cake. "A salad" and "two salads" stay: salad is
+  countable. Hints: "Oops! Too many bowls of ramen.", "Hmm… I didn't order any hamburgers / any milk." (was "I didn't order
+  hamburger."). Tests in `clayk.test.ts`. 858 new voice lines + 28 remade ("sta pizza" fix: see VOICE-PRONUNCIATION.md),
+  all heard by Whisper before they were kept (`scripts/voice-onnx/checked.py`).
+- **Activities review** (all 32 activities, every grade): 11 wrong-English fixes — Secret Number ordinals ("3th" → "3rd") and
+  only true sentences; Class Spectrum topics fit the scale (no "Can you apple?"); Class Feud real questions (no "Which my thing…");
+  Flash Count countable things only; "I like dogs." in Mystery Reveal; Secret Sentence "Do you want to be a teacher?";
+  Where's Mewo answers in the question's tense; Spyfall Grades 3–4 "Can you eat it?"; Zoom Detective ES without comparatives;
+  Order Up! Grades 5–6 "What would you like?"; Janken Steal ES report without third-person -s. Tests:
+  `src/arcade/games/activities/actfixes.test.ts`. 61 new voice lines (`activities-dec8.tsv`, Lower!/Higher! remade).
+  Open grade-fit problems and the three.js / Flow / clay upgrade plan are in the review doc (Claude Docs, "Learning Hub
+  Activities Review — Dec 2026").
+- **🎯 Activities grade fit (second pass, 8 Dec).** `src/arcade/games/actfit.ts`: every activity has the grades it suits
+  (`ACT_FIT`, e.g. Alibi 6+, Fortunately 6+, Advice Hotline 5+, Flash Count 3–6, Find Someone Who 中1+). A unit's Activities tab
+  shows only those (teacher: "👀 Show all N activities"; off-grade cards then carry a grey "🔼 Above / below this grade" badge)
+  and puts three ⭐ "Best for this unit" picks first, chosen by `recommendActs()` from the unit's key sentences (past tense →
+  Alibi, there is → Spot the Difference, would like → Order Up!…). Every unit of every grade gets three picks (tested).
+  The hand-picked `BEST` list moved from `langacts.tsx` to `actfit.ts`.
+- **Wording that was above the grade:** Escape Room elementary clues are first person ("Ken: “I like apples.”"); Name the
+  Monster ES frame "This is ___. It’s ___ and ___."; Dream Friend ES "She has a big hat on her head." and natural 中3 lines;
+  Find Someone Who 中1 Unit 3 ("likes P.E. the best") and Unit 5 (no "who" clauses: report "Yui’s pet sleeps on the bed." via
+  a third `{n}` report field), 中2 Unit 4 ("has to"), Unit 7 ("songs sung in Korean", past tense instead of present perfect),
+  中3 Unit 4 (makes/makes). Advice Hotline shows Japanese under the problem and the secret for elementary. Fortunately skips
+  uncountable cards ("found a rain"). Say It Like: "in love" → "excited". Spyfall shows "pass the tablet" between peeks.
+  Speed Talk / Janken Steal read a blank as a pause, not "something". Class Feud's Finish keeps the real score. Order Up!
+  "fries", "a glass of orange juice". Flash Count has Japanese for "Enough?" in Grades 3–4.
+- **Voices:** 242 more activity lines (Haunted House scenes, Mewo questions at every level, Desert Island twists, Alibi
+  questions, ghost questions, Magic Stick calls) in `scripts/colab/voice-batches/activities-dec8b.tsv`, made with `checked.py`.
+- **Lowercase "i" at the start of a sentence:** reported in "some games"; not found in any built-in data (≈39,000 strings and
+  every grade's sentences scanned). Waiting for the game name / a screenshot.

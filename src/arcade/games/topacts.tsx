@@ -29,7 +29,7 @@ const mmss = (s: number) => `${Math.floor(s / 60)}:${String(s % 60).padStart(2, 
    ===================================================================== */
 const PLACES: [string, string][] = [['school cafeteria', '🍛'], ['hospital', '🏥'], ['zoo', '🦁'], ['beach', '🏖️'], ['airport', '✈️'], ['convenience store', '🏪'], ['onsen', '♨️'], ['movie theater', '🎬'], ['space station', '🚀'], ['library', '📚'], ['amusement park', '🎢'], ['police station', '🚓'], ['ramen shop', '🍜'], ['soccer stadium', '🏟️'], ['pirate ship', '🏴‍☠️'], ['music room', '🎹']];
 const SPY_Q: Record<number, string[]> = {
-  [-1]: ['Is it big?', 'Can you eat there?', 'Do you like it?', 'Is it hot or cold?', 'What color is it?', 'Are there animals?'],
+  [-1]: ['Is it big?', 'Is it an animal?', 'Can you eat it?', 'Do you like it?', 'What color is it?', 'Do you have it?'],
   0: ['Can you eat there?', 'What do you do there?', 'Is it in Tsukuba?', 'Do you go there often?', 'What can you see there?', 'Do you like it?'],
   1: ['What do people do there?', 'Do you go there on weekends?', 'What do you wear there?', 'What can you buy there?', 'Is it noisy?', 'Do you like it?'],
   2: ['What are people doing there now?', 'When did you go there last?', 'What do you have to do there?', 'Is it bigger than our school?', 'Will you go there this year?', 'What do you need there?'],
@@ -53,6 +53,7 @@ export function Spyfall({ ctx }: { ctx: GameCtx }) {
       <div className="u-row"><label className="u-sel">Players <select value={np} onChange={e => { setNp(+e.target.value); fresh(+e.target.value); }}>{[3, 4, 5, 6, 7, 8].map(n => <option key={n}>{n}</option>)}</select></label><button className="u-btn" onClick={() => fresh()}>🔄 New game</button></div>
       {phase === 'peek' && <>
         <div className="al-teams">{Array.from({ length: np }, (_, i) => <button key={i} className={'al-team' + (seen[i] ? ' out' : '')} onClick={() => look(i)}><b>Player {i + 1}</b><span>{peek === i ? (i === game.spy ? '🕵️ YOU ARE THE SPY!' : `${game.place[1]} ${game.place[0]}`) : seen[i] ? '✓ seen' : '👀 tap to peek'}</span></button>)}</div>
+        {peek < 0 && Object.keys(seen).length > 0 && Object.keys(seen).length < np && <p className="u-center la-q">🙈 Card hidden. Pass the tablet to the next player. 次の人にわたしてね。</p>}
         <div className="u-row"><button className="u-btn u-main u-big-btn" disabled={Object.keys(seen).length < np} onClick={() => { setPhase('ask'); T.start(L <= 0 ? 240 : 300, () => setPhase('vote')); }}>▶ Everyone has peeked: start!</button></div></>}
       {phase === 'ask' && <div className="la-layer"><p className="la-q">⏱️ {mmss(T.left)}</p><p className="u-center">Take turns: ask anyone one question. 💡</p><div className="la-chips">{(SPY_Q[L] || SPY_Q[0]).map(q => <button key={q} className="u-chip" onClick={() => say(q)}>{q}</button>)}</div><div className="u-row"><button className="u-btn u-main" onClick={() => { T.stop(); setPhase('vote'); }}>🗳️ Vote now</button></div></div>}
       {(phase === 'ask' || phase === 'vote' || phase === 'end') && <><h3 className="u-center">Possible {noun}s (for the spy)</h3><div className="la-grid">{deck.map(([w, p]) => <div key={w} className={'la-opt' + (phase === 'end' && w === game.place[0] ? ' hit' : '')}><VocabularyEmoji word={w} p={p} className="la-pic" /><span>{w}</span></div>)}</div></>}
@@ -67,7 +68,7 @@ export function Spyfall({ ctx }: { ctx: GameCtx }) {
 /* =====================================================================
    2. 😮 SAY IT LIKE…! (from “The Game of Saying Huh”): same words, secret feeling
    ===================================================================== */
-const FEEL: [string, string, string][] = [['A', '😠', 'angry'], ['B', '😲', 'surprised'], ['C', '😢', 'sad'], ['D', '😴', 'sleepy'], ['E', '😍', 'in love'], ['F', '😨', 'scared'], ['G', '😆', 'very happy'], ['H', '🙄', 'bored']];
+const FEEL: [string, string, string][] = [['A', '😠', 'angry'], ['B', '😲', 'surprised'], ['C', '😢', 'sad'], ['D', '😴', 'sleepy'], ['E', '🤩', 'excited'], ['F', '😨', 'scared'], ['G', '😆', 'very happy'], ['H', '🙄', 'bored']];
 const LINES: Record<number, string[]> = { [-1]: ['Hello!', 'Really?', 'Thank you.', 'Oh!', 'Yes!'], 0: ['Really?', 'Nice to meet you.', 'I see.', 'Thank you.', 'Me, too!'], 1: ['Really?', 'Oh, I see.', 'That’s nice.', 'What?', 'Is that so?'], 2: ['Really?', 'Are you sure?', 'I’m going to go home.', 'That’s amazing.', 'You have to do it.'], 3: ['Really?', 'I have never seen it.', 'If I were you…', 'I wish I could.', 'You did it!'] };
 export function SayItLike({ ctx }: { ctx: GameCtx }) {
   const L = lvl(ctx);
@@ -94,6 +95,8 @@ export function SayItLike({ ctx }: { ctx: GameCtx }) {
    ===================================================================== */
 const FURN: [string, string][] = [['bed', '🛏️'], ['desk', '🪑'], ['box', '📦'], ['sofa', '🛋️'], ['piano', '🎹'], ['bag', '🎒'], ['tree', '🌳'], ['car', '🚗'], ['cup', '☕']];
 const PREP = ['in', 'on', 'under', 'by'];
+/** "No" in the question's own tense (Dec 8 2026: "Was Mewo hiding…?" got "No, Mewo isn’t there.") */
+export const mewoNo = (L: number) => (L <= 0 ? 'No, it isn’t.' : L === 1 ? 'No, Mewo isn’t.' : L === 2 ? 'No, Mewo wasn’t.' : 'No, Mewo hasn’t.');
 export function WheresMewo({ ctx }: { ctx: GameCtx }) {
   const L = lvl(ctx);
   const [room, setRoom] = useState(() => shuffle(FURN).slice(0, 6)); const [hide, setHide] = useState<[number, string] | null>(null); const [hiding, setHiding] = useState(true); const [tried, setTried] = useState<Record<string, boolean>>({}); const [found, setFound] = useState(false); const [n, setN] = useState(2); const [team, setTeam] = useState(0); const [pts, setPts] = useState([0, 0, 0, 0]); const [rounds, setRounds] = useState(0);
@@ -101,14 +104,14 @@ export function WheresMewo({ ctx }: { ctx: GameCtx }) {
   const ask = (i: number, p: string) => {
     if (hiding || found || tried[i + p]) return; const hit = hide && hide[0] === i && hide[1] === p; say(q(room[i][0], p));
     setTried(t => ({ ...t, [i + p]: true }));
-    setTimeout(() => { if (hit) { setFound(true); setPts(s => s.map((v, k) => (k === team ? v + Math.max(1, 6 - Object.keys(tried).length) : v))); sfx.win(); say(L <= 0 ? 'Yes, it is!' : 'Yes! You found Mewo!'); } else { sfx.bad(); say(L <= 0 ? 'No, it isn’t.' : 'No, Mewo isn’t there.'); setTeam(t => (t + 1) % n); } }, 900);
+    setTimeout(() => { if (hit) { setFound(true); setPts(s => s.map((v, k) => (k === team ? v + Math.max(1, 6 - Object.keys(tried).length) : v))); sfx.win(); say(L <= 0 ? 'Yes, it is!' : 'Yes! You found Mewo!'); } else { sfx.bad(); say(mewoNo(L)); setTeam(t => (t + 1) % n); } }, 900);
   };
   const reset = () => { setRoom(shuffle(FURN).slice(0, 6)); setHide(null); setHiding(true); setTried({}); setFound(false); setRounds(r => r + 1); };
   return (
     <div className="u-sent act-wrap">
       <Plan title="Where’s Mewo?" plan={{ goals: ['One student secretly hides Mewo the cat (in / on / under / by something). Teams ask questions to find it.', 'Real questions with prepositions; the answer is hidden information.'], tips: ['The hider taps a spot while the class looks away, then presses “Hidden!”.', 'Teams take turns: one question each. Fewer questions = more points.', 'The hider answers aloud: “No, it isn’t.” / “Yes, it is!”', L >= 1 ? 'JHS frames add grammar: “Is Mewo sleeping under the bed?”, “Was Mewo hiding…?”' : 'ES: “Where is Mewo? Is it on the desk?”', 'Ideas: ALTopedia “Prepositions with Mewo”, “Where are the Pokemon?!” and “Find Mr. Alien!” (ES top 25).'], steps: [['Hide', '20 s', 'The hider chooses a place.'], ['Ask', '3 min', 'Teams ask in turns. Tap the spot asked.'], ['Found!', '20 s', 'The finder says the full sentence: “Mewo is under the piano!”']] }} />
       <Criteria purpose="Find Mewo first." gap="Only the hider knows where Mewo is." build="Teams choose their questions; the hider chooses the hiding place and answers." />
-      <Dialogue lines={[['A', L <= 0 ? 'Where is Mewo?' : 'Where is Mewo hiding?'], ['B', q('bed', 'under')], ['A', L <= 0 ? 'No, it isn’t.' : 'No, Mewo isn’t there.'], ['B', q('box', 'in')], ['A', 'Yes! You found Mewo!']]} />
+      <Dialogue lines={[['A', L <= 0 ? 'Where is Mewo?' : 'Where is Mewo hiding?'], ['B', q('bed', 'under')], ['A', mewoNo(L)], ['B', q('box', 'in')], ['A', 'Yes! You found Mewo!']]} />
       <div className="u-row"><label className="u-sel">Teams <select value={n} onChange={e => setN(+e.target.value)}>{[2, 3, 4].map(x => <option key={x}>{x}</option>)}</select></label>{pts.slice(0, n).map((v, i) => <span key={i} className={'u-pill' + (i === team && !hiding ? ' on' : '')}>Team {i + 1}: {v}</span>)}</div>
       <p className="la-q">{hiding ? (hide ? '🐱 Hidden spot chosen. Press “Hidden!”' : '🙈 Hider: tap a spot for Mewo (others look away!)') : found ? '🎉 Found Mewo!' : `Team ${team + 1}: ask a question!`}</p>
       <div className="mw-room">{room.map(([o, e], i) => <div key={o} className="mw-obj"><span className="mw-e">{e}</span><b>{o}</b><div className="mw-preps">{PREP.map(p => { const k = i + p; const isHide = hide && hide[0] === i && hide[1] === p; return <button key={p} className={'u-chip' + (tried[k] ? (isHide ? ' on' : ' crossed') : '') + (hiding && isHide ? ' on' : '')} onClick={() => (hiding ? setHide([i, p]) : ask(i, p))}>{p}{(found || (hiding && hide)) && isHide ? ' 🐱' : ''}</button>; })}</div></div>)}</div>
@@ -126,10 +129,10 @@ function makeFriend(L: number) {
   const b = rand(PARTS.body), e = rand(PARTS.eyes), h = rand(PARTS.hair), l = rand(PARTS.legs), hat = rand(PARTS.hat), ho = rand(PARTS.hold), c = rand(PARTS.can);
   const nm = rand(['Popo', 'Kiki', 'Zubu', 'Mimi', 'Gongo', 'Lulu']);
   const lines = L <= -1 ? [`This is ${nm}. ${nm} is ${art(b[0])}.`, `${nm} has ${e} ${e === 1 ? 'eye' : 'eyes'}.`, h === 'no' ? `${nm} has no hair.` : `${nm} has ${h} hair.`, `${nm} has ${l} legs.`, `${nm} has ${ho[0]}.`]
-    : L <= 0 ? [`My dream friend is ${art(b[0])}. Her name is ${nm}.`, `She has ${e} ${e === 1 ? 'eye' : 'eyes'} and ${l} legs.`, h === 'no' ? 'She has no hair.' : `She has ${h} hair.`, `She is wearing ${hat[0]}.`, `She has ${ho[0]}. She can ${c} well.`]
+    : L <= 0 ? [`My dream friend is ${art(b[0])}. Her name is ${nm}.`, `She has ${e} ${e === 1 ? 'eye' : 'eyes'} and ${l} legs.`, h === 'no' ? 'She has no hair.' : `She has ${h} hair.`, `She has ${hat[0]} on her head.`, `She has ${ho[0]}. She can ${c} well.`]
       : L === 1 ? [`${nm} is ${art(b[0])}.`, `He has ${e} ${e === 1 ? 'eye' : 'eyes'} and ${l} legs.`, h === 'no' ? 'He doesn’t have any hair.' : `His hair is ${h}.`, `He is wearing ${hat[0]} and holding ${ho[0]}.`, `He can ${c}, but he can’t write.`]
         : L === 2 ? [`${nm} is ${art(b[0])}.`, `He has ${e} ${e === 1 ? 'eye' : 'eyes'}. His legs are longer than his arms.`, h === 'no' ? 'He doesn’t have hair.' : `His hair is ${h} and very long.`, `He is wearing ${hat[0]}. He is going to play with ${ho[0]}.`, `He likes ${c === 'cook' ? 'cooking' : c + 'ing'}.`]
-          : [`${nm} is ${art(b[0])} who has ${e} ${e === 1 ? 'eye' : 'eyes'}.`, `The legs which ${nm} has are very short. There are ${l} of them.`, h === 'no' ? `${nm} has never had hair.` : `${nm} has had ${h} hair since birth.`, `${nm} is wearing ${hat[0].replace('a big hat', 'a hat')} that is too small.`, `If ${nm} could, ${nm} would ${c} all day with ${ho[0]}.`];
+          : [`${nm} is ${art(b[0])} who has ${e} ${e === 1 ? 'eye' : 'eyes'}.`, `${nm} is a creature whose ${l} legs are very short.`, h === 'no' ? `${nm} has never had any hair.` : `${nm} has had ${h} hair since ${nm} was a baby.`, `${nm} is wearing ${hat[0].replace('a big hat', 'a hat')} that is too small.`, `If ${nm} could, ${nm} would ${c} all day with ${ho[0]}.`];
   return { b, e, h, l, hat, ho, nm, lines };
 }
 export function DreamFriend({ ctx }: { ctx: GameCtx }) {
@@ -155,7 +158,7 @@ export function DreamFriend({ ctx }: { ctx: GameCtx }) {
 /* =====================================================================
    5. 🔍 ZOOM DETECTIVE (from “MRI Quiz”): super zoom → yes/no questions zoom it out
    ===================================================================== */
-const ZQ: Record<number, string[]> = { [-1]: ['Is it an animal?', 'Is it food?', 'Is it red?', 'Is it big?', 'Do you like it?'], 0: ['Is it an animal?', 'Can you eat it?', 'Is it in our classroom?', 'Is it bigger than a cat?', 'Can it fly?', 'Do you use it every day?'], 1: ['Is it an animal?', 'Can you eat it?', 'Do you have one at home?', 'Can it move?', 'Do people use it at school?', 'Is it soft?'], 2: ['Is it bigger than a dog?', 'Is it used for cooking?', 'Is it made of metal?', 'Can you find it in a park?', 'Is it more expensive than a book?'], 3: ['Is it something people have used for a long time?', 'Is it something that can move?', 'Have you ever touched one?', 'Is it something which you can eat?', 'Would you want one as a present?'] };
+const ZQ: Record<number, string[]> = { [-1]: ['Is it an animal?', 'Is it food?', 'Is it red?', 'Is it big?', 'Do you like it?'], 0: ['Is it an animal?', 'Can you eat it?', 'Is it in our classroom?', 'Is it big?', 'Can it fly?', 'Do you use it every day?'], 1: ['Is it an animal?', 'Can you eat it?', 'Do you have one at home?', 'Can it move?', 'Do people use it at school?', 'Is it soft?'], 2: ['Is it bigger than a dog?', 'Is it used for cooking?', 'Is it made of metal?', 'Can you find it in a park?', 'Is it more expensive than a book?'], 3: ['Is it something people have used for a long time?', 'Is it something that can move?', 'Have you ever touched one?', 'Is it something which you can eat?', 'Would you want one as a present?'] };
 export function ZoomDetective({ ctx }: { ctx: GameCtx }) {
   const L = lvl(ctx); const words = useMemo(() => picWords(ctx).filter(i => !/family|people|person|body|job/i.test(i.group)), [ctx]);
   const bank = words.length >= 4 ? words : ([['umbrella', '☂️'], ['pineapple', '🍍'], ['octopus', '🐙'], ['bicycle', '🚲'], ['guitar', '🎸'], ['penguin', '🐧']].map(([w, p]) => ({ w, p, j: '', group: 'Things' })) as Item[]);

@@ -38,3 +38,10 @@ voice-lines-*.tsv
 # Netlify build output
 .netlify
 __pycache__/
+
+# voice-onnx: big model files and the copied notebook helper stay local
+scripts/voice-onnx/*.onnx
+scripts/voice-onnx/*.bin
+scripts/voice-onnx/voicepack_maker.py
+scripts/voice-onnx/sherpa-onnx-whisper-*/
+scripts/voice-onnx/__pycache__/

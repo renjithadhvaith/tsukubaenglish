@@ -26,6 +26,11 @@ function keyLines(ctx: GameCtx) {
   return { sents: uniq([...sents, ...ctx.sents]), pairs };
 }
 const words = (pool: Item[]) => pool.filter(p => /^[A-Za-z][A-Za-z ’'.-]{0,22}$/.test(p.w));
+/* Dec 8 2026: words you can't count ("How many waters?", "I like dog.") */
+export const UNCOUNTABLE = /^(rice|soup|juice|milk|tea|green tea|coffee|water|mineral water|soda|bread|curry|curry and rice|spaghetti|salad|steak|chocolate|ice cream|shaved ice|popcorn|pudding|fried chicken|fried noodles|ramen|soba|udon|sushi|tempura|natto|tofu|cheese|meat|fish|beef|pork|chicken|grilled eel|grilled fish|beef bowl|breakfast|lunch|dinner|money|paper|homework|music|art|math|science|English|Japanese|P\.E\.|rain|snow)$/i;
+const plural1 = (w: string) => (/(s|sh|ch|x)$/.test(w) ? w + 'es' : /[^aeiou]y$/.test(w) ? w.slice(0, -1) + 'ies' : /(sheep|deer|fish)$/.test(w) ? w : w + 's');
+/** "I like ___." — dogs / apples, but soccer / music / curry / Mondays */
+export const likeForm = (it: Item) => /animal|fruit|vegetable|bug|insect|sea|vehicle|instrument|stationery|things|toy|flower/i.test(it.group || '') && !UNCOUNTABLE.test(it.w) && !/\s/.test(it.w) ? plural1(it.w) : /^days?$/i.test(it.group || '') ? it.w + 's' : it.w;
 function Pic({ p, w, big }: { p: string; w?: string; big?: boolean }) {
   if (!p) return null;
   if (p[0] === '#') return <span className="u-swatch" style={{ background: p, width: big ? '6rem' : '2rem', height: big ? '6rem' : '2rem' }} aria-hidden="true" />;
@@ -112,10 +117,7 @@ export function Dialogue({ lines }: { lines: [string, string][] }) {
 }
 const REACT = ['Oh, nice!', 'Really?', 'Me too!', 'Cool!', 'Oh no!', 'That’s great!', 'I see.'];
 function Reactions() { return <div className="la-chips">{REACT.map(r => <button key={r} className="u-chip" onClick={() => say(r)}>{r}</button>)}</div>; }
-const BEST: Record<string, string[]> = {
-  'g3/u3': ['flashcount', 'secretnum'], 'g3/u4': ['reveal', 'spectrum'], 'g3/u5': ['builder', 'spectrum'], 'g4/u2': ['reveal', 'spectrum'], 'g4/u3': ['reveal', 'spectrum'], 'g4/u4': ['builder', 'speedtalk'],
-  'g5/u3': ['speedtalk', 'spectrum'], 'g5/u2': ['secretnum', 'speedtalk'], 'g6/u2': ['spectrum', 'builder'], 'g6/u3': ['builder', 'speedtalk'], 'g6/u7': ['builder', 'speedtalk'], 'g6/u8': ['builder', 'spectrum'],
-};
+import { BEST } from './actfit';
 function Best({ ctx, id }: { ctx: GameCtx; id: string }) { return (BEST[unitKey(ctx)] || []).includes(id) ? <p className="la-best">⭐ Recommended for this unit</p> : null; }
 
 /* =====================================================================
@@ -150,7 +152,7 @@ export function MysteryReveal({ ctx }: { ctx: GameCtx }) {
           <h3>🧠 Now you: react and decide! 自分の言葉で！</h3>
           <Reactions />
           {next ? <><p className="u-muted">Invite a friend: (they answer “Yes, let’s!” or “Sorry.”)</p><div className="la-chips">{next.map(x => <button key={x} className="u-chip" onClick={() => say(x)}>{x}</button>)}</div><div className="la-chips"><button className="u-chip" onClick={() => say('Yes, let’s!')}>✅ Yes, let’s!</button><button className="u-chip" onClick={() => say('Sorry.')}>🙏 Sorry.</button></div></>
-            : <div className="la-chips">{[`I like ${hid.w}.`, `I don’t like ${hid.w}.`, ...fr.slice(0, 2).map(f => f.text.replace(/___\([^)]*\)/g, '___'))].map(x => <button key={x} className="u-chip" onClick={() => say(x.replace('___', '…'))}>{x}</button>)}</div>}
+            : <div className="la-chips">{[`I like ${likeForm(hid)}.`, `I don’t like ${likeForm(hid)}.`, ...fr.slice(0, 2).map(f => f.text.replace(/___\([^)]*\)/g, '___'))].map(x => <button key={x} className="u-chip" onClick={() => say(x.replace('___', '…'))}>{x}</button>)}</div>}
         </div>
       )}
       <div className="u-row"><button className="u-btn" disabled={!n} onClick={() => ctx.finish(Math.min(n, 5), 5, { title: n + ' mysteries solved!' })}>Finish</button></div>
@@ -169,7 +171,7 @@ export function SecretSentence({ ctx }: { ctx: GameCtx }) {
   const blanks = f.parts.map((p, i) => (p.blank ? i : -1)).filter(i => i >= 0);
   const ready = blanks.every(i => pick[i]); const sent = fill(f, pick);
   const reset = (k = fi) => { setFi(k); setPick({}); setHidden(false); setCrossed({}); setAsks(0); setFound(false); };
-  const qGuess = (o: string) => { const s = f.text.replace(/___\([^)]*\)/g, '___'); if (/^I can/.test(s)) return `Can you ${o}?`; if (/^I went/.test(s)) return `Did you go to ${o}?`; if (/^I (ate|played|enjoyed|saw)/.test(s)) return `Did you ${s.split(' ')[1].replace('ate', 'eat').replace('played', 'play').replace('enjoyed', 'enjoy').replace('saw', 'see')} ${o}?`; if (/^I (always|usually|sometimes|never)/.test(o)) return `Do you ${o} …?`; if (/^I like/.test(s)) return `Do you like ${o}?`; if (/^I want/.test(s)) return `Do you want ${o}?`; return `Is it “${o}”?`; };
+  const qGuess = (o: string) => { const s = f.text.replace(/___\([^)]*\)/g, '___'); if (/^I can/.test(s)) return `Can you ${o}?`; if (/^I went/.test(s)) return `Did you go to ${o}?`; if (/^I (ate|played|enjoyed|saw)/.test(s)) return `Did you ${s.split(' ')[1].replace('ate', 'eat').replace('played', 'play').replace('enjoyed', 'enjoy').replace('saw', 'see')} ${o}?`; if (/^(always|usually|sometimes|never)$/.test(o)) return `Do you ${o} …?`; if (/^I like/.test(s)) return `Do you like ${o}?`; const wt = s.match(/^I want (to [a-z]+(?: to)?) ___/); if (wt) return `Do you want ${wt[1]} ${o}?`; if (/^I want ___/.test(s)) return `Do you want ${o}?`; return `Is it “${o}”?`; };
   return (
     <div className="u-sent act-wrap">
       <Plan title="Secret Sentence" plan={{ goals: ['One student builds a TRUE sentence about themselves; classmates ask questions to discover it.', 'Many real questions with the unit pattern, each with a reason (to find the secret).'], tips: ['The builder must choose what is true for them. That is the construction.', 'Class closes eyes while the builder taps. Then press 🙈 Hide.', 'Count the questions: fewer questions = better detectives.', 'Pairs version: on paper, the partner asks; no cutting needed.'], steps: [['Model', '2 min', 'ALT builds a sentence secretly, T1 asks questions to find it.'], ['Build', '1 min', 'A student taps their true choices while the class closes eyes.'], ['Ask', '4 min', 'Classmates ask Yes/No questions. Tap an option to cross it out after a “No”.'], ['Reveal', '1 min', 'Reveal and the builder says the full sentence + one more detail.'], ['Rotate', '5 min', 'Next builder.']] }} />
@@ -202,14 +204,20 @@ export function SecretSentence({ ctx }: { ctx: GameCtx }) {
    ===================================================================== */
 const SCALES: Record<string, string[]> = { freq: ['Never', 'Sometimes', 'Usually', 'Always'], like: ['😍 Love it', '🙂 Like it', '😐 So-so', '🙅 Don’t like'], yn: ['Yes', 'No'], inv: ['✅ Yes, let’s!', '🙏 Sorry.'], can: ['Yes, I can.', 'A little.', 'No, I can’t.'] };
 export function ClassSpectrum({ ctx }: { ctx: GameCtx }) {
-  const frames = useMemo(() => framesOf(ctx), [ctx]); const pool = useMemo(() => words(ctx.pool).slice(0, 24), [ctx]);
+  const frames = useMemo(() => framesOf(ctx), [ctx]); const all = useMemo(() => words(ctx.pool), [ctx]);
   const key = unitKey(ctx);
   const auto = /g6\/u2/.test(key) || frames.some(f => /usually|always/.test(f.text)) ? 'freq' : /can/i.test(frames.map(f => f.text).join(' ')) ? 'can' : /g4\/u2/.test(key) ? 'inv' : 'like';
-  const [scale, setScale] = useState(auto); const [topic, setTopic] = useState(pool[0]?.w || 'English'); const [counts, setCounts] = useState<number[]>([]); const [hist, setHist] = useState<string[]>([]);
+  const [scale, setScale] = useState(auto);
+  /* Dec 8 2026: only topics that make a real sentence on this scale */
+  const ACT = /action|fun and play|sports?$|daily|routine|activit/i;
+  const fits = (k: string) => all.filter(i => k === 'like' || k === 'yn' ? !/greeting|expression|number|adverb|size|time/i.test(i.group) : ACT.test(i.group) && !/ing$/.test(i.w));
+  const verb = (i: Item) => (/sports?$/i.test(i.group) ? 'play ' + i.w : i.w);
+  const pool = useMemo(() => { const f = fits(scale); return (f.length >= 2 ? f : fits('like')).slice(0, 24).map(i => ({ ...i, w: scale === 'like' || scale === 'yn' ? likeForm(i) : verb(i) })); }, [scale, all]); // eslint-disable-line react-hooks/exhaustive-deps
+  const [topic, setTopic] = useState(''); const topicNow = pool.some(p => p.w === topic) ? topic : pool[0]?.w || 'English'; const [counts, setCounts] = useState<number[]>([]); const [hist, setHist] = useState<string[]>([]);
   const S = SCALES[scale];
-  const statement = scale === 'freq' ? `I ___ ${topic}.` : scale === 'can' ? `Can you ${topic}?` : scale === 'inv' ? `Let’s ${topic}!` : `Do you like ${topic}?`;
+  const statement = scale === 'freq' ? `I ___ ${topicNow}.` : scale === 'can' ? `Can you ${topicNow}?` : scale === 'inv' ? `Let’s ${topicNow}!` : `Do you like ${topicNow}?`;
   const total = counts.reduce((a, b) => a + (b || 0), 0); const topI = counts.indexOf(Math.max(...S.map((_, i) => counts[i] || 0)));
-  const summary = total ? (scale === 'freq' ? `Most of the class ${S[topI].toLowerCase()} ${topic}.` : `The most popular answer is “${S[topI]}” (${counts[topI] || 0} of ${total}).`) : '';
+  const summary = total ? (scale === 'freq' ? `Most of the class ${S[topI].toLowerCase()} ${topicNow}.` : `The most popular answer is “${S[topI]}” (${counts[topI] || 0} of ${total}).`) : '';
   const tap = (i: number) => { const c = S.map((_, k) => counts[k] || 0); c[i]++; setCounts(c); sfx.coin(); };
   return (
     <div className="u-sent act-wrap">
@@ -217,7 +225,7 @@ export function ClassSpectrum({ ctx }: { ctx: GameCtx }) {
       <Best ctx={ctx} id="spectrum" />
       <Criteria purpose="Answer the real question: where does our class stand?" gap="Nobody knows each classmate’s true answer before the count." build="Every student gives their own true answer, and then a reason or reaction." />
       <div className="la-chips">{Object.keys(SCALES).map(k => <button key={k} className={'u-chip' + (k === scale ? ' on' : '')} onClick={() => { setScale(k); setCounts([]); }}>{SCALES[k].join(' / ')}</button>)}</div>
-      <label className="u-sel">Topic <select value={topic} onChange={e => { if (total) setHist(h => [`${statement} → ${summary}`, ...h].slice(0, 4)); setTopic(e.target.value); setCounts([]); }}>{pool.map(p => <option key={p.w}>{p.w}</option>)}</select></label>
+      <label className="u-sel">Topic <select value={topicNow} onChange={e => { if (total) setHist(h => [`${statement} → ${summary}`, ...h].slice(0, 4)); setTopic(e.target.value); setCounts([]); }}>{pool.map(p => <option key={p.w}>{p.w}</option>)}</select></label>
       <p className="la-q">{statement} <button className="u-btn" onClick={() => say(statement.replace('___', 'usually'))}>🔊</button></p>
       <div className="la-spec">{S.map((s, i) => <button key={s} className="la-specbtn" onClick={() => tap(i)}><b>{s}</b><i style={{ height: (total ? ((counts[i] || 0) / total) * 100 : 0) + '%' }} /><span>{counts[i] || 0}</span></button>)}</div>
       {total > 0 && <div className="la-layer"><p className="act-report">{summary}</p><p>🗣️ Find someone from a different place on the line and ask: <b>“Why?”</b> / <b>“Really? Me too!”</b></p><div className="u-row"><button className="u-btn" onClick={() => say(summary)}>🔊 Read it</button><button className="u-btn" onClick={() => setCounts([])}>Reset</button></div></div>}
@@ -236,7 +244,7 @@ export function SpeedTalk({ ctx }: { ctx: GameCtx }) {
   const t = useRef<any>(null);
   useEffect(() => () => clearInterval(t.current), []);
   const start = () => {
-    const nx = qs.length > 1 ? shuffle(qs.map((_, i) => i).filter(i => i !== cur))[0] : 0; setCur(nx); setLeft(secs); setRun(true); setSw(false); say(qs[nx].replace(/___/g, 'something'));
+    const nx = qs.length > 1 ? shuffle(qs.map((_, i) => i).filter(i => i !== cur))[0] : 0; setCur(nx); setLeft(secs); setRun(true); setSw(false); say(qs[nx].replace(/\s*___\s*/g, '… '));
     clearInterval(t.current); t.current = setInterval(() => setLeft(l => { if (l <= 1) { clearInterval(t.current); setRun(false); setSw(true); setRounds(r => r + 1); sfx.boom(); say('Switch partners!'); return 0; } if (l <= 4) sfx.tick(); return l - 1; }), 1000);
   };
   return (
@@ -258,7 +266,7 @@ const COUNT_BANK: Item[] = [['apple', '🍎'], ['ball', '⚽'], ['cat', '🐱'],
    5. ⚡ Flash Count: brief flash → "How many?" from memory → decision: enough?
    ===================================================================== */
 export function FlashCount({ ctx }: { ctx: GameCtx }) {
-  const things = useMemo(() => { const t = ctx.pool.filter(i => isEmoji(i.p) && /^[a-z][a-z ]+$/i.test(i.w) && !/number|greeting|expression|feeling|color|weather|day|action|sport|place|town/i.test(i.group)).slice(0, 20); return t.length >= 2 ? t : COUNT_BANK; }, [ctx]);
+  const things = useMemo(() => { const t = ctx.pool.filter(i => isEmoji(i.p) && /^[a-z][a-z ]+$/i.test(i.w) && !/number|greeting|expression|feeling|color|weather|day|action|sport|place|town/i.test(i.group) && !UNCOUNTABLE.test(i.w)).slice(0, 20); return t.length >= 2 ? t : COUNT_BANK; }, [ctx]);
   const max = ctx.grade <= 3 ? 12 : 20;
   const [it, setIt] = useState<Item | null>(null); const [n, setN] = useState(0); const [phase, setPhase] = useState<'ready' | 'flash' | 'answer' | 'count' | 'decide'>('ready'); const [ans, setAns] = useState<number[]>([0, 0]); const [score, setScore] = useState([0, 0]); const [k, setK] = useState(-1); const [need, setNeed] = useState(0); const [rounds, setRounds] = useState(0);
   const timers = useRef<any[]>([]); useEffect(() => () => timers.current.forEach(clearTimeout), []);
@@ -285,7 +293,7 @@ export function FlashCount({ ctx }: { ctx: GameCtx }) {
       )}
       {phase === 'decide' && it && (
         <div className="la-layer"><p className="act-report">{n} {plural(it.w, n)}! {ans.map((a, t) => (a === n ? (t ? '🔵 B got it! ' : '🔴 A got it! ') : '')).join('')}</p>
-          <p className="la-q">We need {need} {plural(it.w, need)} for the party. Enough?</p>
+          <p className="la-q">We need {need} {plural(it.w, need)} for the party. Enough?</p>{ctx.grade <= 4 && <p className="u-center u-small" lang="ja">パーティーに {need} こいるよ。たりるかな？</p>}
           <div className="la-chips"><button className="u-chip" onClick={() => say(n >= need ? 'Yes! It’s enough!' : 'Oh no! Not enough!')}>✅ Enough!</button><button className="u-chip" onClick={() => say(n >= need ? 'Yes! It’s enough!' : 'Oh no! Not enough!')}>❌ Not enough!</button></div>
           <p className="u-small">Answer: {n >= need ? `Enough! (${n} is more than ${need})` : `Not enough! We need ${need - n} more.`} Then react: “Hooray!” / “Let’s buy more!”</p>
           <div className="u-row"><button className="u-btn u-main" onClick={go}>⚡ Next flash</button></div></div>
@@ -298,6 +306,8 @@ export function FlashCount({ ctx }: { ctx: GameCtx }) {
 /* =====================================================================
    6. 🔢 Secret Number: hide a number → higher / lower → personal meaning
    ===================================================================== */
+/** 1st, 2nd, 3rd, 4th … 11th, 12th, 13th … 21st, 22nd */
+export const ordinal = (n: number) => n + (n % 100 >= 11 && n % 100 <= 13 ? 'th' : ['th', 'st', 'nd', 'rd'][n % 10] || 'th');
 export function SecretNumber({ ctx }: { ctx: GameCtx }) {
   const max = ctx.grade <= 4 ? 20 : 100;
   const [secret, setSecret] = useState(0); const [typing, setTyping] = useState(''); const [hist, setHist] = useState<{ g: number; r: string }[]>([]); const [guess, setGuess] = useState(''); const [won, setWon] = useState(false); const [rounds, setRounds] = useState(0);
@@ -321,7 +331,7 @@ export function SecretNumber({ ctx }: { ctx: GameCtx }) {
       ) : (
         <div className="la-layer"><p className="act-report">🎉 It’s {secret}! Found in {hist.length} {hist.length === 1 ? 'guess' : 'guesses'}.</p>
           <h3>🧠 Chooser: why is {secret} special to you?</h3>
-          <div className="la-chips">{[`My lucky number is ${secret}.`, `My birthday is on the ${secret}th.`, `There are ${secret} people in my family.`, `My shirt number is ${secret}.`, `I am ${secret} years old.`].map(s => <button key={s} className="u-chip" onClick={() => say(s)}>{s}</button>)}</div>
+          <div className="la-chips">{[`My lucky number is ${secret}.`, ...(secret <= 31 ? [`My birthday is on the ${ordinal(secret)}.`] : []), ...(secret >= 2 && secret <= 12 ? [`There are ${secret} people in my family.`] : []), ...(secret <= 99 ? [`My shirt number is ${secret}.`] : []), ...(secret >= 8 && secret <= 15 ? [`I am ${secret} years old.`] : [`My favorite number is ${secret}.`])].map(s => <button key={s} className="u-chip" onClick={() => say(s)}>{s}</button>)}</div>
           <p className="u-small">Class reacts: “Really? Nice!” / “Me too!”</p>
           <div className="u-row"><button className="u-btn u-main" onClick={reset}>Next chooser</button></div></div>
       )}

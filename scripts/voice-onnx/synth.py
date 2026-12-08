@@ -1,5 +1,5 @@
 import re, numpy as np, sys
-sys.path.insert(0, '/home/claude/kok')
+sys.path.insert(0, __import__("os").path.dirname(__import__("os").path.abspath(__file__)))
 import voicepack_maker as vm
 from misaki import en, espeak
 from kokoro_onnx import Kokoro

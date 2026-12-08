@@ -120,6 +120,8 @@ html body{ background:var(--u-paper)!important; color:var(--u-ink); margin:0; }
 .u-gmeta .u-pill{ background:var(--u-soft); color:var(--u-ink); font-family:var(--u-emoji); }
 .u-gstars{ color:var(--u-gold); font-size:1.05rem; letter-spacing:1px; } .u-gstars i{ color:var(--u-soft); font-style:normal; }
 .u-new{ position:absolute; right:-.5rem; top:-.6rem; background:#FF5C6C; color:#fff; border:3px solid var(--u-line); border-radius:10px; padding:0 .45rem; font-family:var(--u-display); font-size:.8rem; transform:rotate(6deg); }
+.u-new.u-pick{ left:-.5rem; right:auto; background:#FFC83D; color:#3a2a00; transform:rotate(-4deg); }
+.u-new.u-offgrade{ left:-.5rem; right:auto; background:#8a8fa3; transform:rotate(-4deg); }
 
 /* lock */
 .u-lock{ max-width:30rem; margin:1.5rem auto; text-align:center; }

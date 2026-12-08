@@ -11,6 +11,7 @@ import { say } from '../lib/speech';
 import { dailyDoneToday, streakNow, isNewGame } from '../lib/rewards';
 import { GAME_META, TABS, useNeedsReady, loadNeeds } from '../games/meta';
 import type { Tab } from '../games/meta';
+import { fitsGrade, recommendActs, BEST } from '../games/actfit'; /* 🎯 Activities grade fit + ⭐ picks (8 Dec 2026) */
 import { sectionVisible, sectionTimer } from '../lib/sections';
 import { partbVisible, usePartBFlags } from '../lib/partbVis';
 import { setStudentPreview, useStudentPreview, visibleTo } from '../lib/view';
@@ -259,6 +260,9 @@ export function UnitPage({ gid, uid }: { gid: string; uid: string }) {
   const [allWords, setAllWords] = useState(false); /* "+N more" opens the full word list (11 Nov 2026: it was not a button) */
   const [card, setCard] = useState<number | null>(null); /* 🃏 tap a word: it opens as a big flashcard (13 Nov 2026) */
   const L = useLocks(); const pv = useStudentPreview();
+  const [actsAll, setActsAll] = useState<boolean>(() => !!store.get('actsAll', false));
+  const [keyS, setKeyS] = useState<string[]>([]);
+  useEffect(() => { let on = true; import('../data/keySentences').then(m => { if (!on) return; const mix = uid === 'mix'; setKeyS(mix ? Object.keys(m.KEY_SENTENCES).filter(k => k.startsWith(gid + '/')).flatMap(k => m.KEY_SENTENCES[k] || []) : m.KEY_SENTENCES[gid + '/' + uid] || []); }).catch(() => {}); return () => { on = false; }; }, [gid, uid]);
   usePartBFlags();
   const openTabs = TABS.filter(t => sectionVisible(L, gid, t, pv));
   const tab: string = openTabs.includes(tabPick as Tab) ? tabPick : (openTabs[0] ?? tabPick);
@@ -278,7 +282,13 @@ export function UnitPage({ gid, uid }: { gid: string; uid: string }) {
       setSetIdx(n);
     }
   };
-  const games = GAME_META.filter(g => g.tab === tab && partbVisible(g.id, L, pv) && !((g.id === 'shop' || JHS_ONLY.has(g.id) || HIDE_IF_UNUSED.has(g.id)) && (!needsOK || g.need(pool, R.sents, all))));
+  const games0 = GAME_META.filter(g => g.tab === tab && partbVisible(g.id, L, pv) && !((g.id === 'shop' || JHS_ONLY.has(g.id) || HIDE_IF_UNUSED.has(g.id)) && (!needsOK || g.need(pool, R.sents, all))));
+  /* 🎯 Activities: only the ones that fit this grade (teacher: Show all), the unit's ⭐ picks first */
+  const isActs = tab === 'Activities'; const grade = Number(R.G.grade) || 0;
+  const picks = isActs ? recommendActs(grade, [...keyS, ...R.sents].join('\n'), R.sets.map((x: any) => x.name), BEST[gid + '/' + uid] || []) : [];
+  const fitting = isActs ? games0.filter(g => fitsGrade(g.id, grade)) : games0;
+  const shownActs = isActs && actsAll && L.teacher && !pv ? games0 : fitting;
+  const games = isActs ? [...shownActs.filter(g => picks.includes(g.id)).sort((a, b) => picks.indexOf(a.id) - picks.indexOf(b.id)), ...shownActs.filter(g => !picks.includes(g.id))] : games0;
   return (
     <Gate ids={[gid, lockIdFor(gid, uid)]}>
       <PreviewBar />
@@ -309,6 +319,8 @@ export function UnitPage({ gid, uid }: { gid: string; uid: string }) {
           return (
             <button key={g.id} className="u-game" style={{ ['--c' as any]: gc(gid) }} onClick={() => go(key + '/' + g.id)}>
               {fresh && <span className="u-new">NEW</span>}
+              {picks.includes(g.id) && <span className="u-new u-pick" title="Best for this unit">⭐ Best for this unit</span>}
+              {isActs && !fitsGrade(g.id, grade) && <span className="u-new u-offgrade" title="Not for this grade">🔼 Above / below this grade</span>}
               <span className="u-ge" aria-hidden="true">{g.emoji}</span>
               <h3>{g.name}</h3><p>{g.desc}</p>
               <span className="u-gmeta"><span className="u-pill">{g.modes}</span><span className="u-gstars" aria-label={st + ' stars'}>{'★'.repeat(st)}<i>{'★'.repeat(3 - st)}</i></span></span>
@@ -316,6 +328,7 @@ export function UnitPage({ gid, uid }: { gid: string; uid: string }) {
           );
         })}
       </div>
+      {isActs && L.teacher && !pv && games0.length > fitting.length && <div className="u-row left u-gap"><button className="u-btn" onClick={() => { setActsAll(v => { store.set('actsAll', !v); return !v; }); }}>{actsAll ? '🎯 Show only activities for Grade ' + grade : '👀 Show all ' + games0.length + ' activities (' + (games0.length - fitting.length) + ' are for other grades)'}</button></div>}
       {!R.mix && <div className="u-row left u-gap"><button className="u-btn" onClick={() => setEdit(true)}>✎ Edit words</button>{R.edited && <span className="u-pill">Edited</span>}</div>}
       {edit && <Editor gid={gid} uid={uid} text={R.text} sents={R.sents} onClose={() => { setEdit(false); force(x => x + 1); }} />}
     </Gate>

@@ -46,6 +46,23 @@ describe('Clay Kitchen: Order Up!', () => {
     }
   });
 
+  it('says uncountable foods with a container (Dec 8 2026: never "a ramen" or "two milks")', () => {
+    const { orderSentence, checkTray } = loadOrderEngine();
+    const say = (id, qty, st = 2) => orderSentence([{ id, qty }], st);
+    expect(say('ramen', 1)).toBe('A bowl of ramen, please.');
+    expect(say('ramen', 2)).toBe('Two bowls of ramen, please.');
+    expect(say('curry', 1, 0)).toBe("I'd like a plate of curry, please.");
+    expect(say('milk', 3, 1)).toBe('Can I have three glasses of milk, please?');
+    expect(say('tea', 1)).toBe('A cup of tea, please.');
+    expect(say('cake', 2)).toBe('Two pieces of cake, please.');
+    expect(say('pizza', 1)).toBe('A pizza, please.');
+    expect(checkTray([{ id: 'ramen', qty: 1 }], ['ramen', 'ramen']).hint).toBe('Oops! Too many bowls of ramen. I said a bowl of ramen.');
+    expect(checkTray([{ id: 'pizza', qty: 1 }], ['pizza', 'hamburger']).hint).toBe("Hmm… I didn't order any hamburgers.");
+    expect(checkTray([{ id: 'pizza', qty: 1 }], ['pizza', 'milk']).hint).toBe("Hmm… I didn't order any milk.");
+    for (const id of ['ramen', 'curry', 'milk', 'tea', 'orange juice', 'cake'])
+      for (let q = 1; q <= 3; q++) for (let st = 0; st < 3; st++) expect(say(id, q, st)).not.toMatch(/\b(a|an|two|three) (ramen|curry|curries|milks?|teas?|orange juices?|cakes?)\b/i);
+  });
+
   it('order checker accepts right trays and rejects wrong counts or extra items', () => {
     const { checkTray, orderTotal, parseHubFoods } = loadOrderEngine();
 
@@ -61,7 +78,7 @@ describe('Clay Kitchen: Order Up!', () => {
     // Rejects wrong counts (too few or too many)
     const tooFew = checkTray([{ id: 'orange juice', qty: 2 }], ['orange juice']);
     expect(tooFew.ok).toBe(false);
-    expect(tooFew.hint).toMatch(/two orange juices/i);
+    expect(tooFew.hint).toMatch(/two glasses of orange juice/i);
 
     const tooMany = checkTray([{ id: 'onigiri', qty: 2 }], ['onigiri', 'onigiri', 'onigiri']);
     expect(tooMany.ok).toBe(false);

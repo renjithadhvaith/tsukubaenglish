@@ -125,13 +125,13 @@ const FOODS = [
   { id: 'fries', label: 'fries', plural: 'fries', art: '', price: 200, col: '#d4ab53', jarCol: '#b5654f', aliases: ['fries', 'french fries', 'chips'] },
   { id: 'pizza', label: 'pizza', plural: 'pizzas', art: 'a', price: 400, col: '#cc8d4e', jarCol: '#c9785c', aliases: ['pizza', 'pizzas'] },
   { id: 'onigiri', label: 'onigiri', plural: 'onigiri', art: 'an', price: 150, col: '#ebe0cc', jarCol: '#738275', aliases: ['onigiri', 'rice ball', 'rice balls'] },
-  { id: 'ramen', label: 'ramen', plural: 'ramen', art: 'a', price: 500, col: '#5c8789', jarCol: '#5c8789', aliases: ['ramen', 'noodles', 'noodle'] },
-  { id: 'curry', label: 'curry', plural: 'curries', art: 'a', price: 500, col: '#8e5735', jarCol: '#9e6a3b', aliases: ['curry', 'curry and rice', 'curry rice'] },
+  { id: 'ramen', label: 'ramen', plural: 'ramen', art: 'a', unit: 'bowl', price: 500, col: '#5c8789', jarCol: '#5c8789', aliases: ['ramen', 'noodles', 'noodle'] },
+  { id: 'curry', label: 'curry', plural: 'curries', art: 'a', unit: 'plate', price: 500, col: '#8e5735', jarCol: '#9e6a3b', aliases: ['curry', 'curry and rice', 'curry rice'] },
   { id: 'ice cream', label: 'ice cream', plural: 'ice creams', art: 'an', price: 200, col: '#e7d5be', jarCol: '#c6939a', aliases: ['ice cream', 'icecream', 'ice creams'] },
-  { id: 'cake', label: 'cake', plural: 'cakes', art: 'a', price: 350, col: '#ead7b9', jarCol: '#c98b74', aliases: ['cake', 'cakes', 'shortcake'] },
-  { id: 'orange juice', label: 'orange juice', plural: 'orange juices', art: 'an', price: 150, col: '#d4863f', jarCol: '#d4863f', aliases: ['orange juice', 'juice', 'orange juices', 'juices'] },
-  { id: 'milk', label: 'milk', plural: 'milks', art: 'a', price: 100, col: '#efe7d8', jarCol: '#8fa5b6', aliases: ['milk', 'milks'] },
-  { id: 'tea', label: 'tea', plural: 'teas', art: 'a', price: 100, col: '#7d9268', jarCol: '#7d9268', aliases: ['tea', 'green tea', 'teas'] },
+  { id: 'cake', label: 'cake', plural: 'cakes', art: 'a', unit: 'piece', price: 350, col: '#ead7b9', jarCol: '#c98b74', aliases: ['cake', 'cakes', 'shortcake'] },
+  { id: 'orange juice', label: 'orange juice', plural: 'orange juices', art: 'an', unit: 'glass', price: 150, col: '#d4863f', jarCol: '#d4863f', aliases: ['orange juice', 'juice', 'orange juices', 'juices'] },
+  { id: 'milk', label: 'milk', plural: 'milks', art: 'a', unit: 'glass', price: 100, col: '#efe7d8', jarCol: '#8fa5b6', aliases: ['milk', 'milks'] },
+  { id: 'tea', label: 'tea', plural: 'teas', art: 'a', unit: 'cup', price: 100, col: '#7d9268', jarCol: '#7d9268', aliases: ['tea', 'green tea', 'teas'] },
   { id: 'apple', label: 'apple', plural: 'apples', art: 'an', price: 100, col: '#b64b3e', jarCol: '#b64b3e', aliases: ['apple', 'apples'] },
   { id: 'banana', label: 'banana', plural: 'bananas', art: 'a', price: 100, col: '#d4b34f', jarCol: '#d4b34f', aliases: ['banana', 'bananas'] },
   { id: 'salad', label: 'salad', plural: 'salads', art: 'a', price: 250, col: '#7b9963', jarCol: '#7b9963', aliases: ['salad', 'salads'] }
@@ -178,7 +178,12 @@ const LEVELS = [
 ];
 const NUM_WORD = { 1: 'one', 2: 'two', 3: 'three', 4: 'four' };
 
+/* Uncountable foods (Dec 8 2026) take a container: a bowl of ramen, a plate of curry, a glass of milk, a cup of tea, a piece of cake.
+   Never "a ramen" or "two milks". */
+const unitsOf = f => f.unit + (/(s|sh|ch|x)$/.test(f.unit) ? 'es' : 's');
+const manyOf = f => f.unit ? `${unitsOf(f)} of ${f.label}` : f.plural;
 function phraseForItem(f, qty) {
+  if (f.unit) return qty === 1 ? `a ${f.unit} of ${f.label}` : `${NUM_WORD[qty] || qty} ${unitsOf(f)} of ${f.label}`;
   if (qty === 1) return f.art ? `${f.art} ${f.label}` : f.label;
   return `${NUM_WORD[qty] || qty} ${f.plural}`;
 }
@@ -202,8 +207,8 @@ function checkTray(orderItems, trayIds) {
       const f = FOOD_BY_ID[k];
       if (w > 0 && g === 0) return { ok: false, hint: `Hmm… I'd like ${phraseForItem(f, w)}, please.` };
       if (w > 0 && g < w) return { ok: false, hint: `Hmm… I said ${phraseForItem(f, w)}.` };
-      if (w > 0 && g > w) return { ok: false, hint: `Oops! Too many ${f.plural}. I said ${phraseForItem(f, w)}.` };
-      return { ok: false, hint: `Hmm… I didn't order ${f.label}.` };
+      if (w > 0 && g > w) return { ok: false, hint: `Oops! Too many ${manyOf(f)}. I said ${phraseForItem(f, w)}.` };
+      return { ok: false, hint: `Hmm… I didn't order any ${f.unit ? f.label : f.plural}.` };
     }
   }
   return { ok: true, hint: '' };
@@ -292,15 +297,17 @@ function duckMusic(sec = 2.0) {
   musicG.gain.setTargetAtTime(0.22, t, 0.05);
   musicG.gain.setTargetAtTime(1.0, t + sec, 0.35);
 }
-function tabletSay(text, rate = 0.88) {
+function tabletSay(text, rate = 0.88, onStart) {
   try {
     const u = new SpeechSynthesisUtterance(text); u.lang = 'en-US'; u.rate = rate;
+    if (onStart) { u.onstart = () => onStart(0.35 + text.split(/\s+/).length * 0.34 / rate); u.onend = () => onStart(0); }
     const v = speechSynthesis.getVoices().find(v => /en-US/i.test(v.lang));
     if (v) u.voice = v;
     speechSynthesis.cancel(); speechSynthesis.speak(u);
   } catch (e) {}
 }
-async function hubSay(text, rate = 0.88) {
+/* onStart(seconds) is called the moment the clip really starts (Dec 8 2026: the clay mouth used to open before the voice) */
+async function hubSay(text, rate = 0.88, onStart) {
   const my = ++vtok;
   try { vsrc && vsrc.stop(); } catch (e) {} vsrc = null;
   try { speechSynthesis.cancel(); } catch (e) {}
@@ -314,14 +321,20 @@ async function hubSay(text, rate = 0.88) {
       const src = AC.createBufferSource(), g = AC.createGain();
       src.buffer = buf; src.connect(g); g.connect(master); vsrc = src;
       const tr = VTRIMS[vkey(text)], cut = tr && tr[0] === L[0] && tr[1] === L[1] ? tr[2] : 0;
-      if (cut) { const t0 = AC.currentTime + 0.06; g.gain.setValueAtTime(0, t0); g.gain.linearRampToValueAtTime(1.15, t0 + 0.008); src.start(t0, (L[1] + cut) / 1000, (L[2] - cut + 200) / 1000); }
-      else { g.gain.value = 1.15; src.start(0, Math.max(0, (L[1] - 80) / 1000), (L[2] + 200) / 1000); }
+      if (cut) { const t0 = AC.currentTime + 0.06; g.gain.setValueAtTime(0, t0); g.gain.linearRampToValueAtTime(1.15, t0 + 0.008); src.start(t0, (L[1] + cut) / 1000, (L[2] - cut + 200) / 1000); if (onStart) setTimeout(() => my === vtok && onStart((L[2] - cut) / 1000), 60); }
+      else { g.gain.value = 1.15; src.start(0, Math.max(0, (L[1] - 80) / 1000), (L[2] + 200) / 1000); if (onStart) setTimeout(() => my === vtok && onStart(L[2] / 1000), 80); }
       return;
     }
   }
-  if (my === vtok) tabletSay(text, rate);
+  if (my === vtok) tabletSay(text, rate, onStart);
 }
-const speak = (text, rate = 0.88) => { if (cfg.voice !== 'on') return; audio(); hubSay(text, rate); };
+const speak = (text, rate = 0.88, onStart) => { if (cfg.voice !== 'on') return; audio(); hubSay(text, rate, onStart); };
+/* the customer says a line: the mouth stays shut until the voice starts, then moves for as long as the clip lasts */
+function custSay(text, quiet = 1.4) {
+  if (!cust) return; const c = cust; c.talk = 0;
+  if (cfg.voice !== 'on') { c.talk = quiet; return; }
+  speak(text, 0.88, d => { if (cust === c) c.talk = d; });
+}
 
 /* gentle roadside-diner music box (3/4, D minor → F → Bb → A) */
 const TUNE = [
@@ -608,14 +621,14 @@ function ringBell() {
     if (level === 4) {
       phase = 'pay'; correctPrice = orderTotal(orderItems);
       buildPriceCards(correctPrice);
-      cust.talk = 1.4; sfx.coin();
-      speak('How much is it?');
+      sfx.coin();
+      custSay('How much is it?');
     } else {
       serveHappy();
     }
   } else {
-    cust.tries++; cust.mood = 'frown'; cust.frownT = 2.6; cust.talk = 1.6;
-    orderHint = res.hint; sfx.boing(); speak(res.hint);
+    cust.tries++; cust.mood = 'frown'; cust.frownT = 2.6;
+    orderHint = res.hint; sfx.boing(); custSay(res.hint, 1.6);
   }
 }
 
@@ -628,14 +641,14 @@ function choosePrice(card) {
   } else {
     cust.mood = 'frown'; cust.frownT = 1.6; sfx.boing();
     orderHint = `Count the coins! It's not ${card.val} yen.`;
-    speak('Try again!');
+    custSay('Try again!', 1);
   }
 }
 
 function serveHappy() {
-  phase = 'eat'; cust.mood = 'happy'; cust.eatT = 0; cust.talk = 1.2;
+  phase = 'eat'; cust.mood = 'happy'; cust.eatT = 0;
   score += cust.tries === 0 ? 100 : 70;
-  sfx.coin(); speak('Thank you!');
+  sfx.coin(); custSay('Thank you!', 1.2);
   coins.push({ val: 100, x: 960, y: 260, ty: 492, vy: 0 });
   setTimeout(() => { if (phase === 'eat') sfx.chomp(); }, 550);
   updateHud();
@@ -706,9 +719,9 @@ $('btnHear').onclick = () => {
   if (phase === 'order') {
     hearTaps++;
     if (level === 5 && hearTaps >= 2) bubbleShown = true;
-    cust.talk = 1.5; speak(orderText);
+    custSay(orderText, 1.5);
   } else if (phase === 'pay') {
-    cust.talk = 1.2; speak('How much is it?');
+    custSay('How much is it?', 1.2);
   }
 };
 
@@ -806,7 +819,7 @@ function update(dt) {
     if (stepped) cust.shownX = cust.x;
     if (cust.x >= cust.tx) {
       cust.x = cust.shownX = cust.tx; phase = 'order';
-      cust.talk = 1.6; speak(orderText);
+      custSay(orderText, 1.6);
     }
   } else if (phase === 'eat') {
     cust.eatT += dt;
