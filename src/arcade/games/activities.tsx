@@ -8,6 +8,8 @@ import { KEY_SENTENCES, KEY_PAIRS } from '../data/keySentences';
 import { useLocks } from '../lib/locks';
 import { say } from '../lib/speech';
 import { sfx } from '../lib/sfx';
+import { ClayImg } from './clayart';
+import { HowTo, IMG } from './howto';
 import './activities.css';
 import { LANG_ACTS } from './langacts';
 import { JHS_ACTS } from './jhsacts';
@@ -109,6 +111,7 @@ export function SurveyReport({ ctx }: { ctx: GameCtx }) {
   return (
     <div className="u-sent act-wrap">
       <TeacherPlan plan={SURVEY_PLAN(jhs)} title="Survey → Chart → Report (integrated skills)" />
+      <HowTo id="survey2" grade={ctx.grade} />
       <div className="act-steps"><span>👂 Listen</span><span>🗣️ Ask</span><span>📊 Read</span><span>✍️ Write</span><span>📣 Share</span></div>
       <section className="act-card">
         <h3>1. Choose your question</h3>
@@ -121,6 +124,7 @@ export function SurveyReport({ ctx }: { ctx: GameCtx }) {
       </section>
       <section className="act-card">
         <h3>2. Ask and tally</h3>
+        <ClayImg className="sv-pic" src={IMG.survey('clipboard')} e="📋" />
         <input className="act-input" value={name} onChange={e => setName(e.target.value)} placeholder="Friend’s name (optional)" aria-label="Friend's name" />
         <div className="act-tally">{opts.map(o => <button key={o} className="act-tbtn" onClick={() => add(o)}><b>{o}</b><span>{'𝍸'.repeat(Math.floor((counts[o] || 0) / 5))}{'|'.repeat((counts[o] || 0) % 5)}</span><i>{counts[o] || 0}</i></button>)}</div>
         <div className="u-row"><button className="u-btn" onClick={() => { setCounts({}); setNames([]); }}>Reset</button></div>
@@ -128,6 +132,7 @@ export function SurveyReport({ ctx }: { ctx: GameCtx }) {
       </section>
       <section className="act-card">
         <h3>3. Read the chart</h3>
+        <ClayImg className="sv-pic" src={IMG.survey('chart')} e="📊" />
         <div className="act-chart" role="img" aria-label="Survey chart">{opts.map(o => <div key={o} className="act-bar"><span>{o}</span><i style={{ width: (total ? ((counts[o] || 0) / total) * 100 : 0) + '%' }} /><b>{counts[o] || 0}</b></div>)}</div>
         <p className="u-small">Total: {total} {total === 1 ? 'student' : 'students'}</p>
       </section>

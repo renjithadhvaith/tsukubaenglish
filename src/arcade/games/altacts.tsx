@@ -53,16 +53,21 @@ function Teams({ n, setN }: { n: number; setN: (x: number) => void }) { return <
    1. ⚔️ SECRET STRIKE (from “Secret Attack”): teams hide TRUE answers; others ask to strike
    ===================================================================== */
 export function SecretStrike({ ctx }: { ctx: GameCtx }) {
+  const L = lvl(ctx);
   const words = useMemo(() => {
     const ok = (i: Item) => !/weather|feeling|personality|how was|time|number|day|month|date|shape|color|size|taste|greeting|expression|adjective|adverb|direction|position/i.test(i.group);
     const w = picWords({ ...ctx, all: [] } as any).filter(ok); const byG: Record<string, Item[]> = {}; w.forEach(i => { (byG[i.group] = byG[i.group] || []).push(i); });
     const best = Object.values(byG).sort((a, b) => b.length - a.length)[0] || [];
     return best.length >= 4 ? best : w;
   }, [ctx]);
-  const [n, setN] = useState(4); const [hearts, setHearts] = useState<number[]>([3, 3, 3, 3, 3, 3]); const [round, setRound] = useState(0); const [turn, setTurn] = useState(0); const [target, setTarget] = useState(-1); const [log, setLog] = useState<string[]>([]);
+  const [n, setN] = useState(4); const [hearts, setHearts] = useState<number[]>([3, 3, 3, 3, 3, 3]); const [round, setRound] = useState(0); const [turn, setTurn] = useState(0); const [target, setTarget] = useState(-1); const [log, setLog] = useState<string[]>([]); const [lastHit, setLastHit] = useState(false);
   const opts = useMemo(() => shuffle(words.length >= 4 ? words : [{ w: 'cats', p: '🐱', j: '', group: 'Animals' }, { w: 'dogs', p: '🐶', j: '', group: 'Animals' }, { w: 'rabbits', p: '🐰', j: '', group: 'Animals' }, { w: 'pandas', p: '🐼', j: '', group: 'Animals' }] as Item[]).slice(0, 6), [words, round]);
+  const likeW = (o: Item) => (/animal|fruit|bug|sea|vegetable/i.test(o.group) ? plural(o.w) : o.w);
+  const askQ = (o: Item) => L < 0 ? `Do you like ${likeW(o)}?` : L === 0 ? ynQ(o).q : L === 1 ? ynQ(o).q : L === 2 ? `When you have free time, do you enjoy ${likeW(o)}?` : `If you were choosing one, would you pick ${likeW(o)}?`;
+  const frame = L < 0 ? 'Do you like ___? — Yes, I do. / I like ___.' : L === 0 ? 'I can ___. / I want to ___. / What ___ do you like?' : L === 1 ? 'Do you ___? / Can you ___? — Yes, we do. / No, we don’t.' : L === 2 ? 'Did you ___ yesterday? / When you have free time, do you ___?' : 'If I were …, I would ___. / Would you pick ___?';
   const hit = (yes: boolean) => {
     if (target < 0) return; const lose = round >= 4 ? 1 : 0.5;
+    setLastHit(yes);
     if (yes) { setHearts(h => h.map((v, i) => (i === target ? Math.max(0, v - lose) : v))); sfx.boom(); setLog(l => [`Team ${turn + 1} ⚔️ Team ${target + 1}: HIT!`, ...l].slice(0, 6)); }
     else { sfx.whoosh(); setLog(l => [`Team ${turn + 1} → Team ${target + 1}: miss`, ...l].slice(0, 6)); }
     setTarget(-1); const nt = (turn + 1) % n; setTurn(nt); if (nt === 0) setRound(r => r + 1);
@@ -71,15 +76,18 @@ export function SecretStrike({ ctx }: { ctx: GameCtx }) {
   return (
     <div className="u-sent act-wrap">
       <Plan title="Secret Strike" plan={{ goals: ['Each team secretly writes ONE true answer about its members (e.g. something one member really likes or can do).', 'Other teams ask Yes/No questions to find it. A correct guess = strike! Real questions, real answers, real stakes.'], tips: ['Answers must be TRUE for at least one team member: the team must agree (talk!).', 'Show the options so guesses are real reasoning (not random shouting).', 'From round 5, a strike costs a whole heart.', 'Teams with no hearts still ask questions, so nobody is idle.', 'Idea: ALTopedia “Secret Attack” (jiggswalsh), changed into an information-gap activity.'], steps: [['Hide', '1 min', 'Each team writes one secret answer from the options (true for a member).'], ['Ask', '1 min / turn', 'The team whose turn it is picks a target team and asks: “Do you like…?”'], ['Answer', 'live', 'The target answers truthfully: “Yes, we do!” = HIT, “No, we don’t.” = miss.'], ['New round', '—', 'After everyone asks, teams write a new secret (new options).']] }} />
+      <HowTo id="strike" grade={ctx.grade} />
       <Criteria purpose="Survive with the most hearts." gap="Each team’s answer is secret." build="Teams agree on a true answer about themselves, and choose who to ask and what." />
-      <Dialogue lines={[['A', 'Team 3! ' + ynQ(opts[0] || { w: 'cats', group: 'Animals' }).q], ['B', 'No, we don’t! (Miss!)'], ['A', 'Hmm… ' + ynQ(opts[1] || { w: 'dogs', group: 'Animals' }).q], ['B', 'Yes, we do! (Hit!)']]} />
+      <Dialogue lines={[['A', 'Team 3! ' + askQ(opts[0] || { w: 'cats', p: '🐱', j: '', group: 'Animals' })], ['B', L >= 3 ? 'No, we wouldn’t! (Miss!)' : 'No, we don’t! (Miss!)'], ['A', 'Hmm… ' + askQ(opts[1] || { w: 'dogs', p: '🐶', j: '', group: 'Animals' })], ['B', L >= 3 ? 'Yes, we would! (Hit!)' : 'Yes, we do! (Hit!)']]} />
+      <p className="u-center"><b>Frame:</b> {frame}</p>
       <div className="u-row"><Teams n={n} setN={x => { setN(x); setTurn(0); }} /><span className="u-pill">Round {round + 1}</span></div>
-      <div className="la-grid">{opts.map(o => <button key={o.w} className="la-opt" onClick={() => say(ynQ(o).q)}><VocabularyEmoji word={o.w} p={o.p} className="la-pic" /><span>{o.w}</span></button>)}</div>
+      <div className="st-hero">{lastHit ? <ClayImg className="st-pins" src={IMG.strike('pins')} e="🎳" /> : <ClayImg className="st-art" src={IMG.strike('envelope')} e="✉️" />}</div>
+      <div className="la-grid">{opts.map(o => <button key={o.w} className="la-opt" onClick={() => say(askQ(o))}><VocabularyEmoji word={o.w} p={o.p} className="la-pic" /><span>{o.w}</span></button>)}</div>
       <p className="u-center u-muted">1️⃣ Each team: write one of these secretly (true for someone in your team!). 2️⃣ Take turns asking.</p>
-      <div className="al-teams">{hearts.slice(0, n).map((h, i) => <button key={i} className={'al-team' + (i === turn ? ' turn' : '') + (i === target ? ' tgt' : '') + (h <= 0 ? ' out' : '')} style={{ borderColor: TEAM_C[i] }} disabled={i === turn} onClick={() => { setTarget(i); sfx.tick(); }}><b style={{ color: TEAM_C[i] }}>Team {i + 1}</b><span>{'❤️'.repeat(Math.floor(h))}{h % 1 ? '💔' : ''}{h <= 0 ? '💀' : ''}</span>{i === turn && <em>asking</em>}</button>)}</div>
+      <div className="al-teams">{hearts.slice(0, n).map((h, i) => <button key={i} className={'al-team' + (i === turn ? ' turn' : '') + (i === target ? ' tgt' : '') + (h <= 0 ? ' out' : '')} style={{ borderColor: TEAM_C[i] }} disabled={i === turn} onClick={() => { setTarget(i); setLastHit(false); sfx.tick(); }}><b style={{ color: TEAM_C[i] }}>Team {i + 1}</b><span>{'❤️'.repeat(Math.floor(h))}{h % 1 ? '💔' : ''}{h <= 0 ? '💀' : ''}</span>{i === turn && <em>asking</em>}</button>)}</div>
       {target >= 0 ? <div className="la-layer"><p className="la-q">Team {turn + 1} asks Team {target + 1}…</p><div className="u-row"><button className="u-btn u-main u-big-btn" onClick={() => hit(true)}>💥 “Yes!” Hit!</button><button className="u-btn u-big-btn" onClick={() => hit(false)}>💨 “No.” Miss</button></div></div> : <p className="u-center">Team {turn + 1}: tap the team you want to ask.</p>}
       {log.length > 0 && <div className="la-hist">{log.map((l, i) => <span key={i} className="u-pill">{l}</span>)}</div>}
-      <div className="u-row"><button className="u-btn" onClick={() => setRound(r => r + 1)}>🔀 New options</button><button className="u-btn" onClick={() => { setHearts([3, 3, 3, 3, 3, 3]); setRound(0); setTurn(0); setLog([]); }}>Reset</button><button className="u-btn" disabled={!log.length} onClick={() => { const m = Math.max(...hearts.slice(0, n)); ctx.finish(Math.min(log.length, 8), 8, { title: alive <= 1 ? 'Team ' + (hearts.indexOf(m) + 1) + ' survives!' : 'Team ' + (hearts.indexOf(m) + 1) + ' has the most hearts!' }); }}>Finish</button></div>
+      <div className="u-row"><button className="u-btn" onClick={() => { setRound(r => r + 1); setLastHit(false); }}>🔀 New options</button><button className="u-btn" onClick={() => { setHearts([3, 3, 3, 3, 3, 3]); setRound(0); setTurn(0); setLog([]); setLastHit(false); }}>Reset</button><button className="u-btn" disabled={!log.length} onClick={() => { const m = Math.max(...hearts.slice(0, n)); ctx.finish(Math.min(log.length, 8), 8, { title: alive <= 1 ? 'Team ' + (hearts.indexOf(m) + 1) + ' survives!' : 'Team ' + (hearts.indexOf(m) + 1) + ' has the most hearts!' }); }}>Finish</button></div>
     </div>
   );
 }
@@ -95,6 +103,7 @@ export function JankenSteal({ ctx }: { ctx: GameCtx }) {
   return (
     <div className="u-sent act-wrap">
       <Plan title="Janken Steal" plan={{ goals: ['A student asks a classmate from another team a real question, then their teammate REPORTS the answer to the class (third person).', 'Only a correct report earns the janken chance to steal points: everyone must listen.'], tips: ['Points to steal go up every question (1, 2, 3…), so the game stays exciting to the end.', 'The answer must be true. The reporter must not ask again: listen the first time!', 'Rotate askers by rows so everyone takes part.', 'Only the asking team can steal (if they lose janken, nothing happens).', 'Idea: ALTopedia “Janken Stealers!” (jiggswalsh), changed into an interview + report activity.'], steps: [['Ask', '30 s', 'Team asker chooses a student from another team and asks the question.'], ['Answer', '15 s', 'The student answers truthfully.'], ['Report', '15 s', 'The asker’s teammate reports: “Ken likes cats.” The answerer says “That’s right!”'], ['Janken', '10 s', 'Correct report → janken with that team. Win = steal points.']] }} />
+      <HowTo id="jsteal" grade={ctx.grade} />
       <Criteria purpose="Steal points from other teams." gap="Only the answering student knows their answer." build="The answer is about the student’s own life; the reporter builds a new third-person sentence." />
       <Dialogue lines={[['A', cur.replace('___', '…')], ['B', '(true answer) I like…'], ['A', L < 1 ? '(teammate to the class) Ken’s answer is “cats”!' : '(teammate to the class) He / She likes…'], ['B', 'That’s right! Janken, pon!']]} />
       <div className="u-row"><Teams n={n} setN={setN} /><span className="u-pill">Question {q}: steal {q} {q === 1 ? 'point' : 'points'}</span></div>
@@ -102,8 +111,8 @@ export function JankenSteal({ ctx }: { ctx: GameCtx }) {
       <p className="la-q">{cur} <button className="u-btn" onClick={() => say(cur.replace(/\s*___\s*/g, '… '))}>🔊</button></p>
       {cur.includes('___') && <p className="u-center u-small">___ = the asker chooses the word.</p>}
       {step === 'ask' && <div className="u-row"><button className="u-btn" onClick={() => setCur(rand(qs))}>🔀 Other question</button><button className="u-btn u-main u-big-btn" disabled={target < 0} onClick={() => setStep('report')}>{target < 0 ? 'Tap the team you will ask' : `Asked Team ${target + 1} ✓ → Report`}</button></div>}
-      {step === 'report' && <div className="la-layer"><p>Teammate, report to the class: <b>{L < 1 ? '“Ken’s answer is ___.”' : '“He / She ___.”'}</b> Is it right?</p><div className="u-row"><button className="u-btn u-main u-big-btn" onClick={() => { setStep('janken'); sfx.good(); }}>✅ “That’s right!”</button><button className="u-btn" onClick={() => { sfx.bad(); next(); }}>❌ Wrong report</button></div></div>}
-      {step === 'janken' && <div className="la-layer"><p className="la-q">✊✌️✋ Janken: Team {asker + 1} vs Team {target + 1}!</p><div className="u-row"><button className="u-btn u-main u-big-btn" onClick={() => steal(true)}>🏆 Team {asker + 1} wins: steal {q}!</button><button className="u-btn" onClick={() => steal(false)}>Lost janken</button></div></div>}
+      {step === 'report' && <div className="la-layer"><ClayImg className="jk-rep" src={IMG.janken('report')} e="📣" /><p>Teammate, report to the class: <b>{L < 1 ? '“Ken’s answer is ___.”' : '“He / She ___.”'}</b> Is it right?</p><div className="u-row"><button className="u-btn u-main u-big-btn" onClick={() => { setStep('janken'); sfx.good(); }}>✅ “That’s right!”</button><button className="u-btn" onClick={() => { sfx.bad(); next(); }}>❌ Wrong report</button></div></div>}
+      {step === 'janken' && <div className="la-layer"><div className="jk-hands"><ClayImg className="jk-hand" src={IMG.janken('rock')} e="✊" /><ClayImg className="jk-hand" src={IMG.janken('scissors')} e="✌️" /><ClayImg className="jk-hand" src={IMG.janken('paper')} e="✋" /></div><p className="la-q">✊✌️✋ Janken: Team {asker + 1} vs Team {target + 1}!</p><div className="u-row"><button className="u-btn u-main u-big-btn" onClick={() => steal(true)}>🏆 Team {asker + 1} wins: steal {q}!</button><button className="u-btn" onClick={() => steal(false)}>Lost janken</button></div></div>}
       <div className="u-row"><button className="u-btn" disabled={q < 2} onClick={() => { const m = Math.max(...pts.slice(0, n)); ctx.finish(Math.min(q - 1, 8), 8, { title: 'Team ' + (pts.indexOf(m) + 1) + ' wins with ' + m + '!' }); }}>Finish</button></div>
     </div>
   );
@@ -116,9 +125,64 @@ type Cap = { r: 'common' | 'rare' | 'legend'; t: string; pts: number };
 function capsules(ctx: GameCtx): Cap[] {
   const L = lvl(ctx); const w = picWords(ctx).slice(0, 8).map(i => i.w); const W = () => (w.length ? rand(w) : rand(['summer', 'curry', 'soccer', 'cats', 'music']));
   const c: Cap[] = [];
-  for (let i = 0; i < 6; i++) c.push({ r: 'common', pts: 1, t: L <= 0 ? `Say 2 sentences about “${W()}”. (I like… / I can… / I have…)` : `Talk about “${W()}” for 20 seconds. Partner: ask one question.` });
-  ['Ask your partner 3 questions. Then tell the class one answer.', L <= 0 ? 'Tell your partner your favorite thing in this unit and why.' : 'Tell your partner about your last weekend. Partner: ask “Really? How was it?”', L >= 2 ? 'Say one thing you are going to do this week, and why.' : 'Say what you want to do this weekend.', 'Find one thing that you and your partner BOTH like.'].forEach(t => c.push({ r: 'rare', pts: 3, t }));
-  [L <= 0 ? 'Make a quiz about yourself! “Who am I? I like… I can…” Partner guesses your favorite.' : 'Two truths and a lie about yourself. Partner finds the lie!', L >= 3 ? 'Convince your partner: “If you came to my town, you would love it because…”' : 'Sell something in your pencil case to your partner! “This is a great ___. It’s…”', 'Interview your partner like a TV reporter for 30 seconds!'].forEach(t => c.push({ r: 'legend', pts: 5, t }));
+  for (let i = 0; i < 6; i++) {
+    const word = W();
+    const common = L < 0 ? `Say “I like ${word}.” or “I don’t like ${word}.” Partner: say “Me too!” or “Oh!”`
+      : L === 0 ? `Say 2 sentences about “${word}”. (I like… / I can… / I want to…)`
+      : L === 1 ? `Talk about “${word}” for 20 seconds (use present tense or “can”). Partner: ask one question.`
+      : L === 2 ? `Talk about “${word}” for 20 seconds (use past tense or “When …,”). Partner: ask one question.`
+      : `Talk about “${word}” for 20 seconds (try “If I were …, I would …”). Partner: ask one question.`;
+    c.push({ r: 'common', pts: 1, t: common });
+  }
+  const rare = L < 0 ? [
+    'Ask your partner “Do you like ___?” 3 times. Tell the class one answer.',
+    'Say your favorite color, animal, or food: “I like ___.”',
+    'Say 3 words from this unit! Your partner repeats them.',
+    'Find one thing that you and your partner BOTH like: “I like ___.” “Me too!”',
+  ] : L === 0 ? [
+    'Ask your partner 3 questions (“What ___ do you like?” / “Can you ___?”). Tell the class one answer.',
+    'Tell your partner your favorite thing in this unit and why.',
+    'Say what you can do and what you want to do: “I can ___. I want to ___.”',
+    'Find one thing that you and your partner BOTH like.',
+  ] : L === 1 ? [
+    'Ask your partner 3 questions. Then tell the class one answer.',
+    'Tell your partner what you can do and what you do on Sundays.',
+    'Say what you want to do this weekend.',
+    'Find one thing that you and your partner BOTH like.',
+  ] : L === 2 ? [
+    'Ask your partner 3 questions (past tense or “When …,”). Then tell the class one answer.',
+    'Tell your partner about your last weekend. Partner: ask “Really? How was it?”',
+    'Say one thing you are going to do this week, and why.',
+    'Find one thing that you and your partner BOTH did last week.',
+  ] : [
+    'Ask your partner 3 questions. Then tell the class one answer.',
+    'Tell your partner about your last weekend. Partner: ask “Really? How was it?”',
+    'Say “If I were …, I would …” about your dream day, and why.',
+    'Find one thing that you and your partner BOTH like.',
+  ];
+  rare.forEach(t => c.push({ r: 'rare', pts: 3, t }));
+  const legend = L < 0 ? [
+    'Play a 2-clue quiz! “I like ___. I don’t like ___.” Partner guesses your favorite!',
+    'Show something in your pencil case! “This is my ___. It’s (color)!”',
+    'Ask your partner 3 “Do you like ___?” questions like a TV reporter!',
+  ] : L === 0 ? [
+    'Make a quiz about yourself! “Who am I? I like… I can… I want to…” Partner guesses your favorite.',
+    'Sell something in your pencil case to your partner! “This is a great ___. It’s…”',
+    'Interview your partner with “What ___ do you like?” and “Can you ___?” for 30 seconds!',
+  ] : L === 1 ? [
+    'Two truths and a lie about yourself (present tense / can). Partner finds the lie!',
+    'Sell something in your pencil case to your partner! “This is a great ___. It’s…”',
+    'Interview your partner like a TV reporter for 30 seconds!',
+  ] : L === 2 ? [
+    'Two truths and a lie about your past (“Yesterday I…”). Partner finds the lie!',
+    'Tell a short “When I was little, …” story to your partner!',
+    'Interview your partner like a TV reporter for 30 seconds!',
+  ] : [
+    'Two truths and a lie about yourself. Partner finds the lie!',
+    'Convince your partner: “If you came to my town, you would love it because…”',
+    'Interview your partner like a TV reporter for 30 seconds!',
+  ];
+  legend.forEach(t => c.push({ r: 'legend', pts: 5, t }));
   return c;
 }
 export function GachaTalk({ ctx }: { ctx: GameCtx }) {
@@ -146,23 +210,23 @@ export function GachaTalk({ ctx }: { ctx: GameCtx }) {
    4. 🔮 PSYCHOLOGY TEST (from “When/If Psychology test”): predict your partner, then ask
    ===================================================================== */
 const PSY: { q: Record<string, string>; o: string[]; m: string[] }[] = [
-  { q: { es: 'You find a door in the forest. What color is it?', when: 'When you find a door in the forest, what color is it?', if: 'If you found a door in a forest, what color would it be?' }, o: ['red 🔴', 'blue 🔵', 'gold 🟡', 'black ⚫'], m: ['You are full of energy!', 'You are calm and kind.', 'You want to be famous!', 'You are mysterious.'] },
-  { q: { es: 'An animal is in your room. What animal is it?', when: 'When you open your door, an animal is there. What animal is it?', if: 'If an animal lived in your room, what would it be?' }, o: ['a cat 🐱', 'a dog 🐶', 'a dragon 🐉', 'a panda 🐼'], m: ['That is how you act at school: free!', 'That is how you act with friends: loyal!', 'That is your secret power!', 'That is how you relax: slow and happy.'] },
-  { q: { es: 'You get a magic box. What is in it?', when: 'When you open a magic box, what do you see?', if: 'If you got a magic box, what would be inside?' }, o: ['money 💰', 'a letter ✉️', 'food 🍰', 'nothing 🫥'], m: ['You love adventure.', 'You value friendship most.', 'You enjoy every day!', 'You are a dreamer.'] },
-  { q: { es: 'You see a river. How big is it?', when: 'When you walk, you see a river. How big is it?', if: 'If you saw a river, how wide would it be?' }, o: ['very small 💧', 'small 🏞️', 'big 🌊', 'huge 🌀'], m: ['Your worries are tiny today!', 'You have a few small worries.', 'You are thinking about something big.', 'You love big challenges!'] },
-  { q: { es: 'Where do you sleep tonight?', when: 'When you are very tired, where do you want to sleep?', if: 'If you could sleep anywhere tonight, where would you sleep?' }, o: ['on a cloud ☁️', 'in a castle 🏰', 'on the beach 🏖️', 'in my bed 🛏️'], m: ['You need more free time!', 'You want to be a leader.', 'You need a vacation!', 'You love your home.'] },
-  { q: { es: 'You meet a ghost. What do you say?', when: 'When you meet a ghost, what do you say?', if: 'If you met a ghost, what would you say?' }, o: ['“Hello!” 👋', '“Help!” 😱', '“Let’s be friends!” 🤝', 'nothing, I run 🏃'], m: ['You are brave and friendly.', 'You are honest about your feelings.', 'You can make friends anywhere!', 'You are fast and careful.'] },
+  { q: { g34: 'A magic door! What color do you like?', g56: 'You see a door in the forest. What color do you want?', j1: 'You find a door in the forest. What color is it?', j2: 'When you find a door in the forest, what color is it?', j3: 'If you found a door in a forest, what color would it be?' }, o: ['red 🔴', 'blue 🔵', 'gold 🟡', 'black ⚫'], m: ['You are full of energy!', 'You are calm and kind.', 'You want to be famous!', 'You are mysterious.'] },
+  { q: { g34: 'What animal do you like in your room?', g56: 'An animal is in your room. What animal do you want?', j1: 'An animal is in your room. What animal is it?', j2: 'When you open your door, an animal is there. What animal is it?', j3: 'If an animal lived in your room, what would it be?' }, o: ['a cat 🐱', 'a dog 🐶', 'a dragon 🐉', 'a panda 🐼'], m: ['That is how you act at school: free!', 'That is how you act with friends: loyal!', 'That is your secret power!', 'That is how you relax: slow and happy.'] },
+  { q: { g34: 'A magic box! What do you like?', g56: 'You get a magic box. What do you want inside?', j1: 'You get a magic box. What is in it?', j2: 'When you open a magic box, what do you see?', j3: 'If you got a magic box, what would be inside?' }, o: ['money 💰', 'a letter ✉️', 'food 🍰', 'nothing 🫥'], m: ['You love adventure.', 'You value friendship most.', 'You enjoy every day!', 'You are a dreamer.'] },
+  { q: { g34: 'A big river or a small river? Which one?', g56: 'You see a river. How big is it? Can you swim in it?', j1: 'You see a river. How big is it?', j2: 'When you walk, you see a river. How big is it?', j3: 'If you saw a river, how wide would it be?' }, o: ['very small 💧', 'small 🏞️', 'big 🌊', 'huge 🌀'], m: ['Your worries are tiny today!', 'You have a few small worries.', 'You are thinking about something big.', 'You love big challenges!'] },
+  { q: { g34: 'Where do you like to sleep?', g56: 'Where do you want to sleep tonight?', j1: 'Where do you sleep tonight?', j2: 'When you are very tired, where do you want to sleep?', j3: 'If you could sleep anywhere tonight, where would you sleep?' }, o: ['on a cloud ☁️', 'in a castle 🏰', 'on the beach 🏖️', 'in my bed 🛏️'], m: ['You need more free time!', 'You want to be a leader.', 'You need a vacation!', 'You love your home.'] },
+  { q: { g34: 'You see a ghost! What do you say?', g56: 'You meet a ghost! What can you say?', j1: 'You meet a ghost. What do you say?', j2: 'When you meet a ghost, what do you say?', j3: 'If you met a ghost, what would you say?' }, o: ['“Hello!” 👋', '“Help!” 😱', '“Let’s be friends!” 🤝', 'nothing, I run 🏃'], m: ['You are brave and friendly.', 'You are honest about your feelings.', 'You can make friends anywhere!', 'You are fast and careful.'] },
 ];
 export function PsychTest({ ctx }: { ctx: GameCtx }) {
-  const L = lvl(ctx); const mode = L <= 0 ? 'es' : L <= 2 ? 'when' : 'if';
+  const L = lvl(ctx); const mode = L < 0 ? 'g34' : L === 0 ? 'g56' : L === 1 ? 'j1' : L === 2 ? 'j2' : 'j3';
   const [i, setI] = useState(0); const [show, setShow] = useState(false); const [right, setRight] = useState(0); const [tot, setTot] = useState(0);
   const P = PSY[i % PSY.length]; const Q = P.q[mode];
-  const ans = L <= 0 ? 'It’s ___.' : mode === 'when' ? 'When I find…, I…' : 'If I found…, I would…';
+  const ans = mode === 'g34' ? 'I like ___. / It’s ___.' : mode === 'g56' ? 'I want ___. / I can ___.' : mode === 'j1' ? 'It’s ___. / I ___.' : mode === 'j2' ? 'When I find…, I…' : 'If I were there, I would…';
   return (
     <div className="u-sent act-wrap">
-      <Plan title="Psychology Test" plan={{ goals: ['Before asking, each student PREDICTS their partner’s answer (secretly). Then they ask, answer and compare.', 'The (just-for-fun!) meanings make everyone want to hear the answers and talk about them.'], tips: ['Stress: this is just for fun, not a real test. Answer quickly, without thinking too much.', 'Prediction is the information gap: “I think you chose blue.”', 'After each meaning, partners react: “That’s true!” / “No way!”', mode === 'when' ? 'Target: When…, …' : mode === 'if' ? 'Target: If + past, would…' : 'ES: simple “What color? It’s ___.”', 'Idea: ALTopedia “When/If Psychology test!” (jiggswalsh); new questions and meanings.'], steps: [['Predict', '20 s', 'Read the question. Write what you think your partner will answer.'], ['Ask', '40 s', 'Ask your partner and write their answer. Were you right?'], ['Meaning', '30 s', 'Reveal the meaning. React and report: “Yui chose gold. She wants to be famous!”']] }} />
+      <Plan title="Psychology Test" plan={{ goals: ['Before asking, each student PREDICTS their partner’s answer (secretly). Then they ask, answer and compare.', 'The (just-for-fun!) meanings make everyone want to hear the answers and talk about them.'], tips: ['Stress: this is just for fun, not a real test. Answer quickly, without thinking too much.', 'Prediction is the information gap: “I think you chose blue.”', 'After each meaning, partners react: “That’s true!” / “No way!”', mode === 'j2' ? 'Target: When…, …' : mode === 'j3' ? 'Target: If + past, would…' : mode === 'j1' ? 'Target: present tense & can' : mode === 'g56' ? 'NH Elementary: I want to… / I can…' : 'Let’s Try: single words & I like…', 'Idea: ALTopedia “When/If Psychology test!” (jiggswalsh); new questions and meanings.'], steps: [['Predict', '20 s', 'Read the question. Write what you think your partner will answer.'], ['Ask', '40 s', 'Ask your partner and write their answer. Were you right?'], ['Meaning', '30 s', 'Reveal the meaning. React and report: “Yui chose gold. She wants to be famous!”']] }} />
       <Criteria purpose="Find out if you know your partner, and what their answer “means”." gap="You must predict before you know your partner’s answer." build="Answers are each student’s own imagination; the report and reactions are their own." />
-      <Dialogue lines={[['A', Q], ['B', mode === 'es' ? 'It’s blue!' : mode === 'when' ? 'When I find a door, it’s blue!' : 'If I found a door, it would be blue!'], ['A', 'I knew it! / Really? I thought red!'], ['B', 'What does it mean?']]} />
+      <Dialogue lines={[['A', Q], ['B', mode === 'g34' ? 'I like blue!' : mode === 'g56' ? 'I want a blue door!' : mode === 'j1' ? 'It’s blue!' : mode === 'j2' ? 'When I find a door, it’s blue!' : 'If I found a door, it would be blue!'], ['A', 'I knew it! / Really? I thought red!'], ['B', 'What does it mean?']]} />
       <p className="u-center u-muted">Question {i % PSY.length + 1} of {PSY.length}. First, write your PREDICTION for your partner! 予想を書いてから聞こう。</p>
       <p className="la-q">{Q} <button className="u-btn" onClick={() => say(Q)}>🔊</button></p>
       <p className="u-center"><b>Answer:</b> {ans}</p>
@@ -171,7 +235,7 @@ export function PsychTest({ ctx }: { ctx: GameCtx }) {
         <button className="u-btn" onClick={() => { setRight(r => r + 1); setTot(t => t + 1); sfx.coin(); }}>🎯 My prediction was right! ({right})</button>
         <button className="u-btn" onClick={() => setTot(t => t + 1)}>✗ Wrong prediction</button>
         <button className="u-btn u-main" onClick={() => { setI(x => x + 1); setShow(false); }}>Next question ➜</button></>}</div>
-      {show && <p className="u-center">Report: “{mode === 'es' ? 'Yui’s door is gold. She wants to be famous!' : mode === 'when' ? 'When Yui finds a door, it is gold. She wants to be famous!' : 'If Yui found a door, it would be gold. She wants to be famous!'}”</p>}
+      {show && <p className="u-center">Report: “{mode === 'g34' || mode === 'g56' || mode === 'j1' ? 'Yui’s door is gold. She wants to be famous!' : mode === 'j2' ? 'When Yui finds a door, it is gold. She wants to be famous!' : 'If Yui found a door, it would be gold. She wants to be famous!'}”</p>}
       <div className="u-row"><button className="u-btn" disabled={!tot} onClick={() => ctx.finish(right, Math.max(1, tot), { title: 'You know your partner ' + Math.round(right / Math.max(1, tot) * 100) + '%!' })}>Finish</button></div>
     </div>
   );
@@ -306,11 +370,13 @@ export function ClassFeud({ ctx }: { ctx: GameCtx }) {
   return (
     <div className="u-sent act-wrap">
       <Plan title="Class Feud" plan={{ goals: ['First a secret class survey (heads down, hands up), so the results are REAL class data nobody has seen.', 'Then teams guess the top 3 answers and give reasons, like the TV show Family Feud.'], tips: ['Survey: everyone puts their head down and raises a hand for their answer; one person taps the counts (they are hidden).', 'Guessing teams must use the frame with a reason.', '3 wrong guesses = the other team can steal.', L >= 2 ? 'Great for superlatives: “the most popular”, “the best”.' : 'ES: “I think ___ is number one!” is enough.', 'Idea: ALTopedia “Grade Survey and Results Quiz (Family Feud Style)”.'], steps: [['Survey', '2 min', 'Heads down, hands up. Tap the counts (hidden).'], ['Feud', '5 min', 'Team A guesses with a reason. Tap the guess. Top 3 = points.'], ['Steal', '1 min', '3 strikes: Team B can steal.'], ['Talk', '2 min', 'Look at the results: “Most students like… I was surprised!”']] }} />
+      <HowTo id="feud" grade={ctx.grade} />
       <Criteria purpose="Win by guessing what the class really chose." gap="The survey results are hidden from everyone." build="Every student gives a true answer, and teams build guesses with reasons." />
       <p className="la-q">{Q} <button className="u-btn" onClick={() => say(Q)}>🔊</button></p>
-      {phase === 'survey' ? <div className="la-layer"><h3>🙇 Heads down, hands up! Tap to count (the numbers are hidden).</h3><div className="jh-ops">{O.map((o, i) => <button key={o} className="jh-op" onClick={() => { const c = O.map((_, k) => cnt[k] || 0); c[i]++; setCnt(c); sfx.tick(); }}><b>{o}</b><span>{cnt[i] ? '✋ counted' : '—'}</span></button>)}</div><p className="u-small">Total counted: {cnt.reduce((a, b) => a + (b || 0), 0)}</p><div className="u-row"><button className="u-btn u-main u-big-btn" disabled={!cnt.some(Boolean)} onClick={() => { setPhase('feud'); sfx.win(); }}>🏆 Start the Feud!</button></div></div> : <>
+      {phase === 'survey' ? <div className="la-layer"><ClayImg className="fd-stage" src={IMG.feud('stage')} e="🏆" /><h3>🙇 Heads down, hands up! Tap to count (the numbers are hidden).</h3><div className="jh-ops">{O.map((o, i) => <button key={o} className="jh-op" onClick={() => { const c = O.map((_, k) => cnt[k] || 0); c[i]++; setCnt(c); sfx.tick(); }}><b>{o}</b><span>{cnt[i] ? '✋ counted' : '—'}</span></button>)}</div><p className="u-small">Total counted: {cnt.reduce((a, b) => a + (b || 0), 0)}</p><div className="u-row"><button className="u-btn u-main u-big-btn" disabled={!cnt.some(Boolean)} onClick={() => { setPhase('feud'); sfx.win(); }}>🏆 Start the Feud!</button></div></div> : <>
+        <ClayImg className="fd-buzz" src={IMG.feud('buzzer')} e="🔴" />
         <div className="al-board">{[0, 1, 2].map(r => <div key={r} className={'al-slot' + (open[r] ? ' open' : '')}><b>{r + 1}</b><span>{open[r] ? ranked[r].o : '?????'}</span><i>{open[r] ? ranked[r].c : ''}</i></div>)}</div>
-        <div className="la-score"><span className={team === 0 ? 'jh-turn' : ''}>🔴 Team A: {pts[0]}</span><span>{'❌'.repeat(strikes)}</span><span className={team === 1 ? 'jh-turn' : ''}>🔵 Team B: {pts[1]}</span></div>
+        <div className="la-score"><span className={team === 0 ? 'jh-turn' : ''}>🔴 Team A: {pts[0]}</span><span className="fd-strikes">{Array.from({ length: strikes }, (_, k) => <ClayImg key={k} className="fd-x" src={IMG.feud('strike')} e="❌" />)}</span><span className={team === 1 ? 'jh-turn' : ''}>🔵 Team B: {pts[1]}</span></div>
         <p className="u-center"><b>Frame:</b> {frame}</p>
         <div className="la-chips">{O.map((o, i) => <button key={o} className="u-chip" onClick={() => guess(i)}>{o}</button>)}</div>
         <div className="u-row"><button className="u-btn" onClick={() => setOpen({ 0: true, 1: true, 2: true })}>👀 Show all</button><button className="u-btn u-main" onClick={() => { setSi(x => x + 1); setCnt([]); setOpen({}); setStrikes(0); setPhase('survey'); }}>Next question ➜</button></div></>}

@@ -22,6 +22,11 @@ export const IMG = {
   secretnum: (k: string) => `${CLAY}secretnum/${k}.webp`,
   twin: (k: string) => `${CLAY}twin/${k}.webp`,
   spectrum: (k: string) => `${CLAY}spectrum/${k}.webp`,
+  feud: (k: string) => `${CLAY}feud/${k}.webp`,
+  strike: (k: string) => `${CLAY}strike/${k}.webp`,
+  janken: (k: string) => `${CLAY}janken/${k}.webp`,
+  island: (k: string) => `${CLAY}island/${k}.webp`,
+  survey: (k: string) => `${CLAY}survey/${k}.webp`,
 };
 
 export const GUIDES: Record<string, Guide> = {
@@ -113,7 +118,63 @@ export const GUIDES: Record<string, Guide> = {
       { img: G('talk'), e: '🗣️', who: 'A', en: 'Why do you like soccer?', ja: 'どうして サッカーが すきなの？' },
       { img: G('win'), e: '🎉', who: 'C', en: 'It’s fun! I play every Sunday.', ja: 'たのしいから！まいしゅう 日よう日に するよ。' }],
   },
+  feud: {
+    steps: [[IMG.feud('stage'), '🏆', 'ふせて 手をあげて、ひみつの クラスアンケートを とろう。', 'Heads down, hands up for a secret class survey.'],
+      [IMG.feud('buzzer'), '🔴', 'チームで そうだんして、トップ3を よそうしよう！', 'Teams guess the top 3 answers.'],
+      [IMG.feud('strike'), '❌', '3回まちがえると、あいてチームに チャンス！', 'Three strikes, and the other team can steal!']],
+    demo: [{ img: IMG.feud('stage'), e: '🏆', who: '🧑‍🏫', en: 'Heads down, hands up! What is the best school lunch?', ja: 'ふせて 手をあげて！いちばん すきな きゅうしょくは？' },
+      { img: G('team'), e: '🤝', who: 'A', en: 'I think curry is number one!', ja: 'カレーが 1ばん だと おもうよ！' },
+      { img: IMG.feud('buzzer'), e: '🔴', who: '🧑‍🏫', en: 'Number one: curry! Twelve points!', ja: '1ばんは カレー！12ポイント！' },
+      { img: G('hand'), e: '🙋', who: 'B', en: 'I think bread is in the top three!', ja: 'パンが トップ3に はいってると おもう！' },
+      { img: IMG.feud('strike'), e: '❌', who: '🧑‍🏫', en: 'Ooh, strike one! Try again!', ja: 'おしい、ストライク1！もう1かい！' },
+      { img: G('win'), e: '🎉', who: '🧑‍🏫', en: 'Great guesses! Team A wins!', ja: 'すごい よそう！Aチームの かち！' }],
+  },
+  strike: {
+    steps: [[IMG.strike('envelope'), '✉️', 'チームで 1つ、ほんとうの ひみつを かみにかこう。', 'Each team writes one true secret about a member.'],
+      [G('talk'), '🗣️', 'ほかの チームに「Do you like …?」と しつもんしよう。', 'Ask another team Yes/No questions.'],
+      [IMG.strike('pins'), '🎳', 'ひみつを あてたら ストライク！ハートを けずろう！', 'Guess their secret = strike!']],
+    demo: [{ img: IMG.strike('envelope'), e: '✉️', who: '🧑‍🏫', en: 'Write one true secret for your team!', ja: 'チームの ほんとうの ひみつを 1つ かこう！' },
+      { img: G('hand'), e: '🙋', who: 'A', en: 'Team Two! Do you like cats?', ja: '2チーム！ねこは すき？' },
+      { img: G('talk'), e: '🗣️', who: 'B', en: 'No, we don’t!', ja: 'ちがうよ！はずれ！' },
+      { img: G('hand'), e: '🙋', who: 'A', en: 'Team Two! Do you like dogs?', ja: '2チーム！いぬは すき？' },
+      { img: IMG.strike('pins'), e: '🎳', who: 'B', en: 'Yes, we do! Oh no, strike!', ja: 'あたり！ストライク！' },
+      { img: G('win'), e: '🎉', who: '🧑‍🏫', en: 'Nice strike! Next team’s turn!', ja: 'ナイスストライク！つぎの チーム！' }],
+  },
+  jsteal: {
+    steps: [[G('talk'), '🗣️', 'ほかの チームの 人に えいごで しつもんしよう。', 'Ask a classmate from another team.'],
+      [IMG.janken('report'), '📣', 'おなじ チームの 友だちが、こたえを クラスに ほうこく！', 'Your teammate reports the answer to the class.'],
+      [IMG.janken('rock'), '✊', 'あってたら じゃんけん！かったら ポイントを うばえるよ！', 'Correct report = janken to steal points!']],
+    demo: [{ img: G('talk'), e: '🗣️', who: 'A', en: 'What color do you like?', ja: 'なにいろが すき？' },
+      { img: G('talk'), e: '🗣️', who: 'B', en: 'I like blue!', ja: 'あおが すき！' },
+      { img: IMG.janken('report'), e: '📣', who: 'C', en: 'Ken likes blue!', ja: 'ケンくんは あおが すきです！' },
+      { img: G('hand'), e: '🙋', who: 'B', en: 'That’s right! Janken, pon!', ja: 'せいかい！じゃんけん、ぽん！' },
+      { img: IMG.janken('scissors'), e: '✌️', who: 'A', en: 'Scissors! We win!', ja: 'チョキ！かった！' },
+      { img: G('win'), e: '🎉', who: '🧑‍🏫', en: 'Steal! Points for Team One!', ja: 'スティール！1チームに ポイント！' }],
+  },
+  island: {
+    steps: [[IMG.island('island'), '🏝️', 'むじんとうに もっていく ものを 3つ えらぼう。', 'Choose 3 items to take to the desert island.'],
+      [IMG.island('item-rope'), '🪢', 'なぜ えらんだか、えいごで せつめいしよう。', 'Tell the class why you chose each item.'],
+      [IMG.island('twist-storm'), '⛈️', 'ハプニングカードが 出たら、アイテムの つかいかたを かんがえよう！', 'A twist happens! Invent a creative use for your item!']],
+    demo: [{ img: IMG.island('island'), e: '🏝️', who: '🧑‍🏫', en: 'Choose three items for the desert island!', ja: 'むじんとうに もっていく ものを 3つ えらぼう！' },
+      { img: IMG.island('item-frying-pan'), e: '🍳', who: 'A', en: 'We want a frying pan. We can cook with it.', ja: 'フライパンが ほしいよ。りょうり できるからね。' },
+      { img: IMG.island('twist-storm'), e: '⛈️', who: '🧑‍🏫', en: 'Twist! A big storm is coming! What will you do?', ja: 'ハプニング！おおあらしが くるよ！どうする？' },
+      { img: IMG.island('item-frying-pan'), e: '🍳', who: 'A', en: 'We can use the frying pan as a helmet!', ja: 'フライパンを ヘルメットに するよ！' },
+      { img: G('hand'), e: '🙋', who: 'B', en: 'Ha ha! Good idea!', ja: 'あはは！ナイスアイデア！' },
+      { img: G('win'), e: '🎉', who: '🧑‍🏫', en: 'One point for Group One!', ja: '1グループに 1ポイント！' }],
+  },
+  survey: {
+    steps: [[IMG.survey('clipboard'), '📋', 'クラスのみんなに えいごで しつもんして かぞえよう。', 'Ask classmates and count their answers.'],
+      [IMG.survey('chart'), '📊', 'グラフを 見て、なん人 いたか たしかめよう。', 'Look at the chart and check the numbers.'],
+      [G('report'), '📣', 'すうじを つかって クラスに ほうこくしよう！', 'Report the results with numbers!']],
+    demo: [{ img: IMG.survey('clipboard'), e: '📋', who: '🧑‍🏫', en: 'Ask five friends and count the answers!', ja: '友だち5人に きいて かぞえよう！' },
+      { img: IMG.survey('clipboard'), e: '📋', who: 'A', en: 'Do you like apples?', ja: 'りんごは すき？' },
+      { img: G('talk'), e: '🗣️', who: 'B', en: 'Yes, I do!', ja: 'うん、すき！' },
+      { img: IMG.survey('chart'), e: '📊', who: '🧑‍🏫', en: 'Look at the chart! Four friends said yes.', ja: 'グラフを 見て！4人が「すき」だよ。' },
+      { img: G('report'), e: '📣', who: 'A', en: 'Four students like apples!', ja: '4人が りんごが すきです！' },
+      { img: G('win'), e: '🎉', who: '🧑‍🏫', en: 'Great report!', ja: 'じょうずに ほうこく できたね！' }],
+  },
 };
+GUIDES.survey2 = GUIDES.survey!;
 
 /** the clay comic of one round */
 export function SampleRound({ frames, onClose }: { frames: Frame[]; onClose: () => void }) {

@@ -9,6 +9,8 @@ import { KEY_SENTENCES, KEY_PAIRS } from '../data/keySentences';
 import { say } from '../lib/speech';
 import { vpWarm, vpPrefetch } from '../lib/voicepack';
 import { sfx } from '../lib/sfx';
+import { ClayImg } from './clayart';
+import { HowTo, IMG } from './howto';
 import './sentences.css';
 import { SOUND_GAMES } from './sounds';
 import { lazyGame } from './lazyGame';
@@ -1020,6 +1022,8 @@ export function Survey({ ctx }: { ctx: GameCtx }) {
   const bump = (arr: number[], set: (x: number[]) => void, k: number, d: number) => { const a = arr.slice(); a[k] = Math.max(0, Math.min(40, a[k] + d)); set(a); if (d > 0) sfx.tick(); };
   if (report) return (
     <div className="u-sent">
+      <HowTo id="survey" grade={ctx.grade} />
+      <ClayImg className="sv-pic" src={IMG.survey('chart')} e="📊" />
       <h2 className="u-center sg-title">📊 Our class survey</h2>
       {qs.map((q, k) => { const total = yes[k] + no[k] || 1; return (
         <div key={k} className="sg-rep">
@@ -1035,6 +1039,8 @@ export function Survey({ ctx }: { ctx: GameCtx }) {
   );
   return (
     <div className="u-sent">
+      <HowTo id="survey" grade={ctx.grade} />
+      <ClayImg className="sv-pic" src={IMG.survey('clipboard')} e="📋" />
       <p className="u-center u-muted">Walk around and ask your classmates. Tap Yes or No for each answer. (Teacher on TV: count hands!)</p>
       {qs.map((q, k) => (
         <div key={k} className="sg-survey">

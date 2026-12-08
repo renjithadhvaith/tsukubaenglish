@@ -271,3 +271,19 @@
   .cs-end{ width:5.5rem; }
 }
 @media (prefers-reduced-motion: reduce){ .sn-pop,.sn-bingo{ animation:none!important; } }
+/* 🏆 Class Feud, 🎳 Secret Strike, ✊ Janken Steal, 🏝️ Desert Island, 📊 Survey (Dec 2026, phase 6) */
+.fd-stage,.fd-buzz,.st-art,.st-pins,.jk-rep,.is-hero,.is-twist,.sv-pic{ display:block; aspect-ratio:1; object-fit:cover; border-radius:20px; margin:0 auto .5rem; box-shadow:0 6px 14px rgba(60,40,20,.18); }
+.fd-stage,.is-hero,.is-twist{ width:min(44vw,10.5rem); }
+.fd-buzz,.st-art,.jk-rep,.sv-pic{ width:min(36vw,8.5rem); }
+.st-pins{ width:min(44vw,10.5rem); animation:clay-pop .35s ease-out; }
+.fd-strikes{ display:inline-flex; align-items:center; gap:.25rem; min-height:2.4rem; }
+.fd-x{ width:2.2rem; height:2.2rem; object-fit:cover; border-radius:8px; animation:clay-pop .25s ease-out; }
+.fd-x.clay-fallback{ font-size:1.5rem; }
+.st-hero{ display:flex; justify-content:center; margin:.25rem 0 .4rem; }
+.jk-hands{ display:flex; justify-content:center; gap:.65rem; margin:.3rem auto .5rem; }
+.jk-hand{ width:min(24vw,6.2rem); aspect-ratio:1; object-fit:cover; border-radius:16px; box-shadow:0 5px 12px rgba(60,40,20,.16); animation:clay-pop .3s ease-out; }
+.jk-hand.clay-fallback{ display:flex; align-items:center; justify-content:center; font-size:3rem; background:var(--u-soft); }
+.is-item{ width:100%; aspect-ratio:1; object-fit:cover; border-radius:12px; }
+.is-twist{ animation:clay-pop .35s ease-out; }
+.fd-stage.clay-fallback,.fd-buzz.clay-fallback,.st-art.clay-fallback,.st-pins.clay-fallback,.jk-rep.clay-fallback,.is-hero.clay-fallback,.is-twist.clay-fallback,.sv-pic.clay-fallback{ display:flex; align-items:center; justify-content:center; font-size:4rem; background:var(--u-soft); }
+@media (prefers-reduced-motion: reduce){ .st-pins,.fd-x,.jk-hand,.is-twist{ animation:none!important; } }

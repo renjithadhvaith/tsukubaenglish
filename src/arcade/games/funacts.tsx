@@ -139,7 +139,14 @@ export function FindTwin({ ctx }: { ctx: GameCtx }) {
    3. 🏝️ DESERT ISLAND: choose 3 items, then twist cards demand creative uses
    ===================================================================== */
 const ISLAND: [string, string][] = [['rope', '🪢'], ['pot', '🍲'], ['guitar', '🎸'], ['umbrella', '☂️'], ['smartphone (no battery!)', '📱'], ['chocolate', '🍫'], ['blanket', '🧣'], ['mirror', '🪞'], ['dictionary', '📖'], ['frying pan', '🍳'], ['soccer ball', '⚽'], ['cat', '🐈'], ['flashlight', '🔦'], ['notebook', '📓'], ['sunglasses', '🕶️']];
+const ISLAND_PIC: Record<string, string> = {
+  rope: 'rope', pot: 'pot', guitar: 'guitar', umbrella: 'umbrella', 'smartphone (no battery!)': 'smartphone',
+  chocolate: 'chocolate', blanket: 'blanket', mirror: 'mirror', dictionary: 'dictionary', 'frying pan': 'frying-pan',
+  'soccer ball': 'soccer-ball', cat: 'cat', flashlight: 'flashlight', notebook: 'notebook', sunglasses: 'sunglasses',
+};
 const TWISTS = ['⛈️ A big storm is coming!', '🍽️ You are very, very hungry.', '🦈 A shark is near the beach.', '🌑 It is very dark at night.', '🆘 You see a ship far away!', '🥱 You are so bored.', '🥶 It is very cold tonight.', '🐒 A monkey steals your food!', '🌋 The volcano is smoking!', '🎂 It’s your friend’s birthday.'];
+const TWIST_SLUG = ['storm', 'hungry', 'shark', 'dark', 'ship', 'bored', 'cold', 'monkey', 'volcano', 'birthday'];
+const twistPic = (t: string) => { const idx = TWISTS.indexOf(t); return idx >= 0 ? IMG.island('twist-' + TWIST_SLUG[idx]) : ''; };
 export function DesertIsland({ ctx }: { ctx: GameCtx }) {
   const L = lvl(ctx);
   const items = useMemo(() => { const u = picWords(ctx, /things|stationery|gift|present|clothes|food|fruit|sweets|instrument|sport|object|school supplies|nouns/i).slice(0, 5).map(i => [i.w, i.p] as [string, string]); return shuffle([...u, ...shuffle(ISLAND)].filter((x, i, a) => a.findIndex(y => y[0] === x[0]) === i)).slice(0, 10); }, [ctx]);
@@ -149,12 +156,15 @@ export function DesertIsland({ ctx }: { ctx: GameCtx }) {
   return (
     <div className="u-sent act-wrap">
       <Plan title="Desert Island" plan={{ goals: ['Groups choose only 3 items and justify them; then surprise “twist cards” force creative, unexpected uses of the items.', 'Lateral thinking: the most creative (and convincing) English explanation wins.'], tips: ['Each group writes its 3 items secretly first, so every group’s plan is different.', 'Twist card: each group has 30 seconds to explain how ONE of its items helps. Any creative use is OK: “We can use the guitar as a paddle!”', 'The class votes for the most creative explanation (not the most correct).', 'Good for any unit: the frame changes with the grade.'], steps: [['Island!', '1 min', 'Show the 10 items. Groups secretly choose 3 and write them.'], ['Reveal', '3 min', 'Each group says its items with the frame. Tap items to see which are popular.'], ['Twist', '8 min', 'Draw a twist card. Each group explains how one item helps. Class votes; tap +1.'], ['Reflect', '2 min', '“Which item was the most useful? Why?”']] }} />
+      <HowTo id="island" grade={ctx.grade} />
       <Criteria purpose="Survive on the island and win the twist votes." gap="Each group’s 3 items are secret until they reveal them, and the twist cards are unknown." build="Groups choose their own items and invent creative uses, with reasons." />
       <Dialogue lines={[['A', 'What will you take?'], ['B', L <= 0 ? 'We want a rope. We can climb trees with it.' : 'We will take a rope because we can make a swing with it.'], ['A', '⛈️ A storm is coming! What will you do?'], ['B', L <= 0 ? 'We have an umbrella! Ha ha!' : 'We will use the frying pan as a helmet!']]} />
+      {phase === 'pick' && <ClayImg className="is-hero" src={IMG.island('island')} e="🏝️" />}
       <p className="u-center"><b>Frame:</b> {frame}</p>
-      <div className="la-grid">{items.map(([w, p]) => <button key={w} className="la-opt" onClick={() => { if (phase === 'pick') { setPop(x => ({ ...x, [w]: (x[w] || 0) + 1 })); sfx.tick(); } else say(w); }}><VocabularyEmoji word={w} p={p} className="la-pic" /><span>{w}</span>{pop[w] ? <i>{pop[w]}</i> : null}</button>)}</div>
+      <div className="la-grid">{items.map(([w, p]) => { const sl = ISLAND_PIC[w]; return <button key={w} className="la-opt" onClick={() => { if (phase === 'pick') { setPop(x => ({ ...x, [w]: (x[w] || 0) + 1 })); sfx.tick(); } else say(w); }}>{sl ? <ClayImg className="la-pic is-item" src={IMG.island('item-' + sl)} e={p} /> : <VocabularyEmoji word={w} p={p} className="la-pic" />}<span>{w}</span>{pop[w] ? <i>{pop[w]}</i> : null}</button>; })}</div>
       {phase === 'pick' ? <div className="u-row"><p className="u-muted">Each group: choose 3 items secretly. Then reveal, and tap the items each group chose.</p><button className="u-btn u-main u-big-btn" onClick={() => { setPhase('twist'); nextTwist(); }}>🌀 Twist card!</button></div> : (
         <div className="la-layer">
+          {twistPic(twist) && <ClayImg className="is-twist" src={twistPic(twist)} e="🌀" />}
           <p className="la-q">{twist}</p>
           <p className="u-center">How does ONE of your items help? Be creative! 30 seconds. 自由な発想で！</p>
           <div className="la-chips">{Array.from({ length: teams }, (_, i) => <button key={i} className="u-chip" onClick={() => { setScore(s => s.map((v, j) => (j === i ? v + 1 : v))); sfx.coin(); }}>👍 Group {i + 1}: {score[i]}</button>)}</div>
