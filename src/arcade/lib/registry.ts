@@ -632,7 +632,6 @@ export function openRegistryEntry(entry: RegistryEntry): void {
   }
   if (a.kind === 'funzone') {
     requestFunZone(a.game);
-    go('');
     return;
   }
   if (a.modal === 'day') void import('../components/tsunagiday/open').then(m => m.openTsunagiDay());

@@ -30,7 +30,7 @@ function applyLang() { const r = root(); if (r) r.classList.toggle('ua-en-only',
     + '.ua-detinfo summary{cursor:pointer}.ua-detinfo ul{margin:.4rem 0 .4rem 1.4rem;padding:0;list-style:disc;font-weight:600}.ua-detinfo li{margin:.3rem 0}.ua-detinfo p{margin:.4rem 0}'
     + '@media (max-width:899px){.ua-btag{display:none}}@media (max-width:519px){.ua-bwho{display:none}.ua-brand{font-size:1.2rem!important}}'
     + 'html.ua-laptop{font-size:112.5%}html.ua-laptop .mm{max-width:1000px}'
-    + '.ua-langbar{display:flex;justify-content:flex-end;margin:0 0 .4rem}'
+    + '.ua-langbar{display:flex;flex-wrap:wrap;justify-content:flex-end;align-items:center;gap:.6rem .7rem;margin:.75rem 0 .9rem}.ua-pvrow{margin:.75rem 0 .2rem}'
     + 'html:not(.ua-teacher) [data-ua-stats]{display:none!important}'
     + '.u-wod.u-card{background:var(--u-card)!important;border:3px solid var(--u-line)!important;border-radius:20px!important;box-shadow:0 6px 0 var(--u-shade)!important;padding:1rem 1.1rem!important;justify-content:center;color:var(--u-ink)!important;cursor:pointer;transition:transform .12s}.u-wod.u-card:hover{transform:translateY(-2px)}.u-wod.u-card:active{transform:translateY(2px);box-shadow:0 3px 0 var(--u-shade)!important}.u-wod .ua-wodtitle{font-family:var(--u-display);font-weight:700;font-size:1.45rem;color:var(--u-ink);line-height:1.1}'
     + '.u-today>*{min-width:0}.u-wod{min-width:0;max-width:100%;overflow:hidden}.u-wod .u-pic.ua-wod-ja{font-family:var(--u-body)!important;font-weight:800;font-size:clamp(1.15rem,5vw,1.8rem)!important;white-space:normal!important;overflow-wrap:anywhere;word-break:normal;line-break:strict;max-width:100%;line-height:1.3;text-align:center}'

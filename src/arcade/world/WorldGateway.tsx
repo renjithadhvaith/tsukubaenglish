@@ -995,7 +995,7 @@ export function WorldGateway({ universeStats = null }: { universeStats?: Gateway
     if (sceneRef.current) sceneRef.current.walk = null;
     setWalking(false);
     if (a.kind === 'route') { go(a.route); return; }
-    if (a.kind === 'funzone') { requestFunZone(); go(''); return; }
+    if (a.kind === 'funzone') { requestFunZone(); return; }
     if (a.which === 'day') void openTsunagiDay();
     else if (a.which === 'planet') void openTsunagiPlanet();
     else if (a.which === 'house') void import('../components/tsunagihouse/open').then(m => m.openTsunagiHouse());

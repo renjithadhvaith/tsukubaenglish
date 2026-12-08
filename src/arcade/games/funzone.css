@@ -219,7 +219,7 @@ html.ua-play .fz-firefly .fz-ffhint{ font-size:.95rem; }
 @media (prefers-reduced-motion:reduce){ .cp-game .cp-sunrays, .cp-game .cp-cloud, .cp-game .cp-stars span, .cp-game .cp-pop{ animation:none!important; } }
 
 /* 🧩 mixed units picker (Dec 2026) */
-.fz-scope{ display:inline-flex; flex-wrap:wrap; align-items:center; gap:.4rem .6rem; }
+.fz-scope{ display:inline-flex; flex-wrap:wrap; align-items:center; gap:.4rem .6rem; max-width:100%; min-width:0; }
 .fz-mix{ display:flex; flex-wrap:wrap; align-items:center; gap:.35rem; padding:.45rem .55rem; border-radius:16px; background:rgba(120,140,200,.12); }
 .fz-chip{ font:inherit; font-weight:700; min-height:40px; padding:.35rem .8rem; border-radius:999px; border:2px solid rgba(90,110,170,.35); background:#fff; color:inherit; cursor:pointer; transition:transform .1s, background .15s; }
 .fz-chip[aria-pressed="true"]{ background:#3c5bd8; border-color:#3c5bd8; color:#fff; }

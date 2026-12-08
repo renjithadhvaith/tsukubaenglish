@@ -59,6 +59,9 @@ html body{ background:var(--u-paper)!important; color:var(--u-ink); margin:0; }
 .u-row{ display:flex; gap:.6rem; align-items:center; justify-content:center; flex-wrap:wrap; margin-top:.9rem; }
 .u-row.left{ justify-content:flex-start; }
 .u-sel{ display:inline-flex; align-items:center; gap:.45rem; font-weight:800; font-size:.95rem; }
+/* 8 Dec 2026: a select with long option names ("Unit 3: …") must shrink on phones, not push the page wider */
+.u-sel{ max-width:100%; min-width:0; }
+.u-sel > select{ flex:0 1 auto; min-width:0; max-width:100%; text-overflow:ellipsis; }
 .u-sel input[type=number]{ width:4.2rem; }
 .u-pill{ display:inline-block; font-size:.85rem; font-weight:800; border:2px solid var(--u-line); border-radius:999px; padding:.1rem .75rem; background:var(--c,var(--u-soft)); color:var(--u-on); }
 .u-chip{ border:3px solid var(--u-line)!important; background:var(--u-card)!important; border-radius:999px; padding:.25rem .9rem; font-weight:800; box-shadow:0 3px 0 var(--u-shade); }

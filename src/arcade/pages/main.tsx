@@ -124,7 +124,7 @@ export function Home() {
     <div className={minAll ? 'ua-home-min' : ''}>
       <PreviewBar />
       <HomeSearch />
-      {L.teacher && !pv && <div className="u-row left"><button className="u-btn" onClick={() => setStudentPreview(true)}>👀 Preview as student</button></div>}
+      {L.teacher && !pv && <div className="u-row left ua-pvrow"><button className="u-btn" onClick={() => setStudentPreview(true)}>👀 Preview as student</button></div>}
       {/* 7 Dec 2026 (Renjith): 🖼️ Pictures & look, 🎧 Focus sounds, 🔗 Class link, 🔬 Research Spark and 💬 Question Spark
           moved off Home into the 🔑 Teacher panel (pages/extra.tsx → TeacherTools) */}
       {L.teacher && !pv && <ShareList />}

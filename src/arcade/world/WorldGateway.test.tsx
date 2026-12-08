@@ -21,7 +21,7 @@ vi.mock('../games/funzone', () => ({ FunZone: () => null }));
 vi.mock('./paper/stage2d', () => ({ createStage: () => null }));   /* jsdom has no canvas: the plain paper sheet */
 
 import { SEASON_STORAGE_KEY, WorldGateway, advanceSeason, seasonForDate } from './WorldGateway';
-import { FunZoneCard, requestFunZone } from '../games/homecards';
+import { FunZoneCard } from '../games/homecards';
 import { openTsunagiDay } from '../components/tsunagiday/open';
 
 beforeEach(() => { who.teacher = false; who.universeRow = { enabled: false }; who.preview = false; who.open = ['g5', 'g5/u1']; });
@@ -96,23 +96,19 @@ describe('🗺️ World Gateway (the entrance of the Learning Universe)', () => 
     expect(goSpy).toHaveBeenCalledWith('');
   });
 
-  it('the Fun Zone button goes Home and asks the existing Fun Zone card to open (no second Fun Zone)', () => {
+  it('the Fun Zone button opens the Fun Zone page (#/funzone, 8 Dec 2026)', () => {
     render(<WorldGateway />);
     fireEvent.click(screen.getByTestId('wg-isle-arcade'));
     fireEvent.click(screen.getByTestId('wg-link-funzone'));
-    expect(goSpy).toHaveBeenCalledWith('');
-    expect(sessionStorage.getItem('ua.funzone.request')).toBeTruthy();
+    expect(goSpy).toHaveBeenCalledWith('funzone');
     expect(document.querySelectorAll('.fz-zone')).toHaveLength(0);
   });
 
-  it('…and the Fun Zone card on Home opens itself once for that request, then never again', async () => {
-    requestFunZone();
-    const { unmount } = render(<FunZoneCard />);
-    expect(await screen.findByRole('button', { name: 'Loading…' })).toBeDisabled();   /* the card switched to opening its Fun Zone */
-    expect(sessionStorage.getItem('ua.funzone.request')).toBeNull();
-    unmount();
+  it('…and the Fun Zone card on Home stays a card: Play goes to the Fun Zone page', () => {
     render(<FunZoneCard />);
-    expect(screen.getByRole('button', { name: 'Play ▶' })).not.toBeDisabled();   /* Home as before */
+    fireEvent.click(screen.getByRole('button', { name: 'Play ▶' }));
+    expect(goSpy).toHaveBeenCalledWith('funzone');
+    expect(document.querySelectorAll('.fz-zone')).toHaveLength(0);
   });
 
   it('the comics open with their own existing openers', () => {

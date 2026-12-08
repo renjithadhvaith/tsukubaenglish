@@ -18,6 +18,7 @@ const Stickers = lazy(() => import('./pages/extra').then(m => ({ default: m.Stic
 const Teacher = lazy(() => import('./pages/extra').then(m => ({ default: m.Teacher })));
 const Account = lazy(() => import('./pages/account').then(m => ({ default: m.Account })));
 const TeacherStats = lazy(() => import('./pages/stats').then(m => ({ default: m.TeacherStats })));
+const FunZonePage = lazy(() => import('./games/homecards').then(m => ({ default: m.FunZonePage })));
 const LittleNumberWorld = lazy(() => import('./games/littlenumberworld').then(m => ({ default: m.LittleNumberWorld })));
 const LearningUniversePage = lazy(() => import('./universe/LearningUniversePage').then(m => ({ default: m.LearningUniversePage })));
 function Loading() {
@@ -72,6 +73,7 @@ function Shell() {
   else if (a === 'account') page = <Account />;
   else if (a === 'stats') page = <TeacherStats />;
   else if (a === 'numbers') page = <LittleNumberWorld />;
+  else if (a === 'funzone') page = <FunZonePage game={b || null} />; /* 🎮 its own page, like Little Explorer World (8 Dec 2026) */
   else if (a === 'universe') { const land = universeLanding(b); page = <UniverseGate><LearningUniversePage initialView={land.view} initialFocus={land.focus} /></UniverseGate>; }
   else if (a === 'microscope') page = <UniverseGate><LearningUniversePage initialView="microscope" initialDiscoveryId={b || null} /></UniverseGate>;
   else if (a === 'daily' && b && gradeOf(b)) page = <Daily gid={b} />;

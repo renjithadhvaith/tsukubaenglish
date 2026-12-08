@@ -1,26 +1,36 @@
-import React, { useMemo, useState } from 'react';
+import React, { useEffect, useMemo, useState } from 'react';
 import { useLocks } from '../lib/locks';
 import { usePartBFlags } from '../lib/partbVis';
-import { openRegistryEntry, searchRegistry, type RegistryEntry } from '../lib/registry';
+import type { RegistryEntry } from '../lib/registry';
 import { sfx } from '../lib/sfx';
 import { useStudentPreview } from '../lib/view';
 import './homesearch.css';
+
+type Registry = typeof import('../lib/registry');
+let regCache: Registry | null = null;
+const loadRegistry = () => import('../lib/registry').then(m => (regCache = m));
 
 export function HomeSearch() {
   const L = useLocks();
   const pv = useStudentPreview();
   usePartBFlags();
   const [query, setQuery] = useState('');
+  /* ⚡ 8 Dec 2026 speed audit: the search index pulls in every Hidden English discovery and every comic (≈800 KB of
+     script). Home no longer waits for it: it downloads when the box is touched, or quietly a few seconds after Home. */
+  const [reg, setReg] = useState<Registry | null>(regCache);
+  const want = () => { if (!regCache) void loadRegistry().then(m => setReg(m)); };
+  useEffect(() => { if (regCache) return undefined; const t = window.setTimeout(want, 4000); return () => window.clearTimeout(t); }, []); // eslint-disable-line react-hooks/exhaustive-deps
+  useEffect(() => { if (query.trim()) want(); }, [query]); // eslint-disable-line react-hooks/exhaustive-deps
 
   const results: RegistryEntry[] = useMemo(() => {
-    if (!query.trim()) return [];
-    return searchRegistry(query, L, pv, 20);
-  }, [query, L, pv]);
+    if (!query.trim() || !reg) return [];
+    return reg.searchRegistry(query, L, pv, 20);
+  }, [query, L, pv, reg]);
 
   const handlePick = (entry: RegistryEntry) => {
     sfx.pop();
     setQuery('');
-    openRegistryEntry(entry);
+    reg?.openRegistryEntry(entry);
   };
 
   return (
@@ -32,6 +42,8 @@ export function HomeSearch() {
           className="hs-input"
           data-testid="home-search-input"
           value={query}
+          onFocus={want}
+          onPointerDown={want}
           onChange={e => setQuery(e.target.value)}
           onKeyDown={e => {
             if (e.key === 'Escape') setQuery('');

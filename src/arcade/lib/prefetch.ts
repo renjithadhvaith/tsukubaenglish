@@ -41,6 +41,10 @@ export function prefetchRoute(route: string): void {
     void prefetchHiddenEnglish();
     return;
   }
+  if (a === 'funzone') {
+    void import('../games/funzone');
+    return;
+  }
   if (a === 'numbers') {
     void prefetchNumbers();
     return;
