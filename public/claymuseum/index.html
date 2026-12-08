@@ -132,7 +132,7 @@ const backLine = P => `${cap(P.piece)} is back!`;
 const SPOTS = {
   'on the bench': { x: 452, y: 590, prep: 'on' },
   'under the bench': { x: 452, y: 668, prep: 'under', layer: 'under' },
-  'in the vase': { x: 885, y: 566, prep: 'in', layer: 'in' },
+  'in the vase': { x: 885, y: 512, prep: 'in', layer: 'in', sc: 0.62, hy: 590, hr: 105 }, // a small sack inside: only its tied top peeks out of the vase mouth
   'on the box': { x: 664, y: 590, prep: 'on' },
   'behind the plant': { x: 292, y: 610, prep: 'behind', layer: 'behind' },
   'in front of the box': { x: 664, y: 688, prep: 'in front of' },
@@ -359,7 +359,9 @@ function setTask(en, ja) { $('taskEn').innerHTML = en; $('taskJa').textContent =
 const clueHtml = s => { const sp = SPOTS[s]; return 'It’s ' + s.replace(sp.prep, '<em>' + sp.prep + '</em>') + '.'; };
 function sayClue() { if (!clue) return; speak(clueLine(clue)); }
 
+let prevPreps = [];
 function startLevel(lv) {
+  prevPreps = [];
   level = lv; store.set('lv', lv); order = shuffle(PAINTINGS.map((_, i) => i)); room = -1; found = 0; results = [];
   ['start', 'end'].forEach(id => $(id).classList.add('hide')); audio(); if (AC && AC.state === 'suspended') AC.resume(); musicOn = true; if (AC) musicT = AC.currentTime + 0.1;
   $('cT').textContent = order.length; nextRoom();
@@ -368,7 +370,11 @@ function nextRoom() {
   room++; $('cN').textContent = found;
   if (room >= order.length) { finish(); return; }
   const Pn = PAINTINGS[order[room]], L = LEVELS[level];
-  const spots = shuffle(L.spots), right = spots[0], others = spots.slice(1, L.sacks);
+  // the hidden spot never repeats the last preposition (no "under, under"), and avoids the one before it when it can
+  const sh = shuffle(L.spots), pr = s => SPOTS[s].prep;
+  const right = (Math.random() < 0.6 && sh.find(s => pr(s) !== prevPreps[0] && pr(s) !== prevPreps[1])) || sh.find(s => pr(s) !== prevPreps[0]) || sh[0];
+  const others = shuffle(L.spots.filter(s => s !== right)).slice(0, L.sacks - 1);
+  prevPreps = [pr(right), prevPreps[0]];
   clue = right; firstTry = true; holeA = 1; fxT = 0; piece = null;
   const decoys = shuffle(DECOYS);
   sacks = shuffle([right, ...others]).map((s, i) => ({ spot: s, ...SPOTS[s], right: s === right, open: 0, opened: false, wob: 0, decoy: s === right ? null : decoys[i % decoys.length], seed: i }));
@@ -431,7 +437,7 @@ let down = null;
 cv.addEventListener('pointerdown', e => {
   audio(); if (AC && AC.state === 'suspended') AC.resume(); const p = toD(e); ptr = { ...p, on: true }; down = { ...p, t: performance.now() };
   if (phase === 'carry' && piece && Math.hypot(p.x - piece.x, p.y - piece.y) < 95) { piece.drag = true; piece.ox = piece.x - p.x; piece.oy = piece.y - p.y; cv.setPointerCapture(e.pointerId); return; }
-  if (phase === 'search') { let best = null, bd = 1e9; sacks.forEach(s => { const d = Math.hypot(p.x - s.x, p.y - (s.y - 30)); if (d < 78 && d < bd && !s.opened) { best = s; bd = d; } }); if (best) tapSack(best); }
+  if (phase === 'search') { let best = null, bd = 1e9; sacks.forEach(s => { const d = Math.hypot(p.x - s.x, p.y - (s.hy || s.y - 30)); if (d < (s.hr || 78) && d < bd && !s.opened) { best = s; bd = d; } }); if (best) tapSack(best); }
   if (phase === 'search' || phase === 'carry') { const Pn = PAINTINGS[order[room]], h = holeC(Pn); if (phase === 'carry' && Math.hypot(p.x - h.x, p.y - h.y) < Math.max(70, h.rx)) placePiece(); }
 });
 cv.addEventListener('pointermove', e => { const p = toD(e); ptr = { ...p, on: true }; if (piece && piece.drag) { piece.x = p.x + piece.ox; piece.y = p.y + piece.oy; piece.tx = piece.x; piece.ty = piece.y; } });
@@ -509,7 +515,7 @@ function drawPainting(t) {
 function star(x, y, r, col) { cx.fillStyle = col; cx.beginPath(); for (let i = 0; i < 10; i++) { const a = i * Math.PI / 5 - Math.PI / 2, rr2 = i % 2 ? r * 0.42 : r; cx.lineTo(x + Math.cos(a) * rr2, y + Math.sin(a) * rr2); } cx.closePath(); cx.fill(); }
 function drawSack(s, t) {
   const b = boil(t + s.seed * 0.13), w = s.wob, sq = 1 + Math.sin(w * 20) * w * 0.12;
-  const sk = (sx, sy, rot = 0) => pOk('sack') ? drawPhoto('sack', s.x, s.y, PSIZE.sack, sx, sy, rot) : drawSprite(sackSprite(b), s.x, s.y, sx, sy, rot);
+  const k = s.sc || 1, sk = (sx, sy, rot = 0) => pOk('sack') ? drawPhoto('sack', s.x, s.y, PSIZE.sack * k, sx, sy, rot) : drawSprite(sackSprite(b), s.x, s.y, sx * k, sy * k, rot);
   if (!s.opened) { sk(sq, 2 - sq, Math.sin(t * 1.5 + s.seed) * 0.03); return; }
   // opened: a flat sack with what was inside
   sk(1 + s.open * 0.25, 1 - s.open * 0.45);
@@ -549,7 +555,7 @@ function draw(t) {
   }
   parts.forEach(q => { cx.globalAlpha = Math.max(0, q.life); star(q.x, q.y, q.r, q.col); }); cx.globalAlpha = 1;
   if (ptr.on && phase === 'search') { cx.strokeStyle = 'rgba(255,240,200,.35)'; cx.lineWidth = 2; cx.beginPath(); cx.arc(ptr.x, ptr.y, 26, 0, 7); cx.stroke(); }
-  const hov = phase === 'search' && sacks.some(s => !s.opened && Math.hypot(ptr.x - s.x, ptr.y - (s.y - 30)) < 78);
+  const hov = phase === 'search' && sacks.some(s => !s.opened && Math.hypot(ptr.x - s.x, ptr.y - (s.hy || s.y - 30)) < (s.hr || 78));
   cv.style.cursor = (phase === 'carry' && piece && Math.hypot(ptr.x - piece.x, ptr.y - piece.y) < 95) ? (piece.drag ? 'grabbing' : 'grab') : hov ? 'pointer' : 'default';
 }
 let last = performance.now();
@@ -575,7 +581,7 @@ $('btnSetOk').onclick = () => $('set').classList.add('hide');
 
 /* test hooks */
 window.__cm = { get phase() { return phase; }, get sacks() { return sacks; }, get clue() { return clue; }, get room() { return room; }, get found() { return found; }, get painting() { return PAINTINGS[order[room]]; },
-  PAINTINGS, SPOTS, LEVELS, ALL_LINES, startLevel, tapSack, placePiece, holeC, sim(sec) { for (let i = 0; i < sec * 30; i++) update(1 / 30, performance.now() / 1000); } };
+  PAINTINGS, SPOTS, LEVELS, ALL_LINES, startLevel, nextRoom, tapSack, placePiece, holeC, sim(sec) { for (let i = 0; i < sec * 30; i++) update(1 / 30, performance.now() / 1000); } };
 }
 </script>
 </body>

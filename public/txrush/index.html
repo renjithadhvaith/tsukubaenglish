@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
 <title>Tsukuba Express Rush</title>
-<meta name="claude:search" content="A voice-powered train game: three signs hang over three tracks, and reading one word aloud switches the train onto that track. Hard words give a speed boost, easy ones slow you down. Ride from Tsukuba to Akihabara through painted rice fields, a river bridge and a neon city at dusk. A reading-aloud racing game for young English learners.">
+<meta name="claude:search" content="A voice-powered train game: three signs hang over three tracks, and reading one word aloud switches the train onto that track. Hard words give a speed boost, easy ones slow you down. Ride from Akihabara's electric town out over the river and through rice fields to Tsukuba, with Mt. Tsukuba growing ahead at sunset. A reading-aloud racing game for young English learners.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Zen+Maru+Gothic:wght@700&display=swap" rel="stylesheet">
 <style>
@@ -87,6 +87,9 @@ button{font:inherit;color:inherit;border:0;cursor:pointer}
 .round:focus-visible,.card:focus-visible,.big:focus-visible,.opt:focus-visible{outline:3px solid var(--gold);outline-offset:3px}
 #pop{position:absolute;left:50%;top:44%;transform:translate(-50%,-50%);font-weight:700;font-size:clamp(34px,7vw,84px);color:#fff;text-shadow:0 4px 0 rgba(0,0,0,.25),0 0 30px rgba(255,200,80,.9);opacity:0;pointer-events:none;white-space:nowrap}
 #pop.go{animation:pop 1.1s ease-out}
+#spot{position:absolute;right:14px;top:max(150px,22%);padding:8px 18px;border-radius:999px;background:rgba(255,250,235,.92);color:#2a3550;font-weight:700;font-size:clamp(16px,2.4vw,26px);box-shadow:0 6px 18px rgba(0,0,0,.22);opacity:0;pointer-events:none;white-space:nowrap}
+#spot.go{animation:spotIn 2.6s ease-out}
+@keyframes spotIn{0%{opacity:0;transform:translateX(30px) scale(.9)}12%{opacity:1;transform:translateX(0) scale(1.05)}20%{transform:scale(1)}85%{opacity:1}100%{opacity:0}}
 @keyframes pop{0%{opacity:0;transform:translate(-50%,-30%) scale(.5)}20%{opacity:1;transform:translate(-50%,-50%) scale(1.08)}70%{opacity:1}100%{opacity:0;transform:translate(-50%,-90%) scale(1)}}
 </style>
   <div id="bottom">
@@ -95,6 +98,7 @@ button{font:inherit;color:inherit;border:0;cursor:pointer}
     <div class="ctl"><button class="round" id="btnMic" aria-label="Microphone on or off">🎤</button><button class="round" id="btnGear" aria-label="Teacher settings">⚙️</button></div>
   </div>
   <div id="pop"></div>
+  <div id="spot"></div>
 </div>
 
 <style>
@@ -125,7 +129,7 @@ button{font:inherit;color:inherit;border:0;cursor:pointer}
       <div><b>⚡</b>Hard words = speed boost</div>
     </div>
     <div class="row"><button class="big" id="btnDepart">🚆 Depart</button></div>
-    <p class="note" id="startNote">Tsukuba → Kenkyu-gakuen → Moriya → Akihabara</p>
+    <p class="note" id="startNote">Akihabara → Moriya → Kenkyu-gakuen → Tsukuba</p>
   </div>
 </div>
 <div class="ov hide" id="wait">
@@ -156,7 +160,7 @@ button{font:inherit;color:inherit;border:0;cursor:pointer}
 <div id="banner"><div class="board"><div class="sm" id="bSm">Next stop</div><div class="ja" id="bJa"></div><div class="en" id="bEn"></div></div></div>
 <div class="ov hide" id="res">
   <div class="sheet">
-    <h1 id="resT">Arrived at <em>Akihabara!</em></h1>
+    <h1 id="resT">Arrived at <em>Tsukuba!</em></h1>
     <div class="stars" id="resStars">★★★</div>
     <div class="stats">
       <div><b id="sWords">0</b>words read</div>
@@ -208,8 +212,9 @@ button{font:inherit;color:inherit;border:0;cursor:pointer}
 const ART_DIR = 'art/';
 /* see docs/TX-RUSH-ART.md: skies blend morning → golden → dusk; the rest are cut-outs on a transparent background */
 const ART = { sky1: 'sky-morning.webp', sky2: 'sky-golden.webp', sky3: 'sky-dusk.webp', mountain: 'mt-tsukuba.webp', treeline: 'treeline.webp', city: 'akihabara-skyline.webp', train: 'train-rear.webp',
-  tree1: 'tree-1.webp', tree2: 'tree-2.webp', tree3: 'tree-3.webp', house1: 'house-1.webp', house2: 'house-2.webp', house3: 'house-3.webp' };
-const ART_HAVE = ['sky1', 'sky2', 'sky3', 'mountain', 'treeline', 'city', 'train', 'tree1', 'tree2', 'tree3', 'house1', 'house2', 'house3']; // add a slot name here once its painted file is in art/ (e.g. 'mountain'); missing ones use the drawn stand-ins
+  tree1: 'tree-1.webp', tree2: 'tree-2.webp', tree3: 'tree-3.webp', house1: 'house-1.webp', house2: 'house-2.webp', house3: 'house-3.webp',
+  robot: 'robot.webp', gacha: 'gacha.webp', balloon: 'balloon.webp', egrets: 'egrets.webp', sunflowers: 'sunflowers.webp', scarecrow: 'scarecrow.webp', shrine: 'shrine.webp', toad: 'toad.webp', rocket: 'rocket.webp' };
+const ART_HAVE = ['sky1', 'sky2', 'sky3', 'mountain', 'treeline', 'city', 'train', 'tree1', 'tree2', 'tree3', 'house1', 'house2', 'house3', 'robot', 'gacha', 'balloon', 'egrets', 'sunflowers', 'scarecrow', 'shrine', 'toad', 'rocket']; // add a slot name here once its painted file is in art/ (e.g. 'mountain'); missing ones use the drawn stand-ins
 const art = {};
 for (const k of ART_HAVE) { const im = new Image(); im.onload = () => { art[k] = im; if (/^(tree|house)/.test(k) && typeof buildSprites === 'function') buildSprites(); }; im.src = ART_DIR + ART[k]; }
 function dusk(S) { cx.filter = S.light > 0.97 ? 'none' : `brightness(${(0.35 + S.light * 0.65).toFixed(2)}) saturate(${(0.7 + S.light * 0.3).toFixed(2)})`; }
@@ -425,7 +430,9 @@ function buildSprites() {
 }
 
 /* ---------- the trip ---------- */
-const STATIONS = [{ en: 'Tsukuba', ja: 'つくば' }, { en: 'Kenkyu-gakuen', ja: '研究学園' }, { en: 'Moriya', ja: '守谷' }, { en: 'Akihabara', ja: '秋葉原' }];
+/* Dec 9 2026: the line now runs Akihabara → Tsukuba, so Mt. Tsukuba rises ahead as you near the end (the real view) */
+const STATIONS = [{ en: 'Akihabara', ja: '秋葉原' }, { en: 'Moriya', ja: '守谷' }, { en: 'Kenkyu-gakuen', ja: '研究学園' }, { en: 'Tsukuba', ja: 'つくば' }];
+const cityAt = d => clamp(1 - (d - SEG * 0.22) / (SEG * 0.45), 0, 1); // the electric town at the start, thinning into suburbs
 const GPS = 5, GAP = 100, LEAD = 80, SEG = LEAD + GPS * GAP; // gantries per segment, spacing, metres
 const TOTAL = SEG * 3;
 const SPEEDS = { gentle: 11, normal: 14, fast: 17 };
@@ -481,6 +488,7 @@ function driver(pose, line) {
   if (line) { $('say').textContent = line; $('say').classList.add('on'); clearTimeout(sayT); sayT = setTimeout(() => $('say').classList.remove('on'), 1800); }
 }
 $('driverImg').onerror = function () { this.style.visibility = 'hidden'; };
+function spot(text) { const e = $('spot'); if (!e) return; e.textContent = 'Look! ' + text; e.classList.remove('go'); void e.offsetWidth; e.classList.add('go'); }
 function pop(text, col) { const p = $('pop'); p.textContent = text; p.style.color = col || '#fff'; p.classList.remove('go'); void p.offsetWidth; p.classList.add('go'); }
 function banner(sm, ja, en, ms) { $('bSm').textContent = sm; $('bJa').textContent = ja; $('bEn').textContent = en; const b = $('banner'); b.classList.add('on'); setTimeout(() => b.classList.remove('on'), ms || 2200); }
 
@@ -561,6 +569,7 @@ $('btnDepart').onclick = () => {
 };
 $('btnGo').onclick = () => depart();
 function depart() {
+  LANDMARKS.forEach(L => (L.seen = false));
   if (st === 'run') return;
   $('wait').classList.add('hide'); st = 'run'; sfx.horn(); driver('001-wave', "Let's go!");
   banner('Departing', STATIONS[0].ja, STATIONS[0].en + ' → ' + STATIONS[3].en, 1800);
@@ -572,7 +581,7 @@ function arriveStation(i) {
   if (i === 3) myArr = clock;
   banner(i === 3 ? 'Terminal' : 'Station', STATIONS[i].ja, STATIONS[i].en, 2300);
   driver(i === 3 ? '076-trophy' : '004-cheer-fists', i === 3 ? 'We made it!' : 'Station!');
-  speak(i === 3 ? 'Akihabara. This is the last stop.' : STATIONS[i].en.replace('-', ' ') + '.', 0.9);
+  speak(i === 3 ? 'Tsukuba. This is the last stop.' : STATIONS[i].en.replace('-', ' ') + '.', 0.9);
   if (i === 3) { st = 'end'; setTimeout(results, 2600); }
 }
 function results() {
@@ -674,11 +683,11 @@ function draw(t, dt) {
   // cumulus clouds, tinted by the hour
   if (!painted) drawClouds(t, S);
   if (T > 0.6) { cx.fillStyle = rgb(S.tint, (T - 0.6) * 0.5); cx.globalCompositeOperation = 'soft-light'; cx.fillRect(0, 0, W, Y0); cx.globalCompositeOperation = 'source-over'; }
-  // Mt. Tsukuba (fades behind as we travel south), far city at the end
-  const mA = clamp(1 - (dist - SEG * 1.2) / (SEG * 0.9), 0.0, 1), mW = Math.min(W * 1.05, H * 1.15) * lerp(1, 0.6, clamp(dist / (SEG * 2), 0, 1));
+  // Mt. Tsukuba rises ahead as we travel north out of Tokyo; the city skyline falls behind at the start
+  const mA = clamp((dist - SEG * 0.55) / (SEG * 0.8), 0.0, 1), mW = Math.min(W * 1.05, H * 1.15) * lerp(0.55, 1.12, clamp((dist - SEG * 0.55) / (SEG * 2.3), 0, 1));
   if (mA > 0.01) { const m = art.mountain || SPR.mountain, mh = mW * m.height / m.width; cx.globalAlpha = mA; if (art.mountain) dusk(S); cx.drawImage(m, W * 0.5 - mW * 0.55 - camX * 4, Y0 - mh + 2, mW, mh); cx.filter = 'none'; cx.globalAlpha = 1; }
-  if (T > 0.62) drawSkyline(clamp((T - 0.62) / 0.3, 0, 1), S);
-  { const tl = art.treeline || SPR.treeline, th = art.treeline ? H * 0.055 : W * 1.6 * tl.height / tl.width, tw = th * tl.width / tl.height, off = ((-camX * 6 - dist * 0.4) % (tw * 0.9) + tw * 0.9) % (tw * 0.9); cx.globalAlpha = (1 - clamp((T - 0.7) / 0.2, 0, 0.7)) * 0.85;
+  { const ck = clamp(1 - dist / (SEG * 0.6), 0, 1); if (ck > 0) drawSkyline(ck, S); }
+  { const tl = art.treeline || SPR.treeline, th = art.treeline ? H * 0.055 : W * 1.6 * tl.height / tl.width, tw = th * tl.width / tl.height, off = ((-camX * 6 - dist * 0.4) % (tw * 0.9) + tw * 0.9) % (tw * 0.9); cx.globalAlpha = (1 - clamp(cityAt(dist) * 1.4, 0, 0.7)) * 0.85;
     cx.filter = `brightness(${0.55 + S.light * 0.45})`; for (let x = off - tw; x < W; x += tw * 0.9) cx.drawImage(tl, x, Y0 - th + 3, tw, th); cx.filter = 'none'; cx.globalAlpha = 1; }
   // haze at horizon
   const hz = cx.createLinearGradient(0, Y0 - H * 0.08, 0, Y0 + H * 0.05); hz.addColorStop(0, rgb(S.hor, 0)); hz.addColorStop(0.6, rgb(S.hor, 0.75)); hz.addColorStop(1, rgb(S.hor, 0));
@@ -692,6 +701,7 @@ function draw(t, dt) {
   for (let k = Math.floor((dist + 200) / 25); k * 25 > dist + 6; k--) { const z = k * 25 - dist; items.push({ z: z + 0.01, f: () => pole(z, S) }); }
   for (let i = Math.max(0, gi - 1); i < Math.min(gantries.length, gi + 3); i++) { const z = gantries[i].pos - dist; if (z > 2 && z < 190) items.push({ z: z - 0.02, f: () => gantry(gantries[i], z, S) }); }
   for (let i = 1; i < 4; i++) { const z = i * SEG - dist; if (z > -40 && z < 220) items.push({ z: Math.max(z, 6.5), f: () => station(i, z, S) }); }
+  for (const L of LANDMARKS) { const z = L.d - dist; if (z > 4 && z < 230) items.push({ z, f: () => landmark(L, z, S) }); if (!L.seen && z < (L.sky ? 150 : 70) && z > 0 && st === 'run') { L.seen = true; if (art[L.k]) spot(L.say); } }
   items.sort((a, b) => b.z - a.z);
   drawTracks(S);
   for (const it of items) if (it.z > TRAINZ + 1) it.f();
@@ -723,7 +733,7 @@ function drawClouds(t, S) {
 }
 function drawSkylineGlow(k, S) { if (S.light > 0.8) return; const g = cx.createLinearGradient(0, Y0 - H * 0.12, 0, Y0); g.addColorStop(0, 'rgba(255,170,120,0)'); g.addColorStop(1, `rgba(255,170,120,${(0.8 - S.light) * 0.5 * k})`); cx.globalCompositeOperation = 'lighter'; cx.fillStyle = g; cx.fillRect(0, Y0 - H * 0.12, W, H * 0.12); cx.globalCompositeOperation = 'source-over'; }
 function drawSkyline(k, S) {
-  if (art.city) { cx.globalAlpha = k; const h = Y0 * (0.32 + clamp((dist - SEG * 2.5) / (SEG * 0.5), 0, 1) * 0.2), w = Math.max(W * 1.15, h * art.city.width / art.city.height); cx.drawImage(art.city, W / 2 - w / 2 - camX * 3, Y0 - h + 4, w, h); cx.globalAlpha = 1; drawSkylineGlow(k, S); return; }
+  if (art.city) { cx.globalAlpha = k; const h = Y0 * (0.32 + k * 0.2), w = Math.max(W * 1.15, h * art.city.width / art.city.height); cx.drawImage(art.city, W / 2 - w / 2 - camX * 3, Y0 - h + 4, w, h); cx.globalAlpha = 1; drawSkylineGlow(k, S); return; }
   drawSkylineGlow(k, S);
   const r = rng(77); cx.globalAlpha = k;
   for (let layer = 0; layer < 2; layer++) {
@@ -736,7 +746,7 @@ function drawSkyline(k, S) {
 }
 function groundCol(c, S) { return mix(hex(c), [40, 42, 84], 1 - S.light); }
 function drawGround(S, sea) {
-  const segN = Math.floor(dist / SEG), city = clamp((dist - SEG * 2.35) / (SEG * 0.4), 0, 1);
+  const segN = Math.floor(dist / SEG), city = cityAt(dist);
   const A = mix(groundCol(sea.a, S), groundCol('#6c6f86', S), city), B = mix(groundCol(sea.b, S), groundCol('#5b5e76', S), city), bund = mix(groundCol(sea.bund, S), groundCol('#8a8ca3', S), city);
   cx.fillStyle = rgb(mix(A, hex('#c9d8e4'), 0.25)); cx.fillRect(0, Y0, W, H - Y0);
   const ROW = 4, z0 = 4, zMax = 260; let k = Math.floor((dist + z0) / ROW);
@@ -754,7 +764,7 @@ function drawGround(S, sea) {
   // furrows converging to the horizon add speed
   if (city < 1 && !river(dist + 20)) { cx.strokeStyle = rgb(bund, 0.25 * (1 - city)); cx.lineWidth = 1; for (let x = -60; x <= 60; x += 2.6) { if (Math.abs(x) < 6) continue; const a = P(x, 0, 6), b = P(x, 0, 220); cx.beginPath(); cx.moveTo(a[0], a[1]); cx.lineTo(b[0], b[1]); cx.stroke(); } }
 }
-const river = d => { const s = d - SEG * 2; return s > 150 && s < 225; };
+const river = d => { const s = d - SEG * 0.55; return s > 150 && s < 225; }; // the Arakawa / Edogawa bridge after leaving the city
 function drawTracks(S) {
   const ballast = mix(hex('#9b968c'), [50, 48, 80], 1 - S.light), sleeper = mix(hex('#6f5a48'), [30, 28, 50], 1 - S.light);
   LANES.forEach((lx, li) => {
@@ -776,7 +786,7 @@ function pole(z, S) {
 }
 function scenery(k, side, z, S, sea) {
   const d = dist + z, r = rng(k * 7 + (side > 0 ? 3 : 0)), q = r();
-  const fog = clamp(z / 230, 0, 1), cityK = clamp((d - SEG * 2.35) / (SEG * 0.4), 0, 1);
+  const fog = clamp(z / 230, 0, 1), cityK = cityAt(d);
   if (river(d)) { if (q < 0.5) truss(side, z, S); return; }
   const off = 8.5 + r() * 26;
   cx.globalAlpha = 1 - fog * 0.85;
@@ -785,6 +795,24 @@ function scenery(k, side, z, S, sea) {
   if (q < (nearStation ? 0.55 : 0.22)) { const h = SPR.houses[Math.floor(r() * SPR.houses.length)], p = P(side * off, 0, z), w = 9 * p[2], hh = w * h.height / h.width; if (art.house1) dusk(S); cx.drawImage(h, p[0] - w / 2, p[1] - hh * 0.97, w, hh); cx.filter = 'none'; }
   else if (q < 0.62) { const tr = SPR.trees[Math.floor(r() * SPR.trees.length)], p = P(side * off, 0, z), w = (5 + r() * 3) * p[2], th = w * tr.height / tr.width; if (art.tree1) dusk(S); cx.drawImage(tr, p[0] - w / 2, p[1] - th, w, th); cx.filter = 'none'; }
   cx.globalAlpha = 1;
+}
+/* Dec 9 2026: fun things to spot along the line (Google Flow paintings). d = metres along the route, x = side offset,
+   w = width in metres, y = height above the ground (sky things), say = the little "Look!" caption */
+const LANDMARKS = [
+  { d: 0.12, k: 'robot', x: -15, w: 7, say: '🤖 A giant robot!' },
+  { d: 0.3, k: 'gacha', x: 14, w: 10, say: '🎁 Capsule toys!' },
+  { d: 0.75, k: 'balloon', x: -24, w: 14, y: 12, sky: true, say: '🎈 A hot air balloon!' },
+  { d: 1.15, k: 'egrets', x: 16, w: 24, y: 11, sky: true, say: '🕊️ Egrets!' },
+  { d: 1.45, k: 'sunflowers', x: -15, w: 13, say: '🌻 Sunflowers!' },
+  { d: 1.75, k: 'scarecrow', x: 13, w: 6, say: '👒 A scarecrow!' },
+  { d: 2.2, k: 'shrine', x: -17, w: 13, say: '⛩️ A shrine!' },
+  { d: 2.5, k: 'rocket', x: 16, w: 4.5, say: '🚀 A rocket! (JAXA)' },
+  { d: 2.78, k: 'toad', x: -12, w: 6, say: '🐸 The Gama toad!' }
+].map(L => ({ ...L, d: L.d * SEG, seen: false }));
+function landmark(L, z, S) {
+  const im = art[L.k]; if (!im) return;
+  const fog = clamp(z / 230, 0, 1), y = L.sky ? L.y + Math.sin(performance.now() / 900 + L.d) * 0.8 : 0, p = P(L.x, y, z), w = L.w * p[2], h = w * im.height / im.width;
+  cx.globalAlpha = 1 - fog * 0.8; if (!L.sky) dusk(S); cx.drawImage(im, p[0] - w / 2, L.sky ? p[1] - h / 2 : p[1] - h * 0.97, w, h); cx.filter = 'none'; cx.globalAlpha = 1;
 }
 function truss(side, z, S) {
   const col = rgb(mix(hex('#c5503f'), S.hor, clamp(z / 230, 0, 0.8))); cx.strokeStyle = col;
@@ -904,7 +932,7 @@ $('driverImg').src = poseSrc('001-wave');
 $('heardTxt').textContent = cfg.mode === 'voice' && hasSR ? 'mic ready' : 'tap a sign';
 if (!hasSR) $('startNote').textContent = 'This browser cannot listen, so students tap the signs. (Chrome or iPad Safari can listen.)';
 requestAnimationFrame(frame);
-window.__tx = { sim(sec) { for (let i = 0; i < sec * 20; i++) update(0.05); }, get st() { return st; }, get dist() { return dist; }, get gi() { return gi; }, choose, depart, get gantries() { return gantries; }, set dist(d) { dist = d; } };
+window.__tx = { LANDMARKS, get SEG() { return SEG; }, peek(d) { seg = Math.min(2, Math.floor(d / SEG)); dist = d; gi = gantries.findIndex(g => g.pos > d + 140); if (gi < 0) gi = gantries.length; }, sim(sec) { for (let i = 0; i < sec * 20; i++) update(0.05); }, get st() { return st; }, get dist() { return dist; }, get gi() { return gi; }, choose, depart, get gantries() { return gantries; }, set dist(d) { dist = d; } };
 }
 </script>
 </body>

@@ -377,7 +377,7 @@ cv.addEventListener('pointerdown', e => {
     const p = parts[k];
     if (!hit(p, x, y)) continue;
     if (phase === 'apart' && p.state === 'on') { drag = { p, ox: 0, oy: 0, pull: true, ax: p.x, ay: p.y, x0: x, y0: y }; }
-    else if (draggable(p)) { drag = { p, ox: p.x - x, oy: p.y - y, x0: x, y0: y, moved: false }; p.state = 'drag'; parts.splice(k, 1); parts.push(p); sfx.squish(); }
+    else if (draggable(p)) { drag = { p, ox: p.x - x, oy: p.y - y, x0: x, y0: y, moved: false, sx: p.x, sy: p.y }; p.state = 'drag'; parts.splice(k, 1); parts.push(p); sfx.squish(); }
     else if (p.state === 'in' || p.state === 'ans' || (p.state === 'free' && !draggable(p))) { p.sq = 0.4; sfx.squish(); speak(p.text, 0.9); return; } // tap a part: it squishes and says itself
     if (drag) { cv.setPointerCapture(e.pointerId); break; }
   }
@@ -429,21 +429,25 @@ function endDrag(e) {
     p.vy = -10; p.vx = -6; p.sq = 0.5; sfx.boing(); return;
   }
   if (phase !== 'build' && phase !== 'swap') return;
-  // which socket is near?
-  let best = -1, bd = 1e9; for (let i = 0; i < M.chunks.length; i++) { const dd = Math.hypot(p.x - socketX(i), p.y - socketY()); if (dd < bd) { bd = dd; best = i; } }
-  if (bd > 95) return;
+  // which socket is near? (Dec 9 2026: a much bigger, forgiving catch area; up/down counts less than left/right)
+  const best = nearSocket(p), bd = best < 0 ? 1e9 : sockDist(p, best);
+  const goHome = () => { p.state = 'home'; p.hx = d.sx != null ? d.sx : p.x; p.hy = d.sy != null ? d.sy : BENCH - p.h / 2 + 34; };
+  if (bd > SNAP_R) { if (p.y < BENCH - 140) goHome(); return; } // let go in mid-air: it glides back to the bench instead of falling
   const occupied = parts.find(q => q.state === 'in' && q.i === best && q.rig !== 'ans');
   if (phase === 'build' && best === p.i && !occupied) { snap(p, best); if (parts.filter(q => !q.spare && q.rig !== 'ans').every(q => q.state === 'in')) setTimeout(allIn, 450); return; }
   if (phase === 'swap' && p.spare && best === M.def.swap.i) { // swap a spare in, the old part pops out onto the bench
     if (occupied) { occupied.state = 'free'; occupied.spare = true; occupied.x = socketX(best); occupied.y = socketY(); occupied.vy = -9; occupied.vx = 4; occupied.sq = 0.4; occupied.rest = p.rest; sfx.plop(); }
     p.spare = false; snap(p, best); M.chunks[best] = p.text; M.widths[best] = p.w; M.swapUsed = true; setTimeout(() => speak(sentenceOf(M.chunks)), 350); return;
   }
-  // wrong place: boing back to the bench
-  p.vy = -10; p.vx = (p.x < socketX(best) ? -1 : 1) * 6; p.sq = 0.5; sfx.boing(); M.shake = 0.35;
+  // wrong place: a little boing, then it glides back to where it was picked up (no falling to the floor)
+  p.sq = 0.5; sfx.boing(); M.shake = 0.35; goHome();
   if (!p.spare) { p.tries = (p.tries || 0) + 1; if (p.tries >= 2) p.hint = 2.5; }
 }
 cv.addEventListener('pointerup', endDrag); cv.addEventListener('pointercancel', endDrag);
 addEventListener('keydown', e => { if ((e.key === 'Enter' || e.key === ' ' || e.key === 'ArrowDown') && READY.includes(phase)) { e.preventDefault(); lever.auto = true; } });
+const SNAP_R = 175;
+function sockDist(p, i) { return Math.hypot(p.x - socketX(i), (p.y - socketY()) * 0.55); }
+function nearSocket(p) { if (!M) return -1; let best = -1, bd = 1e9; for (let i = 0; i < M.chunks.length; i++) { const dd = sockDist(p, i); if (dd < bd) { bd = dd; best = i; } } return best; }
 function snap(p, i) { p.state = 'in'; p.i = i; p.sq = 0.45; sfx.thunk(); speak(p.text, 0.9); M.shake = 0.2; for (let k = 0; k < 6; k++) crumbs.push({ x: socketX(i), y: socketY() + PH / 2, vx: (Math.random() - 0.5) * 5, vy: -Math.random() * 4, r: 2 + Math.random() * 3, col: p.col, life: 1 }); }
 
 /* ---------- update ---------- */
@@ -466,6 +470,10 @@ function update(dt, t) {
   for (const p of parts) {
     if (p.state === 'on' || p.state === 'in') { const tx = socketX(p.i) + (p.pullx || 0), ty = socketY() + (p.pully || 0); if (p.state === 'in' && (Math.abs(p.x - tx) > 1 || Math.abs(p.y - ty) > 1) && phase !== 'enter' && phase !== 'leave') { p.x += (tx - p.x) * Math.min(1, dt * 14); p.y += (ty - p.y) * Math.min(1, dt * 14); } else { p.x = tx; p.y = ty; } }
     else if (p.state === 'ans' && A) { const tx = ansX(p.i), ty = ANSY + (1 - easeOut(A.up)) * 260; p.x += (tx - p.x) * Math.min(1, dt * 12); p.y = ty; }
+    else if (p.state === 'home') { // gliding back to the bench spot it came from
+      p.x += (p.hx - p.x) * Math.min(1, dt * 9); p.y += (p.hy - p.y) * Math.min(1, dt * 9); p.rot *= Math.pow(0.01, dt);
+      if (Math.hypot(p.hx - p.x, p.hy - p.y) < 2) { p.x = p.hx; p.y = p.hy; p.vx = p.vy = 0; p.state = 'free'; p.sq = 0.3; }
+    }
     else if (p.state === 'free') {
       p.vy += 1500 * dt; p.y += p.vy * dt * 1; p.x += p.vx * dt * 60; p.vx *= Math.pow(0.02, dt);
       const ry = p.restY != null ? p.restY : BENCH - p.h / 2 + 34; if (p.y > ry) { if (p.vy > 300) { p.sq = Math.min(0.6, p.vy / 1600); sfx.squish(); } p.y = ry; p.vy = -p.vy * 0.18; if (Math.abs(p.vy) < 40) p.vy = 0; }
@@ -500,9 +508,10 @@ function draw(t) {
   if (A) drawBlob(b, t);
   // loose parts (bench shadows first)
   for (const p of parts) if (p.state === 'free' || p.state === 'drag') { cx.fillStyle = 'rgba(30,15,5,.3)'; const sh = clamp(1 - (BENCH + 34 - p.y - p.h / 2) / 300, 0.3, 1); cx.beginPath(); cx.ellipse(p.x, (p.restY != null ? p.restY + p.h / 2 + 2 : BENCH + 36), p.w * 0.48 * sh, 9 * sh, 0, 0, 7); cx.fill(); }
-  for (const p of parts) if (p.state === 'free' || p.state === 'drag') drawPart(p, b, t);
+  for (const p of parts) if (p.state === 'free' || p.state === 'drag' || p.state === 'home') drawPart(p, b, t);
   for (const c of crumbs) { cx.globalAlpha = Math.min(1, c.life * 2); spr(clayBall(4, c.col, 3, b), c.x - c.r, c.y - c.r, c.r * 2, c.r * 2); } cx.globalAlpha = 1;
   // hints
+  if ((phase === 'build' || phase === 'swap') && drag && drag.p && drag.p.state === 'drag' && drag.p.rig !== 'ans') { const q = drag.p, i = nearSocket(q); if (i >= 0 && sockDist(q, i) < SNAP_R) { const sx = socketX(i), sy = socketY(), w = M.widths[i]; cx.save(); cx.strokeStyle = `rgba(255,226,140,${0.55 + 0.3 * Math.sin(t * 10)})`; cx.lineWidth = 6; cx.shadowColor = '#ffd36b'; cx.shadowBlur = 18; roundRect(sx - w / 2 - 4, sy - PH / 2 - 4, w + 8, PH + 8, 22); cx.stroke(); cx.restore(); } }
   if (phase === 'build') for (const p of parts) if (p.hint > 0 && p.state === 'free') { const sx = socketX(p.i), sy = socketY(); cx.strokeStyle = `rgba(255,236,170,${0.5 + 0.4 * Math.sin(t * 8)})`; cx.lineWidth = 5; cx.setLineDash([10, 10]); cx.strokeRect(sx - p.w / 2, sy - PH / 2, p.w, PH); cx.setLineDash([]); }
   if (phase === 'apart' && parts.every(q => q.state === 'on')) { const p = parts[0], a = (t * 1.2) % 1; cx.globalAlpha = 1 - a; cx.font = '700 46px Fredoka'; cx.textAlign = 'center'; cx.fillText('👆', p.x, p.y - 20 - a * 90); cx.globalAlpha = 1; }
   // film grade: a little less colour, a little more sepia

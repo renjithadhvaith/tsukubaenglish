@@ -1774,3 +1774,20 @@ zoom screenshots of the Flow image URL (`…=s0` gives the original size; downlo
   (`trail.webp`), a 3D-film-style monkey with run / leap / swing / cheer pictures switched by the game state, and Kong-Dōji
   painted running (`boss-run.webp`). The dashed yellow ring around the monkey was the **Banana Shield**; it is now a soft golden
   glow with a 🍌 badge (×n when more than one).
+
+## 9 Dec 2026 (07:00): TX Rush reversed + landmarks, easier Sentence Machine, museum vase sack + no repeated prepositions
+- **🚆 Tsukuba Express Rush now runs Akihabara → Moriya → Kenkyu-gakuen → Tsukuba** (`public/txrush/index.html`). The
+  electric-town skyline is behind you at the start (`cityAt(d)`), the river bridge comes after the city, and Mt. Tsukuba rises
+  ahead and grows as you near Tsukuba at sunset (the real view from the train). Last stop line "Tsukuba. This is the last stop."
+  made with `scripts/voice-onnx/checked.py` (pack `txrush2-40586b7c.mp3`, Whisper heard "Suquba, this is the last stop", 0.94).
+- **Things to spot on the way** (`LANDMARKS`, Google Flow paintings in `public/txrush/art/`): giant robot statue and capsule-toy
+  machines in Akihabara, a rainbow hot air balloon and a flock of egrets in the sky, sunflowers, a scarecrow, a village shrine,
+  the JAXA rocket and the Gama toad near Tsukuba. Each one pops a "Look! …" chip at the top right (no voice, so it never talks
+  over a child reading into the mic). Test hook `__tx.peek(d)` jumps along the line for screenshots.
+- **🧩 Sentence Machine Workshop:** parts are much easier to put back. The catch area around each socket is ~2× bigger and
+  forgiving up/down (`SNAP_R = 175`, vertical distance counts 55%), the socket glows gold while you hover over the right spot,
+  and a part dropped in the wrong place or in mid-air **glides back to where it was picked up** (`state: 'home'`) instead of
+  bouncing and falling to the floor.
+- **🖼️ Clay Museum:** the sack "in the vase" is now a small sack sitting inside the vase with only its tied top peeking out
+  (`sc: 0.62`, tap area `hy/hr` on the vase). The hidden place never uses the same preposition twice in a row (no "under,
+  under"), and usually not the one before that either (`prevPreps`). Checked over 120 rounds: 0 repeats.
