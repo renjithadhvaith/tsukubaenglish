@@ -93,3 +93,4 @@ silence to cut at and the clip keeps the t (or all of "Next"). The same happens 
 | 5 Dec 2026 | "t-hotel", "d-mask" | carrier2 kept the t of Next | carrier3 + trims.json |
 | 7 Dec 2026 | "t-hall" | Kokoro joins Next's t to an h | "Oh," carrier for h-words (61 clips remade); games read trims.json |
 | 8 Dec 2026 | "sta pizza", "Next, a salad", "Blower" for Lower | "Next." links into a vowel / l / h | Whisper-checked takes (`checked.py`), no carrier when it fails; "Okay." carrier for Lower/Higher; 28 Clay Kitchen clips remade |
+| 8 Dec 2026 | (new lines) sample rounds used the tablet voice | no clips yet for the 🧸 guides' demo lines | 69 `howto` lines made with `checked.py` (Kokoro af_heart, every take heard by Whisper; all kept, low scores were only digits such as "12" for twelve) |

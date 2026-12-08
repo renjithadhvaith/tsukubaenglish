@@ -1726,3 +1726,8 @@ Six more speaking activities now have clay picture guides (`🧸 あそびかた
 - **Sample-round voices:** `scripts/voice-howto.ts` exports every sample-round line in `GUIDES` (pack `howto`) to `scripts/colab/voice-batches/howto-dec2026.tsv` (69 new lines of 78 total, 9 already in `public/voice/index.json`).
 - Pictures: `public/clayart/{feud,strike,janken,survey,island}/` (37 files, 640×640 WebP quality 80, ~579 KB total; Google Flow project "Dec 08 - 18:45" on renbol2025 Pro, Nano Banana 2.1).
 - Tests: `src/arcade/games/phase6.test.ts` (6 ids, shared survey guide, 3 steps + 6 frames, all 37 clay files exist, `HowTo` wired into all 6). Full test suite, production build, and `tsc --noEmit` on changed files pass.
+- **Voices made (8 Dec 2026, evening):** all 69 lines of `howto-dec2026.tsv` made with `scripts/voice-onnx/checked.py` (same Kokoro
+  `af_heart` voice as the Colab notebook, Whisper listens to every take) → packs `public/voice/howto-4685047d.mp3` +
+  `howto-2b7677cc.mp3`, merged into `public/voice/index.json` (12,335 lines), `voice-trims.py` re-run. Every sample-round line of
+  all 16 guides now has a natural voice clip (checked by a test that looks up each line's `vkey`). No word timing (not needed in
+  the sample rounds).
