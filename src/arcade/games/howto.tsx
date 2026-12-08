@@ -19,6 +19,9 @@ export const IMG = {
   spy: (k: string) => `${CLAY}spy/${k.replace(/\s+/g, '-')}.webp`,
   gacha: (k: string) => `${CLAY}gacha/${k}.webp`,
   reveal: (k: string) => `${CLAY}reveal/${k}.webp`,
+  secretnum: (k: string) => `${CLAY}secretnum/${k}.webp`,
+  twin: (k: string) => `${CLAY}twin/${k}.webp`,
+  spectrum: (k: string) => `${CLAY}spectrum/${k}.webp`,
 };
 
 export const GUIDES: Record<string, Guide> = {
@@ -76,6 +79,39 @@ export const GUIDES: Record<string, Guide> = {
       { img: G('talk'), e: '🗣️', who: 'B', en: 'Hmm… I can see noodles!', ja: 'えっと…ラーメンが 見える！' },
       { img: G('point'), e: '👉', who: 'C', en: 'Noodles? I think you are the spy!', ja: 'ラーメン？ きみが スパイだ！' },
       { img: IMG.spy('zoo'), e: '🦁', who: '🧑‍🏫', en: 'Yes! It’s the zoo. Spy caught!', ja: 'せいかい！どうぶつえんでした。スパイ みつけた！' }],
+  },
+  secretnum: {
+    steps: [[IMG.secretnum('secret'), '🙈', '1人が ひみつの かずを こっそり きめるよ。', 'One player secretly chooses a number.'],
+      [IMG.secretnum('higher'), '⬆️', 'みんなが「Is it …?」ときいて、「Higher! / Lower!」で ヒント！', 'Ask “Is it …?” and hear “Higher!” or “Lower!”'],
+      [IMG.secretnum('bingo'), '🎉', 'あたったら、その かずが なぜ とくべつか おしえてね！', 'When someone gets it, tell why the number is special.']],
+    demo: [{ img: IMG.secretnum('secret'), e: '🙈', who: '🧑‍🏫', en: 'Pick a secret number!', ja: 'ひみつの かずを きめよう！' },
+      { img: G('hand'), e: '🙋', who: 'A', en: 'Is it twelve?', ja: '12 かな？' },
+      { img: IMG.secretnum('higher'), e: '⬆️', who: 'B', en: 'No. Higher!', ja: 'ちがうよ。もっと 大きいよ！' },
+      { img: G('hand'), e: '🙋', who: 'A', en: 'Is it fifteen?', ja: '15 かな？' },
+      { img: IMG.secretnum('bingo'), e: '🎉', who: 'B', en: 'Yes! My lucky number is fifteen.', ja: 'あたり！ラッキーナンバーは 15 だよ。' },
+      { img: G('talk'), e: '🗣️', who: 'B', en: 'My birthday is May 15th!', ja: 'たんじょうびが 5月15日なんだ！' }],
+  },
+  twin: {
+    steps: [[IMG.twin('code'), '🃏', 'AかBを 5回えらんで、ひみつの コードを かこう。', 'Choose A or B five times and write your code.'],
+      [G('talk'), '🗣️', 'あるいて 友だちに「Which do you like, A or B?」と きこう。', 'Walk and ask “Which do you like, A or B?”'],
+      [IMG.twin('twins'), '👯', 'おなじ コードの人を 見つけたら ふたご！ハイタッチ！', 'Same code = twins! High-five!']],
+    demo: [{ img: IMG.twin('code'), e: '🃏', who: '🧑‍🏫', en: 'Choose A or B five times. Keep it a secret!', ja: 'AかBを 5回えらんで、ひみつにしてね！' },
+      { img: IMG.twin('cats'), e: '🐱', who: 'A', en: 'Which do you like, cats or dogs?', ja: 'ねこと いぬ、どっちが すき？' },
+      { img: IMG.twin('cats'), e: '🐱', who: 'B', en: 'I like cats. How about you?', ja: 'ねこが すき。あなたは？' },
+      { img: IMG.twin('summer'), e: '☀️', who: 'A', en: 'Me too! Which do you like, summer or winter?', ja: 'わたしも！なつと ふゆ、どっちが すき？' },
+      { img: IMG.twin('summer'), e: '☀️', who: 'B', en: 'I like summer! All five are the same!', ja: 'なつが すき！5つ ぜんぶ おなじだ！' },
+      { img: IMG.twin('twins'), e: '👯', who: 'A', en: 'We are twins! We both like cats and summer!', ja: 'わたしたち ふたご！2人とも ねこと なつが すき！' }],
+  },
+  spectrum: {
+    steps: [[G('eyes'), '👀', 'しつもんを よく きこう。「Do you like …?」', 'Listen to the question.'],
+      [IMG.spectrum('line'), '🌈', 'じぶんの ほんとうの こたえの ばしょに たとう！', 'Stand on the line where your true answer is.'],
+      [G('talk'), '🗣️', 'ちかくの 友だちと「Why?」や「Me too!」で はなそう。', 'Ask a friend near you “Why?” or “Me too!”']],
+    demo: [{ img: IMG.spectrum('line'), e: '🌈', who: '🧑‍🏫', en: 'Do you like soccer? Stand on the line!', ja: 'サッカーは すき？ せんの 上に たってね！' },
+      { img: IMG.spectrum('love'), e: '😍', who: 'A', en: 'I love soccer!', ja: 'サッカー だいすき！' },
+      { img: IMG.spectrum('no'), e: '🙅', who: 'B', en: 'I don’t like soccer.', ja: 'サッカーは すきじゃないよ。' },
+      { img: IMG.spectrum('line'), e: '🌈', who: '🧑‍🏫', en: 'Now talk to a friend near you!', ja: 'ちかくの 友だちと はなしてみよう！' },
+      { img: G('talk'), e: '🗣️', who: 'A', en: 'Why do you like soccer?', ja: 'どうして サッカーが すきなの？' },
+      { img: G('win'), e: '🎉', who: 'C', en: 'It’s fun! I play every Sunday.', ja: 'たのしいから！まいしゅう 日よう日に するよ。' }],
   },
 };
 

@@ -1706,3 +1706,11 @@ Five activities that ES classes found hard to start now explain themselves with 
   page errors). Tests: `src/arcade/games/phase4.test.ts` (5 guides × 3 steps, every picture exists, all 16 Spyfall places,
   HowTo wired into all 5).
 - Next batch suggestion: Secret Number, Find Your Twin, Class Spectrum.
+
+### Activities phase 5: picture guides and clay art for Secret Number, Find Your Twin, Class Spectrum (8 Dec 2026)
+Three more ES/JHS speaking activities now have a 3-step clay picture guide (`🧸 あそびかた`), a 6-frame clay sample round (`▶ おためし`), and clay art inside the activity itself.
+- **🔢 Secret Number** (`src/arcade/games/langacts.tsx`): clay kid hiding a secret card (`secretnum/secret.webp`) during choosing, `higher.webp` / `lower.webp` beside the number pad after each guess, and `bingo.webp` confetti celebration when found.
+- **👯 Find Your Twin** (`src/arcade/games/funacts.tsx`): clay secret-code card (`twin/code.webp`), high-fiving twins (`twin/twins.webp`) on the mingle screen, and 12 clay A/B choice cards for the built-in `WYR[1]` set (summer, winter, cats, dogs, rice, bread, dragon, robot, morning, night, moon, sea-floor); ES units continue using pairs of unit pictures, and any other choice falls back cleanly to its emoji via `ClayImg`.
+- **🌈 Class Spectrum** (`src/arcade/games/langacts.tsx`): clay rainbow line (`spectrum/line.webp`) in the guide and sample round, plus matching clay end pictures (`love`/`no`, `never`/`always`, `yes`/`no`, `yes`/`sorry`, `can`/`cant`) flanking the two ends of the on-screen spectrum bars.
+- Pictures: `public/clayart/{secretnum,spectrum,twin}/` (27 files, 640×640 WebP quality 80, ~425 KB total; Google Flow project "Dec 08 - 18:45" on renbol2025 Pro + Nano Banana 2.1).
+- Tests: `src/arcade/games/phase5.test.ts` (3 guides × 3 steps, 6-frame sample rounds, every picture exists, `HowTo` wired into all 3). All 138 test files (1,177 tests) and production build pass; `tsc --noEmit` clean on all changed files.

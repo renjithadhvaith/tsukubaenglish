@@ -208,6 +208,13 @@ export function SecretSentence({ ctx }: { ctx: GameCtx }) {
    3. 📊 Class Spectrum: where does the class stand? (one shared screen)
    ===================================================================== */
 const SCALES: Record<string, string[]> = { freq: ['Never', 'Sometimes', 'Usually', 'Always'], like: ['😍 Love it', '🙂 Like it', '😐 So-so', '🙅 Don’t like'], yn: ['Yes', 'No'], inv: ['✅ Yes, let’s!', '🙏 Sorry.'], can: ['Yes, I can.', 'A little.', 'No, I can’t.'] };
+const SPEC_ENDS: Record<string, [[string, string], [string, string]]> = {
+  freq: [['never', '🙅'], ['always', '⭐']],
+  like: [['love', '😍'], ['no', '🙅']],
+  yn: [['yes', '👍'], ['no', '🙅']],
+  inv: [['yes', '✅'], ['sorry', '🙏']],
+  can: [['can', '💪'], ['cant', '😅']],
+};
 export function ClassSpectrum({ ctx }: { ctx: GameCtx }) {
   const frames = useMemo(() => framesOf(ctx), [ctx]); const all = useMemo(() => words(ctx.pool), [ctx]);
   const key = unitKey(ctx);
@@ -228,11 +235,16 @@ export function ClassSpectrum({ ctx }: { ctx: GameCtx }) {
     <div className="u-sent act-wrap">
       <Plan title="Class Spectrum" plan={{ goals: ['Students give a true personal answer and the class finds out where it stands.', 'Then pairs ask “Why?” or a follow-up, so each answer leads to more talk.'], tips: ['One shared screen: students answer aloud or by standing in a line across the room (Never ↔ Always); one person taps.', 'After the count, find a partner from a different part of the spectrum and ask one follow-up question.', 'Do not force reasons on Grade 3–4: a reaction is enough.'], steps: [['Model', '2 min', 'ALT says the statement and their own true answer; T1 reacts.'], ['Stand', '2 min', 'Students stand on the spectrum line. One student taps the count.'], ['Read', '1 min', 'Read the result sentence together.'], ['Talk', '4 min', 'Pair up with someone from another place on the line: “Why?” / “Really? Me too!”']] }} />
       <Best ctx={ctx} id="spectrum" />
+      <HowTo id="spectrum" grade={ctx.grade} />
       <Criteria purpose="Answer the real question: where does our class stand?" gap="Nobody knows each classmate’s true answer before the count." build="Every student gives their own true answer, and then a reason or reaction." />
       <div className="la-chips">{Object.keys(SCALES).map(k => <button key={k} className={'u-chip' + (k === scale ? ' on' : '')} onClick={() => { setScale(k); setCounts([]); }}>{SCALES[k].join(' / ')}</button>)}</div>
       <label className="u-sel">Topic <select value={topicNow} onChange={e => { if (total) setHist(h => [`${statement} → ${summary}`, ...h].slice(0, 4)); setTopic(e.target.value); setCounts([]); }}>{pool.map(p => <option key={p.w}>{p.w}</option>)}</select></label>
       <p className="la-q">{statement} <button className="u-btn" onClick={() => say(statement.replace('___', 'usually'))}>🔊</button></p>
-      <div className="la-spec">{S.map((s, i) => <button key={s} className="la-specbtn" onClick={() => tap(i)}><b>{s}</b><i style={{ height: (total ? ((counts[i] || 0) / total) * 100 : 0) + '%' }} /><span>{counts[i] || 0}</span></button>)}</div>
+      <div className="cs-spec-row">
+        <ClayImg className="cs-end" src={IMG.spectrum(SPEC_ENDS[scale][0][0])} e={SPEC_ENDS[scale][0][1]} />
+        <div className="la-spec">{S.map((s, i) => <button key={s} className="la-specbtn" onClick={() => tap(i)}><b>{s}</b><i style={{ height: (total ? ((counts[i] || 0) / total) * 100 : 0) + '%' }} /><span>{counts[i] || 0}</span></button>)}</div>
+        <ClayImg className="cs-end" src={IMG.spectrum(SPEC_ENDS[scale][1][0])} e={SPEC_ENDS[scale][1][1]} />
+      </div>
       {total > 0 && <div className="la-layer"><p className="act-report">{summary}</p><p>🗣️ Find someone from a different place on the line and ask: <b>“Why?”</b> / <b>“Really? Me too!”</b></p><div className="u-row"><button className="u-btn" onClick={() => say(summary)}>🔊 Read it</button><button className="u-btn" onClick={() => setCounts([])}>Reset</button></div></div>}
       {hist.length > 0 && <ul className="u-small">{hist.map((h, i) => <li key={i}>{h}</li>)}</ul>}
       <div className="u-row"><button className="u-btn" disabled={!total} onClick={() => ctx.finish(Math.min(total, 6), 6, { title: total + ' answers counted!' })}>Finish</button></div>
@@ -325,17 +337,23 @@ export function SecretNumber({ ctx }: { ctx: GameCtx }) {
     <div className="u-sent act-wrap">
       <Plan title="Secret Number" plan={{ goals: ['Guess a classmate’s secret number with English numbers and “Higher / Lower”.', 'The winner of the guess hears WHY the number matters: personal meaning is the construction.'], tips: ['The chooser should pick a number with a meaning: birthday, family, lucky number, shirt number.', 'Grade 3–4: 1–20. Grade 5+: 1–100.', 'Let the chooser say “Higher!” / “Lower!” themselves; the screen just checks.'], steps: [['Model', '2 min', 'ALT picks a secret number; class guesses; ALT explains why it is special.'], ['Choose', '30 s', 'A student taps their secret while the class closes eyes.'], ['Guess', '3 min', 'Classmates ask “Is it 12?” and hear Higher/Lower.'], ['Why?', '1 min', 'The chooser says: “My lucky number is 7, because…”'], ['Rotate', '5 min', 'Next chooser.']] }} />
       <Best ctx={ctx} id="secretnum" />
+      <HowTo id="secretnum" grade={ctx.grade} />
       <Criteria purpose="Find the secret number, and learn something personal about the chooser." gap="Only the chooser knows the number." build="The chooser explains why the number is special to them." />
       <Dialogue lines={[['A', 'Is it twelve?'], ['B', 'No. Higher!'], ['A', 'Is it fifteen?'], ['B', 'Yes! My lucky number is fifteen.'], ['A', 'Why?'], ['B', 'My birthday is May 15th!']]} />
       {!secret ? (
-        <div className="la-layer"><h3>🙈 Chooser: everyone else, close your eyes! Pick a number (1–{max}).</h3><p className="la-q">{typing ? '●'.repeat(typing.length) : '…'}</p>{pad(typing, setTyping)}
+        <div className="la-layer"><h3>🙈 Chooser: everyone else, close your eyes! Pick a number (1–{max}).</h3><p className="la-q">{typing ? '●'.repeat(typing.length) : '…'}</p>
+          <div className="sn-stage"><ClayImg className="sn-art" src={IMG.secretnum('secret')} e="🙈" />{pad(typing, setTyping)}</div>
           <div className="u-row"><button className="u-btn u-main u-big-btn" disabled={!typing} onClick={() => { setSecret(+typing); setTyping(''); sfx.flip(); }}>🔒 Lock my secret</button></div></div>
       ) : !won ? (
-        <div className="la-layer"><h3>❓ Is it …? (1–{max})</h3><p className="la-q">{guess || '…'}</p>{pad(guess, setGuess)}
+        <div className="la-layer"><h3>❓ Is it …? (1–{max})</h3><p className="la-q">{guess || '…'}</p>
+          <div className="sn-stage">
+            {hist[0] ? <div className="sn-clue" key={hist.length}><ClayImg className="sn-art sn-pop" src={IMG.secretnum(hist[0].r === 'Higher!' ? 'higher' : 'lower')} e={hist[0].r === 'Higher!' ? '⬆️' : '⬇️'} /><b>{hist[0].r}</b></div> : <ClayImg className="sn-art" src={IMG.secretnum('secret')} e="🙈" />}
+            {pad(guess, setGuess)}
+          </div>
           <div className="u-row"><button className="u-btn u-main u-big-btn" disabled={!guess} onClick={tryG}>Is it {guess || '…'}?</button></div>
           <div className="la-hist">{hist.map((h, i) => <span key={i} className="u-pill">{h.g} → {h.r}</span>)}</div></div>
       ) : (
-        <div className="la-layer"><p className="act-report">🎉 It’s {secret}! Found in {hist.length} {hist.length === 1 ? 'guess' : 'guesses'}.</p>
+        <div className="la-layer"><ClayImg className="sn-bingo" src={IMG.secretnum('bingo')} e="🎉" /><p className="act-report">🎉 It’s {secret}! Found in {hist.length} {hist.length === 1 ? 'guess' : 'guesses'}.</p>
           <h3>🧠 Chooser: why is {secret} special to you?</h3>
           <div className="la-chips">{[`My lucky number is ${secret}.`, ...(secret <= 31 ? [`My birthday is on the ${ordinal(secret)}.`] : []), ...(secret >= 2 && secret <= 12 ? [`There are ${secret} people in my family.`] : []), ...(secret <= 99 ? [`My shirt number is ${secret}.`] : []), ...(secret >= 8 && secret <= 15 ? [`I am ${secret} years old.`] : [`My favorite number is ${secret}.`])].map(s => <button key={s} className="u-chip" onClick={() => say(s)}>{s}</button>)}</div>
           <p className="u-small">Class reacts: “Really? Nice!” / “Me too!”</p>

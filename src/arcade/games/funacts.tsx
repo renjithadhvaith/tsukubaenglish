@@ -11,6 +11,8 @@ import type { Item } from '../lib/core';
 import { say } from '../lib/speech';
 import { sfx } from '../lib/sfx';
 import { Criteria, Dialogue, Plan } from './langacts';
+import { ClayImg } from './clayart';
+import { HowTo, IMG } from './howto';
 import './activities.css';
 import { UNCOUNTABLE } from './langacts';
 import { VocabularyEmoji } from '../components/vocabemoji';
@@ -82,6 +84,13 @@ const WYR: Record<number, [string, string, string][]> = {
   2: [['Would you rather ___ or ___?', 'fly like a bird 🕊️', 'swim like a fish 🐟'], ['Which is better, ___ or ___?', 'a day with no homework 📚', 'a day with free ice cream 🍦'], ['Would you rather ___ or ___?', 'talk to animals 🐾', 'speak every language 🌍'], ['Which is more fun, ___ or ___?', 'a trip to space 🚀', 'a trip to the dinosaur age 🦖'], ['Would you rather ___ or ___?', 'have cat ears 🐱', 'have a dog tail 🐶'], ['Which is more important, ___ or ___?', 'money 💰', 'free time ⏰']],
   3: [['If you could, would you rather ___ or ___?', 'live 100 years in the past 🏯', 'live 100 years in the future 🛸'], ['Would you rather ___ or ___?', 'have a pet dragon 🐉', 'have a personal robot 🤖'], ['If you were invisible for a day, would you ___ or ___?', 'play tricks 😜', 'help people 🦸'], ['Would you rather ___ or ___?', 'never use a smartphone again 📵', 'never eat sweets again 🍬'], ['If you could meet one person, would you choose ___ or ___?', 'someone from history 📜', 'your future self 🔮'], ['Would you rather ___ or ___?', 'be famous 🌟', 'be rich 💎']],
 };
+const TWIN_PIC: Record<string, string> = {
+  summer: 'summer', winter: 'winter', cats: 'cats', dogs: 'dogs', rice: 'rice', bread: 'bread',
+  'a dragon': 'dragon', 'a robot': 'robot', morning: 'morning', night: 'night', 'the moon': 'moon', 'the sea floor': 'sea-floor',
+  'have a pet dragon': 'dragon', 'have a personal robot': 'robot',
+};
+const twinSlug = (raw: string) => TWIN_PIC[raw.replace(/\s\S+$/, '').trim()] || '';
+const twinEmoji = (raw: string) => (raw.match(/\s(\S+)$/) || [])[1] || '✨';
 export function FindTwin({ ctx }: { ctx: GameCtx }) {
   const L = lvl(ctx);
   const set = useMemo(() => {
@@ -100,17 +109,19 @@ export function FindTwin({ ctx }: { ctx: GameCtx }) {
   return (
     <div className="u-sent act-wrap">
       <Plan title="Find Your Twin" plan={{ goals: ['Everyone makes a secret 5-letter code from their own choices (e.g. ABBAB), then asks the questions to find a classmate with the SAME code.', 'Students ask the same question pattern many times, and every answer matters.'], tips: ['Students write their code in their notebook, hidden. No showing!', 'Janken rule: the winner asks all 5 questions; the loser finds a new partner if the codes don’t match.', 'Exact match = TWIN 👯. 4 of 5 = COUSIN 🤝.', 'If nobody has an exact twin, the closest pair wins.', 'Lateral twist: after the mingle, twins explain one choice: “We would both rather fly because…”'], steps: [['Choose', '3 min', 'Show each question; students secretly write A or B. (Optional: count hands to see rare answers.)'], ['Mingle', '6 min', 'Find your twin! Ask all five questions.'], ['Report', '3 min', '“Yui and I are twins! We both like winter.” The class guesses why.']] }} />
+      <HowTo id="twin" grade={ctx.grade} />
       <Criteria purpose="Find your twin: the classmate who made the same choices." gap="Everyone’s code is secret." build="Each code comes from the student’s own choices; twins explain their reasons." />
       <Dialogue lines={[['A', q(set[0])], ['B', `I like ${set[0][1].replace(/\s\S+$/, '')}. How about you?`], ['A', 'Me too! Next question…'], ['B', 'Oh no, different! Bye!']]} />
       {!done ? (
         <div className="la-layer">
           <p className="u-center u-muted">Question {step + 1} of {set.length}. Write A or B secretly! こっそり A か B を書こう。</p>
           <p className="la-q">{q(set[step])} <button className="u-btn" onClick={() => say(q(set[step]))}>🔊</button></p>
-          <div className="jh-ops">{[1, 2].map(k => <button key={k} className="jh-op" onClick={() => setTally(t => t.map((v, i) => (i === step ? v.map((x, j) => (j === k - 1 ? x + 1 : x)) : v)))}><b>{k === 1 ? 'A' : 'B'}: {set[step][k]}</b><span>✋ {tally[step][k - 1]} (tap to count hands, optional)</span></button>)}</div>
+          <div className="jh-ops">{[1, 2].map(k => { const raw = set[step][k]; const sl = twinSlug(raw); return <button key={k} className="jh-op tw-op" onClick={() => setTally(t => t.map((v, i) => (i === step ? v.map((x, j) => (j === k - 1 ? x + 1 : x)) : v)))}>{sl && <ClayImg className="tw-pic" src={IMG.twin(sl)} e={twinEmoji(raw)} />}<b>{k === 1 ? 'A' : 'B'}: {raw}</b><span>✋ {tally[step][k - 1]} (tap to count hands, optional)</span></button>; })}</div>
           <div className="u-row"><button className="u-btn u-main u-big-btn" onClick={() => { setStep(s => s + 1); sfx.flip(); }}>Next ➜</button></div>
         </div>
       ) : (
         <div className="la-layer">
+          <ClayImg className="tw-hero" src={IMG.twin('twins')} e="👯" />
           <h3>👯 Find your twin! Ask all 5 questions.</h3>
           <ol className="la-bank">{set.map((x, i) => <li key={i}>{q(x)} <small>(A: {x[1]} / B: {x[2]})</small></li>)}</ol>
           {rare && rare.m > 0 && <p>💎 Rare choice: only <b>{rare.m}</b> chose {rare.side === 'A' ? set[rare.i][1] : set[rare.i][2]}. If that’s you, your twin is hard to find!</p>}
