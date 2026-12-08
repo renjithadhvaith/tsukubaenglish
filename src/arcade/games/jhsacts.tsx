@@ -2,6 +2,8 @@
 /* Unit Arcade: more LANGUAGE ACTIVITIES for JHS (New Horizon 1–3), following the language-activity brief.
    Each unit has its own Find-Someone-Who cells, an opinion decision and Hot Seat question missions,
    written for that unit's grammar. Shared-screen facilitators: one TV or one tablet. */
+import { CLAY } from './clayart';
+import { VocabularyEmoji } from '../components/vocabemoji';
 import { useEffect, useMemo, useRef, useState } from 'react';
 import type { GameCtx } from './types';
 import { say } from '../lib/speech';
@@ -166,7 +168,9 @@ export function SpotDiff({ ctx }: { ctx: GameCtx }) {
   useEffect(() => () => clearTimeout(t.current), []);
   const jhs = ctx.grade >= 7;
   const look = (who: 'A' | 'B') => { setPeek(who); sfx.flip(); clearTimeout(t.current); t.current = setTimeout(() => setPeek(''), ctx.relax ? 12000 : 7000); };
-  const grid = (g: any[]) => <div className="jh-room">{g.map((x, i) => <button key={i} className={'jh-rc' + (reveal && R.diff.includes(i) ? ' diff' : '') + (found[i] ? ' found' : '')} onClick={() => { if (reveal || peek) return; setFound({ ...found, [i]: !found[i] }); }}><span>{x.p.repeat(x.n)}</span><small>{x.n} {x.n > 1 ? (/(s|sh|ch|x)$/.test(x.w) ? x.w + 'es' : x.w + 's') : x.w}</small></button>)}</div>;
+  /* 🧸 Dec 2026: a clay bedroom (Google Flow) with a clay cubby shelf; each cubby holds the word's picture n times */
+  const shelf = (cells: any) => <div className="jh-clayroom" style={{ backgroundImage: `url("${CLAY}room.webp")` }}>{cells}</div>;
+  const grid = (g: any[]) => shelf(<div className="jh-room">{g.map((x, i) => <button key={i} className={'jh-rc jh-cubby' + (reveal && R.diff.includes(i) ? ' diff' : '') + (found[i] ? ' found' : '')} onClick={() => { if (reveal || peek) return; setFound({ ...found, [i]: !found[i] }); }}><span className="jh-items">{Array.from({ length: x.n }, (_, k) => <VocabularyEmoji key={k} word={x.w} p={x.p} className="jh-pic" />)}</span><small>{x.n} {x.n > 1 ? (/(s|sh|ch|x)$/.test(x.w) ? x.w + 'es' : x.w + 's') : x.w}</small></button>)}</div>);
   const q = jhs ? ['Is there a ___ in your room?', 'How many ___s are there?', 'Are there two ___s?'] : ['Do you have a ___?', 'How many ___s?', 'Is it a ___?'];
   return (
     <div className="u-sent act-wrap">
@@ -176,7 +180,7 @@ export function SpotDiff({ ctx }: { ctx: GameCtx }) {
       <div className="u-row"><button className="u-btn u-main" onClick={() => look('A')}>🅰️ A: peek (B looks away!)</button><button className="u-btn u-main" onClick={() => look('B')}>🅱️ B: peek (A looks away!)</button></div>
       {peek ? <div className="la-layer"><h3>{peek === 'A' ? '🅰️ Room A' : '🅱️ Room B'} — remember it!</h3>{grid(peek === 'A' ? R.A : R.B)}</div>
         : reveal ? <div className="jh-two"><div><h3>🅰️ Room A</h3>{grid(R.A)}</div><div><h3>🅱️ Room B</h3>{grid(R.B)}</div></div>
-          : <div className="la-layer"><h3>🙈 Talk to find 3 differences. Tap the squares where you think they are.</h3><div className="jh-room">{R.A.map((_, i) => <button key={i} className={'jh-rc' + (found[i] ? ' found' : '')} onClick={() => setFound({ ...found, [i]: !found[i] })}>{found[i] ? '❗' : '❓'}</button>)}</div><div className="la-chips">{q.map(x => <button key={x} className="u-chip" onClick={() => say(x.replace('___', 'cat'))}>{x}</button>)}</div></div>}
+          : <div className="la-layer"><h3>🙈 Talk to find 3 differences. Tap the squares where you think they are.</h3>{shelf(<div className="jh-room">{R.A.map((_, i) => <button key={i} className={'jh-rc jh-cubby' + (found[i] ? ' found' : '')} onClick={() => setFound({ ...found, [i]: !found[i] })}>{found[i] ? '❗' : '❓'}</button>)}</div>)}<div className="la-chips">{q.map(x => <button key={x} className="u-chip" onClick={() => say(x.replace('___', 'cat'))}>{x}</button>)}</div></div>}
       <div className="u-row">{!reveal ? <button className="u-btn u-main u-big-btn" onClick={() => { setReveal(true); setPeek(''); setRounds(r => r + 1); const ok = R.diff.filter(i => found[i]).length; if (ok === 3) sfx.win(); else sfx.good(); say(ok === 3 ? 'Perfect! You found all three!' : `You found ${ok}!`); }}>✅ Check</button> : <><p className="act-report">You found {R.diff.filter(i => found[i]).length} of 3!</p><button className="u-btn u-main" onClick={() => { setR(makeRooms()); setFound({}); setReveal(false); }}>🔄 New rooms</button></>}</div>
       <div className="u-row"><button className="u-btn" disabled={!rounds} onClick={() => ctx.finish(R.diff.filter(i => found[i]).length, 3, { title: 'Great detectives!' })}>Finish</button></div>
     </div>

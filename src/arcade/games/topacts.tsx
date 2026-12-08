@@ -3,7 +3,9 @@
    Spyfall, The Game of Saying "Huh", Prepositions with Mewo / Where are the Pokemon, Draw My Dream Friend /
    Badly Drawn Animals, MRI Quiz, Haunted House (Choose Your Own Adventure). New implementations, credited in each plan. */
 import { lazy, Suspense, useEffect, useMemo, useRef, useState } from 'react';
-const Mewo3D = lazy(() => import('./mewo3d')); /* 🧊 the 3D clay room loads only when shown (Dec 2026) */
+import { CLAY_ZOOM_SET, ClayImg, clayZoomUrl } from './clayart';
+const Mewo3D = lazy(() => import('./mewo3d'));
+const Friend3D = lazy(() => import('./dreamfriend3d')); /* 🎨🧊 the clay dream friend, built on Reveal (Dec 2026) */ /* 🧊 the 3D clay room loads only when shown (Dec 2026) */
 const reduced = () => { try { return matchMedia('(prefers-reduced-motion: reduce)').matches; } catch { return false; } };
 const has3D = () => { try { const c = document.createElement('canvas'); return !!(c.getContext('webgl2') || c.getContext('webgl')); } catch { return false; } };
 import type { GameCtx } from './types';
@@ -140,11 +142,11 @@ function makeFriend(L: number) {
       : L === 1 ? [`${nm} is ${art(b[0])}.`, `He has ${e} ${e === 1 ? 'eye' : 'eyes'} and ${l} legs.`, h === 'no' ? 'He doesn’t have any hair.' : `His hair is ${h}.`, `He is wearing ${hat[0]} and holding ${ho[0]}.`, `He can ${c}, but he can’t write.`]
         : L === 2 ? [`${nm} is ${art(b[0])}.`, `He has ${e} ${e === 1 ? 'eye' : 'eyes'}. His legs are longer than his arms.`, h === 'no' ? 'He doesn’t have hair.' : `His hair is ${h} and very long.`, `He is wearing ${hat[0]}. He is going to play with ${ho[0]}.`, `He likes ${c === 'cook' ? 'cooking' : c + 'ing'}.`]
           : [`${nm} is ${art(b[0])} who has ${e} ${e === 1 ? 'eye' : 'eyes'}.`, `${nm} is a creature whose ${l} legs are very short.`, h === 'no' ? `${nm} has never had any hair.` : `${nm} has had ${h} hair since ${nm} was a baby.`, `${nm} is wearing ${hat[0].replace('a big hat', 'a hat')} that is too small.`, `If ${nm} could, ${nm} would ${c} all day with ${ho[0]}.`];
-  return { b, e, h, l, hat, ho, nm, lines };
+  return { b, e, h, l, hat, ho, c, nm, lines };
 }
 export function DreamFriend({ ctx }: { ctx: GameCtx }) {
   const L = lvl(ctx);
-  const [f, setF] = useState(() => makeFriend(L)); const [peek, setPeek] = useState(false); const [reveal, setReveal] = useState(false); const [rounds, setRounds] = useState(0); const T = useTimer();
+  const [f, setF] = useState(() => makeFriend(L)); const [view3d, setView3d] = useState(() => { try { const v = localStorage.getItem('friend.view'); return v ? v === '3d' : has3D(); } catch { return has3D(); } }); const [peek, setPeek] = useState(false); const [reveal, setReveal] = useState(false); const [rounds, setRounds] = useState(0); const T = useTimer();
   const hairC: Record<string, string> = { red: '#FF5C6C', blue: '#3FA7FF', green: '#36C27A', yellow: '#FFD84D', pink: '#FF9BD2', no: 'transparent' };
   return (
     <div className="u-sent act-wrap">
@@ -154,8 +156,9 @@ export function DreamFriend({ ctx }: { ctx: GameCtx }) {
       <div className="u-row"><button className="u-btn u-main" onClick={() => { setPeek(p => !p); sfx.flip(); }}>{peek ? '🙈 Hide' : '🤫 Describer: peek'}</button><button className="u-btn" onClick={() => T.start(240, () => say('Pencils down!'))}>⏱️ {T.left ? mmss(T.left) : 'Drawing timer (4 min)'}</button></div>
       {peek && !reveal && <div className="la-layer"><ol className="la-bank">{f.lines.map((l, i) => <li key={i}>{l} <button className="la-say" onClick={() => say(l)}>🔊</button></li>)}</ol></div>}
       {!reveal ? <p className="la-q">✏️ Listen and draw on paper!</p> : (
-        <div className="df-card"><div className="df-pic"><span className="df-hat">{f.hat[1]}</span><span className="df-hair" style={{ background: hairC[f.h] }} /><span className="df-body">{f.b[1]}</span><span className="df-eyes">{'👁️'.repeat(f.e)}</span><span className="df-legs">{'🦵'.repeat(Math.min(8, f.l))}</span><span className="df-hold">{f.ho[1]}</span></div><ol className="la-bank">{f.lines.map((l, i) => <li key={i}>{l}</li>)}</ol></div>)}
+        <div className="df-card">{view3d && <Suspense fallback={<p className="u-center u-muted">🧊 Sculpting the friend…</p>}><Friend3D name={f.nm} f={{ body: f.b[0], eyes: f.e, hair: f.h, legs: f.l, hat: f.hat[0], hold: f.ho[0], can: f.c }} /></Suspense>}<div className={'df-pic' + (view3d ? ' df-small' : '')}><span className="df-hat">{f.hat[1]}</span><span className="df-hair" style={{ background: hairC[f.h] }} /><span className="df-body">{f.b[1]}</span><span className="df-eyes">{'👁️'.repeat(f.e)}</span><span className="df-legs">{'🦵'.repeat(Math.min(8, f.l))}</span><span className="df-hold">{f.ho[1]}</span></div><ol className="la-bank">{f.lines.map((l, i) => <li key={i}>{l}</li>)}</ol></div>)}
       <div className="u-row">{!reveal ? <button className="u-btn u-big-btn" onClick={() => { setReveal(true); setPeek(false); sfx.win(); }}>🎨 Reveal the friend</button> : <button className="u-btn u-main" onClick={() => { setF(makeFriend(L)); setReveal(false); setRounds(r => r + 1); }}>🆕 New friend</button>}</div>
+      {reveal && <div className="u-row"><button className="u-btn" onClick={() => setView3d(v => { const n = !v; try { localStorage.setItem('friend.view', n ? '3d' : 'classic'); } catch { /* ignore */ } return n; })}>{view3d ? '📋 Emoji picture' : '🧊 Clay friend'}</button></div>}
       {reveal && <p className="u-center">Compare: “My friend has ___, but yours has ___!” Vote for the closest drawing. 🏆</p>}
       <div className="u-row"><button className="u-btn" disabled={!reveal && !rounds} onClick={() => ctx.finish(Math.min(rounds + 1, 3), 3, { title: 'Great artists!' })}>Finish</button></div>
     </div>
@@ -168,10 +171,15 @@ export function DreamFriend({ ctx }: { ctx: GameCtx }) {
 const ZQ: Record<number, string[]> = { [-1]: ['Is it an animal?', 'Is it food?', 'Is it red?', 'Is it big?', 'Do you like it?'], 0: ['Is it an animal?', 'Can you eat it?', 'Is it in our classroom?', 'Is it big?', 'Can it fly?', 'Do you use it every day?'], 1: ['Is it an animal?', 'Can you eat it?', 'Do you have one at home?', 'Can it move?', 'Do people use it at school?', 'Is it soft?'], 2: ['Is it bigger than a dog?', 'Is it used for cooking?', 'Is it made of metal?', 'Can you find it in a park?', 'Is it more expensive than a book?'], 3: ['Is it something people have used for a long time?', 'Is it something that can move?', 'Have you ever touched one?', 'Is it something which you can eat?', 'Would you want one as a present?'] };
 export function ZoomDetective({ ctx }: { ctx: GameCtx }) {
   const L = lvl(ctx); const words = useMemo(() => picWords(ctx).filter(i => !/family|people|person|body|job/i.test(i.group)), [ctx]);
-  const bank = words.length >= 4 ? words : ([['umbrella', '☂️'], ['pineapple', '🍍'], ['octopus', '🐙'], ['bicycle', '🚲'], ['guitar', '🎸'], ['penguin', '🐧']].map(([w, p]) => ({ w, p, j: '', group: 'Things' })) as Item[]);
-  const [it, setIt] = useState(() => rand(bank)); const [zoom, setZoom] = useState(0); const [n, setN] = useState(2); const [team, setTeam] = useState(0); const [pts, setPts] = useState([0, 0, 0, 0]); const [done, setDone] = useState(false); const [qs, setQs] = useState(0); const [rounds, setRounds] = useState(0); const [peek, setPeek] = useState(false);
+  /* 🧸 clay mystery pictures (Dec 2026): ES grades start with them (the unit's own words that have a clay photo, or the whole clay set) */
+  const claySet = useMemo(() => CLAY_ZOOM_SET.map(({ w, p }) => ({ w, p, j: '', group: 'Things' })) as Item[], []);
+  const clayUnit = useMemo(() => words.filter(i => clayZoomUrl(i.w)), [words]);
+  const [clayMode, setClayMode] = useState(() => ctx.grade <= 6 || words.length < 4);
+  const bank = clayMode ? (clayUnit.length >= 3 ? clayUnit : claySet) : words.length >= 4 ? words : claySet;
+  const [it, setIt] = useState(() => rand(bank));
+  useEffect(() => { setIt(rand(bank)); }, [clayMode]); /* eslint-disable-line react-hooks/exhaustive-deps */ const [zoom, setZoom] = useState(0); const [n, setN] = useState(2); const [team, setTeam] = useState(0); const [pts, setPts] = useState([0, 0, 0, 0]); const [done, setDone] = useState(false); const [qs, setQs] = useState(0); const [rounds, setRounds] = useState(0); const [peek, setPeek] = useState(false);
   const STEPS = [9, 6, 4, 2.6, 1.6, 1];
-  const ox = useMemo(() => `${20 + Math.random() * 60}% ${20 + Math.random() * 60}%`, [it]);
+  const ox = useMemo(() => (clayZoomUrl(it.w) ? `${38 + Math.random() * 24}% ${36 + Math.random() * 24}%` : `${20 + Math.random() * 60}% ${20 + Math.random() * 60}%`), [it]); /* clay photos: the object is in the middle */
   const nextQ = () => { setQs(x => x + 1); setZoom(z => Math.min(STEPS.length - 1, z + 1)); setTeam(t => (t + 1) % n); sfx.whoosh(); };
   const win = () => { setDone(true); setZoom(STEPS.length - 1); setPts(s => s.map((v, k) => (k === team ? v + Math.max(1, 6 - zoom) : v))); sfx.win(); say(`Yes! It’s ${art(it.w)}!`); };
   return (
@@ -180,7 +188,8 @@ export function ZoomDetective({ ctx }: { ctx: GameCtx }) {
       <Criteria purpose="Identify the picture before the other teams." gap="Only the answerer knows what it is." build="Teams choose and build their own questions and guesses." />
       <Dialogue lines={[['A', (ZQ[L] || ZQ[0])[0]], ['B', 'No, it isn’t.'], ['A', (ZQ[L] || ZQ[0])[1]], ['B', 'Yes, you can!'], ['A', `Is it ${art(it.w)}?`]]} />
       <div className="u-row"><label className="u-sel">Teams <select value={n} onChange={e => setN(+e.target.value)}>{[2, 3, 4].map(x => <option key={x}>{x}</option>)}</select></label>{pts.slice(0, n).map((v, i) => <span key={i} className={'u-pill' + (i === team && !done ? ' on' : '')}>Team {i + 1}: {v}</span>)}<button className="u-btn" onClick={() => setPeek(p => !p)}>{peek ? '🙈' : '🤫 Answerer: peek'}</button>{peek && <b>{it.p} {it.w}</b>}</div>
-      <div className="zd-frame"><VocabularyEmoji word={it.w} p={it.p} className="zd-pic" style={{ transform: `scale(${STEPS[zoom]})`, transformOrigin: ox, filter: done ? 'none' : `blur(${Math.max(0, 3 - zoom)}px)` }} /></div>
+      <div className={'zd-frame' + (clayZoomUrl(it.w) ? ' clay' : '')}>{clayZoomUrl(it.w) ? <ClayImg className="zd-pic zd-img" src={clayZoomUrl(it.w)} e={it.p} style={{ transform: `scale(${STEPS[zoom]})`, transformOrigin: ox, filter: done ? 'none' : `blur(${Math.max(0, 3 - zoom)}px)` }} /> : <VocabularyEmoji word={it.w} p={it.p} className="zd-pic" style={{ transform: `scale(${STEPS[zoom]})`, transformOrigin: ox, filter: done ? 'none' : `blur(${Math.max(0, 3 - zoom)}px)` }} />}</div>
+      {words.length >= 4 && <div className="u-row"><button className="u-btn" onClick={() => { setClayMode(v => !v); setZoom(0); setDone(false); setQs(0); setPeek(false); }}>{clayMode ? '📚 Use this unit’s words' : '🧸 Clay mystery pictures'}</button></div>}
       <p className="u-center u-muted">Zoom {zoom + 1} / {STEPS.length} · Questions: {qs} · Worth now: {Math.max(1, 6 - zoom)} points</p>
       <div className="la-chips">{(ZQ[L] || ZQ[0]).map(q => <button key={q} className="u-chip" onClick={() => say(q)}>{q}</button>)}</div>
       <div className="u-row">{!done ? <><button className="u-btn u-main" onClick={nextQ}>❓ Asked a question → zoom out</button><button className="u-btn" onClick={win}>🎯 Team {team + 1} guessed right!</button><button className="u-btn" onClick={() => { setTeam(t => (t + 1) % n); sfx.bad(); }}>✗ Wrong guess</button></> : <><p className="act-report">It’s {art(it.w)}! {it.p}</p><button className="u-btn u-main" onClick={() => { setIt(rand(bank)); setZoom(0); setDone(false); setQs(0); setPeek(false); setRounds(r => r + 1); }}>🔄 Next picture</button></>}</div>

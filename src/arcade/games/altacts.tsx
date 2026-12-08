@@ -3,6 +3,7 @@
    Each keeps the fun mechanic but adds the brief's three criteria: real purpose, information gap, construction.
    Original ideas: Secret Attack & Janken Stealers & When/If Psychology Test (jiggswalsh), Gachapon, Typhoon/mystery box,
    Family Feud survey, Nanja Monja, Burger Time, "Late for school – If I were you". All new implementations. */
+import { CLAY, CLAY_MONSTERS, ClayImg, monsterUrl } from './clayart';
 import { useEffect, useMemo, useRef, useState } from 'react';
 import type { GameCtx } from './types';
 import type { Item } from '../lib/core';
@@ -204,12 +205,12 @@ export function AdviceHotline({ ctx }: { ctx: GameCtx }) {
 /* =====================================================================
    6. 👾 NAME THE MONSTER (from “Nanja Monja”): invent names + a sentence, then remember them
    ===================================================================== */
-const BODIES = ['👾', '🐙', '🦖', '🐸', '👻', '🦄', '🐌', '🤖', '🐧', '🦔'];
+/* 🧸 12 clay monsters (Google Flow, Dec 2026): each card is a clay photo; the emoji is only the fallback */
 const HATS = ['🎩', '👑', '🎀', '🧢', '🌸', '⭐', '🍕', '🎧'];
 const BG = ['#FFD0D5', '#CFE8FF', '#D7F5DD', '#FFF0B8', '#E6DAFF', '#FFE0C7'];
 export function NameMonster({ ctx }: { ctx: GameCtx }) {
   const L = lvl(ctx);
-  const deck = useMemo(() => { const ms = shuffle(BODIES).slice(0, 8).map((b, i) => ({ id: i, b, h: HATS[i % HATS.length], bg: BG[i % BG.length] })); return shuffle(ms.flatMap(m => [m, m, m])); }, []);
+  const deck = useMemo(() => { const ms = shuffle(CLAY_MONSTERS).slice(0, 8).map(([cid, b], i) => ({ id: i, cid, b, h: HATS[i % HATS.length], bg: BG[i % BG.length] })); return shuffle(ms.flatMap(m => [m, m, m])); }, []);
   const [k, setK] = useState(-1); const [names, setNames] = useState<Record<number, string>>({}); const [txt, setTxt] = useState(''); const [pile, setPile] = useState(0); const [n, setN] = useState(4); const [pts, setPts] = useState<number[]>([0, 0, 0, 0, 0, 0]);
   const cur = deck[k]; const known = cur && names[cur.id];
   const flip = () => { setK(x => x + 1); setPile(p => p + 1); setTxt(''); sfx.flip(); };
@@ -221,11 +222,11 @@ export function NameMonster({ ctx }: { ctx: GameCtx }) {
       <Criteria purpose="Win the cards by remembering the monsters." gap="The names and sentences are invented by classmates: only good listeners know them." build="Students invent names and sentences about their monster." />
       <p className="u-center"><b>Frame:</b> {frame}</p>
       <div className="u-row"><Teams n={n} setN={setN} /><span className="u-pill">Pile: {pile} cards</span></div>
-      <div className="al-monster" style={{ background: cur ? cur.bg : 'var(--u-soft)' }}>{cur ? <><span className="al-mhat">{cur.h}</span><span className="al-mbody">{cur.b}</span></> : <span className="al-mbody">🃏</span>}</div>
+      <div className={'al-monster' + (cur ? ' clay' : '')} key={k} style={{ background: cur ? cur.bg : 'var(--u-soft)' }}>{cur ? <ClayImg className="al-mimg" src={monsterUrl(cur.cid)} e={cur.b} /> : <span className="al-mbody">🃏</span>}</div>
       {cur && !known && <div className="la-layer"><h3>✨ A new monster! Name it and say a sentence.</h3><input className="act-input" value={txt} onChange={e => setTxt(e.target.value)} placeholder="Its name (e.g. Pizza-Hat Bob)" aria-label="Monster name" /><div className="u-row"><button className="u-btn u-main" disabled={!txt.trim()} onClick={() => { setNames({ ...names, [cur.id]: txt.trim() }); say('This is ' + txt.trim() + '!'); sfx.coin(); }}>✅ Named!</button></div></div>}
       {cur && known && <div className="la-layer"><p className="la-q">🗣️ What’s its name?</p><div className="la-chips">{pts.slice(0, n).map((v, i) => <button key={i} className="u-chip" onClick={() => { setPts(p => p.map((x, j) => (j === i ? x + pile : x))); setPile(0); sfx.win(); say(`Yes! It's ${known}!`); }}>Team {i + 1} said it first! ({v})</button>)}</div><p className="u-small">Answer (after someone shouts): <b>{known}</b></p></div>}
       <div className="u-row">{!done ? <button className="u-btn u-main u-big-btn" disabled={cur && !known} onClick={flip}>🃏 Flip</button> : <p className="act-report">All cards are gone!</p>}</div>
-      {Object.keys(names).length > 0 && <div className="la-hist">{Object.entries(names).map(([id, nm]) => { const m = deck.find(x => x.id === +id); return <span key={id} className="u-pill">{m?.b}{m?.h} {done ? nm : '???'}</span>; })}</div>}
+      {Object.keys(names).length > 0 && <div className="la-hist">{Object.entries(names).map(([id, nm]) => { const m = deck.find(x => x.id === +id); return <span key={id} className="u-pill al-mpill">{m && <ClayImg className="al-mthumb" src={monsterUrl(m.cid)} e={m.b} />} {done ? nm : '???'}</span>; })}</div>}
       <div className="u-row"><button className="u-btn" disabled={k < 3} onClick={() => { const m = Math.max(...pts.slice(0, n)); ctx.finish(Math.min(k + 1, 24), 24, { title: m ? 'Team ' + (pts.indexOf(m) + 1) + ' remembered the most!' : 'Great names!' }); }}>Finish</button></div>
     </div>
   );
@@ -235,6 +236,12 @@ export function NameMonster({ ctx }: { ctx: GameCtx }) {
    7. 🍔 ORDER UP! (from “Burger Time!”): the customer’s order is secret; the waiter builds it by listening
    ===================================================================== */
 const MENU: [string, string, string][] = [['bun', '🍞', 'base'], ['beef patty', '🥩', 'main'], ['fish', '🐟', 'main'], ['chicken', '🍗', 'main'], ['cheese', '🧀', 'top'], ['lettuce', '🥬', 'top'], ['tomato', '🍅', 'top'], ['egg', '🍳', 'top'], ['onion', '🧅', 'top'], ['pickles', '🥒', 'top'], ['bacon', '🥓', 'top'], ['fries', '🍟', 'side'], ['salad', '🥗', 'side'], ['orange juice', '🧃', 'drink'], ['cola', '🥤', 'drink'], ['milk', '🥛', 'drink'], ['ice cream', '🍦', 'dessert'], ['cake', '🍰', 'dessert']];
+/** 🍽️ the clay plate (Dec 2026): the food pictures sit round the plate; on the diner counter when `diner` is set */
+export function platePos(i: number, n: number): [number, number] { if (n <= 1) return [50, 50]; const a = -Math.PI / 2 + (i / n) * Math.PI * 2, r = n <= 3 ? 17 : 22; return [50 + Math.cos(a) * r, 50 + Math.sin(a) * r]; }
+function Plate({ ws, items, diner }: { ws: string[]; items: [string, string, string][]; diner?: boolean }) {
+  const plate = <div className="ou-plate" style={{ backgroundImage: `url("${CLAY}plate.webp")` }}>{ws.map((w, i) => { const it = items.find(x => x[0] === w); const [x, y] = platePos(i, ws.length); return it ? <VocabularyEmoji key={w} word={w} p={it[1]} className="ou-food" style={{ left: x + '%', top: y + '%' }} /> : null; })}</div>;
+  return diner ? <div className="ou-stage" style={{ backgroundImage: `url("${CLAY}diner.webp")` }}>{plate}</div> : plate;
+}
 export function OrderUp({ ctx }: { ctx: GameCtx }) {
   const L = lvl(ctx);
   const items = useMemo(() => { const u = picWords(ctx, /food|drink|dessert|sweets|fruit|meal|japanese food|ingredient/i).slice(0, 6).map(i => [i.w, i.p, 'unit'] as [string, string, string]); const m = [...u, ...MENU].filter((x, i, a) => a.findIndex(y => y[0] === x[0]) === i); return m.slice(0, 16); }, [ctx]);
@@ -252,9 +259,9 @@ export function OrderUp({ ctx }: { ctx: GameCtx }) {
       {phase === 'order' && <div className="la-layer"><h3>🤫 Customer: tap your order (waiter, look away!)</h3>{peek ? <div className="la-grid">{items.map(([w, p]) => <button key={w} className={'la-opt' + (secret.includes(w) ? ' hit' : '')} onClick={() => tog(secret, setSecret, w)}><VocabularyEmoji word={w} p={p} className="la-pic" /><span>{w}</span></button>)}</div> : <p className="la-q">🙈 Order hidden</p>}
         <div className="u-row"><button className="u-btn u-main u-big-btn" disabled={!secret.length} onClick={() => { setPeek(false); setPhase('serve'); sfx.flip(); }}>🙈 Hide my order</button></div></div>}
       {phase === 'serve' && <div className="la-layer"><h3>🧑‍🍳 Waiter: ask and build the plate</h3><div className="la-grid">{items.map(([w, p]) => <button key={w} className={'la-opt' + (plate.includes(w) ? ' hit' : '')} onClick={() => tog(plate, setPlate, w)}><VocabularyEmoji word={w} p={p} className="la-pic" /><span>{w}</span></button>)}</div>
-        <div className="al-plate">{plate.length ? plate.map(w => items.find(x => x[0] === w)?.[1]).join(' ') : '🍽️'}</div>
+        <Plate ws={plate} items={items} diner />
         <div className="u-row"><button className="u-btn u-main u-big-btn" disabled={!plate.length} onClick={() => { setPhase('check'); setServed(s => s + 1); const perf = ok === secret.length && !extra; if (perf) { setPerfect(x => x + 1); sfx.win(); say('Perfect! Thank you!'); } else sfx.good(); }}>🛎️ Here you are!</button></div></div>}
-      {phase === 'check' && <div className="la-layer"><p className="act-report">{ok === secret.length && !extra ? '🌟 PERFECT ORDER!' : `${ok} of ${secret.length} right${extra ? `, ${extra} extra` : ''}.`}</p><div className="jh-two"><div><h3>Order</h3><div className="al-plate">{secret.map(w => items.find(x => x[0] === w)?.[1]).join(' ')}</div></div><div><h3>Served</h3><div className="al-plate">{plate.map(w => items.find(x => x[0] === w)?.[1]).join(' ')}</div></div></div>
+      {phase === 'check' && <div className="la-layer"><p className="act-report">{ok === secret.length && !extra ? '🌟 PERFECT ORDER!' : `${ok} of ${secret.length} right${extra ? `, ${extra} extra` : ''}.`}</p><div className="jh-two"><div><h3>Order</h3><Plate ws={secret} items={items} /></div><div><h3>Served</h3><Plate ws={plate} items={items} /></div></div>
         <div className="u-row"><button className="u-btn u-main" onClick={() => { setSecret([]); setPlate([]); setPeek(true); setPhase('order'); }}>🔄 Swap roles: next customer</button></div></div>}
       <div className="u-row"><button className="u-btn" disabled={!served} onClick={() => ctx.finish(perfect, served, { title: perfect + ' perfect orders!' })}>Finish</button></div>
     </div>

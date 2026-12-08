@@ -1662,3 +1662,24 @@ _1201 changes from 2026-10-16 to 2026-12-06. Each line = commit id + its title; 
   the desktop browser pane and stitched with PIL. PaperScene shows the painting and hides its emoji back layer once it loads;
   if a file is missing it falls back to the papercraft layers. To replace one: export from Flow at 16:9, save as WebP 1280×720
   with the same scene name.
+### Activities phase 3: clay art (8 Dec 2026)
+- **🎨🧊 Dream Friend in clay** (`src/arcade/games/dreamfriend3d.tsx`, lazy three.js, same loader as Mewo 3D): on Reveal the friend is
+  sculpted from the card: body (monster / robot / cat / alien / penguin / dragon), the exact number of eyes (1–5, two rows for 4–5) and
+  legs (in a row across the front so they can be counted on a TV), hair colour (with a fringe so it shows under any hat), hat
+  (big hat / crown / cap / flower) and the thing it holds (guitar / ice cream / book / soccer ball / pizza). Parts pop on in order
+  (body → eyes → hair → legs → hat → hand) so the class checks drawings part by part; drag to turn; "can" adds a move (dance, fly, swim,
+  sing, cook). Clay by default when WebGL works (`friend.view`); "📋 Emoji picture" keeps the old card.
+- **Google Flow clay photos** (`public/clayart/`, ~0.6 MB; list and fallbacks in `src/arcade/games/clayart.tsx`). Made in Flow
+  project "Dec 08 - 18:45" on the renbol2025 Pro account (Nano Banana 2.1, 0 credits), captured with the browser pane's zoom
+  screenshots (square: one 800×800 shot; wide: four 2× quadrants). Every picture falls back to its emoji if the file is missing.
+  - **👾 Name the Monster:** 12 clay monster cards (cyclops, dino, frog, ghost, hedgehog, octopus, potato, robot, sheep, snail,
+    star, yeti), 8 per game; the card pops in; the name list shows small clay thumbnails.
+  - **🔍 Zoom Detective:** 16 clay objects at 800 px (apple, banana, strawberry, watermelon, pineapple, rice ball, cat, dog, panda,
+    elephant, octopus, penguin, umbrella, bicycle, guitar, soccer ball), so zooming in stays sharp. ES grades (3–6) start with the
+    clay pictures (the unit's own words that have one, or the whole set); JHS starts with the unit's words. A button swaps.
+  - **🔍 Spot the Difference:** the 3×3 room is now a clay cubby shelf in a clay bedroom; each cubby shows the word's picture
+    n times (Learning Hub picture family) with its label.
+  - **🍔 Order Up!:** the waiter builds the order on a clay plate on the clay diner counter (with the clay chef); Check shows
+    the order and the served plate as two clay plates.
+- Tests: `src/arcade/games/activities/phase3.test.ts` (eye/leg counts, every clay file exists, plate positions, lazy load).
+
