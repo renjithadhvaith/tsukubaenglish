@@ -225,17 +225,17 @@ const PAPER: Record<string, { sky: [string, string]; back: string[]; front: stri
   end: { sky: ['#ffcf6b', '#ff8fa3'], back: ['✨', '🎉', '✨'], front: ['🍬', '💰', '🍭'] },
 };
 function PaperScene({ id, node, open }: { id: string; node: Node; open: number }) {
-  const P = PAPER[id] || PAPER.start; const [m, setM] = useState({ x: 0, y: 0 }); const [art, setArt] = useState(true);
-  useEffect(() => setArt(true), [id]);
+  const P = PAPER[id] || PAPER.start; const [m, setM] = useState({ x: 0, y: 0 }); const [art, setArt] = useState<'try' | 'ok' | 'none'>('try');
+  useEffect(() => setArt('try'), [id]);
   const par = (k: number) => ({ transform: `translate(${m.x * k}px, ${m.y * k * 0.5}px)` });
   return (
     <><div className={'pp-stage' + (open >= 0 ? ' opening' : '')} style={{ ['--sky1' as any]: P.sky[0], ['--sky2' as any]: P.sky[1] }}
       onPointerMove={e => { const r = e.currentTarget.getBoundingClientRect(); setM({ x: ((e.clientX - r.left) / r.width - 0.5) * 24, y: ((e.clientY - r.top) / r.height - 0.5) * 24 }); }} onPointerLeave={() => setM({ x: 0, y: 0 })}>
-      {art && <img className="pp-art" src={`/haunted/${id}.webp`} alt="" onError={() => setArt(false)} style={par(-0.3)} />}
-      <div className="pp-layer pp-back" style={par(-0.4)}>{P.back.map((e, i) => <span key={i} className="pp-cut" style={{ ['--r' as any]: `${(i - 1) * 5}deg` }}>{e}</span>)}</div>
+      {art !== 'none' && <img className="pp-art" src={`/haunted/${id}.webp`} alt="" onLoad={() => setArt('ok')} onError={() => setArt('none')} style={par(-0.3)} />}
+      {art !== 'ok' && <div className="pp-layer pp-back" style={par(-0.4)}>{P.back.map((e, i) => <span key={i} className="pp-cut" style={{ ['--r' as any]: `${(i - 1) * 5}deg` }}>{e}</span>)}</div>} {/* the painting already shows the sky and the room */}
       <div className={'pp-layer pp-main' + (node.ghost ? ' ghost' : '')} style={par(0.25)}><span className="pp-cut pp-hero">{node.e}</span>{node.ghost && <span className="pp-cut pp-boo">👻</span>}</div>
       <div className="pp-layer pp-front" style={par(0.9)}>{P.front.map((e, i) => <span key={i} className="pp-cut" style={{ ['--r' as any]: `${(i % 2 ? 1 : -1) * 7}deg` }}>{e}</span>)}</div>
-      <div className="pp-ground" />
+      {art !== 'ok' && <div className="pp-ground" />}
       <div className="pp-curtain" />
     </div>
     <p className="pp-text">{node.t}</p></>
