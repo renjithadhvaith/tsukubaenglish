@@ -1653,5 +1653,12 @@ _1201 changes from 2026-10-16 to 2026-12-06. Each line = commit id + its title; 
   with books and a warm lamp. Tap a note (in 3D or its button) to peek: the camera leans in, the note lifts and the clue shows on
   a paper card (holder only, as before); seen notes get a green tick. Wrong unlock: the padlock shakes. Right: the padlock drops,
   the door swings open on a bright room. 3D by default when WebGL works (`escape.view`), 📋 Classic view kept.
-- **Google Flow paintings for Haunted House:** started in a new Flow project ("Dec 08 - 17:20"), but Flow's assistant stalls
-  while the desktop app's browser pane is hidden; to be finished with the pane showing.
+- **Google Flow paintings for Haunted House (done 8 Dec):** all 12 rooms now have a cut-paper painting in
+  `public/haunted/<scene>.webp` (1280×720, 57–109 KB each, ~970 KB total): start (house under a full moon), hall (candlelit
+  staircase, music notes), garden (owl, well, shed), music (attic piano with floating sheets), kitchen (bubbling pot, black-cat
+  table), well (looking down into moonlit water), shed (tools, map on the wall), zombie (shed glowing green, pumpkins), curry
+  (dreamy swirling sky), cat (secret door behind the fridge), attic (chests, round moon window), end (open treasure chest).
+  Made in Flow project "Dec 08 - 17:20" (renjithadhvaith@gmail.com). Captured as four 2× quadrant zoom screenshots per image in
+  the desktop browser pane and stitched with PIL. PaperScene shows the painting and hides its emoji back layer once it loads;
+  if a file is missing it falls back to the papercraft layers. To replace one: export from Flow at 16:9, save as WebP 1280×720
+  with the same scene name.
