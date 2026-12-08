@@ -130,14 +130,16 @@ const lostLine = P => `Oh no! Where is ${P.piece}?`;
 const backLine = P => `${cap(P.piece)} is back!`;
 /* hiding places on the gallery floor (design space 1280×720); layer: drawn behind / inside the prop */
 const SPOTS = {
-  'on the bench': { x: 452, y: 590, prep: 'on' },
-  'under the bench': { x: 452, y: 668, prep: 'under', layer: 'under' },
-  'in the vase': { x: 885, y: 512, prep: 'in', layer: 'in', sc: 0.62, hy: 590, hr: 105 }, // a small sack inside: only its tied top peeks out of the vase mouth
-  'on the box': { x: 664, y: 590, prep: 'on' },
+  /* Dec 9 2026: the bench now has tall legs, so a sack fits clearly ON the seat and UNDER it (between the legs);
+     the vase is see-through glass clay, so the sack can be seen sitting IN it */
+  'on the bench': { x: 430, y: 556, prep: 'on', sc: 0.8 },
+  'under the bench': { x: 430, y: 686, prep: 'under', layer: 'under', sc: 0.72 },
+  'in the vase': { x: 885, y: 682, prep: 'in', layer: 'in', sc: 0.7, hy: 630, hr: 100 },
+  'on the box': { x: 715, y: 594, prep: 'on', sc: 0.85 },
   'behind the plant': { x: 292, y: 610, prep: 'behind', layer: 'behind' },
-  'in front of the box': { x: 664, y: 688, prep: 'in front of' },
+  'in front of the box': { x: 715, y: 700, prep: 'in front of', sc: 0.85 },
   'next to the statue': { x: 1160, y: 668, prep: 'next to' },
-  'between the bench and the box': { x: 558, y: 672, prep: 'between' }
+  'between the bench and the box': { x: 597, y: 688, prep: 'between', sc: 0.68 }
 };
 const clueLine = s => `It's ${s}.`;
 const DECOYS = [['a sock', 'sock'], ['a banana', 'banana'], ['a rubber duck', 'duck'], ['a cookie', 'cookie'], ['a toothbrush', 'brush']];
@@ -160,7 +162,7 @@ const IMG = {}; const imgOk = id => IMG[id] && IMG[id].complete && IMG[id].natur
 ['gallery', ...PAINTINGS.map(p => p.id)].forEach(id => { const im = new Image(); im.src = 'art/' + id + '.webp'; IMG[id] = im; });
 /* Dec 8 2026: Google Flow clay photos for the props and a cuter raccoon (cut out of a green screen); the drawn clay versions stay as a fallback */
 const PIMG = {}; const pOk = id => PIMG[id] && PIMG[id].complete && PIMG[id].naturalWidth > 0;
-['plant', 'bench', 'box', 'vase', 'statue', 'sack', 'racc-run', 'racc-giggle', 'racc-shock'].forEach(id => { const im = new Image(); im.src = 'art/props/' + id + '.webp'; PIMG[id] = im; });
+['plant', 'bench', 'box', 'vase', 'statue', 'sack', 'racc-run', 'racc-giggle', 'racc-shock'].forEach(id => { const im = new Image(); im.src = 'art/props/' + (id === 'vase' ? 'vase-glass' : id) + '.webp'; PIMG[id] = im; }); // Dec 9: the face vase is clear glass, so a sack IN it can be seen
 const PSIZE = { plant: 178, bench: 262, box: 166, vase: 172, statue: 104, sack: 80 }; // drawn width (design px)
 function drawPhoto(id, x, y, w, sx = 1, sy = 1, rot = 0, flip = false) { // x,y = bottom centre
   const im = PIMG[id], h = w * im.naturalHeight / im.naturalWidth;
@@ -298,9 +300,9 @@ const PROPS = {
   plant: { x: 238, y: 690, sp: b => claySprite('plant' + b, 170, 240, [
     [leaf(85, 165, -1.0, 95, 26), '#3f6b46'], [leaf(85, 165, 1.0, 95, 26), '#3f6b46'], [leaf(85, 165, -0.55, 130, 28), '#4f7d4f'], [leaf(85, 165, 0.55, 125, 28), '#4f7d4f'], [leaf(85, 165, -0.12, 150, 30), '#5f8f58'], [leaf(85, 165, 0.2, 140, 28), '#5a8853'],
     [blob(45, 160, 80, 80, 16, 2 + b), '#9c4f3c'], [blob(40, 156, 90, 18, 8, 4 + b), '#b5654f']]) },
-  bench: { x: 452, y: 690, sp: b => claySprite('bench' + b, 250, 104, [
+  bench: { x: 430, y: 690, sp: b => claySprite('bench' + b, 250, 104, [
     [blob(18, 30, 26, 74, 8, 4 + b), '#4a2f22'], [blob(206, 30, 26, 74, 8, 6 + b), '#4a2f22'], [blob(0, 0, 250, 38, 14, 8 + b), '#7a4a30'], [rr(8, 8, 234, 6, 3), '#9a6646']]) },
-  box: { x: 664, y: 676, sp: b => claySprite('box' + b, 150, 90, [[blob(0, 0, 150, 90, 12, 11 + b), '#a87a4a'], [rr(10, 40, 130, 8, 3), '#8a5e35']]) },
+  box: { x: 715, y: 676, sp: b => claySprite('box' + b, 150, 90, [[blob(0, 0, 150, 90, 12, 11 + b), '#a87a4a'], [rr(10, 40, 130, 8, 3), '#8a5e35']]) },
   vase: { x: 885, y: 690, sp: b => claySprite('vase' + b, 130, 160, [[blob(6, 40, 118, 120, 50, 13 + b), '#3f6f8f'], [blob(30, 18, 70, 40, 12, 17 + b), '#3a6585'], [blob(18, 0, 94, 24, 11, 19 + b), '#4c7fa0'], [blob(14, 92, 102, 14, 6, 21 + b), '#d8c27a'], [ell(65, 12, 36, 7), '#1c2c3a']]) },
   statue: { x: 1060, y: 690, sp: b => claySprite('statue' + b, 130, 270, [[blob(14, 150, 102, 120, 10, 21 + b), '#a99f90'], [blob(6, 140, 118, 20, 6, 22 + b), '#c2b8a8'], [blob(22, 76, 86, 72, 34, 23 + b), '#cfc6b6'], [blob(46, 58, 38, 30, 12, 25 + b), '#cbc2b2'], [blob(38, 0, 56, 70, 26, 29 + b), '#d8d0c1'], [ell(56, 32, 4, 3), '#8a8072'], [ell(76, 32, 4, 3), '#8a8072'], [P(p => { p.moveTo(60, 50); p.quadraticCurveTo(66, 55, 72, 50); p.lineTo(72, 52); p.quadraticCurveTo(66, 57, 60, 52); }), '#8a8072']]) }
 };
@@ -521,8 +523,14 @@ function drawSack(s, t) {
   sk(1 + s.open * 0.25, 1 - s.open * 0.45);
   if (!s.right && s.decoy) { const d = DECOY_SP[s.decoy[1]](b); drawSprite(d, s.x + 4, s.y - 30 - s.open * 26, 1, 1, Math.sin(t * 2) * 0.1); }
 }
+const BENCH_LEGS = 2.2; // the bench photo's legs (rows 130→221 of 221) are drawn this much taller
 function drawProp(name, t) {
   const pr = PROPS[name];
+  if (name === 'bench' && pOk('bench')) {
+    const im = PIMG.bench, w = PSIZE.bench, k = w / im.naturalWidth, cut = 130, seatH = cut * k, legH = (im.naturalHeight - cut) * k * BENCH_LEGS, x0 = pr.x - w / 2, y0 = pr.y - legH - seatH;
+    cx.drawImage(im, 0, cut, im.naturalWidth, im.naturalHeight - cut, x0, y0 + seatH - 1, w, legH + 1);
+    cx.drawImage(im, 0, 0, im.naturalWidth, cut, x0, y0, w, seatH); return;
+  }
   if (pOk(name)) { const j = 1 + (boil(t + name.length * 0.1) - 1) * 0.004; drawPhoto(name, pr.x, pr.y, PSIZE[name], j, 2 - j); return; }
   drawSprite(pr.sp(boil(t + name.length * 0.1)), pr.x, pr.y);
 }
@@ -536,7 +544,7 @@ function draw(t) {
   const S = n => sacks.filter(s => s.spot === n || (n === '*' && !['behind the plant', 'under the bench', 'in the vase'].includes(s.spot)));
   S('behind the plant').forEach(s => drawSack(s, t)); drawProp('plant', t);
   S('under the bench').forEach(s => drawSack(s, t)); drawProp('bench', t); drawProp('box', t);
-  S('in the vase').forEach(s => drawSack(s, t)); drawProp('vase', t); drawProp('statue', t);
+  S('in the vase').forEach(s => drawSack(s, t)); drawProp('vase', t); drawProp('statue', t); // the vase is clear glass: the sack shows through
   S('*').sort((a, b) => a.y - b.y).forEach(s => drawSack(s, t));
   if (racc.vis) drawRaccoon(racc.x, racc.y, racc.run ? 0.8 : 0.9, t, racc.mood === 'shock' ? (pOk('racc-shock') ? 'shock' : 'peek') : racc.mood);
   // the flashlight: the room is dark except the lit painting and where you shine

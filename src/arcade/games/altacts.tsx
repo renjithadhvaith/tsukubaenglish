@@ -285,6 +285,7 @@ export function NameMonster({ ctx }: { ctx: GameCtx }) {
   return (
     <div className="u-sent act-wrap">
       <Plan title="Name the Monster" plan={{ goals: ['The first time a monster appears, the student who flipped it INVENTS its name and one sentence about it.', 'Next time it appears, the first to shout its name AND sentence wins all the cards in the pile.'], tips: ['Names can be silly: “Pizza-Hat Bob”. The sentence makes it a language activity.', 'Students must listen carefully to classmates’ inventions, because those are the answers.', 'In groups of 4–6, students take turns flipping.', 'Idea: the card game “Nanja Monja”, with an English sentence added.'], steps: [['Flip', '5 s', 'Flip a card.'], ['New monster?', '20 s', 'The flipper names it and says one sentence with the frame.'], ['Seen before?', '5 s', 'First to shout the name + sentence wins the pile!'], ['End', '—', 'Most cards wins. Can the class remember ALL the monsters?']] }} />
+      <HowTo id="monster" grade={ctx.grade} />
       <Criteria purpose="Win the cards by remembering the monsters." gap="The names and sentences are invented by classmates: only good listeners know them." build="Students invent names and sentences about their monster." />
       <p className="u-center"><b>Frame:</b> {frame}</p>
       <div className="u-row"><Teams n={n} setN={setN} /><span className="u-pill">Pile: {pile} cards</span></div>
@@ -319,6 +320,7 @@ export function OrderUp({ ctx }: { ctx: GameCtx }) {
   return (
     <div className="u-sent act-wrap">
       <Plan title="Order Up!" plan={{ goals: ['The customer secretly builds an order; the waiter must build the same order by listening only.', 'Natural restaurant talk with checking: “Anything else?” “Do you want cheese?”'], tips: ['Customer taps their order while the waiter looks away, then presses Hide.', 'The waiter may ask questions but may not look at the customer’s notes.', 'Swap roles each round. With a TV, two volunteers + class helps the waiter.', 'Idea: ALTopedia “Burger Time!”, changed into an information-gap ordering task.'], steps: [['Order', '30 s', 'Customer secretly taps up to 6 items, then Hide.'], ['Serve', '2 min', 'Waiter: “What would you like?” Customer orders. Waiter builds the plate.'], ['Check', '30 s', 'Check: perfect order? The customer reacts: “Perfect! Thank you!”']] }} />
+      <HowTo id="orderup" grade={ctx.grade} />
       <Criteria purpose="Get the customer’s order exactly right." gap="The waiter can’t see the order: only the customer knows it." build="The customer chooses their own order; the waiter asks their own checking questions." />
       <Dialogue lines={[['A', q], ['B', a.replace('___', 'a fish burger with cheese')], ['A', 'Anything else?'], ['B', L < 0 ? 'Orange juice, please.' : 'I’d like a glass of orange juice, too. That’s all.'], ['A', 'Here you are!'], ['B', 'Thank you!']]} />
       <div className="la-chips">{(['order', 'serve', 'check'] as const).map((p, i) => <span key={p} className={'u-pill' + (phase === p ? ' on' : '')}>{i + 1}. {{ order: '🤫 Customer orders', serve: '🧑‍🍳 Waiter serves', check: '✅ Check' }[p]}</span>)}</div>

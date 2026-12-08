@@ -1791,3 +1791,17 @@ zoom screenshots of the Flow image URL (`…=s0` gives the original size; downlo
 - **🖼️ Clay Museum:** the sack "in the vase" is now a small sack sitting inside the vase with only its tied top peeking out
   (`sc: 0.62`, tap area `hy/hr` on the vase). The hidden place never uses the same preposition twice in a row (no "under,
   under"), and usually not the one before that either (`prevPreps`). Checked over 120 rounds: 0 repeats.
+
+## 9 Dec 2026 (08:30): museum hiding places made clear + Activities phase 7 picture guides
+- **🖼️ Night at the Clay Museum hiding places:**
+  - The face vase is now **clear glass** (Google Flow, `art/props/vase-glass.webp`, keyed with soft see-through alpha; the
+    lavender lips stay solid). A sack "in the vase" sits inside and is seen through the glass.
+  - The **bench has tall legs** (the photo's legs, rows 130→221, are drawn 2.2× taller in `drawProp`), so a sack sits clearly
+    ON the seat and a smaller one sits clearly UNDER it between the legs.
+  - Sacks have a size per place (`sc`): smaller under the bench, between the bench and the box, and in the vase. The bench
+    moved left (x 430) and the box right (x 715) so "between" has a real gap.
+- **🧸 Activities phase 7:** clay picture guides (あそびかた, 3 steps) + spoken sample rounds (おためし) for **Where’s Mewo?,
+  Zoom Detective, Name the Monster, Order Up!, Dream Friend Dictation and Speed Talk** (`howto.tsx`, wired after each `Plan`).
+  24 new sample-round lines made with `checked.py` (pack `howto-2fc21b9b.mp3`; all 113 guide lines now have Kokoro clips).
+  Test: `phase7.test.ts`. 20 of 32 activities now have picture guides; still without: spotdiff, builder, escape, hotline,
+  psych, haunted, magicstick, recrev, alibi, fortunately, fsw, opinion, hotseat.

@@ -267,6 +267,7 @@ export function SpeedTalk({ ctx }: { ctx: GameCtx }) {
   return (
     <div className="u-sent act-wrap">
       <Plan title="Speed Talk" plan={{ goals: ['Real back-and-forth with many partners: each partner has different answers.', 'Students ask, answer and add one follow-up before time runs out.'], tips: ['Janken rule: only the winner asks; the loser immediately finds a new partner, so nobody waits.', 'Even losers move on and get the next turn: no child is idle.', 'Blanks (___) = the asker chooses their own word.', 'Keep the full question bank visible so students can prepare.'], steps: [['Model', '2 min', 'ALT and T1 model one exchange with a follow-up (A1 → B1 → A2 → B2).'], ['Talk', '45–60 s', 'Press Start. Pairs talk.'], ['Switch!', '10 s', 'New partner. Press Start for a new question.'], ['Repeat', '6–8 min', '5–6 rounds.'], ['Report', '3 min', 'Volunteers report one thing they learned: “Ken can swim.”']] }} />
+      <HowTo id="speedtalk" grade={ctx.grade} />
       <Best ctx={ctx} id="speedtalk" />
       <Criteria purpose="Find out about as many classmates as you can." gap="Each new partner has answers you don’t know yet." build="Answers come from each student’s own life; the asker chooses words for the blanks." />
       <Dialogue lines={[['A', qs[Math.max(0, cur)] ? qs[Math.max(0, cur)].replace(/___/g, '(your choice)') : 'What do you like?'], ['B', '(true answer)'], ['A', 'Really? Me too! / Why?'], ['B', '(one more detail)']]} />
