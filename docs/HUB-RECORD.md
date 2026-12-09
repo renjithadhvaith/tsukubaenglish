@@ -1911,3 +1911,10 @@ Google Flow project "Dec 09 - 12:44" (renbol2025; Nano Banana 3 for the first 21
 - **Hub wiring & tests:** `shapeact.tsx` (`OceanChain`, `ClockTower`, `SHAPE_ACTS`), `meta.ts`, `actfit.ts` (G6–7 & G4–5 + grammar regexes), `help.tsx`, `gamemusic.tsx` (`OWN_MUSIC`), `howto.tsx` (`GUIDES` + `public/clayart/howto/oceanchain-1..3.webp`, `clocktower-1..3.webp`), `howto-extra.ts` (`EXTRA`), and `src/arcade/games/phase10.test.ts`.
 - **Voice TSV:** `scripts/voice-oceanclock.ts` → `scripts/colab/voice-batches/oceanclock.tsv` (246 lines: 229 new lines ready for Colab/Kokoro `af_heart`; 17 already in `public/voice/index.json`).
 - **Playwright review loop:** 2+ rounds at 1280×720 and 1024×768; fixed `source-atop` sprite tint boxes, pendulum/digital-pill overlap, 1024×768 Clock Tower full-bleed sky backdrop, net hoop path clipping, and night pill contrast. Final screenshots saved in `docs/concept-art/oceanchain/` and `docs/concept-art/clocktower/`.
+
+## 9 Dec 2026 (late): Ocean Chain + Clock Tower check, voices made
+- **Voices:** all 229 lines in `scripts/colab/voice-batches/oceanclock.tsv` made locally with `scripts/voice-onnx/checked.py` (Kokoro af_heart, Whisper-checked, 0 failed) → packs `oceanclock-{0db38016,858b387c,81bde2fb,690a8708}.mp3`, merged into `public/voice/index.json`, then `voice-trims.py`. `__oc.missing()` and `__ct.missing()` return [] (Diner, Album, Shape Workshop and Sentence Machine still [] too).
+- **Clock Tower fixes after a play-through:**
+  - The "12" was hidden: the minute hand's golden knob sat exactly on the numbers at every o'clock. The minute hand now stops inside the number ring (0.62 R) with its knob at 0.56 R; it is still longer than the hour hand (0.52 R). Dragging still works anywhere on the face.
+  - Bedtime: `hana-sleep` is a lying-down figure but was drawn standing in mid-air. It is now laid on the futon (rotated −90°) with her head on the pillow, the pillow drawn first.
+- Checked with screenshots: start sheets, a food-chain link, the plastic-bag twist, the 4Rs, the 7 o'clock breakfast scene, the 9 p.m. night sky, and 1024×768. No page errors. Arcade tests: 1216 pass.

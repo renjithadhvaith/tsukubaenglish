@@ -765,8 +765,8 @@ function drawClockTower(t, sky) {
   // Minute hand (long navy-wood with draggable golden handle!)
   cx.save(); cx.translate(CLOCK_CX, CLOCK_CY); cx.rotate(minAngle + wob);
   cx.strokeStyle = '#2d4766'; cx.lineWidth = 9; cx.lineCap = 'round';
-  cx.beginPath(); cx.moveTo(-18, 0); cx.lineTo(CLOCK_R * 0.78, 0); cx.stroke();
-  cx.fillStyle = '#f3c65f'; cx.beginPath(); cx.arc(CLOCK_R * 0.76, 0, 12, 0, 7); cx.fill();
+  cx.beginPath(); cx.moveTo(-18, 0); cx.lineTo(CLOCK_R * 0.62, 0); cx.stroke();
+  cx.fillStyle = '#f3c65f'; cx.beginPath(); cx.arc(CLOCK_R * 0.56, 0, 13, 0, 7); cx.fill();
   cx.strokeStyle = '#2d4766'; cx.lineWidth = 3; cx.stroke();
   cx.restore();
   // Center clay pin
@@ -848,9 +848,15 @@ function drawRightWorld(t, sky) {
 
   // Hana + Scene Prop in foreground (above bottom 60px!)
   const hj = Math.sin(hanaJump * Math.PI) * 52;
-  drawSprite(IMG['hana-' + hanaPose], 760, 646 - hj, 370, { ph: 0.8 });
-  if (propKey && IMG['prop-' + propKey]) {
-    drawSprite(IMG['prop-' + propKey], 1045, 628 + Math.sin(t * 2.2) * 5, 168, { ph: 2.0 });
+  if (hanaPose === 'sleep') {
+    // 9 Dec 2026: the sleep pose is a lying-down figure, so lay Hana on the futon with her head on the pillow
+    if (propKey && IMG['prop-' + propKey]) drawSprite(IMG['prop-' + propKey], 735, 600, 128, { ph: 2.0, shadow: false });
+    drawSprite(IMG['hana-sleep'], 1035, 572, 330, { ph: 0.8, r: -Math.PI / 2, shadow: false });
+  } else {
+    drawSprite(IMG['hana-' + hanaPose], 760, 646 - hj, 370, { ph: 0.8 });
+    if (propKey && IMG['prop-' + propKey]) {
+      drawSprite(IMG['prop-' + propKey], 1045, 628 + Math.sin(t * 2.2) * 5, 168, { ph: 2.0 });
+    }
   }
   // Light atmospheric grade wash over Hana & prop too so they match evening/night light with ZERO box edge!
   cx.fillStyle = sky.grade;
