@@ -1900,3 +1900,7 @@ Google Flow project "Dec 09 - 12:44" (renbol2025; Nano Banana 3 for the first 21
   lines were cut by the next one). With the voice off, the same pacing is kept. `__cd.missing()` / `__ma.missing()` list
   lines without a clip: both are empty.
 - New clip: “Thank you. Goodbye!” (pack clay56b).
+
+## 9 Dec 2026 (evening) — Japanese words in a Japanese voice; Shape Workshop + Sentence Machine load their voices first
+- `scripts/voice-onnx/japanese.py` makes the few Japanese words the app says (itadakimasu, gochisosama(deshita), ittekimasu, oyasumi(nasai), tadaima) with Kokoro's Japanese voice **jf_alpha** from kana (misaki JAG2P; needs pyopenjtalk-plus). Pack `japanese-9edd732d.mp3`; its keys replace the American clips, so the Clay Diner's "Itadakimasu!" and the quiz answers sound Japanese.
+- `public/shapeshop` and `public/sentmachine` got the Diner/Album voice player: `vPreload` + `allLines()` load every pack before ▶ appears (20 s safety), `hubSay` waits up to 12 s and returns a promise. Loaders: six clay shapes that pop up one by one over a striped clay bar (Shape Workshop); two turning gears and a 🚂 riding a wooden track (Sentence Machine). `__ss.missing()` / `__sm.missing()` return [].

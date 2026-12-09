@@ -21,6 +21,18 @@ canvas#c{position:fixed;inset:0;width:100vw;height:100dvh;display:block;touch-ac
 .hide{display:none!important}
 button{font:inherit;color:inherit;border:0;cursor:pointer}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+.load{display:flex;flex-direction:column;align-items:center;gap:8px;margin:14px 0 4px}
+.load .lbl{font-weight:700;font-size:16px;color:#6b4a35;min-height:1.3em}
+.ready .load{display:none}
+.row.wait{display:none}.ready .row.wait{display:flex}
+.lbar{position:relative;width:min(380px,70vw);height:22px;border-radius:999px;background:#e9dcc2;box-shadow:inset 0 3px 6px rgba(80,50,30,.25);overflow:hidden}
+.lbar i{position:absolute;inset:0 auto 0 0;width:0;border-radius:999px;transition:width .3s;box-shadow:inset 0 -3px 0 rgba(0,0,0,.15)}
+.gears{position:relative;width:112px;height:80px}
+.gears b{position:absolute;left:0;top:0;font-size:56px;line-height:1;animation:spin 2.4s linear infinite}
+.gears b+b{left:66px;top:30px;font-size:40px;filter:hue-rotate(150deg) saturate(.8);animation-direction:reverse;animation-duration:1.7s}
+@keyframes spin{to{transform:rotate(360deg)}}
+.lbar i{background:repeating-linear-gradient(90deg,#8a6a52 0 10px,#6e5240 10px 14px)}
+.lbar span{position:absolute;top:50%;transform:translate(-50%,-50%);font-size:20px;transition:left .3s}
 </style>
 </head>
 <body>
@@ -89,7 +101,9 @@ button{font:inherit;color:inherit;border:0;cursor:pointer}
       <div><b>🔧</b>Put them back in order</div>
       <div><b>🚂</b>Pull the lever: go!</div>
     </div>
-    <div class="row"><button class="big" id="btnStart">Open the workshop</button></div>
+    <div class="load" id="load"><div class="gears"><b>⚙️</b><b>⚙️</b></div><div class="lbar"><i id="loadBar"></i><span id="loadTrain" style="left:6%">🚂</span></div><div class="lbl" id="loadLbl">Oiling the gears…</div></div>
+    
+    <div class="row wait"><button class="big" id="btnStart">Open the workshop</button></div>
   </div>
 </div>
 <div class="ov hide" id="end">
@@ -156,7 +170,7 @@ const sentenceOf = ch => { let s = ch.join(' ').replace(/\s+([?.!,])/g, '$1'); s
 
 /* ---------- sound: soft clay noises + a music box ---------- */
 let AC = null, master = null;
-function audio() { if (AC) return AC; try { AC = new (window.AudioContext || window.webkitAudioContext)(); master = AC.createGain(); master.gain.value = 0.8; master.connect(AC.destination); } catch (e) { AC = null; } return AC; }
+function audio() { if (AC) { if (AC.state === 'suspended') try { AC.resume(); } catch (e) {} return AC; } try { AC = new (window.AudioContext || window.webkitAudioContext)(); master = AC.createGain(); master.gain.value = 0.8; master.connect(AC.destination); } catch (e) { AC = null; } return AC; }
 function tone(f, t0, dur, type = 'sine', g = 0.2, f2) { if (!AC) return; const o = AC.createOscillator(), v = AC.createGain(); o.type = type; o.frequency.setValueAtTime(f, t0); if (f2) o.frequency.exponentialRampToValueAtTime(f2, t0 + dur); v.gain.setValueAtTime(0.0001, t0); v.gain.exponentialRampToValueAtTime(g, t0 + 0.01); v.gain.exponentialRampToValueAtTime(0.0001, t0 + dur); o.connect(v); v.connect(master); o.start(t0); o.stop(t0 + dur + 0.05); }
 function noise(t0, dur, g = 0.15, freq = 900, q = 1) { if (!AC) return; const len = Math.max(1, Math.floor(AC.sampleRate * dur)), b = AC.createBuffer(1, len, AC.sampleRate), d = b.getChannelData(0); for (let i = 0; i < len; i++) d[i] = (Math.random() * 2 - 1) * Math.pow(1 - i / len, 2); const s = AC.createBufferSource(); s.buffer = b; const f = AC.createBiquadFilter(); f.type = 'bandpass'; f.frequency.value = freq; f.Q.value = q; const v = AC.createGain(); v.gain.value = g; s.connect(f); f.connect(v); v.connect(master); s.start(t0); }
 const sfx = {
@@ -178,20 +192,30 @@ const vkey = t => { t = String(t || '').trim(); if (/^[A-Za-z][.!]?$/.test(t)) r
 function vindex() { if (!vip) { vip = fetch(VBASE + 'index.json', { cache: 'no-cache' }).then(r => r.ok ? r.json() : null).then(j => (VIDX = j && j.lines ? j : null)).catch(() => null); fetch(VBASE + 'trims.json', { cache: 'no-cache' }).then(r => r.ok ? r.json() : null).then(t => { if (t && t.trims) VTRIMS = t.trims; }).catch(() => null); } return vip; }
 vindex();
 function vpack(i) { if (!VPACKS.has(i)) VPACKS.set(i, fetch(VBASE + VIDX.packs[i]).then(r => r.arrayBuffer()).then(b => new Promise((ok, no) => audio().decodeAudioData(b, ok, no))).catch(() => null)); return VPACKS.get(i); }
-function tabletSay(text, rate) { try { const u = new SpeechSynthesisUtterance(text); u.lang = 'en-US'; u.rate = rate; const v = speechSynthesis.getVoices().find(v => /en-US/i.test(v.lang)); if (v) u.voice = v; speechSynthesis.cancel(); speechSynthesis.speak(u); } catch (e) {} }
+function tabletSay(text, rate) { return new Promise(done => { try { const u = new SpeechSynthesisUtterance(text); u.lang = 'en-US'; u.rate = rate; const v = speechSynthesis.getVoices().find(v => /en-US/i.test(v.lang)); if (v) u.voice = v; u.onend = u.onerror = () => done(); speechSynthesis.cancel(); speechSynthesis.speak(u); setTimeout(done, 1500 + text.length * 90); } catch (e) { done(); } }); }
 async function hubSay(text, rate) {
   const my = ++vtok; try { vsrc && vsrc.stop(); } catch (e) {} vsrc = null; try { speechSynthesis.cancel(); } catch (e) {}
   await vindex(); const L = VIDX && VIDX.lines[vkey(text)];
   if (L && audio()) {
-    const buf = await Promise.race([vpack(L[0]), new Promise(r => setTimeout(() => r(null), 4000))]); if (my !== vtok) return;
-    if (buf) { const src = AC.createBufferSource(), g = AC.createGain(); src.buffer = buf; src.connect(g); g.connect(master); vsrc = src;
+    /* packs are decoded before play starts (vPreload), so the wait here is normally zero; 12 s is the safety net */
+    const buf = await Promise.race([vpack(L[0]), new Promise(r => setTimeout(() => r(null), 12000))]); if (my !== vtok) return;
+    if (buf) return new Promise(done => { const src = AC.createBufferSource(), g = AC.createGain(); src.buffer = buf; src.connect(g); g.connect(master); vsrc = src; src.onended = () => done();
       const tr = VTRIMS[vkey(text)], cut = tr && tr[0] === L[0] && tr[1] === L[1] ? tr[2] : 0;
       if (cut) { const t0 = AC.currentTime + 0.08; g.gain.setValueAtTime(0, t0); g.gain.linearRampToValueAtTime(1.15, t0 + 0.008); src.start(t0, (L[1] + cut) / 1000, (L[2] - cut + 200) / 1000); }
       else { g.gain.value = 1.15; src.start(0, Math.max(0, (L[1] - 80) / 1000), (L[2] + 200) / 1000); }
-      return; }
+      setTimeout(done, L[2] + 1500); });
   }
-  if (my === vtok) tabletSay(text, rate);
+  if (my === vtok) return tabletSay(text, rate);
 }
+/* 🎒 load every voice pack a game needs (and its pictures) before play starts; prog(done, total) for the loading bar */
+async function vPreload(texts, imgs, prog) {
+  await vindex(); const packs = new Set(); if (VIDX) for (const t of texts) { const L = VIDX.lines[vkey(t)]; if (L) packs.add(L[0]); }
+  const jobs = []; let n = 0; const tick = () => prog && prog(++n, jobs.length);
+  for (const i of packs) jobs.push(() => vpack(i));
+  for (const src of imgs) jobs.push(() => new Promise(r => { const im = new Image(); im.onload = im.onerror = () => r(); im.src = src; }));
+  await Promise.all(jobs.map(j => Promise.resolve().then(j).catch(() => null).then(tick)));
+}
+
 /* an original little waltz for the music box (3/4, A minor → C) */
 const TUNE = [[69, 1], [72, 1], [76, 1], [74, 2], [72, 1], [71, 1], [72, 1], [74, 1], [69, 3], [67, 1], [69, 1], [72, 1], [71, 2], [67, 1], [69, 3], [72, 1], [76, 1], [79, 1], [77, 2], [76, 1], [74, 1], [72, 1], [71, 1], [72, 3]];
 let musicT = 0, musicI = 0, musicOn = false;
@@ -608,6 +632,17 @@ $('driverImg').src = poseSrc('001-wave');
 (document.fonts && document.fonts.ready ? Promise.race([document.fonts.ready, new Promise(r => setTimeout(r, 1500))]) : Promise.resolve()).then(() => { if (!M) { newMachine(BUILTIN[0], 0); M.x = M.shown = M.tx; phase = 'title'; } });
 requestAnimationFrame(frame);
 window.__sm = { get phase() { return phase; }, get parts() { return parts; }, get M() { return M; }, socketX, socketY, go, sim(sec) { for (let i = 0; i < sec * 30; i++) update(1 / 30, performance.now() / 1000 + i / 30); } };
+/* 🎒 load the voices first, so every part and sentence is the Hub's voice (9 Dec 2026) */
+function allLines() {
+  const L = [];
+  const add = d => { if (!d) return; L.push(sentenceOf(d.chunks), ...d.chunks); if (d.swap) for (const o of d.swap.opts) { const c = d.chunks.slice(); c[d.swap.i] = o; L.push(o, sentenceOf(c)); } };
+  for (const d of (hub.length ? hub.concat(BUILTIN) : BUILTIN)) { add(d); add(d.answer); }
+  return L;
+}
+{ const LBL = ['Oiling the gears… ⚙️', 'Painting the parts… 🎨', 'Tightening the bolts… 🔩', 'Filling the steam… 💨', 'Almost ready! 🚂'];
+  vPreload(allLines(), ['art/workshop.webp'], (n, t) => { const f = n / t; $('loadBar').style.width = Math.round(100 * f) + '%'; $('loadTrain').style.left = (6 + 88 * f) + '%'; $('loadLbl').textContent = LBL[Math.min(LBL.length - 1, Math.floor(f * LBL.length))]; })
+    .then(() => $('start').classList.add('ready')); setTimeout(() => $('start').classList.add('ready'), 20000); }
+window.__sm.missing = async () => { await vindex(); return allLines().filter(t => !VIDX.lines[vkey(t)]); };
 }
 </script>
 </body>
