@@ -9,6 +9,7 @@ import {
   type ReactNode,
 } from "react";
 import type { GameCtx } from "./types";
+import { CuteLoader } from '../components/CuteLoader';
 
 type Game = ComponentType<{ ctx: GameCtx }>;
 const isLoadError = (e: unknown) =>
@@ -60,9 +61,7 @@ export function lazyGame(
       >
         <Suspense
           fallback={
-            <p className="u-msg" role="status">
-              Loading… <span lang="ja">よみこみ中…</span>
-            </p>
+            <CuteLoader emoji="🎮" label="Getting the game ready…" ja="ゲームを じゅんびちゅう…" />
           }
         >
           <Comp ctx={p.ctx} />

@@ -29,7 +29,7 @@ function Loading() {
   }, []);
   return (
     <div role="status" className="u-center" style={{ padding: '2.5rem 1rem', minHeight: '180px' }}>
-      <p style={{ opacity: 0.72, fontWeight: 700, margin: 0 }}>Loading… 読み込み中</p>
+      <CuteLoader emoji="🎒" label="Getting your page ready…" ja="よみこみ中…" />
       {slow && (
         <p style={{ marginTop: '0.85rem' }}>
           <button type="button" className="u-btn" onClick={() => go('')}>← Back to Home</button>
@@ -43,6 +43,7 @@ import { startTown } from './games/townskin';
 import { startAppMode } from './games/appmode';
 import { activePass, PassNoTeacher, PassPage, startPassWatch } from './lib/pass';
 import { startJuice } from './lib/juice';
+import { CuteLoader } from './components/CuteLoader';
 /* 🌆 town skins, 🎮 app mode and ✨ effects start with the app. They used to start only because the game list happened
    to load games/sentences.tsx at startup; since the games load on demand (15 Nov 2026) they start here (each runs once). */
 injectHomeStyles(); /* 🎨 every stylesheet Home relied on, in the old order (homestyles.ts). Called, not just imported: package.json says sideEffects:false, so a bare import is dropped from the build. */

@@ -24,6 +24,7 @@ import { getDiscoveryById } from './hiddenEnglishData';
 import { HiddenEnglishLab } from './HiddenEnglishLab';
 import { LivingLearningRivers } from './LivingLearningRivers';
 import './universe.css';
+import { CuteLoader } from '../components/CuteLoader';
 
 /* ⚡ Lazy-load the heavy 2D papercraft World Gateway so opening Hidden English or Curriculum Map stays fast */
 const WorldGateway = lazy(() => import('../world/WorldGateway').then((m) => ({ default: m.WorldGateway })));
@@ -268,7 +269,7 @@ export function LearningUniversePage({
          ===================================================================== */}
       {view === 'world' && (
         <div className="lu-view-body" data-testid="lu-view-world">
-          <Suspense fallback={<p role="status" className="u-center" style={{ padding: '2rem 1rem', opacity: 0.7, fontWeight: 700 }}>Opening World Gateway… 読み込み中</p>}>
+          <Suspense fallback={<CuteLoader emoji="🌏" label="Opening the World Gateway…" ja="せかいへの とびらを ひらいているよ…" />}>
             <WorldGateway universeStats={{ rivers: universe.stats.riverCount, discoveries: universe.stats.discoveryCount, units: universe.stats.unitCount, skills: universe.stats.skillCount }} />
           </Suspense>
         </div>

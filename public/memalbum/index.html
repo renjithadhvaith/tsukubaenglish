@@ -414,7 +414,7 @@ function draw(t) {
   // Sota
   const j = Math.sin(boy.jump * Math.PI) * 70, bob = Math.sin(t * 2.4) * 4, shk = Math.sin(boy.shake * 30) * boy.shake * 0.08;
   const sq = boy.jump > 0.85 ? 0.92 : 1;
-  drawImgB(IMG[boy.pose], boy.x, 716 - j + bob, 540, { r: shk, sx: 2 - sq, sy: sq, shadow: j < 5 });
+  drawImgB(IMG[boy.pose], boy.x, Math.max(716, (H - OY) / K - 4) - j + bob, 540, { r: shk, sx: 2 - sq, sy: sq, shadow: j < 5 });
   for (const c of crumbs) { cx.globalAlpha = Math.min(1, c.life * 2); cx.fillStyle = c.col; cx.beginPath(); cx.arc(c.x, c.y, c.r || 4, 0, 7); cx.fill(); } cx.globalAlpha = 1;
   if (flash > 0) { cx.setTransform(DPR, 0, 0, DPR, 0, 0); cx.fillStyle = `rgba(255,255,255,${flash * 0.35})`; cx.fillRect(0, 0, W, H); }
 }

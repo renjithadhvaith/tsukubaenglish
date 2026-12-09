@@ -327,6 +327,10 @@ let bs = 1, bx0 = 0, by0 = 0;
 function bgPlace() { bs = Math.max(W / BGW, H / BGH); bx0 = (W - BGW * bs) / 2; by0 = (H - BGH * bs) / 2; }
 const bgToD = (x, y) => [((bx0 + x * bs) - OX) / K, ((by0 + y * bs) - OY) / K];
 let PASS_Y = 470, COUNTER_Y = 555, CHEF_X = 640;
+/* 9 Dec 2026 grounding rule: on screens taller than 16:9 the photo reaches lower than the 1280×720 design area, so
+   feet at a fixed design y showed above the stools ("floating"). Customers stand on the floor in front of the counter,
+   which is below the bottom of the screen: their feet are always just under the screen edge. */
+function custFeet() { return Math.max(760, (H - OY) / K + 40); }
 function layout() { bgPlace(); PASS_Y = bgToD(0, 586)[1]; COUNTER_Y = bgToD(0, 712)[1]; CHEF_X = bgToD(760, 0)[0]; }
 
 /* ---------- flow ---------- */
@@ -467,7 +471,7 @@ function draw(t) {
   if (cust) {
     const im = IMG[cust.id], j = Math.sin(cust.jump * Math.PI) * 50, bob = cust.walk ? Math.abs(Math.sin(cust.walk)) * 14 : Math.sin(t * 2.2) * 3;
     const nom = cust.eat && cust.eat < 1.6 ? Math.sin(cust.eat * 22) * 0.05 : 0, shk = Math.sin(cust.shake * 30) * cust.shake * 0.1;
-    drawImg(im, cust.x, 760 - j - bob, cust.h * 1.35, { r: (cust.walk ? Math.sin(cust.walk) * 0.05 : 0) + shk + Math.sin((cust.bow || 0) * Math.PI) * 0.22, sx: 1 + nom, sy: 1 - nom, flip: cust.leave });
+    drawImg(im, cust.x, custFeet() - j - bob, cust.h * 1.35, { r: (cust.walk ? Math.sin(cust.walk) * 0.05 : 0) + shk + Math.sin((cust.bow || 0) * Math.PI) * 0.22, sx: 1 + nom, sy: 1 - nom, flip: cust.leave });
     // order bubble
     if ((phase === 'order' || phase === 'pay') && cust.x > 200) {
       const n = order.length, bw = 70 + n * 118, bx = cust.x + 90, by = 118;

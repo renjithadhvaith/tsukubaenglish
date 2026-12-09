@@ -85,3 +85,9 @@ this style: no clay, no drawings, no Fluent 3D. Choose the emoji a phone shows f
 Game cards, unit-card badges, buttons and titles are interface icons, not vocabulary pictures. They show a 3D
 picture in 🧊 mode when one exists ("3D icons in buttons & titles", teacher switch), otherwise their emoji. They never
 get a stand-in. Home and grade cards show the unit's picture in the chosen style (`components/unitart.tsx`).
+
+## 6. Clay characters over real photos (9 Dec 2026)
+
+**No character ever floats.** Every character stands on a floor you can see, has its feet out of frame, sits on furniture drawn in the same layer, or appears in a frame of its own (a round "wipe" window). The background photo *covers* the screen, but the characters live in a *contained* 1280×720 area, so on 4:3 and tall screens the characters' feet need `Math.max(designY, (H - OY) / K + 40)`.
+
+Test at 1280×720, 1024×768 and 1190×784. The full rules are in `docs/CLAY-ACTIVITY-CHECKLIST.md`.

@@ -50,6 +50,7 @@ import { store } from '../lib/core';
 import { say } from '../lib/speech';
 import { sfx } from '../lib/sfx';
 import './radar.css';
+import { CuteLoader } from '../components/CuteLoader';
 /* 🎭 the Chess Lesson Theatre (src/arcade/motion) is loaded only when it is opened */
 const ChessLessonTheatre = lazy(() => import('../motion/ChessLessonTheatre').then(m => ({ default: m.ChessLessonTheatre })));
 /* 🎬 My Game Cinema (src/arcade/motion/GameCinema.tsx): a finished game as an animated story — also loaded only when opened */
@@ -180,9 +181,9 @@ export default function BlunderRadar({ hooks }: { hooks: Hooks }) {
   /* ♟️ the Chess Mastery System: learn · practise · remember · prove it in games (the Head Coach's focus counts double) */
   if (screen === 'mastery') return <MasteryTab K={K} store={store} owner={owner} headCoach={(loadCoach(store, K).prog || { area: null }).area} onPoints={(n: number) => setPoints(p => p + n)} onGo={goFrom} onOpenGame={openArch} onBack={() => setScreen('home')} />;
   /* 🎭 the Chess Lesson Theatre: animated lessons + the student's own games as lessons (results go to the Mastery System) */
-  if (screen === 'theatre') return <Suspense fallback={<div className="rb-wrap"><p className="u-center">🎭 Opening the Lesson Theatre…</p></div>}><ChessLessonTheatre K={K} store={store} owner={owner} skill={theatreSkill} onPoints={(n: number) => setPoints(p => p + n)} onGo={(w: string) => { if (w === 'mastery') setScreen('mastery'); else if (w === 'cinema') toCinema(null, 'theatre'); else goFrom(w as LinkKind); }} onBack={() => { setTheatreSkill(null); setScreen('home'); }} /></Suspense>;
+  if (screen === 'theatre') return <Suspense fallback={<div className="rb-wrap"><CuteLoader emoji="🎭" label="Opening the Lesson Theatre…" ja="" /></div>}><ChessLessonTheatre K={K} store={store} owner={owner} skill={theatreSkill} onPoints={(n: number) => setPoints(p => p + n)} onGo={(w: string) => { if (w === 'mastery') setScreen('mastery'); else if (w === 'cinema') toCinema(null, 'theatre'); else goFrom(w as LinkKind); }} onBack={() => { setTheatreSkill(null); setScreen('home'); }} /></Suspense>;
   /* 🎬 My Game Cinema: one finished game as an animated story in seven chapters + 🧠 insights across games (results go to the Mastery System) */
-  if (screen === 'cinema') return <Suspense fallback={<div className="rb-wrap"><p className="u-center">🎬 Opening My Game Cinema…</p></div>}><GameCinema key={cinema.gid || 'list'} K={K} store={store} owner={owner} gid={cinema.gid} onPoints={(n: number) => setPoints(p => p + n)}
+  if (screen === 'cinema') return <Suspense fallback={<div className="rb-wrap"><CuteLoader emoji="🎬" label="Opening My Game Cinema…" ja="" /></div>}><GameCinema key={cinema.gid || 'list'} K={K} store={store} owner={owner} gid={cinema.gid} onPoints={(n: number) => setPoints(p => p + n)}
     onGo={(w: string, arg?: string) => { if (w === 'mastery') setScreen('mastery'); else if (w === 'headcoach') setScreen('headcoach'); else goFrom(w as LinkKind, arg); }}
     onOpening={(id: string) => { setOpenStart(id); setScreen(openOK || teacherMode ? 'openings' : 'unlockOpen'); }}
     onBack={() => setScreen(cinema.from === 'report' && game && result ? 'report' : cinema.from === 'headcoach' ? 'headcoach' : cinema.from === 'theatre' ? 'theatre' : 'home')} /></Suspense>;

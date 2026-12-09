@@ -35,6 +35,16 @@ I am already happy with the Clay Diner and the Memory Album. **They are the mini
 - Bad manners or bad facts for children. In the diner I had to remove animals throwing coins. In the ocean, every "X eat Y" pair must be true in real life (see the fact table).
 - Anything that copies an existing character, brand, logo, film or song.
 
+**Also read and follow `docs/CLAY-ACTIVITY-CHECKLIST.md` (added 9 Dec 2026). It covers:**
+- grounding (no floating characters);
+- testing on non-16:9 screens;
+- the picture matching the question;
+- the place fitting the activity;
+- props at true size;
+- manners and facts;
+- nothing hidden;
+- loaders.
+
 **Each activity needs one "wow" moment the class will remember:**
 - Ocean Chain: the plastic-bag twist (section 4).
 - Clock Tower: the day-to-night sky turn (section 5).

@@ -1936,3 +1936,12 @@ Renjith: "It asks What time is it?, the sentence and the clock both show 6, ✔ 
 - **🧑 My Day:** the place is shown first ("Breakfast time! Set your clock, then ✔"), pairs set their own time, then "How about you?".
 - **📺 Hana in a round "wipe" window** (bottom-right, like the reaction cameras on Japanese variety shows) instead of standing in the photo: the photo stays clean and nothing is out of proportion. A ♪ bubble shows while she talks. The "Next" card and the clay stage are gone.
 - How-to guide, teacher notes, plan, help and menu text updated to match; `__ct.pickRight()` / `pickWrong()` test hooks.
+
+## 9 Dec 2026 (21:00): scenes match the time, grounded characters, cute loaders everywhere
+- **🕰️ Clock Tower:** when Tokei stops the clock, the place and Hana's pose change *with* it, so "What time is it?" is asked over the right picture (8:00 → school gate, Hana running with her randoseru). Snack time is now at home in the kitchen (Hana eating), not in the park; breakfast (toast + miso) and the dorayaki are drawn on the kitchen table, sized against the teapot. 12:00 now says "Noon" (the label used the still-moving clock value).
+- **🍜 Clay Diner floating animals:** the photo covers the screen but characters live in the 1280×720 area, so on taller screens (iPad, Renjith's browser) customers' feet at design y 760 showed above the stools. `custFeet()` puts their feet just under the real screen edge; Sota in the Memory Album gets the same fix. Checked at 1280×720, 1024×768 and 1190×784.
+- **📋 New rule doc `docs/CLAY-ACTIVITY-CHECKLIST.md`:** grounding (four allowed ways), non-16:9 screenshots, the picture matches the question, the place fits the activity, true-size props, manners and facts, nothing hidden, loaders, and a "before you say done" list. Linked from `PICTURE-STYLE-GUIDE.md` §6 and the Antigravity prompt.
+- **🍡 Cute loaders:**
+  - `public/shared/cute-loader.js` is a bouncing clay mochi with the game's emoji riding a striped bar and themed lines ("Checking the tickets…", "Lighting the lanterns…"). It shows only if loading takes over 0.2 s, follows Phaser's loader, and gives up after 15 s.
+  - Added to clayk, claymuseum, fireflies, foodstall, kakashi, moonlight, paperboat, snowball, surf, taikotrain, txrush, ukiyoe and windowtown.
+  - React fallbacks now use `components/CuteLoader.tsx` (the same mochi): the page loader, lazy games, Mewo 3D, Dream Friend 3D, Escape 3D, the party room, Monkey Escape, Blunder Radar, the Lesson Theatre, Game Cinema, the Fun Zone card and the World Gateway.

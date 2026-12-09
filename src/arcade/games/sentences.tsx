@@ -76,6 +76,7 @@ import { RALLY_GAMES } from './quizrally3d';
 import { LW_GAMES } from './livingwords';
 import { KG_GAMES } from './keygrab';
 import { VocabularyEmoji } from '../components/vocabemoji';
+import { CuteLoader } from '../components/CuteLoader';
 
 /* ---------- small helpers ---------- */
 function shuffle<T>(a: T[]): T[] { const r = a.slice(); for (let i = r.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); const t = r[i]; r[i] = r[j]; r[j] = t; } return r; }
@@ -1375,7 +1376,7 @@ export function PinTail({ ctx }: { ctx: GameCtx }) {
       <div className="sg-bids">{Array.from({ length: teams }, (_, t) => <div key={t} className={'sg-bid' + (t === turn ? ' sg-on' : '')} style={{ borderColor: TEAM_COL[t] }}><b style={{ color: TEAM_COL[t] }}>{TEAM_NM[t]}</b><span className="sg-bidv">{scores[t]}</span></div>)}</div>
       <p className="u-center u-q">{phase === 'ready' ? `${TEAM_NM[turn]} team: choose your mover!` : phase === 'spin' ? '🌀 Spin around 3 times…' : phase === 'move' ? `${TEAM_NM[turn]} team: guide the tail to the cat!` : last}</p>
       <div className="u-row"><span className="sg-viewsw"><button className={view3d ? 'on' : ''} onClick={() => set3d(true)}>🧊 3D room</button><button className={!view3d ? 'on' : ''} onClick={() => set3d(false)}>🟪 2D board</button></span></div>
-      {view3d && <Suspense fallback={<div className="pt3-host"><div className="pt3-load">🐈‍⬛ Building the party room…</div></div>}>
+      {view3d && <Suspense fallback={<div className="pt3-host"><CuteLoader emoji="🎉" label="Building the party room…" ja="パーティーの へやを つくっているよ…" small /></div>}>
         <PinTail3DLazy G={G} me={me} target={target} pumpkins={pumpkins} phase={phase} blind={blind} round={round} bumpKey={bumpKey} hit={hit} dist={Math.abs(me.r - target.r) + Math.abs(me.c - target.c)} onFail={() => set3d(false)} />
         {(phase === 'ready' || phase === 'spin' || phase === 'pinned') && <p className="pt3-bubble" key={phase + round}>🐈‍⬛ {phase === 'pinned' ? 'Meow! I am happy.' : 'I lost my tail.'}</p>}
       </Suspense>}

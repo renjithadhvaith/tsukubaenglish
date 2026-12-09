@@ -33,7 +33,8 @@ import { VocabularyEmoji } from '../components/vocabemoji';
 import { KnobsButton } from '../components/knobs'; /* v31: 🎛️ voice and other knobs in the Fun Zone too (teacher) */
 import { LilyLeap, HOPS } from './lilyleap'; /* v2 Lily Leap */
 const MonkeyEscapeLazyFZ = lazy(() => import('./monkeyescape').then(m => ({ default: m.MonkeyEscapeFZ })));
-function MonkeyFZ({ hooks }: { hooks: Hooks }) { return <Suspense fallback={<p className="u-center">🌴 Loading Monkey Escape…</p>}><MonkeyEscapeLazyFZ hooks={hooks} /></Suspense>; }
+import { CuteLoader } from '../components/CuteLoader';
+function MonkeyFZ({ hooks }: { hooks: Hooks }) { return <Suspense fallback={<CuteLoader emoji="🐒" label="Loading Monkey Escape…" ja="ジャングルを じゅんびちゅう…" />}><MonkeyEscapeLazyFZ hooks={hooks} /></Suspense>; }
 /* 🛡️ Blunder Radar (Nov 2026): JHS chess trainer, loaded only when opened (its chess engine stays out of the main bundle) */
 const BlunderRadarLazy = lazy(() => import('./BlunderRadar'));
 /* 🪟 Window Town (Dec 2026): a snowy Tsukuba street made in Google Flow. Each paper window shows a moving shadow:
@@ -170,7 +171,7 @@ function SurfFZ({ sents = [] }: { sents?: string[] }) {
   const key = sents.join("\n"); const hash = useMemo(() => hashFor(surfData(key ? key.split("\n") : [])), [key]);
   return <FramedGame title="Sound Wave Surf" dir="surf" bg="#2a1d3d" emoji="🌊" hash={hash} />;
 }
-function BlunderRadarFZ({ hooks }: { hooks: Hooks }) { return <Suspense fallback={<p className="u-center">📡 Loading Blunder Radar…</p>}><BlunderRadarLazy hooks={hooks} /></Suspense>; }
+function BlunderRadarFZ({ hooks }: { hooks: Hooks }) { return <Suspense fallback={<CuteLoader emoji="♟️" label="Loading Blunder Radar…" ja="チェスばんを じゅんびちゅう…" />}><BlunderRadarLazy hooks={hooks} /></Suspense>; }
 
 function shuffle<T>(a: T[]): T[] { const r = a.slice(); for (let i = r.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); const t = r[i]; r[i] = r[j]; r[j] = t; } return r; }
 const rand = <T,>(a: T[]): T => a[Math.floor(Math.random() * a.length)];

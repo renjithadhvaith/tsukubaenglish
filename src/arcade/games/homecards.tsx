@@ -9,6 +9,7 @@ import { universeVisible } from '../lib/universeVis';
 import { useStudentPreview } from '../lib/view';
 
 import { FZ_GRADES, FUN_GAME_COUNT } from './fzinfo';
+import { CuteLoader } from '../components/CuteLoader';
 export { FZ_GRADES, FUN_GAME_COUNT };
 
 const loadFZ = () => import('./funzone');
@@ -35,7 +36,7 @@ export function requestFunZone(game?: string): void {
 export function FunZonePage({ game = null }: { game?: string | null }) {
   const L = useLocks(); const grades = funZoneGrades(L);
   if (L.ready && !grades.length) return <div className="fz-card"><div><b>🎮 Fun Zone</b><p className="u-small">Opens when your teacher opens a grade. <span lang="ja">先生が学年を開けると遊べるよ。</span></p></div><button className="u-btn" onClick={() => go('')}>🏠 Home</button></div>;
-  return <Suspense fallback={<div className="fz-card"><b>🎮 Fun Zone</b><span className="u-small">Loading…</span></div>}><FunZone key={game || 'list'} startOpen startGame={game} onClose={() => go('')} onGame={id => go(id ? 'funzone/' + encodeURIComponent(id) : 'funzone')} /></Suspense>;
+  return <Suspense fallback={<div className="fz-card"><CuteLoader emoji="🎮" label="Opening the Fun Zone…" ja="よみこみ中…" small /></div>}><FunZone key={game || 'list'} startOpen startGame={game} onClose={() => go('')} onGame={id => go(id ? 'funzone/' + encodeURIComponent(id) : 'funzone')} /></Suspense>;
 }
 
 /** 🎮 the Fun Zone card on Home */

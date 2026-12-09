@@ -136,4 +136,15 @@ describe('phase 10: Clay Ocean Chain (G6) + Clay Clock Tower Day (G4)', () => {
     expect(ct).toContain('round "wipe" window'); // Hana reacts in a round window, not inside the photo
     expect(ct).not.toContain("drawSprite(IMG['hana-' + hanaPose], 760, 646 - hj, 370"); // old oversized Hana
   });
+
+  it('9 Dec: grounded characters, matching scenes, and a cute loader on every stand-alone game', () => {
+    const cd = readFileSync(pub('/claydiner/index.html'), 'utf8');
+    expect(cd).toContain('custFeet()'); // diner customers' feet are under the real screen edge
+    const ct = readFileSync(pub('/clocktower/index.html'), 'utf8');
+    expect(ct).toMatch(/await spinTo\(targetMinutes\);\s*\/\/[^\n]*\n\s*setBg\(st\.bg\); hanaPose = st\.hana;/); // the place changes with the clock
+    expect(ct).toContain("{ id: 'snack',     bg: 'kitchen'"); // snack time at home, not in the park
+    expect(existsSync(pub('/shared/cute-loader.js'))).toBe(true);
+    for (const id of ['clayk', 'claymuseum', 'fireflies', 'foodstall', 'kakashi', 'moonlight', 'paperboat', 'snowball', 'surf', 'taikotrain', 'txrush', 'ukiyoe', 'windowtown'])
+      expect(readFileSync(pub(`/${id}/index.html`), 'utf8'), id).toContain('../shared/cute-loader.js');
+  });
 });

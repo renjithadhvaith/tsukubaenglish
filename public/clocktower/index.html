@@ -410,7 +410,7 @@ const ALL_STOPS = [
   { id: 'school',    bg: 'gate',      hana: 'run',   prop: 'randoseru', oclock: 8 * 60,  half: 8 * 60 + 30,  phrase: 'It’s time to go!',     ja: 'がっこうへ いく じかん！', shortJa: 'がっこう' },
   { id: 'study',     bg: 'classroom', hana: 'study', prop: 'pencil',    oclock: 9 * 60,  half: 9 * 60 + 30,  phrase: 'It’s study time!',     ja: 'べんきょうの じかん！', shortJa: 'べんきょう' },
   { id: 'lunch',     bg: 'lunch',     hana: 'eat',   prop: 'lunchtray', oclock: 12 * 60, half: 12 * 60 + 30, phrase: 'It’s lunch time!',     ja: 'きゅうしょくの じかん！', shortJa: 'きゅうしょく' },
-  { id: 'snack',     bg: 'park',      hana: 'wave',  prop: 'snack',     oclock: 15 * 60, half: 15 * 60 + 30, phrase: 'It’s snack time!',     ja: 'おやつの じかん！', shortJa: 'おやつ' },
+  { id: 'snack',     bg: 'kitchen',   hana: 'eat',   prop: 'snack',     oclock: 15 * 60, half: 15 * 60 + 30, phrase: 'It’s snack time!',     ja: 'おやつの じかん！', shortJa: 'おやつ' },
   { id: 'homework',  bg: 'living',    hana: 'study', prop: 'pencil',    oclock: 17 * 60, half: 17 * 60 + 30, phrase: 'It’s homework time!',  ja: 'しゅくだいの じかん！', shortJa: 'しゅくだい' },
   { id: 'bath',      bg: 'bath',      hana: 'yawn',  prop: 'duck',      oclock: 19 * 60, half: 19 * 60 + 30, phrase: 'It’s bath time!',      ja: 'おふろの じかん！', shortJa: 'おふろ' },
   { id: 'bedtime',   bg: 'bedroom',   hana: 'sleep', prop: 'pillow',    oclock: 21 * 60, half: 21 * 60 + 30, phrase: 'It’s bedtime!',        ja: 'ねる じかん！', shortJa: 'ねる じかん' },
@@ -420,7 +420,7 @@ const ALL_STOPS = [
 const IMG = {};
 const ALL_IMGS = [];
 function regImg(k, path) { ALL_IMGS.push(path); const im = new Image(); im.src = path; IMG[k] = im; }
-['kitchen', 'gate', 'classroom', 'lunch', 'park', 'living', 'bath', 'bedroom'].forEach(k => regImg('bg-' + k, 'art/' + k + '.webp'));
+['kitchen', 'gate', 'classroom', 'lunch', 'living', 'bath', 'bedroom'].forEach(k => regImg('bg-' + k, 'art/' + k + '.webp'));
 ['wave', 'eat', 'run', 'study', 'yawn', 'sleep'].forEach(k => regImg('hana-' + k, 'art/hana-' + k + '.webp'));
 ['sit', 'point', 'happy'].forEach(k => regImg('tokei-' + k, 'art/tokei-' + k + '.webp'));
 ['sun', 'moon', 'cloud'].forEach(k => regImg('sky-' + k, 'art/sky-' + k + '.webp'));
@@ -558,7 +558,7 @@ async function askStop() {
     { const w = st.phrase.replace(/^It’s /, '').replace(/!$/, ''); setTask(`${w[0].toUpperCase() + w.slice(1)}! Set your clock, then ✔`, `あなたの ${st.shortJa}は なんじ？ とけいを あわせて ✔`); }
     await speak('What time is it?', 0.9);
   } else if (cfg.mode === 'listen') {
-    hanaPose = 'wave'; tokeiPose = 'point'; hanaJump = 0.6;
+    setBg(st.bg); hanaPose = st.hana; propKey = st.prop; tokeiPose = 'point'; hanaJump = 0.6;
     clockButtons(true);
     setTask('👂 Listen to Hana. Set the clock, then ✔', 'ハナの えいごを きいて、とけいを あわせよう！');
     await speak(spokenTime(targetMinutes), 0.86);
@@ -567,6 +567,9 @@ async function askStop() {
     tokeiPose = 'point'; tokeiJump = 0.7;
     setTask('Look at the clock! 👀', 'トケイが とけいを うごかすよ。見てね！');
     await spinTo(targetMinutes);
+    // 9 Dec 2026: the place and Hana change WITH the clock, so the picture always matches the time being asked
+    setBg(st.bg); hanaPose = st.hana; propKey = st.prop; hanaJump = 1;
+    await sleepMs(500);
     setTask('What time is it?', 'いま なんじ？ みんなで 英語で 言ってから えらぼう！');
     await speak('What time is it?', 0.9);
     showAnswers(targetMinutes);
@@ -865,6 +868,15 @@ function drawRightWorld(t, sky) {
   // Time-of-day colour over the photo (warm morning, golden evening, blue night)
   cx.fillStyle = sky.grade; cx.fillRect(rx, 0, rw, DH);
 
+  // Food on the kitchen table, so breakfast and snack time look different (sized against the teapot)
+  const TABLE = { breakfast: [705, 566, 90], snack: [775, 560, 78] };
+  const tp = bgNow === 'kitchen' && propKey && TABLE[propKey];
+  if (tp && IMG['prop-' + propKey] && IMG['prop-' + propKey].naturalWidth) {
+    cx.globalAlpha = bgOld ? bgFade : 1;
+    cx.fillStyle = 'rgba(40,22,10,0.28)'; cx.beginPath(); cx.ellipse(tp[0], tp[1] - 4, tp[2] * 0.9, 10, 0, 0, 7); cx.fill();
+    drawSprite(IMG['prop-' + propKey], tp[0], tp[1], tp[2], { shadow: false, ph: 2 });
+    cx.globalAlpha = 1;
+  }
   // 📺 Hana in a round "wipe" window, like the reaction cameras on Japanese variety shows
   const wr = 112, wx = rx + rw - wr - 34, wy = DH - wr - 92;
   const pop = 1 + Math.sin(hanaJump * Math.PI) * 0.07;
@@ -899,14 +911,14 @@ function drawRightWorld(t, sky) {
   cx.restore();
 
   // AM/PM Part-of-Day + Digital Time Dial Pill drawn on top so it stays bright & readable at night!
-  const pod = partOfDay(displayMinutes);
+  const pod = partOfDay(Math.round(displayMinutes));
   cx.fillStyle = 'rgba(245,236,216,0.95)';
   cx.shadowColor = 'rgba(20,10,4,0.28)'; cx.shadowBlur = 12; cx.shadowOffsetY = 4;
-  cx.font = '700 22px Fredoka, sans-serif'; const pillW = Math.max(248, cx.measureText(`${pod.icon} ${pod.en} · ${digitalTime(displayMinutes)}`).width + 44);
+  cx.font = '700 22px Fredoka, sans-serif'; const pillW = Math.max(248, cx.measureText(`${pod.icon} ${pod.en} · ${digitalTime(Math.round(displayMinutes))}`).width + 44);
   roundRectPath(cx, rx + 20, 114, pillW, 56, 22); cx.fill();
   cx.shadowColor = 'transparent';
   cx.fillStyle = '#3d2417'; cx.font = '700 22px Fredoka, sans-serif'; cx.textAlign = 'left'; cx.textBaseline = 'middle';
-  cx.fillText(`${pod.icon} ${pod.en} · ${digitalTime(displayMinutes)}`, rx + 34, 134);
+  cx.fillText(`${pod.icon} ${pod.en} · ${digitalTime(Math.round(displayMinutes))}`, rx + 34, 134);
   cx.fillStyle = '#735542'; cx.font = '700 13px "Zen Maru Gothic", sans-serif';
   cx.fillText(pod.ja, rx + 64, 156);
   cx.restore();
