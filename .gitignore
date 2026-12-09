@@ -45,3 +45,6 @@ scripts/voice-onnx/*.bin
 scripts/voice-onnx/voicepack_maker.py
 scripts/voice-onnx/sherpa-onnx-whisper-*/
 scripts/voice-onnx/__pycache__/
+
+# nano-banana-parallax working files (raw 4K renders)
+work/
