@@ -17,12 +17,12 @@ describe('Arena rules', () => {
   it('streak damage 100 → 150 → 220', () => { expect([1, 2, 3, 4].map(damageFor)).toEqual([100, 150, 220, 220]); });
   it('questions have 4 different choices including the answer', () => {
     for (let k = 0; k < 30; k++) {
-      const q = makeQuestion(it6, 'pic2word', it6[k % 6]);
-      expect(q.choices).toHaveLength(4); expect(new Set(q.choices.map(c => c.w)).size).toBe(4); expect(q.choices[q.answer]).toBe(it6[k % 6]);
+      const q = makeQuestion(it6, 'pic2word', requiredAt(it6, k % 6));
+      expect(q.choices).toHaveLength(4); expect(new Set(q.choices.map(c => c.w)).size).toBe(4); expect(q.choices[q.answer]).toBe(requiredAt(it6, k % 6));
     }
-    expect(makeQuestion(it6, 'ja2en', it6[0]).prompt).toEqual({ kind: 'ja', text: 'ねこ' });
-    const two = makeQuestion(it6, 'pic2word', it6[2], Math.random, undefined, 2);
-    expect(two.choices).toHaveLength(2); expect(two.choices[two.answer]).toBe(it6[2]);
+    expect(makeQuestion(it6, 'ja2en', requiredAt(it6, 0)).prompt).toEqual({ kind: 'ja', text: 'ねこ' });
+    const two = makeQuestion(it6, 'pic2word', requiredAt(it6, 2), Math.random, undefined, 2);
+    expect(two.choices).toHaveLength(2); expect(two.choices[two.answer]).toBe(requiredAt(it6, 2));
   });
   it('gap mode only when the unit has sentences with its words', () => {
     expect(availableModes(it6, [])).not.toContain('gap');
@@ -48,7 +48,7 @@ describe('Arena rules', () => {
     expect(onSpecial(s.me, s.them).dmg).toBe(0);
   });
   it('computer accuracy and keys', () => {
-    const q = makeQuestion(it6, 'listen', it6[0]);
+    const q = makeQuestion(it6, 'listen', requiredAt(it6, 0));
     expect(cpuPlan('hard', q, seq(0.5, 0.1)).pick).toBe(q.answer);
     expect(cpuPlan('easy', q, seq(0.5, 0.95, 0)).pick).not.toBe(q.answer);
     expect(keyToAction('A')).toEqual({ side: 0, choice: 0 }); expect(keyToAction(';')).toEqual({ side: 1, choice: 3 });
