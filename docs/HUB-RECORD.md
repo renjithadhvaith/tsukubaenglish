@@ -1884,3 +1884,19 @@ Google Flow project "Dec 09 - 12:44" (renbol2025; Nano Banana 3 for the first 21
   (the app's database), so the Teacher panel can make passes now. The long SQL prompt no longer runs off the card.
 - **Jug:** 🫗 is a pouring glass. The home page word card now shows our own clay jug (`public/vocab/obj-jug.svg`,
   `MCSet.img`). Not added to the vocab registry, because “jug” is not a unit word.
+
+## 9 Dec 2026 (evening, 2): Diner manners, solid clay mouths, voices load first
+- **Clay Diner paying:** no more coins flying through the air. The customer bows, says “Here you are.” and places coins
+  one by one on a little wooden tray on the counter; the chef bows: “Thank you very much!”; then “Itadakimasu!”,
+  “It’s delicious!”, a bow and “Thank you. Goodbye!”. All scene steps now wait for each line to finish.
+- **See-through mouths:** the green-screen cutter took the dark, green-tinted inside of open mouths (and some shading) as
+  background. Characters (chef, rabbit, fox, panda, Sota ×3) were re-cut: enclosed holes up to 3,000 px are filled back
+  from the original photo (green removed), and half-transparent pixels inside the body are made solid.
+- **Kokoro voice from the first word:** both pages now load every voice pack they need, plus all pictures, before
+  ▶ starts (`vPreload`); the start card shows a loader — the chef hopping over a noodle progress bar (“Boiling the
+  ramen… 🍜”) and Sota over a film strip whose six photos develop one by one (“Developing the photos… 🎞️”). 20 s safety
+  timeout. `speak()` now returns a promise that ends when the clip ends; the album says each line separately (before, the
+  joined page text was not a recorded line, so the tablet voice read it) and 🎤 Play my speech waits for each line (before,
+  lines were cut by the next one). With the voice off, the same pacing is kept. `__cd.missing()` / `__ma.missing()` list
+  lines without a clip: both are empty.
+- New clip: “Thank you. Goodbye!” (pack clay56b).

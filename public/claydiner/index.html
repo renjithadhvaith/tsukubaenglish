@@ -54,6 +54,13 @@ button{font:inherit;color:inherit;border:0;cursor:pointer}
 .pick.no{animation:shake .4s} @keyframes shake{25%{transform:translateX(-8px)}75%{transform:translateX(8px)}}
 #rot{position:fixed;inset:auto 0 0 0;z-index:30;text-align:center;padding:8px;font-size:14px;color:#fff;background:rgba(30,20,12,.7)}
 @media (orientation:landscape),(min-width:700px){#rot{display:none}}
+/* 🎒 loading: voices + pictures are fetched before play, so every line is the Kokoro voice from the first word */
+.load{display:flex;flex-direction:column;align-items:center;gap:8px;margin:14px 0 4px}
+.load img{height:120px;animation:hop .7s ease-in-out infinite alternate;filter:drop-shadow(0 8px 6px rgba(0,0,0,.25))}
+@keyframes hop{from{transform:translateY(0) rotate(-4deg)}to{transform:translateY(-16px) rotate(4deg) scaleY(1.03)}}
+.load .lbl{font-weight:700;font-size:16px;color:#6b4a35;min-height:1.3em}
+.ready .load{display:none}
+.row.wait{display:none}.ready .row.wait{display:flex}
 
 /* the clay menu board hangs on the right; dishes on clay plates with price tags */
 #menu{position:fixed;z-index:6;display:grid;grid-template-columns:1fr 1fr;gap:calc(var(--k,1) * 8px);padding:calc(var(--k,1) * 12px);border-radius:26px 22px 28px 20px;background:rgba(74,47,34,.88);box-shadow:inset 0 3px 10px rgba(0,0,0,.4),0 10px 24px rgba(0,0,0,.4);pointer-events:auto}
@@ -71,6 +78,9 @@ button{font:inherit;color:inherit;border:0;cursor:pointer}
 #mine{position:fixed;z-index:7;pointer-events:auto;display:flex;gap:10px;align-items:center}
 #mine .total{padding:8px 16px;font-weight:700;font-size:calc(var(--k,1) * 24px)}
 #mine .total.over{color:#b3261e}
+.noodle{position:relative;width:min(380px,70vw);height:26px;border-radius:999px;background:#e9dcc2;box-shadow:inset 0 3px 6px rgba(80,50,30,.25);overflow:hidden}
+.noodle i{position:absolute;inset:0 auto 0 0;width:0;border-radius:999px;background:repeating-linear-gradient(90deg,#f3cf6b 0 14px,#e9bb48 14px 18px);transition:width .3s;box-shadow:inset 0 -3px 0 rgba(150,100,20,.3)}
+.noodle span{position:absolute;right:6px;top:50%;transform:translateY(-50%);font-size:18px}
 </style>
 </head>
 <body>
@@ -95,7 +105,8 @@ button{font:inherit;color:inherit;border:0;cursor:pointer}
       <div><b>🍜</b>Tap the food on the menu</div>
       <div><b>💴</b>“How much is it?” “It’s 630 yen.”</div>
     </div>
-    <div class="row"><button class="big" id="btnStart">▶ Open the diner</button><button class="big alt" id="btnMine">🧾 My order (1,000 yen)</button></div>
+    <div class="load" id="load"><img src="art/chef.webp" alt=""><div class="noodle"><i id="loadBar"></i><span>🍜</span></div><div class="lbl" id="loadLbl">The chef is warming up the kitchen…</div></div>
+    <div class="row wait"><button class="big" id="btnStart">▶ Open the diner</button><button class="big alt" id="btnMine">🧾 My order (1,000 yen)</button></div>
   </div>
 </div>
 <div class="ov hide" id="end">
@@ -127,7 +138,7 @@ const store = { get(k, d) { try { const v = localStorage.getItem('claydiner.' + 
 const cfg = { mode: store.get('mode', 'say'), n: store.get('n', 5), voice: store.get('voice', 'on'), music: store.get('music', 'on') };
 /* ---------- sound: soft clay noises + a music box ---------- */
 let AC = null, master = null;
-function audio() { if (AC) return AC; try { AC = new (window.AudioContext || window.webkitAudioContext)(); master = AC.createGain(); master.gain.value = 0.8; master.connect(AC.destination); } catch (e) { AC = null; } return AC; }
+function audio() { if (AC) { if (AC.state === 'suspended') try { AC.resume(); } catch (e) {} return AC; } try { AC = new (window.AudioContext || window.webkitAudioContext)(); master = AC.createGain(); master.gain.value = 0.8; master.connect(AC.destination); } catch (e) { AC = null; } return AC; }
 function tone(f, t0, dur, type = 'sine', g = 0.2, f2) { if (!AC) return; const o = AC.createOscillator(), v = AC.createGain(); o.type = type; o.frequency.setValueAtTime(f, t0); if (f2) o.frequency.exponentialRampToValueAtTime(f2, t0 + dur); v.gain.setValueAtTime(0.0001, t0); v.gain.exponentialRampToValueAtTime(g, t0 + 0.01); v.gain.exponentialRampToValueAtTime(0.0001, t0 + dur); o.connect(v); v.connect(master); o.start(t0); o.stop(t0 + dur + 0.05); }
 function noise(t0, dur, g = 0.15, freq = 900, q = 1) { if (!AC) return; const len = Math.max(1, Math.floor(AC.sampleRate * dur)), b = AC.createBuffer(1, len, AC.sampleRate), d = b.getChannelData(0); for (let i = 0; i < len; i++) d[i] = (Math.random() * 2 - 1) * Math.pow(1 - i / len, 2); const s = AC.createBufferSource(); s.buffer = b; const f = AC.createBiquadFilter(); f.type = 'bandpass'; f.frequency.value = freq; f.Q.value = q; const v = AC.createGain(); v.gain.value = g; s.connect(f); f.connect(v); v.connect(master); s.start(t0); }
 const sfx = {
@@ -141,7 +152,9 @@ const sfx = {
   giggle() { if (!AC) return; const t = AC.currentTime; [0, 0.11, 0.2, 0.28].forEach((d, i) => tone(620 + i * 70, t + d, 0.09, 'sine', 0.12, 520 + i * 60)); },
   cheer() { if (!AC) return; const t = AC.currentTime; [523, 659, 784, 1047].forEach((f, i) => tone(f, t + i * 0.09, 0.5, 'triangle', 0.1)); }
 };
-const speak = (text, rate = 0.85) => { if (cfg.voice !== 'on') return; audio(); hubSay(text, rate); };
+/* speak() returns a promise that settles when the line has finished, so lines can be played one after another */
+const speak = (text, rate = 0.85) => { if (cfg.voice !== 'on') return new Promise(r => setTimeout(r, 500 + String(text).length * 45)); /* voice off: same pacing */ audio(); return hubSay(text, rate); };
+async function sayAll(lines, gap = 260) { for (const l of lines) { await speak(l, 0.9); await new Promise(r => setTimeout(r, gap)); } }
 
 /* ---------- the Learning Hub's American voice (Kokoro af_heart) from ../voice/, same key and padding as the Hub's player; tablet voice for anything missing ---------- */
 const VBASE = '../voice/'; let VIDX = null, vip = null, VTRIMS = {}; const VPACKS = new Map(); let vtok = 0, vsrc = null;
@@ -149,19 +162,28 @@ const vkey = t => { t = String(t || '').trim(); if (/^[A-Za-z][.!]?$/.test(t)) r
 function vindex() { if (!vip) { vip = fetch(VBASE + 'index.json', { cache: 'no-cache' }).then(r => r.ok ? r.json() : null).then(j => (VIDX = j && j.lines ? j : null)).catch(() => null); fetch(VBASE + 'trims.json', { cache: 'no-cache' }).then(r => r.ok ? r.json() : null).then(t => { if (t && t.trims) VTRIMS = t.trims; }).catch(() => null); } return vip; }
 vindex();
 function vpack(i) { if (!VPACKS.has(i)) VPACKS.set(i, fetch(VBASE + VIDX.packs[i]).then(r => r.arrayBuffer()).then(b => new Promise((ok, no) => audio().decodeAudioData(b, ok, no))).catch(() => null)); return VPACKS.get(i); }
-function tabletSay(text, rate) { try { const u = new SpeechSynthesisUtterance(text); u.lang = 'en-US'; u.rate = rate; const v = speechSynthesis.getVoices().find(v => /en-US/i.test(v.lang)); if (v) u.voice = v; speechSynthesis.cancel(); speechSynthesis.speak(u); } catch (e) {} }
+function tabletSay(text, rate) { return new Promise(done => { try { const u = new SpeechSynthesisUtterance(text); u.lang = 'en-US'; u.rate = rate; const v = speechSynthesis.getVoices().find(v => /en-US/i.test(v.lang)); if (v) u.voice = v; u.onend = u.onerror = () => done(); speechSynthesis.cancel(); speechSynthesis.speak(u); setTimeout(done, 1500 + text.length * 90); } catch (e) { done(); } }); }
 async function hubSay(text, rate) {
   const my = ++vtok; try { vsrc && vsrc.stop(); } catch (e) {} vsrc = null; try { speechSynthesis.cancel(); } catch (e) {}
   await vindex(); const L = VIDX && VIDX.lines[vkey(text)];
   if (L && audio()) {
-    const buf = await Promise.race([vpack(L[0]), new Promise(r => setTimeout(() => r(null), 4000))]); if (my !== vtok) return;
-    if (buf) { const src = AC.createBufferSource(), g = AC.createGain(); src.buffer = buf; src.connect(g); g.connect(master); vsrc = src;
+    /* packs are decoded before play starts (vPreload), so the wait here is normally zero; 12 s is the safety net */
+    const buf = await Promise.race([vpack(L[0]), new Promise(r => setTimeout(() => r(null), 12000))]); if (my !== vtok) return;
+    if (buf) return new Promise(done => { const src = AC.createBufferSource(), g = AC.createGain(); src.buffer = buf; src.connect(g); g.connect(master); vsrc = src; src.onended = () => done();
       const tr = VTRIMS[vkey(text)], cut = tr && tr[0] === L[0] && tr[1] === L[1] ? tr[2] : 0;
       if (cut) { const t0 = AC.currentTime + 0.08; g.gain.setValueAtTime(0, t0); g.gain.linearRampToValueAtTime(1.15, t0 + 0.008); src.start(t0, (L[1] + cut) / 1000, (L[2] - cut + 200) / 1000); }
       else { g.gain.value = 1.15; src.start(0, Math.max(0, (L[1] - 80) / 1000), (L[2] + 200) / 1000); }
-      return; }
+      setTimeout(done, L[2] + 1500); });
   }
-  if (my === vtok) tabletSay(text, rate);
+  if (my === vtok) return tabletSay(text, rate);
+}
+/* 🎒 load every voice pack a game needs (and its pictures) before play starts; prog(done, total) for the loading bar */
+async function vPreload(texts, imgs, prog) {
+  await vindex(); const packs = new Set(); if (VIDX) for (const t of texts) { const L = VIDX.lines[vkey(t)]; if (L) packs.add(L[0]); }
+  const jobs = []; let n = 0; const tick = () => prog && prog(++n, jobs.length);
+  for (const i of packs) jobs.push(() => vpack(i));
+  for (const src of imgs) jobs.push(() => new Promise(r => { const im = new Image(); im.onload = im.onerror = () => r(); im.src = src; }));
+  await Promise.all(jobs.map(j => Promise.resolve().then(j).catch(() => null).then(tick)));
 }
 
 /* a bright café bossa for the diner (F major), marimba + soft bass + brushes */
@@ -277,9 +299,18 @@ const orderLine = ids => 'I’d like ' + list(ids.map(i => F[i].en)) + ', please
 const cap = s => s[0].toUpperCase() + s.slice(1);
 const $ = id => document.getElementById(id);
 
+/* every line this page can say (for the voice preload) */
+function allLines() {
+  const L = ['Hello! What would you like?', 'What would you like?', 'Here you are.', 'How much is it?', 'I have it already.', 'Sorry, no thank you.', 'Hmm. Let’s add it again.', 'Thank you very much!', 'Itadakimasu!', 'It’s delicious!', 'Thank you. Goodbye!', 'Great job, chef!', 'That’s enough!'];
+  const mains = FOOD.filter(f => f.kind === 'main'), drinks = FOOD.filter(f => f.kind === 'drink'), des = FOOD.filter(f => f.kind === 'dessert'), prices = new Set();
+  for (const m of mains) for (const d of drinks) { L.push(orderLine([m.id, d.id])); prices.add(m.yen + d.yen); for (const s of des) { L.push(orderLine([m.id, d.id, s.id])); prices.add(m.yen + d.yen + s.yen); } }
+  for (const p of [...prices]) for (const d of [-200, -150, -100, -50, 0, 50, 100, 150, 200]) if (p + d > 0) L.push('It’s ' + yen(p + d) + '.');
+  for (const f of FOOD) L.push(cap(f.name) + ', please.');
+  return L;
+}
 /* ---------- state ---------- */
-let phase = 'title', cust = null, order = [], served = [], plates = [], crumbs = [], coins = [], idx = 0, done = 0, total = 0, t0 = 0, mine = [];
-const chef = { bounce: 0, shake: 0, lean: 0 };
+let tray = null, phase = 'title', cust = null, order = [], served = [], plates = [], crumbs = [], coins = [], idx = 0, done = 0, total = 0, t0 = 0, mine = [];
+const chef = { bounce: 0, shake: 0, lean: 0, bow: 0 };
 function setTask(en, ja) { $('taskEn').textContent = en; $('taskJa').textContent = ja; const t = $('task'); t.classList.remove('pop'); void t.offsetWidth; t.classList.add('pop'); }
 function score() { $('scoreN').textContent = done; $('scoreT').textContent = phase === 'mine' ? '🧾' : cfg.n; }
 function shuffle(a) { a = a.slice(); for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; }
@@ -307,7 +338,7 @@ function nextCustomer() {
   const c = CUST[idx % CUST.length]; cust = { ...c, x: -260, tx: 250, jump: 0, shake: 0, eat: 0, leave: false };
   order = makeOrder(); served = []; plates = []; phase = 'walk'; total = order.reduce((s, i) => s + F[i].yen, 0); markMenu();
   setTask('Here comes ' + c.name + '!', 'お客さんが 来たよ！'); sfx.putt(AC ? AC.currentTime : 0);
-  setTimeout(() => { if (phase !== 'walk') return; chef.bounce = 1; speak('Hello! What would you like?'); setTimeout(askOrder, 1900); }, 1300);
+  setTimeout(async () => { if (phase !== 'walk') return; chef.bounce = 1; await speak('Hello! What would you like?'); askOrder(); }, 1300);
 }
 function askOrder() {
   phase = 'order'; t0 = 0;
@@ -340,13 +371,22 @@ function askPrice() {
   box.classList.remove('hide');
 }
 function paid() {
-  phase = 'eat'; $('pay').classList.add('hide'); speak('It’s ' + yen(total) + '.'); setTask('“It’s ' + yen(total) + '.”', total + '円 です。');
-  setTimeout(() => { sfx.giggle(); for (let k = 0; k < 8; k++) coins.push({ x: cust.x + 80, y: 430, vx: 160 + Math.random() * 160, vy: -260 - Math.random() * 160, life: 1.3 }); }, 900);
-  setTimeout(() => { speak('Thank you! Itadakimasu!'); cust.jump = 1; }, 2000);
-  setTimeout(() => { cust.eat = 1; sfx.squish(); }, 3600);
-  setTimeout(() => { speak('It’s delicious!'); cust.jump = 1; setTask('“It’s delicious!”', 'とても おいしい！'); }, 5200);
-  setTimeout(() => { cust.leave = true; cust.tx = -320; done++; score(); }, 7000);
-  setTimeout(() => { idx++; if (done >= cfg.n) finale(); else nextCustomer(); }, 8400);
+  phase = 'eat'; $('pay').classList.add('hide'); setTask('“It’s ' + yen(total) + '.”', total + '円 です。');
+  (async () => {
+    await speak('It’s ' + yen(total) + '.');
+    /* polite paying: the customer bows and puts the money on the little tray; the chef bows back */
+    cust.bow = 1; tray = { x: cust.x + 170, n: 0, want: Math.min(6, 2 + Math.floor(total / 300)) }; setTask('“Here you are.”', 'お金を トレーに おいて、どうぞ。');
+    await speak('Here you are.');
+    for (let i = 0; i < tray.want; i++) { coins.push({ x: tray.x + (i % 2 ? 6 : -6), y: COUNTER_Y - 70, ty: COUNTER_Y - 14 - i * 7, vy: 0, done: false }); sfx.putt(AC ? AC.currentTime : 0); await new Promise(r => setTimeout(r, 160)); }
+    await new Promise(r => setTimeout(r, 400)); chef.bow = 1; setTask('“Thank you very much!”', 'ありがとうございます！');
+    await speak('Thank you very much!'); coins = []; tray = null;
+    cust.jump = 1; await speak('Itadakimasu!');
+    cust.eat = 1; sfx.squish(); await new Promise(r => setTimeout(r, 1700));
+    cust.jump = 1; setTask('“It’s delicious!”', 'とても おいしい！'); await speak('It’s delicious!');
+    await new Promise(r => setTimeout(r, 500)); cust.bow = 1; await speak('Thank you. Goodbye!');
+    cust.leave = true; cust.tx = -320; done++; score();
+    await new Promise(r => setTimeout(r, 1400)); idx++; if (done >= cfg.n) finale(); else nextCustomer();
+  })();
 }
 function finale() { phase = 'end'; sfx.cheer(); speak('Great job, chef!'); $('endP').textContent = 'You served ' + done + ' happy customers.'; $('menu').classList.add('hide'); $('end').classList.remove('hide'); }
 
@@ -365,8 +405,8 @@ function addMine(id, btn) {
 function updMine() { const t = mine.reduce((s, i) => s + F[i].yen, 0); const el = $('mineTotal'); el.textContent = yen(t) + (t > 1000 ? ' 😱' : ''); el.classList.toggle('over', t > 1000); }
 $('btnSayMine').onclick = () => {
   if (!mine.length) { speak('What would you like?'); return; }
-  const t = mine.reduce((s, i) => s + F[i].yen, 0); speak(orderLine(mine));
-  setTimeout(() => { chef.bounce = 1; speak('It’s ' + yen(t) + '.'); setTask('“It’s ' + yen(t) + '.”' + (t > 1000 ? ' Too much!' : ' 👍'), t > 1000 ? '1,000円を こえちゃった！ どれかを もどそう' : 'ぴったり 1,000円いない！'); if (t <= 1000) { cust.jump = 1; sfx.cheer(); } }, 2600);
+  const t = mine.reduce((s, i) => s + F[i].yen, 0);
+  speak(orderLine(mine)).then(() => { chef.bounce = 1; speak('It’s ' + yen(t) + '.'); setTask('“It’s ' + yen(t) + '.”' + (t > 1000 ? ' Too much!' : ' 👍'), t > 1000 ? '1,000円を こえちゃった！ どれかを もどそう' : 'ぴったり 1,000円いない！'); if (t <= 1000) { cust.jump = 1; sfx.cheer(); } });
 };
 $('btnClearMine').onclick = () => { mine = []; plates = []; updMine(); sfx.squish(); };
 
@@ -380,15 +420,16 @@ function markMenu() { $('menu').querySelectorAll('.pick').forEach(b => b.classLi
 
 /* ---------- update + draw ---------- */
 function update(dt) {
-  chef.bounce = Math.max(0, chef.bounce - dt * 2); chef.shake = Math.max(0, chef.shake - dt * 2);
+  chef.bounce = Math.max(0, chef.bounce - dt * 2); chef.shake = Math.max(0, chef.shake - dt * 2); chef.bow = Math.max(0, chef.bow - dt * 0.9);
   if (cust) {
     const sp = 520 * dt; if (Math.abs(cust.tx - cust.x) > 2) { cust.x += Math.sign(cust.tx - cust.x) * Math.min(sp, Math.abs(cust.tx - cust.x)); cust.walk = (cust.walk || 0) + dt * 9; } else cust.walk = 0;
-    cust.jump = Math.max(0, cust.jump - dt * 1.6); cust.shake = Math.max(0, cust.shake - dt * 2);
+    cust.jump = Math.max(0, cust.jump - dt * 1.6); cust.shake = Math.max(0, cust.shake - dt * 2); cust.bow = Math.max(0, (cust.bow || 0) - dt * 0.9);
     if (cust.eat) cust.eat += dt;
   }
   for (const p of plates) { if (p.t < 1) { p.t = Math.min(1, p.t + dt / 0.6); if (p.t >= 1) { p.sq = 0.7; sfx.thunk(); for (let k = 0; k < 6; k++) crumbs.push({ x: p.to[0], y: p.to[1], vx: (Math.random() - .5) * 240, vy: -Math.random() * 200, life: .7, col: '#e9d6b0' }); } } p.sq = Math.max(0, p.sq - dt * 1.8); }
-  for (const c of [...crumbs, ...coins]) { c.vy += 900 * dt; c.x += c.vx * dt; c.y += c.vy * dt; c.life -= dt; }
-  crumbs = crumbs.filter(c => c.life > 0); coins = coins.filter(c => c.life > 0); t0 += dt;
+  for (const c of crumbs) { c.vy += 900 * dt; c.x += c.vx * dt; c.y += c.vy * dt; c.life -= dt; }
+  for (const c of coins) if (!c.done) { c.vy += 1400 * dt; c.y += c.vy * dt; if (c.y >= c.ty) { c.y = c.ty; c.done = true; } }
+  crumbs = crumbs.filter(c => c.life > 0); t0 += dt;
 }
 function drawImg(im, cx0, bottom, h, opts = {}) {
   if (!im.complete || !im.naturalWidth) return; const w = h * im.naturalWidth / im.naturalHeight;
@@ -408,7 +449,7 @@ function draw(t) {
   const k = DPR * K; cx.setTransform(k, 0, 0, k, DPR * OX, DPR * OY);
   // chef behind the pass: drawn, then the counter part of the photo is laid over his legs
   const cb = Math.sin(chef.bounce * Math.PI) * 26, wob = Math.sin(t * 2) * 3, sh = Math.sin(chef.shake * 30) * chef.shake * 0.12;
-  drawImg(IMG.chef, CHEF_X, PASS_Y + 150 - cb + wob, 330, { r: sh, shadow: false, sy: 1 + Math.sin(chef.bounce * Math.PI * 2) * 0.03 });
+  drawImg(IMG.chef, CHEF_X, PASS_Y + 150 - cb + wob + Math.sin(chef.bow * Math.PI) * 14, 330, { r: sh, shadow: false, sy: 1 + Math.sin(chef.bounce * Math.PI * 2) * 0.03 });
   if (bgOk) { cx.save(); cx.setTransform(DPR, 0, 0, DPR, 0, 0); cx.beginPath(); const cy0 = by0 + 586 * bs; cx.rect(0, cy0, W, H - cy0); cx.clip(); cx.drawImage(BG, bx0, by0, BGW * bs, BGH * bs); cx.restore(); cx.setTransform(k, 0, 0, k, DPR * OX, DPR * OY); }
   // warm lantern glow
   cx.setTransform(DPR, 0, 0, DPR, 0, 0); const g = cx.createRadialGradient(W * 0.5, H * 0.1, 0, W * 0.5, H * 0.1, Math.max(W, H) * 0.7); g.addColorStop(0, `rgba(255,190,120,${0.1 + Math.sin(t * 1.3) * 0.02})`); g.addColorStop(1, 'rgba(255,190,120,0)'); cx.fillStyle = g; cx.fillRect(0, 0, W, H);
@@ -426,7 +467,7 @@ function draw(t) {
   if (cust) {
     const im = IMG[cust.id], j = Math.sin(cust.jump * Math.PI) * 50, bob = cust.walk ? Math.abs(Math.sin(cust.walk)) * 14 : Math.sin(t * 2.2) * 3;
     const nom = cust.eat && cust.eat < 1.6 ? Math.sin(cust.eat * 22) * 0.05 : 0, shk = Math.sin(cust.shake * 30) * cust.shake * 0.1;
-    drawImg(im, cust.x, 760 - j - bob, cust.h * 1.35, { r: (cust.walk ? Math.sin(cust.walk) * 0.05 : 0) + shk, sx: 1 + nom, sy: 1 - nom, flip: cust.leave });
+    drawImg(im, cust.x, 760 - j - bob, cust.h * 1.35, { r: (cust.walk ? Math.sin(cust.walk) * 0.05 : 0) + shk + Math.sin((cust.bow || 0) * Math.PI) * 0.22, sx: 1 + nom, sy: 1 - nom, flip: cust.leave });
     // order bubble
     if ((phase === 'order' || phase === 'pay') && cust.x > 200) {
       const n = order.length, bw = 70 + n * 118, bx = cust.x + 90, by = 118;
@@ -437,7 +478,8 @@ function draw(t) {
     }
   }
   for (const c of crumbs) { cx.globalAlpha = Math.min(1, c.life * 2); cx.fillStyle = c.col; cx.beginPath(); cx.arc(c.x, c.y, 5, 0, 7); cx.fill(); }
-  for (const c of coins) { cx.globalAlpha = Math.min(1, c.life * 2); cx.fillStyle = '#d9b24c'; cx.beginPath(); cx.ellipse(c.x, c.y, 12, 12 * Math.abs(Math.cos(c.life * 9)), 0, 0, 7); cx.fill(); cx.strokeStyle = '#9c7a22'; cx.lineWidth = 2; cx.stroke(); }
+  if (tray) { cx.fillStyle = 'rgba(0,0,0,.25)'; cx.beginPath(); cx.ellipse(tray.x, COUNTER_Y + 4, 62, 12, 0, 0, 7); cx.fill(); cx.fillStyle = '#7a4a2c'; cx.beginPath(); cx.ellipse(tray.x, COUNTER_Y - 4, 58, 16, 0, 0, 7); cx.fill(); cx.fillStyle = '#9c6440'; cx.beginPath(); cx.ellipse(tray.x, COUNTER_Y - 8, 50, 12, 0, 0, 7); cx.fill(); }
+  for (const c of coins) { cx.fillStyle = '#c99a3a'; cx.beginPath(); cx.ellipse(c.x, c.y + 3, 17, 7, 0, 0, 7); cx.fill(); cx.fillStyle = '#e7c35c'; cx.beginPath(); cx.ellipse(c.x, c.y, 17, 7, 0, 0, 7); cx.fill(); cx.strokeStyle = '#a77d24'; cx.lineWidth = 1.5; cx.stroke(); }
   cx.globalAlpha = 1;
   // soft film grade + vignette, so the clay and the photo sit together
   cx.setTransform(DPR, 0, 0, DPR, 0, 0);
@@ -464,7 +506,10 @@ $('btnStart').onclick = startRound; $('btnAgain').onclick = startRound; $('btnMi
 let last = performance.now();
 function frame(now) { const dt = Math.min(0.05, (now - last) / 1000); last = now; update(dt); draw(now / 1000); requestAnimationFrame(frame); }
 addEventListener('resize', layout); layout(); score(); requestAnimationFrame(frame);
-window.__cd = { get phase() { return phase; }, get order() { return order; }, get total() { return total; }, startRound, startMine, tap(id) { const b = document.querySelector(`#menu .pick[data-id="${id}"]`); tapFood(id, b); }, payRight() { [...document.querySelectorAll('#pay .pick')].find(b => b.textContent === yen(total)).click(); }, sim(s) { for (let i = 0; i < s * 30; i++) update(1 / 30); } };
+{ const LBL = ['The chef is warming up the kitchen…', 'Boiling the ramen… 🍜', 'Cutting the cake… 🍰', 'Pouring the juice… 🧃', 'Almost ready! 🏮'];
+  vPreload(allLines(), ['art/diner.webp', ...FOOD.map(f => 'art/' + f.id + '.webp'), 'art/chef.webp', ...CUST.map(c => 'art/' + c.id + '.webp')], (n, t) => { $('loadBar').style.width = Math.round(100 * n / t) + '%'; $('loadLbl').textContent = LBL[Math.min(LBL.length - 1, Math.floor(n / t * LBL.length))]; })
+    .then(() => $('start').classList.add('ready')); setTimeout(() => $('start').classList.add('ready'), 20000); }
+window.__cd = { async missing() { await vindex(); return allLines().filter(t => !VIDX.lines[vkey(t)]); }, get phase() { return phase; }, get order() { return order; }, get total() { return total; }, startRound, startMine, tap(id) { const b = document.querySelector(`#menu .pick[data-id="${id}"]`); tapFood(id, b); }, payRight() { [...document.querySelectorAll('#pay .pick')].find(b => b.textContent === yen(total)).click(); }, sim(s) { for (let i = 0; i < s * 30; i++) update(1 / 30); } };
 }
 </script>
 </body>
