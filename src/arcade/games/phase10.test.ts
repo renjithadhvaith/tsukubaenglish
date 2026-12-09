@@ -125,4 +125,14 @@ describe('phase 10: Clay Ocean Chain (G6) + Clay Clock Tower Day (G4)', () => {
       expect(html, path).toContain(hook);
     }
   });
+
+  it('9 Dec fixes: every chain link gets its own row, all four Rs, Hana on the clay stage', () => {
+    const oc = readFileSync(pub('/oceanchain/index.html'), 'utf8');
+    expect(oc).toContain('const slots = Math.max(cfg.n, ordered.length, 3)'); // one row per link, nothing stacked
+    expect(oc).toContain('rDone.length < 4'); // the class taps Refuse, Reduce, Reuse and Recycle
+    const ct = readFileSync(pub('/clocktower/index.html'), 'utf8');
+    expect(ct).toContain('const STAGE_Y'); // Hana stands on a stage in front of the photo
+    expect(ct).toContain('nextStop = st;'); // the scene only changes after the right time
+    expect(ct).not.toContain("drawSprite(IMG['hana-' + hanaPose], 760, 646 - hj, 370"); // old oversized Hana
+  });
 });

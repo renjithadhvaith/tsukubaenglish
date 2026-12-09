@@ -39,6 +39,7 @@ button{font:inherit;color:inherit;border:0;cursor:pointer}
 .rbtn:active{transform:translateY(5px) scale(.96)}
 .rbtn b{font-size:clamp(17px,calc(var(--k,1) * 24px),26px);line-height:1.05}
 .rbtn small{font-size:clamp(11px,calc(var(--k,1) * 14px),15px);opacity:.95}
+.rbtn.done{filter:saturate(.55) brightness(1.08);transform:scale(.94);box-shadow:inset 0 0 0 4px rgba(255,255,255,.75)}
 .rbtn.c0{background:#d96052}.rbtn.c1{background:#e09a3b}.rbtn.c2{background:#3c9d8f}.rbtn.c3{background:#3a7ec4}
 
 /* Overlays */
@@ -428,7 +429,8 @@ WORLDS.forEach(w => regImg('bg-' + w.id, 'art/' + w.id + '.webp'));
 ['wave', 'point', 'think', 'cheer'].forEach(p => regImg('diver-' + p, 'art/diver-' + p + '.webp'));
 Object.keys(CREATURES).forEach(id => {
   regImg(id + '-idle', 'art/' + id + '-idle.webp');
-  regImg(id + '-happy', 'art/' + id + '-happy.webp');
+  // 9 Dec 2026: the happy shark looked like a dolphin; the shark keeps its idle look (gills, pointed snout)
+  regImg(id + '-happy', 'art/' + (id === 'shark' ? 'shark-idle' : id + '-happy') + '.webp');
 });
 regImg('bag-idle', 'art/bag-idle.webp');
 regImg('bag-caught', 'art/bag-caught.webp');
@@ -470,7 +472,7 @@ let drag = null; // { active, sx, sy, cx, cy, hoverIdx }
 let lockedLink = null; // { x1, y1, x2, y2, t }
 let diver = { pose: 'wave', bounce: 0, x: 112, y: 635 };
 let plastic = null; // { x, y, tx, ty, caught, netT, turtleX, turtleY }
-let seaBrighten = 0; // 0 -> 1 after 4Rs rescue!
+let seaBrighten = 0, seaTarget = 0, rDone = []; // 9 Dec 2026: the class taps all four Rs; // 0 -> 1 after 4Rs rescue!
 let recapIdx = -1;
 let t0 = 0, busy = false;
 let bubbles = [], motes = [], bonusFish = [], pops = [];
@@ -503,7 +505,7 @@ function startRound() {
     const fi = WORLDS.findIndex(w => w.id === cfg.world);
     if (fi >= 0) setWorld(fi);
   }
-  chainLinks = []; chosen4R = null; plastic = null; seaBrighten = 0; bonusFish = []; recapIdx = -1; busy = false;
+  chainLinks = []; chosen4R = null; plastic = null; seaBrighten = 0; seaTarget = 0; rDone = []; bonusFish = []; recapIdx = -1; busy = false;
   roundQueue = buildQueue();
   updateScore();
   nextQuestion();
@@ -609,7 +611,7 @@ async function catchPlastic() {
   await speak('No! It’s plastic!', 0.9);
   setTask('“Plastic is a big problem.”', 'プラスチックは 大きな もんだい。');
   await speak('Plastic is a big problem.', 0.88);
-  setTask('“What can we do for the sea turtles?”', 'ウミガメの ために 何が できるかな？ 4Rsを えらぼう！');
+  setTask('“What can we do for the sea turtles?”', 'ウミガメの ために 何が できるかな？ 4つの R を ぜんぶ タップしよう！');
   await speak('What can we do for the sea turtles?', 0.88);
 
   phase = 'plastic_4r';
@@ -618,7 +620,7 @@ async function catchPlastic() {
     const b = document.createElement('button');
     b.className = 'rbtn c' + i;
     b.innerHTML = `<span style="font-size:28px">${r.emo}</span><b>${r.label}</b><small class="ja">${r.ja}</small>`;
-    b.onclick = () => pick4R(r);
+    b.id = 'r-' + r.id; b.onclick = () => pick4R(r);
     box.appendChild(b);
   });
   box.classList.remove('hide');
@@ -626,19 +628,26 @@ async function catchPlastic() {
 }
 
 async function pick4R(r) {
-  if (phase !== 'plastic_4r' || busy) return;
-  busy = true; chosen4R = r;
-  $('fourR').classList.add('hide');
+  if (phase !== 'plastic_4r' || busy || rDone.includes(r.id)) return;
+  busy = true; rDone.push(r.id);
+  const btn = $('r-' + r.id); if (btn) { btn.classList.add('done'); btn.disabled = true; btn.querySelector('span').textContent = '✅'; }
   diver.pose = 'cheer'; diver.bounce = 1;
   sfx.cheer();
-  // Brighten the sea and spawn happy extra fish swimming across!
-  seaBrighten = 0.01;
-  for (let i = 0; i < 6; i++) {
-    bonusFish.push({ x: -120 - i * 160, y: 180 + (i % 3) * 140 + Math.random() * 40, sp: 110 + Math.random() * 60, h: 76 + Math.random() * 34, ph: i * 1.3 });
+  // Each R makes the sea a little brighter and brings back more fish
+  seaTarget = rDone.length / 4; if (!seaBrighten) seaBrighten = 0.01;
+  for (let i = 0; i < 2; i++) {
+    bonusFish.push({ x: -120 - i * 200, y: 180 + ((rDone.length * 2 + i) % 3) * 140 + Math.random() * 40, sp: 110 + Math.random() * 60, h: 76 + Math.random() * 34, ph: rDone.length + i * 1.3 });
   }
-  setTask(`“We can start from the 4Rs. ${r.line}”`, `4Rsから はじめよう！ ${r.ja}`);
-  await speak('We can start from the 4Rs.', 0.9);
+  setTask(`“${r.line}”`, `${r.label}（${r.ja}）  ${rDone.length} / 4`);
   await speak(r.line, 0.9);
+  if (rDone.length < 4) {
+    setTask('What else can we do?', `あと ${4 - rDone.length}つ！ ほかの R も タップしよう`);
+    diver.pose = 'point'; busy = false; return;
+  }
+  $('fourR').classList.add('hide');
+  chosen4R = { all: true };
+  setTask('“We can start from the 4Rs.”', '4Rsから はじめよう！ ことわる・へらす・くりかえす・リサイクル');
+  await speak('We can start from the 4Rs.', 0.9);
   await speak('Thank you! The ocean is clean!', 0.92);
   plastic = null;
   busy = false;
@@ -651,7 +660,7 @@ async function startRecap() {
   diver.pose = 'cheer'; diver.bounce = 1;
   setTask('Our Ocean Food Chain! 🌊', '海の しょくもつれんさ！ みんなで 読もう！');
   // Sort links bottom-to-top by trophic tier for the grand read-aloud
-  const ordered = chainLinks.slice().sort((a, b) => CREATURES[a.food].tier - CREATURES[b.food].tier);
+  const ordered = chainLinks.slice().sort((a, b) => CREATURES[a.eater].tier - CREATURES[b.eater].tier || CREATURES[a.food].tier - CREATURES[b.food].tier);
   for (let i = 0; i < ordered.length; i++) {
     recapIdx = i;
     sfx.bubble();
@@ -660,14 +669,14 @@ async function startRecap() {
     await new Promise(r => setTimeout(r, 260));
   }
   if (chosen4R) {
-    setTask(`“${chosen4R.line}”`, `4Rs: ${chosen4R.label}（${chosen4R.ja}）`);
-    await speak(chosen4R.line, 0.9);
+    setTask('“We can start from the 4Rs.”', '4Rs: ことわる・へらす・くりかえす・リサイクル');
+    await speak('We can start from the 4Rs.', 0.9);
   }
   await speak('We all live on the Earth.', 0.9);
   sfx.cheer();
   const posterUrl = renderPoster(ordered);
   $('posterImg').src = posterUrl;
-  $('endP').textContent = `You built ${chainLinks.length} ocean links and chose ${chosen4R ? chosen4R.label : 'the 4Rs'} to save the sea!`;
+  $('endP').textContent = `You built ${chainLinks.length} ocean links and used all 4Rs to save the sea!`;
   phase = 'end'; busy = false;
   $('end').classList.remove('hide');
 }
@@ -716,7 +725,7 @@ function renderPoster(ordered) {
   // 4Rs pledge badge at bottom
   g.fillStyle = '#1e8fa3'; roundRectPath(g, 330, 588, 890, 82, 24); g.fill();
   g.fillStyle = '#fffdf6'; g.font = '700 32px Fredoka, sans-serif'; g.textAlign = 'center';
-  g.fillText(chosen4R ? `${chosen4R.emo} 4Rs Pledge: ${chosen4R.line}` : '♻️ We can start from the 4Rs!', 775, 629);
+  g.fillText('♻️ We can refuse, reduce, reuse and recycle!', 775, 629);
   return pc.toDataURL('image/png');
 }
 function roundRectPath(g, x, y, w, h, r) {
@@ -781,7 +790,7 @@ function update(dt) {
   t0 += dt;
   bgFade = Math.min(1, bgFade + dt / 0.9);
   diver.bounce = Math.max(0, diver.bounce - dt * 1.8);
-  if (seaBrighten > 0 && seaBrighten < 1) seaBrighten = Math.min(1, seaBrighten + dt * 0.65);
+  if (seaBrighten < seaTarget) seaBrighten = Math.min(seaTarget, seaBrighten + dt * 0.5);
 
   if (eaterObj) {
     eaterObj.happy = Math.max(0, eaterObj.happy - dt * 0.45);
@@ -897,33 +906,26 @@ function drawPyramid() {
   cx.fillStyle = 'rgba(220,248,255,0.8)'; cx.font = '600 12px Fredoka, sans-serif'; cx.textAlign = 'right';
   cx.fillText('0m', gx - 5, py + 58); cx.fillText('50m', gx - 5, py + ph / 2); cx.fillText('200m', gx - 5, py + ph - 24);
 
-  // Pyramid tiers (4 horizontal bands, bottom=0 plankton .. top=3 apex)
-  const tierLabels = ['Plankton', 'Small Sea Life', 'Mid Hunters', 'Top Hunters'];
-  for (let t = 0; t < 4; t++) {
-    const ty = py + ph - 42 - t * 108;
-    const tw = 236 - t * 34;
-    cx.fillStyle = `rgba(120,225,240,${0.10 + t * 0.04})`;
-    roundRectPath(cx, px + (pw - 24 - tw) / 2, ty - 42, tw, 84, 18); cx.fill();
-    cx.fillStyle = 'rgba(215,248,255,0.62)'; cx.font = '600 12px Fredoka, sans-serif'; cx.textAlign = 'center';
-    cx.fillText(tierLabels[t], px + (pw - 24) / 2, ty + 36);
+  // 9 Dec 2026: one row for every link (nothing hides behind another), read like the sentence:
+  // [eater] eat [food]. Rows build from the bottom (plankton eaters) to the top (top hunters).
+  const ordered = chainLinks.slice().sort((a, b) => CREATURES[a.eater].tier - CREATURES[b.eater].tier || CREATURES[a.food].tier - CREATURES[b.food].tier);
+  const slots = Math.max(cfg.n, ordered.length, 3);
+  const top = py + 50, bottom = py + ph - 16, rowH = Math.min(100, (bottom - top) / slots);
+  const cx0 = px + (pw - 24) / 2, sz = Math.min(72, rowH * 0.78);
+  for (let i = 0; i < slots; i++) {
+    const ry = bottom - (i + 0.5) * rowH;
+    const lk = ordered[i];
+    const active = lk && phase === 'recap' && ordered.indexOf(lk) === recapIdx;
+    cx.fillStyle = active ? 'rgba(243,198,95,0.40)' : `rgba(120,225,240,${lk ? 0.16 : 0.07})`;
+    roundRectPath(cx, px + 12, ry - rowH / 2 + 4, pw - 46, rowH - 8, 16); cx.fill();
+    if (!lk) continue;
+    const imE = IMG[lk.eater + '-happy'], imF = IMG[lk.food + '-idle'];
+    const yS = ry + sz / 2;
+    if (imE && imE.naturalWidth) drawSprite(imE, cx0 - 78, yS, sz, { shadow: false, ph: i });
+    if (imF && imF.naturalWidth) drawSprite(imF, cx0 + 78, yS, sz, { shadow: false, ph: i + 1 });
+    cx.fillStyle = active ? '#ffe27a' : '#8ef2ff'; cx.font = '700 22px Fredoka, sans-serif'; cx.textAlign = 'center'; cx.textBaseline = 'middle';
+    cx.fillText('eat', cx0, ry);
   }
-
-  // Draw collected links inside the pyramid
-  const ordered = chainLinks.slice().sort((a, b) => CREATURES[a.food].tier - CREATURES[b.food].tier);
-  ordered.forEach((lk, i) => {
-    const active = (phase === 'recap' && i === recapIdx);
-    const ty = py + ph - 60 - Math.min(3, Math.floor(i * 4 / Math.max(1, cfg.n))) * 102;
-    const cx0 = px + (pw - 24) / 2;
-    if (active) {
-      cx.fillStyle = 'rgba(243,198,95,0.38)';
-      roundRectPath(cx, px + 14, ty - 34, pw - 44, 68, 18); cx.fill();
-    }
-    const imF = IMG[lk.food + '-idle'], imE = IMG[lk.eater + '-happy'];
-    if (imF && imF.naturalWidth) drawSprite(imF, cx0 - 54, ty, 52, { shadow: false, ph: i });
-    cx.fillStyle = active ? '#ffe27a' : '#8ef2ff'; cx.font = '700 22px Fredoka, sans-serif'; cx.textAlign = 'center';
-    cx.fillText('→', cx0, ty + 6);
-    if (imE && imE.naturalWidth) drawSprite(imE, cx0 + 54, ty, 54, { shadow: false, ph: i + 1 });
-  });
   cx.restore();
 }
 

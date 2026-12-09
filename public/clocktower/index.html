@@ -375,6 +375,7 @@ function digitalTime(m) {
 function partOfDay(m) {
   const h = (m / 60) % 24;
   if (h < 12) return { en: 'Morning', ja: 'あさ', icon: '🌅' };
+  if (h < 12.75) return { en: 'Noon', ja: 'おひる', icon: '☀️' };
   if (h < 16.5) return { en: 'Afternoon', ja: 'ひる', icon: '☀️' };
   if (h < 19.5) return { en: 'Evening', ja: 'ゆうがた', icon: '🌆' };
   return { en: 'Night', ja: 'よる', icon: '🌙' };
@@ -436,7 +437,13 @@ let totalMinutes = 6 * 60; // starts at 6:00 AM
 let displayMinutes = 6 * 60; // smoothly interpolates for silky sky & hand motion!
 let targetMinutes = 7 * 60;
 let bgNow = 'kitchen', bgOld = null, bgFade = 1;
-let hanaPose = 'wave', hanaJump = 0, propKey = 'breakfast';
+let hanaPose = 'wave', hanaJump = 0, propKey = null, nextStop = null;
+/* 9 Dec 2026 rework: Hana stands on a clay stage in front of the photo (never inside the furniture),
+   at one size per pose; only props that are not already in the photo or on Hana are shown */
+const OUTDOOR = { gate: 1, park: 1 };
+const STAGE_Y = 632;
+const POSE_H = { wave: 300, run: 296, yawn: 300, eat: 258, study: 268 };
+const STAGE_PROP = { snack: 116, duck: 104, ball: 120 };
 let tokeiPose = 'sit', tokeiShake = 0, tokeiJump = 0, cuckooT = 0, handWobble = 0;
 let dragClock = false, lastDragAng = 0;
 let busy = false, t0 = 0;
@@ -465,6 +472,7 @@ function startRound(myDay = false) {
   stops = pickStops(myDay ? 6 : cfg.n);
   stopIdx = 0; ribbonLog = [];
   totalMinutes = 6 * 60; displayMinutes = 6 * 60;
+  setBg('kitchen'); bgFade = 1; bgOld = null; hanaPose = 'wave'; propKey = null;
   phase = myDay ? 'myday' : 'play';
   busy = false;
   updateScore();
@@ -480,9 +488,8 @@ async function askStop() {
   else targetMinutes = st.oclock;
 
   tokeiPose = 'point'; tokeiJump = 0.7;
-  propKey = st.prop;
+  nextStop = st;
   if (phase === 'myday') {
-    setBg(st.bg); hanaPose = st.hana;
     setTask(`My Day: When is ${st.phrase.replace(/^It’s /, '').replace(/!$/, '')}?`, `じぶんの じかんを あわせよう！（${st.shortJa}）`);
     await speak('What time is it?', 0.9);
   } else if (cfg.mode === 'listen') {
@@ -491,8 +498,8 @@ async function askStop() {
     await speak(spokenTime(targetMinutes), 0.86);
     await speak(st.phrase, 0.9);
   } else {
-    const tStr = displayTime(targetMinutes).replace(/^It’s /, '').replace(/\.$/, '');
-    setTask(`Set ${tStr} — ${st.phrase}`, `とけいの はりを ${minsTo12(targetMinutes).h12}じ${minsTo12(targetMinutes).min ? '30ぷん' : ''}に あわせよう！（${st.shortJa}）`);
+    const tt = minsTo12(targetMinutes);
+    setTask(`What time is it? ${st.phrase}`, `とけいを ${tt.h12}じ${tt.min ? '30ぷん' : ''}に しよう！ 「It’s ${HOUR_WORDS[tt.h12]}${tt.min ? ' thirty' : ' o’clock'}.」と 言おう（${st.shortJa}）`);
     await speak('What time is it?', 0.9);
   }
 }
@@ -511,7 +518,8 @@ async function checkTime() {
   audio();
   const st = stops[stopIdx];
   if (phase === 'myday') {
-    busy = true;
+    busy = true; nextStop = null;
+    setBg(st.bg); hanaPose = st.hana; propKey = st.prop;
     tokeiPose = 'happy'; tokeiJump = 1; hanaJump = 1; sfx.chime();
     const disp = `${displayTime(totalMinutes)} ${st.phrase}`;
     setTask(`“${disp}”`, `${minsTo12(totalMinutes).h12}じ${minsTo12(totalMinutes).min ? '30ぷん' : ''} だよ。${st.ja}`);
@@ -531,8 +539,8 @@ async function checkTime() {
   if (exact) {
     busy = true;
     // Snap totalMinutes to targetMinutes' AM/PM so the sky smoothly reflects morning vs evening/night!
-    totalMinutes = targetMinutes;
-    setBg(st.bg); hanaPose = st.hana; hanaJump = 1;
+    totalMinutes = targetMinutes; nextStop = null;
+    setBg(st.bg); hanaPose = st.hana; propKey = st.prop; hanaJump = 1;
     tokeiPose = 'happy'; tokeiJump = 1; cuckooT = 1;
     sfx.chime();
     const disp = `${displayTime(targetMinutes)} ${st.phrase}`;
@@ -546,7 +554,7 @@ async function checkTime() {
   } else {
     busy = true;
     tokeiShake = 1; handWobble = 1; sfx.boing();
-    setTask(`Hmm, ${displayTime(totalMinutes)} Try again!`, `いまは ${cur.h12}じ${cur.min ? '30ぷん' : ''} だよ。もういちど あわせてみよう！`);
+    setTask(`Hmm, ${displayTime(totalMinutes).replace(/^It/, 'it')} Try again!`, `いまは ${cur.h12}じ${cur.min ? '30ぷん' : ''} だよ。もういちど あわせてみよう！`);
     await speak(spokenTime(totalMinutes), 0.9);
     await speak('Hmm, try again!', 0.9);
     if (cfg.mode === 'listen') await speak(spokenTime(targetMinutes), 0.86);
@@ -799,80 +807,93 @@ function drawRightWorld(t, sky) {
   if (bgOld && bgFade < 1) drawPhoto(bgOld, 1);
   drawPhoto(bgNow, bgOld ? bgFade : 1);
 
-  // Smooth Sky Turn Band across top 36% of the scene (fades seamlessly into the photo!)
-  const sg = cx.createLinearGradient(0, 0, 0, 290);
-  sg.addColorStop(0, sky.top);
-  sg.addColorStop(0.55, sky.bot);
-  sg.addColorStop(1, 'rgba(0,0,0,0)');
-  cx.globalAlpha = 0.88;
-  cx.fillStyle = sg;
-  cx.fillRect(rx, 0, rw, 290);
-  cx.globalAlpha = 1;
-
-  // Whole-scene time-of-day colour grade (warm golden evening, deep cool moonlight night!)
-  cx.fillStyle = sky.grade;
-  cx.fillRect(rx, 0, rw, DH);
-
-  // Twinkling stars popping out as night falls!
-  if (sky.night > 0.05) {
-    for (const st of STARS) {
-      const tw = 0.45 + 0.55 * Math.sin(t * 3.2 + st.ph);
-      cx.fillStyle = `rgba(255,250,220,${(sky.night * tw).toFixed(3)})`;
-      cx.beginPath(); cx.arc(st.x, st.y, st.r, 0, 7); cx.fill();
-    }
-  }
-
-  // Clay Sun arcing across daytime sky, Clay Moon rising gracefully at night!
   const hr = displayMinutes / 60;
-  if (sky.sunVis > 0.05) {
-    const sunProg = clamp((hr - 6) / 12.5, 0, 1);
-    const sx = rx + 90 + sunProg * (rw - 180);
-    const sy = 215 - Math.sin(sunProg * Math.PI) * 115;
-    cx.globalAlpha = sky.sunVis;
-    drawSprite(IMG['sky-sun'], sx, sy + 55, 110, { shadow: false, r: Math.sin(t * 0.8) * 0.08 });
-    cx.globalAlpha = 1;
-  }
-  if (sky.night > 0.05) {
-    const moonProg = clamp((hr - 18.2) / 3.8, 0, 1);
-    const mx = rx + rw - 170 - moonProg * 140;
-    const my = 220 - moonProg * 100;
-    cx.globalAlpha = sky.night;
-    drawSprite(IMG['sky-moon'], mx, my + 58, 118, { shadow: false, r: Math.sin(t * 1.1) * 0.06 });
-    cx.globalAlpha = 1;
-  }
-  // Gently drifting clay clouds
-  const clx = rx + ((t * 16) % (rw + 240)) - 120;
-  cx.globalAlpha = Math.max(0.25, 1 - sky.night * 0.65);
-  drawSprite(IMG['sky-cloud'], clx, 160, 76, { shadow: false, ph: 1.5 });
-  cx.globalAlpha = 1;
-
-  // Hana + Scene Prop in foreground (above bottom 60px!)
-  const hj = Math.sin(hanaJump * Math.PI) * 52;
-  if (hanaPose === 'sleep') {
-    // 9 Dec 2026: the sleep pose is a lying-down figure, so lay Hana on the futon with her head on the pillow
-    if (propKey && IMG['prop-' + propKey]) drawSprite(IMG['prop-' + propKey], 735, 600, 128, { ph: 2.0, shadow: false });
-    drawSprite(IMG['hana-sleep'], 1035, 572, 330, { ph: 0.8, r: -Math.PI / 2, shadow: false });
-  } else {
-    drawSprite(IMG['hana-' + hanaPose], 760, 646 - hj, 370, { ph: 0.8 });
-    if (propKey && IMG['prop-' + propKey]) {
-      drawSprite(IMG['prop-' + propKey], 1045, 628 + Math.sin(t * 2.2) * 5, 168, { ph: 2.0 });
+  if (OUTDOOR[bgNow]) {
+    // Outdoor photos: the sky band, sun, moon, stars and a cloud move with the clock
+    const sg = cx.createLinearGradient(0, 0, 0, 290);
+    sg.addColorStop(0, sky.top); sg.addColorStop(0.55, sky.bot); sg.addColorStop(1, 'rgba(0,0,0,0)');
+    cx.globalAlpha = 0.85 * (bgOld && !OUTDOOR[bgOld] ? bgFade : 1); cx.fillStyle = sg; cx.fillRect(rx, 0, rw, 290); cx.globalAlpha = 1;
+    if (sky.night > 0.05) for (const st of STARS) {
+      const tw = 0.45 + 0.55 * Math.sin(t * 3.2 + st.ph);
+      cx.fillStyle = `rgba(255,250,220,${(sky.night * tw).toFixed(3)})`; cx.beginPath(); cx.arc(st.x, st.y, st.r, 0, 7); cx.fill();
     }
+    if (sky.sunVis > 0.05) {
+      const sp = clamp((hr - 6) / 12.5, 0, 1);
+      cx.globalAlpha = sky.sunVis; drawSprite(IMG['sky-sun'], rx + 120 + sp * (rw - 360), 190 - Math.sin(sp * Math.PI) * 100, 92, { shadow: false, r: Math.sin(t * 0.8) * 0.08 }); cx.globalAlpha = 1;
+    }
+    const clx = rx + ((t * 16) % (rw + 240)) - 120;
+    cx.globalAlpha = Math.max(0.25, 1 - sky.night * 0.65); drawSprite(IMG['sky-cloud'], clx, 150, 64, { shadow: false, ph: 1.5 }); cx.globalAlpha = 1;
   }
-  // Light atmospheric grade wash over Hana & prop too so they match evening/night light with ZERO box edge!
-  cx.fillStyle = sky.grade;
-  cx.fillRect(rx, 0, rw, DH);
+  // Time-of-day colour over the photo (warm morning, golden evening, blue night)
+  cx.fillStyle = sky.grade; cx.fillRect(rx, 0, rw, DH);
+
+  // 🎭 Clay stage in front of the photo: Hana always stands on something
+  const sh = cx.createLinearGradient(0, STAGE_Y - 40, 0, STAGE_Y + 6);
+  sh.addColorStop(0, 'rgba(30,18,10,0)'); sh.addColorStop(1, 'rgba(30,18,10,0.35)');
+  cx.fillStyle = sh; cx.fillRect(rx, STAGE_Y - 40, rw, 46);
+  const fl = cx.createLinearGradient(0, STAGE_Y - 4, 0, DH);
+  fl.addColorStop(0, '#c98d5f'); fl.addColorStop(0.18, '#b47648'); fl.addColorStop(1, '#7d4b2c');
+  cx.fillStyle = fl; cx.beginPath(); cx.moveTo(rx, STAGE_Y - 4);
+  for (let x = rx; x <= rx + rw; x += 24) cx.lineTo(x, STAGE_Y - 4 + Math.sin(x * 0.05) * 1.6);
+  cx.lineTo(rx + rw, DH); cx.lineTo(rx, DH); cx.closePath(); cx.fill();
+  cx.strokeStyle = 'rgba(255,226,186,0.55)'; cx.lineWidth = 3; cx.beginPath(); cx.moveTo(rx, STAGE_Y - 2); cx.lineTo(rx + rw, STAGE_Y - 2); cx.stroke();
+  cx.strokeStyle = 'rgba(80,44,22,0.28)'; cx.lineWidth = 2;
+  for (let x = rx + 70; x < rx + rw; x += 140) { cx.beginPath(); cx.moveTo(x, STAGE_Y + 6); cx.lineTo(x - 10, DH); cx.stroke(); }
+
+  // Hana on the stage, one size for each pose
+  const hj = Math.sin(hanaJump * Math.PI) * 34;
+  const hx = rx + 330;
+  if (hanaPose === 'sleep') {
+    const im = IMG['hana-sleep'], L = 300, w = im && im.naturalWidth ? L * im.naturalWidth / im.naturalHeight : 170;
+    drawSprite(IMG['prop-pillow'], hx - 92, STAGE_Y + 4, 86, { ph: 2.0 });
+    drawSprite(im, hx + 150, STAGE_Y - w / 2 + 6, L, { ph: 0.8, r: -Math.PI / 2, shadow: false });
+  } else {
+    drawSprite(IMG['hana-' + hanaPose], hx, STAGE_Y + 6 - hj, POSE_H[hanaPose] || 300, { ph: 0.8 });
+    const ph = propKey && STAGE_PROP[propKey];
+    if (ph) drawSprite(IMG['prop-' + propKey], hx + 215, STAGE_Y + 8 + Math.sin(t * 2.2) * 2, ph, { ph: 2.0 });
+  }
+  cx.fillStyle = sky.grade; cx.fillRect(rx, 0, rw, DH);
+
+  // ⏭️ "Next" card: where Hana goes next, and (in Say mode) the time to set
+  if (nextStop && (phase === 'play' || phase === 'myday')) {
+    const cxl = rx + rw - 236, cyt = 150, cw = 212, ch = 196;
+    cx.save();
+    cx.shadowColor = 'rgba(20,10,4,0.35)'; cx.shadowBlur = 16; cx.shadowOffsetY = 6;
+    cx.fillStyle = '#f6eedc'; roundRectPath(cx, cxl, cyt, cw, ch, 22); cx.fill(); cx.shadowColor = 'transparent';
+    cx.fillStyle = '#7a4b32'; cx.font = '700 17px Fredoka, sans-serif'; cx.textAlign = 'center'; cx.textBaseline = 'middle';
+    cx.fillText('Next ▶ つぎは…', cxl + cw / 2, cyt + 20);
+    const im = IMG['bg-' + nextStop.bg];
+    cx.save(); roundRectPath(cx, cxl + 14, cyt + 36, cw - 28, 96, 14); cx.clip();
+    if (im && im.naturalWidth) { const s2 = Math.max((cw - 28) / im.naturalWidth, 96 / im.naturalHeight); cx.drawImage(im, cxl + cw / 2 - im.naturalWidth * s2 / 2, cyt + 84 - im.naturalHeight * s2 / 2, im.naturalWidth * s2, im.naturalHeight * s2); }
+    cx.restore();
+    const showT = phase === 'myday' ? '?' : (cfg.mode === 'listen' ? '👂 ?' : digitalTime(targetMinutes).replace(' ', ' '));
+    cx.fillStyle = '#3d2417'; cx.font = '700 30px Fredoka, sans-serif'; cx.fillText(showT, cxl + cw / 2, cyt + 158);
+    cx.fillStyle = '#735542'; cx.font = '700 14px "Zen Maru Gothic", sans-serif'; cx.fillText(nextStop.shortJa, cxl + cw / 2, cyt + 182);
+    cx.restore();
+  }
 
   // AM/PM Part-of-Day + Digital Time Dial Pill drawn on top so it stays bright & readable at night!
   const pod = partOfDay(displayMinutes);
   cx.fillStyle = 'rgba(245,236,216,0.95)';
   cx.shadowColor = 'rgba(20,10,4,0.28)'; cx.shadowBlur = 12; cx.shadowOffsetY = 4;
-  roundRectPath(cx, rx + 20, 114, 248, 56, 22); cx.fill();
+  cx.font = '700 22px Fredoka, sans-serif'; const pillW = Math.max(248, cx.measureText(`${pod.icon} ${pod.en} · ${digitalTime(displayMinutes)}`).width + 44);
+  roundRectPath(cx, rx + 20, 114, pillW, 56, 22); cx.fill();
   cx.shadowColor = 'transparent';
   cx.fillStyle = '#3d2417'; cx.font = '700 22px Fredoka, sans-serif'; cx.textAlign = 'left'; cx.textBaseline = 'middle';
   cx.fillText(`${pod.icon} ${pod.en} · ${digitalTime(displayMinutes)}`, rx + 34, 134);
   cx.fillStyle = '#735542'; cx.font = '700 13px "Zen Maru Gothic", sans-serif';
   cx.fillText(pod.ja, rx + 64, 156);
   cx.restore();
+}
+
+function drawLeftSky(t, sky) {
+  const hr = displayMinutes / 60;
+  if (sky.night > 0.05) for (let i = 0; i < 14; i++) {
+    const x = 14 + (i * 61) % 410, y = 14 + (i * 37) % 120, tw = 0.45 + 0.55 * Math.sin(t * 3 + i);
+    cx.fillStyle = `rgba(255,250,220,${(sky.night * tw).toFixed(3)})`; cx.beginPath(); cx.arc(x, y, 1.6 + (i % 3), 0, 7); cx.fill();
+  }
+  if (sky.sunVis > 0.05) { cx.globalAlpha = sky.sunVis; drawSprite(IMG['sky-sun'], 52, 118 - Math.sin(clamp((hr - 6) / 12.5, 0, 1) * Math.PI) * 40, 74, { shadow: false, r: Math.sin(t * 0.8) * 0.08 }); cx.globalAlpha = 1; }
+  if (sky.night > 0.05) { cx.globalAlpha = sky.night; drawSprite(IMG['sky-moon'], 386, 122 - clamp((hr - 18.2) / 3.8, 0, 1) * 40, 80, { shadow: false, r: Math.sin(t * 1.1) * 0.06 }); cx.globalAlpha = 1; }
 }
 
 function draw(t) {
@@ -886,6 +907,7 @@ function draw(t) {
   const k = DPR * K;
   cx.setTransform(k, 0, 0, k, DPR * OX, DPR * OY);
   drawRightWorld(t, sky);
+  drawLeftSky(t, sky);
   drawClockTower(t, sky);
 
   // Soft storybook vignette
@@ -961,7 +983,8 @@ window.__ct = {
   get targetMinutes() { return targetMinutes; },
   clockAngles, snapMinutes, spokenTime, displayTime, allLines,
   setMinutes(m) { totalMinutes = clamp(m, 360, 1380); displayMinutes = totalMinutes; },
-  previewScene(bg, hana, prop) { setBg(bg); hanaPose = hana; propKey = prop; bgFade = 1; },
+  previewScene(bg, hana, prop) { setBg(bg); hanaPose = hana; propKey = prop; bgFade = 1; nextStop = null; },
+  get nextStop() { return nextStop; },
   checkTime, startRound: () => startRound(false), startMyDay: () => startRound(true),
   sim(s) { for (let i = 0; i < s * 30; i++) update(1 / 30); }
 };
