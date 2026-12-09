@@ -674,12 +674,9 @@ function MonkeyEscapeRunner({ askNext, onRecord, onFinish, unitItems = [] }: Run
   };
 
   // Pick a unit picture item to show on the trail collectible badge (respects active Emoji / Drawings / 3D Clay mode!)
-  const trailItem = useMemo(() => {
-    if (q.pic) return { p: q.pic, w: q.word || q.answer };
-    const found = unitItems.find(i => i.w.toLowerCase() === (q.word || q.answer).toLowerCase());
-    if (found) return { p: found.p || '🍌', w: found.w };
-    return { p: '🍌', w: 'banana' };
-  }, [q, unitItems]);
+  // 10 Dec 2026: only the question's own picture. Never a picture looked up from the ANSWER (that gave the answer away),
+  // and never a stand-in banana: a question without a picture simply shows none.
+  const trailItem = useMemo(() => (q.pic ? { p: q.pic, w: q.word || q.answer } : null), [q]);
 
   return (
     <div ref={rootRef} className={'mk-root' + (fullscreen ? ' mk-fullscreen' : '')} data-testid="monkey-escape-game" data-level={lvl.level}>
@@ -803,13 +800,7 @@ function MonkeyEscapeRunner({ askNext, onRecord, onFinish, unitItems = [] }: Run
 
           {/* ARTICULATED MONKEY RIG (60fps overlap on arms, legs, S-curve tail & blinking eyes) */}
           <g ref={monkeyWrapRef}>
-            {/* Banana Shield: a soft golden glow + a little 🍌 badge (was a dashed ring) */}
-            {shields > 0 && (
-              <g pointerEvents="none">
-                <circle cx="0" cy="0" r="58" fill="url(#mk-shield)" />
-                <text x="50" y="-56" fontSize="18" textAnchor="middle">🍌{shields > 1 ? '×' + shields : ''}</text>
-              </g>
-            )}
+            {/* 10 Dec 2026: Banana Shields are counted only in the corner (HUD, top right); nothing hangs over the monkey */}
             <g ref={monkeyBodyRef} style={{ transformOrigin: '0px 40px' }}>
               {/* Dec 9 2026: the monkey is painted in Google Flow; one picture per move (run / leap / swing / cheer) */}
               <svg ref={mkRunRef} x="-57" y="-60" width="104" height="114" viewBox="0 0 180 198" overflow="hidden">
@@ -848,9 +839,11 @@ function MonkeyEscapeRunner({ askNext, onRecord, onFinish, unitItems = [] }: Run
         )}
 
         {/* Trail Collectible Picture Badge (follows active Emoji / Drawings / 3D Clay mode!) */}
-        <div className="mk-trail-token" aria-hidden="true">
-          <Pic p={trailItem.p} w={trailItem.w} />
-        </div>
+        {trailItem && (
+          <div className="mk-trail-token" aria-hidden="true">
+            <Pic p={trailItem.p} w={trailItem.w} />
+          </div>
+        )}
 
         {/* Tsunagi Streak Cheer (3 / 5 / 10+ streaks ONLY — never on mistakes!) */}
         {tsuCheer && (
@@ -868,9 +861,11 @@ function MonkeyEscapeRunner({ askNext, onRecord, onFinish, unitItems = [] }: Run
       <div className={'mk-qcard' + (pickedOpt ? ' is-running' : '')}>
         <div className="mk-qhead">
           <div className="mk-qprompt">
-            <div className="mk-qpic">
-              <Pic p={trailItem.p} w={trailItem.w} />
-            </div>
+            {trailItem && (
+              <div className="mk-qpic">
+                <Pic p={trailItem.p} w={trailItem.w} />
+              </div>
+            )}
             <div className="mk-qtext">
               <h3>{q.prompt}</h3>
               {q.ja && <div lang="ja" className="u-small">{q.ja}</div>}

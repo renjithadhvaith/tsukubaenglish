@@ -8,51 +8,51 @@
 export const EXTRA_RAW: Record<string, string> = {
 /* ======================= ES ======================= */
 g3: `
-u1|Where is the Taj Mahal?|タージ・マハルはどこの国？|India|Brazil;Kenya;Canada
-u1|Where is Seoul?|ソウルはどこの国？|Korea|China;Japan;Italy
-u1|Where is the Statue of Liberty?|自由の女神はどこの国？|America|France;Australia;Egypt
-u1|Where are koalas from?|コアラはどこの国の動物？|Australia|Kenya;Brazil;Korea
-u1|Where is the Amazon River?|アマゾン川はどこの国？|Brazil|India;Canada;Japan
-u1|Where can you see giraffes and zebras in the wild?|野生のキリンやシマウマがいる国は？|Kenya|Canada;Korea;France
-u1|Where are curry and naan from?|カレーとナンはどこの国の料理？|India|Canada;Italy;Korea
-u1|Where is the Great Wall?|万里の長城はどこの国？|China|Egypt;Brazil;America
-u1|Where is kimchi from?|キムチはどこの国の料理？|Korea|France;Kenya;Australia
-u1|“Hello, I’m Mia.” You say …|「こんにちは、ミアです」と言われたら？|Hello, I’m Ken.|Good night.;Goodbye.;See you.
-u1|“Where are you from?” (日本) You say …|「出身は？」（日本）|I’m from Japan.|I’m Japan.;I’m from Ken.;I like Japan.
-u3|3 + 4 = ?|3たす4は？|seven|six;eight;nine
-u3|8 + 8 = ?|8たす8は？|sixteen|fifteen;eighteen;fourteen
-u3|11 + 3 = ?|11たす3は？|fourteen|thirteen;twelve;seventeen
-u3|20 − 3 = ?|20ひく3は？|seventeen|seven;thirteen;eighteen
-u3|How many legs does an octopus have?|タコの足は何本？|eight|six;ten;four
-u3|How many legs does an insect have?|昆虫の足は何本？|six|four;eight;two
-u3|How many months are in a year?|1年は何か月？|twelve|ten;eleven;twenty
-u3|What number is between eight and ten?|8と10の間の数は？|nine|seven;eleven;six
-u3|How many fingers are on two hands?|両手の指は何本？|ten|eight;twelve;five
-u3|How many wheels does a bicycle have?|自転車のタイヤはいくつ？|two|three;four;one
-u4|What color is a strawberry?|イチゴの色は？|red|blue;black;gray
-u4|What color is an orange?|オレンジの色は？|orange|blue;purple;gray
-u4|What color is milk?|牛乳の色は？|white|black;green;orange
-u4|What color is a tomato?|トマトの色は？|red|blue;purple;gray
-u4|What color is an eggplant?|ナスの色は？|purple|pink;yellow;orange
-u4|What color is a lemon?|レモンの色は？|yellow|blue;black;purple
-u4|What colors is a panda?|パンダの色は？|black and white|red and blue;pink and green;yellow and orange
-u4|What color is a polar bear?|シロクマの色は？|white|blue;pink;green
-u4|What color is a flamingo?|フラミンゴの色は？|pink|blue;green;black
-u4|What color is a Halloween pumpkin?|ハロウィンのカボチャの色は？|orange|blue;pink;purple
-u4|“Do you like blue?” (Yes) You say …|「青は好き？」（はい）|Yes, I do.|No, I don’t.;I’m blue.;Yes, I like.
-u4|“Do you like green?” (No) You say …|「緑は好き？」（いいえ）|No, I don’t.|Yes, I do.;No, I’m green.;I don’t green.
+u1|Where is the Taj Mahal?|タージ・マハルはどこの国？|India|Brazil;Kenya;Canada|🕌
+u1|Where is Seoul?|ソウルはどこの国？|Korea|China;Japan;Italy|🏙️
+u1|Where is the Statue of Liberty?|自由の女神はどこの国？|America|France;Australia;Egypt|🗽
+u1|Where are koalas from?|コアラはどこの国の動物？|Australia|Kenya;Brazil;Korea|🐨
+u1|Where is the Amazon River?|アマゾン川はどこの国？|Brazil|India;Canada;Japan|🏞️
+u1|Where can you see giraffes and zebras in the wild?|野生のキリンやシマウマがいる国は？|Kenya|Canada;Korea;France|🦒
+u1|Where are curry and naan from?|カレーとナンはどこの国の料理？|India|Canada;Italy;Korea|🍛
+u1|Where is the Great Wall?|万里の長城はどこの国？|China|Egypt;Brazil;America|🧱
+u1|Where is kimchi from?|キムチはどこの国の料理？|Korea|France;Kenya;Australia|🥬
+u1|“Hello, I’m Mia.” You say …|「こんにちは、ミアです」と言われたら？|Hello, I’m Ken.|Good night.;Goodbye.;See you.|👋
+u1|“Where are you from?” (日本) You say …|「出身は？」（日本）|I’m from Japan.|I’m Japan.;I’m from Ken.;I like Japan.|🗾
+u3|3 + 4 = ?|3たす4は？|seven|six;eight;nine|🧮
+u3|8 + 8 = ?|8たす8は？|sixteen|fifteen;eighteen;fourteen|🧮
+u3|11 + 3 = ?|11たす3は？|fourteen|thirteen;twelve;seventeen|🧮
+u3|20 − 3 = ?|20ひく3は？|seventeen|seven;thirteen;eighteen|🧮
+u3|How many legs does an octopus have?|タコの足は何本？|eight|six;ten;four|🐙
+u3|How many legs does an insect have?|昆虫の足は何本？|six|four;eight;two|🐜
+u3|How many months are in a year?|1年は何か月？|twelve|ten;eleven;twenty|🗓️
+u3|What number is between eight and ten?|8と10の間の数は？|nine|seven;eleven;six|🔢
+u3|How many fingers are on two hands?|両手の指は何本？|ten|eight;twelve;five|🙌
+u3|How many wheels does a bicycle have?|自転車のタイヤはいくつ？|two|three;four;one|🚲
+u4|What color is a strawberry?|イチゴの色は？|red|blue;black;gray|🍓
+u4|What color is an orange?|オレンジの色は？|orange|blue;purple;gray|🍊
+u4|What color is milk?|牛乳の色は？|white|black;green;orange|🥛
+u4|What color is a tomato?|トマトの色は？|red|blue;purple;gray|🍅
+u4|What color is an eggplant?|ナスの色は？|purple|pink;yellow;orange|🍆
+u4|What color is a lemon?|レモンの色は？|yellow|blue;black;purple|🍋
+u4|What colors is a panda?|パンダの色は？|black and white|red and blue;pink and green;yellow and orange|🐼
+u4|What color is a polar bear?|シロクマの色は？|white|blue;pink;green|🐻‍❄️
+u4|What color is a flamingo?|フラミンゴの色は？|pink|blue;green;black|🦩
+u4|What color is a Halloween pumpkin?|ハロウィンのカボチャの色は？|orange|blue;pink;purple|🎃
+u4|“Do you like blue?” (Yes) You say …|「青は好き？」（はい）|Yes, I do.|No, I don’t.;I’m blue.;Yes, I like.|💙
+u4|“Do you like green?” (No) You say …|「緑は好き？」（いいえ）|No, I don’t.|Yes, I do.;No, I’m green.;I don’t green.|💚
 `,
 g4: `
-u8|You buy food and drinks here. It is open 24 hours.|24時間開いていて食べ物や飲み物を買う所は？|convenience store|hospital;shrine;library
-u8|You buy flowers here.|花を買う所は？|flower shop|bakery;bank;gym
-u8|A cook makes your dinner here.|料理人が作ったご飯を食べる所は？|restaurant|post office;station;pool
-u8|You keep your money here.|お金を預ける所は？|bank|park;flower shop;fire station
-u8|You play on the swings and slides here.|ブランコやすべり台で遊ぶ所は？|park|bank;hospital;station
-u8|At school, you see the school nurse here.|学校で保健の先生がいる所は？|school nurse’s office|music room;computer room;library
-u8|At school, you play the recorder and sing here.|学校でリコーダーを吹いたり歌ったりする所は？|music room|restroom;teachers’ office;entrance
-u8|At school, you play basketball inside here.|学校の中でバスケットボールをする所は？|gym|library;classroom;restroom
-u8|You visit it at New Year. It has a torii gate.|鳥居があって初もうでに行く所は？|shrine|supermarket;bakery;station
-u8|“Where is the station?” Which is a good answer?|「駅はどこ？」に合う答えは？|It’s next to the park.|It’s a station.;I like the station.;Yes, it is.
+u8|You buy food and drinks here. It is open 24 hours.|24時間開いていて食べ物や飲み物を買う所は？|convenience store|hospital;shrine;library|🌙
+u8|You buy flowers here.|花を買う所は？|flower shop|bakery;bank;gym|💐
+u8|A cook makes your dinner here.|料理人が作ったご飯を食べる所は？|restaurant|post office;station;pool|🧑‍🍳
+u8|You keep your money here.|お金を預ける所は？|bank|park;flower shop;fire station|💰
+u8|You play on the swings and slides here.|ブランコやすべり台で遊ぶ所は？|park|bank;hospital;station|🛝
+u8|At school, you see the school nurse here.|学校で保健の先生がいる所は？|school nurse’s office|music room;computer room;library|🩹
+u8|At school, you play the recorder and sing here.|学校でリコーダーを吹いたり歌ったりする所は？|music room|restroom;teachers’ office;entrance|🎶
+u8|At school, you play basketball inside here.|学校の中でバスケットボールをする所は？|gym|library;classroom;restroom|🏀
+u8|You visit it at New Year. It has a torii gate.|鳥居があって初もうでに行く所は？|shrine|supermarket;bakery;station|⛩️
+u8|“Where is the station?” Which is a good answer?|「駅はどこ？」に合う答えは？|It’s next to the park.|It’s a station.;I like the station.;Yes, it is.|🗺️
 `,
 g5: `
 talk|Your friend says “How are you?” You say …|「元気？」と聞かれたら？|I’m good.|You’re welcome.;Me, too.;Good luck!
@@ -69,34 +69,34 @@ talk|Your friend says something surprising. You say …|びっくりする話を
 talk|Your friend says the right answer. You say …|友だちが正しいことを言ったら？|That’s right.|I’m sorry.;Pardon?;Excuse me.
 talk|You don’t know the answer. You say …|答えがわからないときは？|I don’t know.|You’re welcome.;Good luck!;Me, too.
 talk|Now you understand. You say …|わかった！というときは？|Oh, I see.|Pardon?;Good luck!;No, thank you.
-u2|What month comes just after July?|7月のすぐ次の月は？|August|June;September;October
-u2|Tanabata is in …|七夕は何月？|July|March;May;December
-u2|Halloween is in …|ハロウィンは何月？|October|August;April;June
-u2|How do you say “21st”?|「21st」の読み方は？|twenty-first|twenty-one;twentieth;twenty-third
-u2|The last month of the year is …|1年の最後の月は？|December|January;November;July
-u2|New Year’s Day is …|元日はいつ？|January 1st|December 31st;January 2nd;February 1st
-u2|How do you say “2nd”?|「2nd」の読み方は？|second|two;twelfth;twentieth
-u3|Fish can … but they can’t walk.|魚ができることは？|swim|fly;sing;cook
-u3|Most birds can … in the sky.|鳥が空でできることは？|fly|cook;read;play the guitar
-u3|“Can you play the piano?” (No) You say …|「ピアノを弾ける？」（いいえ）|No, I can’t.|Yes, I can.;No, I don’t.;I can’t piano.
-u3|You hit this instrument with sticks. It goes “boom boom”.|スティックでたたいて「ドンドン」と鳴る楽器は？|drum|violin;recorder;harmonica
-u3|You hold this small instrument at your mouth and move it left and right.|口に当てて左右に動かして吹く小さな楽器は？|harmonica|piano;drum;xylophone
-u3|This smart sea animal jumps out of the water.|水から跳ねる賢い海の動物は？|dolphin|crab;jellyfish;sea turtle
-u3|This sea animal has a hard shell and lays eggs on the beach.|かたいこうらがあり浜辺で卵を産む海の動物は？|sea turtle|shark;jellyfish;dolphin
-u3|You didn’t sleep last night. You feel …|昨夜寝ていないと…|sleepy|hungry;thirsty;happy
-u3|You want some water. You are …|水が飲みたいときは？|thirsty|hungry;sleepy;cold
-u3|“How’s the weather?” (☔) You say …|「天気は？」（☔）|It’s rainy.|It’s sunny.;It’s snowy.;It’s windy.
-u3|You have a big test today. You feel …|今日大きなテストがある。気持ちは？|nervous|hungry;thirsty;sunny
-u8|This person takes care of animals at the zoo.|動物園で動物の世話をする人は？|zookeeper|pilot;baker;writer
-u8|This person helps doctors and sick people at a hospital.|病院で医者や患者を助ける人は？|nurse|farmer;comedian;astronaut
-u8|This person sings songs on stage.|ステージで歌を歌う人は？|singer|vet;farmer;baker
-u8|This person makes computer programs.|コンピュータのプログラムを作る人は？|programmer|zookeeper;fire fighter;baker
-u8|This person helps people on a plane and serves drinks.|飛行機で乗客を助け飲み物を出す人は？|flight attendant|farmer;vet;writer
-u8|This person catches bad people.|悪い人をつかまえる人は？|police officer|baker;singer;nurse
-u8|This person climbs very high mountains.|とても高い山に登る人は？|mountaineer|cook;nurse;programmer
-u8|My father’s brother is my …|父の兄弟は？|uncle|aunt;cousin;grandfather
-u8|My aunt’s child is my …|おばの子どもは？|cousin|uncle;brother;grandfather
-u8|He helps everyone and says nice things. He is …|みんなを助けてやさしいことを言う人は？|kind|shy;sleepy;busy
+u2|What month comes just after July?|7月のすぐ次の月は？|August|June;September;October|🗓️
+u2|Tanabata is in …|七夕は何月？|July|March;May;December|🎋
+u2|Halloween is in …|ハロウィンは何月？|October|August;April;June|🎃
+u2|How do you say “21st”?|「21st」の読み方は？|twenty-first|twenty-one;twentieth;twenty-third|🔢
+u2|The last month of the year is …|1年の最後の月は？|December|January;November;July|🗓️
+u2|New Year’s Day is …|元日はいつ？|January 1st|December 31st;January 2nd;February 1st|🎍
+u2|How do you say “2nd”?|「2nd」の読み方は？|second|two;twelfth;twentieth|🥈
+u3|Fish can … but they can’t walk.|魚ができることは？|swim|fly;sing;cook|🐟
+u3|Most birds can … in the sky.|鳥が空でできることは？|fly|cook;read;play the guitar|🐦
+u3|“Can you play the piano?” (No) You say …|「ピアノを弾ける？」（いいえ）|No, I can’t.|Yes, I can.;No, I don’t.;I can’t piano.|🎹
+u3|You hit this instrument with sticks. It goes “boom boom”.|スティックでたたいて「ドンドン」と鳴る楽器は？|drum|violin;recorder;harmonica|🔊
+u3|You hold this small instrument at your mouth and move it left and right.|口に当てて左右に動かして吹く小さな楽器は？|harmonica|piano;drum;xylophone|🎵
+u3|This smart sea animal jumps out of the water.|水から跳ねる賢い海の動物は？|dolphin|crab;jellyfish;sea turtle|🌊
+u3|This sea animal has a hard shell and lays eggs on the beach.|かたいこうらがあり浜辺で卵を産む海の動物は？|sea turtle|shark;jellyfish;dolphin|🏖️
+u3|You didn’t sleep last night. You feel …|昨夜寝ていないと…|sleepy|hungry;thirsty;happy|🥱
+u3|You want some water. You are …|水が飲みたいときは？|thirsty|hungry;sleepy;cold|🚰
+u3|“How’s the weather?” (☔) You say …|「天気は？」（☔）|It’s rainy.|It’s sunny.;It’s snowy.;It’s windy.|☔
+u3|You have a big test today. You feel …|今日大きなテストがある。気持ちは？|nervous|hungry;thirsty;sunny|📝
+u8|This person takes care of animals at the zoo.|動物園で動物の世話をする人は？|zookeeper|pilot;baker;writer|🦁
+u8|This person helps doctors and sick people at a hospital.|病院で医者や患者を助ける人は？|nurse|farmer;comedian;astronaut|🏥
+u8|This person sings songs on stage.|ステージで歌を歌う人は？|singer|vet;farmer;baker|🎤
+u8|This person makes computer programs.|コンピュータのプログラムを作る人は？|programmer|zookeeper;fire fighter;baker|💻
+u8|This person helps people on a plane and serves drinks.|飛行機で乗客を助け飲み物を出す人は？|flight attendant|farmer;vet;writer|✈️
+u8|This person catches bad people.|悪い人をつかまえる人は？|police officer|baker;singer;nurse|🚓
+u8|This person climbs very high mountains.|とても高い山に登る人は？|mountaineer|cook;nurse;programmer|🏔️
+u8|My father’s brother is my …|父の兄弟は？|uncle|aunt;cousin;grandfather|👨‍👩‍👧
+u8|My aunt’s child is my …|おばの子どもは？|cousin|uncle;brother;grandfather|👨‍👩‍👧
+u8|He helps everyone and says nice things. He is …|みんなを助けてやさしいことを言う人は？|kind|shy;sleepy;busy|💗
 `,
 /* ======================= JHS ======================= */
 g7: `
