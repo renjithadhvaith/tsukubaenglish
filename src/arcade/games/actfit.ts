@@ -5,6 +5,7 @@
 
 export type Fit = { min: number; max?: number; why: string };
 export const ACT_FIT: Record<string, Fit> = {
+  shapes: { min: 3, max: 4, why: 'Let’s Try 1 Unit 7: shapes, colours, “___, please.”, “How many?”, “This is for you.”' },
   reveal: { min: 3, why: 'Ask the unit question; works with any picture words.' },
   spectrum: { min: 3, why: 'Like / can / how often: one true answer each.' },
   flashcount: { min: 3, max: 6, why: '“How many?” with numbers 1–20.' },
@@ -56,6 +57,7 @@ const RULES: [RegExp, string[]][] = [
   [/\b(went|ate|saw|enjoyed|played|watched|visited)\b|\bdid you\b|\b(was|were) [a-z]+ing\b/i, ['alibi', 'fortunately', 'hotseat']],
   [/\bwhere is (the|my|your)\b|\b(under|on|by) the (desk|bed|table|box|chair|sofa|tree)\b/i, ['mewo', 'spotdiff']],
   [/\bthere (is|are)\b/i, ['spotdiff', 'escape']],
+  [/\b(triangle|circle|square|rectangle|diamond|shapes?)\b|this is for you/i, ['shapes', 'flashcount', 'reveal']],
   [/\bhow many\b/i, ['flashcount', 'secretnum', 'spotdiff']],
   [/\bgoing to\b|\bwill you\b/i, ['speedtalk', 'gacha', 'hotseat']],
   [/\bcan you\b|\bi can\b|\bcan’t\b|\bcan't\b/i, ['builder', 'spectrum', 'strike']],

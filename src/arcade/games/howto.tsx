@@ -371,6 +371,18 @@ export const GUIDES: Record<string, Guide> = {
       { img: H('opinion', 2), e: '🔁', who: 'C', en: 'I changed my mind! I vote for winter now.', ja: 'かんがえが かわった！ふゆに いれるよ。' },
       { img: H('opinion', 3), e: '🎉', who: '🧑‍🏫', en: 'Great reasons! Winter wins our class vote!', ja: 'いい りゆうが たくさん！クラスの けっていは ふゆ！' }],
   },
+  shapes: {
+    steps: [[H('shapes', 1), '🗣️', 'いろと かたちを 英語で たのもう。「A red triangle, please.」', 'Ask: “A red triangle, please.” Tap the colour, then the shape.'],
+      [H('shapes', 2), '🧩', 'ねんどプレスが かたちを 作って、絵に とんでいくよ！', 'The clay press makes it, and it flies into the picture!'],
+      [H('shapes', 3), '🎁', 'かぞえたら、じぶんの 絵を 作って プレゼント！「This is for you.」', 'Count the shapes, then make your own picture and give it!']],
+    demo: [{ img: H('shapes', 1), e: '🏠', who: '🧑‍🏫', en: 'Let’s make a house!', ja: 'いえを 作ろう！' },
+      { img: H('shapes', 1), e: '🔺', who: 'A', en: 'A red triangle, please.', ja: 'あかい さんかくを ください。' },
+      { img: H('shapes', 2), e: '🧩', who: '🧑‍🏫', en: 'Here you are!', ja: 'はい、どうぞ！' },
+      { img: H('shapes', 2), e: '🟨', who: 'B', en: 'A yellow square, please.', ja: 'きいろい しかくを ください。' },
+      { img: H('shapes', 2), e: '🔢', who: '🧑‍🏫', en: 'How many squares?', ja: 'しかくは いくつ？' },
+      { img: H('shapes', 3), e: '3️⃣', who: 'A', en: 'Three squares!', ja: '3つ！' },
+      { img: H('shapes', 3), e: '🎁', who: 'B', en: 'This is for you!', ja: 'これ、あなたに あげる！' }],
+  },
   hotseat: {
     steps: [[H('hotseat', 1), '🔥', '1人が ホットシートに すわって、みんなからの しつもんに こたえるよ。', 'One classmate sits in the hot seat.'],
       [H('hotseat', 2), '🎯', 'チームは ミッションの ぶんけいで しつもんして ポイントを とろう！', 'Teams ask mission questions to score points.'],
@@ -412,6 +424,21 @@ export function SampleRound({ frames, onClose }: { frames: Frame[]; onClose: () 
   );
 }
 
+/** ⛶ Full screen for the class TV (9 Dec 2026): the same switch as the game bar's ⛶ (games/appmode.tsx), shown next to the
+    guide so teachers find it; the game bar's Fit then grows the activity to fill the screen. */
+export function FullBtn() {
+  const [fs, setFs] = useState(() => typeof document !== 'undefined' && !!document.fullscreenElement);
+  useEffect(() => { const h = () => setFs(!!document.fullscreenElement); document.addEventListener('fullscreenchange', h); return () => document.removeEventListener('fullscreenchange', h); }, []);
+  const ok = typeof document !== 'undefined' && !!(document.documentElement.requestFullscreen || (document.documentElement as any).webkitRequestFullscreen);
+  if (!ok) return null;
+  const go = () => {
+    const b = document.querySelector('#ua-playbar [data-a="full"]') as HTMLButtonElement | null;
+    if (b) { b.click(); return; }
+    try { if (document.fullscreenElement) void document.exitFullscreen(); else void document.documentElement.requestFullscreen(); } catch { /* needs a tap */ }
+  };
+  return <button className={'u-btn' + (fs ? ' on' : '')} onClick={go} title="Full screen for the class TV">{fs ? '🗗 Leave full screen' : '⛶ Full screen'}</button>;
+}
+
 /** the three clay steps + the sample round button (ES grades open it the first time) */
 export function HowTo({ id, grade }: { id: string; grade: number }) {
   const g = GUIDES[id]; const key = 'howto.' + id;
@@ -423,6 +450,7 @@ export function HowTo({ id, grade }: { id: string; grade: number }) {
   return (
     <div className="ht">
       <div className="u-row"><button className="u-btn" onClick={() => setOpen(o => !o)}>{open ? '🔼 あそびかた をとじる' : '🧸 あそびかた (How to play)'}</button><button className="u-btn u-main" onClick={() => { setDemo(true); sfx.flip(); }}>▶ おためし (Sample round)</button>
+        <FullBtn />
         {x && <><button className={'u-btn' + (pane === 'say' ? ' on' : '')} onClick={() => tog('say')}>💬 つかう えいご</button><button className={'u-btn' + (pane === 'tch' ? ' on' : '')} onClick={() => tog('tch')}>📘 先生メモ (Teacher notes)</button></>}</div>
       {open && <ol className="ht-steps">{g.steps.map(([img, e, ja, en], k) => <li key={k} className="ht-step"><span className="ht-n">{k + 1}</span><ClayImg className="ht-img" src={img} e={e} /><p className="ht-ja">{ja}</p><p className="ht-en">{en}</p></li>)}</ol>}
       {x && pane === 'say' && <div className="ht-say" aria-label="Useful English"><p className="ht-cap">💬 タップすると 声が きこえるよ。まねして 言ってみよう！ <small>Tap to hear, then say it.</small></p>

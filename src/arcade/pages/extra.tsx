@@ -1,3 +1,4 @@
+import { FriendPasses } from '../lib/pass';
 import { useEffect, useMemo, useState, type FormEvent } from 'react';
 import { TrophyShelf } from '../components/trophy';
 import { DATA, lockIdFor, resolveUnit, unitLabel, unitsOf } from '../lib/core';
@@ -293,6 +294,7 @@ export function Teacher() {
       <p className="u-lead">On this device you are the teacher, so everything is open here. Students need the code, or press “Open for lesson”.</p>
       <FoldAll />
       <TeacherTools />
+      <FriendPasses />
       <HowToOpen />
       <MasterSwitch />
       <SectionControl />

@@ -248,8 +248,9 @@ function PaperScene({ id, node, open }: { id: string; node: Node; open: number }
       onPointerMove={e => { const r = e.currentTarget.getBoundingClientRect(); setM({ x: ((e.clientX - r.left) / r.width - 0.5) * 24, y: ((e.clientY - r.top) / r.height - 0.5) * 24 }); }} onPointerLeave={() => setM({ x: 0, y: 0 })}>
       {art !== 'none' && <img className="pp-art" src={`/haunted/${id}.webp`} alt="" onLoad={() => setArt('ok')} onError={() => setArt('none')} style={par(-0.3)} />}
       {art !== 'ok' && <div className="pp-layer pp-back" style={par(-0.4)}>{P.back.map((e, i) => <span key={i} className="pp-cut" style={{ ['--r' as any]: `${(i - 1) * 5}deg` }}>{e}</span>)}</div>} {/* the painting already shows the sky and the room */}
-      <div className={'pp-layer pp-main' + (node.ghost ? ' ghost' : '')} style={par(0.25)}><span className="pp-cut pp-hero">{node.e}</span>{node.ghost && <span className="pp-cut pp-boo">👻</span>}</div>
-      <div className="pp-layer pp-front" style={par(0.9)}>{P.front.map((e, i) => <span key={i} className="pp-cut" style={{ ['--r' as any]: `${(i % 2 ? 1 : -1) * 7}deg` }}>{e}</span>)}</div>
+      {/* the paper cut-outs are only the stand-in for a missing painting; on top of a painting they looked like stickers */}
+      {(art !== 'ok' || node.ghost) && <div className={'pp-layer pp-main' + (node.ghost ? ' ghost' : '')} style={par(0.25)}>{art !== 'ok' && <span className="pp-cut pp-hero">{node.e}</span>}{node.ghost && <span className="pp-cut pp-boo">👻</span>}</div>}
+      {art !== 'ok' && <div className="pp-layer pp-front" style={par(0.9)}>{P.front.map((e, i) => <span key={i} className="pp-cut" style={{ ['--r' as any]: `${(i % 2 ? 1 : -1) * 7}deg` }}>{e}</span>)}</div>}
       {art !== 'ok' && <div className="pp-ground" />}
       <div className="pp-curtain" />
     </div>

@@ -6,6 +6,8 @@
      enabled = false               → everyone
    Like the section locks, the row has a secret random code, so students can never type it open. */
 import type { LockRow } from './locks';
+/* a friend pass is saved as ua.pass in localStorage (lib/pass.tsx); read it directly so this file stays light */
+const passOn = (): boolean => { try { const p = JSON.parse(localStorage.getItem('unitarcade.ua.pass') || 'null'); return !!p && p.until > Date.now(); } catch { return false; } };
 
 export const UNIVERSE_LOCK = 'home#universe';
 type LocksLike = { teacher: boolean; rows: Record<string, LockRow> } | null | undefined;
@@ -21,6 +23,7 @@ export function universeForStudents(L: LocksLike): boolean {
 /** Teacher always sees it (unless previewing as a student); students only when the teacher switched it on. */
 export function universeVisible(L: LocksLike, previewing: boolean): boolean {
   if (L && L.teacher && !previewing) return true;
+  if (passOn()) return true; /* 🎟️ friend pass: everything open */
   return universeForStudents(L);
 }
 

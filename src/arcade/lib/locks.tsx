@@ -62,6 +62,8 @@ export const EXTRA_LOCKS: { id: string; label: string }[] = [
   { id: 'xtra.album5', label: '🟧 Grade 5 album (Planet Kizuna, in the treasure chest)' },
   { id: 'xtra.album6', label: '🟦 Grade 6 album (Earth Album, in the treasure chest)' },
 ];
+/** 🎟️ friend pass on this device (lib/pass.tsx saves it; read here without importing it, to avoid an import loop) */
+const passOn = (): boolean => { const p = store.get<{ until?: number } | null>('ua.pass', null); return !!p && (p.until || 0) > Date.now(); };
 export const isExtraLock = (id: string): boolean => id.startsWith('xtra.');
 export type LockRow = { id: string; enabled: boolean; version: number; open_until: string | null; is_default: boolean };
 type LocalRow = LockRow & { hash: string | null };
@@ -257,6 +259,7 @@ export function LocksProvider({ children }: { children: React.ReactNode }) {
 
   const isOpen = (id: string) => {
     if (teacher) return true;
+    if (passOn()) return true; /* 🎟️ friend pass: the whole app is open on this device until the pass ends (lib/pass.tsx) */
     const r = rows[id];
     /* no saved row: open only when the lock list really loaded (or local mode). A blocked or failed cloud request
        (school network blocking the cloud, 24 Nov 2026) must keep everything closed, never open every grade. */

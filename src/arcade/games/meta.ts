@@ -166,6 +166,7 @@ export const GAME_META: Meta[] = [
   { id: 'blinktype', name: 'Blink & Type', emoji: '⚡', tab: 'Read & Write', desc: 'The word flashes or floats away. Remember it and type it!', modes: '📱', isNew: true, need: p => typeNeed(p) },
   { id: 'halfhalf', name: 'Half & Half', emoji: '🧩', tab: 'Read & Write', desc: 'Match the two halves of each sentence. 1 or 2 players!', modes: '📱📺', isNew: true, need: () => null },
   { id: 'spyfall', name: 'Spyfall', emoji: '🕵️‍♀️', tab: 'Activities', desc: 'Everyone knows the secret place… except the spy. Ask questions to find them!', modes: '📱📺', isNew: true, need: () => null },
+  { id: 'shapes', name: 'Clay Shape Workshop', emoji: '🔺', tab: 'Activities', desc: '“A red triangle, please.” The clay press makes the shape and it flies into the picture. Count, then make your own: “This is for you!”', modes: '📺📱', isNew: true, need: () => null },
   { id: 'haunted', name: 'Haunted House', emoji: '🏚️', tab: 'Activities', desc: 'Choose your path with reasons. Ghosts ask you real questions!', modes: '📺', isNew: true, need: () => null },
   { id: 'mewo', name: 'Where’s Mewo?', emoji: '🐱', tab: 'Activities', desc: 'Hide the cat in, on, under or by something. Ask to find it!', modes: '📺📱', isNew: true, need: () => null },
   { id: 'dreamfriend', name: 'Dream Friend Dictation', emoji: '🎨', tab: 'Activities', desc: 'Describe a crazy friend. Everyone draws it. Whose is closest?', modes: '📺', isNew: true, need: () => null },

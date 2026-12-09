@@ -1,3 +1,4 @@
+import { usePass } from '../lib/pass';
 import React, { useEffect, useState } from 'react';
 import { gradeOf, resolveUnit, unitLabel, store } from '../lib/core';
 import { useLocks, lastTry } from '../lib/locks';
@@ -191,13 +192,14 @@ function SkinPicker() {
 }
 
 export function Footer() {
-  const L = useLocks(); const pv = useStudentPreview();
+  const L = useLocks(); const pv = useStudentPreview(); const pass = usePass();
   return (
     <footer className="u-foot">
       <button className="u-btn" onClick={() => go('stickers')}>⭐ Sticker Book</button>
       <button className="u-btn" onClick={() => go('account')}>🎒 Student sign-in</button>
-      <button className="u-btn" onClick={() => go('stats')}>📈 Statistics</button>
-      <button className="u-btn" onClick={() => go('teacher')} aria-label="Teacher page">🔑 Teacher</button>
+      {!pass && <button className="u-btn" onClick={() => go('stats')}>📈 Statistics</button>}
+      {!pass && <button className="u-btn" onClick={() => go('teacher')} aria-label="Teacher page">🔑 Teacher</button>}
+      {pass && <span className="u-small">🎟️ Friend pass: everything open until {new Date(pass.until).toLocaleDateString()}</span>}
       {/* audit C1: this used to say nothing was saved, which was not true once a student signed in */}
       <span className="u-small">Not signed in: nothing is saved online. Signed in: your class, number, nickname and scores are saved for your teacher. No names, no email addresses.</span>
       {/* ℹ️ build info stays down here, closed (v32); 🖼️ picture settings now live in 🔑 Teacher → ⚙️ Teacher tools & settings (7 Dec 2026) */}

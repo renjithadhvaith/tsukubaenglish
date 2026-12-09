@@ -1834,3 +1834,28 @@ Google Flow project "Dec 09 - 12:44" (renbol2025; Nano Banana 3 for the first 21
 - Voices: `bun scripts/voice-howto.ts` now also lists the useful-English lines; 72 new Kokoro lines made with `checked.py`
   (packs `howto-9d4926a4.mp3`, `howto-7ecc4d75.mp3`; low Whisper scores were only names: Janken, Inky, Mewo, Tsukuba).
 - Test: `src/arcade/games/phase9.test.ts` (own pictures for the 12 guides, every picture exists, notes complete and bilingual).
+
+## 9 Dec 2026 (afternoon, 2): Haunted House fix, ⛶ for activities, friend pass, Clay Shape Workshop
+- **Haunted House:** the painting now covers the whole frame (Tailwind's `img{max-width:100%}` stopped the 108 % parallax
+  image short, leaving a dark strip on the right; `.pp-art` now has `max-width:none`). The paper cut-outs (house emoji,
+  grave, leaves, sprigs) were only the stand-in for a missing painting; they no longer sit on top of a painting (the 👻 for
+  ghost rooms stays). `.pp-stage` gets `isolation:isolate` so its layers can never paint over the game bar.
+- **⛶ Full screen** button next to every activity's 🧸 guide (`FullBtn` in howto.tsx, same switch as the game bar's ⛶);
+  in full screen the picture stages may use 72 vh.
+- **Advice Hotline** step 1 picture remade in Flow with the whole red rotary phone on a table (the cord now goes somewhere).
+- **🎟️ Friend pass** (`src/arcade/lib/pass.tsx`, SQL `drizzle/migrations/0011_friend_pass.sql`): Teacher panel → 🎟️ Friend
+  pass → name + 1 week / 1 month / 3 months / 1 year → link `#/pass/<id>` + QR. The friend's device opens every grade, unit,
+  activity and the Learning Universe until the end date; 🔑 Teacher and 📈 Statistics are hidden there (and their pages show a
+  friendly note). ⛔ Close now ends it: the app re-checks at start and every hour. **The SQL still has to be run once** (the
+  panel shows the one-line Lovable prompt until it is).
+- **🔺 Clay Shape Workshop** (new activity, Grade 3–4, Let's Try 1 Unit 7): `public/shapeshop/index.html` in the Sentence
+  Machine's clay workshop (same painting, clay code, music box and voice player). The class asks “A red triangle, please.”,
+  taps colour then shape, and the clay press squishes it out; it flies into one of 7 pictures (house, rocket, cat, robot,
+  ice cream, boat, Mt. Tsukuba). Wrong shapes plop on the bench and go back. Each picture comes alive, then “How many
+  triangles?” (1–6). Free make: drag, turn, resize, throw away, then 🎁 “This is for you!” → Tsunagi “Thank you!”.
+  ⚙️: “The press asks” (listening mode), 3/5/7 pictures, voice, music. In the Hub: `shapeact.tsx` (iframe + ⛶ Full screen),
+  guide pictures `clayart/howto/shapes-1..3.webp` (Flow), notes + useful English, ⭐ pick for units with shape words.
+  Voices: 141 Kokoro lines (`scripts/voice-shapeshop.ts`, packs `shapes-*.mp3`).
+- Image check: every picture the app references exists; the only “missing” ones are optional art slots with drawn
+  fallbacks (arena background, Planet 360 panorama, Clay Kitchen painted backdrop).
+- Tests: `phase9.test.ts` (+ shapes registered for Grade 3–4, pass expiry). All 89 game/lib test files pass.

@@ -144,12 +144,12 @@
 .mw3 .u-msg{ position:absolute; inset:auto 1rem 1rem 1rem; }
 
 /* 🏚️📜 Haunted House papercraft diorama (Dec 2026) */
-.pp-stage{ position:relative; aspect-ratio:16/9; max-height:60vh; width:100%; overflow:hidden; border-radius:22px; margin:.4rem 0 .6rem;
+.pp-stage{ position:relative; isolation:isolate; z-index:0; aspect-ratio:16/9; max-height:60vh; width:100%; overflow:hidden; border-radius:22px; margin:.4rem 0 .6rem;
   background:radial-gradient(120% 90% at 50% 10%, var(--sky1), var(--sky2)); box-shadow:0 10px 0 #0c0a16, inset 0 0 0 6px #f4ead8, inset 0 0 0 9px #c9b28c;
   perspective:900px; user-select:none; }
 .pp-stage::after{ content:''; position:absolute; inset:0; pointer-events:none; opacity:.18; mix-blend-mode:multiply;
   background-image:repeating-linear-gradient(35deg, rgba(0,0,0,.25) 0 1px, transparent 1px 4px), repeating-linear-gradient(-35deg, rgba(0,0,0,.15) 0 1px, transparent 1px 5px); }
-.pp-art{ position:absolute; inset:-4%; width:108%; height:108%; object-fit:cover; transition:transform .25s ease-out; }
+.pp-art{ position:absolute; inset:-4%; width:108%; height:108%; max-width:none; max-height:none; object-fit:cover; transition:transform .25s ease-out; }
 .pp-layer{ position:absolute; left:0; right:0; display:flex; justify-content:space-around; align-items:flex-end; transition:transform .25s ease-out; pointer-events:none; }
 .pp-back{ top:6%; font-size:clamp(2.2rem,8vw,4.4rem); opacity:.92; }
 .pp-main{ top:22%; justify-content:center; font-size:clamp(4rem,16vw,8.5rem); }
@@ -298,3 +298,13 @@
 .is-twist{ animation:clay-pop .35s ease-out; }
 .fd-stage.clay-fallback,.fd-buzz.clay-fallback,.st-art.clay-fallback,.st-pins.clay-fallback,.jk-rep.clay-fallback,.is-hero.clay-fallback,.is-twist.clay-fallback,.sv-pic.clay-fallback{ display:flex; align-items:center; justify-content:center; font-size:4rem; background:var(--u-soft); }
 @media (prefers-reduced-motion: reduce){ .st-pins,.fd-x,.jk-hand,.is-twist{ animation:none!important; } }
+
+/* ⛶ full screen (phase 9): the picture stages use more of the TV */
+html.ua-fs .pp-stage{ max-height:72vh; }
+
+/* 🔺 Clay Shape Workshop frame (phase 9) */
+.ss-wrap{ display:grid; gap:.5rem; margin:.6rem 0; }
+.ss-box{ position:relative; width:100%; aspect-ratio:16/9; max-height:78vh; border-radius:18px; overflow:hidden; background:#3a2e26; box-shadow:0 6px 0 var(--u-shade); }
+.ss-box iframe{ position:absolute; inset:0; width:100%; height:100%; border:0; }
+.ss-box.fs{ max-height:none; border-radius:0; aspect-ratio:auto; }
+.ss-exit{ position:absolute; top:10px; left:10px; z-index:2; width:44px; height:44px; border-radius:50%; border:0; background:#e9dcc2; font-size:20px; cursor:pointer; }

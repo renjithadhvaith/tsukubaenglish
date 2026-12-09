@@ -41,11 +41,12 @@ function Loading() {
 import { TrophyReveal } from './components/trophy';
 import { startTown } from './games/townskin';
 import { startAppMode } from './games/appmode';
+import { activePass, PassNoTeacher, PassPage, startPassWatch } from './lib/pass';
 import { startJuice } from './lib/juice';
 /* 🌆 town skins, 🎮 app mode and ✨ effects start with the app. They used to start only because the game list happened
    to load games/sentences.tsx at startup; since the games load on demand (15 Nov 2026) they start here (each runs once). */
 injectHomeStyles(); /* 🎨 every stylesheet Home relied on, in the old order (homestyles.ts). Called, not just imported: package.json says sideEffects:false, so a bare import is dropped from the build. */
-startTown(); startAppMode(); startJuice();
+startTown(); startAppMode(); startJuice(); startPassWatch(); /* 🎟️ friend pass: check it with the server at start + every hour */
 
 /** 🌌 21 Nov 2026: the Learning Universe is teacher-only unless the teacher opened it for everyone (a typed #/universe link too) */
 function UniverseGate({ children }: { children: React.ReactNode }) {
@@ -68,6 +69,8 @@ function Shell() {
   }, [a]);
   let page: React.ReactNode;
   if (!a) page = <Home />;
+  else if (a === 'pass' && b) page = <PassPage id={b} />; /* 🎟️ a friend opens the whole-app pass link */
+  else if ((a === 'teacher' || a === 'stats') && activePass()) page = <PassNoTeacher />; /* no teacher settings on a pass device */
   else if (a === 'teacher') page = <Teacher />;
   else if (a === 'stickers') page = <Stickers />;
   else if (a === 'account') page = <Account />;

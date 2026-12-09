@@ -16,6 +16,7 @@ import { JHS_ACTS } from './jhsacts';
 import { FUN_ACTS } from './funacts';
 import { ALT_ACTS } from './altacts';
 import { TOP_ACTS } from './topacts';
+import { SHAPE_ACTS } from './shapeact';
 
 const uniq = (a: string[]) => Array.from(new Set(a));
 const clean = (s: string) => s.replace(/___\([^)]*\)/g, '___');
@@ -239,4 +240,4 @@ export function RecordReplay({ ctx }: { ctx: GameCtx }) {
   );
 }
 
-export const ACTIVITY_GAMES: Record<string, (p: { ctx: GameCtx }) => any> = { survey2: SurveyReport, recrev: RecordReplay, ...LANG_ACTS, ...JHS_ACTS, ...FUN_ACTS, ...ALT_ACTS, ...TOP_ACTS };
+export const ACTIVITY_GAMES: Record<string, (p: { ctx: GameCtx }) => any> = { survey2: SurveyReport, recrev: RecordReplay, ...LANG_ACTS, ...JHS_ACTS, ...FUN_ACTS, ...ALT_ACTS, ...TOP_ACTS, ...SHAPE_ACTS };

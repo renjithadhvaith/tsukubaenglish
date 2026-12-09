@@ -34,3 +34,20 @@ describe('phase 9: teacher notes + useful English', () => {
     }
   });
 });
+
+describe('phase 9b: Clay Shape Workshop + friend pass', () => {
+  it('the shapes activity is registered for Grade 3–4 with its own page', async () => {
+    const { ACT_FIT, fitsGrade } = await import('./actfit');
+    expect(ACT_FIT['shapes']).toBeTruthy(); expect(fitsGrade('shapes', 3)).toBe(true); expect(fitsGrade('shapes', 5)).toBe(false);
+    expect(existsSync(pub('/shapeshop/index.html'))).toBe(true);
+    for (const n of [1, 2, 3]) expect(existsSync(pub(`/clayart/howto/shapes-${n}.webp`))).toBe(true);
+  });
+  it('a friend pass is active only until its end time', async () => {
+    const { activePass } = await import('../lib/pass');
+    localStorage.setItem('unitarcade.ua.pass', JSON.stringify({ id: 'abc', until: Date.now() + 60000, label: 'x' }));
+    expect(activePass()?.id).toBe('abc');
+    localStorage.setItem('unitarcade.ua.pass', JSON.stringify({ id: 'abc', until: Date.now() - 1, label: 'x' }));
+    expect(activePass()).toBeNull();
+    localStorage.removeItem('unitarcade.ua.pass');
+  });
+});
