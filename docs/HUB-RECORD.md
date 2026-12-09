@@ -1816,3 +1816,7 @@ zoom screenshots of the Flow image URL (`…=s0` gives the original size; downlo
 - **Voices TSV:** exported new sample-round lines via `bun scripts/voice-howto.ts scripts/colab/voice-batches/howto-phase8.tsv`
   (audio clips left for `scripts/voice-onnx/checked.py`).
 - **Tests:** `src/arcade/games/phase8.test.ts` passes; `tsc --noEmit` clean on all touched files.
+- 9 Dec 2026 (Claude check of phase 8): tests pass; four sample rounds made clearer (Secret Sentence: "Everyone, close your
+  eyes! B, build…"; Escape Room names the three fruits so the clue logic works; Alibi starts with "Detective A, ask the
+  suspects."; Find Someone Who adds B's answer "It was beautiful!"). 69 voice lines made with `checked.py` (Whisper-checked,
+  2 packs `howto-*.mp3`); all 185 sample-round lines in all 33 guides now have Kokoro clips.

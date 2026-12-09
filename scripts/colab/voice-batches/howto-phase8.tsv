@@ -4,11 +4,11 @@ do you have a cat?	howto	Do you have a cat?	Do you have a cat?
 how many cats?	howto	How many cats?	How many cats?
 two cats	howto	Two cats!	Two cats!
 i have one cat that's a difference	howto	I have one cat! That’s a difference!	I have one cat! That’s a difference!
-close your eyes build your secret sentence	howto	Close your eyes! Build your secret sentence.	Close your eyes! Build your secret sentence.
+everyone close your eyes b build your secret sentence	howto	Everyone, close your eyes! B, build your secret sentence.	Everyone, close your eyes! B, build your secret sentence.
 can you cook?	howto	Can you cook?	Can you cook?
 yes i can swim very well	howto	Yes! I can swim very well.	Yes! I can swim very well.
 cool let's go swimming	howto	Cool! Let’s go swimming!	Cool! Let’s go swimming!
-you are locked in share your clues	howto	You are locked in! Share your clues.	You are locked in! Share your clues.
+you are locked in the fruits are apples bananas and grapes share your clues	howto	You are locked in! The fruits are apples, bananas and grapes. Share your clues.	You are locked in! The fruits are apples, bananas and grapes. Share your clues.
 what's your clue?	howto	What’s your clue?	What’s your clue?
 ken likes apples	howto	Ken likes apples.	Ken likes apples.
 my clue says mia doesn't like bananas	howto	My clue says Mia doesn’t like bananas.	My clue says Mia doesn’t like bananas.
@@ -39,7 +39,7 @@ hello i like soccer i play every sunday	howto	Hello! I like soccer. I play every
 now listen back how was your voice?	howto	Now listen back! How was your voice?	Now listen back! How was your voice?
 i can speak a little louder and add one more sentence	howto	I can speak a little louder and add one more sentence!	I can speak a little louder and add one more sentence!
 record again much clearer great job	howto	Record again! Much clearer! Great job!	Record again! Much clearer! Great job!
-someone ate the cake suspect a come in	howto	Someone ate the cake! Suspect A, come in.	Someone ate the cake! Suspect A, come in.
+someone ate the cake detective a ask the suspects	howto	Someone ate the cake! Detective A, ask the suspects.	Someone ate the cake! Detective A, ask the suspects.
 where did you go yesterday?	howto	Where did you go yesterday?	Where did you go yesterday?
 we went to the park and ate ice cream	howto	We went to the park and ate ice cream.	We went to the park and ate ice cream.
 suspect b what did you eat at the park?	howto	Suspect B, what did you eat at the park?	Suspect B, what did you eat at the park?
@@ -54,6 +54,7 @@ walk around and find a classmate for each box	howto	Walk around and find a class
 have you ever climbed mount tsukuba?	howto	Have you ever climbed Mount Tsukuba?	Have you ever climbed Mount Tsukuba?
 yes i have i went last spring	howto	Yes, I have! I went last spring.	Yes, I have! I went last spring.
 really? how was it?	howto	Really? How was it?	Really? How was it?
+it was beautiful	howto	It was beautiful!	It was beautiful!
 ken has climbed mount tsukuba he went last spring	howto	Ken has climbed Mount Tsukuba. He went last spring!	Ken has climbed Mount Tsukuba. He went last spring!
 great follow up and report	howto	Great follow-up and report!	Great follow-up and report!
 which is better summer or winter? vote now	howto	Which is better, summer or winter? Vote now!	Which is better, summer or winter? Vote now!
