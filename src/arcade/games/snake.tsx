@@ -63,6 +63,15 @@ const gardenImg = (i, onload) => {
   const im = GIMG[gd.id]; if (onload && !im.complete) im.addEventListener('load', onload, { once: true });
   return im;
 };
+/* the Flow clay snake (public/snake/): a matching matte clay green for the body */
+const SN = { head: null, happy: null };
+const clayHead = (happy) => {
+  if (typeof Image === 'undefined') return null;
+  if (!SN.head) { const base = ((import.meta as any).env?.BASE_URL || '/') + 'snake/'; SN.head = new Image(); SN.head.src = base + 'head.webp'; SN.happy = new Image(); SN.happy.src = base + 'head-happy.webp'; }
+  const im = happy && SN.happy.complete && SN.happy.naturalWidth ? SN.happy : SN.head;
+  return im.complete && im.naturalWidth ? im : null;
+};
+const CLAY = ['#7FB46A', '#A9D88C'];
 const CONF = ['#FF6B6B', '#FFD43B', '#51CF66', '#4DABF7', '#CC5DE8', '#FF922B'];
 
 /* colour helpers */
@@ -489,7 +498,7 @@ function draw(g, cv, now, dt, cfg, done) {
   }
   lines.push(cur);
   const total = Math.max(1, n - 1 + (T ? 1 - e : 0));
-  const [c1, c2] = PAL[g.pal % PAL.length];
+  const [c1, c2] = clayHead(false) ? CLAY : PAL[g.pal % PAL.length];
   const happy = now < g.happyUntil; const sore = now < g.hurtUntil;
   x.save(); rr(0, x, g.ox, g.oy, g.cols * S, g.rows * S, S * 0.3); x.clip();
   x.lineCap = 'round'; x.lineJoin = 'round';
@@ -503,13 +512,13 @@ function draw(g, cv, now, dt, cfg, done) {
         const oy2 = kind === 'shadow' ? S * 0.13 : 0; x.beginPath(); x.moveTo(ax, ay + oy2); x.lineTo(bx, by + oy2);
         if (kind === 'shadow') { x.strokeStyle = 'rgba(0,40,0,0.2)'; x.lineWidth = w; x.stroke(); }
         else if (kind === 'edge') { x.strokeStyle = shade(c1, 0.62); x.lineWidth = w + Math.max(2, S * 0.07); x.stroke(); }
-        else if (kind === 'body') { x.strokeStyle = happy ? 'hsl(' + ((now / 4 + fr * 300) % 360) + ',85%,60%)' : mix(c1, c2, fr); x.lineWidth = w; x.stroke(); }
+        else if (kind === 'body') { x.strokeStyle = happy && !clayHead(false) ? 'hsl(' + ((now / 4 + fr * 300) % 360) + ',85%,60%)' : mix(c1, c2, fr); x.lineWidth = w; x.stroke(); }
       }
     }
   };
   pass('shadow'); pass('edge'); pass('body');
   /* one glossy line along the back */
-  x.save(); x.translate(-S * 0.05, -S * 0.13); x.strokeStyle = 'rgba(255,255,255,0.33)'; x.lineWidth = S * 0.13;
+  x.save(); x.translate(-S * 0.05, -S * 0.13); x.strokeStyle = clayHead(false) ? 'rgba(255,255,255,0.16)' : 'rgba(255,255,255,0.33)'; x.lineWidth = S * 0.13;
   for (const ln of lines) { x.beginPath(); ln.forEach((pt, i) => { const [px, py] = C(pt[0], pt[1]); if (i) x.lineTo(px, py); else x.moveTo(px, py); }); x.stroke(); }
   x.restore();
   /* segment spots, and the letters it has eaten riding on its back */
@@ -521,7 +530,7 @@ function draw(g, cv, now, dt, cfg, done) {
       x.beginPath(); x.arc(px, py, r, 0, 6.283); x.fillStyle = '#FFFFFF'; x.fill(); x.lineWidth = Math.max(1.5, S * 0.05); x.strokeStyle = shade(c1, 0.7); x.stroke();
       x.font = '700 ' + Math.round(S * 0.42) + 'px ' + g.font; x.textAlign = 'center'; x.textBaseline = 'middle'; x.fillStyle = shade(c1, 0.55); x.fillText(ch, px, py + S * 0.02);
     } else if (i % 2 === 0) {
-      x.beginPath(); x.arc(px, py, S * (0.11 - 0.04 * fr), 0, 6.283); x.fillStyle = 'rgba(255,255,255,0.45)'; x.fill();
+      x.beginPath(); x.arc(px, py, S * (0.11 - 0.04 * fr), 0, 6.283); x.fillStyle = clayHead(false) ? 'rgba(214,240,110,0.85)' : 'rgba(255,255,255,0.45)'; x.fill();
     }
   }
   /* head */
@@ -534,6 +543,13 @@ function draw(g, cv, now, dt, cfg, done) {
     const k = Math.sin(((now % 1900) / 280) * Math.PI); x.strokeStyle = '#E03131'; x.lineWidth = Math.max(1.5, S * 0.06); x.lineCap = 'round';
     x.beginPath(); x.moveTo(S * 0.45, 0); x.lineTo(S * (0.45 + 0.3 * k), 0); x.lineTo(S * (0.45 + 0.4 * k), -S * 0.08 * k); x.moveTo(S * (0.45 + 0.3 * k), 0); x.lineTo(S * (0.45 + 0.4 * k), S * 0.08 * k); x.stroke();
   }
+  const hImg = clayHead(happy);
+  if (hImg) {
+    /* 🟢 10 Dec 2026: the clay head painted in Google Flow (seen from above, facing right). Happy = smiling closed eyes. */
+    x.save(); if (sore) x.filter = 'saturate(.5) brightness(1.1)';
+    x.drawImage(hImg, -S * 0.56, -S * 0.48, S * 1.25, S * 0.96); x.restore();
+    if (sore) { x.strokeStyle = 'rgba(224,49,49,.75)'; x.lineWidth = Math.max(2, S * 0.06); x.beginPath(); x.ellipse(S * 0.06, 0, S * 0.6, S * 0.5, 0, 0, 6.283); x.stroke(); }
+  } else {
   const hg = x.createRadialGradient(S * 0.1, -S * 0.15, S * 0.05, 0, 0, S * 0.55);
   hg.addColorStop(0, happy ? '#FFF3BF' : mix(c1, '#FFFFFF', 0.35)); hg.addColorStop(1, c1);
   x.beginPath(); x.ellipse(S * 0.06, 0, S * 0.5, S * 0.44, 0, 0, 6.283); x.fillStyle = hg; x.fill();
@@ -553,6 +569,7 @@ function draw(g, cv, now, dt, cfg, done) {
     }
   }
   if (happy) { x.strokeStyle = '#1B1F3B'; x.lineWidth = Math.max(1.5, S * 0.045); x.beginPath(); x.arc(S * 0.28, 0, S * 0.12, -1.1, 1.1); x.stroke(); }
+  }
   x.restore();
   /* ghost arrow: which way the snake will go */
   if (!g.run && !done && !g.resetAt && !g.nextAt && g.lives > 0) {

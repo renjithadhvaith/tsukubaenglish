@@ -42,7 +42,7 @@ button{font:inherit;color:inherit;border:0;cursor:pointer}
 .tb img{width:calc(var(--k,1) * 62px);height:calc(var(--k,1) * 62px);object-fit:contain;pointer-events:none}
 .tb small{font-weight:700;font-size:calc(var(--k,1) * 17px);line-height:1}
 .tb.col{width:calc(var(--k,1) * 74px)}
-.tb.col i{display:block;width:calc(var(--k,1) * 52px);height:calc(var(--k,1) * 52px);border-radius:48% 52% 46% 54%;box-shadow:inset -5px -7px 0 rgba(40,20,10,.25),inset 5px 5px 0 rgba(255,255,255,.3)}
+.tb.col .pot{display:block;width:calc(var(--k,1) * 58px);height:calc(var(--k,1) * 58px);filter:drop-shadow(0 2px 0 rgba(40,25,15,.2))}
 .tb.col[aria-pressed=true]{outline:calc(var(--k,1) * 5px) solid #ffd36b;outline-offset:2px;transform:translateY(-4px)}
 .tb:focus-visible,.big:focus-visible,.opt:focus-visible,.round:focus-visible{outline:3px solid var(--mustard);outline-offset:3px}
 .grp.flash{animation:fl .6s 2}
@@ -289,6 +289,16 @@ function clayRect(w, h, col, seed, b, rr) {
 }
 const spr = (s, x, y, w, h) => cx.drawImage(s, x - 6, y - 6, w + 12, h + 12); // sprites carry a 6px pad (10 for parts)
 /* ---------- shapes and colours (Let's Try 1, Unit 7 "This is for you") ---------- */
+/* 10 Dec 2026: colours are paint pots with a drip, not round blobs (a round blob looked like the circle shape) */
+const paintPot = hx => `<svg class="pot" viewBox="0 0 60 60" aria-hidden="true">
+  <ellipse cx="30" cy="55" rx="20" ry="3.5" fill="rgba(40,25,15,.25)"/>
+  <path d="M12 20 Q12 54 30 54 Q48 54 48 20 Z" fill="#f4ecdd" stroke="rgba(90,60,40,.35)" stroke-width="1.5"/>
+  <path d="M13 26 Q14 52 30 52 Q46 52 47 26 Z" fill="${hx}" opacity=".92"/>
+  <ellipse cx="30" cy="20" rx="18" ry="6" fill="${hx}" stroke="rgba(90,60,40,.35)" stroke-width="1.5"/>
+  <path d="M40 22 Q42 30 41 34 Q40.5 37 43 37 Q45.5 37 45 33 Q44 28 46 22 Z" fill="${hx}"/>
+  <ellipse cx="25" cy="18.5" rx="7" ry="2" fill="rgba(255,255,255,.45)"/>
+  <path d="M17 30 Q17 44 23 49" stroke="rgba(255,255,255,.5)" stroke-width="2.5" fill="none" stroke-linecap="round"/>
+</svg>`;
 const COLS = [['red', '#c9574a', 'あか'], ['blue', '#5b86b8', 'あお'], ['yellow', '#e2b84a', 'きいろ'], ['green', '#7fa65a', 'みどり'], ['pink', '#e39bb0', 'ピンク'], ['orange', '#e08a3c', 'オレンジ']];
 const COL = Object.fromEntries(COLS.map(c => [c[0], c[1]]));
 const SHAPES = [['circle', 'まる'], ['triangle', 'さんかく'], ['square', 'しかく'], ['rectangle', 'ながしかく'], ['star', 'ほし'], ['heart', 'ハート'], ['diamond', 'ダイヤ']];
@@ -461,7 +471,7 @@ $('give').onclick = give;
 function shapeIcon(k, col) { const c = document.createElement('canvas'); c.width = c.height = 124; const g = c.getContext('2d'); const w = k === 'rectangle' ? 104 : 88, h = k === 'rectangle' ? 60 : 88; g.drawImage(shapeSprite(k, w, h, col, 7, 0), 62 - w / 2 - 10, 62 - h / 2 - 10, w + 20, h + 20); return c.toDataURL(); }
 function buildTray() {
   const cb = $('cols'); cb.innerHTML = '';
-  for (const [c, hx, ja] of COLS) { const b = document.createElement('button'); b.className = 'tb col'; b.dataset.c = c; b.setAttribute('role', 'radio'); b.setAttribute('aria-pressed', 'false'); b.setAttribute('aria-label', c + ' ' + ja); b.innerHTML = `<i style="background:${hx}"></i><small>${c}</small>`; b.onclick = () => pickCol(c); cb.appendChild(b); }
+  for (const [c, hx, ja] of COLS) { const b = document.createElement('button'); b.className = 'tb col'; b.dataset.c = c; b.setAttribute('role', 'radio'); b.setAttribute('aria-pressed', 'false'); b.setAttribute('aria-label', c + ' ' + ja); b.innerHTML = paintPot(hx) + `<small>${c}</small>`; b.onclick = () => pickCol(c); cb.appendChild(b); }
   const sb = $('shapes'); sb.innerHTML = '';
   for (const [k, ja] of SHAPES) { const b = document.createElement('button'); b.className = 'tb'; b.dataset.k = k; b.setAttribute('aria-label', k + ' ' + ja); b.innerHTML = `<img alt=""><small>${k}</small>`; b.onclick = () => pickShape(k); sb.appendChild(b); }
   paintShapeBtns();

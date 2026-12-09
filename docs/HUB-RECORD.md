@@ -1995,3 +1995,9 @@ Renjith: "It asks What time is it?, the sentence and the clock both show 6, ✔ 
 - A question with no picture now shows no picture. Before, the game showed a banana, or looked up a picture from the ANSWER word (which could give the answer away).
 - All 299 elementary quiz questions that had no picture now have one (`esQuiz.ts` G3–G6, `quizExtra.ts` G3–G5). Rule: the picture shows what the question is about, never the answer — "How many legs does an insect have?" 🐜, "This person flies a plane." ✈️ (not a pilot), "This animal says moo." 🔊 (not a cow), sums 🧮. The existing picture tests (no picture that fits a wrong option, no look-alikes under a picture) pass; "You look up words in it." keeps no picture because a book picture would fit "comic book" too. "Where is pizza from?" lost its 🇮🇹 flag (it gave away Italy).
 - JHS grammar questions stay without pictures (the sentence is the question).
+
+## Dec 10 2026 — 🔍 Bigger pictures, clay Word Snake, paint pots
+- **Tap a picture to see it big** (`src/arcade/lib/picZoom.ts`, started in `Arcade.tsx`): tap a question picture (Monkey Escape, Fun Zone questions, Live Quiz, Quiz Rally…) and it opens large in the middle of the screen; tap anywhere or press Esc to go back. Pictures inside answer buttons or tappable cards are left alone, so tapping an answer still answers.
+- **🎛️ Knobs → 🖼️ Pictures: Normal / Big / Bigger** (saved on the device) makes every game picture 1.35× or 1.7× bigger. Monkey Escape's question picture is also bigger by default (4.4 rem, was 3.3 rem).
+- **Word Snake**: the snake now has a clay head painted in Google Flow (seen from above; normal and happy-closed-eyes faces, `public/snake/`), with a matte clay-green body and lime spots to match.
+- **Clay Shape Workshop**: colours are paint pots with a drip instead of round blobs (a round blob looked like the "circle" shape).

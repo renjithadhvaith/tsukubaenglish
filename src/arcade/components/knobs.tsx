@@ -10,6 +10,7 @@ import { applyKnobs, juiceOn } from '../lib/juice';
 import { speakLine } from '../lib/speech';
 import { sfx, getQuiet, setQuiet } from '../lib/sfx';
 import { getVoiceMode, setVoiceMode, voiceStatus, loadAllVoices, onVoiceChange, vpSampleLine, vpKnows, type VoiceMode } from '../lib/voicepack';
+import { applyPicSize, PIC_SIZES } from '../lib/picZoom';
 import './knobs.css';
 
 type Opt<T> = [T, string];
@@ -55,7 +56,7 @@ export function KnobsButton({ teacher }: { teacher: boolean }) {
   const set = (k: string, v: unknown) => { store.set(k, v); applyKnobs(); tick(t => t + 1); };
   const scale = store.get<number>('playScale', 1);
   const vol = !s.sound ? 0 : s.volume;
-  const changed = !near(scale, 1) || s.relax || !juiceOn() || (s.sound && !near(s.volume, 0.7));
+  const changed = !near(scale, 1) || !near(store.get<number>('picZoom', 1), 1) || s.relax || !juiceOn() || (s.sound && !near(s.volume, 0.7));
   return (
     <div className="kn" ref={box}>
       <button className={'u-btn kn-btn' + (changed ? ' kn-changed' : '')} aria-expanded={open} aria-haspopup="dialog" onClick={() => setOpen(o => !o)} title="Teacher knobs: size, voice, sounds, timers, effects">🎛️ Knobs</button>
@@ -78,10 +79,12 @@ export function KnobsButton({ teacher }: { teacher: boolean }) {
             opts={[[0, '🔇 Off'], [0.35, 'Soft'], [0.7, 'Normal']]} />
           <Row icon="🤫" label="Classroom quiet" ja="しずかモード" value={getQuiet()} onPick={v => { setQuiet(v); tick(t => t + 1); }} opts={[[false, 'Off'], [true, '🤫 On']]} />
           <Row icon="⏱️" label="Timers" ja="タイマー" value={s.relax} onPick={v => update({ relax: v })} opts={[[false, '⏱️ On'], [true, '😌 Relax']]} />
+          <Row icon="🖼️" label="Pictures" ja="絵の大きさ" value={store.get<number>('picZoom', 1)} onPick={v => { store.set('picZoom', v); applyPicSize(v); tick(t => t + 1); }} opts={PIC_SIZES} />
+          <div className="kn-note"><small>🔍 Tap a question picture to see it big. Tap again to go back.</small></div>
           <Row icon="✨" label="Effects" ja="エフェクト" value={juiceOn()} onPick={v => set('juiceOn', v)} opts={[[true, '✨ On'], [false, 'Off']]} />
           <div className="kn-foot">
             <span>Saved on this device. 😌 Relax: some games change from the next round.</span>
-            {changed && <button className="kn-o" onClick={() => { store.set('playScale', 1); store.set('voiceRate', 1); store.set('juiceOn', true); update({ relax: false, volume: 0.7 }); applyKnobs(); window.dispatchEvent(new Event('ua-refit')); tick(t => t + 1); }}>↺ Reset</button>}
+            {changed && <button className="kn-o" onClick={() => { store.set('playScale', 1); store.set('picZoom', 1); applyPicSize(1); store.set('voiceRate', 1); store.set('juiceOn', true); update({ relax: false, volume: 0.7 }); applyKnobs(); window.dispatchEvent(new Event('ua-refit')); tick(t => t + 1); }}>↺ Reset</button>}
           </div>
         </div>
       )}

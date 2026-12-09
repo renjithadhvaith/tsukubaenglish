@@ -1,4 +1,5 @@
 import React, { useEffect, useState, lazy, Suspense } from 'react';
+import { startPicZoom } from './lib/picZoom';
 import './arcade.css';
 import { injectHomeStyles } from './homestyles';
 import { SettingsProvider } from './lib/settings';
@@ -47,7 +48,7 @@ import { CuteLoader } from './components/CuteLoader';
 /* 🌆 town skins, 🎮 app mode and ✨ effects start with the app. They used to start only because the game list happened
    to load games/sentences.tsx at startup; since the games load on demand (15 Nov 2026) they start here (each runs once). */
 injectHomeStyles(); /* 🎨 every stylesheet Home relied on, in the old order (homestyles.ts). Called, not just imported: package.json says sideEffects:false, so a bare import is dropped from the build. */
-startTown(); startAppMode(); startJuice(); startPassWatch(); /* 🎟️ friend pass: check it with the server at start + every hour */
+startTown(); startAppMode(); startJuice(); startPicZoom(); startPassWatch(); /* 🎟️ friend pass: check it with the server at start + every hour */
 
 /** 🌌 21 Nov 2026: the Learning Universe is teacher-only unless the teacher opened it for everyone (a typed #/universe link too) */
 function UniverseGate({ children }: { children: React.ReactNode }) {
