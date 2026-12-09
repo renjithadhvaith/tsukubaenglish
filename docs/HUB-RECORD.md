@@ -1820,3 +1820,17 @@ zoom screenshots of the Flow image URL (`…=s0` gives the original size; downlo
   eyes! B, build…"; Escape Room names the three fruits so the clue logic works; Alibi starts with "Detective A, ask the
   suspects."; Find Someone Who adds B's answer "It was beautiful!"). 69 voice lines made with `checked.py` (Whisper-checked,
   2 packs `howto-*.mp3`); all 185 sample-round lines in all 33 guides now have Kokoro clips.
+
+## 9 Dec 2026 (afternoon): Activities phase 9 — Flow pictures + teacher notes + useful English
+Google Flow project "Dec 09 - 12:44" (renbol2025; Nano Banana 3 for the first 21 pictures until its usage limit, then Nano Banana 2.1).
+- **36 new clay pictures** in `public/clayart/howto/<id>-<n>.webp` (640×640 WebP q80, 1.1 MB): each of the 12 phase-8 guides
+  (spotdiff, builder, escape, hotline, psych, magicstick, recrev, alibi, fortunately, fsw, opinion, hotseat) now has its own
+  three step pictures instead of the shared `guide/` ones, and the sample rounds use them too; Haunted House got a class-vote
+  picture (`haunted-vote.webp`). Spot the Difference step 3 keeps `room.webp`. Captured as native-size zoom screenshots of the
+  `=s0` image URL (overlay sized to the pane width); the made-up sign letters on the festival stalls are blurred.
+- **📘 先生メモ (Teacher notes)** and **💬 つかう えいご (Useful English)** buttons under every picture guide (all 32 activities,
+  `src/arcade/games/howto-extra.ts`): time and grouping, prep, the teacher's flow (English + Japanese for the JTE), support for
+  stuck students and the usual mistake, and a level-up idea; the useful-English buttons speak each line.
+- Voices: `bun scripts/voice-howto.ts` now also lists the useful-English lines; 72 new Kokoro lines made with `checked.py`
+  (packs `howto-9d4926a4.mp3`, `howto-7ecc4d75.mp3`; low Whisper scores were only names: Janken, Inky, Mewo, Tsukuba).
+- Test: `src/arcade/games/phase9.test.ts` (own pictures for the 12 guides, every picture exists, notes complete and bilingual).

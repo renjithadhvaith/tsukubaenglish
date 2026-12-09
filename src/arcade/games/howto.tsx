@@ -8,11 +8,14 @@ import { useEffect, useRef, useState } from 'react';
 import { speakLine } from '../lib/speech';
 import { sfx } from '../lib/sfx';
 import { CLAY, ClayImg } from './clayart';
+import { EXTRA } from './howto-extra';
 
 export type Step = [img: string, e: string, ja: string, en: string];
 export type Frame = { img: string; e: string; who: string; en: string; ja: string; say?: string };
 export type Guide = { steps: Step[]; demo: Frame[] };
 const G = (n: string) => `${CLAY}guide/${n}.webp`;
+/** phase 9 Flow clay pictures made for one activity's three steps (public/clayart/howto/<id>-<n>.webp) */
+const H = (id: string, n: number) => `${CLAY}howto/${id}-${n}.webp`;
 export const IMG = {
   feel: (k: string) => `${CLAY}feel/${k.replace(/\s+/g, '-')}.webp`,
   weather: (k: string) => `${CLAY}weather/${k}.webp`,
@@ -242,145 +245,145 @@ export const GUIDES: Record<string, Guide> = {
   },
   /* ---- Dec 9 2026 (Activities phase 8): the last 13 activities ---- */
   spotdiff: {
-    steps: [[G('peek'), '🙈', 'AとBは じゅんばんに じぶんの へやだけを こっそり 見るよ。', 'A and B each peek at their own room.'],
-      [G('talk'), '🗣️', '「Do you have a cat?」「How many?」しつもんしあおう！', 'Ask and answer to find 3 differences.'],
+    steps: [[H('spotdiff', 1), '🙈', 'AとBは じゅんばんに じぶんの へやだけを こっそり 見るよ。', 'A and B each peek at their own room.'],
+      [H('spotdiff', 2), '🗣️', '「Do you have a cat?」「How many?」しつもんしあおう！', 'Ask and answer to find 3 differences.'],
       [`${CLAY}room.webp`, '🔍', 'ちがう マスを タップして、さいごに こたえあわせ！', 'Tap the different squares, then check!']],
     demo: [{ img: `${CLAY}room.webp`, e: '🏠', who: '🧑‍🏫', en: 'Find three differences! Ask your partner.', ja: '3つの ちがいを 見つけよう！' },
       { img: `${CLAY}zoom/cat.webp`, e: '🐱', who: 'A', en: 'Do you have a cat?', ja: 'ねこは いる？' },
-      { img: G('talk'), e: '🗣️', who: 'B', en: 'Yes, I do.', ja: 'うん、いるよ。' },
-      { img: G('count'), e: '🔢', who: 'A', en: 'How many cats?', ja: 'ねこは なんびき？' },
+      { img: H('spotdiff', 2), e: '🗣️', who: 'B', en: 'Yes, I do.', ja: 'うん、いるよ。' },
+      { img: H('spotdiff', 2), e: '🔢', who: 'A', en: 'How many cats?', ja: 'ねこは なんびき？' },
       { img: `${CLAY}zoom/cat.webp`, e: '🐱', who: 'B', en: 'Two cats!', ja: '2ひき！' },
-      { img: G('win'), e: '🎉', who: 'A', en: 'I have one cat! That’s a difference!', ja: 'ぼくは 1ぴき！ちがい 見つけた！' }],
+      { img: `${CLAY}room.webp`, e: '🎉', who: 'A', en: 'I have one cat! That’s a difference!', ja: 'ぼくは 1ぴき！ちがい 見つけた！' }],
   },
   builder: {
-    steps: [[G('peek'), '🙈', '1人が じぶんの ほんとうの 文を こっそり つくるよ。', 'One student secretly builds a true sentence.'],
-      [G('hand'), '🙋', 'みんなは「Can you …?」など しつもんして、ちがうものを けそう。', 'The class asks Yes/No questions to find it.'],
-      [G('win'), '🎉', 'あたったら ぜんぶの 文と、もうひとこと 言おう！', 'Reveal the sentence and add one more detail!']],
-    demo: [{ img: G('peek'), e: '🙈', who: '🧑‍🏫', en: 'Everyone, close your eyes! B, build your secret sentence.', ja: 'みんな めを とじて！Bさん、ひみつの 文を つくろう。' },
-      { img: G('hand'), e: '🙋', who: 'A', en: 'Can you cook?', ja: 'りょうり できる？' },
+    steps: [[H('builder', 1), '🙈', '1人が じぶんの ほんとうの 文を こっそり つくるよ。', 'One student secretly builds a true sentence.'],
+      [H('builder', 2), '🙋', 'みんなは「Can you …?」など しつもんして、ちがうものを けそう。', 'The class asks Yes/No questions to find it.'],
+      [H('builder', 3), '🎉', 'あたったら ぜんぶの 文と、もうひとこと 言おう！', 'Reveal the sentence and add one more detail!']],
+    demo: [{ img: H('builder', 1), e: '🙈', who: '🧑‍🏫', en: 'Everyone, close your eyes! B, build your secret sentence.', ja: 'みんな めを とじて！Bさん、ひみつの 文を つくろう。' },
+      { img: H('builder', 2), e: '🙋', who: 'A', en: 'Can you cook?', ja: 'りょうり できる？' },
       { img: IMG.spectrum('cant'), e: '😅', who: 'B', en: 'No, I can’t.', ja: 'ううん、できないよ。' },
-      { img: G('hand'), e: '🙋', who: 'C', en: 'Can you swim?', ja: 'およげる？' },
+      { img: H('builder', 2), e: '🙋', who: 'C', en: 'Can you swim?', ja: 'およげる？' },
       { img: IMG.spectrum('can'), e: '💪', who: 'B', en: 'Yes! I can swim very well.', ja: 'あたり！とても じょうずに およげるよ。' },
-      { img: G('win'), e: '🎉', who: 'A', en: 'Cool! Let’s go swimming!', ja: 'すごい！いっしょに およごう！' }],
+      { img: H('builder', 3), e: '🎉', who: 'A', en: 'Cool! Let’s go swimming!', ja: 'すごい！いっしょに およごう！' }],
   },
   escape: {
-    steps: [[G('peek'), '🗝️', 'ヒントカードは 1人1まいだけ こっそり 見て おぼえよう。', 'Each clue holder peeks at one clue and remembers it.'],
-      [G('team'), '🧠', 'えいごで ヒントを つたえあって、みんなで すいりしよう！', 'Share your clues in English and reason together.'],
-      [G('win'), '🔓', 'かぎを あわせたら アンロック！へやから だっしゅつ！', 'Match the lock and escape the room!']],
+    steps: [[H('escape', 1), '🗝️', 'ヒントカードは 1人1まいだけ こっそり 見て おぼえよう。', 'Each clue holder peeks at one clue and remembers it.'],
+      [H('escape', 2), '🧠', 'えいごで ヒントを つたえあって、みんなで すいりしよう！', 'Share your clues in English and reason together.'],
+      [H('escape', 3), '🔓', 'かぎを あわせたら アンロック！へやから だっしゅつ！', 'Match the lock and escape the room!']],
     demo: [{ img: `${CLAY}room.webp`, e: '🔒', who: '🧑‍🏫', en: 'You are locked in! The fruits are apples, bananas and grapes. Share your clues.', ja: 'とじこめられた！くだものは りんご、バナナ、ぶどう。ヒントを あわせよう。' },
-      { img: G('peek'), e: '🗝️', who: 'A', en: 'What’s your clue?', ja: 'きみの ヒントは なに？' },
+      { img: H('escape', 1), e: '🗝️', who: 'A', en: 'What’s your clue?', ja: 'きみの ヒントは なに？' },
       { img: `${CLAY}zoom/apple.webp`, e: '🍎', who: 'B', en: 'Ken likes apples.', ja: 'ケンは りんごが すき。' },
       { img: `${CLAY}zoom/banana.webp`, e: '🍌', who: 'A', en: 'My clue says Mia doesn’t like bananas.', ja: 'わたしの ヒントは、ミアは バナナが すきじゃない。' },
-      { img: G('team'), e: '🧠', who: 'C', en: 'So Mia likes grapes! Let’s unlock it!', ja: 'じゃあ ミアは ぶどうだ！かぎを あけよう！' },
-      { img: G('win'), e: '🔓', who: '🧑‍🏫', en: 'Click! The door is open! You escaped!', ja: 'ガチャッ！ドアが あいた！だっしゅつ せいこう！' }],
+      { img: H('escape', 2), e: '🧠', who: 'C', en: 'So Mia likes grapes! Let’s unlock it!', ja: 'じゃあ ミアは ぶどうだ！かぎを あけよう！' },
+      { img: H('escape', 3), e: '🔓', who: '🧑‍🏫', en: 'Click! The door is open! You escaped!', ja: 'ガチャッ！ドアが あいた！だっしゅつ せいこう！' }],
   },
   hotline: {
-    steps: [[G('peek'), '🤫', 'そうだんする人だけが、ひみつの じょうけんを こっそり 見るよ。', 'Only the caller peeks at the secret condition.'],
-      [G('hand'), '☎️', 'みんなは「You can …」と アドバイス！だめなときは りゆうを 言おう。', 'Teams give advice; the caller explains why they refuse.'],
-      [G('win'), '🎉', 'ぴったりの アドバイスを えらんで、ひみつも あてよう！', 'Accept the best advice and guess the secret!']],
-    demo: [{ img: IMG.feel('scared'), e: '☎️', who: 'A', en: 'Hello! I’m late for school!', ja: 'もしもし！がっこうに おくれそう！' },
-      { img: G('hand'), e: '🙋', who: 'B', en: 'You can run!', ja: 'はしれば いいよ！' },
-      { img: IMG.spectrum('sorry'), e: '🙅', who: 'A', en: 'Sorry, I can’t. My leg hurts.', ja: 'ごめん、できないんだ。あしが いたいの。' },
-      { img: G('hand'), e: '🙋', who: 'C', en: 'Oh! Then you can take a bus!', ja: 'あ！じゃあ バスに のろう！' },
-      { img: G('win'), e: '🎉', who: 'A', en: 'Great idea! Thank you!', ja: 'いい アイデア！ありがとう！' }],
+    steps: [[H('hotline', 1), '🤫', 'そうだんする人だけが、ひみつの じょうけんを こっそり 見るよ。', 'Only the caller peeks at the secret condition.'],
+      [H('hotline', 2), '☎️', 'みんなは「You can …」と アドバイス！だめなときは りゆうを 言おう。', 'Teams give advice; the caller explains why they refuse.'],
+      [H('hotline', 3), '🎉', 'ぴったりの アドバイスを えらんで、ひみつも あてよう！', 'Accept the best advice and guess the secret!']],
+    demo: [{ img: H('hotline', 1), e: '☎️', who: 'A', en: 'Hello! I’m late for school!', ja: 'もしもし！がっこうに おくれそう！' },
+      { img: H('hotline', 2), e: '🙋', who: 'B', en: 'You can run!', ja: 'はしれば いいよ！' },
+      { img: H('hotline', 3), e: '🙅', who: 'A', en: 'Sorry, I can’t. My leg hurts.', ja: 'ごめん、できないんだ。あしが いたいの。' },
+      { img: H('hotline', 2), e: '🙋', who: 'C', en: 'Oh! Then you can take a bus!', ja: 'あ！じゃあ バスに のろう！' },
+      { img: H('hotline', 3), e: '🎉', who: 'A', en: 'Great idea! Thank you!', ja: 'いい アイデア！ありがとう！' }],
   },
   psych: {
-    steps: [[IMG.twin('code'), '🔮', 'しつもんを 見て、友だちが どれを えらぶか さいしょに よそうしよう。', 'First, predict your partner’s answer secretly.'],
-      [G('talk'), '🗣️', '友だちに えいごで きいて、こたえを たしかめよう！', 'Ask your partner and check if you were right.'],
-      [G('win'), '✨', 'うらないの いみを あけて、クラスに ほうこくしよう！', 'Reveal the meanings and react together!']],
-    demo: [{ img: IMG.reveal('gift-closed'), e: '🔮', who: '🧑‍🏫', en: 'First, predict your partner’s answer!', ja: 'さいしょに 友だちの こたえを よそうしよう！' },
-      { img: G('talk'), e: '🗣️', who: 'A', en: 'You see a door in the forest. What color do you want?', ja: 'もりに ドアが あるよ。なにいろが いい？' },
-      { img: G('talk'), e: '🗣️', who: 'B', en: 'I want a blue door!', ja: 'あおい ドアが いい！' },
-      { img: G('hand'), e: '🎯', who: 'A', en: 'I knew it! What does blue mean?', ja: 'やっぱり！あおは どんな いみ？' },
-      { img: G('win'), e: '✨', who: '🧑‍🏫', en: 'Blue means you are calm and kind!', ja: 'あおは やさしくて おだやか、だって！' }],
+    steps: [[H('psych', 1), '🔮', 'しつもんを 見て、友だちが どれを えらぶか さいしょに よそうしよう。', 'First, predict your partner’s answer secretly.'],
+      [H('psych', 2), '🗣️', '友だちに えいごで きいて、こたえを たしかめよう！', 'Ask your partner and check if you were right.'],
+      [H('psych', 3), '✨', 'うらないの いみを あけて、クラスに ほうこくしよう！', 'Reveal the meanings and react together!']],
+    demo: [{ img: H('psych', 1), e: '🔮', who: '🧑‍🏫', en: 'First, predict your partner’s answer!', ja: 'さいしょに 友だちの こたえを よそうしよう！' },
+      { img: H('psych', 2), e: '🗣️', who: 'A', en: 'You see a door in the forest. What color do you want?', ja: 'もりに ドアが あるよ。なにいろが いい？' },
+      { img: H('psych', 2), e: '🗣️', who: 'B', en: 'I want a blue door!', ja: 'あおい ドアが いい！' },
+      { img: H('psych', 2), e: '🎯', who: 'A', en: 'I knew it! What does blue mean?', ja: 'やっぱり！あおは どんな いみ？' },
+      { img: H('psych', 3), e: '✨', who: '🧑‍🏫', en: 'Blue means you are calm and kind!', ja: 'あおは やさしくて おだやか、だって！' }],
   },
   haunted: {
     steps: [['/haunted/start.webp', '🏚️', 'みんなで おばけやしきを たんけん！どちらへ いくか りゆうを 言おう。', 'Read the scene and give a reason for your choice.'],
-      [G('hand'), '🗳️', 'クラスで とうひょうして、おおい ほうの ドアへ すすもう！', 'Vote as a class to open a door.'],
+      [`${CLAY}howto/haunted-vote.webp`, '🗳️', 'クラスで とうひょうして、おおい ほうの ドアへ すすもう！', 'Vote as a class to open a door.'],
       ['/haunted/end.webp', '👻', 'おばけに あったら ほんとうの こたえを 言って、たからを 見つけよう！', 'Answer the ghost truthfully and find the treasure!']],
     demo: [{ img: '/haunted/start.webp', e: '🏚️', who: '🧑‍🏫', en: 'Welcome to the haunted house! Which way?', ja: 'おばけやしきへ ようこそ！どっちへ いく？' },
       { img: '/haunted/hall.webp', e: '🕯️', who: 'A', en: 'Let’s go to the hall! I want to hear the music.', ja: 'ホールへ いこう！おんがくが ききたいな。' },
       { img: '/haunted/garden.webp', e: '🦉', who: 'B', en: 'Let’s go to the garden! The hall is scary.', ja: 'にわへ いこう！ホールは こわいよ。' },
       { img: '/haunted/zombie.webp', e: '👻', who: '🧑‍🏫', en: 'A ghost! What is your favorite food?', ja: 'おばけだ！「いちばん すきな たべものは？」' },
-      { img: G('talk'), e: '🗣️', who: 'A', en: 'I like curry and rice!', ja: 'カレーライスが すき！' },
+      { img: `${CLAY}howto/haunted-vote.webp`, e: '🗣️', who: 'A', en: 'I like curry and rice!', ja: 'カレーライスが すき！' },
       { img: '/haunted/end.webp', e: '🎉', who: '🧑‍🏫', en: 'The ghost smiles! You found the treasure!', ja: 'おばけが にっこり！たからを 見つけたよ！' }],
   },
   magicstick: {
-    steps: [[G('pass'), '🪄', 'まほうの つえを まわそう。ストップした人が まほうつかい！', 'Pass the magic stick. Freeze = you are the Wizard!'],
-      [G('point'), '👉', 'がめんの ことばを つかって、友だちに しつもんしよう！', 'Use the word on screen to ask a classmate.'],
-      [G('talk'), '🗣️', 'ぜんぶの 文で こたえたら、つぎの まほうつかいへ！', 'Answer in a full sentence, then take the stick!']],
-    demo: [{ img: G('pass'), e: '🪄', who: '🧑‍🏫', en: 'Pass the magic stick! Three, two, one, freeze!', ja: 'まほうの つえを まわして！3、2、1、ストップ！' },
-      { img: G('point'), e: '✨', who: '🧑‍🏫', en: 'Question word: Where!', ja: 'しつもんの ことば：Where！' },
-      { img: G('point'), e: '👉', who: 'A', en: 'Ken! Where do you live?', ja: 'ケン！どこに すんでいるの？' },
-      { img: G('talk'), e: '🗣️', who: 'B', en: 'I live near the park.', ja: 'こうえんの ちかくに すんでいるよ。' },
-      { img: G('win'), e: '🎉', who: '🧑‍🏫', en: 'Full sentence! Now Ken is the Wizard!', ja: 'バッチリ！つぎは ケンが まほうつかい！' }],
+    steps: [[H('magicstick', 1), '🪄', 'まほうの つえを まわそう。ストップした人が まほうつかい！', 'Pass the magic stick. Freeze = you are the Wizard!'],
+      [H('magicstick', 2), '👉', 'がめんの ことばを つかって、友だちに しつもんしよう！', 'Use the word on screen to ask a classmate.'],
+      [H('magicstick', 3), '🗣️', 'ぜんぶの 文で こたえたら、つぎの まほうつかいへ！', 'Answer in a full sentence, then take the stick!']],
+    demo: [{ img: H('magicstick', 1), e: '🪄', who: '🧑‍🏫', en: 'Pass the magic stick! Three, two, one, freeze!', ja: 'まほうの つえを まわして！3、2、1、ストップ！' },
+      { img: H('magicstick', 2), e: '✨', who: '🧑‍🏫', en: 'Question word: Where!', ja: 'しつもんの ことば：Where！' },
+      { img: H('magicstick', 2), e: '👉', who: 'A', en: 'Ken! Where do you live?', ja: 'ケン！どこに すんでいるの？' },
+      { img: H('magicstick', 2), e: '🗣️', who: 'B', en: 'I live near the park.', ja: 'こうえんの ちかくに すんでいるよ。' },
+      { img: H('magicstick', 3), e: '🎉', who: '🧑‍🏫', en: 'Full sentence! Now Ken is the Wizard!', ja: 'バッチリ！つぎは ケンが まほうつかい！' }],
   },
   recrev: {
-    steps: [[G('talk'), '🎙️', '30びょうの スピーチを れんしゅうして、ろくおんしよう。', 'Practise and record your 30-second speech.'],
-      [G('eyes'), '🎧', 'じぶんの 声を ききなおして、チェックリストを たしかめよう。', 'Replay your voice and tick the checklist.'],
-      [G('win'), '🌟', 'もっと よくなる ところを なおして、もう1かい ろくおん！', 'Revise one thing and record again!']],
-    demo: [{ img: G('talk'), e: '🎙️', who: '🧑‍🏫', en: 'Press Record and speak for thirty seconds!', ja: 'ろくおんを おして 30びょう はなしてみよう！' },
-      { img: IMG.janken('report'), e: '🗣️', who: 'A', en: 'Hello! I like soccer. I play every Sunday.', ja: 'こんにちは！サッカーが すきです。まいしゅう 日よう日に します。' },
-      { img: G('eyes'), e: '🎧', who: '🧑‍🏫', en: 'Now listen back! How was your voice?', ja: 'ききなおしてみよう！声は どうだった？' },
-      { img: G('talk'), e: '💡', who: 'A', en: 'I can speak a little louder and add one more sentence!', ja: 'もう少し おおきな声で、もう1文 たしてみよう！' },
-      { img: G('win'), e: '🌟', who: '🧑‍🏫', en: 'Record again! Much clearer! Great job!', ja: 'もう1かい ろくおん！すごく はっきり きこえたよ！' }],
+    steps: [[H('recrev', 1), '🎙️', '30びょうの スピーチを れんしゅうして、ろくおんしよう。', 'Practise and record your 30-second speech.'],
+      [H('recrev', 2), '🎧', 'じぶんの 声を ききなおして、チェックリストを たしかめよう。', 'Replay your voice and tick the checklist.'],
+      [H('recrev', 3), '🌟', 'もっと よくなる ところを なおして、もう1かい ろくおん！', 'Revise one thing and record again!']],
+    demo: [{ img: H('recrev', 2), e: '🎙️', who: '🧑‍🏫', en: 'Press Record and speak for thirty seconds!', ja: 'ろくおんを おして 30びょう はなしてみよう！' },
+      { img: H('recrev', 1), e: '🗣️', who: 'A', en: 'Hello! I like soccer. I play every Sunday.', ja: 'こんにちは！サッカーが すきです。まいしゅう 日よう日に します。' },
+      { img: H('recrev', 2), e: '🎧', who: '🧑‍🏫', en: 'Now listen back! How was your voice?', ja: 'ききなおしてみよう！声は どうだった？' },
+      { img: H('recrev', 2), e: '💡', who: 'A', en: 'I can speak a little louder and add one more sentence!', ja: 'もう少し おおきな声で、もう1文 たしてみよう！' },
+      { img: H('recrev', 3), e: '🌟', who: '🧑‍🏫', en: 'Record again! Much clearer! Great job!', ja: 'もう1かい ろくおん！すごく はっきり きこえたよ！' }],
   },
   alibi: {
-    steps: [[IMG.spy('spy'), '🕵️', '2人の ようぎしゃが、ろうかで おなじ アリバイを そうだんするよ。', 'Two suspects invent the same alibi together.'],
-      [G('hand'), '❓', '1人ずつ へやに よんで、みんなで かこけいの しつもん！', 'Question each suspect alone in the past tense.'],
-      [G('point'), '⚖️', 'こたえを くらべて、ちがいが 3つ 以上なら ゆうざい！', 'Compare their answers: 3+ differences = guilty!']],
-    demo: [{ img: IMG.spy('spy'), e: '🚨', who: '🧑‍🏫', en: 'Someone ate the cake! Detective A, ask the suspects.', ja: 'ケーキを たべたのは だれ？たんていAさん、しつもんして！' },
-      { img: G('hand'), e: '🙋', who: 'A', en: 'Where did you go yesterday?', ja: 'きのう どこへ いったの？' },
-      { img: G('talk'), e: '🗣️', who: 'B', en: 'We went to the park and ate ice cream.', ja: 'こうえんへ いって アイスを たべたよ。' },
-      { img: G('hand'), e: '🙋', who: 'A', en: 'Suspect B, what did you eat at the park?', ja: 'Bさん、こうえんで なにを たべたの？' },
-      { img: G('talk'), e: '🗣️', who: 'C', en: 'We ate pizza!', ja: 'ピザを たべたよ！' },
-      { img: G('point'), e: '🚔', who: '🧑‍🏫', en: 'Ice cream and pizza! That’s different! Guilty!', ja: 'アイスと ピザ！ちがうぞ！ゆうざい！' }],
+    steps: [[H('alibi', 1), '🕵️', '2人の ようぎしゃが、ろうかで おなじ アリバイを そうだんするよ。', 'Two suspects invent the same alibi together.'],
+      [H('alibi', 2), '❓', '1人ずつ へやに よんで、みんなで かこけいの しつもん！', 'Question each suspect alone in the past tense.'],
+      [H('alibi', 3), '⚖️', 'こたえを くらべて、ちがいが 3つ 以上なら ゆうざい！', 'Compare their answers: 3+ differences = guilty!']],
+    demo: [{ img: H('alibi', 1), e: '🚨', who: '🧑‍🏫', en: 'Someone ate the cake! Detective A, ask the suspects.', ja: 'ケーキを たべたのは だれ？たんていAさん、しつもんして！' },
+      { img: H('alibi', 2), e: '🙋', who: 'A', en: 'Where did you go yesterday?', ja: 'きのう どこへ いったの？' },
+      { img: H('alibi', 2), e: '🗣️', who: 'B', en: 'We went to the park and ate ice cream.', ja: 'こうえんへ いって アイスを たべたよ。' },
+      { img: H('alibi', 2), e: '🙋', who: 'A', en: 'Suspect B, what did you eat at the park?', ja: 'Bさん、こうえんで なにを たべたの？' },
+      { img: H('alibi', 2), e: '🗣️', who: 'C', en: 'We ate pizza!', ja: 'ピザを たべたよ！' },
+      { img: H('alibi', 2), e: '🚔', who: '🧑‍🏫', en: 'Ice cream and pizza! That’s different! Guilty!', ja: 'アイスと ピザ！ちがうぞ！ゆうざい！' }],
   },
   fortunately: {
-    steps: [[G('team'), '🍀', 'ラッキーチームと アンラッキーチームに わかれよう。', 'Split into Team Fortunately and Team Unfortunately.'],
-      [IMG.reveal('gift-open'), '🃏', 'ことばカードを 1まい ひいて、つづく 文を つくろう！', 'Draw a word card and continue the story.'],
-      [G('win'), '🏁', 'ヒーローが ゴールに つけるかな？ さいごに ものがたりを ふりかえろう！', 'Can the hero reach the goal? Retell the story!']],
+    steps: [[H('fortunately', 1), '🍀', 'ラッキーチームと アンラッキーチームに わかれよう。', 'Split into Team Fortunately and Team Unfortunately.'],
+      [H('fortunately', 2), '🃏', 'ことばカードを 1まい ひいて、つづく 文を つくろう！', 'Draw a word card and continue the story.'],
+      [H('fortunately', 3), '🏁', 'ヒーローが ゴールに つけるかな？ さいごに ものがたりを ふりかえろう！', 'Can the hero reach the goal? Retell the story!']],
     demo: [{ img: `${CLAY}zoom/cat.webp`, e: '🐈', who: '🧑‍🏫', en: 'Can the brave cat get to the festival on time?', ja: 'ゆうかんな ねこは おまつりに まにあうかな？' },
       { img: `${CLAY}zoom/bicycle.webp`, e: '🍀', who: 'A', en: 'Fortunately, the cat found a bike!', ja: 'こううんなことに、ねこは じてんしゃを 見つけた！' },
       { img: IMG.weather('rainy'), e: '⛈️', who: 'B', en: 'Unfortunately, big rain started!', ja: 'ふこうなことに、おおあめが ふってきた！' },
       { img: `${CLAY}zoom/umbrella.webp`, e: '🍀', who: 'A', en: 'Fortunately, the cat had a yellow umbrella!', ja: 'こううんなことに、きいろい かさを もっていた！' },
-      { img: G('win'), e: '🏁', who: '🧑‍🏫', en: 'Hooray! The brave cat reached the festival!', ja: 'やったー！ねこは おまつりに ついたよ！' }],
+      { img: H('fortunately', 3), e: '🏁', who: '🧑‍🏫', en: 'Hooray! The brave cat reached the festival!', ja: 'やったー！ねこは おまつりに ついたよ！' }],
   },
   fsw: {
-    steps: [[IMG.survey('clipboard'), '📋', 'シートの マスに あう 友だちを さがして あるきまわろう。', 'Walk around and ask classmates to fill each box.'],
-      [G('talk'), '🗣️', '「Yes!」なら なまえを かいて、もう1つ しつもんしよう！', 'Write their name and ask one follow-up question.'],
-      [G('report'), '📣', 'さいごに 見つけた 友だちの ことを クラスに ほうこく！', 'Report one classmate to the class!']],
-    demo: [{ img: IMG.survey('clipboard'), e: '📋', who: '🧑‍🏫', en: 'Walk around and find a classmate for each box!', ja: 'あるきまわって マスに あう 友だちを 見つけよう！' },
-      { img: G('talk'), e: '🗣️', who: 'A', en: 'Have you ever climbed Mount Tsukuba?', ja: 'つくば山に のぼったことは ある？' },
-      { img: G('talk'), e: '🗣️', who: 'B', en: 'Yes, I have! I went last spring.', ja: 'うん、あるよ！きょねんの はるに いったんだ。' },
-      { img: G('talk'), e: '🗣️', who: 'A', en: 'Really? How was it?', ja: 'ほんとう？どうだった？' },
-      { img: G('talk'), e: '🗣️', who: 'B', en: 'It was beautiful!', ja: 'とても きれいだったよ！' },
-      { img: G('report'), e: '📣', who: 'A', en: 'Ken has climbed Mount Tsukuba. He went last spring!', ja: 'ケンは つくば山に のぼったことが あります！' },
-      { img: G('win'), e: '🎉', who: '🧑‍🏫', en: 'Great follow-up and report!', ja: 'いい しつもんと ほうこくだね！' }],
+    steps: [[H('fsw', 1), '📋', 'シートの マスに あう 友だちを さがして あるきまわろう。', 'Walk around and ask classmates to fill each box.'],
+      [H('fsw', 2), '🗣️', '「Yes!」なら なまえを かいて、もう1つ しつもんしよう！', 'Write their name and ask one follow-up question.'],
+      [H('fsw', 3), '📣', 'さいごに 見つけた 友だちの ことを クラスに ほうこく！', 'Report one classmate to the class!']],
+    demo: [{ img: H('fsw', 1), e: '📋', who: '🧑‍🏫', en: 'Walk around and find a classmate for each box!', ja: 'あるきまわって マスに あう 友だちを 見つけよう！' },
+      { img: H('fsw', 2), e: '🗣️', who: 'A', en: 'Have you ever climbed Mount Tsukuba?', ja: 'つくば山に のぼったことは ある？' },
+      { img: H('fsw', 2), e: '🗣️', who: 'B', en: 'Yes, I have! I went last spring.', ja: 'うん、あるよ！きょねんの はるに いったんだ。' },
+      { img: H('fsw', 2), e: '🗣️', who: 'A', en: 'Really? How was it?', ja: 'ほんとう？どうだった？' },
+      { img: H('fsw', 2), e: '🗣️', who: 'B', en: 'It was beautiful!', ja: 'とても きれいだったよ！' },
+      { img: H('fsw', 3), e: '📣', who: 'A', en: 'Ken has climbed Mount Tsukuba. He went last spring!', ja: 'ケンは つくば山に のぼったことが あります！' },
+      { img: H('fsw', 3), e: '🎉', who: '🧑‍🏫', en: 'Great follow-up and report!', ja: 'いい しつもんと ほうこくだね！' }],
   },
   opinion: {
-    steps: [[IMG.spectrum('line'), '🗳️', 'じぶんの いけんと りゆうを かんがえて、さいしょの とうひょう！', 'Choose your opinion and vote first.'],
-      [G('talk'), '💬', 'えいごで りゆうを はっぴょうして、みんなの いけんを きこう。', 'Share reasons in English and listen to others.'],
-      [G('win'), '🔁', 'もう1かい とうひょう！かんがえが かわった人は なぜかな？', 'Vote again! Did anyone change their mind?']],
-    demo: [{ img: IMG.spectrum('line'), e: '🗳️', who: '🧑‍🏫', en: 'Which is better, summer or winter? Vote now!', ja: 'なつと ふゆ、どっちが いい？とうひょうしよう！' },
+    steps: [[H('opinion', 1), '🗳️', 'じぶんの いけんと りゆうを かんがえて、さいしょの とうひょう！', 'Choose your opinion and vote first.'],
+      [H('opinion', 2), '💬', 'えいごで りゆうを はっぴょうして、みんなの いけんを きこう。', 'Share reasons in English and listen to others.'],
+      [H('opinion', 3), '🔁', 'もう1かい とうひょう！かんがえが かわった人は なぜかな？', 'Vote again! Did anyone change their mind?']],
+    demo: [{ img: H('opinion', 1), e: '🗳️', who: '🧑‍🏫', en: 'Which is better, summer or winter? Vote now!', ja: 'なつと ふゆ、どっちが いい？とうひょうしよう！' },
       { img: IMG.twin('summer'), e: '☀️', who: 'A', en: 'I think summer is better because we can swim.', ja: 'およげるから、なつの ほうが いいと おもうよ。' },
       { img: IMG.twin('winter'), e: '⛄', who: 'B', en: 'That’s a good point, but winter has snow and hot pot!', ja: 'なるほど、でも ふゆは ゆきも おなべも あるよ！' },
-      { img: G('hand'), e: '🔁', who: 'C', en: 'I changed my mind! I vote for winter now.', ja: 'かんがえが かわった！ふゆに いれるよ。' },
-      { img: G('win'), e: '🎉', who: '🧑‍🏫', en: 'Great reasons! Winter wins our class vote!', ja: 'いい りゆうが たくさん！クラスの けっていは ふゆ！' }],
+      { img: H('opinion', 2), e: '🔁', who: 'C', en: 'I changed my mind! I vote for winter now.', ja: 'かんがえが かわった！ふゆに いれるよ。' },
+      { img: H('opinion', 3), e: '🎉', who: '🧑‍🏫', en: 'Great reasons! Winter wins our class vote!', ja: 'いい りゆうが たくさん！クラスの けっていは ふゆ！' }],
   },
   hotseat: {
-    steps: [[G('act'), '🔥', '1人が ホットシートに すわって、みんなからの しつもんに こたえるよ。', 'One classmate sits in the hot seat.'],
-      [G('hand'), '🎯', 'チームは ミッションの ぶんけいで しつもんして ポイントを とろう！', 'Teams ask mission questions to score points.'],
-      [G('win'), '💡', '「Why?」「When?」の ついかしつもんで ボーナスポイント！', 'Ask a follow-up question for a bonus point!']],
-    demo: [{ img: G('act'), e: '🔥', who: '🧑‍🏫', en: 'Yui is in the hot seat! Two minutes, go!', ja: 'ユイが ホットシート！2ふんかん、スタート！' },
-      { img: G('hand'), e: '🙋', who: 'A', en: 'What are you going to do this weekend?', ja: 'こんしゅうまつ、なにを する よてい？' },
-      { img: G('talk'), e: '🗣️', who: 'B', en: 'I’m going to visit Tokyo.', ja: 'とうきょうへ いく よていだよ。' },
-      { img: G('hand'), e: '💡', who: 'A', en: 'Really? Who are you going with?', ja: 'ほんとう？だれと いくの？' },
-      { img: G('talk'), e: '🗣️', who: 'B', en: 'I’m going with my family!', ja: 'かぞくと いくよ！' },
-      { img: G('win'), e: '🎉', who: '🧑‍🏫', en: 'Bonus point for the follow-up! Nice listening!', ja: 'ついかしつもんで ボーナスポイント！よく きいたね！' }],
+    steps: [[H('hotseat', 1), '🔥', '1人が ホットシートに すわって、みんなからの しつもんに こたえるよ。', 'One classmate sits in the hot seat.'],
+      [H('hotseat', 2), '🎯', 'チームは ミッションの ぶんけいで しつもんして ポイントを とろう！', 'Teams ask mission questions to score points.'],
+      [H('hotseat', 3), '💡', '「Why?」「When?」の ついかしつもんで ボーナスポイント！', 'Ask a follow-up question for a bonus point!']],
+    demo: [{ img: H('hotseat', 1), e: '🔥', who: '🧑‍🏫', en: 'Yui is in the hot seat! Two minutes, go!', ja: 'ユイが ホットシート！2ふんかん、スタート！' },
+      { img: H('hotseat', 2), e: '🙋', who: 'A', en: 'What are you going to do this weekend?', ja: 'こんしゅうまつ、なにを する よてい？' },
+      { img: H('hotseat', 2), e: '🗣️', who: 'B', en: 'I’m going to visit Tokyo.', ja: 'とうきょうへ いく よていだよ。' },
+      { img: H('hotseat', 2), e: '💡', who: 'A', en: 'Really? Who are you going with?', ja: 'ほんとう？だれと いくの？' },
+      { img: H('hotseat', 2), e: '🗣️', who: 'B', en: 'I’m going with my family!', ja: 'かぞくと いくよ！' },
+      { img: H('hotseat', 3), e: '🎉', who: '🧑‍🏫', en: 'Bonus point for the follow-up! Nice listening!', ja: 'ついかしつもんで ボーナスポイント！よく きいたね！' }],
   },
 };
-GUIDES.survey2 = GUIDES.survey!;
+GUIDES['survey2'] = GUIDES['survey']!;
 
 /** the clay comic of one round */
 export function SampleRound({ frames, onClose }: { frames: Frame[]; onClose: () => void }) {
@@ -413,13 +416,23 @@ export function SampleRound({ frames, onClose }: { frames: Frame[]; onClose: () 
 export function HowTo({ id, grade }: { id: string; grade: number }) {
   const g = GUIDES[id]; const key = 'howto.' + id;
   const [open, setOpen] = useState(() => { if (grade > 6) return false; try { return !localStorage.getItem(key); } catch { return true; } });
-  const [demo, setDemo] = useState(false);
+  const [demo, setDemo] = useState(false); const [pane, setPane] = useState<'' | 'say' | 'tch'>('');
   useEffect(() => { if (open) try { localStorage.setItem(key, '1'); } catch { /* private mode */ } }, [open, key]);
-  if (!g) return null;
+  if (!g) return null; const x = EXTRA[id];
+  const tog = (p: 'say' | 'tch') => { sfx.tick(); setPane(v => v === p ? '' : p); };
   return (
     <div className="ht">
-      <div className="u-row"><button className="u-btn" onClick={() => setOpen(o => !o)}>{open ? '🔼 あそびかた をとじる' : '🧸 あそびかた (How to play)'}</button><button className="u-btn u-main" onClick={() => { setDemo(true); sfx.flip(); }}>▶ おためし (Sample round)</button></div>
+      <div className="u-row"><button className="u-btn" onClick={() => setOpen(o => !o)}>{open ? '🔼 あそびかた をとじる' : '🧸 あそびかた (How to play)'}</button><button className="u-btn u-main" onClick={() => { setDemo(true); sfx.flip(); }}>▶ おためし (Sample round)</button>
+        {x && <><button className={'u-btn' + (pane === 'say' ? ' on' : '')} onClick={() => tog('say')}>💬 つかう えいご</button><button className={'u-btn' + (pane === 'tch' ? ' on' : '')} onClick={() => tog('tch')}>📘 先生メモ (Teacher notes)</button></>}</div>
       {open && <ol className="ht-steps">{g.steps.map(([img, e, ja, en], k) => <li key={k} className="ht-step"><span className="ht-n">{k + 1}</span><ClayImg className="ht-img" src={img} e={e} /><p className="ht-ja">{ja}</p><p className="ht-en">{en}</p></li>)}</ol>}
+      {x && pane === 'say' && <div className="ht-say" aria-label="Useful English"><p className="ht-cap">💬 タップすると 声が きこえるよ。まねして 言ってみよう！ <small>Tap to hear, then say it.</small></p>
+        {x.say.map(([en, ja]) => <button key={en} className="ht-phrase" onClick={() => { sfx.tick(); speakLine(en, 1); }}><b>🔊 {en}</b><small>{ja}</small></button>)}</div>}
+      {x && pane === 'tch' && <div className="ht-tch" aria-label="Teacher notes">
+        <div className="ht-meta"><span>⏱ {x.time}</span><span>👥 {x.size}</span></div>
+        <p className="ht-prep"><b>じゅんび Prep:</b> {x.prep[0]}<small>{x.prep[1]}</small></p>
+        <h4>🧭 すすめかた Flow</h4><ol className="ht-flow">{x.flow.map(([en, ja]) => <li key={en}>{en}<small>{ja}</small></li>)}</ol>
+        <h4>🤝 サポート Support</h4><ul className="ht-help">{x.help.map(([en, ja]) => <li key={en}>{en}<small>{ja}</small></li>)}</ul>
+        <p className="ht-up"><b>🚀 レベルアップ:</b> {x.up[0]}<small>{x.up[1]}</small></p></div>}
       {demo && <SampleRound frames={g.demo} onClose={() => setDemo(false)} />}
     </div>
   );

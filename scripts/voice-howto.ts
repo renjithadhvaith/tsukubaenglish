@@ -6,6 +6,7 @@ import { dirname } from "node:path";
 import { voiceRow } from "../src/arcade/lib/pronounce";
 import { vkey } from "../src/arcade/lib/voicepack";
 import { GUIDES } from "../src/arcade/games/howto";
+import { extraLines } from "../src/arcade/games/howto-extra";
 
 const OUT = process.argv[2] || "scripts/colab/voice-batches/howto-dec2026.tsv";
 const INDEX = "public/voice/index.json";
@@ -24,6 +25,15 @@ for (const g of Object.values(GUIDES)) {
     if (have.has(k)) { skipped++; continue; }
     rows.push(voiceRow(raw, "howto"));
   }
+}
+
+// 💬 useful-English buttons in the teacher notes (phase 9)
+for (const raw0 of extraLines()) {
+  const raw = raw0.trim(); const k = vkey(raw);
+  if (!k || seen.has(k)) continue;
+  seen.add(k);
+  if (have.has(k)) { skipped++; continue; }
+  rows.push(voiceRow(raw, "howto"));
 }
 
 mkdirSync(dirname(OUT), { recursive: true });
