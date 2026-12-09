@@ -123,10 +123,22 @@ const PAINTINGS = [
   { id: 'pearl', title: 'Girl with a Pearl Earring', by: 'Vermeer', piece: 'the pearl earring', hole: [0.569, 0.551, 0.05, 0.09], fx: 'shine', ja: '真珠の耳飾りの少女（フェルメール）' },
   { id: 'sunflowers', title: 'Sunflowers', by: 'Van Gogh', piece: 'the vase', hole: [0.5, 0.8, 0.105, 0.2], fx: 'petals', ja: 'ひまわり（ゴッホ）' },
   { id: 'mona', title: 'the Mona Lisa', by: 'Leonardo da Vinci', piece: 'her smile', hole: [0.491, 0.335, 0.055, 0.05], fx: 'shine', ja: 'モナ・リザ（レオナルド・ダ・ヴィンチ）' },
-  { id: 'monet', title: 'The Water Lily Pond', by: 'Monet', piece: 'the bridge', hole: [0.5, 0.31, 0.29, 0.14], fx: 'ripples', ja: '睡蓮の池（モネ）' }
+  { id: 'monet', title: 'The Water Lily Pond', by: 'Monet', piece: 'the bridge', hole: [0.5, 0.31, 0.29, 0.14], fx: 'ripples', ja: '睡蓮の池（モネ）' },
+  /* 9 Dec 2026: eight more rooms (clay remakes made in Google Flow, project "Dec 09 - 21:41"). Picasso and Dalí paintings
+     are still under copyright, so their rooms are ORIGINAL clay pictures in their styles (cubism, surrealism), and the
+     game says so: "a cubist painting, like Picasso's". */
+  { id: 'milkmaid', title: 'The Milkmaid', by: 'Vermeer', piece: 'the jug', hole: [0.309, 0.545, 0.045, 0.07], fx: 'milk', ja: '牛乳を注ぐ女（フェルメール）' },
+  { id: 'cezanne', title: 'Still Life with Apples', by: 'Cezanne', piece: 'the red apple', hole: [0.167, 0.534, 0.045, 0.078], fx: 'fruit', ja: 'リンゴのある静物（セザンヌ）' },
+  { id: 'seurat', title: 'A Sunday on La Grande Jatte', by: 'Seurat', piece: 'the monkey', hole: [0.749, 0.866, 0.05, 0.06], fx: 'dots', ja: 'グランド・ジャット島の日曜日の午後（スーラ）' },
+  { id: 'rousseau', title: 'Tiger in a Tropical Storm', by: 'Henri Rousseau', piece: 'the tiger', hole: [0.68, 0.736, 0.165, 0.155], fx: 'rain', ja: '熱帯嵐のなかのトラ（アンリ・ルソー）' },
+  { id: 'bruegel', title: 'Hunters in the Snow', by: 'Bruegel', piece: 'the hunter', hole: [0.331, 0.78, 0.06, 0.135], fx: 'snow', ja: '雪中の狩人（ブリューゲル）' },
+  { id: 'arcimboldo', title: 'Vertumnus', by: 'Arcimboldo', piece: 'his nose', hole: [0.494, 0.43, 0.042, 0.078], fx: 'fruit', ja: 'ウェルトゥムヌス（アルチンボルド）' },
+  { id: 'cubist', title: 'a cubist painting', by: 'like Picasso', intro: 'This is a cubist painting, like Picasso.', piece: 'the fish', hole: [0.825, 0.651, 0.062, 0.07], fx: 'cubes', ja: 'キュビスムの絵（ピカソのスタイル・オリジナル）' },
+  { id: 'dream', title: 'a surrealist painting', by: 'like Dalí', intro: 'This is a dream painting, like Dali.', piece: 'the door', hole: [0.821, 0.658, 0.058, 0.17], fx: 'dream', ja: 'シュルレアリスムの絵（ダリのスタイル・オリジナル）' }
 ];
+const ROOMS = 6; // each night visits 6 rooms, picked at random from all the paintings
 const cap = s => s[0].toUpperCase() + s.slice(1);
-const introLine = P => `This is ${P.title} by ${P.by}.`;
+const introLine = P => P.intro || `This is ${P.title} by ${P.by}.`;
 const lostLine = P => `Oh no! Where is ${P.piece}?`;
 const backLine = P => `${cap(P.piece)} is back!`;
 /* hiding places on the gallery floor (design space 1280×720); layer: drawn behind / inside the prop */
@@ -365,7 +377,7 @@ function sayClue() { if (!clue) return; speak(clueLine(clue)); }
 let prevPreps = [];
 function startLevel(lv) {
   prevPreps = [];
-  level = lv; store.set('lv', lv); order = shuffle(PAINTINGS.map((_, i) => i)); room = -1; found = 0; results = [];
+  level = lv; store.set('lv', lv); order = shuffle(PAINTINGS.map((_, i) => i)).slice(0, ROOMS); room = -1; found = 0; results = [];
   ['start', 'end'].forEach(id => $(id).classList.add('hide')); audio(); if (AC && AC.state === 'suspended') AC.resume(); musicOn = true; if (AC) musicT = AC.currentTime + 0.1;
   $('cT').textContent = order.length; nextRoom();
 }
@@ -382,7 +394,7 @@ function nextRoom() {
   const decoys = shuffle(DECOYS);
   sacks = shuffle([right, ...others]).map((s, i) => ({ spot: s, ...SPOTS[s], right: s === right, open: 0, opened: false, wob: 0, decoy: s === right ? null : decoys[i % decoys.length], seed: i }));
   phase = 'intro'; introT = 0; plaqueT = 4.5;
-  $('plaque').textContent = '“' + cap(Pn.title.replace(/^the /, '')) + '” · ' + Pn.by; $('plaque').classList.add('on');
+  $('plaque').textContent = Pn.intro ? cap(Pn.title) + ' · ' + Pn.by + ' · ' + Pn.ja : '“' + cap(Pn.title.replace(/^the /, '')) + '” · ' + Pn.by; $('plaque').classList.add('on');
   setTask('Oh no! Where is ' + Pn.piece + '?', Pn.ja);
   speak(introLine(Pn));
   setTimeout(() => { if (phase === 'intro' && PAINTINGS[order[room]] === Pn) speak(lostLine(Pn)); }, 2300);
@@ -485,13 +497,13 @@ function pieceCanvas(Pn) { // the stolen bit of the painting, cut out with a cla
 function drawPainting(t) {
   const Pn = room >= 0 && room < order.length ? PAINTINGS[order[room]] : (results.length ? results[results.length - 1].P : PAINTINGS[0]); const im = IMG[Pn.id];
   const alive = phase === 'alive' || phase === 'done' ? Math.max(0, 1 - Math.max(0, fxT - 2.6) / 1.2) : 0;
-  const breathe = 1 + alive * 0.012 * Math.sin(fxT * 4);
+  const breathe = 1; // 9 Dec 2026: no wobble scaling, it made paintings shimmer
   cx.save(); cx.translate(PX + PW / 2, PY + PH / 2); cx.scale(breathe, breathe); cx.translate(-(PX + PW / 2), -(PY + PH / 2));
   cx.fillStyle = 'rgba(0,0,0,.45)'; cx.fillRect(PX - 14, PY + 6, PW + 40, PH + 34);
   if (imgOk(Pn.id)) {
-    if (alive > 0 && Pn.fx === 'wave') { // the sea rolls
-      const n = 24; for (let i = 0; i < n; i++) { const sx = i / n, off = Math.sin(fxT * 3 + i * 0.6) * 4 * alive; cx.drawImage(im, sx * im.naturalWidth, 0, im.naturalWidth / n + 1, im.naturalHeight, PX + sx * PW, PY + off, PW / n + 1, PH); }
-    } else cx.drawImage(im, PX, PY, PW, PH);
+    // 9 Dec 2026: the Great Wave used to be cut into 24 moving strips, which looked jagged ("pixelated") and jumpy.
+    // Every painting now stays crisp and still; the wave comes alive with foam and spray drawn on top instead.
+    cx.imageSmoothingQuality = 'high'; cx.drawImage(im, PX, PY, PW, PH);
   } else { const g = cx.createLinearGradient(PX, PY, PX, PY + PH); g.addColorStop(0, '#3b5f8a'); g.addColorStop(1, '#c9a56a'); cx.fillStyle = g; cx.fillRect(PX, PY, PW, PH); }
   // the hole where the raccoon took the piece
   if (holeA > 0 && phase !== 'idle') {
@@ -509,6 +521,15 @@ function drawPainting(t) {
     if (Pn.fx === 'petals') for (let i = 0; i < 22; i++) { const y = PY + ((fxT * (30 + R() * 40) + R() * PH) % PH), x = PX + R() * PW + Math.sin(fxT * 2 + i) * 12; cx.fillStyle = `rgba(240,${170 + R() * 60 | 0},40,${alive})`; cx.beginPath(); cx.ellipse(x, y, 6, 3, fxT * 3 + i, 0, 7); cx.fill(); }
     if (Pn.fx === 'ripples') for (let i = 0; i < 6; i++) { const k = ((fxT * 0.7 + i / 6) % 1), x = PX + 80 + R() * 320, y = PY + 160 + R() * 90; cx.strokeStyle = `rgba(230,250,255,${(1 - k) * 0.7 * alive})`; cx.lineWidth = 2; cx.beginPath(); cx.ellipse(x, y, 8 + k * 40, 3 + k * 12, 0, 0, 7); cx.stroke(); }
     if (Pn.fx === 'wave') for (let i = 0; i < 16; i++) { const k = ((fxT * 0.9 + R()) % 1), x = PX + 60 + R() * 200, y = PY + 60 + R() * 80 - k * 40; cx.fillStyle = `rgba(255,255,255,${(1 - k) * alive})`; cx.beginPath(); cx.arc(x, y, 2 + R() * 3, 0, 7); cx.fill(); }
+    /* 9 Dec 2026: effects for the new rooms */
+    if (Pn.fx === 'milk') { const h = holeC(Pn); for (let i = 0; i < 14; i++) { const k = ((fxT * 1.4 + i / 14) % 1); cx.fillStyle = `rgba(255,253,240,${(1 - k * 0.6) * alive})`; cx.beginPath(); cx.ellipse(h.x + Math.sin(i) * 3, h.y + h.ry * 0.6 + k * 70, 3.2, 5, 0, 0, 7); cx.fill(); } }
+    if (Pn.fx === 'dots') for (let i = 0; i < 60; i++) { const tw = 0.5 + 0.5 * Math.sin(fxT * 5 + i * 1.7); cx.fillStyle = `hsla(${(R() * 360) | 0},80%,70%,${tw * 0.85 * alive})`; cx.beginPath(); cx.arc(PX + R() * PW, PY + R() * PH, 2.2 + R() * 2, 0, 7); cx.fill(); }
+    if (Pn.fx === 'rain') { cx.strokeStyle = `rgba(220,235,255,${0.55 * alive})`; cx.lineWidth = 1.6; for (let i = 0; i < 46; i++) { const x = PX + ((R() * PW + fxT * 260) % (PW + 40)) - 20, y = PY + ((R() * PH + fxT * 520) % PH); cx.beginPath(); cx.moveTo(x, y); cx.lineTo(x - 7, y + 18); cx.stroke(); }
+      const fl = Math.max(0, Math.sin(fxT * 2.1) - 0.93) * 12; if (fl > 0) { cx.fillStyle = `rgba(255,255,240,${fl * 0.5 * alive})`; cx.fillRect(PX, PY, PW, PH); } }
+    if (Pn.fx === 'snow') for (let i = 0; i < 40; i++) { const x = PX + ((R() * PW + Math.sin(fxT + i) * 14) % PW), y = PY + ((R() * PH + fxT * (22 + R() * 30)) % PH); cx.fillStyle = `rgba(255,255,255,${0.9 * alive})`; cx.beginPath(); cx.arc(x, y, 1.6 + R() * 2.4, 0, 7); cx.fill(); }
+    if (Pn.fx === 'fruit') { const h = holeC(Pn); const C = ['#d8402f', '#f0a030', '#7cb342', '#8e44ad', '#e8c547']; for (let i = 0; i < 12; i++) { const a = i / 12 * 6.283 + fxT * 0.8, r = 40 + 28 * Math.abs(Math.sin(fxT * 3 + i)); cx.fillStyle = C[i % C.length]; cx.globalAlpha = alive; cx.beginPath(); cx.arc(h.x + Math.cos(a) * r * 1.5, h.y + Math.sin(a) * r, 6, 0, 7); cx.fill(); cx.globalAlpha = 1; } }
+    if (Pn.fx === 'cubes') for (let i = 0; i < 16; i++) { const x = PX + R() * PW, y = PY + ((R() * PH - fxT * 30) % PH + PH) % PH, sz = 6 + R() * 8, a = fxT * (R() - 0.5) * 4; cx.save(); cx.translate(x, y); cx.rotate(a); cx.fillStyle = `hsla(${[30, 45, 200, 0][i % 4]},55%,55%,${0.8 * alive})`; cx.beginPath(); if (i % 2) { cx.moveTo(0, -sz); cx.lineTo(sz, sz); cx.lineTo(-sz, sz); } else cx.rect(-sz / 2, -sz / 2, sz, sz); cx.fill(); cx.restore(); }
+    if (Pn.fx === 'dream') for (let i = 0; i < 18; i++) { const k = ((fxT * 0.35 + R()) % 1), x = PX + R() * PW + Math.sin(fxT * 2 + i) * 10, y = PY + PH - k * PH, r = 4 + R() * 9; cx.strokeStyle = `rgba(255,255,255,${(1 - k) * 0.8 * alive})`; cx.lineWidth = 1.5; cx.beginPath(); cx.arc(x, y, r, 0, 7); cx.stroke(); }
     if (Pn.fx === 'shine' || true) { const h = holeC(Pn); for (let i = 0; i < 8; i++) { const a = fxT * 2 + i * 0.8, r = h.rx + 14 + Math.sin(fxT * 5 + i) * 8; star(h.x + Math.cos(a) * r, h.y + Math.sin(a) * (h.ry + 14), 6 + 3 * Math.sin(fxT * 6 + i), `rgba(255,246,200,${alive})`); } }
     cx.restore();
   }

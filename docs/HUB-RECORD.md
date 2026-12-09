@@ -1957,3 +1957,18 @@ Renjith: "It asks What time is it?, the sentence and the clock both show 6, ✔ 
 - **🍡 Loader icons:** 24 clay icons in `public/shared/icons/` (keyed on magenta, holes filled; the museum's odd spotlight cone was removed by mirroring its clean half).
   - **Stand-alone pages:** `cute-loader.js` takes `data-icon="<game>"`. The game's icon bounces and a small copy rides the striped bar; the mochi shows until the icon arrives.
   - **React parts:** `<CuteLoader icon="…">` shows randoseru (page), game (lazy games and the Fun Zone card), mewo, dreamfriend, escape, party, monkey, blunder, theatre, cinema or world.
+
+## 9 Dec 2026 (23:00): Night at the Clay Museum, a crisp Great Wave and eight new rooms
+- **The Great Wave "moved and looked pixelated":** when it came alive, the painting was cut into 24 strips that moved up and down, which made jagged steps. All paintings also had a slight "breathing" zoom. Both are gone: paintings now stay crisp and still, drawn with high-quality smoothing, and the wave comes alive only through the foam and spray drawn on top.
+- **Eight new rooms** (clay remakes made in Google Flow, 1366×768, sources in `docs/concept-art/claymuseum/`). Each has a stolen piece and its own "comes alive" effect:
+  - **The Milkmaid** (Vermeer), the jug, with milk drops pouring.
+  - **Still Life with Apples** (Cézanne), the red apple, with bouncing fruit.
+  - **A Sunday on La Grande Jatte** (Seurat), the monkey, with twinkling dots.
+  - **Tiger in a Tropical Storm** (Henri Rousseau), the tiger, with rain and lightning.
+  - **Hunters in the Snow** (Bruegel), the hunter, with snow.
+  - **Vertumnus** (Arcimboldo), his nose, with bouncing fruit.
+  - **A cubist painting, like Picasso**, the fish, with floating shapes. This is an ORIGINAL picture in the cubist style.
+  - **A dream painting, like Dalí**, the door, with bubbles. This is an ORIGINAL picture in the surrealist style.
+- **Why Picasso and Dalí are originals:** their real paintings are still under copyright, so their rooms use original pictures in their styles, and the plaque and voice say "like Picasso" or "like Dali".
+- **Six random rooms each night:** the game now has 14 paintings, and each night visits 6 of them at random (`ROOMS = 6`), so every visit is different.
+- **Voices:** 24 new lines made with `checked.py` (pack `claymuseum2`) and merged. `scripts/colab/voice-batches/claymuseum.tsv` has been regenerated, and no line is missing.
