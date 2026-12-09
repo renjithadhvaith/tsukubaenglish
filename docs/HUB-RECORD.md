@@ -1972,3 +1972,7 @@ Renjith: "It asks What time is it?, the sentence and the clock both show 6, ✔ 
 - **Why Picasso and Dalí are originals:** their real paintings are still under copyright, so their rooms use original pictures in their styles, and the plaque and voice say "like Picasso" or "like Dali".
 - **Six random rooms each night:** the game now has 14 paintings, and each night visits 6 of them at random (`ROOMS = 6`), so every visit is different.
 - **Voices:** 24 new lines made with `checked.py` (pack `claymuseum2`) and merged. `scripts/colab/voice-batches/claymuseum.tsv` has been regenerated, and no line is missing.
+
+## Dec 9 2026 — Monkey Escape: real running
+- The monkey and Kong-Dōji now run with true run cycles (6 and 8 frames, painted in Google Flow on a green screen, keyed into `public/monkeyescape/monkey-runcycle.webp` and `boss-runcycle.webp`). Frames flip at 12 fps / 10 fps; every frame's feet sit on the same ground line (checked per frame), so nothing floats or jitters.
+- The vine is hidden unless the monkey is swinging (it used to hang above the monkey all the time).

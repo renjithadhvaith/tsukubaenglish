@@ -172,7 +172,9 @@ function MonkeyEscapeRunner({ askNext, onRecord, onFinish, unitItems = [] }: Run
   const midTreesRef = useRef<SVGGElement | null>(null);
   const nearLeavesRef = useRef<SVGGElement | null>(null);
   const fgFernsRef = useRef<SVGGElement | null>(null);
-  const mkRunRef = useRef<SVGImageElement | null>(null);
+  const mkRunRef = useRef<SVGSVGElement | null>(null);
+  const mkRunStripRef = useRef<SVGImageElement | null>(null);
+  const bossStripRef = useRef<SVGImageElement | null>(null);
   const mkLeapRef = useRef<SVGImageElement | null>(null);
   const mkSwingRef = useRef<SVGImageElement | null>(null);
   const mkCheerRef = useRef<SVGImageElement | null>(null);
@@ -367,8 +369,11 @@ function MonkeyEscapeRunner({ askNext, onRecord, onFinish, unitItems = [] }: Run
       // Swing vine visibility & rotation
       if (vineGroupRef.current) {
         const deg = (S.pendulum.angle * 180) / Math.PI;
-        vineGroupRef.current.style.opacity = S.state === 'swing' ? '1' : '0.32';
-        vineGroupRef.current.style.transform = `rotate(${(S.state === 'swing' ? deg : Math.sin(S.t * 1.8) * 5).toFixed(1)}deg)`;
+        // 9 Dec 2026: the vine used to hang faintly above the monkey all the time ("why is a rope hanging there?").
+        // It now drops down only for a swing and pulls back up after it.
+        const on = S.state === 'swing';
+        vineGroupRef.current.style.opacity = on ? '1' : '0';
+        vineGroupRef.current.style.transform = on ? `rotate(${deg.toFixed(1)}deg)` : 'translate3d(0, -240px, 0)';
       }
 
       // Articulated Monkey Rig Kinematics
@@ -381,6 +386,11 @@ function MonkeyEscapeRunner({ askNext, onRecord, onFinish, unitItems = [] }: Run
         const st = S.state;
         const pose = st === 'jump' ? mkLeapRef : st === 'swing' ? mkSwingRef : st === 'victory' ? mkCheerRef : mkRunRef;
         for (const r of [mkRunRef, mkLeapRef, mkSwingRef, mkCheerRef]) if (r.current) r.current.style.display = r === pose ? '' : 'none';
+        // Dec 9 2026: a real 6-frame run cycle (Google Flow sheet), so the legs actually move
+        if (mkRunStripRef.current) {
+          const f = calm || st === 'victory' ? 0 : Math.floor(S.t * 12) % 6;
+          mkRunStripRef.current.setAttribute('x', String(-f * 180));
+        }
       }
       if (monkeyBodyRef.current) {
         monkeyBodyRef.current.style.transform = `scale(${rig.squashX.toFixed(3)}, ${rig.squashY.toFixed(3)}) rotate(${rig.bodyTilt.toFixed(1)}deg)`;
@@ -402,7 +412,11 @@ function MonkeyEscapeRunner({ askNext, onRecord, onFinish, unitItems = [] }: Run
       // Boss chase actor interpolation + rumble
       S.bossX += (S.targetBossX - S.bossX) * Math.min(1, rawDt * 4.5);
       if (bossGroupRef.current) {
-        const stomp = inBoss && !calm ? Math.abs(Math.sin(S.t * 9.5)) * -14 : 0;
+        const stomp = inBoss && !calm ? Math.abs(Math.sin(S.t * 9.5)) * -6 : 0;
+        if (bossStripRef.current) {
+          const bf = inBoss && !calm ? Math.floor(S.t * 10) % 8 : 0;
+          bossStripRef.current.setAttribute('x', String(-bf * 204));
+        }
         bossGroupRef.current.style.transform = `translate3d(${S.bossX.toFixed(1)}px, ${(275 + stomp).toFixed(1)}px, 0)`;
         bossGroupRef.current.style.opacity = S.bossX > -150 ? '1' : '0';
       }
@@ -766,7 +780,7 @@ function MonkeyEscapeRunner({ askNext, onRecord, onFinish, unitItems = [] }: Run
           </g>
 
           {/* Overhead Swinging Vine (Pendulum Pivot at 315, 0) */}
-          <g ref={vineGroupRef} style={{ transformOrigin: '315px 0px' }}>
+          <g ref={vineGroupRef} style={{ transformOrigin: '315px 0px', opacity: 0, transition: 'opacity .25s' }}>
             <path d="M315 0 Q306 115 315 235" fill="none" stroke="#166534" strokeWidth="7" strokeLinecap="round" />
             <circle cx="315" cy="235" r="8" fill="#4ADE80" stroke="#14532D" strokeWidth="2.5" />
           </g>
@@ -777,7 +791,10 @@ function MonkeyEscapeRunner({ askNext, onRecord, onFinish, unitItems = [] }: Run
             <g className={'mk-boss' + (inBoss && !calm ? ' is-run' : '')}>
               <ellipse cx="4" cy="84" rx="56" ry="10" fill="rgba(0,0,0,0.32)" />
               {/* Dec 9 2026: Kong-Dōji painted in Google Flow, running after the monkey */}
-              <image href="/monkeyescape/boss-run.webp" x="-80" y="-58" width="166" height="142" />
+              {/* Dec 9 2026: 8-frame run cycle, so the legs and arms really pump */}
+              <svg x="-82" y="-57" width="159" height="150" viewBox="0 0 204 192" overflow="hidden">
+                <image ref={bossStripRef} href="/monkeyescape/boss-runcycle.webp" x="0" y="0" width="1632" height="192" />
+              </svg>
             </g>
           </g>
 
@@ -795,7 +812,9 @@ function MonkeyEscapeRunner({ askNext, onRecord, onFinish, unitItems = [] }: Run
             )}
             <g ref={monkeyBodyRef} style={{ transformOrigin: '0px 40px' }}>
               {/* Dec 9 2026: the monkey is painted in Google Flow; one picture per move (run / leap / swing / cheer) */}
-              <image ref={mkRunRef} href="/monkeyescape/monkey-run.webp" x="-52" y="-46" width="104" height="94" />
+              <svg ref={mkRunRef} x="-57" y="-60" width="104" height="114" viewBox="0 0 180 198" overflow="hidden">
+                <image ref={mkRunStripRef} href="/monkeyescape/monkey-runcycle.webp" x="0" y="0" width="1080" height="198" />
+              </svg>
               <image ref={mkLeapRef} href="/monkeyescape/monkey-leap.webp" x="-56" y="-38" width="112" height="83" style={{ display: 'none' }} />
               <image ref={mkSwingRef} href="/monkeyescape/monkey-swing.webp" x="-36" y="-52" width="81" height="108" style={{ display: 'none' }} />
               <image ref={mkCheerRef} href="/monkeyescape/monkey-cheer.webp" x="-34" y="-54" width="69" height="100" style={{ display: 'none' }} />
