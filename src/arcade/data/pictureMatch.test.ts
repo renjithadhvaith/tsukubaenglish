@@ -40,7 +40,7 @@ export const WRONG_PICTURE: Record<string, string[]> = {
 
 describe('the picture shows the word', () => {
   it('has a file for every clay picture', () => {
-    for (const a of Object.values(VOCAB_ART)) expect(existsSync(join(process.cwd(), 'public/vocab', a.file + '.svg')), a.file).toBe(true);
+    for (const a of Object.values(VOCAB_ART)) expect(existsSync(join(process.cwd(), 'public/vocab', a.file + '.' + (a.ext || 'svg'))), a.file).toBe(true);
   });
 
   it('never uses a look-alike emoji for these words (unit lists and quiz pictures)', () => {

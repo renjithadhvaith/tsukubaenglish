@@ -17,8 +17,16 @@ const unitRows: [string, string][] = DATA.flatMap(g => g.units.flatMap(u => u.te
 describe('Tsukuba Vocabulary Emoji Collection registry', () => {
   it('has a picture file for every word', () => {
     for (const [key, a] of Object.entries(VOCAB_ART)) {
-      const file = join(PUBLIC, VOCAB_BASE, a.file + '.svg');
+      const ext = a.ext || 'svg';
+      const file = join(PUBLIC, VOCAB_BASE, a.file + '.' + ext);
       expect(existsSync(file), `${key} → ${file}`).toBe(true);
+      if (ext === 'webp') {
+        const buf = readFileSync(file);
+        expect(buf.subarray(0, 4).toString('ascii'), key).toBe('RIFF');
+        expect(buf.subarray(8, 12).toString('ascii'), key).toBe('WEBP');
+        expect(buf.length, `${key}: webp must be under 40 KB`).toBeLessThan(40 * 1024);
+        continue;
+      }
       const svg = readFileSync(file, 'utf8');
       expect(svg.startsWith('<svg'), key).toBe(true);
       // a square frame, fitted to the drawing by scripts/vocab-art.py (it only trims empty margin)
@@ -33,7 +41,7 @@ describe('Tsukuba Vocabulary Emoji Collection registry', () => {
       const doc = new DOMParser().parseFromString(svg, 'image/svg+xml');
       expect(doc.getElementsByTagName('parsererror').length, `${key}: ${a.file}.svg is not valid SVG`).toBe(0);
     }
-  });
+  }, 15_000);
 
   it('uses stable, normalised keys and unique files', () => {
     const files = new Set<string>();

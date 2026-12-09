@@ -16,7 +16,7 @@
    - If the file is missing or the word is not here, the current emoji is shown (safe fallback). */
 
 export type VocabKind = 'job' | 'action' | 'feeling' | 'object' | 'concept' | 'quality' | 'social' | 'position' | 'body' | 'place' | 'school';
-export type VocabArt = { file: string; kind: VocabKind; emoji: string[]; ja?: string[]; alt: string };
+export type VocabArt = { file: string; kind: VocabKind; emoji: string[]; ja?: string[]; alt: string; ext?: 'svg' | 'webp' };
 
 export const VOCAB_BASE = '/vocab/';
 
@@ -560,6 +560,47 @@ export const VOCAB_ART: Record<string, VocabArt> = {
   'rectangle': { file: 'obj-rectangle', kind: 'object', emoji: ['▬'], alt: 'a long golden clay rectangle' },
   'xylophone': { file: 'obj-xylophone', kind: 'object', emoji: ['🎵🌈'], alt: 'a rainbow xylophone with two mallets' },
   'keyboard harmonica': { file: 'obj-keyboard-harmonica', kind: 'object', emoji: ['🎹🎵'], alt: 'a blue keyboard harmonica with its mouthpiece' },
+  /* Batch 17 (2026-12): 40 Nano Banana 3D clay WebP pictures (Japanese things, school clubs & daily life, taste/nature, JHS abstract words) */
+  'fortune slip': { file: 'obj-fortune-slip', ext: 'webp', kind: 'object', emoji: [], ja: ['おみくじ'], alt: 'a folded Japanese omikuji fortune slip beside a wooden fortune box' },
+  'charm': { file: 'obj-charm', ext: 'webp', kind: 'object', emoji: [], ja: ['お守り'], alt: 'a red-and-gold Japanese omamori lucky charm pouch' },
+  'rice cake': { file: 'food-rice-cake', ext: 'webp', kind: 'object', emoji: [], ja: ['もち'], alt: 'stacked white Japanese kagami mochi rice cakes with a citrus on top' },
+  'hot spring': { file: 'place-hot-spring', ext: 'webp', kind: 'place', emoji: [], ja: ['温泉'], alt: 'a steaming Japanese outdoor stone-and-wood onsen bath' },
+  'soy sauce': { file: 'food-soy-sauce', ext: 'webp', kind: 'object', emoji: [], ja: ['しょうゆ'], alt: 'a Japanese tabletop glass soy sauce bottle with a red cap' },
+  'chopstick': { file: 'obj-chopstick', ext: 'webp', kind: 'object', emoji: [], ja: ['（食事用の）はし'], alt: 'a pair of wooden chopsticks on a blue ceramic rest' },
+  'scroll': { file: 'obj-scroll', ext: 'webp', kind: 'object', emoji: [], ja: ['巻物'], alt: 'a partially unrolled Japanese picture scroll with cherry blossoms' },
+  'cushion': { file: 'obj-cushion', ext: 'webp', kind: 'object', emoji: [], ja: ['クッション、ざぶとん'], alt: 'a plump indigo Japanese zabuton floor cushion' },
+  'fried chicken': { file: 'food-fried-chicken', ext: 'webp', kind: 'object', emoji: ['🍗'], alt: 'a plate of golden Japanese karaage fried chicken with a lemon wedge' },
+  'green tea': { file: 'food-green-tea', ext: 'webp', kind: 'object', emoji: ['🍵'], alt: 'a Japanese ceramic yunomi teacup of steaming green tea' },
+  'comb my hair': { file: 'act-comb-my-hair', ext: 'webp', kind: 'action', emoji: ['💇'], alt: 'a child combing their hair with a blue comb and hand mirror' },
+  'wash the dishes': { file: 'act-wash-the-dishes', ext: 'webp', kind: 'action', emoji: ['🧽'], alt: 'a child washing a plate with soapy bubbles at a kitchen sink' },
+  'take out the garbage': { file: 'act-take-out-the-garbage', ext: 'webp', kind: 'action', emoji: ['🗑️'], alt: 'a child carrying a tied green garbage bag to a blue bin' },
+  'get the newspaper': { file: 'act-get-the-newspaper', ext: 'webp', kind: 'action', emoji: ['📰'], alt: 'a child taking a rolled newspaper from a red mailbox' },
+  'study english': { file: 'act-study-english', ext: 'webp', kind: 'action', emoji: ['🔤'], alt: 'a child studying at a desk with a notebook and a globe' },
+  'chorus': { file: 'school-chorus', ext: 'webp', kind: 'school', emoji: ['🎤'], ja: ['合唱'], alt: 'three children holding music folders and singing in a choir' },
+  'art club': { file: 'school-art-club', ext: 'webp', kind: 'school', emoji: ['🎨🖼️'], alt: 'a wooden artist easel with a rainbow painting, palette, and brushes' },
+  'cooking club': { file: 'school-cooking-club', ext: 'webp', kind: 'school', emoji: ['🍳'], alt: 'a mixing bowl, whisk, folded apron, and frosted cupcake' },
+  'drama club': { file: 'school-drama-club', ext: 'webp', kind: 'school', emoji: ['🎭'], alt: 'a miniature school stage with red curtains, crown, and velvet cape' },
+  'brass band': { file: 'school-brass-band', ext: 'webp', kind: 'school', emoji: ['🎺'], alt: 'a golden trumpet, silver flute, drum, and music stand' },
+  'broadcasting club': { file: 'school-broadcasting-club', ext: 'webp', kind: 'school', emoji: ['📻'], alt: 'a studio desktop microphone with blue headphones and red on-air lamp' },
+  'hallway': { file: 'school-hallway', ext: 'webp', kind: 'school', emoji: [], ja: ['ろうか'], alt: 'a sunny Japanese school hallway with wooden floors and sliding doors' },
+  'parfait': { file: 'food-parfait', ext: 'webp', kind: 'object', emoji: ['🍨'], alt: 'a tall glass Japanese fruit parfait with cream, kiwi, and a strawberry' },
+  'bitter': { file: 'adj-bitter', ext: 'webp', kind: 'quality', emoji: ['😖'], alt: 'a child holding a dark coffee cup and making a scrunched bitter face' },
+  'sour': { file: 'adj-sour', ext: 'webp', kind: 'quality', emoji: ['🍋'], alt: 'a child squinting with puckered cheeks after tasting a lemon slice' },
+  'soft': { file: 'adj-soft', ext: 'webp', kind: 'quality', emoji: ['☁️'], alt: 'a fluffy cream cloud pillow with a gentle dimple in the center' },
+  'lake': { file: 'place-lake', ext: 'webp', kind: 'place', emoji: ['🛶'], alt: 'a calm blue lake ringed by green grass and tiny pine trees' },
+  'savanna': { file: 'place-savanna', ext: 'webp', kind: 'place', emoji: ['🌾'], alt: 'a golden savanna grassland with a flat-topped acacia tree' },
+  'volunteer': { file: 'idea-volunteer', ext: 'webp', kind: 'concept', emoji: [], ja: ['ボランティア'], alt: 'a child in a green vest planting a yellow flower beside a heart' },
+  'culture': { file: 'idea-culture', ext: 'webp', kind: 'concept', emoji: [], ja: ['文化'], alt: 'a globe ringed by a torii gate, musical note, paintbrush, and tea bowl' },
+  'important': { file: 'adj-important', ext: 'webp', kind: 'quality', emoji: [], ja: ['重要な、大切な'], alt: 'a glowing golden star held carefully inside two cupped hands' },
+  'traditional': { file: 'adj-traditional', ext: 'webp', kind: 'quality', emoji: [], ja: ['伝統的な'], alt: 'a red-and-gold Japanese folding sensu fan beside a wooden paper lantern' },
+  'nature': { file: 'idea-nature', ext: 'webp', kind: 'concept', emoji: [], ja: ['自然'], alt: 'a miniature island of green hills, a tree, a stream, and a sun' },
+  'history': { file: 'idea-history', ext: 'webp', kind: 'concept', emoji: [], ja: ['歴史'], alt: 'a wooden hourglass beside a rolled parchment scroll tied with a ribbon' },
+  'creativity': { file: 'idea-creativity', ext: 'webp', kind: 'concept', emoji: [], ja: ['創造性、独創性'], alt: 'a glowing lightbulb sprouting colorful stars, a paintbrush, and a paper plane' },
+  'heritage': { file: 'idea-heritage', ext: 'webp', kind: 'concept', emoji: [], ja: ['（文化的な）遺産'], alt: 'an ancient stone pavilion cradled inside a golden laurel wreath' },
+  'homestay': { file: 'place-homestay', ext: 'webp', kind: 'place', emoji: [], ja: ['ホームステイ'], alt: 'a cozy welcome porch with an open door, suitcase, and potted flowers' },
+  'adventure': { file: 'idea-adventure', ext: 'webp', kind: 'concept', emoji: [], ja: ['冒険、冒険心'], alt: 'a rolled treasure map, brass compass, and glowing camping lantern' },
+  'eco-friendly': { file: 'eco-friendly', ext: 'webp', kind: 'concept', emoji: [], ja: ['環境にやさしい'], alt: 'a smiling Earth globe with a fresh green sprout growing on top' },
+  'peaceful': { file: 'adj-peaceful', ext: 'webp', kind: 'quality', emoji: [], ja: ['平和な'], alt: 'a gentle white dove carrying an olive branch above a soft cloud' },
 };
 
 const bare = (s: string) => (s || '').replace(/[︎️]/g, '').trim();
@@ -579,13 +620,13 @@ export function vocabArtFor(word: string | undefined, pic: string | undefined): 
   const a = a0 && (a0.emoji.some(e => bare(e) === p) || (a0.ja || []).some(j => j.trim() === p)) ? a0 : (VOCAB_ART_MORE[key] || []).find(m => m.emoji.some(e => bare(e) === p) || (m.ja || []).some(j => j.trim() === p)) || a0;
   if (!a) {
     const base = PAST_FORMS[key]; const b = base ? VOCAB_ART[base] : undefined;
-    if (b && base && p.toLowerCase() === base) return { ...b, key: base, src: VOCAB_BASE + b.file + '.svg', text: true };
+    if (b && base && p.toLowerCase() === base) return { ...b, key: base, src: VOCAB_BASE + b.file + '.' + (b.ext || 'svg'), text: true };
     /* a JHS past form whose meaning is "<base>の過去形" / "<base>の過去分詞": the base verb's action picture, meaning kept as text */
     const pf = PAST_FILES[key];
-    if (pf && p.startsWith(pf[0] + 'の過去')) return { file: pf[1], kind: 'action', emoji: [], alt: `the action picture for ${pf[0]}`, key: pf[0], src: VOCAB_BASE + pf[1] + '.svg', text: true };
+    if (pf && p.startsWith(pf[0] + 'の過去')) return { file: pf[1], kind: 'action', emoji: [], alt: `the action picture for ${pf[0]}`, key: pf[0], src: VOCAB_BASE + pf[1] + '.' + (VOCAB_ART[pf[0]]?.ext || 'svg'), text: true };
     return null;
   }
-  const src = VOCAB_BASE + a.file + '.svg';
+  const src = VOCAB_BASE + a.file + '.' + (a.ext || 'svg');
   if (a.emoji.some(e => bare(e) === p)) return { ...a, key, src, text: false };
   if (a.ja && a.ja.some(j => j.trim() === p)) return { ...a, key, src, text: true };
   return null;

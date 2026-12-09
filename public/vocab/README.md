@@ -12,3 +12,5 @@ are in the `FIT` table of the script; members of a set (the position cats, the c
 
 File names are `<kind>-<word>.svg` (`job`, `act`, `feel`, `obj`, `idea`, `adj`, `talk`, `pos`, `body`, `place`, `play`, `school`, `eco`, and from Nov 2026 `people`, `sport`, `event`, `food`, `wear`, `bug`, `world`). They are permanent, so never rename one.
 To add a word: draw it in the script, run it, and add one line to `VOCAB_ART`.
+From Dec 2026, select vocabulary words also use 320 × 320 transparent `.webp` clay pictures (under 40 KB, made with Nano Banana) in the same `<kind>-<word>.webp` naming scheme.
+Link them in `VOCAB_ART` with `ext: 'webp'`; `vocabArtFor` defaults to `.svg` whenever `ext` is omitted.
