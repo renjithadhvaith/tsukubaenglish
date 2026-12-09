@@ -164,7 +164,17 @@ export function LocksProvider({ children }: { children: React.ReactNode }) {
   const [unlocks, setUnlocks] = useState<Record<string, number>>(() => store.get('unlocks', {}));
   const [ready, setReady] = useState(false);
   const [online, setOnline] = useState(true);
-  const [teacher, setTeacher] = useState(false);
+  /* 10 Dec 2026: the teacher's own phone showed the Grade 5 lock for a second every time the tab came back (the phone
+     had reloaded the page, and "teacher" started as false until the cloud answered). Remember the last confirmed answer,
+     but only while this device still holds a signed-in session (or the local teacher flag), so a student device that never
+     signed in still starts locked. The cloud's answer always replaces it within a second. */
+  const [teacher, setTeacherState] = useState<boolean>(() => {
+    try {
+      const signedIn = !!localStorage.getItem('sb-evtzpttsqccfazdgwyhu-auth-token') || sessionStorage.getItem('ua.localTeacher') === '1';
+      return signedIn && store.get<boolean>('teacher.cache', false) === true;
+    } catch { return false; }
+  });
+  const setTeacher = useCallback((v: boolean) => { setTeacherState(v); try { store.set('teacher.cache', v); } catch { /* ignore */ } }, []);
   const [session, setSession] = useState(false);
   const [email, setEmail] = useState('');
   const [recovery, setRecovery] = useState(RECOVERY_AT_LOAD);
@@ -216,10 +226,11 @@ export function LocksProvider({ children }: { children: React.ReactNode }) {
       const { data }: any = await bounded(c.auth.getSession());
       const s = data && data.session;
       setSession(!!s); setEmail(s?.user?.email || '');
-      if (s) { const r: any = await bounded(c.rpc('is_owner')); setTeacher(!!r.data); } else setTeacher(false);
+      /* a failed owner check (slow Wi-Fi, token refreshing) keeps the last answer instead of flashing the locks */
+      if (s) { const r: any = await bounded(c.rpc('is_owner')); if (!r.error) setTeacher(!!r.data); } else setTeacher(false);
     } catch { /* ignore */ }
     setReady(true);
-  }, []);
+  }, [setTeacher]);
   /** One refresh at a time (audit A10). A call made while one is running waits, then runs once more,
       so the caller always gets data newer than its own change and an old answer never lands on top of a new one. */
   const refresh = useCallback((): Promise<void> => {

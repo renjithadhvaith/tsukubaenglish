@@ -46,6 +46,8 @@ class LoadCatch extends Component<
 
 export function lazyGame(
   load: () => Promise<Game>,
+  /* 10 Dec 2026: a game with its own clay icon shows it from the start, instead of the general 🎮 icon and then its own */
+  look: { icon?: string; emoji?: string; label?: string; ja?: string } = {},
 ): (p: { ctx: GameCtx }) => ReactNode {
   const make = () => lazy(() => load().then((c) => ({ default: c })));
   let Comp = make();
@@ -61,7 +63,7 @@ export function lazyGame(
       >
         <Suspense
           fallback={
-            <CuteLoader icon="game" emoji="🎮" label="Getting the game ready…" ja="ゲームを じゅんびちゅう…" />
+            <CuteLoader icon={(look.icon || 'game') as any} emoji={look.emoji || '🎮'} label={look.label || 'Getting the game ready…'} ja={look.ja || 'ゲームを じゅんびちゅう…'} />
           }
         >
           <Comp ctx={p.ctx} />

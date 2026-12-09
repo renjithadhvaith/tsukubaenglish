@@ -2001,3 +2001,8 @@ Renjith: "It asks What time is it?, the sentence and the clock both show 6, ✔ 
 - **🎛️ Knobs → 🖼️ Pictures: Normal / Big / Bigger** (saved on the device) makes every game picture 1.35× or 1.7× bigger. Monkey Escape's question picture is also bigger by default (4.4 rem, was 3.3 rem).
 - **Word Snake**: the snake now has a clay head painted in Google Flow (seen from above; normal and happy-closed-eyes faces, `public/snake/`), with a matte clay-green body and lime spots to match.
 - **Clay Shape Workshop**: colours are paint pots with a drip instead of round blobs (a round blob looked like the "circle" shape).
+
+## Dec 10 2026 — smoother running, loaders without the mochi flash, no lock flash for the teacher
+- **Monkey Escape**: the run looked glitchy because frame 1 of both Flow sheets is a crouch and the frames flicked at 12/10 fps. Now the monkey steps through a stride order without the crouch (0 → 5 → 3 → 4 → 2) at 9 fps, and the boss skips its crouch frame at 8 fps.
+- **Loaders**: stand-alone pages showed the pink mochi and then swapped to the game's own clay icon. `shared/cute-loader.js` now puts the game icon in from the first frame (an empty spot waits for it; the mochi only comes back if the icon fails). `lazyGame()` takes the game's icon too (Monkey Escape shows the monkey from the start instead of 🎮 first).
+- **Locks**: on a phone, coming back to the tab reloaded the page and the Grade 5 lock showed for a second until the cloud said "teacher". The last confirmed teacher answer is now remembered (`teacher.cache`), but only while the device still holds a signed-in session; a failed owner check keeps the last answer instead of locking. Student devices that never signed in start locked as before.

@@ -294,5 +294,5 @@ function Number2048({ ctx }) {
 /* 🧭 Monkey Directions lives in games/monkeydirections.tsx (Dec 2026 video-game makeover). */
 export const isDirectionsUnit = (pool, sents) => pool.some(i => /^(go straight|turn (left|right))$/i.test(i.w)) || (sents || []).some(x => /go straight|turn (left|right)/i.test(x));
 const MonkeyDirectionsLazy = lazyGame(() => import('./monkeydirections').then(m => m.MonkeyDirections));
-const MonkeyEscapeLazy = lazyGame(() => import('./monkeyescape').then(m => m.MonkeyEscape));
+const MonkeyEscapeLazy = lazyGame(() => import('./monkeyescape').then(m => m.MonkeyEscape), { icon: 'monkey', emoji: '🐒' });
 export const CLASSIC_GAMES = { monkey: MonkeyEscapeLazy, directions: MonkeyDirectionsLazy, snake: WordSnake, echo: EchoChain, sudoku: PicSudoku, n2048: Number2048 };

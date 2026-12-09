@@ -40,13 +40,15 @@
     '<div class="cl-bar"><div class="cl-fill"></div><span class="cl-ride"></span></div><div class="cl-lbl"></div></div>';
   box.querySelector('em').textContent = emoji; box.querySelector('.cl-ride').textContent = emoji;
   if (iconSrc) {
-    // the game's own clay icon bounces instead of the mochi, and a little copy rides the bar
-    var big = new Image(); big.className = 'cl-icon'; big.alt = ''; try { big.fetchPriority = 'high'; } catch (e) {}
-    big.onload = function () {
-      var mochi = box.querySelector('.cl-mochi'); mochi.parentNode.replaceChild(big, mochi);
-      var ride = box.querySelector('.cl-ride'); ride.textContent = ''; var sm = new Image(); sm.src = iconSrc; sm.alt = ''; ride.appendChild(sm);
-    };
+    // 10 Dec 2026: the game's own clay icon from the very first frame (no mochi first and then a swap). An empty
+    // spot of the same size waits for it; the mochi comes back only if the icon fails to load.
+    var mochi0 = box.querySelector('.cl-mochi');
+    var big = new Image(); big.className = 'cl-icon'; big.alt = ''; big.decoding = 'sync'; try { big.fetchPriority = 'high'; } catch (e) {}
+    big.onload = function () { big.style.visibility = ''; var ride = box.querySelector('.cl-ride'); ride.textContent = ''; var sm = new Image(); sm.src = iconSrc; sm.alt = ''; ride.appendChild(sm); };
+    big.onerror = function () { if (big.parentNode) big.parentNode.replaceChild(mochi0, big); };
+    if (!big.complete) big.style.visibility = 'hidden';
     big.src = iconSrc;
+    mochi0.parentNode.replaceChild(big, mochi0);
   }
   (document.body || document.documentElement).appendChild(box);
   var fill = box.querySelector('.cl-fill'), ride = box.querySelector('.cl-ride'), lbl = box.querySelector('.cl-lbl');
