@@ -1805,3 +1805,14 @@ zoom screenshots of the Flow image URL (`…=s0` gives the original size; downlo
   24 new sample-round lines made with `checked.py` (pack `howto-2fc21b9b.mp3`; all 113 guide lines now have Kokoro clips).
   Test: `phase7.test.ts`. 20 of 32 activities now have picture guides; still without: spotdiff, builder, escape, hotline,
   psych, haunted, magicstick, recrev, alibi, fortunately, fsw, opinion, hotseat.
+
+## 9 Dec 2026: Activities phase 8 (Antigravity)
+- **🧸 Picture guides + sample rounds for the remaining 13 activities:** added 3-step clay picture guides (`あそびかた`) and
+  5–6 frame sample rounds (`おためし`) in `src/arcade/games/howto.tsx` (using only existing clay / haunted artwork) and wired
+  `<HowTo>` into **Spot the Difference (`spotdiff`), Secret Sentence (`builder`), Escape Room (`escape`), Advice Hotline (`hotline`),
+  Psychology Test (`psych`), Haunted House (`haunted`), Magic Stick (`magicstick`), Record → Replay → Revise (`recrev`), Alibi (`alibi`),
+  Fortunately / Unfortunately (`fortunately`), Find Someone Who (`fsw`), Opinion Line (`opinion`), and Hot Seat (`hotseat`)**.
+  All 32 activities (33 ids, with `survey`/`survey2` sharing one guide) now have `🧸 あそびかた` and `▶ おためし`.
+- **Voices TSV:** exported new sample-round lines via `bun scripts/voice-howto.ts scripts/colab/voice-batches/howto-phase8.tsv`
+  (audio clips left for `scripts/voice-onnx/checked.py`).
+- **Tests:** `src/arcade/games/phase8.test.ts` passes; `tsc --noEmit` clean on all touched files.

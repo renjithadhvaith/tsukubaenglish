@@ -180,6 +180,7 @@ export function SecretSentence({ ctx }: { ctx: GameCtx }) {
   return (
     <div className="u-sent act-wrap">
       <Plan title="Secret Sentence" plan={{ goals: ['One student builds a TRUE sentence about themselves; classmates ask questions to discover it.', 'Many real questions with the unit pattern, each with a reason (to find the secret).'], tips: ['The builder must choose what is true for them. That is the construction.', 'Class closes eyes while the builder taps. Then press 🙈 Hide.', 'Count the questions: fewer questions = better detectives.', 'Pairs version: on paper, the partner asks; no cutting needed.'], steps: [['Model', '2 min', 'ALT builds a sentence secretly, T1 asks questions to find it.'], ['Build', '1 min', 'A student taps their true choices while the class closes eyes.'], ['Ask', '4 min', 'Classmates ask Yes/No questions. Tap an option to cross it out after a “No”.'], ['Reveal', '1 min', 'Reveal and the builder says the full sentence + one more detail.'], ['Rotate', '5 min', 'Next builder.']] }} />
+      <HowTo id="builder" grade={ctx.grade} />
       <Best ctx={ctx} id="builder" />
       <Criteria purpose="The class wants to discover the builder’s secret sentence." gap="Only the builder knows the choices; the screen hides them." build="The builder picks what is true for them (their ability, routine, weekend…)." />
       <div className="la-chips">{frames.map((x, k) => <button key={k} className={'u-chip' + (k === fi ? ' on' : '')} onClick={() => reset(k)}>{x.text.replace(/___\([^)]*\)/g, '___')}</button>)}</div>

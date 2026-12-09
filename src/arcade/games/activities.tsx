@@ -210,6 +210,7 @@ export function RecordReplay({ ctx }: { ctx: GameCtx }) {
   return (
     <div className="u-sent act-wrap">
       <TeacherPlan plan={RECORD_PLAN(jhs)} title="Record → Replay → Revise (ICT)" />
+      <HowTo id="recrev" grade={ctx.grade} />
       <div className="act-steps"><span>👀 Model</span><span>👯 Rehearse</span><span>🎙️ Record</span><span>🎧 Replay</span><span>🔁 Revise</span></div>
       <section className="act-card">
         <h3>1. Your speech (30 seconds)</h3>

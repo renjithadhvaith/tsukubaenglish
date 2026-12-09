@@ -9,6 +9,7 @@ import type { GameCtx } from './types';
 import { say } from '../lib/speech';
 import { sfx } from '../lib/sfx';
 import { Criteria, Dialogue, Plan } from './langacts';
+import { HowTo } from './howto';
 import './activities.css';
 
 type Pack = { fsw: ([string, string] | [string, string, string])[]; op: { s: string; o: string[]; f: string }; hot: string[] };
@@ -70,6 +71,7 @@ export function FindSomeone({ ctx }: { ctx: GameCtx }) {
   return (
     <div className="u-sent act-wrap">
       <Plan title="Find Someone Who" plan={{ goals: ['Students ask the unit’s target question many times to real classmates, with a reason: to fill their sheet.', 'Each “Yes” leads to one follow-up question, and the class report uses the third person.'], tips: ['Janken rule: only the winner asks; the loser immediately finds a new partner, so nobody waits.', 'One name per cell: students must talk to six different people.', 'Before asking, students guess one classmate for each cell (prediction adds purpose).', 'Print the sheet (no cutting) or students copy the grid into notebooks.'], steps: [['Model', '3 min', 'ALT and T1 model one exchange with a follow-up (A1 → B1 → A2 → B2).'], ['Mingle', '6–8 min', 'Start the timer. Students janken, ask, write names and notes.'], ['Report', '5 min', 'Tap a cell; volunteers report with the frame, e.g. “Ken has climbed Mt. Tsukuba. He went there last spring.”'], ['Reflect', '2 min', 'Which answer surprised you? Why?']] }} />
+      <HowTo id="fsw" grade={ctx.grade} />
       <Criteria purpose="Complete the sheet by finding real classmates for each cell, then tell the class something new." gap="Nobody knows which classmates fit each cell until they ask." build="Answers come from each student’s life; askers add their own follow-up question and the report is their own sentence." />
       <Dialogue lines={[['A', pk.fsw[0][1]], ['B', 'Yes! / No, sorry.'], ['A', 'Really? When? / Why?'], ['B', '(own answer)'], ['A', 'Thank you! (writes the name)'], ['B', 'Your turn: janken!']]} />
       <div className="u-row"><button className="u-btn u-main u-big-btn" disabled={left > 0} onClick={start}>⏱️ Start mingle</button><label className="u-sel">Time <select value={mins} onChange={e => setMins(+e.target.value)}>{[4, 6, 8, 10].map(m => <option key={m} value={m}>{m} min</option>)}</select></label><button className="u-btn" onClick={() => window.print()}>🖨️ Print the sheet</button></div>
@@ -108,6 +110,7 @@ export function OpinionLine({ ctx }: { ctx: GameCtx }) {
   return (
     <div className="u-sent act-wrap">
       <Plan title="Opinion Line" plan={{ goals: ['The class makes a real decision together, using the unit’s grammar to give reasons.', 'Students listen to classmates’ reasons and may change their mind (that shows real listening).'], tips: ['Think time first: every student writes their choice and one reason in their notebook.', 'Students stand in the corner/line for their choice; one student taps the count.', 'Each group must give at least one reason with the frame before the re-vote.', 'Useful phrases: “I agree because…”, “That’s a good point, but…”'], steps: [['Think', '2 min', 'Read the situation. Choose and write one reason.'], ['Vote 1', '1 min', 'Stand on the line / in corners. Count.'], ['Reasons', '6 min', 'Groups share reasons; tap 💬 for each reason heard.'], ['Vote 2', '1 min', 'Vote again. Did anyone change? Why?'], ['Decide', '2 min', 'The class decision: write one sentence each.']] }} />
+      <HowTo id="opinion" grade={ctx.grade} />
       <Criteria purpose="The class makes a real decision together." gap="Nobody knows classmates’ choices and reasons until they speak." build="Each student chooses, gives their own reason, and may change their mind after listening." />
       <p className="la-q">{pk.op.s} <button className="u-btn" onClick={() => say(pk.op.s)}>🔊</button></p>
       <p className="u-center"><b>Frame:</b> {pk.op.f}</p>
@@ -140,6 +143,7 @@ export function HotSeat({ ctx }: { ctx: GameCtx }) {
   return (
     <div className="u-sent act-wrap">
       <Plan title="Hot Seat" plan={{ goals: ['Many real questions with the unit grammar to one classmate whose answers nobody knows.', 'Follow-up questions show real listening.'], tips: ['The hot-seat student may answer “That’s a secret!” once.', 'A question only scores if it is correct and the class did not know the answer.', 'Follow-ups (“Why?”, “When?”, “Really? How…?”) score a bonus point.', 'Rotate every 2 minutes so many students sit in the seat.'], steps: [['Model', '2 min', 'ALT sits in the hot seat; T1 asks two mission questions and a follow-up.'], ['Hot seat', '2 min', 'One student sits. Teams take turns asking.'], ['Score', 'live', 'Tap the mission when a correct question is asked; tap “Follow-up” for a bonus.'], ['Report', '2 min', 'Each team reports one new fact: “Yui has been to Okinawa.”']] }} />
+      <HowTo id="hotseat" grade={ctx.grade} />
       <Criteria purpose="Find out as much as possible about the hot-seat classmate." gap="Only the hot-seat student knows the answers." build="Teams choose what to ask and follow up; the hot-seat student answers about their own life." />
       <Dialogue lines={[['A', pk.hot[0]], ['B', '(hot seat: true answer)'], ['A', 'Really? Why? / When?'], ['B', '(more detail)']]} />
       <div className="la-score"><span className={team === 0 ? 'jh-turn' : ''}>🔴 Team A: {pts[0]}</span><span className={team === 1 ? 'jh-turn' : ''}>🔵 Team B: {pts[1]}</span></div>
@@ -175,6 +179,7 @@ export function SpotDiff({ ctx }: { ctx: GameCtx }) {
   return (
     <div className="u-sent act-wrap">
       <Plan title="Spot the Difference Talk" plan={{ goals: ['Partners ask and answer about pictures only they can see, to find 3 differences.', jhs ? 'Target: There is / There are, How many…?' : 'Target: Do you have…? How many…?'], tips: ['Partner B looks away while A peeks (7 seconds), then swap. Peek again if needed.', 'No pointing at the screen: only English!', 'When you think you found a difference, tap that square (no peeking).', 'Pairs on one tablet, or the whole class on TV with two volunteers.'], steps: [['Model', '2 min', 'ALT and T1 model: “Is there a cat in your room?” “Yes, there is. There are two cats.”'], ['Peek', '30 s', 'A peeks, then B peeks.'], ['Talk', '4 min', 'Ask and answer to find 3 differences; tap the squares.'], ['Check', '1 min', 'Press Check. Report one difference: “In my room there is a lamp, but in Ken’s room there is a guitar.”']] }} />
+      <HowTo id="spotdiff" grade={ctx.grade} />
       <Criteria purpose="Find the 3 differences between the two rooms." gap="Each partner only sees their own room." build="Partners choose their own questions and describe their room in their own words." />
       <Dialogue lines={jhs ? [['A', 'Is there a cat in your room?'], ['B', 'Yes, there is.'], ['A', 'How many cats are there?'], ['B', 'There are two cats.'], ['A', 'Oh! In my room, there is one cat. That’s a difference!']] : [['A', 'Do you have a cat?'], ['B', 'Yes, I do.'], ['A', 'How many cats?'], ['B', 'Two cats.'], ['A', 'Oh! I have one cat. Different!']]} />
       <div className="u-row"><button className="u-btn u-main" onClick={() => look('A')}>🅰️ A: peek (B looks away!)</button><button className="u-btn u-main" onClick={() => look('B')}>🅱️ B: peek (A looks away!)</button></div>

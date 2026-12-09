@@ -268,6 +268,7 @@ export function HauntedHouse({ ctx }: { ctx: GameCtx }) {
   return (
     <div className="u-sent act-wrap">
       <Plan title="Haunted House" plan={{ goals: ['The class explores a haunted house together. At each choice, groups must give a reason in English before the class votes.', 'Ghosts block the way: a volunteer must answer a REAL personal question to pass, and the class reacts.'], tips: ['Read each scene aloud (🔊) and act it out: lights off for extra fun!', 'Before voting, at least two groups give a reason with the frame. Tap “Reason given”.', 'Ghost questions have no right answer: the volunteer answers about themselves.', 'Choices change the ending; play twice to explore other paths.', 'Idea: ALTopedia “Haunted House – Choose Your Own Adventure” (JHS top 10); new story.'], steps: [['Read', '30 s', 'Read the scene together.'], ['Reasons', '1 min', 'Groups say which way and why.'], ['Vote', '20 s', 'Tap votes; the most votes wins.'], ['Ghost!', '1 min', 'A volunteer answers the ghost’s question; the class reacts.']] }} />
+      <HowTo id="haunted" grade={ctx.grade} />
       <Criteria purpose="Escape from the haunted house with the treasure." gap="Nobody knows what is behind each door, or how a volunteer will answer the ghost." build="Groups build reasons for their choices; volunteers answer about their own lives." />
       <PaperScene id={at} node={N} open={opening} />
       <div className="u-row"><button className="u-btn" onClick={() => say(N.t.replace(/[“”]/g, ''))}>🔊 Read it</button></div>
