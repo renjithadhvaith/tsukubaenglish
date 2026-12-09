@@ -1976,3 +1976,11 @@ Renjith: "It asks What time is it?, the sentence and the clock both show 6, ✔ 
 ## Dec 9 2026 — Monkey Escape: real running
 - The monkey and Kong-Dōji now run with true run cycles (6 and 8 frames, painted in Google Flow on a green screen, keyed into `public/monkeyescape/monkey-runcycle.webp` and `boss-runcycle.webp`). Frames flip at 12 fps / 10 fps; every frame's feet sit on the same ground line (checked per frame), so nothing floats or jitters.
 - The vine is hidden unless the monkey is swinging (it used to hang above the monkey all the time).
+
+## Dec 9 2026 — 🌷 Ibaraki Flower Park (new activity, Grade 5 – JHS 3)
+- `public/flowerpark/index.html`, wired like the other clay activities (shapeact `FlowerPark`, meta, actfit min 5 / max 9 + a "mistake" rule, howto GUIDES + 3 how-to pictures, howto-extra, help, OWN_MUSIC, phase10 test).
+- Spot the mistake: every garden sign has exactly one mistake — a wrong word, an extra word (✂️ take it out) or a missing word (tap the gap between words). Then choose one of three seed packets. 49 sentences in six gardens, one grammar step each; three come from the class reports in Drive (I can baseball. / I can speaking English. / It is from myself.).
+- Only the corrected sentence is ever read aloud (60 new Kokoro lines, pack `flowerpark-d03532d4.mp3`, all Whisper-checked).
+- Six real garden photos painted in Google Flow (nemophila, tulips, roses, plum with a bridge, sunflowers, kochia + cosmos) and a dusk garden with lanterns for the finale. Inspired by "The Story of Flowers": a soil cross-section shows each flower's roots grow, then stem, leaves, bud and bloom (sunflower seeds on the golden angle; plum flowers on a bare twig because plums bloom before their leaves). First-try answers bring a bee or butterfly. At the end dusk falls, fireflies rise and every flower glows, then the class reads the review list.
+- Facts checked: Hitachi Seaside Park nemophila (late April) and kochia (red in October), Kairakuen plums (February, before cherry blossoms), Ibaraki Flower Park roses in Ishioka (May and autumn).
+- Tested at 1280×720, 1024×768 and 1190×784; no page errors.

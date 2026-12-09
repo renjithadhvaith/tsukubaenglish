@@ -51,3 +51,10 @@ Every item the class made must stay visible. In the Ocean Chain, links once cove
 3. Take screenshots at all three sizes and look at them.
 4. Check that every voice line exists, and that Japanese words use the Japanese voice.
 5. Add a dated line to `docs/HUB-RECORD.md`.
+
+## Added 9 Dec 2026 (Flower Park, Monkey Escape)
+- **Never voice a wrong sentence.** In mistake-finding games only the corrected sentence is read aloud, so students only hear correct English.
+- **A missing-word mistake needs a tap target.** Give every gap between words a small tappable spot, so the answer isn't given away.
+- **Running characters need a real run cycle** (6–8 frames on one ground line, checked frame by frame), not one still picture sliding along.
+- **Props appear only when they are used** (Monkey Escape's vine shows only while swinging).
+- **Plants follow nature:** a plum flowers on a bare twig (no leaves yet); sunflower seeds sit on the golden angle.

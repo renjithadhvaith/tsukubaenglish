@@ -403,6 +403,15 @@ export const GUIDES: Record<string, Guide> = {
       { img: H('oceanchain', 3), e: '🚫', who: 'B', en: 'No! It’s plastic!', ja: 'ちがう！ プラスチックだ！' },
       { img: H('oceanchain', 3), e: '♻️', who: 'A', en: 'We can start from the 4Rs. We can reuse bags.', ja: '4Rsから はじめよう。バッグを くりかえし 使おう。' }],
   },
+  flowerpark: {
+    steps: [[H('flowerpark', 1), '🔍', 'かんばんの 文に まちがいが 1つ。タップしよう（たりない時は すきま）。', 'One mistake on the sign: tap it (or the gap where a word is missing).'],
+      [H('flowerpark', 2), '🌱', 'ただしい たねを えらぶと、ねっこから 花が さくよ！', 'Choose the right seed and a flower grows from its roots!'],
+      [H('flowerpark', 3), '🌙', 'さいごは ホタルの よるの にわ。なおした 文を みんなで 読もう。', 'At the end, fireflies light the night garden. Read the fixed sentences together.']],
+    demo: [{ img: H('flowerpark', 1), e: '⚾', who: 'A', en: 'I can baseball. Something is missing!', ja: 'なにかが たりないね！' },
+      { img: H('flowerpark', 2), e: '🌱', who: 'B', en: 'I can play baseball.', ja: 'やきゅうが できます。' },
+      { img: H('flowerpark', 2), e: '🎾', who: 'A', en: 'She plays tennis every day.', ja: 'かのじょは まいにち テニスを します。' },
+      { img: H('flowerpark', 3), e: '🌙', who: 'B', en: 'Our garden is blooming!', ja: 'にわの 花が さいたね！' }],
+  },
   clocktower: {
     steps: [[H('clocktower', 1), '🕰️', 'ねこの トケイが とけいを うごかすよ。「What time is it?」', 'Tokei the cat turns the clock: “What time is it?”'],
       [H('clocktower', 2), '🍳', 'みんなで えいごで いってから こたえを タップ！ハナが つぎの ばしょへ。', 'Say it together, then tap the answer. Hana goes to her next place!'],

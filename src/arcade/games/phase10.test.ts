@@ -151,4 +151,23 @@ describe('phase 10: Clay Ocean Chain (G6) + Clay Clock Tower Day (G4)', () => {
       { const h = readFileSync(pub(`/${id}/index.html`), 'utf8'); expect(h, id).toContain('../shared/cute-loader.js'); expect(h, id).toContain(`data-icon="${id}"`); expect(existsSync(pub(`/shared/icons/${id}.webp`)), id).toBe(true); }
     for (const ic of ['randoseru', 'game', 'mewo', 'dreamfriend', 'escape', 'party', 'monkey', 'blunder', 'theatre', 'cinema', 'world']) expect(existsSync(pub(`/shared/icons/${ic}.webp`)), ic).toBe(true);
   });
+  it('9 Dec: Ibaraki Flower Park — every sentence has one marked mistake, three seeds, and the fix among them', () => {
+    expect(fitsGrade('flowerpark', 5)).toBe(true); expect(fitsGrade('flowerpark', 9)).toBe(true); expect(fitsGrade('flowerpark', 4)).toBe(false);
+    for (const m of [ACT_FIT, GUIDES, EXTRA, SHAPE_ACTS]) expect(m.flowerpark).toBeTruthy();
+    expect(OWN_MUSIC.has('flowerpark')).toBe(true);
+    for (const n of [1, 2, 3]) expect(existsSync(pub(`/clayart/howto/flowerpark-${n}.webp`))).toBe(true);
+    const fp = readFileSync(pub('/flowerpark/index.html'), 'utf8');
+    for (const a of ['nemophila', 'tulip', 'rose', 'plum', 'sunflower', 'kochia', 'dusk', 'bouquet']) expect(existsSync(pub(`/flowerpark/art/${a}.webp`)), a).toBe(true);
+    expect(existsSync(pub('/shared/icons/flowerpark.webp'))).toBe(true);
+    const rows = [...fp.matchAll(/^  S\('(\w+)', '((?:[^'\\]|\\.)*)', \[([^\]]*)\]/gm)];
+    expect(rows.length).toBeGreaterThanOrEqual(48);
+    for (const [, g, s, o] of rows) {
+      expect((s.match(/\{[^}]*\}/g) || []).length, s).toBe(1);
+      const opts = o.split(',').map(x => x.trim().replace(/^'|'$/g, ''));
+      expect(opts.length, s).toBe(3); expect(new Set(opts).size, s).toBe(3);
+      expect(['nemophila', 'tulip', 'rose', 'plum', 'sunflower', 'kochia']).toContain(g);
+    }
+    for (const real of ['I can {} baseball.', 'I can {speaking} English.', 'It is from {myself}.']) expect(fp).toContain(real); // from the class reports
+    expect(fp).toContain('window.__fp');
+  });
 });

@@ -113,4 +113,20 @@ export function ClockTower({ ctx }: { ctx: GameCtx }) {
     </div>
   );
 }
-export const SHAPE_ACTS: Record<string, (p: { ctx: GameCtx }) => any> = { shapes: ShapeWorkshop, claydiner: ClayDiner, memalbum: MemAlbum, oceanchain: OceanChain, clocktower: ClockTower };
+/* 🌷 Ibaraki Flower Park (Grade 5 – JHS 3): spot the mistake in a sentence; every fix grows a flower in a real garden */
+export function FlowerPark({ ctx }: { ctx: GameCtx }) {
+  return (
+    <div className="u-sent act-wrap">
+      <Plan title="Ibaraki Flower Park" plan={{
+        goals: ['Notice and fix one grammar mistake in a sentence (a wrong word, a missing word, or an extra word).', 'Say the corrected sentence aloud with confidence.'],
+        tips: ['Choose the garden for the grade: Nemophila Hills (G5–6), Tulip Fields & Rose Garden (JHS 1), Plum Garden & Sunflower Field (JHS 2), Kochia Hills (JHS 3).', 'The class discusses the mistake before anyone taps. Missing words: tap the little gap between two words.', 'The wrong sentence is never read aloud; only the fixed one is, so students hear correct English.', '⚙️ turns Japanese hints on or off and sets 4, 6 or 8 sentences.'],
+        steps: [['🔍', 'Spot', 'Find the one mistake on the garden sign and tap it (or the gap).'], ['🌱', 'Fix', 'Choose the right seed packet; a flower grows from roots to bloom.'], ['🌙', 'Night garden', 'Fireflies rise; read all the fixed sentences together.']],
+      }} />
+      <HowTo id="flowerpark" grade={ctx.grade} />
+      <Criteria purpose="Fix every garden sign so the whole flower bed blooms." gap="Some mistakes are missing words; students must look between the words, not only at them." build="Pairs write their own sentence with one mistake for another pair to find." />
+      <Dialogue lines={[['A', 'I can baseball. Hmm… something is missing.'], ['B', 'I can play baseball!'], ['A', 'She play tennis every day.'], ['B', 'She plays tennis every day.']]} />
+      <ClayFrame path="flowerpark" title="Ibaraki Flower Park" />
+    </div>
+  );
+}
+export const SHAPE_ACTS: Record<string, (p: { ctx: GameCtx }) => any> = { shapes: ShapeWorkshop, claydiner: ClayDiner, memalbum: MemAlbum, oceanchain: OceanChain, clocktower: ClockTower, flowerpark: FlowerPark };

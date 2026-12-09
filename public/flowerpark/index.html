@@ -1,0 +1,574 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
+<title>Ibaraki Flower Park</title>
+<meta name="claude:search" content="Spot-the-mistake English game in real flower gardens (Ibaraki Flower Park). Six gardens, one grammar step each: Nemophila Hills (Grade 5-6: can, like, want, a/an), Tulip Fields (JHS1 be/do/3rd person -s), Rose Garden (past tense), Plum Garden (JHS2 will, going to, there is/are, comparatives), Sunflower Field (to + verb, -ing, past continuous), Kochia Hills (JHS3 present perfect, passive, relatives, pronouns). Tap the wrong word or the gap, pick the right seed, and a flower grows from roots to bloom. Ends in a night garden with fireflies.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Zen+Maru+Gothic:wght@700&display=swap" rel="stylesheet">
+<style>
+:root{--ink:#2f2418;--leaf:#3f7d3a;--rose:#d9567a;--gold:#f2c14e;--k:1}
+*{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
+html,body{width:100%;height:100%;overflow:hidden;background:#1b2a1a;color:var(--ink);font-family:Fredoka,ui-rounded,"Hiragino Maru Gothic ProN",system-ui,sans-serif;user-select:none;-webkit-user-select:none}
+canvas#c{position:fixed;inset:0;width:100vw;height:100dvh;display:block;touch-action:none}
+.ja{font-family:"Zen Maru Gothic","Hiragino Maru Gothic ProN",sans-serif;font-weight:700}
+.hide{display:none!important}
+button{font:inherit;color:inherit;border:0;cursor:pointer;background:none}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+#hud{position:fixed;inset:0;pointer-events:none;z-index:5}
+.clay{background:#fbf4e4;border-radius:22px 26px 20px 24px;box-shadow:inset -4px -6px 0 rgba(90,70,40,.16),inset 4px 4px 0 rgba(255,255,245,.7),0 7px 0 rgba(50,40,20,.28),0 14px 24px rgba(10,20,5,.3);color:var(--ink)}
+#task{position:absolute;left:50%;top:max(10px,env(safe-area-inset-top));transform:translateX(-50%) rotate(-1deg);padding:6px 22px 8px;text-align:center;max-width:62vw}
+#task b{display:block;font-size:calc(var(--k) * 28px);line-height:1.1}
+#task span{font-size:calc(var(--k) * 15px);opacity:.75}
+#count{position:absolute;right:max(14px,env(safe-area-inset-right));top:max(10px,env(safe-area-inset-top));padding:8px 14px;font-weight:700;font-size:calc(var(--k) * 21px)}
+.ctl{position:absolute;top:calc(max(10px,env(safe-area-inset-top)) + calc(var(--k) * 58px));display:flex;gap:10px;pointer-events:auto}
+#ctlL{right:calc(max(12px,env(safe-area-inset-right)) + 64px)}#ctlR{right:max(12px,env(safe-area-inset-right))}
+.round{width:50px;height:50px;border-radius:50% 46% 52% 48%;display:grid;place-items:center;font-size:22px;transition:transform .12s}
+.round:active{transform:translateY(4px) scale(.95)}
+.round:focus-visible,.big:focus-visible,.opt:focus-visible,.w:focus-visible,.seed:focus-visible,.gap:focus-visible{outline:3px solid var(--gold);outline-offset:3px}
+/* the sentence: a wooden garden sign with flower-bud words */
+#sign{position:absolute;left:50%;transform:translateX(-50%);pointer-events:auto;padding:calc(var(--k) * 16px) calc(var(--k) * 22px) calc(var(--k) * 18px);border-radius:26px 30px 24px 28px;background:linear-gradient(#fbf4e4,#f3e6c8);max-width:94vw;opacity:0;transition:opacity .4s, transform .4s}
+#sign.on{opacity:1}
+#sign .ask{display:block;text-align:center;font-size:calc(var(--k) * 15px);color:#6c5a3c;margin-bottom:calc(var(--k) * 8px)}
+#words{display:flex;flex-wrap:wrap;align-items:center;justify-content:center;row-gap:calc(var(--k) * 10px)}
+.w{position:relative;font-weight:700;font-size:calc(var(--k) * 34px);line-height:1;padding:calc(var(--k) * 8px) calc(var(--k) * 12px) calc(var(--k) * 10px);border-radius:999px 999px 999px 999px;background:#fff;box-shadow:inset 0 -5px 0 rgba(120,150,90,.22),0 4px 0 rgba(80,110,60,.35);transition:transform .15s, background .3s, color .3s}
+.w:active{transform:translateY(3px)}
+.gap{width:calc(var(--k) * 26px);height:calc(var(--k) * 46px);display:grid;place-items:center;border-radius:12px}
+.gap::after{content:"";width:calc(var(--k) * 8px);height:calc(var(--k) * 8px);border-radius:50%;background:#c9b48a;opacity:.55;transition:transform .2s}
+.gap:hover::after{transform:scale(1.5)}
+.w.bad,.gap.bad{animation:wilt .55s}
+@keyframes wilt{20%{transform:rotate(-7deg)}45%{transform:rotate(6deg)}70%{transform:rotate(-3deg)}}
+.w.found{background:#ffe0e9;color:#b02e58;box-shadow:inset 0 -5px 0 rgba(200,80,120,.25),0 4px 0 rgba(170,60,100,.4),0 0 0 4px rgba(255,170,195,.55)}
+.gap.found{width:calc(var(--k) * 46px)}
+.gap.found::after{width:calc(var(--k) * 26px);height:calc(var(--k) * 26px);background:#ffb3c8;opacity:1;box-shadow:0 0 0 5px rgba(255,170,195,.5)}
+.w.fixed{background:#e3f4d4;color:#2f6d2a;box-shadow:inset 0 -5px 0 rgba(90,160,70,.25),0 4px 0 rgba(60,120,50,.4)}
+.w.gone{animation:gone .5s forwards}
+@keyframes gone{to{transform:scale(.2) translateY(-30px);opacity:0;max-width:0;padding:0;margin:0}}
+.w.new{animation:sprout .5s}
+@keyframes sprout{0%{transform:scale(.2)}70%{transform:scale(1.15)}}
+.w.glow,.gap.glow{animation:glow 1.1s infinite}
+@keyframes glow{50%{box-shadow:0 0 0 7px rgba(242,193,78,.6)}}
+/* seed packets to fix it */
+#seeds{position:absolute;left:50%;transform:translateX(-50%);display:flex;gap:calc(var(--k) * 16px);pointer-events:auto;opacity:0;transition:opacity .35s}
+#seeds.on{opacity:1}
+.seed{position:relative;min-width:calc(var(--k) * 150px);padding:calc(var(--k) * 30px) calc(var(--k) * 18px) calc(var(--k) * 14px);border-radius:10px 10px 16px 16px;font-weight:700;font-size:calc(var(--k) * 28px);color:#3b2a14;background:linear-gradient(170deg,var(--c1,#ffd9e4),var(--c2,#ffeef3));box-shadow:inset 0 -6px 0 rgba(0,0,0,.08),0 6px 0 rgba(60,40,20,.3),0 12px 20px rgba(0,0,0,.25);transition:transform .12s}
+.seed::before{content:"";position:absolute;left:10px;right:10px;top:8px;height:12px;border-radius:4px;background:repeating-linear-gradient(90deg,rgba(255,255,255,.75) 0 8px,rgba(255,255,255,.25) 8px 14px)}
+.seed i{position:absolute;right:8px;top:4px;font-style:normal;font-size:calc(var(--k) * 18px)}
+.seed:active{transform:translateY(4px)}
+.seed.bad{animation:wilt .55s;filter:saturate(.4)}
+#plaque{position:absolute;left:50%;transform:translateX(-50%);bottom:calc(max(10px,env(safe-area-inset-bottom)) + calc(var(--k) * 6px));padding:8px 18px;font-size:calc(var(--k) * 17px);opacity:0;transition:opacity .5s;border-radius:14px 16px 12px 15px;font-weight:700;color:#2f2418;background:rgba(251,244,228,.94);box-shadow:0 6px 0 rgba(50,40,20,.25);max-width:86vw;text-align:center}
+#plaque.on{opacity:1}
+#plaque .ja{display:block;font-size:.85em;color:#6c5a3c}
+.ov{position:fixed;inset:0;z-index:20;display:grid;place-items:center;padding:16px;background:radial-gradient(ellipse at 50% 50%,rgba(20,40,10,.15),rgba(10,20,5,.7))}
+.sheet{width:min(760px,95vw);max-height:94dvh;overflow:auto;padding:clamp(16px,2.6vh,28px) clamp(16px,3vw,30px);text-align:center;border-radius:34px 30px 36px 28px}
+.sheet h1{font-size:clamp(28px,4.4vw,46px);line-height:1.04;color:#3a5a22;text-wrap:balance}
+.sheet h1 em{font-style:normal;color:var(--rose)}
+.sheet p{font-size:clamp(15px,1.8vw,18px);margin:6px 0}
+.sheet .ja{color:#6c5a3c;font-size:.92em}
+.head{display:flex;align-items:center;justify-content:center;gap:14px}
+.head img{width:clamp(64px,9vw,96px);height:auto}
+.gardens{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin-top:12px}
+.gd{position:relative;overflow:hidden;border-radius:18px 14px 20px 16px;min-height:96px;text-align:left;color:#fff;background:#355 center/cover;box-shadow:0 5px 0 rgba(40,60,30,.45);transition:transform .1s}
+.gd::after{content:"";position:absolute;inset:0;background:linear-gradient(180deg,rgba(0,0,0,0) 30%,rgba(0,0,0,.62))}
+.gd span{position:absolute;left:10px;right:8px;bottom:8px;z-index:1;line-height:1.1;text-shadow:0 1px 3px rgba(0,0,0,.6)}
+.gd b{display:block;font-size:clamp(15px,1.8vw,19px)}.gd small{font-size:12px;opacity:.92;display:block}
+.gd em{position:absolute;right:8px;top:6px;z-index:1;font-style:normal;font-size:12px;background:rgba(255,255,255,.88);color:#3a5a22;padding:2px 8px;border-radius:999px;font-weight:700}
+.gd:active{transform:translateY(4px)}
+.gd[aria-current=true]{outline:4px solid var(--gold);outline-offset:2px}
+.big{display:inline-flex;align-items:center;justify-content:center;gap:10px;min-height:56px;padding:0 32px;border-radius:30px 26px 32px 24px;background:#4f8a3c;color:#fffdf2;font-weight:700;font-size:clamp(19px,2.3vw,24px);box-shadow:inset -4px -6px 0 rgba(20,50,10,.3),inset 4px 4px 0 rgba(230,255,210,.3),0 7px 0 #2d5a20,0 14px 22px rgba(0,0,0,.3);transition:transform .1s}
+.big:active{transform:translateY(5px)}
+.big.alt{background:#efe3c8;color:var(--ink);box-shadow:inset -4px -6px 0 rgba(90,60,40,.18),0 7px 0 #a08a6a}
+.row{display:flex;gap:12px;justify-content:center;flex-wrap:wrap;margin-top:14px}
+.load{display:flex;flex-direction:column;align-items:center;gap:6px;margin-top:12px}
+.vine{position:relative;width:min(360px,74vw);height:16px;border-radius:999px;background:#e6dcc4;box-shadow:inset 0 3px 6px rgba(80,60,30,.2)}
+.vine i{position:absolute;inset:0 auto 0 0;width:3%;border-radius:999px;background:linear-gradient(90deg,#7fbf5a,#4f8a3c);transition:width .3s}
+.vine span{position:absolute;top:50%;transform:translate(-50%,-55%);font-size:22px;transition:left .3s}
+.lbl{font-size:14px;color:#6c5a3c}
+#start .row.wait{display:none}#start.ready .row.wait{display:flex}#start.ready .load{display:none}
+.list{text-align:left;margin:10px auto 0;max-height:36vh;overflow:auto;display:grid;gap:6px}
+.list button{background:#f6efdc;border-radius:14px;padding:8px 12px;font-size:16px;text-align:left;box-shadow:inset -2px -3px 0 rgba(90,60,40,.12)}
+.list button s{color:#b04a5e;opacity:.7}
+#set .sheet{text-align:left;width:min(560px,94vw)}
+#set h2{font-size:26px;color:#3a5a22;margin-bottom:6px}
+#set label.h{display:block;font-weight:700;margin:14px 0 6px;font-size:15px}
+.opts{display:flex;flex-wrap:wrap;gap:6px}
+.opt{background:#f6efdc;border-radius:999px;padding:8px 14px;font-size:15px;min-height:40px}
+.opt[aria-pressed=true]{background:#3a5a22;color:#fff}
+#rot{position:fixed;inset:auto 0 0 0;z-index:30;text-align:center;padding:8px;font-size:14px;color:#fff;background:rgba(10,20,10,.7)}
+@media (orientation:landscape),(min-width:700px){#rot{display:none}}
+@media (max-height:560px){.sheet p.how,.gd small{display:none}.gd{min-height:70px}.head img{width:56px}}
+</style>
+</head>
+<body>
+<canvas id="c" aria-label="A real flower garden with a flower bed in front"></canvas>
+<div id="hud">
+  <div id="task" class="clay"><b id="taskEn">Ibaraki Flower Park</b><span class="ja" id="taskJa">いばらきフラワーパーク</span></div>
+  <div id="count" class="clay">🌸 <span id="cN">0</span> / <span id="cT">6</span></div>
+  <div class="ctl" id="ctlL"><button class="round clay" id="btnHear" aria-label="Hear the help again">👂</button></div>
+  <div class="ctl" id="ctlR"><button class="round clay" id="btnGear" aria-label="Teacher settings">⚙️</button></div>
+  <div id="sign" class="clay"><span class="ask" id="ask">Tap the mistake — a wrong word, or the gap where a word is missing.</span><div id="words"></div></div>
+  <div id="seeds"></div>
+  <div id="plaque"></div>
+</div>
+<div class="ov" id="start">
+  <div class="sheet clay">
+    <div class="head"><img src="../shared/icons/flowerpark.webp" alt=""><div><h1>Ibaraki <em>Flower Park</em></h1><p class="ja">いばらきフラワーパーク ― まちがいをさがして、花をさかせよう</p></div></div>
+    <p class="how">Each sign has <b>one mistake</b>. Tap it, choose the right seed, and watch a flower grow — roots, stem, leaves and bloom.</p>
+    <div class="gardens" id="gardens"></div>
+    <div class="load" id="load"><div class="vine"><i id="loadBar"></i><span id="loadRide">🌱</span></div><div class="lbl" id="loadLbl">Watering the flower beds…</div></div>
+    <div class="row wait"><button class="big" id="btnStart">🌷 Open the gate</button></div>
+  </div>
+</div>
+<div class="ov hide" id="end">
+  <div class="sheet clay">
+    <div class="head"><img src="art/bouquet.webp" alt=""><div><h1 id="endH">Your garden is <em>blooming!</em></h1><p class="ja" id="endJa">きれいな花がさいたね！</p></div></div>
+    <p id="endP">You fixed 6 sentences.</p>
+    <p class="ja" style="font-size:14px">Tap a sentence to hear it · タップすると読むよ</p>
+    <div class="list" id="review"></div>
+    <div class="row"><button class="big alt" id="btnGardens">🌼 Another garden</button><button class="big" id="btnAgain">🔁 Again</button></div>
+  </div>
+</div>
+<div class="ov hide" id="set">
+  <div class="sheet clay">
+    <h2>⚙️ Teacher settings</h2>
+    <label class="h">Sentences per garden</label><div class="opts" id="optN"></div>
+    <label class="h">Japanese hints</label><div class="opts" id="optJa"></div>
+    <label class="h">Voice</label><div class="opts" id="optVoice"></div>
+    <label class="h">Music</label><div class="opts" id="optMusic"></div>
+    <div class="row"><button class="big" id="btnSetOk">Done</button></div>
+  </div>
+</div>
+<div id="rot">📱↻ Turn your phone sideways · <span class="ja">横向きにしてね</span></div>
+<script>
+{
+const $ = id => document.getElementById(id);
+const store = { get(k, d) { try { const v = localStorage.getItem('flowerpark.' + k); return v == null ? d : JSON.parse(v); } catch (e) { return d; } }, set(k, v) { try { localStorage.setItem('flowerpark.' + k, JSON.stringify(v)); } catch (e) {} } };
+const cfg = { garden: store.get('garden', 'nemophila'), n: store.get('n', 6), ja: store.get('ja', 'on'), voice: store.get('voice', 'on'), music: store.get('music', 'on') };
+
+/* ---------- the six gardens (every fact checked: Hitachi Seaside Park, Kairakuen, Ibaraki Flower Park in Ishioka) ---------- */
+const GARDENS = [
+  { id: 'nemophila', name: 'Nemophila Hills', ja: 'ネモフィラの丘', lv: 'Grade 5–6', topic: 'can · like · want · a / an', flower: 'nemophila',
+    fact: 'Nemophila flowers bloom in spring. In late April, the hills at Hitachi Seaside Park turn sky blue.', factJa: '春、ひたち海浜公園の丘が空色になるよ。', petals: ['#8ec5f0', '#ffffff', '#b9dcf7'] },
+  { id: 'tulip', name: 'Tulip Fields', ja: 'チューリップ畑', lv: 'JHS 1', topic: 'am · is · are · do · he plays', flower: 'tulip',
+    fact: 'Tulips bloom in April. A tulip grows from a bulb in the ground.', factJa: 'チューリップは球根から育つよ。', petals: ['#f05a5a', '#ffd34d', '#ff8fb1'] },
+  { id: 'rose', name: 'Rose Garden', ja: 'バラ園', lv: 'JHS 1', topic: 'past tense · could', flower: 'rose',
+    fact: 'Roses bloom in May and again in autumn. Ibaraki Flower Park in Ishioka has many kinds of roses.', factJa: '石岡市の「いばらきフラワーパーク」には、たくさんの種類のバラがあるよ。', petals: ['#e8456b', '#f58fa8', '#d12d4f', '#ffb347'] },
+  { id: 'plum', name: 'Plum Garden', ja: '梅林', lv: 'JHS 2', topic: 'will · going to · there is · -er / -est', flower: 'plum',
+    fact: 'Plum flowers bloom in February, before the cherry blossoms. Kairakuen in Mito is famous for them.', factJa: '梅は桜より早く、2月にさくよ。水戸の偕楽園が有名だね。', petals: ['#ffc2d4', '#ffffff', '#f28fb0'] },
+  { id: 'sunflower', name: 'Sunflower Field', ja: 'ひまわり畑', lv: 'JHS 2', topic: 'to + verb · -ing · was -ing', flower: 'sunflower',
+    fact: 'Sunflowers bloom in summer. Young sunflowers turn their faces to follow the sun.', factJa: '若いひまわりは、太陽を追いかけて向きを変えるよ。', petals: ['#ffd23f', '#ffb52e', '#fff1a8'] },
+  { id: 'kochia', name: 'Kochia Hills', ja: 'コキアの丘', lv: 'JHS 3', topic: 'have + -ed · is + -ed · who / that', flower: 'cosmos',
+    fact: 'Kochia plants are green in summer. In October, they turn bright red, and cosmos flowers bloom next to them.', factJa: 'コキアは10月に真っ赤になるよ。となりにはコスモスもさくよ。', petals: ['#ff7fb6', '#ffffff', '#e2477f'] }
+];
+
+/* ---------- the sentences: {x} marks the mistake, {} a missing word; fix '' means take the word out.
+   opts[0] is the right seed. Classroom mistakes from Renji's own lesson reports are in here (I can baseball. / I can speaking English. / It is from myself.) ---------- */
+const S = (g, s, opts, h, j) => ({ g, s, fix: opts[0], opts, h, j });
+const BANK = [
+  S('nemophila', 'I can {} baseball.', ['play', 'do', 'go'], 'What do you do with baseball?', 'baseball の前に「する」がないよ。'),
+  S('nemophila', 'I can {speaking} English.', ['speak', 'speaks', 'spoke'], 'After “can”, use the base form.', 'can のあとは、もとの形。'),
+  S('nemophila', 'I can {} badminton.', ['play', 'go', 'eat'], 'What do you do with badminton?', 'badminton の前に「する」がないよ。'),
+  S('nemophila', 'I have two {cat}.', ['cats', 'dog', 'a cat'], 'Two of them… one cat, two ___?', '2ひきだから…？'),
+  S('nemophila', 'I want {a} apple.', ['an', 'two', 'much'], '“apple” starts with a vowel sound.', 'a, i, u, e, o の音の前は？'),
+  S('nemophila', 'I {likes} dogs.', ['like', 'liking', 'is like'], 'With “I”, no -s.', 'I のときは s をつけないよ。'),
+  S('nemophila', 'What {} you want for your birthday?', ['do', 'are', 'is'], 'A question with “want” needs a helper word.', 'want の疑問文には…？'),
+  S('nemophila', 'He can {swims} fast.', ['swim', 'swimming', 'swam'], 'After “can”, use the base form.', 'can のあとは、もとの形。'),
+  S('nemophila', 'Let\'s {going} to the park.', ['go', 'went', 'goes'], 'After “Let’s”, use the base form.', 'Let\'s のあとは、もとの形。'),
+
+  S('tulip', 'She {play} tennis every day.', ['plays', 'playing', 'is play'], 'She, he, it → add -s.', 'She のときは s がつくよ。'),
+  S('tulip', 'My brother {don\'t} like natto.', ['doesn\'t', 'isn\'t', 'aren\'t'], 'My brother = he.', 'My brother は he と同じ。'),
+  S('tulip', '{Do} he live in Tsukuba?', ['Does', 'Is', 'Are'], 'He, she, it → Does.', 'he の疑問文は…？'),
+  S('tulip', 'We {is} in the same class.', ['are', 'am', 'be'], 'We → are.', 'We のときの be動詞は？'),
+  S('tulip', 'I {am} like dogs.', ['', 'is', 'are'], '“like” is the verb. One verb is enough!', '動詞は like だけでいいよ。'),
+  S('tulip', '{Are} you have a pen?', ['Do', 'Does', 'Is'], '“have” is a doing verb → Do.', 'have の疑問文は…？'),
+  S('tulip', 'Tom {watch} TV after dinner.', ['watches', 'watching', 'is watch'], 'Tom = he → add -es.', 'Tom は he と同じ。'),
+  S('tulip', 'This flower {are} beautiful.', ['is', 'am', 'be'], 'One flower → is.', '1つの花だから…？'),
+
+  S('rose', 'I {go} to Kairakuen yesterday.', ['went', 'goes', 'going'], '“yesterday” → past.', 'yesterday だから過去の形。'),
+  S('rose', 'We {eat} curry last night.', ['ate', 'eats', 'eating'], '“last night” → past.', 'last night だから過去の形。'),
+  S('rose', 'She didn\'t {went} to school.', ['go', 'goes', 'going'], 'After “didn’t”, use the base form.', 'didn\'t のあとは、もとの形。'),
+  S('rose', 'Did you {enjoyed} the trip?', ['enjoy', 'enjoys', 'enjoying'], 'After “Did you”, use the base form.', 'Did のあとは、もとの形。'),
+  S('rose', 'My father {buy} roses last Sunday.', ['bought', 'buys', 'buying'], '“last Sunday” → past.', 'last Sunday だから過去の形。'),
+  S('rose', 'I {am} tired yesterday.', ['was', 'were', 'be'], '“yesterday” → past of am.', 'am の過去の形は？'),
+  S('rose', 'They {was} happy at the flower park.', ['were', 'is', 'am'], 'They → were.', 'They のときは…？'),
+  S('rose', 'Last year, I {can} swim 50 meters.', ['could', 'am', 'will'], '“Last year” → past of can.', 'can の過去の形は？'),
+
+  S('plum', 'I will {goes} to Mito tomorrow.', ['go', 'went', 'going'], 'After “will”, use the base form.', 'will のあとは、もとの形。'),
+  S('plum', 'It {} going to rain tonight.', ['is', 'are', 'do'], 'It ___ going to…', 'be going to の be が足りないよ。'),
+  S('plum', 'There {is} many plum trees in Kairakuen.', ['are', 'am', 'be'], 'Many trees → are.', 'たくさんの木だから…？'),
+  S('plum', 'This rose is {big} than that one.', ['bigger', 'biggest', 'very big'], '“than” → -er.', 'than があるから -er。'),
+  S('plum', 'Sunflowers are {} popular than roses in my class.', ['more', 'most', 'very'], 'Long words → more … than.', '長い単語は more をつけるよ。'),
+  S('plum', 'Mt. Tsukuba is the {higher} mountain in our city.', ['highest', 'high', 'more high'], '“the … in our city” → -est.', 'the … in だから -est。'),
+  S('plum', 'Are you going {} visit the garden?', ['to', 'for', 'at'], 'going ___ visit', 'going to のかたちだよ。'),
+  S('plum', 'There {are} a bee on the flower.', ['is', 'am', 'be'], 'One bee → is.', 'ハチは1ぴきだから…？'),
+
+  S('sunflower', 'I want {} see the sunflowers.', ['to', 'for', 'at'], 'want ___ see', 'want to のかたちだよ。'),
+  S('sunflower', 'I enjoy {take} pictures of flowers.', ['taking', 'to take', 'took'], 'After “enjoy”, use -ing.', 'enjoy のあとは -ing。'),
+  S('sunflower', 'She was {water} the flowers.', ['watering', 'waters', 'watered'], 'was + -ing', 'was のあとは -ing。'),
+  S('sunflower', '{Was} you sleeping at ten?', ['Were', 'Did', 'Do'], 'You → were.', 'you のときは…？'),
+  S('sunflower', 'I went to the field {} take pictures.', ['to', 'for', 'at'], 'Why did you go? ___ take pictures.', '「〜するために」は？'),
+  S('sunflower', 'It started {rain}.', ['raining', 'rains', 'rained'], 'started + -ing', 'started のあとは -ing。'),
+  S('sunflower', 'We were {play} soccer at three.', ['playing', 'played', 'plays'], 'were + -ing', 'were のあとは -ing。'),
+  S('sunflower', 'I have a lot of homework {} do.', ['to', 'for', 'at'], 'homework ___ do', '「するべき宿題」は？'),
+
+  S('kochia', 'I have {visit} Hitachi Seaside Park twice.', ['visited', 'visits', 'visiting'], 'have + past participle', 'have のあとは過去分詞。'),
+  S('kochia', 'Have you ever {saw} a red kochia?', ['seen', 'see', 'seeing'], 'Have you ever + past participle', 'have のあとは過去分詞。'),
+  S('kochia', 'This park {} visited by many people.', ['is', 'does', 'has'], 'Passive: be + past participle', '受け身は be + 過去分詞。'),
+  S('kochia', 'English is {speak} in many countries.', ['spoken', 'speaking', 'spoke'], 'Passive: be + past participle', '受け身は be + 過去分詞。'),
+  S('kochia', 'The girl {which} is singing is my sister.', ['who', 'what', 'where'], 'For people → who.', '人のときは who。'),
+  S('kochia', 'It is from {myself}.', ['me', 'I', 'my'], 'from ___ → from me.', 'from のあとは me。'),
+  S('kochia', 'This is the flower {who} I like.', ['that', 'what', 'where'], 'For things → that.', 'ものには that。'),
+  S('kochia', 'I have lived here {since} five years.', ['for', 'from', 'ago'], 'Five years is a length of time → for.', '期間は for。')
+];
+const PROMPTS = ['Welcome to Ibaraki Flower Park!', 'Find the mistake.', 'Choose the right seed.', 'Wonderful!', 'Great job!', 'Your garden is blooming!', 'Good night, flowers.', 'Try again.', 'Look again.'];
+function parse(it) {
+  // → tokens [{t:'word'} | {gap:true}], spot index, corrected text
+  const raw = it.s.match(/\{[^}]*\}|[^\s{}]+/g); const toks = []; let spot = -1;
+  raw.forEach(r => { if (r[0] === '{') { spot = toks.length; const w = r.slice(1, -1); toks.push(w ? { t: w, err: true } : { gap: true, err: true }); } else toks.push({ t: r }); });
+  const out = toks.map(k => k.err ? it.fix : k.t).filter(Boolean).join(' ');
+  return { toks, spot, right: out };
+}
+BANK.forEach(it => Object.assign(it, parse(it)));
+const allLines = () => [...PROMPTS, ...BANK.map(b => b.right), ...GARDENS.map(g => 'Welcome to the ' + g.name + '!'), ...GARDENS.map(g => g.fact)];
+
+/* ---------- sound ---------- */
+let AC = null, master = null;
+function audio() { if (AC) { if (AC.state === 'suspended') try { AC.resume(); } catch (e) {} return AC; } try { AC = new (window.AudioContext || window.webkitAudioContext)(); master = AC.createGain(); master.gain.value = 0.8; master.connect(AC.destination); } catch (e) { AC = null; } return AC; }
+function tone(f, t0, dur, type = 'sine', g = 0.2, f2) { if (!AC) return; const o = AC.createOscillator(), v = AC.createGain(); o.type = type; o.frequency.setValueAtTime(f, t0); if (f2) o.frequency.exponentialRampToValueAtTime(f2, t0 + dur); v.gain.setValueAtTime(0.0001, t0); v.gain.exponentialRampToValueAtTime(g, t0 + 0.01); v.gain.exponentialRampToValueAtTime(0.0001, t0 + dur); o.connect(v); v.connect(master); o.start(t0); o.stop(t0 + dur + 0.05); }
+function noise(t0, dur, g = 0.15, freq = 900, q = 1) { if (!AC) return; const len = Math.max(1, Math.floor(AC.sampleRate * dur)), b = AC.createBuffer(1, len, AC.sampleRate), d = b.getChannelData(0); for (let i = 0; i < len; i++) d[i] = (Math.random() * 2 - 1) * Math.pow(1 - i / len, 2); const s = AC.createBufferSource(); s.buffer = b; const f = AC.createBiquadFilter(); f.type = 'bandpass'; f.frequency.value = freq; f.Q.value = q; const v = AC.createGain(); v.gain.value = g; s.connect(f); f.connect(v); v.connect(master); s.start(t0); }
+const sfx = {
+  pick() { if (!AC) return; const t = AC.currentTime; tone(880, t, 0.12, 'sine', 0.12, 1320); tone(1320, t + 0.06, 0.18, 'sine', 0.07); },
+  nope() { if (!AC) return; const t = AC.currentTime; tone(330, t, 0.18, 'triangle', 0.12, 250); },
+  plant() { if (!AC) return; const t = AC.currentTime; noise(t, 0.18, 0.12, 500, 1.2); tone(196, t, 0.2, 'sine', 0.14, 130); },
+  bloom() { if (!AC) return; const t = AC.currentTime; [784, 988, 1175, 1568, 1976].forEach((f, i) => { tone(f, t + i * 0.07, 0.9, 'sine', 0.06); tone(f * 2, t + i * 0.07, 0.3, 'sine', 0.012); }); },
+  chime() { if (!AC) return; const t = AC.currentTime; [523, 659, 784, 1047, 1319].forEach((f, i) => tone(f, t + i * 0.12, 1.2, 'sine', 0.07)); }
+};
+/* a gentle garden waltz in G (harp + soft pad) */
+const TUNE = [[67, 1], [71, 1], [74, 1], [79, 2], [78, 1], [76, 2], [74, 1], [71, 3], [72, 1], [76, 1], [79, 1], [84, 2], [83, 1], [81, 2], [79, 1], [78, 3],
+  [76, 1], [79, 1], [76, 1], [74, 2], [71, 1], [72, 2], [74, 1], [76, 3], [74, 1], [71, 1], [67, 1], [69, 2], [71, 1], [67, 3]];
+const BASS = [43, 43, 40, 40, 36, 38, 43, 43];
+let musicT = 0, musicI = 0, musicB = 0, musicOn = false;
+function musicTick() {
+  if (!AC || !musicOn || cfg.music !== 'on') return;
+  const beat = night ? 0.5 : 0.42;
+  while (musicT < AC.currentTime + 0.4) {
+    const [n, d] = TUNE[musicI % TUNE.length], f = 440 * Math.pow(2, (n - 69) / 12);
+    tone(f, musicT, 0.9, 'sine', 0.045); tone(f * 2, musicT, 0.25, 'sine', 0.012); tone(f * 3.01, musicT, 0.08, 'triangle', 0.006);
+    const before = Math.floor(musicB / 3), after = Math.floor((musicB + d) / 3);
+    for (let m = before; m < after; m++) { const bn = BASS[m % BASS.length], bf = 440 * Math.pow(2, (bn - 69) / 12), bt = musicT + (m * 3 - musicB + 3 - 0) * 0 ; tone(bf, musicT, beat * 3, 'triangle', 0.05); tone(bf * 1.5, musicT + beat, beat * 0.9, 'sine', 0.018); tone(bf * 2, musicT + beat * 2, beat * 0.9, 'sine', 0.018); }
+    musicT += d * beat; musicB += d; musicI++;
+  }
+}
+setInterval(musicTick, 120);
+function musicStart() { if (!musicOn && AC) { musicOn = true; musicT = AC.currentTime + 0.3; } }
+
+/* ---------- the Hub's voice (Kokoro af_heart from ../voice/); tablet voice only for anything missing ---------- */
+const speak = (text, rate = 0.85) => { if (cfg.voice !== 'on') return new Promise(r => setTimeout(r, 500 + String(text).length * 45)); audio(); return hubSay(text, rate); };
+const VBASE = '../voice/'; let VIDX = null, vip = null, VTRIMS = {}; const VPACKS = new Map(); let vtok = 0, vsrc = null;
+const vkey = t => { t = String(t || '').trim(); if (/^[A-Za-z][.!]?$/.test(t)) return 'letter:' + t[0].toUpperCase(); return t.replace(/[‘’ʼ`]/g, "'").replace(/[“”"]/g, '').toLowerCase().replace(/[^a-z0-9'?]+/g, ' ').replace(/\s+\?/g, '?').replace(/\s+/g, ' ').trim(); };
+function vindex() { if (!vip) { vip = fetch(VBASE + 'index.json', { cache: 'no-cache' }).then(r => r.ok ? r.json() : null).then(j => (VIDX = j && j.lines ? j : null)).catch(() => null); fetch(VBASE + 'trims.json', { cache: 'no-cache' }).then(r => r.ok ? r.json() : null).then(t => { if (t && t.trims) VTRIMS = t.trims; }).catch(() => null); } return vip; }
+vindex();
+function vpack(i) { if (!VPACKS.has(i)) VPACKS.set(i, fetch(VBASE + VIDX.packs[i]).then(r => r.arrayBuffer()).then(b => new Promise((ok, no) => audio().decodeAudioData(b, ok, no))).catch(() => null)); return VPACKS.get(i); }
+function tabletSay(text, rate) { return new Promise(done => { try { const u = new SpeechSynthesisUtterance(text); u.lang = 'en-US'; u.rate = rate; const v = speechSynthesis.getVoices().find(v => /en-US/i.test(v.lang)); if (v) u.voice = v; u.onend = u.onerror = () => done(); speechSynthesis.cancel(); speechSynthesis.speak(u); setTimeout(done, 1500 + text.length * 90); } catch (e) { done(); } }); }
+async function hubSay(text, rate) {
+  const my = ++vtok; try { vsrc && vsrc.stop(); } catch (e) {} vsrc = null; try { speechSynthesis.cancel(); } catch (e) {}
+  await vindex(); const L = VIDX && VIDX.lines[vkey(text)];
+  if (L && audio()) {
+    const buf = await Promise.race([vpack(L[0]), new Promise(r => setTimeout(() => r(null), 12000))]); if (my !== vtok) return;
+    if (buf) return new Promise(done => { const src = AC.createBufferSource(), g = AC.createGain(); src.buffer = buf; src.connect(g); g.connect(master); vsrc = src; src.onended = () => done();
+      const tr = VTRIMS[vkey(text)], cut = tr && tr[0] === L[0] && tr[1] === L[1] ? tr[2] : 0;
+      if (cut) { const t0 = AC.currentTime + 0.08; g.gain.setValueAtTime(0, t0); g.gain.linearRampToValueAtTime(1.15, t0 + 0.008); src.start(t0, (L[1] + cut) / 1000, (L[2] - cut + 200) / 1000); }
+      else { g.gain.value = 1.15; src.start(0, Math.max(0, (L[1] - 80) / 1000), (L[2] + 200) / 1000); }
+      setTimeout(done, L[2] + 1500); });
+  }
+  if (my === vtok) return tabletSay(text, rate);
+}
+async function vPreload(texts, imgs, prog) {
+  await vindex(); const packs = new Set(); if (VIDX) for (const t of texts) { const L = VIDX.lines[vkey(t)]; if (L) packs.add(L[0]); }
+  const jobs = []; let n = 0; const tick = () => prog && prog(++n, jobs.length);
+  for (const i of packs) jobs.push(() => vpack(i));
+  for (const src of imgs) jobs.push(() => new Promise(r => { const im = new Image(); im.onload = im.onerror = () => r(); im.src = src; }));
+  await Promise.all(jobs.map(j => Promise.resolve().then(j).catch(() => null).then(tick)));
+}
+
+/* ---------- pictures ---------- */
+const IMG = {}; [...GARDENS.map(g => g.id), 'dusk'].forEach(id => { const im = new Image(); im.src = 'art/' + id + '.webp'; IMG[id] = im; });
+
+/* ---------- canvas & layout (design space 1280×720; the photo always covers the screen) ---------- */
+const cv = $('c'), cx = cv.getContext('2d');
+const DW = 1280, DH = 720; let W = 0, H = 0, DPR = 1, K = 1, OX = 0, OY = 0, SOIL = 0, soilTex = null;
+function layout() {
+  W = innerWidth; H = innerHeight; DPR = Math.min(2, devicePixelRatio || 1); cv.width = Math.round(W * DPR); cv.height = Math.round(H * DPR);
+  K = Math.min(W / DW, H / DH); OX = (W - DW * K) / 2; OY = (H - DH * K) / 2; SOIL = Math.round(Math.max(70, 104 * K));
+  document.documentElement.style.setProperty('--k', String(Math.max(0.58, K)));
+  makeSoil(); placeHud(); plots();
+}
+function placeHud() {
+  const sg = $('sign'), sd = $('seeds');
+  sg.style.top = (Math.max(OY, 0) + 132 * K) + 'px';
+  sd.style.top = (sg.offsetTop + sg.offsetHeight + 22 * K) + 'px';
+}
+function makeSoil() {
+  // a cross-section of the flower bed, like a botanical drawing: dark earth, little stones, a fringe of grass
+  soilTex = document.createElement('canvas'); soilTex.width = Math.ceil(W * DPR); soilTex.height = Math.ceil((SOIL + 40) * DPR);
+  const s = soilTex.getContext('2d'); s.scale(DPR, DPR); const top = 22;
+  const g = s.createLinearGradient(0, top, 0, SOIL + 40); g.addColorStop(0, '#5a3b22'); g.addColorStop(0.35, '#4a2f1b'); g.addColorStop(1, '#2c1b10');
+  s.fillStyle = g; s.beginPath(); s.moveTo(0, top + 6); for (let x = 0; x <= W; x += 24) s.lineTo(x, top + 4 + Math.sin(x * 0.03) * 3 + Math.sin(x * 0.11) * 2); s.lineTo(W, SOIL + 40); s.lineTo(0, SOIL + 40); s.fill();
+  let r = 7; const rnd = () => (r = (r * 16807) % 2147483647) / 2147483647;
+  for (let i = 0; i < W * 0.5; i++) { s.fillStyle = `rgba(${150 + rnd() * 60},${110 + rnd() * 40},${70 + rnd() * 30},${0.08 + rnd() * 0.16})`; s.fillRect(rnd() * W, top + 8 + rnd() * SOIL, 1.6, 1.6); }
+  for (let i = 0; i < W / 60; i++) { const x = rnd() * W, y = top + 30 + rnd() * (SOIL - 14), rw = 3 + rnd() * 5; s.fillStyle = `hsl(28,${14 + rnd() * 12}%,${22 + rnd() * 12}%)`; s.beginPath(); s.ellipse(x, y, rw, rw * 0.66, rnd() * 3, 0, 7); s.fill(); s.fillStyle = 'rgba(255,235,200,.08)'; s.beginPath(); s.ellipse(x - rw * 0.3, y - rw * 0.25, rw * 0.35, rw * 0.2, 0, 0, 7); s.fill(); }
+  for (let x = 0; x < W; x += 3) { const h = 8 + rnd() * 20; s.strokeStyle = `hsl(${95 + rnd() * 25},${45 + rnd() * 20}%,${28 + rnd() * 18}%)`; s.lineWidth = 1.6; s.beginPath(); s.moveTo(x, top + 8); s.quadraticCurveTo(x + (rnd() - 0.5) * 8, top + 8 - h * 0.6, x + (rnd() - 0.5) * 10, top + 8 - h); s.stroke(); }
+  s.fillStyle = 'rgba(255,240,210,.18)'; s.fillRect(0, top + 9, W, 1.5);
+}
+
+/* ---------- game state ---------- */
+let G = GARDENS[0], items = [], idx = 0, phase = 'title', tries = 0, perfect = 0, fixedList = [], night = 0, nightOn = false, kb = 0, bgFade = 1, prevBg = null;
+const flowers = [], bees = [], petals = [], flies = [], sparks = [];
+let slots = [];
+function plots() { const n = Math.max(cfg.n, 6); slots = []; for (let i = 0; i < n; i++) slots.push(W * (0.08 + 0.84 * (i + 0.5) / n)); flowers.forEach((f, i) => { f.x = slots[f.slot] + f.jx * K; }); }
+function shuffle(a) { a = a.slice(); for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; }
+
+function startGarden(id) {
+  audio(); musicStart();
+  G = GARDENS.find(g => g.id === id) || GARDENS[0]; cfg.garden = G.id; store.set('garden', G.id);
+  prevBg = nightOn ? IMG.dusk : null; bgFade = prevBg ? 0 : 1; nightOn = false; night = 0;
+  items = shuffle(BANK.filter(b => b.g === G.id)).slice(0, cfg.n); idx = 0; perfect = 0; fixedList = []; flowers.length = 0; bees.length = 0; flies.length = 0; plots();
+  $('start').classList.add('hide'); $('end').classList.add('hide');
+  $('taskEn').textContent = G.name; $('taskJa').textContent = G.ja; $('cN').textContent = '0'; $('cT').textContent = String(items.length);
+  phase = 'intro'; plaque(G.fact, G.factJa, 9000);
+  (async () => { await speak('Welcome to the ' + G.name + '!'); await new Promise(r => setTimeout(r, 250)); await speak(G.fact, 0.9); if (phase === 'intro') showItem(); })();
+  setTimeout(() => { if (phase === 'intro') showItem(); }, 16000);
+}
+function showItem() {
+  phase = 'spot'; tries = 0; const it = items[idx]; const box = $('words'); box.innerHTML = '';
+  $('ask').innerHTML = 'Tap the mistake — a wrong word, or the gap where a word is missing.' + (cfg.ja === 'on' ? ' <span class="ja" style="display:block">まちがいをタップしてね（たりない時は、すきまをタップ）</span>' : '');
+  const addGap = (pos) => { const b = document.createElement('button'); b.className = 'gap'; b.dataset.pos = pos; b.setAttribute('aria-label', 'a missing word here'); b.onclick = () => tapSpot(b, pos); box.appendChild(b); };
+  it.toks.forEach((tk, i) => {
+    if (tk.gap) { addGap(i); return; }
+    if (i > 0 && !it.toks[i - 1].gap) addGap('g' + i);
+    const b = document.createElement('button'); b.className = 'w'; b.textContent = tk.t; b.dataset.pos = i; b.onclick = () => tapSpot(b, i); box.appendChild(b);
+  });
+  $('seeds').classList.remove('on'); $('seeds').innerHTML = '';
+  $('sign').classList.add('on'); requestAnimationFrame(placeHud);
+  if (idx === 0) speak('Find the mistake.');
+}
+function tapSpot(b, pos) {
+  if (phase !== 'spot') return; audio(); const it = items[idx];
+  if (String(pos) === String(it.spot)) {
+    sfx.pick(); b.classList.remove('glow'); b.classList.add('found'); phase = 'fix'; showSeeds(b); return;
+  }
+  tries++; sfx.nope(); b.classList.remove('bad'); void b.offsetWidth; b.classList.add('bad');
+  if (tries === 1) plaque('Look again.', 'もういちど見てね。', 2500);
+  if (tries >= 2) plaque(it.h, it.j, 6000);
+  if (tries >= 3) { const r = $('words').querySelector(`[data-pos="${it.spot}"]`); r && r.classList.add('glow'); }
+}
+const SEEDCOL = [['#ffd9e4', '#fff0f4'], ['#dcefff', '#f2f9ff'], ['#fff1bf', '#fffae6']];
+function showSeeds() {
+  const it = items[idx], box = $('seeds'); box.innerHTML = '';
+  shuffle(it.opts).forEach((o, i) => {
+    const b = document.createElement('button'); b.className = 'seed'; b.style.setProperty('--c1', SEEDCOL[i][0]); b.style.setProperty('--c2', SEEDCOL[i][1]);
+    b.innerHTML = (o === '' ? '✂️ take it out' : o) + '<i>🌱</i>'; b.onclick = () => tapSeed(b, o); box.appendChild(b);
+  });
+  box.classList.add('on'); placeHud();
+  plaque(it.toks[it.spot].gap ? 'Which word is missing? Choose a seed.' : 'Choose the right seed.', it.toks[it.spot].gap ? 'たりない単語のたねをえらんでね。' : '正しいたねをえらんでね。', 4000);
+}
+function tapSeed(b, o) {
+  if (phase !== 'fix') return; audio(); const it = items[idx];
+  if (o !== it.fix) { tries++; sfx.nope(); b.classList.remove('bad'); void b.offsetWidth; b.classList.add('bad'); plaque(it.h, it.j, 6000); return; }
+  phase = 'grow'; sfx.plant(); $('seeds').classList.remove('on');
+  const r = $('words').querySelector(`[data-pos="${it.spot}"]`);
+  if (o === '') { r.classList.add('gone'); }
+  else if (r.classList.contains('gap')) { const w = document.createElement('button'); w.className = 'w fixed new'; w.textContent = o; r.replaceWith(w); }
+  else { r.textContent = o; r.classList.remove('found'); r.classList.add('fixed', 'new'); }
+  [...$('words').querySelectorAll('.gap')].forEach(g => g.style.visibility = 'hidden');
+  const ok = tries === 0; if (ok) perfect++;
+  fixedList.push({ it, ok });
+  plant(idx, ok);
+  $('cN').textContent = String(idx + 1);
+  plaque(ok ? 'Wonderful!' : 'Great job!', '', 2500);
+  (async () => { await new Promise(r => setTimeout(r, 450)); await speak(it.right, 0.85); await new Promise(r => setTimeout(r, 1500));
+    $('sign').classList.remove('on'); await new Promise(r => setTimeout(r, 450));
+    idx++; if (idx < items.length) showItem(); else finale(); })();
+}
+let plaqT = 0;
+function plaque(en, ja, ms) { const p = $('plaque'); p.innerHTML = en + (ja && cfg.ja === 'on' ? `<span class="ja">${ja}</span>` : ''); p.classList.add('on'); clearTimeout(plaqT); plaqT = setTimeout(() => p.classList.remove('on'), ms || 3000); }
+
+/* ---------- the finale: dusk falls on the garden, fireflies rise, every flower glows ---------- */
+function finale() {
+  phase = 'dusk'; sfx.chime(); prevBg = IMG[G.id]; bgFade = 0; nightOn = true;
+  plaque('Your garden is blooming!', 'きれいな花がさいたね！', 5000);
+  speak('Your garden is blooming!');
+  for (let i = 0; i < 46; i++) flies.push({ x: Math.random() * W, y: H * (0.35 + Math.random() * 0.6), vx: (Math.random() - 0.5) * 14, vy: -6 - Math.random() * 16, p: Math.random() * 7, r: 1.6 + Math.random() * 2.2, d: 2 + Math.random() * 5 });
+  setTimeout(showEnd, 6500);
+}
+function showEnd() {
+  phase = 'end'; const n = fixedList.length;
+  $('endP').textContent = `You fixed ${n} sentence${n === 1 ? '' : 's'} — ${perfect} on the first try.`;
+  const box = $('review'); box.innerHTML = '';
+  fixedList.forEach(({ it, ok }) => { const b = document.createElement('button'); b.innerHTML = (ok ? '🌸 ' : '🌱 ') + it.right; b.onclick = () => { audio(); speak(it.right); }; box.appendChild(b); });
+  $('end').classList.remove('hide');
+  setTimeout(() => speak('Good night, flowers.'), 600);
+}
+
+/* ---------- flowers: seed → roots → sprout → stem → leaves → bud → bloom ---------- */
+function plant(i, ok) {
+  const slot = i % slots.length, jx = (Math.random() - 0.5) * 30;
+  const kind = G.flower, col = G.petals[Math.floor(Math.random() * G.petals.length)];
+  const tall = { sunflower: 150, tulip: 112, rose: 122, plum: 138, nemophila: 92, cosmos: 132 }[kind] * (0.9 + Math.random() * 0.2);
+  const roots = []; const mk = (x, y, a, len, depth) => { const r = { x, y, a, len, kids: [] }; roots.push(r); if (depth > 0) for (let k = 0; k < 2 + (depth > 1 ? 1 : 0); k++) r.kids.push(roots.length); return r; };
+  // branching root drawing (relative to the planting point, in design px)
+  const R = []; (function grow(x, y, a, len, d, t0) { const ex = x + Math.cos(a) * len, ey = y + Math.sin(a) * len; R.push({ x, y, ex, ey, t0, w: 1 + d * 0.8, cx: x + Math.cos(a + 0.4) * len * 0.5, cy: y + Math.sin(a + 0.4) * len * 0.5 });
+    if (d > 0) for (let k = 0; k < 2; k++) grow(ex, ey, a + (k ? 0.55 : -0.55) + (Math.random() - 0.5) * 0.4, len * 0.64, d - 1, t0 + 0.12); })(0, 0, Math.PI / 2 + (Math.random() - 0.5) * 0.3, 26, 3, 0.04);
+  flowers.push({ slot, jx, x: slots[slot] + jx * K, kind, col, tall, t: 0, ok, R, lean: (Math.random() - 0.5) * 0.12, seed: Math.random() * 99, spin: Math.random() * 6 });
+  if (ok) setTimeout(() => bees.push({ f: flowers.length - 1, x: Math.random() < 0.5 ? -30 : W + 30, y: H * 0.4, p: Math.random() * 9, kind: Math.random() < 0.55 ? 'bee' : 'fly', hue: [200, 30, 300, 50][Math.floor(Math.random() * 4)] }), 2600);
+  setTimeout(() => { sfx.bloom(); const f = flowers[flowers.length - 1]; for (let k = 0; k < 18; k++) sparks.push({ x: f.x, y: H - SOIL - f.tall * K, vx: (Math.random() - 0.5) * 140, vy: -40 - Math.random() * 90, life: 1, c: f.col }); }, 2300);
+}
+const ease = t => t < 0 ? 0 : t > 1 ? 1 : 1 - Math.pow(1 - t, 3);
+const seg = (t, a, b) => ease((t - a) / (b - a));
+function petal(len, wid, c1, c2, tip = 0.5) { // one soft petal pointing up from (0,0)
+  const g = cx.createLinearGradient(0, 0, 0, -len); g.addColorStop(0, c2); g.addColorStop(1, c1); cx.fillStyle = g;
+  cx.beginPath(); cx.moveTo(0, 0); cx.bezierCurveTo(wid, -len * 0.25, wid * 0.9, -len * (0.75 + tip * 0.1), 0, -len); cx.bezierCurveTo(-wid * 0.9, -len * (0.75 + tip * 0.1), -wid, -len * 0.25, 0, 0); cx.fill();
+}
+function shade(hex, f) { const n = parseInt(hex.slice(1), 16); let r = n >> 16, g = (n >> 8) & 255, b = n & 255; r = Math.round(r + (f > 0 ? (255 - r) * f : r * f)); g = Math.round(g + (f > 0 ? (255 - g) * f : g * f)); b = Math.round(b + (f > 0 ? (255 - b) * f : b * f)); return `rgb(${r},${g},${b})`; }
+function drawHead(f, s, open, t) {
+  const c = f.col, dk = shade(c, -0.28), lt = shade(c, 0.45);
+  cx.save(); cx.scale(s, s);
+  if (f.kind === 'nemophila') {
+    for (let i = 0; i < 5; i++) { cx.save(); cx.rotate(i * Math.PI * 2 / 5 + f.spin); petal(26 * open + 4, 16 * open + 3, c === '#ffffff' ? '#eef6ff' : c, '#ffffff', 0.2); cx.restore(); }
+    cx.fillStyle = '#fff'; cx.beginPath(); cx.arc(0, 0, 9 * open, 0, 7); cx.fill();
+    cx.fillStyle = '#2b3550'; for (let i = 0; i < 5; i++) { const a = i * 1.2566 + f.spin + 0.6; cx.beginPath(); cx.arc(Math.cos(a) * 12 * open, Math.sin(a) * 12 * open, 1.6 * open, 0, 7); cx.fill(); }
+    cx.fillStyle = '#c8d84a'; cx.beginPath(); cx.arc(0, 0, 3.5, 0, 7); cx.fill();
+  } else if (f.kind === 'tulip') {
+    const o = 0.15 + open * 0.55;
+    [[-1, dk], [1, dk], [0, c]].forEach(([d, col], k) => { cx.save(); cx.rotate(d * o * 0.5); petal(44, 17 + open * 4, k === 2 ? lt : col, col, 0.1); cx.restore(); });
+    cx.save(); cx.rotate(-o * 0.25); petal(40, 15, c, dk, 0.1); cx.restore(); cx.save(); cx.rotate(o * 0.25); petal(40, 15, c, dk, 0.1); cx.restore();
+  } else if (f.kind === 'rose') { // side view: open outer petals, a cupped heart, a curl on top
+    const o = 0.3 + open * 0.7, mid = shade(c, -0.12), deep = shade(c, -0.38);
+    [-1, 1].forEach(d => { cx.save(); cx.rotate(d * (0.5 + 0.55 * o)); petal(30, 19, lt, deep, 0.3); cx.restore(); });
+    [-1, 1].forEach(d => { cx.save(); cx.rotate(d * (0.25 + 0.3 * o)); petal(34, 18, c, deep, 0.3); cx.restore(); });
+    const g = cx.createLinearGradient(0, -38, 0, 0); g.addColorStop(0, lt); g.addColorStop(1, deep); cx.fillStyle = g;
+    cx.beginPath(); cx.moveTo(-17, -24); cx.bezierCurveTo(-19, -4, -8, 2, 0, 2); cx.bezierCurveTo(8, 2, 19, -4, 17, -24); cx.bezierCurveTo(10, -33, -10, -33, -17, -24); cx.fill();
+    cx.fillStyle = mid; cx.beginPath(); cx.ellipse(0, -26, 15, 6, 0, 0, 7); cx.fill();
+    cx.strokeStyle = deep; cx.lineWidth = 1.5; cx.beginPath(); for (let a = 0; a < 11; a += 0.25) { const r = a * 1.25; cx.lineTo(Math.cos(a) * r, -26 + Math.sin(a) * r * 0.4); } cx.stroke();
+    cx.fillStyle = c; cx.beginPath(); cx.moveTo(-18, -20); cx.bezierCurveTo(-14, -2, 14, -2, 18, -20); cx.bezierCurveTo(10, -12, -10, -12, -18, -20); cx.fill(); // front petal folding down
+    cx.strokeStyle = 'rgba(255,255,255,.35)'; cx.lineWidth = 1; cx.beginPath(); cx.moveTo(-13, -15); cx.quadraticCurveTo(0, -9, 13, -15); cx.stroke();
+    cx.fillStyle = '#3f7d2c'; [-1, 1].forEach(d => { cx.beginPath(); cx.moveTo(0, 1); cx.quadraticCurveTo(d * 10, 4, d * 15, -2); cx.quadraticCurveTo(d * 7, 0, 0, 1); cx.fill(); });
+  } else if (f.kind === 'plum') {
+    for (let i = 0; i < 5; i++) { cx.save(); cx.rotate(i * 1.2566 + f.spin); cx.fillStyle = c === '#ffffff' ? '#fff5f8' : c; cx.beginPath(); cx.arc(0, -11 * open - 2, 10 * open + 2, 0, 7); cx.fill(); cx.restore(); }
+    cx.strokeStyle = '#b23a5a'; cx.lineWidth = 0.9; for (let i = 0; i < 14; i++) { const a = i * 0.449 + f.spin, r = 9 + (i % 3) * 2; cx.beginPath(); cx.moveTo(0, 0); cx.lineTo(Math.cos(a) * r * open, Math.sin(a) * r * open); cx.stroke(); cx.fillStyle = '#f7d046'; cx.beginPath(); cx.arc(Math.cos(a) * r * open, Math.sin(a) * r * open, 1.5, 0, 7); cx.fill(); }
+    cx.fillStyle = '#c84d6e'; cx.beginPath(); cx.arc(0, 0, 3, 0, 7); cx.fill();
+  } else if (f.kind === 'sunflower') {
+    for (let ring = 0; ring < 2; ring++) for (let i = 0; i < 22; i++) { cx.save(); cx.rotate(i * Math.PI * 2 / 22 + ring * 0.14 + f.spin); cx.translate(0, -16); petal(30 * open + 6, 8, ring ? '#ffcf3a' : '#ffe066', ring ? '#f0a400' : '#ffbf1a', 0.6); cx.restore(); }
+    cx.fillStyle = '#5a3412'; cx.beginPath(); cx.arc(0, 0, 21, 0, 7); cx.fill();
+    for (let i = 0; i < 140; i++) { const a = i * 2.39996, r = Math.sqrt(i) * 1.72; cx.fillStyle = i < 30 ? '#8a5a1c' : '#3b200a'; cx.beginPath(); cx.arc(Math.cos(a) * r, Math.sin(a) * r, 1.15, 0, 7); cx.fill(); } // golden-angle seeds, like the real flower
+  } else { // cosmos
+    for (let i = 0; i < 8; i++) { cx.save(); cx.rotate(i * 0.785 + f.spin); const L = 30 * open + 5; const g = cx.createLinearGradient(0, 0, 0, -L); g.addColorStop(0, dk); g.addColorStop(0.35, c); g.addColorStop(1, lt); cx.fillStyle = g; cx.beginPath(); cx.moveTo(0, 0); cx.bezierCurveTo(9, -L * 0.3, 11, -L * 0.85, 7, -L); cx.lineTo(3.5, -L * 0.93); cx.lineTo(0, -L); cx.lineTo(-3.5, -L * 0.93); cx.lineTo(-7, -L); cx.bezierCurveTo(-11, -L * 0.85, -9, -L * 0.3, 0, 0); cx.fill(); cx.restore(); }
+    cx.fillStyle = '#f2b51f'; cx.beginPath(); cx.arc(0, 0, 7, 0, 7); cx.fill(); cx.fillStyle = '#d18a0c'; for (let i = 0; i < 18; i++) { const a = i * 2.4, r = Math.sqrt(i) * 1.5; cx.beginPath(); cx.arc(Math.cos(a) * r, Math.sin(a) * r, 0.9, 0, 7); cx.fill(); }
+  }
+  cx.restore();
+}
+function leaf(x, y, a, len, open, col) { cx.save(); cx.translate(x, y); cx.rotate(a); cx.scale(open, open); const g = cx.createLinearGradient(0, 0, len, 0); g.addColorStop(0, shade(col, -0.25)); g.addColorStop(1, col); cx.fillStyle = g; cx.beginPath(); cx.moveTo(0, 0); cx.quadraticCurveTo(len * 0.5, -len * 0.32, len, 0); cx.quadraticCurveTo(len * 0.5, len * 0.28, 0, 0); cx.fill(); cx.strokeStyle = 'rgba(255,255,255,.28)'; cx.lineWidth = 1; cx.beginPath(); cx.moveTo(0, 0); cx.lineTo(len * 0.9, 0); cx.stroke(); cx.restore(); }
+function drawFlower(f, time, glow) {
+  const t = f.t, gy = H - SOIL + 22; // ground line
+  cx.save(); cx.translate(f.x, gy);
+  // seed falling, then roots in the soil
+  if (t < 0.12) { const y = -60 * K * (1 - t / 0.12); cx.fillStyle = '#6b4a22'; cx.beginPath(); cx.ellipse(0, y, 5, 3.5, 0.4, 0, 7); cx.fill(); }
+  cx.strokeStyle = 'rgba(244,228,196,.85)'; cx.lineCap = 'round';
+  for (const r of f.R) { const p = seg(t, r.t0 + 0.04, r.t0 + 0.3); if (p <= 0) continue; cx.lineWidth = r.w * K; cx.beginPath(); cx.moveTo(r.x * K, r.y * K + 4); const ex = r.x + (r.ex - r.x) * p, ey = r.y + (r.ey - r.y) * p; cx.quadraticCurveTo(r.cx * K, r.cy * K + 4, ex * K, ey * K + 4); cx.stroke(); }
+  // stem
+  const sway = Math.sin(time * 1.3 + f.seed) * 0.05 + Math.sin(time * 0.7 + f.seed * 2) * 0.03 + f.lean;
+  const hgt = f.tall * K * seg(t, 0.18, 0.62); if (hgt > 1) {
+    const woody = f.kind === 'plum'; const tipX = Math.sin(sway) * hgt, tipY = -Math.cos(sway) * hgt;
+    cx.strokeStyle = woody ? '#5b3a26' : '#4d8a32'; cx.lineWidth = (woody ? 5 : f.kind === 'sunflower' ? 6 : 3.4) * Math.max(0.7, K);
+    cx.beginPath(); cx.moveTo(0, 0); cx.quadraticCurveTo(tipX * 0.2, tipY * 0.55, tipX, tipY); cx.stroke();
+    const lo = seg(t, 0.38, 0.72), leafCol = f.kind === 'nemophila' ? '#7fae5a' : '#5ea13c';
+    if (!woody) { leaf(tipX * 0.1, tipY * 0.3, -0.5 - Math.PI / 2 + 1.2, (f.kind === 'sunflower' ? 46 : 30) * K, lo, leafCol); leaf(tipX * 0.16, tipY * 0.5, Math.PI + 0.4, (f.kind === 'sunflower' ? 42 : 26) * K, lo, leafCol); }
+    // the bloom (plum gets three blossoms along a twig and no leaves — plums flower before their leaves come out)
+    const open = seg(t, 0.7, 1), bud = seg(t, 0.55, 0.72);
+    const sc = (f.kind === 'sunflower' ? 1.05 : f.kind === 'nemophila' ? 0.82 : 0.95) * Math.max(0.62, K) * (0.35 + 0.65 * bud);
+    if (glow > 0) { const gg = cx.createRadialGradient(tipX, tipY, 0, tipX, tipY, 70 * K); gg.addColorStop(0, `rgba(255,240,180,${0.45 * glow})`); gg.addColorStop(1, 'rgba(255,240,180,0)'); cx.fillStyle = gg; cx.beginPath(); cx.arc(tipX, tipY, 70 * K, 0, 7); cx.fill(); }
+    if (woody) {
+      [[0.5, -0.9], [0.75, 0.9]].forEach(([p, side], k) => { const bx = tipX * p * 0.7, by = tipY * p; cx.strokeStyle = '#5b3a26'; cx.lineWidth = 2.6 * K; cx.beginPath(); cx.moveTo(bx, by); cx.lineTo(bx + side * 24 * K, by - 14 * K); cx.stroke(); if (bud > 0) { cx.save(); cx.translate(bx + side * 24 * K, by - 14 * K); drawHead(f, sc * 0.72, seg(t, 0.74 + k * 0.05, 1), t); cx.restore(); } });
+    }
+    if (bud > 0) { cx.save(); cx.translate(tipX, tipY); cx.rotate(sway * 0.6 + (f.kind === 'sunflower' ? -0.15 : 0));
+      if (open < 0.05 && f.kind !== 'tulip') { cx.fillStyle = shade(f.col, -0.1); cx.beginPath(); cx.ellipse(0, -6 * sc, 7 * sc, 11 * sc, 0, 0, 7); cx.fill(); cx.fillStyle = '#4d8a32'; cx.beginPath(); cx.ellipse(0, 0, 7 * sc, 5 * sc, 0, 0, Math.PI); cx.fill(); }
+      else drawHead(f, sc, open, t);
+      cx.restore(); f.hx = f.x + tipX; f.hy = gy + tipY; }
+  }
+  cx.restore();
+}
+
+/* ---------- bees & butterflies visit the flowers that were fixed on the first try ---------- */
+function drawBee(b, time) {
+  const f = flowers[b.f]; if (!f || f.hx == null) return;
+  const tx = f.hx + Math.sin(time * 1.7 + b.p) * 44 * K, ty = f.hy - 50 * K + Math.sin(time * 2.3 + b.p) * 12 * K;
+  b.x += (tx - b.x) * 0.02; b.y += (ty - b.y) * 0.02; const dir = tx > b.x ? 1 : -1;
+  cx.save(); cx.translate(b.x, b.y); cx.scale(dir * Math.max(0.9, K * 1.5), Math.max(0.9, K * 1.5));
+  if (b.kind === 'bee') {
+    const flap = Math.sin(time * 60) * 0.5; cx.fillStyle = 'rgba(255,255,255,.75)';
+    cx.save(); cx.rotate(-0.4 + flap); cx.beginPath(); cx.ellipse(-2, -9, 5, 9, 0, 0, 7); cx.fill(); cx.restore();
+    cx.fillStyle = '#ffc928'; cx.beginPath(); cx.ellipse(0, 0, 11, 8, 0, 0, 7); cx.fill();
+    cx.fillStyle = '#2b1d10'; cx.fillRect(-4, -7.5, 3, 15); cx.fillRect(2, -7, 3, 14); cx.beginPath(); cx.arc(9, -1, 3.4, 0, 7); cx.fill();
+    cx.beginPath(); cx.moveTo(-11, 0); cx.lineTo(-15, 1); cx.lineTo(-11, 2); cx.fill();
+  } else {
+    const flap = Math.abs(Math.sin(time * 9 + b.p)); cx.fillStyle = `hsl(${b.hue},85%,62%)`;
+    cx.save(); cx.scale(1, 0.3 + 0.7 * flap); cx.beginPath(); cx.ellipse(-6, -8, 8, 10, -0.5, 0, 7); cx.ellipse(6, -8, 8, 10, 0.5, 0, 7); cx.fill(); cx.fillStyle = `hsl(${b.hue},85%,78%)`; cx.beginPath(); cx.ellipse(-5, 5, 5, 6, 0.4, 0, 7); cx.ellipse(5, 5, 5, 6, -0.4, 0, 7); cx.fill(); cx.restore();
+    cx.fillStyle = '#2b1d10'; cx.beginPath(); cx.ellipse(0, 0, 1.8, 9, 0, 0, 7); cx.fill();
+  }
+  cx.restore();
+}
+
+/* ---------- loop ---------- */
+let last = performance.now();
+function update(dt) {
+  kb += dt; bgFade = Math.min(1, bgFade + dt / 2.6); night += ((nightOn ? 1 : 0) - night) * Math.min(1, dt * 0.8);
+  for (const f of flowers) f.t = Math.min(1, f.t + dt / 3.2);
+  if (Math.random() < dt * 2.2 && petals.length < 40) petals.push({ x: -20, y: H * (0.1 + Math.random() * 0.5), vx: 30 + Math.random() * 40, vy: 6 + Math.random() * 14, r: Math.random() * 6, s: 0.6 + Math.random() * 0.7, c: G.petals[Math.floor(Math.random() * G.petals.length)] });
+  for (const p of petals) { p.x += p.vx * dt * K * 1.4; p.y += (p.vy + Math.sin(p.x * 0.02) * 12) * dt; p.r += dt * 2; } for (let i = petals.length - 1; i >= 0; i--) if (petals[i].x > W + 30 || petals[i].y > H) petals.splice(i, 1);
+  for (const s of sparks) { s.x += s.vx * dt; s.y += s.vy * dt; s.vy += 60 * dt; s.life -= dt * 0.9; } for (let i = sparks.length - 1; i >= 0; i--) if (sparks[i].life <= 0) sparks.splice(i, 1);
+  for (const q of flies) { q.x += (q.vx + Math.sin(kb * 0.7 + q.p) * 10) * dt; q.y += q.vy * dt * 0.6; if (q.y < H * 0.1) { q.y = H * 0.95; q.x = Math.random() * W; } }
+}
+function cover(im, a, zoom) { if (!im || !im.complete || !im.naturalWidth) return; const s = Math.max(W / im.naturalWidth, H / im.naturalHeight) * zoom; const w = im.naturalWidth * s, h = im.naturalHeight * s; const px = Math.sin(kb * 0.03) * (w - W) * 0.4; cx.globalAlpha = a; cx.drawImage(im, (W - w) / 2 + px, (H - h) * 0.42, w, h); cx.globalAlpha = 1; }
+function draw(time) {
+  cx.setTransform(DPR, 0, 0, DPR, 0, 0); cx.fillStyle = '#1b2a1a'; cx.fillRect(0, 0, W, H);
+  const zoom = 1.04 + 0.04 * (0.5 - 0.5 * Math.cos(kb * 0.05)); const cur = nightOn ? IMG.dusk : IMG[G.id];
+  if (prevBg && bgFade < 1) cover(prevBg, 1, zoom); cover(cur, prevBg ? bgFade : 1, zoom);
+  // warm sun rays by day, a blue hush at night
+  if (night < 0.98) { cx.globalCompositeOperation = 'screen'; const rg = cx.createLinearGradient(W * 0.75, 0, W * 0.35, H * 0.8); rg.addColorStop(0, `rgba(255,236,190,${0.22 * (1 - night)})`); rg.addColorStop(1, 'rgba(255,236,190,0)'); cx.fillStyle = rg; cx.fillRect(0, 0, W, H); cx.globalCompositeOperation = 'source-over'; }
+  if (night > 0.02) { cx.fillStyle = `rgba(20,24,60,${0.25 * night})`; cx.fillRect(0, 0, W, H); }
+  for (const p of petals) { cx.save(); cx.translate(p.x, p.y); cx.rotate(p.r); cx.scale(p.s * Math.max(0.7, K), p.s * Math.max(0.7, K) * (0.5 + 0.5 * Math.abs(Math.sin(p.r)))); cx.globalAlpha = 0.85 * (1 - night * 0.6); cx.fillStyle = p.c; cx.beginPath(); cx.ellipse(0, 0, 6, 3.6, 0, 0, 7); cx.fill(); cx.restore(); } cx.globalAlpha = 1;
+  // the flower bed: a cross-section of soil so the roots show
+  if (soilTex) cx.drawImage(soilTex, 0, H - SOIL, W, soilTex.height / DPR);
+  for (const f of flowers) drawFlower(f, time, night);
+  for (const b of bees) drawBee(b, time);
+  for (const s of sparks) { cx.globalAlpha = Math.max(0, s.life); cx.fillStyle = s.c; cx.beginPath(); cx.arc(s.x, s.y, 3 * Math.max(0.7, K), 0, 7); cx.fill(); } cx.globalAlpha = 1;
+  if (night > 0.05) { cx.globalCompositeOperation = 'lighter'; for (const q of flies) { const a = night * (0.4 + 0.6 * Math.max(0, Math.sin(time * q.d + q.p))); const g = cx.createRadialGradient(q.x, q.y, 0, q.x, q.y, q.r * 7); g.addColorStop(0, `rgba(230,255,140,${a})`); g.addColorStop(1, 'rgba(230,255,140,0)'); cx.fillStyle = g; cx.beginPath(); cx.arc(q.x, q.y, q.r * 7, 0, 7); cx.fill(); } cx.globalCompositeOperation = 'source-over'; }
+  const vg = cx.createRadialGradient(W / 2, H * 0.45, H * 0.4, W / 2, H * 0.5, Math.max(W, H) * 0.8); vg.addColorStop(0, 'rgba(0,0,0,0)'); vg.addColorStop(1, `rgba(10,20,5,${0.32 + night * 0.25})`); cx.fillStyle = vg; cx.fillRect(0, 0, W, H);
+}
+function frame(now) { const dt = Math.min(0.05, (now - last) / 1000); last = now; update(dt); draw(now / 1000); requestAnimationFrame(frame); }
+
+/* ---------- start screen, settings ---------- */
+function gardenCards() {
+  const box = $('gardens'); box.innerHTML = '';
+  GARDENS.forEach(g => { const b = document.createElement('button'); b.className = 'gd'; b.style.backgroundImage = `url(art/${g.id}.webp)`; b.setAttribute('aria-current', String(cfg.garden === g.id));
+    b.innerHTML = `<em>${g.lv}</em><span><b>${g.name}</b><small>${g.topic}</small></span>`; b.onclick = () => { cfg.garden = g.id; store.set('garden', g.id); [...box.children].forEach(x => x.setAttribute('aria-current', String(x === b))); if ($('start').classList.contains('ready')) startGarden(g.id); }; box.appendChild(b); });
+}
+function opts(id, list, key) { const box = $(id); box.innerHTML = ''; list.forEach(([val, label]) => { const b = document.createElement('button'); b.className = 'opt'; b.textContent = label; b.setAttribute('aria-pressed', cfg[key] === val); b.onclick = () => { cfg[key] = val; store.set(key, val); [...box.children].forEach(x => x.setAttribute('aria-pressed', x === b)); }; box.appendChild(b); }); }
+$('btnGear').onclick = () => { opts('optN', [[4, '4'], [6, '6'], [8, '8']], 'n'); opts('optJa', [['on', 'あり'], ['off', 'なし']], 'ja'); opts('optVoice', [['on', '🔊 On'], ['off', '🔇 Off']], 'voice'); opts('optMusic', [['on', '🎶 On'], ['off', '🔇 Off']], 'music'); $('set').classList.remove('hide'); };
+$('btnSetOk').onclick = () => $('set').classList.add('hide');
+$('btnHear').onclick = () => { audio(); const it = items[idx]; if (phase === 'spot' || phase === 'fix') plaque(it.h, it.j, 6000); else if (phase === 'intro') speak(G.fact, 0.9); };
+$('btnStart').onclick = () => startGarden(cfg.garden);
+$('btnAgain').onclick = () => startGarden(G.id);
+$('btnGardens').onclick = () => { $('end').classList.add('hide'); gardenCards(); $('start').classList.remove('hide'); };
+addEventListener('resize', layout); layout(); gardenCards(); requestAnimationFrame(frame);
+{ const LBL = ['Watering the flower beds…', 'Waking up the bees… 🐝', 'Opening the tulips… 🌷', 'Planting the seeds… 🌱', 'Almost ready! 🌸'];
+  vPreload(allLines(), [...GARDENS.map(g => 'art/' + g.id + '.webp'), 'art/dusk.webp', 'art/bouquet.webp'], (n, t) => { const p = Math.round(100 * n / t); $('loadBar').style.width = p + '%'; $('loadRide').style.left = p + '%'; $('loadLbl').textContent = LBL[Math.min(LBL.length - 1, Math.floor(n / t * LBL.length))]; })
+    .then(() => $('start').classList.add('ready')); setTimeout(() => $('start').classList.add('ready'), 20000); }
+window.__fp = { async missing() { await vindex(); return allLines().filter(t => !VIDX.lines[vkey(t)]); }, get phase() { return phase; }, get item() { return items[idx]; }, startGarden, lines: allLines,
+  spot() { const it = items[idx]; $('words').querySelector(`[data-pos="${it.spot}"]`).click(); }, seed() { const it = items[idx]; [...document.querySelectorAll('#seeds .seed')].find(b => b.textContent.replace('🌱', '').trim() === (it.fix || '✂️ take it out')).click(); },
+  sim(s) { for (let i = 0; i < s * 30; i++) update(1 / 30); }, finale };
+}
+</script>
+</body>
+</html>
