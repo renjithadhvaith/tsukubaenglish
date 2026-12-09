@@ -58,3 +58,9 @@ Every item the class made must stay visible. In the Ocean Chain, links once cove
 - **Running characters need a real run cycle** (6–8 frames on one ground line, checked frame by frame), not one still picture sliding along.
 - **Props appear only when they are used** (Monkey Escape's vine shows only while swinging).
 - **Plants follow nature:** a plum flowers on a bare twig (no leaves yet); sunflower seeds sit on the golden angle.
+
+## Added 10 Dec 2026
+- **Every elementary question has a picture, and it is a clue, never the answer** (🐜 for "How many legs does an insect have?", ✈️ for "This person flies a plane."). No stand-in banana; no picture looked up from the answer word.
+- **Counters go in the corner badge**, never over a character (Banana Shields).
+- **Colours are paint pots / splashes, not round blobs** (a blob looks like the circle shape).
+- **Pictures big enough to see**: question pictures ≈ 4.4 rem or more; tap to enlarge works everywhere (`lib/picZoom.ts`); 🎛️ Knobs → 🖼️ Pictures for Big / Bigger.
