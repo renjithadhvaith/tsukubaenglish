@@ -488,14 +488,19 @@ function drawBoard(b, t) {
   cx.fillStyle = 'rgba(30,15,5,.35)'; cx.beginPath(); cx.ellipse(BOARD.x + BOARD.w / 2, BOARD.y + BOARD.h + 14, BOARD.w * 0.52, 16, 0, 0, 7); cx.fill();
   spr(clayRect(BOARD.w + 28, BOARD.h + 28, '#7a5a44', 11, b, 26), BOARD.x - 14, BOARD.y - 14, BOARD.w + 28, BOARD.h + 28);
   spr(clayRect(BOARD.w, BOARD.h, '#eadcc0', 12, b, 22), BOARD.x, BOARD.y, BOARD.w, BOARD.h);
+}
+/* empty slots: outlines in the colour they want (paint by number). Drawn ON TOP of the clay already placed, so a slot that
+   sits on another shape (the robot's eyes on its head) still shows; a light halo keeps the dashes readable on any colour. */
+function drawSlots(b, t) {
   if (!P || phase === 'free' || phase === 'given') return;
-  // empty slots: pressed outlines in the colour they want (paint by number)
   P.slots.forEach((s, i) => {
     if (filled(i)) return;
     const glow = hintT > 0 && s.k === hintK, pulse = cfg.mode === 'listen' ? 0 : 0.5 + 0.5 * Math.sin(t * 3 + i);
     cx.save(); cx.translate(bx(s), by(s)); cx.rotate(s.r); cx.translate(-s.w / 2, -s.h / 2);
     const path = shapePath(s.k, s.w, s.h, i + 1, b, 0);
     cx.fillStyle = cfg.mode === 'listen' ? 'rgba(120,90,60,.12)' : rgb(hex(COL[s.c]), 0.16 + pulse * 0.08); cx.fill(path);
+    const onClay = P.slots.some((o, j) => j < i && filled(j) && Math.abs(bx(o) - bx(s)) < (o.w + s.w) / 2 && Math.abs(by(o) - by(s)) < (o.h + s.h) / 2);
+    if (onClay) { cx.fillStyle = 'rgba(250,244,230,.55)'; cx.fill(path); cx.setLineDash([]); cx.lineWidth = 7; cx.strokeStyle = 'rgba(255,250,236,.85)'; cx.stroke(path); }
     cx.setLineDash([10, 8]); cx.lineWidth = glow ? 6 : 3.5; cx.strokeStyle = glow ? `rgba(255,210,90,${0.6 + 0.4 * Math.sin(t * 12)})` : cfg.mode === 'listen' ? 'rgba(90,60,40,.5)' : rgb(mix(hex(COL[s.c]), [60, 35, 20], 0.35), 0.8); cx.stroke(path); cx.setLineDash([]);
     cx.restore();
   });
@@ -559,7 +564,7 @@ function draw(t) {
   cx.globalCompositeOperation = 'soft-light'; cx.fillStyle = lamp; cx.fillRect(0, 0, W, H); cx.globalCompositeOperation = 'source-over';
   cx.setTransform(DPR * K, 0, 0, DPR * K, DPR * OX, DPR * OY);
   const b = Math.floor(t * 8) % 3;
-  drawBoard(b, t); drawPicture(b, t); drawPieces(b, t, true); drawCard(b, t); drawPress(b, t); drawPieces(b, t, false);
+  drawBoard(b, t); drawPicture(b, t); drawSlots(b, t); drawPieces(b, t, true); drawCard(b, t); drawPress(b, t); drawPieces(b, t, false);
   for (const c of crumbs) { cx.globalAlpha = Math.min(1, c.life * 2); spr(clayBall(4, c.col, 3, b), c.x - c.r, c.y - c.r, c.r * 2, c.r * 2); } cx.globalAlpha = 1;
   cx.setTransform(DPR, 0, 0, DPR, 0, 0);
   cx.globalCompositeOperation = 'saturation'; cx.globalAlpha = 0.18; cx.fillStyle = 'hsl(30,0%,50%)'; cx.fillRect(0, 0, W, H);
