@@ -16,6 +16,7 @@ import { esQuizFor } from '../data/esQuiz';
 import { lazyGame } from './lazyGame';
 import { makeBank, Gate } from './funzone';
 import './classics.css';
+import { CuteLoader } from '../components/CuteLoader';
 import { WordSnake } from './snake';
 
 const rnd = (n) => Math.floor(Math.random() * n);
@@ -53,56 +54,96 @@ function Pad({ onDir }) {
 export { snakeWords } from './snake';
 
 /* =====================================================================
-   🔁 Echo Chain (Simon)
+   🔁 Echo Chain (Simon) — 🐚 Echo Reef (10 Dec 2026)
+   Four clay sea friends (the Google Flow sprites from Clay Ocean Chain) on a real reef photo. Each one holds a word card.
+   The friends sing the chain; their word echoes in rings and bubbles. Then the class sings it back by tapping them.
+   Swimmers (turtle, dolphin) swim in mid-water; the crab and the octopus stand on the sand with a contact shadow.
    ===================================================================== */
-const PADC = ['#FF6B6B', '#4DABF7', '#51CF66', '#FCC419'];
+const PADC = ['#FF8A65', '#4DABF7', '#FF6B6B', '#FFA94D'];
 const GOAL = 8;
+const SEA = (import.meta as any).env?.BASE_URL || '/';
+const FRIENDS = [
+  { id: 'turtle', name: 'Kame the turtle', swim: true },
+  { id: 'crab', name: 'Kani the crab', swim: false },
+  { id: 'dolphin', name: 'Iruka the dolphin', swim: true },
+  { id: 'octopus', name: 'Tako the octopus', swim: false },
+];
+const seaImg = (id, mood) => `${SEA}oceanchain/art/${id}-${mood}.webp`;
+function useSeaArt() {
+  const [ready, setReady] = useState(false);
+  useEffect(() => {
+    let left = 0, live = true; const done = () => { if (--left <= 0 && live) setReady(true); };
+    const srcs = [`${SEA}oceanchain/art/reef.webp`, ...FRIENDS.flatMap(f => [seaImg(f.id, 'idle'), seaImg(f.id, 'happy')])];
+    left = srcs.length; srcs.forEach(src => { const im = new Image(); im.onload = im.onerror = done; im.src = src; });
+    const t = setTimeout(() => live && setReady(true), 6000);
+    return () => { live = false; clearTimeout(t); };
+  }, []);
+  return ready;
+}
 function EchoChain({ ctx }) {
   const items = useMemo(() => shuffle(uniqBy(ctx.pool.length >= 4 ? ctx.pool : ctx.all, i => i.w)).slice(0, 4), [ctx]);
-  const [seq, setSeq] = useState([]); const [pos, setPos] = useState(0); const [lit, setLit] = useState(-1);
+  const ready = useSeaArt();
+  const [seq, setSeq] = useState([]); const [pos, setPos] = useState(0); const [lit, setLit] = useState(-1); const [pulse, setPulse] = useState(0);
   const [phase, setPhase] = useState('ready'); const [hard, setHard] = useState(false); const [best, setBest] = useState(0); const [msg, setMsg] = useState('');
   const alive = useRef(true); useEffect(() => () => { alive.current = false; }, []);
+  const light = (i) => { setLit(i); setPulse(p => p + 1); };
   const play = async (s) => {
-    setPhase('show'); setMsg('👂 Listen and watch…');
-    await new Promise(r => setTimeout(r, 700));
+    setPhase('show'); setMsg('👂 Listen and watch… / よく聞いてね');
+    await new Promise(r => setTimeout(r, 800));
     for (const i of s) {
       if (!alive.current) return;
-      if (!hard) setLit(i); say(items[i].w, 0.9);
-      await new Promise(r => setTimeout(r, Math.max(650, 1050 - s.length * 40)));
-      setLit(-1); await new Promise(r => setTimeout(r, 220));
+      if (!hard) light(i); say(items[i].w, 0.9);
+      await new Promise(r => setTimeout(r, Math.max(700, 1100 - s.length * 40)));
+      setLit(-1); await new Promise(r => setTimeout(r, 240));
     }
-    if (alive.current) { setPhase('you'); setPos(0); setMsg('👆 Your turn! Tap them in the same order.'); }
+    if (alive.current) { setPhase('you'); setPos(0); setMsg('👆 Your turn! Sing it back: tap the friends in the same order.'); }
   };
   const start = () => { const s = [rnd(4)]; setSeq(s); setBest(0); play(s); };
   const tap = (i) => {
-    if (phase !== 'you') return; say(items[i].w, 1); setLit(i); setTimeout(() => setLit(l => (l === i ? -1 : l)), 250);
+    if (phase !== 'you') return; say(items[i].w, 1); light(i); setTimeout(() => setLit(l => (l === i ? -1 : l)), 420);
     if (i !== seq[pos]) {
       sfx.bad(); ctx.record(items[seq[pos]].w, false); setPhase('over');
-      setMsg('❌ It was “' + items[seq[pos]].w + '”. Your chain: ' + (seq.length - 1) + '.');
-      setTimeout(() => ctx.finish(Math.min(GOAL, seq.length - 1), GOAL, { title: '🔁 Echo Chain: ' + (seq.length - 1) + ' in a row' }), 1800);
+      setMsg('🫧 Oops! It was “' + items[seq[pos]].w + '”. Your chain: ' + (seq.length - 1) + '.');
+      setTimeout(() => ctx.finish(Math.min(GOAL, seq.length - 1), GOAL, { title: '🐚 Echo Reef: ' + (seq.length - 1) + ' in a row' }), 2000);
       return;
     }
     ctx.record(items[i].w, true);
     if (pos + 1 < seq.length) { setPos(pos + 1); return; }
     const n = seq.length; setBest(n); sfx.good();
-    if (n >= GOAL) { setPhase('over'); sfx.win(); setMsg('🏆 ' + GOAL + ' in a row! Amazing memory!'); setTimeout(() => ctx.finish(GOAL, GOAL, { title: '🔁 Echo Chain: ' + GOAL + ' in a row!' }), 1500); return; }
-    const s = [...seq, rnd(4)]; setSeq(s); setMsg('✅ ' + n + '! One more…'); setTimeout(() => play(s), 700);
+    if (n >= GOAL) { setPhase('win'); sfx.win(); setMsg('🏆 ' + GOAL + ' in a row! The whole reef is singing!'); setTimeout(() => ctx.finish(GOAL, GOAL, { title: '🐚 Echo Reef: ' + GOAL + ' in a row!' }), 2600); return; }
+    const s = [...seq, rnd(4)]; setSeq(s); setMsg('✨ ' + n + '! One more…'); setTimeout(() => play(s), 800);
   };
   if (items.length < 4) return <p className="u-msg">This game needs at least 4 words.</p>;
+  if (!ready) return <CuteLoader emoji="🐢" label="Waking up the sea friends…" ja="うみの なかまを おこしているよ…" />;
+  const chain = phase === 'ready' ? 0 : phase === 'you' ? pos : seq.length;
   return (
-    <div className="cl-wrap">
-      <div className="cl-hud"><span>Chain {phase === 'ready' ? 0 : seq.length}</span><span>Best {best}</span><span>Goal {GOAL}</span></div>
-      <div className="u-row"><button className={'u-chip' + (!hard ? ' on' : '')} disabled={phase === 'show' || phase === 'you'} onClick={() => setHard(false)}>👀 Lights + sound</button><button className={'u-chip' + (hard ? ' on' : '')} disabled={phase === 'show' || phase === 'you'} onClick={() => setHard(true)}>👂 Sound only (hard)</button></div>
-      <div className="cl-simon">
-        {items.map((it, i) => (
-          <button key={i} className={'cl-sp' + (lit === i ? ' lit' : '')} style={{ ['--pc']: PADC[i] }} onClick={() => tap(i)} disabled={phase !== 'you'} aria-label={it.w}>
-            <Pic p={it.p} w={it.w} /><b>{it.w}</b>
-          </button>
-        ))}
+    <div className="er-wrap">
+      <div className="er-top">
+        <div className="er-shells" aria-label={'Chain ' + best + ' of ' + GOAL}>
+          {Array.from({ length: GOAL }, (_, k) => <span key={k} className={k < best ? 'on' : ''}>🐚</span>)}
+        </div>
+        <div className="u-row er-modes"><button className={'u-chip' + (!hard ? ' on' : '')} disabled={phase === 'show' || phase === 'you'} onClick={() => setHard(false)}>👀 Lights + sound</button><button className={'u-chip' + (hard ? ' on' : '')} disabled={phase === 'show' || phase === 'you'} onClick={() => setHard(true)}>👂 Sound only (hard)</button></div>
       </div>
-      <p className="cl-msg" aria-live="polite">{msg || 'Words light up and speak. Repeat the chain! It gets longer each time.'}</p>
-      {phase === 'ready' && <button className="u-btn u-main" onClick={start}>▶ Start</button>}
-      <p className="u-small u-center">Remember the order of the words. <span lang="ja">聞いた順番に単語をタップしよう！だんだん長くなるよ。</span></p>
+      <div className={'er-scene' + (phase === 'win' ? ' party' : '') + (phase === 'you' ? ' yours' : '')} style={{ backgroundImage: `url(${SEA}oceanchain/art/reef.webp)` }}>
+        <div className="er-rays" />
+        {FRIENDS.map((f, i) => {
+          const on = lit === i || phase === 'win';
+          return (
+            <button key={f.id} className={'er-f ' + (f.swim ? 'swim' : 'sand') + (on ? ' lit' : '')} style={{ ['--pc']: PADC[i], ['--col']: i }}
+              onClick={() => tap(i)} disabled={phase !== 'you'} aria-label={items[i].w + ', ' + f.name}>
+              <span className="er-card"><Pic p={items[i].p} w={items[i].w} /><b>{items[i].w}</b></span>
+              <span className="er-body">
+                {!f.swim && <i className="er-shadow" />}
+                <img src={seaImg(f.id, on ? 'happy' : 'idle')} alt="" draggable={false} />
+                {on && <span className="er-echo" key={pulse}><i /><i /><i /><em /><em /><em /><em /></span>}
+              </span>
+            </button>
+          );
+        })}
+        {phase === 'ready' && <button className="u-btn u-main er-start" onClick={start}>▶ Start</button>}
+      </div>
+      <p className="cl-msg er-msg" aria-live="polite">{msg || 'The sea friends sing their words. Remember the order and sing it back! It gets longer each time.'}{phase === 'you' && <small> {chain} / {seq.length}</small>}</p>
+      <p className="u-small u-center">Remember the order of the words. <span lang="ja">聞いた順番に、うみの なかまを タップしよう！だんだん長くなるよ。</span></p>
     </div>
   );
 }

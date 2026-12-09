@@ -50,6 +50,19 @@ const PAL = [
   ['#22B573', '#9BE564'], ['#2F80ED', '#7DD3FC'], ['#9B51E0', '#F0ABFC'],
   ['#F2780C', '#FFD43B'], ['#E64980', '#FFA8C5'], ['#0CA678', '#96F2D7'],
 ];
+/* 🌷 10 Dec 2026: the snake visits a real Ibaraki garden for each word (the Google Flow photos from Ibaraki Flower Park).
+   The photo frames a clay lawn bed; the lawn keeps the letters easy to read. */
+const GARDENS = [
+  { id: 'nemophila', name: '💙 Nemophila Hills', pet: ['#8EC5F0', '#FFFFFF'] }, { id: 'tulip', name: '🌷 Tulip Fields', pet: ['#F05A5A', '#FFD34D', '#FF8FB1'] }, { id: 'sunflower', name: '🌻 Sunflower Field', pet: ['#FFD23F'] },
+  { id: 'rose', name: '🌹 Rose Garden', pet: ['#E8456B', '#F58FA8'] }, { id: 'plum', name: '🌸 Plum Garden', pet: ['#FFC2D4', '#FFFFFF'] }, { id: 'kochia', name: '❤️ Kochia Hills', pet: ['#FF7FB6', '#FFFFFF'] },
+];
+const GIMG = {};
+const gardenImg = (i, onload) => {
+  const gd = GARDENS[i % GARDENS.length]; if (typeof Image === 'undefined') return null;
+  if (!GIMG[gd.id]) { const im = new Image(); im.decoding = 'async'; im.src = ((import.meta as any).env?.BASE_URL || '/') + 'flowerpark/art/' + gd.id + '.webp'; GIMG[gd.id] = im; }
+  const im = GIMG[gd.id]; if (onload && !im.complete) im.addEventListener('load', onload, { once: true });
+  return im;
+};
 const CONF = ['#FF6B6B', '#FFD43B', '#51CF66', '#4DABF7', '#CC5DE8', '#FF922B'];
 
 /* colour helpers */
@@ -202,7 +215,7 @@ export function WordSnake({ ctx }) {
   const layout = () => {
     const g = G.current; const box = boxRef.current; const cv = cvRef.current; if (!box || !cv) return;
     const W = Math.floor(box.clientWidth), H = Math.floor(box.clientHeight); if (W < 40 || H < 40) return;
-    const minor = SQUARES[R.current.cfg.board] || 11; const pad = 6;
+    const minor = SQUARES[R.current.cfg.board] || 11; const pad = Math.round(clamp(Math.min(W, H) * 0.085, 14, 64)); /* a frame of real garden photo around the lawn */
     let S = Math.min(W - pad * 2, H - pad * 2) / minor;
     let cols = Math.max(minor, Math.floor((W - pad * 2) / S)), rows = Math.max(minor, Math.floor((H - pad * 2) / S));
     cols = Math.min(cols, Math.round(minor * 2.4)); rows = Math.min(rows, Math.round(minor * 2.4));
@@ -211,7 +224,7 @@ export function WordSnake({ ctx }) {
     const changed = cols !== g.cols || rows !== g.rows;
     Object.assign(g, { W, H, cell: S, cols, rows, dpr, ox: (W - cols * S) / 2, oy: (H - rows * S) / 2 });
     cv.width = Math.round(W * dpr); cv.height = Math.round(H * dpr); cv.style.width = W + 'px'; cv.style.height = H + 'px';
-    g.bg = buildBg(g);
+    g.bg = buildBg(g, () => { G.current.bg = buildBg(G.current); });
     if (changed && R.current.item && !R.current.done) {
       const wasRun = g.run; g.run = false; setRun(false); g.resetAt = 0;
       F.current.layoutSnake(Math.max(3, g.got + 1)); F.current.placeFood();
@@ -223,6 +236,7 @@ export function WordSnake({ ctx }) {
   /* new word: fresh snake, food, voice */
   useEffect(() => {
     const g = G.current; g.word = word; g.got = 0; setGot(0); g.food = []; g.run = false; g.resetAt = 0; g.pal = wi % PAL.length;
+    g.garden = wi % GARDENS.length; g.gardenAt = performance.now(); gardenImg(g.garden + 1); if (g.cols) g.bg = buildBg(g, () => { if (G.current.garden === g.garden) G.current.bg = buildBg(G.current); });
     if (!item) return;
     if (g.cols) { layoutSnake(3); placeFood(); }
     say(item.w);
@@ -361,18 +375,38 @@ export function WordSnake({ ctx }) {
    Drawing
    ===================================================================== */
 function seeded(seed) { let s = seed % 2147483647; if (s <= 0) s += 2147483646; return () => (s = (s * 16807) % 2147483647) / 2147483647; }
-function buildBg(g) {
+function buildBg(g, onload) {
   const c = document.createElement('canvas'); c.width = Math.round(g.W * g.dpr); c.height = Math.round(g.H * g.dpr);
   const x = c.getContext('2d'); if (!x) return c; x.scale(g.dpr, g.dpr);
-  const S = g.cell;
-  let gr = x.createLinearGradient(0, 0, 0, g.H); gr.addColorStop(0, '#6CC26A'); gr.addColorStop(1, '#4E9F55');
-  x.fillStyle = gr; x.fillRect(0, 0, g.W, g.H);
+  const S = g.cell; const BW = g.cols * S, BH = g.rows * S;
+  /* the real garden photo, covering the whole box */
+  const im = gardenImg(g.garden || 0, onload);
+  let gr = x.createLinearGradient(0, 0, 0, g.H); gr.addColorStop(0, '#6CC26A'); gr.addColorStop(1, '#4E9F55'); x.fillStyle = gr; x.fillRect(0, 0, g.W, g.H);
+  if (im && im.complete && im.naturalWidth) {
+    const k = Math.max(g.W / im.naturalWidth, g.H / im.naturalHeight); const w = im.naturalWidth * k, h = im.naturalHeight * k;
+    x.drawImage(im, (g.W - w) / 2, (g.H - h) / 2, w, h);
+    x.fillStyle = 'rgba(20,40,20,0.12)'; x.fillRect(0, 0, g.W, g.H);
+  }
+  /* the clay lawn bed: a soft shadow, a rounded clay rim, then the squares */
+  x.save(); x.shadowColor = 'rgba(20,40,10,0.45)'; x.shadowBlur = S * 0.6; x.shadowOffsetY = S * 0.18;
+  rr(0, x, g.ox - S * 0.12, g.oy - S * 0.12, BW + S * 0.24, BH + S * 0.24, S * 0.42); x.fillStyle = '#E9DCC0'; x.fill(); x.restore();
+  rr(0, x, g.ox - S * 0.12, g.oy - S * 0.12, BW + S * 0.24, BH + S * 0.24, S * 0.42);
+  gr = x.createLinearGradient(0, g.oy, 0, g.oy + BH); gr.addColorStop(0, '#F6ECD6'); gr.addColorStop(1, '#D9C7A2'); x.fillStyle = gr; x.fill();
+  x.lineWidth = Math.max(1.5, S * 0.05); x.strokeStyle = 'rgba(120,90,50,0.35)'; x.stroke();
+  rr(0, x, g.ox, g.oy, BW, BH, S * 0.3); x.fillStyle = '#5DAF55'; x.fill();
   for (let yy = 0; yy < g.rows; yy++) for (let xx = 0; xx < g.cols; xx++) {
     const px = g.ox + xx * S, py = g.oy + yy * S; const a = (xx + yy) % 2 === 0;
     rr(0, x, px + 1, py + 1, S - 2, S - 2, S * 0.2);
     const tg = x.createLinearGradient(px, py, px, py + S); tg.addColorStop(0, a ? '#C6F3A8' : '#B2EA92'); tg.addColorStop(1, a ? '#B4EA94' : '#9FDF7E');
     x.fillStyle = tg; x.fill();
   }
+  /* little clay flowers on the rim, in the colours of this garden */
+  { const pet = GARDENS[(g.garden || 0) % GARDENS.length].pet; const step = S * 1.6; const r0 = S * 0.15; let k = 0;
+    const bloom = (fx, fy) => { const pc = pet[k++ % pet.length]; for (let q = 0; q < 5; q++) { const a = q * 1.2566 + k; x.beginPath(); x.arc(fx + Math.cos(a) * r0, fy + Math.sin(a) * r0, r0 * 0.9, 0, 6.283); x.fillStyle = pc; x.fill(); x.lineWidth = 0.8; x.strokeStyle = 'rgba(0,0,0,0.12)'; x.stroke(); } x.beginPath(); x.arc(fx, fy, r0 * 0.6, 0, 6.283); x.fillStyle = '#F2B51F'; x.fill(); };
+    for (let fx = g.ox + S * 0.4; fx < g.ox + BW - S * 0.2; fx += step) { bloom(fx, g.oy - S * 0.06); bloom(fx + step / 2, g.oy + BH + S * 0.06); }
+    for (let fy = g.oy + S * 0.9; fy < g.oy + BH - S * 0.4; fy += step) { bloom(g.ox - S * 0.06, fy); bloom(g.ox + BW + S * 0.06, fy + step / 2); } }
+  /* inner shade along the rim so the lawn sits inside the bed */
+  x.save(); rr(0, x, g.ox, g.oy, BW, BH, S * 0.3); x.clip(); x.lineWidth = S * 0.35; x.strokeStyle = 'rgba(40,80,30,0.18)'; rr(0, x, g.ox - S * 0.1, g.oy - S * 0.1, BW + S * 0.2, BH + S * 0.2, S * 0.36); x.stroke(); x.restore();
   /* little flowers and grass */
   const R = seeded(g.cols * 131 + g.rows * 17 + 7); const pet = ['#FFFFFF', '#FFC9DE', '#FFF3BF', '#D0EBFF'];
   for (let yy = 0; yy < g.rows; yy++) for (let xx = 0; xx < g.cols; xx++) {
@@ -546,6 +580,12 @@ function draw(g, cv, now, dt, cfg, done) {
   }
   x.globalAlpha = 1;
   /* 🎉 the finished word, big */
+  if (g.gardenAt && now - g.gardenAt < 3200) {
+    const t = (now - g.gardenAt) / 3200; const al = t < 0.1 ? t / 0.1 : t > 0.8 ? (1 - t) / 0.2 : 1; const nm = GARDENS[(g.garden || 0) % GARDENS.length].name;
+    const fs = clamp(S * 0.42, 12, 22); x.font = '700 ' + fs + 'px ' + g.font; x.textAlign = 'left'; x.textBaseline = 'middle';
+    const tw = x.measureText(nm).width; x.globalAlpha = al * 0.95; rr(0, x, g.ox + S * 0.25, g.oy + S * 0.25, tw + fs * 1.2, fs * 1.7, fs * 0.85); x.fillStyle = 'rgba(255,250,240,0.92)'; x.fill();
+    x.fillStyle = '#2f4a22'; x.fillText(nm, g.ox + S * 0.25 + fs * 0.6, g.oy + S * 0.25 + fs * 0.88); x.globalAlpha = 1;
+  }
   if (g.banner && now - g.bannerAt < 1500) {
     const t = (now - g.bannerAt) / 1500; const sc = t < 0.2 ? easeBack(t / 0.2) : 1; const fs = Math.min(g.W / (g.banner.length * 0.75 + 1.5), S * 2.2) * sc;
     x.globalAlpha = 1 - Math.max(0, (t - 0.8) / 0.2); x.font = '700 ' + Math.round(fs) + 'px ' + g.font; x.textAlign = 'center'; x.textBaseline = 'middle';

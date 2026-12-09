@@ -170,4 +170,10 @@ describe('phase 10: Clay Ocean Chain (G6) + Clay Clock Tower Day (G4)', () => {
     for (const real of ['I can {} baseball.', 'I can {speaking} English.', 'It is from {myself}.']) expect(fp).toContain(real); // from the class reports
     expect(fp).toContain('window.__fp');
   });
+  it('10 Dec: Echo Reef uses the clay sea friends; Word Snake visits the real gardens', () => {
+    const cl = readFileSync(resolve(__dirname, 'classics.tsx'), 'utf8'); const sn = readFileSync(resolve(__dirname, 'snake.tsx'), 'utf8');
+    for (const f of ['turtle', 'crab', 'dolphin', 'octopus']) for (const m of ['idle', 'happy']) { expect(cl).toContain(`id: '${f}'`); expect(existsSync(pub(`/oceanchain/art/${f}-${m}.webp`)), f + m).toBe(true); }
+    expect(existsSync(pub('/oceanchain/art/reef.webp'))).toBe(true);
+    for (const g of ['nemophila', 'tulip', 'sunflower', 'rose', 'plum', 'kochia']) { expect(sn).toContain(`id: '${g}'`); expect(existsSync(pub(`/flowerpark/art/${g}.webp`)), g).toBe(true); }
+  });
 });

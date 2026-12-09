@@ -72,3 +72,51 @@ html.ua-jhs .cl-sp b{ font-size:1.3rem; }
 .cl-gwrap > .fz-gate{ inset:.2rem .3rem auto .3rem; max-width:560px; margin:0 auto; }
 .cl-gwrap.asking .cl-2048{ opacity:.25; pointer-events:none; }
 .cl-qmode{ align-items:center; gap:.3rem; }
+
+/* 🐚 Echo Reef (10 Dec 2026): Echo Chain on a real reef photo with the clay sea friends */
+.er-wrap{ display:flex; flex-direction:column; align-items:center; gap:.5rem; width:100%; }
+.er-top{ display:flex; flex-wrap:wrap; gap:.4rem 1rem; align-items:center; justify-content:center; }
+.er-shells{ display:flex; gap:.15rem; font-size:1.35rem; }
+.er-shells span{ filter:grayscale(1) opacity(.35); transition:filter .3s, transform .3s; }
+.er-shells span.on{ filter:none; transform:scale(1.15); }
+.er-scene{ position:relative; width:min(96vw,60rem); aspect-ratio:16/9; border-radius:26px; overflow:hidden; background:#0b5d80 center/cover; box-shadow:0 8px 0 rgba(10,50,70,.35), 0 18px 30px rgba(0,30,50,.25); display:grid; grid-template-columns:repeat(4,1fr); }
+@media (max-width:620px){ .er-scene{ aspect-ratio:4/3; } }
+@media (max-width:480px){ .er-scene{ aspect-ratio:1/1.05; } }
+.er-rays{ position:absolute; inset:0; pointer-events:none; background:repeating-linear-gradient(100deg,rgba(255,255,255,0) 0 7%,rgba(255,255,255,.07) 8% 10%,rgba(255,255,255,0) 11% 18%); mix-blend-mode:screen; animation:erRays 9s ease-in-out infinite alternate; }
+@keyframes erRays{ to{ transform:translateX(6%); } }
+.er-f{ position:relative; border:0!important; background:none!important; padding:0!important; box-shadow:none!important; min-width:0; height:100%; display:flex; flex-direction:column; align-items:center; cursor:pointer; color:#1c2a3a!important; }
+.er-f:disabled{ cursor:default; opacity:1!important; }
+.er-f:focus-visible{ outline:4px solid #ffe066; outline-offset:-6px; border-radius:20px; }
+/* swimmers: high in the water, card below. sand friends: on the sand at the bottom, card above. */
+.er-f.swim{ justify-content:flex-start; padding-top:6%!important; }
+.er-f.sand{ justify-content:flex-end; padding-bottom:4%!important; }
+.er-f.swim .er-body{ order:1; } .er-f.swim .er-card{ order:2; margin-top:4%; }
+.er-f.sand .er-card{ margin-bottom:4%; }
+.er-body{ position:relative; width:92%; height:34%; display:flex; align-items:flex-end; justify-content:center; }
+.er-f.swim .er-body{ height:36%; align-items:center; animation:erSwim 3.4s ease-in-out infinite; animation-delay:calc(var(--col) * -.9s); }
+@keyframes erSwim{ 50%{ transform:translateY(-7%) rotate(-2deg); } }
+.er-body img{ max-width:100%; max-height:100%; object-fit:contain; pointer-events:none; user-select:none; filter:drop-shadow(0 4px 2px rgba(0,30,50,.25)); transition:transform .18s; position:relative; z-index:1; }
+.er-f.sand .er-body img{ object-position:bottom; }
+.er-shadow{ position:absolute; left:18%; right:18%; bottom:-3%; height:12%; border-radius:50%; background:radial-gradient(rgba(40,50,40,.38),rgba(40,50,40,0) 70%); }
+.er-f.lit .er-body img{ animation:erHop .42s ease-out; }
+@keyframes erHop{ 40%{ transform:translateY(-14%) scale(1.08,.95); } 100%{ transform:none; } }
+.er-card{ display:flex; flex-direction:column; align-items:center; gap:.1rem; min-width:72%; max-width:94%; padding:.35rem .45rem .45rem; border-radius:18px 20px 16px 19px; background:#fffaf0; box-shadow:inset -3px -4px 0 rgba(90,70,40,.14), inset 3px 3px 0 rgba(255,255,255,.8), 0 5px 0 color-mix(in srgb,var(--pc) 70%,#333), 0 10px 16px rgba(0,30,50,.25); transition:transform .15s, box-shadow .2s; }
+.er-card .u-pic{ font-size:clamp(1.5rem,4.2vw,2.6rem); line-height:1; }
+.er-card b{ font-family:var(--u-display); font-size:clamp(.85rem,2.3vw,1.3rem); line-height:1.1; overflow-wrap:anywhere; text-align:center; }
+.er-f.lit .er-card{ transform:scale(1.1); background:color-mix(in srgb,var(--pc) 28%,#fff); box-shadow:0 0 0 4px #fff, 0 0 24px 8px var(--pc), 0 5px 0 color-mix(in srgb,var(--pc) 70%,#333); }
+.er-scene.yours .er-f:not(:disabled):hover .er-card{ transform:translateY(-3px); }
+.er-scene.yours .er-f:active .er-card{ transform:translateY(3px); }
+/* the echo: rings spreading out, bubbles rising */
+.er-echo{ position:absolute; inset:0; pointer-events:none; }
+.er-echo i{ position:absolute; left:50%; top:50%; width:60%; aspect-ratio:1; margin:-30% 0 0 -30%; border-radius:50%; border:3px solid color-mix(in srgb,var(--pc) 60%,#fff); opacity:0; animation:erRing 1s ease-out forwards; }
+.er-echo i:nth-child(2){ animation-delay:.18s; } .er-echo i:nth-child(3){ animation-delay:.36s; }
+@keyframes erRing{ 0%{ transform:scale(.4); opacity:.9; } 100%{ transform:scale(2.1); opacity:0; } }
+.er-echo em{ position:absolute; bottom:40%; width:9px; height:9px; border-radius:50%; background:radial-gradient(circle at 35% 30%,#fff,rgba(255,255,255,.25) 60%,rgba(255,255,255,.05)); border:1px solid rgba(255,255,255,.7); animation:erBub 1.3s ease-in forwards; }
+.er-echo em:nth-of-type(1){ left:30%; } .er-echo em:nth-of-type(2){ left:48%; width:13px; height:13px; animation-delay:.12s; } .er-echo em:nth-of-type(3){ left:62%; animation-delay:.25s; } .er-echo em:nth-of-type(4){ left:40%; width:6px; height:6px; animation-delay:.4s; }
+@keyframes erBub{ 0%{ transform:translateY(0); opacity:1; } 100%{ transform:translate(6px,-160%); opacity:0; } }
+.er-start{ position:absolute!important; left:50%; top:50%; transform:translate(-50%,-50%); z-index:3; font-size:1.4rem!important; padding:.8rem 2rem!important; }
+.er-scene.party .er-body{ animation:erParty .7s ease-in-out infinite alternate; }
+@keyframes erParty{ to{ transform:translateY(-8%) rotate(4deg); } }
+.er-msg small{ opacity:.7; font-weight:700; }
+@media (prefers-reduced-motion:reduce){ .er-rays,.er-body,.er-echo i,.er-echo em,.er-f.lit .er-body img{ animation:none!important; } }
+html.ua-jhs .er-card .u-pic{ font-size:.7rem; opacity:.8; }
