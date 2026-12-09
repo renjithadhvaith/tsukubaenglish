@@ -404,7 +404,7 @@ export function WelcomeGate({ onEnter }: { onEnter: () => void }) {
                   className={'wg-emoji' + (it ? ' is-gone' : '')}
                   aria-hidden="true"
                 >
-                  {set.e}
+                  {set.img ? <img src={set.img} alt="" style={{ width: '1em', height: '1em', objectFit: 'contain' }} /> : set.e}
                 </span>
                 <span className={'wg-pics' + (still ? ' is-still' : '')} aria-hidden="true">
                   {reel.length > 0 && (

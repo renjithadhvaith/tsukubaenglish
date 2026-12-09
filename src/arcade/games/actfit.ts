@@ -5,6 +5,8 @@
 
 export type Fit = { min: number; max?: number; why: string };
 export const ACT_FIT: Record<string, Fit> = {
+  claydiner: { min: 5, max: 6, why: 'NH Elementary 5 Unit 6 At a restaurant: “What would you like?” “I’d like …” “How much is it?”' },
+  memalbum: { min: 6, max: 7, why: 'NH Elementary 6 Unit 7 My Best Memory: “What’s your best memory?” past tense, “It was …”' },
   shapes: { min: 3, max: 4, why: 'Let’s Try 1 Unit 7: shapes, colours, “___, please.”, “How many?”, “This is for you.”' },
   reveal: { min: 3, why: 'Ask the unit question; works with any picture words.' },
   spectrum: { min: 3, why: 'Like / can / how often: one true answer each.' },
@@ -53,7 +55,8 @@ const RULES: [RegExp, string[]][] = [
   [/\bhave you ever\b|\bhave (been|lived|known|had|finished|seen)\b|\bhow long have\b/i, ['fsw', 'hotseat', 'spyfall']],
   [/\b(?:[a-z]+one|thing|person|people|[a-z]+s?) (?:who|which) (?:is|are|can|has|have|lives|plays|was|made|changed)\b|\b(?:something|someone|a [a-z]+) that [a-z]+s\b/, ['dreamfriend', 'zoom', 'spyfall']],
   [/\b(should|have to|has to|must)\b/i, ['hotline', 'opinion', 'island']],
-  [/\bwould like\b|\bi'd like\b|what do you want\?/i, ['orderup', 'feud']],
+  [/\bwould like\b|\bi'd like\b|what do you want\?|how much is it/i, ['claydiner', 'orderup', 'feud']],
+  [/best memory|\bwe went to\b/i, ['memalbum', 'hotseat', 'fortunately']],
   [/\b(went|ate|saw|enjoyed|played|watched|visited)\b|\bdid you\b|\b(was|were) [a-z]+ing\b/i, ['alibi', 'fortunately', 'hotseat']],
   [/\bwhere is (the|my|your)\b|\b(under|on|by) the (desk|bed|table|box|chair|sofa|tree)\b/i, ['mewo', 'spotdiff']],
   [/\bthere (is|are)\b/i, ['spotdiff', 'escape']],

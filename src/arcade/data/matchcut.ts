@@ -3,7 +3,7 @@
    Wikimedia (no copies in the repo). b = the object's box inside the photo [left, top, width, height] as 0–1, found
    automatically, so every frame can line the object up in the same place. ar = photo width / height. d = date. */
 export type MCItem = { f: string; ar: number; b: [number, number, number, number]; d: string };
-export type MCSet = { w: string; ja: string; e: string; items: MCItem[] };
+export type MCSet = { w: string; ja: string; e: string; img?: string; items: MCItem[] }; /* img: our own clay picture when the emoji is wrong (🫗 is a glass, not a jug) */
 const I = (f: string, ar: number, b: [number, number, number, number], d: string): MCItem => ({ f, ar, b, d });
 
 export const MATCH_SETS: MCSet[] = [
@@ -202,7 +202,7 @@ export const MATCH_SETS: MCSet[] = [
     I("Mummy Mask MET 19.2.6 04.jpg", 0.71, [0.1, 0.029, 0.832, 0.903], "A.D. 60–70 (Egypt)"),
     I("Mummy Mask MET EG71.jpg", 0.71, [0.204, 0.107, 0.612, 0.805], "A.D. 60–70 (Egypt)"),
   ] },
-  { w: 'jug', ja: 'みずさし', e: '🫗', items: [
+  { w: 'jug', ja: 'みずさし', e: '🫗', img: '/vocab/obj-jug.svg', items: [
     I("Jug MET sf30-115-15s1.jpg", 0.71, [0, 0.048, 0.996, 0.881], "600s"),
     I("Jug MET Cop0156s2.jpg", 0.71, [0, 0.088, 0.836, 0.9], "4th–7th century"),
     I("Jug MET Cop0161s1.jpg", 0.56, [0, 0.058, 0.84, 0.911], "4th–7th century"),

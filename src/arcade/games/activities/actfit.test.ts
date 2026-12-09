@@ -24,6 +24,7 @@ describe('Activities grade fit', () => {
   it('picks follow the unit grammar', () => {
     expect(recommendActs(6, 'I went to the zoo.\nI ate ice cream.')[0]).toBe('alibi');
     expect(recommendActs(5, 'Where is the cat?\nIt is on the desk.')).toContain('mewo');
-    expect(recommendActs(5, 'What would you like?\nI would like curry.')[0]).toBe('orderup');
+    expect(recommendActs(5, 'What would you like?\nI would like curry.')[0]).toBe('claydiner'); // 9 Dec 2026: the Clay Diner is the G5 restaurant pick; orderup follows
+    expect(recommendActs(5, 'What would you like?\nI would like curry.')).toContain('orderup');
   });
 });

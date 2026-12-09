@@ -1859,3 +1859,28 @@ Google Flow project "Dec 09 - 12:44" (renbol2025; Nano Banana 3 for the first 21
 - Image check: every picture the app references exists; the only “missing” ones are optional art slots with drawn
   fallbacks (arena background, Planet 360 panorama, Clay Kitchen painted backdrop).
 - Tests: `phase9.test.ts` (+ shapes registered for Grade 3–4, pass expiry). All 89 game/lib test files pass.
+
+## 9 Dec 2026 (evening): Grade 5 Clay Diner + Grade 6 Memory Album, real photos + clay characters; friend pass live; jug
+- **Shape Workshop:** empty outlines are now drawn on top of the clay already placed (the robot's eyes, mouth and heart
+  were hidden under its head), with a light halo so the dashes read on any colour.
+- **🍜 The Clay Diner** (`public/claydiner`, G5, NH Elementary 5 Unit 6 At a restaurant): a real ramen-shop photo (Flow,
+  16:9) with a clay tanuki chef behind the counter and clay customers (rabbit Momo, fox Kota, Grandma Pan) walking in.
+  The order shows in a bubble → the class says “I’d like … and …, please.” → tap the dishes (they fly to the counter) →
+  “How much is it?” choose the total → coins, “It’s delicious!”. ⚙️ listening mode (the customer speaks, no bubble),
+  🧾 My order (1,000-yen lunch). Own music: a café bossa (marimba, bass, brushes). Clay food: 11 dishes from one Flow
+  green-screen sheet (salad dropped: it keyed out with the green).
+- **📒 My Best Memory Album** (`public/memalbum`, G6, NH Elementary 6 Unit 7): six real photos (classroom with cherry
+  blossoms, Kiyomizu-dera in autumn, sports day, lake camp, school gym stage, aquarium tunnel) and a clay boy, Sota
+  (wave / jump / point). Three questions per page; clay stickers (15, one Flow sheet) fly onto a scrapbook page that
+  writes itself into a speech; after 2/3/5 pages the album shows every page and 🎤 reads the whole speech with
+  highlighting. ⚙️ listening mode (Sota talks). Own music: a gentle 6/8 graduation piano.
+- Flow captures: the browser pane is at zoom 1.4 × DPR 2 = **2.8 screen pixels per CSS pixel**; draw the `=s0` image in
+  an overlay at 800/2.8 CSS px per tile and take 800-px zoom screenshots (measured with a gradient probe). Earlier
+  captures that assumed 2.5 lost edges.
+- Hub: `shapeact.tsx` (ClayFrame iframe + ⛶), meta/actfit/help/GUIDES/EXTRA for `claydiner` and `memalbum`; guide pictures
+  are crops of the games (`clayart/howto/claydiner-*.webp`, `memalbum-*.webp`). Voices: 150 Kokoro lines
+  (`scripts/voice-claywork56.ts`, packs `clay56-*.mp3`; all orders, every price, every album line).
+- **🎟️ Friend pass:** `drizzle/migrations/0011_friend_pass.sql` applied to Supabase project evtzpttsqccfazdgwyhu
+  (the app's database), so the Teacher panel can make passes now. The long SQL prompt no longer runs off the card.
+- **Jug:** 🫗 is a pouring glass. The home page word card now shows our own clay jug (`public/vocab/obj-jug.svg`,
+  `MCSet.img`). Not added to the vocab registry, because “jug” is not a unit word.

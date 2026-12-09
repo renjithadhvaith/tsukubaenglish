@@ -1,0 +1,13 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 160 160" width="160" height="160"><title>jug</title><defs><filter id="sb" x="-30%" y="-80%" width="160%" height="260%"><feGaussianBlur stdDeviation="3"/></filter><radialGradient id="body" cx=".34" cy=".3" r=".8"><stop offset="0" stop-color="#F7C9A4"/><stop offset=".5" stop-color="#E08A5A"/><stop offset="1" stop-color="#A9583A"/></radialGradient><radialGradient id="rim" cx=".4" cy=".3" r=".9"><stop offset="0" stop-color="#F9DCC4"/><stop offset="1" stop-color="#C46E46"/></radialGradient><linearGradient id="band" x1="0" x2="1"><stop offset="0" stop-color="#3E78C9"/><stop offset=".45" stop-color="#7FB0F0"/><stop offset="1" stop-color="#2F5E9E"/></linearGradient><radialGradient id="wat" cx=".4" cy=".4" r=".7"><stop offset="0" stop-color="#BFE6FF"/><stop offset="1" stop-color="#5BAEE6"/></radialGradient></defs>
+<ellipse cx="80" cy="146" rx="42" ry="6" fill="#000" opacity=".22" filter="url(#sb)"/>
+<path d="M108 58 C134 54 140 74 132 92 C126 106 114 110 106 108" fill="none" stroke="#A9583A" stroke-width="13" stroke-linecap="round"/>
+<path d="M108 58 C130 56 134 74 128 90 C123 102 114 105 107 104" fill="none" stroke="#E79A6C" stroke-width="7" stroke-linecap="round"/>
+<path d="M50 40 C44 40 34 30 28 30 C34 38 40 46 46 52 C38 70 34 92 38 112 C42 134 58 144 80 144 C102 144 118 134 122 112 C126 92 122 70 112 52 C116 46 116 42 112 40 Z" fill="url(#body)"/>
+<ellipse cx="79" cy="40" rx="33" ry="9" fill="url(#rim)"/>
+<ellipse cx="81" cy="41" rx="27" ry="6" fill="#6B3422"/>
+<ellipse cx="81" cy="42" rx="24" ry="4.5" fill="url(#wat)"/>
+<path d="M38 98 C60 106 100 106 123 98 L124 110 C100 118 60 118 38 110 Z" fill="url(#band)"/>
+<circle cx="60" cy="104" r="3.4" fill="#FFF3C2"/><circle cx="80" cy="107" r="3.4" fill="#FFF3C2"/><circle cx="100" cy="104" r="3.4" fill="#FFF3C2"/>
+<ellipse cx="58" cy="70" rx="9" ry="20" fill="#fff" opacity=".28" transform="rotate(12 58 70)"/>
+<ellipse cx="55" cy="58" rx="3.5" ry="6" fill="#fff" opacity=".55" transform="rotate(12 55 58)"/>
+</svg>

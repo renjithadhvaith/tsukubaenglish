@@ -1,0 +1,471 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
+<title>The Clay Diner</title>
+<meta name="claude:search" content="Grade 5 (New Horizon Elementary 5, Unit 6 At a restaurant) English activity: a real Japanese ramen shop with claymation characters. Clay customers (rabbit, fox, panda grandma) come to the counter; the class orders for them (I'd like ramen and green tea, please.), taps the dishes on the menu, then answers How much is it? It's 630 yen. Listening mode and a My order mode with a 1,000 yen budget.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Zen+Maru+Gothic:wght@700&display=swap" rel="stylesheet">
+<style>
+:root{--ink:#2e1f17;--rust:#b5654f;--mustard:#c9a046}
+*{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
+html,body{width:100%;height:100%;overflow:hidden;background:#1d1712;color:var(--ink);font-family:Fredoka,ui-rounded,"Hiragino Maru Gothic ProN",system-ui,sans-serif;user-select:none;-webkit-user-select:none}
+canvas#c{position:fixed;inset:0;width:100vw;height:100dvh;display:block;touch-action:none}
+.ja{font-family:"Zen Maru Gothic","Hiragino Maru Gothic ProN",sans-serif;font-weight:700}
+.hide{display:none!important}
+button{font:inherit;color:inherit;border:0;cursor:pointer}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+#hud{position:fixed;inset:0;pointer-events:none;z-index:5}
+.clay{background:#f1e6cf;border-radius:22px 26px 20px 24px;box-shadow:inset -4px -6px 0 rgba(90,60,40,.18),inset 4px 4px 0 rgba(255,250,235,.6),0 8px 0 rgba(40,25,15,.3),0 14px 24px rgba(10,5,2,.35);color:var(--ink)}
+#task{position:absolute;left:50%;top:max(10px,env(safe-area-inset-top));transform:translateX(-50%) rotate(-1deg);padding:6px 22px 8px;text-align:center;max-width:64vw}
+#task b{display:block;font-size:calc(var(--k,1) * 30px);line-height:1.1}
+#task span{font-size:calc(var(--k,1) * 16px);opacity:.75}
+#task.pop{animation:wob .5s}
+@keyframes wob{30%{transform:translateX(-50%) rotate(2deg) scale(1.08)}60%{transform:translateX(-50%) rotate(-2deg) scale(.97)}}
+#score{position:absolute;right:max(12px,env(safe-area-inset-right));top:max(10px,env(safe-area-inset-top));padding:8px 14px;font-weight:700;font-size:calc(var(--k,1) * 22px)}
+.ctl{position:absolute;top:calc(max(10px,env(safe-area-inset-top)) + calc(var(--k,1) * 58px));display:flex;gap:10px;pointer-events:auto}
+#ctlL{right:calc(max(12px,env(safe-area-inset-right)) + 64px)}#ctlR{right:max(12px,env(safe-area-inset-right))}
+.round{width:52px;height:52px;border-radius:50% 46% 52% 48%;display:grid;place-items:center;font-size:23px;transition:transform .12s}
+.round:active{transform:translateY(4px) scale(.95)}
+.round:focus-visible,.big:focus-visible,.opt:focus-visible,.pick:focus-visible{outline:3px solid var(--mustard);outline-offset:3px}
+.ov{position:fixed;inset:0;z-index:20;display:grid;place-items:center;padding:20px;background:radial-gradient(ellipse at 50% 55%,rgba(20,12,6,.1),rgba(20,12,6,.6))}
+.sheet{width:min(620px,94vw);max-height:92dvh;overflow:auto;padding:clamp(18px,3vh,30px) clamp(18px,3vw,32px);text-align:center;border-radius:34px 30px 36px 28px}
+.sheet h1{font-size:clamp(28px,4.6vw,46px);line-height:1.04;color:#4a2f22;text-wrap:balance}
+.sheet h1 em{font-style:normal;color:var(--rust)}
+.sheet p{font-size:clamp(15px,1.8vw,18px);margin:8px 0}
+.sheet .ja{color:#6b5545;font-size:.92em}
+.steps{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin:16px 0}
+.steps div{background:#f8f0de;border-radius:18px 14px 20px 16px;padding:10px 8px;font-size:14px;line-height:1.25;box-shadow:inset -2px -3px 0 rgba(90,60,40,.12)}
+.steps b{display:block;font-size:26px}
+.big{display:inline-flex;align-items:center;justify-content:center;gap:10px;min-height:58px;padding:0 30px;border-radius:30px 26px 32px 24px;background:#c9785c;color:#fff8ec;font-weight:700;font-size:clamp(19px,2.3vw,24px);box-shadow:inset -4px -6px 0 rgba(80,30,15,.3),inset 4px 4px 0 rgba(255,220,190,.35),0 7px 0 #7a3f2c,0 14px 22px rgba(0,0,0,.3);transition:transform .1s}
+.big:active{transform:translateY(5px)}
+.big.alt{background:#f1e6cf;color:var(--ink);box-shadow:inset -4px -6px 0 rgba(90,60,40,.18),0 7px 0 #a08a6a}
+.row{display:flex;gap:12px;justify-content:center;flex-wrap:wrap;margin-top:14px}
+#set .sheet{text-align:left}
+#set h2{font-size:26px;color:#4a2f22;margin-bottom:6px}
+#set label.h{display:block;font-weight:700;margin:14px 0 6px;font-size:15px}
+.opts{display:flex;flex-wrap:wrap;gap:6px}
+.opt{background:#f8f0de;border-radius:999px;padding:8px 14px;font-size:15px;min-height:40px}
+.opt[aria-pressed=true]{background:#4a2f22;color:#fff}
+.pick{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;border-radius:24px 20px 26px 18px;background:#f1e6cf;box-shadow:inset -3px -5px 0 rgba(90,60,40,.18),inset 3px 3px 0 rgba(255,250,235,.6),0 6px 0 rgba(40,25,15,.4);transition:transform .1s, box-shadow .1s}
+.pick:active{transform:translateY(5px);box-shadow:inset -3px -5px 0 rgba(90,60,40,.18),0 1px 0 rgba(40,25,15,.4)}
+.pick img{object-fit:contain;pointer-events:none;filter:drop-shadow(0 3px 3px rgba(0,0,0,.25))}
+.pick.no{animation:shake .4s} @keyframes shake{25%{transform:translateX(-8px)}75%{transform:translateX(8px)}}
+#rot{position:fixed;inset:auto 0 0 0;z-index:30;text-align:center;padding:8px;font-size:14px;color:#fff;background:rgba(30,20,12,.7)}
+@media (orientation:landscape),(min-width:700px){#rot{display:none}}
+
+/* the clay menu board hangs on the right; dishes on clay plates with price tags */
+#menu{position:fixed;z-index:6;display:grid;grid-template-columns:1fr 1fr;gap:calc(var(--k,1) * 8px);padding:calc(var(--k,1) * 12px);border-radius:26px 22px 28px 20px;background:rgba(74,47,34,.88);box-shadow:inset 0 3px 10px rgba(0,0,0,.4),0 10px 24px rgba(0,0,0,.4);pointer-events:auto}
+#menu h3{grid-column:1/-1;text-align:center;color:#f6e6c4;font-size:calc(var(--k,1) * 22px);letter-spacing:.04em}
+#menu .pick{padding:calc(var(--k,1) * 4px) calc(var(--k,1) * 6px);height:calc(var(--k,1) * 66px);min-width:0;flex-direction:row;gap:calc(var(--k,1) * 6px);justify-content:flex-start}
+#menu .pick img{width:calc(var(--k,1) * 50px);height:calc(var(--k,1) * 50px);flex:none}
+#menu .pick span{display:flex;flex-direction:column;align-items:flex-start;line-height:1.05;text-align:left}
+#menu .pick b{font-size:calc(var(--k,1) * 15px)}
+#menu .pick small{font-size:calc(var(--k,1) * 15px);color:#9a4b33;font-weight:700}
+#menu .pick.used{opacity:.45}
+#pay{position:fixed;z-index:7;display:flex;gap:calc(var(--k,1) * 14px);pointer-events:auto}
+#pay .pick{padding:calc(var(--k,1) * 10px) calc(var(--k,1) * 22px);font-size:calc(var(--k,1) * 30px);font-weight:700}
+#pay .pick small{font-size:calc(var(--k,1) * 14px);opacity:.7}
+#pay .pick.yes{background:#b9d58f}
+#mine{position:fixed;z-index:7;pointer-events:auto;display:flex;gap:10px;align-items:center}
+#mine .total{padding:8px 16px;font-weight:700;font-size:calc(var(--k,1) * 24px)}
+#mine .total.over{color:#b3261e}
+</style>
+</head>
+<body>
+<canvas id="c" aria-label="The clay diner"></canvas>
+<div id="hud">
+  <div id="task" class="clay"><b id="taskEn">The Clay Diner</b><span class="ja" id="taskJa">ねんどの レストラン</span></div>
+  <div id="score" class="clay">🍽️ <span id="scoreN">0</span> / <span id="scoreT">5</span></div>
+  <div class="ctl" id="ctlL"><button class="round clay" id="btnHear" aria-label="Hear it again">👂</button></div>
+  <div class="ctl" id="ctlR"><button class="round clay" id="btnGear" aria-label="Teacher settings">⚙️</button></div>
+</div>
+<div id="menu" class="hide" aria-label="Menu"><h3>MENU</h3></div>
+<div id="pay" class="hide" aria-label="How much is it?"></div>
+<div id="mine" class="hide"><span class="total clay" id="mineTotal">0 yen</span><button class="big" id="btnSayMine">🗣️ Order!</button><button class="big alt" id="btnClearMine">↺</button></div>
+
+<div class="ov" id="start">
+  <div class="sheet clay">
+    <h1>The Clay <em>Diner</em></h1>
+    <p>Clay customers are hungry! Order for them in English, serve the food, then tell them the price.</p>
+    <p class="ja">ねんどの お客さんが やってくる！英語で 注文して、料理を 出して、ねだんを 答えよう。</p>
+    <div class="steps">
+      <div><b>🗣️</b>“I’d like ramen and green tea, please.”</div>
+      <div><b>🍜</b>Tap the food on the menu</div>
+      <div><b>💴</b>“How much is it?” “It’s 630 yen.”</div>
+    </div>
+    <div class="row"><button class="big" id="btnStart">▶ Open the diner</button><button class="big alt" id="btnMine">🧾 My order (1,000 yen)</button></div>
+  </div>
+</div>
+<div class="ov hide" id="end">
+  <div class="sheet clay">
+    <h1>Thank you, <em>chef!</em></h1>
+    <p id="endP">You served 5 customers.</p>
+    <p class="ja">ぜんぶの お客さんが 大まんぞく！こんどは じぶんの 注文を してみよう。</p>
+    <div class="row"><button class="big" id="btnMine2">🧾 My order</button><button class="big alt" id="btnAgain">🔁 Again</button></div>
+  </div>
+</div>
+<div class="ov hide" id="set">
+  <div class="sheet clay">
+    <h2>Teacher settings</h2>
+    <label class="h">Who orders?</label>
+    <div class="opts" id="optMode"></div>
+    <label class="h">Customers per round</label>
+    <div class="opts" id="optN"></div>
+    <label class="h">Voice</label>
+    <div class="opts" id="optVoice"></div>
+    <label class="h">Music</label>
+    <div class="opts" id="optMusic"></div>
+    <div class="row"><button class="big" id="btnSetOk">Done</button></div>
+  </div>
+</div>
+<div id="rot">📱↻ Turn your phone sideways · <span class="ja">横向きにしてね</span></div>
+<script>
+{
+const store = { get(k, d) { try { const v = localStorage.getItem('claydiner.' + k); return v == null ? d : JSON.parse(v); } catch (e) { return d; } }, set(k, v) { try { localStorage.setItem('claydiner.' + k, JSON.stringify(v)); } catch (e) {} } };
+const cfg = { mode: store.get('mode', 'say'), n: store.get('n', 5), voice: store.get('voice', 'on'), music: store.get('music', 'on') };
+/* ---------- sound: soft clay noises + a music box ---------- */
+let AC = null, master = null;
+function audio() { if (AC) return AC; try { AC = new (window.AudioContext || window.webkitAudioContext)(); master = AC.createGain(); master.gain.value = 0.8; master.connect(AC.destination); } catch (e) { AC = null; } return AC; }
+function tone(f, t0, dur, type = 'sine', g = 0.2, f2) { if (!AC) return; const o = AC.createOscillator(), v = AC.createGain(); o.type = type; o.frequency.setValueAtTime(f, t0); if (f2) o.frequency.exponentialRampToValueAtTime(f2, t0 + dur); v.gain.setValueAtTime(0.0001, t0); v.gain.exponentialRampToValueAtTime(g, t0 + 0.01); v.gain.exponentialRampToValueAtTime(0.0001, t0 + dur); o.connect(v); v.connect(master); o.start(t0); o.stop(t0 + dur + 0.05); }
+function noise(t0, dur, g = 0.15, freq = 900, q = 1) { if (!AC) return; const len = Math.max(1, Math.floor(AC.sampleRate * dur)), b = AC.createBuffer(1, len, AC.sampleRate), d = b.getChannelData(0); for (let i = 0; i < len; i++) d[i] = (Math.random() * 2 - 1) * Math.pow(1 - i / len, 2); const s = AC.createBufferSource(); s.buffer = b; const f = AC.createBiquadFilter(); f.type = 'bandpass'; f.frequency.value = freq; f.Q.value = q; const v = AC.createGain(); v.gain.value = g; s.connect(f); f.connect(v); v.connect(master); s.start(t0); }
+const sfx = {
+  stretch(p) { if (!AC) return; noise(AC.currentTime, 0.05, 0.03 + p * 0.05, 300 + p * 500, 4); },
+  plop() { if (!AC) return; const t = AC.currentTime; tone(520, t, 0.16, 'sine', 0.25, 160); noise(t, 0.08, 0.15, 600, 2); },
+  squish() { if (!AC) return; const t = AC.currentTime; noise(t, 0.14, 0.18, 380, 1.5); tone(140, t, 0.12, 'sine', 0.12, 90); },
+  thunk() { if (!AC) return; const t = AC.currentTime; tone(180, t, 0.18, 'triangle', 0.3, 80); noise(t, 0.05, 0.2, 1500, 1); tone(880, t + 0.06, 0.25, 'sine', 0.06); },
+  boing() { if (!AC) return; const t = AC.currentTime; const o = AC.createOscillator(), v = AC.createGain(), l = AC.createOscillator(), lg = AC.createGain(); o.frequency.value = 300; l.frequency.value = 18; lg.gain.value = 40; l.connect(lg); lg.connect(o.frequency); v.gain.setValueAtTime(0.16, t); v.gain.exponentialRampToValueAtTime(0.001, t + 0.45); o.connect(v); v.connect(master); o.start(t); l.start(t); o.stop(t + 0.5); l.stop(t + 0.5); },
+  lever() { if (!AC) return; const t = AC.currentTime; noise(t, 0.12, 0.25, 700, 1); tone(110, t + 0.05, 0.3, 'triangle', 0.3, 70); },
+  putt(t) { if (!AC) return; tone(70 + Math.random() * 10, t, 0.09, 'triangle', 0.18, 50); noise(t, 0.06, 0.06, 400, 1); },
+  giggle() { if (!AC) return; const t = AC.currentTime; [0, 0.11, 0.2, 0.28].forEach((d, i) => tone(620 + i * 70, t + d, 0.09, 'sine', 0.12, 520 + i * 60)); },
+  cheer() { if (!AC) return; const t = AC.currentTime; [523, 659, 784, 1047].forEach((f, i) => tone(f, t + i * 0.09, 0.5, 'triangle', 0.1)); }
+};
+const speak = (text, rate = 0.85) => { if (cfg.voice !== 'on') return; audio(); hubSay(text, rate); };
+
+/* ---------- the Learning Hub's American voice (Kokoro af_heart) from ../voice/, same key and padding as the Hub's player; tablet voice for anything missing ---------- */
+const VBASE = '../voice/'; let VIDX = null, vip = null, VTRIMS = {}; const VPACKS = new Map(); let vtok = 0, vsrc = null;
+const vkey = t => { t = String(t || '').trim(); if (/^[A-Za-z][.!]?$/.test(t)) return 'letter:' + t[0].toUpperCase(); return t.replace(/[‘’ʼ`]/g, "'").replace(/[“”"]/g, '').toLowerCase().replace(/[^a-z0-9'?]+/g, ' ').replace(/\s+\?/g, '?').replace(/\s+/g, ' ').trim(); };
+function vindex() { if (!vip) { vip = fetch(VBASE + 'index.json', { cache: 'no-cache' }).then(r => r.ok ? r.json() : null).then(j => (VIDX = j && j.lines ? j : null)).catch(() => null); fetch(VBASE + 'trims.json', { cache: 'no-cache' }).then(r => r.ok ? r.json() : null).then(t => { if (t && t.trims) VTRIMS = t.trims; }).catch(() => null); } return vip; }
+vindex();
+function vpack(i) { if (!VPACKS.has(i)) VPACKS.set(i, fetch(VBASE + VIDX.packs[i]).then(r => r.arrayBuffer()).then(b => new Promise((ok, no) => audio().decodeAudioData(b, ok, no))).catch(() => null)); return VPACKS.get(i); }
+function tabletSay(text, rate) { try { const u = new SpeechSynthesisUtterance(text); u.lang = 'en-US'; u.rate = rate; const v = speechSynthesis.getVoices().find(v => /en-US/i.test(v.lang)); if (v) u.voice = v; speechSynthesis.cancel(); speechSynthesis.speak(u); } catch (e) {} }
+async function hubSay(text, rate) {
+  const my = ++vtok; try { vsrc && vsrc.stop(); } catch (e) {} vsrc = null; try { speechSynthesis.cancel(); } catch (e) {}
+  await vindex(); const L = VIDX && VIDX.lines[vkey(text)];
+  if (L && audio()) {
+    const buf = await Promise.race([vpack(L[0]), new Promise(r => setTimeout(() => r(null), 4000))]); if (my !== vtok) return;
+    if (buf) { const src = AC.createBufferSource(), g = AC.createGain(); src.buffer = buf; src.connect(g); g.connect(master); vsrc = src;
+      const tr = VTRIMS[vkey(text)], cut = tr && tr[0] === L[0] && tr[1] === L[1] ? tr[2] : 0;
+      if (cut) { const t0 = AC.currentTime + 0.08; g.gain.setValueAtTime(0, t0); g.gain.linearRampToValueAtTime(1.15, t0 + 0.008); src.start(t0, (L[1] + cut) / 1000, (L[2] - cut + 200) / 1000); }
+      else { g.gain.value = 1.15; src.start(0, Math.max(0, (L[1] - 80) / 1000), (L[2] + 200) / 1000); }
+      return; }
+  }
+  if (my === vtok) tabletSay(text, rate);
+}
+
+/* a bright café bossa for the diner (F major), marimba + soft bass + brushes */
+const TUNE = [[77, 1], [76, .5], [74, .5], [72, 1], [69, 1], [70, 1.5], [72, .5], [74, 2], [72, 1], [70, .5], [69, .5], [67, 1], [65, 1], [67, 1.5], [69, .5], [72, 2],
+  [77, 1], [79, .5], [77, .5], [76, 1], [72, 1], [74, 1.5], [76, .5], [77, 2], [79, 1], [77, .5], [76, .5], [74, 1], [70, 1], [72, 1.5], [69, .5], [65, 2]];
+const BASS = [41, 41, 46, 46, 36, 36, 41, 41];
+let musicT = 0, musicI = 0, musicB = 0, musicOn = false;
+function musicTick() {
+  if (!AC || !musicOn || cfg.music !== 'on') return;
+  const beat = 0.34;
+  while (musicT < AC.currentTime + 0.4) {
+    const [n, d] = TUNE[musicI % TUNE.length], f = 440 * Math.pow(2, (n - 69) / 12);
+    tone(f, musicT, 0.32, 'sine', 0.05); tone(f * 4, musicT, 0.06, 'sine', 0.012); tone(f * 2.01, musicT, 0.12, 'triangle', 0.012);
+    const before = Math.floor(musicB), after = Math.floor(musicB + d);
+    for (let k = before; k < after; k++) {
+      const tk = musicT + (k - musicB) * beat; const bn = BASS[Math.floor(k / 2) % BASS.length], bf = 440 * Math.pow(2, (bn - 69) / 12);
+      if (k % 2 === 0) tone(bf, tk, beat * 1.6, 'triangle', 0.05); else tone(bf * 1.5, tk + beat * 0.5, beat * 0.8, 'triangle', 0.03);
+      noise(tk + beat * 0.5, 0.05, 0.02, 5000, 0.8);
+    }
+    musicT += d * beat; musicB += d; musicI++;
+  }
+}
+setInterval(musicTick, 120);
+/* ---------- canvas, design space 1280×720 ---------- */
+const cv = document.getElementById('c'), cx = cv.getContext('2d');
+let W = 0, H = 0, DPR = 1, K = 1, OX = 0, OY = 0;
+const DW = 1280, DH = 720, BENCH = 571, BASE = 540; // bench surface for loose parts, machine wheel line
+function resize() {
+  DPR = Math.min(2, devicePixelRatio || 1); W = innerWidth; H = innerHeight; cv.width = Math.round(W * DPR); cv.height = Math.round(H * DPR);
+  K = Math.min(W / DW, H / DH); OX = (W - DW * K) / 2; OY = (H - DH * K) / 2;
+}
+addEventListener('resize', resize); resize();
+const clamp = (v, a, b) => v < a ? a : v > b ? b : v, lerp = (a, b, t) => a + (b - a) * t;
+function rng(seed) { let s = (seed * 2654435761 + 1) >>> 0; return () => { s ^= s << 13; s >>>= 0; s ^= s >> 17; s ^= s << 5; s >>>= 0; return s / 4294967296; }; }
+function mk(w, h, fn) { const c = document.createElement('canvas'); c.width = Math.ceil(w); c.height = Math.ceil(h); fn(c.getContext('2d'), w, h); return c; }
+const hex = h => [0, 2, 4].map(i => parseInt(h.replace('#', '').slice(i, i + 2), 16)), rgb = (c, a = 1) => `rgba(${c[0] | 0},${c[1] | 0},${c[2] | 0},${a})`, mix = (a, b, t) => a.map((v, i) => v + (b[i] - v) * t);
+/* ---------- clay ---------- */
+const CLAYS = ['#c98b74', '#d4b162', '#a3b38a', '#8fa5b6', '#e3d2b0', '#b59aae', '#cf9f80'];
+const SPRITES = new Map(), SS = 2; // sprite supersampling
+function blobPath(w, h, r, seed, b) {
+  const R = rng(seed * 31 + b * 7), pts = [], n = 44, p = new Path2D();
+  for (let i = 0; i < n; i++) {
+    const t = i / n, per = 2 * (w + h - 4 * r) + 2 * Math.PI * r; let d = t * per, x, y;
+    const segs = [w - 2 * r, Math.PI * r / 2, h - 2 * r, Math.PI * r / 2, w - 2 * r, Math.PI * r / 2, h - 2 * r, Math.PI * r / 2];
+    let k = 0; while (k < 7 && d > segs[k]) { d -= segs[k]; k++; }
+    const arc = (cx0, cy0, a0) => { const a = a0 + d / r; return [cx0 + Math.cos(a) * r, cy0 + Math.sin(a) * r]; };
+    if (k === 0) [x, y] = [r + d, 0]; else if (k === 1) [x, y] = arc(w - r, r, -Math.PI / 2); else if (k === 2) [x, y] = [w, r + d]; else if (k === 3) [x, y] = arc(w - r, h - r, 0);
+    else if (k === 4) [x, y] = [w - r - d, h]; else if (k === 5) [x, y] = arc(r, h - r, Math.PI / 2); else if (k === 6) [x, y] = [0, h - r - d]; else [x, y] = arc(r, r, Math.PI);
+    const j = (R() - 0.5) * 3.2, cxp = w / 2, cyp = h / 2, dx = x - cxp, dy = y - cyp, L = Math.hypot(dx, dy) || 1;
+    pts.push([x + dx / L * j, y + dy / L * j]);
+  }
+  p.moveTo((pts[0][0] + pts[n - 1][0]) / 2, (pts[0][1] + pts[n - 1][1]) / 2);
+  for (let i = 0; i < n; i++) { const a = pts[i], c = pts[(i + 1) % n]; p.quadraticCurveTo(a[0], a[1], (a[0] + c[0]) / 2, (a[1] + c[1]) / 2); }
+  p.closePath(); return p;
+}
+function clayFinish(g, path, w, h, col, seed) {
+  const R = rng(seed + 99);
+  g.fillStyle = col; g.fill(path);
+  g.save(); g.clip(path);
+  const lg = g.createLinearGradient(0, 0, 0, h); lg.addColorStop(0, 'rgba(255,244,226,.38)'); lg.addColorStop(0.45, 'rgba(255,255,255,0)'); lg.addColorStop(1, 'rgba(50,25,12,.38)'); g.fillStyle = lg; g.fillRect(0, 0, w, h);
+  const rg = g.createRadialGradient(w * 0.28, h * 0.22, 2, w * 0.28, h * 0.22, Math.max(w, h) * 0.55); rg.addColorStop(0, 'rgba(255,250,236,.35)'); rg.addColorStop(1, 'rgba(255,250,236,0)'); g.fillStyle = rg; g.fillRect(0, 0, w, h);
+  // fingerprints
+  for (let f = 0; f < 2 + Math.floor(w / 120); f++) { const fx = R() * w, fy = R() * h, a0 = R() * 6; g.strokeStyle = 'rgba(60,30,15,.07)'; g.lineWidth = 1.1 * SS; for (let k = 1; k < 9; k++) { g.beginPath(); g.ellipse(fx, fy, k * 3.2 * SS, k * 2.4 * SS, a0, 0.3, 2.6); g.stroke(); } }
+  // tool marks and specks
+  for (let i = 0; i < w * h / 900; i++) { g.fillStyle = R() < 0.5 ? 'rgba(60,30,15,.12)' : 'rgba(255,248,230,.18)'; g.beginPath(); g.arc(R() * w, R() * h, (0.6 + R() * 1.4) * SS, 0, 7); g.fill(); }
+  g.strokeStyle = 'rgba(40,20,10,.28)'; g.lineWidth = 5 * SS; g.stroke(path);
+  g.restore();
+}
+function partSprite(text, w, h, col, seed, b, fs) {
+  const key = [text, w, h, col, seed, b, fs].join('|'); if (SPRITES.has(key)) return SPRITES.get(key);
+  const pad = 10, s = mk((w + pad * 2) * SS, (h + pad * 2) * SS, g => {
+    g.translate(pad * SS, pad * SS); const path = blobPath(w * SS, h * SS, Math.min(24, h * 0.32) * SS, seed, b);
+    clayFinish(g, path, w * SS, h * SS, col, seed);
+    // letters pressed into the clay
+    g.font = `700 ${fs * SS}px Fredoka, sans-serif`; g.textAlign = 'center'; g.textBaseline = 'middle';
+    g.fillStyle = 'rgba(255,246,228,.55)'; g.fillText(text, w * SS / 2, h * SS / 2 + 2.2 * SS);
+    g.fillStyle = '#2e1f17'; g.fillText(text, w * SS / 2, h * SS / 2);
+  });
+  SPRITES.set(key, s); if (SPRITES.size > 400) SPRITES.delete(SPRITES.keys().next().value); return s;
+}
+function clayBall(r, col, seed, b) {
+  const key = ['ball', r, col, seed, b].join('|'); if (SPRITES.has(key)) return SPRITES.get(key);
+  const s = mk((r * 2 + 12) * SS, (r * 2 + 12) * SS, g => { g.translate(6 * SS, 6 * SS); const p = blobPath(r * 2 * SS, r * 2 * SS, r * SS * 0.98, seed, b); clayFinish(g, p, r * 2 * SS, r * 2 * SS, col, seed); });
+  SPRITES.set(key, s); return s;
+}
+function clayRect(w, h, col, seed, b, rr) {
+  const key = ['rect', w, h, col, seed, b, rr].join('|'); if (SPRITES.has(key)) return SPRITES.get(key);
+  const s = mk((w + 12) * SS, (h + 12) * SS, g => { g.translate(6 * SS, 6 * SS); const p = blobPath(w * SS, h * SS, (rr || Math.min(18, h * 0.4)) * SS, seed, b); clayFinish(g, p, w * SS, h * SS, col, seed); });
+  SPRITES.set(key, s); return s;
+}
+const spr = (s, x, y, w, h) => cx.drawImage(s, x - 6, y - 6, w + 12, h + 12); // sprites carry a 6px pad (10 for parts)
+/* ---------- the menu (New Horizon Elementary 5, Unit 6) ---------- */
+const FOOD = [
+  { id: 'beefbowl', en: 'a beef bowl', name: 'beef bowl', ja: '牛丼', yen: 380, kind: 'main', w: 150 },
+  { id: 'curry', en: 'curry and rice', name: 'curry and rice', ja: 'カレーライス', yen: 490, kind: 'main', w: 170 },
+  { id: 'ramen', en: 'ramen', name: 'ramen', ja: 'ラーメン', yen: 480, kind: 'main', w: 160 },
+  { id: 'sushi', en: 'sushi', name: 'sushi', ja: 'すし', yen: 400, kind: 'main', w: 170 },
+  { id: 'hamburger', en: 'a hamburger', name: 'hamburger', ja: 'ハンバーガー', yen: 340, kind: 'main', w: 140 },
+  { id: 'pizza', en: 'pizza', name: 'pizza', ja: 'ピザ', yen: 500, kind: 'main', w: 170 },
+  { id: 'spaghetti', en: 'spaghetti', name: 'spaghetti', ja: 'スパゲッティ', yen: 560, kind: 'main', w: 170 },
+  { id: 'juice', en: 'orange juice', name: 'orange juice', ja: 'オレンジジュース', yen: 200, kind: 'drink', w: 80 },
+  { id: 'greentea', en: 'green tea', name: 'green tea', ja: '緑茶', yen: 150, kind: 'drink', w: 86 },
+  { id: 'icecream', en: 'ice cream', name: 'ice cream', ja: 'アイスクリーム', yen: 220, kind: 'dessert', w: 70 },
+  { id: 'cake', en: 'cake', name: 'cake', ja: 'ケーキ', yen: 250, kind: 'dessert', w: 120 },
+];
+const F = Object.fromEntries(FOOD.map(f => [f.id, f]));
+const CUST = [{ id: 'rabbit', name: 'Momo', she: 'she', h: 330 }, { id: 'fox', name: 'Kota', she: 'he', h: 340 }, { id: 'panda', name: 'Grandma Pan', she: 'she', h: 330 }];
+const IMG = {}; for (const k of [...FOOD.map(f => f.id), 'chef', ...CUST.map(c => c.id)]) { const im = new Image(); im.src = 'art/' + k + '.webp'; IMG[k] = im; }
+const BG = new Image(); let bgOk = false; BG.onload = () => { bgOk = true; }; BG.src = 'art/diner.webp';
+const yen = n => n.toLocaleString('en-US') + ' yen';
+const list = a => a.length === 1 ? a[0] : a.slice(0, -1).join(', ') + ' and ' + a[a.length - 1];
+const orderLine = ids => 'I’d like ' + list(ids.map(i => F[i].en)) + ', please.';
+const cap = s => s[0].toUpperCase() + s.slice(1);
+const $ = id => document.getElementById(id);
+
+/* ---------- state ---------- */
+let phase = 'title', cust = null, order = [], served = [], plates = [], crumbs = [], coins = [], idx = 0, done = 0, total = 0, t0 = 0, mine = [];
+const chef = { bounce: 0, shake: 0, lean: 0 };
+function setTask(en, ja) { $('taskEn').textContent = en; $('taskJa').textContent = ja; const t = $('task'); t.classList.remove('pop'); void t.offsetWidth; t.classList.add('pop'); }
+function score() { $('scoreN').textContent = done; $('scoreT').textContent = phase === 'mine' ? '🧾' : cfg.n; }
+function shuffle(a) { a = a.slice(); for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; }
+const pick = a => a[Math.floor(Math.random() * a.length)];
+function makeOrder() {
+  const o = [pick(FOOD.filter(f => f.kind === 'main')).id, pick(FOOD.filter(f => f.kind === 'drink')).id];
+  if (Math.random() < 0.45) o.push(pick(FOOD.filter(f => f.kind === 'dessert')).id);
+  return o;
+}
+
+/* ---------- background mapping: the photo covers the whole screen; design points follow it ---------- */
+const BGW = 1600, BGH = 893;
+let bs = 1, bx0 = 0, by0 = 0;
+function bgPlace() { bs = Math.max(W / BGW, H / BGH); bx0 = (W - BGW * bs) / 2; by0 = (H - BGH * bs) / 2; }
+const bgToD = (x, y) => [((bx0 + x * bs) - OX) / K, ((by0 + y * bs) - OY) / K];
+let PASS_Y = 470, COUNTER_Y = 555, CHEF_X = 640;
+function layout() { bgPlace(); PASS_Y = bgToD(0, 586)[1]; COUNTER_Y = bgToD(0, 712)[1]; CHEF_X = bgToD(760, 0)[0]; }
+
+/* ---------- flow ---------- */
+function startRound() {
+  audio(); musicStart(); $('start').classList.add('hide'); $('end').classList.add('hide'); $('mine').classList.add('hide');
+  phase = 'walk'; idx = 0; done = 0; buildMenu(); $('menu').classList.remove('hide'); score(); nextCustomer();
+}
+function nextCustomer() {
+  const c = CUST[idx % CUST.length]; cust = { ...c, x: -260, tx: 250, jump: 0, shake: 0, eat: 0, leave: false };
+  order = makeOrder(); served = []; plates = []; phase = 'walk'; total = order.reduce((s, i) => s + F[i].yen, 0); markMenu();
+  setTask('Here comes ' + c.name + '!', 'お客さんが 来たよ！'); sfx.putt(AC ? AC.currentTime : 0);
+  setTimeout(() => { if (phase !== 'walk') return; chef.bounce = 1; speak('Hello! What would you like?'); setTimeout(askOrder, 1900); }, 1300);
+}
+function askOrder() {
+  phase = 'order'; t0 = 0;
+  if (cfg.mode === 'listen') { speak(orderLine(order), 0.8); setTask('👂 Listen! What would ' + (cust.she === 'he' ? 'he' : 'she') + ' like?', 'よく きいて、注文の 料理を タップしよう'); }
+  else setTask('Order for ' + cust.name + ': “I’d like …, please.”', 'ふきだしを 見て、英語で 注文しよう。言えたら 料理を タップ！');
+}
+function tapFood(id, btn) {
+  audio();
+  if (phase === 'mine') { addMine(id, btn); return; }
+  if (phase !== 'order') return;
+  if (order.includes(id) && !served.includes(id)) {
+    served.push(id); const r = btn.getBoundingClientRect(); const from = [((r.left + r.width / 2) - OX) / K, ((r.top + r.height / 2) - OY) / K];
+    const slot = served.length - 1, n = order.length, sx = 470 + (n === 2 ? 110 : 40) + slot * (n === 2 ? 220 : 165);
+    plates.push({ id, from, to: [sx, COUNTER_Y], t: 0, sq: 0 }); chef.bounce = 1; sfx.plop(); speak('Here you are.'); markMenu();
+    if (served.length === order.length) setTimeout(askPrice, 1400);
+  } else {
+    btn.classList.remove('no'); void btn.offsetWidth; btn.classList.add('no'); sfx.boing(); chef.shake = 1; cust.shake = 1;
+    speak(served.includes(id) ? 'I have it already.' : 'Sorry, no thank you.');
+    setTask(served.includes(id) ? 'Already served!' : 'Not that one!', served.includes(id) ? 'もう 出したよ' : 'それは 注文してないよ。ふきだしを よく見て！');
+    if (cfg.mode === 'listen') setTimeout(() => speak(orderLine(order), 0.8), 1500);
+  }
+}
+function askPrice() {
+  phase = 'pay'; speak('How much is it?'); setTask('“How much is it?”', 'いくら？ ねだんを 計算しよう');
+  const opts = new Set([total]); while (opts.size < 3) { const d = pick([-200, -150, -100, -50, 50, 100, 150, 200]); if (total + d > 0) opts.add(total + d); }
+  const box = $('pay'); box.innerHTML = '';
+  for (const v of shuffle([...opts])) { const b = document.createElement('button'); b.className = 'pick'; b.innerHTML = yen(v); b.setAttribute('aria-label', yen(v));
+    b.onclick = () => { if (phase !== 'pay') return; if (v === total) { b.classList.add('yes'); paid(); } else { b.classList.remove('no'); void b.offsetWidth; b.classList.add('no'); sfx.boing(); speak('Hmm. Let’s add it again.'); setTask('Add the prices again!', '値段を もう一度 たしてみよう'); } };
+    box.appendChild(b); }
+  box.classList.remove('hide');
+}
+function paid() {
+  phase = 'eat'; $('pay').classList.add('hide'); speak('It’s ' + yen(total) + '.'); setTask('“It’s ' + yen(total) + '.”', total + '円 です。');
+  setTimeout(() => { sfx.giggle(); for (let k = 0; k < 8; k++) coins.push({ x: cust.x + 80, y: 430, vx: 160 + Math.random() * 160, vy: -260 - Math.random() * 160, life: 1.3 }); }, 900);
+  setTimeout(() => { speak('Thank you! Itadakimasu!'); cust.jump = 1; }, 2000);
+  setTimeout(() => { cust.eat = 1; sfx.squish(); }, 3600);
+  setTimeout(() => { speak('It’s delicious!'); cust.jump = 1; setTask('“It’s delicious!”', 'とても おいしい！'); }, 5200);
+  setTimeout(() => { cust.leave = true; cust.tx = -320; done++; score(); }, 7000);
+  setTimeout(() => { idx++; if (done >= cfg.n) finale(); else nextCustomer(); }, 8400);
+}
+function finale() { phase = 'end'; sfx.cheer(); speak('Great job, chef!'); $('endP').textContent = 'You served ' + done + ' happy customers.'; $('menu').classList.add('hide'); $('end').classList.remove('hide'); }
+
+/* 🧾 my order: build a meal under 1,000 yen and order it yourself */
+function startMine() {
+  audio(); musicStart(); $('start').classList.add('hide'); $('end').classList.add('hide'); $('pay').classList.add('hide');
+  phase = 'mine'; mine = []; plates = []; cust = { ...CUST[1], x: -260, tx: 250, jump: 0, shake: 0, eat: 0, leave: false, name: 'You' }; buildMenu(); $('menu').classList.remove('hide'); $('mine').classList.remove('hide'); updMine(); score();
+  setTask('Your turn! Order lunch for 1,000 yen.', '1,000円で ランチを 注文しよう！');
+  setTimeout(() => { chef.bounce = 1; speak('What would you like?'); }, 900);
+}
+function addMine(id, btn) {
+  if (mine.length >= 4) { speak('That’s enough!'); return; }
+  mine.push(id); const r = btn.getBoundingClientRect(); const from = [((r.left + r.width / 2) - OX) / K, ((r.top + r.height / 2) - OY) / K];
+  plates.push({ id, from, to: [540 + (mine.length - 1) * 120, COUNTER_Y], t: 0, sq: 0 }); sfx.plop(); speak(cap(F[id].name) + ', please.'); updMine();
+}
+function updMine() { const t = mine.reduce((s, i) => s + F[i].yen, 0); const el = $('mineTotal'); el.textContent = yen(t) + (t > 1000 ? ' 😱' : ''); el.classList.toggle('over', t > 1000); }
+$('btnSayMine').onclick = () => {
+  if (!mine.length) { speak('What would you like?'); return; }
+  const t = mine.reduce((s, i) => s + F[i].yen, 0); speak(orderLine(mine));
+  setTimeout(() => { chef.bounce = 1; speak('It’s ' + yen(t) + '.'); setTask('“It’s ' + yen(t) + '.”' + (t > 1000 ? ' Too much!' : ' 👍'), t > 1000 ? '1,000円を こえちゃった！ どれかを もどそう' : 'ぴったり 1,000円いない！'); if (t <= 1000) { cust.jump = 1; sfx.cheer(); } }, 2600);
+};
+$('btnClearMine').onclick = () => { mine = []; plates = []; updMine(); sfx.squish(); };
+
+/* ---------- menu board ---------- */
+function buildMenu() {
+  const m = $('menu'); m.querySelectorAll('.pick').forEach(e => e.remove());
+  for (const f of FOOD) { const b = document.createElement('button'); b.className = 'pick'; b.dataset.id = f.id; b.setAttribute('aria-label', f.name + ' ' + f.yen + ' yen');
+    b.innerHTML = `<img src="art/${f.id}.webp" alt=""><span><b>${f.name}</b><small>${f.yen}円</small></span>`; b.onclick = () => tapFood(f.id, b); m.appendChild(b); }
+}
+function markMenu() { $('menu').querySelectorAll('.pick').forEach(b => b.classList.toggle('used', phase !== 'mine' && served.includes(b.dataset.id))); }
+
+/* ---------- update + draw ---------- */
+function update(dt) {
+  chef.bounce = Math.max(0, chef.bounce - dt * 2); chef.shake = Math.max(0, chef.shake - dt * 2);
+  if (cust) {
+    const sp = 520 * dt; if (Math.abs(cust.tx - cust.x) > 2) { cust.x += Math.sign(cust.tx - cust.x) * Math.min(sp, Math.abs(cust.tx - cust.x)); cust.walk = (cust.walk || 0) + dt * 9; } else cust.walk = 0;
+    cust.jump = Math.max(0, cust.jump - dt * 1.6); cust.shake = Math.max(0, cust.shake - dt * 2);
+    if (cust.eat) cust.eat += dt;
+  }
+  for (const p of plates) { if (p.t < 1) { p.t = Math.min(1, p.t + dt / 0.6); if (p.t >= 1) { p.sq = 0.7; sfx.thunk(); for (let k = 0; k < 6; k++) crumbs.push({ x: p.to[0], y: p.to[1], vx: (Math.random() - .5) * 240, vy: -Math.random() * 200, life: .7, col: '#e9d6b0' }); } } p.sq = Math.max(0, p.sq - dt * 1.8); }
+  for (const c of [...crumbs, ...coins]) { c.vy += 900 * dt; c.x += c.vx * dt; c.y += c.vy * dt; c.life -= dt; }
+  crumbs = crumbs.filter(c => c.life > 0); coins = coins.filter(c => c.life > 0); t0 += dt;
+}
+function drawImg(im, cx0, bottom, h, opts = {}) {
+  if (!im.complete || !im.naturalWidth) return; const w = h * im.naturalWidth / im.naturalHeight;
+  cx.save(); cx.translate(cx0, bottom); if (opts.r) cx.rotate(opts.r); cx.scale(opts.sx || 1, opts.sy || 1); if (opts.flip) cx.scale(-1, 1);
+  if (opts.shadow !== false) { cx.fillStyle = 'rgba(0,0,0,.28)'; cx.beginPath(); cx.ellipse(0, -4, w * 0.36, 10, 0, 0, 7); cx.fill(); }
+  cx.drawImage(im, -w / 2, -h, w, h); cx.restore();
+}
+function rrect(x, y, w, h, r) { cx.beginPath(); cx.moveTo(x + r, y); cx.arcTo(x + w, y, x + w, y + h, r); cx.arcTo(x + w, y + h, x, y + h, r); cx.arcTo(x, y + h, x, y, r); cx.arcTo(x, y, x + w, y, r); cx.closePath(); }
+function bubble(x, y, w, h, tailX) {
+  cx.save(); cx.shadowColor = 'rgba(0,0,0,.35)'; cx.shadowBlur = 18; cx.shadowOffsetY = 8; cx.fillStyle = '#f6ecd6'; rrect(x, y, w, h, 28); cx.fill();
+  cx.beginPath(); cx.moveTo(tailX - 18, y + h - 2); cx.lineTo(tailX - 34, y + h + 34); cx.lineTo(tailX + 14, y + h - 2); cx.fill(); cx.restore();
+  cx.strokeStyle = 'rgba(120,80,50,.25)'; cx.lineWidth = 3; rrect(x + 6, y + 6, w - 12, h - 12, 22); cx.stroke();
+}
+function draw(t) {
+  cx.setTransform(DPR, 0, 0, DPR, 0, 0); cx.fillStyle = '#1d1712'; cx.fillRect(0, 0, W, H);
+  if (bgOk) cx.drawImage(BG, bx0, by0, BGW * bs, BGH * bs);
+  const k = DPR * K; cx.setTransform(k, 0, 0, k, DPR * OX, DPR * OY);
+  // chef behind the pass: drawn, then the counter part of the photo is laid over his legs
+  const cb = Math.sin(chef.bounce * Math.PI) * 26, wob = Math.sin(t * 2) * 3, sh = Math.sin(chef.shake * 30) * chef.shake * 0.12;
+  drawImg(IMG.chef, CHEF_X, PASS_Y + 150 - cb + wob, 330, { r: sh, shadow: false, sy: 1 + Math.sin(chef.bounce * Math.PI * 2) * 0.03 });
+  if (bgOk) { cx.save(); cx.setTransform(DPR, 0, 0, DPR, 0, 0); cx.beginPath(); const cy0 = by0 + 586 * bs; cx.rect(0, cy0, W, H - cy0); cx.clip(); cx.drawImage(BG, bx0, by0, BGW * bs, BGH * bs); cx.restore(); cx.setTransform(k, 0, 0, k, DPR * OX, DPR * OY); }
+  // warm lantern glow
+  cx.setTransform(DPR, 0, 0, DPR, 0, 0); const g = cx.createRadialGradient(W * 0.5, H * 0.1, 0, W * 0.5, H * 0.1, Math.max(W, H) * 0.7); g.addColorStop(0, `rgba(255,190,120,${0.1 + Math.sin(t * 1.3) * 0.02})`); g.addColorStop(1, 'rgba(255,190,120,0)'); cx.fillStyle = g; cx.fillRect(0, 0, W, H);
+  cx.setTransform(k, 0, 0, k, DPR * OX, DPR * OY);
+  // steam over the counter
+  for (let i = 0; i < 5; i++) { const sx = 520 + i * 95, sy = COUNTER_Y - 120 - ((t * 30 + i * 40) % 110); cx.fillStyle = `rgba(255,255,255,${0.05 * (1 - ((t * 30 + i * 40) % 110) / 110)})`; cx.beginPath(); cx.arc(sx + Math.sin(t + i) * 8, sy, 18, 0, 7); cx.fill(); }
+  // plates on the counter (and flying from the menu)
+  for (const p of plates) {
+    const f = F[p.id], e = 1 - Math.pow(1 - p.t, 2), x = lerp(p.from[0], p.to[0], e), y = lerp(p.from[1], p.to[1], e) - Math.sin(p.t * Math.PI) * 140;
+    const sc = lerp(0.5, 1, e), w2 = Math.sin(p.sq * 25) * p.sq * 0.15, eat = cust && cust.eat ? Math.max(0, 1 - (cust.eat - 0.2) / 1.3) : 1;
+    const im = IMG[p.id]; if (!im.naturalWidth) continue; const h = f.w * im.naturalHeight / im.naturalWidth;
+    if (eat <= 0) continue; drawImg(im, x, y + 6, h * sc * eat, { sx: 1 + w2, sy: 1 - w2 });
+  }
+  // the customer
+  if (cust) {
+    const im = IMG[cust.id], j = Math.sin(cust.jump * Math.PI) * 50, bob = cust.walk ? Math.abs(Math.sin(cust.walk)) * 14 : Math.sin(t * 2.2) * 3;
+    const nom = cust.eat && cust.eat < 1.6 ? Math.sin(cust.eat * 22) * 0.05 : 0, shk = Math.sin(cust.shake * 30) * cust.shake * 0.1;
+    drawImg(im, cust.x, 760 - j - bob, cust.h * 1.35, { r: (cust.walk ? Math.sin(cust.walk) * 0.05 : 0) + shk, sx: 1 + nom, sy: 1 - nom, flip: cust.leave });
+    // order bubble
+    if ((phase === 'order' || phase === 'pay') && cust.x > 200) {
+      const n = order.length, bw = 70 + n * 118, bx = cust.x + 90, by = 118;
+      bubble(bx, by, bw, 132, bx + 30);
+      if (cfg.mode === 'listen' && phase === 'order') { cx.font = '64px sans-serif'; cx.textAlign = 'center'; cx.textBaseline = 'middle'; cx.fillText('👂', bx + bw / 2, by + 66); }
+      else order.forEach((id, i) => { const im2 = IMG[id], px = bx + 50 + i * 118 + 45; if (!im2.naturalWidth) return; const hh = Math.min(96, 100 * im2.naturalHeight / im2.naturalWidth); cx.globalAlpha = served.includes(id) ? 0.35 : 1; drawImg(im2, px, by + 66 + hh / 2, hh, { shadow: false }); cx.globalAlpha = 1; if (served.includes(id)) { cx.font = '700 44px sans-serif'; cx.fillStyle = '#3d9a3d'; cx.textAlign = 'center'; cx.fillText('✓', px, by + 82); } });
+      if (phase === 'pay') { cx.font = '700 34px Fredoka, ui-rounded, system-ui, sans-serif'; cx.fillStyle = '#4a2f22'; cx.textAlign = 'center'; cx.fillText('¥ ?', bx + bw - 34, by + 30); }
+    }
+  }
+  for (const c of crumbs) { cx.globalAlpha = Math.min(1, c.life * 2); cx.fillStyle = c.col; cx.beginPath(); cx.arc(c.x, c.y, 5, 0, 7); cx.fill(); }
+  for (const c of coins) { cx.globalAlpha = Math.min(1, c.life * 2); cx.fillStyle = '#d9b24c'; cx.beginPath(); cx.ellipse(c.x, c.y, 12, 12 * Math.abs(Math.cos(c.life * 9)), 0, 0, 7); cx.fill(); cx.strokeStyle = '#9c7a22'; cx.lineWidth = 2; cx.stroke(); }
+  cx.globalAlpha = 1;
+  // soft film grade + vignette, so the clay and the photo sit together
+  cx.setTransform(DPR, 0, 0, DPR, 0, 0);
+  const vg = cx.createRadialGradient(W / 2, H * 0.5, H * 0.35, W / 2, H * 0.5, Math.max(W, H) * 0.8); vg.addColorStop(0, 'rgba(0,0,0,0)'); vg.addColorStop(1, 'rgba(20,10,4,.45)'); cx.fillStyle = vg; cx.fillRect(0, 0, W, H);
+}
+
+/* ---------- HUD placement ---------- */
+function place() {
+  layout(); document.documentElement.style.setProperty('--k', String(Math.max(0.55, K)));
+  const m = $('menu'); m.style.left = (OX + 928 * K) + 'px'; m.style.top = (OY + 128 * K) + 'px'; m.style.width = (344 * K) + 'px';
+  const p = $('pay'); p.style.left = (OX + 470 * K) + 'px'; p.style.top = (OY + 600 * K) + 'px';
+  const mi = $('mine'); mi.style.left = (OX + 470 * K) + 'px'; mi.style.top = (OY + 620 * K) + 'px';
+}
+addEventListener('resize', place); place();
+function musicStart() { if (!musicOn && AC) { musicOn = true; musicT = AC.currentTime + 0.3; } }
+
+/* ---------- settings ---------- */
+function opts(id, list, key) { const box = $(id); box.innerHTML = ''; list.forEach(([val, label]) => { const b = document.createElement('button'); b.className = 'opt'; b.textContent = label; b.setAttribute('aria-pressed', cfg[key] === val); b.onclick = () => { cfg[key] = val; store.set(key, val); [...box.children].forEach(x => x.setAttribute('aria-pressed', x === b)); score(); }; box.appendChild(b); }); }
+$('btnGear').onclick = () => { opts('optMode', [['say', '🗣️ Students order (picture bubble)'], ['listen', '👂 The customer orders (listening)']], 'mode'); opts('optN', [[3, '3'], [5, '5'], [8, '8']], 'n'); opts('optVoice', [['on', '🔊 On'], ['off', '🔇 Off']], 'voice'); opts('optMusic', [['on', '🎶 On'], ['off', '🔇 Off']], 'music'); $('set').classList.remove('hide'); };
+$('btnSetOk').onclick = () => $('set').classList.add('hide');
+$('btnHear').onclick = () => { audio(); if (phase === 'order' || phase === 'walk') speak(cfg.mode === 'listen' ? orderLine(order) : 'What would you like?', 0.8); else if (phase === 'pay') speak('How much is it?'); else speak('What would you like?'); };
+$('btnStart').onclick = startRound; $('btnAgain').onclick = startRound; $('btnMine').onclick = startMine; $('btnMine2').onclick = startMine;
+
+let last = performance.now();
+function frame(now) { const dt = Math.min(0.05, (now - last) / 1000); last = now; update(dt); draw(now / 1000); requestAnimationFrame(frame); }
+addEventListener('resize', layout); layout(); score(); requestAnimationFrame(frame);
+window.__cd = { get phase() { return phase; }, get order() { return order; }, get total() { return total; }, startRound, startMine, tap(id) { const b = document.querySelector(`#menu .pick[data-id="${id}"]`); tapFood(id, b); }, payRight() { [...document.querySelectorAll('#pay .pick')].find(b => b.textContent === yen(total)).click(); }, sim(s) { for (let i = 0; i < s * 30; i++) update(1 / 30); } };
+}
+</script>
+</body>
+</html>

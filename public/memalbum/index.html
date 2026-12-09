@@ -1,0 +1,421 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
+<title>My Best Memory Album</title>
+<meta name="claude:search" content="Grade 6 (New Horizon Elementary 6, Unit 7 My Best Memory) English activity: real photos of Japanese school memories (Kyoto school trip, sports day, summer camp, music festival, aquarium field trip) with a claymation boy, Sota. Students answer What's your best memory? What did you do? How was it? and clay stickers fly into a scrapbook page that becomes their speech (My best memory is our school trip. We went to Kyoto. We saw many temples. It was fantastic.). Listening mode and a speech show.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Zen+Maru+Gothic:wght@700&display=swap" rel="stylesheet">
+<style>
+:root{--ink:#2e1f17;--rust:#b5654f;--mustard:#c9a046}
+*{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
+html,body{width:100%;height:100%;overflow:hidden;background:#1d1712;color:var(--ink);font-family:Fredoka,ui-rounded,"Hiragino Maru Gothic ProN",system-ui,sans-serif;user-select:none;-webkit-user-select:none}
+canvas#c{position:fixed;inset:0;width:100vw;height:100dvh;display:block;touch-action:none}
+.ja{font-family:"Zen Maru Gothic","Hiragino Maru Gothic ProN",sans-serif;font-weight:700}
+.hide{display:none!important}
+button{font:inherit;color:inherit;border:0;cursor:pointer}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+#hud{position:fixed;inset:0;pointer-events:none;z-index:5}
+.clay{background:#f1e6cf;border-radius:22px 26px 20px 24px;box-shadow:inset -4px -6px 0 rgba(90,60,40,.18),inset 4px 4px 0 rgba(255,250,235,.6),0 8px 0 rgba(40,25,15,.3),0 14px 24px rgba(10,5,2,.35);color:var(--ink)}
+#task{position:absolute;left:50%;top:max(10px,env(safe-area-inset-top));transform:translateX(-50%) rotate(-1deg);padding:6px 22px 8px;text-align:center;max-width:64vw}
+#task b{display:block;font-size:calc(var(--k,1) * 30px);line-height:1.1}
+#task span{font-size:calc(var(--k,1) * 16px);opacity:.75}
+#task.pop{animation:wob .5s}
+@keyframes wob{30%{transform:translateX(-50%) rotate(2deg) scale(1.08)}60%{transform:translateX(-50%) rotate(-2deg) scale(.97)}}
+#score{position:absolute;right:max(12px,env(safe-area-inset-right));top:max(10px,env(safe-area-inset-top));padding:8px 14px;font-weight:700;font-size:calc(var(--k,1) * 22px)}
+.ctl{position:absolute;top:calc(max(10px,env(safe-area-inset-top)) + calc(var(--k,1) * 58px));display:flex;gap:10px;pointer-events:auto}
+#ctlL{right:calc(max(12px,env(safe-area-inset-right)) + 64px)}#ctlR{right:max(12px,env(safe-area-inset-right))}
+.round{width:52px;height:52px;border-radius:50% 46% 52% 48%;display:grid;place-items:center;font-size:23px;transition:transform .12s}
+.round:active{transform:translateY(4px) scale(.95)}
+.round:focus-visible,.big:focus-visible,.opt:focus-visible,.pick:focus-visible{outline:3px solid var(--mustard);outline-offset:3px}
+.ov{position:fixed;inset:0;z-index:20;display:grid;place-items:center;padding:20px;background:radial-gradient(ellipse at 50% 55%,rgba(20,12,6,.1),rgba(20,12,6,.6))}
+.sheet{width:min(620px,94vw);max-height:92dvh;overflow:auto;padding:clamp(18px,3vh,30px) clamp(18px,3vw,32px);text-align:center;border-radius:34px 30px 36px 28px}
+.sheet h1{font-size:clamp(28px,4.6vw,46px);line-height:1.04;color:#4a2f22;text-wrap:balance}
+.sheet h1 em{font-style:normal;color:var(--rust)}
+.sheet p{font-size:clamp(15px,1.8vw,18px);margin:8px 0}
+.sheet .ja{color:#6b5545;font-size:.92em}
+.steps{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin:16px 0}
+.steps div{background:#f8f0de;border-radius:18px 14px 20px 16px;padding:10px 8px;font-size:14px;line-height:1.25;box-shadow:inset -2px -3px 0 rgba(90,60,40,.12)}
+.steps b{display:block;font-size:26px}
+.big{display:inline-flex;align-items:center;justify-content:center;gap:10px;min-height:58px;padding:0 30px;border-radius:30px 26px 32px 24px;background:#c9785c;color:#fff8ec;font-weight:700;font-size:clamp(19px,2.3vw,24px);box-shadow:inset -4px -6px 0 rgba(80,30,15,.3),inset 4px 4px 0 rgba(255,220,190,.35),0 7px 0 #7a3f2c,0 14px 22px rgba(0,0,0,.3);transition:transform .1s}
+.big:active{transform:translateY(5px)}
+.big.alt{background:#f1e6cf;color:var(--ink);box-shadow:inset -4px -6px 0 rgba(90,60,40,.18),0 7px 0 #a08a6a}
+.row{display:flex;gap:12px;justify-content:center;flex-wrap:wrap;margin-top:14px}
+#set .sheet{text-align:left}
+#set h2{font-size:26px;color:#4a2f22;margin-bottom:6px}
+#set label.h{display:block;font-weight:700;margin:14px 0 6px;font-size:15px}
+.opts{display:flex;flex-wrap:wrap;gap:6px}
+.opt{background:#f8f0de;border-radius:999px;padding:8px 14px;font-size:15px;min-height:40px}
+.opt[aria-pressed=true]{background:#4a2f22;color:#fff}
+.pick{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;border-radius:24px 20px 26px 18px;background:#f1e6cf;box-shadow:inset -3px -5px 0 rgba(90,60,40,.18),inset 3px 3px 0 rgba(255,250,235,.6),0 6px 0 rgba(40,25,15,.4);transition:transform .1s, box-shadow .1s}
+.pick:active{transform:translateY(5px);box-shadow:inset -3px -5px 0 rgba(90,60,40,.18),0 1px 0 rgba(40,25,15,.4)}
+.pick img{object-fit:contain;pointer-events:none;filter:drop-shadow(0 3px 3px rgba(0,0,0,.25))}
+.pick.no{animation:shake .4s} @keyframes shake{25%{transform:translateX(-8px)}75%{transform:translateX(8px)}}
+#rot{position:fixed;inset:auto 0 0 0;z-index:30;text-align:center;padding:8px;font-size:14px;color:#fff;background:rgba(30,20,12,.7)}
+@media (orientation:landscape),(min-width:700px){#rot{display:none}}
+
+#tray{position:fixed;z-index:6;display:flex;justify-content:center;align-items:flex-end;gap:calc(var(--k,1) * 14px);pointer-events:auto}
+#tray .pick{width:calc(var(--k,1) * 136px);height:calc(var(--k,1) * 128px);padding:calc(var(--k,1) * 6px)}
+#tray .pick img{width:calc(var(--k,1) * 84px);height:calc(var(--k,1) * 80px)}
+#tray .pick .emo{font-size:calc(var(--k,1) * 58px);line-height:1}
+#tray .pick small{font-weight:700;font-size:calc(var(--k,1) * 16px);line-height:1.05;text-align:center}
+#tray.pop .pick{animation:rise .45s cubic-bezier(.3,1.6,.5,1) both}
+#tray.pop .pick:nth-child(2){animation-delay:.06s}#tray.pop .pick:nth-child(3){animation-delay:.12s}#tray.pop .pick:nth-child(4){animation-delay:.18s}#tray.pop .pick:nth-child(5){animation-delay:.24s}
+@keyframes rise{from{transform:translateY(60px) scale(.6);opacity:0}}
+#next{position:fixed;z-index:7;pointer-events:auto}
+#show{position:fixed;inset:0;z-index:15;display:grid;place-items:center;background:rgba(20,12,6,.55)}
+#showIn{width:min(1100px,94vw);display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:18px;max-height:84dvh;overflow:auto;padding:10px}
+.pg{background:#f7eedb;border-radius:14px;padding:12px;box-shadow:0 10px 24px rgba(0,0,0,.4);transform:rotate(var(--r));text-align:left}
+.pg img{width:100%;aspect-ratio:16/9;object-fit:cover;border:8px solid #fff;box-shadow:0 3px 8px rgba(0,0,0,.25);border-bottom-width:24px}
+.pg p{font-size:17px;margin:4px 0;color:#3b2a20}
+.pg p.on{background:#ffe9a8;border-radius:8px}
+#showBar{position:fixed;bottom:16px;left:50%;transform:translateX(-50%);display:flex;gap:12px;z-index:16}
+</style>
+</head>
+<body>
+<canvas id="c" aria-label="My best memory album"></canvas>
+<div id="hud">
+  <div id="task" class="clay"><b id="taskEn">My Best Memory</b><span class="ja" id="taskJa">さいこうの 思い出アルバム</span></div>
+  <div id="score" class="clay">📒 <span id="scoreN">0</span> / <span id="scoreT">3</span></div>
+  <div class="ctl" id="ctlL"><button class="round clay" id="btnHear" aria-label="Hear it again">👂</button></div>
+  <div class="ctl" id="ctlR"><button class="round clay" id="btnGear" aria-label="Teacher settings">⚙️</button></div>
+</div>
+<div id="tray" aria-label="Choices"></div>
+<button id="next" class="big hide">📖 Next page</button>
+<div id="show" class="hide"><div id="showIn"></div><div id="showBar"><button class="big" id="btnSpeech">🎤 Play my speech</button><button class="big alt" id="btnShowAgain">🔁 New album</button></div></div>
+
+<div class="ov" id="start">
+  <div class="sheet clay">
+    <h1>My Best <em>Memory</em> Album</h1>
+    <p>Sota is making a memory album before graduation. Answer his questions, and clay stickers fly onto the page. Your answers become a speech!</p>
+    <p class="ja">ソウタと 卒業アルバムを 作ろう。質問に 答えると、ねんどの ステッカーが ページに とんでくる。さいごは スピーチに なるよ！</p>
+    <div class="steps">
+      <div><b>📸</b>“What’s your best memory?”</div>
+      <div><b>🎌</b>“What did you do?”</div>
+      <div><b>🤩</b>“How was it?”</div>
+    </div>
+    <div class="row"><button class="big" id="btnStart">▶ Open the album</button></div>
+  </div>
+</div>
+<div class="ov hide" id="set">
+  <div class="sheet clay">
+    <h2>Teacher settings</h2>
+    <label class="h">Who talks?</label>
+    <div class="opts" id="optMode"></div>
+    <label class="h">Pages</label>
+    <div class="opts" id="optN"></div>
+    <label class="h">Voice</label>
+    <div class="opts" id="optVoice"></div>
+    <label class="h">Music</label>
+    <div class="opts" id="optMusic"></div>
+    <div class="row"><button class="big" id="btnSetOk">Done</button></div>
+  </div>
+</div>
+<div id="rot">📱↻ Turn your phone sideways · <span class="ja">横向きにしてね</span></div>
+<script>
+{
+const store = { get(k, d) { try { const v = localStorage.getItem('memalbum.' + k); return v == null ? d : JSON.parse(v); } catch (e) { return d; } }, set(k, v) { try { localStorage.setItem('memalbum.' + k, JSON.stringify(v)); } catch (e) {} } };
+const cfg = { mode: store.get('mode', 'choose'), n: store.get('n', 3), voice: store.get('voice', 'on'), music: store.get('music', 'on') };
+/* ---------- sound: soft clay noises + a music box ---------- */
+let AC = null, master = null;
+function audio() { if (AC) return AC; try { AC = new (window.AudioContext || window.webkitAudioContext)(); master = AC.createGain(); master.gain.value = 0.8; master.connect(AC.destination); } catch (e) { AC = null; } return AC; }
+function tone(f, t0, dur, type = 'sine', g = 0.2, f2) { if (!AC) return; const o = AC.createOscillator(), v = AC.createGain(); o.type = type; o.frequency.setValueAtTime(f, t0); if (f2) o.frequency.exponentialRampToValueAtTime(f2, t0 + dur); v.gain.setValueAtTime(0.0001, t0); v.gain.exponentialRampToValueAtTime(g, t0 + 0.01); v.gain.exponentialRampToValueAtTime(0.0001, t0 + dur); o.connect(v); v.connect(master); o.start(t0); o.stop(t0 + dur + 0.05); }
+function noise(t0, dur, g = 0.15, freq = 900, q = 1) { if (!AC) return; const len = Math.max(1, Math.floor(AC.sampleRate * dur)), b = AC.createBuffer(1, len, AC.sampleRate), d = b.getChannelData(0); for (let i = 0; i < len; i++) d[i] = (Math.random() * 2 - 1) * Math.pow(1 - i / len, 2); const s = AC.createBufferSource(); s.buffer = b; const f = AC.createBiquadFilter(); f.type = 'bandpass'; f.frequency.value = freq; f.Q.value = q; const v = AC.createGain(); v.gain.value = g; s.connect(f); f.connect(v); v.connect(master); s.start(t0); }
+const sfx = {
+  stretch(p) { if (!AC) return; noise(AC.currentTime, 0.05, 0.03 + p * 0.05, 300 + p * 500, 4); },
+  plop() { if (!AC) return; const t = AC.currentTime; tone(520, t, 0.16, 'sine', 0.25, 160); noise(t, 0.08, 0.15, 600, 2); },
+  squish() { if (!AC) return; const t = AC.currentTime; noise(t, 0.14, 0.18, 380, 1.5); tone(140, t, 0.12, 'sine', 0.12, 90); },
+  thunk() { if (!AC) return; const t = AC.currentTime; tone(180, t, 0.18, 'triangle', 0.3, 80); noise(t, 0.05, 0.2, 1500, 1); tone(880, t + 0.06, 0.25, 'sine', 0.06); },
+  boing() { if (!AC) return; const t = AC.currentTime; const o = AC.createOscillator(), v = AC.createGain(), l = AC.createOscillator(), lg = AC.createGain(); o.frequency.value = 300; l.frequency.value = 18; lg.gain.value = 40; l.connect(lg); lg.connect(o.frequency); v.gain.setValueAtTime(0.16, t); v.gain.exponentialRampToValueAtTime(0.001, t + 0.45); o.connect(v); v.connect(master); o.start(t); l.start(t); o.stop(t + 0.5); l.stop(t + 0.5); },
+  lever() { if (!AC) return; const t = AC.currentTime; noise(t, 0.12, 0.25, 700, 1); tone(110, t + 0.05, 0.3, 'triangle', 0.3, 70); },
+  putt(t) { if (!AC) return; tone(70 + Math.random() * 10, t, 0.09, 'triangle', 0.18, 50); noise(t, 0.06, 0.06, 400, 1); },
+  giggle() { if (!AC) return; const t = AC.currentTime; [0, 0.11, 0.2, 0.28].forEach((d, i) => tone(620 + i * 70, t + d, 0.09, 'sine', 0.12, 520 + i * 60)); },
+  cheer() { if (!AC) return; const t = AC.currentTime; [523, 659, 784, 1047].forEach((f, i) => tone(f, t + i * 0.09, 0.5, 'triangle', 0.1)); }
+};
+const speak = (text, rate = 0.85) => { if (cfg.voice !== 'on') return; audio(); hubSay(text, rate); };
+
+/* ---------- the Learning Hub's American voice (Kokoro af_heart) from ../voice/, same key and padding as the Hub's player; tablet voice for anything missing ---------- */
+const VBASE = '../voice/'; let VIDX = null, vip = null, VTRIMS = {}; const VPACKS = new Map(); let vtok = 0, vsrc = null;
+const vkey = t => { t = String(t || '').trim(); if (/^[A-Za-z][.!]?$/.test(t)) return 'letter:' + t[0].toUpperCase(); return t.replace(/[‘’ʼ`]/g, "'").replace(/[“”"]/g, '').toLowerCase().replace(/[^a-z0-9'?]+/g, ' ').replace(/\s+\?/g, '?').replace(/\s+/g, ' ').trim(); };
+function vindex() { if (!vip) { vip = fetch(VBASE + 'index.json', { cache: 'no-cache' }).then(r => r.ok ? r.json() : null).then(j => (VIDX = j && j.lines ? j : null)).catch(() => null); fetch(VBASE + 'trims.json', { cache: 'no-cache' }).then(r => r.ok ? r.json() : null).then(t => { if (t && t.trims) VTRIMS = t.trims; }).catch(() => null); } return vip; }
+vindex();
+function vpack(i) { if (!VPACKS.has(i)) VPACKS.set(i, fetch(VBASE + VIDX.packs[i]).then(r => r.arrayBuffer()).then(b => new Promise((ok, no) => audio().decodeAudioData(b, ok, no))).catch(() => null)); return VPACKS.get(i); }
+function tabletSay(text, rate) { try { const u = new SpeechSynthesisUtterance(text); u.lang = 'en-US'; u.rate = rate; const v = speechSynthesis.getVoices().find(v => /en-US/i.test(v.lang)); if (v) u.voice = v; speechSynthesis.cancel(); speechSynthesis.speak(u); } catch (e) {} }
+async function hubSay(text, rate) {
+  const my = ++vtok; try { vsrc && vsrc.stop(); } catch (e) {} vsrc = null; try { speechSynthesis.cancel(); } catch (e) {}
+  await vindex(); const L = VIDX && VIDX.lines[vkey(text)];
+  if (L && audio()) {
+    const buf = await Promise.race([vpack(L[0]), new Promise(r => setTimeout(() => r(null), 4000))]); if (my !== vtok) return;
+    if (buf) { const src = AC.createBufferSource(), g = AC.createGain(); src.buffer = buf; src.connect(g); g.connect(master); vsrc = src;
+      const tr = VTRIMS[vkey(text)], cut = tr && tr[0] === L[0] && tr[1] === L[1] ? tr[2] : 0;
+      if (cut) { const t0 = AC.currentTime + 0.08; g.gain.setValueAtTime(0, t0); g.gain.linearRampToValueAtTime(1.15, t0 + 0.008); src.start(t0, (L[1] + cut) / 1000, (L[2] - cut + 200) / 1000); }
+      else { g.gain.value = 1.15; src.start(0, Math.max(0, (L[1] - 80) / 1000), (L[2] + 200) / 1000); }
+      return; }
+  }
+  if (my === vtok) tabletSay(text, rate);
+}
+
+/* a gentle graduation piano (C major, I–V–vi–IV) with a little bell melody, 6/8 */
+const CHORDS = [[48, 52, 55, 60], [43, 50, 55, 59], [45, 52, 57, 60], [41, 48, 53, 57]];
+const MEL = [76, 74, 72, 74, 76, 79, 77, 76, 74, 72, 71, 72, 74, 72, 69, 67, 69, 72, 76, 74, 72, 71, 72, 72];
+let musicT = 0, musicI = 0, musicOn = false;
+function musicTick() {
+  if (!AC || !musicOn || cfg.music !== 'on') return;
+  const step = 0.27; // one eighth note
+  while (musicT < AC.currentTime + 0.4) {
+    const bar = Math.floor(musicI / 6), s = musicI % 6, ch = CHORDS[bar % 4], hz = n => 440 * Math.pow(2, (n - 69) / 12);
+    const arp = [0, 1, 2, 3, 2, 1][s]; tone(hz(ch[arp] + 12), musicT, 0.9, 'sine', 0.03); tone(hz(ch[arp] + 24), musicT, 0.25, 'sine', 0.006);
+    if (s === 0) tone(hz(ch[0]), musicT, step * 6, 'triangle', 0.035);
+    if (s === 0 || s === 3) { const m = MEL[(bar * 2 + (s ? 1 : 0)) % MEL.length]; tone(hz(m), musicT, 0.7, 'sine', 0.035); tone(hz(m) * 3, musicT, 0.35, 'sine', 0.006); }
+    musicT += step; musicI++;
+  }
+}
+setInterval(musicTick, 120);
+/* ---------- canvas, design space 1280×720 ---------- */
+const cv = document.getElementById('c'), cx = cv.getContext('2d');
+let W = 0, H = 0, DPR = 1, K = 1, OX = 0, OY = 0;
+const DW = 1280, DH = 720, BENCH = 571, BASE = 540; // bench surface for loose parts, machine wheel line
+function resize() {
+  DPR = Math.min(2, devicePixelRatio || 1); W = innerWidth; H = innerHeight; cv.width = Math.round(W * DPR); cv.height = Math.round(H * DPR);
+  K = Math.min(W / DW, H / DH); OX = (W - DW * K) / 2; OY = (H - DH * K) / 2;
+}
+addEventListener('resize', resize); resize();
+const clamp = (v, a, b) => v < a ? a : v > b ? b : v, lerp = (a, b, t) => a + (b - a) * t;
+function rng(seed) { let s = (seed * 2654435761 + 1) >>> 0; return () => { s ^= s << 13; s >>>= 0; s ^= s >> 17; s ^= s << 5; s >>>= 0; return s / 4294967296; }; }
+function mk(w, h, fn) { const c = document.createElement('canvas'); c.width = Math.ceil(w); c.height = Math.ceil(h); fn(c.getContext('2d'), w, h); return c; }
+const hex = h => [0, 2, 4].map(i => parseInt(h.replace('#', '').slice(i, i + 2), 16)), rgb = (c, a = 1) => `rgba(${c[0] | 0},${c[1] | 0},${c[2] | 0},${a})`, mix = (a, b, t) => a.map((v, i) => v + (b[i] - v) * t);
+/* ---------- clay ---------- */
+const CLAYS = ['#c98b74', '#d4b162', '#a3b38a', '#8fa5b6', '#e3d2b0', '#b59aae', '#cf9f80'];
+const SPRITES = new Map(), SS = 2; // sprite supersampling
+function blobPath(w, h, r, seed, b) {
+  const R = rng(seed * 31 + b * 7), pts = [], n = 44, p = new Path2D();
+  for (let i = 0; i < n; i++) {
+    const t = i / n, per = 2 * (w + h - 4 * r) + 2 * Math.PI * r; let d = t * per, x, y;
+    const segs = [w - 2 * r, Math.PI * r / 2, h - 2 * r, Math.PI * r / 2, w - 2 * r, Math.PI * r / 2, h - 2 * r, Math.PI * r / 2];
+    let k = 0; while (k < 7 && d > segs[k]) { d -= segs[k]; k++; }
+    const arc = (cx0, cy0, a0) => { const a = a0 + d / r; return [cx0 + Math.cos(a) * r, cy0 + Math.sin(a) * r]; };
+    if (k === 0) [x, y] = [r + d, 0]; else if (k === 1) [x, y] = arc(w - r, r, -Math.PI / 2); else if (k === 2) [x, y] = [w, r + d]; else if (k === 3) [x, y] = arc(w - r, h - r, 0);
+    else if (k === 4) [x, y] = [w - r - d, h]; else if (k === 5) [x, y] = arc(r, h - r, Math.PI / 2); else if (k === 6) [x, y] = [0, h - r - d]; else [x, y] = arc(r, r, Math.PI);
+    const j = (R() - 0.5) * 3.2, cxp = w / 2, cyp = h / 2, dx = x - cxp, dy = y - cyp, L = Math.hypot(dx, dy) || 1;
+    pts.push([x + dx / L * j, y + dy / L * j]);
+  }
+  p.moveTo((pts[0][0] + pts[n - 1][0]) / 2, (pts[0][1] + pts[n - 1][1]) / 2);
+  for (let i = 0; i < n; i++) { const a = pts[i], c = pts[(i + 1) % n]; p.quadraticCurveTo(a[0], a[1], (a[0] + c[0]) / 2, (a[1] + c[1]) / 2); }
+  p.closePath(); return p;
+}
+function clayFinish(g, path, w, h, col, seed) {
+  const R = rng(seed + 99);
+  g.fillStyle = col; g.fill(path);
+  g.save(); g.clip(path);
+  const lg = g.createLinearGradient(0, 0, 0, h); lg.addColorStop(0, 'rgba(255,244,226,.38)'); lg.addColorStop(0.45, 'rgba(255,255,255,0)'); lg.addColorStop(1, 'rgba(50,25,12,.38)'); g.fillStyle = lg; g.fillRect(0, 0, w, h);
+  const rg = g.createRadialGradient(w * 0.28, h * 0.22, 2, w * 0.28, h * 0.22, Math.max(w, h) * 0.55); rg.addColorStop(0, 'rgba(255,250,236,.35)'); rg.addColorStop(1, 'rgba(255,250,236,0)'); g.fillStyle = rg; g.fillRect(0, 0, w, h);
+  // fingerprints
+  for (let f = 0; f < 2 + Math.floor(w / 120); f++) { const fx = R() * w, fy = R() * h, a0 = R() * 6; g.strokeStyle = 'rgba(60,30,15,.07)'; g.lineWidth = 1.1 * SS; for (let k = 1; k < 9; k++) { g.beginPath(); g.ellipse(fx, fy, k * 3.2 * SS, k * 2.4 * SS, a0, 0.3, 2.6); g.stroke(); } }
+  // tool marks and specks
+  for (let i = 0; i < w * h / 900; i++) { g.fillStyle = R() < 0.5 ? 'rgba(60,30,15,.12)' : 'rgba(255,248,230,.18)'; g.beginPath(); g.arc(R() * w, R() * h, (0.6 + R() * 1.4) * SS, 0, 7); g.fill(); }
+  g.strokeStyle = 'rgba(40,20,10,.28)'; g.lineWidth = 5 * SS; g.stroke(path);
+  g.restore();
+}
+function partSprite(text, w, h, col, seed, b, fs) {
+  const key = [text, w, h, col, seed, b, fs].join('|'); if (SPRITES.has(key)) return SPRITES.get(key);
+  const pad = 10, s = mk((w + pad * 2) * SS, (h + pad * 2) * SS, g => {
+    g.translate(pad * SS, pad * SS); const path = blobPath(w * SS, h * SS, Math.min(24, h * 0.32) * SS, seed, b);
+    clayFinish(g, path, w * SS, h * SS, col, seed);
+    // letters pressed into the clay
+    g.font = `700 ${fs * SS}px Fredoka, sans-serif`; g.textAlign = 'center'; g.textBaseline = 'middle';
+    g.fillStyle = 'rgba(255,246,228,.55)'; g.fillText(text, w * SS / 2, h * SS / 2 + 2.2 * SS);
+    g.fillStyle = '#2e1f17'; g.fillText(text, w * SS / 2, h * SS / 2);
+  });
+  SPRITES.set(key, s); if (SPRITES.size > 400) SPRITES.delete(SPRITES.keys().next().value); return s;
+}
+function clayBall(r, col, seed, b) {
+  const key = ['ball', r, col, seed, b].join('|'); if (SPRITES.has(key)) return SPRITES.get(key);
+  const s = mk((r * 2 + 12) * SS, (r * 2 + 12) * SS, g => { g.translate(6 * SS, 6 * SS); const p = blobPath(r * 2 * SS, r * 2 * SS, r * SS * 0.98, seed, b); clayFinish(g, p, r * 2 * SS, r * 2 * SS, col, seed); });
+  SPRITES.set(key, s); return s;
+}
+function clayRect(w, h, col, seed, b, rr) {
+  const key = ['rect', w, h, col, seed, b, rr].join('|'); if (SPRITES.has(key)) return SPRITES.get(key);
+  const s = mk((w + 12) * SS, (h + 12) * SS, g => { g.translate(6 * SS, 6 * SS); const p = blobPath(w * SS, h * SS, (rr || Math.min(18, h * 0.4)) * SS, seed, b); clayFinish(g, p, w * SS, h * SS, col, seed); });
+  SPRITES.set(key, s); return s;
+}
+const spr = (s, x, y, w, h) => cx.drawImage(s, x - 6, y - 6, w + 12, h + 12); // sprites carry a 6px pad (10 for parts)
+/* ---------- memories (New Horizon Elementary 6, Unit 7) ---------- */
+const EV = [
+  { id: 'trip', ev: 'our school trip', ja: '修学旅行', bg: 'kyoto', st: 'temple', place: 'We went to Kyoto.', acts: [['temple', 'We saw many temples.', 'お寺を たくさん 見た'], ['deer', 'We saw deer in Nara.', '奈良で シカを 見た'], ['matcha', 'We ate matcha ice cream.', '抹茶アイスを 食べた']] },
+  { id: 'sports', ev: 'our sports day', ja: '運動会', bg: 'sports', st: 'baton', place: 'It was in October.', acts: [['baton', 'We enjoyed the relay.', 'リレーを 楽しんだ'], ['pompom', 'We cheered for our team.', 'チームを おうえんした'], ['rope', 'We played tug of war.', 'つなひきを した']] },
+  { id: 'camp', ev: 'our summer camp', ja: '林間学校', bg: 'camp', st: 'tent', place: 'We went to the mountains.', acts: [['tent', 'We slept in a tent.', 'テントで ねた'], ['stars', 'We saw many stars.', '星を たくさん 見た'], ['currypot', 'We made curry.', 'カレーを 作った']] },
+  { id: 'music', ev: 'our music festival', ja: '音楽会', bg: 'music', st: 'notes', place: 'It was in the gym.', acts: [['notes', 'We sang a song together.', 'みんなで 歌った'], ['recorder', 'I played the recorder.', 'リコーダーを ふいた'], ['drum', 'I played the drum.', 'たいこを たたいた']] },
+  { id: 'field', ev: 'our field trip', ja: '遠足', bg: 'aqua', st: 'dolphin', place: 'We went to the aquarium.', acts: [['dolphin', 'We saw a dolphin show.', 'イルカショーを 見た'], ['penguin', 'We saw cute penguins.', 'かわいい ペンギンを 見た'], ['jellyfish', 'We saw jellyfish.', 'クラゲを 見た']] },
+];
+const FEEL = [['fantastic', '🤩', 'すばらしい'], ['fun', '😄', 'たのしい'], ['exciting', '🎉', 'わくわく'], ['beautiful', '🌸', 'きれい'], ['delicious', '😋', 'おいしい'], ['interesting', '🧐', 'おもしろい']];
+const IMG = {}; const img = (k, src) => { if (!IMG[k]) { const im = new Image(); im.src = src; IMG[k] = im; } return IMG[k]; };
+for (const k of ['class', 'kyoto', 'sports', 'camp', 'music', 'aqua']) img('bg-' + k, 'art/' + k + '.webp');
+for (const k of ['boy-wave', 'boy-jump', 'boy-point']) img(k, 'art/' + k + '.webp');
+for (const e of EV) for (const a of e.acts) img(a[0], 'art/' + a[0] + '.webp');
+const $ = id => document.getElementById(id);
+const cap = s => s[0].toUpperCase() + s.slice(1);
+const pickR = a => a[Math.floor(Math.random() * a.length)];
+function shuffle(a) { a = a.slice(); for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; }
+
+/* ---------- state ---------- */
+let phase = 'title', step = 0, page = null, pages = [], bgNow = 'class', bgOld = null, bgFade = 1, stickers = [], crumbs = [], flash = 0, want = null, t0 = 0;
+const boy = { pose: 'boy-wave', jump: 0, x: 230, shake: 0 };
+function setTask(en, ja) { $('taskEn').textContent = en; $('taskJa').textContent = ja; const t = $('task'); t.classList.remove('pop'); void t.offsetWidth; t.classList.add('pop'); }
+function score() { $('scoreN').textContent = pages.length; $('scoreT').textContent = cfg.n; }
+function setBg(k) { if (k === bgNow) return; bgOld = bgNow; bgNow = k; bgFade = 0; }
+const lines = () => page ? page.lines : [];
+
+function startAlbum() {
+  audio(); musicStart(); $('start').classList.add('hide'); $('show').classList.add('hide');
+  phase = 'play'; pages = []; score(); setBg('class'); newPage();
+}
+function newPage() {
+  page = { ev: null, act: null, feel: null, lines: [], stick: [] }; stickers = []; step = 0; boy.pose = 'boy-wave'; boy.jump = 1; $('next').classList.add('hide');
+  const left = EV.filter(e => !pages.some(p => p.ev.id === e.id));
+  if (cfg.mode === 'listen') { want = pickR(left); speak('My best memory is ' + want.ev + '.', 0.85); setTask('👂 Listen! What’s Sota’s best memory?', 'ソウタの 思い出は どれ？ よく きいてね'); }
+  else { speak('What’s your best memory?'); setTask('“What’s your best memory?”', 'さいこうの 思い出は？ 英語で 答えて、えらぼう'); }
+  tray(left.map(e => ({ img: 'art/' + e.st + '.webp', label: e.ev.replace('our ', ''), ja: e.ja, val: e })), chooseEvent);
+}
+function chooseEvent(e, btn) {
+  if (cfg.mode === 'listen' && want && e !== want) return miss(btn, 'My best memory is ' + want.ev + '.');
+  page.ev = e; setBg(e.bg); boy.pose = 'boy-jump'; boy.jump = 1; flash = 1; sfx.cheer(); shutter();
+  addLine('My best memory is ' + e.ev + '.'); setTimeout(() => addLine(e.place), 1600);
+  setTimeout(askAct, 3300); trayOff();
+}
+function askAct() {
+  step = 1; boy.pose = 'boy-point'; const e = page.ev;
+  if (cfg.mode === 'listen') { want = pickR(e.acts); speak(want[1], 0.85); setTask('👂 Listen! What did Sota do?', '何を したかな？ よく きいてね'); }
+  else { speak('What did you do?'); setTask('“What did you do?”', '何を した？ ステッカーを えらんで、英語で 言おう'); }
+  tray(e.acts.map(a => ({ img: 'art/' + a[0] + '.webp', label: a[1].replace(/^(We|I) /, '').replace(/\.$/, ''), ja: a[2], val: a })), chooseAct);
+}
+function chooseAct(a, btn) {
+  if (cfg.mode === 'listen' && want && a !== want) return miss(btn, want[1]);
+  page.act = a; trayOff(); const r = btn.getBoundingClientRect();
+  stickers.push({ k: a[0], from: [((r.left + r.width / 2) - OX) / K, ((r.top + r.height / 2) - OY) / K], to: [1080, 230], t: 0, r: -0.15 + Math.random() * 0.3, s: 1.2 });
+  sfx.plop(); addLine(a[1]); setTimeout(askFeel, 2000);
+}
+function askFeel() {
+  step = 2; boy.pose = 'boy-wave';
+  let fs = FEEL.filter(f => f[0] !== 'delicious' || /ate|made curry/.test(page.act[1]));
+  fs = shuffle(fs).slice(0, 4);
+  if (cfg.mode === 'listen') { want = pickR(fs); speak('It was ' + want[0] + '.', 0.85); setTask('👂 Listen! How was it?', 'どうだった？ よく きいてね'); }
+  else { speak('How was it?'); setTask('“How was it?”', 'どうだった？ 気持ちを えらんで 言おう'); }
+  tray(fs.map(f => ({ emo: f[1], label: f[0], ja: f[2], val: f })), chooseFeel);
+}
+function chooseFeel(f, btn) {
+  if (cfg.mode === 'listen' && want && f !== want) return miss(btn, 'It was ' + want[0] + '.');
+  page.feel = f; trayOff(); addLine('It was ' + f[0] + '.'); boy.pose = 'boy-jump'; boy.jump = 1; sfx.cheer();
+  for (let k = 0; k < 40; k++) crumbs.push({ x: 640 + Math.random() * 600, y: 120, vx: (Math.random() - .5) * 300, vy: -Math.random() * 300, life: 1.6, col: ['#f2c14e', '#e86a5b', '#6fb3d2', '#9ccf72', '#f29cc0'][k % 5], r: 4 + Math.random() * 4 });
+  setTimeout(() => { pages.push(page); score(); speak(page.lines.join(' '), 0.9); setTask('Page ' + pages.length + ' is done! 📒', 'ページが できた！ スピーチを きいて、まねして 言おう');
+    $('next').textContent = pages.length >= cfg.n ? '📒 See my album' : '📖 Next page'; $('next').classList.remove('hide'); }, 1600);
+}
+function miss(btn, again) { btn.classList.remove('no'); void btn.offsetWidth; btn.classList.add('no'); sfx.boing(); boy.shake = 1; speak('Listen again!'); setTimeout(() => speak(again, 0.8), 1100); setTask('Not that one. Listen again! 👂', 'ちがうよ。もう一度 きいてね'); }
+function addLine(s) { page.lines.push(s); page.lt = 0; }
+$('next').onclick = () => { $('next').classList.add('hide'); if (pages.length >= cfg.n) showAlbum(); else { setBg('class'); newPage(); } };
+
+/* the finished album: every page with its speech; 🎤 reads it, line by line */
+function showAlbum() {
+  phase = 'show'; trayOff(); setBg('class'); boy.pose = 'boy-wave';
+  const box = $('showIn'); box.innerHTML = '';
+  pages.forEach((p, i) => { const d = document.createElement('div'); d.className = 'pg'; d.style.setProperty('--r', (i % 2 ? 1.2 : -1.2) + 'deg');
+    d.innerHTML = `<img src="art/${p.ev.bg}.webp" alt="">` + p.lines.map(l => `<p>${l}</p>`).join(''); box.appendChild(d); });
+  $('show').classList.remove('hide'); speak('My memory album!'); setTask('My Best Memory Album 📒', 'アルバムが できた！ 🎤で スピーチを しよう');
+}
+let speechTok = 0;
+$('btnSpeech').onclick = async () => {
+  const my = ++speechTok; const ps = [...document.querySelectorAll('#showIn p')]; const all = ['Hello, everyone.', ...pages.flatMap(p => p.lines), 'Thank you.'];
+  let j = -1;
+  for (let i = 0; i < all.length; i++) {
+    if (my !== speechTok) return; ps.forEach(p => p.classList.remove('on')); if (i > 0 && i < all.length - 1) { j++; ps[j].classList.add('on'); ps[j].scrollIntoView({ block: 'nearest', behavior: 'smooth' }); }
+    speak(all[i], 0.9); await new Promise(r => setTimeout(r, 900 + all[i].length * 62));
+  }
+  ps.forEach(p => p.classList.remove('on'));
+};
+$('btnShowAgain').onclick = startAlbum;
+
+/* ---------- the clay choice tray ---------- */
+let trayCb = null;
+function tray(items, cb) {
+  trayCb = cb; const t = $('tray'); t.innerHTML = ''; t.classList.remove('pop'); void t.offsetWidth; t.classList.add('pop');
+  for (const it of items) { const b = document.createElement('button'); b.className = 'pick'; b.setAttribute('aria-label', it.label + ' ' + it.ja);
+    b.innerHTML = (it.img ? `<img src="${it.img}" alt="">` : `<span class="emo">${it.emo}</span>`) + `<small>${it.label}</small>`;
+    b.onclick = () => { audio(); if (trayCb) trayCb(it.val, b); }; t.appendChild(b); }
+}
+function trayOff() { trayCb = null; $('tray').innerHTML = ''; }
+function shutter() { if (!AC) return; const t = AC.currentTime; noise(t, 0.04, 0.3, 3000, 1); noise(t + 0.07, 0.05, 0.25, 2000, 1); tone(1800, t, 0.05, 'square', 0.03); }
+
+/* ---------- update + draw ---------- */
+function update(dt) {
+  bgFade = Math.min(1, bgFade + dt / 0.9); flash = Math.max(0, flash - dt * 2.2); boy.jump = Math.max(0, boy.jump - dt * 1.5); boy.shake = Math.max(0, boy.shake - dt * 2);
+  if (page) page.lt = (page.lt || 0) + dt;
+  for (const s of stickers) if (s.t < 1) { s.t = Math.min(1, s.t + dt / 0.7); if (s.t >= 1) { sfx.thunk(); for (let k = 0; k < 10; k++) crumbs.push({ x: s.to[0], y: s.to[1], vx: (Math.random() - .5) * 300, vy: -Math.random() * 260, life: .8, col: '#fff6dc', r: 3 + Math.random() * 3 }); } }
+  for (const c of crumbs) { c.vy += 700 * dt; c.x += c.vx * dt; c.y += c.vy * dt; c.life -= dt; } crumbs = crumbs.filter(c => c.life > 0); t0 += dt;
+}
+function cover(im, alpha, t) {
+  if (!im || !im.naturalWidth) return; const s = Math.max(W / im.naturalWidth, H / im.naturalHeight) * (1.04 + Math.sin(t * 0.05) * 0.02);
+  const w = im.naturalWidth * s, h = im.naturalHeight * s; cx.globalAlpha = alpha; cx.drawImage(im, (W - w) / 2 + Math.sin(t * 0.07) * W * 0.01, (H - h) / 2, w, h); cx.globalAlpha = 1;
+}
+function rrect(x, y, w, h, r) { cx.beginPath(); cx.moveTo(x + r, y); cx.arcTo(x + w, y, x + w, y + h, r); cx.arcTo(x + w, y + h, x, y + h, r); cx.arcTo(x, y + h, x, y, r); cx.arcTo(x, y, x + w, y, r); cx.closePath(); }
+function drawImgB(im, x, bottom, h, o = {}) { if (!im || !im.naturalWidth) return; const w = h * im.naturalWidth / im.naturalHeight; cx.save(); cx.translate(x, bottom); cx.rotate(o.r || 0); cx.scale(o.sx || 1, o.sy || 1); if (o.shadow) { cx.fillStyle = 'rgba(0,0,0,.3)'; cx.beginPath(); cx.ellipse(0, -6, w * .32, 12, 0, 0, 7); cx.fill(); } cx.drawImage(im, -w / 2, -h, w, h); cx.restore(); }
+function wrap(text, maxW) { const words = text.split(' '), out = []; let cur = ''; for (const w of words) { const t = cur ? cur + ' ' + w : w; if (cx.measureText(t).width > maxW && cur) { out.push(cur); cur = w; } else cur = t; } if (cur) out.push(cur); return out; }
+function drawPage(t) {
+  if (!page || phase === 'show' || phase === 'title') return;
+  const X = 600, Y = 96, PW = 640, PH = 470;
+  cx.save(); cx.translate(X + PW / 2, Y + PH / 2); cx.rotate(-0.02); cx.translate(-PW / 2, -PH / 2);
+  cx.shadowColor = 'rgba(0,0,0,.45)'; cx.shadowBlur = 30; cx.shadowOffsetY = 14; cx.fillStyle = '#f5ebd5'; rrect(0, 0, PW, PH, 16); cx.fill(); cx.shadowColor = 'transparent';
+  cx.strokeStyle = 'rgba(150,110,70,.18)'; cx.lineWidth = 2; for (let y = 300; y < PH - 20; y += 40) { cx.beginPath(); cx.moveTo(28, y); cx.lineTo(PW - 28, y); cx.stroke(); }
+  // polaroid of the place
+  const im = page.ev ? IMG['bg-' + page.ev.bg] : null;
+  cx.save(); cx.translate(40, 30); cx.rotate(-0.04); cx.fillStyle = '#fff'; cx.shadowColor = 'rgba(0,0,0,.3)'; cx.shadowBlur = 10; cx.shadowOffsetY = 4; cx.fillRect(0, 0, 340, 230); cx.shadowColor = 'transparent';
+  if (im && im.naturalWidth) { const sw = im.naturalWidth, sh = sw * 190 / 324; cx.drawImage(im, 0, (im.naturalHeight - sh) / 2, sw, sh, 8, 8, 324, 190); } else { cx.fillStyle = '#e2d7c0'; cx.fillRect(8, 8, 324, 190); cx.fillStyle = '#9c8a70'; cx.font = '60px sans-serif'; cx.textAlign = 'center'; cx.textBaseline = 'middle'; cx.fillText('📸', 170, 103); }
+  cx.fillStyle = 'rgba(255,255,255,' + flash + ')'; cx.fillRect(8, 8, 324, 190);
+  cx.fillStyle = '#7a5a44'; cx.font = '600 18px Fredoka, ui-rounded, system-ui, sans-serif'; cx.textAlign = 'center'; cx.fillText(page.ev ? cap(page.ev.ev.replace('our ', '')) : '?', 170, 220);
+  // washi tape
+  cx.fillStyle = 'rgba(232,140,120,.65)'; cx.save(); cx.translate(150, -6); cx.rotate(0.12); cx.fillRect(0, 0, 80, 22); cx.restore(); cx.restore();
+  // the speech, written line by line
+  cx.fillStyle = '#3b2a20'; cx.font = '600 26px Fredoka, ui-rounded, system-ui, sans-serif'; cx.textAlign = 'left'; cx.textBaseline = 'alphabetic';
+  let y = 292; page.lines.forEach((l, i) => { const last = i === page.lines.length - 1, n = last ? Math.floor(Math.min(1, page.lt * 1.6) * l.length) : l.length; for (const row of wrap(l.slice(0, n), PW - 70)) { cx.fillText(row, 34, y); y += 38; } });
+  cx.restore();
+  // stickers fly to the page (drawn in screen space of the page)
+  for (const s of stickers) { const e = 1 - Math.pow(1 - s.t, 3), x = lerp(s.from[0], s.to[0], e), yy = lerp(s.from[1], s.to[1], e) - Math.sin(s.t * Math.PI) * 160, sq = s.t >= 1 ? 1 + Math.sin(Math.min(1, (t0 % 100)) * 0) : 1; drawImgB(IMG[s.k], x, yy + 80, 170 * lerp(0.6, 1, e), { r: s.r * e }); }
+}
+function draw(t) {
+  cx.setTransform(DPR, 0, 0, DPR, 0, 0); cx.fillStyle = '#1d1712'; cx.fillRect(0, 0, W, H);
+  if (bgOld && bgFade < 1) cover(IMG['bg-' + bgOld], 1, t); cover(IMG['bg-' + bgNow], bgOld ? bgFade : 1, t);
+  // warm grade + vignette so the clay boy belongs to the photo
+  const vg = cx.createRadialGradient(W * 0.45, H * 0.55, H * 0.25, W / 2, H * 0.5, Math.max(W, H) * 0.85); vg.addColorStop(0, 'rgba(0,0,0,0)'); vg.addColorStop(1, 'rgba(25,14,6,.5)'); cx.fillStyle = vg; cx.fillRect(0, 0, W, H);
+  const k = DPR * K; cx.setTransform(k, 0, 0, k, DPR * OX, DPR * OY);
+  drawPage(t);
+  // Sota
+  const j = Math.sin(boy.jump * Math.PI) * 70, bob = Math.sin(t * 2.4) * 4, shk = Math.sin(boy.shake * 30) * boy.shake * 0.08;
+  const sq = boy.jump > 0.85 ? 0.92 : 1;
+  drawImgB(IMG[boy.pose], boy.x, 716 - j + bob, 540, { r: shk, sx: 2 - sq, sy: sq, shadow: j < 5 });
+  for (const c of crumbs) { cx.globalAlpha = Math.min(1, c.life * 2); cx.fillStyle = c.col; cx.beginPath(); cx.arc(c.x, c.y, c.r || 4, 0, 7); cx.fill(); } cx.globalAlpha = 1;
+  if (flash > 0) { cx.setTransform(DPR, 0, 0, DPR, 0, 0); cx.fillStyle = `rgba(255,255,255,${flash * 0.35})`; cx.fillRect(0, 0, W, H); }
+}
+
+/* ---------- HUD placement ---------- */
+function place() {
+  document.documentElement.style.setProperty('--k', String(Math.max(0.55, K)));
+  const tr = $('tray'); tr.style.left = (OX + 440 * K) + 'px'; tr.style.width = (820 * K) + 'px'; tr.style.top = (OY + 584 * K) + 'px'; tr.style.height = (130 * K) + 'px';
+  const nx = $('next'); nx.style.left = (OX + 760 * K) + 'px'; nx.style.top = (OY + 610 * K) + 'px';
+}
+addEventListener('resize', place); place();
+function musicStart() { if (!musicOn && AC) { musicOn = true; musicT = AC.currentTime + 0.3; } }
+
+/* ---------- settings ---------- */
+function opts(id, list, key) { const box = $(id); box.innerHTML = ''; list.forEach(([val, label]) => { const b = document.createElement('button'); b.className = 'opt'; b.textContent = label; b.setAttribute('aria-pressed', cfg[key] === val); b.onclick = () => { cfg[key] = val; store.set(key, val); [...box.children].forEach(x => x.setAttribute('aria-pressed', x === b)); score(); }; box.appendChild(b); }); }
+$('btnGear').onclick = () => { opts('optMode', [['choose', '🗣️ Students answer and choose'], ['listen', '👂 Sota talks (listening)']], 'mode'); opts('optN', [[2, '2'], [3, '3'], [5, '5 (all)']], 'n'); opts('optVoice', [['on', '🔊 On'], ['off', '🔇 Off']], 'voice'); opts('optMusic', [['on', '🎶 On'], ['off', '🔇 Off']], 'music'); $('set').classList.remove('hide'); };
+$('btnSetOk').onclick = () => $('set').classList.add('hide');
+$('btnHear').onclick = () => { audio(); if (cfg.mode === 'listen' && want) speak(Array.isArray(want) ? (want.length === 3 && want[1].includes(' ') ? want[1] : 'It was ' + want[0] + '.') : 'My best memory is ' + want.ev + '.', 0.8); else speak(step === 0 ? 'What’s your best memory?' : step === 1 ? 'What did you do?' : 'How was it?'); };
+$('btnStart').onclick = startAlbum;
+
+let last = performance.now();
+function frame(now) { const dt = Math.min(0.05, (now - last) / 1000); last = now; update(dt); draw(now / 1000); requestAnimationFrame(frame); }
+score(); requestAnimationFrame(frame);
+window.__ma = { get phase() { return phase; }, get page() { return page; }, startAlbum, choose(i) { const b = document.querySelectorAll('#tray .pick')[i]; b && b.click(); }, next() { $('next').click(); }, sim(s) { for (let i = 0; i < s * 30; i++) update(1 / 30); } };
+}
+</script>
+</body>
+</html>

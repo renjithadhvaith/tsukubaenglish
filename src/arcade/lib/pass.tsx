@@ -156,6 +156,7 @@ const CSS = `
 .pass-make{ display:flex; flex-wrap:wrap; gap:.6rem; align-items:center; }
 .pass-made{ display:grid; gap:.5rem; justify-items:start; margin:.4rem 0; }
 .pass-box{ display:flex; flex-wrap:wrap; gap:.4rem; align-items:center; } .pass-box code{ word-break:break-all; background:var(--u-soft); padding:.3rem .5rem; border-radius:8px; }
+.pass-card code{ word-break:break-all; overflow-wrap:anywhere; white-space:normal; }
 .pass-rows{ list-style:none; padding:0; display:grid; gap:.5rem; } .pass-rows li{ display:flex; flex-wrap:wrap; gap:.4rem; align-items:center; justify-content:space-between; border-bottom:1px dashed var(--u-line); padding-bottom:.4rem; }
 .pass-btns{ display:flex; gap:.3rem; flex-wrap:wrap; } .pass-stop{ color:#b3261e; }
 `;

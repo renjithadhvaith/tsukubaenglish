@@ -51,3 +51,22 @@ describe('phase 9b: Clay Shape Workshop + friend pass', () => {
     localStorage.removeItem('unitarcade.ua.pass');
   });
 });
+
+describe('phase 9c: Grade 5 Clay Diner + Grade 6 Memory Album', () => {
+  it('both are registered for their grades with guides, notes and art', async () => {
+    const { ACT_FIT, fitsGrade } = await import('./actfit');
+    expect(fitsGrade('claydiner', 5)).toBe(true); expect(fitsGrade('claydiner', 3)).toBe(false);
+    expect(fitsGrade('memalbum', 6)).toBe(true); expect(fitsGrade('memalbum', 5)).toBe(false);
+    for (const id of ['claydiner', 'memalbum']) { expect(ACT_FIT[id]).toBeTruthy(); expect(GUIDES[id]).toBeTruthy(); expect(EXTRA[id]).toBeTruthy(); }
+    for (const f of ['claydiner/index.html', 'claydiner/art/diner.webp', 'claydiner/art/chef.webp', 'claydiner/art/rabbit.webp', 'claydiner/art/fox.webp', 'claydiner/art/panda.webp',
+      'memalbum/index.html', 'memalbum/art/kyoto.webp', 'memalbum/art/boy-wave.webp', 'memalbum/art/boy-jump.webp', 'memalbum/art/boy-point.webp']) expect(existsSync(pub('/' + f)), f).toBe(true);
+  });
+  it('every picture the two pages load exists', async () => {
+    const { readFileSync } = await import('node:fs');
+    const d = readFileSync(pub('/claydiner/index.html'), 'utf8');
+    for (const m of d.matchAll(/id: '([a-z]+)', en:/g)) expect(existsSync(pub(`/claydiner/art/${m[1]}.webp`)), m[1]).toBe(true);
+    const a = readFileSync(pub('/memalbum/index.html'), 'utf8');
+    for (const m of a.matchAll(/\['([a-z]+)', '(?:We|I) /g)) expect(existsSync(pub(`/memalbum/art/${m[1]}.webp`)), m[1]).toBe(true);
+    for (const m of a.matchAll(/bg: '([a-z]+)'/g)) expect(existsSync(pub(`/memalbum/art/${m[1]}.webp`)), m[1]).toBe(true);
+  });
+});
