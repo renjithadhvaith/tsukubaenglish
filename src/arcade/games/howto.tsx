@@ -404,8 +404,8 @@ export const GUIDES: Record<string, Guide> = {
       { img: H('oceanchain', 3), e: '♻️', who: 'A', en: 'We can start from the 4Rs. We can reuse bags.', ja: '4Rsから はじめよう。バッグを くりかえし 使おう。' }],
   },
   clocktower: {
-    steps: [[H('clocktower', 1), '🕰️', '「What time is it?」 ねんどの とけいの はりを うごかそう。', '“What time is it?” Turn the clay clock hands.'],
-      [H('clocktower', 2), '🍳', 'じかんを えいごで いって ✔ を タップ！しゃしんが かわるよ。', 'Say the time in English and tap ✔ to see Hana’s scene!'],
+    steps: [[H('clocktower', 1), '🕰️', 'ねこの トケイが とけいを うごかすよ。「What time is it?」', 'Tokei the cat turns the clock: “What time is it?”'],
+      [H('clocktower', 2), '🍳', 'みんなで えいごで いってから こたえを タップ！ハナが つぎの ばしょへ。', 'Say it together, then tap the answer. Hana goes to her next place!'],
       [H('clocktower', 3), '🌙', 'ゆうがたから よるへ そらが かわる！リボンで 1にちを きこう。', 'Watch the sky turn to starry night, then play the day ribbon!']],
     demo: [{ img: H('clocktower', 1), e: '🐱', who: 'A', en: 'What time is it?', ja: 'なんじ ですか？' },
       { img: H('clocktower', 2), e: '🍳', who: 'B', en: 'It’s seven o’clock. It’s breakfast time!', ja: '7じ だよ。あさごはんの じかん！' },

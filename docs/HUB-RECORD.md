@@ -1928,3 +1928,11 @@ Google Flow project "Dec 09 - 12:44" (renbol2025; Nano Banana 3 for the first 21
   - *Giant props:* breakfast tray, lunch tray, pencil and randoseru are not drawn again (they are already in the photo or on Hana); only the dorayaki, duck and ball, at about a third of Hana's height.
   - *Sun in the kitchen ceiling:* the sky band, sun, cloud and stars are drawn only over outdoor photos (school gate, park); indoors the photo just gets the time-of-day colour. A small sun and moon move in the sky beside the clock tower in every scene. 12:00 says "Noon"; the time pill widens to fit.
 - Checked by playing a whole Ocean round (5 links, plastic bag, 4Rs, recap, poster) and a whole Clock Tower day (6 stops, ribbon). No page errors; arcade tests 1217 pass.
+
+## 9 Dec 2026 (late night): Clock Tower, how it plays (second rework)
+Renjith: "It asks What time is it?, the sentence and the clock both show 6, ✔ says try again; set 7 and it passes. What is this game?" The question asked about the clock, but the game wanted the *next* time. Now:
+- **🗣️ Read the clock (default):** Tokei turns the clock to the new time (ticks, cuckoo), asks "What time is it?", and three answer cards appear ("It's six / seven / eight o'clock."). The class says it together, a helper taps; right → Hana goes to the new place ("It's seven o'clock. It's breakfast time!"), wrong → the card shakes and greys, "Hmm, try again!" with a hint to look at the short hand. No ±1h/✔ buttons in this mode.
+- **👂 Listen to Hana and turn the clock** (⚙️): Hana says the time, the class turns the hands and taps ✔.
+- **🧑 My Day:** the place is shown first ("Breakfast time! Set your clock, then ✔"), pairs set their own time, then "How about you?".
+- **📺 Hana in a round "wipe" window** (bottom-right, like the reaction cameras on Japanese variety shows) instead of standing in the photo: the photo stays clean and nothing is out of proportion. A ♪ bubble shows while she talks. The "Next" card and the clay stage are gone.
+- How-to guide, teacher notes, plan, help and menu text updated to match; `__ct.pickRight()` / `pickWrong()` test hooks.

@@ -103,11 +103,11 @@ export function ClockTower({ ctx }: { ctx: GameCtx }) {
     <div className="u-sent act-wrap">
       <Plan title="Clay Clock Tower Day" plan={{
         goals: ['Ask and tell the time: “What time is it?” “It’s seven o’clock.” “It’s 8:30.”', 'Connect times with daily routines: “It’s breakfast time.” “It’s time to go.” “It’s lunch time.” “It’s bedtime.”'],
-        tips: ['Drag the minute hand (the hour hand follows naturally) or tap −1h / +1h for small hands.', 'Watch the sky smoothly turn from sunrise to golden evening to starry night with a rising clay moon.', 'Try 🧑 My Day so pairs set their own times and play back their day ribbon as a speech.'],
-        steps: [['🕰️', 'Ask', '“What time is it?”'], ['👉', 'Turn hands', 'Move the clock hands to match the time, then tap ✔.'], ['🌙', 'Follow the day', 'Watch the sky turn to night and hear Hana’s Day ribbon!']],
+        tips: ['Tokei turns the clock; the class says the time before anyone taps an answer card.', '⚙️ → Listen: Hana says the time and a helper turns the hands (drag the minute hand, or tap −1h / +1h), then ✔.', 'Watch the sky smoothly turn from sunrise to golden evening to starry night with a rising clay moon.', 'Try 🧑 My Day so pairs set their own times and play back their day ribbon as a speech.'],
+        steps: [['🕰️', 'Ask', 'Tokei turns the clock: “What time is it?”'], ['🗣️', 'Answer', '“It’s seven o’clock.” Then tap that card; Hana goes to breakfast.'], ['🌙', 'Follow the day', 'Watch the sky turn to night and hear Hana’s Day ribbon!']],
       }} />
       <HowTo id="clocktower" grade={ctx.grade} />
-      <Criteria purpose="Move the clay clock from morning to bedtime so Hana finishes her day." gap="In Listen mode, Tokei says the time and the class sets the clock without seeing the number." build="In 🧑 My Day, students set their own daily times and ask partners “How about you?”" />
+      <Criteria purpose="Move the clay clock from morning to bedtime so Hana finishes her day." gap="In Listen mode, Hana says the time and the class sets the clock without seeing the number." build="In 🧑 My Day, students set their own daily times and ask partners “How about you?”" />
       <Dialogue lines={[['A', 'What time is it?'], ['B', 'It’s seven o’clock. It’s breakfast time!'], ['A', 'What time is it?'], ['B', 'It’s eight o’clock. It’s time to go!'], ['A', 'What time is it?'], ['B', 'It’s nine o’clock. It’s bedtime!']]} />
       <ClayFrame path="clocktower" title="Clay Clock Tower Day" />
     </div>

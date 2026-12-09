@@ -39,6 +39,15 @@ button{font:inherit;color:inherit;border:0;cursor:pointer}
 .cbtn:active{transform:translateY(5px) scale(.95)}
 .cbtn.go{background:#47a36e;color:#fffdf6;min-width:calc(var(--k,1) * 96px);font-size:calc(var(--k,1) * 28px);box-shadow:inset -3px -5px 0 rgba(20,76,44,.32),inset 3px 3px 0 rgba(205,255,220,.38),0 6px 0 #26603e,0 12px 20px rgba(0,0,0,.34)}
 
+/* 9 Dec 2026: three answer cards for "What time is it?" (the class says it, a helper taps) */
+#answers{position:fixed;z-index:8;display:flex;gap:calc(var(--k,1) * 12px);justify-content:center;pointer-events:auto}
+#answers.hide{display:none}
+.ans{flex:1;min-height:calc(var(--k,1) * 78px);padding:4px 10px;border-radius:26px 22px 28px 20px;background:var(--cream);color:var(--ink);font-weight:700;font-size:clamp(16px,calc(var(--k,1) * 27px),30px);line-height:1.05;box-shadow:inset -3px -5px 0 rgba(90,56,36,.18),inset 3px 3px 0 rgba(255,252,240,.7),0 6px 0 #9e8669,0 12px 20px rgba(0,0,0,.3);transition:transform .12s}
+.ans:active{transform:translateY(5px) scale(.96)}
+.ans.no{opacity:.45;animation:shake .4s}
+.ans.yes{background:#47a36e;color:#fffdf6;box-shadow:0 6px 0 #26603e}
+@keyframes shake{25%{transform:translateX(-8px) rotate(-2deg)}50%{transform:translateX(7px) rotate(2deg)}75%{transform:translateX(-4px)}}
+
 /* Overlays */
 .ov{position:fixed;inset:0;z-index:20;display:grid;place-items:center;padding:18px;background:radial-gradient(ellipse at 50% 50%,rgba(28,18,12,.2),rgba(18,12,8,.7))}
 .sheet{width:min(660px,94vw);max-height:90dvh;overflow:auto;padding:clamp(18px,3vh,28px) clamp(18px,3vw,32px);text-align:center;border-radius:34px 30px 36px 28px}
@@ -101,14 +110,16 @@ button{font:inherit;color:inherit;border:0;cursor:pointer}
   <button class="cbtn go" id="btnCheck" aria-label="Check time">✔</button>
 </div>
 
+<div id="answers" class="hide" aria-label="Answers"></div>
+
 <div class="ov" id="start">
   <div class="sheet clay">
     <h1>Clay Clock Tower <em>Day</em></h1>
-    <p>Turn the clay clock hands from morning to starry night! Tell the time in English and follow Hana’s day.</p>
-    <p class="ja">ねんどの とけいの はりを うごかして、あさから よるまで えいごで じかんを いおう！</p>
+    <p>Tokei the cat turns the clock. Say the time in English and follow Hana’s day from morning to starry night!</p>
+    <p class="ja">ねこの トケイが とけいを うごかすよ。「What time is it?」に えいごで こたえて、ハナの いちにちを すすめよう！</p>
     <div class="steps">
       <div><b>🕰️</b>“What time is it?”</div>
-      <div><b>👉</b>Turn the clock hands (or tap ±1h)</div>
+      <div><b>🗣️</b>“It’s seven o’clock!” Then tap it.</div>
       <div><b>🌙</b>Watch the sky turn to night!</div>
     </div>
     <div class="load" id="load">
@@ -340,6 +351,8 @@ function placeUI() {
   cb.style.left = (OX + 28 * K) + 'px';
   cb.style.top = (OY + 578 * K) + 'px'; // stays cleanly above bottom 60px!
   cb.style.width = (374 * K) + 'px';
+  const an = $('answers');
+  an.style.left = (OX + 462 * K) + 'px'; an.style.top = (OY + 606 * K) + 'px'; an.style.width = (520 * K) + 'px';
 }
 addEventListener('resize', resize);
 const clamp = (v, a, b) => v < a ? a : v > b ? b : v;
@@ -467,7 +480,7 @@ function pickStops(n) {
 function startRound(myDay = false) {
   audio(); musicStart();
   $('start').classList.add('hide'); $('ribbonOv').classList.add('hide');
-  $('clockBtns').classList.remove('hide');
+  clockButtons(false); hideAnswers();
   $('btnHalf').classList.toggle('hide', cfg.level === 'oclock' && !myDay);
   stops = pickStops(myDay ? 6 : cfg.n);
   stopIdx = 0; ribbonLog = [];
@@ -479,28 +492,85 @@ function startRound(myDay = false) {
   askStop();
 }
 
+/* 9 Dec 2026 rework (Renjith: "asks What time is it?, the clock shows 6, ✔ says try again"):
+   🗣️ Read mode (default): Tokei turns the clock to the new time, asks "What time is it?", the class says it and taps
+   one of three answer cards. 👂 Listen mode: Hana says the time and the class turns the hands, then ✔.
+   🧑 My Day: the place is shown first, the class sets its own time. Hana reacts in a round "wipe" window. */
+const sleepMs = ms => new Promise(r => setTimeout(r, ms));
+function clockButtons(on) { $('clockBtns').classList.toggle('hide', !on); }
+function hideAnswers() { $('answers').classList.add('hide'); $('answers').innerHTML = ''; }
+async function spinTo(m) {
+  if (m <= totalMinutes) { totalMinutes = m; return; }
+  const step = (m - totalMinutes) % 60 ? 30 : 60;
+  while (totalMinutes < m) { totalMinutes = Math.min(m, totalMinutes + step); sfx.tick(); handWobble = 0.4; await sleepMs(step === 60 ? 420 : 300); }
+  cuckooT = 1; sfx.cuckoo(); await sleepMs(350);
+}
+function showAnswers(m) {
+  const box = $('answers'); box.innerHTML = '';
+  const label = x => displayTime(x);
+  const pool = [m - 60, m + 60, m - 120, m + 120, m + 180].filter(x => x >= 360 && x <= 1380 && label(x) !== label(m));
+  const wrong = []; for (const x of pool.sort(() => Math.random() - 0.5)) if (wrong.length < 2 && !wrong.some(w => label(w) === label(x))) wrong.push(x);
+  [m, ...wrong].sort(() => Math.random() - 0.5).forEach(x => {
+    const b = document.createElement('button'); b.className = 'ans'; b.textContent = label(x);
+    b.onclick = () => pickAnswer(x, b);
+    box.appendChild(b);
+  });
+  box.classList.remove('hide');
+}
+async function pickAnswer(x, btn) {
+  if (phase !== 'play' || busy || btn.classList.contains('no')) return;
+  audio();
+  if (displayTime(x) === displayTime(targetMinutes)) { btn.classList.add('yes'); await arrive(stops[stopIdx], targetMinutes); return; }
+  busy = true; btn.classList.add('no');
+  tokeiShake = 1; handWobble = 1; sfx.boing();
+  setTask('Look at the clock again! 👀', 'とけいを よく 見てね。みじかい はりは どこ？');
+  await speak('Hmm, try again!', 0.9);
+  busy = false;
+}
+async function arrive(st, mins, myDay = false) {
+  busy = true; hideAnswers(); clockButtons(false);
+  totalMinutes = mins;
+  setBg(st.bg); hanaPose = st.hana; propKey = st.prop; hanaJump = 1;
+  tokeiPose = 'happy'; tokeiJump = 1; cuckooT = 1; sfx.chime();
+  const tt = minsTo12(mins);
+  setTask(`“${displayTime(mins)} ${st.phrase}”`, `${tt.h12}じ${tt.min ? '30ぷん' : ''} だよ。${st.ja}`);
+  ribbonLog.push({ stop: st, mins, spoken: spokenTime(mins), display: displayTime(mins), phrase: st.phrase });
+  updateScore();
+  await speak(spokenTime(mins), 0.9);
+  await speak(st.phrase, 0.9);
+  if (myDay) await speak('How about you?', 0.9);
+  await sleepMs(700);
+  stopIdx++; busy = false; askStop();
+}
+
 async function askStop() {
+  hideAnswers();
   if (stopIdx >= stops.length) { showRibbon(); return; }
   const st = stops[stopIdx];
-  // Choose target time according to clock level
   if (cfg.level === 'half') targetMinutes = st.half;
   else if (cfg.level === 'mixed') targetMinutes = (stopIdx % 2 === 1) ? st.half : st.oclock;
   else targetMinutes = st.oclock;
+  nextStop = null;
 
-  tokeiPose = 'point'; tokeiJump = 0.7;
-  nextStop = st;
   if (phase === 'myday') {
-    setTask(`My Day: When is ${st.phrase.replace(/^It’s /, '').replace(/!$/, '')}?`, `じぶんの じかんを あわせよう！（${st.shortJa}）`);
+    setBg(st.bg); hanaPose = st.hana; propKey = st.prop; tokeiPose = 'point';
+    clockButtons(true);
+    { const w = st.phrase.replace(/^It’s /, '').replace(/!$/, ''); setTask(`${w[0].toUpperCase() + w.slice(1)}! Set your clock, then ✔`, `あなたの ${st.shortJa}は なんじ？ とけいを あわせて ✔`); }
     await speak('What time is it?', 0.9);
   } else if (cfg.mode === 'listen') {
-    setTask('👂 Listen! Turn the clock hands.', 'よく きいて、とけいの はりを うごかそう！');
-    await speak('What time is it?', 0.9);
+    hanaPose = 'wave'; tokeiPose = 'point'; hanaJump = 0.6;
+    clockButtons(true);
+    setTask('👂 Listen to Hana. Set the clock, then ✔', 'ハナの えいごを きいて、とけいを あわせよう！');
     await speak(spokenTime(targetMinutes), 0.86);
-    await speak(st.phrase, 0.9);
   } else {
-    const tt = minsTo12(targetMinutes);
-    setTask(`What time is it? ${st.phrase}`, `とけいを ${tt.h12}じ${tt.min ? '30ぷん' : ''}に しよう！ 「It’s ${HOUR_WORDS[tt.h12]}${tt.min ? ' thirty' : ' o’clock'}.」と 言おう（${st.shortJa}）`);
+    busy = true; clockButtons(false);
+    tokeiPose = 'point'; tokeiJump = 0.7;
+    setTask('Look at the clock! 👀', 'トケイが とけいを うごかすよ。見てね！');
+    await spinTo(targetMinutes);
+    setTask('What time is it?', 'いま なんじ？ みんなで 英語で 言ってから えらぼう！');
     await speak('What time is it?', 0.9);
+    showAnswers(targetMinutes);
+    busy = false;
   }
 }
 
@@ -515,51 +585,19 @@ function changeMinutes(delta) {
 
 async function checkTime() {
   if ((phase !== 'play' && phase !== 'myday') || busy) return;
+  if (phase === 'play' && cfg.mode !== 'listen') return; // read mode answers with the cards
   audio();
   const st = stops[stopIdx];
-  if (phase === 'myday') {
-    busy = true; nextStop = null;
-    setBg(st.bg); hanaPose = st.hana; propKey = st.prop;
-    tokeiPose = 'happy'; tokeiJump = 1; hanaJump = 1; sfx.chime();
-    const disp = `${displayTime(totalMinutes)} ${st.phrase}`;
-    setTask(`“${disp}”`, `${minsTo12(totalMinutes).h12}じ${minsTo12(totalMinutes).min ? '30ぷん' : ''} だよ。${st.ja}`);
-    ribbonLog.push({ stop: st, mins: totalMinutes, spoken: spokenTime(totalMinutes), display: displayTime(totalMinutes), phrase: st.phrase });
-    updateScore();
-    await speak(spokenTime(totalMinutes), 0.9);
-    await speak(st.phrase, 0.9);
-    await speak('How about you?', 0.9);
-    await new Promise(r => setTimeout(r, 380));
-    stopIdx++; busy = false; askStop();
-    return;
-  }
-
-  // Compare on 12-hour clock OR 24-hour proximity (allow exact match in 24h, or matching 12h + min if user spun around)
+  if (phase === 'myday') { await arrive(st, totalMinutes, true); return; }
   const cur = minsTo12(totalMinutes), tgt = minsTo12(targetMinutes);
-  const exact = (cur.h12 === tgt.h12 && cur.min === tgt.min);
-  if (exact) {
-    busy = true;
-    // Snap totalMinutes to targetMinutes' AM/PM so the sky smoothly reflects morning vs evening/night!
-    totalMinutes = targetMinutes; nextStop = null;
-    setBg(st.bg); hanaPose = st.hana; propKey = st.prop; hanaJump = 1;
-    tokeiPose = 'happy'; tokeiJump = 1; cuckooT = 1;
-    sfx.chime();
-    const disp = `${displayTime(targetMinutes)} ${st.phrase}`;
-    setTask(`“${disp}”`, `${tgt.h12}じ${tgt.min ? '30ぷん' : ''} だよ。${st.ja}`);
-    ribbonLog.push({ stop: st, mins: targetMinutes, spoken: spokenTime(targetMinutes), display: displayTime(targetMinutes), phrase: st.phrase });
-    updateScore();
-    await speak(spokenTime(targetMinutes), 0.9);
-    await speak(st.phrase, 0.9);
-    await new Promise(r => setTimeout(r, 450));
-    stopIdx++; busy = false; askStop();
-  } else {
-    busy = true;
-    tokeiShake = 1; handWobble = 1; sfx.boing();
-    setTask(`Hmm, ${displayTime(totalMinutes).replace(/^It/, 'it')} Try again!`, `いまは ${cur.h12}じ${cur.min ? '30ぷん' : ''} だよ。もういちど あわせてみよう！`);
-    await speak(spokenTime(totalMinutes), 0.9);
-    await speak('Hmm, try again!', 0.9);
-    if (cfg.mode === 'listen') await speak(spokenTime(targetMinutes), 0.86);
-    busy = false;
-  }
+  if (cur.h12 === tgt.h12 && cur.min === tgt.min) { await arrive(st, targetMinutes); return; }
+  busy = true;
+  tokeiShake = 1; handWobble = 1; sfx.boing();
+  setTask(`Hmm, ${displayTime(totalMinutes).replace(/^It/, 'it')} Listen again!`, `いまは ${cur.h12}じ${cur.min ? '30ぷん' : ''} だよ。もういちど きいてみよう！`);
+  await speak(spokenTime(totalMinutes), 0.9);
+  await speak('Hmm, try again!', 0.9);
+  await speak(spokenTime(targetMinutes), 0.86);
+  busy = false;
 }
 
 /* ---------- End Ribbon ("Hana's Day" / "My Day") ---------- */
@@ -827,50 +865,38 @@ function drawRightWorld(t, sky) {
   // Time-of-day colour over the photo (warm morning, golden evening, blue night)
   cx.fillStyle = sky.grade; cx.fillRect(rx, 0, rw, DH);
 
-  // 🎭 Clay stage in front of the photo: Hana always stands on something
-  const sh = cx.createLinearGradient(0, STAGE_Y - 40, 0, STAGE_Y + 6);
-  sh.addColorStop(0, 'rgba(30,18,10,0)'); sh.addColorStop(1, 'rgba(30,18,10,0.35)');
-  cx.fillStyle = sh; cx.fillRect(rx, STAGE_Y - 40, rw, 46);
-  const fl = cx.createLinearGradient(0, STAGE_Y - 4, 0, DH);
-  fl.addColorStop(0, '#c98d5f'); fl.addColorStop(0.18, '#b47648'); fl.addColorStop(1, '#7d4b2c');
-  cx.fillStyle = fl; cx.beginPath(); cx.moveTo(rx, STAGE_Y - 4);
-  for (let x = rx; x <= rx + rw; x += 24) cx.lineTo(x, STAGE_Y - 4 + Math.sin(x * 0.05) * 1.6);
-  cx.lineTo(rx + rw, DH); cx.lineTo(rx, DH); cx.closePath(); cx.fill();
-  cx.strokeStyle = 'rgba(255,226,186,0.55)'; cx.lineWidth = 3; cx.beginPath(); cx.moveTo(rx, STAGE_Y - 2); cx.lineTo(rx + rw, STAGE_Y - 2); cx.stroke();
-  cx.strokeStyle = 'rgba(80,44,22,0.28)'; cx.lineWidth = 2;
-  for (let x = rx + 70; x < rx + rw; x += 140) { cx.beginPath(); cx.moveTo(x, STAGE_Y + 6); cx.lineTo(x - 10, DH); cx.stroke(); }
-
-  // Hana on the stage, one size for each pose
-  const hj = Math.sin(hanaJump * Math.PI) * 34;
-  const hx = rx + 330;
-  if (hanaPose === 'sleep') {
-    const im = IMG['hana-sleep'], L = 300, w = im && im.naturalWidth ? L * im.naturalWidth / im.naturalHeight : 170;
-    drawSprite(IMG['prop-pillow'], hx - 92, STAGE_Y + 4, 86, { ph: 2.0 });
-    drawSprite(im, hx + 150, STAGE_Y - w / 2 + 6, L, { ph: 0.8, r: -Math.PI / 2, shadow: false });
-  } else {
-    drawSprite(IMG['hana-' + hanaPose], hx, STAGE_Y + 6 - hj, POSE_H[hanaPose] || 300, { ph: 0.8 });
-    const ph = propKey && STAGE_PROP[propKey];
-    if (ph) drawSprite(IMG['prop-' + propKey], hx + 215, STAGE_Y + 8 + Math.sin(t * 2.2) * 2, ph, { ph: 2.0 });
+  // 📺 Hana in a round "wipe" window, like the reaction cameras on Japanese variety shows
+  const wr = 112, wx = rx + rw - wr - 34, wy = DH - wr - 92;
+  const pop = 1 + Math.sin(hanaJump * Math.PI) * 0.07;
+  cx.save();
+  cx.translate(wx, wy); cx.scale(pop, pop);
+  cx.shadowColor = 'rgba(20,10,4,0.45)'; cx.shadowBlur = 22; cx.shadowOffsetY = 8;
+  cx.fillStyle = '#f6eedc'; cx.beginPath(); cx.arc(0, 0, wr + 12, 0, 7); cx.fill();
+  cx.shadowColor = 'transparent';
+  cx.strokeStyle = '#e0773f'; cx.lineWidth = 6; cx.beginPath(); cx.arc(0, 0, wr + 6, 0, 7); cx.stroke();
+  cx.save(); cx.beginPath(); cx.arc(0, 0, wr, 0, 7); cx.clip();
+  const wg = cx.createRadialGradient(0, -20, 10, 0, 0, wr);
+  wg.addColorStop(0, '#fff6e3'); wg.addColorStop(1, sky.bot);
+  cx.fillStyle = wg; cx.fillRect(-wr, -wr, wr * 2, wr * 2);
+  const him = IMG['hana-' + hanaPose];
+  if (him && him.naturalWidth) {
+    const hh = wr * 3.1, top = -wr * 0.92 + Math.sin(t * 2.3) * 2;
+    drawSprite(him, 0, top + hh, hh, { shadow: false, ph: 0.8 });
   }
-  cx.fillStyle = sky.grade; cx.fillRect(rx, 0, rw, DH);
-
-  // ⏭️ "Next" card: where Hana goes next, and (in Say mode) the time to set
-  if (nextStop && (phase === 'play' || phase === 'myday')) {
-    const cxl = rx + rw - 236, cyt = 150, cw = 212, ch = 196;
-    cx.save();
-    cx.shadowColor = 'rgba(20,10,4,0.35)'; cx.shadowBlur = 16; cx.shadowOffsetY = 6;
-    cx.fillStyle = '#f6eedc'; roundRectPath(cx, cxl, cyt, cw, ch, 22); cx.fill(); cx.shadowColor = 'transparent';
-    cx.fillStyle = '#7a4b32'; cx.font = '700 17px Fredoka, sans-serif'; cx.textAlign = 'center'; cx.textBaseline = 'middle';
-    cx.fillText('Next ▶ つぎは…', cxl + cw / 2, cyt + 20);
-    const im = IMG['bg-' + nextStop.bg];
-    cx.save(); roundRectPath(cx, cxl + 14, cyt + 36, cw - 28, 96, 14); cx.clip();
-    if (im && im.naturalWidth) { const s2 = Math.max((cw - 28) / im.naturalWidth, 96 / im.naturalHeight); cx.drawImage(im, cxl + cw / 2 - im.naturalWidth * s2 / 2, cyt + 84 - im.naturalHeight * s2 / 2, im.naturalWidth * s2, im.naturalHeight * s2); }
-    cx.restore();
-    const showT = phase === 'myday' ? '?' : (cfg.mode === 'listen' ? '👂 ?' : digitalTime(targetMinutes).replace(' ', ' '));
-    cx.fillStyle = '#3d2417'; cx.font = '700 30px Fredoka, sans-serif'; cx.fillText(showT, cxl + cw / 2, cyt + 158);
-    cx.fillStyle = '#735542'; cx.font = '700 14px "Zen Maru Gothic", sans-serif'; cx.fillText(nextStop.shortJa, cxl + cw / 2, cyt + 182);
-    cx.restore();
+  cx.restore();
+  // a little speech bubble while someone is talking (Hana says the time in 👂 mode)
+  if (speakingCount > 0) {
+    const bob = Math.sin(t * 8) * 3;
+    cx.fillStyle = '#fffdf6'; cx.beginPath(); cx.ellipse(-wr * 0.78, -wr * 0.86 + bob, 30, 22, 0, 0, 7); cx.fill();
+    cx.beginPath(); cx.moveTo(-wr * 0.62, -wr * 0.7 + bob); cx.lineTo(-wr * 0.5, -wr * 0.55); cx.lineTo(-wr * 0.74, -wr * 0.68 + bob); cx.fill();
+    cx.fillStyle = '#e0773f'; cx.font = '700 22px Fredoka, sans-serif'; cx.textAlign = 'center'; cx.textBaseline = 'middle';
+    cx.fillText('♪', -wr * 0.78, -wr * 0.86 + bob);
   }
+  // name tag
+  cx.fillStyle = '#e0773f'; roundRectPath(cx, -58, wr - 8, 116, 34, 16); cx.fill();
+  cx.fillStyle = '#fffdf6'; cx.font = '700 19px Fredoka, sans-serif'; cx.textAlign = 'center'; cx.textBaseline = 'middle';
+  cx.fillText('Hana  ハナ', 0, wr + 9);
+  cx.restore();
 
   // AM/PM Part-of-Day + Digital Time Dial Pill drawn on top so it stays bright & readable at night!
   const pod = partOfDay(displayMinutes);
@@ -932,7 +958,7 @@ function opts(id, list, key) {
   });
 }
 $('btnGear').onclick = () => {
-  opts('optMode', [['say', '🗣️ Students say it'], ['listen', '👂 Listen']], 'mode');
+  opts('optMode', [['say', '🗣️ Read the clock (Tokei turns it)'], ['listen', '👂 Listen to Hana and turn the clock']], 'mode');
   opts('optLevel', [['oclock', '🕐 O’clock only'], ['half', '🕜 Half past (:30)'], ['mixed', '🔀 Mixed challenge']], 'level');
   opts('optN', [[3, '3'], [6, '6 (full day)'], [8, '8 (all)']], 'n');
   opts('optVoice', [['on', '🔊 On'], ['off', '🔇 Off']], 'voice');
@@ -984,6 +1010,8 @@ window.__ct = {
   clockAngles, snapMinutes, spokenTime, displayTime, allLines,
   setMinutes(m) { totalMinutes = clamp(m, 360, 1380); displayMinutes = totalMinutes; },
   previewScene(bg, hana, prop) { setBg(bg); hanaPose = hana; propKey = prop; bgFade = 1; nextStop = null; },
+  pickRight() { const b = [...document.querySelectorAll('#answers .ans')].find(x => x.textContent === displayTime(targetMinutes)); if (b) b.click(); return !!b; },
+  pickWrong() { const b = [...document.querySelectorAll('#answers .ans')].find(x => x.textContent !== displayTime(targetMinutes)); if (b) b.click(); return !!b; },
   get nextStop() { return nextStop; },
   checkTime, startRound: () => startRound(false), startMyDay: () => startRound(true),
   sim(s) { for (let i = 0; i < s * 30; i++) update(1 / 30); }

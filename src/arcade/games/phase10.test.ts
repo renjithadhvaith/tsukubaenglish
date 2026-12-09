@@ -131,8 +131,9 @@ describe('phase 10: Clay Ocean Chain (G6) + Clay Clock Tower Day (G4)', () => {
     expect(oc).toContain('const slots = Math.max(cfg.n, ordered.length, 3)'); // one row per link, nothing stacked
     expect(oc).toContain('rDone.length < 4'); // the class taps Refuse, Reduce, Reuse and Recycle
     const ct = readFileSync(pub('/clocktower/index.html'), 'utf8');
-    expect(ct).toContain('const STAGE_Y'); // Hana stands on a stage in front of the photo
-    expect(ct).toContain('nextStop = st;'); // the scene only changes after the right time
+    expect(ct).toContain('await spinTo(targetMinutes);'); // Tokei turns the clock, then asks "What time is it?"
+    expect(ct).toContain('function showAnswers('); // the class answers with a card, the clock is not reset
+    expect(ct).toContain('round "wipe" window'); // Hana reacts in a round window, not inside the photo
     expect(ct).not.toContain("drawSprite(IMG['hana-' + hanaPose], 760, 646 - hj, 370"); // old oversized Hana
   });
 });
