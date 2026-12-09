@@ -29,7 +29,7 @@ function Loading() {
   }, []);
   return (
     <div role="status" className="u-center" style={{ padding: '2.5rem 1rem', minHeight: '180px' }}>
-      <CuteLoader emoji="🎒" label="Getting your page ready…" ja="よみこみ中…" />
+      <CuteLoader icon="randoseru" emoji="🎒" label="Getting your page ready…" ja="よみこみ中…" />
       {slow && (
         <p style={{ marginTop: '0.85rem' }}>
           <button type="button" className="u-btn" onClick={() => go('')}>← Back to Home</button>

@@ -269,7 +269,7 @@ export function LearningUniversePage({
          ===================================================================== */}
       {view === 'world' && (
         <div className="lu-view-body" data-testid="lu-view-world">
-          <Suspense fallback={<CuteLoader emoji="🌏" label="Opening the World Gateway…" ja="せかいへの とびらを ひらいているよ…" />}>
+          <Suspense fallback={<CuteLoader icon="world" emoji="🌏" label="Opening the World Gateway…" ja="せかいへの とびらを ひらいているよ…" />}>
             <WorldGateway universeStats={{ rivers: universe.stats.riverCount, discoveries: universe.stats.discoveryCount, units: universe.stats.unitCount, skills: universe.stats.skillCount }} />
           </Suspense>
         </div>

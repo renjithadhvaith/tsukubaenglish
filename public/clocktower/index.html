@@ -406,13 +406,13 @@ function snapMinutes(m, level) {
 
 /* ---------- Day Stops (Grade 4, Let's Try 2 Unit 4) ---------- */
 const ALL_STOPS = [
-  { id: 'breakfast', bg: 'kitchen',   hana: 'eat',   prop: 'breakfast', oclock: 7 * 60,  half: 7 * 60 + 30,  phrase: 'It’s breakfast time!', ja: 'あさごはんの じかん！', shortJa: 'あさごはん' },
-  { id: 'school',    bg: 'gate',      hana: 'run',   prop: 'randoseru', oclock: 8 * 60,  half: 8 * 60 + 30,  phrase: 'It’s time to go!',     ja: 'がっこうへ いく じかん！', shortJa: 'がっこう' },
+  { id: 'breakfast', bg: 'kitchen-breakfast', hana: 'eat',   prop: 'breakfast', oclock: 7 * 60,  half: 7 * 60 + 30,  phrase: 'It’s breakfast time!', ja: 'あさごはんの じかん！', shortJa: 'あさごはん' },
+  { id: 'school',    bg: 'house-gate', hana: 'run',   prop: 'randoseru', oclock: 8 * 60,  half: 8 * 60 + 30,  phrase: 'It’s time to go!',     ja: 'がっこうへ いく じかん！', shortJa: 'がっこう' },
   { id: 'study',     bg: 'classroom', hana: 'study', prop: 'pencil',    oclock: 9 * 60,  half: 9 * 60 + 30,  phrase: 'It’s study time!',     ja: 'べんきょうの じかん！', shortJa: 'べんきょう' },
   { id: 'lunch',     bg: 'lunch',     hana: 'eat',   prop: 'lunchtray', oclock: 12 * 60, half: 12 * 60 + 30, phrase: 'It’s lunch time!',     ja: 'きゅうしょくの じかん！', shortJa: 'きゅうしょく' },
-  { id: 'snack',     bg: 'kitchen',   hana: 'eat',   prop: 'snack',     oclock: 15 * 60, half: 15 * 60 + 30, phrase: 'It’s snack time!',     ja: 'おやつの じかん！', shortJa: 'おやつ' },
+  { id: 'snack',     bg: 'kitchen-snack', hana: 'eat',   prop: 'snack',     oclock: 15 * 60, half: 15 * 60 + 30, phrase: 'It’s snack time!',     ja: 'おやつの じかん！', shortJa: 'おやつ' },
   { id: 'homework',  bg: 'living',    hana: 'study', prop: 'pencil',    oclock: 17 * 60, half: 17 * 60 + 30, phrase: 'It’s homework time!',  ja: 'しゅくだいの じかん！', shortJa: 'しゅくだい' },
-  { id: 'bath',      bg: 'bath',      hana: 'yawn',  prop: 'duck',      oclock: 19 * 60, half: 19 * 60 + 30, phrase: 'It’s bath time!',      ja: 'おふろの じかん！', shortJa: 'おふろ' },
+  { id: 'bath',      bg: 'bath',      hana: 'bath',  prop: 'duck',      oclock: 19 * 60, half: 19 * 60 + 30, phrase: 'It’s bath time!',      ja: 'おふろの じかん！', shortJa: 'おふろ' },
   { id: 'bedtime',   bg: 'bedroom',   hana: 'sleep', prop: 'pillow',    oclock: 21 * 60, half: 21 * 60 + 30, phrase: 'It’s bedtime!',        ja: 'ねる じかん！', shortJa: 'ねる じかん' },
 ];
 
@@ -420,8 +420,8 @@ const ALL_STOPS = [
 const IMG = {};
 const ALL_IMGS = [];
 function regImg(k, path) { ALL_IMGS.push(path); const im = new Image(); im.src = path; IMG[k] = im; }
-['kitchen', 'gate', 'classroom', 'lunch', 'living', 'bath', 'bedroom'].forEach(k => regImg('bg-' + k, 'art/' + k + '.webp'));
-['wave', 'eat', 'run', 'study', 'yawn', 'sleep'].forEach(k => regImg('hana-' + k, 'art/hana-' + k + '.webp'));
+['kitchen', 'kitchen-breakfast', 'kitchen-snack', 'house-gate', 'classroom', 'lunch', 'living', 'bath', 'bedroom'].forEach(k => regImg('bg-' + k, 'art/' + k + '.webp'));
+['wave', 'eat', 'run', 'study', 'sleep', 'bath'].forEach(k => regImg('hana-' + k, 'art/hana-' + k + '.webp'));
 ['sit', 'point', 'happy'].forEach(k => regImg('tokei-' + k, 'art/tokei-' + k + '.webp'));
 ['sun', 'moon', 'cloud'].forEach(k => regImg('sky-' + k, 'art/sky-' + k + '.webp'));
 ['breakfast', 'randoseru', 'pencil', 'lunchtray', 'ball', 'snack', 'duck', 'pillow'].forEach(k => regImg('prop-' + k, 'art/prop-' + k + '.webp'));
@@ -453,7 +453,7 @@ let bgNow = 'kitchen', bgOld = null, bgFade = 1;
 let hanaPose = 'wave', hanaJump = 0, propKey = null, nextStop = null;
 /* 9 Dec 2026 rework: Hana stands on a clay stage in front of the photo (never inside the furniture),
    at one size per pose; only props that are not already in the photo or on Hana are shown */
-const OUTDOOR = { gate: 1, park: 1 };
+const OUTDOOR = { 'house-gate': 1, gate: 1, park: 1 };
 const STAGE_Y = 632;
 const POSE_H = { wave: 300, run: 296, yawn: 300, eat: 258, study: 268 };
 const STAGE_PROP = { snack: 116, duck: 104, ball: 120 };
@@ -868,15 +868,7 @@ function drawRightWorld(t, sky) {
   // Time-of-day colour over the photo (warm morning, golden evening, blue night)
   cx.fillStyle = sky.grade; cx.fillRect(rx, 0, rw, DH);
 
-  // Food on the kitchen table, so breakfast and snack time look different (sized against the teapot)
-  const TABLE = { breakfast: [705, 566, 90], snack: [775, 560, 78] };
-  const tp = bgNow === 'kitchen' && propKey && TABLE[propKey];
-  if (tp && IMG['prop-' + propKey] && IMG['prop-' + propKey].naturalWidth) {
-    cx.globalAlpha = bgOld ? bgFade : 1;
-    cx.fillStyle = 'rgba(40,22,10,0.28)'; cx.beginPath(); cx.ellipse(tp[0], tp[1] - 4, tp[2] * 0.9, 10, 0, 0, 7); cx.fill();
-    drawSprite(IMG['prop-' + propKey], tp[0], tp[1], tp[2], { shadow: false, ph: 2 });
-    cx.globalAlpha = 1;
-  }
+  // 9 Dec 2026: breakfast and snack are now set properly in their own Flow photos (kitchen-breakfast / kitchen-snack)
   // 📺 Hana in a round "wipe" window, like the reaction cameras on Japanese variety shows
   const wr = 112, wx = rx + rw - wr - 34, wy = DH - wr - 92;
   const pop = 1 + Math.sin(hanaJump * Math.PI) * 0.07;

@@ -61,7 +61,7 @@ export function lazyGame(
       >
         <Suspense
           fallback={
-            <CuteLoader emoji="🎮" label="Getting the game ready…" ja="ゲームを じゅんびちゅう…" />
+            <CuteLoader icon="game" emoji="🎮" label="Getting the game ready…" ja="ゲームを じゅんびちゅう…" />
           }
         >
           <Comp ctx={p.ctx} />

@@ -28,6 +28,8 @@ Whatever the game asks about must already be on screen when it asks.
 - Use real-life logic for each place. Snack time (おやつ) is at home, not in a playground. Bath time is in a bathroom, lunch (給食) is in a classroom.
 - Two activities in the same place must still look different. In the Clock Tower kitchen, for example, breakfast puts toast and miso soup on the table and snack time puts a dorayaki there.
 
+**When the activity needs objects on furniture** (food on a table, a bag on a desk), make the *photo* in Google Flow with the objects already set properly. Never paste a prop sprite on top of a photo's table: it ends up sitting in a corner, at the wrong angle and with the wrong light. This happened with the Clock Tower breakfast in Dec 2026.
+
 ### 5. Props at true size
 A prop is sized against something next to it in the photo (a teapot, a desk, a hand). Don't draw a prop again when the photo or the character sprite already has it (a school bag Hana is wearing, a tray already on the desk).
 
@@ -40,8 +42,8 @@ Every item the class made must stay visible. In the Ocean Chain, links once cove
 
 ### 8. Loading
 - **Pages with voices** use `vPreload(allLines())` plus their own themed loader, and `__xx.missing()` must return `[]`.
-- **All other stand-alone pages** include `public/shared/cute-loader.js` straight after `<body>`, with a themed `data-emoji` and `data-labels`. It also follows Phaser's loader.
-- **React parts that load on demand** use `<CuteLoader emoji label ja />` (`src/arcade/components/CuteLoader.tsx`) as their Suspense fallback, never a plain "Loading…".
+- **All other stand-alone pages** include `public/shared/cute-loader.js` straight after `<body>`, with `data-icon="<game>"` (a clay icon made in Flow for that game, saved in `public/shared/icons/`), `data-emoji` and `data-labels`. It also follows Phaser's loader. A new game gets its own icon.
+- **React parts that load on demand** use `<CuteLoader icon emoji label ja />` (`src/arcade/components/CuteLoader.tsx`) as their Suspense fallback, never a plain "Loading…".
 
 ## Before you say it's done
 1. Play a whole round as a teacher would, in every mode (⚙️). Don't jump straight to the end with test hooks.

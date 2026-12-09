@@ -1945,3 +1945,15 @@ Renjith: "It asks What time is it?, the sentence and the clock both show 6, ✔ 
   - `public/shared/cute-loader.js` is a bouncing clay mochi with the game's emoji riding a striped bar and themed lines ("Checking the tickets…", "Lighting the lanterns…"). It shows only if loading takes over 0.2 s, follows Phaser's loader, and gives up after 15 s.
   - Added to clayk, claymuseum, fireflies, foodstall, kakashi, moonlight, paperboat, snowball, surf, taikotrain, txrush, ukiyoe and windowtown.
   - React fallbacks now use `components/CuteLoader.tsx` (the same mochi): the page loader, lazy games, Mewo 3D, Dream Friend 3D, Escape 3D, the party room, Monkey Escape, Blunder Radar, the Lesson Theatre, Game Cinema, the Fun Zone card and the World Gateway.
+
+## 9 Dec 2026 (22:30): new Flow pictures for the Clock Tower, and a clay icon for every loader
+- **Google Flow, project "Dec 09 - 21:41"** (Nano Banana 2.1, 16:9). The pictures were captured from the Browser pane with full-size zoom tiles: show the image at 1/2.8 CSS px per image px, take two zooms (800 + 576 px wide), then stitch. The sources are in `docs/concept-art/clocktower/` and `docs/concept-art/loader-icons/`.
+- **🕰️ Clock Tower, new pictures:**
+  - `kitchen-breakfast.webp`: the table is set properly for breakfast (a tray with toast, miso soup, rice and milk).
+  - `kitchen-snack.webp`: afternoon light, with dorayaki, strawberries and green tea.
+  - `house-gate.webp` (8:00, "It's time to go!"): the gate and garden of a Japanese house, with Hana leaving with her randoseru, instead of the school gate.
+  - `hana-bath.webp`: bath time is Hana in pyjamas with a towel wrapped round her head, holding a rubber duck (instead of yawning). `hana-towel.webp` (waving) is a spare.
+  - The pasted food props on the table are gone.
+- **🍡 Loader icons:** 24 clay icons in `public/shared/icons/` (keyed on magenta, holes filled; the museum's odd spotlight cone was removed by mirroring its clean half).
+  - **Stand-alone pages:** `cute-loader.js` takes `data-icon="<game>"`. The game's icon bounces and a small copy rides the striped bar; the mochi shows until the icon arrives.
+  - **React parts:** `<CuteLoader icon="…">` shows randoseru (page), game (lazy games and the Fun Zone card), mewo, dreamfriend, escape, party, monkey, blunder, theatre, cinema or world.

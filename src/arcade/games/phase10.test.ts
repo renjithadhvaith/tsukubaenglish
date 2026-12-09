@@ -142,9 +142,13 @@ describe('phase 10: Clay Ocean Chain (G6) + Clay Clock Tower Day (G4)', () => {
     expect(cd).toContain('custFeet()'); // diner customers' feet are under the real screen edge
     const ct = readFileSync(pub('/clocktower/index.html'), 'utf8');
     expect(ct).toMatch(/await spinTo\(targetMinutes\);\s*\/\/[^\n]*\n\s*setBg\(st\.bg\); hanaPose = st\.hana;/); // the place changes with the clock
-    expect(ct).toContain("{ id: 'snack',     bg: 'kitchen'"); // snack time at home, not in the park
+    expect(ct).toContain("{ id: 'snack',     bg: 'kitchen-snack', hana: 'eat',"); // snack time at home, with the snack set on the table
+    expect(ct).toContain("{ id: 'school',    bg: 'house-gate', hana: 'run',"); // 8:00: Hana leaves home through the gate
+    expect(ct).toContain("hana: 'bath',"); // bath time: towel on her head, rubber duck
+    for (const f of ['kitchen-breakfast', 'kitchen-snack', 'house-gate', 'hana-bath']) expect(existsSync(pub(`/clocktower/art/${f}.webp`)), f).toBe(true);
     expect(existsSync(pub('/shared/cute-loader.js'))).toBe(true);
     for (const id of ['clayk', 'claymuseum', 'fireflies', 'foodstall', 'kakashi', 'moonlight', 'paperboat', 'snowball', 'surf', 'taikotrain', 'txrush', 'ukiyoe', 'windowtown'])
-      expect(readFileSync(pub(`/${id}/index.html`), 'utf8'), id).toContain('../shared/cute-loader.js');
+      { const h = readFileSync(pub(`/${id}/index.html`), 'utf8'); expect(h, id).toContain('../shared/cute-loader.js'); expect(h, id).toContain(`data-icon="${id}"`); expect(existsSync(pub(`/shared/icons/${id}.webp`)), id).toBe(true); }
+    for (const ic of ['randoseru', 'game', 'mewo', 'dreamfriend', 'escape', 'party', 'monkey', 'blunder', 'theatre', 'cinema', 'world']) expect(existsSync(pub(`/shared/icons/${ic}.webp`)), ic).toBe(true);
   });
 });

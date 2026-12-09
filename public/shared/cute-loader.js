@@ -8,6 +8,8 @@
 (function () {
   var me = document.currentScript;
   var emoji = (me && me.getAttribute('data-emoji')) || '✨';
+  var icon = me && me.getAttribute('data-icon'); // e.g. "txrush" → shared/icons/txrush.webp (a clay icon made in Google Flow for this game)
+  var iconSrc = icon ? new URL('icons/' + icon + '.webp', me.src).href : '';
   var labels = ((me && me.getAttribute('data-labels')) || 'Getting everything ready…').split('|');
   labels.push('Almost ready!');
   var css = '' +
@@ -25,6 +27,8 @@
     '#cuteLoad .cl-bar{position:relative;width:min(340px,72vw);height:20px;border-radius:999px;background:#ead8bd;box-shadow:inset 0 3px 6px rgba(90,56,36,.22)}' +
     '#cuteLoad .cl-fill{position:absolute;inset:0 auto 0 0;width:4%;border-radius:999px;background:repeating-linear-gradient(135deg,#f6a6b8 0 12px,#ffc98a 12px 24px,#9fd6c2 24px 36px);transition:width .35s}' +
     '#cuteLoad .cl-ride{position:absolute;top:50%;left:4%;transform:translate(-50%,-62%);font-size:26px;transition:left .35s}' +
+    '#cuteLoad .cl-icon{width:150px;height:150px;object-fit:contain;animation:clHop .9s cubic-bezier(.4,0,.6,1) infinite;transform-origin:50% 100%;filter:drop-shadow(0 6px 0 rgba(150,90,70,.18))}' +
+    '#cuteLoad .cl-ride img{width:34px;height:34px;object-fit:contain;display:block}' +
     '#cuteLoad .cl-lbl{font-weight:700;font-size:18px;color:#6b4a35;min-height:1.3em;text-align:center}' +
     '@keyframes clHop{0%,100%{transform:translateY(0) scale(1.12,.86)}45%{transform:translateY(-38px) scale(.92,1.08)}70%{transform:translateY(-30px) scale(1,1)}}' +
     '@keyframes clShadow{0%,100%{transform:scale(1);opacity:1}45%{transform:scale(.6);opacity:.5}}' +
@@ -35,6 +39,15 @@
   box.innerHTML = '<div class="cl-box"><div class="cl-mochi"><i></i><i></i><b></b><b></b><u></u><em></em></div><div class="cl-shadow"></div>' +
     '<div class="cl-bar"><div class="cl-fill"></div><span class="cl-ride"></span></div><div class="cl-lbl"></div></div>';
   box.querySelector('em').textContent = emoji; box.querySelector('.cl-ride').textContent = emoji;
+  if (iconSrc) {
+    // the game's own clay icon bounces instead of the mochi, and a little copy rides the bar
+    var big = new Image(); big.className = 'cl-icon'; big.alt = ''; try { big.fetchPriority = 'high'; } catch (e) {}
+    big.onload = function () {
+      var mochi = box.querySelector('.cl-mochi'); mochi.parentNode.replaceChild(big, mochi);
+      var ride = box.querySelector('.cl-ride'); ride.textContent = ''; var sm = new Image(); sm.src = iconSrc; sm.alt = ''; ride.appendChild(sm);
+    };
+    big.src = iconSrc;
+  }
   (document.body || document.documentElement).appendChild(box);
   var fill = box.querySelector('.cl-fill'), ride = box.querySelector('.cl-ride'), lbl = box.querySelector('.cl-lbl');
   var t0 = Date.now(), done = false, shown = false;
