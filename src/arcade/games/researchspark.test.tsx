@@ -1,3 +1,4 @@
+import { requiredAt } from '../lib/arrays';
 import { describe, it, expect, vi, beforeEach } from 'vitest';
 import { render, screen, fireEvent, waitFor } from '@testing-library/react';
 
@@ -19,9 +20,9 @@ describe('pickNext', () => {
     const r = pickNext(pool, seen); expect(r.p).toBeTruthy(); expect(r.seen).toEqual([r.p!.id]);
   });
   it('works with a one-paper pool and keeps other topics\' history', () => {
-    const one = [PAPERS[0]]; const other = PAPERS[5].id;
-    const r1 = pickNext(one, [other]); expect(r1.p!.id).toBe(PAPERS[0].id);
-    const r2 = pickNext(one, r1.seen); expect(r2.p!.id).toBe(PAPERS[0].id); expect(r2.seen).toContain(other);
+    const one = [requiredAt(PAPERS, 0)]; const other = requiredAt(PAPERS, 5).id;
+    const r1 = pickNext(one, [other]); expect(r1.p!.id).toBe(requiredAt(PAPERS, 0).id);
+    const r2 = pickNext(one, r1.seen); expect(r2.p!.id).toBe(requiredAt(PAPERS, 0).id); expect(r2.seen).toContain(other);
   });
   it('returns null for an empty pool', () => { expect(pickNext([], []).p).toBeNull(); });
 });

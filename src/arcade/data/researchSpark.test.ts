@@ -1,3 +1,4 @@
+import { requiredAt } from '../lib/arrays';
 import { describe, it, expect } from 'vitest';
 import { PAPERS, RS_THEMES, buildPrompt } from './researchSpark';
 
@@ -19,7 +20,7 @@ describe('Research Spark papers', () => {
     for (const t of Object.keys(RS_THEMES)) expect(PAPERS.some(p => p.theme === t), t).toBe(true);
   });
   it('builds a prompt with the paper and the house rules', () => {
-    const p = PAPERS[0]; const s = buildPrompt(p);
+    const p = requiredAt(PAPERS, 0); const s = buildPrompt(p);
     for (const bit of [p.title, p.url, 'Sky Lantern Night', 'No new dependencies', 'Tsunagi', 'upload/main', 'wait for me to pick']) expect(s).toContain(bit);
   });
 });

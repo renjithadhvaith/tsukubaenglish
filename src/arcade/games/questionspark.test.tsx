@@ -1,3 +1,4 @@
+import { requiredAt } from '../lib/arrays';
 import { describe, it, expect, vi, beforeEach, afterEach } from 'vitest';
 import { render, screen, fireEvent, waitFor, cleanup } from '@testing-library/react';
 afterEach(cleanup);
@@ -24,11 +25,11 @@ describe('Question Spark data', () => {
     for (const t of Object.keys(QS_THEMES)) expect(QUESTIONS.some(q => q.theme === t), t).toBe(true);
   });
   it('search links are encoded searches, not invented threads', () => {
-    for (const l of searchLinks(QUESTIONS[0])) expect(l.url).toMatch(/\/search\/?\?q=/);
+    for (const l of searchLinks(requiredAt(QUESTIONS, 0))) expect(l.url).toMatch(/\/search\/?\?q=/);
   });
   it('prompt asks for HS level, semantics/pragmatics, examples, sources', () => {
-    const s = buildQuestionPrompt(QUESTIONS[0]);
-    for (const bit of [QUESTIONS[0].q, 'high-school', 'semantics', 'pragmatics', 'example sentences', 'Sources', 'never invent']) expect(s).toContain(bit);
+    const s = buildQuestionPrompt(requiredAt(QUESTIONS, 0));
+    for (const bit of [requiredAt(QUESTIONS, 0).q, 'high-school', 'semantics', 'pragmatics', 'example sentences', 'Sources', 'never invent']) expect(s).toContain(bit);
   });
 });
 
@@ -72,7 +73,7 @@ describe('Live questions (Stack Exchange API)', () => {
     expect(decodeEntities('&quot;a&quot; &amp; &#39;b&#39;')).toBe('"a" & \'b\'');
     const got = parseItems(fakeApi, 'ell');
     expect(got.map(x => x.id)).toEqual(['ell-11']);
-    expect(got[0].q).toBe('Why "some" means \'not all\'?');
+    expect(requiredAt(got, 0).q).toBe('Why "some" means \'not all\'?');
   });
   it('asks only for recent, top-voted questions of one site', () => {
     const u = apiUrl('english', Date.UTC(2026, 11, 6));
@@ -89,7 +90,7 @@ describe('Live questions (Stack Exchange API)', () => {
     await expect(loadLive('english', quota as any)).rejects.toThrow(/too many requests/);
   });
   it('live prompt points Claude at the real thread', () => {
-    const x = parseItems(fakeApi, 'ell')[0]; const s = buildLivePrompt(x);
+    const x = requiredAt(parseItems(fakeApi, 'ell'), 0); const s = buildLivePrompt(x);
     for (const bit of [x.q, x.url, 'read the thread', 'semantics', 'pragmatics', 'never invent']) expect(s).toContain(bit);
   });
   it('card: Live spin shows a real thread, and a friendly message when offline', async () => {

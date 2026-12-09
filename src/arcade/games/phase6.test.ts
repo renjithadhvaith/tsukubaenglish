@@ -12,7 +12,7 @@ const IDS = ['feud', 'strike', 'jsteal', 'island', 'survey', 'survey2'];
 describe('phase 6 picture guides', () => {
   it('has a guide for each of the 6 activity ids (survey and survey2 share one)', () => {
     for (const id of IDS) expect(GUIDES[id], id).toBeTruthy();
-    expect(GUIDES.survey2).toBe(GUIDES.survey);
+    expect(GUIDES['survey2']).toBe(GUIDES['survey']);
   });
   it('every guide has 3 steps in Japanese + English and a 5–7 frame sample round', () => {
     for (const id of IDS) {

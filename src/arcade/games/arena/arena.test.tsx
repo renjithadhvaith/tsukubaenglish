@@ -1,3 +1,4 @@
+import { requiredAt } from '../../lib/arrays';
 import { describe, it, expect, vi, afterEach, beforeEach } from 'vitest';
 import { render, screen, fireEvent, act, cleanup } from '@testing-library/react';
 vi.mock('../../lib/speech', async (orig) => ({ ...(await orig<any>()), say: vi.fn() }));
@@ -9,8 +10,8 @@ import { Arena } from './Arena';
 import { FIGHTERS } from './fighters';
 
 afterEach(cleanup);
-const it6 = ['cat', 'dog', 'bird', 'fish', 'lion', 'bear'].map((w, i) => ({ w, p: '🐱🐶🐦🐟🦁🐻'.match(/./gu)![i], j: ['ねこ', 'いぬ', 'とり', 'さかな', 'ライオン', 'くま'][i], group: 'a' }));
-const seq = (...v: number[]) => { let i = 0; return () => v[i++ % v.length]; };
+const it6 = ['cat', 'dog', 'bird', 'fish', 'lion', 'bear'].map((w, i) => ({ w, p: requiredAt(Array.from('🐱🐶🐦🐟🦁🐻'), i), j: requiredAt(['ねこ', 'いぬ', 'とり', 'さかな', 'ライオン', 'くま'], i), group: 'a' }));
+const seq = (...v: number[]) => { let i = 0; return () => requiredAt(v, i++ % v.length); };
 
 describe('Arena rules', () => {
   it('streak damage 100 → 150 → 220', () => { expect([1, 2, 3, 4].map(damageFor)).toEqual([100, 150, 220, 220]); });
@@ -27,7 +28,7 @@ describe('Arena rules', () => {
     expect(availableModes(it6, [])).not.toContain('gap');
     const s = ['I have a cat.', 'Do you like dogs?', 'The bird is blue.', 'I can see a lion.'];
     expect(availableModes(it6, s)).toContain('gap');
-    expect(gapCandidates(it6, s)[0].text).toBe('I have a _____.');
+    expect(requiredAt(gapCandidates(it6, s), 0).text).toBe('I have a _____.');
   });
   it('a missed word comes back after a few questions', () => {
     let d = newDeck(it6, seq(0.1, 0.5, 0.9)); const first = drawTarget(d, it6); d = missed(first.deck, first.it, () => 0);
