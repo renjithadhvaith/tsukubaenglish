@@ -1,0 +1,965 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
+<title>Clay Clock Tower Day</title>
+<meta name="claude:search" content="Grade 4 (Let's Try 2, Unit 4 What time is it?) English activity: a handmade clay clock tower with Tokei the cat and Hana across real photographs of a Japanese day (kitchen, school gate, classroom, lunch, park, living room, bath, bedroom). Drag the clock hands from morning to night as the sky smoothly turns to starry night with a rising clay moon. Includes My Day mode and a clay timeline ribbon.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Zen+Maru+Gothic:wght@700&display=swap" rel="stylesheet">
+<style>
+:root{--ink:#2b1e16;--wood:#5c3a28;--terra:#c86a4b;--gold:#e6b84c;--cream:#f5ecd8;--mint:#52a878}
+*{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
+html,body{width:100%;height:100%;overflow:hidden;background:#1b1512;color:var(--ink);font-family:Fredoka,ui-rounded,"Hiragino Maru Gothic ProN",system-ui,sans-serif;user-select:none;-webkit-user-select:none}
+canvas#c{position:fixed;inset:0;width:100vw;height:100dvh;display:block;touch-action:none}
+.ja{font-family:"Zen Maru Gothic","Hiragino Maru Gothic ProN",sans-serif;font-weight:700}
+.hide{display:none!important}
+button{font:inherit;color:inherit;border:0;cursor:pointer}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+
+#hud{position:fixed;inset:0;pointer-events:none;z-index:5}
+.clay{background:var(--cream);border-radius:22px 26px 20px 24px;box-shadow:inset -4px -6px 0 rgba(90,56,36,.18),inset 4px 4px 0 rgba(255,252,240,.72),0 8px 0 rgba(42,24,14,.35),0 14px 24px rgba(10,5,2,.38);color:var(--ink)}
+#task{position:absolute;left:50%;top:max(10px,env(safe-area-inset-top));transform:translateX(-50%) rotate(-.5deg);padding:7px 24px 9px;text-align:center;max-width:64vw}
+#task b{display:block;font-size:clamp(20px,calc(var(--k,1) * 30px),34px);line-height:1.12;color:#3d2417}
+#task span{display:block;font-size:clamp(13px,calc(var(--k,1) * 16px),18px);color:#6c4b37;margin-top:2px}
+#task.pop{animation:wob .48s}
+@keyframes wob{30%{transform:translateX(-50%) rotate(1.6deg) scale(1.06)}60%{transform:translateX(-50%) rotate(-1.4deg) scale(.97)}}
+
+#score{position:absolute;right:max(12px,env(safe-area-inset-right));top:max(10px,env(safe-area-inset-top));padding:8px 16px;font-weight:700;font-size:calc(var(--k,1) * 22px);color:#3d2417}
+.ctl{position:absolute;top:calc(max(10px,env(safe-area-inset-top)) + calc(var(--k,1) * 58px));display:flex;gap:10px;pointer-events:auto}
+#ctlL{right:calc(max(12px,env(safe-area-inset-right)) + 64px)}
+#ctlR{right:max(12px,env(safe-area-inset-right))}
+.round{width:54px;height:54px;border-radius:50% 46% 52% 48%;display:grid;place-items:center;font-size:24px;transition:transform .12s}
+.round:active{transform:translateY(4px) scale(.95)}
+.round:focus-visible,.big:focus-visible,.opt:focus-visible,.cbtn:focus-visible{outline:3px solid var(--gold);outline-offset:3px}
+
+/* Clock control bar positioned cleanly above the bottom 60px safe area */
+#clockBtns{position:fixed;z-index:8;display:flex;gap:calc(var(--k,1) * 8px);justify-content:center;align-items:center;pointer-events:auto}
+.cbtn{min-width:calc(var(--k,1) * 74px);height:calc(var(--k,1) * 74px);padding:0 calc(var(--k,1) * 12px);border-radius:24px 20px 26px 18px;background:var(--cream);color:var(--ink);font-weight:700;font-size:calc(var(--k,1) * 22px);box-shadow:inset -3px -5px 0 rgba(90,56,36,.2),inset 3px 3px 0 rgba(255,252,240,.7),0 6px 0 rgba(42,24,14,.42),0 10px 18px rgba(0,0,0,.32);transition:transform .1s}
+.cbtn:active{transform:translateY(5px) scale(.95)}
+.cbtn.go{background:#47a36e;color:#fffdf6;min-width:calc(var(--k,1) * 96px);font-size:calc(var(--k,1) * 28px);box-shadow:inset -3px -5px 0 rgba(20,76,44,.32),inset 3px 3px 0 rgba(205,255,220,.38),0 6px 0 #26603e,0 12px 20px rgba(0,0,0,.34)}
+
+/* Overlays */
+.ov{position:fixed;inset:0;z-index:20;display:grid;place-items:center;padding:18px;background:radial-gradient(ellipse at 50% 50%,rgba(28,18,12,.2),rgba(18,12,8,.7))}
+.sheet{width:min(660px,94vw);max-height:90dvh;overflow:auto;padding:clamp(18px,3vh,28px) clamp(18px,3vw,32px);text-align:center;border-radius:34px 30px 36px 28px}
+.sheet h1{font-size:clamp(28px,4.5vw,44px);line-height:1.05;color:#4a2b1c;text-wrap:balance}
+.sheet h1 em{font-style:normal;color:var(--terra)}
+.sheet p{font-size:clamp(15px,1.8vw,18px);margin:8px 0;color:#4f3526}
+.sheet .ja{color:#735542;font-size:.92em}
+.steps{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin:14px 0}
+.steps div{background:#fbf4e4;border-radius:18px 14px 20px 16px;padding:10px 8px;font-size:14px;line-height:1.25;box-shadow:inset -2px -3px 0 rgba(90,56,36,.13)}
+.steps b{display:block;font-size:26px;margin-bottom:2px}
+.big{display:inline-flex;align-items:center;justify-content:center;gap:10px;min-height:60px;padding:0 28px;border-radius:30px 26px 32px 24px;background:var(--terra);color:#fffdf6;font-weight:700;font-size:clamp(19px,2.2vw,24px);box-shadow:inset -4px -6px 0 rgba(90,34,16,.32),inset 4px 4px 0 rgba(255,224,198,.36),0 7px 0 #7b3c27,0 14px 22px rgba(0,0,0,.32);transition:transform .1s}
+.big:active{transform:translateY(5px)}
+.big.alt{background:var(--cream);color:var(--ink);box-shadow:inset -4px -6px 0 rgba(90,56,36,.18),0 7px 0 #9e8669}
+.row{display:flex;gap:12px;justify-content:center;flex-wrap:wrap;margin-top:14px}
+
+#set .sheet{text-align:left}
+#set h2{font-size:26px;color:#4a2b1c;margin-bottom:6px}
+#set label.h{display:block;font-weight:700;margin:12px 0 6px;font-size:15px;color:#5a3724}
+.opts{display:flex;flex-wrap:wrap;gap:6px}
+.opt{background:#fbf4e4;border-radius:999px;padding:8px 14px;font-size:15px;min-height:42px;font-weight:600}
+.opt[aria-pressed=true]{background:#4a2b1c;color:#fff}
+
+/* Fun Tokei-chasing-clock-hand loader */
+.load{display:flex;flex-direction:column;align-items:center;gap:10px;margin:14px 0 4px}
+.dialWrap{position:relative;width:118px;height:118px;border-radius:50%;background:radial-gradient(circle at 35% 30%,#fffdf6,#ebdcc0);box-shadow:inset -4px -5px 0 rgba(90,56,36,.22),0 8px 16px rgba(42,24,14,.28);display:grid;place-items:center}
+.dialArc{position:absolute;inset:6px;border-radius:50%;background:conic-gradient(var(--terra) 0deg, var(--gold) var(--deg,20deg), rgba(90,56,36,.1) var(--deg,20deg))}
+.dialInner{position:relative;width:86px;height:86px;border-radius:50%;background:#fff9eb;display:grid;place-items:center;box-shadow:inset 0 2px 6px rgba(90,56,36,.2)}
+.dialInner img{height:66px;animation:hop .65s ease-in-out infinite alternate;filter:drop-shadow(0 4px 4px rgba(0,0,0,.22))}
+@keyframes hop{from{transform:translateY(2px) rotate(-5deg)}to{transform:translateY(-5px) rotate(5deg)}}
+.load .lbl{font-weight:700;font-size:17px;color:#6c4630;min-height:1.3em}
+.ready .load{display:none}
+.row.wait{display:none}.ready .row.wait{display:flex}
+
+/* Hana's Day / My Day Clay Ribbon */
+#ribbonOv{position:fixed;inset:0;z-index:18;display:grid;place-items:center;padding:18px;background:rgba(20,14,10,.68)}
+#ribbonBox{width:min(1120px,95vw);max-height:88dvh;overflow:auto;padding:22px 24px;border-radius:32px;text-align:center}
+#ribbonBox h1{font-size:clamp(26px,3.8vw,38px);color:#4a2b1c;margin-bottom:6px}
+.strip{display:flex;gap:12px;overflow-x:auto;padding:14px 4px;scroll-snap-type:x mandatory}
+.rcard{flex:0 0 185px;scroll-snap-align:center;background:#fbf4e4;border-radius:20px;padding:10px;box-shadow:inset -3px -4px 0 rgba(90,56,36,.16),0 6px 14px rgba(24,14,8,.22);transition:transform .25s, box-shadow .25s}
+.rcard.on{transform:scale(1.07) translateY(-6px);box-shadow:0 0 0 4px var(--gold),0 12px 22px rgba(24,14,8,.35);background:#fffdf4}
+.rcard img.bg{width:100%;aspect-ratio:16/10;object-fit:cover;border-radius:12px}
+.rcard .time{font-weight:700;font-size:21px;color:var(--terra);margin-top:6px}
+.rcard .line{font-size:14px;font-weight:600;color:#3d2417;line-height:1.2;margin-top:2px}
+#rot{position:fixed;inset:auto 0 0 0;z-index:30;text-align:center;padding:8px;font-size:14px;color:#fff;background:rgba(30,20,12,.8)}
+@media (orientation:landscape),(min-width:700px){#rot{display:none}}
+</style>
+</head>
+<body>
+<canvas id="c" aria-label="Clay Clock Tower Day"></canvas>
+<div id="hud">
+  <div id="task" class="clay"><b id="taskEn">Clay Clock Tower Day</b><span class="ja" id="taskJa">ねんどの とけいとうの いちにち</span></div>
+  <div id="score" class="clay">🕰️ <span id="scoreN">0</span> / <span id="scoreT">6</span></div>
+  <div class="ctl" id="ctlL"><button class="round clay" id="btnHear" aria-label="Hear it again">👂</button></div>
+  <div class="ctl" id="ctlR"><button class="round clay" id="btnGear" aria-label="Teacher settings">⚙️</button></div>
+</div>
+<div id="clockBtns" class="hide" aria-label="Clock controls">
+  <button class="cbtn" id="btnMinusH" aria-label="Minus 1 hour">−1h</button>
+  <button class="cbtn hide" id="btnHalf" aria-label="Toggle half past">:30</button>
+  <button class="cbtn" id="btnPlusH" aria-label="Plus 1 hour">+1h</button>
+  <button class="cbtn go" id="btnCheck" aria-label="Check time">✔</button>
+</div>
+
+<div class="ov" id="start">
+  <div class="sheet clay">
+    <h1>Clay Clock Tower <em>Day</em></h1>
+    <p>Turn the clay clock hands from morning to starry night! Tell the time in English and follow Hana’s day.</p>
+    <p class="ja">ねんどの とけいの はりを うごかして、あさから よるまで えいごで じかんを いおう！</p>
+    <div class="steps">
+      <div><b>🕰️</b>“What time is it?”</div>
+      <div><b>👉</b>Turn the clock hands (or tap ±1h)</div>
+      <div><b>🌙</b>Watch the sky turn to night!</div>
+    </div>
+    <div class="load" id="load">
+      <div class="dialWrap"><div class="dialArc" id="dialArc"></div><div class="dialInner"><img src="art/tokei-happy.webp" alt=""></div></div>
+      <div class="lbl" id="loadLbl">Winding the clock… 🔑</div>
+    </div>
+    <div class="row wait">
+      <button class="big" id="btnStart">▶ Start Hana’s Day</button>
+      <button class="big alt" id="btnMyDay">🧑 My Day</button>
+    </div>
+  </div>
+</div>
+
+<div id="ribbonOv" class="hide">
+  <div id="ribbonBox" class="clay">
+    <h1 id="ribTitle">Hana’s Day 🕰️</h1>
+    <p id="ribSub" class="ja">あさから よるまで、みんなで えいごを きいて まねしよう！</p>
+    <div class="strip" id="ribStrip"></div>
+    <div class="row">
+      <button class="big" id="btnPlayRib">🎤 Play the day!</button>
+      <button class="big alt" id="btnMyDay2">🧑 My Day</button>
+      <button class="big alt" id="btnAgain">🔁 Again</button>
+    </div>
+  </div>
+</div>
+
+<div class="ov hide" id="set">
+  <div class="sheet clay">
+    <h2>Teacher settings</h2>
+    <label class="h">Classroom mode</label>
+    <div class="opts" id="optMode"></div>
+    <label class="h">Clock level</label>
+    <div class="opts" id="optLevel"></div>
+    <label class="h">Stops in the day</label>
+    <div class="opts" id="optN"></div>
+    <label class="h">Voice</label>
+    <div class="opts" id="optVoice"></div>
+    <label class="h">Music</label>
+    <div class="opts" id="optMusic"></div>
+    <div class="row"><button class="big" id="btnSetOk">Done</button></div>
+  </div>
+</div>
+<div id="rot">📱↻ Turn your phone sideways · <span class="ja">よこむきに してね</span></div>
+
+<script>
+{
+const store = {
+  get(k, d) { try { const v = localStorage.getItem('clocktower.' + k); return v == null ? d : JSON.parse(v); } catch (e) { return d; } },
+  set(k, v) { try { localStorage.setItem('clocktower.' + k, JSON.stringify(v)); } catch (e) {} }
+};
+const cfg = {
+  mode: store.get('mode', 'say'),
+  level: store.get('level', 'oclock'), // oclock | half | mixed
+  n: store.get('n', 6),
+  voice: store.get('voice', 'on'),
+  music: store.get('music', 'on')
+};
+const $ = id => document.getElementById(id);
+
+/* ---------- Audio: clock ticks, cuckoo, music-box + pizzicato following time of day, 40% voice duck ---------- */
+let AC = null, master = null, musicGain = null, sfxGain = null;
+let speakingCount = 0;
+function audio() {
+  if (AC) { if (AC.state === 'suspended') try { AC.resume(); } catch (e) {} return AC; }
+  try {
+    AC = new (window.AudioContext || window.webkitAudioContext)();
+    master = AC.createGain(); master.gain.value = 0.85; master.connect(AC.destination);
+    musicGain = AC.createGain(); musicGain.gain.value = 1.0; musicGain.connect(master);
+    sfxGain = AC.createGain(); sfxGain.gain.value = 0.9; sfxGain.connect(master);
+  } catch (e) { AC = null; }
+  return AC;
+}
+function duck(on) {
+  speakingCount = Math.max(0, speakingCount + (on ? 1 : -1));
+  if (!AC || !musicGain) return;
+  musicGain.gain.cancelScheduledValues(AC.currentTime);
+  musicGain.gain.setTargetAtTime(speakingCount > 0 ? 0.40 : 1.0, AC.currentTime, 0.08);
+}
+function tone(f, t0, dur, type = 'sine', g = 0.16, f2, dest) {
+  if (!AC) return;
+  const o = AC.createOscillator(), v = AC.createGain();
+  o.type = type; o.frequency.setValueAtTime(f, t0);
+  if (f2) o.frequency.exponentialRampToValueAtTime(f2, t0 + dur);
+  v.gain.setValueAtTime(0.0001, t0);
+  v.gain.exponentialRampToValueAtTime(g, t0 + 0.01);
+  v.gain.exponentialRampToValueAtTime(0.0001, t0 + dur);
+  o.connect(v); v.connect(dest || sfxGain || master);
+  o.start(t0); o.stop(t0 + dur + 0.05);
+}
+const sfx = {
+  tick() { if (!AC) return; const t = AC.currentTime; tone(1350, t, 0.035, 'triangle', 0.16, 820); },
+  cuckoo() { if (!AC) return; const t = AC.currentTime; tone(659.3, t, 0.14, 'sine', 0.18); tone(523.3, t + 0.16, 0.22, 'sine', 0.18); },
+  boing() { if (!AC) return; const t = AC.currentTime; tone(290, t, 0.22, 'triangle', 0.18, 175); tone(215, t + 0.12, 0.22, 'sine', 0.14, 310); },
+  chime() { if (!AC) return; const t = AC.currentTime; [523.3, 659.3, 784, 1046.5].forEach((f, i) => tone(f, t + i * 0.08, 0.48, 'sine', 0.11)); }
+};
+
+/* ---------- Hub Kokoro Voice Player ---------- */
+const VBASE = '../voice/';
+let VIDX = null, vip = null, VTRIMS = {};
+const VPACKS = new Map();
+let vtok = 0, vsrc = null;
+const vkey = t => {
+  t = String(t || '').trim();
+  if (/^[A-Za-z][.!]?$/.test(t)) return 'letter:' + t[0].toUpperCase();
+  return t.replace(/[‘’ʼ`]/g, "'").replace(/[“”"]/g, '').toLowerCase().replace(/[^a-z0-9'?]+/g, ' ').replace(/\s+\?/g, '?').replace(/\s+/g, ' ').trim();
+};
+function vindex() {
+  if (!vip) {
+    vip = fetch(VBASE + 'index.json', { cache: 'no-cache' }).then(r => r.ok ? r.json() : null).then(j => (VIDX = j && j.lines ? j : null)).catch(() => null);
+    fetch(VBASE + 'trims.json', { cache: 'no-cache' }).then(r => r.ok ? r.json() : null).then(t => { if (t && t.trims) VTRIMS = t.trims; }).catch(() => null);
+  }
+  return vip;
+}
+vindex();
+function vpack(i) {
+  if (!VPACKS.has(i)) VPACKS.set(i, fetch(VBASE + VIDX.packs[i]).then(r => r.arrayBuffer()).then(b => new Promise((ok, no) => audio().decodeAudioData(b, ok, no))).catch(() => null));
+  return VPACKS.get(i);
+}
+function tabletSay(text, rate) {
+  return new Promise(done => {
+    try {
+      const u = new SpeechSynthesisUtterance(text); u.lang = 'en-US'; u.rate = rate;
+      const v = speechSynthesis.getVoices().find(v => /en-US/i.test(v.lang)); if (v) u.voice = v;
+      u.onend = u.onerror = () => done();
+      speechSynthesis.cancel(); speechSynthesis.speak(u);
+      setTimeout(done, 1500 + text.length * 90);
+    } catch (e) { done(); }
+  });
+}
+async function hubSay(text, rate = 0.88) {
+  const my = ++vtok;
+  try { vsrc && vsrc.stop(); } catch (e) {} vsrc = null;
+  try { speechSynthesis.cancel(); } catch (e) {}
+  await vindex();
+  const L = VIDX && VIDX.lines[vkey(text)];
+  duck(true);
+  try {
+    if (L && audio()) {
+      const buf = await Promise.race([vpack(L[0]), new Promise(r => setTimeout(() => r(null), 12000))]);
+      if (my !== vtok) return;
+      if (buf) {
+        await new Promise(done => {
+          const src = AC.createBufferSource(), g = AC.createGain();
+          src.buffer = buf; src.connect(g); g.connect(master); vsrc = src;
+          let fin = false; const doneOnce = () => { if (!fin) { fin = true; done(); } };
+          src.onended = doneOnce;
+          const tr = VTRIMS[vkey(text)], cut = tr && tr[0] === L[0] && tr[1] === L[1] ? tr[2] : 0;
+          if (cut) {
+            const t0 = AC.currentTime + 0.08;
+            g.gain.setValueAtTime(0, t0); g.gain.linearRampToValueAtTime(1.18, t0 + 0.008);
+            src.start(t0, (L[1] + cut) / 1000, (L[2] - cut + 200) / 1000);
+          } else {
+            g.gain.value = 1.18;
+            src.start(0, Math.max(0, (L[1] - 80) / 1000), (L[2] + 200) / 1000);
+          }
+          setTimeout(doneOnce, L[2] + 1500);
+        });
+        return;
+      }
+    }
+    if (my === vtok) await tabletSay(text, rate);
+  } finally {
+    duck(false);
+  }
+}
+const speak = (text, rate = 0.88) => {
+  if (cfg.voice !== 'on') return new Promise(r => setTimeout(r, 500 + String(text).length * 45));
+  audio();
+  return hubSay(text, rate);
+};
+async function sayAll(lines, gap = 280) {
+  for (const l of lines) { await speak(l, 0.9); await new Promise(r => setTimeout(r, gap)); }
+}
+async function vPreload(texts, imgs, prog) {
+  await vindex();
+  const packs = new Set();
+  if (VIDX) for (const t of texts) { const L = VIDX.lines[vkey(t)]; if (L) packs.add(L[0]); }
+  const jobs = []; let n = 0; const tick = () => prog && prog(++n, Math.max(1, jobs.length));
+  for (const i of packs) jobs.push(() => vpack(i));
+  for (const src of imgs) jobs.push(() => new Promise(r => { const im = new Image(); im.onload = im.onerror = () => r(); im.src = src; }));
+  if (!jobs.length) { prog && prog(1, 1); return; }
+  await Promise.all(jobs.map(j => Promise.resolve().then(j).catch(() => null).then(tick)));
+}
+
+/* ---------- Bouncy Music-Box & Pizzicato Loop (tempo & timbre follow time of day!) ---------- */
+const MBOX = [72, 76, 79, 84, 81, 79, 76, 74, 72, 74, 76, 79, 77, 74, 72, 0];
+const PIZZ = [48, 55, 52, 55, 53, 57, 55, 50];
+let musicT = 0, musicI = 0, musicOn = false;
+const mtof = n => 440 * Math.pow(2, (n - 69) / 12);
+function musicStart() { if (!musicOn && AC) { musicOn = true; musicT = AC.currentTime + 0.25; } }
+function musicTick() {
+  if (!AC || !musicOn || cfg.music !== 'on') return;
+  const hr = totalMinutes / 60;
+  const night = hr >= 19.5;
+  const step = night ? 0.36 : hr >= 16.5 ? 0.29 : 0.24; // brighter in morning, calm celesta at night
+  while (musicT < AC.currentTime + 0.42) {
+    const s = musicI % 16;
+    const m = MBOX[s];
+    if (m) {
+      tone(mtof(m), musicT, night ? 0.72 : 0.32, 'sine', night ? 0.032 : 0.038, null, musicGain);
+      tone(mtof(m) * 2, musicT, 0.12, 'sine', 0.008, null, musicGain);
+    }
+    if (s % 2 === 0) {
+      const b = PIZZ[(s / 2) % PIZZ.length];
+      tone(mtof(b), musicT, night ? 0.45 : 0.14, 'triangle', night ? 0.022 : 0.04, null, musicGain);
+      // Soft clock tick on the beat
+      tone(s % 4 === 0 ? 1500 : 1100, musicT, 0.025, 'triangle', night ? 0.012 : 0.024, 700, musicGain);
+    }
+    musicT += step; musicI++;
+  }
+}
+setInterval(musicTick, 110);
+
+/* ---------- Canvas & Design Space (1280x720) ---------- */
+const cv = $('c'), cx = cv.getContext('2d');
+let W = 0, H = 0, DPR = 1, K = 1, OX = 0, OY = 0;
+const DW = 1280, DH = 720;
+function resize() {
+  DPR = Math.min(2, devicePixelRatio || 1);
+  W = innerWidth; H = innerHeight;
+  cv.width = Math.round(W * DPR); cv.height = Math.round(H * DPR);
+  K = Math.min(W / DW, H / DH);
+  OX = (W - DW * K) / 2; OY = (H - DH * K) / 2;
+  document.documentElement.style.setProperty('--k', String(Math.max(0.55, K)));
+  placeUI();
+}
+function placeUI() {
+  const cb = $('clockBtns');
+  cb.style.left = (OX + 28 * K) + 'px';
+  cb.style.top = (OY + 578 * K) + 'px'; // stays cleanly above bottom 60px!
+  cb.style.width = (374 * K) + 'px';
+}
+addEventListener('resize', resize);
+const clamp = (v, a, b) => v < a ? a : v > b ? b : v;
+const lerp = (a, b, t) => a + (b - a) * t;
+function roundRectPath(g, x, y, w, h, r) {
+  g.beginPath(); g.moveTo(x + r, y); g.arcTo(x + w, y, x + w, y + h, r);
+  g.arcTo(x + w, y + h, x, y + h, r); g.arcTo(x, y + h, x, y, r); g.arcTo(x, y, x + w, y, r); g.closePath();
+}
+
+/* ---------- Time Formatting & Clock Maths ---------- */
+const HOUR_WORDS = ['twelve', 'one', 'two', 'three', 'four', 'five', 'six', 'seven', 'eight', 'nine', 'ten', 'eleven', 'twelve'];
+function minsTo12(m) {
+  const mm = ((Math.round(m) % 1440) + 1440) % 1440;
+  const h24 = Math.floor(mm / 60), min = mm % 60;
+  const h12 = h24 % 12 === 0 ? 12 : h24 % 12;
+  const ampm = h24 < 12 ? 'AM' : 'PM';
+  return { h24, h12, min, ampm };
+}
+function spokenTime(m) {
+  const { h12, min } = minsTo12(m);
+  if (min === 30) return `It’s ${HOUR_WORDS[h12]} thirty.`;
+  return `It’s ${HOUR_WORDS[h12]} o’clock.`;
+}
+function displayTime(m) {
+  const { h12, min } = minsTo12(m);
+  if (min === 30) return `It’s ${h12}:30.`;
+  return `It’s ${HOUR_WORDS[h12]} o’clock.`;
+}
+function digitalTime(m) {
+  const { h12, min, ampm } = minsTo12(m);
+  return `${h12}:${min < 10 ? '0' : ''}${min} ${ampm}`;
+}
+function partOfDay(m) {
+  const h = (m / 60) % 24;
+  if (h < 12) return { en: 'Morning', ja: 'あさ', icon: '🌅' };
+  if (h < 16.5) return { en: 'Afternoon', ja: 'ひる', icon: '☀️' };
+  if (h < 19.5) return { en: 'Evening', ja: 'ゆうがた', icon: '🌆' };
+  return { en: 'Night', ja: 'よる', icon: '🌙' };
+}
+function clockAngles(m) {
+  // Hour hand smoothly follows the minute hand just like a real clock!
+  const minAngle = ((m % 60) / 60) * Math.PI * 2 - Math.PI / 2;
+  const hourAngle = (((m / 60) % 12) / 12) * Math.PI * 2 - Math.PI / 2;
+  return { hourAngle, minAngle };
+}
+function snapMinutes(m, level) {
+  const step = level === 'oclock' ? 60 : 30;
+  return clamp(Math.round(m / step) * step, 360, 1380); // 6:00 AM to 11:00 PM
+}
+
+/* ---------- Day Stops (Grade 4, Let's Try 2 Unit 4) ---------- */
+const ALL_STOPS = [
+  { id: 'breakfast', bg: 'kitchen',   hana: 'eat',   prop: 'breakfast', oclock: 7 * 60,  half: 7 * 60 + 30,  phrase: 'It’s breakfast time!', ja: 'あさごはんの じかん！', shortJa: 'あさごはん' },
+  { id: 'school',    bg: 'gate',      hana: 'run',   prop: 'randoseru', oclock: 8 * 60,  half: 8 * 60 + 30,  phrase: 'It’s time to go!',     ja: 'がっこうへ いく じかん！', shortJa: 'がっこう' },
+  { id: 'study',     bg: 'classroom', hana: 'study', prop: 'pencil',    oclock: 9 * 60,  half: 9 * 60 + 30,  phrase: 'It’s study time!',     ja: 'べんきょうの じかん！', shortJa: 'べんきょう' },
+  { id: 'lunch',     bg: 'lunch',     hana: 'eat',   prop: 'lunchtray', oclock: 12 * 60, half: 12 * 60 + 30, phrase: 'It’s lunch time!',     ja: 'きゅうしょくの じかん！', shortJa: 'きゅうしょく' },
+  { id: 'snack',     bg: 'park',      hana: 'wave',  prop: 'snack',     oclock: 15 * 60, half: 15 * 60 + 30, phrase: 'It’s snack time!',     ja: 'おやつの じかん！', shortJa: 'おやつ' },
+  { id: 'homework',  bg: 'living',    hana: 'study', prop: 'pencil',    oclock: 17 * 60, half: 17 * 60 + 30, phrase: 'It’s homework time!',  ja: 'しゅくだいの じかん！', shortJa: 'しゅくだい' },
+  { id: 'bath',      bg: 'bath',      hana: 'yawn',  prop: 'duck',      oclock: 19 * 60, half: 19 * 60 + 30, phrase: 'It’s bath time!',      ja: 'おふろの じかん！', shortJa: 'おふろ' },
+  { id: 'bedtime',   bg: 'bedroom',   hana: 'sleep', prop: 'pillow',    oclock: 21 * 60, half: 21 * 60 + 30, phrase: 'It’s bedtime!',        ja: 'ねる じかん！', shortJa: 'ねる じかん' },
+];
+
+/* ---------- Image Registry ---------- */
+const IMG = {};
+const ALL_IMGS = [];
+function regImg(k, path) { ALL_IMGS.push(path); const im = new Image(); im.src = path; IMG[k] = im; }
+['kitchen', 'gate', 'classroom', 'lunch', 'park', 'living', 'bath', 'bedroom'].forEach(k => regImg('bg-' + k, 'art/' + k + '.webp'));
+['wave', 'eat', 'run', 'study', 'yawn', 'sleep'].forEach(k => regImg('hana-' + k, 'art/hana-' + k + '.webp'));
+['sit', 'point', 'happy'].forEach(k => regImg('tokei-' + k, 'art/tokei-' + k + '.webp'));
+['sun', 'moon', 'cloud'].forEach(k => regImg('sky-' + k, 'art/sky-' + k + '.webp'));
+['breakfast', 'randoseru', 'pencil', 'lunchtray', 'ball', 'snack', 'duck', 'pillow'].forEach(k => regImg('prop-' + k, 'art/prop-' + k + '.webp'));
+
+function allLines() {
+  const L = [
+    'What time is it?',
+    'How about you?',
+    'Good morning!',
+    'Good night!',
+    'Great job! What a nice day!',
+    'Hmm, try again!',
+  ];
+  for (let h = 1; h <= 12; h++) {
+    L.push(`It’s ${HOUR_WORDS[h]} o’clock.`);
+    L.push(`It’s ${HOUR_WORDS[h]} thirty.`);
+  }
+  for (const s of ALL_STOPS) L.push(s.phrase);
+  return L;
+}
+
+/* ---------- Game State ---------- */
+let phase = 'title'; // title | play | myday | ribbon
+let stops = [], stopIdx = 0, ribbonLog = [];
+let totalMinutes = 6 * 60; // starts at 6:00 AM
+let displayMinutes = 6 * 60; // smoothly interpolates for silky sky & hand motion!
+let targetMinutes = 7 * 60;
+let bgNow = 'kitchen', bgOld = null, bgFade = 1;
+let hanaPose = 'wave', hanaJump = 0, propKey = 'breakfast';
+let tokeiPose = 'sit', tokeiShake = 0, tokeiJump = 0, cuckooT = 0, handWobble = 0;
+let dragClock = false, lastDragAng = 0;
+let busy = false, t0 = 0;
+const CLOCK_CX = 215, CLOCK_CY = 342, CLOCK_R = 136;
+const STARS = Array.from({ length: 42 }, (_, i) => ({ x: 445 + ((i * 97) % 810), y: 26 + ((i * 53) % 190), r: 1.5 + (i % 3) * 1.1, ph: i * 1.7 }));
+
+function setTask(en, ja) {
+  $('taskEn').textContent = en; $('taskJa').textContent = ja;
+  const el = $('task'); el.classList.remove('pop'); void el.offsetWidth; el.classList.add('pop');
+}
+function updateScore() { $('scoreN').textContent = ribbonLog.length; $('scoreT').textContent = stops.length || cfg.n; }
+function setBg(k) { if (k === bgNow) return; bgOld = bgNow; bgNow = k; bgFade = 0; }
+
+function pickStops(n) {
+  if (n >= 8) return ALL_STOPS.slice();
+  if (n <= 3) return [ALL_STOPS[0], ALL_STOPS[3], ALL_STOPS[7]]; // Morning, Lunch, Night
+  // Default 6: always includes morning -> midday -> afternoon -> evening -> night (the sky turn!)
+  return [ALL_STOPS[0], ALL_STOPS[1], ALL_STOPS[3], ALL_STOPS[4], ALL_STOPS[6], ALL_STOPS[7]];
+}
+
+function startRound(myDay = false) {
+  audio(); musicStart();
+  $('start').classList.add('hide'); $('ribbonOv').classList.add('hide');
+  $('clockBtns').classList.remove('hide');
+  $('btnHalf').classList.toggle('hide', cfg.level === 'oclock' && !myDay);
+  stops = pickStops(myDay ? 6 : cfg.n);
+  stopIdx = 0; ribbonLog = [];
+  totalMinutes = 6 * 60; displayMinutes = 6 * 60;
+  phase = myDay ? 'myday' : 'play';
+  busy = false;
+  updateScore();
+  askStop();
+}
+
+async function askStop() {
+  if (stopIdx >= stops.length) { showRibbon(); return; }
+  const st = stops[stopIdx];
+  // Choose target time according to clock level
+  if (cfg.level === 'half') targetMinutes = st.half;
+  else if (cfg.level === 'mixed') targetMinutes = (stopIdx % 2 === 1) ? st.half : st.oclock;
+  else targetMinutes = st.oclock;
+
+  tokeiPose = 'point'; tokeiJump = 0.7;
+  propKey = st.prop;
+  if (phase === 'myday') {
+    setBg(st.bg); hanaPose = st.hana;
+    setTask(`My Day: When is ${st.phrase.replace(/^It’s /, '').replace(/!$/, '')}?`, `じぶんの じかんを あわせよう！（${st.shortJa}）`);
+    await speak('What time is it?', 0.9);
+  } else if (cfg.mode === 'listen') {
+    setTask('👂 Listen! Turn the clock hands.', 'よく きいて、とけいの はりを うごかそう！');
+    await speak('What time is it?', 0.9);
+    await speak(spokenTime(targetMinutes), 0.86);
+    await speak(st.phrase, 0.9);
+  } else {
+    const tStr = displayTime(targetMinutes).replace(/^It’s /, '').replace(/\.$/, '');
+    setTask(`Set ${tStr} — ${st.phrase}`, `とけいの はりを ${minsTo12(targetMinutes).h12}じ${minsTo12(targetMinutes).min ? '30ぷん' : ''}に あわせよう！（${st.shortJa}）`);
+    await speak('What time is it?', 0.9);
+  }
+}
+
+function changeMinutes(delta) {
+  if ((phase !== 'play' && phase !== 'myday') || busy) return;
+  audio();
+  const prevHr = Math.floor(totalMinutes / 60);
+  totalMinutes = clamp(totalMinutes + delta, 360, 1380);
+  sfx.tick();
+  if (Math.floor(totalMinutes / 60) !== prevHr) { cuckooT = 1; sfx.cuckoo(); }
+}
+
+async function checkTime() {
+  if ((phase !== 'play' && phase !== 'myday') || busy) return;
+  audio();
+  const st = stops[stopIdx];
+  if (phase === 'myday') {
+    busy = true;
+    tokeiPose = 'happy'; tokeiJump = 1; hanaJump = 1; sfx.chime();
+    const disp = `${displayTime(totalMinutes)} ${st.phrase}`;
+    setTask(`“${disp}”`, `${minsTo12(totalMinutes).h12}じ${minsTo12(totalMinutes).min ? '30ぷん' : ''} だよ。${st.ja}`);
+    ribbonLog.push({ stop: st, mins: totalMinutes, spoken: spokenTime(totalMinutes), display: displayTime(totalMinutes), phrase: st.phrase });
+    updateScore();
+    await speak(spokenTime(totalMinutes), 0.9);
+    await speak(st.phrase, 0.9);
+    await speak('How about you?', 0.9);
+    await new Promise(r => setTimeout(r, 380));
+    stopIdx++; busy = false; askStop();
+    return;
+  }
+
+  // Compare on 12-hour clock OR 24-hour proximity (allow exact match in 24h, or matching 12h + min if user spun around)
+  const cur = minsTo12(totalMinutes), tgt = minsTo12(targetMinutes);
+  const exact = (cur.h12 === tgt.h12 && cur.min === tgt.min);
+  if (exact) {
+    busy = true;
+    // Snap totalMinutes to targetMinutes' AM/PM so the sky smoothly reflects morning vs evening/night!
+    totalMinutes = targetMinutes;
+    setBg(st.bg); hanaPose = st.hana; hanaJump = 1;
+    tokeiPose = 'happy'; tokeiJump = 1; cuckooT = 1;
+    sfx.chime();
+    const disp = `${displayTime(targetMinutes)} ${st.phrase}`;
+    setTask(`“${disp}”`, `${tgt.h12}じ${tgt.min ? '30ぷん' : ''} だよ。${st.ja}`);
+    ribbonLog.push({ stop: st, mins: targetMinutes, spoken: spokenTime(targetMinutes), display: displayTime(targetMinutes), phrase: st.phrase });
+    updateScore();
+    await speak(spokenTime(targetMinutes), 0.9);
+    await speak(st.phrase, 0.9);
+    await new Promise(r => setTimeout(r, 450));
+    stopIdx++; busy = false; askStop();
+  } else {
+    busy = true;
+    tokeiShake = 1; handWobble = 1; sfx.boing();
+    setTask(`Hmm, ${displayTime(totalMinutes)} Try again!`, `いまは ${cur.h12}じ${cur.min ? '30ぷん' : ''} だよ。もういちど あわせてみよう！`);
+    await speak(spokenTime(totalMinutes), 0.9);
+    await speak('Hmm, try again!', 0.9);
+    if (cfg.mode === 'listen') await speak(spokenTime(targetMinutes), 0.86);
+    busy = false;
+  }
+}
+
+/* ---------- End Ribbon ("Hana's Day" / "My Day") ---------- */
+let ribTok = 0;
+function showRibbon() {
+  const isMy = phase === 'myday';
+  phase = 'ribbon';
+  $('clockBtns').classList.add('hide');
+  $('ribTitle').textContent = isMy ? 'My Day Ribbon 🧑🕰️' : 'Hana’s Day Ribbon 🕰️';
+  const strip = $('ribStrip'); strip.innerHTML = '';
+  ribbonLog.forEach((item, i) => {
+    const d = document.createElement('div'); d.className = 'rcard'; d.id = 'rc-' + i;
+    d.innerHTML = `<img class="bg" src="art/${item.stop.bg}.webp" alt=""><div class="time">${digitalTime(item.mins)}</div><div class="line">${item.display}<br>${item.phrase}</div>`;
+    strip.appendChild(d);
+  });
+  $('ribbonOv').classList.remove('hide');
+  sfx.chime();
+  playRibbon();
+}
+async function playRibbon() {
+  const my = ++ribTok;
+  $('btnPlayRib').disabled = true;
+  for (let i = 0; i < ribbonLog.length; i++) {
+    if (my !== ribTok) break;
+    document.querySelectorAll('.rcard').forEach(el => el.classList.remove('on'));
+    const card = $('rc-' + i);
+    if (card) { card.classList.add('on'); card.scrollIntoView({ inline: 'center', behavior: 'smooth' }); }
+    await sayAll([ribbonLog[i].spoken, ribbonLog[i].phrase], 180);
+  }
+  if (my === ribTok) await speak('Great job! What a nice day!', 0.9);
+  document.querySelectorAll('.rcard').forEach(el => el.classList.remove('on'));
+  $('btnPlayRib').disabled = false;
+}
+
+/* ---------- Pointer Dragging on the Clay Clock Face ---------- */
+function toDesign(e) { return [(e.clientX - OX) / K, (e.clientY - OY) / K]; }
+cv.addEventListener('pointerdown', e => {
+  if ((phase !== 'play' && phase !== 'myday') || busy) return;
+  audio();
+  const [x, y] = toDesign(e);
+  const d = Math.hypot(x - CLOCK_CX, y - CLOCK_CY);
+  if (d <= CLOCK_R + 24) {
+    dragClock = true;
+    lastDragAng = Math.atan2(y - CLOCK_CY, x - CLOCK_CX);
+    cv.setPointerCapture && cv.setPointerCapture(e.pointerId);
+  }
+});
+cv.addEventListener('pointermove', e => {
+  if (!dragClock) return;
+  const [x, y] = toDesign(e);
+  const ang = Math.atan2(y - CLOCK_CY, x - CLOCK_CX);
+  let diff = ang - lastDragAng;
+  if (diff > Math.PI) diff -= Math.PI * 2;
+  if (diff < -Math.PI) diff += Math.PI * 2;
+  lastDragAng = ang;
+  // Dragging around the dial turns the minute hand (60 min per revolution), hour hand follows naturally!
+  const prevHr = Math.floor(totalMinutes / 60);
+  totalMinutes = clamp(totalMinutes + (diff / (Math.PI * 2)) * 60, 360, 1380);
+  if (Math.floor(totalMinutes / 60) !== prevHr) { sfx.tick(); cuckooT = 0.85; }
+});
+cv.addEventListener('pointerup', () => {
+  if (!dragClock) return;
+  dragClock = false;
+  totalMinutes = snapMinutes(totalMinutes, phase === 'myday' ? 'half' : cfg.level);
+  sfx.tick();
+});
+
+addEventListener('keydown', e => {
+  if (e.key !== 'Enter' && e.key !== ' ') return;
+  if (!$('set').classList.contains('hide')) return;
+  e.preventDefault();
+  if (!$('start').classList.contains('hide') && $('start').classList.contains('ready')) { startRound(false); return; }
+  if (phase === 'play' || phase === 'myday') { checkTime(); return; }
+});
+
+/* ---------- Update & Draw ---------- */
+function update(dt) {
+  t0 += dt;
+  bgFade = Math.min(1, bgFade + dt / 0.85);
+  displayMinutes = lerp(displayMinutes, totalMinutes, Math.min(1, dt * 8));
+  hanaJump = Math.max(0, hanaJump - dt * 1.5);
+  tokeiJump = Math.max(0, tokeiJump - dt * 1.6);
+  tokeiShake = Math.max(0, tokeiShake - dt * 2.2);
+  cuckooT = Math.max(0, cuckooT - dt * 1.1);
+  handWobble = Math.max(0, handWobble - dt * 2.4);
+}
+
+/* Smooth Day-to-Night Sky Colours (the WOW moment!) */
+function skyColors(hr) {
+  // Keyframes: 6=sunrise pink, 10=bright day, 17.5=golden evening, 20.5=deep starry night
+  const stopsC = [
+    [6.0,  [244, 146, 158], [255, 208, 162], [255, 210, 170, 0.12]],
+    [9.5,  [96,  178, 242], [186, 232, 255], [255, 250, 235, 0.05]],
+    [14.5, [76,  166, 240], [176, 224, 255], [255, 248, 225, 0.06]],
+    [17.5, [224, 114, 96],  [252, 186, 116], [255, 160, 88,  0.22]],
+    [19.2, [68,  52,  112], [176, 98,  122], [80,  62,  132, 0.28]],
+    [21.0, [14,  22,  58],  [32,  46,  98],  [22,  36,  86,  0.34]],
+  ];
+  let a = stopsC[0], b = stopsC[stopsC.length - 1];
+  for (let i = 0; i < stopsC.length - 1; i++) {
+    if (hr >= stopsC[i][0] && hr <= stopsC[i + 1][0]) { a = stopsC[i]; b = stopsC[i + 1]; break; }
+  }
+  const f = a === b ? 0 : clamp((hr - a[0]) / (b[0] - a[0]), 0, 1);
+  const top = [0, 1, 2].map(i => Math.round(lerp(a[1][i], b[1][i], f)));
+  const bot = [0, 1, 2].map(i => Math.round(lerp(a[2][i], b[2][i], f)));
+  const gr = [0, 1, 2].map(i => Math.round(lerp(a[3][i], b[3][i], f)));
+  const ga = lerp(a[3][3], b[3][3], f);
+  return {
+    top: `rgb(${top[0]},${top[1]},${top[2]})`,
+    bot: `rgb(${bot[0]},${bot[1]},${bot[2]})`,
+    grade: `rgba(${gr[0]},${gr[1]},${gr[2]},${ga.toFixed(3)})`,
+    night: clamp((hr - 18.2) / 2.2, 0, 1),
+    sunVis: clamp(1 - Math.abs(hr - 12.2) / 6.8, 0, 1),
+  };
+}
+
+function drawSprite(im, x, bottomY, h, opts = {}) {
+  if (!im || !im.naturalWidth) return;
+  const w = h * im.naturalWidth / im.naturalHeight;
+  cx.save();
+  cx.translate(x, bottomY);
+  if (opts.r) cx.rotate(opts.r);
+  const breath = 1 + Math.sin(t0 * 2.3 + (opts.ph || 0)) * 0.022;
+  cx.scale((opts.sx || 1) * (2 - breath), (opts.sy || 1) * breath);
+  if (opts.shadow !== false) {
+    cx.fillStyle = 'rgba(20,12,8,0.28)';
+    cx.beginPath(); cx.ellipse(0, -6, w * 0.34, 12, 0, 0, 7); cx.fill();
+  }
+  cx.drawImage(im, -w / 2, -h, w, h);
+  cx.restore();
+}
+
+function drawClockTower(t, sky) {
+  // Left third clay clock tower
+  const tx = 44, ty = 136, tw = 342, th = 560;
+  cx.save();
+  // Tower body (warm biscuit terracotta clay)
+  const tg = cx.createLinearGradient(tx, ty, tx + tw, ty);
+  tg.addColorStop(0, '#d99b72'); tg.addColorStop(0.5, '#e8b992'); tg.addColorStop(1, '#ba7a54');
+  cx.fillStyle = tg;
+  cx.shadowColor = 'rgba(18,10,6,0.45)'; cx.shadowBlur = 24; cx.shadowOffsetX = 8;
+  roundRectPath(cx, tx, ty, tw, th, 34); cx.fill();
+  cx.shadowColor = 'transparent';
+  cx.strokeStyle = 'rgba(84,46,28,0.34)'; cx.lineWidth = 5; cx.stroke();
+
+  // Terracotta pitched roof
+  cx.fillStyle = '#b95c41';
+  cx.beginPath();
+  cx.moveTo(tx - 24, ty + 18); cx.lineTo(CLOCK_CX, ty - 72); cx.lineTo(tx + tw + 24, ty + 18);
+  cx.closePath(); cx.fill();
+  cx.strokeStyle = 'rgba(72,28,16,0.35)'; cx.lineWidth = 5; cx.stroke();
+
+  // Cuckoo little arched door above clock face
+  const doorOpen = Math.sin(cuckooT * Math.PI);
+  cx.fillStyle = '#4a2a1c';
+  roundRectPath(cx, CLOCK_CX - 28, ty + 14, 56, 48, 22); cx.fill();
+  if (doorOpen > 0.15) {
+    cx.fillStyle = '#f5d26b';
+    cx.beginPath(); cx.arc(CLOCK_CX, ty + 38 - doorOpen * 6, 16, 0, 7); cx.fill();
+    cx.font = '26px sans-serif'; cx.textAlign = 'center'; cx.fillText('🐦', CLOCK_CX, ty + 46 - doorOpen * 6);
+  }
+
+  // Swinging pendulum in unobstructed arch window below clock face
+  const pAng = Math.sin(t * 2.6) * 0.25;
+  cx.save();
+  cx.fillStyle = '#3b2418';
+  roundRectPath(cx, CLOCK_CX - 66, 488, 132, 78, 26); cx.fill();
+  cx.strokeStyle = 'rgba(230,184,76,0.45)'; cx.lineWidth = 3; cx.stroke();
+  cx.beginPath(); roundRectPath(cx, CLOCK_CX - 62, 492, 124, 70, 22); cx.clip();
+  cx.translate(CLOCK_CX, 486); cx.rotate(pAng);
+  cx.strokeStyle = '#e6b84c'; cx.lineWidth = 6;
+  cx.beginPath(); cx.moveTo(0, 0); cx.lineTo(0, 50); cx.stroke();
+  cx.fillStyle = '#f3cc65'; cx.beginPath(); cx.arc(0, 54, 17, 0, 7); cx.fill();
+  cx.strokeStyle = '#a87d28'; cx.lineWidth = 3; cx.stroke();
+  cx.restore();
+
+  // Clay Clock Face (cream dial with chunky numbers 1–12)
+  cx.fillStyle = '#c88055';
+  cx.beginPath(); cx.arc(CLOCK_CX, CLOCK_CY, CLOCK_R + 14, 0, 7); cx.fill();
+  const fg = cx.createRadialGradient(CLOCK_CX - 40, CLOCK_CY - 45, 12, CLOCK_CX, CLOCK_CY, CLOCK_R);
+  fg.addColorStop(0, '#fffdf6'); fg.addColorStop(1, '#ede0c4');
+  cx.fillStyle = fg;
+  cx.beginPath(); cx.arc(CLOCK_CX, CLOCK_CY, CLOCK_R, 0, 7); cx.fill();
+  cx.strokeStyle = '#7a4b32'; cx.lineWidth = 6; cx.stroke();
+
+  // Minute ticks & chunky numbers 1-12
+  for (let i = 0; i < 60; i++) {
+    const a = (i / 60) * Math.PI * 2 - Math.PI / 2;
+    const major = i % 5 === 0;
+    cx.strokeStyle = major ? '#5c3a28' : 'rgba(92,58,40,0.35)';
+    cx.lineWidth = major ? 4 : 2;
+    cx.beginPath();
+    cx.moveTo(CLOCK_CX + Math.cos(a) * (CLOCK_R - (major ? 16 : 10)), CLOCK_CY + Math.sin(a) * (CLOCK_R - (major ? 16 : 10)));
+    cx.lineTo(CLOCK_CX + Math.cos(a) * (CLOCK_R - 4), CLOCK_CY + Math.sin(a) * (CLOCK_R - 4));
+    cx.stroke();
+  }
+  cx.fillStyle = '#3d2417'; cx.font = '700 28px Fredoka, sans-serif'; cx.textAlign = 'center'; cx.textBaseline = 'middle';
+  for (let n = 1; n <= 12; n++) {
+    const a = (n / 12) * Math.PI * 2 - Math.PI / 2;
+    cx.fillText(String(n), CLOCK_CX + Math.cos(a) * (CLOCK_R - 34), CLOCK_CY + Math.sin(a) * (CLOCK_R - 34));
+  }
+
+  // Clock hands (hour hand follows minute hand!)
+  const { hourAngle, minAngle } = clockAngles(displayMinutes);
+  const wob = Math.sin(handWobble * 32) * handWobble * 0.14;
+  // Hour hand (chunky coral-brown)
+  cx.save(); cx.translate(CLOCK_CX, CLOCK_CY); cx.rotate(hourAngle + wob);
+  cx.strokeStyle = '#a84732'; cx.lineWidth = 13; cx.lineCap = 'round';
+  cx.beginPath(); cx.moveTo(-14, 0); cx.lineTo(CLOCK_R * 0.52, 0); cx.stroke();
+  cx.restore();
+  // Minute hand (long navy-wood with draggable golden handle!)
+  cx.save(); cx.translate(CLOCK_CX, CLOCK_CY); cx.rotate(minAngle + wob);
+  cx.strokeStyle = '#2d4766'; cx.lineWidth = 9; cx.lineCap = 'round';
+  cx.beginPath(); cx.moveTo(-18, 0); cx.lineTo(CLOCK_R * 0.78, 0); cx.stroke();
+  cx.fillStyle = '#f3c65f'; cx.beginPath(); cx.arc(CLOCK_R * 0.76, 0, 12, 0, 7); cx.fill();
+  cx.strokeStyle = '#2d4766'; cx.lineWidth = 3; cx.stroke();
+  cx.restore();
+  // Center clay pin
+  cx.fillStyle = '#e6b84c'; cx.beginPath(); cx.arc(CLOCK_CX, CLOCK_CY, 12, 0, 7); cx.fill();
+  cx.strokeStyle = '#5c3a28'; cx.lineWidth = 3; cx.stroke();
+
+  // Tokei the clay cat sitting right on top of the clock tower!
+  const tj = Math.sin(tokeiJump * Math.PI) * 28;
+  const ts = Math.sin(tokeiShake * 28) * tokeiShake * 0.12;
+  const tSway = Math.sin(t * 2.6) * 0.05; // swings gently with pendulum
+  drawSprite(IMG['tokei-' + tokeiPose], CLOCK_CX, ty + 16 - tj, 134, { r: ts + tSway, shadow: false, ph: 0.3, grade: sky.grade });
+  cx.restore();
+}
+
+function drawRightWorld(t, sky) {
+  // Right two-thirds: Real photograph + Smooth Day-to-Night Sky Turn!
+  const rx = 432, rw = DW - rx;
+  cx.save();
+  cx.beginPath(); cx.rect(rx, 0, rw, DH); cx.clip();
+
+  const drawPhoto = (key, alpha) => {
+    const im = IMG['bg-' + key];
+    if (!im || !im.naturalWidth) return;
+    const s = Math.max(rw / im.naturalWidth, DH / im.naturalHeight) * 1.03;
+    const w = im.naturalWidth * s, h = im.naturalHeight * s;
+    cx.globalAlpha = alpha;
+    cx.drawImage(im, rx + (rw - w) / 2 + Math.sin(t * 0.12) * 10, (DH - h) / 2, w, h);
+    cx.globalAlpha = 1;
+  };
+  if (bgOld && bgFade < 1) drawPhoto(bgOld, 1);
+  drawPhoto(bgNow, bgOld ? bgFade : 1);
+
+  // Smooth Sky Turn Band across top 36% of the scene (fades seamlessly into the photo!)
+  const sg = cx.createLinearGradient(0, 0, 0, 290);
+  sg.addColorStop(0, sky.top);
+  sg.addColorStop(0.55, sky.bot);
+  sg.addColorStop(1, 'rgba(0,0,0,0)');
+  cx.globalAlpha = 0.88;
+  cx.fillStyle = sg;
+  cx.fillRect(rx, 0, rw, 290);
+  cx.globalAlpha = 1;
+
+  // Whole-scene time-of-day colour grade (warm golden evening, deep cool moonlight night!)
+  cx.fillStyle = sky.grade;
+  cx.fillRect(rx, 0, rw, DH);
+
+  // Twinkling stars popping out as night falls!
+  if (sky.night > 0.05) {
+    for (const st of STARS) {
+      const tw = 0.45 + 0.55 * Math.sin(t * 3.2 + st.ph);
+      cx.fillStyle = `rgba(255,250,220,${(sky.night * tw).toFixed(3)})`;
+      cx.beginPath(); cx.arc(st.x, st.y, st.r, 0, 7); cx.fill();
+    }
+  }
+
+  // Clay Sun arcing across daytime sky, Clay Moon rising gracefully at night!
+  const hr = displayMinutes / 60;
+  if (sky.sunVis > 0.05) {
+    const sunProg = clamp((hr - 6) / 12.5, 0, 1);
+    const sx = rx + 90 + sunProg * (rw - 180);
+    const sy = 215 - Math.sin(sunProg * Math.PI) * 115;
+    cx.globalAlpha = sky.sunVis;
+    drawSprite(IMG['sky-sun'], sx, sy + 55, 110, { shadow: false, r: Math.sin(t * 0.8) * 0.08 });
+    cx.globalAlpha = 1;
+  }
+  if (sky.night > 0.05) {
+    const moonProg = clamp((hr - 18.2) / 3.8, 0, 1);
+    const mx = rx + rw - 170 - moonProg * 140;
+    const my = 220 - moonProg * 100;
+    cx.globalAlpha = sky.night;
+    drawSprite(IMG['sky-moon'], mx, my + 58, 118, { shadow: false, r: Math.sin(t * 1.1) * 0.06 });
+    cx.globalAlpha = 1;
+  }
+  // Gently drifting clay clouds
+  const clx = rx + ((t * 16) % (rw + 240)) - 120;
+  cx.globalAlpha = Math.max(0.25, 1 - sky.night * 0.65);
+  drawSprite(IMG['sky-cloud'], clx, 160, 76, { shadow: false, ph: 1.5 });
+  cx.globalAlpha = 1;
+
+  // Hana + Scene Prop in foreground (above bottom 60px!)
+  const hj = Math.sin(hanaJump * Math.PI) * 52;
+  drawSprite(IMG['hana-' + hanaPose], 760, 646 - hj, 370, { ph: 0.8 });
+  if (propKey && IMG['prop-' + propKey]) {
+    drawSprite(IMG['prop-' + propKey], 1045, 628 + Math.sin(t * 2.2) * 5, 168, { ph: 2.0 });
+  }
+  // Light atmospheric grade wash over Hana & prop too so they match evening/night light with ZERO box edge!
+  cx.fillStyle = sky.grade;
+  cx.fillRect(rx, 0, rw, DH);
+
+  // AM/PM Part-of-Day + Digital Time Dial Pill drawn on top so it stays bright & readable at night!
+  const pod = partOfDay(displayMinutes);
+  cx.fillStyle = 'rgba(245,236,216,0.95)';
+  cx.shadowColor = 'rgba(20,10,4,0.28)'; cx.shadowBlur = 12; cx.shadowOffsetY = 4;
+  roundRectPath(cx, rx + 20, 114, 248, 56, 22); cx.fill();
+  cx.shadowColor = 'transparent';
+  cx.fillStyle = '#3d2417'; cx.font = '700 22px Fredoka, sans-serif'; cx.textAlign = 'left'; cx.textBaseline = 'middle';
+  cx.fillText(`${pod.icon} ${pod.en} · ${digitalTime(displayMinutes)}`, rx + 34, 134);
+  cx.fillStyle = '#735542'; cx.font = '700 13px "Zen Maru Gothic", sans-serif';
+  cx.fillText(pod.ja, rx + 64, 156);
+  cx.restore();
+}
+
+function draw(t) {
+  const sky = skyColors(displayMinutes / 60);
+  // Edge-to-edge sky backdrop across full viewport (zero black letterbox bars on 1024x768 iPad!)
+  cx.setTransform(DPR, 0, 0, DPR, 0, 0);
+  const fullBg = cx.createLinearGradient(0, 0, 0, H);
+  fullBg.addColorStop(0, sky.top); fullBg.addColorStop(0.55, sky.bot); fullBg.addColorStop(1, '#3b2b22');
+  cx.fillStyle = fullBg; cx.fillRect(0, 0, W, H);
+
+  const k = DPR * K;
+  cx.setTransform(k, 0, 0, k, DPR * OX, DPR * OY);
+  drawRightWorld(t, sky);
+  drawClockTower(t, sky);
+
+  // Soft storybook vignette
+  cx.setTransform(DPR, 0, 0, DPR, 0, 0);
+  const vg = cx.createRadialGradient(W * 0.5, H * 0.5, H * 0.36, W / 2, H * 0.5, Math.max(W, H) * 0.84);
+  vg.addColorStop(0, 'rgba(0,0,0,0)'); vg.addColorStop(1, 'rgba(18,10,6,0.34)');
+  cx.fillStyle = vg; cx.fillRect(0, 0, W, H);
+}
+
+/* ---------- Settings & Buttons ---------- */
+function opts(id, list, key) {
+  const box = $(id); box.innerHTML = '';
+  list.forEach(([val, label]) => {
+    const b = document.createElement('button'); b.className = 'opt'; b.textContent = label;
+    b.setAttribute('aria-pressed', cfg[key] === val);
+    b.onclick = () => {
+      cfg[key] = val; store.set(key, val);
+      [...box.children].forEach(x => x.setAttribute('aria-pressed', x === b));
+      $('btnHalf').classList.toggle('hide', cfg.level === 'oclock' && phase !== 'myday');
+    };
+    box.appendChild(b);
+  });
+}
+$('btnGear').onclick = () => {
+  opts('optMode', [['say', '🗣️ Students say it'], ['listen', '👂 Listen']], 'mode');
+  opts('optLevel', [['oclock', '🕐 O’clock only'], ['half', '🕜 Half past (:30)'], ['mixed', '🔀 Mixed challenge']], 'level');
+  opts('optN', [[3, '3'], [6, '6 (full day)'], [8, '8 (all)']], 'n');
+  opts('optVoice', [['on', '🔊 On'], ['off', '🔇 Off']], 'voice');
+  opts('optMusic', [['on', '🎶 On'], ['off', '🔇 Off']], 'music');
+  $('set').classList.remove('hide');
+};
+$('btnSetOk').onclick = () => $('set').classList.add('hide');
+$('btnHear').onclick = () => {
+  audio();
+  if (phase === 'play' && cfg.mode === 'listen') speak(spokenTime(targetMinutes), 0.86);
+  else speak('What time is it?', 0.9);
+};
+$('btnMinusH').onclick = () => changeMinutes(-60);
+$('btnPlusH').onclick = () => changeMinutes(60);
+$('btnHalf').onclick = () => changeMinutes((totalMinutes % 60) === 0 ? 30 : -30);
+$('btnCheck').onclick = checkTime;
+$('btnStart').onclick = () => startRound(false);
+$('btnMyDay').onclick = () => startRound(true);
+$('btnMyDay2').onclick = () => { ribTok++; startRound(true); };
+$('btnAgain').onclick = () => { ribTok++; startRound(false); };
+$('btnPlayRib').onclick = playRibbon;
+
+/* ---------- Loop & Fun Tokei Loader ---------- */
+resize(); updateScore();
+let last = performance.now();
+function frame(now) {
+  const dt = Math.min(0.05, (now - last) / 1000); last = now;
+  update(dt); draw(now / 1000);
+  requestAnimationFrame(frame);
+}
+requestAnimationFrame(frame);
+
+{
+  const LBL = ['Winding the clock… 🔑', 'Making breakfast… 🍳', 'Packing the randoseru… 🎒', 'Almost ready! 🕰️'];
+  vPreload(allLines(), ALL_IMGS, (n, t) => {
+    const deg = Math.max(18, Math.round(360 * n / t));
+    $('dialArc').style.setProperty('--deg', deg + 'deg');
+    $('loadLbl').textContent = LBL[Math.min(LBL.length - 1, Math.floor((n / t) * LBL.length))];
+  }).then(() => $('start').classList.add('ready'));
+  setTimeout(() => $('start').classList.add('ready'), 20000);
+}
+
+/* Test hook for automated verification */
+window.__ct = {
+  async missing() { await vindex(); return VIDX ? allLines().filter(t => !VIDX.lines[vkey(t)]) : allLines(); },
+  get phase() { return phase; },
+  get totalMinutes() { return totalMinutes; },
+  get targetMinutes() { return targetMinutes; },
+  clockAngles, snapMinutes, spokenTime, displayTime, allLines,
+  setMinutes(m) { totalMinutes = clamp(m, 360, 1380); displayMinutes = totalMinutes; },
+  previewScene(bg, hana, prop) { setBg(bg); hanaPose = hana; propKey = prop; bgFade = 1; },
+  checkTime, startRound: () => startRound(false), startMyDay: () => startRound(true),
+  sim(s) { for (let i = 0; i < s * 30; i++) update(1 / 30); }
+};
+}
+</script>
+</body>
+</html>

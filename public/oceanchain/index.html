@@ -1,0 +1,1168 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
+<title>Clay Ocean Chain</title>
+<meta name="claude:search" content="Grade 6 (New Horizon Elementary 6, Unit 6 Save the animals) English activity: real underwater photographs (coral reef, open ocean, polar sea) with claymation sea creatures and a diver kid. Students build real marine food chains (Sea turtles eat jellyfish.), rescue the sea turtle from a drifting plastic bag, choose from the 4Rs (Refuse, Reduce, Reuse, Recycle), and download a Save the sea poster.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Zen+Maru+Gothic:wght@700&display=swap" rel="stylesheet">
+<style>
+:root{--ink:#102536;--deep:#071b2b;--coral:#e26d5a;--gold:#f3c65f;--aqua:#4fd1d9;--cream:#f3efe2}
+*{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
+html,body{width:100%;height:100%;overflow:hidden;background:var(--deep);color:var(--ink);font-family:Fredoka,ui-rounded,"Hiragino Maru Gothic ProN",system-ui,sans-serif;user-select:none;-webkit-user-select:none}
+canvas#c{position:fixed;inset:0;width:100vw;height:100dvh;display:block;touch-action:none}
+.ja{font-family:"Zen Maru Gothic","Hiragino Maru Gothic ProN",sans-serif;font-weight:700}
+.hide{display:none!important}
+button{font:inherit;color:inherit;border:0;cursor:pointer}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+
+#hud{position:fixed;inset:0;pointer-events:none;z-index:5}
+.clay{background:var(--cream);border-radius:22px 26px 20px 24px;box-shadow:inset -4px -6px 0 rgba(16,58,82,.18),inset 4px 4px 0 rgba(255,255,250,.7),0 8px 0 rgba(6,28,44,.38),0 14px 24px rgba(2,14,26,.42);color:var(--ink)}
+#task{position:absolute;left:50%;top:max(10px,env(safe-area-inset-top));transform:translateX(-50%) rotate(-.6deg);padding:8px 24px 9px;text-align:center;max-width:66vw}
+#task b{display:block;font-size:clamp(20px,calc(var(--k,1) * 30px),34px);line-height:1.12;color:#0e334a}
+#task span{display:block;font-size:clamp(13px,calc(var(--k,1) * 16px),18px);color:#2a5670;margin-top:2px}
+#task.pop{animation:wob .48s}
+@keyframes wob{30%{transform:translateX(-50%) rotate(1.6deg) scale(1.06)}60%{transform:translateX(-50%) rotate(-1.4deg) scale(.97)}}
+
+#score{position:absolute;right:max(12px,env(safe-area-inset-right));top:max(10px,env(safe-area-inset-top));padding:8px 16px;font-weight:700;font-size:calc(var(--k,1) * 22px);color:#0e334a}
+.ctl{position:absolute;top:calc(max(10px,env(safe-area-inset-top)) + calc(var(--k,1) * 58px));display:flex;gap:10px;pointer-events:auto}
+#ctlL{right:calc(max(12px,env(safe-area-inset-right)) + 64px)}
+#ctlR{right:max(12px,env(safe-area-inset-right))}
+.round{width:54px;height:54px;border-radius:50% 46% 52% 48%;display:grid;place-items:center;font-size:24px;transition:transform .12s}
+.round:active{transform:translateY(4px) scale(.95)}
+.round:focus-visible,.big:focus-visible,.opt:focus-visible,.rbtn:focus-visible{outline:3px solid var(--gold);outline-offset:3px}
+
+/* 4Rs modal bar above bottom 60px safe area */
+#fourR{position:fixed;z-index:8;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:calc(var(--k,1) * 12px);pointer-events:auto}
+.rbtn{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;min-height:84px;padding:10px 8px;border-radius:26px 22px 28px 20px;color:#fff;font-weight:700;text-align:center;box-shadow:inset -4px -6px 0 rgba(0,0,0,.22),inset 4px 4px 0 rgba(255,255,255,.32),0 7px 0 rgba(8,28,44,.42),0 14px 20px rgba(0,0,0,.35);transition:transform .12s}
+.rbtn:active{transform:translateY(5px) scale(.96)}
+.rbtn b{font-size:clamp(17px,calc(var(--k,1) * 24px),26px);line-height:1.05}
+.rbtn small{font-size:clamp(11px,calc(var(--k,1) * 14px),15px);opacity:.95}
+.rbtn.c0{background:#d96052}.rbtn.c1{background:#e09a3b}.rbtn.c2{background:#3c9d8f}.rbtn.c3{background:#3a7ec4}
+
+/* Overlays */
+.ov{position:fixed;inset:0;z-index:20;display:grid;place-items:center;padding:18px;background:radial-gradient(ellipse at 50% 50%,rgba(6,34,54,.22),rgba(4,20,34,.72))}
+.sheet{width:min(660px,94vw);max-height:90dvh;overflow:auto;padding:clamp(18px,3vh,28px) clamp(18px,3vw,32px);text-align:center;border-radius:34px 30px 36px 28px}
+.sheet h1{font-size:clamp(28px,4.5vw,44px);line-height:1.05;color:#0e334a;text-wrap:balance}
+.sheet h1 em{font-style:normal;color:#1e8a9c}
+.sheet p{font-size:clamp(15px,1.8vw,18px);margin:8px 0;color:#1b4056}
+.sheet .ja{color:#35617a;font-size:.92em}
+.steps{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin:14px 0}
+.steps div{background:#e6f3f6;border-radius:18px 14px 20px 16px;padding:10px 8px;font-size:14px;line-height:1.25;box-shadow:inset -2px -3px 0 rgba(16,66,92,.14)}
+.steps b{display:block;font-size:26px;margin-bottom:2px}
+.big{display:inline-flex;align-items:center;justify-content:center;gap:10px;min-height:60px;padding:0 28px;border-radius:30px 26px 32px 24px;background:#1e8fa3;color:#fffdf6;font-weight:700;font-size:clamp(19px,2.2vw,24px);box-shadow:inset -4px -6px 0 rgba(10,56,70,.32),inset 4px 4px 0 rgba(190,248,255,.35),0 7px 0 #0f5261,0 14px 22px rgba(0,0,0,.32);transition:transform .1s}
+.big:active{transform:translateY(5px)}
+.big.alt{background:var(--cream);color:var(--ink);box-shadow:inset -4px -6px 0 rgba(16,58,82,.18),0 7px 0 #8ca2ae}
+.row{display:flex;gap:12px;justify-content:center;flex-wrap:wrap;margin-top:14px}
+
+#set .sheet{text-align:left}
+#set h2{font-size:26px;color:#0e334a;margin-bottom:6px}
+#set label.h{display:block;font-weight:700;margin:12px 0 6px;font-size:15px;color:#174561}
+.opts{display:flex;flex-wrap:wrap;gap:6px}
+.opt{background:#e6f3f6;border-radius:999px;padding:8px 14px;font-size:15px;min-height:42px;font-weight:600}
+.opt[aria-pressed=true]{background:#0e334a;color:#fff}
+
+/* Fun Turtle Loader */
+.load{display:flex;flex-direction:column;align-items:center;gap:10px;margin:14px 0 4px}
+.waveWrap{position:relative;width:min(420px,78vw);height:54px;border-radius:999px;background:linear-gradient(180deg,#bceaf5,#7acae0);box-shadow:inset 0 4px 10px rgba(8,52,78,.28);overflow:hidden}
+.waveBar{position:absolute;inset:0 auto 0 0;width:8%;background:linear-gradient(90deg,#1a8ba8,#3bc4cf);border-radius:999px;transition:width .28s ease-out}
+.waveBar::after{content:"";position:absolute;inset:0;background:repeating-linear-gradient(-45deg,rgba(255,255,255,.18) 0 12px,transparent 12px 24px)}
+#loadTurtle{position:absolute;top:50%;left:6%;height:48px;transform:translate(-50%,-50%);transition:left .28s ease-out;filter:drop-shadow(0 4px 4px rgba(6,34,54,.35));animation:swim 1.2s ease-in-out infinite alternate}
+@keyframes swim{from{transform:translate(-50%,-54%) rotate(-4deg)}to{transform:translate(-50%,-46%) rotate(5deg)}}
+.load .lbl{font-weight:700;font-size:17px;color:#144d66;min-height:1.3em}
+.ready .load{display:none}
+.row.wait{display:none}.ready .row.wait{display:flex}
+
+/* Poster end modal */
+#posterImg{width:100%;border-radius:16px;box-shadow:0 8px 24px rgba(4,20,34,.35);margin:10px 0;background:#0a354d;aspect-ratio:16/9;object-fit:contain}
+#rot{position:fixed;inset:auto 0 0 0;z-index:30;text-align:center;padding:8px;font-size:14px;color:#fff;background:rgba(6,28,44,.82)}
+@media (orientation:landscape),(min-width:700px){#rot{display:none}}
+</style>
+</head>
+<body>
+<canvas id="c" aria-label="Clay Ocean Chain"></canvas>
+<div id="hud">
+  <div id="task" class="clay"><b id="taskEn">Clay Ocean Chain</b><span class="ja" id="taskJa">ねんどの 海の しょくもつれんさ</span></div>
+  <div id="score" class="clay">🐢 <span id="scoreN">0</span> / <span id="scoreT">5</span></div>
+  <div class="ctl" id="ctlL"><button class="round clay" id="btnHear" aria-label="Hear it again">👂</button></div>
+  <div class="ctl" id="ctlR"><button class="round clay" id="btnGear" aria-label="Teacher settings">⚙️</button></div>
+</div>
+<div id="fourR" class="hide" aria-label="4Rs choices"></div>
+
+<div class="ov" id="start">
+  <div class="sheet clay">
+    <h1>Clay Ocean <em>Chain</em></h1>
+    <p>Build a real ocean food chain! Connect each sea animal to what it eats, and rescue the sea turtle from plastic.</p>
+    <p class="ja">海の 生きものの つながりを 作ろう！プラスチックから ウミガメを まもろう。</p>
+    <div class="steps">
+      <div><b>🗣️</b>“Sea turtles eat jellyfish.”</div>
+      <div><b>🫧</b>Drag a bubble-string (or tap!)</div>
+      <div><b>♻️</b>Save the sea with the 4Rs</div>
+    </div>
+    <div class="load" id="load">
+      <div class="waveWrap"><div class="waveBar" id="loadBar"></div><img id="loadTurtle" src="art/turtle-idle.webp" alt=""></div>
+      <div class="lbl" id="loadLbl">Filling the ocean… 🌊</div>
+    </div>
+    <div class="row wait">
+      <button class="big" id="btnStart">▶ Dive in!</button>
+    </div>
+  </div>
+</div>
+
+<div class="ov hide" id="end">
+  <div class="sheet clay" style="width:min(760px,95vw)">
+    <h1>We all live on <em>the Earth.</em></h1>
+    <p id="endP">You built an ocean food chain and helped save the sea!</p>
+    <p class="ja">すてきな 海の つながりが できたね！ポスターを ほぞんしよう。</p>
+    <img id="posterImg" alt="Save the sea poster">
+    <div class="row">
+      <button class="big" id="btnDownload">💾 Save poster (PNG)</button>
+      <button class="big alt" id="btnNextWorld">🌊 Next ocean</button>
+      <button class="big alt" id="btnAgain">🔁 Play again</button>
+    </div>
+  </div>
+</div>
+
+<div class="ov hide" id="set">
+  <div class="sheet clay">
+    <h2>Teacher settings</h2>
+    <label class="h">Classroom mode</label>
+    <div class="opts" id="optMode"></div>
+    <label class="h">Ocean world</label>
+    <div class="opts" id="optWorld"></div>
+    <label class="h">Links per round</label>
+    <div class="opts" id="optN"></div>
+    <label class="h">Voice</label>
+    <div class="opts" id="optVoice"></div>
+    <label class="h">Music</label>
+    <div class="opts" id="optMusic"></div>
+    <div class="row"><button class="big" id="btnSetOk">Done</button></div>
+  </div>
+</div>
+<div id="rot">📱↻ Turn your phone sideways · <span class="ja">横向きにしてね</span></div>
+
+<script>
+{
+const store = {
+  get(k, d) { try { const v = localStorage.getItem('oceanchain.' + k); return v == null ? d : JSON.parse(v); } catch (e) { return d; } },
+  set(k, v) { try { localStorage.setItem('oceanchain.' + k, JSON.stringify(v)); } catch (e) {} }
+};
+const cfg = {
+  mode: store.get('mode', 'say'),
+  world: store.get('world', 'all'),
+  n: store.get('n', 5),
+  voice: store.get('voice', 'on'),
+  music: store.get('music', 'on')
+};
+const $ = id => document.getElementById(id);
+
+/* ---------- Audio: underwater sfx + dreamy 6/8 lullaby with 40% voice ducking ---------- */
+let AC = null, master = null, musicGain = null, sfxGain = null;
+let speakingCount = 0;
+function audio() {
+  if (AC) { if (AC.state === 'suspended') try { AC.resume(); } catch (e) {} return AC; }
+  try {
+    AC = new (window.AudioContext || window.webkitAudioContext)();
+    master = AC.createGain(); master.gain.value = 0.85; master.connect(AC.destination);
+    musicGain = AC.createGain(); musicGain.gain.value = 1.0; musicGain.connect(master);
+    sfxGain = AC.createGain(); sfxGain.gain.value = 0.9; sfxGain.connect(master);
+  } catch (e) { AC = null; }
+  return AC;
+}
+function duck(on) {
+  speakingCount = Math.max(0, speakingCount + (on ? 1 : -1));
+  if (!AC || !musicGain) return;
+  const target = speakingCount > 0 ? 0.40 : 1.0;
+  musicGain.gain.cancelScheduledValues(AC.currentTime);
+  musicGain.gain.setTargetAtTime(target, AC.currentTime, 0.08);
+}
+function tone(f, t0, dur, type = 'sine', g = 0.16, f2, dest) {
+  if (!AC) return;
+  const o = AC.createOscillator(), v = AC.createGain();
+  o.type = type; o.frequency.setValueAtTime(f, t0);
+  if (f2) o.frequency.exponentialRampToValueAtTime(f2, t0 + dur);
+  v.gain.setValueAtTime(0.0001, t0);
+  v.gain.exponentialRampToValueAtTime(g, t0 + 0.015);
+  v.gain.exponentialRampToValueAtTime(0.0001, t0 + dur);
+  o.connect(v); v.connect(dest || sfxGain || master);
+  o.start(t0); o.stop(t0 + dur + 0.06);
+}
+function noise(t0, dur, g = 0.12, freq = 900, q = 1.5, dest) {
+  if (!AC) return;
+  const len = Math.max(1, Math.floor(AC.sampleRate * dur)), b = AC.createBuffer(1, len, AC.sampleRate), d = b.getChannelData(0);
+  for (let i = 0; i < len; i++) d[i] = (Math.random() * 2 - 1) * Math.pow(1 - i / len, 2);
+  const s = AC.createBufferSource(); s.buffer = b;
+  const fl = AC.createBiquadFilter(); fl.type = 'bandpass'; fl.frequency.value = freq; fl.Q.value = q;
+  const v = AC.createGain(); v.gain.value = g;
+  s.connect(fl); fl.connect(v); v.connect(dest || sfxGain || master); s.start(t0);
+}
+const sfx = {
+  bloop() { if (!AC) return; const t = AC.currentTime; tone(320, t, 0.14, 'sine', 0.24, 740); tone(640, t + 0.06, 0.12, 'sine', 0.12, 980); },
+  bubble() { if (!AC) return; const t = AC.currentTime; tone(420 + Math.random() * 180, t, 0.08, 'sine', 0.08, 920 + Math.random() * 200); },
+  boing() { if (!AC) return; const t = AC.currentTime; tone(280, t, 0.22, 'triangle', 0.18, 170); tone(210, t + 0.12, 0.24, 'sine', 0.14, 320); },
+  gasp() { if (!AC) return; const t = AC.currentTime; tone(520, t, 0.18, 'triangle', 0.16, 780); noise(t, 0.15, 0.12, 1200, 2); },
+  net() { if (!AC) return; const t = AC.currentTime; noise(t, 0.22, 0.22, 850, 1.2); tone(380, t + 0.08, 0.2, 'sine', 0.18, 660); },
+  cheer() { if (!AC) return; const t = AC.currentTime; [587.3, 740, 880, 1174.6].forEach((f, i) => tone(f, t + i * 0.09, 0.55, 'triangle', 0.11)); }
+};
+
+/* ---------- Hub Kokoro Voice Player ---------- */
+const VBASE = '../voice/';
+let VIDX = null, vip = null, VTRIMS = {};
+const VPACKS = new Map();
+let vtok = 0, vsrc = null;
+const vkey = t => {
+  t = String(t || '').trim();
+  if (/^[A-Za-z][.!]?$/.test(t)) return 'letter:' + t[0].toUpperCase();
+  return t.replace(/[‘’ʼ`]/g, "'").replace(/[“”"]/g, '').toLowerCase().replace(/[^a-z0-9'?]+/g, ' ').replace(/\s+\?/g, '?').replace(/\s+/g, ' ').trim();
+};
+function vindex() {
+  if (!vip) {
+    vip = fetch(VBASE + 'index.json', { cache: 'no-cache' }).then(r => r.ok ? r.json() : null).then(j => (VIDX = j && j.lines ? j : null)).catch(() => null);
+    fetch(VBASE + 'trims.json', { cache: 'no-cache' }).then(r => r.ok ? r.json() : null).then(t => { if (t && t.trims) VTRIMS = t.trims; }).catch(() => null);
+  }
+  return vip;
+}
+vindex();
+function vpack(i) {
+  if (!VPACKS.has(i)) VPACKS.set(i, fetch(VBASE + VIDX.packs[i]).then(r => r.arrayBuffer()).then(b => new Promise((ok, no) => audio().decodeAudioData(b, ok, no))).catch(() => null));
+  return VPACKS.get(i);
+}
+function tabletSay(text, rate) {
+  return new Promise(done => {
+    try {
+      const u = new SpeechSynthesisUtterance(text); u.lang = 'en-US'; u.rate = rate;
+      const v = speechSynthesis.getVoices().find(v => /en-US/i.test(v.lang)); if (v) u.voice = v;
+      u.onend = u.onerror = () => done();
+      speechSynthesis.cancel(); speechSynthesis.speak(u);
+      setTimeout(done, 1500 + text.length * 90);
+    } catch (e) { done(); }
+  });
+}
+async function hubSay(text, rate = 0.88) {
+  const my = ++vtok;
+  try { vsrc && vsrc.stop(); } catch (e) {} vsrc = null;
+  try { speechSynthesis.cancel(); } catch (e) {}
+  await vindex();
+  const L = VIDX && VIDX.lines[vkey(text)];
+  duck(true);
+  try {
+    if (L && audio()) {
+      const buf = await Promise.race([vpack(L[0]), new Promise(r => setTimeout(() => r(null), 12000))]);
+      if (my !== vtok) return;
+      if (buf) {
+        await new Promise(done => {
+          const src = AC.createBufferSource(), g = AC.createGain();
+          src.buffer = buf; src.connect(g); g.connect(master); vsrc = src;
+          let finished = false; const fin = () => { if (!finished) { finished = true; done(); } };
+          src.onended = fin;
+          const tr = VTRIMS[vkey(text)], cut = tr && tr[0] === L[0] && tr[1] === L[1] ? tr[2] : 0;
+          if (cut) {
+            const t0 = AC.currentTime + 0.08;
+            g.gain.setValueAtTime(0, t0); g.gain.linearRampToValueAtTime(1.18, t0 + 0.008);
+            src.start(t0, (L[1] + cut) / 1000, (L[2] - cut + 200) / 1000);
+          } else {
+            g.gain.value = 1.18;
+            src.start(0, Math.max(0, (L[1] - 80) / 1000), (L[2] + 200) / 1000);
+          }
+          setTimeout(fin, L[2] + 1500);
+        });
+        return;
+      }
+    }
+    if (my === vtok) await tabletSay(text, rate);
+  } finally {
+    duck(false);
+  }
+}
+const speak = (text, rate = 0.88) => {
+  if (cfg.voice !== 'on') return new Promise(r => setTimeout(r, 500 + String(text).length * 45));
+  audio();
+  return hubSay(text, rate);
+};
+async function sayAll(lines, gap = 280) {
+  for (const l of lines) { await speak(l, 0.9); await new Promise(r => setTimeout(r, gap)); }
+}
+async function vPreload(texts, imgs, prog) {
+  await vindex();
+  const packs = new Set();
+  if (VIDX) for (const t of texts) { const L = VIDX.lines[vkey(t)]; if (L) packs.add(L[0]); }
+  const jobs = []; let n = 0; const tick = () => prog && prog(++n, Math.max(1, jobs.length));
+  for (const i of packs) jobs.push(() => vpack(i));
+  for (const src of imgs) jobs.push(() => new Promise(r => { const im = new Image(); im.onload = im.onerror = () => r(); im.src = src; }));
+  if (!jobs.length) { prog && prog(1, 1); return; }
+  await Promise.all(jobs.map(j => Promise.resolve().then(j).catch(() => null).then(tick)));
+}
+
+/* ---------- Dreamy 6/8 Ocean Lullaby (D major: marimba + glassy bell + water-pad + bubble percussion) ---------- */
+const PAD_CHORDS = [
+  [50, 57, 62, 66], // Dmaj7
+  [47, 54, 59, 62], // Bm7
+  [43, 50, 55, 59], // Gmaj7
+  [45, 52, 57, 61], // A6
+];
+const OCEAN_MEL = [
+  74, 78, 81, 78, 76, 74,
+  71, 74, 78, 74, 71, 69,
+  67, 71, 74, 78, 76, 74,
+  73, 76, 81, 76, 74, 73
+];
+let musicT = 0, musicI = 0, musicOn = false;
+const mtof = n => 440 * Math.pow(2, (n - 69) / 12);
+function musicStart() { if (!musicOn && AC) { musicOn = true; musicT = AC.currentTime + 0.25; } }
+function musicTick() {
+  if (!AC || !musicOn || cfg.music !== 'on') return;
+  const step = 0.34; // slow 6/8 eighth note
+  while (musicT < AC.currentTime + 0.45) {
+    const bar = Math.floor(musicI / 6), s = musicI % 6;
+    const ch = PAD_CHORDS[bar % PAD_CHORDS.length];
+    // Low warm water-pad chord on beat 1 of each 6/8 bar
+    if (s === 0) {
+      ch.forEach((n, idx) => tone(mtof(n), musicT, step * 5.8, 'sine', idx === 0 ? 0.032 : 0.016, null, musicGain));
+    }
+    // Soft marimba arpeggio
+    const arpNote = ch[[0, 2, 3, 2, 1, 2][s]] + 12;
+    tone(mtof(arpNote), musicT, 0.36, 'sine', 0.026, null, musicGain);
+    tone(mtof(arpNote) * 2, musicT, 0.09, 'triangle', 0.008, null, musicGain);
+    // Glassy bell melody on beats 1 and 4
+    if (s === 0 || s === 3) {
+      const m = OCEAN_MEL[(bar * 2 + (s === 3 ? 1 : 0)) % OCEAN_MEL.length];
+      tone(mtof(m), musicT, 1.15, 'sine', 0.028, null, musicGain);
+      tone(mtof(m) * 3.0, musicT, 0.42, 'sine', 0.005, null, musicGain);
+    }
+    // Gentle rising bubble percussion on beat 6 (and softly on beat 3)
+    if (s === 5 || (s === 2 && bar % 2 === 1)) {
+      tone(520 + (bar % 3) * 90, musicT, 0.09, 'sine', 0.014, 940 + (bar % 3) * 110, musicGain);
+    }
+    musicT += step; musicI++;
+  }
+}
+setInterval(musicTick, 120);
+
+/* ---------- Canvas & Design Space (1280x720) ---------- */
+const cv = $('c'), cx = cv.getContext('2d');
+let W = 0, H = 0, DPR = 1, K = 1, OX = 0, OY = 0;
+const DW = 1280, DH = 720;
+function resize() {
+  DPR = Math.min(2, devicePixelRatio || 1);
+  W = innerWidth; H = innerHeight;
+  cv.width = Math.round(W * DPR); cv.height = Math.round(H * DPR);
+  K = Math.min(W / DW, H / DH);
+  OX = (W - DW * K) / 2; OY = (H - DH * K) / 2;
+  document.documentElement.style.setProperty('--k', String(Math.max(0.55, K)));
+  placeUI();
+}
+function placeUI() {
+  const fr = $('fourR');
+  fr.style.left = (OX + 170 * K) + 'px';
+  fr.style.top = (OY + 516 * K) + 'px';
+  fr.style.width = (760 * K) + 'px';
+}
+addEventListener('resize', resize);
+const clamp = (v, a, b) => v < a ? a : v > b ? b : v;
+const lerp = (a, b, t) => a + (b - a) * t;
+const cap = s => s[0].toUpperCase() + s.slice(1);
+function shuffle(a) { a = a.slice(); for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; }
+
+/* ---------- Ocean Data & Real-Life Fact Table ---------- */
+const WORLDS = [
+  { id: 'reef', name: 'Coral Reef', ja: 'さんごしょうの 海', grade: 'rgba(18,162,175,0.16)', tint: 'rgba(16,130,150,0.14)', ray: 'rgba(195,255,250,0.14)', depth: '5m' },
+  { id: 'open', name: 'Open Ocean', ja: 'ひろい 青い 海', grade: 'rgba(12,72,146,0.20)', tint: 'rgba(14,76,158,0.18)', ray: 'rgba(145,215,255,0.12)', depth: '80m' },
+  { id: 'polar', name: 'Polar Sea', ja: 'こおりの 海', grade: 'rgba(72,176,192,0.16)', tint: 'rgba(95,192,210,0.14)', ray: 'rgba(225,252,255,0.16)', depth: '20m' },
+];
+
+// Every creature with exact English plural (invariable plurals respected!) and trophic tier (0=base .. 3=apex)
+const CREATURES = {
+  plankton:  { id: 'plankton',  plural: 'plankton',    ja: 'プランクトン', tier: 0, h: 112 },
+  krill:     { id: 'krill',     plural: 'krill',       ja: 'オキアミ',     tier: 1, h: 118 },
+  fish:      { id: 'fish',      plural: 'small fish',  ja: '小ざかな',     tier: 1, h: 132 },
+  jellyfish: { id: 'jellyfish', plural: 'jellyfish',   ja: 'クラゲ',       tier: 1, h: 138 },
+  crab:      { id: 'crab',      plural: 'crabs',       ja: 'カニ',         tier: 1, h: 126 },
+  squid:     { id: 'squid',     plural: 'squid',       ja: 'イカ',         tier: 2, h: 140 },
+  octopus:   { id: 'octopus',   plural: 'octopuses',   ja: 'タコ',         tier: 2, h: 136 },
+  turtle:    { id: 'turtle',    plural: 'sea turtles', ja: 'ウミガメ',     tier: 2, h: 152 },
+  penguin:   { id: 'penguin',   plural: 'penguins',    ja: 'ペンギン',     tier: 2, h: 146 },
+  dolphin:   { id: 'dolphin',   plural: 'dolphins',    ja: 'イルカ',       tier: 3, h: 152 },
+  seal:      { id: 'seal',      plural: 'seals',       ja: 'アザラシ',     tier: 2, h: 146 },
+  shark:     { id: 'shark',     plural: 'sharks',      ja: 'サメ',         tier: 3, h: 162 },
+  orca:      { id: 'orca',      plural: 'orcas',       ja: 'シャチ',       tier: 3, h: 164 },
+};
+
+// EXACT real-life marine food-chain fact table (the ONLY pairs accepted!)
+const FACTS = [
+  ['fish', 'plankton'], ['jellyfish', 'plankton'], ['krill', 'plankton'],
+  ['turtle', 'jellyfish'], ['turtle', 'crab'],
+  ['squid', 'fish'], ['octopus', 'crab'],
+  ['dolphin', 'fish'], ['dolphin', 'squid'],
+  ['penguin', 'krill'], ['penguin', 'fish'],
+  ['seal', 'fish'], ['seal', 'penguin'], ['seal', 'squid'],
+  ['shark', 'seal'], ['shark', 'squid'],
+  ['orca', 'seal'], ['orca', 'penguin'],
+];
+const WORLD_FACTS = {
+  reef:  [['fish','plankton'], ['jellyfish','plankton'], ['turtle','jellyfish'], ['turtle','crab'], ['octopus','crab'], ['squid','fish'], ['dolphin','fish'], ['shark','squid']],
+  open:  [['krill','plankton'], ['fish','plankton'], ['squid','fish'], ['dolphin','squid'], ['dolphin','fish'], ['turtle','jellyfish'], ['seal','squid'], ['shark','seal']],
+  polar: [['krill','plankton'], ['penguin','krill'], ['penguin','fish'], ['seal','fish'], ['seal','penguin'], ['orca','seal'], ['orca','penguin'], ['shark','seal']],
+};
+const isFact = (eater, food) => FACTS.some(([e, f]) => e === eater && f === food);
+const eatLine = (eater, food) => `${cap(CREATURES[eater].plural)} eat ${CREATURES[food].plural}.`;
+const dontEatLine = (eater, food) => `${cap(CREATURES[eater].plural)} don’t eat ${CREATURES[food].plural}!`;
+const liveLine = id => `${cap(CREATURES[id].plural)} live in the sea.`;
+const askEatLine = id => `What do ${CREATURES[id].plural} eat?`;
+
+const FOUR_RS = [
+  { id: 'refuse',  label: 'Refuse',  emo: '🚫', ja: 'ことわる',     line: 'We can refuse plastic bags.' },
+  { id: 'reduce',  label: 'Reduce',  emo: '⬇️', ja: 'へらす',       line: 'We can reduce plastic waste.' },
+  { id: 'reuse',   label: 'Reuse',   emo: '🔁', ja: 'くりかえす',   line: 'We can reuse bags.' },
+  { id: 'recycle', label: 'Recycle', emo: '♻️', ja: 'リサイクル',   line: 'We can recycle bottles.' },
+];
+
+/* ---------- Image Preload Registry ---------- */
+const IMG = {};
+const ALL_IMGS = [];
+function regImg(k, path) {
+  ALL_IMGS.push(path);
+  const im = new Image(); im.src = path; IMG[k] = im;
+}
+WORLDS.forEach(w => regImg('bg-' + w.id, 'art/' + w.id + '.webp'));
+['wave', 'point', 'think', 'cheer'].forEach(p => regImg('diver-' + p, 'art/diver-' + p + '.webp'));
+Object.keys(CREATURES).forEach(id => {
+  regImg(id + '-idle', 'art/' + id + '-idle.webp');
+  regImg(id + '-happy', 'art/' + id + '-happy.webp');
+});
+regImg('bag-idle', 'art/bag-idle.webp');
+regImg('bag-caught', 'art/bag-caught.webp');
+
+function allLines() {
+  const L = [
+    'Wait! Is it a jellyfish?',
+    'No! It’s plastic!',
+    'Plastic is a big problem.',
+    'What can we do for the sea turtles?',
+    'We can start from the 4Rs.',
+    'Thank you! The ocean is clean!',
+    'We all live on the Earth.',
+    'No way! Try again!',
+    'Listen carefully!',
+  ];
+  for (const id of Object.keys(CREATURES)) {
+    L.push(liveLine(id));
+    L.push(askEatLine(id));
+  }
+  for (const [e, f] of FACTS) L.push(eatLine(e, f));
+  for (const r of FOUR_RS) L.push(r.line);
+  // Common wrong-pair bounce-backs
+  for (const e of Object.keys(CREATURES)) {
+    for (const f of Object.keys(CREATURES)) {
+      if (e !== f && !isFact(e, f)) L.push(dontEatLine(e, f));
+    }
+  }
+  return L;
+}
+
+/* ---------- Game State ---------- */
+let phase = 'title'; // title | play | celebrate | plastic_in | plastic_4r | recap | end
+let worldIdx = 0, bgOld = null, bgFade = 1;
+let roundQueue = [], chainLinks = [], chosen4R = null;
+let currentQ = null; // { eater, food, choices: [{id, x, y, bx, by, happy, shake, bobOff, scale}] }
+let eaterObj = null; // { id, x, y, happy, munch, shake }
+let drag = null; // { active, sx, sy, cx, cy, hoverIdx }
+let lockedLink = null; // { x1, y1, x2, y2, t }
+let diver = { pose: 'wave', bounce: 0, x: 112, y: 635 };
+let plastic = null; // { x, y, tx, ty, caught, netT, turtleX, turtleY }
+let seaBrighten = 0; // 0 -> 1 after 4Rs rescue!
+let recapIdx = -1;
+let t0 = 0, busy = false;
+let bubbles = [], motes = [], bonusFish = [], pops = [];
+
+for (let i = 0; i < 36; i++) motes.push({ x: Math.random() * DW, y: Math.random() * DH, r: 1.5 + Math.random() * 2.8, vx: (Math.random() - 0.5) * 14, vy: -4 - Math.random() * 10, a: 0.2 + Math.random() * 0.45 });
+for (let i = 0; i < 18; i++) bubbles.push({ x: Math.random() * DW, y: Math.random() * DH, r: 3 + Math.random() * 8, vy: 24 + Math.random() * 38, ph: Math.random() * 6.28 });
+
+function setTask(en, ja) {
+  $('taskEn').textContent = en; $('taskJa').textContent = ja;
+  const el = $('task'); el.classList.remove('pop'); void el.offsetWidth; el.classList.add('pop');
+}
+function updateScore() { $('scoreN').textContent = chainLinks.length; $('scoreT').textContent = cfg.n; }
+function setWorld(idx) {
+  const ni = idx % WORLDS.length;
+  if (ni !== worldIdx) { bgOld = WORLDS[worldIdx].id; worldIdx = ni; bgFade = 0; }
+}
+
+function buildQueue() {
+  const wid = cfg.world === 'all' ? WORLDS[worldIdx].id : cfg.world;
+  const pool = shuffle(WORLD_FACTS[wid] || FACTS);
+  // Sort roughly bottom-up by trophic tier so the pyramid builds naturally!
+  const picked = pool.slice(0, cfg.n).sort((a, b) => (CREATURES[a[0]].tier - CREATURES[b[0]].tier));
+  return picked;
+}
+
+function startRound() {
+  audio(); musicStart();
+  $('start').classList.add('hide'); $('end').classList.add('hide'); $('fourR').classList.add('hide');
+  if (cfg.world !== 'all') {
+    const fi = WORLDS.findIndex(w => w.id === cfg.world);
+    if (fi >= 0) setWorld(fi);
+  }
+  chainLinks = []; chosen4R = null; plastic = null; seaBrighten = 0; bonusFish = []; recapIdx = -1; busy = false;
+  roundQueue = buildQueue();
+  updateScore();
+  nextQuestion();
+}
+
+async function nextQuestion() {
+  // Trigger the Plastic-Bag Wow Moment once per round (after 2 links, or halfway if n===3)
+  const plasticAt = Math.min(2, Math.max(1, Math.floor(cfg.n / 2)));
+  if (!chosen4R && chainLinks.length === plasticAt) {
+    triggerPlastic();
+    return;
+  }
+  if (chainLinks.length >= cfg.n || !roundQueue.length) {
+    startRecap();
+    return;
+  }
+  const [eater, food] = roundQueue.shift();
+  const numChoices = cfg.n >= 5 ? 3 : 3;
+  // Pick wrong choices that are NOT valid food for this eater and not the eater itself
+  const wrongPool = shuffle(Object.keys(CREATURES).filter(id => id !== eater && id !== food && !isFact(eater, id)));
+  const choiceIds = shuffle([food, ...wrongPool.slice(0, numChoices - 1)]);
+  const positions = [
+    [665, 254],
+    [780, 396],
+    [645, 536],
+  ];
+  currentQ = {
+    eater, food,
+    choices: choiceIds.map((id, i) => ({
+      id, x: positions[i][0], y: positions[i][1], bx: positions[i][0], by: positions[i][1],
+      happy: 0, shake: 0, bobOff: i * 2.1, scale: 0.01
+    }))
+  };
+  eaterObj = { id: eater, x: 345, y: 375, happy: 0, munch: 0, shake: 0, selected: true };
+  drag = null; lockedLink = null; phase = 'play'; busy = false;
+  diver.pose = 'point'; diver.bounce = 0.8;
+
+  const cE = CREATURES[eater];
+  if (cfg.mode === 'listen') {
+    setTask('👂 Listen! Connect the ocean pair.', 'よく きいて、あわの 線で つなごう！');
+    await speak(eatLine(eater, food), 0.86);
+  } else {
+    setTask(`${liveLine(eater)} ${askEatLine(eater)}`, `${cE.ja}は 何を 食べる？ あわの 線で つなごう！`);
+    await speak(`${liveLine(eater)} ${askEatLine(eater)}`, 0.9);
+  }
+}
+
+async function handleChoice(choice) {
+  if (phase !== 'play' || busy || !currentQ) return;
+  audio();
+  const { eater, food } = currentQ;
+  if (choice.id === food) {
+    busy = true; phase = 'celebrate';
+    sfx.bloop();
+    lockedLink = { x1: eaterObj.x + 56, y1: eaterObj.y - 6, x2: choice.x - 52, y2: choice.y - 6, t: 0 };
+    eaterObj.happy = 1; eaterObj.munch = 1;
+    choice.happy = 1;
+    diver.pose = 'cheer'; diver.bounce = 1;
+    for (let k = 0; k < 18; k++) {
+      pops.push({ x: (eaterObj.x + choice.x) / 2 + (Math.random() - 0.5) * 90, y: (eaterObj.y + choice.y) / 2 + (Math.random() - 0.5) * 60, vx: (Math.random() - 0.5) * 180, vy: -60 - Math.random() * 140, r: 5 + Math.random() * 8, life: 1.1 });
+    }
+    const sentence = eatLine(eater, food);
+    setTask(`“${sentence}” 😋`, `${CREATURES[eater].ja}は ${CREATURES[food].ja}を 食べるよ！`);
+    chainLinks.push({ eater, food, line: sentence });
+    updateScore();
+    // Order of events: character reacts -> full sentence spoken -> next step starts
+    await speak(sentence, 0.9);
+    await new Promise(r => setTimeout(r, 420));
+    busy = false;
+    nextQuestion();
+  } else {
+    // Funny, kind bounce-back!
+    busy = true;
+    sfx.boing();
+    choice.shake = 1; eaterObj.shake = 0.7; diver.pose = 'think';
+    const msg = dontEatLine(eater, choice.id);
+    setTask(`No way! ${msg}`, `ちがうよ！ ${CREATURES[eater].ja}は ${CREATURES[choice.id].ja}を 食べないよ！`);
+    await speak(msg, 0.92);
+    if (cfg.mode === 'listen') await speak(eatLine(eater, food), 0.85);
+    diver.pose = 'point';
+    busy = false;
+  }
+}
+
+/* ---------- WOW MOMENT: The Plastic-Bag Twist ---------- */
+async function triggerPlastic() {
+  phase = 'plastic_in'; busy = true; currentQ = null; eaterObj = null; lockedLink = null;
+  diver.pose = 'think'; diver.bounce = 0.8;
+  plastic = { x: 760, y: 120, tx: 660, ty: 335, caught: false, netT: 0, turtleX: 280, turtleY: 380 };
+  sfx.gasp();
+  setTask('Wait! Is it a jellyfish?', 'まって！ クラゲ かな？ タップして たしかめよう！');
+  await speak('Wait! Is it a jellyfish?', 0.9);
+  busy = false;
+}
+
+async function catchPlastic() {
+  if (phase !== 'plastic_in' || busy || !plastic || plastic.caught) return;
+  busy = true;
+  plastic.caught = true; plastic.netT = 0.01;
+  diver.pose = 'point'; diver.bounce = 1;
+  sfx.net();
+  setTask('“No! It’s plastic!”', 'ちがう！ プラスチックだ！');
+  await speak('No! It’s plastic!', 0.9);
+  setTask('“Plastic is a big problem.”', 'プラスチックは 大きな もんだい。');
+  await speak('Plastic is a big problem.', 0.88);
+  setTask('“What can we do for the sea turtles?”', 'ウミガメの ために 何が できるかな？ 4Rsを えらぼう！');
+  await speak('What can we do for the sea turtles?', 0.88);
+
+  phase = 'plastic_4r';
+  const box = $('fourR'); box.innerHTML = '';
+  FOUR_RS.forEach((r, i) => {
+    const b = document.createElement('button');
+    b.className = 'rbtn c' + i;
+    b.innerHTML = `<span style="font-size:28px">${r.emo}</span><b>${r.label}</b><small class="ja">${r.ja}</small>`;
+    b.onclick = () => pick4R(r);
+    box.appendChild(b);
+  });
+  box.classList.remove('hide');
+  busy = false;
+}
+
+async function pick4R(r) {
+  if (phase !== 'plastic_4r' || busy) return;
+  busy = true; chosen4R = r;
+  $('fourR').classList.add('hide');
+  diver.pose = 'cheer'; diver.bounce = 1;
+  sfx.cheer();
+  // Brighten the sea and spawn happy extra fish swimming across!
+  seaBrighten = 0.01;
+  for (let i = 0; i < 6; i++) {
+    bonusFish.push({ x: -120 - i * 160, y: 180 + (i % 3) * 140 + Math.random() * 40, sp: 110 + Math.random() * 60, h: 76 + Math.random() * 34, ph: i * 1.3 });
+  }
+  setTask(`“We can start from the 4Rs. ${r.line}”`, `4Rsから はじめよう！ ${r.ja}`);
+  await speak('We can start from the 4Rs.', 0.9);
+  await speak(r.line, 0.9);
+  await speak('Thank you! The ocean is clean!', 0.92);
+  plastic = null;
+  busy = false;
+  nextQuestion();
+}
+
+/* ---------- End of Level: Light up chain bottom->top + Downloadable 1280x720 PNG Poster ---------- */
+async function startRecap() {
+  phase = 'recap'; busy = true; currentQ = null; eaterObj = null; lockedLink = null;
+  diver.pose = 'cheer'; diver.bounce = 1;
+  setTask('Our Ocean Food Chain! 🌊', '海の しょくもつれんさ！ みんなで 読もう！');
+  // Sort links bottom-to-top by trophic tier for the grand read-aloud
+  const ordered = chainLinks.slice().sort((a, b) => CREATURES[a.food].tier - CREATURES[b.food].tier);
+  for (let i = 0; i < ordered.length; i++) {
+    recapIdx = i;
+    sfx.bubble();
+    setTask(`“${ordered[i].line}”`, `${CREATURES[ordered[i].eater].ja}は ${CREATURES[ordered[i].food].ja}を 食べるよ`);
+    await speak(ordered[i].line, 0.9);
+    await new Promise(r => setTimeout(r, 260));
+  }
+  if (chosen4R) {
+    setTask(`“${chosen4R.line}”`, `4Rs: ${chosen4R.label}（${chosen4R.ja}）`);
+    await speak(chosen4R.line, 0.9);
+  }
+  await speak('We all live on the Earth.', 0.9);
+  sfx.cheer();
+  const posterUrl = renderPoster(ordered);
+  $('posterImg').src = posterUrl;
+  $('endP').textContent = `You built ${chainLinks.length} ocean links and chose ${chosen4R ? chosen4R.label : 'the 4Rs'} to save the sea!`;
+  phase = 'end'; busy = false;
+  $('end').classList.remove('hide');
+}
+
+function renderPoster(ordered) {
+  const pc = document.createElement('canvas'); pc.width = 1280; pc.height = 720;
+  const g = pc.getContext('2d');
+  const w = WORLDS[worldIdx], bg = IMG['bg-' + w.id];
+  if (bg && bg.naturalWidth) {
+    const s = Math.max(1280 / bg.naturalWidth, 720 / bg.naturalHeight);
+    g.drawImage(bg, (1280 - bg.naturalWidth * s) / 2, (720 - bg.naturalHeight * s) / 2, bg.naturalWidth * s, bg.naturalHeight * s);
+  } else { g.fillStyle = '#0d4a68'; g.fillRect(0, 0, 1280, 720); }
+  // Bright sunlit overlay & frame
+  const gr = g.createLinearGradient(0, 0, 0, 720);
+  gr.addColorStop(0, 'rgba(6,44,68,0.45)'); gr.addColorStop(0.5, 'rgba(10,72,96,0.22)'); gr.addColorStop(1, 'rgba(4,24,40,0.62)');
+  g.fillStyle = gr; g.fillRect(0, 0, 1280, 720);
+  g.strokeStyle = 'rgba(243,239,226,0.85)'; g.lineWidth = 14; g.strokeRect(20, 20, 1240, 680);
+
+  // Title ribbon
+  g.fillStyle = '#f3efe2'; roundRectPath(g, 240, 38, 800, 82, 28); g.fill();
+  g.fillStyle = '#0e334a'; g.font = '700 44px Fredoka, sans-serif'; g.textAlign = 'center'; g.textBaseline = 'middle';
+  g.fillText('We all live on the Earth. 🐢🌊', 640, 79);
+
+  // Diver & turtle heroes on left
+  const dv = IMG['diver-cheer'];
+  if (dv && dv.naturalWidth) g.drawImage(dv, 52, 260, 250 * dv.naturalWidth / dv.naturalHeight, 250);
+  const tu = IMG['turtle-happy'];
+  if (tu && tu.naturalWidth) g.drawImage(tu, 86, 485, 190 * tu.naturalWidth / tu.naturalHeight, 190);
+
+  // Food chain rows in center-right panel
+  g.fillStyle = 'rgba(243,239,226,0.92)'; roundRectPath(g, 330, 146, 890, 420, 28); g.fill();
+  g.fillStyle = '#124c66'; g.font = '700 28px Fredoka, sans-serif'; g.textAlign = 'left';
+  g.fillText('Our Ocean Food Chain (' + w.name + ')', 366, 186);
+
+  const maxShow = Math.min(ordered.length, 6);
+  const rowH = Math.min(58, Math.floor(340 / Math.max(1, maxShow)));
+  for (let i = 0; i < maxShow; i++) {
+    const lk = ordered[i], y = 216 + i * rowH;
+    const imE = IMG[lk.eater + '-happy'], imF = IMG[lk.food + '-idle'];
+    if (imE && imE.naturalWidth) g.drawImage(imE, 368, y, 44 * imE.naturalWidth / imE.naturalHeight, 44);
+    if (imF && imF.naturalWidth) g.drawImage(imF, 456, y, 44 * imF.naturalWidth / imF.naturalHeight, 44);
+    g.fillStyle = '#0e334a'; g.font = '700 26px Fredoka, sans-serif'; g.textAlign = 'left';
+    g.fillText(lk.line, 540, y + 25);
+  }
+
+  // 4Rs pledge badge at bottom
+  g.fillStyle = '#1e8fa3'; roundRectPath(g, 330, 588, 890, 82, 24); g.fill();
+  g.fillStyle = '#fffdf6'; g.font = '700 32px Fredoka, sans-serif'; g.textAlign = 'center';
+  g.fillText(chosen4R ? `${chosen4R.emo} 4Rs Pledge: ${chosen4R.line}` : '♻️ We can start from the 4Rs!', 775, 629);
+  return pc.toDataURL('image/png');
+}
+function roundRectPath(g, x, y, w, h, r) {
+  g.beginPath(); g.moveTo(x + r, y); g.arcTo(x + w, y, x + w, y + h, r);
+  g.arcTo(x + w, y + h, x, y + h, r); g.arcTo(x, y + h, x, y, r); g.arcTo(x, y, x + w, y, r); g.closePath();
+}
+
+/* ---------- Pointer Events (Drag Bubble-String OR Tap!) ---------- */
+function toDesign(e) { return [(e.clientX - OX) / K, (e.clientY - OY) / K]; }
+cv.addEventListener('pointerdown', e => {
+  audio();
+  const [x, y] = toDesign(e);
+  if (phase === 'plastic_in' && plastic && !plastic.caught) {
+    if (Math.hypot(x - plastic.x, y - plastic.y) < 120) { catchPlastic(); return; }
+  }
+  if (phase !== 'play' || busy || !currentQ || !eaterObj) return;
+  // Check if tapping/dragging from eater
+  if (Math.hypot(x - eaterObj.x, y - eaterObj.y) < 115) {
+    drag = { active: true, sx: eaterObj.x + 48, sy: eaterObj.y - 6, cx: x, cy: y, hoverIdx: -1 };
+    cv.setPointerCapture && cv.setPointerCapture(e.pointerId);
+    sfx.bubble();
+    return;
+  }
+  // Direct tap on any candidate food creature also works!
+  for (const ch of currentQ.choices) {
+    if (Math.hypot(x - ch.x, y - ch.y) < 96) {
+      handleChoice(ch);
+      return;
+    }
+  }
+});
+cv.addEventListener('pointermove', e => {
+  if (!drag || !drag.active || !currentQ) return;
+  const [x, y] = toDesign(e);
+  drag.cx = x; drag.cy = y;
+  drag.hoverIdx = currentQ.choices.findIndex(ch => Math.hypot(x - ch.x, y - ch.y) < 98);
+});
+cv.addEventListener('pointerup', e => {
+  if (!drag || !drag.active) return;
+  const [x, y] = toDesign(e);
+  const hit = currentQ ? currentQ.choices.find(ch => Math.hypot(x - ch.x, y - ch.y) < 104) : null;
+  drag = null;
+  if (hit) handleChoice(hit);
+});
+
+/* Keyboard support: Enter / Space does the main action */
+addEventListener('keydown', e => {
+  if (e.key !== 'Enter' && e.key !== ' ') return;
+  if (!$('set').classList.contains('hide')) return;
+  e.preventDefault();
+  if (!$('start').classList.contains('hide') && $('start').classList.contains('ready')) { startRound(); return; }
+  if (phase === 'plastic_in') { catchPlastic(); return; }
+  if (phase === 'plastic_4r') { pick4R(FOUR_RS[2]); return; }
+  if (phase === 'play' && currentQ && !busy) {
+    const right = currentQ.choices.find(c => c.id === currentQ.food);
+    if (right) handleChoice(right);
+  }
+});
+
+/* ---------- Update & Draw ---------- */
+function update(dt) {
+  t0 += dt;
+  bgFade = Math.min(1, bgFade + dt / 0.9);
+  diver.bounce = Math.max(0, diver.bounce - dt * 1.8);
+  if (seaBrighten > 0 && seaBrighten < 1) seaBrighten = Math.min(1, seaBrighten + dt * 0.65);
+
+  if (eaterObj) {
+    eaterObj.happy = Math.max(0, eaterObj.happy - dt * 0.45);
+    eaterObj.munch = Math.max(0, eaterObj.munch - dt * 0.7);
+    eaterObj.shake = Math.max(0, eaterObj.shake - dt * 2.2);
+  }
+  if (currentQ) {
+    for (const ch of currentQ.choices) {
+      ch.scale = Math.min(1, ch.scale + dt * 3.4);
+      ch.happy = Math.max(0, ch.happy - dt * 0.45);
+      ch.shake = Math.max(0, ch.shake - dt * 2.2);
+      ch.x = ch.bx + Math.sin(t0 * 1.4 + ch.bobOff) * 10;
+      ch.y = ch.by + Math.cos(t0 * 1.9 + ch.bobOff) * 8;
+    }
+  }
+  if (lockedLink) lockedLink.t = Math.min(1, lockedLink.t + dt * 3.2);
+  if (plastic) {
+    if (!plastic.caught) {
+      plastic.x = lerp(plastic.x, plastic.tx + Math.sin(t0 * 1.3) * 18, dt * 1.4);
+      plastic.y = lerp(plastic.y, plastic.ty + Math.cos(t0 * 1.7) * 14, dt * 1.4);
+      plastic.turtleX = lerp(plastic.turtleX, plastic.x - 165, dt * 0.55);
+      plastic.turtleY = lerp(plastic.turtleY, plastic.y + 18, dt * 0.8);
+    } else {
+      plastic.netT = Math.min(1, plastic.netT + dt * 2.2);
+      plastic.y = lerp(plastic.y, 175, dt * 2.4);
+    }
+  }
+  for (const m of motes) {
+    m.x += m.vx * dt; m.y += m.vy * dt;
+    if (m.y < -10) { m.y = DH + 10; m.x = Math.random() * DW; }
+    if (m.x < -10) m.x = DW + 10; if (m.x > DW + 10) m.x = -10;
+  }
+  for (const b of bubbles) {
+    b.y -= b.vy * dt;
+    if (b.y < -20) { b.y = DH + 20; b.x = Math.random() * DW; }
+  }
+  for (const bf of bonusFish) { bf.x += bf.sp * dt; if (bf.x > DW + 160) bf.x = -160; }
+  for (const p of pops) { p.x += p.vx * dt; p.y += p.vy * dt; p.vy -= 40 * dt; p.life -= dt; }
+  pops = pops.filter(p => p.life > 0);
+}
+
+function cover(im, alpha) {
+  if (!im || !im.naturalWidth) return;
+  const s = Math.max(W / im.naturalWidth, H / im.naturalHeight) * (1.03 + Math.sin(t0 * 0.08) * 0.015);
+  const w = im.naturalWidth * s, h = im.naturalHeight * s;
+  cx.globalAlpha = alpha;
+  cx.drawImage(im, (W - w) / 2 + Math.sin(t0 * 0.11) * W * 0.008, (H - h) / 2, w, h);
+  cx.globalAlpha = 1;
+}
+
+function drawSprite(im, x, y, h, opts = {}) {
+  if (!im || !im.naturalWidth) return;
+  const w = h * im.naturalWidth / im.naturalHeight;
+  cx.save();
+  cx.translate(x, y);
+  if (opts.r) cx.rotate(opts.r);
+  const breath = 1 + Math.sin(t0 * 2.4 + (opts.ph || 0)) * 0.025;
+  cx.scale((opts.sx || 1) * (opts.flip ? -1 : 1) * (2 - breath), (opts.sy || 1) * breath);
+  // Soft underwater contact/depth shadow
+  if (opts.shadow !== false) {
+    cx.fillStyle = 'rgba(2,22,38,0.28)';
+    cx.beginPath(); cx.ellipse(0, h * 0.44, w * 0.36, 12, 0, 0, 7); cx.fill();
+  }
+  cx.drawImage(im, -w / 2, -h / 2, w, h);
+  cx.restore();
+}
+
+function drawBubbleString(x1, y1, x2, y2, glow = false) {
+  const n = 14;
+  cx.save();
+  // Luminous core cord
+  cx.strokeStyle = glow ? 'rgba(130,250,255,0.9)' : 'rgba(165,244,255,0.75)';
+  cx.lineWidth = glow ? 8 : 6;
+  cx.lineCap = 'round';
+  cx.beginPath();
+  for (let i = 0; i <= n; i++) {
+    const f = i / n;
+    const wob = Math.sin(f * Math.PI) * Math.sin(t0 * 7 + f * 9) * (glow ? 4 : 11);
+    const px = lerp(x1, x2, f), py = lerp(y1, y2, f) + wob;
+    if (i === 0) cx.moveTo(px, py); else cx.lineTo(px, py);
+  }
+  cx.stroke();
+  // Glossy clay-bubble beads along the string
+  for (let i = 1; i < n; i += 2) {
+    const f = i / n;
+    const wob = Math.sin(f * Math.PI) * Math.sin(t0 * 7 + f * 9) * (glow ? 4 : 11);
+    const px = lerp(x1, x2, f), py = lerp(y1, y2, f) + wob;
+    const r = glow ? 10 : 8;
+    cx.fillStyle = 'rgba(220,252,255,0.88)';
+    cx.beginPath(); cx.arc(px, py, r, 0, 7); cx.fill();
+    cx.fillStyle = '#fff';
+    cx.beginPath(); cx.arc(px - r * 0.3, py - r * 0.3, r * 0.32, 0, 7); cx.fill();
+  }
+  cx.restore();
+}
+
+function drawPyramid() {
+  // Living food-chain pyramid on the right side (stays above bottom 60px!)
+  const px = 958, py = 128, pw = 296, ph = 510;
+  cx.save();
+  cx.fillStyle = 'rgba(6,34,54,0.62)';
+  roundRectPath(cx, px, py, pw, ph, 26); cx.fill();
+  cx.strokeStyle = 'rgba(130,226,240,0.42)'; cx.lineWidth = 3; cx.stroke();
+
+  cx.fillStyle = '#e8fbff'; cx.font = '700 20px Fredoka, sans-serif'; cx.textAlign = 'center';
+  cx.fillText('OCEAN FOOD CHAIN', px + pw / 2, py + 28);
+
+  // Depth gauge bar on far right edge of panel
+  const gx = px + pw - 22;
+  const dg = cx.createLinearGradient(0, py + 48, 0, py + ph - 22);
+  dg.addColorStop(0, '#6ce6f2'); dg.addColorStop(0.5, '#2a8fc2'); dg.addColorStop(1, '#103563');
+  cx.fillStyle = dg; roundRectPath(cx, gx, py + 48, 10, ph - 72, 5); cx.fill();
+  cx.fillStyle = 'rgba(220,248,255,0.8)'; cx.font = '600 12px Fredoka, sans-serif'; cx.textAlign = 'right';
+  cx.fillText('0m', gx - 5, py + 58); cx.fillText('50m', gx - 5, py + ph / 2); cx.fillText('200m', gx - 5, py + ph - 24);
+
+  // Pyramid tiers (4 horizontal bands, bottom=0 plankton .. top=3 apex)
+  const tierLabels = ['Plankton', 'Small Sea Life', 'Mid Hunters', 'Top Hunters'];
+  for (let t = 0; t < 4; t++) {
+    const ty = py + ph - 42 - t * 108;
+    const tw = 236 - t * 34;
+    cx.fillStyle = `rgba(120,225,240,${0.10 + t * 0.04})`;
+    roundRectPath(cx, px + (pw - 24 - tw) / 2, ty - 42, tw, 84, 18); cx.fill();
+    cx.fillStyle = 'rgba(215,248,255,0.62)'; cx.font = '600 12px Fredoka, sans-serif'; cx.textAlign = 'center';
+    cx.fillText(tierLabels[t], px + (pw - 24) / 2, ty + 36);
+  }
+
+  // Draw collected links inside the pyramid
+  const ordered = chainLinks.slice().sort((a, b) => CREATURES[a.food].tier - CREATURES[b.food].tier);
+  ordered.forEach((lk, i) => {
+    const active = (phase === 'recap' && i === recapIdx);
+    const ty = py + ph - 60 - Math.min(3, Math.floor(i * 4 / Math.max(1, cfg.n))) * 102;
+    const cx0 = px + (pw - 24) / 2;
+    if (active) {
+      cx.fillStyle = 'rgba(243,198,95,0.38)';
+      roundRectPath(cx, px + 14, ty - 34, pw - 44, 68, 18); cx.fill();
+    }
+    const imF = IMG[lk.food + '-idle'], imE = IMG[lk.eater + '-happy'];
+    if (imF && imF.naturalWidth) drawSprite(imF, cx0 - 54, ty, 52, { shadow: false, ph: i });
+    cx.fillStyle = active ? '#ffe27a' : '#8ef2ff'; cx.font = '700 22px Fredoka, sans-serif'; cx.textAlign = 'center';
+    cx.fillText('→', cx0, ty + 6);
+    if (imE && imE.naturalWidth) drawSprite(imE, cx0 + 54, ty, 54, { shadow: false, ph: i + 1 });
+  });
+  cx.restore();
+}
+
+function draw(t) {
+  cx.setTransform(DPR, 0, 0, DPR, 0, 0);
+  cx.fillStyle = '#071b2b'; cx.fillRect(0, 0, W, H);
+
+  const w = WORLDS[worldIdx];
+  if (bgOld && bgFade < 1) cover(IMG['bg-' + bgOld], 1);
+  cover(IMG['bg-' + w.id], bgOld ? bgFade : 1);
+
+  // Caustic light rays shimmering from the surface
+  cx.save();
+  for (let i = 0; i < 6; i++) {
+    const rx = W * (0.12 + i * 0.16) + Math.sin(t * 0.45 + i * 1.4) * W * 0.04;
+    const rw = W * (0.07 + (i % 2) * 0.03);
+    const rg = cx.createLinearGradient(rx, 0, rx + W * 0.08, H * 0.85);
+    rg.addColorStop(0, seaBrighten > 0 ? `rgba(240,255,235,${0.18 + seaBrighten * 0.14})` : w.ray);
+    rg.addColorStop(1, 'rgba(180,245,255,0)');
+    cx.fillStyle = rg;
+    cx.beginPath();
+    cx.moveTo(rx - rw * 0.4, 0); cx.lineTo(rx + rw * 0.4, 0);
+    cx.lineTo(rx + rw * 1.5, H * 0.88); cx.lineTo(rx - rw * 0.2, H * 0.88);
+    cx.closePath(); cx.fill();
+  }
+  // Subtle underwater colour grade
+  cx.fillStyle = w.grade; cx.fillRect(0, 0, W, H);
+  if (seaBrighten > 0) {
+    cx.fillStyle = `rgba(255,250,210,${seaBrighten * 0.14})`;
+    cx.fillRect(0, 0, W, H);
+  }
+  cx.restore();
+
+  // Switch to 1280x720 design space
+  const k = DPR * K;
+  cx.setTransform(k, 0, 0, k, DPR * OX, DPR * OY);
+
+  // Ambient marine snow + rising bubbles
+  for (const m of motes) {
+    cx.fillStyle = `rgba(220,252,255,${m.a})`;
+    cx.beginPath(); cx.arc(m.x, m.y, m.r, 0, 7); cx.fill();
+  }
+  for (const b of bubbles) {
+    const bx = b.x + Math.sin(t * 2 + b.ph) * 10;
+    cx.strokeStyle = 'rgba(215,250,255,0.55)'; cx.lineWidth = 1.6;
+    cx.beginPath(); cx.arc(bx, b.y, b.r, 0, 7); cx.stroke();
+    cx.fillStyle = 'rgba(255,255,255,0.65)';
+    cx.beginPath(); cx.arc(bx - b.r * 0.3, b.y - b.r * 0.3, b.r * 0.28, 0, 7); cx.fill();
+  }
+  // Bonus happy fish swimming after 4Rs rescue
+  for (const bf of bonusFish) {
+    drawSprite(IMG['fish-happy'], bf.x, bf.y + Math.sin(t * 3 + bf.ph) * 12, bf.h, { shadow: false, ph: bf.ph, grade: w.tint });
+  }
+
+  // Food-chain pyramid on the right
+  if (phase !== 'title') drawPyramid();
+
+  // Diver guide on the bottom-left (above bottom 60px!)
+  const db = Math.sin(diver.bounce * Math.PI) * 28, dwob = Math.sin(t * 2.1) * 6;
+  drawSprite(IMG['diver-' + diver.pose], diver.x, diver.y - 82 - db + dwob, 236, { ph: 0.4, grade: w.tint });
+
+  // Active play stage: Eater + Candidate Food Creatures + Bubble String
+  if ((phase === 'play' || phase === 'celebrate') && eaterObj && currentQ) {
+    // Glowing ring around eater
+    cx.save();
+    const pulse = 1 + Math.sin(t * 4) * 0.05;
+    cx.strokeStyle = 'rgba(243,198,95,0.85)'; cx.lineWidth = 5;
+    cx.setLineDash([12, 10]);
+    cx.beginPath(); cx.arc(eaterObj.x, eaterObj.y, 92 * pulse, 0, 7); cx.stroke();
+    cx.restore();
+
+    // Eater sprite
+    const eMeta = CREATURES[eaterObj.id];
+    const eIm = IMG[eaterObj.id + (eaterObj.happy > 0 ? '-happy' : '-idle')];
+    const munchSq = eaterObj.munch > 0 ? Math.sin(eaterObj.munch * 26) * 0.09 : 0;
+    const eShk = Math.sin(eaterObj.shake * 30) * eaterObj.shake * 0.1;
+    drawSprite(eIm, eaterObj.x, eaterObj.y + Math.sin(t * 2) * 7, eMeta.h * 1.15, { sx: 1 + munchSq, sy: 1 - munchSq, r: eShk, ph: 1.1, grade: w.tint });
+
+    // Eater label pill
+    drawPill(eaterObj.x, eaterObj.y + 102, cap(eMeta.plural), eMeta.ja, true);
+    if (eaterObj.munch > 0.1) {
+      cx.font = '46px sans-serif'; cx.textAlign = 'center'; cx.fillText('😋', eaterObj.x + 68, eaterObj.y - 86);
+    }
+
+    // Candidate food creatures
+    currentQ.choices.forEach((ch, idx) => {
+      const cMeta = CREATURES[ch.id];
+      const hov = drag && drag.hoverIdx === idx;
+      cx.save();
+      cx.fillStyle = hov ? 'rgba(243,198,95,0.34)' : 'rgba(243,239,226,0.18)';
+      cx.beginPath(); cx.arc(ch.x, ch.y, hov ? 82 : 72, 0, 7); cx.fill();
+      cx.strokeStyle = hov ? '#f3c65f' : 'rgba(220,252,255,0.45)'; cx.lineWidth = hov ? 4 : 2; cx.stroke();
+      cx.restore();
+
+      const cIm = IMG[ch.id + (ch.happy > 0 ? '-happy' : '-idle')];
+      const shk = Math.sin(ch.shake * 30) * ch.shake * 0.14;
+      drawSprite(cIm, ch.x, ch.y, cMeta.h * 0.92 * ch.scale, { r: shk, ph: ch.bobOff, grade: w.tint });
+      drawPill(ch.x, ch.y + 76, cMeta.plural, cMeta.ja, false);
+    });
+
+    if (drag && drag.active) drawBubbleString(drag.sx, drag.sy, drag.cx, drag.cy, false);
+    if (lockedLink) drawBubbleString(lockedLink.x1, lockedLink.y1, lockedLink.x2, lockedLink.y2, true);
+  }
+
+  // WOW MOMENT: Plastic Bag + Sea Turtle + Net
+  if ((phase === 'plastic_in' || phase === 'plastic_4r') && plastic) {
+    drawSprite(IMG['turtle-' + (plastic.caught ? 'happy' : 'idle')], plastic.turtleX, plastic.turtleY + Math.sin(t * 2.5) * 6, 175, { ph: 0.7, grade: w.tint });
+    const bagIm = IMG[plastic.caught ? 'bag-caught' : 'bag-idle'];
+    if (!plastic.caught) {
+      // pulsing tap target ring
+      cx.save();
+      cx.strokeStyle = 'rgba(255,115,96,0.92)'; cx.lineWidth = 5;
+      cx.beginPath(); cx.arc(plastic.x, plastic.y, 92 + Math.sin(t * 6) * 8, 0, 7); cx.stroke();
+      cx.restore();
+    }
+    drawSprite(bagIm, plastic.x, plastic.y, 164, { r: Math.sin(t * 2.2) * 0.08, ph: 2.0, grade: w.tint });
+    if (plastic.caught) {
+      // Clay net hoop catching the plastic bag (mesh clipped cleanly inside hoop!)
+      cx.save();
+      cx.beginPath(); cx.ellipse(plastic.x, plastic.y, 88, 66, -0.18, 0, 7);
+      cx.save(); cx.clip();
+      cx.strokeStyle = 'rgba(255,250,235,0.58)'; cx.lineWidth = 2.4;
+      for (let i = -4; i <= 4; i++) {
+        cx.beginPath(); cx.moveTo(plastic.x + i * 20, plastic.y - 75); cx.lineTo(plastic.x + i * 20, plastic.y + 75); cx.stroke();
+        cx.beginPath(); cx.moveTo(plastic.x - 95, plastic.y + i * 18); cx.lineTo(plastic.x + 95, plastic.y + i * 18); cx.stroke();
+      }
+      cx.restore();
+      cx.beginPath(); cx.ellipse(plastic.x, plastic.y, 88, 66, -0.18, 0, 7);
+      cx.strokeStyle = '#f3c65f'; cx.lineWidth = 8; cx.stroke();
+      cx.restore();
+    } else {
+      drawPill(plastic.x, plastic.y + 104, 'Tap! Is it plastic?', 'プラスチック かな？ タップ！', true);
+    }
+  }
+
+  // Celebration bubble pops
+  for (const p of pops) {
+    cx.globalAlpha = Math.max(0, p.life);
+    cx.strokeStyle = '#e4fcff'; cx.lineWidth = 2.5;
+    cx.beginPath(); cx.arc(p.x, p.y, p.r, 0, 7); cx.stroke();
+  }
+  cx.globalAlpha = 1;
+
+  // Soft ocean colour wash + vignette OVER photo & sprites so clay integrates naturally with zero box artifacts
+  cx.setTransform(DPR, 0, 0, DPR, 0, 0);
+  cx.fillStyle = w.tint; cx.fillRect(0, 0, W, H);
+  const vg = cx.createRadialGradient(W * 0.48, H * 0.45, H * 0.34, W / 2, H * 0.5, Math.max(W, H) * 0.82);
+  vg.addColorStop(0, 'rgba(0,0,0,0)'); vg.addColorStop(1, 'rgba(3,18,32,0.42)');
+  cx.fillStyle = vg; cx.fillRect(0, 0, W, H);
+}
+
+function drawPill(x, y, en, ja, highlight) {
+  cx.save();
+  cx.font = '700 20px Fredoka, sans-serif';
+  const tw = Math.max(132, cx.measureText(en).width + 34);
+  cx.fillStyle = highlight ? '#f3efe2' : 'rgba(243,239,226,0.92)';
+  cx.shadowColor = 'rgba(4,20,34,0.34)'; cx.shadowBlur = 10; cx.shadowOffsetY = 4;
+  roundRectPath(cx, x - tw / 2, y - 22, tw, 46, 18); cx.fill();
+  cx.shadowColor = 'transparent';
+  cx.fillStyle = '#0e334a'; cx.textAlign = 'center'; cx.textBaseline = 'middle';
+  cx.fillText(en, x, y - 4);
+  cx.fillStyle = '#2d627c'; cx.font = '700 12px "Zen Maru Gothic", sans-serif';
+  cx.fillText(ja, x, y + 14);
+  cx.restore();
+}
+
+/* ---------- Settings & Buttons ---------- */
+function opts(id, list, key) {
+  const box = $(id); box.innerHTML = '';
+  list.forEach(([val, label]) => {
+    const b = document.createElement('button'); b.className = 'opt'; b.textContent = label;
+    b.setAttribute('aria-pressed', cfg[key] === val);
+    b.onclick = () => {
+      cfg[key] = val; store.set(key, val);
+      [...box.children].forEach(x => x.setAttribute('aria-pressed', x === b));
+      updateScore();
+    };
+    box.appendChild(b);
+  });
+}
+$('btnGear').onclick = () => {
+  opts('optMode', [['say', '🗣️ Students say it'], ['listen', '👂 Listen']], 'mode');
+  opts('optWorld', [['all', '🌍 All 3'], ['reef', '🪸 Coral Reef'], ['open', '🌊 Open Ocean'], ['polar', '🧊 Polar Sea']], 'world');
+  opts('optN', [[3, '3'], [5, '5'], [8, '8']], 'n');
+  opts('optVoice', [['on', '🔊 On'], ['off', '🔇 Off']], 'voice');
+  opts('optMusic', [['on', '🎶 On'], ['off', '🔇 Off']], 'music');
+  $('set').classList.remove('hide');
+};
+$('btnSetOk').onclick = () => $('set').classList.add('hide');
+$('btnHear').onclick = () => {
+  audio();
+  if (phase === 'plastic_in') speak('Wait! Is it a jellyfish?', 0.9);
+  else if (phase === 'plastic_4r') speak('What can we do for the sea turtles?', 0.88);
+  else if (currentQ) speak(cfg.mode === 'listen' ? eatLine(currentQ.eater, currentQ.food) : `${liveLine(currentQ.eater)} ${askEatLine(currentQ.eater)}`, 0.88);
+  else speak('We all live on the Earth.', 0.9);
+};
+$('btnStart').onclick = startRound;
+$('btnAgain').onclick = startRound;
+$('btnNextWorld').onclick = () => { setWorld(worldIdx + 1); startRound(); };
+$('btnDownload').onclick = () => {
+  const a = document.createElement('a');
+  a.download = 'save-the-sea-poster.png';
+  a.href = $('posterImg').src;
+  a.click();
+};
+
+/* ---------- Loop & Fun Turtle Loader ---------- */
+resize(); updateScore();
+let last = performance.now();
+function frame(now) {
+  const dt = Math.min(0.05, (now - last) / 1000); last = now;
+  update(dt); draw(now / 1000);
+  requestAnimationFrame(frame);
+}
+requestAnimationFrame(frame);
+
+{
+  const LBL = ['Filling the ocean… 🌊', 'Waking up the fish… 🐟', 'Counting the jellyfish… 🪼', 'Almost ready! 🐢'];
+  vPreload(allLines(), ALL_IMGS, (n, t) => {
+    const pct = Math.max(8, Math.round(100 * n / t));
+    $('loadBar').style.width = pct + '%';
+    $('loadTurtle').style.left = Math.min(92, pct) + '%';
+    $('loadLbl').textContent = LBL[Math.min(LBL.length - 1, Math.floor((n / t) * LBL.length))];
+  }).then(() => $('start').classList.add('ready'));
+  setTimeout(() => $('start').classList.add('ready'), 20000);
+}
+
+/* Test hook for automated verification */
+window.__oc = {
+  async missing() { await vindex(); return VIDX ? allLines().filter(t => !VIDX.lines[vkey(t)]) : allLines(); },
+  get phase() { return phase; },
+  get chainLinks() { return chainLinks; },
+  get currentQ() { return currentQ; },
+  FACTS, CREATURES, allLines, isFact,
+  startRound, triggerPlastic, catchPlastic, pick4R: (i = 2) => pick4R(FOUR_RS[i]),
+  linkRight() { if (currentQ) { const c = currentQ.choices.find(x => x.id === currentQ.food); if (c) handleChoice(c); } },
+  sim(s) { for (let i = 0; i < s * 30; i++) update(1 / 30); }
+};
+}
+</script>
+</body>
+</html>

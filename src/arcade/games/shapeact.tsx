@@ -81,4 +81,36 @@ export function MemAlbum({ ctx }: { ctx: GameCtx }) {
     </div>
   );
 }
-export const SHAPE_ACTS: Record<string, (p: { ctx: GameCtx }) => any> = { shapes: ShapeWorkshop, claydiner: ClayDiner, memalbum: MemAlbum };
+/* 🐢 Clay Ocean Chain (Grade 6, NH Elementary 6 Unit 6 Save the animals.): real underwater photos + clay sea creatures & diver */
+export function OceanChain({ ctx }: { ctx: GameCtx }) {
+  return (
+    <div className="u-sent act-wrap">
+      <Plan title="Clay Ocean Chain" plan={{
+        goals: ['Describe sea animals and real food chains: “Sea turtles live in the sea.” “Sea turtles eat jellyfish.”', 'Talk about ocean plastic and the 4Rs: “Plastic is a big problem.” “What can we do for the sea turtles?” “We can reuse bags.”'],
+        tips: ['Students say the full sentence before dragging the bubble-string (or tapping).', '⚙️ → “Listen”: the diver speaks the pair and the class connects it.', 'Every round includes the plastic-bag twist and ends with a downloadable “Save the sea” poster.'],
+        steps: [['🗣️', 'Say it', '“Sea turtles eat jellyfish.”'], ['🫧', 'Connect', 'Drag a glowing bubble-string from eater to food (or tap).'], ['♻️', 'Save the sea', 'Catch the plastic bag and choose from the 4Rs!']],
+      }} />
+      <HowTo id="oceanchain" grade={ctx.grade} />
+      <Criteria purpose="Build a true ocean food chain and rescue the sea turtle from drifting plastic." gap="Only real marine predator–prey pairs link; wrong pairs bounce back with a funny reply." build="Students choose the 4Rs action to brighten the sea and create their class poster." />
+      <Dialogue lines={[['A', 'Sea turtles live in the sea. What do sea turtles eat?'], ['B', 'Sea turtles eat jellyfish.'], ['A', 'Wait! Is it a jellyfish?'], ['B', 'No! It’s plastic!'], ['A', 'Plastic is a big problem. What can we do for the sea turtles?'], ['B', 'We can start from the 4Rs. We can reuse bags.']]} />
+      <ClayFrame path="oceanchain" title="Clay Ocean Chain" />
+    </div>
+  );
+}
+/* 🕰️ Clay Clock Tower Day (Grade 4, Let's Try 2 Unit 4 What time is it?): clay clock tower + Hana & Tokei across real daily-life photos */
+export function ClockTower({ ctx }: { ctx: GameCtx }) {
+  return (
+    <div className="u-sent act-wrap">
+      <Plan title="Clay Clock Tower Day" plan={{
+        goals: ['Ask and tell the time: “What time is it?” “It’s seven o’clock.” “It’s 8:30.”', 'Connect times with daily routines: “It’s breakfast time.” “It’s time to go.” “It’s lunch time.” “It’s bedtime.”'],
+        tips: ['Drag the minute hand (the hour hand follows naturally) or tap −1h / +1h for small hands.', 'Watch the sky smoothly turn from sunrise to golden evening to starry night with a rising clay moon.', 'Try 🧑 My Day so pairs set their own times and play back their day ribbon as a speech.'],
+        steps: [['🕰️', 'Ask', '“What time is it?”'], ['👉', 'Turn hands', 'Move the clock hands to match the time, then tap ✔.'], ['🌙', 'Follow the day', 'Watch the sky turn to night and hear Hana’s Day ribbon!']],
+      }} />
+      <HowTo id="clocktower" grade={ctx.grade} />
+      <Criteria purpose="Move the clay clock from morning to bedtime so Hana finishes her day." gap="In Listen mode, Tokei says the time and the class sets the clock without seeing the number." build="In 🧑 My Day, students set their own daily times and ask partners “How about you?”" />
+      <Dialogue lines={[['A', 'What time is it?'], ['B', 'It’s seven o’clock. It’s breakfast time!'], ['A', 'What time is it?'], ['B', 'It’s eight o’clock. It’s time to go!'], ['A', 'What time is it?'], ['B', 'It’s nine o’clock. It’s bedtime!']]} />
+      <ClayFrame path="clocktower" title="Clay Clock Tower Day" />
+    </div>
+  );
+}
+export const SHAPE_ACTS: Record<string, (p: { ctx: GameCtx }) => any> = { shapes: ShapeWorkshop, claydiner: ClayDiner, memalbum: MemAlbum, oceanchain: OceanChain, clocktower: ClockTower };

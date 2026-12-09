@@ -7,6 +7,8 @@ export type Fit = { min: number; max?: number; why: string };
 export const ACT_FIT: Record<string, Fit> = {
   claydiner: { min: 5, max: 6, why: 'NH Elementary 5 Unit 6 At a restaurant: “What would you like?” “I’d like …” “How much is it?”' },
   memalbum: { min: 6, max: 7, why: 'NH Elementary 6 Unit 7 My Best Memory: “What’s your best memory?” past tense, “It was …”' },
+  oceanchain: { min: 6, max: 7, why: 'NH Elementary 6 Unit 6 Save the animals.: “___ live in the sea.” “___ eat ___.” “We can start from the 4Rs.”' },
+  clocktower: { min: 4, max: 5, why: 'Let’s Try 2 Unit 4 What time is it?: “What time is it?” “It’s seven o’clock.” “It’s 8:30.” daily routines.' },
   shapes: { min: 3, max: 4, why: 'Let’s Try 1 Unit 7: shapes, colours, “___, please.”, “How many?”, “This is for you.”' },
   reveal: { min: 3, why: 'Ask the unit question; works with any picture words.' },
   spectrum: { min: 3, why: 'Like / can / how often: one true answer each.' },
@@ -57,6 +59,8 @@ const RULES: [RegExp, string[]][] = [
   [/\b(should|have to|has to|must)\b/i, ['hotline', 'opinion', 'island']],
   [/\bwould like\b|\bi'd like\b|what do you want\?|how much is it/i, ['claydiner', 'orderup', 'feud']],
   [/best memory|\bwe went to\b/i, ['memalbum', 'hotseat', 'fortunately']],
+  [/\beat\b.*\b(fish|jellyfish|plankton|krill)\b|save the animals|4Rs/i, ['oceanchain', 'hotline', 'island']],
+  [/what time is it|o'clock|o’clock/i, ['clocktower', 'reveal', 'speedtalk']],
   [/\b(went|ate|saw|enjoyed|played|watched|visited)\b|\bdid you\b|\b(was|were) [a-z]+ing\b/i, ['alibi', 'fortunately', 'hotseat']],
   [/\bwhere is (the|my|your)\b|\b(under|on|by) the (desk|bed|table|box|chair|sofa|tree)\b/i, ['mewo', 'spotdiff']],
   [/\bthere (is|are)\b/i, ['spotdiff', 'escape']],

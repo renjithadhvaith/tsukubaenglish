@@ -26,5 +26,7 @@ describe('Activities grade fit', () => {
     expect(recommendActs(5, 'Where is the cat?\nIt is on the desk.')).toContain('mewo');
     expect(recommendActs(5, 'What would you like?\nI would like curry.')[0]).toBe('claydiner'); // 9 Dec 2026: the Clay Diner is the G5 restaurant pick; orderup follows
     expect(recommendActs(5, 'What would you like?\nI would like curry.')).toContain('orderup');
+    expect(recommendActs(6, 'Save the animals.\nSea turtles eat jellyfish.\nWe can start from the 4Rs.')[0]).toBe('oceanchain');
+    expect(recommendActs(4, "What time is it?\nIt's seven o'clock.")[0]).toBe('clocktower');
   });
 });
