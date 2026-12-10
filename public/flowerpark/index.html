@@ -75,6 +75,7 @@ button{font:inherit;color:inherit;border:0;cursor:pointer;background:none}
 .gd b{display:block;font-size:clamp(15px,1.8vw,19px)}.gd small{font-size:12px;opacity:.92;display:block}
 .gd em{position:absolute;right:8px;top:6px;z-index:1;font-style:normal;font-size:12px;background:rgba(255,255,255,.88);color:#3a5a22;padding:2px 8px;border-radius:999px;font-weight:700}
 .gd:active{transform:translateY(4px)}
+.gd-unit{grid-column:1 / -1;min-height:84px;outline:4px solid #f2c14e;outline-offset:2px}
 .gd[aria-current=true]{outline:4px solid var(--gold);outline-offset:2px}
 .big{display:inline-flex;align-items:center;justify-content:center;gap:10px;min-height:56px;padding:0 32px;border-radius:30px 26px 32px 24px;background:#4f8a3c;color:#fffdf2;font-weight:700;font-size:clamp(19px,2.3vw,24px);box-shadow:inset -4px -6px 0 rgba(20,50,10,.3),inset 4px 4px 0 rgba(230,255,210,.3),0 7px 0 #2d5a20,0 14px 22px rgba(0,0,0,.3);transition:transform .1s}
 .big:active{transform:translateY(5px)}
@@ -140,87 +141,34 @@ button{font:inherit;color:inherit;border:0;cursor:pointer;background:none}
   </div>
 </div>
 <div id="rot">📱↻ Turn your phone sideways · <span class="ja">横向きにしてね</span></div>
+<script src="bank.js"></script>
 <script>
 {
 const $ = id => document.getElementById(id);
 const store = { get(k, d) { try { const v = localStorage.getItem('flowerpark.' + k); return v == null ? d : JSON.parse(v); } catch (e) { return d; } }, set(k, v) { try { localStorage.setItem('flowerpark.' + k, JSON.stringify(v)); } catch (e) {} } };
+const Q = new URLSearchParams(location.search); const UNIT = (Q.get('u') || '').replace(/[^a-z0-9]/g, ''), UNIT_T = (Q.get('t') || '').slice(0, 60);
 const cfg = { garden: store.get('garden', 'nemophila'), n: store.get('n', 6), ja: store.get('ja', 'on'), voice: store.get('voice', 'on'), music: store.get('music', 'on') };
 
 /* ---------- the six gardens (every fact checked: Hitachi Seaside Park, Kairakuen, Ibaraki Flower Park in Ishioka) ---------- */
 const GARDENS = [
-  { id: 'nemophila', name: 'Nemophila Hills', ja: 'ネモフィラの丘', lv: 'Grade 5–6', topic: 'can · like · want · a / an', flower: 'nemophila',
+  { id: 'nemophila', name: 'Nemophila Hills', ja: 'ネモフィラの丘', lv: 'Grade 5–6', topic: 'NH5 · NH6: can · want · past · a / an', flower: 'nemophila',
     fact: 'Nemophila flowers bloom in spring. In late April, the hills at Hitachi Seaside Park turn sky blue.', factJa: '春、ひたち海浜公園の丘が空色になるよ。', petals: ['#8ec5f0', '#ffffff', '#b9dcf7'] },
-  { id: 'tulip', name: 'Tulip Fields', ja: 'チューリップ畑', lv: 'JHS 1', topic: 'am · is · are · do · he plays', flower: 'tulip',
+  { id: 'tulip', name: 'Tulip Fields', ja: 'チューリップ畑', lv: 'JHS 1 · U1–5', topic: 'am · is · are · do · can · he plays', flower: 'tulip',
     fact: 'Tulips bloom in April. A tulip grows from a bulb in the ground.', factJa: 'チューリップは球根から育つよ。', petals: ['#f05a5a', '#ffd34d', '#ff8fb1'] },
-  { id: 'rose', name: 'Rose Garden', ja: 'バラ園', lv: 'JHS 1', topic: 'past tense · could', flower: 'rose',
+  { id: 'rose', name: 'Rose Garden', ja: 'バラ園', lv: 'JHS 1 · U6–10', topic: 'him / her · -ing · want to · past · there is', flower: 'rose',
     fact: 'Roses bloom in May and again in autumn. Ibaraki Flower Park in Ishioka has many kinds of roses.', factJa: '石岡市の「いばらきフラワーパーク」には、たくさんの種類のバラがあるよ。', petals: ['#e8456b', '#f58fa8', '#d12d4f', '#ffb347'] },
-  { id: 'plum', name: 'Plum Garden', ja: '梅林', lv: 'JHS 2', topic: 'will · going to · there is · -er / -est', flower: 'plum',
+  { id: 'plum', name: 'Plum Garden', ja: '梅林', lv: 'JHS 2 · U1–3', topic: 'will · going to · when / if · to + verb', flower: 'plum',
     fact: 'Plum flowers bloom in February, before the cherry blossoms. Kairakuen in Mito is famous for them.', factJa: '梅は桜より早く、2月にさくよ。水戸の偕楽園が有名だね。', petals: ['#ffc2d4', '#ffffff', '#f28fb0'] },
-  { id: 'sunflower', name: 'Sunflower Field', ja: 'ひまわり畑', lv: 'JHS 2', topic: 'to + verb · -ing · was -ing', flower: 'sunflower',
+  { id: 'sunflower', name: 'Sunflower Field', ja: 'ひまわり畑', lv: 'JHS 2 · U4–7', topic: 'have to · -ing · how to · -er / -est · passive', flower: 'sunflower',
     fact: 'Sunflowers bloom in summer. Young sunflowers turn their faces to follow the sun.', factJa: '若いひまわりは、太陽を追いかけて向きを変えるよ。', petals: ['#ffd23f', '#ffb52e', '#fff1a8'] },
-  { id: 'kochia', name: 'Kochia Hills', ja: 'コキアの丘', lv: 'JHS 3', topic: 'have + -ed · is + -ed · who / that', flower: 'cosmos',
+  { id: 'kochia', name: 'Kochia Hills', ja: 'コキアの丘', lv: 'JHS 3', topic: 'have + -ed · to + verb · who / that · I wish', flower: 'cosmos',
     fact: 'Kochia plants are green in summer. In October, they turn bright red, and cosmos flowers bloom next to them.', factJa: 'コキアは10月に真っ赤になるよ。となりにはコスモスもさくよ。', petals: ['#ff7fb6', '#ffffff', '#e2477f'] }
 ];
 
 /* ---------- the sentences: {x} marks the mistake, {} a missing word; fix '' means take the word out.
    opts[0] is the right seed. Classroom mistakes from Renji's own lesson reports are in here (I can baseball. / I can speaking English. / It is from myself.) ---------- */
-const S = (g, s, opts, h, j) => ({ g, s, fix: opts[0], opts, h, j });
-const BANK = [
-  S('nemophila', 'I can {} baseball.', ['play', 'do', 'go'], 'What do you do with baseball?', 'baseball の前に「する」がないよ。'),
-  S('nemophila', 'I can {speaking} English.', ['speak', 'speaks', 'spoke'], 'After “can”, use the base form.', 'can のあとは、もとの形。'),
-  S('nemophila', 'I can {} badminton.', ['play', 'go', 'eat'], 'What do you do with badminton?', 'badminton の前に「する」がないよ。'),
-  S('nemophila', 'I have two {cat}.', ['cats', 'dog', 'a cat'], 'Two of them… one cat, two ___?', '2ひきだから…？'),
-  S('nemophila', 'I want {a} apple.', ['an', 'two', 'much'], '“apple” starts with a vowel sound.', 'a, i, u, e, o の音の前は？'),
-  S('nemophila', 'I {likes} dogs.', ['like', 'liking', 'is like'], 'With “I”, no -s.', 'I のときは s をつけないよ。'),
-  S('nemophila', 'What {} you want for your birthday?', ['do', 'are', 'is'], 'A question with “want” needs a helper word.', 'want の疑問文には…？'),
-  S('nemophila', 'He can {swims} fast.', ['swim', 'swimming', 'swam'], 'After “can”, use the base form.', 'can のあとは、もとの形。'),
-  S('nemophila', 'Let\'s {going} to the park.', ['go', 'went', 'goes'], 'After “Let’s”, use the base form.', 'Let\'s のあとは、もとの形。'),
-
-  S('tulip', 'She {play} tennis every day.', ['plays', 'playing', 'is play'], 'She, he, it → add -s.', 'She のときは s がつくよ。'),
-  S('tulip', 'My brother {don\'t} like natto.', ['doesn\'t', 'isn\'t', 'aren\'t'], 'My brother = he.', 'My brother は he と同じ。'),
-  S('tulip', '{Do} he live in Tsukuba?', ['Does', 'Is', 'Are'], 'He, she, it → Does.', 'he の疑問文は…？'),
-  S('tulip', 'We {is} in the same class.', ['are', 'am', 'be'], 'We → are.', 'We のときの be動詞は？'),
-  S('tulip', 'I {am} like dogs.', ['', 'is', 'are'], '“like” is the verb. One verb is enough!', '動詞は like だけでいいよ。'),
-  S('tulip', '{Are} you have a pen?', ['Do', 'Does', 'Is'], '“have” is a doing verb → Do.', 'have の疑問文は…？'),
-  S('tulip', 'Tom {watch} TV after dinner.', ['watches', 'watching', 'is watch'], 'Tom = he → add -es.', 'Tom は he と同じ。'),
-  S('tulip', 'This flower {are} beautiful.', ['is', 'am', 'be'], 'One flower → is.', '1つの花だから…？'),
-
-  S('rose', 'I {go} to Kairakuen yesterday.', ['went', 'goes', 'going'], '“yesterday” → past.', 'yesterday だから過去の形。'),
-  S('rose', 'We {eat} curry last night.', ['ate', 'eats', 'eating'], '“last night” → past.', 'last night だから過去の形。'),
-  S('rose', 'She didn\'t {went} to school.', ['go', 'goes', 'going'], 'After “didn’t”, use the base form.', 'didn\'t のあとは、もとの形。'),
-  S('rose', 'Did you {enjoyed} the trip?', ['enjoy', 'enjoys', 'enjoying'], 'After “Did you”, use the base form.', 'Did のあとは、もとの形。'),
-  S('rose', 'My father {buy} roses last Sunday.', ['bought', 'buys', 'buying'], '“last Sunday” → past.', 'last Sunday だから過去の形。'),
-  S('rose', 'I {am} tired yesterday.', ['was', 'were', 'be'], '“yesterday” → past of am.', 'am の過去の形は？'),
-  S('rose', 'They {was} happy at the flower park.', ['were', 'is', 'am'], 'They → were.', 'They のときは…？'),
-  S('rose', 'Last year, I {can} swim 50 meters.', ['could', 'am', 'will'], '“Last year” → past of can.', 'can の過去の形は？'),
-
-  S('plum', 'I will {goes} to Mito tomorrow.', ['go', 'went', 'going'], 'After “will”, use the base form.', 'will のあとは、もとの形。'),
-  S('plum', 'It {} going to rain tonight.', ['is', 'are', 'do'], 'It ___ going to…', 'be going to の be が足りないよ。'),
-  S('plum', 'There {is} many plum trees in Kairakuen.', ['are', 'am', 'be'], 'Many trees → are.', 'たくさんの木だから…？'),
-  S('plum', 'This rose is {big} than that one.', ['bigger', 'biggest', 'very big'], '“than” → -er.', 'than があるから -er。'),
-  S('plum', 'Sunflowers are {} popular than roses in my class.', ['more', 'most', 'very'], 'Long words → more … than.', '長い単語は more をつけるよ。'),
-  S('plum', 'Mt. Tsukuba is the {higher} mountain in our city.', ['highest', 'high', 'more high'], '“the … in our city” → -est.', 'the … in だから -est。'),
-  S('plum', 'Are you going {} visit the garden?', ['to', 'for', 'at'], 'going ___ visit', 'going to のかたちだよ。'),
-  S('plum', 'There {are} a bee on the flower.', ['is', 'am', 'be'], 'One bee → is.', 'ハチは1ぴきだから…？'),
-
-  S('sunflower', 'I want {} see the sunflowers.', ['to', 'for', 'at'], 'want ___ see', 'want to のかたちだよ。'),
-  S('sunflower', 'I enjoy {take} pictures of flowers.', ['taking', 'to take', 'took'], 'After “enjoy”, use -ing.', 'enjoy のあとは -ing。'),
-  S('sunflower', 'She was {water} the flowers.', ['watering', 'waters', 'watered'], 'was + -ing', 'was のあとは -ing。'),
-  S('sunflower', '{Was} you sleeping at ten?', ['Were', 'Did', 'Do'], 'You → were.', 'you のときは…？'),
-  S('sunflower', 'I went to the field {} take pictures.', ['to', 'for', 'at'], 'Why did you go? ___ take pictures.', '「〜するために」は？'),
-  S('sunflower', 'It started {rain}.', ['raining', 'rains', 'rained'], 'started + -ing', 'started のあとは -ing。'),
-  S('sunflower', 'We were {play} soccer at three.', ['playing', 'played', 'plays'], 'were + -ing', 'were のあとは -ing。'),
-  S('sunflower', 'I have a lot of homework {} do.', ['to', 'for', 'at'], 'homework ___ do', '「するべき宿題」は？'),
-
-  S('kochia', 'I have {visit} Hitachi Seaside Park twice.', ['visited', 'visits', 'visiting'], 'have + past participle', 'have のあとは過去分詞。'),
-  S('kochia', 'Have you ever {saw} a red kochia?', ['seen', 'see', 'seeing'], 'Have you ever + past participle', 'have のあとは過去分詞。'),
-  S('kochia', 'This park {} visited by many people.', ['is', 'does', 'has'], 'Passive: be + past participle', '受け身は be + 過去分詞。'),
-  S('kochia', 'English is {speak} in many countries.', ['spoken', 'speaking', 'spoke'], 'Passive: be + past participle', '受け身は be + 過去分詞。'),
-  S('kochia', 'The girl {which} is singing is my sister.', ['who', 'what', 'where'], 'For people → who.', '人のときは who。'),
-  S('kochia', 'It is from {myself}.', ['me', 'I', 'my'], 'from ___ → from me.', 'from のあとは me。'),
-  S('kochia', 'This is the flower {who} I like.', ['that', 'what', 'where'], 'For things → that.', 'ものには that。'),
-  S('kochia', 'I have lived here {since} five years.', ['for', 'from', 'ago'], 'Five years is a length of time → for.', '期間は for。')
-];
+/* the sentences live in bank.js (sorted by New Horizon grade and unit); each one grows in its unit's garden */
+const BANK = (window.FP_BANK || []).map(b => ({ ...b, g: window.FP_GARDEN_OF(b.u), fix: b.opts[0] }));
 const PROMPTS = ['Welcome to Ibaraki Flower Park!', 'Find the mistake.', 'Choose the right seed.', 'Wonderful!', 'Great job!', 'Your garden is blooming!', 'Good night, flowers.', 'Try again.', 'Look again.'];
 function parse(it) {
   // → tokens [{t:'word'} | {gap:true}], spot index, corrected text
@@ -323,17 +271,23 @@ function makeSoil() {
 }
 
 /* ---------- game state ---------- */
+let lastUnitMode = false;
 let G = GARDENS[0], items = [], idx = 0, phase = 'title', tries = 0, perfect = 0, fixedList = [], night = 0, nightOn = false, kb = 0, bgFade = 1, prevBg = null;
 const flowers = [], bees = [], petals = [], flies = [], sparks = [];
 let slots = [];
 function plots() { const n = Math.max(cfg.n, 6); slots = []; for (let i = 0; i < n; i++) slots.push(W * (0.08 + 0.84 * (i + 0.5) / n)); flowers.forEach((f, i) => { f.x = slots[f.slot] + f.jx * K; }); }
 function shuffle(a) { a = a.slice(); for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; }
 
-function startGarden(id) {
+function unitItems() { return UNIT ? BANK.filter(b => b.u === UNIT) : []; }
+function startGarden(id, unitMode) {
   audio(); musicStart();
-  G = GARDENS.find(g => g.id === id) || GARDENS[0]; cfg.garden = G.id; store.set('garden', G.id);
+  if (unitMode) id = window.FP_GARDEN_OF(UNIT);
+  G = GARDENS.find(g => g.id === id) || GARDENS[0]; if (!unitMode) { cfg.garden = G.id; store.set('garden', G.id); }
   prevBg = nightOn ? IMG.dusk : null; bgFade = prevBg ? 0 : 1; nightOn = false; night = 0;
-  items = shuffle(BANK.filter(b => b.g === G.id)).slice(0, cfg.n); idx = 0; perfect = 0; fixedList = []; flowers.length = 0; bees.length = 0; flies.length = 0; plots();
+  /* this unit's sentences first (when the activity was opened from a unit), topped up from the same garden */
+  const own = unitMode ? shuffle(unitItems()) : [];
+  items = [...own, ...shuffle(BANK.filter(b => b.g === G.id && !own.includes(b)))].slice(0, cfg.n);
+  lastUnitMode = !!unitMode; idx = 0; perfect = 0; fixedList = []; flowers.length = 0; bees.length = 0; flies.length = 0; plots();
   $('start').classList.add('hide'); $('end').classList.add('hide');
   $('taskEn').textContent = G.name; $('taskJa').textContent = G.ja; $('cN').textContent = '0'; $('cT').textContent = String(items.length);
   phase = 'intro'; plaque(G.fact, G.factJa, 9000);
@@ -551,6 +505,13 @@ function frame(now) { const dt = Math.min(0.05, (now - last) / 1000); last = now
 /* ---------- start screen, settings ---------- */
 function gardenCards() {
   const box = $('gardens'); box.innerHTML = '';
+  if (unitItems().length >= 4) {
+    const gid = window.FP_GARDEN_OF(UNIT), m = UNIT.match(/^g(\d)u(\d+)$/), gr = +m[1];
+    const b = document.createElement('button'); b.className = 'gd gd-unit'; b.style.backgroundImage = `url(art/${gid}.webp)`;
+    b.innerHTML = `<em>${gr <= 6 ? 'Grade ' + gr : 'JHS ' + (gr - 6)} · Unit ${m[2]}</em><span><b>🌷 This unit</b><small>${UNIT_T ? UNIT_T.replace(/[<>&]/g, '') + ' · ' : ''}${unitItems().length} sentences</small></span>`;
+    b.onclick = () => { if ($('start').classList.contains('ready')) startGarden(gid, true); };
+    box.appendChild(b);
+  }
   GARDENS.forEach(g => { const b = document.createElement('button'); b.className = 'gd'; b.style.backgroundImage = `url(art/${g.id}.webp)`; b.setAttribute('aria-current', String(cfg.garden === g.id));
     b.innerHTML = `<em>${g.lv}</em><span><b>${g.name}</b><small>${g.topic}</small></span>`; b.onclick = () => { cfg.garden = g.id; store.set('garden', g.id); [...box.children].forEach(x => x.setAttribute('aria-current', String(x === b))); if ($('start').classList.contains('ready')) startGarden(g.id); }; box.appendChild(b); });
 }
@@ -558,8 +519,8 @@ function opts(id, list, key) { const box = $(id); box.innerHTML = ''; list.forEa
 $('btnGear').onclick = () => { opts('optN', [[4, '4'], [6, '6'], [8, '8']], 'n'); opts('optJa', [['on', 'あり'], ['off', 'なし']], 'ja'); opts('optVoice', [['on', '🔊 On'], ['off', '🔇 Off']], 'voice'); opts('optMusic', [['on', '🎶 On'], ['off', '🔇 Off']], 'music'); $('set').classList.remove('hide'); };
 $('btnSetOk').onclick = () => $('set').classList.add('hide');
 $('btnHear').onclick = () => { audio(); const it = items[idx]; if (phase === 'spot' || phase === 'fix') plaque(it.h, it.j, 6000); else if (phase === 'intro') speak(G.fact, 0.9); };
-$('btnStart').onclick = () => startGarden(cfg.garden);
-$('btnAgain').onclick = () => startGarden(G.id);
+$('btnStart').onclick = () => (unitItems().length >= 4 ? startGarden(null, true) : startGarden(cfg.garden));
+$('btnAgain').onclick = () => startGarden(G.id, lastUnitMode);
 $('btnGardens').onclick = () => { $('end').classList.add('hide'); gardenCards(); $('start').classList.remove('hide'); };
 addEventListener('resize', layout); layout(); gardenCards(); requestAnimationFrame(frame);
 { const LBL = ['Watering the flower beds…', 'Waking up the bees… 🐝', 'Opening the tulips… 🌷', 'Planting the seeds… 🌱', 'Almost ready! 🌸'];

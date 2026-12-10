@@ -240,19 +240,24 @@ const PAPER: Record<string, { sky: [string, string]; back: string[]; front: stri
   attic: { sky: ['#2e2433', '#14101a'], back: ['🕸️', '💡', '📦'], front: ['🔒', '🕷️', '📦'] },
   end: { sky: ['#ffcf6b', '#ff8fa3'], back: ['✨', '🎉', '✨'], front: ['🍬', '💰', '🍭'] },
 };
+/* which scene paintings exist (remembered after the first try), and all of them load when the house opens */
+const HH_ART = new Map<string, boolean>();
 function PaperScene({ id, node, open }: { id: string; node: Node; open: number }) {
-  const P = PAPER[id] || PAPER.start; const [m, setM] = useState({ x: 0, y: 0 }); const [art, setArt] = useState<'try' | 'ok' | 'none'>('try');
-  useEffect(() => setArt('try'), [id]);
+  /* 10 Dec 2026: the paper cut-outs (emoji) floated for a second on every page turn: the old answer 'ok' carried over,
+     then 'try' showed the cut-outs while the painting loaded. Now each scene mounts fresh (key={at} below), shows
+     only its sky while the painting loads (it fades in), and uses the cut-outs only if there is no painting. */
+  const P = PAPER[id] || PAPER.start; const [m, setM] = useState({ x: 0, y: 0 });
+  const [art, setArt] = useState<'try' | 'ok' | 'none'>(() => (HH_ART.get(id) === true ? 'ok' : HH_ART.get(id) === false ? 'none' : 'try'));
   const par = (k: number) => ({ transform: `translate(${m.x * k}px, ${m.y * k * 0.5}px)` });
   return (
     <><div className={'pp-stage' + (open >= 0 ? ' opening' : '')} style={{ ['--sky1' as any]: P.sky[0], ['--sky2' as any]: P.sky[1] }}
       onPointerMove={e => { const r = e.currentTarget.getBoundingClientRect(); setM({ x: ((e.clientX - r.left) / r.width - 0.5) * 24, y: ((e.clientY - r.top) / r.height - 0.5) * 24 }); }} onPointerLeave={() => setM({ x: 0, y: 0 })}>
-      {art !== 'none' && <img className="pp-art" src={`/haunted/${id}.webp`} alt="" onLoad={() => setArt('ok')} onError={() => setArt('none')} style={par(-0.3)} />}
-      {art !== 'ok' && <div className="pp-layer pp-back" style={par(-0.4)}>{P.back.map((e, i) => <span key={i} className="pp-cut" style={{ ['--r' as any]: `${(i - 1) * 5}deg` }}>{e}</span>)}</div>} {/* the painting already shows the sky and the room */}
+      {art !== 'none' && <img className="pp-art" src={`/haunted/${id}.webp`} alt="" onLoad={() => { HH_ART.set(id, true); setArt('ok'); }} onError={() => { HH_ART.set(id, false); setArt('none'); }} style={{ ...par(-0.3), opacity: art === 'ok' ? 1 : 0, transition: 'opacity .25s' }} />}
+      {art === 'none' && <div className="pp-layer pp-back" style={par(-0.4)}>{P.back.map((e, i) => <span key={i} className="pp-cut" style={{ ['--r' as any]: `${(i - 1) * 5}deg` }}>{e}</span>)}</div>} {/* the painting already shows the sky and the room */}
       {/* the paper cut-outs are only the stand-in for a missing painting; on top of a painting they looked like stickers */}
-      {(art !== 'ok' || node.ghost) && <div className={'pp-layer pp-main' + (node.ghost ? ' ghost' : '')} style={par(0.25)}>{art !== 'ok' && <span className="pp-cut pp-hero">{node.e}</span>}{node.ghost && <span className="pp-cut pp-boo">👻</span>}</div>}
-      {art !== 'ok' && <div className="pp-layer pp-front" style={par(0.9)}>{P.front.map((e, i) => <span key={i} className="pp-cut" style={{ ['--r' as any]: `${(i % 2 ? 1 : -1) * 7}deg` }}>{e}</span>)}</div>}
-      {art !== 'ok' && <div className="pp-ground" />}
+      {(art === 'none' || node.ghost) && <div className={'pp-layer pp-main' + (node.ghost ? ' ghost' : '')} style={par(0.25)}>{art === 'none' && <span className="pp-cut pp-hero">{node.e}</span>}{node.ghost && <span className="pp-cut pp-boo">👻</span>}</div>}
+      {art === 'none' && <div className="pp-layer pp-front" style={par(0.9)}>{P.front.map((e, i) => <span key={i} className="pp-cut" style={{ ['--r' as any]: `${(i % 2 ? 1 : -1) * 7}deg` }}>{e}</span>)}</div>}
+      {art === 'none' && <div className="pp-ground" />}
       <div className="pp-curtain" />
     </div>
     <p className="pp-text">{node.t}</p></>
@@ -264,6 +269,7 @@ export function HauntedHouse({ ctx }: { ctx: GameCtx }) {
   const [at, setAt] = useState('start'); const [votes, setVotes] = useState<number[]>([]); const [steps, setSteps] = useState(0); const [gq, setGq] = useState(() => rand(GHOST_Q[L] || GHOST_Q[0])); const [reasons, setReasons] = useState(0);
   const N = HOUSE[at];
   const [opening, setOpening] = useState(-1);
+  useEffect(() => { Object.keys(HOUSE).forEach(k => { const im = new Image(); im.src = `/haunted/${k}.webp`; }); }, []);
   const go0 = (to: string) => { setAt(to); setVotes([]); setSteps(s => s + 1); setGq(rand(GHOST_Q[L] || GHOST_Q[0])); setReasons(0); to === 'end' ? sfx.win() : HOUSE[to].ghost ? sfx.boom() : sfx.flip(); setTimeout(() => say(HOUSE[to].t.replace(/[“”]/g, '')), 400); };
   const go = (to: string) => { const i = N.c ? N.c.findIndex(c => c[1] === to) : 0; setOpening(i); sfx.whoosh(); setTimeout(() => { setOpening(-1); go0(to); }, reduced() ? 0 : 750); };
   const frame = L <= 0 ? 'Let’s ___! / I want to ___.' : L === 1 ? 'Let’s ___ because ___.' : L === 2 ? 'I think we should ___ because ___.' : 'If we ___, we might ___.';
@@ -272,7 +278,7 @@ export function HauntedHouse({ ctx }: { ctx: GameCtx }) {
       <Plan title="Haunted House" plan={{ goals: ['The class explores a haunted house together. At each choice, groups must give a reason in English before the class votes.', 'Ghosts block the way: a volunteer must answer a REAL personal question to pass, and the class reacts.'], tips: ['Read each scene aloud (🔊) and act it out: lights off for extra fun!', 'Before voting, at least two groups give a reason with the frame. Tap “Reason given”.', 'Ghost questions have no right answer: the volunteer answers about themselves.', 'Choices change the ending; play twice to explore other paths.', 'Idea: ALTopedia “Haunted House – Choose Your Own Adventure” (JHS top 10); new story.'], steps: [['Read', '30 s', 'Read the scene together.'], ['Reasons', '1 min', 'Groups say which way and why.'], ['Vote', '20 s', 'Tap votes; the most votes wins.'], ['Ghost!', '1 min', 'A volunteer answers the ghost’s question; the class reacts.']] }} />
       <HowTo id="haunted" grade={ctx.grade} />
       <Criteria purpose="Escape from the haunted house with the treasure." gap="Nobody knows what is behind each door, or how a volunteer will answer the ghost." build="Groups build reasons for their choices; volunteers answer about their own lives." />
-      <PaperScene id={at} node={N} open={opening} />
+      <PaperScene key={at} id={at} node={N} open={opening} />
       <div className="u-row"><button className="u-btn" onClick={() => say(N.t.replace(/[“”]/g, ''))}>🔊 Read it</button></div>
       {N.ghost && <div className="la-layer hh-ghost"><p className="la-q">👻 “{gq}”</p><p className="u-center">A volunteer answers truthfully. The class reacts: “Really? Me too!” 😱</p><div className="u-row"><button className="u-btn" onClick={() => say(gq)}>🔊</button><button className="u-btn" onClick={() => setGq(rand(GHOST_Q[L] || GHOST_Q[0]))}>🔀 Another question</button></div></div>}
       {N.c && <><p className="u-center"><b>Frame:</b> {frame} <span className="u-pill">Reasons given: {reasons}</span> <button className="u-btn" onClick={() => { setReasons(r => r + 1); sfx.coin(); }}>💬 +1 reason</button></p>
