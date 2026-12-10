@@ -467,6 +467,18 @@ export default function TsunagiDay({
             ))}
             {intro && episode.intro && (
               <div className={"tdy-intro" + (reading ? " is-saying" : "")} role="note" aria-label="Grammar point">
+                <button
+                  type="button"
+                  className="tdy-iclose"
+                  onClick={() => {
+                    hush();
+                    setIntro(false);
+                  }}
+                  aria-label="Close the grammar card"
+                  title="Close · とじる"
+                >
+                  ✕
+                </button>
                 <p className="tdy-ipoint">💡 {episode.intro.point}</p>
                 <ul>
                   {episode.intro.en.map((t, k) => (
@@ -608,7 +620,11 @@ export const TDY_CSS = `
   background:rgba(255,251,242,.96); color:#2A2440; box-shadow:0 14px 30px -12px rgba(40,25,10,.6); font:600 clamp(.85rem, 2vw, 1.2rem)/1.35 var(--u-display, "Fredoka", system-ui);
   animation:tdyPop 320ms cubic-bezier(.34,1.56,.64,1) both; }
 .tdy-intro.is-saying{ outline:3px solid #7A5CCF; outline-offset:2px; }
-.tdy-ipoint{ margin:0; font-weight:800; font-size:1.15em; color:#7A3E12; }
+.tdy-iclose{ position:absolute; top:.5em; right:.5em; width:2.2em; height:2.2em; border-radius:50%; border:0; cursor:pointer;
+  background:#EFE4D2; color:#5A3A1A; font:800 1em/1 system-ui; display:grid; place-items:center; }
+.tdy-iclose:hover{ background:#E4D3B8; }
+.tdy-iclose:focus-visible{ outline:3px solid #7A5CCF; outline-offset:2px; }
+.tdy-ipoint{ margin:0 2.4em 0 0; font-weight:800; font-size:1.15em; color:#7A3E12; }
 .tdy-intro ul{ margin:0; padding-left:1.1em; display:grid; gap:.45em; }
 .tdy-ija{ display:block; font-weight:500; font-size:.9em; opacity:.8; }
 .tdy-istart{ align-self:center; margin-top:auto; }
