@@ -2082,3 +2082,11 @@ Renjith: "It asks What time is it?, the sentence and the clock both show 6, ✔ 
 - World Gateway / Match Cut: each word's museum pictures now go oldest → newest (`yearOf()` +
   sorted `MATCH_SETS` in `data/matchcut.ts`; B.C. dates, "4th–7th century", "late 1400s", "about 1813" all read).
   Tests: `data/matchcutYear.test.ts`.
+
+## Dec 11 2026 — 🕰️ gate reel in time order (for real); Word of the Day letter centred
+- The World Gateway reel showed photos in the order they finished **loading**, not the data order, so the
+  oldest → newest sort did not show. `WelcomeGate.tsx` now keeps the ready list sorted. The last photo of the reel
+  is the first one again on purpose (the reel loops).
+- Word of the Day: a picture with a letter label (south → compass + "S") keeps the letter centred under it.
+- Checked the live Lovable build (Dec 11, 06:30): clay comic panel order p1–p6, p9, p10, p7, p8 and the bubble
+  positions are live; an old tab or the Netlify copy (not redeployed) shows the older comic.

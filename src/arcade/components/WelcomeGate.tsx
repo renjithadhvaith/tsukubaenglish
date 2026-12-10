@@ -191,7 +191,7 @@ export function WelcomeGate({ onEnter }: { onEnter: () => void }) {
     const commit = () => {
       if (live && got.length >= minNeeded) {
         started = true;
-        setReadyFor({ w, list: [...got] });
+        setReadyFor({ w, list: [...got].sort((a, b) => a - b) }); /* oldest → newest, not load order (Dec 11 2026) */
       }
     };
 
@@ -209,7 +209,7 @@ export function WelcomeGate({ onEnter }: { onEnter: () => void }) {
           if (!live) return;
           got.push(k);
           if (started) {
-            setReadyFor(r => (r.w !== w || r.list.includes(k) ? r : { w, list: [...r.list, k] }));
+            setReadyFor(r => (r.w !== w || r.list.includes(k) ? r : { w, list: [...r.list, k].sort((a, b) => a - b) }));
           } else if (got.length === set.items.length) {
             commit();
           }

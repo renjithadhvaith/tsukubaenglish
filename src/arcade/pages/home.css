@@ -92,3 +92,5 @@
 .cc-shelf-h { margin: 0 0 0.6rem; font-size: 1.1rem; }
 .cc-shelf-h span { font-size: 0.8em; opacity: 0.7; margin-left: 0.3em; }
 .cc-shelf-btn { text-align: left; }
+/* Word of the Day: a picture with a letter label (south → compass + S) keeps the letter centred under it (Dec 11 2026) */
+.ua-wod-art .ua-vocab-txt{ display:block; text-align:center; line-height:1; }
