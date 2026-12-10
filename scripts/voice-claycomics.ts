@@ -32,6 +32,8 @@ const READ: [RegExp, string][] = [
   [/「I have」/g, "、アイ ハブ "],
   [/「we have」/g, "、ウィー ハブ "],
   [/OK/g, "オーケー"],
+  [/「I」/g, "アイ "],
+  [/「we」/g, "ウィー "],
   [/10回/g, "じゅっかい"],
 ];
 const reading = (t: string) => READ.reduce((s, [a, b]) => s.replace(a, b), t);

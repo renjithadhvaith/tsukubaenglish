@@ -121,24 +121,6 @@ export const WHOSE_PARK: ClayComic = {
       ],
     },
     {
-      id: "p7",
-      title: "I or we?",
-      alt: "Split scene: alone, Kitsune points at herself while the others frown; then she opens her arms and everyone smiles.",
-      lines: [
-        { who: "kitsune", en: "I have a nice park!", ja: "わたしは すてきな 公園を もってる！", x: 2, y: 29, w: 40, tail: "b", anchor: "b", tx: 20, voice: n },
-        { who: "kitsune", en: "WE have a nice park!", ja: "わたしたちには すてきな 公園が ある！", x: 54, y: 29, w: 42, tail: "b", anchor: "b", tx: 26, voice: n },
-      ],
-    },
-    {
-      id: "p8",
-      title: "Our park",
-      alt: "Sunset. All seven clay friends sit together on one park bench.",
-      lines: [
-        { who: "tsunagi", en: "The park is in space C. Our park is for everyone!", ja: "公園は Cの ところ。わたしたちの 公園は みんなの もの！", x: 30, y: 29, w: 52, tail: "b", anchor: "b", tx: 50, voice: n },
-        { who: "caption", en: "Tip: We have... / Our school is... / The park is...", ja: "みんなの ものは we / our / the で 話そう", x: 3, y: 96, w: 46, tail: "n", anchor: "b", voice: n },
-      ],
-    },
-    {
       id: "p9",
       title: "The question",
       alt: "Professor Hoot points at Kitsune and asks her a question; Kitsune answers proudly, hand on her chest. Usagi and Tsunagi look surprised.",
@@ -156,6 +138,25 @@ export const WHOSE_PARK: ClayComic = {
         { who: "gama", en: "Not a mistake! You heard \"you have\", so you said \"I have\". That's priming!", ja: "まちがい じゃ ないよ！「you have」と 聞いたから「I have」と 答えたんだ。これが プライミング！", x: 2, y: 31, w: 38, tail: "b", anchor: "b", tx: 30, voice: n },
         { who: "tsunagi", en: "Like the \"pizza ten times\" game!", ja: "「ピザって 10回 言って」と 同じだ！", x: 40, y: 33, w: 28, tail: "b", anchor: "b", tx: 21, voice: n },
         { who: "kitsune", en: "So \"I have\" and \"we have\" are both OK!", ja: "「I have」も「we have」も どっちも OK！", x: 66, y: 18, w: 32, tail: "b", anchor: "b", tx: 22, voice: n },
+      ],
+    },
+    {
+      id: "p7",
+      title: "I or we?",
+      alt: "Split scene: alone, Kitsune points at herself while the others frown; then she opens her arms and everyone smiles.",
+      lines: [
+        { who: "kitsune", en: "I have a nice park!", ja: "わたしは すてきな 公園を もってる！", x: 2, y: 29, w: 40, tail: "b", anchor: "b", tx: 20, voice: n },
+        { who: "kitsune", en: "WE have a nice park!", ja: "わたしたちには すてきな 公園が ある！", x: 54, y: 29, w: 42, tail: "b", anchor: "b", tx: 26, voice: n },
+        { who: "caption", en: "Both are OK! \"I\" is just me. \"We\" is all of us.", ja: "どちらも OK！「I」は じぶん だけ、「we」は みんな。", x: 3, y: 96, w: 60, tail: "n", anchor: "b", voice: n },
+      ],
+    },
+    {
+      id: "p8",
+      title: "Our park",
+      alt: "Sunset. All seven clay friends sit together on one park bench.",
+      lines: [
+        { who: "tsunagi", en: "The park is in space C. Our park is for everyone!", ja: "公園は Cの ところ。わたしたちの 公園は みんなの もの！", x: 30, y: 29, w: 52, tail: "b", anchor: "b", tx: 50, voice: n },
+        { who: "caption", en: "Tip: We have... / Our school is... / The park is...", ja: "みんなの ものは we / our / the で 話そう", x: 3, y: 96, w: 46, tail: "n", anchor: "b", voice: n },
       ],
     },
   ],
