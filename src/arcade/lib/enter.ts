@@ -1,6 +1,6 @@
 /* 🚪 Grade and unit entrance (Nov 2026 tactile pass).
    enterGo() changes the page FIRST (the same go() as before, so routes, Back and history never change and nobody waits),
-   then the tapped card's colour blooms from the card to the whole screen and fades away over the new page (≈ 650 ms).
+   then the new page's title settles in (html.ua-entering). The colour bloom (card colour growing to the whole screen) was removed on 10 Dec 2026: it read as ghosting.
    - only opacity and clip-path move: one flat layer, light enough for old classroom tablets (shorter there)
    - skipped on game screens, with 🎛️ Effects off, and with "reduce motion" (then the new page just appears)
    - html.ua-entering is set for 700 ms so the new page's title can settle in once (lib/clay.ts)
@@ -30,8 +30,9 @@ export function enterGo(path: string, color: string, chime?: string) {
     const root = document.documentElement;
     if (root.classList.contains('ua-play') || !juiceOn()) return;
     root.classList.add('ua-entering'); window.clearTimeout(clsT); clsT = window.setTimeout(() => root.classList.remove('ua-entering'), 700);
-    if (reduced() || !rect || rect.width < 8 || rect.height < 8) return;
-    bloom(rect, color);
+    /* 10 Dec 2026: no colour bloom any more. Renjith saw it as "ghosting / colour leaking out of the card" on his phone
+       (a tinted copy of the card growing over the new page). The new page now simply appears, with its title settling in. */
+    void rect; void color; void reduced; void bloom;
   } catch { /* the page has already changed: an effect must never stop navigation */ }
 }
 

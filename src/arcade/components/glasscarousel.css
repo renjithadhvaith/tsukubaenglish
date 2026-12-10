@@ -124,7 +124,14 @@
 .gc-lens .gc-rim{ position:absolute; inset:0; border-radius:inherit; padding:10px; background:linear-gradient(140deg, rgba(255,255,255,.5), rgba(255,255,255,0) 40%, rgba(255,255,255,0) 70%, rgba(255,255,255,.35));
   -webkit-mask:linear-gradient(#000 0 0) content-box exclude, linear-gradient(#000 0 0); mask:linear-gradient(#000 0 0) content-box exclude, linear-gradient(#000 0 0); }
 .gc-lens .gc-spec{ position:absolute; left:14%; top:7px; width:42%; height:16px; border-radius:99px; background:linear-gradient(90deg, rgba(255,255,255,0), rgba(255,255,255,.85), rgba(255,255,255,0)); filter:blur(1.5px); opacity:.7; }
-.gc-isopen .gc-lens{ opacity:0; transform:translateX(-50%) scale(1.06); }
+.gc-isopen .gc-lens{ opacity:0; transition:none; }
+/* 10 Dec 2026, the "ghost" and "colour leak" when a grade is tapped (filmed frame by frame):
+   1. the glass frame used to grow 6 % while it faded (.25 s), so an empty pale card outline hung behind the turning card;
+      now it vanishes at once and never grows.
+   2. the soft coloured lights (.gc-amb) sit behind the middle card. Edge-on in the flip the card hides nothing, so they
+      showed as yellow blotches beside it. They fade out before the turn and come back once the card is closed. */
+.gc-amb{ transition:opacity .3s ease; }
+.gc-isopen .gc-amb, .gc-isflip .gc-amb{ opacity:0; transition:none; }
 
 /* ---------- caption, arrows, dots ---------- */
 .gc-nav{ display:flex; align-items:center; justify-content:center; gap:.8rem; margin-top:.35rem; }

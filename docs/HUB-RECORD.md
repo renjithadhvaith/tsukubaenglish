@@ -2022,3 +2022,8 @@ Renjith: "It asks What time is it?, the sentence and the clock both show 6, ✔ 
 - **App-mode bar**: the space at the top of the page follows the bar's real height every time it changes (ResizeObserver), so a Fit chip ("72%") or bigger TV buttons never cover the Team Quiz scores.
 - Checked and fine: Kakashi, Memory Album and Moonlight Encore load (the audit's timeouts were its browser waiting on blocked Google Fonts; the loader gives up waiting after 15 s). Most "under the top bar" findings were screenshots taken after the page had scrolled; at load every game clears the bar at 390×760, 760×390, 1024×768 and 1280×720. Ibaraki's Tsunagi runs in from the left edge, the audit caught her mid-run.
 - Also fixed three strict type errors from 10 Dec (picZoom.ts, phase10.test.ts).
+
+## Dec 10 2026 — carousel ghosting when a grade is tapped (filmed frame by frame)
+- **Glass frame ghost:** when the middle card flipped, the empty glass frame grew 6 % while fading for 0.25 s, so a pale card outline hung behind the turning card. It now vanishes at once (`.gc-isopen .gc-lens`).
+- **Colour leaking:** the soft coloured lights behind the middle card (`.gc-amb`) showed as yellow blotches once the card turned edge-on. They switch off for the flip and while the card is open (`gc-isflip`), and fade back when it closes.
+- **Colour bloom removed:** opening a grade or unit no longer grows a tinted copy of the card over the new page (`lib/enter.ts`); the page appears and its title settles in. The ✨ Premium chime stays.
