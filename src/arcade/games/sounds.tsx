@@ -577,7 +577,7 @@ export function SoundLab({ ctx }: { ctx: GameCtx }) {
             <div className="u-row"><button className="u-btn u-main" onClick={() => setOpen(open === k ? null : k)}>{open === k ? '✕ Close' : '▶ Open here'}</button><a className="u-btn" href={t.url} target="_blank" rel="noopener noreferrer">New tab ↗</a></div>
           </div>); })}
       </div>
-      {open && <div ref={ref} className="sd-frame"><iframe title={TOOL_LINKS[open].name} src={TOOL_LINKS[open].url} allow="autoplay; microphone" loading="lazy" /><p className="u-small">If it stays blank, use “New tab ↗”.</p></div>}
+      {open && <div ref={ref} className="sd-frame"><iframe title={TOOL_LINKS[open].name} src={TOOL_LINKS[open].url} allow="autoplay; microphone; accelerometer; gyroscope" loading="lazy" /><p className="u-small">If it stays blank, use “New tab ↗”.</p></div>}
       <SlowMoPicker ctx={ctx} />
       {!ctx.tv && <p className="u-small u-center">Tip: on the TV, open one here and use it full screen with the class.</p>}
     </div>

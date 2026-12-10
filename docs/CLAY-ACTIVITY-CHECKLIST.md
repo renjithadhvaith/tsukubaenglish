@@ -64,3 +64,4 @@ Every item the class made must stay visible. In the Ocean Chain, links once cove
 - **Counters go in the corner badge**, never over a character (Banana Shields).
 - **Colours are paint pots / splashes, not round blobs** (a blob looks like the circle shape).
 - **Pictures big enough to see**: question pictures ≈ 4.4 rem or more; tap to enlarge works everywhere (`lib/picZoom.ts`); 🎛️ Knobs → 🖼️ Pictures for Big / Bigger.
+- **Check four screen sizes**: 1280×720, 1024×768, phone 390×760 and phone sideways 760×390. Nothing wider than the screen; pictures at least 40 px; nothing under the top bar at load; grid columns use `minmax(0,1fr)`.

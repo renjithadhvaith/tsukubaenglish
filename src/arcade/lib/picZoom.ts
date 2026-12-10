@@ -30,7 +30,7 @@ html.ua-picz :is(.fz-gpic,.lq-pic,.qr-pic,.sh-big-pic,.sh-med-pic,.th-pic){zoom:
 
 function bgUrl(el: Element | null): string {
   if (!el) return '';
-  const m = /url\(["']?([^"')]+)["']?\)/.exec(getComputedStyle(el).backgroundImage || ''); return m ? m[1] : '';
+  const m = /url\(["']?([^"')]+)["']?\)/.exec(getComputedStyle(el).backgroundImage || ''); return m ? (m[1] ?? '') : '';
 }
 function open(src: Element) {
   // the Hub's pictures are a span with a 3D/clay/drawing background image, an <img>, or a plain emoji
@@ -40,7 +40,7 @@ function open(src: Element) {
   const ov = document.createElement('div'); ov.className = 'pz-ov'; ov.setAttribute('data-no3d', '1'); ov.setAttribute('role', 'dialog'); ov.setAttribute('aria-label', 'Big picture. Tap to go back.');
   const card = document.createElement('div'); card.className = 'pz-card';
   if (url) { const b = document.createElement('img'); b.src = url; b.alt = ''; card.appendChild(b); }
-  else { const t = ((src as HTMLElement).dataset?.uaPic || src.textContent || '').trim(); if (!t) return; const sp = document.createElement('span'); sp.textContent = t; card.appendChild(sp); }
+  else { const t = ((src as HTMLElement).dataset?.['uaPic'] || src.textContent || '').trim(); if (!t) return; const sp = document.createElement('span'); sp.textContent = t; card.appendChild(sp); }
   const tip = document.createElement('div'); tip.className = 'pz-tip'; tip.innerHTML = 'Tap to go back · <span lang="ja">タップでもどる</span>';
   ov.append(card, tip);
   const close = () => { ov.remove(); window.removeEventListener('keydown', esc, true); };

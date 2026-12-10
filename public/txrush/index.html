@@ -791,7 +791,7 @@ function scenery(k, side, z, S, sea) {
   if (river(d)) { if (q < 0.5) truss(side, z, S); return; }
   const off = 8.5 + r() * 26;
   cx.globalAlpha = 1 - fog * 0.85;
-  if (cityK > 0 && r() < cityK) { if (art.house2 && art.city) { if (q < 0.5) { const h = art[r() < 0.6 ? 'house2' : 'house1'], p = P(side * (off + 2), 0, z), w = 9 * p[2], hh = w * h.height / h.width; dusk(S); cx.drawImage(h, p[0] - w / 2, p[1] - hh * 0.97, w, hh); cx.filter = 'none'; } } else if (q < 0.55) building(side * (off + 9), z, r, S); cx.globalAlpha = 1; return; }
+  if (cityK > 0 && r() < cityK) { if (art.house2 && art.city) { if (q < 0.5) { const h = (r() < 0.6 ? art.house2 : art.house1) || art.house2 /* 10 Dec 2026: house1 may still be loading when Depart is pressed at once (audit crash) */, p = P(side * (off + 2), 0, z), w = 9 * p[2], hh = w * h.height / h.width; dusk(S); cx.drawImage(h, p[0] - w / 2, p[1] - hh * 0.97, w, hh); cx.filter = 'none'; } } else if (q < 0.55) building(side * (off + 9), z, r, S); cx.globalAlpha = 1; return; }
   const nearStation = [1, 2].some(i => Math.abs(d - i * SEG) < 70);
   if (q < (nearStation ? 0.55 : 0.22)) { const h = SPR.houses[Math.floor(r() * SPR.houses.length)], p = P(side * off, 0, z), w = 9 * p[2], hh = w * h.height / h.width; if (art.house1) dusk(S); cx.drawImage(h, p[0] - w / 2, p[1] - hh * 0.97, w, hh); cx.filter = 'none'; }
   else if (q < 0.62) { const tr = SPR.trees[Math.floor(r() * SPR.trees.length)], p = P(side * off, 0, z), w = (5 + r() * 3) * p[2], th = w * tr.height / tr.width; if (art.tree1) dusk(S); cx.drawImage(tr, p[0] - w / 2, p[1] - th, w, th); cx.filter = 'none'; }

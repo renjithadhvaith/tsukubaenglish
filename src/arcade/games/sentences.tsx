@@ -1204,7 +1204,7 @@ export function ShellShuffle({ ctx }: { ctx: GameCtx }) {
       <p className="u-center u-q">{phase === 'show' ? `Remember where the ${cards[target]?.w} is!` : phase === 'shuffle' ? 'Watch carefully… 👀' : phase === 'guess' ? `Where is the ${cards[target]?.w}?` : reveal === target ? 'You found it! 🎉' : 'Oh no! Here it is.'}</p>
       <div className="sg-shell" style={{ height: '11rem' }}>
         {cards.map((it, i) => (
-          <button key={i} className={'sg-shellcard' + (phase === 'show' || phase === 'done' && (i === reveal || i === target) ? ' up' : '') + (phase === 'done' && i === target ? ' hit' : '')} style={{ left: `calc(${(pos[i] ?? i) * (100 / cards.length)}% + ${50 / cards.length}% - 3.5rem)`, transition: `left ${ms}ms ease-in-out` }} onClick={() => tap(i)} aria-label={phase === 'show' || phase === 'done' ? it.w : 'Card'}>
+          <button key={i} className={'sg-shellcard' + (phase === 'show' || phase === 'done' && (i === reveal || i === target) ? ' up' : '') + (phase === 'done' && i === target ? ' hit' : '')} style={{ ['--cw' as any]: `min(7rem, calc(${100 / cards.length}% - .5rem))`, width: 'var(--cw)', left: `calc(${(pos[i] ?? i) * (100 / cards.length)}% + ${50 / cards.length}% - var(--cw) / 2)`, transition: `left ${ms}ms ease-in-out` }} onClick={() => tap(i)} aria-label={phase === 'show' || phase === 'done' ? it.w : 'Card'}>
             {phase === 'show' || phase === 'done' && (i === reveal || i === target) ? <><Pic p={it.p} w={it.w} /><span>{it.w}</span></> : '❓'}
           </button>
         ))}
@@ -1263,7 +1263,7 @@ export function MapGame({ ctx }: { ctx: GameCtx }) {
       <div className="u-row"><button className={'u-chip' + (mode === 'listen' ? ' on' : '')} onClick={() => setMode('listen')}>👂 Listen & find</button><button className={'u-chip' + (mode === 'guide' ? ' on' : '')} onClick={() => setMode('guide')}>🗣️ Give directions</button><span className="u-muted">Map {round + 1} / {ROUNDS}</span></div>
       <p className="u-center u-q">{mode === 'listen' ? 'Start at 🧒. Listen to the directions. Where do you arrive?' : <>Partner says the directions to the <b>{layout[guideTarget]?.w}</b>. You press the buttons!</>}</p>
       {mode === 'listen' && <div className="sg-steps">{route.steps.map((s2, k) => <span key={k} className="sg-step">{k + 1}. {s2}</span>)}</div>}
-      <div className="sg-map" style={{ gridTemplateColumns: `repeat(${G},1fr)` }}>
+      <div className="sg-map" style={{ gridTemplateColumns: `repeat(${G},minmax(0,1fr))` }}>
         {Array.from({ length: G * G }, (_, i) => {
           const r = Math.floor(i / G), c = i % G; const here = mode === 'guide' ? me.r === r && me.c === c : start.r === r && start.c === c; const pl = layout[i];
           return <button key={i} className={'sg-mcell' + (pl ? ' place' : '') + (mode === 'guide' && i === guideTarget ? ' goal' : '') + (result && route && mode === 'listen' && i === route.target ? ' ' + 'hit' : '')} onClick={() => tapCell(i)} aria-label={pl ? pl.w : here ? 'You' : 'Road'}>

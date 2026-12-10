@@ -123,6 +123,9 @@ function makeBar() {
     + '<button data-a="tools" aria-label="Teacher tools" title="Tools: words, who answers, team points, how to play">🧰</button>'
     + '<button data-a="full" aria-label="Full screen" title="Full screen (F)">⛶</button>'
     + '<button data-a="home" aria-label="Home" title="Home">🏠</button>';
+  /* 10 Dec 2026 (audit): the bar can grow after it is measured (the Fit chip changes to "72%", a TV/Bubbly look makes its
+     buttons bigger, a title wraps). The page's top space follows every change of its height, so scores never sit under it. */
+  try { if (typeof ResizeObserver !== 'undefined') { const b0 = bar; new ResizeObserver(() => barSpace(b0)).observe(b0); } } catch { /* ignore */ }
   bar.addEventListener('click', e => {
     const b = e.target?.closest?.('button'); if (!b) return; const a = b.getAttribute('data-a');
     if (a === 'exit') exitGame(false);

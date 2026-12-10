@@ -153,7 +153,7 @@ describe('phase 10: Clay Ocean Chain (G6) + Clay Clock Tower Day (G4)', () => {
   });
   it('9 Dec: Ibaraki Flower Park — every sentence has one marked mistake, three seeds, and the fix among them', () => {
     expect(fitsGrade('flowerpark', 5)).toBe(true); expect(fitsGrade('flowerpark', 9)).toBe(true); expect(fitsGrade('flowerpark', 4)).toBe(false);
-    for (const m of [ACT_FIT, GUIDES, EXTRA, SHAPE_ACTS]) expect(m.flowerpark).toBeTruthy();
+    for (const m of [ACT_FIT, GUIDES, EXTRA, SHAPE_ACTS]) expect(m['flowerpark']).toBeTruthy();
     expect(OWN_MUSIC.has('flowerpark')).toBe(true);
     for (const n of [1, 2, 3]) expect(existsSync(pub(`/clayart/howto/flowerpark-${n}.webp`))).toBe(true);
     const fp = readFileSync(pub('/flowerpark/index.html'), 'utf8');
