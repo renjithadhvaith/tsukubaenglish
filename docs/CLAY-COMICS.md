@@ -35,8 +35,16 @@ the image. Leave empty space at the top for speech bubbles.*
 3. If a badge comes out plain, edit that panel with `public/tsunagi/badge.png` as an ingredient
    ("change only the cream badge… pillar with three little figures, ring of letters").
 4. Export p1…p8 as 1376×768 WebP (q≈0.8) and p1-lite… as 960×536 into `public/tsunagi/days/<id>/`.
-5. Add the episode to `CLAY_COMICS` with the bubbles (positions in % of the panel). Lines start as
-   `voice: { kind: "new" }`; `scripts/voice-tsunagi.ts` already collects them for the Colab voice notebook.
+5. Add the episode to `CLAY_COMICS`:
+   - `intro`: the grammar card shown before panel 1 (every comic has one): `point`, `en[]`, `ja[]`, and `jaSay[]`
+     (kana reading for the Japanese voice when a line has English words in it);
+   - bubbles over their speaker: x, y, w in % of the panel, `anchor: "b"` (y = bubble bottom), `tx` = where the tail
+     sits along the bubble (% of its width) so it points at the speaker's head; every line has `ja` (shown with あ).
+6. Voices: `bun scripts/voice-claycomics.ts` → `scripts/colab/voice-batches/claycomics.tsv` + `claycomics-ja.tsv`.
+   Push, then in Colab (Learning_Hub_Voices, renbol2025) set step 6 LINES_URL to the raw GitHub address of
+   `claycomics.tsv`, Run all (Drive: "No thanks" is fine). Japanese: `python3 scripts/voice-onnx/claycomics_ja.py <out>`
+   (Kokoro jf_alpha). Merge both packs into `public/voice/index.json` and run `python3 scripts/voice-trims.py`.
+   Add new kana readings for letters/numbers to `READ` in `scripts/voice-claycomics.ts`.
 
 ## Ideas for the next comics (same cast)
 

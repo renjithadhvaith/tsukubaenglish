@@ -2037,3 +2037,15 @@ Renjith: "It asks What time is it?, the sentence and the clock both show 6, ✔ 
   `public/tsunagi/days/whose-park/`. Find them in Home search ("clay comic", the title, or the grammar).
 - Tsunagi's medallion is baked into these pictures (made with badge.png as reference), so no badge overlay.
 - Voice: lines are `new` (silent until recorded); `scripts/voice-tsunagi.ts` now includes them.
+
+## Dec 10 2026 (night) — 📖 Clay comics: bubbles at the speaker, あ Japanese toggle, 💡 grammar card, voices
+- **Bubbles:** every "Whose Park" bubble now sits over its speaker with the tail pointing at them (new `tx` = tail
+  position in % of the bubble; `anchor: "b"` keeps tall bubbles inside the frame). Two Tsunagis' photo panel is now
+  marked by `photo: true` instead of "any panel called p6".
+- **あ toggle (reader header):** Japanese under the bubbles is off by default and remembered per device (`tdy.ja`).
+  With あ on, 🔊 reads each English bubble and then its Japanese line in the Japanese voice.
+- **💡 Grammar card:** every clay comic starts with a short explanation (English + Japanese, `intro` in
+  `data/clayComics.ts`); 🔊 reads it (English, then Japanese); "Start the comic ▶" opens panel 1; 💡 shows it again.
+- **Voices:** `bun scripts/voice-claycomics.ts` writes `voice-batches/claycomics.tsv` (English, made in Colab with
+  LINES_URL) and `claycomics-ja.tsv` (Japanese, made with `scripts/voice-onnx/claycomics_ja.py`, Kokoro jf_alpha).
+  Packs `claycomics-1d34cac4.mp3`, `claycomics-ja-0bdf49a9.mp3` merged; `voice-trims.py` run.
