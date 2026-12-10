@@ -12,6 +12,8 @@ export type ClayComic = DayEpisode & {
   grammar: string;
   /** extra search words */
   keywords: string;
+  /** the grade page that shows it on its 📖 Clay Comics shelf (and where the search 📍 goes) */
+  grade: string;
 };
 
 const n = { kind: "new" } as const;
@@ -21,6 +23,7 @@ export const WHOSE_PARK: ClayComic = {
   title: "Whose Park Is It Anyway?",
   titleJa: "だれの 公園？",
   grammar: "your / we / the (G5)",
+  grade: "g5",
   keywords: "possessive pronoun your our we the park textbook 所有 代名詞 わたしたち",
   intro: {
     point: "your park / we have / the park",

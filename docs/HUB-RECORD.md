@@ -2074,3 +2074,11 @@ Renjith: "It asks What time is it?, the sentence and the clock both show 6, ✔ 
   have", new caption "Both are OK! 'I' is just me. 'We' is all of us."), p8 (bench at sunset, the ending).
   Panel ids (and voice keys) are unchanged; only the order in `data/clayComics.ts` moved.
 - Voices: caption made in Colab (pack claycomics-491add45, only that pack merged) + Japanese (jf_alpha).
+
+## Dec 11 2026 — 📖 Clay comics get a home; 🕰️ gate pictures in time order
+- Each clay comic now has a `grade`; the grade page shows a "📖 Clay Grammar Comics" shelf under the units
+  ("Whose Park" → Grade 5). The search 📍 chip for a clay comic opens that grade and flashes the shelf
+  (before, it only re-ran the search, so nothing seemed to happen). Search place text: "Grade 5 · Clay Comics · …".
+- World Gateway / Match Cut: each word's museum pictures now go oldest → newest (`yearOf()` +
+  sorted `MATCH_SETS` in `data/matchcut.ts`; B.C. dates, "4th–7th century", "late 1400s", "about 1813" all read).
+  Tests: `data/matchcutYear.test.ts`.

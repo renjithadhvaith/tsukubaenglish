@@ -6,7 +6,7 @@ export type MCItem = { f: string; ar: number; b: [number, number, number, number
 export type MCSet = { w: string; ja: string; e: string; img?: string; items: MCItem[] }; /* img: our own clay picture when the emoji is wrong (🫗 is a glass, not a jug) */
 const I = (f: string, ar: number, b: [number, number, number, number], d: string): MCItem => ({ f, ar, b, d });
 
-export const MATCH_SETS: MCSet[] = [
+const MATCH_SETS_RAW: MCSet[] = [
   { w: 'cat', ja: 'ねこ', e: '🐱', items: [
     I('Cat Statuette intended to contain a mummified cat MET DP244252.jpg', .75, [.257, .186, .619, .707], '332–30 B.C. (Egypt)'),
     I('Cat MET DP-1143-004.jpg', .8, [.232, .236, .688, .657], 'about 1745 (Delft, Netherlands)'),
@@ -239,6 +239,24 @@ export const MATCH_SETS: MCSet[] = [
     I("One Edged Comb MET sf17-193-115s3.jpg", 1.82, [0.052, 0.234, 0.884, 0.438], "600s"),
   ] },
 ];
+/* 🕰️ Dec 11 2026 (Renjith): the pictures of each word show oldest → newest, so the gate and Match Cut walk through
+   time. yearOf() turns a label ("332–30 B.C.", "4th–7th century", "late 1400s", "about 1813") into a year to sort by;
+   a label with no year ("very old!") counts as the oldest. */
+export function yearOf(d: string): number {
+  const bc = /B\.C\./.test(d) ? -1 : 1;
+  const c = d.match(/(\d+)(?:st|nd|rd|th)\b(?:[^,(]*?century)/);
+  if (c) return bc * ((Number(c[1]) - 1) * 100 + 50);
+  const n = d.match(/(\d{2,4})(s?)/);
+  if (!n) return -99999;
+  let y = Number(n[1]);
+  if (n[2]) y += /early/.test(d) ? 10 : /mid/.test(d) ? 50 : /late/.test(d) ? 80 : 0;
+  return bc * y;
+}
+export const MATCH_SETS: MCSet[] = MATCH_SETS_RAW.map((set) => ({
+  ...set,
+  items: set.items.map((it, k) => ({ it, k, y: yearOf(it.d) })).sort((a, b) => a.y - b.y || a.k - b.k).map((x) => x.it),
+}));
+
 /** a 500px copy straight from Wikimedia Commons */
 export const mcUrl = (f: string, w = 500) => 'https://commons.wikimedia.org/wiki/Special:FilePath/' + encodeURIComponent(f.replace(/ /g, '_')) + '?width=' + w;
 export const mcPage = (f: string) => 'https://commons.wikimedia.org/wiki/File:' + encodeURIComponent(f.replace(/ /g, '_'));

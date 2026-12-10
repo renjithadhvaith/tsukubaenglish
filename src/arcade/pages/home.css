@@ -86,3 +86,9 @@
   .ua-pm-sample .pg-pic:nth-child(n+2){ display:none; }
   .ua-pm-tick{ align-self:center; font-size:.68rem; }
 }
+
+/* 📖 Clay Grammar Comics shelf on the grade page (Dec 2026) */
+.cc-shelf { margin: 1.4rem 0 0.5rem; padding: 0.9rem 1rem; border-radius: 18px; background: var(--u-card); border: 1.5px solid var(--u-line); }
+.cc-shelf-h { margin: 0 0 0.6rem; font-size: 1.1rem; }
+.cc-shelf-h span { font-size: 0.8em; opacity: 0.7; margin-left: 0.3em; }
+.cc-shelf-btn { text-align: left; }

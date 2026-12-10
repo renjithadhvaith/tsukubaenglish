@@ -430,7 +430,7 @@ export function buildReachableRegistry(L0: LockSnapshot | null | undefined, pv =
       icon: '📖',
       name: `Clay Comic: ${cc.title}`,
       ja: cc.titleJa,
-      where: `Clay Grammar Comic · ${cc.grammar}`,
+      where: `Grade ${cc.grade.replace(/^g/, '')} · Clay Comics · ${cc.grammar}`,
       action: { kind: 'modal', modal: 'day', episode: cc.id },
       searchBlob: makeBlob('clay comic grammar', cc.title, cc.titleJa, cc.grammar, cc.keywords, 'コミック まんが manga'),
     });
@@ -682,7 +682,10 @@ export function placeOf(entry: RegistryEntry): RegistryPlace | null {
     return null;
   }
   if (a.kind === 'funzone') return a.game ? { kind: 'funzone' } : null;
-  if (entry.id.startsWith('comic:clay:')) return { kind: 'search', query: 'clay comic' };
+  if (entry.id.startsWith('comic:clay:')) {
+    const cc = CLAY_COMICS.find(c => 'comic:clay:' + c.id === entry.id);
+    return cc ? { kind: 'route', route: cc.grade, selector: '.cc-shelf' } : null;
+  }
   if (/^Tsunagi.s House ·/.test(w)) return { kind: 'modal', modal: 'house' };
   if (/Island/.test(w)) return { kind: 'home', selector: '.tsu-cheerbox' };
   return null;
