@@ -55,6 +55,8 @@ export type DayIntro = {
   ja: string[];
   /** what the Japanese voice says for ja[n] when the text has English words in it (kana reading) */
   jaSay?: string[];
+  /** more pages after this one (Dec 2026: "Whose Park" page 2 explains priming); voice keys use part "intro<n>" */
+  more?: DayIntro[];
 };
 export type DayEpisode = { id: string; title: string; titleJa: string; intro?: DayIntro; panels: DayPanel[] };
 /** the voice-pack key of a Japanese line (made with Kokoro jf_alpha; Japanese text has no ASCII key of its own) */

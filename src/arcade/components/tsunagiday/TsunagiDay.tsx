@@ -92,6 +92,11 @@ export default function TsunagiDay({
   const [ja, setJa] = useState(showJa);
   /* the grammar card before panel 1 (clay grammar comics) */
   const [intro, setIntro] = useState(!!episode.intro);
+  /* the grammar card can have more than one page (intro.more) */
+  const pages = episode.intro ? [episode.intro, ...(episode.intro.more ?? [])] : [];
+  const [ip, setIp] = useState(0);
+  const page = pages[Math.min(ip, pages.length - 1)];
+  const part = ip === 0 ? "intro" : "intro" + ip;
   const [, setVoiceTick] = useState(0);
   /* which bubble 🔊 is on right now (−1 = not reading), and the clay talking frame */
   const [saying, setSaying] = useState(-1);
@@ -255,13 +260,13 @@ export default function TsunagiDay({
       return;
     }
     hush();
-    if (intro && episode.intro) {
+    if (intro && page) {
       /* the grammar card: each English line, then its Japanese partner (Japanese voice) */
-      const it = episode.intro;
+      const it = page;
       const seq: string[] = [];
       it.en.forEach((t, k) => {
         seq.push(t);
-        if (it.ja[k]) seq.push(jaKey(episode.id, "intro", k));
+        if (it.ja[k]) seq.push(jaKey(episode.id, part, k));
       });
       let m = 0;
       const next = () => {
@@ -370,6 +375,7 @@ export default function TsunagiDay({
                 className="u-btn tdy-gram"
                 onClick={() => {
                   hush();
+                  setIp(0);
                   setIntro(true);
                 }}
                 aria-label="Show the grammar point again"
@@ -465,7 +471,7 @@ export default function TsunagiDay({
                 )}
               </div>
             ))}
-            {intro && episode.intro && (
+            {intro && page && (
               <div className={"tdy-intro" + (reading ? " is-saying" : "")} role="note" aria-label="Grammar point">
                 <button
                   type="button"
@@ -479,22 +485,38 @@ export default function TsunagiDay({
                 >
                   ✕
                 </button>
-                <p className="tdy-ipoint">💡 {episode.intro.point}</p>
+                <p className="tdy-ipoint">
+                  💡 {page.point}
+                  {pages.length > 1 && <span className="tdy-ipage"> {ip + 1}/{pages.length}</span>}
+                </p>
                 <ul>
-                  {episode.intro.en.map((t, k) => (
+                  {page.en.map((t, k) => (
                     <li key={k}>
                       <span lang="en">{t}</span>
-                      {episode.intro!.ja[k] && (
+                      {page.ja[k] && (
                         <span lang="ja" className="tdy-ija">
-                          {episode.intro!.ja[k]}
+                          {page.ja[k]}
                         </span>
                       )}
                     </li>
                   ))}
                 </ul>
-                <button type="button" className="u-btn u-main tdy-istart" onClick={() => go(0)}>
-                  Start the comic ▶ · はじめる
-                </button>
+                {ip < pages.length - 1 ? (
+                  <button
+                    type="button"
+                    className="u-btn u-main tdy-istart"
+                    onClick={() => {
+                      hush();
+                      setIp(ip + 1);
+                    }}
+                  >
+                    Next ▶ · つぎへ
+                  </button>
+                ) : (
+                  <button type="button" className="u-btn u-main tdy-istart" onClick={() => go(0)}>
+                    Start the comic ▶ · はじめる
+                  </button>
+                )}
               </div>
             )}
           </div>
@@ -625,6 +647,7 @@ export const TDY_CSS = `
 .tdy-iclose:hover{ background:#E4D3B8; }
 .tdy-iclose:focus-visible{ outline:3px solid #7A5CCF; outline-offset:2px; }
 .tdy-ipoint{ margin:0 2.4em 0 0; font-weight:800; font-size:1.15em; color:#7A3E12; }
+.tdy-ipage{ font-size:.75em; opacity:.6; }
 .tdy-intro ul{ margin:0; padding-left:1.1em; display:grid; gap:.45em; }
 .tdy-ija{ display:block; font-weight:500; font-size:.9em; opacity:.8; }
 .tdy-istart{ align-self:center; margin-top:auto; }

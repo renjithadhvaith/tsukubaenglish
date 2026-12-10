@@ -39,6 +39,30 @@ export const WHOSE_PARK: ClayComic = {
       "ひとりでも、町 みんなの 代わりに、ウィー と 言えます。",
       "みんなの ものには、ウィー、アワー、ザ を 使います。",
     ],
+    /* page 2 (Dec 11 2026): Renjith's "The Question That Shapes the Answer" — linguistic priming, made easy for ES */
+    more: [
+      {
+        point: "Why did Kitsune say \"I have\"?",
+        en: [
+          "The question changes the answer! You hear \"What do YOU have?\" and your mouth wants to say \"I have...\". This is called priming.",
+          "Funny test: say \"silk\" five times. Now, what do cows drink? Did you say \"milk\"? Cows drink water!",
+          "Kids in Japan play the same trick: say \"pizza\" ten times, then point at your elbow. \"What is this?\" \"Hiza!\"",
+          "So \"I have a nice park.\" is OK too. Before we fix an answer, let's look at the question!",
+        ],
+        ja: [
+          "質問が 答えを 変えます！「What do YOU have?」と 聞かれると、つい「I have...」と 言いたく なります。これを「プライミング」と いいます。",
+          "おもしろ テスト：「silk（シルク）」と 5回 言って。牛が 飲むのは なに？「milk」と 言った？ 牛が 飲むのは 水だよ！",
+          "「ピザって 10回 言って」と 同じ しくみ です。ひじを 指して「ここは？」と 聞くと、つい「ひざ！」と 言っちゃう。",
+          "だから「I have a nice park.」も まちがい では ありません。答えを 直す 前に、質問を 見て みよう！",
+        ],
+        jaSay: [
+          "質問が 答えを 変えます！ ワット ドゥー ユー ハブ と 聞かれると、つい アイ ハブ と 言いたく なります。これを プライミング と いいます。",
+          "おもしろ テスト。シルク と ごかい 言って。牛が 飲むのは なに？ ミルク と 言った？ 牛が 飲むのは 水だよ！",
+          "ピザって じゅっかい 言って と 同じ しくみ です。ひじを 指して、ここは？ と 聞くと、つい ひざ！ と 言っちゃう。",
+          "だから、アイ ハブ ア ナイス パーク も、まちがい では ありません。答えを 直す 前に、質問を 見て みよう！",
+        ],
+      },
+    ],
   },
   panels: [
     {
@@ -112,6 +136,26 @@ export const WHOSE_PARK: ClayComic = {
       lines: [
         { who: "tsunagi", en: "The park is in space C. Our park is for everyone!", ja: "公園は Cの ところ。わたしたちの 公園は みんなの もの！", x: 30, y: 29, w: 52, tail: "b", anchor: "b", tx: 50, voice: n },
         { who: "caption", en: "Tip: We have... / Our school is... / The park is...", ja: "みんなの ものは we / our / the で 話そう", x: 3, y: 96, w: 46, tail: "n", anchor: "b", voice: n },
+      ],
+    },
+    {
+      id: "p9",
+      title: "The question",
+      alt: "Professor Hoot points at Kitsune and asks her a question; Kitsune answers proudly, hand on her chest. Usagi and Tsunagi look surprised.",
+      lines: [
+        { who: "hoot", en: "Kitsune, what do you have in your town?", ja: "キツネ、きみの 町には 何が ある？", x: 22, y: 37, w: 40, tail: "b", anchor: "b", tx: 45, voice: n },
+        { who: "kitsune", en: "I have a nice park!", ja: "わたしには すてきな 公園が あるよ！", x: 60, y: 22, w: 36, tail: "b", anchor: "b", tx: 19, voice: n },
+        { who: "usagi", en: "I?!", ja: "「わたし」？！", x: 2, y: 33, w: 13, tail: "b", anchor: "b", tx: 50, voice: n },
+      ],
+    },
+    {
+      id: "p10",
+      title: "Priming!",
+      alt: "Gama-chan explains from his stack of books; Tsunagi giggles, Kitsune grins and Usagi laughs.",
+      lines: [
+        { who: "gama", en: "Not a mistake! You heard \"you have\", so you said \"I have\". That's priming!", ja: "まちがい じゃ ないよ！「you have」と 聞いたから「I have」と 答えたんだ。これが プライミング！", x: 2, y: 31, w: 38, tail: "b", anchor: "b", tx: 30, voice: n },
+        { who: "tsunagi", en: "Like the \"pizza ten times\" game!", ja: "「ピザって 10回 言って」と 同じだ！", x: 40, y: 33, w: 28, tail: "b", anchor: "b", tx: 21, voice: n },
+        { who: "kitsune", en: "So \"I have\" and \"we have\" are both OK!", ja: "「I have」も「we have」も どっちも OK！", x: 66, y: 18, w: 32, tail: "b", anchor: "b", tx: 22, voice: n },
       ],
     },
   ],

@@ -28,6 +28,11 @@ const READ: [RegExp, string][] = [
   [/we \/ our \/ the/g, "ウィー、アワー、ザ"],
   [/100円/g, "ひゃくえん"],
   [/1ぴき/g, "いっぴき"],
+  [/「you have」/g, "、ユー ハブ "],
+  [/「I have」/g, "、アイ ハブ "],
+  [/「we have」/g, "、ウィー ハブ "],
+  [/OK/g, "オーケー"],
+  [/10回/g, "じゅっかい"],
 ];
 const reading = (t: string) => READ.reduce((s, [a, b]) => s.replace(a, b), t);
 const addJa = (key: string, t: string, say = reading(t)) => {
@@ -37,8 +42,11 @@ const addJa = (key: string, t: string, say = reading(t)) => {
   ja.push([k, "claycomics-ja", t, say].join("\t"));
 };
 for (const c of CLAY_COMICS) {
-  c.intro?.en.forEach(addEn);
-  c.intro?.ja.forEach((t, n) => addJa(jaKey(c.id, "intro", n), t, c.intro?.jaSay?.[n] ?? t));
+  const pages = c.intro ? [c.intro, ...(c.intro.more ?? [])] : [];
+  pages.forEach((pg, i) => {
+    pg.en.forEach(addEn);
+    pg.ja.forEach((t, n) => addJa(jaKey(c.id, i === 0 ? "intro" : "intro" + i, n), t, pg.jaSay?.[n] ?? t));
+  });
   for (const p of c.panels)
     p.lines.forEach((l, n) => {
       addEn(l.en);
