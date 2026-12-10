@@ -2049,3 +2049,13 @@ Renjith: "It asks What time is it?, the sentence and the clock both show 6, ✔ 
 - **Voices:** `bun scripts/voice-claycomics.ts` writes `voice-batches/claycomics.tsv` (English, made in Colab with
   LINES_URL) and `claycomics-ja.tsv` (Japanese, made with `scripts/voice-onnx/claycomics_ja.py`, Kokoro jf_alpha).
   Packs `claycomics-1d34cac4.mp3`, `claycomics-ja-0bdf49a9.mp3` merged; `voice-trims.py` run.
+
+## Dec 11 2026 — 📖 "Whose Park": ✕ on the 💡 card, priming page and panels 9–10
+- ✕ closes the 💡 grammar card (back to the panel you were on).
+- The 💡 card can have more pages (`intro.more`, "Next ▶ · つぎへ"). Page 2 of "Whose Park" explains Renjith's
+  "The Question That Shapes the Answer" (priming) for ES: say "silk" five times → cows drink "milk"?, and the
+  ピザって10回言って game (ひじ → "ひざ!"); so "I have a nice park." is OK too — check the question first.
+- Panels 9–10 (Google Flow, same cast refs + badge): Hoot asks Kitsune "What do you have in your town?" → "I have a
+  nice park!"; Gama-chan: "You heard 'you have', so you said 'I have'. That's priming!"
+- Voices: 9 English (Colab, pack claycomics-5b88dd65) + 10 Japanese (jf_alpha, new keys "ja whose-park intro1 n",
+  p9/p10); readings for 「you have」「I have」「we have」 OK, 10回 added to READ in scripts/voice-claycomics.ts.
