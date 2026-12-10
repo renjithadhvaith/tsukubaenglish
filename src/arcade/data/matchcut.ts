@@ -24,7 +24,6 @@ const MATCH_SETS_RAW: MCSet[] = [
     I('Lady with dog MET DP-300-081.jpg', .8, [.152, .321, .589, .5], 'about 1755 (Germany)'),
     I('Limestone dog MET DP263917.jpg', .94, [.252, .107, .588, .893], '4th–3rd century B.C. (Cyprus)'),
     I('Bronze statuette of a dog MET DP20789.jpg', 1, [.029, .179, .907, .543], '2nd–3rd century A.D. (Rome)'),
-    I('Mechanical Dog MET DP228714.jpg', 1.33, [.186, 0, .757, .81], 'about 1390 (a toy!)'),
   ] },
   { w: 'horse', ja: 'うま', e: '🐴', items: [
     I('Terracotta horse and rider MET DP364758.jpg', .98, [.131, .1, .679, .793], '750–600 B.C. (Cyprus)'),
@@ -36,7 +35,6 @@ const MATCH_SETS_RAW: MCSet[] = [
   ] },
   { w: 'lion', ja: 'ライオン', e: '🦁', items: [
     I('Aquamanile in the Form of a Lion MET DP122596.jpg', 1, [.086, .2, .764, .721], 'about 1200 (a water jug!)'),
-    I('Aquamanile in the Form of a Lion MET DP122597.jpg', 1, [.193, .164, .671, .714], 'about 1200 (a water jug!)'),
     I('Aquamanile in the Form of a Lion MET DP117252.jpg', 1, [.079, 0, .757, .907], 'about 1400 (a water jug!)'),
     I('Lion Cub MET DT8837.jpg', 1.25, [.1, .196, .779, .804], 'about 3100 B.C.'),
     I('Lion MET 133428.jpg', 1.23, [.071, .044, .871, .921], 'early 1600s'),
@@ -84,26 +82,25 @@ const MATCH_SETS_RAW: MCSet[] = [
     I('Hat MET DT1709.jpg', 1.25, [.093, 0, .907, .911], '1720–50'),
   ] },
   { w: 'frog', ja: 'かえる', e: '🐸', items: [
+    I("Frog on a lotus pad, perhaps a weight MET 1970.197 rp.jpg", 1.309, [0.096, 0.251, 0.763, 0.574], "about 1550–1295 B.C. (Egypt)"),
+    I("Frog Amulet MET 10.130.1928 lp.jpg", 1.285, [0.088, 0.15, 0.788, 0.668], "664–380 B.C. (Egypt)"),
+    I("Jasper amulet in the form of a frog MET DP121804.jpg", 0.75, [0.129, 0.356, 0.742, 0.519], "664–30 B.C."),
     I("Frog Seal Amulet with an Ankh Hieroglyph on the Base MET 11.215.35 top.jpg", 0.92, [0.296, 0.258, 0.456, 0.531], "about 1390 B.C. (Egypt)"),
-    I("Frog Seal Amulet with a City Hieroglyph (?) on the Base MET 11.215.36 top.jpg", 0.98, [0.296, 0.283, 0.404, 0.504], "about 1390 B.C. (Egypt)"),
-    I("Frog Seal Amulet with a City Hieroglyph (?) on the Base MET 11.215.36 bottom.jpg", 0.92, [0.244, 0.011, 0.48, 0.788], "about 1390 B.C. (Egypt)"),
     I("Frog Amulet MET 04.2.378.jpg", 1.04, [0.16, 0.191, 0.612, 0.689], "664–332 B.C. (Egypt)"),
-    I("Frog Amulet MET 04.2.378 front.jpg", 0.8, [0.164, 0.148, 0.688, 0.698], "664–332 B.C. (Egypt)"),
-    I("Frog Amulet MET 04.2.378 rp.jpg", 0.97, [0.14, 0.159, 0.724, 0.709], "664–332 B.C. (Egypt)"),
-    I("Frog Amulet MET 04.2.378 lp.jpg", 1.08, [0.136, 0.108, 0.7, 0.732], "664–332 B.C. (Egypt)"),
   ] },
   { w: 'rooster', ja: 'にわとり', e: '🐓', items: [
+    I("Figure of a Rooster MET 140873.jpg", 0.914, [0.042, 0.167, 0.8, 0.833], "1830–70 (USA)"),
+    I("Parrot and rooster in a group MET DP-247-021.jpg", 0.8, [0.225, 0.287, 0.55, 0.593], "about 1755 (England)"),
+    I("Terracotta askos (flask) in the form of a rooster MET DP252108.jpg", 1.333, [0.113, 0.133, 0.654, 0.722], "4th century B.C. (a flask!)"),
     I("Bronze statuette of a rooster MET DP20065.jpg", 1.12, [0.188, 0.219, 0.548, 0.487], "6th century B.C."),
     I("Aquamanile in the Form of a Rooster MET LC 1989 292 s05.jpg", 0.65, [0, 0.07, 0.724, 0.886], "1200s (a water jug!)"),
-    I("Aquamanile in the Form of a Rooster MET LC 1989 292 s04.jpg", 0.66, [0, 0.058, 0.732, 0.91], "1200s (a water jug!)"),
-    I("Aquamanile in the Form of a Rooster MET LC 1989 292 s03.jpg", 1, [0, 0.044, 0.86, 0.916], "1200s (a water jug!)"),
   ] },
   { w: 'clock', ja: 'とけい', e: '🕰️', items: [
+    I("Musical Clock with Spinet and Organ MET MI20.jpg", 0.778, [0.125, 0.129, 0.817, 0.812], "about 1625 (a music clock!)"),
+    I("Mirror clock MET DP340913.jpg", 0.765, [0.142, 0.057, 0.729, 0.943], "about 1565–70 (Germany)"),
     I("Tall Clock MET 203570.jpg", 0.81, [0.052, 0, 0.944, 0.997], "1810–15"),
     I("Clock with pedestal MET DP214851.jpg", 0.8, [0.116, 0, 0.756, 0.997], "about 1690"),
     I("Longcase clock with calendar MET DP346432.jpg", 0.55, [0, 0, 0.996, 0.998], "about 1680"),
-    I("Longcase clock with calendar MET DP350526.jpg", 0.79, [0, 0.126, 0.996, 0.871], "about 1680"),
-    I("Longcase clock with calendar MET DP350527.jpg", 0.88, [0, 0, 0.996, 0.996], "about 1680"),
   ] },
   { w: 'chair', ja: 'いす', e: '🪑', items: [
     I("Side chair MET 83745.jpg", 0.77, [0.04, 0.012, 0.88, 0.972], "1760–90"),
@@ -113,35 +110,32 @@ const MATCH_SETS_RAW: MCSet[] = [
     I("Side Chair MET 212835.jpg", 0.83, [0.044, 0.046, 0.88, 0.95], "about 1849"),
   ] },
   { w: 'bowl', ja: 'おわん', e: '🥣', items: [
+    I("Mazer Bowl MET tem1112519s2.jpg", 1.587, [0.092, 0.199, 0.779, 0.735], "early 1900s (a copy of a 1450 bowl)"),
     I("Bowl MET cop0394s1.jpg", 1.34, [0.06, 0.294, 0.688, 0.503], "4th–7th century"),
     I("Footed Bowl MET sf17-191-353s3.jpg", 0.96, [0, 0.112, 0.892, 0.885], "about 400 A.D."),
     I("Drinking Bowl MET sf27-185-214s1.jpg", 1.39, [0.092, 0.094, 0.784, 0.833], "1400s"),
     I("Footed Bowl with Eagle Emblem MET 91.1.1538(2).jpg", 1.05, [0, 0.033, 0.96, 0.921], "mid-1200s"),
-    I("Footed Bowl with Eagle Emblem MET 91.1.1538(3).jpg", 1, [0.036, 0.004, 0.952, 0.948], "mid-1200s"),
   ] },
   { w: 'vase', ja: 'かびん', e: '🏺', items: [
+    I("Aladdin Vase MET DP229752.jpg", 0.75, [0.225, 0.181, 0.608, 0.716], "1880–83 (USA)"),
+    I("Aquamarine Water Lily Vase MET DP133530.jpg", 0.901, [0.25, 0.154, 0.75, 0.782], "about 1913 (USA)"),
+    I("Vase with cover (Vase Paris enfants) MET DP102626.jpg", 1, [0.221, 0.096, 0.479, 0.867], "about 1778 (France)"),
     I("Elephant-head vase (vase à tête d'éléphant) MET 210716.jpg", 0.71, [0, 0.074, 0.956, 0.923], "1758–62 (France)"),
     I("Vase Pendant MET sf10-130-995s02.jpg", 0.67, [0.232, 0.16, 0.604, 0.643], "4th–5th century"),
-    I("Pendant, vase MET sf10-130-996s02.jpg", 0.67, [0.32, 0.171, 0.488, 0.616], "4th–5th century"),
-    I("Pendant, vase MET sf10-130-996s01.jpg", 0.67, [0.252, 0.125, 0.588, 0.619], "4th–5th century"),
   ] },
   { w: 'box', ja: 'はこ', e: '📦', items: [
+    I("Writing box MET DT278288.jpg", 1.25, [0.125, 0.24, 0.875, 0.698], "about 1715–20 (Germany)"),
     I("Box MET sf41-100-178s2.jpg", 1.18, [0.06, 0.104, 0.936, 0.835], "1500s"),
-    I("Box MET sf41-100-178s4.jpg", 0.78, [0.032, 0.025, 0.916, 0.953], "1500s"),
     I("Box MET sf47-150-2s1.jpg", 1.21, [0.024, 0.048, 0.972, 0.918], "1400s"),
     I("Box MET sf13-55s4.jpg", 1.26, [0, 0.081, 0.936, 0.859], "late 1400s"),
-    I("Box MET sf13-55s2.jpg", 1.26, [0, 0.081, 0.936, 0.848], "late 1400s"),
-    I("Box MET sf13-55s1.jpg", 1.74, [0, 0.083, 0.968, 0.806], "late 1400s"),
     I("Box MET sf50-53-2abs1.jpg", 0.62, [0, 0.06, 0.988, 0.918], "1400s"),
   ] },
   { w: 'spoon', ja: 'スプーン', e: '🥄', items: [
+    I("Cosmetic spoon MET 51.172.3 EGDP017657.jpg", 0.667, [0.388, 0.122, 0.2, 0.786], "about 1550–1295 B.C. (Egypt)"),
     I("Coffee spoon (?) or egg spoon (?) MET 17798.jpg", 2.36, [0.068, 0.311, 0.868, 0.679], "1887"),
     I("Spoon MET sf14-1-467s2.jpg", 0.47, [0.06, 0.028, 0.668, 0.951], "580–640"),
-    I("Spoon MET sf14-1-468s2.jpg", 0.44, [0.008, 0.028, 0.732, 0.945], "580–640"),
     I("Spoon with Christian Inscription MET LC 47 100 39 s01.jpg", 1.45, [0.06, 0.076, 0.892, 0.901], "4th–5th century"),
     I("Spoon MET sf13-42-1as4.jpg", 0.35, [0.244, 0.03, 0.532, 0.943], "5th–6th century"),
-    I("Spoon MET sf13-42-1bs2.jpg", 0.43, [0, 0.029, 0.996, 0.915], "5th–6th century"),
-    I("Spoon MET sf13-42-1bs1.jpg", 0.4, [0.116, 0, 0.684, 0.97], "5th–6th century"),
   ] },
   { w: 'fan', ja: 'せんす', e: '🪭', items: [
     I("Brisé fan MET 1983.281.1 F.jpg", 1.39, [0.064, 0.089, 0.852, 0.856], "1825–50"),
@@ -159,46 +153,51 @@ const MATCH_SETS_RAW: MCSet[] = [
     I("Finger Ring MET sf17-191-97s1.jpg", 1, [0.152, 0.108, 0.8, 0.755], "600s"),
   ] },
   { w: 'lamp', ja: 'ランプ', e: '🪔', items: [
+    I("The Rothschild Lamp MET DP217106.jpg", 1.333, [0.242, 0.156, 0.529, 0.756], "about 1510–20 (Italy)"),
+    I("Mosque Lamp for the Mausoleum of Amir Aydakin al-'Ala'i al-Bunduqdar MET 17.190.985.jpg", 0.792, [0.154, 0.182, 0.683, 0.719], "soon after 1285 (a glass lamp)"),
+    I("\"Lotus, Pagoda\" lamp MET DP257690.jpg", 1.333, [0.058, 0.106, 0.888, 0.856], "about 1900–15 (USA)"),
     I("Oil Lamp MET cop0427s1.jpg", 1.34, [0, 0.203, 0.736, 0.701], "4th–7th century (an oil lamp)"),
-    I("Oil Lamp MET cop0427s2.jpg", 1.34, [0.028, 0.064, 0.704, 0.829], "4th–7th century (an oil lamp)"),
     I("Fragment of an Oil Lamp MET cop0428s1.jpg", 1.34, [0, 0.182, 0.764, 0.636], "4th–7th century (an oil lamp)"),
-    I("Oil Lamp MET cop0427s4.jpg", 1.34, [0, 0.235, 0.712, 0.626], "4th–7th century (an oil lamp)"),
-    I("Fragment of an Oil Lamp MET cop0428s3.jpg", 1.34, [0.016, 0.193, 0.736, 0.668], "4th–7th century (an oil lamp)"),
   ] },
   { w: 'bottle', ja: 'びん', e: '🍾', items: [
+    I("Enameled and Gilded Bottle MET ISL157.jpg", 0.789, [0.154, 0.099, 0.708, 0.799], "late 1200s"),
+    I("Octagonal Bottle MET sf29-100-74s4.jpg", 0.928, [0.092, 0.104, 0.817, 0.822], "500–629"),
     I("Figured bottle MET 8138.jpg", 0.78, [0.212, 0.273, 0.568, 0.444], "about 1854"),
     I("Bottle Fragment MET cop0768s1.jpg", 0.75, [0.08, 0, 0.892, 0.934], "300s"),
-    I("Bottle Fragment MET cop0768s2.jpg", 0.75, [0.068, 0.006, 0.84, 0.934], "300s"),
     I("Bottle MET sf59-22-3s1.jpg", 0.66, [0, 0.072, 0.928, 0.894], "400s"),
-    I("Bottle MET sf59-22-3s3.jpg", 0.66, [0, 0.053, 0.864, 0.915], "400s"),
   ] },
   { w: 'mirror', ja: 'かがみ', e: '🪞', items: [
+    I("Mirror Case MET sf41-100-160s1.jpg", 1.014, [0.013, 0.008, 0.971, 0.975], "1350–75 (France)"),
+    I("Dressing table mirror MET DP109211.jpg", 0.996, [0.1, 0.095, 0.8, 0.846], "about 1700 (France)"),
     I("Mirror MET DP105758.jpg", 0.77, [0, 0, 0.996, 0.997], "about 1685"),
     I("Mirror MET DP105726.jpg", 0.72, [0, 0, 0.996, 0.997], "about 1710"),
     I("Mirror with Handle MET sf47-100-35s1.jpg", 0.97, [0.032, 0.047, 0.924, 0.907], "500–700"),
-    I("Mirror with Handle MET sf47-100-35s2.jpg", 1.02, [0.012, 0.049, 0.948, 0.943], "500–700"),
   ] },
   { w: 'fish', ja: 'さかな', e: '🐟', items: [
+    I("Glass flask in the form of a fish MET DP106995.jpg", 1, [0.092, 0.408, 0.758, 0.304], "3rd century A.D. (Rome)"),
+    I("Lepidotus fish MET 10.130.1347 EGDP014646.jpg", 1.25, [0.138, 0.177, 0.733, 0.688], "664–30 B.C. (Egypt)"),
     I("Flying-Fish Pendant MET 1991.419.26two.jpg", 1.21, [0.064, 0.019, 0.828, 0.976], "900s–1400s"),
     I("Fish MET cop0642s2.jpg", 1.84, [0, 0.081, 0.976, 0.772], "4th–7th century"),
     I("Fish MET sf25-10-20-354s1.jpg", 1.68, [0.096, 0.228, 0.796, 0.557], "4th–7th century"),
-    I("Fish MET cop0642s1.jpg", 1.91, [0.012, 0.061, 0.956, 0.802], "4th–7th century"),
   ] },
   { w: 'duck', ja: 'アヒル', e: '🦆', items: [
+    I("Terracotta vase in the form of a duck MET DT4881.jpg", 1.25, [0.154, 0.182, 0.846, 0.667], "mid-6th century B.C. (Greece)"),
+    I("Duck MET DT210550.jpg", 1.25, [0.15, 0.146, 0.85, 0.771], "2nd century B.C.–A.D. 3rd century (Mexico)"),
+    I("\"Tell el-Yahudiya\" Vase in the Shape of a Duck MET 23.3.40 left.jpg", 0.75, [0.179, 0.106, 0.771, 0.794], "about 1700 B.C. (Egypt)"),
     I("Duck MET sf25-10-20-358s1.jpg", 1.46, [0.152, 0.211, 0.696, 0.55], "4th–7th century"),
     I("Duck MET cop0646s2.jpg", 1.62, [0, 0.104, 0.944, 0.766], "4th–7th century"),
-    I("Duck MET sf25-10-20-358s2.jpg", 1.49, [0.168, 0.232, 0.704, 0.542], "4th–7th century"),
-    I("Duck MET sf25-10-20-358s3.jpg", 1.57, [0.136, 0.252, 0.724, 0.491], "4th–7th century"),
   ] },
   { w: 'turtle', ja: 'かめ', e: '🐢', items: [
+    I("Turtle Vessel MET 2007.345.5 b.jpeg", 1.208, [0.063, 0.07, 0.888, 0.894], "200 B.C.–A.D. 300 (Mexico)"),
+    I("Palette with antelope heads and a turtle MET DP244970.jpg", 0.749, [0.088, 0.178, 0.821, 0.611], "about 3650–3500 B.C. (Egypt)"),
     I("東漢 （左）龜鈕銅印-Seal with Knob in the Shape of a Turtle MET 1994 605 13 L35694.jpg", 1.39, [0.144, 0.133, 0.764, 0.75], "1st–2nd century (China)"),
     I("Turtle-shaped box (one of a pair) MET 183966.jpg", 2.27, [0, 0.182, 0.996, 0.809], "1725–27 (a box!)"),
     I("Turtle Pendant MET DT303222.jpg", 1.25, [0, 0, 0.996, 0.995], "1000s–1500s"),
-    I("Turtle Pendant MET DT303224.jpg", 1.25, [0, 0, 0.996, 0.995], "1000s–1500s"),
   ] },
   { w: 'mask', ja: 'おめん', e: '🎭', items: [
+    I("Queen Mother Pendant Mask- Iyoba MET DP231460.jpg", 0.742, [0.096, 0.139, 0.646, 0.799], "1500s (Benin)"),
+    I("Terracotta comic mask MET DP101365.jpg", 1, [0.008, 0.158, 0.983, 0.833], "late 4th–early 3rd century B.C. (Cyprus)"),
     I("Mask MET DT785.jpg", 0.8, [0, 0, 0.996, 0.997], "1745 (Japan)"),
-    I("Mask MET DT305402.jpg", 0.73, [0.124, 0.07, 0.688, 0.927], "1745 (Japan)"),
     I("Mummy Mask MET 19.2.6 04.jpg", 0.71, [0.1, 0.029, 0.832, 0.903], "A.D. 60–70 (Egypt)"),
     I("Mummy Mask MET EG71.jpg", 0.71, [0.204, 0.107, 0.612, 0.805], "A.D. 60–70 (Egypt)"),
   ] },
@@ -211,31 +210,31 @@ const MATCH_SETS_RAW: MCSet[] = [
     I("Jug MET Cop0169s2.jpg", 0.85, [0, 0.072, 0.876, 0.887], "4th–7th century"),
   ] },
   { w: 'cow', ja: 'うし', e: '🐄', items: [
+    I("Amulet of a cow? MET 98-4-55.jpeg", 1.475, [0.113, 0.104, 0.813, 0.804], "306–30 B.C. (Egypt)"),
     I("Recumbant cow MET 230849.jpg", 1.28, [0.068, 0.092, 0.928, 0.892], "1849–52"),
     I("Cow MET 150877.jpg", 1.23, [0, 0, 0.94, 0.995], "about 1750"),
     I("Two-headed cow figure MET vs51 125 8.jpg", 1.25, [0.064, 0.305, 0.792, 0.66], "very old! (two heads!)"),
     I("Votive cow plaque MET 23.3.101 EGDP013623.jpg", 1.25, [0.22, 0.13, 0.6, 0.72], "about 1479 B.C. (Egypt)"),
-    I("Votive cow plaque MET 23.3.101 EGDP013624.jpg", 1.25, [0.208, 0.155, 0.596, 0.72], "about 1479 B.C. (Egypt)"),
   ] },
   { w: 'candlestick', ja: 'ろうそく立て', e: '🕯️', items: [
+    I("Pricket Candlestick MET sf41-100-130s5.jpg", 0.726, [0.108, 0.06, 0.775, 0.906], "about 1300"),
     I("Chamber candlestick MET 146456.jpg", 1.47, [0.028, 0.041, 0.9, 0.847], "1740–41"),
     I("Pricket Candlestick with a Naked Youth Fighting a Dragon MET 131106.jpg", 0.76, [0.088, 0.042, 0.808, 0.927], "about 1140"),
     I("Candlestick MET sf41-100-179s1.jpg", 0.75, [0, 0.096, 0.908, 0.829], "1400s"),
     I("Candlestick, Pricket MET sf41-190-120d1.jpg", 0.75, [0, 0, 0.996, 0.868], "1400s"),
-    I("Candlestick, Pricket MET sf41-190-121d1.jpg", 0.75, [0, 0, 0.996, 0.844], "1400s"),
   ] },
   { w: 'helmet', ja: 'かぶと', e: '⛑️', items: [
+    I("Spider Helmet MET DP22330.jpg", 1.071, [0.113, 0.054, 0.796, 0.866], "about 1650–1700"),
+    I("Helmet MET 16.78 012mar2015.jpg", 0.714, [0.125, 0.092, 0.754, 0.815], "1600s–1700s (Korea)"),
     I("Helmet MET DP153237.jpg", 0.81, [0.164, 0.111, 0.636, 0.886], "about 1515"),
     I("Prototype for Helmet Model No. 2 MET DP701188.jpg", 1.32, [0.148, 0.084, 0.708, 0.911], "1917"),
     I("Helmet with Talismanic Inscriptions MET wb-91.1.179c.jpeg", 0.69, [0, 0, 0.996, 0.997], "1700s"),
-    I("Helmet with Talismanic Inscriptions MET wb-91.1.179d.jpeg", 0.37, [0, 0.013, 0.996, 0.985], "1700s"),
-    I("Helmet with Talismanic Inscriptions MET wb-91.1.179f.jpeg", 0.35, [0, 0.01, 0.948, 0.989], "1700s"),
   ] },
   { w: 'comb', ja: 'くし', e: '🪮', items: [
+    I("Liturgical Comb MET cdi55-29-3d1.jpg", 1.25, [0.038, 0.026, 0.921, 0.906], "1100s–1200s (France)"),
     I("Woman's Comb MET DP156569.jpg", 1.34, [0.148, 0.176, 0.712, 0.652], "1400s–1500s"),
     I("Comb MET sf31-8-39s1.jpg", 1.09, [0.048, 0.039, 0.948, 0.917], "300s"),
     I("Double-Sided Comb MET sf17-191-258s2.jpg", 1.5, [0.032, 0.096, 0.904, 0.808], "600s"),
-    I("Double-Sided Comb MET sf17-191-258s3.jpg", 1.49, [0.06, 0.095, 0.896, 0.804], "600s"),
     I("One Edged Comb MET sf17-193-115s3.jpg", 1.82, [0.052, 0.234, 0.884, 0.438], "600s"),
   ] },
 ];
@@ -252,9 +251,9 @@ export function yearOf(d: string): number {
   if (n[2]) y += /early/.test(d) ? 10 : /mid/.test(d) ? 50 : /late/.test(d) ? 80 : 0;
   return bc * y;
 }
-/* 🔁 Dec 11 2026 (Renjith): no object twice. Some words had several museum photos of ONE object (other angles:
-   "…s1/s2/s4", "(2)/(3)") or of a matching pair ("sf41-190-120d1" / "…121d1", same title and date). Only the first
-   photo of each object is kept. */
+/* 🔁 Dec 11 2026 (Renjith): no object twice. The list itself was cleaned by eye (other angles of one object and
+   matching pairs were replaced with new MET objects from Commons); this check is a safety net for future additions:
+   the same museum number with another view suffix ("…s1/s2", "(2)/(3)", "d1") counts as the same object. */
 const objectOf = (it: MCItem) => {
   const [title = '', id0 = ''] = it.f.replace(/\.jpe?g$/i, '').split(' MET ');
   const id = id0.trim().replace(/\s*\(\d+\)$/, '').replace(/[\s_]*[sd]\d{1,2}$/i, '');
@@ -264,7 +263,7 @@ const objectOf = (it: MCItem) => {
 export function sameObject(a: MCItem, b: MCItem): boolean {
   const x = objectOf(a), y = objectOf(b);
   if (x.id && x.id === y.id) return true;
-  return x.title === y.title && x.d === y.d && x.stem === y.stem && Math.abs(x.num - y.num) <= 2;
+  return false;
 }
 export const MATCH_SETS: MCSet[] = MATCH_SETS_RAW.map((set) => ({
   ...set,

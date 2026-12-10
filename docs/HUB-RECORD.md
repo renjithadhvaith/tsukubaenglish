@@ -2099,3 +2099,16 @@ Renjith: "It asks What time is it?, the sentence and the clock both show 6, ✔ 
   before "I have / WE have" and the bench ending.
 - World Gateway: `uniqueObjects()` shows each museum object once (other angles "…s1/s2", "(2)/(3)", and matching
   pairs such as the two pricket candlesticks sf41-190-120/121). Match Cut keeps every photo (it needs 4+ a word).
+
+## Dec 11 2026 — 🖼️ World Gateway / Match Cut: one photo per object, 36 photos replaced
+- Checked every word's photos by eye. 36 photos were other angles of an object already shown (or the matching twin
+  of a pair): rooster aquamanile ×3 views, longcase clock ×3, frog amulet ×4, oil lamps, bottles, duck, helmet…
+  They were removed and replaced with **different** objects from the same source (The Met's public-domain / CC0
+  photos on Wikimedia Commons), each with its date and an object box measured in the browser:
+  frog (lotus-pad frog, 10.130.1928, jasper frog), rooster (Etruscan askos, Chelsea porcelain, US figure), clock
+  (mirror clock c.1565, musical clock c.1625), vase (Sèvres c.1778, Aladdin vase, Water Lily vase), lamp
+  (Rothschild lamp, mosque lamp c.1285, Tiffany-style "Lotus, Pagoda"), duck, fish, turtle, mask, mirror, bottle,
+  box, spoon, bowl, cow, candlestick, helmet, comb. Every word now has 5+ photos, all different objects, oldest → newest.
+- `sameObject()` now only flags the same museum number with another view suffix (safety net for future additions);
+  test `data/matchcutYear.test.ts` checks the whole list.
+- "Whose Park" order: … p10, p7 ("I have / WE have"), p5 (Kame opens the park), p8 (bench ending).

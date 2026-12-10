@@ -21,7 +21,7 @@ describe('🕰️ Match Cut pictures go oldest → newest', () => {
     }
   });
   it('no object shows twice (other angles, matching pairs)', () => {
-    for (const s of MATCH_SETS.map(uniqueObjects)) s.items.forEach((a, i) => s.items.slice(i + 1).forEach((b) => expect(sameObject(a, b), s.w + ': ' + a.f + ' / ' + b.f).toBe(false)));
+    for (const s of MATCH_SETS) s.items.forEach((a, i) => s.items.slice(i + 1).forEach((b) => expect(sameObject(a, b), s.w + ': ' + a.f + ' / ' + b.f).toBe(false)));
     const cs = uniqueObjects(MATCH_SETS.find((s) => s.w === 'candlestick')!);
     expect(cs.items.filter((i) => /Pricket MET sf41-190/.test(i.f))).toHaveLength(1);
     expect(MATCH_SETS.map(uniqueObjects).every((s) => s.items.length >= 2)).toBe(true);
