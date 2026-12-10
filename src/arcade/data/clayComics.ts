@@ -22,15 +22,33 @@ export const WHOSE_PARK: ClayComic = {
   titleJa: "だれの 公園？",
   grammar: "your / we / the (G5)",
   keywords: "possessive pronoun your our we the park textbook 所有 代名詞 わたしたち",
+  intro: {
+    point: "your park / we have / the park",
+    en: [
+      "\"Your park\" does not mean you own it. It means the park that is connected to you, the one you talked about.",
+      "One person can say \"we\" for the whole town: \"We have a nice park.\"",
+      "For things everyone shares, say we, our or the: \"Our school is big.\" \"The park is in space C.\"",
+    ],
+    ja: [
+      "「your park」は「あなたが 持っている 公園」では ありません。あなたに 関係のある 公園、話に 出た 公園の ことです。",
+      "1人でも 町 みんなの 代わりに「we」と 言えます。「We have a nice park.」",
+      "みんなの ものには we・our・the を 使います。「Our school is big.」「The park is in space C.」",
+    ],
+    jaSay: [
+      "ユア パーク は、あなたが 持っている 公園 では ありません。あなたに 関係のある 公園、話に 出た 公園の ことです。",
+      "ひとりでも、町 みんなの 代わりに、ウィー と 言えます。",
+      "みんなの ものには、ウィー、アワー、ザ を 使います。",
+    ],
+  },
   panels: [
     {
       id: "p1",
       title: "The textbook",
       alt: "A clay classroom. Kitsune the fox reads the textbook aloud; Usagi the rabbit holds the same book. Tsunagi sits at a desk in the back, puzzled.",
       lines: [
-        { who: "kitsune", en: "We have a nice park.", ja: "わたしたちには すてきな 公園が あります。", x: 3, y: 4, w: 34, tail: "b", voice: n },
-        { who: "usagi", en: "Your park is in space C.", ja: "あなたの 公園は Cの ところに あります。", x: 63, y: 4, w: 34, tail: "b", voice: n },
-        { who: "tsunagi", en: "Hmm... wait!", ja: "うーん…ちょっと まって！", x: 3, y: 36, w: 24, tail: "b", voice: n },
+        { who: "kitsune", en: "We have a nice park.", ja: "わたしたちには すてきな 公園が あります。", x: 42, y: 33, w: 30, tail: "b", anchor: "b", tx: 95, voice: n },
+        { who: "usagi", en: "Your park is in space C.", ja: "あなたの 公園は Cの ところに あります。", x: 66, y: 20, w: 32, tail: "b", anchor: "b", tx: 66, voice: n },
+        { who: "tsunagi", en: "Hmm... wait!", ja: "うーん…ちょっと まって！", x: 3, y: 29, w: 26, tail: "b", anchor: "b", tx: 58, voice: n },
       ],
     },
     {
@@ -38,8 +56,8 @@ export const WHOSE_PARK: ClayComic = {
       title: "Is it HER park?",
       alt: "Tsunagi imagines Kitsune wearing a crown inside a fenced park, asking for coins, while Shiba waits sadly outside.",
       lines: [
-        { who: "tsunagi", en: "Is it HER park?!", ja: "キツネの 公園なの？！", x: 3, y: 4, w: 34, tail: "b", voice: n },
-        { who: "kitsune", en: "My park! 100 yen, please!", ja: "わたしの 公園！ 100円 ください！", x: 58, y: 4, w: 38, tail: "b", voice: n },
+        { who: "tsunagi", en: "Is it HER park?!", ja: "キツネの 公園なの？！", x: 3, y: 58, w: 30, tail: "b", anchor: "b", tx: 40, voice: n },
+        { who: "kitsune", en: "My park! 100 yen, please!", ja: "わたしの 公園！ 100円 ください！", x: 33, y: 33, w: 36, tail: "b", anchor: "b", tx: 47, voice: n },
       ],
     },
     {
@@ -47,8 +65,8 @@ export const WHOSE_PARK: ClayComic = {
       title: "A question",
       alt: "Professor Hoot the owl leans toward Tsunagi by the chalkboard.",
       lines: [
-        { who: "hoot", en: "Tsunagi, is your hometown yours? Did you buy it?", ja: "ツナギ、きみの ふるさとは きみの もの？ 買ったの？", x: 44, y: 4, w: 52, tail: "b", voice: n },
-        { who: "tsunagi", en: "No...", ja: "ううん…", x: 64, y: 40, w: 18, tail: "b", voice: n },
+        { who: "hoot", en: "Tsunagi, is your hometown yours? Did you buy it?", ja: "ツナギ、きみの ふるさとは きみの もの？ 買ったの？", x: 8, y: 35, w: 46, tail: "b", anchor: "b", tx: 59, voice: n },
+        { who: "tsunagi", en: "No...", ja: "ううん…", x: 57, y: 47, w: 16, tail: "b", anchor: "b", tx: 50, voice: n },
       ],
     },
     {
@@ -56,7 +74,7 @@ export const WHOSE_PARK: ClayComic = {
       title: "Connected, not owned",
       alt: "Gama-chan the toad in a red scarf holds a small clay park and explains; Tsunagi listens.",
       lines: [
-        { who: "gama", en: "\"Your park\" means the park you talked about. Connected, not owned!", ja: "「あなたの 公園」は 話に 出た 公園の こと。持ち主じゃなくて、つながりだよ！", x: 3, y: 4, w: 54, tail: "b", voice: n },
+        { who: "gama", en: "\"Your park\" means the park you talked about. Connected, not owned!", ja: "「あなたの 公園」は 話に 出た 公園の こと。持ち主じゃなくて、つながりだよ！", x: 10, y: 27, w: 56, tail: "b", anchor: "b", tx: 54, voice: n },
       ],
     },
     {
@@ -64,9 +82,9 @@ export const WHOSE_PARK: ClayComic = {
       title: "Everyone's park",
       alt: "Mayor Kame turns a giant key and the fence falls; Shiba runs in, Tsunagi cheers.",
       lines: [
-        { who: "kame", en: "This is everyone's park!", ja: "ここは みんなの 公園じゃ！", x: 3, y: 4, w: 36, tail: "b", voice: n },
-        { who: "shiba", en: "Woof!", ja: "ワン！", x: 43, y: 4, w: 16, tail: "b", voice: n },
-        { who: "tsunagi", en: "Yay! Thank you!", ja: "やったー！ ありがとう！", x: 64, y: 4, w: 32, tail: "b", voice: n },
+        { who: "kame", en: "This is everyone's park!", ja: "ここは みんなの 公園じゃ！", x: 3, y: 33, w: 32, tail: "b", anchor: "b", tx: 37, voice: n },
+        { who: "shiba", en: "Woof!", ja: "ワン！", x: 41, y: 42, w: 14, tail: "b", anchor: "b", tx: 64, voice: n },
+        { who: "tsunagi", en: "Yay! Thank you!", ja: "やったー！ ありがとう！", x: 60, y: 27, w: 32, tail: "b", anchor: "b", tx: 47, voice: n },
       ],
     },
     {
@@ -74,8 +92,8 @@ export const WHOSE_PARK: ClayComic = {
       title: "Why \"we\"?",
       alt: "Kitsune stands in front of a crowd of clay townspeople; Gama-chan points at them.",
       lines: [
-        { who: "tsunagi", en: "Kitsune is ONE fox. Why \"we\"?", ja: "キツネは 1ぴき なのに、どうして「わたしたち」？", x: 3, y: 4, w: 38, tail: "b", voice: n },
-        { who: "gama", en: "One voice for the whole town! Like fans: \"We won!\"", ja: "町 みんなの 声だよ！ ファンの「勝ったぞ！」と いっしょ！", x: 48, y: 4, w: 49, tail: "b", voice: n },
+        { who: "tsunagi", en: "Kitsune is ONE fox. Why \"we\"?", ja: "キツネは 1ぴき なのに、どうして「わたしたち」？", x: 12, y: 27, w: 40, tail: "b", anchor: "b", tx: 37, voice: n },
+        { who: "gama", en: "One voice for the whole town! Like fans: \"We won!\"", ja: "町 みんなの 声だよ！ ファンの「勝ったぞ！」と いっしょ！", x: 30, y: 73, w: 40, tail: "l", voice: n },
       ],
     },
     {
@@ -83,8 +101,8 @@ export const WHOSE_PARK: ClayComic = {
       title: "I or we?",
       alt: "Split scene: alone, Kitsune points at herself while the others frown; then she opens her arms and everyone smiles.",
       lines: [
-        { who: "kitsune", en: "I have a nice park!", ja: "わたしは すてきな 公園を もってる！", x: 3, y: 4, w: 42, tail: "b", voice: n },
-        { who: "kitsune", en: "WE have a nice park!", ja: "わたしたちには すてきな 公園が ある！", x: 53, y: 4, w: 44, tail: "b", voice: n },
+        { who: "kitsune", en: "I have a nice park!", ja: "わたしは すてきな 公園を もってる！", x: 2, y: 29, w: 40, tail: "b", anchor: "b", tx: 20, voice: n },
+        { who: "kitsune", en: "WE have a nice park!", ja: "わたしたちには すてきな 公園が ある！", x: 54, y: 29, w: 42, tail: "b", anchor: "b", tx: 26, voice: n },
       ],
     },
     {
@@ -92,7 +110,7 @@ export const WHOSE_PARK: ClayComic = {
       title: "Our park",
       alt: "Sunset. All seven clay friends sit together on one park bench.",
       lines: [
-        { who: "tsunagi", en: "The park is in space C. Our park is for everyone!", ja: "公園は Cの ところ。わたしたちの 公園は みんなの もの！", x: 22, y: 4, w: 56, tail: "b", voice: n },
+        { who: "tsunagi", en: "The park is in space C. Our park is for everyone!", ja: "公園は Cの ところ。わたしたちの 公園は みんなの もの！", x: 30, y: 29, w: 52, tail: "b", anchor: "b", tx: 50, voice: n },
         { who: "caption", en: "Tip: We have... / Our school is... / The park is...", ja: "みんなの ものは we / our / the で 話そう", x: 3, y: 96, w: 46, tail: "n", anchor: "b", voice: n },
       ],
     },

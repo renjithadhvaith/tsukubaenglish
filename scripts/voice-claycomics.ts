@@ -1,0 +1,50 @@
+// 🎙️ Clay Grammar Comics (Dec 2026): the voice lists for data/clayComics.ts.
+// Run:  bun scripts/voice-claycomics.ts
+//   → scripts/colab/voice-batches/claycomics.tsv     English bubbles + grammar card (American voice af_heart, Colab step 6)
+//   → scripts/colab/voice-batches/claycomics-ja.tsv  Japanese bubbles + grammar card (Kokoro jf_alpha, scripts/voice-onnx/claycomics_ja.py)
+// Japanese text has no ASCII voice key of its own, so each Japanese line is stored under jaKey(episode, panel, n)
+// (data/tsunagiDays.ts); the reader plays it after the English line when あ is on.
+// Lines public/voice/index.json already has are left out.
+import { readFileSync, writeFileSync } from "node:fs";
+import { voiceRow } from "../src/arcade/lib/pronounce";
+import { vkey } from "../src/arcade/lib/voicepack";
+import { CLAY_COMICS } from "../src/arcade/data/clayComics";
+import { jaKey } from "../src/arcade/data/tsunagiDays";
+
+const have = new Set(Object.keys((JSON.parse(readFileSync("public/voice/index.json", "utf8")) as { lines: Record<string, unknown> }).lines));
+const HEAD = "key\tpack\ttext\tspeech";
+const en: string[] = [];
+const ja: string[] = [];
+const seen = new Set<string>();
+const addEn = (t: string) => {
+  const k = vkey(t);
+  if (!k || seen.has(k) || have.has(k)) return;
+  seen.add(k);
+  en.push(voiceRow(t, "claycomics"));
+};
+/* how the Japanese voice should read letters, numbers and English words inside the Japanese lines */
+const READ: [RegExp, string][] = [
+  [/Cの/g, "シーの"],
+  [/we \/ our \/ the/g, "ウィー、アワー、ザ"],
+  [/100円/g, "ひゃくえん"],
+  [/1ぴき/g, "いっぴき"],
+];
+const reading = (t: string) => READ.reduce((s, [a, b]) => s.replace(a, b), t);
+const addJa = (key: string, t: string, say = reading(t)) => {
+  const k = vkey(key);
+  if (seen.has(k) || have.has(k)) return;
+  seen.add(k);
+  ja.push([k, "claycomics-ja", t, say].join("\t"));
+};
+for (const c of CLAY_COMICS) {
+  c.intro?.en.forEach(addEn);
+  c.intro?.ja.forEach((t, n) => addJa(jaKey(c.id, "intro", n), t, c.intro?.jaSay?.[n] ?? t));
+  for (const p of c.panels)
+    p.lines.forEach((l, n) => {
+      addEn(l.en);
+      if (l.ja) addJa(jaKey(c.id, p.id, n), l.ja);
+    });
+}
+writeFileSync("scripts/colab/voice-batches/claycomics.tsv", [HEAD, ...en].join("\n") + "\n");
+writeFileSync("scripts/colab/voice-batches/claycomics-ja.tsv", [HEAD, ...ja].join("\n") + "\n");
+console.log(`${en.length} English, ${ja.length} Japanese line(s) to record`);

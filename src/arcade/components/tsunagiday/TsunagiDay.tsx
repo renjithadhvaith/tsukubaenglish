@@ -30,7 +30,7 @@ import { store } from "../../lib/core";
 import { sayPackOnly } from "../../lib/speech";
 import { vpHas, loadVoiceIndex } from "../../lib/voicepack";
 import { lowEnd } from "../../games/ride3d";
-import { WHO_NAME, type DayEpisode, type DayLine } from "../../data/tsunagiDays";
+import { WHO_NAME, jaKey, type DayEpisode, type DayLine } from "../../data/tsunagiDays";
 
 function appleTouch() {
   try {
@@ -56,7 +56,9 @@ function liteDefault(): boolean {
   if (s === "0") return false;
   return appleTouch() || lowEnd();
 }
-const showJa = () => store.get<string>("lang", "both") !== "en";
+/* あ: Japanese under each bubble is now a student toggle (Dec 2026, Renjith): off by default so children read the
+   English first, on when they want to check. Remembered per device. */
+const showJa = () => store.get<string>("tdy.ja", "0") === "1";
 function calm(): boolean {
   try {
     return window.matchMedia("(prefers-reduced-motion: reduce)").matches;
@@ -87,7 +89,9 @@ export default function TsunagiDay({
   const N = episode.panels.length;
   const [i, setI] = useState(0);
   const [lite, setLite] = useState(liteDefault);
-  const [ja] = useState(showJa);
+  const [ja, setJa] = useState(showJa);
+  /* the grammar card before panel 1 (clay grammar comics) */
+  const [intro, setIntro] = useState(!!episode.intro);
   const [, setVoiceTick] = useState(0);
   /* which bubble 🔊 is on right now (−1 = not reading), and the clay talking frame */
   const [saying, setSaying] = useState(-1);
@@ -118,6 +122,7 @@ export default function TsunagiDay({
   const go = useCallback(
     (n: number) => {
       hush();
+      setIntro(false);
       setI(Math.max(0, Math.min(N - 1, n)));
     },
     [N, hush],
@@ -250,6 +255,29 @@ export default function TsunagiDay({
       return;
     }
     hush();
+    if (intro && episode.intro) {
+      /* the grammar card: each English line, then its Japanese partner (Japanese voice) */
+      const it = episode.intro;
+      const seq: string[] = [];
+      it.en.forEach((t, k) => {
+        seq.push(t);
+        if (it.ja[k]) seq.push(jaKey(episode.id, "intro", k));
+      });
+      let m = 0;
+      const next = () => {
+        if (m >= seq.length) {
+          cancelSay.current = null;
+          setSaying(-1);
+          return;
+        }
+        const t = seq[m++]!;
+        setSaying(0);
+        if (vpHas(t)) cancelSay.current = sayPackOnly(t, () => { timer.current = window.setTimeout(next, 260); });
+        else timer.current = window.setTimeout(next, 300);
+      };
+      next();
+      return;
+    }
     const lines = panel.lines;
     let n = 0;
     const step = () => {
@@ -261,12 +289,24 @@ export default function TsunagiDay({
       const at = n++;
       const l = lines[at]!;
       setSaying(at);
+      /* with あ on, the Japanese line follows in the Japanese voice (when it has been recorded) */
+      const jk = jaKey(episode.id, panel.id, at);
+      const afterEn = () => {
+        cancelSay.current = null;
+        if (ja && vpHas(jk)) {
+          cancelSay.current = sayPackOnly(jk, () => {
+            cancelSay.current = null;
+            timer.current = window.setTimeout(step, 260);
+          });
+          return;
+        }
+        /* a short clay beat between speakers, so two bubbles never run together */
+        timer.current = window.setTimeout(step, 260);
+      };
       if (playable(l)) {
-        cancelSay.current = sayPackOnly(l.en, () => {
-          cancelSay.current = null;
-          /* a short clay beat between speakers, so two bubbles never run together */
-          timer.current = window.setTimeout(step, 260);
-        });
+        cancelSay.current = sayPackOnly(l.en, afterEn);
+      } else if (ja && vpHas(jk)) {
+        timer.current = window.setTimeout(afterEn, hold(l));
       } else {
         timer.current = window.setTimeout(step, hold(l));
       }
@@ -312,6 +352,34 @@ export default function TsunagiDay({
             )}
             <button
               type="button"
+              className={"u-btn tdy-jab" + (ja ? " is-on" : "")}
+              onClick={() => {
+                const v = !ja;
+                store.set("tdy.ja", v ? "1" : "0");
+                setJa(v);
+              }}
+              aria-pressed={ja}
+              aria-label="Show Japanese"
+              title={ja ? "Japanese ON · 日本語 オン" : "Show Japanese · 日本語を 見る"}
+            >
+              あ
+            </button>
+            {episode.intro && !intro && (
+              <button
+                type="button"
+                className="u-btn tdy-gram"
+                onClick={() => {
+                  hush();
+                  setIntro(true);
+                }}
+                aria-label="Show the grammar point again"
+                title="Grammar point · 文法ポイント"
+              >
+                💡
+              </button>
+            )}
+            <button
+              type="button"
               className={"u-btn tdy-lite" + (lite ? " is-on" : "")}
               onClick={toggleLite}
               aria-pressed={lite}
@@ -335,7 +403,7 @@ export default function TsunagiDay({
           </div>
         </header>
         <div
-          className={"tdy-stage" + (panel.id === "p6" ? " is-photo" : "")}
+          className={"tdy-stage" + (panel.photo ? " is-photo" : "")}
           onPointerDown={onDown}
           onPointerUp={onUp}
         >
@@ -369,6 +437,7 @@ export default function TsunagiDay({
               )}
             </div>
             {picReady &&
+              !intro &&
               panel.lines.map((l, n) => (
               <div
                 key={panel.id + n}
@@ -382,6 +451,7 @@ export default function TsunagiDay({
                   ...(l.anchor === "b" ? { bottom: 100 - l.y + "%" } : { top: l.y + "%" }),
                   width: l.w + "%",
                   animationDelay: n * 180 + "ms",
+                  ...(l.tx != null ? ({ "--tdy-tx": `calc(${l.tx}% - 10px)` } as React.CSSProperties) : {}),
                 }}
               >
                 {l.who !== "caption" && <span className="tdy-who">{WHO_NAME[l.who]}</span>}
@@ -395,6 +465,26 @@ export default function TsunagiDay({
                 )}
               </div>
             ))}
+            {intro && episode.intro && (
+              <div className={"tdy-intro" + (reading ? " is-saying" : "")} role="note" aria-label="Grammar point">
+                <p className="tdy-ipoint">💡 {episode.intro.point}</p>
+                <ul>
+                  {episode.intro.en.map((t, k) => (
+                    <li key={k}>
+                      <span lang="en">{t}</span>
+                      {episode.intro!.ja[k] && (
+                        <span lang="ja" className="tdy-ija">
+                          {episode.intro!.ja[k]}
+                        </span>
+                      )}
+                    </li>
+                  ))}
+                </ul>
+                <button type="button" className="u-btn u-main tdy-istart" onClick={() => go(0)}>
+                  Start the comic ▶ · はじめる
+                </button>
+              </div>
+            )}
           </div>
         </div>
         <p
@@ -475,6 +565,7 @@ export const TDY_CSS = `
 .tdy-x{ position:relative; }
 /* the two buttons that have an on/off state say so (scoped past the :hover rule above, which also carries !important) */
 .tdy-tools .u-btn.is-reading, .tdy-tools .u-btn.is-on,
+.tdy-tools .tdy-jab{ font-weight:800; }
 .tdy-tools .u-btn.is-reading:hover, .tdy-tools .u-btn.is-on:hover{
   background:#7A5CCF!important; color:#fff!important; border-color:#5B41A8!important;
   box-shadow:inset 0 2px 5px rgba(0,0,0,.28)!important; }
@@ -508,10 +599,19 @@ export const TDY_CSS = `
    INSIDE the bubble, sitting on the first letter ("Hello", "Really", the I of "It's"). It is now a proper
    triangle built from borders, entirely outside the bubble, so it can never touch the text. */
 .tdy-bub::after{ content:""; position:absolute; width:0; height:0; border:10px solid transparent; }
-.tdy-tail-b::after{ left:20px; top:100%; border-top-color:var(--tdy-bg); border-bottom-width:0; }
+.tdy-tail-b::after{ left:var(--tdy-tx, 20px); top:100%; border-top-color:var(--tdy-bg); border-bottom-width:0; }
 .tdy-tail-l::after{ right:100%; top:14px; border-right-color:var(--tdy-bg); border-left-width:0; }
 .tdy-tail-r::after{ left:100%; top:14px; border-left-color:var(--tdy-bg); border-right-width:0; }
 .tdy-tail-n::after{ display:none; }
+/* 💡 the grammar card before panel 1 (clay grammar comics, Dec 2026) */
+.tdy-intro{ position:absolute; inset:5% 7%; z-index:4; overflow:auto; display:flex; flex-direction:column; gap:.4em; padding:1em 1.3em; border-radius:18px;
+  background:rgba(255,251,242,.96); color:#2A2440; box-shadow:0 14px 30px -12px rgba(40,25,10,.6); font:600 clamp(.85rem, 2vw, 1.2rem)/1.35 var(--u-display, "Fredoka", system-ui);
+  animation:tdyPop 320ms cubic-bezier(.34,1.56,.64,1) both; }
+.tdy-intro.is-saying{ outline:3px solid #7A5CCF; outline-offset:2px; }
+.tdy-ipoint{ margin:0; font-weight:800; font-size:1.15em; color:#7A3E12; }
+.tdy-intro ul{ margin:0; padding-left:1.1em; display:grid; gap:.45em; }
+.tdy-ija{ display:block; font-weight:500; font-size:.9em; opacity:.8; }
+.tdy-istart{ align-self:center; margin-top:auto; }
 /* the bubble 🔊 is reading: lifted, outlined and gently breathing, so a child can follow the line */
 .tdy-bub.is-saying{ z-index:3; outline:3px solid #7A5CCF; outline-offset:2px;
   box-shadow:0 12px 22px -8px rgba(40,30,20,.5), inset 0 -3px 6px rgba(120,100,70,.10);

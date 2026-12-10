@@ -35,6 +35,8 @@ export type DayLine = {
   tail: "l" | "r" | "b" | "n";
   /** "b" = y is the bubble's BOTTOM edge, so a tall bubble low in the frame is never cut off */
   anchor?: "b";
+  /** where the tail sits along the bubble's edge, in % of its width (default: near the left corner). Dec 2026 */
+  tx?: number;
   voice: { kind: "reuse"; listened: boolean } | { kind: "new" };
 };
 export type DayPanel = {
@@ -42,9 +44,21 @@ export type DayPanel = {
   title: string;
   alt: string;
   badge?: { x: number; y: number; d: number };
+  /** shown as a printed photo lying on the clay table (Two Tsunagis panel 6) */
+  photo?: boolean;
   lines: DayLine[];
 };
-export type DayEpisode = { id: string; title: string; titleJa: string; panels: DayPanel[] };
+/** Dec 2026: a short grammar explanation shown before panel 1 (clay grammar comics); en[n] and ja[n] are a pair */
+export type DayIntro = {
+  point: string;
+  en: string[];
+  ja: string[];
+  /** what the Japanese voice says for ja[n] when the text has English words in it (kana reading) */
+  jaSay?: string[];
+};
+export type DayEpisode = { id: string; title: string; titleJa: string; intro?: DayIntro; panels: DayPanel[] };
+/** the voice-pack key of a Japanese line (made with Kokoro jf_alpha; Japanese text has no ASCII key of its own) */
+export const jaKey = (ep: string, part: string, n: number) => `ja ${ep} ${part} ${n}`;
 
 export const WHO_NAME: Record<Who, string> = {
   tsunagi: "Tsunagi",
@@ -206,6 +220,7 @@ export const TWO_TSUNAGIS: DayEpisode = {
     },
     {
       id: "p6",
+      photo: true,
       title: "The photo",
       alt: "The photo: Tsunagi jumps with both arms up in a cheer, Pon's leaf is falling off and his tanuki ears pop up as he gasps, and Kyu is biting the cucumber. The two Tsunagis call out together that they are both Tsunagis, and laugh. High in the clouds above the peaks, a huge sleepy purple eye is half open.",
       badge: { x: 28.66, y: 67.4, d: 8.51 },
