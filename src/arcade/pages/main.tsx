@@ -317,7 +317,7 @@ export function UnitPage({ gid, uid }: { gid: string; uid: string }) {
         {openTabs.length > 0 && games.map(g => {
           const st = bestStars(key + '/' + g.id); const fresh = g.isNew && isNewGame(g.id);
           return (
-            <button key={g.id} className="u-game" style={{ ['--c' as any]: gc(gid) }} onClick={() => go(key + '/' + g.id)}>
+            <button key={g.id} className="u-game" data-game={g.id} style={{ ['--c' as any]: gc(gid) }} onClick={() => go(key + '/' + g.id)}>
               {fresh && <span className="u-new">NEW</span>}
               {picks.includes(g.id) && <span className="u-new u-pick" title="Best for this unit">⭐ Best for this unit</span>}
               {isActs && !fitsGrade(g.id, grade) && <span className="u-new u-offgrade" title="Not for this grade">🔼 Above / below this grade</span>}

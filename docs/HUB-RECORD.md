@@ -2059,3 +2059,12 @@ Renjith: "It asks What time is it?, the sentence and the clock both show 6, ✔ 
   nice park!"; Gama-chan: "You heard 'you have', so you said 'I have'. That's priming!"
 - Voices: 9 English (Colab, pack claycomics-5b88dd65) + 10 Japanese (jf_alpha, new keys "ja whose-park intro1 n",
   p9/p10); readings for 「you have」「I have」「we have」 OK, 10回 added to READ in scripts/voice-claycomics.ts.
+
+## Dec 11 2026 — 📍 Home search: the place chip takes you there
+- The place chip on every search result ("Grade 5 (New Horizon 5) · Activities", "G7 Unit 6 · Paper Peek Comic"…) is
+  now a button (📍). It opens the place that holds the item, so it can be found again without search:
+  a game/activity → its unit, on the right tab (Activities, Games…), and its button flashes; a unit → its grade;
+  a grade → "Pick your grade" on Home; Fun Zone games → the Fun Zone; island items → the island on Home;
+  Tsunagi's House items → the house; clay comics → the list of all clay comics.
+- Code: `placeOf` / `openPlace` in `lib/registry.ts`, chip in `components/HomeSearch.tsx`, game buttons carry
+  `data-game`; tests `lib/registryPlace.test.ts`. Tapping the rest of the row still opens the item itself.
