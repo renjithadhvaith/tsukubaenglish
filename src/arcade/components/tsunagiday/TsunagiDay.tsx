@@ -72,8 +72,10 @@ export const playable = (l: DayLine) => vpHas(l.en) && (l.voice.kind === "new" |
 /** how long a silent bubble stays lit, so the panel still reads at a child's pace */
 const hold = (l: DayLine) => Math.min(4200, Math.max(1100, 420 + l.en.length * 62));
 /** `talk` picks the rendered open-mouth frame of the 2-frame clay loop (p4b.webp) */
-export const stillUrl = (ep: string, i: number, lite = false, talk = false) =>
-  `/tsunagi/days/${ep}/p${i + 1}${talk ? "b" : ""}${lite ? "-lite" : ""}.webp`;
+/* Dec 11 2026: the picture file is named by the panel's id, not its position, so panels can be re-ordered
+   (Whose Park's p9/p10 moved to the middle and showed the wrong pictures). `n` = position, for old callers. */
+export const stillUrl = (ep: string, i: number | string, lite = false, talk = false) =>
+  `/tsunagi/days/${ep}/${typeof i === "string" ? i : "p" + (i + 1)}${talk ? "b" : ""}${lite ? "-lite" : ""}.webp`;
 /** the approved medallion, byte-for-byte the pixels of hero.webp's badge (see public/tsunagi/days/README.md) */
 export const BADGE_URL = "/tsunagi/badge.png";
 /** the 2-frame talking loop: one clay "exposure" per 4th of a second (12 fps shot on twos, like the island) */
@@ -148,7 +150,7 @@ export default function TsunagiDay({
     [i - 1, i + 1].forEach((n) => {
       if (n < 0 || n >= N) return;
       const im = new Image();
-      im.src = stillUrl(episode.id, n, lite);
+      im.src = stillUrl(episode.id, episode.panels[n]?.id ?? n, lite);
     });
   }, [lite, i, N, episode.id]);
 
@@ -169,7 +171,7 @@ export default function TsunagiDay({
     im.onload = () => {
       if (live) setHasTalkFrame(true);
     };
-    im.src = stillUrl(episode.id, i, lite, true);
+    im.src = stillUrl(episode.id, episode.panels[i]?.id ?? i, lite, true);
     return () => {
       live = false;
       im.onload = null;
@@ -418,7 +420,7 @@ export default function TsunagiDay({
             <div className={"tdy-plate" + (i % 2 ? " alt" : "")} key={panel.id}>
               <img
                 className="tdy-still"
-                src={stillUrl(episode.id, i, lite, talk && hasTalkFrame)}
+                src={stillUrl(episode.id, panel.id, lite, talk && hasTalkFrame)}
                 alt=""
                 draggable={false}
                 onLoad={() => setLoadedKey(stillKey)}

@@ -252,10 +252,30 @@ export function yearOf(d: string): number {
   if (n[2]) y += /early/.test(d) ? 10 : /mid/.test(d) ? 50 : /late/.test(d) ? 80 : 0;
   return bc * y;
 }
+/* 🔁 Dec 11 2026 (Renjith): no object twice. Some words had several museum photos of ONE object (other angles:
+   "…s1/s2/s4", "(2)/(3)") or of a matching pair ("sf41-190-120d1" / "…121d1", same title and date). Only the first
+   photo of each object is kept. */
+const objectOf = (it: MCItem) => {
+  const [title = '', id0 = ''] = it.f.replace(/\.jpe?g$/i, '').split(' MET ');
+  const id = id0.trim().replace(/\s*\(\d+\)$/, '').replace(/[\s_]*[sd]\d{1,2}$/i, '');
+  const m = id.match(/^(.*?)(\d+)$/);
+  return { title: title.trim(), id, stem: m ? m[1]! : id, num: m ? Number(m[2]) : NaN, d: it.d };
+};
+export function sameObject(a: MCItem, b: MCItem): boolean {
+  const x = objectOf(a), y = objectOf(b);
+  if (x.id && x.id === y.id) return true;
+  return x.title === y.title && x.d === y.d && x.stem === y.stem && Math.abs(x.num - y.num) <= 2;
+}
 export const MATCH_SETS: MCSet[] = MATCH_SETS_RAW.map((set) => ({
   ...set,
   items: set.items.map((it, k) => ({ it, k, y: yearOf(it.d) })).sort((a, b) => a.y - b.y || a.k - b.k).map((x) => x.it),
 }));
+/** the same word with each object once (the World Gateway reel); Match Cut keeps every photo (it needs 4+) */
+export function uniqueObjects(set: MCSet): MCSet {
+  const kept: MCItem[] = [];
+  for (const it of set.items) if (!kept.some((k) => sameObject(k, it))) kept.push(it);
+  return kept.length >= 2 ? { ...set, items: kept } : set;
+}
 
 /** a 500px copy straight from Wikimedia Commons */
 export const mcUrl = (f: string, w = 500) => 'https://commons.wikimedia.org/wiki/Special:FilePath/' + encodeURIComponent(f.replace(/ /g, '_')) + '?width=' + w;

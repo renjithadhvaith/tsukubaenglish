@@ -2090,3 +2090,12 @@ Renjith: "It asks What time is it?, the sentence and the clock both show 6, ✔ 
 - Word of the Day: a picture with a letter label (south → compass + "S") keeps the letter centred under it.
 - Checked the live Lovable build (Dec 11, 06:30): clay comic panel order p1–p6, p9, p10, p7, p8 and the bubble
   positions are live; an old tab or the Netlify copy (not redeployed) shows the older comic.
+
+## Dec 11 2026 — 🐛 comic pictures follow the panel, not its position; Kame's gate moves to 8; gate: each object once
+- Bug: the Tsunagi's Day reader picked the picture file by the panel's position (`p${i+1}.webp`), so after
+  re-ordering "Whose Park", positions 9–10 showed the p9/p10 pictures under the p7/p8 bubbles. `stillUrl()` now
+  takes the panel id (`/tsunagi/days/<ep>/<id>.webp`); Two Tsunagis is unchanged (its ids are in order).
+- "Whose Park" order: p1 p2 p3 p4 p6 p9 p10 **p5** p7 p8 — Mayor Kame opens the park ("everyone's park") right
+  before "I have / WE have" and the bench ending.
+- World Gateway: `uniqueObjects()` shows each museum object once (other angles "…s1/s2", "(2)/(3)", and matching
+  pairs such as the two pricket candlesticks sf41-190-120/121). Match Cut keeps every photo (it needs 4+ a word).

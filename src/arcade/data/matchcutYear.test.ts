@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { MATCH_SETS, yearOf } from './matchcut';
+import { MATCH_SETS, sameObject, uniqueObjects, yearOf } from './matchcut';
 
 describe('🕰️ Match Cut pictures go oldest → newest', () => {
   it('reads the labels', () => {
@@ -19,5 +19,11 @@ describe('🕰️ Match Cut pictures go oldest → newest', () => {
       const ys = s.items.map((i) => yearOf(i.d));
       expect(ys).toEqual([...ys].sort((a, b) => a - b));
     }
+  });
+  it('no object shows twice (other angles, matching pairs)', () => {
+    for (const s of MATCH_SETS.map(uniqueObjects)) s.items.forEach((a, i) => s.items.slice(i + 1).forEach((b) => expect(sameObject(a, b), s.w + ': ' + a.f + ' / ' + b.f).toBe(false)));
+    const cs = uniqueObjects(MATCH_SETS.find((s) => s.w === 'candlestick')!);
+    expect(cs.items.filter((i) => /Pricket MET sf41-190/.test(i.f))).toHaveLength(1);
+    expect(MATCH_SETS.map(uniqueObjects).every((s) => s.items.length >= 2)).toBe(true);
   });
 });

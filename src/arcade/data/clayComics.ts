@@ -105,16 +105,6 @@ export const WHOSE_PARK: ClayComic = {
       ],
     },
     {
-      id: "p5",
-      title: "Everyone's park",
-      alt: "Mayor Kame turns a giant key and the fence falls; Shiba runs in, Tsunagi cheers.",
-      lines: [
-        { who: "kame", en: "This is everyone's park!", ja: "ここは みんなの 公園じゃ！", x: 3, y: 33, w: 32, tail: "b", anchor: "b", tx: 37, voice: n },
-        { who: "shiba", en: "Woof!", ja: "ワン！", x: 41, y: 42, w: 14, tail: "b", anchor: "b", tx: 64, voice: n },
-        { who: "tsunagi", en: "Yay! Thank you!", ja: "やったー！ ありがとう！", x: 60, y: 27, w: 32, tail: "b", anchor: "b", tx: 47, voice: n },
-      ],
-    },
-    {
       id: "p6",
       title: "Why \"we\"?",
       alt: "Kitsune stands in front of a crowd of clay townspeople; Gama-chan points at them.",
@@ -141,6 +131,16 @@ export const WHOSE_PARK: ClayComic = {
         { who: "gama", en: "Not a mistake! You heard \"you have\", so you said \"I have\". That's priming!", ja: "まちがい じゃ ないよ！「you have」と 聞いたから「I have」と 答えたんだ。これが プライミング！", x: 2, y: 31, w: 38, tail: "b", anchor: "b", tx: 30, voice: n },
         { who: "tsunagi", en: "Like the \"pizza ten times\" game!", ja: "「ピザって 10回 言って」と 同じだ！", x: 40, y: 33, w: 28, tail: "b", anchor: "b", tx: 21, voice: n },
         { who: "kitsune", en: "So \"I have\" and \"we have\" are both OK!", ja: "「I have」も「we have」も どっちも OK！", x: 66, y: 18, w: 32, tail: "b", anchor: "b", tx: 22, voice: n },
+      ],
+    },
+    {
+      id: "p5",
+      title: "Everyone's park",
+      alt: "Mayor Kame turns a giant key and the fence falls; Shiba runs in, Tsunagi cheers.",
+      lines: [
+        { who: "kame", en: "This is everyone's park!", ja: "ここは みんなの 公園じゃ！", x: 3, y: 33, w: 32, tail: "b", anchor: "b", tx: 37, voice: n },
+        { who: "shiba", en: "Woof!", ja: "ワン！", x: 41, y: 42, w: 14, tail: "b", anchor: "b", tx: 64, voice: n },
+        { who: "tsunagi", en: "Yay! Thank you!", ja: "やったー！ ありがとう！", x: 60, y: 27, w: 32, tail: "b", anchor: "b", tx: 47, voice: n },
       ],
     },
     {

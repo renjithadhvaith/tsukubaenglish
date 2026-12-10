@@ -12,7 +12,7 @@ import {
   type TouchEvent,
   type TransitionEvent,
 } from 'react';
-import { MATCH_SETS, wordOfTheDay, mcUrl, frameStyle, type MCItem } from '../data/matchcut';
+import { MATCH_SETS, wordOfTheDay, mcUrl, frameStyle, uniqueObjects, type MCItem } from '../data/matchcut';
 import { say } from '../lib/speech';
 import { TIPS, tipOfTheDay } from '../data/tsunagitips';
 import { requiredAt } from '../lib/arrays';
@@ -110,9 +110,10 @@ export function WelcomeGate({ onEnter }: { onEnter: () => void }) {
   }, []);
 
   const [si, setSi] = useState(todayIndex);
-  const set = requiredAt(
-    MATCH_SETS,
-    ((si % MATCH_SETS.length) + MATCH_SETS.length) % MATCH_SETS.length,
+  /* each object once (Dec 11 2026): no second photo of the same candlestick */
+  const set = useMemo(
+    () => uniqueObjects(requiredAt(MATCH_SETS, ((si % MATCH_SETS.length) + MATCH_SETS.length) % MATCH_SETS.length)),
+    [si],
   );
 
   /* Ready photos and the 3 s hold belong to ONE word: when the word changes they are ignored at once, in the same frame,
