@@ -2068,3 +2068,9 @@ Renjith: "It asks What time is it?, the sentence and the clock both show 6, ✔ 
   Tsunagi's House items → the house; clay comics → the list of all clay comics.
 - Code: `placeOf` / `openPlace` in `lib/registry.ts`, chip in `components/HomeSearch.tsx`, game buttons carry
   `data-game`; tests `lib/registryPlace.test.ts`. Tapping the rest of the row still opens the item itself.
+
+## Dec 11 2026 — 📖 "Whose Park" panel order: the bench scene is the ending again
+- Order now: p1–p6, p9 (Hoot asks Kitsune "What do you have in your town?"), p10 (priming), p7 ("I have" / "WE
+  have", new caption "Both are OK! 'I' is just me. 'We' is all of us."), p8 (bench at sunset, the ending).
+  Panel ids (and voice keys) are unchanged; only the order in `data/clayComics.ts` moved.
+- Voices: caption made in Colab (pack claycomics-491add45, only that pack merged) + Japanese (jf_alpha).
