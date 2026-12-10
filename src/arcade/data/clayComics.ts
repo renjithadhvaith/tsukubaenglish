@@ -134,16 +134,6 @@ export const WHOSE_PARK: ClayComic = {
       ],
     },
     {
-      id: "p5",
-      title: "Everyone's park",
-      alt: "Mayor Kame turns a giant key and the fence falls; Shiba runs in, Tsunagi cheers.",
-      lines: [
-        { who: "kame", en: "This is everyone's park!", ja: "ここは みんなの 公園じゃ！", x: 3, y: 33, w: 32, tail: "b", anchor: "b", tx: 37, voice: n },
-        { who: "shiba", en: "Woof!", ja: "ワン！", x: 41, y: 42, w: 14, tail: "b", anchor: "b", tx: 64, voice: n },
-        { who: "tsunagi", en: "Yay! Thank you!", ja: "やったー！ ありがとう！", x: 60, y: 27, w: 32, tail: "b", anchor: "b", tx: 47, voice: n },
-      ],
-    },
-    {
       id: "p7",
       title: "I or we?",
       alt: "Split scene: alone, Kitsune points at herself while the others frown; then she opens her arms and everyone smiles.",
@@ -151,6 +141,16 @@ export const WHOSE_PARK: ClayComic = {
         { who: "kitsune", en: "I have a nice park!", ja: "わたしは すてきな 公園を もってる！", x: 2, y: 29, w: 40, tail: "b", anchor: "b", tx: 20, voice: n },
         { who: "kitsune", en: "WE have a nice park!", ja: "わたしたちには すてきな 公園が ある！", x: 54, y: 29, w: 42, tail: "b", anchor: "b", tx: 26, voice: n },
         { who: "caption", en: "Both are OK! \"I\" is just me. \"We\" is all of us.", ja: "どちらも OK！「I」は じぶん だけ、「we」は みんな。", x: 3, y: 96, w: 60, tail: "n", anchor: "b", voice: n },
+      ],
+    },
+    {
+      id: "p5",
+      title: "Everyone's park",
+      alt: "Mayor Kame turns a giant key and the fence falls; Shiba runs in, Tsunagi cheers.",
+      lines: [
+        { who: "kame", en: "This is everyone's park!", ja: "ここは みんなの 公園じゃ！", x: 3, y: 33, w: 32, tail: "b", anchor: "b", tx: 37, voice: n },
+        { who: "shiba", en: "Woof!", ja: "ワン！", x: 41, y: 42, w: 14, tail: "b", anchor: "b", tx: 64, voice: n },
+        { who: "tsunagi", en: "Yay! Thank you!", ja: "やったー！ ありがとう！", x: 60, y: 27, w: 32, tail: "b", anchor: "b", tx: 47, voice: n },
       ],
     },
     {
