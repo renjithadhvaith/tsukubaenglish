@@ -502,6 +502,7 @@ export const TDY_CSS = `
 .tdy-who{ display:block; font-size:.66em; font-weight:700; letter-spacing:.02em; opacity:.6; text-transform:uppercase; }
 .tdy-ja{ display:block; margin-top:.15em; font-weight:600; font-size:.78em; opacity:.8; }
 .tdy-pon{ --tdy-bg:#FFF1E2; } .tdy-kyu{ --tdy-bg:#EEF8EE; }
+.tdy-gama{ --tdy-bg:#EAF5E3; } .tdy-hoot{ --tdy-bg:#F5ECE0; } .tdy-kitsune{ --tdy-bg:#FFEBDD; } .tdy-usagi{ --tdy-bg:#FFF0F5; } .tdy-kame{ --tdy-bg:#ECEFF2; } .tdy-shiba{ --tdy-bg:#FFF6E3; }
 .tdy-caption{ --tdy-bg:#FFE58A; text-align:center; border-radius:10px; transform:rotate(-2deg); }
 /* The tail used to be a 14px square rotated 45° and pulled 6px past the edge — which left more than half of it
    INSIDE the bubble, sitting on the first letter ("Hello", "Really", the I of "It's"). It is now a proper

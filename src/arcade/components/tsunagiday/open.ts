@@ -4,6 +4,7 @@
 import { createElement } from "react";
 import { createRoot, type Root } from "react-dom/client";
 import { episodeFor } from "../../data/tsunagiDays";
+import { clayComic } from "../../data/clayComics";
 
 let open: { root: Root; host: HTMLElement } | null = null;
 export const dayOpen = () => !!open;
@@ -15,7 +16,8 @@ const say = (on: boolean) => {
   }
 };
 
-export async function openTsunagiDay(onClose?: () => void): Promise<void> {
+/** episodeId: a clay grammar comic (data/clayComics.ts); left out = today's Tsunagi's Day episode */
+export async function openTsunagiDay(onClose?: () => void, episodeId?: string): Promise<void> {
   if (typeof document === "undefined") return;
   /* `open` is what stops a second copy of the comic. If an earlier attempt ever left it set — the host was taken off
      the page by something else, or the import() below never came back on a bad connection — every later 📖 press
@@ -53,7 +55,7 @@ export async function openTsunagiDay(onClose?: () => void): Promise<void> {
   try {
     const { default: TsunagiDay } = await import("./TsunagiDay");
     if (done) return;
-    root.render(createElement(TsunagiDay, { episode: episodeFor(), onClose: close }));
+    root.render(createElement(TsunagiDay, { episode: (episodeId && clayComic(episodeId)) || episodeFor(), onClose: close }));
   } catch {
     close();
   } finally {

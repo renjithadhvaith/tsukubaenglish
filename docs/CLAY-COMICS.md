@@ -1,0 +1,45 @@
+# Clay Grammar Comics
+
+Short Mary and Max–style claymation comics, one per grammar article in Renjith's Google Drive pronoun doc
+("Pronouns, Markers, Abbreviations, Reduced Relative Clauses 2"). They use the same clay cast every time and open in the
+Tsunagi's Day reader. Data: `src/arcade/data/clayComics.ts`. Pictures: `public/tsunagi/days/<id>/`.
+Students find them through Home search ("clay comic", the title, or the grammar point).
+
+| id | Title | Grammar | Article |
+| --- | --- | --- | --- |
+| `whose-park` | Whose Park Is It Anyway? | your / we / the (G5 "We have a nice park.") | "Whose Park Is It Anyway?" (Dec 2026) |
+
+## The cast (keep every comic the same)
+
+| Who (`who`) | Look | Personality |
+| --- | --- | --- |
+| Tsunagi (`tsunagi`) | Small, chubby, bright blue A-shaped clay body with two rounded ear points, big shiny button eyes, a **small, short L-shaped nose**, small open smile, pink flower cheeks, cream medallion on her chest (pillar + three figures, ring of letters) | Curious; notices odd English ("Hmm... wait!") |
+| Gama-chan (`gama`) | Chubby green toad, tiny red knitted scarf | Slow, wise, explains the rule |
+| Professor Hoot (`hoot`) | Brown owl, round wire glasses, tiny book | Socratic: answers with a question |
+| Kitsune (`kitsune`) | Cheeky orange fox girl | Quick, a bit selfish, learns |
+| Usagi (`usagi`) | Shy white rabbit girl, pink bow | Polite textbook partner |
+| Mayor Kame (`kame`) | Old grey tortoise, red/blue mayor sash, giant brass key | Town mayor, fair to all |
+| Shiba (`shiba`) | Happy tan shiba inu | Loves the park; "Woof!" |
+
+Style line for every prompt: *stop-motion claymation like the film Mary and Max: hand-made plasticine figures with
+fingerprints, miniature handmade sets, warm lamplight, muted sepia, dusty grey and moss green. No text or letters in
+the image. Leave empty space at the top for speech bubbles.*
+
+## How a comic is made (Google Flow, renbol2025 account)
+
+1. Write an 8-panel script from the article (short JHS-level English + Japanese line for each bubble).
+2. In Flow, add these ingredients to every panel prompt:
+   - the cast sheet ("Seven claymation characters…", Flow project "Dec 10 - 20:39");
+   - Tsunagi's running pose `public/tsunagi/poses/015-running-dust.webp` (it has the short L nose and the mouth).
+   Never put Tsunagi in AI art without her reference picture.
+3. If a badge comes out plain, edit that panel with `public/tsunagi/badge.png` as an ingredient
+   ("change only the cream badge… pillar with three little figures, ring of letters").
+4. Export p1…p8 as 1376×768 WebP (q≈0.8) and p1-lite… as 960×536 into `public/tsunagi/days/<id>/`.
+5. Add the episode to `CLAY_COMICS` with the bubbles (positions in % of the panel). Lines start as
+   `voice: { kind: "new" }`; `scripts/voice-tsunagi.ts` already collects them for the Colab voice notebook.
+
+## Ideas for the next comics (same cast)
+
+- "It Is (a) Sushi" — countable vs uncountable after "It is…" (Chef character, partitive shop)
+- "It Is from Myself" — reflexive pronouns (a lonely "Myself" looking for his "I")
+- "These or They?" — Kitsune's shop: pointing (these) vs already mentioned (they)

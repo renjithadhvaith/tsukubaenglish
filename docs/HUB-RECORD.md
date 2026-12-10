@@ -2027,3 +2027,13 @@ Renjith: "It asks What time is it?, the sentence and the clock both show 6, ✔ 
 - **Glass frame ghost:** when the middle card flipped, the empty glass frame grew 6 % while fading for 0.25 s, so a pale card outline hung behind the turning card. It now vanishes at once (`.gc-isopen .gc-lens`).
 - **Colour leaking:** the soft coloured lights behind the middle card (`.gc-amb`) showed as yellow blotches once the card turned edge-on. They switch off for the flip and while the card is open (`gc-isflip`), and fade back when it closes.
 - **Colour bloom removed:** opening a grade or unit no longer grows a tinted copy of the card over the new page (`lib/enter.ts`); the page appears and its title settles in. The ✨ Premium chime stays.
+
+## Dec 10 2026 — 📖 Clay Grammar Comics: "Whose Park Is It Anyway?"
+- New: clay grammar comics, one per grammar article (Renjith's pronoun doc), in a Mary and Max claymation look made in
+  Google Flow. First one: "Whose Park Is It Anyway?" (your / we / the, G5), 8 panels with English + Japanese bubbles.
+- Same clay cast every time: Tsunagi, Gama-chan, Professor Hoot, Kitsune, Usagi, Mayor Kame, Shiba (new speakers in
+  `data/tsunagiDays.ts`). Character sheet, prompts and steps: `docs/CLAY-COMICS.md`.
+- They open in the Tsunagi's Day reader (`openTsunagiDay(onClose, episodeId)`); data `data/clayComics.ts`, panels
+  `public/tsunagi/days/whose-park/`. Find them in Home search ("clay comic", the title, or the grammar).
+- Tsunagi's medallion is baked into these pictures (made with badge.png as reference), so no badge overlay.
+- Voice: lines are `new` (silent until recorded); `scripts/voice-tsunagi.ts` now includes them.

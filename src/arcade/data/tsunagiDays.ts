@@ -13,7 +13,18 @@
      the reader still walks the bubble and holds it on screen, it just stays silent.
    Bubble places are in % of the panel (x, y = top-left; w = width); tail points toward the speaker. */
 
-export type Who = "tsunagi" | "pon" | "kyu" | "caption";
+/** Dec 2026: the clay grammar comics (data/clayComics.ts) add the Tsukuba clay cast */
+export type Who =
+  | "tsunagi"
+  | "pon"
+  | "kyu"
+  | "caption"
+  | "gama"
+  | "hoot"
+  | "kitsune"
+  | "usagi"
+  | "kame"
+  | "shiba";
 export type DayLine = {
   who: Who;
   en: string;
@@ -40,6 +51,12 @@ export const WHO_NAME: Record<Who, string> = {
   pon: "Pon",
   kyu: "Kyu",
   caption: "",
+  gama: "Gama-chan",
+  hoot: "Professor Hoot",
+  kitsune: "Kitsune",
+  usagi: "Usagi",
+  kame: "Mayor Kame",
+  shiba: "Shiba",
 };
 
 export const TWO_TSUNAGIS: DayEpisode = {

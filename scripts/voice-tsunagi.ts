@@ -10,6 +10,7 @@ import { voiceRow } from "../src/arcade/lib/pronounce";
 import { vkey } from "../src/arcade/lib/voicepack";
 import { LINES } from "../src/arcade/components/island/talk";
 import { DAYS, FAREWELL } from "../src/arcade/data/tsunagiDays";
+import { CLAY_COMICS } from "../src/arcade/data/clayComics";
 import { KOI_LINES } from "../src/arcade/data/koiStory";
 import { TALE_LINES } from "../src/arcade/data/critterTales";
 import { KAKASHI_PAGES } from "../src/arcade/components/kakashi/tale";
@@ -31,6 +32,7 @@ const texts: string[] = [];
 Object.values(LINES).forEach((l) => texts.push(...l.parts));
 texts.push(FAREWELL.en);
 DAYS.forEach((e) => e.panels.forEach((p) => p.lines.forEach((l) => texts.push(l.en))));
+CLAY_COMICS.forEach((e) => e.panels.forEach((p) => p.lines.forEach((l) => texts.push(l.en))));
 texts.push(...KOI_LINES); /* 🎏 Tsunagi and the Koi (storybook) */
 texts.push(...TALE_LINES); /* 🦊🐇🦝🐦 the island creatures' two-panel tales */
 texts.push(...KAKASHI_PAGES.map((p) => p.en)); /* 🧑‍🌾 Kakashi's storybook (the scarecrow's 2nd tap) */

@@ -22,6 +22,7 @@ import { COMICS } from '../data/comics';
 import { CRITTERS } from '../data/critterTales';
 import { HOUSE_LINES } from '../data/houseShow';
 import { DAYS } from '../data/tsunagiDays';
+import { CLAY_COMICS } from '../data/clayComics';
 import { funZoneGrades, requestFunZone } from '../games/homecards';
 import { GAME_META } from '../games/meta';
 import { HIDDEN_DISCOVERIES } from '../universe/hiddenEnglishData';
@@ -30,7 +31,7 @@ import { DESTINATIONS } from '../world/gatewayDestinations';
 export type RegistryOpenAction =
   | { kind: 'route'; route: string }
   | { kind: 'funzone'; game?: string }
-  | { kind: 'modal'; modal: 'day' | 'planet' | 'house' | 'koi' | 'kakashi' | 'diary' };
+  | { kind: 'modal'; modal: 'day' | 'planet' | 'house' | 'koi' | 'kakashi' | 'diary'; episode?: string };
 
 export interface RegistryEntry {
   id: string;
@@ -422,6 +423,19 @@ export function buildReachableRegistry(L0: LockSnapshot | null | undefined, pv =
     });
   }
 
+  // Clay grammar comics (Dec 2026): one per grammar article, same reader as Tsunagi's Day
+  for (const cc of CLAY_COMICS) {
+    entries.push({
+      id: `comic:clay:${cc.id}`,
+      icon: '📖',
+      name: `Clay Comic: ${cc.title}`,
+      ja: cc.titleJa,
+      where: `Clay Grammar Comic · ${cc.grammar}`,
+      action: { kind: 'modal', modal: 'day', episode: cc.id },
+      searchBlob: makeBlob('clay comic grammar', cc.title, cc.titleJa, cc.grammar, cc.keywords, 'コミック まんが manga'),
+    });
+  }
+
   if (isTeacherView || L.isOpen('xtra.album5') || L.isOpen('xtra.album6')) {
     entries.push({
       id: 'comic:planet',
@@ -634,7 +648,7 @@ export function openRegistryEntry(entry: RegistryEntry): void {
     requestFunZone(a.game);
     return;
   }
-  if (a.modal === 'day') void import('../components/tsunagiday/open').then(m => m.openTsunagiDay());
+  if (a.modal === 'day') void import('../components/tsunagiday/open').then(m => m.openTsunagiDay(undefined, a.episode));
   else if (a.modal === 'planet') void import('../components/open').then(m => m.openTsunagiPlanet());
   else if (a.modal === 'house') void import('../components/tsunagihouse/open').then(m => m.openTsunagiHouse());
   else if (a.modal === 'koi') void import('../components/koibook/open').then(m => m.openKoiBook());
