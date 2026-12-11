@@ -631,7 +631,9 @@ function update(dt) {
   v += (target - v) * Math.min(1, dt * (target > v ? 1.4 : 2.6));
   if (stopT <= 0) dist += v * dt;
   ghost(dt);
-  if (stopT <= 0 && dist >= segEnd - 0.3 && seg < 3) { dist = segEnd; v = 0; arriveStation(seg + 1); }
+  // 11 Dec 2026: use the stretch we are on now. segEnd was worked out before the stop ended (seg++ above), so the train
+  // "arrived" at the next station while still standing at the last one, and then ran through Kenkyu-gakuen without stopping
+  if (stopT <= 0 && dist >= (seg + 1) * SEG - 0.3 && seg < 3) { dist = (seg + 1) * SEG; v = 0; arriveStation(seg + 1); }
   // gantries
   const g = gantries[gi];
   if (g) {
@@ -872,6 +874,9 @@ function gantry(g, z, S) {
     cx.restore();
   });
 }
+const TRAIN_ROOF = 0.36; // train-rear.webp: the top 36% is the roof running away from us, the rest is the rear face
+// slant (x per y, screen) that points a line from screen point (x, y) at the vanishing point (CX, Y0), where all the rails meet
+function trainShear(x, y) { const dy = Y0 - y; return dy < -1 ? (CX - x) / dy : 0; }
 function drawTrain(t, S, dt = 1 / 60) {
   /* 11 Dec 2026: the train only leaves its track over a crossover while rolling. Standing at a platform it stays on its rails
      (a track picked during a stop is taken as it pulls away), and a crossover already begun always finishes on a track. */
@@ -882,7 +887,17 @@ function drawTrain(t, S, dt = 1 / 60) {
   const base = P(trainX, 0, TRAINZ), s = base[2], w = 3.0 * s, h = 3.7 * s;
   cx.save(); cx.translate(base[0], base[1] + bob * s); cx.rotate(lean);
   cx.fillStyle = 'rgba(10,10,30,.35)'; cx.beginPath(); cx.ellipse(0, 0, w * 0.6, w * 0.07, 0, 0, 7); cx.fill();
-  if (art.train) { const tw = w * 1.05, th = tw * art.train.height / art.train.width; dusk(S); cx.drawImage(art.train, -tw / 2, -th + w * 0.02, tw, th); cx.filter = 'none'; cx.restore(); return; }
+  if (art.train) {
+    /* 11 Dec 2026: the painting shows the rear face with the roof running straight up the picture, which is only right on the
+       track under the camera. On the outer tracks the roof (the top TRAIN_ROOF of the picture) is now slanted toward the
+       vanishing point, so the train points along its own rails like the track ahead; the rear face stays as painted. */
+    const im = art.train, tw = w * 1.05, th = tw * im.height / im.width, top = -th + w * 0.02, ys = top + th * TRAIN_ROOF, sy = Math.round(im.height * TRAIN_ROOF);
+    const k = trainShear(base[0], base[1] + bob * s + ys);
+    dusk(S);
+    cx.save(); cx.transform(1, 0, k, 1, -k * ys, 0); cx.drawImage(im, 0, 0, im.width, sy + 3, -tw / 2, top, tw, th * (sy + 3) / im.height); cx.restore();
+    cx.drawImage(im, 0, sy, im.width, im.height - sy, -tw / 2, top + th * sy / im.height, tw, th * (im.height - sy) / im.height);
+    cx.filter = 'none'; cx.restore(); return;
+  }
   const body = mix(hex('#f4f6f8'), [70, 70, 110], 1 - S.light);
   // roof receding into the distance (the long body of the train)
   const far = P(trainX, 3.6, TRAINZ + 22), roofL = P(trainX - 1.2, 3.75, TRAINZ + 22), roofR = P(trainX + 1.2, 3.75, TRAINZ + 22);
