@@ -52,22 +52,28 @@ describe("📖 clay comics", () => {
     });
   }
 
-  it("The Wish That Couldn't: Grade 9, and the wrong 'I wish I can' is never read aloud", () => {
+  it("The Wish That Couldn't: Grade 9, and the wrong sentences are never read aloud", () => {
     const c = clayComic("wish-could")!;
     expect(c.grade).toBe("g9");
     const lines = c.panels.flatMap((p) => p.lines);
-    const wrong = lines.filter((l) => /wish I can\b/i.test(l.en));
-    expect(wrong.length).toBe(1);
-    for (const l of lines) expect(!!l.mute, l.en).toBe(/wish I can\b/i.test(l.en));
+    /* "I wish I can…" (Usagi, p3) and "I hope you a Happy New Year!" (Kitsune, p9) are wrong on purpose */
+    const WRONG = /wish I can\b|hope you a\b/i;
+    expect(lines.filter((l) => WRONG.test(l.en)).length).toBe(2);
+    for (const l of lines) expect(!!l.mute, l.en).toBe(WRONG.test(l.en));
     /* the grammar card never says it either */
     const card = [c.intro!, ...(c.intro!.more ?? [])].flatMap((pg) => [...pg.en, ...pg.ja, ...(pg.jaSay ?? [])]);
     for (const t of card) expect(t).not.toMatch(/wish I can\b|ウィッシュ アイ キャン/i);
     /* the Japanese voice must not say the wrong sentence either */
-    for (const l of lines) expect(l.ja).not.toMatch(/wish I can\b/i);
+    for (const l of lines) expect(l.ja).not.toMatch(WRONG);
     /* the story has the three patterns */
     const en = lines.map((l) => l.en).join(" ");
     expect(en).toContain("I wish I could pass the test.");
     expect(en).toContain("I hope I can pass the test!");
     expect(en).toContain("I wish I had studied more");
+    expect(en).toContain("I wish you a Happy New Year!");
+    expect(en).toContain("I hope you have good luck!");
+    for (const t of card) expect(t).not.toMatch(/hope you a\b/i);
+    /* the New Year greeting comes right after Kitsune's fix (p6) and before Kame's "too late" wish (p7) */
+    expect(c.panels.map((p) => p.id)).toEqual(["p1", "p2", "p3", "p4", "p5", "p6", "p9", "p10", "p7", "p8"]);
   });
 });

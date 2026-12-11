@@ -2,7 +2,7 @@
 
 Flow project "Dec 10 - 20:39" (renbol2025). Same recipe as Whose Park panel 9.
 Ingredients on EVERY panel: the cast sheet ("Seven claymation characters…"), Tsunagi-L-nose.png, Tsunagi-badge.png.
-Settings: Nano Banana, 16:9. Download each panel as p1 … p8 into a folder `Downloads/wish-could/`.
+Settings: Nano Banana, 16:9. Save each panel straight into `public/tsunagi/days/wish-could/` as pN.webp (1376×768, quality 80) and pN-lite.webp (960×536).
 
 Start every prompt with this, then add the panel's scene:
 
@@ -20,6 +20,11 @@ Start every prompt with this, then add the panel's scene:
 6. Same shrine. Left: Gama-chan points at a fresh blank wooden plaque. Centre: Kitsune writes on it with a big smile. Right: Tsunagi cheers with both fists up.
 7. The shrine's stone steps. Left: Mayor Kame, the old grey tortoise with his mayor sash, sits on the steps holding an old dusty book, smiling a little sadly. Centre: Shiba, the tan shiba inu, sits beside him. Right: Kitsune listens, determined.
 8. Spring at the same shrine under pink cherry blossoms. Centre: Kitsune jumps for joy, holding up her test paper marked only with a big red flower-shaped circle. Just right of her: Tsunagi cheers. Around them Usagi, Gama-chan, Professor Hoot, Mayor Kame and Shiba celebrate.
+
+Added 12 Dec 2026 (New Year panels; files p9 and p10, shown 7th and 8th in the reader, between panel 6 and panel 7):
+
+9. The same snowy shrine as panels 1 to 6, the same New Year's Day: a pine-and-bamboo kadomatsu and a rice-straw rope at the gate, everyone in warm scarves. Left: Usagi bows politely. Left of centre: Professor Hoot sits on a low stone lantern, bowing back. Centre-right: Kitsune raises one finger with an idea. Right: Tsunagi, head tilted, puzzled.
+10. Same snowy New Year shrine. Left: Gama-chan, in his red scarf, explains with one hand raised. Centre: Professor Hoot holds up a small wrapped present with a red-and-white ribbon. Right: Tsunagi smiles, hands together, as she understands.
 
 If a medallion comes out plain: edit that panel with Tsunagi-badge.png as an ingredient,
 "change only the cream badge… pillar with three little figures, ring of letters".

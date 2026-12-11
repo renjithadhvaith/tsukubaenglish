@@ -2124,3 +2124,10 @@ Renjith: "It asks What time is it?, the sentence and the clock both show 6, ✔ 
   aloud (`playable()`, `scripts/voice-claycomics.ts` skips it). READ: could / can / wish / hope / had in Japanese lines.
 - Tests: `data/clayComics.test.ts` (pictures exist for every panel, bubbles inside the panel, card pages paired,
   the wrong sentence is mute); `lib/registryPlace.test.ts` (wish-could → g9 shelf).
+- Dec 12 (later): panels p9–p10 (Renjith's "Wishes, Goodwill, and Hope"), the same New Year's visit, shown 7th and 8th
+  (order p1–p6, p9, p10, p7, p8; ids kept so files keep their names): Usagi "I wish you a Happy New Year!", Kitsune over-uses her new rule: "Change wish to hope! I hope you a Happy New Year!" (wrong, mute),
+  Tsunagi "Isn't wish for things far from real?"; Hoot: does this wish look inside you, or out to a friend?; Gama-chan:
+  personal wish looks inside, "I wish you luck!" goes out like a gift; Tsunagi: here wish works like hope.
+  💡 card page 4 "Wishes for other people": personal vs greeting wish, hope + person + verb, goodwill vs well-wishes,
+  Japanese 願い・望み vs お祝い・あいさつ. Page 3 no longer has the New Year line. Spring caption
+  adds "I wish you luck! (a gift of words)". READ: have.

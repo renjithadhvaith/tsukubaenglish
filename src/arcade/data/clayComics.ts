@@ -226,20 +226,41 @@ export const WISH_COULD: ClayComic = {
         en: [
           "Too late? Use had: \"I wish I had studied more.\" (I didn't study much.)",
           "Want someone else to change? Use would: \"I wish you would stop talking.\"",
-          "\"I wish you a Happy New Year!\" is a different pattern: wish + person + thing. There is no could in it.",
           "\"I wish to speak to the manager.\" is a very polite \"I want to\". It is not about a dream.",
         ],
         ja: [
           "もう遅いときは had を使います。「I wish I had studied more.」（あまり勉強しなかった。）",
           "だれかに変わってほしいときは would を使います。「I wish you would stop talking.」（話すのをやめてほしいのに。）",
-          "「I wish you a Happy New Year!」は別の形です。wish + 人 + もの。could は出てきません。",
           "「I wish to speak to the manager.」は、とてもていねいな「〜したい」です。夢の話ではありません。",
         ],
         jaSay: [
           "もう遅いときは、ハッド を使います。アイ ウィッシュ アイ ハッド スタディド モア。あまり、勉強しなかった。",
           "だれかに変わってほしいときは、ウッド を使います。アイ ウィッシュ ユー ウッド ストップ トーキング。話すのを、やめてほしいのに。",
-          "アイ ウィッシュ ユー ア ハッピー ニュー イヤー は、別の形です。ウィッシュ、人、もの。クッド は出てきません。",
           "アイ ウィッシュ トゥ スピーク トゥ ザ マネージャー は、とてもていねいな、したい、です。夢の話では、ありません。",
+        ],
+      },
+      {
+        point: "Wishes for other people",
+        en: [
+          "A personal wish looks inside you: \"I wish I had more free time.\" (I don't.)",
+          "A greeting wish goes out to someone: \"I wish you a happy birthday!\" \"I wish you luck!\" Here, wish works like hope.",
+          "With hope, put a verb after the person: \"I hope you have a safe trip.\"",
+          "Goodwill is the warm feeling. Well-wishes are the words that show it: \"Best wishes!\"",
+          "Japanese uses different words for these two kinds of wish. English uses one word for both.",
+        ],
+        ja: [
+          "自分の願いは、心の中を見ています。「I wish I had more free time.」（今はひまがない。）",
+          "あいさつの wish は、相手に向いています。「I wish you a happy birthday!」「I wish you luck!」ここでは wish は hope と同じ意味です。",
+          "hope なら、人のあとに動詞を入れます。「I hope you have a safe trip.」",
+          "goodwill（好意・善意）は、あたたかい気持ち。well-wishes は、その気持ちを伝えることばです。「Best wishes!」",
+          "日本語では別のことばです。自分の願いは「願い・望み」、相手へは「お祝い・あいさつ」（お元気で！ ご多幸をお祈りします）。",
+        ],
+        jaSay: [
+          "自分の願いは、心の中を見ています。アイ ウィッシュ アイ ハッド モア フリー タイム。今は、ひまがない。",
+          "あいさつの ウィッシュ は、相手に向いています。アイ ウィッシュ ユー ア ハッピー バースデー。アイ ウィッシュ ユー ラック。ここでは、ウィッシュ は ホープ と同じ意味です。",
+          "ホープ なら、人のあとに動詞を入れます。アイ ホープ ユー ハブ ア セーフ トリップ。",
+          "グッドウィル、好意や善意は、あたたかい気持ち。ウェルウィッシュ は、その気持ちを伝えることばです。ベスト ウィッシーズ！",
+          "日本語では別のことばです。自分の願いは、願い、望み。相手へは、お祝い、あいさつ。お元気で！ ご多幸を お祈りします。",
         ],
       },
     ],
@@ -302,6 +323,32 @@ export const WISH_COULD: ClayComic = {
         { who: "tsunagi", en: "Now you sound ready!", ja: "それなら、やる気が伝わるね！", x: 70, y: 38, w: 27, tail: "b", anchor: "b", tx: 26, voice: n },
       ],
     },
+    /* Dec 12 2026 (Renjith's "Wishes, Goodwill, and Hope"): the same New Year's visit, right after Kitsune fixes her
+       plaque (p6) and before Kame's "too late" wish (p7). Kitsune over-uses her new rule ("change wish to hope") on a
+       New Year greeting: "I hope you a Happy New Year!" is wrong, so it is mute. Hoot and Gama-chan then show the two
+       kinds of wish: a personal wish looks inside (far from real); a greeting wish goes out to someone like a gift, and
+       there wish works like hope. Ids stay p9/p10 so the picture files keep their names; the reader shows them 7th and 8th. */
+    {
+      id: "p9",
+      title: "Happy New Year!",
+      alt: "Still at the snowy shrine on New Year's Day, by the pine decorations at the gate. Usagi bows to Professor Hoot on a low stone lantern; Kitsune raises a finger, sure of her new rule; Tsunagi looks puzzled on the right.",
+      lines: [
+        { who: "usagi", en: "Professor Hoot, I wish you a Happy New Year!", ja: "先生、すてきな新年になりますように！", x: 2, y: 33, w: 27, tail: "b", anchor: "b", tx: 52, voice: n },
+        /* a wrong sentence on purpose: shown, never read aloud */
+        { who: "kitsune", en: "Change wish to hope! \"I hope you a Happy New Year!\"", ja: "wish は hope に変えるんでしょ！", x: 42, y: 28, w: 29, tail: "b", anchor: "b", tx: 65, voice: n, mute: true },
+        { who: "tsunagi", en: "Hmm... wish? Isn't wish for things far from real?", ja: "ん…？ wish？ wish は現実から遠いことに使うんじゃないの？", x: 72, y: 39, w: 26, tail: "b", anchor: "b", tx: 46, voice: n },
+      ],
+    },
+    {
+      id: "p10",
+      title: "A gift of words",
+      alt: "Professor Hoot holds up a small wrapped New Year present; Gama-chan explains on the left; Tsunagi understands on the right.",
+      lines: [
+        { who: "hoot", en: "Hoo-hoo! Does this wish look inside you, or out to a friend?", ja: "ホッホー！ この wish は、自分の心の中を見ているかな？ それとも友だちに向いているかな？", x: 35, y: 35, w: 34, tail: "b", anchor: "b", tx: 41, voice: n },
+        { who: "gama", en: "\"I wish I had...\" looks inside. \"I wish you luck!\" goes out to a friend, like a gift.", ja: "「〜だったらなあ」は自分の中の願い。「幸運を！」は相手にあげる、ことばのプレゼントだよ。", x: 2, y: 39, w: 31, tail: "b", anchor: "b", tx: 78, voice: n },
+        { who: "tsunagi", en: "So here, wish works like hope: \"I hope you have good luck!\"", ja: "だから、ここの wish は hope と同じ。「幸運がありますように！」", x: 71, y: 34, w: 27, tail: "b", anchor: "b", tx: 14, voice: n },
+      ],
+    },
     {
       id: "p7",
       title: "Too late for Kame",
@@ -319,7 +366,7 @@ export const WISH_COULD: ClayComic = {
       lines: [
         { who: "kitsune", en: "I passed! I'm so happy!", ja: "合格した！ すごくうれしい！", x: 12, y: 27, w: 34, tail: "b", anchor: "b", tx: 78, voice: n },
         { who: "tsunagi", en: "You did it, Kitsune!", ja: "やったね、キツネ！", x: 48, y: 27, w: 30, tail: "b", anchor: "b", tx: 15, voice: n },
-        { who: "caption", en: "Tip: I hope I can... (maybe!) / I wish I could... (I don't think so) / I wish I had... (too late)", ja: "hope は「できるかも！」、wish と could は「むりかも」、wish と had は「もう遅い」", x: 3, y: 96, w: 62, tail: "n", anchor: "b", voice: n },
+        { who: "caption", en: "Tip: I hope I can... (maybe!) / I wish I could... (I don't think so) / I wish I had... (too late) / I wish you luck! (a gift of words)", ja: "hope は「できるかも！」、wish と could は「むりかも」、wish と had は「もう遅い」、wish と相手は「ことばのプレゼント」", x: 3, y: 96, w: 62, tail: "n", anchor: "b", voice: n },
       ],
     },
   ],
