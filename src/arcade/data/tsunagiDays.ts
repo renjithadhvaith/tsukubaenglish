@@ -32,7 +32,8 @@ export type DayLine = {
   x: number;
   y: number;
   w: number;
-  tail: "l" | "r" | "b" | "n";
+  /** t = a thought bubble (two little dots under it point at the thinker) */
+  tail: "l" | "r" | "b" | "n" | "t";
   /** "b" = y is the bubble's BOTTOM edge, so a tall bubble low in the frame is never cut off */
   anchor?: "b";
   /** where the tail sits along the bubble's edge, in % of its width (default: near the left corner). Dec 2026 */

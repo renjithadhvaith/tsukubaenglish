@@ -70,12 +70,14 @@ export const WHOSE_PARK: ClayComic = {
   panels: [
     {
       id: "p1",
-      title: "The textbook",
-      alt: "A clay classroom. Kitsune the fox reads the textbook aloud; Usagi the rabbit holds the same book. Tsunagi sits at a desk in the back, puzzled.",
+      title: "The map",
+      alt: "A clay classroom. Kitsune the fox points at a chalk map on the board. Usagi the rabbit looks at the circled square C. Tsunagi sits at a desk, puzzled.",
+      /* Dec 11 2026 (Renjith): Kitsune gives the directions, Usagi looks at space C and says the line, Tsunagi only
+         THINKS "Your park?!" (thought bubble, tail "t"), which leads into panel 2. */
       lines: [
-        { who: "kitsune", en: "We have a nice park.", ja: "わたしたちには すてきな 公園が あります。", x: 42, y: 33, w: 30, tail: "b", anchor: "b", tx: 95, voice: n },
-        { who: "usagi", en: "Your park is in space C.", ja: "あなたの 公園は Cの ところに あります。", x: 66, y: 20, w: 32, tail: "b", anchor: "b", tx: 66, voice: n },
-        { who: "tsunagi", en: "Hmm... wait!", ja: "うーん…ちょっと まって！", x: 3, y: 29, w: 26, tail: "b", anchor: "b", tx: 58, voice: n },
+        { who: "kitsune", en: "We have a nice park. Go straight and turn right.", ja: "わたしたちには すてきな 公園が あります。まっすぐ 行って、右に まがってね。", x: 6, y: 26, w: 36, tail: "b", anchor: "b", tx: 82, voice: n },
+        { who: "usagi", en: "Your park is in space C.", ja: "あなたの 公園は Cの ところに あります。", x: 44, y: 29, w: 28, tail: "b", anchor: "b", tx: 46, voice: n },
+        { who: "tsunagi", en: "Your park?!", ja: "あなたの 公園？！", x: 74, y: 34, w: 23, tail: "t", anchor: "b", tx: 42, voice: n },
       ],
     },
     {

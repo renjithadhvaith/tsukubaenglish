@@ -24,12 +24,13 @@
       Both are off under "reduce motion". */
 
 /* eslint-disable @typescript-eslint/no-explicit-any */
-import { useCallback, useEffect, useRef, useState } from "react";
+import { useCallback, useEffect, useLayoutEffect, useRef, useState } from "react";
 import { createPortal } from "react-dom";
 import { store } from "../../lib/core";
 import { sayPackOnly } from "../../lib/speech";
 import { vpHas, loadVoiceIndex } from "../../lib/voicepack";
 import { lowEnd } from "../../games/ride3d";
+import { CuteLoader } from "../CuteLoader";
 import { WHO_NAME, jaKey, type DayEpisode, type DayLine } from "../../data/tsunagiDays";
 
 function appleTouch() {
@@ -80,6 +81,41 @@ export const stillUrl = (ep: string, i: number | string, lite = false, talk = fa
 export const BADGE_URL = "/tsunagi/badge.png";
 /** the 2-frame talking loop: one clay "exposure" per 4th of a second (12 fps shot on twos, like the island) */
 const TALK_MS = 250;
+
+/** keep every speech bubble inside the panel (see the 📱 note in the reader). Exported for the tests. */
+export function fitBubbles(fr: HTMLElement) {
+  const bubs = [...fr.querySelectorAll<HTMLElement>(".tdy-bub")];
+  fr.style.removeProperty("--tdy-k");
+  const place = () => {
+    let tooBig = false;
+    const W = fr.clientWidth,
+      H = fr.clientHeight;
+    for (const b of bubs) {
+      b.style.translate = "";
+      /* offset* ignore transforms, so the pop-in scale does not fool the measure */
+      const x = b.offsetLeft,
+        y = b.offsetTop,
+        w = b.offsetWidth,
+        h = b.offsetHeight;
+      const tail = b.classList.contains("tdy-tail-t") ? 26 : b.classList.contains("tdy-tail-b") ? 10 : 0;
+      const pad = 3;
+      if (w > W - 2 * pad || h + tail > H - 2 * pad) tooBig = true;
+      let dx = 0,
+        dy = 0;
+      if (x < pad) dx = pad - x;
+      else if (x + w > W - pad) dx = Math.max(pad - x, W - pad - (x + w));
+      if (y < pad) dy = pad - y;
+      else if (y + h + tail > H - pad) dy = Math.max(pad - y, H - pad - (y + h + tail));
+      if (dx || dy) b.style.translate = `${Math.round(dx)}px ${Math.round(dy)}px`;
+    }
+    return tooBig;
+  };
+  let k = 1;
+  while (place() && k > 0.62) {
+    k = Math.round((k - 0.12) * 100) / 100;
+    fr.style.setProperty("--tdy-k", String(k));
+  }
+}
 
 export default function TsunagiDay({
   episode,
@@ -239,6 +275,36 @@ export default function TsunagiDay({
       }
     };
   }, [N, close, hush]);
+
+  /* 📱 Dec 11 2026 (Renjith: "texts were hidden when I turned the phone horizontally"). Sideways on a phone the
+     panel is short, so a bubble placed near the top (y is its BOTTOM edge) grew up past the frame and was cut off by
+     the frame's rounded clip. After every layout we now measure each bubble and nudge it back inside the frame
+     (the CSS `translate` property, so it never fights the pop/breathe animations, which use `transform`). If a
+     bubble is simply bigger than the frame, the bubble text shrinks a step (--tdy-k) and we measure again. */
+  const frameRef = useRef<HTMLDivElement | null>(null);
+  const [fitTick, setFitTick] = useState(0);
+  useEffect(() => {
+    const on = () => setFitTick((t) => t + 1);
+    window.addEventListener("resize", on);
+    window.addEventListener("orientationchange", on);
+    let ro: ResizeObserver | null = null;
+    try {
+      ro = new ResizeObserver(on);
+      if (frameRef.current) ro.observe(frameRef.current);
+    } catch {
+      /* old browsers: resize/orientationchange still cover it */
+    }
+    return () => {
+      window.removeEventListener("resize", on);
+      window.removeEventListener("orientationchange", on);
+      ro?.disconnect();
+    };
+  }, []);
+  useLayoutEffect(() => {
+    const fr = frameRef.current;
+    if (!fr) return;
+    fitBubbles(fr);
+  }, [fitTick, i, ja, picReady, intro, lite]);
 
   /* swipe */
   const sx = useRef<number | null>(null);
@@ -415,7 +481,7 @@ export default function TsunagiDay({
           onPointerDown={onDown}
           onPointerUp={onUp}
         >
-          <div className="tdy-frame">
+          <div className="tdy-frame" ref={frameRef}>
             {/* the picture and the medallion drift together, so the badge never slides off Tsunagi's chest */}
             <div className={"tdy-plate" + (i % 2 ? " alt" : "")} key={panel.id}>
               <img
@@ -444,6 +510,12 @@ export default function TsunagiDay({
                 />
               )}
             </div>
+            {/* 🍡 Dec 11 2026: the clay mochi hops until this panel's picture has arrived (slow school Wi-Fi) */}
+            {!picReady && !intro && (
+              <div className="tdy-load">
+                <CuteLoader small emoji="🎬" label="Loading the panel…" ja="パネルを よみこみ中…" />
+              </div>
+            )}
             {picReady &&
               !intro &&
               panel.lines.map((l, n) => (
@@ -606,7 +678,7 @@ export const TDY_CSS = `
   background:#7A5CCF!important; color:#fff!important; border-color:#5B41A8!important;
   box-shadow:inset 0 2px 5px rgba(0,0,0,.28)!important; }
 .tdy-stage{ position:relative; display:grid; place-items:center; touch-action:pan-y; }
-.tdy-frame{ position:relative; width:min(100%, calc((100vh - 170px) * 1.6)); aspect-ratio:16/10; border-radius:16px; overflow:hidden; background:#A9C9EE;
+.tdy-frame{ position:relative; width:min(100%, calc((100vh - 170px) * 1.6)); width:min(100%, calc((100dvh - 170px) * 1.6)); aspect-ratio:16/10; border-radius:16px; overflow:hidden; background:#A9C9EE;
   box-shadow:inset 0 0 0 2px rgba(90,70,40,.15), 0 10px 24px -14px rgba(60,40,20,.6); }
 /* the picture + the medallion: one wrapper, one slow drifting push-in, so they can never come apart.
    It starts already scaled past 1, so no edge of the panel is ever uncovered. */
@@ -624,7 +696,7 @@ export const TDY_CSS = `
   box-shadow:0 18px 30px -12px rgba(40,25,10,.55); }
 /* speech bubbles: soft clay pills, readable on any panel */
 .tdy-bub{ position:absolute; z-index:2; box-sizing:border-box; padding:.45em .7em .5em; border-radius:16px; --tdy-bg:#FFFDF8; background:var(--tdy-bg); color:#231F3A;
-  box-shadow:0 6px 12px -6px rgba(40,30,20,.45), inset 0 -3px 6px rgba(120,100,70,.10); font:800 clamp(.78rem, 1.9vw, 1.12rem)/1.22 var(--u-display, "Fredoka", system-ui);
+  box-shadow:0 6px 12px -6px rgba(40,30,20,.45), inset 0 -3px 6px rgba(120,100,70,.10); font:800 calc(clamp(.78rem, 1.9vw, 1.12rem) * var(--tdy-k, 1))/1.22 var(--u-display, "Fredoka", system-ui);
   transition:transform 180ms var(--ua-smooth, ease), box-shadow 180ms ease; animation:tdyPop 320ms cubic-bezier(.34,1.56,.64,1) both; }
 .tdy-who{ display:block; font-size:.66em; font-weight:700; letter-spacing:.02em; opacity:.6; text-transform:uppercase; }
 .tdy-ja{ display:block; margin-top:.15em; font-weight:600; font-size:.78em; opacity:.8; }
@@ -639,6 +711,15 @@ export const TDY_CSS = `
 .tdy-tail-l::after{ right:100%; top:14px; border-right-color:var(--tdy-bg); border-left-width:0; }
 .tdy-tail-r::after{ left:100%; top:14px; border-left-color:var(--tdy-bg); border-right-width:0; }
 .tdy-tail-n::after{ display:none; }
+/* 💭 a thought bubble (Dec 11 2026, Tsunagi's "Your park?!"): rounder, italic, and two little clay dots instead of a tail */
+.tdy-tail-t{ border-radius:26px; font-style:italic; }
+.tdy-tail-t::after{ left:var(--tdy-tx, 20px); top:calc(100% + 3px); width:13px; height:13px; border:0; border-radius:50%;
+  background:var(--tdy-bg); box-shadow:0 3px 5px -3px rgba(40,30,20,.5); }
+.tdy-tail-t::before{ content:""; position:absolute; left:calc(var(--tdy-tx, 20px) + 9px); top:calc(100% + 18px); width:7px; height:7px;
+  border-radius:50%; background:var(--tdy-bg); box-shadow:0 3px 5px -3px rgba(40,30,20,.5); }
+/* 🍡 the loading mochi over a panel whose picture has not arrived yet */
+.tdy-load{ position:absolute; inset:0; z-index:3; display:grid; place-items:center; background:rgba(247,240,230,.6); color:#2A2440; }
+.tdy-load .cl-wrap{ min-height:0; padding:.4rem; }
 /* 💡 the grammar card before panel 1 (clay grammar comics, Dec 2026) */
 .tdy-intro{ position:absolute; inset:5% 7%; z-index:4; overflow:auto; display:flex; flex-direction:column; gap:.4em; padding:1em 1.3em; border-radius:18px;
   background:rgba(255,251,242,.96); color:#2A2440; box-shadow:0 14px 30px -12px rgba(40,25,10,.6); font:600 clamp(.85rem, 2vw, 1.2rem)/1.35 var(--u-display, "Fredoka", system-ui);
@@ -679,7 +760,36 @@ export const TDY_CSS = `
 .tdy-sr{ position:absolute; width:1px; height:1px; overflow:hidden; clip:rect(0 0 0 0); white-space:nowrap; }
 @keyframes tdyFade{ from{ opacity:0; } } @keyframes tdyIn{ from{ opacity:0; } } @keyframes tdyPop{ from{ opacity:0; transform:translateY(6px) scale(.92); } }
 @keyframes tdySay{ 0%,100%{ transform:scale(1.045); } 50%{ transform:scale(1.075); } }
-@media (max-width:600px){ .tdy{ padding:.45rem; border-radius:18px; } .tdy-bub{ font-size:.72rem; padding:.35em .55em; } .tdy-dot{ width:12px; height:12px; } }
+@media (max-width:600px){ .tdy{ padding:.45rem; border-radius:18px; } .tdy-bub{ font-size:calc(.72rem * var(--tdy-k, 1)); padding:.35em .55em; } .tdy-dot{ width:12px; height:12px; } }
+/* 📱 Dec 11 2026: a phone turned sideways. The page is only ~360–430px tall, so the title row and the ◀ ● ▶ row used
+   to squeeze the panel down to ~350px wide while the bubbles kept their full size, and the top bubbles were cut off.
+   Sideways, the buttons move into a slim column on the right, the panel gets the whole height, and the bubble text is
+   sized from the panel's own width (container units), so it always fits; fitBubbles() then keeps each bubble inside. */
+@media (orientation: landscape) and (max-height: 520px){
+  .tdy-back{ padding:max(4px, env(safe-area-inset-top)) max(6px, env(safe-area-inset-right)) max(4px, env(safe-area-inset-bottom)) max(6px, env(safe-area-inset-left)); }
+  .tdy{ width:100%; height:100%; box-sizing:border-box; display:grid; grid-template-columns:minmax(0, 1fr) auto;
+    grid-template-rows:auto minmax(0, 1fr) auto; grid-template-areas:"stage head" "stage gap" "stage foot"; gap:.35rem .5rem; padding:.4rem; border-radius:14px; }
+  .tdy-head{ grid-area:head; flex-direction:column; align-items:stretch; }
+  .tdy-head h2{ position:absolute; width:1px; height:1px; overflow:hidden; clip:rect(0 0 0 0); white-space:nowrap; }
+  .tdy-tools{ display:grid; grid-template-columns:repeat(2, 42px); gap:.3rem; }
+  .tdy-tools .u-btn{ min-width:42px; min-height:40px; padding:.15rem; font-size:1rem; }
+  .tdy-stage{ grid-area:stage; min-height:0; height:100%; }
+  .tdy-frame{ container-type:inline-size; max-height:100%; border-radius:12px;
+    width:min(100%, calc((100vh - 26px) * 1.6)); width:min(100%, calc((100dvh - 26px) * 1.6)); }
+  .tdy-stage.is-photo .tdy-frame{ width:min(92%, calc((100dvh - 80px) * 1.6)); }
+  .tdy-bub{ padding:.3em .5em .35em; border-radius:12px; font-size:calc(.68rem * var(--tdy-k, 1));
+    font-size:calc(clamp(10px, 2.15cqw, 15px) * var(--tdy-k, 1)); }
+  .tdy-ja{ font-size:.82em; }
+  .tdy-intro{ inset:3% 4%; padding:.6em .9em; gap:.3em; font-size:clamp(11px, 2.3cqw, 15px); }
+  .tdy-foot{ grid-area:foot; display:grid; grid-template-columns:auto auto; grid-template-areas:"dots dots" "prev next"; gap:.35rem; justify-content:center; }
+  .tdy-foot > .u-btn:first-child{ grid-area:prev; }
+  .tdy-foot > :last-child{ grid-area:next; }
+  .tdy-foot .u-btn{ min-width:42px; min-height:40px; padding:.15rem .4rem; }
+  .tdy-dots{ grid-area:dots; display:grid; grid-template-columns:repeat(5, 12px); gap:.35rem; justify-content:center; }
+  .tdy-dot{ width:11px; height:11px; }
+  .tdy-end{ flex-direction:column; gap:.3rem; }
+  .tdy-end .u-btn{ font-size:.85rem; }
+}
 @media (prefers-reduced-motion: reduce){ .tdy-back, .tdy-bub, .tdy-bub.is-saying, .tdy-still, .tdy-badge, .tdy-plate{ animation:none; } .tdy-plate{ transform:none; } }
 `;
 (function start() {
