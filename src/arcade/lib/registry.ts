@@ -22,6 +22,7 @@ import { COMICS } from '../data/comics';
 import { CRITTERS } from '../data/critterTales';
 import { HOUSE_LINES } from '../data/houseShow';
 import { DAYS } from '../data/tsunagiDays';
+import { CLAY_COMICS } from '../data/clayComics';
 import { funZoneGrades, requestFunZone } from '../games/homecards';
 import { GAME_META } from '../games/meta';
 import { HIDDEN_DISCOVERIES } from '../universe/hiddenEnglishData';
@@ -30,7 +31,7 @@ import { DESTINATIONS } from '../world/gatewayDestinations';
 export type RegistryOpenAction =
   | { kind: 'route'; route: string }
   | { kind: 'funzone'; game?: string }
-  | { kind: 'modal'; modal: 'day' | 'planet' | 'house' | 'koi' | 'kakashi' | 'diary' };
+  | { kind: 'modal'; modal: 'day' | 'planet' | 'house' | 'koi' | 'kakashi' | 'diary'; episode?: string };
 
 export interface RegistryEntry {
   id: string;
@@ -422,6 +423,19 @@ export function buildReachableRegistry(L0: LockSnapshot | null | undefined, pv =
     });
   }
 
+  // Clay grammar comics (Dec 2026): one per grammar article, same reader as Tsunagi's Day
+  for (const cc of CLAY_COMICS) {
+    entries.push({
+      id: `comic:clay:${cc.id}`,
+      icon: '📖',
+      name: `Clay Comic: ${cc.title}`,
+      ja: cc.titleJa,
+      where: `Grade ${cc.grade.replace(/^g/, '')} · Clay Comics · ${cc.grammar}`,
+      action: { kind: 'modal', modal: 'day', episode: cc.id },
+      searchBlob: makeBlob('clay comic grammar', cc.title, cc.titleJa, cc.grammar, cc.keywords, 'コミック まんが manga'),
+    });
+  }
+
   if (isTeacherView || L.isOpen('xtra.album5') || L.isOpen('xtra.album6')) {
     entries.push({
       id: 'comic:planet',
@@ -634,10 +648,69 @@ export function openRegistryEntry(entry: RegistryEntry): void {
     requestFunZone(a.game);
     return;
   }
-  if (a.modal === 'day') void import('../components/tsunagiday/open').then(m => m.openTsunagiDay());
+  if (a.modal === 'day') void import('../components/tsunagiday/open').then(m => m.openTsunagiDay(undefined, a.episode));
   else if (a.modal === 'planet') void import('../components/open').then(m => m.openTsunagiPlanet());
   else if (a.modal === 'house') void import('../components/tsunagihouse/open').then(m => m.openTsunagiHouse());
   else if (a.modal === 'koi') void import('../components/koibook/open').then(m => m.openKoiBook());
   else if (a.modal === 'kakashi') void import('../components/kakashi/open').then(m => m.openKakashiFilm());
   else if (a.modal === 'diary') void import('../games/tsunagidiary').then(m => m.openTsunagiDiary());
+}
+
+/* 📍 "Where is it?" (Dec 11 2026, Renjith): the place chip on a search result is a button too. It takes you to the
+   place that holds the item (its unit, grade, Fun Zone, the island…), so you can find it again without search.
+   Returns null when the item has no place of its own. */
+export type RegistryPlace =
+  | { kind: 'route'; route: string; tab?: string | undefined; selector?: string }
+  | { kind: 'funzone' }
+  | { kind: 'home'; selector: string }
+  | { kind: 'modal'; modal: 'house' }
+  | { kind: 'search'; query: string };
+
+export function placeOf(entry: RegistryEntry): RegistryPlace | null {
+  const a = entry.action;
+  const w = entry.where;
+  if (a.kind === 'route') {
+    const parts = a.route.split('/').filter(Boolean);
+    if (parts.length > 2) {
+      /* a game or activity inside a unit: open that unit on the right tab and light up its button */
+      const tab = (w.split('·').pop() || '').trim();
+      const last = parts[parts.length - 1]!;
+      return { kind: 'route', route: parts.slice(0, -1).join('/'), tab: TAB_NAMES.has(tab) ? tab : undefined, selector: `[data-game="${last}"]` };
+    }
+    if (parts.length > 1) return { kind: 'route', route: parts.slice(0, -1).join('/') };
+    if (/^Home/.test(w) || /^g\d/.test(a.route)) return { kind: 'home', selector: '.u-h1' };
+    return null;
+  }
+  if (a.kind === 'funzone') return a.game ? { kind: 'funzone' } : null;
+  if (entry.id.startsWith('comic:clay:')) {
+    const cc = CLAY_COMICS.find(c => 'comic:clay:' + c.id === entry.id);
+    return cc ? { kind: 'route', route: cc.grade, selector: '.cc-shelf' } : null;
+  }
+  if (/^Tsunagi.s House ·/.test(w)) return { kind: 'modal', modal: 'house' };
+  if (/Island/.test(w)) return { kind: 'home', selector: '.tsu-cheerbox' };
+  return null;
+}
+
+/** go to an item's place; 'search' places are handled by the search box itself */
+const TAB_NAMES = new Set(['Warm up', 'Listen', 'Sounds', 'Speak', 'Read & Write', 'Sentences', 'Think!', 'Team', 'Activities', 'Fun']);
+const flash = (selector: string, tries = 12) => {
+  const el = document.querySelector(selector) as HTMLElement | null;
+  if (!el) { if (tries > 0) window.setTimeout(() => flash(selector, tries - 1), 150); return; }
+  el.scrollIntoView({ behavior: 'smooth', block: 'center' });
+  el.classList.add('hs-flash');
+  window.setTimeout(() => el.classList.remove('hs-flash'), 1800);
+};
+
+export function openPlace(p: RegistryPlace): void {
+  if (p.kind === 'route') {
+    if (p.tab) store.set('tab', p.tab);
+    go(p.route);
+    if (p.selector) window.setTimeout(() => flash(p.selector!), 150);
+  }
+  else if (p.kind === 'funzone') requestFunZone();
+  else if (p.kind === 'modal') void import('../components/tsunagihouse/open').then(m => m.openTsunagiHouse());
+  else if (p.kind === 'home') {
+    go('');
+    window.setTimeout(() => flash(p.selector), 120);
+  }
 }

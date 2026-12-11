@@ -153,21 +153,27 @@ describe('phase 10: Clay Ocean Chain (G6) + Clay Clock Tower Day (G4)', () => {
   });
   it('9 Dec: Ibaraki Flower Park — every sentence has one marked mistake, three seeds, and the fix among them', () => {
     expect(fitsGrade('flowerpark', 5)).toBe(true); expect(fitsGrade('flowerpark', 9)).toBe(true); expect(fitsGrade('flowerpark', 4)).toBe(false);
-    for (const m of [ACT_FIT, GUIDES, EXTRA, SHAPE_ACTS]) expect(m.flowerpark).toBeTruthy();
+    for (const m of [ACT_FIT, GUIDES, EXTRA, SHAPE_ACTS]) expect(m['flowerpark']).toBeTruthy();
     expect(OWN_MUSIC.has('flowerpark')).toBe(true);
     for (const n of [1, 2, 3]) expect(existsSync(pub(`/clayart/howto/flowerpark-${n}.webp`))).toBe(true);
     const fp = readFileSync(pub('/flowerpark/index.html'), 'utf8');
     for (const a of ['nemophila', 'tulip', 'rose', 'plum', 'sunflower', 'kochia', 'dusk', 'bouquet']) expect(existsSync(pub(`/flowerpark/art/${a}.webp`)), a).toBe(true);
     expect(existsSync(pub('/shared/icons/flowerpark.webp'))).toBe(true);
-    const rows = [...fp.matchAll(/^  S\('(\w+)', '((?:[^'\\]|\\.)*)', \[([^\]]*)\]/gm)];
-    expect(rows.length).toBeGreaterThanOrEqual(48);
-    for (const [, g, s, o] of rows) {
-      expect((s.match(/\{[^}]*\}/g) || []).length, s).toBe(1);
-      const opts = o.split(',').map(x => x.trim().replace(/^'|'$/g, ''));
-      expect(opts.length, s).toBe(3); expect(new Set(opts).size, s).toBe(3);
-      expect(['nemophila', 'tulip', 'rose', 'plum', 'sunflower', 'kochia']).toContain(g);
+    /* 10 Dec: the bank moved to bank.js, sorted by grade and unit: every NH5–NH3 unit has at least 6 sentences */
+    const bank = readFileSync(pub('/flowerpark/bank.js'), 'utf8'); const win: any = {}; new Function('window', bank)(win);
+    const B: { u: string; s: string; opts: string[]; h: string; j: string }[] = win.FP_BANK;
+    expect(B.length).toBeGreaterThanOrEqual(250);
+    const per: Record<string, number> = {};
+    for (const it of B) {
+      expect((it.s.match(/\{[^}]*\}/g) || []).length, it.s).toBe(1);
+      expect(it.opts.length, it.s).toBe(3); expect(new Set(it.opts).size, it.s).toBe(3);
+      expect(it.h && it.j, it.s).toBeTruthy();
+      expect(['nemophila', 'tulip', 'rose', 'plum', 'sunflower', 'kochia']).toContain(win.FP_GARDEN_OF(it.u));
+      per[it.u] = (per[it.u] || 0) + 1;
     }
-    for (const real of ['I can {} baseball.', 'I can {speaking} English.', 'It is from {myself}.']) expect(fp).toContain(real); // from the class reports
+    for (const u of ['g5u1', 'g5u8', 'g6u1', 'g6u8', 'g7u1', 'g7u10', 'g8u1', 'g8u7', 'g9u1', 'g9u6']) expect(per[u] || 0, u).toBeGreaterThanOrEqual(6);
+    const fpAll = fp + bank;
+    for (const real of ['I can {} baseball.', 'I can {speaking} English.', 'It is from {myself}.']) expect(fpAll).toContain(real); // from the class reports
     expect(fp).toContain('window.__fp');
   });
   it('10 Dec: Echo Reef uses the clay sea friends; Word Snake visits the real gardens', () => {

@@ -259,7 +259,7 @@ export function GlassCarousel({ items, id, start = 0, label }: { items: GcItem[]
   if (!n) return null;
   const cur = items[clamp(idx, 0, n - 1)] as GcItem;
   return (
-    <div className={'gc' + (open ? ' gc-isopen' : '') + (lite ? ' gc-lite' : '')} ref={wrap}
+    <div className={'gc' + (open ? ' gc-isopen' : '') + (flipping ? ' gc-isflip' : '') + (lite ? ' gc-lite' : '')} ref={wrap}
       style={{ ['--gc-cw' as any]: dims.cw + 'px', ['--gc-ch' as any]: dims.ch + 'px', ['--gc-stage' as any]: dims.stageH + 'px', ['--gc-c' as any]: cur.color }}
       role="region" aria-roledescription="carousel" aria-label={label}>
       <div className="gc-amb" aria-hidden="true"><i /><i /><i /></div>

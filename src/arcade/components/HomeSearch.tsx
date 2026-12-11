@@ -87,7 +87,31 @@ export function HomeSearch() {
                   <span className="hs-name">{item.name}</span>
                   {item.ja && <span className="hs-ja" lang="ja">{item.ja}</span>}
                 </span>
-                <span className="hs-where">{item.where}</span>
+                {(() => {
+                  const place = reg?.placeOf(item);
+                  if (!place) return <span className="hs-where">{item.where}</span>;
+                  const goPlace = (e: React.SyntheticEvent) => {
+                    e.stopPropagation();
+                    e.preventDefault();
+                    sfx.pop();
+                    if (place.kind === 'search') { setQuery(place.query); return; }
+                    setQuery('');
+                    reg?.openPlace(place);
+                  };
+                  return (
+                    <span
+                      className="hs-where hs-where-go"
+                      role="link"
+                      tabIndex={0}
+                      data-testid={`search-where-${item.id}`}
+                      title="Show where it is · どこにあるか見る"
+                      onClick={goPlace}
+                      onKeyDown={e => { if (e.key === 'Enter' || e.key === ' ') goPlace(e); }}
+                    >
+                      📍 {item.where}
+                    </span>
+                  );
+                })()}
               </button>
             ))
           )}

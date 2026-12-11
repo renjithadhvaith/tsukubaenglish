@@ -1,0 +1,23 @@
+import { describe, expect, it } from 'vitest';
+import { placeOf, type RegistryEntry } from './registry';
+
+const e = (p: Partial<RegistryEntry>): RegistryEntry => ({ id: 'x', icon: '', name: '', ja: '', where: '', searchBlob: '', action: { kind: 'route', route: '' }, ...p });
+
+describe('📍 placeOf (search result place chip)', () => {
+  it('a game in a unit opens the unit on its tab and points at the game', () => {
+    expect(placeOf(e({ where: 'Grade 5 (New Horizon 5) · Activities', action: { kind: 'route', route: 'g5/u1/dreamdict' } })))
+      .toEqual({ kind: 'route', route: 'g5/u1', tab: 'Activities', selector: '[data-game="dreamdict"]' });
+  });
+  it('a Paper Peek comic opens its unit', () => {
+    expect(placeOf(e({ where: 'G7 Unit 6 · Paper Peek Comic', action: { kind: 'route', route: 'g7/u6/papercomic' } })))
+      .toMatchObject({ kind: 'route', route: 'g7/u6', tab: undefined });
+  });
+  it('a unit opens its grade; a grade points at the grade list on Home', () => {
+    expect(placeOf(e({ action: { kind: 'route', route: 'g7/u6' } }))).toEqual({ kind: 'route', route: 'g7' });
+    expect(placeOf(e({ where: 'Home · Grades', action: { kind: 'route', route: 'g7' } }))).toEqual({ kind: 'home', selector: '.u-h1' });
+  });
+  it('a clay comic goes to its grade comic shelf; Fun Zone games open the Fun Zone', () => {
+    expect(placeOf(e({ id: 'comic:clay:whose-park', action: { kind: 'modal', modal: 'day', episode: 'whose-park' } }))).toEqual({ kind: 'route', route: 'g5', selector: '.cc-shelf' });
+    expect(placeOf(e({ action: { kind: 'funzone', game: 'tissue' } }))).toEqual({ kind: 'funzone' });
+  });
+});

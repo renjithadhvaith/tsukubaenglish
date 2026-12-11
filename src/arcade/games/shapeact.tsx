@@ -6,12 +6,13 @@
    picture and give it: “This is for you!” Teacher setting 👂: the press asks instead (listening). Built for the class TV:
    ⛶ makes the workshop fill the screen. */
 import { useEffect, useRef, useState } from 'react';
+import { DATA } from '../data/units';
 import type { GameCtx } from './types';
 import { HowTo } from './howto';
 import { Criteria, Dialogue, Plan } from './langacts';
 import './activities.css';
 
-function ClayFrame({ path, title }: { path: string; title: string }) {
+function ClayFrame({ path, title, query = '' }: { path: string; title: string; query?: string }) {
   const box = useRef<HTMLDivElement>(null); const [fs, setFs] = useState(false);
   useEffect(() => { const h = () => setFs(!!document.fullscreenElement && document.fullscreenElement === box.current); document.addEventListener('fullscreenchange', h); return () => document.removeEventListener('fullscreenchange', h); }, []);
   const full = () => {
@@ -21,7 +22,7 @@ function ClayFrame({ path, title }: { path: string; title: string }) {
       Promise.resolve(p).then(() => { try { void (screen.orientation as any)?.lock?.('landscape')?.catch?.(() => {}); } catch { /* ignore */ } }).catch(() => {});
     } catch { /* ignore */ }
   };
-  const src = ((import.meta as any).env?.BASE_URL || '/') + path + '/index.html?embed=1';
+  const src = ((import.meta as any).env?.BASE_URL || '/') + path + '/index.html?embed=1' + query;
   return (
     <div className="ss-wrap">
       <div className="u-row"><button className="u-btn u-main" onClick={full}>{fs ? '🗗 Leave full screen' : '⛶ Full screen (class TV)'}</button></div>
@@ -113,6 +114,14 @@ export function ClockTower({ ctx }: { ctx: GameCtx }) {
     </div>
   );
 }
+/* the unit the activity was opened from (#/g7/u5/…), so Flower Park can offer that unit's own sentences first */
+function fpUnitQuery(ctx: GameCtx): string {
+  try {
+    const m = /^#\/(g\d)\/(u\d+)\b/.exec(location.hash); if (!m) return '';
+    const g = DATA.find(x => x.id === m[1]); const u = g?.units.find(x => x.id === m[2]);
+    return '&u=' + encodeURIComponent(m[1] + m[2]) + (u ? '&t=' + encodeURIComponent(u.title) : '');
+  } catch { return ''; }
+}
 /* 🌷 Ibaraki Flower Park (Grade 5 – JHS 3): spot the mistake in a sentence; every fix grows a flower in a real garden */
 export function FlowerPark({ ctx }: { ctx: GameCtx }) {
   return (
@@ -125,7 +134,7 @@ export function FlowerPark({ ctx }: { ctx: GameCtx }) {
       <HowTo id="flowerpark" grade={ctx.grade} />
       <Criteria purpose="Fix every garden sign so the whole flower bed blooms." gap="Some mistakes are missing words; students must look between the words, not only at them." build="Pairs write their own sentence with one mistake for another pair to find." />
       <Dialogue lines={[['A', 'I can baseball. Hmm… something is missing.'], ['B', 'I can play baseball!'], ['A', 'She play tennis every day.'], ['B', 'She plays tennis every day.']]} />
-      <ClayFrame path="flowerpark" title="Ibaraki Flower Park" />
+      <ClayFrame path="flowerpark" title="Ibaraki Flower Park" query={fpUnitQuery(ctx)} />
     </div>
   );
 }

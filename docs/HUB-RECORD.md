@@ -2001,3 +2001,114 @@ Renjith: "It asks What time is it?, the sentence and the clock both show 6, ✔ 
 - **🎛️ Knobs → 🖼️ Pictures: Normal / Big / Bigger** (saved on the device) makes every game picture 1.35× or 1.7× bigger. Monkey Escape's question picture is also bigger by default (4.4 rem, was 3.3 rem).
 - **Word Snake**: the snake now has a clay head painted in Google Flow (seen from above; normal and happy-closed-eyes faces, `public/snake/`), with a matte clay-green body and lime spots to match.
 - **Clay Shape Workshop**: colours are paint pots with a drip instead of round blobs (a round blob looked like the "circle" shape).
+
+## Dec 10 2026 — smoother running, loaders without the mochi flash, no lock flash for the teacher
+- **Monkey Escape**: the run looked glitchy because frame 1 of both Flow sheets is a crouch and the frames flicked at 12/10 fps. Now the monkey steps through a stride order without the crouch (0 → 5 → 3 → 4 → 2) at 9 fps, and the boss skips its crouch frame at 8 fps.
+- **Loaders**: stand-alone pages showed the pink mochi and then swapped to the game's own clay icon. `shared/cute-loader.js` now puts the game icon in from the first frame (an empty spot waits for it; the mochi only comes back if the icon fails). `lazyGame()` takes the game's icon too (Monkey Escape shows the monkey from the start instead of 🎮 first).
+- **Locks**: on a phone, coming back to the tab reloaded the page and the Grade 5 lock showed for a second until the cloud said "teacher". The last confirmed teacher answer is now remembered (`teacher.cache`), but only while the device still holds a signed-in session; a failed owner check keeps the last answer instead of locking. Student devices that never signed in start locked as before.
+
+## Dec 10 2026 — Haunted House page turns; Flower Park sentences for every unit
+- **Haunted House**: turning a page showed the paper cut-out emoji for a second (the last page's "painting loaded" state carried over, then the cut-outs showed while the new painting loaded). Each scene now mounts fresh (`key={at}`), shows only its sky while the painting fades in, uses the cut-outs only if there is no painting, and all 12 paintings preload when the house opens.
+- **Ibaraki Flower Park**: the bank moved to `public/flowerpark/bank.js` and grew from 49 to **259 sentences, at least 6 for every unit** of NH5, NH6, NH1, NH2 and NH3, each built on that unit's grammar and words (units.ts goals and key sentences). Every unit grows in one garden: G5–6 Nemophila Hills · JHS1 U1–5 Tulip Fields · JHS1 U6–10 Rose Garden · JHS2 U1–3 Plum Garden · JHS2 U4–7 Sunflower Field · JHS3 Kochia Hills.
+- Opened from a unit (#/g7/u5/…), Flower Park shows a gold **🌷 This unit** card first ("JHS 1 · Unit 5 · My Brother in Hawaii · 7 sentences") and "Open the gate" plays that unit, topped up from its garden. 133 new corrected-sentence voices (Whisper-checked). Test: every sentence has one marked mistake and three different seeds; every unit has ≥ 6.
+
+## Dec 10 2026 — fixes from Antigravity's screenshot audit (191 games × 4 screen sizes)
+- **Tsukuba Express Rush**: pressing Depart at once crashed ("reading 'height'") when the second house picture was still loading; a loading house now falls back to the other one.
+- **Sound Lab**: the embedded tools may use the motion sensors (`allow="… accelerometer; gyroscope"`). The negative circle radius and clipped title are inside the external Sound Garden pages, not in this repo.
+- **Karuta Duel**: card pictures grow with the card (were 29 px in an 80 px card on a phone, now 40 px); on a phone held sideways the two players sit side by side with Again in the middle instead of two tiny stacked boards.
+- **Map Directions**: the 5 columns always share the width (`minmax(0,1fr)`); long place names wrap inside their square, so the map can never run off the right edge.
+- **Shell Shuffle**: cards shrink to fit 5 across a phone (were a fixed 7 rem and overlapped); names wrap at word breaks.
+- **Clay Shape Workshop**: on a narrow phone the task pill moves left and stops before the 👂 and ⚙️ buttons.
+- **App-mode bar**: the space at the top of the page follows the bar's real height every time it changes (ResizeObserver), so a Fit chip ("72%") or bigger TV buttons never cover the Team Quiz scores.
+- Checked and fine: Kakashi, Memory Album and Moonlight Encore load (the audit's timeouts were its browser waiting on blocked Google Fonts; the loader gives up waiting after 15 s). Most "under the top bar" findings were screenshots taken after the page had scrolled; at load every game clears the bar at 390×760, 760×390, 1024×768 and 1280×720. Ibaraki's Tsunagi runs in from the left edge, the audit caught her mid-run.
+- Also fixed three strict type errors from 10 Dec (picZoom.ts, phase10.test.ts).
+
+## Dec 10 2026 — carousel ghosting when a grade is tapped (filmed frame by frame)
+- **Glass frame ghost:** when the middle card flipped, the empty glass frame grew 6 % while fading for 0.25 s, so a pale card outline hung behind the turning card. It now vanishes at once (`.gc-isopen .gc-lens`).
+- **Colour leaking:** the soft coloured lights behind the middle card (`.gc-amb`) showed as yellow blotches once the card turned edge-on. They switch off for the flip and while the card is open (`gc-isflip`), and fade back when it closes.
+- **Colour bloom removed:** opening a grade or unit no longer grows a tinted copy of the card over the new page (`lib/enter.ts`); the page appears and its title settles in. The ✨ Premium chime stays.
+
+## Dec 10 2026 — 📖 Clay Grammar Comics: "Whose Park Is It Anyway?"
+- New: clay grammar comics, one per grammar article (Renjith's pronoun doc), in a Mary and Max claymation look made in
+  Google Flow. First one: "Whose Park Is It Anyway?" (your / we / the, G5), 8 panels with English + Japanese bubbles.
+- Same clay cast every time: Tsunagi, Gama-chan, Professor Hoot, Kitsune, Usagi, Mayor Kame, Shiba (new speakers in
+  `data/tsunagiDays.ts`). Character sheet, prompts and steps: `docs/CLAY-COMICS.md`.
+- They open in the Tsunagi's Day reader (`openTsunagiDay(onClose, episodeId)`); data `data/clayComics.ts`, panels
+  `public/tsunagi/days/whose-park/`. Find them in Home search ("clay comic", the title, or the grammar).
+- Tsunagi's medallion is baked into these pictures (made with badge.png as reference), so no badge overlay.
+- Voice: lines are `new` (silent until recorded); `scripts/voice-tsunagi.ts` now includes them.
+
+## Dec 10 2026 (night) — 📖 Clay comics: bubbles at the speaker, あ Japanese toggle, 💡 grammar card, voices
+- **Bubbles:** every "Whose Park" bubble now sits over its speaker with the tail pointing at them (new `tx` = tail
+  position in % of the bubble; `anchor: "b"` keeps tall bubbles inside the frame). Two Tsunagis' photo panel is now
+  marked by `photo: true` instead of "any panel called p6".
+- **あ toggle (reader header):** Japanese under the bubbles is off by default and remembered per device (`tdy.ja`).
+  With あ on, 🔊 reads each English bubble and then its Japanese line in the Japanese voice.
+- **💡 Grammar card:** every clay comic starts with a short explanation (English + Japanese, `intro` in
+  `data/clayComics.ts`); 🔊 reads it (English, then Japanese); "Start the comic ▶" opens panel 1; 💡 shows it again.
+- **Voices:** `bun scripts/voice-claycomics.ts` writes `voice-batches/claycomics.tsv` (English, made in Colab with
+  LINES_URL) and `claycomics-ja.tsv` (Japanese, made with `scripts/voice-onnx/claycomics_ja.py`, Kokoro jf_alpha).
+  Packs `claycomics-1d34cac4.mp3`, `claycomics-ja-0bdf49a9.mp3` merged; `voice-trims.py` run.
+
+## Dec 11 2026 — 📖 "Whose Park": ✕ on the 💡 card, priming page and panels 9–10
+- ✕ closes the 💡 grammar card (back to the panel you were on).
+- The 💡 card can have more pages (`intro.more`, "Next ▶ · つぎへ"). Page 2 of "Whose Park" explains Renjith's
+  "The Question That Shapes the Answer" (priming) for ES: say "silk" five times → cows drink "milk"?, and the
+  ピザって10回言って game (ひじ → "ひざ!"); so "I have a nice park." is OK too — check the question first.
+- Panels 9–10 (Google Flow, same cast refs + badge): Hoot asks Kitsune "What do you have in your town?" → "I have a
+  nice park!"; Gama-chan: "You heard 'you have', so you said 'I have'. That's priming!"
+- Voices: 9 English (Colab, pack claycomics-5b88dd65) + 10 Japanese (jf_alpha, new keys "ja whose-park intro1 n",
+  p9/p10); readings for 「you have」「I have」「we have」 OK, 10回 added to READ in scripts/voice-claycomics.ts.
+
+## Dec 11 2026 — 📍 Home search: the place chip takes you there
+- The place chip on every search result ("Grade 5 (New Horizon 5) · Activities", "G7 Unit 6 · Paper Peek Comic"…) is
+  now a button (📍). It opens the place that holds the item, so it can be found again without search:
+  a game/activity → its unit, on the right tab (Activities, Games…), and its button flashes; a unit → its grade;
+  a grade → "Pick your grade" on Home; Fun Zone games → the Fun Zone; island items → the island on Home;
+  Tsunagi's House items → the house; clay comics → the list of all clay comics.
+- Code: `placeOf` / `openPlace` in `lib/registry.ts`, chip in `components/HomeSearch.tsx`, game buttons carry
+  `data-game`; tests `lib/registryPlace.test.ts`. Tapping the rest of the row still opens the item itself.
+
+## Dec 11 2026 — 📖 "Whose Park" panel order: the bench scene is the ending again
+- Order now: p1–p6, p9 (Hoot asks Kitsune "What do you have in your town?"), p10 (priming), p7 ("I have" / "WE
+  have", new caption "Both are OK! 'I' is just me. 'We' is all of us."), p8 (bench at sunset, the ending).
+  Panel ids (and voice keys) are unchanged; only the order in `data/clayComics.ts` moved.
+- Voices: caption made in Colab (pack claycomics-491add45, only that pack merged) + Japanese (jf_alpha).
+
+## Dec 11 2026 — 📖 Clay comics get a home; 🕰️ gate pictures in time order
+- Each clay comic now has a `grade`; the grade page shows a "📖 Clay Grammar Comics" shelf under the units
+  ("Whose Park" → Grade 5). The search 📍 chip for a clay comic opens that grade and flashes the shelf
+  (before, it only re-ran the search, so nothing seemed to happen). Search place text: "Grade 5 · Clay Comics · …".
+- World Gateway / Match Cut: each word's museum pictures now go oldest → newest (`yearOf()` +
+  sorted `MATCH_SETS` in `data/matchcut.ts`; B.C. dates, "4th–7th century", "late 1400s", "about 1813" all read).
+  Tests: `data/matchcutYear.test.ts`.
+
+## Dec 11 2026 — 🕰️ gate reel in time order (for real); Word of the Day letter centred
+- The World Gateway reel showed photos in the order they finished **loading**, not the data order, so the
+  oldest → newest sort did not show. `WelcomeGate.tsx` now keeps the ready list sorted. The last photo of the reel
+  is the first one again on purpose (the reel loops).
+- Word of the Day: a picture with a letter label (south → compass + "S") keeps the letter centred under it.
+- Checked the live Lovable build (Dec 11, 06:30): clay comic panel order p1–p6, p9, p10, p7, p8 and the bubble
+  positions are live; an old tab or the Netlify copy (not redeployed) shows the older comic.
+
+## Dec 11 2026 — 🐛 comic pictures follow the panel, not its position; Kame's gate moves to 8; gate: each object once
+- Bug: the Tsunagi's Day reader picked the picture file by the panel's position (`p${i+1}.webp`), so after
+  re-ordering "Whose Park", positions 9–10 showed the p9/p10 pictures under the p7/p8 bubbles. `stillUrl()` now
+  takes the panel id (`/tsunagi/days/<ep>/<id>.webp`); Two Tsunagis is unchanged (its ids are in order).
+- "Whose Park" order: p1 p2 p3 p4 p6 p9 p10 p7 **p5** p8 (Dec 11 06:51: Kame opens the park, then the bench ending) — Mayor Kame opens the park ("everyone's park") right
+  before "I have / WE have" and the bench ending.
+- World Gateway: `uniqueObjects()` shows each museum object once (other angles "…s1/s2", "(2)/(3)", and matching
+  pairs such as the two pricket candlesticks sf41-190-120/121). Match Cut keeps every photo (it needs 4+ a word).
+
+## Dec 11 2026 — 🖼️ World Gateway / Match Cut: one photo per object, 36 photos replaced
+- Checked every word's photos by eye. 36 photos were other angles of an object already shown (or the matching twin
+  of a pair): rooster aquamanile ×3 views, longcase clock ×3, frog amulet ×4, oil lamps, bottles, duck, helmet…
+  They were removed and replaced with **different** objects from the same source (The Met's public-domain / CC0
+  photos on Wikimedia Commons), each with its date and an object box measured in the browser:
+  frog (lotus-pad frog, 10.130.1928, jasper frog), rooster (Etruscan askos, Chelsea porcelain, US figure), clock
+  (mirror clock c.1565, musical clock c.1625), vase (Sèvres c.1778, Aladdin vase, Water Lily vase), lamp
+  (Rothschild lamp, mosque lamp c.1285, Tiffany-style "Lotus, Pagoda"), duck, fish, turtle, mask, mirror, bottle,
+  box, spoon, bowl, cow, candlestick, helmet, comb. Every word now has 5+ photos, all different objects, oldest → newest.
+- `sameObject()` now only flags the same museum number with another view suffix (safety net for future additions);
+  test `data/matchcutYear.test.ts` checks the whole list.
+- "Whose Park" order: … p10, p7 ("I have / WE have"), p5 (Kame opens the park), p8 (bench ending).

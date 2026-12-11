@@ -388,7 +388,10 @@ function MonkeyEscapeRunner({ askNext, onRecord, onFinish, unitItems = [] }: Run
         for (const r of [mkRunRef, mkLeapRef, mkSwingRef, mkCheerRef]) if (r.current) r.current.style.display = r === pose ? '' : 'none';
         // Dec 9 2026: a real 6-frame run cycle (Google Flow sheet), so the legs actually move
         if (mkRunStripRef.current) {
-          const f = calm || st === 'victory' ? 0 : Math.floor(S.t * 12) % 6;
+          // 10 Dec 2026: it looked glitchy — frame 1 of the sheet is a crouch, and 12 fps flicked through all six.
+          // Now a proper stride order (stride → passing → up → other stride → passing), no crouch, at 9 fps.
+          const RUN_SEQ = [0, 5, 3, 4, 2];
+          const f = calm || st === 'victory' ? 0 : (RUN_SEQ[Math.floor(S.t * 9) % RUN_SEQ.length] ?? 0);
           mkRunStripRef.current.setAttribute('x', String(-f * 180));
         }
       }
@@ -414,7 +417,8 @@ function MonkeyEscapeRunner({ askNext, onRecord, onFinish, unitItems = [] }: Run
       if (bossGroupRef.current) {
         const stomp = inBoss && !calm ? Math.abs(Math.sin(S.t * 9.5)) * -6 : 0;
         if (bossStripRef.current) {
-          const bf = inBoss && !calm ? Math.floor(S.t * 10) % 8 : 0;
+          const BOSS_SEQ = [0, 2, 3, 4, 5, 6, 7]; /* frame 1 of the sheet is a crouch: left out so the stride stays smooth */
+          const bf = inBoss && !calm ? (BOSS_SEQ[Math.floor(S.t * 8) % BOSS_SEQ.length] ?? 0) : 0;
           bossStripRef.current.setAttribute('x', String(-bf * 204));
         }
         bossGroupRef.current.style.transform = `translate3d(${S.bossX.toFixed(1)}px, ${(275 + stomp).toFixed(1)}px, 0)`;

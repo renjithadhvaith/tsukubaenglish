@@ -1,3 +1,4 @@
+import { CLAY_COMICS } from '../data/clayComics';
 import { useEffect, useMemo, useState } from 'react';
 import { DATA, allItemsEverywhere, gradeOf, lockIdFor, parseText, resolveUnit, store, today, unitContent, unitLabel, unitsOf, unitStars, poolFrom, bestStars } from '../lib/core';
 import { useLocks } from '../lib/locks';
@@ -242,7 +243,27 @@ export function GradePage({ gid }: { gid: string }) {
         })}
       </div>}
       {(pv || (!L.teacher && codesAllowed())) && <div className="u-row left u-gap"><CodeToggle on={showAll} set={setShowAll} /></div>}
+      <ClayComicShelf gid={gid} />
     </Gate>
+  );
+}
+
+/* 📖 Clay Grammar Comics for this grade (Dec 11 2026): their home in the app, so they can be found without search */
+function ClayComicShelf({ gid }: { gid: string }) {
+  const list = CLAY_COMICS.filter(c => c.grade === gid);
+  if (!list.length) return null;
+  return (
+    <section className="cc-shelf" aria-label="Clay Grammar Comics">
+      <h2 className="cc-shelf-h">📖 Clay Grammar Comics <span lang="ja">ねんど まんが</span></h2>
+      <div className="u-row left">
+        {list.map(c => (
+          <button key={c.id} type="button" className="u-btn cc-shelf-btn" style={{ ['--c' as any]: gc(gid) }}
+            onClick={() => { void import('../components/tsunagiday/open').then(m => m.openTsunagiDay(undefined, c.id)); }}>
+            <b>{c.title}</b> <span className="u-small">· {c.grammar}</span>
+          </button>
+        ))}
+      </div>
+    </section>
   );
 }
 
@@ -317,7 +338,7 @@ export function UnitPage({ gid, uid }: { gid: string; uid: string }) {
         {openTabs.length > 0 && games.map(g => {
           const st = bestStars(key + '/' + g.id); const fresh = g.isNew && isNewGame(g.id);
           return (
-            <button key={g.id} className="u-game" style={{ ['--c' as any]: gc(gid) }} onClick={() => go(key + '/' + g.id)}>
+            <button key={g.id} className="u-game" data-game={g.id} style={{ ['--c' as any]: gc(gid) }} onClick={() => go(key + '/' + g.id)}>
               {fresh && <span className="u-new">NEW</span>}
               {picks.includes(g.id) && <span className="u-new u-pick" title="Best for this unit">⭐ Best for this unit</span>}
               {isActs && !fitsGrade(g.id, grade) && <span className="u-new u-offgrade" title="Not for this grade">🔼 Above / below this grade</span>}

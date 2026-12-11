@@ -25,6 +25,9 @@ button{font:inherit;color:inherit;border:0;cursor:pointer}
 #task b{display:block;font-size:calc(var(--k,1) * 30px);line-height:1.1}
 #task span{font-size:calc(var(--k,1) * 16px);opacity:.75}
 #task.pop{animation:wob .5s}
+/* 10 Dec 2026 (audit): on a narrow phone the centred task pill ran under the 👂 button. It moves left and stops before the buttons. */
+@media (max-width:560px){#task{left:max(12px,env(safe-area-inset-left));transform:rotate(-1deg);max-width:calc(100vw - 150px)}#task.pop{animation:wobL .5s}}
+@keyframes wobL{30%{transform:rotate(2deg) scale(1.08)}60%{transform:rotate(-2deg) scale(.97)}}
 @keyframes wob{30%{transform:translateX(-50%) rotate(2deg) scale(1.08)}60%{transform:translateX(-50%) rotate(-2deg) scale(.97)}}
 #score{position:absolute;right:max(12px,env(safe-area-inset-right));top:max(10px,env(safe-area-inset-top));padding:8px 14px;font-weight:700;font-size:calc(var(--k,1) * 22px)}
 .ctl{position:absolute;top:calc(max(10px,env(safe-area-inset-top)) + calc(var(--k,1) * 58px));display:flex;gap:10px;pointer-events:auto}
