@@ -701,12 +701,17 @@ function draw(t, dt) {
   for (let k = kEnd; k >= kStart; k--) for (const side of [-1, 1]) { const z = k * 9 - dist + (side > 0 ? 4.5 : 0); if (z > 7 && z < 230) items.push({ z, f: () => scenery(k, side, z, S, sea) }); }
   for (let k = Math.floor((dist + 200) / 25); k * 25 > dist + 6; k--) { const z = k * 25 - dist; items.push({ z: z + 0.01, f: () => pole(z, S) }); }
   for (let i = Math.max(0, gi - 1); i < Math.min(gantries.length, gi + 3); i++) { const z = gantries[i].pos - dist; if (z > 2 && z < 190) items.push({ z: z - 0.02, f: () => gantry(gantries[i], z, S) }); }
-  for (let i = 1; i < 4; i++) { const z = i * SEG - dist; if (z > -40 && z < 220) items.push({ z: Math.max(z, 6.5), f: () => station(i, z, S) }); }
+  /* 11 Dec 2026: a platform runs from 30 m before its station to 120 m after it, so as one shape it was painted over the train
+     while we stopped there (the train looked as if it ran onto or over the platform). Draw the part behind the train before it
+     and only the part in front of it after it; keep drawing until the platform's far end has gone by. */
+  for (let i = 1; i < 4; i++) { const z = i * SEG - dist; if (z > -114 && z < 220) {
+    items.push({ z: Math.max(z, TRAINZ + 1.01), f: () => station(i, z, S, TRAINZ - 0.05, 999) });
+    if (z - 30 < TRAINZ) items.push({ z: Math.max(z - 30, 6.5), f: () => station(i, z, S, 0, TRAINZ) }); } }
   for (const L of LANDMARKS) { const z = L.d - dist; if (z > 4 && z < 230) items.push({ z, f: () => landmark(L, z, S) }); if (!L.seen && z < (L.sky ? 150 : 70) && z > 0 && st === 'run') { L.seen = true; if (art[L.k]) spot(L.say); } }
   items.sort((a, b) => b.z - a.z);
   drawTracks(S);
   for (const it of items) if (it.z > TRAINZ + 1) it.f();
-  drawTrain(t, S);
+  drawTrain(t, S, dt);
   for (const it of items) if (it.z <= TRAINZ + 1) it.f();
   drawParticles(dt, sea, S);
   // colour grade + vignette
@@ -832,20 +837,20 @@ function building(x, z, r, S) {
     cx.save(); cx.font = `700 ${fs}px Fredoka,sans-serif`; cx.textAlign = 'center'; cx.fillStyle = `hsl(${hue},95%,${62 + lit * 10}%)`; cx.shadowColor = `hsl(${hue},100%,60%)`; cx.shadowBlur = lit * 18;
     cx.translate(p[0] + (x < 0 ? w / 2 - fs * 0.4 : -w / 2 + fs * 0.4), p[1] - h * 0.55); for (let i = 0; i < word.length; i++) cx.fillText(word[i], 0, i * fs * 0.95); cx.restore(); }
 }
-function station(i, z, S) {
-  const s = STATIONS[i]; const z2 = Math.max(z, 6.5), zFar = Math.min(z + 120, 230), zNear = Math.max(6.5, z - 30);
+function station(i, z, S, lo = 0, hi = 999) { // lo..hi: only the depths in this range (the part behind or in front of the train)
+  const s = STATIONS[i], zFar = Math.min(z + 120, 230, hi), zNear = Math.max(6.5, z - 30, lo);
   if (zNear >= zFar) return;
   for (const side of [-1, 1]) {
     const a = P(side * 5.3, 1.1, zNear), b = P(side * 5.3, 1.1, zFar), c = P(side * 11, 1.1, zFar), d = P(side * 11, 1.1, zNear);
     cx.fillStyle = rgb(mix(hex('#d8d3c6'), S.hor, 0.3)); cx.beginPath(); [a, b, c, d].forEach((p, k) => k ? cx.lineTo(p[0], p[1]) : cx.moveTo(p[0], p[1])); cx.fill();
     const e = P(side * 5.3, 0, zNear); cx.fillStyle = rgb(mix(hex('#8c8678'), [30, 30, 60], 1 - S.light)); cx.beginPath(); cx.moveTo(a[0], a[1]); cx.lineTo(b[0], b[1]); cx.lineTo(P(side * 5.3, 0, zFar)[0], P(side * 5.3, 0, zFar)[1]); cx.lineTo(e[0], e[1]); cx.fill();
     cx.fillStyle = '#ffd34d'; const y1 = P(side * 5.6, 1.12, zNear), y2 = P(side * 5.6, 1.12, zFar); cx.strokeStyle = '#ffd34d'; cx.lineWidth = Math.max(1, 0.12 * y1[2]); cx.beginPath(); cx.moveTo(y1[0], y1[1]); cx.lineTo(y2[0], y2[1]); cx.stroke();
-    for (let zz = Math.ceil(zNear / 15) * 15; zz < zFar; zz += 15) { const a1 = P(side * 9, 1.1, zz), a2 = P(side * 9, 4.4, zz); cx.strokeStyle = rgb(mix(hex('#4b5266'), S.hor, clamp(zz / 200, 0, 0.7))); cx.lineWidth = Math.max(1, 0.14 * a1[2]); cx.beginPath(); cx.moveTo(a1[0], a1[1]); cx.lineTo(a2[0], a2[1]); cx.stroke();
+    for (let zz = Math.ceil((z - 30) / 15) * 15; zz < zFar; zz += 15) { if (zz < zNear) continue; const a1 = P(side * 9, 1.1, zz), a2 = P(side * 9, 4.4, zz); cx.strokeStyle = rgb(mix(hex('#4b5266'), S.hor, clamp(zz / 200, 0, 0.7))); cx.lineWidth = Math.max(1, 0.14 * a1[2]); cx.beginPath(); cx.moveTo(a1[0], a1[1]); cx.lineTo(a2[0], a2[1]); cx.stroke();
       cx.fillStyle = S.light < 0.85 ? '#fff1c2' : '#e8eef4'; if (S.light < 0.85) { cx.shadowColor = '#ffd98a'; cx.shadowBlur = 0.8 * a2[2]; } cx.beginPath(); cx.arc(a2[0], a2[1], Math.max(1.5, 0.28 * a2[2]), 0, 7); cx.fill(); cx.shadowBlur = 0; }
   }
   // name board on the left platform
-  const zb = clamp(z + 20, 7, 225), p = P(-7.5, 3, zb), bw = 4.2 * p[2], bh = 1.6 * p[2];
-  if (bw > 14) { cx.fillStyle = '#fff'; cx.strokeStyle = '#1c2a55'; cx.lineWidth = Math.max(1, bw * 0.03); round(p[0] - bw / 2, p[1] - bh / 2, bw, bh, bh * 0.15); cx.fill(); cx.stroke();
+  const zb = Math.min(z + 20, 225), p = P(-7.5, 3, Math.max(zb, 6.5)), bw = 4.2 * p[2], bh = 1.6 * p[2];
+  if (bw > 14 && zb >= zNear && zb < zFar) { cx.fillStyle = '#fff'; cx.strokeStyle = '#1c2a55'; cx.lineWidth = Math.max(1, bw * 0.03); round(p[0] - bw / 2, p[1] - bh / 2, bw, bh, bh * 0.15); cx.fill(); cx.stroke();
     cx.fillStyle = '#1c2a55'; cx.textAlign = 'center'; cx.font = `700 ${bh * 0.42}px "Zen Maru Gothic",sans-serif`; cx.fillText(s.ja, p[0], p[1] + bh * 0.02); cx.font = `600 ${bh * 0.24}px Fredoka,sans-serif`; cx.fillText(s.en, p[0], p[1] + bh * 0.34); }
 }
 function round(x, y, w, h, r) { cx.beginPath(); cx.moveTo(x + r, y); cx.arcTo(x + w, y, x + w, y + h, r); cx.arcTo(x + w, y + h, x, y + h, r); cx.arcTo(x, y + h, x, y, r); cx.arcTo(x, y, x + w, y, r); cx.closePath(); }
@@ -867,8 +872,12 @@ function gantry(g, z, S) {
     cx.restore();
   });
 }
-function drawTrain(t, S) {
-  const target = LANES[lane]; trainX += (target - trainX) * 0.09; camX += (trainX * 0.72 - camX) * 0.05; lean += ((target - trainX) * 0.05 - lean) * 0.2;
+function drawTrain(t, S, dt = 1 / 60) {
+  /* 11 Dec 2026: the train only leaves its track over a crossover while rolling. Standing at a platform it stays on its rails
+     (a track picked during a stop is taken as it pulls away), and a crossover already begun always finishes on a track. */
+  const target = LANES[lane], onTrack = LANES.some(L => Math.abs(trainX - L) < 0.002), go = v > 0.5 || !onTrack ? 1 : 0;
+  trainX += (target - trainX) * (1 - Math.exp(-5.4 * go * dt)); if (Math.abs(target - trainX) < 0.002) trainX = target;
+  camX += (trainX * 0.72 - camX) * (1 - Math.exp(-3 * dt)); lean += ((target - trainX) * 0.05 * go - lean) * (1 - Math.exp(-12 * dt));
   const bob = Math.sin(t * 9) * 0.02 * clamp(v / 10, 0, 1);
   const base = P(trainX, 0, TRAINZ), s = base[2], w = 3.0 * s, h = 3.7 * s;
   cx.save(); cx.translate(base[0], base[1] + bob * s); cx.rotate(lean);
