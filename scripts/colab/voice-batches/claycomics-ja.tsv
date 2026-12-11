@@ -1,2 +1,33 @@
 key	pack	text	speech
-ja whose park p7 2	claycomics-ja	どちらも OK！「I」は じぶん だけ、「we」は みんな。	どちらも オーケー！アイ は じぶん だけ、ウィー は みんな。
+ja wish could intro 0	claycomics-ja	「wish + could」は、現実から遠いことに使います。「I wish I could fly.」（本当は飛べない。）	ウィッシュ と クッド は、現実から遠いことに使います。アイ ウィッシュ アイ クッド フライ。本当は、飛べない。
+ja wish could intro 1	claycomics-ja	「I wish I could pass the test.」は正しい英語です。でも「たぶん合格できない」と聞こえます。	アイ ウィッシュ アイ クッド パス ザ テスト は、正しい英語です。でも、たぶん合格できない、と聞こえます。
+ja wish could intro 2	claycomics-ja	本当に合格のチャンスがあるなら、hope を使おう。「I hope I can pass the test!」	本当に合格のチャンスがあるなら、ホープ を使おう。アイ ホープ アイ キャン パス ザ テスト！
+ja wish could intro 3	claycomics-ja	直すのは could → can ではなく、wish → hope です。wish のあとでは、can はいつも could になります。	直すのは、クッド を キャン に することではなく、ウィッシュ を ホープ に することです。ウィッシュ のあとでは、キャン は いつも クッド に なります。
+ja wish could intro1 0	claycomics-ja	hope は「本当に起こるかも」。wish は「現実から遠い」か「もう遅い」ことです。	ホープ は、本当に起こるかも。ウィッシュ は、現実から遠いか、もう遅いことです。
+ja wish could intro1 1	claycomics-ja	hope はふつうの形：「I hope it is sunny tomorrow.」 wish は形を1つ前にずらします：「I wish it were sunny.」（今は雨。）	ホープ は、ふつうの形。アイ ホープ イット イズ サニー トゥモロー。ウィッシュ は、形を ひとつ前に ずらします。アイ ウィッシュ イット ワー サニー。今は、雨。
+ja wish could intro1 2	claycomics-ja	だから、どちらの動詞を選ぶかで、自分の気持ちが相手に伝わります。hope は「いけるかも！」、wish は「たぶん無理」。	だから、どちらの動詞を選ぶかで、自分の気持ちが相手に伝わります。ホープ は、いけるかも！ ウィッシュ は、たぶん無理。
+ja wish could intro1 3	claycomics-ja	目標には hope が前向き：「I hope I can win.」 夢には wish がぴったり：「I wish I could meet a dinosaur.」	目標には、ホープ が前向き。アイ ホープ アイ キャン ウィン。夢には、ウィッシュ がぴったり。アイ ウィッシュ アイ クッド ミート ア ダイナソー。
+ja wish could intro2 0	claycomics-ja	もう遅いときは had を使います。「I wish I had studied more.」（あまり勉強しなかった。）	もう遅いときは、ハッド を使います。アイ ウィッシュ アイ ハッド スタディド モア。あまり、勉強しなかった。
+ja wish could intro2 1	claycomics-ja	だれかに変わってほしいときは would を使います。「I wish you would stop talking.」（話すのをやめてほしいのに。）	だれかに変わってほしいときは、ウッド を使います。アイ ウィッシュ ユー ウッド ストップ トーキング。話すのを、やめてほしいのに。
+ja wish could intro2 2	claycomics-ja	「I wish you a Happy New Year!」は別の形です。wish + 人 + もの。could は出てきません。	アイ ウィッシュ ユー ア ハッピー ニュー イヤー は、別の形です。ウィッシュ、人、もの。クッド は出てきません。
+ja wish could intro2 3	claycomics-ja	「I wish to speak to the manager.」は、とてもていねいな「〜したい」です。夢の話ではありません。	アイ ウィッシュ トゥ スピーク トゥ ザ マネージャー は、とてもていねいな、したい、です。夢の話では、ありません。
+ja wish could p1 0	claycomics-ja	できた！「合格できたらいいのになあ」って書いたよ。	できた！「合格できたらいいのになあ」って書いたよ。
+ja wish could p1 1	claycomics-ja	キツネ、がんばってね！	キツネ、がんばってね！
+ja wish could p1 2	claycomics-ja	ん…？ ちょっと待って！	ん…？ ちょっと待って！
+ja wish could p2 0	claycomics-ja	「できたらいいのになあ」って、もうあきらめてるみたいに聞こえるよ！	「できたらいいのになあ」って、もうあきらめてるみたいに聞こえるよ！
+ja wish could p2 1	claycomics-ja	どうせ合格できない…。もうだめだ。	どうせ合格できない…。もうだめだ。
+ja wish could p3 0	claycomics-ja	えっ？ あきらめてないよ！	えっ？ あきらめてないよ！
+ja wish could p3 1	claycomics-ja	じゃあ、could を can に変えちゃおう！	じゃあ、クッド を キャン に変えちゃおう！
+ja wish could p4 0	claycomics-ja	ホッホー！ ウサギ、きみは飛べないね。なんて言う？	ホッホー！ ウサギ、きみは飛べないね。なんて言う？
+ja wish could p4 1	claycomics-ja	飛べたらいいのになあ…。あっ！ could だ！	飛べたらいいのになあ…。あっ！ クッド だ！
+ja wish could p5 0	claycomics-ja	じゃあ、わたしの文は正しかったの？	じゃあ、わたしの文は正しかったの？
+ja wish could p5 1	claycomics-ja	うん、正しい英語だよ。でも wish は現実から遠いことに使うんだ。「たぶん合格できない」と聞こえるよ。	うん、正しい英語だよ。でも ウィッシュ は現実から遠いことに使うんだ。「たぶん合格できない」と聞こえるよ。
+ja wish could p6 0	claycomics-ja	could を変えるんじゃない。wish を hope に変えるんだ！	クッド を変えるんじゃない。ウィッシュ を ホープ に変えるんだ！
+ja wish could p6 1	claycomics-ja	合格できるといいな！	合格できるといいな！
+ja wish could p6 2	claycomics-ja	それなら、やる気が伝わるね！	それなら、やる気が伝わるね！
+ja wish could p7 0	claycomics-ja	わしも若いころ、もっと勉強しておけばよかったのう。	わしも若いころ、もっと勉強しておけばよかったのう。
+ja wish could p7 1	claycomics-ja	ワン！	ワン！
+ja wish could p7 2	claycomics-ja	じゃあ、今がんばって勉強する！	じゃあ、今がんばって勉強する！
+ja wish could p8 0	claycomics-ja	合格した！ すごくうれしい！	合格した！ すごくうれしい！
+ja wish could p8 1	claycomics-ja	やったね、キツネ！	やったね、キツネ！
+ja wish could p8 2	claycomics-ja	hope は「できるかも！」、wish と could は「むりかも」、wish と had は「もう遅い」	ホープ は「できるかも！」、ウィッシュ と クッド は「むりかも」、ウィッシュ と ハッド は「もう遅い」

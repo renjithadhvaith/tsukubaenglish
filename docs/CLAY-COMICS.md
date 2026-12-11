@@ -8,6 +8,7 @@ Students find them through Home search ("clay comic", the title, or the grammar 
 | id | Title | Grammar | Article |
 | --- | --- | --- | --- |
 | `whose-park` | Whose Park Is It Anyway? | your / we / the (G5 "We have a nice park.") | "Whose Park Is It Anyway?" (Dec 2026) |
+| `wish-could` | The Wish That Couldn't | I hope I can / I wish I could / I wish I had (G9, NH3) | "The Wish That Couldn't" (Dec 2026) |
 
 ## The cast (keep every comic the same)
 
@@ -40,6 +41,8 @@ the image. Leave empty space at the top for speech bubbles.*
      (kana reading for the Japanese voice when a line has English words in it);
    - bubbles over their speaker: x, y, w in % of the panel, `anchor: "b"` (y = bubble bottom), `tx` = where the tail
      sits along the bubble (% of its width) so it points at the speaker's head; every line has `ja` (shown with あ).
+   - a wrong sentence a character says on purpose (Usagi's "I wish I can pass the test.") gets `mute: true`: it is
+     shown but never recorded or read aloud, and its Japanese line must not quote it.
 6. Voices: `bun scripts/voice-claycomics.ts` → `scripts/colab/voice-batches/claycomics.tsv` + `claycomics-ja.tsv`.
    Push, then in Colab (Learning_Hub_Voices, renbol2025) set step 6 LINES_URL to the raw GitHub address of
    `claycomics.tsv`, Run all (Drive: "No thanks" is fine). Japanese: `python3 scripts/voice-onnx/claycomics_ja.py <out>`

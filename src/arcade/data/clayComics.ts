@@ -167,6 +167,164 @@ export const WHOSE_PARK: ClayComic = {
   ],
 };
 
+/* Dec 12 2026 (Renjith's article "The Wish That Couldn't"): Grade 9 (New Horizon 3, wish + could).
+   "I wish I could pass the test." is correct English but sounds like "I won't pass" (wish = far from real). The fix is
+   to change wish to hope ("I hope I can pass the test!"), not could to can: "I wish I can" is not English, so Usagi's
+   try is a `mute` line (shown, never read aloud). Set at a winter shrine at the foot of Mt. Tsukuba (ema plaques before
+   the high school entrance tests); the ending is spring. Panels made in Google Flow like Whose Park (docs/CLAY-COMICS.md). */
+export const WISH_COULD: ClayComic = {
+  id: "wish-could",
+  title: "The Wish That Couldn't",
+  titleJa: "それ、あきらめてる？",
+  grammar: "I hope I can / I wish I could (G9)",
+  grade: "g9",
+  keywords: "wish could hope can wish had subjunctive irrealis pass the test ema shrine 仮定法 願う 望む 合格 絵馬 入試",
+  intro: {
+    point: "I hope I can... / I wish I could...",
+    en: [
+      "Wish + could is for things far from real: \"I wish I could fly.\" (I can't fly.)",
+      "\"I wish I could pass the test.\" is correct English. But it sounds like \"I don't think I will pass.\"",
+      "Do you have a real chance? Use hope: \"I hope I can pass the test!\"",
+      "Change wish to hope, not could to can. After wish, can always becomes could.",
+    ],
+    ja: [
+      "「wish + could」は、現実から遠いことに使います。「I wish I could fly.」（本当は飛べない。）",
+      "「I wish I could pass the test.」は正しい英語です。でも「たぶん合格できない」と聞こえます。",
+      "本当に合格のチャンスがあるなら、hope を使おう。「I hope I can pass the test!」",
+      "直すのは could → can ではなく、wish → hope です。wish のあとでは、can はいつも could になります。",
+    ],
+    jaSay: [
+      "ウィッシュ と クッド は、現実から遠いことに使います。アイ ウィッシュ アイ クッド フライ。本当は、飛べない。",
+      "アイ ウィッシュ アイ クッド パス ザ テスト は、正しい英語です。でも、たぶん合格できない、と聞こえます。",
+      "本当に合格のチャンスがあるなら、ホープ を使おう。アイ ホープ アイ キャン パス ザ テスト！",
+      "直すのは、クッド を キャン に することではなく、ウィッシュ を ホープ に することです。ウィッシュ のあとでは、キャン は いつも クッド に なります。",
+    ],
+    more: [
+      {
+        point: "Hope or wish?",
+        en: [
+          "Hope: it can really happen. Wish: it is far from real, or it is too late.",
+          "Hope uses normal forms: \"I hope it is sunny tomorrow.\" Wish moves one step back: \"I wish it were sunny.\" (It's raining now.)",
+          "So the verb you choose tells people what you believe. Hope says \"Maybe yes!\" Wish says \"Probably not.\"",
+          "For a goal, hope sounds brave: \"I hope I can win.\" For a dream, wish is just right: \"I wish I could meet a dinosaur.\"",
+        ],
+        ja: [
+          "hope は「本当に起こるかも」。wish は「現実から遠い」か「もう遅い」ことです。",
+          "hope はふつうの形：「I hope it is sunny tomorrow.」 wish は形を1つ前にずらします：「I wish it were sunny.」（今は雨。）",
+          "だから、どちらの動詞を選ぶかで、自分の気持ちが相手に伝わります。hope は「いけるかも！」、wish は「たぶん無理」。",
+          "目標には hope が前向き：「I hope I can win.」 夢には wish がぴったり：「I wish I could meet a dinosaur.」",
+        ],
+        jaSay: [
+          "ホープ は、本当に起こるかも。ウィッシュ は、現実から遠いか、もう遅いことです。",
+          "ホープ は、ふつうの形。アイ ホープ イット イズ サニー トゥモロー。ウィッシュ は、形を ひとつ前に ずらします。アイ ウィッシュ イット ワー サニー。今は、雨。",
+          "だから、どちらの動詞を選ぶかで、自分の気持ちが相手に伝わります。ホープ は、いけるかも！ ウィッシュ は、たぶん無理。",
+          "目標には、ホープ が前向き。アイ ホープ アイ キャン ウィン。夢には、ウィッシュ がぴったり。アイ ウィッシュ アイ クッド ミート ア ダイナソー。",
+        ],
+      },
+      {
+        point: "More wish patterns",
+        en: [
+          "Too late? Use had: \"I wish I had studied more.\" (I didn't study much.)",
+          "Want someone else to change? Use would: \"I wish you would stop talking.\"",
+          "\"I wish you a Happy New Year!\" is a different pattern: wish + person + thing. There is no could in it.",
+          "\"I wish to speak to the manager.\" is a very polite \"I want to\". It is not about a dream.",
+        ],
+        ja: [
+          "もう遅いときは had を使います。「I wish I had studied more.」（あまり勉強しなかった。）",
+          "だれかに変わってほしいときは would を使います。「I wish you would stop talking.」（話すのをやめてほしいのに。）",
+          "「I wish you a Happy New Year!」は別の形です。wish + 人 + もの。could は出てきません。",
+          "「I wish to speak to the manager.」は、とてもていねいな「〜したい」です。夢の話ではありません。",
+        ],
+        jaSay: [
+          "もう遅いときは、ハッド を使います。アイ ウィッシュ アイ ハッド スタディド モア。あまり、勉強しなかった。",
+          "だれかに変わってほしいときは、ウッド を使います。アイ ウィッシュ ユー ウッド ストップ トーキング。話すのを、やめてほしいのに。",
+          "アイ ウィッシュ ユー ア ハッピー ニュー イヤー は、別の形です。ウィッシュ、人、もの。クッド は出てきません。",
+          "アイ ウィッシュ トゥ スピーク トゥ ザ マネージャー は、とてもていねいな、したい、です。夢の話では、ありません。",
+        ],
+      },
+    ],
+  },
+  panels: [
+    {
+      id: "p1",
+      title: "The wish plaque",
+      alt: "A small clay shrine in winter at the foot of Mount Tsukuba. Kitsune holds up a wooden wish plaque she has just written; Usagi smiles at her; Tsunagi stands on the right, hand on her chin.",
+      lines: [
+        { who: "kitsune", en: "There! I wrote, \"I wish I could pass the test.\"", ja: "できた！「合格できたらいいのになあ」って書いたよ。", x: 5, y: 28, w: 38, tail: "b", anchor: "b", tx: 82, voice: n },
+        { who: "usagi", en: "Good luck, Kitsune!", ja: "キツネ、がんばってね！", x: 45, y: 29, w: 24, tail: "b", anchor: "b", tx: 58, voice: n },
+        { who: "tsunagi", en: "Hmm... wait!", ja: "ん…？ ちょっと待って！", x: 71, y: 40, w: 25, tail: "t", anchor: "b", tx: 28, voice: n },
+      ],
+    },
+    {
+      id: "p2",
+      title: "Did you give up?",
+      alt: "Tsunagi imagines Kitsune slumped over a desk on her test paper, waving a tiny white flag.",
+      lines: [
+        { who: "tsunagi", en: "\"I wish I could...\" sounds like you already gave up!", ja: "「できたらいいのになあ」って、もうあきらめてるみたいに聞こえるよ！", x: 2, y: 38, w: 35, tail: "b", anchor: "b", tx: 68, voice: n },
+        { who: "kitsune", en: "I can't pass... I give up.", ja: "どうせ合格できない…。もうだめだ。", x: 44, y: 24, w: 38, tail: "b", anchor: "b", tx: 56, voice: n },
+      ],
+    },
+    {
+      id: "p3",
+      title: "Change could?",
+      alt: "Back at the shrine. Kitsune looks shocked, holding her plaque; Usagi raises one finger with an idea; Tsunagi frowns on the right.",
+      lines: [
+        { who: "kitsune", en: "What? I didn't give up!", ja: "えっ？ あきらめてないよ！", x: 3, y: 22, w: 32, tail: "b", anchor: "b", tx: 78, voice: n },
+        /* a wrong sentence on purpose: shown, never read aloud */
+        { who: "usagi", en: "Then change could to can! \"I wish I can pass the test.\"", ja: "じゃあ、could を can に変えちゃおう！", x: 37, y: 25, w: 42, tail: "b", anchor: "b", tx: 46, voice: n, mute: true },
+      ],
+    },
+    {
+      id: "p4",
+      title: "Hoot's question",
+      alt: "Professor Hoot sits on a stone lantern and asks Usagi a question; Usagi thinks, then gets it. Kitsune watches in the middle.",
+      lines: [
+        { who: "hoot", en: "Hoo-hoo! Usagi, you can't fly. What do you say?", ja: "ホッホー！ ウサギ、きみは飛べないね。なんて言う？", x: 48, y: 21, w: 44, tail: "b", anchor: "b", tx: 60, voice: n },
+        { who: "usagi", en: "I wish I could fly... Oh! It's could!", ja: "飛べたらいいのになあ…。あっ！ could だ！", x: 2, y: 35, w: 34, tail: "b", anchor: "b", tx: 59, voice: n },
+      ],
+    },
+    {
+      id: "p5",
+      title: "Far from real",
+      alt: "Gama-chan holds up a little clay moon on a stick, far out of reach, and explains; Kitsune listens.",
+      lines: [
+        { who: "kitsune", en: "So my sentence was right?", ja: "じゃあ、わたしの文は正しかったの？", x: 58, y: 30, w: 38, tail: "b", anchor: "b", tx: 37, voice: n },
+        { who: "gama", en: "Yes, it's good English. But wish is for things far from real. It sounds like \"I won't pass.\"", ja: "うん、正しい英語だよ。でも wish は現実から遠いことに使うんだ。「たぶん合格できない」と聞こえるよ。", x: 2, y: 36, w: 43, tail: "b", anchor: "b", tx: 58, voice: n },
+      ],
+    },
+    {
+      id: "p6",
+      title: "Change wish, not could",
+      alt: "Gama-chan points at a fresh wooden plaque; Kitsune writes on it with a big smile; Tsunagi cheers.",
+      lines: [
+        { who: "gama", en: "Don't change could. Change wish to hope!", ja: "could を変えるんじゃない。wish を hope に変えるんだ！", x: 3, y: 34, w: 33, tail: "b", anchor: "b", tx: 72, voice: n },
+        { who: "kitsune", en: "I hope I can pass the test!", ja: "合格できるといいな！", x: 38, y: 32, w: 30, tail: "b", anchor: "b", tx: 54, voice: n },
+        { who: "tsunagi", en: "Now you sound ready!", ja: "それなら、やる気が伝わるね！", x: 70, y: 38, w: 27, tail: "b", anchor: "b", tx: 26, voice: n },
+      ],
+    },
+    {
+      id: "p7",
+      title: "Too late for Kame",
+      alt: "Mayor Kame sits on the shrine steps with an old dusty book; Shiba sits beside him; Kitsune listens on the right.",
+      lines: [
+        { who: "kame", en: "I wish I had studied more when I was young.", ja: "わしも若いころ、もっと勉強しておけばよかったのう。", x: 2, y: 26, w: 42, tail: "b", anchor: "b", tx: 68, voice: n },
+        { who: "shiba", en: "Woof!", ja: "ワン！", x: 45, y: 31, w: 14, tail: "b", anchor: "b", tx: 22, voice: n },
+        { who: "kitsune", en: "Then I'll study hard now!", ja: "じゃあ、今がんばって勉強する！", x: 61, y: 23, w: 36, tail: "b", anchor: "b", tx: 48, voice: n },
+      ],
+    },
+    {
+      id: "p8",
+      title: "Spring",
+      alt: "Spring at the shrine under cherry blossoms. Kitsune holds up her test paper with a big red flower circle; all seven clay friends cheer.",
+      lines: [
+        { who: "kitsune", en: "I passed! I'm so happy!", ja: "合格した！ すごくうれしい！", x: 12, y: 27, w: 34, tail: "b", anchor: "b", tx: 78, voice: n },
+        { who: "tsunagi", en: "You did it, Kitsune!", ja: "やったね、キツネ！", x: 48, y: 27, w: 30, tail: "b", anchor: "b", tx: 15, voice: n },
+        { who: "caption", en: "Tip: I hope I can... (maybe!) / I wish I could... (I don't think so) / I wish I had... (too late)", ja: "hope は「できるかも！」、wish と could は「むりかも」、wish と had は「もう遅い」", x: 3, y: 96, w: 62, tail: "n", anchor: "b", voice: n },
+      ],
+    },
+  ],
+};
+
 /** every clay grammar comic, newest last */
-export const CLAY_COMICS: ClayComic[] = [WHOSE_PARK];
+export const CLAY_COMICS: ClayComic[] = [WHOSE_PARK, WISH_COULD];
 export const clayComic = (id: string) => CLAY_COMICS.find((c) => c.id === id);

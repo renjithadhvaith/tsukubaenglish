@@ -35,6 +35,12 @@ const READ: [RegExp, string][] = [
   [/「I」/g, "アイ "],
   [/「we」/g, "ウィー "],
   [/10回/g, "じゅっかい"],
+  /* "The Wish That Couldn't" (G9, Dec 2026) */
+  [/\bcould\b/g, "クッド"],
+  [/\bcan\b/g, "キャン"],
+  [/\bwish\b/g, "ウィッシュ"],
+  [/\bhope\b/g, "ホープ"],
+  [/\bhad\b/g, "ハッド"],
 ];
 const reading = (t: string) => READ.reduce((s, [a, b]) => s.replace(a, b), t);
 const addJa = (key: string, t: string, say = reading(t)) => {
@@ -51,7 +57,7 @@ for (const c of CLAY_COMICS) {
   });
   for (const p of c.panels)
     p.lines.forEach((l, n) => {
-      addEn(l.en);
+      if (!l.mute) addEn(l.en); /* a wrong sentence on purpose is never recorded */
       if (l.ja) addJa(jaKey(c.id, p.id, n), l.ja);
     });
 }

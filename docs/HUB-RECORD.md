@@ -2112,3 +2112,15 @@ Renjith: "It asks What time is it?, the sentence and the clock both show 6, ✔ 
 - `sameObject()` now only flags the same museum number with another view suffix (safety net for future additions);
   test `data/matchcutYear.test.ts` checks the whole list.
 - "Whose Park" order: … p10, p7 ("I have / WE have"), p5 (Kame opens the park), p8 (bench ending).
+
+## Dec 12 2026 — 📖 Clay comic 2: "The Wish That Couldn't" (Grade 9)
+- From Renjith's article "The Wish That Couldn't" (wish + could vs hope + can). 8 panels at a winter shrine at the
+  foot of Mt. Tsukuba: Kitsune writes "I wish I could pass the test." on a wish plaque, Tsunagi hears giving up,
+  Usagi tries "I wish I can…", Professor Hoot's question ("you can't fly. What do you say?") brings back could,
+  Gama-chan: wish is for things far from real, so change wish to hope, not could to can → "I hope I can pass the
+  test!"; Mayor Kame: "I wish I had studied more when I was young."; spring ending (Kitsune passed).
+- 💡 card: 3 pages (wish/could vs hope/can and "change wish, not could"; hope or wish? with insights: real chance vs far from real, wish moves one step back, the verb tells what you believe, goal vs dream; more patterns: wish I had, wish you would, "I wish you a Happy New Year", wish to).
+- Grade 9 page shelf (`grade: "g9"`). New `mute` on a bubble: a wrong sentence on purpose is shown but never read
+  aloud (`playable()`, `scripts/voice-claycomics.ts` skips it). READ: could / can / wish / hope / had in Japanese lines.
+- Tests: `data/clayComics.test.ts` (pictures exist for every panel, bubbles inside the panel, card pages paired,
+  the wrong sentence is mute); `lib/registryPlace.test.ts` (wish-could → g9 shelf).

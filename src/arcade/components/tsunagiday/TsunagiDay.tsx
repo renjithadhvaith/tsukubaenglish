@@ -69,7 +69,8 @@ function calm(): boolean {
 }
 /** a line plays its recorded clip only when the clip exists AND (it is a new recording, or a reused clip Renjith
     has listened to). A line that fails this is still *read through* by 🔊 — it just holds silently (see hold()). */
-export const playable = (l: DayLine) => vpHas(l.en) && (l.voice.kind === "new" || l.voice.listened);
+/* Dec 2026: a `mute` line (a wrong sentence on purpose) is never played: students only hear correct English. */
+export const playable = (l: DayLine) => !l.mute && vpHas(l.en) && (l.voice.kind === "new" || l.voice.listened);
 /** how long a silent bubble stays lit, so the panel still reads at a child's pace */
 const hold = (l: DayLine) => Math.min(4200, Math.max(1100, 420 + l.en.length * 62));
 /** `talk` picks the rendered open-mouth frame of the 2-frame clay loop (p4b.webp) */

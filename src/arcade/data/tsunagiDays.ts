@@ -39,6 +39,9 @@ export type DayLine = {
   /** where the tail sits along the bubble's edge, in % of its width (default: near the left corner). Dec 2026 */
   tx?: number;
   voice: { kind: "reuse"; listened: boolean } | { kind: "new" };
+  /** Dec 2026: a wrong sentence on purpose (the mistake a character makes, e.g. "I wish I can pass"). It is shown, but
+      never recorded or read aloud, so students only hear correct English (docs/CLAY-ACTIVITY-CHECKLIST.md). */
+  mute?: true;
 };
 export type DayPanel = {
   id: string;
