@@ -372,6 +372,237 @@ export const WISH_COULD: ClayComic = {
   ],
 };
 
+/* Dec 12 2026 (Renjith's "Why Both...And Fails in Negation"): Grade 9 stretch comic on both / neither / not both and
+   either. Tsunagi gives away fruit at a little fruit stand: what you say decides which plate you get. Usagi (oranges yes,
+   apples no) says "I don't like both apples and oranges." It is correct English but unclear (it fits three of the four
+   plates: one or none), so Tsunagi hears neither and gives her nothing. Hoot's four plates are the four rows of the
+   truth table on the 💡 card. Then neither...nor (Kame), sentence-final either = "also not" (Gama-chan), Usagi's wrong
+   "I don't like apples too!" (mute: shown, never read aloud), too → either, "I do too / I don't either", and an offer
+   with either (pick one). Panels made in Google Flow like Whose Park (docs/prompts/EMPTY-PLATE-FLOW.md). */
+const YES = "○",
+  NO = "×";
+export const EMPTY_PLATE: ClayComic = {
+  id: "empty-plate",
+  title: "The Empty Plate",
+  titleJa: "からっぽのお皿",
+  grammar: "both / neither / not ... either (G9)",
+  grade: "g9",
+  keywords:
+    "both neither nor either too not both apples oranges truth table logic correlative conjunction negation de morgan 両方 どちらも どっちも 〜も 否定 真理表 ド・モルガン",
+  intro: {
+    point: "both / neither / not both",
+    en: [
+      "Both = yes and yes: \"I like both apples and oranges.\"",
+      "Neither = no and no: \"I like neither apples nor oranges.\" You can also say, \"I don't like apples or oranges.\"",
+      "Not both = only the \"both\" plate is out: \"I don't like both apples and oranges.\" It can mean one or none, so it is not clear.",
+      "Say which one: \"I like oranges, but I don't like apples.\"",
+    ],
+    ja: [
+      "both は「はい・はい」。「I like both apples and oranges.」（りんごもオレンジも好き。）",
+      "neither は「いいえ・いいえ」。「I like neither apples nor oranges.」（どちらも好きじゃない。）「I don't like apples or oranges.」とも言えます。",
+      "not both は「両方」のお皿だけがダメ。「I don't like both apples and oranges.」は「1つだけ」か「ゼロ」か分からないので、はっきりしません。",
+      "どっちか言おう：「I like oranges, but I don't like apples.」（オレンジは好き、りんごは好きじゃない。）",
+    ],
+    jaSay: [
+      "ボウス は、はい、はい。アイ ライク ボウス アップルズ アンド オレンジズ。りんごも オレンジも 好き。",
+      "ニーザー は、いいえ、いいえ。アイ ライク ニーザー アップルズ ノア オレンジズ。どちらも 好きじゃない。アイ ドント ライク アップルズ オア オレンジズ、とも 言えます。",
+      "ノット ボウス は、両方の お皿だけが ダメ。アイ ドント ライク ボウス アップルズ アンド オレンジズ は、ひとつだけか、ゼロか 分からないので、はっきりしません。",
+      "どっちか 言おう。アイ ライク オレンジズ、バット アイ ドント ライク アップルズ。オレンジは 好き、りんごは 好きじゃない。",
+    ],
+    table: {
+      head: [
+        { en: "🍎", ja: "りんご" },
+        { en: "🍊", ja: "オレンジ" },
+        { en: "both", ja: "両方とも好き" },
+        { en: "neither", ja: "どちらも×" },
+        { en: "not both", ja: "両方は×" },
+      ],
+      rows: [
+        [YES, YES, YES, NO, NO],
+        [YES, NO, NO, NO, YES],
+        [NO, YES, NO, NO, YES],
+        [NO, NO, NO, YES, YES],
+      ],
+      note: {
+        en: "Each row is one person. ○ = the sentence fits that person. \"Not both\" has three ○, so nobody knows which plate is yours.",
+        ja: "1行が1人。○＝その文がその人に合う。「not both」は ○ が3つ。だから、どのお皿か分かりません。",
+      },
+    },
+    more: [
+      {
+        point: "either",
+        en: [
+          "Not + either = neither: \"I don't like either apples or oranges.\" \"I don't like either of them.\"",
+          "Either at the end means \"also not\". It is the \"not\" version of too: \"I don't like apples, and I don't like oranges either.\"",
+          "Agree with a yes: \"I like apples.\" \"I do too!\" Agree with a no: \"I don't like apples.\" \"I don't either!\"",
+          "After not, use either, not too.",
+          "In an offer, either means \"pick one\": \"You can have either an apple or an orange.\" \"Either is fine.\"",
+        ],
+        ja: [
+          "not と either で neither。「I don't like either apples or oranges.」「I don't like either of them.」（どっちも好きじゃない。）",
+          "文の最後の either は「〜も…ない」。too の「ない」バージョンです。「りんごは好きじゃないし、オレンジも好きじゃない。」",
+          "「はい」に合わせるなら「I do too!」（わたしも！）。「いいえ」に合わせるなら「I don't either!」（わたしも好きじゃない！）",
+          "not のあとは too ではなく either を使います。",
+          "すすめるときの either は「どちらか1つ」。「You can have either an apple or an orange.」「Either is fine.」（どちらでもいいよ。）",
+        ],
+        jaSay: [
+          "ノット と イーザー で ニーザー。アイ ドント ライク イーザー アップルズ オア オレンジズ。アイ ドント ライク イーザー オブ ゼム。どっちも 好きじゃない。",
+          "文の最後の イーザー は、〜も ない。トゥー の、ない バージョンです。りんごは 好きじゃないし、オレンジも 好きじゃない。",
+          "はい に合わせるなら、アイ ドゥー トゥー。わたしも！ いいえ に合わせるなら、アイ ドント イーザー。わたしも 好きじゃない！",
+          "ノット の あとは、トゥー ではなく、イーザー を 使います。",
+          "すすめるときの イーザー は、どちらか ひとつ。ユー キャン ハブ イーザー アン アップル オア アン オレンジ。イーザー イズ ファイン。どちらでも いいよ。",
+        ],
+        table: {
+          head: [
+            { en: "🍎", ja: "りんご" },
+            { en: "🍊", ja: "オレンジ" },
+            { en: "not either", ja: "どっちも×" },
+            { en: "only apples", ja: "りんごだけ" },
+            { en: "only oranges", ja: "オレンジだけ" },
+            { en: "only one", ja: "1つだけ" },
+          ],
+          rows: [
+            [YES, YES, NO, NO, NO, NO],
+            [YES, NO, NO, YES, NO, YES],
+            [NO, YES, NO, NO, YES, YES],
+            [NO, NO, YES, NO, NO, NO],
+          ],
+          note: {
+            en: "\"Not either\" has the same ○ and × as neither. \"Only one\" (I like only one of them) fits two people, so say which one.",
+            ja: "「not either」は neither と同じ ○×。「only one」（1つだけ好き）は2人に合うので、どっちか言おう。",
+          },
+        },
+      },
+      {
+        point: "and or or after not?",
+        en: [
+          "\"I don't like apples or oranges.\" After not, or means \"not this one, and not that one\". It is the clearest way to say neither.",
+          "\"I don't like apples and oranges.\" Most people hear neither, too. But it can also mean \"not together\", like in a fruit salad.",
+          "Japanese has the same trap. With tomo, it means neither. With wa, it means not both: one or none.",
+          "Japanese uses mo for too and for either. English needs two words: too after yes, either after not.",
+          "Math: not (A and B) = not A, or not B. Not (A or B) = not A, and not B. This is called De Morgan's law.",
+        ],
+        ja: [
+          "「I don't like apples or oranges.」 not のあとの or は「これもダメ、あれもダメ」。neither を言う、いちばんはっきりした言い方です。",
+          "「I don't like apples and oranges.」もふつうは neither に聞こえます。でも「いっしょに食べるのはいや」（フルーツサラダ）の意味にもなります。",
+          "日本語も同じ。「両方とも好きじゃない」は neither（どっちも×）。「両方は好きじゃない」は not both（1つかゼロ）。",
+          "「お寿司もご飯もいらない」は neither ... nor と同じ。日本語の「わたしも」は too にも either にもなります。英語では、「はい」なら too、「いいえ」なら either。",
+          "数学では「ド・モルガンの法則」といいます。「A かつ B」ではない ＝「A ではない」または「B ではない」。",
+        ],
+        jaSay: [
+          "アイ ドント ライク アップルズ オア オレンジズ。ノット の あとの オア は、これも ダメ、あれも ダメ。ニーザー を 言う、いちばん はっきりした 言い方です。",
+          "アイ ドント ライク アップルズ アンド オレンジズ も、ふつうは ニーザー に 聞こえます。でも、いっしょに 食べるのは いや、フルーツサラダ の 意味にも なります。",
+          "日本語も 同じ。両方とも 好きじゃない は、ニーザー、どっちも ダメ。両方は 好きじゃない は、ノット ボウス、ひとつか ゼロ。",
+          "お寿司も ご飯も いらない は、ニーザー ノア と 同じ。日本語の わたしも は、トゥー にも イーザー にも なります。英語では、はい なら トゥー、いいえ なら イーザー。",
+          "数学では、ド・モルガンの 法則 と いいます。エー かつ ビー ではない は、エー ではない、または、ビー ではない。",
+        ],
+      },
+    ],
+  },
+  panels: [
+    {
+      id: "p1",
+      title: "Free fruit!",
+      alt: "A sunny winter afternoon at a small clay fruit stand by the school gate, with a basket of red apples and a basket of oranges. Tsunagi stands behind the stand on the right; Kitsune on the left happily holds an apple and an orange.",
+      lines: [
+        { who: "tsunagi", en: "Free fruit! Do you like apples and oranges?", ja: "フルーツ、どうぞ！ りんごとオレンジは好き？", x: 62, y: 19, w: 36, tail: "b", anchor: "b", tx: 24, voice: n },
+        { who: "kitsune", en: "I like both apples and oranges!", ja: "りんごもオレンジも、両方とも好き！", x: 3, y: 27, w: 35, tail: "b", anchor: "b", tx: 82, voice: n },
+        { who: "tsunagi", en: "Then here are both!", ja: "じゃあ、両方どうぞ！", x: 39, y: 37, w: 22, tail: "b", anchor: "b", tx: 88, voice: n },
+      ],
+    },
+    {
+      id: "p2",
+      title: "Not both",
+      alt: "At the fruit stand, Usagi stands shyly on the left, hands together. Tsunagi on the right holds out an empty plate.",
+      lines: [
+        { who: "usagi", en: "Um... I don't like both apples and oranges.", ja: "えっと…りんごとオレンジの、両方は好きじゃないの。", x: 4, y: 30, w: 36, tail: "b", anchor: "b", tx: 82, voice: n },
+        { who: "tsunagi", en: "Not both? Then no fruit for you, Usagi.", ja: "両方とも好きじゃないの？ じゃあ、ウサギにはなしだね。", x: 56, y: 29, w: 38, tail: "b", anchor: "b", tx: 29, voice: n },
+      ],
+    },
+    {
+      id: "p3",
+      title: "But I love oranges!",
+      alt: "Usagi, teary, holds the empty plate on the left; Kitsune in the middle points at her, surprised; Tsunagi on the right, hand on her chin, puzzled.",
+      lines: [
+        { who: "usagi", en: "Wait! I love oranges!", ja: "待って！ オレンジは大好きなの！", x: 3, y: 30, w: 27, tail: "b", anchor: "b", tx: 50, voice: n },
+        { who: "kitsune", en: "But you said, \"not both\"!", ja: "でも「両方は好きじゃない」って言ったよね？", x: 35, y: 31, w: 30, tail: "b", anchor: "b", tx: 67, voice: n },
+        { who: "tsunagi", en: "Hmm... what does \"not both\" mean?", ja: "ん…？「両方は好きじゃない」って、どういう意味？", x: 68, y: 33, w: 29, tail: "t", anchor: "b", tx: 26, voice: n },
+      ],
+    },
+    {
+      id: "p4",
+      title: "Four plates",
+      alt: "Professor Hoot sets four round plates in a row on the stand: one with an apple and an orange, one with only an apple, one with only an orange, and one empty. Tsunagi counts them.",
+      lines: [
+        { who: "hoot", en: "Hoo-hoo! Four plates: both, only apples, only oranges, nothing. Which ones fit \"not both\"?", ja: "ホッホー！ お皿は4つ。両方、りんごだけ、オレンジだけ、なし。「両方は好きじゃない」に合うのはどれ？", x: 2, y: 22, w: 54, tail: "b", anchor: "b", tx: 55, voice: n },
+        { who: "tsunagi", en: "Only apples, only oranges... and nothing! Three plates!", ja: "りんごだけ、オレンジだけ…それに、なしも！ 3つだ！", x: 61, y: 34, w: 36, tail: "b", anchor: "b", tx: 47, voice: n },
+      ],
+    },
+    {
+      id: "p5",
+      title: "Say which one",
+      alt: "Gama-chan explains on the left; Usagi in the middle points at the orange; Tsunagi on the right hands her an orange, smiling.",
+      lines: [
+        { who: "gama", en: "\"Not both\" fits three plates, so nobody knows yours. Say which one!", ja: "「両方は〜ない」は3つのお皿に合うから、どれか分からない。どっちか言おう！", x: 2, y: 37, w: 34, tail: "b", anchor: "b", tx: 76, voice: n },
+        { who: "usagi", en: "I like oranges, but I don't like apples.", ja: "オレンジは好きだけど、りんごは好きじゃないの。", x: 37, y: 29, w: 29, tail: "b", anchor: "b", tx: 48, voice: n },
+        { who: "tsunagi", en: "Now I know! Here's your orange!", ja: "わかった！ はい、オレンジ！", x: 68, y: 23, w: 29, tail: "b", anchor: "b", tx: 24, voice: n },
+      ],
+    },
+    {
+      id: "p6",
+      title: "Neither, please",
+      alt: "Mayor Kame, the old tortoise, waves away the fruit with a smile on the left; Shiba sits beside him; Tsunagi on the right gives him an empty plate and a small cup of tea.",
+      lines: [
+        { who: "kame", en: "I like neither apples nor oranges. Tea, please!", ja: "わしは、りんごもオレンジも好きではない。お茶をたのむ！", x: 2, y: 36, w: 36, tail: "b", anchor: "b", tx: 80, voice: n },
+        { who: "shiba", en: "Woof!", ja: "ワン！", x: 40, y: 42, w: 14, tail: "b", anchor: "b", tx: 50, voice: n },
+        { who: "tsunagi", en: "The empty plate is yours, Mayor Kame. Here's your tea!", ja: "町長さんは、からっぽのお皿だね。はい、お茶！", x: 56, y: 36, w: 38, tail: "b", anchor: "b", tx: 30, voice: n },
+      ],
+    },
+    {
+      id: "p7",
+      title: "Too?",
+      alt: "Gama-chan on the left shakes his head at the fruit and holds up a tiny clay bug; Usagi in the middle nods eagerly; Tsunagi on the right tilts her head.",
+      lines: [
+        { who: "gama", en: "I don't like apples, and I don't like oranges either. I like bugs!", ja: "ぼくは、りんごは好きじゃないし、オレンジも好きじゃない。虫が好き！", x: 2, y: 36, w: 36, tail: "b", anchor: "b", tx: 52, voice: n },
+        /* a wrong sentence on purpose: shown, never read aloud (after not, too becomes either) */
+        { who: "usagi", en: "I don't like apples too!", ja: "わたしも、りんごは好きじゃない！", x: 44, y: 31, w: 25, tail: "b", anchor: "b", tx: 72, voice: n, mute: true },
+        { who: "tsunagi", en: "Hmm... too, after not?", ja: "ん…？「ない」のあとに too？", x: 71, y: 34, w: 27, tail: "t", anchor: "b", tx: 38, voice: n },
+      ],
+    },
+    {
+      id: "p8",
+      title: "Too becomes either",
+      alt: "Professor Hoot on a crate in the middle raises one wing to teach; Usagi on the left claps, happy; Gama-chan on the right nods.",
+      lines: [
+        { who: "hoot", en: "Hoo-hoo! After not, too changes to either. It means \"also not\".", ja: "ホッホー！「ない」のあとでは、too は either に変わる。「〜も…ない」という意味だよ。", x: 32, y: 25, w: 35, tail: "b", anchor: "b", tx: 51, voice: n },
+        { who: "usagi", en: "Oh! I don't like apples either!", ja: "あっ！ わたしも、りんごは好きじゃない！", x: 2, y: 33, w: 28, tail: "b", anchor: "b", tx: 36, voice: n },
+        { who: "gama", en: "And not + either = neither: \"I don't like either of them.\"", ja: "not と either で neither。「どっちも好きじゃない」だよ。", x: 69, y: 38, w: 29, tail: "b", anchor: "b", tx: 58, voice: n },
+      ],
+    },
+    {
+      id: "p9",
+      title: "I do too! I don't either!",
+      alt: "Four friends in a row at the stand: Kitsune holding an apple, Tsunagi holding an apple, Gama-chan shaking his head, Usagi shaking her head and holding her orange.",
+      lines: [
+        { who: "kitsune", en: "I like apples!", ja: "りんご、好き！", x: 3, y: 32, w: 20, tail: "b", anchor: "b", tx: 78, voice: n },
+        { who: "tsunagi", en: "I do too!", ja: "わたしも！", x: 28, y: 39, w: 18, tail: "b", anchor: "b", tx: 55, voice: n },
+        { who: "gama", en: "I don't.", ja: "ぼくは好きじゃない。", x: 55, y: 41, w: 18, tail: "b", anchor: "b", tx: 56, voice: n },
+        { who: "usagi", en: "I don't either!", ja: "わたしも好きじゃない！", x: 75, y: 34, w: 22, tail: "b", anchor: "b", tx: 36, voice: n },
+      ],
+    },
+    {
+      id: "p10",
+      title: "Either is fine",
+      alt: "Sunset at the fruit stand. All seven clay friends sit together with their plates; Tsunagi holds out an apple in one hand and an orange in the other to Professor Hoot.",
+      lines: [
+        { who: "tsunagi", en: "Professor Hoot, you can have either an apple or an orange.", ja: "先生、りんごかオレンジ、どちらか1つどうぞ。", x: 36, y: 32, w: 36, tail: "b", anchor: "b", tx: 16, voice: n },
+        { who: "hoot", en: "Either is fine. Just one, thank you!", ja: "どちらでもいいよ。1つだけ、ありがとう！", x: 2, y: 36, w: 32, tail: "b", anchor: "b", tx: 28, voice: n },
+        { who: "caption", en: "Tip: both = yes, yes / neither = no, no / not both = one or none (say which!) / not ... either = also not", ja: "both は「両方とも」、neither は「どちらも〜ない」、not both は「1つかゼロ」（どっちか言おう！）、not … either は「〜も…ない」", x: 3, y: 96, w: 62, tail: "n", anchor: "b", voice: n },
+      ],
+    },
+  ],
+};
+
 /** every clay grammar comic, newest last */
-export const CLAY_COMICS: ClayComic[] = [WHOSE_PARK, WISH_COULD];
+export const CLAY_COMICS: ClayComic[] = [WHOSE_PARK, WISH_COULD, EMPTY_PLATE];
 export const clayComic = (id: string) => CLAY_COMICS.find((c) => c.id === id);

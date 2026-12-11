@@ -19,6 +19,7 @@ describe('📍 placeOf (search result place chip)', () => {
   it('a clay comic goes to its grade comic shelf; Fun Zone games open the Fun Zone', () => {
     expect(placeOf(e({ id: 'comic:clay:whose-park', action: { kind: 'modal', modal: 'day', episode: 'whose-park' } }))).toEqual({ kind: 'route', route: 'g5', selector: '.cc-shelf' });
     expect(placeOf(e({ id: 'comic:clay:wish-could', action: { kind: 'modal', modal: 'day', episode: 'wish-could' } }))).toEqual({ kind: 'route', route: 'g9', selector: '.cc-shelf' });
+    expect(placeOf(e({ id: 'comic:clay:empty-plate', action: { kind: 'modal', modal: 'day', episode: 'empty-plate' } }))).toEqual({ kind: 'route', route: 'g9', selector: '.cc-shelf' });
     expect(placeOf(e({ action: { kind: 'funzone', game: 'tissue' } }))).toEqual({ kind: 'funzone' });
   });
 });

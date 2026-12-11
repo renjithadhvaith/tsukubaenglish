@@ -576,6 +576,46 @@ export default function TsunagiDay({
                     </li>
                   ))}
                 </ul>
+                {page.table && (
+                  /* Dec 2026: a ○× truth table ("The Empty Plate"); shown, not read aloud */
+                  <figure className="tdy-itable">
+                    <table>
+                      <thead>
+                        <tr>
+                          {page.table.head.map((h, k) => (
+                            <th key={k} scope="col">
+                              <span lang="en">{h.en}</span>
+                              {h.ja && h.ja !== h.en && (
+                                <span lang="ja" className="tdy-ija">
+                                  {h.ja}
+                                </span>
+                              )}
+                            </th>
+                          ))}
+                        </tr>
+                      </thead>
+                      <tbody>
+                        {page.table.rows.map((r, k) => (
+                          <tr key={k}>
+                            {r.map((c, m) => (
+                              <td key={m} className={c === "○" ? "is-yes" : c === "×" ? "is-no" : undefined}>
+                                {c}
+                              </td>
+                            ))}
+                          </tr>
+                        ))}
+                      </tbody>
+                    </table>
+                    {page.table.note && (
+                      <figcaption>
+                        <span lang="en">{page.table.note.en}</span>
+                        <span lang="ja" className="tdy-ija">
+                          {page.table.note.ja}
+                        </span>
+                      </figcaption>
+                    )}
+                  </figure>
+                )}
                 {ip < pages.length - 1 ? (
                   <button
                     type="button"
@@ -735,6 +775,16 @@ export const TDY_CSS = `
 .tdy-intro ul{ margin:0; padding-left:1.1em; display:grid; gap:.45em; }
 .tdy-ija{ display:block; font-weight:500; font-size:.9em; opacity:.8; }
 .tdy-istart{ align-self:center; margin-top:auto; }
+/* the ○× truth table on a card page (Dec 2026): fits a phone (390 px) without sideways scrolling */
+.tdy-itable{ margin:0; display:grid; gap:.3em; }
+.tdy-itable table{ width:100%; table-layout:fixed; border-collapse:collapse; font-size:.85em; text-align:center; }
+.tdy-itable th, .tdy-itable td{ border:2px solid #E4D3B8; padding:.15em .1em; overflow-wrap:anywhere; }
+.tdy-itable th{ background:#F6EAD6; font-weight:800; line-height:1.15; }
+.tdy-itable th .tdy-ija{ font-size:.8em; }
+.tdy-itable td{ font-weight:800; font-size:1.15em; }
+.tdy-itable td.is-yes{ color:#1F7A4D; background:#EAF6EE; }
+.tdy-itable td.is-no{ color:#B23A3A; }
+.tdy-itable figcaption{ font-size:.85em; }
 /* the bubble 🔊 is reading: lifted, outlined and gently breathing, so a child can follow the line */
 .tdy-bub.is-saying{ z-index:3; outline:3px solid #7A5CCF; outline-offset:2px;
   box-shadow:0 12px 22px -8px rgba(40,30,20,.5), inset 0 -3px 6px rgba(120,100,70,.10);

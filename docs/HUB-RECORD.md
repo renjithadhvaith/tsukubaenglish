@@ -2131,3 +2131,16 @@ Renjith: "It asks What time is it?, the sentence and the clock both show 6, ✔ 
   💡 card page 4 "Wishes for other people": personal vs greeting wish, hope + person + verb, goodwill vs well-wishes,
   Japanese 願い・望み vs お祝い・あいさつ. Page 3 no longer has the New Year line. Spring caption
   adds "I wish you luck! (a gift of words)". READ: have.
+
+## Dec 12 2026 — 📖 Clay comic 3: "The Empty Plate" (Grade 9 stretch)
+- From Renjith's "Why Both...And Fails in Negation" and the chat on either. 10 panels at a winter fruit stand by the
+  school gate, where what you say decides your plate: Kitsune "I like both apples and oranges!"; Usagi "I don't like
+  both apples and oranges." (correct but unclear: she means not both) and Tsunagi hears neither, so she gets nothing;
+  Hoot's four plates = the four rows of the truth table ("not both" fits three); Usagi "I like oranges, but I don't
+  like apples."; Mayor Kame "I like neither apples nor oranges. Tea, please!"; Gama-chan "I don't like apples, and I
+  don't like oranges either."; Usagi's wrong "I don't like apples too!" (mute); Hoot: after not, too changes to
+  either; "I do too!" / "I don't either!"; "you can have either an apple or an orange." "Either is fine."
+- 💡 card: 3 pages (both / neither / not both + table; either + table; and or or after not, the Japanese
+  とも/は trap, も = too and either, De Morgan's law). New `table` on a card page (`DayTable`, shown in `TsunagiDay.tsx`
+  as a ○× table, not read aloud); `clayComics.test.ts` checks every cell with `TRUTH`.
+- READ: neither / either / both / too / not / 1つ・3つ・4つ. Grade 9 shelf (`grade: "g9"`); registryPlace test.

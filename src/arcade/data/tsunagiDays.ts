@@ -52,6 +52,14 @@ export type DayPanel = {
   photo?: boolean;
   lines: DayLine[];
 };
+/** Dec 2026: a ○× truth table on a grammar card page ("The Empty Plate"). head[n] labels column n (English + Japanese);
+    each row has one cell per column. It is shown under the lines and is not read aloud. */
+export type DayTable = {
+  head: { en: string; ja: string }[];
+  rows: string[][];
+  /** one line under the table (how to read it); shown, not read aloud */
+  note?: { en: string; ja: string };
+};
 /** Dec 2026: a short grammar explanation shown before panel 1 (clay grammar comics); en[n] and ja[n] are a pair */
 export type DayIntro = {
   point: string;
@@ -61,6 +69,8 @@ export type DayIntro = {
   jaSay?: string[];
   /** more pages after this one (Dec 2026: "Whose Park" page 2 explains priming); voice keys use part "intro<n>" */
   more?: DayIntro[];
+  /** a truth table under the lines (Dec 2026) */
+  table?: DayTable;
 };
 export type DayEpisode = { id: string; title: string; titleJa: string; intro?: DayIntro; panels: DayPanel[] };
 /** the voice-pack key of a Japanese line (made with Kokoro jf_alpha; Japanese text has no ASCII key of its own) */

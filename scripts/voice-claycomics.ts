@@ -42,6 +42,15 @@ const READ: [RegExp, string][] = [
   [/\bhope\b/g, "ホープ"],
   [/\bhad\b/g, "ハッド"],
   [/\bhave\b/g, "ハブ"],
+  /* "The Empty Plate" (G9, Dec 2026) */
+  [/\bneither\b/g, "ニーザー"],
+  [/\beither\b/g, "イーザー"],
+  [/\bboth\b/g, "ボウス"],
+  [/\btoo\b/g, "トゥー"],
+  [/\bnot\b/g, "ノット"],
+  [/1つ/g, "ひとつ"],
+  [/3つ/g, "みっつ"],
+  [/4つ/g, "よっつ"],
 ];
 const reading = (t: string) => READ.reduce((s, [a, b]) => s.replace(a, b), t);
 const addJa = (key: string, t: string, say = reading(t)) => {
