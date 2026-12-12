@@ -152,7 +152,8 @@ export const LYRICS: { part: string; lines: string[] }[] = [
   { part: 'Outro', lines: ['Y, Y, three jobs today,', 'Yes! Fly! Happy! Hooray!'] },
 ];
 const AI_WORDS = new Set(['my', 'fly', 'sky', 'why', 'try', 'cry', 'dry', 'shy', 'by']);
-const norm = (w: string) => w.toLowerCase().replace(/[^a-z']/g, '');
+const ALIAS: Record<string, string> = { e: 'ee', '3': 'three' }; // how Whisper writes some sung words
+const norm = (w: string) => { const n = w.toLowerCase().replace(/[^a-z0-9']/g, ''); return ALIAS[n] || n.replace(/[0-9]/g, ''); };
 /** which job a Y does in this word (null = no Y job, e.g. "say", "today") */
 export function jobOf(raw: string): Job | null {
   const w = norm(raw); if (!w || w === 'y') return null;
@@ -163,7 +164,7 @@ export function jobOf(raw: string): Job | null {
   return null;
 }
 type Tok = { w: string; line: number; s: number };
-function buildToks(words: { w: string; s: number }[] | null): { toks: Tok[]; lineStart: number[] } {
+export function buildToks(words: { w: string; s: number }[] | null): { toks: Tok[]; lineStart: number[] } {
   const toks: Tok[] = []; let li = 0;
   LYRICS.forEach(sec => sec.lines.forEach(l => { l.split(' ').forEach(w => toks.push({ w, line: li, s: -1 })); li++; }));
   if (words) { // walk the sung words and match them in order to the lyric words
