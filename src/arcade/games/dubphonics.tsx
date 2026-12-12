@@ -28,7 +28,7 @@ export const LYRICS: { part: string; lines: string[] }[] = [
   { part: 'Chorus', lines: ['Stick your tongue out! The-the-the-THE!', 'Not da! Not za! No, no, NO!', 'The! Da! The! Da! A-HA!'] },
   { part: 'Outro', lines: ['Buzzy the... bouncy da... open a-ha...', 'Phonics in the dub... dub... dub... DUB!'] },
 ];
-const ALIAS: Record<string, string> = { thee: 'the', t: 'the', dah: 'da', duh: 'da' }; // Whisper spells some sung words differently
+const ALIAS: Record<string, string> = { thee: 'the', t: 'the', dah: 'da', duh: 'da', huh: 'hah' }; // Whisper spells some sung words differently
 const norm = (w: string) => { const n = w.toLowerCase().replace(/[^a-z']/g, ''); return ALIAS[n] || n; };
 /** the target sound a sung piece belongs to (null = an ordinary word) */
 export function sndOf(raw: string): Snd | null {
@@ -54,7 +54,7 @@ export function buildToks(words: { w: string; s: number }[] | null) {
 }
 /* what the chosen take actually sings (take 1, cut to its clean parts: the bridge it improvised said "dah" where it should say "the") */
 export const SUNG: { part: string; lines: string[] }[] = [
-  LYRICS[0], LYRICS[1], { part: 'Chorus', lines: LYRICS[2].lines.slice(0, 5) }, LYRICS[3], LYRICS[6],
+  LYRICS[0], LYRICS[1], { part: 'Chorus', lines: LYRICS[2].lines.slice(0, 5) }, LYRICS[3], { part: 'Bridge', lines: [LYRICS[4].lines[0]] }, LYRICS[6],
 ];
 const ALL_LINES = SUNG.flatMap(sec => sec.lines.map(l => ({ l, part: sec.part })));
 
