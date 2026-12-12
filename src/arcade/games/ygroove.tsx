@@ -15,7 +15,7 @@ const JOBS: Record<Job, { hat: string; who: string; label: string; ipa: string; 
   ai: { hat: '🤠', who: '🦊 Kitsune', label: 'Fly high!', ipa: '/aɪ/', ja: '「アイ」大きく あけて とじる', color: '#c77a1e', eg: 'my' },
   ee: { hat: '🥳', who: '🐰 Usagi', label: 'Happy ee!', ipa: '/i/', ja: 'さいごの Y は「イー」', color: '#d24f9b', eg: 'happy' },
 };
-const WORDS: Record<Job, string[]> = {
+export const WORDS: Record<Job, string[]> = {
   j: ['yes', 'yellow', 'yo-yo', 'year', 'young', 'you', 'yogurt', 'yard'],
   ai: ['my', 'fly', 'sky', 'cry', 'why', 'try', 'dry', 'shy'],
   ee: ['happy', 'baby', 'funny', 'sunny', 'candy', 'party', 'city', 'family'],
@@ -23,7 +23,7 @@ const WORDS: Record<Job, string[]> = {
 
 /* ---------- mouth keyframes: h = tongue height, f = tongue front, jaw = open, sp = lip spread, lc = lips closed ---------- */
 type K = { t: number; h: number; f: number; jaw: number; sp: number; lc?: number };
-const MOUTH: Record<string, { word: string; note: string; keys: K[]; fun: string }> = {
+export const MOUTH: Record<string, { word: string; note: string; keys: K[]; fun: string }> = {
   yes:   { word: 'yes', note: 'Tongue goes UP high first (almost touching the top), then slides down. That squeeze is the Y.', fun: 'elevator',
            keys: [{ t: 0, h: .2, f: .5, jaw: .3, sp: .3 }, { t: .15, h: 1, f: 1, jaw: .08, sp: .75 }, { t: .45, h: 1, f: 1, jaw: .08, sp: .75 }, { t: .75, h: .55, f: .85, jaw: .45, sp: .45 }, { t: 1, h: .55, f: .85, jaw: .4, sp: .4 }] },
   ear:   { word: 'ear', note: 'No squeeze at the top! The tongue starts lower. Compare it with “year”.', fun: 'elevator',
@@ -138,7 +138,7 @@ function Gauge({ label, v, top }: { label: string; v: number; top: string }) {
 }
 
 /* ---------- 🎵 the Groove: a Web Audio bounce beat + karaoke lines ---------- */
-const SONG: { job: Job; line: string; ys: string[] }[] = [
+export const SONG: { job: Job; line: string; ys: string[] }[] = [
   { job: 'j', line: 'Y, Y, what do you say? Yes! Yellow! Yo-yo! Yay!', ys: ['Y,', 'you', 'Yes!', 'Yellow!', 'Yo-yo!', 'Yay!'] },
   { job: 'ai', line: 'Fly, fly, up in the sky. My kite says bye-bye!', ys: ['Fly,', 'fly,', 'sky.', 'My', 'bye-bye!'] },
   { job: 'ee', line: 'Happy, sunny, funny baby. Y says ee at the end, maybe!', ys: ['Happy,', 'sunny,', 'funny', 'baby.', 'maybe!'] },
