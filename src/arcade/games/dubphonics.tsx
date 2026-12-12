@@ -28,7 +28,7 @@ export const LYRICS: { part: string; lines: string[] }[] = [
   { part: 'Chorus', lines: ['Stick your tongue out! The-the-the-THE!', 'Not da! Not za! No, no, NO!', 'The! Da! The! Da! A-HA!'] },
   { part: 'Outro', lines: ['Buzzy the... bouncy da... open a-ha...', 'Phonics in the dub... dub... dub... DUB!'] },
 ];
-const ALIAS: Record<string, string> = { thee: 'the', t: 'the', dah: 'da', duh: 'da', huh: 'hah' }; // Whisper spells some sung words differently
+const ALIAS: Record<string, string> = { thee: 'the', t: 'the', dah: 'da', duh: 'da', huh: 'hah', phonix: 'phonics' }; // Whisper spells some sung words differently
 const norm = (w: string) => { const n = w.toLowerCase().replace(/[^a-z']/g, ''); return ALIAS[n] || n; };
 /** the target sound a sung piece belongs to (null = an ordinary word) */
 export function sndOf(raw: string): Snd | null {
@@ -52,9 +52,14 @@ export function buildToks(words: { w: string; s: number }[] | null) {
   const lineStart: number[] = []; toks.forEach(t => { if (lineStart[t.line] == null && t.s >= 0) lineStart[t.line] = t.s; });
   return { toks, lineStart };
 }
-/* what the chosen take actually sings (take 1, cut to its clean parts: the bridge it improvised said "dah" where it should say "the") */
+/* what the song actually sings, word for word (take 1, cut and edited with Renjith; the extra A-has, Ha!s and Dub!s are the singer's) */
 export const SUNG: { part: string; lines: string[] }[] = [
-  LYRICS[0], LYRICS[1], { part: 'Chorus', lines: LYRICS[2].lines.slice(0, 5) }, LYRICS[3], { part: 'Bridge', lines: [LYRICS[4].lines[0]] }, LYRICS[6],
+  { part: 'Intro', lines: ['Listen to the beat... feel the sound...', 'A-ha! A-ha! Ha! Ha! Ha!', "Let's break it down!"] },
+  { part: 'Verse 1', lines: ['A-ha! A-ha! Ooh-ha! Ooh-ha!', 'Little uh in the middle, big ah at the back!', 'A-ha! A-ha! Ha! Ha! Ha! Ha!', 'Put the phonics on the track!'] },
+  { part: 'Chorus', lines: LYRICS[2].lines.slice(0, 5) },
+  LYRICS[3],
+  { part: 'Bridge', lines: ['Say uh-HAH-HAH! Uh-HAH-HAH!', 'Say uh-HAH-HAH! Uh-HAH-HAH!'] },
+  { part: 'Outro', lines: ['Buzzy the... bouncy da... open a-ha...', 'Phonics in the dub...', 'Dub! Dub! Dub! Dub! Dub! Dub!'] },
 ];
 const ALL_LINES = SUNG.flatMap(sec => sec.lines.map(l => ({ l, part: sec.part })));
 

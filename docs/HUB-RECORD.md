@@ -2173,3 +2173,4 @@ Renjith: "It asks What time is it?, the sentence and the clock both show 6, ✔ 
   is "the only one" not "that one", idea words; set phrases at sea / by sea / on land and kame = tortoise / sea
   turtle). New `rowHead` word table (`DayTable`, `TsunagiDay.tsx`), checked by `WORDS` in `clayComics.test.ts`.
 - READ: at sea / by sea / on land / the / 1ぱい. Grade 8 shelf (`grade: "g8"`, its first comic); registryPlace test.
+- Dub Phonics v3 (12 Dec, Renjith): after "Now you know!" one bar of "Say uh-HAH-HAH! Uh-HAH-HAH!" (source 73.12–76.055 s) is played twice (bar-exact, so the beat holds) with a gentle 3 dB fade across both, ending ~3.5 dB below the outro; outro starts 32 beats later (99.045 s) with Renjith's fade-in. Karaoke now shows what is actually sung (A-ha! A-ha! Ha! Ha! Ha!, Ooh-ha!, the six Dub!s, uh-HAH-HAH). Build script: /tmp-only (recipe above); 70 s.
