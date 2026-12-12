@@ -2161,7 +2161,7 @@ Renjith: "It asks What time is it?, the sentence and the clock both show 6, ✔ 
 - Dub Phonics fixes (12 Dec, Renjith): the stumble after "Tap behind your teeth" was the splice landing off the beat. Re-cut so each removed stretch is a whole number of bars (beat 0.7338 s, 81.8 bpm): 0–40.1 s, then 57.592 s (exactly 6 bars on; a short dub instrumental break before verse 2), then 99.448 s (9 bars on), 0.12 s crossfades → 66 s. Added a draggable seek bar with time, ⏪ 5 s and 🔁 line-again buttons, tap any lyric line to jump to it, and 📺 Big screen (fullscreen, mouth and lyrics scale to the TV).
 - Dub Phonics final cut (12 Dec, made with Renjith in the "Dub Phonics song cutter" page, artifact 487b0375): his settings A1=40.927 A2=75.581, fade out/in 0.115/0.212 s (join 1) and 0.492/1.14 s (join 2), no silence; starts snapped to whole beats so the groove stays even: B1 — Renjith preferred his own join 1 by ear, so B1=60.327 as he set it, B2=99.304 (33 beats). Equal-power fades, 66.7 s. Join 2 keeps the bridge's "Say uh-HAH! Uh-HAH!" (karaoke line added). The tiny unevenness at "Before" is in the raw take itself.
 
-## Dec 12 2026 — 📖 Clay comic 4: "A Cup of the Sea?" (Grade 8)
+## Dec 12 2026 — 📖 Clay comic 4: "A Cup of the Sea?" (Grade 6 · Save the animals)
 - From Renjith's "Sea Turtles live in sea. Why \"Sea\" Resists the Bare Generic" (substance vs domain mass nouns).
   10 panels on a clay beach: Kitsune's sea turtle report "Sea turtles live in sea. Birds fly in sky." (mute: shown,
   never read aloud); "But we say, Fish live in water. No the!"; Hoot's cup of seawater ("Is the sea in my cup

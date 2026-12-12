@@ -614,10 +614,10 @@ export const CUP_OF_SEA: ClayComic = {
   id: "cup-of-sea",
   title: "A Cup of the Sea?",
   titleJa: "コップの中の海？",
-  grammar: "water / the sea / the sky (G8)",
-  grade: "g8",
+  grammar: "water / the sea / the sky (G6 · Save the animals)",
+  grade: "g6",
   keywords:
-    "the article a the no article mass noun uncountable generic sea sky ground water rice beef at sea by sea on land by land sea turtle tortoise beach 冠詞 the 海 空 地面 水 ウミガメ リクガメ 数えられない名詞",
+    "save the animals unit 6 動物を守ろう the article a the no article mass noun uncountable generic sea sky ground water rice beef at sea by sea on land by land sea turtle tortoise beach 冠詞 the 海 空 地面 水 ウミガメ リクガメ 数えられない名詞",
   intro: {
     point: "water / the sea",
     en: [

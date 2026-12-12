@@ -10,7 +10,7 @@ Students find them through Home search ("clay comic", the title, or the grammar 
 | `whose-park` | Whose Park Is It Anyway? | your / we / the (G5 "We have a nice park.") | "Whose Park Is It Anyway?" (Dec 2026) |
 | `wish-could` | The Wish That Couldn't | I hope I can / I wish I could / I wish I had (G9, NH3) | "The Wish That Couldn't" (Dec 2026) |
 | `empty-plate` | The Empty Plate | both / neither / not both / not ... either (G9 stretch) | "Why Both...And Fails in Negation" (Dec 2026) |
-| `cup-of-sea` | A Cup of the Sea? | water / the sea / the sky, set phrases at sea / on land (G8) | "Sea Turtles live in sea. Why \"Sea\" Resists the Bare Generic" (Dec 2026) |
+| `cup-of-sea` | A Cup of the Sea? | water / the sea / the sky, set phrases at sea / on land (G6 · Save the animals) | "Sea Turtles live in sea. Why \"Sea\" Resists the Bare Generic" (Dec 2026) |
 
 ## The cast (keep every comic the same)
 

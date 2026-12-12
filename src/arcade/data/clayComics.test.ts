@@ -171,9 +171,9 @@ describe("📖 clay comics", () => {
     expect(c.panels.map((p) => p.id)).toEqual(["p1", "p2", "p3", "p4", "p5", "p6", "p7", "p8", "p9", "p10"]);
   });
 
-  it("A Cup of the Sea?: Grade 8, the sea needs the, and the wrong report is never read aloud", () => {
+  it("A Cup of the Sea?: Grade 6 (Save the animals), the sea needs the, and the wrong report is never read aloud", () => {
     const c = clayComic("cup-of-sea")!;
-    expect(c.grade).toBe("g8");
+    expect(c.grade).toBe("g6");
     const lines = c.panels.flatMap((p) => p.lines);
     /* Kitsune's first report (p2) is wrong on purpose: "Sea turtles live in sea. Birds fly in sky." */
     const WRONG = /\b(in|live in|fly in) (sea|sky|ground)\b/i;
