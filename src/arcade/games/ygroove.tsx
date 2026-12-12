@@ -4,7 +4,7 @@
    2) Mouth Lab: lips, tongue and jaw shown one at a time, then together, then a fun mode
    3) Y Has Three Jobs: hear (later: only see) a word and give it to the right hat. 9/10 unlocks the party.
    Only GameCtx, say() and sfx; the beat is made with Web Audio, no new dependencies. */
-import { useEffect, useRef, useState } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import type { GameCtx } from './types';
 import { say, stopSpeech } from '../lib/speech';
 import { sfx } from '../lib/sfx';
@@ -137,54 +137,107 @@ function Gauge({ label, v, top }: { label: string; v: number; top: string }) {
   );
 }
 
-/* ---------- 🎵 the Groove: a Web Audio bounce beat + karaoke lines ---------- */
+/* ---------- 🎵 the Groove: a sung song (ACE-Step 1.5, scripts/colab/ygroove_song.py) as a karaoke stage ---------- */
+/* SONG = the short spoken lines kept for the voice pack (scripts/voice-ygroove.ts) */
 export const SONG: { job: Job; line: string; ys: string[] }[] = [
-  { job: 'j', line: 'Y, Y, what do you say? Yes! Yellow! Yo-yo! Yay!', ys: ['Y,', 'you', 'Yes!', 'Yellow!', 'Yo-yo!', 'Yay!'] },
-  { job: 'ai', line: 'Fly, fly, up in the sky. My kite says bye-bye!', ys: ['Fly,', 'fly,', 'sky.', 'My', 'bye-bye!'] },
-  { job: 'ee', line: 'Happy, sunny, funny baby. Y says ee at the end, maybe!', ys: ['Happy,', 'sunny,', 'funny', 'baby.', 'maybe!'] },
+  { job: 'j', line: 'Y, Y, what do you say? Yes! Yellow! Yo-yo! Yay!', ys: [] },
+  { job: 'ai', line: 'Fly, fly, up in the sky. My kite says bye-bye!', ys: [] },
+  { job: 'ee', line: 'Happy, sunny, funny baby. Y says ee at the end, maybe!', ys: [] },
 ];
-function useBeat(on: boolean, onBar: (bar: number) => void) {
-  useEffect(() => {
-    if (!on) return; let ctx: AudioContext | null = null, timer = 0, step = 0;
-    try { ctx = new (window.AudioContext || (window as any).webkitAudioContext)(); } catch { return; }
-    const bass = [196, 196, 247, 262, 220, 220, 196, 165];
-    const note = (f: number, d: number, type: OscillatorType, g: number) => {
-      const o = ctx!.createOscillator(), v = ctx!.createGain(); o.type = type; o.frequency.value = f;
-      v.gain.setValueAtTime(g, ctx!.currentTime); v.gain.exponentialRampToValueAtTime(.0001, ctx!.currentTime + d);
-      o.connect(v); v.connect(ctx!.destination); o.start(); o.stop(ctx!.currentTime + d);
-    };
-    const tick = () => { // 8th notes at 118 bpm
-      const s = step % 8;
-      if (s === 0 || s === 4) sfx.kick(); else sfx.hat();
-      if (s % 2 === 0) note(bass[(step >> 1) % 8], .22, 'triangle', .09);
-      if (s === 3 || s === 7) note(784 + (s === 7 ? 196 : 0), .08, 'square', .025); // boing sparkle
-      if (s === 0) onBar(step >> 3);
-      step++;
-    };
-    timer = window.setInterval(tick, 60000 / 118 / 2);
-    return () => { clearInterval(timer); try { ctx!.close(); } catch { /* ignore */ } };
-  }, [on]);
+/* must match LYRICS in scripts/colab/ygroove_song.py */
+export const LYRICS: { part: string; lines: string[] }[] = [
+  { part: 'Verse 1', lines: ['Y, Y, what do you say?', 'Yes! Yellow! Yo-yo! Yay!', 'You and me, young and free,', 'Y slides in so easily!'] },
+  { part: 'Chorus', lines: ['Fly, fly, up in the sky,', 'My kite waves bye-bye!', 'Why, oh why? Try, try, try!', 'Y can fly up high!'] },
+  { part: 'Verse 2', lines: ['Happy, sunny, funny baby,', 'Candy, party, crazy daisy,', 'At the end, Y says "ee",', 'Happy, happy, you and me!'] },
+  { part: 'Outro', lines: ['Y, Y, three jobs today,', 'Yes! Fly! Happy! Hooray!'] },
+];
+const AI_WORDS = new Set(['my', 'fly', 'sky', 'why', 'try', 'cry', 'dry', 'shy', 'by']);
+const norm = (w: string) => w.toLowerCase().replace(/[^a-z']/g, '');
+/** which job a Y does in this word (null = no Y job, e.g. "say", "today") */
+export function jobOf(raw: string): Job | null {
+  const w = norm(raw); if (!w || w === 'y') return null;
+  if (/^(bye)+$/.test(w)) return 'ai';
+  if (/^y[aeiou]/.test(w)) return 'j';
+  if (/[^aeo]ye?$/.test(w)) return AI_WORDS.has(w) ? 'ai' : 'ee';
+  if (w === 'ee') return 'ee';
+  return null;
 }
+type Tok = { w: string; line: number; s: number };
+function buildToks(words: { w: string; s: number }[] | null): { toks: Tok[]; lineStart: number[] } {
+  const toks: Tok[] = []; let li = 0;
+  LYRICS.forEach(sec => sec.lines.forEach(l => { l.split(' ').forEach(w => toks.push({ w, line: li, s: -1 })); li++; }));
+  if (words) { // walk the sung words and match them in order to the lyric words
+    let k = 0;
+    for (const sw of words) { const n = norm(sw.w); for (let j = k; j < Math.min(toks.length, k + 4); j++) if (norm(toks[j].w) === n) { toks[j].s = sw.s; k = j + 1; break; } }
+    for (let i = 1; i < toks.length; i++) if (toks[i].s < 0) toks[i].s = toks[i - 1].s; // unmatched: same time as the word before
+  }
+  const lineStart: number[] = []; toks.forEach(t => { if (lineStart[t.line] == null && t.s >= 0) lineStart[t.line] = t.s; });
+  return { toks, lineStart };
+}
+const ALL_LINES = LYRICS.flatMap((sec, si) => sec.lines.map(l => ({ l, part: sec.part, si })));
+
 function Groove({ onDone }: { onDone: () => void }) {
-  const [on, setOn] = useState(false), [line, setLine] = useState(-1);
-  useBeat(on, bar => { if (bar % 2 === 0) { const l = (bar / 2) % (SONG.length + 1); if (l === SONG.length) { setLine(-1); return; } setLine(l); say(SONG[l].line); } });
-  useEffect(() => () => stopSpeech(), []);
+  const audio = useRef<HTMLAudioElement | null>(null);
+  const [words, setWords] = useState<any[] | null>(null), [ok, setOk] = useState(true);
+  const [t, setT] = useState(0), [playing, setPlaying] = useState(false);
+  useEffect(() => { fetch('/ygroove/song.json').then(r => r.ok ? r.json() : null).then(setWords).catch(() => setWords(null)); }, []);
+  useEffect(() => { let raf = 0; const f = () => { if (audio.current) setT(audio.current.currentTime); raf = requestAnimationFrame(f); }; raf = requestAnimationFrame(f); return () => cancelAnimationFrame(raf); }, []);
+  useEffect(() => () => { audio.current?.pause(); }, []);
+  const { toks, lineStart } = useMemo(() => buildToks(words), [words]);
+  let cur = -1; lineStart.forEach((s, i) => { if (s != null && t >= s - .15) cur = i; });
+  if (!playing && t === 0) cur = -1;
+  const show = cur < 0 ? 0 : cur, sec = ALL_LINES[show];
+  const toggle = () => { const a = audio.current; if (!a) return; if (a.paused) { a.play().then(() => setPlaying(true)).catch(() => setOk(false)); } else { a.pause(); setPlaying(false); } };
+  const Line = ({ i, big }: { i: number; big: boolean }) => {
+    const lt = toks.filter(x => x.line === i);
+    return (
+      <div className={'yg-line' + (big ? ' is-now' : '')}>
+        {lt.map((x, j) => {
+          const job = jobOf(x.w), sung = big && playing && x.s >= 0 && t >= x.s;
+          return <span key={j} className={'yg-w' + (sung ? ' is-sung' : '') + (job ? ' is-y' : '')} style={job ? { ['--c' as any]: JOBS[job].color } : undefined}>
+            {x.w}{job && sung && <i className="yg-hat">{JOBS[job].hat}</i>}</span>;
+        })}
+      </div>
+    );
+  };
   return (
-    <div style={{ textAlign: 'center' }}>
-      <div style={{ display: 'grid', gap: 10, maxWidth: 640, margin: '0 auto' }}>
-        {SONG.map((s, i) => (
-          <div key={i} style={{ padding: '10px 14px', borderRadius: 18, background: line === i ? JOBS[s.job].color : '#f4f6fb', color: line === i ? '#fff' : '#1d3557', transform: line === i ? 'scale(1.04)' : 'none', transition: 'all .25s', fontSize: 20, fontWeight: 700 }}>
-            <span style={{ fontSize: 26, marginRight: 8, display: 'inline-block', animation: line === i ? 'ygBounce .5s infinite alternate' : 'none' }}>{JOBS[s.job].hat}</span>
-            {s.line.split(' ').map((w, j) => <span key={j} style={{ textDecoration: s.ys.includes(w) ? 'underline wavy' : 'none' }}>{w} </span>)}
-            <span style={{ fontSize: 14, opacity: .85, marginLeft: 6 }}>{JOBS[s.job].ipa}</span>
-          </div>
-        ))}
+    <div className="yg-stage">
+      <audio ref={audio} src="/ygroove/song.mp3" preload="auto" onEnded={() => { setPlaying(false); setT(0); }} onError={() => setOk(false)} />
+      <div className="yg-top">
+        <span className="yg-part">{cur < 0 ? '🎤 Sing along!' : sec.part}</span>
+        <div className="yg-legend">{(Object.keys(JOBS) as Job[]).map(j => <span key={j} style={{ background: JOBS[j].color }}>{JOBS[j].hat} {JOBS[j].ipa}</span>)}</div>
       </div>
-      <div style={{ marginTop: 12, display: 'flex', gap: 10, justifyContent: 'center' }}>
-        <button className="ua-btn" onClick={() => { setOn(o => !o); if (on) { setLine(-1); stopSpeech(); } }}>{on ? '⏹ Stop' : '🎵 Play the Y Groove'}</button>
-        <button className="ua-btn" onClick={() => { setOn(false); stopSpeech(); onDone(); }}>👄 Next: Mouth Lab</button>
+      <div className="yg-lyrics">
+        {show > 0 && <Line i={show - 1} big={false} />}
+        <Line i={show} big={true} />
+        {show + 1 < ALL_LINES.length && <Line i={show + 1} big={false} />}
       </div>
-      <style>{'@keyframes ygBounce{from{transform:translateY(0) rotate(-8deg)}to{transform:translateY(-8px) rotate(8deg)}}'}</style>
+      <div className="yg-controls">
+        <button className={'yg-play' + (playing ? ' is-on' : '')} onClick={toggle} aria-label={playing ? 'Pause' : 'Play'}>{playing ? '❚❚' : '▶'}</button>
+        <div className="yg-bar"><div style={{ width: `${audio.current && audio.current.duration ? (t / audio.current.duration) * 100 : 0}%` }} /></div>
+        <button className="ua-btn" onClick={() => { audio.current?.pause(); setPlaying(false); onDone(); }}>👄 Mouth Lab →</button>
+      </div>
+      {!ok && <p style={{ textAlign: 'center', opacity: .7 }}>The song file is not here yet.</p>}
+      <style>{`
+.yg-stage{max-width:760px;margin:0 auto;border-radius:28px;padding:18px 18px 16px;background:linear-gradient(160deg,#fff7e0,#ffe9f2 55%,#e6f3ff);box-shadow:0 10px 30px rgba(29,53,87,.12)}
+.yg-top{display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap}
+.yg-part{font-weight:800;font-size:15px;letter-spacing:.06em;text-transform:uppercase;color:#1d3557;background:#fff;padding:6px 14px;border-radius:999px}
+.yg-legend{display:flex;gap:6px}.yg-legend span{color:#fff;font-weight:800;font-size:14px;padding:5px 10px;border-radius:999px}
+.yg-lyrics{min-height:190px;display:flex;flex-direction:column;justify-content:center;gap:10px;margin:16px 0;text-align:center}
+.yg-line{font-size:clamp(16px,2.6vw,22px);font-weight:700;color:#1d3557;opacity:.35;transition:all .3s}
+.yg-line.is-now{font-size:clamp(26px,4.6vw,42px);opacity:1;line-height:1.35}
+.yg-w{display:inline-block;margin:0 .14em;position:relative;transition:color .15s,transform .15s}
+.yg-line.is-now .yg-w{color:#9aa7b8}.yg-line.is-now .yg-w.is-sung{color:#1d3557;transform:translateY(-2px)}
+.yg-w.is-y{color:var(--c)!important;font-weight:900}
+.yg-line.is-now .yg-w.is-y.is-sung{background:var(--c);color:#fff!important;padding:0 .25em;border-radius:12px;animation:ygPop .35s}
+.yg-hat{position:absolute;left:50%;top:-1.05em;transform:translateX(-50%);font-style:normal;font-size:.7em;animation:ygHop .54s infinite alternate}
+.yg-controls{display:flex;align-items:center;gap:12px}
+.yg-play{width:64px;height:64px;border-radius:50%;border:none;font-size:24px;color:#fff;background:#e8483b;box-shadow:0 6px 0 #b8322a;cursor:pointer;flex:none}
+.yg-play:active{transform:translateY(4px);box-shadow:0 2px 0 #b8322a}.yg-play.is-on{background:#2a9d8f;box-shadow:0 6px 0 #1e7268}
+.yg-bar{flex:1;height:10px;border-radius:9px;background:rgba(29,53,87,.12);overflow:hidden}.yg-bar div{height:100%;background:linear-gradient(90deg,#e8483b,#c77a1e,#d24f9b)}
+@keyframes ygPop{0%{transform:scale(.8)}70%{transform:scale(1.15)}100%{transform:scale(1) translateY(-2px)}}
+@keyframes ygHop{from{transform:translate(-50%,0) rotate(-8deg)}to{transform:translate(-50%,-6px) rotate(8deg)}}
+@keyframes ygBounce{from{transform:translateY(0) rotate(-6deg)}to{transform:translateY(-6px) rotate(6deg)}}`}</style>
     </div>
   );
 }

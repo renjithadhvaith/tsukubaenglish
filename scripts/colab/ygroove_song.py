@@ -3,7 +3,13 @@
 #   import urllib.request as u; exec(u.urlopen("https://raw.githubusercontent.com/renjithadhvaith/tsukubaenglish/main/scripts/colab/ygroove_song.py").read())
 # Output: /content/ygsong.zip (take1-3.mp3 + take1-3.json word timings). Lyrics also in src/arcade/games/ygroove.tsx.
 import subprocess, sys, os, json, zipfile
-subprocess.run([sys.executable, "-m", "pip", "install", "-q", "-U", "diffusers>=0.39", "transformers", "accelerate", "soundfile", "faster-whisper"], check=True)
+if not os.environ.get("YG_CHILD"):
+    subprocess.run([sys.executable, "-m", "pip", "install", "-q", "-U", "diffusers>=0.39", "transformers", "accelerate", "soundfile", "faster-whisper"], check=True)
+    src = __import__("urllib.request").request.urlopen("https://raw.githubusercontent.com/renjithadhvaith/tsukubaenglish/main/scripts/colab/ygroove_song.py").read()
+    open("/content/ygsong_run.py", "wb").write(src)
+    r = subprocess.run([sys.executable, "/content/ygsong_run.py"], env={**os.environ, "YG_CHILD": "1"}, capture_output=True, text=True)
+    print(r.stdout[-4000:]); print(r.stderr[-3000:] if r.returncode else "")
+    raise SystemExit(0)
 import torch, soundfile as sf
 from diffusers import AceStepPipeline
 
