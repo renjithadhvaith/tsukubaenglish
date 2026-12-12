@@ -74,9 +74,12 @@ else:  # decode with the VAE only, mp3, word timings, zip
         print("✅ take", i, "decoded")
     del vae; gc.collect(); torch.cuda.empty_cache()
     from faster_whisper import WhisperModel
-    wm = WhisperModel("small.en", device="cuda", compute_type="float16")
+    from scipy.signal import resample_poly
+    import numpy as np
+    wm = WhisperModel("small.en", device="cpu", compute_type="int8")  # Colab's ctranslate2 had no libcublas; the file reader (av) also broke
     for i in takes:
-        segs, _ = wm.transcribe(f"{OUT}/take{i}.wav", word_timestamps=True, initial_prompt=LYRICS.replace("\n", " "))
+        a, sr = sf.read(f"{OUT}/take{i}.wav"); a = resample_poly(a.mean(1), 1, 3).astype(np.float32)
+        segs, _ = wm.transcribe(a, word_timestamps=True, beam_size=1, condition_on_previous_text=False, language="en", initial_prompt=LYRICS.replace("\n", " "))
         words = [{"w": w.word.strip(), "s": round(w.start, 2), "e": round(w.end, 2)} for s in segs for w in s.words]
         json.dump(words, open(f"{OUT}/take{i}.json", "w"))
         print("take", i, ":", " ".join(x["w"] for x in words)[:400])
