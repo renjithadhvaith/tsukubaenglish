@@ -41,11 +41,14 @@ if STAGE == "gen":  # one take → latents on disk
     from diffusers import AceStepPipeline
     i = int(os.environ.get("YG_TAKE", "1")); f = f"{OUT}/take{i}.pt"
     if os.path.exists(f): print("take", i, "already made"); raise SystemExit(0)
-    pipe = AceStepPipeline.from_pretrained(REPO, torch_dtype=torch.float16, low_cpu_mem_usage=True, device_map="cuda")
+    pipe = AceStepPipeline.from_pretrained(REPO, torch_dtype=torch.bfloat16,  # fp16 gave NaN latents on the T4
+                                            low_cpu_mem_usage=True, device_map="cuda")
     x = pipe(prompt=PROMPT, lyrics=LYRICS, audio_duration=72.0, vocal_language="en", bpm=112, keyscale="C major",
              timesignature="4", num_inference_steps=32, guidance_scale=7.0, output_type="latent",
              generator=torch.Generator("cpu").manual_seed(SEEDS[i])).audios
-    torch.save(x.cpu(), f); print("🎶 take", i, "made", tuple(x.shape))
+    x = x.float().cpu(); bad = torch.isnan(x).float().mean().item()
+    print("🎶 take", i, "made", tuple(x.shape), "nan share", bad, "max", torch.nan_to_num(x).abs().max().item())
+    if bad == 0: torch.save(x, f)
 
 else:  # decode with the VAE only, mp3, word timings, zip
     import soundfile as sf
