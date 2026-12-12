@@ -11,6 +11,7 @@ import type { GameCtx } from './types';
 import { say, stopSpeech } from '../lib/speech';
 import { sfx } from '../lib/sfx';
 import { CSS } from './dubphonics';
+import { useSong, SongLoading, loadSong } from '../lib/songload';
 
 export type Snd = 'y' | 'r' | 'p' | 'm' | 'l' | 'n';
 export const SOUNDS: Record<Snd, { ipa: string; name: string; color: string; bg: string; how: string; air: string; ja: string; ex: string }> = {
@@ -175,7 +176,9 @@ function Karaoke({ onNext }: { onNext: () => void }) {
   const song = SONGS[si] || SONGS[0], ALL_LINES = useMemo(() => linesOf(song.sung), [si]);
   const audio = useRef<HTMLAudioElement | null>(null);
   const [words, setWords] = useState<any[] | null>(null), [ok, setOk] = useState(true), [playing, setPlaying] = useState(false), [t, setT] = useState(0);
-  const tick = useTicker();
+  const tick = useTicker(), sl = useSong(song.src);
+  // once this song is here, quietly fetch the other one too, so switching songs is instant
+  useEffect(() => { if (sl.url) SONGS.forEach(x => loadSong(x.src)); }, [sl.url]);
   useEffect(() => { setWords(null); fetch(song.words).then(r => r.ok ? r.json() : null).then(setWords).catch(() => setWords(null)); }, [si]);
   const pickSong = (i: number) => { audio.current?.pause(); setPlaying(false); setT(0); setSi(i); try { localStorage.setItem('riddim-song', String(i)); } catch { /* private mode */ } };
   useEffect(() => { let raf = 0; const f = () => { if (audio.current) setT(audio.current.currentTime); raf = requestAnimationFrame(f); }; raf = requestAnimationFrame(f); return () => cancelAnimationFrame(raf); }, []);
@@ -192,7 +195,7 @@ function Karaoke({ onNext }: { onNext: () => void }) {
   const dur = audio.current && isFinite(audio.current.duration) ? audio.current.duration : 0;
   const seek = (x: number) => { const a = audio.current; if (!a) return; a.currentTime = Math.max(0, Math.min(dur || 0, x)); setT(a.currentTime); };
   const fmt = (x: number) => `${Math.floor(x / 60)}:${String(Math.floor(x % 60)).padStart(2, '0')}`;
-  const toggle = () => { const a = audio.current; if (!a) return; if (a.paused) a.play().then(() => { setPlaying(true); setOk(true); }).catch(() => setOk(false)); else { a.pause(); setPlaying(false); } };
+  const toggle = () => { const a = audio.current; if (!a || !sl.url) return; if (a.paused) a.play().then(() => { setPlaying(true); setOk(true); }).catch(() => setOk(false)); else { a.pause(); setPlaying(false); } };
   const Line = ({ i, big }: { i: number; big: boolean }) => (
     <div className={'dp-line' + (big ? ' is-now' : '')} onClick={() => lineStart[i] != null && seek(lineStart[i] - .1)} title="Tap to sing this line">
       {toks.filter(x => x.line === i).map((x, j) => {
@@ -203,7 +206,8 @@ function Karaoke({ onNext }: { onNext: () => void }) {
   );
   return (
     <div className={'dp-stage' + (stop ? ' is-stop' : '')} style={{ background: snd ? SOUNDS[snd].bg : undefined }}>
-      <audio ref={audio} src={song.src} key={song.src} preload="auto" onLoadedMetadata={() => { setT(0); setOk(true); }} onEnded={() => { setPlaying(false); setT(0); }} onError={() => setOk(false)} />
+      {!sl.url && <SongLoading pct={sl.pct} failed={sl.failed} retry={sl.retry} icon="🥁" />}
+      <audio ref={audio} src={sl.url || undefined} key={song.src} preload="auto" onLoadedMetadata={() => { setT(0); setOk(true); }} onEnded={() => { setPlaying(false); setT(0); }} onError={() => setOk(false)} />
       <div className="dp-top">
         <span className="dp-part">{cur < 0 ? '🥁 Riddim Drum' : sec.part}</span>
         <div className="rd-songs">{SONGS.map((x, i) => <button key={x.id} className={'rd-song' + (i === si ? ' is-on' : '')} onClick={() => pickSong(i)}>🎵 {x.name}</button>)}</div>
@@ -227,7 +231,7 @@ function Karaoke({ onNext }: { onNext: () => void }) {
         <span className="dp-clock">{fmt(t)} / {fmt(dur)}</span>
         <button className="dp-next" onClick={() => { audio.current?.pause(); setPlaying(false); onNext(); }}>👄 Sound Lab →</button>
       </div>
-      {!ok && <p style={{ textAlign: 'center', color: '#fff', opacity: .8 }}>The song could not load. Check the internet and press ▶ again.</p>}
+      {!ok && sl.url && <p style={{ textAlign: 'center', color: '#fff', opacity: .8 }}>Tap ▶ to play the song.</p>}
       {stop && <div className="dp-freeze">🧊 FREEZE!</div>}
     </div>
   );

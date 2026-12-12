@@ -8,6 +8,7 @@ import { useEffect, useMemo, useRef, useState } from 'react';
 import type { GameCtx } from './types';
 import { say, stopSpeech } from '../lib/speech';
 import { sfx } from '../lib/sfx';
+import { useSong, SongLoading } from '../lib/songload';
 
 type Job = 'j' | 'ai' | 'ee';
 const JOBS: Record<Job, { hat: string; who: string; label: string; ipa: string; ja: string; color: string; eg: string }> = {
@@ -267,6 +268,7 @@ function Groove({ onDone }: { onDone: () => void }) {
   const audio = useRef<HTMLAudioElement | null>(null);
   const [words, setWords] = useState<any[] | null>(null), [ok, setOk] = useState(true);
   const [t, setT] = useState(0), [playing, setPlaying] = useState(false);
+  const song = useSong('/ygroove/song.mp3');
   useEffect(() => { fetch('/ygroove/song.json').then(r => r.ok ? r.json() : null).then(setWords).catch(() => setWords(null)); }, []);
   useEffect(() => { let raf = 0; const f = () => { if (audio.current) setT(audio.current.currentTime); raf = requestAnimationFrame(f); }; raf = requestAnimationFrame(f); return () => cancelAnimationFrame(raf); }, []);
   useEffect(() => () => { audio.current?.pause(); }, []);
@@ -274,7 +276,7 @@ function Groove({ onDone }: { onDone: () => void }) {
   let cur = -1; lineStart.forEach((s, i) => { if (s != null && t >= s - .15) cur = i; });
   if (!playing && t === 0) cur = -1;
   const show = cur < 0 ? 0 : cur, sec = ALL_LINES[show];
-  const toggle = () => { const a = audio.current; if (!a) return; if (a.paused) { a.play().then(() => setPlaying(true)).catch(() => setOk(false)); } else { a.pause(); setPlaying(false); } };
+  const toggle = () => { const a = audio.current; if (!a || !song.url) return; if (a.paused) { a.play().then(() => setPlaying(true)).catch(() => setOk(false)); } else { a.pause(); setPlaying(false); } };
   const Line = ({ i, big }: { i: number; big: boolean }) => {
     const lt = toks.filter(x => x.line === i);
     return (
@@ -288,8 +290,9 @@ function Groove({ onDone }: { onDone: () => void }) {
     );
   };
   return (
-    <div className="yg-stage">
-      <audio ref={audio} src="/ygroove/song.mp3" preload="auto" onEnded={() => { setPlaying(false); setT(0); }} onError={() => setOk(false)} />
+    <div className="yg-stage" style={{ position: 'relative' }}>
+      {!song.url && <SongLoading pct={song.pct} failed={song.failed} retry={song.retry} icon="🎤" />}
+      <audio ref={audio} src={song.url || undefined} preload="auto" onEnded={() => { setPlaying(false); setT(0); }} onError={() => setOk(false)} />
       <div className="yg-top">
         <span className="yg-part">{cur < 0 ? '🎤 Sing along!' : sec.part}</span>
         <div className="yg-legend">{(Object.keys(JOBS) as Job[]).map(j => <span key={j} style={{ background: JOBS[j].color }}>{JOBS[j].hat} {JOBS[j].ipa}</span>)}</div>
@@ -304,7 +307,7 @@ function Groove({ onDone }: { onDone: () => void }) {
         <div className="yg-bar"><div style={{ width: `${audio.current && audio.current.duration ? (t / audio.current.duration) * 100 : 0}%` }} /></div>
         <button className="ua-btn" onClick={() => { audio.current?.pause(); setPlaying(false); onDone(); }}>👄 Mouth Lab →</button>
       </div>
-      {!ok && <p style={{ textAlign: 'center', opacity: .7 }}>The song file is not here yet.</p>}
+      {!ok && song.url && <p style={{ textAlign: 'center', opacity: .7 }}>Tap ▶ to play the song.</p>}
       <style>{`
 .yg-stage{max-width:760px;margin:0 auto;border-radius:28px;padding:18px 18px 16px;background:linear-gradient(160deg,#fff7e0,#ffe9f2 55%,#e6f3ff);box-shadow:0 10px 30px rgba(29,53,87,.12)}
 .yg-top{display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap}
