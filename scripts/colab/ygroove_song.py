@@ -1,0 +1,55 @@
+# 🎵 Y Groove song (Dec 2026): a sung kids' pop song with ACE-Step 1.5 (MIT; diffusers AceStepPipeline),
+# 3 takes, then faster-whisper word timings for the karaoke. Colab, T4 GPU, one cell:
+#   import urllib.request as u; exec(u.urlopen("https://raw.githubusercontent.com/renjithadhvaith/tsukubaenglish/main/scripts/colab/ygroove_song.py").read())
+# Output: /content/ygsong.zip (take1-3.mp3 + take1-3.json word timings). Lyrics also in src/arcade/games/ygroove.tsx.
+import subprocess, sys, os, json, zipfile
+subprocess.run([sys.executable, "-m", "pip", "install", "-q", "-U", "diffusers>=0.39", "transformers", "accelerate", "soundfile", "faster-whisper"], check=True)
+import torch, soundfile as sf
+from diffusers import AceStepPipeline
+
+LYRICS = """[verse]
+Y, Y, what do you say?
+Yes! Yellow! Yo-yo! Yay!
+You and me, young and free,
+Y slides in so easily!
+
+[chorus]
+Fly, fly, up in the sky,
+My kite waves bye-bye!
+Why, oh why? Try, try, try!
+Y can fly up high!
+
+[verse]
+Happy, sunny, funny baby,
+Candy, party, crazy daisy,
+At the end, Y says "ee",
+Happy, happy, you and me!
+
+[outro]
+Y, Y, three jobs today,
+Yes! Fly! Happy! Hooray!"""
+PROMPT = ("cheerful bouncy children's pop song, kids TV theme, bright friendly female vocal, very clear English diction, "
+          "ukulele, hand claps, glockenspiel, playful bass, light drums, happy and catchy, sing-along")
+OUT = "/content/ygsong"; os.makedirs(OUT, exist_ok=True)
+
+pipe = AceStepPipeline.from_pretrained("ACE-Step/acestep-v15-xl-turbo-diffusers", torch_dtype=torch.float16)
+pipe.enable_model_cpu_offload()
+for i, seed in enumerate([7, 21, 42], 1):
+    a = pipe(prompt=PROMPT, lyrics=LYRICS, audio_duration=72.0, vocal_language="en", bpm=112, keyscale="C major",
+             timesignature="4", generator=torch.Generator("cpu").manual_seed(seed)).audios
+    wav = f"{OUT}/take{i}.wav"; sf.write(wav, a[0].T.cpu().float().numpy(), pipe.sample_rate)
+    subprocess.run(["ffmpeg", "-y", "-loglevel", "error", "-i", wav, "-ac", "2", "-b:a", "128k", f"{OUT}/take{i}.mp3"], check=True)
+    print("✅ take", i)
+del pipe; torch.cuda.empty_cache()
+
+from faster_whisper import WhisperModel
+wm = WhisperModel("small.en", device="cuda", compute_type="float16")
+for i in (1, 2, 3):
+    segs, _ = wm.transcribe(f"{OUT}/take{i}.wav", word_timestamps=True, initial_prompt=LYRICS.replace("\n", " "))
+    words = [{"w": w.word.strip(), "s": round(w.start, 2), "e": round(w.end, 2)} for s in segs for w in s.words]
+    json.dump(words, open(f"{OUT}/take{i}.json", "w"))
+    print("take", i, ":", " ".join(x["w"] for x in words)[:300])
+with zipfile.ZipFile("/content/ygsong.zip", "w") as z:
+    for f in sorted(os.listdir(OUT)):
+        if not f.endswith(".wav"): z.write(f"{OUT}/{f}", f)
+print("📦 /content/ygsong.zip ready")
