@@ -1,44 +1,38 @@
 key	pack	text	speech
-ja empty plate intro 0	claycomics-ja	both は「はい・はい」。「I like both apples and oranges.」（りんごもオレンジも好き。）	ボウス は、はい、はい。アイ ライク ボウス アップルズ アンド オレンジズ。りんごも オレンジも 好き。
-ja empty plate intro 1	claycomics-ja	neither は「いいえ・いいえ」。「I like neither apples nor oranges.」（どちらも好きじゃない。）「I don't like apples or oranges.」とも言えます。	ニーザー は、いいえ、いいえ。アイ ライク ニーザー アップルズ ノア オレンジズ。どちらも 好きじゃない。アイ ドント ライク アップルズ オア オレンジズ、とも 言えます。
-ja empty plate intro 2	claycomics-ja	not both は「両方」のお皿だけがダメ。「I don't like both apples and oranges.」は「1つだけ」か「ゼロ」か分からないので、はっきりしません。	ノット ボウス は、両方の お皿だけが ダメ。アイ ドント ライク ボウス アップルズ アンド オレンジズ は、ひとつだけか、ゼロか 分からないので、はっきりしません。
-ja empty plate intro 3	claycomics-ja	どっちか言おう：「I like oranges, but I don't like apples.」（オレンジは好き、りんごは好きじゃない。）	どっちか 言おう。アイ ライク オレンジズ、バット アイ ドント ライク アップルズ。オレンジは 好き、りんごは 好きじゃない。
-ja empty plate intro1 0	claycomics-ja	not と either で neither。「I don't like either apples or oranges.」「I don't like either of them.」（どっちも好きじゃない。）	ノット と イーザー で ニーザー。アイ ドント ライク イーザー アップルズ オア オレンジズ。アイ ドント ライク イーザー オブ ゼム。どっちも 好きじゃない。
-ja empty plate intro1 1	claycomics-ja	文の最後の either は「〜も…ない」。too の「ない」バージョンです。「りんごは好きじゃないし、オレンジも好きじゃない。」	文の最後の イーザー は、〜も ない。トゥー の、ない バージョンです。りんごは 好きじゃないし、オレンジも 好きじゃない。
-ja empty plate intro1 2	claycomics-ja	「はい」に合わせるなら「I do too!」（わたしも！）。「いいえ」に合わせるなら「I don't either!」（わたしも好きじゃない！）	はい に合わせるなら、アイ ドゥー トゥー。わたしも！ いいえ に合わせるなら、アイ ドント イーザー。わたしも 好きじゃない！
-ja empty plate intro1 3	claycomics-ja	not のあとは too ではなく either を使います。	ノット の あとは、トゥー ではなく、イーザー を 使います。
-ja empty plate intro1 4	claycomics-ja	すすめるときの either は「どちらか1つ」。「You can have either an apple or an orange.」「Either is fine.」（どちらでもいいよ。）	すすめるときの イーザー は、どちらか ひとつ。ユー キャン ハブ イーザー アン アップル オア アン オレンジ。イーザー イズ ファイン。どちらでも いいよ。
-ja empty plate intro2 0	claycomics-ja	「I don't like apples or oranges.」 not のあとの or は「これもダメ、あれもダメ」。neither を言う、いちばんはっきりした言い方です。	アイ ドント ライク アップルズ オア オレンジズ。ノット の あとの オア は、これも ダメ、あれも ダメ。ニーザー を 言う、いちばん はっきりした 言い方です。
-ja empty plate intro2 1	claycomics-ja	「I don't like apples and oranges.」もふつうは neither に聞こえます。でも「いっしょに食べるのはいや」（フルーツサラダ）の意味にもなります。	アイ ドント ライク アップルズ アンド オレンジズ も、ふつうは ニーザー に 聞こえます。でも、いっしょに 食べるのは いや、フルーツサラダ の 意味にも なります。
-ja empty plate intro2 2	claycomics-ja	日本語も同じ。「両方とも好きじゃない」は neither（どっちも×）。「両方は好きじゃない」は not both（1つかゼロ）。	日本語も 同じ。両方とも 好きじゃない は、ニーザー、どっちも ダメ。両方は 好きじゃない は、ノット ボウス、ひとつか ゼロ。
-ja empty plate intro2 3	claycomics-ja	「お寿司もご飯もいらない」は neither ... nor と同じ。日本語の「わたしも」は too にも either にもなります。英語では、「はい」なら too、「いいえ」なら either。	お寿司も ご飯も いらない は、ニーザー ノア と 同じ。日本語の わたしも は、トゥー にも イーザー にも なります。英語では、はい なら トゥー、いいえ なら イーザー。
-ja empty plate intro2 4	claycomics-ja	数学では「ド・モルガンの法則」といいます。「A かつ B」ではない ＝「A ではない」または「B ではない」。	数学では、ド・モルガンの 法則 と いいます。エー かつ ビー ではない は、エー ではない、または、ビー ではない。
-ja empty plate p1 0	claycomics-ja	フルーツ、どうぞ！ りんごとオレンジは好き？	フルーツ、どうぞ！ りんごとオレンジは好き？
-ja empty plate p1 1	claycomics-ja	りんごもオレンジも、両方とも好き！	りんごもオレンジも、両方とも好き！
-ja empty plate p1 2	claycomics-ja	じゃあ、両方どうぞ！	じゃあ、両方どうぞ！
-ja empty plate p2 0	claycomics-ja	えっと…りんごとオレンジの、両方は好きじゃないの。	えっと…りんごとオレンジの、両方は好きじゃないの。
-ja empty plate p2 1	claycomics-ja	両方とも好きじゃないの？ じゃあ、ウサギにはなしだね。	両方とも好きじゃないの？ じゃあ、ウサギにはなしだね。
-ja empty plate p3 0	claycomics-ja	待って！ オレンジは大好きなの！	待って！ オレンジは大好きなの！
-ja empty plate p3 1	claycomics-ja	でも「両方は好きじゃない」って言ったよね？	でも「両方は好きじゃない」って言ったよね？
-ja empty plate p3 2	claycomics-ja	ん…？「両方は好きじゃない」って、どういう意味？	ん…？「両方は好きじゃない」って、どういう意味？
-ja empty plate p4 0	claycomics-ja	ホッホー！ お皿は4つ。両方、りんごだけ、オレンジだけ、なし。「両方は好きじゃない」に合うのはどれ？	ホッホー！ お皿はよっつ。両方、りんごだけ、オレンジだけ、なし。「両方は好きじゃない」に合うのはどれ？
-ja empty plate p4 1	claycomics-ja	りんごだけ、オレンジだけ…それに、なしも！ 3つだ！	りんごだけ、オレンジだけ…それに、なしも！ みっつだ！
-ja empty plate p5 0	claycomics-ja	「両方は〜ない」は3つのお皿に合うから、どれか分からない。どっちか言おう！	「両方は〜ない」はみっつのお皿に合うから、どれか分からない。どっちか言おう！
-ja empty plate p5 1	claycomics-ja	オレンジは好きだけど、りんごは好きじゃないの。	オレンジは好きだけど、りんごは好きじゃないの。
-ja empty plate p5 2	claycomics-ja	わかった！ はい、オレンジ！	わかった！ はい、オレンジ！
-ja empty plate p6 0	claycomics-ja	わしは、りんごもオレンジも好きではない。お茶をたのむ！	わしは、りんごもオレンジも好きではない。お茶をたのむ！
-ja empty plate p6 1	claycomics-ja	ワン！	ワン！
-ja empty plate p6 2	claycomics-ja	町長さんは、からっぽのお皿だね。はい、お茶！	町長さんは、からっぽのお皿だね。はい、お茶！
-ja empty plate p7 0	claycomics-ja	ぼくは、りんごは好きじゃないし、オレンジも好きじゃない。虫が好き！	ぼくは、りんごは好きじゃないし、オレンジも好きじゃない。虫が好き！
-ja empty plate p7 1	claycomics-ja	わたしも、りんごは好きじゃない！	わたしも、りんごは好きじゃない！
-ja empty plate p7 2	claycomics-ja	ん…？「ない」のあとに too？	ん…？「ない」のあとに トゥー？
-ja empty plate p8 0	claycomics-ja	ホッホー！「ない」のあとでは、too は either に変わる。「〜も…ない」という意味だよ。	ホッホー！「ない」のあとでは、トゥー は イーザー に変わる。「〜も…ない」という意味だよ。
-ja empty plate p8 1	claycomics-ja	あっ！ わたしも、りんごは好きじゃない！	あっ！ わたしも、りんごは好きじゃない！
-ja empty plate p8 2	claycomics-ja	not と either で neither。「どっちも好きじゃない」だよ。	ノット と イーザー で ニーザー。「どっちも好きじゃない」だよ。
-ja empty plate p9 0	claycomics-ja	りんご、好き！	りんご、好き！
-ja empty plate p9 1	claycomics-ja	わたしも！	わたしも！
-ja empty plate p9 2	claycomics-ja	ぼくは好きじゃない。	ぼくは好きじゃない。
-ja empty plate p9 3	claycomics-ja	わたしも好きじゃない！	わたしも好きじゃない！
-ja empty plate p10 0	claycomics-ja	先生、りんごかオレンジ、どちらか1つどうぞ。	先生、りんごかオレンジ、どちらかひとつどうぞ。
-ja empty plate p10 1	claycomics-ja	どちらでもいいよ。1つだけ、ありがとう！	どちらでもいいよ。ひとつだけ、ありがとう！
-ja empty plate p10 2	claycomics-ja	both は「両方とも」、neither は「どちらも〜ない」、not both は「1つかゼロ」（どっちか言おう！）、not … either は「〜も…ない」	ボウス は「両方とも」、ニーザー は「どちらも〜ない」、ノット ボウス は「ひとつかゼロ」（どっちか言おう！）、ノット … イーザー は「〜も…ない」
+ja cup of sea intro 0	claycomics-ja	「もの」のことば（water・rice・beef）は、ぜんぶの話なら the なし。「Water is important.」（水は大切。）「Rice is popular in Asia.」（お米はアジアで人気。）	もの の ことば、ウォーター、ライス、ビーフ は、ぜんぶの 話なら、ザ なし。ウォーター イズ インポータント。水は 大切。ライス イズ ポピュラー イン エイジア。お米は アジアで 人気。
+ja cup of sea intro 1	claycomics-ja	大きな「場所」のことば（sea・sky・ground）は the がいります。「Sea turtles live in the sea.」（ウミガメは海にすむ。）「Birds fly in the sky.」（鳥は空をとぶ。）「Plants grow in the ground.」（植物は地面で育つ。）	大きな 場所 の ことば、シー、スカイ、グラウンド は、ザ が いります。シー タートルズ リブ イン ザ シー。ウミガメは 海に すむ。バーズ フライ イン ザ スカイ。鳥は 空を とぶ。プランツ グロウ イン ザ グラウンド。植物は 地面で 育つ。
+ja cup of sea intro 2	claycomics-ja	海・空・地面は、the sun（太陽）や the moon（月）と同じで、わたしたちのまわりに1つだけ。みんなどれか分かるので the をつけます。	海、空、地面は、ザ サン、太陽 や、ザ ムーン、月 と 同じで、わたしたちの まわりに ひとつだけ。みんな どれか 分かるので、ザ を つけます。
+ja cup of sea intro1 0	claycomics-ja	同じ水でも、考え方は2つ。water は「もの」、the sea は「場所」。「Seawater is salty.」（海水はしょっぱい。）「The sea is big.」（海は大きい。）	同じ 水でも、考え方は ふたつ。ウォーター は もの、ザ シー は 場所。シーウォーター イズ ソルティ。海水は しょっぱい。ザ シー イズ ビッグ。海は 大きい。
+ja cup of sea intro1 1	claycomics-ja	「Fish live in water.」も OK。魚のまわりの「水というもの」の話です。「Fish live in the sea.」は、魚のおうち（場所）を言っています。	フィッシュ リブ イン ウォーター も オーケー。魚の まわりの、水 という もの の 話です。フィッシュ リブ イン ザ シー は、魚の おうち、場所 を 言っています。
+ja cup of sea intro1 2	claycomics-ja	目の前に見えている水なら「in the water」も使えます。「Look! A sea turtle in the water!」（見て！水の中にウミガメ！）	目の前に 見えている 水なら、イン ザ ウォーター も 使えます。ルック！ ア シー タートル イン ザ ウォーター！ 見て！ 水の中に ウミガメ！
+ja cup of sea intro1 3	claycomics-ja	この the は「その・あの（前に話したもの）」ではありません。「1つしかない、みんな知っている」の the です。the sun と同じ。日本語には the がないので、忘れやすいところです。	この ザ は、その、あの、前に 話した もの では ありません。ひとつしか ない、みんな 知っている、の ザ です。ザ サン と 同じ。日本語には ザ が ないので、忘れやすい ところです。
+ja cup of sea intro1 4	claycomics-ja	考えや気持ちのことばも「もの」と同じで the なし。「Music makes us happy.」（音楽はわたしたちを楽しくする。）「Knowledge is power.」（知識は力なり。）	考えや 気持ちの ことばも、もの と 同じで、ザ なし。ミュージック メイクス アス ハッピー。音楽は わたしたちを 楽しくする。ナレッジ イズ パワー。知識は 力なり。
+ja cup of sea intro2 0	claycomics-ja	きまった言い方では the が消えます。「at sea」（船の上で、海に出て）、「by sea」（船で）、「on land」（陸で）、「by land」（陸路で）。	きまった 言い方では、ザ が 消えます。アット シー、船の上で、海に 出て。バイ シー、船で。オン ランド、陸で。バイ ランド、陸路で。
+ja cup of sea intro2 1	claycomics-ja	どの場所かではなく、どうやって・どんな様子かを言っています。「at school」（学校で）、「at home」（家で）、「by bus」（バスで）と同じです。	どの 場所か ではなく、どうやって、どんな 様子か を 言っています。アット スクール、学校で。アット ホーム、家で。バイ バス、バスで。と 同じです。
+ja cup of sea intro2 2	claycomics-ja	「The ship was lost at sea.」（船は海で消えた。）「We sent the box by sea.」（箱を船便で送った。）「Sea turtles lay their eggs on land.」（ウミガメは陸でたまごをうむ。）	ザ シップ ワズ ロスト アット シー。船は 海で 消えた。ウィー セント ザ ボックス バイ シー。箱を 船便で 送った。シー タートルズ レイ ゼア エッグズ オン ランド。ウミガメは 陸で たまごを うむ。
+ja cup of sea intro2 3	claycomics-ja	豆ちしき：日本語の「カメ」は英語では2つ。カメ町長は tortoise（リクガメ）で、陸にすんでいます。sea turtle（ウミガメ）は海にすんでいます。	豆ちしき。日本語の カメ は、英語では ふたつ。カメ町長は トータス、リクガメ で、陸に すんでいます。シー タートル、ウミガメ は、海に すんでいます。
+ja cup of sea p1 0	claycomics-ja	見て！ 水の中に ウミガメが いる！	見て！ 水の中に ウミガメが いる！
+ja cup of sea p1 1	claycomics-ja	ウミガメの レポートを 書こうっと！	ウミガメの レポートを 書こうっと！
+ja cup of sea p2 0	claycomics-ja	わたしの レポート：「ウミガメは 海に すむ。鳥は 空を とぶ。」	わたしの レポート：「ウミガメは 海に すむ。鳥は 空を とぶ。」
+ja cup of sea p2 1	claycomics-ja	うーん… ことばが 1つ 足りない 気がする。	うーん… ことばが ひとつ 足りない 気がする。
+ja cup of sea p2 2	claycomics-ja	「the」は どこ？	「ザ」は どこ？
+ja cup of sea p3 0	claycomics-ja	でも「魚は 水に すむ」は the なしだよ！ 海も 水でしょ？	でも「魚は 水に すむ」は ザ なしだよ！ 海も 水でしょ？
+ja cup of sea p3 1	claycomics-ja	ん…？ 同じ 水なのに、どうして the が つくの？	ん…？ 同じ 水なのに、どうして ザ が つくの？
+ja cup of sea p4 0	claycomics-ja	ホッホー！ 海から コップに 水を くんだよ。今、コップの中に 海が あるかな？	ホッホー！ 海から コップに 水を くんだよ。今、コップの中に 海が あるかな？
+ja cup of sea p4 1	claycomics-ja	ううん！ それは ただの 海水だよ！	ううん！ それは ただの 海水だよ！
+ja cup of sea p5 0	claycomics-ja	水や お米は「もの」。コップ1ぱいでも 水は 水。だから the なし！	水や お米は「もの」。コップいっぱいでも 水は 水。だから ザ なし！
+ja cup of sea p5 1	claycomics-ja	でも 海は 1つの 大きな 場所。お日さまと 同じで、1つしか ないね！	でも 海は ひとつの 大きな 場所。お日さまと 同じで、ひとつしか ないね！
+ja cup of sea p5 2	claycomics-ja	だから the を つけるんだ！	だから ザ を つけるんだ！
+ja cup of sea p6 0	claycomics-ja	ホッホー！ 空と 地面も 大きな 場所。鳥は 空を とび、植物は 地面で 育つ。どちらも the を つけよう。	ホッホー！ 空と 地面も 大きな 場所。鳥は 空を とび、植物は 地面で 育つ。どちらも ザ を つけよう。
+ja cup of sea p6 1	claycomics-ja	ワン！	ワン！
+ja cup of sea p6 2	claycomics-ja	わかった！ ウミガメは 海に すむ。the を つけて 書きなおし！	わかった！ ウミガメは 海に すむ。ザ を つけて 書きなおし！
+ja cup of sea p7 0	claycomics-ja	カメ町長！ あの ウミガメは いとこ？ 町長も 海に すんでるの？	カメ町長！ あの ウミガメは いとこ？ 町長も 海に すんでるの？
+ja cup of sea p7 1	claycomics-ja	ほっほっ！ わしは リクガメ。ウミガメでは ないぞ。陸に すんでおる！	ほっほっ！ わしは リクガメ。ウミガメでは ないぞ。陸に すんでおる！
+ja cup of sea p8 0	claycomics-ja	陸…なのに the が ない？！	陸…なのに ザ が ない？！
+ja cup of sea p8 1	claycomics-ja	ぼくは ヒキガエル！ 水の中で 生まれて、今は 陸に すんでいる！	ぼくは ヒキガエル！ 水の中で 生まれて、今は 陸に すんでいる！
+ja cup of sea p8 2	claycomics-ja	「陸で」は きまった 言い方。「学校で」と 同じで the なし！	「陸で」は きまった 言い方。「学校で」と 同じで ザ なし！
+ja cup of sea p9 0	claycomics-ja	ホッホー！ 船の上の 船乗りは「海に 出ている」。荷物は「船で」か「陸路で」送る。きまった 言い方は the なし！	ホッホー！ 船の上の 船乗りは「海に 出ている」。荷物は「船で」か「陸路で」送る。きまった 言い方は ザ なし！
+ja cup of sea p9 1	claycomics-ja	「バスで」や「家で」と 同じだね！	「バスで」や「家で」と 同じだね！
+ja cup of sea p10 0	claycomics-ja	新しい レポート：「ウミガメは 陸で たまごを うむ。そして 赤ちゃんは 海へ 行く！」	新しい レポート：「ウミガメは 陸で たまごを うむ。そして 赤ちゃんは 海へ 行く！」
+ja cup of sea p10 1	claycomics-ja	バイバイ、小さな ウミガメたち！ 海の おうちへ 帰ってね！	バイバイ、小さな ウミガメたち！ 海の おうちへ 帰ってね！
+ja cup of sea p10 2	claycomics-ja	「もの」（水・お米・牛肉）は the なし／1つしかない 大きな 場所（海・空・地面）は the／きまった 言い方（at sea・by sea・on land）は the なし	「もの」（水・お米・牛肉）は ザ なし／ひとつしかない 大きな 場所（海・空・地面）は ザ／きまった 言い方（アット シー・バイ シー・オン ランド）は ザ なし

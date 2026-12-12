@@ -14,6 +14,9 @@ const TRUTH: Record<string, (a: boolean, b: boolean) => boolean> = {
   "only oranges": (a, b) => !a && b,
   "only one": (a, b) => a !== b,
 };
+/* a word table ("A Cup of the Sea?"): a word passes the cup test (a little of it is still the same thing) exactly when
+   it is not one big place, and only one big place takes the */
+const WORDS = { cup: "cup test", place: "one big place", say: "say it" };
 const pub = (p: string) => path.resolve(__dirname, "../../../public", p.replace(/^\//, ""));
 
 describe("📖 clay comics", () => {
@@ -64,7 +67,7 @@ describe("📖 clay comics", () => {
         const pages = c.intro ? [c.intro, ...(c.intro.more ?? [])] : [];
         for (const pg of pages) {
           const t = pg.table;
-          if (!t) continue;
+          if (!t || t.rowHead) continue; /* a word table (row headings) is checked below */
           /* the first two columns are the two things (🍎, 🍊), and the rows are the four people */
           expect(t.rows.length, pg.point).toBe(4);
           const seen = new Set(t.rows.map((r) => r[0]! + r[1]!));
@@ -79,6 +82,26 @@ describe("📖 clay comics", () => {
             const rule = TRUTH[h.en];
             expect(rule, `no rule to check the column "${h.en}": add it to TRUTH`).toBeDefined();
             for (const r of t.rows) expect(r[k], `${pg.point} "${h.en}" for ${r[0]}${r[1]}`).toBe(rule!(r[0] === "○", r[1] === "○") ? "○" : "×");
+          }
+        }
+      });
+
+      it("every word table on the card follows the cup test", () => {
+        const pages = c.intro ? [c.intro, ...(c.intro.more ?? [])] : [];
+        for (const pg of pages) {
+          const t = pg.table;
+          if (!t?.rowHead) continue;
+          const col = (name: string) => t.head.findIndex((h) => h.en === name);
+          const [cup, place, say] = [col(WORDS.cup), col(WORDS.place), col(WORDS.say)];
+          expect(Math.min(cup, place, say), `${pg.point}: needs the columns ${Object.values(WORDS).join(", ")}`).toBeGreaterThan(0);
+          for (const h of t.head) expect(h.en.trim() && h.ja.trim()).toBeTruthy();
+          for (const r of t.rows) {
+            const at = `${pg.point} "${r[0]}"`;
+            expect(r.length, at).toBe(t.head.length);
+            expect(["○", "×"], at).toContain(r[cup]);
+            expect(["○", "×"], at).toContain(r[place]);
+            expect(r[cup] === "○", at).toBe(r[place] === "×");
+            expect(r[say], at).toBe(r[place] === "○" ? "the " + r[0] : r[0]);
           }
         }
       });
@@ -144,6 +167,43 @@ describe("📖 clay comics", () => {
     for (const s of ["I don't like apples or oranges.", "I don't like apples and oranges.", "I don't like either apples or oranges.", "De Morgan's law"])
       expect(cardEn).toContain(s);
     /* English lines are read by the English voice: no Japanese letters in them */
+    for (const t of [...pages.flatMap((pg) => pg.en), ...lines.map((l) => l.en)]) expect(t).not.toMatch(/[\u3040-\u30ff\u4e00-\u9fff]/);
+    expect(c.panels.map((p) => p.id)).toEqual(["p1", "p2", "p3", "p4", "p5", "p6", "p7", "p8", "p9", "p10"]);
+  });
+
+  it("A Cup of the Sea?: Grade 8, the sea needs the, and the wrong report is never read aloud", () => {
+    const c = clayComic("cup-of-sea")!;
+    expect(c.grade).toBe("g8");
+    const lines = c.panels.flatMap((p) => p.lines);
+    /* Kitsune's first report (p2) is wrong on purpose: "Sea turtles live in sea. Birds fly in sky." */
+    const WRONG = /\b(in|live in|fly in) (sea|sky|ground)\b/i;
+    expect(lines.filter((l) => WRONG.test(l.en)).length).toBe(1);
+    for (const l of lines) expect(!!l.mute, l.en).toBe(WRONG.test(l.en));
+    const pages = [c.intro!, ...(c.intro!.more ?? [])];
+    const card = pages.flatMap((pg) => [...pg.en, ...pg.ja, ...(pg.jaSay ?? [])]);
+    for (const t of card) expect(t).not.toMatch(WRONG);
+    for (const l of lines) expect(l.ja).not.toMatch(WRONG);
+    /* the story says it right, and keeps the set phrases with no the */
+    const en = lines.filter((l) => !l.mute).map((l) => l.en).join(" ");
+    for (const s of [
+      "A sea turtle in the water!",
+      "Fish live in water.",
+      "Is the sea in my cup now?",
+      "That's just seawater!",
+      "A cup of water is still water.",
+      "Birds fly in the sky. Plants grow in the ground.",
+      "Sea turtles live in the sea!",
+      "I live on land!",
+      "\"at sea\"",
+      "\"by sea\"",
+      "Sea turtles lay their eggs on land.",
+      "Go home to the sea!",
+    ])
+      expect(en).toContain(s);
+    const cardEn = pages.flatMap((pg) => pg.en).join(" ");
+    for (const s of ["Water is important.", "Sea turtles live in the sea.", "Seawater is salty.", "Knowledge is power.", "The ship was lost at sea.", "tortoise"])
+      expect(cardEn).toContain(s);
+    expect(pages.filter((pg) => pg.table?.rowHead).length).toBe(1);
     for (const t of [...pages.flatMap((pg) => pg.en), ...lines.map((l) => l.en)]) expect(t).not.toMatch(/[\u3040-\u30ff\u4e00-\u9fff]/);
     expect(c.panels.map((p) => p.id)).toEqual(["p1", "p2", "p3", "p4", "p5", "p6", "p7", "p8", "p9", "p10"]);
   });

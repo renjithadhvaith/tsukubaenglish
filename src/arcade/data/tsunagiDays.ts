@@ -59,6 +59,9 @@ export type DayTable = {
   rows: string[][];
   /** one line under the table (how to read it); shown, not read aloud */
   note?: { en: string; ja: string };
+  /** the first cell of each row names the row (a word), shown as a row heading; the other cells can be ○, × or a
+      short phrase ("A Cup of the Sea?": word | cup test | one big place | say it). Dec 12 2026 */
+  rowHead?: true;
 };
 /** Dec 2026: a short grammar explanation shown before panel 1 (clay grammar comics); en[n] and ja[n] are a pair */
 export type DayIntro = {

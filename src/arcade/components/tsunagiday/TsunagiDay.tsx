@@ -597,11 +597,18 @@ export default function TsunagiDay({
                       <tbody>
                         {page.table.rows.map((r, k) => (
                           <tr key={k}>
-                            {r.map((c, m) => (
-                              <td key={m} className={c === "○" ? "is-yes" : c === "×" ? "is-no" : undefined}>
-                                {c}
-                              </td>
-                            ))}
+                            {r.map((c, m) =>
+                              /* a word table ("A Cup of the Sea?", Dec 12 2026): the first cell names the row */
+                              page.table!.rowHead && m === 0 ? (
+                                <th key={m} scope="row" lang="en">
+                                  {c}
+                                </th>
+                              ) : (
+                                <td key={m} className={c === "○" ? "is-yes" : c === "×" ? "is-no" : "is-text"}>
+                                  {c}
+                                </td>
+                              ),
+                            )}
                           </tr>
                         ))}
                       </tbody>
@@ -784,6 +791,9 @@ export const TDY_CSS = `
 .tdy-itable td{ font-weight:800; font-size:1.15em; }
 .tdy-itable td.is-yes{ color:#1F7A4D; background:#EAF6EE; }
 .tdy-itable td.is-no{ color:#B23A3A; }
+/* a word table: the row's word on the left, a short phrase ("the sea") in a cell (Dec 12 2026) */
+.tdy-itable tbody th{ background:#FBF3E6; font-size:1em; }
+.tdy-itable td.is-text{ font-size:.95em; font-weight:700; }
 .tdy-itable figcaption{ font-size:.85em; }
 /* the bubble 🔊 is reading: lifted, outlined and gently breathing, so a child can follow the line */
 .tdy-bub.is-saying{ z-index:3; outline:3px solid #7A5CCF; outline-offset:2px;

@@ -603,6 +603,209 @@ export const EMPTY_PLATE: ClayComic = {
   ],
 };
 
+/* Dec 12 2026 (Renjith's "Sea Turtles live in sea. Why \"Sea\" Resists the Bare Generic"): Grade 8 comic on the with
+   one big place (the sea, the sky, the ground) and no the with stuff (water, rice, beef). A day at the beach: Kitsune's
+   report "Sea turtles live in sea. Birds fly in sky." (mute: shown, never read aloud), her "but water has no the!",
+   Hoot's cup of seawater (a cup of water is still water; a cup of the sea is not the sea), the sky and the ground, then
+   the extra angle: set phrases with no the (on land, at sea, by sea, like at school / by bus), and kame = tortoise or
+   sea turtle. The word table on card page 1 is checked by data/clayComics.test.ts (WORDS). Panels made in Google Flow
+   like the others (docs/prompts/CUP-OF-SEA-FLOW.md). */
+export const CUP_OF_SEA: ClayComic = {
+  id: "cup-of-sea",
+  title: "A Cup of the Sea?",
+  titleJa: "コップの中の海？",
+  grammar: "water / the sea / the sky (G8)",
+  grade: "g8",
+  keywords:
+    "the article a the no article mass noun uncountable generic sea sky ground water rice beef at sea by sea on land by land sea turtle tortoise beach 冠詞 the 海 空 地面 水 ウミガメ リクガメ 数えられない名詞",
+  intro: {
+    point: "water / the sea",
+    en: [
+      "Stuff words like water, rice and beef need no the when you talk about all of it: \"Water is important.\" \"Rice is popular in Asia.\"",
+      "Big place words like sea, sky and ground need the: \"Sea turtles live in the sea.\" \"Birds fly in the sky.\" \"Plants grow in the ground.\"",
+      "There is only one sea, one sky and one ground around us, like the sun and the moon. Everybody knows which one, so we say the.",
+    ],
+    ja: [
+      "「もの」のことば（water・rice・beef）は、ぜんぶの話なら the なし。「Water is important.」（水は大切。）「Rice is popular in Asia.」（お米はアジアで人気。）",
+      "大きな「場所」のことば（sea・sky・ground）は the がいります。「Sea turtles live in the sea.」（ウミガメは海にすむ。）「Birds fly in the sky.」（鳥は空をとぶ。）「Plants grow in the ground.」（植物は地面で育つ。）",
+      "海・空・地面は、the sun（太陽）や the moon（月）と同じで、わたしたちのまわりに1つだけ。みんなどれか分かるので the をつけます。",
+    ],
+    jaSay: [
+      "もの の ことば、ウォーター、ライス、ビーフ は、ぜんぶの 話なら、ザ なし。ウォーター イズ インポータント。水は 大切。ライス イズ ポピュラー イン エイジア。お米は アジアで 人気。",
+      "大きな 場所 の ことば、シー、スカイ、グラウンド は、ザ が いります。シー タートルズ リブ イン ザ シー。ウミガメは 海に すむ。バーズ フライ イン ザ スカイ。鳥は 空を とぶ。プランツ グロウ イン ザ グラウンド。植物は 地面で 育つ。",
+      "海、空、地面は、ザ サン、太陽 や、ザ ムーン、月 と 同じで、わたしたちの まわりに ひとつだけ。みんな どれか 分かるので、ザ を つけます。",
+    ],
+    /* the cup test (Hoot, panel 4): a little of it in a cup. Still the same thing → stuff, no the. Not the same
+       thing (a cup of the sea is just seawater) → one big place, the. */
+    table: {
+      rowHead: true,
+      head: [
+        { en: "word", ja: "ことば" },
+        { en: "cup test", ja: "コップでも同じ？" },
+        { en: "one big place", ja: "1つの大きな場所？" },
+        { en: "say it", ja: "言い方" },
+      ],
+      rows: [
+        ["water", YES, NO, "water"],
+        ["rice", YES, NO, "rice"],
+        ["beef", YES, NO, "beef"],
+        ["sea", NO, YES, "the sea"],
+        ["sky", NO, YES, "the sky"],
+        ["ground", NO, YES, "the ground"],
+      ],
+      note: {
+        en: "Cup test: put a little in a cup. A cup of water is still water. A cup of the sea is just seawater, not the sea!",
+        ja: "コップテスト：少しだけコップに入れてみよう。コップの水は、やっぱり水。でもコップの海は、ただの海水。海ではありません！",
+      },
+    },
+    more: [
+      {
+        point: "water or the sea?",
+        en: [
+          "Same water, two ideas: water is the stuff, the sea is the place. \"Seawater is salty.\" \"The sea is big.\"",
+          "\"Fish live in water.\" is OK: it talks about the stuff around them. \"Fish live in the sea.\" names their home.",
+          "\"In the water\" also works for some water we can see: \"Look! A sea turtle in the water!\"",
+          "This the does not mean \"that one we talked about\". It means \"the only one everybody knows\", like the sun.",
+          "Idea words are like stuff words, so no the: \"Music makes us happy.\" \"Knowledge is power.\"",
+        ],
+        ja: [
+          "同じ水でも、考え方は2つ。water は「もの」、the sea は「場所」。「Seawater is salty.」（海水はしょっぱい。）「The sea is big.」（海は大きい。）",
+          "「Fish live in water.」も OK。魚のまわりの「水というもの」の話です。「Fish live in the sea.」は、魚のおうち（場所）を言っています。",
+          "目の前に見えている水なら「in the water」も使えます。「Look! A sea turtle in the water!」（見て！水の中にウミガメ！）",
+          "この the は「その・あの（前に話したもの）」ではありません。「1つしかない、みんな知っている」の the です。the sun と同じ。日本語には the がないので、忘れやすいところです。",
+          "考えや気持ちのことばも「もの」と同じで the なし。「Music makes us happy.」（音楽はわたしたちを楽しくする。）「Knowledge is power.」（知識は力なり。）",
+        ],
+        jaSay: [
+          "同じ 水でも、考え方は ふたつ。ウォーター は もの、ザ シー は 場所。シーウォーター イズ ソルティ。海水は しょっぱい。ザ シー イズ ビッグ。海は 大きい。",
+          "フィッシュ リブ イン ウォーター も オーケー。魚の まわりの、水 という もの の 話です。フィッシュ リブ イン ザ シー は、魚の おうち、場所 を 言っています。",
+          "目の前に 見えている 水なら、イン ザ ウォーター も 使えます。ルック！ ア シー タートル イン ザ ウォーター！ 見て！ 水の中に ウミガメ！",
+          "この ザ は、その、あの、前に 話した もの では ありません。ひとつしか ない、みんな 知っている、の ザ です。ザ サン と 同じ。日本語には ザ が ないので、忘れやすい ところです。",
+          "考えや 気持ちの ことばも、もの と 同じで、ザ なし。ミュージック メイクス アス ハッピー。音楽は わたしたちを 楽しくする。ナレッジ イズ パワー。知識は 力なり。",
+        ],
+      },
+      {
+        point: "no the: at sea, by sea, on land",
+        en: [
+          "Some set phrases drop the: \"at sea\" (on a ship, out on the sea), \"by sea\" (by ship), \"on land\", \"by land\".",
+          "They say how or where you are, not which place. It is like \"at school\", \"at home\" and \"by bus\".",
+          "\"The ship was lost at sea.\" \"We sent the box by sea.\" \"Sea turtles lay their eggs on land.\"",
+          "Fun fact: kame is two words in English. Mayor Kame is a tortoise: he lives on land. A sea turtle lives in the sea.",
+        ],
+        ja: [
+          "きまった言い方では the が消えます。「at sea」（船の上で、海に出て）、「by sea」（船で）、「on land」（陸で）、「by land」（陸路で）。",
+          "どの場所かではなく、どうやって・どんな様子かを言っています。「at school」（学校で）、「at home」（家で）、「by bus」（バスで）と同じです。",
+          "「The ship was lost at sea.」（船は海で消えた。）「We sent the box by sea.」（箱を船便で送った。）「Sea turtles lay their eggs on land.」（ウミガメは陸でたまごをうむ。）",
+          "豆ちしき：日本語の「カメ」は英語では2つ。カメ町長は tortoise（リクガメ）で、陸にすんでいます。sea turtle（ウミガメ）は海にすんでいます。",
+        ],
+        jaSay: [
+          "きまった 言い方では、ザ が 消えます。アット シー、船の上で、海に 出て。バイ シー、船で。オン ランド、陸で。バイ ランド、陸路で。",
+          "どの 場所か ではなく、どうやって、どんな 様子か を 言っています。アット スクール、学校で。アット ホーム、家で。バイ バス、バスで。と 同じです。",
+          "ザ シップ ワズ ロスト アット シー。船は 海で 消えた。ウィー セント ザ ボックス バイ シー。箱を 船便で 送った。シー タートルズ レイ ゼア エッグズ オン ランド。ウミガメは 陸で たまごを うむ。",
+          "豆ちしき。日本語の カメ は、英語では ふたつ。カメ町長は トータス、リクガメ で、陸に すんでいます。シー タートル、ウミガメ は、海に すんでいます。",
+        ],
+      },
+    ],
+  },
+  panels: [
+    {
+      id: "p1",
+      title: "Look, a sea turtle!",
+      alt: "A sunny clay beach. A big green sea turtle swims in the waves near the shore. Kitsune on the left holds a sketchbook and a pencil; Usagi in the middle looks at the sea; Tsunagi on the right points at the turtle, excited.",
+      lines: [
+        { who: "tsunagi", en: "Look! A sea turtle in the water!", ja: "見て！ 水の中に ウミガメが いる！", x: 47, y: 34, w: 35, tail: "b", anchor: "b", tx: 31, voice: n },
+        { who: "kitsune", en: "I'll write a report about sea turtles!", ja: "ウミガメの レポートを 書こうっと！", x: 3, y: 25, w: 34, tail: "b", anchor: "b", tx: 47, voice: n },
+      ],
+    },
+    {
+      id: "p2",
+      title: "Kitsune's report",
+      alt: "On the beach, Kitsune on the left proudly holds up her sketchbook with drawings of a sea turtle and a bird. Usagi in the middle, hand on her cheek, looks unsure. Tsunagi on the right tilts her head.",
+      lines: [
+        /* wrong on purpose: shown, never read aloud (sea and sky need the) */
+        { who: "kitsune", en: "My report: \"Sea turtles live in sea. Birds fly in sky.\"", ja: "わたしの レポート：「ウミガメは 海に すむ。鳥は 空を とぶ。」", x: 2, y: 25, w: 38, tail: "b", anchor: "b", tx: 63, voice: n, mute: true },
+        { who: "usagi", en: "Hmm... I think a word is missing.", ja: "うーん… ことばが 1つ 足りない 気がする。", x: 41, y: 25, w: 28, tail: "b", anchor: "b", tx: 32, voice: n },
+        { who: "tsunagi", en: "Where is \"the\"?", ja: "「the」は どこ？", x: 70, y: 35, w: 26, tail: "t", anchor: "b", tx: 14, voice: n },
+      ],
+    },
+    {
+      id: "p3",
+      title: "But water has no the!",
+      alt: "Kitsune on the left, hands on her hips, argues with a big grin. Tsunagi on the right scratches her head. The blue sea is behind them.",
+      lines: [
+        { who: "kitsune", en: "But we say, \"Fish live in water.\" No the! The sea is water, right?", ja: "でも「魚は 水に すむ」は the なしだよ！ 海も 水でしょ？", x: 6, y: 25, w: 42, tail: "b", anchor: "b", tx: 76, voice: n },
+        { who: "tsunagi", en: "Hmm... same water. So why \"the sea\"?", ja: "ん…？ 同じ 水なのに、どうして the が つくの？", x: 52, y: 33, w: 35, tail: "t", anchor: "b", tx: 32, voice: n },
+      ],
+    },
+    {
+      id: "p4",
+      title: "A cup of the sea",
+      alt: "At the edge of the waves, Professor Hoot on the left holds up a small clay cup full of seawater. Tsunagi on the right leans in and looks into the cup.",
+      lines: [
+        { who: "hoot", en: "Hoo-hoo! I took a cup from the sea. Is the sea in my cup now?", ja: "ホッホー！ 海から コップに 水を くんだよ。今、コップの中に 海が あるかな？", x: 4, y: 32, w: 46, tail: "b", anchor: "b", tx: 70, voice: n },
+        { who: "tsunagi", en: "No! That's just seawater!", ja: "ううん！ それは ただの 海水だよ！", x: 54, y: 35, w: 32, tail: "b", anchor: "b", tx: 28, voice: n },
+      ],
+    },
+    {
+      id: "p5",
+      title: "Stuff or place?",
+      alt: "Gama-chan on the left holds a small bowl of rice and explains, one hand raised. Usagi in the middle opens her arms wide toward the big sea. Tsunagi on the right smiles.",
+      lines: [
+        { who: "gama", en: "Water and rice are stuff. A cup of water is still water. No the!", ja: "水や お米は「もの」。コップ1ぱいでも 水は 水。だから the なし！", x: 2, y: 35, w: 34, tail: "b", anchor: "b", tx: 59, voice: n },
+        { who: "usagi", en: "But the sea is one big place, like the sun. There is only one!", ja: "でも 海は 1つの 大きな 場所。お日さまと 同じで、1つしか ないね！", x: 38, y: 24, w: 32, tail: "b", anchor: "b", tx: 32, voice: n },
+        { who: "tsunagi", en: "So we say, \"the sea\"!", ja: "だから the を つけるんだ！", x: 71, y: 36, w: 27, tail: "b", anchor: "b", tx: 26, voice: n },
+      ],
+    },
+    {
+      id: "p6",
+      title: "The sky and the ground",
+      alt: "Professor Hoot in the middle stands on a rock, one wing pointing up at clay seagulls in the sky and the other pointing down at a small green sprout in the ground. Shiba on the left digs a hole in the sand. Kitsune on the right writes in her sketchbook.",
+      lines: [
+        { who: "hoot", en: "Hoo-hoo! The sky and the ground are big places too. Birds fly in the sky. Plants grow in the ground.", ja: "ホッホー！ 空と 地面も 大きな 場所。鳥は 空を とび、植物は 地面で 育つ。どちらも the を つけよう。", x: 25, y: 27, w: 44, tail: "b", anchor: "b", tx: 76, voice: n },
+        { who: "shiba", en: "Woof!", ja: "ワン！", x: 9, y: 48, w: 14, tail: "b", anchor: "b", tx: 80, voice: n },
+        { who: "kitsune", en: "Got it! Sea turtles live in the sea!", ja: "わかった！ ウミガメは 海に すむ。the を つけて 書きなおし！", x: 71, y: 26, w: 27, tail: "b", anchor: "b", tx: 34, voice: n },
+      ],
+    },
+    {
+      id: "p7",
+      title: "Your cousin?",
+      alt: "On the sand, Mayor Kame, the old grey tortoise with his mayor sash, stands on the left and laughs. Behind, the sea turtle swims in the shallow water. Tsunagi on the right points from the sea turtle to Kame.",
+      lines: [
+        { who: "tsunagi", en: "Mayor Kame! Is that sea turtle your cousin? Do you live in the sea too?", ja: "カメ町長！ あの ウミガメは いとこ？ 町長も 海に すんでるの？", x: 56, y: 35, w: 40, tail: "b", anchor: "b", tx: 55, voice: n },
+        { who: "kame", en: "Ho ho! I'm a tortoise, not a sea turtle. I live on land!", ja: "ほっほっ！ わしは リクガメ。ウミガメでは ないぞ。陸に すんでおる！", x: 4, y: 31, w: 38, tail: "b", anchor: "b", tx: 71, voice: n },
+      ],
+    },
+    {
+      id: "p8",
+      title: "On land? No the?",
+      alt: "Tsunagi on the left, hand on her chin, thinks hard. Gama-chan in the middle hops proudly out of a small tide pool onto the sand. Usagi on the right raises a finger, smiling.",
+      lines: [
+        { who: "tsunagi", en: "On land... with no the?!", ja: "陸…なのに the が ない？！", x: 3, y: 33, w: 27, tail: "t", anchor: "b", tx: 76, voice: n },
+        { who: "gama", en: "I'm a toad! I was born in water, and now I live on land!", ja: "ぼくは ヒキガエル！ 水の中で 生まれて、今は 陸に すんでいる！", x: 32, y: 29, w: 34, tail: "b", anchor: "b", tx: 53, voice: n },
+        { who: "usagi", en: "\"On land\" is a set phrase, like \"at school\". No the!", ja: "「陸で」は きまった 言い方。「学校で」と 同じで the なし！", x: 68, y: 26, w: 29, tail: "b", anchor: "b", tx: 32, voice: n },
+      ],
+    },
+    {
+      id: "p9",
+      title: "At sea",
+      alt: "Professor Hoot on the left holds up a small clay sailboat. Far out on the sea, a little clay ship sails. Kitsune on the right listens, holding her sketchbook.",
+      lines: [
+        { who: "hoot", en: "Hoo-hoo! Sailors on a ship are \"at sea\". We send boxes \"by sea\" or \"by land\". Set phrases, no the!", ja: "ホッホー！ 船の上の 船乗りは「海に 出ている」。荷物は「船で」か「陸路で」送る。きまった 言い方は the なし！", x: 2, y: 30, w: 50, tail: "b", anchor: "b", tx: 46, voice: n },
+        { who: "kitsune", en: "Like \"by bus\" and \"at home\"!", ja: "「バスで」や「家で」と 同じだね！", x: 64, y: 24, w: 32, tail: "b", anchor: "b", tx: 44, voice: n },
+      ],
+    },
+    {
+      id: "p10",
+      title: "Home to the sea",
+      alt: "Sunset on the clay beach, golden light. Tiny baby sea turtles crawl across the sand toward the waves. Kitsune in the middle reads her sketchbook; Tsunagi on the right waves goodbye. Around them: Professor Hoot, Gama-chan, Usagi, Mayor Kame and Shiba watch.",
+      lines: [
+        { who: "kitsune", en: "My new report: \"Sea turtles lay their eggs on land. Then the babies go to the sea!\"", ja: "新しい レポート：「ウミガメは 陸で たまごを うむ。そして 赤ちゃんは 海へ 行く！」", x: 22, y: 33, w: 41, tail: "b", anchor: "b", tx: 71, voice: n },
+        { who: "tsunagi", en: "Bye-bye, little turtles! Go home to the sea!", ja: "バイバイ、小さな ウミガメたち！ 海の おうちへ 帰ってね！", x: 66, y: 38, w: 31, tail: "b", anchor: "b", tx: 56, voice: n },
+        { who: "caption", en: "Tip: stuff (water, rice, beef) = no the / one big place (the sea, the sky, the ground) = the / set phrases (at sea, by sea, on land) = no the", ja: "「もの」（水・お米・牛肉）は the なし／1つしかない 大きな 場所（海・空・地面）は the／きまった 言い方（at sea・by sea・on land）は the なし", x: 2, y: 97, w: 48, tail: "n", anchor: "b", voice: n },
+      ],
+    },
+  ],
+};
+
 /** every clay grammar comic, newest last */
-export const CLAY_COMICS: ClayComic[] = [WHOSE_PARK, WISH_COULD, EMPTY_PLATE];
+export const CLAY_COMICS: ClayComic[] = [WHOSE_PARK, WISH_COULD, EMPTY_PLATE, CUP_OF_SEA];
 export const clayComic = (id: string) => CLAY_COMICS.find((c) => c.id === id);

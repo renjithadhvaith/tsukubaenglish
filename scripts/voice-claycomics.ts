@@ -51,6 +51,12 @@ const READ: [RegExp, string][] = [
   [/1つ/g, "ひとつ"],
   [/3つ/g, "みっつ"],
   [/4つ/g, "よっつ"],
+  /* "A Cup of the Sea?" (G8, Dec 2026) */
+  [/at sea/g, "アット シー"],
+  [/by sea/g, "バイ シー"],
+  [/on land/g, "オン ランド"],
+  [/\bthe\b/g, "ザ"],
+  [/1ぱい/g, "いっぱい"],
 ];
 const reading = (t: string) => READ.reduce((s, [a, b]) => s.replace(a, b), t);
 const addJa = (key: string, t: string, say = reading(t)) => {

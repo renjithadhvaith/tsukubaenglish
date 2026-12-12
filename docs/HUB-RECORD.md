@@ -2159,3 +2159,16 @@ Renjith: "It asks What time is it?, the sentence and the clock both show 6, ✔ 
 - Lyrics: Renjith's Dub Phonics Chant, edited for accuracy (/ə/ is in the middle, /ð/ buzzes, /d/ taps behind the teeth) and for kids (sudden stutters "the-the-the-THE!", "STOP!", call and response). Spec: scripts/colab/songs/dubphonics.json; generic singer: scripts/colab/sing.py (ACE-Step 1.5 XL SFT, Colab Pro L4 — the A100 was busy; a T4 fallback is far too slow in bfloat16).
 - Song = take 1 cut to its clean parts (0–40.1 s, 59.85–73.15 s, 99.9–110 s, 0.25 s crossfades → 63 s): the take improvised "dah-dah" in the bridge where it should say "the", so the bridge and second chorus are left out (`SUNG` in the game file). Takes 2 and 3 sang "Da-da-da" for "The-the-the" and were rejected.
 - Dub Phonics fixes (12 Dec, Renjith): the stumble after "Tap behind your teeth" was the splice landing off the beat. Re-cut so each removed stretch is a whole number of bars (beat 0.7338 s, 81.8 bpm): 0–40.1 s, then 57.592 s (exactly 6 bars on; a short dub instrumental break before verse 2), then 99.448 s (9 bars on), 0.12 s crossfades → 66 s. Added a draggable seek bar with time, ⏪ 5 s and 🔁 line-again buttons, tap any lyric line to jump to it, and 📺 Big screen (fullscreen, mouth and lyrics scale to the TV).
+
+## Dec 12 2026 — 📖 Clay comic 4: "A Cup of the Sea?" (Grade 8)
+- From Renjith's "Sea Turtles live in sea. Why \"Sea\" Resists the Bare Generic" (substance vs domain mass nouns).
+  10 panels on a clay beach: Kitsune's sea turtle report "Sea turtles live in sea. Birds fly in sky." (mute: shown,
+  never read aloud); "But we say, Fish live in water. No the!"; Hoot's cup of seawater ("Is the sea in my cup
+  now?" "That's just seawater!"); Gama-chan: water and rice are stuff; Usagi: the sea is one big place, like the sun;
+  the sky and the ground; extra angle: Mayor Kame is a tortoise ("I live on land!"), Gama-chan "born in water, now I
+  live on land", set phrases with no the (on land, at sea, by sea, like at school / by bus); ending: baby turtles go
+  to the sea.
+- 💡 card: 3 pages (stuff vs one big place + word table with the cup test; water or the sea, in the water, this the
+  is "the only one" not "that one", idea words; set phrases at sea / by sea / on land and kame = tortoise / sea
+  turtle). New `rowHead` word table (`DayTable`, `TsunagiDay.tsx`), checked by `WORDS` in `clayComics.test.ts`.
+- READ: at sea / by sea / on land / the / 1ぱい. Grade 8 shelf (`grade: "g8"`, its first comic); registryPlace test.
