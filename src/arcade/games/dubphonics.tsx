@@ -309,7 +309,7 @@ export function DubPhonics({ ctx }: { ctx: GameCtx }) {
     </div>
   );
 }
-const CSS = `
+export const CSS = `
 .dp{font-family:inherit;color:#1d3557}
 .dp-stabs,.dp-tabs{display:flex;gap:8px;justify-content:center;flex-wrap:wrap;margin-bottom:12px}
 .dp-stab{padding:9px 16px;border-radius:999px;border:none;font:inherit;font-weight:800;font-size:16px;background:#e9eef6;color:#1d3557;cursor:pointer}.dp-stab.is-on{background:#1d3557;color:#fff}
