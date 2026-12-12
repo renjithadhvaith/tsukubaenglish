@@ -28,7 +28,7 @@ export const LYRICS: { part: string; lines: string[] }[] = [
   { part: 'Chorus', lines: ['Stick your tongue out! The-the-the-THE!', 'Not da! Not za! No, no, NO!', 'The! Da! The! Da! A-HA!'] },
   { part: 'Outro', lines: ['Buzzy the... bouncy da... open a-ha...', 'Phonics in the dub... dub... dub... DUB!'] },
 ];
-const ALIAS: Record<string, string> = { thee: 'the', t: 'the', dah: 'da', duh: 'da', huh: 'hah', phonix: 'phonics' }; // Whisper spells some sung words differently
+const ALIAS: Record<string, string> = { thee: 'the', t: 'the', dah: 'da', duh: 'da', huh: 'hah', phonix: 'phonics', "thea's": 'the', theas: 'the', na: 'not' }; // Whisper spells some sung words differently
 const norm = (w: string) => { const n = w.toLowerCase().replace(/[^a-z']/g, ''); return ALIAS[n] || n; };
 /** the target sound a sung piece belongs to (null = an ordinary word) */
 export function sndOf(raw: string): Snd | null {
@@ -47,6 +47,8 @@ export function buildToks(words: { w: string; s: number }[] | null) {
   if (words) {
     let k = 0;
     for (const sw of words) { const n = norm(sw.w); if (!n) continue; for (let j = k; j < Math.min(toks.length, k + 5); j++) if (norm(toks[j].w) === n) { toks[j].s = sw.s; k = j + 1; break; } }
+    // a word Whisper missed takes the time of the NEXT heard word, so a line never lights up while the last line is still being sung
+    for (let i = toks.length - 2; i >= 0; i--) if (toks[i].s < 0) toks[i].s = toks[i + 1].s;
     for (let i = 1; i < toks.length; i++) if (toks[i].s < 0 || toks[i].s < toks[i - 1].s) toks[i].s = toks[i - 1].s;
   }
   const lineStart: number[] = []; toks.forEach(t => { if (lineStart[t.line] == null && t.s >= 0) lineStart[t.line] = t.s; });
