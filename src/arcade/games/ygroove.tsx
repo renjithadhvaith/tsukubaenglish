@@ -189,6 +189,9 @@ function Groove({ onDone }: { onDone: () => void }) {
   );
 }
 
+/* Flow downloads may be .png or .jpg: try each, then hide */
+const PICS = ['/ygroove/title.webp', '/ygroove/title.png', '/ygroove/title.jpg', '/ygroove/title.jpeg'];
+function nextPic(e: any) { const im = e.target as HTMLImageElement; const n = +(im.dataset.n || 0) + 1; if (n < PICS.length) { im.dataset.n = String(n); im.src = PICS[n]; } else im.style.display = 'none'; }
 /* ---------- 🎩 Y Has Three Jobs ---------- */
 function ThreeJobs({ ctx, onRestart }: { ctx: GameCtx; onRestart: () => void }) {
   const [rounds] = useState(() => {
@@ -203,7 +206,7 @@ function ThreeJobs({ ctx, onRestart }: { ctx: GameCtx; onRestart: () => void }) 
     const win = score >= 9;
     return (
       <div style={{ textAlign: 'center' }}>
-        <img src="/ygroove/title.webp" alt="" onError={e => ((e.target as HTMLImageElement).style.display = 'none')} style={{ width: '100%', maxWidth: 560, borderRadius: 20, filter: win ? 'none' : 'grayscale(.7)' }} />
+        <img src="/ygroove/title.webp" alt="" onError={nextPic} style={{ width: '100%', maxWidth: 560, borderRadius: 20, filter: win ? 'none' : 'grayscale(.7)' }} />
         <h2 style={{ fontSize: 30 }}>{win ? '🎉 Y Party unlocked!' : `${score} / 10. Get 9 to open the party!`}</h2>
         {win && <p style={{ fontSize: 18 }}>Gama 🧢, Kitsune 🤠 and Usagi 🥳 are dancing with you!</p>}
         <div style={{ display: 'flex', gap: 10, justifyContent: 'center' }}>
@@ -251,7 +254,7 @@ export function YGroove({ ctx }: { ctx: GameCtx }) {
   const tab = (s: typeof stage, l: string) => <button className="ua-btn" style={{ opacity: stage === s ? 1 : .55 }} onClick={() => { stopSpeech(); setStage(s); }}>{l}</button>;
   return (
     <div style={{ padding: 8 }}>
-      {stage === 'groove' && <img src="/ygroove/title.webp" alt="Clay friends dancing around a giant letter Y" onError={e => ((e.target as HTMLImageElement).style.display = 'none')} style={{ display: 'block', width: '100%', maxWidth: 620, margin: '0 auto 10px', borderRadius: 22 }} />}
+      {stage === 'groove' && <img src="/ygroove/title.webp" alt="Clay friends dancing around a giant letter Y" onError={nextPic} style={{ display: 'block', width: '100%', maxWidth: 620, margin: '0 auto 10px', borderRadius: 22 }} />}
       <div style={{ display: 'flex', gap: 8, justifyContent: 'center', flexWrap: 'wrap', marginBottom: 12 }}>
         {tab('groove', '🎵 1 Groove')}{tab('lab', '👄 2 Mouth Lab')}{tab('jobs', '🎩 3 Three Jobs')}
       </div>
