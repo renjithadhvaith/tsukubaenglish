@@ -38,11 +38,11 @@ PROMPT = ("cheerful bouncy children's pop song, kids TV theme, bright friendly f
           "ukulele, hand claps, glockenspiel, playful bass, light drums, happy and catchy, sing-along")
 OUT = "/content/ygsong"; os.makedirs(OUT, exist_ok=True)
 
-pipe = AceStepPipeline.from_pretrained("ACE-Step/acestep-v15-xl-turbo-diffusers", torch_dtype=torch.float16)
+pipe = AceStepPipeline.from_pretrained("ACE-Step/acestep-v15-sft", torch_dtype=torch.float16, low_cpu_mem_usage=True)  # XL ran out of RAM on Colab
 pipe.enable_model_cpu_offload()
 for i, seed in enumerate([7, 21, 42], 1):
     a = pipe(prompt=PROMPT, lyrics=LYRICS, audio_duration=72.0, vocal_language="en", bpm=112, keyscale="C major",
-             timesignature="4", generator=torch.Generator("cpu").manual_seed(seed)).audios
+             timesignature="4", num_inference_steps=32, guidance_scale=7.0, generator=torch.Generator("cpu").manual_seed(seed)).audios
     wav = f"{OUT}/take{i}.wav"; sf.write(wav, a[0].T.cpu().float().numpy(), pipe.sample_rate)
     subprocess.run(["ffmpeg", "-y", "-loglevel", "error", "-i", wav, "-ac", "2", "-b:a", "128k", f"{OUT}/take{i}.mp3"], check=True)
     print("✅ take", i)
