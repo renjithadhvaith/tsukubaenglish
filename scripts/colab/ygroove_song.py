@@ -50,12 +50,12 @@ if STAGE == "gen":  # one take → latents on disk
 else:  # decode with the VAE only, mp3, word timings, zip
     import soundfile as sf
     from diffusers import AutoencoderOobleck
-    vae = AutoencoderOobleck.from_pretrained(REPO, subfolder="vae", torch_dtype=torch.float16).to("cuda")
+    vae = AutoencoderOobleck.from_pretrained(REPO, subfolder="vae", torch_dtype=torch.float32).to("cuda")  # fp16 overflowed: the takes came out as flat full-scale noise
     SR = 48000; SPF = SR // 25
 
     @torch.no_grad()
     def decode(x):  # x: (1, T, D) at 25 latents a second; 15 s pieces with a 1.3 s crossfade
-        z = x.to("cuda", torch.float16).transpose(1, 2); T = z.shape[-1]; C, O = 375, 32; out = None; pos = 0
+        z = x.to("cuda", torch.float32).transpose(1, 2); print("latents nan:", bool(torch.isnan(z).any()), "max", float(z.abs().max())); T = z.shape[-1]; C, O = 375, 32; out = None; pos = 0
         while pos < T:
             a0 = max(0, pos - O); piece = vae.decode(z[..., a0:min(T, pos + C)]).sample.float().cpu()
             if out is None: out = piece
@@ -63,10 +63,12 @@ else:  # decode with the VAE only, mp3, word timings, zip
                 ov = (pos - a0) * SPF; w = torch.linspace(0, 1, ov)
                 out[..., -ov:] = out[..., -ov:] * (1 - w) + piece[..., :ov] * w; out = torch.cat([out, piece[..., ov:]], -1)
             pos += C; torch.cuda.empty_cache()
-        return out[0]
+        out = out[0]; print("audio peak", float(out.abs().max()), "rms", float(out.pow(2).mean().sqrt()))
+        return out / max(1.0, float(out.abs().max()) / 0.95)
 
     takes = [i for i in SEEDS if os.path.exists(f"{OUT}/take{i}.pt")]
     for i in takes:
+        if os.path.exists(f"{OUT}/take{i}.wav"): os.remove(f"{OUT}/take{i}.wav")
         wav = f"{OUT}/take{i}.wav"; sf.write(wav, decode(torch.load(f"{OUT}/take{i}.pt")).T.numpy(), SR)
         subprocess.run(["ffmpeg", "-y", "-loglevel", "error", "-i", wav, "-ac", "2", "-b:a", "128k", f"{OUT}/take{i}.mp3"], check=True)
         print("✅ take", i, "decoded")
