@@ -806,6 +806,214 @@ export const CUP_OF_SEA: ClayComic = {
   ],
 };
 
+/* 📖 Clay comic 5 (Dec 13 2026): "One Plastic?" (Grade 6 · Unit 6 "Save the animals.", the textbook's own sentence
+   "Plastic is a big problem."). From Renjith's Drive article "Plastic Is A Big Problem" (mass noun, zero article,
+   kind-level vs token-level reference). The same clay beach as "A Cup of the Sea?": a beach clean-up. Kitsune's
+   poster "A plastic is a big problem!" (p2) is wrong on purpose (mute: shown, never read aloud). Hoot's made-of test
+   (a bottle, a bag, a straw... all made of plastic), Gama-chan: a bottle is one thing, plastic is the stuff. Extra
+   angles: glass / a glass (Japanese ガラス and グラス are both from "glass"), chicken / a chicken at lunch, and Mayor
+   Kame: "a big problem" HAS a, because we can count problems. Sea turtles eat jellyfish, and a floating plastic bag
+   looks like one (a true fact). Panels made in Google Flow (docs/prompts/ONE-PLASTIC-FLOW.md). */
+export const ONE_PLASTIC: ClayComic = {
+  id: "one-plastic",
+  title: "One Plastic?",
+  titleJa: "プラスチック 1こ？",
+  grammar: "plastic / a plastic bottle (G6 · Save the animals)",
+  grade: "g6",
+  keywords:
+    "save the animals unit 6 動物を守ろう plastic is a big problem a an no article mass noun uncountable stuff material made of glass a glass chicken a chicken paper hair trash global warming beach clean-up eco-friendly bag sea turtle jellyfish 冠詞 a プラスチック ガラス グラス チキン ニワトリ 数えられない名詞 ペットボトル",
+  intro: {
+    point: "plastic / a plastic bottle",
+    en: [
+      "\"Plastic is a big problem.\" Here plastic means the stuff, all the plastic in the world. Stuff words need no a: \"Water is important.\" \"Plastic is useful.\"",
+      "A bottle is one thing, so it needs a: \"a plastic bottle\", \"a plastic bag\". Here plastic only tells us what the bottle is made of.",
+      "Made-of test: ask \"What is it made of?\" The answer is stuff: plastic, glass, paper. No a! Ask \"What is it?\" The answer is one thing: a bottle, a cup. Use a!",
+    ],
+    ja: [
+      "「Plastic is a big problem.」（プラスチックは大きな問題です。）この plastic は「ざいりょう」、世界じゅうのプラスチックぜんぶのことです。ざいりょうのことばには a がつきません。「Water is important.」（水は大切。）「Plastic is useful.」（プラスチックは役に立つ。）",
+      "ボトルは1つ、2つと数えられる「1つのもの」なので a がつきます。「a plastic bottle」（ペットボトル1本）、「a plastic bag」（ビニールぶくろ1まい）。この plastic は、ボトルが何でできているかを言っているだけです。",
+      "「何でできているの？」テスト：「What is it made of?」の答えは「ざいりょう」。plastic・glass・paper で a なし！「What is it?」の答えは「1つのもの」。a bottle・a cup で a をつけよう！",
+    ],
+    jaSay: [
+      "プラスチック イズ ア ビッグ プロブレム。プラスチックは 大きな 問題です。この プラスチック は、ざいりょう、世界じゅうの プラスチック ぜんぶの ことです。ざいりょうの ことばには、ア が つきません。ウォーター イズ インポータント。水は 大切。プラスチック イズ ユースフル。プラスチックは 役に立つ。",
+      "ボトルは ひとつ、ふたつ と 数えられる、ひとつの もの なので、ア が つきます。ア プラスチック ボトル、ペットボトル いっぽん。ア プラスチック バッグ、ビニールぶくろ いちまい。この プラスチック は、ボトルが 何で できているか を 言っている だけです。",
+      "何で できているの？ テスト。ワット イズ イット メイド オブ？ の 答えは、ざいりょう。プラスチック、グラス、ペーパー で、ア なし！ ワット イズ イット？ の 答えは、ひとつの もの。ア ボトル、ア カップ で、ア を つけよう！",
+    ],
+    /* the made-of test as a word table: the same word, as stuff (no a) and as one thing (a). Japanese often has two
+       different words for the two (ガラス / グラス, とり肉 / ニワトリ). Checked by KIND in clayComics.test.ts. */
+    table: {
+      rowHead: true,
+      head: [
+        { en: "word", ja: "ことば" },
+        { en: "stuff: no a", ja: "ざいりょう：a なし" },
+        { en: "one thing: a", ja: "1つのもの：a" },
+      ],
+      rows: [
+        ["plastic", "plastic (プラスチック)", "a plastic bottle (ペットボトル)"],
+        ["glass", "glass (ガラス)", "a glass (グラス・コップ)"],
+        ["paper", "paper (紙)", "a paper (新聞・レポート)"],
+        ["chicken", "chicken (とり肉)", "a chicken (ニワトリ)"],
+        ["hair", "hair (かみの毛)", "a hair (かみの毛1本)"],
+        ["cake", "cake (ケーキ)", "a cake (ケーキ1台)"],
+      ],
+      note: {
+        en: "Same word, two ideas! No a = the stuff, all of it. A = one thing you can count.",
+        ja: "同じことばで、考え方は2つ！ a なし＝ざいりょう、ぜんぶ。a あり＝数えられる1つのもの。",
+      },
+    },
+    more: [
+      {
+        point: "no a, but \"a big problem\"",
+        en: [
+          "\"Plastic is a big problem.\" has no a before plastic, but it has a before big problem. Why? We can count problems: one problem, two problems.",
+          "The textbook's other big problems are stuff or ideas too, so no a: \"Trash is a big problem.\" \"Global warming is a big problem.\"",
+          "Strong slogans talk about the whole world, so they use no a: \"Time is money.\" \"Peace is important.\" \"Plastic is a big problem!\"",
+          "Plastic is not all bad: plastic is useful in hospitals and at home. Plastic trash in the sea is the big problem.",
+          "The plastic here, in this bag, takes the: \"The plastic in this bag is from the beach.\" The = this plastic, not all plastic.",
+        ],
+        ja: [
+          "「Plastic is a big problem.」は、plastic の前には a がないのに、big problem の前には a があります。なぜ？ 問題は「1つ、2つ」と数えられるからです。",
+          "教科書の ほかの「大きな問題」も、ざいりょうや考えのことばなので a なし。「Trash is a big problem.」（ゴミは大きな問題。）「Global warming is a big problem.」（地球温暖化は大きな問題。）",
+          "力強いスローガンは世界ぜんぶの話なので a なし。「Time is money.」（時は金なり。）「Peace is important.」（平和は大切。）「Plastic is a big problem!」",
+          "プラスチックは悪いものだけではありません。病院でも家でも役に立ちます。大きな問題なのは、海のプラスチックゴミです。",
+          "ここにある、このふくろのプラスチックなら the。「The plastic in this bag is from the beach.」（このふくろのプラスチックはビーチのもの。）the ＝ この プラスチック。ぜんぶではありません。",
+        ],
+        jaSay: [
+          "プラスチック イズ ア ビッグ プロブレム は、プラスチック の 前には ア が ないのに、ビッグ プロブレム の 前には ア が あります。なぜ？ 問題は、ひとつ、ふたつ と 数えられる から です。",
+          "教科書の ほかの、大きな 問題 も、ざいりょうや 考えの ことば なので、ア なし。トラッシュ イズ ア ビッグ プロブレム。ゴミは 大きな 問題。グローバル ウォーミング イズ ア ビッグ プロブレム。地球温暖化は 大きな 問題。",
+          "力強い スローガンは、世界 ぜんぶの 話 なので、ア なし。タイム イズ マネー。時は 金なり。ピース イズ インポータント。平和は 大切。プラスチック イズ ア ビッグ プロブレム！",
+          "プラスチックは 悪い もの だけ では ありません。病院でも 家でも 役に立ちます。大きな 問題 なのは、海の プラスチックゴミ です。",
+          "ここに ある、この ふくろの プラスチック なら、ザ。ザ プラスチック イン ディス バッグ イズ フロム ザ ビーチ。この ふくろの プラスチックは ビーチの もの。ザ は、この プラスチック。ぜんぶ では ありません。",
+        ],
+      },
+      {
+        point: "why English has two ideas",
+        en: [
+          "We see the world in two ways: one thing with a shape (a bottle, a chicken), or stuff with no shape (plastic, chicken meat).",
+          "Cut test: cut a bottle in half. Is it still a bottle? No! Cut plastic in half. Is it still plastic? Yes! Stuff stays the same, so it has no a.",
+          "Japanese counts things with counters: a hair is kami no ke ippon, a paper is shinbun ichimai. English uses a like a tiny counter.",
+          "Japanese sometimes has two words. Garasu (glass) and gurasu (a glass) both come from the word glass. Niwatori is a chicken, and chikin is chicken meat.",
+          "English asks every time: one thing, or all of it? Japanese doesn't ask, so this is the tricky part for us!",
+        ],
+        ja: [
+          "わたしたちは世界を2つの見方で見ています。形のある「1つのもの」（a bottle・a chicken）と、形のない「ざいりょう」（plastic・とり肉の chicken）です。",
+          "半分テスト：ボトルを半分に切ったら、まだボトル？ ちがう！ プラスチックを半分に切ったら、まだプラスチック？ そう！ ざいりょうは切っても同じなので、a がつきません。",
+          "日本語は「本・まい・こ」などの数えことばで数えます。a hair は「かみの毛1本」、a paper は「新聞1まい」。英語の a は、小さな数えことばのようなものです。",
+          "日本語には、ことばが2つあることも。「ガラス」と「グラス」は、どちらも glass から来たことばです（ガラスはオランダ語から、グラスは英語から）。「ニワトリ」は a chicken、「チキン」は chicken（とり肉）です。",
+          "英語は毎回「1つ？ それとも、ぜんぶ？」と聞いてきます。日本語は聞かないので、わたしたちには むずかしいところです！",
+        ],
+        jaSay: [
+          "わたしたちは 世界を、ふたつの 見方で 見ています。形の ある、ひとつの もの、ア ボトル、ア チキン と、形の ない、ざいりょう、プラスチック、とり肉の チキン です。",
+          "半分テスト。ボトルを 半分に 切ったら、まだ ボトル？ ちがう！ プラスチックを 半分に 切ったら、まだ プラスチック？ そう！ ざいりょうは 切っても 同じ なので、ア が つきません。",
+          "日本語は、本、まい、こ などの 数えことばで 数えます。ア ヘア は、かみの毛 いっぽん。ア ペーパー は、新聞 いちまい。英語の ア は、小さな 数えことば のような ものです。",
+          "日本語には、ことばが ふたつ あることも。ガラス と グラス は、どちらも グラス から 来た ことば です。ガラスは オランダ語から、グラスは 英語から。ニワトリ は ア チキン、チキン は とり肉 です。",
+          "英語は 毎回、ひとつ？ それとも、ぜんぶ？ と 聞いて きます。日本語は 聞かない ので、わたしたちには むずかしい ところです！",
+        ],
+      },
+    ],
+  },
+  panels: [
+    {
+      id: "p1",
+      title: "Beach clean-up",
+      alt: "The same sunny clay beach. A plastic bag floats in the waves next to the big green sea turtle. Kitsune on the left holds a rolled-up poster paper; Usagi in the middle holds a basket for trash; Tsunagi on the right points at the bag, worried.",
+      lines: [
+        { who: "tsunagi", en: "Oh no! A plastic bag in the sea!", ja: "たいへん！ 海に ビニールぶくろが！", x: 60, y: 39, w: 31, tail: "b", anchor: "b", tx: 8, voice: n },
+        { who: "usagi", en: "Sea turtles eat jellyfish. A plastic bag looks like a jellyfish!", ja: "ウミガメは クラゲを 食べるの。ビニールぶくろは クラゲに そっくり！", x: 31, y: 27, w: 27, tail: "b", anchor: "b", tx: 26, voice: n },
+        { who: "kitsune", en: "Let's clean the beach! I'll make a poster too!", ja: "ビーチを そうじしよう！ わたし、ポスターも 作る！", x: 3, y: 27, w: 27, tail: "b", anchor: "b", tx: 58, voice: n },
+      ],
+    },
+    {
+      id: "p2",
+      title: "Kitsune's poster",
+      alt: "On the beach, Kitsune on the left proudly holds up her poster with a drawing of a sea turtle and a bottle. Usagi in the middle, hand on her cheek, looks unsure. Tsunagi on the right tilts her head.",
+      lines: [
+        /* wrong on purpose: shown, never read aloud (plastic, the stuff, takes no a) */
+        { who: "kitsune", en: "My poster: \"A plastic is a big problem!\"", ja: "わたしの ポスター：「プラスチックは 大きな 問題！」", x: 2, y: 25, w: 31, tail: "b", anchor: "b", tx: 55, voice: n, mute: true },
+        { who: "usagi", en: "Hmm... I think there's an extra word.", ja: "うーん… ことばが 1つ 多い 気がする。", x: 34, y: 25, w: 26, tail: "b", anchor: "b", tx: 16, voice: n },
+        { who: "tsunagi", en: "Can I count plastic?", ja: "プラスチックって 数えられるの？", x: 61, y: 36, w: 27, tail: "t", anchor: "b", tx: 10, voice: n },
+      ],
+    },
+    {
+      id: "p3",
+      title: "But it's a bottle!",
+      alt: "Kitsune on the left holds up an empty plastic bottle from the beach and grins. Tsunagi on the right scratches her head. The blue sea is behind them.",
+      lines: [
+        { who: "kitsune", en: "But look! \"A plastic bottle\" has a! So plastic gets a, right?", ja: "でも 見て！ ペットボトルには a が つくよ！ だから プラスチックにも a でしょ？", x: 3, y: 23, w: 42, tail: "b", anchor: "b", tx: 60, voice: n },
+        { who: "tsunagi", en: "Hmm... is a for the bottle, or for plastic?", ja: "ん…？ その a は ボトルの？ それとも プラスチックの？", x: 49, y: 33, w: 35, tail: "t", anchor: "b", tx: 23, voice: n },
+      ],
+    },
+    {
+      id: "p4",
+      title: "What is it made of?",
+      alt: "Professor Hoot on the left stands next to a little pile of beach trash: plastic bottles, a bag, straws, a cup and a toy spade. Tsunagi on the right looks at the pile and raises her hand.",
+      lines: [
+        { who: "hoot", en: "Hoo-hoo! A bottle, a bag, a straw, a cup... What are they all made of?", ja: "ホッホー！ ボトル、ふくろ、ストロー、コップ… みんな 何で できて いるかな？", x: 3, y: 30, w: 46, tail: "b", anchor: "b", tx: 38, voice: n },
+        { who: "tsunagi", en: "They're all made of plastic!", ja: "みんな プラスチックで できてる！", x: 52, y: 35, w: 32, tail: "b", anchor: "b", tx: 22, voice: n },
+      ],
+    },
+    {
+      id: "p5",
+      title: "One thing or stuff?",
+      alt: "Gama-chan on the left holds up one plastic bottle and explains, one hand raised. Usagi in the middle opens her arms wide toward the beach and the sea. Tsunagi on the right smiles.",
+      lines: [
+        { who: "gama", en: "A bottle is one thing. Plastic is the stuff. We can't count stuff, so no a!", ja: "ボトルは 1つの「もの」。プラスチックは「ざいりょう」。ざいりょうは 数えられないから a なし！", x: 2, y: 35, w: 34, tail: "b", anchor: "b", tx: 70, voice: n },
+        { who: "usagi", en: "\"Plastic is a big problem\" means all the plastic in the world!", ja: "「プラスチックは 大きな 問題」は、世界じゅうの プラスチック ぜんぶの 話なんだね！", x: 38, y: 24, w: 32, tail: "b", anchor: "b", tx: 41, voice: n },
+        { who: "tsunagi", en: "Like \"Water is important\"! No a!", ja: "「水は 大切」と 同じだ！ a なし！", x: 71, y: 36, w: 26, tail: "b", anchor: "b", tx: 16, voice: n },
+      ],
+    },
+    {
+      id: "p6",
+      title: "Glass and a glass",
+      alt: "Usagi on the left holds an empty glass bottle from the beach. Professor Hoot in the middle holds up a clear drinking glass of water. Kitsune on the right looks surprised.",
+      lines: [
+        { who: "usagi", en: "This bottle is made of glass.", ja: "この びんは ガラスで できてるよ。", x: 2, y: 26, w: 28, tail: "b", anchor: "b", tx: 57, voice: n },
+        { who: "hoot", en: "Hoo-hoo! And this is a glass. Glass is the stuff. A glass is a cup!", ja: "ホッホー！ そして これは グラス。ガラスは ざいりょう、グラスは 1つの コップ！ 英語では どちらも glass だよ。", x: 32, y: 34, w: 36, tail: "b", anchor: "b", tx: 66, voice: n },
+        { who: "kitsune", en: "Garasu and gurasu! The same word?!", ja: "ガラスと グラス！ 同じ ことばなの？！", x: 70, y: 27, w: 27, tail: "b", anchor: "b", tx: 24, voice: n },
+      ],
+    },
+    {
+      id: "p7",
+      title: "I like chicken!",
+      alt: "Lunch on a picnic mat on the sand. Mayor Kame, the old grey tortoise with his mayor sash, on the left hands out sandwiches. Kitsune in the middle happily eats a chicken sandwich. Tsunagi on the right has a little thought cloud above her with a small clay hen in it.",
+      lines: [
+        { who: "kame", en: "Ho ho! Lunch time! Chicken sandwiches for everyone!", ja: "ほっほっ！ お昼じゃ！ みんなに チキンサンドを どうぞ！", x: 3, y: 34, w: 34, tail: "b", anchor: "b", tx: 86, voice: n },
+        { who: "kitsune", en: "Yummy! I like chicken!", ja: "おいしい！ とり肉 大好き！", x: 39, y: 33, w: 25, tail: "b", anchor: "b", tx: 56, voice: n },
+        { who: "tsunagi", en: "Chicken is food. A chicken is a bird!", ja: "a なしの チキンは 食べもの。a が つくと ニワトリ！", x: 66, y: 26, w: 32, tail: "t", anchor: "b", tx: 46, voice: n },
+      ],
+    },
+    {
+      id: "p8",
+      title: "A big problem",
+      alt: "Usagi on the left holds up three picture cards with no writing: a pile of trash, a hot red Earth, and a plastic bottle. Mayor Kame on the right raises one finger and smiles.",
+      lines: [
+        { who: "usagi", en: "Trash is a big problem. Global warming is a big problem, too.", ja: "ゴミは 大きな 問題。地球温暖化も 大きな 問題。", x: 11, y: 26, w: 36, tail: "b", anchor: "b", tx: 75, voice: n },
+        { who: "kame", en: "Ho ho! But \"a big problem\" has a. We can count problems: one problem, two problems!", ja: "ほっほっ！ でも「大きな 問題」には a が つく。問題は 1つ、2つと 数えられるからじゃ！", x: 50, y: 30, w: 46, tail: "b", anchor: "b", tx: 61, voice: n },
+      ],
+    },
+    {
+      id: "p9",
+      title: "The new poster",
+      alt: "Kitsune in the middle holds up her new poster with a drawing of a happy sea turtle. Usagi and Tsunagi raise their fists and cheer. Shiba jumps happily. Professor Hoot and Gama-chan clap.",
+      lines: [
+        { who: "kitsune", en: "My new poster: \"Plastic is a big problem!\"", ja: "新しい ポスター：「プラスチックは 大きな 問題！」", x: 30, y: 24, w: 36, tail: "b", anchor: "b", tx: 50, voice: n },
+        { who: "usagi", en: "Let's save the sea turtles!", ja: "ウミガメを 守ろう！", x: 2, y: 29, w: 26, tail: "b", anchor: "b", tx: 44, voice: n },
+        { who: "shiba", en: "Woof!", ja: "ワン！", x: 78, y: 44, w: 14, tail: "b", anchor: "b", tx: 30, voice: n },
+      ],
+    },
+    {
+      id: "p10",
+      title: "A clean sea",
+      alt: "Sunset on the clean clay beach, golden light. The big green sea turtle swims in clear water next to a pink jellyfish. Usagi on the left holds up a cloth eco bag; Tsunagi on the right waves goodbye. Around them: Kitsune, Professor Hoot, Gama-chan, Mayor Kame and Shiba watch.",
+      lines: [
+        { who: "usagi", en: "We can use eco-friendly bags!", ja: "エコバッグを 使えば いいね！", x: 2, y: 28, w: 30, tail: "b", anchor: "b", tx: 44, voice: n },
+        { who: "tsunagi", en: "Bye-bye, sea turtle! Eat jellyfish, not plastic!", ja: "バイバイ、ウミガメさん！ クラゲを 食べてね。プラスチックは だめ！", x: 52, y: 39, w: 34, tail: "b", anchor: "b", tx: 30, voice: n },
+        { who: "caption", en: "Tip: stuff (plastic, glass, chicken) = no a / one thing (a bottle, a glass, a chicken) = a / Plastic is a big problem!", ja: "ざいりょう（プラスチック・ガラス・とり肉）は a なし／1つのもの（ボトル・グラス・ニワトリ）は a／プラスチックは 大きな 問題！", x: 2, y: 97, w: 48, tail: "n", anchor: "b", voice: n },
+      ],
+    },
+  ],
+};
+
 /** every clay grammar comic, newest last */
-export const CLAY_COMICS: ClayComic[] = [WHOSE_PARK, WISH_COULD, EMPTY_PLATE, CUP_OF_SEA];
+export const CLAY_COMICS: ClayComic[] = [WHOSE_PARK, WISH_COULD, EMPTY_PLATE, CUP_OF_SEA, ONE_PLASTIC];
 export const clayComic = (id: string) => CLAY_COMICS.find((c) => c.id === id);

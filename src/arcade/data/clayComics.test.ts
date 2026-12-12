@@ -17,6 +17,8 @@ const TRUTH: Record<string, (a: boolean, b: boolean) => boolean> = {
 /* a word table ("A Cup of the Sea?"): a word passes the cup test (a little of it is still the same thing) exactly when
    it is not one big place, and only one big place takes the */
 const WORDS = { cup: "cup test", place: "one big place", say: "say it" };
+/* a made-of word table ("One Plastic?"): each row is one word, as stuff (no a) and as one thing (a / an) */
+const KIND = { stuff: "stuff: no a", one: "one thing: a" };
 const pub = (p: string) => path.resolve(__dirname, "../../../public", p.replace(/^\//, ""));
 
 describe("📖 clay comics", () => {
@@ -86,12 +88,28 @@ describe("📖 clay comics", () => {
         }
       });
 
-      it("every word table on the card follows the cup test", () => {
+      it("every word table on the card follows its rule (the cup test, or stuff / one thing)", () => {
         const pages = c.intro ? [c.intro, ...(c.intro.more ?? [])] : [];
         for (const pg of pages) {
           const t = pg.table;
           if (!t?.rowHead) continue;
           const col = (name: string) => t.head.findIndex((h) => h.en === name);
+          if (col(KIND.stuff) > 0 || col(KIND.one) > 0) {
+            /* the same word as the stuff (no a: "glass") and as one thing ("a glass", "a plastic bottle") */
+            const [stuff, one] = [col(KIND.stuff), col(KIND.one)];
+            expect(Math.min(stuff, one), `${pg.point}: needs the columns ${Object.values(KIND).join(", ")}`).toBeGreaterThan(0);
+            for (const h of t.head) expect(h.en.trim() && h.ja.trim()).toBeTruthy();
+            for (const r of t.rows) {
+              const at = `${pg.point} "${r[0]}"`;
+              const word = new RegExp(`\\b${r[0]}\\b`);
+              expect(r.length, at).toBe(t.head.length);
+              expect(r[stuff], at).toMatch(word);
+              expect(r[one], at).toMatch(word);
+              expect(r[stuff], at).not.toMatch(/^(a|an|the) /i);
+              expect(r[one], at).toMatch(/^(a|an) /);
+            }
+            continue;
+          }
           const [cup, place, say] = [col(WORDS.cup), col(WORDS.place), col(WORDS.say)];
           expect(Math.min(cup, place, say), `${pg.point}: needs the columns ${Object.values(WORDS).join(", ")}`).toBeGreaterThan(0);
           for (const h of t.head) expect(h.en.trim() && h.ja.trim()).toBeTruthy();
@@ -167,6 +185,44 @@ describe("📖 clay comics", () => {
     for (const s of ["I don't like apples or oranges.", "I don't like apples and oranges.", "I don't like either apples or oranges.", "De Morgan's law"])
       expect(cardEn).toContain(s);
     /* English lines are read by the English voice: no Japanese letters in them */
+    for (const t of [...pages.flatMap((pg) => pg.en), ...lines.map((l) => l.en)]) expect(t).not.toMatch(/[\u3040-\u30ff\u4e00-\u9fff]/);
+    expect(c.panels.map((p) => p.id)).toEqual(["p1", "p2", "p3", "p4", "p5", "p6", "p7", "p8", "p9", "p10"]);
+  });
+
+  it("One Plastic?: Grade 6 (Save the animals), plastic takes no a, and the wrong poster is never read aloud", () => {
+    const c = clayComic("one-plastic")!;
+    expect(c.grade).toBe("g6");
+    const lines = c.panels.flatMap((p) => p.lines);
+    /* Kitsune's first poster (p2) is wrong on purpose: "A plastic is a big problem!" */
+    const WRONG = /\b(a|the) plastic (is|was)\b/i;
+    expect(lines.filter((l) => WRONG.test(l.en)).length).toBe(1);
+    for (const l of lines) expect(!!l.mute, l.en).toBe(WRONG.test(l.en));
+    const pages = [c.intro!, ...(c.intro!.more ?? [])];
+    const card = pages.flatMap((pg) => [...pg.en, ...pg.ja, ...(pg.jaSay ?? [])]);
+    for (const t of card) expect(t).not.toMatch(/\ba plastic (is|was)\b|ア プラスチック イズ/i);
+    for (const l of lines) expect(l.ja).not.toMatch(WRONG);
+    /* the story says it right: the textbook sentence, a + one thing, and the extra angles */
+    const en = lines.filter((l) => !l.mute).map((l) => l.en).join(" ");
+    for (const s of [
+      "A plastic bag in the sea!",
+      "Sea turtles eat jellyfish.",
+      "What are they all made of?",
+      "They're all made of plastic!",
+      "A bottle is one thing. Plastic is the stuff.",
+      "This bottle is made of glass.",
+      "A glass is a cup!",
+      "I like chicken!",
+      "A chicken is a bird!",
+      "Trash is a big problem. Global warming is a big problem, too.",
+      "We can count problems",
+      "My new poster: \"Plastic is a big problem!\"",
+      "We can use eco-friendly bags!",
+    ])
+      expect(en).toContain(s);
+    const cardEn = pages.flatMap((pg) => pg.en).join(" ");
+    for (const s of ["Plastic is a big problem.", "a plastic bottle", "What is it made of?", "Time is money.", "Cut test", "The plastic in this bag"])
+      expect(cardEn).toContain(s);
+    expect(pages.filter((pg) => pg.table?.rowHead).length).toBe(1);
     for (const t of [...pages.flatMap((pg) => pg.en), ...lines.map((l) => l.en)]) expect(t).not.toMatch(/[\u3040-\u30ff\u4e00-\u9fff]/);
     expect(c.panels.map((p) => p.id)).toEqual(["p1", "p2", "p3", "p4", "p5", "p6", "p7", "p8", "p9", "p10"]);
   });

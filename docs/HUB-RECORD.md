@@ -2176,3 +2176,17 @@ Renjith: "It asks What time is it?, the sentence and the clock both show 6, ✔ 
 - Dub Phonics v3 (12 Dec, Renjith): after "Now you know!" one bar of "Say uh-HAH-HAH! Uh-HAH-HAH!" (source 73.12–76.055 s) is played twice (bar-exact, so the beat holds) with a gentle 3 dB fade across both, ending ~3.5 dB below the outro; outro starts 32 beats later (99.045 s) with Renjith's fade-in. Karaoke now shows what is actually sung (A-ha! A-ha! Ha! Ha! Ha!, Ooh-ha!, the six Dub!s, uh-HAH-HAH). Build script: /tmp-only (recipe above); 70 s.
 - Dub Phonics v4 (12 Dec, Renjith, in the song cutter): the last "HAH" goes straight into "Buzzy the… bouncy da…" with no music between. The repeated bridge bar now ends at 75.70 s (right where "HAH" ends, before the next tune starts at ~75.86 s); the outro starts at 100.63 s, Renjith's pick by ear. 0.015 s equal-power joins (sharp, like join 1). Join 1 unchanged (40.927 → 60.327, fades 0.115/0.212). Karaoke: "Buzzy" kept on the outro line (word timing starts 100.38 s, so it is pinned to the join). Recipe: pieces [0–40.927] [60.327–76.055] [73.12–75.70] [100.63–end], 3 dB dB-linear dip from the first "Say" to the end of the repeat, 1.5 s end fade, normalise 0.97.
 - Dub Phonics karaoke fix (12 Dec, Renjith): the lyrics jumped to "The is buzzy, let it go!" while "No, no, NO!" was still being sung. Cause: Whisper heard "The" as "Thea's", so the unmatched word borrowed the time of the previous "NO". Fix in buildToks: a word Whisper missed now takes the time of the NEXT heard word (never the previous one), plus aliases "thea's"/"theas" → the and "na" → not (the singer sings "Na-da"). "The is buzzy" now lights at 34.2 s instead of 32.3 s; no other line moved.
+
+## Dec 13 2026 — 📖 Clay comic 5: "One Plastic?" (Grade 6 · Save the animals)
+- From Renjith's "Plastic Is A Big Problem" (mass noun, zero article, kind-level vs token-level). The textbook's own
+  G6 U6 sentence. 10 panels on the same clay beach as "A Cup of the Sea?", a beach clean-up: a plastic bag floats next
+  to the sea turtle ("A plastic bag looks like a jellyfish!"); Kitsune's poster "A plastic is a big problem!" (mute:
+  shown, never read aloud); "But "a plastic bottle" has a!"; Hoot's made-of test (a bottle, a bag, a straw, a cup...
+  "What are they all made of?" "Plastic!"); Gama-chan: a bottle is one thing, plastic is the stuff; extra angles:
+  glass / a glass (ガラス and グラス both come from glass), "I like chicken!" vs "A chicken is a bird!", Mayor Kame:
+  "a big problem" HAS a because we can count problems; trash / global warming (the textbook's problem chips); ending:
+  "We can use eco-friendly bags!" "Eat jellyfish, not plastic!"
+- 💡 card: 3 pages (plastic / a plastic bottle + made-of word table: word | stuff: no a | one thing: a, with the
+  Japanese for each; "a big problem", slogans, plastic is useful, the plastic in this bag; why English has two ideas:
+  cut test, Japanese counters 本・まい, ガラス / グラス, ニワトリ / チキン). Word table checked by `KIND` in
+  `clayComics.test.ts`. READ: glass / a / 2つ. Grade 6 shelf (`grade: "g6"`); registryPlace test.
