@@ -85,45 +85,131 @@ function FrontLips({ k, part }: { k: K; part: string }) {
   );
 }
 
-function MouthLab({ start = 'yes' }: { start?: string }) {
-  const [snd, setSnd] = useState(start), [part, setPart] = useState('tongue'), [speed, setSpeed] = useState(.5);
-  const [t, setT] = useState(0), [play, setPlay] = useState(true), dinged = useRef(false);
-  const m = MOUTH[snd];
+/* which Y job each Mouth Lab word shows ("ear" has no Y: it is the comparison) */
+const LAB_JOB: Record<string, Job | null> = { yes: 'j', year: 'j', ear: null, my: 'ai', happy: 'ee' };
+/* when each sound starts and ends on the 0–1 timeline (before the first one: mouth getting ready, no sound yet) */
+type Ph = { a: number; b: number; label: string; c: string };
+const PH: Record<string, Ph[]> = {
+  yes:   [{ a: .12, b: .45, label: 'Y squeeze /j/', c: '#e8483b' }, { a: .45, b: .8, label: 'e /ɛ/', c: '#457b9d' }, { a: .8, b: 1, label: 's', c: '#8d99ae' }],
+  ear:   [{ a: .15, b: .75, label: 'ea /ɪə/', c: '#457b9d' }, { a: .75, b: 1, label: 'r', c: '#8d99ae' }],
+  year:  [{ a: .12, b: .42, label: 'Y squeeze /j/', c: '#e8483b' }, { a: .42, b: .8, label: 'ea /ɪə/', c: '#457b9d' }, { a: .8, b: 1, label: 'r', c: '#8d99ae' }],
+  my:    [{ a: .08, b: .3, label: 'm (lips shut)', c: '#8d99ae' }, { a: .3, b: .6, label: 'a /a/', c: '#c77a1e' }, { a: .6, b: 1, label: 'y → /ɪ/ (= /aɪ/)', c: '#c77a1e' }],
+  happy: [{ a: .08, b: .35, label: 'ha /hæ/', c: '#457b9d' }, { a: .35, b: .6, label: 'pp (lips shut)', c: '#8d99ae' }, { a: .6, b: 1, label: 'y /i/', c: '#d24f9b' }],
+};
+/* reference vowels for the scales: where "ee" and "ah" sit */
+const REF = { ee: { h: .95, jaw: .1, sp: .9 }, ah: { h: .05, jaw: .95, sp: .2 } };
+const METERS = [
+  { key: 'h', part: 'tongue', label: '👅 Tongue height', lo: 'low', hi: 'touching the top' },
+  { key: 'jaw', part: 'jaw', label: '🦴 Jaw opening', lo: 'closed', hi: 'wide open' },
+  { key: 'sp', part: 'lips', label: '👄 Lip spread (smile)', lo: 'relaxed', hi: 'big smile' },
+] as const;
+function Meter({ label, v, lo, hi, refs, on }: { label: string; v: number; lo: string; hi: string; refs: { ee: number; ah: number }; on: boolean }) {
+  const x = (n: number) => `${n * 100}%`;
+  return (
+    <div className={'ml-meter' + (on ? ' is-on' : '')}>
+      <div className="ml-mlabel"><span>{label}</span><b>{(v * 10).toFixed(1)}<small> / 10</small></b></div>
+      <div className="ml-track">
+        <div className="ml-fill" style={{ width: x(v) }} />
+        {[0, 2, 4, 6, 8, 10].map(n => <i key={n} className="ml-tick" style={{ left: x(n / 10) }}><em>{n}</em></i>)}
+        <span className="ml-ref ee" style={{ left: x(refs.ee) }}>ee</span>
+        <span className="ml-ref ah" style={{ left: x(refs.ah) }}>ah</span>
+        <span className="ml-dot" style={{ left: x(v) }} />
+      </div>
+      <div className="ml-ends"><span>{lo}</span><span>{hi}</span></div>
+    </div>
+  );
+}
+function Timeline({ w, t }: { w: string; t: number }) {
+  const ph = PH[w], s0 = ph[0].a, x = (n: number) => `${n * 100}%`;
+  const now = t > 1 ? null : ph.find(p => t >= p.a && t < p.b) || (t >= 1 ? ph[ph.length - 1] : null);
+  return (
+    <div className="ml-time">
+      <div className="ml-now">{t > 1 ? '⏹ END: the sound is finished' : t < s0 ? '🤫 Getting ready (no sound yet)' : <>🔊 Now: <b style={{ color: now?.c }}>{now?.label}</b></>}</div>
+      <div className="ml-tbar">
+        <div className="ml-seg quiet" style={{ left: 0, width: x(s0) }} />
+        {ph.map((p, i) => <div key={i} className="ml-seg" style={{ left: x(p.a), width: x(p.b - p.a), background: p.c }}><span>{p.label}</span></div>)}
+        <div className="ml-flag" style={{ left: x(s0) }}>▶ START</div>
+        <div className="ml-flag end" style={{ left: '100%' }}>END ■</div>
+        <div className="ml-head" style={{ left: x(Math.min(1, t)) }} />
+      </div>
+    </div>
+  );
+}
+function useClock(play: boolean, speed: number, onLoop?: () => void) {
+  const [t, setT] = useState(0);
   useEffect(() => {
     if (!play) return; let raf = 0, last = performance.now();
-    const loop = (now: number) => {
-      setT(p => { let n = p + (now - last) / 1000 * speed / 1.6; if (n > 1.25) { n = 0; dinged.current = false; } return n; });
-      last = now; raf = requestAnimationFrame(loop);
-    };
+    const loop = (now: number) => { setT(p => { let n = p + (now - last) / 1000 * speed / 1.6; if (n > 1.25) { n = 0; onLoop?.(); } return n; }); last = now; raf = requestAnimationFrame(loop); };
     raf = requestAnimationFrame(loop); return () => cancelAnimationFrame(raf);
   }, [play, speed]);
-  const k = at(m.keys, Math.min(1, t));
+  return [t, setT] as const;
+}
+function WordChip({ w }: { w: string }) {
+  const j = LAB_JOB[w];
+  return <>{w} <small className="ml-job" style={{ background: j ? JOBS[j].color : '#8d99ae' }}>{j ? `${JOBS[j].hat} ${JOBS[j].ipa}` : 'no Y'}</small></>;
+}
+
+function MouthLab({ start = 'yes' }: { start?: string }) {
+  const [snd, setSnd] = useState(start), [part, setPart] = useState('tongue'), [speed, setSpeed] = useState(.5);
+  const [play, setPlay] = useState(true), [cmp, setCmp] = useState(false), dinged = useRef(false);
+  const [t, setT] = useClock(play, speed, () => { dinged.current = false; });
+  const m = MOUTH[snd], k = at(m.keys, Math.min(1, t));
   useEffect(() => { if (part === 'fun' && m.fun === 'elevator' && k.h > .97 && !dinged.current) { dinged.current = true; sfx.coin(); } }, [k.h, part, m.fun]);
-  const replay = () => { setT(0); dinged.current = false; say(m.word); };
-  const btn = (on: boolean) => ({ padding: '8px 14px', borderRadius: 999, border: 'none', fontWeight: 700, fontSize: 15, background: on ? '#1d3557' : '#e9eef6', color: on ? '#fff' : '#1d3557', cursor: 'pointer' });
+  const pick = (s: string) => { setCmp(false); setSnd(s); setT(0); say(MOUTH[s].word); };
+  const panel = (w: string, kk: K) => (
+    <div className="ml-panel">
+      {cmp && <div className="ml-ptitle"><WordChip w={w} /></div>}
+      <div className="ml-views"><SideView k={kk} part={part} /><div className="ml-front"><FrontLips k={kk} part={part} /></div></div>
+      <Timeline w={w} t={t} />
+      {METERS.map(mm => <Meter key={mm.key} label={mm.label} v={(kk as any)[mm.key]} lo={mm.lo} hi={mm.hi} refs={{ ee: (REF.ee as any)[mm.key], ah: (REF.ah as any)[mm.key] }} on={part === mm.part || part === 'all' || part === 'fun'} />)}
+    </div>
+  );
   return (
-    <div style={{ textAlign: 'center' }}>
-      <div style={{ display: 'flex', gap: 6, flexWrap: 'wrap', justifyContent: 'center', marginBottom: 8 }}>
-        {Object.keys(MOUTH).map(s => <button key={s} style={btn(s === snd)} onClick={() => { setSnd(s); setT(0); say(MOUTH[s].word); }}>{s}</button>)}
+    <div className="ml">
+      <div className="ml-row">
+        {Object.keys(MOUTH).map(s => <button key={s} className={'ml-pill' + (s === snd && !cmp ? ' is-on' : '')} onClick={() => pick(s)}><WordChip w={s} /></button>)}
+        <button className={'ml-pill cmp' + (cmp ? ' is-on' : '')} onClick={() => { setCmp(c => !c); setT(0); say(cmp ? MOUTH[snd].word : 'year, ear'); }}>⚖️ Compare: year vs ear</button>
       </div>
-      <div style={{ display: 'flex', gap: 6, flexWrap: 'wrap', justifyContent: 'center', marginBottom: 10 }}>
-        {[['lips', '👄 Lips'], ['tongue', '👅 Tongue'], ['jaw', '🦴 Jaw'], ['all', '🎬 All together'], ['fun', '🎉 Fun mode']].map(([p, l]) => <button key={p} style={btn(p === part)} onClick={() => setPart(p)}>{l}</button>)}
+      <div className="ml-row">
+        {[['lips', '👄 Lips'], ['tongue', '👅 Tongue'], ['jaw', '🦴 Jaw'], ['all', '🎬 All together'], ['fun', '🎉 Fun mode']].map(([p, l]) => <button key={p} className={'ml-pill' + (p === part ? ' is-on' : '')} onClick={() => setPart(p)}>{l}</button>)}
       </div>
-      <div style={{ display: 'flex', gap: 10, alignItems: 'center', justifyContent: 'center', flexWrap: 'wrap' }}>
-        <SideView k={k} part={part} />
-        <div>
-          <FrontLips k={k} part={part} />
-          {part === 'fun' && m.fun === 'elevator' && <Gauge label="🛗 Tongue Elevator" v={k.h} top="Top floor! ding!" />}
-          {part === 'fun' && m.fun === 'yoyo' && <Gauge label="🪀 Jaw Yo-yo" v={k.jaw} top="Big drop!" />}
-          {part === 'fun' && m.fun === 'smile' && <Gauge label="😁 Smile Meter" v={k.sp} top="Super smile!" />}
-        </div>
+      {cmp
+        ? <div className="ml-two">{panel('year', at(MOUTH.year.keys, Math.min(1, t)))}{panel('ear', at(MOUTH.ear.keys, Math.min(1, t)))}</div>
+        : panel(snd, k)}
+      {!cmp && part === 'fun' && <div style={{ display: 'flex', justifyContent: 'center' }}>
+        {m.fun === 'elevator' && <Gauge label="🛗 Tongue Elevator" v={k.h} top="Top floor! ding!" />}
+        {m.fun === 'yoyo' && <Gauge label="🪀 Jaw Yo-yo" v={k.jaw} top="Big drop!" />}
+        {m.fun === 'smile' && <Gauge label="😁 Smile Meter" v={k.sp} top="Super smile!" />}
+      </div>}
+      <p className="ml-note">{cmp ? <><b>year</b> starts with the tongue squeezed right up at 10 (the Y). <b>ear</b> never gets there: it starts lower, at about 7. Watch the two red and blue bars.</> : <><b>{m.word}</b>: {m.note}</>}</p>
+      <div className="ml-row">
+        <button className="ml-pill" onClick={() => { setT(0); dinged.current = false; say(cmp ? 'year, ear' : m.word); }}>🔊 Hear it</button>
+        <button className="ml-pill" onClick={() => setPlay(p => !p)}>{play ? '⏸ Pause' : '▶ Play'}</button>
+        <label className="ml-speed">🐢 <input type="range" min=".25" max="1" step=".25" value={speed} onChange={e => setSpeed(+e.target.value)} /> 🐇 {speed}×</label>
       </div>
-      <p style={{ fontSize: 17, margin: '8px auto', maxWidth: 520 }}><b>{m.word}</b>: {m.note}</p>
-      <div style={{ display: 'flex', gap: 10, justifyContent: 'center', alignItems: 'center', flexWrap: 'wrap' }}>
-        <button style={btn(false)} onClick={replay}>🔊 Hear it</button>
-        <button style={btn(false)} onClick={() => setPlay(p => !p)}>{play ? '⏸ Pause' : '▶ Play'}</button>
-        <label style={{ fontSize: 14 }}>🐢 <input type="range" min=".25" max="1" step=".25" value={speed} onChange={e => setSpeed(+e.target.value)} /> 🐇 {speed}×</label>
-      </div>
+      <style>{`
+.ml{text-align:center}.ml-row{display:flex;gap:8px;flex-wrap:wrap;justify-content:center;margin:0 0 10px;align-items:center}
+.ml-pill{padding:9px 16px;border-radius:999px;border:none;font-weight:700;font-size:15px;background:#e9eef6;color:#1d3557;cursor:pointer;font-family:inherit}
+.ml-pill.is-on{background:#1d3557;color:#fff}.ml-pill.cmp{background:#fff3c4}.ml-pill.cmp.is-on{background:#e9a800;color:#fff}
+.ml-job{display:inline-block;margin-left:4px;padding:1px 7px;border-radius:999px;color:#fff;font-size:12px;font-weight:800;vertical-align:1px}
+.ml-two{display:grid;grid-template-columns:1fr 1fr;gap:12px}@media(max-width:760px){.ml-two{grid-template-columns:1fr}}
+.ml-panel{background:#fff;border-radius:22px;padding:12px;box-shadow:0 6px 18px rgba(29,53,87,.08);max-width:640px;margin:0 auto}
+.ml-ptitle{font-size:20px;font-weight:800;margin-bottom:4px}
+.ml-views{display:flex;gap:8px;align-items:center;justify-content:center}.ml-views>svg{flex:1.6}.ml-front{flex:1;max-width:180px}
+.ml-time{margin:8px 4px 14px}.ml-now{font-size:15px;min-height:22px;margin-bottom:22px}
+.ml-tbar{position:relative;height:26px;border-radius:8px;background:#f1f3f7}
+.ml-seg{position:absolute;top:0;height:100%;border-left:2px solid #fff;display:flex;align-items:center;justify-content:center;overflow:hidden}
+.ml-seg span{color:#fff;font-size:11px;font-weight:800;white-space:nowrap;padding:0 3px}.ml-seg.quiet{background:repeating-linear-gradient(45deg,#e3e7ee 0 6px,#f1f3f7 6px 12px)}
+.ml-flag{position:absolute;top:-20px;transform:translateX(-50%);font-size:11px;font-weight:900;color:#2a9d8f;white-space:nowrap}.ml-flag.end{color:#e76f51;transform:translateX(-90%)}
+.ml-head{position:absolute;top:-4px;bottom:-4px;width:4px;margin-left:-2px;border-radius:2px;background:#1d3557}
+.ml-meter{margin:10px 8px 14px;opacity:.4;transition:opacity .2s}.ml-meter.is-on{opacity:1}
+.ml-mlabel{display:flex;justify-content:space-between;align-items:baseline;font-size:14px;font-weight:700;margin-bottom:22px}.ml-mlabel b{font-size:18px}.ml-mlabel small{font-size:11px;opacity:.6}
+.ml-track{position:relative;height:14px;border-radius:8px;background:#e9eef6}.ml-fill{position:absolute;left:0;top:0;bottom:0;border-radius:8px;background:linear-gradient(90deg,#f4a261,#2a9d8f)}
+.ml-tick{position:absolute;top:14px;width:1px;height:5px;background:#8d99ae}.ml-tick em{position:absolute;top:5px;left:-4px;font-size:10px;font-style:normal;color:#8d99ae}
+.ml-ref{position:absolute;top:-19px;z-index:1;transform:translateX(-50%);font-size:10px;font-weight:800;padding:0 4px;border-radius:5px;color:#fff}.ml-ref.ee{background:#d24f9b}.ml-ref.ah{background:#c77a1e}
+.ml-dot{position:absolute;top:-4px;width:22px;height:22px;margin-left:-11px;border-radius:50%;background:#1d3557;border:3px solid #fff;box-shadow:0 2px 5px rgba(0,0,0,.25)}
+.ml-ends{display:flex;justify-content:space-between;font-size:11px;opacity:.6;margin-top:20px}
+.ml-note{font-size:17px;margin:10px auto;max-width:600px}.ml-speed{font-size:14px}`}</style>
     </div>
   );
 }
@@ -313,7 +399,7 @@ export function YGroove({ ctx }: { ctx: GameCtx }) {
         {tab('groove', '🎵 1 Groove')}{tab('lab', '👄 2 Mouth Lab')}{tab('jobs', '🎩 3 Three Jobs')}
       </div>
       {stage === 'groove' && <Groove onDone={() => setStage('lab')} />}
-      {stage === 'lab' && <><MouthLab /><div style={{ textAlign: 'center', marginTop: 12 }}><button className="ua-btn" onClick={() => setStage('jobs')}>🎩 Play: Y Has Three Jobs</button></div></>}
+      {stage === 'lab' && <><MouthLab /><div style={{ textAlign: 'center', marginTop: 18 }}><button className="yg-go" onClick={() => setStage('jobs')}><span>🎩</span> Play: Y Has Three Jobs <span>→</span></button></div><style>{'.yg-go{display:inline-flex;align-items:center;gap:12px;padding:16px 30px;border:none;border-radius:999px;font-weight:800;font-size:22px;font-family:inherit;color:#fff;cursor:pointer;background:linear-gradient(90deg,#e8483b,#c77a1e,#d24f9b);box-shadow:0 7px 0 #8f2f6a,0 12px 24px rgba(210,79,155,.3);transition:transform .1s,box-shadow .1s}.yg-go:hover{transform:translateY(-2px)}.yg-go:active{transform:translateY(5px);box-shadow:0 2px 0 #8f2f6a}.yg-go span{font-size:26px}'}</style></>}
       {stage === 'jobs' && <ThreeJobs key={run} ctx={ctx} onRestart={() => setRun(r => r + 1)} />}
     </div>
   );
