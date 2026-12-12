@@ -2144,3 +2144,8 @@ Renjith: "It asks What time is it?, the sentence and the clock both show 6, ✔ 
   とも/は trap, も = too and either, De Morgan's law). New `table` on a card page (`DayTable`, shown in `TsunagiDay.tsx`
   as a ○× table, not read aloud); `clayComics.test.ts` checks every cell with `TRUTH`.
 - READ: neither / either / both / too / not / 1つ・3つ・4つ. Grade 9 shelf (`grade: "g9"`); registryPlace test.
+
+## 2026-12-12 · 🎵 Y Groove (Sounds tab, every grade)
+- New game `ygroove` (src/arcade/games/ygroove.tsx): 1 Groove (Web Audio bounce beat + 3 karaoke lines, one per Y job), 2 Mouth Lab (side cutaway + front lips; layers Lips / Tongue / Jaw / All together / Fun mode: Tongue Elevator, Jaw Yo-yo, Smile Meter; words yes, ear, year, my, happy; speed 0.25–1×), 3 Y Has Three Jobs (10 rounds, /j/ 🧢 Gama, /aɪ/ 🤠 Kitsune, /i/ 🥳 Usagi; rounds 6–10 are silent, mouth only; 9/10 unlocks the Y Party).
+- Mouth movements are code-drawn (accurate, slowable); Google Flow makes only the clay title art: public/ygroove/title.webp (Flow project "Dec 10 - 20:39", made with Tsunagi-badge.png + Tsunagi-L-nose.png references). The page hides the picture if the file is missing.
+- Voice lines (Kokoro, Colab): the three song lines and the 24 game words, plus yes/ear/year/my/happy.

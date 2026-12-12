@@ -121,6 +121,7 @@ export const GAME_META: Meta[] = [
   { id: 'air', name: 'Pop, Hiss or Hum?', emoji: '💨', tab: 'Sounds', desc: 'What does the air do on the first sound? Pop, long air, or out of the nose?', modes: '📱📺', isNew: true, need: p => soundNeed('air', p) },
   { id: 'ninja', name: 'Sound Ninja', emoji: '🥷', tab: 'Sounds', desc: 'Throw the shuriken for a hiss, the hammer for a buzz, before the oni gets you!', modes: '📱📺', isNew: true, need: () => null },
   { id: 'puff', name: 'Puff Balloons', emoji: '🎈', tab: 'Sounds', desc: 'Pop only the balloons that start with a puff of air: p, t, k.', modes: '📱📺', isNew: true, need: () => null },
+  { id: 'ygroove', name: 'Y Groove', emoji: '🎵', tab: 'Sounds', desc: 'The letter Y has three jobs! Sing the bouncy Y song with the clay friends, see the lips, tongue and jaw in the Mouth Lab, then give each word to the right hat: yes 🧢, my 🤠, happy 🥳.', modes: '📺📱', isNew: true, need: () => null },
   { id: 'bottles', name: 'Bottle Band', emoji: '🍶', tab: 'Sounds', desc: 'Your tongue is the water! Which bottle sings like this vowel?', modes: '📱📺', isNew: true, need: () => null },
   { id: 'ghost', name: 'The Schwa Heist', emoji: '👻', tab: 'Sounds', desc: 'The vowels are hiding! Full-curriculum detective adventure to catch the schwa /ə/ sound across Grades 3–9.', modes: '📱📺', isNew: true, need: p => soundNeed('ghost', p) },
   { id: 'robot', name: 'Robot or Real?', emoji: '🤖', tab: 'Sounds', desc: 'Two voices say a word. Which one is real English?', modes: '📱📺', isNew: true, need: p => soundNeed('robot', p) },
