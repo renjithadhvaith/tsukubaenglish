@@ -126,9 +126,12 @@ function Karaoke({ onNext }: { onNext: () => void }) {
   for (const x of toks) { if (x.s >= 0 && x.s <= t && t - x.s < 1.2) { const s = sndOf(x.w); if (s) snd = s; } }
   if (!playing) snd = null;
   const stop = norm(ALL_LINES[show]?.l || '') === 'stop' && playing;
+  const dur = audio.current && isFinite(audio.current.duration) ? audio.current.duration : 0;
+  const seek = (x: number) => { const a = audio.current; if (!a) return; a.currentTime = Math.max(0, Math.min(dur || 0, x)); setT(a.currentTime); };
+  const fmt = (x: number) => `${Math.floor(x / 60)}:${String(Math.floor(x % 60)).padStart(2, '0')}`;
   const toggle = () => { const a = audio.current; if (!a) return; if (a.paused) a.play().then(() => setPlaying(true)).catch(() => setOk(false)); else { a.pause(); setPlaying(false); } };
   const Line = ({ i, big }: { i: number; big: boolean }) => (
-    <div className={'dp-line' + (big ? ' is-now' : '')}>
+    <div className={'dp-line' + (big ? ' is-now' : '')} onClick={() => lineStart[i] != null && seek(lineStart[i] - .1)} title="Tap to sing this line">
       {toks.filter(x => x.line === i).map((x, j) => {
         const s = sndOf(x.w), sung = big && playing && x.s >= 0 && t >= x.s;
         return <span key={j} className={'dp-w' + (sung ? ' is-sung' : '') + (s ? ' is-k' : '') + (x.w.endsWith('-') ? ' is-joined' : '')} style={s ? { ['--c' as any]: SOUNDS[s].color } : undefined}>{x.w}</span>;
@@ -137,7 +140,7 @@ function Karaoke({ onNext }: { onNext: () => void }) {
   );
   return (
     <div className={'dp-stage' + (stop ? ' is-stop' : '')} style={{ background: snd ? SOUNDS[snd].bg : undefined }}>
-      <audio ref={audio} src="/dubphonics/song.mp3" preload="auto" onEnded={() => { setPlaying(false); setT(0); }} onError={() => setOk(false)} />
+      <audio ref={audio} src="/dubphonics/song.mp3" preload="auto" onLoadedMetadata={() => setT(0)} onEnded={() => { setPlaying(false); setT(0); }} onError={() => setOk(false)} />
       <div className="dp-top">
         <span className="dp-part">{cur < 0 ? '🎧 Dub Phonics' : sec.part}</span>
         <div className="dp-legend">{(Object.keys(SOUNDS) as Snd[]).map(k => <span key={k} style={{ background: SOUNDS[k].color, opacity: snd && snd !== k ? .35 : 1 }}>{SOUNDS[k].ipa}</span>)}</div>
@@ -152,7 +155,11 @@ function Karaoke({ onNext }: { onNext: () => void }) {
       </div>
       <div className="dp-controls">
         <button className={'dp-play' + (playing ? ' is-on' : '')} onClick={toggle} aria-label={playing ? 'Pause' : 'Play'}>{playing ? '❚❚' : '▶'}</button>
-        <div className="dp-bar"><div style={{ width: `${audio.current && audio.current.duration ? (t / audio.current.duration) * 100 : 0}%` }} /></div>
+        <button className="dp-round" onClick={() => seek(t - 5)} aria-label="Back 5 seconds">⏪<small>5s</small></button>
+        <button className="dp-round" onClick={() => seek(lineStart[Math.max(0, cur)] ?? 0)} aria-label="Line again">🔁<small>line</small></button>
+        <input className="dp-seek" type="range" min={0} max={dur || 1} step={0.1} value={Math.min(t, dur || 1)} onChange={e => seek(+e.target.value)}
+          style={{ ['--p' as any]: `${dur ? (t / dur) * 100 : 0}%` }} aria-label="Song position" />
+        <span className="dp-clock">{fmt(t)} / {fmt(dur)}</span>
         <button className="dp-next" onClick={() => { audio.current?.pause(); setPlaying(false); onNext(); }}>👄 Sound Lab →</button>
       </div>
       {!ok && <p style={{ textAlign: 'center', opacity: .7 }}>The song file is not here yet.</p>}
@@ -280,11 +287,14 @@ function ThuhThee({ ctx }: { ctx: GameCtx }) {
 }
 
 export function DubPhonics({ ctx }: { ctx: GameCtx }) {
-  const [stage, setStage] = useState<'song' | 'lab' | 'game'>('song');
+  const [stage, setStage] = useState<'song' | 'lab' | 'game'>('song'), [big, setBig] = useState(false), root = useRef<HTMLDivElement | null>(null);
+  useEffect(() => { const f = () => { if (!document.fullscreenElement) setBig(false); }; document.addEventListener('fullscreenchange', f); return () => document.removeEventListener('fullscreenchange', f); }, []);
+  const toggleBig = () => { const el = root.current; if (!big) { setBig(true); el?.requestFullscreen?.().catch(() => {}); } else { setBig(false); if (document.fullscreenElement) document.exitFullscreen().catch(() => {}); } };
   const tab = (s: typeof stage, l: string) => <button className={'dp-stab' + (stage === s ? ' is-on' : '')} onClick={() => { stopSpeech(); setStage(s); }}>{l}</button>;
   return (
-    <div className="dp" style={{ padding: 8 }}>
-      <div className="dp-stabs">{tab('song', '🎧 1 Dub Song')}{tab('lab', '👄 2 Sound Lab')}{tab('game', '🎮 3 Games')}</div>
+    <div ref={root} className={'dp' + (big ? ' is-big' : '')} style={{ padding: 8 }}>
+      <div className="dp-stabs">{tab('song', '🎧 1 Dub Song')}{tab('lab', '👄 2 Sound Lab')}{tab('game', '🎮 3 Games')}
+        <button className="dp-stab dp-bigbtn" onClick={toggleBig}>{big ? '✕ Normal size' : '📺 Big screen'}</button></div>
       {stage === 'song' && <Karaoke onNext={() => setStage('lab')} />}
       {stage === 'lab' && <Lab onNext={() => setStage('game')} />}
       {stage === 'game' && <Games ctx={ctx} />}
@@ -311,9 +321,24 @@ const CSS = `
 .dp-line.is-now .dp-w{opacity:.45}.dp-line.is-now .dp-w.is-sung{opacity:1;transform:translateY(-2px)}
 .dp-w.is-k{color:var(--c);font-weight:900}
 .dp-line.is-now .dp-w.is-k.is-sung{background:var(--c);color:#fff;padding:0 .22em;border-radius:12px;animation:dpPop .3s}
-.dp-controls{display:flex;align-items:center;gap:12px}
+.dp-controls{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
 .dp-play{width:64px;height:64px;flex:none;border-radius:50%;border:none;font-size:24px;color:#fff;background:#2a9d8f;box-shadow:0 6px 0 #1e7268;cursor:pointer}.dp-play:active{transform:translateY(4px);box-shadow:0 2px 0 #1e7268}.dp-play.is-on{background:#e63946;box-shadow:0 6px 0 #a3202b}
-.dp-bar{flex:1;height:10px;border-radius:9px;background:rgba(255,255,255,.35);overflow:hidden}.dp-bar div{height:100%;background:linear-gradient(90deg,#2a9d8f,#e9a23b,#e63946)}
+.dp-round{flex:none;width:52px;height:52px;border-radius:50%;border:none;background:#fff;color:#1d3557;font-size:20px;cursor:pointer;display:flex;flex-direction:column;align-items:center;justify-content:center;line-height:1;box-shadow:0 3px 0 rgba(0,0,0,.18)}.dp-round small{font-size:10px;font-weight:800}.dp-round:active{transform:translateY(3px);box-shadow:none}
+.dp-seek{flex:1;min-width:80px;height:26px;-webkit-appearance:none;appearance:none;background:transparent;cursor:pointer}
+.dp-seek::-webkit-slider-runnable-track{height:12px;border-radius:9px;background:linear-gradient(90deg,#2a9d8f,#e9a23b,#e63946) 0/var(--p) 100% no-repeat,rgba(255,255,255,.35)}
+.dp-seek::-moz-range-track{height:12px;border-radius:9px;background:rgba(255,255,255,.35)}.dp-seek::-moz-range-progress{height:12px;border-radius:9px;background:linear-gradient(90deg,#2a9d8f,#e9a23b,#e63946)}
+.dp-seek::-webkit-slider-thumb{-webkit-appearance:none;width:26px;height:26px;margin-top:-7px;border-radius:50%;background:#fff;border:4px solid #1d3557;box-shadow:0 2px 6px rgba(0,0,0,.3)}
+.dp-seek::-moz-range-thumb{width:20px;height:20px;border-radius:50%;background:#fff;border:4px solid #1d3557}
+.dp-clock{flex:none;font-weight:800;font-size:14px;color:#fff;background:rgba(0,0,0,.25);padding:4px 10px;border-radius:999px;font-variant-numeric:tabular-nums}
+.dp-line{cursor:pointer}.dp-bigbtn{background:#fff3c4}
+.dp.is-big{position:fixed;inset:0;z-index:9999;overflow:auto;background:#eef4ff;padding:14px!important}
+.dp.is-big .dp-stage,.dp.is-big .dp-lab,.dp.is-big .dp-game{max-width:none}
+.dp.is-big .dp-stage{min-height:calc(100vh - 90px);display:flex;flex-direction:column}
+.dp.is-big .dp-body{flex:1;grid-template-columns:minmax(300px,34vw) 1fr}
+.dp.is-big .dp-mouth svg{width:100%!important}
+.dp.is-big .dp-line{font-size:clamp(20px,2.6vw,36px)}.dp.is-big .dp-line.is-now{font-size:clamp(36px,5.4vw,84px)}
+.dp.is-big .dp-play{width:84px;height:84px;font-size:32px}.dp.is-big .dp-round{width:64px;height:64px;font-size:24px}.dp.is-big .dp-clock{font-size:18px}
+.dp.is-big .dp-part{font-size:18px}.dp.is-big .dp-legend span{font-size:22px;padding:8px 16px}
 .dp-next,.dp-pill{padding:10px 18px;border-radius:999px;border:none;font:inherit;font-weight:800;font-size:15px;background:#fff;color:#1d3557;cursor:pointer;box-shadow:0 3px 0 rgba(0,0,0,.15)}
 .dp-freeze{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;font-size:clamp(40px,9vw,90px);font-weight:900;color:#fff;background:rgba(230,57,70,.85);animation:dpPop .3s}
 .dp-lab{max-width:900px;margin:0 auto}
