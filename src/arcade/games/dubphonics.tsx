@@ -9,6 +9,7 @@ import { useEffect, useMemo, useRef, useState } from 'react';
 import type { GameCtx } from './types';
 import { say, stopSpeech } from '../lib/speech';
 import { sfx } from '../lib/sfx';
+import { useSong, SongLoading } from '../lib/songload';
 
 type Snd = 'th' | 'd' | 'uh' | 'ah';
 export const SOUNDS: Record<Snd, { ipa: string; name: string; color: string; bg: string; how: string; air: string; ja: string }> = {
@@ -120,7 +121,7 @@ function useTicker(on = true) {
 function Karaoke({ onNext }: { onNext: () => void }) {
   const audio = useRef<HTMLAudioElement | null>(null);
   const [words, setWords] = useState<any[] | null>(null), [ok, setOk] = useState(true), [playing, setPlaying] = useState(false), [t, setT] = useState(0);
-  const tick = useTicker();
+  const tick = useTicker(), song = useSong('/dubphonics/song.mp3');
   useEffect(() => { fetch('/dubphonics/song.json').then(r => r.ok ? r.json() : null).then(setWords).catch(() => setWords(null)); }, []);
   useEffect(() => { let raf = 0; const f = () => { if (audio.current) setT(audio.current.currentTime); raf = requestAnimationFrame(f); }; raf = requestAnimationFrame(f); return () => cancelAnimationFrame(raf); }, []);
   useEffect(() => () => { audio.current?.pause(); }, []);
@@ -136,7 +137,7 @@ function Karaoke({ onNext }: { onNext: () => void }) {
   const dur = audio.current && isFinite(audio.current.duration) ? audio.current.duration : 0;
   const seek = (x: number) => { const a = audio.current; if (!a) return; a.currentTime = Math.max(0, Math.min(dur || 0, x)); setT(a.currentTime); };
   const fmt = (x: number) => `${Math.floor(x / 60)}:${String(Math.floor(x % 60)).padStart(2, '0')}`;
-  const toggle = () => { const a = audio.current; if (!a) return; if (a.paused) a.play().then(() => setPlaying(true)).catch(() => setOk(false)); else { a.pause(); setPlaying(false); } };
+  const toggle = () => { const a = audio.current; if (!a || !song.url) return; if (a.paused) a.play().then(() => setPlaying(true)).catch(() => setOk(false)); else { a.pause(); setPlaying(false); } };
   const Line = ({ i, big }: { i: number; big: boolean }) => (
     <div className={'dp-line' + (big ? ' is-now' : '')} onClick={() => lineStart[i] != null && seek(lineStart[i] - .1)} title="Tap to sing this line">
       {toks.filter(x => x.line === i).map((x, j) => {
@@ -147,7 +148,8 @@ function Karaoke({ onNext }: { onNext: () => void }) {
   );
   return (
     <div className={'dp-stage' + (stop ? ' is-stop' : '')} style={{ background: snd ? SOUNDS[snd].bg : undefined }}>
-      <audio ref={audio} src="/dubphonics/song.mp3" preload="auto" onLoadedMetadata={() => setT(0)} onEnded={() => { setPlaying(false); setT(0); }} onError={() => setOk(false)} />
+      {!song.url && <SongLoading pct={song.pct} failed={song.failed} retry={song.retry} icon="🎧" />}
+      <audio ref={audio} src={song.url || undefined} preload="auto" onLoadedMetadata={() => setT(0)} onEnded={() => { setPlaying(false); setT(0); }} onError={() => setOk(false)} />
       <div className="dp-top">
         <span className="dp-part">{cur < 0 ? '🎧 Dub Phonics' : sec.part}</span>
         <div className="dp-legend">{(Object.keys(SOUNDS) as Snd[]).map(k => <span key={k} style={{ background: SOUNDS[k].color, opacity: snd && snd !== k ? .35 : 1 }}>{SOUNDS[k].ipa}</span>)}</div>
@@ -169,7 +171,7 @@ function Karaoke({ onNext }: { onNext: () => void }) {
         <span className="dp-clock">{fmt(t)} / {fmt(dur)}</span>
         <button className="dp-next" onClick={() => { audio.current?.pause(); setPlaying(false); onNext(); }}>👄 Sound Lab →</button>
       </div>
-      {!ok && <p style={{ textAlign: 'center', opacity: .7 }}>The song file is not here yet.</p>}
+      {!ok && song.url && <p style={{ textAlign: 'center', opacity: .7 }}>Tap ▶ to play the song.</p>}
       {stop && <div className="dp-freeze">✋ FREEZE!</div>}
     </div>
   );
@@ -309,7 +311,7 @@ export function DubPhonics({ ctx }: { ctx: GameCtx }) {
     </div>
   );
 }
-const CSS = `
+export const CSS = `
 .dp{font-family:inherit;color:#1d3557}
 .dp-stabs,.dp-tabs{display:flex;gap:8px;justify-content:center;flex-wrap:wrap;margin-bottom:12px}
 .dp-stab{padding:9px 16px;border-radius:999px;border:none;font:inherit;font-weight:800;font-size:16px;background:#e9eef6;color:#1d3557;cursor:pointer}.dp-stab.is-on{background:#1d3557;color:#fff}
