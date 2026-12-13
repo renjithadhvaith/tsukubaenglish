@@ -1014,6 +1014,227 @@ export const ONE_PLASTIC: ClayComic = {
   ],
 };
 
+/* 📖 Clay comic 6 (Dec 13 2026): "The Kanto?" (Grade 6 · Unit 7 "My Best Memory": "My best memory is our school
+   trip. We went to ___. We saw ___. It was ___."). From Renjith's article "Let's go to the Kanto Area" (proper noun vs
+   proper noun + common noun, The + Name + Category like the Atlantic Ocean / the Sahara Desert, the head noun, the
+   dropped category word in the Pacific / the Sahara, capital Area). Speech practice in class, with memories of the
+   school trip around the Kanto area: Kitsune's speech "We went to the Kanto!" (p2) is wrong on purpose (mute: shown,
+   never read aloud). For Grade 6 the head noun is "the boss word" and the rule is a last-word test: the last word is a
+   name (Kanto, Mt. Tsukuba, Lake Kasumigaura) → no the; it is a boss word (area, ocean, river) → the. Extra angles:
+   Mt. / Lake come first, so the last word is still the name; the hiding boss word (the Pacific, the Tone); pacific
+   means peaceful (Magellan, 1520); card facts checked Dec 13 2026: Kanto = "east of the checkpoints" (関東), Tokyo +
+   six prefectures, the Kanto Plain is Japan's biggest plain, the Tone River is Japan's second longest (322 km, old
+   nickname Bando Taro), Lake Kasumigaura is Japan's second biggest lake, Mt. Tsukuba 877 m, "Fuji in the west,
+   Tsukuba in the east". The word table on card page 1 is checked by data/clayComics.test.ts (BOSS). Panels made in
+   Google Flow (docs/prompts/KANTO-AREA-FLOW.md). */
+export const KANTO_AREA: ClayComic = {
+  id: "kanto-area",
+  title: "The Kanto?",
+  titleJa: "ザ・関東？",
+  grammar: "Kanto / the Kanto area, the Pacific Ocean (G6 · My Best Memory)",
+  grade: "g6",
+  keywords:
+    "my best memory unit 7 思い出 school trip 修学旅行 we went to we saw it was the article the no article proper noun place names kanto the kanto area the kanto region the pacific ocean the tone river the sahara desert the atlantic ocean mt. tsukuba mount tsukuba lake kasumigaura ibaraki tokyo tsukuba head noun boss word 冠詞 the 地名 関東 関東地方 太平洋 利根川 筑波山 霞ケ浦 茨城",
+  intro: {
+    point: "Kanto / the Kanto area",
+    en: [
+      "Kanto is a name, like Tokyo, Ibaraki and Tsukuba. Place names need no the: \"I live in Kanto.\" \"We went to Tokyo.\"",
+      "Area is not a name. It's a boss word: it tells us what kind of place it is. A boss word needs the: \"the Kanto area\", \"the Kanto region\".",
+      "Last-word test: look at the last word. Is it a name? No the! (Kanto, Mt. Tsukuba) Is it a boss word like area, ocean or river? Use the! (the Kanto area, the Pacific Ocean)",
+    ],
+    ja: [
+      "Kanto（関東）は、Tokyo（東京）・Ibaraki（茨城）・Tsukuba（つくば）と同じ「名前」です。場所の名前には the がつきません。「I live in Kanto.」（関東に住んでいます。）「We went to Tokyo.」（東京に行きました。）",
+      "area（地方・地域）は名前ではありません。「どんな場所か」を言う「ボスことば」です。ボスことばには the がつきます。「the Kanto area」「the Kanto region」（関東地方）。",
+      "「さいごのことば」テスト：さいごのことばを見よう。名前なら the なし！（Kanto・Mt. Tsukuba）area・ocean・river みたいなボスことばなら the！（the Kanto area・the Pacific Ocean）",
+    ],
+    jaSay: [
+      "カントー、関東は、トーキョー、東京、イバラキ、茨城、ツクバ、つくば と 同じ、名前 です。場所の 名前には、ザ が つきません。アイ リブ イン カントー。関東に 住んでいます。ウィー ウェント トゥ トーキョー。東京に 行きました。",
+      "エリア、地方 は、名前では ありません。どんな 場所か を 言う、ボスことば です。ボスことば には、ザ が つきます。ザ カントー エリア。ザ カントー リージョン。関東地方。",
+      "さいごの ことば テスト。さいごの ことばを 見よう。名前なら、ザ なし！ カントー、マウント ツクバ。エリア、オーシャン、リバー みたいな ボスことば なら、ザ！ ザ カントー エリア、ザ パシフィック オーシャン。",
+    ],
+    /* the last-word test as a word table: the place, is its last word a boss word (area, ocean, river…)?, and how to
+       say it. Checked by BOSS in clayComics.test.ts (○ ⇔ the last word is a boss word ⇔ say it = "the " + place). */
+    table: {
+      rowHead: true,
+      head: [
+        { en: "place", ja: "場所" },
+        { en: "boss word at the end", ja: "さいごがボスことば？" },
+        { en: "say it", ja: "言い方" },
+        { en: "Japanese", ja: "日本語" },
+      ],
+      rows: [
+        ["Kanto", NO, "Kanto", "関東"],
+        ["Kanto area", YES, "the Kanto area", "関東地方"],
+        ["Pacific Ocean", YES, "the Pacific Ocean", "太平洋"],
+        ["Tone River", YES, "the Tone River", "利根川"],
+        ["Sahara Desert", YES, "the Sahara Desert", "サハラ砂漠"],
+        ["Ibaraki", NO, "Ibaraki", "茨城"],
+        ["Mt. Tsukuba", NO, "Mt. Tsukuba", "筑波山"],
+        ["Lake Kasumigaura", NO, "Lake Kasumigaura", "霞ケ浦"],
+      ],
+      note: {
+        en: "Look at the last word! A name: no the. A boss word: the.",
+        ja: "さいごのことばを見よう！ 名前なら the なし。ボスことばなら the。",
+      },
+    },
+    more: [
+      {
+        point: "the Pacific: the hiding boss word",
+        en: [
+          "Famous places can hide the boss word, but the stays: the Pacific (Ocean), the Tone (River), the Sahara (Desert).",
+          "Kanto never does this. Kanto is the name of an area, like a city or a prefecture, so no the: \"I live in Kanto.\"",
+          "Mount and Lake come first, so the last word is the name: Mt. Fuji, Mt. Tsukuba, Lake Biwa, Lake Kasumigaura. No the!",
+          "Big letter or small letter? You can write the Kanto area or the Kanto Area. With a big A, Area is part of the name, like the Pacific Ocean. You still need the!",
+          "One more: \"I love Italy.\" has no the, but \"I love the Italian peninsula.\" has the. Peninsula is the boss word!",
+        ],
+        ja: [
+          "有名な場所は、ボスことばがかくれることがあります。でも the はのこります。the Pacific（Ocean がかくれている：太平洋）、the Tone（River：利根川）、the Sahara（Desert：サハラ砂漠）。",
+          "Kanto はこうなりません。Kanto は、市や県と同じ「地方の名前」なので the なし。「I live in Kanto.」（関東に住んでいます。）",
+          "Mount（山）と Lake（湖）は前に来るので、さいごのことばは名前。Mt. Fuji（富士山）・Mt. Tsukuba（筑波山）・Lake Biwa（琵琶湖）・Lake Kasumigaura（霞ケ浦）。the なし！",
+          "大文字？ 小文字？ the Kanto area とも the Kanto Area とも書けます。大きな A なら、Area も名前の一部。the Pacific Ocean と同じです。どちらも the がいります！",
+          "もう1つ：「I love Italy.」（イタリアが大好き。）は the なし。でも「I love the Italian peninsula.」（イタリア半島が大好き。）は the。peninsula（半島）がボスことばです！",
+        ],
+        jaSay: [
+          "有名な 場所は、ボスことば が かくれる ことが あります。でも、ザ は のこります。ザ パシフィック、オーシャン が かくれている、太平洋。ザ トネ、リバー、利根川。ザ サハラ、デザート、サハラ砂漠。",
+          "カントー は こう なりません。カントー は、市や 県と 同じ、地方の 名前 なので、ザ なし。アイ リブ イン カントー。関東に 住んでいます。",
+          "マウント、山 と、レイク、湖 は、前に 来るので、さいごの ことばは 名前。マウント フジ、富士山。マウント ツクバ、筑波山。レイク ビワ、琵琶湖。レイク カスミガウラ、霞ケ浦。ザ なし！",
+          "大文字？ 小文字？ ザ カントー エリア とも、大きな エー の ザ カントー エリア とも 書けます。大きな エー なら、エリア も 名前の 一部。ザ パシフィック オーシャン と 同じです。どちらも ザ が いります！",
+          "もう ひとつ。アイ ラブ イタリー。イタリアが 大好き。は、ザ なし。でも、アイ ラブ ザ イタリアン ペニンシュラ。イタリア半島が 大好き。は、ザ。ペニンシュラ、半島 が ボスことば です！",
+        ],
+      },
+      {
+        point: "Kanto facts for your speech",
+        en: [
+          "Kanto means \"east of the checkpoints\". Long ago, there were checkpoint gates on the roads from the old capital.",
+          "The Kanto area has Tokyo and six prefectures: Ibaraki, Tochigi, Gunma, Saitama, Chiba and Kanagawa.",
+          "The Kanto Plain is the biggest plain in Japan. You can see it from the top of Mt. Tsukuba (877 meters).",
+          "An old saying: \"Fuji in the west, Tsukuba in the east.\" From Mt. Tsukuba you can see Lake Kasumigaura, the second biggest lake in Japan.",
+          "The Tone River is the second longest river in Japan. Its old nickname is Bando Taro: Bando is an old name for Kanto, and Taro is a name for a first son.",
+          "Magellan named the Pacific Ocean in 1520. Pacific means peaceful, because the sea was calm that day.",
+        ],
+        ja: [
+          "「関東」は「関所の東」という意味です。むかし、都から出る道に関所（チェックポイントの門）がありました。",
+          "関東地方には、東京都と6つの県があります。茨城・栃木・群馬・埼玉・千葉・神奈川です。",
+          "関東平野（the Kanto Plain）は日本でいちばん広い平野です。筑波山（877メートル）のてっぺんから見えます。",
+          "むかしのことば：「西の富士、東の筑波」。筑波山からは、日本で2番目に大きい湖、霞ケ浦も見えます。",
+          "利根川は日本で2番目に長い川です。むかしのニックネームは「坂東太郎」。坂東は関東のむかしの名前、太郎は長男の名前です。",
+          "1520年、マゼランが太平洋に名前をつけました。Pacific は「おだやかな」という意味。その日、海がおだやかだったからです。",
+        ],
+        jaSay: [
+          "関東 は、関所の 東 という 意味です。むかし、都から 出る 道に、関所、チェックポイントの 門 が ありました。",
+          "関東地方には、東京都と むっつの 県が あります。茨城、栃木、群馬、埼玉、千葉、神奈川 です。",
+          "関東平野、ザ カントー プレーン は、日本で いちばん 広い 平野です。筑波山、はっぴゃく ななじゅう なな メートル の てっぺんから 見えます。",
+          "むかしの ことば。西の 富士、東の 筑波。筑波山からは、日本で にばんめに 大きい 湖、霞ケ浦 も 見えます。",
+          "利根川は 日本で にばんめに 長い 川です。むかしの ニックネームは、ばんどう たろう。ばんどう は 関東の むかしの 名前、たろう は 長男の 名前 です。",
+          "せん ごひゃく にじゅう ねん、マゼランが 太平洋に 名前を つけました。パシフィック は、おだやかな という 意味。その日、海が おだやか だった から です。",
+        ],
+      },
+    ],
+  },
+  panels: [
+    {
+      id: "p1",
+      title: "Speech practice",
+      alt: "A cosy clay classroom with a blackboard and a big clay map of the Kanto area on the wall. Usagi on the left holds a little photo album; Tsunagi in the middle smiles; Kitsune on the right waves a speech card.",
+      lines: [
+        { who: "usagi", en: "What's your best memory?", ja: "いちばんの 思い出は 何？", x: 2, y: 24, w: 24, tail: "b", anchor: "b", tx: 88, voice: n },
+        { who: "tsunagi", en: "My best memory is our school trip!", ja: "わたしの いちばんの 思い出は 修学旅行！", x: 48, y: 36, w: 24, tail: "b", anchor: "b", tx: 15, voice: n },
+        { who: "kitsune", en: "Me too! Listen to my speech!", ja: "わたしも！ わたしの スピーチ、聞いて！", x: 74, y: 28, w: 24, tail: "b", anchor: "b", tx: 12, voice: n },
+      ],
+    },
+    {
+      id: "p2",
+      title: "Kitsune's speech",
+      alt: "Kitsune on the left stands at the front of the classroom and proudly reads her speech card. Usagi in the middle, hand on her cheek, looks unsure. Tsunagi on the right tilts her head.",
+      lines: [
+        /* wrong on purpose: shown, never read aloud (Kanto is a name, so no the) */
+        { who: "kitsune", en: "My best memory is our school trip. We went to the Kanto!", ja: "わたしの いちばんの 思い出は 修学旅行。関東に 行きました！", x: 2, y: 31, w: 33, tail: "b", anchor: "b", tx: 75, voice: n, mute: true },
+        { who: "usagi", en: "Hmm... that sounds a little strange.", ja: "うーん… ちょっと へんな 気が する。", x: 37, y: 28, w: 26, tail: "b", anchor: "b", tx: 50, voice: n },
+        { who: "tsunagi", en: "Do we need the before Kanto?", ja: "関東の 前に the って いるの？", x: 65, y: 36, w: 30, tail: "t", anchor: "b", tx: 22, voice: n },
+      ],
+    },
+    {
+      id: "p3",
+      title: "But Kame said it!",
+      alt: "Kitsune on the left points at the big clay map of the Kanto area on the wall and grins. Tsunagi on the right scratches her head.",
+      lines: [
+        { who: "kitsune", en: "But Mayor Kame said \"the Kanto area\" on our trip! So Kanto gets the, right?", ja: "でも 旅行で カメ町長が「the Kanto area」って 言ったよ！ だから 関東にも the でしょ？", x: 44, y: 31, w: 29, tail: "b", anchor: "b", tx: 14, voice: n },
+        { who: "tsunagi", en: "Hmm... is the for Kanto, or for area?", ja: "ん…？ その the は 関東の？ それとも area の？", x: 74, y: 41, w: 24, tail: "t", anchor: "b", tx: 10, voice: n },
+      ],
+    },
+    {
+      id: "p4",
+      title: "On top of Mt. Tsukuba",
+      alt: "A memory of the school trip: the rocky top of Mt. Tsukuba. Far below, a wide flat green plain, a shining lake and a tiny city; small Mt. Fuji far away. Mayor Kame on the left holds a little tour flag; Professor Hoot in the middle points with one wing; Tsunagi on the right raises her hand.",
+      lines: [
+        { who: "kame", en: "Ho ho! Welcome to Mt. Tsukuba! Look! This is the Kanto area.", ja: "ほっほっ！ 筑波山へ ようこそ！ 見てごらん。これが 関東地方じゃ。", x: 2, y: 30, w: 30, tail: "b", anchor: "b", tx: 75, voice: n },
+        { who: "hoot", en: "Hoo-hoo! Kanto is a name. What is the last word in \"the Kanto area\"?", ja: "ホッホー！ Kanto は 名前。では「the Kanto area」の さいごの ことばは 何かな？", x: 34, y: 26, w: 31, tail: "b", anchor: "b", tx: 30, voice: n },
+        { who: "tsunagi", en: "Area! It's not a name!", ja: "area！ 名前じゃ ない！", x: 66, y: 39, w: 27, tail: "b", anchor: "b", tx: 10, voice: n },
+      ],
+    },
+    {
+      id: "p5",
+      title: "The boss word",
+      alt: "Still on top of Mt. Tsukuba. Gama-chan on the left raises one hand and explains. Usagi in the middle opens her arms wide toward the big view. Tsunagi on the right smiles.",
+      lines: [
+        { who: "gama", en: "The last word is the boss word. Area is a boss word, so we say the!", ja: "さいごの ことばが ボスことば。area は ボスことば だから the が つくんだ！", x: 2, y: 33, w: 32, tail: "b", anchor: "b", tx: 60, voice: n },
+        { who: "usagi", en: "Kanto is just a name, like Tokyo or Tsukuba. No the!", ja: "関東は ただの 名前。東京や つくばと 同じ。the なし！", x: 35, y: 27, w: 29, tail: "b", anchor: "b", tx: 26, voice: n },
+        { who: "tsunagi", en: "We live in Kanto. We live in the Kanto area, too!", ja: "わたしたちは 関東に 住んでる。関東地方に 住んでる、とも 言えるね！", x: 65, y: 38, w: 30, tail: "b", anchor: "b", tx: 12, voice: n },
+      ],
+    },
+    {
+      id: "p6",
+      title: "The Pacific Ocean",
+      alt: "A memory of the trip: the sunny clay beach with big blue waves. Usagi on the left points at the sea. Professor Hoot in the middle smiles. Kitsune on the right is soaking wet from a wave, water dripping from her tail.",
+      lines: [
+        { who: "usagi", en: "We saw the Pacific Ocean! Ocean is the boss word!", ja: "太平洋を 見たね！ ocean が ボスことば！", x: 8, y: 27, w: 29, tail: "b", anchor: "b", tx: 75, voice: n },
+        { who: "hoot", en: "Hoo-hoo! And pacific means \"peaceful\".", ja: "ホッホー！ そして pacific は「おだやかな」と いう 意味だよ。", x: 40, y: 26, w: 30, tail: "b", anchor: "b", tx: 75, voice: n },
+        { who: "kitsune", en: "Peaceful? A big wave got me!", ja: "おだやか？ 大きな 波に やられたよ！", x: 72, y: 27, w: 26, tail: "b", anchor: "b", tx: 35, voice: n },
+      ],
+    },
+    {
+      id: "p7",
+      title: "The hiding boss word",
+      alt: "A memory of the trip: a wide, slow clay river with green banks and a small wooden boat. Mayor Kame on the left points at the river. Gama-chan in the middle holds up one finger. Tsunagi on the right has a little thought cloud with a tiny clay ocean wave in it.",
+      lines: [
+        { who: "kame", en: "Ho ho! This is the Tone River. People call it \"the Tone\", too.", ja: "ほっほっ！ これが 利根川じゃ。「the Tone」とも 呼ぶんじゃよ。", x: 2, y: 30, w: 33, tail: "b", anchor: "b", tx: 72, voice: n },
+        { who: "gama", en: "The boss word River is hiding, but the stays!", ja: "ボスことばの River は かくれてる。でも the は のこるんだ！", x: 37, y: 35, w: 30, tail: "b", anchor: "b", tx: 75, voice: n },
+        { who: "tsunagi", en: "Like the Pacific! Ocean is hiding, too!", ja: "the Pacific と 同じだ！ ocean も かくれてる！", x: 68, y: 21, w: 30, tail: "t", anchor: "b", tx: 45, voice: n },
+      ],
+    },
+    {
+      id: "p8",
+      title: "Mt. and Lake",
+      alt: "Back on top of Mt. Tsukuba, looking down at the big shining lake. Kitsune on the left, puzzled, points down at the lake. Professor Hoot in the middle raises one wing. Usagi on the right smiles at the lake.",
+      lines: [
+        { who: "kitsune", en: "Wait! Mount and Lake are boss words too. Where is the the?", ja: "まって！ Mount（山）も Lake（湖）も ボスことば でしょ？ the は どこ？", x: 2, y: 29, w: 32, tail: "b", anchor: "b", tx: 70, voice: n },
+        { who: "hoot", en: "Hoo-hoo! Look at the last word. Mt. Tsukuba ends with a name, so no the!", ja: "ホッホー！ さいごの ことばを 見てごらん。筑波山は 名前で おわる。だから the なし！", x: 36, y: 28, w: 30, tail: "b", anchor: "b", tx: 25, voice: n },
+        { who: "usagi", en: "Lake Kasumigaura, too! It's the second biggest lake in Japan!", ja: "霞ケ浦も 同じ！ 日本で 2番目に 大きい 湖だよ！", x: 68, y: 36, w: 30, tail: "b", anchor: "b", tx: 20, voice: n },
+      ],
+    },
+    {
+      id: "p9",
+      title: "The new speech",
+      alt: "Back in the classroom. Kitsune in the middle reads her new speech card proudly. Usagi and Tsunagi clap and cheer. Shiba jumps happily. Professor Hoot and Gama-chan clap.",
+      lines: [
+        { who: "kitsune", en: "My best memory is our school trip. We saw the Kanto area from Mt. Tsukuba. It was fantastic!", ja: "わたしの いちばんの 思い出は 修学旅行。筑波山から 関東地方を 見ました。すばらしかった！", x: 28, y: 28, w: 42, tail: "b", anchor: "b", tx: 52, voice: n },
+        { who: "usagi", en: "Great speech, Kitsune!", ja: "いい スピーチ、キツネちゃん！", x: 2, y: 30, w: 24, tail: "b", anchor: "b", tx: 65, voice: n },
+        { who: "shiba", en: "Woof!", ja: "ワン！", x: 72, y: 36, w: 16, tail: "b", anchor: "b", tx: 20, voice: n },
+      ],
+    },
+    {
+      id: "p10",
+      title: "Our best memory",
+      alt: "Sunset in the classroom, golden light through the window. All of them hold up a big framed clay photo of the whole group on top of Mt. Tsukuba. Tsunagi on the left smiles; Mayor Kame on the right raises one finger.",
+      lines: [
+        { who: "tsunagi", en: "Kanto is a name. In \"the Kanto area\", area is the boss!", ja: "関東は 名前。「the Kanto area」では area が ボス！", x: 2, y: 38, w: 28, tail: "b", anchor: "b", tx: 70, voice: n },
+        { who: "kame", en: "Ho ho! Fuji in the west, Tsukuba in the east!", ja: "ほっほっ！ 西の 富士、東の 筑波じゃ！", x: 70, y: 36, w: 28, tail: "b", anchor: "b", tx: 22, voice: n },
+        { who: "caption", en: "Tip: a name = no the (Kanto, Tokyo, Mt. Tsukuba, Lake Kasumigaura) / name + boss word = the (the Kanto area, the Pacific Ocean, the Tone River)", ja: "名前だけなら the なし（関東・東京・筑波山・霞ケ浦）／名前＋ボスことばなら the（関東地方・太平洋・利根川）", x: 31, y: 35, w: 38, tail: "n", anchor: "b", voice: n },
+      ],
+    },
+  ],
+};
+
 /** every clay grammar comic, newest last */
-export const CLAY_COMICS: ClayComic[] = [WHOSE_PARK, WISH_COULD, EMPTY_PLATE, CUP_OF_SEA, ONE_PLASTIC];
+export const CLAY_COMICS: ClayComic[] = [WHOSE_PARK, WISH_COULD, EMPTY_PLATE, CUP_OF_SEA, ONE_PLASTIC, KANTO_AREA];
 export const clayComic = (id: string) => CLAY_COMICS.find((c) => c.id === id);

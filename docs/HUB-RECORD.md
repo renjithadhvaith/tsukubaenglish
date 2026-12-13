@@ -2200,3 +2200,17 @@ Renjith: "It asks What time is it?, the sentence and the clock both show 6, ✔ 
 - New game `seashe` (src/arcade/games/seashe.tsx): Renjith's s vs sh dub-reggae call-and-response (Japanese し sits between the two, so kids say "she" for "see"). Cue: 😁 SMILE for /s/ (thin, cool air) vs 🎺 TRUMPET lips for /ʃ/ (wide, warm air). 1 Reggae Song karaoke: side-view mouth (tongue, teeth, air line vs puffs) + front-view lips, action badges per line (🪑 seat · 📄 sheet, 🥤 sip · 🚢 ship, 🪙 sell · 🐚 shell, ✍️ sign · ✨ shine), full-screen 🧊 FREEZE on "Show me SSS!/SHH!". 2 Sound Lab: both mouths, the ☝️ finger air check, 8 tappable pairs. 3 Games: Smile or Trumpet? (10 rounds: see/she, seat/sheet, sip/ship, sell/shell, sign/shine, sort/short, save/shave, sigh/shy) and Dub Freeze (teacher-led: call, 3-2-1, freeze, the right mouth appears).
 - Lyric changes (agreed): "See? It's she!" → "She can see! / Can she see? / Yes! She sees!"; "Sea/She" (sea = see, and a repeat of the chorus) → "Sell/Shell"; chorus repeated after the freeze. Note given: the tongue is the real difference (s: tip up near the bump, teeth nearly closed; sh: tongue back and wider).
 - Song: scripts/colab/songs/seashe.json (72 bpm, D major, claps on 2 and 4), take 3 (seed 42) chosen by Renjith → public/seashe/song.mp3/json. Take 3 sings the Dub Freeze twice; SUNG_3 lists what is sung (intended S/SH shown where Whisper mis-heard hiss). Whisper loses its place in long sss/shh runs, so the song has pinned line starts (AT_3) and buildToks matches words only inside each line's window (`at` option), spreading the rest evenly. Uses the full-download loader (🎺 icon).
+
+## Dec 13 2026 — 📖 Clay comic 6: "The Kanto?" (Grade 6 · My Best Memory)
+- From Renjith's "Let's go to the Kanto Area" (proper noun vs proper noun + common noun, The + Name + Category, the
+  head noun, the dropped category word, capital Area). Grade 6 Unit 7: "My best memory is our school trip." 10 panels:
+  speech practice in class, with memories of the school trip around the Kanto area (top of Mt. Tsukuba, the beach on
+  the Pacific, the Tone River). Kitsune's speech "We went to the Kanto!" (mute: shown, never read aloud); "But Kame
+  said the Kanto area!"; Hoot: what is the last word?; Gama-chan: the last word is the boss word (the head noun), area
+  is a boss word, so the; Kanto is just a name like Tokyo. Extra angles: pacific means peaceful (and Kitsune gets hit by
+  a wave), the hiding boss word (the Tone, the Pacific), Mount / Lake come first so the last word is the name (Mt.
+  Tsukuba, Lake Kasumigaura), "Fuji in the west, Tsukuba in the east". Card page 1 has a last-word table checked by
+  BOSS in clayComics.test.ts; page 3 has Kanto facts checked Dec 13 (関東 = east of the checkpoints, Tokyo + 6
+  prefectures, Kanto Plain biggest plain, Tone River 2nd longest and Bando Taro, Kasumigaura 2nd biggest lake, Mt.
+  Tsukuba 877 m, Magellan 1520). Flow: docs/prompts/KANTO-AREA-FLOW.md (four sets: classroom, Mt. Tsukuba, beach,
+  river). Voice list 39 EN / 43 JA (READ: Kanto, area, ocean, River, Tone, Pacific, Mt., Mount, Lake, 2番目).

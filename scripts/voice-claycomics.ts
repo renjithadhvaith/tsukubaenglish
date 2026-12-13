@@ -61,6 +61,17 @@ const READ: [RegExp, string][] = [
   [/\bglass\b/g, "グラス"],
   [/\ba\b/g, "ア"],
   [/2つ/g, "ふたつ"],
+  /* "The Kanto?" (G6, Dec 2026) */
+  [/\bKanto\b/g, "カントー"],
+  [/\barea\b/gi, "エリア"],
+  [/\bocean\b/gi, "オーシャン"],
+  [/\bRiver\b/g, "リバー"],
+  [/\bTone\b/g, "トネ"],
+  [/\bPacific\b/gi, "パシフィック"],
+  [/\bMt\./g, "マウント"],
+  [/\bMount\b/g, "マウント"],
+  [/\bLake\b/g, "レイク"],
+  [/2番目/g, "にばんめ"],
 ];
 const reading = (t: string) => READ.reduce((s, [a, b]) => s.replace(a, b), t);
 const addJa = (key: string, t: string, say = reading(t)) => {

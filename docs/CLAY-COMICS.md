@@ -12,6 +12,7 @@ Students find them through Home search ("clay comic", the title, or the grammar 
 | `empty-plate` | The Empty Plate | both / neither / not both / not ... either (G9 stretch) | "Why Both...And Fails in Negation" (Dec 2026) |
 | `cup-of-sea` | A Cup of the Sea? | water / the sea / the sky, set phrases at sea / on land (G6 · Save the animals) | "Sea Turtles live in sea. Why \"Sea\" Resists the Bare Generic" (Dec 2026) |
 | `one-plastic` | One Plastic? | plastic / a plastic bottle, glass / a glass, chicken / a chicken (G6 · Save the animals) | "Plastic Is A Big Problem" (Dec 2026) |
+| `kanto-area` | The Kanto? | Kanto / the Kanto area, the Pacific Ocean, Mt. Tsukuba (G6 · My Best Memory) | "Let's go to the Kanto Area" (Dec 2026) |
 
 ## The cast (keep every comic the same)
 
@@ -55,6 +56,9 @@ the image. Leave empty space at the top for speech bubbles.*
    - or a made-of word table ("One Plastic?": word | stuff: no a | one thing: a). Each row is one word as the stuff
      ("glass (ガラス)") and as one thing ("a glass (グラス・コップ)"); the test (`KIND`) checks that the stuff cell has
      no a and the one-thing cell starts with a / an.
+   - or a last-word table ("The Kanto?": place | boss word at the end | say it | Japanese). ○ when the last word is a
+     category word (area, ocean, river…); then say it is "the " + the place. The test (`BOSS`, `BOSS_WORDS`) checks it,
+     so a new category word needs adding to `BOSS_WORDS`.
 6. Voices: `bun scripts/voice-claycomics.ts` → `scripts/colab/voice-batches/claycomics.tsv` + `claycomics-ja.tsv`.
    Push, then in Colab (Learning_Hub_Voices, renbol2025) set step 6 LINES_URL to the raw GitHub address of
    `claycomics.tsv`, Run all (Drive: "No thanks" is fine). Japanese: `python3 scripts/voice-onnx/claycomics_ja.py <out>`

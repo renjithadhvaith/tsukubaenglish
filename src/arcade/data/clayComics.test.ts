@@ -19,6 +19,10 @@ const TRUTH: Record<string, (a: boolean, b: boolean) => boolean> = {
 const WORDS = { cup: "cup test", place: "one big place", say: "say it" };
 /* a made-of word table ("One Plastic?"): each row is one word, as stuff (no a) and as one thing (a / an) */
 const KIND = { stuff: "stuff: no a", one: "one thing: a" };
+/* a last-word table ("The Kanto?"): a place takes the exactly when its last word is a boss word (a category word like
+   area, ocean, river), and Mt. / Lake come first, so "Mt. Tsukuba" ends with its name and takes no the */
+const BOSS = { end: "boss word at the end", say: "say it" };
+const BOSS_WORDS = ["area", "region", "ocean", "river", "desert", "sea", "plain", "peninsula", "mountains", "islands"];
 const pub = (p: string) => path.resolve(__dirname, "../../../public", p.replace(/^\//, ""));
 
 describe("📖 clay comics", () => {
@@ -88,12 +92,27 @@ describe("📖 clay comics", () => {
         }
       });
 
-      it("every word table on the card follows its rule (the cup test, or stuff / one thing)", () => {
+      it("every word table on the card follows its rule (the cup test, stuff / one thing, or the last word)", () => {
         const pages = c.intro ? [c.intro, ...(c.intro.more ?? [])] : [];
         for (const pg of pages) {
           const t = pg.table;
           if (!t?.rowHead) continue;
           const col = (name: string) => t.head.findIndex((h) => h.en === name);
+          if (col(BOSS.end) > 0) {
+            /* the last-word test: ○ ⇔ the last word is a boss word ⇔ say it = "the " + the place */
+            const [end, say] = [col(BOSS.end), col(BOSS.say)];
+            expect(Math.min(end, say), `${pg.point}: needs the columns ${Object.values(BOSS).join(", ")}`).toBeGreaterThan(0);
+            for (const h of t.head) expect(h.en.trim() && h.ja.trim()).toBeTruthy();
+            for (const r of t.rows) {
+              const at = `${pg.point} "${r[0]}"`;
+              const last = r[0]!.split(" ").at(-1)!.toLowerCase();
+              expect(r.length, at).toBe(t.head.length);
+              expect(["○", "×"], at).toContain(r[end]);
+              expect(r[end] === "○", `${at}: is "${last}" a boss word? (BOSS_WORDS)`).toBe(BOSS_WORDS.includes(last));
+              expect(r[say], at).toBe(r[end] === "○" ? "the " + r[0] : r[0]);
+            }
+            continue;
+          }
           if (col(KIND.stuff) > 0 || col(KIND.one) > 0) {
             /* the same word as the stuff (no a: "glass") and as one thing ("a glass", "a plastic bottle") */
             const [stuff, one] = [col(KIND.stuff), col(KIND.one)];
@@ -221,6 +240,47 @@ describe("📖 clay comics", () => {
       expect(en).toContain(s);
     const cardEn = pages.flatMap((pg) => pg.en).join(" ");
     for (const s of ["Plastic is a big problem.", "a plastic bottle", "What is it made of?", "Time is money.", "Cut test", "The plastic in this bag"])
+      expect(cardEn).toContain(s);
+    expect(pages.filter((pg) => pg.table?.rowHead).length).toBe(1);
+    for (const t of [...pages.flatMap((pg) => pg.en), ...lines.map((l) => l.en)]) expect(t).not.toMatch(/[\u3040-\u30ff\u4e00-\u9fff]/);
+    expect(c.panels.map((p) => p.id)).toEqual(["p1", "p2", "p3", "p4", "p5", "p6", "p7", "p8", "p9", "p10"]);
+  });
+
+  it("The Kanto?: Grade 6 (My Best Memory), Kanto takes no the, and the wrong speech is never read aloud", () => {
+    const c = clayComic("kanto-area")!;
+    expect(c.grade).toBe("g6");
+    const lines = c.panels.flatMap((p) => p.lines);
+    /* Kitsune's first speech (p2) is wrong on purpose: "We went to the Kanto!" (the + a name with no boss word) */
+    const WRONG = /\bthe Kanto\b(?! (area|region|plain)\b)/i;
+    expect(lines.filter((l) => WRONG.test(l.en)).length).toBe(1);
+    for (const l of lines) expect(!!l.mute, l.en).toBe(WRONG.test(l.en));
+    const pages = [c.intro!, ...(c.intro!.more ?? [])];
+    const card = pages.flatMap((pg) => [...pg.en, ...pg.ja, ...(pg.jaSay ?? [])]);
+    for (const t of card) expect(t).not.toMatch(WRONG);
+    for (const t of card) expect(t).not.toMatch(/ザ カントー(?! (エリア|リージョン|プレーン))|ザ・関東/);
+    for (const l of lines) expect(l.ja).not.toMatch(WRONG);
+    for (const l of lines) expect(l.ja).not.toMatch(/ザ・関東|ザ 関東/);
+    /* the story says it right: the textbook's best-memory sentences, the last-word test and the extra angles */
+    const en = lines.filter((l) => !l.mute).map((l) => l.en).join(" ");
+    for (const s of [
+      "What's your best memory?",
+      "My best memory is our school trip!",
+      "This is the Kanto area.",
+      "What is the last word in \"the Kanto area\"?",
+      "Area is a boss word, so we say the!",
+      "Kanto is just a name, like Tokyo or Tsukuba. No the!",
+      "We live in Kanto. We live in the Kanto area, too!",
+      "We saw the Pacific Ocean!",
+      "pacific means \"peaceful\"",
+      "This is the Tone River.",
+      "is hiding, but the stays!",
+      "Mt. Tsukuba ends with a name, so no the!",
+      "Lake Kasumigaura, too!",
+      "We saw the Kanto area from Mt. Tsukuba. It was fantastic!",
+    ])
+      expect(en).toContain(s);
+    const cardEn = pages.flatMap((pg) => pg.en).join(" ");
+    for (const s of ["I live in Kanto.", "the Kanto area", "Last-word test", "the Pacific (Ocean)", "the Kanto Area", "the Italian peninsula", "east of the checkpoints", "Bando Taro"])
       expect(cardEn).toContain(s);
     expect(pages.filter((pg) => pg.table?.rowHead).length).toBe(1);
     for (const t of [...pages.flatMap((pg) => pg.en), ...lines.map((l) => l.en)]) expect(t).not.toMatch(/[\u3040-\u30ff\u4e00-\u9fff]/);
