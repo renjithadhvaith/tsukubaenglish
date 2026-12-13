@@ -2321,3 +2321,7 @@ Renjith: "It asks What time is it?, the sentence and the clock both show 6, ✔ 
 - Voices (13 Dec): 45 EN (claycomics-ee3cea95.mp3, Kokoro af_heart, Learning_Hub_Voices opened fresh from GitHub in
   Colab Pro, LINES_URL = raw claycomics.tsv) + 46 JA (claycomics-ja-9a1b21d5.mp3, Kokoro jf_alpha, one extra Colab cell
   doing what claycomics_ja.py does). Kitsune's "I have eaten the cake yesterday!" (mute) is in neither pack.
+- First Kling moving panel (13 Dec): p8 "Three o'clock" now has a loop (motion: true) where the wall clock's hands spin
+  once and land back on three, so the reference time (three o'clock, between the eating and now) moves on screen. Made
+  on Renjith's free Kling account with Kling 2.5 Turbo, Keyframes, p8 as first and last frame (25 credits). The free
+  plan's two watermarks were covered with the still's own corners; encoded 960×536, 24 fps, crf 28 (47 KB).

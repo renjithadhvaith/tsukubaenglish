@@ -2073,6 +2073,7 @@ export const TRUTH_TIME: ClayComic = {
     },
     {
       id: "p8",
+      motion: true,
       title: "Three o'clock",
       alt: "The clay kitchen door. Mayor Kame on the left has just come in, holding his giant brass key and a small wrapped present, looking at the empty plate. Behind him, a clay wall clock with no numbers shows its hands at three. Usagi in the middle counts on her fingers. Professor Hoot on the right nods.",
       lines: [

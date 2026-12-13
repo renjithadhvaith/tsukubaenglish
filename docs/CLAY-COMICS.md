@@ -92,6 +92,10 @@ and only the panel on screen loads its clip. One size for light mode too (the cl
   panel's finished still as the start frame AND the end frame (a loop with no jump), 16:9, 4 s. The motion must teach the
   panel's point (an arrow of dots from Tsunagi's body for "to your left", a glow that stays on the photo's left), the
   camera stays still and nobody moves to a new place. No text. Prompts: `docs/prompts/WHICH-LEFT-FLOW.md`, part B.
+- Or make it in Kling (free account, Dec 13 2026): Video Generation → Keyframes, Kling 2.5 Turbo (25 credits for 5 s at
+  1080p; Kling 4.0 costs 50 and the free day has 66), the finished still as First frame AND Last frame. Free clips carry
+  two watermarks ("AI" top-left, "KlingAI" bottom-right): cover both corners with the same corners of the still (a PNG
+  patch with soft edges, overlaid in the encode), which works because Kling keeps the framing of the still.
 - Encode: H.264 MP4, 960×536, 24 fps, no audio, `-crf 28 -movflags +faststart` (the command is in part B); usually
   150–450 KB. `clayComics.test.ts` fails if a moving panel's clip is missing or over 600 KB. A clip that won't come out
   right: take `motion: true` off that panel and it stays a still.
