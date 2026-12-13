@@ -10,7 +10,7 @@ import { Pic } from '../components/ui';
 import { WordChip, WordCardViewer } from '../components/wordcard'; /* 🃏 word chips + the big word card (13 Nov 2026) */
 import { say } from '../lib/speech';
 import { dailyDoneToday, streakNow, isNewGame } from '../lib/rewards';
-import { GAME_META, TABS, useNeedsReady, loadNeeds } from '../games/meta';
+import { GAME_META, TABS, useNeedsReady, loadNeeds, IN_SONG_HUB } from '../games/meta';
 import type { Tab } from '../games/meta';
 import { fitsGrade, recommendActs, BEST } from '../games/actfit'; /* 🎯 Activities grade fit + ⭐ picks (8 Dec 2026) */
 import { sectionVisible, sectionTimer } from '../lib/sections';
@@ -303,7 +303,7 @@ export function UnitPage({ gid, uid }: { gid: string; uid: string }) {
       setSetIdx(n);
     }
   };
-  const games0 = GAME_META.filter(g => g.tab === tab && partbVisible(g.id, L, pv) && !((g.id === 'shop' || JHS_ONLY.has(g.id) || HIDE_IF_UNUSED.has(g.id)) && (!needsOK || g.need(pool, R.sents, all))));
+  const games0 = GAME_META.filter(g => g.tab === tab && !IN_SONG_HUB.has(g.id) && partbVisible(g.id, L, pv) && !((g.id === 'shop' || JHS_ONLY.has(g.id) || HIDE_IF_UNUSED.has(g.id)) && (!needsOK || g.need(pool, R.sents, all))));
   /* 🎯 Activities: only the ones that fit this grade (teacher: Show all), the unit's ⭐ picks first */
   const isActs = tab === 'Activities'; const grade = Number(R.G.grade) || 0;
   const picks = isActs ? recommendActs(grade, [...keyS, ...R.sents].join('\n'), R.sets.map((x: any) => x.name), BEST[gid + '/' + uid] || []) : [];

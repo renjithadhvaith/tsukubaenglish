@@ -34,6 +34,9 @@ const g3Units = (units: readonly string[], label: string) => () => {
     return null;
   }
 };
+/* 🎵 13 Dec 2026 (Renjith): the sung songs live inside the Song Hub, so they are not listed on their own in the Sounds tab.
+   Their entries stay here so direct links, trophies and the hub keep working. Add new songs here AND to HUB_SONGS (songhub.tsx). */
+export const IN_SONG_HUB = new Set(['schwa', 'bigbeat', 'tonguezoo', 'squeeze', 'seashe', 'riddimdrum', 'dubphonics', 'ygroove']);
 export const GAME_META: Meta[] = [
   { id: 'flash', name: 'Flashcards', emoji: '🃏', tab: 'Warm up', desc: 'Tap to flip, or let Beat mode run for a class drill.', modes: '📱📺', need: p => p.length ? null : 'No words.' },
   { id: 'beat', name: 'Beat Chant', emoji: '🥁', tab: 'Warm up', desc: 'Say each word on the beat. It gets faster!', modes: '📺📱', isNew: true, need: pics(4) },
