@@ -15,33 +15,25 @@ import { useSong, SongLoading, loadSong, useLyricDelay, KaraokeTools } from '../
 
 const BIG_C = '#e63946', SMALL_C = '#8d99ae';
 type Sec = { part: string; lines: string[] };
-/* must match the lyrics in scripts/colab/songs/bigbeat.json (without the [section] tags); CAPITALS = the big beat */
+/* v2 (Renjith: simpler echo lyrics, no "Japan", singer got lowercase lyrics so it doesn't spell B-I-G):
+   scripts/colab/songs/bigbeat2.json, take 1 (seed 7) chosen by Renjith. CAPITALS = the big beat (screen only).
+   Lines are what take 1 actually sings; line starts are pinned (AT). */
+const L = (part: string, lines: string[]): Sec => ({ part, lines });
 export const LYRICS: Sec[] = [
-  { part: 'Intro', lines: ['Yo! BIG beat! small beat!', 'STOMP the BIG words! whisper the small!', "Let's GO!"] },
-  { part: 'Verse 1', lines: ['I WANT to GO to the PARK!', 'I WANT to GO to the PARK!', 'BIG words LOUD, small words QUICK!', "STOMP, STOMP, that's the TRICK!"] },
-  { part: 'Chorus', lines: ['BIG beat! STOMP! small beat! shh!', 'ENGlish has a BOUNCY beat!', 'NOT ta-ta-ta-ta, ALL the SAME!', "BIG and small, THAT'S the GAME!"] },
-  { part: 'Same three stomps', lines: ['CATS! EAT! FISH!', 'The CATS eat the FISH!', 'The CATS will eat the FISH!', 'SAME three STOMPS! SWISH, SWISH, SWISH!'] },
-  { part: 'Call & response', lines: ['WHAT do you WANT?', 'I WANT PIZza!', 'WHERE are you FROM?', "I'm from jaPAN!", 'CAN you SWIM?', 'YES, I CAN!', 'STOP!'] },
-  { part: 'Chorus', lines: ['BIG beat! STOMP! small beat! shh!', 'ENGlish has a BOUNCY beat!', 'NOT ta-ta-ta-ta, ALL the SAME!', "BIG and small, THAT'S the GAME!"] },
-  { part: 'Outro', lines: ['BIG beat! small beat!', 'STOMP, STOMP, BOOM!'] },
+  L('Intro', ['BIG beat, SMALL beat...', 'CLAP, CLAP, CLAP, CLAP, BOOM!', 'BIG beat, SMALL beat...', 'CLAP, CLAP, STOMP!', "Let's GO!"]),
+  L('I like, I want 🔁', ['I LIKE DOGS!', 'I LIKE DOGS!', 'I LIKE CATS!', 'I LIKE CATS!', 'I WANT PIZza!', 'I WANT PIZza!', 'I WANT CAKE!', 'I WANT CAKE!']),
+  L('Chorus', ['BIG WORDS, STOMP!', 'STOMP, STOMP, STOMP!', 'SMALL WORDS, QUICK!', 'QUICK, QUICK!', 'BIG WORDS... STOMP on the WORDS!', 'QUICK, QUICK, QUICK!', 'on SMALL WORDS, QUICK, QUICK, QUICK!', 'STOMP the WORDS! QUICK, QUICK, QUICK!', 'STOMP on the BIG WORDS!', "THAT'S the TRICK!"]),
+  L('Hello 🔁', ['GOOD MORning!', 'GOOD MORning!', 'HOW are YOU?', 'HOW are YOU?', "I'm FINE, THANK you!", "I'm FINE, THANK you!", 'SEE you!', 'SEE you!', 'SEE you!']),
+  L('Same three stomps', ['STOMP, STOMP, STOMP!', 'DOGS RUN FAST!', 'STOMP, STOMP, STOMP!', 'the DOGS RUN FAST!', 'the DOGS can RUN FAST!', 'STOMP, STOMP, STOMP, STOMP!', 'STOMP, STOMP, STOMP!']),
+  L('Chorus', ['BIG WORDS, STOMP, STOMP, STOMP!', 'SMALL WORDS, QUICK, QUICK, QUICK!', 'STOMP on the BIG WORDS!', "THAT'S the TRICK!"]),
+  L('Outro', ['BIG beat, SMALL beat...', 'STOMP, STOMP, BOOM!']),
 ];
-/* what take 2 (seed 21, Renjith's pick) sings, with pinned line starts: two intros, the chorus three times.
-   The chorus opens with "BIG, BIG, BIG, BIG BEAT!" (Whisper heard "beep beep beep"; Renjith confirmed), later rounds end in "AHHH!" */
-const CH = ['BIG beat! STOMP! small beat! shh!', 'ENGlish has a BOUNCY beat!', 'NOT ta-ta-ta-ta, ALL the SAME!', "BIG and small, THAT'S the GAME!"];
-const SUNG_2: Sec[] = [
-  { part: 'Intro', lines: ['Yo! BIG, BIG, BIG beat! small beat!', 'STOMP the BIG words! whisper the small!', "Let's GO!", 'Yo! BIG beat! small beat!', 'STOMP the BIG words! whisper the small!'] },
-  LYRICS[1],
-  { part: 'Chorus', lines: ['BIG, BIG, BIG, BIG BEAT!', CH[1], CH[2], 'BIG, BIG, BIG, BIG BEAT!', 'BIG, BIG, BIG, BIG, BIG BEAT!', CH[1], CH[2], CH[3]] },
-  { part: 'Same three stomps', lines: ['CATS! EAT! FISH!', 'The CATS eat the FISH!', 'CATS! EAT! FISH!', 'SAME three STOMPS! SWISH, SWISH, SWISH!'] },
-  { part: 'Call & response', lines: ['WHAT do you WANT?', 'I WANT PIZza!', 'WHERE are you FROM?', "I'm from jaPAN!", 'CAN you SWIM?', 'YES, YES, I CAN!', 'STOP!'] },
-  { part: 'Chorus', lines: ['BIG beat! SMALL beat! AHHH!', CH[1], CH[2], CH[3]] },
-  { part: 'Chorus', lines: ['Hey! BIG beat! SMALL beat! AHHH!', CH[1], CH[2], CH[3]] },
-  LYRICS[6],
-];
-const AT_2 = [0, 5.4, 9.42, 14.28, 17.7, 20.16, 22.76, 25.6, 27.94, 31.02, 34.3, 36.12, 38.7, 41.18, 44.6, 46.48, 49.02,
-  51.48, 53.6, 55.58, 56.64, 61.52, 64.22, 66.88, 68.6, 71.26, 73.62, 75.36, 77.1, 80.46, 82.14, 84.7, 87.2, 91.0, 92.92, 95.5, 98.14, 100.44];
+const AT_1 = [0, 2.58, 5.04, 7.82, 9.9, 12.04, 13.7, 14.94, 16.24, 17.54, 18.86, 20.1, 21.44,
+  22.88, 24.62, 25.68, 27.14, 28.08, 31.52, 33.04, 35.9, 37.98, 40.56,
+  43.46, 44.42, 46.32, 47.2, 48.2, 49.42, 51.52, 53.76, 55.16,
+  59.36, 61.1, 64.24, 66.76, 69.4, 72.08, 74.96, 77.26, 79.84, 82.06, 84.2, 87.4, 90.78];
 export const SONGS: { id: string; name: string; src: string; words: string; sung: Sec[]; at?: number[] }[] = [
-  { id: '2', name: 'Song', src: '/bigbeat/song.mp3', words: '/bigbeat/song.json', sung: SUNG_2, at: AT_2 },
+  { id: 'v2-1', name: 'Song', src: '/bigbeat/song.mp3', words: '/bigbeat/song.json', sung: LYRICS, at: AT_1 },
 ];
 const linesOf = (sung: Sec[]) => sung.flatMap(sec => sec.lines.map(l => ({ l, part: sec.part })));
 
@@ -58,7 +50,7 @@ export function stressParts(w: string): { t: string; big: boolean }[] {
 }
 export function beatsOf(line: string): boolean[] { return line.split(' ').filter(Boolean).map(w => stressParts(w).some(p => p.big)); }
 
-const ALIAS: Record<string, string> = { beep: 'big', yeah: 'yo', inglisia: 'english', beats: 'beat', yes: 'yes' };
+const ALIAS: Record<string, string> = { stump: 'stomp', runs: 'run', dog: 'dogs', beep: 'big', yeah: 'yo', inglisia: 'english', beats: 'beat', yes: 'yes' };
 const norm = (w: string) => { const n = w.toLowerCase().replace(/[^a-z']/g, ''); return ALIAS[n] || n; };
 type Tok = { w: string; line: number; s: number };
 export function buildToks(words: { w: string; s: number }[] | null, sung: Sec[] = SONGS[0].sung, at?: number[]) {
@@ -90,8 +82,12 @@ export function buildToks(words: { w: string; s: number }[] | null, sung: Sec[] 
 export function actionOf(line: string): string | null {
   const l = line.toLowerCase();
   if (/^stop/.test(l)) return '🧊 FREEZE!';
-  if (/^cats! eat! fish/.test(l)) return '🦶 STOMP · STOMP · STOMP';
-  if (/cats/.test(l)) return '🦶 Still THREE stomps!';
+  if (/^dogs run fast/.test(l)) return '🐕 STOMP · STOMP · STOMP';
+  if (/the dogs/.test(l)) return '🐕 Still THREE stomps!';
+  if (/^i like|^i want/.test(l)) return '🔁 Say it back!';
+  if (/good morning|how are you|fine, thank|see you/.test(l)) return '👋 Say it back!';
+  if (/^clap/.test(l)) return '👏 Clap, clap!';
+  if (/quick/.test(l) && !/stomp/.test(l)) return '🤫 Quick and small!';
   if (/ta-ta-ta/.test(l)) return '🤖 No robot beat!';
   if (/whisper|small beat|shh/.test(l)) return '🦶 STOMP big · 🤫 shh small';
   if (/^what do you want|^where are|^can you/.test(l)) return '👂 Listen…';
