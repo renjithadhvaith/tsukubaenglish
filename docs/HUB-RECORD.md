@@ -2219,3 +2219,4 @@ Renjith: "It asks What time is it?, the sentence and the clock both show 6, ✔ 
   prefectures, Kanto Plain biggest plain, Tone River 2nd longest and Bando Taro, Kasumigaura 2nd biggest lake, Mt.
   Tsukuba 877 m, Magellan 1520). Flow: docs/prompts/KANTO-AREA-FLOW.md (four sets: classroom, Mt. Tsukuba, beach,
   river). Voice list 39 EN / 43 JA (READ: Kanto, area, ocean, River, Tone, Pacific, Mt., Mount, Lake, 2番目).
+- Squeeze It! fix (13 Dec, Renjith): the first chorus sings "Str-str-…-STREET!", not STRONG — on-screen lyric changed (CHORUS_1). Song unchanged.
