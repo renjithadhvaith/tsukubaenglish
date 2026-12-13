@@ -2327,3 +2327,6 @@ Renjith: "It asks What time is it?, the sentence and the clock both show 6, ✔ 
   plan's two watermarks were covered with the still's own corners; encoded 960×536, 24 fps, crf 28 (47 KB).
 - p8 back to a still (13 Dec, Renjith: the Kling clip was "not great"): motion removed and p8.mp4 deleted. The Kling
   recipe stays in docs/CLAY-COMICS.md for reference.
+
+## 2026-12-13 · 🎵 Song Hub (Sounds tab, every grade)
+- New `songhub` (src/arcade/games/songhub.tsx): all seven sung songs as big colourful cards (emoji, title, sound chips, style, one-line tip) — Big Beat, Tongue Zoo, Squeeze It!, See or She?, Riddim Drum, Dub Phonics, Y Groove. One tap opens the song's own game inside the hub (karaoke, lab, games), "← All songs" returns and pauses the audio; 🎲 Surprise me! picks one; the last song played gets a gold "▶ last time" badge (localStorage 'songhub-last'). 2 cards per row on phones. Add new songs to HUB_SONGS.
