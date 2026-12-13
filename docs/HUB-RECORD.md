@@ -2362,3 +2362,5 @@ Renjith: "It asks What time is it?, the sentence and the clock both show 6, ✔ 
   underlined, the tense, and the Japanese; 🔊 plays it. The reader's ← → and swipes no longer reach the slider. Panel 7:
   Gama-chan now points at the TV with a pointer stick (Flow edit), and the panel is a moving panel: a 4 s Flow loop
   (12 credits) where the replay plays on the TV and Gama-chan taps it (p7.mp4, 86 KB).
+- Voices for card page 5 (14 Dec): 15 EN (claycomics-c38f044f.mp3) + 15 JA (claycomics-ja-f8534f10.mp3): the page's
+  three lines and the twelve slider sentences.
