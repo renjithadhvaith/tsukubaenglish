@@ -2275,3 +2275,8 @@ Renjith: "It asks What time is it?, the sentence and the clock both show 6, ✔ 
   p8 edit had wiped the middle of the medallion. Bubbles placed from the pictures and checked at 390×760, 768×1024,
   1024×768 and 1440×900 (p6: the thought bubble sits between the two speakers so it never meets Tsunagi's speech
   bubble on phones; p10: the tip caption runs full width across the top so it never covers Usagi's bubble).
+- Voices (13 Dec): 43 EN (claycomics-a1825be9.mp3, Kokoro af_heart, Learning_Hub_Voices opened fresh from GitHub in
+  Colab Pro on renbol2025, step 6 LINES_URL = raw claycomics.tsv, Drive "No thanks") + 45 JA (claycomics-ja-4bcd575b.mp3,
+  Kokoro jf_alpha). The JA lines were made in the same Colab session with two extra cells that do what
+  scripts/voice-onnx/claycomics_ja.py does (pip kokoro-onnx misaki[ja], unidic download, model-files-v1.0): unidic's
+  download host is blocked in Claude's sandbox. "Take that box here" (mute) is not in either pack.
