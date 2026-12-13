@@ -22,6 +22,7 @@ import { DubPhonics } from './dubphonics';
 import { RiddimDrum } from './riddimdrum';
 import { SeaShe } from './seashe';
 import { Squeeze } from './squeeze';
+import { TongueZoo } from './tonguezoo';
 
 export const TOOL_LINKS = {
   garden: { name: 'The Sound Garden', emoji: '🌸', url: 'https://renjithadhvaith.github.io/the-sound-garden/', desc: 'A talking vowel chart, Tongue Studio, Breezy’s voice tunnel, the Rooms (why size changes the note) and Kuu’s cave games.' },
@@ -1232,5 +1233,5 @@ export function soundNeed(id: string, pool: Item[]): string | null {
   return null;
 }
 export const SOUND_GAMES: Record<string, (p: { ctx: GameCtx }) => any> = {
-  vgarden: VowelGarden, pairs: ShipSheep, mouth: MouthDetective, stress: StressHop, beats: ClapBeats, mochi: MochiMap, tongue: TongueShapes, air: PopHissHum, ninja: SoundNinja, puff: PuffBalloons, bottles: BottleBand, ghost: GhostVowels, robot: RobotReal, shift: StressShift, heartbeat: BeatCatcher, onsetrime: OnsetRime, soundlab: SoundLab, ygroove: YGroove, dubphonics: DubPhonics, riddimdrum: RiddimDrum, seashe: SeaShe, squeeze: Squeeze,
+  vgarden: VowelGarden, pairs: ShipSheep, mouth: MouthDetective, stress: StressHop, beats: ClapBeats, mochi: MochiMap, tongue: TongueShapes, air: PopHissHum, ninja: SoundNinja, puff: PuffBalloons, bottles: BottleBand, ghost: GhostVowels, robot: RobotReal, shift: StressShift, heartbeat: BeatCatcher, onsetrime: OnsetRime, soundlab: SoundLab, ygroove: YGroove, dubphonics: DubPhonics, riddimdrum: RiddimDrum, seashe: SeaShe, squeeze: Squeeze, tonguezoo: TongueZoo,
 };

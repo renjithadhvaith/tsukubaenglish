@@ -2220,3 +2220,9 @@ Renjith: "It asks What time is it?, the sentence and the clock both show 6, ✔ 
   Tsukuba 877 m, Magellan 1520). Flow: docs/prompts/KANTO-AREA-FLOW.md (four sets: classroom, Mt. Tsukuba, beach,
   river). Voice list 39 EN / 43 JA (READ: Kanto, area, ocean, River, Tone, Pacific, Mt., Mount, Lake, 2番目).
 - Squeeze It! fix (13 Dec, Renjith): the first chorus sings "Str-str-…-STREET!", not STRONG — on-screen lyric changed (CHORUS_1). Song unchanged.
+
+## 2026-12-13 · 🦁 Tongue Zoo (Sounds tab, every grade)
+- New game `tonguezoo` (src/arcade/games/tonguezoo.tsx) from Renjith's tongue-target chart (R, L, CH, S, SH): one animal per tongue spot — 🐰 Rabbit R "Curl it back — don't touch!", 🦁 Lion L "Tip up — touch the top!", 🐆 Cheetah CH "Tap and push!", 🦭 Seal S "Smile wide!", 🦈 Shark SH "Round lips!". Every sound has a SIDE view (target dot + tip like "curl up — no touch", "touch here", "press, then pop") and a FRONT view of the lips (Renjith: the front-lips view in See or She? was really helpful); the karaoke holds the line's own animal between sound words.
+- Lyrics by Claude (style brief "Drake & Rihanna collab": the AI can't copy real singers, so a smooth male rap-singer + female R&B duet over chill dancehall-pop, 96 bpm, F minor). Switch bridge drills right/light, sea/she, chip/ship, chair/share; rude near-pairs avoided.
+- 2 Zoo Lab: five mouths + R vs L, S vs SH, CH vs SH side by side. 3 Games: Which animal? (hear right/light, rock/lock, sea/she, sip/ship, chip/ship, chair/share, chop/shop… pick between the two animals) and Tongue Detective (see side + front view, pick one of 5 animals).
+- Song: scripts/colab/songs/tonguezoo.json, take 1 (seed 7) chosen by Renjith → public/tonguezoo/song.mp3/json; the hook comes 4 times and the cheetah sings "ch-ch"; pinned line starts AT_1 (38 lines).
