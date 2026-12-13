@@ -12,8 +12,10 @@ import { Squeeze } from './squeeze';
 import { TongueZoo } from './tonguezoo';
 import { BigBeat } from './bigbeat';
 import { Schwa } from './schwa';
+import { Mountain } from './mountain';
 
 export const HUB_SONGS: { id: string; title: string; emoji: string; sounds: string[]; vibe: string; tip: string; c1: string; c2: string; Comp: any }[] = [
+  { id: 'mountain', title: 'Ma-Ma-Mountain!', emoji: '⛰️', sounds: ['MOUN-tn', 'VEJ-tuh-bl'], vibe: 'Summer funk · clap!', tip: '⛰️ make a mountain · 👏 clap the beats', c1: '#f77f00', c2: '#118ab2', Comp: Mountain },
   { id: 'schwa', title: 'Schwa Sneak Attack!', emoji: '🍌', sounds: ['uh', 'buh-NA-nuh'], vibe: 'Dance party · jump!', tip: 'Shh… crouch · SCHWA! jump', c1: '#ff006e', c2: '#3a0ca3', Comp: Schwa },
   { id: 'bigbeat', title: 'Big Beat, Small Beat', emoji: '🥁', sounds: ['BIG words', 'small words'], vibe: 'Hip-hop · echo', tip: 'Stomp the BIG words!', c1: '#e63946', c2: '#7b2cbf', Comp: BigBeat },
   { id: 'tonguezoo', title: 'Tongue Zoo', emoji: '🦁', sounds: ['R', 'L', 'CH', 'S', 'SH'], vibe: 'Dancehall-pop duet', tip: '5 animals, 5 tongue spots', c1: '#ff7a59', c2: '#8e5cd9', Comp: TongueZoo },

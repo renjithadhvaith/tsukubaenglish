@@ -36,7 +36,7 @@ const g3Units = (units: readonly string[], label: string) => () => {
 };
 /* 🎵 13 Dec 2026 (Renjith): the sung songs live inside the Song Hub, so they are not listed on their own in the Sounds tab.
    Their entries stay here so direct links, trophies and the hub keep working. Add new songs here AND to HUB_SONGS (songhub.tsx). */
-export const IN_SONG_HUB = new Set(['schwa', 'bigbeat', 'tonguezoo', 'squeeze', 'seashe', 'riddimdrum', 'dubphonics', 'ygroove']);
+export const IN_SONG_HUB = new Set(['mountain', 'schwa', 'bigbeat', 'tonguezoo', 'squeeze', 'seashe', 'riddimdrum', 'dubphonics', 'ygroove']);
 export const GAME_META: Meta[] = [
   { id: 'flash', name: 'Flashcards', emoji: '🃏', tab: 'Warm up', desc: 'Tap to flip, or let Beat mode run for a class drill.', modes: '📱📺', need: p => p.length ? null : 'No words.' },
   { id: 'beat', name: 'Beat Chant', emoji: '🥁', tab: 'Warm up', desc: 'Say each word on the beat. It gets faster!', modes: '📺📱', isNew: true, need: pics(4) },
@@ -125,6 +125,7 @@ export const GAME_META: Meta[] = [
   { id: 'ninja', name: 'Sound Ninja', emoji: '🥷', tab: 'Sounds', desc: 'Throw the shuriken for a hiss, the hammer for a buzz, before the oni gets you!', modes: '📱📺', isNew: true, need: () => null },
   { id: 'puff', name: 'Puff Balloons', emoji: '🎈', tab: 'Sounds', desc: 'Pop only the balloons that start with a puff of air: p, t, k.', modes: '📱📺', isNew: true, need: () => null },
   { id: 'songhub', name: 'Song Hub', emoji: '🎵', tab: 'Sounds', desc: 'All our sing-along songs on one page: Big Beat, Tongue Zoo, Squeeze It!, See or She?, Riddim Drum, Dub Phonics and Y Groove. One tap opens a song (karaoke, lab and games); 🎲 Surprise me! picks one.', modes: '📺📱', isNew: true, need: () => null },
+  { id: 'mountain', name: 'Ma-Ma-Mountain!', emoji: '⛰️', tab: 'Sounds', desc: 'Summer funk party song for hard words (Grade 5–6): mountain, vegetable, chocolate, strawberry, Wednesday, February, library, restaurant, world, girl. Stutter it, then clap the real beats — マウンテン has 5 sounds, mountain has 👏👏. Then the Word Gym, Clap Count, Katakana Trap and Speed Twister.', modes: '📺📱', isNew: true, need: () => null },
   { id: 'schwa', name: 'Schwa Sneak Attack!', emoji: '🍌', tab: 'Sounds', desc: 'The most fun dance song: the lazy “uh” sneaks into words! buh-NA-nuh, not バ・ナ・ナ. Crouch on “shh…”, JUMP on “UH!”, flop on the lazy uh. Then the Schwa Spotter, Find the Sneaky Schwa and Lazy Small Words (uh cup uh tea).', modes: '📺📱', isNew: true, need: () => null },
   { id: 'bigbeat', name: 'Big Beat, Small Beat', emoji: '🥁', tab: 'Sounds', desc: 'A groovy kids hip-hop song about the English beat: STOMP on the BIG words, whisper the small ones — not ta-ta-ta-ta like katakana! Then the Beat Machine (the CATS eat the FISH = still three stomps), Find the BIG words, and Where’s the BIG beat? (PIZza, baNAna, jaPAN).', modes: '📺📱', isNew: true, need: () => null },
   { id: 'tonguezoo', name: 'Tongue Zoo', emoji: '🦁', tab: 'Sounds', desc: 'A dancehall-pop duet with five animals for five tongue spots: 🐰 Rabbit R (curl it back), 🦁 Lion L (tip up, touch), 🐆 Cheetah CH (tap and push), 🦭 Seal S (smile), 🦈 Shark SH (round lips). Side-view tongue + front-view lips, then the Zoo Lab, Which animal? (right/light, sea/she, chip/ship) and Tongue Detective.', modes: '📺📱', isNew: true, need: () => null },
