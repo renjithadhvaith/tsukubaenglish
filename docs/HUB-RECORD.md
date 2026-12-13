@@ -2347,3 +2347,9 @@ Renjith: "It asks What time is it?, the sentence and the clock both show 6, ✔ 
   recorded. Card page 4 "Time words pick the tense": Renjith's A / B / C table (finished past → past; connected to now →
   present perfect, plus for / since; open or closed → it depends: this week, today, this morning), with notes on
   recently / just with the past. New TIMEWORD test rule.
+- Voices for the panel 7 / card page 4 update (14 Dec): 10 EN (claycomics-e7c98780.mp3) + 10 JA (claycomics-ja-78af0af8.mp3).
+  Note: Japanese voice keys are by position (ja <comic> p7 0…), and the Voice list repair bot merges every old version
+  of index.json (newest wins), so deleting a stale key does not stick: re-record the changed line instead, and the new
+  pack wins. Video test (14 Dec): one 8 s Flow clip ("Omni 1.2 Flash", 720p, 24 credits) from the new p7 as start
+  frame: the camera pushes into the little TV until the sepia replay of Kitsune eating the cake fills the screen.
+  Clean result, characters on-model. Not in the app yet.
