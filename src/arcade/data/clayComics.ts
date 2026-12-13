@@ -1405,7 +1405,7 @@ export const WHICH_LEFT: ClayComic = {
     {
       id: "p6",
       title: "The photo's left",
-      alt: "Usagi on the left holds up a big framed clay photo: a panda on the left of the photo and a koala on the right. Kitsune in the middle turns around. Professor Hoot on the right raises one wing.",
+      alt: "Usagi on the left holds up a big framed clay photo: a panda on the left of the photo and Usagi on the right. Kitsune in the middle looks toward the photo. Professor Hoot on the right raises one wing.",
       motion: true,
       lines: [
         { who: "usagi", en: "In my photo, the panda is on the left.", ja: "わたしの 写真では、パンダは 左に いるよ。", x: 2, y: 29, w: 28, tail: "b", anchor: "b", tx: 30, voice: n },
@@ -1441,9 +1441,9 @@ export const WHICH_LEFT: ClayComic = {
       alt: "Seen from behind, a small round clay bus drives away along the left side of a country road with trees. Mayor Kame drives. Tsunagi and Usagi lean out of the side windows and smile back at us.",
       motion: true,
       lines: [
-        { who: "tsunagi", en: "Our bus is on the left side of the road.", ja: "わたしたちの バスは 道の 左がわを 走ってる。", x: 6, y: 29, w: 29, tail: "b", anchor: "b", tx: 88, voice: n },
-        { who: "kame", en: "Ho ho! In Japan, cars drive on the left.", ja: "ほっほっ！ 日本では、車は 左を 走るんじゃ。", x: 37, y: 29, w: 28, tail: "b", anchor: "b", tx: 60, voice: n },
-        { who: "usagi", en: "In America, cars drive on the right!", ja: "アメリカでは、車は 右を 走るよ！", x: 67, y: 29, w: 29, tail: "b", anchor: "b", tx: 15, voice: n },
+        { who: "tsunagi", en: "Our bus is on the left side of the road.", ja: "わたしたちの バスは 道の 左がわを 走ってる。", x: 2, y: 29, w: 29, tail: "b", anchor: "b", tx: 80, voice: n },
+        { who: "kame", en: "Ho ho! In Japan, cars drive on the left.", ja: "ほっほっ！ 日本では、車は 左を 走るんじゃ。", x: 32, y: 29, w: 24, tail: "b", anchor: "b", tx: 42, voice: n },
+        { who: "usagi", en: "In America, cars drive on the right!", ja: "アメリカでは、車は 右を 走るよ！", x: 57, y: 29, w: 30, tail: "b", anchor: "b", tx: 10, voice: n },
       ],
     },
     {
