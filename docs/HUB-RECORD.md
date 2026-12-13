@@ -2325,3 +2325,5 @@ Renjith: "It asks What time is it?, the sentence and the clock both show 6, ✔ 
   once and land back on three, so the reference time (three o'clock, between the eating and now) moves on screen. Made
   on Renjith's free Kling account with Kling 2.5 Turbo, Keyframes, p8 as first and last frame (25 credits). The free
   plan's two watermarks were covered with the still's own corners; encoded 960×536, 24 fps, crf 28 (47 KB).
+- p8 back to a still (13 Dec, Renjith: the Kling clip was "not great"): motion removed and p8.mp4 deleted. The Kling
+  recipe stays in docs/CLAY-COMICS.md for reference.
