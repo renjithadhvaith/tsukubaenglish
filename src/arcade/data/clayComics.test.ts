@@ -36,6 +36,13 @@ const BRING = /\b(bring|brings|bringing|brought)\b/i,
    has a hyphen. A hyphen only comes before the noun; no part of a hyphenated word ends in s ("five-year-old", never
    "five-years-old") or in -ly. A × row before the noun has one describing word, or an -ly word and one more. */
 const COMPOUND = { before: "before the noun?", hyphen: "hyphens?" };
+/* "Who Ate the Cake?" camera table: "camera: now" is ○ exactly when the sentence has have / has (present perfect),
+   "camera: then" exactly when it doesn't. A then row never has now / just / yet; a now row never has yesterday / ago /
+   last / o'clock. */
+const VIEW = { then: "camera: then", now: "camera: now" };
+const PERFECT = /\b(have|has)\b/i;
+const NOW_WORDS = /\b(now|just|yet)\b/i;
+const THEN_WORDS = /\b(yesterday|ago|last)\b|o'clock/i;
 const LINKING = /\b(is|are|was|were)\b/i;
 const HYPHENED = /\b[a-z]+(?:-[a-z]+)+\b/gi;
 /* a moving panel's loop must stay small for school tablets (docs/CLAY-COMICS.md "Moving panels") */
@@ -136,6 +143,21 @@ describe("📖 clay comics", () => {
               expect(BRING.test(r[0]!) !== TAKE.test(r[0]!), `${at}: one of bring / take`).toBe(true);
               expect(r[toward] === "○", `${at}: a bring sentence?`).toBe(BRING.test(r[0]!));
               expect(r[away] === "○", `${at}: a take sentence?`).toBe(TAKE.test(r[0]!));
+            }
+            continue;
+          }
+          if (col(VIEW.then) > 0 || col(VIEW.now) > 0) {
+            const [then, now] = [col(VIEW.then), col(VIEW.now)];
+            expect(Math.min(then, now), `${pg.point}: needs the columns ${Object.values(VIEW).join(", ")}`).toBeGreaterThan(0);
+            for (const h of t.head) expect(h.en.trim() && h.ja.trim()).toBeTruthy();
+            for (const r of t.rows) {
+              const s = r[0]!;
+              const at = `${pg.point} "${s}"`;
+              expect(r.length, at).toBe(t.head.length);
+              expect([r[then], r[now]].sort(), at).toEqual(["○", "×"].sort());
+              expect(r[now] === "○", `${at}: have / has puts the camera now`).toBe(PERFECT.test(s));
+              if (r[now] === "○") expect(s, `${at}: no then-words with the present perfect`).not.toMatch(THEN_WORDS);
+              else expect(s, `${at}: no now-words with the camera back then`).not.toMatch(NOW_WORDS);
             }
             continue;
           }
@@ -445,6 +467,45 @@ describe("📖 clay comics", () => {
       expect(en).toContain(s);
     const cardEn = pages.flatMap((pg) => pg.en).join(" ");
     for (const s of ["year, not years", "years has an s", "a red car, the car is red", "a highly anticipated event", "small-animal doctor", "bite-sized", "You can't hear a hyphen", "what a word is", "what a word does", "The plan is long-term", "gosai no inu"])
+      expect(cardEn).toContain(s);
+    expect(pages.filter((pg) => pg.table?.rowHead).length).toBe(1);
+    for (const t of [...pages.flatMap((pg) => pg.en), ...lines.map((l) => l.en)]) expect(t).not.toMatch(/[぀-ヿ一-鿿]/);
+    expect(c.panels.map((p) => p.id)).toEqual(["p1", "p2", "p3", "p4", "p5", "p6", "p7", "p8", "p9", "p10"]);
+  });
+
+  it("Who Ate the Cake?: Grade 9, I ate it yesterday / I have eaten it, and the wrong confession is never read aloud", () => {
+    const c = clayComic("truth-time")!;
+    expect(c.grade).toBe("g9");
+    const lines = c.panels.flatMap((p) => p.lines);
+    /* Kitsune's "I have eaten the cake yesterday!" (p2) is wrong on purpose: the only sentence with have / has + a past
+       participle and a then-word. */
+    const WRONG = /\b(have|has) [a-z]+(en|ed) (the|it)\b[^.!?]*\b(yesterday|ago|last)\b/i;
+    expect(lines.filter((l) => WRONG.test(l.en)).length).toBe(1);
+    for (const l of lines) expect(!!l.mute, l.en).toBe(WRONG.test(l.en));
+    for (const l of lines) expect(l.ja).not.toMatch(/have eaten[^。！？]*yesterday[^ を]/i);
+    const pages = [c.intro!, ...(c.intro!.more ?? [])];
+    /* the card names the wrong sentence once, as a mention ("That is why I have eaten it yesterday sounds wrong") */
+    expect(pages.flatMap((pg) => pg.en).filter((t) => WRONG.test(t))).toEqual([expect.stringContaining("sounds wrong")]);
+    const en = lines.filter((l) => !l.mute).map((l) => l.en).join(" ");
+    for (const s of [
+      "have eaten and yesterday together?",
+      "Every sentence has a speaking time.",
+      "And an event time.",
+      "your viewpoint.",
+      "I ate the cake yesterday. The camera goes back to the eating.",
+      "So yesterday goes with ate!",
+      "I have eaten the cake. The camera stays now and looks back.",
+      "So have eaten goes with now and just.",
+      "One camera can't stand in two places!",
+      "So: I ate it yesterday. Or: I have eaten it.",
+      "Kitsune had eaten the cake!",
+      "The eating, then three o'clock, then now.",
+      "Have you made a new one yet?",
+      "I have just made a new one!",
+    ])
+      expect(en).toContain(s);
+    const cardEn = pages.flatMap((pg) => pg.en).join(" ");
+    for (const s of ["speaking time", "event time", "viewpoint", "Reichenbach", "R is the viewpoint", "E and R are together, before S", "R is with S", "E, then R, then S", "Hanako was a third-grade student is true", "Hanako was a fifth-grade student is false", "will be a fifth-grade student is true now", "kinou tabeta and mou tabeta", "another world"])
       expect(cardEn).toContain(s);
     expect(pages.filter((pg) => pg.table?.rowHead).length).toBe(1);
     for (const t of [...pages.flatMap((pg) => pg.en), ...lines.map((l) => l.en)]) expect(t).not.toMatch(/[぀-ヿ一-鿿]/);

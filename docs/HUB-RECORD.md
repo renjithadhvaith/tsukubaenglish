@@ -2301,3 +2301,20 @@ Renjith: "It asks What time is it?, the sentence and the clock both show 6, ✔ 
 - Voices (13 Dec): 42 EN (claycomics-3a95ba93.mp3, Kokoro af_heart, Learning_Hub_Voices opened fresh from GitHub in
   Colab Pro, LINES_URL = raw claycomics.tsv) + 44 JA (claycomics-ja-e3b15251.mp3, Kokoro jf_alpha, one extra Colab cell
   doing what claycomics_ja.py does). Kitsune's "a five-years-old dog" (mute) is in neither pack.
+
+## Dec 13 2026 — 📖 Clay comic 10: "Who Ate the Cake?" (Grade 9 · How do you choose your clothes?)
+- Tense as "truth at a time", simplified for G9: every sentence has a speaking time, an event time and a viewpoint
+  (Reichenbach's S, E, R), and the viewpoint is a camera. Simple past = the camera goes back to the event (yesterday,
+  ago); present perfect = the camera stays now and looks back (now, just, yet); past perfect = E, then R (three
+  o'clock), then S. From Renjith's "Semantic Perspective, Sense-1" doc ("Tense (Truth at a Time)", "More on Tense",
+  "Reference Times", modals as possible worlds). No ready-made package: Claude wrote the script. Grade check: G9 "How do
+  you choose your clothes?" teaches the present perfect with just / yet / for (Kitsune's "I have just made a new one",
+  Kame's "Have you made a new one yet?"). Story: Kitsune eats Mayor Kame's birthday cake and confesses "I have eaten
+  the cake yesterday!" (p2, mute); Tsunagi tries to stand on two chairs at once ("one camera can't stand in two
+  places"); Kitsune bakes a leaning new cake. Card: 3 pages (the camera + a camera table checked by the new VIEW rule;
+  S/E/R; Hanako "truth at a time", Japanese ta for both, might / could = another world). Voice list 45 EN / 46 JA;
+  new kana readings for ate / have eaten / yesterday / now / just at the front of READ.
+- All-clay look, one set (Usagi's kitchen). Made by Claude in Flow (renbol2025, "Dec 10 - 20:39", Nano Banana 2.1) from
+  docs/prompts/TRUTH-TIME-FLOW.md, every panel with the cast sheet, Tsunagi-L-nose, Tsunagi-badge and the fixed p1 as
+  ingredients. Fixes: p1 and p3 had a plain cream disc instead of the badge (Renjith spotted p1); both edited with the
+  badge picture. All noses came out as the short L. Bubbles checked at 390×760, 768×1024, 1024×768, 1440×900.

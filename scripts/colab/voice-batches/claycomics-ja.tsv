@@ -1,1 +1,47 @@
 key	pack	text	speech
+ja truth time intro 0	claycomics-ja	どの文にも「話す時」があります：いま、その文を言っている時です。	どの 文にも、話す 時 が あります。いま、その 文を 言っている 時 です。
+ja truth time intro 1	claycomics-ja	「出来事の時」もあります：そのことが 起きた時です。	出来事の 時 も あります。その ことが 起きた 時 です。
+ja truth time intro 2	claycomics-ja	そして「視点」があります：どの時に 立って 見ているか。カメラだと 思いましょう。	そして、視点 が あります。どの 時に 立って 見ているか。カメラ だと 思いましょう。
+ja truth time intro 3	claycomics-ja	過去形：カメラは 出来事の時まで もどります。だから yesterday、ago、last week と いっしょに使います：I ate the cake yesterday.（きのう ケーキを 食べた。）	過去形。カメラは 出来事の 時まで もどります。だから、イエスタデイ、アゴー、ラスト ウィーク と いっしょに 使います。アイ エイト ザ ケーキ イエスタデイ。きのう ケーキを 食べた。
+ja truth time intro 4	claycomics-ja	現在完了：カメラは いまに いて、ふり返ります。だから now、just、yet と いっしょに使います：I have eaten the cake.（ケーキを 食べてしまった［いま、もうない］。）	現在完了。カメラは いまに いて、ふり返ります。だから、ナウ、ジャスト、イェット と いっしょに 使います。アイ ハブ イートゥン ザ ケーキ。ケーキを 食べて しまった。いま、もう ない。
+ja truth time intro1 0	claycomics-ja	1947年、ハンス・ライヘンバッハという 学者が、3つの時に 文字を つけました：S は 話す時、E は 出来事の時、R は 基準時。R が 視点、つまり カメラです。	1947年、ハンス ライヘンバッハ という 学者が、3つの 時に 文字を つけました。エス は 話す 時。イー は 出来事の 時。アール は 基準時。アール が 視点、つまり カメラ です。
+ja truth time intro1 1	claycomics-ja	過去形：E と R が いっしょで、S より前。I ate it yesterday. カメラは 食べている時に あります。	過去形。イー と アール が いっしょで、エス より 前。アイ エイト イット イエスタデイ。カメラは 食べている 時に あります。
+ja truth time intro1 2	claycomics-ja	現在完了：E は S より前。でも R は S と いっしょ。I have eaten it. カメラは いまに あって、いま お皿が からっぽ。	現在完了。イー は エス より 前。でも、アール は エス と いっしょ。アイ ハブ イートゥン イット。カメラは いまに あって、いま お皿が からっぽ。
+ja truth time intro1 3	claycomics-ja	過去完了：3つとも ちがう時。E、次に R、次に S。She had eaten it by three o'clock. 食べた → 3時 → いま。	過去完了。3つとも ちがう 時。イー、次に アール、次に エス。シー ハッド イートゥン イット バイ スリー オクロック。食べた、3時、いま。
+ja truth time intro1 4	claycomics-ja	だから「have eaten ＋ yesterday」は へんに 聞こえます。have は カメラを いまに 置き、yesterday は あの時に 置きます。カメラは 1台。2か所には いられません！	だから、ハブ イートゥン と イエスタデイ を いっしょに 使うと、へんに 聞こえます。ハブ は カメラを いまに 置き、イエスタデイ は あの 時に 置きます。カメラは 1台。2か所には いられません！
+ja truth time intro2 0	claycomics-ja	文は、ある時には 正しくて、別の時には まちがい、ということが あります。花子は いま 4年生。Hanako is a fourth-grade student. は いま 正しい。	文は、ある 時には 正しくて、別の 時には まちがい、という ことが あります。花子は いま 4年生。ハナコ イズ ア フォース グレード スチューデント は、いま 正しい。
+ja truth time intro2 1	claycomics-ja	去年は Hanako is a third-grade student. が 正しかった。だから 今日、Hanako was a third-grade student. は 正しい。	去年は、ハナコ イズ ア サード グレード スチューデント が 正しかった。だから 今日、ハナコ ワズ ア サード グレード スチューデント は 正しい。
+ja truth time intro2 2	claycomics-ja	花子は 5年生だったことが 一度もない。だから Hanako was a fifth-grade student. は まちがい。	花子は 5年生 だった ことが 一度も ない。だから、ハナコ ワズ ア フィフス グレード スチューデント は まちがい。
+ja truth time intro2 3	claycomics-ja	来年、花子は 5年生に なる。だから Hanako will be a fifth-grade student. も いま 正しい。	来年、花子は 5年生に なる。だから、ハナコ ウィル ビー ア フィフス グレード スチューデント も、いま 正しい。
+ja truth time intro2 4	claycomics-ja	日本語では「た」が 両方の 仕事を します：「きのう 食べた」と「もう 食べた」。英語は 2つの形を 使います：I ate it yesterday. と I have already eaten it.	日本語では、た が 両方の 仕事を します。きのう 食べた と、もう 食べた。英語は 2つの 形を 使います。アイ エイト イット イエスタデイ と、アイ ハブ オールレディ イートゥン イット。
+ja truth time intro2 5	claycomics-ja	might や could も カメラを 動かします。でも 別の「時」ではなく、別の「世界」へ：Hanako might be a singer someday!（花子は いつか 歌手に なるかも！）	マイト や クッド も、カメラを 動かします。でも、別の 時 ではなく、別の 世界へ。ハナコ マイト ビー ア シンガー サムデイ。花子は いつか 歌手に なるかも！
+ja truth time p1 0	claycomics-ja	カメ町長の たんじょう日ケーキ！ けさ ここに 置いたのに。	カメ町長の たんじょう日ケーキ！ けさ ここに 置いたのに。
+ja truth time p1 1	claycomics-ja	いま どこに あるの？	いま どこに あるの？
+ja truth time p1 2	claycomics-ja	えっと… 知らない！	えっと… 知らない！
+ja truth time p2 0	claycomics-ja	キツネ、鼻に クリームが ついてるよ。	キツネ、鼻に クリームが ついてるよ。
+ja truth time p2 1	claycomics-ja	わかった、わかった！ わたしが ケーキを 食べたの！	わかった、わかった！ わたしが ケーキを 食べたの！
+ja truth time p2 2	claycomics-ja	うーん… have eaten と yesterday を いっしょに？ なんだか へん。	うーん… ハブ イートゥン と イエスタデイ を いっしょに？ なんだか へん。
+ja truth time p3 0	claycomics-ja	ホッホー！ どの文にも「話す時」が ある。いま、それを 言っている時じゃ。	ホッホー！ どの文にも「話す時」が ある。いま、それを 言っている時じゃ。
+ja truth time p3 1	claycomics-ja	いま。わかった！	いま。わかった！
+ja truth time p3 2	claycomics-ja	それと「出来事の時」。きみが ケーキを 食べた時さ。	それと「出来事の時」。きみが ケーキを 食べた時さ。
+ja truth time p4 0	claycomics-ja	そして3つめ：「視点」。どの時に 立って 見るか。カメラだと 思いなさい！	そしてみっつめ：「視点」。どの時に 立って 見るか。カメラだと 思いなさい！
+ja truth time p4 1	claycomics-ja	カメラは どこに 立つの？	カメラは どこに 立つの？
+ja truth time p4 2	claycomics-ja	カメラ、大すき！	カメラ、大すき！
+ja truth time p5 0	claycomics-ja	I ate the cake yesterday.（きのう 食べた。）カメラは 食べている時まで もどるんだ。	アイ エイト ザ ケーキ イエスタデイ.（きのう 食べた。）カメラは 食べている時まで もどるんだ。
+ja truth time p5 1	claycomics-ja	おいしい！ だから yesterday は ate と いっしょ！	おいしい！ だから イエスタデイ は エイト と いっしょ！
+ja truth time p5 2	claycomics-ja	カメラは あの時に いるんだ。	カメラは あの時に いるんだ。
+ja truth time p6 0	claycomics-ja	I have eaten the cake. カメラは いまに いて、ふり返るのじゃ。	アイ ハブ イートゥン ザ ケーキ. カメラは いまに いて、ふり返るのじゃ。
+ja truth time p6 1	claycomics-ja	そして いま、お皿は からっぽ！	そして いま、お皿は からっぽ！
+ja truth time p6 2	claycomics-ja	だから have eaten は now や just と いっしょなんだ。	だから ハブ イートゥン は ナウ や ジャスト と いっしょなんだ。
+ja truth time p7 0	claycomics-ja	have は カメラを いまに 置く。yesterday は あの時に 置く。	ハブ は カメラを いまに 置く。イエスタデイ は あの時に 置く。
+ja truth time p7 1	claycomics-ja	わわっ！ カメラ1台で 2か所には 立てない！	わわっ！ カメラ1台で 2か所には 立てない！
+ja truth time p7 2	claycomics-ja	つまり：I ate it yesterday.（きのう 食べた）か、I have eaten it.（食べてしまった）。	つまり：アイ エイト イット イエスタデイ.（きのう 食べた）か、アイ ハブ イートゥン イット.（食べてしまった）。
+ja truth time p8 0	claycomics-ja	わしは 3時に 来た。でも キツネが もう ケーキを 食べてしまっていた！	わしは 3時に 来た。でも キツネが もう ケーキを 食べてしまっていた！
+ja truth time p8 1	claycomics-ja	3つの時！ 食べた、それから 3時、それから いま。	みっつの時！ 食べた、それから 3時、それから いま。
+ja truth time p8 2	claycomics-ja	ホッホー！ それが 過去完了：had eaten じゃ。	ホッホー！ それが 過去完了：ハッド イートゥン じゃ。
+ja truth time p9 0	claycomics-ja	ふむ。もう 新しいのを 作ったかね？	ふむ。もう 新しいのを 作ったかね？
+ja truth time p9 1	claycomics-ja	はい！ ちょうど 新しいのを 作ったところです！ ごめんなさい、町長。	はい！ ちょうど 新しいのを 作ったところです！ ごめんなさい、町長。
+ja truth time p9 2	claycomics-ja	ちょっと… かたむいてる。	ちょっと… かたむいてる。
+ja truth time p10 0	claycomics-ja	ate：カメラは あの時。have eaten：カメラは ここ、いま。	エイト：カメラは あの時。ハブ イートゥン：カメラは ここ、いま。
+ja truth time p10 1	claycomics-ja	では いま、この ケーキを みんなで 食べよう！	では いま、この ケーキを みんなで 食べよう！
+ja truth time p10 2	claycomics-ja	I ate it yesterday＝カメラは あの時／I have eaten it＝カメラは いま／have eaten と yesterday は いっしょに 使わない	アイ エイト イット イエスタデイ＝カメラは あの時／アイ ハブ イートゥン イット＝カメラは いま／ハブ イートゥン と イエスタデイ は いっしょに 使わない

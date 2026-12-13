@@ -24,6 +24,18 @@ const addEn = (t: string) => {
 };
 /* how the Japanese voice should read letters, numbers and English words inside the Japanese lines */
 const READ: [RegExp, string][] = [
+  /* "Who Ate the Cake?" (G9, Dec 2026). Whole sentences first, then the words. */
+  [/I ate the cake yesterday/g, "アイ エイト ザ ケーキ イエスタデイ"],
+  [/I have eaten the cake/g, "アイ ハブ イートゥン ザ ケーキ"],
+  [/I ate it yesterday/g, "アイ エイト イット イエスタデイ"],
+  [/I have eaten it/g, "アイ ハブ イートゥン イット"],
+  [/\bhave eaten\b/g, "ハブ イートゥン"],
+  [/\bhad eaten\b/g, "ハッド イートゥン"],
+  [/\byesterday\b/g, "イエスタデイ"],
+  [/\bate\b/g, "エイト"],
+  [/\bnow\b/g, "ナウ"],
+  [/\bjust\b/g, "ジャスト"],
+  [/\bhave\b/g, "ハブ"],
   [/Cの/g, "シーの"],
   [/we \/ our \/ the/g, "ウィー、アワー、ザ"],
   [/100円/g, "ひゃくえん"],

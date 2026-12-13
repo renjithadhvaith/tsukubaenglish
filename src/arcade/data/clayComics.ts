@@ -1890,5 +1890,219 @@ export const FIVE_YEAR_OLD: ClayComic = {
   ],
 };
 
-export const CLAY_COMICS: ClayComic[] = [WHOSE_PARK, WISH_COULD, EMPTY_PLATE, CUP_OF_SEA, ONE_PLASTIC, KANTO_AREA, WHICH_LEFT, BRING_TAKE, FIVE_YEAR_OLD];
+export const TRUTH_TIME: ClayComic = {
+  id: "truth-time",
+  title: "Who Ate the Cake?",
+  titleJa: "ケーキを 食べたのは だれ？",
+  grammar: "simple past vs present perfect: I ate it yesterday / I have eaten it (now), had eaten by three; speaking time, event time and viewpoint (G9 · How do you choose your clothes?)",
+  grade: "g9",
+  keywords:
+    "present perfect simple past past perfect tense time viewpoint reference time speech time event time Reichenbach have eaten ate had eaten yesterday now just yet already ago by three o'clock truth at a time camera cake Hanako 現在完了 過去形 過去完了 時制 視点 基準時 発話時 出来事の時 昨日 もう ちょうど まだ ケーキ",
+  intro: {
+    point: "I ate the cake yesterday. / I have eaten the cake.",
+    en: [
+      "Every sentence has a speaking time: now, when you say it.",
+      "It also has an event time: when the thing happened.",
+      "And it has a viewpoint: the time you stand and look from. Think of it as a camera.",
+      "Simple past: the camera goes back to the event. So it goes with yesterday, ago and last week: I ate the cake yesterday.",
+      "Present perfect: the camera stays now and looks back. So it goes with now, just and yet: I have eaten the cake.",
+    ],
+    ja: [
+      "どの文にも「話す時」があります：いま、その文を言っている時です。",
+      "「出来事の時」もあります：そのことが 起きた時です。",
+      "そして「視点」があります：どの時に 立って 見ているか。カメラだと 思いましょう。",
+      "過去形：カメラは 出来事の時まで もどります。だから yesterday、ago、last week と いっしょに使います：I ate the cake yesterday.（きのう ケーキを 食べた。）",
+      "現在完了：カメラは いまに いて、ふり返ります。だから now、just、yet と いっしょに使います：I have eaten the cake.（ケーキを 食べてしまった［いま、もうない］。）",
+    ],
+    jaSay: [
+      "どの 文にも、話す 時 が あります。いま、その 文を 言っている 時 です。",
+      "出来事の 時 も あります。その ことが 起きた 時 です。",
+      "そして、視点 が あります。どの 時に 立って 見ているか。カメラ だと 思いましょう。",
+      "過去形。カメラは 出来事の 時まで もどります。だから、イエスタデイ、アゴー、ラスト ウィーク と いっしょに 使います。アイ エイト ザ ケーキ イエスタデイ。きのう ケーキを 食べた。",
+      "現在完了。カメラは いまに いて、ふり返ります。だから、ナウ、ジャスト、イェット と いっしょに 使います。アイ ハブ イートゥン ザ ケーキ。ケーキを 食べて しまった。いま、もう ない。",
+    ],
+    /* sentence | camera: then | camera: now | Japanese. Checked by VIEW in clayComics.test.ts: "camera: now" is ○ exactly
+       when the sentence has have / has (present perfect), "camera: then" exactly when it doesn't. A then row never has
+       now / just / yet, and a now row never has yesterday / ago / last / o'clock. */
+    table: {
+      rowHead: true,
+      head: [
+        { en: "sentence", ja: "文" },
+        { en: "camera: then", ja: "カメラ：あの時" },
+        { en: "camera: now", ja: "カメラ：いま" },
+        { en: "Japanese", ja: "日本語" },
+      ],
+      rows: [
+        ["I ate the cake yesterday.", YES, NO, "きのう ケーキを 食べた。"],
+        ["I ate the cake two hours ago.", YES, NO, "2時間前に ケーキを 食べた。"],
+        ["I have eaten the cake.", NO, YES, "ケーキを 食べてしまった（いま ない）。"],
+        ["I have just eaten the cake.", NO, YES, "ちょうど ケーキを 食べたところだ。"],
+        ["Have you made a new one yet?", NO, YES, "もう 新しいのを 作った？"],
+        ["She had eaten it by three o'clock.", YES, NO, "3時までに 食べてしまっていた。"],
+      ],
+      note: {
+        en: "No have: the camera is back then (yesterday, ago). With have / has: the camera is now (now, just, yet). Never have eaten with yesterday.",
+        ja: "have なし：カメラは あの時（yesterday、ago）。have / has あり：カメラは いま（now、just、yet）。have eaten と yesterday は いっしょに 使いません。",
+      },
+    },
+    more: [
+      {
+        point: "Three times: S, E, R",
+        en: [
+          "In 1947, a thinker named Hans Reichenbach gave the three times letters: S for speaking time, E for event time, R for reference time. R is the viewpoint, our camera.",
+          "Simple past: E and R are together, before S. I ate it yesterday: the camera is at the eating.",
+          "Present perfect: E is before S, but R is with S. I have eaten it: the camera is now, and the plate is empty now.",
+          "Past perfect: all three are different. E, then R, then S. She had eaten it by three o'clock: the eating, then three o'clock, then now.",
+          "That is why I have eaten it yesterday sounds wrong. Have puts the camera now. Yesterday puts it back then. One camera can't be in two places!",
+        ],
+        ja: [
+          "1947年、ハンス・ライヘンバッハという 学者が、3つの時に 文字を つけました：S は 話す時、E は 出来事の時、R は 基準時。R が 視点、つまり カメラです。",
+          "過去形：E と R が いっしょで、S より前。I ate it yesterday. カメラは 食べている時に あります。",
+          "現在完了：E は S より前。でも R は S と いっしょ。I have eaten it. カメラは いまに あって、いま お皿が からっぽ。",
+          "過去完了：3つとも ちがう時。E、次に R、次に S。She had eaten it by three o'clock. 食べた → 3時 → いま。",
+          "だから「have eaten ＋ yesterday」は へんに 聞こえます。have は カメラを いまに 置き、yesterday は あの時に 置きます。カメラは 1台。2か所には いられません！",
+        ],
+        jaSay: [
+          "1947年、ハンス ライヘンバッハ という 学者が、3つの 時に 文字を つけました。エス は 話す 時。イー は 出来事の 時。アール は 基準時。アール が 視点、つまり カメラ です。",
+          "過去形。イー と アール が いっしょで、エス より 前。アイ エイト イット イエスタデイ。カメラは 食べている 時に あります。",
+          "現在完了。イー は エス より 前。でも、アール は エス と いっしょ。アイ ハブ イートゥン イット。カメラは いまに あって、いま お皿が からっぽ。",
+          "過去完了。3つとも ちがう 時。イー、次に アール、次に エス。シー ハッド イートゥン イット バイ スリー オクロック。食べた、3時、いま。",
+          "だから、ハブ イートゥン と イエスタデイ を いっしょに 使うと、へんに 聞こえます。ハブ は カメラを いまに 置き、イエスタデイ は あの 時に 置きます。カメラは 1台。2か所には いられません！",
+        ],
+      },
+      {
+        point: "Truth at a time",
+        en: [
+          "A sentence can be true at one time and false at another. Hanako is in fourth grade now. Hanako is a fourth-grade student: true now.",
+          "Last year, Hanako is a third-grade student was true. So today, Hanako was a third-grade student is true.",
+          "Hanako has never been in fifth grade. So Hanako was a fifth-grade student is false.",
+          "Next year she will be in fifth grade. So Hanako will be a fifth-grade student is true now, too.",
+          "In Japanese, ta does both jobs: kinou tabeta and mou tabeta. English uses two forms: I ate it yesterday and I have already eaten it.",
+          "Might and could move the camera too, but to another world, not another time: Hanako might be a singer someday!",
+        ],
+        ja: [
+          "文は、ある時には 正しくて、別の時には まちがい、ということが あります。花子は いま 4年生。Hanako is a fourth-grade student. は いま 正しい。",
+          "去年は Hanako is a third-grade student. が 正しかった。だから 今日、Hanako was a third-grade student. は 正しい。",
+          "花子は 5年生だったことが 一度もない。だから Hanako was a fifth-grade student. は まちがい。",
+          "来年、花子は 5年生に なる。だから Hanako will be a fifth-grade student. も いま 正しい。",
+          "日本語では「た」が 両方の 仕事を します：「きのう 食べた」と「もう 食べた」。英語は 2つの形を 使います：I ate it yesterday. と I have already eaten it.",
+          "might や could も カメラを 動かします。でも 別の「時」ではなく、別の「世界」へ：Hanako might be a singer someday!（花子は いつか 歌手に なるかも！）",
+        ],
+        jaSay: [
+          "文は、ある 時には 正しくて、別の 時には まちがい、という ことが あります。花子は いま 4年生。ハナコ イズ ア フォース グレード スチューデント は、いま 正しい。",
+          "去年は、ハナコ イズ ア サード グレード スチューデント が 正しかった。だから 今日、ハナコ ワズ ア サード グレード スチューデント は 正しい。",
+          "花子は 5年生 だった ことが 一度も ない。だから、ハナコ ワズ ア フィフス グレード スチューデント は まちがい。",
+          "来年、花子は 5年生に なる。だから、ハナコ ウィル ビー ア フィフス グレード スチューデント も、いま 正しい。",
+          "日本語では、た が 両方の 仕事を します。きのう 食べた と、もう 食べた。英語は 2つの 形を 使います。アイ エイト イット イエスタデイ と、アイ ハブ オールレディ イートゥン イット。",
+          "マイト や クッド も、カメラを 動かします。でも、別の 時 ではなく、別の 世界へ。ハナコ マイト ビー ア シンガー サムデイ。花子は いつか 歌手に なるかも！",
+        ],
+      },
+    ],
+  },
+  panels: [
+    {
+      id: "p1",
+      title: "The cake is gone",
+      alt: "A cosy clay kitchen in warm lamplight. On the table, an empty white cake plate with a few crumbs. Usagi on the left points at the empty plate, shocked. Tsunagi in the middle looks at the plate with big eyes. Kitsune on the right looks away and whistles, with white cream on the tip of her nose.",
+      lines: [
+        { who: "usagi", en: "Mayor Kame's birthday cake! I put it here this morning.", ja: "カメ町長の たんじょう日ケーキ！ けさ ここに 置いたのに。", x: 2, y: 30, w: 30, tail: "b", anchor: "b", tx: 60, voice: n },
+        { who: "tsunagi", en: "Where is it now?", ja: "いま どこに あるの？", x: 36, y: 28, w: 22, tail: "b", anchor: "b", tx: 50, voice: n },
+        { who: "kitsune", en: "Um... I don't know!", ja: "えっと… 知らない！", x: 66, y: 30, w: 26, tail: "b", anchor: "b", tx: 30, voice: n },
+      ],
+    },
+    {
+      id: "p2",
+      title: "Have eaten... yesterday?",
+      alt: "The clay kitchen. Gama-chan on the left points at Kitsune's nose. Kitsune in the middle throws up both hands and confesses, cream still on her nose. Tsunagi on the right tilts her head, puzzled.",
+      lines: [
+        { who: "gama", en: "Kitsune, you have cream on your nose.", ja: "キツネ、鼻に クリームが ついてるよ。", x: 2, y: 34, w: 28, tail: "b", anchor: "b", tx: 60, voice: n },
+        /* wrong on purpose: shown, never read aloud (have eaten puts the camera now; yesterday puts it back then) */
+        { who: "kitsune", en: "OK, OK! I have eaten the cake yesterday!", ja: "わかった、わかった！ わたしが ケーキを 食べたの！", x: 36, y: 30, w: 28, tail: "b", anchor: "b", tx: 50, voice: n, mute: true },
+        { who: "tsunagi", en: "Hmm... have eaten and yesterday together? That sounds strange.", ja: "うーん… have eaten と yesterday を いっしょに？ なんだか へん。", x: 68, y: 34, w: 30, tail: "t", anchor: "b", tx: 30, voice: n },
+      ],
+    },
+    {
+      id: "p3",
+      title: "Two times",
+      alt: "The clay kitchen. Professor Hoot on the left stands on the table next to a little clay wall clock with no numbers and raises one wing like a teacher. Kitsune in the middle listens, nodding. Gama-chan on the right raises one finger.",
+      lines: [
+        { who: "hoot", en: "Hoo-hoo! Every sentence has a speaking time. That's now, when you say it.", ja: "ホッホー！ どの文にも「話す時」が ある。いま、それを 言っている時じゃ。", x: 2, y: 36, w: 32, tail: "b", anchor: "b", tx: 60, voice: n },
+        { who: "kitsune", en: "Now. Got it!", ja: "いま。わかった！", x: 46, y: 30, w: 20, tail: "b", anchor: "b", tx: 70, voice: n },
+        { who: "gama", en: "And an event time. That's when you ate the cake.", ja: "それと「出来事の時」。きみが ケーキを 食べた時さ。", x: 70, y: 36, w: 28, tail: "b", anchor: "b", tx: 50, voice: n },
+      ],
+    },
+    {
+      id: "p4",
+      title: "The third time",
+      alt: "The clay kitchen. Professor Hoot in the middle holds up a little clay camera. Tsunagi on the left looks at the camera, curious. Usagi on the right claps her paws, excited.",
+      lines: [
+        { who: "hoot", en: "And a third time: your viewpoint. The time you stand and look from. Think of a camera!", ja: "そして3つめ：「視点」。どの時に 立って 見るか。カメラだと 思いなさい！", x: 32, y: 36, w: 36, tail: "b", anchor: "b", tx: 62, voice: n },
+        { who: "tsunagi", en: "Where does the camera stand?", ja: "カメラは どこに 立つの？", x: 2, y: 34, w: 28, tail: "b", anchor: "b", tx: 70, voice: n },
+        { who: "usagi", en: "I love cameras!", ja: "カメラ、大すき！", x: 72, y: 30, w: 24, tail: "b", anchor: "b", tx: 55, voice: n },
+      ],
+    },
+    {
+      id: "p5",
+      title: "Camera then",
+      alt: "The clay kitchen, but the picture looks like an old memory: soft and a little faded. In the middle, a happy Kitsune eats the whole cake with both hands, cream everywhere. Gama-chan on the left holds the little clay camera and films her. Tsunagi on the right watches, amazed.",
+      lines: [
+        { who: "gama", en: "I ate the cake yesterday. The camera goes back to the eating.", ja: "I ate the cake yesterday.（きのう 食べた。）カメラは 食べている時まで もどるんだ。", x: 2, y: 34, w: 30, tail: "b", anchor: "b", tx: 70, voice: n },
+        { who: "kitsune", en: "Yum! So yesterday goes with ate!", ja: "おいしい！ だから yesterday は ate と いっしょ！", x: 36, y: 28, w: 26, tail: "b", anchor: "b", tx: 50, voice: n },
+        { who: "tsunagi", en: "The camera is back then.", ja: "カメラは あの時に いるんだ。", x: 68, y: 34, w: 28, tail: "b", anchor: "b", tx: 40, voice: n },
+      ],
+    },
+    {
+      id: "p6",
+      title: "Camera now",
+      alt: "The clay kitchen in warm lamplight, back to normal. Professor Hoot on the left holds the little clay camera and points it at the empty cake plate. Usagi in the middle holds up the empty plate. Kitsune on the right looks guilty, cream still on her nose.",
+      lines: [
+        { who: "hoot", en: "I have eaten the cake. The camera stays now and looks back.", ja: "I have eaten the cake. カメラは いまに いて、ふり返るのじゃ。", x: 2, y: 34, w: 34, tail: "b", anchor: "b", tx: 50, voice: n },
+        { who: "usagi", en: "And now the plate is empty!", ja: "そして いま、お皿は からっぽ！", x: 40, y: 30, w: 24, tail: "b", anchor: "b", tx: 62, voice: n },
+        { who: "kitsune", en: "So have eaten goes with now and just.", ja: "だから have eaten は now や just と いっしょなんだ。", x: 68, y: 34, w: 30, tail: "b", anchor: "b", tx: 55, voice: n },
+      ],
+    },
+    {
+      id: "p7",
+      title: "Two places at once",
+      alt: "The clay kitchen. Tsunagi in the middle tries to stand with one foot on each of two chairs that are sliding apart, wobbling with her arms out, about to fall. Gama-chan on the left raises one finger. Kitsune on the right covers her mouth, laughing.",
+      lines: [
+        { who: "gama", en: "Have puts the camera now. Yesterday puts it back then.", ja: "have は カメラを いまに 置く。yesterday は あの時に 置く。", x: 2, y: 34, w: 30, tail: "b", anchor: "b", tx: 50, voice: n },
+        { who: "tsunagi", en: "Whoa! One camera can't stand in two places!", ja: "わわっ！ カメラ1台で 2か所には 立てない！", x: 34, y: 28, w: 30, tail: "b", anchor: "b", tx: 50, voice: n },
+        { who: "kitsune", en: "So: I ate it yesterday. Or: I have eaten it.", ja: "つまり：I ate it yesterday.（きのう 食べた）か、I have eaten it.（食べてしまった）。", x: 68, y: 34, w: 30, tail: "b", anchor: "b", tx: 60, voice: n },
+      ],
+    },
+    {
+      id: "p8",
+      title: "Three o'clock",
+      alt: "The clay kitchen door. Mayor Kame on the left has just come in, holding his giant brass key and a small wrapped present, looking at the empty plate. Behind him, a clay wall clock with no numbers shows its hands at three. Usagi in the middle counts on her fingers. Professor Hoot on the right nods.",
+      lines: [
+        { who: "kame", en: "I came at three o'clock, but Kitsune had eaten the cake!", ja: "わしは 3時に 来た。でも キツネが もう ケーキを 食べてしまっていた！", x: 2, y: 34, w: 32, tail: "b", anchor: "b", tx: 60, voice: n },
+        { who: "usagi", en: "Three times! The eating, then three o'clock, then now.", ja: "3つの時！ 食べた、それから 3時、それから いま。", x: 38, y: 30, w: 28, tail: "b", anchor: "b", tx: 70, voice: n },
+        { who: "hoot", en: "Hoo-hoo! That's the past perfect: had eaten.", ja: "ホッホー！ それが 過去完了：had eaten じゃ。", x: 70, y: 34, w: 28, tail: "b", anchor: "b", tx: 70, voice: n },
+      ],
+    },
+    {
+      id: "p9",
+      title: "A new cake",
+      alt: "The clay kitchen. Kitsune in the middle proudly holds up a new homemade cake that leans to one side, with lumpy cream and one strawberry falling off. Mayor Kame on the left raises an eyebrow. Tsunagi on the right laughs.",
+      lines: [
+        { who: "kame", en: "Hmm. Have you made a new one yet?", ja: "ふむ。もう 新しいのを 作ったかね？", x: 2, y: 34, w: 28, tail: "b", anchor: "b", tx: 75, voice: n },
+        { who: "kitsune", en: "Yes! I have just made a new one! I'm sorry, Mayor.", ja: "はい！ ちょうど 新しいのを 作ったところです！ ごめんなさい、町長。", x: 34, y: 28, w: 30, tail: "b", anchor: "b", tx: 50, voice: n },
+        { who: "tsunagi", en: "It's a little... leaning.", ja: "ちょっと… かたむいてる。", x: 70, y: 34, w: 26, tail: "b", anchor: "b", tx: 40, voice: n },
+      ],
+    },
+    {
+      id: "p10",
+      title: "Happy birthday, Mayor",
+      alt: "A small birthday party in the clay kitchen in warm lamplight. All seven clay friends stand around the leaning cake. Mayor Kame in the middle smiles. Tsunagi on the left raises one finger. Shiba wags his tail in front.",
+      lines: [
+        { who: "tsunagi", en: "Ate: the camera is back then. Have eaten: the camera is here, now.", ja: "ate：カメラは あの時。have eaten：カメラは ここ、いま。", x: 2, y: 34, w: 32, tail: "b", anchor: "b", tx: 50, voice: n },
+        { who: "kame", en: "And now, let's eat this cake together!", ja: "では いま、この ケーキを みんなで 食べよう！", x: 34, y: 34, w: 26, tail: "b", anchor: "b", tx: 45, voice: n },
+        { who: "caption", en: "Tip: I ate it yesterday = the camera is back then. I have eaten it = the camera is now. Never use have eaten with yesterday.", ja: "I ate it yesterday＝カメラは あの時／I have eaten it＝カメラは いま／have eaten と yesterday は いっしょに 使わない", x: 62, y: 36, w: 36, tail: "n", anchor: "b", voice: n },
+      ],
+    },
+  ],
+};
+
+export const CLAY_COMICS: ClayComic[] = [WHOSE_PARK, WISH_COULD, EMPTY_PLATE, CUP_OF_SEA, ONE_PLASTIC, KANTO_AREA, WHICH_LEFT, BRING_TAKE, FIVE_YEAR_OLD, TRUTH_TIME];
 export const clayComic = (id: string) => CLAY_COMICS.find((c) => c.id === id);

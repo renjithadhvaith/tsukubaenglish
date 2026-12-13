@@ -16,6 +16,7 @@ Students find them through Home search ("clay comic", the title, or the grammar 
 | `which-left` | Which Left? | to your left / on your left / on the left (G5 · Let's go to the zoo.) — moving panels | "To Your Left, On the Left: Two Ways of Pointing" (Dec 2026) |
 | `bring-take` | Bring or Take? | bring / take: toward me or you, or away; bring toward the listener (G8 · What is important in a homestay?) | "“Bring” vs. “Take”" and "Malayalam: Actor-Based Direction" in the Verbs doc (Dec 2026) |
 | `five-year-old` | Five-Year-Old Shiba | compound modifiers: a five-year-old child / the child is five years old, a red car / the car is red, no hyphen after -ly (G9 · Help each other in a disaster?) — mixed look: clay cast in real photographed places | "Compound Modifiers vs. Adjectives" + "Compound Modifiers And Adjectival Compounds" in the Adjectives doc (Dec 2026) |
+| `truth-time` | Who Ate the Cake? | simple past vs present perfect: I ate it yesterday / I have eaten it, had eaten by three; speaking time, event time and viewpoint (Reichenbach S, E, R) as a camera (G9 · How do you choose your clothes?) | "Tense (Truth at a Time)" + "Reference Times" in the Semantic Perspective doc (Dec 2026) |
 
 ## The cast (keep every comic the same)
 
@@ -71,6 +72,9 @@ the image. Leave empty space at the top for speech bubbles.*
    - or a hyphen table ("Five-Year-Old Shiba": sentence | before the noun? | hyphens? | Japanese). "before the noun?" is ○
      exactly when the sentence has no is / are / was / were; "hyphens?" is ○ exactly when a word has a hyphen. A hyphen
      only comes before the noun, and no part of a hyphenated word ends in s or -ly (`COMPOUND` in `clayComics.test.ts`).
+   - or a camera table ("Who Ate the Cake?": sentence | camera: then | camera: now | Japanese). "camera: now" is ○ exactly
+     when the sentence has have / has (present perfect), "camera: then" exactly when it doesn't; a then row never has now /
+     just / yet, a now row never has yesterday / ago / last / o'clock (`VIEW`, `PERFECT` in `clayComics.test.ts`).
    - a moving panel gets `motion: true` (see "Moving panels" below).
 6. Voices: `bun scripts/voice-claycomics.ts` → `scripts/colab/voice-batches/claycomics.tsv` + `claycomics-ja.tsv`.
    Push, then in Colab (Learning_Hub_Voices, renbol2025) set step 6 LINES_URL to the raw GitHub address of
