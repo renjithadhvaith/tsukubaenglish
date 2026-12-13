@@ -9,7 +9,7 @@ import { useEffect, useMemo, useRef, useState } from 'react';
 import type { GameCtx } from './types';
 import { say, stopSpeech } from '../lib/speech';
 import { sfx } from '../lib/sfx';
-import { useSong, SongLoading } from '../lib/songload';
+import { useSong, SongLoading, useLyricDelay, KaraokeTools } from '../lib/songload';
 
 type Snd = 'th' | 'd' | 'uh' | 'ah';
 export const SOUNDS: Record<Snd, { ipa: string; name: string; color: string; bg: string; how: string; air: string; ja: string }> = {
@@ -119,14 +119,14 @@ function useTicker(on = true) {
 
 /* ---------- 1) Dub karaoke ---------- */
 function Karaoke({ onNext }: { onNext: () => void }) {
-  const audio = useRef<HTMLAudioElement | null>(null);
+  const audio = useRef<HTMLAudioElement | null>(null), lyric = useLyricDelay();
   const [words, setWords] = useState<any[] | null>(null), [ok, setOk] = useState(true), [playing, setPlaying] = useState(false), [t, setT] = useState(0);
   const tick = useTicker(), song = useSong('/dubphonics/song.mp3');
   useEffect(() => { fetch('/dubphonics/song.json').then(r => r.ok ? r.json() : null).then(setWords).catch(() => setWords(null)); }, []);
-  useEffect(() => { let raf = 0; const f = () => { if (audio.current) setT(audio.current.currentTime); raf = requestAnimationFrame(f); }; raf = requestAnimationFrame(f); return () => cancelAnimationFrame(raf); }, []);
+  useEffect(() => { let raf = 0; const f = () => { if (audio.current) setT(Math.max(0, audio.current.currentTime - lyric.ref.current)); raf = requestAnimationFrame(f); }; raf = requestAnimationFrame(f); return () => cancelAnimationFrame(raf); }, []);
   useEffect(() => () => { audio.current?.pause(); }, []);
   const { toks, lineStart } = useMemo(() => buildToks(words), [words]);
-  let cur = -1; lineStart.forEach((s, i) => { if (s != null && t >= s - .15) cur = i; });
+  let cur = -1; lineStart.forEach((s, i) => { if (s != null && t >= s - .05) cur = i; });
   if (!playing && t === 0) cur = -1;
   const show = Math.max(0, cur), sec = ALL_LINES[show];
   // the sound to show = the last target sound sung in the last 1.2 s
@@ -169,6 +169,7 @@ function Karaoke({ onNext }: { onNext: () => void }) {
         <input className="dp-seek" type="range" min={0} max={dur || 1} step={0.1} value={Math.min(t, dur || 1)} onChange={e => seek(+e.target.value)}
           style={{ ['--p' as any]: `${dur ? (t / dur) * 100 : 0}%` }} aria-label="Song position" />
         <span className="dp-clock">{fmt(t)} / {fmt(dur)}</span>
+        <KaraokeTools audio={audio} lyric={lyric} />
         <button className="dp-next" onClick={() => { audio.current?.pause(); setPlaying(false); onNext(); }}>👄 Sound Lab →</button>
       </div>
       {!ok && song.url && <p style={{ textAlign: 'center', opacity: .7 }}>Tap ▶ to play the song.</p>}
