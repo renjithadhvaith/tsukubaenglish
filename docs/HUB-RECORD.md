@@ -2251,3 +2251,27 @@ Renjith: "It asks What time is it?, the sentence and the clock both show 6, ✔ 
 - 1 Hip-hop Song karaoke: CAPITALS = stressed (drawn BIG, gold when sung; word stress inside words too: PIZza, jaPAN, ENGlish), lowercase small; a 🦶 card stomps on each big word with a ● · ● beat meter; 🧊 FREEZE on STOP. 2 Beat Machine: a kick drum per beat, each beat lights one chunk ("the CATS | eat the | FISH" = still three stomps), sets from the ES units (I want to go…, questions, my day), 🐢–🐇 speed. 3 Games: Find the BIG words (16 unit sentences: tap the stressed words) and Where's the BIG beat? (PIZza, baNAna, jaPAN, KANgaROO, guiTAR… vs flat katakana).
 - Song: scripts/colab/songs/bigbeat.json (kids hip-hop, 92 bpm boom bap, male rapper + kids crew), take 2 (seed 21) chosen by Renjith → public/bigbeat/song.mp3/json; take 2 sings two intros and the chorus 3 times (one with an extra "BIG beat! STOMP!" round), pinned line starts AT_2 (38 lines). Colab note: when the L4 is unavailable Colab silently gives a T4 — switch the runtime type (A100/L4) before generating.
 - Big Beat lyric fix (13 Dec, Renjith): the chorus opens with "BIG, BIG, BIG, BIG BEAT!" (Whisper heard "beep beep…"), not "BIG beat! STOMP! small beat! shh!" — fixed at 0:31, 0:38, 0:41; the 1:17 and 1:27 chorus openers are "(Hey!) BIG beat! SMALL beat! AHHH!". Song unchanged.
+
+## Dec 13 2026 — 📖 Clay comic 8: "Bring or Take?" (Grade 8 · What is important in a homestay?)
+- From Renjith's "“Bring” vs. “Take”" and "Malayalam: Actor-Based Direction" sections of his Verbs doc: bring = movement
+  toward the speaker or listener (deixis), take = away to another place; Malayalam koṇḍu varuka (take and come) / koṇḍu
+  pōkuka (take and go), Japanese 持ってくる / 持っていく. Grade 8, next to the Bring / take slip (g8) and Unit 4's homestay
+  (gifts for the host). 10 still panels around Mayor Kame's Sunday party: Kame "Please bring your favorite food!";
+  Kitsune "Gama-chan! Take that box here, please!" (mute: shown, never read aloud); Hoot "Is the box coming toward you,
+  or going away from you?"; Gama-chan "Bring is carry and come. Take is carry and go." (the come or go test); Kitsune
+  sends Tsunagi to take a letter to Mayor Kame, who says "You brought me a letter!" (one trip, two words: the speaker's
+  place); Usagi on the phone "I'll bring cookies to your party!" (bring toward the listener, like "I'm coming!" =
+  今行きます); the party (everyone brought food, Shiba brought the ball back); "Please take some cake home".
+- Card: page 1 bring / take with a table (sentence | toward me / you | away to another place | Japanese, checked by the
+  new MOVE rule; row 3 is English bring where Japanese says 持っていく); page 2 the speaker's and listener's place (one
+  letter, two words; use English come / go for the test; bring for where you will be); page 3 other languages (Japanese
+  motte kuru / motte iku / motte kaeru, Malayalam kondu varuka / kondu pokuka, fetch). Flow:
+  docs/prompts/BRING-TAKE-FLOW.md (four sets: Kame's front door, classroom, Usagi's kitchen, the party). Voice list
+  43 EN / 45 JA (READ: I'm coming!, bring, take, come).
+- Pictures (13 Dec): made in Google Flow (renbol2025, project "Dec 10 - 20:39", Nano Banana 2.1, 16:9) by Claude from
+  docs/prompts/BRING-TAKE-FLOW.md. Fixes: p7 came out with a plain medallion (edited with Tsunagi-badge.png); p3's nose
+  was a straight cone (edited with Tsunagi-L-nose.png), p8's phone dial had a letter-like mark and p9 had a scribbled
+  wall board. For p3 / p8 / p9 only the fixed patch (nose, dial, board) was pasted into the first picture, because the
+  p8 edit had wiped the middle of the medallion. Bubbles placed from the pictures and checked at 390×760, 768×1024,
+  1024×768 and 1440×900 (p6: the thought bubble sits between the two speakers so it never meets Tsunagi's speech
+  bubble on phones; p10: the tip caption runs full width across the top so it never covers Usagi's bubble).

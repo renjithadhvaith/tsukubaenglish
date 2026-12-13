@@ -27,6 +27,10 @@ const BOSS_WORDS = ["area", "region", "ocean", "river", "desert", "sea", "plain"
 const POINT = { look: "where to look", is: "where it is" };
 const TO_LEFT = /\bto (your|my|the) left\b|\bturn left\b/i,
   ON_LEFT = /\bon (your|my|the) left\b/i;
+/* a bring / take table ("Bring or Take?"): bring says the thing comes toward me or you, take says it goes away */
+const MOVE = { toward: "toward me / you", away: "away to another place" };
+const BRING = /\b(bring|brings|bringing|brought)\b/i,
+  TAKE = /\b(take|takes|taking|took|taken)\b/i;
 /* a moving panel's loop must stay small for school tablets (docs/CLAY-COMICS.md "Moving panels") */
 const MOTION_MAX_KB = 600;
 const pub = (p: string) => path.resolve(__dirname, "../../../public", p.replace(/^\//, ""));
@@ -113,6 +117,21 @@ describe("📖 clay comics", () => {
           const t = pg.table;
           if (!t?.rowHead) continue;
           const col = (name: string) => t.head.findIndex((h) => h.en === name);
+          if (col(MOVE.toward) > 0 || col(MOVE.away) > 0) {
+            /* bring = toward me / you (○ ×); take = away to another place (× ○); never both */
+            const [toward, away] = [col(MOVE.toward), col(MOVE.away)];
+            expect(Math.min(toward, away), `${pg.point}: needs the columns ${Object.values(MOVE).join(", ")}`).toBeGreaterThan(0);
+            for (const h of t.head) expect(h.en.trim() && h.ja.trim()).toBeTruthy();
+            for (const r of t.rows) {
+              const at = `${pg.point} "${r[0]}"`;
+              expect(r.length, at).toBe(t.head.length);
+              expect([r[toward], r[away]].sort(), at).toEqual(["○", "×"].sort());
+              expect(BRING.test(r[0]!) !== TAKE.test(r[0]!), `${at}: one of bring / take`).toBe(true);
+              expect(r[toward] === "○", `${at}: a bring sentence?`).toBe(BRING.test(r[0]!));
+              expect(r[away] === "○", `${at}: a take sentence?`).toBe(TAKE.test(r[0]!));
+            }
+            continue;
+          }
           if (col(POINT.look) > 0 || col(POINT.is) > 0) {
             /* to … left / turn left = where to look (○ ×); on … left = where it is (× ○); never both */
             const [look, is] = [col(POINT.look), col(POINT.is)];
@@ -312,6 +331,49 @@ describe("📖 clay comics", () => {
     for (const s of ["I live in Kanto.", "the Kanto area", "Last-word test", "the Pacific (Ocean)", "the Kanto Area", "the Italian peninsula", "east of the checkpoints", "Bando Taro"])
       expect(cardEn).toContain(s);
     expect(pages.filter((pg) => pg.table?.rowHead).length).toBe(1);
+    for (const t of [...pages.flatMap((pg) => pg.en), ...lines.map((l) => l.en)]) expect(t).not.toMatch(/[\u3040-\u30ff\u4e00-\u9fff]/);
+    expect(c.panels.map((p) => p.id)).toEqual(["p1", "p2", "p3", "p4", "p5", "p6", "p7", "p8", "p9", "p10"]);
+  });
+
+  it("Bring or Take?: Grade 8 (homestay), bring = toward me or you, take = away, and the wrong request is never read aloud", () => {
+    const c = clayComic("bring-take")!;
+    expect(c.grade).toBe("g8");
+    const lines = c.panels.flatMap((p) => p.lines);
+    /* Kitsune's request (p2) is wrong on purpose: "Take that box here, please!" (the box comes toward her: bring) */
+    const WRONG = /\btake\b[^.!?。！？]*\bhere\b/i;
+    expect(lines.filter((l) => WRONG.test(l.en)).length).toBe(1);
+    for (const l of lines) expect(!!l.mute, l.en).toBe(WRONG.test(l.en));
+    const pages = [c.intro!, ...(c.intro!.more ?? [])];
+    const card = pages.flatMap((pg) => [...pg.en, ...pg.ja, ...(pg.jaSay ?? [])]);
+    for (const t of card) expect(t).not.toMatch(WRONG);
+    for (const t of card) expect(t).not.toMatch(/テイク[^。！？]*ヒア/);
+    for (const l of lines) expect(l.ja).not.toMatch(WRONG);
+    /* the story says it right: toward me, away, the same letter from two places, bring toward the listener, take home */
+    const en = lines.filter((l) => !l.mute).map((l) => l.en).join(" ");
+    for (const s of [
+      "Please bring your favorite food!",
+      "What can I bring?",
+      "Is the box coming toward you, or going away from you?",
+      "Then it's bring. I'll bring it to you!",
+      "Bring is carry and come. Take is carry and go.",
+      "please take this letter to Mayor Kame.",
+      "It goes away from here, so it's take!",
+      "You brought me a letter!",
+      "Bring and take look from the speaker's place.",
+      "I'll bring cookies to your party!",
+      "I'm coming!",
+      "Everyone brought food!",
+      "Shiba brought the ball back!",
+      "Please take some cake home to your family.",
+    ])
+      expect(en).toContain(s);
+    const cardEn = pages.flatMap((pg) => pg.en).join(" ");
+    for (const s of ["Come or go test", "toward the listener", "I'm coming!", "ima ikimasu", "where the teacher will be", "motte kuru", "Malayalam", "kondu varuka", "Kondu pokuka", "take it home", "Fetch"])
+      expect(cardEn).toContain(s);
+    /* the table shows the surprise: English bring where Japanese says 持っていく (toward the listener) */
+    const table = pages.find((pg) => pg.table?.rowHead)!.table!;
+    expect(pages.filter((pg) => pg.table?.rowHead).length).toBe(1);
+    expect(table.rows.some((r) => BRING.test(r[0]!) && /持っていく/.test(r.at(-1)!))).toBe(true);
     for (const t of [...pages.flatMap((pg) => pg.en), ...lines.map((l) => l.en)]) expect(t).not.toMatch(/[\u3040-\u30ff\u4e00-\u9fff]/);
     expect(c.panels.map((p) => p.id)).toEqual(["p1", "p2", "p3", "p4", "p5", "p6", "p7", "p8", "p9", "p10"]);
   });

@@ -1460,6 +1460,214 @@ export const WHICH_LEFT: ClayComic = {
   ],
 };
 
+export const BRING_TAKE: ClayComic = {
+  id: "bring-take",
+  title: "Bring or Take?",
+  titleJa: "持ってくる？ 持っていく？",
+  grammar: "bring / take: toward me or you, or away (G8 · What is important in a homestay?)",
+  grade: "g8",
+  keywords:
+    "bring take brought took bring back take home fetch come go come or go test homestay unit 4 what is important in a homestay party gift present speaker listener here there deixis motion verbs Malayalam Kerala kondu varuka kondu pokuka 持ってくる 持っていく 持って帰る 来る 行く 今行きます ホームステイ パーティー 手紙",
+  intro: {
+    point: "bring / take",
+    en: [
+      "Bring: the thing comes toward me or you. \"Bring your book here.\"",
+      "Take: the thing goes away to another place. \"Take this letter to Mayor Kame.\"",
+      "Come or go test: would you say come? Use bring. Would you say go? Use take.",
+      "Bring is carry and come. Take is carry and go.",
+    ],
+    ja: [
+      "bring：ものが「わたし」や「あなた」のほうへ来ます。「Bring your book here.」（本をここに持ってきて。）",
+      "take：ものが、ほかの場所へはなれて行きます。「Take this letter to Mayor Kame.」（この手紙をカメ町長に持っていって。）",
+      "come か go かテスト：come と言える？ なら bring。go と言える？ なら take。",
+      "bring は「持って＋来る」。take は「持って＋行く」。",
+    ],
+    jaSay: [
+      "ブリング。ものが、わたし や あなた の ほうへ 来ます。ブリング ユア ブック ヒア。本を ここに 持ってきて。",
+      "テイク。ものが、ほかの 場所へ はなれて 行きます。テイク ディス レター トゥー メイヤー カメ。この 手紙を カメ町長に 持っていって。",
+      "カム か ゴー か テスト。カム と 言える？ なら ブリング。ゴー と 言える？ なら テイク。",
+      "ブリング は、持って、来る。テイク は、持って、行く。",
+    ],
+    /* toward me / you (bring) or away to another place (take). Checked by MOVE in clayComics.test.ts: ○ under
+       "toward me / you" ⇔ the sentence has bring / brought; ○ under "away to another place" ⇔ take / took. */
+    table: {
+      rowHead: true,
+      head: [
+        { en: "sentence", ja: "文" },
+        { en: "toward me / you", ja: "わたし・あなたのほうへ" },
+        { en: "away to another place", ja: "ほかの場所へ" },
+        { en: "Japanese", ja: "日本語" },
+      ],
+      rows: [
+        ["Bring your book here.", YES, NO, "本をここに持ってきて。"],
+        ["Can you bring me some water?", YES, NO, "水を持ってきてくれる？"],
+        ["I'll bring cookies to your party.", YES, NO, "あなたのパーティーにクッキーを持っていくね。"],
+        ["Take this letter to Mayor Kame.", NO, YES, "この手紙をカメ町長に持っていって。"],
+        ["Take your umbrella with you.", NO, YES, "かさを持っていきなさい。"],
+        ["Please take some cake home.", NO, YES, "ケーキを家に持って帰ってね。"],
+      ],
+      note: {
+        en: "Bring: toward me or you. Take: away to another place. Look at row 3: Japanese uses iku (go), but English says bring!",
+        ja: "bring は「わたし・あなたのほうへ」。take は「ほかの場所へ」。3行目を見よう：日本語は「行く」なのに、英語は bring！",
+      },
+    },
+    more: [
+      {
+        point: "Who is speaking? Where are you?",
+        en: [
+          "Bring and take look from the place of the speaker, or of the person they are talking to.",
+          "One letter, two words. Kitsune at school: \"Take this to Mayor Kame.\" Mayor Kame at home: \"You brought me a letter!\"",
+          "Bring works toward the listener, too. Going to a friend's party? Say \"I'll bring cookies to your party.\"",
+          "Use English come and go for the test. When your mom calls you, English says \"I'm coming!\" Japanese says ima ikimasu, with go.",
+          "Bring also works for where you will be. The teacher says \"Please bring your textbook tomorrow.\" It comes to school, where the teacher will be.",
+        ],
+        ja: [
+          "bring と take は、話す人、または話しかけている相手の「いる場所」から見ます。",
+          "1つの手紙に、2つのことば。学校にいるキツネちゃん：「Take this to Mayor Kame.」 家にいるカメ町長：「You brought me a letter!」",
+          "bring は「聞く人のほうへ」でも使います。友だちのパーティーに行くとき：「I'll bring cookies to your party.」（パーティーにクッキーを持っていくね。）",
+          "テストには英語の come と go を使おう。お母さんに呼ばれたとき、英語は「I'm coming!」、日本語は「今行きます！」と go で言います。",
+          "bring は「これから相手がいる場所」にも使います。先生の「Please bring your textbook tomorrow.」（明日、教科書を持ってきてね。）は、先生がいる学校へ来るからです。",
+        ],
+        jaSay: [
+          "ブリング と テイク は、話す 人、または 話しかけて いる 相手の、いる 場所 から 見ます。",
+          "ひとつの 手紙に、ふたつの ことば。学校に いる キツネちゃん。テイク ディス トゥー メイヤー カメ。家に いる カメ町長。ユー ブロート ミー ア レター！",
+          "ブリング は、聞く 人の ほうへ でも 使います。友だちの パーティーに 行く とき。アイル ブリング クッキーズ トゥー ユア パーティー。パーティーに クッキーを 持っていくね。",
+          "テストには、英語の カム と ゴー を 使おう。お母さんに 呼ばれた とき、英語は アイム カミング、日本語は 今 行きます、と ゴー で 言います。",
+          "ブリング は、これから 相手が いる 場所 にも 使います。先生の プリーズ ブリング ユア テキストブック トゥモロー。明日、教科書を 持ってきてね。は、先生が いる 学校へ 来る から です。",
+        ],
+      },
+      {
+        point: "Bring and take in other languages",
+        en: [
+          "Japanese: motte kuru (hold and come) is bring. Motte iku (hold and go) is take. A lot like English!",
+          "Malayalam, a language of Kerala in India: kondu varuka (take and come) is bring. Kondu pokuka (take and go) is take.",
+          "In Malayalam, the carrying word is always take. So people from Kerala sometimes say take for bring. In English, say \"Bring your book here.\"",
+          "Japanese has one more: motte kaeru (hold and go home). In English, that's take it home.",
+          "Fetch is go, get it, and bring it back. Dogs love to play fetch, like Shiba!",
+        ],
+        ja: [
+          "日本語：「持ってくる」（持って＋来る）が bring。「持っていく」（持って＋行く）が take。英語とよくにています！",
+          "マラヤーラム語（インドのケーララ州のことば）：「コンドゥ ヴァルカ」（持って＋来る）が bring。「コンドゥ ポークカ」（持って＋行く）が take。",
+          "マラヤーラム語では、「持つ」の部分はいつも take と同じことば。だからケーララの人は、bring のところで take と言うことがあります。英語では「Bring your book here.」と言おう。",
+          "日本語にはもう1つあります：「持って帰る」（持って＋帰る）。英語では take it home です。",
+          "fetch は「行って、取って、持ってくる」こと。犬は fetch（ボール取り）が大好き。シバもね！",
+        ],
+        jaSay: [
+          "日本語。持ってくる、持って、来る、が ブリング。持っていく、持って、行く、が テイク。英語と よく にています！",
+          "マラヤーラム語、インドの ケーララ州の ことば。コンドゥ ヴァルカ、持って、来る、が ブリング。コンドゥ ポークカ、持って、行く、が テイク。",
+          "マラヤーラム語 では、持つ の 部分は いつも テイク と 同じ ことば。だから ケーララの 人は、ブリング の ところで テイク と 言う ことが あります。英語では、ブリング ユア ブック ヒア、と 言おう。",
+          "日本語には もう ひとつ あります。持って帰る、持って、帰る。英語では テイク イット ホーム です。",
+          "フェッチ は、行って、取って、持ってくる こと。犬は フェッチ、ボール取り が 大好き。シバも ね！",
+        ],
+      },
+    ],
+  },
+  panels: [
+    {
+      id: "p1",
+      title: "Mayor Kame's party",
+      alt: "The round front door of Mayor Kame's little clay cottage. Mayor Kame on the left stands in the open door with his giant brass key and waves. Tsunagi in the middle jumps with joy. Usagi on the right holds her paws together, happy.",
+      lines: [
+        { who: "kame", en: "Ho ho! Come to my house on Sunday. Please bring your favorite food!", ja: "ほっほっ！ 日曜日に わしの 家へ おいで。好きな 食べ物を 持ってきて おくれ！", x: 14, y: 30, w: 28, tail: "b", anchor: "b", tx: 64, voice: n },
+        { who: "tsunagi", en: "A party! What can I bring?", ja: "パーティーだ！ 何を 持っていこうかな？", x: 44, y: 34, w: 24, tail: "b", anchor: "b", tx: 71, voice: n },
+        { who: "usagi", en: "I can bring cookies!", ja: "わたし、クッキーを 持っていけるよ！", x: 70, y: 31, w: 26, tail: "b", anchor: "b", tx: 52, voice: n },
+      ],
+    },
+    {
+      id: "p2",
+      title: "Take it here?",
+      alt: "A cosy clay classroom. Far back on the left, Gama-chan stands by a tall wooden shelf holding a big plain cardboard box. Tsunagi in the middle tilts her head. Kitsune on the right, near us at a table with party things, waves Gama-chan over with one paw.",
+      lines: [
+        /* wrong on purpose: shown, never read aloud (the box comes toward Kitsune, so it's bring) */
+        { who: "kitsune", en: "Gama-chan! Take that box here, please!", ja: "ガマちゃん！ その 箱、ここに 持ってきて！", x: 64, y: 29, w: 30, tail: "b", anchor: "b", tx: 55, voice: n, mute: true },
+        { who: "gama", en: "Hmm? Where do you want this box?", ja: "ん？ この 箱、どこに ほしいの？", x: 2, y: 31, w: 26, tail: "b", anchor: "b", tx: 57, voice: n },
+        { who: "tsunagi", en: "Take... toward Kitsune? Hmm...", ja: "take… キツネちゃんの ほうへ？ うーん…", x: 33, y: 34, w: 28, tail: "t", anchor: "b", tx: 61, voice: n },
+      ],
+    },
+    {
+      id: "p3",
+      title: "Toward you, or away?",
+      alt: "Still in the classroom. Professor Hoot on the left sits on a desk with his tiny book and raises one wing. Kitsune in the middle scratches her head. Gama-chan on the right holds the big box and listens.",
+      lines: [
+        { who: "hoot", en: "Hoo-hoo! Is the box coming toward you, or going away from you?", ja: "ホッホー！ 箱は きみの ほうへ 来るの？ それとも きみから はなれて 行くの？", x: 2, y: 22, w: 32, tail: "b", anchor: "b", tx: 52, voice: n },
+        { who: "kitsune", en: "Toward me! It's coming here.", ja: "わたしの ほうへ！ ここに 来るよ。", x: 36, y: 31, w: 24, tail: "b", anchor: "b", tx: 38, voice: n },
+        { who: "gama", en: "Then it's bring. I'll bring it to you!", ja: "じゃあ bring だね。きみの ところへ 持っていくよ！", x: 66, y: 33, w: 30, tail: "b", anchor: "b", tx: 82, voice: n },
+      ],
+    },
+    {
+      id: "p4",
+      title: "Come or go?",
+      alt: "The classroom. Gama-chan on the left, now next to Kitsune, raises one hand and explains. Kitsune in the middle hugs the big box, happy. Tsunagi on the right has a bright idea face.",
+      lines: [
+        { who: "gama", en: "Bring is carry and come. Take is carry and go.", ja: "bring は「持って 来る」。take は「持って 行く」。", x: 2, y: 32, w: 30, tail: "b", anchor: "b", tx: 65, voice: n },
+        { who: "kitsune", en: "Bring it here! Got it!", ja: "「ここに 持ってきて」だね！ わかった！", x: 34, y: 30, w: 24, tail: "b", anchor: "b", tx: 42, voice: n },
+        { who: "tsunagi", en: "Would you say come? Then say bring!", ja: "come って 言える？ それなら bring だね！", x: 62, y: 34, w: 30, tail: "b", anchor: "b", tx: 61, voice: n },
+      ],
+    },
+    {
+      id: "p5",
+      title: "Take it to Mayor Kame",
+      alt: "By the classroom door. Kitsune on the left holds out a small plain envelope. Tsunagi in the middle takes it, ready to run. Usagi on the right points out of the window, far away.",
+      lines: [
+        { who: "kitsune", en: "Tsunagi, please take this letter to Mayor Kame.", ja: "ツナギ、この 手紙を カメ町長に 持っていって。", x: 2, y: 29, w: 30, tail: "b", anchor: "b", tx: 56, voice: n },
+        { who: "tsunagi", en: "OK! I'll take it to his house.", ja: "オーケー！ 町長の 家に 持っていくね。", x: 36, y: 36, w: 25, tail: "b", anchor: "b", tx: 56, voice: n },
+        { who: "usagi", en: "It goes away from here, so it's take!", ja: "ここから はなれて 行くから、take だね！", x: 66, y: 30, w: 30, tail: "b", anchor: "b", tx: 60, voice: n },
+      ],
+    },
+    {
+      id: "p6",
+      title: "You brought me a letter!",
+      alt: "Mayor Kame's round front door again. Tsunagi on the left, a little out of breath, holds out the envelope. Mayor Kame on the right stands in his doorway and smiles, very pleased.",
+      lines: [
+        { who: "tsunagi", en: "Mayor Kame! Here is a letter from Kitsune!", ja: "カメ町長！ キツネちゃんからの 手紙です！", x: 3, y: 44, w: 25, tail: "b", anchor: "b", tx: 90, voice: n },
+        { who: "kame", en: "Ho ho! You brought me a letter! Thank you!", ja: "ほっほっ！ 手紙を 持ってきて くれたんじゃな！ ありがとう！", x: 58, y: 40, w: 30, tail: "b", anchor: "b", tx: 43, voice: n },
+        { who: "tsunagi", en: "Wait! Kitsune said take. Mayor Kame said bring!", ja: "あれ？ キツネちゃんは take、町長は bring って 言った！", x: 30, y: 30, w: 27, tail: "t", anchor: "b", tx: 6, voice: n },
+      ],
+    },
+    {
+      id: "p7",
+      title: "Who is speaking?",
+      alt: "Mayor Kame's little front garden with flowers and a low fence. Professor Hoot on the left sits on a fence post with his tiny book. Tsunagi in the middle holds up one finger, thinking hard. Mayor Kame on the right holds the opened letter and nods.",
+      lines: [
+        { who: "hoot", en: "Hoo-hoo! It's one letter. Who is speaking? Where are they?", ja: "ホッホー！ 手紙は 1つだよ。話して いるのは だれ？ その人は どこに いる？", x: 2, y: 27, w: 30, tail: "b", anchor: "b", tx: 40, voice: n },
+        { who: "tsunagi", en: "Kitsune is at school, so it goes away: take. Mayor Kame is here, so it comes to him: bring!", ja: "キツネちゃんは 学校。だから はなれて 行く：take。町長は ここ。だから 町長の ほうへ 来る：bring！", x: 34, y: 40, w: 32, tail: "b", anchor: "b", tx: 53, voice: n },
+        { who: "kame", en: "Ho ho! Bring and take look from the speaker's place.", ja: "ほっほっ！ bring と take は、話す 人の 場所から 見るんじゃ。", x: 68, y: 38, w: 30, tail: "b", anchor: "b", tx: 20, voice: n },
+      ],
+    },
+    {
+      id: "p8",
+      title: "I'll bring cookies!",
+      alt: "Usagi's cosy clay kitchen with a plate of round cookies on the table. Usagi on the left talks into an old-fashioned clay telephone. Tsunagi in the middle looks surprised. Gama-chan on the right raises one finger and explains.",
+      lines: [
+        { who: "usagi", en: "Hello, Mayor Kame! I'll bring cookies to your party!", ja: "もしもし、カメ町長！ パーティーに クッキーを 持っていきますね！", x: 2, y: 29, w: 30, tail: "b", anchor: "b", tx: 78, voice: n },
+        { who: "tsunagi", en: "Bring? But you're going to his house!", ja: "bring？ でも、町長の 家に 行くんでしょ？", x: 36, y: 41, w: 26, tail: "b", anchor: "b", tx: 62, voice: n },
+        { who: "gama", en: "She's talking to him, and the cookies go toward him. So it's bring, like \"I'm coming!\"", ja: "町長と 話して いて、クッキーは 町長の ほうへ 行く。だから bring。「I'm coming!（今 行くよ！）」と 同じ だよ。", x: 64, y: 44, w: 34, tail: "b", anchor: "b", tx: 68, voice: n },
+      ],
+    },
+    {
+      id: "p9",
+      title: "Everyone brought food!",
+      alt: "Sunday. A warm party inside Mayor Kame's cottage: a long wooden table with clay food, onigiri, cookies and a cake. Mayor Kame on the left raises a cup, happy. Kitsune in the middle proudly holds up a plate of onigiri. Usagi on the right laughs as Shiba runs back to her with a red ball in his mouth.",
+      lines: [
+        { who: "kame", en: "Ho ho! Everyone brought food!", ja: "ほっほっ！ みんな 食べ物を 持ってきて くれたのう！", x: 2, y: 44, w: 26, tail: "b", anchor: "b", tx: 35, voice: n },
+        { who: "kitsune", en: "I brought onigiri!", ja: "わたしは おにぎりを 持ってきたよ！", x: 40, y: 41, w: 22, tail: "b", anchor: "b", tx: 55, voice: n },
+        { who: "usagi", en: "Look! Shiba brought the ball back!", ja: "見て！ シバが ボールを 持ってきたよ！", x: 70, y: 39, w: 28, tail: "b", anchor: "b", tx: 47, voice: n },
+      ],
+    },
+    {
+      id: "p10",
+      title: "Take some cake home!",
+      alt: "Evening at Mayor Kame's round front door, golden light. Mayor Kame on the left holds out small plain boxes of cake. Usagi takes one with a bow. All seven friends stand together and wave goodbye; Tsunagi on the right smiles.",
+      lines: [
+        { who: "kame", en: "Please take some cake home to your family.", ja: "ケーキを 家族に 持って帰って おくれ。", x: 1, y: 46, w: 26, tail: "b", anchor: "b", tx: 59, voice: n },
+        { who: "usagi", en: "Thank you! I'll take it home.", ja: "ありがとう！ 家に 持って帰ります。", x: 29, y: 46, w: 22, tail: "b", anchor: "b", tx: 18, voice: n },
+        { who: "tsunagi", en: "Bring: toward me or you. Take: away to another place!", ja: "bring は わたしや あなたの ほうへ。take は ほかの 場所へ！", x: 70, y: 48, w: 28, tail: "b", anchor: "b", tx: 89, voice: n },
+        { who: "caption", en: "Tip: bring = carry and come (toward the speaker or the listener) / take = carry and go (away to another place)", ja: "bring＝持って くる（話す人・聞く人のほうへ）／take＝持って いく（ほかの場所へ）", x: 2, y: 15, w: 96, tail: "n", anchor: "b", voice: n },
+      ],
+    },
+  ],
+};
+
 /** every clay grammar comic, newest last */
-export const CLAY_COMICS: ClayComic[] = [WHOSE_PARK, WISH_COULD, EMPTY_PLATE, CUP_OF_SEA, ONE_PLASTIC, KANTO_AREA, WHICH_LEFT];
+export const CLAY_COMICS: ClayComic[] = [WHOSE_PARK, WISH_COULD, EMPTY_PLATE, CUP_OF_SEA, ONE_PLASTIC, KANTO_AREA, WHICH_LEFT, BRING_TAKE];
 export const clayComic = (id: string) => CLAY_COMICS.find((c) => c.id === id);

@@ -14,6 +14,7 @@ Students find them through Home search ("clay comic", the title, or the grammar 
 | `one-plastic` | One Plastic? | plastic / a plastic bottle, glass / a glass, chicken / a chicken (G6 · Save the animals) | "Plastic Is A Big Problem" (Dec 2026) |
 | `kanto-area` | The Kanto? | Kanto / the Kanto area, the Pacific Ocean, Mt. Tsukuba (G6 · My Best Memory) | "Let's go to the Kanto Area" (Dec 2026) |
 | `which-left` | Which Left? | to your left / on your left / on the left (G5 · Let's go to the zoo.) — moving panels | "To Your Left, On the Left: Two Ways of Pointing" (Dec 2026) |
+| `bring-take` | Bring or Take? | bring / take: toward me or you, or away; bring toward the listener (G8 · What is important in a homestay?) | "“Bring” vs. “Take”" and "Malayalam: Actor-Based Direction" in the Verbs doc (Dec 2026) |
 
 ## The cast (keep every comic the same)
 
@@ -63,6 +64,9 @@ the image. Leave empty space at the top for speech bubbles.*
    - or a to / on table ("Which Left?": sentence | where to look | where it is | Japanese). "where to look" is ○ exactly
      when the sentence has to … left or turn left, "where it is" exactly when it has on … left (`POINT`, `TO_LEFT`,
      `ON_LEFT`).
+   - or a bring / take table ("Bring or Take?": sentence | toward me / you | away to another place | Japanese). "toward me /
+     you" is ○ exactly when the sentence has bring / brought, "away" exactly when it has take / took (`MOVE`, `BRING`,
+     `TAKE`).
    - a moving panel gets `motion: true` (see "Moving panels" below).
 6. Voices: `bun scripts/voice-claycomics.ts` → `scripts/colab/voice-batches/claycomics.tsv` + `claycomics-ja.tsv`.
    Push, then in Colab (Learning_Hub_Voices, renbol2025) set step 6 LINES_URL to the raw GitHub address of
