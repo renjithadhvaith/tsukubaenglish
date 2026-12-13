@@ -1459,6 +1459,435 @@ export const WHICH_LEFT: ClayComic = {
   ],
 };
 
+export const BRING_TAKE: ClayComic = {
+  id: "bring-take",
+  title: "Bring or Take?",
+  titleJa: "持ってくる？ 持っていく？",
+  grammar: "bring / take: toward me or you, or away (G8 · What is important in a homestay?)",
+  grade: "g8",
+  keywords:
+    "bring take brought took bring back take home fetch come go come or go test homestay unit 4 what is important in a homestay party gift present speaker listener here there deixis motion verbs Malayalam Kerala kondu varuka kondu pokuka 持ってくる 持っていく 持って帰る 来る 行く 今行きます ホームステイ パーティー 手紙",
+  intro: {
+    point: "bring / take",
+    en: [
+      "Bring: the thing comes toward me or you. \"Bring your book here.\"",
+      "Take: the thing goes away to another place. \"Take this letter to Mayor Kame.\"",
+      "Come or go test: would you say come? Use bring. Would you say go? Use take.",
+      "Bring is carry and come. Take is carry and go.",
+    ],
+    ja: [
+      "bring：ものが「わたし」や「あなた」のほうへ来ます。「Bring your book here.」（本をここに持ってきて。）",
+      "take：ものが、ほかの場所へはなれて行きます。「Take this letter to Mayor Kame.」（この手紙をカメ町長に持っていって。）",
+      "come か go かテスト：come と言える？ なら bring。go と言える？ なら take。",
+      "bring は「持って＋来る」。take は「持って＋行く」。",
+    ],
+    jaSay: [
+      "ブリング。ものが、わたし や あなた の ほうへ 来ます。ブリング ユア ブック ヒア。本を ここに 持ってきて。",
+      "テイク。ものが、ほかの 場所へ はなれて 行きます。テイク ディス レター トゥー メイヤー カメ。この 手紙を カメ町長に 持っていって。",
+      "カム か ゴー か テスト。カム と 言える？ なら ブリング。ゴー と 言える？ なら テイク。",
+      "ブリング は、持って、来る。テイク は、持って、行く。",
+    ],
+    /* toward me / you (bring) or away to another place (take). Checked by MOVE in clayComics.test.ts: ○ under
+       "toward me / you" ⇔ the sentence has bring / brought; ○ under "away to another place" ⇔ take / took. */
+    table: {
+      rowHead: true,
+      head: [
+        { en: "sentence", ja: "文" },
+        { en: "toward me / you", ja: "わたし・あなたのほうへ" },
+        { en: "away to another place", ja: "ほかの場所へ" },
+        { en: "Japanese", ja: "日本語" },
+      ],
+      rows: [
+        ["Bring your book here.", YES, NO, "本をここに持ってきて。"],
+        ["Can you bring me some water?", YES, NO, "水を持ってきてくれる？"],
+        ["I'll bring cookies to your party.", YES, NO, "あなたのパーティーにクッキーを持っていくね。"],
+        ["Take this letter to Mayor Kame.", NO, YES, "この手紙をカメ町長に持っていって。"],
+        ["Take your umbrella with you.", NO, YES, "かさを持っていきなさい。"],
+        ["Please take some cake home.", NO, YES, "ケーキを家に持って帰ってね。"],
+      ],
+      note: {
+        en: "Bring: toward me or you. Take: away to another place. Look at row 3: Japanese uses iku (go), but English says bring!",
+        ja: "bring は「わたし・あなたのほうへ」。take は「ほかの場所へ」。3行目を見よう：日本語は「行く」なのに、英語は bring！",
+      },
+    },
+    more: [
+      {
+        point: "Who is speaking? Where are you?",
+        en: [
+          "Bring and take look from the place of the speaker, or of the person they are talking to.",
+          "One letter, two words. Kitsune at school: \"Take this to Mayor Kame.\" Mayor Kame at home: \"You brought me a letter!\"",
+          "Bring works toward the listener, too. Going to a friend's party? Say \"I'll bring cookies to your party.\"",
+          "Use English come and go for the test. When your mom calls you, English says \"I'm coming!\" Japanese says ima ikimasu, with go.",
+          "Bring also works for where you will be. The teacher says \"Please bring your textbook tomorrow.\" It comes to school, where the teacher will be.",
+        ],
+        ja: [
+          "bring と take は、話す人、または話しかけている相手の「いる場所」から見ます。",
+          "1つの手紙に、2つのことば。学校にいるキツネちゃん：「Take this to Mayor Kame.」 家にいるカメ町長：「You brought me a letter!」",
+          "bring は「聞く人のほうへ」でも使います。友だちのパーティーに行くとき：「I'll bring cookies to your party.」（パーティーにクッキーを持っていくね。）",
+          "テストには英語の come と go を使おう。お母さんに呼ばれたとき、英語は「I'm coming!」、日本語は「今行きます！」と go で言います。",
+          "bring は「これから相手がいる場所」にも使います。先生の「Please bring your textbook tomorrow.」（明日、教科書を持ってきてね。）は、先生がいる学校へ来るからです。",
+        ],
+        jaSay: [
+          "ブリング と テイク は、話す 人、または 話しかけて いる 相手の、いる 場所 から 見ます。",
+          "ひとつの 手紙に、ふたつの ことば。学校に いる キツネちゃん。テイク ディス トゥー メイヤー カメ。家に いる カメ町長。ユー ブロート ミー ア レター！",
+          "ブリング は、聞く 人の ほうへ でも 使います。友だちの パーティーに 行く とき。アイル ブリング クッキーズ トゥー ユア パーティー。パーティーに クッキーを 持っていくね。",
+          "テストには、英語の カム と ゴー を 使おう。お母さんに 呼ばれた とき、英語は アイム カミング、日本語は 今 行きます、と ゴー で 言います。",
+          "ブリング は、これから 相手が いる 場所 にも 使います。先生の プリーズ ブリング ユア テキストブック トゥモロー。明日、教科書を 持ってきてね。は、先生が いる 学校へ 来る から です。",
+        ],
+      },
+      {
+        point: "Bring and take in other languages",
+        en: [
+          "Japanese: motte kuru (hold and come) is bring. Motte iku (hold and go) is take. A lot like English!",
+          "Malayalam, a language of Kerala in India: kondu varuka (take and come) is bring. Kondu pokuka (take and go) is take.",
+          "In Malayalam, the carrying word is always take. So people from Kerala sometimes say take for bring. In English, say \"Bring your book here.\"",
+          "Japanese has one more: motte kaeru (hold and go home). In English, that's take it home.",
+          "Fetch is go, get it, and bring it back. Dogs love to play fetch, like Shiba!",
+        ],
+        ja: [
+          "日本語：「持ってくる」（持って＋来る）が bring。「持っていく」（持って＋行く）が take。英語とよくにています！",
+          "マラヤーラム語（インドのケーララ州のことば）：「コンドゥ ヴァルカ」（持って＋来る）が bring。「コンドゥ ポークカ」（持って＋行く）が take。",
+          "マラヤーラム語では、「持つ」の部分はいつも take と同じことば。だからケーララの人は、bring のところで take と言うことがあります。英語では「Bring your book here.」と言おう。",
+          "日本語にはもう1つあります：「持って帰る」（持って＋帰る）。英語では take it home です。",
+          "fetch は「行って、取って、持ってくる」こと。犬は fetch（ボール取り）が大好き。シバもね！",
+        ],
+        jaSay: [
+          "日本語。持ってくる、持って、来る、が ブリング。持っていく、持って、行く、が テイク。英語と よく にています！",
+          "マラヤーラム語、インドの ケーララ州の ことば。コンドゥ ヴァルカ、持って、来る、が ブリング。コンドゥ ポークカ、持って、行く、が テイク。",
+          "マラヤーラム語 では、持つ の 部分は いつも テイク と 同じ ことば。だから ケーララの 人は、ブリング の ところで テイク と 言う ことが あります。英語では、ブリング ユア ブック ヒア、と 言おう。",
+          "日本語には もう ひとつ あります。持って帰る、持って、帰る。英語では テイク イット ホーム です。",
+          "フェッチ は、行って、取って、持ってくる こと。犬は フェッチ、ボール取り が 大好き。シバも ね！",
+        ],
+      },
+    ],
+  },
+  panels: [
+    {
+      id: "p1",
+      title: "Mayor Kame's party",
+      alt: "The round front door of Mayor Kame's little clay cottage. Mayor Kame on the left stands in the open door with his giant brass key and waves. Tsunagi in the middle jumps with joy. Usagi on the right holds her paws together, happy.",
+      lines: [
+        { who: "kame", en: "Ho ho! Come to my house on Sunday. Please bring your favorite food!", ja: "ほっほっ！ 日曜日に わしの 家へ おいで。好きな 食べ物を 持ってきて おくれ！", x: 14, y: 30, w: 28, tail: "b", anchor: "b", tx: 64, voice: n },
+        { who: "tsunagi", en: "A party! What can I bring?", ja: "パーティーだ！ 何を 持っていこうかな？", x: 44, y: 34, w: 24, tail: "b", anchor: "b", tx: 71, voice: n },
+        { who: "usagi", en: "I can bring cookies!", ja: "わたし、クッキーを 持っていけるよ！", x: 70, y: 31, w: 26, tail: "b", anchor: "b", tx: 52, voice: n },
+      ],
+    },
+    {
+      id: "p2",
+      title: "Take it here?",
+      alt: "A cosy clay classroom. Far back on the left, Gama-chan stands by a tall wooden shelf holding a big plain cardboard box. Tsunagi in the middle tilts her head. Kitsune on the right, near us at a table with party things, waves Gama-chan over with one paw.",
+      lines: [
+        /* wrong on purpose: shown, never read aloud (the box comes toward Kitsune, so it's bring) */
+        { who: "kitsune", en: "Gama-chan! Take that box here, please!", ja: "ガマちゃん！ その 箱、ここに 持ってきて！", x: 64, y: 29, w: 30, tail: "b", anchor: "b", tx: 55, voice: n, mute: true },
+        { who: "gama", en: "Hmm? Where do you want this box?", ja: "ん？ この 箱、どこに ほしいの？", x: 2, y: 31, w: 26, tail: "b", anchor: "b", tx: 57, voice: n },
+        { who: "tsunagi", en: "Take... toward Kitsune? Hmm...", ja: "take… キツネちゃんの ほうへ？ うーん…", x: 33, y: 34, w: 28, tail: "t", anchor: "b", tx: 61, voice: n },
+      ],
+    },
+    {
+      id: "p3",
+      title: "Toward you, or away?",
+      alt: "Still in the classroom. Professor Hoot on the left sits on a desk with his tiny book and raises one wing. Kitsune in the middle scratches her head. Gama-chan on the right holds the big box and listens.",
+      lines: [
+        { who: "hoot", en: "Hoo-hoo! Is the box coming toward you, or going away from you?", ja: "ホッホー！ 箱は きみの ほうへ 来るの？ それとも きみから はなれて 行くの？", x: 2, y: 22, w: 32, tail: "b", anchor: "b", tx: 52, voice: n },
+        { who: "kitsune", en: "Toward me! It's coming here.", ja: "わたしの ほうへ！ ここに 来るよ。", x: 36, y: 31, w: 24, tail: "b", anchor: "b", tx: 38, voice: n },
+        { who: "gama", en: "Then it's bring. I'll bring it to you!", ja: "じゃあ bring だね。きみの ところへ 持っていくよ！", x: 66, y: 33, w: 30, tail: "b", anchor: "b", tx: 82, voice: n },
+      ],
+    },
+    {
+      id: "p4",
+      title: "Come or go?",
+      alt: "The classroom. Gama-chan on the left, now next to Kitsune, raises one hand and explains. Kitsune in the middle hugs the big box, happy. Tsunagi on the right has a bright idea face.",
+      lines: [
+        { who: "gama", en: "Bring is carry and come. Take is carry and go.", ja: "bring は「持って 来る」。take は「持って 行く」。", x: 2, y: 32, w: 30, tail: "b", anchor: "b", tx: 65, voice: n },
+        { who: "kitsune", en: "Bring it here! Got it!", ja: "「ここに 持ってきて」だね！ わかった！", x: 34, y: 30, w: 24, tail: "b", anchor: "b", tx: 42, voice: n },
+        { who: "tsunagi", en: "Would you say come? Then say bring!", ja: "come って 言える？ それなら bring だね！", x: 62, y: 34, w: 30, tail: "b", anchor: "b", tx: 61, voice: n },
+      ],
+    },
+    {
+      id: "p5",
+      title: "Take it to Mayor Kame",
+      alt: "By the classroom door. Kitsune on the left holds out a small plain envelope. Tsunagi in the middle takes it, ready to run. Usagi on the right points out of the window, far away.",
+      lines: [
+        { who: "kitsune", en: "Tsunagi, please take this letter to Mayor Kame.", ja: "ツナギ、この 手紙を カメ町長に 持っていって。", x: 2, y: 29, w: 30, tail: "b", anchor: "b", tx: 56, voice: n },
+        { who: "tsunagi", en: "OK! I'll take it to his house.", ja: "オーケー！ 町長の 家に 持っていくね。", x: 36, y: 36, w: 25, tail: "b", anchor: "b", tx: 56, voice: n },
+        { who: "usagi", en: "It goes away from here, so it's take!", ja: "ここから はなれて 行くから、take だね！", x: 66, y: 30, w: 30, tail: "b", anchor: "b", tx: 60, voice: n },
+      ],
+    },
+    {
+      id: "p6",
+      title: "You brought me a letter!",
+      alt: "Mayor Kame's round front door again. Tsunagi on the left, a little out of breath, holds out the envelope. Mayor Kame on the right stands in his doorway and smiles, very pleased.",
+      lines: [
+        { who: "tsunagi", en: "Mayor Kame! Here is a letter from Kitsune!", ja: "カメ町長！ キツネちゃんからの 手紙です！", x: 3, y: 44, w: 25, tail: "b", anchor: "b", tx: 90, voice: n },
+        { who: "kame", en: "Ho ho! You brought me a letter! Thank you!", ja: "ほっほっ！ 手紙を 持ってきて くれたんじゃな！ ありがとう！", x: 58, y: 40, w: 30, tail: "b", anchor: "b", tx: 43, voice: n },
+        { who: "tsunagi", en: "Wait! Kitsune said take. Mayor Kame said bring!", ja: "あれ？ キツネちゃんは take、町長は bring って 言った！", x: 30, y: 30, w: 27, tail: "t", anchor: "b", tx: 6, voice: n },
+      ],
+    },
+    {
+      id: "p7",
+      title: "Who is speaking?",
+      alt: "Mayor Kame's little front garden with flowers and a low fence. Professor Hoot on the left sits on a fence post with his tiny book. Tsunagi in the middle holds up one finger, thinking hard. Mayor Kame on the right holds the opened letter and nods.",
+      lines: [
+        { who: "hoot", en: "Hoo-hoo! It's one letter. Who is speaking? Where are they?", ja: "ホッホー！ 手紙は 1つだよ。話して いるのは だれ？ その人は どこに いる？", x: 2, y: 27, w: 30, tail: "b", anchor: "b", tx: 40, voice: n },
+        { who: "tsunagi", en: "Kitsune is at school, so it goes away: take. Mayor Kame is here, so it comes to him: bring!", ja: "キツネちゃんは 学校。だから はなれて 行く：take。町長は ここ。だから 町長の ほうへ 来る：bring！", x: 34, y: 40, w: 32, tail: "b", anchor: "b", tx: 53, voice: n },
+        { who: "kame", en: "Ho ho! Bring and take look from the speaker's place.", ja: "ほっほっ！ bring と take は、話す 人の 場所から 見るんじゃ。", x: 68, y: 38, w: 30, tail: "b", anchor: "b", tx: 20, voice: n },
+      ],
+    },
+    {
+      id: "p8",
+      title: "I'll bring cookies!",
+      alt: "Usagi's cosy clay kitchen with a plate of round cookies on the table. Usagi on the left talks into an old-fashioned clay telephone. Tsunagi in the middle looks surprised. Gama-chan on the right raises one finger and explains.",
+      lines: [
+        { who: "usagi", en: "Hello, Mayor Kame! I'll bring cookies to your party!", ja: "もしもし、カメ町長！ パーティーに クッキーを 持っていきますね！", x: 2, y: 29, w: 30, tail: "b", anchor: "b", tx: 78, voice: n },
+        { who: "tsunagi", en: "Bring? But you're going to his house!", ja: "bring？ でも、町長の 家に 行くんでしょ？", x: 36, y: 41, w: 26, tail: "b", anchor: "b", tx: 62, voice: n },
+        { who: "gama", en: "She's talking to him, and the cookies go toward him. So it's bring, like \"I'm coming!\"", ja: "町長と 話して いて、クッキーは 町長の ほうへ 行く。だから bring。「I'm coming!（今 行くよ！）」と 同じ だよ。", x: 64, y: 44, w: 34, tail: "b", anchor: "b", tx: 68, voice: n },
+      ],
+    },
+    {
+      id: "p9",
+      title: "Everyone brought food!",
+      alt: "Sunday. A warm party inside Mayor Kame's cottage: a long wooden table with clay food, onigiri, cookies and a cake. Mayor Kame on the left raises a cup, happy. Kitsune in the middle proudly holds up a plate of onigiri. Usagi on the right laughs as Shiba runs back to her with a red ball in his mouth.",
+      lines: [
+        { who: "kame", en: "Ho ho! Everyone brought food!", ja: "ほっほっ！ みんな 食べ物を 持ってきて くれたのう！", x: 2, y: 44, w: 26, tail: "b", anchor: "b", tx: 35, voice: n },
+        { who: "kitsune", en: "I brought onigiri!", ja: "わたしは おにぎりを 持ってきたよ！", x: 40, y: 41, w: 22, tail: "b", anchor: "b", tx: 55, voice: n },
+        { who: "usagi", en: "Look! Shiba brought the ball back!", ja: "見て！ シバが ボールを 持ってきたよ！", x: 70, y: 39, w: 28, tail: "b", anchor: "b", tx: 47, voice: n },
+      ],
+    },
+    {
+      id: "p10",
+      title: "Take some cake home!",
+      alt: "Evening at Mayor Kame's round front door, golden light. Mayor Kame on the left holds out small plain boxes of cake. Usagi takes one with a bow. All seven friends stand together and wave goodbye; Tsunagi on the right smiles.",
+      lines: [
+        { who: "kame", en: "Please take some cake home to your family.", ja: "ケーキを 家族に 持って帰って おくれ。", x: 1, y: 46, w: 26, tail: "b", anchor: "b", tx: 59, voice: n },
+        { who: "usagi", en: "Thank you! I'll take it home.", ja: "ありがとう！ 家に 持って帰ります。", x: 29, y: 46, w: 22, tail: "b", anchor: "b", tx: 18, voice: n },
+        { who: "tsunagi", en: "Bring: toward me or you. Take: away to another place!", ja: "bring は わたしや あなたの ほうへ。take は ほかの 場所へ！", x: 70, y: 48, w: 28, tail: "b", anchor: "b", tx: 89, voice: n },
+        { who: "caption", en: "Tip: bring = carry and come (toward the speaker or the listener) / take = carry and go (away to another place)", ja: "bring＝持って くる（話す人・聞く人のほうへ）／take＝持って いく（ほかの場所へ）", x: 2, y: 15, w: 96, tail: "n", anchor: "b", voice: n },
+      ],
+    },
+  ],
+};
+
 /** every clay grammar comic, newest last */
-export const CLAY_COMICS: ClayComic[] = [WHOSE_PARK, WISH_COULD, EMPTY_PLATE, CUP_OF_SEA, ONE_PLASTIC, KANTO_AREA, WHICH_LEFT];
+/* 🎂 "Five-Year-Old Shiba" (Grade 9 clay comic, Dec 13 2026). Paste this entry into src/arcade/data/clayComics.ts after
+   the newest comic, and add FIVE_YEAR_OLD at the end of CLAY_COMICS. It uses the YES / NO constants and `n` that are
+   already in that file. Source: Renjith's Drive doc "Adjectives", sections "Compound Modifiers vs. Adjectives",
+   "Compound Modifiers And Adjectival Compounds" and "The Curious Case of “One-Bited Chicken”".
+   Look: the first mixed comic. The clay cast is the same as always, but every background and object is a real
+   photograph (a real park, a real bakery café, a real red bicycle). See PANEL-PROMPTS.md.
+   Story: it's Shiba's fifth birthday. Kitsune writes the card and reads it out as "a five-years-old dog" (p2): wrong on
+   purpose (mute: shown, never read aloud). Hoot: before a noun the words join hands with hyphens and year has no s;
+   Gama-chan: after is, say it the long way (five years old). Then one-bite cookies (一口クッキー), a red bike (one word, no
+   hyphen), a beautifully made cake (no hyphen after -ly), 5さいの犬 (Japanese の does the joining), and the party. */
+export const FIVE_YEAR_OLD: ClayComic = {
+  id: "five-year-old",
+  title: "Five-Year-Old Shiba",
+  titleJa: "5さいの シバ",
+  grammar: "compound modifiers: a five-year-old child / the child is five years old, a red car / the car is red (G9 · Help each other in a disaster?)",
+  grade: "g9",
+  keywords:
+    "compound modifier compound adjective adjectival compound hyphen hyphens hyphenated five-year-old five years old year old age birthday two-hour three-day one-bite bite-sized red car adjective before a noun after is attributive predicative -ly adverb beautifully made highly anticipated long-term well-known nationwide describing words 複合修飾語 複合形容詞 ハイフン 形容詞 5さい 何さい 誕生日 たんじょう日 一口 一口クッキー 名詞の前",
+  intro: {
+    point: "a five-year-old child / The child is five years old.",
+    en: [
+      "Before a noun, two or more words can work together as one describing word: a five-year-old child.",
+      "We join them with hyphens, and the middle word has no s: year, not years.",
+      "After is, we say it the long way: The child is five years old. No hyphens, and years has an s.",
+      "One word, like red, needs no hyphen. It can go before the noun or after is: a red car, the car is red.",
+    ],
+    ja: [
+      "名詞の前では、2つ以上のことばが いっしょに はたらいて、1つの「説明することば」になれます：a five-year-old child（5さいの子ども）。",
+      "ことばを ハイフン（-）で つなぎます。そして まん中のことばに s は つきません：years ではなく year。",
+      "is のあとでは、長い言い方をします：The child is five years old.（その子は5さいです。）ハイフンなし、years には s がつきます。",
+      "red のような1語なら、ハイフンは いりません。名詞の前でも、is のあとでも OK：a red car、the car is red。",
+    ],
+    jaSay: [
+      "名詞の 前では、ふたつ 以上の ことばが いっしょに はたらいて、ひとつの 説明する ことば に なれます。ア ファイブ イヤー オールド チャイルド。5さいの 子ども。",
+      "ことばを ハイフンで つなぎます。そして、まん中の ことばに エス は つきません。イヤーズ では なく、イヤー。",
+      "イズ の あとでは、長い 言い方を します。ザ チャイルド イズ ファイブ イヤーズ オールド。その 子は 5さい です。ハイフン なし、イヤーズ には エス が つきます。",
+      "レッド の ような 1語 なら、ハイフンは いりません。名詞の 前でも、イズ の あとでも オーケー。ア レッド カー。ザ カー イズ レッド。",
+    ],
+    /* sentence | before the noun? | hyphens? | Japanese. Checked by COMPOUND in clayComics.test.ts: "before the noun?" is ○
+       exactly when there is no is / are / was / were; "hyphens?" is ○ exactly when a word has a hyphen. A hyphen only comes
+       before the noun, never after is, and no part of a hyphenated word ends in s (year, not years) or -ly. A × row before
+       the noun has one describing word, or an -ly word and one more ("a beautifully made cake"). */
+    table: {
+      rowHead: true,
+      head: [
+        { en: "sentence", ja: "文" },
+        { en: "before the noun?", ja: "名詞の前？" },
+        { en: "hyphens?", ja: "ハイフン？" },
+        { en: "Japanese", ja: "日本語" },
+      ],
+      rows: [
+        ["a five-year-old child", YES, YES, "5さいの子ども"],
+        ["The child is five years old.", NO, NO, "その子は5さいです。"],
+        ["a two-hour movie", YES, YES, "2時間の映画"],
+        ["The movie is two hours long.", NO, NO, "その映画は2時間です。"],
+        ["a one-bite cookie", YES, YES, "一口クッキー"],
+        ["a red car", YES, NO, "赤い車"],
+        ["The car is red.", NO, NO, "その車は赤い。"],
+        ["a beautifully made cake", YES, NO, "きれいに作られたケーキ"],
+      ],
+      note: {
+        en: "Two or more words before a noun: join them with hyphens (year, not years). After is: no hyphens. One word, or a word with -ly: no hyphen.",
+        ja: "名詞の前に2語以上：ハイフンでつなぐ（years ではなく year）。is のあと：ハイフンなし。1語、または -ly のことば：ハイフンなし。",
+      },
+    },
+    more: [
+      {
+        point: "Hyphen tips",
+        en: [
+          "A word with -ly needs no hyphen: a beautifully made cake, a highly anticipated event.",
+          "Hyphens help the reader. A small-animal doctor helps small animals. Without the hyphen, a small animal doctor could be a doctor who is small!",
+          "Number words work this way, too: a two-hour movie, a three-day trip, a ten-dollar bill.",
+          "Hitokuchi chikin is one-bite chicken, or bite-sized chicken. In bite-sized, the -ed goes on size, not on bite!",
+          "You can't hear a hyphen. When you speak, say a five-year-old child smoothly, as one group.",
+        ],
+        ja: [
+          "-ly のことばには ハイフンは いりません：a beautifully made cake（きれいに作られたケーキ）、a highly anticipated event（とても楽しみにされているイベント）。",
+          "ハイフンは 読む人を 助けます。a small-animal doctor は「小さな動物」の お医者さん。ハイフンがないと、a small animal doctor は「小さい 動物のお医者さん」、つまり お医者さんが 小さい、とも 読めてしまいます！",
+          "数のことばも 同じです：a two-hour movie（2時間の映画）、a three-day trip（3日間の旅行）、a ten-dollar bill（10ドル札）。",
+          "「一口チキン」は one-bite chicken、または bite-sized chicken。bite-sized では、-ed は bite ではなく size につきます！",
+          "ハイフンは 耳には 聞こえません。話すときは、a five-year-old child を ひとまとまりで なめらかに 言いましょう。",
+        ],
+        jaSay: [
+          "エル ワイ の ことばには、ハイフンは いりません。ア ビューティフリー メイド ケーキ。きれいに 作られた ケーキ。ア ハイリー アンティシペイテッド イベント。とても 楽しみに されている イベント。",
+          "ハイフンは、読む 人を 助けます。ア スモール アニマル ドクター は、小さな 動物 の お医者さん。ハイフンが ないと、小さい 動物の お医者さん、つまり、お医者さんが 小さい、とも 読めて しまいます！",
+          "数の ことばも 同じ です。ア ツー アワー ムービー、2時間の 映画。ア スリー デイ トリップ、3日間の 旅行。ア テン ダラー ビル、10ドル札。",
+          "一口チキン は、ワン バイト チキン、または バイト サイズド チキン。バイト サイズド では、イー ディー は バイト では なく、サイズ に つきます！",
+          "ハイフンは 耳には 聞こえません。話す ときは、ア ファイブ イヤー オールド チャイルド を、ひとまとまりで なめらかに 言いましょう。",
+        ],
+      },
+      {
+        point: "What it is, what it does",
+        en: [
+          "An adjectival compound is what a word is: two or more words that make one adjective, like well-known or long-term.",
+          "A compound modifier is what a word does: it stands before a noun and describes it.",
+          "A long-term plan: long-term is both. The plan is long-term: it is an adjectival compound, but not a compound modifier.",
+          "So a compound modifier always comes before its noun. An adjectival compound can also come after is.",
+          "In Japanese, no does the joining: gosai no inu. In English, hyphens do it: a five-year-old dog.",
+        ],
+        ja: [
+          "adjectival compound（複合形容詞）は、ことばが「何であるか」：well-known や long-term のように、2つ以上のことばで できた1つの形容詞です。",
+          "compound modifier（複合修飾語）は、ことばが「何をするか」：名詞の前に立って、その名詞を説明します。",
+          "a long-term plan（長期の計画）の long-term は、両方です。The plan is long-term. では、複合形容詞ですが、複合修飾語ではありません。",
+          "だから compound modifier は いつも名詞の前。adjectival compound は is のあとにも 来られます。",
+          "日本語では「の」が つなぎます：「5さいの犬」。英語では ハイフンが つなぎます：a five-year-old dog。",
+        ],
+        jaSay: [
+          "アジェクティバル コンパウンド、複合形容詞 は、ことばが 何で あるか。ウェル ノウン や ロング ターム の ように、ふたつ 以上の ことばで できた、ひとつの 形容詞 です。",
+          "コンパウンド モディファイアー、複合修飾語 は、ことばが 何を するか。名詞の 前に 立って、その 名詞を 説明します。",
+          "ア ロング ターム プラン、長期の 計画 の ロング ターム は、両方 です。ザ プラン イズ ロング ターム、では、複合形容詞 ですが、複合修飾語 では ありません。",
+          "だから、コンパウンド モディファイアー は、いつも 名詞の 前。アジェクティバル コンパウンド は、イズ の あとにも 来られます。",
+          "日本語では、の が つなぎます。5さいの 犬。英語では、ハイフンが つなぎます。ア ファイブ イヤー オールド ドッグ。",
+        ],
+      },
+    ],
+  },
+  panels: [
+    {
+      id: "p1",
+      title: "Shiba's birthday",
+      alt: "A real park in late autumn, photographed: a weathered wooden bench, yellow ginkgo trees and a gravel path. The clay friends stand on the bench. Usagi on the left smiles and points at Shiba. Tsunagi in the middle jumps with joy. Kitsune on the right holds up a pencil, proud. Shiba sits in front, wagging his tail.",
+      lines: [
+        { who: "usagi", en: "Today is Shiba's birthday. He is five years old!", ja: "今日は シバの たんじょう日。5さいに なったよ！", x: 2, y: 30, w: 28, tail: "b", anchor: "b", tx: 64, voice: n },
+        { who: "tsunagi", en: "Five years old! Let's make him a card.", ja: "5さい！ カードを 作ろう。", x: 32, y: 28, w: 24, tail: "b", anchor: "b", tx: 46, voice: n },
+        { who: "kitsune", en: "I'll write it! I'm good at writing.", ja: "わたしが 書く！ 書くのは とくい なんだ。", x: 58, y: 31, w: 28, tail: "b", anchor: "b", tx: 21, voice: n },
+      ],
+    },
+    {
+      id: "p2",
+      title: "Five-years-old?",
+      alt: "A real bakery café, photographed: a wooden table by the window with real coloured pencils and a blank folded card. Kitsune on the left holds up the card and reads it out proudly. Usagi in the middle peeks at it, unsure. Tsunagi on the right tilts her head, thinking.",
+      lines: [
+        /* wrong on purpose: shown, never read aloud (before a noun it is five-year-old: hyphens, and year has no s) */
+        { who: "kitsune", en: "Listen! Happy birthday to a five-years-old dog!", ja: "聞いて！ 5さいの 犬、おたんじょう日 おめでとう！", x: 10, y: 30, w: 30, tail: "b", anchor: "b", tx: 63, voice: n, mute: true },
+        { who: "usagi", en: "Hmm... five years old, or five-year-old?", ja: "うーん… five years old？ それとも five-year-old？", x: 41, y: 34, w: 26, tail: "b", anchor: "b", tx: 42, voice: n },
+        { who: "tsunagi", en: "Years or year? Which one is right?", ja: "years？ year？ どっちが 正しいの？", x: 69, y: 36, w: 28, tail: "t", anchor: "b", tx: 14, voice: n },
+      ],
+    },
+    {
+      id: "p3",
+      title: "Words hold hands",
+      alt: "The bakery café table. Professor Hoot on the left stands next to a real white teacup and raises one wing like a teacher. Kitsune in the middle looks at the card, surprised. Gama-chan on the right raises one finger and explains.",
+      lines: [
+        { who: "hoot", en: "Hoo-hoo! Before a noun, the words hold hands with hyphens: a five-year-old dog.", ja: "ホッホー！ 名詞の 前では、ことばが ハイフンで 手を つなぐ：a five-year-old dog。", x: 6, y: 38, w: 32, tail: "b", anchor: "b", tx: 69, voice: n },
+        { who: "kitsune", en: "Hyphens? The little lines?", ja: "ハイフン？ あの 小さな 線？", x: 40, y: 30, w: 22, tail: "b", anchor: "b", tx: 45, voice: n },
+        { who: "gama", en: "Yes. The words work as one, so year has no s.", ja: "そう。ことばが ひとつに なって はたらくから、year に s は つかないんだ。", x: 64, y: 40, w: 32, tail: "b", anchor: "b", tx: 37, voice: n },
+      ],
+    },
+    {
+      id: "p4",
+      title: "After is",
+      alt: "The bakery café table. Gama-chan on the left points at Shiba. Tsunagi in the middle counts on her fingers. Usagi on the right claps, happy. Shiba sits on the table next to the blank card.",
+      lines: [
+        { who: "gama", en: "After is, say it the long way: Shiba is five years old.", ja: "is の あとなら、長い 言い方：Shiba is five years old。", x: 2, y: 46, w: 30, tail: "b", anchor: "b", tx: 29, voice: n },
+        { who: "tsunagi", en: "No hyphens, and years has an s!", ja: "ハイフンなし、years には s が つく！", x: 42, y: 36, w: 24, tail: "b", anchor: "b", tx: 63, voice: n },
+        { who: "usagi", en: "Before the noun, five-year-old. After is, five years old!", ja: "名詞の 前は five-year-old。is の あとは five years old！", x: 68, y: 34, w: 30, tail: "b", anchor: "b", tx: 20, voice: n },
+      ],
+    },
+    {
+      id: "p5",
+      title: "One-bite cookies",
+      alt: "The real bakery counter, photographed: a tray of small round cookies and loaves of bread on the shelves behind. Mayor Kame on the left points at the tray of cookies. Kitsune in the middle holds one tiny cookie, delighted. Tsunagi on the right has a bright idea face, one finger up.",
+      lines: [
+        { who: "kame", en: "Ho ho! These are hitokuchi cookies. In English, they're one-bite cookies!", ja: "ほっほっ！ これは 一口クッキー。英語では one-bite cookies じゃ！", x: 6, y: 38, w: 32, tail: "b", anchor: "b", tx: 81, voice: n },
+        { who: "kitsune", en: "One-bite, with no s? Just like five-year-old!", ja: "one-bite で、s なし？ five-year-old と 同じだ！", x: 40, y: 32, w: 22, tail: "b", anchor: "b", tx: 45, voice: n },
+        { who: "tsunagi", en: "A two-hour party, a three-day trip... the middle word has no s!", ja: "a two-hour party、a three-day trip… まん中の ことばに s は つかない！", x: 64, y: 38, w: 33, tail: "b", anchor: "b", tx: 30, voice: n },
+      ],
+    },
+    {
+      id: "p6",
+      title: "A red bike",
+      alt: "A real sidewalk in front of the bakery, photographed: a real red city bicycle is parked by the shop window. Usagi on the left points at the red bicycle. Professor Hoot in the middle sits on the bicycle's basket and raises one wing. Kitsune on the right nods.",
+      lines: [
+        { who: "usagi", en: "Look, a red bike! The bike is red.", ja: "見て、赤い 自転車！ その 自転車は 赤いね。", x: 2, y: 46, w: 22, tail: "b", anchor: "b", tx: 82, voice: n },
+        { who: "hoot", en: "Hoo-hoo! Red is one word. It goes before the noun or after is, with no hyphen.", ja: "ホッホー！ red は 1語。名詞の 前でも is の あとでも、ハイフンは いらない。", x: 25, y: 26, w: 50, tail: "b", anchor: "b", tx: 52, voice: n },
+        { who: "kitsune", en: "One word, no hyphen. Two or more words before a noun, hyphens!", ja: "1語なら ハイフンなし。名詞の 前に 2語 以上なら、ハイフン！", x: 76, y: 46, w: 23, tail: "b", anchor: "b", tx: 17, voice: n },
+      ],
+    },
+    {
+      id: "p7",
+      title: "Beautifully made",
+      alt: "The bakery café table. Mayor Kame in the middle proudly holds up a real round birthday cake with white cream and strawberries on a cake stand. Gama-chan on the left raises one hand and explains. Tsunagi on the right scratches her head, thinking.",
+      lines: [
+        { who: "gama", en: "A word with -ly already shows its job, so it needs no hyphen.", ja: "-ly の ことばは、はたらきが もう わかるから、ハイフンは いらないんだ。", x: 2, y: 44, w: 30, tail: "b", anchor: "b", tx: 77, voice: n },
+        { who: "kame", en: "Ho ho! A beautifully made cake for Shiba!", ja: "ほっほっ！ シバに、きれいに 作られた ケーキじゃ！", x: 36, y: 36, w: 28, tail: "b", anchor: "b", tx: 50, voice: n },
+        { who: "tsunagi", en: "Two words before cake. Do we need a hyphen?", ja: "cake の 前に 2語。ハイフンは いるの？", x: 66, y: 38, w: 30, tail: "b", anchor: "b", tx: 30, voice: n },
+      ],
+    },
+    {
+      id: "p8",
+      title: "Gosai no inu",
+      alt: "The real park, photographed, on the wooden bench by the ginkgo trees. Usagi on the left holds up five fingers. Gama-chan in the middle smiles and raises one finger. Tsunagi on the right looks amazed. Shiba lies on the bench, happy.",
+      lines: [
+        { who: "usagi", en: "In Japanese, we say gosai no inu. No joins the words!", ja: "日本語では「5さいの 犬」。「の」が ことばを つなぐね！", x: 2, y: 32, w: 30, tail: "b", anchor: "b", tx: 67, voice: n },
+        { who: "gama", en: "In English, the hyphens do that job when we write.", ja: "英語では、書く ときに ハイフンが その しごとを するんだ。", x: 30, y: 42, w: 24, tail: "b", anchor: "b", tx: 50, voice: n },
+        { who: "tsunagi", en: "No in Japanese, hyphens in English!", ja: "日本語は「の」、英語は ハイフン！", x: 56, y: 36, w: 28, tail: "b", anchor: "b", tx: 32, voice: n },
+      ],
+    },
+    {
+      id: "p9",
+      title: "Party in the park",
+      alt: "A birthday picnic in the real park, photographed: a checked picnic blanket on the grass, real balloons and the cake. Kitsune on the left gives Shiba the folded card. Shiba in the middle jumps with joy. Usagi on the right claps. The other friends sit on the blanket behind them.",
+      lines: [
+        { who: "kitsune", en: "Happy birthday to our five-year-old friend!", ja: "5さいの お友だち、おたんじょう日 おめでとう！", x: 2, y: 38, w: 28, tail: "b", anchor: "b", tx: 79, voice: n },
+        { who: "shiba", en: "Woof!", ja: "ワン！", x: 36, y: 40, w: 14, tail: "b", anchor: "b", tx: 43, voice: n },
+        { who: "usagi", en: "Shiba is five years old today!", ja: "シバは 今日で 5さい！", x: 68, y: 44, w: 30, tail: "b", anchor: "b", tx: 87, voice: n },
+      ],
+    },
+    {
+      id: "p10",
+      title: "Five-year-old Shiba",
+      alt: "The real park at sunset, photographed in golden light with long soft shadows. All seven clay friends stand together on the picnic blanket. Tsunagi on the left smiles; Shiba wears a little paper party hat; Mayor Kame on the right raises one finger.",
+      lines: [
+        { who: "tsunagi", en: "Before the noun, the words hold hands: five-year-old. After is: five years old!", ja: "名詞の 前では、ことばが 手を つなぐ：five-year-old。is の あと：five years old！", x: 2, y: 36, w: 30, tail: "b", anchor: "b", tx: 15, voice: n },
+        { who: "kame", en: "Ho ho! And one word, like red, needs no hyphen at all.", ja: "ほっほっ！ そして red の ような 1語には、ハイフンは いらんのじゃ。", x: 68, y: 36, w: 30, tail: "b", anchor: "b", tx: 77, voice: n },
+        { who: "caption", en: "Tip: a five-year-old child / the child is five years old / a red car, the car is red / no hyphen after -ly: a beautifully made cake", ja: "名詞の前は five-year-old（ハイフン、year に s なし）／is のあとは five years old／1語の red はハイフンなし／-ly のあともハイフンなし", x: 33, y: 36, w: 34, tail: "n", anchor: "b", voice: n },
+      ],
+    },
+  ],
+};
+
+export const CLAY_COMICS: ClayComic[] = [WHOSE_PARK, WISH_COULD, EMPTY_PLATE, CUP_OF_SEA, ONE_PLASTIC, KANTO_AREA, WHICH_LEFT, BRING_TAKE, FIVE_YEAR_OLD];
 export const clayComic = (id: string) => CLAY_COMICS.find((c) => c.id === id);
