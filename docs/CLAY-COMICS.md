@@ -78,6 +78,12 @@ the image. Leave empty space at the top for speech bubbles.*
    - or a time-words table ("Who Ate the Cake?" page 4: time words | group | example | Japanese). An A row's example
      is the simple past (no have / has), a B row's the present perfect, and every example uses one of its row's time
      words; "…" marks a slot, as in for … (`TIMEWORD` in `clayComics.test.ts`).
+   - or a timeline slider (`timeline: TimeStop[]` on a card page, drawn by `components/tsunagiday/TimeSlider.tsx`,
+     "Who Ate the Cake?" page 5): each stop is a time word drawn as a period against NOW (A ends before NOW, B ends at
+     NOW, an open C crosses it, a closed C ends before it; `r` = the past moment of a past perfect), with its sentence,
+     its verb form (`verb`, shown in colour with have / has / had; the time word gets a wavy underline), and the
+     Japanese. The test checks the tense against the period. Its voices: English by text, Japanese under
+     "<part> tl <n>" (voice-claycomics.ts).
    - a moving panel gets `motion: true` (see "Moving panels" below).
 6. Voices: `bun scripts/voice-claycomics.ts` → `scripts/colab/voice-batches/claycomics.tsv` + `claycomics-ja.tsv`.
    Push, then in Colab (Learning_Hub_Voices, renbol2025) set step 6 LINES_URL to the raw GitHub address of

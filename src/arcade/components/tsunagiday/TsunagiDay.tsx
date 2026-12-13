@@ -35,6 +35,7 @@ import { sayPackOnly } from "../../lib/speech";
 import { vpHas, loadVoiceIndex } from "../../lib/voicepack";
 import { lowEnd } from "../../games/ride3d";
 import { CuteLoader } from "../CuteLoader";
+import { TimeSlider } from "./TimeSlider";
 import { WHO_NAME, jaKey, type DayEpisode, type DayLine } from "../../data/tsunagiDays";
 
 function appleTouch() {
@@ -262,6 +263,8 @@ export default function TsunagiDay({
         return;
       }
       if (e.key === "ArrowRight" || e.key === "ArrowLeft") {
+        /* a slider on the card (TimeSlider) moves with ← → itself */
+        if (e.target instanceof HTMLInputElement && e.target.type === "range") return;
         e.preventDefault();
         hush();
         setI((n) => Math.max(0, Math.min(N - 1, n + (e.key === "ArrowRight" ? 1 : -1))));
@@ -666,6 +669,10 @@ export default function TsunagiDay({
                     )}
                   </figure>
                 )}
+                {page.timeline && (
+                  /* Dec 14 2026: time words on a timeline with a slider ("Who Ate the Cake?" page 5) */
+                  <TimeSlider key={part} stops={page.timeline} jaKeyOf={(n) => jaKey(episode.id, part + " tl", n)} />
+                )}
                 {ip < pages.length - 1 ? (
                   <button
                     type="button"
@@ -840,6 +847,23 @@ export const TDY_CSS = `
 .tdy-itable tbody th{ background:#FBF3E6; font-size:1em; }
 .tdy-itable td.is-text{ font-size:.95em; font-weight:700; }
 .tdy-itable figcaption{ font-size:.85em; }
+/* the timeline slider on a card page (Dec 14 2026): word above, sentence and tense below */
+.tdy-tl{ margin:0; display:grid; gap:.25em; padding:.5em .6em; border:2px solid #E4D3B8; border-radius:14px; background:#FFFDF8; }
+.tdy-tl-word{ margin:0; display:flex; flex-wrap:wrap; align-items:baseline; gap:.2em .5em; }
+.tdy-tl-word b{ font-size:1.35em; color:#231F3A; }
+.tdy-tl-chip{ color:#fff; font-weight:800; font-size:.78em; padding:.1em .55em; border-radius:999px; }
+.tdy-tl svg{ width:100%; height:auto; display:block; }
+.tdy-tl-axis{ font-size:9px; fill:#8A7A66; }
+.tdy-tl-now{ font-size:10px; font-weight:800; fill:#D2463B; }
+.tdy-tl-cam{ font-size:14px; }
+.tdy-tl-range{ width:100%; margin:.1em 0; min-height:28px; cursor:pointer; }
+.tdy-tl-out{ display:grid; gap:.15em; }
+.tdy-tl-out p{ margin:0; }
+.tdy-tl-sent{ font-weight:800; font-size:1.1em; }
+.tdy-tl-say{ margin-left:.4em; border:0; background:#F6EAD6; border-radius:999px; padding:.05em .45em; cursor:pointer; font-size:1em; }
+.tdy-tl-why{ font-size:.85em; opacity:.8; }
+.tdy-tl-tense-w{ background:transparent; font-weight:900; border-bottom:3px solid; padding:0 .05em; }
+.tdy-tl-time-w{ text-decoration-thickness:2px; text-underline-offset:3px; text-decoration-style:wavy; }
 /* the bubble 🔊 is reading: lifted, outlined and gently breathing, so a child can follow the line */
 .tdy-bub.is-saying{ z-index:3; outline:3px solid #7A5CCF; outline-offset:2px;
   box-shadow:0 12px 22px -8px rgba(40,30,20,.5), inset 0 -3px 6px rgba(120,100,70,.10);

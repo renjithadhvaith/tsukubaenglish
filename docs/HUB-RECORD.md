@@ -2353,3 +2353,12 @@ Renjith: "It asks What time is it?, the sentence and the clock both show 6, ✔ 
   pack wins. Video test (14 Dec): one 8 s Flow clip ("Omni 1.2 Flash", 720p, 24 credits) from the new p7 as start
   frame: the camera pushes into the little TV until the sepia replay of Kitsune eating the cake fills the screen.
   Clean result, characters on-model. Not in the app yet.
+- Card page 5 + panel 7 loop (14 Dec, Renjith: "add the diagram on card page 5 with a small slider … changes the
+  adverbials … and tenses above and below the slider", "English sentences change … with tense words like have, ate,
+  had marked clearly", "keep playing in the TV … with a pointer from Gama-chan"). New TimeSlider: a timeline with NOW
+  and the comic's camera (📷 goes back for a finished time, stays at NOW for one that reaches now, stands at three
+  o'clock for the past perfect); 12 stops from "in 2019" to "this week", moving toward and past NOW; above the slider
+  the time word and its group, below the sentence with have / has / had and the verb form coloured, the time word
+  underlined, the tense, and the Japanese; 🔊 plays it. The reader's ← → and swipes no longer reach the slider. Panel 7:
+  Gama-chan now points at the TV with a pointer stick (Flow edit), and the panel is a moving panel: a 4 s Flow loop
+  (12 credits) where the replay plays on the TV and Gama-chan taps it (p7.mp4, 86 KB).

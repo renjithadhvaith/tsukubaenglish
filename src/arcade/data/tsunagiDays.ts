@@ -78,6 +78,27 @@ export type DayIntro = {
   more?: DayIntro[];
   /** a truth table under the lines (Dec 2026) */
   table?: DayTable;
+  /** a timeline with a slider (Dec 14 2026, "Who Ate the Cake?" page 5): each stop is a time word drawn as a period
+      on the timeline, with its sentence and tense; components/tsunagiday/TimeSlider.tsx */
+  timeline?: TimeStop[];
+};
+/** where NOW sits on a timeline (0 = far past, 100 = future edge) */
+export const TL_NOW = 80;
+export type TimeStop = {
+  /** the time word(s), " / " between them, e.g. "already / yet" */
+  word: string;
+  wordJa: string;
+  /** A finished past, B reaches now, C open or closed */
+  group: "A" | "B" | "C";
+  /** the period on the timeline, 0–100; B ends exactly at TL_NOW, an open C crosses it */
+  from: number;
+  to: number;
+  en: string;
+  ja: string;
+  /** the verb form shown in colour in the sentence ("ate", "eaten"); have / has / had are coloured too */
+  verb: string;
+  /** past perfect only: the past moment the camera stands at (three o'clock); the event (from–to) is before it */
+  r?: number;
 };
 export type DayEpisode = { id: string; title: string; titleJa: string; intro?: DayIntro; panels: DayPanel[] };
 /** the voice-pack key of a Japanese line (made with Kokoro jf_alpha; Japanese text has no ASCII key of its own) */

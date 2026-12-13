@@ -2049,6 +2049,40 @@ export const TRUTH_TIME: ClayComic = {
           },
         },
       },
+      {
+        point: "Slide along the timeline",
+        en: [
+          "Move the slider. Watch where the time sits, and where the camera stands.",
+          "A finished time ends before NOW, so the camera goes back: simple past. A time that reaches NOW keeps the camera at NOW: present perfect.",
+          "A C time that is still going crosses NOW: present perfect. If it has already closed, it is finished: simple past.",
+        ],
+        ja: [
+          "スライダーを 動かそう。時が どこに あるか、カメラが どこに 立つかを 見よう。",
+          "終わった 時は いまより前で 終わる → カメラは もどる：過去形。いまに 届く 時は カメラを いまに 置く：現在完了。",
+          "まだ 続いている C の 時は いまを またぐ：現在完了。もう 閉じていたら 終わった 時：過去形。",
+        ],
+        jaSay: [
+          "スライダーを 動かそう。時が どこに あるか、カメラが どこに 立つかを 見よう。",
+          "終わった 時は、いまより 前で 終わる。カメラは もどる。過去形。いまに 届く 時は、カメラを いまに 置く。現在完了。",
+          "まだ 続いている シー の 時は、いまを またぐ。現在完了。もう 閉じていたら、終わった 時。過去形。",
+        ],
+        /* checked in clayComics.test.ts: A ends before NOW and is simple past; B ends at NOW and is present perfect; an
+           open C crosses NOW (present perfect), a closed C ends before it (simple past); each sentence uses its word */
+        timeline: [
+          { word: "in 2019", wordJa: "2019年に", group: "A", from: 2, to: 12, en: "I visited Kyoto in 2019.", ja: "2019年に 京都を 訪れた。", verb: "visited" },
+          { word: "last week", wordJa: "先週", group: "A", from: 30, to: 42, en: "I taught three classes last week.", ja: "先週は 3クラス 教えた。", verb: "taught" },
+          { word: "two days ago", wordJa: "2日前", group: "A", from: 50, to: 54, en: "Kitsune baked a cake two days ago.", ja: "キツネは 2日前に ケーキを 焼いた。", verb: "baked" },
+          { word: "yesterday", wordJa: "きのう", group: "A", from: 58, to: 66, en: "Kitsune ate the cake yesterday.", ja: "キツネは きのう ケーキを 食べた。", verb: "ate" },
+          { word: "by three o'clock", wordJa: "3時までに", group: "A", from: 59, to: 63, r: 66, en: "Kitsune had eaten the cake by three o'clock.", ja: "キツネは 3時までに ケーキを 食べてしまっていた（カメ町長が 来たときには）。", verb: "eaten" },
+          { word: "this morning", wordJa: "けさ（いまは 午後）", group: "C", from: 71, to: 76, en: "Kitsune ate the cake this morning.", ja: "キツネは けさ ケーキを 食べた（朝は もう 終わり）。", verb: "ate" },
+          { word: "ever / never", wordJa: "これまでに／一度も", group: "B", from: 0, to: 80, en: "Have you ever eaten a leaning cake?", ja: "かたむいた ケーキを 食べたこと ある？", verb: "eaten" },
+          { word: "since 2019 / for seven years", wordJa: "2019年から／7年間", group: "B", from: 6, to: 80, en: "I have lived in Tsukuba since 2019.", ja: "2019年から つくばに 住んでいる。", verb: "lived" },
+          { word: "already / yet", wordJa: "もう／まだ", group: "B", from: 46, to: 80, en: "Kitsune has already eaten the cake.", ja: "キツネは もう ケーキを 食べてしまった。", verb: "eaten" },
+          { word: "just", wordJa: "ちょうど", group: "B", from: 75, to: 80, en: "Kitsune has just made a new cake!", ja: "キツネは ちょうど 新しい ケーキを 作った！", verb: "made" },
+          { word: "today", wordJa: "今日", group: "C", from: 72, to: 92, en: "Kitsune has eaten two cakes today!", ja: "キツネは 今日 ケーキを 2つ 食べた！（今日は まだ 続く）", verb: "eaten" },
+          { word: "this week", wordJa: "今週", group: "C", from: 62, to: 96, en: "I have taught three classes this week.", ja: "今週は 3クラス 教えた（週は まだ 続く）。", verb: "taught" },
+        ],
+      },
     ],
   },
   panels: [
@@ -2116,7 +2150,9 @@ export const TRUTH_TIME: ClayComic = {
     {
       id: "p7",
       title: "Two places at once",
-      alt: "The clay kitchen. Tsunagi in the middle tries to stand with one foot on each of two chairs that are sliding apart, wobbling with her arms out, about to fall. Beside Gama-chan, a little clay TV floats in the air and plays a sepia replay of Kitsune eating the cake. Gama-chan on the left raises one finger. Kitsune on the right covers her mouth, laughing.",
+      alt: "The clay kitchen. Tsunagi in the middle tries to stand with one foot on each of two chairs that are sliding apart, wobbling with her arms out, about to fall. Beside Gama-chan, a little clay TV floats in the air and keeps playing a sepia replay of Kitsune eating the cake; Gama-chan on the left points at it with a wooden pointer stick. Kitsune on the right covers her mouth, laughing.",
+      /* Dec 14 2026: a 4 s loop (Flow, start = end = the still): the replay plays on the TV and Gama-chan taps it */
+      motion: true,
       lines: [
         { who: "gama", en: "Look at the replay! Yesterday: I ate it.", ja: "リプレイを 見て！ yesterday：I ate it.（きのう 食べた）", x: 1, y: 44, w: 17, tail: "b", anchor: "b", tx: 70, voice: n },
         { who: "tsunagi", en: "Whoa! Have eaten keeps me now. I can't stand on both chairs!", ja: "わわっ！ have eaten は わたしを いまに 置く。両方の いすには 立てない！", x: 42, y: 30, w: 26, tail: "b", anchor: "b", tx: 30, voice: n },

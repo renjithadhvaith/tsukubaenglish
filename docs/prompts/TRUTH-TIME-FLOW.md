@@ -32,3 +32,16 @@ clay jars, and a round clay wall clock with hands but no numbers.
 Fixes (one change per edit, with the panel and a reference as ingredients): "Edit the first picture. Change only … Keep
 everything else exactly the same." Usual ones: Tsunagi's nose (use Tsunagi-L-nose.png), a plain badge (use
 Tsunagi-badge.png), numbers on the clock (remove them, keep the hands).
+
+## Panel 7 update (Dec 14 2026)
+
+1. Replay TV (image edit, ingredients: p7 + p5): "Edit the first picture. Add only one thing: a small old-fashioned clay
+   television … floating in the air at middle height between Gama-chan and Tsunagi … On the little screen, show a tiny
+   replay of the second picture … in soft faded sepia colours like an old memory."
+2. Pointer (image edit, ingredient: the TV picture): "Edit this picture. Change only the green toad Gama-chan's raised
+   hand: she now holds a small wooden teacher's pointer stick and points it at the little floating clay TV …"
+3. Loop (Video → Frames, Omni 1.2 Flash, 720p, 4 s = 12 credits, the pointer still as start AND end frame): "A
+   seamless loop … The camera stays completely still and nobody moves to a new place. Only two small things move: on
+   the little floating clay TV screen, the sepia replay plays … and Gama-chan gently taps her wooden pointer stick on
+   the TV frame twice. Tsunagi … only wobbles very slightly, and the fox on the right only blinks. No text …"
+   Encoded to p7.mp4 with the recipe in CLAY-COMICS.md (86 KB).

@@ -134,6 +134,11 @@ for (const c of CLAY_COMICS) {
   pages.forEach((pg, i) => {
     pg.en.forEach(addEn);
     pg.ja.forEach((t, n) => addJa(jaKey(c.id, i === 0 ? "intro" : "intro" + i, n), t, pg.jaSay?.[n] ?? t));
+    /* the timeline slider's sentences (TimeSlider, Dec 14 2026): English by text, Japanese under "<part> tl <n>" */
+    pg.timeline?.forEach((st, n) => {
+      addEn(st.en);
+      addJa(jaKey(c.id, (i === 0 ? "intro" : "intro" + i) + " tl", n), st.ja);
+    });
   });
   for (const p of c.panels)
     p.lines.forEach((l, n) => {

@@ -3,6 +3,7 @@ import { existsSync, statSync } from "node:fs";
 import path from "node:path";
 import { describe, expect, it } from "vitest";
 import { CLAY_COMICS, clayComic } from "./clayComics";
+import { TL_NOW } from "./tsunagiDays";
 
 /* what each truth-table column means, in logic (a = I like the first thing, b = I like the second) */
 const TRUTH: Record<string, (a: boolean, b: boolean) => boolean> = {
@@ -529,6 +530,34 @@ describe("📖 clay comics", () => {
     const cardEn = pages.flatMap((pg) => pg.en).join(" ");
     for (const s of ["speaking time", "event time", "viewpoint", "Reichenbach", "R is the viewpoint", "E and R are together, before S", "R is with S", "E, then R, then S", "Hanako was a third-grade student is true", "Hanako was a fifth-grade student is false", "will be a fifth-grade student is true now", "kinou tabeta and mou tabeta", "another world"])
       expect(cardEn).toContain(s);
+    /* page 5: the timeline slider. A ends before NOW (simple past), B ends at NOW (present perfect), an open C crosses NOW
+       (present perfect), a closed C ends before NOW (simple past); every sentence uses one of its time words */
+    const tl = pages.flatMap((pg) => pg.timeline ?? []);
+    expect(tl.length).toBeGreaterThanOrEqual(9);
+    for (const st of tl) {
+      const at = `${st.word}: "${st.en}"`;
+      expect(st.from, at).toBeLessThan(st.to);
+      expect(st.from >= 0 && st.to <= 100, at).toBe(true);
+      if (st.group === "A") expect(st.to, at).toBeLessThan(TL_NOW);
+      if (st.group === "B") expect(st.to, at).toBe(TL_NOW);
+      if (st.group === "C") expect(st.to !== TL_NOW, at).toBe(true);
+      const perfectNow = st.group === "B" || (st.group === "C" && st.to > TL_NOW);
+      if (perfectNow) expect(st.en, `${at}: reaches now → present perfect`).toMatch(PERFECT);
+      else expect(st.en, `${at}: finished → simple past`).not.toMatch(PERFECT);
+      const words = st.word.split("/").map((w) => w.replace(/\(.*\)/, "").trim().toLowerCase());
+      expect(words.some((w) => st.en.toLowerCase().includes(w)), `${at}: uses its time word`).toBe(true);
+      expect(st.en + st.word).not.toMatch(/[぀-ヿ一-鿿]/);
+      expect(st.ja && st.wordJa, at).toBeTruthy();
+      expect(st.en, `${at}: shows its verb form`).toMatch(new RegExp(`\\b${st.verb}\\b`));
+      /* past perfect: had + the event before a past moment (r) the camera stands at */
+      if (st.r != null) {
+        expect(st.group, at).toBe("A");
+        expect(st.to, at).toBeLessThan(st.r);
+        expect(st.r, at).toBeLessThan(TL_NOW);
+        expect(st.en, at).toMatch(/\bhad\b/);
+      } else expect(st.en, at).not.toMatch(/\bhad\b/);
+    }
+    expect(new Set(tl.map((st) => st.group))).toEqual(new Set(["A", "B", "C"]));
     expect(pages.filter((pg) => pg.table?.rowHead).length).toBe(2);
     for (const s of ["yesterday, last night, last week", "already, just, yet, ever, never, so far, up to now, recently", "is that time still going?", "the week is still going", "This morning is the tricky one"])
       expect(cardEn).toContain(s);
