@@ -1,7 +1,7 @@
 /* 🎵 Song loading for the sung karaoke games (Y Groove, Dub Phonics, Riddim Drum).
    The whole song is downloaded BEFORE it can play, so it never stalls or crackles half-way through a class sing-along.
    The finished download is kept (as a blob URL) for the rest of the visit, so going back to a song is instant. */
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 
 type Job = { pct: number; url: string | null; failed: boolean; done: Promise<string>; subs: Set<() => void> };
 const jobs = new Map<string, Job>();
@@ -79,3 +79,42 @@ const SL_CSS = `
 @keyframes slBounce{from{transform:translateY(0) rotate(-6deg)}to{transform:translateY(-16px) rotate(6deg)}}
 @keyframes slFloat{0%{opacity:0;transform:translateY(10px)}30%{opacity:1}100%{opacity:0;transform:translateY(-30px)}}
 @keyframes slSlide{from{margin-left:0}to{margin-left:60%}}`;
+
+/* ---------- karaoke timing + repeat (all sung songs) ----------
+   Phones (and Bluetooth speakers) play the sound a little AFTER audio.currentTime says, so lyrics looked early on Renjith's Pixel.
+   The lyrics now run `delay` seconds behind the clock: 0.3 s by default on touch devices, 0 on computers, adjustable by ear and remembered. */
+const DELAY_KEY = 'karaoke-delay';
+export function defaultLyricDelay(): number {
+  try { return typeof matchMedia !== 'undefined' && matchMedia('(pointer: coarse)').matches ? 0.3 : 0; } catch { return 0; }
+}
+export function useLyricDelay() {
+  const [delay, setD] = useState<number>(() => { try { const v = localStorage.getItem(DELAY_KEY); return v != null && isFinite(+v) ? +v : defaultLyricDelay(); } catch { return defaultLyricDelay(); } });
+  const ref = useRef(delay); ref.current = delay;
+  const setDelay = (v: number) => { const x = Math.round(Math.max(-0.5, Math.min(1.5, v)) * 20) / 20; setD(x); try { localStorage.setItem(DELAY_KEY, String(x)); } catch { /* private mode */ } };
+  return { delay, setDelay, ref };
+}
+/** 🔂 Repeat (loops the whole song) and ⏱ lyric timing (− earlier / + later) */
+export function KaraokeTools({ audio, lyric, dark = true }: { audio: { current: HTMLAudioElement | null }; lyric: ReturnType<typeof useLyricDelay>; dark?: boolean }) {
+  const [loop, setLoop] = useState(false);
+  useEffect(() => { if (audio.current) audio.current.loop = loop; });
+  return (
+    <div className={'kt' + (dark ? '' : ' is-light')}>
+      <button className={'kt-rep' + (loop ? ' is-on' : '')} onClick={() => setLoop(l => !l)} aria-pressed={loop} title="Repeat the song">🔂<small>{loop ? 'repeat ON' : 'repeat'}</small></button>
+      <div className="kt-sync" title="If the words light up too early, press +. Too late, press −.">
+        <button onClick={() => lyric.setDelay(lyric.delay - 0.05)} aria-label="Lyrics earlier">−</button>
+        <span>⏱ {lyric.delay >= 0 ? '+' : ''}{lyric.delay.toFixed(2)}s<small>lyric timing</small></span>
+        <button onClick={() => lyric.setDelay(lyric.delay + 0.05)} aria-label="Lyrics later">+</button>
+      </div>
+      <style>{KT_CSS}</style>
+    </div>
+  );
+}
+const KT_CSS = `
+.kt{display:flex;gap:8px;align-items:center}
+.kt-rep{border:none;border-radius:18px;padding:6px 10px;font:inherit;font-size:20px;font-weight:900;background:#fff;color:#1d3557;cursor:pointer;display:flex;flex-direction:column;align-items:center;line-height:1.1;box-shadow:0 3px 0 rgba(0,0,0,.18)}
+.kt-rep small{font-size:10px}.kt-rep.is-on{background:#2a9d8f;color:#fff}
+.kt-sync{display:flex;align-items:center;gap:4px;background:#fff;border-radius:18px;padding:4px 6px;color:#1d3557;box-shadow:0 3px 0 rgba(0,0,0,.18)}
+.kt-sync button{width:30px;height:30px;border-radius:50%;border:none;background:#e9eef5;color:#1d3557;font:inherit;font-size:20px;font-weight:900;cursor:pointer;line-height:1}
+.kt-sync span{display:flex;flex-direction:column;align-items:center;font-weight:800;font-size:13px;min-width:62px;font-variant-numeric:tabular-nums}
+.kt-sync small{font-size:9px;opacity:.8}
+@media (max-width:640px){.kt-sync small,.kt-rep small{display:none}}`;

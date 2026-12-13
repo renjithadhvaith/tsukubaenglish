@@ -10,7 +10,7 @@ import type { GameCtx } from './types';
 import { say, stopSpeech } from '../lib/speech';
 import { sfx } from '../lib/sfx';
 import { CSS } from './dubphonics';
-import { useSong, SongLoading, loadSong } from '../lib/songload';
+import { useSong, SongLoading, loadSong, useLyricDelay, KaraokeTools } from '../lib/songload';
 
 export const START = ['str', 'spr', 'squ', 'fl', 'cr', 'st', 'tw', 'sp', 'sq', 'cl', 'dr', 'tr', 'fr', 'gr', 'pl', 'bl', 'sn', 'sw', 'sm', 'sl', 'gl', 'br', 'pr', 'sk', 'sc'];
 export const END = ['nch', 'mp', 'nd', 'lk', 'nt', 'ft', 'st', 'sk', 'lp'];
@@ -159,7 +159,7 @@ function useTicker(on = true) {
 
 /* ---------- 1) Karaoke ---------- */
 function Karaoke({ onNext }: { onNext: () => void }) {
-  const audio = useRef<HTMLAudioElement | null>(null);
+  const audio = useRef<HTMLAudioElement | null>(null), lyric = useLyricDelay();
   const [si, setSi] = useState(() => { try { return Math.min(SONGS.length - 1, +(localStorage.getItem('squeeze-song') || 0) || 0); } catch { return 0; } });
   const song = SONGS[si] || SONGS[0], ALL_LINES = useMemo(() => linesOf(song.sung), [si]);
   const [words, setWords] = useState<any[] | null>(null), [ok, setOk] = useState(true), [playing, setPlaying] = useState(false), [t, setT] = useState(0);
@@ -167,10 +167,10 @@ function Karaoke({ onNext }: { onNext: () => void }) {
   useEffect(() => { if (sl.url) SONGS.forEach(x => loadSong(x.src)); }, [sl.url]);
   useEffect(() => { setWords(null); fetch(song.words).then(r => r.ok ? r.json() : null).then(setWords).catch(() => setWords(null)); }, [si]);
   const pickSong = (i: number) => { audio.current?.pause(); setPlaying(false); setT(0); setSi(i); try { localStorage.setItem('squeeze-song', String(i)); } catch { /* private mode */ } };
-  useEffect(() => { let raf = 0; const f = () => { if (audio.current) setT(audio.current.currentTime); raf = requestAnimationFrame(f); }; raf = requestAnimationFrame(f); return () => cancelAnimationFrame(raf); }, []);
+  useEffect(() => { let raf = 0; const f = () => { if (audio.current) setT(Math.max(0, audio.current.currentTime - lyric.ref.current)); raf = requestAnimationFrame(f); }; raf = requestAnimationFrame(f); return () => cancelAnimationFrame(raf); }, []);
   useEffect(() => () => { audio.current?.pause(); }, []);
   const { toks, lineStart } = useMemo(() => buildToks(words, song.sung, song.at), [words, si]);
-  let cur = -1; lineStart.forEach((s, i) => { if (s != null && t >= s - .15) cur = i; });
+  let cur = -1; lineStart.forEach((s, i) => { if (s != null && t >= s - .05) cur = i; });
   if (!playing && t === 0) cur = -1;
   const show = Math.max(0, cur), sec = ALL_LINES[show];
   let word: string | null = null;
@@ -214,6 +214,7 @@ function Karaoke({ onNext }: { onNext: () => void }) {
         <input className="dp-seek" type="range" min={0} max={dur || 1} step={0.1} value={Math.min(t, dur || 1)} onChange={e => seek(+e.target.value)}
           style={{ ['--p' as any]: `${dur ? (t / dur) * 100 : 0}%` }} aria-label="Song position" />
         <span className="dp-clock">{fmt(t)} / {fmt(dur)}</span>
+        <KaraokeTools audio={audio} lyric={lyric} />
         <button className="dp-next" onClick={() => { audio.current?.pause(); setPlaying(false); onNext(); }}>🤏 Squeeze Machine →</button>
       </div>
       {!ok && sl.url && <p style={{ textAlign: 'center', color: '#fff', opacity: .8 }}>Tap ▶ to play the song.</p>}

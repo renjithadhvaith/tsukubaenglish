@@ -8,7 +8,7 @@ import { useEffect, useMemo, useRef, useState } from 'react';
 import type { GameCtx } from './types';
 import { say, stopSpeech } from '../lib/speech';
 import { sfx } from '../lib/sfx';
-import { useSong, SongLoading } from '../lib/songload';
+import { useSong, SongLoading, useLyricDelay, KaraokeTools } from '../lib/songload';
 
 type Job = 'j' | 'ai' | 'ee';
 const JOBS: Record<Job, { hat: string; who: string; label: string; ipa: string; ja: string; color: string; eg: string }> = {
@@ -265,15 +265,15 @@ export function buildToks(words: { w: string; s: number }[] | null): { toks: Tok
 const ALL_LINES = LYRICS.flatMap((sec, si) => sec.lines.map(l => ({ l, part: sec.part, si })));
 
 function Groove({ onDone }: { onDone: () => void }) {
-  const audio = useRef<HTMLAudioElement | null>(null);
+  const audio = useRef<HTMLAudioElement | null>(null), lyric = useLyricDelay();
   const [words, setWords] = useState<any[] | null>(null), [ok, setOk] = useState(true);
   const [t, setT] = useState(0), [playing, setPlaying] = useState(false);
   const song = useSong('/ygroove/song.mp3');
   useEffect(() => { fetch('/ygroove/song.json').then(r => r.ok ? r.json() : null).then(setWords).catch(() => setWords(null)); }, []);
-  useEffect(() => { let raf = 0; const f = () => { if (audio.current) setT(audio.current.currentTime); raf = requestAnimationFrame(f); }; raf = requestAnimationFrame(f); return () => cancelAnimationFrame(raf); }, []);
+  useEffect(() => { let raf = 0; const f = () => { if (audio.current) setT(Math.max(0, audio.current.currentTime - lyric.ref.current)); raf = requestAnimationFrame(f); }; raf = requestAnimationFrame(f); return () => cancelAnimationFrame(raf); }, []);
   useEffect(() => () => { audio.current?.pause(); }, []);
   const { toks, lineStart } = useMemo(() => buildToks(words), [words]);
-  let cur = -1; lineStart.forEach((s, i) => { if (s != null && t >= s - .15) cur = i; });
+  let cur = -1; lineStart.forEach((s, i) => { if (s != null && t >= s - .05) cur = i; });
   if (!playing && t === 0) cur = -1;
   const show = cur < 0 ? 0 : cur, sec = ALL_LINES[show];
   const toggle = () => { const a = audio.current; if (!a || !song.url) return; if (a.paused) { a.play().then(() => setPlaying(true)).catch(() => setOk(false)); } else { a.pause(); setPlaying(false); } };
@@ -305,6 +305,7 @@ function Groove({ onDone }: { onDone: () => void }) {
       <div className="yg-controls">
         <button className={'yg-play' + (playing ? ' is-on' : '')} onClick={toggle} aria-label={playing ? 'Pause' : 'Play'}>{playing ? '❚❚' : '▶'}</button>
         <div className="yg-bar"><div style={{ width: `${audio.current && audio.current.duration ? (t / audio.current.duration) * 100 : 0}%` }} /></div>
+        <KaraokeTools audio={audio} lyric={lyric} dark={false} />
         <button className="ua-btn" onClick={() => { audio.current?.pause(); setPlaying(false); onDone(); }}>👄 Mouth Lab →</button>
       </div>
       {!ok && song.url && <p style={{ textAlign: 'center', opacity: .7 }}>Tap ▶ to play the song.</p>}
