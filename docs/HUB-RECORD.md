@@ -2336,3 +2336,14 @@ Renjith: "It asks What time is it?, the sentence and the clock both show 6, ✔ 
 - New `schwa` (src/arcade/games/schwa.tsx), from the English folder ("Phonics, Cases": Schwa-Sneak Attack) and a follow-on from Big Beat. Dance-party song (112 bpm dance-pop/hip-hop, male + female singers + kids crowd): "shh…" = crouch and creep (screen dims), "SCHWA!/UH!" = JUMP UP (giant UH! flash, stage bounce), lazy uh = flop like a noodle, BIG beat = jump; 🧊 FREEZE in the bridge.
 - 1 Party Song karaoke: a syllable card per word (BIG pink box for the stressed beat, sleepy 😴 boxes for the schwa, spelling with the lazy parts underlined, ❌ katakana "every beat the same"); sung syllables like buh-NA-nuh drawn big/small. 2 Schwa Spotter: what schwa is + 16 words (banana, panda, pizza, family, gorilla, lemon, pencil, sofa, zebra, tomato, computer, camera, seven, lion, koala, Canada). 3 Games: Find the Sneaky Schwa (tap the lazy syllables) and Lazy Small Words (tap the small words that become uh: a, of, to, the, and, can).
 - Song: scripts/colab/songs/schwa.json, take 1 (seed 7, made on an L4 at 5 am — the night before only T4s were free) chosen by Renjith → public/schwa/song.mp3/json; take 1 shouts "SCHWA!" for the first jump and sings the chorus 4 times; 43 pinned lines (AT_1). In the Song Hub (first card) and IN_SONG_HUB, not listed alone in the Sounds tab.
+- Panel 7 update (14 Dec, Renjith asked for a video-replay explanation and more weight on adverbials): kept the two-chair
+  gag and added, by one Flow edit, a little floating clay TV beside Gama-chan playing a sepia replay of Kitsune eating
+  the cake (p5 as the reference). New lines: Gama-chan "Look at the replay! Yesterday: I ate it." / Tsunagi "Have eaten
+  keeps me now. I can't stand on both chairs!" / Kitsune "So, looking back from now: I have eaten it." + a tip caption
+  (yesterday, ago → I ate it; just, already, yet → I have eaten it). Claude advised against labelling the present
+  perfect's event time "yesterday" (E is "before now", unpinned), which would have taught the p2 mistake. The panel's
+  text was cut twice so the TV stays clear on phones (the panel crops its sides on narrow screens). The three old
+  Japanese p7 clips were taken out of index.json (Japanese voices are keyed by position, not text) so the new lines get
+  recorded. Card page 4 "Time words pick the tense": Renjith's A / B / C table (finished past → past; connected to now →
+  present perfect, plus for / since; open or closed → it depends: this week, today, this morning), with notes on
+  recently / just with the past. New TIMEWORD test rule.

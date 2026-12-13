@@ -75,6 +75,9 @@ the image. Leave empty space at the top for speech bubbles.*
    - or a camera table ("Who Ate the Cake?": sentence | camera: then | camera: now | Japanese). "camera: now" is ○ exactly
      when the sentence has have / has (present perfect), "camera: then" exactly when it doesn't; a then row never has now /
      just / yet, a now row never has yesterday / ago / last / o'clock (`VIEW`, `PERFECT` in `clayComics.test.ts`).
+   - or a time-words table ("Who Ate the Cake?" page 4: time words | group | example | Japanese). An A row's example
+     is the simple past (no have / has), a B row's the present perfect, and every example uses one of its row's time
+     words; "…" marks a slot, as in for … (`TIMEWORD` in `clayComics.test.ts`).
    - a moving panel gets `motion: true` (see "Moving panels" below).
 6. Voices: `bun scripts/voice-claycomics.ts` → `scripts/colab/voice-batches/claycomics.tsv` + `claycomics-ja.tsv`.
    Push, then in Colab (Learning_Hub_Voices, renbol2025) set step 6 LINES_URL to the raw GitHub address of

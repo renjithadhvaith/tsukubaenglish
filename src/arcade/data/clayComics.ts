@@ -1997,6 +1997,58 @@ export const TRUTH_TIME: ClayComic = {
           "マイト や クッド も、カメラを 動かします。でも、別の 時 ではなく、別の 世界へ。ハナコ マイト ビー ア シンガー サムデイ。花子は いつか 歌手に なるかも！",
         ],
       },
+      {
+        point: "Time words pick the tense",
+        en: [
+          "Look at the time word first. It tells you which chair to stand on.",
+          "A. Finished past times go with the simple past: yesterday, last night, last week, two days ago, in 2019, when I was young. I visited Kyoto yesterday.",
+          "B. Time words connected to now go with the present perfect: already, just, yet, ever, never, so far, up to now, recently, for three years, since April. I have already visited Kyoto.",
+          "C. Some times can be open or closed: today, this week, this month, this year, this morning. It depends: is that time still going? I have taught three classes this week (the week is still going). I taught three classes last week (finished).",
+          "This morning is the tricky one. In the afternoon, the morning is over: Kitsune ate the cake this morning. But today is not over: Kitsune has eaten two cakes today!",
+          "Be careful: recently and just sometimes go with the past too (I recently moved). In American English you will also hear I just ate.",
+        ],
+        ja: [
+          "まず 時の ことばを 見よう。どの いすに 立つかを 教えてくれます。",
+          "A. 終わった 過去の 時は 過去形と：yesterday、last night、last week、two days ago、in 2019、when I was young。I visited Kyoto yesterday.（きのう 京都を 訪れた。）",
+          "B. いまに つながる 時の ことばは 現在完了と：already、just、yet、ever、never、so far、up to now、recently、for three years、since April。I have already visited Kyoto.（もう 京都を 訪れたことがある。）",
+          "C. 開いているか 閉じているか、どちらにも なる 時：today、this week、this month、this year、this morning。その時が まだ 続いているかで 決まります。I have taught three classes this week.（今週は まだ 続いている）／I taught three classes last week.（終わった）",
+          "this morning は 要注意。午後なら 朝は もう 終わり：Kitsune ate the cake this morning. でも today は まだ 終わっていない：Kitsune has eaten two cakes today!",
+          "注意：recently や just は 過去形とも 使うことが あります（I recently moved.）。アメリカ英語では I just ate. も よく 聞きます。",
+        ],
+        jaSay: [
+          "まず、時の ことばを 見よう。どの いすに 立つかを 教えて くれます。",
+          "エー。終わった 過去の 時は、過去形と。イエスタデイ、ラスト ナイト、ラスト ウィーク、トゥー デイズ アゴー、イン ニセンジュウキュウ、ホエン アイ ワズ ヤング。アイ ヴィジティッド キョウト イエスタデイ。きのう 京都を 訪れた。",
+          "ビー。いまに つながる 時の ことばは、現在完了と。オールレディ、ジャスト、イェット、エバー、ネバー、ソー ファー、アップ トゥ ナウ、リーセントリー、フォー スリー イヤーズ、シンス エイプリル。アイ ハブ オールレディ ヴィジティッド キョウト。もう 京都を 訪れた ことが ある。",
+          "シー。開いているか、閉じているか、どちらにも なる 時。トゥデイ、ディス ウィーク、ディス マンス、ディス イヤー、ディス モーニング。その 時が まだ 続いているかで 決まります。アイ ハブ トート スリー クラシーズ ディス ウィーク。今週は まだ 続いている。アイ トート スリー クラシーズ ラスト ウィーク。終わった。",
+          "ディス モーニング は 要注意。午後なら、朝は もう 終わり。キツネ エイト ザ ケーキ ディス モーニング。でも、トゥデイ は まだ 終わって いない。キツネ ハズ イートゥン トゥー ケーキス トゥデイ！",
+          "注意。リーセントリー や ジャスト は、過去形とも 使う ことが あります。アイ リーセントリー ムーブド。アメリカ英語では、アイ ジャスト エイト も よく 聞きます。",
+        ],
+        /* time words | group | example | Japanese. Checked by TIMEWORD in clayComics.test.ts: A rows use the simple past
+           (no have / has), B rows the present perfect (have / has), and every example uses one of its row's time words. */
+        table: {
+          rowHead: true,
+          head: [
+            { en: "time words", ja: "時の ことば" },
+            { en: "group", ja: "グループ" },
+            { en: "example", ja: "例" },
+            { en: "Japanese", ja: "日本語" },
+          ],
+          rows: [
+            ["yesterday / last night / last week", "A · finished → past", "I visited Kyoto yesterday.", "きのう 京都を 訪れた。"],
+            ["… ago / in 2019 / when I was young", "A · finished → past", "Kitsune ate the cake two hours ago.", "2時間前に ケーキを 食べた。"],
+            ["already / just / yet", "B · reaches now → have + p.p.", "I have already visited Kyoto.", "もう 京都を 訪れた。"],
+            ["ever / never", "B · reaches now → have + p.p.", "Have you ever eaten a leaning cake?", "かたむいた ケーキを 食べたこと ある？"],
+            ["so far / up to now / recently", "B · reaches now → have + p.p.", "I have taught ten classes so far.", "これまでに 10クラス 教えた。"],
+            ["for … / since …", "B · reaches now → have + p.p.", "I have lived in Tsukuba since 2019.", "2019年から つくばに 住んでいる。"],
+            ["this week / today / this year", "C · still going? → it depends", "I have taught three classes this week.", "今週は 3クラス 教えた（週は まだ 続く）。"],
+            ["this morning", "C · still going? → it depends", "Kitsune ate the cake this morning.", "けさ ケーキを 食べた（もう 午後）。"],
+          ],
+          note: {
+            en: "A: the time is finished, so the camera goes back. B: the time reaches now, so the camera stays now. C: ask yourself, is that time still going?",
+            ja: "A：時は 終わった → カメラは もどる。B：時が いまに 届く → カメラは いまに いる。C：その時は まだ 続いている？ と 考えよう。",
+          },
+        },
+      },
     ],
   },
   panels: [
@@ -2064,11 +2116,12 @@ export const TRUTH_TIME: ClayComic = {
     {
       id: "p7",
       title: "Two places at once",
-      alt: "The clay kitchen. Tsunagi in the middle tries to stand with one foot on each of two chairs that are sliding apart, wobbling with her arms out, about to fall. Gama-chan on the left raises one finger. Kitsune on the right covers her mouth, laughing.",
+      alt: "The clay kitchen. Tsunagi in the middle tries to stand with one foot on each of two chairs that are sliding apart, wobbling with her arms out, about to fall. Beside Gama-chan, a little clay TV floats in the air and plays a sepia replay of Kitsune eating the cake. Gama-chan on the left raises one finger. Kitsune on the right covers her mouth, laughing.",
       lines: [
-        { who: "gama", en: "Have puts the camera now. Yesterday puts it back then.", ja: "have は カメラを いまに 置く。yesterday は あの時に 置く。", x: 2, y: 34, w: 30, tail: "b", anchor: "b", tx: 50, voice: n },
-        { who: "tsunagi", en: "Whoa! One camera can't stand in two places!", ja: "わわっ！ カメラ1台で 2か所には 立てない！", x: 34, y: 28, w: 30, tail: "b", anchor: "b", tx: 50, voice: n },
-        { who: "kitsune", en: "So: I ate it yesterday. Or: I have eaten it.", ja: "つまり：I ate it yesterday.（きのう 食べた）か、I have eaten it.（食べてしまった）。", x: 68, y: 34, w: 30, tail: "b", anchor: "b", tx: 60, voice: n },
+        { who: "gama", en: "Look at the replay! Yesterday: I ate it.", ja: "リプレイを 見て！ yesterday：I ate it.（きのう 食べた）", x: 1, y: 44, w: 17, tail: "b", anchor: "b", tx: 70, voice: n },
+        { who: "tsunagi", en: "Whoa! Have eaten keeps me now. I can't stand on both chairs!", ja: "わわっ！ have eaten は わたしを いまに 置く。両方の いすには 立てない！", x: 42, y: 30, w: 26, tail: "b", anchor: "b", tx: 30, voice: n },
+        { who: "kitsune", en: "So, looking back from now: I have eaten it. The plate is empty!", ja: "いまから ふり返ると：I have eaten it.（食べてしまった）。お皿は からっぽ！", x: 70, y: 34, w: 28, tail: "b", anchor: "b", tx: 55, voice: n },
+        { who: "caption", en: "Tip: yesterday, ago → I ate it. Just, already, yet → I have eaten it.", ja: "yesterday、ago → I ate it。just、already、yet → I have eaten it。", x: 1, y: 99, w: 36, tail: "n", anchor: "b", voice: n },
       ],
     },
     {

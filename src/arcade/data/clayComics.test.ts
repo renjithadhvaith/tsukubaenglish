@@ -39,6 +39,9 @@ const COMPOUND = { before: "before the noun?", hyphen: "hyphens?" };
 /* "Who Ate the Cake?" camera table: "camera: now" is ○ exactly when the sentence has have / has (present perfect),
    "camera: then" exactly when it doesn't. A then row never has now / just / yet; a now row never has yesterday / ago /
    last / o'clock. */
+/* "Who Ate the Cake?" time-words table: an A row's example uses the simple past (no have / has), a B row's example the
+   present perfect (have / has), and every example uses one of its row's time words (… marks a slot, as in for …). */
+const TIMEWORD = { words: "time words", group: "group", example: "example" };
 const VIEW = { then: "camera: then", now: "camera: now" };
 const PERFECT = /\b(have|has)\b/i;
 const NOW_WORDS = /\b(now|just|yet)\b/i;
@@ -143,6 +146,23 @@ describe("📖 clay comics", () => {
               expect(BRING.test(r[0]!) !== TAKE.test(r[0]!), `${at}: one of bring / take`).toBe(true);
               expect(r[toward] === "○", `${at}: a bring sentence?`).toBe(BRING.test(r[0]!));
               expect(r[away] === "○", `${at}: a take sentence?`).toBe(TAKE.test(r[0]!));
+            }
+            continue;
+          }
+          if (col(TIMEWORD.group) > 0) {
+            const [group, example] = [col(TIMEWORD.group), col(TIMEWORD.example)];
+            expect(Math.min(group, example), `${pg.point}: needs the columns ${Object.values(TIMEWORD).join(", ")}`).toBeGreaterThan(0);
+            expect(col(TIMEWORD.words), pg.point).toBe(0);
+            for (const h of t.head) expect(h.en.trim() && h.ja.trim()).toBeTruthy();
+            for (const r of t.rows) {
+              const ex = r[example]!;
+              const at = `${pg.point} "${ex}"`;
+              expect(r.length, at).toBe(t.head.length);
+              expect(r[group], at).toMatch(/^[ABC] · /);
+              if (r[group]!.startsWith("A")) expect(ex, `${at}: A is the simple past`).not.toMatch(PERFECT);
+              if (r[group]!.startsWith("B")) expect(ex, `${at}: B is the present perfect`).toMatch(PERFECT);
+              const words = r[0]!.split("/").map((w) => w.replace("…", "").trim().toLowerCase());
+              expect(words.some((w) => ex.toLowerCase().includes(w)), `${at}: uses one of ${r[0]}`).toBe(true);
             }
             continue;
           }
@@ -496,8 +516,10 @@ describe("📖 clay comics", () => {
       "So yesterday goes with ate!",
       "I have eaten the cake. The camera stays now and looks back.",
       "So have eaten goes with now and just.",
-      "One camera can't stand in two places!",
-      "So: I ate it yesterday. Or: I have eaten it.",
+      "Look at the replay! Yesterday: I ate it.",
+      "I can't stand on both chairs!",
+      "So, looking back from now: I have eaten it.",
+      "Just, already, yet → I have eaten it.",
       "Kitsune had eaten the cake!",
       "The eating, then three o'clock, then now.",
       "Have you made a new one yet?",
@@ -507,7 +529,9 @@ describe("📖 clay comics", () => {
     const cardEn = pages.flatMap((pg) => pg.en).join(" ");
     for (const s of ["speaking time", "event time", "viewpoint", "Reichenbach", "R is the viewpoint", "E and R are together, before S", "R is with S", "E, then R, then S", "Hanako was a third-grade student is true", "Hanako was a fifth-grade student is false", "will be a fifth-grade student is true now", "kinou tabeta and mou tabeta", "another world"])
       expect(cardEn).toContain(s);
-    expect(pages.filter((pg) => pg.table?.rowHead).length).toBe(1);
+    expect(pages.filter((pg) => pg.table?.rowHead).length).toBe(2);
+    for (const s of ["yesterday, last night, last week", "already, just, yet, ever, never, so far, up to now, recently", "is that time still going?", "the week is still going", "This morning is the tricky one"])
+      expect(cardEn).toContain(s);
     for (const t of [...pages.flatMap((pg) => pg.en), ...lines.map((l) => l.en)]) expect(t).not.toMatch(/[぀-ヿ一-鿿]/);
     expect(c.panels.map((p) => p.id)).toEqual(["p1", "p2", "p3", "p4", "p5", "p6", "p7", "p8", "p9", "p10"]);
   });
