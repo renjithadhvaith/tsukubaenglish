@@ -2244,3 +2244,4 @@ Renjith: "It asks What time is it?, the sentence and the clock both show 6, ✔ 
 - Moving panels: `DayPanel.motion` + one muted H.264 loop per panel (pN.mp4, 960×536, ≤ 600 KB), made in Google Flow
   with Veo 3.1 Lite frames to video (the still as first and last frame, 4 s). The reader plays it over the still (poster
   and fallback), not under reduce motion or Data Saver. docs/CLAY-COMICS.md "Moving panels".
+- Lyric timing default changed to 0 on every device (13 Dec): Renjith found the early lyrics were Bluetooth delay only — with Bluetooth off the timing is right. With a Bluetooth speaker, press ⏱ + to about +0.30 s (remembered on that device).

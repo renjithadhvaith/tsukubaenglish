@@ -82,10 +82,10 @@ const SL_CSS = `
 
 /* ---------- karaoke timing + repeat (all sung songs) ----------
    Phones (and Bluetooth speakers) play the sound a little AFTER audio.currentTime says, so lyrics looked early on Renjith's Pixel.
-   The lyrics now run `delay` seconds behind the clock: 0.3 s by default on touch devices, 0 on computers, adjustable by ear and remembered. */
+   Renjith confirmed it is Bluetooth delay (fine with Bluetooth off), so the default is 0 everywhere; with a Bluetooth speaker press ⏱ + (about +0.30 s). Remembered per device. */
 const DELAY_KEY = 'karaoke-delay';
 export function defaultLyricDelay(): number {
-  try { return typeof matchMedia !== 'undefined' && matchMedia('(pointer: coarse)').matches ? 0.3 : 0; } catch { return 0; }
+  return 0;
 }
 export function useLyricDelay() {
   const [delay, setD] = useState<number>(() => { try { const v = localStorage.getItem(DELAY_KEY); return v != null && isFinite(+v) ? +v : defaultLyricDelay(); } catch { return defaultLyricDelay(); } });
@@ -100,7 +100,7 @@ export function KaraokeTools({ audio, lyric, dark = true }: { audio: { current: 
   return (
     <div className={'kt' + (dark ? '' : ' is-light')}>
       <button className={'kt-rep' + (loop ? ' is-on' : '')} onClick={() => setLoop(l => !l)} aria-pressed={loop} title="Repeat the song">🔂<small>{loop ? 'repeat ON' : 'repeat'}</small></button>
-      <div className="kt-sync" title="If the words light up too early, press +. Too late, press −.">
+      <div className="kt-sync" title="Bluetooth speaker? Words too early → press +. Too late → press −.">
         <button onClick={() => lyric.setDelay(lyric.delay - 0.05)} aria-label="Lyrics earlier">−</button>
         <span>⏱ {lyric.delay >= 0 ? '+' : ''}{lyric.delay.toFixed(2)}s<small>lyric timing</small></span>
         <button onClick={() => lyric.setDelay(lyric.delay + 0.05)} aria-label="Lyrics later">+</button>
