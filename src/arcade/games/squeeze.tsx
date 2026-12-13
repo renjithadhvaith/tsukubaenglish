@@ -50,7 +50,7 @@ export const LYRICS: Sec[] = [
   { part: 'Outro', lines: ['Flag, crab, stop, twin, STRONG!', 'Squeeze it! Squeeze it!', 'BOOM!'] },
 ];
 /* what take 1 (seed 7, Renjith's pick) actually sings, with pinned line starts (Whisper hears "str-str-strong" as "strict, strict…") */
-const CHORUS_1 = ['Flag! Crab! Stop! Twin!', 'Squeeze the sounds and spin, spin, spin!', 'Str-str-str-str-str-str-STRONG!', 'Stomp your feet to the reggae beat!'];
+const CHORUS_1 = ['Flag! Crab! Stop! Twin!', 'Squeeze the sounds and spin, spin, spin!', 'Str-str-str-str-str-str-STREET!', 'Stomp your feet to the reggae beat!'];
 const SUNG_1: Sec[] = [
   { part: 'Intro', lines: ['Hey! Hey! Squeeze it! Squeeze it! Squeeze it!', 'No extra sounds! Squeeze it!', "Two sounds, one push, let's go!"] },
   { part: 'Verse 1', lines: ['Flag! Flag! Wave your flag!', 'Crab! Crab! Pinchy crab!', 'Sssss-top! STOP!', 'Twin! Twin! Twin! Twin! Twin!'] },
