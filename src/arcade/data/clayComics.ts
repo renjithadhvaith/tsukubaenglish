@@ -1349,7 +1349,7 @@ export const WHICH_LEFT: ClayComic = {
     {
       id: "p1",
       title: "Let's go to the zoo!",
-      alt: "The gate of a little clay zoo with a big clay panda statue. Mayor Kame on the left holds a small zoo map; Tsunagi in the middle smiles; Kitsune on the right points ahead.",
+      alt: "The gate of a little clay zoo with a wooden arch and green bushes. Mayor Kame on the left holds a small zoo map; Tsunagi in the middle smiles; Kitsune on the right points ahead.",
       lines: [
         { who: "kame", en: "Ho ho! Welcome to the zoo!", ja: "ほっほっ！ どうぶつえんへ ようこそ！", x: 2, y: 32, w: 24, tail: "b", anchor: "b", tx: 75, voice: n },
         { who: "tsunagi", en: "Where is the panda?", ja: "パンダは どこ？", x: 27, y: 38, w: 20, tail: "b", anchor: "b", tx: 55, voice: n },
