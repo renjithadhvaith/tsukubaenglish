@@ -11,8 +11,10 @@ import { SeaShe } from './seashe';
 import { Squeeze } from './squeeze';
 import { TongueZoo } from './tonguezoo';
 import { BigBeat } from './bigbeat';
+import { Schwa } from './schwa';
 
 export const HUB_SONGS: { id: string; title: string; emoji: string; sounds: string[]; vibe: string; tip: string; c1: string; c2: string; Comp: any }[] = [
+  { id: 'schwa', title: 'Schwa Sneak Attack!', emoji: '🍌', sounds: ['uh', 'buh-NA-nuh'], vibe: 'Dance party · jump!', tip: 'Shh… crouch · SCHWA! jump', c1: '#ff006e', c2: '#3a0ca3', Comp: Schwa },
   { id: 'bigbeat', title: 'Big Beat, Small Beat', emoji: '🥁', sounds: ['BIG words', 'small words'], vibe: 'Hip-hop · echo', tip: 'Stomp the BIG words!', c1: '#e63946', c2: '#7b2cbf', Comp: BigBeat },
   { id: 'tonguezoo', title: 'Tongue Zoo', emoji: '🦁', sounds: ['R', 'L', 'CH', 'S', 'SH'], vibe: 'Dancehall-pop duet', tip: '5 animals, 5 tongue spots', c1: '#ff7a59', c2: '#8e5cd9', Comp: TongueZoo },
   { id: 'squeeze', title: 'Squeeze It!', emoji: '🤏', sounds: ['fl', 'cr', 'st', 'str', '-mp', '-nch'], vibe: 'Reggae-pop duet', tip: 'FLAG = 1 clap, not フ・ラ・ッ・グ', c1: '#2a9d8f', c2: '#1f4d5c', Comp: Squeeze },
