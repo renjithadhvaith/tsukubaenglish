@@ -72,6 +72,11 @@ const READ: [RegExp, string][] = [
   [/\bMount\b/g, "マウント"],
   [/\bLake\b/g, "レイク"],
   [/2番目/g, "にばんめ"],
+  /* "Which Left?" (G5, Dec 2026) */
+  [/\bto your left\b/g, "トゥー ユア レフト"],
+  [/\bon your left\b/g, "オン ユア レフト"],
+  [/\bin\b/g, "イン"],
+  [/\bL\b/g, "エル"],
 ];
 const reading = (t: string) => READ.reduce((s, [a, b]) => s.replace(a, b), t);
 const addJa = (key: string, t: string, say = reading(t)) => {

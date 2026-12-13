@@ -1,5 +1,5 @@
 /* 📖 Clay Grammar Comics data checks (Dec 12 2026, with "The Wish That Couldn't"). */
-import { existsSync } from "node:fs";
+import { existsSync, statSync } from "node:fs";
 import path from "node:path";
 import { describe, expect, it } from "vitest";
 import { CLAY_COMICS, clayComic } from "./clayComics";
@@ -23,6 +23,12 @@ const KIND = { stuff: "stuff: no a", one: "one thing: a" };
    area, ocean, river), and Mt. / Lake come first, so "Mt. Tsukuba" ends with its name and takes no the */
 const BOSS = { end: "boss word at the end", say: "say it" };
 const BOSS_WORDS = ["area", "region", "ocean", "river", "desert", "sea", "plain", "peninsula", "mountains", "islands"];
+/* a to / on table ("Which Left?"): to … left and turn left say where to look (a direction); on … left says where it is */
+const POINT = { look: "where to look", is: "where it is" };
+const TO_LEFT = /\bto (your|my|the) left\b|\bturn left\b/i,
+  ON_LEFT = /\bon (your|my|the) left\b/i;
+/* a moving panel's loop must stay small for school tablets (docs/CLAY-COMICS.md "Moving panels") */
+const MOTION_MAX_KB = 600;
 const pub = (p: string) => path.resolve(__dirname, "../../../public", p.replace(/^\//, ""));
 
 describe("📖 clay comics", () => {
@@ -40,6 +46,15 @@ describe("📖 clay comics", () => {
         for (const p of c.panels) {
           expect(existsSync(pub(`tsunagi/days/${c.id}/${p.id}.webp`)), `${c.id}/${p.id}.webp`).toBe(true);
           expect(existsSync(pub(`tsunagi/days/${c.id}/${p.id}-lite.webp`)), `${c.id}/${p.id}-lite.webp`).toBe(true);
+        }
+      });
+
+      it("every moving panel has its small muted loop", () => {
+        for (const p of c.panels) {
+          if (!p.motion) continue;
+          const f = pub(`tsunagi/days/${c.id}/${p.id}.mp4`);
+          expect(existsSync(f), `${c.id}/${p.id}.mp4 (make it in Flow, or take motion off this panel)`).toBe(true);
+          expect(statSync(f).size / 1024, `${c.id}/${p.id}.mp4 is too big: encode it again (FLOW-PROMPTS step 6)`).toBeLessThanOrEqual(MOTION_MAX_KB);
         }
       });
 
@@ -98,6 +113,20 @@ describe("📖 clay comics", () => {
           const t = pg.table;
           if (!t?.rowHead) continue;
           const col = (name: string) => t.head.findIndex((h) => h.en === name);
+          if (col(POINT.look) > 0 || col(POINT.is) > 0) {
+            /* to … left / turn left = where to look (○ ×); on … left = where it is (× ○); never both */
+            const [look, is] = [col(POINT.look), col(POINT.is)];
+            expect(Math.min(look, is), `${pg.point}: needs the columns ${Object.values(POINT).join(", ")}`).toBeGreaterThan(0);
+            for (const h of t.head) expect(h.en.trim() && h.ja.trim()).toBeTruthy();
+            for (const r of t.rows) {
+              const at = `${pg.point} "${r[0]}"`;
+              expect(r.length, at).toBe(t.head.length);
+              expect([r[look], r[is]].sort(), at).toEqual(["○", "×"].sort());
+              expect(r[look] === "○", `${at}: a to / turn left sentence?`).toBe(TO_LEFT.test(r[0]!));
+              expect(r[is] === "○", `${at}: an on … left sentence?`).toBe(ON_LEFT.test(r[0]!));
+            }
+            continue;
+          }
           if (col(BOSS.end) > 0) {
             /* the last-word test: ○ ⇔ the last word is a boss word ⇔ say it = "the " + the place */
             const [end, say] = [col(BOSS.end), col(BOSS.say)];
@@ -285,6 +314,50 @@ describe("📖 clay comics", () => {
     expect(pages.filter((pg) => pg.table?.rowHead).length).toBe(1);
     for (const t of [...pages.flatMap((pg) => pg.en), ...lines.map((l) => l.en)]) expect(t).not.toMatch(/[\u3040-\u30ff\u4e00-\u9fff]/);
     expect(c.panels.map((p) => p.id)).toEqual(["p1", "p2", "p3", "p4", "p5", "p6", "p7", "p8", "p9", "p10"]);
+  });
+
+  it("Which Left?: Grade 5 (Let's go to the zoo.), to your left / on your left / on the left, and the wrong directions are never read aloud", () => {
+    const c = clayComic("which-left")!;
+    expect(c.grade).toBe("g5");
+    const lines = c.panels.flatMap((p) => p.lines);
+    /* Kitsune's first directions (p2) are wrong on purpose: "You can see it in your left!" (in your left HAND is fine) */
+    const WRONG = /\bin (your|my) left\b(?! hand)/i;
+    expect(lines.filter((l) => WRONG.test(l.en)).length).toBe(1);
+    for (const l of lines) expect(!!l.mute, l.en).toBe(WRONG.test(l.en));
+    const pages = [c.intro!, ...(c.intro!.more ?? [])];
+    const card = pages.flatMap((pg) => [...pg.en, ...pg.ja, ...(pg.jaSay ?? [])]);
+    for (const t of card) expect(t).not.toMatch(WRONG);
+    for (const t of card) expect(t).not.toMatch(/イン ユア レフト(?! ハンド)/);
+    for (const l of lines) expect(l.ja).not.toMatch(WRONG);
+    /* the story says it right: the textbook directions, to vs on, the turn-around test and the extra angles */
+    const en = lines.filter((l) => !l.mute).map((l) => l.en).join(" ");
+    for (const s of [
+      "Where is the panda?",
+      "In my left hand? I have a carrot!",
+      "In is inside.",
+      "For places, we say on your left.",
+      "You can see it on your left!",
+      "Look to your left!",
+      "The panda is on my left!",
+      "To your left tells you where to look. On your left tells you where it is!",
+      "I turned around.",
+      "Now the panda is on your right!",
+      "Your left turns with you!",
+      "In my photo, the panda is on the left.",
+      "A photo has its own left.",
+      "Go straight. Turn left. You can see it on your left!",
+      "Shiba is on the left of the stage!",
+      "In Japan, cars drive on the left.",
+    ])
+      expect(en).toContain(s);
+    const cardEn = pages.flatMap((pg) => pg.en).join(" ");
+    for (const s of ["Look to your left!", "You can see it on your left.", "in your left hand", "Turn-around test", "whose left?", "towards", "makes a real L", "on Tsunagi's left", "Stage left", "kamite"])
+      expect(cardEn).toContain(s);
+    expect(pages.filter((pg) => pg.table?.rowHead).length).toBe(1);
+    for (const t of [...pages.flatMap((pg) => pg.en), ...lines.map((l) => l.en)]) expect(t).not.toMatch(/[\u3040-\u30ff\u4e00-\u9fff]/);
+    expect(c.panels.map((p) => p.id)).toEqual(["p1", "p2", "p3", "p4", "p5", "p6", "p7", "p8", "p9", "p10"]);
+    /* the first comic with moving panels: every panel has its loop */
+    for (const p of c.panels) expect(p.motion, p.id).toBe(true);
   });
 
   it("A Cup of the Sea?: Grade 6 (Save the animals), the sea needs the, and the wrong report is never read aloud", () => {

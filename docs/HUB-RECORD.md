@@ -2219,3 +2219,20 @@ Renjith: "It asks What time is it?, the sentence and the clock both show 6, ✔ 
   prefectures, Kanto Plain biggest plain, Tone River 2nd longest and Bando Taro, Kasumigaura 2nd biggest lake, Mt.
   Tsukuba 877 m, Magellan 1520). Flow: docs/prompts/KANTO-AREA-FLOW.md (four sets: classroom, Mt. Tsukuba, beach,
   river). Voice list 39 EN / 43 JA (READ: Kanto, area, ocean, River, Tone, Pacific, Mt., Mount, Lake, 2番目).
+
+## Dec 13 2026 — 📖 Clay comic 7: "Which Left?" (Grade 5 · Let's go to the zoo.), the first comic with moving panels
+- From Renjith's "To Your Left, On the Left: Two Ways of Pointing" and his new Section 2.3 ("On your left": a
+  viewer-anchored location; "To your left tells you where to look. On your left tells you where something is."). Grade 5
+  Unit 5 has the textbook sentence "You can see it on your left." 10 panels at the zoo: Kitsune's directions "You can see
+  it in your left!" (mute: shown, never read aloud) make Usagi hold up the carrot in her left hand; Hoot: in is inside;
+  Gama-chan "Look to your left!" and Tsunagi "The panda is on my left!" (Kame: where to look / where it is); the
+  turn-around test (Kitsune's left turns with her); Usagi's photo keeps its own left; Kitsune's new directions (Go
+  straight. Turn left. You can see it on your left!); Shiba on the left of the stage; the bus drives on the left.
+  Panel 4 faces us, so the panda is on the picture's right but on Tsunagi's left (the card points this out).
+- Card: page 1 to / on with a table (sentence | where to look | where it is | Japanese, checked by the new POINT rule);
+  page 2 on the left (whose left?, the turn-around test, the towards / in the left part diagnostic); page 3 left facts
+  (the L hand, Tsunagi's L nose, Japan drives on the left with about a third of the world's people, stage left = the
+  actors' left = 上手, said "on the right" from the seats in Japan; checked on worldstandards.eu and Columbia's JAANUS).
+- Moving panels: `DayPanel.motion` + one muted H.264 loop per panel (pN.mp4, 960×536, ≤ 600 KB), made in Google Flow
+  with Veo 3.1 Lite frames to video (the still as first and last frame, 4 s). The reader plays it over the still (poster
+  and fallback), not under reduce motion or Data Saver. docs/CLAY-COMICS.md "Moving panels".

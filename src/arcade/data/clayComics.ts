@@ -1235,6 +1235,231 @@ export const KANTO_AREA: ClayComic = {
   ],
 };
 
+/* 📖 Clay comic 7 (Dec 13 2026): "Which Left?" (どっちの 左？), Grade 5 Unit 5 "Let's go to the zoo." From Renjith's
+   article "To Your Left, On the Left: Two Ways of Pointing" (with his Section 2.3 "On your left"). The friends visit the
+   zoo. Kitsune's directions "You can see it in your left!" (mute: shown, never read aloud) make Usagi hold up the carrot
+   in her left hand; Hoot: in is for inside. Gama-chan: "Look to your left!" (where to look) and Tsunagi: "The panda is
+   on my left!" (where it is). The turn-around test (Kitsune turns, her left turns with her), the photo that keeps its
+   own left, Kitsune's new directions (the textbook route), Shiba on the left of the stage, and the bus that drives on
+   the left. The first comic with moving panels: each panel has a short muted loop made in Google Flow (motion: true,
+   public/tsunagi/days/which-left/pN.mp4), with the still as its poster and fallback (docs/prompts/WHICH-LEFT-FLOW.md). */
+export const WHICH_LEFT: ClayComic = {
+  id: "which-left",
+  title: "Which Left?",
+  titleJa: "どっちの 左？",
+  grammar: "to your left / on your left / on the left (G5 · Let's go to the zoo.)",
+  grade: "g5",
+  keywords:
+    "let's go to the zoo unit 5 道案内 directions where is go straight turn left turn right you can see it on your left on your right to your left on the left left side right side in on to prepositions turn around stage left photo map drive on the left 左 右 左に 右に 左がわ 前置詞 どうぶつえん パンダ コアラ",
+  intro: {
+    point: "to your left / on your left",
+    en: [
+      "Your left turns with you. It's on the same side as your left hand.",
+      "To your left tells you where to look. \"Look to your left!\" To is like an arrow from your body.",
+      "On your left tells you where something is. \"You can see it on your left.\" On is for a place.",
+      "In is for inside: in your left hand, in my photo. For directions, use on: \"It's on your left.\"",
+    ],
+    ja: [
+      "your left（あなたの左）は、あなたといっしょにまわります。あなたの左手と同じがわです。",
+      "to your left は「どこを見るか」を言います。「Look to your left!」（左を見て！）to は、あなたの体から出る矢印のようなものです。",
+      "on your left は「どこにあるか」を言います。「You can see it on your left.」（左に見えます。）on は場所を言います。",
+      "in は「中」です。in your left hand（左手の中）、in my photo（わたしの写真の中）。道案内では on を使います。「It's on your left.」（左にあります。）",
+    ],
+    jaSay: [
+      "ユア レフト、あなたの 左 は、あなたと いっしょに まわります。あなたの 左手と 同じ がわ です。",
+      "トゥー ユア レフト は、どこを 見るか を 言います。ルック トゥー ユア レフト。左を 見て！ トゥー は、あなたの 体から 出る、矢印の ような もの です。",
+      "オン ユア レフト は、どこに あるか を 言います。ユー キャン シー イット オン ユア レフト。左に 見えます。オン は、場所を 言います。",
+      "イン は、中 です。イン ユア レフト ハンド、左手の 中。イン マイ フォト、わたしの 写真の 中。道案内 では、オン を 使います。イッツ オン ユア レフト。左に あります。",
+    ],
+    /* where to look (to: a direction, an arrow from your body) or where it is (on: a place). Checked by POINT in
+       clayComics.test.ts: ○ under "where to look" ⇔ to … left / turn left; ○ under "where it is" ⇔ on … left. */
+    table: {
+      rowHead: true,
+      head: [
+        { en: "sentence", ja: "文" },
+        { en: "where to look", ja: "どこを見る？" },
+        { en: "where it is", ja: "どこにある？" },
+        { en: "Japanese", ja: "日本語" },
+      ],
+      rows: [
+        ["Look to your left.", YES, NO, "左を見て。"],
+        ["Turn left.", YES, NO, "左に曲がって。"],
+        ["It's on your left.", NO, YES, "あなたの左にあるよ。"],
+        ["The panda is on my left.", NO, YES, "パンダはわたしの左にいる。"],
+        ["It's on the left of the photo.", NO, YES, "写真の左にあるよ。"],
+        ["Cars drive on the left.", NO, YES, "車は左を走る。"],
+      ],
+      note: {
+        en: "To: where to look (an arrow). On: where it is (a place).",
+        ja: "to は「どこを見るか」（矢印）。on は「どこにあるか」（場所）。",
+      },
+    },
+    more: [
+      {
+        point: "on the left: a photo has its own left",
+        en: [
+          "A photo, a map, a stage and a road have their own left side. \"The panda is on the left of the photo.\"",
+          "Turn-around test: turn around! Your left changes, so to your left and on your left change. On the left of a photo does not change.",
+          "Look at panel 4: the panda is on the right of the picture, but it's on Tsunagi's left. She is looking at you!",
+          "Ask: whose left? On the left needs a frame, too: a photo, a room, a road, or the way you are looking.",
+          "Try towards, or in the left part. \"Look towards your left\" works, so it's a to sentence. \"In the left part of the photo\" works, so it's an on sentence.",
+        ],
+        ja: [
+          "写真・地図・ステージ・道には、それぞれ自分の「左がわ」があります。「The panda is on the left of the photo.」（パンダは写真の左にいます。）",
+          "うしろ向きテスト：うしろを向いてみよう！ あなたの左は変わるので、to your left も on your left も変わります。でも、写真の on the left は変わりません。",
+          "パネル4を見よう：パンダは絵の右にいるけれど、ツナギの左にいます。ツナギはあなたのほうを向いているからです！",
+          "「だれの左？」と考えよう。on the left にも、もとになるものがいります。写真、部屋、道、または今見ている向きです。",
+          "towards（〜のほうへ）か in the left part（左の部分に）を入れてみよう。「Look towards your left」と言えるなら to の文。「in the left part of the photo」と言えるなら on の文です。",
+        ],
+        jaSay: [
+          "写真、地図、ステージ、道には、それぞれ 自分の 左がわ が あります。ザ パンダ イズ オン ザ レフト オブ ザ フォト。パンダは 写真の 左に います。",
+          "うしろむき テスト。うしろを 向いて みよう！ あなたの 左は 変わるので、トゥー ユア レフト も、オン ユア レフト も 変わります。でも、写真の オン ザ レフト は 変わりません。",
+          "パネル よん を 見よう。パンダは 絵の 右に いる けれど、ツナギの 左に います。ツナギは あなたの ほうを 向いている から です！",
+          "だれの 左？ と 考えよう。オン ザ レフト にも、もとに なる ものが いります。写真、部屋、道、または 今 見ている 向き です。",
+          "トゥワーズ、のほうへ、か、イン ザ レフト パート、左の 部分に、を 入れて みよう。ルック トゥワーズ ユア レフト と 言えるなら、トゥー の 文。イン ザ レフト パート オブ ザ フォト と 言えるなら、オン の 文 です。",
+        ],
+      },
+      {
+        point: "Left facts",
+        en: [
+          "Which hand is left? Hold up both hands, palms out, thumbs out. Your left hand makes a real L!",
+          "Tsunagi's nose is an L, too. L is for left!",
+          "In Japan, cars drive on the left. About one in three people in the world live where cars drive on the left, like Japan, the UK, India and Australia.",
+          "In America, China and Korea, cars drive on the right.",
+          "Stage left is the actors' left when they look at the people watching. From your seat, stage left is on your right! In Japanese, it's kamite, and people say it's on the right.",
+        ],
+        ja: [
+          "左手はどっち？ 両手を前に上げて、手のひらを前に向け、親指を横に出そう。ちゃんと L の形になるのが左手！",
+          "ツナギの鼻も L の形。L は left（左）の L！",
+          "日本では、車は道の左を走ります。世界の人のおよそ3人に1人が、日本・イギリス・インド・オーストラリアのように、車が左を走る国に住んでいます。",
+          "アメリカ・中国・韓国では、車は右を走ります。",
+          "英語の stage left は、客席のほうを向いた役者さんの左です。客席から見ると、右に見えます！ 日本語では「上手（かみて）」。日本では客席から見て「右」と言います。",
+        ],
+        jaSay: [
+          "左手は どっち？ 両手を 前に 上げて、手のひらを 前に 向け、親指を 横に 出そう。ちゃんと エル の 形に なるのが 左手！",
+          "ツナギの 鼻も エル の 形。エル は、レフト、左 の エル！",
+          "日本では、車は 道の 左を 走ります。世界の 人の およそ さんにんに ひとりが、日本、イギリス、インド、オーストラリア の ように、車が 左を 走る 国に 住んでいます。",
+          "アメリカ、中国、韓国 では、車は 右を 走ります。",
+          "英語の ステージ レフト は、客席の ほうを 向いた 役者さんの 左 です。客席から 見ると、右に 見えます！ 日本語では、かみて。日本では 客席から 見て、右 と 言います。",
+        ],
+      },
+    ],
+  },
+  panels: [
+    {
+      id: "p1",
+      title: "Let's go to the zoo!",
+      alt: "The gate of a little clay zoo with a big clay panda statue. Mayor Kame on the left holds a small zoo map; Tsunagi in the middle smiles; Kitsune on the right points ahead.",
+      motion: true,
+      lines: [
+        { who: "kame", en: "Ho ho! Welcome to the zoo!", ja: "ほっほっ！ どうぶつえんへ ようこそ！", x: 2, y: 32, w: 24, tail: "b", anchor: "b", tx: 75, voice: n },
+        { who: "tsunagi", en: "Where is the panda?", ja: "パンダは どこ？", x: 27, y: 38, w: 20, tail: "b", anchor: "b", tx: 55, voice: n },
+        { who: "kitsune", en: "I know! Follow me!", ja: "知ってる！ ついてきて！", x: 48, y: 29, w: 22, tail: "b", anchor: "b", tx: 25, voice: n },
+      ],
+    },
+    {
+      id: "p2",
+      title: "In your left?",
+      alt: "A clay zoo path with trees. Kitsune on the left points ahead and gives directions. Usagi in the middle holds up a carrot in her left hand. Tsunagi on the right tilts her head.",
+      motion: true,
+      lines: [
+        /* wrong on purpose: shown, never read aloud (a place is on your left, not in it) */
+        { who: "kitsune", en: "Go straight. You can see it in your left!", ja: "まっすぐ 行って。左に 見えるよ！", x: 10, y: 31, w: 30, tail: "b", anchor: "b", tx: 88, voice: n, mute: true },
+        { who: "usagi", en: "In my left hand? I have a carrot!", ja: "わたしの 左手の 中？ ニンジンが あるよ！", x: 42, y: 28, w: 26, tail: "b", anchor: "b", tx: 55, voice: n },
+        { who: "tsunagi", en: "Hmm... in? Is that OK?", ja: "うーん… in で いいの？", x: 70, y: 34, w: 28, tail: "t", anchor: "b", tx: 30, voice: n },
+      ],
+    },
+    {
+      id: "p3",
+      title: "In or on?",
+      alt: "Still on the zoo path. Professor Hoot on the left sits on a low wooden fence and raises one wing. Usagi in the middle looks at the carrot in her hand. Kitsune on the right covers her mouth, embarrassed.",
+      motion: true,
+      lines: [
+        { who: "hoot", en: "Hoo-hoo! In is inside. The carrot is in your left hand. For places, we say on your left.", ja: "ホッホー！ in は「中」。ニンジンは 左手の 中。場所なら「on your left」と 言うよ。", x: 2, y: 26, w: 36, tail: "b", anchor: "b", tx: 30, voice: n },
+        { who: "usagi", en: "The panda is not in my hand!", ja: "パンダは 手の 中に いないね！", x: 40, y: 28, w: 25, tail: "b", anchor: "b", tx: 65, voice: n },
+        { who: "kitsune", en: "Oops! You can see it on your left!", ja: "しまった！ 左に 見えるよ！", x: 68, y: 30, w: 28, tail: "b", anchor: "b", tx: 28, voice: n },
+      ],
+    },
+    {
+      id: "p4",
+      title: "To your left, on your left",
+      alt: "The panda house. The friends face us, so their left is the picture's right: a clay panda eats bamboo on the right. Mayor Kame on the left raises one finger. Gama-chan in the middle points to his left, at the panda. Tsunagi turns her head to her left and smiles at the panda.",
+      motion: true,
+      lines: [
+        { who: "gama", en: "Look to your left!", ja: "左を 見て！", x: 31, y: 38, w: 17, tail: "b", anchor: "b", tx: 12, voice: n },
+        { who: "tsunagi", en: "Wow! The panda is on my left!", ja: "わあ！ パンダが わたしの 左に いる！", x: 49, y: 30, w: 23, tail: "b", anchor: "b", tx: 10, voice: n },
+        { who: "kame", en: "Ho ho! To your left tells you where to look. On your left tells you where it is!", ja: "ほっほっ！「to your left」は どこを 見るか。「on your left」は どこに あるか じゃ！", x: 2, y: 34, w: 28, tail: "b", anchor: "b", tx: 42, voice: n },
+      ],
+    },
+    {
+      id: "p5",
+      title: "The turn-around test",
+      alt: "Still at the panda house, the panda on the right. Kitsune in the middle has turned around, her back to us, and looks back over her shoulder: now the panda is on her right. Usagi and Gama-chan on the left watch her.",
+      motion: true,
+      lines: [
+        { who: "kitsune", en: "Look! I turned around.", ja: "見て！ うしろを 向いたよ。", x: 49, y: 33, w: 23, tail: "b", anchor: "b", tx: 52, voice: n },
+        { who: "usagi", en: "Now the panda is on your right!", ja: "今、パンダは あなたの 右に いるよ！", x: 2, y: 31, w: 21, tail: "b", anchor: "b", tx: 30, voice: n },
+        { who: "gama", en: "Your left turns with you!", ja: "「あなたの 左」は、あなたと いっしょに まわるんだ！", x: 24, y: 36, w: 23, tail: "b", anchor: "b", tx: 10, voice: n },
+      ],
+    },
+    {
+      id: "p6",
+      title: "The photo's left",
+      alt: "Usagi on the left holds up a big framed clay photo: a panda on the left of the photo and a koala on the right. Kitsune in the middle turns around. Professor Hoot on the right raises one wing.",
+      motion: true,
+      lines: [
+        { who: "usagi", en: "In my photo, the panda is on the left.", ja: "わたしの 写真では、パンダは 左に いるよ。", x: 2, y: 29, w: 28, tail: "b", anchor: "b", tx: 30, voice: n },
+        { who: "kitsune", en: "I turned around. It's still on the left!", ja: "うしろを 向いたよ。まだ 左に いる！", x: 46, y: 28, w: 26, tail: "b", anchor: "b", tx: 88, voice: n },
+        { who: "hoot", en: "Hoo-hoo! A photo has its own left. It doesn't turn with you.", ja: "ホッホー！ 写真には 写真の 左が ある。あなたと いっしょに まわらないよ。", x: 73, y: 35, w: 25, tail: "b", anchor: "b", tx: 60, voice: n },
+      ],
+    },
+    {
+      id: "p7",
+      title: "Kitsune's new directions",
+      alt: "A crossroads in the zoo with a koala in a tree. Professor Hoot on the left asks the way. Kitsune in the middle points straight ahead, then to the left. Usagi on the right claps.",
+      motion: true,
+      lines: [
+        { who: "hoot", en: "Hoo-hoo! Where is the koala?", ja: "ホッホー！ コアラは どこ？", x: 15, y: 39, w: 25, tail: "b", anchor: "b", tx: 88, voice: n },
+        { who: "kitsune", en: "Go straight. Turn left. You can see it on your left!", ja: "まっすぐ 行って。左に 曲がって。左に 見えるよ！", x: 41, y: 30, w: 29, tail: "b", anchor: "b", tx: 38, voice: n },
+        { who: "usagi", en: "Great directions, Kitsune!", ja: "いい 道案内だね、キツネちゃん！", x: 71, y: 34, w: 26, tail: "b", anchor: "b", tx: 10, voice: n },
+      ],
+    },
+    {
+      id: "p8",
+      title: "The little stage",
+      alt: "The zoo's little wooden show stage, seen from the seats. Shiba dances on the left half of the stage. Gama-chan and Tsunagi sit in the front row, seen from behind, and clap.",
+      motion: true,
+      lines: [
+        { who: "gama", en: "It's Shiba's show! Where is Shiba?", ja: "シバの ショーだ！ シバは どこ？", x: 48, y: 40, w: 24, tail: "b", anchor: "b", tx: 45, voice: n },
+        { who: "tsunagi", en: "Shiba is on the left of the stage!", ja: "シバは ステージの 左に いるよ！", x: 74, y: 38, w: 24, tail: "b", anchor: "b", tx: 40, voice: n },
+        { who: "shiba", en: "Woof!", ja: "ワン！", x: 16, y: 17, w: 15, tail: "b", anchor: "b", tx: 55, voice: n },
+      ],
+    },
+    {
+      id: "p9",
+      title: "On the left of the road",
+      alt: "Seen from behind, a small round clay bus drives away along the left side of a country road with trees. Mayor Kame drives. Tsunagi and Usagi lean out of the side windows and smile back at us.",
+      motion: true,
+      lines: [
+        { who: "tsunagi", en: "Our bus is on the left side of the road.", ja: "わたしたちの バスは 道の 左がわを 走ってる。", x: 6, y: 29, w: 29, tail: "b", anchor: "b", tx: 88, voice: n },
+        { who: "kame", en: "Ho ho! In Japan, cars drive on the left.", ja: "ほっほっ！ 日本では、車は 左を 走るんじゃ。", x: 37, y: 29, w: 28, tail: "b", anchor: "b", tx: 60, voice: n },
+        { who: "usagi", en: "In America, cars drive on the right!", ja: "アメリカでは、車は 右を 走るよ！", x: 67, y: 29, w: 29, tail: "b", anchor: "b", tx: 15, voice: n },
+      ],
+    },
+    {
+      id: "p10",
+      title: "Which left?",
+      alt: "Sunset at the zoo gate, golden light. All seven friends stand together and wave. Tsunagi on the left smiles; Mayor Kame on the right raises one finger.",
+      motion: true,
+      lines: [
+        { who: "tsunagi", en: "To your left: where to look. On your left: where it is!", ja: "to your left は どこを 見るか。on your left は どこに あるか！", x: 2, y: 35, w: 27, tail: "b", anchor: "b", tx: 38, voice: n },
+        { who: "kame", en: "Ho ho! And look at your left hand. It makes an L!", ja: "ほっほっ！ 左手を 見てごらん。L の 形じゃ！", x: 71, y: 34, w: 27, tail: "b", anchor: "b", tx: 60, voice: n },
+        { who: "caption", en: "Tip: to your left = where to look (an arrow) / on your left = where it is (a place) / on the left of a photo = the photo's own left", ja: "to your left＝どこを見るか（矢印）／on your left＝どこにあるか（場所）／写真の on the left＝写真の左", x: 31, y: 34, w: 38, tail: "n", anchor: "b", voice: n },
+      ],
+    },
+  ],
+};
+
 /** every clay grammar comic, newest last */
-export const CLAY_COMICS: ClayComic[] = [WHOSE_PARK, WISH_COULD, EMPTY_PLATE, CUP_OF_SEA, ONE_PLASTIC, KANTO_AREA];
+export const CLAY_COMICS: ClayComic[] = [WHOSE_PARK, WISH_COULD, EMPTY_PLATE, CUP_OF_SEA, ONE_PLASTIC, KANTO_AREA, WHICH_LEFT];
 export const clayComic = (id: string) => CLAY_COMICS.find((c) => c.id === id);

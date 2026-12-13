@@ -50,6 +50,10 @@ export type DayPanel = {
   badge?: { x: number; y: number; d: number };
   /** shown as a printed photo lying on the clay table (Two Tsunagis panel 6) */
   photo?: boolean;
+  /** Dec 13 2026 ("Which Left?"): this panel also has a short muted looping clip, public/tsunagi/days/<episode>/<id>.mp4
+      (Google Flow, frames to video from this panel's still; docs/CLAY-COMICS.md "Moving panels"). The still stays the
+      poster and the fallback: the clip is skipped under "reduce motion" or Data Saver, and if it fails to load. */
+  motion?: true;
   lines: DayLine[];
 };
 /** Dec 2026: a ○× truth table on a grammar card page ("The Empty Plate"). head[n] labels column n (English + Japanese);

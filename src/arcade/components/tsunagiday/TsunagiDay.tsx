@@ -21,7 +21,11 @@
       · a 2-frame clay "talking" loop while a line is read — the panel flips to the rendered open-mouth frame
         (p4b.webp, built by BLENDER/comic.py … b) and back, 4 times a second, like stop motion. If an episode has no
         b-frames the reader simply never flips: nothing to configure.
-      Both are off under "reduce motion". */
+      Both are off under "reduce motion".
+   Dec 13 2026 ("Which Left?"): moving panels. A panel with `motion: true` also has a short muted looping clip
+   (<id>.mp4, made in Google Flow from that panel's still). It plays over the still, with the still as its poster, so
+   the bubbles and the layout never change; the still is shown instead under "reduce motion", with Data Saver on, or
+   if the clip fails to load. Only the panel on screen loads its clip. */
 
 /* eslint-disable @typescript-eslint/no-explicit-any */
 import { useCallback, useEffect, useLayoutEffect, useRef, useState } from "react";
@@ -78,6 +82,16 @@ const hold = (l: DayLine) => Math.min(4200, Math.max(1100, 420 + l.en.length * 6
    (Whose Park's p9/p10 moved to the middle and showed the wrong pictures). `n` = position, for old callers. */
 export const stillUrl = (ep: string, i: number | string, lite = false, talk = false) =>
   `/tsunagi/days/${ep}/${typeof i === "string" ? i : "p" + (i + 1)}${talk ? "b" : ""}${lite ? "-lite" : ""}.webp`;
+/** the muted loop of a moving panel (DayPanel.motion): one small 960×536 H.264 file, in light mode too */
+export const motionUrl = (ep: string, id: string) => `/tsunagi/days/${ep}/${id}.mp4`;
+/** Data Saver (Chrome / Android): keep to the stills */
+function saveData(): boolean {
+  try {
+    return !!(navigator as any).connection?.saveData;
+  } catch {
+    return false;
+  }
+}
 /** the approved medallion, byte-for-byte the pixels of hero.webp's badge (see public/tsunagi/days/README.md) */
 export const BADGE_URL = "/tsunagi/badge.png";
 /** the 2-frame talking loop: one clay "exposure" per 4th of a second (12 fps shot on twos, like the island) */
@@ -149,6 +163,9 @@ export default function TsunagiDay({
   const panel = episode.panels[i]!;
   const last = i === N - 1;
   const still = calm();
+  /* a moving panel whose clip failed to load shows its still (remembered per panel while the reader is open) */
+  const [motionFailed, setMotionFailed] = useState<string[]>([]);
+  const moving = !!panel.motion && !still && !saveData() && !motionFailed.includes(panel.id);
 
   /** stop reading: the clip, the hold timer, the lit bubble and the talking loop */
   const hush = useCallback(() => {
@@ -497,6 +514,32 @@ export default function TsunagiDay({
                   if (el && el.complete && el.naturalWidth > 0) setLoadedKey(stillKey);
                 }}
               />
+              {moving && picReady && !intro && (
+                <video
+                  key={"m-" + panel.id}
+                  className="tdy-still tdy-motion"
+                  src={motionUrl(episode.id, panel.id)}
+                  poster={stillUrl(episode.id, panel.id, lite)}
+                  /* iPad Safari plays a clip by itself only when it is muted and inline */
+                  muted
+                  loop
+                  autoPlay
+                  playsInline
+                  preload="auto"
+                  disablePictureInPicture
+                  aria-hidden="true"
+                  tabIndex={-1}
+                  ref={(v) => {
+                    if (!v) return;
+                    v.muted = true;
+                    v.defaultMuted = true;
+                    void v.play()?.catch(() => {
+                      /* autoplay refused: the poster (the still) stays */
+                    });
+                  }}
+                  onError={() => setMotionFailed((f) => [...f, panel.id])}
+                />
+              )}
               {panel.badge && picReady && (
                 <img
                   className="tdy-badge"
@@ -736,6 +779,8 @@ export const TDY_CSS = `
 @keyframes tdyDrift{ from{ transform:scale(1.04) translate(-.5%, .35%); } to{ transform:scale(1.085) translate(.7%, -.45%); } }
 @keyframes tdyDriftB{ from{ transform:scale(1.075) translate(.6%, -.3%); } to{ transform:scale(1.035) translate(-.6%, .4%); } }
 .tdy-still{ position:absolute; inset:0; width:100%; height:100%; display:block; object-fit:cover; animation:tdyIn 260ms ease both; }
+/* a moving panel's loop lies exactly over its still (same size, same crop), so the bubbles still point at the speakers */
+.tdy-motion{ pointer-events:none; background:transparent; animation:none; }
 /* the approved medallion, laid exactly over the rendered plain disc on Tsunagi's chest */
 .tdy-badge{ position:absolute; z-index:1; height:auto; transform:translate(-50%, -50%); pointer-events:none; animation:tdyIn 260ms ease both; }
 /* panel 6 is a printed photo lying on the clay table */

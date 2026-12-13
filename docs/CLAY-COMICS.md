@@ -13,6 +13,7 @@ Students find them through Home search ("clay comic", the title, or the grammar 
 | `cup-of-sea` | A Cup of the Sea? | water / the sea / the sky, set phrases at sea / on land (G6 · Save the animals) | "Sea Turtles live in sea. Why \"Sea\" Resists the Bare Generic" (Dec 2026) |
 | `one-plastic` | One Plastic? | plastic / a plastic bottle, glass / a glass, chicken / a chicken (G6 · Save the animals) | "Plastic Is A Big Problem" (Dec 2026) |
 | `kanto-area` | The Kanto? | Kanto / the Kanto area, the Pacific Ocean, Mt. Tsukuba (G6 · My Best Memory) | "Let's go to the Kanto Area" (Dec 2026) |
+| `which-left` | Which Left? | to your left / on your left / on the left (G5 · Let's go to the zoo.) — moving panels | "To Your Left, On the Left: Two Ways of Pointing" (Dec 2026) |
 
 ## The cast (keep every comic the same)
 
@@ -59,11 +60,29 @@ the image. Leave empty space at the top for speech bubbles.*
    - or a last-word table ("The Kanto?": place | boss word at the end | say it | Japanese). ○ when the last word is a
      category word (area, ocean, river…); then say it is "the " + the place. The test (`BOSS`, `BOSS_WORDS`) checks it,
      so a new category word needs adding to `BOSS_WORDS`.
+   - or a to / on table ("Which Left?": sentence | where to look | where it is | Japanese). "where to look" is ○ exactly
+     when the sentence has to … left or turn left, "where it is" exactly when it has on … left (`POINT`, `TO_LEFT`,
+     `ON_LEFT`).
+   - a moving panel gets `motion: true` (see "Moving panels" below).
 6. Voices: `bun scripts/voice-claycomics.ts` → `scripts/colab/voice-batches/claycomics.tsv` + `claycomics-ja.tsv`.
    Push, then in Colab (Learning_Hub_Voices, renbol2025) set step 6 LINES_URL to the raw GitHub address of
    `claycomics.tsv`, Run all (Drive: "No thanks" is fine). Japanese: `python3 scripts/voice-onnx/claycomics_ja.py <out>`
    (Kokoro jf_alpha). Merge both packs into `public/voice/index.json` and run `python3 scripts/voice-trims.py`.
    Add new kana readings for letters/numbers to `READ` in `scripts/voice-claycomics.ts`.
+
+## Moving panels (Dec 13 2026, "Which Left?")
+
+A panel with `motion: true` also has a short muted loop, `public/tsunagi/days/<id>/pN.mp4`. The reader
+(`components/tsunagiday/TsunagiDay.tsx`) plays it over the still, with the still as its poster, so the bubbles and the
+layout stay the same. It shows the still instead under "reduce motion", with Data Saver on, or if the clip fails to load,
+and only the panel on screen loads its clip. One size for light mode too (the clip is already small).
+- Make it in Google Flow: Video → Frames, model Veo 3.1 Lite (Veo 3.1 Fast and Quality left Flow on Dec 5 2026), the
+  panel's finished still as the start frame AND the end frame (a loop with no jump), 16:9, 4 s. The motion must teach the
+  panel's point (an arrow of dots from Tsunagi's body for "to your left", a glow that stays on the photo's left), the
+  camera stays still and nobody moves to a new place. No text. Prompts: `docs/prompts/WHICH-LEFT-FLOW.md`, part B.
+- Encode: H.264 MP4, 960×536, 24 fps, no audio, `-crf 28 -movflags +faststart` (the command is in part B); usually
+  150–450 KB. `clayComics.test.ts` fails if a moving panel's clip is missing or over 600 KB. A clip that won't come out
+  right: take `motion: true` off that panel and it stays a still.
 
 ## Ideas for the next comics (same cast)
 
