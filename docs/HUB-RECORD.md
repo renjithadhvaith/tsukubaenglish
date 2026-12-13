@@ -2318,3 +2318,6 @@ Renjith: "It asks What time is it?, the sentence and the clock both show 6, ✔ 
   docs/prompts/TRUTH-TIME-FLOW.md, every panel with the cast sheet, Tsunagi-L-nose, Tsunagi-badge and the fixed p1 as
   ingredients. Fixes: p1 and p3 had a plain cream disc instead of the badge (Renjith spotted p1); both edited with the
   badge picture. All noses came out as the short L. Bubbles checked at 390×760, 768×1024, 1024×768, 1440×900.
+- Voices (13 Dec): 45 EN (claycomics-ee3cea95.mp3, Kokoro af_heart, Learning_Hub_Voices opened fresh from GitHub in
+  Colab Pro, LINES_URL = raw claycomics.tsv) + 46 JA (claycomics-ja-9a1b21d5.mp3, Kokoro jf_alpha, one extra Colab cell
+  doing what claycomics_ja.py does). Kitsune's "I have eaten the cake yesterday!" (mute) is in neither pack.
