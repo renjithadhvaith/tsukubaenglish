@@ -2298,3 +2298,6 @@ Renjith: "It asks What time is it?, the sentence and the clock both show 6, ✔ 
   p6 bike frame had faint lettering (edited away); the two chalkboards on the bakery shelves had chalk-like lines, painted
   plain dark in p2, p3, p4, p5, p7 (same pixels in all bakery panels). p10 came out in daytime light, not sunset (kept).
   Bubbles checked at 390×760, 768×1024, 1024×768, 1440×900 (p6: Hoot's bubble is wide so it stays above him on phones).
+- Voices (13 Dec): 42 EN (claycomics-3a95ba93.mp3, Kokoro af_heart, Learning_Hub_Voices opened fresh from GitHub in
+  Colab Pro, LINES_URL = raw claycomics.tsv) + 44 JA (claycomics-ja-e3b15251.mp3, Kokoro jf_alpha, one extra Colab cell
+  doing what claycomics_ja.py does). Kitsune's "a five-years-old dog" (mute) is in neither pack.
