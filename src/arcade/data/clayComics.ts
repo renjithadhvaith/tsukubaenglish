@@ -1669,5 +1669,226 @@ export const BRING_TAKE: ClayComic = {
 };
 
 /** every clay grammar comic, newest last */
-export const CLAY_COMICS: ClayComic[] = [WHOSE_PARK, WISH_COULD, EMPTY_PLATE, CUP_OF_SEA, ONE_PLASTIC, KANTO_AREA, WHICH_LEFT, BRING_TAKE];
+/* 🎂 "Five-Year-Old Shiba" (Grade 9 clay comic, Dec 13 2026). Paste this entry into src/arcade/data/clayComics.ts after
+   the newest comic, and add FIVE_YEAR_OLD at the end of CLAY_COMICS. It uses the YES / NO constants and `n` that are
+   already in that file. Source: Renjith's Drive doc "Adjectives", sections "Compound Modifiers vs. Adjectives",
+   "Compound Modifiers And Adjectival Compounds" and "The Curious Case of “One-Bited Chicken”".
+   Look: the first mixed comic. The clay cast is the same as always, but every background and object is a real
+   photograph (a real park, a real bakery café, a real red bicycle). See PANEL-PROMPTS.md.
+   Story: it's Shiba's fifth birthday. Kitsune writes the card and reads it out as "a five-years-old dog" (p2): wrong on
+   purpose (mute: shown, never read aloud). Hoot: before a noun the words join hands with hyphens and year has no s;
+   Gama-chan: after is, say it the long way (five years old). Then one-bite cookies (一口クッキー), a red bike (one word, no
+   hyphen), a beautifully made cake (no hyphen after -ly), 5さいの犬 (Japanese の does the joining), and the party. */
+export const FIVE_YEAR_OLD: ClayComic = {
+  id: "five-year-old",
+  title: "Five-Year-Old Shiba",
+  titleJa: "5さいの シバ",
+  grammar: "compound modifiers: a five-year-old child / the child is five years old, a red car / the car is red (G9 · Help each other in a disaster?)",
+  grade: "g9",
+  keywords:
+    "compound modifier compound adjective adjectival compound hyphen hyphens hyphenated five-year-old five years old year old age birthday two-hour three-day one-bite bite-sized red car adjective before a noun after is attributive predicative -ly adverb beautifully made highly anticipated long-term well-known nationwide describing words 複合修飾語 複合形容詞 ハイフン 形容詞 5さい 何さい 誕生日 たんじょう日 一口 一口クッキー 名詞の前",
+  intro: {
+    point: "a five-year-old child / The child is five years old.",
+    en: [
+      "Before a noun, two or more words can work together as one describing word: a five-year-old child.",
+      "We join them with hyphens, and the middle word has no s: year, not years.",
+      "After is, we say it the long way: The child is five years old. No hyphens, and years has an s.",
+      "One word, like red, needs no hyphen. It can go before the noun or after is: a red car, the car is red.",
+    ],
+    ja: [
+      "名詞の前では、2つ以上のことばが いっしょに はたらいて、1つの「説明することば」になれます：a five-year-old child（5さいの子ども）。",
+      "ことばを ハイフン（-）で つなぎます。そして まん中のことばに s は つきません：years ではなく year。",
+      "is のあとでは、長い言い方をします：The child is five years old.（その子は5さいです。）ハイフンなし、years には s がつきます。",
+      "red のような1語なら、ハイフンは いりません。名詞の前でも、is のあとでも OK：a red car、the car is red。",
+    ],
+    jaSay: [
+      "名詞の 前では、ふたつ 以上の ことばが いっしょに はたらいて、ひとつの 説明する ことば に なれます。ア ファイブ イヤー オールド チャイルド。5さいの 子ども。",
+      "ことばを ハイフンで つなぎます。そして、まん中の ことばに エス は つきません。イヤーズ では なく、イヤー。",
+      "イズ の あとでは、長い 言い方を します。ザ チャイルド イズ ファイブ イヤーズ オールド。その 子は 5さい です。ハイフン なし、イヤーズ には エス が つきます。",
+      "レッド の ような 1語 なら、ハイフンは いりません。名詞の 前でも、イズ の あとでも オーケー。ア レッド カー。ザ カー イズ レッド。",
+    ],
+    /* sentence | before the noun? | hyphens? | Japanese. Checked by COMPOUND in clayComics.test.ts: "before the noun?" is ○
+       exactly when there is no is / are / was / were; "hyphens?" is ○ exactly when a word has a hyphen. A hyphen only comes
+       before the noun, never after is, and no part of a hyphenated word ends in s (year, not years) or -ly. A × row before
+       the noun has one describing word, or an -ly word and one more ("a beautifully made cake"). */
+    table: {
+      rowHead: true,
+      head: [
+        { en: "sentence", ja: "文" },
+        { en: "before the noun?", ja: "名詞の前？" },
+        { en: "hyphens?", ja: "ハイフン？" },
+        { en: "Japanese", ja: "日本語" },
+      ],
+      rows: [
+        ["a five-year-old child", YES, YES, "5さいの子ども"],
+        ["The child is five years old.", NO, NO, "その子は5さいです。"],
+        ["a two-hour movie", YES, YES, "2時間の映画"],
+        ["The movie is two hours long.", NO, NO, "その映画は2時間です。"],
+        ["a one-bite cookie", YES, YES, "一口クッキー"],
+        ["a red car", YES, NO, "赤い車"],
+        ["The car is red.", NO, NO, "その車は赤い。"],
+        ["a beautifully made cake", YES, NO, "きれいに作られたケーキ"],
+      ],
+      note: {
+        en: "Two or more words before a noun: join them with hyphens (year, not years). After is: no hyphens. One word, or a word with -ly: no hyphen.",
+        ja: "名詞の前に2語以上：ハイフンでつなぐ（years ではなく year）。is のあと：ハイフンなし。1語、または -ly のことば：ハイフンなし。",
+      },
+    },
+    more: [
+      {
+        point: "Hyphen tips",
+        en: [
+          "A word with -ly needs no hyphen: a beautifully made cake, a highly anticipated event.",
+          "Hyphens help the reader. A small-animal doctor helps small animals. Without the hyphen, a small animal doctor could be a doctor who is small!",
+          "Number words work this way, too: a two-hour movie, a three-day trip, a ten-dollar bill.",
+          "Hitokuchi chikin is one-bite chicken, or bite-sized chicken. In bite-sized, the -ed goes on size, not on bite!",
+          "You can't hear a hyphen. When you speak, say a five-year-old child smoothly, as one group.",
+        ],
+        ja: [
+          "-ly のことばには ハイフンは いりません：a beautifully made cake（きれいに作られたケーキ）、a highly anticipated event（とても楽しみにされているイベント）。",
+          "ハイフンは 読む人を 助けます。a small-animal doctor は「小さな動物」の お医者さん。ハイフンがないと、a small animal doctor は「小さい 動物のお医者さん」、つまり お医者さんが 小さい、とも 読めてしまいます！",
+          "数のことばも 同じです：a two-hour movie（2時間の映画）、a three-day trip（3日間の旅行）、a ten-dollar bill（10ドル札）。",
+          "「一口チキン」は one-bite chicken、または bite-sized chicken。bite-sized では、-ed は bite ではなく size につきます！",
+          "ハイフンは 耳には 聞こえません。話すときは、a five-year-old child を ひとまとまりで なめらかに 言いましょう。",
+        ],
+        jaSay: [
+          "エル ワイ の ことばには、ハイフンは いりません。ア ビューティフリー メイド ケーキ。きれいに 作られた ケーキ。ア ハイリー アンティシペイテッド イベント。とても 楽しみに されている イベント。",
+          "ハイフンは、読む 人を 助けます。ア スモール アニマル ドクター は、小さな 動物 の お医者さん。ハイフンが ないと、小さい 動物の お医者さん、つまり、お医者さんが 小さい、とも 読めて しまいます！",
+          "数の ことばも 同じ です。ア ツー アワー ムービー、2時間の 映画。ア スリー デイ トリップ、3日間の 旅行。ア テン ダラー ビル、10ドル札。",
+          "一口チキン は、ワン バイト チキン、または バイト サイズド チキン。バイト サイズド では、イー ディー は バイト では なく、サイズ に つきます！",
+          "ハイフンは 耳には 聞こえません。話す ときは、ア ファイブ イヤー オールド チャイルド を、ひとまとまりで なめらかに 言いましょう。",
+        ],
+      },
+      {
+        point: "What it is, what it does",
+        en: [
+          "An adjectival compound is what a word is: two or more words that make one adjective, like well-known or long-term.",
+          "A compound modifier is what a word does: it stands before a noun and describes it.",
+          "A long-term plan: long-term is both. The plan is long-term: it is an adjectival compound, but not a compound modifier.",
+          "So a compound modifier always comes before its noun. An adjectival compound can also come after is.",
+          "In Japanese, no does the joining: gosai no inu. In English, hyphens do it: a five-year-old dog.",
+        ],
+        ja: [
+          "adjectival compound（複合形容詞）は、ことばが「何であるか」：well-known や long-term のように、2つ以上のことばで できた1つの形容詞です。",
+          "compound modifier（複合修飾語）は、ことばが「何をするか」：名詞の前に立って、その名詞を説明します。",
+          "a long-term plan（長期の計画）の long-term は、両方です。The plan is long-term. では、複合形容詞ですが、複合修飾語ではありません。",
+          "だから compound modifier は いつも名詞の前。adjectival compound は is のあとにも 来られます。",
+          "日本語では「の」が つなぎます：「5さいの犬」。英語では ハイフンが つなぎます：a five-year-old dog。",
+        ],
+        jaSay: [
+          "アジェクティバル コンパウンド、複合形容詞 は、ことばが 何で あるか。ウェル ノウン や ロング ターム の ように、ふたつ 以上の ことばで できた、ひとつの 形容詞 です。",
+          "コンパウンド モディファイアー、複合修飾語 は、ことばが 何を するか。名詞の 前に 立って、その 名詞を 説明します。",
+          "ア ロング ターム プラン、長期の 計画 の ロング ターム は、両方 です。ザ プラン イズ ロング ターム、では、複合形容詞 ですが、複合修飾語 では ありません。",
+          "だから、コンパウンド モディファイアー は、いつも 名詞の 前。アジェクティバル コンパウンド は、イズ の あとにも 来られます。",
+          "日本語では、の が つなぎます。5さいの 犬。英語では、ハイフンが つなぎます。ア ファイブ イヤー オールド ドッグ。",
+        ],
+      },
+    ],
+  },
+  panels: [
+    {
+      id: "p1",
+      title: "Shiba's birthday",
+      alt: "A real park in late autumn, photographed: a weathered wooden bench, yellow ginkgo trees and a gravel path. The clay friends stand on the bench. Usagi on the left smiles and points at Shiba. Tsunagi in the middle jumps with joy. Kitsune on the right holds up a pencil, proud. Shiba sits in front, wagging his tail.",
+      lines: [
+        { who: "usagi", en: "Today is Shiba's birthday. He is five years old!", ja: "今日は シバの たんじょう日。5さいに なったよ！", x: 2, y: 30, w: 28, tail: "b", anchor: "b", tx: 64, voice: n },
+        { who: "tsunagi", en: "Five years old! Let's make him a card.", ja: "5さい！ カードを 作ろう。", x: 32, y: 28, w: 24, tail: "b", anchor: "b", tx: 46, voice: n },
+        { who: "kitsune", en: "I'll write it! I'm good at writing.", ja: "わたしが 書く！ 書くのは とくい なんだ。", x: 58, y: 31, w: 28, tail: "b", anchor: "b", tx: 21, voice: n },
+      ],
+    },
+    {
+      id: "p2",
+      title: "Five-years-old?",
+      alt: "A real bakery café, photographed: a wooden table by the window with real coloured pencils and a blank folded card. Kitsune on the left holds up the card and reads it out proudly. Usagi in the middle peeks at it, unsure. Tsunagi on the right tilts her head, thinking.",
+      lines: [
+        /* wrong on purpose: shown, never read aloud (before a noun it is five-year-old: hyphens, and year has no s) */
+        { who: "kitsune", en: "Listen! Happy birthday to a five-years-old dog!", ja: "聞いて！ 5さいの 犬、おたんじょう日 おめでとう！", x: 10, y: 30, w: 30, tail: "b", anchor: "b", tx: 63, voice: n, mute: true },
+        { who: "usagi", en: "Hmm... five years old, or five-year-old?", ja: "うーん… five years old？ それとも five-year-old？", x: 41, y: 34, w: 26, tail: "b", anchor: "b", tx: 42, voice: n },
+        { who: "tsunagi", en: "Years or year? Which one is right?", ja: "years？ year？ どっちが 正しいの？", x: 69, y: 36, w: 28, tail: "t", anchor: "b", tx: 14, voice: n },
+      ],
+    },
+    {
+      id: "p3",
+      title: "Words hold hands",
+      alt: "The bakery café table. Professor Hoot on the left stands next to a real white teacup and raises one wing like a teacher. Kitsune in the middle looks at the card, surprised. Gama-chan on the right raises one finger and explains.",
+      lines: [
+        { who: "hoot", en: "Hoo-hoo! Before a noun, the words hold hands with hyphens: a five-year-old dog.", ja: "ホッホー！ 名詞の 前では、ことばが ハイフンで 手を つなぐ：a five-year-old dog。", x: 6, y: 38, w: 32, tail: "b", anchor: "b", tx: 69, voice: n },
+        { who: "kitsune", en: "Hyphens? The little lines?", ja: "ハイフン？ あの 小さな 線？", x: 40, y: 30, w: 22, tail: "b", anchor: "b", tx: 45, voice: n },
+        { who: "gama", en: "Yes. The words work as one, so year has no s.", ja: "そう。ことばが ひとつに なって はたらくから、year に s は つかないんだ。", x: 64, y: 40, w: 32, tail: "b", anchor: "b", tx: 37, voice: n },
+      ],
+    },
+    {
+      id: "p4",
+      title: "After is",
+      alt: "The bakery café table. Gama-chan on the left points at Shiba. Tsunagi in the middle counts on her fingers. Usagi on the right claps, happy. Shiba sits on the table next to the blank card.",
+      lines: [
+        { who: "gama", en: "After is, say it the long way: Shiba is five years old.", ja: "is の あとなら、長い 言い方：Shiba is five years old。", x: 2, y: 46, w: 30, tail: "b", anchor: "b", tx: 29, voice: n },
+        { who: "tsunagi", en: "No hyphens, and years has an s!", ja: "ハイフンなし、years には s が つく！", x: 42, y: 36, w: 24, tail: "b", anchor: "b", tx: 63, voice: n },
+        { who: "usagi", en: "Before the noun, five-year-old. After is, five years old!", ja: "名詞の 前は five-year-old。is の あとは five years old！", x: 68, y: 34, w: 30, tail: "b", anchor: "b", tx: 20, voice: n },
+      ],
+    },
+    {
+      id: "p5",
+      title: "One-bite cookies",
+      alt: "The real bakery counter, photographed: a tray of small round cookies and loaves of bread on the shelves behind. Mayor Kame on the left points at the tray of cookies. Kitsune in the middle holds one tiny cookie, delighted. Tsunagi on the right has a bright idea face, one finger up.",
+      lines: [
+        { who: "kame", en: "Ho ho! These are hitokuchi cookies. In English, they're one-bite cookies!", ja: "ほっほっ！ これは 一口クッキー。英語では one-bite cookies じゃ！", x: 6, y: 38, w: 32, tail: "b", anchor: "b", tx: 81, voice: n },
+        { who: "kitsune", en: "One-bite, with no s? Just like five-year-old!", ja: "one-bite で、s なし？ five-year-old と 同じだ！", x: 40, y: 32, w: 22, tail: "b", anchor: "b", tx: 45, voice: n },
+        { who: "tsunagi", en: "A two-hour party, a three-day trip... the middle word has no s!", ja: "a two-hour party、a three-day trip… まん中の ことばに s は つかない！", x: 64, y: 38, w: 33, tail: "b", anchor: "b", tx: 30, voice: n },
+      ],
+    },
+    {
+      id: "p6",
+      title: "A red bike",
+      alt: "A real sidewalk in front of the bakery, photographed: a real red city bicycle is parked by the shop window. Usagi on the left points at the red bicycle. Professor Hoot in the middle sits on the bicycle's basket and raises one wing. Kitsune on the right nods.",
+      lines: [
+        { who: "usagi", en: "Look, a red bike! The bike is red.", ja: "見て、赤い 自転車！ その 自転車は 赤いね。", x: 2, y: 46, w: 22, tail: "b", anchor: "b", tx: 82, voice: n },
+        { who: "hoot", en: "Hoo-hoo! Red is one word. It goes before the noun or after is, with no hyphen.", ja: "ホッホー！ red は 1語。名詞の 前でも is の あとでも、ハイフンは いらない。", x: 25, y: 26, w: 50, tail: "b", anchor: "b", tx: 52, voice: n },
+        { who: "kitsune", en: "One word, no hyphen. Two or more words before a noun, hyphens!", ja: "1語なら ハイフンなし。名詞の 前に 2語 以上なら、ハイフン！", x: 76, y: 46, w: 23, tail: "b", anchor: "b", tx: 17, voice: n },
+      ],
+    },
+    {
+      id: "p7",
+      title: "Beautifully made",
+      alt: "The bakery café table. Mayor Kame in the middle proudly holds up a real round birthday cake with white cream and strawberries on a cake stand. Gama-chan on the left raises one hand and explains. Tsunagi on the right scratches her head, thinking.",
+      lines: [
+        { who: "gama", en: "A word with -ly already shows its job, so it needs no hyphen.", ja: "-ly の ことばは、はたらきが もう わかるから、ハイフンは いらないんだ。", x: 2, y: 44, w: 30, tail: "b", anchor: "b", tx: 77, voice: n },
+        { who: "kame", en: "Ho ho! A beautifully made cake for Shiba!", ja: "ほっほっ！ シバに、きれいに 作られた ケーキじゃ！", x: 36, y: 36, w: 28, tail: "b", anchor: "b", tx: 50, voice: n },
+        { who: "tsunagi", en: "Two words before cake. Do we need a hyphen?", ja: "cake の 前に 2語。ハイフンは いるの？", x: 66, y: 38, w: 30, tail: "b", anchor: "b", tx: 30, voice: n },
+      ],
+    },
+    {
+      id: "p8",
+      title: "Gosai no inu",
+      alt: "The real park, photographed, on the wooden bench by the ginkgo trees. Usagi on the left holds up five fingers. Gama-chan in the middle smiles and raises one finger. Tsunagi on the right looks amazed. Shiba lies on the bench, happy.",
+      lines: [
+        { who: "usagi", en: "In Japanese, we say gosai no inu. No joins the words!", ja: "日本語では「5さいの 犬」。「の」が ことばを つなぐね！", x: 2, y: 32, w: 30, tail: "b", anchor: "b", tx: 67, voice: n },
+        { who: "gama", en: "In English, the hyphens do that job when we write.", ja: "英語では、書く ときに ハイフンが その しごとを するんだ。", x: 30, y: 42, w: 24, tail: "b", anchor: "b", tx: 50, voice: n },
+        { who: "tsunagi", en: "No in Japanese, hyphens in English!", ja: "日本語は「の」、英語は ハイフン！", x: 56, y: 36, w: 28, tail: "b", anchor: "b", tx: 32, voice: n },
+      ],
+    },
+    {
+      id: "p9",
+      title: "Party in the park",
+      alt: "A birthday picnic in the real park, photographed: a checked picnic blanket on the grass, real balloons and the cake. Kitsune on the left gives Shiba the folded card. Shiba in the middle jumps with joy. Usagi on the right claps. The other friends sit on the blanket behind them.",
+      lines: [
+        { who: "kitsune", en: "Happy birthday to our five-year-old friend!", ja: "5さいの お友だち、おたんじょう日 おめでとう！", x: 2, y: 38, w: 28, tail: "b", anchor: "b", tx: 79, voice: n },
+        { who: "shiba", en: "Woof!", ja: "ワン！", x: 36, y: 40, w: 14, tail: "b", anchor: "b", tx: 43, voice: n },
+        { who: "usagi", en: "Shiba is five years old today!", ja: "シバは 今日で 5さい！", x: 68, y: 44, w: 30, tail: "b", anchor: "b", tx: 87, voice: n },
+      ],
+    },
+    {
+      id: "p10",
+      title: "Five-year-old Shiba",
+      alt: "The real park at sunset, photographed in golden light with long soft shadows. All seven clay friends stand together on the picnic blanket. Tsunagi on the left smiles; Shiba wears a little paper party hat; Mayor Kame on the right raises one finger.",
+      lines: [
+        { who: "tsunagi", en: "Before the noun, the words hold hands: five-year-old. After is: five years old!", ja: "名詞の 前では、ことばが 手を つなぐ：five-year-old。is の あと：five years old！", x: 2, y: 36, w: 30, tail: "b", anchor: "b", tx: 15, voice: n },
+        { who: "kame", en: "Ho ho! And one word, like red, needs no hyphen at all.", ja: "ほっほっ！ そして red の ような 1語には、ハイフンは いらんのじゃ。", x: 68, y: 36, w: 30, tail: "b", anchor: "b", tx: 77, voice: n },
+        { who: "caption", en: "Tip: a five-year-old child / the child is five years old / a red car, the car is red / no hyphen after -ly: a beautifully made cake", ja: "名詞の前は five-year-old（ハイフン、year に s なし）／is のあとは five years old／1語の red はハイフンなし／-ly のあともハイフンなし", x: 33, y: 36, w: 34, tail: "n", anchor: "b", voice: n },
+      ],
+    },
+  ],
+};
+
+export const CLAY_COMICS: ClayComic[] = [WHOSE_PARK, WISH_COULD, EMPTY_PLATE, CUP_OF_SEA, ONE_PLASTIC, KANTO_AREA, WHICH_LEFT, BRING_TAKE, FIVE_YEAR_OLD];
 export const clayComic = (id: string) => CLAY_COMICS.find((c) => c.id === id);

@@ -82,6 +82,28 @@ const READ: [RegExp, string][] = [
   [/\bbring\b/g, "ブリング"],
   [/\btake\b/g, "テイク"],
   [/\bcome\b/g, "カム"],
+  /* "Five-Year-Old Shiba" (G9, Dec 2026). -ly first, then longer words first. */
+  [/-ly(?=[ 　])/g, "エル ワイ"],
+  [/\byears\b/g, "イヤーズ"],
+  [/\byear\b/g, "イヤー"],
+  [/\bfive\b/g, "ファイブ"],
+  [/\bold\b/g, "オールド"],
+  [/\bone\b/g, "ワン"],
+  [/\btwo\b/g, "ツー"],
+  [/\bthree\b/g, "スリー"],
+  [/\bhour\b/g, "アワー"],
+  [/\bday\b/g, "デイ"],
+  [/\bbite\b/g, "バイト"],
+  [/\bcookies\b/g, "クッキーズ"],
+  [/\bparty\b/g, "パーティー"],
+  [/\btrip\b/g, "トリップ"],
+  [/\bShiba\b/g, "シバ"],
+  [/\bdog\b/g, "ドッグ"],
+  [/\bcake\b/g, "ケーキ"],
+  [/\bred\b/g, "レッド"],
+  [/\bis\b/g, "イズ"],
+  [/\bs\b/g, "エス"],
+  [/(?<=[ァ-ヿ])-(?=[ァ-ヿ])/g, " "],
 ];
 const reading = (t: string) => READ.reduce((s, [a, b]) => s.replace(a, b), t);
 const addJa = (key: string, t: string, say = reading(t)) => {

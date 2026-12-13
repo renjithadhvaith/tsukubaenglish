@@ -15,6 +15,7 @@ Students find them through Home search ("clay comic", the title, or the grammar 
 | `kanto-area` | The Kanto? | Kanto / the Kanto area, the Pacific Ocean, Mt. Tsukuba (G6 · My Best Memory) | "Let's go to the Kanto Area" (Dec 2026) |
 | `which-left` | Which Left? | to your left / on your left / on the left (G5 · Let's go to the zoo.) — moving panels | "To Your Left, On the Left: Two Ways of Pointing" (Dec 2026) |
 | `bring-take` | Bring or Take? | bring / take: toward me or you, or away; bring toward the listener (G8 · What is important in a homestay?) | "“Bring” vs. “Take”" and "Malayalam: Actor-Based Direction" in the Verbs doc (Dec 2026) |
+| `five-year-old` | Five-Year-Old Shiba | compound modifiers: a five-year-old child / the child is five years old, a red car / the car is red, no hyphen after -ly (G9 · Help each other in a disaster?) — mixed look: clay cast in real photographed places | "Compound Modifiers vs. Adjectives" + "Compound Modifiers And Adjectival Compounds" in the Adjectives doc (Dec 2026) |
 
 ## The cast (keep every comic the same)
 
@@ -67,6 +68,9 @@ the image. Leave empty space at the top for speech bubbles.*
    - or a bring / take table ("Bring or Take?": sentence | toward me / you | away to another place | Japanese). "toward me /
      you" is ○ exactly when the sentence has bring / brought, "away" exactly when it has take / took (`MOVE`, `BRING`,
      `TAKE`).
+   - or a hyphen table ("Five-Year-Old Shiba": sentence | before the noun? | hyphens? | Japanese). "before the noun?" is ○
+     exactly when the sentence has no is / are / was / were; "hyphens?" is ○ exactly when a word has a hyphen. A hyphen
+     only comes before the noun, and no part of a hyphenated word ends in s or -ly (`COMPOUND` in `clayComics.test.ts`).
    - a moving panel gets `motion: true` (see "Moving panels" below).
 6. Voices: `bun scripts/voice-claycomics.ts` → `scripts/colab/voice-batches/claycomics.tsv` + `claycomics-ja.tsv`.
    Push, then in Colab (Learning_Hub_Voices, renbol2025) set step 6 LINES_URL to the raw GitHub address of
@@ -87,6 +91,14 @@ and only the panel on screen loads its clip. One size for light mode too (the cl
 - Encode: H.264 MP4, 960×536, 24 fps, no audio, `-crf 28 -movflags +faststart` (the command is in part B); usually
   150–450 KB. `clayComics.test.ts` fails if a moving panel's clip is missing or over 600 KB. A clip that won't come out
   right: take `motion: true` off that panel and it stays a still.
+
+## Mixed look: clay cast, real places (Dec 13 2026, "Five-Year-Old Shiba")
+
+The cast stays the same clay puppets, but every background and object is a real photograph (toy photography). The
+prompts start with one fixed style block (`docs/prompts/FIVE-YEAR-OLD-FLOW.md`) that says ONLY the characters are clay.
+Best: use a real photo of your own (no people, no readable signs) as the place ingredient for the first panel of each
+place. Expect 2–3 tries per panel; the two usual problems are characters turning into realistic animals and the scenery
+turning into clay, and the fixes are in that file. A comic can be all-clay or mixed; the reader and data don't change.
 
 ## Ideas for the next comics (same cast)
 

@@ -2282,3 +2282,19 @@ Renjith: "It asks What time is it?, the sentence and the clock both show 6, ✔ 
   download host is blocked in Claude's sandbox. "Take that box here" (mute) is not in either pack.
 - Big Beat v2 (13 Dec, Renjith): the first song had "Japan" sung as "Yapan" and the AI spelling ALL-CAPS words ("B… stomp"), so new simpler echo lyrics (rapper says a line, kids repeat): Big beat, small beat / I like dogs, I like cats, I want pizza, I want cake / chorus Big words stomp, small words quick / Good morning, How are you?, I'm fine thank you, See you / Dogs run fast → The dogs run fast → The dogs can run fast (still three stomps). The singer gets lowercase lyrics (scripts/colab/songs/bigbeat2.json); CAPITALS (the big beat) are on screen only. Take 1 (seed 7, made on an A100 — L4/G4 were unavailable and Colab fell back to T4 three times) chosen by Renjith → replaces public/bigbeat/song.mp3/json; 45 pinned lines (AT_1). New action badges: 🔁/👋 Say it back!, 👏 Clap, 🤫 Quick and small!, 🐕 Still THREE stomps!
 - Big Beat fixes (13 Dec, Renjith): Beat Machine "Same three stomps" rows had "eat" small by mistake — EAT is a content word and stays BIG in every row (the CATS | EAT the | FISH → the CATS have been | EATing the | FISH): three beats, only the small words grow. New BigSmallBrief card (what BIG vs small words are, with the WANT… GO… PARK test and a Japanese line) on the song tab before ▶ and at the top of the Beat Machine.
+
+
+## Dec 13 2026 — 📖 Clay comic 9: "Five-Year-Old Shiba" (Grade 9 · Help each other in a disaster?)
+- Compound modifiers: a five-year-old child / the child is five years old, a red car / the car is red, no hyphen after
+  -ly (a beautifully made cake). From the "Adjectives" doc (Compound Modifiers vs. Adjectives; Compound Modifiers And
+  Adjectival Compounds; One-Bited Chicken). Grade check: G9 Unit 4 (past participle as modifier, reduced relative
+  clause) is the noun-describing unit, so grammar reads "(G9 · Help each other in a disaster?)"; Unit 5 (relative
+  clauses) was the other candidate. Kitsune's card "a five-years-old dog" (p2) is mute. Card: 3 pages with a hyphen table
+  (sentence | before the noun? | hyphens? | Japanese) checked by the new COMPOUND rule. Voice list 42 EN / 44 JA.
+- First MIXED look: the same clay cast in real photographed places (park with ginkgo trees, bakery café, red mamachari).
+  Made by Claude in Flow (renbol2025, "Dec 10 - 20:39", Nano Banana 2.1) from docs/prompts/FIVE-YEAR-OLD-FLOW.md; the
+  style block plus a panel needs < 2000 characters or the end gets cut. Fixes: p3 failed once (made again); Tsunagi's nose
+  came out as a cone in p1, p2, p4, p6 (edited with Tsunagi-L-nose.png); p9 medallion plain (edited with the badge);
+  p6 bike frame had faint lettering (edited away); the two chalkboards on the bakery shelves had chalk-like lines, painted
+  plain dark in p2, p3, p4, p5, p7 (same pixels in all bakery panels). p10 came out in daytime light, not sunset (kept).
+  Bubbles checked at 390×760, 768×1024, 1024×768, 1440×900 (p6: Hoot's bubble is wide so it stays above him on phones).

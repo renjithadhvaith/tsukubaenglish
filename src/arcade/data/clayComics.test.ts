@@ -31,6 +31,13 @@ const TO_LEFT = /\bto (your|my|the) left\b|\bturn left\b/i,
 const MOVE = { toward: "toward me / you", away: "away to another place" };
 const BRING = /\b(bring|brings|bringing|brought)\b/i,
   TAKE = /\b(take|takes|taking|took|taken)\b/i;
+/* a hyphen table ("Five-Year-Old Shiba"): sentence | before the noun? | hyphens?. "before the noun?" is ○ exactly when the
+   sentence has no is / are / was / were (the describing words stand before the noun); "hyphens?" is ○ exactly when a word
+   has a hyphen. A hyphen only comes before the noun; no part of a hyphenated word ends in s ("five-year-old", never
+   "five-years-old") or in -ly. A × row before the noun has one describing word, or an -ly word and one more. */
+const COMPOUND = { before: "before the noun?", hyphen: "hyphens?" };
+const LINKING = /\b(is|are|was|were)\b/i;
+const HYPHENED = /\b[a-z]+(?:-[a-z]+)+\b/gi;
 /* a moving panel's loop must stay small for school tablets (docs/CLAY-COMICS.md "Moving panels") */
 const MOTION_MAX_KB = 600;
 const pub = (p: string) => path.resolve(__dirname, "../../../public", p.replace(/^\//, ""));
@@ -129,6 +136,30 @@ describe("📖 clay comics", () => {
               expect(BRING.test(r[0]!) !== TAKE.test(r[0]!), `${at}: one of bring / take`).toBe(true);
               expect(r[toward] === "○", `${at}: a bring sentence?`).toBe(BRING.test(r[0]!));
               expect(r[away] === "○", `${at}: a take sentence?`).toBe(TAKE.test(r[0]!));
+            }
+            continue;
+          }
+          if (col(COMPOUND.before) > 0 || col(COMPOUND.hyphen) > 0) {
+            const [before, hyphen] = [col(COMPOUND.before), col(COMPOUND.hyphen)];
+            expect(Math.min(before, hyphen), `${pg.point}: needs the columns ${Object.values(COMPOUND).join(", ")}`).toBeGreaterThan(0);
+            for (const h of t.head) expect(h.en.trim() && h.ja.trim()).toBeTruthy();
+            for (const r of t.rows) {
+              const s = r[0]!;
+              const at = `${pg.point} "${s}"`;
+              const words = s.match(HYPHENED) ?? [];
+              expect(r.length, at).toBe(t.head.length);
+              expect(["○", "×"], at).toContain(r[before]);
+              expect(["○", "×"], at).toContain(r[hyphen]);
+              expect(r[before] === "○", `${at}: before the noun? (no is / are)`).toBe(!LINKING.test(s));
+              expect(r[hyphen] === "○", `${at}: hyphens?`).toBe(words.length > 0);
+              if (words.length) expect(r[before], `${at}: a hyphen only comes before the noun`).toBe("○");
+              for (const w of words)
+                for (const part of w.split("-")) {
+                  expect(part, `${at}: "${w}" (year, not years)`).not.toMatch(/s$/i);
+                  expect(part, `${at}: "${w}" (no hyphen after -ly)`).not.toMatch(/ly$/i);
+                }
+              if (r[before] === "○" && !words.length)
+                expect(s, `${at}: one describing word, or an -ly word and one more`).toMatch(/^(a|an|the) ([a-z]+ly )?[a-z]+ [a-z]+$/i);
             }
             continue;
           }
@@ -375,6 +406,48 @@ describe("📖 clay comics", () => {
     expect(pages.filter((pg) => pg.table?.rowHead).length).toBe(1);
     expect(table.rows.some((r) => BRING.test(r[0]!) && /持っていく/.test(r.at(-1)!))).toBe(true);
     for (const t of [...pages.flatMap((pg) => pg.en), ...lines.map((l) => l.en)]) expect(t).not.toMatch(/[\u3040-\u30ff\u4e00-\u9fff]/);
+    expect(c.panels.map((p) => p.id)).toEqual(["p1", "p2", "p3", "p4", "p5", "p6", "p7", "p8", "p9", "p10"]);
+  });
+
+  it("Five-Year-Old Shiba: Grade 9, a five-year-old child / the child is five years old, and the wrong card is never read aloud", () => {
+    const c = clayComic("five-year-old")!;
+    expect(c.grade).toBe("g9");
+    const lines = c.panels.flatMap((p) => p.lines);
+    /* Kitsune reads her card as "a five-years-old dog" (p2): wrong on purpose. No other line has years inside a hyphen
+       word, a hyphen after -ly, or "one-bited". */
+    const WRONG = /\b[a-z]+-years-[a-z]+\b|\b[a-z]+ly-[a-z]+\b|\bone-bited\b/i;
+    expect(lines.filter((l) => WRONG.test(l.en)).length).toBe(1);
+    for (const l of lines) expect(!!l.mute, l.en).toBe(WRONG.test(l.en));
+    const pages = [c.intro!, ...(c.intro!.more ?? [])];
+    const card = pages.flatMap((pg) => [...pg.en, ...pg.ja, ...(pg.jaSay ?? [])]);
+    for (const t of card) expect(t).not.toMatch(WRONG);
+    for (const t of card) expect(t).not.toMatch(/イヤーズ オールド ドッグ|イヤーズ オールド チャイルド/);
+    for (const l of lines) expect(l.ja).not.toMatch(WRONG);
+    /* after is, it is always the long way: no "is five-year-old" anywhere */
+    for (const t of [...lines.map((l) => l.en), ...pages.flatMap((pg) => pg.en)]) expect(t).not.toMatch(/\b(is|are|was|were) [a-z]+-year-old\b/i);
+    /* the story says it right */
+    const en = lines.filter((l) => !l.mute).map((l) => l.en).join(" ");
+    for (const s of [
+      "He is five years old!",
+      "five years old, or five-year-old?",
+      "the words hold hands with hyphens: a five-year-old dog.",
+      "so year has no s.",
+      "Shiba is five years old.",
+      "No hyphens, and years has an s!",
+      "they're one-bite cookies!",
+      "A two-hour party, a three-day trip",
+      "Red is one word.",
+      "A word with -ly already shows its job, so it needs no hyphen.",
+      "A beautifully made cake for Shiba!",
+      "gosai no inu",
+      "Happy birthday to our five-year-old friend!",
+    ])
+      expect(en).toContain(s);
+    const cardEn = pages.flatMap((pg) => pg.en).join(" ");
+    for (const s of ["year, not years", "years has an s", "a red car, the car is red", "a highly anticipated event", "small-animal doctor", "bite-sized", "You can't hear a hyphen", "what a word is", "what a word does", "The plan is long-term", "gosai no inu"])
+      expect(cardEn).toContain(s);
+    expect(pages.filter((pg) => pg.table?.rowHead).length).toBe(1);
+    for (const t of [...pages.flatMap((pg) => pg.en), ...lines.map((l) => l.en)]) expect(t).not.toMatch(/[぀-ヿ一-鿿]/);
     expect(c.panels.map((p) => p.id)).toEqual(["p1", "p2", "p3", "p4", "p5", "p6", "p7", "p8", "p9", "p10"]);
   });
 
