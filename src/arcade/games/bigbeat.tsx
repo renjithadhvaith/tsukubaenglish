@@ -111,6 +111,20 @@ function useTicker(on = true) {
   return t;
 }
 
+/* the short "what are BIG and small words?" card (song tab before ▶, and the Beat Machine) */
+export function BigSmallBrief({ compact = false }: { compact?: boolean }) {
+  return (
+    <div className={'bb-brief' + (compact ? ' is-compact' : '')}>
+      <div><b className="bb-big" style={{ color: BIG_C }}>🦶 BIG words</b> carry the meaning — <b>STOMP!</b>
+        <small>things (dogs, pizza) · actions (eat, run) · describing (big, fast) · question words (what, where) · no / not</small></div>
+      <div><b className="bb-small" style={{ color: SMALL_C, fontSize: '1em' }}>🤫 small words</b> are helpers — say them <b>quick and soft</b>
+        <small>the · a · to · at · can · is · and · I · you…</small></div>
+      <div className="bb-tip">💡 Say only the BIG words — “WANT… GO… PARK” — and people still understand you!</div>
+      <div className="dp-ja">大きい単語＝意味を運ぶ言葉（強く）　小さい単語＝つなぎの言葉（速く・弱く）</div>
+    </div>
+  );
+}
+
 /* ---------- 1) Karaoke ---------- */
 function Karaoke({ onNext }: { onNext: () => void }) {
   const audio = useRef<HTMLAudioElement | null>(null), lyric = useLyricDelay();
@@ -157,10 +171,12 @@ function Karaoke({ onNext }: { onNext: () => void }) {
           </div>
         </div>
         <div className="dp-lyrics">
+          {cur < 0 && !playing ? <BigSmallBrief /> : <>
           {act && !freeze && <div className="rd-act" key={act}>{act}</div>}
           {show > 0 && <Line i={show - 1} big={false} />}
           <Line i={show} big={true} />
           {show + 1 < ALL_LINES.length && <Line i={show + 1} big={false} />}
+          </>}
         </div>
       </div>
       <div className="dp-controls">
@@ -181,7 +197,7 @@ function Karaoke({ onNext }: { onNext: () => void }) {
 
 /* ---------- 2) Beat Machine: one chunk per kick drum ---------- */
 export const CHUNKS: { name: string; rows: string[][] }[] = [
-  { name: '🐱 Same three stomps', rows: [['CATS', 'EAT', 'FISH'], ['the CATS', 'eat the', 'FISH'], ['the CATS', 'will eat the', 'FISH'], ['the CATS have', 'been eating the', 'FISH']] },
+  { name: '🐱 Same three stomps', rows: [['CATS', 'EAT', 'FISH'], ['the CATS', 'EAT the', 'FISH'], ['the CATS will', 'EAT the', 'FISH'], ['the CATS have been', 'EATing the', 'FISH']] },
   { name: '🏞️ I want to go', rows: [['I WANT', 'to GO', 'to the PARK'], ['I WANT', 'to GO', 'to the ZOO'], ['I WANT', 'to EAT', 'some PIZza']] },
   { name: '❓ Questions', rows: [['WHAT do you', 'WANT'], ['WHERE are you', 'FROM'], ['WHAT do you', 'LIKE'], ['CAN you', 'SWIM']] },
   { name: '📅 My day', rows: [['I GET', 'UP at', 'SIX'], ['I EAT', 'BREAKfast at', 'SEVen'], ['I GO to', 'SCHOOL at', 'EIGHT']] },
@@ -198,7 +214,8 @@ function Machine({ onNext }: { onNext: () => void }) {
   };
   return (
     <div className="dp-lab">
-      <p className="sq-rule">In English, the <b style={{ color: BIG_C }}>BIG words</b> land on the drum. The <b style={{ color: SMALL_C }}>small words</b> squeeze in between — quick and soft. Katakana gives every sound the same beat: <b>ta-ta-ta-ta</b> 🤖</p>
+      <BigSmallBrief compact />
+      <p className="sq-rule">🥁 The BIG words land on the drum. The small words squeeze in between. Katakana gives every sound the same beat: <b>ta-ta-ta-ta</b> 🤖</p>
       <div className="dp-tabs">{CHUNKS.map((c, i) => <button key={c.name} className={'dp-tab' + (i === set ? ' is-on' : '')} style={{ ['--c' as any]: BIG_C }} onClick={() => { stop(); setSet(i); setRow(0); }}>{c.name}</button>)}</div>
       <div className="bb-machine">
         {rows.map((r, ri) => (
@@ -343,6 +360,11 @@ const BB_CSS = `
 .bb-meter i{display:inline-flex;align-items:center;justify-content:center;font-style:normal;border-radius:50%;background:#e5e5ef;transition:all .1s}
 .bb-meter i.is-big{width:38px;height:38px;font-size:20px}.bb-meter i.is-small{width:14px;height:14px}
 .bb-meter i.is-big.is-hit{background:${BIG_C};transform:scale(1.15)}.bb-meter i.is-small.is-hit{background:${SMALL_C}}
+.bb-brief{background:#fff;color:#1d3557;border-radius:22px;padding:14px 18px;display:flex;flex-direction:column;gap:8px;text-align:left;font-size:clamp(16px,2.1vw,21px);max-width:760px;margin:0 auto 12px;box-shadow:0 4px 0 rgba(0,0,0,.12)}
+.bb-brief small{display:block;font-size:.78em;opacity:.75;margin-top:2px}
+.bb-brief .bb-big{font-size:1.1em}.bb-brief .bb-tip{background:#fff3c4;border-radius:12px;padding:6px 10px;font-weight:700}
+.bb-brief.is-compact{font-size:clamp(15px,1.8vw,18px)}
+.dp.is-big .bb-brief{font-size:clamp(20px,2.4vw,30px);max-width:1100px}
 .sq-rule{text-align:center;font-size:18px;max-width:760px;margin:0 auto 12px}
 .bb-machine{display:flex;flex-direction:column;gap:10px;max-width:820px;margin:12px auto 0}
 .bb-row{display:grid;grid-auto-flow:column;grid-auto-columns:1fr;gap:8px;border:3px solid transparent;border-radius:20px;background:#fff;padding:8px;cursor:pointer;font:inherit;color:#1d3557}
