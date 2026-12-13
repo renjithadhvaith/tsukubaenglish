@@ -81,10 +81,11 @@ Start every motion prompt with this, then add the panel's motion:
 > stays completely still: no zoom, no pan, no cut. Every character stays in the same place, the same size and the same
 > pose at the start and at the end; only small, slow movements. Keep the clay look, the fingerprints, the colours and the
 > light exactly. Mouths stay closed or smiling: nobody talks. No text, letters, numbers or signs. No new characters or
-> objects. Tsunagi stays bright blue with her short L-shaped nose and the cream medallion.
+> objects. Tsunagi stays bright blue with her short L-shaped nose and the cream medallion. Every character keeps exactly
+> the same body outline and the same number of arms and legs in every frame: no extra lumps, bumps or arms appear.
 
 Each motion shows the panel's point, so a child can see the grammar before reading the bubbles:
-1. Kame lifts the little map a bit and lowers it again. Tsunagi bounces once on her toes. Kitsune's pointing paw bobs and her tail swishes. Leaves flutter.
+1. Kame lifts the little map a bit and lowers it again. Tsunagi keeps her waving paw raised the whole time and only waves it gently from side to side; her body does not bend or bounce. Kitsune's pointing paw bobs and her tail swishes. Leaves flutter. (Dec 13 reroll: the first loop let Tsunagi lower her waving arm, and it turned into a blue hump on her back.)
 2. Usagi lifts the carrot in her left hand a little higher and wiggles it, then lowers it. Kitsune's pointing paw bobs. Tsunagi tilts her head to one side and back. (in = inside her hand)
 3. Usagi's fingers close softly around the carrot, so it is inside her left hand, then open again. Hoot taps the carrot once with his wing tip. Kitsune peeks out from behind her paw. (in = inside)
 4. A soft trail of small glowing blue dots flows out from Tsunagi's chest towards her left (the picture's right), like a dotted arrow, and ends in a soft glow around the panda; then the dots fade and the glow stays around the panda for a moment before it fades too. Tsunagi turns her head a little further towards the panda and back. The panda chews bamboo. (to your left = an arrow from your body; on your left = where the panda is)

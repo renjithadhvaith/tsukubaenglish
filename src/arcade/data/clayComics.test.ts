@@ -356,8 +356,11 @@ describe("📖 clay comics", () => {
     expect(pages.filter((pg) => pg.table?.rowHead).length).toBe(1);
     for (const t of [...pages.flatMap((pg) => pg.en), ...lines.map((l) => l.en)]) expect(t).not.toMatch(/[\u3040-\u30ff\u4e00-\u9fff]/);
     expect(c.panels.map((p) => p.id)).toEqual(["p1", "p2", "p3", "p4", "p5", "p6", "p7", "p8", "p9", "p10"]);
-    /* the first comic with moving panels: every panel has its loop */
-    for (const p of c.panels) expect(p.motion, p.id).toBe(true);
+    /* the first comic with moving panels: most panels move (Dec 13: a panel whose loop goes wrong may stay a still,
+       with motion taken off and no mp4; the per-panel test above checks every moving panel has its small loop) */
+    expect(c.panels.filter((p) => p.motion).length).toBeGreaterThanOrEqual(9);
+    for (const p of c.panels.filter((q) => !q.motion))
+      expect(existsSync(pub(`tsunagi/days/${c.id}/${p.id}.mp4`)), `${p.id}.mp4 left behind`).toBe(false);
   });
 
   it("A Cup of the Sea?: Grade 6 (Save the animals), the sea needs the, and the wrong report is never read aloud", () => {
