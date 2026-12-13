@@ -25,17 +25,17 @@ export const LYRICS: Sec[] = [
   { part: 'Chorus', lines: ['BIG beat! STOMP! small beat! shh!', 'ENGlish has a BOUNCY beat!', 'NOT ta-ta-ta-ta, ALL the SAME!', "BIG and small, THAT'S the GAME!"] },
   { part: 'Outro', lines: ['BIG beat! small beat!', 'STOMP, STOMP, BOOM!'] },
 ];
-/* what take 2 (seed 21, Renjith's pick) sings, with pinned line starts: two intros, the chorus three times,
-   and an extra "BIG beat! STOMP! small beat!" round in the first chorus */
+/* what take 2 (seed 21, Renjith's pick) sings, with pinned line starts: two intros, the chorus three times.
+   The chorus opens with "BIG, BIG, BIG, BIG BEAT!" (Whisper heard "beep beep beep"; Renjith confirmed), later rounds end in "AHHH!" */
 const CH = ['BIG beat! STOMP! small beat! shh!', 'ENGlish has a BOUNCY beat!', 'NOT ta-ta-ta-ta, ALL the SAME!', "BIG and small, THAT'S the GAME!"];
 const SUNG_2: Sec[] = [
   { part: 'Intro', lines: ['Yo! BIG, BIG, BIG beat! small beat!', 'STOMP the BIG words! whisper the small!', "Let's GO!", 'Yo! BIG beat! small beat!', 'STOMP the BIG words! whisper the small!'] },
   LYRICS[1],
-  { part: 'Chorus', lines: [CH[0], CH[1], CH[2], CH[0], CH[0], CH[1], CH[2], CH[3]] },
+  { part: 'Chorus', lines: ['BIG, BIG, BIG, BIG BEAT!', CH[1], CH[2], 'BIG, BIG, BIG, BIG BEAT!', 'BIG, BIG, BIG, BIG, BIG BEAT!', CH[1], CH[2], CH[3]] },
   { part: 'Same three stomps', lines: ['CATS! EAT! FISH!', 'The CATS eat the FISH!', 'CATS! EAT! FISH!', 'SAME three STOMPS! SWISH, SWISH, SWISH!'] },
   { part: 'Call & response', lines: ['WHAT do you WANT?', 'I WANT PIZza!', 'WHERE are you FROM?', "I'm from jaPAN!", 'CAN you SWIM?', 'YES, YES, I CAN!', 'STOP!'] },
-  { part: 'Chorus', lines: CH },
-  { part: 'Chorus', lines: ['Hey! BIG beat! small beat!', CH[1], CH[2], CH[3]] },
+  { part: 'Chorus', lines: ['BIG beat! SMALL beat! AHHH!', CH[1], CH[2], CH[3]] },
+  { part: 'Chorus', lines: ['Hey! BIG beat! SMALL beat! AHHH!', CH[1], CH[2], CH[3]] },
   LYRICS[6],
 ];
 const AT_2 = [0, 5.4, 9.42, 14.28, 17.7, 20.16, 22.76, 25.6, 27.94, 31.02, 34.3, 36.12, 38.7, 41.18, 44.6, 46.48, 49.02,
@@ -58,7 +58,7 @@ export function stressParts(w: string): { t: string; big: boolean }[] {
 }
 export function beatsOf(line: string): boolean[] { return line.split(' ').filter(Boolean).map(w => stressParts(w).some(p => p.big)); }
 
-const ALIAS: Record<string, string> = { yeah: 'yo', inglisia: 'english', beats: 'beat', yes: 'yes' };
+const ALIAS: Record<string, string> = { beep: 'big', yeah: 'yo', inglisia: 'english', beats: 'beat', yes: 'yes' };
 const norm = (w: string) => { const n = w.toLowerCase().replace(/[^a-z']/g, ''); return ALIAS[n] || n; };
 type Tok = { w: string; line: number; s: number };
 export function buildToks(words: { w: string; s: number }[] | null, sung: Sec[] = SONGS[0].sung, at?: number[]) {
