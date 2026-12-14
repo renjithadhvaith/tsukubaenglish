@@ -261,8 +261,9 @@ button:focus-visible,input:focus-visible{outline:3px solid var(--gold);outline-o
       <div class="chips" id="outfits"></div>
       <div class="lab">4. Name <span class="ja jah">名前（自分の名前でもOK）</span></div>
       <input class="txt" id="castName" maxlength="14" autocomplete="off">
-      <div class="lab">🎬 Director <span class="ja jah">監督（あなたの名前）</span></div>
-      <input class="txt" id="dirName" maxlength="20" autocomplete="off" placeholder="Your name">
+      <div class="lab">🎬 Director(s) <span class="ja jah">監督（1人でも グループでも OK）</span></div>
+      <input class="txt" id="dirName" maxlength="30" autocomplete="off" placeholder="Ken · Ken & Yui · Team Sakura">
+      <button class="chip" id="dirGroup" type="button">👥 We all directed it <span class="ja jah">みんなで 監督</span></button>
       <button class="big gold" id="btnFilm">🎥 Start filming!</button>
     </div>
   </div>
@@ -482,7 +483,7 @@ const castOf = id => CAST.find(c => c[0] === id);
 /* ---------- 🎬 the movie ---------- */
 let movie = null, cur = 0, sel = -1, recs = [null, null, null, null];
 function newMovie() {
-  return { director: store.get('director', ''), cast: [{ c: 'haruto', h: 0, o: 0, name: 'Haruto' }], scenes: [0, 1, 2, 3].map(() => ({ bg: '', ev: '', feel: '', cam: 'still', act: 'wave', items: [] })) };
+  return { director: '', cast: [{ c: 'haruto', h: 0, o: 0, name: 'Haruto' }], scenes: [0, 1, 2, 3].map(k => ({ bg: k ? '' : 'classroom', ev: '', feel: '', cam: 'still', act: 'wave', items: [] })) }; // a fresh movie: no names left from the last pair; scene 1 is the classroom
 }
 const SCENE_Q = [
   ['What’s your best memory?', 'さいこうの 思い出は？', 'Choose your memory.', '思い出を えらんで、場所の写真を 画面に ドラッグ！'],
@@ -506,7 +507,7 @@ function frameHTML(i) {
   const sc = movie.scenes[i], u = (txt) => txt ? '<u>' + txt + '</u>' : '<u class="empty">?</u>';
   if (i === 0) return 'My best memory is ' + u(sc.ev && eventOf(sc.ev)[1]) + '.';
   if (i === 1) { const p = placeOf(sc.bg); return 'We went to ' + u(p && p[1]) + '.'; }
-  if (i === 2) { const f = foodsIn(sc).slice(0, 2).map(id => foodOf(id)[1]); return 'We ate ' + u(f.join(' and ')) + '.'; }
+  if (i === 2) { const f = FOODS.filter(x => foodsIn(sc).includes(x[0])).slice(0, 3).map(x => x[1]); return 'We ate ' + u(f.length < 3 ? f.join(' and ') : f[0] + ', ' + f[1] + ', and ' + f[2]) + '.'; }
   return 'It was ' + u(sc.feel) + '.';
 }
 function star() { return movie.cast[0]; }
@@ -533,8 +534,9 @@ let uidN = 1; const newUid = () => Date.now() % 1e6 * 10 + (uidN++ % 10);
 /* put the cast into a scene that has none yet (star in the middle, friends beside) */
 function seatCast(sc) {
   if (sc.items.some(it => it.t === 'cast')) return;
-  const n = movie.cast.length, xs = n === 1 ? [640] : n === 2 ? [560, 740] : [640, 450, 830];
-  movie.cast.forEach((c, k) => sc.items.push({ t: 'cast', k, x: xs[k], y: k ? 596 : 612, flip: k === 2, o: c.o, p: 'stand' }));
+  const n = movie.cast.length, cls = sc.bg === 'classroom'; // in the classroom they stand beside the board, so the title shows
+  const xs = cls ? (n === 1 ? [440] : n === 2 ? [440, 1040] : [440, 1000, 1130]) : n === 1 ? [640] : n === 2 ? [560, 740] : [640, 450, 830];
+  movie.cast.forEach((c, k) => sc.items.push({ t: 'cast', k, x: xs[k], y: cls ? (k ? 492 : 500) : k ? 596 : 612, flip: cls ? xs[k] > 640 : k === 2, o: c.o, p: 'stand' }));
 }
 
 /* ---------- 🎨 drawing the set (shared by the studio and the premiere) ---------- */
@@ -556,8 +558,11 @@ function layout(sc) {
     const q = topQuad(f), pt = onPoint(q, it.u, it.v); it.x = pt.x; it.y = pt.y; it._s = q.s * (0.86 + 0.14 * it.v);
   }
 }
+const ROOM_S = { classroom: 0.72 };
+/* photo cut-outs that stand in front of the cast (the class at their desks); y = anyone standing nearer than this is in front of them */
+const FRONT = { classroom: { src: 'art/bg/classroom_front.webp', y: 600 } };
 function itemBox(it) {
-  const s = (it.on ? (it._s || 1) : persp(it.y)) * (it.s || 1);
+  const s = (it.on ? (it._s || 1) : persp(it.y)) * (it.s || 1) * (it._ps || 1);
   if (it.t === 'cast') { const c = movie_c(it), P = poseOf(it.p); const o = img(castSrc(c.c, c.h, it.o ?? c.o, it.p)); const h = KID * P[1] * s, w = o.ok ? h * o.im.width / o.im.height : h * 0.42; return { x: it.x - w / 2, y: it.y - h, w, h, s, lift: P[2] * KID * s }; }
   if (it.t === 'set') { const S = SETS[it.id], o = img(setSrc(it.id)); const h = KID * S.h * s * S.sq, w = o.ok ? (KID * S.h * s) * o.im.width / o.im.height : h * 2; return { x: it.x - w / 2, y: it.y - h, w, h, s, lift: 0 }; }
   const o = img(stickSrc(it.id)), cm = (CM[it.id] || 20) * CMPX * s * (FOODSET.has(it.id) ? 1.9 : 1.35), food = FOODSET.has(it.id);
@@ -592,6 +597,8 @@ function drawScene(cx, m, i, t, opts = {}) {
   const b = sc.bg && img(bgSrc(sc.bg));
   if (b && b.ok) cx.drawImage(b.im, 0, 0, W, H);
   else { const g = cx.createLinearGradient(0, 0, 0, H); g.addColorStop(0, '#3a2d40'); g.addColorStop(1, '#1d1620'); cx.fillStyle = g; cx.fillRect(0, 0, W, H); }
+  if (sc.bg === 'classroom') chalkBoard(cx, m);
+  for (const it of sc.items) it._ps = ROOM_S[sc.bg] || 1; // rooms are smaller than outdoor photos
   const boil = opts.play ? Math.floor(t * 12) : 0; // stop-motion: things move on 12 fps "twos"
   const tt = opts.play ? boil / 12 : t;
   const items = sc.items.map((it, n) => ({ it, n, z: zOf(sc, it) })).sort((a, b) => a.z - b.z);
@@ -602,7 +609,11 @@ function drawScene(cx, m, i, t, opts = {}) {
     else shadow(cx, it.x, it.y - 2, bx.w * (it.t === 'cast' && it.p === 'lie' ? 0.5 : 0.42) * (it.t === 'cast' && it.p === 'cheer' ? 0.75 : 1)); }
   // the clay goes on its own layer, then takes the place's light
   const L = layerFor(cx), lx = L.getContext('2d'); lx.setTransform(1, 0, 0, 1, 0, 0); lx.clearRect(0, 0, L.width, L.height); lx.setTransform(tf); applyCam(lx);
+  // classmates sitting at their desks (FRONT photo layers) hide the legs of whoever stands behind them
+  const front = FRONT[sc.bg] && img(FRONT[sc.bg].src); let cut = !(front && front.ok);
+  const cutNow = () => { cut = true; lx.save(); lx.globalCompositeOperation = 'destination-out'; lx.drawImage(front.im, 0, 0, W, H); lx.restore(); };
   for (const { it, n, z } of items) {
+    if (!cut && !it.on && it.y > FRONT[sc.bg].y) cutNow();
     const bx = itemBox(it); let dy = -(bx.lift || 0), rot = 0, sx = 1, sy = 1;
     const ph = n * 1.7;
     if (it.t === 'cast') {
@@ -625,11 +636,30 @@ function drawScene(cx, m, i, t, opts = {}) {
     lx.drawImage(o.im, -bx.w / 2, -bx.h, bx.w, bx.h); lx.restore();
     if (it.t === 'food' && it.on) foodFx(lx, it, bx, t);
   }
+  if (!cut) cutNow();
   const tint = sc.bg && tintOf(sc.bg);
   if (tint) { lx.save(); lx.setTransform(1, 0, 0, 1, 0, 0); lx.globalCompositeOperation = 'source-atop'; lx.fillStyle = tint; lx.fillRect(0, 0, L.width, L.height); lx.restore(); }
   cx.save(); cx.setTransform(1, 0, 0, 1, 0, 0); cx.drawImage(L, 0, 0); cx.restore();
   if (opts.sel != null && opts.sel >= 0) { const it = sc.items[opts.sel]; if (it) { const bx = itemBox(it); cx.save(); cx.setLineDash([10, 8]); cx.lineWidth = 4; cx.strokeStyle = '#ffd27a'; cx.strokeRect(bx.x - 6, bx.y - 6 - (bx.lift || 0), bx.w + 12, bx.h + 12); cx.restore(); } }
   cx.restore();
+}
+/* ✏️ the classroom board: unit, title, today's date and the director, in chalk */
+function chalkBoard(cx, m) {
+  const x0 = W * 0.232, x1 = W * 0.78, y0 = H * 0.255, y1 = H * 0.482, bw = x1 - x0, bh = y1 - y0;
+  const key = (m.director || '') + '|' + new Date().toDateString() + '|' + (document.fonts ? document.fonts.status : '');
+  if (!chalkBoard.c || chalkBoard.key !== key) { // drawn once on its own canvas, so the dust never touches the photo
+    const c = chalkBoard.c || document.createElement('canvas'); c.width = Math.ceil(bw * 2); c.height = Math.ceil(bh * 2); const x = c.getContext('2d'); x.scale(2, 2);
+    x.textBaseline = 'middle'; x.fillStyle = 'rgba(245,245,235,.92)'; const d = new Date(), date = (d.getMonth() + 1) + '/' + d.getDate();
+    x.font = '600 ' + (bh * 0.17 | 0) + 'px Fredoka, sans-serif'; x.textAlign = 'left'; x.fillText('Unit 7', bw * 0.1, bh * 0.17); // clear of the ALT in the corner
+    x.textAlign = 'right'; x.fillText(date, bw * 0.96, bh * 0.17);
+    x.textAlign = 'center'; x.font = '700 ' + (bh * 0.34 | 0) + 'px Fredoka, sans-serif'; x.fillText('My Best Memory', bw / 2, bh * 0.52);
+    const by = 'a film by ' + (m.director || '…'); let fs = bh * 0.14; x.font = '600 ' + (fs | 0) + 'px Fredoka, sans-serif'; while (x.measureText(by).width > bw * 0.9 && fs > 8) { fs *= 0.92; x.font = '600 ' + (fs | 0) + 'px Fredoka, sans-serif'; }
+    x.fillStyle = 'rgba(255,226,140,.92)'; x.fillText(by, bw / 2, bh * 0.83);
+    const dc = document.createElement('canvas'); dc.width = dc.height = 128; const dx = dc.getContext('2d'), dd = dx.createImageData(128, 128); for (let i = 3; i < dd.data.length; i += 4) dd.data[i] = Math.random() < 0.32 ? 110 + Math.random() * 145 : 0; dx.putImageData(dd, 0, 0);
+    x.globalCompositeOperation = 'destination-out'; x.fillStyle = x.createPattern(dc, 'repeat'); x.fillRect(0, 0, bw, bh); // chalk is dusty, not printed
+    chalkBoard.c = c; chalkBoard.key = key;
+  }
+  cx.drawImage(chalkBoard.c, x0, y0, bw, bh);
 }
 /* camera at progress p (0..1) for a scene */
 function camAt(sc, p, m, close) {
@@ -737,10 +767,13 @@ function renderCasting(pop) {
   $('dirName').value = movie.director || '';
 }
 $('castName').oninput = e => { castPick().name = e.target.value.trim() || castOf(castPick().c)[1]; $('auName').textContent = (seat ? '' : '⭐ ') + castPick().name; renderSeats(); };
-$('dirName').oninput = e => { movie.director = e.target.value.trim(); store.set('director', movie.director); };
+$('dirName').oninput = e => { movie.director = e.target.value.trim(); };
+/* three students made it together: the cast names become the director credit — "Ken, Yui & Sota" */
+const groupName = () => { const n = movie.cast.map(c => c.name).filter(Boolean); return n.length < 2 ? n[0] || '' : n.slice(0, -1).join(', ') + ' & ' + n[n.length - 1]; };
+$('dirGroup').onclick = () => { sfx.plop(); movie.director = groupName(); $('dirName').value = movie.director; };
 $('castHear').onclick = () => speak('Who is in your movie?');
 $('castBack').onclick = () => { stopVoice(); show('lobby'); };
-$('btnFilm').onclick = () => { audio(); sfx.clap(); for (const c of movie.cast) for (const o of [0, 1, 2, 3]) for (const pz of POSES) img(castSrc(c.c, c.h, o, pz[0])); Object.keys(SETS).forEach(id => img(setSrc(id))); if (!movie.director) movie.director = 'Me'; movie.scenes.forEach(seatCast); openStudio(0); speak('Quiet on the set!'); };
+$('btnFilm').onclick = () => { audio(); sfx.clap(); for (const c of movie.cast) for (const o of [0, 1, 2, 3]) for (const pz of POSES) img(castSrc(c.c, c.h, o, pz[0])); Object.keys(SETS).forEach(id => img(setSrc(id))); if (!movie.director) movie.director = movie.cast.length > 1 ? groupName() : 'Me'; movie.scenes.forEach(seatCast); openStudio(0); speak('Quiet on the set!'); };
 
 /* ---------- 🎬 studio ---------- */
 let tab = 'place';
@@ -758,10 +791,11 @@ function renderStudio() {
   $('sMine').classList.toggle('hide', !recs[cur]);
   const hint = $('hint');
   if (!sc.bg) { hint.innerHTML = (cur === 1 ? '🏞️ Drag a place into the screen' : '🏞️ Drag a photo into the screen') + '<br><span class="ja jah">写真を ここへ ドラッグ</span>'; hint.classList.remove('hide'); }
-  else if (cur === 0 && !sc.ev) { hint.innerHTML = '📸 Choose your memory →<br><span class="ja jah">思い出を えらぼう</span>'; hint.classList.remove('hide'); }
+  else if (cur === 0 && !sc.ev) { hint.innerHTML = '📸 Choose your memory →<br><span class="ja jah">思い出を えらぼう</span>'; hint.classList.remove('hide'); hint.style.top = '78%'; }
   else if (cur === 2 && !foodsIn(sc).length) { hint.innerHTML = '🍱 Drag food into the screen<br><span class="ja jah">食べ物を ドラッグ</span>'; hint.classList.remove('hide'); }
   else if (cur === 3 && !sc.feel) { hint.innerHTML = '😊 Choose a feeling →<br><span class="ja jah">気持ちを えらぼう</span>'; hint.classList.remove('hide'); }
   else hint.classList.add('hide');
+  if (cur !== 0 || sc.ev) hint.style.top = '';
   renderTabs(); renderPane(); renderStrip(); drawStage();
 }
 function renderTabs() {
@@ -776,7 +810,7 @@ function renderPane() {
   if (tab === 'memory') {
     h3('My best memory is …', '思い出を えらぶ');
     EVENTS.forEach(e => { const b = document.createElement('button'); b.className = 'opt'; b.setAttribute('aria-pressed', sc.ev === e[0]); b.innerHTML = '<b>' + e[3] + '</b><span>' + e[1] + '<small class="ja jah">' + e[2] + '</small></span>';
-      b.onclick = async () => { sfx.plop(); sc.ev = e[0]; if (!sc.bg) { const p = PLACES.find(p => p[3] === e[0]); if (p) setBg(cur, p[0], true); }
+      b.onclick = async () => { sfx.plop(); sc.ev = e[0];
         for (const k of [1, 2, 3]) { const s2 = movie.scenes[k]; if (!s2.bg && k === 1) { /* suggest a place for scene 2 later */ } }
         renderStudio(); speak(lineOf(0)); }; P.appendChild(b); });
   } else if (tab === 'feel') {
@@ -812,7 +846,7 @@ function renderPane() {
         if (isF) b.onclick = () => { arrange(sc, id); renderStudio(); speak(sc.items.some(x => x.t === 'food') ? lineOf(2) : 'Time to eat!'); };
         else dragSource(b, { kind: 'set', id, src: setSrc(id) });
         FT.appendChild(b); }); }
-    h3(isF ? 'We ate …' : 'Things', isF ? '食べ物を ドラッグ（文に 2つまで）。テーブルに おくと のるよ' : '小道具を ドラッグ');
+    h3(isF ? 'We ate …' : 'Things', isF ? '食べ物を ドラッグ（文に 3つまで）。テーブルに おくと のるよ' : '小道具を ドラッグ');
     const T = document.createElement('div'); T.className = 'tiles t3'; P.appendChild(T);
     (isF ? FOODS : PROPS).forEach(f => { const b = document.createElement('button'); b.className = 'tile st'; const used = sc.items.some(it => it.id === f[0]); b.setAttribute('aria-pressed', used); b.setAttribute('aria-label', isF ? f[1] : f[0]);
       b.innerHTML = '<img alt="" src="' + stickSrc(f[0]) + '"><span>' + (isF ? f[1] : f[1]) + '</span>'; if (!isF) b.querySelector('span').className = 'ja';
@@ -828,8 +862,9 @@ function setBg(i, id, quiet) {
   const sc = movie.scenes[i]; sc.bg = id; if (!quiet) sfx.plop();
   const dress = { sports: 1, festival: 2, ski: 3 }[id]; // gym clothes on sports day, yukata at the festival, winter clothes on the slope
   if (dress != null) for (const it of sc.items) if (it.t === 'cast') it.o = dress;
-  // fill the empty scenes after this one with the same place, so the film flows
-  for (let k = i + 1; k < 4; k++) if (!movie.scenes[k].bg && k !== 1) { movie.scenes[k].bg = id; if (dress != null) for (const it of movie.scenes[k].items) if (it.t === 'cast') it.o = dress; }
+  sc.bgAuto = false;
+  // scenes 3 and 4 happen where they went (scene 2) — and keep following it until a student picks their own photo
+  if (i === 1) for (const k of [2, 3]) { const s2 = movie.scenes[k]; if (!s2.bg || s2.bgAuto) { s2.bg = id; s2.bgAuto = true; if (s2.items.some(x => x.t === 'set') && s2.auto) { const kind = EAT_AT[id] || 'table'; if (k === 2) arrange(s2, kind); } if (dress != null) for (const it of s2.items) if (it.t === 'cast') it.o = dress; } }
 }
 function renderStrip() {
   const S = $('strip'); S.innerHTML = '';
@@ -1054,7 +1089,7 @@ function filmFrame(now) {
   } else if (s.k === 'credits') {
     cc.fillStyle = '#0b0807'; cc.fillRect(0, 0, W, H);
     const y0 = H + 20 - lt * 120; cc.textAlign = 'center'; cc.textBaseline = 'middle';
-    const L = [['h', 'My Best Memory'], ['g', ''], ['s', 'Directed by'], ['n', m.director || 'Me'], ['g', ''], ['s', 'Starring'], ...m.cast.map(c => ['n', c.name]), ['g', ''], ['s', 'Places'], ['n', [...new Set(m.scenes.map(sc => { const p = placeOf(sc.bg); return p ? (p[1] || p[2]) : ''; }).filter(Boolean))].join(' · ')], ['g', ''], ['s', 'Food'], ['n', foodsIn(m.scenes[2]).map(id => foodOf(id)[1]).join(' · ') || '—'], ['g', ''], ['s', 'Made with'], ['n', 'Renjith’s Learning Hub 🎬']];
+    const L = [['h', 'My Best Memory'], ['g', ''], ['s', 'Directed by'], ['n', m.director || 'Me'], ['g', ''], ['s', 'Starring'], ...m.cast.map(c => ['n', c.name]), ['g', ''], ['s', 'Places'], ['n', [...new Set(m.scenes.map(sc => { const p = placeOf(sc.bg); return p ? (p[1] || p[2]) : ''; }).filter(Boolean))].join(' · ')], ['g', ''], ['s', 'Food'], ['n', [...new Set(foodsIn(m.scenes[2]))].map(id => foodOf(id)[1]).join(' · ') || '—'], ['g', ''], ['s', 'Made with'], ['n', 'Renjith’s Learning Hub 🎬']];
     let y = y0; for (const [k, txt] of L) { if (k === 'g') { y += 30; continue; } cc.font = k === 'h' ? '700 64px Fredoka, sans-serif' : k === 's' ? '500 26px Fredoka, sans-serif' : '700 40px Fredoka, sans-serif'; cc.fillStyle = k === 's' ? '#c9a46b' : '#fff3d6'; cc.fillText(txt, W / 2, y); y += k === 'h' ? 80 : k === 's' ? 38 : 52; }
     const tr = img(stickSrc('trophy')); if (tr.ok) { cc.globalAlpha = 0.85; cc.drawImage(tr.im, W - 230, H - 250, 160, 210); cc.globalAlpha = 1; }
     filmLook(cc, t, false);
@@ -1139,7 +1174,7 @@ $('thBack').onclick = () => show('lobby');
 function sampleMovie() {
   return { director: 'Tsunagi Studio', cast: [{ c: 'haruto', h: 0, o: 0, name: 'Haruto' }, { c: 'yui', h: 0, o: 0, name: 'Yui' }],
     scenes: [
-      { bg: 'kyoto', ev: 'trip', cam: 'tilt', act: 'wave', feel: '', items: [{ t: 'cast', k: 0, x: 560, y: 596, o: 0, p: 'stand' }, { t: 'cast', k: 1, x: 740, y: 580, o: 0, p: 'stand' }, { t: 'prop', id: 'camera', x: 860, y: 610, s: 1 }] },
+      { bg: 'classroom', ev: 'trip', cam: 'zoom', act: 'wave', feel: '', items: [{ t: 'cast', k: 0, x: 440, y: 500, o: 0, p: 'stand' }, { t: 'cast', k: 1, x: 1040, y: 492, o: 0, flip: true, p: 'stand' }] },
       { bg: 'nara', ev: '', cam: 'pan', act: 'jump', feel: '', items: [{ t: 'cast', k: 0, x: 470, y: 610, o: 0, p: 'cheer' }, { t: 'cast', k: 1, x: 640, y: 596, o: 0, flip: true, p: 'stand' }, { t: 'prop', id: 'backpack', x: 300, y: 620, s: 1 }] },
       { bg: 'kyoto', ev: '', cam: 'zoom', act: 'wave', feel: '', auto: 1, items: [{ t: 'set', id: 'table', uid: 7, x: 640, y: 622, s: 1 }, { t: 'cast', k: 0, x: 545, y: 588, o: 2, p: 'sit' }, { t: 'cast', k: 1, x: 735, y: 588, o: 2, p: 'sit' }, { t: 'food', id: 'dango', on: 7, u: 0.3, v: 0.66 }, { t: 'food', id: 'yatsuhashi', on: 7, u: 0.7, v: 0.7 }, { t: 'food', id: 'kakigori', on: 7, u: 0.5, v: 0.45 }] },
       { bg: 'miyajima', ev: '', cam: 'still', act: 'dance', feel: 'beautiful', items: [{ t: 'cast', k: 0, x: 560, y: 610, o: 2, p: 'cheer' }, { t: 'cast', k: 1, x: 720, y: 610, o: 2, p: 'cheer' }, { t: 'prop', id: 'uchiwa', x: 860, y: 620, s: 1 }] }

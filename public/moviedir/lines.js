@@ -25,7 +25,8 @@
     ['camp', 'the campsite', 'キャンプ場', 'camp'],
     ['festival', 'the summer festival', '夏祭り', 'festival'],
     ['sports', null, '運動場', 'sports'],
-    ['stage', null, '体育館のステージ', 'music']
+    ['stage', null, '体育館のステージ', 'music'],
+    ['classroom', null, '教室', null]
   ];
   const FOODS = [
     ['ramen', 'ramen', 'ラーメン'], ['curry', 'curry and rice', 'カレーライス'], ['sushi', 'sushi', 'すし'],
@@ -50,17 +51,18 @@
     ['mei', 'Mei', 1, ['Bob', 'Buns']], ['riku', 'Riku', 0, ['Wavy', 'Quiff']], ['aoi', 'Aoi', 1, ['Ponytail', 'Braid']]
   ];
   const OUTFITS = [['hoodie', 'Hoodie', 'パーカー', '🧥'], ['gym', 'Sports day', '体操服', '🧢'], ['yukata', 'Yukata', 'ゆかた', '👘'], ['winter', 'Winter', '冬服', '🧣']];
-  const ate = ids => { const f = ids.map(i => FOODS.find(x => x[0] === i)).filter(Boolean).slice(0, 2); return f.length ? 'We ate ' + f.map(x => x[1]).join(' and ') + '.' : ''; };
+  /* up to three different foods, always in menu order, so every sentence has its own American-voice clip */
+  const ate = ids => { const f = FOODS.filter(x => ids.includes(x[0])).slice(0, 3).map(x => x[1]); return !f.length ? '' : 'We ate ' + (f.length === 1 ? f[0] : f.length === 2 ? f[0] + ' and ' + f[1] : f[0] + ', ' + f[1] + ', and ' + f[2]) + '.'; };
   const UI = ['Welcome to Memory Movie Director!', 'Who is in your movie?', 'Choose your star!', 'Scene one!', 'Scene two!', 'Scene three!', 'Scene four!',
     'What’s your best memory?', 'Where did you go?', 'What did you eat?', 'How was it?', 'Lights, camera, action!', 'Quiet on the set!', 'Cut! Great job!',
     'The End.', 'And the award goes to…', 'Retell the movie!', 'Now you say it!', 'Your movie is ready!', 'Drag a place into the screen.',
     'Drag some food into the screen.', 'Choose a feeling.', 'Choose your memory.', 'Who is your friend?', 'Action!',
-    'Welcome to the Film Festival!', 'Clap for this movie!', 'And the winner is…', 'Can you guess?', 'Time to eat!'];
+    'Welcome to the Film Festival!', 'Unit 7. My Best Memory.', 'Clap for this movie!', 'And the winner is…', 'Can you guess?', 'Time to eat!'];
   function allLines() {
     const L = [...UI];
     EVENTS.forEach(e => L.push('My best memory is ' + e[1] + '.'));
     PLACES.forEach(p => p[1] && L.push('We went to ' + p[1] + '.'));
-    FOODS.forEach((f, i) => { L.push(ate([f[0]])); FOODS.forEach((g, j) => { if (j > i) L.push(ate([f[0], g[0]])); }); });
+    FOODS.forEach((f, i) => { L.push(ate([f[0]])); FOODS.forEach((g, j) => { if (j > i) { L.push(ate([f[0], g[0]])); FOODS.forEach((h, k) => { if (k > j) L.push(ate([f[0], g[0], h[0]])); }); } }); });
     FEELS.forEach(f => L.push('It was ' + f[0] + '.'));
     return L;
   }

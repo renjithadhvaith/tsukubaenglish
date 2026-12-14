@@ -2498,3 +2498,21 @@ Renjith: "It asks What time is it?, the sentence and the clock both show 6, ✔ 
   (5 s of microphone; buttons if no mic), then a podium ceremony with confetti. ClayFrame iframe now allows `camera`.
 - 5 new Kokoro lines (pack `moviedir-fbacfd1e.mp3`). Checked with Playwright: table, stall and picnic scenes, close-ups,
   mystery hold/reveal, QR pack → QR → jsQR → unpack round trip, festival → clap meter → ceremony; 4 screen sizes.
+
+## Dec 15 2026 — 🎬 Memory Movie Director 2.1: fixes from the class test (Renjith's 12/25 notes)
+- **Names start blank.** The director name was saved on the tablet (`moviedir.director`) so the next pair saw "Momo".
+  Every new movie now starts empty; saved 🍿 movies still keep their own names.
+- **Scene 1 is the classroom** (`art/bg/classroom.webp`, Flow; `PLACES` appended at the end so old QR codes still open):
+  "Unit 7 · My Best Memory · a film by …" and today's date drawn in dusty chalk on the board (`chalkBoard`), the kids
+  standing on both sides of the board. Choosing the memory no longer sets a photo (school trip ≠ always Kyoto).
+- **A real class:** the classroom photo (Flow edit) has clay classmates at their desks seen from behind, the clock at
+  10:10, an illustrated Tsukuba map (Mt. Tsukuba, rocket) by the door, and a clay Renjith (the ALT, from his photo)
+  standing in the front-left corner, arms folded, listening. `classroom_front.webp` is the class cut out (difference
+  from the empty room); clay standing behind them (`FRONT.y`) has its legs hidden by their heads, so the presenters
+  stand *in* the room. In the classroom the cast is drawn ×0.72 (`ROOM_S`) and stands by the board, clear of the ALT.
+- **Group directors:** the box takes "Ken & Yui" or "Team Sakura"; 👥 *We all directed it* fills in the cast names
+  ("Haruto, Yui & Sota"). Left empty with 2+ kids, the group is the credit. The chalk credit shrinks to fit.
+- **Places follow scene 2.** Picking "We went to …" fills scenes 3–4 and keeps them in step when it changes
+  (`bgAuto`); a photo picked by hand in scene 3 or 4 stays.
+- **Food sentence:** each food once, up to three, in menu order — "We ate ramen, sushi, and takoyaki." Every
+  one/two/three-food sentence now has its own Kokoro clip (no more tablet TTS fallback); credits list foods once.
