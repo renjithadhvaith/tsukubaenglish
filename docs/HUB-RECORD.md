@@ -2388,3 +2388,6 @@ Renjith: "It asks What time is it?, the sentence and the clock both show 6, ✔ 
   Checked at 390×760, 768×1024, 1024×768, 1440×900. Seen in passing (not this comic): on a 390 px phone the last panel's
   Replay / Close row makes the frame wider than the screen in every comic.
 - The txrush heading / rails tests time out at 5 s on the slow build box with or without this change.
+- Voices (14 Dec): 41 EN (claycomics-3169276d.mp3, Kokoro af_heart, LINES_URL = raw claycomics.tsv) + 41 JA
+  (claycomics-ja-1a45d4a8.mp3, Kokoro jf_alpha, an extra Colab cell doing what claycomics_ja.py does). That cell needed
+  `python -m unidic download` first this time (fugashi found no MeCab dictionary).
