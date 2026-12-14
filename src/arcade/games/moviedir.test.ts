@@ -1,0 +1,38 @@
+// 🎬 Memory Movie Director (14 Dec 2026, Grade 6 Unit 7 My Best Memory): every picture and voice line it needs is there.
+// @ts-nocheck
+import { describe, expect, it } from 'vitest';
+import { existsSync, readFileSync } from 'node:fs';
+import { resolve } from 'node:path';
+import vm from 'node:vm';
+import { GUIDES } from './howto';
+import { EXTRA } from './howto-extra';
+import { ACT_FIT, fitsGrade } from './actfit';
+
+const pub = (p: string) => resolve(__dirname, '../../../public', p);
+const ctx: any = {}; vm.runInNewContext(readFileSync(pub('moviedir/lines.js'), 'utf8').replace('(this)', '(globalThis)'), ctx);
+const MD = ctx.MD;
+const vkey = (t: string) => t.trim().replace(/[‘’ʼ`]/g, "'").replace(/[“”"]/g, '').toLowerCase().replace(/[^a-z0-9'?]+/g, ' ').replace(/\s+\?/g, '?').replace(/\s+/g, ' ').trim();
+const VOICE = JSON.parse(readFileSync(pub('voice/index.json'), 'utf8'));
+
+describe('Memory Movie Director', () => {
+  it('is a Grade 6 activity with a guide and teacher notes', () => {
+    expect(fitsGrade('moviedir', 6)).toBe(true); expect(fitsGrade('moviedir', 5)).toBe(false);
+    expect(ACT_FIT.moviedir).toBeTruthy(); expect(GUIDES.moviedir).toBeTruthy(); expect(EXTRA.moviedir).toBeTruthy();
+  });
+  it('has every place photo, sticker and all 48 cast pictures (6 kids × 2 hair × 4 clothes)', () => {
+    for (const p of MD.PLACES) expect(existsSync(pub(`moviedir/art/bg/${p[0]}.webp`)), p[0]).toBe(true);
+    for (const f of [...MD.FOODS, ...MD.PROPS]) expect(existsSync(pub(`moviedir/art/stick/${f[0]}.webp`)), f[0]).toBe(true);
+    for (const c of MD.CAST) for (const h of 'ab') for (const o of [0, 1, 2, 3]) expect(existsSync(pub(`moviedir/art/cast/${c[0]}_${h}_${o}.webp`)), c[0] + h + o).toBe(true);
+    for (const n of [1, 2, 3]) expect(existsSync(pub(`clayart/howto/moviedir-${n}.webp`))).toBe(true);
+    expect(MD.CAST.filter((c: any) => c[2]).length).toBe(3); // three girls, three boys
+  });
+  it('every line the movie can say has a Kokoro clip (and so do the guide lines)', () => {
+    const lines: string[] = [...MD.allLines(), ...GUIDES.moviedir.demo.map(f => f.en), ...EXTRA.moviedir.say.map(s => s[0])];
+    expect(lines.filter(l => !VOICE.lines[vkey(l)])).toEqual([]);
+  });
+  it('makes the four target sentences, with at most two foods', () => {
+    expect(MD.ate(['dango', 'yatsuhashi', 'sushi'])).toBe('We ate dango and yatsuhashi.');
+    expect(MD.ate(['ramen'])).toBe('We ate ramen.');
+    expect(MD.PLACES.filter((p: any) => p[1]).every((p: any) => VOICE.lines[vkey('We went to ' + p[1] + '.')])).toBe(true);
+  });
+});

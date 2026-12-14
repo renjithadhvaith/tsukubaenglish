@@ -27,7 +27,7 @@ function ClayFrame({ path, title, query = '' }: { path: string; title: string; q
     <div className="ss-wrap">
       <div className="u-row"><button className="u-btn u-main" onClick={full}>{fs ? '🗗 Leave full screen' : '⛶ Full screen (class TV)'}</button></div>
       <div ref={box} className={'ss-box' + (fs ? ' fs' : '')}>
-        <iframe title={title} src={src} allow="autoplay; fullscreen" />
+        <iframe title={title} src={src} allow="autoplay; fullscreen; microphone" />
         {fs && <button className="ss-exit" onClick={full} aria-label="Leave full screen">✕</button>}
       </div>
     </div>
@@ -63,6 +63,22 @@ export function ClayDiner({ ctx }: { ctx: GameCtx }) {
       <Criteria purpose="Give every customer the right food at the right price." gap="Only the customer’s bubble (or voice) shows the order; the waiter must listen." build="In 🧾 My order, students choose their own lunch within 1,000 yen." />
       <Dialogue lines={[['A', 'Hello. What would you like?'], ['B', 'I’d like ramen and green tea, please.'], ['A', 'Here you are.'], ['B', 'How much is it?'], ['A', 'It’s 630 yen.'], ['B', 'Thank you. It’s delicious!']]} />
       <ClayFrame path="claydiner" title="The Clay Diner" />
+    </div>
+  );
+}
+/* 🎬 Memory Movie Director (Grade 6, NH Elementary 6 Unit 7 My Best Memory): clay kids on real photos, students build and voice a 4-scene film */
+export function MovieDir({ ctx }: { ctx: GameCtx }) {
+  return (
+    <div className="u-sent act-wrap">
+      <Plan title="Memory Movie Director" plan={{
+        goals: ['Say the unit speech line by line: “My best memory is our school trip.” “We went to Kyoto.” “We ate dango.” “It was fun.”', 'Retell a friend’s movie in the third person: “Ken’s best memory is the sports day. They went to …”'],
+        tips: ['Show ▶ Watch a sample on the TV first.', 'Pairs: a director (drags) and a voice (records); swap each scene.', 'End with a class 🍿 premiere, 🏆 awards and the retell.'],
+        steps: [['🧒', 'Cast', 'Choose the stars, their hair and clothes.'], ['🏯', 'Build 4 scenes', 'Drag a place, food and things in; the sentence fills itself.'], ['🎙️', 'Voice + premiere', 'Record each line, then watch the movie together.']],
+      }} />
+      <HowTo id="moviedir" grade={ctx.grade} />
+      <Criteria purpose="Make a short film of your best memory and show it at the class premiere." gap="Every pair’s memory, places and food are different; the audience finds out by watching and retells it." build="Students choose the cast, clothes, places, food, camera moves and feelings, and record their own voices." />
+      <Dialogue lines={[['A', 'What’s your best memory?'], ['B', 'My best memory is our school trip.'], ['A', 'Where did you go?'], ['B', 'We went to Kyoto.'], ['A', 'What did you eat?'], ['B', 'We ate dango.'], ['A', 'How was it?'], ['B', 'It was fun!']]} />
+      <ClayFrame path="moviedir" title="Memory Movie Director" />
     </div>
   );
 }
@@ -138,4 +154,4 @@ export function FlowerPark({ ctx }: { ctx: GameCtx }) {
     </div>
   );
 }
-export const SHAPE_ACTS: Record<string, (p: { ctx: GameCtx }) => any> = { shapes: ShapeWorkshop, claydiner: ClayDiner, memalbum: MemAlbum, oceanchain: OceanChain, clocktower: ClockTower, flowerpark: FlowerPark };
+export const SHAPE_ACTS: Record<string, (p: { ctx: GameCtx }) => any> = { shapes: ShapeWorkshop, claydiner: ClayDiner, memalbum: MemAlbum, moviedir: MovieDir, oceanchain: OceanChain, clocktower: ClockTower, flowerpark: FlowerPark };

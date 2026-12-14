@@ -2452,3 +2452,27 @@ Renjith: "It asks What time is it?, the sentence and the clock both show 6, ✔ 
   buttons, the big question picture, odd-one-out and Criss Cross question pictures get bigger sizes.
 - Checked with Playwright at 1280×720, 1920×1080, 768×1024 and 390×760: every answer box and card type keeps the text
   inside (コーナー, 今まで、かつて, もちろん, もう、すでに, 環境, 経験、体験する, 意思を伝え合う、通信する).
+
+## Dec 14 2026 — 🎬 Memory Movie Director (Grade 6, NH Elementary 6 Unit 7 My Best Memory, Activities tab)
+- New stand-alone page `public/moviedir/index.html` (+ `lines.js`, every word list and voice line), framed by
+  `MovieDir` in `src/arcade/games/shapeact.tsx`; registered in meta.ts, actfit.ts (Grade 6–7, ⭐ first pick for
+  “best memory / we went to”), howto.tsx (`clayart/howto/moviedir-1..3.webp`), howto-extra.ts, help.tsx, gamemusic.tsx.
+- What students do: cast 1–3 clay kids (6 kids, 3 boys + 3 girls; 2 hairstyles × 4 outfits = 48 Flow pictures in
+  `art/cast/<kid>_<a|b>_<0..3>.webp`; 0 hoodie, 1 sports-day gym clothes, 2 yukata, 3 winter), then build 4 scenes.
+  Each scene is one target sentence and the sentence fills itself from what they drag in:
+  1 “My best memory is ___.” (8 memories) · 2 “We went to ___.” (12 real-place Flow photos in `art/bg/`) ·
+  3 “We ate ___.” (12 clay foods, first two dragged go in the sentence) · 4 “It was ___.” (8 feelings → screen effect).
+  Plus 12 clay props, 4 camera moves (still, zoom in, pan, tilt down), 4 cast actions, flip / size / clothes per item.
+- 🎙️ Each line can be recorded in the student's own voice (MediaRecorder, max 7 s, kept only on the tablet);
+  otherwise the Kokoro clip plays. ⚙️ “Record our voices: No” hides the mic for schools that don't allow it.
+  The Hub's ClayFrame iframe now allows `microphone`.
+- 🍿 Premiere on one canvas: film-leader countdown, title card, 4 scenes with camera move, clay "boil", hop-in,
+  karaoke subtitles in the black bar, effects, The End, rolling credits. Then 🏆 Film Festival (6 awards), a third-person
+  Retell card (“Ken’s best memory is the school trip. They went to …”) and the 4 stills. 💾 Save as a video
+  (canvas + sound → mp4/webm), 🍿 Class Theater (IndexedDB on the tablet), ▶ sample movie by Tsunagi Studio.
+- Rules kept: feet always above the film's bottom bar (FLOOR 628; the studio shades the bars), contact shadows,
+  perspective scale by depth, sports ground → gym clothes, festival → yukata, ski slope → winter clothes automatically.
+- Voices: 111 new Kokoro af_heart lines (packs `moviedir-97a975ea.mp3`, `moviedir-d952cc31.mp3`), Whisper-checked with
+  `scripts/voice-onnx/checked.py`; list made by `node scripts/voice-moviedir.mjs`. Test: `moviedir.test.ts`.
+- Flow project “Dec 14 - 20:30” (renbol2025 / u/1, Nano Banana 3). Checked with Playwright at 1280×720, 1024×768,
+  760×390 and 390×760; recording with a fake mic, video export (h264 mp4) and the Theater all worked.

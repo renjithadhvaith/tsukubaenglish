@@ -1,0 +1,68 @@
+/* 🎬 Memory Movie Director: every word list and voice line in one place (the page and scripts/voice-moviedir.mjs both read it) */
+(function (root) {
+  const EVENTS = [
+    ['trip', 'our school trip', '修学旅行', '🚌'],
+    ['sports', 'our sports day', '運動会', '🏃'],
+    ['festival', 'our summer festival', '夏祭り', '🏮'],
+    ['camp', 'our summer camp', '林間学校', '⛺'],
+    ['ski', 'our ski trip', 'スキー教室', '⛷️'],
+    ['music', 'our music festival', '音楽会', '🎵'],
+    ['field', 'our field trip', '遠足', '🎒'],
+    ['family', 'my family trip', '家族旅行', '🚗']
+  ];
+  /* id, place phrase (null = not a "We went to" place), Japanese, best event for this photo */
+  const PLACES = [
+    ['kyoto', 'Kyoto', '京都', 'trip'],
+    ['nara', 'Nara', '奈良', 'trip'],
+    ['nikko', 'Nikko', '日光', 'trip'],
+    ['tokyo', 'Tokyo', '東京', 'trip'],
+    ['fuji', 'Mt. Fuji', '富士山', 'family'],
+    ['miyajima', 'Miyajima', '宮島', 'family'],
+    ['okinawa', 'Okinawa', '沖縄', 'family'],
+    ['tsukuba', 'Mt. Tsukuba', '筑波山', 'field'],
+    ['aquarium', 'the aquarium', '水族館', 'field'],
+    ['ski', 'Nagano', '長野', 'ski'],
+    ['camp', 'the campsite', 'キャンプ場', 'camp'],
+    ['festival', 'the summer festival', '夏祭り', 'festival'],
+    ['sports', null, '運動場', 'sports'],
+    ['stage', null, '体育館のステージ', 'music']
+  ];
+  const FOODS = [
+    ['ramen', 'ramen', 'ラーメン'], ['curry', 'curry and rice', 'カレーライス'], ['sushi', 'sushi', 'すし'],
+    ['takoyaki', 'takoyaki', 'たこ焼き'], ['kakigori', 'shaved ice', 'かき氷'], ['onigiri', 'rice balls', 'おにぎり'],
+    ['yakisoba', 'yakisoba', '焼きそば'], ['icecream', 'ice cream', 'アイス'], ['bento', 'bento', 'お弁当'],
+    ['dango', 'dango', 'だんご'], ['yatsuhashi', 'yatsuhashi', '八つ橋'], ['watermelon', 'watermelon', 'スイカ']
+  ];
+  const PROPS = [
+    ['baton', 'バトン'], ['soccerball', 'サッカーボール'], ['camera', 'カメラ'], ['skis', 'スキー板'], ['beachball', 'ビーチボール'],
+    ['goldfish', '金魚'], ['uchiwa', 'うちわ'], ['guitar', 'ギター'], ['recorder', 'リコーダー'], ['backpack', 'リュック'],
+    ['bucket', 'バケツ'], ['lantern', 'ちょうちん']
+  ];
+  /* feeling, Japanese, emoji, screen effect */
+  const FEELS = [
+    ['fun', '楽しかった', '😆', 'confetti'], ['exciting', 'わくわくした', '🤩', 'fireworks'], ['beautiful', 'きれいだった', '😍', 'petals'],
+    ['delicious', 'おいしかった', '😋', 'hearts'], ['fantastic', 'すばらしかった', '🌟', 'stars'], ['amazing', 'すごかった', '😲', 'rays'],
+    ['wonderful', 'すてきだった', '🥰', 'bubbles'], ['great', 'さいこうだった', '👍', 'confetti']
+  ];
+  /* the six stars: id, name, girl?, hair names, outfit names */
+  const CAST = [
+    ['haruto', 'Haruto', 0, ['Spiky', 'Short']], ['yui', 'Yui', 1, ['Pigtails', 'Long']], ['kenta', 'Kenta', 0, ['Neat', 'Curly']],
+    ['mei', 'Mei', 1, ['Bob', 'Buns']], ['riku', 'Riku', 0, ['Wavy', 'Quiff']], ['aoi', 'Aoi', 1, ['Ponytail', 'Braid']]
+  ];
+  const OUTFITS = [['hoodie', 'Hoodie', 'パーカー', '🧥'], ['gym', 'Sports day', '体操服', '🧢'], ['yukata', 'Yukata', 'ゆかた', '👘'], ['winter', 'Winter', '冬服', '🧣']];
+  const ate = ids => { const f = ids.map(i => FOODS.find(x => x[0] === i)).filter(Boolean).slice(0, 2); return f.length ? 'We ate ' + f.map(x => x[1]).join(' and ') + '.' : ''; };
+  const UI = ['Welcome to Memory Movie Director!', 'Who is in your movie?', 'Choose your star!', 'Scene one!', 'Scene two!', 'Scene three!', 'Scene four!',
+    'What’s your best memory?', 'Where did you go?', 'What did you eat?', 'How was it?', 'Lights, camera, action!', 'Quiet on the set!', 'Cut! Great job!',
+    'The End.', 'And the award goes to…', 'Retell the movie!', 'Now you say it!', 'Your movie is ready!', 'Drag a place into the screen.',
+    'Drag some food into the screen.', 'Choose a feeling.', 'Choose your memory.', 'Who is your friend?', 'Action!'];
+  function allLines() {
+    const L = [...UI];
+    EVENTS.forEach(e => L.push('My best memory is ' + e[1] + '.'));
+    PLACES.forEach(p => p[1] && L.push('We went to ' + p[1] + '.'));
+    FOODS.forEach((f, i) => { L.push(ate([f[0]])); FOODS.forEach((g, j) => { if (j > i) L.push(ate([f[0], g[0]])); }); });
+    FEELS.forEach(f => L.push('It was ' + f[0] + '.'));
+    return L;
+  }
+  const api = { EVENTS, PLACES, FOODS, PROPS, FEELS, CAST, OUTFITS, ate, allLines };
+  if (typeof module !== 'undefined') module.exports = api; else root.MD = api;
+})(this);

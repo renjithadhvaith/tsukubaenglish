@@ -382,6 +382,17 @@ export const GUIDES: Record<string, Guide> = {
       { img: H('claydiner', 3), e: '🧮', who: 'B', en: 'It’s 630 yen.', ja: '630円です。' },
       { img: H('claydiner', 3), e: '😋', who: 'A', en: 'Thank you! It’s delicious!', ja: 'ありがとう！ おいしい！' }],
   },
+  moviedir: {
+    steps: [[H('moviedir', 1), '🧒', 'キャストを えらぼう。かみがたと 服も かえられるよ。', 'Choose your cast: hair and clothes too.'],
+      [H('moviedir', 2), '🏯', '写真・食べ物を ドラッグ。4つの 文で シーンが できる！', 'Drag in places and food. Four lines make four scenes.'],
+      [H('moviedir', 3), '🎬', '自分の 声で 録音して、上映会！', 'Record your voice, then the premiere!']],
+    demo: [{ img: H('moviedir', 1), e: '🧒', who: 'A', en: 'Who is in your movie?', ja: '映画に だれが 出る？' },
+      { img: H('moviedir', 2), e: '🏯', who: 'B', en: 'My best memory is our school trip.', ja: '修学旅行です。' },
+      { img: H('moviedir', 2), e: '🦌', who: 'B', en: 'We went to Nara.', ja: '奈良へ 行ったよ。' },
+      { img: H('moviedir', 2), e: '🍡', who: 'B', en: 'We ate dango and yatsuhashi.', ja: 'だんごと 八つ橋を 食べたよ。' },
+      { img: H('moviedir', 3), e: '😍', who: 'B', en: 'It was beautiful.', ja: 'きれいだった！' },
+      { img: H('moviedir', 3), e: '🎬', who: 'A', en: 'Lights, camera, action!', ja: 'さあ、上映会！' }],
+  },
   memalbum: {
     steps: [[H('memalbum', 1), '📸', '「What’s your best memory?」 思い出を えらぼう。', '“What’s your best memory?” Choose a memory.'],
       [H('memalbum', 2), '🎌', '何を した？ どうだった？ 答えると ページが できるよ。', 'What did you do? How was it? Your answers fill the page.'],
