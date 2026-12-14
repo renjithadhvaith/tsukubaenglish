@@ -2544,3 +2544,12 @@ Renjith: "It asks What time is it?, the sentence and the clock both show 6, ✔ 
 - **🙋 Question time** (after the premiere): a classmate in the classroom raises a hand and asks about the film in the
   Kokoro voice ("Where did you go?" "Who did you go with?" "What was your favorite food?" …); the directors answer
   live in 10 s, then 👂 hear a model answer built from their own film. 6 new Kokoro lines.
+
+## Dec 15 2026 (night) — 🎬 Movie Director 2.4: a real day out
+- **Not floating:** in the classroom the presenters now stand on the floor just in front of the first row (y 534–542),
+  their legs behind the seated class — before, their feet were above the floor line, in front of the wall and door.
+- **Default places for every scene:** 1 the classroom, 2 their own place, 3 a new **food park** (`foodpark`, Flow: an
+  open park with yatai stalls, the kids stand at a picnic table in the middle), 4 a new **cheering classroom**
+  (`classclap`, Flow edit: the class claps and cheers; `classclap_front.webp` cut-out; the clay ALT claps / thumbs up).
+  Scenes 3–4 no longer copy scene 2's place (they still can be changed). PLACES appended at the end (old QR codes work).
+- **Blackboard date:** the day and date in words, from the tablet's clock ("Tuesday, December 15").

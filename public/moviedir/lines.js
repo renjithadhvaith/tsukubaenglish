@@ -26,7 +26,9 @@
     ['festival', 'the summer festival', '夏祭り', 'festival'],
     ['sports', null, '運動場', 'sports'],
     ['stage', null, '体育館のステージ', 'music'],
-    ['classroom', null, '教室', null]
+    ['classroom', null, '教室', null],
+    ['foodpark', 'the park', '屋台の 公園', null],
+    ['classclap', null, '教室（はくしゅ）', null]
   ];
   const FOODS = [
     ['ramen', 'ramen', 'ラーメン'], ['curry', 'curry and rice', 'カレーライス'], ['sushi', 'sushi', 'すし'],

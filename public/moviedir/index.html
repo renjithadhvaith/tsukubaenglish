@@ -504,7 +504,7 @@ const castOf = id => CAST.find(c => c[0] === id);
 /* ---------- 🎬 the movie ---------- */
 let movie = null, cur = 0, sel = -1, recs = [null, null, null, null];
 function newMovie() {
-  return { director: '', cast: [{ c: 'haruto', h: 0, o: 0, name: 'Haruto' }], scenes: [0, 1, 2, 3].map(k => ({ bg: k ? '' : 'classroom', ev: '', feel: '', cam: 'still', act: 'wave', items: [] })) }; // a fresh movie: no names left from the last pair; scene 1 is the classroom
+  return { director: '', cast: [{ c: 'haruto', h: 0, o: 0, name: 'Haruto' }], scenes: [0, 1, 2, 3].map(k => ({ bg: ['classroom', '', 'foodpark', 'classclap'][k], ev: '', feel: '', cam: 'still', act: 'wave', items: [] })) }; // a fresh movie: no names left from the last pair; scene 1 is the classroom
 }
 const SCENE_Q = [
   ['What’s your best memory?', 'さいこうの 思い出は？', 'Choose your memory.', '思い出を えらんで、場所の写真を 画面に ドラッグ！'],
@@ -552,16 +552,16 @@ const KID = 380, CMPX = KID / 145; /* a standing child is 145 cm = 380 px at the
 const FOODSET = new Set(FOODS.map(f => f[0]));
 /* where to eat in each place: a picnic outdoors, a stall at the festival, a table indoors */
 /* 15 Dec 2026 (Renjith): a food stall is the default everywhere; the table indoors; the picnic mat is in Things */
-const EAT_AT = { aquarium: 'table', classroom: 'table', stage: 'table' };
+const EAT_AT = { aquarium: 'table', classroom: 'table', classclap: 'table', stage: 'table', foodpark: 'table' };
 const eatAt = bg => EAT_AT[bg] || 'stall';
 let uidN = 1; const newUid = () => Date.now() % 1e6 * 10 + (uidN++ % 10);
 
 /* put the cast into a scene that has none yet (star in the middle, friends beside) */
 function seatCast(sc) {
   if (sc.items.some(it => it.t === 'cast')) return;
-  const n = movie.cast.length, cls = sc.bg === 'classroom'; // in the classroom they stand beside the board, so the title shows
+  const n = movie.cast.length, cls = CLASSROOMS.has(sc.bg); // in the classroom they stand beside the board, so the title shows
   const xs = cls ? (n === 1 ? [440] : n === 2 ? [440, 1040] : [440, 1000, 1130]) : n === 1 ? [640] : n === 2 ? [560, 740] : [640, 450, 830];
-  movie.cast.forEach((c, k) => sc.items.push({ t: 'cast', k, x: xs[k], y: cls ? (k ? 492 : 500) : k ? 596 : 612, flip: cls ? xs[k] > 640 : k === 2, o: c.o, p: 'stand' }));
+  movie.cast.forEach((c, k) => sc.items.push({ t: 'cast', k, x: xs[k], y: cls ? (k ? 534 : 542) : k ? 596 : 612, flip: cls ? xs[k] > 640 : k === 2, o: c.o, p: 'stand' }));
 }
 
 /* ---------- 🎨 drawing the set (shared by the studio and the premiere) ---------- */
@@ -583,11 +583,12 @@ function layout(sc) {
     const q = topQuad(f), pt = onPoint(q, it.u, it.v); it.x = pt.x; it.y = pt.y; it._s = q.s * (0.86 + 0.14 * it.v);
   }
 }
-const ROOM_S = { classroom: 0.72 };
+const ROOM_S = { classroom: 0.72, classclap: 0.72 };
+const CLASSROOMS = new Set(['classroom', 'classclap']);
 /* where the ALT stands in the classroom photo (feet x, y and height, in stage pixels) — his clay poses are drawn over him */
 const ALT_AT = { x: 290, y: 500, h: 286 };
 /* photo cut-outs that stand in front of the cast (the class at their desks); y = anyone standing nearer than this is in front of them */
-const FRONT = { classroom: { src: 'art/bg/classroom_front.webp', y: 600 } };
+const FRONT = { classroom: { src: 'art/bg/classroom_front.webp', y: 600 }, classclap: { src: 'art/bg/classclap_front.webp', y: 600 } };
 function itemBox(it) {
   const s = (it.on ? (it._s || 1) : persp(it.y)) * (it.s || 1) * (it._ps || 1);
   if (it.t === 'cast') { const c = movie_c(it), P = poseOf(it.p); const o = img(castSrc(c.c, c.h, it.o ?? c.o, it.p)); const h = KID * P[1] * s, w = o.ok ? h * o.im.width / o.im.height : h * 0.42; return { x: it.x - w / 2, y: it.y - h, w, h, s, lift: P[2] * KID * s }; }
@@ -624,7 +625,7 @@ function drawScene(cx, m, i, t, opts = {}) {
   const b = sc.bg && img(bgSrc(sc.bg));
   if (b && b.ok) cx.drawImage(b.im, 0, 0, W, H);
   else { const g = cx.createLinearGradient(0, 0, 0, H); g.addColorStop(0, '#3a2d40'); g.addColorStop(1, '#1d1620'); cx.fillStyle = g; cx.fillRect(0, 0, W, H); }
-  if (sc.bg === 'classroom') { chalkBoard(cx, m); drawAlt(cx, 'fold', t); }
+  if (CLASSROOMS.has(sc.bg)) { chalkBoard(cx, m); drawAlt(cx, sc.bg === 'classclap' ? (Math.floor(t / 2.6) % 2 ? 'thumb' : 'clap') : 'fold', t, sc.bg === 'classclap' ? Math.abs(Math.sin(t * 8.6)) * 2 : 0, sc.bg); }
   for (const it of sc.items) it._ps = ROOM_S[sc.bg] || 1; // rooms are smaller than outdoor photos
   const boil = opts.play ? Math.floor(t * 12) : 0; // stop-motion: things move on 12 fps "twos"
   const tt = t; // smooth (15 Dec 2026: the 12 fps stop-motion steps read as a jerky wiggle)
@@ -671,11 +672,11 @@ function drawScene(cx, m, i, t, opts = {}) {
   cx.restore();
 }
 /* 🧑‍🏫 the ALT (clay Renjith) standing in the classroom's front-left corner, listening; the seated class is in front of him */
-function drawAlt(cx, pose, t, bob = 0) {
+function drawAlt(cx, pose, t, bob = 0, bg = 'classroom') {
   const a = img('art/alt/alt_' + pose + '.webp'); if (!a.ok) return; const h = ALT_AT.h, w = h * a.im.width / a.im.height;
   const br = pose === 'fold' ? Math.sin(t * 1.6) * 0.004 : 0; // a calm breath
   cx.drawImage(a.im, ALT_AT.x - w / 2, ALT_AT.y - h * (1 + br) - bob, w, h * (1 + br));
-  const fr = img(FRONT.classroom.src); if (fr.ok) cx.drawImage(fr.im, 0, 0, W, H);
+  const fr = img((FRONT[bg] || FRONT.classroom).src); if (fr.ok) cx.drawImage(fr.im, 0, 0, W, H);
 }
 /* ✏️ the classroom board: unit, title, today's date and the director, in chalk */
 function chalkBoard(cx, m) {
@@ -683,9 +684,9 @@ function chalkBoard(cx, m) {
   const key = (m.director || '') + '|' + new Date().toDateString() + '|' + (document.fonts ? document.fonts.status : '');
   if (!chalkBoard.c || chalkBoard.key !== key) { // drawn once on its own canvas, so the dust never touches the photo
     const c = chalkBoard.c || document.createElement('canvas'); c.width = Math.ceil(bw * 2); c.height = Math.ceil(bh * 2); const x = c.getContext('2d'); x.scale(2, 2);
-    x.textBaseline = 'middle'; x.fillStyle = 'rgba(245,245,235,.92)'; const d = new Date(), date = (d.getMonth() + 1) + '/' + d.getDate();
+    x.textBaseline = 'middle'; x.fillStyle = 'rgba(245,245,235,.92)'; const d = new Date(), date = d.toLocaleDateString('en-US', { weekday: 'long', month: 'long', day: 'numeric' }); // “Tuesday, December 15”
     x.font = '600 ' + (bh * 0.17 | 0) + 'px Fredoka, sans-serif'; x.textAlign = 'left'; x.fillText('Unit 7', bw * 0.1, bh * 0.17); // clear of the ALT in the corner
-    x.textAlign = 'right'; x.fillText(date, bw * 0.96, bh * 0.17);
+    x.textAlign = 'right'; { let f2 = bh * 0.15; x.font = '600 ' + (f2 | 0) + 'px Fredoka, sans-serif'; while (x.measureText(date).width > bw * 0.5 && f2 > 8) { f2 *= 0.92; x.font = '600 ' + (f2 | 0) + 'px Fredoka, sans-serif'; } } x.fillText(date, bw * 0.96, bh * 0.17);
     x.textAlign = 'center'; x.font = '700 ' + (bh * 0.34 | 0) + 'px Fredoka, sans-serif'; x.fillText('My Best Memory', bw / 2, bh * 0.52);
     const by = 'a film by ' + (m.director || '…'); let fs = bh * 0.14; x.font = '600 ' + (fs | 0) + 'px Fredoka, sans-serif'; while (x.measureText(by).width > bw * 0.9 && fs > 8) { fs *= 0.92; x.font = '600 ' + (fs | 0) + 'px Fredoka, sans-serif'; }
     x.fillStyle = 'rgba(255,226,140,.92)'; x.fillText(by, bw / 2, bh * 0.83);
@@ -970,12 +971,13 @@ function arrange(sc, id) {
   if (!f) { f = { t: 'set', id, uid: newUid(), x: 640, y: id === 'blanket' ? 640 : 622, s: 1 }; sc.items.unshift(f); }
   f.x = 640; f.y = id === 'blanket' ? 640 : 622; f._pop = performance.now();
   const cast = sc.items.filter(x => x.t === 'cast');
-  cast.forEach(it => it.p = id === 'blanket' ? 'sit' : id === 'stall' ? (it.p === 'cheer' ? 'cheer' : 'stand') : 'sit');
+  const standUp = id === 'table' && sc.bg === 'foodpark'; // in the food park they stand at a table between the stalls
+  cast.forEach(it => it.p = id === 'blanket' ? 'sit' : id === 'stall' || standUp ? (it.p === 'cheer' ? 'cheer' : 'stand') : 'sit');
   if (id === 'blanket') { // 🧺 a real picnic: the star lies on the mat, the friends sit behind it
     const star = cast.find(it => it.k === 0) || cast[0]; if (star) setPose(sc, star, 'lie');
     const q = topQuad(f), rest = cast.filter(it => it !== star);
     rest.forEach((it, j) => { const pt = onPoint(q, rest.length === 1 ? 1.07 : j ? 1.07 : -0.07, 0.55); it.p = 'sit'; it.x = pt.x; it.y = pt.y; it.flip = j > 0 || rest.length === 1 ? true : false; });
-  } else if (id === 'stall') standAtStall(sc, f); else seatBehind(sc, f);
+  } else if (id === 'stall') standAtStall(sc, f); else if (standUp) { const b = itemBox(f), ppl = cast, n = ppl.length; ppl.forEach((it, j) => { it.x = b.x + b.w * (n === 1 ? 0.5 : 0.2 + 0.6 * j / (n - 1)); it.y = f.y - 22 * b.s; it.flip = false; }); } else seatBehind(sc, f);
   const foods = sc.items.filter(x => x.t === 'food'); const n = foods.length;
   foods.forEach((it, j) => { it.on = f.uid; it.u = n === 1 ? 0.5 : 0.18 + 0.64 * j / (n - 1); it.v = id === 'blanket' ? 0.74 + (j % 2) * 0.12 : 0.62 + (j % 2) * 0.18; it._pop = performance.now() + j * 90; });
   sfx.plop(); sel = -1; hideTool();
@@ -1073,7 +1075,7 @@ async function sceneVoices(m, rr) {
   return out;
 }
 async function premiere(m, sample, record, theater, opt = {}) {
-  ['fold', 'clap', 'thumb'].forEach(p => img('art/alt/alt_' + p + '.webp')); img(FRONT.classroom.src);
+  ['fold', 'clap', 'thumb'].forEach(p => img('art/alt/alt_' + p + '.webp')); img(FRONT.classroom.src); img(FRONT.classclap.src);
   audio(); stopVoice(); show('cinema'); fitCin(); sfx.projector(true); $('mystery').classList.add('hide');
   const voices = opt.live ? [null, null, null, null] : await sceneVoices(m, sample || opt.festival ? null : recs);
   const LEN = cfg.len === 'long' ? 1.6 : cfg.len === 'short' ? 0.6 : 1.1;
