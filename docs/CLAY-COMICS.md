@@ -19,6 +19,7 @@ Students find them through Home search ("clay comic", the title, or the grammar 
 | `truth-time` | Who Ate the Cake? | simple past vs present perfect: I ate it yesterday / I have eaten it, had eaten by three; speaking time, event time and viewpoint (Reichenbach S, E, R) as a camera (G9 · How do you choose your clothes?) | "Tense (Truth at a Time)" + "Reference Times" in the Semantic Perspective doc (Dec 2026) |
 | `some-of-them` | Some of Them | word ladders and what they hint (scalar implicature): some → most → all, good → better → the best; saying some usually means "not all" — a hint you can take back, not a promise (Grice 1975). Mixed look: clay cast in real photographed Tsukuba places (a bakery, Tsukuba Center plaza, a park with Mt. Tsukuba) (G8 · How can we make a good presentation?) | "Scalar implicature" in the Semantic Perspective / Logical Forms docs (Dec 2026) |
 | `islands` | The Question You Can't Ask | syntactic islands for strong G9 classes: question words are little climbers that jump to the front (What is Kitsune eating?), stop early inside Do you know …? with nothing else jumping (Do you know where she lives?), and can never jump off an island: "and" (Dango and what? is fine, "What are you eating dango and?" is impossible, a mute line) or a question inside a question (John Ross 1967). Mixed look: clay cast and tiny yellow clay climbers at a real Tsukuba park pond with stepping stones and a tiny island; ends with Hoot telling it as rakugo (G9 · A Rakugo Performer from the UK) | Logical Forms / Semantic Perspective tabs of the English Folder index (Dec 2026) |
+| `walking-tree` | The Walking Tree | present participles, from Renjith's article "Mastering Present Participles": -ing means doing, at the same time; three jobs (part of a tense / describes a noun: the girl dragging a bag / adds an action: She walked home, dragging her bag); only one verb tells the time; falling vs fallen; who is walking? ("Walking down the street, the tree fell!" is p7's mute line; p8 shows the tree walking). Mixed look: a real Tsukuba ginkgo avenue and bus shelter (G9 · Help each other in a disaster?) | Renjith's article (Dec 2026) |
 
 ## The cast (keep every comic the same)
 
@@ -86,6 +87,9 @@ the image. Leave empty space at the top for speech bubbles.*
    - or a climber table ("The Question You Can't Ask": climber | statement | question | Do you know …?). The question
      starts with the climber; the last column is "Do you know " + climber + … with no do / does / did and no is / are
      right after the climber; the statement is a plain sentence without the climber (`INDIRECT` in `clayComics.test.ts`).
+   - or an -ing table ("The Walking Tree": -ing word | job | example). The job is "part of a tense", "describes a
+     noun" or "adds an action"; a tense example has am / is / are / was / were right before the word, an action example
+     has a comma right before it, a noun example has neither (`PARTICIPLE` in `clayComics.test.ts`).
    - or a timeline slider (`timeline: TimeStop[]` on a card page, drawn by `components/tsunagiday/TimeSlider.tsx`,
      "Who Ate the Cake?" page 5): each stop is a time word drawn as a period against NOW (A ends before NOW, B ends at
      NOW, an open C crosses it, a closed C ends before it; `r` = the past moment of a past perfect), with its sentence,

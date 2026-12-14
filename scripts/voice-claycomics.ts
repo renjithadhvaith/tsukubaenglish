@@ -24,6 +24,14 @@ const addEn = (t: string) => {
 };
 /* how the Japanese voice should read letters, numbers and English words inside the Japanese lines */
 const READ: [RegExp, string][] = [
+  /* "The Walking Tree" (G9, Dec 2026) */
+  [/\bfalling leaf\b/g, "フォーリング リーフ"],
+  [/\bfallen leaf\b/g, "フォールン リーフ"],
+  [/\bdragging\b/g, "ドラッギング"],
+  [/\bwalking\b/g, "ウォーキング"],
+  [/\bwalked\b/g, "ウォークト"],
+  [/\bfallen\b/g, "フォールン"],
+  [/-ing\b/g, "イング"],
   /* "The Question You Can't Ask" (G9, Dec 2026): whole questions first, then the single words */
   [/Kitsune is eating what\?/g, "キツネ イズ イーティング ワット"],
   [/What is Kitsune eating\?/g, "ワット イズ キツネ イーティング？"],

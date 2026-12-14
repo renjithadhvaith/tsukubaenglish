@@ -2419,3 +2419,23 @@ Renjith: "It asks What time is it?, the sentence and the clock both show 6, ✔ 
   Bubbles checked at 390×760 and 1440×900; p3's two Hoot lines became one bubble so the phone view is not crowded.
 - Voices (14 Dec): 41 EN (claycomics-d9f57503.mp3) + 42 JA (claycomics-ja-de565c67.mp3: the 41 new lines and the
   re-recorded "Some of Them" p10 tip). REDO_JA is empty again.
+
+## Dec 14 2026 — 📖 Clay comic 13: "The Walking Tree" (Grade 9 · Help each other in a disaster?)
+- Present participles, made from Renjith's own article "Mastering Present Participles". -ing means doing, active, at
+  the same time; only one verb tells the time ("walked"), the -ing words ride along (Gama: "Like a train!"); three jobs
+  (part of a tense / describes a noun: "The girl dragging the bag is Usagi.", matching the unit's "The woman smiling in
+  a kimono is Taylor." / adds an action: "She walked home, dragging her bag."); falling vs fallen; who is walking?
+  ("Walking down the street, the tree fell!" is p7's mute line; p8 shows the imagined walking tree; Gama fixes it:
+  "Walking down the street, I saw a fallen tree!"). Usagi's "Like nagara in Japanese, too!" links to 〜ながら.
+  Card: 3 pages; the -ing table is checked by the new PARTICIPLE rule.
+- Unit: in units.ts the -ing/-ed-after-a-noun key sentences are G9 Unit 4 "Help each other in a disaster?" (which
+  also has the indirect questions). Note: "A Rakugo Performer from the UK" (used for "The Question You Can't Ask" at
+  Renjith's request) is Grade 7 Unit 6 in units.ts; raised with him, not changed.
+- Mixed look: a real ginkgo avenue in Tsukuba in late autumn (p1–p6, p8, p10) and a real bus shelter in the rain (p7,
+  p9). Made by Claude in Flow from docs/prompts/WALKING-TREE-FLOW.md; all ten kept as made. Bubbles checked at 390×760
+  and 1440×900; p8's Hoot line and p10's tip were shortened for the phone, and their voices re-recorded.
+- Voices: 39 + 2 EN (claycomics-c29b7f57.mp3, claycomics-ff53d957.mp3) + 40 + 2 JA (claycomics-ja-b900e8b5.mp3,
+  claycomics-ja-f5aba5d7.mp3). Made in Colab while Renjith was away: the runtime had restarted, so the Drive step (it
+  needs his click) was skipped with OUT=/content/out, and the voice lists were read from temporary branches
+  (walking-tree-voices, walking-tree-voices-2; deleted afterwards). Downloads from the app's browser need a Save click
+  on his computer, so the zips waited for him.

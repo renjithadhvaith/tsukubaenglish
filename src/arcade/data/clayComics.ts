@@ -2601,5 +2601,211 @@ export const ISLANDS: ClayComic = {
   ],
 };
 
-export const CLAY_COMICS: ClayComic[] = [WHOSE_PARK, WISH_COULD, EMPTY_PLATE, CUP_OF_SEA, ONE_PLASTIC, KANTO_AREA, WHICH_LEFT, BRING_TAKE, FIVE_YEAR_OLD, TRUTH_TIME, SOME_OF_THEM, ISLANDS];
+/* 📖 Clay comic 13 (Dec 14 2026): "The Walking Tree" (G9 · Help each other in a disaster?, where the key sentence is
+   "The woman smiling in a kimono is Taylor."). Present participles, from Renjith's own article "Mastering Present
+   Participles": -ing means doing, active, at the same time; three jobs (part of a tense: is walking / describes a noun:
+   a falling leaf, the girl dragging a bag / adds an action: She walked home, dragging her bag); only one verb tells the
+   time; falling (still going) vs fallen (done); and who is walking? (the dangling -ing: "Walking down the street, the
+   tree fell." is p7's mute line, and p8 shows the tree walking). Mixed look: the clay cast on a real ginkgo avenue in
+   Tsukuba in late autumn, then a real bus shelter in the rain. */
+export const WALKING_TREE: ClayComic = {
+  id: "walking-tree",
+  title: "The Walking Tree",
+  titleJa: "歩く 木？",
+  grammar: "present participles: -ing means doing, at the same time (She walked home, dragging her bag); -ing after a noun (The girl dragging a bag is Usagi.); falling vs fallen; who is walking? (G9 · Help each other in a disaster?)",
+  grade: "g9",
+  keywords:
+    "present participle -ing doing at the same time participle phrase dragging walking falling fallen leaf past participle the girl dragging a bag the woman smiling in a kimono dangling participle who is walking ginkgo rain bus stop nagara 現在分詞 過去分詞 分詞 後置修飾 ながら いちょう 雨 バス停 つくば",
+  intro: {
+    point: "She walked home, dragging her bag.",
+    en: [
+      "A present participle is a verb + -ing that means doing: an action that is active and happening at the same time.",
+      "Only one verb tells the time: walked. Dragging rides along with it. She walked home, dragging her bag = she walked and dragged at the same time.",
+      "Present is an old name. It doesn't mean now: Yesterday she walked home, dragging her bag.",
+      "It feels like Japanese -nagara: doing two things at once.",
+    ],
+    ja: [
+      "現在分詞は 動詞 + -ing で「〜している」という 意味。動いている、同時に 起きている 動作です。",
+      "時を 表す 動詞は 1つだけ：walked。dragging は それに 乗っかっているだけ。She walked home, dragging her bag. =（かばんを）引きずりながら 歩いて 帰った。",
+      "「現在」は 古い 名前。「今」と いう 意味では ありません：Yesterday she walked home, dragging her bag.（きのうも OK）",
+      "日本語の「〜ながら」に 似ているね。2つの ことを 同時に している 感じ。",
+    ],
+    jaSay: [
+      "現在分詞は、動詞 プラス イング で、〜している という 意味。動いている、同時に 起きている 動作です。",
+      "時を 表す 動詞は 1つだけ。ウォークト。ドラッギング は それに 乗っかっているだけ。シー ウォークト ホーム、ドラッギング ハー バッグ。かばんを 引きずりながら 歩いて 帰った。",
+      "現在 は 古い 名前。今 と いう 意味では ありません。イエスタデイ シー ウォークト ホーム、ドラッギング ハー バッグ。きのうも オーケー。",
+      "日本語の ながら に 似ているね。2つの ことを 同時に している 感じ。",
+    ],
+    /* -ing word | job | example. Checked by PARTICIPLE in clayComics.test.ts: the job is one of the three, the example
+       uses the -ing word as a whole word, a "part of a tense" example has am / is / are / was / were right before it,
+       and an "adds an action" example has a comma right before its phrase. */
+    table: {
+      rowHead: true,
+      head: [
+        { en: "-ing word", ja: "-ing の 語" },
+        { en: "job", ja: "はたらき" },
+        { en: "example", ja: "例" },
+      ],
+      rows: [
+        ["walking", "part of a tense", "She is walking home."],
+        ["beginning", "part of a tense", "The rain is beginning to fall."],
+        ["falling", "describes a noun", "Look at the falling leaves."],
+        ["dragging", "describes a noun", "The girl dragging a bag is Usagi."],
+        ["chasing", "describes a noun", "The dog chasing leaves is Shiba."],
+        ["dragging", "adds an action", "She walked home, dragging her bag."],
+        ["holding", "adds an action", "We ran, holding our bags over our heads."],
+      ],
+      note: {
+        en: "Three jobs: part of a tense (is walking), describes a noun (a falling leaf), adds an action (walked home, dragging her bag).",
+        ja: "進行形の 一部 ・ 名詞を 説明する ・ 同時の 動作を たす（〜ながら）",
+      },
+    },
+    more: [
+      {
+        point: "Falling or fallen?",
+        en: [
+          "-ing means doing and still going: a falling leaf is still in the air.",
+          "A past participle means done: a fallen leaf is already on the ground. A broken chair: someone broke it.",
+          "After a noun, both work: the girl dragging a bag (she is dragging it), a bag carried by Tsunagi (Tsunagi carries it).",
+          "Ask: is the noun doing it? Use -ing. Did it happen to the noun? Use the past participle.",
+        ],
+        ja: [
+          "-ing は「〜している、まだ 続いている」：a falling leaf は まだ 空中を 落ちている 葉っぱ。",
+          "過去分詞は「〜された、終わった」：a fallen leaf は もう 地面に 落ちた 葉っぱ。a broken chair は こわされた いす。",
+          "名詞の あとでも 両方 使える：the girl dragging a bag（かばんを 引きずっている 女の子）、a bag carried by Tsunagi（ツナギに 運ばれる かばん）。",
+          "聞いてみよう：名詞が 自分で している？ → -ing。名詞が された？ → 過去分詞。",
+        ],
+        jaSay: [
+          "イング は、〜している、まだ 続いている。ア フォーリング リーフ は、まだ 空中を 落ちている 葉っぱ。",
+          "過去分詞は、〜された、終わった。ア フォールン リーフ は、もう 地面に 落ちた 葉っぱ。ア ブロークン チェア は、こわされた いす。",
+          "名詞の あとでも 両方 使える。ザ ガール ドラッギング ア バッグ、かばんを 引きずっている 女の子。ア バッグ キャリード バイ ツナギ、ツナギに 運ばれる かばん。",
+          "聞いてみよう。名詞が 自分で している？ それなら イング。名詞が された？ それなら 過去分詞。",
+        ],
+      },
+      {
+        point: "Who is walking?",
+        en: [
+          "An -ing phrase at the start belongs to the subject right after the comma.",
+          "Walking down the street, the tree fell. This is wrong: it says the tree was walking!",
+          "Walking down the street, I saw a fallen tree. This is right: I was walking.",
+          "Writers love -ing phrases. One smooth movie instead of choppy sentences: She walked home, dragging her bag, the rain beginning to fall.",
+        ],
+        ja: [
+          "文の 最初の -ing の かたまりは、コンマの すぐ あとの 主語の 動作です。",
+          "Walking down the street, the tree fell. は まちがい：木が 歩いていた ことに なる！",
+          "Walking down the street, I saw a fallen tree. は 正しい：歩いていたのは「わたし」。",
+          "作家は -ing の かたまりが 大好き。短い 文を 並べるより、1本の なめらかな 映画みたいに なる：She walked home, dragging her bag, the rain beginning to fall.",
+        ],
+        jaSay: [
+          "文の 最初の イング の かたまりは、コンマの すぐ あとの 主語の 動作です。",
+          "ウォーキング ダウン ザ ストリート、ザ ツリー フェル。は まちがい。木が 歩いていた ことに なる！",
+          "ウォーキング ダウン ザ ストリート、アイ ソー ア フォールン ツリー。は 正しい。歩いていたのは わたし。",
+          "作家は イング の かたまりが 大好き。短い 文を 並べるより、1本の なめらかな 映画みたいに なる。シー ウォークト ホーム、ドラッギング ハー バッグ、ザ レイン ビギニング トゥ フォール。",
+        ],
+      },
+    ],
+  },
+  panels: [
+    {
+      id: "p1",
+      title: "Dragging a bag",
+      alt: "A real ginkgo avenue in Tsukuba in late autumn: a wide paved path under tall golden ginkgo trees, yellow leaves falling and covering the ground. Usagi walks home, dragging a big, heavy bag of books behind her. Tsunagi walks next to her. Kitsune watches from a real bench on the right.",
+      lines: [
+        { who: "kitsune", en: "Look! Usagi is walking home, dragging her bag.", ja: "見て！ ウサギが かばんを 引きずりながら 歩いて 帰ってる。", x: 62, y: 28, w: 34, tail: "b", anchor: "b", tx: 40, voice: n },
+        { who: "usagi", en: "My bag is so heavy!", ja: "かばんが すごく 重いの！", x: 8, y: 40, w: 26, tail: "b", anchor: "b", tx: 92, voice: n },
+        { who: "tsunagi", en: "Dragging? What is that word doing there?", ja: "dragging？ あの ことば、あそこで 何を してるの？", x: 38, y: 46, w: 22, tail: "b", anchor: "b", tx: 45, voice: n },
+      ],
+    },
+    {
+      id: "p2",
+      title: "Two actions at once",
+      alt: "The same real ginkgo avenue. Professor Hoot lands next to them, holding a real golden ginkgo leaf like a pointer. Usagi on the left stops, tired, her bag on the ground. Gama-chan on the right hops up, curious.",
+      lines: [
+        { who: "hoot", en: "Hoo! Dragging is a present participle. The -ing means doing.", ja: "ホッホー！ dragging は 現在分詞じゃ。-ing は「〜している」の しるし。", x: 2, y: 26, w: 36, tail: "n", anchor: "b", voice: n },
+        { who: "hoot", en: "Usagi walked home. At the same time, she was dragging her bag.", ja: "ウサギは 歩いて 帰った。同時に、かばんを 引きずっていた。", x: 40, y: 44, w: 30, tail: "b", anchor: "b", tx: 32, voice: n },
+        { who: "gama", en: "Two actions at once!", ja: "2つの 動作が 同時に！", x: 70, y: 50, w: 28, tail: "b", anchor: "b", tx: 60, voice: n },
+      ],
+    },
+    {
+      id: "p3",
+      title: "Falling and fallen",
+      alt: "On the real ginkgo avenue, Shiba jumps to catch a golden leaf still falling in the air. Professor Hoot points at it; Tsunagi stands next to a big real pile of yellow leaves on the ground.",
+      lines: [
+        { who: "shiba", en: "Woof! I caught a falling leaf!", ja: "ワン！ 落ちてくる 葉っぱを キャッチ！", x: 40, y: 38, w: 24, tail: "b", anchor: "b", tx: 50, voice: n },
+        { who: "hoot", en: "A falling leaf is still falling. A fallen leaf has finished.", ja: "falling leaf は まだ 落ちている 葉。fallen leaf は もう 落ちおわった 葉じゃ。", x: 2, y: 48, w: 32, tail: "b", anchor: "b", tx: 70, voice: n },
+        { who: "tsunagi", en: "So these are fallen leaves!", ja: "じゃあ これは 落ち葉だね！", x: 70, y: 52, w: 28, tail: "b", anchor: "b", tx: 10, voice: n },
+      ],
+    },
+    {
+      id: "p4",
+      title: "Who is that?",
+      alt: "The real ginkgo avenue. Mayor Kame on the left points ahead. Behind, Usagi drags her bag and Shiba chases leaves; Gama-chan is asleep on a real bench on the right. Tsunagi, in front of the bench, answers him.",
+      lines: [
+        { who: "kame", en: "Who is the girl dragging that big bag?", ja: "あの 大きな かばんを 引きずっている 女の子は だれじゃ？", x: 2, y: 18, w: 36, tail: "n", anchor: "b", voice: n },
+        { who: "tsunagi", en: "The girl dragging the bag is Usagi. The dog chasing leaves is Shiba!", ja: "かばんを 引きずっている 女の子は ウサギ。葉っぱを 追いかけている 犬は シバ！", x: 60, y: 46, w: 38, tail: "b", anchor: "b", tx: 70, voice: n },
+        { who: "kame", en: "And the frog sleeping on the bench?", ja: "では ベンチで 寝ている カエルは？", x: 10, y: 56, w: 30, tail: "b", anchor: "b", tx: 95, voice: n },
+      ],
+    },
+    {
+      id: "p5",
+      title: "One engine",
+      alt: "The real ginkgo avenue. Professor Hoot holds up one wing like a teacher. Usagi on the left and Kitsune listen; Gama-chan on the right, just awake, rubs his eyes.",
+      lines: [
+        { who: "hoot", en: "Only one verb tells the time: walked. The -ing words ride along.", ja: "時を 表す 動詞は 1つだけ：walked。-ing の 語は それに 乗っているだけじゃ。", x: 30, y: 30, w: 36, tail: "b", anchor: "b", tx: 47, voice: n },
+        { who: "gama", en: "Like a train! One engine and some cars.", ja: "電車みたい！ 機関車 1つと 車両が いくつか。", x: 66, y: 40, w: 30, tail: "b", anchor: "b", tx: 45, voice: n },
+        { who: "usagi", en: "Like nagara in Japanese, too!", ja: "日本語の「〜ながら」とも 同じだね！", x: 6, y: 42, w: 26, tail: "b", anchor: "b", tx: 98, voice: n },
+      ],
+    },
+    {
+      id: "p6",
+      title: "The rain begins",
+      alt: "The real ginkgo avenue, darker now. The first real raindrops hit the wet paving. Usagi on the left looks up, worried. Kitsune holds her bag over her head and starts to run.",
+      lines: [
+        { who: "usagi", en: "Oh no! The rain is beginning to fall.", ja: "たいへん！ 雨が 降りはじめた。", x: 6, y: 44, w: 30, tail: "b", anchor: "b", tx: 92, voice: n },
+        { who: "kitsune", en: "Let's run, holding our bags over our heads!", ja: "かばんを 頭の 上に のせて 走ろう！", x: 58, y: 36, w: 34, tail: "b", anchor: "b", tx: 10, voice: n },
+      ],
+    },
+    {
+      id: "p7",
+      title: "A strange sentence",
+      alt: "Everyone shelters from the rain under a real bus shelter next to the avenue, a little wet. Tsunagi, Gama-chan and Usagi stand together on the left; Gama-chan tells a story with big gestures.",
+      lines: [
+        { who: "gama", en: "Walking down the street, the tree fell!", ja: "（まちがい！ 木が 歩いていた ことに なる 文）", x: 2, y: 24, w: 36, tail: "b", anchor: "b", tx: 70, voice: n, mute: true },
+        { who: "tsunagi", en: "The tree was walking?!", ja: "木が 歩いてたの？！", x: 2, y: 46, w: 24, tail: "b", anchor: "b", tx: 62, voice: n },
+        { who: "usagi", en: "That's a funny picture!", ja: "へんな 絵が うかぶね！", x: 40, y: 46, w: 26, tail: "b", anchor: "b", tx: 4, voice: n },
+      ],
+    },
+    {
+      id: "p8",
+      title: "The walking tree",
+      alt: "What everyone imagines: a real young ginkgo tree with two stubby clay legs walks down the real rainy street, its golden leaves bouncing. Kitsune and Shiba stare at it, amazed.",
+      lines: [
+        { who: "kitsune", en: "A walking tree! I want to see that!", ja: "歩く 木！ 見てみたい！", x: 2, y: 36, w: 30, tail: "b", anchor: "b", tx: 60, voice: n },
+        { who: "hoot", en: "Who is walking? The subject right after the comma!", ja: "歩いているのは だれ？ コンマの すぐ あとの 主語じゃ！", x: 73, y: 98, w: 26, tail: "n", anchor: "b", voice: n },
+      ],
+    },
+    {
+      id: "p9",
+      title: "Fixed!",
+      alt: "Back under the real bus shelter. Gama-chan in the middle raises one finger, proud of his fixed sentence. Professor Hoot on the left and Mayor Kame on the right listen.",
+      lines: [
+        { who: "gama", en: "Walking down the street, I saw a fallen tree!", ja: "道を 歩いていたら、たおれた 木を 見たんだ！", x: 34, y: 36, w: 30, tail: "b", anchor: "b", tx: 55, voice: n },
+        { who: "hoot", en: "Yes! You were walking, and the tree was fallen.", ja: "そうじゃ！ 歩いていたのは きみ、たおれていたのは 木。", x: 8, y: 46, w: 26, tail: "b", anchor: "b", tx: 98, voice: n },
+        { who: "kame", en: "Walking, fallen. Doing, done!", ja: "walking と fallen。「している」と「された」じゃ！", x: 66, y: 42, w: 32, tail: "b", anchor: "b", tx: 10, voice: n },
+      ],
+    },
+    {
+      id: "p10",
+      title: "Walking home together",
+      alt: "After the rain, the real ginkgo avenue glows in the sunset, the wet paving shining. The friends walk home together; Tsunagi and Kitsune carry Usagi's bag between them, and Usagi smiles.",
+      lines: [
+        { who: "usagi", en: "Thank you! Walking home together, I feel happy.", ja: "ありがとう！ みんなで 歩いて 帰ると しあわせ。", x: 58, y: 46, w: 36, tail: "b", anchor: "b", tx: 28, voice: n },
+        { who: "kitsune", en: "Carrying it together is easier!", ja: "みんなで 運ぶと 楽だね！", x: 24, y: 50, w: 30, tail: "b", anchor: "b", tx: 100, voice: n },
+        { who: "caption", en: "Tip: -ing = doing, at the same time. Who? The subject after the comma!", ja: "ヒント：-ing ＝「〜している」（同時に）。だれが？ コンマの あとの 主語！", x: 2, y: 18, w: 48, tail: "n", anchor: "b", voice: n },
+      ],
+    },
+  ],
+};
+
+export const CLAY_COMICS: ClayComic[] = [WHOSE_PARK, WISH_COULD, EMPTY_PLATE, CUP_OF_SEA, ONE_PLASTIC, KANTO_AREA, WHICH_LEFT, BRING_TAKE, FIVE_YEAR_OLD, TRUTH_TIME, SOME_OF_THEM, ISLANDS, WALKING_TREE];
 export const clayComic = (id: string) => CLAY_COMICS.find((c) => c.id === id);

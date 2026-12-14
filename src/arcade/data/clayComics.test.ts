@@ -46,6 +46,10 @@ const LADDER = { say: "you say", stronger: "a stronger word", hear: "people hear
 /* "The Question You Can't Ask" climber table: the question starts with the climber; the last column is
    "Do you know " + climber + … with nothing jumped (no do / does / did, and is / are never right after the climber unless
    the climber is the subject's own words, as in how much the ticket is); the statement is a plain sentence. */
+/* "The Walking Tree" -ing table: the job is one of three; the example uses the -ing word whole; a tense example has
+   am / is / are / was / were right before it, and an "adds an action" example has a comma right before its phrase. */
+const PARTICIPLE = { word: "-ing word", job: "job", example: "example" };
+const PARTICIPLE_JOBS = ["part of a tense", "describes a noun", "adds an action"];
 const INDIRECT = { climber: "climber", statement: "statement", question: "question", inside: "Do you know …?" };
 /* "Who Ate the Cake?" time-words table: an A row's example uses the simple past (no have / has), a B row's example the
    present perfect (have / has), and every example uses one of its row's time words (… marks a slot, as in for …). */
@@ -154,6 +158,20 @@ describe("📖 clay comics", () => {
               expect(BRING.test(r[0]!) !== TAKE.test(r[0]!), `${at}: one of bring / take`).toBe(true);
               expect(r[toward] === "○", `${at}: a bring sentence?`).toBe(BRING.test(r[0]!));
               expect(r[away] === "○", `${at}: a take sentence?`).toBe(TAKE.test(r[0]!));
+            }
+            continue;
+          }
+          if (col(PARTICIPLE.word) >= 0 && col(PARTICIPLE.job) > 0) {
+            const [w, j, ex] = [col(PARTICIPLE.word), col(PARTICIPLE.job), col(PARTICIPLE.example)];
+            expect(ex, pg.point).toBeGreaterThan(0);
+            for (const r of t.rows) {
+              const at = `${pg.point} "${r[ex]}"`;
+              expect(r[w], at).toMatch(/^[a-z]+ing$/);
+              expect(PARTICIPLE_JOBS, at).toContain(r[j]);
+              expect(r[ex], at).toMatch(new RegExp(`\\b${r[w]}\\b`));
+              if (r[j] === "part of a tense") expect(r[ex], at).toMatch(new RegExp(`\\b(am|is|are|was|were) ${r[w]}\\b`));
+              if (r[j] === "adds an action") expect(r[ex], at).toMatch(new RegExp(`, ${r[w]}\\b`));
+              if (r[j] === "describes a noun") expect(r[ex], at).not.toMatch(new RegExp(`\\b(am|is|are|was|were) ${r[w]}\\b|, ${r[w]}\\b`));
             }
             continue;
           }
@@ -533,6 +551,42 @@ describe("📖 clay comics", () => {
     expect(c.panels.map((p) => p.id)).toEqual(["p1", "p2", "p3", "p4", "p5", "p6", "p7", "p8", "p9", "p10"]);
   });
 
+  it("The Walking Tree: Grade 9 present participles, doing at the same time, falling vs fallen, who is walking", () => {
+    const c = clayComic("walking-tree")!;
+    expect(c.grade).toBe("g9");
+    expect(c.grammar).toContain("Help each other in a disaster?");
+    const lines = c.panels.flatMap((p) => p.lines);
+    const en = lines.map((l) => l.en).join(" ");
+    for (const s of [
+      "Usagi is walking home, dragging her bag.",
+      "The -ing means doing.",
+      "At the same time, she was dragging her bag.",
+      "A falling leaf is still falling. A fallen leaf has finished.",
+      "Who is the girl dragging that big bag?",
+      "The girl dragging the bag is Usagi.",
+      "Only one verb tells the time: walked.",
+      "The rain is beginning to fall.",
+      "The tree was walking?!",
+      "Walking down the street, I saw a fallen tree!",
+    ])
+      expect(en).toContain(s);
+    /* the dangling sentence is shown once, never read aloud */
+    const wrong = lines.filter((l) => l.en === "Walking down the street, the tree fell!");
+    expect(wrong.length).toBe(1);
+    expect(wrong[0]!.mute).toBe(true);
+    expect(lines.filter((l) => l.mute).length).toBe(1);
+    expect(wrong[0]!.ja).not.toMatch(/[A-Za-z]/);
+    const pages = [c.intro!, ...(c.intro!.more ?? [])];
+    const cardEn = pages.flatMap((pg) => pg.en).join(" ");
+    for (const s of ["She walked home, dragging her bag", "a fallen leaf is already on the ground", "Walking down the street, I saw a fallen tree.", "nagara"])
+      expect(cardEn).toContain(s);
+    expect(pages.filter((pg) => pg.table?.rowHead).length).toBe(1);
+    for (const pg of pages) expect(pg.ja.length, pg.point).toBe(pg.en.length);
+    for (const pg of pages) expect(pg.jaSay?.length, pg.point).toBe(pg.en.length);
+    for (const pg of pages) for (const t of pg.jaSay ?? []) expect(t, pg.point).not.toMatch(/[A-Za-z]/);
+    for (const t of [...pages.flatMap((pg) => pg.en), ...lines.map((l) => l.en)]) expect(t).not.toMatch(/[぀-ヿ一-鿿]/);
+    expect(c.panels.map((p) => p.id)).toEqual(["p1", "p2", "p3", "p4", "p5", "p6", "p7", "p8", "p9", "p10"]);
+  });
   it("The Question You Can't Ask: Grade 9, question words climb, Do you know where she lives?, and makes an island", () => {
     const c = clayComic("islands")!;
     expect(c.grade).toBe("g9");
