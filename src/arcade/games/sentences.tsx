@@ -58,6 +58,7 @@ import { PRON_GAMES } from './pronstudio';
 import { KATAKANA_TRAP_GAMES } from './katakanatraps';
 import { CHIN_TAP_GAMES } from './chintap';
 import { lazyGame as lazyEcho } from './lazyGame';
+import { isJaPic, isTextPic } from '../lib/textpic';
 const ECHO_GAMES = { echorunner: lazyEcho(() => import('./echorunner').then(m => m.EchoRunner)), oops: lazyEcho(() => import('./oopstheater').then(m => m.OopsTheater)), soundcheck: lazyEcho(() => import('./soundcheck').then(m => m.SoundCheck)), lanterns: lazyEcho(() => import('./skylantern/SkyLantern').then(m => m.SkyLantern)), matchcut: lazyEcho(() => import('./matchcut').then(m => m.MatchCut)) };
 import { GRAMMAR_ROOTS_GAMES } from './grammarroots';
 import { BUG_ZOO_GAMES } from './bugzoo';
@@ -114,14 +115,14 @@ function qaPairs(ctx: GameCtx): [string, string][] {
   const seen = new Set<string>();
   return out.filter(([q, a]) => { const k = q + '|' + a; if (seen.has(k)) return false; seen.add(k); return true; });
 }
-const isEmojiPic = (p: string) => !!p && p[0] !== '#' && !/^[A-Za-z0-9¥]/.test(p);
+const isEmojiPic = (p: string) => !!p && p[0] !== '#' && !isTextPic(p);
 const STOP = new Set(['the', 'and', 'you', 'your', 'are', 'for', 'this', 'that', 'what', 'with', 'can', 'has', 'have', 'his', 'her', 'she', 'its', 'it’s', 'i’m', 'is', 'do', 'does', 'not', 'very', 'too', 'how', 'who', 'where', 'when', 'why', 'there', 'they', 'them', 'our', 'was', 'were', 'did', 'yes', 'well', 'oh', 'from', 'about', 'like']);
 const wordCore = (t: string) => t.replace(/^[^A-Za-z’']+|[^A-Za-z’']+$/g, '');
 const escapeRe = (s: string) => s.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
 
 function Pic({ p, w }: { p: string; w?: string }) {
   if (p[0] === '#') return <span className="u-swatch" style={{ background: p }} aria-hidden="true" />;
-  return <VocabularyEmoji word={w} p={p} className={'u-pic' + (/^[A-Za-z0-9¥]/.test(p) ? ' u-txt' : '')} />;
+  return <VocabularyEmoji word={w} p={p} className={'u-pic' + (isTextPic(p) ? ' u-txt' : '') + (isJaPic(p) ? ' u-ja' : '')} />;
 }
 function useKeys(handler: (e: KeyboardEvent) => void, deps: any[]) {
   useEffect(() => {

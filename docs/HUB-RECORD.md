@@ -2439,3 +2439,16 @@ Renjith: "It asks What time is it?, the sentence and the clock both show 6, ✔ 
   needs his click) was skipped with OUT=/content/out, and the voice lists were read from temporary branches
   (walking-tree-voices, walking-tree-voices-2; deleted afterwards). Downloads from the app's browser need a Save click
   on his computer, so the zips waited for him.
+
+## Dec 14 2026 — 🈁 Japanese "pictures" stay inside their boxes (Daily Challenge and every game)
+- Renjith's screenshot: Daily Challenge, Grade 9 (also Grade 8), "Listen and choose.": コーナー / 今まで、かつて /
+  もちろん / もう、すでに ran far outside the answer boxes. Cause: Grade 8–9 words with no picture use their Japanese as
+  the picture, but `Pic` (components/ui.tsx) only treated text starting with a Latin letter, digit or ¥ as text, so
+  Japanese got the emoji style: emoji size (up to 5.2rem), one line that never wraps. sentences.tsx and picgallery.tsx
+  had the same test.
+- New `lib/textpic.ts` (isTextPic, isJaPic, tested in textpic.test.ts): Japanese is text, and gets an extra .u-ja class.
+  arcade.css: .u-ja wraps after 、 or between words (word-break:keep-all, overflow-wrap:anywhere for long words), is never
+  wider than its box, and has one readable size everywhere (the doubled class beats each game's emoji size); answer
+  buttons, the big question picture, odd-one-out and Criss Cross question pictures get bigger sizes.
+- Checked with Playwright at 1280×720, 1920×1080, 768×1024 and 390×760: every answer box and card type keeps the text
+  inside (コーナー, 今まで、かつて, もちろん, もう、すでに, 環境, 経験、体験する, 意思を伝え合う、通信する).

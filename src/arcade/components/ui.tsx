@@ -4,12 +4,13 @@ import { AutoFitText } from '../lib/autofit';
 import { Item } from '../lib/core';
 import { sfx } from '../lib/sfx';
 import { VocabularyEmoji } from './vocabemoji';
+import { isJaPic, isTextPic } from '../lib/textpic';
 
 /** a word's picture; pass the word as `w` so it can show its own clay picture (data/vocabEmoji.ts) */
 export function Pic({ p, w, className = '' }: { p: string; w?: string | undefined; className?: string }) {
   if (p[0] === '#') return <span className={'u-swatch ' + className} style={{ background: p }} aria-hidden="true" />;
-  const isText = /^[A-Za-z0-9¥]/.test(p);
-  return <VocabularyEmoji word={w} p={p} className={'u-pic ' + (isText ? 'u-txt ' : '') + className} />;
+  const isText = isTextPic(p);
+  return <VocabularyEmoji word={w} p={p} className={'u-pic ' + (isText ? 'u-txt ' : '') + (isJaPic(p) ? 'u-ja ' : '') + className} />;
 }
 
 export function useKey(handler: (e: KeyboardEvent) => void, deps: any[] = []) {

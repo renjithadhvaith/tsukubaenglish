@@ -150,6 +150,14 @@ html body{ background:var(--u-paper)!important; color:var(--u-ink); margin:0; }
 .u-cnt{ font-weight:800; text-align:center; }
 .u-pic{ font-size:1em; line-height:1; font-family:var(--u-emoji); white-space:nowrap; }
 .u-pic.u-txt{ font-family:var(--u-display); font-weight:700; }
+/* Dec 14 2026: Japanese text "pictures" (Grade 8–9 words with no picture, e.g. もう、すでに): wrap inside the box,
+   breaking after 、 or between words rather than mid-word, and never wider than the box. */
+.u-pic.u-ja{ white-space:normal; word-break:keep-all; overflow-wrap:anywhere; line-break:strict; max-width:100%; line-height:1.15; text-align:center; }
+/* every game sizes its pictures for emoji (2–8rem); Japanese text at that size spills out of small cards, so it gets one
+   readable size everywhere (the doubled class beats each game's ".x .u-pic" size) and bigger sizes where there is room */
+.u-pic.u-pic.u-ja{ font-size:clamp(.85rem,2.4vw,1.35rem); white-space:normal; word-break:keep-all; overflow-wrap:anywhere; max-width:100%; min-width:0; }
+.u-big .u-pic.u-txt.u-ja{ font-size:clamp(1.4rem,6vw,3rem); }
+.sg-oddcard .u-pic.u-txt.u-ja, .cc-qpic .u-pic.u-txt.u-ja{ font-size:clamp(1rem,4vw,1.9rem); }
 .u-swatch{ display:inline-block; width:1em; height:1em; border-radius:50%; border:3px solid var(--u-line); }
 .u-big{ font-size:clamp(4.5rem,18vw,8rem); line-height:1.05; }
 .u-big .u-swatch{ width:1em; height:1em; } .u-big .u-txt{ font-size:.65em; }
@@ -172,6 +180,7 @@ html body{ background:var(--u-paper)!important; color:var(--u-ink); margin:0; }
 .u-opt:active{ transform:translateY(4px); box-shadow:0 2px 0 var(--u-shade); }
 .u-opt .u-pic{ font-size:clamp(3rem,12vw,5.2rem); max-width:100%; } .u-opt .u-swatch{ width:clamp(3rem,12vw,5.2rem); height:clamp(3rem,12vw,5.2rem); }
 .u-opt .u-txt{ font-size:clamp(1.2rem,6vw,3rem); max-width:100%; white-space:normal; word-break:normal; overflow-wrap:normal; }
+.u-opt .u-pic.u-txt.u-ja{ font-size:clamp(1.05rem,4.4vw,2.35rem); word-break:keep-all; overflow-wrap:anywhere; padding:0 .2em; }
 .u-ow{ font-family:var(--u-display); font-weight:700; font-size:calc(clamp(1.05rem,4.5vw,2.1rem) * var(--ua-fit-scale, 1)); text-align:center; line-height:1.15; max-width:100%; word-break:normal; overflow-wrap:normal; }
 .u-os{ font-size:calc(.95rem * var(--ua-fit-scale, 1)); color:var(--u-muted); max-width:100%; text-align:center; }
 .u-key{ position:absolute; left:.5rem; top:.3rem; font-size:.75rem; color:var(--u-muted); display:none; }

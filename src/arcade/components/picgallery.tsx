@@ -8,6 +8,7 @@ import { pictureCoverage, missingPictures, onMissing, resolvePicture, type Cover
 import { getPicMode, PIC_MODE_LABEL, type PicMode } from '../lib/picmode';
 import { say } from '../lib/speech';
 import './picgallery.css';
+import { isTextPic } from '../lib/textpic';
 
 type Tab = 'draw' | '3d' | 'emoji' | 'compare' | 'missing';
 const PAGE = 48;
@@ -15,7 +16,7 @@ const TABS: [Tab, string][] = [['draw', '✏️ Drawings'], ['3d', '🧊 3D'], [
 
 /** one picture, drawn for the gallery itself (not by the page painter), in a fixed-size box */
 export function GalleryPic({ s, p, size = 72 }: { s: Shown; p: string; size?: number }) {
-  if (s.k === 'plain') return <span className="pg-pic pg-plain" style={{ width: size, height: size, fontSize: Math.round(size * (/^[A-Za-z0-9¥]/.test(p) || p.length > 4 ? 0.28 : 0.62)) }}>{p}</span>;
+  if (s.k === 'plain') return <span className="pg-pic pg-plain" style={{ width: size, height: size, fontSize: Math.round(size * (isTextPic(p) || p.length > 4 ? 0.28 : 0.62)) }}>{p}</span>;
   const urls = s.k === 'bg' ? s.urls : [s.url]; const two = urls.length > 1;
   return (
     <span className={'pg-pic' + (s.k === 'ph' ? ' pg-ph' : '') + (two ? ' pg-two' : '')} style={{ width: two ? Math.round(size * 1.5) : size, height: size }}>
