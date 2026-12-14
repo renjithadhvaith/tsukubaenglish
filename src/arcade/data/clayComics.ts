@@ -2193,5 +2193,205 @@ export const TRUTH_TIME: ClayComic = {
   ],
 };
 
-export const CLAY_COMICS: ClayComic[] = [WHOSE_PARK, WISH_COULD, EMPTY_PLATE, CUP_OF_SEA, ONE_PLASTIC, KANTO_AREA, WHICH_LEFT, BRING_TAKE, FIVE_YEAR_OLD, TRUTH_TIME];
+export const SOME_OF_THEM: ClayComic = {
+  id: "some-of-them",
+  title: "Some of Them",
+  titleJa: "いくつか？ ぜんぶ？",
+  grammar: "word ladders and what they hint: some → most → all, good → better → the best; saying some usually means 'not all' (G8 · How can we make a good presentation?)",
+  grade: "g8",
+  keywords:
+    "some most all good better the best warm hot sometimes always like love scale ladder implicature hint promise Grice not all whole truth court judge melon pan bakery Tsukuba Center comparative superlative いくつか 全部 ほとんど ほのめかし 含意 比較級 最上級 メロンパン つくば 裁判",
+  intro: {
+    point: "I ate some of them. (= not all … right?)",
+    en: [
+      "Some words stand on a ladder: some → most → all. good → better → the best. warm → hot.",
+      "A higher word makes the lower word true. If you ate all ten melon pans, you also ate some of them.",
+      "But when you choose a lower word, people hear 'not the higher one'. Some sounds like 'not all'. Good sounds like 'not the best'.",
+      "That is only a hint, not a promise. You can take it back: I ate some of them. In fact, I ate all of them!",
+    ],
+    ja: [
+      "はしごに 並ぶ ことばが あります：some → most → all。good → better → the best。warm → hot。",
+      "上の ことばが 正しければ、下の ことばも 正しい。メロンパンを 10個 全部 食べたなら、いくつか（some）食べたのも 本当です。",
+      "でも 下の ことばを 選ぶと、聞く人は「上の ことばでは ない」と 受け取ります。some は「全部では ない」、good は「最高では ない」に 聞こえます。",
+      "これは ヒント（ほのめかし）で、約束では ありません。取り消せます：I ate some of them. In fact, I ate all of them!（いくつか 食べた。実は 全部！）",
+    ],
+    jaSay: [
+      "はしごに 並ぶ ことばが あります。サム、モースト、オール。グッド、ベター、ザ ベスト。ウォーム、ホット。",
+      "上の ことばが 正しければ、下の ことばも 正しい。メロンパンを 10個 全部 食べたなら、いくつか 食べたのも 本当です。",
+      "でも、下の ことばを 選ぶと、聞く人は、上の ことばでは ない、と 受け取ります。サム は、全部では ない、グッド は、最高では ない、に 聞こえます。",
+      "これは ヒント、ほのめかしで、約束では ありません。取り消せます。アイ エイト サム オブ ゼム。イン ファクト、アイ エイト オール オブ ゼム。いくつか 食べた。実は 全部！",
+    ],
+    /* you say | stronger word | people hear | Japanese. Checked by LADDER in clayComics.test.ts: "people hear" is
+       exactly "not " + the stronger word, and the example (Japanese column's English source) uses the word you say. */
+    table: {
+      rowHead: true,
+      head: [
+        { en: "you say", ja: "言う ことば" },
+        { en: "a stronger word", ja: "もっと 強い ことば" },
+        { en: "people hear", ja: "聞く人の 受け取り方" },
+        { en: "example", ja: "例" },
+      ],
+      rows: [
+        ["some", "all", "not all", "I ate some of the melon pans."],
+        ["most", "all", "not all", "Most of the students like bread."],
+        ["good", "the best", "not the best", "Your speech was good."],
+        ["better", "the best", "not the best", "This melon pan is better than that one."],
+        ["warm", "hot", "not hot", "The tea is warm."],
+        ["sometimes", "always", "not always", "Kitsune is sometimes honest."],
+        ["like", "love", "not love", "I like your melon pans."],
+      ],
+      note: {
+        en: "The higher word makes the lower one true, so the lower one is not a lie. It only hints 'not the higher one'.",
+        ja: "上の ことばが 正しければ 下も 正しいので、うそでは ない。「上では ない」と ほのめかすだけ。",
+      },
+    },
+    more: [
+      {
+        point: "A hint or a promise?",
+        en: [
+          "Test it: try to take it back. I ate some of them. In fact, I ate all of them! That works, so not all was only a hint.",
+          "Now try: I ate all of them. In fact, I ate some of them. That sounds wrong. All is a promise, so you can't take it back.",
+          "In 1975 the thinker Paul Grice said that good speakers give as much information as the listener needs. So if you only say some, people think all is not true.",
+          "Kitsune knew she ate all ten, and she said some. Her words were true, but she broke Grice's rule. That's the trick!",
+        ],
+        ja: [
+          "試してみよう：取り消せるかな？ I ate some of them. In fact, I ate all of them!（いくつか 食べた。実は 全部！）OK。だから「全部では ない」は ヒントだけ。",
+          "今度は：I ate all of them. In fact, I ate some of them.（全部 食べた。実は いくつか。）へんですね。all は 約束なので 取り消せません。",
+          "1975年、ポール・グライスという 学者は「上手な 話し手は、聞き手が 必要なだけの 情報を 言う」と 言いました。だから some としか 言わなければ、聞き手は all では ないと 考えます。",
+          "キツネは 10個 全部 食べたと 知っていて、some と 言いました。ことばは 本当。でも グライスの ルールを やぶった。それが トリック！",
+        ],
+        jaSay: [
+          "試してみよう。取り消せるかな？ アイ エイト サム オブ ゼム。イン ファクト、アイ エイト オール オブ ゼム。いくつか 食べた。実は 全部。オーケー。だから、全部では ない、は ヒントだけ。",
+          "今度は。アイ エイト オール オブ ゼム。イン ファクト、アイ エイト サム オブ ゼム。全部 食べた。実は いくつか。へんですね。オール は 約束なので、取り消せません。",
+          "1975年、ポール グライス という 学者は、上手な 話し手は、聞き手が 必要な だけの 情報を 言う、と 言いました。だから、サム としか 言わなければ、聞き手は オール では ない と 考えます。",
+          "キツネは 10個 全部 食べたと 知っていて、サム と 言いました。ことばは 本当。でも、グライスの ルールを やぶった。それが トリック！",
+        ],
+      },
+      {
+        point: "Ladders in real life",
+        en: [
+          "A shop sign says: Some items are half price. Don't expect everything to be cheap!",
+          "Your friend says: The movie was good. Maybe it was not the best movie of the year.",
+          "A survey says: Most students walk to school. So some students don't.",
+          "And when it really is all, say all. Like Mayor Kame says: tell the whole truth!",
+        ],
+        ja: [
+          "お店の 表示：Some items are half price.（一部の 商品が 半額。）全部が 安いとは 思わないで！",
+          "友だち：The movie was good.（映画、よかった。）今年 最高の 映画では なかったのかも。",
+          "アンケート：Most students walk to school.（ほとんどの 生徒が 歩いて 通学。）つまり、歩かない 生徒も いる。",
+          "そして 本当に 全部なら、all と 言おう。カメ町長の ことば：すべての 真実を 話しなさい！",
+        ],
+        jaSay: [
+          "お店の 表示。サム アイテムズ アー ハーフ プライス。一部の 商品が 半額。全部が 安いとは 思わないで！",
+          "友だち。ザ ムービー ワズ グッド。映画、よかった。今年 最高の 映画では なかったのかも。",
+          "アンケート。モースト スチューデンツ ウォーク トゥ スクール。ほとんどの 生徒が 歩いて 通学。つまり、歩かない 生徒も いる。",
+          "そして、本当に 全部なら、オール と 言おう。カメ町長の ことば。すべての 真実を 話しなさい！",
+        ],
+      },
+    ],
+  },
+  panels: [
+    {
+      id: "p1",
+      title: "Ten melon pans",
+      alt: "A real small Tsukuba bakery in the morning: a real wooden counter with a real basket of ten fresh melon pans, real bread on shelves behind. The clay friends stand on the counter: Usagi on the left proudly shows the basket, Kitsune in the middle sniffs the melon pans with her eyes closed, Tsunagi on the right waves one finger.",
+      lines: [
+        { who: "usagi", en: "Ten melon pans for our picnic. Done!", ja: "ピクニック用の メロンパン 10個。できた！", x: 2, y: 37, w: 28, tail: "b", anchor: "b", tx: 55, voice: n },
+        { who: "kitsune", en: "Mmm... they smell great.", ja: "うーん… いい においだなあ。", x: 36, y: 40, w: 28, tail: "b", anchor: "b", tx: 72, voice: n },
+        { who: "tsunagi", en: "Don't eat them, Kitsune!", ja: "食べちゃ だめだよ、キツネ！", x: 68, y: 40, w: 28, tail: "b", anchor: "b", tx: 35, voice: n },
+      ],
+    },
+    {
+      id: "p2",
+      title: "I ate some",
+      alt: "The same real bakery, a little later. Usagi on the left has just come back and looks at Kitsune. Kitsune in the middle has real crumbs on her face and smiles sweetly. Tsunagi on the right stands next to the basket, which is covered with a real cloth.",
+      lines: [
+        { who: "usagi", en: "Kitsune, did you eat my melon pans?", ja: "キツネ、わたしの メロンパン 食べた？", x: 2, y: 36, w: 30, tail: "b", anchor: "b", tx: 55, voice: n },
+        { who: "kitsune", en: "Well... I ate some of them.", ja: "えっと… いくつか 食べたよ。", x: 36, y: 38, w: 26, tail: "b", anchor: "b", tx: 80, voice: n },
+        { who: "usagi", en: "Only some? Phew!", ja: "いくつかだけ？ よかった！", x: 68, y: 36, w: 28, tail: "n", anchor: "b", voice: n },
+      ],
+    },
+    {
+      id: "p3",
+      title: "The empty basket",
+      alt: "The real bakery counter. Gama-chan in the middle lifts the real cloth: the real basket is completely empty except for a few crumbs. Usagi on the left is shocked, paws on her cheeks. Kitsune on the right whistles and looks away.",
+      lines: [
+        { who: "gama", en: "Usagi... the basket is empty!", ja: "ウサギ… かごが からっぽだよ！", x: 33, y: 22, w: 28, tail: "b", anchor: "b", tx: 18, voice: n },
+        { who: "usagi", en: "All ten?! Kitsune, you said some!", ja: "10個 全部？！ キツネ、いくつかって 言ったじゃない！", x: 2, y: 35, w: 28, tail: "b", anchor: "b", tx: 55, voice: n },
+        { who: "kitsune", en: "And some is true!", ja: "いくつかも 本当だよ！", x: 66, y: 36, w: 28, tail: "b", anchor: "b", tx: 55, voice: n },
+      ],
+    },
+    {
+      id: "p4",
+      title: "The court of Tsukuba",
+      alt: "Tsukuba Center's real sunken stone plaza with curved stone steps like a little theatre, and a real stone cascade behind. Mayor Kame sits high on the top step like a judge, holding his giant brass key like a gavel. Tsunagi and Usagi stand on the lower step; Usagi points at Kitsune. Kitsune on the right puts one paw on her chest, innocent.",
+      lines: [
+        { who: "kame", en: "Order! The court of Tsukuba is open.", ja: "静粛に！ つくば裁判所を 開きます。", x: 36, y: 28, w: 30, tail: "b", anchor: "b", tx: 53, voice: n },
+        { who: "usagi", en: "She ate all of my melon pans, and she said some!", ja: "キツネは メロンパンを 全部 食べたのに、いくつかって 言ったの！", x: 8, y: 46, w: 30, tail: "b", anchor: "b", tx: 90, voice: n },
+        { who: "kitsune", en: "But I didn't lie, Your Honor!", ja: "でも うそは ついてません、裁判長！", x: 66, y: 44, w: 30, tail: "b", anchor: "b", tx: 10, voice: n },
+      ],
+    },
+    {
+      id: "p5",
+      title: "The ladder",
+      alt: "The real stone steps of the plaza. Three real stacks of melon pans stand in front: one small, one tall, one very tall, like a ladder. Gama-chan on the left raises one hand, Professor Hoot stands next to him, and Tsunagi, between the tall stacks, looks surprised.",
+      lines: [
+        { who: "hoot", en: "Some, most, all. It's a ladder, and all is at the top.", ja: "some、most、all。はしごじゃ。all が いちばん 上。", x: 28, y: 26, w: 40, tail: "b", anchor: "b", tx: 4, voice: n },
+        { who: "gama", en: "If you ate all ten, you also ate some.", ja: "10個 全部 食べたなら、いくつか 食べたのも 本当だね。", x: 2, y: 44, w: 24, tail: "b", anchor: "b", tx: 55, voice: n },
+        { who: "tsunagi", en: "So some was true!", ja: "じゃあ「いくつか」は 本当だったんだ！", x: 50, y: 46, w: 22, tail: "b", anchor: "b", tx: 55, voice: n },
+      ],
+    },
+    {
+      id: "p6",
+      title: "Only a hint",
+      alt: "The real stone plaza. Professor Hoot in the middle raises one wing like a teacher. Usagi on the left frowns, arms crossed. Kitsune on the right grins, holding a real melon pan.",
+      lines: [
+        { who: "hoot", en: "But when you say some, we hear not all. That's a hint, not a promise.", ja: "でも some と 言うと、みんなは「全部では ない」と 受け取る。それは ヒントで、約束では ないのじゃ。", x: 34, y: 30, w: 40, tail: "b", anchor: "b", tx: 37, voice: n },
+        { who: "usagi", en: "So she didn't lie... but she tricked me!", ja: "じゃあ うそじゃ ない… でも だまされた！", x: 2, y: 44, w: 30, tail: "b", anchor: "b", tx: 98, voice: n },
+        { who: "kitsune", en: "Hee hee!", ja: "えへへ！", x: 68, y: 48, w: 16, tail: "b", anchor: "b", tx: 10, voice: n },
+      ],
+    },
+    {
+      id: "p7",
+      title: "Only good?",
+      alt: "The real stone plaza. Kitsune on the left folds her paws politely and smiles sweetly at Mayor Kame. Mayor Kame in the middle, on the top step, frowns, offended. Professor Hoot on the right nods.",
+      lines: [
+        { who: "kitsune", en: "Your Honor, your speech was good!", ja: "裁判長、あなたの スピーチ、よかったです！", x: 2, y: 34, w: 28, tail: "b", anchor: "b", tx: 85, voice: n },
+        { who: "kame", en: "Only good? Not the best?!", ja: "ただの「よかった」？ 最高じゃ ないのか？！", x: 34, y: 24, w: 30, tail: "b", anchor: "b", tx: 55, voice: n },
+        { who: "hoot", en: "The same ladder: good, better, the best.", ja: "同じ はしごじゃ：good、better、the best。", x: 66, y: 42, w: 30, tail: "b", anchor: "b", tx: 40, voice: n },
+      ],
+    },
+    {
+      id: "p8",
+      title: "The verdict",
+      alt: "The real stone plaza. Mayor Kame on the left raises his giant brass key like a gavel. Kitsune in the middle closes her eyes and lowers her head, saying nothing. Usagi and Tsunagi on the right listen.",
+      lines: [
+        { who: "kame", en: "Kitsune, you told the truth, but not the whole truth.", ja: "キツネ、きみは 本当の ことを 言った。でも すべての 真実では ない。", x: 2, y: 34, w: 32, tail: "b", anchor: "b", tx: 85, voice: n },
+        { who: "kame", en: "Say all when it's all! Now bake ten new melon pans.", ja: "全部なら「全部」と 言いなさい！ さあ、新しい メロンパンを 10個 焼きなさい。", x: 38, y: 30, w: 36, tail: "n", anchor: "b", voice: n },
+      ],
+    },
+    {
+      id: "p9",
+      title: "Some more",
+      alt: "The real bakery. Kitsune in the middle, covered in real flour, proudly holds a real tray piled very high with fresh melon pans. Usagi on the left stares. Tsunagi on the right waves and laughs.",
+      lines: [
+        { who: "kitsune", en: "I baked some melon pans!", ja: "メロンパン、いくつか 焼いたよ！", x: 48, y: 16, w: 30, tail: "b", anchor: "b", tx: 25, voice: n },
+        { who: "usagi", en: "Some? How many?", ja: "いくつか？ 何個？", x: 2, y: 38, w: 24, tail: "b", anchor: "b", tx: 85, voice: n },
+        { who: "kitsune", en: "OK, OK: twenty! That's more than ten!", ja: "わかった、わかった：20個！ 10個より 多いよ！", x: 61, y: 47, w: 34, tail: "b", anchor: "b", tx: 4, voice: n },
+      ],
+    },
+    {
+      id: "p10",
+      title: "The best picnic",
+      alt: "A real grassy park on a sunny day with the twin peaks of Mt. Tsukuba in the distance. All seven clay friends sit on a real red-and-white checked picnic blanket around a real basket full of melon pans. Tsunagi on the left waves; Mayor Kame and Shiba sit on the right, smiling.",
+      lines: [
+        { who: "tsunagi", en: "Some is true when all is true. But say all when you mean all!", ja: "全部が 本当なら「いくつか」も 本当。でも 全部なら「全部」と 言おう！", x: 2, y: 48, w: 32, tail: "b", anchor: "b", tx: 25, voice: n },
+        { who: "kame", en: "And this picnic is the best!", ja: "そして この ピクニックは 最高じゃ！", x: 64, y: 52, w: 30, tail: "b", anchor: "b", tx: 45, voice: n },
+        { who: "caption", en: "Tip: some → most → all, good → better → the best. The lower word hints 'not the higher one'. Say all when it's all.", ja: "some → most → all、good → better → the best。下の ことばは「上では ない」と ほのめかす。全部なら all と 言おう。", x: 60, y: 24, w: 38, tail: "n", anchor: "b", voice: n },
+      ],
+    },
+  ],
+};
+
+export const CLAY_COMICS: ClayComic[] = [WHOSE_PARK, WISH_COULD, EMPTY_PLATE, CUP_OF_SEA, ONE_PLASTIC, KANTO_AREA, WHICH_LEFT, BRING_TAKE, FIVE_YEAR_OLD, TRUTH_TIME, SOME_OF_THEM];
 export const clayComic = (id: string) => CLAY_COMICS.find((c) => c.id === id);

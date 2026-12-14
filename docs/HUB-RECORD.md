@@ -2369,3 +2369,22 @@ Renjith: "It asks What time is it?, the sentence and the clock both show 6, ✔ 
 - New `mountain` (src/arcade/games/mountain.tsx): a summer funk-dub party song for hard NH5–6 words (mountain, vegetable, chocolate, strawberry, Wednesday, February, favorite, library, restaurant, world, girl). The idea is "clap the beats": katakana adds sounds (マ・ウ・ン・テ・ン = 5), English has fewer beats (MOUN-tn = 👏👏). Each word is stuttered first (veg, veg, vegetable!), then said whole.
 - 1 Party Song karaoke: a clap card per word (English beats as boxes, clap dots that light up in turn, the katakana crossed out with its sound count) and move prompts (⛰️ make a mountain, 🧗 climb, 👏 clap N, 😋 rub your tummy, 💃 twirl, 🐢 slow motion, 🚀 FAST!). 2 Word Gym: hear a word, 🐢 slow clap, a tip for the hard part (EN + JA). 3 Games: Clap Count (1–4 claps), Katakana Trap (English way vs katakana way), Speed Twister (30-second listen-and-tap race).
 - Song: scripts/colab/songs/mountain.json, take 1 (seed 7, L4, 14 Dec morning; the reference vibe was a breezy summer funk party, sound-alike style only) → public/mountain/song.mp3/json. Take 2 ended in a long mountain loop and take 3 mixed up the words. Take 1 sings a short first chorus, dub stutters "M-m-m-m-mountain!", the favorite line twice, "girl, girl, girl…", "la, la… mountain" after FAST!, and three "up, up, up" endings (no outro line); 36 pinned lines (AT_1). Whisper heard "February" as "fender" — check it by ear. Listed in the Song Hub only (IN_SONG_HUB).
+
+## Dec 14 2026 — 📖 Clay comic 11: "Some of Them" (Grade 8 · How can we make a good presentation?)
+- Scalar implicature for G8, picked by Renjith (#4 of six topics from his English Folder index: Semantic Perspective
+  and Logical Forms tabs). Words stand on ladders (some → most → all, good → better → the best, warm → hot); the lower
+  word hints "not the higher one", but that is a hint you can take back, not a promise (Grice 1975, cancel test).
+  Story: Kitsune eats all ten of Usagi's picnic melon pans and says "I ate some of them"; Mayor Kame holds court on
+  the steps of Tsukuba Center; Hoot's ladder of melon-pan stacks; Kitsune flatters Kame ("your speech was good!" →
+  "Only good? Not the best?!"); verdict "you told the truth, but not the whole truth"; Kitsune bakes twenty; picnic
+  under Mt. Tsukuba. Card: 3 pages, with a ladder table checked by the new LADDER rule.
+- First mixed look, as Renjith asked ("make the background, objects real… clay characters in Tsukuba"): the clay cast
+  as stop-motion puppets photographed in real places — a bakery (p1–p3, p9), Tsukuba Center's sunken stone plaza and
+  cascade (p4–p8), a park with Mt. Tsukuba (p10). Made by Claude in Flow (renbol2025, Nano Banana 2.1) from
+  docs/prompts/SOME-OF-THEM-FLOW.md; every Tsunagi panel had the nose and badge pictures as ingredients, and every
+  Tsunagi came out with the badge. Downloaded as one tar (one Save click).
+- Bubbles placed in one row per panel where possible, because three stacked bubbles crowd a phone; p2's "Only some?
+  Phew!" sits over Tsunagi with no tail, and Kitsune's "Yes, Your Honor..." in p8 was cut (her lowered head says it).
+  Checked at 390×760, 768×1024, 1024×768, 1440×900. Seen in passing (not this comic): on a 390 px phone the last panel's
+  Replay / Close row makes the frame wider than the screen in every comic.
+- The txrush heading / rails tests time out at 5 s on the slow build box with or without this change.

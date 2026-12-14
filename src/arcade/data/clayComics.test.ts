@@ -40,6 +40,9 @@ const COMPOUND = { before: "before the noun?", hyphen: "hyphens?" };
 /* "Who Ate the Cake?" camera table: "camera: now" is ○ exactly when the sentence has have / has (present perfect),
    "camera: then" exactly when it doesn't. A then row never has now / just / yet; a now row never has yesterday / ago /
    last / o'clock. */
+/* "Some of Them" ladder table: "people hear" is exactly "not " + the stronger word, and the example uses the word you
+   say (as a whole word). */
+const LADDER = { say: "you say", stronger: "a stronger word", hear: "people hear", example: "example" };
 /* "Who Ate the Cake?" time-words table: an A row's example uses the simple past (no have / has), a B row's example the
    present perfect (have / has), and every example uses one of its row's time words (… marks a slot, as in for …). */
 const TIMEWORD = { words: "time words", group: "group", example: "example" };
@@ -147,6 +150,19 @@ describe("📖 clay comics", () => {
               expect(BRING.test(r[0]!) !== TAKE.test(r[0]!), `${at}: one of bring / take`).toBe(true);
               expect(r[toward] === "○", `${at}: a bring sentence?`).toBe(BRING.test(r[0]!));
               expect(r[away] === "○", `${at}: a take sentence?`).toBe(TAKE.test(r[0]!));
+            }
+            continue;
+          }
+          if (col(LADDER.hear) > 0) {
+            const [say, strong, hear, ex] = [col(LADDER.say), col(LADDER.stronger), col(LADDER.hear), col(LADDER.example)];
+            expect(Math.min(say, strong, ex), `${pg.point}: needs the columns ${Object.values(LADDER).join(", ")}`).toBeGreaterThanOrEqual(0);
+            for (const h of t.head) expect(h.en.trim() && h.ja.trim()).toBeTruthy();
+            for (const r of t.rows) {
+              const at = `${pg.point} "${r[say]}"`;
+              expect(r.length, at).toBe(t.head.length);
+              expect(r[hear], at).toBe("not " + r[strong]);
+              expect(r[ex], `${at}: the example uses the word`).toMatch(new RegExp(`\\b${r[say]}\\b`, "i"));
+              expect(r[strong], at).not.toBe(r[say]);
             }
             continue;
           }
@@ -491,6 +507,42 @@ describe("📖 clay comics", () => {
       expect(cardEn).toContain(s);
     expect(pages.filter((pg) => pg.table?.rowHead).length).toBe(1);
     for (const t of [...pages.flatMap((pg) => pg.en), ...lines.map((l) => l.en)]) expect(t).not.toMatch(/[぀-ヿ一-鿿]/);
+    expect(c.panels.map((p) => p.id)).toEqual(["p1", "p2", "p3", "p4", "p5", "p6", "p7", "p8", "p9", "p10"]);
+  });
+
+  it("Some of Them: Grade 8, some hints not all, good hints not the best, and the court says say all when it's all", () => {
+    const c = clayComic("some-of-them")!;
+    expect(c.grade).toBe("g8");
+    expect(c.grammar).toContain("How can we make a good presentation?");
+    const lines = c.panels.flatMap((p) => p.lines);
+    const en = lines.map((l) => l.en).join(" ");
+    for (const s of [
+      "I ate some of them.",
+      "Only some? Phew!",
+      "the basket is empty!",
+      "you said some!",
+      "And some is true!",
+      "Some, most, all. It's a ladder, and all is at the top.",
+      "If you ate all ten, you also ate some.",
+      "But when you say some, we hear not all. That's a hint, not a promise.",
+      "Only good? Not the best?!",
+      "good, better, the best.",
+      "you told the truth, but not the whole truth.",
+      "Say all when it's all!",
+      "That's more than ten!",
+      "But say all when you mean all!",
+      "this picnic is the best!",
+    ])
+      expect(en).toContain(s);
+    const pages = [c.intro!, ...(c.intro!.more ?? [])];
+    const cardEn = pages.flatMap((pg) => pg.en).join(" ");
+    for (const s of ["some → most → all", "good → better → the best", "In fact, I ate all of them!", "Paul Grice", "In fact, I ate some of them. That sounds wrong.", "Most students walk to school. So some students don't."])
+      expect(cardEn).toContain(s);
+    expect(pages.filter((pg) => pg.table?.rowHead).length).toBe(1);
+    for (const pg of pages) expect(pg.ja.length, pg.point).toBe(pg.en.length);
+    for (const pg of pages) expect(pg.jaSay?.length, pg.point).toBe(pg.en.length);
+    for (const t of [...pages.flatMap((pg) => pg.en), ...lines.map((l) => l.en)]) expect(t).not.toMatch(/[぀-ヿ一-鿿]/);
+    expect(lines.some((l) => l.mute)).toBe(false);
     expect(c.panels.map((p) => p.id)).toEqual(["p1", "p2", "p3", "p4", "p5", "p6", "p7", "p8", "p9", "p10"]);
   });
 

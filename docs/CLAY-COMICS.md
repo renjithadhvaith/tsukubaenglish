@@ -17,6 +17,7 @@ Students find them through Home search ("clay comic", the title, or the grammar 
 | `bring-take` | Bring or Take? | bring / take: toward me or you, or away; bring toward the listener (G8 · What is important in a homestay?) | "“Bring” vs. “Take”" and "Malayalam: Actor-Based Direction" in the Verbs doc (Dec 2026) |
 | `five-year-old` | Five-Year-Old Shiba | compound modifiers: a five-year-old child / the child is five years old, a red car / the car is red, no hyphen after -ly (G9 · Help each other in a disaster?) — mixed look: clay cast in real photographed places | "Compound Modifiers vs. Adjectives" + "Compound Modifiers And Adjectival Compounds" in the Adjectives doc (Dec 2026) |
 | `truth-time` | Who Ate the Cake? | simple past vs present perfect: I ate it yesterday / I have eaten it, had eaten by three; speaking time, event time and viewpoint (Reichenbach S, E, R) as a camera (G9 · How do you choose your clothes?) | "Tense (Truth at a Time)" + "Reference Times" in the Semantic Perspective doc (Dec 2026) |
+| `some-of-them` | Some of Them | word ladders and what they hint (scalar implicature): some → most → all, good → better → the best; saying some usually means "not all" — a hint you can take back, not a promise (Grice 1975). Mixed look: clay cast in real photographed Tsukuba places (a bakery, Tsukuba Center plaza, a park with Mt. Tsukuba) (G8 · How can we make a good presentation?) | "Scalar implicature" in the Semantic Perspective / Logical Forms docs (Dec 2026) |
 
 ## The cast (keep every comic the same)
 
@@ -78,6 +79,9 @@ the image. Leave empty space at the top for speech bubbles.*
    - or a time-words table ("Who Ate the Cake?" page 4: time words | group | example | Japanese). An A row's example
      is the simple past (no have / has), a B row's the present perfect, and every example uses one of its row's time
      words; "…" marks a slot, as in for … (`TIMEWORD` in `clayComics.test.ts`).
+   - or a ladder table ("Some of Them": you say | a stronger word | people hear | example | Japanese). "people hear"
+     is exactly "not " + the stronger word, and the example uses the word you say as a whole word (`LADDER` in
+     `clayComics.test.ts`).
    - or a timeline slider (`timeline: TimeStop[]` on a card page, drawn by `components/tsunagiday/TimeSlider.tsx`,
      "Who Ate the Cake?" page 5): each stop is a time word drawn as a period against NOW (A ends before NOW, B ends at
      NOW, an open C crosses it, a closed C ends before it; `r` = the past moment of a past perfect), with its sentence,

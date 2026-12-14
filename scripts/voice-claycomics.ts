@@ -24,6 +24,14 @@ const addEn = (t: string) => {
 };
 /* how the Japanese voice should read letters, numbers and English words inside the Japanese lines */
 const READ: [RegExp, string][] = [
+  /* "Some of Them" (G8, Dec 2026): the ladder words, and the arrows read as a pause */
+  [/ ?→ ?/g, "、"],
+  [/\bthe best\b/g, "ザ ベスト"],
+  [/\bbetter\b/g, "ベター"],
+  [/\bgood\b/g, "グッド"],
+  [/\bsome\b/g, "サム"],
+  [/\bmost\b/g, "モースト"],
+  [/\ball\b/g, "オール"],
   /* "Who Ate the Cake?" (G9, Dec 2026). Whole sentences first, then the words. */
   [/I ate the cake yesterday/g, "アイ エイト ザ ケーキ イエスタデイ"],
   [/I have eaten the cake/g, "アイ ハブ イートゥン ザ ケーキ"],
