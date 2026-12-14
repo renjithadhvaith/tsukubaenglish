@@ -2417,3 +2417,5 @@ Renjith: "It asks What time is it?, the sentence and the clock both show 6, ✔ 
   climbers with red backpacks (no letters on them). Made by Claude in Flow from docs/prompts/ISLANDS-FLOW.md; p1 was the
   place ingredient for the rest, and every Tsunagi panel had the nose and badge pictures. All ten were kept as made.
   Bubbles checked at 390×760 and 1440×900; p3's two Hoot lines became one bubble so the phone view is not crowded.
+- Voices (14 Dec): 41 EN (claycomics-d9f57503.mp3) + 42 JA (claycomics-ja-de565c67.mp3: the 41 new lines and the
+  re-recorded "Some of Them" p10 tip). REDO_JA is empty again.
