@@ -2387,7 +2387,7 @@ export const SOME_OF_THEM: ClayComic = {
       lines: [
         { who: "tsunagi", en: "Some is true when all is true. But say all when you mean all!", ja: "全部が 本当なら「いくつか」も 本当。でも 全部なら「全部」と 言おう！", x: 2, y: 48, w: 32, tail: "b", anchor: "b", tx: 25, voice: n },
         { who: "kame", en: "And this picnic is the best!", ja: "そして この ピクニックは 最高じゃ！", x: 64, y: 52, w: 30, tail: "b", anchor: "b", tx: 45, voice: n },
-        { who: "caption", en: "Tip: some → most → all, good → better → the best. The lower word hints 'not the higher one'. Say all when it's all.", ja: "some → most → all、good → better → the best。下の ことばは「上では ない」と ほのめかす。全部なら all と 言おう。", x: 60, y: 24, w: 38, tail: "n", anchor: "b", voice: n },
+        { who: "caption", en: "Tip: some hints 'not all'. Say all when it's all!", ja: "ヒント：some は「全部では ない」と ほのめかす。全部なら all と 言おう！", x: 56, y: 24, w: 42, tail: "n", anchor: "b", voice: n },
       ],
     },
   ],

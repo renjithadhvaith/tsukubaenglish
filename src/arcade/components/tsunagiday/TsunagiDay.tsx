@@ -891,6 +891,25 @@ export const TDY_CSS = `
 @keyframes tdyFade{ from{ opacity:0; } } @keyframes tdyIn{ from{ opacity:0; } } @keyframes tdyPop{ from{ opacity:0; transform:translateY(6px) scale(.92); } }
 @keyframes tdySay{ 0%,100%{ transform:scale(1.045); } 50%{ transform:scale(1.075); } }
 @media (max-width:600px){ .tdy{ padding:.45rem; border-radius:18px; } .tdy-bub{ font-size:calc(.72rem * var(--tdy-k, 1)); padding:.35em .55em; } .tdy-dot{ width:12px; height:12px; } }
+/* 📱 Dec 14 2026: on the last panel ↻ Replay + Close sit where ▶ was, and on a 390px phone ◀ + ten dots + both
+   buttons were wider than the screen, so the whole reader (bubbles, panel, title row) slid off the right edge. The
+   dots may now shrink and wrap into two rows, and the end buttons get a tighter fit. */
+@media (max-width:600px){
+  .tdy-foot{ min-width:0; gap:.35rem; }
+  .tdy-dots{ flex:1 1 0; min-width:0; flex-wrap:wrap; justify-content:center; gap:.3rem; }
+  .tdy-end{ flex:none; gap:.3rem; }
+  /* last panel: two even rows of five instead of nine and a lonely one */
+  .tdy-foot:has(.tdy-end) .tdy-dots{ display:grid; grid-template-columns:repeat(5, 12px); gap:.3rem; flex:none; }
+  .tdy-end .u-btn{ padding:.2rem .55rem; font-size:.85rem; white-space:nowrap; }
+}
+/* the smallest phones (320–360px, iPhone SE 1st gen): the title row's five tool buttons were wider than the reader */
+@media (max-width:360px){
+  .tdy-head{ min-width:0; gap:.3rem; }
+  .tdy-head h2{ min-width:0; overflow-wrap:anywhere; }
+  .tdy-tools{ gap:.2rem; flex:none; }
+  .tdy-tools .u-btn{ min-width:38px; min-height:40px; padding:.15rem .35rem; font-size:1rem; }
+  .tdy-foot .u-btn{ min-width:40px; }
+}
 /* 📱 Dec 11 2026: a phone turned sideways. The page is only ~360–430px tall, so the title row and the ◀ ● ▶ row used
    to squeeze the panel down to ~350px wide while the bubbles kept their full size, and the top bubbles were cut off.
    Sideways, the buttons move into a slim column on the right, the panel gets the whole height, and the bubble text is

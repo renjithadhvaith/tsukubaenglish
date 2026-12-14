@@ -2391,3 +2391,13 @@ Renjith: "It asks What time is it?, the sentence and the clock both show 6, ✔ 
 - Voices (14 Dec): 41 EN (claycomics-3169276d.mp3, Kokoro af_heart, LINES_URL = raw claycomics.tsv) + 41 JA
   (claycomics-ja-1a45d4a8.mp3, Kokoro jf_alpha, an extra Colab cell doing what claycomics_ja.py does). That cell needed
   `python -m unidic download` first this time (fugashi found no MeCab dictionary).
+
+## Dec 14 2026 — 📱 Comic reader: last panel no longer wider than a phone
+- On the last panel ↻ Replay + Close replace ▶, and on a 390 px phone ◀ + ten dots + both buttons were wider than
+  the screen, so the whole reader slid off the right edge (every comic). Under 600 px the dots may now shrink and wrap,
+  on the last panel they make two even rows of five, and the end buttons are tighter. Under 360 px (iPhone SE size)
+  the title row's tool buttons are smaller too; it overflowed by 10 px. Measured with Playwright: the reader now ends
+  inside the screen at 320×640, 390×760, 844×390 and 1440×900.
+- "Some of Them" p10: the tip caption is shorter ("Tip: some hints 'not all'. Say all when it's all!") because on a
+  phone it covered Mayor Kame's bubble. Its Japanese is re-recorded through the new REDO_JA list in
+  scripts/voice-claycomics.ts (empty it once merged).

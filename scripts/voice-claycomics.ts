@@ -131,9 +131,13 @@ const READ: [RegExp, string][] = [
   [/(?<=[ァ-ヿ])-(?=[ァ-ヿ])/g, " "],
 ];
 const reading = (t: string) => READ.reduce((s, [a, b]) => s.replace(a, b), t);
+/* Japanese lines whose text changed after they were recorded: their position key is already in index.json, so they
+   would be skipped. Listed here they are made again (the newest pack wins in index.json). Empty this list once the
+   new recording is merged. */
+const REDO_JA = new Set<string>([jaKey("some-of-them", "p10", 2)]);
 const addJa = (key: string, t: string, say = reading(t)) => {
   const k = vkey(key);
-  if (seen.has(k) || have.has(k)) return;
+  if (seen.has(k) || (have.has(k) && !REDO_JA.has(key))) return;
   seen.add(k);
   ja.push([k, "claycomics-ja", t, say].join("\t"));
 };
