@@ -4,6 +4,7 @@
    Original ideas: Secret Attack & Janken Stealers & When/If Psychology Test (jiggswalsh), Gachapon, Typhoon/mystery box,
    Family Feud survey, Nanja Monja, Burger Time, "Late for school – If I were you". All new implementations. */
 import { CLAY, CLAY_MONSTERS, ClayImg, monsterUrl } from './clayart';
+import { unitLines } from '../data/unitActs';
 import { HowTo, IMG } from './howto';
 import { useEffect, useMemo, useRef, useState } from 'react';
 import type { GameCtx } from './types';
@@ -45,7 +46,8 @@ const BANK_Q: Record<number, string[]> = {
 function unitQuestions(ctx: GameCtx): string[] {
   const k = unitKey(); const ps = (KEY_PAIRS[k] || []).map(p => p[0].replace(/___\([^)]*\)/g, '___')).filter(q => /\?$/.test(q));
   const fromWords = picWords(ctx).slice(0, 6).map(i => ynQ(i).q);
-  return Array.from(new Set([...ps, ...fromWords, ...(BANK_Q[lvl(ctx)] || BANK_Q[0])])).slice(0, 12);
+  const own = Array.from(new Set([...unitLines('strike', []), ...ps, ...fromWords])); // the unit’s own questions; the grade bank only tops up a thin unit
+  return (own.length >= 4 ? own : Array.from(new Set([...own, ...(BANK_Q[lvl(ctx)] || BANK_Q[0])]))).slice(0, 12);
 }
 function Teams({ n, setN }: { n: number; setN: (x: number) => void }) { return <label className="u-sel">Teams <select value={n} onChange={e => setN(+e.target.value)}>{[2, 3, 4, 5, 6].map(x => <option key={x}>{x}</option>)}</select></label>; }
 
@@ -251,9 +253,9 @@ const PROBLEMS = ['I’m late for school!', 'My cat ate my homework!', 'I lost m
 const SECRETS = ['You have no money. 💸', 'You can’t run today (your leg hurts). 🦵', 'You have no phone. 📵', 'You are very, very sleepy. 😴', 'Your mom is very strict. 👩', 'You are scared of dogs. 🐕', 'You have only 5 minutes. ⏱️', 'You can’t speak (you have a sore throat), only write. ✍️'];
 export function AdviceHotline({ ctx }: { ctx: GameCtx }) {
   const L = lvl(ctx);
-  const [prob, setProb] = useState(() => rand(PROBLEMS)); const [sec, setSec] = useState(() => rand(SECRETS)); const [peek, setPeek] = useState(false); const [n, setN] = useState(4); const [pts, setPts] = useState<number[]>([0, 0, 0, 0, 0, 0]); const [noes, setNoes] = useState(0); const [guessed, setGuessed] = useState(false); const [calls, setCalls] = useState(0);
+  const probs = useMemo(() => unitLines('hotline', PROBLEMS), []); const [prob, setProb] = useState(() => rand(probs)); const [sec, setSec] = useState(() => rand(SECRETS)); const [peek, setPeek] = useState(false); const [n, setN] = useState(4); const [pts, setPts] = useState<number[]>([0, 0, 0, 0, 0, 0]); const [noes, setNoes] = useState(0); const [guessed, setGuessed] = useState(false); const [calls, setCalls] = useState(0);
   const frame = L <= 0 ? 'You can ___. / Let’s ___!' : L === 1 ? 'You can ___. / Why don’t you ___?' : L === 2 ? 'You should ___. / You have to ___.' : 'If I were you, I would ___.';
-  const newCall = () => { setProb(rand(PROBLEMS)); setSec(rand(SECRETS)); setPeek(false); setNoes(0); setGuessed(false); setCalls(c => c + 1); };
+  const newCall = () => { setProb(rand(probs)); setSec(rand(SECRETS)); setPeek(false); setNoes(0); setGuessed(false); setCalls(c => c + 1); };
   return (
     <div className="u-sent act-wrap">
       <Plan title="Advice Hotline" plan={{ goals: ['A “caller” has a problem AND a secret condition (e.g. “You have no money”). The class gives advice; the caller must refuse advice that breaks the secret and explain why.', 'Advisers listen to the refusals and work out the secret, so their next advice fits.'], tips: ['Only the caller peeks at the secret.', 'Caller: accept or refuse each idea: “Sorry, I can’t. I have no money.” / “Great idea! I will…”', 'The team whose advice the caller accepts gets a point; guessing the secret = bonus point.', L >= 3 ? 'Target: If I were you, I would…' : L === 2 ? 'Target: You should… / You have to…' : 'Target: You can… / Let’s…', 'Idea: ALTopedia “Late for school – If I were you, I would…”, with a secret condition added for the information gap.'], steps: [['Call', '30 s', 'Caller peeks at the secret, then says the problem.'], ['Advice', '3 min', 'Teams give advice with the frame. Caller accepts or refuses with a reason.'], ['Secret', '1 min', 'Teams guess the secret: “Do you have no money?”'], ['Thanks', '30 s', 'Caller: “Thanks! I will ___.”']] }} />
@@ -282,7 +284,7 @@ export function NameMonster({ ctx }: { ctx: GameCtx }) {
   const [k, setK] = useState(-1); const [names, setNames] = useState<Record<number, string>>({}); const [txt, setTxt] = useState(''); const [pile, setPile] = useState(0); const [n, setN] = useState(4); const [pts, setPts] = useState<number[]>([0, 0, 0, 0, 0, 0]);
   const cur = deck[k]; const known = cur && names[cur.id];
   const flip = () => { setK(x => x + 1); setPile(p => p + 1); setTxt(''); sfx.flip(); };
-  const frame = L <= 0 ? 'This is ___. It’s ___ and ___.' : L === 1 ? 'This is ___. ___ can ___, but ___ can’t ___.' : L === 2 ? 'This is ___. ___ is going to ___ tomorrow.' : 'This is ___, a monster who ___.';
+  const frame = unitLines('monster', [])[0] || (L <= 0 ? 'This is ___. It’s ___ and ___.' : L === 1 ? 'This is ___. ___ can ___, but ___ can’t ___.' : L === 2 ? 'This is ___. ___ is going to ___ tomorrow.' : 'This is ___, a monster who ___.');
   const done = k >= deck.length - 1;
   return (
     <div className="u-sent act-wrap">
@@ -365,7 +367,8 @@ export function ClassFeud({ ctx }: { ctx: GameCtx }) {
   const sets = useMemo(() => {
     const w = picWords(ctx); const byG: Record<string, Item[]> = {}; w.forEach(i => { (byG[i.group] = byG[i.group] || []).push(i); });
     const u = Object.entries(byG).filter(([g, v]) => v.length >= 4 && feudQ(g)).slice(0, 2).map(([g, v]) => [feudQ(g)!, shuffle(v).slice(0, 5).map(i => i.w)] as [string, string[]]);
-    return [...u, ...shuffle(FEUD_BANK)];
+    const uq = unitLines('feud', []).map(q0 => { const [q, ans] = q0.split(' | '); if (ans) return [q, ans.split(', ')] as [string, string[]]; const g = Object.entries(byG).find(([g]) => feudQ(g) && q.toLowerCase().includes(g.toLowerCase().replace(/s$/, ''))); return [q, g ? shuffle(g[1]).slice(0, 5).map(i => i.w) : ['…', '…', '…', '…', '…']] as [string, string[]]; }).filter(x => x[1][0] !== '…');
+    const mine = [...uq, ...u]; return mine.length ? mine : shuffle(FEUD_BANK); // this unit’s survey questions only
   }, [ctx]);
   const [si, setSi] = useState(0); const [cnt, setCnt] = useState<number[]>([]); const [phase, setPhase] = useState<'survey' | 'feud'>('survey'); const [open, setOpen] = useState<Record<number, boolean>>({}); const [strikes, setStrikes] = useState(0); const [team, setTeam] = useState(0); const [pts, setPts] = useState([0, 0]);
   const [Q, O] = sets[si % sets.length]; const ranked = O.map((o, i) => ({ o, i, c: cnt[i] || 0 })).sort((a, b) => b.c - a.c);

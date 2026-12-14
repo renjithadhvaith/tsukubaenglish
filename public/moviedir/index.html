@@ -87,6 +87,7 @@ button:focus-visible,input:focus-visible{outline:3px solid var(--gold);outline-o
 #sentence{display:flex;align-items:center;gap:8px;flex-wrap:wrap;padding:8px 12px;border-radius:18px;background:#fff8ec;color:var(--ink)}
 #sentence .q{width:100%;font-size:14px;color:#8a6a55}
 #sentence .q .ja{margin-left:6px}
+#sentence .q .spk{margin-left:8px;padding:2px 10px;border-radius:999px;background:#ffd27a;color:#3a2408;font-weight:700}
 #sentence .s{flex:1;min-width:0;font-size:clamp(18px,2.4vw,28px);font-weight:700;line-height:1.15}
 #sentence .s u{text-decoration:none;display:inline-block;min-width:3.4em;padding:0 8px;border-radius:10px;background:#ffe2a6;color:#7a3a10;border-bottom:3px dashed #c98a2a}
 #sentence .s u.empty{color:#c98a2a;background:#fff1d6}
@@ -152,6 +153,8 @@ button:focus-visible,input:focus-visible{outline:3px solid var(--gold);outline-o
 .award{min-height:56px;border-radius:16px;padding:6px 10px;background:#f1e6cf;font-weight:700;font-size:15px;box-shadow:0 4px 0 rgba(0,0,0,.3);text-align:left;display:flex;align-items:center;gap:8px}
 .award b{font-size:26px}
 .award.won{background:linear-gradient(#ffe28a,#f0b840)}
+#printPoster{display:none}
+@media print{@page{size:A4 portrait;margin:0}body.printing>*{display:none!important}body.printing #printPoster{display:block!important}#printPoster img{width:100%;height:auto;display:block}}
 #stills{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px}#stills figure{margin:0}#stills canvas{width:100%;aspect-ratio:16/9;border-radius:10px;display:block;box-shadow:0 0 0 3px #3b2c22}#stills figcaption{font-size:clamp(12px,1.4vw,16px);font-weight:600;margin-top:4px}
 .retell p{font-size:clamp(17px,2.2vw,24px);line-height:1.35;margin:4px 0;padding:6px 10px;border-radius:12px;background:#fff1d6}
 .retell p mark{background:none;color:#b6431f;font-weight:700}
@@ -305,6 +308,7 @@ button:focus-visible,input:focus-visible{outline:3px solid var(--gold);outline-o
       <button class="big alt" id="fVideo">💾 Save as a video</button>
       <button class="big alt" id="fMystery">🤫 Mystery premiere</button>
       <button class="big alt" id="fSend">📤 Send to the TV</button>
+      <button class="big alt" id="fPoster">🖼️ Movie poster</button>
       <button class="big" id="fNew">🎬 New movie</button>
     </div>
   </div>
@@ -317,6 +321,8 @@ button:focus-visible,input:focus-visible{outline:3px solid var(--gold);outline-o
 </section>
 
 <div id="mystery" class="hide" role="dialog" aria-label="Guess the line"><div class="mycard"><b>🤫 What’s the line?</b><span class="ja jah">何て 言うかな？ みんなで 言ってみよう！</span><small id="myQ"></small><small class="ja jah" id="myQja"></small><button class="big gold" id="myGo">🔊 Reveal!</button></div></div>
+<div id="posterm" class="ov hide" role="dialog" aria-modal="true"><div class="sheet" style="text-align:center;max-width:min(560px,94vw)"><h2>🖼️ Movie poster <span class="ja">ポスター（A4）</span></h2><img id="posterImg" alt="Movie poster" style="width:100%;max-height:62vh;object-fit:contain;border-radius:8px;box-shadow:0 4px 18px rgba(0,0,0,.35)"><div class="u-btns" style="display:flex;gap:10px;justify-content:center;margin-top:12px;flex-wrap:wrap"><button class="big" id="posterPrint">🖨️ Print</button><a class="big alt" id="posterDl" download="movie-poster.png" style="text-decoration:none;display:inline-flex;align-items:center">⬇️ Download</a><button class="big alt" id="posterOk">Close</button></div></div></div>
+<div id="printPoster" aria-hidden="true"><img id="printImg" alt=""></div>
 <div id="qrm" class="ov hide" role="dialog" aria-modal="true"><div class="sheet" style="text-align:center"><h2>📤 Send to the TV</h2><p>Show this to the TV camera. <span class="ja">テレビの カメラに 見せてね</span></p><canvas id="qrc" width="560" height="560" style="width:min(70vmin,420px);height:auto;image-rendering:pixelated;background:#fff;border-radius:12px;margin:10px auto;display:block"></canvas><p id="qrInfo" style="font-size:13px;color:#7b5f4c"></p><button class="big" id="qrOk">Done</button></div></div>
 <section id="ceremony" class="scr hide" style="background:radial-gradient(ellipse at 50% 30%,#5b2330,#120a0e 75%);color:#fff;align-items:center;justify-content:center;text-align:center;gap:10px;padding:16px">
   <h2 style="font-size:clamp(30px,5vw,56px);color:#ffe7a8;text-shadow:0 3px 0 #a3451f">🏆 And the winner is…</h2>
@@ -339,6 +345,7 @@ button:focus-visible,input:focus-visible{outline:3px solid var(--gold);outline-o
     <label class="h">Voice (the model line) <span class="ja">お手本の声</span></label><div class="opts" id="oVoice"></div>
     <label class="h">Record our voices <span class="ja">児童の声を録音</span></label><div class="opts" id="oMic"></div>
     <label class="h">Music <span class="ja">音楽</span></label><div class="opts" id="oMusic"></div>
+    <label class="h">👏 ALT reacts at the end <span class="ja">さいごに ALTが はくしゅ</span></label><div class="opts" id="oAlt"></div>
     <label class="h">Japanese help <span class="ja">日本語のヒント</span></label><div class="opts" id="oJa"></div>
     <label class="h">Scene length <span class="ja">シーンの長さ</span></label><div class="opts" id="oLen"></div>
     <div style="margin-top:16px;text-align:right"><button class="big" id="setOk">Done</button></div>
@@ -357,7 +364,7 @@ button:focus-visible,input:focus-visible{outline:3px solid var(--gold);outline-o
 const $ = id => document.getElementById(id);
 const { EVENTS, PLACES, FOODS, PROPS, FEELS, CAST, OUTFITS, ate } = window.MD;
 const store = { get(k, d) { try { const v = localStorage.getItem('moviedir.' + k); return v == null ? d : JSON.parse(v); } catch (e) { return d; } }, set(k, v) { try { localStorage.setItem('moviedir.' + k, JSON.stringify(v)); } catch (e) {} } };
-const cfg = { voice: store.get('voice', 'on'), mic: store.get('mic', 'on'), music: store.get('music', 'on'), ja: store.get('ja', 'on'), len: store.get('len', 'normal') };
+const cfg = { voice: store.get('voice', 'on'), mic: store.get('mic', 'on'), music: store.get('music', 'on'), ja: store.get('ja', 'on'), len: store.get('len', 'normal'), alt: store.get('alt', 'on') };
 document.body.classList.toggle('jaon', cfg.ja === 'on');
 const W = 1280, H = 720, HORIZON = 400, FLOOR = 628, BAR = 84; /* the premiere shows the picture between two black bars, so feet stay above FLOOR */
 const sleep = ms => new Promise(r => setTimeout(r, ms));
@@ -381,6 +388,7 @@ const sfx = {
   plop() { if (!audio()) return; const t = AC.currentTime; tone(520, t, 0.16, 'sine', 0.22, 160); noise(t, 0.08, 0.13, 600, 2); },
   squish() { if (!audio()) return; const t = AC.currentTime; noise(t, 0.14, 0.16, 380, 1.5); tone(140, t, 0.12, 'sine', 0.1, 90); },
   pick() { if (!audio()) return; const t = AC.currentTime; tone(700, t, 0.08, 'triangle', 0.12, 900); },
+  handclaps(n = 6) { if (!audio()) return; const t = AC.currentTime; for (let k = 0; k < n; k++) noise(t + k * 0.24 + Math.random() * 0.03, 0.06, 0.32, 1800 + Math.random() * 900, 0.9); },
   clap() { if (!audio()) return; const t = AC.currentTime; noise(t, 0.09, 0.5, 2400, 0.7); tone(160, t, 0.08, 'triangle', 0.25, 90); },
   beep() { if (!audio()) return; tone(1000, AC.currentTime, 0.18, 'sine', 0.12); },
   whoosh() { if (!audio()) return; const t = AC.currentTime; noise(t, 0.45, 0.12, 900, 0.6); },
@@ -511,6 +519,8 @@ function frameHTML(i) {
   return 'It was ' + u(sc.feel) + '.';
 }
 function star() { return movie.cast[0]; }
+/* 🎤 one line each (15 Dec 2026): with 2–3 kids, scene i is said by kid i (then the first kid again) */
+const spkOf = (m, i) => (m && m.cast && m.cast.length > 1 ? i % m.cast.length : 0);
 /* 🧍 poses: id, size vs standing (same head size), lift off the ground (jumping), emoji, name, Japanese */
 const POSES = [['stand', 1, 0, '🧍', 'Stand', '立つ'], ['sit', 0.95, 0, '🪑', 'Sit & eat', 'すわって 食べる'], ['cheer', 0.9, 0.07, '🙌', 'Cheer', 'ばんざい'], ['lie', 0.47, 0, '🛌', 'Lie down', 'ねころぶ']];
 const poseOf = id => POSES.find(p => p[0] === (id || 'stand')) || POSES[0];
@@ -559,6 +569,8 @@ function layout(sc) {
   }
 }
 const ROOM_S = { classroom: 0.72 };
+/* where the ALT stands in the classroom photo (feet x, y and height, in stage pixels) — his clay poses are drawn over him */
+const ALT_AT = { x: 290, y: 500, h: 286 };
 /* photo cut-outs that stand in front of the cast (the class at their desks); y = anyone standing nearer than this is in front of them */
 const FRONT = { classroom: { src: 'art/bg/classroom_front.webp', y: 600 } };
 function itemBox(it) {
@@ -591,16 +603,16 @@ function drawScene(cx, m, i, t, opts = {}) {
   const tf = cx.getTransform();
   cx.save();
   // 🎥 camera
-  const camT = opts.cam != null ? camAt(sc, opts.cam, m, opts.close) : null;
+  const camT = opts.cam != null ? camAt(sc, opts.cam, m, opts.close, opts.spk) : null;
   const applyCam = c => { if (camT) { c.translate(W / 2, H / 2); c.scale(camT.s, camT.s); c.translate(-camT.x, -camT.y); } };
   applyCam(cx);
   const b = sc.bg && img(bgSrc(sc.bg));
   if (b && b.ok) cx.drawImage(b.im, 0, 0, W, H);
   else { const g = cx.createLinearGradient(0, 0, 0, H); g.addColorStop(0, '#3a2d40'); g.addColorStop(1, '#1d1620'); cx.fillStyle = g; cx.fillRect(0, 0, W, H); }
-  if (sc.bg === 'classroom') chalkBoard(cx, m);
+  if (sc.bg === 'classroom') { chalkBoard(cx, m); drawAlt(cx, 'fold', t); }
   for (const it of sc.items) it._ps = ROOM_S[sc.bg] || 1; // rooms are smaller than outdoor photos
   const boil = opts.play ? Math.floor(t * 12) : 0; // stop-motion: things move on 12 fps "twos"
-  const tt = opts.play ? boil / 12 : t;
+  const tt = t; // smooth (15 Dec 2026: the 12 fps stop-motion steps read as a jerky wiggle)
   const items = sc.items.map((it, n) => ({ it, n, z: zOf(sc, it) })).sort((a, b) => a.z - b.z);
   // shadows go on the photo first (contact shadows)
   for (const { it } of items) { const bx = itemBox(it);
@@ -619,16 +631,16 @@ function drawScene(cx, m, i, t, opts = {}) {
     if (it.t === 'cast') {
       const act = sc.act || 'wave', moving = !it.p || it.p === 'stand' || it.p === 'cheer';
       if (opts.play) {
-        if (moving && act === 'jump') { const p = Math.abs(Math.sin(tt * 3.4 + ph)); dy += -p * 70 * bx.s; const land = 1 - p; sy = 1 - Math.max(0, land - .82) * .6; sx = 2 - sy; }
-        else if (moving && act === 'dance') { rot = Math.sin(tt * 4.2 + ph) * 0.09; dy += -Math.abs(Math.sin(tt * 8.4 + ph)) * 10 * bx.s; }
-        else if (moving && act === 'wave') { dy += -Math.abs(Math.sin(tt * 5 + ph)) * 14 * bx.s; sy = 1 + Math.sin(tt * 10 + ph) * 0.012; }
-        else if (it.p === 'sit') { rot = Math.sin(tt * 2.6 + ph) * 0.02; sy = 1 + Math.sin(tt * 5.2 + ph) * 0.01; }
-        else { sy = 1 + Math.sin(tt * 2.2 + ph) * 0.012; }
-        rot += ((boil * 7 + n * 13) % 5 - 2) * 0.0025; // the "boil" of hand-moved clay
+        if (moving && act === 'jump') { const p = Math.abs(Math.sin(tt * 3.4 + ph)); dy += -p * 42 * bx.s; const land = 1 - p; sy = 1 - Math.max(0, land - .82) * .3; sx = 2 - sy; }
+        else if (moving && act === 'dance') { rot = Math.sin(tt * 3.2 + ph) * 0.03; dy += -Math.abs(Math.sin(tt * 6.4 + ph)) * 6 * bx.s; }
+        else if (moving && act === 'wave') { dy += -Math.abs(Math.sin(tt * 3.4 + ph)) * 5 * bx.s; sy = 1 + Math.sin(tt * 6.8 + ph) * 0.004; }
+        else if (it.p === 'sit') { rot = 0; sy = 1 + Math.sin(tt * 2.6 + ph) * 0.004; /* a calm breath, no rocking */ }
+        else { sy = 1 + Math.sin(tt * 2.2 + ph) * 0.004; }
+        // (15 Dec 2026: no frame-to-frame tilt — Renjith found the clay "boil" wiggle unpleasant)
       }
-      if (opts.talk && it.k === 0) { dy -= opts.talk * 9 * bx.s; sy *= 1 + opts.talk * 0.035; rot += Math.sin(t * 17) * opts.talk * 0.02; } // the star moves with the voice
+      if (opts.talk && it.k === (opts.spk || 0)) { dy -= opts.talk * 3 * bx.s; sy *= 1 + opts.talk * 0.012; } // the star moves with the voice
       if (opts.hop != null) { const h = clamp((opts.hop - n * 0.12) / 0.55, 0, 1); dy += -(1 - easeOutBack(h)) * 240; if (h < 1) { sy *= 0.9 + h * 0.1; } }
-    } else if (opts.play && it.t !== 'set' && !it.on) { dy = -Math.abs(Math.sin(tt * 3 + ph)) * 4 * bx.s; }
+    } else if (opts.play && it.t !== 'set' && !it.on) { dy = -Math.abs(Math.sin(tt * 2 + ph)) * 1.5 * bx.s; }
     if (it._pop) { const k = clamp((performance.now() - it._pop) / 380, 0, 1); if (k < 1) { const e = Math.sin(k * Math.PI); sy *= 1 - e * 0.18; sx *= 1 + e * 0.14; } else it._pop = 0; }
     const o = it.t === 'cast' ? img(castSrc(movie_c(it).c, movie_c(it).h, it.o ?? movie_c(it).o, it.p)) : it.t === 'set' ? img(setSrc(it.id)) : img(stickSrc(it.id));
     if (!o.ok) continue;
@@ -642,6 +654,13 @@ function drawScene(cx, m, i, t, opts = {}) {
   cx.save(); cx.setTransform(1, 0, 0, 1, 0, 0); cx.drawImage(L, 0, 0); cx.restore();
   if (opts.sel != null && opts.sel >= 0) { const it = sc.items[opts.sel]; if (it) { const bx = itemBox(it); cx.save(); cx.setLineDash([10, 8]); cx.lineWidth = 4; cx.strokeStyle = '#ffd27a'; cx.strokeRect(bx.x - 6, bx.y - 6 - (bx.lift || 0), bx.w + 12, bx.h + 12); cx.restore(); } }
   cx.restore();
+}
+/* 🧑‍🏫 the ALT (clay Renjith) standing in the classroom's front-left corner, listening; the seated class is in front of him */
+function drawAlt(cx, pose, t, bob = 0) {
+  const a = img('art/alt/alt_' + pose + '.webp'); if (!a.ok) return; const h = ALT_AT.h, w = h * a.im.width / a.im.height;
+  const br = pose === 'fold' ? Math.sin(t * 1.6) * 0.004 : 0; // a calm breath
+  cx.drawImage(a.im, ALT_AT.x - w / 2, ALT_AT.y - h * (1 + br) - bob, w, h * (1 + br));
+  const fr = img(FRONT.classroom.src); if (fr.ok) cx.drawImage(fr.im, 0, 0, W, H);
 }
 /* ✏️ the classroom board: unit, title, today's date and the director, in chalk */
 function chalkBoard(cx, m) {
@@ -662,8 +681,8 @@ function chalkBoard(cx, m) {
   cx.drawImage(chalkBoard.c, x0, y0, bw, bh);
 }
 /* camera at progress p (0..1) for a scene */
-function camAt(sc, p, m, close) {
-  layout(sc); const st = sc.items.find(it => it.t === 'cast' && it.k === 0) || sc.items.find(it => it.t === 'cast') || { x: 640, y: 612 }; const e = ease(p);
+function camAt(sc, p, m, close, spk) {
+  layout(sc); const st = sc.items.find(it => it.t === 'cast' && it.k === (spk || 0)) || sc.items.find(it => it.t === 'cast' && it.k === 0) || sc.items.find(it => it.t === 'cast') || { x: 640, y: 612 }; const e = ease(p);
   let s = 1, x = W / 2, y = H / 2;
   if (close) { const bx = st.t ? itemBox(st) : { y: 300, h: 300, lift: 0 }; s = 1.85; x = st.x; y = bx.y - (bx.lift || 0) + bx.h * (st.p === 'lie' ? 0.35 : 0.3) + Math.sin(p * 3) * 4; } // 🎬 close-up while the star talks
   else if (sc.cam === 'zoom') { s = 1 + 0.5 * e; x = st.x; y = st.y - 230 * persp(st.y); }
@@ -785,7 +804,9 @@ function renderStudio() {
   const sc = movie.scenes[cur], q = SCENE_Q[cur];
   if (cur === 2 && sc.bg && !sc.auto && !sc.items.some(x => x.t === 'set')) { sc.auto = 1; arrange(sc, EAT_AT[sc.bg] || 'table'); } // 🍽️ scene 3 starts at the table
   $('stTitle').innerHTML = '🎬 Scene ' + (cur + 1) + ' of 4 <span class="ja jah">シーン' + (cur + 1) + '：' + q[3] + '</span>';
-  $('sq').innerHTML = '❓ ' + q[0] + '<span class="ja jah">' + q[1] + '</span>';
+  const sp = movie.cast.length > 1 ? movie.cast[spkOf(movie, cur)] : null;
+  $('sq').innerHTML = '❓ ' + q[0] + '<span class="ja jah">' + q[1] + '</span>' + (sp ? ' <b class="spk">🎤 ' + esc(sp.name || 'Friend') + '’s line <span class="ja jah">' + esc(sp.name || 'Friend') + 'のセリフ</span></b>' : '');
+  $('sRec').setAttribute('aria-label', sp ? 'Record ' + (sp.name || 'Friend') + '’s line' : 'Record your voice');
   $('ss').innerHTML = frameHTML(cur);
   $('sRec').classList.toggle('hide', cfg.mic !== 'on');
   $('sMine').classList.toggle('hide', !recs[cur]);
@@ -1023,11 +1044,13 @@ async function sceneVoices(m, rr) {
   return out;
 }
 async function premiere(m, sample, record, theater, opt = {}) {
+  ['fold', 'clap', 'thumb'].forEach(p => img('art/alt/alt_' + p + '.webp')); img(FRONT.classroom.src);
   audio(); stopVoice(); show('cinema'); fitCin(); sfx.projector(true); $('mystery').classList.add('hide');
   const voices = opt.live ? [null, null, null, null] : await sceneVoices(m, sample || opt.festival ? null : recs);
   const LEN = cfg.len === 'long' ? 1.6 : cfg.len === 'short' ? 0.6 : 1.1;
   const seg = [{ k: 'leader', d: 3.2 }, { k: 'title', d: 3.6 }];
   for (let i = 0; i < 4; i++) { const v = voices[i]; seg.push({ k: 'scene', i, d: Math.max(4.4, (v ? v.dur : 2.6) + 2.4) + LEN + (opt.live ? 1.6 : 0), v }); }
+  if (cfg.alt !== 'off') seg.push({ k: 'alt', d: 4.6 }); // 👏 the ALT in the classroom corner reacts (15 Dec 2026)
   seg.push({ k: 'end', d: 3 }, { k: 'credits', d: 7.5 });
   let T = 0; for (const s of seg) { s.t0 = T; T += s.d; }
   film = { m, seg, T, t: 0, start: 0, fired: new Set(), fx: m.scenes.map(sc => fxOf(sc) ? particles(fxOf(sc)) : null), done: false, sample, theater, rec: null, opt, shown: new Set() };
@@ -1073,7 +1096,7 @@ function filmFrame(now) {
     if (lt > VT && f.opt.mystery && !f.shown.has(i)) { if (f.hold == null) { f.hold = t; askMystery(i); } }
     else if (lt > VT) once('v' + i, () => { if (s.v) { duck(true); playBuf(s.v.buf, s.v.start, s.v.dur); } });
     const talking = lt > VT && lt < VT + vd && f.hold == null, close = talking && sc.close !== false && !!sc.items.some(x => x.t === 'cast');
-    drawScene(cc, m, i, lt, { play: true, cam: close ? (lt - VT) / vd : p, hop: lt, close, talk: talking ? voiceLevel() : 0 });
+    drawScene(cc, m, i, lt, { play: true, cam: close ? (lt - VT) / vd : p, hop: lt, close, talk: talking ? voiceLevel() : 0, spk: spkOf(m, i) });
     const fx = f.fx[i]; if (fx && lt > 0.6) { fx.step(dt); fx.draw(cc); }
     // a soft fade between scenes
     const fin = clamp(lt / 0.45, 0, 1), fout = clamp((s.d - lt) / 0.45, 0, 1); cc.fillStyle = 'rgba(0,0,0,' + (1 - Math.min(fin, fout)) + ')'; cc.fillRect(0, 0, W, H);
@@ -1081,6 +1104,17 @@ function filmFrame(now) {
     const line = lineOf(i, m); if (!f.opt.mystery || f.shown.has(i)) subtitle(cc, line, clamp((lt - VT) / Math.max(0.6, vd - 0.15), 0, 1));
     else { cc.save(); cc.font = '700 38px Fredoka, sans-serif'; cc.textAlign = 'center'; cc.textBaseline = 'middle'; cc.fillStyle = '#ffd56b'; cc.fillText('🤫 ? ? ? ? ? ?', W / 2, H - BAR / 2); cc.restore(); }
     cc.fillStyle = 'rgba(255,231,168,.85)'; cc.font = '600 22px Fredoka, sans-serif'; cc.textAlign = 'left'; cc.textBaseline = 'middle'; cc.fillText('SCENE ' + (i + 1), 24, BAR * 0.35);
+  } else if (s.k === 'alt') {
+    // the classroom, the camera moves in on the ALT standing in the corner: he claps, then a thumbs up
+    once('alt', () => { sfx.handclaps(7); clipOf('Great job, everyone!').then(c => c && setTimeout(() => playBuf(c.buf, c.start, c.dur), 700)); });
+    once('alt2', () => {}); if (lt > 2.4) once('alt3', () => sfx.sparkle());
+    const z = 1 + 0.9 * ease(clamp(lt / 1.6, 0, 1)), cx0 = ALT_AT.x, cy0 = ALT_AT.y - ALT_AT.h * 0.55;
+    cc.save(); cc.translate(W / 2, H / 2); cc.scale(z, z); cc.translate(-(W / 2 + (cx0 - W / 2) * Math.min(1, (z - 1) / 0.9)), -(H / 2 + (cy0 - H / 2) * Math.min(1, (z - 1) / 0.9)));
+    const b = img(bgSrc('classroom')); if (b.ok) cc.drawImage(b.im, 0, 0, W, H);
+    chalkBoard(cc, m); const pose = lt < 2.4 ? 'clap' : 'thumb'; drawAlt(cc, pose, lt, pose === 'clap' ? Math.abs(Math.sin(lt * 8.6)) * 2 : 0);
+    cc.restore();
+    const fin = clamp(lt / 0.4, 0, 1), fout = clamp((s.d - lt) / 0.4, 0, 1); cc.fillStyle = 'rgba(0,0,0,' + (1 - Math.min(fin, fout)) + ')'; cc.fillRect(0, 0, W, H);
+    filmLook(cc, t); subtitle(cc, 'Great job, everyone!', clamp((lt - 0.7) / 1.2, 0, 1));
   } else if (s.k === 'end') {
     once('end', () => { sfx.tada(); speak('The End.'); });
     cc.save(); cc.filter = 'blur(8px) brightness(.4)'; drawScene(cc, m, 3, 99, { play: true, cam: 1 }); cc.restore();
@@ -1186,7 +1220,7 @@ $('btnSet').onclick = $('stSet').onclick = () => { renderSet(); $('set').classLi
 $('setOk').onclick = () => { $('set').classList.add('hide'); if (!$('studio').classList.contains('hide')) renderStudio(); };
 function renderSet() {
   const opt = (box, key, list) => { const B = $(box); B.innerHTML = ''; list.forEach(([v, lbl]) => { const b = document.createElement('button'); b.className = 'o'; b.textContent = lbl; b.setAttribute('aria-pressed', cfg[key] === v); b.onclick = () => { cfg[key] = v; store.set(key, v); if (key === 'ja') document.body.classList.toggle('jaon', v === 'on'); if (key === 'music' && v !== 'on') music(false); renderSet(); }; B.appendChild(b); }); };
-  opt('oVoice', 'voice', [['on', '🔊 On'], ['off', '🔇 Off']]); opt('oMic', 'mic', [['on', '🎙️ Yes'], ['off', 'No (model voice only)']]); opt('oMusic', 'music', [['on', '🎵 On'], ['off', 'Off']]); opt('oJa', 'ja', [['on', '日本語 On'], ['off', 'Off']]); opt('oLen', 'len', [['short', 'Short'], ['normal', 'Normal'], ['long', 'Long']]);
+  opt('oVoice', 'voice', [['on', '🔊 On'], ['off', '🔇 Off']]); opt('oMic', 'mic', [['on', '🎙️ Yes'], ['off', 'No (model voice only)']]); opt('oMusic', 'music', [['on', '🎵 On'], ['off', 'Off']]); opt('oAlt', 'alt', [['on', '👏 Yes'], ['off', 'No']]); opt('oJa', 'ja', [['on', '日本語 On'], ['off', 'Off']]); opt('oLen', 'len', [['short', 'Short'], ['normal', 'Normal'], ['long', 'Long']]);
 }
 
 /* ---------- 🎒 load everything first (pictures + Kokoro clips), then open the doors ---------- */
@@ -1225,6 +1259,31 @@ function showQR(m) {
   $('qrInfo').textContent = (m.director || 'Movie') + ' · ' + lineOf(0, m); $('qrm').classList.remove('hide'); sfx.sparkle();
 }
 $('qrOk').onclick = () => $('qrm').classList.add('hide');
+
+/* 🖼️ an A4 movie poster for the classroom wall: title, a big still, the cast, the review line and the TV QR code */
+function qrOn(x, txt, X, Y, size) { let q; try { q = qrcode(0, 'L'); q.addData(txt); q.make(); } catch (e) { return false; } const n = q.getModuleCount(), cell = size / (n + 4); x.fillStyle = '#fff'; x.fillRect(X, Y, size, size); x.fillStyle = '#111'; for (let r = 0; r < n; r++) for (let k = 0; k < n; k++) if (q.isDark(r, k)) x.fillRect(X + (k + 2) * cell, Y + (r + 2) * cell, cell + 0.5, cell + 0.5); return true; }
+function makePoster(m) {
+  const P = document.createElement('canvas'); P.width = 1240; P.height = 1754; const x = P.getContext('2d');
+  const g = x.createLinearGradient(0, 0, 0, P.height); g.addColorStop(0, '#1c1322'); g.addColorStop(0.55, '#2b1d2f'); g.addColorStop(1, '#120c16'); x.fillStyle = g; x.fillRect(0, 0, P.width, P.height);
+  const shot = (i, X, Y, w) => { const c = document.createElement('canvas'); c.width = W; c.height = H; drawScene(c.getContext('2d'), m, i, 1.2, {}); x.save(); x.beginPath(); x.roundRect(X, Y, w, w * 9 / 16, 18); x.clip(); x.drawImage(c, 0, BAR, W, H - 2 * BAR, X, Y, w, w * 9 / 16); x.restore(); x.strokeStyle = '#ffd27a'; x.lineWidth = 6; x.beginPath(); x.roundRect(X, Y, w, w * 9 / 16, 18); x.stroke(); };
+  const T = (t, y, size, col = '#fff6e6', w = 800) => { let fs = size; x.font = w + ' ' + fs + 'px Fredoka, sans-serif'; while (x.measureText(t).width > P.width - 140 && fs > 18) { fs -= 2; x.font = w + ' ' + fs + 'px Fredoka, sans-serif'; } x.fillStyle = col; x.textAlign = 'center'; x.textBaseline = 'middle'; x.fillText(t, P.width / 2, y); };
+  T('A TSUKUBA CLASS FILM · UNIT 7', 90, 34, '#ffd27a', 600);
+  T(String(m.title || 'My Best Memory'), 175, 104);
+  T(lineOf(0, m) || '', 262, 46, '#ffe9c2', 600);
+  const best = m.scenes[1] && m.scenes[1].bg ? 1 : 0; shot(best, 90, 320, 1060);
+  const small = [0, 2, 3].filter(i => i !== best && m.scenes[i] && m.scenes[i].bg).slice(0, 3); small.forEach((i, k) => shot(i, 90 + k * 360, 960, 340));
+  T('“' + [1, 2, 3].map(i => lineOf(i, m)).filter(Boolean).join(' ') + '”', 1205, 36, '#fff6e6', 500);
+  const cast = m.cast.map(c => c.name).filter(Boolean).join(' · ');
+  T('STARRING ' + (cast || 'our class').toUpperCase(), 1300, 40, '#ffd27a', 700);
+  T('A film by ' + (m.director || '…'), 1370, 44);
+  x.fillStyle = '#ffd27a'; x.font = '600 30px Fredoka, sans-serif'; x.textAlign = 'left'; x.fillText('★★★★★  “Great job!” — your ALT', 90, 1480);
+  x.fillStyle = '#d9c7b0'; x.font = '500 26px Fredoka, sans-serif'; x.fillText(new Date().toLocaleDateString() + ' · Renjith’s Learning Hub', 90, 1530);
+  if (qrOn(x, packMovie(m), P.width - 90 - 230, 1430, 230)) { x.fillStyle = '#ffd27a'; x.font = '600 24px Fredoka, sans-serif'; x.textAlign = 'center'; x.fillText('📺 Scan to watch', P.width - 90 - 115, 1690); }
+  return P;
+}
+$('fPoster').onclick = () => { audio(); sfx.sparkle(); const url = makePoster(film.m).toDataURL('image/png'); $('posterImg').src = url; $('printImg').src = url; $('posterDl').href = url; $('posterDl').download = 'movie-poster-' + (film.m.director || 'class').replace(/[^A-Za-z0-9]+/g, '-') + '.png'; $('posterm').classList.remove('hide'); };
+$('posterOk').onclick = () => $('posterm').classList.add('hide');
+$('posterPrint').onclick = () => { document.body.classList.add('printing'); setTimeout(() => { window.print(); setTimeout(() => document.body.classList.remove('printing'), 500); }, 100); };
 $('fSend').onclick = () => showQR(film.m);
 $('fMystery').onclick = () => premiere(film.m, film.sample, false, film.theater, { mystery: true });
 $('myGo').onclick = () => revealMystery();

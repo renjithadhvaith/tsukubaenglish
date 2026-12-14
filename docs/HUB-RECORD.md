@@ -2516,3 +2516,20 @@ Renjith: "It asks What time is it?, the sentence and the clock both show 6, ✔ 
   (`bgAuto`); a photo picked by hand in scene 3 or 4 stays.
 - **Food sentence:** each food once, up to three, in menu order — "We ate ramen, sushi, and takoyaki." Every
   one/two/three-food sentence now has its own Kokoro clip (no more tablet TTS fallback); credits list foods once.
+
+## Dec 15 2026 (later) — 🎯 Activities: only each unit's own; 🎬 Movie Director 2.2
+- **Activities per unit** (`src/arcade/data/unitActs.ts`, test `unitacts.test.ts`). Renjith found many irrelevant
+  activities in every unit (the tab filtered by grade only: 1,756 activity cards across 63 units). Now every unit lists
+  only the activities for ITS key sentences, best first (first three ⭐): 193 in all, 0–5 per unit. Alphabet units show
+  "This unit's practice is in the Games tab". The teacher "Show all" button is gone for listed units. Shared activities
+  whose examples were per grade now take the unit's own (`UNIT_LINES`: Say It Like, Zoom Detective, Spyfall, Haunted
+  House, Alibi, Advice Hotline, Class Feud with answer cards, Name the Monster frames; `UNIT_TWIN` for Find Your Twin);
+  Secret Strike / Janken Steal use only the unit's own questions when it has 4+. A unit not in the list falls back to
+  the old grade fit. Escape Room moved to 中3 U5 (relative clauses), its clue grammar.
+- **Movie Director 2.2:** calmer clay — no stop-motion tilt, smaller bounces, smooth (not 12 fps) motion; 🎤 one line
+  each — with 2–3 kids, scene i is said (and recorded, and close-upped) by kid i (`spkOf`); 👏 the clay ALT
+  (`art/alt/alt_fold|clap|thumb.webp`, Flow from Renjith's photo, second Google account after the first hit its limit)
+  stands in the classroom corner in scene 1 and, after the last scene, the camera moves in: he claps, "Great job,
+  everyone!", thumbs up (⚙️ can turn it off); 🖼️ Movie poster — an A4 PNG with the title, a big still, three small
+  scenes, cast, director, the ALT's review and the TV QR code; Print or Download. The classroom photo no longer has
+  the ALT baked in (he is a sprite, drawn behind the seated class).

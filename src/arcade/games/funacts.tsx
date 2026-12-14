@@ -3,6 +3,7 @@
    Alibi, Find Your Twin, Desert Island, Escape Room, Fortunately/Unfortunately.
    All pass the brief's test (real purpose, information gap, genuine construction) and run on ONE shared screen. */
 import { lazy, Suspense, useEffect, useMemo, useRef, useState } from 'react';
+import { unitLines, hashUnit, UNIT_TWIN } from '../data/unitActs';
 const Escape3D = lazy(() => import('./escape3d')); /* 🔐🧊 the 3D room loads only when shown (Dec 2026) */
 const has3D = () => { try { const c = document.createElement('canvas'); return !!(c.getContext('webgl2') || c.getContext('webgl')); } catch { return false; } };
 import type { GameCtx } from './types';
@@ -48,7 +49,7 @@ const QBANK: Record<number, string[]> = {
   3: ['Where have you been since 4:00?', 'What were you doing when it started to rain?', 'Who was the person who talked to you?', 'What did you eat, and who paid?', 'Have you ever been there before?', 'What was your friend wearing?', 'How long did you stay there?', 'What did you do just before you went home?'],
 };
 export function Alibi({ ctx }: { ctx: GameCtx }) {
-  const L = lvl(ctx); const bank = QBANK[L] || QBANK[0];
+  const L = lvl(ctx); const bank = unitLines('alibi', QBANK[L] || QBANK[0]); // this unit’s own questions first
   const [crime, setCrime] = useState(() => rand(CRIMES)); const [qs, setQs] = useState<string[]>(() => shuffle(bank).slice(0, 6));
   const [phase, setPhase] = useState<'brief' | 'plan' | 'A' | 'B' | 'judge' | 'verdict'>('brief'); const [ans, setAns] = useState<{ A: string[]; B: string[] }>({ A: [], B: [] }); const [same, setSame] = useState<Record<number, boolean>>({}); const [cases, setCases] = useState(0);
   const T = useTimer(); const when = L <= 0 ? 'last Sunday afternoon' : 'yesterday from 4:00 to 6:00 p.m.';
@@ -96,6 +97,7 @@ const twinEmoji = (raw: string) => (raw.match(/\s(\S+)$/) || [])[1] || '✨';
 export function FindTwin({ ctx }: { ctx: GameCtx }) {
   const L = lvl(ctx);
   const set = useMemo(() => {
+    const ut = UNIT_TWIN[hashUnit()]; if (ut) return shuffle(ut).slice(0, 5); // the unit’s own choices
     if (L >= 1) return shuffle(WYR[Math.min(3, L)]).slice(0, 5);
     // elementary: pairs of unit pictures from the same group
     const w = picWords(ctx); const byG: Record<string, Item[]> = {}; w.forEach(i => { const v = verbFor(i.group, L); if (!v || (v.ok && !v.ok(i.w))) return; (byG[i.group] = byG[i.group] || []).push(i); });

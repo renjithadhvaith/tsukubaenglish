@@ -13,6 +13,7 @@ import { dailyDoneToday, streakNow, isNewGame } from '../lib/rewards';
 import { GAME_META, TABS, useNeedsReady, loadNeeds, IN_SONG_HUB } from '../games/meta';
 import type { Tab } from '../games/meta';
 import { fitsGrade, recommendActs, BEST } from '../games/actfit'; /* 🎯 Activities grade fit + ⭐ picks (8 Dec 2026) */
+import { actsForUnit } from '../data/unitActs'; /* 🎯 only this unit's activities (15 Dec 2026) */
 import { sectionVisible, sectionTimer } from '../lib/sections';
 import { partbVisible, usePartBFlags } from '../lib/partbVis';
 import { setStudentPreview, useStudentPreview, visibleTo } from '../lib/view';
@@ -306,9 +307,12 @@ export function UnitPage({ gid, uid }: { gid: string; uid: string }) {
   const games0 = GAME_META.filter(g => g.tab === tab && !IN_SONG_HUB.has(g.id) && partbVisible(g.id, L, pv) && !((g.id === 'shop' || JHS_ONLY.has(g.id) || HIDE_IF_UNUSED.has(g.id)) && (!needsOK || g.need(pool, R.sents, all))));
   /* 🎯 Activities: only the ones that fit this grade (teacher: Show all), the unit's ⭐ picks first */
   const isActs = tab === 'Activities'; const grade = Number(R.G.grade) || 0;
-  const picks = isActs ? recommendActs(grade, [...keyS, ...R.sents].join('\n'), R.sets.map((x: any) => x.name), BEST[gid + '/' + uid] || []) : [];
-  const fitting = isActs ? games0.filter(g => fitsGrade(g.id, grade)) : games0;
-  const shownActs = isActs && actsAll && L.teacher && !pv ? games0 : fitting;
+  /* 15 Dec 2026: each unit lists only the activities for ITS key sentences (data/unitActs.ts), best first; a unit not in
+     the list (a new one) falls back to the grade fit and the ⭐ rules */
+  const own = isActs ? actsForUnit(gid + '/' + uid) : null;
+  const picks = isActs ? (own ? own.slice(0, 3) : recommendActs(grade, [...keyS, ...R.sents].join('\n'), R.sets.map((x: any) => x.name), BEST[gid + '/' + uid] || [])) : [];
+  const fitting = isActs ? (own ? own.map(id => games0.find(g => g.id === id)).filter(Boolean) as typeof games0 : games0.filter(g => fitsGrade(g.id, grade))) : games0;
+  const shownActs = isActs && !own && actsAll && L.teacher && !pv ? games0 : fitting;
   const games = isActs ? [...shownActs.filter(g => picks.includes(g.id)).sort((a, b) => picks.indexOf(a.id) - picks.indexOf(b.id)), ...shownActs.filter(g => !picks.includes(g.id))] : games0;
   return (
     <Gate ids={[gid, lockIdFor(gid, uid)]}>
@@ -349,7 +353,8 @@ export function UnitPage({ gid, uid }: { gid: string; uid: string }) {
           );
         })}
       </div>
-      {isActs && L.teacher && !pv && games0.length > fitting.length && <div className="u-row left u-gap"><button className="u-btn" onClick={() => { setActsAll(v => { store.set('actsAll', !v); return !v; }); }}>{actsAll ? '🎯 Show only activities for Grade ' + grade : '👀 Show all ' + games0.length + ' activities (' + (games0.length - fitting.length) + ' are for other grades)'}</button></div>}
+      {isActs && own && !fitting.length && <p className="u-msg">🔤 This unit’s practice is in the Games tab. <span lang="ja">この単元はゲームのタブで練習しよう。</span></p>}
+      {isActs && !own && L.teacher && !pv && games0.length > fitting.length && <div className="u-row left u-gap"><button className="u-btn" onClick={() => { setActsAll(v => { store.set('actsAll', !v); return !v; }); }}>{actsAll ? '🎯 Show only activities for Grade ' + grade : '👀 Show all ' + games0.length + ' activities (' + (games0.length - fitting.length) + ' are for other grades)'}</button></div>}
       {!R.mix && <div className="u-row left u-gap"><button className="u-btn" onClick={() => setEdit(true)}>✎ Edit words</button>{R.edited && <span className="u-pill">Edited</span>}</div>}
       {edit && <Editor gid={gid} uid={uid} text={R.text} sents={R.sents} onClose={() => { setEdit(false); force(x => x + 1); }} />}
     </Gate>
