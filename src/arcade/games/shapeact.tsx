@@ -27,7 +27,7 @@ function ClayFrame({ path, title, query = '' }: { path: string; title: string; q
     <div className="ss-wrap">
       <div className="u-row"><button className="u-btn u-main" onClick={full}>{fs ? '🗗 Leave full screen' : '⛶ Full screen (class TV)'}</button></div>
       <div ref={box} className={'ss-box' + (fs ? ' fs' : '')}>
-        <iframe title={title} src={src} allow="autoplay; fullscreen; microphone" />
+        <iframe title={title} src={src} allow="autoplay; fullscreen; microphone; camera" />
         {fs && <button className="ss-exit" onClick={full} aria-label="Leave full screen">✕</button>}
       </div>
     </div>

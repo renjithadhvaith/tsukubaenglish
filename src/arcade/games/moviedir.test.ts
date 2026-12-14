@@ -24,6 +24,10 @@ describe('Memory Movie Director', () => {
     for (const f of [...MD.FOODS, ...MD.PROPS]) expect(existsSync(pub(`moviedir/art/stick/${f[0]}.webp`)), f[0]).toBe(true);
     for (const c of MD.CAST) for (const h of 'ab') for (const o of [0, 1, 2, 3]) expect(existsSync(pub(`moviedir/art/cast/${c[0]}_${h}_${o}.webp`)), c[0] + h + o).toBe(true);
     for (const n of [1, 2, 3]) expect(existsSync(pub(`clayart/howto/moviedir-${n}.webp`))).toBe(true);
+    // every kid in every hairstyle and outfit can sit, cheer and lie down
+    for (const c of MD.CAST) for (const h of 'ab') for (const o of [0, 1, 2, 3]) for (const p of ['sit', 'cheer', 'lie']) expect(existsSync(pub(`moviedir/art/cast/${c[0]}_${h}_${o}_${p}.webp`)), c[0] + h + o + p).toBe(true);
+    for (const f of ['table', 'stall', 'blanket']) expect(existsSync(pub(`moviedir/art/set/${f}.webp`)), f).toBe(true);
+    for (const f of ['qrcode.js', 'jsQR.js']) expect(existsSync(pub(`moviedir/vendor/${f}`)), f).toBe(true);
     expect(MD.CAST.filter((c: any) => c[2]).length).toBe(3); // three girls, three boys
   });
   it('every line the movie can say has a Kokoro clip (and so do the guide lines)', () => {

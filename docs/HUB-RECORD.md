@@ -2476,3 +2476,25 @@ Renjith: "It asks What time is it?, the sentence and the clock both show 6, ✔ 
   `scripts/voice-onnx/checked.py`; list made by `node scripts/voice-moviedir.mjs`. Test: `moviedir.test.ts`.
 - Flow project “Dec 14 - 20:30” (renbol2025 / u/1, Nano Banana 3). Checked with Playwright at 1280×720, 1024×768,
   760×390 and 390×760; recording with a fake mic, video export (h264 mp4) and the Theater all worked.
+
+## Dec 14 2026 (later) — 🎬 Memory Movie Director 2.0: poses, a real table, close-ups, Mystery premiere, TV Film Festival
+- **Poses** (Flow edits of each kid's sheet): sit on a stool with chopsticks, cheer (jumping, arms up), lie on the tummy —
+  `art/cast/<kid>_<a|b>_<0..3>_<sit|cheer|lie>.webp` (144 new). Same head size as standing: sit ×0.95, cheer ×0.90, lie ×0.47.
+  Cast tab → Pose, or the 🧍 button on a selected kid.
+- **Furniture** `art/set/table|stall|blanket.webp` (modern oak table, festival stall, picnic mat). Each has its top mapped
+  (`SETS[id].top`); food dropped on it snaps on (u, v on the top), moves with it, gets a contact shadow and real size
+  (`CM` sizes, a bowl of ramen ≈ 20 cm next to a 145 cm child), no pile-ups. Scene 3 opens already set: table indoors,
+  stall at the festival, picnic mat outdoors (`EAT_AT`); kids sit behind the table / stand behind the stall / lie on the mat.
+- **New Flow food and props** without sticker outlines, seen from the table's angle (replaced `art/stick/*`).
+- **Feel real:** clay layer tinted by each photo's light (`TINT`, stronger at night and in the aquarium); steam over hot
+  food and a glitter on shaved ice / ice cream; squash "plop" when things land; soft sounds for each place (waves, birds,
+  temple bell, festival drum, wind, bubbles, crowd) under the music.
+- **Premiere:** while a line is spoken the camera cuts to a close-up of the star, who moves with the voice (AnalyserNode).
+  🤫 **Mystery premiere** (`opt.mystery`): the film holds before each line, “What’s the line?” card, the class says it,
+  🔊 Reveal plays it with the subtitle.
+- 🏆 **Class Film Festival (TV)** — no database: each tablet's 📤 Send to the TV draws the movie as one QR code
+  (`packMovie`, ~500 chars; `vendor/qrcode.js` MIT); the TV page reads it with the camera (`vendor/jsQR.js`, Apache-2.0)
+  or adds 🍿 movies saved on that device. Plays every film (⚙️: model voice / live voices / mystery), 👏 clap-o-meter
+  (5 s of microphone; buttons if no mic), then a podium ceremony with confetti. ClayFrame iframe now allows `camera`.
+- 5 new Kokoro lines (pack `moviedir-fbacfd1e.mp3`). Checked with Playwright: table, stall and picnic scenes, close-ups,
+  mystery hold/reveal, QR pack → QR → jsQR → unpack round trip, festival → clap meter → ceremony; 4 screen sizes.

@@ -179,6 +179,25 @@ button:focus-visible,input:focus-visible{outline:3px solid var(--gold);outline-o
 .sheet .o{background:#f1e6cf;border-radius:999px;padding:8px 14px;font-size:15px;min-height:40px}
 .sheet .o[aria-pressed=true]{background:var(--ink);color:#fff}
 #toast{position:fixed;left:50%;bottom:max(18px,env(safe-area-inset-bottom));transform:translateX(-50%);z-index:60;padding:10px 20px;border-radius:999px;background:#fff8ec;color:var(--ink);font-weight:700;box-shadow:0 8px 20px rgba(0,0,0,.4);max-width:92vw;text-align:center}
+#mystery{position:fixed;inset:0;z-index:35;display:flex;justify-content:center;align-items:flex-start;padding-top:max(46px,4vh);pointer-events:none}#mystery .mycard{pointer-events:auto;flex-direction:row!important;flex-wrap:wrap;justify-content:center;max-width:min(760px,92vw);padding:12px 20px!important}#mystery small{width:100%;text-align:center}
+#mystery .mycard{display:flex;flex-direction:column;align-items:center;gap:8px;padding:22px 30px;border-radius:28px;background:#fff8ec;color:var(--ink);box-shadow:0 14px 40px rgba(0,0,0,.5);animation:popin2 .4s cubic-bezier(.3,1.6,.5,1)}
+#mystery b{font-size:clamp(26px,4vw,44px)}#mystery small{font-size:18px;color:#8a6a55}
+@keyframes popin2{0%{transform:scale(.6)}100%{transform:scale(1)}}
+#tv{background:radial-gradient(ellipse at 50% 0,#4a1c22,#140b0e 70%);color:#fff;overflow:auto}
+#tvMain{flex:1;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.2fr);gap:14px;padding:0 16px 16px;align-content:start}
+#cam{position:relative;aspect-ratio:4/3;border-radius:16px;overflow:hidden;background:#20140f}
+#cam video{width:100%;height:100%;object-fit:cover;display:block}
+#camHint{position:absolute;inset:auto 0 0 0;padding:8px;font-size:14px;color:#fff;background:rgba(0,0,0,.55);text-align:center}
+#tvFilms{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:10px}
+.tvf{position:relative;border-radius:12px;overflow:hidden;background:#2a1a1e;color:#fff;box-shadow:0 0 0 3px #6e4612;text-align:left}
+.tvf canvas{width:100%;aspect-ratio:16/9;display:block}.tvf b{display:block;padding:4px 8px;font-size:14px}.tvf .x{position:absolute;top:4px;right:6px;background:rgba(0,0,0,.6);border-radius:50%;width:26px;height:26px;display:grid;place-items:center;font-size:13px}
+.tvf .sc{position:absolute;top:4px;left:6px;padding:2px 8px;border-radius:999px;background:#ffd56b;color:#3a2408;font-weight:700;font-size:13px}
+#meter{height:34px;border-radius:999px;background:#3a2a20;overflow:hidden;margin:14px 0;box-shadow:inset 0 3px 8px rgba(0,0,0,.5)}
+#meter i{display:block;height:100%;width:0;background:linear-gradient(90deg,#3bceac,#ffd23f,#ff5d73);transition:width .1s}
+#podium{display:flex;align-items:flex-end;justify-content:center;gap:12px;margin-top:8px}
+#podium div{display:flex;flex-direction:column;align-items:center;gap:6px}#podium canvas{width:min(26vw,260px);border-radius:10px;box-shadow:0 0 0 3px #e8b64c}
+#podium span{font-weight:700}#podium i{display:block;width:100%;border-radius:10px 10px 0 0;background:linear-gradient(#f3c862,#b87a1c);font-style:normal;font-size:40px;text-align:center;color:#3a2408}
+@media (max-width:900px){#tvMain{grid-template-columns:minmax(0,1fr)}}
 #rot{position:fixed;inset:auto 0 0 0;z-index:70;text-align:center;padding:8px;font-size:14px;color:#fff;background:rgba(30,20,12,.8)}
 @media (orientation:landscape),(min-width:700px){#rot{display:none}}
 
@@ -190,6 +209,9 @@ button:focus-visible,input:focus-visible{outline:3px solid var(--gold);outline-o
   #kids{grid-template-columns:repeat(3,minmax(0,1fr))}
   #festMain{grid-template-columns:minmax(0,1fr)}
 }
+#lobby .sub,#lobby .marquee,#lobby .row,#lobby #load,#lobby .props{position:relative;z-index:2}
+#lobby .curtL,#lobby .curtR{width:min(18vw,170px)}
+@media (max-width:820px),(max-height:520px){#lobby .curtL,#lobby .curtR{width:9vw}#lobby .row .big{min-height:46px;padding:0 16px;font-size:16px}#lobby .sub{font-size:13px;max-width:78vw}#lobby .props img{height:clamp(40px,10vh,80px)}}
 @media (max-height:520px){
   .bar{min-height:46px;padding-top:max(4px,env(safe-area-inset-top));padding-bottom:4px}
   .bar h2 .ja{display:none}
@@ -219,6 +241,7 @@ button:focus-visible,input:focus-visible{outline:3px solid var(--gold);outline-o
   <div class="row hide" id="lobbyBtns">
     <button class="big" id="btnMake">🎬 Make a movie</button>
     <button class="big alt" id="btnSample">▶ Watch a sample</button>
+    <button class="big gold" id="btnFest">🏆 Film Festival (TV)</button>
   </div>
 </section>
 
@@ -279,6 +302,8 @@ button:focus-visible,input:focus-visible{outline:3px solid var(--gold);outline-o
       <button class="big alt" id="fAgain">▶ Watch again</button>
       <button class="big alt" id="fSave">🍿 Save to the Theater</button>
       <button class="big alt" id="fVideo">💾 Save as a video</button>
+      <button class="big alt" id="fMystery">🤫 Mystery premiere</button>
+      <button class="big alt" id="fSend">📤 Send to the TV</button>
       <button class="big" id="fNew">🎬 New movie</button>
     </div>
   </div>
@@ -290,6 +315,23 @@ button:focus-visible,input:focus-visible{outline:3px solid var(--gold);outline-o
   <div id="posters"></div>
 </section>
 
+<div id="mystery" class="hide" role="dialog" aria-label="Guess the line"><div class="mycard"><b>🤫 What’s the line?</b><span class="ja jah">何て 言うかな？ みんなで 言ってみよう！</span><small id="myQ"></small><small class="ja jah" id="myQja"></small><button class="big gold" id="myGo">🔊 Reveal!</button></div></div>
+<div id="qrm" class="ov hide" role="dialog" aria-modal="true"><div class="sheet" style="text-align:center"><h2>📤 Send to the TV</h2><p>Show this to the TV camera. <span class="ja">テレビの カメラに 見せてね</span></p><canvas id="qrc" width="560" height="560" style="width:min(70vmin,420px);height:auto;image-rendering:pixelated;background:#fff;border-radius:12px;margin:10px auto;display:block"></canvas><p id="qrInfo" style="font-size:13px;color:#7b5f4c"></p><button class="big" id="qrOk">Done</button></div></div>
+<section id="ceremony" class="scr hide" style="background:radial-gradient(ellipse at 50% 30%,#5b2330,#120a0e 75%);color:#fff;align-items:center;justify-content:center;text-align:center;gap:10px;padding:16px">
+  <h2 style="font-size:clamp(30px,5vw,56px);color:#ffe7a8;text-shadow:0 3px 0 #a3451f">🏆 And the winner is…</h2>
+  <div id="podium"></div>
+  <div class="row"><button class="big alt" id="cerBack">↩ Back to the festival</button></div>
+</section>
+<section id="tv" class="scr hide">
+  <div class="bar"><button class="round" id="tvBack" aria-label="Back">↩</button><h2>🏆 Class Film Festival <span class="ja jah">クラス映画祭（テレビ用）</span></h2><button class="round" id="tvSet" aria-label="Festival settings">⚙️</button></div>
+  <div id="tvMain">
+    <div class="card" id="tvScan"><h3>📷 Scan a movie <span class="ja">タブレットの QRを カメラに</span></h3><div id="cam"><video id="camV" playsinline muted></video><div id="camHint">Tap “Start camera”, then hold a tablet’s QR in front of it.</div></div>
+      <div class="row" style="margin-top:8px"><button class="big alt" id="camGo">📷 Start camera</button><button class="big alt" id="tvLocal">🍿 From this tablet</button></div></div>
+    <div class="card" id="tvList"><h3>🎞️ Tonight’s films <span class="ja" id="tvCount"></span></h3><div id="tvFilms"></div>
+      <div class="row" style="margin-top:10px"><button class="big gold" id="tvStart" disabled>▶ Start the festival</button></div></div>
+  </div>
+</section>
+<div id="clap" class="ov hide"><div class="sheet" style="text-align:center;background:#1d120a;color:#fff"><h2 style="color:#ffe7a8">👏 Clap for this movie!</h2><p class="ja">この 映画に はくしゅ！</p><div id="meter"><i id="meterFill"></i></div><div id="clapNum" style="font-size:44px;font-weight:700;color:#ffd56b">0</div><div class="row" id="clapManual"></div></div></div>
 <div id="set" class="ov hide" role="dialog" aria-modal="true" aria-labelledby="setH">
   <div class="sheet">
     <h2 id="setH">⚙️ Settings</h2>
@@ -307,6 +349,8 @@ button:focus-visible,input:focus-visible{outline:3px solid var(--gold);outline-o
 <div id="rot">📱↻ Turn your tablet sideways · <span class="ja">横向きにしてね</span></div>
 
 <script src="lines.js"></script>
+<script src="vendor/qrcode.js"></script>
+<script src="vendor/jsQR.js" defer></script>
 <script>
 {
 const $ = id => document.getElementById(id);
@@ -320,7 +364,7 @@ const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
 const ease = t => t < .5 ? 2 * t * t : 1 - Math.pow(-2 * t + 2, 2) / 2;
 const easeOutBack = t => { const c = 1.7; return 1 + (c + 1) * Math.pow(t - 1, 3) + c * Math.pow(t - 1, 2); };
 let toastT = 0; function toast(msg, ms = 2600) { const t = $('toast'); t.textContent = msg; t.classList.remove('hide'); clearTimeout(toastT); toastT = setTimeout(() => t.classList.add('hide'), ms); }
-function show(id) { for (const s of ['lobby', 'casting', 'studio', 'cinema', 'fest', 'theater']) $(s).classList.toggle('hide', s !== id); }
+function show(id) { for (const s of ['lobby', 'casting', 'studio', 'cinema', 'fest', 'theater', 'tv', 'ceremony']) $(s).classList.toggle('hide', s !== id); }
 
 /* ---------- 🔊 sound: clay noises, a cinema piano, the Hub's Kokoro voice ---------- */
 let AC = null, master = null, musicBus = null, voiceBus = null, recDest = null;
@@ -366,6 +410,28 @@ function musicTick() {
 }
 setInterval(musicTick, 120);
 function music(on) { musicOn = on; if (on && audio()) { musicT = AC.currentTime + 0.05; } }
+/* 🗣️ how loud the voice is right now (0..1): the star moves with it */
+let VAN = null, VBUF = null, vlev = 0;
+function voiceLevel() { if (!AC || !voiceBus) return 0; if (!VAN) { VAN = AC.createAnalyser(); VAN.fftSize = 512; voiceBus.connect(VAN); VBUF = new Uint8Array(VAN.fftSize); }
+  VAN.getByteTimeDomainData(VBUF); let e = 0; for (let i = 0; i < VBUF.length; i++) { const v = (VBUF[i] - 128) / 128; e += v * v; } const r = Math.sqrt(e / VBUF.length); vlev += (clamp(r * 5, 0, 1) - vlev) * 0.35; return vlev; }
+/* 🌊 the sound of each place, under the music (soft, made in the browser) */
+function placeSound(id, d) {
+  if (!audio() || cfg.music !== 'on') return; const t0 = AC.currentTime;
+  const bed = (freq, q, g, lfo) => { const len = Math.floor(AC.sampleRate * d), b = AC.createBuffer(1, len, AC.sampleRate), x = b.getChannelData(0); for (let i = 0; i < len; i++) x[i] = Math.random() * 2 - 1; const s = AC.createBufferSource(); s.buffer = b; const f = AC.createBiquadFilter(); f.type = 'bandpass'; f.frequency.value = freq; f.Q.value = q; const v = AC.createGain(); v.gain.setValueAtTime(0, t0); v.gain.linearRampToValueAtTime(g, t0 + 0.8); v.gain.setValueAtTime(g, t0 + d - 0.8); v.gain.linearRampToValueAtTime(0, t0 + d); if (lfo) { const o = AC.createOscillator(), og = AC.createGain(); o.frequency.value = lfo; og.gain.value = g * 0.8; o.connect(og); og.connect(v.gain); o.start(t0); o.stop(t0 + d); } s.connect(f); f.connect(v); v.connect(musicBus); s.start(t0); };
+  const bell = (at, f) => { tone(f, t0 + at, 3.5, 'sine', 0.05, 0, musicBus); tone(f * 2.76, t0 + at, 2, 'sine', 0.015, 0, musicBus); };
+  const bird = at => { for (let k = 0; k < 3; k++) tone(2600 + Math.random() * 900, t0 + at + k * 0.11, 0.08, 'sine', 0.025, 3400, musicBus); };
+  if (id === 'okinawa' || id === 'miyajima') bed(500, 0.5, 0.06, 0.12);
+  if (id === 'festival') { bed(900, 0.7, 0.035); for (let k = 0; k < d; k += 0.5) tone(70, t0 + k + 0.2, 0.25, 'sine', k % 1 ? 0.06 : 0.12, 50, musicBus); }
+  if (id === 'sports') { bed(1200, 0.6, 0.04, 0.3); }
+  if (id === 'ski') bed(700, 0.4, 0.05, 0.08);
+  if (id === 'aquarium') { bed(220, 0.8, 0.05, 0.2); for (let k = 0.4; k < d; k += 0.7) tone(500 + Math.random() * 400, t0 + k, 0.12, 'sine', 0.02, 1300, musicBus); }
+  if (['camp', 'nikko', 'fuji', 'tsukuba', 'nara'].includes(id)) { bed(3000, 0.6, 0.012); for (let k = 0.5; k < d; k += 1.3 + Math.random()) bird(k); }
+  if (['kyoto', 'tokyo'].includes(id)) bell(0.3, 196);
+  if (id === 'stage') bed(1500, 0.5, 0.03, 0.6);
+}
+/* 🤫 Mystery Premiere: the film stops, the class says the line, then the voice and the words appear */
+function askMystery(i) { const M = $('mystery'); M.classList.remove('hide'); $('myQ').textContent = SCENE_Q[i][0]; $('myQja').textContent = SCENE_Q[i][1]; speak('Can you guess?'); }
+function revealMystery() { const f = film; if (!f || f.hold == null) return; const i = filmAt(f.t).i; f.shown.add(i); f.hold = null; $('mystery').classList.add('hide'); sfx.tada(); }
 function duck(on) { if (!musicBus) return; const t = AC.currentTime; musicBus.gain.cancelScheduledValues(t); musicBus.gain.setTargetAtTime(on ? 0.35 : 1, t, 0.12); }
 
 const VBASE = '../voice/'; let VIDX = null, vip = null, VTRIMS = {}; const VPACKS = new Map(); let vtok = 0, vsrc = null;
@@ -404,7 +470,8 @@ async function vPreload(texts, imgs, prog) {
 const IMG = new Map();
 function img(src) { if (!IMG.has(src)) { const im = new Image(); im.decoding = 'async'; const o = { im, ok: false }; o.ready = new Promise(r => { im.onload = () => { o.ok = true; r(); }; im.onerror = () => r(); }); im.src = src; IMG.set(src, o); } return IMG.get(src); }
 const bgSrc = id => 'art/bg/' + id + '.webp';
-const castSrc = (c, h, o) => 'art/cast/' + c + '_' + 'ab'[h] + '_' + o + '.webp';
+const castSrc = (c, h, o, p) => 'art/cast/' + c + '_' + 'ab'[h] + '_' + o + (p && p !== 'stand' ? '_' + p : '') + '.webp';
+const setSrc = id => 'art/set/' + id + '.webp';
 const stickSrc = id => 'art/stick/' + id + '.webp';
 const placeOf = id => PLACES.find(p => p[0] === id);
 const eventOf = id => EVENTS.find(e => e[0] === id);
@@ -443,63 +510,133 @@ function frameHTML(i) {
   return 'It was ' + u(sc.feel) + '.';
 }
 function star() { return movie.cast[0]; }
+/* 🧍 poses: id, size vs standing (same head size), lift off the ground (jumping), emoji, name, Japanese */
+const POSES = [['stand', 1, 0, '🧍', 'Stand', '立つ'], ['sit', 0.95, 0, '🪑', 'Sit & eat', 'すわって 食べる'], ['cheer', 0.9, 0.07, '🙌', 'Cheer', 'ばんざい'], ['lie', 0.47, 0, '🛌', 'Lie down', 'ねころぶ']];
+const poseOf = id => POSES.find(p => p[0] === (id || 'stand')) || POSES[0];
+/* 🪑 furniture (Flow clay): height in kid heights, squash (the mat lies flat), and its top in the picture as fractions:
+   [back y, front y, back x0, back x1, front x0, front x1] — food dropped inside snaps onto it */
+const SETS = {
+  table: { h: 0.55, sq: 1, top: [0.04, 0.31, 0.11, 0.89, 0.02, 0.98], emoji: '🍽️', name: 'Table', ja: 'テーブル' },
+  stall: { h: 1.35, sq: 1, top: [0.53, 0.69, 0.10, 0.90, 0.06, 0.94], emoji: '🏮', name: 'Food stall', ja: '屋台' },
+  blanket: { h: 0.8, sq: 0.55, top: [0.30, 0.93, 0.10, 0.97, 0.02, 0.99], emoji: '🧺', name: 'Picnic mat', ja: 'レジャーシート' }
+};
+/* real sizes in cm (food: width, props: height), so a bowl of ramen is a bowl of ramen next to a child */
+const CM = { ramen: 20, curry: 26, sushi: 26, takoyaki: 18, kakigori: 13, onigiri: 17, yakisoba: 26, icecream: 9, bento: 20, dango: 20, yatsuhashi: 16, watermelon: 17,
+  baton: 30, soccerball: 22, camera: 12, skis: 120, beachball: 40, goldfish: 24, uchiwa: 34, guitar: 95, recorder: 30, backpack: 36, bucket: 22, lantern: 34 };
+const HOT = new Set(['ramen', 'curry', 'takoyaki', 'yakisoba']), COLD = new Set(['kakigori', 'icecream']);
+const KID = 380, CMPX = KID / 145; /* a standing child is 145 cm = 380 px at the front of the set */
+const FOODSET = new Set(FOODS.map(f => f[0]));
+/* where to eat in each place: a picnic outdoors, a stall at the festival, a table indoors */
+const EAT_AT = { festival: 'stall', camp: 'blanket', fuji: 'blanket', tsukuba: 'blanket', okinawa: 'blanket', nara: 'blanket', nikko: 'blanket', miyajima: 'blanket' };
+let uidN = 1; const newUid = () => Date.now() % 1e6 * 10 + (uidN++ % 10);
+
 /* put the cast into a scene that has none yet (star in the middle, friends beside) */
 function seatCast(sc) {
   if (sc.items.some(it => it.t === 'cast')) return;
   const n = movie.cast.length, xs = n === 1 ? [640] : n === 2 ? [560, 740] : [640, 450, 830];
-  movie.cast.forEach((c, k) => sc.items.push({ t: 'cast', k, x: xs[k], y: k ? 596 : 612, flip: k === 2, o: c.o }));
+  movie.cast.forEach((c, k) => sc.items.push({ t: 'cast', k, x: xs[k], y: k ? 596 : 612, flip: k === 2, o: c.o, p: 'stand' }));
 }
 
 /* ---------- 🎨 drawing the set (shared by the studio and the premiere) ---------- */
 const persp = y => 0.62 + (clamp(y, HORIZON, FLOOR) - HORIZON) / (FLOOR - HORIZON) * 0.55;
-function itemBox(it) {
-  const s = persp(it.y) * (it.s || 1);
-  if (it.t === 'cast') { const c = movie_c(it); const o = img(castSrc(c.c, c.h, it.o ?? c.o)); const h = 380 * s, w = o.ok ? h * o.im.width / o.im.height : h * 0.42; return { x: it.x - w / 2, y: it.y - h, w, h, s }; }
-  const o = img(stickSrc(it.id)); const h = 100 * s, w = o.ok ? h * o.im.width / o.im.height : h; return { x: it.x - w / 2, y: it.y - h, w, h, s };
-}
 let movie_c = it => drawMovie.cast[it.k] || drawMovie.cast[0];
 let drawMovie = null;
-function shadow(cx, x, y, w) { const g = cx.createRadialGradient(x, y, 2, x, y, w); g.addColorStop(0, 'rgba(20,10,5,.42)'); g.addColorStop(1, 'rgba(20,10,5,0)'); cx.save(); cx.fillStyle = g; cx.scale(1, 0.24); cx.beginPath(); cx.arc(x, y / 0.24, w, 0, 7); cx.fill(); cx.restore(); }
-/* one scene at time t (seconds since it started). opts: {play, cam(0..1), hop, sel} */
+const furnOf = (sc, uid) => sc.items.find(f => f.t === 'set' && f.uid === uid);
+/* a piece of furniture's top in set coordinates */
+function topQuad(f) {
+  const b = itemBox(f), T = SETS[f.id].top;
+  return { yb: b.y + T[0] * b.h, yf: b.y + T[1] * b.h, bx0: b.x + T[2] * b.w, bx1: b.x + T[3] * b.w, fx0: b.x + T[4] * b.w, fx1: b.x + T[5] * b.w, s: b.s };
+}
+function onPoint(q, u, v) { const y = q.yb + (q.yf - q.yb) * v, x0 = q.bx0 + (q.fx0 - q.bx0) * v, x1 = q.bx1 + (q.fx1 - q.bx1) * v; return { x: x0 + (x1 - x0) * u, y }; }
+function toUV(q, x, y) { const v = (y - q.yb) / (q.yf - q.yb), x0 = q.bx0 + (q.fx0 - q.bx0) * v, x1 = q.bx1 + (q.fx1 - q.bx1) * v; return { u: (x - x0) / (x1 - x0), v }; }
+/* things standing on furniture take their place from it (move the table, the food comes too) */
+function layout(sc) {
+  for (const it of sc.items) {
+    if (!it.on) continue; const f = furnOf(sc, it.on); if (!f) { it.on = 0; continue; }
+    const q = topQuad(f), pt = onPoint(q, it.u, it.v); it.x = pt.x; it.y = pt.y; it._s = q.s * (0.86 + 0.14 * it.v);
+  }
+}
+function itemBox(it) {
+  const s = (it.on ? (it._s || 1) : persp(it.y)) * (it.s || 1);
+  if (it.t === 'cast') { const c = movie_c(it), P = poseOf(it.p); const o = img(castSrc(c.c, c.h, it.o ?? c.o, it.p)); const h = KID * P[1] * s, w = o.ok ? h * o.im.width / o.im.height : h * 0.42; return { x: it.x - w / 2, y: it.y - h, w, h, s, lift: P[2] * KID * s }; }
+  if (it.t === 'set') { const S = SETS[it.id], o = img(setSrc(it.id)); const h = KID * S.h * s * S.sq, w = o.ok ? (KID * S.h * s) * o.im.width / o.im.height : h * 2; return { x: it.x - w / 2, y: it.y - h, w, h, s, lift: 0 }; }
+  const o = img(stickSrc(it.id)), cm = (CM[it.id] || 20) * CMPX * s * (FOODSET.has(it.id) ? 1.9 : 1.35), food = FOODSET.has(it.id);
+  let w, h; if (o.ok) { const r = o.im.width / o.im.height; if (food) { w = cm; h = w / r; } else { h = cm; w = h * r; } } else { w = h = cm; }
+  return { x: it.x - w / 2, y: it.y - h, w, h, s, lift: 0 };
+}
+const zOf = (sc, it) => { if (it.t === 'cast' && it.p === 'lie') { const mat = sc.items.find(f => f.t === 'set' && f.id === 'blanket'); if (mat) { const q = topQuad(mat), uv = toUV(q, it.x, it.y - 6); if (uv.v > -0.1 && uv.v < 1.1 && uv.u > -0.1 && uv.u < 1.1) return mat.y + 0.3 + (it.y / 1e4); } } if (it.on) { const f = furnOf(sc, it.on); return (f ? f.y : it.y) + 0.5 + (it.v || 0) * 0.1; } return it.y; };
+function shadow(cx, x, y, w, a = 0.42, sq = 0.24) { if (w <= 0) return; const g = cx.createRadialGradient(x, y, 2, x, y, w); g.addColorStop(0, 'rgba(20,10,5,' + a + ')'); g.addColorStop(1, 'rgba(20,10,5,0)'); cx.save(); cx.fillStyle = g; cx.scale(1, sq); cx.beginPath(); cx.arc(x, y / sq, w, 0, 7); cx.fill(); cx.restore(); }
+/* the light of each place: clay is tinted by the photo's own colour, so it sits in the scene (night and the blue aquarium more) */
+const TINT = {}; const TINT_A = { festival: 0.2, aquarium: 0.22, miyajima: 0.14, stage: 0.12, camp: 0.12 };
+function tintOf(id) {
+  if (TINT[id] !== undefined) return TINT[id]; const o = img(bgSrc(id)); if (!o.ok) return null;
+  try { const c = document.createElement('canvas'); c.width = 16; c.height = 9; const x = c.getContext('2d'); x.drawImage(o.im, 0, 0, 16, 9); const d = x.getImageData(0, 0, 16, 9).data; let r = 0, g = 0, b = 0; for (let i = 0; i < d.length; i += 4) { r += d[i]; g += d[i + 1]; b += d[i + 2]; } const n = d.length / 4; TINT[id] = 'rgba(' + (r / n | 0) + ',' + (g / n | 0) + ',' + (b / n | 0) + ',' + (TINT_A[id] || 0.08) + ')'; } catch (e) { TINT[id] = ''; }
+  return TINT[id];
+}
+const LAYERS = new Map(); function layerFor(cx) { const c = cx.canvas; let L = LAYERS.get(c); if (!L || L.width !== c.width || L.height !== c.height) { L = document.createElement('canvas'); L.width = c.width; L.height = c.height; LAYERS.set(c, L); } return L; }
+/* steam over hot food, a cold glitter on shaved ice — drawn like a little looping GIF */
+function foodFx(cx, it, bx, t) {
+  if (HOT.has(it.id)) { cx.save(); cx.lineCap = 'round'; for (let k = 0; k < 3; k++) { const ph = (t * 0.55 + k / 3) % 1, x0 = it.x + (k - 1) * bx.w * 0.18, y0 = bx.y + bx.h * 0.25 - ph * bx.h * 0.9;
+      cx.globalAlpha = Math.sin(ph * Math.PI) * 0.5; cx.strokeStyle = '#fff'; cx.lineWidth = Math.max(2, bx.w * 0.05); cx.beginPath(); for (let j = 0; j <= 6; j++) { const yy = y0 - j * bx.h * 0.07, xx = x0 + Math.sin(t * 2.4 + k * 2 + j * 0.9) * bx.w * 0.06; j ? cx.lineTo(xx, yy) : cx.moveTo(xx, yy); } cx.stroke(); } cx.restore(); }
+  else if (COLD.has(it.id)) { cx.save(); for (let k = 0; k < 4; k++) { const ph = (t * 0.8 + k * 0.27) % 1, a = Math.sin(ph * Math.PI); cx.globalAlpha = a; cx.fillStyle = '#fff'; const sx = bx.x + bx.w * (0.2 + 0.6 * ((k * 0.37) % 1)), sy = bx.y + bx.h * (0.15 + 0.4 * ((k * 0.61) % 1)), r = bx.w * 0.05 * a; cx.beginPath(); for (let j = 0; j < 8; j++) { const an = j * Math.PI / 4, rr = j % 2 ? r * 0.3 : r; cx.lineTo(sx + Math.cos(an) * rr, sy + Math.sin(an) * rr); } cx.fill(); } cx.restore(); }
+}
+/* one scene at time t (seconds since it started). opts: {play, cam(0..1), hop, sel, talk(0..1), close} */
 function drawScene(cx, m, i, t, opts = {}) {
-  drawMovie = m; const sc = m.scenes[i];
+  drawMovie = m; const sc = m.scenes[i]; layout(sc);
+  const tf = cx.getTransform();
   cx.save();
   // 🎥 camera
-  if (opts.cam != null) { const c = camAt(sc, opts.cam, m); cx.translate(W / 2, H / 2); cx.scale(c.s, c.s); cx.translate(-c.x, -c.y); }
+  const camT = opts.cam != null ? camAt(sc, opts.cam, m, opts.close) : null;
+  const applyCam = c => { if (camT) { c.translate(W / 2, H / 2); c.scale(camT.s, camT.s); c.translate(-camT.x, -camT.y); } };
+  applyCam(cx);
   const b = sc.bg && img(bgSrc(sc.bg));
   if (b && b.ok) cx.drawImage(b.im, 0, 0, W, H);
   else { const g = cx.createLinearGradient(0, 0, 0, H); g.addColorStop(0, '#3a2d40'); g.addColorStop(1, '#1d1620'); cx.fillStyle = g; cx.fillRect(0, 0, W, H); }
   const boil = opts.play ? Math.floor(t * 12) : 0; // stop-motion: things move on 12 fps "twos"
   const tt = opts.play ? boil / 12 : t;
-  const items = sc.items.map((it, n) => ({ it, n })).sort((a, b) => a.it.y - b.it.y);
-  for (const { it, n } of items) {
-    const bx = itemBox(it); let dy = 0, rot = 0, sx = 1, sy = 1;
+  const items = sc.items.map((it, n) => ({ it, n, z: zOf(sc, it) })).sort((a, b) => a.z - b.z);
+  // shadows go on the photo first (contact shadows)
+  for (const { it } of items) { const bx = itemBox(it);
+    if (it.t === 'set') { if (it.id !== 'blanket') shadow(cx, it.x, it.y - 4, bx.w * 0.56, 0.38, 0.14); else shadow(cx, it.x, it.y - bx.h * 0.4, bx.w * 0.6, 0.16, 0.3); }
+    else if (it.on) shadow(cx, it.x, it.y - 1, bx.w * 0.46, 0.5, 0.2);
+    else shadow(cx, it.x, it.y - 2, bx.w * (it.t === 'cast' && it.p === 'lie' ? 0.5 : 0.42) * (it.t === 'cast' && it.p === 'cheer' ? 0.75 : 1)); }
+  // the clay goes on its own layer, then takes the place's light
+  const L = layerFor(cx), lx = L.getContext('2d'); lx.setTransform(1, 0, 0, 1, 0, 0); lx.clearRect(0, 0, L.width, L.height); lx.setTransform(tf); applyCam(lx);
+  for (const { it, n, z } of items) {
+    const bx = itemBox(it); let dy = -(bx.lift || 0), rot = 0, sx = 1, sy = 1;
     const ph = n * 1.7;
     if (it.t === 'cast') {
-      const act = sc.act || 'wave';
+      const act = sc.act || 'wave', moving = !it.p || it.p === 'stand' || it.p === 'cheer';
       if (opts.play) {
-        if (act === 'jump') { const p = Math.abs(Math.sin(tt * 3.4 + ph)); dy = -p * 70 * bx.s; const land = 1 - p; sy = 1 - Math.max(0, land - .82) * .6; sx = 2 - sy; }
-        else if (act === 'dance') { rot = Math.sin(tt * 4.2 + ph) * 0.09; dy = -Math.abs(Math.sin(tt * 8.4 + ph)) * 10 * bx.s; }
-        else if (act === 'wave') { dy = -Math.abs(Math.sin(tt * 5 + ph)) * 14 * bx.s; sy = 1 + Math.sin(tt * 10 + ph) * 0.012; }
+        if (moving && act === 'jump') { const p = Math.abs(Math.sin(tt * 3.4 + ph)); dy += -p * 70 * bx.s; const land = 1 - p; sy = 1 - Math.max(0, land - .82) * .6; sx = 2 - sy; }
+        else if (moving && act === 'dance') { rot = Math.sin(tt * 4.2 + ph) * 0.09; dy += -Math.abs(Math.sin(tt * 8.4 + ph)) * 10 * bx.s; }
+        else if (moving && act === 'wave') { dy += -Math.abs(Math.sin(tt * 5 + ph)) * 14 * bx.s; sy = 1 + Math.sin(tt * 10 + ph) * 0.012; }
+        else if (it.p === 'sit') { rot = Math.sin(tt * 2.6 + ph) * 0.02; sy = 1 + Math.sin(tt * 5.2 + ph) * 0.01; }
         else { sy = 1 + Math.sin(tt * 2.2 + ph) * 0.012; }
         rot += ((boil * 7 + n * 13) % 5 - 2) * 0.0025; // the "boil" of hand-moved clay
       }
+      if (opts.talk && it.k === 0) { dy -= opts.talk * 9 * bx.s; sy *= 1 + opts.talk * 0.035; rot += Math.sin(t * 17) * opts.talk * 0.02; } // the star moves with the voice
       if (opts.hop != null) { const h = clamp((opts.hop - n * 0.12) / 0.55, 0, 1); dy += -(1 - easeOutBack(h)) * 240; if (h < 1) { sy *= 0.9 + h * 0.1; } }
-    } else if (opts.play) { dy = -Math.abs(Math.sin(tt * 3 + ph)) * 4 * bx.s; }
-    shadow(cx, it.x, it.y - 2, bx.w * 0.42 * (1 + dy / 400));
-    const o = it.t === 'cast' ? img(castSrc(movie_c(it).c, movie_c(it).h, it.o ?? movie_c(it).o)) : img(stickSrc(it.id));
+    } else if (opts.play && it.t !== 'set' && !it.on) { dy = -Math.abs(Math.sin(tt * 3 + ph)) * 4 * bx.s; }
+    if (it._pop) { const k = clamp((performance.now() - it._pop) / 380, 0, 1); if (k < 1) { const e = Math.sin(k * Math.PI); sy *= 1 - e * 0.18; sx *= 1 + e * 0.14; } else it._pop = 0; }
+    const o = it.t === 'cast' ? img(castSrc(movie_c(it).c, movie_c(it).h, it.o ?? movie_c(it).o, it.p)) : it.t === 'set' ? img(setSrc(it.id)) : img(stickSrc(it.id));
     if (!o.ok) continue;
-    cx.save(); cx.translate(it.x, it.y + dy); cx.rotate(rot); cx.scale((it.flip ? -1 : 1) * sx, sy);
-    cx.drawImage(o.im, -bx.w / 2, -bx.h, bx.w, bx.h); cx.restore();
-    if (opts.sel === n) { cx.save(); cx.setLineDash([10, 8]); cx.lineWidth = 4; cx.strokeStyle = '#ffd27a'; cx.beginPath(); cx.ellipse(it.x, it.y - 4, bx.w * 0.55, 18 * bx.s, 0, 0, 7); cx.stroke(); cx.strokeRect(bx.x - 6, bx.y - 6, bx.w + 12, bx.h + 12); cx.restore(); }
+    lx.save(); lx.translate(it.x, it.y + dy); lx.rotate(rot); lx.scale((it.flip ? -1 : 1) * sx, sy);
+    lx.drawImage(o.im, -bx.w / 2, -bx.h, bx.w, bx.h); lx.restore();
+    if (it.t === 'food' && it.on) foodFx(lx, it, bx, t);
   }
+  const tint = sc.bg && tintOf(sc.bg);
+  if (tint) { lx.save(); lx.setTransform(1, 0, 0, 1, 0, 0); lx.globalCompositeOperation = 'source-atop'; lx.fillStyle = tint; lx.fillRect(0, 0, L.width, L.height); lx.restore(); }
+  cx.save(); cx.setTransform(1, 0, 0, 1, 0, 0); cx.drawImage(L, 0, 0); cx.restore();
+  if (opts.sel != null && opts.sel >= 0) { const it = sc.items[opts.sel]; if (it) { const bx = itemBox(it); cx.save(); cx.setLineDash([10, 8]); cx.lineWidth = 4; cx.strokeStyle = '#ffd27a'; cx.strokeRect(bx.x - 6, bx.y - 6 - (bx.lift || 0), bx.w + 12, bx.h + 12); cx.restore(); } }
   cx.restore();
 }
 /* camera at progress p (0..1) for a scene */
-function camAt(sc, p, m) {
-  const st = sc.items.find(it => it.t === 'cast') || { x: 640, y: 612 }; const e = ease(p);
+function camAt(sc, p, m, close) {
+  layout(sc); const st = sc.items.find(it => it.t === 'cast' && it.k === 0) || sc.items.find(it => it.t === 'cast') || { x: 640, y: 612 }; const e = ease(p);
   let s = 1, x = W / 2, y = H / 2;
-  if (sc.cam === 'zoom') { s = 1 + 0.5 * e; x = st.x; y = st.y - 230 * persp(st.y); }
+  if (close) { const bx = st.t ? itemBox(st) : { y: 300, h: 300, lift: 0 }; s = 1.85; x = st.x; y = bx.y - (bx.lift || 0) + bx.h * (st.p === 'lie' ? 0.35 : 0.3) + Math.sin(p * 3) * 4; } // 🎬 close-up while the star talks
+  else if (sc.cam === 'zoom') { s = 1 + 0.5 * e; x = st.x; y = st.y - 230 * persp(st.y); }
   else if (sc.cam === 'pan') { s = 1.22; x = 640 - 115 + 230 * e; y = 380; }
   else if (sc.cam === 'tilt') { s = 1.25; x = 640; y = 190 + 200 * e; }
   else { s = 1.02 + 0.05 * p; x = 640; y = 360; }
@@ -603,7 +740,7 @@ $('castName').oninput = e => { castPick().name = e.target.value.trim() || castOf
 $('dirName').oninput = e => { movie.director = e.target.value.trim(); store.set('director', movie.director); };
 $('castHear').onclick = () => speak('Who is in your movie?');
 $('castBack').onclick = () => { stopVoice(); show('lobby'); };
-$('btnFilm').onclick = () => { audio(); sfx.clap(); if (!movie.director) movie.director = 'Me'; movie.scenes.forEach(seatCast); openStudio(0); speak('Quiet on the set!'); };
+$('btnFilm').onclick = () => { audio(); sfx.clap(); for (const c of movie.cast) for (const o of [0, 1, 2, 3]) for (const pz of POSES) img(castSrc(c.c, c.h, o, pz[0])); Object.keys(SETS).forEach(id => img(setSrc(id))); if (!movie.director) movie.director = 'Me'; movie.scenes.forEach(seatCast); openStudio(0); speak('Quiet on the set!'); };
 
 /* ---------- 🎬 studio ---------- */
 let tab = 'place';
@@ -613,6 +750,7 @@ function openStudio(i) { show('studio'); cur = i; sel = -1; tab = ['memory', 'pl
 function askScene() { const q = SCENE_Q[cur]; speak(q[0]); }
 function renderStudio() {
   const sc = movie.scenes[cur], q = SCENE_Q[cur];
+  if (cur === 2 && sc.bg && !sc.auto && !sc.items.some(x => x.t === 'set')) { sc.auto = 1; arrange(sc, EAT_AT[sc.bg] || 'table'); } // 🍽️ scene 3 starts at the table
   $('stTitle').innerHTML = '🎬 Scene ' + (cur + 1) + ' of 4 <span class="ja jah">シーン' + (cur + 1) + '：' + q[3] + '</span>';
   $('sq').innerHTML = '❓ ' + q[0] + '<span class="ja jah">' + q[1] + '</span>';
   $('ss').innerHTML = frameHTML(cur);
@@ -653,16 +791,28 @@ function renderPane() {
       b.innerHTML = '<img alt="" src="' + bgSrc(p[0]) + '"><span>' + (p[1] ? p[1].replace(/^the /, '') : p[0] === 'sports' ? 'Sports ground' : 'Gym stage') + '</span>';
       dragSource(b, { kind: 'bg', id: p[0], src: bgSrc(p[0]) }); T.appendChild(b); });
   } else if (tab === 'cast') {
-    h3('Cast', 'ドラッグして 動かそう。タップで 服を かえる');
+    h3('Cast', 'ドラッグして 動かそう');
     const T = document.createElement('div'); T.className = 'tiles t3'; P.appendChild(T);
-    movie.cast.forEach((c, k) => { const b = document.createElement('button'); b.className = 'tile cast'; b.innerHTML = '<img alt="" src="' + castSrc(c.c, c.h, c.o) + '"><span>' + esc(c.name) + '</span>';
-      dragSource(b, { kind: 'cast', k, src: castSrc(c.c, c.h, c.o) }); T.appendChild(b); });
+    movie.cast.forEach((c, k) => { const it = sc.items.find(x => x.t === 'cast' && x.k === k), pz = it ? it.p : 'stand', o = it ? it.o ?? c.o : c.o;
+      const b = document.createElement('button'); b.className = 'tile cast'; b.innerHTML = '<img alt="" src="' + castSrc(c.c, c.h, o, pz) + '"><span>' + esc(c.name) + '</span>';
+      dragSource(b, { kind: 'cast', k, src: castSrc(c.c, c.h, o, pz) }); T.appendChild(b); });
+    h3('Pose', 'ポーズ（えらんだ キャスト）');
+    const pk = (sel >= 0 && sc.items[sel] && sc.items[sel].t === 'cast') ? sc.items[sel] : sc.items.find(x => x.t === 'cast' && x.k === 0);
+    if (pk) { const PT = document.createElement('div'); PT.className = 'tiles'; P.appendChild(PT);
+      POSES.forEach(([id, , , e, n, ja]) => { const b = document.createElement('button'); b.className = 'opt'; b.setAttribute('aria-pressed', (pk.p || 'stand') === id); b.innerHTML = '<b>' + e + '</b><span>' + n + '<small class="ja jah">' + ja + '</small></span>'; b.onclick = () => { setPose(sc, pk, id); renderStudio(); }; PT.appendChild(b); }); }
     h3('Action', 'キャストの 動き');
     [['wave', '👋', 'Bounce', 'ぴょこぴょこ'], ['jump', '🦘', 'Jump', 'ジャンプ'], ['dance', '💃', 'Dance', 'おどる'], ['stand', '🧍', 'Stand', '立つ']].forEach(([id, e, n, ja]) => {
       const b = document.createElement('button'); b.className = 'opt'; b.setAttribute('aria-pressed', sc.act === id); b.innerHTML = '<b>' + e + '</b><span>' + n + '<small class="ja jah">' + ja + '</small></span>'; b.onclick = () => { sfx.squish(); sc.act = id; renderPane(); previewMove(1.6); }; P.appendChild(b); });
   } else if (tab === 'food' || tab === 'prop') {
     const isF = tab === 'food';
-    h3(isF ? 'We ate …' : 'Things', isF ? '食べ物を ドラッグ（文に 2つまで）' : '小道具を ドラッグ');
+    if (isF || tab === 'prop') { h3(isF ? 'Where do you eat?' : 'Furniture', isF ? 'どこで 食べる？ タップで ぜんぶ ならぶよ' : '家具を ドラッグ');
+      const FT = document.createElement('div'); FT.className = 'tiles t3'; P.appendChild(FT);
+      Object.entries(SETS).forEach(([id, S]) => { const b = document.createElement('button'); b.className = 'tile st'; b.setAttribute('aria-pressed', sc.items.some(x => x.t === 'set' && x.id === id)); b.setAttribute('aria-label', S.name);
+        b.innerHTML = '<img alt="" src="' + setSrc(id) + '"><span>' + S.name + '</span>';
+        if (isF) b.onclick = () => { arrange(sc, id); renderStudio(); speak(sc.items.some(x => x.t === 'food') ? lineOf(2) : 'Time to eat!'); };
+        else dragSource(b, { kind: 'set', id, src: setSrc(id) });
+        FT.appendChild(b); }); }
+    h3(isF ? 'We ate …' : 'Things', isF ? '食べ物を ドラッグ（文に 2つまで）。テーブルに おくと のるよ' : '小道具を ドラッグ');
     const T = document.createElement('div'); T.className = 'tiles t3'; P.appendChild(T);
     (isF ? FOODS : PROPS).forEach(f => { const b = document.createElement('button'); b.className = 'tile st'; const used = sc.items.some(it => it.id === f[0]); b.setAttribute('aria-pressed', used); b.setAttribute('aria-label', isF ? f[1] : f[0]);
       b.innerHTML = '<img alt="" src="' + stickSrc(f[0]) + '"><span>' + (isF ? f[1] : f[1]) + '</span>'; if (!isF) b.querySelector('span').className = 'ja';
@@ -715,7 +865,36 @@ function drawStage() {
 (function loop() { if (!$('studio').classList.contains('hide')) drawStage(); requestAnimationFrame(loop); })();
 /* pointer → design coordinates */
 function toStage(e) { const r = stage.getBoundingClientRect(); return { x: (e.clientX - r.left) / r.width * W, y: (e.clientY - r.top) / r.height * H, inside: e.clientX >= r.left && e.clientX <= r.right && e.clientY >= r.top && e.clientY <= r.bottom }; }
-function hitItem(pt) { const sc = movie.scenes[cur]; let best = -1, by = -1; sc.items.forEach((it, n) => { const b = itemBox(it); if (pt.x >= b.x && pt.x <= b.x + b.w && pt.y >= b.y && pt.y <= b.y + b.h && it.y > by) { best = n; by = it.y; } }); return best; }
+function hitItem(pt) { const sc = movie.scenes[cur]; layout(sc); let best = -1, bz = -1e9; sc.items.forEach((it, n) => { const b = itemBox(it), y0 = b.y - (b.lift || 0), pad = it.on ? 10 : 0; let z = zOf(sc, it); if (it.t === 'set') { z -= 1e4; if (it.id === 'blanket' && sc.items.some(o => o !== it && o.t !== 'set')) z -= 1e4; } if (pt.x >= b.x - pad && pt.x <= b.x + b.w + pad && pt.y >= y0 - pad && pt.y <= y0 + b.h + pad && z > bz) { best = n; bz = z; } }); return best; }
+/* which furniture top is under a point (food snaps onto it) */
+function topUnder(sc, x, y) { let hit = null; for (const f of sc.items) { if (f.t !== 'set') continue; const q = topQuad(f), uv = toUV(q, x, y); if (uv.v > -0.25 && uv.v < 1.2 && uv.u > -0.06 && uv.u < 1.06 && (!hit || f.y > hit.f.y)) hit = { f, u: clamp(uv.u, 0.06, 0.94), v: clamp(uv.v, 0.12, 0.92) }; } return hit; }
+function snapOn(sc, it) { const h = topUnder(sc, it.x, it.y); if (h) { it.on = h.f.uid; it.u = h.u; it.v = h.v;
+    for (let k = 0; k < 6; k++) { const o = sc.items.find(o => o !== it && o.on === it.on && Math.abs(o.u - it.u) < 0.13 && Math.abs(o.v - it.v) < 0.22); if (!o) break; it.u = clamp(it.u + (it.u >= o.u ? 0.14 : -0.14), 0.08, 0.92); if (it.u === 0.92 || it.u === 0.08) it.v = clamp(o.v + 0.2, 0.15, 0.9); } // dishes don't pile up
+    it._pop = performance.now(); return true; } it.on = 0; return false; }
+/* 🪑 poses: sitting goes behind the table on its stool, lying goes on the picnic mat */
+function setPose(sc, it, id) {
+  it.p = id; sfx.squish(); it._pop = performance.now();
+  const f = sc.items.find(x => x.t === 'set' && x.id !== 'blanket'), mat = sc.items.find(x => x.t === 'set' && x.id === 'blanket');
+  if (id === 'sit' && f) seatBehind(sc, f);
+  if (id === 'lie' && mat) { const q = topQuad(mat), k = sc.items.filter(x => x.t === 'cast' && x.p === 'lie').indexOf(it); const pt = onPoint(q, 0.28 + 0.44 * (k % 2), 0.34 + 0.2 * (k > 1)); it.x = pt.x; it.y = pt.y + 6; }
+}
+/* the sitters line up behind a table or stall, evenly spaced */
+function seatBehind(sc, f) {
+  const sit = sc.items.filter(x => x.t === 'cast' && (x.p === 'sit' || (f.id === 'stall' && x.p !== 'lie'))); const b = itemBox(f), n = sit.length;
+  sit.forEach((it, j) => { it.x = b.x + b.w * (n === 1 ? 0.5 : 0.24 + 0.52 * j / (n - 1)); it.y = f.y - (f.id === 'stall' ? 46 : 14) * b.s; it.flip = false; });
+}
+/* 🍽️ one tap: furniture in the middle, the cast at it, the food on it — so a meal always looks real */
+function arrange(sc, id) {
+  sc.items = sc.items.filter(x => x.t !== 'set' || x.id === id); let f = sc.items.find(x => x.t === 'set');
+  if (!f) { f = { t: 'set', id, uid: newUid(), x: 640, y: id === 'blanket' ? 640 : 622, s: 1 }; sc.items.unshift(f); }
+  f.x = 640; f.y = id === 'blanket' ? 640 : 622; f._pop = performance.now();
+  const cast = sc.items.filter(x => x.t === 'cast');
+  cast.forEach(it => it.p = id === 'blanket' ? 'lie' : id === 'stall' ? (it.p === 'cheer' ? 'cheer' : 'stand') : 'sit');
+  if (id === 'blanket') cast.forEach((it, k) => setPose(sc, it, 'lie')); else seatBehind(sc, f);
+  const foods = sc.items.filter(x => x.t === 'food'); const n = foods.length;
+  foods.forEach((it, j) => { it.on = f.uid; it.u = n === 1 ? 0.5 : 0.18 + 0.64 * j / (n - 1); it.v = id === 'blanket' ? 0.74 + (j % 2) * 0.12 : 0.62 + (j % 2) * 0.18; it._pop = performance.now() + j * 90; });
+  sfx.plop(); sel = -1; hideTool();
+}
 /* 🖐️ drag from the panel into the set (tap = drop in the middle) */
 function dragSource(el, what) {
   el.addEventListener('pointerdown', e => {
@@ -729,10 +908,17 @@ function dragSource(el, what) {
 function drop(what, pt) {
   const sc = movie.scenes[cur];
   if (what.kind === 'bg') { setBg(cur, what.id); const p = placeOf(what.id); renderStudio(); if (cur === 1 && p[1]) speak(lineOf(1)); else if (cur === 0 && !sc.ev) speak('Choose your memory.'); return; }
-  if (what.kind === 'cast') { const it = sc.items.find(it => it.t === 'cast' && it.k === what.k); if (it) { if (pt) { it.x = clamp(pt.x, 40, W - 40); it.y = clamp(pt.y + 140, HORIZON + 20, FLOOR); } else { it.o = ((it.o ?? movie.cast[it.k].o) + 1) % 4; sfx.squish(); } } else sc.items.push({ t: 'cast', k: what.k, x: pt ? pt.x : 640, y: pt ? clamp(pt.y + 140, HORIZON + 20, FLOOR) : 610, o: movie.cast[what.k].o }); sfx.plop(); renderStudio(); return; }
-  const x = pt ? clamp(pt.x, 40, W - 40) : 380 + Math.random() * 520, y = pt ? clamp(pt.y + 40, HORIZON + 10, FLOOR) : 560 + Math.random() * 60;
-  if (sc.items.filter(it => it.t !== 'cast').length >= 10) { toast('That’s a lot of things! Take some away first. 🗑'); return; }
-  sc.items.push({ t: what.kind, id: what.id, x, y, s: 1 }); sfx.plop(); sel = sc.items.length - 1; renderStudio(); placeTool();
+  if (what.kind === 'cast') { let it = sc.items.find(it => it.t === 'cast' && it.k === what.k); if (it) { if (pt) { it.x = clamp(pt.x, 40, W - 40); it.y = clamp(pt.y + 140, HORIZON + 20, FLOOR); } else { it.o = ((it.o ?? movie.cast[it.k].o) + 1) % 4; sfx.squish(); } } else { it = { t: 'cast', k: what.k, x: pt ? pt.x : 640, y: pt ? clamp(pt.y + 140, HORIZON + 20, FLOOR) : 610, o: movie.cast[what.k].o, p: 'stand' }; sc.items.push(it); } it._pop = performance.now(); sfx.plop(); renderStudio(); return; }
+  if (what.kind === 'set') { sc.items = sc.items.filter(x => x.t !== 'set' || x.id !== what.id); const f = { t: 'set', id: what.id, uid: newUid(), x: pt ? clamp(pt.x, 200, W - 200) : 640, y: pt ? clamp(pt.y + 120, HORIZON + 90, FLOOR) : 622, s: 1, _pop: performance.now() }; sc.items.unshift(f); sfx.plop(); renderStudio(); return; }
+  if (sc.items.filter(it => it.t !== 'cast' && it.t !== 'set').length >= 10) { toast('That’s a lot of things! Take some away first. 🗑'); return; }
+  const it = { t: what.kind, id: what.id, x: pt ? clamp(pt.x, 40, W - 40) : 380 + Math.random() * 520, y: pt ? clamp(pt.y + 30, HORIZON + 10, FLOOR) : 560 + Math.random() * 60, s: 1, _pop: performance.now() };
+  sc.items.push(it);
+  if (what.kind === 'food') {
+    if (!sc.items.some(x => x.t === 'set')) { arrange(sc, EAT_AT[sc.bg] || 'table'); } // food always gets somewhere real to sit
+    else if (!pt || !snapOn(sc, it)) { const f = sc.items.find(x => x.t === 'set'); const n = sc.items.filter(x => x.on === f.uid).length; it.on = f.uid; it.u = clamp(0.2 + (n % 4) * 0.2, 0.1, 0.9); it.v = f.id === 'blanket' ? 0.74 + (n % 2) * 0.12 : 0.62 + (n % 2) * 0.18; }
+    it._pop = performance.now(); sfx.plop(); setTimeout(() => sfx.pick(), 120);
+  } else { if (pt) snapOn(sc, it); sfx.plop(); }
+  sel = sc.items.indexOf(it); renderStudio(); placeTool();
   if (what.kind === 'food' && cur === 2) speak(lineOf(2));
 }
 /* move things on the set */
@@ -741,19 +927,22 @@ stage.addEventListener('pointerdown', e => {
   audio(); const pt = toStage(e); const n = hitItem(pt);
   if (n < 0) { sel = -1; hideTool(); drawStage(); return; }
   sel = n; const it = movie.scenes[cur].items[n]; dragIt = { it, dx: it.x - pt.x, dy: it.y - pt.y, moved: false }; stage.setPointerCapture(e.pointerId); hideTool(); sfx.pick();
+  if (tab === 'cast' && it.t === 'cast') renderPane();
 });
-stage.addEventListener('pointermove', e => { if (!dragIt) return; const pt = toStage(e); dragIt.moved = true; dragIt.it.x = clamp(pt.x + dragIt.dx, 30, W - 30); dragIt.it.y = clamp(pt.y + dragIt.dy, HORIZON + 10, FLOOR); });
-stage.addEventListener('pointerup', () => { if (!dragIt) return; if (dragIt.moved) sfx.squish(); dragIt = null; placeTool(); renderStrip(); });
+stage.addEventListener('pointermove', e => { if (!dragIt) return; const pt = toStage(e), it = dragIt.it; dragIt.moved = true; if (it.on) { it.on = 0; } it.x = clamp(pt.x + dragIt.dx, 30, W - 30); it.y = clamp(pt.y + dragIt.dy, it.t === 'set' ? HORIZON + 90 : HORIZON - 60, FLOOR); });
+stage.addEventListener('pointerup', () => { if (!dragIt) return; const it = dragIt.it, sc = movie.scenes[cur];
+  if (dragIt.moved) { if (it.t === 'food' || it.t === 'prop') { if (snapOn(sc, it)) sfx.plop(); else { it.y = clamp(it.y, HORIZON + 10, FLOOR); sfx.squish(); } } else if (it.t === 'cast' && it.p === 'sit') { const f = sc.items.find(x => x.t === 'set' && x.id !== 'blanket'); if (f && Math.abs(it.y - f.y) < 140 && Math.abs(it.x - f.x) < itemBox(f).w * 0.6) { it.y = f.y - 14 * itemBox(f).s; it._pop = performance.now(); } sfx.squish(); } else sfx.squish(); }
+  dragIt = null; placeTool(); renderStrip(); });
 function hideTool() { $('tool').classList.add('hide'); }
 function placeTool() {
   const sc = movie.scenes[cur], it = sc.items[sel]; if (!it) return hideTool();
   const T = $('tool'); T.innerHTML = ''; const b = itemBox(it), r = stage.getBoundingClientRect(), wr = $('stageWrap').getBoundingClientRect();
   const btn = (e, lbl, fn) => { const x = document.createElement('button'); x.textContent = e; x.setAttribute('aria-label', lbl); x.title = lbl; x.onclick = ev => { ev.stopPropagation(); fn(); renderStrip(); placeTool(); }; T.appendChild(x); };
-  btn('↔️', 'Flip', () => { it.flip = !it.flip; sfx.squish(); });
-  if (it.t === 'cast') btn('👕', 'Change clothes', () => { it.o = ((it.o ?? movie.cast[it.k].o) + 1) % 4; sfx.squish(); });
+  if (it.t !== 'set') btn('↔️', 'Flip', () => { it.flip = !it.flip; sfx.squish(); });
+  if (it.t === 'cast') { btn('👕', 'Change clothes', () => { it.o = ((it.o ?? movie.cast[it.k].o) + 1) % 4; sfx.squish(); }); btn(poseOf(it.p)[3], 'Change pose', () => { const i = POSES.findIndex(p => p[0] === (it.p || 'stand')); setPose(sc, it, POSES[(i + 1) % POSES.length][0]); if (tab === 'cast') renderPane(); }); }
   btn('➕', 'Bigger', () => { it.s = clamp((it.s || 1) * 1.15, 0.5, 2); sfx.pick(); });
   btn('➖', 'Smaller', () => { it.s = clamp((it.s || 1) / 1.15, 0.5, 2); sfx.pick(); });
-  btn('🗑️', 'Take away', () => { sc.items.splice(sel, 1); sel = -1; sfx.whoosh(); renderStudio(); });
+  btn('🗑️', 'Take away', () => { if (it.t === 'set') for (const o of sc.items) if (o.on === it.uid) { o.on = 0; o.y = clamp(it.y + 14, HORIZON + 10, FLOOR); } sc.items.splice(sel, 1); sel = -1; sfx.whoosh(); renderStudio(); });
   const k = r.width / W; let x = r.left - wr.left + (b.x + b.w / 2) * k, y = r.top - wr.top + b.y * k - 6;
   x = clamp(x, 130, wr.width - 130); y = clamp(y, 54, wr.height);
   T.style.left = x + 'px'; T.style.top = y + 'px'; T.classList.toggle('hide', sel < 0);
@@ -798,15 +987,15 @@ async function sceneVoices(m, rr) {
     else out.push(cfg.voice === 'on' ? await clipOf(line) : null); }
   return out;
 }
-async function premiere(m, sample, record, theater) {
-  audio(); stopVoice(); show('cinema'); fitCin(); sfx.projector(true);
-  const voices = await sceneVoices(m, sample ? null : recs);
+async function premiere(m, sample, record, theater, opt = {}) {
+  audio(); stopVoice(); show('cinema'); fitCin(); sfx.projector(true); $('mystery').classList.add('hide');
+  const voices = opt.live ? [null, null, null, null] : await sceneVoices(m, sample || opt.festival ? null : recs);
   const LEN = cfg.len === 'long' ? 1.6 : cfg.len === 'short' ? 0.6 : 1.1;
   const seg = [{ k: 'leader', d: 3.2 }, { k: 'title', d: 3.6 }];
-  for (let i = 0; i < 4; i++) { const v = voices[i]; seg.push({ k: 'scene', i, d: Math.max(4.4, (v ? v.dur : 2) + 2.2) + LEN, v }); }
+  for (let i = 0; i < 4; i++) { const v = voices[i]; seg.push({ k: 'scene', i, d: Math.max(4.4, (v ? v.dur : 2.6) + 2.4) + LEN + (opt.live ? 1.6 : 0), v }); }
   seg.push({ k: 'end', d: 3 }, { k: 'credits', d: 7.5 });
   let T = 0; for (const s of seg) { s.t0 = T; T += s.d; }
-  film = { m, seg, T, t: 0, start: 0, fired: new Set(), fx: m.scenes.map(sc => fxOf(sc) ? particles(fxOf(sc)) : null), done: false, sample, theater, rec: null };
+  film = { m, seg, T, t: 0, start: 0, fired: new Set(), fx: m.scenes.map(sc => fxOf(sc) ? particles(fxOf(sc)) : null), done: false, sample, theater, rec: null, opt, shown: new Set() };
   let rec = null;
   if (record) rec = startRecording();
   film.rec = rec;
@@ -817,6 +1006,7 @@ function filmAt(t) { const f = film; for (const s of f.seg) if (t >= s.t0 && t <
 let lastT = 0;
 function filmFrame(now) {
   const f = film; if (!f || f.done) return;
+  if (f.hold != null) { f.start = performance.now() - f.hold * 1000; } // 🤫 Mystery: the film waits while the class guesses
   const t = Math.max(0, (performance.now() - f.start) / 1000), dt = clamp(t - lastT, 0, 0.05); lastT = t; f.t = t;
   if (t >= f.T) return endFilm();
   const s = filmAt(t), lt = t - s.t0, m = f.m;
@@ -843,14 +1033,18 @@ function filmFrame(now) {
     cc.globalAlpha = 1; filmLook(cc, t);
   } else if (s.k === 'scene') {
     const i = s.i, sc = m.scenes[i], p = lt / s.d;
-    once('sc' + i, () => { sfx.whoosh(); });
-    if (lt > 0.9) once('v' + i, () => { if (s.v) { duck(true); playBuf(s.v.buf, s.v.start, s.v.dur); } });
-    drawScene(cc, m, i, lt, { play: true, cam: p, hop: lt });
+    once('sc' + i, () => { sfx.whoosh(); placeSound(sc.bg, s.d); });
+    const VT = 1.1, vd = s.v ? s.v.dur : 2.6;
+    if (lt > VT && f.opt.mystery && !f.shown.has(i)) { if (f.hold == null) { f.hold = t; askMystery(i); } }
+    else if (lt > VT) once('v' + i, () => { if (s.v) { duck(true); playBuf(s.v.buf, s.v.start, s.v.dur); } });
+    const talking = lt > VT && lt < VT + vd && f.hold == null, close = talking && sc.close !== false && !!sc.items.some(x => x.t === 'cast');
+    drawScene(cc, m, i, lt, { play: true, cam: close ? (lt - VT) / vd : p, hop: lt, close, talk: talking ? voiceLevel() : 0 });
     const fx = f.fx[i]; if (fx && lt > 0.6) { fx.step(dt); fx.draw(cc); }
     // a soft fade between scenes
     const fin = clamp(lt / 0.45, 0, 1), fout = clamp((s.d - lt) / 0.45, 0, 1); cc.fillStyle = 'rgba(0,0,0,' + (1 - Math.min(fin, fout)) + ')'; cc.fillRect(0, 0, W, H);
     filmLook(cc, t);
-    const line = lineOf(i, m), vd = s.v ? s.v.dur : 2; subtitle(cc, line, clamp((lt - 0.9) / Math.max(0.6, vd - 0.15), 0, 1));
+    const line = lineOf(i, m); if (!f.opt.mystery || f.shown.has(i)) subtitle(cc, line, clamp((lt - VT) / Math.max(0.6, vd - 0.15), 0, 1));
+    else { cc.save(); cc.font = '700 38px Fredoka, sans-serif'; cc.textAlign = 'center'; cc.textBaseline = 'middle'; cc.fillStyle = '#ffd56b'; cc.fillText('🤫 ? ? ? ? ? ?', W / 2, H - BAR / 2); cc.restore(); }
     cc.fillStyle = 'rgba(255,231,168,.85)'; cc.font = '600 22px Fredoka, sans-serif'; cc.textAlign = 'left'; cc.textBaseline = 'middle'; cc.fillText('SCENE ' + (i + 1), 24, BAR * 0.35);
   } else if (s.k === 'end') {
     once('end', () => { sfx.tada(); speak('The End.'); });
@@ -869,7 +1063,8 @@ function filmFrame(now) {
   requestAnimationFrame(filmFrame);
 }
 function endFilm(skip) {
-  const f = film; if (!f || f.done) return; f.done = true; music(false); sfx.projector(false); stopVoice(); duck(false);
+  const f = film; if (!f || f.done) return; f.done = true; music(false); sfx.projector(false); stopVoice(); duck(false); $('mystery').classList.add('hide');
+  if (f.opt && f.opt.onEnd) { if (f.rec) f.rec.finish(); f.opt.onEnd(skip); return; }
   if (f.rec) f.rec.finish();
   if (f.sample) { show('lobby'); return; }
   openFest();
@@ -930,13 +1125,13 @@ async function openTheater() {
   show('theater'); const P = $('posters'); P.innerHTML = '<p style="padding:20px">Loading…</p>';
   let L = []; try { L = (await listMovies()).sort((a, b) => b.id - a.id); } catch (e) {}
   P.innerHTML = L.length ? '' : '<p style="padding:20px;font-size:18px">No movies yet. Make one and press 🍿 Save to the Theater!<br><span class="ja jah">まだ 映画が ないよ。作って 🍿で 保存しよう！</span></p>';
-  for (const r of L) { const b = document.createElement('button'); b.className = 'poster'; b.innerHTML = '<img alt="" src="' + r.thumb + '"><div><span class="del" role="button" aria-label="Delete">🗑️</span><b>' + esc(r.m.director || 'Movie') + '</b><small>' + esc(lineOf(0, r.m)) + ' · ' + r.date + '</small></div>';
-    b.onclick = async e => { if (e.target.classList.contains('del')) { if (confirm('Delete this movie?')) { await delMovie(r.id); openTheater(); } return; }
+  for (const r of L) { const b = document.createElement('button'); b.className = 'poster'; b.innerHTML = '<img alt="" src="' + r.thumb + '"><div><span class="del" role="button" aria-label="Delete">🗑️</span><span class="del snd" role="button" aria-label="Send to the TV" style="margin-right:8px">📤</span><b>' + esc(r.m.director || 'Movie') + '</b><small>' + esc(lineOf(0, r.m)) + ' · ' + r.date + '</small></div>';
+    b.onclick = async e => { if (e.target.classList.contains('snd')) { showQR(r.m); return; } if (e.target.classList.contains('del')) { if (confirm('Delete this movie?')) { await delMovie(r.id); openTheater(); } return; }
       audio(); const rr = []; for (const v of r.voices || []) { if (v && v.blob) { try { rr.push({ buf: await AC.decodeAudioData(await v.blob.arrayBuffer()), blob: v.blob, line: v.line }); } catch (er) { rr.push(null); } } else rr.push(null); }
       const old = recs; recs = rr; await Promise.all(sceneImgs(r.m).map(s => img(s).ready)); premiere(r.m, false, false, true); recs = old; };
     P.appendChild(b); }
 }
-const sceneImgs = m => [...m.scenes.map(s => bgSrc(s.bg)), ...m.cast.flatMap(c => [0, 1, 2, 3].map(o => castSrc(c.c, c.h, o))), ...m.scenes.flatMap(s => s.items.filter(i => i.id).map(i => stickSrc(i.id)))];
+const sceneImgs = m => [...m.scenes.filter(s => s.bg).map(s => bgSrc(s.bg)), ...m.scenes.flatMap(s => s.items.map(it => it.t === 'cast' ? (c => castSrc(c.c, c.h, it.o ?? c.o, it.p))(m.cast[it.k] || m.cast[0]) : it.t === 'set' ? setSrc(it.id) : stickSrc(it.id)))];
 $('btnTheater').onclick = () => { audio(); sfx.pick(); openTheater(); };
 $('thBack').onclick = () => show('lobby');
 
@@ -944,13 +1139,13 @@ $('thBack').onclick = () => show('lobby');
 function sampleMovie() {
   return { director: 'Tsunagi Studio', cast: [{ c: 'haruto', h: 0, o: 0, name: 'Haruto' }, { c: 'yui', h: 0, o: 0, name: 'Yui' }],
     scenes: [
-      { bg: 'kyoto', ev: 'trip', cam: 'tilt', act: 'wave', feel: '', items: [{ t: 'cast', k: 0, x: 560, y: 596, o: 0 }, { t: 'cast', k: 1, x: 740, y: 580, o: 0 }, { t: 'prop', id: 'camera', x: 860, y: 610, s: 0.9 }] },
-      { bg: 'nara', ev: '', cam: 'pan', act: 'jump', feel: '', items: [{ t: 'cast', k: 0, x: 470, y: 610, o: 0 }, { t: 'cast', k: 1, x: 640, y: 596, o: 0, flip: true }, { t: 'prop', id: 'backpack', x: 300, y: 620, s: 0.9 }] },
-      { bg: 'kyoto', ev: '', cam: 'zoom', act: 'wave', feel: '', items: [{ t: 'cast', k: 0, x: 540, y: 600, o: 2 }, { t: 'cast', k: 1, x: 720, y: 600, o: 2 }, { t: 'food', id: 'dango', x: 420, y: 620, s: 1.1 }, { t: 'food', id: 'yatsuhashi', x: 860, y: 625, s: 1.1 }] },
-      { bg: 'miyajima', ev: '', cam: 'still', act: 'dance', feel: 'beautiful', items: [{ t: 'cast', k: 0, x: 560, y: 610, o: 2 }, { t: 'cast', k: 1, x: 720, y: 610, o: 2 }, { t: 'prop', id: 'uchiwa', x: 860, y: 620, s: 0.9 }] }
+      { bg: 'kyoto', ev: 'trip', cam: 'tilt', act: 'wave', feel: '', items: [{ t: 'cast', k: 0, x: 560, y: 596, o: 0, p: 'stand' }, { t: 'cast', k: 1, x: 740, y: 580, o: 0, p: 'stand' }, { t: 'prop', id: 'camera', x: 860, y: 610, s: 1 }] },
+      { bg: 'nara', ev: '', cam: 'pan', act: 'jump', feel: '', items: [{ t: 'cast', k: 0, x: 470, y: 610, o: 0, p: 'cheer' }, { t: 'cast', k: 1, x: 640, y: 596, o: 0, flip: true, p: 'stand' }, { t: 'prop', id: 'backpack', x: 300, y: 620, s: 1 }] },
+      { bg: 'kyoto', ev: '', cam: 'zoom', act: 'wave', feel: '', auto: 1, items: [{ t: 'set', id: 'table', uid: 7, x: 640, y: 622, s: 1 }, { t: 'cast', k: 0, x: 545, y: 588, o: 2, p: 'sit' }, { t: 'cast', k: 1, x: 735, y: 588, o: 2, p: 'sit' }, { t: 'food', id: 'dango', on: 7, u: 0.3, v: 0.66 }, { t: 'food', id: 'yatsuhashi', on: 7, u: 0.7, v: 0.7 }, { t: 'food', id: 'kakigori', on: 7, u: 0.5, v: 0.45 }] },
+      { bg: 'miyajima', ev: '', cam: 'still', act: 'dance', feel: 'beautiful', items: [{ t: 'cast', k: 0, x: 560, y: 610, o: 2, p: 'cheer' }, { t: 'cast', k: 1, x: 720, y: 610, o: 2, p: 'cheer' }, { t: 'prop', id: 'uchiwa', x: 860, y: 620, s: 1 }] }
     ] };
 }
-$('btnSample').onclick = () => { audio(); sfx.clap(); premiere(sampleMovie(), true); };
+$('btnSample').onclick = async () => { audio(); sfx.clap(); const m = sampleMovie(); await Promise.all(sceneImgs(m).map(x => img(x).ready)); premiere(m, true); };
 $('btnMake').onclick = () => { audio(); sfx.clap(); movie = movie || newMovie(); seat = 0; show('casting'); renderCasting(true); speak('Who is in your movie?'); };
 $('btnSet').onclick = $('stSet').onclick = () => { renderSet(); $('set').classList.remove('hide'); };
 $('setOk').onclick = () => { $('set').classList.add('hide'); if (!$('studio').classList.contains('hide')) renderStudio(); };
@@ -968,8 +1163,90 @@ vPreload(window.MD.allLines(), pics, (n, t) => { [...reel.children].forEach((b, 
   .then(() => { ready = true; $('load').classList.add('hide'); $('lobbyBtns').classList.remove('hide'); });
 setTimeout(() => { if (!ready) { $('load').classList.add('hide'); $('lobbyBtns').classList.remove('hide'); } }, 20000); // never lock the doors on a slow network
 movie = newMovie();
+
+/* ---------- 📤 a whole movie in one QR code (no internet needed): ids + positions, no voices ---------- */
+const IDS = [...FOODS.map(f => f[0]), ...PROPS.map(p => p[0]), 'table', 'stall', 'blanket'];
+const CAMS = ['still', 'zoom', 'pan', 'tilt'], ACTS = ['wave', 'jump', 'dance', 'stand'];
+function packMovie(m) {
+  const P = PLACES.map(p => p[0]), E = EVENTS.map(e => e[0]), F = FEELS.map(f => f[0]), K = CAST.map(c => c[0]), R = Math.round;
+  return 'MD1' + encodeURIComponent(JSON.stringify([m.director || '', m.cast.map(c => [K.indexOf(c.c), c.h, c.o, c.name]), m.scenes.map(sc => [P.indexOf(sc.bg), E.indexOf(sc.ev), F.indexOf(sc.feel), CAMS.indexOf(sc.cam), ACTS.indexOf(sc.act),
+    sc.items.map(it => it.t === 'cast' ? [0, it.k, R(it.x), R(it.y), it.o ?? -1, POSES.findIndex(p => p[0] === (it.p || 'stand')), it.flip ? 1 : 0]
+      : [it.t === 'food' ? 1 : it.t === 'prop' ? 2 : 3, IDS.indexOf(it.id), R(it.x), R(it.y), R((it.s || 1) * 100), it.flip ? 1 : 0, it.uid || 0, it.on || 0, R((it.u || 0) * 100), R((it.v || 0) * 100)])])])).replace(/%2C/g, ',').replace(/%5B/g, '[').replace(/%5D/g, ']');
+}
+function unpackMovie(str) {
+  if (!str || str.slice(0, 3) !== 'MD1') return null;
+  try { const [d, c, sc] = JSON.parse(decodeURIComponent(str.slice(3))); const P = PLACES.map(p => p[0]), E = EVENTS.map(e => e[0]), F = FEELS.map(f => f[0]), K = CAST.map(c => c[0]);
+    return { director: String(d).slice(0, 20), cast: c.slice(0, 3).map(([k, h, o, n]) => ({ c: K[k] || 'haruto', h: h ? 1 : 0, o: clamp(o | 0, 0, 3), name: String(n).slice(0, 14) })),
+      scenes: sc.slice(0, 4).map(([b, e, f, cam, act, items]) => ({ bg: P[b] || '', ev: E[e] || '', feel: F[f] || '', cam: CAMS[cam] || 'still', act: ACTS[act] || 'wave',
+        items: items.map(a => a[0] === 0 ? { t: 'cast', k: a[1], x: a[2], y: a[3], o: a[4] < 0 ? undefined : a[4], p: (POSES[a[5]] || POSES[0])[0], flip: !!a[6] }
+          : { t: ['', 'food', 'prop', 'set'][a[0]], id: IDS[a[1]], x: a[2], y: a[3], s: a[4] / 100, flip: !!a[5], uid: a[6] || undefined, on: a[7] || 0, u: a[8] / 100, v: a[9] / 100 }).filter(it => it.t !== 'set' || SETS[it.id]) })) };
+  } catch (e) { return null; }
+}
+function showQR(m) {
+  const txt = packMovie(m); let q; try { q = qrcode(0, 'L'); q.addData(txt); q.make(); } catch (e) { toast('This movie is too big for one QR code. Take a few things away.'); return; }
+  const n = q.getModuleCount(), c = $('qrc'), x = c.getContext('2d'), cell = Math.floor(c.width / (n + 8)), off = Math.floor((c.width - cell * n) / 2);
+  x.fillStyle = '#fff'; x.fillRect(0, 0, c.width, c.height); x.fillStyle = '#000';
+  for (let r = 0; r < n; r++) for (let k = 0; k < n; k++) if (q.isDark(r, k)) x.fillRect(off + k * cell, off + r * cell, cell, cell);
+  $('qrInfo').textContent = (m.director || 'Movie') + ' · ' + lineOf(0, m); $('qrm').classList.remove('hide'); sfx.sparkle();
+}
+$('qrOk').onclick = () => $('qrm').classList.add('hide');
+$('fSend').onclick = () => showQR(film.m);
+$('fMystery').onclick = () => premiere(film.m, film.sample, false, film.theater, { mystery: true });
+$('myGo').onclick = () => revealMystery();
+
+/* ---------- 🏆 Class Film Festival on the TV: scan every pair's QR, play them all, clap-o-meter, trophies ---------- */
+const FEST = { films: store.get('festFilms', []).map(s => ({ s, m: unpackMovie(s), score: 0 })).filter(f => f.m) };
+const saveFest = () => store.set('festFilms', FEST.films.map(f => f.s));
+function addFilm(str) {
+  if (FEST.films.some(f => f.s === str)) { toast('This movie is already here! 🎞️'); return false; }
+  const m = unpackMovie(str); if (!m) return false; FEST.films.push({ s: str, m, score: 0 }); saveFest(); sfx.tada(); toast('🎞️ ' + (m.director || 'A movie') + ' is in the festival!'); renderTv(); return true;
+}
+function renderTv() {
+  const L = $('tvFilms'); L.innerHTML = ''; $('tvCount').textContent = FEST.films.length + ' 本';
+  FEST.films.forEach((f, i) => { const d = document.createElement('div'); d.className = 'tvf'; const c = document.createElement('canvas'); c.width = 320; c.height = 180; const x = c.getContext('2d'); x.scale(0.25, 0.25); drawScene(x, f.m, 0, 0, {}); d.appendChild(c);
+    d.insertAdjacentHTML('beforeend', '<b>🎬 ' + esc(f.m.director || 'Movie') + '</b><button class="x" aria-label="Remove">✕</button>' + (f.score ? '<span class="sc">👏 ' + f.score + '</span>' : ''));
+    d.querySelector('.x').onclick = () => { FEST.films.splice(i, 1); saveFest(); renderTv(); }; L.appendChild(d); });
+  $('tvStart').disabled = !FEST.films.length;
+}
+let camStream = null, camTimer = 0;
+async function startCam() {
+  if (camStream) return; const V = $('camV');
+  try { camStream = await navigator.mediaDevices.getUserMedia({ video: { facingMode: 'environment', width: { ideal: 1280 } } }); } catch (e) { $('camHint').textContent = 'No camera here. Use 🍿 From this tablet, or open the festival on a device with a camera.'; return; }
+  V.srcObject = camStream; await V.play().catch(() => {}); $('camHint').textContent = 'Hold a tablet’s QR code in front of the camera.'; const c = document.createElement('canvas'), x = c.getContext('2d', { willReadFrequently: true });
+  camTimer = setInterval(() => { if (!V.videoWidth || !window.jsQR) return; c.width = 640; c.height = Math.round(640 * V.videoHeight / V.videoWidth); x.drawImage(V, 0, 0, c.width, c.height); const d = x.getImageData(0, 0, c.width, c.height); const r = jsQR(d.data, c.width, c.height, { inversionAttempts: 'dontInvert' }); if (r && r.data && r.data.startsWith('MD1')) addFilm(r.data); }, 350);
+}
+function stopCam() { clearInterval(camTimer); if (camStream) camStream.getTracks().forEach(t => t.stop()); camStream = null; }
+$('btnFest').onclick = () => { audio(); sfx.clap(); show('tv'); renderTv(); speak('Welcome to the Film Festival!'); };
+$('camGo').onclick = () => startCam();
+$('tvBack').onclick = () => { stopCam(); show('lobby'); };
+$('tvLocal').onclick = async () => { let L = []; try { L = await listMovies(); } catch (e) {} if (!L.length) { toast('No movies saved on this tablet yet.'); return; } let n = 0; for (const r of L) if (!FEST.films.some(f => f.s === packMovie(r.m))) { FEST.films.push({ s: packMovie(r.m), m: r.m, score: 0 }); n++; } saveFest(); renderTv(); toast('🎞️ ' + n + ' movies added.'); };
+const FMODES = [['model', '🔊 Model voice: the American voice reads each line.'], ['live', '🎤 Live voices: each director says the lines while the film plays.'], ['mystery', '🤫 Mystery: each film stops before every line — the class guesses, then 🔊 Reveal.']];
+$('tvSet').onclick = () => { const i = (FMODES.findIndex(f => f[0] === store.get('festMode', 'model')) + 1) % 3; store.set('festMode', FMODES[i][0]); toast(FMODES[i][1], 4000); };
+$('tvStart').onclick = () => { stopCam(); runFest(0); };
+async function runFest(i) {
+  if (i >= FEST.films.length) return ceremony();
+  const f = FEST.films[i]; await Promise.all(sceneImgs(f.m).map(s => img(s).ready));
+  const mode = store.get('festMode', 'model'); premiere(f.m, false, false, false, { festival: true, live: mode === 'live', mystery: mode === 'mystery', onEnd: skip => { if (skip === true) { show('tv'); renderTv(); return; } clapMeter(f).then(() => runFest(i + 1)); } });
+}
+/* 👏 the class claps; the microphone measures it for 5 seconds (no mic → the teacher taps) */
+async function clapMeter(f) {
+  const O = $('clap'); O.classList.remove('hide'); $('meterFill').style.width = '0%'; $('clapNum').textContent = '0'; const M = $('clapManual'); M.innerHTML = ''; speak('Clap for this movie!');
+  let stream = null; try { stream = await navigator.mediaDevices.getUserMedia({ audio: { echoCancellation: false, noiseSuppression: false, autoGainControl: false } }); } catch (e) {}
+  if (!stream) return new Promise(done => { [['👏', 'Small', 40], ['👏👏', 'Big', 70], ['👏👏👏', 'Huge!', 95]].forEach(([e, n, v]) => { const b = document.createElement('button'); b.className = 'big alt'; b.textContent = e + ' ' + n; b.onclick = () => { f.score = v; $('clapNum').textContent = v; $('meterFill').style.width = v + '%'; sfx.tada(); setTimeout(() => { O.classList.add('hide'); saveFest(); done(); }, 900); }; M.appendChild(b); }); });
+  await sleep(1300); const src = AC.createMediaStreamSource(stream), an = AC.createAnalyser(); an.fftSize = 1024; src.connect(an); const buf = new Uint8Array(an.fftSize); let sum = 0, n = 0, peak = 0; const t0 = performance.now();
+  await new Promise(done => { (function tick() { an.getByteTimeDomainData(buf); let e = 0; for (let i = 0; i < buf.length; i++) { const v = (buf[i] - 128) / 128; e += v * v; } const r = Math.sqrt(e / buf.length), lv = clamp(r * 260, 0, 100); sum += lv; n++; peak = Math.max(peak, lv);
+    $('meterFill').style.width = lv + '%'; $('clapNum').textContent = Math.round(sum / n * 0.6 + peak * 0.4); if (performance.now() - t0 < 5000) requestAnimationFrame(tick); else done(); })(); });
+  stream.getTracks().forEach(t => t.stop()); f.score = Math.round(sum / n * 0.6 + peak * 0.4); saveFest(); sfx.tada(); await sleep(900); O.classList.add('hide');
+}
+async function ceremony() {
+  show('ceremony'); const P = $('podium'); P.innerHTML = ''; const top = [...FEST.films].sort((a, b) => b.score - a.score).slice(0, 3); const order = [1, 0, 2].filter(i => top[i]);
+  for (const i of order) { const f = top[i], d = document.createElement('div'); const c = document.createElement('canvas'); c.width = 384; c.height = 216; const x = c.getContext('2d'); x.scale(0.3, 0.3); drawScene(x, f.m, 2, 0, {}); d.appendChild(c);
+    d.insertAdjacentHTML('beforeend', '<span>' + ['🥇', '🥈', '🥉'][i] + ' ' + esc(f.m.director || 'Movie') + ' · 👏 ' + f.score + '</span><i style="height:' + [150, 100, 70][i] + 'px">' + (i + 1) + '</i>'); d.style.opacity = 0; P.appendChild(d); }
+  music(true); await speak('And the winner is…'); [...P.children].forEach((d, k) => setTimeout(() => { d.style.transition = 'opacity .6s, transform .6s'; d.style.opacity = 1; sfx.tada(); }, k * 700)); setTimeout(fireConfetti, 2000); setTimeout(() => music(false), 9000);
+}
+$('cerBack').onclick = () => { show('tv'); renderTv(); };
 /* test hook */
-window.__md = { get movie() { return movie; }, set movie(v) { movie = v; }, lineOf, sceneDone, premiere, sampleMovie, openStudio, drop, retellLines, get film() { return film; }, missing: async () => { await vindex(); return window.MD.allLines().filter(l => !VIDX || !VIDX.lines[vkey(l)]); } };
+window.__md = { pack: x => packMovie(x), unpack: x => unpackMovie(x), addFilm: x => addFilm(x), get movie() { return movie; }, set movie(v) { movie = v; }, lineOf, sceneDone, premiere, sampleMovie, openStudio, drop, retellLines, get film() { return film; }, missing: async () => { await vindex(); return window.MD.allLines().filter(l => !VIDX || !VIDX.lines[vkey(l)]); } };
 }
 </script>
 </body>
