@@ -2533,3 +2533,14 @@ Renjith: "It asks What time is it?, the sentence and the clock both show 6, ✔ 
   everyone!", thumbs up (⚙️ can turn it off); 🖼️ Movie poster — an A4 PNG with the title, a big still, three small
   scenes, cast, director, the ALT's review and the TV QR code; Print or Download. The classroom photo no longer has
   the ALT baked in (he is a sprite, drawn behind the seated class).
+
+## Dec 15 2026 (evening) — 🎬 Movie Director 2.3 (Renjith: 18/25)
+- **Fix:** a feeling's effect (e.g. "wonderful" bubbles) kept floating into the next movie and into other scenes: the
+  studio preview effect is now always the current scene's own (`fxOf`).
+- **Eating:** a food stall is the default for scene 3 everywhere (table in the aquarium, classroom and stage; the
+  picnic mat in Things). Kids stand in FRONT of the stall at its sides, like customers (`standAtStall`). On the picnic
+  mat only the star lies down; friends sit beside the mat.
+- **Places that move:** fireworks over the summer festival, bubbles in the aquarium (unless a feeling effect is chosen).
+- **🙋 Question time** (after the premiere): a classmate in the classroom raises a hand and asks about the film in the
+  Kokoro voice ("Where did you go?" "Who did you go with?" "What was your favorite food?" …); the directors answer
+  live in 10 s, then 👂 hear a model answer built from their own film. 6 new Kokoro lines.

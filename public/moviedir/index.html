@@ -154,6 +154,10 @@ button:focus-visible,input:focus-visible{outline:3px solid var(--gold);outline-o
 .award b{font-size:26px}
 .award.won{background:linear-gradient(#ffe28a,#f0b840)}
 #printPoster{display:none}
+.sheet.qa{max-width:min(720px,96vw);max-height:94vh;overflow:auto;text-align:center}.qa-room{max-width:min(100%,calc(40vh * 1.78));margin:0 auto}.qa-q .round{vertical-align:middle;margin-left:6px}.qa-room .qa-alt{position:absolute;left:22.7%;bottom:30.6%;height:39.7%;width:auto;transform:translateX(-50%)}.qa-room{position:relative;border-radius:14px;overflow:hidden;box-shadow:0 0 0 4px #3b2c22}.qa-room img{display:block;width:100%}.qa-room .qa-front{position:absolute;inset:0;height:100%}
+.qa-hand{position:absolute;font-size:clamp(28px,5vw,52px);transform:translate(-50%,-100%);animation:qaWave .8s ease-in-out infinite alternate;filter:drop-shadow(0 3px 4px rgba(0,0,0,.5))}@keyframes qaWave{from{transform:translate(-50%,-100%) rotate(-12deg)}to{transform:translate(-50%,-112%) rotate(12deg)}}
+.qa-q{font-size:clamp(22px,3.4vw,34px);font-weight:700;margin:12px 0 0}.qa-ja{margin:4px 0 8px;color:#8a6a55}.qa-timer{height:12px;border-radius:99px;background:#eadcc4;overflow:hidden}.qa-timer i{display:block;height:100%;width:100%;background:linear-gradient(90deg,#3bceac,#ffd23f,#ff5d73);transition:width .2s linear}
+.qa-tip{margin:6px 0}.qa-model{font-size:clamp(20px,3vw,28px);font-weight:700;color:#2f6f4f;background:#e3f6ea;border-radius:12px;padding:8px 12px}.qa-btns{display:flex;gap:10px;flex-wrap:wrap;justify-content:center;margin-top:8px}.qa-count{color:#8a6a55;margin:8px 0 0}
 @media print{@page{size:A4 portrait;margin:0}body.printing>*{display:none!important}body.printing #printPoster{display:block!important}#printPoster img{width:100%;height:auto;display:block}}
 #stills{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px}#stills figure{margin:0}#stills canvas{width:100%;aspect-ratio:16/9;border-radius:10px;display:block;box-shadow:0 0 0 3px #3b2c22}#stills figcaption{font-size:clamp(12px,1.4vw,16px);font-weight:600;margin-top:4px}
 .retell p{font-size:clamp(17px,2.2vw,24px);line-height:1.35;margin:4px 0;padding:6px 10px;border-radius:12px;background:#fff1d6}
@@ -308,6 +312,7 @@ button:focus-visible,input:focus-visible{outline:3px solid var(--gold);outline-o
       <button class="big alt" id="fVideo">💾 Save as a video</button>
       <button class="big alt" id="fMystery">🤫 Mystery premiere</button>
       <button class="big alt" id="fSend">📤 Send to the TV</button>
+      <button class="big" id="fQA">🙋 Question time</button>
       <button class="big alt" id="fPoster">🖼️ Movie poster</button>
       <button class="big" id="fNew">🎬 New movie</button>
     </div>
@@ -321,6 +326,14 @@ button:focus-visible,input:focus-visible{outline:3px solid var(--gold);outline-o
 </section>
 
 <div id="mystery" class="hide" role="dialog" aria-label="Guess the line"><div class="mycard"><b>🤫 What’s the line?</b><span class="ja jah">何て 言うかな？ みんなで 言ってみよう！</span><small id="myQ"></small><small class="ja jah" id="myQja"></small><button class="big gold" id="myGo">🔊 Reveal!</button></div></div>
+<div id="qam" class="ov hide" role="dialog" aria-modal="true"><div class="sheet qa"><h2>🙋 Question time! <span class="ja">しつもんタイム：クラスの しつもんに 答えよう</span></h2>
+<div class="qa-room"><img src="art/bg/classroom.webp" alt="The class"><img class="qa-alt" src="art/alt/alt_fold.webp" alt=""><img class="qa-front" src="art/bg/classroom_front.webp" alt=""><span id="qaHand" class="qa-hand">🙋</span></div>
+<p class="qa-q"><span id="qaQ"></span> <button class="round" id="qaHear" aria-label="Hear the question">🔊</button></p>
+<p class="qa-ja ja" id="qaJ"></p>
+<div class="qa-timer"><i id="qaBar"></i></div><p class="qa-tip" id="qaTip">⏱️ Answer in English! <span class="ja">英語で 答えよう</span></p>
+<p class="qa-model hide" id="qaModel"></p>
+<div class="qa-btns"><button class="big alt" id="qaShow">👂 Model answer</button><button class="big" id="qaNext">Next question ➜</button><button class="big alt" id="qaDone">✅ Finish</button></div>
+<p class="qa-count" id="qaCount"></p></div></div>
 <div id="posterm" class="ov hide" role="dialog" aria-modal="true"><div class="sheet" style="text-align:center;max-width:min(560px,94vw)"><h2>🖼️ Movie poster <span class="ja">ポスター（A4）</span></h2><img id="posterImg" alt="Movie poster" style="width:100%;max-height:62vh;object-fit:contain;border-radius:8px;box-shadow:0 4px 18px rgba(0,0,0,.35)"><div class="u-btns" style="display:flex;gap:10px;justify-content:center;margin-top:12px;flex-wrap:wrap"><button class="big" id="posterPrint">🖨️ Print</button><a class="big alt" id="posterDl" download="movie-poster.png" style="text-decoration:none;display:inline-flex;align-items:center">⬇️ Download</a><button class="big alt" id="posterOk">Close</button></div></div></div>
 <div id="printPoster" aria-hidden="true"><img id="printImg" alt=""></div>
 <div id="qrm" class="ov hide" role="dialog" aria-modal="true"><div class="sheet" style="text-align:center"><h2>📤 Send to the TV</h2><p>Show this to the TV camera. <span class="ja">テレビの カメラに 見せてね</span></p><canvas id="qrc" width="560" height="560" style="width:min(70vmin,420px);height:auto;image-rendering:pixelated;background:#fff;border-radius:12px;margin:10px auto;display:block"></canvas><p id="qrInfo" style="font-size:13px;color:#7b5f4c"></p><button class="big" id="qrOk">Done</button></div></div>
@@ -538,7 +551,9 @@ const HOT = new Set(['ramen', 'curry', 'takoyaki', 'yakisoba']), COLD = new Set(
 const KID = 380, CMPX = KID / 145; /* a standing child is 145 cm = 380 px at the front of the set */
 const FOODSET = new Set(FOODS.map(f => f[0]));
 /* where to eat in each place: a picnic outdoors, a stall at the festival, a table indoors */
-const EAT_AT = { festival: 'stall', camp: 'blanket', fuji: 'blanket', tsukuba: 'blanket', okinawa: 'blanket', nara: 'blanket', nikko: 'blanket', miyajima: 'blanket' };
+/* 15 Dec 2026 (Renjith): a food stall is the default everywhere; the table indoors; the picnic mat is in Things */
+const EAT_AT = { aquarium: 'table', classroom: 'table', stage: 'table' };
+const eatAt = bg => EAT_AT[bg] || 'stall';
 let uidN = 1; const newUid = () => Date.now() % 1e6 * 10 + (uidN++ % 10);
 
 /* put the cast into a scene that has none yet (star in the middle, friends beside) */
@@ -731,7 +746,9 @@ function particles(kind) {
     }
   };
 }
-const fxOf = (sc) => sc.feel ? feelOf(sc.feel)[3] : (sc.bg === 'ski' ? 'snow' : '');
+/* a feeling's effect, or the place's own life: snow on the slopes, fireworks over the festival, bubbles in the aquarium */
+const PLACE_FX = { ski: 'snow', festival: 'fireworks', aquarium: 'bubbles' };
+const fxOf = (sc) => sc.feel ? feelOf(sc.feel)[3] : (PLACE_FX[sc.bg] || '');
 
 /* ---------- 🎞️ the film look ---------- */
 const GRAIN = [0, 1, 2, 3].map(() => { const c = document.createElement('canvas'); c.width = c.height = 256; const x = c.getContext('2d'), d = x.createImageData(256, 256); for (let i = 0; i < d.data.length; i += 4) { const v = Math.random() * 255; d.data[i] = d.data[i + 1] = d.data[i + 2] = v; d.data[i + 3] = 255; } x.putImageData(d, 0, 0); return c; });
@@ -802,7 +819,7 @@ function openStudio(i) { show('studio'); cur = i; sel = -1; tab = ['memory', 'pl
 function askScene() { const q = SCENE_Q[cur]; speak(q[0]); }
 function renderStudio() {
   const sc = movie.scenes[cur], q = SCENE_Q[cur];
-  if (cur === 2 && sc.bg && !sc.auto && !sc.items.some(x => x.t === 'set')) { sc.auto = 1; arrange(sc, EAT_AT[sc.bg] || 'table'); } // 🍽️ scene 3 starts at the table
+  if (cur === 2 && sc.bg && !sc.auto && !sc.items.some(x => x.t === 'set')) { sc.auto = 1; arrange(sc, eatAt(sc.bg)); } // 🍽️ scene 3 starts at the table
   $('stTitle').innerHTML = '🎬 Scene ' + (cur + 1) + ' of 4 <span class="ja jah">シーン' + (cur + 1) + '：' + q[3] + '</span>';
   const sp = movie.cast.length > 1 ? movie.cast[spkOf(movie, cur)] : null;
   $('sq').innerHTML = '❓ ' + q[0] + '<span class="ja jah">' + q[1] + '</span>' + (sp ? ' <b class="spk">🎤 ' + esc(sp.name || 'Friend') + '’s line <span class="ja jah">' + esc(sp.name || 'Friend') + 'のセリフ</span></b>' : '');
@@ -885,7 +902,7 @@ function setBg(i, id, quiet) {
   if (dress != null) for (const it of sc.items) if (it.t === 'cast') it.o = dress;
   sc.bgAuto = false;
   // scenes 3 and 4 happen where they went (scene 2) — and keep following it until a student picks their own photo
-  if (i === 1) for (const k of [2, 3]) { const s2 = movie.scenes[k]; if (!s2.bg || s2.bgAuto) { s2.bg = id; s2.bgAuto = true; if (s2.items.some(x => x.t === 'set') && s2.auto) { const kind = EAT_AT[id] || 'table'; if (k === 2) arrange(s2, kind); } if (dress != null) for (const it of s2.items) if (it.t === 'cast') it.o = dress; } }
+  if (i === 1) for (const k of [2, 3]) { const s2 = movie.scenes[k]; if (!s2.bg || s2.bgAuto) { s2.bg = id; s2.bgAuto = true; if (s2.items.some(x => x.t === 'set') && s2.auto) { const kind = eatAt(id); if (k === 2) arrange(s2, kind); } if (dress != null) for (const it of s2.items) if (it.t === 'cast') it.o = dress; } }
 }
 function renderStrip() {
   const S = $('strip'); S.innerHTML = '';
@@ -913,7 +930,8 @@ function drawStage() {
   const moving = now < prevUntil, p = moving ? (now - prevStart) / (prevUntil - prevStart) : null;
   sx.clearRect(0, 0, W, H);
   drawScene(sx, movie, cur, (now - prevStart) / 1000, { play: moving || true, cam: moving ? p : null, sel: moving ? -1 : sel });
-  if (sc.bg === 'ski' && !sc.feel) { if (!fxPreview || fxPreview.kind !== 'snow') fxPreview = particles('snow'); }
+  /* the effect always belongs to THIS scene's feeling (15 Dec 2026: bubbles from the last movie kept floating) */
+  const want = fxOf(sc); if (!want) fxPreview = null; else if (!fxPreview || fxPreview.kind !== want) fxPreview = particles(want);
   if (fxPreview) { const dt = Math.min(0.05, (now - lastFrame) / 1000); fxPreview.step(dt); fxPreview.draw(sx); }
   sx.fillStyle = 'rgba(0,0,0,.42)'; sx.fillRect(0, 0, W, BAR * 0.7); sx.fillRect(0, H - BAR, W, BAR); // the film's black bars: what is here won't be in the movie
   lastFrame = now;
@@ -932,12 +950,19 @@ function setPose(sc, it, id) {
   it.p = id; sfx.squish(); it._pop = performance.now();
   const f = sc.items.find(x => x.t === 'set' && x.id !== 'blanket'), mat = sc.items.find(x => x.t === 'set' && x.id === 'blanket');
   if (id === 'sit' && f) seatBehind(sc, f);
+  if ((id === 'stand' || id === 'cheer') && f && f.id === 'stall') standAtStall(sc, f);
   if (id === 'lie' && mat) { const q = topQuad(mat), k = sc.items.filter(x => x.t === 'cast' && x.p === 'lie').indexOf(it); const pt = onPoint(q, 0.28 + 0.44 * (k % 2), 0.34 + 0.2 * (k > 1)); it.x = pt.x; it.y = pt.y + 6; }
 }
 /* the sitters line up behind a table or stall, evenly spaced */
 function seatBehind(sc, f) {
-  const sit = sc.items.filter(x => x.t === 'cast' && (x.p === 'sit' || (f.id === 'stall' && x.p !== 'lie'))); const b = itemBox(f), n = sit.length;
+  const sit = sc.items.filter(x => x.t === 'cast' && x.p === 'sit'); const b = itemBox(f), n = sit.length;
   sit.forEach((it, j) => { it.x = b.x + b.w * (n === 1 ? 0.5 : 0.24 + 0.52 * j / (n - 1)); it.y = f.y - (f.id === 'stall' ? 46 : 14) * b.s; it.flip = false; });
+}
+/* 🏮 customers stand in FRONT of the stall, at its sides, so the stall and its food stay in view */
+function standAtStall(sc, f) {
+  const b = itemBox(f), ppl = sc.items.filter(x => x.t === 'cast' && x.p !== 'lie' && x.p !== 'sit'), n = ppl.length;
+  const us = n === 1 ? [0.92] : n === 2 ? [0.02, 0.98] : [-0.02, 0.86, 1.15];
+  ppl.forEach((it, j) => { it.x = b.x + b.w * us[j]; it.y = Math.min(FLOOR, f.y + 26); it.flip = us[j] > 0.5; });
 }
 /* 🍽️ one tap: furniture in the middle, the cast at it, the food on it — so a meal always looks real */
 function arrange(sc, id) {
@@ -945,8 +970,12 @@ function arrange(sc, id) {
   if (!f) { f = { t: 'set', id, uid: newUid(), x: 640, y: id === 'blanket' ? 640 : 622, s: 1 }; sc.items.unshift(f); }
   f.x = 640; f.y = id === 'blanket' ? 640 : 622; f._pop = performance.now();
   const cast = sc.items.filter(x => x.t === 'cast');
-  cast.forEach(it => it.p = id === 'blanket' ? 'lie' : id === 'stall' ? (it.p === 'cheer' ? 'cheer' : 'stand') : 'sit');
-  if (id === 'blanket') cast.forEach((it, k) => setPose(sc, it, 'lie')); else seatBehind(sc, f);
+  cast.forEach(it => it.p = id === 'blanket' ? 'sit' : id === 'stall' ? (it.p === 'cheer' ? 'cheer' : 'stand') : 'sit');
+  if (id === 'blanket') { // 🧺 a real picnic: the star lies on the mat, the friends sit behind it
+    const star = cast.find(it => it.k === 0) || cast[0]; if (star) setPose(sc, star, 'lie');
+    const q = topQuad(f), rest = cast.filter(it => it !== star);
+    rest.forEach((it, j) => { const pt = onPoint(q, rest.length === 1 ? 1.07 : j ? 1.07 : -0.07, 0.55); it.p = 'sit'; it.x = pt.x; it.y = pt.y; it.flip = j > 0 || rest.length === 1 ? true : false; });
+  } else if (id === 'stall') standAtStall(sc, f); else seatBehind(sc, f);
   const foods = sc.items.filter(x => x.t === 'food'); const n = foods.length;
   foods.forEach((it, j) => { it.on = f.uid; it.u = n === 1 ? 0.5 : 0.18 + 0.64 * j / (n - 1); it.v = id === 'blanket' ? 0.74 + (j % 2) * 0.12 : 0.62 + (j % 2) * 0.18; it._pop = performance.now() + j * 90; });
   sfx.plop(); sel = -1; hideTool();
@@ -970,7 +999,7 @@ function drop(what, pt) {
   const it = { t: what.kind, id: what.id, x: pt ? clamp(pt.x, 40, W - 40) : 380 + Math.random() * 520, y: pt ? clamp(pt.y + 30, HORIZON + 10, FLOOR) : 560 + Math.random() * 60, s: 1, _pop: performance.now() };
   sc.items.push(it);
   if (what.kind === 'food') {
-    if (!sc.items.some(x => x.t === 'set')) { arrange(sc, EAT_AT[sc.bg] || 'table'); } // food always gets somewhere real to sit
+    if (!sc.items.some(x => x.t === 'set')) { arrange(sc, eatAt(sc.bg)); } // food always gets somewhere real to sit
     else if (!pt || !snapOn(sc, it)) { const f = sc.items.find(x => x.t === 'set'); const n = sc.items.filter(x => x.on === f.uid).length; it.on = f.uid; it.u = clamp(0.2 + (n % 4) * 0.2, 0.1, 0.9); it.v = f.id === 'blanket' ? 0.74 + (n % 2) * 0.12 : 0.62 + (n % 2) * 0.18; }
     it._pop = performance.now(); sfx.plop(); setTimeout(() => sfx.pick(), 120);
   } else { if (pt) snapOn(sc, it); sfx.plop(); }
@@ -1281,6 +1310,38 @@ function makePoster(m) {
   if (qrOn(x, packMovie(m), P.width - 90 - 230, 1430, 230)) { x.fillStyle = '#ffd27a'; x.font = '600 24px Fredoka, sans-serif'; x.textAlign = 'center'; x.fillText('📺 Scan to watch', P.width - 90 - 115, 1690); }
   return P;
 }
+/* 🙋 Question time (15 Dec 2026): classmates ask about the film; the directors answer live, then hear a model answer */
+const QA_HANDS = [[9, 70], [18, 65], [24, 59], [32, 63], [36, 59], [26, 71], [64, 59], [68, 64], [76, 59], [82, 64], [73, 70], [91, 70]];
+function qaList(m) {
+  const names = m.cast.map(c => c.name).filter(Boolean), withWho = names.length > 1 ? 'I went with ' + names.slice(1).join(' and ') + '.' : '';
+  const foods = FOODS.filter(f => foodsIn(m.scenes[2]).includes(f[0])).map(f => f[1]);
+  return [
+    ['What’s your best memory?', 'さいこうの 思い出は？', lineOf(0, m)],
+    ['Where did you go?', 'どこへ 行ったの？', lineOf(1, m)],
+    ['What did you eat?', '何を 食べたの？', lineOf(2, m)],
+    ['How was it?', 'どうだった？', lineOf(3, m)],
+    withWho && ['Who did you go with?', 'だれと 行ったの？', withWho],
+    foods.length && ['What was your favorite food?', 'いちばん すきな 食べ物は？', 'My favorite was ' + foods[0] + '.'],
+    ['What did you see there?', 'そこで 何を 見たの？', ''],
+    ['Did you have fun?', '楽しかった？', 'Yes, I did!'],
+  ].filter(x => x && x[2] !== null && (x[2] !== undefined));
+}
+const shuffle = a => { const r = a.slice(); for (let i = r.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [r[i], r[j]] = [r[j], r[i]]; } return r; };
+let qa = null;
+function qaShowQ() {
+  const q = qa.list[qa.i % qa.list.length], h = QA_HANDS[Math.floor(Math.random() * QA_HANDS.length)];
+  $('qaHand').style.left = h[0] + '%'; $('qaHand').style.top = h[1] + '%';
+  $('qaQ').textContent = q[0]; $('qaJ').textContent = cfg.ja === 'on' ? q[1] : ''; $('qaModel').classList.add('hide'); $('qaShow').disabled = !q[2];
+  $('qaCount').textContent = '🙋 ' + qa.n + ' answered'; sfx.pick(); setTimeout(() => speak(q[0]), 350);
+  clearInterval(qa.tm); const T = 10, t0 = performance.now(); $('qaBar').style.width = '100%';
+  qa.tm = setInterval(() => { const left = Math.max(0, T - (performance.now() - t0) / 1000); $('qaBar').style.width = (left / T * 100) + '%'; if (!left) { clearInterval(qa.tm); $('qaTip').innerHTML = '⏰ Time! Did you answer? <span class="ja">答えられた？</span>'; } }, 200);
+  $('qaTip').innerHTML = '⏱️ Answer in English! <span class="ja">英語で 答えよう</span>';
+}
+$('fQA').onclick = () => { audio(); qa = { list: shuffle(qaList(film.m)), i: 0, n: 0, tm: 0 }; $('qam').classList.remove('hide'); speak('Question time!'); setTimeout(qaShowQ, 1100); };
+$('qaHear').onclick = () => speak(qa.list[qa.i % qa.list.length][0]);
+$('qaShow').onclick = () => { const a = qa.list[qa.i % qa.list.length][2]; if (!a) return; $('qaModel').textContent = '💬 ' + a; $('qaModel').classList.remove('hide'); speak(a); };
+$('qaNext').onclick = () => { qa.n++; qa.i++; sfx.coin ? sfx.coin() : sfx.sparkle(); qaShowQ(); };
+$('qaDone').onclick = () => { clearInterval(qa.tm); $('qam').classList.add('hide'); if (qa.n) { fireConfetti(); speak('Great answer!'); toast('🙋 ' + qa.n + ' questions answered! すごい！'); } };
 $('fPoster').onclick = () => { audio(); sfx.sparkle(); const url = makePoster(film.m).toDataURL('image/png'); $('posterImg').src = url; $('printImg').src = url; $('posterDl').href = url; $('posterDl').download = 'movie-poster-' + (film.m.director || 'class').replace(/[^A-Za-z0-9]+/g, '-') + '.png'; $('posterm').classList.remove('hide'); };
 $('posterOk').onclick = () => $('posterm').classList.add('hide');
 $('posterPrint').onclick = () => { document.body.classList.add('printing'); setTimeout(() => { window.print(); setTimeout(() => document.body.classList.remove('printing'), 500); }, 100); };
@@ -1340,7 +1401,7 @@ async function ceremony() {
 }
 $('cerBack').onclick = () => { show('tv'); renderTv(); };
 /* test hook */
-window.__md = { pack: x => packMovie(x), unpack: x => unpackMovie(x), addFilm: x => addFilm(x), get movie() { return movie; }, set movie(v) { movie = v; }, lineOf, sceneDone, premiere, sampleMovie, openStudio, drop, retellLines, get film() { return film; }, missing: async () => { await vindex(); return window.MD.allLines().filter(l => !VIDX || !VIDX.lines[vkey(l)]); } };
+window.__md = { arrange: (i, id) => { arrange(movie.scenes[i], id); }, pack: x => packMovie(x), unpack: x => unpackMovie(x), addFilm: x => addFilm(x), get movie() { return movie; }, set movie(v) { movie = v; }, lineOf, sceneDone, premiere, sampleMovie, openStudio, drop, retellLines, get film() { return film; }, missing: async () => { await vindex(); return window.MD.allLines().filter(l => !VIDX || !VIDX.lines[vkey(l)]); } };
 }
 </script>
 </body>
