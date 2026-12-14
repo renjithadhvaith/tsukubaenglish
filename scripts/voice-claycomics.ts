@@ -24,6 +24,17 @@ const addEn = (t: string) => {
 };
 /* how the Japanese voice should read letters, numbers and English words inside the Japanese lines */
 const READ: [RegExp, string][] = [
+  /* "The Question You Can't Ask" (G9, Dec 2026): whole questions first, then the single words */
+  [/Kitsune is eating what\?/g, "キツネ イズ イーティング ワット"],
+  [/What is Kitsune eating\?/g, "ワット イズ キツネ イーティング？"],
+  [/You're eating dango and what\?/g, "ユア イーティング ダンゴ アンド ワット"],
+  [/\bdango and what\??/g, "ダンゴ アンド ワット"],
+  [/Do you know where my mochi is\?/g, "ドゥー ユー ノウ ウェア マイ モチ イズ？"],
+  [/\bwhere my mochi is\b/g, "ウェア マイ モチ イズ"],
+  [/Do you know where she lives\?/g, "ドゥー ユー ノウ ウェア シー リブズ？"],
+  [/\bwhere does she live\b/g, "ウェア ダズ シー リブ"],
+  [/Do you know/g, "ドゥー ユー ノウ"],
+  [/\band\b(?= は)/g, "アンド"],
   /* "Some of Them" (G8, Dec 2026): the ladder words, and the arrows read as a pause */
   [/ ?→ ?/g, "、"],
   [/\bthe best\b/g, "ザ ベスト"],

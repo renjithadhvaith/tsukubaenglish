@@ -2401,3 +2401,19 @@ Renjith: "It asks What time is it?, the sentence and the clock both show 6, ✔ 
 - "Some of Them" p10: the tip caption is shorter ("Tip: some hints 'not all'. Say all when it's all!") because on a
   phone it covered Mayor Kame's bubble. Its Japanese is re-recorded through the new REDO_JA list in
   scripts/voice-claycomics.ts (empty it once merged).
+
+## Dec 14 2026 — 📖 Clay comic 12: "The Question You Can't Ask" (Grade 9 · A Rakugo Performer from the UK)
+- Syntactic islands, Renjith's pick from the six (the nerdiest, for strong G9 classes). Question words are little
+  climbers: they jump to the front (What is Kitsune eating?), and is / does / did jump in front of the subject. Inside
+  Do you know …? the climber stops early and nothing else jumps: Do you know where she lives? (the G9 indirect question).
+  Some places are islands a climber can never leave: "and" (Dango and what? is fine; "What are you eating dango and?"
+  is impossible and is p2's mute line) and a question inside a question (John Ross 1967). Card: 3 pages, with a climber
+  table (where / what / when / who / where / how much) checked by the new INDIRECT rule; page 3 covers echo questions
+  ("You ate what?") and Can you tell me …?. Japanese question words "stay at home", which is why English feels upside down.
+- Story: Kitsune hides Mayor Kame's sakura mochi behind dango ("Dango and what?"); Hoot shows the climbers on the
+  stepping stones; Kame learns to ask "Do you know where my mochi is?"; Shiba finds the leaf; Kitsune escapes to the
+  tiny island ("You can't ask me anything!" / "Islands stop question words, not mayors."); Hoot ends it as rakugo.
+- Mixed look again: a real Tsukuba park pond with stepping stones and a tiny grassy island, plus tiny yellow clay
+  climbers with red backpacks (no letters on them). Made by Claude in Flow from docs/prompts/ISLANDS-FLOW.md; p1 was the
+  place ingredient for the rest, and every Tsunagi panel had the nose and badge pictures. All ten were kept as made.
+  Bubbles checked at 390×760 and 1440×900; p3's two Hoot lines became one bubble so the phone view is not crowded.

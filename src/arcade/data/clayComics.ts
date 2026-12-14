@@ -2393,5 +2393,213 @@ export const SOME_OF_THEM: ClayComic = {
   ],
 };
 
-export const CLAY_COMICS: ClayComic[] = [WHOSE_PARK, WISH_COULD, EMPTY_PLATE, CUP_OF_SEA, ONE_PLASTIC, KANTO_AREA, WHICH_LEFT, BRING_TAKE, FIVE_YEAR_OLD, TRUTH_TIME, SOME_OF_THEM];
+/* 📖 Clay comic 12 (Dec 14 2026): "The Question You Can't Ask" (G9 · A Rakugo Performer from the UK). Syntactic
+   islands, simplified: a question word is a little climber that jumps to the front of its sentence (What is Kitsune
+   eating?); inside Do you know …? it stops early and nothing else moves (Do you know where she lives?, the G9 indirect
+   question); and some places are islands it can never jump off: "and" (Kitsune is eating dango and what? is fine, but
+   "What is Kitsune eating dango and?" is impossible) and a question inside a question (John Ross 1967). From Renjith's
+   English Folder index (Logical Forms / Semantic Perspective tabs). Mixed look like "Some of Them": the clay cast,
+   with tiny yellow clay climbers, in a real Tsukuba park with a pond, stepping stones and a tiny island; p10 is a
+   rakugo show under a tree. p2's wrong question is a mute line. */
+export const ISLANDS: ClayComic = {
+  id: "islands",
+  title: "The Question You Can't Ask",
+  titleJa: "聞けない しつもん",
+  grammar: "question words climb to the front (What is Kitsune eating?), but inside Do you know …? they stop early and nothing else moves (Do you know where she lives?); 'and' makes an island they can never jump off (G9 · A Rakugo Performer from the UK)",
+  grade: "g9",
+  keywords:
+    "indirect question do you know where she lives what where when who how much question word wh-word climb island and syntax John Ross rakugo pond stepping stones sakura mochi dango echo question can you tell me 間接疑問文 疑問詞 島 落語 さくらもち だんご 公園 つくば",
+  intro: {
+    point: "What is Kitsune eating? (the question word climbs)",
+    en: [
+      "A question word is a little climber. In a sentence, it has a home: Kitsune is eating what?",
+      "To make a question, it climbs to the front, and is, does or did jumps in front of the subject too: What is Kitsune eating? Where does she live?",
+      "Inside Do you know …?, the climber stops early, at the front of the inside sentence. Nothing else jumps: Do you know where she lives?",
+      "Japanese question words stay at home in the middle of the sentence. English ones climb to the front. That's why English questions feel upside down!",
+    ],
+    ja: [
+      "疑問詞は 小さな クライマー（登る人）。文の 中に お家が あります：Kitsune is eating what?（キツネは 何を 食べてる？）",
+      "疑問文に するとき、疑問詞は 先頭まで 登ります。is・does・did も 主語の 前に ジャンプ：What is Kitsune eating? Where does she live?",
+      "Do you know …? の 中では、クライマーは 中の 文の 先頭で 止まります。ほかは ジャンプしない：Do you know where she lives?（彼女が どこに 住んでいるか 知ってる？）",
+      "日本語の 疑問詞は 文の まん中の お家に いたまま。英語の 疑問詞は 先頭に 登る。だから 英語の 疑問文は さかさまに 感じるんだね！",
+    ],
+    jaSay: [
+      "疑問詞は 小さな クライマー、登る人。文の 中に お家が あります。キツネ イズ イーティング ワット。キツネは 何を 食べてる？",
+      "疑問文に するとき、疑問詞は 先頭まで 登ります。イズ、ダズ、ディド も 主語の 前に ジャンプ。ワット イズ キツネ イーティング。ウェア ダズ シー リブ。",
+      "ドゥー ユー ノウ の 中では、クライマーは 中の 文の 先頭で 止まります。ほかは ジャンプしない。ドゥー ユー ノウ ウェア シー リブズ。彼女が どこに 住んでいるか 知ってる？",
+      "日本語の 疑問詞は 文の まん中の お家に いたまま。英語の 疑問詞は 先頭に 登る。だから 英語の 疑問文は さかさまに 感じるんだね！",
+    ],
+    /* climber | statement | question | Do you know …? Checked by INDIRECT in clayComics.test.ts: the question starts
+       with the climber, the last column is "Do you know " + climber + … with no do / does / did, and the climber's
+       home sentence is a real statement (ends with a period, no climber in it). */
+    table: {
+      rowHead: true,
+      head: [
+        { en: "climber", ja: "疑問詞" },
+        { en: "statement", ja: "ふつうの 文" },
+        { en: "question", ja: "疑問文" },
+        { en: "Do you know …?", ja: "知ってる？（間接疑問）" },
+      ],
+      rows: [
+        ["where", "She lives near the pond.", "Where does she live?", "Do you know where she lives?"],
+        ["what", "Kitsune is eating mochi.", "What is Kitsune eating?", "Do you know what Kitsune is eating?"],
+        ["when", "The show starts at six.", "When does the show start?", "Do you know when the show starts?"],
+        ["who", "Hoot told the story.", "Who told the story?", "Do you know who told the story?"],
+        ["where", "He came from the UK.", "Where did he come from?", "Do you know where he came from?"],
+        ["how much", "The ticket is 500 yen.", "How much is the ticket?", "Do you know how much the ticket is?"],
+      ],
+      note: {
+        en: "In the last column nothing jumps: no do, does or did, and is stays after the subject. Who is already at the front, so it never needs does.",
+        ja: "最後の 列では 何も ジャンプしない：do・does・did は なし、is は 主語の あと。who は もともと 先頭なので does は いらない。",
+      },
+    },
+    more: [
+      {
+        point: "Islands",
+        en: [
+          "Some places in a sentence are islands. A climber can never jump off an island.",
+          "And makes an island. Kitsune is eating dango and what? is OK: the climber stays at home. But What is Kitsune eating dango and? is impossible. No English speaker says it.",
+          "A question inside a question is an island too. Do you know who ate the mochi? is fine, but you can't ask about the mochi from outside it.",
+          "In 1967 the linguist John Ross found these islands and gave them their name. Nobody learns this rule at school, but nobody breaks it!",
+        ],
+        ja: [
+          "文の 中には 島（アイランド）が あります。クライマーは 島から 絶対に ジャンプできません。",
+          "and は 島を 作ります。Kitsune is eating dango and what? は OK（クライマーは お家に いる）。でも What is Kitsune eating dango and? は ありえない。英語の 話し手は だれも 言いません。",
+          "質問の 中の 質問も 島です。Do you know who ate the mochi? は OK。でも 外から mochi に ついて 聞くことは できません。",
+          "1967年、言語学者 ジョン・ロスが この 島を 見つけて 名前を つけました。学校では 習わないのに、だれも この ルールを やぶらない！",
+        ],
+        jaSay: [
+          "文の 中には 島、アイランドが あります。クライマーは 島から 絶対に ジャンプできません。",
+          "アンド は 島を 作ります。キツネ イズ イーティング ダンゴ アンド ワット は オーケー。クライマーは お家に いる。でも、ワット イズ キツネ イーティング ダンゴ アンド は ありえない。英語の 話し手は だれも 言いません。",
+          "質問の 中の 質問も 島です。ドゥー ユー ノウ フー エイト ザ モチ は オーケー。でも、外から モチ に ついて 聞くことは できません。",
+          "1967年、言語学者 ジョン ロス が この 島を 見つけて 名前を つけました。学校では 習わないのに、だれも この ルールを やぶらない！",
+        ],
+      },
+      {
+        point: "When the climber stays home",
+        en: [
+          "When you are surprised, the climber can stay at home: You ate what? Kitsune lives where?",
+          "That's how Tsunagi asked: Dango and what? The climber stayed at home, so the island was no problem.",
+          "To ask politely, put the question inside Do you know …? or Can you tell me …?: Can you tell me where the station is?",
+          "Remember: inside, nothing jumps. Do you know what time it is? Can you tell me where she lives?",
+        ],
+        ja: [
+          "びっくりした ときは、クライマーは お家に いたままで いい：You ate what?（何を 食べたって？）Kitsune lives where?（キツネが どこに 住んでるって？）",
+          "ツナギも そう 聞きました：Dango and what?（だんごと 何？）クライマーが お家に いたので、島は 問題なし。",
+          "ていねいに 聞くときは、Do you know …? や Can you tell me …? の 中に 入れよう：Can you tell me where the station is?（駅が どこか 教えてくれますか？）",
+          "おぼえよう：中では 何も ジャンプしない。Do you know what time it is? Can you tell me where she lives?",
+        ],
+        jaSay: [
+          "びっくりした ときは、クライマーは お家に いたままで いい。ユー エイト ワット。何を 食べたって？ キツネ リブズ ウェア。キツネが どこに 住んでるって？",
+          "ツナギも そう 聞きました。ダンゴ アンド ワット。だんごと 何？ クライマーが お家に いたので、島は 問題なし。",
+          "ていねいに 聞くときは、ドゥー ユー ノウ や キャン ユー テル ミー の 中に 入れよう。キャン ユー テル ミー ウェア ザ ステーション イズ。駅が どこか 教えてくれますか？",
+          "おぼえよう。中では 何も ジャンプしない。ドゥー ユー ノウ ワット タイム イット イズ。キャン ユー テル ミー ウェア シー リブズ。",
+        ],
+      },
+    ],
+  },
+  panels: [
+    {
+      id: "p1",
+      title: "Dango and what?",
+      alt: "A real park pond in Tsukuba on a sunny afternoon, with real flat stepping stones across the water and a tiny grassy island in the middle. Kitsune on the right sits on a real rock by the water with a skewer of dango. Usagi on the left asks her a question; Tsunagi next to her leans in, curious.",
+      lines: [
+        { who: "usagi", en: "Kitsune, what are you eating?", ja: "キツネ、何を 食べてるの？", x: 2, y: 40, w: 28, tail: "b", anchor: "b", tx: 60, voice: n },
+        { who: "kitsune", en: "Dango... and something else.", ja: "だんご… と、ほかの もの。", x: 60, y: 38, w: 30, tail: "b", anchor: "b", tx: 40, voice: n },
+        { who: "tsunagi", en: "Dango and what?", ja: "だんごと 何？", x: 34, y: 46, w: 22, tail: "b", anchor: "b", tx: 40, voice: n },
+      ],
+    },
+    {
+      id: "p2",
+      title: "A stuck question",
+      alt: "The same real pond. A tiny yellow clay climber with a little backpack stands stuck on the tiny grassy island in the middle of the water, waving its arms for help. Tsunagi on the left frowns, puzzled; Gama-chan in the middle scratches his head; Kitsune on the right giggles.",
+      lines: [
+        { who: "tsunagi", en: "What are you eating dango and?", ja: "（まちがい！ この 質問は 英語では 言えない）", x: 2, y: 42, w: 30, tail: "b", anchor: "b", tx: 52, voice: n, mute: true },
+        { who: "gama", en: "Huh? That question doesn't work!", ja: "え？ その 質問は へんだよ！", x: 34, y: 48, w: 26, tail: "b", anchor: "b", tx: 30, voice: n },
+        { who: "kitsune", en: "Hee hee. I can't answer that!", ja: "えへへ。それには 答えられない！", x: 64, y: 40, w: 30, tail: "b", anchor: "b", tx: 28, voice: n },
+      ],
+    },
+    {
+      id: "p3",
+      title: "Question words are climbers",
+      alt: "Professor Hoot stands on a real flat stepping stone in the pond and points with his wing. A tiny yellow clay climber is jumping from a stone at the back to the front stone. Usagi on the left, on the shore, watches, amazed.",
+      lines: [
+        { who: "hoot", en: "Hoo! Question words are climbers. Kitsune is eating what? It jumps to the front: What is Kitsune eating?", ja: "ホッホー！ 疑問詞は クライマーじゃ。Kitsune is eating what? → 先頭に ジャンプ：What is Kitsune eating?", x: 56, y: 44, w: 42, tail: "b", anchor: "b", tx: 33, voice: n },
+        { who: "usagi", en: "And is jumps in front of Kitsune too!", ja: "is も キツネの 前に ジャンプした！", x: 2, y: 34, w: 28, tail: "b", anchor: "b", tx: 80, voice: n },
+      ],
+    },
+    {
+      id: "p4",
+      title: "The island",
+      alt: "Close to the tiny grassy island in the real pond. The tiny yellow clay climber sits on the island, surrounded by water, and cannot jump off. Professor Hoot on the left points at it from a stepping stone; Gama-chan on the right looks closely.",
+      lines: [
+        { who: "hoot", en: "But and makes an island. A climber can never jump off an island.", ja: "でも and は 島を 作る。クライマーは 島から 絶対に ジャンプできん。", x: 2, y: 44, w: 34, tail: "b", anchor: "b", tx: 45, voice: n },
+        { who: "gama", en: "So dango and what stays together?", ja: "だから dango and what は いっしょの まま？", x: 68, y: 44, w: 30, tail: "b", anchor: "b", tx: 60, voice: n },
+        { who: "hoot", en: "Yes. You can only ask: You're eating dango and what?", ja: "そうじゃ。聞けるのは：You're eating dango and what? だけ。", x: 38, y: 20, w: 26, tail: "n", anchor: "b", voice: n },
+      ],
+    },
+    {
+      id: "p5",
+      title: "Islands keep secrets",
+      alt: "The real pond shore. Kitsune on a rock on the right laughs, holding her hidden snack behind her back. Tsunagi on the left raises one finger with a clever idea. Usagi in the middle looks from one to the other.",
+      lines: [
+        { who: "kitsune", en: "Ha! Islands keep my secrets!", ja: "ハハ！ 島が わたしの ひみつを 守ってくれる！", x: 60, y: 36, w: 30, tail: "b", anchor: "b", tx: 40, voice: n },
+        { who: "tsunagi", en: "Then I'll ask another way. What else are you eating?", ja: "じゃあ ちがう 聞き方を するね。ほかに 何を 食べてるの？", x: 2, y: 44, w: 32, tail: "b", anchor: "b", tx: 70, voice: n },
+        { who: "kitsune", en: "Um... nothing!", ja: "えーと… 何も！", x: 40, y: 44, w: 20, tail: "n", anchor: "b", voice: n },
+      ],
+    },
+    {
+      id: "p6",
+      title: "The mayor's mochi",
+      alt: "The real pond shore. Mayor Kame on the left holds up an open, empty lunch box, upset. Professor Hoot in the middle lifts one wing politely. Shiba on the right sniffs the grass.",
+      lines: [
+        { who: "kame", en: "Where is my sakura mochi? It was right here!", ja: "わしの さくらもちは どこじゃ？ ここに あったのに！", x: 2, y: 40, w: 32, tail: "b", anchor: "b", tx: 65, voice: n },
+        { who: "hoot", en: "Ask nicely, Mayor: Do you know where my mochi is?", ja: "町長、ていねいに：Do you know where my mochi is?", x: 38, y: 36, w: 30, tail: "b", anchor: "b", tx: 67, voice: n },
+        { who: "kame", en: "Ahem. Do you know where my mochi is?", ja: "ゴホン。わしの もちが どこに あるか 知っとるか？", x: 70, y: 52, w: 28, tail: "n", anchor: "b", voice: n },
+      ],
+    },
+    {
+      id: "p7",
+      title: "Inside, nothing jumps",
+      alt: "On the real stepping stones. Professor Hoot in the middle explains with one wing up; a tiny yellow clay climber stands still on the middle stone, not jumping. Usagi on the left and Tsunagi on the right nod.",
+      lines: [
+        { who: "hoot", en: "Inside Do you know, the climber stops early: where my mochi is.", ja: "Do you know の 中では、クライマーは 早めに 止まる：where my mochi is。", x: 30, y: 30, w: 36, tail: "b", anchor: "b", tx: 25, voice: n },
+        { who: "usagi", en: "And is doesn't jump. Like: Do you know where she lives?", ja: "is も ジャンプしない。Do you know where she lives? と 同じ！", x: 2, y: 44, w: 26, tail: "b", anchor: "b", tx: 85, voice: n },
+        { who: "tsunagi", en: "Not where does she live. Got it!", ja: "where does she live じゃ ないんだね。わかった！", x: 66, y: 42, w: 32, tail: "b", anchor: "b", tx: 28, voice: n },
+      ],
+    },
+    {
+      id: "p8",
+      title: "A sakura leaf",
+      alt: "The real pond shore. Shiba in the middle holds a real pink sakura mochi leaf in his mouth, found right next to Kitsune. Mayor Kame on the left glares at Kitsune. Kitsune on the right looks away.",
+      lines: [
+        { who: "shiba", en: "Woof! A sakura leaf!", ja: "ワン！ さくらの 葉っぱ！", x: 34, y: 28, w: 22, tail: "b", anchor: "b", tx: 55, voice: n },
+        { who: "kame", en: "Kitsune, do you know who ate my mochi?", ja: "キツネ、だれが わしの もちを 食べたか 知っとるか？", x: 2, y: 40, w: 30, tail: "b", anchor: "b", tx: 75, voice: n },
+        { who: "kitsune", en: "I don't know who ate it...", ja: "だれが 食べたか 知らない…", x: 60, y: 30, w: 30, tail: "b", anchor: "b", tx: 55, voice: n },
+      ],
+    },
+    {
+      id: "p9",
+      title: "Escape to the island",
+      alt: "Kitsune has jumped onto the tiny grassy island in the real pond and hides there, hugging her knees. On the shore, Mayor Kame on the left points at her; Professor Hoot next to him shakes his head.",
+      lines: [
+        { who: "kitsune", en: "You can't ask me anything! I'm on an island!", ja: "何も 聞けないよ！ わたし、島に いるもん！", x: 54, y: 38, w: 30, tail: "b", anchor: "b", tx: 32, voice: n },
+        { who: "hoot", en: "Islands stop question words, not mayors.", ja: "島が 止めるのは 疑問詞じゃ。町長は 止められん。", x: 27, y: 52, w: 26, tail: "b", anchor: "b", tx: 37, voice: n },
+        { who: "kame", en: "Kitsune! What did you eat?", ja: "キツネ！ 何を 食べたんじゃ？", x: 2, y: 46, w: 22, tail: "b", anchor: "b", tx: 55, voice: n },
+      ],
+    },
+    {
+      id: "p10",
+      title: "Rakugo time",
+      alt: "Under a real tree in the park, Professor Hoot kneels on a purple cushion like a rakugo performer, holding a folding fan, telling the story. Tsunagi, Gama-chan and Usagi sit on a real red mat on the left; Shiba and Mayor Kame sit on the right. Kitsune on the far right bows, holding a plate with a new sakura mochi for Mayor Kame.",
+      lines: [
+        { who: "kitsune", en: "Dango and... your sakura mochi. I'm sorry! Here's a new one.", ja: "だんごと… 町長の さくらもち。ごめんなさい！ 新しいのを どうぞ。", x: 60, y: 46, w: 38, tail: "b", anchor: "b", tx: 74, voice: n },
+        { who: "hoot", en: "And that is the story of the question you can't ask!", ja: "これにて「聞けない 質問」の お話、おしまい！", x: 30, y: 32, w: 32, tail: "b", anchor: "b", tx: 70, voice: n },
+        { who: "caption", en: "Tip: Do you know where she lives? Inside, nothing jumps!", ja: "ヒント：Do you know where she lives? 中では 何も ジャンプしない！", x: 2, y: 36, w: 26, tail: "n", anchor: "b", voice: n },
+      ],
+    },
+  ],
+};
+
+export const CLAY_COMICS: ClayComic[] = [WHOSE_PARK, WISH_COULD, EMPTY_PLATE, CUP_OF_SEA, ONE_PLASTIC, KANTO_AREA, WHICH_LEFT, BRING_TAKE, FIVE_YEAR_OLD, TRUTH_TIME, SOME_OF_THEM, ISLANDS];
 export const clayComic = (id: string) => CLAY_COMICS.find((c) => c.id === id);

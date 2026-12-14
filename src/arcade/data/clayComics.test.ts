@@ -43,6 +43,10 @@ const COMPOUND = { before: "before the noun?", hyphen: "hyphens?" };
 /* "Some of Them" ladder table: "people hear" is exactly "not " + the stronger word, and the example uses the word you
    say (as a whole word). */
 const LADDER = { say: "you say", stronger: "a stronger word", hear: "people hear", example: "example" };
+/* "The Question You Can't Ask" climber table: the question starts with the climber; the last column is
+   "Do you know " + climber + … with nothing jumped (no do / does / did, and is / are never right after the climber unless
+   the climber is the subject's own words, as in how much the ticket is); the statement is a plain sentence. */
+const INDIRECT = { climber: "climber", statement: "statement", question: "question", inside: "Do you know …?" };
 /* "Who Ate the Cake?" time-words table: an A row's example uses the simple past (no have / has), a B row's example the
    present perfect (have / has), and every example uses one of its row's time words (… marks a slot, as in for …). */
 const TIMEWORD = { words: "time words", group: "group", example: "example" };
@@ -150,6 +154,25 @@ describe("📖 clay comics", () => {
               expect(BRING.test(r[0]!) !== TAKE.test(r[0]!), `${at}: one of bring / take`).toBe(true);
               expect(r[toward] === "○", `${at}: a bring sentence?`).toBe(BRING.test(r[0]!));
               expect(r[away] === "○", `${at}: a take sentence?`).toBe(TAKE.test(r[0]!));
+            }
+            continue;
+          }
+          if (col(INDIRECT.inside) > 0) {
+            const [cl, st, q, ins] = [col(INDIRECT.climber), col(INDIRECT.statement), col(INDIRECT.question), col(INDIRECT.inside)];
+            expect(Math.min(st, q), `${pg.point}: needs the columns ${Object.values(INDIRECT).join(", ")}`).toBeGreaterThan(0);
+            expect(cl, pg.point).toBe(0);
+            for (const h of t.head) expect(h.en.trim() && h.ja.trim()).toBeTruthy();
+            for (const r of t.rows) {
+              const w = r[cl]!;
+              const at = `${pg.point} "${r[q]}"`;
+              expect(r.length, at).toBe(t.head.length);
+              expect(r[st], at).toMatch(/^[A-Z][^?]*\.$/);
+              expect(r[st]!.toLowerCase(), `${at}: the statement has no climber`).not.toMatch(new RegExp(`\\b${w}\\b`));
+              expect(r[q], at).toMatch(new RegExp(`^${w[0]!.toUpperCase() + w.slice(1)} .+\\?$`));
+              expect(r[ins], at).toMatch(new RegExp(`^Do you know ${w} .+\\?$`));
+              const inside = r[ins]!.slice(`Do you know ${w} `.length);
+              expect(inside, `${at}: nothing jumps inside`).not.toMatch(/\b(do|does|did)\b/);
+              expect(inside, `${at}: is / are stays after the subject`).not.toMatch(/^(is|are|was|were)\b/);
             }
             continue;
           }
@@ -510,6 +533,44 @@ describe("📖 clay comics", () => {
     expect(c.panels.map((p) => p.id)).toEqual(["p1", "p2", "p3", "p4", "p5", "p6", "p7", "p8", "p9", "p10"]);
   });
 
+  it("The Question You Can't Ask: Grade 9, question words climb, Do you know where she lives?, and makes an island", () => {
+    const c = clayComic("islands")!;
+    expect(c.grade).toBe("g9");
+    expect(c.grammar).toContain("A Rakugo Performer from the UK");
+    const lines = c.panels.flatMap((p) => p.lines);
+    const en = lines.map((l) => l.en).join(" ");
+    for (const s of [
+      "Kitsune, what are you eating?",
+      "Dango and what?",
+      "Question words are climbers.",
+      "What is Kitsune eating?",
+      "But and makes an island.",
+      "What else are you eating?",
+      "Do you know where my mochi is?",
+      "Do you know where she lives?",
+      "Not where does she live.",
+      "do you know who ate my mochi?",
+      "Islands stop question words, not mayors.",
+      "the question you can't ask!",
+    ])
+      expect(en).toContain(s);
+    /* the impossible question is shown once, never read aloud */
+    const wrong = lines.filter((l) => /^What are you eating dango and\?$/.test(l.en));
+    expect(wrong.length).toBe(1);
+    expect(wrong[0]!.mute).toBe(true);
+    expect(lines.filter((l) => l.mute).length).toBe(1);
+    expect(wrong[0]!.ja).not.toMatch(/[A-Za-z]/);
+    const pages = [c.intro!, ...(c.intro!.more ?? [])];
+    const cardEn = pages.flatMap((pg) => pg.en).join(" ");
+    for (const s of ["What is Kitsune eating? Where does she live?", "Do you know where she lives?", "John Ross", "is impossible", "Can you tell me where the station is?"])
+      expect(cardEn).toContain(s);
+    expect(pages.filter((pg) => pg.table?.rowHead).length).toBe(1);
+    for (const pg of pages) expect(pg.ja.length, pg.point).toBe(pg.en.length);
+    for (const pg of pages) expect(pg.jaSay?.length, pg.point).toBe(pg.en.length);
+    for (const pg of pages) for (const t of pg.jaSay ?? []) expect(t, pg.point).not.toMatch(/[A-Za-z]/);
+    for (const t of [...pages.flatMap((pg) => pg.en), ...lines.map((l) => l.en)]) expect(t).not.toMatch(/[぀-ヿ一-鿿]/);
+    expect(c.panels.map((p) => p.id)).toEqual(["p1", "p2", "p3", "p4", "p5", "p6", "p7", "p8", "p9", "p10"]);
+  });
   it("Some of Them: Grade 8, some hints not all, good hints not the best, and the court says say all when it's all", () => {
     const c = clayComic("some-of-them")!;
     expect(c.grade).toBe("g8");
