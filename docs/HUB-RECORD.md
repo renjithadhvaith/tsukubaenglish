@@ -2607,3 +2607,16 @@ Renjith: "It asks What time is it?, the sentence and the clock both show 6, ✔ 
   director says every line ("I went to…" alone, "We went to…" with friends; no 🎤 line chips, no line sharing).
   **👥 Our film** stays the equal group mode (Cast 1–3, no star, one line each, 👥 We all directed it). Switching
   mode no longer removes characters. The mode now travels in the TV QR (4th packed field).
+
+## Dec 15 2026 (night, 20:00) — 🎬 Movie Director 3.2: polish from Renjith's review
+- **Director wording follows the mode:** My film "🎬 Director — that's you! (監督は あなた)", placeholder "Your name";
+  Our film "🎬 Directors — your group", placeholder "Ken, Yui & Sota · or Team Sakura".
+- **Photo upload and full screen:** the browser leaves full screen when its file picker opens (it can't be stopped),
+  so after a photo is chosen a big "⛶ Back to full screen / 全画面に もどる" button appears; one tap puts the Hub's frame
+  back in full screen (the iframe's tap counts as the user gesture for the parent).
+- **Fun tab looks professional:** one clean tile style (`.funTile`) for stickers (4 across), sounds, filters and
+  weather (3 across, emoji over label over Japanese, chosen = gold); headings with Japanese on its own line; photo
+  buttons as wide dashed cards. The orange blobs were the `.big` button class leaking into the icons.
+- **Emoji on the scene are solid:** they were drawn with a half-transparent fill left from earlier drawing; now full
+  colour with a soft shadow, using the colour-emoji fonts.
+- The ➕ own-scene box in the film strip is slimmer so 🍿 Premiere always fits.

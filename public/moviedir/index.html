@@ -128,7 +128,7 @@ button:focus-visible,input:focus-visible{outline:3px solid var(--gold);outline-o
 .frame b{position:absolute;left:4px;top:2px;font-size:12px;text-shadow:0 1px 2px #000}
 .frame em{position:absolute;right:4px;bottom:2px;font-style:normal;font-size:14px}
 .frame[aria-current=true]{box-shadow:0 0 0 3px var(--gold),0 0 14px rgba(232,182,76,.7)}
-#premBtn{flex:1 0 auto;min-width:150px}
+#premBtn{flex:1 0 auto;min-width:150px;white-space:nowrap}#strip .addScene{flex:0 0 auto;width:clamp(64px,6.5vw,110px);aspect-ratio:auto}#strip .addScene small{display:none}@media (min-width:1500px){#strip .addScene small{display:block}}
 #panel{display:flex;flex-direction:column;min-height:0;border-radius:18px;background:#2b211b;overflow:hidden}
 #tabs{display:flex;gap:2px;padding:6px 6px 0;background:#231a15}
 #tabs button{flex:1;min-height:44px;border-radius:12px 12px 0 0;font-size:20px;background:#3a2d24;color:#fff}
@@ -137,6 +137,15 @@ button:focus-visible,input:focus-visible{outline:3px solid var(--gold);outline-o
 #pane{flex:1;min-height:0;overflow:auto;padding:10px}
 #pane h3{font-size:14px;color:#f6d7b0;margin:6px 0}
 #pane h3 .ja{margin-left:6px;color:#cdb7a2}
+/* ✨ Fun tab: one tidy tile style for stickers, sounds, filters and weather */
+#pane .funH{display:block;font-size:15px;margin:12px 0 6px}#pane .funH .ja{display:block;margin:2px 0 0;font-size:11px;font-weight:600}
+.funGrid{display:grid;gap:8px;margin-bottom:6px}.funGrid.g4{grid-template-columns:repeat(4,minmax(0,1fr))}.funGrid.g3{grid-template-columns:repeat(3,minmax(0,1fr))}
+.funTile{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;min-height:64px;padding:8px 4px;border-radius:16px;background:#fff8ec;color:var(--ink);box-shadow:0 3px 0 rgba(0,0,0,.35);text-align:center;touch-action:none;cursor:pointer;line-height:1.1;border:2px solid transparent}
+.funTile .em{font-size:30px;line-height:1;font-family:"Segoe UI Emoji","Apple Color Emoji","Noto Color Emoji",sans-serif}.funGrid.g4 .funTile{aspect-ratio:1;min-height:0}.funGrid.g4 .funTile .em{font-size:34px}
+.funTile b{font-size:14px;font-weight:700;max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.funTile small{font-size:10.5px;color:#8a6a55;font-weight:600;white-space:nowrap}
+.funTile:active{transform:translateY(2px);box-shadow:0 1px 0 rgba(0,0,0,.35)}.funTile.pick[aria-pressed="true"]{background:linear-gradient(#ffe28a,#f0b840);border-color:#fff3}
+.funWide{display:flex;align-items:center;gap:12px;width:100%;min-height:56px;padding:8px 14px;margin-bottom:6px;border-radius:16px;background:#fff8ec;color:var(--ink);box-shadow:0 3px 0 rgba(0,0,0,.35);text-align:left;border:2px dashed #e7b85e}.funWide .em{font-size:28px}.funWide b{display:block;font-size:15px}.funWide small{display:block;font-size:11px;color:#8a6a55;font-weight:600}
+#fsBack{position:fixed;left:50%;bottom:24px;transform:translateX(-50%);z-index:60;flex-direction:column;line-height:1.1;box-shadow:0 8px 30px rgba(0,0,0,.5)}#fsBack small{font-size:12px;font-weight:600}
 .tiles{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
 .tiles.t3{grid-template-columns:repeat(3,minmax(0,1fr))}
 .tile{position:relative;border-radius:12px;overflow:hidden;background:#f1e6cf;color:var(--ink);box-shadow:0 4px 0 rgba(0,0,0,.45);touch-action:none;cursor:grab}
@@ -319,7 +328,7 @@ button:focus-visible,input:focus-visible{outline:3px solid var(--gold);outline-o
       <div class="chips" id="outfits"></div>
       <div class="lab">4. Name <span class="ja jah">名前（自分の名前でもOK）</span></div>
       <input class="txt" id="castName" maxlength="14" autocomplete="off">
-      <div class="lab">🎬 Director(s) <span class="ja jah">監督（1人でも グループでも OK）</span></div>
+      <div class="lab" id="dirLab">🎬 Director — that’s you! <span class="ja jah">監督は あなた（自分の 名前）</span></div>
       <input class="txt" id="dirName" maxlength="30" autocomplete="off" placeholder="Ken · Ken & Yui · Team Sakura">
       <button class="chip" id="dirGroup" type="button">👥 We all directed it <span class="ja jah">みんなで 監督</span></button>
       <button class="big gold" id="btnFilm">🎥 Start filming!</button>
@@ -864,7 +873,9 @@ $('modeSolo').onclick = () => setMode('solo'); $('modeGroup').onclick = () => se
 function renderSeats() {
   if (!movie.mode) movie.mode = movie.cast.length > 1 ? 'group' : 'solo'; // saved movies from before the choice
   const S = $('seats'); S.innerHTML = '';
-  const group = movie.mode === 'group'; $('dirGroup').classList.toggle('hide', !group); $('modeSolo').classList.toggle('on', !group); $('modeGroup').classList.toggle('on', group); $('modeSolo').setAttribute('aria-checked', String(!group)); $('modeGroup').setAttribute('aria-checked', String(group));
+  const group = movie.mode === 'group'; $('dirGroup').classList.toggle('hide', !group);
+  $('dirLab').innerHTML = group ? '🎬 Directors — your group <span class="ja jah">監督は グループの みんな（名前 または チーム名）</span>' : '🎬 Director — that’s you! <span class="ja jah">監督は あなた（自分の 名前）</span>';
+  $('dirName').placeholder = group ? 'Ken, Yui & Sota · or Team Sakura' : 'Your name — e.g. Ken'; $('modeSolo').classList.toggle('on', !group); $('modeGroup').classList.toggle('on', group); $('modeSolo').setAttribute('aria-checked', String(!group)); $('modeGroup').setAttribute('aria-checked', String(group));
   $('castHint').innerHTML = !group ? '🎬 You are the director: the ⭐ star (and up to 2 friends, if you like) are characters in <b>your</b> film, and you say all the lines — alone “<b>I</b> went to…”, with friends “<b>We</b> went to…” <span class="ja">あなたが 監督：⭐主人公と 友だち（2人まで）は 映画の キャラクター。セリフは ぜんぶ あなたが 言う</span>' : '👥 A memory you shared: everyone is equal and says a line — “<b>We</b> went to… <b>We</b> ate…” <span class="ja">みんなの思い出・1人1セリフ（We）</span>';
   (group ? ['Cast 1', 'Cast 2', 'Cast 3 (optional)'] : ['⭐ Star', '＋ Friend (optional)', '＋ Friend (optional)']).forEach((lbl, k) => {
     const c = movie.cast[k], b = document.createElement('button'); b.className = 'seat' + (k === seat ? ' on' : '');
@@ -940,10 +951,10 @@ function drawOver(cx, it, t, opts) {
     cx.fillStyle = '#fff'; cx.fillRect(tx - 12 * b.s, y0 + h0 - 6 * b.s, 24 * b.s, 8 * b.s);
     cx.fillStyle = '#2b1d14'; cx.font = '700 ' + (30 * b.s) + 'px Fredoka, sans-serif'; cx.textAlign = 'center'; cx.textBaseline = 'middle'; b.lines.forEach((l, k) => cx.fillText(l, it.x, y0 + 13 * b.s + 18 * b.s + k * 36 * b.s));
   } else if (it.t === 'emo') {
-    const bob = opts.play ? Math.sin(t * 3 + it.x) * 6 : 0; cx.font = (110 * b.s) + 'px sans-serif'; cx.textAlign = 'center'; cx.textBaseline = 'bottom'; cx.fillText(it.id, it.x, it.y + bob);
+    const bob = opts.play ? Math.sin(t * 3 + it.x) * 6 : 0; cx.globalAlpha = 1; cx.fillStyle = '#000'; cx.shadowColor = 'rgba(0,0,0,.35)'; cx.shadowBlur = 10; cx.shadowOffsetY = 4; cx.font = (110 * b.s) + 'px "Segoe UI Emoji","Apple Color Emoji","Noto Color Emoji",sans-serif'; cx.textAlign = 'center'; cx.textBaseline = 'bottom'; cx.fillText(it.id, it.x, it.y + bob);
   } else if (it.t === 'snd') {
     if (opts.film) { cx.restore(); return; } const S = SOUNDS.find(x => x[0] === it.id) || SOUNDS[0];
-    cx.fillStyle = 'rgba(30,20,40,.78)'; cx.beginPath(); cx.roundRect(b.x, b.y, b.w, b.h, 18 * b.s); cx.fill(); cx.font = (40 * b.s) + 'px sans-serif'; cx.textAlign = 'center'; cx.textBaseline = 'middle'; cx.fillText(S[1], it.x, b.y + b.h * 0.42); cx.fillStyle = '#ffd27a'; cx.font = '700 ' + (13 * b.s) + 'px Fredoka, sans-serif'; cx.fillText('🔊 ' + S[2], it.x, b.y + b.h * 0.86);
+    cx.fillStyle = 'rgba(30,20,40,.78)'; cx.beginPath(); cx.roundRect(b.x, b.y, b.w, b.h, 18 * b.s); cx.fill(); cx.fillStyle = '#000'; cx.font = (40 * b.s) + 'px "Segoe UI Emoji","Apple Color Emoji","Noto Color Emoji",sans-serif'; cx.textAlign = 'center'; cx.textBaseline = 'middle'; cx.fillText(S[1], it.x, b.y + b.h * 0.42); cx.fillStyle = '#ffd27a'; cx.font = '700 ' + (13 * b.s) + 'px Fredoka, sans-serif'; cx.fillText('🔊 ' + S[2], it.x, b.y + b.h * 0.86);
   } else if (it.t === 'photo') {
     const o = img(PICS[it.pid] || ''); cx.translate(it.x, it.y); cx.rotate((it.flip ? 1 : -1) * 0.05); cx.translate(-it.x, -it.y);
     cx.fillStyle = '#fffdf6'; cx.shadowColor = 'rgba(0,0,0,.35)'; cx.shadowBlur = 14; cx.fillRect(b.x, b.y, b.w, b.h); cx.shadowBlur = 0; if (o.ok) cx.drawImage(o.im, b.x + 12 * b.s, b.y + 12 * b.s, b.w - 24 * b.s, b.h - 54 * b.s);
@@ -960,7 +971,14 @@ function sceneFilter(cx, sc, t, play) {
 }
 let DOTS = null; function comicDots() { if (DOTS) return DOTS; const c = document.createElement('canvas'); c.width = c.height = 10; const x = c.getContext('2d'); x.fillStyle = '#fff'; x.fillRect(0, 0, 10, 10); x.fillStyle = '#b09080'; x.beginPath(); x.arc(5, 5, 2, 0, 7); x.fill(); return (DOTS = c); }
 /* 📷 photos from the tablet: shrunk on the tablet itself, kept in this movie only */
-function pickPhoto(cb) { const inp = document.createElement('input'); inp.type = 'file'; inp.accept = 'image/*'; inp.onchange = () => { const f = inp.files && inp.files[0]; if (!f) return; const url = URL.createObjectURL(f), im = new Image(); im.onload = () => { const c = document.createElement('canvas'), k = Math.min(1, 1456 / im.width, 1456 / im.height); c.width = Math.round(im.width * k); c.height = Math.round(im.height * k); c.getContext('2d').drawImage(im, 0, 0, c.width, c.height); URL.revokeObjectURL(url); cb(c.toDataURL('image/jpeg', 0.82), c.width / c.height); }; im.src = url; }; inp.click(); }
+function fsHost() { try { return (window.parent && window.parent !== window && window.parent.document.fullscreenElement) || document.fullscreenElement || null; } catch (e) { return document.fullscreenElement || null; } }
+function offerFullscreen(el) {
+  if (!el || fsHost()) return; let b = $('fsBack'); if (!b) { b = document.createElement('button'); b.id = 'fsBack'; b.className = 'big gold'; document.body.appendChild(b); }
+  b.innerHTML = '⛶ Back to full screen <small>全画面に もどる</small>'; b.classList.remove('hide');
+  b.onclick = () => { b.classList.add('hide'); try { const p = el.requestFullscreen ? el.requestFullscreen() : el.webkitRequestFullscreen && el.webkitRequestFullscreen(); Promise.resolve(p).catch(() => {}); } catch (e) { /* the tablet says no */ } };
+  setTimeout(() => b.classList.add('hide'), 12000);
+}
+function pickPhoto(cb) { const fsEl = fsHost(); const back = () => setTimeout(() => offerFullscreen(fsEl), 350); window.addEventListener('focus', back, { once: true }); const inp = document.createElement('input'); inp.type = 'file'; inp.accept = 'image/*'; inp.onchange = () => { back(); const f = inp.files && inp.files[0]; if (!f) return; const url = URL.createObjectURL(f), im = new Image(); im.onload = () => { const c = document.createElement('canvas'), k = Math.min(1, 1456 / im.width, 1456 / im.height); c.width = Math.round(im.width * k); c.height = Math.round(im.height * k); c.getContext('2d').drawImage(im, 0, 0, c.width, c.height); URL.revokeObjectURL(url); cb(c.toDataURL('image/jpeg', 0.82), c.width / c.height); }; im.src = url; }; inp.click(); }
 function addPic(data, name) { movie.pics = movie.pics || {}; movie.picNames = movie.picNames || {}; let n = 1; while (movie.pics['my' + n]) n++; const id = 'my' + n; movie.pics[id] = data; PICS[id] = data; if (name) { movie.picNames[id] = name; PICNAME[id] = name; } return id; }
 function coverPic(data, cb) { const im = new Image(); im.onload = () => { const c = document.createElement('canvas'); c.width = 1456; c.height = 819; const x = c.getContext('2d'), k = Math.max(c.width / im.width, c.height / im.height); x.drawImage(im, (c.width - im.width * k) / 2, (c.height - im.height * k) / 2, im.width * k, im.height * k); cb(c.toDataURL('image/jpeg', 0.82)); }; im.src = data; }
 const stage = $('stage'), sx = stage.getContext('2d');
@@ -1009,7 +1027,7 @@ function renderPane() {
   } else if (tab === 'place') {
     const only = cur === 1;
     h3(only ? subj() + ' went to …' : 'Places', only ? '場所の写真を ドラッグ（またはタップ）' : '写真を ドラッグ（またはタップ）');
-    const mine = document.createElement('button'); mine.className = 'opt myPhoto'; mine.innerHTML = '<b>📷</b><span>Use my own photo<small class="ja jah">自分の 写真（このタブレットだけ・アップロードされない）</small></span>';
+    const mine = document.createElement('button'); mine.className = 'funWide'; mine.innerHTML = '<span class="em">📷</span><span><b>Use my own photo</b><small>自分の 写真：このタブレットだけ・アップロードされない</small></span>';
     mine.onclick = () => pickPhoto(data => coverPic(data, full => { const id = addPic(full); setBg(cur, id); renderStudio(); if (cur === 1) setTimeout(() => { const pn = $('placeName'); if (pn) pn.focus(); }, 150); }));
     P.appendChild(mine);
     if (isMine(sc.bg) && cur === 1) { const r2 = document.createElement('div'); r2.className = 'sayRow'; r2.innerHTML = '<input id="placeName" maxlength="40" autocomplete="off" placeholder="Where is it? e.g. my grandma’s house">'; P.appendChild(r2); const pn = $('placeName'); pn.value = PICNAME[sc.bg] || ''; pn.oninput = () => { const v = pn.value.replace(/\s+/g, ' ').trim(); PICNAME[sc.bg] = v; movie.picNames = movie.picNames || {}; movie.picNames[sc.bg] = v; $('ss').innerHTML = frameHTML(cur); renderStrip(); }; pn.onkeydown = e => { if (e.key === 'Enter') { pn.blur(); speak(lineOf(1)); } }; }
@@ -1046,22 +1064,23 @@ function renderPane() {
       dragSource(b, { kind: isF ? 'food' : 'prop', id: f[0], src: stickSrc(f[0]) }); T.appendChild(b); });
   } else if (tab === 'fun') {
     const mk = (cls, html) => { const b = document.createElement('button'); b.className = cls; b.innerHTML = html; return b; };
-    h3('💬 Speech bubble', 'ふきだし：キャストの セリフを 書こう');
+    const fh = (en, ja) => { const h = document.createElement('h3'); h.className = 'funH'; h.innerHTML = en + '<span class="ja jah">' + ja + '</span>'; P.appendChild(h); };
+    fh('💬 Speech bubble', 'ふきだし：キャストの セリフを 書こう');
     const row = document.createElement('div'); row.className = 'sayRow'; row.innerHTML = '<input id="sayTxt" maxlength="60" autocomplete="off" placeholder="Wow! / Yummy! / Look at the deer!"><button class="opt" id="sayAdd"><b>➕</b><span>Add</span></button>'; P.appendChild(row);
     const addSay = () => { const v = $('sayTxt').value.trim(); if (!v) { $('sayTxt').focus(); return; } if (sc.items.filter(x => OVER.has(x.t)).length >= 8) { toast('That’s a lot! Take some away first. 🗑'); return; } const who = sc.items.find(x => x.t === 'cast' && x.k === spkOf(movie, cur)) || sc.items.find(x => x.t === 'cast'); const bx = who ? itemBox(who) : { x: 560, y: 300, w: 120 };
       sc.items.push({ t: 'say', text: v, x: clamp(bx.x + bx.w / 2 + 90, 200, W - 200), y: clamp(bx.y + 10, 160, FLOOR - 60), s: 1, _pop: performance.now() }); sel = sc.items.length - 1; sfx.plop(); speak(v); renderStudio(); placeTool(); };
     $('sayAdd').onclick = addSay; $('sayTxt').onkeydown = e => { if (e.key === 'Enter') addSay(); };
     const ideas = document.createElement('div'); ideas.className = 'chips'; ['Wow!', 'Yummy!', 'Look!', 'So cute!', 'Let’s go!', 'Cheese!'].forEach(w => { const c = mk('chip', w); c.onclick = () => { $('sayTxt').value = w; addSay(); }; ideas.appendChild(c); }); P.appendChild(ideas);
-    h3('😀 Stickers', 'スタンプ：ドラッグ');
-    const E = document.createElement('div'); E.className = 'tiles emo'; P.appendChild(E); EMOJIS.forEach(e => { const b = mk('tile emo', '<span class="big">' + e + '</span>'); dragSource(b, { kind: 'emo', id: e, src: '' }); E.appendChild(b); });
-    h3('🔊 Sounds', '効果音：ドラッグ（映画で 鳴るよ）');
-    const SD = document.createElement('div'); SD.className = 'tiles t3'; P.appendChild(SD); SOUNDS.forEach(([id, e, n, ja]) => { const b = mk('tile st snd', '<span class="big">' + e + '</span><span>' + n + '</span>'); b.addEventListener('pointerenter', () => {}); dragSource(b, { kind: 'snd', id, src: '' }); b.addEventListener('click', () => playSnd(id)); SD.appendChild(b); });
-    h3('📷 My photo sticker', '自分の 写真（このタブレットだけ）');
-    const ph = mk('opt', '<b>📷</b><span>Add a photo<small class="ja jah">アップロードされないよ</small></span>'); ph.onclick = () => pickPhoto(data => { const id = addPic(data); sc.items.push({ t: 'photo', pid: id, x: 900, y: 520, s: 1, _pop: performance.now() }); sel = sc.items.length - 1; sfx.plop(); renderStudio(); placeTool(); }); P.appendChild(ph);
-    h3('🎨 Filter', 'フィルター');
-    const FL = document.createElement('div'); FL.className = 'tiles t3'; P.appendChild(FL); FILTERS.forEach(([id, e, n, ja]) => { const b = mk('opt', '<b>' + e + '</b><span>' + n + '<small class="ja jah">' + ja + '</small></span>'); b.setAttribute('aria-pressed', (sc.filter || 'none') === id); b.onclick = () => { sfx.sparkle(); sc.filter = id; renderPane(); renderStrip(); }; FL.appendChild(b); });
-    h3('🌦️ Weather', '天気・空');
-    const WE = document.createElement('div'); WE.className = 'tiles t3'; P.appendChild(WE); WEATHER.forEach(([id, e, n, ja]) => { const b = mk('opt', '<b>' + e + '</b><span>' + n + '<small class="ja jah">' + ja + '</small></span>'); b.setAttribute('aria-pressed', (sc.weather || 'auto') === id); b.onclick = () => { sfx.whoosh(); sc.weather = id; renderPane(); }; WE.appendChild(b); });
+    fh('😀 Stickers', 'スタンプ：ドラッグ');
+    const E = document.createElement('div'); E.className = 'funGrid g4'; P.appendChild(E); EMOJIS.forEach(e => { const b = mk('funTile', '<span class="em">' + e + '</span>'); b.setAttribute('aria-label', 'Sticker ' + e); dragSource(b, { kind: 'emo', id: e, src: '' }); E.appendChild(b); });
+    fh('🔊 Sounds', '効果音：ドラッグ（映画で 鳴るよ）');
+    const SD = document.createElement('div'); SD.className = 'funGrid g3'; P.appendChild(SD); SOUNDS.forEach(([id, e, n, ja]) => { const b = mk('funTile snd', '<span class="em">' + e + '</span><b>' + n + '</b><small class="ja jah">' + ja + '</small>'); b.setAttribute('aria-label', n); b.addEventListener('pointerenter', () => {}); dragSource(b, { kind: 'snd', id, src: '' }); b.addEventListener('click', () => playSnd(id)); SD.appendChild(b); });
+    fh('📷 My photo sticker', '自分の 写真（このタブレットだけ）');
+    const ph = mk('funWide', '<span class="em">📷</span><span><b>Add a photo</b><small>Choose a picture from this tablet</small></span>'); ph.onclick = () => pickPhoto(data => { const id = addPic(data); sc.items.push({ t: 'photo', pid: id, x: 900, y: 520, s: 1, _pop: performance.now() }); sel = sc.items.length - 1; sfx.plop(); renderStudio(); placeTool(); }); P.appendChild(ph);
+    fh('🎨 Filter', 'フィルター');
+    const FL = document.createElement('div'); FL.className = 'funGrid g3'; P.appendChild(FL); FILTERS.forEach(([id, e, n, ja]) => { const b = mk('funTile pick', '<span class="em">' + e + '</span><b>' + n + '</b><small class="ja jah">' + ja + '</small>'); b.setAttribute('aria-pressed', (sc.filter || 'none') === id); b.onclick = () => { sfx.sparkle(); sc.filter = id; renderPane(); renderStrip(); }; FL.appendChild(b); });
+    fh('🌦️ Weather', '天気・空');
+    const WE = document.createElement('div'); WE.className = 'funGrid g3'; P.appendChild(WE); WEATHER.forEach(([id, e, n, ja]) => { const b = mk('funTile pick', '<span class="em">' + e + '</span><b>' + n + '</b><small class="ja jah">' + ja + '</small>'); b.setAttribute('aria-pressed', (sc.weather || 'auto') === id); b.onclick = () => { sfx.whoosh(); sc.weather = id; renderPane(); }; WE.appendChild(b); });
   } else if (tab === 'shot') {
     h3('Camera', 'カメラの 動き（▶で 見てみよう）');
     [['still', '🎥', 'Still', 'ゆっくり'], ['zoom', '🔍', 'Zoom in', 'ズームイン'], ['pan', '↔️', 'Pan', 'よこに 動く'], ['tilt', '↕️', 'Tilt down', '空から 下へ']].forEach(([id, e, n, ja]) => {
