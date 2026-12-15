@@ -2675,3 +2675,9 @@ Renjith: "It asks What time is it?, the sentence and the clock both show 6, ✔ 
   another swaps it.
 - **(3.6.1) Things stand still**: the gate, dog, piano… stickers no longer bob, and clay things on the floor no longer
   hop; only the cast move. A thing put in by an activity stands on the ground, not in the air.
+- **(3.7) A clay thing for every activity** (Renjith: “for hiking, why this school bag?”). 20 new clay things from
+  Flow: hiking rucksack, running shoes (logo painted out), ball, megaphone, pom-poms, microphone, keyboard,
+  sparklers, water yo-yo, yukata, swim ring, frying pan, telescope, snowballs, fish bowl, map, shrine gate,
+  roller-coaster car, hot-spring bucket, red-and-white cap. `DO_PICK` in index.html names each activity's thing; the
+  randoseru no longer stands for hiking. The emoji “More things” stickers are gone, so every Thing is clay (one art
+  family); old films with them still play. Test: every activity has a clay thing with its art.

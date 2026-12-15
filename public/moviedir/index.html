@@ -602,7 +602,7 @@ const SCENE_Q = [
 /* ➕ up to two scenes of the students' own (15 Dec 2026): any English sentence they write */
 const OWN_Q = ['Your own scene! What happened?', '自分の シーン：何が あった？ 英語で 書こう', 'Write your own sentence.', '自由に 英語の 文を 書こう！'];
 /* 15 Dec 2026 (Renjith): every thing they add writes its own sentence — “We enjoyed ___ing.” — in the American voice */
-const PROP_DO = { baton: 'relay', soccerball: 'soccer', camera: 'pictures', skis: 'skiing', beachball: 'beach', goldfish: 'goldfish', uchiwa: 'fireworks', guitar: 'guitar', recorder: 'recorder', backpack: 'hiking', bucket: 'beach', lantern: 'dancing', dog: 'dog', bike: 'bike', fishingrod: 'fishing', tent: 'camping', drum: 'drums', snowman: 'snowman', skates: 'skating', snowboard: 'snowboard', binoculars: 'animals', shoppingbag: 'shopping', jumprope: 'jumprope', rope: 'tugofwar' };
+const PROP_DO = { baton: 'relay', soccerball: 'soccer', camera: 'pictures', skis: 'skiing', beachball: 'beach', goldfish: 'goldfish', uchiwa: 'fireworks', guitar: 'guitar', recorder: 'recorder', bucket: 'beach', rucksack: 'hiking', runshoes: 'running', playball: 'dodgeball', megaphone: 'cheering', pompoms: 'dancing', mic: 'singing', keyboard: 'piano', sparklers: 'fireworks', yoyo: 'games', yukata: 'yukata', swimring: 'swimming', fryingpan: 'cooking', telescope: 'stars', snowballs: 'snowball', fishbowl: 'fish', map: 'walking', torii: 'temples', coaster: 'coaster', onsenbucket: 'onsen', sportscap: 'tag', dog: 'dog', bike: 'bike', fishingrod: 'fishing', tent: 'camping', drum: 'drums', snowman: 'snowman', skates: 'skating', snowboard: 'snowboard', binoculars: 'animals', shoppingbag: 'shopping', jumprope: 'jumprope', rope: 'tugofwar' };
 /* more things (as big stickers until their clay versions are made): emoji, English, Japanese, what we did */
 const THINGS = [
   ['🍳', 'frying pan', 'フライパン', 'cooking'], ['🥾', 'boots', '登山ぐつ', 'hiking'], ['🌌', 'night sky', '星空', 'stars'], ['🏊', 'swimmer', '水泳', 'swimming'],
@@ -614,7 +614,7 @@ const THINGS = [
   ['🎢', 'roller coaster', 'ジェットコースター', 'coaster'], ['⛱️', 'beach umbrella', 'パラソル', 'beach'], ['♨️', 'hot spring', '温泉', 'onsen'], ['🏃', 'runner', '走る', 'running'], ['🚶', 'walker', 'さんぽ', 'walking']];
 const THING_DO = Object.fromEntries(THINGS.map(t => [t[0], t[3]]));
 /* 16 Dec 2026 (Renjith: “I tap snowboarding and nothing appears”): tapping an activity also puts its thing on the set */
-const DO_PICK = { dancing: '💃', fireworks: '🎆', animals: '🦒', beach: 'beachball' };
+const DO_PICK = { running: 'runshoes', soccer: 'soccerball', dodgeball: 'playball', jumprope: 'jumprope', tugofwar: 'rope', relay: 'baton', cheering: 'megaphone', dancing: 'pompoms', singing: 'mic', recorder: 'recorder', piano: 'keyboard', guitar: 'guitar', drums: 'drum', fireworks: 'sparklers', games: 'yoyo', goldfish: 'goldfish', yukata: 'yukata', camping: 'tent', hiking: 'rucksack', fishing: 'fishingrod', swimming: 'swimring', cooking: 'fryingpan', stars: 'telescope', skiing: 'skis', skating: 'skates', snowboard: 'snowboard', snowman: 'snowman', snowball: 'snowballs', animals: 'binoculars', fish: 'fishbowl', pictures: 'camera', walking: 'map', shopping: 'shoppingbag', temples: 'torii', dog: 'dog', bike: 'bike', coaster: 'coaster', beach: 'beachball', onsen: 'onsenbucket', tag: 'sportscap' }; // every activity has its own clay thing
 function thingFor(d) { const o = DO_PICK[d]; if (o) return THING_DO[o] ? { t: 'emo', id: o } : { t: 'prop', id: o };
   const p = Object.keys(PROP_DO).find(k => PROP_DO[k] === d); if (p) return { t: 'prop', id: p }; const e = THINGS.find(x => x[3] === d); return e ? { t: 'emo', id: e[0] } : null; }
 function showDoing(sc) { sc.items = sc.items.filter(it => !it.byDo); const d = sc.doing; if (!d) return;
@@ -624,7 +624,7 @@ function showDoing(sc) { sc.items = sc.items.filter(it => !it.byDo); const d = s
   sc.items.push({ ...th, x, y: 612, s: 1, byDo: 1, _pop: performance.now() }); sfx.plop(); }
 /* what they did in a scene: the one they chose, else the newest thing in it that says one */
 function doingOf(sc) { if (!sc) return ''; if (sc.doing) return sc.doing; for (let k = sc.items.length - 1; k >= 0; k--) { const it = sc.items[k], d = it.t === 'prop' ? PROP_DO[it.id] : it.t === 'emo' ? THING_DO[it.id] : ''; if (d) return d; } return ''; }
-const PROP_EN = { baton: 'baton', soccerball: 'soccer ball', camera: 'camera', skis: 'skis', beachball: 'beach ball', goldfish: 'goldfish', uchiwa: 'fan', guitar: 'guitar', recorder: 'recorder', backpack: 'backpack', bucket: 'bucket', lantern: 'lantern', dog: 'dog', bike: 'bike', fishingrod: 'fishing rod', tent: 'tent', drum: 'drum', snowman: 'snowman', skates: 'skates', snowboard: 'snowboard', binoculars: 'binoculars', shoppingbag: 'shopping bag', jumprope: 'jump rope', rope: 'rope' };
+const PROP_EN = { baton: 'baton', soccerball: 'soccer ball', camera: 'camera', skis: 'skis', beachball: 'beach ball', goldfish: 'goldfish', uchiwa: 'fan', guitar: 'guitar', recorder: 'recorder', backpack: 'backpack', bucket: 'bucket', lantern: 'lantern', rucksack: 'rucksack', runshoes: 'running shoes', playball: 'ball', megaphone: 'megaphone', pompoms: 'pom-poms', mic: 'microphone', keyboard: 'keyboard', sparklers: 'sparklers', yoyo: 'water yo-yo', yukata: 'yukata', swimring: 'swim ring', fryingpan: 'frying pan', telescope: 'telescope', snowballs: 'snowballs', fishbowl: 'fish bowl', map: 'map', torii: 'shrine gate', coaster: 'roller coaster', onsenbucket: 'hot spring bucket', sportscap: 'sports cap', dog: 'dog', bike: 'bike', fishingrod: 'fishing rod', tent: 'tent', drum: 'drum', snowman: 'snowman', skates: 'skates', snowboard: 'snowboard', binoculars: 'binoculars', shoppingbag: 'shopping bag', jumprope: 'jump rope', rope: 'rope' };
 const OWN_IDEAS = ['We saw a big deer.', 'We took a lot of pictures.', 'I bought a souvenir.', 'We played games.', 'We sang a song.', 'It was very hot.'];
 const sceneQ = i => SCENE_Q[i] || OWN_Q;
 const NUMW = ['one', 'two', 'three', 'four'];
@@ -668,7 +668,7 @@ const SETS = {
 };
 /* real sizes in cm (food: width, props: height), so a bowl of ramen is a bowl of ramen next to a child */
 const CM = { ramen: 20, curry: 26, sushi: 26, takoyaki: 18, kakigori: 13, onigiri: 17, yakisoba: 26, icecream: 9, bento: 20, dango: 20, yatsuhashi: 16, watermelon: 17,
-  baton: 30, soccerball: 22, camera: 12, skis: 120, beachball: 40, goldfish: 24, uchiwa: 34, guitar: 95, recorder: 30, backpack: 36, bucket: 22, lantern: 34, dog: 50, bike: 75, fishingrod: 110, tent: 110, drum: 40, snowman: 90, skates: 28, snowboard: 45, binoculars: 14, shoppingbag: 38, jumprope: 30, rope: 30 };
+  baton: 30, soccerball: 22, camera: 12, skis: 120, beachball: 40, goldfish: 24, uchiwa: 34, guitar: 95, recorder: 30, backpack: 36, bucket: 22, lantern: 34, dog: 50, bike: 75, fishingrod: 110, tent: 110, drum: 40, snowman: 90, skates: 28, snowboard: 45, binoculars: 14, shoppingbag: 38, jumprope: 30, rope: 30, rucksack: 58, runshoes: 24, playball: 26, megaphone: 32, pompoms: 36, mic: 42, keyboard: 26, sparklers: 40, yoyo: 24, yukata: 26, swimring: 36, fryingpan: 22, telescope: 95, snowballs: 26, fishbowl: 30, map: 30, torii: 130, coaster: 70, onsenbucket: 28, sportscap: 24 };
 const HOT = new Set(['ramen', 'curry', 'takoyaki', 'yakisoba']), COLD = new Set(['kakigori', 'icecream']);
 const KID = 380, CMPX = KID / 145; /* a standing child is 145 cm = 380 px at the front of the set */
 const FOODSET = new Set(FOODS.map(f => f[0]));
@@ -1124,7 +1124,7 @@ function renderPane() {
     (isF ? FOODS : PROPS).forEach(f => { const b = document.createElement('button'); b.className = 'tile st'; const used = sc.items.some(it => it.id === f[0]); b.setAttribute('aria-pressed', used); b.setAttribute('aria-label', isF ? f[1] : f[0]);
       b.innerHTML = '<img alt="" src="' + stickSrc(f[0]) + '"><span>' + (isF ? f[1] : (PROP_EN[f[0]] || f[0]) + '<small class="ja">' + f[1] + '</small>') + '</span>';
       dragSource(b, { kind: isF ? 'food' : 'prop', id: f[0], src: stickSrc(f[0]) }); T.appendChild(b); });
-    if (!isF) { h3('✍️ More things', '入れると 台本に 文が 入るよ（We enjoyed …）'); const E = document.createElement('div'); E.className = 'tiles t3'; P.appendChild(E);
+    if (!isF && 0) { h3('✍️ More things', '入れると 台本に 文が 入るよ（We enjoyed …）'); const E = document.createElement('div'); E.className = 'tiles t3'; P.appendChild(E);
       THINGS.forEach(t => { const b = document.createElement('button'); b.className = 'tile st thing'; b.setAttribute('aria-pressed', sc.items.some(it => it.t === 'emo' && it.id === t[0])); b.setAttribute('aria-label', t[1]);
         b.innerHTML = '<b class="em">' + t[0] + '</b><span>' + t[1] + '<small class="ja">' + t[2] + '</small></span>'; dragSource(b, { kind: 'emo', id: t[0], src: '' }); E.appendChild(b); }); }
   } else if (tab === 'fun') {
@@ -1590,7 +1590,7 @@ setTimeout(() => { if (!ready) { $('load').classList.add('hide'); $('lobbyBtns')
 movie = newMovie();
 
 /* ---------- 📤 a whole movie in one QR code (no internet needed): ids + positions, no voices ---------- */
-const IDS = [...FOODS.map(f => f[0]), ...PROPS.slice(0, 12).map(p => p[0]), 'table', 'stall', 'blanket', ...PROPS.slice(12).map(p => p[0]), 'lowtable']; // new things go after the sets, so old QR codes still open
+const IDS = [...FOODS.map(f => f[0]), ...PROPS.slice(0, 12).map(p => p[0]), 'table', 'stall', 'blanket', ...PROPS.slice(12, 24).map(p => p[0]), 'lowtable', ...PROPS.slice(24).map(p => p[0])]; // new things go at the end, so old QR codes still open // new things go after the sets, so old QR codes still open
 const CAMS = ['still', 'zoom', 'pan', 'tilt'], ACTS = ['wave', 'jump', 'dance', 'stand'];
 function packMovie(m) {
   const P = PLACES.map(p => p[0]), E = EVENTS.map(e => e[0]), F = FEELS.map(f => f[0]), K = CAST.map(c => c[0]), R = Math.round;

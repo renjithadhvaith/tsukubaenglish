@@ -47,6 +47,9 @@ describe('Memory Movie Director', () => {
     expect(MD.ate(['ramen', 'curry', 'sushi'])).toBe('We ate ramen, curry and rice, and sushi.'); // Oxford comma
     for (const p of MD.PROPS) expect(existsSync(pub(`moviedir/art/stick/${p[0]}.webp`)), p[0]).toBe(true);
     expect(existsSync(pub('moviedir/art/set/lowtable.webp'))).toBe(true);
+    // 16 Dec 2026: every activity has its own clay thing (hiking used to show a randoseru)
+    const html = readFileSync(pub('moviedir/index.html'), 'utf8'), pick = Function('return ' + html.match(/const DO_PICK = (\{[^}]*\})/)[1])();
+    for (const d of MD.DOINGS) { expect(pick[d[0]], d[0]).toBeTruthy(); expect(MD.PROPS.some((p: any) => p[0] === pick[d[0]]), d[0]).toBe(true); expect(existsSync(pub(`moviedir/art/stick/${pick[d[0]]}.webp`)), d[0]).toBe(true); }
     // 16 Dec 2026 faster loading: every line has its own small clip, every place a thumbnail, no picture over 200 KB
     const MV = JSON.parse(readFileSync(pub('moviedir/voice/index.json'), 'utf8'));
     for (const t of MD.allLines()) { const o = MV[vkey(t)]; expect(o, t).toBeTruthy(); expect(existsSync(pub('moviedir/voice/' + o[0])), t).toBe(true); }

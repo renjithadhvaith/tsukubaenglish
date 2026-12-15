@@ -88,7 +88,11 @@
     ['bucket', 'バケツ'], ['lantern', 'ちょうちん'],
     /* 15 Dec 2026: 12 more clay things (Flow) — each one writes “We enjoyed ___ing.” into the script */
     ['dog', '犬'], ['bike', '自転車'], ['fishingrod', 'つりざお'], ['tent', 'テント'], ['drum', 'ドラム'], ['snowman', '雪だるま'],
-    ['skates', 'スケートぐつ'], ['snowboard', 'スノーボード'], ['binoculars', 'そうがんきょう'], ['shoppingbag', '買い物ぶくろ'], ['jumprope', 'なわとび'], ['rope', 'つなひきの つな']
+    ['skates', 'スケートぐつ'], ['snowboard', 'スノーボード'], ['binoculars', 'そうがんきょう'], ['shoppingbag', '買い物ぶくろ'], ['jumprope', 'なわとび'], ['rope', 'つなひきの つな'],
+    /* 16 Dec 2026: a clay thing for every activity (Renjith: hiking showed a randoseru) */
+    ['rucksack', 'リュックサック'], ['runshoes', 'ランニングシューズ'], ['playball', 'ボール'], ['megaphone', 'メガホン'], ['pompoms', 'ポンポン'], ['mic', 'マイク'],
+    ['keyboard', 'キーボード'], ['sparklers', '花火'], ['yoyo', 'ヨーヨー'], ['yukata', 'ゆかた'], ['swimring', 'うきわ'], ['fryingpan', 'フライパン'],
+    ['telescope', '望遠鏡'], ['snowballs', '雪玉'], ['fishbowl', '金魚ばち'], ['map', '地図'], ['torii', '鳥居'], ['coaster', 'ジェットコースター'], ['onsenbucket', '温泉の おけ'], ['sportscap', '紅白帽']
   ];
   /* feeling, Japanese, emoji, screen effect */
   const FEELS = [
