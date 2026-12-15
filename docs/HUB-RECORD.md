@@ -2653,3 +2653,9 @@ Renjith: "It asks What time is it?, the sentence and the clock both show 6, ✔ 
 - **✍️ Every thing writes its sentence** in scenes 2–4: drop the dog → “I enjoyed walking my dog.” (toast + American
   voice). Scene 2 “We went to …. We enjoyed ….”, scene 3 “We ate …. We enjoyed ….”, scene 4 “We enjoyed …. It was
   fun.” A chosen activity chip wins over the things. The retell changes it to They / He / She … his / her dog.
+
+## Dec 15 2026 (night, 3.5) — 🎬 Movie Director: Bring to front / Send to back, even marquee bulbs
+- **⬆️ Bring to front / ⬇️ Send to back** in every thing's toolbar (like Word): a dish behind a child or a table comes
+  forward in one tap. Food on a table stays on it (it moves front/back among the dishes there). Saved in the QR.
+- **Tap again = the thing behind**: a second tap on the same spot selects what's hidden underneath.
+- **💡 Lobby marquee bulbs** placed evenly all round the rounded frame (the CSS dot grid missed the left side and corners).

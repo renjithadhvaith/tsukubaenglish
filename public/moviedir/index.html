@@ -33,7 +33,7 @@ button:focus-visible,input:focus-visible{outline:3px solid var(--gold);outline-o
 #lobby .curtL{left:0;border-radius:0 0 60% 0/0 0 12% 0}#lobby .curtR{right:0;transform:scaleX(-1);border-radius:0 0 60% 0/0 0 12% 0}
 #lobby .valance{position:absolute;top:0;left:0;right:0;height:min(9vh,70px);background:repeating-radial-gradient(circle at 50% -10px,#a52a33 0 46px,#821c24 46px 52px);background-size:92px 100%;box-shadow:0 8px 20px rgba(0,0,0,.5);pointer-events:none}
 #lobby .marquee{position:relative;padding:14px clamp(20px,4vw,44px) 16px;border-radius:26px;background:linear-gradient(#2d1b12,#1c110b);box-shadow:0 0 0 6px #e8b64c,0 0 0 10px #6e4612,0 18px 40px rgba(0,0,0,.6);max-width:min(760px,82vw)}
-#lobby .marquee::before{content:"";position:absolute;inset:-13px;border-radius:32px;background:radial-gradient(circle,#fff6c9 0 3px,transparent 4px) 0 0/22px 22px;-webkit-mask:linear-gradient(#000,#000) content-box,linear-gradient(#000,#000);-webkit-mask-composite:xor;mask-composite:exclude;padding:5px;animation:bulbs 1s steps(2) infinite;pointer-events:none}
+#lobby .marquee .bulbs{position:absolute;inset:0;pointer-events:none}#lobby .marquee .bulbs i{position:absolute;width:8px;height:8px;margin:-4px 0 0 -4px;border-radius:50%;background:#fff6c9;box-shadow:0 0 6px 2px rgba(255,220,130,.75);animation:bulbs 1s steps(2) infinite}#lobby .marquee .bulbs i:nth-child(2n){animation-delay:-.5s}
 @keyframes bulbs{50%{filter:brightness(.55)}}
 #lobby h1{font-size:clamp(28px,5.4vw,60px);line-height:1;color:#ffe7a8;text-shadow:0 3px 0 #a3451f,0 0 24px rgba(255,190,90,.5);letter-spacing:.5px}
 #lobby h1 small{display:block;font-size:.38em;color:#f6d7b0;text-shadow:none;margin-top:6px;letter-spacing:2px}
@@ -287,7 +287,7 @@ button:focus-visible,input:focus-visible{outline:3px solid var(--gold);outline-o
   <div class="valance"></div><div class="curtL"></div><div class="curtR"></div>
   <div class="corner"><button class="round" id="btnTheater" aria-label="Theater (saved movies)" title="Theater">🍿</button><button class="round" id="btnSet" aria-label="Settings" title="Settings">⚙️</button></div>
   <div class="props"><img src="art/stick/filmcam.webp" alt=""><img src="art/stick/clapper.webp" alt=""><img src="art/stick/chair.webp" alt=""></div>
-  <div class="marquee"><h1>Memory Movie Director<small>MY BEST MEMORY · A CLAY FILM</small></h1></div>
+  <div class="marquee"><div class="bulbs" aria-hidden="true"></div><h1>Memory Movie Director<small>MY BEST MEMORY · A CLAY FILM</small></h1></div>
   <p class="sub">Make a 4-scene movie of your best memory. Cast clay stars, drag in real places and food, and record your own voice.<br><span class="ja jah">さいこうの思い出を 4シーンの映画に しよう！ 自分の声で せりふを 録音するよ。</span></p>
   <div id="load"><div id="reel"></div><span id="loadLbl">Loading the film reels…</span></div>
   <div class="row hide" id="lobbyBtns">
@@ -448,7 +448,7 @@ const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
 const ease = t => t < .5 ? 2 * t * t : 1 - Math.pow(-2 * t + 2, 2) / 2;
 const easeOutBack = t => { const c = 1.7; return 1 + (c + 1) * Math.pow(t - 1, 3) + c * Math.pow(t - 1, 2); };
 let toastT = 0; function toast(msg, ms = 2600) { const t = $('toast'); t.textContent = msg; t.classList.remove('hide'); clearTimeout(toastT); toastT = setTimeout(() => t.classList.add('hide'), ms); }
-function show(id) { for (const s of ['lobby', 'casting', 'studio', 'cinema', 'fest', 'theater', 'tv', 'ceremony', 'vote']) $(s).classList.toggle('hide', s !== id); }
+function show(id) { for (const s of ['lobby', 'casting', 'studio', 'cinema', 'fest', 'theater', 'tv', 'ceremony', 'vote']) $(s).classList.toggle('hide', s !== id); if (id === 'lobby') requestAnimationFrame(() => typeof marqueeBulbs === 'function' && marqueeBulbs()); }
 
 /* ---------- 🔊 sound: clay noises, a cinema piano, the Hub's Kokoro voice ---------- */
 let AC = null, master = null, musicBus = null, voiceBus = null, recDest = null;
@@ -703,7 +703,9 @@ function itemBox(it) {
   let w, h; if (o.ok) { const r = o.im.width / o.im.height; if (food) { w = cm; h = w / r; } else { h = cm; w = h * r; } } else { w = h = cm; }
   return { x: it.x - w / 2, y: it.y - h, w, h, s, lift: 0 };
 }
-const zOf = (sc, it) => { if (it.t === 'cast' && it.p === 'lie') { const mat = sc.items.find(f => f.t === 'set' && f.id === 'blanket'); if (mat) { const q = topQuad(mat), uv = toUV(q, it.x, it.y - 6); if (uv.v > -0.1 && uv.v < 1.1 && uv.u > -0.1 && uv.u < 1.1) return mat.y + 0.3 + (it.y / 1e4); } } if (it.on) { const f = furnOf(sc, it.on); return (f ? f.y : it.y) + 0.5 + (it.v || 0) * 0.1; } return it.y; };
+const zBase = (sc, it) => { if (it.t === 'cast' && it.p === 'lie') { const mat = sc.items.find(f => f.t === 'set' && f.id === 'blanket'); if (mat) { const q = topQuad(mat), uv = toUV(q, it.x, it.y - 6); if (uv.v > -0.1 && uv.v < 1.1 && uv.u > -0.1 && uv.u < 1.1) return mat.y + 0.3 + (it.y / 1e4); } } if (it.on) { const f = furnOf(sc, it.on); return (f ? f.y : it.y) + 0.5 + (it.v || 0) * 0.1; } return it.y; };
+/* ⬆️ Bring to front / ⬇️ Send to back (15 Dec 2026, like Word): it.zb moves a thing above or below everything; food on a table moves with its table */
+const zOf = (sc, it) => { const host = it.on && furnOf(sc, it.on); return zBase(sc, it) + (host ? (host.zb || 0) * 1e4 + clamp(it.zb || 0, -40, 40) * 0.004 : (it.zb || 0) * 1e4); }; // food on a table stays on it, front or back among the food there
 function shadow(cx, x, y, w, a = 0.42, sq = 0.24) { if (w <= 0) return; const g = cx.createRadialGradient(x, y, 2, x, y, w); g.addColorStop(0, 'rgba(20,10,5,' + a + ')'); g.addColorStop(1, 'rgba(20,10,5,0)'); cx.save(); cx.fillStyle = g; cx.scale(1, sq); cx.beginPath(); cx.arc(x, y / sq, w, 0, 7); cx.fill(); cx.restore(); }
 /* the light of each place: clay is tinted by the photo's own colour, so it sits in the scene (night and the blue aquarium more) */
 const TINT = {}; const TINT_A = { festival: 0.2, aquarium: 0.22, miyajima: 0.14, stage: 0.12, camp: 0.12 };
@@ -1184,6 +1186,8 @@ function drawStage() {
 /* pointer → design coordinates */
 function toStage(e) { const r = stage.getBoundingClientRect(); return { x: (e.clientX - r.left) / r.width * W, y: (e.clientY - r.top) / r.height * H, inside: e.clientX >= r.left && e.clientX <= r.right && e.clientY >= r.top && e.clientY <= r.bottom }; }
 function hitItem(pt) { const sc = movie.scenes[cur]; layout(sc); let best = -1, bz = -1e9; sc.items.forEach((it, n) => { const b = itemBox(it), y0 = b.y - (b.lift || 0), pad = it.on ? 10 : 0; let z = zOf(sc, it); if (it.t === 'set') { z -= 1e4; if (it.id === 'blanket' && sc.items.some(o => o !== it && o.t !== 'set')) z -= 1e4; } if (pt.x >= b.x - pad && pt.x <= b.x + b.w + pad && pt.y >= y0 - pad && pt.y <= y0 + b.h + pad && z > bz) { best = n; bz = z; } }); return best; }
+/* every thing under a point, top first: tapping the same spot again picks the one underneath (15 Dec 2026) */
+function hitList(pt) { const sc = movie.scenes[cur]; layout(sc); const hits = []; sc.items.forEach((it, n) => { const b = itemBox(it), y0 = b.y - (b.lift || 0), pad = it.on ? 10 : 0; let z = zOf(sc, it); if (it.t === 'set') { z -= 1e4; if (it.id === 'blanket' && sc.items.some(o => o !== it && o.t !== 'set')) z -= 1e4; } if (pt.x >= b.x - pad && pt.x <= b.x + b.w + pad && pt.y >= y0 - pad && pt.y <= y0 + b.h + pad ) hits.push([n, z]); }); return hits.sort((a, b) => b[1] - a[1]).map(h => h[0]); }
 /* which furniture top is under a point (food snaps onto it) */
 function topUnder(sc, x, y) { let hit = null; for (const f of sc.items) { if (f.t !== 'set') continue; const q = topQuad(f), uv = toUV(q, x, y); if (uv.v > -0.25 && uv.v < 1.2 && uv.u > -0.06 && uv.u < 1.06 && (!hit || f.y > hit.f.y)) hit = { f, u: clamp(uv.u, 0.06, 0.94), v: clamp(uv.v, 0.12, 0.92) }; } return hit; }
 function snapOn(sc, it) { const h = topUnder(sc, it.x, it.y); if (h) { it.on = h.f.uid; it.u = h.u; it.v = h.v;
@@ -1257,8 +1261,11 @@ function drop(what, pt) {
 }
 /* move things on the set */
 let dragIt = null;
+let lastTap = null;
 stage.addEventListener('pointerdown', e => {
-  audio(); const pt = toStage(e); const n = hitItem(pt);
+  audio(); const pt = toStage(e); let n = hitItem(pt);
+  const L = hitList(pt); if (lastTap && Math.hypot(pt.x - lastTap.x, pt.y - lastTap.y) < 14 && L.length > 1 && L.includes(lastTap.n)) n = L[(L.indexOf(lastTap.n) + 1) % L.length]; // tap again → the thing behind
+  lastTap = n >= 0 ? { x: pt.x, y: pt.y, n } : null;
   if (n < 0) { sel = -1; hideTool(); drawStage(); return; }
   sel = n; const it = movie.scenes[cur].items[n]; dragIt = { it, dx: it.x - pt.x, dy: it.y - pt.y, moved: false }; stage.setPointerCapture(e.pointerId); hideTool(); sfx.pick();
   if (tab === 'cast' && it.t === 'cast') renderPane();
@@ -1276,6 +1283,9 @@ function placeTool() {
   if (it.t === 'cast') { btn('👕', 'Change clothes', () => { it.o = ((it.o ?? movie.cast[it.k].o) + 1) % 4; sfx.squish(); }); btn(poseOf(it.p)[3], 'Change pose', () => { const i = POSES.findIndex(p => p[0] === (it.p || 'stand')); setPose(sc, it, POSES[(i + 1) % POSES.length][0]); if (tab === 'cast') renderPane(); }); }
   if (it.t === 'say') btn('✏️', 'Change the words', () => { const v = prompt('Speech bubble:', it.text); if (v != null && v.trim()) { it.text = v.trim().slice(0, 60); speak(it.text); } });
   if (it.t === 'snd') btn('▶️', 'Hear it', () => playSnd(it.id));
+  if (!OVER.has(it.t)) { const zs = sc.items.filter(x => !OVER.has(x.t)).map(x => x.zb || 0);
+    btn('⬆️', 'Bring to front', () => { it.zb = Math.max(...zs) + 1; sfx.pick(); });
+    btn('⬇️', 'Send to back', () => { it.zb = Math.min(...zs) - 1; sfx.pick(); }); }
   btn('➕', 'Bigger', () => { it.s = clamp((it.s || 1) * 1.15, 0.5, 2); sfx.pick(); });
   btn('➖', 'Smaller', () => { it.s = clamp((it.s || 1) / 1.15, 0.5, 2); sfx.pick(); });
   btn('🗑️', 'Take away', () => { if (it.t === 'set') for (const o of sc.items) if (o.on === it.uid) { o.on = 0; o.y = clamp(it.y + 14, HORIZON + 10, FLOOR); } sc.items.splice(sel, 1); sel = -1; sfx.whoosh(); renderStudio(); });
@@ -1479,6 +1489,17 @@ function fitStills() {
   S.style.gridTemplateColumns = 'repeat(' + cols + ',' + size + 'px)'; S.style.justifyContent = 'center';
 }
 addEventListener('resize', () => fitStills());
+/* 💡 marquee bulbs evenly all the way round the rounded frame (15 Dec 2026: the CSS dot grid missed the left side and the corners) */
+function marqueeBulbs() {
+  const M = document.querySelector('#lobby .marquee'), B = M && M.querySelector('.bulbs'); if (!B || !M.offsetWidth) return;
+  const g = 9, w = M.offsetWidth + 2 * g, h = M.offsetHeight + 2 * g, R = 34, sw = w - 2 * R, sh = h - 2 * R, arc = Math.PI * R / 2, P = 2 * (sw + sh) + 4 * arc;
+  const n = Math.max(12, Math.round(P / 22)), pt = d => { // walk the outline clockwise from the top-left end of the top edge
+    const segs = [[sw, t => [R + t, 0]], [arc, t => { const a = -Math.PI / 2 + t / R; return [R + sw + R * Math.cos(a), R + R * Math.sin(a)]; }], [sh, t => [w, R + t]], [arc, t => { const a = t / R; return [R + sw + R * Math.cos(a), R + sh + R * Math.sin(a)]; }],
+      [sw, t => [R + sw - t, h]], [arc, t => { const a = Math.PI / 2 + t / R; return [R + R * Math.cos(a), R + sh + R * Math.sin(a)]; }], [sh, t => [0, R + sh - t]], [arc, t => { const a = Math.PI + t / R; return [R + R * Math.cos(a), R + R * Math.sin(a)]; }]];
+    for (const [L, f] of segs) { if (d <= L) return f(d); d -= L; } return [R, 0]; };
+  B.innerHTML = Array.from({ length: n }, (_, k) => { const [x, y] = pt(k * P / n); return '<i style="left:' + (x - g).toFixed(1) + 'px;top:' + (y - g).toFixed(1) + 'px"></i>'; }).join('');
+}
+addEventListener('resize', marqueeBulbs); addEventListener('load', marqueeBulbs); if (document.fonts) document.fonts.ready.then(marqueeBulbs); setTimeout(marqueeBulbs, 300);
 function openFest() {
   show('fest'); requestAnimationFrame(fitStills); const A = $('awards'); A.innerHTML = '';
   AWARDS.forEach(a => { const b = document.createElement('button'); b.className = 'award'; b.innerHTML = '<b>' + a[0] + '</b><span>' + a[1] + '<small class="ja jah" style="display:block;font-size:12px">' + a[2] + '</small></span>';
@@ -1555,17 +1576,17 @@ function packMovie(m) {
   const P = PLACES.map(p => p[0]), E = EVENTS.map(e => e[0]), F = FEELS.map(f => f[0]), K = CAST.map(c => c[0]), R = Math.round;
   const FI = FILTERS.map(x => x[0]), WI = WEATHER.map(x => x[0]), SN = SOUNDS.map(x => x[0]);
   return 'MD1' + encodeURIComponent(JSON.stringify([m.director || '', m.cast.map(c => [K.indexOf(c.c), c.h, c.o, c.name]), m.scenes.map(sc => [isMine(sc.bg) ? -2 : P.indexOf(sc.bg), E.indexOf(sc.ev), F.indexOf(sc.feel), CAMS.indexOf(sc.cam), ACTS.indexOf(sc.act),
-    sc.items.filter(it => it.t !== 'photo').map(it => it.t === 'cast' ? [0, it.k, R(it.x), R(it.y), it.o ?? -1, POSES.findIndex(p => p[0] === (it.p || 'stand')), it.flip ? 1 : 0]
+    sc.items.filter(it => it.t !== 'photo').map(it => it.t === 'cast' ? [0, it.k, R(it.x), R(it.y), it.o ?? -1, POSES.findIndex(p => p[0] === (it.p || 'stand')), it.flip ? 1 : 0, it.zb || 0]
       : it.t === 'say' ? [4, String(it.text).slice(0, 60), R(it.x), R(it.y), R((it.s || 1) * 100), it.flip ? 1 : 0] : it.t === 'emo' ? [5, it.id, R(it.x), R(it.y), R((it.s || 1) * 100)] : it.t === 'snd' ? [6, SN.indexOf(it.id), R(it.x), R(it.y)]
-      : [it.t === 'food' ? 1 : it.t === 'prop' ? 2 : 3, IDS.indexOf(it.id), R(it.x), R(it.y), R((it.s || 1) * 100), it.flip ? 1 : 0, it.uid || 0, it.on || 0, R((it.u || 0) * 100), R((it.v || 0) * 100)]), (sc.own || '').slice(0, 70), FI.indexOf(sc.filter || 'none'), WI.indexOf(sc.weather || 'auto'), isMine(sc.bg) ? (PICNAME[sc.bg] || '') : '', DOINGS.findIndex(d => d[0] === sc.doing)]), m.mode === 'group' ? 1 : 0])).replace(/%2C/g, ',').replace(/%5B/g, '[').replace(/%5D/g, ']');
+      : [it.t === 'food' ? 1 : it.t === 'prop' ? 2 : 3, IDS.indexOf(it.id), R(it.x), R(it.y), R((it.s || 1) * 100), it.flip ? 1 : 0, it.uid || 0, it.on || 0, R((it.u || 0) * 100), R((it.v || 0) * 100), it.zb || 0]), (sc.own || '').slice(0, 70), FI.indexOf(sc.filter || 'none'), WI.indexOf(sc.weather || 'auto'), isMine(sc.bg) ? (PICNAME[sc.bg] || '') : '', DOINGS.findIndex(d => d[0] === sc.doing)]), m.mode === 'group' ? 1 : 0])).replace(/%2C/g, ',').replace(/%5B/g, '[').replace(/%5D/g, ']');
 }
 function unpackMovie(str) {
   if (!str || str.slice(0, 3) !== 'MD1') return null;
   try { const [d, c, sc, g] = JSON.parse(decodeURIComponent(str.slice(3))); const P = PLACES.map(p => p[0]), E = EVENTS.map(e => e[0]), F = FEELS.map(f => f[0]), K = CAST.map(c => c[0]);
     return { mode: g ? 'group' : 'solo', director: String(d).slice(0, 30), cast: c.slice(0, 3).map(([k, h, o, n]) => ({ c: K[k] || 'haruto', h: h ? 1 : 0, o: clamp(o | 0, 0, 3), name: String(n).slice(0, 14) })),
       scenes: sc.slice(0, 6).map(([b, e, f, cam, act, items, own, fi, wi, pname, dg]) => ({ doing: (DOINGS[dg] || [''])[0], bg: b === -2 ? lostId(pname) : P[b] || '', ev: E[e] || '', feel: F[f] || '', cam: CAMS[cam] || 'still', act: ACTS[act] || 'wave', own: String(own || '').slice(0, 70), filter: (FILTERS[fi] || FILTERS[0])[0], weather: (WEATHER[wi] || WEATHER[0])[0], pname: String(pname || '').slice(0, 40),
-        items: items.map(a => a[0] === 4 ? { t: 'say', text: String(a[1]).slice(0, 60), x: a[2], y: a[3], s: a[4] / 100, flip: !!a[5] } : a[0] === 5 ? { t: 'emo', id: EMOJIS.includes(a[1]) || THING_DO[a[1]] ? a[1] : '⭐', x: a[2], y: a[3], s: a[4] / 100 } : a[0] === 6 ? { t: 'snd', id: (SOUNDS[a[1]] || SOUNDS[0])[0], x: a[2], y: a[3], s: 1 } : a[0] === 0 ? { t: 'cast', k: a[1], x: a[2], y: a[3], o: a[4] < 0 ? undefined : a[4], p: (POSES[a[5]] || POSES[0])[0], flip: !!a[6] }
-          : { t: ['', 'food', 'prop', 'set'][a[0]], id: IDS[a[1]], x: a[2], y: a[3], s: a[4] / 100, flip: !!a[5], uid: a[6] || undefined, on: a[7] || 0, u: a[8] / 100, v: a[9] / 100 }).filter(it => it.t !== 'set' || SETS[it.id]) })) };
+        items: items.map(a => a[0] === 4 ? { t: 'say', text: String(a[1]).slice(0, 60), x: a[2], y: a[3], s: a[4] / 100, flip: !!a[5] } : a[0] === 5 ? { t: 'emo', id: EMOJIS.includes(a[1]) || THING_DO[a[1]] ? a[1] : '⭐', x: a[2], y: a[3], s: a[4] / 100 } : a[0] === 6 ? { t: 'snd', id: (SOUNDS[a[1]] || SOUNDS[0])[0], x: a[2], y: a[3], s: 1 } : a[0] === 0 ? { t: 'cast', k: a[1], x: a[2], y: a[3], o: a[4] < 0 ? undefined : a[4], p: (POSES[a[5]] || POSES[0])[0], flip: !!a[6], zb: a[7] | 0 }
+          : { t: ['', 'food', 'prop', 'set'][a[0]], id: IDS[a[1]], x: a[2], y: a[3], s: a[4] / 100, flip: !!a[5], uid: a[6] || undefined, on: a[7] || 0, u: a[8] / 100, v: a[9] / 100, zb: a[10] | 0 }).filter(it => it.t !== 'set' || SETS[it.id]) })) };
   } catch (e) { return null; }
 }
 function showQR(m) {
