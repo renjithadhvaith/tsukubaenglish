@@ -389,7 +389,7 @@ button:focus-visible,input:focus-visible{outline:3px solid var(--gold);outline-o
 
 <div id="mystery" class="hide" role="dialog" aria-label="Guess the line"><div class="mycard"><b>🤫 What’s the line?</b><span class="ja jah">何て 言うかな？ みんなで 言ってみよう！</span><small id="myQ"></small><small class="ja jah" id="myQja"></small><button class="big gold" id="myGo">🔊 Reveal!</button></div></div>
 <div id="qam" class="ov hide" role="dialog" aria-modal="true"><div class="sheet qa"><h2>🙋 Question time! <span class="ja">しつもんタイム：クラスの しつもんに 答えよう</span></h2>
-<div class="qa-room"><img src="art/bg/classroom.webp" alt="The class"><img class="qa-alt" src="art/alt/alt_fold.webp" alt=""><img class="qa-front" src="art/bg/classroom_front.webp" alt=""><span id="qaHand" class="qa-hand">🙋</span></div>
+<div class="qa-room"><img loading="lazy" src="art/bg/classroom.webp" alt="The class"><img class="qa-alt" loading="lazy" src="art/alt/alt_fold.webp" alt=""><img class="qa-front" loading="lazy" src="art/bg/classroom_front.webp" alt=""><span id="qaHand" class="qa-hand">🙋</span></div>
 <p class="qa-q"><span id="qaQ"></span> <button class="round" id="qaHear" aria-label="Hear the question">🔊</button></p>
 <p class="qa-ja ja" id="qaJ"></p>
 <div class="qa-timer"><i id="qaBar"></i></div><p class="qa-tip" id="qaTip">⏱️ Answer in English! <span class="ja">英語で 答えよう</span></p>
@@ -522,12 +522,20 @@ function duck(on) { if (!musicBus) return; const t = AC.currentTime; musicBus.ga
 const VBASE = '../voice/'; let VIDX = null, vip = null, VTRIMS = {}; const VPACKS = new Map(); let vtok = 0, vsrc = null;
 const vkey = t => { t = String(t || '').trim(); if (/^[A-Za-z][.!]?$/.test(t)) return 'letter:' + t[0].toUpperCase(); return t.replace(/[‘’ʼ`]/g, "'").replace(/[“”"]/g, '').toLowerCase().replace(/[^a-z0-9'?]+/g, ' ').replace(/\s+\?/g, '?').replace(/\s+/g, ' ').trim(); };
 function vindex() { if (!vip) { vip = fetch(VBASE + 'index.json', { cache: 'no-cache' }).then(r => r.ok ? r.json() : null).then(j => (VIDX = j && j.lines ? j : null)).catch(() => null); fetch(VBASE + 'trims.json', { cache: 'no-cache' }).then(r => r.ok ? r.json() : null).then(t => { if (t && t.trims) VTRIMS = t.trims; }).catch(() => null); } return vip; }
-vindex();
+/* 16 Dec 2026 (faster loading): the film's own lines live in voice/ as one ~15 KB file each (scripts/moviedir-voice-split.py),
+   fetched only when a line is about to be said. The Hub's big packs are only a fallback for anything not there. */
+let MDV = null; const MDV_BUF = new Map();
+const mdvIndex = (() => { let p = null; return () => p || (p = fetch('voice/index.json', { cache: 'no-cache' }).then(r => r.ok ? r.json() : {}).then(j => (MDV = j || {})).catch(() => (MDV = {}))); })();
+mdvIndex();
+function mdvBuf(f) { if (!MDV_BUF.has(f)) MDV_BUF.set(f, fetch('voice/' + f).then(r => r.ok ? r.arrayBuffer() : Promise.reject(r.status)).then(b => new Promise((ok, no) => audio().decodeAudioData(b, ok, no))).catch(() => { MDV_BUF.delete(f); return null; })); return MDV_BUF.get(f); }
 function vpack(i) { if (!VPACKS.has(i)) VPACKS.set(i, fetch(VBASE + VIDX.packs[i]).then(r => r.arrayBuffer()).then(b => new Promise((ok, no) => audio().decodeAudioData(b, ok, no))).catch(() => null)); return VPACKS.get(i); }
 function tabletSay(text, rate) { return new Promise(done => { try { const u = new SpeechSynthesisUtterance(text); u.lang = 'en-US'; u.rate = rate; const v = speechSynthesis.getVoices().find(v => /en-US/i.test(v.lang)); if (v) u.voice = v; u.onend = u.onerror = () => done(); speechSynthesis.cancel(); speechSynthesis.speak(u); setTimeout(done, 1500 + text.length * 90); } catch (e) { done(); } }); }
 function stopVoice() { vtok++; try { vsrc && vsrc.stop(); } catch (e) {} vsrc = null; try { speechSynthesis.cancel(); } catch (e) {} }
 /* the Kokoro clip for a line as {buf, start, dur} (seconds), or null */
 async function clipOf(text) {
+  await mdvIndex(); const own = MDV && MDV[vkey(text)];
+  if (own && audio()) { const buf = await Promise.race([mdvBuf(own[0]), sleep(12000).then(() => null)]); if (buf) return { buf, start: 0, dur: buf.duration }; }
+  if (!own && String(text).split(/(?<=[.!?])\s+/).filter(Boolean).length > 1 && audio()) { const parts = String(text).split(/(?<=[.!?])\s+/).filter(Boolean); if (parts.every(t => MDV && MDV[vkey(t)])) return joinClips(await Promise.all(parts.map(clipOf))); }
   await vindex(); const L = VIDX && VIDX.lines[vkey(text)];
   if (!L && audio()) { const parts = String(text).split(/(?<=[.!?])\s+/).filter(Boolean); if (parts.length > 1) return joinClips(await Promise.all(parts.map(clipOf))); }
   if (!L || !audio()) return null;
@@ -553,10 +561,10 @@ async function speak(text, rate = 0.9) {
   audio(); const c = await clipOf(text); if (c) return playBuf(c.buf, c.start, c.dur);
   return tabletSay(text, rate);
 }
-async function vPreload(texts, imgs, prog) {
-  await vindex(); const packs = new Set(); if (VIDX) for (const t of texts) { const L = VIDX.lines[vkey(t)]; if (L) packs.add(L[0]); }
+async function vPreload(texts, imgs, prog) { // only the lines and pictures asked for (a film about to play), one small file each
+  await mdvIndex(); const files = new Set(); for (const t of texts) for (const part of [t, ...String(t).split(/(?<=[.!?])\s+/)]) { const o = MDV && MDV[vkey(part)]; if (o) files.add(o[0]); }
   const jobs = []; let n = 0; const tick = () => prog && prog(++n, jobs.length);
-  for (const i of packs) jobs.push(() => vpack(i));
+  for (const f of files) jobs.push(() => audio() ? mdvBuf(f) : fetch('voice/' + f));
   for (const src of imgs) jobs.push(() => img(src).ready);
   await Promise.all(jobs.map(j => Promise.resolve().then(j).catch(() => null).then(tick)));
 }
@@ -603,8 +611,17 @@ const THINGS = [
   ['❄️', 'snow', '雪', 'snowball'],
   ['🎆', 'fireworks', '花火', 'fireworks'], ['🎯', 'game', 'まと', 'games'], ['👘', 'yukata', 'ゆかた', 'yukata'], ['🙌', 'tag', 'おにごっこ', 'tag'],
   ['🦒', 'giraffe', 'キリン', 'animals'], ['🐠', 'fish', '魚', 'fish'], ['⛩️', 'temple gate', '鳥居', 'temples'],
-  ['🎢', 'roller coaster', 'ジェットコースター', 'coaster'], ['⛱️', 'beach umbrella', 'パラソル', 'beach'], ['♨️', 'hot spring', '温泉', 'onsen'], ['🏃', 'runner', '走る', 'running']];
+  ['🎢', 'roller coaster', 'ジェットコースター', 'coaster'], ['⛱️', 'beach umbrella', 'パラソル', 'beach'], ['♨️', 'hot spring', '温泉', 'onsen'], ['🏃', 'runner', '走る', 'running'], ['🚶', 'walker', 'さんぽ', 'walking']];
 const THING_DO = Object.fromEntries(THINGS.map(t => [t[0], t[3]]));
+/* 16 Dec 2026 (Renjith: “I tap snowboarding and nothing appears”): tapping an activity also puts its thing on the set */
+const DO_PICK = { dancing: '💃', fireworks: '🎆', animals: '🦒', beach: 'beachball' };
+function thingFor(d) { const o = DO_PICK[d]; if (o) return THING_DO[o] ? { t: 'emo', id: o } : { t: 'prop', id: o };
+  const p = Object.keys(PROP_DO).find(k => PROP_DO[k] === d); if (p) return { t: 'prop', id: p }; const e = THINGS.find(x => x[3] === d); return e ? { t: 'emo', id: e[0] } : null; }
+function showDoing(sc) { sc.items = sc.items.filter(it => !it.byDo); const d = sc.doing; if (!d) return;
+  if (sc.items.some(it => (it.t === 'prop' ? PROP_DO[it.id] : it.t === 'emo' ? THING_DO[it.id] : '') === d)) return; // it's already there
+  const th = thingFor(d); if (!th) return; const cs = sc.items.filter(it => it.t === 'cast'), right = cs.length ? Math.max(...cs.map(c => c.x)) : 640;
+  const x = right + 190 < W - 60 ? right + 190 : Math.max(80, Math.min(...cs.map(c => c.x), 640) - 190);
+  sc.items.push({ ...th, x, y: th.t === 'emo' ? 470 : 612, s: 1, byDo: 1, _pop: performance.now() }); sfx.plop(); }
 /* what they did in a scene: the one they chose, else the newest thing in it that says one */
 function doingOf(sc) { if (!sc) return ''; if (sc.doing) return sc.doing; for (let k = sc.items.length - 1; k >= 0; k--) { const it = sc.items[k], d = it.t === 'prop' ? PROP_DO[it.id] : it.t === 'emo' ? THING_DO[it.id] : ''; if (d) return d; } return ''; }
 const PROP_EN = { baton: 'baton', soccerball: 'soccer ball', camera: 'camera', skis: 'skis', beachball: 'beach ball', goldfish: 'goldfish', uchiwa: 'fan', guitar: 'guitar', recorder: 'recorder', backpack: 'backpack', bucket: 'bucket', lantern: 'lantern', dog: 'dog', bike: 'bike', fishingrod: 'fishing rod', tent: 'tent', drum: 'drum', snowman: 'snowman', skates: 'skates', snowboard: 'snowboard', binoculars: 'binoculars', shoppingbag: 'shopping bag', jumprope: 'jump rope', rope: 'rope' };
@@ -930,7 +947,7 @@ const esc = s => String(s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;',
 function renderCasting(pop) {
   const c = castPick(); renderSeats();
   const K = $('kids'); K.innerHTML = '';
-  CAST.forEach(k => { const b = document.createElement('button'); b.setAttribute('aria-pressed', c.c === k[0]); b.setAttribute('aria-label', k[1]); b.innerHTML = '<img alt="" src="' + castSrc(k[0], 0, 0) + '">';
+  CAST.forEach(k => { const b = document.createElement('button'); b.setAttribute('aria-pressed', c.c === k[0]); b.setAttribute('aria-label', k[1]); b.innerHTML = '<img alt="" loading="lazy" src="' + castSrc(k[0], 0, 0) + '">';
     b.onclick = () => { sfx.plop(); const old = castOf(c.c); if (!c.name || c.name === old[1]) c.name = k[1]; c.c = k[0]; c.h = 0; renderCasting(true); }; K.appendChild(b); });
   const Hh = $('hairs'); Hh.innerHTML = '';
   castOf(c.c)[3].forEach((h, n) => { const b = document.createElement('button'); b.className = 'chip'; b.textContent = (n ? '✂️ ' : '💇 ') + h; b.setAttribute('aria-pressed', c.h === n); b.onclick = () => { sfx.squish(); c.h = n; renderCasting(true); }; Hh.appendChild(b); });
@@ -1068,14 +1085,14 @@ function renderPane() {
     if (mineP.length) { const hd = document.createElement('p'); hd.className = 'forMem'; hd.innerHTML = '✨ For ' + esc(eventOf(ev)[1]) + ' <span class="ja jah">あなたの 思い出に ぴったり</span>'; T.before(hd); }
     const T2 = document.createElement('div'); T2.className = 'tiles'; if (mineP.length) { const h2 = document.createElement('p'); h2.className = 'forMem other'; h2.innerHTML = 'More places <span class="ja jah">ほかの 場所</span>'; P.appendChild(h2); } P.appendChild(T2);
     [...mineP.map(p => [p, T]), ...rest.map(p => [p, mineP.length ? T2 : T])].forEach(([p, TT]) => { const b = document.createElement('button'); b.className = 'tile ph'; b.setAttribute('aria-pressed', sc.bg === p[0]); b.setAttribute('aria-label', p[1] || p[2]);
-      b.innerHTML = '<img alt="" src="' + bgSrc(p[0]) + '"><span>' + (p[1] ? p[1].replace(/^(the|a) /, '').replace(/^./, c => c.toUpperCase()) : ({ sports: 'Playground', stage: 'Gym stage', classroom: 'Classroom', classclap: 'Class cheering', eatski: 'Snowy-town restaurant', eatfest: 'Festival stalls', eattrip: 'Kyoto restaurant', eatschool: 'School lunch room', eatfamily: 'Family restaurant', eatsports: 'Sports day lunch', eatcamp: 'Camp kitchen' })[p[0]] || p[2]) + '</span>';
-      dragSource(b, { kind: 'bg', id: p[0], src: bgSrc(p[0]) }); TT.appendChild(b); });
+      b.innerHTML = '<img alt="" loading="lazy" src="art/bg/t/' + p[0] + '.webp"><span>' + (p[1] ? p[1].replace(/^(the|a) /, '').replace(/^./, c => c.toUpperCase()) : ({ sports: 'Playground', stage: 'Gym stage', classroom: 'Classroom', classclap: 'Class cheering', eatski: 'Snowy-town restaurant', eatfest: 'Festival stalls', eattrip: 'Kyoto restaurant', eatschool: 'School lunch room', eatfamily: 'Family restaurant', eatsports: 'Sports day lunch', eatcamp: 'Camp kitchen' })[p[0]] || p[2]) + '</span>';
+      dragSource(b, { kind: 'bg', id: p[0], src: 'art/bg/t/' + p[0] + '.webp' }); b.addEventListener('pointerdown', () => img(bgSrc(p[0])), { once: true }); /* the big photo starts coming as soon as it's touched */ TT.appendChild(b); });
     if (only) { /* 15 Dec 2026: what did you do there? — “We enjoyed ___ing.” (optional) */
       const evD = DOINGS.filter(d => ev && d[4].split(' ').includes(ev)), more = DOINGS.filter(d => !evD.includes(d));
       const hd = document.createElement('h3'); hd.className = 'doHd'; hd.innerHTML = '🎉 ' + subj() + ' enjoyed … <span class="ja">何を した？（えらばなくても OK）</span>'; (mineP.length ? T2.previousElementSibling || T2 : T2).before(hd);
       const D = document.createElement('div'); D.className = 'doings'; hd.after(D);
       const chip = d => { const b = document.createElement('button'); b.className = 'doing'; b.setAttribute('aria-pressed', doingOf(sc) === d[0]); b.innerHTML = '<b>' + d[3] + '</b><span>' + d[1].replace('{my}', subj() === 'I' ? 'my' : 'our') + '<small class="ja jah">' + d[2] + '</small></span>';
-        b.onclick = () => { sfx.pick(); sc.doing = doingOf(sc) === d[0] && sc.doing ? '' : d[0]; renderStudio(); if (sc.doing && lineOf(1)) speak(lineOf(1)); else if (sc.doing) speak(did(sc.doing, subj())); }; return b; };
+        b.onclick = () => { sfx.pick(); sc.doing = doingOf(sc) === d[0] && sc.doing ? '' : d[0]; showDoing(sc); renderStudio(); if (sc.doing && lineOf(1)) speak(lineOf(1)); else if (sc.doing) speak(did(sc.doing, subj())); }; return b; };
       (evD.length ? evD : DOINGS).forEach(d => D.appendChild(chip(d)));
       if (evD.length) { const mb = document.createElement('button'); mb.className = 'doing moreD'; mb.innerHTML = '<b>➕</b><span>More<small class="ja jah">ほかの こと</small></span>'; mb.onclick = () => { mb.remove(); more.forEach(d => D.appendChild(chip(d))); }; D.appendChild(mb);
         if (doingOf(sc) && !evD.some(d => d[0] === doingOf(sc))) mb.click(); }
@@ -1158,7 +1175,7 @@ function renderStrip() {
   if (movie.scenes.length < 6) { const a = document.createElement('button'); a.className = 'frame addScene'; a.setAttribute('aria-label', 'Add your own scene'); a.innerHTML = '➕<small>My own scene<br><span class="ja">自分の シーン</span></small>'; a.onclick = () => addOwnScene(); S.appendChild(a); }
   const idx = movie.scenes.map((_, i) => i), all = idx.every(i => sceneDone(i));
   const p = document.createElement('button'); p.className = 'big gold'; p.id = 'premBtn'; p.innerHTML = all ? '🍿 Premiere!' : '🍿 Premiere (' + idx.filter(i => sceneDone(i)).length + '/' + idx.length + ')'; if (!all) p.setAttribute('aria-disabled', 'true');
-  p.onclick = () => { if (!all) { const k = movie.scenes.findIndex((_, i) => !sceneDone(i)); toast('Finish Scene ' + (k + 1) + ' first! ' + (cfg.ja === 'on' ? '（シーン' + (k + 1) + 'を 完成させよう）' : '')); return; } premiere(movie, false); };
+  p.onclick = () => { if (!all) { const k = movie.scenes.findIndex((_, i) => !sceneDone(i)); toast('Finish Scene ' + (k + 1) + ' first! ' + (cfg.ja === 'on' ? '（シーン' + (k + 1) + 'を 完成させよう）' : '')); return; } p.disabled = true; Promise.race([vPreload(filmLines(movie), sceneImgs(movie)), sleep(8000)]).then(() => { p.disabled = false; premiere(movie, false); }); }; // voices first, so the film doesn't pause
   S.appendChild(p);
 }
 /* fit the 16:9 stage in its box */
@@ -1533,9 +1550,10 @@ async function openTheater() {
   for (const r of L) { const b = document.createElement('button'); b.className = 'poster'; b.innerHTML = '<img alt="" src="' + r.thumb + '"><div><span class="del" role="button" aria-label="Delete">🗑️</span><span class="del snd" role="button" aria-label="Send to the TV" style="margin-right:8px">📤</span><b>' + esc(r.m.director || 'Movie') + '</b><small>' + esc(lineOf(0, r.m)) + ' · ' + r.date + '</small></div>';
     b.onclick = async e => { if (e.target.classList.contains('snd')) { showQR(r.m); return; } if (e.target.classList.contains('del')) { if (confirm('Delete this movie?')) { await delMovie(r.id); openTheater(); } return; }
       audio(); const rr = []; for (const v of r.voices || []) { if (v && v.blob) { try { rr.push({ buf: await AC.decodeAudioData(await v.blob.arrayBuffer()), blob: v.blob, line: v.line }); } catch (er) { rr.push(null); } } else rr.push(null); }
-      const old = recs; recs = rr; await Promise.all(sceneImgs(r.m).map(s => img(s).ready)); premiere(r.m, false, false, true); recs = old; };
+      const old = recs; recs = rr; await Promise.all([...sceneImgs(r.m).map(s => img(s).ready), vPreload(filmLines(r.m), [])]); premiere(r.m, false, false, true); recs = old; };
     P.appendChild(b); }
 }
+const filmLines = m => m.scenes.map((_, i) => lineOf(i, m)).filter(Boolean);
 const sceneImgs = m => [...m.scenes.filter(s => s.bg).map(s => bgSrc(s.bg)), ...m.scenes.flatMap(s => s.items.map(it => it.t === 'cast' ? (c => castSrc(c.c, c.h, it.o ?? c.o, it.p))(m.cast[it.k] || m.cast[0]) : it.t === 'set' ? setSrc(it.id) : stickSrc(it.id)))];
 $('btnTheater').onclick = () => { audio(); sfx.pick(); openTheater(); };
 $('thBack').onclick = () => show('lobby');
@@ -1550,7 +1568,7 @@ function sampleMovie() {
       { bg: 'miyajima', ev: '', cam: 'still', act: 'dance', feel: 'beautiful', items: [{ t: 'cast', k: 0, x: 560, y: 610, o: 2, p: 'cheer' }, { t: 'cast', k: 1, x: 720, y: 610, o: 2, p: 'cheer' }, { t: 'prop', id: 'uchiwa', x: 860, y: 620, s: 1 }] }
     ] };
 }
-$('btnSample').onclick = async () => { audio(); sfx.clap(); const m = sampleMovie(); await Promise.all(sceneImgs(m).map(x => img(x).ready)); premiere(m, true); };
+$('btnSample').onclick = async () => { audio(); sfx.clap(); const m = sampleMovie(); await Promise.all([...sceneImgs(m).map(x => img(x).ready), vPreload(filmLines(m), [])]); premiere(m, true); };
 $('btnMake').onclick = () => { audio(); sfx.clap(); movie = movie || newMovie(); seat = 0; show('casting'); renderCasting(true); speak('Who is in your movie?'); };
 $('btnSet').onclick = $('stSet').onclick = () => { renderSet(); $('set').classList.remove('hide'); };
 $('setOk').onclick = () => { $('set').classList.add('hide'); if (!$('studio').classList.contains('hide')) renderStudio(); };
@@ -1562,9 +1580,11 @@ function renderSet() {
 /* ---------- 🎒 load everything first (pictures + Kokoro clips), then open the doors ---------- */
 const reel = $('reel'); for (let i = 0; i < 12; i++) reel.appendChild(document.createElement('i'));
 const LBL = ['Loading the film reels…', 'Setting up the cameras…', 'Hanging the lights…', 'Shaping the clay stars…', 'Unrolling the red carpet…', 'Popping the popcorn…'];
-const pics = [...PLACES.map(p => bgSrc(p[0])), ...FOODS.map(f => stickSrc(f[0])), ...PROPS.map(p => stickSrc(p[0])), ...['clapper', 'chair', 'filmcam', 'trophy'].map(stickSrc), ...CAST.flatMap(c => [0, 1].flatMap(h => [0, 1, 2, 3].map(o => castSrc(c[0], h, o))))];
+/* 16 Dec 2026: the lobby used to wait for every picture and voice (36 MB, ~3 min on slow 4G). Now it waits for its own few things;
+   the rest comes when it's needed (each scene's photo when it's chosen, each voice line when it's said). */
+const pics = [...['clapper', 'chair', 'filmcam'].map(stickSrc)];
 let ready = false;
-vPreload(window.MD.allLines(), pics, (n, t) => { [...reel.children].forEach((b, i) => b.classList.toggle('on', i < Math.round(12 * n / t))); $('loadLbl').textContent = LBL[Math.min(LBL.length - 1, Math.floor(n / t * LBL.length))]; })
+vPreload([], pics, (n, t) => { [...reel.children].forEach((b, i) => b.classList.toggle('on', i < Math.round(12 * n / t))); $('loadLbl').textContent = LBL[Math.min(LBL.length - 1, Math.floor(n / t * LBL.length))]; })
   .then(() => { ready = true; $('load').classList.add('hide'); $('lobbyBtns').classList.remove('hide'); });
 setTimeout(() => { if (!ready) { $('load').classList.add('hide'); $('lobbyBtns').classList.remove('hide'); } }, 20000); // never lock the doors on a slow network
 movie = newMovie();
@@ -1601,22 +1621,28 @@ $('qrOk').onclick = () => $('qrm').classList.add('hide');
 /* 🖼️ an A4 movie poster for the classroom wall: title, a big still, the cast, the review line and the TV QR code */
 function qrOn(x, txt, X, Y, size) { let q; try { q = qrcode(0, 'L'); q.addData(txt); q.make(); } catch (e) { return false; } const n = q.getModuleCount(), cell = size / (n + 4); x.fillStyle = '#fff'; x.fillRect(X, Y, size, size); x.fillStyle = '#111'; for (let r = 0; r < n; r++) for (let k = 0; k < n; k++) if (q.isDark(r, k)) x.fillRect(X + (k + 2) * cell, Y + (r + 2) * cell, cell + 0.5, cell + 0.5); return true; }
 function makePoster(m) {
-  const P = document.createElement('canvas'); P.width = 1240; P.height = 1754; const x = P.getContext('2d');
-  const g = x.createLinearGradient(0, 0, 0, P.height); g.addColorStop(0, '#1c1322'); g.addColorStop(0.55, '#2b1d2f'); g.addColorStop(1, '#120c16'); x.fillStyle = g; x.fillRect(0, 0, P.width, P.height);
+  /* 16 Dec 2026: printed at 300 dpi (2480×3508) — laid out in A4 points of 1240×1754, drawn twice as sharp */
+  const LW = 1240, LH = 1754, K = 2, P = document.createElement('canvas'); P.width = LW * K; P.height = LH * K; const x = P.getContext('2d'); x.scale(K, K); x.imageSmoothingQuality = 'high';
+  const g = x.createLinearGradient(0, 0, 0, LH); g.addColorStop(0, '#1c1322'); g.addColorStop(0.55, '#2b1d2f'); g.addColorStop(1, '#120c16'); x.fillStyle = g; x.fillRect(0, 0, LW, LH);
   const shot = (i, X, Y, w) => { const c = document.createElement('canvas'); c.width = W; c.height = H; drawScene(c.getContext('2d'), m, i, 1.2, {}); x.save(); x.beginPath(); x.roundRect(X, Y, w, w * 9 / 16, 18); x.clip(); x.drawImage(c, 0, BAR, W, H - 2 * BAR, X, Y, w, w * 9 / 16); x.restore(); x.strokeStyle = '#ffd27a'; x.lineWidth = 6; x.beginPath(); x.roundRect(X, Y, w, w * 9 / 16, 18); x.stroke(); };
-  const T = (t, y, size, col = '#fff6e6', w = 800) => { let fs = size; x.font = w + ' ' + fs + 'px Fredoka, sans-serif'; while (x.measureText(t).width > P.width - 140 && fs > 18) { fs -= 2; x.font = w + ' ' + fs + 'px Fredoka, sans-serif'; } x.fillStyle = col; x.textAlign = 'center'; x.textBaseline = 'middle'; x.fillText(t, P.width / 2, y); };
+  const T = (t, y, size, col = '#fff6e6', w = 800) => { let fs = size; x.font = w + ' ' + fs + 'px Fredoka, sans-serif'; while (x.measureText(t).width > LW - 140 && fs > 26) { fs -= 2; x.font = w + ' ' + fs + 'px Fredoka, sans-serif'; } x.fillStyle = col; x.textAlign = 'center'; x.textBaseline = 'middle'; x.shadowColor = 'rgba(0,0,0,.55)'; x.shadowBlur = 6; x.shadowOffsetY = 2; x.fillText(t, LW / 2, y); x.shadowColor = 'transparent'; };
+  /* the film's lines, one per line (wrapped, never shrunk below an easy-to-read size) */
+  const wrap = (t, size, wmax) => { x.font = '600 ' + size + 'px Fredoka, sans-serif'; const out = []; let cur = ''; for (const w of String(t).split(' ')) { const nx = cur ? cur + ' ' + w : w; if (x.measureText(nx).width > wmax && cur) { out.push(cur); cur = w; } else cur = nx; } if (cur) out.push(cur); return out; };
   T('A TSUKUBA CLASS FILM · UNIT 7', 90, 34, '#ffd27a', 600);
   T(String(m.title || 'My Best Memory'), 175, 104);
   T(lineOf(0, m) || '', 262, 46, '#ffe9c2', 600);
   const best = m.scenes[1] && m.scenes[1].bg ? 1 : 0; shot(best, 90, 320, 1060);
   const small = [0, 2, 3].filter(i => i !== best && m.scenes[i] && m.scenes[i].bg).slice(0, 3); small.forEach((i, k) => shot(i, 90 + k * 360, 960, 340));
-  T('“' + [1, 2, 3].map(i => lineOf(i, m)).filter(Boolean).join(' ') + '”', 1205, 36, '#fff6e6', 500);
-  const cast = m.cast.map(c => c.name).filter(Boolean).join(' · ');
-  T('STARRING ' + (cast || 'our class').toUpperCase(), 1300, 40, '#ffd27a', 700);
-  T('A film by ' + (m.director || '…'), 1370, 44);
-  x.fillStyle = '#ffd27a'; x.font = '600 30px Fredoka, sans-serif'; x.textAlign = 'left'; x.fillText('★★★★★  “Great job!” — your ALT', 90, 1480);
-  x.fillStyle = '#d9c7b0'; x.font = '500 26px Fredoka, sans-serif'; x.fillText(new Date().toLocaleDateString() + ' · Renjith’s Learning Hub', 90, 1530);
-  if (qrOn(x, packMovie(m), P.width - 90 - 230, 1430, 230)) { x.fillStyle = '#ffd27a'; x.font = '600 24px Fredoka, sans-serif'; x.textAlign = 'center'; x.fillText('📺 Scan to watch', P.width - 90 - 115, 1690); }
+  let lines = [1, 2, 3].map(i => lineOf(i, m)).filter(Boolean).flatMap(t => wrap(t, 34, LW - 200)); let fs = 34; if (lines.length > 4) { fs = 30; lines = [1, 2, 3].map(i => lineOf(i, m)).filter(Boolean).flatMap(t => wrap(t, 30, LW - 200)).slice(0, 5); }
+  x.fillStyle = 'rgba(0,0,0,.28)'; x.beginPath(); x.roundRect(70, 1172, LW - 140, lines.length * (fs + 12) + 36, 22); x.fill();
+  lines.forEach((t, k) => T(t, 1172 + 18 + (fs + 12) * (k + 0.5), fs, '#fff6e6', 600));
+  const y2 = 1172 + lines.length * (fs + 12) + 36 + 56, cast = m.cast.map(c => c.name).filter(Boolean).join(' · ');
+  T('STARRING ' + (cast || 'our class').toUpperCase(), y2, 40, '#ffd27a', 700);
+  T('A film by ' + (m.director || '…'), y2 + 62, 44);
+  const qy = Math.max(1440, y2 + 110);
+  x.fillStyle = '#ffd27a'; x.font = '600 32px Fredoka, sans-serif'; x.textAlign = 'left'; x.fillText('★★★★★  “Great job!” — your ALT', 90, qy + 60);
+  x.fillStyle = '#e8d8c2'; x.font = '500 28px Fredoka, sans-serif'; x.fillText(new Date().toLocaleDateString('en-US', { weekday: 'long', month: 'long', day: 'numeric', year: 'numeric' }), 90, qy + 112); x.fillText('Renjith’s Learning Hub', 90, qy + 152);
+  const qs = Math.min(230, LH - 70 - qy); if (qrOn(x, packMovie(m), LW - 90 - qs, qy, qs)) { x.fillStyle = '#ffd27a'; x.font = '600 24px Fredoka, sans-serif'; x.textAlign = 'center'; x.fillText('📺 Scan to watch', LW - 90 - qs / 2, qy + qs + 30); }
   return P;
 }
 /* 🙋 Question time (15 Dec 2026): classmates ask about the film; the directors answer live, then hear a model answer */
@@ -1695,7 +1721,7 @@ $('vGo').onclick = () => { const c = $('vCode').value.replace(/\D/g, ''); if (c.
 $('voteBack').onclick = () => { clearInterval(VOTE.poll); VOTE.joinTeam = ''; show(film && film.m ? 'fest' : 'lobby'); };
 $('fVote').onclick = () => { audio(); sfx.pick(); VOTE.joinTeam = (film && film.m && (film.m.director || film.m.cast.map(c => c.name).join(' & '))) || 'Our team'; openVote(); $('vTV').classList.add('hide'); setTimeout(() => $('vCode').focus(), 100); };
 $('btnVote').addEventListener('click', () => { VOTE.joinTeam = ''; $('vTV').classList.remove('hide'); });
-$('fPoster').onclick = () => { audio(); sfx.sparkle(); const url = makePoster(film.m).toDataURL('image/png'); $('posterImg').src = url; $('printImg').src = url; $('posterDl').href = url; $('posterDl').download = 'movie-poster-' + (film.m.director || 'class').replace(/[^A-Za-z0-9]+/g, '-') + '.png'; $('posterm').classList.remove('hide'); };
+$('fPoster').onclick = () => { audio(); sfx.sparkle(); const url = makePoster(film.m).toDataURL('image/jpeg', 0.93); $('posterImg').src = url; $('printImg').src = url; $('posterDl').href = url; $('posterDl').download = 'movie-poster-' + (film.m.director || 'class').replace(/[^A-Za-z0-9]+/g, '-') + '.jpg'; $('posterm').classList.remove('hide'); };
 $('posterOk').onclick = () => $('posterm').classList.add('hide');
 $('posterPrint').onclick = () => { document.body.classList.add('printing'); setTimeout(() => { window.print(); setTimeout(() => document.body.classList.remove('printing'), 500); }, 100); };
 $('fSend').onclick = () => showQR(film.m);
@@ -1733,7 +1759,7 @@ $('tvSet').onclick = () => { const i = (FMODES.findIndex(f => f[0] === store.get
 $('tvStart').onclick = () => { stopCam(); runFest(0); };
 async function runFest(i) {
   if (i >= FEST.films.length) return ceremony();
-  const f = FEST.films[i]; await Promise.all(sceneImgs(f.m).map(s => img(s).ready));
+  const f = FEST.films[i]; await Promise.all([...sceneImgs(f.m).map(s => img(s).ready), vPreload(filmLines(f.m), [])]);
   const mode = store.get('festMode', 'model'); premiere(f.m, false, false, false, { festival: true, live: mode === 'live', mystery: mode === 'mystery', onEnd: skip => { if (skip === true) { show('tv'); renderTv(); return; } clapMeter(f).then(() => runFest(i + 1)); } });
 }
 /* 👏 the class claps; the microphone measures it for 5 seconds (no mic → the teacher taps) */
@@ -1754,7 +1780,7 @@ async function ceremony() {
 }
 $('cerBack').onclick = () => { show('tv'); renderTv(); };
 /* test hook */
-window.__md = { clip: t => clipOf(t), arrange: (i, id) => { arrange(movie.scenes[i], id); }, pack: x => packMovie(x), unpack: x => unpackMovie(x), addFilm: x => addFilm(x), get movie() { return movie; }, set movie(v) { movie = v; }, lineOf, sceneDone, premiere, sampleMovie, openStudio, drop, retellLines, get film() { return film; }, missing: async () => { await vindex(); return window.MD.allLines().filter(l => !VIDX || !VIDX.lines[vkey(l)]); } };
+window.__md = { clip: t => clipOf(t), poster: m => makePoster(m).toDataURL("image/jpeg", 0.93), arrange: (i, id) => { arrange(movie.scenes[i], id); }, pack: x => packMovie(x), unpack: x => unpackMovie(x), addFilm: x => addFilm(x), get movie() { return movie; }, set movie(v) { movie = v; }, lineOf, sceneDone, premiere, sampleMovie, openStudio, drop, retellLines, get film() { return film; }, missing: async () => { await vindex(); return window.MD.allLines().filter(l => !VIDX || !VIDX.lines[vkey(l)]); } };
 }
 </script>
 </body>

@@ -2659,3 +2659,17 @@ Renjith: "It asks What time is it?, the sentence and the clock both show 6, ✔ 
   forward in one tap. Food on a table stays on it (it moves front/back among the dishes there). Saved in the QR.
 - **Tap again = the thing behind**: a second tap on the same spot selects what's hidden underneath.
 - **💡 Lobby marquee bulbs** placed evenly all round the rounded frame (the CSS dot grid missed the left side and corners).
+
+## Dec 16 2026 (morning) — 🎬 Movie Director 3.6: fast on slow networks, sharper poster, activity things
+- **⚡ Faster loading** (measured with Chrome on simulated slow 4G, 1.6 Mb/s, 150 ms):
+  before — the lobby waited for every voice pack and picture: **36.7 MB, 180 files, ~3 min** of downloading
+  (the doors opened at the 20 s safety timeout while it was still going). After — **lobby ready in 3.3 s, 0.5 MB**;
+  the sample film starts **5.9 s** after the tap (1 MB); the studio's Places tab **0.8 s** (80 KB of thumbnails).
+  How: the film's 915 Kokoro lines are cut into one ~15 KB file each in `public/moviedir/voice/`
+  (`python3 scripts/moviedir-voice-split.py` — re-run after making new lines), fetched only when a line is said and
+  prefetched just before a film plays; backgrounds resized to the stage (1280×720), every picture under 200 KB
+  (backgrounds 7.4 → 5.0 MB); Places tiles use 320 px thumbnails (`art/bg/t/`); hidden pictures load lazily.
+- **🖼️ Poster at 300 dpi** (2480×3508 JPEG): crisp text, the script on its own lines at a readable size (it used to
+  shrink to 18 px on one line), a darker panel behind it, the full date.
+- **🏂 Tapping an activity puts its thing on the set** (snowboarding → the clay snowboard, dancing → 💃 …); choosing
+  another swaps it.

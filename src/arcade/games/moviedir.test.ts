@@ -1,7 +1,7 @@
 // 🎬 Memory Movie Director (14 Dec 2026, Grade 6 Unit 7 My Best Memory): every picture and voice line it needs is there.
 // @ts-nocheck
 import { describe, expect, it } from 'vitest';
-import { existsSync, readFileSync } from 'node:fs';
+import { readdirSync, statSync, existsSync, readFileSync } from 'node:fs';
 import { resolve } from 'node:path';
 import vm from 'node:vm';
 import { GUIDES } from './howto';
@@ -47,6 +47,11 @@ describe('Memory Movie Director', () => {
     expect(MD.ate(['ramen', 'curry', 'sushi'])).toBe('We ate ramen, curry and rice, and sushi.'); // Oxford comma
     for (const p of MD.PROPS) expect(existsSync(pub(`moviedir/art/stick/${p[0]}.webp`)), p[0]).toBe(true);
     expect(existsSync(pub('moviedir/art/set/lowtable.webp'))).toBe(true);
+    // 16 Dec 2026 faster loading: every line has its own small clip, every place a thumbnail, no picture over 200 KB
+    const MV = JSON.parse(readFileSync(pub('moviedir/voice/index.json'), 'utf8'));
+    for (const t of MD.allLines()) { const o = MV[vkey(t)]; expect(o, t).toBeTruthy(); expect(existsSync(pub('moviedir/voice/' + o[0])), t).toBe(true); }
+    for (const p of MD.PLACES) expect(existsSync(pub(`moviedir/art/bg/t/${p[0]}.webp`)), p[0]).toBe(true);
+    for (const d of ['bg', 'stick', 'set', 'cast']) for (const f of readdirSync(pub('moviedir/art/' + d))) if (f.endsWith('.webp')) expect(statSync(pub(`moviedir/art/${d}/${f}`)).size, f).toBeLessThan(200_000);
     for (const e of MD.EVENTS) expect(existsSync(pub(`moviedir/art/bg/${MD.EAT_BG[e[0]]}.webp`)), e[0]).toBe(true); // scene 3 eats where the memory happened
     expect(MD.PLACES.filter((p: any) => p[1]).every((p: any) => VOICE.lines[vkey('We went to ' + p[1] + '.')])).toBe(true);
   });
