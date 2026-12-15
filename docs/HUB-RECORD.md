@@ -2553,3 +2553,12 @@ Renjith: "It asks What time is it?, the sentence and the clock both show 6, ✔ 
   (`classclap`, Flow edit: the class claps and cheers; `classclap_front.webp` cut-out; the clay ALT claps / thumbs up).
   Scenes 3–4 no longer copy scene 2's place (they still can be changed). PLACES appended at the end (old QR codes work).
 - **Blackboard date:** the day and date in words, from the tablet's clock ("Tuesday, December 15").
+
+## Dec 15 2026 (afternoon) — 🎬 Movie Director 2.5: solo or group
+- Renjith asked: is it individual or a group activity? **Both:** one student (the ⭐ star) alone, or a group of up
+  to 3 (star + 2 friends). The cast screen now says so: "⭐ You + up to 2 friends" with a live hint — solo film:
+  "**I** went to… **I** ate…"; group film: each friend says one line, "**We** went to… **We** ate…".
+- **I / We:** scenes 2–3 say "I went to / I ate" when the star is alone, "We …" with friends (`subj`); the retell
+  card says He / She / They. 302 new Kokoro "I …" lines (all places, every 1–3 food combination).
+- **"Quiet on the set!"** (a film-set call for silence before filming) replaced by the clearer
+  "Lights, camera, action!" with a Japanese toast (さつえい スタート！).

@@ -38,7 +38,8 @@ describe('Memory Movie Director', () => {
   });
   it('makes the four target sentences, with at most two foods', () => {
     expect(MD.ate(['dango', 'yatsuhashi', 'sushi'])).toBe('We ate sushi, dango, and yatsuhashi.'); // up to three, in menu order
-    expect(MD.ate(['takoyaki', 'takoyaki'])).toBe('We ate takoyaki.'); // a second takoyaki is not said twice
+    expect(MD.ate(['takoyaki', 'takoyaki'])).toBe('We ate takoyaki.');
+    expect(MD.ate(['takoyaki'], 'I')).toBe('I ate takoyaki.'); // a solo film says I // a second takoyaki is not said twice
     expect(MD.ate(['a', 'sushi', 'ramen', 'dango', 'takoyaki']).split(',').length).toBe(3);
     expect(MD.ate(['ramen'])).toBe('We ate ramen.');
     expect(MD.PLACES.filter((p: any) => p[1]).every((p: any) => VOICE.lines[vkey('We went to ' + p[1] + '.')])).toBe(true);

@@ -54,7 +54,7 @@
   ];
   const OUTFITS = [['hoodie', 'Hoodie', 'パーカー', '🧥'], ['gym', 'Sports day', '体操服', '🧢'], ['yukata', 'Yukata', 'ゆかた', '👘'], ['winter', 'Winter', '冬服', '🧣']];
   /* up to three different foods, always in menu order, so every sentence has its own American-voice clip */
-  const ate = ids => { const f = FOODS.filter(x => ids.includes(x[0])).slice(0, 3).map(x => x[1]); return !f.length ? '' : 'We ate ' + (f.length === 1 ? f[0] : f.length === 2 ? f[0] + ' and ' + f[1] : f[0] + ', ' + f[1] + ', and ' + f[2]) + '.'; };
+  const ate = (ids, who = 'We') => { const f = FOODS.filter(x => ids.includes(x[0])).slice(0, 3).map(x => x[1]); return !f.length ? '' : who + ' ate ' + (f.length === 1 ? f[0] : f.length === 2 ? f[0] + ' and ' + f[1] : f[0] + ', ' + f[1] + ', and ' + f[2]) + '.'; };
   const UI = ['Welcome to Memory Movie Director!', 'Who is in your movie?', 'Choose your star!', 'Scene one!', 'Scene two!', 'Scene three!', 'Scene four!',
     'What’s your best memory?', 'Where did you go?', 'What did you eat?', 'How was it?', 'Lights, camera, action!', 'Quiet on the set!', 'Cut! Great job!',
     'The End.', 'And the award goes to…', 'Retell the movie!', 'Now you say it!', 'Your movie is ready!', 'Drag a place into the screen.',
@@ -64,8 +64,8 @@
   function allLines() {
     const L = [...UI];
     EVENTS.forEach(e => L.push('My best memory is ' + e[1] + '.'));
-    PLACES.forEach(p => p[1] && L.push('We went to ' + p[1] + '.'));
-    FOODS.forEach((f, i) => { L.push(ate([f[0]])); FOODS.forEach((g, j) => { if (j > i) { L.push(ate([f[0], g[0]])); FOODS.forEach((h, k) => { if (k > j) L.push(ate([f[0], g[0], h[0]])); }); } }); });
+    PLACES.forEach(p => p[1] && L.push('We went to ' + p[1] + '.', 'I went to ' + p[1] + '.')); // a solo film says I, a film with friends says We
+    for (const who of ['We', 'I']) FOODS.forEach((f, i) => { L.push(ate([f[0]], who)); FOODS.forEach((g, j) => { if (j > i) { L.push(ate([f[0], g[0]], who)); FOODS.forEach((h, k) => { if (k > j) L.push(ate([f[0], g[0], h[0]], who)); }); } }); });
     FEELS.forEach(f => L.push('It was ' + f[0] + '.'));
     return L;
   }

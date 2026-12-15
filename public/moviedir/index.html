@@ -72,6 +72,7 @@ button:focus-visible,input:focus-visible{outline:3px solid var(--gold);outline-o
 .chip{min-height:42px;padding:6px 14px;border-radius:999px;background:#f1e6cf;color:var(--ink);font-weight:600;font-size:15px;box-shadow:0 4px 0 rgba(0,0,0,.35)}
 .chip[aria-pressed=true]{background:var(--gold);color:#3a2408}
 .chip:active{transform:translateY(3px)}
+#castHint{margin:2px 0 8px;font-size:13px;opacity:.9}#castHint b{color:var(--gold)}
 #seats{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
 .seat{position:relative;border-radius:16px;padding:6px 4px 8px;background:rgba(255,255,255,.08);border:2px dashed rgba(255,255,255,.3);text-align:center;min-height:96px;display:flex;flex-direction:column;align-items:center;justify-content:flex-end;color:#fff;font-size:13px}
 .seat.on{border-style:solid;border-color:var(--gold);background:rgba(232,182,76,.18)}
@@ -258,7 +259,8 @@ button:focus-visible,input:focus-visible{outline:3px solid var(--gold);outline-o
   <div id="castMain">
     <div id="audition"><div class="nameTag" id="auName">Haruto</div><img id="auImg" alt=""></div>
     <div id="castSide">
-      <div class="lab">⭐ Seats <span class="ja jah">タップして えらぶ</span></div>
+      <div class="lab">⭐ You + up to 2 friends <span class="ja jah">ひとりでも、3人グループでも OK</span></div>
+      <p class="castHint" id="castHint"></p>
       <div id="seats"></div>
       <div class="lab">1. Choose a kid <span class="ja jah">子どもを えらぶ</span></div>
       <div id="kids"></div>
@@ -515,11 +517,13 @@ const SCENE_Q = [
 const NUMW = ['one', 'two', 'three', 'four'];
 function foodsIn(sc) { return sc.items.filter(it => it.t === 'food').map(it => it.id); }
 /* the line a scene says ('' when it isn't finished) */
+/* who says it: a film with friends says We, a solo film says I (15 Dec 2026, Renjith) */
+const subj = (m = movie) => (m.cast.length > 1 ? 'We' : 'I');
 function lineOf(i, m = movie) {
   const sc = m.scenes[i];
   if (i === 0) return sc.ev ? 'My best memory is ' + eventOf(sc.ev)[1] + '.' : '';
-  if (i === 1) { const p = placeOf(sc.bg); return p && p[1] ? 'We went to ' + p[1] + '.' : ''; }
-  if (i === 2) return ate(foodsIn(sc));
+  if (i === 1) { const p = placeOf(sc.bg); return p && p[1] ? subj(m) + ' went to ' + p[1] + '.' : ''; }
+  if (i === 2) return ate(foodsIn(sc), subj(m));
   return sc.feel ? 'It was ' + sc.feel + '.' : '';
 }
 function sceneDone(i, m = movie) { return !!lineOf(i, m) && !!m.scenes[i].bg; }
@@ -527,8 +531,8 @@ function sceneDone(i, m = movie) { return !!lineOf(i, m) && !!m.scenes[i].bg; }
 function frameHTML(i) {
   const sc = movie.scenes[i], u = (txt) => txt ? '<u>' + txt + '</u>' : '<u class="empty">?</u>';
   if (i === 0) return 'My best memory is ' + u(sc.ev && eventOf(sc.ev)[1]) + '.';
-  if (i === 1) { const p = placeOf(sc.bg); return 'We went to ' + u(p && p[1]) + '.'; }
-  if (i === 2) { const f = FOODS.filter(x => foodsIn(sc).includes(x[0])).slice(0, 3).map(x => x[1]); return 'We ate ' + u(f.length < 3 ? f.join(' and ') : f[0] + ', ' + f[1] + ', and ' + f[2]) + '.'; }
+  if (i === 1) { const p = placeOf(sc.bg); return subj() + ' went to ' + u(p && p[1]) + '.'; }
+  if (i === 2) { const f = FOODS.filter(x => foodsIn(sc).includes(x[0])).slice(0, 3).map(x => x[1]); return subj() + ' ate ' + u(f.length < 3 ? f.join(' and ') : f[0] + ', ' + f[1] + ', and ' + f[2]) + '.'; }
   return 'It was ' + u(sc.feel) + '.';
 }
 function star() { return movie.cast[0]; }
@@ -774,9 +778,10 @@ let seat = 0;
 function castPick() { return movie.cast[seat]; }
 function renderSeats() {
   const S = $('seats'); S.innerHTML = '';
-  ['⭐ Star', 'Friend 1', 'Friend 2'].forEach((lbl, k) => {
+  const solo = movie.cast.length < 2; $('castHint').innerHTML = solo ? '🎬 Solo film: you say “<b>I</b> went to… <b>I</b> ate…” <span class="ja">ひとり＝I</span>' : '👥 Group film: each friend says one line, “<b>We</b> went to… <b>We</b> ate…” <span class="ja">グループ＝We、1人1セリフ</span>';
+  ['⭐ You (the star)', '＋ Friend (optional)', '＋ Friend (optional)'].forEach((lbl, k) => {
     const c = movie.cast[k], b = document.createElement('button'); b.className = 'seat' + (k === seat ? ' on' : '');
-    if (c) b.innerHTML = '<img alt="" src="' + castSrc(c.c, c.h, c.o) + '"><b>' + esc(c.name) + '</b><small>' + lbl + '</small>' + (k ? '<span class="x" aria-label="Remove">✕</span>' : '');
+    if (c) b.innerHTML = '<img alt="" src="' + castSrc(c.c, c.h, c.o) + '"><b>' + esc(c.name) + '</b><small>' + (k ? '👥 Friend' : '⭐ Star (you)') + '</small>' + (k ? '<span class="x" aria-label="Remove">✕</span>' : '');
     else b.innerHTML = '<span style="font-size:28px">＋</span><small>' + lbl + '</small>';
     b.onclick = (e) => {
       sfx.pick();
@@ -810,7 +815,7 @@ const groupName = () => { const n = movie.cast.map(c => c.name).filter(Boolean);
 $('dirGroup').onclick = () => { sfx.plop(); movie.director = groupName(); $('dirName').value = movie.director; };
 $('castHear').onclick = () => speak('Who is in your movie?');
 $('castBack').onclick = () => { stopVoice(); show('lobby'); };
-$('btnFilm').onclick = () => { audio(); sfx.clap(); for (const c of movie.cast) for (const o of [0, 1, 2, 3]) for (const pz of POSES) img(castSrc(c.c, c.h, o, pz[0])); Object.keys(SETS).forEach(id => img(setSrc(id))); if (!movie.director) movie.director = movie.cast.length > 1 ? groupName() : 'Me'; movie.scenes.forEach(seatCast); openStudio(0); speak('Quiet on the set!'); };
+$('btnFilm').onclick = () => { audio(); sfx.clap(); for (const c of movie.cast) for (const o of [0, 1, 2, 3]) for (const pz of POSES) img(castSrc(c.c, c.h, o, pz[0])); Object.keys(SETS).forEach(id => img(setSrc(id))); if (!movie.director) movie.director = movie.cast.length > 1 ? groupName() : 'Me'; movie.scenes.forEach(seatCast); openStudio(0); speak('Lights, camera, action!'); toast('🎬 Lights, camera, action! ＝ さつえい スタート！'); };
 
 /* ---------- 🎬 studio ---------- */
 let tab = 'place';
@@ -858,7 +863,7 @@ function renderPane() {
       b.onclick = () => { sfx.sparkle(); sc.feel = f[0]; fxPreview = particles(f[3]); renderStudio(); speak(lineOf(3)); }; P.appendChild(b); });
   } else if (tab === 'place') {
     const only = cur === 1;
-    h3(only ? 'We went to …' : 'Places', only ? '場所の写真を ドラッグ（またはタップ）' : '写真を ドラッグ（またはタップ）');
+    h3(only ? subj() + ' went to …' : 'Places', only ? '場所の写真を ドラッグ（またはタップ）' : '写真を ドラッグ（またはタップ）');
     const T = document.createElement('div'); T.className = 'tiles'; P.appendChild(T);
     PLACES.filter(p => !only || p[1]).forEach(p => { const b = document.createElement('button'); b.className = 'tile ph'; b.setAttribute('aria-pressed', sc.bg === p[0]); b.setAttribute('aria-label', p[1] || p[2]);
       b.innerHTML = '<img alt="" src="' + bgSrc(p[0]) + '"><span>' + (p[1] ? p[1].replace(/^the /, '') : p[0] === 'sports' ? 'Sports ground' : 'Gym stage') + '</span>';
@@ -885,7 +890,7 @@ function renderPane() {
         if (isF) b.onclick = () => { arrange(sc, id); renderStudio(); speak(sc.items.some(x => x.t === 'food') ? lineOf(2) : 'Time to eat!'); };
         else dragSource(b, { kind: 'set', id, src: setSrc(id) });
         FT.appendChild(b); }); }
-    h3(isF ? 'We ate …' : 'Things', isF ? '食べ物を ドラッグ（文に 3つまで）。テーブルに おくと のるよ' : '小道具を ドラッグ');
+    h3(isF ? subj() + ' ate …' : 'Things', isF ? '食べ物を ドラッグ（文に 3つまで）。テーブルに おくと のるよ' : '小道具を ドラッグ');
     const T = document.createElement('div'); T.className = 'tiles t3'; P.appendChild(T);
     (isF ? FOODS : PROPS).forEach(f => { const b = document.createElement('button'); b.className = 'tile st'; const used = sc.items.some(it => it.id === f[0]); b.setAttribute('aria-pressed', used); b.setAttribute('aria-label', isF ? f[1] : f[0]);
       b.innerHTML = '<img alt="" src="' + stickSrc(f[0]) + '"><span>' + (isF ? f[1] : f[1]) + '</span>'; if (!isF) b.querySelector('span').className = 'ja';
@@ -1192,8 +1197,9 @@ const AWARDS = [['🎬', 'Best Movie', 'さいこうの映画'], ['🍜', 'Best 
 function retellLines(m) {
   const who = (m.director || 'My friend').replace(/s$/, 's’').replace(/([^’])$/, '$1’s');
   const e = eventOf(m.scenes[0].ev)[1].replace(/^our /, 'the ').replace(/^my /, 'a ');
-  const p = placeOf(m.scenes[1].bg); const f = ate(foodsIn(m.scenes[2])).replace('We ate', 'They ate');
-  return [who + ' best memory is <mark>' + e + '</mark>.', '<mark>They</mark> went to ' + p[1] + '.', f.replace('They', '<mark>They</mark>'), 'It was ' + m.scenes[3].feel + '.'];
+  const solo = m.cast.length < 2, girl = ['yui', 'mei', 'aoi'].includes(m.cast[0] && m.cast[0].c), pr = solo ? (girl ? 'She' : 'He') : 'They';
+  const p = placeOf(m.scenes[1].bg); const f = ate(foodsIn(m.scenes[2]), pr);
+  return [who + ' best memory is <mark>' + e + '</mark>.', '<mark>' + pr + '</mark> went to ' + p[1] + '.', f.replace(pr, '<mark>' + pr + '</mark>'), 'It was ' + m.scenes[3].feel + '.'];
 }
 function openFest() {
   show('fest'); const A = $('awards'); A.innerHTML = '';
