@@ -2575,3 +2575,28 @@ Renjith: "It asks What time is it?, the sentence and the clock both show 6, ✔ 
 - **Explained to Renjith:** 🍿 Save to the Theater = this tablet only (IndexedDB, with the kids' recordings); 📤 Send to
   the TV = a QR code the TV laptop's camera reads into its Film Festival (that browser only, no server, no recordings).
   Ideas 1–3 (living backgrounds, faces + speech bubbles, red-carpet premiere) wait until he is back with Flow.
+
+## Dec 15 2026 (night) — 🎬 Movie Director 3.0: the class decides + things to play with
+- **🗳️ Live class vote** (Renjith: "I shouldn't rate my own movie"). The self-awards card is replaced by "The class
+  decides!". Lobby → 🗳️ Class vote: the teacher's TV opens a room (4-digit number) and shows a live board; each
+  group's finale → Join the class vote → type the number: their team joins and they star every OTHER team 1–3 ⭐ on
+  🗣️ clear voice · 👄 pronunciation · 🙌 gestures · 🎨 creative film · 🤝 teamwork/effort (Renjith's criteria);
+  🏆 Show the winners names the best team per criterion. Supabase (project evtzpttsqccfazdgwyhu): tables md_rooms /
+  md_films / md_votes with RLS on and no policies, used only through SECURITY DEFINER functions md_open, md_join,
+  md_vote (scores checked 1–3, one vote per tablet per film, editable), md_results; rooms deleted after a day; limits
+  500 rooms, 40 films, 3000 votes. Only numbers, team names and stars are sent — no pictures, no recordings.
+  Record: `supabase/migrations/20261215120000_moviedir_class_vote.sql`.
+- **📷 My own photo** — as a scene background (Places → "Use my own photo", with "Where is it?" for the sentence) or
+  a photo sticker (✨ Fun). Shrunk on the tablet and kept only in that movie on that tablet (memory / the tablet's
+  Class Theater); never uploaded to Lovable or Supabase. A film sent to the TV by QR carries the place name, not the
+  photo.
+- **➕ My own scene** — up to 2 extra scenes (5–6) with any English sentence the students write; it plays in the
+  premiere (their recording, else the tablet voice), the stills and the QR.
+- **✨ Fun tab** — 💬 speech bubbles (own dialogue; quick words Wow!/Yummy!/Look!…), 😀 emoji stickers, 🔊 sound
+  stickers that play in the film (applause, drum roll, ta-da, boing, whoosh, sparkle), 🎨 filters (old film, night,
+  dreamy, comic), 🌦️ weather (rain, snow, petals, leaves, twinkles, bubbles).
+- **🌿 Living backgrounds** — cherry petals (Kyoto, Nara, food park), maple leaves (Nikko), sea sparkles
+  (Miyajima, Okinawa), birds (Fuji, Tsukuba, camp, Tokyo), fish shadows (aquarium), sunbeam dust (classroom).
+- **🎞️ Red-carpet arrival** — the premiere opens on a Flow red carpet; the cast walk towards the camera, flashes pop,
+  the marquee reads MY BEST MEMORY · a film by … (⚙️ can turn it off). 7 new Kokoro lines.
+- Not done: kids' face expressions (would need ~48 Flow edits per face).

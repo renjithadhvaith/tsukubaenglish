@@ -73,6 +73,26 @@ button:focus-visible,input:focus-visible{outline:3px solid var(--gold);outline-o
 .chip[aria-pressed=true]{background:var(--gold);color:#3a2408}
 .chip:active{transform:translateY(3px)}
 #castSide .modes{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:6px}.chip.mode{min-height:54px;flex-direction:column;line-height:1.1;font-size:16px;font-weight:700}.chip.mode small{font-size:11px;font-weight:600;opacity:.85}.chip.mode.on{background:var(--gold);color:#2a1b0c;box-shadow:0 0 0 3px #fff3}
+#vote{background:radial-gradient(ellipse at 50% 20%,#2c2350,#120d1f 70%);color:#fff;overflow:auto;display:flex;flex-direction:column}
+#voteMain{flex:1;padding:0 clamp(10px,2vw,24px) 16px;display:grid;align-content:start;gap:12px}
+.vchoose{display:grid;gap:12px;max-width:640px;margin:0 auto;width:100%}.vchoose .big small{display:block;font-size:12px;font-weight:600;opacity:.85}.vchoose .big{flex-direction:column;line-height:1.15;padding:10px 18px}
+.vjoin{display:grid;grid-template-columns:1fr auto;gap:8px;align-items:center}.vjoin label{grid-column:1/-1;font-weight:700}.vjoin input{min-height:56px;border-radius:16px;border:2px solid #d9c4a8;font:800 32px Fredoka,sans-serif;text-align:center;letter-spacing:.3em}
+.vnote{font-size:13px;color:#8a6a55;margin:0}.voteWhy{margin:0 0 10px;font-size:clamp(14px,.7vw + .8vh,20px)}#fest .awardcard{display:flex;flex-direction:column}
+.vhead{display:grid;grid-template-columns:auto 1fr auto;gap:16px;align-items:center}.vhead b#vRoom{display:block;font:800 clamp(48px,8vw,96px) Fredoka,sans-serif;letter-spacing:.12em;color:#b6431f;line-height:1}.vhead p{margin:0;font-size:clamp(15px,1.6vw,22px)}
+.vteams{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,300px),1fr));gap:10px;margin-top:12px}
+.vteam{border-radius:18px;background:#fff1d6;padding:10px 14px;position:relative}.vteam h4{margin:0 0 6px;font-size:clamp(17px,1.6vw,24px)}.vteam .n{position:absolute;right:12px;top:10px;font-size:13px;color:#8a6a55}
+.vcrit{display:grid;grid-template-columns:7.5em 1fr 2.4em;gap:6px;align-items:center;font-size:14px;margin:3px 0}.vcrit i{display:block;height:12px;border-radius:99px;background:#eadcc4;overflow:hidden}.vcrit i b{display:block;height:100%;background:linear-gradient(90deg,#ffd23f,#ff9f1c);transition:width .6s}
+.vteam.win{box-shadow:0 0 0 4px #ffd23f,0 8px 22px rgba(0,0,0,.35)}.vteam .medal{font-size:13px;font-weight:700;color:#b6431f}
+.vrow{border-radius:18px;background:#fff1d6;padding:10px 12px;margin:0 0 10px}.vrow h4{margin:0 0 6px;font-size:20px}.vrow.mine{opacity:.6}
+.vstars{display:grid;grid-template-columns:minmax(10em,16em) 1fr;gap:4px 8px;align-items:center;font-size:15px}.vstars .st{display:flex;gap:4px}.vstars .st button{font-size:28px;line-height:1;background:none;border:0;padding:2px;filter:grayscale(1) opacity(.45);cursor:pointer}.vstars .st button.on{filter:none}
+.vrow .big{margin-top:8px;min-height:46px;font-size:16px}
+.sayRow{display:flex;gap:6px;margin:2px 0 6px}.sayRow input{flex:1;min-width:0;min-height:44px;border-radius:14px;border:0;padding:0 12px;font:600 16px Fredoka,sans-serif}.sayRow .opt{width:auto;min-width:74px}
+#pane .chips{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:8px}#pane .chip{min-height:34px;padding:0 12px;font-size:14px}
+.tiles.emo{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px}.tile.emo .big,.tile.snd .big{font-size:34px;line-height:1}.tile.emo{min-height:56px}
+.ownLine{width:min(92%,640px);min-height:44px;border-radius:12px;border:2px dashed #ffd27a;background:#fff8ec;color:#2b1d14;font:700 clamp(16px,2vw,24px) Fredoka,sans-serif;padding:0 12px;text-align:center}
+#strip .addScene{display:flex;flex-direction:column;align-items:center;justify-content:center;font-size:26px;border:2px dashed #ffd27a;background:rgba(255,210,122,.08);color:#ffd27a}#strip .addScene small{font-size:11px;line-height:1.1;text-align:center}
+#strip .frame .xs{position:absolute;top:2px;right:4px;width:22px;height:22px;border-radius:50%;background:#000a;color:#fff;font-size:12px;display:grid;place-items:center}
+.opt.myPhoto{margin-bottom:8px;border:2px dashed #ffd27a}
 #castHint{margin:2px 0 8px;font-size:13px;opacity:.9}#castHint b{color:var(--gold)}
 #seats{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
 .seat{position:relative;border-radius:16px;padding:6px 4px 8px;background:rgba(255,255,255,.08);border:2px dashed rgba(255,255,255,.3);text-align:center;min-height:96px;display:flex;flex-direction:column;align-items:center;justify-content:flex-end;color:#fff;font-size:13px}
@@ -263,6 +283,22 @@ button:focus-visible,input:focus-visible{outline:3px solid var(--gold);outline-o
     <button class="big" id="btnMake">🎬 Make a movie</button>
     <button class="big alt" id="btnSample">▶ Watch a sample</button>
     <button class="big gold" id="btnFest">🏆 Film Festival (TV)</button>
+    <button class="big alt" id="btnVote">🗳️ Class vote</button>
+  </div>
+</section>
+
+<!-- 🗳️ class vote: the TV shows a room code and the live board; each tablet joins with its film and stars the other teams -->
+<section id="vote" class="scr hide">
+  <div class="bar"><button class="round" id="voteBack" aria-label="Back">↩</button><h2>🗳️ Class vote <span class="ja jah">クラスで 評価</span></h2></div>
+  <div id="voteMain">
+    <div class="card vchoose" id="vChoose">
+      <h3>Who is this screen? <span class="ja">この画面は？</span></h3>
+      <button class="big gold" id="vTV">📺 Teacher’s TV — open a vote <small>先生のテレビ：番号を 出す</small></button>
+      <div class="vjoin"><label>📱 Student tablet — the TV’s number <span class="ja">テレビの 番号</span></label><input id="vCode" inputmode="numeric" maxlength="4" placeholder="1234" autocomplete="off"><button class="big" id="vGo">Join ➜</button></div>
+      <p class="vnote">Only team names and stars go to the class vote; no pictures, no recordings. It is deleted after a day. <span class="ja">送るのは チーム名と 星だけ。写真・声は 送らない。1日で 消えるよ。</span></p>
+    </div>
+    <div class="card hide" id="vBoard"><div class="vhead"><div><span class="ja">番号</span><b id="vRoom">----</b></div><p>Open <b>Movie Director</b> on your tablet → 🗳️ <b>Class vote</b> → type this number.<span class="ja">タブレットで 映画監督を ひらいて、この番号を 入れよう</span></p><button class="big alt" id="vWin">🏆 Show the winners</button></div><div id="vTeams" class="vteams"></div></div>
+    <div class="card hide" id="vTablet"><h3 id="vMe">🎬 Your team</h3><p class="vnote" id="vTip">Watch each film on the TV, then give stars. <span class="ja">テレビで 映画を 見て、星を つけよう。</span></p><div id="vList"></div></div>
   </div>
 </section>
 
@@ -318,7 +354,7 @@ button:focus-visible,input:focus-visible{outline:3px solid var(--gold);outline-o
 <section id="fest" class="scr hide">
   <div class="bar"><button class="round" id="festBack" aria-label="Back to the studio">↩</button><h2>🏆 Film Festival <span class="ja jah">映画祭</span></h2></div>
   <div id="festMain">
-    <div class="card awardcard"><h3>And the award goes to… <span class="ja">賞を えらんで タップ！</span></h3><div class="awards" id="awards"></div></div>
+    <div class="card awardcard"><h3>🗳️ The class decides! <span class="ja">クラスみんなで 評価しよう（自分たちの 映画は えらべないよ）</span></h3><p class="voteWhy">Your classmates watch your film and give stars for <b>voice · pronunciation · gestures · creativity · teamwork</b>. <span class="ja">先生の テレビの 番号を 入れて 参加しよう。</span></p><button class="big gold" id="fVote">🗳️ Join the class vote</button><div class="awards hide" id="awards"></div></div>
     <div class="card retell"><h3>🗣️ Retell the movie! <span class="ja">見た映画を みんなで 言いなおそう（主語を かえて）</span></h3><div id="retell"></div><p class="ja jah" style="background:none;font-size:14px;color:#8a6a55">“our” → “the” / “We” → “They” に かえよう。</p></div>
     <div class="card filmcard"><h3>🎞️ The film <span class="ja">4つのシーン</span></h3><div id="stills"></div></div>
     <div class="card fbtns">
@@ -374,6 +410,7 @@ button:focus-visible,input:focus-visible{outline:3px solid var(--gold);outline-o
     <label class="h">Record our voices <span class="ja">児童の声を録音</span></label><div class="opts" id="oMic"></div>
     <label class="h">Music <span class="ja">音楽</span></label><div class="opts" id="oMusic"></div>
     <label class="h">👏 ALT reacts at the end <span class="ja">さいごに ALTが はくしゅ</span></label><div class="opts" id="oAlt"></div>
+    <label class="h">🎞️ Red-carpet arrival <span class="ja">レッドカーペット</span></label><div class="opts" id="oCarpet"></div>
     <label class="h">Japanese help <span class="ja">日本語のヒント</span></label><div class="opts" id="oJa"></div>
     <label class="h">Scene length <span class="ja">シーンの長さ</span></label><div class="opts" id="oLen"></div>
     <div style="margin-top:16px;text-align:right"><button class="big" id="setOk">Done</button></div>
@@ -392,7 +429,7 @@ button:focus-visible,input:focus-visible{outline:3px solid var(--gold);outline-o
 const $ = id => document.getElementById(id);
 const { EVENTS, PLACES, FOODS, PROPS, FEELS, CAST, OUTFITS, ate } = window.MD;
 const store = { get(k, d) { try { const v = localStorage.getItem('moviedir.' + k); return v == null ? d : JSON.parse(v); } catch (e) { return d; } }, set(k, v) { try { localStorage.setItem('moviedir.' + k, JSON.stringify(v)); } catch (e) {} } };
-const cfg = { voice: store.get('voice', 'on'), mic: store.get('mic', 'on'), music: store.get('music', 'on'), ja: store.get('ja', 'on'), len: store.get('len', 'normal'), alt: store.get('alt', 'on') };
+const cfg = { voice: store.get('voice', 'on'), mic: store.get('mic', 'on'), music: store.get('music', 'on'), ja: store.get('ja', 'on'), len: store.get('len', 'normal'), alt: store.get('alt', 'on'), carpet: store.get('carpet', 'on') };
 document.body.classList.toggle('jaon', cfg.ja === 'on');
 const W = 1280, H = 720, HORIZON = 400, FLOOR = 628, BAR = 84; /* the premiere shows the picture between two black bars, so feet stay above FLOOR */
 const sleep = ms => new Promise(r => setTimeout(r, ms));
@@ -400,7 +437,7 @@ const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
 const ease = t => t < .5 ? 2 * t * t : 1 - Math.pow(-2 * t + 2, 2) / 2;
 const easeOutBack = t => { const c = 1.7; return 1 + (c + 1) * Math.pow(t - 1, 3) + c * Math.pow(t - 1, 2); };
 let toastT = 0; function toast(msg, ms = 2600) { const t = $('toast'); t.textContent = msg; t.classList.remove('hide'); clearTimeout(toastT); toastT = setTimeout(() => t.classList.add('hide'), ms); }
-function show(id) { for (const s of ['lobby', 'casting', 'studio', 'cinema', 'fest', 'theater', 'tv', 'ceremony']) $(s).classList.toggle('hide', s !== id); }
+function show(id) { for (const s of ['lobby', 'casting', 'studio', 'cinema', 'fest', 'theater', 'tv', 'ceremony', 'vote']) $(s).classList.toggle('hide', s !== id); }
 
 /* ---------- 🔊 sound: clay noises, a cinema piano, the Hub's Kokoro voice ---------- */
 let AC = null, master = null, musicBus = null, voiceBus = null, recDest = null;
@@ -506,11 +543,17 @@ async function vPreload(texts, imgs, prog) {
 /* ---------- 🖼️ pictures ---------- */
 const IMG = new Map();
 function img(src) { if (!IMG.has(src)) { const im = new Image(); im.decoding = 'async'; const o = { im, ok: false }; o.ready = new Promise(r => { im.onload = () => { o.ok = true; r(); }; im.onerror = () => r(); }); im.src = src; IMG.set(src, o); } return IMG.get(src); }
-const bgSrc = id => 'art/bg/' + id + '.webp';
+/* 📷 a student's own photo (15 Dec 2026): it lives only in this movie on this tablet — never uploaded anywhere */
+const PICS = {}, PICNAME = {};
+const isMine = id => typeof id === 'string' && id.startsWith('my');
+const usePics = m => { if (m && m.pics) Object.assign(PICS, m.pics); if (m && m.picNames) Object.assign(PICNAME, m.picNames); };
+const bgSrc = id => isMine(id) ? (PICS[id] || '') : 'art/bg/' + id + '.webp';
 const castSrc = (c, h, o, p) => 'art/cast/' + c + '_' + 'ab'[h] + '_' + o + (p && p !== 'stand' ? '_' + p : '') + '.webp';
 const setSrc = id => 'art/set/' + id + '.webp';
 const stickSrc = id => 'art/stick/' + id + '.webp';
-const placeOf = id => PLACES.find(p => p[0] === id);
+const placeOf = id => isMine(id) ? [id, PICNAME[id] || null, '自分の写真', null] : PLACES.find(p => p[0] === id);
+/* a film sent from another tablet: its own photo stayed there, but the place name comes along */
+let LOSTN = 0; function lostId(name) { const id = 'mylost' + (++LOSTN); PICNAME[id] = String(name || '').slice(0, 40) || null; return id; }
 const eventOf = id => EVENTS.find(e => e[0] === id);
 const feelOf = id => FEELS.find(f => f[0] === id);
 const foodOf = id => FOODS.find(f => f[0] === id);
@@ -527,6 +570,10 @@ const SCENE_Q = [
   ['What did you eat?', '何を 食べたの？', 'Drag some food into the screen.', '食べた物を 画面に ドラッグ（2つまで 文に 入るよ）'],
   ['How was it?', 'どうだった？', 'Choose a feeling.', '気持ちを えらぼう！']
 ];
+/* ➕ up to two scenes of the students' own (15 Dec 2026): any English sentence they write */
+const OWN_Q = ['Your own scene! What happened?', '自分の シーン：何が あった？ 英語で 書こう', 'Write your own sentence.', '自由に 英語の 文を 書こう！'];
+const OWN_IDEAS = ['We saw a big deer.', 'We took a lot of pictures.', 'I bought a souvenir.', 'We played games.', 'We sang a song.', 'It was very hot.'];
+const sceneQ = i => SCENE_Q[i] || OWN_Q;
 const NUMW = ['one', 'two', 'three', 'four'];
 function foodsIn(sc) { return sc.items.filter(it => it.t === 'food').map(it => it.id); }
 /* the line a scene says ('' when it isn't finished) */
@@ -537,6 +584,7 @@ function lineOf(i, m = movie) {
   if (i === 0) return sc.ev ? 'My best memory is ' + eventOf(sc.ev)[1] + '.' : '';
   if (i === 1) { const p = placeOf(sc.bg); return p && p[1] ? subj(m) + ' went to ' + p[1] + '.' : ''; }
   if (i === 2) return ate(foodsIn(sc), subj(m));
+  if (i >= 4) return (sc.own || '').trim();
   return sc.feel ? 'It was ' + sc.feel + '.' : '';
 }
 function sceneDone(i, m = movie) { return !!lineOf(i, m) && !!m.scenes[i].bg; }
@@ -546,6 +594,7 @@ function frameHTML(i) {
   if (i === 0) return 'My best memory is ' + u(sc.ev && eventOf(sc.ev)[1]) + '.';
   if (i === 1) { const p = placeOf(sc.bg); return subj() + ' went to ' + u(p && p[1]) + '.'; }
   if (i === 2) { const f = FOODS.filter(x => foodsIn(sc).includes(x[0])).slice(0, 3).map(x => x[1]); return subj() + ' ate ' + u(f.length < 3 ? f.join(' and ') : f[0] + ', ' + f[1] + ', and ' + f[2]) + '.'; }
+  if (i >= 4) return '<input id="ownLine" class="ownLine" maxlength="70" autocomplete="off" placeholder="Write your sentence: We saw a big deer." value="' + esc(sc.own || '') + '">';
   return 'It was ' + u(sc.feel) + '.';
 }
 function star() { return movie.cast[0]; }
@@ -607,6 +656,7 @@ const ALT_AT = { x: 290, y: 500, h: 286 };
 /* photo cut-outs that stand in front of the cast (the class at their desks); y = anyone standing nearer than this is in front of them */
 const FRONT = { classroom: { src: 'art/bg/classroom_front.webp', y: 600 }, classclap: { src: 'art/bg/classclap_front.webp', y: 600 } };
 function itemBox(it) {
+  if (OVER.has(it.t)) return overBox(it);
   const s = (it.on ? (it._s || 1) : persp(it.y)) * (it.s || 1) * (it._ps || 1);
   if (it.t === 'cast') { const c = movie_c(it), P = poseOf(it.p); const o = img(castSrc(c.c, c.h, it.o ?? c.o, it.p)); const h = KID * P[1] * s, w = o.ok ? h * o.im.width / o.im.height : h * 0.42; return { x: it.x - w / 2, y: it.y - h, w, h, s, lift: P[2] * KID * s }; }
   if (it.t === 'set') { const S = SETS[it.id], o = img(setSrc(it.id)); const h = KID * S.h * s * S.sq, w = o.ok ? (KID * S.h * s) * o.im.width / o.im.height : h * 2; return { x: it.x - w / 2, y: it.y - h, w, h, s, lift: 0 }; }
@@ -641,7 +691,7 @@ function drawScene(cx, m, i, t, opts = {}) {
   applyCam(cx);
   const b = sc.bg && img(bgSrc(sc.bg));
   if (b && b.ok) cx.drawImage(b.im, 0, 0, W, H);
-  else { const g = cx.createLinearGradient(0, 0, 0, H); g.addColorStop(0, '#3a2d40'); g.addColorStop(1, '#1d1620'); cx.fillStyle = g; cx.fillRect(0, 0, W, H); }
+  else { const g = cx.createLinearGradient(0, 0, 0, H); g.addColorStop(0, '#3a2d40'); g.addColorStop(1, '#1d1620'); cx.fillStyle = g; cx.fillRect(0, 0, W, H); if (isMine(sc.bg)) { cx.fillStyle = 'rgba(255,240,220,.35)'; cx.font = '700 46px Fredoka, sans-serif'; cx.textAlign = 'center'; cx.fillText('📷 ' + (PICNAME[sc.bg] || 'my photo'), W / 2, 260); } }
   if (CLASSROOMS.has(sc.bg)) { chalkBoard(cx, m); drawAlt(cx, sc.bg === 'classclap' ? (Math.floor(t / 2.6) % 2 ? 'thumb' : 'clap') : 'fold', t, sc.bg === 'classclap' ? Math.abs(Math.sin(t * 8.6)) * 2 : 0, sc.bg); }
   for (const it of sc.items) it._ps = ROOM_S[sc.bg] || 1; // rooms are smaller than outdoor photos
   const boil = opts.play ? Math.floor(t * 12) : 0; // stop-motion: things move on 12 fps "twos"
@@ -658,6 +708,7 @@ function drawScene(cx, m, i, t, opts = {}) {
   const front = FRONT[sc.bg] && img(FRONT[sc.bg].src); let cut = !(front && front.ok);
   const cutNow = () => { cut = true; lx.save(); lx.globalCompositeOperation = 'destination-out'; lx.drawImage(front.im, 0, 0, W, H); lx.restore(); };
   for (const { it, n, z } of items) {
+    if (OVER.has(it.t)) continue;
     if (!cut && !it.on && it.y > FRONT[sc.bg].y) cutNow();
     const bx = itemBox(it); let dy = -(bx.lift || 0), rot = 0, sx = 1, sy = 1;
     const ph = n * 1.7;
@@ -685,6 +736,8 @@ function drawScene(cx, m, i, t, opts = {}) {
   const tint = sc.bg && tintOf(sc.bg);
   if (tint) { lx.save(); lx.setTransform(1, 0, 0, 1, 0, 0); lx.globalCompositeOperation = 'source-atop'; lx.fillStyle = tint; lx.fillRect(0, 0, L.width, L.height); lx.restore(); }
   cx.save(); cx.setTransform(1, 0, 0, 1, 0, 0); cx.drawImage(L, 0, 0); cx.restore();
+  sceneFilter(cx, sc, t, opts.play); // the filter colours the world, not the bubbles and stickers on top
+  for (const it of sc.items) if (OVER.has(it.t)) drawOver(cx, it, t, opts);
   if (opts.sel != null && opts.sel >= 0) { const it = sc.items[opts.sel]; if (it) { const bx = itemBox(it); cx.save(); cx.setLineDash([10, 8]); cx.lineWidth = 4; cx.strokeStyle = '#ffd27a'; cx.strokeRect(bx.x - 6, bx.y - 6 - (bx.lift || 0), bx.w + 12, bx.h + 12); cx.restore(); } }
   cx.restore();
 }
@@ -736,6 +789,13 @@ function particles(kind) {
       this.t += dt; const T = this.t;
       if (kind === 'confetti' && P.length < 160) for (let i = 0; i < 4; i++) P.push({ x: rnd(0, W), y: -20, vx: rnd(-40, 40), vy: rnd(120, 260), r: rnd(0, 6), vr: rnd(-6, 6), c: cols[i % 6], w: rnd(8, 14), h: rnd(4, 8) });
       if (kind === 'petals' && P.length < 90) P.push({ x: rnd(-100, W), y: -20, vx: rnd(30, 90), vy: rnd(50, 110), r: rnd(0, 6), vr: rnd(-2, 2), c: Math.random() < .5 ? '#ffc4d6' : '#ffd9e4', w: rnd(10, 16), h: rnd(7, 10), sway: rnd(0, 6) });
+      if (kind === 'leaves' && P.length < 26 && Math.random() < .2) P.push({ x: rnd(-60, W), y: -20, vx: rnd(20, 60), vy: rnd(40, 80), r: rnd(0, 6), vr: rnd(-2.5, 2.5), c: ['#d9481f', '#ef7d22', '#c22f1b', '#f2a33a'][Math.floor(rnd(0, 4))], w: rnd(14, 22), sway: rnd(0, 6) });
+      if (kind === 'sakura' && P.length < 30 && Math.random() < .25) P.push({ x: rnd(-100, W), y: -20, vx: rnd(25, 70), vy: rnd(35, 75), r: rnd(0, 6), vr: rnd(-2, 2), c: Math.random() < .5 ? '#ffc4d6' : '#ffe1ea', w: rnd(8, 13), h: rnd(6, 9), sway: rnd(0, 6) });
+      if (kind === 'glints' && P.length < 26 && Math.random() < .5) P.push({ x: rnd(0, W), y: rnd(H * .5, H * .8), w: rnd(4, 10), life: 0, max: rnd(.4, 1.1) });
+      if (kind === 'motes' && P.length < 30 && Math.random() < .3) P.push({ x: rnd(W * .05, W * .5), y: rnd(H * .1, H * .75), vx: rnd(-6, 6), vy: rnd(-8, 4), w: rnd(1.5, 3.5), life: 0, max: rnd(3, 6) });
+      if (kind === 'birds' && P.length < 5 && Math.random() < .006) { const y0 = rnd(70, 220), dir = Math.random() < .5 ? 1 : -1; for (let k = 0; k < 3 + Math.floor(rnd(0, 3)); k++) P.push({ x: dir > 0 ? -40 - k * 30 : W + 40 + k * 30, y: y0 + k * (k % 2 ? 14 : -10), vx: dir * rnd(60, 80), vy: 0, w: rnd(10, 16), ph: rnd(0, 6), bird: 1 }); }
+      if (kind === 'fish' && P.length < 8 && Math.random() < .012) { const dir = Math.random() < .5 ? 1 : -1; P.push({ x: dir > 0 ? -120 : W + 120, y: rnd(110, 360), vx: dir * rnd(40, 90), vy: rnd(-6, 6), w: rnd(50, 130), ph: rnd(0, 6), fish: 1 }); }
+      if (kind === 'rain' && P.length < 160) for (let k = 0; k < 3; k++) P.push({ x: rnd(-100, W), y: -20, vx: 120, vy: rnd(700, 900), w: rnd(14, 26), drop: 1 });
       if (kind === 'snow' && P.length < 140) P.push({ x: rnd(0, W), y: -10, vx: rnd(-15, 15), vy: rnd(40, 90), r: 0, vr: 0, c: '#fff', w: rnd(3, 7), sway: rnd(0, 6) });
       if (kind === 'bubbles' && P.length < 50 && Math.random() < .3) P.push({ x: rnd(100, W - 100), y: H + 30, vx: rnd(-10, 10), vy: rnd(-90, -50), w: rnd(14, 36), sway: rnd(0, 6) });
       if (kind === 'hearts' && P.length < 40 && Math.random() < .25) P.push({ x: rnd(200, W - 200), y: H - 60, vx: rnd(-20, 20), vy: rnd(-120, -70), w: rnd(18, 34), c: Math.random() < .5 ? '#ff5d8f' : '#ff9eb5', life: 0 });
@@ -754,6 +814,13 @@ function particles(kind) {
       for (const p of P) {
         cx.save();
         if (kind === 'confetti' || kind === 'petals') { cx.translate(p.x, p.y); cx.rotate(p.r); cx.fillStyle = p.c; if (kind === 'petals') { cx.beginPath(); cx.ellipse(0, 0, p.w / 2, p.h / 2, 0, 0, 7); cx.fill(); } else cx.fillRect(-p.w / 2, -p.h / 2, p.w, p.h); }
+        else if (kind === 'leaves') { cx.translate(p.x, p.y); cx.rotate(p.r); cx.fillStyle = p.c; const s = p.w / 20; cx.scale(s, s); cx.beginPath(); for (let k = 0; k < 10; k++) { const a = k / 10 * Math.PI * 2, r = k % 2 ? 4 : 10; cx.lineTo(Math.cos(a) * r, Math.sin(a) * r); } cx.closePath(); cx.fill(); }
+        else if (kind === 'sakura') { cx.translate(p.x, p.y); cx.rotate(p.r); cx.globalAlpha = .9; cx.fillStyle = p.c; cx.beginPath(); cx.ellipse(0, 0, p.w / 2, p.h / 2, 0, 0, 7); cx.fill(); }
+        else if (kind === 'glints') { const a = Math.sin(p.life / p.max * Math.PI); cx.globalCompositeOperation = 'lighter'; cx.globalAlpha = a * .9; cx.fillStyle = '#fffbe6'; cx.translate(p.x, p.y); cx.beginPath(); cx.ellipse(0, 0, p.w, p.w * .25, 0, 0, 7); cx.ellipse(0, 0, p.w * .25, p.w * .7, 0, 0, 7); cx.fill(); }
+        else if (kind === 'motes') { const a = Math.sin(p.life / p.max * Math.PI); cx.globalCompositeOperation = 'lighter'; cx.globalAlpha = a * .55; cx.fillStyle = '#fff3cf'; cx.beginPath(); cx.arc(p.x, p.y, p.w, 0, 7); cx.fill(); }
+        else if (p.bird) { const f = Math.sin(T * 9 + p.ph) * .6; cx.strokeStyle = 'rgba(30,30,40,.75)'; cx.lineWidth = 2.2; cx.lineCap = 'round'; cx.beginPath(); cx.moveTo(p.x - p.w, p.y - p.w * f * .6); cx.quadraticCurveTo(p.x - p.w * .4, p.y - p.w * .5, p.x, p.y); cx.quadraticCurveTo(p.x + p.w * .4, p.y - p.w * .5, p.x + p.w, p.y - p.w * f * .6); cx.stroke(); }
+        else if (p.fish) { cx.translate(p.x, p.y + Math.sin(T * 1.4 + p.ph) * 6); cx.scale(p.vx > 0 ? 1 : -1, 1); cx.globalAlpha = .28; cx.fillStyle = '#0b2e4a'; const L = p.w, wag = Math.sin(T * 6 + p.ph) * .25; cx.beginPath(); cx.ellipse(0, 0, L / 2, L / 6, 0, 0, 7); cx.fill(); cx.beginPath(); cx.moveTo(-L * .45, 0); cx.lineTo(-L * .72, -L * (.16 + wag * .2)); cx.lineTo(-L * .72, L * (.16 - wag * .2)); cx.closePath(); cx.fill(); }
+        else if (p.drop) { cx.strokeStyle = 'rgba(200,220,255,.55)'; cx.lineWidth = 1.6; cx.beginPath(); cx.moveTo(p.x, p.y); cx.lineTo(p.x + p.w * 0.14, p.y + p.w); cx.stroke(); }
         else if (kind === 'snow') { cx.globalAlpha = .9; cx.fillStyle = '#fff'; cx.beginPath(); cx.arc(p.x, p.y, p.w / 2, 0, 7); cx.fill(); }
         else if (kind === 'bubbles') { cx.strokeStyle = 'rgba(255,255,255,.85)'; cx.lineWidth = 2; cx.fillStyle = 'rgba(180,230,255,.18)'; cx.beginPath(); cx.arc(p.x, p.y, p.w / 2, 0, 7); cx.fill(); cx.stroke(); cx.fillStyle = 'rgba(255,255,255,.8)'; cx.beginPath(); cx.arc(p.x - p.w * .15, p.y - p.w * .15, p.w * .09, 0, 7); cx.fill(); }
         else if (kind === 'hearts') { cx.globalAlpha = clamp(1.6 - p.life / 2, 0, 1); cx.translate(p.x, p.y); const s = p.w / 30; cx.scale(s, s); cx.fillStyle = p.c; cx.beginPath(); cx.moveTo(0, 8); cx.bezierCurveTo(-18, -6, -10, -22, 0, -12); cx.bezierCurveTo(10, -22, 18, -6, 0, 8); cx.fill(); }
@@ -764,9 +831,10 @@ function particles(kind) {
     }
   };
 }
-/* a feeling's effect, or the place's own life: snow on the slopes, fireworks over the festival, bubbles in the aquarium */
-const PLACE_FX = { ski: 'snow', festival: 'fireworks', aquarium: 'bubbles' };
-const fxOf = (sc) => sc.feel ? feelOf(sc.feel)[3] : (PLACE_FX[sc.bg] || '');
+/* 🌿 living backgrounds (15 Dec 2026): each place has its own quiet life, under any feeling effect */
+const AMBIENT = { kyoto: 'sakura', nara: 'sakura', foodpark: 'sakura', nikko: 'leaves', miyajima: 'glints', okinawa: 'glints', fuji: 'birds', camp: 'birds', tsukuba: 'birds', tokyo: 'birds', aquarium: 'fish', ski: 'snow', festival: 'fireworks', classroom: 'motes', classclap: 'motes', sports: 'birds' };
+const ambOf = (sc) => { const w = sc.weather || 'auto'; return w === 'none' ? '' : w !== 'auto' ? w : AMBIENT[sc.bg] || ''; };
+const fxOf = (sc) => sc.feel ? feelOf(sc.feel)[3] : '';
 
 /* ---------- 🎞️ the film look ---------- */
 const GRAIN = [0, 1, 2, 3].map(() => { const c = document.createElement('canvas'); c.width = c.height = 256; const x = c.getContext('2d'), d = x.createImageData(256, 256); for (let i = 0; i < d.data.length; i += 4) { const v = Math.random() * 255; d.data[i] = d.data[i + 1] = d.data[i + 2] = v; d.data[i + 3] = 255; } x.putImageData(d, 0, 0); return c; });
@@ -838,24 +906,82 @@ $('btnFilm').onclick = () => { audio(); sfx.clap(); for (const c of movie.cast) 
 
 /* ---------- 🎬 studio ---------- */
 let tab = 'place';
-const TABS = [['place', '🏞️', 'Places'], ['cast', '🧒', 'Cast'], ['food', '🍱', 'Food'], ['prop', '🎒', 'Things'], ['shot', '🎥', 'Camera']];
+const TABS = [['place', '🏞️', 'Places'], ['cast', '🧒', 'Cast'], ['food', '🍱', 'Food'], ['prop', '🎒', 'Things'], ['fun', '✨', 'Fun'], ['shot', '🎥', 'Camera']];
+/* ✨ things to experiment with (15 Dec 2026): speech bubbles, emoji stickers, sound stickers, filters and weather */
+const OVER = new Set(['say', 'emo', 'snd', 'photo']);
+const EMOJIS = ['😆', '😮', '😋', '😍', '🥳', '😴', '😭', '🤩', '❤️', '⭐', '❗', '❓', '💦', '💤', '🎵', '👍'];
+const SOUNDS = [['applause', '👏', 'Applause', 'はくしゅ'], ['drum', '🥁', 'Drum roll', 'ドラム'], ['tada', '🎺', 'Ta-da!', 'ジャーン'], ['boing', '🐸', 'Boing', 'ぴょん'], ['whoosh', '💨', 'Whoosh', 'ひゅー'], ['sparkle', '✨', 'Sparkle', 'キラキラ']];
+const FILTERS = [['none', '🎞️', 'Normal', 'ふつう'], ['old', '📜', 'Old film', 'むかしの 映画'], ['night', '🌙', 'Night', '夜'], ['dreamy', '🌸', 'Dreamy', 'ゆめ'], ['comic', '💥', 'Comic', 'まんが']];
+const WEATHER = [['auto', '🌿', 'The place', 'その場所'], ['none', '⛔', 'Nothing', 'なし'], ['rain', '🌧️', 'Rain', '雨'], ['snow', '❄️', 'Snow', '雪'], ['sakura', '🌸', 'Petals', '花びら'], ['leaves', '🍁', 'Leaves', '紅葉'], ['stars', '✨', 'Twinkles', 'キラキラ'], ['bubbles', '🫧', 'Bubbles', 'あわ']];
+function playSnd(id) {
+  if (id === 'applause') return sfx.handclaps(9);
+  if (id === 'sparkle') return sfx.sparkle(); if (id === 'whoosh') return sfx.whoosh(); if (id === 'boing') return sfx.squish();
+  if (!audio()) return; const t0 = AC.currentTime, tone = (f, t, d, type = 'triangle', v = 0.18) => { const o = AC.createOscillator(), g = AC.createGain(); o.type = type; o.frequency.value = f; g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(v, t + 0.02); g.gain.exponentialRampToValueAtTime(0.001, t + d); o.connect(g); g.connect(AC.destination); o.start(t); o.stop(t + d + 0.05); };
+  if (id === 'tada') { [523, 659, 784].forEach((f, k) => tone(f, t0 + k * 0.09, 0.25, 'sawtooth', 0.09)); tone(1047, t0 + 0.3, 0.7, 'sawtooth', 0.1); }
+  if (id === 'drum') { for (let k = 0; k < 16; k++) noise(t0 + k * 0.06, 0.05, 0.12 + k * 0.01, 300, 1.5); noise(t0 + 1.0, 0.25, 0.5, 120, 1); }
+}
+/* 💬 🙂 🔊 📷 — drawn above the clay, sharp and untinted */
+const OVER_FONT = '700 30px Fredoka, sans-serif'; const measureCx = document.createElement('canvas').getContext('2d');
+function sayLines(txt) { measureCx.font = OVER_FONT; const words = String(txt || '').split(' '), L = []; let cur0 = ''; for (const w of words) { const t2 = cur0 ? cur0 + ' ' + w : w; if (measureCx.measureText(t2).width > 330 && cur0) { L.push(cur0); cur0 = w; } else cur0 = t2; } if (cur0) L.push(cur0); return L.slice(0, 3); }
+function overBox(it) {
+  const s = it.s || 1;
+  if (it.t === 'say') { measureCx.font = OVER_FONT; const L = sayLines(it.text), w = (Math.max(80, ...L.map(l => measureCx.measureText(l).width)) + 40) * s, h = (L.length * 36 + 26) * s; return { x: it.x - w / 2, y: it.y - h - 26 * s, w, h: h + 26 * s, s, lift: 0, lines: L }; }
+  if (it.t === 'emo') { const z = 120 * s; return { x: it.x - z / 2, y: it.y - z, w: z, h: z, s, lift: 0 }; }
+  if (it.t === 'snd') { const z = 70 * s; return { x: it.x - z / 2, y: it.y - z, w: z, h: z, s, lift: 0 }; }
+  const o = img(PICS[it.pid] || ''), r = o.ok ? o.im.width / o.im.height : 4 / 3, w = 300 * s, h = w / r; return { x: it.x - w / 2 - 12 * s, y: it.y - h - 42 * s, w: w + 24 * s, h: h + 54 * s, s, lift: 0 };
+}
+function drawOver(cx, it, t, opts) {
+  const b = overBox(it), pop = opts.play ? easeOutBack(clamp((t - 0.6) / 0.4, 0, 1)) : 1; if (pop <= 0) return;
+  cx.save(); cx.translate(it.x, it.y); cx.scale(pop, pop); cx.translate(-it.x, -it.y);
+  if (it.t === 'say') {
+    const y0 = b.y, h0 = b.h - 26 * b.s, r = 22 * b.s, tx = it.x + (it.flip ? 1 : -1) * b.w * 0.22;
+    cx.fillStyle = '#fff'; cx.strokeStyle = '#2b1d14'; cx.lineWidth = 4 * b.s; cx.beginPath(); cx.roundRect(b.x, y0, b.w, h0, r); cx.fill(); cx.stroke();
+    cx.beginPath(); cx.moveTo(tx - 14 * b.s, y0 + h0 - 2); cx.lineTo(tx + (it.flip ? 20 : -20) * b.s, y0 + h0 + 24 * b.s); cx.lineTo(tx + 14 * b.s, y0 + h0 - 2); cx.closePath(); cx.fill(); cx.stroke();
+    cx.fillStyle = '#fff'; cx.fillRect(tx - 12 * b.s, y0 + h0 - 6 * b.s, 24 * b.s, 8 * b.s);
+    cx.fillStyle = '#2b1d14'; cx.font = '700 ' + (30 * b.s) + 'px Fredoka, sans-serif'; cx.textAlign = 'center'; cx.textBaseline = 'middle'; b.lines.forEach((l, k) => cx.fillText(l, it.x, y0 + 13 * b.s + 18 * b.s + k * 36 * b.s));
+  } else if (it.t === 'emo') {
+    const bob = opts.play ? Math.sin(t * 3 + it.x) * 6 : 0; cx.font = (110 * b.s) + 'px sans-serif'; cx.textAlign = 'center'; cx.textBaseline = 'bottom'; cx.fillText(it.id, it.x, it.y + bob);
+  } else if (it.t === 'snd') {
+    if (opts.film) { cx.restore(); return; } const S = SOUNDS.find(x => x[0] === it.id) || SOUNDS[0];
+    cx.fillStyle = 'rgba(30,20,40,.78)'; cx.beginPath(); cx.roundRect(b.x, b.y, b.w, b.h, 18 * b.s); cx.fill(); cx.font = (40 * b.s) + 'px sans-serif'; cx.textAlign = 'center'; cx.textBaseline = 'middle'; cx.fillText(S[1], it.x, b.y + b.h * 0.42); cx.fillStyle = '#ffd27a'; cx.font = '700 ' + (13 * b.s) + 'px Fredoka, sans-serif'; cx.fillText('🔊 ' + S[2], it.x, b.y + b.h * 0.86);
+  } else if (it.t === 'photo') {
+    const o = img(PICS[it.pid] || ''); cx.translate(it.x, it.y); cx.rotate((it.flip ? 1 : -1) * 0.05); cx.translate(-it.x, -it.y);
+    cx.fillStyle = '#fffdf6'; cx.shadowColor = 'rgba(0,0,0,.35)'; cx.shadowBlur = 14; cx.fillRect(b.x, b.y, b.w, b.h); cx.shadowBlur = 0; if (o.ok) cx.drawImage(o.im, b.x + 12 * b.s, b.y + 12 * b.s, b.w - 24 * b.s, b.h - 54 * b.s);
+  }
+  cx.restore();
+}
+function sceneFilter(cx, sc, t, play) {
+  const f = sc.filter || 'none'; if (f === 'none') return; cx.save(); cx.setTransform(1, 0, 0, 1, 0, 0); const w = cx.canvas.width, h = cx.canvas.height;
+  if (f === 'old') { cx.globalCompositeOperation = 'saturation'; cx.fillStyle = '#808080'; cx.fillRect(0, 0, w, h); cx.globalCompositeOperation = 'multiply'; cx.fillStyle = 'rgba(214,170,110,.75)'; cx.fillRect(0, 0, w, h); cx.globalCompositeOperation = 'source-over'; if (play) { cx.strokeStyle = 'rgba(255,255,255,.35)'; cx.lineWidth = 1.5; for (let k = 0; k < 2; k++) { const x = ((Math.sin(t * 7 + k * 3) + 1) / 2) * w; cx.beginPath(); cx.moveTo(x, 0); cx.lineTo(x + 6, h); cx.stroke(); } } }
+  else if (f === 'night') { cx.globalCompositeOperation = 'multiply'; cx.fillStyle = 'rgba(40,60,140,.85)'; cx.fillRect(0, 0, w, h); cx.globalCompositeOperation = 'screen'; const g = cx.createRadialGradient(w * 0.82, h * 0.16, 0, w * 0.82, h * 0.16, h * 0.25); g.addColorStop(0, 'rgba(255,250,220,.9)'); g.addColorStop(0.18, 'rgba(255,250,220,.6)'); g.addColorStop(1, 'rgba(255,250,220,0)'); cx.fillStyle = g; cx.fillRect(0, 0, w, h); }
+  else if (f === 'dreamy') { cx.globalCompositeOperation = 'screen'; const g = cx.createRadialGradient(w / 2, h / 2, h * 0.2, w / 2, h / 2, w * 0.7); g.addColorStop(0, 'rgba(255,220,235,.15)'); g.addColorStop(1, 'rgba(255,200,230,.75)'); cx.fillStyle = g; cx.fillRect(0, 0, w, h); cx.globalCompositeOperation = 'soft-light'; cx.fillStyle = 'rgba(255,200,230,.5)'; cx.fillRect(0, 0, w, h); }
+  else if (f === 'comic') { if ('filter' in cx) { cx.filter = 'saturate(1.9) contrast(1.3)'; cx.drawImage(cx.canvas, 0, 0); cx.filter = 'none'; } cx.globalCompositeOperation = 'multiply'; cx.fillStyle = cx.createPattern(comicDots(), 'repeat'); cx.globalAlpha = 0.35; cx.fillRect(0, 0, w, h); }
+  cx.restore();
+}
+let DOTS = null; function comicDots() { if (DOTS) return DOTS; const c = document.createElement('canvas'); c.width = c.height = 10; const x = c.getContext('2d'); x.fillStyle = '#fff'; x.fillRect(0, 0, 10, 10); x.fillStyle = '#b09080'; x.beginPath(); x.arc(5, 5, 2, 0, 7); x.fill(); return (DOTS = c); }
+/* 📷 photos from the tablet: shrunk on the tablet itself, kept in this movie only */
+function pickPhoto(cb) { const inp = document.createElement('input'); inp.type = 'file'; inp.accept = 'image/*'; inp.onchange = () => { const f = inp.files && inp.files[0]; if (!f) return; const url = URL.createObjectURL(f), im = new Image(); im.onload = () => { const c = document.createElement('canvas'), k = Math.min(1, 1456 / im.width, 1456 / im.height); c.width = Math.round(im.width * k); c.height = Math.round(im.height * k); c.getContext('2d').drawImage(im, 0, 0, c.width, c.height); URL.revokeObjectURL(url); cb(c.toDataURL('image/jpeg', 0.82), c.width / c.height); }; im.src = url; }; inp.click(); }
+function addPic(data, name) { movie.pics = movie.pics || {}; movie.picNames = movie.picNames || {}; let n = 1; while (movie.pics['my' + n]) n++; const id = 'my' + n; movie.pics[id] = data; PICS[id] = data; if (name) { movie.picNames[id] = name; PICNAME[id] = name; } return id; }
+function coverPic(data, cb) { const im = new Image(); im.onload = () => { const c = document.createElement('canvas'); c.width = 1456; c.height = 819; const x = c.getContext('2d'), k = Math.max(c.width / im.width, c.height / im.height); x.drawImage(im, (c.width - im.width * k) / 2, (c.height - im.height * k) / 2, im.width * k, im.height * k); cb(c.toDataURL('image/jpeg', 0.82)); }; im.src = data; }
 const stage = $('stage'), sx = stage.getContext('2d');
 function openStudio(i) { show('studio'); cur = i; sel = -1; tab = ['memory', 'place', 'food', 'feel'][i]; fitStage(); renderStudio(); askScene(); }
-function askScene() { const q = SCENE_Q[cur]; speak(q[0]); }
+function askScene() { const q = sceneQ(cur); speak(q[0]); }
 function renderStudio() {
-  const sc = movie.scenes[cur], q = SCENE_Q[cur];
+  const sc = movie.scenes[cur], q = sceneQ(cur); usePics(movie);
   if (cur === 2 && sc.bg && !sc.auto && !sc.items.some(x => x.t === 'set')) { sc.auto = 1; arrange(sc, eatAt(sc.bg)); } // 🍽️ scene 3 starts at the table
-  $('stTitle').innerHTML = '🎬 Scene ' + (cur + 1) + ' of 4 <span class="ja jah">シーン' + (cur + 1) + '：' + q[3] + '</span>';
+  $('stTitle').innerHTML = '🎬 Scene ' + (cur + 1) + ' of ' + movie.scenes.length + ' <span class="ja jah">シーン' + (cur + 1) + '：' + q[3] + '</span>';
   const sp = movie.cast.length > 1 ? movie.cast[spkOf(movie, cur)] : null;
   $('sq').innerHTML = '❓ ' + q[0] + '<span class="ja jah">' + q[1] + '</span>' + (sp ? ' <b class="spk">🎤 ' + esc(sp.name || 'Friend') + '’s line <span class="ja jah">' + esc(sp.name || 'Friend') + 'のセリフ</span></b>' : '');
   $('sRec').setAttribute('aria-label', sp ? 'Record ' + (sp.name || 'Friend') + '’s line' : 'Record your voice');
   $('ss').innerHTML = frameHTML(cur);
+  const ol = $('ownLine'); if (ol) { ol.oninput = () => { sc.own = ol.value.replace(/\s+/g, ' ').slice(0, 70); renderStrip(); }; ol.onkeydown = e => { if (e.key === 'Enter') { ol.blur(); if (sc.own) speak(sc.own); } }; }
   $('sRec').classList.toggle('hide', cfg.mic !== 'on');
   $('sMine').classList.toggle('hide', !recs[cur]);
   const hint = $('hint');
   if (!sc.bg) { hint.innerHTML = (cur === 1 ? '🏞️ Drag a place into the screen' : '🏞️ Drag a photo into the screen') + '<br><span class="ja jah">写真を ここへ ドラッグ</span>'; hint.classList.remove('hide'); }
   else if (cur === 0 && !sc.ev) { hint.innerHTML = '📸 Choose your memory →<br><span class="ja jah">思い出を えらぼう</span>'; hint.classList.remove('hide'); hint.style.top = '78%'; }
   else if (cur === 2 && !foodsIn(sc).length) { hint.innerHTML = '🍱 Drag food into the screen<br><span class="ja jah">食べ物を ドラッグ</span>'; hint.classList.remove('hide'); }
+  else if (cur >= 4 && !(sc.own || '').trim()) { hint.innerHTML = '✍️ Write your own sentence above ↑ and make the scene<br><span class="ja jah">上に 英語の 文を 書いて、シーンを つくろう</span>'; hint.classList.remove('hide'); }
   else if (cur === 3 && !sc.feel) { hint.innerHTML = '😊 Choose a feeling →<br><span class="ja jah">気持ちを えらぼう</span>'; hint.classList.remove('hide'); }
   else hint.classList.add('hide');
   if (cur !== 0 || sc.ev) hint.style.top = '';
@@ -883,6 +1009,10 @@ function renderPane() {
   } else if (tab === 'place') {
     const only = cur === 1;
     h3(only ? subj() + ' went to …' : 'Places', only ? '場所の写真を ドラッグ（またはタップ）' : '写真を ドラッグ（またはタップ）');
+    const mine = document.createElement('button'); mine.className = 'opt myPhoto'; mine.innerHTML = '<b>📷</b><span>Use my own photo<small class="ja jah">自分の 写真（このタブレットだけ・アップロードされない）</small></span>';
+    mine.onclick = () => pickPhoto(data => coverPic(data, full => { const id = addPic(full); setBg(cur, id); renderStudio(); if (cur === 1) setTimeout(() => { const pn = $('placeName'); if (pn) pn.focus(); }, 150); }));
+    P.appendChild(mine);
+    if (isMine(sc.bg) && cur === 1) { const r2 = document.createElement('div'); r2.className = 'sayRow'; r2.innerHTML = '<input id="placeName" maxlength="40" autocomplete="off" placeholder="Where is it? e.g. my grandma’s house">'; P.appendChild(r2); const pn = $('placeName'); pn.value = PICNAME[sc.bg] || ''; pn.oninput = () => { const v = pn.value.replace(/\s+/g, ' ').trim(); PICNAME[sc.bg] = v; movie.picNames = movie.picNames || {}; movie.picNames[sc.bg] = v; $('ss').innerHTML = frameHTML(cur); renderStrip(); }; pn.onkeydown = e => { if (e.key === 'Enter') { pn.blur(); speak(lineOf(1)); } }; }
     const T = document.createElement('div'); T.className = 'tiles'; P.appendChild(T);
     PLACES.filter(p => !only || p[1]).forEach(p => { const b = document.createElement('button'); b.className = 'tile ph'; b.setAttribute('aria-pressed', sc.bg === p[0]); b.setAttribute('aria-label', p[1] || p[2]);
       b.innerHTML = '<img alt="" src="' + bgSrc(p[0]) + '"><span>' + (p[1] ? p[1].replace(/^the /, '') : p[0] === 'sports' ? 'Sports ground' : 'Gym stage') + '</span>';
@@ -914,6 +1044,24 @@ function renderPane() {
     (isF ? FOODS : PROPS).forEach(f => { const b = document.createElement('button'); b.className = 'tile st'; const used = sc.items.some(it => it.id === f[0]); b.setAttribute('aria-pressed', used); b.setAttribute('aria-label', isF ? f[1] : f[0]);
       b.innerHTML = '<img alt="" src="' + stickSrc(f[0]) + '"><span>' + (isF ? f[1] : f[1]) + '</span>'; if (!isF) b.querySelector('span').className = 'ja';
       dragSource(b, { kind: isF ? 'food' : 'prop', id: f[0], src: stickSrc(f[0]) }); T.appendChild(b); });
+  } else if (tab === 'fun') {
+    const mk = (cls, html) => { const b = document.createElement('button'); b.className = cls; b.innerHTML = html; return b; };
+    h3('💬 Speech bubble', 'ふきだし：キャストの セリフを 書こう');
+    const row = document.createElement('div'); row.className = 'sayRow'; row.innerHTML = '<input id="sayTxt" maxlength="60" autocomplete="off" placeholder="Wow! / Yummy! / Look at the deer!"><button class="opt" id="sayAdd"><b>➕</b><span>Add</span></button>'; P.appendChild(row);
+    const addSay = () => { const v = $('sayTxt').value.trim(); if (!v) { $('sayTxt').focus(); return; } if (sc.items.filter(x => OVER.has(x.t)).length >= 8) { toast('That’s a lot! Take some away first. 🗑'); return; } const who = sc.items.find(x => x.t === 'cast' && x.k === spkOf(movie, cur)) || sc.items.find(x => x.t === 'cast'); const bx = who ? itemBox(who) : { x: 560, y: 300, w: 120 };
+      sc.items.push({ t: 'say', text: v, x: clamp(bx.x + bx.w / 2 + 90, 200, W - 200), y: clamp(bx.y + 10, 160, FLOOR - 60), s: 1, _pop: performance.now() }); sel = sc.items.length - 1; sfx.plop(); speak(v); renderStudio(); placeTool(); };
+    $('sayAdd').onclick = addSay; $('sayTxt').onkeydown = e => { if (e.key === 'Enter') addSay(); };
+    const ideas = document.createElement('div'); ideas.className = 'chips'; ['Wow!', 'Yummy!', 'Look!', 'So cute!', 'Let’s go!', 'Cheese!'].forEach(w => { const c = mk('chip', w); c.onclick = () => { $('sayTxt').value = w; addSay(); }; ideas.appendChild(c); }); P.appendChild(ideas);
+    h3('😀 Stickers', 'スタンプ：ドラッグ');
+    const E = document.createElement('div'); E.className = 'tiles emo'; P.appendChild(E); EMOJIS.forEach(e => { const b = mk('tile emo', '<span class="big">' + e + '</span>'); dragSource(b, { kind: 'emo', id: e, src: '' }); E.appendChild(b); });
+    h3('🔊 Sounds', '効果音：ドラッグ（映画で 鳴るよ）');
+    const SD = document.createElement('div'); SD.className = 'tiles t3'; P.appendChild(SD); SOUNDS.forEach(([id, e, n, ja]) => { const b = mk('tile st snd', '<span class="big">' + e + '</span><span>' + n + '</span>'); b.addEventListener('pointerenter', () => {}); dragSource(b, { kind: 'snd', id, src: '' }); b.addEventListener('click', () => playSnd(id)); SD.appendChild(b); });
+    h3('📷 My photo sticker', '自分の 写真（このタブレットだけ）');
+    const ph = mk('opt', '<b>📷</b><span>Add a photo<small class="ja jah">アップロードされないよ</small></span>'); ph.onclick = () => pickPhoto(data => { const id = addPic(data); sc.items.push({ t: 'photo', pid: id, x: 900, y: 520, s: 1, _pop: performance.now() }); sel = sc.items.length - 1; sfx.plop(); renderStudio(); placeTool(); }); P.appendChild(ph);
+    h3('🎨 Filter', 'フィルター');
+    const FL = document.createElement('div'); FL.className = 'tiles t3'; P.appendChild(FL); FILTERS.forEach(([id, e, n, ja]) => { const b = mk('opt', '<b>' + e + '</b><span>' + n + '<small class="ja jah">' + ja + '</small></span>'); b.setAttribute('aria-pressed', (sc.filter || 'none') === id); b.onclick = () => { sfx.sparkle(); sc.filter = id; renderPane(); renderStrip(); }; FL.appendChild(b); });
+    h3('🌦️ Weather', '天気・空');
+    const WE = document.createElement('div'); WE.className = 'tiles t3'; P.appendChild(WE); WEATHER.forEach(([id, e, n, ja]) => { const b = mk('opt', '<b>' + e + '</b><span>' + n + '<small class="ja jah">' + ja + '</small></span>'); b.setAttribute('aria-pressed', (sc.weather || 'auto') === id); b.onclick = () => { sfx.whoosh(); sc.weather = id; renderPane(); }; WE.appendChild(b); });
   } else if (tab === 'shot') {
     h3('Camera', 'カメラの 動き（▶で 見てみよう）');
     [['still', '🎥', 'Still', 'ゆっくり'], ['zoom', '🔍', 'Zoom in', 'ズームイン'], ['pan', '↔️', 'Pan', 'よこに 動く'], ['tilt', '↕️', 'Tilt down', '空から 下へ']].forEach(([id, e, n, ja]) => {
@@ -929,16 +1077,23 @@ function setBg(i, id, quiet) {
   // scenes 3 and 4 happen where they went (scene 2) — and keep following it until a student picks their own photo
   if (i === 1) for (const k of [2, 3]) { const s2 = movie.scenes[k]; if (!s2.bg || s2.bgAuto) { s2.bg = id; s2.bgAuto = true; if (s2.items.some(x => x.t === 'set') && s2.auto) { const kind = eatAt(id); if (k === 2) arrange(s2, kind); } if (dress != null) for (const it of s2.items) if (it.t === 'cast') it.o = dress; } }
 }
+function addOwnScene() {
+  if (movie.scenes.length >= 6) return; sfx.sparkle();
+  const last = movie.scenes[movie.scenes.length - 1], sc = { bg: movie.scenes[1].bg || last.bg, ev: '', feel: '', cam: 'zoom', act: 'wave', items: [], own: '' };
+  movie.scenes.push(sc); seatCast(sc); cur = movie.scenes.length - 1; sel = -1; tab = 'fun'; renderStudio(); speak(OWN_Q[0]);
+  setTimeout(() => { const ol = $('ownLine'); if (ol) ol.focus(); }, 200);
+}
 function renderStrip() {
   const S = $('strip'); S.innerHTML = '';
   movie.scenes.forEach((sc, i) => { const b = document.createElement('button'); b.className = 'frame'; b.setAttribute('aria-current', i === cur); b.setAttribute('aria-label', 'Scene ' + (i + 1));
     const c = document.createElement('canvas'); c.width = 256; c.height = 144; b.appendChild(c); const x = c.getContext('2d'); x.scale(0.2, 0.2); drawScene(x, movie, i, 0, {});
-    b.insertAdjacentHTML('beforeend', '<b>' + (i + 1) + '</b><em>' + (sceneDone(i) ? '✅' : '✏️') + '</em>');
-    b.onclick = () => { if (i === cur) return; sfx.pick(); stopVoice(); cur = i; sel = -1; tab = i === 0 ? 'memory' : i === 2 ? 'food' : i === 3 ? 'feel' : 'place'; renderStudio(); hideTool(); speak(['Scene one!', 'Scene two!', 'Scene three!', 'Scene four!'][i]).then(() => askScene()); };
+    b.insertAdjacentHTML('beforeend', '<b>' + (i + 1) + '</b><em>' + (sceneDone(i) ? '✅' : '✏️') + '</em>' + (i >= 4 ? '<span class="xs" role="button" aria-label="Remove this scene">✕</span>' : ''));
+    b.onclick = e => { if (i >= 4 && e.target.classList.contains('xs')) { movie.scenes.splice(i, 1); recs.splice(i, 1); cur = Math.min(cur, movie.scenes.length - 1); sfx.whoosh(); renderStudio(); return; } if (i === cur) return; sfx.pick(); stopVoice(); cur = i; sel = -1; tab = i === 0 ? 'memory' : i === 2 ? 'food' : i === 3 ? 'feel' : i >= 4 ? 'fun' : 'place'; renderStudio(); hideTool(); speak(['Scene one!', 'Scene two!', 'Scene three!', 'Scene four!', 'Scene five!', 'Scene six!'][i]).then(() => askScene()); };
     S.appendChild(b); });
-  const all = [0, 1, 2, 3].every(i => sceneDone(i));
-  const p = document.createElement('button'); p.className = 'big gold'; p.id = 'premBtn'; p.innerHTML = all ? '🍿 Premiere!' : '🍿 Premiere (' + [0, 1, 2, 3].filter(i => sceneDone(i)).length + '/4)'; if (!all) p.setAttribute('aria-disabled', 'true');
-  p.onclick = () => { if (!all) { const k = [0, 1, 2, 3].find(i => !sceneDone(i)); toast('Finish Scene ' + (k + 1) + ' first! ' + (cfg.ja === 'on' ? '（シーン' + (k + 1) + 'を 完成させよう）' : '')); return; } premiere(movie, false); };
+  if (movie.scenes.length < 6) { const a = document.createElement('button'); a.className = 'frame addScene'; a.setAttribute('aria-label', 'Add your own scene'); a.innerHTML = '➕<small>My own scene<br><span class="ja">自分の シーン</span></small>'; a.onclick = () => addOwnScene(); S.appendChild(a); }
+  const idx = movie.scenes.map((_, i) => i), all = idx.every(i => sceneDone(i));
+  const p = document.createElement('button'); p.className = 'big gold'; p.id = 'premBtn'; p.innerHTML = all ? '🍿 Premiere!' : '🍿 Premiere (' + idx.filter(i => sceneDone(i)).length + '/' + idx.length + ')'; if (!all) p.setAttribute('aria-disabled', 'true');
+  p.onclick = () => { if (!all) { const k = movie.scenes.findIndex((_, i) => !sceneDone(i)); toast('Finish Scene ' + (k + 1) + ' first! ' + (cfg.ja === 'on' ? '（シーン' + (k + 1) + 'を 完成させよう）' : '')); return; } premiere(movie, false); };
   S.appendChild(p);
 }
 /* fit the 16:9 stage in its box */
@@ -948,7 +1103,7 @@ function fitStage() {
   stage.style.width = Math.max(40, w) + 'px'; stage.style.height = Math.max(22, h) + 'px';
 }
 addEventListener('resize', () => { fitStage(); fitCin(); if (sel >= 0) placeTool(); });
-let fxPreview = null, prevUntil = 0, prevStart = 0, lastFrame = performance.now();
+let fxPreview = null, ambPreview = null, prevUntil = 0, prevStart = 0, lastFrame = performance.now();
 function previewMove(sec) { prevStart = performance.now(); prevUntil = prevStart + sec * 1000; }
 function drawStage() {
   const sc = movie.scenes[cur], now = performance.now();
@@ -957,7 +1112,8 @@ function drawStage() {
   drawScene(sx, movie, cur, (now - prevStart) / 1000, { play: moving || true, cam: moving ? p : null, sel: moving ? -1 : sel });
   /* the effect always belongs to THIS scene's feeling (15 Dec 2026: bubbles from the last movie kept floating) */
   const want = fxOf(sc); if (!want) fxPreview = null; else if (!fxPreview || fxPreview.kind !== want) fxPreview = particles(want);
-  if (fxPreview) { const dt = Math.min(0.05, (now - lastFrame) / 1000); fxPreview.step(dt); fxPreview.draw(sx); }
+  const aw = ambOf(sc); if (!aw) ambPreview = null; else if (!ambPreview || ambPreview.kind !== aw) ambPreview = particles(aw);
+  { const dt = Math.min(0.05, (now - lastFrame) / 1000); if (ambPreview) { ambPreview.step(dt); ambPreview.draw(sx); } if (fxPreview) { fxPreview.step(dt); fxPreview.draw(sx); } }
   sx.fillStyle = 'rgba(0,0,0,.42)'; sx.fillRect(0, 0, W, BAR * 0.7); sx.fillRect(0, H - BAR, W, BAR); // the film's black bars: what is here won't be in the movie
   lastFrame = now;
 }
@@ -1021,14 +1177,15 @@ function drop(what, pt) {
   if (what.kind === 'bg') { setBg(cur, what.id); const p = placeOf(what.id); renderStudio(); if (cur === 1 && p[1]) speak(lineOf(1)); else if (cur === 0 && !sc.ev) speak('Choose your memory.'); return; }
   if (what.kind === 'cast') { let it = sc.items.find(it => it.t === 'cast' && it.k === what.k); if (it) { if (pt) { it.x = clamp(pt.x, 40, W - 40); it.y = clamp(pt.y + 140, HORIZON + 20, FLOOR); } else { it.o = ((it.o ?? movie.cast[it.k].o) + 1) % 4; sfx.squish(); } } else { it = { t: 'cast', k: what.k, x: pt ? pt.x : 640, y: pt ? clamp(pt.y + 140, HORIZON + 20, FLOOR) : 610, o: movie.cast[what.k].o, p: 'stand' }; sc.items.push(it); } it._pop = performance.now(); sfx.plop(); renderStudio(); return; }
   if (what.kind === 'set') { sc.items = sc.items.filter(x => x.t !== 'set' || x.id !== what.id); const f = { t: 'set', id: what.id, uid: newUid(), x: pt ? clamp(pt.x, 200, W - 200) : 640, y: pt ? clamp(pt.y + 120, HORIZON + 90, FLOOR) : 622, s: 1, _pop: performance.now() }; sc.items.unshift(f); sfx.plop(); renderStudio(); return; }
-  if (sc.items.filter(it => it.t !== 'cast' && it.t !== 'set').length >= 10) { toast('That’s a lot of things! Take some away first. 🗑'); return; }
+  if ((what.kind === 'emo' || what.kind === 'snd') && sc.items.filter(x => OVER.has(x.t)).length >= 8) { toast('That’s a lot! Take some away first. 🗑'); return; }
+  if (!OVER.has(what.kind) && sc.items.filter(it => it.t !== 'cast' && it.t !== 'set' && !OVER.has(it.t)).length >= 10) { toast('That’s a lot of things! Take some away first. 🗑'); return; }
   const it = { t: what.kind, id: what.id, x: pt ? clamp(pt.x, 40, W - 40) : 380 + Math.random() * 520, y: pt ? clamp(pt.y + 30, HORIZON + 10, FLOOR) : 560 + Math.random() * 60, s: 1, _pop: performance.now() };
   sc.items.push(it);
   if (what.kind === 'food') {
     if (!sc.items.some(x => x.t === 'set')) { arrange(sc, eatAt(sc.bg)); } // food always gets somewhere real to sit
     else if (!pt || !snapOn(sc, it)) { const f = sc.items.find(x => x.t === 'set'); const n = sc.items.filter(x => x.on === f.uid).length; it.on = f.uid; it.u = clamp(0.2 + (n % 4) * 0.2, 0.1, 0.9); it.v = f.id === 'blanket' ? 0.74 + (n % 2) * 0.12 : 0.62 + (n % 2) * 0.18; }
     it._pop = performance.now(); sfx.plop(); setTimeout(() => sfx.pick(), 120);
-  } else { if (pt) snapOn(sc, it); sfx.plop(); }
+  } else if (what.kind === 'snd') { playSnd(what.id); } else if (what.kind === 'emo') { sfx.plop(); } else { if (pt) snapOn(sc, it); sfx.plop(); }
   sel = sc.items.indexOf(it); renderStudio(); placeTool();
   if (what.kind === 'food' && cur === 2) speak(lineOf(2));
 }
@@ -1040,7 +1197,7 @@ stage.addEventListener('pointerdown', e => {
   sel = n; const it = movie.scenes[cur].items[n]; dragIt = { it, dx: it.x - pt.x, dy: it.y - pt.y, moved: false }; stage.setPointerCapture(e.pointerId); hideTool(); sfx.pick();
   if (tab === 'cast' && it.t === 'cast') renderPane();
 });
-stage.addEventListener('pointermove', e => { if (!dragIt) return; const pt = toStage(e), it = dragIt.it; dragIt.moved = true; if (it.on) { it.on = 0; } it.x = clamp(pt.x + dragIt.dx, 30, W - 30); it.y = clamp(pt.y + dragIt.dy, it.t === 'set' ? HORIZON + 90 : HORIZON - 60, FLOOR); });
+stage.addEventListener('pointermove', e => { if (!dragIt) return; const pt = toStage(e), it = dragIt.it; dragIt.moved = true; if (it.on) { it.on = 0; } it.x = clamp(pt.x + dragIt.dx, 30, W - 30); it.y = clamp(pt.y + dragIt.dy, it.t === 'set' ? HORIZON + 90 : OVER.has(it.t) ? 120 : HORIZON - 60, FLOOR); });
 stage.addEventListener('pointerup', () => { if (!dragIt) return; const it = dragIt.it, sc = movie.scenes[cur];
   if (dragIt.moved) { if (it.t === 'food' || it.t === 'prop') { if (snapOn(sc, it)) sfx.plop(); else { it.y = clamp(it.y, HORIZON + 10, FLOOR); sfx.squish(); } } else if (it.t === 'cast' && it.p === 'sit') { const f = sc.items.find(x => x.t === 'set' && x.id !== 'blanket'); if (f && Math.abs(it.y - f.y) < 140 && Math.abs(it.x - f.x) < itemBox(f).w * 0.6) { it.y = f.y - 14 * itemBox(f).s; it._pop = performance.now(); } sfx.squish(); } else sfx.squish(); }
   dragIt = null; placeTool(); renderStrip(); });
@@ -1051,6 +1208,8 @@ function placeTool() {
   const btn = (e, lbl, fn) => { const x = document.createElement('button'); x.textContent = e; x.setAttribute('aria-label', lbl); x.title = lbl; x.onclick = ev => { ev.stopPropagation(); fn(); renderStrip(); placeTool(); }; T.appendChild(x); };
   if (it.t !== 'set') btn('↔️', 'Flip', () => { it.flip = !it.flip; sfx.squish(); });
   if (it.t === 'cast') { btn('👕', 'Change clothes', () => { it.o = ((it.o ?? movie.cast[it.k].o) + 1) % 4; sfx.squish(); }); btn(poseOf(it.p)[3], 'Change pose', () => { const i = POSES.findIndex(p => p[0] === (it.p || 'stand')); setPose(sc, it, POSES[(i + 1) % POSES.length][0]); if (tab === 'cast') renderPane(); }); }
+  if (it.t === 'say') btn('✏️', 'Change the words', () => { const v = prompt('Speech bubble:', it.text); if (v != null && v.trim()) { it.text = v.trim().slice(0, 60); speak(it.text); } });
+  if (it.t === 'snd') btn('▶️', 'Hear it', () => playSnd(it.id));
   btn('➕', 'Bigger', () => { it.s = clamp((it.s || 1) * 1.15, 0.5, 2); sfx.pick(); });
   btn('➖', 'Smaller', () => { it.s = clamp((it.s || 1) / 1.15, 0.5, 2); sfx.pick(); });
   btn('🗑️', 'Take away', () => { if (it.t === 'set') for (const o of sc.items) if (o.on === it.uid) { o.on = 0; o.y = clamp(it.y + 14, HORIZON + 10, FLOOR); } sc.items.splice(sel, 1); sel = -1; sfx.whoosh(); renderStudio(); });
@@ -1093,22 +1252,23 @@ let film = null;
 /* the clips each scene says: the student's own recording if it matches the line, else Kokoro */
 async function sceneVoices(m, rr) {
   const out = [];
-  for (let i = 0; i < 4; i++) { const line = lineOf(i, m), r = rr && rr[i];
+  for (let i = 0; i < m.scenes.length; i++) { const line = lineOf(i, m), r = rr && rr[i];
     if (r && r.buf && r.line === line) out.push({ buf: r.buf, start: 0, dur: r.buf.duration, mine: true });
     else out.push(cfg.voice === 'on' ? await clipOf(line) : null); }
   return out;
 }
 async function premiere(m, sample, record, theater, opt = {}) {
-  ['fold', 'clap', 'thumb'].forEach(p => img('art/alt/alt_' + p + '.webp')); img(FRONT.classroom.src); img(FRONT.classclap.src);
+  ['fold', 'clap', 'thumb'].forEach(p => img('art/alt/alt_' + p + '.webp')); img('art/bg/carpet.webp'); img(FRONT.classroom.src); img(FRONT.classclap.src);
   audio(); stopVoice(); show('cinema'); fitCin(); sfx.projector(true); $('mystery').classList.add('hide');
-  const voices = opt.live ? [null, null, null, null] : await sceneVoices(m, sample || opt.festival ? null : recs);
+  usePics(m); const voices = opt.live ? m.scenes.map(() => null) : await sceneVoices(m, sample || opt.festival ? null : recs);
   const LEN = cfg.len === 'long' ? 1.6 : cfg.len === 'short' ? 0.6 : 1.1;
-  const seg = [{ k: 'leader', d: 3.2 }, { k: 'title', d: 3.6 }];
-  for (let i = 0; i < 4; i++) { const v = voices[i]; seg.push({ k: 'scene', i, d: Math.max(4.4, (v ? v.dur : 2.6) + 2.4) + LEN + (opt.live ? 1.6 : 0), v }); }
+  const seg = [{ k: 'leader', d: 3.2 }]; if (cfg.carpet !== 'off') seg.push({ k: 'carpet', d: 5.2 }); // 🎞️ red-carpet arrival (15 Dec 2026)
+  seg.push({ k: 'title', d: 3.6 });
+  for (let i = 0; i < m.scenes.length; i++) { const v = voices[i]; seg.push({ k: 'scene', i, d: Math.max(4.4, (v ? v.dur : 2.6) + 2.4) + LEN + (opt.live ? 1.6 : 0), v }); }
   if (cfg.alt !== 'off') seg.push({ k: 'alt', d: 4.6 }); // 👏 the ALT in the classroom corner reacts (15 Dec 2026)
   seg.push({ k: 'end', d: 3 }, { k: 'credits', d: 7.5 });
   let T = 0; for (const s of seg) { s.t0 = T; T += s.d; }
-  film = { m, seg, T, t: 0, start: 0, fired: new Set(), fx: m.scenes.map(sc => fxOf(sc) ? particles(fxOf(sc)) : null), done: false, sample, theater, rec: null, opt, shown: new Set() };
+  film = { m, seg, T, t: 0, start: 0, fired: new Set(), fx: m.scenes.map(sc => fxOf(sc) ? particles(fxOf(sc)) : null), amb: m.scenes.map(sc => ambOf(sc) ? particles(ambOf(sc)) : null), done: false, sample, theater, rec: null, opt, shown: new Set() };
   let rec = null;
   if (record) rec = startRecording();
   film.rec = rec;
@@ -1134,6 +1294,25 @@ function filmFrame(now) {
       cc.fillStyle = '#2a1d14'; cc.font = '700 260px Fredoka, sans-serif'; cc.textAlign = 'center'; cc.textBaseline = 'middle'; cc.fillText(n, W / 2, H / 2 + 14); }
     else { cc.fillStyle = '#000'; cc.fillRect(0, 0, W, H); }
     filmLook(cc, t, false);
+  } else if (s.k === 'carpet') {
+    // the cast walk up the red carpet towards us; photographers flash on both sides; the film's name is on the marquee
+    once('carpet', () => { sfx.cheer && sfx.cheer(); sfx.handclaps(10); speak('Welcome to the premiere!'); });
+    const b = img('art/bg/carpet.webp'); const z = 1 + 0.06 * (lt / s.d);
+    cc.save(); cc.translate(W / 2, H * 0.4); cc.scale(z, z); cc.translate(-W / 2, -H * 0.4); if (b.ok) cc.drawImage(b.im, 0, 0, W, H); else { cc.fillStyle = '#200'; cc.fillRect(0, 0, W, H); }
+    cc.save(); cc.beginPath(); cc.rect(452, 160, 378, 62); cc.clip(); cc.fillStyle = '#2a1408'; cc.textAlign = 'center'; cc.textBaseline = 'middle';
+    cc.font = '800 34px Fredoka, sans-serif'; cc.fillText('MY BEST MEMORY', 641, 181); cc.font = '700 19px Fredoka, sans-serif'; cc.fillText('a film by ' + String(m.director || 'our class').toUpperCase(), 641, 207); cc.restore();
+    cc.fillStyle = '#c01f1f'; cc.font = '800 26px Fredoka, sans-serif'; cc.textAlign = 'center'; cc.fillText('★', 397, 200); cc.fillText('★', 885, 200);
+    const n = m.cast.length, p = ease(clamp(lt / (s.d - 0.6), 0, 1));
+    m.cast.forEach((c, k) => { const y = 430 + 205 * p, sc0 = persp(y) * 0.92, o = img(castSrc(c.c, c.h, c.o, k === 0 && lt > s.d - 1.4 ? 'cheer' : 'stand')); if (!o.ok) return;
+      const h = KID * sc0, w = h * o.im.width / o.im.height, x = W / 2 + (k - (n - 1) / 2) * 150 * sc0, bob = Math.abs(Math.sin(lt * 7 + k)) * 6 * sc0;
+      cc.save(); cc.globalAlpha = 0.35; cc.fillStyle = '#000'; cc.beginPath(); cc.ellipse(x, y, w * 0.4, 10 * sc0, 0, 0, 7); cc.fill(); cc.restore(); cc.drawImage(o.im, x - w / 2, y - h - bob, w, h); });
+    cc.restore();
+    // camera flashes
+    if (!f.flash) f.flash = []; if (Math.random() < 0.35) f.flash.push({ x: Math.random() < 0.5 ? 40 + Math.random() * 330 : W - 40 - Math.random() * 330, y: 250 + Math.random() * 220, t: lt });
+    cc.save(); cc.globalCompositeOperation = 'lighter'; f.flash = f.flash.filter(q => lt - q.t < 0.25 && lt >= q.t); for (const q of f.flash) { const a = 1 - (lt - q.t) / 0.25, g = cc.createRadialGradient(q.x, q.y, 0, q.x, q.y, 90); g.addColorStop(0, 'rgba(255,255,255,' + a + ')'); g.addColorStop(1, 'rgba(255,255,255,0)'); cc.fillStyle = g; cc.fillRect(q.x - 90, q.y - 90, 180, 180); } cc.restore();
+    if (Math.random() < 0.02) { cc.fillStyle = 'rgba(255,255,255,.18)'; cc.fillRect(0, 0, W, H); }
+    const fin = clamp(lt / 0.5, 0, 1), fout = clamp((s.d - lt) / 0.5, 0, 1); cc.fillStyle = 'rgba(0,0,0,' + (1 - Math.min(fin, fout)) + ')'; cc.fillRect(0, 0, W, H);
+    filmLook(cc, t); subtitle(cc, 'Welcome to the premiere!', clamp((lt - 0.6) / 1.2, 0, 1));
   } else if (s.k === 'title') {
     once('clap', () => { sfx.clap(); });
     cc.save(); cc.filter = 'blur(6px) brightness(.55)'; drawScene(cc, m, 0, lt, { play: true, cam: lt / s.d * .4 }); cc.restore();
@@ -1149,9 +1328,11 @@ function filmFrame(now) {
     once('sc' + i, () => { sfx.whoosh(); placeSound(sc.bg, s.d); });
     const VT = 1.1, vd = s.v ? s.v.dur : 2.6;
     if (lt > VT && f.opt.mystery && !f.shown.has(i)) { if (f.hold == null) { f.hold = t; askMystery(i); } }
-    else if (lt > VT) once('v' + i, () => { if (s.v) { duck(true); playBuf(s.v.buf, s.v.start, s.v.dur); } });
+    else if (lt > VT) once('v' + i, () => { if (s.v) { duck(true); playBuf(s.v.buf, s.v.start, s.v.dur); } else if (i >= 4 && !f.opt.live) speak(lineOf(i, m)); });
+    if (lt > 1.0) once('snd' + i, () => sc.items.filter(x => x.t === 'snd').forEach((x, k) => setTimeout(() => playSnd(x.id), k * 700))); // 🔊 sound stickers
     const talking = lt > VT && lt < VT + vd && f.hold == null, close = talking && sc.close !== false && !!sc.items.some(x => x.t === 'cast');
-    drawScene(cc, m, i, lt, { play: true, cam: close ? (lt - VT) / vd : p, hop: lt, close, talk: talking ? voiceLevel() : 0, spk: spkOf(m, i) });
+    drawScene(cc, m, i, lt, { play: true, cam: close ? (lt - VT) / vd : p, hop: lt, close, talk: talking ? voiceLevel() : 0, spk: spkOf(m, i), film: true });
+    const am = f.amb[i]; if (am) { am.step(dt); am.draw(cc); }
     const fx = f.fx[i]; if (fx && lt > 0.6) { fx.step(dt); fx.draw(cc); }
     // a soft fade between scenes
     const fin = clamp(lt / 0.45, 0, 1), fout = clamp((s.d - lt) / 0.45, 0, 1); cc.fillStyle = 'rgba(0,0,0,' + (1 - Math.min(fin, fout)) + ')'; cc.fillRect(0, 0, W, H);
@@ -1224,10 +1405,11 @@ function retellLines(m) {
 function fitStills() {
   const S = $('stills'); if (!S || $('fest').classList.contains('hide')) return;
   S.style.gridTemplateColumns = ''; const w = S.clientWidth, h = S.clientHeight, cap = 56, gap = 10;
-  const one = Math.min((w - 3 * gap) / 4, (h - cap) * 16 / 9), two = Math.min((w - gap) / 2, ((h - gap) / 2 - cap) * 16 / 9);
+  const N = S.children.length || 4, fit = c => { const r = Math.ceil(N / c); return Math.min((w - (c - 1) * gap) / c, ((h - (r - 1) * gap) / r - cap) * 16 / 9); };
+  const one = fit(Math.min(N, 4)), two = Math.max(fit(2), N > 4 ? fit(3) : 0);
   const narrow = innerWidth < 760 && innerHeight > innerWidth; // a phone held upright: 2 × 2 by width
-  const cols = narrow || two > one * 0.9 ? 2 : 4; if (narrow) { S.style.gridTemplateColumns = 'repeat(2,minmax(0,1fr))'; return; }
-  const size = Math.max(120, Math.floor(cols === 2 ? two : one));
+  const cols = narrow ? 2 : two > one * 0.9 ? (N > 4 && fit(3) >= fit(2) ? 3 : 2) : Math.min(N, 4); if (narrow) { S.style.gridTemplateColumns = 'repeat(2,minmax(0,1fr))'; return; }
+  const size = Math.max(120, Math.floor(fit(cols)));
   S.style.gridTemplateColumns = 'repeat(' + cols + ',' + size + 'px)'; S.style.justifyContent = 'center';
 }
 addEventListener('resize', () => fitStills());
@@ -1237,7 +1419,7 @@ function openFest() {
     b.onclick = async () => { b.classList.add('won'); sfx.tada(); const T = $('trophy'); T.innerHTML = '<img alt="" src="' + stickSrc('trophy') + '"><div>' + a[0] + ' ' + a[1] + '<br>' + esc(film.m.director || 'Me') + '!</div>'; T.classList.remove('hide'); fireConfetti(); await speak('And the award goes to…'); setTimeout(() => T.classList.add('hide'), 2600); };
     A.appendChild(b); });
   $('retell').innerHTML = retellLines(film.m).map(l => '<p>' + l + '</p>').join('');
-  const St = $('stills'); St.innerHTML = ''; [0, 1, 2, 3].forEach(i => { const f = document.createElement('figure'), c = document.createElement('canvas'); c.width = 384; c.height = 216; const x = c.getContext('2d'); x.scale(0.3, 0.3); drawScene(x, film.m, i, 0, {}); f.appendChild(c); f.insertAdjacentHTML('beforeend', '<figcaption>' + (i + 1) + '. ' + esc(lineOf(i, film.m)) + '</figcaption>'); St.appendChild(f); });
+  const St = $('stills'); St.innerHTML = ''; film.m.scenes.forEach((_, i) => { const f = document.createElement('figure'), c = document.createElement('canvas'); c.width = 384; c.height = 216; const x = c.getContext('2d'); x.scale(0.3, 0.3); drawScene(x, film.m, i, 0, {}); f.appendChild(c); f.insertAdjacentHTML('beforeend', '<figcaption>' + (i + 1) + '. ' + esc(lineOf(i, film.m)) + '</figcaption>'); St.appendChild(f); });
   $('fSave').classList.toggle('hide', !!(film.sample || film.theater));
   speak('Retell the movie!');
 }
@@ -1287,7 +1469,7 @@ $('btnSet').onclick = $('stSet').onclick = () => { renderSet(); $('set').classLi
 $('setOk').onclick = () => { $('set').classList.add('hide'); if (!$('studio').classList.contains('hide')) renderStudio(); };
 function renderSet() {
   const opt = (box, key, list) => { const B = $(box); B.innerHTML = ''; list.forEach(([v, lbl]) => { const b = document.createElement('button'); b.className = 'o'; b.textContent = lbl; b.setAttribute('aria-pressed', cfg[key] === v); b.onclick = () => { cfg[key] = v; store.set(key, v); if (key === 'ja') document.body.classList.toggle('jaon', v === 'on'); if (key === 'music' && v !== 'on') music(false); renderSet(); }; B.appendChild(b); }); };
-  opt('oVoice', 'voice', [['on', '🔊 On'], ['off', '🔇 Off']]); opt('oMic', 'mic', [['on', '🎙️ Yes'], ['off', 'No (model voice only)']]); opt('oMusic', 'music', [['on', '🎵 On'], ['off', 'Off']]); opt('oAlt', 'alt', [['on', '👏 Yes'], ['off', 'No']]); opt('oJa', 'ja', [['on', '日本語 On'], ['off', 'Off']]); opt('oLen', 'len', [['short', 'Short'], ['normal', 'Normal'], ['long', 'Long']]);
+  opt('oVoice', 'voice', [['on', '🔊 On'], ['off', '🔇 Off']]); opt('oMic', 'mic', [['on', '🎙️ Yes'], ['off', 'No (model voice only)']]); opt('oMusic', 'music', [['on', '🎵 On'], ['off', 'Off']]); opt('oAlt', 'alt', [['on', '👏 Yes'], ['off', 'No']]); opt('oCarpet', 'carpet', [['on', '🎞️ Yes'], ['off', 'No']]); opt('oJa', 'ja', [['on', '日本語 On'], ['off', 'Off']]); opt('oLen', 'len', [['short', 'Short'], ['normal', 'Normal'], ['long', 'Long']]);
 }
 
 /* ---------- 🎒 load everything first (pictures + Kokoro clips), then open the doors ---------- */
@@ -1305,16 +1487,18 @@ const IDS = [...FOODS.map(f => f[0]), ...PROPS.map(p => p[0]), 'table', 'stall',
 const CAMS = ['still', 'zoom', 'pan', 'tilt'], ACTS = ['wave', 'jump', 'dance', 'stand'];
 function packMovie(m) {
   const P = PLACES.map(p => p[0]), E = EVENTS.map(e => e[0]), F = FEELS.map(f => f[0]), K = CAST.map(c => c[0]), R = Math.round;
-  return 'MD1' + encodeURIComponent(JSON.stringify([m.director || '', m.cast.map(c => [K.indexOf(c.c), c.h, c.o, c.name]), m.scenes.map(sc => [P.indexOf(sc.bg), E.indexOf(sc.ev), F.indexOf(sc.feel), CAMS.indexOf(sc.cam), ACTS.indexOf(sc.act),
-    sc.items.map(it => it.t === 'cast' ? [0, it.k, R(it.x), R(it.y), it.o ?? -1, POSES.findIndex(p => p[0] === (it.p || 'stand')), it.flip ? 1 : 0]
-      : [it.t === 'food' ? 1 : it.t === 'prop' ? 2 : 3, IDS.indexOf(it.id), R(it.x), R(it.y), R((it.s || 1) * 100), it.flip ? 1 : 0, it.uid || 0, it.on || 0, R((it.u || 0) * 100), R((it.v || 0) * 100)])])])).replace(/%2C/g, ',').replace(/%5B/g, '[').replace(/%5D/g, ']');
+  const FI = FILTERS.map(x => x[0]), WI = WEATHER.map(x => x[0]), SN = SOUNDS.map(x => x[0]);
+  return 'MD1' + encodeURIComponent(JSON.stringify([m.director || '', m.cast.map(c => [K.indexOf(c.c), c.h, c.o, c.name]), m.scenes.map(sc => [isMine(sc.bg) ? -2 : P.indexOf(sc.bg), E.indexOf(sc.ev), F.indexOf(sc.feel), CAMS.indexOf(sc.cam), ACTS.indexOf(sc.act),
+    sc.items.filter(it => it.t !== 'photo').map(it => it.t === 'cast' ? [0, it.k, R(it.x), R(it.y), it.o ?? -1, POSES.findIndex(p => p[0] === (it.p || 'stand')), it.flip ? 1 : 0]
+      : it.t === 'say' ? [4, String(it.text).slice(0, 60), R(it.x), R(it.y), R((it.s || 1) * 100), it.flip ? 1 : 0] : it.t === 'emo' ? [5, it.id, R(it.x), R(it.y), R((it.s || 1) * 100)] : it.t === 'snd' ? [6, SN.indexOf(it.id), R(it.x), R(it.y)]
+      : [it.t === 'food' ? 1 : it.t === 'prop' ? 2 : 3, IDS.indexOf(it.id), R(it.x), R(it.y), R((it.s || 1) * 100), it.flip ? 1 : 0, it.uid || 0, it.on || 0, R((it.u || 0) * 100), R((it.v || 0) * 100)]), (sc.own || '').slice(0, 70), FI.indexOf(sc.filter || 'none'), WI.indexOf(sc.weather || 'auto'), isMine(sc.bg) ? (PICNAME[sc.bg] || '') : ''])])).replace(/%2C/g, ',').replace(/%5B/g, '[').replace(/%5D/g, ']');
 }
 function unpackMovie(str) {
   if (!str || str.slice(0, 3) !== 'MD1') return null;
   try { const [d, c, sc] = JSON.parse(decodeURIComponent(str.slice(3))); const P = PLACES.map(p => p[0]), E = EVENTS.map(e => e[0]), F = FEELS.map(f => f[0]), K = CAST.map(c => c[0]);
     return { director: String(d).slice(0, 20), cast: c.slice(0, 3).map(([k, h, o, n]) => ({ c: K[k] || 'haruto', h: h ? 1 : 0, o: clamp(o | 0, 0, 3), name: String(n).slice(0, 14) })),
-      scenes: sc.slice(0, 4).map(([b, e, f, cam, act, items]) => ({ bg: P[b] || '', ev: E[e] || '', feel: F[f] || '', cam: CAMS[cam] || 'still', act: ACTS[act] || 'wave',
-        items: items.map(a => a[0] === 0 ? { t: 'cast', k: a[1], x: a[2], y: a[3], o: a[4] < 0 ? undefined : a[4], p: (POSES[a[5]] || POSES[0])[0], flip: !!a[6] }
+      scenes: sc.slice(0, 6).map(([b, e, f, cam, act, items, own, fi, wi, pname]) => ({ bg: b === -2 ? lostId(pname) : P[b] || '', ev: E[e] || '', feel: F[f] || '', cam: CAMS[cam] || 'still', act: ACTS[act] || 'wave', own: String(own || '').slice(0, 70), filter: (FILTERS[fi] || FILTERS[0])[0], weather: (WEATHER[wi] || WEATHER[0])[0], pname: String(pname || '').slice(0, 40),
+        items: items.map(a => a[0] === 4 ? { t: 'say', text: String(a[1]).slice(0, 60), x: a[2], y: a[3], s: a[4] / 100, flip: !!a[5] } : a[0] === 5 ? { t: 'emo', id: EMOJIS.includes(a[1]) ? a[1] : '⭐', x: a[2], y: a[3], s: a[4] / 100 } : a[0] === 6 ? { t: 'snd', id: (SOUNDS[a[1]] || SOUNDS[0])[0], x: a[2], y: a[3], s: 1 } : a[0] === 0 ? { t: 'cast', k: a[1], x: a[2], y: a[3], o: a[4] < 0 ? undefined : a[4], p: (POSES[a[5]] || POSES[0])[0], flip: !!a[6] }
           : { t: ['', 'food', 'prop', 'set'][a[0]], id: IDS[a[1]], x: a[2], y: a[3], s: a[4] / 100, flip: !!a[5], uid: a[6] || undefined, on: a[7] || 0, u: a[8] / 100, v: a[9] / 100 }).filter(it => it.t !== 'set' || SETS[it.id]) })) };
   } catch (e) { return null; }
 }
@@ -1380,6 +1564,50 @@ $('qaHear').onclick = () => speak(qa.list[qa.i % qa.list.length][0]);
 $('qaShow').onclick = () => { const a = qa.list[qa.i % qa.list.length][2]; if (!a) return; $('qaModel').textContent = '💬 ' + a; $('qaModel').classList.remove('hide'); speak(a); };
 $('qaNext').onclick = () => { qa.n++; qa.i++; sfx.coin ? sfx.coin() : sfx.sparkle(); qaShowQ(); };
 $('qaDone').onclick = () => { clearInterval(qa.tm); $('qam').classList.add('hide'); if (qa.n) { fireConfetti(); speak('Great answer!'); toast('🙋 ' + qa.n + ' questions answered! すごい！'); } };
+/* 🗳️ live class vote (15 Dec 2026, Renjith): the class judges the films, nobody rates their own. Supabase functions
+   md_open / md_join / md_vote / md_results; only a room number, team names and 1–3 stars are sent */
+const SB = 'https://evtzpttsqccfazdgwyhu.supabase.co', SBK = 'sb_publishable_gvAXLZKs4fppTb4rQEEZfg_ymCU2xWD';
+const CRIT = [['🗣️', 'Clear voice', 'はっきりした 声'], ['👄', 'Pronunciation', '発音'], ['🙌', 'Gestures', 'ジェスチャー'], ['🎨', 'Creative film', 'アイデア'], ['🤝', 'Teamwork / effort', '協力・がんばり']];
+async function rpc(fn, args) { const r = await fetch(SB + '/rest/v1/rpc/' + fn, { method: 'POST', headers: { apikey: SBK, 'Content-Type': 'application/json' }, body: JSON.stringify(args || {}) }); const t = await r.text(); if (!r.ok) { let m = t; try { m = JSON.parse(t).message || t; } catch (e) { /* plain */ } throw new Error(m); } return t ? JSON.parse(t) : null; }
+const voterId = () => { let v = store.get('voter', ''); if (!v) { v = 'tab' + Math.random().toString(36).slice(2, 12); store.set('voter', v); } return v; };
+let VOTE = { room: '', film: 0, team: '', poll: 0, given: {} };
+function voteErr(e) { toast(/fetch|network|Failed/i.test(String(e && e.message)) ? '📶 The class vote needs the internet. インターネットに つないでね。' : /no such room/.test(e.message) ? '🔢 That number is not open. Check the TV. 番号を たしかめてね。' : '⚠️ ' + e.message); }
+function openVote(prefill) { show('vote'); clearInterval(VOTE.poll); $('vChoose').classList.remove('hide'); $('vBoard').classList.add('hide'); $('vTablet').classList.add('hide'); if (prefill) $('vCode').value = prefill; }
+async function voteTV() {
+  try { VOTE.room = await rpc('md_open'); } catch (e) { voteErr(e); return; }
+  sfx.tada(); $('vRoom').textContent = VOTE.room; $('vChoose').classList.add('hide'); $('vBoard').classList.remove('hide'); speak('Open the class vote on your tablet.');
+  const draw = async () => { let R = []; try { R = await rpc('md_results', { p_room: VOTE.room }); } catch (e) { return; }
+    $('vTeams').innerHTML = R.length ? R.map(t => '<div class="vteam" data-id="' + t.id + '"><h4>🎬 ' + esc(t.team) + '</h4><span class="n">' + t.votes + ' ' + (t.votes === 1 ? 'vote' : 'votes') + '</span>' + CRIT.map((c, k) => { const a = t.avg ? +t.avg[k] : 0; return '<div class="vcrit"><span>' + c[0] + ' ' + c[1] + '</span><i><b style="width:' + (a ? (a / 3 * 100) : 0) + '%"></b></i><span>' + (a ? a.toFixed(1) : '–') + '</span></div>'; }).join('') + '<div class="medal"></div></div>').join('') : '<p class="vnote" style="color:#fff">Waiting for teams… <span class="ja">チームを 待っています</span></p>';
+    VOTE.last = R; };
+  draw(); VOTE.poll = setInterval(draw, 3000);
+}
+$('vWin').onclick = () => { const R = VOTE.last || []; if (!R.some(t => t.votes)) { toast('No votes yet! まだ 投票が ないよ'); return; } fireConfetti(); sfx.fanfare ? sfx.fanfare() : sfx.tada(); speak('And the winner is…');
+  document.querySelectorAll('.vteam').forEach(el => { el.classList.remove('win'); el.querySelector('.medal').textContent = ''; });
+  CRIT.forEach((c, k) => { let best = null; for (const t of R) if (t.votes && t.avg && (!best || +t.avg[k] > +best.avg[k])) best = t; if (!best) return; const el = document.querySelector('.vteam[data-id="' + best.id + '"]'); if (el) { el.classList.add('win'); el.querySelector('.medal').textContent += '🏆 Best ' + c[1].toLowerCase().replace(' / effort', '') + '  '; } }); };
+async function voteJoin(code, team) {
+  VOTE.room = code; VOTE.team = team || ''; VOTE.film = 0;
+  if (team) { try { VOTE.film = await rpc('md_join', { p_room: code, p_team: team }); } catch (e) { voteErr(e); return; } }
+  else { try { await rpc('md_results', { p_room: code }); } catch (e) { voteErr(e); return; } }
+  sfx.tada(); $('vChoose').classList.add('hide'); $('vTablet').classList.remove('hide');
+  $('vMe').innerHTML = team ? '🎬 ' + esc(team) + ' <span class="ja">（あなたの チーム）</span>' : '🗳️ Room ' + esc(code);
+  const draw = async () => { let R = []; try { R = await rpc('md_results', { p_room: code }); } catch (e) { return; }
+    const L = $('vList'), open = new Set([...L.querySelectorAll('.vrow')].map(x => x.dataset.id));
+    for (const t of R) { if (open.has(String(t.id))) continue; const mine = t.id === VOTE.film, row = document.createElement('div'); row.className = 'vrow' + (mine ? ' mine' : ''); row.dataset.id = t.id;
+      row.innerHTML = '<h4>🎬 ' + esc(t.team) + (mine ? ' <small>— that’s you! 自分たちは えらべないよ</small>' : '') + '</h4>' + (mine ? '' : '<div class="vstars">' + CRIT.map((c, k) => '<span>' + c[0] + ' ' + c[1] + '<small class="ja jah"> ' + c[2] + '</small></span><span class="st" data-k="' + k + '">' + [1, 2, 3].map(n => '<button aria-label="' + n + ' star' + (n > 1 ? 's' : '') + '" data-n="' + n + '">⭐</button>').join('') + '</span>').join('') + '</div><button class="big gold">Send stars ➜</button>');
+      if (!mine) { const sc0 = VOTE.given[t.id] || [0, 0, 0, 0, 0];
+        const paint = () => row.querySelectorAll('.st').forEach(st => st.querySelectorAll('button').forEach(b => b.classList.toggle('on', +b.dataset.n <= sc0[+st.dataset.k])));
+        row.querySelectorAll('.st button').forEach(b => b.onclick = () => { sc0[+b.parentElement.dataset.k] = +b.dataset.n; sfx.pick(); paint(); });
+        row.querySelector('.big').onclick = async () => { if (sc0.some(x => !x)) { toast('Give stars for all five! 5つ ぜんぶ 星を つけてね ⭐'); return; } try { await rpc('md_vote', { p_room: code, p_film: t.id, p_voter: voterId(), p_scores: sc0 }); VOTE.given[t.id] = sc0; sfx.sparkle(); row.querySelector('.big').textContent = '✅ Sent! (tap to change)'; } catch (e) { voteErr(e); } };
+        paint(); }
+      L.appendChild(row); } };
+  $('vList').innerHTML = ''; draw(); clearInterval(VOTE.poll); VOTE.poll = setInterval(draw, 4000);
+}
+$('btnVote').onclick = () => { audio(); sfx.pick(); openVote(); };
+$('vTV').onclick = () => voteTV();
+$('vGo').onclick = () => { const c = $('vCode').value.replace(/\D/g, ''); if (c.length !== 4) { toast('Type the 4-digit number from the TV. 4けたの 番号'); return; } voteJoin(c, VOTE.joinTeam || ''); };
+$('voteBack').onclick = () => { clearInterval(VOTE.poll); VOTE.joinTeam = ''; show(film && film.m ? 'fest' : 'lobby'); };
+$('fVote').onclick = () => { audio(); sfx.pick(); VOTE.joinTeam = (film && film.m && (film.m.director || film.m.cast.map(c => c.name).join(' & '))) || 'Our team'; openVote(); $('vTV').classList.add('hide'); setTimeout(() => $('vCode').focus(), 100); };
+$('btnVote').addEventListener('click', () => { VOTE.joinTeam = ''; $('vTV').classList.remove('hide'); });
 $('fPoster').onclick = () => { audio(); sfx.sparkle(); const url = makePoster(film.m).toDataURL('image/png'); $('posterImg').src = url; $('printImg').src = url; $('posterDl').href = url; $('posterDl').download = 'movie-poster-' + (film.m.director || 'class').replace(/[^A-Za-z0-9]+/g, '-') + '.png'; $('posterm').classList.remove('hide'); };
 $('posterOk').onclick = () => $('posterm').classList.add('hide');
 $('posterPrint').onclick = () => { document.body.classList.add('printing'); setTimeout(() => { window.print(); setTimeout(() => document.body.classList.remove('printing'), 500); }, 100); };

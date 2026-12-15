@@ -60,7 +60,7 @@
     'The End.', 'And the award goes to…', 'Retell the movie!', 'Now you say it!', 'Your movie is ready!', 'Drag a place into the screen.',
     'Drag some food into the screen.', 'Choose a feeling.', 'Choose your memory.', 'Who is your friend?', 'Action!',
     'Welcome to the Film Festival!', 'Unit 7. My Best Memory.', 'Clap for this movie!', 'And the winner is…', 'Can you guess?', 'Time to eat!',
-    'Question time!', 'Who has a question?', 'Who did you go with?', 'What was your favorite food?', 'Did you have fun?', 'What did you see there?', 'Great answer!'];
+    'Question time!', 'Who has a question?', 'Welcome to the premiere!', 'Your own scene! What happened?', 'Open the class vote on your tablet.', 'Scene five!', 'Scene six!', 'Wow!', 'Yummy!', 'Look!', 'So cute!', 'Let’s go!', 'Cheese!', 'Who did you go with?', 'What was your favorite food?', 'Did you have fun?', 'What did you see there?', 'Great answer!'];
   function allLines() {
     const L = [...UI];
     EVENTS.forEach(e => L.push('My best memory is ' + e[1] + '.'));

@@ -27,7 +27,8 @@ describe('Memory Movie Director', () => {
     // every kid in every hairstyle and outfit can sit, cheer and lie down
     for (const c of MD.CAST) for (const h of 'ab') for (const o of [0, 1, 2, 3]) for (const p of ['sit', 'cheer', 'lie']) expect(existsSync(pub(`moviedir/art/cast/${c[0]}_${h}_${o}_${p}.webp`)), c[0] + h + o + p).toBe(true);
     expect(existsSync(pub('moviedir/art/bg/classroom_front.webp'))).toBe(true);
-    for (const p of ['fold', 'clap', 'thumb']) expect(existsSync(pub(`moviedir/art/alt/alt_${p}.webp`)), p).toBe(true); // the clay ALT // the class at their desks, in front of the cast
+    for (const p of ['fold', 'clap', 'thumb']) expect(existsSync(pub(`moviedir/art/alt/alt_${p}.webp`)), p).toBe(true); // the clay ALT
+    for (const f of ['carpet', 'foodpark', 'classclap', 'classclap_front']) expect(existsSync(pub(`moviedir/art/bg/${f}.webp`)), f).toBe(true); // red carpet, food park, cheering class // the class at their desks, in front of the cast
     for (const f of ['table', 'stall', 'blanket']) expect(existsSync(pub(`moviedir/art/set/${f}.webp`)), f).toBe(true);
     for (const f of ['qrcode.js', 'jsQR.js']) expect(existsSync(pub(`moviedir/vendor/${f}`)), f).toBe(true);
     expect(MD.CAST.filter((c: any) => c[2]).length).toBe(3); // three girls, three boys
