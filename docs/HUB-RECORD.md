@@ -2636,3 +2636,20 @@ Renjith: "It asks What time is it?, the sentence and the clock both show 6, ✔ 
   for the rest). The line becomes “We went to the stadium. We enjoyed running the relay.” Retell: “They / He / She
   enjoyed … his / her dog.” Two Kokoro clips are joined into one for the premiere and the video. 222 new Kokoro lines.
 - **🎒 Things tiles**: picture no longer under the label; English name + Japanese (soccer ball / サッカーボール).
+
+## Dec 15 2026 (night, very last) — 🎬 Movie Director 3.4: eat where the memory was, things that write sentences
+- **Curry and rice** is one dish, so with other food it gets a comma: “We ate ramen, and curry and rice.” /
+  “We ate ramen, curry and rice, and sushi.” (Oxford comma). 134 Kokoro lines remade with the pause after the dish.
+- **🍽️ Scene 3 matches the memory** (until the student picks a place): ski trip → a lantern-lit restaurant in a snowy
+  town; summer festival → food-stall street at night; school trip → Kyoto tatami room with a garden; music festival →
+  school lunch room; family trip → family restaurant; sports day → picnic on the sports-ground lawn; summer camp →
+  campsite kitchen; field trip → the food park. All 7 Flow photos have an empty floor in the front middle and no
+  people, so our clay table/stall/mat stands there naturally.
+- **🍵 Low table (ちゃぶ台)** for the tatami room and the snowy-town restaurant: the kids sit on the floor behind it
+  (drawn from the waist up, no stool).
+- **🎒 12 new clay things** (Flow, cut from magenta): dog, bike, fishing rod, tent, drum, snowman, skates,
+  snowboard, binoculars, shopping bag, jump rope, tug-of-war rope — plus 22 sticker things (frying pan, piano,
+  microphone, medal, megaphone, giraffe, fish, temple gate, roller coaster, fireworks…).
+- **✍️ Every thing writes its sentence** in scenes 2–4: drop the dog → “I enjoyed walking my dog.” (toast + American
+  voice). Scene 2 “We went to …. We enjoyed ….”, scene 3 “We ate …. We enjoyed ….”, scene 4 “We enjoyed …. It was
+  fun.” A chosen activity chip wins over the things. The retell changes it to They / He / She … his / her dog.

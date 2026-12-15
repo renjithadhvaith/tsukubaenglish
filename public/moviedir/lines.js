@@ -43,8 +43,14 @@
     ['zoo', 'the zoo', '動物園', 'field'],
     ['museum', 'the science museum', '科学館', 'field'],
     ['themepark', 'the amusement park', '遊園地', 'family'],
-    ['onsen', 'a hot spring', '温泉', 'family']
+    ['onsen', 'a hot spring', '温泉', 'family'],
+    /* 15 Dec 2026: where we ate (scene 3), one for each memory — the floor in front is empty for the clay table */
+    ['eatski', null, '雪の町の 食堂', 'ski'], ['eatfest', null, 'お祭りの 屋台', 'festival'], ['eattrip', null, '京都の お座敷', 'trip'],
+    ['eatschool', null, '学校の ランチルーム', 'music'], ['eatfamily', null, 'ファミリーレストラン', 'family'], ['eatsports', null, '運動会の お昼', 'sports'],
+    ['eatcamp', null, 'キャンプの 炊事場', 'camp']
   ];
+  /* scene 3 eats where the memory happened (Renjith: a ski trip doesn't picnic in a green park) */
+  const EAT_BG = { ski: 'eatski', festival: 'eatfest', trip: 'eattrip', music: 'eatschool', family: 'eatfamily', sports: 'eatsports', camp: 'eatcamp', field: 'foodpark' };
   /* 15 Dec 2026: what we did there — “We enjoyed ___ing.” (NH6 Unit 7), with verbs from Let's Try 1–2 and NH5–6.
      id, -ing phrase ({my} = my / our), Japanese, emoji, the memories it fits best */
   const DOINGS = [
@@ -79,7 +85,10 @@
   const PROPS = [
     ['baton', 'バトン'], ['soccerball', 'サッカーボール'], ['camera', 'カメラ'], ['skis', 'スキー板'], ['beachball', 'ビーチボール'],
     ['goldfish', '金魚'], ['uchiwa', 'うちわ'], ['guitar', 'ギター'], ['recorder', 'リコーダー'], ['backpack', 'リュック'],
-    ['bucket', 'バケツ'], ['lantern', 'ちょうちん']
+    ['bucket', 'バケツ'], ['lantern', 'ちょうちん'],
+    /* 15 Dec 2026: 12 more clay things (Flow) — each one writes “We enjoyed ___ing.” into the script */
+    ['dog', '犬'], ['bike', '自転車'], ['fishingrod', 'つりざお'], ['tent', 'テント'], ['drum', 'ドラム'], ['snowman', '雪だるま'],
+    ['skates', 'スケートぐつ'], ['snowboard', 'スノーボード'], ['binoculars', 'そうがんきょう'], ['shoppingbag', '買い物ぶくろ'], ['jumprope', 'なわとび'], ['rope', 'つなひきの つな']
   ];
   /* feeling, Japanese, emoji, screen effect */
   const FEELS = [
@@ -93,8 +102,9 @@
     ['mei', 'Mei', 1, ['Bob', 'Buns']], ['riku', 'Riku', 0, ['Wavy', 'Quiff']], ['aoi', 'Aoi', 1, ['Ponytail', 'Braid']]
   ];
   const OUTFITS = [['hoodie', 'Hoodie', 'パーカー', '🧥'], ['gym', 'Sports day', '体操服', '🧢'], ['yukata', 'Yukata', 'ゆかた', '👘'], ['winter', 'Winter', '冬服', '🧣']];
+  // “curry and rice” is one dish, so with another food it gets a comma: “We ate ramen, and curry and rice.” / “We ate ramen, curry and rice, and sushi.” (Oxford comma, Renjith 15 Dec 2026)
   /* up to three different foods, always in menu order, so every sentence has its own American-voice clip */
-  const ate = (ids, who = 'We') => { const f = FOODS.filter(x => ids.includes(x[0])).slice(0, 3).map(x => x[1]); return !f.length ? '' : who + ' ate ' + (f.length === 1 ? f[0] : f.length === 2 ? f[0] + ' and ' + f[1] : f[0] + ', ' + f[1] + ', and ' + f[2]) + '.'; };
+  const ate = (ids, who = 'We') => { const f = FOODS.filter(x => ids.includes(x[0])).slice(0, 3).map(x => x[1]); return !f.length ? '' : who + ' ate ' + (f.length === 1 ? f[0] : f.length === 2 ? f[0] + (f.some(x => x.includes(' and ')) ? ', and ' : ' and ') + f[1] : f[0] + ', ' + f[1] + ', and ' + f[2]) + '.'; };
   const UI = ['Welcome to Memory Movie Director!', 'Who is in your movie?', 'Choose your star!', 'Scene one!', 'Scene two!', 'Scene three!', 'Scene four!',
     'What’s your best memory?', 'Where did you go?', 'What did you eat?', 'How was it?', 'Lights, camera, action!', 'Quiet on the set!', 'Cut! Great job!',
     'The End.', 'And the award goes to…', 'Retell the movie!', 'Now you say it!', 'Your movie is ready!', 'Drag a place into the screen.',
@@ -110,6 +120,6 @@
     for (const who of ['We', 'I', 'They', 'He', 'She']) DOINGS.forEach(d => L.push(did(d[0], who)));
     return L;
   }
-  const api = { EVENTS, PLACES, DOINGS, did, FOODS, PROPS, FEELS, CAST, OUTFITS, ate, allLines };
+  const api = { EAT_BG, EVENTS, PLACES, DOINGS, did, FOODS, PROPS, FEELS, CAST, OUTFITS, ate, allLines };
   if (typeof module !== 'undefined') module.exports = api; else root.MD = api;
 })(this);

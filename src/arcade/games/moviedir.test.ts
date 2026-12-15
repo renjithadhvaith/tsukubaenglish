@@ -43,6 +43,11 @@ describe('Memory Movie Director', () => {
     expect(MD.ate(['takoyaki'], 'I')).toBe('I ate takoyaki.'); // a solo film says I // a second takoyaki is not said twice
     expect(MD.ate(['a', 'sushi', 'ramen', 'dango', 'takoyaki']).split(',').length).toBe(3);
     expect(MD.ate(['ramen'])).toBe('We ate ramen.');
+    expect(MD.ate(['ramen', 'curry'])).toBe('We ate ramen, and curry and rice.'); // curry and rice is one dish: a comma keeps it together
+    expect(MD.ate(['ramen', 'curry', 'sushi'])).toBe('We ate ramen, curry and rice, and sushi.'); // Oxford comma
+    for (const p of MD.PROPS) expect(existsSync(pub(`moviedir/art/stick/${p[0]}.webp`)), p[0]).toBe(true);
+    expect(existsSync(pub('moviedir/art/set/lowtable.webp'))).toBe(true);
+    for (const e of MD.EVENTS) expect(existsSync(pub(`moviedir/art/bg/${MD.EAT_BG[e[0]]}.webp`)), e[0]).toBe(true); // scene 3 eats where the memory happened
     expect(MD.PLACES.filter((p: any) => p[1]).every((p: any) => VOICE.lines[vkey('We went to ' + p[1] + '.')])).toBe(true);
   });
   it('says what they did there: “We enjoyed ___ing.”, with the right my / our / his / her', () => {
