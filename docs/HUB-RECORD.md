@@ -2620,3 +2620,19 @@ Renjith: "It asks What time is it?, the sentence and the clock both show 6, ✔ 
 - **Emoji on the scene are solid:** they were drawn with a half-transparent fill left from earlier drawing; now full
   colour with a soft shadow, using the colour-emoji fonts.
 - The ➕ own-scene box in the film strip is slimmer so 🍿 Premiere always fits.
+
+## Dec 15 2026 (night, last) — 🎬 Movie Director 3.3: world-class places, “We enjoyed ___ing.”, no photo upload
+- **📷 Photo upload removed** (it kept leaving full screen on tablets). Old films that had a photo still show the place name.
+- **🏞️ 14 new Flow places** (Nano Banana, 16:9, empty ground in the middle for the kids): school sports ground with
+  tents and flags, the national stadium, a concert hall with organ, an open-air music festival at dusk, a riverside
+  fireworks festival, a shrine festival with lanterns, a mountain lake, a mountain trail above a sea of clouds, a ski
+  resort, a snow festival at night, a zoo, a science museum with a dinosaur, an amusement park, a snowy hot-spring
+  town. Each has its own living background (birds, snow, fireworks, glints, motes, stars) and the right clothes
+  (sports kit, yukata, winter).
+- **✨ Places for your memory first** — the Places tab shows “For our sports day” (etc.) first, then “More places”.
+- **🎉 What did you do there?** (scene 2, optional): 40 activities from Let's Try / NH5–6 verbs — running the relay,
+  tug of war, dodgeball, playing the recorder, watching the fireworks, catching goldfish, hiking, fishing, making a
+  snowman, watching the animals, walking my dog, riding a roller coaster… The memory's own ones come first (➕ More
+  for the rest). The line becomes “We went to the stadium. We enjoyed running the relay.” Retell: “They / He / She
+  enjoyed … his / her dog.” Two Kokoro clips are joined into one for the premiere and the video. 222 new Kokoro lines.
+- **🎒 Things tiles**: picture no longer under the label; English name + Japanese (soccer ball / サッカーボール).

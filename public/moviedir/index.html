@@ -137,6 +137,8 @@ button:focus-visible,input:focus-visible{outline:3px solid var(--gold);outline-o
 #pane{flex:1;min-height:0;overflow:auto;padding:10px}
 #pane h3{font-size:14px;color:#f6d7b0;margin:6px 0}
 #pane h3 .ja{margin-left:6px;color:#cdb7a2}
+#pane .doHd{margin-top:14px}.doings{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px;margin-bottom:10px}.doing{display:flex;align-items:center;gap:8px;text-align:left;padding:7px 9px;border-radius:12px;background:#f1e6cf;color:var(--ink);font:inherit;font-size:14px;font-weight:700;line-height:1.15;box-shadow:0 3px 0 rgba(0,0,0,.45);cursor:pointer}.doing b{font-size:24px;line-height:1}.doing small{display:block;font-size:11px;font-weight:500;opacity:.75}.doing[aria-pressed=true]{outline:3px solid var(--gold);background:#ffe7a8}.doing.moreD{background:#3a2b20;color:#f1e6cf}.opt2{opacity:.45;font-size:.8em}
+#pane .forMem{margin:4px 0 6px;font-weight:700;color:#ffd27a;font-size:14px}#pane .forMem.other{color:#cdb7a2;margin-top:12px}#pane .forMem .ja{display:block;font-size:11px;font-weight:600;color:#cdb7a2}
 /* ✨ Fun tab: one tidy tile style for stickers, sounds, filters and weather */
 #pane .funH{display:block;font-size:15px;margin:12px 0 6px}#pane .funH .ja{display:block;margin:2px 0 0;font-size:11px;font-weight:600}
 .funGrid{display:grid;gap:8px;margin-bottom:6px}.funGrid.g4{grid-template-columns:repeat(4,minmax(0,1fr))}.funGrid.g3{grid-template-columns:repeat(3,minmax(0,1fr))}
@@ -153,9 +155,9 @@ button:focus-visible,input:focus-visible{outline:3px solid var(--gold);outline-o
 .tile.ph{aspect-ratio:16/10}
 .tile.ph img{width:100%;height:100%;object-fit:cover;display:block;pointer-events:none}
 .tile.ph span{position:absolute;left:0;right:0;bottom:0;padding:2px 4px;font-size:12px;font-weight:700;color:#fff;background:linear-gradient(transparent,rgba(0,0,0,.75))}
-.tile.st{aspect-ratio:1;display:grid;place-items:center;padding:6px}
-.tile.st img{max-width:100%;max-height:78%;object-fit:contain;pointer-events:none}
-.tile.st span{position:absolute;left:0;right:0;bottom:2px;text-align:center;font-size:11px;font-weight:700}
+.tile.st{aspect-ratio:1;display:flex;flex-direction:column;align-items:center;justify-content:space-between;padding:6px 4px 4px;gap:2px}
+.tile.st img{flex:1 1 0;min-height:0;width:100%;max-height:76%;object-fit:contain;pointer-events:none}
+.tile.st span{position:static;display:block;text-align:center;font-size:11px;font-weight:700;line-height:1.1}.tile.st span small{display:block;font-size:10px;font-weight:600;opacity:.7}
 .tile[aria-pressed=true]{outline:3px solid var(--gold);outline-offset:1px}
 .tile.cast{aspect-ratio:3/4;display:flex;flex-direction:column;align-items:center;justify-content:flex-end}
 .tile.cast img{height:86%;pointer-events:none}
@@ -436,7 +438,7 @@ button:focus-visible,input:focus-visible{outline:3px solid var(--gold);outline-o
 <script>
 {
 const $ = id => document.getElementById(id);
-const { EVENTS, PLACES, FOODS, PROPS, FEELS, CAST, OUTFITS, ate } = window.MD;
+const { EVENTS, PLACES, DOINGS, did, FOODS, PROPS, FEELS, CAST, OUTFITS, ate } = window.MD;
 const store = { get(k, d) { try { const v = localStorage.getItem('moviedir.' + k); return v == null ? d : JSON.parse(v); } catch (e) { return d; } }, set(k, v) { try { localStorage.setItem('moviedir.' + k, JSON.stringify(v)); } catch (e) {} } };
 const cfg = { voice: store.get('voice', 'on'), mic: store.get('mic', 'on'), music: store.get('music', 'on'), ja: store.get('ja', 'on'), len: store.get('len', 'normal'), alt: store.get('alt', 'on'), carpet: store.get('carpet', 'on') };
 document.body.classList.toggle('jaon', cfg.ja === 'on');
@@ -526,10 +528,20 @@ function tabletSay(text, rate) { return new Promise(done => { try { const u = ne
 function stopVoice() { vtok++; try { vsrc && vsrc.stop(); } catch (e) {} vsrc = null; try { speechSynthesis.cancel(); } catch (e) {} }
 /* the Kokoro clip for a line as {buf, start, dur} (seconds), or null */
 async function clipOf(text) {
-  await vindex(); const L = VIDX && VIDX.lines[vkey(text)]; if (!L || !audio()) return null;
+  await vindex(); const L = VIDX && VIDX.lines[vkey(text)];
+  if (!L && audio()) { const parts = String(text).split(/(?<=[.!?])\s+/).filter(Boolean); if (parts.length > 1) return joinClips(await Promise.all(parts.map(clipOf))); }
+  if (!L || !audio()) return null;
   const buf = await Promise.race([vpack(L[0]), sleep(12000).then(() => null)]); if (!buf) return null;
   const tr = VTRIMS[vkey(text)], cut = tr && tr[0] === L[0] && tr[1] === L[1] ? tr[2] : 0;
   return cut ? { buf, start: (L[1] + cut) / 1000, dur: (L[2] - cut + 200) / 1000 } : { buf, start: Math.max(0, (L[1] - 80) / 1000), dur: (L[2] + 200) / 1000 };
+}
+/* two sentences (“We went to the zoo. We enjoyed watching the animals.”) = their two clips, one after the other, as one buffer */
+function joinClips(cs) {
+  if (!cs.length || cs.some(c => !c)) return null; const rate = cs[0].buf.sampleRate, ch = cs[0].buf.numberOfChannels, gap = Math.round(rate * 0.22);
+  const seg = cs.map(c => [Math.floor(c.start * rate), Math.min(c.buf.length, Math.floor((c.start + c.dur) * rate))]);
+  const out = AC.createBuffer(ch, seg.reduce((n, [a, b]) => n + b - a + gap, 0), rate);
+  for (let k = 0; k < ch; k++) { const o = out.getChannelData(k); let at = 0; cs.forEach((c, i) => { const [a, b] = seg[i]; o.set(c.buf.getChannelData(Math.min(k, c.buf.numberOfChannels - 1)).subarray(a, b), at); at += b - a + gap; }); }
+  return { buf: out, start: 0, dur: out.duration };
 }
 /* play an AudioBuffer (part) through the voice bus; resolves when done */
 function playBuf(buf, start = 0, dur) {
@@ -581,6 +593,7 @@ const SCENE_Q = [
 ];
 /* ➕ up to two scenes of the students' own (15 Dec 2026): any English sentence they write */
 const OWN_Q = ['Your own scene! What happened?', '自分の シーン：何が あった？ 英語で 書こう', 'Write your own sentence.', '自由に 英語の 文を 書こう！'];
+const PROP_EN = { baton: 'baton', soccerball: 'soccer ball', camera: 'camera', skis: 'skis', beachball: 'beach ball', goldfish: 'goldfish', uchiwa: 'fan', guitar: 'guitar', recorder: 'recorder', backpack: 'backpack', bucket: 'bucket', lantern: 'lantern' };
 const OWN_IDEAS = ['We saw a big deer.', 'We took a lot of pictures.', 'I bought a souvenir.', 'We played games.', 'We sang a song.', 'It was very hot.'];
 const sceneQ = i => SCENE_Q[i] || OWN_Q;
 const NUMW = ['one', 'two', 'three', 'four'];
@@ -591,7 +604,7 @@ const subj = (m = movie) => (m.cast.length > 1 ? 'We' : 'I');
 function lineOf(i, m = movie) {
   const sc = m.scenes[i];
   if (i === 0) return sc.ev ? 'My best memory is ' + eventOf(sc.ev)[1] + '.' : '';
-  if (i === 1) { const p = placeOf(sc.bg); return p && p[1] ? subj(m) + ' went to ' + p[1] + '.' : ''; }
+  if (i === 1) { const p = placeOf(sc.bg); return p && p[1] ? subj(m) + ' went to ' + p[1] + '.' + (sc.doing ? ' ' + did(sc.doing, subj(m)) : '') : ''; }
   if (i === 2) return ate(foodsIn(sc), subj(m));
   if (i >= 4) return (sc.own || '').trim();
   return sc.feel ? 'It was ' + sc.feel + '.' : '';
@@ -601,7 +614,7 @@ function sceneDone(i, m = movie) { return !!lineOf(i, m) && !!m.scenes[i].bg; }
 function frameHTML(i) {
   const sc = movie.scenes[i], u = (txt) => txt ? '<u>' + txt + '</u>' : '<u class="empty">?</u>';
   if (i === 0) return 'My best memory is ' + u(sc.ev && eventOf(sc.ev)[1]) + '.';
-  if (i === 1) { const p = placeOf(sc.bg); return subj() + ' went to ' + u(p && p[1]) + '.'; }
+  if (i === 1) { const p = placeOf(sc.bg), d = DOINGS.find(x => x[0] === sc.doing); return subj() + ' went to ' + u(p && p[1]) + '.' + (d ? ' ' + subj() + ' enjoyed ' + u(did(d[0], subj()).replace(/^\w+ enjoyed /, '').replace(/\.$/, '')) + '.' : ' <span class="opt2">(' + subj() + ' enjoyed ___.)</span>'); }
   if (i === 2) { const f = FOODS.filter(x => foodsIn(sc).includes(x[0])).slice(0, 3).map(x => x[1]); return subj() + ' ate ' + u(f.length < 3 ? f.join(' and ') : f[0] + ', ' + f[1] + ', and ' + f[2]) + '.'; }
   if (i >= 4) return '<input id="ownLine" class="ownLine" maxlength="70" autocomplete="off" placeholder="Write your sentence: We saw a big deer." value="' + esc(sc.own || '') + '">';
   return 'It was ' + u(sc.feel) + '.';
@@ -627,7 +640,7 @@ const KID = 380, CMPX = KID / 145; /* a standing child is 145 cm = 380 px at the
 const FOODSET = new Set(FOODS.map(f => f[0]));
 /* where to eat in each place: a picnic outdoors, a stall at the festival, a table indoors */
 /* 15 Dec 2026 (Renjith): a food stall is the default everywhere; the table indoors; the picnic mat is in Things */
-const EAT_AT = { aquarium: 'table', classroom: 'table', classclap: 'table', stage: 'table', foodpark: 'table' };
+const EAT_AT = { aquarium: 'table', classroom: 'table', classclap: 'table', stage: 'table', foodpark: 'table', hall: 'table', museum: 'table', onsen: 'table' };
 const eatAt = bg => EAT_AT[bg] || 'stall';
 let uidN = 1; const newUid = () => Date.now() % 1e6 * 10 + (uidN++ % 10);
 
@@ -841,7 +854,7 @@ function particles(kind) {
   };
 }
 /* 🌿 living backgrounds (15 Dec 2026): each place has its own quiet life, under any feeling effect */
-const AMBIENT = { kyoto: 'sakura', nara: 'sakura', foodpark: 'sakura', nikko: 'leaves', miyajima: 'glints', okinawa: 'glints', fuji: 'birds', camp: 'birds', tsukuba: 'birds', tokyo: 'birds', aquarium: 'fish', ski: 'snow', festival: 'fireworks', classroom: 'motes', classclap: 'motes', sports: 'birds' };
+const AMBIENT = { kyoto: 'sakura', nara: 'sakura', foodpark: 'sakura', nikko: 'leaves', miyajima: 'glints', okinawa: 'glints', fuji: 'birds', camp: 'birds', tsukuba: 'birds', tokyo: 'birds', aquarium: 'fish', ski: 'snow', festival: 'fireworks', classroom: 'motes', classclap: 'motes', sports: 'birds', schoolfield: 'birds', hall: 'motes', openair: 'stars', hanabi: 'fireworks', shrine: 'motes', lake: 'glints', mountain: 'birds', skiresort: 'snow', snowfest: 'snow', zoo: 'birds', themepark: 'stars', onsen: 'snow' };
 const ambOf = (sc) => { const w = sc.weather || 'auto'; return w === 'none' ? '' : w !== 'auto' ? w : AMBIENT[sc.bg] || ''; };
 const fxOf = (sc) => sc.feel ? feelOf(sc.feel)[3] : '';
 
@@ -1027,14 +1040,23 @@ function renderPane() {
   } else if (tab === 'place') {
     const only = cur === 1;
     h3(only ? subj() + ' went to …' : 'Places', only ? '場所の写真を ドラッグ（またはタップ）' : '写真を ドラッグ（またはタップ）');
-    const mine = document.createElement('button'); mine.className = 'funWide'; mine.innerHTML = '<span class="em">📷</span><span><b>Use my own photo</b><small>自分の 写真：このタブレットだけ・アップロードされない</small></span>';
-    mine.onclick = () => pickPhoto(data => coverPic(data, full => { const id = addPic(full); setBg(cur, id); renderStudio(); if (cur === 1) setTimeout(() => { const pn = $('placeName'); if (pn) pn.focus(); }, 150); }));
-    P.appendChild(mine);
-    if (isMine(sc.bg) && cur === 1) { const r2 = document.createElement('div'); r2.className = 'sayRow'; r2.innerHTML = '<input id="placeName" maxlength="40" autocomplete="off" placeholder="Where is it? e.g. my grandma’s house">'; P.appendChild(r2); const pn = $('placeName'); pn.value = PICNAME[sc.bg] || ''; pn.oninput = () => { const v = pn.value.replace(/\s+/g, ' ').trim(); PICNAME[sc.bg] = v; movie.picNames = movie.picNames || {}; movie.picNames[sc.bg] = v; $('ss').innerHTML = frameHTML(cur); renderStrip(); }; pn.onkeydown = e => { if (e.key === 'Enter') { pn.blur(); speak(lineOf(1)); } }; }
+    const ev = movie.scenes[0].ev, mineP = PLACES.filter(p => (!only || p[1]) && ev && p[3] === ev), rest = PLACES.filter(p => (!only || p[1]) && !mineP.includes(p));
     const T = document.createElement('div'); T.className = 'tiles'; P.appendChild(T);
-    PLACES.filter(p => !only || p[1]).forEach(p => { const b = document.createElement('button'); b.className = 'tile ph'; b.setAttribute('aria-pressed', sc.bg === p[0]); b.setAttribute('aria-label', p[1] || p[2]);
-      b.innerHTML = '<img alt="" src="' + bgSrc(p[0]) + '"><span>' + (p[1] ? p[1].replace(/^the /, '') : p[0] === 'sports' ? 'Sports ground' : 'Gym stage') + '</span>';
-      dragSource(b, { kind: 'bg', id: p[0], src: bgSrc(p[0]) }); T.appendChild(b); });
+    if (mineP.length) { const hd = document.createElement('p'); hd.className = 'forMem'; hd.innerHTML = '✨ For ' + esc(eventOf(ev)[1]) + ' <span class="ja jah">あなたの 思い出に ぴったり</span>'; T.before(hd); }
+    const T2 = document.createElement('div'); T2.className = 'tiles'; if (mineP.length) { const h2 = document.createElement('p'); h2.className = 'forMem other'; h2.innerHTML = 'More places <span class="ja jah">ほかの 場所</span>'; P.appendChild(h2); } P.appendChild(T2);
+    [...mineP.map(p => [p, T]), ...rest.map(p => [p, mineP.length ? T2 : T])].forEach(([p, TT]) => { const b = document.createElement('button'); b.className = 'tile ph'; b.setAttribute('aria-pressed', sc.bg === p[0]); b.setAttribute('aria-label', p[1] || p[2]);
+      b.innerHTML = '<img alt="" src="' + bgSrc(p[0]) + '"><span>' + (p[1] ? p[1].replace(/^(the|a) /, '').replace(/^./, c => c.toUpperCase()) : ({ sports: 'Playground', stage: 'Gym stage', classroom: 'Classroom', classclap: 'Class cheering' })[p[0]] || p[2]) + '</span>';
+      dragSource(b, { kind: 'bg', id: p[0], src: bgSrc(p[0]) }); TT.appendChild(b); });
+    if (only) { /* 15 Dec 2026: what did you do there? — “We enjoyed ___ing.” (optional) */
+      const evD = DOINGS.filter(d => ev && d[4].split(' ').includes(ev)), more = DOINGS.filter(d => !evD.includes(d));
+      const hd = document.createElement('h3'); hd.className = 'doHd'; hd.innerHTML = '🎉 ' + subj() + ' enjoyed … <span class="ja">何を した？（えらばなくても OK）</span>'; (mineP.length ? T2.previousElementSibling || T2 : T2).before(hd);
+      const D = document.createElement('div'); D.className = 'doings'; hd.after(D);
+      const chip = d => { const b = document.createElement('button'); b.className = 'doing'; b.setAttribute('aria-pressed', sc.doing === d[0]); b.innerHTML = '<b>' + d[3] + '</b><span>' + d[1].replace('{my}', subj() === 'I' ? 'my' : 'our') + '<small class="ja jah">' + d[2] + '</small></span>';
+        b.onclick = () => { sfx.pick(); sc.doing = sc.doing === d[0] ? '' : d[0]; renderStudio(); if (sc.doing && lineOf(1)) speak(lineOf(1)); else if (sc.doing) speak(did(sc.doing, subj())); }; return b; };
+      (evD.length ? evD : DOINGS).forEach(d => D.appendChild(chip(d)));
+      if (evD.length) { const mb = document.createElement('button'); mb.className = 'doing moreD'; mb.innerHTML = '<b>➕</b><span>More<small class="ja jah">ほかの こと</small></span>'; mb.onclick = () => { mb.remove(); more.forEach(d => D.appendChild(chip(d))); }; D.appendChild(mb);
+        if (sc.doing && !evD.some(d => d[0] === sc.doing)) mb.click(); }
+    }
   } else if (tab === 'cast') {
     h3('Cast', 'ドラッグして 動かそう');
     const T = document.createElement('div'); T.className = 'tiles t3'; P.appendChild(T);
@@ -1060,7 +1082,7 @@ function renderPane() {
     h3(isF ? subj() + ' ate …' : 'Things', isF ? '食べ物を ドラッグ（文に 3つまで）。テーブルに おくと のるよ' : '小道具を ドラッグ');
     const T = document.createElement('div'); T.className = 'tiles t3'; P.appendChild(T);
     (isF ? FOODS : PROPS).forEach(f => { const b = document.createElement('button'); b.className = 'tile st'; const used = sc.items.some(it => it.id === f[0]); b.setAttribute('aria-pressed', used); b.setAttribute('aria-label', isF ? f[1] : f[0]);
-      b.innerHTML = '<img alt="" src="' + stickSrc(f[0]) + '"><span>' + (isF ? f[1] : f[1]) + '</span>'; if (!isF) b.querySelector('span').className = 'ja';
+      b.innerHTML = '<img alt="" src="' + stickSrc(f[0]) + '"><span>' + (isF ? f[1] : (PROP_EN[f[0]] || f[0]) + '<small class="ja">' + f[1] + '</small>') + '</span>';
       dragSource(b, { kind: isF ? 'food' : 'prop', id: f[0], src: stickSrc(f[0]) }); T.appendChild(b); });
   } else if (tab === 'fun') {
     const mk = (cls, html) => { const b = document.createElement('button'); b.className = cls; b.innerHTML = html; return b; };
@@ -1075,8 +1097,6 @@ function renderPane() {
     const E = document.createElement('div'); E.className = 'funGrid g4'; P.appendChild(E); EMOJIS.forEach(e => { const b = mk('funTile', '<span class="em">' + e + '</span>'); b.setAttribute('aria-label', 'Sticker ' + e); dragSource(b, { kind: 'emo', id: e, src: '' }); E.appendChild(b); });
     fh('🔊 Sounds', '効果音：ドラッグ（映画で 鳴るよ）');
     const SD = document.createElement('div'); SD.className = 'funGrid g3'; P.appendChild(SD); SOUNDS.forEach(([id, e, n, ja]) => { const b = mk('funTile snd', '<span class="em">' + e + '</span><b>' + n + '</b><small class="ja jah">' + ja + '</small>'); b.setAttribute('aria-label', n); b.addEventListener('pointerenter', () => {}); dragSource(b, { kind: 'snd', id, src: '' }); b.addEventListener('click', () => playSnd(id)); SD.appendChild(b); });
-    fh('📷 My photo sticker', '自分の 写真（このタブレットだけ）');
-    const ph = mk('funWide', '<span class="em">📷</span><span><b>Add a photo</b><small>Choose a picture from this tablet</small></span>'); ph.onclick = () => pickPhoto(data => { const id = addPic(data); sc.items.push({ t: 'photo', pid: id, x: 900, y: 520, s: 1, _pop: performance.now() }); sel = sc.items.length - 1; sfx.plop(); renderStudio(); placeTool(); }); P.appendChild(ph);
     fh('🎨 Filter', 'フィルター');
     const FL = document.createElement('div'); FL.className = 'funGrid g3'; P.appendChild(FL); FILTERS.forEach(([id, e, n, ja]) => { const b = mk('funTile pick', '<span class="em">' + e + '</span><b>' + n + '</b><small class="ja jah">' + ja + '</small>'); b.setAttribute('aria-pressed', (sc.filter || 'none') === id); b.onclick = () => { sfx.sparkle(); sc.filter = id; renderPane(); renderStrip(); }; FL.appendChild(b); });
     fh('🌦️ Weather', '天気・空');
@@ -1090,7 +1110,7 @@ function renderPane() {
 }
 function setBg(i, id, quiet) {
   const sc = movie.scenes[i]; sc.bg = id; if (!quiet) sfx.plop();
-  const dress = { sports: 1, festival: 2, ski: 3 }[id]; // gym clothes on sports day, yukata at the festival, winter clothes on the slope
+  const dress = { sports: 1, schoolfield: 1, stadium: 1, festival: 2, hanabi: 2, shrine: 2, onsen: 2, ski: 3, skiresort: 3, snowfest: 3 }[id]; // gym clothes on sports day, yukata at the festival, winter clothes on the slope
   if (dress != null) for (const it of sc.items) if (it.t === 'cast') it.o = dress;
   sc.bgAuto = false;
   // scenes 3 and 4 happen where they went (scene 2) — and keep following it until a student picks their own photo
@@ -1418,7 +1438,7 @@ function retellLines(m) {
   const e = eventOf(m.scenes[0].ev)[1].replace(/^our /, 'the ').replace(/^my /, 'a ');
   const solo = m.cast.length < 2, girl = ['yui', 'mei', 'aoi'].includes(m.cast[0] && m.cast[0].c), pr = solo ? (girl ? 'She' : 'He') : 'They';
   const p = placeOf(m.scenes[1].bg); const f = ate(foodsIn(m.scenes[2]), pr);
-  return [who + ' best memory is <mark>' + e + '</mark>.', '<mark>' + pr + '</mark> went to ' + p[1] + '.', f.replace(pr, '<mark>' + pr + '</mark>'), 'It was ' + m.scenes[3].feel + '.'];
+  return [who + ' best memory is <mark>' + e + '</mark>.', '<mark>' + pr + '</mark> went to ' + p[1] + '.' + (m.scenes[1].doing ? ' ' + did(m.scenes[1].doing, pr).replace(pr, '<mark>' + pr + '</mark>') : ''), f.replace(pr, '<mark>' + pr + '</mark>'), 'It was ' + m.scenes[3].feel + '.'];
 }
 /* the 4 stills as big as the screen allows: one row of 4, or 2 × 2 */
 function fitStills() {
@@ -1510,13 +1530,13 @@ function packMovie(m) {
   return 'MD1' + encodeURIComponent(JSON.stringify([m.director || '', m.cast.map(c => [K.indexOf(c.c), c.h, c.o, c.name]), m.scenes.map(sc => [isMine(sc.bg) ? -2 : P.indexOf(sc.bg), E.indexOf(sc.ev), F.indexOf(sc.feel), CAMS.indexOf(sc.cam), ACTS.indexOf(sc.act),
     sc.items.filter(it => it.t !== 'photo').map(it => it.t === 'cast' ? [0, it.k, R(it.x), R(it.y), it.o ?? -1, POSES.findIndex(p => p[0] === (it.p || 'stand')), it.flip ? 1 : 0]
       : it.t === 'say' ? [4, String(it.text).slice(0, 60), R(it.x), R(it.y), R((it.s || 1) * 100), it.flip ? 1 : 0] : it.t === 'emo' ? [5, it.id, R(it.x), R(it.y), R((it.s || 1) * 100)] : it.t === 'snd' ? [6, SN.indexOf(it.id), R(it.x), R(it.y)]
-      : [it.t === 'food' ? 1 : it.t === 'prop' ? 2 : 3, IDS.indexOf(it.id), R(it.x), R(it.y), R((it.s || 1) * 100), it.flip ? 1 : 0, it.uid || 0, it.on || 0, R((it.u || 0) * 100), R((it.v || 0) * 100)]), (sc.own || '').slice(0, 70), FI.indexOf(sc.filter || 'none'), WI.indexOf(sc.weather || 'auto'), isMine(sc.bg) ? (PICNAME[sc.bg] || '') : '']), m.mode === 'group' ? 1 : 0])).replace(/%2C/g, ',').replace(/%5B/g, '[').replace(/%5D/g, ']');
+      : [it.t === 'food' ? 1 : it.t === 'prop' ? 2 : 3, IDS.indexOf(it.id), R(it.x), R(it.y), R((it.s || 1) * 100), it.flip ? 1 : 0, it.uid || 0, it.on || 0, R((it.u || 0) * 100), R((it.v || 0) * 100)]), (sc.own || '').slice(0, 70), FI.indexOf(sc.filter || 'none'), WI.indexOf(sc.weather || 'auto'), isMine(sc.bg) ? (PICNAME[sc.bg] || '') : '', DOINGS.findIndex(d => d[0] === sc.doing)]), m.mode === 'group' ? 1 : 0])).replace(/%2C/g, ',').replace(/%5B/g, '[').replace(/%5D/g, ']');
 }
 function unpackMovie(str) {
   if (!str || str.slice(0, 3) !== 'MD1') return null;
   try { const [d, c, sc, g] = JSON.parse(decodeURIComponent(str.slice(3))); const P = PLACES.map(p => p[0]), E = EVENTS.map(e => e[0]), F = FEELS.map(f => f[0]), K = CAST.map(c => c[0]);
     return { mode: g ? 'group' : 'solo', director: String(d).slice(0, 30), cast: c.slice(0, 3).map(([k, h, o, n]) => ({ c: K[k] || 'haruto', h: h ? 1 : 0, o: clamp(o | 0, 0, 3), name: String(n).slice(0, 14) })),
-      scenes: sc.slice(0, 6).map(([b, e, f, cam, act, items, own, fi, wi, pname]) => ({ bg: b === -2 ? lostId(pname) : P[b] || '', ev: E[e] || '', feel: F[f] || '', cam: CAMS[cam] || 'still', act: ACTS[act] || 'wave', own: String(own || '').slice(0, 70), filter: (FILTERS[fi] || FILTERS[0])[0], weather: (WEATHER[wi] || WEATHER[0])[0], pname: String(pname || '').slice(0, 40),
+      scenes: sc.slice(0, 6).map(([b, e, f, cam, act, items, own, fi, wi, pname, dg]) => ({ doing: (DOINGS[dg] || [''])[0], bg: b === -2 ? lostId(pname) : P[b] || '', ev: E[e] || '', feel: F[f] || '', cam: CAMS[cam] || 'still', act: ACTS[act] || 'wave', own: String(own || '').slice(0, 70), filter: (FILTERS[fi] || FILTERS[0])[0], weather: (WEATHER[wi] || WEATHER[0])[0], pname: String(pname || '').slice(0, 40),
         items: items.map(a => a[0] === 4 ? { t: 'say', text: String(a[1]).slice(0, 60), x: a[2], y: a[3], s: a[4] / 100, flip: !!a[5] } : a[0] === 5 ? { t: 'emo', id: EMOJIS.includes(a[1]) ? a[1] : '⭐', x: a[2], y: a[3], s: a[4] / 100 } : a[0] === 6 ? { t: 'snd', id: (SOUNDS[a[1]] || SOUNDS[0])[0], x: a[2], y: a[3], s: 1 } : a[0] === 0 ? { t: 'cast', k: a[1], x: a[2], y: a[3], o: a[4] < 0 ? undefined : a[4], p: (POSES[a[5]] || POSES[0])[0], flip: !!a[6] }
           : { t: ['', 'food', 'prop', 'set'][a[0]], id: IDS[a[1]], x: a[2], y: a[3], s: a[4] / 100, flip: !!a[5], uid: a[6] || undefined, on: a[7] || 0, u: a[8] / 100, v: a[9] / 100 }).filter(it => it.t !== 'set' || SETS[it.id]) })) };
   } catch (e) { return null; }
@@ -1686,7 +1706,7 @@ async function ceremony() {
 }
 $('cerBack').onclick = () => { show('tv'); renderTv(); };
 /* test hook */
-window.__md = { arrange: (i, id) => { arrange(movie.scenes[i], id); }, pack: x => packMovie(x), unpack: x => unpackMovie(x), addFilm: x => addFilm(x), get movie() { return movie; }, set movie(v) { movie = v; }, lineOf, sceneDone, premiere, sampleMovie, openStudio, drop, retellLines, get film() { return film; }, missing: async () => { await vindex(); return window.MD.allLines().filter(l => !VIDX || !VIDX.lines[vkey(l)]); } };
+window.__md = { clip: t => clipOf(t), arrange: (i, id) => { arrange(movie.scenes[i], id); }, pack: x => packMovie(x), unpack: x => unpackMovie(x), addFilm: x => addFilm(x), get movie() { return movie; }, set movie(v) { movie = v; }, lineOf, sceneDone, premiere, sampleMovie, openStudio, drop, retellLines, get film() { return film; }, missing: async () => { await vindex(); return window.MD.allLines().filter(l => !VIDX || !VIDX.lines[vkey(l)]); } };
 }
 </script>
 </body>

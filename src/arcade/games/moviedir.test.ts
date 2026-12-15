@@ -45,4 +45,12 @@ describe('Memory Movie Director', () => {
     expect(MD.ate(['ramen'])).toBe('We ate ramen.');
     expect(MD.PLACES.filter((p: any) => p[1]).every((p: any) => VOICE.lines[vkey('We went to ' + p[1] + '.')])).toBe(true);
   });
+  it('says what they did there: “We enjoyed ___ing.”, with the right my / our / his / her', () => {
+    expect(MD.did('dog', 'I')).toBe('I enjoyed walking my dog.');
+    expect(MD.did('dog', 'We')).toBe('We enjoyed walking our dog.');
+    expect(MD.did('dog', 'She')).toBe('She enjoyed walking her dog.');
+    expect(MD.did('relay', 'They')).toBe('They enjoyed running the relay.');
+    for (const e of MD.EVENTS) expect(MD.DOINGS.some((d: any) => d[4].split(' ').includes(e[0])), e[0]).toBe(true); // every memory has its own activities
+    for (const who of ['We', 'I', 'They', 'He', 'She']) for (const d of MD.DOINGS) expect(VOICE.lines[vkey(MD.did(d[0], who))], MD.did(d[0], who)).toBeTruthy();
+  });
 });

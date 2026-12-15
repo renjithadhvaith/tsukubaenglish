@@ -28,8 +28,48 @@
     ['stage', null, '体育館のステージ', 'music'],
     ['classroom', null, '教室', null],
     ['foodpark', 'the park', '屋台の 公園', null],
-    ['classclap', null, '教室（はくしゅ）', null]
+    ['classclap', null, '教室（はくしゅ）', null],
+    /* 15 Dec 2026: world-class places for every memory (Flow) */
+    ['schoolfield', 'the sports ground', '学校の グラウンド', 'sports'],
+    ['stadium', 'the stadium', '競技場', 'sports'],
+    ['hall', 'the concert hall', 'コンサートホール', 'music'],
+    ['openair', 'the music festival', '野外 音楽祭', 'music'],
+    ['hanabi', 'the fireworks festival', '花火大会', 'festival'],
+    ['shrine', 'the shrine festival', '神社の お祭り', 'festival'],
+    ['lake', 'the lake', '湖', 'camp'],
+    ['mountain', 'the mountains', '山', 'camp'],
+    ['skiresort', 'the ski resort', 'スキー場', 'ski'],
+    ['snowfest', 'the snow festival', '雪まつり', 'ski'],
+    ['zoo', 'the zoo', '動物園', 'field'],
+    ['museum', 'the science museum', '科学館', 'field'],
+    ['themepark', 'the amusement park', '遊園地', 'family'],
+    ['onsen', 'a hot spring', '温泉', 'family']
   ];
+  /* 15 Dec 2026: what we did there — “We enjoyed ___ing.” (NH6 Unit 7), with verbs from Let's Try 1–2 and NH5–6.
+     id, -ing phrase ({my} = my / our), Japanese, emoji, the memories it fits best */
+  const DOINGS = [
+    ['running', 'running', '走ること', '🏃', 'sports'], ['soccer', 'playing soccer', 'サッカー', '⚽', 'sports camp'],
+    ['dodgeball', 'playing dodgeball', 'ドッジボール', '🔴', 'sports'], ['jumprope', 'jumping rope', 'なわとび', '🪢', 'sports'],
+    ['tugofwar', 'playing tug of war', 'つなひき', '💪', 'sports'], ['relay', 'running the relay', 'リレー', '🏅', 'sports'],
+    ['cheering', 'cheering', '応援', '📣', 'sports music'], ['dancing', 'dancing', 'ダンス', '💃', 'sports music festival'],
+    ['singing', 'singing', '歌うこと', '🎤', 'music'], ['recorder', 'playing the recorder', 'リコーダー', '🎶', 'music'],
+    ['piano', 'playing the piano', 'ピアノ', '🎹', 'music'], ['guitar', 'playing the guitar', 'ギター', '🎸', 'music'],
+    ['drums', 'playing the drums', 'ドラム', '🥁', 'music'], ['fireworks', 'watching the fireworks', '花火を 見ること', '🎆', 'festival'],
+    ['games', 'playing games', 'ゲーム', '🎯', 'festival field'], ['goldfish', 'catching goldfish', '金魚すくい', '🐟', 'festival'],
+    ['yukata', 'wearing a yukata', 'ゆかたを 着ること', '👘', 'festival'], ['camping', 'camping', 'キャンプ', '⛺', 'camp'],
+    ['hiking', 'hiking', 'ハイキング', '🥾', 'camp field trip'], ['fishing', 'fishing', 'つり', '🎣', 'camp family'],
+    ['swimming', 'swimming', '水泳', '🏊', 'camp family'], ['cooking', 'cooking', '料理', '🍳', 'camp'],
+    ['stars', 'watching the stars', '星を 見ること', '✨', 'camp'], ['skiing', 'skiing', 'スキー', '⛷️', 'ski'],
+    ['skating', 'skating', 'スケート', '⛸️', 'ski'], ['snowboard', 'snowboarding', 'スノーボード', '🏂', 'ski'],
+    ['snowman', 'making a snowman', '雪だるま作り', '☃️', 'ski'], ['snowball', 'playing in the snow', '雪あそび', '❄️', 'ski'],
+    ['animals', 'watching the animals', '動物を 見ること', '🦒', 'field'], ['fish', 'watching the fish', '魚を 見ること', '🐠', 'field'],
+    ['pictures', 'taking pictures', '写真を とること', '📷', 'trip field family'], ['walking', 'walking', 'さんぽ', '🚶', 'trip field'],
+    ['shopping', 'shopping', '買い物', '🛍️', 'trip family'], ['temples', 'visiting temples', 'お寺めぐり', '⛩️', 'trip'],
+    ['dog', 'walking {my} dog', '犬の さんぽ', '🐕', 'family'], ['bike', 'riding {my} bike', '自転車', '🚲', 'family field'],
+    ['coaster', 'riding a roller coaster', 'ジェットコースター', '🎢', 'family'], ['beach', 'playing on the beach', '海で あそぶこと', '🏖️', 'family'],
+    ['onsen', 'taking a hot spring bath', '温泉', '♨️', 'family'], ['tag', 'playing tag', 'おにごっこ', '🙌', 'sports field']
+  ];
+  const did = (id, who = 'We') => { const d = DOINGS.find(x => x[0] === id); return d ? who + ' enjoyed ' + d[1].replace('{my}', { I: 'my', We: 'our', They: 'their', He: 'his', She: 'her' }[who] || 'our') + '.' : ''; };
   const FOODS = [
     ['ramen', 'ramen', 'ラーメン'], ['curry', 'curry and rice', 'カレーライス'], ['sushi', 'sushi', 'すし'],
     ['takoyaki', 'takoyaki', 'たこ焼き'], ['kakigori', 'shaved ice', 'かき氷'], ['onigiri', 'rice balls', 'おにぎり'],
@@ -67,8 +107,9 @@
     PLACES.forEach(p => p[1] && L.push('We went to ' + p[1] + '.', 'I went to ' + p[1] + '.')); // a solo film says I, a film with friends says We
     for (const who of ['We', 'I']) FOODS.forEach((f, i) => { L.push(ate([f[0]], who)); FOODS.forEach((g, j) => { if (j > i) { L.push(ate([f[0], g[0]], who)); FOODS.forEach((h, k) => { if (k > j) L.push(ate([f[0], g[0], h[0]], who)); }); } }); });
     FEELS.forEach(f => L.push('It was ' + f[0] + '.'));
+    for (const who of ['We', 'I', 'They', 'He', 'She']) DOINGS.forEach(d => L.push(did(d[0], who)));
     return L;
   }
-  const api = { EVENTS, PLACES, FOODS, PROPS, FEELS, CAST, OUTFITS, ate, allLines };
+  const api = { EVENTS, PLACES, DOINGS, did, FOODS, PROPS, FEELS, CAST, OUTFITS, ate, allLines };
   if (typeof module !== 'undefined') module.exports = api; else root.MD = api;
 })(this);
