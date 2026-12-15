@@ -621,7 +621,7 @@ function showDoing(sc) { sc.items = sc.items.filter(it => !it.byDo); const d = s
   if (sc.items.some(it => (it.t === 'prop' ? PROP_DO[it.id] : it.t === 'emo' ? THING_DO[it.id] : '') === d)) return; // it's already there
   const th = thingFor(d); if (!th) return; const cs = sc.items.filter(it => it.t === 'cast'), right = cs.length ? Math.max(...cs.map(c => c.x)) : 640;
   const x = right + 190 < W - 60 ? right + 190 : Math.max(80, Math.min(...cs.map(c => c.x), 640) - 190);
-  sc.items.push({ ...th, x, y: th.t === 'emo' ? 470 : 612, s: 1, byDo: 1, _pop: performance.now() }); sfx.plop(); }
+  sc.items.push({ ...th, x, y: 612, s: 1, byDo: 1, _pop: performance.now() }); sfx.plop(); }
 /* what they did in a scene: the one they chose, else the newest thing in it that says one */
 function doingOf(sc) { if (!sc) return ''; if (sc.doing) return sc.doing; for (let k = sc.items.length - 1; k >= 0; k--) { const it = sc.items[k], d = it.t === 'prop' ? PROP_DO[it.id] : it.t === 'emo' ? THING_DO[it.id] : ''; if (d) return d; } return ''; }
 const PROP_EN = { baton: 'baton', soccerball: 'soccer ball', camera: 'camera', skis: 'skis', beachball: 'beach ball', goldfish: 'goldfish', uchiwa: 'fan', guitar: 'guitar', recorder: 'recorder', backpack: 'backpack', bucket: 'bucket', lantern: 'lantern', dog: 'dog', bike: 'bike', fishingrod: 'fishing rod', tent: 'tent', drum: 'drum', snowman: 'snowman', skates: 'skates', snowboard: 'snowboard', binoculars: 'binoculars', shoppingbag: 'shopping bag', jumprope: 'jump rope', rope: 'rope' };
@@ -782,7 +782,7 @@ function drawScene(cx, m, i, t, opts = {}) {
       }
       if (opts.talk && it.k === (opts.spk || 0)) { dy -= opts.talk * 3 * bx.s; sy *= 1 + opts.talk * 0.012; } // the star moves with the voice
       if (opts.hop != null) { const h = clamp((opts.hop - n * 0.12) / 0.55, 0, 1); dy += -(1 - easeOutBack(h)) * 240; if (h < 1) { sy *= 0.9 + h * 0.1; } }
-    } else if (opts.play && it.t !== 'set' && !it.on) { dy = -Math.abs(Math.sin(tt * 2 + ph)) * 1.5 * bx.s; }
+    } /* 16 Dec 2026 (Renjith): things don't move — only the cast are alive */
     if (it._pop) { const k = clamp((performance.now() - it._pop) / 380, 0, 1); if (k < 1) { const e = Math.sin(k * Math.PI); sy *= 1 - e * 0.18; sx *= 1 + e * 0.14; } else it._pop = 0; }
     const o = it.t === 'cast' ? img(castSrc(movie_c(it).c, movie_c(it).h, it.o ?? movie_c(it).o, it.p)) : it.t === 'set' ? img(setSrc(it.id)) : img(stickSrc(it.id));
     if (!o.ok) continue;
@@ -1002,7 +1002,7 @@ function drawOver(cx, it, t, opts) {
     cx.fillStyle = '#fff'; cx.fillRect(tx - 12 * b.s, y0 + h0 - 6 * b.s, 24 * b.s, 8 * b.s);
     cx.fillStyle = '#2b1d14'; cx.font = '700 ' + (30 * b.s) + 'px Fredoka, sans-serif'; cx.textAlign = 'center'; cx.textBaseline = 'middle'; b.lines.forEach((l, k) => cx.fillText(l, it.x, y0 + 13 * b.s + 18 * b.s + k * 36 * b.s));
   } else if (it.t === 'emo') {
-    const bob = opts.play ? Math.sin(t * 3 + it.x) * 6 : 0; cx.globalAlpha = 1; cx.fillStyle = '#000'; cx.shadowColor = 'rgba(0,0,0,.35)'; cx.shadowBlur = 10; cx.shadowOffsetY = 4; cx.font = (110 * b.s) + 'px "Segoe UI Emoji","Apple Color Emoji","Noto Color Emoji",sans-serif'; cx.textAlign = 'center'; cx.textBaseline = 'bottom'; cx.fillText(it.id, it.x, it.y + bob);
+    const bob = opts.play && !THING_DO[it.id] ? Math.sin(t * 3 + it.x) * 6 : 0; /* 16 Dec 2026: Things (gate, dog, piano…) stand still; only the fun stickers bob */ cx.globalAlpha = 1; cx.fillStyle = '#000'; cx.shadowColor = 'rgba(0,0,0,.35)'; cx.shadowBlur = 10; cx.shadowOffsetY = 4; cx.font = (110 * b.s) + 'px "Segoe UI Emoji","Apple Color Emoji","Noto Color Emoji",sans-serif'; cx.textAlign = 'center'; cx.textBaseline = 'bottom'; cx.fillText(it.id, it.x, it.y + bob);
   } else if (it.t === 'snd') {
     if (opts.film) { cx.restore(); return; } const S = SOUNDS.find(x => x[0] === it.id) || SOUNDS[0];
     cx.fillStyle = 'rgba(30,20,40,.78)'; cx.beginPath(); cx.roundRect(b.x, b.y, b.w, b.h, 18 * b.s); cx.fill(); cx.fillStyle = '#000'; cx.font = (40 * b.s) + 'px "Segoe UI Emoji","Apple Color Emoji","Noto Color Emoji",sans-serif'; cx.textAlign = 'center'; cx.textBaseline = 'middle'; cx.fillText(S[1], it.x, b.y + b.h * 0.42); cx.fillStyle = '#ffd27a'; cx.font = '700 ' + (13 * b.s) + 'px Fredoka, sans-serif'; cx.fillText('🔊 ' + S[2], it.x, b.y + b.h * 0.86);

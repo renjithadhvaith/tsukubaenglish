@@ -2673,3 +2673,5 @@ Renjith: "It asks What time is it?, the sentence and the clock both show 6, ✔ 
   shrink to 18 px on one line), a darker panel behind it, the full date.
 - **🏂 Tapping an activity puts its thing on the set** (snowboarding → the clay snowboard, dancing → 💃 …); choosing
   another swaps it.
+- **(3.6.1) Things stand still**: the gate, dog, piano… stickers no longer bob, and clay things on the floor no longer
+  hop; only the cast move. A thing put in by an activity stands on the ground, not in the air.
