@@ -72,6 +72,7 @@ button:focus-visible,input:focus-visible{outline:3px solid var(--gold);outline-o
 .chip{min-height:42px;padding:6px 14px;border-radius:999px;background:#f1e6cf;color:var(--ink);font-weight:600;font-size:15px;box-shadow:0 4px 0 rgba(0,0,0,.35)}
 .chip[aria-pressed=true]{background:var(--gold);color:#3a2408}
 .chip:active{transform:translateY(3px)}
+#castSide .modes{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:6px}.chip.mode{min-height:54px;flex-direction:column;line-height:1.1;font-size:16px;font-weight:700}.chip.mode small{font-size:11px;font-weight:600;opacity:.85}.chip.mode.on{background:var(--gold);color:#2a1b0c;box-shadow:0 0 0 3px #fff3}
 #castHint{margin:2px 0 8px;font-size:13px;opacity:.9}#castHint b{color:var(--gold)}
 #seats{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
 .seat{position:relative;border-radius:16px;padding:6px 4px 8px;background:rgba(255,255,255,.08);border:2px dashed rgba(255,255,255,.3);text-align:center;min-height:96px;display:flex;flex-direction:column;align-items:center;justify-content:flex-end;color:#fff;font-size:13px}
@@ -145,8 +146,17 @@ button:focus-visible,input:focus-visible{outline:3px solid var(--gold);outline-o
 #tapStart{position:absolute;inset:0;display:grid;place-items:center;z-index:4}
 
 /* ---------- 🏆 festival ---------- */
-#fest{background:radial-gradient(ellipse at 50% 20%,#4a2a10,#1d120a 70%);color:#fff;overflow:auto}
-#festMain{flex:1;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:14px;padding:0 16px 16px;align-content:start}
+#fest{background:radial-gradient(ellipse at 50% 20%,#4a2a10,#1d120a 70%);color:#fff;overflow:auto;display:flex;flex-direction:column}
+/* 15 Dec 2026: the finale fills the whole screen (Renjith's laptop showed a big empty band and tiny text) */
+#festMain{flex:1;min-height:0;display:grid;grid-template-columns:minmax(0,1.25fr) minmax(0,1fr);grid-template-rows:minmax(0,1fr) minmax(0,auto) auto;grid-template-areas:'film retell' 'film awards' 'btns btns';gap:clamp(8px,1.4vh,16px);padding:0 clamp(10px,1.4vw,20px) clamp(10px,1.4vh,18px)}
+#fest .card h3{font-size:clamp(18px,1.3vw + 1.2vh,30px)}
+#fest .awards{grid-template-columns:repeat(3,minmax(0,1fr))}#fest .award{font-size:clamp(13px,.65vw + .8vh,20px);min-height:clamp(48px,6.5vh,76px);padding:4px 8px;gap:6px}#fest .award b{font-size:clamp(24px,1.6vw + 1.6vh,40px)}
+#fest .retell p{font-size:clamp(16px,.85vw + 1.1vh,28px);margin:3px 0;padding:4px 10px}
+#fest .filmcard{display:flex;flex-direction:column;min-height:0;grid-area:film}#fest .retell{grid-area:retell;overflow:auto}#fest .awardcard{grid-area:awards}#fest .fbtns{grid-area:btns}
+#fest #stills{flex:1;min-height:0;align-content:center}
+#fest #stills figcaption{font-size:clamp(14px,.8vw + 1vh,22px)}
+#fest .fbtns{display:grid;grid-template-columns:repeat(auto-fit,minmax(clamp(104px,10.6vw,230px),1fr));gap:8px}
+#fest .fbtns .big{width:100%;min-height:clamp(48px,7vh,72px);font-size:clamp(14px,.6vw + .8vh,22px);padding:0 8px;gap:6px;line-height:1.15}
 .card{border-radius:22px;padding:14px 16px;background:#fff8ec;color:var(--ink)}
 .card h3{font-size:clamp(18px,2.2vw,24px);margin-bottom:8px}
 .card h3 .ja{display:block;font-size:.62em;color:#8a6a55}
@@ -215,7 +225,10 @@ button:focus-visible,input:focus-visible{outline:3px solid var(--gold);outline-o
   .tiles.t3{grid-template-columns:repeat(2,minmax(0,1fr))}
   #castMain{grid-template-columns:minmax(0,.8fr) minmax(0,1fr)}
   #kids{grid-template-columns:repeat(3,minmax(0,1fr))}
-  #festMain{grid-template-columns:minmax(0,1fr)}
+  #festMain{grid-template-columns:minmax(0,1fr);grid-template-rows:none;grid-template-areas:'film' 'retell' 'awards' 'btns'}
+  #fest .filmcard{min-height:0}
+  #festMain{flex:none}#fest .retell{overflow:visible}
+  #fest .awards{grid-template-columns:repeat(2,minmax(0,1fr))}
 }
 #lobby .sub,#lobby .marquee,#lobby .row,#lobby #load,#lobby .props{position:relative;z-index:2}
 #lobby .curtL,#lobby .curtR{width:min(18vw,170px)}
@@ -259,7 +272,7 @@ button:focus-visible,input:focus-visible{outline:3px solid var(--gold);outline-o
   <div id="castMain">
     <div id="audition"><div class="nameTag" id="auName">Haruto</div><img id="auImg" alt=""></div>
     <div id="castSide">
-      <div class="lab">⭐ You + up to 2 friends <span class="ja jah">ひとりでも、3人グループでも OK</span></div>
+      <div class="modes" role="radiogroup" aria-label="Solo or group film"><button class="chip mode" id="modeSolo" role="radio">🎬 My film <small>solo · ひとりで</small></button><button class="chip mode" id="modeGroup" role="radio">👥 Our film <small>group of 2–3 · グループで</small></button></div>
       <p class="castHint" id="castHint"></p>
       <div id="seats"></div>
       <div class="lab">1. Choose a kid <span class="ja jah">子どもを えらぶ</span></div>
@@ -305,10 +318,10 @@ button:focus-visible,input:focus-visible{outline:3px solid var(--gold);outline-o
 <section id="fest" class="scr hide">
   <div class="bar"><button class="round" id="festBack" aria-label="Back to the studio">↩</button><h2>🏆 Film Festival <span class="ja jah">映画祭</span></h2></div>
   <div id="festMain">
-    <div class="card"><h3>And the award goes to… <span class="ja">賞を えらんで タップ！</span></h3><div class="awards" id="awards"></div></div>
+    <div class="card awardcard"><h3>And the award goes to… <span class="ja">賞を えらんで タップ！</span></h3><div class="awards" id="awards"></div></div>
     <div class="card retell"><h3>🗣️ Retell the movie! <span class="ja">見た映画を みんなで 言いなおそう（主語を かえて）</span></h3><div id="retell"></div><p class="ja jah" style="background:none;font-size:14px;color:#8a6a55">“our” → “the” / “We” → “They” に かえよう。</p></div>
-    <div class="card" style="grid-column:1/-1"><h3>🎞️ The film <span class="ja">4つのシーン</span></h3><div id="stills"></div></div>
-    <div class="card" style="grid-column:1/-1;display:flex;gap:10px;flex-wrap:wrap;justify-content:center">
+    <div class="card filmcard"><h3>🎞️ The film <span class="ja">4つのシーン</span></h3><div id="stills"></div></div>
+    <div class="card fbtns">
       <button class="big alt" id="fAgain">▶ Watch again</button>
       <button class="big alt" id="fSave">🍿 Save to the Theater</button>
       <button class="big alt" id="fVideo">💾 Save as a video</button>
@@ -506,7 +519,7 @@ const castOf = id => CAST.find(c => c[0] === id);
 /* ---------- 🎬 the movie ---------- */
 let movie = null, cur = 0, sel = -1, recs = [null, null, null, null];
 function newMovie() {
-  return { director: '', cast: [{ c: 'haruto', h: 0, o: 0, name: 'Haruto' }], scenes: [0, 1, 2, 3].map(k => ({ bg: ['classroom', '', 'foodpark', 'classclap'][k], ev: '', feel: '', cam: 'still', act: 'wave', items: [] })) }; // a fresh movie: no names left from the last pair; scene 1 is the classroom
+  return { director: '', mode: 'solo', lead: 0, cast: [{ c: 'haruto', h: 0, o: 0, name: 'Haruto' }], scenes: [0, 1, 2, 3].map(k => ({ bg: ['classroom', '', 'foodpark', 'classclap'][k], ev: '', feel: '', cam: 'still', act: 'wave', items: [] })) }; // a fresh movie: no names left from the last pair; scene 1 is the classroom
 }
 const SCENE_Q = [
   ['What’s your best memory?', 'さいこうの 思い出は？', 'Choose your memory.', '思い出を えらんで、場所の写真を 画面に ドラッグ！'],
@@ -537,7 +550,7 @@ function frameHTML(i) {
 }
 function star() { return movie.cast[0]; }
 /* 🎤 one line each (15 Dec 2026): with 2–3 kids, scene i is said by kid i (then the first kid again) */
-const spkOf = (m, i) => (m && m.cast && m.cast.length > 1 ? i % m.cast.length : 0);
+const spkOf = (m, i) => (m && m.cast && m.cast.length > 1 ? (i + (m.lead || 0)) % m.cast.length : 0);
 /* 🧍 poses: id, size vs standing (same head size), lift off the ground (jumping), emoji, name, Japanese */
 const POSES = [['stand', 1, 0, '🧍', 'Stand', '立つ'], ['sit', 0.95, 0, '🪑', 'Sit & eat', 'すわって 食べる'], ['cheer', 0.9, 0.07, '🙌', 'Cheer', 'ばんざい'], ['lie', 0.47, 0, '🛌', 'Lie down', 'ねころぶ']];
 const poseOf = id => POSES.find(p => p[0] === (id || 'stand')) || POSES[0];
@@ -776,17 +789,23 @@ function subtitle(cx, text, prog, y = H - BAR / 2) {
 /* ---------- 🧒 casting screen ---------- */
 let seat = 0;
 function castPick() { return movie.cast[seat]; }
+function addCast() { const used = movie.cast.map(x => x.c); const free = CAST.find(x => !used.includes(x[0])) || CAST[0]; movie.cast.push({ c: free[0], h: 0, o: movie.cast[0].o, name: free[1] }); resetCastItems(); }
+/* 🎬 my film (solo, the default) or 👥 our film (a group of 2–3, all equal) */
+function setMode(mode) { sfx.pick(); movie.mode = mode; if (mode === 'solo') movie.cast.length = 1; else if (movie.cast.length < 2) addCast(); seat = 0; resetCastItems(); renderCasting(); if (mode === 'group') speak('Who is your friend?'); }
+$('modeSolo').onclick = () => setMode('solo'); $('modeGroup').onclick = () => setMode('group');
 function renderSeats() {
+  if (!movie.mode) movie.mode = movie.cast.length > 1 ? 'group' : 'solo'; // saved movies from before the choice
   const S = $('seats'); S.innerHTML = '';
-  const solo = movie.cast.length < 2; $('castHint').innerHTML = solo ? '🎬 Solo film: you say “<b>I</b> went to… <b>I</b> ate…” <span class="ja">ひとり＝I</span>' : '👥 Group film: each friend says one line, “<b>We</b> went to… <b>We</b> ate…” <span class="ja">グループ＝We、1人1セリフ</span>';
-  ['⭐ You (the star)', '＋ Friend (optional)', '＋ Friend (optional)'].forEach((lbl, k) => {
+  const group = movie.mode === 'group'; $('modeSolo').classList.toggle('on', !group); $('modeGroup').classList.toggle('on', group); $('modeSolo').setAttribute('aria-checked', String(!group)); $('modeGroup').setAttribute('aria-checked', String(group));
+  $('castHint').innerHTML = !group ? '🎬 Your own memory: you say all 4 lines — “<b>I</b> went to… <b>I</b> ate…” <span class="ja">自分の思い出・4文ぜんぶ言う（I）</span>' : '👥 A memory you shared: everyone is equal and says a line — “<b>We</b> went to… <b>We</b> ate…” <span class="ja">みんなの思い出・1人1セリフ（We）</span>';
+  (group ? ['Cast 1', 'Cast 2', 'Cast 3 (optional)'] : ['You']).forEach((lbl, k) => {
     const c = movie.cast[k], b = document.createElement('button'); b.className = 'seat' + (k === seat ? ' on' : '');
-    if (c) b.innerHTML = '<img alt="" src="' + castSrc(c.c, c.h, c.o) + '"><b>' + esc(c.name) + '</b><small>' + (k ? '👥 Friend' : '⭐ Star (you)') + '</small>' + (k ? '<span class="x" aria-label="Remove">✕</span>' : '');
+    if (c) b.innerHTML = '<img alt="" src="' + castSrc(c.c, c.h, c.o) + '"><b>' + esc(c.name) + '</b><small>' + (group ? 'Cast ' + (k + 1) : '🎬 You') + '</small>' + (k > 1 ? '<span class="x" aria-label="Remove">✕</span>' : '');
     else b.innerHTML = '<span style="font-size:28px">＋</span><small>' + lbl + '</small>';
     b.onclick = (e) => {
       sfx.pick();
-      if (c && k && e.target.classList.contains('x')) { movie.cast.splice(k, 1); seat = 0; resetCastItems(); renderCasting(); return; }
-      if (!c) { const used = movie.cast.map(x => x.c); const free = CAST.find(x => !used.includes(x[0])) || CAST[0]; movie.cast.push({ c: free[0], h: 0, o: movie.cast[0].o, name: free[1] }); resetCastItems(); seat = movie.cast.length - 1; speak('Who is your friend?'); }
+      if (c && k > 1 && e.target.classList.contains('x')) { movie.cast.splice(k, 1); seat = 0; resetCastItems(); renderCasting(); return; }
+      if (!c) { addCast(); seat = movie.cast.length - 1; speak('Who is your friend?'); }
       else seat = k;
       renderCasting();
     };
@@ -804,18 +823,18 @@ function renderCasting(pop) {
   castOf(c.c)[3].forEach((h, n) => { const b = document.createElement('button'); b.className = 'chip'; b.textContent = (n ? '✂️ ' : '💇 ') + h; b.setAttribute('aria-pressed', c.h === n); b.onclick = () => { sfx.squish(); c.h = n; renderCasting(true); }; Hh.appendChild(b); });
   const O = $('outfits'); O.innerHTML = '';
   OUTFITS.forEach((o, n) => { const b = document.createElement('button'); b.className = 'chip'; b.innerHTML = o[3] + ' ' + o[1] + ' <span class="ja jah" style="font-size:.8em">' + o[2] + '</span>'; b.setAttribute('aria-pressed', c.o === n); b.onclick = () => { sfx.squish(); c.o = n; for (const sc of movie.scenes) for (const it of sc.items) if (it.t === 'cast' && movie.cast[it.k] === c) it.o = n; renderCasting(true); }; O.appendChild(b); });
-  $('castName').value = c.name; $('auName').textContent = (seat ? '' : '⭐ ') + c.name;
+  $('castName').value = c.name; $('auName').textContent = (movie.mode === 'group' ? '' : '🎬 ') + c.name;
   const im = $('auImg'); im.src = castSrc(c.c, c.h, c.o); if (pop) { im.classList.remove('pop'); void im.offsetWidth; im.classList.add('pop'); }
   $('dirName').value = movie.director || '';
 }
-$('castName').oninput = e => { castPick().name = e.target.value.trim() || castOf(castPick().c)[1]; $('auName').textContent = (seat ? '' : '⭐ ') + castPick().name; renderSeats(); };
+$('castName').oninput = e => { castPick().name = e.target.value.trim() || castOf(castPick().c)[1]; $('auName').textContent = (movie.mode === 'group' ? '' : '🎬 ') + castPick().name; renderSeats(); };
 $('dirName').oninput = e => { movie.director = e.target.value.trim(); };
 /* three students made it together: the cast names become the director credit — "Ken, Yui & Sota" */
 const groupName = () => { const n = movie.cast.map(c => c.name).filter(Boolean); return n.length < 2 ? n[0] || '' : n.slice(0, -1).join(', ') + ' & ' + n[n.length - 1]; };
 $('dirGroup').onclick = () => { sfx.plop(); movie.director = groupName(); $('dirName').value = movie.director; };
 $('castHear').onclick = () => speak('Who is in your movie?');
 $('castBack').onclick = () => { stopVoice(); show('lobby'); };
-$('btnFilm').onclick = () => { audio(); sfx.clap(); for (const c of movie.cast) for (const o of [0, 1, 2, 3]) for (const pz of POSES) img(castSrc(c.c, c.h, o, pz[0])); Object.keys(SETS).forEach(id => img(setSrc(id))); if (!movie.director) movie.director = movie.cast.length > 1 ? groupName() : 'Me'; movie.scenes.forEach(seatCast); openStudio(0); speak('Lights, camera, action!'); toast('🎬 Lights, camera, action! ＝ さつえい スタート！'); };
+$('btnFilm').onclick = () => { audio(); sfx.clap(); for (const c of movie.cast) for (const o of [0, 1, 2, 3]) for (const pz of POSES) img(castSrc(c.c, c.h, o, pz[0])); Object.keys(SETS).forEach(id => img(setSrc(id))); if (movie.cast.length > 1) movie.lead = Math.floor(Math.random() * movie.cast.length); /* who opens the film: a different child each time */ if (!movie.director) movie.director = movie.cast.length > 1 ? groupName() : 'Me'; movie.scenes.forEach(seatCast); openStudio(0); speak('Lights, camera, action!'); toast('🎬 Lights, camera, action! ＝ さつえい スタート！'); };
 
 /* ---------- 🎬 studio ---------- */
 let tab = 'place';
@@ -1201,8 +1220,19 @@ function retellLines(m) {
   const p = placeOf(m.scenes[1].bg); const f = ate(foodsIn(m.scenes[2]), pr);
   return [who + ' best memory is <mark>' + e + '</mark>.', '<mark>' + pr + '</mark> went to ' + p[1] + '.', f.replace(pr, '<mark>' + pr + '</mark>'), 'It was ' + m.scenes[3].feel + '.'];
 }
+/* the 4 stills as big as the screen allows: one row of 4, or 2 × 2 */
+function fitStills() {
+  const S = $('stills'); if (!S || $('fest').classList.contains('hide')) return;
+  S.style.gridTemplateColumns = ''; const w = S.clientWidth, h = S.clientHeight, cap = 56, gap = 10;
+  const one = Math.min((w - 3 * gap) / 4, (h - cap) * 16 / 9), two = Math.min((w - gap) / 2, ((h - gap) / 2 - cap) * 16 / 9);
+  const narrow = innerWidth < 760 && innerHeight > innerWidth; // a phone held upright: 2 × 2 by width
+  const cols = narrow || two > one * 0.9 ? 2 : 4; if (narrow) { S.style.gridTemplateColumns = 'repeat(2,minmax(0,1fr))'; return; }
+  const size = Math.max(120, Math.floor(cols === 2 ? two : one));
+  S.style.gridTemplateColumns = 'repeat(' + cols + ',' + size + 'px)'; S.style.justifyContent = 'center';
+}
+addEventListener('resize', () => fitStills());
 function openFest() {
-  show('fest'); const A = $('awards'); A.innerHTML = '';
+  show('fest'); requestAnimationFrame(fitStills); const A = $('awards'); A.innerHTML = '';
   AWARDS.forEach(a => { const b = document.createElement('button'); b.className = 'award'; b.innerHTML = '<b>' + a[0] + '</b><span>' + a[1] + '<small class="ja jah" style="display:block;font-size:12px">' + a[2] + '</small></span>';
     b.onclick = async () => { b.classList.add('won'); sfx.tada(); const T = $('trophy'); T.innerHTML = '<img alt="" src="' + stickSrc('trophy') + '"><div>' + a[0] + ' ' + a[1] + '<br>' + esc(film.m.director || 'Me') + '!</div>'; T.classList.remove('hide'); fireConfetti(); await speak('And the award goes to…'); setTimeout(() => T.classList.add('hide'), 2600); };
     A.appendChild(b); });

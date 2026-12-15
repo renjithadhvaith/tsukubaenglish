@@ -2562,3 +2562,16 @@ Renjith: "It asks What time is it?, the sentence and the clock both show 6, ✔ 
   card says He / She / They. 302 new Kokoro "I …" lines (all places, every 1–3 food combination).
 - **"Quiet on the set!"** (a film-set call for silence before filming) replaced by the clearer
   "Lights, camera, action!" with a Japanese toast (さつえい スタート！).
+
+## Dec 15 2026 (evening) — 🎬 Movie Director 2.6: fair groups + a full-screen finale
+- **Solo by default, groups all equal** (Renjith: "the ⭐ makes one student stand out"). The cast screen opens on
+  🎬 **My film** (one child, their own memory, all four lines, "I …"). 👥 **Our film** is for a memory the class shared
+  (school trip, sports day): 2–3 children, seats "Cast 1, 2, 3", no star anywhere (name tag, seats, credits), each
+  says a line ("We …"), and the opening line goes to a different child each film (`movie.lead`). Old saved movies
+  pick their mode from their cast. Teacher plan text updated.
+- **Finale fills the screen:** the film big on the left (2 × 2 or 4 across, whichever is bigger — `fitStills`),
+  retell and awards (3 across) on the right, all 8 buttons in one row; text sized by the screen (vw + vh). Before, on
+  Renjith's 16:10 laptop it sat in the top half with tiny text.
+- **Explained to Renjith:** 🍿 Save to the Theater = this tablet only (IndexedDB, with the kids' recordings); 📤 Send to
+  the TV = a QR code the TV laptop's camera reads into its Film Festival (that browser only, no server, no recordings).
+  Ideas 1–3 (living backgrounds, faces + speech bubbles, red-carpet premiere) wait until he is back with Flow.
