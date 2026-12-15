@@ -2600,3 +2600,10 @@ Renjith: "It asks What time is it?, the sentence and the clock both show 6, ✔ 
 - **🎞️ Red-carpet arrival** — the premiere opens on a Flow red carpet; the cast walk towards the camera, flashes pop,
   the marquee reads MY BEST MEMORY · a film by … (⚙️ can turn it off). 7 new Kokoro lines.
 - Not done: kids' face expressions (would need ~48 Flow edits per face).
+
+## Dec 15 2026 (night, later) — 🎬 Movie Director 3.1: My film = one director, up to 3 characters
+- Renjith (after re-reading the idea): the children make a film, they are not the film. So **🎬 My film** (default) is
+  one student's film: the ⭐ star plus up to 2 friends are clay *characters* (seats ⭐ Star / ＋ Friend), and the
+  director says every line ("I went to…" alone, "We went to…" with friends; no 🎤 line chips, no line sharing).
+  **👥 Our film** stays the equal group mode (Cast 1–3, no star, one line each, 👥 We all directed it). Switching
+  mode no longer removes characters. The mode now travels in the TV QR (4th packed field).

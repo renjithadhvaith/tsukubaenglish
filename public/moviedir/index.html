@@ -599,7 +599,7 @@ function frameHTML(i) {
 }
 function star() { return movie.cast[0]; }
 /* 🎤 one line each (15 Dec 2026): with 2–3 kids, scene i is said by kid i (then the first kid again) */
-const spkOf = (m, i) => (m && m.cast && m.cast.length > 1 ? (i + (m.lead || 0)) % m.cast.length : 0);
+const spkOf = (m, i) => (m && m.mode === 'group' && m.cast && m.cast.length > 1 ? (i + (m.lead || 0)) % m.cast.length : 0);
 /* 🧍 poses: id, size vs standing (same head size), lift off the ground (jumping), emoji, name, Japanese */
 const POSES = [['stand', 1, 0, '🧍', 'Stand', '立つ'], ['sit', 0.95, 0, '🪑', 'Sit & eat', 'すわって 食べる'], ['cheer', 0.9, 0.07, '🙌', 'Cheer', 'ばんざい'], ['lie', 0.47, 0, '🛌', 'Lie down', 'ねころぶ']];
 const poseOf = id => POSES.find(p => p[0] === (id || 'stand')) || POSES[0];
@@ -859,20 +859,20 @@ let seat = 0;
 function castPick() { return movie.cast[seat]; }
 function addCast() { const used = movie.cast.map(x => x.c); const free = CAST.find(x => !used.includes(x[0])) || CAST[0]; movie.cast.push({ c: free[0], h: 0, o: movie.cast[0].o, name: free[1] }); resetCastItems(); }
 /* 🎬 my film (solo, the default) or 👥 our film (a group of 2–3, all equal) */
-function setMode(mode) { sfx.pick(); movie.mode = mode; if (mode === 'solo') movie.cast.length = 1; else if (movie.cast.length < 2) addCast(); seat = 0; resetCastItems(); renderCasting(); if (mode === 'group') speak('Who is your friend?'); }
+function setMode(mode) { sfx.pick(); movie.mode = mode; if (mode === 'group' && movie.cast.length < 2) addCast(); seat = 0; resetCastItems(); renderCasting(); speak(mode === 'group' ? 'Who is your friend?' : 'Who is in your movie?'); }
 $('modeSolo').onclick = () => setMode('solo'); $('modeGroup').onclick = () => setMode('group');
 function renderSeats() {
   if (!movie.mode) movie.mode = movie.cast.length > 1 ? 'group' : 'solo'; // saved movies from before the choice
   const S = $('seats'); S.innerHTML = '';
-  const group = movie.mode === 'group'; $('modeSolo').classList.toggle('on', !group); $('modeGroup').classList.toggle('on', group); $('modeSolo').setAttribute('aria-checked', String(!group)); $('modeGroup').setAttribute('aria-checked', String(group));
-  $('castHint').innerHTML = !group ? '🎬 Your own memory: you say all 4 lines — “<b>I</b> went to… <b>I</b> ate…” <span class="ja">自分の思い出・4文ぜんぶ言う（I）</span>' : '👥 A memory you shared: everyone is equal and says a line — “<b>We</b> went to… <b>We</b> ate…” <span class="ja">みんなの思い出・1人1セリフ（We）</span>';
-  (group ? ['Cast 1', 'Cast 2', 'Cast 3 (optional)'] : ['You']).forEach((lbl, k) => {
+  const group = movie.mode === 'group'; $('dirGroup').classList.toggle('hide', !group); $('modeSolo').classList.toggle('on', !group); $('modeGroup').classList.toggle('on', group); $('modeSolo').setAttribute('aria-checked', String(!group)); $('modeGroup').setAttribute('aria-checked', String(group));
+  $('castHint').innerHTML = !group ? '🎬 You are the director: the ⭐ star (and up to 2 friends, if you like) are characters in <b>your</b> film, and you say all the lines — alone “<b>I</b> went to…”, with friends “<b>We</b> went to…” <span class="ja">あなたが 監督：⭐主人公と 友だち（2人まで）は 映画の キャラクター。セリフは ぜんぶ あなたが 言う</span>' : '👥 A memory you shared: everyone is equal and says a line — “<b>We</b> went to… <b>We</b> ate…” <span class="ja">みんなの思い出・1人1セリフ（We）</span>';
+  (group ? ['Cast 1', 'Cast 2', 'Cast 3 (optional)'] : ['⭐ Star', '＋ Friend (optional)', '＋ Friend (optional)']).forEach((lbl, k) => {
     const c = movie.cast[k], b = document.createElement('button'); b.className = 'seat' + (k === seat ? ' on' : '');
-    if (c) b.innerHTML = '<img alt="" src="' + castSrc(c.c, c.h, c.o) + '"><b>' + esc(c.name) + '</b><small>' + (group ? 'Cast ' + (k + 1) : '🎬 You') + '</small>' + (k > 1 ? '<span class="x" aria-label="Remove">✕</span>' : '');
+    if (c) b.innerHTML = '<img alt="" src="' + castSrc(c.c, c.h, c.o) + '"><b>' + esc(c.name) + '</b><small>' + (group ? 'Cast ' + (k + 1) : k ? '👥 Friend' : '⭐ Star') + '</small>' + ((group ? k > 1 : k > 0) ? '<span class="x" aria-label="Remove">✕</span>' : '');
     else b.innerHTML = '<span style="font-size:28px">＋</span><small>' + lbl + '</small>';
     b.onclick = (e) => {
       sfx.pick();
-      if (c && k > 1 && e.target.classList.contains('x')) { movie.cast.splice(k, 1); seat = 0; resetCastItems(); renderCasting(); return; }
+      if (c && (movie.mode === 'group' ? k > 1 : k > 0) && e.target.classList.contains('x')) { movie.cast.splice(k, 1); seat = 0; resetCastItems(); renderCasting(); return; }
       if (!c) { addCast(); seat = movie.cast.length - 1; speak('Who is your friend?'); }
       else seat = k;
       renderCasting();
@@ -891,18 +891,18 @@ function renderCasting(pop) {
   castOf(c.c)[3].forEach((h, n) => { const b = document.createElement('button'); b.className = 'chip'; b.textContent = (n ? '✂️ ' : '💇 ') + h; b.setAttribute('aria-pressed', c.h === n); b.onclick = () => { sfx.squish(); c.h = n; renderCasting(true); }; Hh.appendChild(b); });
   const O = $('outfits'); O.innerHTML = '';
   OUTFITS.forEach((o, n) => { const b = document.createElement('button'); b.className = 'chip'; b.innerHTML = o[3] + ' ' + o[1] + ' <span class="ja jah" style="font-size:.8em">' + o[2] + '</span>'; b.setAttribute('aria-pressed', c.o === n); b.onclick = () => { sfx.squish(); c.o = n; for (const sc of movie.scenes) for (const it of sc.items) if (it.t === 'cast' && movie.cast[it.k] === c) it.o = n; renderCasting(true); }; O.appendChild(b); });
-  $('castName').value = c.name; $('auName').textContent = (movie.mode === 'group' ? '' : '🎬 ') + c.name;
+  $('castName').value = c.name; $('auName').textContent = (movie.mode === 'group' || seat ? '' : '⭐ ') + c.name;
   const im = $('auImg'); im.src = castSrc(c.c, c.h, c.o); if (pop) { im.classList.remove('pop'); void im.offsetWidth; im.classList.add('pop'); }
   $('dirName').value = movie.director || '';
 }
-$('castName').oninput = e => { castPick().name = e.target.value.trim() || castOf(castPick().c)[1]; $('auName').textContent = (movie.mode === 'group' ? '' : '🎬 ') + castPick().name; renderSeats(); };
+$('castName').oninput = e => { castPick().name = e.target.value.trim() || castOf(castPick().c)[1]; $('auName').textContent = (movie.mode === 'group' || seat ? '' : '⭐ ') + castPick().name; renderSeats(); };
 $('dirName').oninput = e => { movie.director = e.target.value.trim(); };
 /* three students made it together: the cast names become the director credit — "Ken, Yui & Sota" */
 const groupName = () => { const n = movie.cast.map(c => c.name).filter(Boolean); return n.length < 2 ? n[0] || '' : n.slice(0, -1).join(', ') + ' & ' + n[n.length - 1]; };
 $('dirGroup').onclick = () => { sfx.plop(); movie.director = groupName(); $('dirName').value = movie.director; };
 $('castHear').onclick = () => speak('Who is in your movie?');
 $('castBack').onclick = () => { stopVoice(); show('lobby'); };
-$('btnFilm').onclick = () => { audio(); sfx.clap(); for (const c of movie.cast) for (const o of [0, 1, 2, 3]) for (const pz of POSES) img(castSrc(c.c, c.h, o, pz[0])); Object.keys(SETS).forEach(id => img(setSrc(id))); if (movie.cast.length > 1) movie.lead = Math.floor(Math.random() * movie.cast.length); /* who opens the film: a different child each time */ if (!movie.director) movie.director = movie.cast.length > 1 ? groupName() : 'Me'; movie.scenes.forEach(seatCast); openStudio(0); speak('Lights, camera, action!'); toast('🎬 Lights, camera, action! ＝ さつえい スタート！'); };
+$('btnFilm').onclick = () => { audio(); sfx.clap(); for (const c of movie.cast) for (const o of [0, 1, 2, 3]) for (const pz of POSES) img(castSrc(c.c, c.h, o, pz[0])); Object.keys(SETS).forEach(id => img(setSrc(id))); if (movie.mode === 'group') movie.lead = Math.floor(Math.random() * movie.cast.length); /* Our film: a different child opens each time */ if (!movie.director) movie.director = movie.mode === 'group' ? groupName() : 'Me'; movie.scenes.forEach(seatCast); openStudio(0); speak('Lights, camera, action!'); toast('🎬 Lights, camera, action! ＝ さつえい スタート！'); };
 
 /* ---------- 🎬 studio ---------- */
 let tab = 'place';
@@ -970,7 +970,7 @@ function renderStudio() {
   const sc = movie.scenes[cur], q = sceneQ(cur); usePics(movie);
   if (cur === 2 && sc.bg && !sc.auto && !sc.items.some(x => x.t === 'set')) { sc.auto = 1; arrange(sc, eatAt(sc.bg)); } // 🍽️ scene 3 starts at the table
   $('stTitle').innerHTML = '🎬 Scene ' + (cur + 1) + ' of ' + movie.scenes.length + ' <span class="ja jah">シーン' + (cur + 1) + '：' + q[3] + '</span>';
-  const sp = movie.cast.length > 1 ? movie.cast[spkOf(movie, cur)] : null;
+  const sp = movie.mode === 'group' && movie.cast.length > 1 ? movie.cast[spkOf(movie, cur)] : null; // only Our film shares out the lines
   $('sq').innerHTML = '❓ ' + q[0] + '<span class="ja jah">' + q[1] + '</span>' + (sp ? ' <b class="spk">🎤 ' + esc(sp.name || 'Friend') + '’s line <span class="ja jah">' + esc(sp.name || 'Friend') + 'のセリフ</span></b>' : '');
   $('sRec').setAttribute('aria-label', sp ? 'Record ' + (sp.name || 'Friend') + '’s line' : 'Record your voice');
   $('ss').innerHTML = frameHTML(cur);
@@ -1491,12 +1491,12 @@ function packMovie(m) {
   return 'MD1' + encodeURIComponent(JSON.stringify([m.director || '', m.cast.map(c => [K.indexOf(c.c), c.h, c.o, c.name]), m.scenes.map(sc => [isMine(sc.bg) ? -2 : P.indexOf(sc.bg), E.indexOf(sc.ev), F.indexOf(sc.feel), CAMS.indexOf(sc.cam), ACTS.indexOf(sc.act),
     sc.items.filter(it => it.t !== 'photo').map(it => it.t === 'cast' ? [0, it.k, R(it.x), R(it.y), it.o ?? -1, POSES.findIndex(p => p[0] === (it.p || 'stand')), it.flip ? 1 : 0]
       : it.t === 'say' ? [4, String(it.text).slice(0, 60), R(it.x), R(it.y), R((it.s || 1) * 100), it.flip ? 1 : 0] : it.t === 'emo' ? [5, it.id, R(it.x), R(it.y), R((it.s || 1) * 100)] : it.t === 'snd' ? [6, SN.indexOf(it.id), R(it.x), R(it.y)]
-      : [it.t === 'food' ? 1 : it.t === 'prop' ? 2 : 3, IDS.indexOf(it.id), R(it.x), R(it.y), R((it.s || 1) * 100), it.flip ? 1 : 0, it.uid || 0, it.on || 0, R((it.u || 0) * 100), R((it.v || 0) * 100)]), (sc.own || '').slice(0, 70), FI.indexOf(sc.filter || 'none'), WI.indexOf(sc.weather || 'auto'), isMine(sc.bg) ? (PICNAME[sc.bg] || '') : ''])])).replace(/%2C/g, ',').replace(/%5B/g, '[').replace(/%5D/g, ']');
+      : [it.t === 'food' ? 1 : it.t === 'prop' ? 2 : 3, IDS.indexOf(it.id), R(it.x), R(it.y), R((it.s || 1) * 100), it.flip ? 1 : 0, it.uid || 0, it.on || 0, R((it.u || 0) * 100), R((it.v || 0) * 100)]), (sc.own || '').slice(0, 70), FI.indexOf(sc.filter || 'none'), WI.indexOf(sc.weather || 'auto'), isMine(sc.bg) ? (PICNAME[sc.bg] || '') : '']), m.mode === 'group' ? 1 : 0])).replace(/%2C/g, ',').replace(/%5B/g, '[').replace(/%5D/g, ']');
 }
 function unpackMovie(str) {
   if (!str || str.slice(0, 3) !== 'MD1') return null;
-  try { const [d, c, sc] = JSON.parse(decodeURIComponent(str.slice(3))); const P = PLACES.map(p => p[0]), E = EVENTS.map(e => e[0]), F = FEELS.map(f => f[0]), K = CAST.map(c => c[0]);
-    return { director: String(d).slice(0, 20), cast: c.slice(0, 3).map(([k, h, o, n]) => ({ c: K[k] || 'haruto', h: h ? 1 : 0, o: clamp(o | 0, 0, 3), name: String(n).slice(0, 14) })),
+  try { const [d, c, sc, g] = JSON.parse(decodeURIComponent(str.slice(3))); const P = PLACES.map(p => p[0]), E = EVENTS.map(e => e[0]), F = FEELS.map(f => f[0]), K = CAST.map(c => c[0]);
+    return { mode: g ? 'group' : 'solo', director: String(d).slice(0, 30), cast: c.slice(0, 3).map(([k, h, o, n]) => ({ c: K[k] || 'haruto', h: h ? 1 : 0, o: clamp(o | 0, 0, 3), name: String(n).slice(0, 14) })),
       scenes: sc.slice(0, 6).map(([b, e, f, cam, act, items, own, fi, wi, pname]) => ({ bg: b === -2 ? lostId(pname) : P[b] || '', ev: E[e] || '', feel: F[f] || '', cam: CAMS[cam] || 'still', act: ACTS[act] || 'wave', own: String(own || '').slice(0, 70), filter: (FILTERS[fi] || FILTERS[0])[0], weather: (WEATHER[wi] || WEATHER[0])[0], pname: String(pname || '').slice(0, 40),
         items: items.map(a => a[0] === 4 ? { t: 'say', text: String(a[1]).slice(0, 60), x: a[2], y: a[3], s: a[4] / 100, flip: !!a[5] } : a[0] === 5 ? { t: 'emo', id: EMOJIS.includes(a[1]) ? a[1] : '⭐', x: a[2], y: a[3], s: a[4] / 100 } : a[0] === 6 ? { t: 'snd', id: (SOUNDS[a[1]] || SOUNDS[0])[0], x: a[2], y: a[3], s: 1 } : a[0] === 0 ? { t: 'cast', k: a[1], x: a[2], y: a[3], o: a[4] < 0 ? undefined : a[4], p: (POSES[a[5]] || POSES[0])[0], flip: !!a[6] }
           : { t: ['', 'food', 'prop', 'set'][a[0]], id: IDS[a[1]], x: a[2], y: a[3], s: a[4] / 100, flip: !!a[5], uid: a[6] || undefined, on: a[7] || 0, u: a[8] / 100, v: a[9] / 100 }).filter(it => it.t !== 'set' || SETS[it.id]) })) };

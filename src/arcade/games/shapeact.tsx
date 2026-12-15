@@ -72,7 +72,7 @@ export function MovieDir({ ctx }: { ctx: GameCtx }) {
     <div className="u-sent act-wrap">
       <Plan title="Memory Movie Director" plan={{
         goals: ['Say the unit speech line by line: “My best memory is our school trip.” “We went to Kyoto.” “We ate dango.” “It was fun.”', 'Retell a friend’s movie in the third person: “Ken’s best memory is the sports day. They went to …”'],
-        tips: ['Show ▶ Watch a sample on the TV first.', 'Default 🎬 My film: each child makes a film of their OWN memory and says all four lines (“I went to …”). For a memory the class shared (school trip, sports day), 👥 Our film: 2–3 children make one film together — everyone is equal (Cast 1–3, no star) and each says a line (“We went to …”).', 'End with a class 🍿 premiere, 🏆 awards and the retell.'],
+        tips: ['Show ▶ Watch a sample on the TV first.', '🎬 My film (default): one child directs their OWN memory and says every line; the ⭐ star and up to 2 friends are clay characters in it (alone “I went to …”, with friends “We went to …”). 👥 Our film: 2–3 children make one film together — everyone is equal (Cast 1–3, no star) and each says a line.', 'End with a class 🍿 premiere, 🏆 awards and the retell.'],
         steps: [['🧒', 'Cast', 'My film (solo) or Our film (group); choose the clay kids, hair and clothes.'], ['🏯', 'Build 4 scenes', 'Drag a place, food and things in; the sentence fills itself.'], ['🎙️', 'Voice + premiere', 'Record each line, then watch the movie together.']],
       }} />
       <HowTo id="moviedir" grade={ctx.grade} />
