@@ -144,6 +144,14 @@ Checks before pushing (in a clone):
 - Deploy in batches (one Publish for many changes); Netlify by hand only.
 
 ## 6. Recent features worth knowing
+- **🪐 Live Planet Kizuna sky on the welcome gate** (17 Dec 2026): one small WebGL shader
+  (`src/arcade/components/KizunaSky.tsx`, colours in `kizunaSkyPalette.ts`) paints a slow banded gas giant with a ring
+  and a little moon in the top-right corner, twinkling stars and a soft aurora low on the screen. Nothing new is
+  downloaded. The sky follows the clock (morning 5–10 peach, day 10–16 blue, evening 16–19 lilac, night) and the theme;
+  the light theme stays pale so the dark gate text reads easily, and the dark theme gets a real starry night. Gate
+  layout, heading, film reel, Tsunagi and button are unchanged. Safety: no WebGL → the old CSS orbs stay; reduce motion
+  → one still frame; 30 fps cap, at most ~650k pixels, paused while the tab is hidden, GPU context released on Enter.
+  Noise/band ideas adapted from gokayfem/glsl-studies (MIT, credit in the file header). Test: `kizunasky.test.tsx`.
 - **📖 Puzzle Dojo full rules** (17 Dec 2026): ❓ Rules now shows numbered steps, picture examples and a tip for all 12
   puzzles, with a 🇯🇵 日本語 switch (`src/arcade/games/puzzledojo/rules.ts`). Picture Logic: clue line under the board and wider
   spacing so “1 1” no longer looks like “11” (the Fredoka space is very narrow; rules text uses an em space).

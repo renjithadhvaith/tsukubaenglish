@@ -993,3 +993,16 @@ html.wg-open .ua-toast {
     transform: scaleX(-1);
   }
 }
+
+/* 🪐 Live Planet Kizuna sky (KizunaSky.tsx). Fades in after its first frame; the orbs step aside. */
+.wg-sky {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  display: block;
+  opacity: 0;
+  transition: opacity 1.2s ease;
+}
+.wg-bg.has-sky .wg-sky { opacity: 1; }
+.wg-bg.has-sky .wg-orb { opacity: 0; transition: opacity 1.2s ease; }

@@ -16,6 +16,7 @@ import { MATCH_SETS, wordOfTheDay, mcUrl, frameStyle, uniqueObjects, type MCItem
 import { say } from '../lib/speech';
 import { TIPS, tipOfTheDay } from '../data/tsunagitips';
 import { requiredAt } from '../lib/arrays';
+import { KizunaSky } from './KizunaSky';
 import './WelcomeGate.css';
 
 const TSU_STILL = '/tsunagi/poses/082-teacher-pointer.webp';
@@ -141,6 +142,8 @@ export function WelcomeGate({ onEnter }: { onEnter: () => void }) {
     }
   }, []);
 
+  /** True once the live Planet Kizuna sky has drawn its first frame (else the CSS orbs stay). */
+  const [sky, setSky] = useState(false);
   const canPlayMotion = useMemo(() => !still && supportsWebmAlpha(), [still]);
 
   const btn = useRef<HTMLButtonElement>(null);
@@ -362,7 +365,8 @@ export function WelcomeGate({ onEnter }: { onEnter: () => void }) {
       aria-label="Welcome to Renjith’s Learning Hub"
     >
       {/* Subtle, calm edge shapes (3 max) */}
-      <div className="wg-bg" aria-hidden="true">
+      <div className={'wg-bg' + (sky ? ' has-sky' : '')} aria-hidden="true">
+        <KizunaSky still={still} onReady={setSky} />
         <span className="wg-orb wg-orb-a" />
         <span className="wg-orb wg-orb-b" />
         <span className="wg-orb wg-orb-c" />
