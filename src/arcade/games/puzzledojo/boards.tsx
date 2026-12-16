@@ -7,6 +7,7 @@ import * as P from './logic';
 import { sfx } from '../../lib/sfx';
 import { say } from '../../lib/speech';
 import { VocabularyEmoji } from '../../components/vocabemoji';
+import { explainClue } from './rules';
 
 export type BoardProps = { d: number; seed: number; hint: number; items?: { w: string; p: string }[]; onWin: (stars: number, note?: string) => void; onMove?: () => void; onLose?: (note: string) => void };
 const useHint = (hint: number, fn: () => void) => { const first = useRef(hint); useEffect(() => { if (hint !== first.current) fn(); }, [hint]); }; // eslint-disable-line react-hooks/exhaustive-deps
@@ -188,6 +189,10 @@ export function PictureBoard({ d, seed, hint, onWin, onMove }: BoardProps) {
   const n = pic.rows.length; const clues = useMemo(() => P.picClues(pic.rows), [pic]); const truth = pic.rows.join('').split('').map(c => c === '#');
   const [cell, setCell] = useState<number[]>(() => new Array(n * n).fill(0)); const [mode, setMode] = useState<1 | 2>(1); const [done, setDone] = useState(false); const paint = useRef<number | null>(null); const once = useOnce(); const hints = useRef(0);
   const cref = useRef(cell); cref.current = cell;
+  /* 👆 a tapped clue: its line lights up and the clue is explained (starts on the first column with 2+ numbers, to teach it) */
+  const [foc, setFoc] = useState<{ k: 'row' | 'col'; i: number } | null>(() => { const x = clues.cols.findIndex(c => c.length > 1); if (x >= 0) return { k: 'col', i: x }; const y = clues.rows.findIndex(c => c.length > 1); return y >= 0 ? { k: 'row', i: y } : null; });
+  const fx = foc ? explainClue(foc.k === 'row' ? clues.rows[foc.i]! : clues.cols[foc.i]!, foc.k, n) : null;
+  const inFoc = (i: number) => !!foc && (foc.k === 'row' ? ((i / n) | 0) === foc.i : i % n === foc.i);
   const apply = (i: number, v: number) => {
     const c = cref.current; if (c[i] === v || done) return; const o = c.slice(); o[i] = v; cref.current = o; setCell(o);
     if (P.picWon(o.map(x => x === 1), n, n, clues)) { setDone(true); once(() => { say(pic.word); sfx.win(); onWin(hints.current ? Math.max(1, 3 - hints.current) : 3, `It's a ${pic.word}! ${pic.emoji}`); }); }
@@ -200,11 +205,13 @@ export function PictureBoard({ d, seed, hint, onWin, onMove }: BoardProps) {
   return <div className="pd-wrap"><div className="pd-stat">🖼️ What is it? <button className={'u-btn pd-mini' + (mode === 1 ? ' u-main' : '')} onClick={() => setMode(1)}>■ Fill</button><button className={'u-btn pd-mini' + (mode === 2 ? ' u-main' : '')} onClick={() => setMode(2)}>✖ Mark empty</button></div>
     <div className={'pd-nono' + (done ? ' done' : '')} style={{ '--n': n }}>
       <span className="pd-corner">{done ? pic.emoji : '❓'}</span>
-      <div className="pd-colclues">{clues.cols.map((c, x) => <span key={x} className={colOk(x) ? 'ok' : ''}>{c.map((v, j) => <b key={j}>{v}</b>)}</span>)}</div>
-      <div className="pd-rowclues">{clues.rows.map((c, y) => <span key={y} className={rowOk(y) ? 'ok' : ''}>{c.map((v, j) => <b key={j}>{v}</b>)}</span>)}</div>
-      <div className="pd-grid pd-pic" style={{ '--n': n }} onPointerMove={move}>{cell.map((v, i) => <span key={i} data-pi={i} className={'pd-px' + (v === 1 ? ' f' : v === 2 ? ' x' : '') + ((i % n) % 5 === 4 && i % n !== n - 1 ? ' vr' : '') + (((i / n) | 0) % 5 === 4 && ((i / n) | 0) !== n - 1 ? ' hr' : '')} onPointerDown={e => { e.preventDefault(); down(i); }} />)}</div>
+      <div className="pd-colclues" aria-label="Column clues, read top to bottom">{clues.cols.map((c, x) => <button type="button" key={x} className={'pd-clu' + (colOk(x) ? ' ok' : '') + (foc?.k === 'col' && foc.i === x ? ' on' : '')} onClick={() => setFoc({ k: 'col', i: x })} aria-label={'Column ' + (x + 1) + ': ' + c.join(' then ')}>{c.map((v, j) => <b key={j}>{v}</b>)}</button>)}</div>
+      <div className="pd-rowclues" aria-label="Row clues, read left to right">{clues.rows.map((c, y) => <button type="button" key={y} className={'pd-clu' + (rowOk(y) ? ' ok' : '') + (foc?.k === 'row' && foc.i === y ? ' on' : '')} onClick={() => setFoc({ k: 'row', i: y })} aria-label={'Row ' + (y + 1) + ': ' + c.join(' then ')}>{c.map((v, j) => <b key={j}>{v}</b>)}</button>)}</div>
+      <div className="pd-grid pd-pic" style={{ '--n': n }} onPointerMove={move}>{cell.map((v, i) => <span key={i} data-pi={i} className={'pd-px' + (v === 1 ? ' f' : v === 2 ? ' x' : '') + (inFoc(i) ? ' hl' : '') + ((i % n) % 5 === 4 && i % n !== n - 1 ? ' vr' : '') + (((i / n) | 0) % 5 === 4 && ((i / n) | 0) !== n - 1 ? ' hr' : '')} onPointerDown={e => { e.preventDefault(); down(i); }} />)}</div>
     </div>
-    {!done && <p className="u-small pd-clue">Clue “1 1” = ⬛ gap ⬛ · “3” = ⬛⬛⬛ together · ❓ Rules for more</p>}
+    {!done && <div className="pd-clue" role="status" aria-live="polite">{fx
+      ? <><span className="pd-cluepic" aria-hidden>{fx.pic}</span><p><b>{foc!.k === 'row' ? `Row ${foc!.i + 1}` : `Column ${foc!.i + 1}`} {foc!.k === 'row' ? '→' : '↓'}</b> {fx.en}</p><p lang="ja">{fx.ja}</p><p className="u-small">👆 Tap any number to see what it means. 数字をタップすると意味が出るよ。</p></>
+      : <p>👆 Tap any number to see what it means. 数字をタップすると意味が出るよ。</p>}</div>}
     {done && <p className="pd-reveal">{pic.emoji} It’s a <b>{pic.word}</b>! <span lang="ja">（{pic.ja}）</span> <button className="u-btn pd-mini" onClick={() => say(pic.word)}>🔊</button></p>}</div>;
 }
 

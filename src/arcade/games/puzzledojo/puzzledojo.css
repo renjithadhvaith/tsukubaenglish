@@ -171,3 +171,13 @@
 @keyframes pd-shake{ 20%{ transform:translateX(-6px); } 40%{ transform:translateX(6px); } 60%{ transform:translateX(-4px); } 80%{ transform:translateX(4px); } }
 @keyframes pd-fall{ to{ top:110%; transform:rotate(720deg); } }
 @media (prefers-reduced-motion:reduce){ .pd-root *{ animation:none!important; transition:none!important; } }
+
+/* 👆 tappable clues (Dec 17 2026) */
+.pd-clu{ appearance:none; border:0; background:transparent; font:inherit; color:inherit; cursor:pointer; padding:2px 3px; border-radius:8px; }
+.pd-colclues .pd-clu{ display:flex; flex-direction:column; align-items:center; gap:.15em; font-size:clamp(.75rem,3vw,1rem); line-height:1.05; }
+.pd-rowclues .pd-clu{ display:flex; gap:.7em; align-items:center; justify-content:flex-end; padding-right:6px; font-size:clamp(.75rem,3vw,1rem); white-space:nowrap; }
+.pd-clu.on{ background:#FDE68A; color:#78350F; box-shadow:0 0 0 2px #F59E0B; }
+.pd-clu.ok{ color:#0d9488; opacity:.45; } .pd-clu.ok.on{ opacity:1; }
+.pd-px.hl{ box-shadow:inset 0 0 0 999px rgba(253,230,138,.45), inset 0 0 0 .5px #F59E0B; } .pd-px.hl.f{ box-shadow:inset 0 0 0 3px #F59E0B; }
+.pd-clue{ max-width:34rem; width:100%; background:#FFFBEB; color:#422006; border:2px solid #FCD34D; border-radius:14px; padding:.45rem .7rem; text-align:left; }
+.pd-clue p{ margin:.15rem 0; } .pd-cluepic{ float:right; margin-left:.5rem; font-size:1.1rem; letter-spacing:-.05em; }

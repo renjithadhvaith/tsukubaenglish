@@ -59,3 +59,13 @@ describe('🥷 Puzzle Dojo logic', () => {
     for (let s = 1; s < 20; s++) { const p = makeAkari(7, rng(s)); expect(akariWon(p, p.sol)).toBe(true); }
   });
 });
+
+import { explainClue } from './rules';
+describe('🖼️ Picture Logic clue explainer', () => {
+  it('explains 1 then 2 down a column, a full row and an empty line', () => {
+    const a = explainClue([1, 2], 'col', 5); expect(a.en).toContain('1, then 2'); expect(a.en).toContain('top to bottom'); expect(a.pic).toBe('⬛⬜⬛⬛'); expect(a.ja).toContain('上から');
+    expect(explainClue([5], 'row', 5).en).toContain('whole row');
+    expect(explainClue([0], 'row', 5).en).toContain('nothing');
+    expect(explainClue([3], 'row', 5).pic).toBe('⬛⬛⬛');
+  });
+});

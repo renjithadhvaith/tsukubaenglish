@@ -137,3 +137,22 @@ export const HOW: Record<string, HowTo> = {
     tip: ['Start with 4s, 0s and rooms that only one lantern could light.', '4と0、そして1つのちょうちんでしか照らせない部屋から始めよう。'],
   },
 };
+
+/** 🖼️ Picture Logic: what one clue means, in words and a tiny picture (shown when a child taps a clue number) */
+export function explainClue(nums: number[], kind: 'row' | 'col', size: number): { en: string; ja: string; pic: string } {
+  const line = kind === 'row' ? 'row' : 'column', lineJa = kind === 'row' ? '行' : '列';
+  const dir = kind === 'row' ? 'from left to right' : 'from top to bottom', dirJa = kind === 'row' ? '左から順に' : '上から順に';
+  if (nums.length === 1 && nums[0] === 0) return { en: `0: nothing is filled in this ${line}. Mark it all ✖.`, ja: `0：この${lineJa}は何もぬらない。全部✖にしよう。`, pic: '⬜'.repeat(Math.min(size, 5)) };
+  const pic = nums.map(k => '⬛'.repeat(k)).join('⬜');
+  if (nums.length === 1) {
+    const k = nums[0]!;
+    if (k === size) return { en: `${k}: the whole ${line} is filled.`, ja: `${k}：この${lineJa}は全部ぬる。`, pic };
+    return { en: `${k}: ${k === 1 ? 'one filled square' : `${k} filled squares side by side, with no gap`} somewhere in this ${line}. The rest stays empty.`, ja: `${k}：この${lineJa}のどこかに、${k}マス${k > 1 ? 'つなげて' : ''}ぬる。ほかは空ける。`, pic };
+  }
+  const parts = nums.map(k => (k === 1 ? '1 filled' : `${k} filled together`));
+  return {
+    en: `${nums.join(', then ')} (${dir}): ${parts.join(', at least 1 empty, ')}. The blocks can slide along the ${line}, but always in this order.`,
+    ja: `${dirJa}${nums.join('、')}：${nums.map(k => `${k}マスぬる`).join('→1マス以上空ける→')}。かたまりは動いてもいいけど、順番はこのまま。`,
+    pic,
+  };
+}
