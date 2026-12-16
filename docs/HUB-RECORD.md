@@ -144,6 +144,17 @@ Checks before pushing (in a clone):
 - Deploy in batches (one Publish for many changes); Netlify by hand only.
 
 ## 6. Recent features worth knowing
+- **🥷 Tsunagi's Puzzle Dojo** (16 Dec 2026, Fun Zone): 12 logic puzzles inspired by Simon Tatham's Portable Puzzle
+  Collection (ideas only, all code our own): 🏮 Lantern Flip (Flip), 🔤 Word Slide (Fifteen, spells the grade/unit words),
+  🍬 Candy Pop (Same Game), 🥷 Ninja Mines (Mines, first tap safe, long-press flag), 🎨 Paint Flood (Flood, says the colour
+  words), 🧶 Yarn Untangle (Untangle), ⚡ Power Town (Net), 🪵 Peg Jump (Pegs, 5 boards all proven solvable), 🔮 Color Code
+  (Guess/Mastermind, colour words), 🖼️ Picture Logic (Pattern/nonogram, 12 hand-drawn pictures that are English words),
+  ⛺ Camp Tsukuba (Tents), 💡 Lantern House (Light Up). 3 levels each; a new random puzzle every time (seeded generators).
+  English: 💡 Hint = answer one question; ⭐ bonus question (+50) after each solve; hints cap the stars (0 → ★★★, 1–2 → ★★,
+  3+ → ★). Stars per puzzle/level and the belt (white → … → black → Puzzle Master, 108 stars max) live on the device
+  (`pdojo.prog`). Tsunagi cheers on a win only. Every word it says already has a Kokoro clip (a test checks this), so
+  **no new voice lines were needed**. Files: `src/arcade/games/puzzledojo/` (logic.ts = rules + generators, strict TS;
+  boards.tsx; index.tsx; puzzledojo.css; tests). Checkers test the RULES, so any correct solution wins. Lazy-loaded.
 - **🌊 Sound Wave Surf** (7 Dec 2026, Fun Zone): fourth Pillowfort game. Each sentence becomes the sea: stressed syllables
   are big glowing waves, weak ones small ripples; listen first (Hub voice), then tap on each BIG crest. Sunset → night
   finale. Pillowfort's start list had Japanese-style stress (KYO-to, PI-a-no, TA-ko-YA-ki); fixed to English dictionary
