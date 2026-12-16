@@ -98,3 +98,11 @@
 .th-pop{ animation:th-pop .9s steps(6) both; }
 @keyframes th-pop{ from{ opacity:0; transform:translateY(16px) scale(.6); } to{ opacity:1; transform:none; } }
 @media (prefers-reduced-motion: reduce){ .th *, .th{ animation:none !important; } }
+
+/* 🪐 Planet Kizuna welcome video (Dec 2026) */
+.th-pset{ position:relative; width:min(100%, 900px); max-height:calc(100svh - 1.2rem); overflow:auto; padding:.8rem .8rem .7rem; border-radius:30px; background:linear-gradient(180deg,#3B3F8F,#1F2547); color:#FFFFFF; box-shadow:0 20px 40px rgba(0,0,0,.5); animation:th-in .3s ease-out both; }
+.th-pscreen{ border-radius:22px; overflow:hidden; background:#0E1640; box-shadow:0 0 0 4px #F2E2B8, 0 0 30px rgba(140,170,255,.45); }
+.th-pscreen video, .th-pscreen img{ display:block; width:100%; aspect-ratio:16/9; object-fit:cover; }
+.th-planet .th-say span[lang=ja]{ color:#D8DCF5; }
+.th-planet .th-knobs{ justify-content:center; }
+.th-planet .th-knobs .u-btn{ color:#2B2320; }

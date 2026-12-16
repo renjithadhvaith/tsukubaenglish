@@ -144,6 +144,13 @@ Checks before pushing (in a clone):
 - Deploy in batches (one Publish for many changes); Netlify by hand only.
 
 ## 6. Recent features worth knowing
+- **🪐 Planet Kizuna photo in Tsunagi's House** (16 Dec 2026): a framed photo under "Kerala ♡ Renji" ("Planet Kizuna ✨").
+  Tap → her welcome video big: clay Tsunagi waving at her blue house (matches the app's planet house) on a photoreal
+  sci-fi Planet Kizuna, 8 s seamless loop, made in Google Flow (renbol2025). Sound: Tsunagi's existing Kokoro line
+  "Hi! Welcome to Planet Kizuna!" + a Lyria instrumental from Google Vids (14 s, soft fades, loops; softer while she speaks;
+  🎵/🔇 remembered on the device; Classroom quiet plays it at 22%). Reduced motion shows the still. Room bubble and idle
+  chatter pause while it is open. Files: `public/tsunagi/kizuna/home-planet.mp4` (0.67 MB, no audio), `home-planet.webp`,
+  `home-planet-thumb.webp`, `home-planet-music.mp3`. Notes: project doc `claude/tsunagi-gate-video.md`. Test: `planet.test.tsx`.
 - **❓ Who is Tsunagi? fix** (16 Dec 2026): with Minimize all on, the button opened her story but a Minimize-all CSS rule
   (`src/arcade/lib/fold.tsx`) hid it, so the button looked dead. Now only the speech bubble hides; the story shows when tapped.
   Test: `src/arcade/lib/fold.story.test.ts`.

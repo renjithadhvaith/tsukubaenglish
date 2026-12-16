@@ -3,7 +3,8 @@
    A cosy paper-cut room in the same collage look as 📖 Paper Peek Comics (games/paperart.tsx):
    - the big window looks out at Mount Tsukuba FROM THE BACK (north side): the higher, sharper Nyotai is on the LEFT
      from here, the rice terraces are in front, and now and then a purple dragon flies past
-   - things to tap: Tsunagi, the cat, the clock, the lamp, the window, the mikan, the books, Renji's photo from Kerala
+   - things to tap: Tsunagi, the cat, the clock, the lamp, the window, the mikan, the books, Renji's photo from Kerala,
+     🪐 Tsunagi's photo of Planet Kizuna (opens her welcome video with music and her voice, Dec 2026)
      (each answers with its own sound and a short caption — no human voice, like the island creatures)
    - 📺 the TV: "Renji's English Show". Tap it, pick your grade, and Mr. Renji (the ALT from Kerala, India, drawn as in
      the comics) asks you questions from YOUR grade's quiz bank (data/esQuiz.ts + the teacher's questions, with the
@@ -22,7 +23,7 @@ import { HOUSE_LINES, TAP_SOUND, RENJI, SHOW_GRADES, showQuestions } from '../..
 import { refreshCustom } from '../../lib/quizbank';
 import { say, speakLine, stopSpeech } from '../../lib/speech';
 import { playCritter } from '../../lib/critters';
-import { sfx } from '../../lib/sfx';
+import { sfx, getQuiet } from '../../lib/sfx';
 import { juiceOn } from '../../lib/juice';
 import { useTsuSrc, tsuReady, tsuIsReady } from '../../lib/tsutint';
 import { TSU_POSES, poseById, poseSrc, nextFromBag, RETIRED_POSES, type PoseCard } from '../../data/tsunagiPoses';
@@ -132,6 +133,55 @@ function KeralaPhoto({ onTap }) {
     <path d="M1072 146h46l-6 8h-34z" fill="#8A5A36" /><path d="M1078 146q17 -14 34 0" fill="#D9B77E" />
     <text x={1090} y={182} textAnchor="middle" fontSize={13} fontWeight={800} fill="#3B2A1E" fontFamily="Fredoka, Nunito, sans-serif">Kerala ♡ Renji</text>
   </g>);
+}
+/** 🪐 Tsunagi's photo of her home, Planet Kizuna (Dec 2026, made in Google Flow): tap it to watch the welcome video */
+const PLANET = '/tsunagi/kizuna/';
+function PlanetPhoto({ onTap }) {
+  return (<g className="th-tap" role="button" tabIndex={0} aria-label="Tsunagi's photo of her home, Planet Kizuna. Tap to watch the video." data-testid="house-planet-photo" onClick={onTap} onKeyDown={(e) => (e.key === 'Enter' || e.key === ' ') && (e.preventDefault(), onTap())} transform="rotate(-4 1124 248)">
+    <P d={rr(1062, 200, 124, 98, 3, 70720, 0.5)} c="#FFFFFF" sh />
+    <image href={PLANET + 'home-planet-thumb.webp'} x={1069} y={206} width={110} height={62} preserveAspectRatio="xMidYMid slice" />
+    <circle cx={1124} cy={237} r={13} fill="#1F2547" opacity={0.55} /><path d="M1119 230l12 7l-12 7z" fill="#FFFFFF" />
+    <text x={1124} y={287} textAnchor="middle" fontSize={12} fontWeight={800} fill="#3B2A1E" fontFamily="Fredoka, Nunito, sans-serif">Planet Kizuna ✨</text>
+  </g>);
+}
+const PLANET_HELLO = { en: 'Hi! Welcome to Planet Kizuna!', ja: 'やあ！きずな星へようこそ！' };
+/** the welcome video, big: loops quietly (no sound of its own), with the music and Tsunagi's Kokoro voice line.
+    Music: on by default, 🔇 remembers the choice on this device; Classroom quiet plays it softly. Reduced motion: the still photo. */
+function HomePlanet({ onClose, calm }) {
+  const music = useRef<HTMLAudioElement | null>(null);
+  const [on, setOn] = useState(() => { try { return localStorage.getItem('ua.house.planetMusic') !== '0'; } catch { return true; } });
+  const close = useRef<HTMLButtonElement | null>(null);
+  const level = () => (getQuiet() ? 0.22 : 0.5);
+  useEffect(() => {
+    close.current?.focus({ preventScroll: true });
+    const t = window.setTimeout(() => say(PLANET_HELLO.en), 500);
+    return () => { clearTimeout(t); stopSpeech(); try { music.current?.pause(); } catch { /* ignore */ } };
+  }, []);
+  useEffect(() => {
+    const a = music.current; if (!a) return undefined;
+    try { localStorage.setItem('ua.house.planetMusic', on ? '1' : '0'); } catch { /* ignore */ }
+    if (!on) { a.pause(); return undefined; }
+    a.volume = level() * 0.45; /* softer while Tsunagi speaks, then up */
+    const p = a.play(); if (p && p.catch) p.catch(() => { /* needs a tap first */ });
+    const up = window.setTimeout(() => { try { a.volume = level(); } catch { /* ignore */ } }, 3200);
+    return () => clearTimeout(up);
+  }, [on]); // eslint-disable-line react-hooks/exhaustive-deps
+  return (<div className="th-show th-planet" role="dialog" aria-modal="true" aria-label="Planet Kizuna, Tsunagi's home">
+    <div className="th-pset">
+      <div className="th-pscreen">
+        {calm
+          ? <img src={PLANET + 'home-planet.webp'} alt="Tsunagi waving at her blue house on Planet Kizuna" />
+          : <video src={PLANET + 'home-planet.mp4'} poster={PLANET + 'home-planet.webp'} autoPlay muted loop playsInline aria-label="Tsunagi waves hello at her blue house on Planet Kizuna" />}
+      </div>
+      <audio ref={music} src={PLANET + 'home-planet-music.mp3'} loop preload="auto" />
+      <div className="th-say"><b>{PLANET_HELLO.en}</b><span lang="ja">{PLANET_HELLO.ja}</span></div>
+      <div className="th-knobs">
+        <button type="button" className="u-btn" onClick={() => say(PLANET_HELLO.en)}>🔊 Hear Tsunagi</button>
+        <button type="button" className="u-btn" aria-pressed={on} onClick={() => setOn(v => !v)}>{on ? '🎵 Music on' : '🔇 Music off'}</button>
+        <button ref={close} type="button" className="u-btn u-main" data-testid="house-planet-close" onClick={onClose}>✕ Back to my room</button>
+      </div>
+    </div>
+  </div>);
 }
 function Palm({ x, y, s = 1, flip = false }) {
   return (<g transform={`translate(${x} ${y}) scale(${flip ? -s : s} ${s})`}>
@@ -358,6 +408,7 @@ export default function TsunagiHouse({ onClose }) {
   const [cap, setCap] = useState(HOUSE_LINES.intro);
   const [lamp, setLamp] = useState(true);
   const [tv, setTv] = useState(false);
+  const [planet, setPlanet] = useState(false); const planetR = useRef(false); planetR.current = planet;
   const L = useLocks(); const [tvLock, setTvLock] = useState(false);
   const [dragon, setDragon] = useState(0);
   /* 🧸 what Tsunagi is doing: a fresh pose every visit (n restarts his moves when it changes) */
@@ -375,7 +426,7 @@ export default function TsunagiHouse({ onClose }) {
     closeBtn.current?.focus({ preventScroll: true });
     void refreshCustom(); /* the teacher's newest questions for the show */
     void playCritter('knock');
-    const onKey = (e) => { if (e.key === 'Escape') { e.preventDefault(); if (tvR.current) { stopSpeech(); setTv(false); } else onClose(); } };
+    const onKey = (e) => { if (e.key === 'Escape') { e.preventDefault(); if (tvR.current) { stopSpeech(); setTv(false); } else if (planetR.current) setPlanet(false); else onClose(); } };
     document.addEventListener('keydown', onKey);
     const root = document.documentElement; const old = root.style.overflow; root.style.overflow = 'hidden';
     return () => { document.removeEventListener('keydown', onKey); root.style.overflow = old; stopSpeech(); clearTimeout(capT.current); };
@@ -390,10 +441,10 @@ export default function TsunagiHouse({ onClose }) {
   useEffect(() => {
     if (shown !== scene.n) return undefined;
     const first = scene.n === 0;
-    const sayT = window.setTimeout(() => { if (!tvR.current) void playCritter(scene.pose.sound); setBubble(true); }, first ? 1300 : calm ? 0 : 450);
+    const sayT = window.setTimeout(() => { if (!tvR.current && !planetR.current) void playCritter(scene.pose.sound); setBubble(true); }, first ? 1300 : calm ? 0 : 450);
     clearTimeout(bubT.current); bubT.current = window.setTimeout(() => setBubble(false), (first ? 1300 : 450) + 6500);
     clearTimeout(idleT.current);
-    if (!calm) idleT.current = window.setTimeout(() => { if (!tvR.current) showScene(drawFromBag()); }, 26000);
+    if (!calm) idleT.current = window.setTimeout(() => { if (!tvR.current && !planetR.current) showScene(drawFromBag()); }, 26000);
     return () => clearTimeout(sayT);
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [scene.n, shown]);
@@ -438,6 +489,7 @@ export default function TsunagiHouse({ onClose }) {
         <AbcPoster />
         <Clock calm={calm} onTap={tap('clock')} />
         <KeralaPhoto onTap={tap('photo')} />
+        <PlanetPhoto onTap={() => { tap('planet')(); setPlanet(true); }} />
         <Lamp on={lamp} onTap={tap('lamp')} />
         <Books onTap={tap('books')} />
         <Tatami />
@@ -449,9 +501,10 @@ export default function TsunagiHouse({ onClose }) {
         {shown === scene.n && <HouseTsunagi pose={scene.pose} n={scene.n} calm={calm} onTap={tapTsunagi} />}
         {!lamp && <rect width={1200} height={750} fill="#0E1640" opacity={0.28} pointerEvents="none" />}
       </svg>
-      {bubble && shown === scene.n && <Bubble pose={scene.pose} n={scene.n} calm={calm} />}
+      {bubble && !planet && shown === scene.n && <Bubble pose={scene.pose} n={scene.n} calm={calm} />}
     </div>
     <div className="th-cap" role="status" aria-live="polite"><b>{cap.en}</b><span lang="ja">{cap.ja}</span></div>
+    {planet && <HomePlanet calm={calm} onClose={() => { stopSpeech(); setPlanet(false); }} />}
     {tv && <Show calm={calm} onClose={() => { stopSpeech(); setTv(false); }} />}
     {tvLock && <LockOverlay id="xtra.tv" onOpen={() => { setTvLock(false); void playCritter('switch'); setTv(true); }} onClose={() => setTvLock(false)} />}
   </div>);
