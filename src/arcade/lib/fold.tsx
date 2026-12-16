@@ -101,8 +101,9 @@ const MIN_CSS = `
 .ua-home-min .bk-card > p.u-small{ display:none!important; }
 .ua-home-min .bk-card{ padding:.55rem .9rem!important; }
 .ua-home-min .tsu-hello:not(.tsu-stage){ padding:.55rem .9rem!important; display:flex!important; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:.5rem; }
-.ua-home-min .tsu-hello .tsu-bubble,
-.ua-home-min .tsu-hello .tsu-story{ display:none!important; }
+/* only the speech bubble hides; "Who is Tsunagi?" is opened on purpose, so its story stays visible (and fills the row) */
+.ua-home-min .tsu-hello .tsu-bubble{ display:none!important; }
+.ua-home-min .tsu-hello .tsu-story{ flex-basis:100%; }
 .ua-home-min .ua-pstrip{ display:none!important; }
 .ua-home-min .u-daily{ padding:.6rem .95rem!important; display:flex!important; flex-wrap:wrap; align-items:center; justify-content:flex-start; gap:.55rem; }
 .ua-home-min .u-daily .u-flame{ font-size:1.6rem!important; line-height:1; }

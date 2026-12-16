@@ -144,6 +144,9 @@ Checks before pushing (in a clone):
 - Deploy in batches (one Publish for many changes); Netlify by hand only.
 
 ## 6. Recent features worth knowing
+- **❓ Who is Tsunagi? fix** (16 Dec 2026): with Minimize all on, the button opened her story but a Minimize-all CSS rule
+  (`src/arcade/lib/fold.tsx`) hid it, so the button looked dead. Now only the speech bubble hides; the story shows when tapped.
+  Test: `src/arcade/lib/fold.story.test.ts`.
 - **🥷 Tsunagi's Puzzle Dojo** (16 Dec 2026, Fun Zone): 12 logic puzzles inspired by Simon Tatham's Portable Puzzle
   Collection (ideas only, all code our own): 🏮 Lantern Flip (Flip), 🔤 Word Slide (Fifteen, spells the grade/unit words),
   🍬 Candy Pop (Same Game), 🥷 Ninja Mines (Mines, first tap safe, long-press flag), 🎨 Paint Flood (Flood, says the colour
