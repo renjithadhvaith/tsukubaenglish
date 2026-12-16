@@ -204,6 +204,7 @@ export function PictureBoard({ d, seed, hint, onWin, onMove }: BoardProps) {
       <div className="pd-rowclues">{clues.rows.map((c, y) => <span key={y} className={rowOk(y) ? 'ok' : ''}>{c.map((v, j) => <b key={j}>{v}</b>)}</span>)}</div>
       <div className="pd-grid pd-pic" style={{ '--n': n }} onPointerMove={move}>{cell.map((v, i) => <span key={i} data-pi={i} className={'pd-px' + (v === 1 ? ' f' : v === 2 ? ' x' : '') + ((i % n) % 5 === 4 && i % n !== n - 1 ? ' vr' : '') + (((i / n) | 0) % 5 === 4 && ((i / n) | 0) !== n - 1 ? ' hr' : '')} onPointerDown={e => { e.preventDefault(); down(i); }} />)}</div>
     </div>
+    {!done && <p className="u-small pd-clue">Clue “1 1” = ⬛ gap ⬛ · “3” = ⬛⬛⬛ together · ❓ Rules for more</p>}
     {done && <p className="pd-reveal">{pic.emoji} It’s a <b>{pic.word}</b>! <span lang="ja">（{pic.ja}）</span> <button className="u-btn pd-mini" onClick={() => say(pic.word)}>🔊</button></p>}</div>;
 }
 

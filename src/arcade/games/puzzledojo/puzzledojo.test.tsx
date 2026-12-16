@@ -5,6 +5,7 @@ import { render, screen, fireEvent, act } from '@testing-library/react';
 import { PuzzleDojoFZ, PUZZLES, BELTS, beltFor } from './index';
 import { FUN_GAMES, FZ_INFO } from '../funzone';
 import { HELP } from '../help';
+import { HOW } from './rules';
 
 const q = { prompt: 'cat?', options: ['cat', 'dog', 'pen', 'cup'], answer: 'cat', word: 'cat' };
 const hooks = (log: any[] = []) => ({ ask: () => q, record: (w: string, ok: boolean) => log.push([w, ok]), done: (s: number, c: number, a: number) => log.push(['done', s, c, a]) });
@@ -14,6 +15,15 @@ describe('🥷 Puzzle Dojo', () => {
     expect(FUN_GAMES.puzzledojo).toBeTruthy(); expect(FZ_INFO.puzzledojo).toBeTruthy(); expect(HELP.puzzledojo).toBeTruthy();
     expect(PUZZLES.length).toBe(12); expect(new Set(PUZZLES.map(p => p.id)).size).toBe(12);
     expect(beltFor(0).name).toBe('White Belt'); expect(beltFor(80).name).toBe('Black Belt'); expect(BELTS.at(-1)!.at).toBeLessThanOrEqual(12 * 3 * 3);
+  });
+  it('every puzzle has full rules in English and Japanese, and the Rules panel switches language', () => {
+    for (const p of PUZZLES) { const h = HOW[p.id]; expect(h, p.id).toBeTruthy(); expect(h.steps.length, p.id).toBeGreaterThanOrEqual(4); h.steps.forEach(([en, ja]) => { expect(en.length).toBeGreaterThan(10); expect(ja).toMatch(/[ぁ-んァ-ン一-龯]/); }); expect(h.tip[1]).toMatch(/[ぁ-んァ-ン一-龯]/); }
+    expect(HOW.picture.steps.some(([en]) => en.includes('"1\u20031"'))).toBe(true);
+    render(<PuzzleDojoFZ hooks={hooks()} />);
+    fireEvent.click(screen.getByText('Picture Logic').closest('button'));
+    expect(document.querySelectorAll('.pd-steps li').length).toBe(HOW.picture.steps.length);
+    fireEvent.click(screen.getByText('🇯🇵 日本語'));
+    expect(document.querySelector('.pd-steps li').textContent).toBe(HOW.picture.steps[0][1]);
   });
   for (const d of [0, 1, 2]) it(`opens all 12 puzzles at level ${d + 1}, takes a tap and shows a hint`, async () => {
     const log: any[] = [];

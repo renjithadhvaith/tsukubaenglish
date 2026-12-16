@@ -14,6 +14,7 @@ import { sfx } from '../../lib/sfx';
 import { isDemo } from '../../lib/demo';
 import { Tsunagi } from '../../components/tsunagi';
 import { FlipBoard, SlideBoard, PopBoard, MinesBoard, FloodBoard, UntangleBoard, NetBoard, PegBoard, CodeBoard, PictureBoard, TentsBoard, AkariBoard } from './boards';
+import { HOW } from './rules';
 import './puzzledojo.css';
 
 export const PUZZLES: { id: string; emoji: string; name: string; ja: string; from: string; C: any; rule: string; ruleJa: string; tint: string }[] = [
@@ -44,10 +45,24 @@ export const totalStars = (p: Prog) => Object.values(p).reduce((s, a) => s + a.r
 function Belt({ c, small }: { c: string; small?: boolean }) { return <svg className={'pd-belt' + (small ? ' sm' : '')} viewBox="0 0 64 28" aria-hidden><rect x="2" y="8" width="60" height="9" rx="3" fill={c} stroke="#0003" /><path d="M26 6h12v13H26z" fill={c} stroke="#0004" /><path d="M28 18l-6 9M36 18l6 9" stroke={c} strokeWidth="5" strokeLinecap="round" /><path d="M28 18l-6 9M36 18l6 9" stroke="#0002" strokeWidth="1" /></svg>; }
 function Confetti() { return <div className="pd-confetti" aria-hidden>{[...Array(36)].map((_, i) => <i key={i} style={{ left: (i * 37) % 100 + '%', animationDelay: (i % 9) * 0.07 + 's', background: ['#f43f5e', '#facc15', '#22c55e', '#3b82f6', '#a855f7', '#fb923c'][i % 6], transform: `rotate(${i * 29}deg)` }} />)}</div>; }
 
+/** 📖 the full rules: short line, numbered steps, small picture examples, a tip — English, or Japanese with one tap */
+function Rules({ P, ja, setJa, onOk }) {
+  const h = HOW[P.id]; const L = ja ? 1 : 0;
+  return <div className="pd-rules">
+    <p className="pd-rlead">{ja ? P.ruleJa : P.rule}</p>
+    {h && <>
+      <ol className="pd-steps" lang={ja ? 'ja' : 'en'}>{h.steps.map((st, i) => <li key={i}>{st[L]}</li>)}</ol>
+      {h.ex?.map((e, i) => <div key={i} className="pd-ex"><div className="pd-expic" aria-hidden>{e.pic.map((r, j) => <div key={j}>{r}</div>)}</div><p lang={ja ? 'ja' : 'en'}>{ja ? e.ja : e.en}</p></div>)}
+      <p className="pd-tip" lang={ja ? 'ja' : 'en'}>💡 <b>{ja ? 'コツ' : 'Tip'}:</b> {h.tip[L]}</p>
+    </>}
+    <div className="u-row pd-rbtns"><button className="u-btn pd-mini" onClick={() => setJa(v => !v)} aria-pressed={ja}>{ja ? '🇬🇧 English' : '🇯🇵 日本語'}</button><button className="u-btn u-main pd-mini" onClick={onOk}>OK 👍</button></div>
+  </div>;
+}
+
 export function PuzzleDojoFZ({ hooks, items = [] }: { hooks: Hooks; items?: { w: string; p: string }[] }) {
   const [prog, setProg] = useState<Prog>(() => store.get<Prog>(PKEY, {})); const [pid, setPid] = useState<string | null>(null); const [d, setD] = useState(() => store.get<number>('pdojo.diff', 0));
   const [seed, setSeed] = useState(() => (Math.random() * 1e9) | 0); const [hint, setHint] = useState(0); const [gate, setGate] = useState<{ q: Q; why: 'hint' | 'bonus' } | null>(null);
-  const [win, setWin] = useState<{ stars: number; note?: string; pts: number; belt?: string; bonus?: boolean | null } | null>(null); const [lose, setLose] = useState(''); const [rules, setRules] = useState(true);
+  const [win, setWin] = useState<{ stars: number; note?: string; pts: number; belt?: string; bonus?: boolean | null } | null>(null); const [lose, setLose] = useState(''); const [rules, setRules] = useState(true); const [ja, setJa] = useState(false);
   const [score, setScore] = useState(0); const stats = useRef({ c: 0, a: 0 }); const [hintsUsed, setHintsUsed] = useState(0); const [secs, setSecs] = useState(0); const [moved, setMoved] = useState(false); const root = useRef<HTMLDivElement>(null); const [fs, setFs] = useState(false);
   const P = PUZZLES.find(p => p.id === pid);
   useEffect(() => { if (!P || win || lose || !moved) return; const t = setInterval(() => setSecs(s => s + 1), 1000); return () => clearInterval(t); }, [pid, win, lose, moved]); // eslint-disable-line react-hooks/exhaustive-deps
@@ -96,7 +111,7 @@ export function PuzzleDojoFZ({ hooks, items = [] }: { hooks: Hooks; items?: { w:
         <button className="u-btn" onClick={() => { fresh(); sfx.whoosh(); }}>🔁 New</button>
         <button className="u-btn" onClick={full} aria-label="Full screen">⛶</button>
       </div>
-      {rules && <div className="pd-rules"><p>{P.rule}</p><p lang="ja">{P.ruleJa}</p><button className="u-btn pd-mini" onClick={() => setRules(false)}>OK 👍</button></div>}
+      {rules && <Rules P={P} ja={ja} setJa={setJa} onOk={() => setRules(false)} />}
       <div className="pd-stage"><P.C key={pid + ':' + seed + ':' + d} d={d} seed={seed} hint={hint} items={items} onWin={onWin} onMove={() => setMoved(true)} onLose={(m: string) => { sfx.bad(); setTimeout(() => setLose(m), 700); }} /></div>
       {lose && <div className="pd-over"><div className="pd-overbox"><p className="pd-big">😵</p><p>{lose}</p><div className="u-row"><button className="u-btn u-main" onClick={fresh}>🔁 Try a new one</button><button className="u-btn" onClick={() => setPid(null)}>← Dojo</button></div></div></div>}
       {win && <div className="pd-over"><Confetti /><div className="pd-overbox win">

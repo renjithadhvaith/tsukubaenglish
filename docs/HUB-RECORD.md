@@ -144,6 +144,9 @@ Checks before pushing (in a clone):
 - Deploy in batches (one Publish for many changes); Netlify by hand only.
 
 ## 6. Recent features worth knowing
+- **📖 Puzzle Dojo full rules** (17 Dec 2026): ❓ Rules now shows numbered steps, picture examples and a tip for all 12
+  puzzles, with a 🇯🇵 日本語 switch (`src/arcade/games/puzzledojo/rules.ts`). Picture Logic: clue line under the board and wider
+  spacing so “1 1” no longer looks like “11” (the Fredoka space is very narrow; rules text uses an em space).
 - **🪐 Planet Kizuna photo in Tsunagi's House** (16 Dec 2026): a framed photo under "Kerala ♡ Renji" ("Planet Kizuna ✨").
   Tap → her welcome video big: clay Tsunagi waving at her blue house (matches the app's planet house) on a photoreal
   sci-fi Planet Kizuna, 8 s seamless loop, made in Google Flow (renbol2025). Sound: Tsunagi's existing Kokoro line
