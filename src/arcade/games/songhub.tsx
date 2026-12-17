@@ -6,6 +6,7 @@ import type { GameCtx } from './types';
 import { stopSpeech } from '../lib/speech';
 import { YGroove } from './ygroove';
 import { YJump } from './yjump';
+import { RoSong } from './rosong';
 import { DubPhonics } from './dubphonics';
 import { RiddimDrum } from './riddimdrum';
 import { SeaShe } from './seashe';
@@ -26,6 +27,7 @@ export const HUB_SONGS: { id: string; title: string; emoji: string; sounds: stri
   { id: 'dubphonics', title: 'Dub Phonics', emoji: '🎧', sounds: ['TH', 'D', 'uh', 'ah'], vibe: 'Dub reggae chant', tip: 'Buzzy the… bouncy da!', c1: '#2a9d8f', c2: '#e63946', Comp: DubPhonics },
   { id: 'ygroove', title: 'Y Groove', emoji: '🎤', sounds: ['Y', 'yes · my · happy'], vibe: 'Bouncy pop', tip: 'Y has three jobs!', c1: '#ffb703', c2: '#fb8500', Comp: YGroove },
   { id: 'yjump', title: 'Y Jump Party!', emoji: '🦘', sounds: ['Y /j/', 'yes · yo-yo · yak'], vibe: 'Funk-pop · jump & freeze!', tip: '🧍 stand up · 📣 shout · 🥶 freeze · 🦘 JUMP', c1: '#ffb703', c2: '#e63946', Comp: YJump },
+  { id: 'rosong', title: 'R or O? Sound Detective', emoji: '🕵️', sounds: ['R "arr" · wide', 'O "oh" · round'], vibe: 'Roots reggae · dub duet', tip: '👂 listen · 😮 R wide · ⭕ O round · 🔊 dub break: which one?', c1: '#2a9d4f', c2: '#e63946', Comp: RoSong },
 ];
 const KEY = 'songhub-last';
 

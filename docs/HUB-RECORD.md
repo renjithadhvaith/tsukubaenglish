@@ -2800,3 +2800,10 @@ Renjith: "It asks What time is it?, the sentence and the clock both show 6, ✔ 
 
 ## 2026-12-18 · 📺 Video button removed
 - Renjith: the video button was redundant (same as the karaoke stage). Removed the button and public/yjump/video.mp4 + poster. The videos stay on his PC (Videos/y-jump-party) for TV use.
+
+## 2026-12-18 · 🕵️ R or O? Sound Detective (Song Hub)
+- New card `rosong` (src/arcade/games/rosong.tsx + test). Roots-reggae/dub duet from Google Lyria 4 (AI Studio, renbol2025), take 2 of 3 chosen by Renjith, 120 s → public/rosong/song.mp3. Trains the EAR on the letter names R "arr" (wide) vs O "oh" (round); R and O get equal sung time (test).
+- 9 Google Flow pictures (Nano Banana 3, images only, 0 credits): detective, wide, round, car, snow, listen, dub, party, sunset.
+- Letters drawn in code as chunky clay R (red) and O (blue): R stretches WIDE when an R word is sung, O squeezes ROUND on O words, the other letter dims; in the dub break they leave echo copies and a ❓ appears on "Which one?". Katakana line (アール / オー) is struck through on screen.
+- Teaching-round song: never play before an audio-only baseline test (Alphabet Perception Universe).
+- Timing: waits for public/rosong/song.json (Antigravity: Demucs + stable-ts align, katakana aligned as aaru / oo). Until then lines step every 4.4 s.
