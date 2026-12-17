@@ -69,3 +69,32 @@ describe('🖼️ Picture Logic clue explainer', () => {
     expect(explainClue([3], 'row', 5).pic).toBe('⬛⬛⬛');
   });
 });
+
+/* 17 Dec 2026: the four new puzzles always have exactly one answer, and the answer is accepted */
+import * as L2 from './logic2';
+describe('🥷 new puzzles: one fair answer each', () => {
+  for (const d of [0, 1, 2]) it(`level ${d + 1}`, () => {
+    for (let s = 1; s <= 12; s++) {
+      const de = L2.makeDetective(d, rng(s));
+      expect(L2.detectiveCount(de.n, de.cats.length, de.clues)).toBe(1);
+      expect(de.clues.every(k => /^[A-Z][^.]*\.$/.test(k.text))).toBe(true);
+      expect(L2.detectiveWon(de, de.cats.map((_, c) => [...Array(de.n)].map((_, q) => [...Array(de.n)].map((_, a) => (de.sol[c]![q] === a ? 2 : 1)))))).toBe(true);
+      const se = L2.makeSea(d, rng(s));
+      expect(L2.seaCount(se.n, se.fleet, se.rowN, se.colN, se.given)).toBe(1);
+      expect(L2.seaWon(se, se.ship.map(v => (v ? 1 : 2)))).toBe(true);
+      expect(se.ship.filter(Boolean).length).toBe(se.fleet.reduce((a, b) => a + b, 0));
+      const h = L2.makeHashi(d, rng(s));
+      expect(L2.hashiCount(h.isl, h.edges)).toBe(1);
+      expect(L2.hashiWon(h, h.sol)).toBe(true);
+      const su = L2.makeSudoku(d, rng(s));
+      expect(L2.sudokuCount(su, su.sol.map((v, i) => (su.given[i] ? v : -1)))).toBe(1);
+      expect(L2.sudokuWon(su, su.sol)).toBe(true);
+      expect(L2.sudokuClash(su, su.sol).size).toBe(0);
+    }
+  });
+  it('says Sea Battle squares as letter + number', () => {
+    expect(L2.coord(6, 0)).toBe('A1');
+    expect(L2.coord(6, 9)).toBe('D2');
+  });
+});
+

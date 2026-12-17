@@ -124,6 +124,50 @@ export const HOW: Record<string, HowTo> = {
     ex: [{ pic: ['⛺🌳⬜', '⬜⬜⬜', '⬜🌳⛺'], en: 'Each tree has its own tent beside it, and the two tents do not touch.', ja: 'どの木にもとなりにテントがあり、テントどうしはくっついていない。' }],
     tip: ['Rows and columns with 0 → fill them with 🌱. Squares not next to any tree can never hold a tent.', '0の行・列は🌱でうめよう。木のとなりでないマスにはテントは置けない。'],
   },
+  detective: {
+    steps: [
+      ['Each person has ONE thing in each group (one pet, one color…), and no two people have the same thing.', '1人に1つずつ（ペット1ぴき、色1つ…）。同じものを持つ人は2人いない。'],
+      ['Read each clue. "Ken doesn\'t have the cat." → put ✗ where Ken meets 🐱.', 'ヒントを読もう。「Ken doesn\'t have the cat.」→ Kenと🐱のマスに✗。'],
+      ['"The person with the dog likes red." → whoever gets 🐶 must also get 🔴.', '「The person with the dog likes red.」→ 🐶の人は🔴も好き。'],
+      ['When a row or column has only one empty square left, it must be ✓. A ✓ puts ✗ in the rest of its row and column for you.', '行か列で空きが1つだけなら、そこは✓。✓を置くと、同じ行と列の残りに自動で✗。'],
+      ['Tap a square: ✗ (no) → ✓ (yes) → empty. Tap a clue to hear it and tick it off. Solved when every ✓ is right.', 'マスをタップ：✗（ちがう）→ ✓（そう）→ 空。ヒントをタップすると読み上げ＆チェック。ぜんぶの✓が正しければクリア。'],
+    ],
+    ex: [{ pic: ['    🐶 🐱 🐰', 'Ken ✗ ✓ ✗', 'Yui ✓ ✗ ✗', 'Mei ✗ ✗ ✓'], en: 'One ✓ in every row and every column: Ken 🐱, Yui 🐶, Mei 🐰.', ja: 'どの行・列にも✓は1つ：Ken 🐱、Yui 🐶、Mei 🐰。' }],
+    tip: ['Do the "doesn\'t" clues first: many ✗ quickly leave only one possible square.', 'まず「doesn\'t」のヒントで✗をたくさん置こう。すぐに残りが1マスになる。'],
+  },
+  sea: {
+    steps: [
+      ['The ships shown above the sea are hidden in the grid. Ships are straight lines (across or down).', '海の上に出ている船が、グリッドにかくれている。船はまっすぐ（たてか横）。'],
+      ['The numbers on the right = ship squares in that row. The numbers below = ship squares in that column. Green = correct, red = too many.', '右の数字＝その行の船のマス数、下の数字＝その列の船のマス数。緑＝正解、赤＝多すぎ。'],
+      ['Ships never touch each other, not even at a corner.', '船どうしはくっつかない（ななめもだめ）。'],
+      ['Squares with an orange frame are given: ship or 🌊 water.', 'オレンジのわくのマスは最初から決まっている（船か🌊水）。'],
+      ['Tap: 🚢 ship → 🌊 water → empty. Say the square out loud: "B-4!" (letter across, number down).', 'タップ：🚢船 → 🌊水 → 空。マスの名前を言おう：「B-4！」（横がアルファベット、たてが数字）。'],
+    ],
+    ex: [{ pic: ['  A B C', '1 ⬛⬛🌊', '2 🌊🌊🌊', '3 ⬛🌊⬛'], en: 'A 2-ship at A1–B1 and two 1-ships at A3 and C3. None of them touch.', ja: 'A1–B1に2マスの船、A3とC3に1マスの船。どれもくっついていない。' }],
+    tip: ['A row or column with 0 → all 🌊 water. Around every ship square, the corners are always water.', '0の行・列はぜんぶ🌊。船のマスのななめは、いつも水。'],
+  },
+  bridges: {
+    steps: [
+      ['Each circle is an island. Its number = how many bridges must touch it.', '丸は島。数字＝その島につながる橋の数。'],
+      ['Tap one island, then another island in a straight line (across or down). Tap again for 2 bridges, again to remove.', '島をタップ → まっすぐ先の島をタップで橋1本。もう一度で2本、もう一度で消える。'],
+      ['Bridges go straight, never cross another bridge, and never jump over an island.', '橋はまっすぐ。ほかの橋と交わらない。島をとびこえない。'],
+      ['At most 2 bridges between the same two islands.', '同じ2つの島の間は2本まで。'],
+      ['All the islands must be joined into one group. Green island = finished, red = too many.', 'ぜんぶの島が1つにつながればクリア。緑＝OK、赤＝多すぎ。'],
+    ],
+    ex: [{ pic: ['②══①', '║', '①'], en: 'The top-left 2 has two bridges: one to each 1.', ja: '左上の2には橋が2本：それぞれの1へ1本ずつ。' }],
+    tip: ['Start with islands that have only one neighbour, and with big numbers in corners (a corner 4 = 2 + 2).', 'となりが1つしかない島や、すみの大きい数字から始めよう（すみの4＝2本＋2本）。'],
+  },
+  sudoku: {
+    steps: [
+      ['Every row has each fruit exactly once.', 'どの行にも、それぞれのフルーツが1つずつ。'],
+      ['Every column has each fruit exactly once.', 'どの列にも、それぞれのフルーツが1つずつ。'],
+      ['Every box (inside the thick lines) has each fruit exactly once.', '太い線でかこまれたブロックにも、1つずつ。'],
+      ['Choose a fruit at the top, then tap squares to place it (tap again to remove). Say its name!', '上でフルーツをえらび、マスをタップして置こう（もう一度で消える）。名前を言おう！'],
+      ['Yellow squares are given. A red square clashes with the same fruit in its row, column or box.', '黄色のマスは最初から。赤いマスは同じ行・列・ブロックに同じフルーツがある。'],
+    ],
+    ex: [{ pic: ['🍎🍌│🍇🍊', '🍇🍊│🍎🍌', '────┼────', '🍌🍎│🍊🍇', '🍊🍇│🍌🍎'], en: 'A finished 4×4: no fruit repeats in any row, column or 2×2 box.', ja: '完成した4×4：どの行・列・2×2ブロックにも同じフルーツはない。' }],
+    tip: ['Look for a row, column or box with only one empty square: the missing fruit goes there.', '空きが1つだけの行・列・ブロックをさがそう。足りないフルーツがそこに入る。'],
+  },
   akari: {
     steps: [
       ['Light squares are rooms. Black squares are walls.', '明るいマスは部屋、黒いマスはかべ。'],

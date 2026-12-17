@@ -1,5 +1,5 @@
 // @ts-nocheck -- checked by Puzzle Dojo tests; the rules live in logic.ts (strict)
-/* 🥷 Tsunagi's Puzzle Dojo (Dec 2026) — twelve logic puzzles inspired by Simon Tatham's Portable Puzzle Collection
+/* 🥷 Tsunagi's Puzzle Dojo (Dec 2026) — sixteen logic puzzles (12 + Detective Grid, Sea Battle, Island Bridges, Picture Sudoku on 17 Dec) inspired by Simon Tatham's Portable Puzzle Collection
    (https://www.chiark.greenend.org.uk/~sgtatham/puzzles/ — the puzzle ideas only; every line of code here is our own).
    English is woven in, never in the way:
    💡 a hint costs one English question (answer it → the hint appears; wrong → the right answer is shown, try again later);
@@ -14,6 +14,7 @@ import { sfx } from '../../lib/sfx';
 import { isDemo } from '../../lib/demo';
 import { Tsunagi } from '../../components/tsunagi';
 import { FlipBoard, SlideBoard, PopBoard, MinesBoard, FloodBoard, UntangleBoard, NetBoard, PegBoard, CodeBoard, PictureBoard, TentsBoard, AkariBoard } from './boards';
+import { DetectiveBoard, SeaBoard, BridgesBoard, SudokuBoard } from './boards2';
 import { HOW } from './rules';
 import './puzzledojo.css';
 
@@ -30,6 +31,10 @@ export const PUZZLES: { id: string; emoji: string; name: string; ja: string; fro
   { id: 'picture', emoji: '🖼️', name: 'Picture Logic', ja: 'お絵かきロジック', from: 'Pattern', C: PictureBoard, tint: '#14b8a6', rule: 'The numbers say how many squares in a row are filled, in order. Fill the right squares and an English word appears! Drag to paint.', ruleJa: '数字のヒントでマスをぬると、英単語の絵が出てくるよ！' },
   { id: 'tents', emoji: '⛺', name: 'Camp Tsukuba', ja: 'キャンプつくば', from: 'Tents', C: TentsBoard, tint: '#16a34a', rule: 'Every tree 🌳 gets one tent ⛺ next to it (up, down, left or right). Tents never touch, not even corners. The numbers say how many tents are in each row and column.', ruleJa: '木🌳のとなりにテント⛺を1つ。テントどうしはくっつかない。数字は列のテントの数。' },
   { id: 'akari', emoji: '💡', name: 'Lantern House', ja: 'ちょうちんハウス', from: 'Light Up', C: AkariBoard, tint: '#f59e0b', rule: 'Put lanterns 🏮 in the rooms. Light shines up, down, left and right until a wall. Light every room, but two lanterns must never see each other. A number = lanterns touching that wall.', ruleJa: 'ちょうちんで部屋をぜんぶ明るく。ちょうちんどうしが見えてはダメ。数字＝となりのちょうちんの数。' },
+  { id: 'detective', emoji: '🕵️', name: 'Detective Grid', ja: '名たんていグリッド', from: 'logic grid puzzles', C: DetectiveBoard, tint: '#6366f1', rule: 'Read the English clues and find out who has which pet (and who likes which color or food). Mark ✗ for "no" and ✓ for "yes".', ruleJa: '英語のヒントを読んで、だれがどのペットか（好きな色・食べ物も）を当てよう。✗＝ちがう、✓＝そう。' },
+  { id: 'sea', emoji: '🚢', name: 'Sea Battle', ja: 'シーバトル', from: 'Battleships', C: SeaBoard, tint: '#0284c7', rule: 'Find all the hidden ships. The numbers say how many ship squares are in each row and column. Ships never touch, not even at corners. Say the square: “B-4!”', ruleJa: 'かくれた船をぜんぶ見つけよう。数字はその列の船のマスの数。船どうしはくっつかない。マスの名前を言おう：「B-4！」' },
+  { id: 'bridges', emoji: '🌉', name: 'Island Bridges', ja: 'アイランドブリッジ', from: 'Hashi (Bridges)', C: BridgesBoard, tint: '#0f766e', rule: 'Join the islands with bridges. Each island’s number = how many bridges touch it. Bridges go straight, never cross, and at most 2 join the same two islands. All islands must be joined.', ruleJa: '島を橋でつなごう。島の数字＝その島の橋の数。橋はまっすぐ、交わらない、同じ島どうしは2本まで。ぜんぶの島をつなげよう。' },
+  { id: 'sudoku', emoji: '🍱', name: 'Picture Sudoku', ja: 'ピクチャー数独', from: 'Sudoku', C: SudokuBoard, tint: '#f97316', rule: 'Put the fruits in the squares. Every row, every column and every box has each fruit exactly once. Say each fruit as you place it!', ruleJa: 'マスにフルーツを入れよう。どの行・列・ブロックにも、同じフルーツは1つずつ。置くときにフルーツの名前を言おう！' },
 ];
 export const BELTS: { at: number; name: string; ja: string; c: string }[] = [
   { at: 0, name: 'White Belt', ja: '白帯', c: '#f8fafc' }, { at: 5, name: 'Yellow Belt', ja: '黄帯', c: '#facc15' }, { at: 12, name: 'Orange Belt', ja: 'オレンジ帯', c: '#fb923c' },
@@ -90,7 +95,7 @@ export function PuzzleDojoFZ({ hooks, items = [] }: { hooks: Hooks; items?: { w:
   return <div className={'pd-root' + (fs ? ' fs' : '')} ref={root}>
     {!P && <>
       <header className="pd-head">
-        <div className="pd-title"><span className="pd-logo"><Tsunagi pose="chalk" size={92} listen={false} always /></span><div><h2>Tsunagi’s Puzzle Dojo</h2><p lang="ja">ツナギのパズル道場 · 12 brain puzzles</p></div></div>
+        <div className="pd-title"><span className="pd-logo"><Tsunagi pose="chalk" size={92} listen={false} always /></span><div><h2>Tsunagi’s Puzzle Dojo</h2><p lang="ja">ツナギのパズル道場 · 16 brain puzzles</p></div></div>
         <div className="pd-beltbox"><Belt c={belt.c} /><div><b>{belt.name}</b> <span lang="ja">{belt.ja}</span><div className="pd-bar"><i style={{ width: nextBelt ? Math.min(100, ((tot - belt.at) / (nextBelt.at - belt.at)) * 100) + '%' : '100%' }} /></div><span className="u-small">⭐ {tot} {nextBelt ? `· ${nextBelt.at - tot} more for ${nextBelt.name}` : '· the highest rank!'}</span></div></div>
       </header>
       <div className="pd-diffs" role="radiogroup" aria-label="Level">{DIFF.map((x, i) => <button key={i} role="radio" aria-checked={d === i} className={'pd-diff' + (d === i ? ' on' : '')} onClick={() => { setD(i); store.set('pdojo.diff', i); sfx.tick(); }}>{x.s} {x.n} <span lang="ja">{x.ja}</span></button>)}</div>
@@ -98,7 +103,7 @@ export function PuzzleDojoFZ({ hooks, items = [] }: { hooks: Hooks; items?: { w:
         <span className="pd-cemo">{p.emoji}</span><b>{p.name}</b><span className="u-small" lang="ja">{p.ja}</span>
         <span className="pd-cstars" aria-label={`best ${st[d] || 0} stars`}>{[0, 1, 2].map(k => <i key={k} className={(st[d] || 0) > k ? 'on' : ''}>★</i>)}</span></button>; })}</div>
       <div className="pd-foot"><span>🏅 This session: <b>{score}</b> points · 🧠 {stats.current.c}/{stats.current.a} questions</span><span className="pd-footbtns"><button className="u-btn" onClick={full}>⛶ {fs ? 'Exit full screen' : 'Full screen'}</button><button className="u-btn u-main" onClick={() => hooks.done(score, stats.current.c, stats.current.a)}>🏁 Finish</button></span></div>
-      <p className="u-small pd-credit">Puzzle ideas from Simon Tatham’s Portable Puzzle Collection (Flip, Fifteen, Same Game, Mines, Flood, Untangle, Net, Pegs, Guess, Pattern, Tents, Light Up). Made new for the Learning Hub.</p>
+      <p className="u-small pd-credit">Puzzle ideas from Simon Tatham’s Portable Puzzle Collection (Flip, Fifteen, Same Game, Mines, Flood, Untangle, Net, Pegs, Guess, Pattern, Tents, Light Up) and classic logic puzzles (logic grids, Battleships, Hashi, Sudoku). Made new for the Learning Hub.</p>
     </>}
 
     {P && <div className="pd-play" style={{ '--tint': P.tint }}>

@@ -1,0 +1,70 @@
+/* 🥷 Puzzle Dojo · Detective Grid, Sea Battle, Island Bridges, Picture Sudoku */
+.pd2-emo { font-size: 1.5em; line-height: 1; display: block; }
+.pd2-tipline { margin: .2rem 0 0; text-align: center; opacity: .8; max-width: 36rem; }
+
+/* 🕵️ Detective Grid */
+.pd2-det { max-width: 46rem; }
+.pd2-clues { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 6px; width: min(94vw, 40rem); counter-reset: clue; }
+.pd2-clues li { counter-increment: clue; }
+.pd2-clue { width: 100%; text-align: left; padding: 9px 12px 9px 2.4rem; border-radius: 12px; border: 1px solid var(--u-line, #0002); background: var(--u-card, #fff); color: inherit;
+  font: 700 1.05rem/1.35 var(--u-body, inherit); cursor: pointer; position: relative; }
+.pd2-clue::before { content: counter(clue); position: absolute; left: .7rem; top: 50%; transform: translateY(-50%); width: 1.3rem; height: 1.3rem; border-radius: 50%;
+  display: grid; place-items: center; font-size: .8rem; background: var(--tint, #6366f1); color: #fff; }
+.pd2-clue.used { opacity: .5; text-decoration: line-through; }
+.pd2-tables { display: flex; flex-wrap: wrap; gap: 14px; justify-content: center; }
+.pd2-tab { border-collapse: separate; border-spacing: 4px; }
+.pd2-tab th { font: 800 .95rem var(--u-display, inherit); padding: 2px 6px; text-align: center; }
+.pd2-tab thead th small { display: block; font-weight: 600; font-size: .72rem; opacity: .8; }
+.pd2-tab tbody th { text-align: right; }
+.pd2-mark { width: clamp(2.6rem, 11vw, 3.4rem); aspect-ratio: 1; border-radius: 10px; border: 2px solid var(--u-line, #0002); background: var(--u-card, #fff); color: inherit;
+  font: 900 1.4rem var(--u-display, inherit); cursor: pointer; }
+.pd2-mark.no { color: #dc2626; background: #fee2e2; border-color: #fecaca; }
+.pd2-mark.yes { color: #fff; background: #16a34a; border-color: #16a34a; }
+
+/* 🚢 Sea Battle */
+.pd2-fleet { display: flex; flex-wrap: wrap; gap: 8px; justify-content: center; }
+.pd2-ship { display: inline-flex; gap: 2px; padding: 3px; border-radius: 8px; background: #e0f2fe; }
+.pd2-ship i { width: 14px; height: 14px; border-radius: 4px; background: #334155; }
+.pd2-sea { display: grid; grid-template-columns: auto auto auto; grid-template-rows: auto auto auto; gap: 4px; align-items: stretch; }
+.pd2-letters { display: grid; grid-template-columns: repeat(var(--n), 1fr); gap: 4px; padding: 0; }
+.pd2-nums { display: grid; grid-template-rows: repeat(var(--n), 1fr); gap: 4px; padding: 0; }
+.pd2-sea .pd2-rc { padding: 0; gap: 4px; } .pd2-sea .pd2-cc { padding: 0; gap: 4px; }
+.pd2-letters span, .pd2-nums span { display: grid; place-items: center; font: 800 .85rem var(--u-display, inherit); opacity: .65; min-width: 1.2rem; }
+.pd2-sea .pd-grid.pd2-water { width: min(calc(100vw - 5.5rem), 56vh, 30rem); }
+.pd2-sq { background: #bae6fd; border-radius: 8px; font-size: 1.1rem; }
+.pd2-sq.wave { background: #e0f2fe; }
+.pd2-sq.ship { background: #334155; box-shadow: inset 0 -4px 0 #0f172a; }
+.pd2-sq.given { outline: 3px solid #f59e0b; outline-offset: -3px; }
+.pd2-sq.given.ship { background: #1e293b; }
+
+/* 🌉 Island Bridges */
+.pd2-bridges { width: min(94vw, 62vh, 36rem); aspect-ratio: 1; touch-action: manipulation; user-select: none; -webkit-user-select: none; }
+.pd2-seab { fill: #e0f2fe; }
+.pd2-edge { cursor: pointer; }
+.pd2-hit { stroke: transparent; stroke-width: .5; }
+.pd2-br line { stroke: #92400e; stroke-width: .1; stroke-linecap: round; }
+.pd2-edge.bad .pd2-hit { stroke: rgba(220, 38, 38, .35); }
+.pd2-ghost line { stroke: #facc15; stroke-width: .12; stroke-dasharray: .18 .12; animation: pd2-blink 1s ease-in-out infinite; }
+@keyframes pd2-blink { 50% { opacity: .3; } }
+.pd2-isl { cursor: pointer; }
+.pd2-isl circle { fill: #fff; stroke: #0f766e; stroke-width: .07; transition: fill .2s; }
+.pd2-isl text { font: 800 .46px var(--u-display, sans-serif); text-anchor: middle; fill: #0f172a; pointer-events: none; }
+.pd2-isl.done circle { fill: #bbf7d0; stroke: #16a34a; }
+.pd2-isl.over circle { fill: #fecaca; stroke: #dc2626; }
+.pd2-isl.sel circle { fill: #fde68a; stroke: #f59e0b; stroke-width: .11; }
+
+/* 🍱 Picture Sudoku */
+.pd2-pens { display: flex; flex-wrap: wrap; gap: 6px; justify-content: center; }
+.pd2-pen { display: flex; flex-direction: column; align-items: center; min-width: 4.2rem; padding: 6px 8px; border-radius: 12px; border: 2px solid var(--u-line, #0002);
+  background: var(--u-card, #fff); color: inherit; font: inherit; cursor: pointer; }
+.pd2-pen small { font-weight: 700; font-size: .75rem; }
+.pd2-pen.on { border-color: var(--tint, #f97316); background: color-mix(in srgb, var(--tint, #f97316) 16%, transparent); transform: translateY(-2px); }
+.pd2-pen.full { opacity: .55; }
+.pd-grid.pd2-sud { gap: 4px; width: min(90vw, 58vh, 30rem); }
+.pd2-sc { background: var(--u-card, #fff); border-radius: 8px; font-size: clamp(1.1rem, 5vw, 1.9rem); border: 1px solid var(--u-line, #0001);
+  box-shadow: var(--sx, 0) 0 0 #64748b, 0 var(--sy, 0) 0 #64748b, var(--sx, 0) var(--sy, 0) 0 #64748b; }
+.pd2-sc.given { background: #fef3c7; }
+.pd2-sc.bad { background: #fecaca; }
+.pd2-sc.br { --sx: 4px; border-top-right-radius: 0; border-bottom-right-radius: 0; }
+.pd2-sc.bb { --sy: 4px; border-bottom-left-radius: 0; border-bottom-right-radius: 0; }
+@media (prefers-reduced-motion: reduce) { .pd2-ghost line { animation: none; } }

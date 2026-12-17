@@ -144,6 +144,17 @@ Checks before pushing (in a clone):
 - Deploy in batches (one Publish for many changes); Netlify by hand only.
 
 ## 6. Recent features worth knowing
+- **🥷 Puzzle Dojo: 4 more puzzles (16 now)** (17 Dec 2026, ideas from puzzle-bridges.com, puzzles.twistymaze.com,
+  logic.puzzlebaron.com — puzzle types only, all code our own, `puzzledojo/logic2.ts` + `boards2.tsx` + `puzzledojo2.css`).
+  🕵️ **Detective Grid**: logic grid with simple English clues ("Ken doesn't have the cat.", "The person with the dog
+  likes red."), tap to hear + tick off; Easy 3 people × 1 group, Medium 3 × 2 (pet + color), Hard 4 × 2 (pet + food);
+  ✓ fills ✗ in its row/column. 🚢 **Sea Battle** (Battleships): 6/7/8 grids, row/column counts, orange-framed givens,
+  says the square ("B 4", 🔊 toggle). 🌉 **Island Bridges** (Hashi): tap island → island in line = 1 → 2 → 0 bridges,
+  crossing refused, green/red islands. 🍱 **Picture Sudoku**: 4×4 (Easy) / 6×6 (Medium, Hard) with fruits
+  (apple, banana, grapes, orange, strawberry, peach), says each fruit. Every generator is checked by a solver: exactly
+  ONE answer (tests: `logic.test.ts` "one fair answer each"). Full EN/JA rules in `rules.ts`. freegen.app images were
+  NOT used (the cloud workspace can't bring images back from it); the boards use the app's 3D emoji. Clue sentences
+  use the tablet voice (too many combinations to pre-record).
 - **🛑 No more frozen browser (Living Art + gate sky)** (17 Dec 2026, Renjith: the gallery froze the whole browser
   on his school PC). Cause: no real graphics chip (software WebGL) and/or Windows compiling the big shaders, so one
   frame took seconds. Now `ArtCanvas.tsx` never draws live without a real chip (`failIfMajorPerformanceCaveat` +
