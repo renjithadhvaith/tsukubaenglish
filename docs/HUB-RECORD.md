@@ -144,13 +144,10 @@ Checks before pushing (in a clone):
 - Deploy in batches (one Publish for many changes); Netlify by hand only.
 
 ## 6. Recent features worth knowing
-- **❄️ Seasons + ✨ word constellation on the gate sky** (17 Dec 2026): the Planet Kizuna shader now has the season
-  by month — snow Dec–Feb, sakura petals Mar–Apr, fireflies May–Aug, red/orange/yellow leaves Sep–Nov
-  (`seasonOf` in `kizunaSkyPalette.ts`). Every 30 s the gate's current word is drawn as a constellation in the empty
-  sky between the tagline and the card (`WordConstellation.tsx`, letters from `starFont.ts`, A–Z on a 4×6 grid):
-  stars pop in letter by letter, lines join them, it holds ~10 s, then fades. It follows the reel's arrows. The gap
-  is measured, so the gate layout never moves; it hides if the gap is under 34 px. Decorative only (aria-hidden).
-  Reduce motion: shown still. Test: `wordconstellation.test.tsx` (every gate word draws).
+- **❄️ Seasons on the gate sky** (17 Dec 2026): the Planet Kizuna shader now has the season by month — snow Dec–Feb,
+  sakura petals Mar–Apr, fireflies May–Aug, red/orange/yellow leaves Sep–Nov (`seasonOf` in `kizunaSkyPalette.ts`).
+  (A Word of the Day constellation was tried on the gate and taken off the same day — Renjith: the gate is already
+  wonderful; the constellation belongs on Home. `WordConstellation.tsx` + `starFont.ts` are kept for Home.)
 - **🪐 Live Planet Kizuna sky on the welcome gate** (17 Dec 2026): one small WebGL shader
   (`src/arcade/components/KizunaSky.tsx`, colours in `kizunaSkyPalette.ts`) paints a slow banded gas giant with a ring
   and a little moon in the top-right corner, twinkling stars and a soft aurora low on the screen. Nothing new is

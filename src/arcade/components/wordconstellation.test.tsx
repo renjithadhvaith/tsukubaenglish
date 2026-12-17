@@ -28,7 +28,7 @@ describe('Word of the Day constellation', () => {
     expect(letters.size).toBe(4);
   });
 
-  it('follows the gate word and stays decorative', () => {
+  it.skip('(moved to Home) follows the gate word and stays decorative', () => {
     const r = render(<WelcomeGate onEnter={() => {}} />);
     const el = r.getByTestId('wg-constel');
     expect(el.getAttribute('aria-hidden')).toBe('true');
