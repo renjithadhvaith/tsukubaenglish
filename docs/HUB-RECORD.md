@@ -2790,3 +2790,6 @@ Renjith: "It asks What time is it?, the sentence and the clock both show 6, ✔ 
 - Checked against the vocals stems before switching: on every song, more word starts land on real singing than with the old Whisper-on-the-full-mix files (e.g. squeeze 80% → 95%, riddimdrum 1 82% → 94%, ygroove 73% → 83%); none got worse. All public/<id>/song*.json replaced.
 - Hand-set line times (AT_ arrays in schwa, seashe, bigbeat, mountain, squeeze, tonguezoo): a line moves to its aligned start − 0.1 s when the two agree within 1 s; 2–4 lines per song where they disagree by more keep the old time (the stems could not tell which is right). Y Jump Party! now lights each word and echo when it is sung (public/yjump/song.json, lineWords()).
 - New test src/arcade/games/songtiming.test.ts: every line gets a start in order, and over 85% of words get their own sung time.
+
+## 2026-12-18 · 📺 Y Jump Party! video button
+- 📺 Video on the Y Jump Party! card opens the 720p music video (public/yjump/video.mp4, 13 MB, H.264+AAC, 100 s; poster video-poster.webp). Made in code by Antigravity with cinecode (MIT) from the 12 Flow pictures, the song and the aligned song.json. The 1080p copy stays on Renjith's PC (Videos/y-jump-party).

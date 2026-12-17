@@ -1,7 +1,7 @@
 // @vitest-environment jsdom
 /* 🦘 Y Jump Party!: lyric lines in time order, every picture shipped, Y words found, and it sits in Song Hub next to Y Groove. */
 import { describe, it, expect, afterEach } from 'vitest';
-import { render, cleanup } from '@testing-library/react';
+import { render, cleanup, fireEvent } from '@testing-library/react';
 import { existsSync, readFileSync } from 'node:fs';
 import { LINES, PICS, isY, lineAt, lineWords, YJump } from './yjump';
 import { HUB_SONGS } from './songhub';
@@ -26,6 +26,7 @@ describe('Y Jump Party!', () => {
     for (const p of PICS) expect(existsSync(`public/yjump/${p}.webp`), p).toBe(true);
     expect(existsSync('public/yjump/song.mp3')).toBe(true);
     expect(existsSync('public/yjump/song.json')).toBe(true);
+    expect(existsSync('public/yjump/video.mp4')).toBe(true);
   });
   it('lights up the /j/ Y words', () => {
     expect(['Yellow', 'yo-yo,', 'yuh,', 'Yes!', 'Y,', "you're"].every(isY)).toBe(true);
@@ -37,8 +38,10 @@ describe('Y Jump Party!', () => {
   });
   it('renders the stage with the play button', () => {
     (globalThis as any).fetch = async () => ({ ok: false, status: 404, headers: { get: () => null } });
-    const { getByLabelText, container } = render(<YJump />);
+    const { getByLabelText, getByText, container } = render(<YJump />);
     expect(getByLabelText('Play')).toBeTruthy();
     expect(container.querySelectorAll('.yj-pic img').length).toBe(PICS.length);
+    fireEvent.click(getByText('📺 Video'));
+    expect(container.querySelector('.yj-film video')?.getAttribute('src')).toBe('/yjump/video.mp4');
   });
 });
