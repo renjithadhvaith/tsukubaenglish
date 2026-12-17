@@ -28,7 +28,7 @@ export const LINES: { part: string; line: string; echo?: string; pic: string; ac
   { part: 'Verse 1', line: 'A big yak in the snow!', echo: 'Yak!', pic: 'yak', act: 'shout', t: 15.56 },
   { part: 'Verse 1', line: 'Yuh, yuh, yuh, here we go!', pic: 'yes', act: 'shout', t: 19.78 },
   { part: 'Chorus', line: 'Y, Y, what do you say?', echo: 'Yuh, yuh, yuh!', pic: 'bigy', act: 'shout', t: 23.74 },
-  { part: 'Chorus', line: 'Jump up high and shout hooray!', pic: 'jump', act: 'jump', t: 30.24 },
+  { part: 'Chorus', line: 'Jump up high and shout hooray!', pic: 'jump', act: 'jump', t: 27.88 },
   { part: 'Chorus', line: 'Yes! Yeah!', echo: 'Yes! Yeah!', pic: 'yes', act: 'shout', t: 31.74 },
   { part: 'Chorus', line: 'Y Groove, all day!', pic: 'bigy', act: 'jump', t: 35.92 },
   { part: 'Verse 2', line: 'Yawn like a lion, aaah!', echo: 'Yawn!', pic: 'lion', act: 'yawn', t: 39.14 },

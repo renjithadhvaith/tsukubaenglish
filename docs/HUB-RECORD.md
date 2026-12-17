@@ -2793,3 +2793,7 @@ Renjith: "It asks What time is it?, the sentence and the clock both show 6, ✔ 
 
 ## 2026-12-18 · 📺 Y Jump Party! video button
 - 📺 Video on the Y Jump Party! card opens the 720p music video (public/yjump/video.mp4, 13 MB, H.264+AAC, 100 s; poster video-poster.webp). Made in code by Antigravity with cinecode (MIT) from the 12 Flow pictures, the song and the aligned song.json. The 1080p copy stays on Renjith's PC (Videos/y-jump-party).
+
+## 2026-12-18 · 🔧 Stacked word times repaired
+- Renjith heard "Jump up high and shout hooray!" come up late in Y Jump Party! chorus 1 (0:28). Cause: stable-ts stacked 8 words on one time (30.34 s). Fixed from the beat grid (bar at 28.04 s) and the vocals-stem onsets: Yuh ×3 27.18–27.65, Jump 27.98 … hooray 30.05; that line now starts at 27.88.
+- Same glitch (3–5 words on one time) spread over the sung onsets in schwa (66.7 s), tonguezoo (55.4 s) and mountain (107 s).
