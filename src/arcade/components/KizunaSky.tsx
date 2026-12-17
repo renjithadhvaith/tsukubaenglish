@@ -142,6 +142,16 @@ void main(){
   gl_FragColor=vec4(col,1.);
 }`;
 
+function softwareRenderer(gl: WebGLRenderingContext): boolean {
+  try {
+    const ext = gl.getExtension('WEBGL_debug_renderer_info');
+    const r = String(gl.getParameter(ext ? ext.UNMASKED_RENDERER_WEBGL : gl.RENDERER) || '');
+    return /swiftshader|llvmpipe|software|basic render|softpipe|mesa offscreen/i.test(r);
+  } catch {
+    return false;
+  }
+}
+
 /** Max pixels the shader draws (keeps school tablets smooth). */
 const MAX_PIXELS = 650_000;
 const FRAME_MS = 1000 / 30;
@@ -173,11 +183,13 @@ export function KizunaSky({ still = false, onReady }: { still?: boolean; onReady
       return undefined;
     }
     try {
-      gl = canvas.getContext('webgl', { antialias: false, alpha: false, depth: false, powerPreference: 'low-power', premultipliedAlpha: false }) as WebGLRenderingContext | null;
+      gl = canvas.getContext('webgl', { antialias: false, alpha: false, depth: false, powerPreference: 'low-power', premultipliedAlpha: false, failIfMajorPerformanceCaveat: true }) as WebGLRenderingContext | null;
     } catch {
       gl = null;
     }
-    if (!gl) {
+    if (!gl || softwareRenderer(gl)) {
+      // no real graphics chip (many school PCs): drawing the sky on the CPU could freeze the browser, keep the CSS orbs
+      try { gl?.getExtension('WEBGL_lose_context')?.loseContext(); } catch { /* ignore */ }
       readyRef.current?.(false);
       return undefined;
     }
@@ -248,15 +260,26 @@ export function KizunaSky({ still = false, onReady }: { still?: boolean; onReady
     let raf = 0;
     let last = 0;
     let first = true;
+    const px = new Uint8Array(4);
+    let gaveUp = false;
     const draw = (now: number) => {
       gl!.uniform1f(U.time, still ? 40 : (now - t0) / 1000);
+      const t = performance.now();
       gl!.drawArrays(gl!.TRIANGLES, 0, 3);
       if (first) {
         first = false;
+        gl!.readPixels(0, 0, 1, 1, gl!.RGBA, gl!.UNSIGNED_BYTE, px); // wait for the first frame: is this machine fast enough?
+        if (performance.now() - t > 120) {
+          gaveUp = true; // too slow: stop, keep the calm CSS orbs
+          cancelAnimationFrame(raf);
+          readyRef.current?.(false);
+          return;
+        }
         readyRef.current?.(true);
       }
     };
     const loop = (now: number) => {
+      if (gaveUp) return;
       raf = requestAnimationFrame(loop);
       if (now - last < FRAME_MS) return;
       last = now;
@@ -271,7 +294,7 @@ export function KizunaSky({ still = false, onReady }: { still?: boolean; onReady
       if (still) draw(performance.now());
     };
     const onVis = () => {
-      if (still) return;
+      if (still || gaveUp) return;
       cancelAnimationFrame(raf);
       if (!document.hidden) raf = requestAnimationFrame(loop);
     };

@@ -144,6 +144,13 @@ Checks before pushing (in a clone):
 - Deploy in batches (one Publish for many changes); Netlify by hand only.
 
 ## 6. Recent features worth knowing
+- **🛑 No more frozen browser (Living Art + gate sky)** (17 Dec 2026, Renjith: the gallery froze the whole browser
+  on his school PC). Cause: no real graphics chip (software WebGL) and/or Windows compiling the big shaders, so one
+  frame took seconds. Now `ArtCanvas.tsx` never draws live without a real chip (`failIfMajorPerformanceCaveat` +
+  `softwareGpu()` renderer check), compiles in the background (`KHR_parallel_shader_compile`), speed-tests on a
+  64×48 picture before anything bigger, grows 256→640 only while frames are fast, and stops at once on a 120 ms
+  frame. Otherwise the still picture stays with a gentle CSS drift. `KizunaSky.tsx` (gate) got the same chip check and
+  a first-frame time limit (keeps the CSS orbs). Test hook: `localStorage['la.forceLive']='1'`.
 - **🎨 Tsunagi's Living Art Gallery** (17 Dec 2026, Fun Zone, 31 games now): 31 moving pictures that are live code —
   real-time WebGL2 shaders from gokayfem/glsl-studies (MIT; `public/livingart/LICENSE.txt` + `THIRD_PARTY_NOTICES.md`
   copied with them; credit line in the game). Comet, galaxy, honey, soap bubble, icicle, water dragon, sunflower,
