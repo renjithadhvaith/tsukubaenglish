@@ -144,6 +144,20 @@ Checks before pushing (in a clone):
 - Deploy in batches (one Publish for many changes); Netlify by hand only.
 
 ## 6. Recent features worth knowing
+- **🎨 Tsunagi's Living Art Gallery** (17 Dec 2026, Fun Zone, 31 games now): 31 moving pictures that are live code —
+  real-time WebGL2 shaders from gokayfem/glsl-studies (MIT; `public/livingart/LICENSE.txt` + `THIRD_PARTY_NOTICES.md`
+  copied with them; credit line in the game). Comet, galaxy, honey, soap bubble, icicle, water dragon, sunflower,
+  strawberry, nautilus shell, crystals, latte, desert, waterfall… in 9 groups. 🖼️ **Look & Say**: open a picture, hear
+  “It's a comet!”, pick 2 of 3 describing words → “It's bright and fast.” (tap to hear) → ⭐ I said it! (+20, once per
+  picture, remembered on the device). 🎯 **What is it?**: 8 pictures open through a round window over 12 s; 3 names
+  (one from another group); ⭐⭐⭐ early / ⭐⭐ half / ⭐ late / 0 after a wrong try. Files:
+  `src/arcade/games/livingart/` (data.ts strict, ArtCanvas.tsx, index.tsx, livingart.css, tests),
+  `public/livingart/shaders/*.glsl` (348 KB, fetched one at a time) + `thumbs/*.webp` (400×300, 456 KB).
+  Speed: thumbnail shows at once, the live picture fades in; drawing size steps down 640→480→360→256 if frames are
+  slow (heavy pictures start at 360 and 24 fps), and stays the still thumbnail on very slow devices; paused when the
+  tab is hidden; GPU context released on close. Reduce motion: still pictures, guess window half open.
+  Voice: 252 new lines in `scripts/colab/voice-batches/livingart.tsv` (`bun scripts/voice-livingart.ts`); until they
+  are recorded, missing lines use the tablet voice.
 - **✨ Word of the Day in the stars (Home)** (17 Dec 2026, Renjith chose “inside the Word of the Day card”): Home's
   📖 Word of the Day card is now a small night sky. When Home opens (and on every tap, which also says the word) the
   stars pop in letter by letter and lines join them to spell the word (≈4.6 s), then the picture and word fade in and

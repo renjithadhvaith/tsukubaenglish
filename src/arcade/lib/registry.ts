@@ -252,6 +252,7 @@ export function buildReachableRegistry(L0: LockSnapshot | null | undefined, pv =
     });
     /* 🎮 27 Nov 2026: every Fun Zone game by name (Monkey Escape, Lily Leap…), opening that game directly */
     for (const g of [
+      { id: 'livingart', name: "Tsunagi's Living Art Gallery", icon: '🎨', kw: 'アート 美術館 びじゅつかん 絵 うごく 形容詞 けいようし 説明 art gallery living art shader glsl moving pictures describe adjectives shiny round sticky comet honey dragon sunflower what is it look and say' },
       { id: 'puzzledojo', name: "Tsunagi's Puzzle Dojo", icon: '🥷', kw: 'パズル 道場 どうじょう 帯 ロジック 頭 brain puzzle logic tatham lantern flip word slide fifteen candy pop same game ninja mines minesweeper paint flood untangle yarn power town net peg jump color color code mastermind picture logic nonogram tents camp light up akari belt' },
       { id: 'ukiyoe', name: 'Ukiyo-e Express', icon: '🚂', kw: '浮世絵 うきよえ 汽車 電車 列車 旅 きっぷ 切符 富士山 筑波山 北斎 広重 ねんど 粘土 クレイ train ticket journey travel fuji tsukuba hokusai hiroshige vocabulary words' },
       { id: 'claymuseum', name: 'Night at the Clay Museum', icon: '🖼️', kw: 'ねんど 粘土 クレイ 美術館 博物館 絵 名画 アライグマ 前置詞 場所 on under in behind in front of next to between where is it museum painting art van gogh hokusai monet mona lisa' },
