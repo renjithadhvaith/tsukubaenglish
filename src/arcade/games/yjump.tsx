@@ -1,7 +1,6 @@
 // @ts-nocheck -- checked by Unit Arcade tests; skip strict type rules for this game file
 /* 🦘 Y Jump Party! (Song Hub, every grade): the /j/ sound of Y as a funk-pop sing-and-move song.
    Song: Google Lyria 4 in AI Studio (17 Dec 2026, Renjith's renbol2025 account) → public/yjump/song.mp3.
-   Video (📺): public/yjump/video.mp4, 720p, made in code by Antigravity with cinecode from these pictures + song.json.
    Pictures: Google Flow, Nano Banana 3 images only (no video credits), project "Dec 17 - 20:10" → public/yjump/*.webp.
    Timing (18 Dec): Demucs vocals stem + stable-ts align() of these exact lyrics (Antigravity, on Renjith's PC) →
    public/yjump/song.json, one {w,s,e} per word piece (line words, then echo words). LINES[].t = first word − 0.1 s.
@@ -69,7 +68,7 @@ export function lineAt(t: number): number { let c = -1; LINES.forEach((l, i) => 
 
 export function YJump({ ctx }: { ctx?: GameCtx }) {
   const audio = useRef<HTMLAudioElement | null>(null), lyric = useLyricDelay();
-  const [t, setT] = useState(0), [playing, setPlaying] = useState(false), [ok, setOk] = useState(true), [film, setFilm] = useState(false);
+  const [t, setT] = useState(0), [playing, setPlaying] = useState(false), [ok, setOk] = useState(true);
   const song = useSong('/yjump/song.mp3');
   const [words, setWords] = useState<W[] | null>(null);
   useEffect(() => { fetch('/yjump/song.json').then(r => r.ok ? r.json() : null).then(setWords).catch(() => setWords(null)); }, []);
@@ -111,15 +110,10 @@ export function YJump({ ctx }: { ctx?: GameCtx }) {
       </div>
       <div className="yj-controls">
         <button className={'yj-play' + (playing ? ' is-on' : '')} onClick={toggle} aria-label={playing ? 'Pause' : 'Play'}>{playing ? '❚❚' : '▶'}</button>
-        <button className="yj-jumpbtn" onClick={() => { audio.current?.pause(); setPlaying(false); setFilm(true); }} title="Watch the music video (made in code by Antigravity with cinecode)">📺 Video</button>
         <button className="yj-jumpbtn" onClick={() => jumpTo(LINES.findIndex(l => l.part === 'Break'))} title="Go to the FREEZE / JUMP break">🥶 Freeze game</button>
         <div className="yj-bar"><div style={{ width: `${audio.current && audio.current.duration ? (t / audio.current.duration) * 100 : 0}%` }} /></div>
         <KaraokeTools audio={audio} lyric={lyric} dark={false} />
       </div>
-      {film && <div className="yj-film" onClick={e => { if (e.target === e.currentTarget) setFilm(false); }}>
-        <video src="/yjump/video.mp4" poster="/yjump/video-poster.webp" controls autoPlay playsInline preload="metadata" />
-        <button className="yj-close" onClick={() => setFilm(false)} aria-label="Close the video">✕</button>
-      </div>}
       {!ok && song.url && <p style={{ textAlign: 'center', opacity: .7 }}>Tap ▶ to play the song.</p>}
       <style>{YJ_CSS}</style>
     </div>
@@ -148,9 +142,6 @@ const YJ_CSS = `
 .yj-play{width:64px;height:64px;border-radius:50%;border:none;font-size:24px;color:#fff;background:#1d3557;box-shadow:0 6px 0 #0d1b2a;cursor:pointer;flex:none}
 .yj-play.is-on{background:#2a9d8f;box-shadow:0 6px 0 #1e7268}
 .yj-jumpbtn{border:none;border-radius:999px;padding:10px 14px;font:inherit;font-weight:900;font-size:16px;background:#fff;color:#3a86ff;cursor:pointer;box-shadow:0 3px 0 rgba(0,0,0,.18)}
-.yj-film{position:fixed;inset:0;z-index:60;background:rgba(10,15,30,.88);display:flex;align-items:center;justify-content:center;padding:16px}
-.yj-film video{width:min(100%,1280px);max-height:90vh;border-radius:18px;background:#000}
-.yj-close{position:absolute;top:14px;right:14px;width:52px;height:52px;border-radius:50%;border:none;font-size:22px;font-weight:900;background:#fff;color:#1d3557;cursor:pointer}
 .yj-bar{flex:1;min-width:120px;height:10px;border-radius:9px;background:rgba(255,255,255,.35);overflow:hidden}.yj-bar div{height:100%;background:#fff}
 @keyframes yjPop{0%{transform:scale(.6)}70%{transform:scale(1.12)}100%{transform:scale(1)}}
 @keyframes yjHop{from{transform:translateY(0)}to{transform:translateY(-6px)}}

@@ -26,7 +26,6 @@ describe('Y Jump Party!', () => {
     for (const p of PICS) expect(existsSync(`public/yjump/${p}.webp`), p).toBe(true);
     expect(existsSync('public/yjump/song.mp3')).toBe(true);
     expect(existsSync('public/yjump/song.json')).toBe(true);
-    expect(existsSync('public/yjump/video.mp4')).toBe(true);
   });
   it('lights up the /j/ Y words', () => {
     expect(['Yellow', 'yo-yo,', 'yuh,', 'Yes!', 'Y,', "you're"].every(isY)).toBe(true);
@@ -41,7 +40,5 @@ describe('Y Jump Party!', () => {
     const { getByLabelText, getByText, container } = render(<YJump />);
     expect(getByLabelText('Play')).toBeTruthy();
     expect(container.querySelectorAll('.yj-pic img').length).toBe(PICS.length);
-    fireEvent.click(getByText('📺 Video'));
-    expect(container.querySelector('.yj-film video')?.getAttribute('src')).toBe('/yjump/video.mp4');
   });
 });
