@@ -28,10 +28,7 @@ export const LYRICS: Sec[] = [
   L('Chorus', ['BIG WORDS, STOMP, STOMP, STOMP!', 'SMALL WORDS, QUICK, QUICK, QUICK!', 'STOMP on the BIG WORDS!', "THAT'S the TRICK!"]),
   L('Outro', ['BIG beat, SMALL beat...', 'STOMP, STOMP, BOOM!']),
 ];
-const AT_1 = [0, 2.58, 5.04, 7.82, 9.9, 12.04, 13.7, 14.94, 16.24, 17.54, 18.86, 20.1, 21.44,
-  22.88, 24.62, 25.68, 27.14, 28.08, 31.52, 33.04, 35.9, 37.98, 40.56,
-  43.46, 44.42, 46.32, 47.2, 48.2, 49.42, 51.52, 53.76, 55.16,
-  59.36, 61.1, 64.24, 66.76, 69.4, 72.08, 74.96, 77.26, 79.84, 82.06, 84.2, 87.4, 90.78];
+const AT_1 = [0.14, 2.52, 5.08, 7.34, 9.78, 12.26, 13.54, 14.46, 16.14, 17.42, 18.72, 20, 21.32, 23, 24.52, 25.52, 27.04, 27.96, 31.52, 33.64, 35.98, 38, 40.8, 43.7, 44.88, 46.34, 47.4, 48.12, 49.52, 50.7, 54.12, 55.16, 59.4, 61.1, 64.44, 66.92, 69.46, 72.08, 75.62, 77.3, 79.94, 82.08, 84.84, 88.06, 90.7];
 export const SONGS: { id: string; name: string; src: string; words: string; sung: Sec[]; at?: number[] }[] = [
   { id: 'v2-1', name: 'Song', src: '/bigbeat/song.mp3', words: '/bigbeat/song.json', sung: LYRICS, at: AT_1 },
 ];

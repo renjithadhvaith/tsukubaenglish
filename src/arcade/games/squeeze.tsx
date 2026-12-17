@@ -62,8 +62,7 @@ const SUNG_1: Sec[] = [
   { part: 'Dance break', lines: ['🎶 Dance break! 🎶'] },
   { part: 'Outro', lines: ['Flag, crab, stop, twin, STRONG!', 'Stop, twin, STRONG!', 'Squeeze it! Squeeze it!', 'BOOM!'] },
 ];
-const AT_1 = [0, 7.42, 10.28, 13.44, 16.08, 18.46, 20.48, 23.48, 26.46, 28.76, 34.02, 36.8, 39.6, 42.28, 45.18, 47.88, 50.74, 53.38,
-  56.26, 58.56, 61.06, 64.5, 67.14, 72.84, 75.42, 78.42, 81.42, 83.72, 93.54, 95.4, 100.04, 102.78];
+const AT_1 = [0.38, 7.54, 10.62, 13.2, 15.74, 18.36, 20.54, 23.6, 26.5, 29.6, 34.02, 37.04, 39.9, 42.62, 45.28, 48.54, 50.92, 53.5, 56.68, 59.04, 61.96, 64.66, 67.84, 72.96, 75.66, 78.64, 81.38, 83.72, 93.54, 95.54, 100.68, 102.78];
 export const SONGS: { id: string; name: string; src: string; words: string; sung: Sec[]; at?: number[] }[] = [
   { id: '1', name: 'Song', src: '/squeeze/song.mp3', words: '/squeeze/song.json', sung: SUNG_1, at: AT_1 },
 ];

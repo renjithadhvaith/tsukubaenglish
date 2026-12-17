@@ -54,8 +54,7 @@ const SUNG_3: Sec[] = [
   { part: 'Outro', lines: ['See... see... see...', 'Shh... see... see... shh...', 'BOOM!'] },
 ];
 /* line start times for take 3, read from the clear words around each line (Whisper loses its place in long sss/shh runs) */
-const AT_3 = [0, 5.54, 8.82, 10.7, 12.76, 15.5, 18.74, 22.84, 23.56, 25.56, 28.7, 31.7, 37.16, 40.4, 43.12, 44.34,
-  50.1, 53.58, 55.98, 58.5, 61.24, 64.42, 67.8, 71.72, 74.12, 77.34, 80.64, 83.0, 88.74, 91.88, 99.92];
+const AT_3 = [0, 5.42, 8.82, 10.64, 12.1, 15.5, 18.82, 22.34, 22.8, 26.2, 28.68, 32.08, 37.42, 40.1, 43.46, 44.34, 49.38, 53.4, 55, 58.44, 61.12, 64.56, 67.7, 72.11, 74.28, 77.46, 80.61, 83.62, 88.56, 91.56, 99.74];
 export const SONGS: { id: string; name: string; src: string; words: string; sung: Sec[]; at?: number[] }[] = [
   { id: '3', name: 'Song', src: '/seashe/song.mp3', words: '/seashe/song.json', sung: SUNG_3, at: AT_3 },
 ];

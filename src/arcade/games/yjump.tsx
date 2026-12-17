@@ -2,10 +2,10 @@
 /* 🦘 Y Jump Party! (Song Hub, every grade): the /j/ sound of Y as a funk-pop sing-and-move song.
    Song: Google Lyria 4 in AI Studio (17 Dec 2026, Renjith's renbol2025 account) → public/yjump/song.mp3.
    Pictures: Google Flow, Nano Banana 3 images only (no video credits), project "Dec 17 - 20:10" → public/yjump/*.webp.
-   Line times (LINES[].t) are ESTIMATES from the song's beat and loudness until Renjith's one-listen tap
-   (the "Y Jump Party timing tapper" artifact, code YJP:…) replaces them.
+   Timing (18 Dec): Demucs vocals stem + stable-ts align() of these exact lyrics (Antigravity, on Renjith's PC) →
+   public/yjump/song.json, one {w,s,e} per word piece (line words, then echo words). LINES[].t = first word − 0.1 s.
    Kids stand up, shout the echoes, FREEZE in the break and JUMP on the drop. Y words light up and bounce. */
-import { useEffect, useRef, useState } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import type { GameCtx } from './types';
 import { useSong, SongLoading, useLyricDelay, KaraokeTools } from '../lib/songload';
 
@@ -20,33 +20,47 @@ export const ACTS: Record<Exclude<Act, null>, { icon: string; label: string; ja:
 };
 /* sung lines, in order. echo = what the kids shout back; pic = public/yjump/<pic>.webp; t = start time in the mp3 (s) */
 export const LINES: { part: string; line: string; echo?: string; pic: string; act: Act; t: number }[] = [
-  { part: 'Intro', line: 'Everybody stand up!', pic: 'standup', act: 'stand', t: 2.4 },
-  { part: 'Intro', line: 'Ready? Y says yuh, yuh, yuh!', pic: 'bigy', act: 'shout', t: 4.4 },
-  { part: 'Verse 1', line: 'Yellow yo-yo, spin it round!', echo: 'Yo-yo!', pic: 'yoyo', act: 'spin', t: 6.3 },
-  { part: 'Verse 1', line: 'Yummy yogurt, yum yum yum!', echo: 'Yum!', pic: 'yogurt', act: 'shout', t: 10.2 },
-  { part: 'Verse 1', line: 'A big yak in the snow!', echo: 'Yak!', pic: 'yak', act: 'shout', t: 14.1 },
-  { part: 'Verse 1', line: 'Yuh, yuh, yuh, here we go!', pic: 'yes', act: 'shout', t: 18.0 },
-  { part: 'Chorus', line: 'Y, Y, what do you say?', echo: 'Yuh, yuh, yuh!', pic: 'bigy', act: 'shout', t: 21.9 },
-  { part: 'Chorus', line: 'Jump up high and shout hooray!', pic: 'jump', act: 'jump', t: 25.8 },
-  { part: 'Chorus', line: 'Yes! Yeah!', echo: 'Yes! Yeah!', pic: 'yes', act: 'shout', t: 29.7 },
-  { part: 'Chorus', line: 'Y Groove, all day!', pic: 'bigy', act: 'jump', t: 33.6 },
-  { part: 'Verse 2', line: 'Yawn like a lion, aaah!', echo: 'Yawn!', pic: 'lion', act: 'yawn', t: 39.4 },
-  { part: 'Verse 2', line: 'Yell hello across the yard!', echo: 'Yell!', pic: 'yell', act: 'shout', t: 43.3 },
-  { part: 'Verse 2', line: 'Yarn for the kitty, roll it far!', pic: 'yarn', act: null, t: 47.2 },
-  { part: 'Verse 2', line: "Yuh, yuh, yuh, you're a star!", pic: 'star', act: 'shout', t: 51.1 },
-  { part: 'Chorus', line: 'Y, Y, what do you say?', echo: 'Yuh, yuh, yuh!', pic: 'bigy', act: 'shout', t: 55.0 },
-  { part: 'Chorus', line: 'Jump up high and shout hooray!', pic: 'jump', act: 'jump', t: 58.9 },
-  { part: 'Chorus', line: 'Yes! Yeah!', echo: 'Yes! Yeah!', pic: 'yes', act: 'shout', t: 62.8 },
-  { part: 'Chorus', line: 'Y Groove, all day!', pic: 'bigy', act: 'jump', t: 66.7 },
-  { part: 'Break', line: 'Freeze!', pic: 'freeze', act: 'freeze', t: 72.6 },
-  { part: 'Break', line: 'JUMP!', pic: 'jump', act: 'jump', t: 74.1 },
-  { part: 'Final chorus', line: 'Y, Y, what do you say?', echo: 'Yuh, yuh, yuh!', pic: 'bigy', act: 'shout', t: 75.0 },
-  { part: 'Final chorus', line: 'Jump up high and shout hooray!', pic: 'jump', act: 'jump', t: 79.0 },
-  { part: 'Final chorus', line: 'Yes! Yeah!', echo: 'Yes! Yeah!', pic: 'yes', act: 'shout', t: 83.0 },
-  { part: 'Final chorus', line: 'Y Groove, all day!', pic: 'bigy', act: 'jump', t: 87.0 },
+  { part: 'Intro', line: 'Everybody stand up!', pic: 'standup', act: 'stand', t: 1.28 },
+  { part: 'Intro', line: 'Ready? Y says yuh, yuh, yuh!', pic: 'bigy', act: 'shout', t: 3.02 },
+  { part: 'Verse 1', line: 'Yellow yo-yo, spin it round!', echo: 'Yo-yo!', pic: 'yoyo', act: 'spin', t: 7.66 },
+  { part: 'Verse 1', line: 'Yummy yogurt, yum yum yum!', echo: 'Yum!', pic: 'yogurt', act: 'shout', t: 12 },
+  { part: 'Verse 1', line: 'A big yak in the snow!', echo: 'Yak!', pic: 'yak', act: 'shout', t: 15.56 },
+  { part: 'Verse 1', line: 'Yuh, yuh, yuh, here we go!', pic: 'yes', act: 'shout', t: 19.78 },
+  { part: 'Chorus', line: 'Y, Y, what do you say?', echo: 'Yuh, yuh, yuh!', pic: 'bigy', act: 'shout', t: 23.74 },
+  { part: 'Chorus', line: 'Jump up high and shout hooray!', pic: 'jump', act: 'jump', t: 30.24 },
+  { part: 'Chorus', line: 'Yes! Yeah!', echo: 'Yes! Yeah!', pic: 'yes', act: 'shout', t: 31.74 },
+  { part: 'Chorus', line: 'Y Groove, all day!', pic: 'bigy', act: 'jump', t: 35.92 },
+  { part: 'Verse 2', line: 'Yawn like a lion, aaah!', echo: 'Yawn!', pic: 'lion', act: 'yawn', t: 39.14 },
+  { part: 'Verse 2', line: 'Yell hello across the yard!', echo: 'Yell!', pic: 'yell', act: 'shout', t: 42.96 },
+  { part: 'Verse 2', line: 'Yarn for the kitty, roll it far!', pic: 'yarn', act: null, t: 46.8 },
+  { part: 'Verse 2', line: "Yuh, yuh, yuh, you're a star!", pic: 'star', act: 'shout', t: 50.58 },
+  { part: 'Chorus', line: 'Y, Y, what do you say?', echo: 'Yuh, yuh, yuh!', pic: 'bigy', act: 'shout', t: 54.52 },
+  { part: 'Chorus', line: 'Jump up high and shout hooray!', pic: 'jump', act: 'jump', t: 58.44 },
+  { part: 'Chorus', line: 'Yes! Yeah!', echo: 'Yes! Yeah!', pic: 'yes', act: 'shout', t: 62.18 },
+  { part: 'Chorus', line: 'Y Groove, all day!', pic: 'bigy', act: 'jump', t: 66.98 },
+  { part: 'Break', line: 'Freeze!', pic: 'freeze', act: 'freeze', t: 70.54 },
+  { part: 'Break', line: 'JUMP!', pic: 'jump', act: 'jump', t: 73.66 },
+  { part: 'Final chorus', line: 'Y, Y, what do you say?', echo: 'Yuh, yuh, yuh!', pic: 'bigy', act: 'shout', t: 75.6 },
+  { part: 'Final chorus', line: 'Jump up high and shout hooray!', pic: 'jump', act: 'jump', t: 79.74 },
+  { part: 'Final chorus', line: 'Yes! Yeah!', echo: 'Yes! Yeah!', pic: 'yes', act: 'shout', t: 83.52 },
+  { part: 'Final chorus', line: 'Y Groove, all day!', pic: 'bigy', act: 'jump', t: 88.26 },
 ];
 export const PICS = [...new Set(LINES.map(l => l.pic))];
 export const BPM = 123;
+type W = { w: string; s: number };
+/** each line's word pieces (line words, then echo words) with their sung start, read in order from song.json */
+export function lineWords(words: W[] | null): { line: number[]; echo: number[] }[] {
+  const nm = (w: string) => w.toLowerCase().replace(/[^a-z']/g, '');
+  let k = 0;
+  return LINES.map(L => {
+    const take = (text?: string) => (text ? text.split(' ') : []).map(tok => {
+      let first = -1;
+      for (const p of tok.split(/(?<=-)/)) { if (words && k < words.length && nm(words[k].w) === nm(p)) { if (first < 0) first = words[k].s; k++; } }
+      return first;
+    });
+    return { line: take(L.line), echo: take(L.echo) };
+  });
+}
 /** a word whose Y makes the /j/ sound (yes, yo-yo, yuh) — the bare letter "Y" counts too, it is the star of the song */
 export const isY = (w: string) => /^y/i.test(w.replace(/[^a-z'-]/gi, ''));
 /** index of the line being sung at time t (−1 before the first line) */
@@ -56,13 +70,19 @@ export function YJump({ ctx }: { ctx?: GameCtx }) {
   const audio = useRef<HTMLAudioElement | null>(null), lyric = useLyricDelay();
   const [t, setT] = useState(0), [playing, setPlaying] = useState(false), [ok, setOk] = useState(true);
   const song = useSong('/yjump/song.mp3');
+  const [words, setWords] = useState<W[] | null>(null);
+  useEffect(() => { fetch('/yjump/song.json').then(r => r.ok ? r.json() : null).then(setWords).catch(() => setWords(null)); }, []);
+  const LW = useMemo(() => lineWords(words), [words]);
   useEffect(() => { let raf = 0; const f = () => { if (audio.current) setT(Math.max(0, audio.current.currentTime - lyric.ref.current)); raf = requestAnimationFrame(f); }; raf = requestAnimationFrame(f); return () => cancelAnimationFrame(raf); }, []);
   useEffect(() => () => { audio.current?.pause(); }, []);
   useEffect(() => { PICS.forEach(p => { const i = new Image(); i.src = `/yjump/${p}.webp`; }); }, []);
   const cur = playing || t > 0 ? lineAt(t) : -1, show = Math.max(0, cur), L = LINES[show];
   const end = LINES[show + 1]?.t ?? (audio.current?.duration || L.t + 4), span = Math.max(.5, end - L.t);
-  const words = L.line.split(' '), sungN = cur < 0 ? 0 : Math.ceil(((t - L.t) / (span * .8)) * words.length);
-  const echoOn = cur >= 0 && L.echo && t - L.t > span * .55;
+  const lw = LW[show], lineToks = L.line.split(' ');
+  /* a word lights when it is sung (song.json); without timings, words fill evenly over the line */
+  const sungAt = (j: number) => lw && lw.line[j] >= 0 ? t >= lw.line[j] : j < Math.ceil(((t - L.t) / (span * .8)) * lineToks.length);
+  const echoAt = lw && lw.echo[0] >= 0 ? lw.echo[0] : L.t + span * .55;
+  const echoOn = cur >= 0 && L.echo && t >= echoAt;
   const act = cur >= 0 ? L.act : null, A = act ? ACTS[act] : null, frozen = act === 'freeze';
   const beat = (t * BPM / 60) % 1;
   const toggle = () => { const a = audio.current; if (!a || !song.url) return; if (a.paused) a.play().then(() => setPlaying(true)).catch(() => setOk(false)); else { a.pause(); setPlaying(false); } };
@@ -82,8 +102,8 @@ export function YJump({ ctx }: { ctx?: GameCtx }) {
       </div>
       <div className="yj-lyrics">
         <div className="yj-line is-now">
-          {cur < 0 ? <span className="yj-w is-sung">Press ▶ and stand up!</span> : words.map((w, j) => (
-            <span key={j} className={'yj-w' + (j < sungN ? ' is-sung' : '') + (isY(w) ? ' is-y' : '')}>{w}</span>
+          {cur < 0 ? <span className="yj-w is-sung">Press ▶ and stand up!</span> : lineToks.map((w, j) => (
+            <span key={j} className={'yj-w' + (sungAt(j) ? ' is-sung' : '') + (isY(w) ? ' is-y' : '')}>{w}</span>
           ))}
         </div>
         {show + 1 < LINES.length && cur >= 0 && <div className="yj-line">{LINES[show + 1].line}</div>}

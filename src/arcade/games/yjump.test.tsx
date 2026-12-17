@@ -2,8 +2,8 @@
 /* 🦘 Y Jump Party!: lyric lines in time order, every picture shipped, Y words found, and it sits in Song Hub next to Y Groove. */
 import { describe, it, expect, afterEach } from 'vitest';
 import { render, cleanup } from '@testing-library/react';
-import { existsSync } from 'node:fs';
-import { LINES, PICS, isY, lineAt, YJump } from './yjump';
+import { existsSync, readFileSync } from 'node:fs';
+import { LINES, PICS, isY, lineAt, lineWords, YJump } from './yjump';
 import { HUB_SONGS } from './songhub';
 
 afterEach(() => cleanup());
@@ -16,9 +16,16 @@ describe('Y Jump Party!', () => {
     expect(lineAt(LINES[18].t + .1)).toBe(18);
     expect(LINES[18].act).toBe('freeze');
   });
+  it('every sung word and echo has its own time from song.json, in order', () => {
+    const W = JSON.parse(readFileSync('public/yjump/song.json', 'utf8'));
+    const LW = lineWords(W), all: number[] = [];
+    LW.forEach((l, i) => { const ts = [...l.line, ...l.echo]; expect(ts.every(x => x >= 0), LINES[i].line).toBe(true); all.push(...ts); expect(LINES[i].t).toBeCloseTo(l.line[0] - .1, 1); });
+    for (let i = 1; i < all.length; i++) expect(all[i]).toBeGreaterThanOrEqual(all[i - 1]);
+  });
   it('ships every picture and the song', () => {
     for (const p of PICS) expect(existsSync(`public/yjump/${p}.webp`), p).toBe(true);
     expect(existsSync('public/yjump/song.mp3')).toBe(true);
+    expect(existsSync('public/yjump/song.json')).toBe(true);
   });
   it('lights up the /j/ Y words', () => {
     expect(['Yellow', 'yo-yo,', 'yuh,', 'Yes!', 'Y,', "you're"].every(isY)).toBe(true);

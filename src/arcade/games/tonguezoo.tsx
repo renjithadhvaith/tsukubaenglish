@@ -47,9 +47,7 @@ const SUNG_1: Sec[] = [
   { part: 'Chorus', lines: [CHORUS[0], CHORUS[1], CHORUS[2], 'Tongue zoo! Yeah!'] },
   { part: 'Outro', lines: [CHORUS[0], CHORUS[1], CHORUS[2], 'Tongue zoo! Yeah!', 'Rabbit, lion, cheetah, seal and shark!', 'Tongue zoo!'] },
 ];
-const AT_1 = [0, 6.82, 10.02, 12.28, 15.56, 17.4, 20.54, 22.02, 27.08, 29.98, 32.02, 34.88, 36.76, 41.74, 44.22,
-  47.4, 50.22, 52.38, 54.76, 57.3, 59.96, 62.34, 65.08, 68.32, 71.0, 72.52, 77.58, 78.96, 81.72, 84.94, 87.06, 90.52,
-  92.08, 94.84, 96.98, 99.96, 101.92, 104.92];
+const AT_1 = [0.76, 6.82, 10.06, 12.04, 15.36, 17.1, 20.36, 21.9, 27.3, 29.98, 32.02, 35.12, 36.74, 42.02, 44.34, 48.02, 50.34, 52.84, 54.56, 57.54, 60.22, 62.44, 65.3, 69.02, 71.02, 72.52, 77.58, 79.42, 82.14, 84.86, 87.22, 90.34, 92.62, 94.86, 97.38, 100.28, 102.2, 105.78];
 export const SONGS: { id: string; name: string; src: string; words: string; sung: Sec[]; at?: number[] }[] = [
   { id: '1', name: 'Song', src: '/tonguezoo/song.mp3', words: '/tonguezoo/song.json', sung: SUNG_1, at: AT_1 },
 ];

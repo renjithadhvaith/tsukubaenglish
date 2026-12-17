@@ -58,9 +58,7 @@ const SUNG_1: Sec[] = [
   { part: 'Slow… FAST!', lines: ['Slow… moun… tain…', 'FAST! Mountain, mountain, mountain, mountain!', 'La, la, la, la, la, la — mountain!'] },
   { part: 'Chorus', lines: [UP, SAY, UP, SAY, UP, SAY] },
 ];
-const AT_1 = [0, 3.94, 13.44, 17.8, 20.52, 22.12, 26.8, 29.28, 31.5, 35.28, 40.08, 43.02, 44.9, 48.98, 53.48, 55.92,
-  60.18, 62.24, 64.84, 67.34, 70.94, 72.92, 75.74, 78.0, 82.94, 85.68, 87.76, 89.62, 93.08, 96.34,
-  100.1, 102.86, 104.5, 111.52, 113.76, 120.74];
+const AT_1 = [0.43, 3.84, 14, 18.3, 20.46, 22.12, 27.3, 29.16, 31.78, 36.12, 40.24, 43.3, 44.9, 48.98, 53.7, 56.24, 60.6, 62.42, 64.9, 66.92, 71.44, 73.46, 75.88, 78.4, 83.3, 85.66, 87.72, 89.24, 92.48, 96.3, 100.04, 102.46, 105.04, 111.82, 113.76, 120.72];
 export const SONGS: { id: string; name: string; src: string; words: string; sung: Sec[]; at?: number[] }[] = [
   { id: '1', name: 'Song', src: '/mountain/song.mp3', words: '/mountain/song.json', sung: SUNG_1, at: AT_1 },
 ];
