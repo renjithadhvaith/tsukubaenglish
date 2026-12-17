@@ -45,9 +45,9 @@ export const LYRICS: Sec[] = [
   { part: 'Chorus', lines: CH },
   { part: 'Outro', lines: ['Ma, ma, mama… mountain!'] },
 ];
-/* what take 1 (seed 7) sings, with pinned line starts: a short chorus, dub stutters "M-m-m-m-mountain!", the favorite line twice,
+/* what take 1 (seed 7) sings, with pinned line starts: a short chorus, dub stutters "Ma-ma-ma-ma-ma-mountain!" (Renjith heard "ma", 18 Dec), the favorite line twice,
    "girl, girl, girl…" in the rap, a "la, la… mountain" after FAST!, and three "up, up, up" endings (no sung outro) */
-const UP = 'Up, up, up to the top of the mountain,', SAY = 'Say it with me — mountain!', STUT = 'M-m-m-m-m-mountain!';
+const UP = 'Up, up, up to the top of the mountain,', SAY = 'Say it with me — mountain!', STUT = 'Ma-ma-ma-ma-ma-mountain!';
 const SUNG_1: Sec[] = [
   { part: 'Intro', lines: ['Okay… open your mouth… warm it up…', 'Hey! Ma, ma, ma, mama, mama, mountain!'] },
   { part: 'Chorus', lines: ['Ma, ma, mama, mountain!', UP, SAY, STUT, UP, SAY] },
@@ -69,7 +69,7 @@ const norm = (w: string) => w.toLowerCase().replace(/[^a-z']/g, '');
 export function wordOf(piece: string): string | null {
   const n = norm(piece);
   if (STUTTER[n]) return STUTTER[n];
-  if (/^m+mountain$/.test(n)) return 'mountain';
+  if (/^m+mountain$/.test(n) || /^(ma)+mountain$/.test(n)) return 'mountain';
   for (const k of Object.keys(WORDS)) if (k.toLowerCase() === n || k.toLowerCase() + 's' === n) return k;
   return null;
 }
@@ -90,7 +90,7 @@ export function actionOf(line: string): string | null {
   if (/twirl/.test(l)) return '💃 Twirl!';
   if (/warm it up/.test(l)) return '🤸 Warm up your mouth!';
   const w = wordOfLine(line);
-  if (w === 'mountain' && /ma, ma|^m-m|^la, la/.test(l)) return '⛰️ Make a mountain!';
+  if (w === 'mountain' && /ma, ma|^ma-ma|^m-m|^la, la/.test(l)) return '⛰️ Make a mountain!';
   if (w) return `👏 Clap ${WORDS[w].beats.length}!`;
   return null;
 }

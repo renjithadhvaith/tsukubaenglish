@@ -2807,3 +2807,8 @@ Renjith: "It asks What time is it?, the sentence and the clock both show 6, ✔ 
 - Letters drawn in code as chunky clay R (red) and O (blue): R stretches WIDE when an R word is sung, O squeezes ROUND on O words, the other letter dims; in the dub break they leave echo copies and a ❓ appears on "Which one?". Katakana line (アール / オー) is struck through on screen.
 - Teaching-round song: never play before an audio-only baseline test (Alphabet Perception Universe).
 - Timing: waits for public/rosong/song.json (Antigravity: Demucs + stable-ts align, katakana aligned as aaru / oo). Until then lines step every 4.4 s.
+
+## 2026-12-18 · 🎤 Lyrics check (Antigravity: Whisper large-v3-turbo + Gemini on vocals clips)
+- 249 of 370 lines were flagged, mostly noise (made-up phonics sounds, clips running into the next line). Re-scored by how many SHOWN words both listeners hear in order: only 18 lines miss in both, and most of those are deliberate spellings (PAN-duh, LEM-un) or empty Gemini answers.
+- Fixed: Mountain stutter is sung "Ma-ma-ma-ma-ma-mountain!" (Renjith heard it; Gemini agrees). song.json pieces renamed to match; clap card and ⛰️ action still work (mountain.stutter.test.ts).
+- Left for Renjith to hear: yjump "Yes! Yeah!" (63.9 s), bigbeat "BIG WORDS... STOMP on the WORDS!" (28.1 s), tonguezoo "Chair! Share!" (76.2 s), seashe "Dub-a-dub-a-dub! WOY!" (58.5 s), schwa "Pizza! Pizza! PEET-suh!" (22.6 s).
