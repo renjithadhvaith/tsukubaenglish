@@ -2812,3 +2812,9 @@ Renjith: "It asks What time is it?, the sentence and the clock both show 6, ✔ 
 - 249 of 370 lines were flagged, mostly noise (made-up phonics sounds, clips running into the next line). Re-scored by how many SHOWN words both listeners hear in order: only 18 lines miss in both, and most of those are deliberate spellings (PAN-duh, LEM-un) or empty Gemini answers.
 - Fixed: Mountain stutter is sung "Ma-ma-ma-ma-ma-mountain!" (Renjith heard it; Gemini agrees). song.json pieces renamed to match; clap card and ⛰️ action still work (mountain.stutter.test.ts).
 - Left for Renjith to hear: yjump "Yes! Yeah!" (63.9 s), bigbeat "BIG WORDS... STOMP on the WORDS!" (28.1 s), tonguezoo "Chair! Share!" (76.2 s), seashe "Dub-a-dub-a-dub! WOY!" (58.5 s), schwa "Pizza! Pizza! PEET-suh!" (22.6 s).
+
+## 2026-12-18 · 🔬 Alphabet Perception Universe — engine + recordings (branch feat/alphabet-perception)
+- src/arcade/lib/perception/engine.ts: balanced seeded schedules (equal R/O, max 3 in a row, recordings used evenly, answer side balanced), phases baseline / teach / post / retention (feedback, hints and the song ONLY in teach), retention after 14 days (Renjith), one record per tap (stimulus id/source/voice, target, response, correct, RT from sound start and end, replays, playback condition, attempt, answer position).
+- analysis.ts: accuracy, per letter, confusion matrix, R→O / O→R, RT (correct trials, 200 ms–10 s kept, rest counted), grade/class groups, paired pre/post per student, formula-safe CSV (raw + summary). Observed performance only.
+- Recordings: Kokoro American (Renjith: Kokoro only, American only), 72 made, checked by loudness, formants and Whisper (docs/perception-stimuli.md); 30 kept in public/perception (af_heart 1.0/1.08, am_michael 0.92/1.0/1.08 for every letter).
+- Not yet: game screens, cloud tables (ask first), teacher dashboard tab.
