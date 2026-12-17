@@ -3,7 +3,7 @@ import { render } from '@testing-library/react';
 import { constellation, STAR_FONT } from './starFont';
 import { seasonOf } from './kizunaSkyPalette';
 import { MATCH_SETS } from '../data/matchcut';
-import { WelcomeGate } from './WelcomeGate';
+import { WodStars, rowsFor } from './WordConstellation';
 
 describe('Word of the Day constellation', () => {
   it('has a star shape for every letter A–Z', () => {
@@ -28,11 +28,22 @@ describe('Word of the Day constellation', () => {
     expect(letters.size).toBe(4);
   });
 
-  it.skip('(moved to Home) follows the gate word and stays decorative', () => {
-    const r = render(<WelcomeGate onEnter={() => {}} />);
-    const el = r.getByTestId('wg-constel');
-    expect(el.getAttribute('aria-hidden')).toBe('true');
-    expect(el.getAttribute('data-word')).toBeTruthy();
+  it('a long two-word phrase goes on two rows only in a narrow card', () => {
+    expect(rowsFor('host family', true)).toEqual(['host', 'family']);
+    expect(rowsFor('host family', false)).toEqual(['host family']);
+    expect(rowsFor('ice cream', true)).toEqual(['ice', 'cream']);
+    expect(rowsFor('lion', true)).toEqual(['lion']);
+  });
+
+  it('turns the Home Word of the Day card into a night sky (decorative)', () => {
+    const r = render(<button className="u-card u-wod"><WodStars word="host family" /><span className="ua-wodtitle">📖 Word of the Day</span></button>);
+    const card = r.container.querySelector('.u-wod')!;
+    expect(card.classList.contains('has-sky')).toBe(true);
+    expect(['stars', 'pic']).toContain(card.getAttribute('data-phase'));
+    const sky = r.getByTestId('wod-stars');
+    expect(sky.getAttribute('aria-hidden')).toBe('true');
+    expect(sky.querySelectorAll('circle.cl-star').length).toBeGreaterThan(10);
+    r.unmount();
   });
 });
 

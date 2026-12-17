@@ -1,0 +1,41 @@
+/* ✨ Home · Word of the Day as a small night sky (WordConstellation.tsx) */
+:root:not(.ua-play) .u-wod.u-card.has-sky,
+html.ua-clay:not(.ua-play) .u-wod.u-card.has-sky {
+  position: relative;
+  overflow: hidden;
+  isolation: isolate;
+  color: #F3F6FF;
+  background:
+    radial-gradient(1px 1px at 12% 18%, rgba(255,255,255,.9) 50%, transparent 51%),
+    radial-gradient(1px 1px at 78% 12%, rgba(255,255,255,.8) 50%, transparent 51%),
+    radial-gradient(1.5px 1.5px at 64% 72%, rgba(255,255,255,.7) 50%, transparent 51%),
+    radial-gradient(1px 1px at 26% 84%, rgba(255,255,255,.7) 50%, transparent 51%),
+    radial-gradient(1px 1px at 90% 58%, rgba(255,255,255,.8) 50%, transparent 51%),
+    radial-gradient(1.5px 1.5px at 40% 40%, rgba(255,255,255,.55) 50%, transparent 51%),
+    radial-gradient(120% 90% at 85% 0%, rgba(124, 92, 255, .45), transparent 60%),
+    radial-gradient(90% 70% at 0% 100%, rgba(60, 224, 200, .22), transparent 60%),
+    linear-gradient(180deg, #0B1336 0%, #141E4A 100%) !important;
+  border-color: rgba(160, 180, 255, .25) !important;
+}
+.u-wod.has-sky .ua-wod-words .u-small, .u-wod.has-sky .ua-wodtitle { color: rgba(235, 240, 255, .85) !important; }
+.u-wod.has-sky b { color: #FFFFFF; }
+.u-wod.has-sky > :not(.ua-wod-sky) { position: relative; z-index: 1; transition: opacity .7s ease, transform .7s ease; }
+
+.ua-wod-sky { position: absolute; inset: 0; z-index: 0; pointer-events: none; display: flex; align-items: center; justify-content: center; }
+.ua-wod-cl { display: flex; width: 88%; height: 52%; transition: opacity .9s ease, transform .9s ease; }
+.cl-svg { width: 100%; height: 100%; overflow: visible; }
+.cl-line { stroke: rgba(200, 214, 255, .55); stroke-width: .11; stroke-linecap: round; stroke-dasharray: 1; stroke-dashoffset: 1; animation: cl-draw .9s ease-out both; }
+.cl-star { fill: #fff; filter: drop-shadow(0 0 .35px rgba(170,195,255,.9)) drop-shadow(0 0 1px rgba(170,195,255,.8));
+  transform-box: fill-box; transform-origin: center; animation: cl-pop .45s ease-out both, cl-twinkle 2.6s ease-in-out infinite; }
+@keyframes cl-draw { from { stroke-dashoffset: 1; } to { stroke-dashoffset: 0; } }
+@keyframes cl-pop { 0% { opacity: 0; transform: scale(.2); } 60% { opacity: 1; transform: scale(1.4); } 100% { opacity: 1; transform: scale(1); } }
+@keyframes cl-twinkle { 0%, 100% { fill-opacity: 1; } 50% { fill-opacity: .6; } }
+
+/* phase 1: only the stars */
+.u-wod.u-card.has-sky[data-phase='stars'] > :not(.ua-wod-sky) { opacity: 0 !important; transform: translateY(6px); }
+.u-wod.has-sky[data-phase='stars'] .ua-wodtitle { opacity: 1; transform: none; }
+/* phase 2: the picture and word; the constellation rises and stays faint */
+.u-wod.has-sky[data-phase='pic'] .ua-wod-cl { opacity: .28; transform: translateY(-30%) scale(.92); }
+.ua-wod-sky.is-still .cl-line, .ua-wod-sky.is-still .cl-star { animation: none; stroke-dashoffset: 0; opacity: 1; }
+
+@media (prefers-reduced-motion: reduce) { .u-wod.has-sky > *, .ua-wod-cl { transition: none !important; } }

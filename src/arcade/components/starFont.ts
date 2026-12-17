@@ -49,15 +49,20 @@ function jitter(i: number): number {
   return s - Math.floor(s);
 }
 
-/** Lay out a word (letters only) as stars + lines. Unknown characters are skipped. */
+/** Lay out a word as stars + lines. A space leaves a small gap; other non-letters are skipped. */
 export function constellation(word: string): Constellation {
-  const letters = word.toUpperCase().replace(/[^A-Z]/g, '').split('');
+  const chars = word.toUpperCase().replace(/[^A-Z ]/g, '').replace(/\s+/g, ' ').trim().split('');
   const stars: Constellation['stars'] = [];
   const lines: Constellation['lines'] = [];
-  letters.forEach((ch, li) => {
+  let ox = 0;
+  let li = 0;
+  for (const ch of chars) {
+    if (ch === ' ') {
+      ox += ADV * 0.6;
+      continue;
+    }
     const g = STAR_FONT[ch];
-    if (!g) return;
-    const ox = li * ADV;
+    if (!g) continue;
     const seen = new Set<string>();
     for (const poly of g) {
       poly.forEach(([x, y], pi) => {
@@ -75,6 +80,8 @@ export function constellation(word: string): Constellation {
         }
       });
     }
-  });
-  return { stars, lines, width: Math.max(4, letters.length * ADV - (ADV - 4)), height: 6.3 };
+    ox += ADV;
+    li++;
+  }
+  return { stars, lines, width: Math.max(4, ox - (ADV - 4)), height: 6.3 };
 }

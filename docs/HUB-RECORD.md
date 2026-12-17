@@ -144,6 +144,13 @@ Checks before pushing (in a clone):
 - Deploy in batches (one Publish for many changes); Netlify by hand only.
 
 ## 6. Recent features worth knowing
+- **✨ Word of the Day in the stars (Home)** (17 Dec 2026, Renjith chose “inside the Word of the Day card”): Home's
+  📖 Word of the Day card is now a small night sky. When Home opens (and on every tap, which also says the word) the
+  stars pop in letter by letter and lines join them to spell the word (≈4.6 s), then the picture and word fade in and
+  the constellation stays faint behind them. Two-word phrases go on two rows in narrow (phone) cards. Works in
+  Minimize all (the default). Reduce motion: no show, faint still constellation. Files: `components/WordConstellation.tsx`
+  (`WodStars`, `ConstellationSvg`, `rowsFor`), `components/starFont.ts` (A–Z star font), `components/wodsky.css`;
+  mounted in `pages/main.tsx`. The gate does NOT have it (Renjith: the gate is already wonderful).
 - **❄️ Seasons on the gate sky** (17 Dec 2026): the Planet Kizuna shader now has the season by month — snow Dec–Feb,
   sakura petals Mar–Apr, fireflies May–Aug, red/orange/yellow leaves Sep–Nov (`seasonOf` in `kizunaSkyPalette.ts`).
   (A Word of the Day constellation was tried on the gate and taken off the same day — Renjith: the gate is already

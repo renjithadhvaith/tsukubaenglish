@@ -7,6 +7,7 @@ import { go } from '../lib/router';
 import { enterGo } from '../lib/enter'; /* 🚪 colour bloom + ✨ chime when opening a grade or unit (Nov 2026) */
 import { Gate } from '../components/shell';
 import { Pic } from '../components/ui';
+import { WodStars } from '../components/WordConstellation'; /* ✨ Word of the Day drawn in the stars (17 Dec 2026) */
 import { WordChip, WordCardViewer } from '../components/wordcard'; /* 🃏 word chips + the big word card (13 Nov 2026) */
 import { say } from '../lib/speech';
 import { dailyDoneToday, streakNow, isNewGame } from '../lib/rewards';
@@ -159,6 +160,7 @@ export function Home() {
         )}
         {wod && (
           <button className="u-card u-wod" onClick={() => { say(wod.w); try { window.dispatchEvent(new Event('ua-tsu-hop')); } catch { /* ignore */ } }} aria-label={'Word of the day: ' + wod.w + '. Tap to hear it.'}>
+            <WodStars word={wod.w} />
             <span className="ua-wodtitle">📖 Word of the Day</span>
             <span className="ua-wod-art"><Pic p={wod.p} w={wod.w} className={/[\u3040-\u30ff\u3400-\u9fff\uff00-\uffef]/.test(wod.p) || wod.p.length > 6 ? 'ua-wod-ja' : ''} /></span>
             <span className="ua-wod-words"><b>{wod.w}</b><span className="u-small">Tap to hear it 🔊</span></span>
