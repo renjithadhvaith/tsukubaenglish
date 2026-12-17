@@ -63,23 +63,3 @@ export function hexToRgb(hex: string): [number, number, number] {
   if (!m) return [0, 0, 0];
   return [parseInt(m[1]!, 16) / 255, parseInt(m[2]!, 16) / 255, parseInt(m[3]!, 16) / 255];
 }
-
-/* ❄️🌸✨🍁 Seasons on Planet Kizuna (Japan school year feel), from the month 1–12. */
-export type Season = 'snow' | 'sakura' | 'fireflies' | 'leaves';
-
-export function seasonOf(month: number): Season {
-  const m = ((Math.floor(month) - 1) % 12 + 12) % 12 + 1;
-  if (m === 12 || m <= 2) return 'snow';
-  if (m <= 4) return 'sakura';
-  if (m <= 8) return 'fireflies';
-  return 'leaves';
-}
-
-export const SEASON_CODE: Record<Season, number> = { snow: 1, sakura: 2, fireflies: 3, leaves: 4 };
-
-const SEASON_LIGHT: Record<Season, string> = { snow: '#FFFFFF', sakura: '#F4A9C6', fireflies: '#E8B92E', leaves: '#E5823A' };
-const SEASON_DARK: Record<Season, string> = { snow: '#E9F1FF', sakura: '#F7A9CA', fireflies: '#D8FF7A', leaves: '#E5823A' };
-
-export function seasonColor(s: Season, dark: boolean): string {
-  return (dark ? SEASON_DARK : SEASON_LIGHT)[s];
-}

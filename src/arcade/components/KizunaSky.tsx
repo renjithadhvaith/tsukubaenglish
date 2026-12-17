@@ -8,7 +8,7 @@
    (astronomy/05 "Cloud bands on a gas giant", astronomy/03 ring), MIT License,
    Copyright (c) 2026 Gökay Aydoğan. */
 import { useEffect, useRef } from 'react';
-import { hexToRgb, isDarkTheme, SEASON_CODE, seasonColor, seasonOf, skyPalette, type SkyPalette } from './kizunaSkyPalette';
+import { hexToRgb, isDarkTheme, skyPalette, type SkyPalette } from './kizunaSkyPalette';
 
 const VERT = `attribute vec2 aPos;void main(){gl_Position=vec4(aPos,0.,1.);}`;
 
@@ -22,8 +22,6 @@ uniform vec2 uRes;
 uniform float uTime;
 uniform vec3 uTop,uBot,uPA,uPB,uRing,uGlow,uStar;
 uniform float uStars,uStrength,uDark;
-uniform float uSeason; // 0 none, 1 snow, 2 sakura, 3 fireflies, 4 autumn leaves
-uniform vec3 uPart;
 
 mat2 rot(float a){float c=cos(a),s=sin(a);return mat2(c,s,-s,c);}
 vec4 corners(vec2 p){
@@ -40,50 +38,6 @@ float n2(vec2 p){
 const mat2 R=mat2(.8,.6,-.6,.8);
 float fbm(vec2 p){float s=0.,a=.5;for(int i=0;i<4;i++){s+=a*n2(p);p=R*p*2.03+11.7;a*=.5;}return s;}
 float h1(vec2 p){return fract(sin(dot(p,vec2(127.1,311.7)))*43758.5453);}
-
-// Seasonal particles: three depth layers, one particle per grid cell at most
-vec3 seasonal(vec3 col,vec2 p,float t){
-  if(uSeason<.5) return col;
-  bool snow=uSeason<1.5, sakura=uSeason>1.5&&uSeason<2.5, fly=uSeason>2.5&&uSeason<3.5;
-  for(int L=0;L<3;L++){
-    float fl=float(L);
-    float sc=4.5+fl*3.5;
-    float sp=fly?0.:(snow?.055:.075)*(1.15-fl*.22);
-    vec2 g=p*sc;
-    g.y+=t*sp*sc;
-    vec2 id=floor(g);
-    float r=h1(id+fl*17.3);
-    float keep=snow?.6:(fly?.82:.7);
-    if(r<keep) continue;
-    vec2 o=vec2(h1(id+1.3),h1(id+2.7))-.5;
-    o*=.36;
-    if(fly){
-      o+=.13*vec2(sin(t*.35*(.6+r)+r*30.),cos(t*.27*(.6+r)+r*12.));
-    } else {
-      o.x+=(snow?.12:.14)*sin(t*(.45+r*.5)+r*20.);
-    }
-    vec2 d=fract(g)-.5-o;
-    float a=1.-fl*.22;
-    if(snow){
-      float rad=.045+.045*r;
-      float m=smoothstep(rad,rad*.35,length(d));
-      col=mix(col,uPart*mix(.84,1.,m),m*.9*a);
-    } else if(fly){
-      float pulse=.35+.65*pow(.5+.5*sin(t*(1.2+r)+r*50.),3.);
-      float gl=exp(-length(d)*mix(26.,16.,uDark))*pulse*smoothstep(.34,.08,length(d));
-      col=mix(col,uPart,clamp(gl*a*1.3,0.,1.));
-    } else {
-      d=rot(t*(r-.5)*2.4+r*9.)*d;
-      vec2 e=d*(sakura?vec2(1.,1.75):vec2(1.,1.6));
-      float rad=sakura?.07+.03*r:.075+.03*r;
-      float m=smoothstep(rad,rad*.6,length(e));
-      vec3 leaf=r>.9?vec3(.83,.25,.18):(r>.8?vec3(.93,.72,.25):uPart);
-      vec3 pc=sakura?uPart*mix(.9,1.06,d.y/rad*.5+.5):leaf;
-      col=mix(col,pc,m*.92*a);
-    }
-  }
-  return col;
-}
 
 void main(){
   vec2 fc=gl_FragCoord.xy;
@@ -183,8 +137,6 @@ void main(){
     col=mix(col,mc,smoothstep(1.,1.-aa*8.,md)*uStrength);
   }
 
-  col=seasonal(col,p,t);
-
   // Tiny dither to stop colour banding on smooth gradients
   col+=(h1(fc+fract(t))-.5)/255.;
   gl_FragColor=vec4(col,1.);
@@ -254,7 +206,7 @@ export function KizunaSky({ still = false, onReady }: { still?: boolean; onReady
     const u = (n: string) => gl!.getUniformLocation(prog, n);
     const U = {
       res: u('uRes'), time: u('uTime'), top: u('uTop'), bot: u('uBot'), pa: u('uPA'), pb: u('uPB'),
-      ring: u('uRing'), glow: u('uGlow'), star: u('uStar'), season: u('uSeason'), part: u('uPart'), stars: u('uStars'), strength: u('uStrength'), dark: u('uDark'),
+      ring: u('uRing'), glow: u('uGlow'), star: u('uStar'), stars: u('uStars'), strength: u('uStrength'), dark: u('uDark'),
     };
 
     let pal: SkyPalette | null = null;
@@ -273,9 +225,6 @@ export function KizunaSky({ still = false, onReady }: { still?: boolean; onReady
       g.uniform1f(U.stars, pal.stars);
       g.uniform1f(U.strength, pal.strength);
       g.uniform1f(U.dark, dark ? 1 : 0);
-      const se = seasonOf(new Date().getMonth() + 1);
-      g.uniform1f(U.season, SEASON_CODE[se]);
-      g.uniform3fv(U.part, hexToRgb(seasonColor(se, dark)));
     };
     setPalette();
 

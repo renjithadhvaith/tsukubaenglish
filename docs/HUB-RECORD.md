@@ -158,6 +158,20 @@ Checks before pushing (in a clone):
   tab is hidden; GPU context released on close. Reduce motion: still pictures, guess window half open.
   Voice: 252 new lines in `scripts/colab/voice-batches/livingart.tsv` (`bun scripts/voice-livingart.ts`); until they
   are recorded, missing lines use the tablet voice.
+- **🎨 Tsunagi's Living Art Gallery** (17 Dec 2026, Fun Zone, 31 games now): 31 moving pictures that are live code —
+  real-time WebGL2 shaders from gokayfem/glsl-studies (MIT; `public/livingart/LICENSE.txt` + `THIRD_PARTY_NOTICES.md`
+  copied with them; credit line in the game). Comet, galaxy, honey, soap bubble, icicle, water dragon, sunflower,
+  strawberry, nautilus shell, crystals, latte, desert, waterfall… in 9 groups. 🖼️ **Look & Say**: open a picture, hear
+  “It's a comet!”, pick 2 of 3 describing words → “It's bright and fast.” (tap to hear) → ⭐ I said it! (+20, once per
+  picture, remembered on the device). 🎯 **What is it?**: 8 pictures open through a round window over 12 s; 3 names
+  (one from another group); ⭐⭐⭐ early / ⭐⭐ half / ⭐ late / 0 after a wrong try. Files:
+  `src/arcade/games/livingart/` (data.ts strict, ArtCanvas.tsx, index.tsx, livingart.css, tests),
+  `public/livingart/shaders/*.glsl` (348 KB, fetched one at a time) + `thumbs/*.webp` (400×300, 456 KB).
+  Speed: thumbnail shows at once, the live picture fades in; drawing size steps down 640→480→360→256 if frames are
+  slow (heavy pictures start at 360 and 24 fps), and stays the still thumbnail on very slow devices; paused when the
+  tab is hidden; GPU context released on close. Reduce motion: still pictures, guess window half open.
+  Voice: 252 new lines in `scripts/colab/voice-batches/livingart.tsv` (`bun scripts/voice-livingart.ts`); until they
+  are recorded, missing lines use the tablet voice.
 - **✨ Word of the Day in the stars (Home)** (17 Dec 2026, Renjith chose “inside the Word of the Day card”): Home's
   📖 Word of the Day card is now a small night sky. When Home opens (and on every tap, which also says the word) the
   stars pop in letter by letter and lines join them to spell the word (≈4.6 s), then the picture and word fade in and
@@ -165,10 +179,9 @@ Checks before pushing (in a clone):
   Minimize all (the default). Reduce motion: no show, faint still constellation. Files: `components/WordConstellation.tsx`
   (`WodStars`, `ConstellationSvg`, `rowsFor`), `components/starFont.ts` (A–Z star font), `components/wodsky.css`;
   mounted in `pages/main.tsx`. The gate does NOT have it (Renjith: the gate is already wonderful).
-- **❄️ Seasons on the gate sky** (17 Dec 2026): the Planet Kizuna shader now has the season by month — snow Dec–Feb,
-  sakura petals Mar–Apr, fireflies May–Aug, red/orange/yellow leaves Sep–Nov (`seasonOf` in `kizunaSkyPalette.ts`).
-  (A Word of the Day constellation was tried on the gate and taken off the same day — Renjith: the gate is already
-  wonderful; the constellation belongs on Home. `WordConstellation.tsx` + `starFont.ts` are kept for Home.)
+- **Tried and taken off (17 Dec 2026)**: snow/sakura/fireflies/leaves on the gate sky, and a Word of the Day
+  constellation (first on the gate, then in Home's Word of the Day card). Renjith: snow makes no sense in a space
+  scene, and the constellation didn't work well. Don't bring these back.
 - **🪐 Live Planet Kizuna sky on the welcome gate** (17 Dec 2026): one small WebGL shader
   (`src/arcade/components/KizunaSky.tsx`, colours in `kizunaSkyPalette.ts`) paints a slow banded gas giant with a ring
   and a little moon in the top-right corner, twinkling stars and a soft aurora low on the screen. Nothing new is
