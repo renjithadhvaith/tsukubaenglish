@@ -2806,7 +2806,7 @@ Renjith: "It asks What time is it?, the sentence and the clock both show 6, ✔ 
 - 9 Google Flow pictures (Nano Banana 3, images only, 0 credits): detective, wide, round, car, snow, listen, dub, party, sunset.
 - Letters drawn in code as chunky clay R (red) and O (blue): R stretches WIDE when an R word is sung, O squeezes ROUND on O words, the other letter dims; in the dub break they leave echo copies and a ❓ appears on "Which one?". Katakana line (アール / オー) is struck through on screen.
 - Teaching-round song: never play before an audio-only baseline test (Alphabet Perception Universe).
-- Timing: waits for public/rosong/song.json (Antigravity: Demucs + stable-ts align, katakana aligned as aaru / oo). Until then lines step every 4.4 s.
+- Timing: public/rosong/song.json (Antigravity: Demucs + stable-ts align, 177/177 words, katakana aligned as aaru / oo). Three stacked spots at "R or O? (echo) Arr is wide," in each chorus (30.8 / 62.4 / 94.0 s) re-spread over the vocals-stem syllable starts.
 
 ## 2026-12-18 · 🎤 Lyrics check (Antigravity: Whisper large-v3-turbo + Gemini on vocals clips)
 - 249 of 370 lines were flagged, mostly noise (made-up phonics sounds, clips running into the next line). Re-scored by how many SHOWN words both listeners hear in order: only 18 lines miss in both, and most of those are deliberate spellings (PAN-duh, LEM-un) or empty Gemini answers.

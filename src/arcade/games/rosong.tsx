@@ -4,7 +4,8 @@
    Song: Google Lyria 4 in AI Studio (18 Dec 2026, renbol2025), take 2 of 3 chosen by Renjith → public/rosong/song.mp3.
    Pictures: Google Flow, Nano Banana 3 images only (no video credits) → public/rosong/*.webp.
    The big R and O are drawn in code: R stretches WIDE when "arr" is sung, O squeezes ROUND on "oh", and in the dub
-   break they leave echo copies. Word times: public/rosong/song.json (Demucs vocals + stable-ts align, like the others).
+   break they leave echo copies. Word times: public/rosong/song.json (Demucs vocals + stable-ts align by Antigravity, 18 Dec;
+   3 stacked chorus spots re-spread over the vocals-stem onsets).
    Teaching use: this is a TEACHING-round song. Do not play it before an audio-only baseline test. */
 import { useEffect, useMemo, useRef, useState } from 'react';
 import type { GameCtx } from './types';

@@ -2,7 +2,7 @@
 /* 🕵️ R or O? Sound Detective: equal R and O, pictures shipped, letters picked right, in Song Hub. */
 import { describe, it, expect, afterEach } from 'vitest';
 import { render, cleanup } from '@testing-library/react';
-import { existsSync } from 'node:fs';
+import { existsSync, readFileSync } from 'node:fs';
 import { LINES, PICS, letterOf, lineWords, lineStarts, RoSong } from './rosong';
 import { HUB_SONGS } from './songhub';
 
@@ -27,8 +27,17 @@ describe('R or O? Sound Detective', () => {
     LW.forEach(l => expect([...l.line, ...l.echo].every(x => x > 0)).toBe(true));
     for (let i = 1; i < ST.length; i++) expect(ST[i]).toBeGreaterThan(ST[i - 1]);
   });
+  it('the shipped song.json gives every line and echo word its own sung time', () => {
+    const W = JSON.parse(readFileSync('public/rosong/song.json', 'utf8'));
+    const LW = lineWords(W), ST = lineStarts(LW);
+    LW.forEach((l, i) => expect([...l.line, ...l.echo].filter(x => x < 0).length, LINES[i].line).toBe(0));
+    for (let i = 1; i < ST.length; i++) expect(ST[i]).toBeGreaterThan(ST[i - 1]);
+    const st: Record<number, number> = {}; W.forEach((w: any) => { st[w.s] = (st[w.s] || 0) + 1; });
+    expect(Math.max(...Object.values(st))).toBeLessThan(3); /* no 3 words stacked on one time */
+  });
   it('ships the song and every picture', () => {
     expect(existsSync('public/rosong/song.mp3')).toBe(true);
+    expect(existsSync('public/rosong/song.json')).toBe(true);
     for (const p of PICS) expect(existsSync(`public/rosong/${p}.webp`), p).toBe(true);
   });
   it('is a Song Hub card and renders with both letters', () => {
