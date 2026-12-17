@@ -69,7 +69,7 @@ describe('records', () => {
 
 /* a tiny made-up class: two students, baseline then post */
 function rec(student: string, phase: Phase, target: string, response: string | null, rt = 900, scored = true, grade = 5, klass = 1): TrialRecord {
-  return { session: 'x', phase, student, grade, klass, trial: 0, stim: target + '-a', source: 'kokoro', voice: 'af_heart', target, response, correct: response === target, rt_onset: rt, rt_offset: rt - 600, replays: 0, condition: { output: 'speaker', channel: 'clean' }, attempt: 1, answer_pos: 0, scored, at: '2026-12-18T00:00:00Z' };
+  return { session: 'x', phase, student, grade, klass, trial: 0, stim: target + '-a', source: 'kokoro', voice: 'af_heart', target, response, correct: response === target, rt_onset: rt, rt_offset: rt - 600, replays: 0, condition: { output: 'speaker', channel: 'clean' }, attempt: 1, answer_pos: 0, scored, at: '2026-12-18T00:00:00Z', prior_teach: 0 };
 }
 const DATA: TrialRecord[] = [
   rec('a', 'baseline', 'R', 'O'), rec('a', 'baseline', 'R', 'R', 1200), rec('a', 'baseline', 'O', 'O'), rec('a', 'baseline', 'O', 'O'),

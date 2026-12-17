@@ -53,8 +53,8 @@ export function groups(rs: TrialRecord[], phase?: Phase) {
 export function csv(rows: (string | number | boolean | null | undefined)[][]) {
   return rows.map(r => r.map(v => { let t = String(v ?? ''); if (/^[=+\-@\t\r]/.test(t)) t = "'" + t; return `"${t.replace(/"/g, '""')}"`; }).join(',')).join('\n');
 }
-export const RAW_HEAD = ['at', 'session', 'phase', 'student', 'grade', 'class', 'trial', 'stimulus', 'source', 'voice', 'target', 'response', 'correct', 'rt_onset_ms', 'rt_offset_ms', 'replays', 'output', 'channel', 'attempt', 'answer_pos', 'scored'];
-export const rawCsv = (rs: TrialRecord[]) => csv([RAW_HEAD, ...rs.map(r => [r.at, r.session, r.phase, r.student, r.grade, r.klass, r.trial, r.stim, r.source, r.voice, r.target, r.response, r.correct, r.rt_onset, r.rt_offset, r.replays, r.condition.output, r.condition.channel, r.attempt, r.answer_pos, r.scored])]);
+export const RAW_HEAD = ['at', 'session', 'phase', 'student', 'grade', 'class', 'trial', 'stimulus', 'source', 'voice', 'target', 'response', 'correct', 'rt_onset_ms', 'rt_offset_ms', 'replays', 'output', 'channel', 'attempt', 'answer_pos', 'scored', 'prior_practice_taps'];
+export const rawCsv = (rs: TrialRecord[]) => csv([RAW_HEAD, ...rs.map(r => [r.at, r.session, r.phase, r.student, r.grade, r.klass, r.trial, r.stim, r.source, r.voice, r.target, r.response, r.correct, r.rt_onset, r.rt_offset, r.replays, r.condition.output, r.condition.channel, r.attempt, r.answer_pos, r.scored, r.prior_teach])]);
 export function summaryCsv(rs: TrialRecord[]) {
   const head = ['phase', 'grade', 'class', 'trials', 'accuracy %', 'R heard as O %', 'O heard as R %', 'median RT ms (correct)'];
   const rows: (string | number)[][] = [];

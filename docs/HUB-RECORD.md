@@ -2818,3 +2818,9 @@ Renjith: "It asks What time is it?, the sentence and the clock both show 6, ✔ 
 - analysis.ts: accuracy, per letter, confusion matrix, R→O / O→R, RT (correct trials, 200 ms–10 s kept, rest counted), grade/class groups, paired pre/post per student, formula-safe CSV (raw + summary). Observed performance only.
 - Recordings: Kokoro American (Renjith: Kokoro only, American only), 72 made, checked by loudness, formants and Whisper (docs/perception-stimuli.md); 30 kept in public/perception (af_heart 1.0/1.08, am_michael 0.92/1.0/1.08 for every letter).
 - Not yet: game screens, cloud tables (ask first), teacher dashboard tab.
+
+## 2026-12-18 · 🕵️ Game 1: R or O? The Sound Detective (branch feat/alphabet-perception)
+- src/arcade/games/rodetective.tsx (Sounds tab, id rodetect, help entry, no background music). Web Audio playback so RT starts at the real sound onset; 2 replays max; speaker/headphones choice recorded.
+- Phase order from the student's own history (lib/perception/store.ts): Detective test (baseline) → Practice (opens only after it) → Detective test 2 (after 16 practice taps) → Two-week test (14 days after test 2). Tests: grey cards, no right/wrong, no pictures, no score. Practice: feedback, "Hear R again", mouth picture (R open WIDE / O lips ROUND), stars.
+- ES 16 trials (R/O), JHS 24 (R/O + A K S T fillers, 6 cards, 20 scored). Every record keeps prior_teach (practice taps before it). Results on the device only until the cloud table is approved. Teacher device can try any part (saved as "teacher").
+- Tests: rodetective.test.tsx plays whole sessions (no feedback in the baseline, 16 records, practice feedback + pictures on every trial), store.test.ts (phase order).

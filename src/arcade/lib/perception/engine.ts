@@ -88,10 +88,11 @@ export type TrialRecord = {
   rt_onset: number | null;  // ms from the sound starting to the tap
   rt_offset: number | null; // ms from the sound ending to the tap (negative = answered before it ended)
   replays: number; condition: Condition; attempt: number; answer_pos: number; scored: boolean; at: string;
+  prior_teach: number; // practice taps this student made before this trial's session (a baseline should have 0)
 };
 /** build the record for one tap; times are performance.now() values in ms (null response = timed out) */
 export function recordTap(a: { session: string; phase: Phase; student?: string | null; grade?: number | null; klass?: number | null; trial: Trial; stim: Stimulus;
-  response: Letter | null; startedAt: number; endedAt: number | null; tappedAt: number | null; replays: number; condition: Condition; attempt: number; at?: Date }): TrialRecord {
+  response: Letter | null; startedAt: number; endedAt: number | null; tappedAt: number | null; replays: number; condition: Condition; attempt: number; priorTeach?: number; at?: Date }): TrialRecord {
   const ok = a.response != null && a.response === a.trial.target;
   return {
     session: a.session, phase: a.phase, student: a.student ?? null, grade: a.grade ?? null, klass: a.klass ?? null,
@@ -99,7 +100,7 @@ export function recordTap(a: { session: string; phase: Phase; student?: string |
     rt_onset: a.tappedAt == null ? null : Math.round(a.tappedAt - a.startedAt),
     rt_offset: a.tappedAt == null || a.endedAt == null ? null : Math.round(a.tappedAt - a.endedAt),
     replays: a.replays, condition: a.condition, attempt: a.attempt, answer_pos: a.trial.options.indexOf(a.trial.target), scored: a.trial.scored,
-    at: (a.at || new Date()).toISOString(),
+    at: (a.at || new Date()).toISOString(), prior_teach: a.priorTeach ?? 0,
   };
 }
 /** a student may take the retention test only RETENTION_DAYS after their post-test */
