@@ -1006,3 +1006,43 @@ html.wg-open .ua-toast {
 }
 .wg-bg.has-sky .wg-sky { opacity: 1; }
 .wg-bg.has-sky .wg-orb { opacity: 0; transition: opacity 1.2s ease; }
+
+/* ✨ Word of the Day constellation (WordConstellation.tsx): drawn in the sky gap above the card, every 30 s */
+.wg-constel {
+  --cl-star: #4A5BD4;
+  --cl-line: rgba(74, 91, 212, 0.42);
+  --cl-glow: rgba(110, 130, 255, 0.55);
+  position: absolute;
+  pointer-events: none;
+  z-index: 0;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme='light']) .wg-constel { --cl-star: #FFFFFF; --cl-line: rgba(200, 214, 255, 0.5); --cl-glow: rgba(160, 190, 255, 0.85); }
+}
+:root[data-theme='dark'] .wg-constel { --cl-star: #FFFFFF; --cl-line: rgba(200, 214, 255, 0.5); --cl-glow: rgba(160, 190, 255, 0.85); }
+.wg-constel-svg { width: 100%; height: 100%; display: block; overflow: visible; }
+.wg-cl-line {
+  stroke: var(--cl-line);
+  stroke-width: 0.11;
+  stroke-linecap: round;
+  stroke-dasharray: 1;
+  stroke-dashoffset: 1;
+  animation: wg-cl-draw 30s linear infinite both;
+}
+.wg-cl-star {
+  fill: var(--cl-star);
+  filter: drop-shadow(0 0 0.35px var(--cl-glow)) drop-shadow(0 0 0.9px var(--cl-glow));
+  transform-box: fill-box;
+  transform-origin: center;
+  opacity: 0;
+  animation: wg-cl-pop 30s ease-out infinite both, wg-cl-twinkle 2.6s ease-in-out infinite;
+}
+.wg-constel-life { animation: wg-cl-life 30s ease-in-out infinite both; }
+@keyframes wg-cl-draw { 0%, 4% { stroke-dashoffset: 1; } 14%, 100% { stroke-dashoffset: 0; } }
+@keyframes wg-cl-pop { 0% { opacity: 0; transform: scale(0.2); } 4% { opacity: 1; transform: scale(1.35); } 7%, 100% { opacity: 1; transform: scale(1); } }
+@keyframes wg-cl-twinkle { 0%, 100% { fill-opacity: 1; } 50% { fill-opacity: 0.6; } }
+@keyframes wg-cl-life { 0% { opacity: 0; } 3%, 44% { opacity: 1; } 52%, 100% { opacity: 0; } }
+.wg-constel.is-still .wg-cl-line { animation: none; stroke-dashoffset: 0; }
+.wg-constel.is-still .wg-cl-star { animation: none; opacity: 1; }
+.wg-constel.is-still .wg-constel-life { animation: none; opacity: 0.75; }
+.wg.is-leaving .wg-constel { opacity: 0; transition: opacity 0.4s ease; }

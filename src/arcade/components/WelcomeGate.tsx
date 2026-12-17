@@ -17,6 +17,7 @@ import { say } from '../lib/speech';
 import { TIPS, tipOfTheDay } from '../data/tsunagitips';
 import { requiredAt } from '../lib/arrays';
 import { KizunaSky } from './KizunaSky';
+import { WordConstellation } from './WordConstellation';
 import './WelcomeGate.css';
 
 const TSU_STILL = '/tsunagi/poses/082-teacher-pointer.webp';
@@ -371,6 +372,7 @@ export function WelcomeGate({ onEnter }: { onEnter: () => void }) {
         <span className="wg-orb wg-orb-b" />
         <span className="wg-orb wg-orb-c" />
       </div>
+      <WordConstellation word={set.w} still={still} />
 
       <div className="wg-shell">
         {/* 1. Brand row */}
