@@ -6,7 +6,7 @@
      🎓 Practice (teach): feedback, the mouth pictures (R open WIDE, O lips ROUND), stars. Locked until the baseline.
    Recordings: 30 checked Kokoro clips (public/perception, docs/perception-stimuli.md), played through Web Audio so the
    response time is measured from the moment the sound starts. ES: R/O, 16 trials. JHS: R/O + 4 filler letters, 24 trials.
-   Results stay on this device for now (the cloud table comes after Renjith approves it). The teacher's own device can
+   Results are kept on this device AND sent to Lovable Cloud for signed-in students (lib/perception/cloud.ts, approved 18 Dec). The teacher's own device can
    pick any phase to try it; its taps are saved as "teacher" and never mixed with students. */
 import { useEffect, useMemo, useRef, useState } from 'react';
 import type { GameCtx } from './types';
@@ -16,6 +16,7 @@ import { whoAmI } from '../lib/tracking';
 import STIM from '../lib/perception/stimuli.json';
 import { schedule, rules, recordTap, type Phase, type Stimulus, type Trial, type TrialRecord, type Condition } from '../lib/perception/engine';
 import { loadRecords, saveRecords, planFor, practiceBefore } from '../lib/perception/store';
+import { queueSession, flush, fetchAllTrials, mergeRecords } from '../lib/perception/cloud';
 
 const S = STIM as Stimulus[];
 const byId: Record<string, Stimulus> = Object.fromEntries(S.map(s => [s.id, s]));
@@ -53,7 +54,11 @@ export function RoDetective({ ctx }: { ctx: GameCtx }) {
   useEffect(() => { whoAmI().then(m => setWho(m ? (m.owner ? 'teacher' : m.id) : 'guest')).catch(() => {}); }, []);
   const teacher = L.teacher || who === 'teacher';
   const [rs, setRs] = useState<TrialRecord[]>([]);
-  useEffect(() => { setRs(loadRecords(who)); }, [who]);
+  useEffect(() => {
+    setRs(loadRecords(who)); void flush();
+    /* a student who changed tablets: their earlier sessions come from the cloud, so the phase order still holds */
+    if (who !== 'guest' && who !== 'teacher') fetchAllTrials(who).then(c => { if (c.length) setRs(rs0 => mergeRecords(loadRecords(who), c)); }).catch(() => {});
+  }, [who]);
   const plan = useMemo(() => planFor(rs), [rs]);
   const [stage, setStage] = useState<'start' | 'load' | 'run' | 'end'>('start');
   const [pct, setPct] = useState(0);
@@ -93,7 +98,7 @@ export function RoDetective({ ctx }: { ctx: GameCtx }) {
     setFb(null);
     if (k + 1 < trials.length) setK(k + 1);
     else {
-      saveRecords(who, recs.current); setRs(loadRecords(who)); setStage('end');
+      saveRecords(who, recs.current); queueSession(recs.current); setRs(r0 => mergeRecords(loadRecords(who), r0)); setStage('end');
       const sc = recs.current.filter(r => r.scored);
       if (phase === 'teach') { const ok = sc.filter(r => r.correct).length; if (ok / sc.length >= .9) confetti(60); ctx.finish(ok, sc.length, { title: 'Practice done!' }); }
     }

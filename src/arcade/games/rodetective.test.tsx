@@ -6,7 +6,7 @@ import { render, fireEvent, act, cleanup, screen } from '@testing-library/react'
 
 vi.mock('../components/ui', () => ({ confetti: () => {} }));
 vi.mock('../lib/locks', () => ({ useLocks: () => ({ teacher: false, isOpen: () => true }) }));
-vi.mock('../lib/tracking', () => ({ whoAmI: async () => ({ id: 'kid-1', owner: false }) }));
+vi.mock('../lib/tracking', () => ({ whoAmI: async () => ({ id: 'kid-1', owner: false }), getClient: async () => null }));
 import { RoDetective, sessionFor } from './rodetective';
 import { loadRecords } from '../lib/perception/store';
 import { GAME_META } from './meta';
