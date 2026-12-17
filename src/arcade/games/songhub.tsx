@@ -5,6 +5,7 @@ import { useEffect, useState } from 'react';
 import type { GameCtx } from './types';
 import { stopSpeech } from '../lib/speech';
 import { YGroove } from './ygroove';
+import { YJump } from './yjump';
 import { DubPhonics } from './dubphonics';
 import { RiddimDrum } from './riddimdrum';
 import { SeaShe } from './seashe';
@@ -24,6 +25,7 @@ export const HUB_SONGS: { id: string; title: string; emoji: string; sounds: stri
   { id: 'riddimdrum', title: 'Riddim Drum', emoji: '🪘', sounds: ['Y', 'R', 'P', 'L', 'N'], vibe: 'Roots reggae · 2 songs', tip: '☝️ finger up · 👃 tap your nose', c1: '#e9a23b', c2: '#2a9d8f', Comp: RiddimDrum },
   { id: 'dubphonics', title: 'Dub Phonics', emoji: '🎧', sounds: ['TH', 'D', 'uh', 'ah'], vibe: 'Dub reggae chant', tip: 'Buzzy the… bouncy da!', c1: '#2a9d8f', c2: '#e63946', Comp: DubPhonics },
   { id: 'ygroove', title: 'Y Groove', emoji: '🎤', sounds: ['Y', 'yes · my · happy'], vibe: 'Bouncy pop', tip: 'Y has three jobs!', c1: '#ffb703', c2: '#fb8500', Comp: YGroove },
+  { id: 'yjump', title: 'Y Jump Party!', emoji: '🦘', sounds: ['Y /j/', 'yes · yo-yo · yak'], vibe: 'Funk-pop · jump & freeze!', tip: '🧍 stand up · 📣 shout · 🥶 freeze · 🦘 JUMP', c1: '#ffb703', c2: '#e63946', Comp: YJump },
 ];
 const KEY = 'songhub-last';
 

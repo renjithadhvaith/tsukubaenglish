@@ -2777,3 +2777,10 @@ Renjith: "It asks What time is it?, the sentence and the clock both show 6, ✔ 
   roller-coaster car, hot-spring bucket, red-and-white cap. `DO_PICK` in index.html names each activity's thing; the
   randoseru no longer stands for hiking. The emoji “More things” stickers are gone, so every Thing is clay (one art
   family); old films with them still play. Test: every activity has a clay thing with its art.
+
+## 2026-12-17 · 🦘 Y Jump Party! (Song Hub, every grade)
+- New Song Hub card `yjump` (src/arcade/games/yjump.tsx + test), added next to Y Groove (Y Groove is unchanged). /j/ Y words: yellow, yo-yo, yummy, yogurt, yak, yawn, yell, yard, yarn, yes, yeah, you're.
+- Song: Google Lyria 4 in AI Studio (renbol2025), funk-pop 123 BPM, 100 s, with a real FREEZE silence (~73 s) and JUMP drop → public/yjump/song.mp3. The lyrics sing "Y Groove, all day!"; the card is called Y Jump Party! so the two songs don't clash.
+- Pictures: 12 Google Flow images (Nano Banana 3, images only, 0 credits; project "Dec 17 - 20:10" on renbol2025) → public/yjump/*.webp, one per lyric line (standup, bigy, yoyo, yogurt, yak, yes, jump, lion, yell, yarn, star, freeze). yell.webp was remade: in the first version the far-away friend was tiny and had no face.
+- Stage: big picture per line (pulses on the beat), Y words in white chips, kids' echo bubble ("Yo-yo!", "Yum!"), action badge EN+JA (🧍 stand, 📣 shout, 🌀 spin, 🥱 yawn, 🥶 freeze = picture goes icy and still, 🦘 jump = whole stage hops), 🥶 Freeze game button jumps to the break, usual KaraokeTools.
+- Timing: LINES[].t are ESTIMATES (beat + loudness) until Renjith taps the lines in the "Y Jump Party timing tapper" artifact (code YJP:…). Whisper could not run (Hugging Face blocked in the cloud workspace).
