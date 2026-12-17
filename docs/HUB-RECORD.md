@@ -144,6 +144,12 @@ Checks before pushing (in a clone):
 - Deploy in batches (one Publish for many changes); Netlify by hand only.
 
 ## 6. Recent features worth knowing
+- **🍱 Picture Sudoku boxes fixed + polish on the 4 new Dojo puzzles** (17 Dec 2026, Renjith's photo: no visible
+  boundaries). Cause: the Dojo's `.pd-cell{border:0!important}` and the clay theme's card colours erased the lines.
+  Sudoku now draws each box as its own framed group (slate board, grey box frames, white squares with a 1 px line,
+  yellow given squares, "N empty" counter) and no longer uses `.pd-cell`. Also: Island Bridges board got a margin so
+  edge islands aren't cut; Detective Grid fits phone width; Detective squares + fruit buttons have a fixed border
+  colour that shows in dark mode. Checked with the real clay look (light, dark, phone).
 - **🥷 Puzzle Dojo: 4 more puzzles (16 now)** (17 Dec 2026, ideas from puzzle-bridges.com, puzzles.twistymaze.com,
   logic.puzzlebaron.com — puzzle types only, all code our own, `puzzledojo/logic2.ts` + `boards2.tsx` + `puzzledojo2.css`).
   🕵️ **Detective Grid**: logic grid with simple English clues ("Ken doesn't have the cat.", "The person with the dog

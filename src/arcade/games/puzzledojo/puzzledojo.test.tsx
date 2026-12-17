@@ -33,7 +33,7 @@ describe('🥷 Puzzle Dojo', () => {
       fireEvent.click(screen.getByText(p.name).closest('button'));
       const stage = document.querySelector('.pd-stage');
       expect(stage, p.id).toBeTruthy();
-      const cell = stage.querySelector('button.pd-cell, button.pd-pbtn, circle.knot, span.pd-px, button.pd2-mark, g.pd2-isl');
+      const cell = stage.querySelector('button.pd-cell, button.pd-pbtn, circle.knot, span.pd-px, button.pd2-mark, g.pd2-isl, button.pd2-sc');
       expect(cell, p.id).toBeTruthy();
       if (cell.tagName === 'BUTTON' || cell.tagName === 'g') fireEvent.click(cell); else { fireEvent.pointerDown(cell); fireEvent.pointerUp(cell); }
       fireEvent.click(screen.getByText(/Hint/).closest('button'));

@@ -104,8 +104,8 @@ export function BridgesBoard({ d, seed, hint, onWin, onMove }: BoardProps) {
   const pt = (i: number) => ({ x: p.isl[i].x + 0.5, y: p.isl[i].y + 0.5 });
   return <div className="pd-wrap">
     <p className="pd-stat">🌉 Tap an island, then another in a straight line: 1 bridge → 2 → none. The number = bridges it needs.</p>
-    <svg className="pd2-bridges" viewBox={`0 0 ${N} ${N}`} role="img" aria-label="Islands and bridges">
-      <rect x="0" y="0" width={N} height={N} rx=".4" className="pd2-seab" />
+    <svg className="pd2-bridges" viewBox={`-0.15 -0.15 ${N + 0.3} ${N + 0.3}`} role="img" aria-label="Islands and bridges">
+      <rect x="-0.15" y="-0.15" width={N + 0.3} height={N + 0.3} rx=".45" className="pd2-seab" />
       {p.edges.map((e, k) => {
         const A = pt(e.a), B = pt(e.b), h = A.y === B.y, off = 0.09, v = b[k];
         const line = (o: number) => <line x1={A.x + (h ? 0 : o)} y1={A.y + (h ? o : 0)} x2={B.x + (h ? 0 : o)} y2={B.y + (h ? o : 0)} />;
@@ -140,11 +140,19 @@ export function SudokuBoard({ d, seed, hint, onWin, onMove }: BoardProps) {
   };
   useHint(hint, () => { hints.current++; const w = g.findIndex((v, i) => v >= 0 && v !== p.sol[i]); const k = w >= 0 ? w : g.findIndex(v => v < 0); setGlow(k); if (k >= 0) setPen(p.sol[k]); });
   const count = (v: number) => g.filter(x => x === v).length;
+  const left = g.filter(v => v < 0).length;
   return <div className="pd-wrap">
-    <p className="pd-stat">🍱 Choose a fruit, then tap squares. Each row, column and box has every fruit once.</p>
+    <p className="pd-stat">🍱 Choose a fruit, then tap squares. Each row, column and box has every fruit once. <b className="pd2-left">{left} empty</b></p>
     <div className="pd2-pens" role="radiogroup" aria-label="Fruit">{pics.map((x, v) => <button key={v} role="radio" aria-checked={pen === v} className={'pd2-pen' + (pen === v ? ' on' : '') + (count(v) === p.n ? ' full' : '')} onClick={() => { setPen(v); say(x.w); sfx.tick(); }}><span className="pd2-emo">{x.e}</span><small>{x.w}</small></button>)}</div>
-    <div className="pd-grid pd2-sud" style={{ '--n': p.n }}>{g.map((v, i) => { const x = i % p.n, y = (i / p.n) | 0; return <button key={i}
-      className={'pd-cell pd2-sc' + (p.given[i] ? ' given' : '') + (clash.has(i) ? ' bad' : '') + (glow === i ? ' pd-glow' : '') + ((x + 1) % p.bw === 0 && x < p.n - 1 ? ' br' : '') + ((y + 1) % p.bh === 0 && y < p.n - 1 ? ' bb' : '')}
-      onClick={() => tap(i)} aria-label={v >= 0 ? pics[v].w : 'empty'}>{v >= 0 ? <span className="pd2-emo">{pics[v].e}</span> : ''}</button>; })}</div>
+    <div className="pd2-sud" style={{ '--bx': p.n / p.bw, '--by': p.n / p.bh, '--bw': p.bw, '--bh': p.bh }} role="grid" aria-label={`${p.n} by ${p.n} picture sudoku`}>
+      {[...Array(p.n)].map((_, bi) => {
+        const bxN = p.n / p.bw, ox = (bi % bxN) * p.bw, oy = Math.floor(bi / bxN) * p.bh;
+        return <div key={bi} className="pd2-box">{[...Array(p.bw * p.bh)].map((_, k) => {
+          const i = (oy + Math.floor(k / p.bw)) * p.n + ox + (k % p.bw), v = g[i];
+          return <button key={i} className={'pd2-sc' + (p.given[i] ? ' given' : '') + (clash.has(i) ? ' bad' : '') + (glow === i ? ' pd-glow' : '') + (v < 0 && pen >= 0 ? ' open' : '')}
+            onClick={() => tap(i)} aria-label={`${'ABCDEF'[i % p.n]}${Math.floor(i / p.n) + 1} ${v >= 0 ? pics[v].w : 'empty'}${p.given[i] ? ' (given)' : ''}`}>{v >= 0 ? <span className="pd2-emo">{pics[v].e}</span> : ''}</button>;
+        })}</div>;
+      })}
+    </div>
   </div>;
 }
