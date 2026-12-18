@@ -2812,3 +2812,25 @@ Renjith: "It asks What time is it?, the sentence and the clock both show 6, ✔ 
 - 249 of 370 lines were flagged, mostly noise (made-up phonics sounds, clips running into the next line). Re-scored by how many SHOWN words both listeners hear in order: only 18 lines miss in both, and most of those are deliberate spellings (PAN-duh, LEM-un) or empty Gemini answers.
 - Fixed: Mountain stutter is sung "Ma-ma-ma-ma-ma-mountain!" (Renjith heard it; Gemini agrees). song.json pieces renamed to match; clap card and ⛰️ action still work (mountain.stutter.test.ts).
 - Left for Renjith to hear: yjump "Yes! Yeah!" (63.9 s), bigbeat "BIG WORDS... STOMP on the WORDS!" (28.1 s), tonguezoo "Chair! Share!" (76.2 s), seashe "Dub-a-dub-a-dub! WOY!" (58.5 s), schwa "Pizza! Pizza! PEET-suh!" (22.6 s).
+
+## 2026-12-18 · 🔬 Alphabet Perception Universe — engine + recordings (branch feat/alphabet-perception)
+- src/arcade/lib/perception/engine.ts: balanced seeded schedules (equal R/O, max 3 in a row, recordings used evenly, answer side balanced), phases baseline / teach / post / retention (feedback, hints and the song ONLY in teach), retention after 14 days (Renjith), one record per tap (stimulus id/source/voice, target, response, correct, RT from sound start and end, replays, playback condition, attempt, answer position).
+- analysis.ts: accuracy, per letter, confusion matrix, R→O / O→R, RT (correct trials, 200 ms–10 s kept, rest counted), grade/class groups, paired pre/post per student, formula-safe CSV (raw + summary). Observed performance only.
+- Recordings: Kokoro American (Renjith: Kokoro only, American only), 72 made, checked by loudness, formants and Whisper (docs/perception-stimuli.md); 30 kept in public/perception (af_heart 1.0/1.08, am_michael 0.92/1.0/1.08 for every letter).
+- Not yet: game screens, cloud tables (ask first), teacher dashboard tab.
+
+## 2026-12-18 · 🕵️ Game 1: R or O? The Sound Detective (branch feat/alphabet-perception)
+- src/arcade/games/rodetective.tsx (Sounds tab, id rodetect, help entry, no background music). Web Audio playback so RT starts at the real sound onset; 2 replays max; speaker/headphones choice recorded.
+- Phase order from the student's own history (lib/perception/store.ts): Detective test (baseline) → Practice (opens only after it) → Detective test 2 (after 16 practice taps) → Two-week test (14 days after test 2). Tests: grey cards, no right/wrong, no pictures, no score. Practice: feedback, "Hear R again", mouth picture (R open WIDE / O lips ROUND), stars.
+- ES 16 trials (R/O), JHS 24 (R/O + A K S T fillers, 6 cards, 20 scored). Every record keeps prior_teach (practice taps before it). Results on the device only until the cloud table is approved. Teacher device can try any part (saved as "teacher").
+- Tests: rodetective.test.tsx plays whole sessions (no feedback in the baseline, 16 records, practice feedback + pictures on every trial), store.test.ts (phase order).
+
+## 2026-12-18 · ☁️ Perception cloud tables (approved by Renjith)
+- Lovable Cloud project evtzpttsqccfazdgwyhu: perception_sessions + perception_trials (supabase/migrations/20261218090000_perception_trials.sql). RLS like attempts/answers: a student inserts only own rows (not while blocked, trial must belong to their own session) and reads only own; the teacher (is_owner) reads and deletes all; no UPDATE, no TRUNCATE, nothing for anon. Value checks on every column; unique (session, trial). Checked with a rolled-back test: own insert ok, other user blocked, other cannot read, bad phase refused, no update, anon denied.
+- lib/perception/cloud.ts: offline queue → upsert ignoring duplicates (sends queue one after another); only signed-in students (uuid) are sent; a student's own cloud taps merge in on another tablet so the phase order holds. Class comes from the students table (class_name) in the dashboard.
+- Found, not changed (older tables): anon/authenticated have TRUNCATE on 16 tables (locks, owners, students, attempts, answers, quiz_questions…). The REST API cannot run TRUNCATE, so not open now; tidy-up = revoke truncate on all tables in schema public from anon, authenticated.
+
+## 2026-12-18 · 🔤 Teacher stats: Letter listening tab
+- pages/perceptionstats.tsx, new tab in 📈 Class statistics: choose the test (Test 1 / Practice / Test 2 / Two-week), grade, class; KPIs (students, scored taps, right %, R heard as O, O heard as R, median answer time on right answers); each letter; mix-up table; answer-time histogram (0.25 s bins, 0.2–10 s, rest counted); Test 1 → 2 per student (n, average change, spread, higher/same/lower); Test 2 → two-week; grades and classes; CSV: all taps, summary, Test 1 → 2 per student. Class = students.class_name.
+- "Leave out Test 1 taken after practice" (on by default) uses prior_teach. Text says plainly: observed answers only, not a diagnosis, no reason for a change; small groups vary by chance.
+- Deleting a student on the stats page also deletes their perception rows.

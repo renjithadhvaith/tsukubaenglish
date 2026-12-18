@@ -5,6 +5,7 @@ import { getClient, fetchAll, mean, median, sd, quantile } from '../lib/tracking
 import { GAME_META } from '../games/meta';
 import './stats.css';
 import { StatsGuide } from './statsguide';
+import { PerceptionStats } from './perceptionstats';
 
 const gameName = (id: string) => GAME_META.find(g => g.id === id)?.name || id;
 const unitName = (g: string, u: string) => `Grade ${g.replace('g', '')} ${u === 'mix' ? 'Mix' : u === 'talk' ? 'Talk Tools' : 'Unit ' + u.replace('u', '')}`;
@@ -30,7 +31,7 @@ export function TeacherStats() {
   const [data, setData] = useState<{ students: any[]; attempts: any[]; answers: any[]; blocked: any[] } | null>(null); const [err, setErr] = useState('');
   const [days, setDays] = useState(30); const [fGrade, setFGrade] = useState(''); const [fUnit, setFUnit] = useState(''); const [fClass, setFClass] = useState(''); const [fGame, setFGame] = useState('');
   const [teacherNote, setTeacherNote] = useState(''); /* "Nickname changed." etc: survives the reload below */
-  const [tab, setTab] = useState<'overview' | 'students' | 'words' | 'games' | 'activity'>('overview'); const [sel, setSel] = useState<string | null>(null);
+  const [tab, setTab] = useState<'overview' | 'students' | 'words' | 'games' | 'activity' | 'perception'>('overview'); const [sel, setSel] = useState<string | null>(null);
   const load = async (cl: any) => {
     setErr(''); setData(null);
     try {
@@ -116,9 +117,9 @@ export function TeacherStats() {
         <button className="u-btn" onClick={() => load(c)}>↻ Refresh</button>
         <button className="u-btn u-main" onClick={() => { location.hash = `#/${fGrade || 'g5'}/${fUnit || 'u1'}/treasurejar`; }}>💎 Friday Treasure Reveal</button>
       </div>
-      <div className="u-tabs" role="tablist">{(['overview', 'students', 'words', 'games', 'activity'] as const).map(t => <button key={t} role="tab" aria-selected={tab === t} className={'u-tab' + (tab === t ? ' on' : '')} onClick={() => { setTab(t); setSel(null); }}>{{ overview: 'Overview', students: 'Students', words: 'Words', games: 'Games & units', activity: 'Activity' }[t]}</button>)}</div>
+      <div className="u-tabs" role="tablist">{(['overview', 'students', 'words', 'games', 'activity', 'perception'] as const).map(t => <button key={t} role="tab" aria-selected={tab === t} className={'u-tab' + (tab === t ? ' on' : '')} onClick={() => { setTab(t); setSel(null); }}>{{ overview: 'Overview', students: 'Students', words: 'Words', games: 'Games & units', activity: 'Activity', perception: '🔤 Letter listening' }[t]}</button>)}</div>
 
-      {!S.att.length && !S.ans.length ? <p className="u-msg">No results yet for these filters. Students need to sign in (🎒 in the footer) before playing so their scores are saved.</p> : <>
+      {tab === 'perception' ? <PerceptionStats c={c} students={data.students} /> : !S.att.length && !S.ans.length ? <p className="u-msg">No results yet for these filters. Students need to sign in (🎒 in the footer) before playing so their scores are saved.</p> : <>
       {tab === 'overview' && <>
         <div className="st-kpis">
           <div className="st-kpi"><b>{S.players}</b><span>students</span></div>
@@ -208,7 +209,7 @@ function StudentDetail({ s, att, ans, onBack, c, onDeleted, onChanged }: { s: an
     if (r.error) setNote(/function|does not exist/i.test(r.error.message) ? 'Teacher controls are not set up yet: run audit/proposed/0010_teacher_controls.sql.' : r.error.message);
     else onChanged(ok); /* the page reloads, so the message is shown there, not here */
   };
-  const del = async () => { await c.from('answers').delete().eq('user_id', s.id); await c.from('attempts').delete().eq('user_id', s.id); await c.from('students').delete().eq('user_id', s.id); onDeleted(); };
+  const del = async () => { await c.from('perception_trials').delete().eq('user_id', s.id); await c.from('perception_sessions').delete().eq('user_id', s.id); await c.from('answers').delete().eq('user_id', s.id); await c.from('attempts').delete().eq('user_id', s.id); await c.from('students').delete().eq('user_id', s.id); onDeleted(); };
   return (
     <div>
       <button className="u-btn" onClick={onBack}>← All students</button>

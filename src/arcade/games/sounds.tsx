@@ -25,6 +25,7 @@ import { Squeeze } from './squeeze';
 import { TongueZoo } from './tonguezoo';
 import { BigBeat } from './bigbeat';
 import { SongHub } from './songhub';
+import { RoDetective } from './rodetective';
 import { Schwa } from './schwa';
 import { Mountain } from './mountain';
 
@@ -1237,5 +1238,5 @@ export function soundNeed(id: string, pool: Item[]): string | null {
   return null;
 }
 export const SOUND_GAMES: Record<string, (p: { ctx: GameCtx }) => any> = {
-  vgarden: VowelGarden, pairs: ShipSheep, mouth: MouthDetective, stress: StressHop, beats: ClapBeats, mochi: MochiMap, tongue: TongueShapes, air: PopHissHum, ninja: SoundNinja, puff: PuffBalloons, bottles: BottleBand, ghost: GhostVowels, robot: RobotReal, shift: StressShift, heartbeat: BeatCatcher, onsetrime: OnsetRime, soundlab: SoundLab, ygroove: YGroove, dubphonics: DubPhonics, riddimdrum: RiddimDrum, seashe: SeaShe, squeeze: Squeeze, tonguezoo: TongueZoo, bigbeat: BigBeat, songhub: SongHub, schwa: Schwa, mountain: Mountain,
+  vgarden: VowelGarden, pairs: ShipSheep, mouth: MouthDetective, stress: StressHop, beats: ClapBeats, mochi: MochiMap, tongue: TongueShapes, air: PopHissHum, ninja: SoundNinja, puff: PuffBalloons, bottles: BottleBand, ghost: GhostVowels, robot: RobotReal, shift: StressShift, heartbeat: BeatCatcher, onsetrime: OnsetRime, soundlab: SoundLab, ygroove: YGroove, dubphonics: DubPhonics, riddimdrum: RiddimDrum, seashe: SeaShe, squeeze: Squeeze, tonguezoo: TongueZoo, bigbeat: BigBeat, songhub: SongHub, rodetect: RoDetective, schwa: Schwa, mountain: Mountain,
 };

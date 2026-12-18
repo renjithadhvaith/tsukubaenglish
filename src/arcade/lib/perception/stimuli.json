@@ -1,0 +1,302 @@
+[
+ {
+  "id": "R-af_heart-1.0",
+  "letter": "R",
+  "voice": "af_heart",
+  "source": "kokoro",
+  "accent": "us",
+  "speed": 1.0,
+  "src": "/perception/R-af_heart-1.0.mp3",
+  "dur": 396
+ },
+ {
+  "id": "R-af_heart-1.08",
+  "letter": "R",
+  "voice": "af_heart",
+  "source": "kokoro",
+  "accent": "us",
+  "speed": 1.08,
+  "src": "/perception/R-af_heart-1.08.mp3",
+  "dur": 370
+ },
+ {
+  "id": "R-am_michael-0.92",
+  "letter": "R",
+  "voice": "am_michael",
+  "source": "kokoro",
+  "accent": "us",
+  "speed": 0.92,
+  "src": "/perception/R-am_michael-0.92.mp3",
+  "dur": 503
+ },
+ {
+  "id": "R-am_michael-1.0",
+  "letter": "R",
+  "voice": "am_michael",
+  "source": "kokoro",
+  "accent": "us",
+  "speed": 1.0,
+  "src": "/perception/R-am_michael-1.0.mp3",
+  "dur": 503
+ },
+ {
+  "id": "R-am_michael-1.08",
+  "letter": "R",
+  "voice": "am_michael",
+  "source": "kokoro",
+  "accent": "us",
+  "speed": 1.08,
+  "src": "/perception/R-am_michael-1.08.mp3",
+  "dur": 451
+ },
+ {
+  "id": "O-af_heart-1.0",
+  "letter": "O",
+  "voice": "af_heart",
+  "source": "kokoro",
+  "accent": "us",
+  "speed": 1.0,
+  "src": "/perception/O-af_heart-1.0.mp3",
+  "dur": 301
+ },
+ {
+  "id": "O-af_heart-1.08",
+  "letter": "O",
+  "voice": "af_heart",
+  "source": "kokoro",
+  "accent": "us",
+  "speed": 1.08,
+  "src": "/perception/O-af_heart-1.08.mp3",
+  "dur": 357
+ },
+ {
+  "id": "O-am_michael-0.92",
+  "letter": "O",
+  "voice": "am_michael",
+  "source": "kokoro",
+  "accent": "us",
+  "speed": 0.92,
+  "src": "/perception/O-am_michael-0.92.mp3",
+  "dur": 373
+ },
+ {
+  "id": "O-am_michael-1.0",
+  "letter": "O",
+  "voice": "am_michael",
+  "source": "kokoro",
+  "accent": "us",
+  "speed": 1.0,
+  "src": "/perception/O-am_michael-1.0.mp3",
+  "dur": 345
+ },
+ {
+  "id": "O-am_michael-1.08",
+  "letter": "O",
+  "voice": "am_michael",
+  "source": "kokoro",
+  "accent": "us",
+  "speed": 1.08,
+  "src": "/perception/O-am_michael-1.08.mp3",
+  "dur": 333
+ },
+ {
+  "id": "A-af_heart-1.0",
+  "letter": "A",
+  "voice": "af_heart",
+  "source": "kokoro",
+  "accent": "us",
+  "speed": 1.0,
+  "src": "/perception/A-af_heart-1.0.mp3",
+  "dur": 356
+ },
+ {
+  "id": "A-af_heart-1.08",
+  "letter": "A",
+  "voice": "af_heart",
+  "source": "kokoro",
+  "accent": "us",
+  "speed": 1.08,
+  "src": "/perception/A-af_heart-1.08.mp3",
+  "dur": 318
+ },
+ {
+  "id": "A-am_michael-0.92",
+  "letter": "A",
+  "voice": "am_michael",
+  "source": "kokoro",
+  "accent": "us",
+  "speed": 0.92,
+  "src": "/perception/A-am_michael-0.92.mp3",
+  "dur": 358
+ },
+ {
+  "id": "A-am_michael-1.0",
+  "letter": "A",
+  "voice": "am_michael",
+  "source": "kokoro",
+  "accent": "us",
+  "speed": 1.0,
+  "src": "/perception/A-am_michael-1.0.mp3",
+  "dur": 338
+ },
+ {
+  "id": "A-am_michael-1.08",
+  "letter": "A",
+  "voice": "am_michael",
+  "source": "kokoro",
+  "accent": "us",
+  "speed": 1.08,
+  "src": "/perception/A-am_michael-1.08.mp3",
+  "dur": 311
+ },
+ {
+  "id": "K-af_heart-1.0",
+  "letter": "K",
+  "voice": "af_heart",
+  "source": "kokoro",
+  "accent": "us",
+  "speed": 1.0,
+  "src": "/perception/K-af_heart-1.0.mp3",
+  "dur": 412
+ },
+ {
+  "id": "K-af_heart-1.08",
+  "letter": "K",
+  "voice": "af_heart",
+  "source": "kokoro",
+  "accent": "us",
+  "speed": 1.08,
+  "src": "/perception/K-af_heart-1.08.mp3",
+  "dur": 385
+ },
+ {
+  "id": "K-am_michael-0.92",
+  "letter": "K",
+  "voice": "am_michael",
+  "source": "kokoro",
+  "accent": "us",
+  "speed": 0.92,
+  "src": "/perception/K-am_michael-0.92.mp3",
+  "dur": 453
+ },
+ {
+  "id": "K-am_michael-1.0",
+  "letter": "K",
+  "voice": "am_michael",
+  "source": "kokoro",
+  "accent": "us",
+  "speed": 1.0,
+  "src": "/perception/K-am_michael-1.0.mp3",
+  "dur": 445
+ },
+ {
+  "id": "K-am_michael-1.08",
+  "letter": "K",
+  "voice": "am_michael",
+  "source": "kokoro",
+  "accent": "us",
+  "speed": 1.08,
+  "src": "/perception/K-am_michael-1.08.mp3",
+  "dur": 434
+ },
+ {
+  "id": "S-af_heart-1.0",
+  "letter": "S",
+  "voice": "af_heart",
+  "source": "kokoro",
+  "accent": "us",
+  "speed": 1.0,
+  "src": "/perception/S-af_heart-1.0.mp3",
+  "dur": 461
+ },
+ {
+  "id": "S-af_heart-1.08",
+  "letter": "S",
+  "voice": "af_heart",
+  "source": "kokoro",
+  "accent": "us",
+  "speed": 1.08,
+  "src": "/perception/S-af_heart-1.08.mp3",
+  "dur": 421
+ },
+ {
+  "id": "S-am_michael-0.92",
+  "letter": "S",
+  "voice": "am_michael",
+  "source": "kokoro",
+  "accent": "us",
+  "speed": 0.92,
+  "src": "/perception/S-am_michael-0.92.mp3",
+  "dur": 486
+ },
+ {
+  "id": "S-am_michael-1.0",
+  "letter": "S",
+  "voice": "am_michael",
+  "source": "kokoro",
+  "accent": "us",
+  "speed": 1.0,
+  "src": "/perception/S-am_michael-1.0.mp3",
+  "dur": 443
+ },
+ {
+  "id": "S-am_michael-1.08",
+  "letter": "S",
+  "voice": "am_michael",
+  "source": "kokoro",
+  "accent": "us",
+  "speed": 1.08,
+  "src": "/perception/S-am_michael-1.08.mp3",
+  "dur": 427
+ },
+ {
+  "id": "T-af_heart-1.0",
+  "letter": "T",
+  "voice": "af_heart",
+  "source": "kokoro",
+  "accent": "us",
+  "speed": 1.0,
+  "src": "/perception/T-af_heart-1.0.mp3",
+  "dur": 473
+ },
+ {
+  "id": "T-af_heart-1.08",
+  "letter": "T",
+  "voice": "af_heart",
+  "source": "kokoro",
+  "accent": "us",
+  "speed": 1.08,
+  "src": "/perception/T-af_heart-1.08.mp3",
+  "dur": 420
+ },
+ {
+  "id": "T-am_michael-0.92",
+  "letter": "T",
+  "voice": "am_michael",
+  "source": "kokoro",
+  "accent": "us",
+  "speed": 0.92,
+  "src": "/perception/T-am_michael-0.92.mp3",
+  "dur": 565
+ },
+ {
+  "id": "T-am_michael-1.0",
+  "letter": "T",
+  "voice": "am_michael",
+  "source": "kokoro",
+  "accent": "us",
+  "speed": 1.0,
+  "src": "/perception/T-am_michael-1.0.mp3",
+  "dur": 499
+ },
+ {
+  "id": "T-am_michael-1.08",
+  "letter": "T",
+  "voice": "am_michael",
+  "source": "kokoro",
+  "accent": "us",
+  "speed": 1.08,
+  "src": "/perception/T-am_michael-1.08.mp3",
+  "dur": 449
+ }
+]
