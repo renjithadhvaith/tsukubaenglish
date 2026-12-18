@@ -2834,3 +2834,7 @@ Renjith: "It asks What time is it?, the sentence and the clock both show 6, ✔ 
 - pages/perceptionstats.tsx, new tab in 📈 Class statistics: choose the test (Test 1 / Practice / Test 2 / Two-week), grade, class; KPIs (students, scored taps, right %, R heard as O, O heard as R, median answer time on right answers); each letter; mix-up table; answer-time histogram (0.25 s bins, 0.2–10 s, rest counted); Test 1 → 2 per student (n, average change, spread, higher/same/lower); Test 2 → two-week; grades and classes; CSV: all taps, summary, Test 1 → 2 per student. Class = students.class_name.
 - "Leave out Test 1 taken after practice" (on by default) uses prior_teach. Text says plainly: observed answers only, not a diagnosis, no reason for a change; small groups vary by chance.
 - Deleting a student on the stats page also deletes their perception rows.
+
+## 2026-12-18 · 🔒 TRUNCATE removed
+- Revoked TRUNCATE on every public table from anon and authenticated, and from future tables (default privileges). Checked: 0 tables left with it. supabase/migrations/20261218100000_revoke_truncate.sql.
+- feat/alphabet-perception merged into main.
