@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
 <title>My Best Memory Album</title>
-<meta name="claude:search" content="Grade 6 (New Horizon Elementary 6, Unit 7 My Best Memory) English activity: real photos of Japanese school memories (Kyoto school trip, sports day, summer camp, music festival, aquarium field trip) with a claymation boy, Sota. Students answer What's your best memory? What did you do? How was it? and clay stickers fly into a scrapbook page that becomes their speech (My best memory is our school trip. We went to Kyoto. We saw many temples. It was fantastic.). Listening mode and a speech show.">
+<meta name="claude:search" content="Grade 6 (New Horizon Elementary 6, Unit 7 My Best Memory) English activity: real photos of Japanese school memories (Kyoto school trip, sports day, summer camp, music festival, aquarium field trip) with a claymation boy or girl (Sota or Hana), Sota. Students answer What's your best memory? What did you do? How was it? and clay stickers fly into a scrapbook page that becomes their speech (My best memory is our school trip. We went to Kyoto. We saw many temples. It was fantastic.). Listening mode and a speech show.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Zen+Maru+Gothic:wght@700&display=swap" rel="stylesheet">
 <style>
@@ -56,6 +56,7 @@ button{font:inherit;color:inherit;border:0;cursor:pointer}
 @media (orientation:landscape),(min-width:700px){#rot{display:none}}
 /* 🎒 loading: voices + pictures are fetched before play, so every line is the Kokoro voice from the first word */
 .load{display:flex;flex-direction:column;align-items:center;gap:8px;margin:14px 0 4px}
+.kids{display:flex;justify-content:center;gap:14px;margin:6px 0 10px}.kid{display:flex;flex-direction:column;align-items:center;gap:2px;padding:8px 18px 6px;border-radius:18px;border:3px solid transparent;background:rgba(255,255,255,.55);font:inherit;cursor:pointer;box-shadow:0 4px 0 rgba(0,0,0,.18)}.kid img{height:96px}.kid b{font-size:18px}.kid small{font-size:12px;opacity:.7}.kid[aria-checked=true]{border-color:#f0a020;background:#fff3cf}
 .load img{height:120px;animation:hop .7s ease-in-out infinite alternate;filter:drop-shadow(0 8px 6px rgba(0,0,0,.25))}
 @keyframes hop{from{transform:translateY(0) rotate(-4deg)}to{transform:translateY(-16px) rotate(4deg) scaleY(1.03)}}
 .load .lbl{font-weight:700;font-size:16px;color:#6b4a35;min-height:1.3em}
@@ -99,14 +100,15 @@ button{font:inherit;color:inherit;border:0;cursor:pointer}
 <div class="ov" id="start">
   <div class="sheet clay">
     <h1>My Best <em>Memory</em> Album</h1>
-    <p>Sota is making a memory album before graduation. Answer his questions, and clay stickers fly onto the page. Your answers become a speech!</p>
-    <p class="ja">ソウタと 卒業アルバムを 作ろう。質問に 答えると、ねんどの ステッカーが ページに とんでくる。さいごは スピーチに なるよ！</p>
+    <p><span class="kName">Sota</span> is making a memory album before graduation. Answer <span class="kHis">his</span> questions, and clay stickers fly onto the page. Your answers become a speech!</p>
+    <p class="ja"><span class="kJa">ソウタ</span>と 卒業アルバムを 作ろう。質問に 答えると、ねんどの ステッカーが ページに とんでくる。さいごは スピーチに なるよ！</p>
+    <div class="kids" id="kids" role="radiogroup" aria-label="Who makes the album with you?"><button class="kid" data-k="boy" role="radio"><img src="art/boy-wave.webp" alt=""><b>Sota</b><small>ソウタ</small></button><button class="kid" data-k="girl" role="radio"><img src="art/girl-wave.webp" alt=""><b>Hana</b><small>ハナ</small></button></div>
     <div class="steps">
       <div><b>📸</b>“What’s your best memory?”</div>
       <div><b>🎌</b>“What did you do?”</div>
       <div><b>🤩</b>“How was it?”</div>
     </div>
-    <div class="load" id="load"><img src="art/boy-wave.webp" alt=""><div class="film" id="film"></div><div class="lbl" id="loadLbl">Sota is getting his camera ready… 📸</div></div>
+    <div class="load" id="load"><img id="loadKid" src="art/boy-wave.webp" alt=""><div class="film" id="film"></div><div class="lbl" id="loadLbl">Sota is getting his camera ready… 📸</div></div>
     <div class="row wait"><button class="big" id="btnStart">▶ Open the album</button></div>
   </div>
 </div>
@@ -128,7 +130,7 @@ button{font:inherit;color:inherit;border:0;cursor:pointer}
 <script>
 {
 const store = { get(k, d) { try { const v = localStorage.getItem('memalbum.' + k); return v == null ? d : JSON.parse(v); } catch (e) { return d; } }, set(k, v) { try { localStorage.setItem('memalbum.' + k, JSON.stringify(v)); } catch (e) {} } };
-const cfg = { mode: store.get('mode', 'choose'), n: store.get('n', 3), voice: store.get('voice', 'on'), music: store.get('music', 'on') };
+const cfg = { kid: store.get('kid', 'boy'), mode: store.get('mode', 'choose'), n: store.get('n', 3), voice: store.get('voice', 'on'), music: store.get('music', 'on') };
 /* ---------- sound: soft clay noises + a music box ---------- */
 let AC = null, master = null;
 function audio() { if (AC) { if (AC.state === 'suspended') try { AC.resume(); } catch (e) {} return AC; } try { AC = new (window.AudioContext || window.webkitAudioContext)(); master = AC.createGain(); master.gain.value = 0.8; master.connect(AC.destination); } catch (e) { AC = null; } return AC; }
@@ -274,7 +276,7 @@ const EV = [
 const FEEL = [['fantastic', '🤩', 'すばらしい'], ['fun', '😄', 'たのしい'], ['exciting', '🎉', 'わくわく'], ['beautiful', '🌸', 'きれい'], ['delicious', '😋', 'おいしい'], ['interesting', '🧐', 'おもしろい']];
 const IMG = {}; const img = (k, src) => { if (!IMG[k]) { const im = new Image(); im.src = src; IMG[k] = im; } return IMG[k]; };
 for (const k of ['class', 'kyoto', 'sports', 'camp', 'music', 'aqua']) img('bg-' + k, 'art/' + k + '.webp');
-for (const k of ['boy-wave', 'boy-jump', 'boy-point']) img(k, 'art/' + k + '.webp');
+for (const k of ['boy-wave', 'boy-jump', 'boy-point', 'girl-wave', 'girl-jump', 'girl-point']) img(k, 'art/' + k + '.webp');
 for (const e of EV) for (const a of e.acts) img(a[0], 'art/' + a[0] + '.webp');
 const $ = id => document.getElementById(id);
 const cap = s => s[0].toUpperCase() + s.slice(1);
@@ -284,6 +286,12 @@ function shuffle(a) { a = a.slice(); for (let i = a.length - 1; i > 0; i--) { co
 /* ---------- state ---------- */
 let phase = 'title', step = 0, page = null, pages = [], bgNow = 'class', bgOld = null, bgFade = 1, stickers = [], crumbs = [], flash = 0, want = null, t0 = 0;
 const boy = { pose: 'boy-wave', jump: 0, x: 230, shake: 0 };
+/* 23 Dec 2026 (Renjith): girls get Hana, so nobody has to use the boy avatar. The pose names stay 'boy-…'; the picture follows the choice. */
+const KIDS = { boy: { n: 'Sota', ja: 'ソウタ', his: 'his' }, girl: { n: 'Hana', ja: 'ハナ', his: 'her' } };
+const kid = () => KIDS[cfg.kid] || KIDS.boy, poseImg = p => IMG[p.replace('boy', cfg.kid === 'girl' ? 'girl' : 'boy')] || IMG[p];
+function setKid(k) { cfg.kid = KIDS[k] ? k : 'boy'; store.set('kid', cfg.kid); const K = kid();
+  document.querySelectorAll('.kName').forEach(e => e.textContent = K.n); document.querySelectorAll('.kHis').forEach(e => e.textContent = K.his); document.querySelectorAll('.kJa').forEach(e => e.textContent = K.ja);
+  document.querySelectorAll('#kids .kid').forEach(b => b.setAttribute('aria-checked', b.dataset.k === cfg.kid)); const li = document.getElementById('loadKid'); if (li) li.src = 'art/' + cfg.kid + '-wave.webp'; const ll = document.getElementById('loadLbl'); if (ll && / is getting /.test(ll.textContent)) ll.textContent = K.n + ' is getting ' + K.his + ' camera ready… 📸'; }
 function setTask(en, ja) { $('taskEn').textContent = en; $('taskJa').textContent = ja; const t = $('task'); t.classList.remove('pop'); void t.offsetWidth; t.classList.add('pop'); }
 function score() { $('scoreN').textContent = pages.length; $('scoreT').textContent = cfg.n; }
 function setBg(k) { if (k === bgNow) return; bgOld = bgNow; bgNow = k; bgFade = 0; }
@@ -296,7 +304,7 @@ function startAlbum() {
 function newPage() {
   page = { ev: null, act: null, feel: null, lines: [], stick: [] }; stickers = []; step = 0; boy.pose = 'boy-wave'; boy.jump = 1; $('next').classList.add('hide');
   const left = EV.filter(e => !pages.some(p => p.ev.id === e.id));
-  if (cfg.mode === 'listen') { want = pickR(left); speak('My best memory is ' + want.ev + '.', 0.85); setTask('👂 Listen! What’s Sota’s best memory?', 'ソウタの 思い出は どれ？ よく きいてね'); }
+  if (cfg.mode === 'listen') { want = pickR(left); speak('My best memory is ' + want.ev + '.', 0.85); setTask('👂 Listen! What’s ' + kid().n + '’s best memory?', kid().ja + 'の 思い出は どれ？ よく きいてね'); }
   else { speak('What’s your best memory?'); setTask('“What’s your best memory?”', 'さいこうの 思い出は？ 英語で 答えて、えらぼう'); }
   tray(left.map(e => ({ img: 'art/' + e.st + '.webp', label: e.ev.replace('our ', ''), ja: e.ja, val: e })), chooseEvent);
 }
@@ -308,7 +316,7 @@ function chooseEvent(e, btn) {
 }
 function askAct() {
   step = 1; boy.pose = 'boy-point'; const e = page.ev;
-  if (cfg.mode === 'listen') { want = pickR(e.acts); speak(want[1], 0.85); setTask('👂 Listen! What did Sota do?', '何を したかな？ よく きいてね'); }
+  if (cfg.mode === 'listen') { want = pickR(e.acts); speak(want[1], 0.85); setTask('👂 Listen! What did ' + kid().n + ' do?', '何を したかな？ よく きいてね'); }
   else { speak('What did you do?'); setTask('“What did you do?”', '何を した？ ステッカーを えらんで、英語で 言おう'); }
   tray(e.acts.map(a => ({ img: 'art/' + a[0] + '.webp', label: a[1].replace(/^(We|I) /, '').replace(/\.$/, ''), ja: a[2], val: a })), chooseAct);
 }
@@ -414,7 +422,7 @@ function draw(t) {
   // Sota
   const j = Math.sin(boy.jump * Math.PI) * 70, bob = Math.sin(t * 2.4) * 4, shk = Math.sin(boy.shake * 30) * boy.shake * 0.08;
   const sq = boy.jump > 0.85 ? 0.92 : 1;
-  drawImgB(IMG[boy.pose], boy.x, Math.max(716, (H - OY) / K - 4) - j + bob, 540, { r: shk, sx: 2 - sq, sy: sq, shadow: j < 5 });
+  drawImgB(poseImg(boy.pose), boy.x, Math.max(716, (H - OY) / K - 4) - j + bob, 540, { r: shk, sx: 2 - sq, sy: sq, shadow: j < 5 });
   for (const c of crumbs) { cx.globalAlpha = Math.min(1, c.life * 2); cx.fillStyle = c.col; cx.beginPath(); cx.arc(c.x, c.y, c.r || 4, 0, 7); cx.fill(); } cx.globalAlpha = 1;
   if (flash > 0) { cx.setTransform(DPR, 0, 0, DPR, 0, 0); cx.fillStyle = `rgba(255,255,255,${flash * 0.35})`; cx.fillRect(0, 0, W, H); }
 }
@@ -430,10 +438,11 @@ function musicStart() { if (!musicOn && AC) { musicOn = true; musicT = AC.curren
 
 /* ---------- settings ---------- */
 function opts(id, list, key) { const box = $(id); box.innerHTML = ''; list.forEach(([val, label]) => { const b = document.createElement('button'); b.className = 'opt'; b.textContent = label; b.setAttribute('aria-pressed', cfg[key] === val); b.onclick = () => { cfg[key] = val; store.set(key, val); [...box.children].forEach(x => x.setAttribute('aria-pressed', x === b)); score(); }; box.appendChild(b); }); }
-$('btnGear').onclick = () => { opts('optMode', [['choose', '🗣️ Students answer and choose'], ['listen', '👂 Sota talks (listening)']], 'mode'); opts('optN', [[2, '2'], [3, '3'], [5, '5 (all)']], 'n'); opts('optVoice', [['on', '🔊 On'], ['off', '🔇 Off']], 'voice'); opts('optMusic', [['on', '🎶 On'], ['off', '🔇 Off']], 'music'); $('set').classList.remove('hide'); };
+$('btnGear').onclick = () => { opts('optMode', [['choose', '🗣️ Students answer and choose'], ['listen', '👂 ' + kid().n + ' talks (listening)']], 'mode'); opts('optN', [[2, '2'], [3, '3'], [5, '5 (all)']], 'n'); opts('optVoice', [['on', '🔊 On'], ['off', '🔇 Off']], 'voice'); opts('optMusic', [['on', '🎶 On'], ['off', '🔇 Off']], 'music'); $('set').classList.remove('hide'); };
 $('btnSetOk').onclick = () => $('set').classList.add('hide');
 $('btnHear').onclick = () => { audio(); if (cfg.mode === 'listen' && want) speak(Array.isArray(want) ? (want.length === 3 && want[1].includes(' ') ? want[1] : 'It was ' + want[0] + '.') : 'My best memory is ' + want.ev + '.', 0.8); else speak(step === 0 ? 'What’s your best memory?' : step === 1 ? 'What did you do?' : 'How was it?'); };
 $('btnStart').onclick = startAlbum;
+document.querySelectorAll('#kids .kid').forEach(b => b.onclick = () => { setKid(b.dataset.k); sfx.pick ? sfx.pick() : 0; }); setKid(cfg.kid);
 
 let last = performance.now();
 function frame(now) { const dt = Math.min(0.05, (now - last) / 1000); last = now; update(dt); draw(now / 1000); requestAnimationFrame(frame); }
@@ -441,9 +450,9 @@ score(); requestAnimationFrame(frame);
 window.__ALL = null;
 { const lines = ['What’s your best memory?', 'What did you do?', 'How was it?', 'Listen again!', 'My memory album!', 'Hello, everyone.', 'Thank you.', ...EV.flatMap(e => ['My best memory is ' + e.ev + '.', e.place, ...e.acts.map(a => a[1])]), ...FEEL.map(f => 'It was ' + f[0] + '.')];
   window.__ALL = lines;
-  const pics = ['class', 'kyoto', 'sports', 'camp', 'music', 'aqua'].map(k => 'art/' + k + '.webp').concat(['boy-wave', 'boy-jump', 'boy-point'].map(k => 'art/' + k + '.webp'), EV.flatMap(e => e.acts.map(a => 'art/' + a[0] + '.webp')));
+  const pics = ['class', 'kyoto', 'sports', 'camp', 'music', 'aqua'].map(k => 'art/' + k + '.webp').concat(['boy-wave', 'boy-jump', 'boy-point', 'girl-wave', 'girl-jump', 'girl-point'].map(k => 'art/' + k + '.webp'), EV.flatMap(e => e.acts.map(a => 'art/' + a[0] + '.webp')));
   const film = $('film'); ['class', 'kyoto', 'sports', 'camp', 'music', 'aqua'].forEach(k => { const b = document.createElement('b'); b.style.backgroundImage = `url(art/${k}.webp)`; film.appendChild(b); });
-  const LBL = ['Sota is getting his camera ready… 📸', 'Developing the photos… 🎞️', 'Finding the stickers… 🦌', 'Warming up the voices… 🎤', 'Almost ready! 📒'];
+  const LBL = [kid().n + ' is getting ' + kid().his + ' camera ready… 📸', 'Developing the photos… 🎞️', 'Finding the stickers… 🦌', 'Warming up the voices… 🎤', 'Almost ready! 📒'];
   vPreload(lines, pics, (n, t) => { const f = [...film.children]; f.forEach((b, i) => b.classList.toggle('on', i < Math.round(f.length * n / t))); $('loadLbl').textContent = LBL[Math.min(LBL.length - 1, Math.floor(n / t * LBL.length))]; })
     .then(() => $('start').classList.add('ready')); setTimeout(() => $('start').classList.add('ready'), 20000); }
 window.__ma = { async missing() { await vindex(); return (window.__ALL || []).filter(t => !VIDX.lines[vkey(t)]); }, get phase() { return phase; }, get page() { return page; }, startAlbum, choose(i) { const b = document.querySelectorAll('#tray .pick')[i]; b && b.click(); }, next() { $('next').click(); }, sim(s) { for (let i = 0; i < s * 30; i++) update(1 / 30); } };

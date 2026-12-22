@@ -2845,3 +2845,9 @@ Renjith: "It asks What time is it?, the sentence and the clock both show 6, ✔ 
 - **Game 3 — 📡 Alphabet Transmission Rescue** (`src/arcade/games/transmission.tsx`, id `transmission`): Planet Kizuna clay sci-fi rescue with Tsunagi (`public/tsunagi/poses/` + `home-planet.webp`), code-drawn clay rescue ship moving closer on right answers (crew beam-up every 4 correct) and wobbling + clean replay on wrong answers. 3 balanced waves via `schedule()`: ES 3×6 (18, `'radio'`), JHS 3×8 (24: 18 scored R/O + 6 unscored A/K; waves 1–2 `'radio'`, wave 3 `'noise'`).
 - Science & teacher rules: listening only, `phase: 'teach'` only, locked until Detective Test 1 (`planFor().practiceOpen`), teacher mode bypasses lock and saves as `"teacher"` (never sent to cloud), scored taps count toward opening Test 2 (16 taps). Registered in `SOUND_GAMES`, `GAME_META` (`Sounds`), `HELP` (EN + JA), and `OWN_MUSIC`.
 - Tests: `soundlab.test.tsx` (5 tests) + `transmission.test.tsx` (5 tests); full Vitest suite passes (`171/171` files, `1,474/1,474` tests). Screenshots saved in `~/Videos/alphabet-games-2-3/`.
+
+## Dec 23 2026 — 📒 My Best Memory Album: Hana (a girl) as well as Sota
+- Students pick **Sota or Hana** on the start screen (remembered on that device), so girls don't have to use the boy
+  avatar. Hana is a new Flow clay girl in the same style and the same three poses (wave, jump, point) with the same
+  camera (`public/memalbum/art/girl-*.webp`). Every text follows the choice: “Hana is making a memory album… Answer
+  her questions”, “What’s Hana’s best memory?”, ハナ in Japanese, and the teacher setting “Hana talks (listening)”.
